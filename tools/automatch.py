@@ -1045,7 +1045,7 @@ def hoist_callee_prototypes(source, fn, body):
     clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
                    lambda m: re.sub(r'[^\n]', ' ', m.group()), source)
     declarations = []
-    pattern = r'^([A-Za-z_][\w \t*]*?[ \t*])(\w+)\s*\([^;{}\n]*\)[ \t]*;[ \t]*(?:\n|$)'
+    pattern = r'^([A-Za-z_][\w \t*]*?[ \t*])(\w+)\s*\(([^;{}\n]*)\)[ \t]*;[ \t]*(?:\n|$)'
     for decl in re.finditer(pattern, clean, re.M):
         if decl.start() < slot.end() or decl[2] not in calls:
             continue
@@ -1056,10 +1056,24 @@ def hoist_callee_prototypes(source, fn, body):
                      clean[slot.end():decl.start()], re.M):
             continue
         declarations.append(decl)
-    moved = ''.join(source[d.start():d.end()].rstrip() + '\n' for d in declarations)
-    for decl in reversed(declarations):
+    to_hoist = []
+    to_remove = []
+    for decl in declarations:
+        ret = decl.group(1)
+        name = decl.group(2)
+        params = decl.group(3).strip()
+        between = clean[slot.end():decl.start()]
+        if params and params != "void" and re.search(rf"\b{name}\s*\(\s*\)", between):
+            ret_clean = " ".join(ret.replace("static", "").replace("extern", "").split())
+            is_narrow_or_float = bool(re.search(r"\b(float|f32|double|s8|u8|s16|u16|char|short)\b", ret_clean)) and "*" not in ret_clean
+            if not is_narrow_or_float:
+                to_hoist.append(ret.rstrip() + " " + name + "();\n")
+        else:
+            to_hoist.append(source[decl.start():decl.end()].rstrip() + "\n")
+            to_remove.append(decl)
+    for decl in reversed(to_remove):
         source = source[:decl.start()] + source[decl.end():]
-    return source[:slot.start()] + moved + source[slot.start():]
+    return source[:slot.start()] + "".join(to_hoist) + source[slot.start():]
 
 
 WORD_TYPES = {"s32", "u32", "int", "unsigned int", "long", "unsigned long"}
@@ -1287,7 +1301,17 @@ def _apply_one(s, tu, fn):
             continue
         d = re.search(rf"^((?:static\s+)?[A-Za-z_][\w \t*]*?[\s*]){n}\s*\(([^;{{}}]*)\)\s*[;{{]", later_part, re.M)
         if d and not re.match(r"\s*(if|while|for|switch|return|sizeof)\b", d.group(1)) and not re.match(r"(static\s+)?(int|s32)\s*$", d.group(1).strip() + " "):
-            keep.append(d.group(1).strip() + " " + n + "(" + d.group(2).strip() + ");")
+            ret_type = d.group(1).strip()
+            params = d.group(2).strip()
+            # If intermediate source before this declaration has a 0-arg call, avoid parameterized prototype
+            between = later_part[:d.start()]
+            if params and params != "void" and re.search(rf"\b{n}\s*\(\s*\)", between):
+                ret_clean = " ".join(ret_type.replace("static", "").replace("extern", "").split())
+                is_narrow_or_float = bool(re.search(r"\b(float|f32|double|s8|u8|s16|u16|char|short)\b", ret_clean)) and "*" not in ret_clean
+                if not is_narrow_or_float:
+                    keep.append(ret_type + " " + n + "();")
+            else:
+                keep.append(ret_type + " " + n + "(" + params + ");")
     proto = signature.rstrip("{ \n") + ";"
     # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
