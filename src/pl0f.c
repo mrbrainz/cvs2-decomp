@@ -1343,7 +1343,46 @@ void pl0f_sp074(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp075);
+M2C_UNK catch_out2(PLW *, M2C_UNK);
+M2C_UNK pls0f_set(PLW *, M2C_UNK);
+void pl0f_sp075(PLW *wk);
+void pl0f_sp075(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1;
+    s32 temp_s2;
+    s32 temp_s0_2;
+
+    temp_s0 = wk->opp;
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if (temp_v1 == 0) {
+        wk->step += 1;
+        pl_char_move(wk);
+        temp_s0->unk_1D2 = 1;
+        temp_s2 = (s16)(-0x30 - (Rnd() & 0x1F));
+        ef_phit_set(wk, temp_s2, (s16) ((Rnd() & 0x1F) + 0x20));
+        catch_out2(wk, 0x53);
+        gouki_mp_off(temp_s0);
+        if (temp_s0->unk_144 < 0) {
+            wk->unk_004 = 1;
+            wk->unk_005 = 4;
+            wk->unk_006 = 2;
+            wk->step = 3;
+            pl_char_set(wk, 2, 0x2D);
+            pl_char_move(wk);
+            pls0f_set(wk, 0);
+            return;
+        }
+        CpSnd_pl_vo_Req(wk, 0x11);
+        return;
+    }
+    wk->wait_timer += 1;
+    if (!(wk->wait_timer & 3)) {
+        temp_s0_2 = (s16)(-0x30 - (Rnd() & 0x1F));
+        ef_phit_set(wk, temp_s0_2, (s16) ((Rnd() & 0x1F) + 0x20));
+        catch_dm_calc(wk, (Rnd() & 1) + 0x56);
+    }
+}
 
 void pl0f_sp077();
 void pl0f_sp077(PLW *wk) {
