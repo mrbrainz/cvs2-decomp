@@ -202,7 +202,7 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
     return summary
 
 
-def candidates(root=ROOT):
+def candidates(root=ROOT, include_sdk=()):
     """Submitted MATCH targets still INCLUDE_ASM in game code (library and SDK code stays asm)."""
     from candidates import LIB
     import matching
@@ -220,7 +220,7 @@ def candidates(root=ROOT):
         if not re.fullmatch(r'\w+/\w+', target):
             continue
         tu, fn = target.split('/')
-        if LIB.match(tu) or tu in matching.SDK_TUS or matching.SDK_FN.match(fn) or re.match(r'_?sce', fn):
+        if (LIB.match(tu) or tu in matching.SDK_TUS or matching.SDK_FN.match(fn) or re.match(r'_?sce', fn)) and target not in include_sdk:
             continue
         if failed:  # a draft integration already rejected is retried only once it or its TU source changes
             try:
@@ -285,6 +285,8 @@ def main():
     r.add_argument('--ladder-run', help='read the ladder matches to integrate from this matching.db runs row (settings.targets)')
     r.add_argument('--no-queue', action='store_true')
     r.add_argument('--row-owner')
+    r.add_argument('--include-sdk', action='append', default=[], metavar='TU/FN',
+                   help='explicitly include a submitted SDK/library MATCH for this integration only')
     a = ap.parse_args()
     if a.cmd == 'list':
         print(json.dumps(candidates()))
@@ -314,7 +316,10 @@ def main():
                 result['failed'].update(step['failed'])
                 result['commit'] = step['commit'] or result['commit']
         if not a.no_queue:
-            targets = candidates()
+            targets = candidates(include_sdk=set(a.include_sdk)) if a.include_sdk else candidates()
+            missing = set(a.include_sdk) - set(targets)
+            if missing:
+                raise ValueError('explicitly included targets are not eligible submitted MATCHes: ' + ', '.join(sorted(missing)))
             if targets:
                 step = integrate_queue(targets, row_owner=a.row_owner)
                 result['integrated'] += step['integrated']

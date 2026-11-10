@@ -66,6 +66,13 @@ class Candidates(unittest.TestCase):
     def test_no_store_means_no_candidates(self):
         self.assertEqual(qi.candidates(self.root / 'nowhere'), [])
 
+    def test_explicit_sdk_inclusion_is_limited_to_submitted_matches(self):
+        self.src('adns', self.asm('adns', 'ADNS_Initialize') + self.asm('adns', 'ADNS_Other'))
+        self.add({'adns/ADNS_Initialize': task(), 'adns/ADNS_Other': task(result='diff=2')})
+        self.assertEqual(qi.candidates(self.root), [])
+        self.assertEqual(qi.candidates(self.root, include_sdk={'adns/ADNS_Initialize', 'adns/ADNS_Other'}),
+                         ['adns/ADNS_Initialize'])
+
     def test_integrate_queue_reports_integrated_and_failed(self):
         def flush(args, outs):
             self.assertTrue(args.commit)
