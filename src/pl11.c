@@ -385,7 +385,50 @@ void pl11_atck(PLW *wk) {
     pl11_sk_tbl__247[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_nml_p00);
+void pl11_nml_p00(PLW *arg0, s32 arg1);
+void pl11_nml_p00(PLW *arg0, s32 arg1) {
+    s32 var_a1;
+    u8 temp_v0;
+    void *temp_a3;
+
+    arg0->step = (s8) (arg0->step + 1);
+    temp_v0 = arg0->unk_142;
+    temp_a3 = (u8 *)arg0 + 0x3C0;
+    switch (temp_v0) {
+    case 0:
+        if (arg0->unk_202 < 0x20) {
+            var_a1 = 0;
+        } else {
+            var_a1 = 1;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+            var_a1 = 0x20;
+        } else {
+            M2C_FIELD(temp_a3, s8 *, 2) = 0;
+            if (arg0->unk_202 < 0x2C) {
+                arg0->step = 2;
+                var_a1 = 2;
+            } else {
+                var_a1 = 3;
+                arg0->step = 2;
+            }
+        }
+        break;
+    case 2:
+        if (arg0->unk_202 < 0x42) {
+            var_a1 = 4;
+        } else {
+            var_a1 = 5;
+        }
+        break;
+    default:
+        var_a1 = arg1;
+        break;
+    }
+    pl_atck_nml(arg0, var_a1);
+}
 
 void pl11_nml_p02(void *arg0);
 void pl11_nml_p02(void *arg0) {
