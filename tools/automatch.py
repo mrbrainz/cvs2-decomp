@@ -1175,11 +1175,16 @@ def _apply_one(s, tu, fn):
     """Return new TU source with fn's draft in place of its INCLUDE_ASM (or None)."""
     c = open(f"{OUT}/{fn}.c").read().replace(HDR, "")
     m = re.search(rf"^[^\n;]*\b{fn}\([^;]*?\)\s*\{{", c, re.M)
+    knr = False
+    if not m:
+        m = re.search(rf"^[^\n;]*\b{fn}\([\w\s,]*\)\s*\n(?:[ \t]*[\w \t*]+?\b\w+\s*;\s*\n)+[ \t]*\{{", c, re.M)
+        knr = m is not None
     if not m:
         return None
     body, head = c[m.start():], c[:m.start()]
     s = hoist_callee_prototypes(s, fn, body)
-    s = add_self_prototype(s, fn, m.group(0))
+    signature = re.sub(rf"\b{fn}\([^)]*\)[\s\S]*$", fn + "() {", m.group(0)) if knr else m.group(0)
+    s = add_self_prototype(s, fn, signature)
     # R63 (s96 pl01/cmd_zenten_ck): the TU prototype of a callee wins over the
     # draft's; cast the draft's word/pointer arguments to the TU's parameter types.
     for callee, params in re.findall(r"^(?:extern\s+)?[\w *]+?\b(\w+)\(([^;{}()]*)\);$", head, re.M):
@@ -1283,16 +1288,17 @@ def _apply_one(s, tu, fn):
         d = re.search(rf"^((?:static\s+)?[A-Za-z_][\w \t*]*?[\s*]){n}\s*\(([^;{{}}]*)\)\s*[;{{]", later_part, re.M)
         if d and not re.match(r"\s*(if|while|for|switch|return|sizeof)\b", d.group(1)) and not re.match(r"(static\s+)?(int|s32)\s*$", d.group(1).strip() + " "):
             keep.append(d.group(1).strip() + " " + n + "(" + d.group(2).strip() + ");")
-    proto = m.group(0).rstrip("{ \n") + ";"
+    proto = signature.rstrip("{ \n") + ";"
     # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
     # Use the definition signature: an unprototyped declaration conflicts with
     # narrow parameters under MWCC default argument promotions.
-    old = re.search(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(([^\n;{{}}()]+)\)\s*;$", new, re.M)
-    new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
-    if old:
-        new = cast_call_args(new, fn, old.group(1), m.group(0), body.rstrip())
-    new = restore_chain_arg(new, fn, m.group(0), body.rstrip())
+    if not knr:
+        old = re.search(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(([^\n;{{}}()]+)\)\s*;$", new, re.M)
+        new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
+        if old:
+            new = cast_call_args(new, fn, old.group(1), signature, body.rstrip())
+        new = restore_chain_arg(new, fn, signature, body.rstrip())
     decl = re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M)
     if decl and decl.start() > new.index(body.rstrip()):
         decl = None

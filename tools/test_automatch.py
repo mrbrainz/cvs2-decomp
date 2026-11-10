@@ -72,6 +72,24 @@ class PrototypeHoisting(unittest.TestCase):
             with patch.object(am, 'OUT', d):
                 return am._apply_one(source, 'tu', 'target')
 
+    def test_knr_definition_preserves_existing_caller_declaration(self):
+        source = ('#include "common.h"\n#include "plw.h"\ns32 target();\n'
+                  'void caller(void) { target(); }\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        draft = 's32 target(arg)\nvoid *arg;\n{\n    return arg != 0;\n}\n'
+        result = self.apply(source, draft)
+        self.assertIn('s32 target();\nvoid caller(void) { target(); }', result)
+        self.assertIn(draft.strip(), result)
+
+    def test_knr_definition_keeps_later_word_prototype(self):
+        source = ('#include "common.h"\n#include "plw.h"\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", target);\n'
+                  's32 target(s32, s32);\n')
+        draft = 's32 target(a, b)\nu16 a;\ns32 b;\n{\n    return a + b;\n}\n'
+        result = self.apply(source, draft)
+        self.assertIn('s32 target(s32, s32);', result)
+        self.assertIn(draft.strip(), result)
+
     def test_apply_casts_word_callers_to_draft_pointer_parameter(self):
         # R63 (s96 pl02/com_spin_k): TU said s32 target(s32); the matched draft takes PLW *.
         source = ('#include "common.h"\n#include "plw.h"\ns32 target(s32);\n'
