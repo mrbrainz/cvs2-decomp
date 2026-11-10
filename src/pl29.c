@@ -1114,7 +1114,69 @@ void pl29_sp30(PLW *wk) {
     CpSnd_cm_vo_Req(wk, 0x3E);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp31);
+extern M2C_UNK hit_range__685;
+void pl29_sp31(PLW *wk);
+void pl29_sp31(PLW *wk) {
+    s16 temp_v1_2;
+    s16 temp_v1_3;
+    s32 temp_v1;
+    s32 var_a1;
+    u8 temp_a0;
+
+    var_a1 = wk->pos_x - wk->opp->pos_x;
+    if (var_a1 < 0) {
+        var_a1 = -var_a1;
+    }
+    temp_a0 = wk->unk_142;
+    if (var_a1 > ((u16 *)&hit_range__685)[temp_a0]) goto movement;
+    if (wk->timer2 == 0) {
+        temp_v1 = temp_a0 & 0xFF;
+        if (temp_v1 == 0) {
+            wk->step = 3;
+            wk->unk_157 = 1;
+            wk->vel_x = 0x60000;
+            wk->acc_x = -0x4000;
+            wk->vel_y = 0x60000;
+            wk->acc_y = -0x8000;
+            if (wk->dir == 0) {
+                wk->vel_x = -wk->vel_x;
+                wk->acc_x = -wk->acc_x;
+            }
+            pl_char_set(wk, 2, wk->unk_142 + 0x19);
+            ef_jmp_set(wk);
+            CpSnd_cm_vo_Req(wk, 0x3C);
+            return;
+        }
+        if (temp_v1 == 1) {
+            wk->step += 1;
+            wk->acc_x = (wk->dir != 0) ? -0x8000 : 0x8000;
+            pl_char_set(wk, 2, wk->unk_142 + 0x1C);
+            return;
+        }
+        wk->vel_x = (wk->dir != 0) ? 0xA8000 : -0xA8000;
+        wk->step = 4;
+        pl_char_set(wk, 2, 0x1B);
+        wk->disp_flags = 0x20;
+        wk->alpha = 0.9f;
+        CpSnd_pl_vo_Req(wk, 6);
+        CpSnd_pl_vo_Req(wk, 0x2A);
+        return;
+    }
+movement:
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    temp_v1_2 = wk->timer2;
+    if (temp_v1_2 != 0) {
+        wk->timer2 = temp_v1_2 - 1;
+    }
+    temp_v1_3 = wk->timer - 1;
+    wk->timer = temp_v1_3;
+    if ((s16) temp_v1_3 == 0) {
+        wk->step += 1;
+        wk->acc_x = (wk->dir != 0) ? -0x8000 : 0x8000;
+        pl_char_set(wk, 2, wk->unk_142 + 0x1C);
+    }
+}
 
 void pl29_sp32();
 void pl29_sp32(PLW *wk) {
