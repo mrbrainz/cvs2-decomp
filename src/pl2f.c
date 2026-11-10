@@ -78,7 +78,30 @@ void pl2f_win3(PLW *wk) {
     pl2f_win3_jmp__77[(u8) wk->unk_021](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win30);
+M2C_UNK pls2f_set(PLW *, M2C_UNK, M2C_UNK);
+extern s16 scroll_work[];
+extern struct WinEntry { s16 x; u16 id; } pl2f_win30_tbl__86[];
+void pl2f_win30(PLW *wk);
+void pl2f_win30(PLW *wk) {
+    s16 temp_s1;
+    s32 temp_a1;
+    s32 temp_v0;
+    u16 temp_s2;
+
+    if (wk->frm_03 == 1) {
+        temp_a1 = wk->frm_02 & 0xF;
+        temp_s1 = pl2f_win30_tbl__86[temp_a1].x;
+        temp_s2 = pl2f_win30_tbl__86[temp_a1].id;
+        temp_v0 = pls2f_set(wk, temp_s2 & 0xFF, 0);
+        if (temp_v0 != 0) {
+            wk->frm_03 = 0;
+            M2C_FIELD(temp_v0, s16 *, 0x42) = (s16) (wk->ground_y + 0xF0);
+            M2C_FIELD(temp_v0, s16 *, 0x3E) = (s16) ((scroll_work[0x3] + temp_s1) - 0xC0);
+            M2C_FIELD(temp_v0, s8 *, 0x22) = (s8) ((s32) temp_s2 >> 8);
+        }
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl2f_win31_jmp__97[])();
 void pl2f_win31(PLW *wk);
@@ -1812,7 +1835,33 @@ void pl2f_sp60(PLW *wk) {
     pl_char_set(wk, 2, 0x27);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp61);
+void pl2f_sp61(PLW *wk);
+void pl2f_sp61(PLW *wk) {
+    s32 temp_v1;
+    s32 var_v0;
+    s32 var_v1;
+    PLW *hp_opp = wk->opp;
+
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        wk->vel_y = 0x68000;
+        wk->acc_y = -0x4800;
+        var_v1 = hp_opp->pos_fx_x - wk->pos_fx_x;
+        if (var_v1 >= 0) {
+            var_v1 = -var_v1;
+        }
+        temp_v1 = var_v1 + 0x01800000;
+        if (wk->dir != 0) temp_v1 = -temp_v1;
+        wk->vel_x = temp_v1 >> 5;
+        wk->acc_x = 0;
+        pl_char_set(wk, 2, 0x28);
+        CpSnd_pl_vo_Req(wk, 6);
+        CpSnd_cm_vo_Req(wk, 0x3C);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp62);
 
@@ -2332,7 +2381,6 @@ void pl2f_nage10(PLW *wk) {
     catch_hosei1(wk);
 }
 
-M2C_UNK pls2f_set(PLW *, M2C_UNK, M2C_UNK);
 void pl2f_nage11();
 void pl2f_nage11(PLW *wk) {
     PLW *temp_s0;
