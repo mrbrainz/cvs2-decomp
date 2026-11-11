@@ -515,7 +515,42 @@ void exbs_set_move10(void *arg0, M2C_UNK arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move11);
+extern s32 ending_mes_no;
+extern s8 ending_window;
+void exbs_set_move11(PLW *arg0);
+void exbs_set_move11(PLW *arg0) {
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        /* fallthrough */
+    case 0x1:
+        comn_dead_ck(arg0, temp_a1);
+        if (ending_window != 0) {
+            if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
+                M2C_FIELD(arg0, s16 *, 0x88) = 0x12;
+                M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+                goto block_10;
+            }
+        } else if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
+            M2C_FIELD(arg0, s16 *, 0x88) = 0x11;
+            M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+block_10:;
+        }
+        if (ending_mes_no < 0) {
+            arg0->unk_002 = 0;
+            break;
+        }
+        arg0->unk_002 = 1;
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move12);
 

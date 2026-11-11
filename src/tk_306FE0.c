@@ -225,7 +225,17 @@ void tk_disp_dialog(s8 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_disp_dialog2);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_disp_dialog_matching);
+extern s32 tk_dialog_mv03[];
+void tk_disp_dialog_matching(void);
+void tk_disp_dialog_matching(void) {
+    void *wk;
+    void *fn;
+    dialog_flag = -1;
+    dialog_act = 1;
+    fn = tk_dialog_mv03;
+    wk = tk_eff_set(1, 8, fn);
+    M2C_FIELD(wk, s8 *, 0x8C) = 0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_erase_ID_dialog);
 

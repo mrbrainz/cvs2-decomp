@@ -153,7 +153,16 @@ void plmemRegister(void *a0, void *a1) {
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemRegisterAlign);
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemRetrieve);
+s32 plmemRetrieve(s32 *arg0, s32 arg1);
+s32 plmemRetrieve(s32 *arg0, s32 arg1) {
+    s32 index = arg1 - 1;
+    if (index < *arg0) {
+        if (arg1 != 0) goto found;
+    }
+    return 0;
+found:
+    return *(s32 *)(arg0[2] + index * 16);
+}
 
 s32 plmemRelease(s32 *arg0, s32 arg1);
 s32 plmemRelease(s32 *arg0, s32 arg1) {
