@@ -90,7 +90,22 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_move02);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_continue);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry);
+extern s8 CS_Pause_Work[];
+extern void (*pl_entry_jmp__237[2])();
+void pl_entry(PLW *wk);
+void pl_entry(PLW *wk) {
+    s8 mode = Sys->unk_000[2];
+    if (mode == 5) goto call;
+    if (Sys->unk_000[0x2e] == 0) {
+        if (Sys->unk_032 == 0) {
+            if (*CS_Pause_Work == 0) goto call;
+            return;
+        }
+    }
+    return;
+call:
+    pl_entry_jmp__237[wk->unk_4B3[0x1A]](wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_init);
 
@@ -167,7 +182,20 @@ void rename_sub(PLW *wk) {
     wk->unk_550[3] = 7;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", rename_sub2);
+extern u8 slang_rename_tbl[];
+void rename_sub2(void *arg0, s8 arg1);
+void rename_sub2(void *arg0, s8 arg1) {
+    s8 i = 0;
+    s32 pos;
+    s8 *p = (s8 *)slang_rename_tbl + arg1 * 3;
+    while ((pos = (s8)i) < 3) {
+        M2C_FIELD((s8 *)arg0 + pos, s8 *, 0x570) = M2C_FIELD(p, s8 *, -0x33);
+        p++;
+        i++;
+    }
+    M2C_FIELD(arg0, s8 *, 0x573) = 0x2A;
+    M2C_FIELD(arg0, s8 *, 0x553) = 7;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", slang_check);
 
