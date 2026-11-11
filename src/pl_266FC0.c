@@ -106,7 +106,22 @@ void player_move_main(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_lever_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", chr_dir_sub);
+void chr_dir_sub(PLW *wk, PLW *pl);
+void chr_dir_sub(PLW *wk, PLW *pl) {
+    s32 diff;
+    u8 dir;
+
+    diff = (s16)(*(s16 *)((u8 *)wk + 0x3E) - *(s16 *)((u8 *)pl + 0x3E));
+    if (diff < 0) {
+        dir = 1;
+        diff = (s16)-diff;
+    } else {
+        dir = 0;
+    }
+    if ((s16)(diff + 8) > 0x10) {
+        wk->opp_dir = dir;
+    }
+}
 
 void pl_main();
 void pl_main(PLW *wk) {
@@ -269,7 +284,45 @@ void hit_type_clr(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move0);
+extern void (*pl_move0_tbl[])();
+void pl_move0(PLW *wk);
+void pl_move0(PLW *wk) {
+    s8 temp_v0;
+    s8 temp_v0_2;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v1 = wk->hitstop;
+    if ((temp_v1 != 0) || (wk->unk_14E != 0)) {
+        temp_v0 = wk->unk_14E;
+        if (temp_v0 != 0) {
+            wk->unk_14E = temp_v0 - 1;
+            temp_v0_2 = wk->hitstop;
+            if (temp_v0_2 != 0) {
+                wk->hitstop = temp_v0_2 - 1;
+            }
+            hs_char_move2(wk);
+        } else if (temp_v1 != 0) {
+            wk->hitstop -= 1;
+            hs_char_move(wk);
+        }
+        wk->atck_btn = (s16) wk->atck_btn | (s16) wk->lever_trg;
+        goto block_21;
+    }
+    if ((wk->unk_549 != 0) && ((Sys->unk_13E == 0) || (Sys->unk_13B == 0) || (Sys->unk_032 == 0))) {
+        temp_v1_2 = wk->unk_006;
+        if ((temp_v1_2 != 9) && (temp_v1_2 != 0xA) && ((u32) (temp_v1_2 - 0xC) > 3U) && ((u32) (temp_v1_2 - 0x11) > 2U)) {
+            enemy_read(wk);
+            if ((wk->unk_004 == 1) && (wk->unk_005 == 2)) {
+                pl_move_2(wk);
+                return;
+            }
+        }
+    }
+    pl_move0_tbl[wk->unk_006](wk);
+block_21:
+    pl_range_ck(wk);
+}
 
 void pl_r_check(PLW *wk) {
 
