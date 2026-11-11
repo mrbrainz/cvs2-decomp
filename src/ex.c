@@ -254,7 +254,21 @@ INCLUDE_ASM("asm/nonmatchings/ex", ex_model_004_sub);
 
 INCLUDE_ASM("asm/nonmatchings/ex", ex_model_004);
 
-INCLUDE_ASM("asm/nonmatchings/ex", ex_model_005_sub);
+s64 fptodp(f32);
+s32 _dpfle(s64, s64);
+void ex_model_005_sub(PLW *arg0);
+void ex_model_005_sub(PLW *arg0) {
+    PLW *temp_s0;
+
+    temp_s0 = arg0->owner;
+    if (temp_s0->unk_034 <= -802.0) {
+        arg0->unk_002 = 0;
+        return;
+    }
+    arg0->unk_002 = 1;
+    arg0->unk_034 = (f32) (-80.0f * (temp_s0->unk_034 / -80.2f));
+    arg0->unk_030 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ex", ex_model_005);
 

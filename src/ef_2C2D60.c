@@ -2,11 +2,24 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_set);
+void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
+void ef_guard_set(PLW *wk);
+void ef_guard_set(PLW *wk) {
+    s16 temp_s0;
+    s16 temp_s1;
+
+    temp_s0 = wk->hit_mark_x;
+    temp_s1 = wk->hit_mark_y;
+    if (wk->hit_atk->kind > 0) {
+        ef_mark_comn((void *) wk, temp_s0, temp_s1, 3, 0);
+        ef_mark_comn((void *) wk, temp_s0, temp_s1, 5, 0);
+        return;
+    }
+    ef_mark_comn((void *) wk, temp_s0, temp_s1, 5, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_pguard_sp_set);
 
-void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
 void ef_gcrush_set(PLW *wk);
 void ef_gcrush_set(PLW *wk) {
     ef_mark_comn(wk, wk->hit_mark_x, wk->hit_mark_y, 4, 0);

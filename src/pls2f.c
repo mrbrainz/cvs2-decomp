@@ -16,10 +16,58 @@ void pls2f_die();
 void efct_die_00293360();
 void ef2f_fire_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", pl2f_wire_efct);
-
 void pls2f_move(PLW *arg0);
 void * Pull_work();
+extern void (*pls2f_jmp_tbl__58[])();
+extern void (*type00_move_jmp_tbl__68[])();
+extern void (*type00_mv_jmp__85[2])();
+extern void (*type01_move_jmp_tbl__99[])();
+extern void (*type02_move_jmp_tbl__114[])();
+extern void (*type02_mv_jmp__128[])();
+extern void (*type03_move_jmp_tbl__153[])();
+extern void (*type04_move_jmp_tbl__180[])();
+extern void (*type05_move_jmp_tbl__193[])();
+extern void (*type05_mv_jmp__209[])();
+extern void (*type06_move_jmp_tbl__260[])();
+extern void (*type06_mv_jmp__274[])();
+extern void (*type07_move_jmp_tbl__308[])();
+void * Pull_work();
+extern void (*free_jmp_tbl__369[])(void *);
+void *pl2f_wire_efct(void *arg0, s8 arg1);
+void *pl2f_wire_efct(void *arg0, s8 arg1) {
+    extern void pls2f_move(PLW *);
+    s64 temp_s0;
+    void *temp_v0;
+    s8 *p = (s8 *)arg0 + 0x3C0;
+    s8 *q = p + 0x20;
+
+    temp_s0 = arg1;
+    p[0x20] = (s8) (p[0x20] + 1);
+    if (temp_s0 == 0) {
+        if (*q & 7) {
+            return 0;
+        }
+        goto block_4;
+    }
+block_4:
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls2f_move;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x22) = (s8) ((temp_s0 == 0) ? 0x4E : 0x4B);
+        M2C_FIELD(temp_v0, s32 *, 0x3C) = (s32) (M2C_FIELD(arg0, s32 *, 0x3C) + M2C_FIELD(arg0, s32 *, 0x3D0));
+        M2C_FIELD(temp_v0, s16 *, 0x42) = (s16) M2C_FIELD(arg0, s16 *, 0x20E);
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 5;
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (M2C_FIELD(arg0, s8 *, 0x8B) + 1);
+    }
+    return temp_v0;
+}
+
 s32 pls2f_set();
 s32 pls2f_set(PLW *arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
@@ -40,7 +88,6 @@ s32 pls2f_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-extern void (*pls2f_jmp_tbl__58[])();
 void pls2f_move(PLW *arg0) {
     s8 temp_a1;
     void *temp_a2;
@@ -58,7 +105,6 @@ void pls2f_move(PLW *arg0) {
     }
 }
 
-extern void (*type00_move_jmp_tbl__68[])();
 void type00_move_00291BE0(PLW *wk);
 void type00_move_00291BE0(PLW *wk) {
     PLW *temp_a2;
@@ -76,7 +122,6 @@ void type00_move_00291BE0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type00_int_00291C60);
 
-extern void (*type00_mv_jmp__85[2])();
 void type00_mov_00291D40();
 void type00_mov_00291D40(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
@@ -97,7 +142,6 @@ void type00_mv00(void *a0) {
     ef_char_move();
 }
 
-extern void (*type01_move_jmp_tbl__99[])();
 void type01_move_00291DF0(PLW *wk);
 void type01_move_00291DF0(PLW *wk) {
     PLW *temp_a2;
@@ -131,7 +175,6 @@ void type01_mov_00291EB0(PLW *wk) {
     pls2f_mv_com00(wk);
 }
 
-extern void (*type02_move_jmp_tbl__114[])();
 void type02_move_00291F00(PLW *wk);
 void type02_move_00291F00(PLW *wk) {
     PLW *temp_s0;
@@ -176,7 +219,6 @@ void type02_int_00291FD0(void *arg0) {
     pls2f_char_set((s32) arg0, 0x4F, temp_a2, temp_a3);
 }
 
-extern void (*type02_mv_jmp__128[])();
 void type02_mov_00292080();
 void type02_mov_00292080(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
@@ -246,7 +288,6 @@ void type02_mv02(PLW *wk) {
     ef_char_move(wk);
 }
 
-extern void (*type03_move_jmp_tbl__153[])();
 void type03_move_002922B0(PLW *wk);
 void type03_move_002922B0(PLW *wk) {
     PLW *temp_a2;
@@ -291,7 +332,6 @@ void type03_mv01(PLW *wk) {
     ef_char_move();
 }
 
-extern void (*type04_move_jmp_tbl__180[])();
 void type04_move_00292420(PLW *wk);
 void type04_move_00292420(PLW *wk) {
     PLW *temp_a2;
@@ -317,7 +357,6 @@ void type04_mov_002924E0(PLW *wk) {
     ef_char_move();
 }
 
-extern void (*type05_move_jmp_tbl__193[])();
 void type05_move_002924F0(PLW *wk);
 void type05_move_002924F0(PLW *wk) {
     PLW *temp_s0;
@@ -363,7 +402,6 @@ void type05_int_002925C0(PLW *wk) {
     wk->timer = 0x28;
 }
 
-extern void (*type05_mv_jmp__209[])();
 void type05_mov_00292690();
 void type05_mov_00292690(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
@@ -415,7 +453,6 @@ void type05_rate_set(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x9C) = type05_rate_tbl__254[off + 3];
 }
 
-extern void (*type06_move_jmp_tbl__260[])();
 void type06_move_00292A10(PLW *wk);
 void type06_move_00292A10(PLW *wk) {
     PLW *temp_a2;
@@ -457,7 +494,6 @@ void type06_int_00292AC0(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(temp_s0, s16 *, 0x20E) + 0x3B);
 }
 
-extern void (*type06_mv_jmp__274[])();
 void type06_mov_00292B70();
 void type06_mov_00292B70(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
@@ -539,7 +575,6 @@ void type06_mv03(PLW *wk) {
     }
 }
 
-extern void (*type07_move_jmp_tbl__308[])();
 void type07_move_00292E10(PLW *wk);
 void type07_move_00292E10(PLW *wk) {
     PLW *temp_s0;
@@ -701,7 +736,6 @@ typedef struct {
 typedef struct {
     f32 values[3];
 } FreeMoveVec3;
-extern void (*free_jmp_tbl__369[])(void *);
 void free_move_002931F0(void *arg0) {
     u8 *a0 = (u8 *)arg0;
     u8 *a1 = *(u8 **)(a0 + 0x18);
@@ -719,9 +753,18 @@ void free_move_002931F0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", free_int_00293290);
-
 void free_char_set_00293370(PLW *wk);
+void free_int_00293290(void *arg0);
+void free_int_00293290(void *arg0) {
+    s32 temp_s0;
+    void free_char_set_00293370();
+
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
+    pls2f_init_comn((s32) arg0, temp_s0);
+    free_char_set_00293370();
+    *(V3f *)((u8 *)arg0 + 0x3C) = *(V3f *)(temp_s0 + 0x3C);
+}
+
 void free_mov_002932F0(PLW *wk);
 void free_mov_002932F0(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;
