@@ -3289,7 +3289,55 @@ void pl_dm42(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm43);
+void pl_dm43(PLW *wk);
+void pl_dm43(PLW *wk) {
+    s8 temp_v0;
+    u16 temp_a0;
+
+    pl_jump_sub();
+    if (land_pos_ck(wk) == 1) {
+        if (wk->vel_y < 0) {
+            wk->step += 1;
+            if ((wk->unk_144 >= 0) && (wk->unk_19A == 0) && (wk->unk_1E4[3] == 1)) {
+                { struct LocalSys { s8 all[0x202]; } *sys = (void *)Sys; s8 idx = wk->unk_548; temp_v0 = sys->all[idx + 0x182]; }
+                switch (temp_v0) {
+                case 1:
+                case 2:
+                    break;
+                case 0:
+                    if (wk->unk_549 == 0) {
+                        temp_a0 = wk->lever;
+                        if (((temp_a0 & 0x300) == 0x300) || ((temp_a0 & 0x500) == 0x500) || ((temp_a0 & 0x600) == 0x600)) {
+                            wk->unk_1B0 += 0xF;
+                            ef_zanzo_set((s32) wk, 4);
+                        }
+                    } else if (((u32) (Rnd() & 0x3F) < (u8) wk->unk_1DD) && !(Rnd() & 1)) {
+                        wk->unk_1B0 += 0xF;
+                        ef_zanzo_set((s32) wk, 4);
+                    }
+                    break;
+                case 3:
+                    wk->unk_1B0 += 0xF;
+                    ef_zanzo_set((s32) wk, 4);
+                    break;
+                case 4:
+                case 5:
+                    if (Rnd() & 1) {
+                        wk->unk_1B0 += 0xF;
+                        ef_zanzo_set((s32) wk, 4);
+                    }
+                    break;
+                }
+            }
+            wk->unk_1B0 += 8;
+            land_pos_set(wk);
+            wk->unk_157 = 0;
+            pl_down2_sd(wk);
+            pl_char_set(wk, 1, 0x16);
+        }
+    }
+    pl_char_move(wk);
+}
 
 void pl_dm44();
 void pl_dm44(PLW *wk) {
@@ -4662,7 +4710,45 @@ s32 pl_escape_set(PLW *arg0) {
     return ef_zanzo_set((s32) arg0, 7);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", down_esc_ck);
+s32 down_esc_ck(arg0)
+PLW *arg0;
+{
+    s8 temp_v1;
+    s32 result;
+
+    if ((arg0->unk_1E4[2] == 1) && (arg0->unk_144 >= 0) && (arg0->pos_y < (arg0->ground_y + 0x10)) && (arg0->unk_19A == 0) && (arg0->unk_212[1] == 0)) {
+        { struct LocalSys { s8 all[0x202]; } *sys = (void *)Sys; s8 idx = arg0->unk_548; temp_v1 = sys->all[idx + 0x182]; }
+        switch (temp_v1) {
+        case 0:
+            if (arg0->unk_549 == 0) {
+                return cmd_PP_check(arg0);
+            }
+            if ((arg0->timer == 1) && ((u32) (Rnd() & 0x3F) < (u8) arg0->unk_1DD) && !(Rnd() & 1)) {
+                return 1;
+            }
+            goto block_19;
+        case 3:
+        case 4:
+            result = 0; goto done;
+        case 1:
+            return 1;
+        case 2:
+            result = (Rnd() & 1) != 0; goto done;
+        case 5:
+            if (arg0->unk_1E4[3] == 0) {
+                return 1;
+            }
+            result = (Rnd() & 1) != 0;
+            goto done;
+        default:
+            break;
+        }
+    }
+block_19:
+    return 0;
+done:
+    return result;
+}
 
 void down_esc_set();
 void down_esc_set(PLW *wk) {
