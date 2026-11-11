@@ -237,7 +237,23 @@ void dm06_id04(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id04_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id04_move);
+void dm06_id04_move(void *arg0, s16 arg1);
+void dm06_id04_move(void *arg0, s16 arg1) {
+    s16 temp_v1;
+    s16 var_a1;
+
+    var_a1 = arg1;
+    if (M2C_FIELD(arg0, s8 *, 0x20) == 0) {
+        M2C_FIELD(arg0, f32 *, 0x4C) = (f32) (M2C_FIELD(arg0, f32 *, 0x4C) + M2C_FIELD(arg0, f32 *, 0x54));
+    } else {
+        M2C_FIELD(arg0, f32 *, 0x48) = (f32) (M2C_FIELD(arg0, f32 *, 0x48) + M2C_FIELD(arg0, f32 *, 0x54));
+    }
+    temp_v1 = M2C_FIELD(arg0, s16 *, 0x1E) - 1;
+    M2C_FIELD(arg0, s16 *, 0x1E) = temp_v1;
+    if (((s16) temp_v1 < 0) || (var_a1 = M2C_FIELD(arg0, s16 *, 0x1C), var_a1 <= M2C_FIELD(Sys, s16 *, 0xE))) {
+        Push_work(arg0);
+    }
+}
 
 extern void (*dm06_id05_jmp__272[2])();
 void dm06_id05();
@@ -470,7 +486,23 @@ void dm06_id0e_init(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0e_move);
+void dm06_id0e_move(void *arg0);
+void dm06_id0e_move(void *arg0) {
+    f32 flSin(f32);
+    struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
+    struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_1E = (void *)arg0;
+
+    switch (M2C_FIELD(arg0, s8 *, 5)) {
+    case 0:
+        fa_arg0_34->v += M2C_FIELD(arg0, f32 *, 0x54);
+        fa_arg0_34->v += (16.0f * flSin((3.1415927f * (f32) fa_arg0_1E->v) / 180.0f)) * M2C_FIELD(arg0, f32 *, 0x58);
+        fa_arg0_1E->v += 0x200;
+        return;
+    default: break;
+    }
+}
 
 extern void (*dm06_id0f_jmp__553[2])();
 void dm06_id0f();
