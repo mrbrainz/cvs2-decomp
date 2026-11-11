@@ -56,7 +56,7 @@ void rate_add_sub(PLW *wk, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_main);
 
-void bat_prio_set();
+static void bat_prio_set();
 void bat_prio_set(PLW *wk) {
     PLW *temp_a2;
 
@@ -298,7 +298,16 @@ void bat_c00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_c00_init);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_c00_move);
+void bat_c00_move(PLW *wk);
+void bat_c00_move(PLW *wk) {
+    s8 state = wk->unk_020;
+    s32 limit = 2;
+    if (limit > state) {
+        rate_add_nm(wk);
+        ef_char_move();
+    }
+    bat_prio_set(wk);
+}
 
 extern void (*bat_d00_jp__366[])();
 void bat_d00();

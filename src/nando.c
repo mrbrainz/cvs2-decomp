@@ -21,8 +21,8 @@ void nando_init(void) {
     nando_cont_cnt = 0;
 }
 
-s32 training_nando_check();
-s32 training_nando_check() {
+static s32 training_nando_check();
+static s32 training_nando_check() {
     s8 mode = Sys->unk_03B[0xb];
     PLW *p;
     if (mode == 3) {
@@ -52,7 +52,7 @@ void nando_set_sub(void) {
 }
 
 void nando_set_sub(void);
-s32 training_nando_check();
+static s32 training_nando_check();
 void stage_nando();
 void stage_nando(void) {
     if (training_nando_check() != 0) {
@@ -89,7 +89,7 @@ void stage_vs_nando(void) {
 void timer_nando();
 void em_level_set();
 void nando_em_set();
-s32 training_nando_check();
+static s32 training_nando_check();
 
 void nando_move(void) {
     if (training_nando_check() != 0) {
@@ -179,9 +179,16 @@ void cont_nando(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/nando", round_end_nando);
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_check_ck);
+static s32 nando_check_ck();
+static s32 nando_check_ck(arg0)
+PLW *arg0;
+{
+    if (training_nando_check() == 0) return 1;
+    if (Sys->unk_03B[0xD5] != 0) return 1;
+    return arg0->unk_549 != 0;
+}
 
-s32 nando_check_ck();
+static s32 nando_check_ck();
 void nage_nando();
 void nage_nando(void) {
     if (nando_check_ck() == 0) {
@@ -196,9 +203,15 @@ void special_nando(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", super_nando);
+static s32 nando_check_ck();
+void super_nando(void *arg0);
+void super_nando(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0x197) = 1;
+    if (nando_check_ck(arg0) == 0) {
+        nando_calc((s16) (M2C_FIELD(arg0, u8 *, 0x142) + 3));
+    }
+}
 
-s32 nando_check_ck();
 void atemi_nando();
 void atemi_nando(void) {
     if (nando_check_ck() == 0) {

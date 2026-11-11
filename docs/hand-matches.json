@@ -17246,6 +17246,166 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em_move04@0x0018A250",
+   "function": "em_move04",
+   "address": "0x0018A250",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_delta_ck@0x00190FA0",
+   "function": "em_delta_ck",
+   "address": "0x00190FA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_190AB0.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/em_190AB0.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "auto_save01@0x0033E5B0",
+   "function": "auto_save01",
+   "address": "0x0033E5B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/mc.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/mc.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "bat_c00_move@0x0017FC60",
+   "function": "bat_c00_move",
+   "address": "0x0017FC60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/bat.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/bat.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "edit_player@0x00160C20",
+   "function": "edit_player",
+   "address": "0x00160C20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ce.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/ce.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "CS_PauseMove030@0x002DC780",
+   "function": "CS_PauseMove030",
+   "address": "0x002DC780",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_2DACE0.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/cs_2DACE0.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "nando_check_ck@0x00199F60",
+   "function": "nando_check_ck",
+   "address": "0x00199F60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/nando.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/nando.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "super_nando@0x0019A010",
+   "function": "super_nando",
+   "address": "0x0019A010",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/nando.c",
+   "note": "Current-TU comparison and byte-identical ELF gate passed.",
+   "evidence": [
+    "src/nando.c"
+   ],
+   "date": "2026-11-11",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
