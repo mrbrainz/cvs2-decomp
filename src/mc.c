@@ -374,7 +374,55 @@ INCLUDE_ASM("asm/nonmatchings/mc", auto_save10);
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_save00);
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save01);
+M2C_UNK auto_mes_disp(M2C_UNK);
+s32 Vms_exist_check(M2C_UNK, s8);
+s32 auto_save01(void);
+s32 auto_save01(void) {
+    extern s32 msg_no;
+    s32 temp_v0;
+
+    if (Sys->unk_03B[0x10] != 0) {
+        msg_no = 5;
+        Sys->unk_000[6] = 8;
+        return 1;
+    }
+    auto_mes_disp(0xB);
+    if (M2C_FIELD(Sys, s16 *, 8) > 0) {
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        return 1;
+    }
+    temp_v0 = Vms_exist_check(0, Sys->unk_03B[0xF]);
+    switch (temp_v0) {                              /* irregular */
+    case -1:
+        break;
+    case 0:
+        Sys->unk_000[6] = 6;
+        vms_routine = 0;
+        break;
+    case -255:
+        msg_no = 7;
+        Sys->unk_000[6] = 8;
+block_18:;
+        break;
+    case -251:
+        msg_no = 2;
+        Sys->unk_000[6] = 8;
+        goto block_18;
+    case -253:
+        msg_no = 9;
+        Sys->unk_000[6] = 8;
+        goto block_18;
+    case -191:
+        msg_no = 6;
+        Sys->unk_000[6] = 8;
+        goto block_18;
+    default:
+        msg_no = 4;
+        Sys->unk_000[6] = 8;
+        goto block_18;
+    }
+    return 1;
+}
 
 s32 auto_save02(void) {
     return 1;
@@ -398,7 +446,6 @@ s32 auto_save07(void) {
     return 1;
 }
 
-M2C_UNK auto_mes_disp(M2C_UNK);
 extern u8 msg_no;
 s32 auto_save08(void);
 s32 auto_save08(void) {
