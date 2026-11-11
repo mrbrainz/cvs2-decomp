@@ -491,7 +491,7 @@ extern void (*omake_jmp_tbl__1194[])();
 extern void (*omake_sub_mess_jmp_tbl__1545[])();
 extern u8 model_work[];
 extern u8 dc09_tbl_00[];
-extern u8 edit_player[];
+void edit_player(void *arg0);
 s32 ce_work_set(void) {
     void ce_work_move();
     u8 *var_s0;
@@ -760,7 +760,23 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0c);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0d);
 
-INCLUDE_ASM("asm/nonmatchings/ce", edit_player);
+void edit_player(void *arg0) {
+    s8 *p = (s8 *)arg0;
+    s8 t;
+
+    if (p[4] == 0) {
+        p[2] = 1;
+        *(s32 *)(p + 0x28) = 0x8000;
+        t = p[0x20];
+        if (t == 8 || (u32)(t - 0x2A) <= 1U || t == 0x27) {
+            *(s16 *)(p + 0x88) = 1;
+        } else {
+            *(s16 *)(p + 0x88) = 0;
+        }
+        p[4] = p[4] + 1;
+        *(s32 *)(p + 0x38) = 0x41400000;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", edit_sp_set_00);
 

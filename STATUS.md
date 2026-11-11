@@ -870,3 +870,11 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | re_rank_set | 0x0032E9C0 | matched | Matched paired rank display structure. |
 | pl1a_sp75 | 0x0021EA40 | matched | Matched paired player movement structure. |
 | em_eye | 0x001849B0 | matched | Matched paired event state structure. |
+| em_move04 | 0x0018A250 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| em_delta_ck | 0x00190FA0 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| auto_save01 | 0x0033E5B0 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| bat_c00_move | 0x0017FC60 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| edit_player | 0x00160C20 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| CS_PauseMove030 | 0x002DC780 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| nando_check_ck | 0x00199F60 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| super_nando | 0x0019A010 | matched | Current-TU comparison and byte-identical ELF gate passed. |

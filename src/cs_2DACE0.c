@@ -348,7 +348,7 @@ void CS_PauseMove03(void *arg0) {
 
 extern s8 CS_Option_Work[];
 extern u8 btn_w[];
-void key_cfg_ld(void);
+static void key_cfg_ld(void);
 void key_cfg_ld(void) {
     s32 i;
     u8 *src;
@@ -404,7 +404,20 @@ void key_cfg_st(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_def);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove030);
+extern s8 btn_y[8];
+extern s8 m_ctr[8];
+void CS_PauseMove030(arg0)
+void *arg0;
+{
+    s8 *p = arg0;
+    p[0xD]++;
+    btn_y[0] = 0;
+    btn_y[1] = 0;
+    p[0x1B] = 0;
+    key_cfg_ld();
+    m_ctr[0] = 0;
+    m_ctr[1] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", get_pad_type);
 
