@@ -232,10 +232,46 @@ s32 VBlankInIrq(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_SoftResetCheck);
+s32 CS_SoftReset();
+s32 kbd_reset_ck();
+extern s32 CS_ResetReq;
+extern s8 reset_NG_flag;
+s32 CS_SoftResetCheck(s32 arg0);
+s32 CS_SoftResetCheck(s32 arg0) {
+    s32 var_s0;
+    s32 var_s1;
+    u16 *var_s2;
+
+    var_s0 = 0;
+    if ((reset_NG_flag == 0) && (Sys->unk_03B[7] == 0)) {
+        var_s2 = Psw;
+        var_s1 = 0;
+loop_3:
+        if ((((M2C_FIELD(var_s2, u16 *, 0) & 0x4000) == 0x4000) && (M2C_FIELD(var_s2, u16 *, 4) & 0x8000)) || (kbd_reset_ck() != 0)) {
+            var_s0 = 1;
+            switch (arg0) {                         /* irregular */
+            case 0:
+                CS_ResetReq = 1;
+                goto finish;
+            case 1:
+                CS_SoftReset(1);
+                goto finish;
+            }
+        }
+        {
+            var_s1 += 1;
+            var_s2 += 0xA;
+            if (var_s1 < 2) {
+                goto loop_3;
+            }
+        }
+    }
+finish:
+    reset_NG_flag = 0;
+    return var_s0;
+}
 
 M2C_UNK CS_ConfigSet();
-s32 CS_SoftReset();
 s32 CS_SoftReset(s32 arg0) {
     SystemSleep = 0x1E;
     Sys->unk_030 = 0x40;

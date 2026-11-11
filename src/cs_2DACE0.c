@@ -653,7 +653,12 @@ void CS_PauseMove07(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", tr_item_ck);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", tr_item_ck2);
+s32 tr_item_ck2(s32 arg0, s32 arg1);
+s32 tr_item_ck2(s32 arg0, s32 arg1) {
+    PLW *wk = &player_work[arg1];
+    if (arg0 == 1 && wk->unk_1E9 < 0) return 1;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove070);
 
