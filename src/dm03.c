@@ -521,7 +521,28 @@ void dm03_id10(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id10_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id10_move);
+s32 fptodp(f32);
+s32 _dpflt(s32, s32);
+void dm03_id10_move(PLW *wk);
+void dm03_id10_move(PLW *wk) {
+    f32 *fwork = (f32 *)wk;
+
+    if (--wk->timer < 0) {
+        Push_work(wk);
+        return;
+    }
+
+    if (((PLW *)fwork)->unk_020 != 0) {
+        if (((PLW *)fwork)->timer == 8) {
+            fwork[0x54 / sizeof(f32)] = -fwork[0x54 / sizeof(f32)];
+        }
+        fwork[0x64 / sizeof(f32)] += fwork[0x54 / sizeof(f32)];
+        if (fwork[0x64 / sizeof(f32)] < 0.0) {
+            *(s32 *)&fwork[0x64 / sizeof(f32)] = 0;
+        }
+        { f32 v = fwork[0x64 / sizeof(f32)]; fwork[0x6C / sizeof(f32)] = v; fwork[0x68 / sizeof(f32)] = v; }
+    }
+}
 
 void dm03_id11();
 void dm03_id11(PLW *wk) {
