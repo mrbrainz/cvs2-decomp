@@ -2544,7 +2544,28 @@ void em_move03(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move04);
+void em_move04(PLW *wk);
+void em_move04(PLW *wk) {
+    PLW *temp_s1;
+    PLW *self;
+    s16 temp_a1;
+    s32 sum;
+
+    self = wk;
+    temp_s1 = self->opp;
+    if (em_yoke_ck(self) != 0) {
+        em_yoke_set(self);
+        return;
+    }
+    if (temp_s1->unk_157 != 1) {
+        em_move_exit(self);
+        return;
+    }
+    sum = (u16)self->unk_49A + temp_s1->ground_y;
+    temp_a1 = temp_s1->pos_y;
+    if (temp_a1 > sum) return;
+    if (temp_s1->vel_y < 0) em_move_exit(self);
+}
 
 void em_move05(PLW *wk) {
     em_move_exit(wk);

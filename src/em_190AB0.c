@@ -65,7 +65,37 @@ block_4:;
     pl_char_set(wk, 0, 0x15);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_delta_ck);
+extern u8 pl_delta_tbl[];
+s32 em_delta_ck(void *arg0);
+s32 em_delta_ck(void *arg0) {
+    s32 temp_v1;
+    u8 temp_a1;
+    s32 ypos, threshold, ground;
+
+    if (M2C_FIELD(arg0, u16 *, 0x49C) & 0x80) {
+        if (*((u8 *)pl_delta_tbl + M2C_FIELD(arg0, s8 *, 1)) == 1) {
+            ground = M2C_FIELD(arg0, s16 *, 0x20E);
+            ypos = M2C_FIELD(arg0, s16 *, 0x42);
+            threshold = ground + 0x20;
+            if (ypos > threshold && M2C_FIELD(arg0, s8 *, 0x22) != 0) {
+            temp_a1 = M2C_FIELD(arg0, u8 *, 0x1E0);
+            if (temp_a1 != 0) {
+                temp_v1 = M2C_FIELD(arg0, s32 *, 0x90);
+                if (temp_v1 > 0) {
+                    if (temp_a1 == 2) {
+                        return 1;
+                    }
+                } else if (temp_v1 < 0) {
+                    if (temp_a1 == 1) {
+                        return 1;
+                    }
+                }
+            }
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_190AB0", fog_init);
 
