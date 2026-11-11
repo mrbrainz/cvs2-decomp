@@ -3068,7 +3068,37 @@ s32 em_catch_ck2(void *arg0) {
     return em_catch_ck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_catch_ck);
+s32 em_catch_ck(arg0)
+void *arg0;
+{
+    s8 temp_a1;
+    s32 check;
+    void *temp_a0;
+
+    temp_a0 = M2C_FIELD(arg0, void **, 0x3B0);
+    temp_a1 = M2C_FIELD(temp_a0, s8 *, 4);
+    if (temp_a1 == 1) {
+        if (M2C_FIELD(temp_a0, s8 *, 5) == 1) {
+            check = M2C_FIELD(temp_a0, u8 *, 0x186) != 6;
+            return check ^ 1;
+        }
+        goto block_4;
+    }
+block_4:
+    if (temp_a1 == 1) {
+        if (M2C_FIELD(temp_a0, s8 *, 5) == 0) {
+            if (M2C_FIELD(temp_a0, s8 *, 0x141) != 0) {
+                return 0;
+            }
+            if (M2C_FIELD(M2C_FIELD(temp_a0, void **, 0xB8), u8 *, 8) == 0) {
+                return 0;
+            }
+            check = M2C_FIELD(temp_a0, s8 *, 0x157) != 0;
+            return check ^ 1;
+        }
+    }
+    return 0;
+}
 
 extern s32 (*em_sp_ck_jmp[])();
 s32 em_special_ck(PLW *wk) {

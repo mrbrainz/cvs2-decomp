@@ -17,7 +17,24 @@ void ef_fire_ers();
 
 INCLUDE_ASM("asm/nonmatchings/ef_179780", ef_fire_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_179780", status_check);
+typedef struct { u8 pad[0x18a]; u8 first; u8 pad2[10]; u8 second; } StatusW;
+s32 status_check(StatusW *arg0);
+s32 status_check(StatusW *arg0) {
+    u8 temp_v0;
+    u8 temp_v1;
+
+    temp_v1 = arg0->first;
+    if (temp_v1 == 0) {
+        arg0->first = (u8) arg0->second;
+        return 0;
+    }
+    temp_v0 = arg0->second;
+    if (temp_v1 == temp_v0) {
+        return -1;
+    }
+    arg0->first = temp_v0;
+    return 0;
+}
 
 void ef_fire_move(void *arg0) {
     ef_fire_jmp_tbl__65[M2C_FIELD(arg0, s8 *, 4)]();

@@ -560,7 +560,24 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13_sub);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move14);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", comn_dead_ck);
+s32 comn_dead_ck(arg0)
+void *arg0;
+{
+    s32 var_v0;
+    s64 var_v0_2;
+
+    if (Sys->unk_000[5] != 0) {
+        var_v0_2 = (s64)(s8)Sys->unk_000[6];
+    } else {
+        var_v0_2 = (s64)(s8)Sys->unk_000[4];
+    }
+    if ((s8) var_v0_2 >= M2C_FIELD(arg0, s8 *, 7)) {
+        M2C_FIELD(arg0, s8 *, 4) = 0x63;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub);
 
