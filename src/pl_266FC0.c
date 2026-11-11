@@ -3236,7 +3236,54 @@ void pl_dm44(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm45);
+M2C_UNK pl_piyo_stop(PLW *);
+extern u8 pl_piyo_time_tbl[];
+extern u8 pl_piyori_tbl__2814[];
+void pl_dm45(PLW *wk);
+void pl_dm45(PLW *wk) {
+    s8 temp_v1;
+
+    if ((s8) wk->frm_flags < 0) {
+        if (wk->unk_19A != 0) {
+            wk->unk_186[0] = 6;
+            wk->step = 0;
+            wk->unk_20A = 0;
+            wk->unk_19E[0] = 0;
+            wk->unk_19A = 0;
+            wk->unk_1B7 = 0;
+            wk->unk_183 = 0;
+            wk->unk_140 = 0;
+            wk->unk_1DE[0] = 1;
+            wk->wait_timer = *(volatile s16 *)((u8 *)pl_piyori_tbl__2814 + ((Rnd() & 0xF) * 2));
+            wk->wait_timer += *(volatile s16 *)((u8 *)pl_piyo_time_tbl + (wk->unk_001 * 2));
+            pl_char_set(wk, 1, 0x1A);
+            pl_piyo_sd(wk);
+            temp_v1 = wk->unk_001;
+            if ((temp_v1 == 0xF) || (temp_v1 == 0x1F) || ((u32) (temp_v1 - 0x2D) < 2U)) {
+                if (wk->unk_549 != 0) {
+                    move1_exit_set(wk);
+                    wk->unk_1B7 = 0;
+                    wk->unk_140 = 0;
+                    wk->unk_1D2 = 0;
+                    wk->unk_183 = 0;
+                    wk->unk_1D3 = 0;
+                    wk->unk_190[2] = 0;
+                    wk->wait_timer = 0;
+                    wk->unk_195 = 0;
+                    pl_piyo_stop(wk);
+                }
+            }
+        } else {
+            move1_exit_set();
+            wk->unk_1D2 = 0;
+            wk->unk_1D3 = 0;
+            wk->unk_190[2] = 0;
+            wk->unk_1B7 = 0;
+            wk->unk_140 = 0;
+        }
+    }
+    pl_char_move(wk);
+}
 
 extern void (*dm5_jmp_tbl__2832[])();
 void damage5();
@@ -3303,7 +3350,6 @@ void pl_dm52(PLW *wk) {
 }
 
 s32 lever_gacha_ck(PLW *arg0);
-M2C_UNK pl_piyo_stop(PLW *);
 void damage6();
 void damage6(PLW *arg0) {
     s16 temp_v0_2;
