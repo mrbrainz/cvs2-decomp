@@ -18,7 +18,40 @@ INCLUDE_ASM("asm/nonmatchings/sign", PullSign);
 
 INCLUDE_ASM("asm/nonmatchings/sign", pull_sign_sub);
 
-INCLUDE_ASM("asm/nonmatchings/sign", gp_point_set);
+void sign_pit_mv(void *arg0);
+void gp_point_set(PLW *arg0, PLW *arg1);
+void gp_point_set(PLW *arg0, PLW *arg1) {
+    void sign_pit_mv(void *);
+    s8 temp_a0;
+    s8 temp_v1;
+    s32 var_a0;
+    PLW *temp_v0;
+
+    if ((Sys->unk_03B[0xD5] == 0) && (arg1->opp->unk_549 == 0) && ((temp_a0 = arg0->unk_024, ((temp_a0 < 4) != 0)) || (temp_a0 > 0x11)) && (arg0->vel_y == 0)) {
+        arg0->vel_y = 1;
+        temp_v0 = (PLW *) (Pull_work(0, 6, 0));
+        if (temp_v0 != 0) {
+            M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sign_pit_mv;
+            var_a0 = 1;
+            temp_v0->unk_002 = 1;
+            temp_v0->unk_023 = 5;
+            temp_v0->unk_020 = (s8) arg0->unk_023;
+            if (arg0->vel_x < 0) {
+                var_a0 = 1;
+            } else {
+                var_a0 = 0;
+            }
+            temp_v0->unk_021 = var_a0;
+            M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 5);
+            temp_v1 = arg1->opp->unk_548;
+            M2C_FIELD(temp_v0, s8 *, 0x8C) = temp_v1;
+            if (temp_v1 != 0) {
+                M2C_FIELD(temp_v0, s32 *, 0x80) = 0x43340000;
+            }
+            pl_gp_calc(arg1->opp, arg0->vel_x, -1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_mess_set);
 
@@ -91,7 +124,6 @@ void sign_mv(void *arg0) {
 M2C_UNK sign_pit00_mv();
 M2C_UNK sign_pit04_mv();
 M2C_UNK sign_pit05_mv();
-void sign_pit_mv(void *arg0);
 void sign_pit_mv(void *arg0) {
     s8 temp_v1;
 

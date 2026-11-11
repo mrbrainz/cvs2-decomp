@@ -21,7 +21,15 @@ void st05_00_move(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", ship_se_req);
+void ship_se_req(PLW *wk);
+void ship_se_req(PLW *wk) {
+    SYS *sys = Sys;
+    if (wk->vel_y != sys->unk_03B[0xC6]) {
+        wk->vel_y = sys->unk_03B[0xC6];
+        CpSnd_sw_vo_Req(wk, 8);
+        CpSnd_st_pan_Req(wk, 8, 8);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_01_move);
 
@@ -255,9 +263,50 @@ void st05_0f_model_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0F_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_10_move);
-
 f32 stg_tblmove_calc(void *, s32, s32, s32);
+void st05_10_pull_sub(void);
+extern u8 st05_s215_pos[];
+void st05_10_move(PLW *arg0);
+void st05_10_move(PLW *arg0) {
+    s8 temp_a1;
+    f32 wave;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        arg0->unk_006 = (s8) (arg0->unk_006 - 1);
+        if (arg0->unk_006 <= 0) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->unk_002 = 1;
+            arg0->timer2 = 0;
+            M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
+            M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
+        case 1:
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                if (M2C_FIELD(arg0, u8 *, 0x21) == 0) {
+                    st05_10_pull_sub();
+                    return;
+                }
+            } else {
+                arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
+                arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
+                arg0->timer2 = (s16) (arg0->timer2 + 1);
+                if (arg0->timer2 >= 0x10) {
+                    arg0->timer2 = 0;
+                }
+                wave = stg_tblmove_calc((void *)st05_s215_pos, 0x10, arg0->timer2, 4);
+                arg0->unk_034 = wave + M2C_FIELD(arg0, f32 *, 0x58);
+            }
+        } else {
+        case 2:
+            return;
+        }
+        break;
+    }
+}
+
 extern u8 st05_s216_ang[];
 void st05_11_move(PLW *wk);
 void st05_11_move(PLW *wk) {
@@ -729,7 +778,6 @@ loop_1:
     }
 }
 
-void st05_10_pull_sub(void);
 void st05_10_pull_sub(void) {
     u8 *temp_v0;
     s32 var_s1;
