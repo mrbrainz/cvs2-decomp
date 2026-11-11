@@ -170,17 +170,17 @@ void pshl27_00_000(PLW *wk) {
 
 s32 pet_iroiro_ck(s32 arg0);
 s32 pet_run_ck(s32 arg0);
-s32 pet_turn_ck(s32);
+s32 pet_turn_ck(PLW *arg0);
 s32 pet_walk_ck(s32);
 void pshl27_00_001(s32 arg0) {
-    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(arg0) == 0) && (pet_hisyo_ck(arg0) == 0) && (pet_sippu_ck(arg0) == 0) && (pet_kuretu_ck(arg0) == 0) && (pet_iroiro_ck(arg0) == 0) && (pet_turn_ck(arg0) == 0) && (pet_run_ck(arg0) == 0) && (pet_walk_ck(arg0) == 0)) {
+    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(arg0) == 0) && (pet_hisyo_ck(arg0) == 0) && (pet_sippu_ck(arg0) == 0) && (pet_kuretu_ck(arg0) == 0) && (pet_iroiro_ck(arg0) == 0) && (pet_turn_ck((PLW *) arg0) == 0) && (pet_run_ck(arg0) == 0) && (pet_walk_ck(arg0) == 0)) {
         shell_char_move(arg0);
     }
 }
 
 void pshl27_00_01();
 void pshl27_00_01(PLW *wk) {
-    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(wk) == 0) && (pet_hisyo_ck(wk) == 0) && (pet_sippu_ck(wk) == 0) && (pet_kuretu_ck(wk) == 0) && (pet_iroiro_ck((s32) wk) == 0) && (pet_turn_ck((s32) wk) == 0) && (pet_run_ck((s32) wk) == 0) && (pet_walk_ck((s32) wk) != 0)) {
+    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(wk) == 0) && (pet_hisyo_ck(wk) == 0) && (pet_sippu_ck(wk) == 0) && (pet_kuretu_ck(wk) == 0) && (pet_iroiro_ck((s32) wk) == 0) && (pet_turn_ck((PLW *)((s32) wk)) == 0) && (pet_run_ck((s32) wk) == 0) && (pet_walk_ck((s32) wk) != 0)) {
         wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
         shell_char_move(wk);
     }
@@ -1007,7 +1007,22 @@ s32 pet_run_ck(s32 arg0) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pet_turn_ck);
+s32 pet_turn_ck(PLW *arg0) {
+    void *temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+
+    if (arg0->dir != M2C_FIELD(temp_a1, s8 *, 0xA4)) {
+
+    arg0->dir = M2C_FIELD(temp_a1, s8 *, 0xA4);
+    arg0->unk_022 = 2;
+    arg0->step = 0;
+    {
+        u8 *temp_v1 = M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xA0), void **, 0x14);
+        shell_char_set((PLW *) arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), 3);
+    }
+    return 1;
+    }
+    return 0;
+}
 
 s32 pet_damage_ck(PLW *arg0) {
     PLW *temp_s0;

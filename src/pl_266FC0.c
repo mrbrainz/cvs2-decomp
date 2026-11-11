@@ -2139,7 +2139,29 @@ void pl_mv0F1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv0F2);
+M2C_UNK super_calc(PLW *, M2C_UNK);
+void pl_mv0F2(PLW *wk);
+void pl_mv0F2(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (--wk->timer < 0) {
+        if (wk->unk_157 == 0) {
+            pl_to_normal(wk);
+        } else {
+            pl_to_ochi(wk);
+            wk->step = 1;
+        }
+        wk->unk_1A3[1] = 0;
+        wk->unk_252[3] = 0xE;
+        temp_s0->unk_14E = 6;
+        super_calc(wk, 0x48);
+        ef_zanzo_set(wk, 5);
+        wk->unk_15A = wk->unk_1E2;
+        M2C_FIELD(wk, s16 *, 0x23A) = 3;
+    }
+}
 
 void pl_mv10();
 void pl_mv10(PLW *wk) {
@@ -2165,7 +2187,6 @@ void pl_mv110(PLW *wk) {
 }
 
 M2C_UNK ef_power_max_set(PLW *, M2C_UNK, M2C_UNK);
-M2C_UNK super_calc(PLW *, M2C_UNK);
 void pl_mv111();
 void pl_mv111(PLW *wk) {
     struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
