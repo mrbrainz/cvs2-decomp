@@ -41,7 +41,54 @@ void st01_02_move(void *arg0) {
     fa_arg0_80->v = (f32) (0.1f * (f32) (fa_arg0_1C->v * M2C_FIELD(arg0, s8 *, 0x22)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/st01", st01_03_move);
+extern float flSqrt(float);
+extern float flArcTan(float);
+extern float flSin(float);
+extern float flCos(float);
+extern u8 model_work[];
+void st01_03_move(void *arg0);
+void st01_03_move(void *arg0)
+{
+    u8 *work = arg0;
+
+    if (*(s8 *)(work + 4) == 0) {
+        *(s8 *)(work + 4) += 1;
+        *(u32 *)(work + 0x28) = 0x101;
+
+        *(float *)(work + 0x7C) =
+            flSqrt(*(float *)(work + 0x54) * *(float *)(work + 0x54) +
+                   *(float *)(work + 0x5C) * *(float *)(work + 0x5C));
+
+        *(float *)(work + 0x84) =
+            flArcTan(-*(float *)(work + 0x54) / *(float *)(work + 0x5C)) *
+            180.0f / 3.1415927410125732f;
+    }
+
+    {
+        float sv = scroll_work.v_f32[18];
+        float angle = 3.1415927410125732f * (-sv + *(float *)(work + 0x84)) / 180.0f;
+
+        *(float *)(work + 0x30) =
+            *(float *)(work + 0x7C) * flSin(angle);
+        *(float *)(work + 0x38) =
+            *(float *)(work + 0x7C) * -flCos(angle);
+    }
+
+    {
+        s16 count = *(s16 *)(work + 0x1C) + 1;
+        *(s16 *)(work + 0x1C) = count;
+        if (count >= 0x30)
+            *(s16 *)(work + 0x1C) = 0;
+    }
+
+    {
+        s16 count = *(s16 *)(work + 0x1C);
+        s32 frame = count / 8;
+        *(s16 *)(work + 0x88) = *(s8 *)(work + 0x23) + frame;
+    }
+
+    *(u32 *)(work + 0x2C) = (u32)model_work;
+}
 
 extern u8 model_work[];
 void st01_04_move(PLW *wk);
