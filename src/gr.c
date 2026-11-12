@@ -59,7 +59,7 @@ void cs_replay00(void) {
     }
 }
 
-M2C_UNK cs_replay02();
+void cs_replay02(void);
 void cs_replay01();
 void cs_replay01(void) {
     if (LoadBusyCheck() == 0) {
@@ -69,7 +69,192 @@ void cs_replay01(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", cs_replay02);
+s32 shot_ng_ck();
+s32 shot_ok_ck();
+void replay_set01(s8 arg0);
+extern void gr_vm_data_set(int);
+extern void sel_item00_set(void);
+extern void replay_set00(int);
+extern int vm_left_check(void);
+extern void left_check(void);
+extern void replay_set02(void);
+extern int gr_data_sel(void);
+extern int gr_decision_sub(int);
+extern int gr_load_func(void);
+extern int screen_fade_ck(void);
+extern void GameEntrance(int);
+extern signed char gr_dec_timer;
+extern signed char gr_mes_no;
+extern signed char gr_jump_f;
+extern signed char gr_kill_w;
+extern int vms_routine;
+extern signed char mc_w[4];
+void cs_replay02(void)
+{
+    switch ((*(s8 *)((u8 *)Sys + 4))) {
+    case 0:
+        (*(s8 *)((u8 *)Sys + 4))++;
+        memory_card_move_init();
+        nt_f = 0;
+        gr_dec_timer = 0;
+        gr_mes_no = 0;
+        break;
+
+    case 1:
+        if (memory_card_move(16)) {
+            if (mc_w[3] < 0) {
+                gr_jump_f = 1;
+                (*(s8 *)((u8 *)Sys + 3)) = 4;
+                (*(s16 *)((u8 *)Sys + 8)) = 1;
+                (*(s8 *)((u8 *)Sys + 4)) = 0;
+                gr_mes_no = 0;
+            } else {
+                (*(s8 *)((u8 *)Sys + 4))++;
+            }
+        }
+        break;
+
+    case 2:
+        if (LoadBusyCheck())
+            return;
+        (*(s8 *)((u8 *)Sys + 4))++;
+        cs_replay00_sub();
+        /* fall through */
+
+    case 3:
+        (*(s8 *)((u8 *)Sys + 4))++;
+        gr_kill_w = 0;
+        vms_routine = 0;
+        /* fall through */
+
+    case 4:
+        (*(s8 *)((u8 *)Sys + 4))++;
+        gr_mes_on = 0;
+        gr_dec_timer = 0;
+        gr_vm_data_set(0);
+        sel_item00_set();
+        replay_set00(0);
+        gr_mes_no = 0;
+        (*(s16 *)((u8 *)Sys + 8)) = 32;
+        screen_fade_set(-1, 30, 0);
+        (*(s8 *)((u8 *)Sys + 6)) = 0;
+        (*(s16 *)((u8 *)Sys + 20)) = 0;
+        break;
+
+    case 5:
+        if ((*(s16 *)((u8 *)Sys + 20)) == 0 && vm_left_check())
+            (*(s16 *)((u8 *)Sys + 20)) = 1;
+        if (--(*(s16 *)((u8 *)Sys + 8)) <= 0) {
+            if ((*(s16 *)((u8 *)Sys + 20)) != 0) {
+                (*(s8 *)((u8 *)Sys + 4)) = 13;
+                break;
+            }
+            (*(s8 *)((u8 *)Sys + 4))++;
+            (*(s16 *)((u8 *)Sys + 10)) = 0;
+            left_check();
+            replay_set02();
+        } else {
+            break;
+        }
+        /* fall through */
+
+    case 6:
+        (*(s8 *)((u8 *)Sys + 4))++;
+        gr_mes_on = 1;
+        (*(s8 *)((u8 *)Sys + 6)) = 0;
+        /* fall through */
+
+    case 7:
+        gr_mes_no = 2;
+        if (vm_left_check()) {
+            (*(s8 *)((u8 *)Sys + 4)) = 13;
+        } else if (shot_ng_ck()) {
+            (*(s8 *)((u8 *)Sys + 4)) = 13;
+        } else if (gr_data_sel()) {
+            (*(s8 *)((u8 *)Sys + 4)) = 8;
+            (*(s16 *)((u8 *)Sys + 12)) = 0;
+            replay_set01(0);
+            gr_dec_timer = 20;
+        }
+        break;
+
+    case 8:
+        if (vm_left_check()) {
+            (*(s8 *)((u8 *)Sys + 4)) = 13;
+            break;
+        }
+        switch (gr_decision_sub(2)) {
+        case 0:
+            break;
+        case 1:
+            (*(s8 *)((u8 *)Sys + 4)) = 9;
+            (*(s8 *)((u8 *)Sys + 6)) = 0;
+            (*(s16 *)((u8 *)Sys + 12)) = 0;
+            break;
+        case -1:
+            (*(s8 *)((u8 *)Sys + 4)) = 7;
+            (*(s16 *)((u8 *)Sys + 10)) = 0;
+            break;
+        }
+        break;
+
+    case 9:
+        switch (gr_load_func()) {
+        case 0:
+            break;
+        case 1:
+            (*(s8 *)((u8 *)Sys + 4)) = 11;
+            (*(s16 *)((u8 *)Sys + 8)) = 180;
+            gr_mes_no = 3;
+            break;
+        case -1:
+            (*(s8 *)((u8 *)Sys + 4)) = 10;
+            (*(s8 *)((u8 *)Sys + 6)) = 0;
+            break;
+        }
+        break;
+
+    case 10:
+        if (shot_ok_ck() || shot_ng_ck()) {
+            if (gr_mes_no == 21) {
+                gr_mes_no = 22;
+            } else {
+                (*(s8 *)((u8 *)Sys + 4)) = 7;
+                (*(s16 *)((u8 *)Sys + 10)) = 0;
+                gr_mes_no = 0;
+            }
+        }
+        break;
+
+    case 11:
+        if (--(*(s16 *)((u8 *)Sys + 8)) <= 0 || shot_ok_ck() || shot_ng_ck()) {
+            (*(s8 *)((u8 *)Sys + 4)) = 12;
+            screen_fade_set(0, 40, 6);
+        }
+        break;
+
+    case 12:
+        if (!screen_fade_ck()) {
+            (*(s8 *)((u8 *)Sys + 3)) = 4;
+            (*(s8 *)((u8 *)Sys + 63)) = 1;
+            (*(s8 *)((u8 *)Sys + 54)) = 1;
+            (*(s8 *)((u8 *)Sys + 62)) = 0;
+            GameEntrance(3);
+        }
+        break;
+
+    case 13:
+        gr_jump_f = 5;
+        (*(s8 *)((u8 *)Sys + 3)) = 4;
+        (*(s16 *)((u8 *)Sys + 8)) = 40;
+        (*(s8 *)((u8 *)Sys + 4)) = 0;
+        gr_mes_no = 0;
+        break;
+    }
+
+    if (gr_dec_timer)
+        gr_dec_timer--;
+}
 
 void cs_replay03(void) {
 
@@ -136,8 +321,6 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_data_sel);
 INCLUDE_ASM("asm/nonmatchings/gr", gr_decision_sub);
 
 s32 op_swdata();
-s32 shot_ng_ck();
-s32 shot_ok_ck();
 s32 yn_sub(void);
 s32 yn_sub(void) {
     s32 var_s0;
@@ -443,7 +626,6 @@ INCLUDE_ASM("asm/nonmatchings/gr", replay_set00);
 
 extern u8 ReplayInfo[];
 extern s8 gr_data_cnt;
-void replay_set01(s8 arg0);
 void replay_set01(s8 arg0) {
     s32 var_s0;
     s32 var_s1;
