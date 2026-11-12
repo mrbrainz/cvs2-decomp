@@ -905,3 +905,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cs_replay02 | 0x003489D0 | matched | Matched in system UI batch; full ELF gate passed. |
 | exbs_set_move12 | 0x0018EBB0 | matched | Matched in system UI batch; full ELF gate passed. |
 | cmd_sp_touma | 0x00250780 | matched | Corrected command check arguments and player step access. |
+| CpSnd_cm_vo_Req | 0x002BD2F0 | matched | Pass player to pan calculation and use signed division. |
+| CpSnd_cw_vo_Req | 0x002BD370 | matched | Pass player to pan calculation and use signed division. |
+| cmd_sp_izuna_ck | 0x0023C460 | matched | Restore command check arguments and shared failure path. |
