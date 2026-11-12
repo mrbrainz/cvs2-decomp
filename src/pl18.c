@@ -490,7 +490,7 @@ s32 cmd_g_bomb_ck(s32 arg0) {
 s32 schg_LHK_check(s32, s32);
 s32 schg_LMK_check(s32, s32);
 s32 schg_MHK_check(s32, s32);
-s8 sdropK_lv_ck(s32);
+s32 sdropK_lv_ck(u32 arg0);
 s32 cmd_sdrop_k_ck(s32 arg0) {
     s32 temp_v0;
     s32 temp_s1;
@@ -549,7 +549,28 @@ block_8:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", sdropK_lv_ck);
+s32 sdropK_lv_ck(u32 arg0) {
+    switch (arg0) {
+    case 1:
+    case 2:
+        return 0;
+    case 3:
+    case 4:
+        return 1;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        return 2;
+    case 9:
+    case 10:
+        return 3;
+    case 0:
+    default:
+        break;
+    }
+    return 0;
+}
 
 s32 cmd_poison_ck(s32 arg0) {
     s32 temp_s0;

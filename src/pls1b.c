@@ -18,10 +18,79 @@ void s_daimon_char_set(PLW *wk);
 s32 Push_work();
 void pls1b_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_set);
+void free_set_00280B50(void *arg0, s8 arg1, s32 arg2, s8 arg3);
+void * efct_set_k(void *arg0, s8 arg1, s32 arg2, s8 arg3);
+void pls1b_set(PLW *arg0, s32 arg1);
+void pls1b_set(PLW *arg0, s32 arg1) {
+    s32 temp_a0;
+    u32 temp_v1;
+
+    temp_v1 = arg1 & 0xFF;
+    switch (temp_v1) {                              /* switch 1 */
+    case 0:                                         /* switch 1 */
+        free_set_00280B50(arg0, 0xA, 3, 0);
+        return;
+    case 1:                                         /* switch 1 */
+        free_set_00280B50(arg0, 0xB, 0, 1);
+        return;
+    case 2:                                         /* switch 1 */
+        free_set_00280B50(arg0, 0x14, 0, 7);
+        free_set_00280B50(arg0, 0xC, 0, 2);
+        return;
+    case 3:                                         /* switch 1 */
+        temp_a0 = Rnd() & 3;
+        switch (temp_a0) {                          /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            free_set_00280B50(arg0, 0xD, 2, 4);
+            goto done;
+        case 1:                                     /* switch 2 */
+            free_set_00280B50(arg0, 0xE, 2, 4);
+            goto done;
+        case 2:                                     /* switch 2 */
+            free_set_00280B50(arg0, 0xF, 2, 4);
+            goto done;
+        case 3:                                     /* switch 2 */
+            free_set_00280B50(arg0, 0xE, 2, 4);
+            goto done;
+        }
+        goto done;
+    case 4:                                         /* switch 1 */
+        free_set_00280B50(arg0, 1, 4, 5);
+        return;
+    case 5:                                         /* switch 1 */
+        free_set_00280B50(arg0, 9, 5, 0xA);
+        return;
+    case 6:                                         /* switch 1 */
+        free_set_00280B50(arg0, 2, 2, 6);
+        return;
+    case 7:                                         /* switch 1 */
+        efct_set_k(arg0, 0x15, 1, 8);
+        return;
+    case 8:                                         /* switch 1 */
+        free_set_00280B50(arg0, 3, 6, 9);
+        return;
+    case 9:                                         /* switch 1 */
+        free_set_00280B50(arg0, 0x36, 7, 0);
+        return;
+    case 10:                                        /* switch 1 */
+        free_set_00280B50(arg0, 0x36, 7, 3);
+        return;
+    case 11:                                        /* switch 1 */
+        free_set_00280B50(arg0, 0x37, 7, 6);
+        return;
+    case 12:                                        /* switch 1 */
+        free_set_00280B50(arg0, 0x37, 7, 6);
+        return;
+    case 13:                                        /* switch 1 */
+        free_set_00280B50(arg0, 0x38, 8, 6);
+        /* fallthrough */
+    default:                                        /* switch 1 */
+    done:
+        return;
+    }
+}
 
 extern u8 free_mv_tbl__63[];
-void free_set_00280B50(void *arg0, s8 arg1, s32 arg2, s8 arg3);
 void free_set_00280B50(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
     void *temp_v0;
 
