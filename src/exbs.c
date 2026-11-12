@@ -552,7 +552,72 @@ block_10:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move12);
+void exbs_set_move12(void *arg0);
+void exbs_set_move12(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
+    struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
+    struct { s8 p[0x58]; f32 v; } *fa_arg0_58;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    s8 temp_a2;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_58 = (void *)arg0;
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_1E = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_a2 = fa_arg0_4->v;
+    switch (temp_a2) {
+    case 0x0:
+        fa_arg0_1E->v = (s16) (fa_arg0_1E->v - 1);
+        if (fa_arg0_1E->v <= 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_2->v = 1;
+            fa_arg0_58->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x74) - fa_arg0_34->v) / (f32) fa_arg0_1C->v);
+        case 0x1:
+            fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+            if (fa_arg0_1C->v <= 0) {
+                fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+                return;
+            }
+            fa_arg0_34->v = (f32) (fa_arg0_34->v + fa_arg0_58->v);
+            return;
+        }
+        goto end;
+    case 0x2:
+        if (Sys->unk_000[6] >= M2C_FIELD(arg0, s8 *, 7)) {
+            fa_arg0_4->v = (s8) (temp_a2 + 1);
+            fa_arg0_1C->v = 0x55;
+            return;
+        }
+        break;
+    case 0x3:
+        fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+        if (fa_arg0_1C->v <= 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_1C->v = 0xB4;
+            fa_arg0_58->v = (f32) (45.0f / (f32) fa_arg0_1C->v);
+            return;
+        }
+        break;
+    case 0x4:
+        fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+        if (fa_arg0_1C->v <= 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_2->v = 0;
+            return;
+        }
+        fa_arg0_34->v = (f32) (fa_arg0_34->v + fa_arg0_58->v);
+        return;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+end:
+    return;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13);
 
