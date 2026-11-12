@@ -126,7 +126,7 @@ INCLUDE_ASM("asm/nonmatchings/dm21", dm21_cam_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_cam_move);
 
-extern u8 dm21_mes_tbl[];
+extern struct dm21_entry { s16 delay; u8 code; s8 flag; } dm21_mes_tbl[];
 void dm21_mes_init();
 void dm21_mes_init(PLW *wk) {
     M2C_FIELD(Sys, s16 *, 0xE) = 0;

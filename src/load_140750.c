@@ -115,7 +115,7 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm30);
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
 s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
-M2C_UNK load_plface_set(s32, s32, M2C_UNK, s32);
+M2C_UNK load_plface_set();
 extern s8 dc13_tex_conv;
 void load_tex_dc13(void *arg0);
 void load_tex_dc13(void *arg0) {
