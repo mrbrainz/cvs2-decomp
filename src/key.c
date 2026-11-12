@@ -263,8 +263,8 @@ INCLUDE_ASM("asm/nonmatchings/key", letlenB);
 INCLUDE_ASM("asm/nonmatchings/key", letlenU);
 
 M2C_UNK strcat(char *, char *);
-void insert(char *arg0, char *arg1, s32 arg2, s32 arg3);
-void insert(char *arg0, char *arg1, s32 arg2, s32 arg3) {
+s32 insert(char *arg0, char *arg1, s32 arg2, s32 arg3);
+s32 insert(char *arg0, char *arg1, s32 arg2, s32 arg3) {
     char sp60[128];
     s32 temp_s3;
     char *temp_s0;
@@ -278,7 +278,7 @@ void insert(char *arg0, char *arg1, s32 arg2, s32 arg3) {
     *temp_s0 = 0;
     strcat(arg0, arg1);
     strcat(arg0, sp60);
-    strlen(arg1);
+    return strlen(arg1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/key", dakuten_ck);
