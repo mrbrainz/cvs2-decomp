@@ -1315,6 +1315,15 @@ s32 shotchg_check(void *arg0, void *arg1, void *arg2) {
     return ((s32 (*)(void *, void *, void *))schg_check_tbl__1227[*(s8 *)arg1])(arg0, arg1, arg2);
 }
 
+typedef struct {
+    s8 unk0;
+    s8 unk1;
+    s8 unk2;
+    s8 unk3;
+    s8 pad4[2];
+    s16 unk6;
+} CmdWork;
+
 INCLUDE_ASM("asm/nonmatchings/cmd", schg_ck_init);
 
 s32 schg_ck_move(void *arg0, void *arg1, u16 *arg2);
@@ -1338,14 +1347,7 @@ s32 schg_ck_move(void *arg0, void *arg1, u16 *arg2) {
     return 0;
 }
 
-typedef struct {
-    s8 unk0;
-    s8 unk1;
-    s8 unk2;
-    s8 unk3;
-    s8 pad4[2];
-    s16 unk6;
-} CmdWork;
+
 s32 schg_check_ok();
 s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2);
 s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2) {

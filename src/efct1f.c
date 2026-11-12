@@ -29,7 +29,7 @@ void free_set_00183310(void *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct1f_move[];
+void efct1f_move(PLW *wk);
 void efct_set_00183380(void *arg0) {
     void *temp_v0;
 
