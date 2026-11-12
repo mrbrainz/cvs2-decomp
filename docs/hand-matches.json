@@ -17406,6 +17406,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "dm21_mes_move@0x00173580",
+   "function": "dm21_mes_move",
+   "address": "0x00173580",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm21.c",
+   "note": "Near-match batch; full ELF and coverage gates passed.",
+   "evidence": [
+    "src/dm21.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "9dccefae",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "esel_char_exit_ck@0x002E2BD0",
+   "function": "esel_char_exit_ck",
+   "address": "0x002E2BD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/esel.c",
+   "note": "Near-match batch; full ELF and coverage gates passed.",
+   "evidence": [
+    "src/esel.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "9dccefae",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "name_entry_move@0x00197A10",
+   "function": "name_entry_move",
+   "address": "0x00197A10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/gameover.c",
+   "note": "Near-match batch; full ELF and coverage gates passed.",
+   "evidence": [
+    "src/gameover.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "9dccefae",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "end_face_reload@0x00142A50",
+   "function": "end_face_reload",
+   "address": "0x00142A50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/load_140750.c",
+   "note": "Near-match batch; full ELF and coverage gates passed.",
+   "evidence": [
+    "src/load_140750.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "9dccefae",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_tex_dm30@0x001421D0",
+   "function": "load_tex_dm30",
+   "address": "0x001421D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/load_140750.c",
+   "note": "Near-match batch; full ELF and coverage gates passed.",
+   "evidence": [
+    "src/load_140750.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "9dccefae",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "mv04_02@0x001AFAF0",
+   "function": "mv04_02",
+   "address": "0x001AFAF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "Near-match batch; full ELF and coverage gates passed.",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "9dccefae",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
