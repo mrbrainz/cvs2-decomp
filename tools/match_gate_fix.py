@@ -473,6 +473,18 @@ def fix_one(target, max_rounds=6, reconcile=True):
                 detail=f"compiles after {best['rounds']} repair round(s) ({', '.join(best['rules']) or 'none'}); diff {best['score']}")
 
 
+def drop_empty_else_default(source):
+    """Remove an orphan m2c default label from an otherwise empty else arm.
+
+    An unmatched inner switch already falls through to the same empty arm exit.
+    Restrict this to an empty arm; other orphan labels may carry control flow.
+    """
+    if len(re.findall(r'\bswitch\s*\(', source)) != 1 or len(re.findall(r'\bdefault\s*:', source)) != 1:
+        return None
+    out = re.sub(r'(?m)^( +)    }\n\1} else \{\n\1default:[ \t]*(?:/\*[^\n]*\*/)?[ \t]*\n(?=\1})', r'\1    }\n\1} else {\n', source)
+    return out if out != source else None
+
+
 def _repair_loop(tu, fn, text, max_rounds):
     """Compile with tucmp; on failure apply the first rule that changes the source (argument counts, scalar-field
     indexing) and retry. Returns the final text, its diff (None = still no compile), rounds, rules used, last error."""
@@ -494,6 +506,10 @@ def _repair_loop(tu, fn, text, max_rounds):
                 new = rewrite_calls(new, *item) or new
             if new != text:
                 rules.append('arity')
+        if new == text and 'illegal use of keyword' in out:
+            new = drop_empty_else_default(text) or text
+            if new != text:
+                rules.append('empty-default')
         if new == text and 'pointer/array required' in out:
             new = rewrite_scalar_index(text) or text
             if new != text:
