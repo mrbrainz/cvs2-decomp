@@ -64,6 +64,11 @@ class MatchingInputGuard(unittest.TestCase):
                         asm.write_text('/* Handwritten function */\n    /* address */  ' + instruction + '\n')
                         self.assertIsNone(m.unmatchable('tu/f'))
 
+    def test_library_tu_classification(self):
+        for tu in ('lobby', 'cleanup', 'errno', 'dvci_2F9568', 'srd'):
+            with self.subTest(tu=tu):
+                self.assertIn('SDK/library', m.unmatchable(tu + '/example'))
+
     def test_dirty_variant_module_blocks_work(self):
         def status(args, **kwargs):
             self.assertIn('tools/automatch_variants.py', args)

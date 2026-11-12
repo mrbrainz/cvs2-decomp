@@ -130,6 +130,19 @@ class ClassTests(unittest.TestCase):
         self.assertEqual(self.cls('void fn(void *a) {\n g(a);\n}\n'), 'compile')
 
 
+class BlockedTests(unittest.TestCase):
+    def test_done_unscored_remains_repairable(self):
+        import match_db
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            match_db.ladder_save(store, {
+                'tu/unscored': {'done': True, 'best_score': None},
+                'tu/scored': {'done': True, 'best_score': 3},
+                'tu/integrated': {'done': True, 'gate': 'integrated'},
+            })
+            self.assertEqual(set(G.blocked(store)), {'tu/unscored'})
+
+
 class SaveRecordTests(unittest.TestCase):
     def test_save_record_clears_downstream_tiers(self):
         import match_db
@@ -140,6 +153,7 @@ class SaveRecordTests(unittest.TestCase):
                 'best': '/old.c',
                 'best_score': 10,
                 'gate': 'wait',
+                'done': True,
                 'tiers': {'t0': {'score': 10}, 't1': {'score': 8}, 't2': {'skipped': 'no draft'}, 't4': {'calls': 1}}
             }
             match_db.ladder_save(store, {'tu/f': rec})
@@ -148,6 +162,7 @@ class SaveRecordTests(unittest.TestCase):
             self.assertEqual(loaded['best'], '/new.c')
             self.assertEqual(loaded['best_score'], 5)
             self.assertIsNone(loaded.get('gate'))
+            self.assertFalse(loaded['done'])
             self.assertIn('t0', loaded['tiers'])
             for t in ('t1', 't2', 't3', 't4', 't5'):
                 self.assertNotIn(t, loaded['tiers'])

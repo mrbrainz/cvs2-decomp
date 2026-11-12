@@ -29,6 +29,7 @@ SDK_FN = re.compile(r'(SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_]
 
 def unmatchable(target):
     """Reason a target can't be queued, or None. Missing files mean unknown, not excluded."""
+    from candidates import LIB
     tu, fn = target.split('/')
     asm = ROOT / 'asm/nonmatchings' / (target + '.s')
     if asm.is_file():
@@ -37,7 +38,7 @@ def unmatchable(target):
                 r'^\s*/\*[^\n]*?\*/\s*(?:syscall|ei|di|sync|break|mtc0|mfc0)\b[^\n]*'
                 r'/\* handwritten instruction \*/', text, re.M):
             return 'handwritten asm'
-    if tu in SDK_TUS or tu.startswith('adx') or SDK_FN.match(fn):
+    if tu in SDK_TUS or LIB.match(tu) or SDK_FN.match(fn):
         return 'SDK/library code (stays asm, CONTEXT open decision)'
     src = ROOT / 'src' / (tu + '.c')
     if src.is_file() and not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', src.read_text()):

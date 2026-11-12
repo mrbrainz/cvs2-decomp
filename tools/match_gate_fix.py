@@ -377,7 +377,7 @@ def static_class(target, rec, remaining):
 def blocked(store=STORE):
     import match_db
     return {t: r for t, r in match_db.ladder_load(store).items()
-            if isinstance(r, dict) and r.get('best_score') is None and not r.get('done')}
+            if isinstance(r, dict) and r.get('best_score') is None and r.get('gate') != 'integrated'}
 
 
 def listing(limit=None, store=STORE):
@@ -407,7 +407,7 @@ def run_tucmp(tu, fn, draft):
 def _save_record(target, draft, score, store=STORE):
     import match_db
     rec = match_db.ladder_load(store, {target}).get(target) or dict(target=target, tiers={}, sent=[])
-    rec.update(best=str(draft), best_score=score, gate_fix='R161')
+    rec.update(best=str(draft), best_score=score, gate_fix='R161', done=False)
     rec.pop('gate', None)
     tiers = rec.get('tiers')
     if isinstance(tiers, dict):
