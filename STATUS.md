@@ -890,3 +890,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | rate0e_run2 | 0x001F6140 | matched | Family sibling template; isolated TU and full ELF verified. |
 | pl22_nml_k00 | 0x00236660 | matched | Family sibling template; isolated TU and full ELF verified. |
 | pl2a_nml_k00 | 0x00250000 | matched | Family sibling template; isolated TU and full ELF verified. |
+| cs_replay04 | 0x00348EA0 | matched | Switch table anon_164_003E3480 migrated with function. |
+| memorycard_option_move | 0x00338980 | matched | Switch table anon_198_003E13E0 migrated with function. |
+| sdropK_lv_ck | 0x00215D50 | matched | Switch table anon_372_003CF770 migrated with function. |
+| pls1b_set | 0x00280910 | matched | Switch table anon_59_003D08A0 migrated with function; nested branches verified against ELF. |
