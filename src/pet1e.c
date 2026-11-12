@@ -757,8 +757,8 @@ s32 pet1e_hit_stop_ck(void *arg0) {
     return 0;
 }
 
-s8 pet1e_hit_ck(void *arg0);
-s8 pet1e_hit_ck(void *arg0) {
+s32 pet1e_hit_ck(void *arg0);
+s32 pet1e_hit_ck(void *arg0) {
     s8 temp_v0;
     s8 temp_v1;
     void *temp_a1;
