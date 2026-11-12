@@ -904,3 +904,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | tk_eff_mv4 | 0x003287E0 | matched | Matched in system UI batch; full ELF gate passed. |
 | cs_replay02 | 0x003489D0 | matched | Matched in system UI batch; full ELF gate passed. |
 | exbs_set_move12 | 0x0018EBB0 | matched | Matched in system UI batch; full ELF gate passed. |
+| cmd_sp_touma | 0x00250780 | matched | Corrected command check arguments and player step access. |

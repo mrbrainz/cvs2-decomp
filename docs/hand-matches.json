@@ -17926,6 +17926,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cmd_sp_touma@0x00250780",
+   "function": "cmd_sp_touma",
+   "address": "0x00250780",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2a.c",
+   "note": "Corrected command check arguments and player step access.",
+   "evidence": [
+    "src/pl2a.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "70076332",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
