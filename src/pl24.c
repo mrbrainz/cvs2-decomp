@@ -465,13 +465,13 @@ s32 cmd_hayagake_ck(s32 arg0);
 s32 cmd_izuna_ck(s32 arg0);
 s32 cmd_provoke_ck_0023CA10(s32);
 s32 cmd_reppu_ck_0023C990(s32);
-s32 cmd_sp_izuna_ck();
+s32 cmd_sp_izuna_ck(PLW *arg0);
 s32 cmd_sp_kick_ck(s32 arg0);
 s32 cmd_sp_ranbu_ck_0023C320(s32);
 s32 cmd_tonfa_ck(s32 arg0);
 void pl24_special_ck();
 void pl24_special_ck(s32 arg0) {
-    if ((cmd_sp_izuna_ck() == 0) && (cmd_sp_ranbu_ck_0023C320(arg0) == 0) && (cmd_sp_kick_ck(arg0) == 0) && (cmd_hayagake_ck(arg0) == 0) && (cmd_tonfa_ck(arg0) == 0) && (cmd_delta2_ck(arg0) == 0) && (cmd_izuna_ck(arg0) == 0) && (cmd_delta_ck(arg0) == 0) && (cmd_reppu_ck_0023C990(arg0) == 0) && (cmd_provoke_ck_0023CA10(arg0) == 0)) {
+    if ((cmd_sp_izuna_ck((PLW *) arg0) == 0) && (cmd_sp_ranbu_ck_0023C320(arg0) == 0) && (cmd_sp_kick_ck(arg0) == 0) && (cmd_hayagake_ck(arg0) == 0) && (cmd_tonfa_ck(arg0) == 0) && (cmd_delta2_ck(arg0) == 0) && (cmd_izuna_ck(arg0) == 0) && (cmd_delta_ck(arg0) == 0) && (cmd_reppu_ck_0023C990(arg0) == 0) && (cmd_provoke_ck_0023CA10(arg0) == 0)) {
         cmd_gc24_ck(arg0);
     }
 }
@@ -511,7 +511,37 @@ s32 cmd_sp_kick_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", cmd_sp_izuna_ck);
+s32 round2_p_check();
+s32 cmd_sp_izuna_ck(PLW *arg0) {
+    s32 temp_v0;
+    s8 *temp_s1;
+
+    temp_s1 = (void *) ((u8 *)arg0 + 0x2F0);
+    temp_v0 = round2_p_check(arg0, temp_s1);
+    if (temp_v0 == 1) {
+        if (arg0->unk_157 == 1) {
+            if ((super_ck(arg0) == 1) && (super_ok_ck2(arg0) == 1)) {
+                pl_super_set(arg0);
+                arg0->unk_200 = 6;
+                arg0->unk_1AF = 1;
+                combo_punch(arg0, temp_s1);
+                return 1;
+            }
+            goto fail;
+        }
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 6;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_punch(arg0, temp_s1);
+            return 1;
+        }
+
+    }
+fail:
+    return 0;
+}
 
 s32 cmd_hayagake_ck(s32 arg0) {
     s32 temp_s0;

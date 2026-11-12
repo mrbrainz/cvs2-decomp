@@ -55,9 +55,33 @@ void CpSnd_stream_play(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_cm_vo_Req);
+M2C_UNK sdRequestN(M2C_UNK, s32, M2C_UNK, M2C_UNK);
+s32 get_2d_pan();
+s32 CpSnd_cm_vo_Req();
+s32 CpSnd_cm_vo_Req(arg0, arg1)
+PLW *arg0;
+s32 arg1;
+{
+    s32 temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_cw_vo_Req);
+    if (CS_Option_Work[0xc] != 0) {
+        temp_v0 = get_2d_pan(arg0);
+        sdRequestN(0x11, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, (s32) arg0->unk_548);
+    }
+}
+
+s32 CpSnd_cw_vo_Req();
+s32 CpSnd_cw_vo_Req(arg0, arg1)
+PLW *arg0;
+s32 arg1;
+{
+    s32 temp_v0;
+
+    if (CS_Option_Work[0xc] != 0) {
+        temp_v0 = get_2d_pan(arg0);
+        sdRequestN(0x11, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, (s32) arg0->unk_08C);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_pl_vo_Req);
 
@@ -70,7 +94,6 @@ void CpSnd_st_vo_Req(PLW *wk) {
     }
 }
 
-M2C_UNK sdRequestN(M2C_UNK, s32, M2C_UNK, M2C_UNK);
 s32 get_2d_pan2();
 void CpSnd_sw_vo_Req(PLW *wk, s32 arg1);
 void CpSnd_sw_vo_Req(PLW *wk, s32 arg1) {
@@ -465,7 +488,6 @@ void pl_sliding_sd(void *a0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_spcom_sd);
 
-s32 get_2d_pan();
 void pl_oricom_sd(PLW *wk);
 void pl_oricom_sd(PLW *wk) {
     s32 temp_v0;
