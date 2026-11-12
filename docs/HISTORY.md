@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-12 (Match: single TU sweep; Codex): checked all 14 listed TUs, each with one eligible queue target; isolated TU scores and bounded deterministic repairs yielded no zero-diff candidates. Three scratch declaration fixes restored compilation at diff 27, 30 and 38; repair-tool improvements for pl23 and pl07 did not reproduce in complete TU scoring. Queue integration found no eligible matches. Game INCLUDE_ASM 1,767 → 1,767; ninja up to date, explicit ELF comparison byte-identical, coverage --check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match and Docs.
+
 - 2026-11-12 (Match: switch table records; Codex): confirmed cs_replay04, memorycard_option_move, sdropK_lv_ck and pls1b_set were already integrated with jump tables in 21242d10 and marked integrated in the queue; added four missing hand-match records (378f97e5). Game INCLUDE_ASM 1,767 → 1,767; ninja up to date, explicit ELF comparison byte-identical, coverage --check and hand_matches check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match, Live dashboard and Docs.
 
 - 2026-11-12 (Match: diff14 batch; Codex): scored eight distinct current targets; em_guard_ck improved 4 → 2 in ignored scratch, no zero-diff matches. type03_pos_set_002AD060 is pshl1e’s remaining target; move_0801 belongs to move_2788C0; type05_pos_set scored 61. Four 60-second register permutations; queue integration found no eligible matches. Game INCLUDE_ASM 1,767 → 1,767; ninja up to date, explicit ELF comparison byte-identical, coverage --check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match and Docs.
