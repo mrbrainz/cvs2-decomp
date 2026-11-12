@@ -908,3 +908,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | CpSnd_cm_vo_Req | 0x002BD2F0 | matched | Pass player to pan calculation and use signed division. |
 | CpSnd_cw_vo_Req | 0x002BD370 | matched | Pass player to pan calculation and use signed division. |
 | cmd_sp_izuna_ck | 0x0023C460 | matched | Restore command check arguments and shared failure path. |
+| pl08_app_int | 0x001DA800 | matched | Restore ordered appearance checks and inclusive ranges. |
+| pl0e_sp062 | 0x001F4AB0 | matched | Restore separate stores and position load ordering. |

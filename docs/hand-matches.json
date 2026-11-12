@@ -18006,6 +18006,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl08_app_int@0x001DA800",
+   "function": "pl08_app_int",
+   "address": "0x001DA800",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl08.c",
+   "note": "Restore ordered appearance checks and inclusive ranges.",
+   "evidence": [
+    "src/pl08.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "df09fd7a",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0e_sp062@0x001F4AB0",
+   "function": "pl0e_sp062",
+   "address": "0x001F4AB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0e.c",
+   "note": "Restore separate stores and position load ordering.",
+   "evidence": [
+    "src/pl0e.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "df09fd7a",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
