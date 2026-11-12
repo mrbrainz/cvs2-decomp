@@ -17726,6 +17726,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "schg_ck_init@0x00295C60",
+   "function": "schg_ck_init",
+   "address": "0x00295C60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cmd.c",
+   "note": "Shared CmdWork declaration resolves integration conflict.",
+   "evidence": [
+    "src/cmd.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "a13b230f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct1f_move@0x001834F0",
+   "function": "efct1f_move",
+   "address": "0x001834F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct1f.c",
+   "note": "Vector copies match neighboring effect function.",
+   "evidence": [
+    "src/efct1f.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "2d6bcee6",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

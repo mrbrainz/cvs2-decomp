@@ -894,3 +894,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | memorycard_option_move | 0x00338980 | matched | Switch table anon_198_003E13E0 migrated with function. |
 | sdropK_lv_ck | 0x00215D50 | matched | Switch table anon_372_003CF770 migrated with function. |
 | pls1b_set | 0x00280910 | matched | Switch table anon_59_003D08A0 migrated with function; nested branches verified against ELF. |
+| schg_ck_init | 0x00295C60 | matched | Shared CmdWork declaration resolves integration conflict. |
+| efct1f_move | 0x001834F0 | matched | Vector copies match neighboring effect function. |
