@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-12 (Match: verify staged and conditional matches; Codex): confirmed three queue matches and five conditional functions were already integrated in 78af2d3a and 06d465b0, respectively, with prior isolated TU checks and full gates; all eight queue and hand-match records present. Game INCLUDE_ASM 1,767 → 1,767; ninja up to date, explicit built-versus-disc byte comparison OK, coverage --check and hand_matches check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match and Docs.
+
 - 2026-11-12 (Match: unscored CPU ladder; Codex): ran tiers 0–2 on 50 shortest available unscored game targets (48–244 instructions; five-second repair budget); no matches or scored near-misses, with 45 no-compile gates reported. Gate fixer skipped all 50 because ladder records were marked done. Game INCLUDE_ASM 1,767 → 1,767; no source changes or full build needed. Uncommitted: ignored queue and scratch state. Running: none. Released: Docs.
 
 - 2026-11-12 (Match: family cluster continuation; Codex): integrated pl05 type0_win/type1_win, pl0e rate0e_run1/rate0e_run2, pl22_nml_k00 and pl2a_nml_k00 (80b34c15); recorded hand matches (46d2d45e). Family templates resolved byte addressing, comparison order and attack branch structure. Game INCLUDE_ASM 1,773 → 1,767; isolated TU scores, integration byte-identical ninja and coverage gates, explicit ninja and coverage --check, and hand_matches check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match, Live dashboard and Docs.
