@@ -17786,6 +17786,146 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "mask_mv1@0x0017BFB0",
+   "function": "mask_mv1",
+   "address": "0x0017BFB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct08.c",
+   "note": "Matched in system UI batch; full ELF gate passed.",
+   "evidence": [
+    "src/efct08.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "edf1f53f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_kakutei_all@0x0030D660",
+   "function": "cmd_kakutei_all",
+   "address": "0x0030D660",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/key.c",
+   "note": "Matched in system UI batch; full ELF gate passed.",
+   "evidence": [
+    "src/key.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "edf1f53f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "mv03_01@0x001AF610",
+   "function": "mv03_01",
+   "address": "0x001AF610",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "Matched in system UI batch; full ELF gate passed.",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "edf1f53f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "staff_mv07@0x002D4C80",
+   "function": "staff_mv07",
+   "address": "0x002D4C80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/staff.c",
+   "note": "Matched in system UI batch; full ELF gate passed.",
+   "evidence": [
+    "src/staff.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "edf1f53f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "tk_eff_mv4@0x003287E0",
+   "function": "tk_eff_mv4",
+   "address": "0x003287E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/tk_327CD0.c",
+   "note": "Matched in system UI batch; full ELF gate passed.",
+   "evidence": [
+    "src/tk_327CD0.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "edf1f53f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cs_replay02@0x003489D0",
+   "function": "cs_replay02",
+   "address": "0x003489D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/gr.c",
+   "note": "Matched in system UI batch; full ELF gate passed.",
+   "evidence": [
+    "src/gr.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "187271a6",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "exbs_set_move12@0x0018EBB0",
+   "function": "exbs_set_move12",
+   "address": "0x0018EBB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/exbs.c",
+   "note": "Matched in system UI batch; full ELF gate passed.",
+   "evidence": [
+    "src/exbs.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "693e30ab",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

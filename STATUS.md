@@ -897,3 +897,10 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | schg_ck_init | 0x00295C60 | matched | Shared CmdWork declaration resolves integration conflict. |
 | efct1f_move | 0x001834F0 | matched | Vector copies match neighboring effect function. |
 | st01_03_move | 0x002CAF50 | matched | Named scroll value matches floating-point register allocation. |
+| mask_mv1 | 0x0017BFB0 | matched | Matched in system UI batch; full ELF gate passed. |
+| cmd_kakutei_all | 0x0030D660 | matched | Matched in system UI batch; full ELF gate passed. |
+| mv03_01 | 0x001AF610 | matched | Matched in system UI batch; full ELF gate passed. |
+| staff_mv07 | 0x002D4C80 | matched | Matched in system UI batch; full ELF gate passed. |
+| tk_eff_mv4 | 0x003287E0 | matched | Matched in system UI batch; full ELF gate passed. |
+| cs_replay02 | 0x003489D0 | matched | Matched in system UI batch; full ELF gate passed. |
+| exbs_set_move12 | 0x0018EBB0 | matched | Matched in system UI batch; full ELF gate passed. |
