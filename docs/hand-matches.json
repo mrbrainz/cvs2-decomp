@@ -17946,6 +17946,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "CpSnd_cm_vo_Req@0x002BD2F0",
+   "function": "CpSnd_cm_vo_Req",
+   "address": "0x002BD2F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2BD270.c",
+   "note": "Pass player to pan calculation and use signed division.",
+   "evidence": [
+    "src/pl_2BD270.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "6e7634c5",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "CpSnd_cw_vo_Req@0x002BD370",
+   "function": "CpSnd_cw_vo_Req",
+   "address": "0x002BD370",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2BD270.c",
+   "note": "Pass player to pan calculation and use signed division.",
+   "evidence": [
+    "src/pl_2BD270.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "6e7634c5",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_sp_izuna_ck@0x0023C460",
+   "function": "cmd_sp_izuna_ck",
+   "address": "0x0023C460",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl24.c",
+   "note": "Restore command check arguments and shared failure path.",
+   "evidence": [
+    "src/pl24.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "6e7634c5",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
