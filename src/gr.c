@@ -75,7 +75,53 @@ void cs_replay03(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", cs_replay04);
+extern s8 result_flag;
+extern s8 gr_jump_f;
+extern s8 gr_kill_w;
+extern s8 gr_mes_no;
+void cs_replay04(void);
+void cs_replay04(void) {
+    s16 temp_v1;
+
+    if (M2C_FIELD(Sys, s16 *, 8) == 0x1F) {
+        screen_fade_set(-1, 0x1E, 1);
+        gr_mes_on = 0;
+    }
+    temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        gr_mes_no = 0;
+        gr_kill_w = 1;
+        switch (gr_jump_f) {
+        case 4:
+        case 5:
+            Sys->unk_000[3] = 2;
+            Sys->unk_000[4] = 0;
+            return;
+        case 3:
+            CS_SoftReset(1);
+            return;
+        case 0:
+        case 1:
+        case 2:
+            if (result_flag != 0) {
+                Sys->unk_000[0] = 2;
+                Sys->unk_000[1] = 1;
+                Sys->unk_000[2] = 2;
+                Sys->unk_000[3] = 8;
+                Sys->unk_000[4] = 0;
+                ToReplayResult(1, 2);
+                result_flag = 0;
+                Sys->unk_030 = 0x60;
+                return;
+            }
+            demo_exit_sub();
+            break;
+        case 6:
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_load_func);
 

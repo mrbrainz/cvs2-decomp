@@ -6,20 +6,26 @@ followed it lands in its own section. configure.py (patch_ld) then links, per TU
 section: asm(<sec>), C(<sec>.<name1>), asm(<sec>.after_<name1>), C(<sec>.<name2>), ...
 The C object's section is named by tools/name_c_data.py.
 Usage: strip_c_data.py config/c_data.txt asm/data"""
-import glob, os, sys
+import glob, os, re, sys
 
 FLAGS = {"data": '"wa"', "rodata": '"a"', "sdata": '"wa"'}
+symbols = {}
+for line in open("config/symbol_addrs.txt"):
+    m = re.match(r"(\w+) = 0x([0-9A-Fa-f]+);.*size:0x([0-9A-Fa-f]+)", line)
+    if m:
+        symbols[m[1]] = int(m[2], 16) + int(m[3], 16)
 names = {l.split("#")[0].strip() for l in open(sys.argv[1])} - {""}
 for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
     sec = os.path.basename(p).rsplit(".", 2)[1]
     lines = open(p).read().split("\n")
-    out, skip, split = [], None, False
+    out, skip, split = [], None, None
     for l in lines:
-        if split and l.strip().startswith(".align"):
-            # a split-off section starts at an unaligned address; the original padding
-            # is already explicit (pad words), so .align would only add bytes. Kept for
-            # the rest of the file on purpose: any later .align would raise the section's
-            # alignment and move its start.
+        if split and re.match(r"\s*\.align\s+\d+\s*$", l):
+            # The split section starts at its original address, which need not
+            # be aligned to later directives. Preserve their original padding
+            # without increasing the new ELF section's alignment.
+            power = int(l.split()[1])
+            out.append(f".space (-((. - .Lafter_{split}) + {symbols[split]})) & {(1 << power) - 1}")
             continue
         if skip is None and l.startswith("nonmatching ") and l.split()[1] in names:
             skip = l.split()[1]
@@ -29,8 +35,11 @@ for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
         if skip is not None:
             # cut only the symbol itself; padding after enddlabel belongs to what follows
             if l.strip() == f"enddlabel {skip}":
+                if skip not in symbols:
+                    sys.exit(f"{p}: {skip}: no original address and size")
                 out.append(f".section .{sec}.after_{skip}, {FLAGS[sec]}")
-                skip, split = None, True
+                out.append(f".Lafter_{skip}:")
+                skip, split = None, skip
             continue
         out.append(l)
     if skip is not None:

@@ -20,7 +20,178 @@ s32 auto_save04();
 s32 auto_save03();
 s32 auto_save02();
 
-INCLUDE_ASM("asm/nonmatchings/mc", memorycard_option_move);
+void op_bgm_check();
+void memory_card_move_init();
+extern void cs_option_init_sub(void);
+extern int LoadBusyCheck(void);
+extern void mc_card_set00(void);
+extern void screen_fade_set(int, int, int);
+extern int shot_ok_ck_no_snd(void);
+extern int shot_ng_ck_no_snd(void);
+extern void cs_snd_ok(int);
+extern void cs_snd_can(int);
+extern void cs_snd_cur(int);
+extern void cs_snd_cur2(int);
+extern unsigned short op_swdata(void);
+extern int memory_card_move(int);
+extern void op_buff_set(void);
+extern void option_menu_return(void);
+extern signed char mc_mes_on;
+extern signed char mc_as_f;
+extern signed char bgm_work;
+extern signed char CS_Option_Work[];
+extern signed char mc_w[8];
+void memorycard_option_move(void);
+void memorycard_option_move(void)
+{
+    unsigned short sw;
+
+    switch (M2C_FIELD(Sys, s8 *, 6)) {
+    case 0:
+        M2C_FIELD(Sys, s8 *, 6)++;
+        cs_option_init_sub();
+        load(0x28);
+        load(7);
+        M2C_FIELD(Sys, s16 *, 0xC) &= 3;
+        break;
+
+    case 1:
+        if (!LoadBusyCheck()) {
+            M2C_FIELD(Sys, s8 *, 6)++;
+            mc_mes_on = 0;
+            mc_as_f = CS_Option_Work[6];
+            bgm_work = CS_Option_Work[0xB];
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            mc_card_set00();
+            M2C_FIELD(Sys, s16 *, 8) = 20;
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+        }
+        break;
+
+    case 2:
+        if (--M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            M2C_FIELD(Sys, s8 *, 6)++;
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+        }
+        break;
+
+    case 3:
+        if (shot_ok_ck_no_snd()) {
+            switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+            case 0:
+            case 1:
+                cs_snd_ok(0);
+                M2C_FIELD(Sys, s8 *, 6) = 4;
+                M2C_FIELD(Sys, s16 *, 0xA) = 0;
+                memory_card_move_init();
+                break;
+            case 3:
+                cs_snd_ok(0);
+                M2C_FIELD(Sys, s8 *, 6) = 7;
+                break;
+            default:
+                goto menu_input;
+            }
+        } else {
+menu_input:
+            if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+                if (shot_ng_ck_no_snd() && M2C_FIELD(Sys, s16 *, 0xC) != 3) {
+                    M2C_FIELD(Sys, s16 *, 8) = 8;
+                    cs_snd_can(0);
+                    M2C_FIELD(Sys, s16 *, 0xC) = 3;
+                } else {
+                    sw = op_swdata();
+                    if (sw & 3) {
+                        M2C_FIELD(Sys, s16 *, 8) = 8;
+                        cs_snd_cur(0);
+                        if (sw & 1)
+                            M2C_FIELD(Sys, s16 *, 0xC)--;
+                        if (sw & 2)
+                            M2C_FIELD(Sys, s16 *, 0xC)++;
+                        M2C_FIELD(Sys, s16 *, 0xC) = (M2C_FIELD(Sys, s16 *, 0xC) + 4) % 4;
+                    } else if ((sw & 0xC) && M2C_FIELD(Sys, s16 *, 0xC) == 2) {
+                        M2C_FIELD(Sys, s16 *, 8) = 8;
+                        cs_snd_cur2(0);
+                        CS_Option_Work[6] ^= 1;
+                        mc_as_f = CS_Option_Work[6];
+                        if (mc_as_f) {
+                            M2C_FIELD(Sys, s8 *, 6) = 4;
+                            M2C_FIELD(Sys, s16 *, 0xA) = 60;
+                            M2C_FIELD(Sys, s8 *, 0x42) = 1;
+                            memory_card_move_init();
+                        }
+                    }
+                }
+            } else {
+                M2C_FIELD(Sys, s16 *, 8)--;
+            }
+        }
+        break;
+
+    case 4:
+        if (M2C_FIELD(Sys, s16 *, 0xA) > 0) {
+            M2C_FIELD(Sys, s16 *, 0xA)--;
+        } else {
+            M2C_FIELD(Sys, s8 *, 6)++;
+            M2C_FIELD(Sys, s16 *, 8) = 21;
+            screen_fade_set(-1, 20, 1);
+        }
+        break;
+
+    case 5:
+        M2C_FIELD(Sys, s16 *, 8)--;
+        if (M2C_FIELD(Sys, s16 *, 8) == 10)
+            M2C_FIELD(Sys, s16 *, 0xE) = 1;
+        if (M2C_FIELD(Sys, s16 *, 8) > 0)
+            break;
+        M2C_FIELD(Sys, s8 *, 6)++;
+        /* fall through */
+
+    case 6:
+        switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+        case 1:
+            if (memory_card_move(0)) {
+                M2C_FIELD(Sys, s8 *, 6) = 0;
+                op_buff_set();
+                op_bgm_check();
+            }
+            break;
+        case 0:
+            if (memory_card_move(1)) {
+                M2C_FIELD(Sys, s8 *, 6) = 0;
+                op_buff_set();
+                op_bgm_check();
+            }
+            break;
+        case 2:
+            if (memory_card_move(1)) {
+                M2C_FIELD(Sys, s8 *, 6) = 0;
+                op_buff_set();
+                op_bgm_check();
+                if (mc_w[3] < 0) {
+                    CS_Option_Work[6] = 0;
+                    M2C_FIELD(Sys, s8 *, 0x4A) = 3;
+                }
+                mc_as_f = CS_Option_Work[6];
+            }
+            break;
+        }
+        break;
+
+    case 7:
+        M2C_FIELD(Sys, s8 *, 6)++;
+        CS_Option_Work[6] = mc_as_f;
+        M2C_FIELD(Sys, s16 *, 8) = 21;
+        screen_fade_set(-1, 20, 1);
+        break;
+
+    case 8:
+        M2C_FIELD(Sys, s16 *, 8)--;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0)
+            option_menu_return();
+        break;
+    }
+}
 
 void memory_card00_sub();
 void memory_card00_sub(void) {
@@ -40,7 +211,6 @@ void memory_card00_sub(void) {
 
 extern s8 CS_Option_Work[];
 extern s8 bgm_work;
-void op_bgm_check();
 void op_bgm_check(void) {
     if (bgm_work != CS_Option_Work[0xb]) {
         if (CS_Option_Work[0xb] != 0) {
@@ -182,7 +352,6 @@ s32 vm_ok_ck(void) {
 INCLUDE_ASM("asm/nonmatchings/mc", mc_mes_disp);
 
 extern s32 as_mode_f;
-void memory_card_move_init();
 void memory_card_move_init(void) {
     M2C_FIELD(Sys, s16 *, 0x10) = 0;
     M2C_FIELD(Sys, s16 *, 0x12) = 0;
