@@ -160,7 +160,37 @@ void pl08_appear(PLW *wk) {
     pl08_appear_tbl__114[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_app_int);
+void pl08_app_int(PLW *wk);
+void pl08_app_int(PLW *wk) {
+    PLW *temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = wk->opp;
+    wk->step += 1;
+    wk->unk_3C7 = 0;
+    if ((u8) temp_a1->unk_1DE[3] == 1) {
+        wk->unk_020 = 1;
+        pl08_app_mov();
+        return;
+    }
+    temp_v1 = temp_a1->unk_001;
+    if (temp_v1 == 8 || temp_v1 == 10 || temp_v1 == 27 || temp_v1 == 37) {
+        wk->unk_020 = 2;
+        pl08_app_mov();
+        return;
+    }
+    if ((u32)(temp_v1 - 4) <= 3U || temp_v1 == 0x20 || (u32)(temp_v1 - 0x17) <= 1U || temp_v1 == 0x27) {
+        wk->unk_020 = 3;
+        pl08_app_mov();
+        return;
+    }
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    wk->unk_020 = 0;
+    pl08_app_mov();
+}
 
 void pl08_app_mov(PLW *wk) {
     app_move_tbl__142[wk->unk_020]();

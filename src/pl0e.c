@@ -1240,7 +1240,81 @@ void pl0e_sp06105(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp062);
+M2C_UNK pl_jump_sub();
+M2C_UNK pl_jump_sub();
+void pl0e_sp062(PLW *wk);
+void pl0e_sp062(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+    s32 var_v0_2;
+    s8 var_s1;
+
+    temp_s0 = wk->opp;
+    var_s1 = 0x22;
+    if (wk->unk_153 != 0) {
+        pl_sd_stop();
+        if (wk->unk_153 == -1) {
+            wk->step = 6;
+            wk->acc_x = 0;
+            if (wk->dir != 0) {
+                var_v0 = -0x18000;
+                wk->vel_x = var_v0;
+            } else {
+                var_v0 = 0x18000;
+                wk->vel_x = var_v0;
+            }
+            wk->vel_y = 0x70000;
+            wk->acc_y = -0x5000;
+            pl_char_set(wk, 2, wk->unk_3CA[2] + 3);
+            return;
+        }
+        wk->step += 1;
+        wk->hitstop = 0x3C;
+        temp_s0->hitstop = 0x3C;
+        wk->unk_140 = 1;
+        wk->dir = (s8) wk->opp_dir;
+        wk->unk_1E0 = 0;
+        wk->unk_3C0[0] = 0xA;
+        if (wk->dir != 0) {
+            M2C_FIELD(wk, s32 *, 0x3C4) = 0x400000;
+        } else {
+            M2C_FIELD(wk, s32 *, 0x3C4) = 0xFFC00000;
+        }
+        var_v0_2 = *(volatile s32 *)((u8 *)wk + 0x3C4);
+        wk->pos_fx_x = temp_s0->pos_fx_x - var_v0_2;
+        wk->pos_fx_y = temp_s0->pos_fx_y;
+        if ((temp_s0->ground_y == temp_s0->pos_y) && (wk->unk_3CA[2] == 0x1D)) {
+            var_s1 = 0x1D;
+        }
+        wk->unk_3CA[2] = var_s1;
+        pl_char_set(wk, 2, wk->unk_3CA[2] + 1);
+        wk->unk_3CA[3] = 1;
+        darkness_set(wk);
+        return;
+    }
+    wk->unk_3C0[0] = (s8) wk->unk_3C0[0] - 1;
+    if ((s8) wk->unk_3C0[0] <= 0) {
+        wk->step = 6;
+        pl_sd_stop();
+        if (land_pos_ck((s32) wk) == 1) {
+            wk->step = 7;
+            pl_land_sd(wk);
+            wk->unk_157 = 0;
+            ef_gr_set(wk, 0, 0);
+            land_pos_set(wk);
+            pl_char_set(wk, 0, 0x11);
+            return;
+        }
+        wk->vel_y = 0;
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->acc_y = -0x5000;
+        pl_char_set(wk, 2, wk->unk_3CA[2] + 4);
+        return;
+    }
+    pl_jump_sub(wk);
+    pl_char_move(wk);
+}
 
 void pl0e_sp063(PLW *wk);
 void pl0e_sp063(PLW *wk) {
@@ -1337,7 +1411,6 @@ void pl0e_sp071(PLW *wk) {
     pl_char_move(wk);
 }
 
-M2C_UNK pl_jump_sub();
 M2C_UNK pl0e_eff_set(PLW *, M2C_UNK, M2C_UNK);
 void pl0e_sp072(PLW *wk);
 void pl0e_sp072(PLW *wk) {
