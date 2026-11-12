@@ -17766,6 +17766,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "st01_03_move@0x002CAF50",
+   "function": "st01_03_move",
+   "address": "0x002CAF50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/st01.c",
+   "note": "Named scroll value matches floating-point register allocation.",
+   "evidence": [
+    "src/st01.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "e5680dc1",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

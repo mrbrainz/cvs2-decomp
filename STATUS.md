@@ -896,3 +896,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls1b_set | 0x00280910 | matched | Switch table anon_59_003D08A0 migrated with function; nested branches verified against ELF. |
 | schg_ck_init | 0x00295C60 | matched | Shared CmdWork declaration resolves integration conflict. |
 | efct1f_move | 0x001834F0 | matched | Vector copies match neighboring effect function. |
+| st01_03_move | 0x002CAF50 | matched | Named scroll value matches floating-point register allocation. |
