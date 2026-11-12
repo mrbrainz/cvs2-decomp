@@ -152,7 +152,33 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_cng);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_end);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_char_exit_ck);
+s32 esel_char_exit_ck(void *arg0);
+s32 esel_char_exit_ck(void *arg0) {
+    s32 var_v0;
+    s8 temp_a3;
+    u8 *base = SelectWork.v_u8;
+
+    var_v0 = 0;
+    if ((s8)SelectWork.v_u8[0x18] == 0) {
+        temp_a3 = M2C_FIELD(arg0, s8 *, 0x52D);
+        if (temp_a3 >= 3) {
+            var_v0 = 1;
+            goto block_11;
+        }
+        if ((temp_a3 > 1) && ((base + M2C_FIELD(arg0, s8 *, 0x548))[6] == 0x30)) {
+            var_v0 = 1;
+            goto block_11;
+        }
+        if ((temp_a3 != 0) && (M2C_FIELD(arg0, s8 *, 1) == 0x30)) {
+            var_v0 = 1;
+            goto block_11;
+        }
+    } else if (M2C_FIELD(arg0, s8 *, 0x52D) == (s8)SelectWork.v_u8[0x18]) {
+        var_v0 = 1;
+block_11:;
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_crs);
 

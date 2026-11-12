@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void dm21_mes_move(void);
 extern struct { s16 timer; s8 pad[4]; s8 fade; s8 voice; } dm21_cam_tbl[];
 s32 Push_work();
 void dm21_work_mov01();
@@ -134,7 +135,24 @@ void dm21_mes_init(PLW *wk) {
     nfInit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_mes_move);
+M2C_UNK dm_mes_put00(s64, M2C_UNK, M2C_UNK);
+void dm21_mes_move(void) {
+    s16 temp_v1;
+    s32 temp_a0;
+
+    if ((M2C_FIELD(Sys, s16 *, 0xC) >= 0) &&
+        ((temp_v1 = *(volatile s16 *)((u8 *)Sys + 0xC) - 1,
+          M2C_FIELD(Sys, s16 *, 0xC) = temp_v1,
+          ((s16) temp_v1 != 0)) ||
+         (M2C_FIELD(Sys, s16 *, 0xE) = (s16) (M2C_FIELD(Sys, s16 *, 0xE) + 1),
+          M2C_FIELD(Sys, s16 *, 0xC) = dm21_mes_tbl[M2C_FIELD(Sys, s16 *, 0xE)].delay,
+          (M2C_FIELD(Sys, s16 *, 0xC) >= 0)))) {
+        temp_a0 = M2C_FIELD(Sys, s16 *, 0xE) * 4;
+        if (dm21_mes_tbl[M2C_FIELD(Sys, s16 *, 0xE)].flag >= 0) {
+            dm_mes_put00((s16) dm21_mes_tbl[M2C_FIELD(Sys, s16 *, 0xE)].code, 1, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_work_set);
 

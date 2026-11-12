@@ -188,7 +188,27 @@ void mv04_00(PLW *wk, PLW *other) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_02);
+s32 fptosi(f32);
+s32 pet1e_eye_ck();
+void mv04_02(void *arg0, void *arg1);
+void mv04_02(void *arg0, void *arg1) {
+    u8 *src = (u8 *) arg1;
+    u8 *dst = (u8 *) arg0;
+    s32 temp_s0;
+
+    ef_char_move();
+    *(u8 *) (dst + 0xA4) = *(u8 *) (src + 0x1B6);
+    if (pet1e_eye_ck(dst, src) == 0) {
+        if (*(s8 *) (src + 0x3C8) == 0) {
+            prio_sub((PLW *)dst, (s32)((s32)src), 1);
+            action_set(dst, 2);
+            return;
+        }
+        *(s16 *) (dst + 0x3E) = *(s16 *) (src + 0x3E);
+        temp_s0 = *(s16 *) (src + 0x42);
+        *(s16 *) (dst + 0x42) = (s16) (temp_s0 + fptosi(88.0f * *(f32 *) (dst + 0x4C)));
+    }
+}
 
 extern void (*pet1e_mv05_jmp__246[])();
 void pet1e_mv05();
@@ -250,7 +270,6 @@ void mv06_00(void *arg0, void *arg1) {
     mv06_01(arg0, arg1);
 }
 
-s32 fptosi(f32);
 void mv06_01(PLW *wk, void *arg1) {
     f32 temp_f2;
     s32 temp_s1;
@@ -580,7 +599,6 @@ s32 pet1e_tukamaru_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-s32 pet1e_eye_ck();
 s32 pet1e_eye_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 1) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
