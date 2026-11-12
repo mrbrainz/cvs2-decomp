@@ -178,7 +178,7 @@ void yn_disp(void) {
 INCLUDE_ASM("asm/nonmatchings/gr", replay_save_move);
 
 extern s8 gr_dec_timer;
-extern s8 mc_w[8];
+extern s8 mc_w[4];
 s32 replay_save_move(s32);
 extern s8 gr_jump_f;
 s64 replay_copy_move(void);
