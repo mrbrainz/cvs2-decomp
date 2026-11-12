@@ -1324,7 +1324,25 @@ typedef struct {
     s16 unk6;
 } CmdWork;
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_ck_init);
+s32 schg_ck_init(void *arg0, CmdWork *arg1, u16 *arg2);
+s32 schg_ck_init(void *arg0, CmdWork *arg1, u16 *arg2) {
+    u16 temp_v1;
+
+    temp_v1 = *arg2;
+    if (temp_v1 != (temp_v1 & (M2C_FIELD(arg0, u16 *, 0x500) & 0x770))) {
+        check_reset(arg1);
+        return 0;
+    }
+
+    arg1->unk0 += 1;
+    arg1->unk3 = 0x3C;
+    if (M2C_FIELD(arg0, s16 *, 0x15A) != 0) {
+        arg1->unk3 = arg1->unk3 / 2;
+    }
+    arg1->unk6 = 0;
+    check_until(arg1);
+    return 0;
+}
 
 s32 schg_ck_move(void *arg0, void *arg1, u16 *arg2);
 s32 schg_ck_move(void *arg0, void *arg1, u16 *arg2) {
