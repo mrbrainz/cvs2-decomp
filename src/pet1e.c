@@ -141,7 +141,7 @@ void pet1e_mv03(PLW *wk) {
     pet1e_mv03_jmp__168[wk->unk_006]();
 }
 
-M2C_UNK mv03_01(PLW *, void *);
+void mv03_01(void *arg0, void *arg1);
 PLW *pshl1e_set(PLW *, M2C_UNK, M2C_UNK);
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } mv03_00_rate_t[];
 void mv03_00(PLW *arg0, void *arg1);
@@ -164,7 +164,32 @@ void mv03_00(PLW *arg0, void *arg1) {
     mv03_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_01);
+s32 pet1e_hit_ck(void *arg0);
+extern u8 mv03_time_t[3];
+void mv03_01(void *arg0, void *arg1) {
+    ef_char_move(arg0);
+    pl_rate_add(arg0);
+    if (pet1e_hit_ck(arg0) == 1) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set(arg0, 0xA);
+        pl_rate_clr(arg0);
+        if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+            M2C_FIELD(arg0, s8 *, 0x22) = 4;
+        } else {
+            M2C_FIELD(arg0, s8 *, 0x22) = 0x1C;
+        }
+        M2C_FIELD(arg0, s16 *, 0x1C) = (s16) mv03_time_t[M2C_FIELD(arg0, s8 *, 0x25)];
+        M2C_FIELD(arg0, s16 *, 0x1E) = 0x14;
+        M2C_FIELD(arg1, s16 *, 0x3CA) = 0x14;
+        return;
+    }
+    if (pet1e_hit_ck(arg0) == -1) {
+        action_set(arg0, 2);
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x94) >= 0) {
+        action_set(arg0, 2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_02);
 
@@ -757,7 +782,6 @@ s32 pet1e_hit_stop_ck(void *arg0) {
     return 0;
 }
 
-s32 pet1e_hit_ck(void *arg0);
 s32 pet1e_hit_ck(void *arg0) {
     s8 temp_v0;
     s8 temp_v1;
