@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-12 (Match: unscored CPU ladder; Codex): ran tiers 0–2 on 50 shortest available unscored game targets (48–244 instructions; five-second repair budget); no matches or scored near-misses, with 45 no-compile gates reported. Gate fixer skipped all 50 because ladder records were marked done. Game INCLUDE_ASM 1,767 → 1,767; no source changes or full build needed. Uncommitted: ignored queue and scratch state. Running: none. Released: Docs.
+
 - 2026-11-12 (Match: family cluster continuation; Codex): integrated pl05 type0_win/type1_win, pl0e rate0e_run1/rate0e_run2, pl22_nml_k00 and pl2a_nml_k00 (80b34c15); recorded hand matches (46d2d45e). Family templates resolved byte addressing, comparison order and attack branch structure. Game INCLUDE_ASM 1,773 → 1,767; isolated TU scores, integration byte-identical ninja and coverage gates, explicit ninja and coverage --check, and hand_matches check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match, Live dashboard and Docs.
 
 - 2026-11-12 (Match: family cluster; Codex): queried best_diff 4–12 and match_twins; remaining sibling pairs include combo_kick/combo_punch, CpSnd_cm_vo_Req/CpSnd_cw_vo_Req and pshl05 type03/type04. No matched exact or shape twins in the scanned assembly catalog for eligible targets. Tested candidate variations and staged four for scoring; none matched, no integration. Best database drafts retained in try/scratch/family_cluster/. Game INCLUDE_ASM 1,773 → 1,773; ninja no work, coverage --check passed. Uncommitted: ignored scratch. Running: none. Next: resolve code generation and declaration conflicts before staging. Released: Match and Docs.
