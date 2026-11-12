@@ -884,3 +884,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | end_face_reload | 0x00142A50 | matched | Near-match batch; full ELF and coverage gates passed. |
 | load_tex_dm30 | 0x001421D0 | matched | Near-match batch; full ELF and coverage gates passed. |
 | mv04_02 | 0x001AFAF0 | matched | Near-match batch; full ELF and coverage gates passed. |
+| type0_win | 0x001D16D0 | matched | Family sibling template; isolated TU and full ELF verified. |
+| type1_win | 0x001D1790 | matched | Family sibling template; isolated TU and full ELF verified. |
+| rate0e_run1 | 0x001F5F30 | matched | Family sibling template; isolated TU and full ELF verified. |
+| rate0e_run2 | 0x001F6140 | matched | Family sibling template; isolated TU and full ELF verified. |
+| pl22_nml_k00 | 0x00236660 | matched | Family sibling template; isolated TU and full ELF verified. |
+| pl2a_nml_k00 | 0x00250000 | matched | Family sibling template; isolated TU and full ELF verified. |
