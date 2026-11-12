@@ -130,6 +130,20 @@ class ClassTests(unittest.TestCase):
         self.assertEqual(self.cls('void fn(void *a) {\n g(a);\n}\n'), 'compile')
 
 
+class OrphanDefaultTests(unittest.TestCase):
+    def test_empty_else_label_removed(self):
+        src = '    if (x) {\n        switch (x) {\n        }\n    } else {\n    default:\n    }\n'
+        self.assertEqual(G.drop_empty_else_default(src), src.replace('    default:\n', ''))
+
+    def test_nested_switches_are_not_rewritten(self):
+        src = 'switch (x) { switch (y) { }\n        }\n    } else {\n    default:\n    }\n'
+        self.assertIsNone(G.drop_empty_else_default(src))
+
+    def test_nonempty_default_preserved(self):
+        src = '    default:\n        return 0;\n    }\n'
+        self.assertIsNone(G.drop_empty_else_default(src))
+
+
 class BlockedTests(unittest.TestCase):
     def test_done_unscored_remains_repairable(self):
         import match_db
