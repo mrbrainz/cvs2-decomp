@@ -41,9 +41,54 @@ void pl05_win2(PLW *wk) {
     win_move_tbl__57[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", type0_win);
+void type0_win(PLW *arg0);
+void type0_win(PLW *arg0) {
+    s16 temp_a0;
+    u8 *temp_v1;
+    u8 *field;
 
-INCLUDE_ASM("asm/nonmatchings/pl05", type1_win);
+    temp_v1 = (u8 *)arg0 + 0x3C0;
+    field = (u8 *)((u32)temp_v1 + 2);
+    if (*field == 0) {
+        pl_char_set(arg0, 0, arg0->unk_020 + 0x2C);
+        *field += 1;
+        arg0->timer = 0x78;
+        arg0->vel_y = 0;
+        return;
+    }
+    pl_char_move(arg0);
+    if (arg0->frm_03 != 0) {
+        arg0->vel_y += 0x400;
+        arg0->pos_fx_y = arg0->ground_y + (aaCos(arg0->vel_y) * 0xA);
+    }
+    temp_a0 = arg0->timer;
+    arg0->timer = temp_a0 - 1;
+    if (temp_a0 == 0) {
+        score_wait_set(arg0);
+    }
+}
+
+void type1_win(PLW *arg0);
+void type1_win(PLW *arg0) {
+    s16 temp_a0;
+    u8 *temp_v1;
+    u8 *field;
+
+    temp_v1 = (u8 *)arg0 + 0x3C0;
+    field = (u8 *)((u32)temp_v1 + 2);
+    if (*field == 0) {
+        pl_char_set(arg0, 0, arg0->unk_020 + 0x2C);
+        *field += 1;
+        arg0->timer = 0x78;
+        return;
+    }
+    pl_char_move(arg0);
+    temp_a0 = arg0->timer;
+    arg0->timer = temp_a0 - 1;
+    if (temp_a0 == 0) {
+        score_wait_set(arg0);
+    }
+}
 
 extern void (*pl05_appear_tbl__84[2])();
 void pl05_appear();
