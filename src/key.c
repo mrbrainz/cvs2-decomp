@@ -456,7 +456,7 @@ void cmd_zenkaku(void) {
 }
 
 extern u8 inbuf[];
-M2C_UNK cmd_kakutei_all();
+void cmd_kakutei_all(void);
 void cmd_hankaku(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 1) && (zenkaku_ck() != 0)) {
         if (*inbuf != 0) {
@@ -603,7 +603,25 @@ void cmd_prev_bun(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_kakutei_all);
+M2C_UNK apiask_24_AllKakutei(u8 *);
+extern u8 nihongo[];
+void cmd_kakutei_all(void) {
+    s32 temp_s0;
+
+    if (*inbuf != 0) {
+        han2zen2(inbuf, nihongo);
+        if (M2C_FIELD(kb, u8 *, 0x4C) != 0) {
+            apiask_24_AllKakutei(nihongo);
+            M2C_FIELD(kb, u8 *, 0x4C) = 0U;
+        }
+        temp_s0 = insert((char *)basebuf, (char *)nihongo, M2C_FIELD(kb, u8 *, 0x50), M2C_FIELD(kb, s32 *, 0x18));
+        memset((s32) inbuf, 0, 0x80);
+        M2C_FIELD(kb, u8 *, 0x50) += (u8)temp_s0;
+        M2C_FIELD(kb, s8 *, 0x4D) = 0;
+        M2C_FIELD(kb, s8 *, 0x4E) = 0;
+        kmj_kill();
+    }
+}
 
 void kmj_exec();
 
@@ -670,7 +688,7 @@ INCLUDE_ASM("asm/nonmatchings/key", kbd_input_sub);
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_input_sub);
 
-M2C_UNK cmd_kakutei_all();
+void cmd_kakutei_all(void);
 extern u8 inbuf[];
 void key_enter(void) {
     if (inbuf[0] != 0) {

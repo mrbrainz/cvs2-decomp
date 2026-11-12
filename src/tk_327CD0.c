@@ -80,7 +80,46 @@ INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv3);
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv5);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv4);
+void tk_eff_mv4(void *arg0);
+void tk_eff_mv4(void *arg0) {
+    f32 temp_f0;
+    s8 temp_a2;
+    void *temp_a3;
+
+    temp_a2 = M2C_FIELD(arg0, s8 *, 5);
+    temp_a3 = M2C_FIELD(arg0, void **, 0x14);
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        ((struct { s8 p[0x5]; s8 v; } *)arg0)->v = (s8) (temp_a2 + 1);
+        ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 0;
+        ((struct { s8 p[0x30]; s32 v; } *)arg0)->v = 0;
+        M2C_FIELD(arg0, f32 *, 0x34) = -80.0f;
+        /* fallthrough */
+    case 1:
+        if (M2C_FIELD(temp_a3, u8 *, 0xC) == 2) {
+            ((struct { s8 p[0x5]; s8 v; } *)arg0)->v = (s8) (((struct { s8 p[0x5]; s8 v; } *)arg0)->v + 1);
+            ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 1;
+            break;
+        }
+        break;
+    case 2:
+        { f32 a = 6.0f;
+        temp_f0 = M2C_FIELD(arg0, f32 *, 0x34) + a; }
+        M2C_FIELD(arg0, f32 *, 0x34) = temp_f0;
+        if (!(temp_f0 < 0.0f)) {
+            ((struct { s8 p[0x5]; s8 v; } *)arg0)->v = (s8) (((struct { s8 p[0x5]; s8 v; } *)arg0)->v + 1);
+            ((struct { s8 p[0x34]; f32 v; } *)arg0)->v = 0.0f;
+            M2C_FIELD(temp_a3, u8 *, 0xC) = 3U;
+            break;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(temp_a3, u8 *, 0xC) == 0) {
+            ((struct { s8 p[0x5]; s8 v; } *)arg0)->v = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwSetMenu_InputHandleName);
 

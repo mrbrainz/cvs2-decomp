@@ -208,7 +208,37 @@ INCLUDE_ASM("asm/nonmatchings/staff", eplogue_mv);
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_mv06);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv07);
+extern u8 model_work[];
+void staff_mv07(void *arg0);
+void staff_mv07(void *arg0) {
+    s16 temp_v1_2;
+    s8 temp_v1;
+    u8 offset;
+    s8 *p = (s8 *)arg0;
+
+    temp_v1 = p[4];
+    if (temp_v1 == 0) {
+        p[4] = (s8) (temp_v1 + 1);
+        p[2] = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x21);
+        M2C_FIELD(arg0, s32 *, 0x38) = 0x42660000;
+        M2C_FIELD(arg0, f32 *, 0x60) = 0.0f;
+        M2C_FIELD(arg0, s16 *, 0x1C) = 0x20;
+        M2C_FIELD(arg0, f32 *, 0x54) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+        M2C_FIELD(arg0, s16 *, 0x88) = 0x22;
+        M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+    }
+    if (p[4] == 1) {
+        M2C_FIELD(arg0, f32 *, 0x60) = (f32) (M2C_FIELD(arg0, f32 *, 0x60) + M2C_FIELD(arg0, f32 *, 0x54));
+        offset = 0x60;
+        temp_v1_2 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
+        M2C_FIELD(arg0, s16 *, 0x1C) = temp_v1_2;
+        if ((s16) temp_v1_2 <= 0) {
+            p[4] = (s8) (p[4] + 1);
+            M2C_FIELD(arg0, f32 *, offset) = 1.0f;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_mv08);
 

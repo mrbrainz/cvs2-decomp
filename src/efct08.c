@@ -293,7 +293,29 @@ void mask_mv0(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", mask_mv1);
+void mask_mv1(PLW *wk);
+void mask_mv1(PLW *wk) {
+    PLW *temp_a0;
+    int var_v0;
+    s8 temp_v1;
+
+    temp_a0 = wk->owner;
+    if ((temp_a0->unk_1B7 == 0) && (temp_a0->unk_157 == 0) && (temp_a0->unk_004 == 1) && (temp_a0->unk_005 == 0) && ((temp_v1 = temp_a0->unk_006, (temp_v1 == 0)) || (temp_v1 == 2))) {
+        var_v0 = temp_a0->pos_x - wk->pos_x;
+        var_v0 = var_v0 < 0 ? -var_v0 : var_v0;
+        if (((s16) var_v0 + 0x18) < 0x30) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            temp_a0->unk_3C0[1] = 1;
+            CpSnd_cm_vo_Req(temp_a0, 0x37);
+            efct08_die(wk);
+            return;
+        }
+        goto block_10;
+    }
+block_10:
+    ef_char_move(wk);
+}
 
 void mask_char_set2(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
