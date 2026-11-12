@@ -878,3 +878,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | CS_PauseMove030 | 0x002DC780 | matched | Current-TU comparison and byte-identical ELF gate passed. |
 | nando_check_ck | 0x00199F60 | matched | Current-TU comparison and byte-identical ELF gate passed. |
 | super_nando | 0x0019A010 | matched | Current-TU comparison and byte-identical ELF gate passed. |
+| dm21_mes_move | 0x00173580 | matched | Near-match batch; full ELF and coverage gates passed. |
+| esel_char_exit_ck | 0x002E2BD0 | matched | Near-match batch; full ELF and coverage gates passed. |
+| name_entry_move | 0x00197A10 | matched | Near-match batch; full ELF and coverage gates passed. |
+| end_face_reload | 0x00142A50 | matched | Near-match batch; full ELF and coverage gates passed. |
+| load_tex_dm30 | 0x001421D0 | matched | Near-match batch; full ELF and coverage gates passed. |
+| mv04_02 | 0x001AFAF0 | matched | Near-match batch; full ELF and coverage gates passed. |
