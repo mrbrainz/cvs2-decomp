@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-12 (Match: diff14 batch; Codex): scored eight distinct current targets; em_guard_ck improved 4 → 2 in ignored scratch, no zero-diff matches. type03_pos_set_002AD060 is pshl1e’s remaining target; move_0801 belongs to move_2788C0; type05_pos_set scored 61. Four 60-second register permutations; queue integration found no eligible matches. Game INCLUDE_ASM 1,767 → 1,767; ninja up to date, explicit ELF comparison byte-identical, coverage --check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match and Docs.
+
 - 2026-11-12 (Match: verify staged and conditional matches; Codex): confirmed three queue matches and five conditional functions were already integrated in 78af2d3a and 06d465b0, respectively, with prior isolated TU checks and full gates; all eight queue and hand-match records present. Game INCLUDE_ASM 1,767 → 1,767; ninja up to date, explicit built-versus-disc byte comparison OK, coverage --check and hand_matches check passed. Uncommitted: ignored scratch and queue state. Running: none. Released: Match and Docs.
 
 - 2026-11-12 (Match: unscored CPU ladder; Codex): ran tiers 0–2 on 50 shortest available unscored game targets (48–244 instructions; five-second repair budget); no matches or scored near-misses, with 45 no-compile gates reported. Gate fixer skipped all 50 because ladder records were marked done. Game INCLUDE_ASM 1,767 → 1,767; no source changes or full build needed. Uncommitted: ignored queue and scratch state. Running: none. Released: Docs.
