@@ -224,7 +224,7 @@ void sand_storm(PLW *wk) {
 }
 
 void name_entry_set2(void);
-void name_entry_move(s32);
+void name_entry_move(s32 a0);
 void name_entry_set(void);
 void name_entry_set(void) {
     PLW *var_s0;
@@ -307,7 +307,7 @@ loop_9:
     }
 }
 
-void name_entry_move(s32);
+void name_entry_move(s32 a0);
 void name_entry_set2(void) {
     PLW *var_s0;
     s32 var_s1;
@@ -366,7 +366,13 @@ void rate_add(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x84) = (f32) (M2C_FIELD(arg0, f32 *, 0x84) + M2C_FIELD(arg0, f32 *, 0x78));
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", name_entry_move);
+void entry_mv00(s32, s32);
+void entry_mv02(s32, s32);
+void entry_mv03(s32, s32);
+void name_entry_move(s32 a0) {
+ s8 x = M2C_FIELD(a0, s8 *, 0x23);
+switch(x) { case 0: case 1: entry_mv00(a0,x); break; case 2: entry_mv02(a0,x); break; case 3: entry_mv03(a0,x); break; }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", entry_mv00);
 

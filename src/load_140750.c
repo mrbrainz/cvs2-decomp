@@ -110,12 +110,34 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm20);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm29);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm30);
+s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
+M2C_UNK load_plface_set();
+extern s8 dm30_tex_conv[8];
+void load_tex_dm30(void *arg0);
+void load_tex_dm30(void *arg0) {
+    s32 temp_s0;
+    s32 var_v1;
+    s32 var_v1_2;
+
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
+    temp_s0 = RAM_FREE_WORK_START;
+    if (Sys->unk_03B[0xC8] == 1) {
+        var_v1 = 0;
+    } else {
+        var_v1 = 1;
+    }
+    load_plface_set(temp_s0 + M2C_FIELD(((dm30_tex_conv[0] << 4) + temp_s0), s32 *, 8), var_v1 * 3, 2);
+    if (Sys->unk_03B[0xC8] != 1) {
+        var_v1_2 = 0;
+    } else {
+        var_v1_2 = 1;
+    }
+    load_plface_set(temp_s0 + M2C_FIELD(((dm30_tex_conv[1] << 4) + temp_s0), s32 *, 8), var_v1_2 * 3, 2);
+    load_nml_texture(0x890, arg0, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
-s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
-M2C_UNK load_plface_set();
 extern s8 dc13_tex_conv;
 void load_tex_dc13(void *arg0);
 void load_tex_dc13(void *arg0) {
@@ -191,7 +213,7 @@ void load_selface_set(s32 arg0, s32 arg1) {
     Meltw(temp_v1 + *(s32 *)(temp_v1 + (arg1 * 4)), arg0);
 }
 
-M2C_UNK end_face_reload();
+s32 end_face_reload(void);
 M2C_UNK mod_face_reload(M2C_UNK);
 M2C_UNK pit_face_reload();
 M2C_UNK sel_face_reload(M2C_UNK);
@@ -236,4 +258,16 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", mod_face_reload);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", pit_face_reload);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", end_face_reload);
+s32 CommonTextureReloadA(s32, s32, s32);
+s32 plTIM2GetPaletteAddressFromImage(s32);
+s32 plTIM2GetPixelAddressFromImage(s32);
+extern s8 dm20_tex_conv[8];
+s32 end_face_reload(void) {
+    s32 temp_s0;
+    u32 temp_s0_2;
+
+    temp_s0_2 = RAM_FREE_WORK_START;
+    load_plface_set(temp_s0_2, M2C_FIELD(Sys, s8 *, 0x162), 0);
+    temp_s0 = plTIM2GetPixelAddressFromImage(temp_s0_2);
+    return CommonTextureReloadA(dm20_tex_conv[3] + 0x890, temp_s0, plTIM2GetPaletteAddressFromImage(temp_s0_2));
+}
