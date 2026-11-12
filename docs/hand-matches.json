@@ -17646,6 +17646,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cs_replay04@0x00348EA0",
+   "function": "cs_replay04",
+   "address": "0x00348EA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/gr.c",
+   "note": "Switch table anon_164_003E3480 migrated with function.",
+   "evidence": [
+    "src/gr.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "21242d10",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "memorycard_option_move@0x00338980",
+   "function": "memorycard_option_move",
+   "address": "0x00338980",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/mc.c",
+   "note": "Switch table anon_198_003E13E0 migrated with function.",
+   "evidence": [
+    "src/mc.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "21242d10",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "sdropK_lv_ck@0x00215D50",
+   "function": "sdropK_lv_ck",
+   "address": "0x00215D50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl18.c",
+   "note": "Switch table anon_372_003CF770 migrated with function.",
+   "evidence": [
+    "src/pl18.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "21242d10",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1b_set@0x00280910",
+   "function": "pls1b_set",
+   "address": "0x00280910",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls1b.c",
+   "note": "Switch table anon_59_003D08A0 migrated with function; nested branches verified against ELF.",
+   "evidence": [
+    "src/pls1b.c"
+   ],
+   "date": "2026-11-12",
+   "commit": "21242d10",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
