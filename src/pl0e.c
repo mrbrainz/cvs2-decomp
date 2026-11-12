@@ -1777,9 +1777,134 @@ void rate0e_run0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run1);
+void rate0e_fall_set(PLW *wk);
+s32 pl_nage_ck(PLW *);
+M2C_UNK pl_nage_set(PLW *);
+void rate0e_run1(PLW *wk);
+void rate0e_run1(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_3;
+    s32 var_v0;
+    s32 var_v0_2;
+    s32 temp_a0;
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run2);
+    pl_rate_add_x();
+    wk->pos_fx_y += wk->vel_y;
+    temp_a0 = wk->ground_y + 0x80;
+    if (wk->pos_y > (s16) temp_a0) {
+        wk->pos_y = (s16) temp_a0;
+        wk->timer2 = 0;
+    }
+    pl_char_move(wk);
+    temp_v1 = wk->timer;
+    if (temp_v1 == 0) {
+        if (wk->unk_549 == 0) {
+            if (pl_nage_ck(wk) == 1) {
+                pl_sd_stop(wk);
+                wk->dir = (s8) wk->opp_dir;
+                wk->acc_y = -0x5000;
+                if (wk->vel_y > 0) {
+                    wk->vel_y = 0;
+                }
+                pl_nage_set(wk);
+                return;
+            }
+            if (pl_atck_ck(wk) == 1) {
+                pl_sd_stop(wk);
+                wk->dir = (s8) wk->opp_dir;
+                var_v0 = wk->vel_x / 2;
+                wk->vel_x = var_v0;
+                wk->acc_y = -0x5000;
+                if (wk->vel_y > 0) {
+                    wk->vel_y = 0;
+                }
+                pl_jatck_set(wk);
+                return;
+            }
+            if (!(wk->lever & 5)) {
+                rate0e_fall_set(wk);
+                pl_char_set(wk, 0, 0x33);
+                return;
+            }
+            temp_v1_3 = wk->timer2 - 1;
+            wk->timer2 = temp_v1_3;
+            if ((s16) temp_v1_3 <= 0) {
+                rate0e_fall_set(wk);
+                pl_char_set(wk, 0, 0x33);
+                return;
+            }
+            if (wk->lever & 1) {
+                wk->step += 1;
+                var_v0_2 = wk->vel_x / 2;
+                wk->vel_x = var_v0_2;
+                wk->vel_y = 0x58000;
+                pl_char_set(wk, 0, 0x20);
+            }
+        }
+    } else {
+        wk->timer = temp_v1 - 1;
+    }
+}
+
+void rate0e_plus_fall_set();
+void rate0e_land_set();
+void rate0e_run2(PLW *wk);
+void rate0e_run2(PLW *wk) {
+    s16 temp_v1;
+    s32 var_v0;
+    s32 temp_a0;
+
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    wk->pos_fx_y += wk->vel_y;
+    temp_a0 = wk->ground_y + 0x80;
+    if (wk->pos_y > (s16) temp_a0) {
+        wk->pos_y = (s16) temp_a0;
+        wk->timer2 = 0;
+    }
+    if ((land_pos_ck((s32) wk) == 1) && (wk->vel_y < 0)) {
+        wk->unk_1AF = 0;
+        wk->atck_btn = 0;
+        wk->unk_1DE[1] = 0;
+        rate0e_land_set(wk);
+    }
+    temp_v1 = wk->timer2;
+    if (temp_v1 != 0) {
+        wk->timer2 = temp_v1 - 1;
+    }
+    if (wk->unk_549 == 0) {
+        if (pl_nage_ck(wk) == 1) {
+            pl_sd_stop(wk);
+            wk->dir = (s8) wk->opp_dir;
+            wk->acc_y = -0x5000;
+            if (wk->vel_y > 0) {
+                wk->vel_y = 0;
+            }
+            pl_nage_set(wk);
+            return;
+        }
+        if (pl_atck_ck(wk) == 1) {
+            pl_sd_stop(wk);
+            wk->dir = (s8) wk->opp_dir;
+            wk->acc_y = -0x5000;
+            if (wk->vel_y > 0) {
+                wk->vel_y = 0;
+            }
+            var_v0 = wk->vel_x / 2;
+            wk->vel_x = var_v0;
+            pl_jatck_set(wk);
+            return;
+        }
+        if (wk->lever & 5) {
+            if (wk->timer2 <= 0) {
+                goto block_22;
+            }
+        } else {
+block_22:
+            rate0e_plus_fall_set(wk);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run3);
 
@@ -1800,7 +1925,6 @@ void rate0e_run5(PLW *wk) {
     pl_char_move(wk);
 }
 
-void rate0e_plus_fall_set();
 void rate0e_plus_fall_set(PLW *wk) {
     wk->step = 3;
     pl_sd_stop();
@@ -1811,7 +1935,6 @@ void rate0e_plus_fall_set(PLW *wk) {
     pl_char_set(wk, 0, 0x33);
 }
 
-void rate0e_fall_set(PLW *wk);
 void rate0e_fall_set(PLW *wk) {
     wk->step = 4;
     pl_sd_stop();
@@ -1830,7 +1953,6 @@ void rate0e_fall_set(PLW *wk) {
     wk->acc_y = -0x5000;
 }
 
-void rate0e_land_set();
 void rate0e_land_set(PLW *wk) {
     wk->step = 5;
     wk->unk_157 = 0;
