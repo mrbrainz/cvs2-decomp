@@ -69,7 +69,28 @@ void free1f_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct1f", efct1f_move);
+extern void (*efct1f_jmp_tbl__67[])();
+void efct1f_move(PLW *wk) {
+    PLW *temp_v1;
+    struct V4 { f32 a,b,c,d; };
+    struct V3 { f32 a,b,c; };
+
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B + 1;
+    wk->disp_flags = temp_v1->disp_flags;
+    *(struct V4 *)((u8 *)wk + 0x60) = *(struct V4 *)((u8 *)temp_v1 + 0x60);
+    *(struct V3 *)((u8 *)wk + 0x48) = *(struct V3 *)((u8 *)temp_v1 + 0x48);
+    wk->unk_048 *= 2.0f;
+    wk->unk_04C *= 2.0f;
+    if (wk->unk_022 >= 9) {
+        wk->disp_flags = 0x20;
+        wk->alpha = 0.7f;
+    }
+    if (special_req_ck() == 0) {
+        efct1f_jmp_tbl__67[wk->unk_004](wk);
+    }
+}
 
 void free1f_char_set(PLW *wk);
 void free1f_int(PLW *wk);
