@@ -664,7 +664,97 @@ void CS_PauseMove07(void *arg0) {
     SysTransSet(CS_PauseDraw07);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", tr_item_ck);
+extern s8 CS_PadInfo[];
+s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    PLW *temp_t1;
+
+    temp_t1 = &player_work[arg3];
+    switch (arg1) {                                 /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        if ((arg2 == 1) && (temp_t1->unk_1E9 != 3)) {
+            return 1;
+        }
+        break;
+    case 1:                                         /* switch 1 */
+        if (temp_t1->unk_1E9 < 0) {
+            return 1;
+        }
+        goto block_47;
+    case 2:                                         /* switch 1 */
+        switch (arg2) {                             /* switch 2; irregular */
+        case 4:                                     /* switch 2 */
+            if (*(CS_PadInfo + (arg3 * 4)) == 0) {
+                return 1;
+            }
+            goto block_47;
+        case 6:                                     /* switch 2 */
+            if (M2C_FIELD(arg0, s8 *, 0x30) == 0) {
+                return 1;
+            }
+            goto block_47;
+        }
+        break;
+    case 3:                                         /* switch 1 */
+        switch (arg2) {                             /* switch 3 */
+        case 4:                                     /* switch 3 */
+        case 5:                                     /* switch 3 */
+            if (temp_t1->unk_1EA[1] != 1) {
+                return 1;
+            }
+            goto block_47;
+        case 6:                                     /* switch 3 */
+        case 7:                                     /* switch 3 */
+            if (temp_t1->unk_1EA[2] != 1) {
+                return 1;
+            }
+            goto block_47;
+        case 8:                                     /* switch 3 */
+        case 9:                                     /* switch 3 */
+            if (temp_t1->unk_1F1 != 1) {
+                return 1;
+            }
+            if (M2C_FIELD(arg0, s8 *, 2) == 3) {
+                return 1;
+            }
+            goto block_47;
+        case 10:                                    /* switch 3 */
+        case 11:                                    /* switch 3 */
+        case 12:                                    /* switch 3 */
+            if (temp_t1->unk_1F2[0] != 1) {
+                return 1;
+            }
+            if (M2C_FIELD(arg0, s8 *, 2) == 3) {
+                return 1;
+            }
+            goto block_47;
+        }
+        break;
+    case 6:                                         /* switch 1 */
+        switch (arg2) {                             /* switch 4; irregular */
+        case 1:                                     /* switch 4 */
+        case 2:                                     /* switch 4 */
+            if (temp_t1->unk_1E4[2] != 1) {
+                return 1;
+            }
+            goto block_47;
+        case 3:                                     /* switch 4 */
+        case 4:                                     /* switch 4 */
+            if (temp_t1->unk_1E4[3] != 1) {
+                return 1;
+            }
+            goto block_47;
+        case 5:                                     /* switch 4 */
+            if ((temp_t1->unk_1E4[2] != 1) && (temp_t1->unk_1E4[3] != 1)) {
+                return 1;
+            }
+            goto block_47;
+        }
+        break;
+    }
+block_47:
+    return 0;
+}
 
 s32 tr_item_ck2(s32 arg0, s32 arg1);
 s32 tr_item_ck2(s32 arg0, s32 arg1) {
