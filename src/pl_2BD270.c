@@ -553,7 +553,34 @@ void pl_chou2_vc(void *a0) {
     CpSnd_pl_vo_Req(a0, (void *)0x11);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_gauge_max_sd);
+void pl_gauge_max_sd(s32 arg0);
+void pl_gauge_max_sd(s32 arg0) {
+    s32 temp_a1_2;
+    s32 temp_v0;
+    s8 temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = Sys->unk_030;
+    if (temp_a1 != 0x40) {
+        temp_v0 = get_2d_pan(arg0);
+        temp_v1 = M2C_FIELD(arg0, s8 *, 0x1E9);
+        temp_a1_2 = (temp_v0 & 0xFFFF) / 24;
+        switch (temp_v1) {
+        case -1:
+        case 0:
+        case 1:
+        case 2:
+            CpSnd_cm_sd_Req((M2C_FIELD(arg0, s8 *, 0x548) + 0x70) & 0xFF, 0);
+            return;
+        case 3:
+        case 4:
+        case 5:
+            CpSnd_cm_sd_Req((M2C_FIELD(arg0, s8 *, 0x548) + 0x72) & 0xFF, temp_a1_2 & 0xF);
+            break;
+        }
+    } else {
+    }
+}
 
 void pl_oricom_vc(void *a0) {
     CpSnd_pl_vo_Req(a0, (void *)0x40);
