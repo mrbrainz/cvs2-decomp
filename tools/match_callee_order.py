@@ -196,8 +196,8 @@ def main(argv=None):
         rc = 0
         local_addr = {v[0] for v in local.values()}
         for fn in a.names:
-            tu = unmatched.get(fn) or next((t for t, s in src.items()
-                                            if re.search(rf'^\S[^;\n]*\b{fn}\s*\(', s, re.M)), None)
+            tu = unmatched.get(fn) or next((q.parent.name for q in sorted(
+                (ROOT / 'asm/nonmatchings').glob(f'*/{fn}.s'))), None)
             p = ROOT / 'asm/nonmatchings' / str(tu) / f'{fn}.s'
             e = parse_asm(p.read_text(errors='replace'))[0] if p.exists() else None
             ok, why = static_safe(fn, tu, e in local_addr, data, src)
