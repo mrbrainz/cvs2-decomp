@@ -916,3 +916,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | change_cm_disp | 0x3136E0 | matched | publish globals declared u8; direct global expressions; (u8) compare keeps andi |
 | pl04_sp91 | 0x1D0F60 | matched | callee sp6_pos_sub declared static (ELF LOCAL): caller uses v1 not v0 |
 | pl04_sp92 | 0x1D0FC0 | matched | callee sp6_pos_sub declared static (ELF LOCAL) |
+| touroku_nando | 0x19A100 | matched | R178 callee-first leaf; pass wk to K&R static nando_check_ck |
+| set03_char_move | 0x2C34E0 | matched | R178; returns && temp, static |
+| set09_char_move | 0x2C78F0 | matched | R178; twin of set03_char_move, static |

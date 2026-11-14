@@ -18166,6 +18166,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "touroku_nando@0x19A100",
+   "function": "touroku_nando",
+   "address": "0x19A100",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/nando.c",
+   "note": "R178 callee-first leaf; pass wk to K&R static nando_check_ck",
+   "evidence": [
+    "src/nando.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "set03_char_move@0x2C34E0",
+   "function": "set03_char_move",
+   "address": "0x2C34E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C2D60.c",
+   "note": "R178; returns && temp, static",
+   "evidence": [
+    "src/ef_2C2D60.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "set09_char_move@0x2C78F0",
+   "function": "set09_char_move",
+   "address": "0x2C78F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/set09.c",
+   "note": "R178; twin of set03_char_move, static",
+   "evidence": [
+    "src/set09.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
