@@ -102,7 +102,24 @@ void bat_100(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_100_init);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_100_move);
+void bat_100_move(PLW *wk);
+void bat_100_move(PLW *wk) {
+    PLW *temp_s1;
+    s16 *p;
+    s16 t;
+
+    p = (s16 *)((u8 *)wk + 0xC0);
+    t = wk->timer - 1;
+    temp_s1 = wk->owner;
+    wk->timer = t;
+    if (wk->timer <= 0) {
+        wk->unk_004 = 0;
+    }
+    wk->pos_x = temp_s1->pos_x + fptosi((f32) p[1] * wk->unk_048);
+    rate_add_nm(wk);
+    ef_char_move(wk);
+    bat_prio_set(wk);
+}
 
 extern void (*bat_200_jp__112[])();
 void bat_200();
