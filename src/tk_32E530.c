@@ -16,8 +16,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_dialog_mv04_0032E5A0);
 
 void nfDisp(f32, f32, f32, void *);
 extern char anon_81_003E00F0[];
-void tk_disp_user03(void);
-void tk_disp_user03(void) {
+static void tk_disp_user03(void);
+static void tk_disp_user03(void) {
     nfSetColor(0);
     nfDisp(30.0f, 402.0f, 2.0f, anon_81_003E00F0);
 }
@@ -37,8 +37,8 @@ typedef struct {
 } TkSideWork;
 extern s8 USER_PL_ID;
 f32 flSin(f32);
-void tk_side_vs(TkSideWork *w);
-void tk_side_vs(TkSideWork *w) {
+static void tk_side_vs(TkSideWork *w);
+static void tk_side_vs(TkSideWork *w) {
     switch (w->f4) {
     case 0:
         w->f4 = w->f4 + 1;

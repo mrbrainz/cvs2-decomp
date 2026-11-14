@@ -12,7 +12,7 @@ M2C_UNK Push_hitck();
 void pshl17_00_ers();
 
 
-void pshl17_00_move();
+static void pshl17_00_move();
 void pshl17_00_set(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -36,8 +36,8 @@ void pshl17_00_set(void *arg0, s8 arg1) {
 }
 
 extern void (*pshl17_00_jmp_tbl__44[])();
-void pshl17_00_move();
-void pshl17_00_move(PLW *wk) {
+static void pshl17_00_move();
+static void pshl17_00_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

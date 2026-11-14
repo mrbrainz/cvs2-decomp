@@ -566,16 +566,16 @@ void pl17_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc17_ck();
-s32 com_sp_bomb_ck(s32 arg0);
-s32 com_sp_guillotine_ck(s32);
-s32 com_sp_kaesi_ck(s32 arg0);
-s32 com_sp_provoke_ck(s32);
-s32 com_sp_sabaki_ck(s32 arg0);
-s32 com_sp_sado_ck(s32 arg0);
+static s32 com_sp_bomb_ck(s32 arg0);
+static s32 com_sp_guillotine_ck(s32);
+static s32 com_sp_kaesi_ck(s32 arg0);
+static s32 com_sp_provoke_ck(s32);
+static s32 com_sp_sabaki_ck(s32 arg0);
+static s32 com_sp_sado_ck(s32 arg0);
 s32 com_sp_snake_ck(s32);
-s32 com_sp_suna_ck(s32 arg0);
-s32 com_sp_u_drill_ck(PLW *arg0);
-s32 com_sp_yaki_ck(s32 arg0);
+static s32 com_sp_suna_ck(s32 arg0);
+static s32 com_sp_u_drill_ck(PLW *arg0);
+static s32 com_sp_yaki_ck(s32 arg0);
 void pl17_special_ck();
 void pl17_special_ck(s32 arg0) {
     if ((com_sp_u_drill_ck((PLW *) arg0) == 0) && (com_sp_guillotine_ck(arg0) == 0) && (com_sp_bomb_ck(arg0) == 0) && (com_sp_yaki_ck(arg0) == 0) && (com_sp_sabaki_ck(arg0) == 0) && (com_sp_sado_ck(arg0) == 0) && (com_sp_suna_ck(arg0) == 0) && (com_sp_kaesi_ck(arg0) == 0) && (com_sp_snake_ck(arg0) == 0) && (com_sp_provoke_ck(arg0) == 0)) {
@@ -602,7 +602,7 @@ s32 cmd_gc17_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_bomb_ck(s32 arg0) {
+static s32 com_sp_bomb_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E8;
@@ -618,7 +618,7 @@ s32 com_sp_bomb_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_sado_ck(s32 arg0) {
+static s32 com_sp_sado_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2D0;
@@ -634,7 +634,7 @@ s32 com_sp_sado_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_sabaki_ck(s32 arg0) {
+static s32 com_sp_sabaki_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -650,7 +650,7 @@ s32 com_sp_sabaki_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_kaesi_ck(s32 arg0) {
+static s32 com_sp_kaesi_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F0;
@@ -671,7 +671,7 @@ block_pass:
     return 0;
 }
 
-s32 com_sp_suna_ck(s32 arg0) {
+static s32 com_sp_suna_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -690,7 +690,7 @@ s32 com_sp_suna_ck(s32 arg0) {
 INCLUDE_ASM("asm/nonmatchings/pl17", com_sp_snake_ck);
 
 s32 cmd_start_check();
-s32 com_sp_provoke_ck(s32 arg0) {
+static s32 com_sp_provoke_ck(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -703,7 +703,7 @@ s32 com_sp_provoke_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_yaki_ck(s32 arg0) {
+static s32 com_sp_yaki_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F8);
@@ -719,7 +719,7 @@ s32 com_sp_yaki_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_guillotine_ck(s32 arg0) {
+static s32 com_sp_guillotine_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x308);
@@ -736,7 +736,7 @@ s32 com_sp_guillotine_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_u_drill_ck(PLW *arg0) {
+static s32 com_sp_u_drill_ck(PLW *arg0) {
     s8 *temp_s0;
 
     temp_s0 = (s8 *) arg0 + 0x310;

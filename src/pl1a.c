@@ -409,18 +409,18 @@ void pl1a_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_black_ck(PLW *arg0);
-s32 cmd_cmtaidee_ck(s32 arg0);
-s32 cmd_cmtrans_ck(s32 arg0);
-s32 cmd_dee_ck(s32 arg0);
+static s32 cmd_black_ck(PLW *arg0);
+static s32 cmd_cmtaidee_ck(s32 arg0);
+static s32 cmd_cmtrans_ck(s32 arg0);
+static s32 cmd_dee_ck(s32 arg0);
 s32 cmd_gc1a_ck();
-s32 cmd_goa_ck(s32 arg0);
-s32 cmd_meihem_ck(s32 arg0);
-s32 cmd_nega_ck(s32 arg0);
-s32 cmd_out_ck(s32 arg0);
+static s32 cmd_goa_ck(s32 arg0);
+static s32 cmd_meihem_ck(s32 arg0);
+static s32 cmd_nega_ck(s32 arg0);
+static s32 cmd_out_ck(s32 arg0);
 s32 cmd_provoke_ck_0021D110(s32);
-s32 cmd_taidee_ck(s32 arg0);
-s32 cmd_wizaring_ck();
+static s32 cmd_taidee_ck(s32 arg0);
+static s32 cmd_wizaring_ck();
 void pl1a_special_ck();
 void pl1a_special_ck(s32 arg0) {
     if ((cmd_wizaring_ck() == 0) && (cmd_nega_ck(arg0) == 0) && (cmd_goa_ck(arg0) == 0) && (cmd_black_ck((PLW *) arg0) == 0) && (cmd_taidee_ck(arg0) == 0) && (cmd_out_ck(arg0) == 0) && (cmd_dee_ck(arg0) == 0) && (cmd_meihem_ck(arg0) == 0) && (cmd_cmtrans_ck(arg0) == 0) && (cmd_provoke_ck_0021D110(arg0) == 0) && (cmd_cmtaidee_ck(arg0) == 0)) {
@@ -447,7 +447,7 @@ s32 cmd_gc1a_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_wizaring_ck(PLW *arg0) {
+static s32 cmd_wizaring_ck(PLW *arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) ((u8 *)arg0 + 0x310);
@@ -465,7 +465,7 @@ s32 cmd_wizaring_ck(PLW *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_nega_ck(s32 arg0) {
+static s32 cmd_nega_ck(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2D8;
 
     if (cmd_632163214k_check((PLW *) arg0, temp_s0) == 1) {
@@ -483,7 +483,7 @@ s32 cmd_nega_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_goa_ck(s32 arg0) {
+static s32 cmd_goa_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32)(PLW *) arg0 + 0x2E8;
@@ -498,7 +498,7 @@ s32 cmd_goa_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_black_ck(PLW *arg0) {
+static s32 cmd_black_ck(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32)arg0 + 0x2F0;
@@ -513,7 +513,7 @@ s32 cmd_black_ck(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_out_ck(s32 arg0) {
+static s32 cmd_out_ck(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2C0;
@@ -538,7 +538,7 @@ s32 cmd_out_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_meihem_ck(s32 arg0) {
+static s32 cmd_meihem_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32)(PLW *) arg0 + 0x2E0;
@@ -553,7 +553,7 @@ s32 cmd_meihem_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_dee_ck(s32 arg0) {
+static s32 cmd_dee_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32)(PLW *) arg0 + 0x300;
@@ -569,7 +569,7 @@ s32 cmd_dee_ck(s32 arg0) {
 }
 
 extern s32 cmd_623k_check(s32, void *);
-s32 cmd_taidee_ck(s32 arg0) {
+static s32 cmd_taidee_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32)(PLW *) arg0 + 0x308;
@@ -584,7 +584,7 @@ s32 cmd_taidee_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_cmtaidee_ck(s32 arg0) {
+static s32 cmd_cmtaidee_ck(s32 arg0) {
     void *s0 = (void *)(arg0 + 0x3C0);
     void *a1 = (void *)(arg0 + 0x318);
 
@@ -600,7 +600,7 @@ s32 cmd_cmtaidee_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_cmtrans_ck(s32 arg0) {
+static s32 cmd_cmtrans_ck(s32 arg0) {
     void *s0 = (void *)(arg0 + 0x3C0);
     void *a1 = (void *)(arg0 + 0x320);
 

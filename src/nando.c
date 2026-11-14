@@ -1,11 +1,11 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void stage_vs_nando();
-void point_change();
-void nando_cut();
+static void stage_vs_nando();
+static void point_change();
+static void nando_cut();
 extern s16 nando_point;
-void nando_calc();
+static void nando_calc();
 
 extern s16 nando_timer;
 extern s8 nando_cont_cnt;
@@ -41,17 +41,17 @@ static s32 training_nando_check() {
     return 0;
 }
 
-void nando_em_set();
+static void nando_em_set();
 M2C_UNK nando_limit();
 
-void nando_set_sub(void) {
+static void nando_set_sub(void) {
     nando_limit();
     nando_cut();
     point_change();
     nando_em_set();
 }
 
-void nando_set_sub(void);
+static void nando_set_sub(void);
 static s32 training_nando_check();
 void stage_nando();
 void stage_nando(void) {
@@ -81,14 +81,14 @@ void round_nando(void) {
     player_work[1].unk_1DD = 0x10;
 }
 
-void stage_vs_nando(void) {
+static void stage_vs_nando(void) {
     player_work->unk_1DD = 0x10;
     player_work[1].unk_1DD = 0x10;
 }
 
-void timer_nando();
-void em_level_set();
-void nando_em_set();
+static void timer_nando();
+static void em_level_set();
+static void nando_em_set();
 static s32 training_nando_check();
 
 void nando_move(void) {
@@ -101,7 +101,7 @@ void nando_move(void) {
     }
 }
 
-void point_change(void) {
+static void point_change(void) {
     s32 var_a0;
 
     var_a0 = (s16) nando_point >> 3;
@@ -120,8 +120,8 @@ void clr_nando(void) {
 }
 
 extern s16 nando_timer;
-void timer_nando();
-void timer_nando(void) {
+static void timer_nando();
+static void timer_nando(void) {
     nando_timer -= 1;
     if (nando_timer <= 0) {
         nando_timer = 0x780;
@@ -131,25 +131,25 @@ void timer_nando(void) {
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_limit);
 
-void nando_em_set_sub();
-void nando_em_set();
-void nando_em_set(void) {
+static void nando_em_set_sub();
+static void nando_em_set();
+static void nando_em_set(void) {
     nando_em_set_sub(player_work);
     nando_em_set_sub(&player_work[1]);
 }
 
-void nando_em_set_sub(void *arg0) {
+static void nando_em_set_sub(void *arg0) {
     if ((M2C_FIELD(arg0, s8 *, 0x549) != 0) && (M2C_FIELD(arg0, s8 *, 0) != 0)) {
         M2C_FIELD(arg0, s8 *, 0x1DD) = (s8) Sys->unk_03B[0xC7];
     }
 }
 
-void nando_calc(s32 arg0) {
+static void nando_calc(s32 arg0) {
     nando_point += arg0;
     nando_cut();
 }
 
-void nando_cut(void) {
+static void nando_cut(void) {
     if (nando_point < 0) {
         nando_point = 0;
         return;
@@ -224,8 +224,8 @@ INCLUDE_ASM("asm/nonmatchings/nando", combo_nando);
 INCLUDE_ASM("asm/nonmatchings/nando", touroku_nando);
 
 M2C_UNK em_level_sub(PLW *);
-void em_level_set();
-void em_level_set(void) {
+static void em_level_set();
+static void em_level_set(void) {
     em_level_sub(player_work);
     em_level_sub(&player_work[1]);
 }
@@ -234,8 +234,8 @@ INCLUDE_ASM("asm/nonmatchings/nando", em_level_sub);
 
 INCLUDE_ASM("asm/nonmatchings/nando", oni_tbl_set);
 
-void oni_country();
-void oni_country(void) {
+static void oni_country();
+static void oni_country(void) {
     if (player_work->unk_549 != 0) {
         player_work->unk_49C[7] = 0x40;
         return;

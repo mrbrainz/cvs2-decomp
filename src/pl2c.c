@@ -622,16 +622,16 @@ block_18:
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_jatck_set);
 
 s32 cmd_gc2c_ck();
-s32 cmd_kyuu_ck(s32 arg0);
+static s32 cmd_kyuu_ck(s32 arg0);
 s32 cmd_provoke_ck_00257380(s32);
-s32 cmd_sp_maha_ck(s32 arg0);
+static s32 cmd_sp_maha_ck(s32 arg0);
 s32 cmd_sp_ranbu_ck_00256FB0(s32 arg0);
-s32 cmd_sp_ren_ck();
-s32 cmd_sp_you_ck(s32 arg0);
+static s32 cmd_sp_ren_ck();
+static s32 cmd_sp_you_ck(s32 arg0);
 s32 cmd_tensin_ck_00257090(s32 arg0);
-s32 cmd_tetu_ck(s32 arg0);
+static s32 cmd_tetu_ck(s32 arg0);
 s32 cmd_tora_ck(s32);
-s32 cmd_zetu_ck(s32 arg0);
+static s32 cmd_zetu_ck(s32 arg0);
 void pl2c_special_ck();
 void pl2c_special_ck(s32 arg0) {
     if ((cmd_sp_ren_ck() == 0) && (cmd_sp_maha_ck(arg0) == 0) && (cmd_sp_you_ck(arg0) == 0) && (cmd_sp_ranbu_ck_00256FB0(arg0) == 0) && (cmd_tensin_ck_00257090(arg0) == 0) && (cmd_tetu_ck(arg0) == 0) && (cmd_zetu_ck(arg0) == 0) && (cmd_kyuu_ck(arg0) == 0) && (cmd_tora_ck(arg0) == 0) && (cmd_provoke_ck_00257380(arg0) == 0)) {
@@ -639,7 +639,7 @@ void pl2c_special_ck(s32 arg0) {
     }
 }
 
-s32 cmd_sp_ren_ck(PLW *arg0) {
+static s32 cmd_sp_ren_ck(PLW *arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) ((u8 *)arg0 + 0x2E8);
@@ -657,7 +657,7 @@ s32 cmd_sp_ren_ck(PLW *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_sp_maha_ck(s32 arg0) {
+static s32 cmd_sp_maha_ck(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x300;
@@ -676,7 +676,7 @@ s32 cmd_sp_maha_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sp_you_ck(s32 arg0) {
+static s32 cmd_sp_you_ck(s32 arg0) {
     s32 uninit_v0;
     u8 temp_a1;
 
@@ -736,7 +736,7 @@ s32 cmd_tensin_ck_00257090(s32 arg0) {
 }
 
 extern s32 pl_sp_punch(PLW *, s32 *);
-s32 cmd_tetu_ck(s32 arg0) {
+static s32 cmd_tetu_ck(s32 arg0) {
     s32 temp_s0 = (s32) (PLW *) arg0 + 0x2C0;
 
     if (cmd_623p_check(((PLW *) arg0), temp_s0) == 1) {
@@ -753,7 +753,7 @@ s32 cmd_tetu_ck(s32 arg0) {
 }
 
 extern s32 cmd_236p_check(PLW *, s32 *);
-s32 cmd_zetu_ck(s32 arg0) {
+static s32 cmd_zetu_ck(s32 arg0) {
     s32 *temp_s0;
 
     temp_s0 = (s32 *) (arg0 + 0x2C8);
@@ -769,7 +769,7 @@ s32 cmd_zetu_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kyuu_ck(s32 arg0) {
+static s32 cmd_kyuu_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);

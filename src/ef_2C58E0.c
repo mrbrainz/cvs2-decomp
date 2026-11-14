@@ -26,8 +26,8 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_set);
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_move);
 
 extern struct { s16 x; s16 y; } pl_tame_pos_tbl[];
-void ef_tame_pos_set(void *arg0);
-void ef_tame_pos_set(void *arg0) {
+static void ef_tame_pos_set(void *arg0);
+static void ef_tame_pos_set(void *arg0) {
     void *temp_a3;
 
     temp_a3 = M2C_FIELD(arg0, void **, 0x18);

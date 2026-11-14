@@ -9,12 +9,12 @@ typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 void esel_work_mov00();
 extern void (*esel_work_jmp__1531[])();
-void esel_work_move();
+static void esel_work_move();
 #include "m2c.h"
 extern union { u8 v_u8[0x33C / 1]; f32 v_f32[0x33C / 4]; } esel_pos_tbl;
 extern union { u8 v_u8[0x20 / 1]; u16 v_u16[0x20 / 2]; } SelectWork;
 s32 Push_work();
-void esel_work_die();
+static void esel_work_die();
 
 INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromTIM2_2);
 
@@ -26,8 +26,8 @@ INCLUDE_ASM("asm/nonmatchings/esel", EasySelectMainMove);
 
 
 extern void (*easy_sel_main_jmp__66[])();
-void esel_sub_main();
-void esel_sub_main(void) {
+static void esel_sub_main();
+static void esel_sub_main(void) {
     easy_sel_main_jmp__66[SelectWork.v_u8[0]]();
 }
 
@@ -60,7 +60,7 @@ void esel_init(void) {
 
 extern u8 draw_dm00[];
 M2C_UNK com_load_set(M2C_UNK);
-void esel_work_set(void);
+static void esel_work_set(void);
 M2C_UNK load_req(M2C_UNK);
 M2C_UNK load_req_player_face(M2C_UNK);
 void esel_wait();
@@ -122,8 +122,8 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_sub);
 
 extern void (*esel_type_jmp[])();
 typedef void (*EselFn)(void *, u8, s8);
-void esel_pl_main(void *arg0);
-void esel_pl_main(void *arg0) {
+static void esel_pl_main(void *arg0);
+static void esel_pl_main(void *arg0) {
     s8 temp_a2;
     u8 temp_a1;
     EselFn *tbl;
@@ -152,8 +152,8 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_cng);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_end);
 
-s32 esel_char_exit_ck(void *arg0);
-s32 esel_char_exit_ck(void *arg0) {
+static s32 esel_char_exit_ck(void *arg0);
+static s32 esel_char_exit_ck(void *arg0) {
     s32 var_v0;
     s8 temp_a3;
     u8 *base = SelectWork.v_u8;
@@ -210,7 +210,7 @@ extern u8 model_work[];
 extern u8 easy_sel_tbl[];
 
 typedef void (*EselWorkMoveFunc)(void *, void *, s32, s8);
-void esel_work_set(void) {
+static void esel_work_set(void) {
     struct pos3 { f32 x, y, z; };
     s8 *var_s0;
     s32 temp_a2;
@@ -244,11 +244,11 @@ loop_1:
     }
 }
 
-void esel_work_die(void) {
+static void esel_work_die(void) {
     Push_work();
 }
 
-void esel_work_move(void *arg0) {
+static void esel_work_move(void *arg0) {
     esel_work_jmp__1531[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
@@ -425,8 +425,8 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_cur_blink_mov);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_ini);
 
-void esel_com_blink00_mov();
-void esel_com_blink00_mov(void *arg0) {
+static void esel_com_blink00_mov();
+static void esel_com_blink00_mov(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x5c]; f32 v; } *fa_arg0_5C;
     struct { s8 p[0x60]; f32 v; } *fa_arg0_60;
@@ -463,8 +463,8 @@ void esel_com_blink00_mov(void *arg0) {
 }
 
 M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, s32);
-void cs_snd_chrcur();
-void cs_snd_chrcur(s32 arg0, s32 arg1) {
+static void cs_snd_chrcur();
+static void cs_snd_chrcur(s32 arg0, s32 arg1) {
     s32 temp_a1;
 
     temp_a1 = arg1 + 1;

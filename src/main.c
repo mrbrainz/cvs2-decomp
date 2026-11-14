@@ -49,7 +49,7 @@ void System_Init(void) {
 }
 
 M2C_UNK cpsprsyc();
-s32 main_loop_sub();
+static s32 main_loop_sub();
 M2C_UNK nfReload();
 extern s8 FontON;
 void Main_Loop();
@@ -68,7 +68,7 @@ s32 Vib_execute();
 M2C_UNK screen_move();
 extern s32 SystemSleep;
 extern void (*main_loop_jmp__50[])();
-s32 main_loop_sub(void) {
+static s32 main_loop_sub(void) {
     GameTransReset();
     if (SystemSleep == 0) {
         main_loop_jmp__50[Sys->unk_000[0]]();

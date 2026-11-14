@@ -618,12 +618,12 @@ void pl02_jatck02(PLW *wk) {
 }
 
 s32 cmd_gc02_ck();
-s32 com_houyoku(PLW *arg0);
-s32 com_hyaku(s32 arg0);
-s32 com_kikou(s32 arg0);
-s32 com_kikous(s32);
-s32 com_provoke(s32);
-s32 com_spin_k(PLW *arg0);
+static s32 com_houyoku(PLW *arg0);
+static s32 com_hyaku(s32 arg0);
+static s32 com_kikou(s32 arg0);
+static s32 com_kikous(s32);
+static s32 com_provoke(s32);
+static s32 com_spin_k(PLW *arg0);
 void pl02_special_ck();
 void pl02_special_ck(s32 arg0) {
     if ((com_houyoku((PLW *) arg0) == 0) && (com_kikous(arg0) == 0) && (com_kikou(arg0) == 0) && (com_spin_k((PLW *) arg0) == 0) && (com_hyaku(arg0) == 0) && (com_provoke(arg0) == 0)) {
@@ -651,7 +651,7 @@ s32 cmd_gc02_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(PLW *, s32);
-s32 com_houyoku(PLW *arg0) {
+static s32 com_houyoku(PLW *arg0) {
     s32 temp_s0;
     s32 ret;
 
@@ -670,7 +670,7 @@ s32 com_houyoku(PLW *arg0) {
     return 0;
 }
 
-s32 com_kikous(s32 arg0) {
+static s32 com_kikous(s32 arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) (arg0 + 0x2E8);
@@ -689,7 +689,7 @@ s32 com_kikous(s32 arg0) {
 
 extern s32 chg_28k_check(PLW *s1, void *s0);
 extern void pl_sp_kick(PLW *s1, void *s0);
-s32 com_spin_k(PLW *arg0) {
+static s32 com_spin_k(PLW *arg0) {
     PLW *s1 = arg0;
     void *s0 = (char *) s1 + 0x2C0;
 
@@ -706,7 +706,7 @@ s32 com_spin_k(PLW *arg0) {
     return 0;
 }
 
-s32 com_kikou(s32 arg0) {
+static s32 com_kikou(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2D0;
 
     if (cmd_41236p_check(arg0, temp_s0) == 1) {
@@ -722,7 +722,7 @@ s32 com_kikou(s32 arg0) {
     return 0;
 }
 
-s32 com_hyaku(s32 arg0) {
+static s32 com_hyaku(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2E0;
 
     if (rapid_k_check((PLW *) arg0, temp_s0) == 1) {
@@ -739,7 +739,7 @@ s32 com_hyaku(s32 arg0) {
 }
 
 s32 cmd_start_check();
-s32 com_provoke(s32 arg0) {
+static s32 com_provoke(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);

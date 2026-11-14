@@ -1,8 +1,8 @@
 #include "common.h"
 #include "plw.h"
-void gr_col_set33_init();
+static void gr_col_set33_init();
 extern void (*replay_work_move_jp__501[])();
-void replay_work_move();
+static void replay_work_move();
 #include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
@@ -13,7 +13,7 @@ typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 M2C_UNK yes_no_disp_yu(s8, M2C_UNK);
 extern s8 gr_yn_f;
-void yn_disp();
+static void yn_disp();
 void gr_move0007();
 void gr_move0004();
 void cs_replay03();
@@ -31,7 +31,7 @@ void ReplayModeMain(void) {
 }
 
 extern s8 gr_mes_on;
-s32 cs_replay00_sub(void) {
+static s32 cs_replay00_sub(void) {
     gr_mes_on = 0;
     Palette_Init();
     Texture_Init();
@@ -47,7 +47,7 @@ s32 cs_replay00_sub(void) {
     return load_set(9);
 }
 
-s32 cs_replay00_sub();
+static s32 cs_replay00_sub();
 extern s8 nt_f;
 void cs_replay00();
 void cs_replay00(void) {
@@ -71,7 +71,7 @@ void cs_replay01(void) {
 
 s32 shot_ng_ck();
 s32 shot_ok_ck();
-void replay_set01(s8 arg0);
+static void replay_set01(s8 arg0);
 extern void gr_vm_data_set(int);
 extern void sel_item00_set(void);
 extern void replay_set00(int);
@@ -321,8 +321,8 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_data_sel);
 INCLUDE_ASM("asm/nonmatchings/gr", gr_decision_sub);
 
 s32 op_swdata();
-s32 yn_sub(void);
-s32 yn_sub(void) {
+static s32 yn_sub(void);
+static s32 yn_sub(void) {
     s32 var_s0;
     s32 temp_s1;
 
@@ -354,7 +354,7 @@ s32 yn_sub(void) {
     return var_s0;
 }
 
-void yn_disp(void) {
+static void yn_disp(void) {
     yes_no_disp_yu(gr_yn_f, 0x18A);
 }
 
@@ -401,7 +401,7 @@ s64 replay_copy_move(void) {
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_save_func);
 
-void replay_work_move(void *arg0) {
+static void replay_work_move(void *arg0) {
     replay_work_move_jp__501[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
@@ -482,8 +482,8 @@ extern s8 gr_panel_num;
 extern s8 gr_data_ptr;
 extern u8 ReplayInfo[];
 extern s8 gr_data_ix;
-void gr_col_set3(PLW *wk);
-void gr_col_set3(PLW *wk) {
+static void gr_col_set3(PLW *wk);
+static void gr_col_set3(PLW *wk) {
 #pragma divbyzerocheck on
     u8 temp_a3;
     s8 idx;
@@ -508,14 +508,14 @@ void gr_col_set3(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-void gr_col_set33_init2();
+static void gr_col_set33_init2();
 extern s8 gr_panel_num;
 extern s8 gr_data_ptr;
 f32 flSin(f32);
 extern u8 ReplayInfo[];
 extern s8 gr_data_ix;
-void gr_col_set33(PLW *wk);
-void gr_col_set33(PLW *wk) {
+static void gr_col_set33(PLW *wk);
+static void gr_col_set33(PLW *wk) {
 #pragma divbyzerocheck on
     u8 temp_a2;
     s8 idx;
@@ -542,7 +542,7 @@ void gr_col_set33(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-void gr_col_set33_init(void *arg0) {
+static void gr_col_set33_init(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x1C) = 0;
     M2C_FIELD(arg0, s16 *, 0x1E) = 0;
     M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
@@ -551,7 +551,7 @@ void gr_col_set33_init(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
 }
 
-void gr_col_set33_init2(void *arg0) {
+static void gr_col_set33_init2(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x1C) = 0;
     M2C_FIELD(arg0, s16 *, 0x1E) = 1;
     M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
@@ -562,8 +562,8 @@ void gr_col_set33_init2(void *arg0) {
 
 extern s8 gr_data_ix;
 extern s8 gr_dec_timer;
-void num_char_col_chk();
-void num_char_col_chk(void *arg0) {
+static void num_char_col_chk();
+static void num_char_col_chk(void *arg0) {
     if ((gr_dec_timer != 0) && (M2C_FIELD(arg0, u8 *, 0x21) == gr_data_ix)) {
         M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
         M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
@@ -612,8 +612,8 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_face_rewrite);
 
 extern u8 face_hide_x[];
 extern u8 model_work[];
-void gr_face_hide();
-void gr_face_hide(void *arg0, s32 arg1) {
+static void gr_face_hide();
+static void gr_face_hide(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 2) = 1;
     M2C_FIELD(arg0, s16 *, 0x88) = 0x3A;
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
@@ -626,7 +626,7 @@ INCLUDE_ASM("asm/nonmatchings/gr", replay_set00);
 
 extern u8 ReplayInfo[];
 extern s8 gr_data_cnt;
-void replay_set01(s8 arg0) {
+static void replay_set01(s8 arg0) {
     s32 var_s0;
     s32 var_s1;
     void *temp_v0;

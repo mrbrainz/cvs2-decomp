@@ -18,8 +18,8 @@ void st06_00_move(void) {
 void stage_wk_move();
 extern u8 model_work[];
 extern s8 st06_01_pull_type_tbl[8];
-void st06_01_pull_sub(s32 arg0, s32 arg1);
-void st06_01_pull_sub(s32 arg0, s32 arg1) {
+static void st06_01_pull_sub(s32 arg0, s32 arg1);
+static void st06_01_pull_sub(s32 arg0, s32 arg1) {
     s32 temp_a1;
     void *temp_v0;
 
@@ -76,8 +76,8 @@ void st06_02_move(PLW *wk) {
 
 struct stage_vec3 { f32 x,y,z; };
 extern u8 st06_s007_pos[];
-void st06_03_pull_sub(s32 arg0, s32 arg1);
-void st06_03_pull_sub(s32 arg0, s32 arg1) {
+static void st06_03_pull_sub(s32 arg0, s32 arg1);
+static void st06_03_pull_sub(s32 arg0, s32 arg1) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;

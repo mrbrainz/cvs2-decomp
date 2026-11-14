@@ -1,8 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pls1f_fr_1_pos_set(PLW *wk);
-void pls1f_fr_3_pos_set(PLW *wk);
+static void pls1f_fr_1_pos_set(PLW *wk);
+static void pls1f_fr_3_pos_set(PLW *wk);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void pls1f_ers();
@@ -392,7 +392,7 @@ void pls1f_ers(PLW *wk) {
 }
 
 extern s16 pls1f_fr_1_pos_tbl[];
-void pls1f_fr_1_pos_set(PLW *wk) {
+static void pls1f_fr_1_pos_set(PLW *wk) {
     PLW *temp_s0;
     s32 temp_s2;
     s16 temp_s1;
@@ -426,7 +426,7 @@ void pls1f_fr_1_pos_set(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void pls1f_fr_3_pos_set(PLW *wk) {
+static void pls1f_fr_3_pos_set(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;

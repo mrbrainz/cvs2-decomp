@@ -17,8 +17,8 @@ void st07_00_move(void) {
 
 }
 
-void st07_01_check_sub();
-void st07_01_check_sub(void *arg0, void *arg1) {
+static void st07_01_check_sub();
+static void st07_01_check_sub(void *arg0, void *arg1) {
     if ((M2C_FIELD(arg1, u8 *, 0x192) != 0) && (M2C_FIELD(arg1, s8 *, 0x157) == 0) && (M2C_FIELD(arg1, u8 *, 0x1E0) != 0)) {
         M2C_FIELD(arg0, s16 *, 0x1E) = 0xA;
     }
@@ -216,8 +216,8 @@ INCLUDE_ASM("asm/nonmatchings/st07", st07_0b_move);
 void stage_wk_move();
 extern u8 model_work[];
 extern s8 st07_0c_pull_type_tbl[8];
-void st07_0c_pull_sub(s32 arg0, s32 arg1);
-void st07_0c_pull_sub(s32 arg0, s32 arg1) {
+static void st07_0c_pull_sub(s32 arg0, s32 arg1);
+static void st07_0c_pull_sub(s32 arg0, s32 arg1) {
     s32 temp_a1;
     void *temp_v0;
 

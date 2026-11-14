@@ -201,8 +201,8 @@ s32 take_kouho(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/kh", disp_kouho);
 
-void kouho_set_num(s32 arg0, void *arg1);
-void kouho_set_num(s32 arg0, void *arg1) {
+static void kouho_set_num(s32 arg0, void *arg1);
+static void kouho_set_num(s32 arg0, void *arg1) {
     s32 temp_a3;
     s32 temp_v1;
     s32 var_a0;

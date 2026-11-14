@@ -6,11 +6,11 @@ void pls17_ers();
 void pls17_die();
 
 void efct_set_0027DE20(void *arg0, s8 arg1);
-void efct_set2(void *arg0, s8 arg1);
+static void efct_set2(void *arg0, s8 arg1);
 void free_set2_0027E340(void *arg0, s8 arg1);
-void free_set3(void *arg0, u8 arg1);
-void efct_set3(void *arg0, s8 arg1);
-void free_set4(void *arg0, s8 arg1);
+static void free_set3(void *arg0, u8 arg1);
+static void efct_set3(void *arg0, s8 arg1);
+static void free_set4(void *arg0, s8 arg1);
 void pls17_set(PLW *arg0, s32 arg1);
 void pls17_set(PLW *arg0, s32 arg1) {
     u32 temp_v1;
@@ -41,7 +41,7 @@ void pls17_set(PLW *arg0, s32 arg1) {
     }
 }
 
-void pls17_move(void *a0);
+static void pls17_move(void *a0);
 void efct_set_0027DE20(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -59,7 +59,7 @@ void efct_set_0027DE20(void *arg0, s8 arg1) {
 }
 
 extern void (*pls17_jmp_tbl__56[])(void);
-void pls17_move(void *a0)
+static void pls17_move(void *a0)
 {
     struct pos3 { f32 x, y, z; };
     void *a2 = *(void **)((u8 *)a0 + 0x18);
@@ -136,8 +136,8 @@ void pls17_mov(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
 }
 
-void pls17_move2(void *self);
-void efct_set2(void *arg0, s8 arg1) {
+static void pls17_move2(void *self);
+static void efct_set2(void *arg0, s8 arg1) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -154,7 +154,7 @@ void efct_set2(void *arg0, s8 arg1) {
 }
 
 extern void (*pls17_jmp2_tbl__91[])(void *);
-void pls17_move2(void *self)
+static void pls17_move2(void *self)
 {
     struct pos3 { f32 x, y, z; };
     signed char *s = (signed char *)self;
@@ -215,7 +215,7 @@ void pls17_mov2(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
 }
 
-void pls17_move5(void *a0);
+static void pls17_move5(void *a0);
 void free_set2_0027E340(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -233,8 +233,8 @@ void free_set2_0027E340(void *arg0, s8 arg1) {
 }
 
 extern void (*pls17_jmp3_tbl__125[])(void);
-void pls17_move3(unsigned char *self);
-void pls17_move3(unsigned char *self)
+static void pls17_move3(unsigned char *self);
+static void pls17_move3(unsigned char *self)
 {
     struct pos3 { f32 x, y, z; };
     unsigned char *other = *(unsigned char **)(self + 0x18);
@@ -275,7 +275,7 @@ void pls17_int3(PLW *wk) {
     wk->disp_flags = (s32) (wk->disp_flags | 0x20);
 }
 
-void free_set3(void *arg0, u8 arg1) {
+static void free_set3(void *arg0, u8 arg1) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -291,8 +291,8 @@ void free_set3(void *arg0, u8 arg1) {
     }
 }
 
-void pls17_move3(unsigned char *self);
-void efct_set3(void *arg0, s8 arg1) {
+static void pls17_move3(unsigned char *self);
+static void efct_set3(void *arg0, s8 arg1) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -308,8 +308,8 @@ void efct_set3(void *arg0, s8 arg1) {
     }
 }
 
-void pls17_move4(void* a0);
-void free_set4(void *arg0, s8 arg1) {
+static void pls17_move4(void* a0);
+static void free_set4(void *arg0, s8 arg1) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -326,7 +326,7 @@ void free_set4(void *arg0, s8 arg1) {
 }
 
 extern void (*pls17_jmp4_tbl__159[])(void);
-void pls17_move4(void* a0) {
+static void pls17_move4(void* a0) {
     struct pos3 { f32 x, y, z; };
     u8* self = (u8*)a0;
     u8* other = *(u8**)(self + 0x18);
@@ -427,7 +427,7 @@ void pls17_mv42(PLW *wk) {
 }
 
 extern void (*pls17_jmp5_tbl__211[])(void *);
-void pls17_move5(void *a0)
+static void pls17_move5(void *a0)
 {
     struct pos3 { f32 x, y, z; };
     u8 *p = (u8 *)a0;

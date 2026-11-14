@@ -369,17 +369,17 @@ void pl26_jatck01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jatck_set);
 
-s32 cmd_arrow_ck(s32 arg0);
-s32 cmd_ball_ck(s32 arg0);
+static s32 cmd_arrow_ck(s32 arg0);
+static s32 cmd_ball_ck(s32 arg0);
 s32 cmd_gc26_ck();
 s32 cmd_provoke_ck_00244860(s32);
-s32 cmd_reflect_ck(s32 arg0);
-s32 cmd_sp_arrow_ck(s32 arg0);
-s32 cmd_sp_bit_ck(PLW *arg0);
-s32 cmd_sp_shoot_ck(s32 arg0);
-s32 cmd_sword_ck(s32 arg0);
-s32 cmd_teleport_ck(s32 arg0);
-s32 cmd_through_ck(s32 arg0);
+static s32 cmd_reflect_ck(s32 arg0);
+static s32 cmd_sp_arrow_ck(s32 arg0);
+static s32 cmd_sp_bit_ck(PLW *arg0);
+static s32 cmd_sp_shoot_ck(s32 arg0);
+static s32 cmd_sword_ck(s32 arg0);
+static s32 cmd_teleport_ck(s32 arg0);
+static s32 cmd_through_ck(s32 arg0);
 void pl26_special_ck();
 void pl26_special_ck(s32 arg0) {
     if ((cmd_sp_bit_ck((PLW *) arg0) == 0) && (cmd_sp_arrow_ck(arg0) == 0) && (cmd_sp_shoot_ck(arg0) == 0) && (cmd_sword_ck(arg0) == 0) && (cmd_teleport_ck(arg0) == 0) && (cmd_reflect_ck(arg0) == 0) && (cmd_ball_ck(arg0) == 0) && (cmd_through_ck(arg0) == 0) && (cmd_arrow_ck(arg0) == 0) && (cmd_provoke_ck_00244860(arg0) == 0)) {
@@ -387,7 +387,7 @@ void pl26_special_ck(s32 arg0) {
     }
 }
 
-s32 cmd_sp_bit_ck(PLW *arg0) {
+static s32 cmd_sp_bit_ck(PLW *arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) ((u8 *)arg0 + 0x2F0);
@@ -419,7 +419,7 @@ s32 cmd_sp_bit_ck(PLW *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_sp_arrow_ck(s32 arg0) {
+static s32 cmd_sp_arrow_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x300;
@@ -435,7 +435,7 @@ s32 cmd_sp_arrow_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sp_shoot_ck(s32 arg0) {
+static s32 cmd_sp_shoot_ck(s32 arg0) {
     u16 temp_v1;
     void *command = (void *) (arg0 + 0x2F8);
 
@@ -466,7 +466,7 @@ s32 cmd_sp_shoot_ck(s32 arg0) {
 }
 
 s32 cmd_623p_check();
-s32 cmd_sword_ck(s32 arg0) {
+static s32 cmd_sword_ck(s32 arg0) {
     s32 temp_v0;
     s32 temp_s1;
 
@@ -499,7 +499,7 @@ failure:
     return 0;
 }
 
-s32 cmd_teleport_ck(s32 arg0) {
+static s32 cmd_teleport_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E8);
@@ -515,7 +515,7 @@ s32 cmd_teleport_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_reflect_ck(s32 arg0) {
+static s32 cmd_reflect_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -531,7 +531,7 @@ s32 cmd_reflect_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_ball_ck(s32 arg0) {
+static s32 cmd_ball_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C0);
@@ -549,7 +549,7 @@ s32 cmd_ball_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_through_ck(s32 arg0) {
+static s32 cmd_through_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -565,7 +565,7 @@ s32 cmd_through_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_arrow_ck(s32 arg0) {
+static s32 cmd_arrow_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2D8;

@@ -13,7 +13,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl2b_ers();
 
-void pshl2b_move();
+static void pshl2b_move();
 void pshl2b_set(void *arg0, s8 arg1);
 void pshl2b_set(void *arg0, s8 arg1) {
     void *temp_v0;
@@ -37,8 +37,8 @@ void pshl2b_set(void *arg0, s8 arg1) {
 }
 
 extern void (*pshl2b_jmp_tbl__44[2])();
-void pshl2b_move();
-void pshl2b_move(PLW *wk) {
+static void pshl2b_move();
+static void pshl2b_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

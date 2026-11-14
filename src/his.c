@@ -1,12 +1,12 @@
 #include "common.h"
 #include "plw.h"
 extern void (*his_mode_move_jp__144[])();
-void his_mode_move();
+static void his_mode_move();
 #include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/his", history_option_move);
 
-void his_mode_move(void *arg0) {
+static void his_mode_move(void *arg0) {
     his_mode_move_jp__144[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 

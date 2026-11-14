@@ -3,7 +3,7 @@
 #include "m2c.h"
 void search_move_00();
 extern s8 SearchErrorNo;
-s8 rival_answer_wait();
+static s8 rival_answer_wait();
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -49,8 +49,8 @@ extern s8 routine_2;
 extern s8 routine_3;
 extern u8 signal2;
 extern f32 sub04_tbl[];
-void tk_eff_mv9();
-void tk_eff_mv9(void *arg0) {
+static void tk_eff_mv9();
+static void tk_eff_mv9(void *arg0) {
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
     struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
     struct { s8 p[0x5]; s8 v; } *fa_arg0_5;
@@ -187,7 +187,7 @@ void search_move(void) {
     }
 }
 
-s8 rival_answer_wait(void) {
+static s8 rival_answer_wait(void) {
     return SearchErrorNo;
 }
 

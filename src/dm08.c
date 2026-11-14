@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 extern void (*dm08_id_jmp__254[])();
-void dm08_mv();
+static void dm08_mv();
 void dm08_id01_move();
 void dm08_id00_move();
 void dm08_id00_init();
@@ -23,8 +23,8 @@ extern void (*dm08_id01_jmp__272[2])();
 extern void (*dm08_id02_jmp__287[2])();
 extern void (*dm08_id03_jmp__319[2])();
 extern u8 model_work[];
-void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4);
-void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
+static void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4);
+static void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(arg1, 5, 2));
@@ -52,7 +52,7 @@ INCLUDE_ASM("asm/nonmatchings/dm08", SetGroove);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", set_groove_sub);
 
-void dm08_mv(PLW *wk) {
+static void dm08_mv(PLW *wk) {
     dm08_id_jmp__254[wk->unk_023]();
 }
 
@@ -110,8 +110,8 @@ void dm08_id03(PLW *wk) {
     dm08_id03_jmp__319[wk->unk_004]();
 }
 
-void pl_face_uv(void *arg0, s8 arg1);
-void pl_face_uv(void *arg0, s8 arg1) {
+static void pl_face_uv(void *arg0, s8 arg1);
+static void pl_face_uv(void *arg0, s8 arg1) {
     s32 var_v1;
     s32 temp_a2;
 

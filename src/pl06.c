@@ -255,13 +255,13 @@ void pl06_jatck00(PLW *wk) {
 }
 
 s32 cmd_gc06_ck();
-s32 com_cyouhatu(s32);
-s32 com_f_icyou(s32 arg0);
-s32 com_f_zutuki(s32 arg0);
-s32 com_o_icyou(s32 arg0);
-s32 com_o_musou(PLW *arg0);
-s32 com_s_harite(s32 arg0);
-s32 com_s_hyaku(PLW *arg0);
+static s32 com_cyouhatu(s32);
+static s32 com_f_icyou(s32 arg0);
+static s32 com_f_zutuki(s32 arg0);
+static s32 com_o_icyou(s32 arg0);
+static s32 com_o_musou(PLW *arg0);
+static s32 com_s_harite(s32 arg0);
+static s32 com_s_hyaku(PLW *arg0);
 void pl06_special_ck();
 void pl06_special_ck(s32 arg0) {
     if ((com_o_musou((PLW *) arg0) == 0) && (com_f_icyou(arg0) == 0) && (com_o_icyou(arg0) == 0) && (com_f_zutuki(arg0) == 0) && (com_s_hyaku((PLW *) arg0) == 0) && (com_s_harite(arg0) == 0) && (com_cyouhatu(arg0) == 0)) {
@@ -290,7 +290,7 @@ s32 cmd_gc06_ck(s32 arg0) {
 
 s32 super3_ck(s32);
 void pl_com_all_clr(s32);
-s32 com_f_icyou(s32 arg0) {
+static s32 com_f_icyou(s32 arg0) {
     u8 temp_a1;
 
     if (round2_p_check(arg0, arg0 + 0x2F0) == 1) {
@@ -309,7 +309,7 @@ s32 com_f_icyou(s32 arg0) {
     return 0;
 }
 
-s32 com_o_musou(PLW *arg0) {
+static s32 com_o_musou(PLW *arg0) {
     if (chg_4646p_check(arg0, (s8 *)arg0 + 0x2E0) == 1 && 
         super_ck(arg0) == 1 && 
         super_ok_ck(arg0) == 1) {
@@ -323,7 +323,7 @@ s32 com_o_musou(PLW *arg0) {
     return 0;
 }
 
-s32 com_o_icyou(s32 arg0) {
+static s32 com_o_icyou(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E8;
@@ -340,7 +340,7 @@ s32 com_o_icyou(s32 arg0) {
     return 0;
 }
 
-s32 com_f_zutuki(s32 arg0) {
+static s32 com_f_zutuki(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C0);
@@ -356,7 +356,7 @@ s32 com_f_zutuki(s32 arg0) {
     return 0;
 }
 
-s32 com_s_hyaku(PLW *arg0) {
+static s32 com_s_hyaku(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32) arg0 + 0x2C8;
@@ -373,7 +373,7 @@ s32 com_s_hyaku(PLW *arg0) {
     return 0;
 }
 
-s32 com_s_harite(s32 arg0) {
+static s32 com_s_harite(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2D8;
@@ -391,7 +391,7 @@ s32 com_s_harite(s32 arg0) {
 }
 
 s32 cmd_start_check();
-s32 com_cyouhatu(s32 arg0) {
+static s32 com_cyouhatu(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);

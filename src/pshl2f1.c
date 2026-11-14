@@ -5,7 +5,7 @@ typedef struct { f32 x, y, z; } V3f;
 extern void (*pshl2f0_jmp_tbl__52[])();
 void pshl2f0_move();
 
-void pshl2f_move();
+static void pshl2f_move();
 void *pshl2f_set();
 void *pshl2f_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -32,8 +32,8 @@ void *pshl2f_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pshl2f_move_jmp_tbl__44[])();
-void pshl2f_move();
-void pshl2f_move(PLW *wk) {
+static void pshl2f_move();
+static void pshl2f_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;
@@ -47,9 +47,9 @@ void pshl2f0_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_int);
 
-void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
+static void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
 void pshl2f0_ers();
-s32 pshl2f_pl_atck_ck(PLW *arg0);
+static s32 pshl2f_pl_atck_ck(PLW *arg0);
 void CpSnd_wk_vo_Req(PLW *wk, s32 id);
 void pshl2f0_mov(PLW *wk);
 void pshl2f0_mov(PLW *wk) {
@@ -103,8 +103,8 @@ void pshl2f0_die(PLW *wk) {
     wk->unk_002 ^= 1;
 }
 
-void pshl2f_char_set();
-void pshl2f_char_set();
+static void pshl2f_char_set();
+static void pshl2f_char_set();
 void pshl2f0_die0(s32 a0);
 void pshl2f0_die0(s32 a0) {
     s8 temp_v1;
@@ -184,7 +184,7 @@ void pshl2f1_move(PLW *wk) {
 }
 
 void pshl2f1_mov();
-void pshl2f_init_comn();
+static void pshl2f_init_comn();
 void pshl2f1_int(PLW *wk);
 void pshl2f1_int(PLW *wk) {
     PLW *temp_s1;
@@ -222,7 +222,7 @@ void pshl2f1_mov(PLW *wk) {
     }
 }
 
-void pshl2f_rate_sub();
+static void pshl2f_rate_sub();
 void pshl2f1_free00();
 void pshl2f1_free00(PLW *wk) {
     PLW *temp_s0;
@@ -363,7 +363,7 @@ void pshl2f2_ers(PLW *wk) {
     Push_hitck();
 }
 
-void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {
+static void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {
     s32 temp_t0;
 
     temp_t0 = arg2 & 0xFF;
@@ -393,22 +393,22 @@ void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {
     M2C_FIELD(arg0, s8 *, 0x27) = 5;
 }
 
-void pshl2f_char_set(PLW *arg0, s32 arg1) {
+static void pshl2f_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
 }
 
-void pshl2f_rate_sub();
-void pshl2f_rate_sub(PLW *wk) {
+static void pshl2f_rate_sub();
+static void pshl2f_rate_sub(PLW *wk) {
     wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     wk->vel_x += wk->acc_x;
     wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
     wk->vel_y += wk->acc_y;
 }
 
-s32 pshl2f_pl_atck_ck(PLW *arg0) {
+static s32 pshl2f_pl_atck_ck(PLW *arg0) {
     PLW *var_a1;
     u8 temp_v0;
 
@@ -424,7 +424,7 @@ s32 pshl2f_pl_atck_ck(PLW *arg0) {
     return 0;
 }
 
-void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4) {
+static void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4) {
     M2C_FIELD(arg0, s8 *, 4) = arg1;
     M2C_FIELD(arg0, s8 *, 5) = arg2;
     M2C_FIELD(arg0, s8 *, 6) = arg3;

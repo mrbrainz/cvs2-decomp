@@ -144,8 +144,8 @@ void game_exit(void) {
 }
 
 M2C_UNK make_enemy_tbl_sub(PLW *);
-void make_enemy_tbl();
-void make_enemy_tbl(void) {
+static void make_enemy_tbl();
+static void make_enemy_tbl(void) {
     make_enemy_tbl_sub(player_work);
     make_enemy_tbl_sub(&player_work[1]);
 }

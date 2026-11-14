@@ -41,7 +41,7 @@ void pls19_set(PLW *arg0, s32 arg1) {
     }
 }
 
-void pls19_move(PLW *wk);
+static void pls19_move(PLW *wk);
 void free_set_0027EB90(s32 arg0, s32 arg1) {
     PLW *temp_v0;
 
@@ -60,7 +60,7 @@ void free_set_0027EB90(s32 arg0, s32 arg1) {
 }
 
 extern void (*pls19_mvjmp_tbl__57[])();
-void pls19_move(PLW *wk) {
+static void pls19_move(PLW *wk) {
     s8 temp_a1;
     s32 temp_a1_2;
     void *temp_a2;

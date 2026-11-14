@@ -8,7 +8,7 @@ void type00_move_00276770();
 void pls06_ers();
 void pls06_die();
 
-void pls06_move(PLW *wk);
+static void pls06_move(PLW *wk);
 s32 pls06_set();
 s32 pls06_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -28,7 +28,7 @@ s32 pls06_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pls06_jmp_tbl__44[2])();
-void pls06_move(PLW *wk) {
+static void pls06_move(PLW *wk) {
     s8 temp_a1;
     PLW *temp_a2;
     PLW *temp_a3;

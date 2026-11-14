@@ -1,13 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pl0b_spe_land_set(PLW *wk);
+static void pl0b_spe_land_set(PLW *wk);
 extern void (*pl0b_sp0_tbl__511[])();
 void pl0b_sp0();
 void pl0b_nage10();
 void pl0b_appear20();
 void pl0b_appear10();
-void win_move();
+static void win_move();
 void pl0b_win2();
 s32 efct0b_set();
 void pl0b_init();
@@ -43,7 +43,7 @@ void pl0b_win2(PLW *wk) {
     wk->step += 1;
 }
 
-void win_move(PLW *wk) {
+static void win_move(PLW *wk) {
     score_wait_wait(wk);
 }
 
@@ -435,17 +435,17 @@ block_15:
 }
 
 s32 cmd_gc0b_ck();
-s32 com_hadou_ck2(s32 arg0);
-s32 com_jsenpu_ck(PLW *pl);
-s32 com_otosi_ck(s32 arg0);
-s32 com_ouka_ck(s32 arg0);
+static s32 com_hadou_ck2(s32 arg0);
+static s32 com_jsenpu_ck(PLW *pl);
+static s32 com_otosi_ck(s32 arg0);
+static s32 com_ouka_ck(s32 arg0);
 s32 com_provoke_001E7480(s32);
-s32 com_senpu_ck(s32 arg0);
+static s32 com_senpu_ck(s32 arg0);
 s32 com_senpu_ck2(s32);
-s32 com_sp_hadou_ck();
-s32 com_sp_midare_ck(s32 arg0);
-s32 com_sp_senpu_ck(s32 arg0);
-s32 com_syouryu_ck(s32 arg0);
+static s32 com_sp_hadou_ck();
+static s32 com_sp_midare_ck(s32 arg0);
+static s32 com_sp_senpu_ck(s32 arg0);
+static s32 com_syouryu_ck(s32 arg0);
 void pl0b_special_ck();
 void pl0b_special_ck(s32 arg0) {
     if ((com_sp_hadou_ck() == 0) && (com_sp_midare_ck(arg0) == 0) && (com_sp_senpu_ck(arg0) == 0) && (com_syouryu_ck(arg0) == 0) && (com_hadou_ck2(arg0) == 0) && (com_otosi_ck(arg0) == 0) && (com_senpu_ck(arg0) == 0) && (com_senpu_ck2(arg0) == 0) && (com_jsenpu_ck((PLW *) arg0) == 0) && (com_ouka_ck(arg0) == 0) && (com_provoke_001E7480(arg0) == 0)) {
@@ -472,7 +472,7 @@ s32 cmd_gc0b_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_hadou_ck(PLW *arg0) {
+static s32 com_sp_hadou_ck(PLW *arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) ((u8 *)arg0 + 0x2E8);
@@ -490,7 +490,7 @@ s32 com_sp_hadou_ck(PLW *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 com_sp_midare_ck(s32 arg0) {
+static s32 com_sp_midare_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F0;
@@ -507,7 +507,7 @@ s32 com_sp_midare_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_senpu_ck(s32 arg0) {
+static s32 com_sp_senpu_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F8;
@@ -524,7 +524,7 @@ s32 com_sp_senpu_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_syouryu_ck(s32 arg0) {
+static s32 com_syouryu_ck(s32 arg0) {
     s32 *temp_s0 = (s32 *)(arg0 + 0x2C8);
 
     if (cmd_623p_check((PLW *)arg0, (s32)temp_s0) == 1 &&
@@ -539,7 +539,7 @@ s32 com_syouryu_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_otosi_ck(s32 arg0) {
+static s32 com_otosi_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x330);
@@ -555,7 +555,7 @@ s32 com_otosi_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_hadou_ck2(s32 arg0) {
+static s32 com_hadou_ck2(s32 arg0) {
     s32 *temp_s0 = (s32 *) (arg0 + 0x310);
 
     if (cmd_236p_check((PLW *) arg0, temp_s0) == 1) {
@@ -571,7 +571,7 @@ s32 com_hadou_ck2(s32 arg0) {
     return 0;
 }
 
-s32 com_senpu_ck(s32 arg0) {
+static s32 com_senpu_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -589,7 +589,7 @@ s32 com_senpu_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", com_senpu_ck2);
 
-s32 com_jsenpu_ck(PLW *pl) {
+static s32 com_jsenpu_ck(PLW *pl) {
     s32 temp_s0;
 
     temp_s0 = (s32)pl + 0x2E0;
@@ -603,7 +603,7 @@ s32 com_jsenpu_ck(PLW *pl) {
     return 0;
 }
 
-s32 com_ouka_ck(s32 arg0) {
+static s32 com_ouka_ck(s32 arg0) {
     s32 temp_s0;
     s32 var_a0;
 
@@ -1559,7 +1559,7 @@ void pl0b_spe3(PLW *wk) {
     }
 }
 
-s32 pshl_vs_atck_ck(PLW *arg0);
+static s32 pshl_vs_atck_ck(PLW *arg0);
 void pl0b_spe4();
 void pl0b_spe4(PLW *arg0) {
     pl_char_move(arg0);
@@ -1667,7 +1667,7 @@ void pl0b_spea(PLW *wk) {
     }
 }
 
-void pl0b_spe_land_set(PLW *wk) {
+static void pl0b_spe_land_set(PLW *wk) {
     int temp_a1;
 
     land_pos_set(wk);
@@ -1689,7 +1689,7 @@ void pl0b_spe_land_set(PLW *wk) {
 }
 
 extern PLW *Hitck_chain_top;
-s32 pshl_vs_atck_ck(PLW *arg0) {
+static s32 pshl_vs_atck_ck(PLW *arg0) {
     PLW *var_s0;
     ATKBOX *temp_s1;
     u8 temp_v0;

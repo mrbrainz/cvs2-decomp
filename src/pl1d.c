@@ -373,15 +373,15 @@ void pl1d_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc1d_ck();
-s32 com_sp_dance_ck(s32 arg0);
-s32 com_sp_flash_ck(PLW *arg0);
-s32 com_sp_mousyuu_ck(s32 arg0);
+static s32 com_sp_dance_ck(s32 arg0);
+static s32 com_sp_flash_ck(PLW *arg0);
+static s32 com_sp_mousyuu_ck(s32 arg0);
 s32 com_sp_provoke_ck_00227FF0(s32);
-s32 com_sp_rose_ck(s32 arg0);
-s32 com_sp_strike_ck(PLW *arg0);
-s32 com_sp_tr_kick_ck(s32 arg0);
-s32 com_sp_trap_ck(s32 arg0);
-s32 com_sp_wstrike_ck(s32 arg0);
+static s32 com_sp_rose_ck(s32 arg0);
+static s32 com_sp_strike_ck(PLW *arg0);
+static s32 com_sp_tr_kick_ck(s32 arg0);
+static s32 com_sp_trap_ck(s32 arg0);
+static s32 com_sp_wstrike_ck(s32 arg0);
 void pl1d_special_ck();
 void pl1d_special_ck(s32 arg0) {
     if ((com_sp_flash_ck((PLW *) arg0) == 0) && (com_sp_dance_ck(arg0) == 0) && (com_sp_wstrike_ck(arg0) == 0) && (com_sp_tr_kick_ck(arg0) == 0) && (com_sp_rose_ck(arg0) == 0) && (com_sp_trap_ck(arg0) == 0) && (com_sp_mousyuu_ck(arg0) == 0) && (com_sp_strike_ck((PLW *) arg0) == 0) && (com_sp_provoke_ck_00227FF0(arg0) == 0)) {
@@ -408,7 +408,7 @@ s32 cmd_gc1d_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_wstrike_ck(s32 arg0) {
+static s32 com_sp_wstrike_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E8;
@@ -426,7 +426,7 @@ s32 com_sp_wstrike_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 com_sp_dance_ck(s32 arg0) {
+static s32 com_sp_dance_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x300;
@@ -443,7 +443,7 @@ s32 com_sp_dance_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_tr_kick_ck(s32 arg0) {
+static s32 com_sp_tr_kick_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (u8 *)arg0 + 0x2C8;
@@ -460,7 +460,7 @@ s32 com_sp_tr_kick_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_rose_ck(s32 arg0) {
+static s32 com_sp_rose_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F0;
@@ -477,7 +477,7 @@ s32 com_sp_rose_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_flash_ck(PLW *arg0) {
+static s32 com_sp_flash_ck(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32) ((u8 *) arg0 + 0x2F8);
@@ -494,7 +494,7 @@ s32 com_sp_flash_ck(PLW *arg0) {
     return 0;
 }
 
-s32 com_sp_trap_ck(s32 arg0) {
+static s32 com_sp_trap_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -510,7 +510,7 @@ s32 com_sp_trap_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_strike_ck(PLW *arg0) {
+static s32 com_sp_strike_ck(PLW *arg0) {
     if ((cmd_236k_check(arg0, (void *) ((u8 *) arg0 + 0x2C0)) == 1) &&
         (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) &&
         (pl_sp_ok_ck(arg0) == 1)) {
@@ -524,7 +524,7 @@ s32 com_sp_strike_ck(PLW *arg0) {
     return 0;
 }
 
-s32 com_sp_mousyuu_ck(s32 arg0) {
+static s32 com_sp_mousyuu_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);

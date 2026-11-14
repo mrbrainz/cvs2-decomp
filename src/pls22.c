@@ -1,13 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pls22_init_comn(void *arg0, void *arg1);
+static void pls22_init_comn(void *arg0, void *arg1);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 s32 Push_work();
 void pls22_ers();
 
-void pls22_move();
+static void pls22_move();
 s32 pls22_set();
 s32 pls22_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -71,8 +71,8 @@ s32 pls22_cyc_set(PLW *arg0, s32 arg1) {
 
 s32 special_req_ck();
 extern void (*pls22_jmp_tbl__56[])();
-void pls22_move();
-void pls22_move(PLW *wk) {
+static void pls22_move();
+static void pls22_move(PLW *wk) {
     if (wk->unk_001 != wk->owner->unk_001) {
         Push_work();
         return;
@@ -96,7 +96,7 @@ void type00_move_00285EB0(PLW *wk) {
     type00_jmp_tbl__66[wk->unk_004](wk);
 }
 
-void pls22_char_set();
+static void pls22_char_set();
 void type00_int_00285F30(void *arg0);
 void type00_int_00285F30(void *arg0) {
     s32 temp_s0;
@@ -465,7 +465,7 @@ void pls22_mov2(PLW *wk) {
 
 struct effect_vec3 { f32 x,y,z; };
 struct effect_vec4 { f32 x,y,z,w; };
-void pls22_init_comn(void *arg0, void *arg1) {
+static void pls22_init_comn(void *arg0, void *arg1) {
     u8 *dst = (u8 *)arg0;
     u8 *src = (u8 *)arg1;
 
@@ -486,7 +486,7 @@ void pls22_init_comn(void *arg0, void *arg1) {
     dst[0x27] = 1;
 }
 
-void pls22_char_set(PLW *arg0, s32 arg1) {
+static void pls22_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;

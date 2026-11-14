@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 extern void (*net_menu_jmp__200[])();
-void net_menu_mv();
+static void net_menu_mv();
 #include "m2c.h"
 
 void draw_net_mode();
@@ -22,7 +22,7 @@ void NetworkModeMain(void) {
     }
 }
 
-void menu_model_set(void);
+static void menu_model_set(void);
 M2C_UNK net_char_load(M2C_UNK);
 extern s8 tmp_buff[8];
 void network_mode00();
@@ -61,7 +61,7 @@ INCLUDE_ASM("asm/nonmatchings/net_15BA10", modem_setting);
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", menu_sw_get);
 
-void net_menu_mv(void *arg0) {
+static void net_menu_mv(void *arg0) {
     net_menu_jmp__200[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -85,8 +85,8 @@ void net_menu_mv00(void *arg0) {
     }
 }
 
-void mdl_blink_init();
-void mdl_blink_init(void *arg0) {
+static void mdl_blink_init();
+static void mdl_blink_init(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x1E) = 0x1E;
     M2C_FIELD(arg0, s32 *, 0x6C) = 0;
     M2C_FIELD(arg0, s32 *, 0x68) = 0;
@@ -98,8 +98,8 @@ void mdl_blink_init(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x5C) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
 }
 
-void mdl_blink_sub(void *arg0);
-void mdl_blink_sub(void *arg0) {
+static void mdl_blink_sub(void *arg0);
+static void mdl_blink_sub(void *arg0) {
     f32 temp_f0;
     f32 temp_f0_2;
     s16 temp_v1;
@@ -130,7 +130,7 @@ INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv04);
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv05);
 
-void menu_model_set(void) {
+static void menu_model_set(void) {
     s32 i;
     u8 *w;
 

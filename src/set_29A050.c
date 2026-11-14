@@ -24,9 +24,9 @@ void score_wait_set(void *arg0) {
 
 extern s32 palette_timer;
 extern s8 plt_ctr_work[8];
-void plt_chg(PLW *wk, s32 st);
-s32 plt_chg_check(PLW *wk);
-void plt_reset(PLW *wk);
+static void plt_chg(PLW *wk, s32 st);
+static s32 plt_chg_check(PLW *wk);
+static void plt_reset(PLW *wk);
 
 void plt_move(void) {
     PLW *wk;
@@ -48,8 +48,8 @@ void plt_move(void) {
     }
 }
 
-void plt_sub_reset(PLW *);
-void nml_col_set(u16 *src, s32 idx);
+static void plt_sub_reset(PLW *);
+static void nml_col_set(u16 *src, s32 idx);
 extern s32 palette_timer;
 extern s8 plt_ctr_work[8];
 void plt_init();
@@ -67,7 +67,7 @@ void plt_init(void) {
     plt_sub_reset(&player_work[1]);
 }
 
-s32 plt_chg_check(PLW *wk) {
+static s32 plt_chg_check(PLW *wk) {
     s32 col;
     s8 tm;
     u8 st;
@@ -127,8 +127,8 @@ typedef struct {
 } STATUS_COL;
 extern STATUS_COL status_col_tbl[14];
 extern u16 (*calc_col_tbl[4])(PLW *, s32);
-void fade_col_set(u16 *src, s32 idx, s32 type, u16 arg);
-void plt_chg(PLW *wk, s32 st) {
+static void fade_col_set(u16 *src, s32 idx, s32 type, u16 arg);
+static void plt_chg(PLW *wk, s32 st) {
     s32 col;
     s32 type;
     s32 pal;
@@ -156,14 +156,14 @@ void plt_chg(PLW *wk, s32 st) {
     }
 }
 
-void plt_reset(PLW *wk) {
+static void plt_reset(PLW *wk) {
     if (plt_ctr_work[wk->unk_548 * 4 + 1] == plt_ctr_work[wk->unk_548 * 4]) {
         return;
     }
     plt_sub_reset(wk);
 }
 
-void plt_sub_reset(PLW *wk) {
+static void plt_sub_reset(PLW *wk) {
     s32 pal;
     s8 id;
     u8 *src;
@@ -201,7 +201,7 @@ u16 calc_col_02(void) {
 INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_03);
 
 extern u8 ColorRam[];
-void nml_col_set(u16 *src, s32 idx) {
+static void nml_col_set(u16 *src, s32 idx) {
     u8 *p;
     u16 *d;
     u32 i;
@@ -225,7 +225,7 @@ check:
 }
 
 extern u16 (*set_col_tbl[7])(u16, u16);
-void fade_col_set(u16 *src, s32 idx, s32 type, u16 arg) {
+static void fade_col_set(u16 *src, s32 idx, s32 type, u16 arg) {
     u8 *p;
     u16 *s;
     u16 *d;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void judge_mark_add();
+static void judge_mark_add();
 
 extern u8 hs_timer_tbl[];
 
@@ -54,7 +54,7 @@ void dm_set_body1(PLW *wk);
 void dm_set_body2(PLW *wk);
 void dm_set_down(PLW *wk);
 void dm_set_dkihon(PLW *wk);
-s32 grd_enable_ck(PLW *def, PLW *atk, ATKBOX *ab);
+static s32 grd_enable_ck(PLW *def, PLW *atk, ATKBOX *ab);
 void auto_grd_time_set(PLW *wk);
 void Vib_req(s32 no, s32 kind);
 void gc_ctr_set(PLW *wk);
@@ -64,9 +64,9 @@ extern s16 dm_buff;
 extern u8 atck_level_tbl[];
 void atck_calc(PLW *wk);
 void def_calc(PLW *wk);
-void kezuri_calc(PLW *wk, ATKBOX *ab);
+static void kezuri_calc(PLW *wk, ATKBOX *ab);
 void total_calc(PLW *wk, ATKBOX *ab);
-void calc_die_set(PLW *atk, PLW *def);
+static void calc_die_set(PLW *atk, PLW *def);
 extern s8 auto_grd_timer[2];
 void no_guard_set(PLW *atk, PLW *def);
 void hit_mark_head(PLW *wk);
@@ -288,7 +288,7 @@ void hit_checker(PLW *p1, PLW *p2) {
     }
 }
 
-void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2);
+static void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2);
 s32 gp_at_sub(PLW *, ATKBOX *);
 s32 gp_dm_sub(PLW *, ATKBOX *, PLW *);
 s32 gp_fko_sub(PLW *, ATKBOX *);
@@ -323,8 +323,8 @@ INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_sub);
 
 M2C_UNK gp_judge(void *, s32);
 extern s32 gp_at_tbl[][3];
-s32 gp_at_calc(void *arg0, void *arg1, s32 arg2);
-s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
+static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2);
+static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
     s32 var_s1;
     u8 temp_v1;
     void *temp_a2;
@@ -358,12 +358,12 @@ INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_calc);
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_calc);
 
-void judge_mark_add(void *a0, void *a1) {
+static void judge_mark_add(void *a0, void *a1) {
     pl_gp_calc(a0, a1, (void *)-1);
 }
 
 void bonus_gp_calc(PLW *, s32);
-void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2) {
+static void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2) {
     PLW *temp_a0;
     PLW *temp_s0;
 
@@ -1261,7 +1261,7 @@ void auto_grd_time_set(PLW *wk) {
 }
 
 /* Can the defender guard this attack? Includes the auto-guard (Sys->unk_12E) path. */
-s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab) {
+static s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab) {
     s8 attr = wk->frame->unk_0D;
     s8 flg = ab->unk_15;
 
@@ -1582,7 +1582,7 @@ void calc_main(PLW *atk, PLW *def) {
 }
 
 /* Chip damage on guard: damage / 8, at least 100; none if the attack has no chip flag. */
-void kezuri_calc(PLW *wk, ATKBOX *ab) {
+static void kezuri_calc(PLW *wk, ATKBOX *ab) {
     if (!wk->unk_15E) {
         if (ab->unk_12) {
             if (dm_buff) {
@@ -1680,7 +1680,7 @@ void total_calc(PLW *wk, ATKBOX *ab) {
     if (ab->kind == 3 && wk->unk_144 < 0) wk->unk_144 = 0;
 }
 
-void calc_die_set(PLW *atk, PLW *def) {
+static void calc_die_set(PLW *atk, PLW *def) {
     def->unk_144 = -1;
     def->unk_146 = -1;
     def->unk_1A1 = 0;
@@ -1804,8 +1804,8 @@ INCLUDE_ASM("asm/nonmatchings/dm", pshl_pshl_check);
 
 INCLUDE_ASM("asm/nonmatchings/dm", pshl_vs_sub);
 
-void pshl_damage();
-void pshl_damage(PLW *wk) {
+static void pshl_damage();
+static void pshl_damage(PLW *wk) {
     s16 temp_v1;
 
     wk->unk_000 += 1;
@@ -1973,7 +1973,7 @@ s32 hit_range_ck(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", hit_range_ck2);
 
-s32 at_shl_ck(PLW *wk) {
+static s32 at_shl_ck(PLW *wk) {
     return wk->unk_003 != 0xFF;
 }
 

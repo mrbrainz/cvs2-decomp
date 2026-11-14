@@ -143,8 +143,8 @@ INCLUDE_ASM("asm/nonmatchings/ar", AR_set_effect_model);
 
 extern s32 AR_scissor_flag;
 extern s8 fog_w[];
-void set_shader_status();
-void set_shader_status(s32 arg0) {
+static void set_shader_status();
+static void set_shader_status(s32 arg0) {
     s32 temp_s0;
     s32 temp_s1;
     s32 var_a1;

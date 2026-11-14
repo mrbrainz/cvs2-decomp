@@ -20,8 +20,8 @@ INCLUDE_ASM("asm/nonmatchings/here", cpu_here00);
 INCLUDE_ASM("asm/nonmatchings/here", cpu_here05);
 
 extern void (*here_work_move_jp__86[])();
-void here_work_move(void *item);
-void here_work_move(void *item) {
+static void here_work_move(void *item);
+static void here_work_move(void *item) {
     here_work_move_jp__86[*(signed char *)((char *)item + 0x23)]();
 }
 

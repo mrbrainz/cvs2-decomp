@@ -1,13 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-s32 round_check(void *arg0, void *arg1, void *arg2);
+static s32 round_check(void *arg0, void *arg1, void *arg2);
 s32 command_st_check(void *arg0, void *arg1, void *arg2);
-s32 shotchg_check(void *arg0, void *arg1, void *arg2);
-s32 charge_check(void *arg0, void *arg1, void *arg2);
-s32 button1_check(void *arg0, void *arg1, void *arg2);
-s32 rapid_check(void *arg0, void *arg1, void *arg2);
-s32 command_check(void *arg0, void *arg1, void *arg2);
+static s32 shotchg_check(void *arg0, void *arg1, void *arg2);
+static s32 charge_check(void *arg0, void *arg1, void *arg2);
+static s32 button1_check(void *arg0, void *arg1, void *arg2);
+static s32 rapid_check(void *arg0, void *arg1, void *arg2);
+static s32 command_check(void *arg0, void *arg1, void *arg2);
 extern u8 rapid_p_tbl[];
 void rapid_p_check();
 extern u8 rapid_k_tbl[];
@@ -81,16 +81,16 @@ void cmd_632163214p_check();
 void cmd_6321463214p_check();
 void cmd_632163214k_check();
 void cmd_6321463214k_check();
-s32 check_until();
-void check_reset();
+static s32 check_until();
+static void check_reset();
 
-s32 dash_check(void *arg0, void *arg1, void *arg2);
+static s32 dash_check(void *arg0, void *arg1, void *arg2);
 void fdash_check();
 void fdash_check(s32 a0) {
     dash_check((void *) a0, (void *)(a0 + 0x258), (void *) 4);
 }
 
-s32 dash_check(void *arg0, void *arg1, void *arg2);
+static s32 dash_check(void *arg0, void *arg1, void *arg2);
 void bdash_check();
 void bdash_check(s32 a0) {
     dash_check((void *) a0, (void *)(a0 + 0x260), (void *) 8);
@@ -684,7 +684,7 @@ void cmd_214s_check(void *a0, void *a1) {
 }
 
 extern s32 (*cmd_check_tbl__616[])();
-s32 command_check(void *arg0, void *arg1, void *arg2) {
+static s32 command_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -705,7 +705,7 @@ s32 command_check(void *arg0, void *arg1, void *arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_ck_init);
 
-void cmd_check_next();
+static void cmd_check_next();
 M2C_UNK cmd_ck_shot(void *, void *, s32);
 void cmd_ck_move(void *arg0, void *arg1, s32 arg2);
 void cmd_ck_move(void *arg0, void *arg1, s32 arg2) {
@@ -741,7 +741,7 @@ void cmd_ck_move(void *arg0, void *arg1, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_ck_shot);
 
 extern s32 (*chg_check_tbl__715[])(void *, void *, void *);
-s32 charge_check(void *arg0, void *arg1, void *arg2) {
+static s32 charge_check(void *arg0, void *arg1, void *arg2) {
     s8 temp_v1;
     u8 *p = (u8 *)arg1;
 
@@ -874,7 +874,7 @@ void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_shot);
 
 extern s32 (*rnd_check_tbl__866[])();
-s32 round_check(void *arg0, void *arg1, void *arg2) {
+static s32 round_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -893,7 +893,7 @@ s32 round_check(void *arg0, void *arg1, void *arg2) {
     return rnd_check_tbl__866[cmd->mode](arg0, arg1, arg2);
 }
 
-void rnd_check_next();
+static void rnd_check_next();
 void rnd_ck_init(void *arg0, void *arg1, u16 *arg2);
 void rnd_ck_init(void *arg0, void *arg1, u16 *arg2) {
     s32 temp_a0;
@@ -951,8 +951,8 @@ void rnd_ck_lev2(void *arg0, void *arg1, void *arg2) {
     check_until(arg1);
 }
 
-M2C_UNK check_ok(void *, s32);
-M2C_UNK check_ok(void *, s32);
+static M2C_UNK check_ok(void *, s32);
+static M2C_UNK check_ok(void *, s32);
 void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
     s32 temp_v1;
     u16 var_v0;
@@ -1055,7 +1055,7 @@ void cmd_st_ck_shot(void *arg0, void *arg1) {
 }
 
 extern void *dash_check_tbl__1012[];
-s32 dash_check(void *arg0, void *arg1, void *arg2) {
+static s32 dash_check(void *arg0, void *arg1, void *arg2) {
     u8 *p = (u8 *)arg1;
     u8 temp_a3;
 
@@ -1070,7 +1070,7 @@ s32 dash_check(void *arg0, void *arg1, void *arg2) {
     return ((s32 (*)(void *, void *, void *))dash_check_tbl__1012[*(s8 *)arg1])(arg0, arg1, (void *)(u16)(u32)arg2);
 }
 
-void dash_check_next();
+static void dash_check_next();
 void dash_ck_init();
 void dash_ck_init(void *arg0, M2C_UNK arg1) {
     if (!(M2C_FIELD(arg0, u16 *, 0x500) & 0xF)) {
@@ -1136,7 +1136,7 @@ void dash_ck_exit(void *arg0, void *arg1, s32 arg2) {
     check_until(arg1);
 }
 
-s32 rapid_check(void *arg0, void *arg1, void *arg2) {
+static s32 rapid_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -1172,7 +1172,7 @@ INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_sub);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", button0_check);
 
-void btn_ck_ok_ck(void *arg0, u16 arg1);
+static void btn_ck_ok_ck(void *arg0, u16 arg1);
 void button0_ck_init(void *arg0, void *arg1, u16 *arg2);
 void button0_ck_init(void *arg0, void *arg1, u16 *arg2) {
     u16 temp_a2;
@@ -1196,10 +1196,10 @@ void button0_ck_init(void *arg0, void *arg1, u16 *arg2) {
     btn_ck_ok_ck(arg1, temp_a2);
 }
 
-void btn_check_next();
-s32 btn_check_ok();
+static void btn_check_next();
+static s32 btn_check_ok();
 
-void btn_ck_ok_ck(void *arg0, u16 arg1) {
+static void btn_ck_ok_ck(void *arg0, u16 arg1) {
     if (arg1 & 0xFFFF & 0x2000) {
         btn_check_ok();
         return;
@@ -1247,7 +1247,7 @@ void button0_ck_move(void *arg0, void *arg1, s32 arg2) {
 }
 
 extern void (*button1_check_tbl__1193[2])();
-s32 button1_check(void *arg0, void *arg1, void *arg2) {
+static s32 button1_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
     u8 temp_v0;
@@ -1300,7 +1300,7 @@ void button1_ck_move(void *arg0, void *arg1, s32 arg2) {
 }
 
 extern void (*schg_check_tbl__1227[])();
-s32 shotchg_check(void *arg0, void *arg1, void *arg2) {
+static s32 shotchg_check(void *arg0, void *arg1, void *arg2) {
     u8 *p = (u8 *)arg1;
     u8 temp_a3;
 
@@ -1427,8 +1427,8 @@ s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void dash_check_next();
-void dash_check_next(void *arg0) {
+static void dash_check_next();
+static void dash_check_next(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = (s8) (M2C_FIELD(arg0, s8 *, 0) + 1);
     M2C_FIELD(arg0, s8 *, 3) = 0xA;
     check_until();
@@ -1477,7 +1477,7 @@ void dash_check_next(void *arg0) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void cmd_check_next(void *arg0) {
+static void cmd_check_next(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = (s8) (M2C_FIELD(arg0, s8 *, 1) + 1);
     M2C_FIELD(arg0, s8 *, 3) = 0xC;
     check_until();
@@ -1526,19 +1526,19 @@ void cmd_check_next(void *arg0) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void rnd_check_next(void *arg0) {
+static void rnd_check_next(void *arg0) {
     M2C_FIELD(arg0, s8 *, 3) = 0xC;
     check_until();
 }
 
-void btn_check_next();
-void btn_check_next(void *arg0) {
+static void btn_check_next();
+static void btn_check_next(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = (s8) (M2C_FIELD(arg0, s8 *, 1) + 1);
     M2C_FIELD(arg0, s8 *, 3) = 0xC;
     check_until();
 }
 
-void check_reset(s8 *arg0) {
+static void check_reset(s8 *arg0) {
     *arg0 = 0;
     check_until();
 }
@@ -1586,7 +1586,7 @@ void check_reset(s8 *arg0) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-s32 check_until(void *arg0) {
+static s32 check_until(void *arg0) {
     M2C_FIELD(arg0, s8 *, 4) = 0;
     return 0;
 }
@@ -1674,7 +1674,7 @@ typedef s64 M2C_UNK64;
 
 #endif
 
-s32 check_ok(void *arg0, s32 arg1) {
+static s32 check_ok(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 5) = 2;
     M2C_FIELD(arg0, s16 *, 6) = arg1;
     return 1;
@@ -1723,8 +1723,8 @@ s32 check_ok(void *arg0, s32 arg1) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-s32 btn_check_ok();
-s32 btn_check_ok(void *arg0) {
+static s32 btn_check_ok();
+static s32 btn_check_ok(void *arg0) {
     M2C_FIELD(arg0, s8 *, 5) = 2;
     return 1;
 }

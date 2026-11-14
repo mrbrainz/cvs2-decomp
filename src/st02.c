@@ -68,8 +68,8 @@ void st02_03_move(PLW *wk) {
 
 void stage_wk_move();
 extern u8 st02_s007_pos[];
-void st02_04_pull_sub(s32 arg0, s32 arg1);
-void st02_04_pull_sub(s32 arg0, s32 arg1) {
+static void st02_04_pull_sub(s32 arg0, s32 arg1);
+static void st02_04_pull_sub(s32 arg0, s32 arg1) {
     void *temp_v0;
     void *temp_v1;
 
@@ -92,8 +92,8 @@ void st02_04_pull_sub(s32 arg0, s32 arg1) {
 
 struct stage_copy3 { f32 x,y,z; };
 extern u8 st02_04_pos[];
-void st02_04_pull_sub2(s32 arg0);
-void st02_04_pull_sub2(s32 arg0) {
+static void st02_04_pull_sub2(s32 arg0);
+static void st02_04_pull_sub2(s32 arg0) {
     struct { s8 p[0x100]; s32 v; } *fa_temp_v0_100;
     struct { s8 p[0x104]; s32 v; } *fa_temp_v0_104;
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
@@ -151,8 +151,8 @@ void st02_04_pull_sub2(s32 arg0) {
     }
 }
 
-void st02_04_pull_sub3(s32 arg0, s8 arg1);
-void st02_04_pull_sub3(s32 arg0, s8 arg1) {
+static void st02_04_pull_sub3(s32 arg0, s8 arg1);
+static void st02_04_pull_sub3(s32 arg0, s8 arg1) {
     struct { s8 p[0x100]; s32 v; } *fa_temp_v0_100;
     struct { s8 p[0x104]; s32 v; } *fa_temp_v0_104;
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;

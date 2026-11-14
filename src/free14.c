@@ -1,13 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void free14_ps_char_set(PLW *wk);
+static void free14_ps_char_set(PLW *wk);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void free14_ers();
 void free14_die();
 
-void free14_move(PLW *wk);
+static void free14_move(PLW *wk);
 s32 efct14_set();
 s32 efct14_set(void *arg0) {
     PLW *temp_v0;
@@ -36,7 +36,7 @@ s32 efct14_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-void free14_ps_move(PLW *wk);
+static void free14_ps_move(PLW *wk);
 void free14_ps_set();
 void free14_ps_set(PLW *wk) {
     PLW *temp_s0;
@@ -56,7 +56,7 @@ void free14_ps_set(PLW *wk) {
 }
 
 extern void (*free14_jmp_tbl__53[])();
-void free14_move(PLW *wk) {
+static void free14_move(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
@@ -77,7 +77,7 @@ void free14_move(PLW *wk) {
 }
 
 extern void (*free14_ps_jmp_tbl__65[])();
-void free14_ps_move(PLW *wk) {
+static void free14_ps_move(PLW *wk) {
     PLW *temp_v1;
     PLW *temp_a1;
 
@@ -95,8 +95,8 @@ void free14_ps_move(PLW *wk) {
     }
 }
 
-void free14_char_set(PLW *wk);
-void efct14_char_set(PLW *wk);
+static void free14_char_set(PLW *wk);
+static void efct14_char_set(PLW *wk);
 void free14_int(PLW *wk);
 void free14_int(PLW *wk) {
     struct copyvec { f32 v[3]; };
@@ -203,7 +203,7 @@ void free14_ers(PLW *wk) {
     Push_work();
 }
 
-void free14_char_set(PLW *wk) {
+static void free14_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;
@@ -228,7 +228,7 @@ void free14_char_set(PLW *wk) {
     }
 }
 
-void efct14_char_set(PLW *wk) {
+static void efct14_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;
@@ -253,7 +253,7 @@ void efct14_char_set(PLW *wk) {
     }
 }
 
-void free14_ps_char_set(PLW *wk) {
+static void free14_ps_char_set(PLW *wk) {
     PLW *temp_a3;
     PLW *temp_t0;
     u8 *temp_a2;

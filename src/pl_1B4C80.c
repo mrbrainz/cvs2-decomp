@@ -224,8 +224,8 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_exit);
 
 extern SelectWork_W SelectWork;
 extern void (*pl_sel_grv_sub_jmp__471[])(PLW *);
-void pl_select_grv_sub(PLW *wk);
-void pl_select_grv_sub(PLW *wk) {
+static void pl_select_grv_sub(PLW *wk);
+static void pl_select_grv_sub(PLW *wk) {
     pl_sel_grv_sub_jmp__471[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
 
@@ -240,8 +240,8 @@ void pl_sel_sub_grv_end(PLW *wk) {
 }
 
 extern void (*pl_sel_grv_sub_jmp__523[])(PLW *);
-void pl_select_pl_sub(PLW *wk);
-void pl_select_pl_sub(PLW *wk) {
+static void pl_select_pl_sub(PLW *wk);
+static void pl_select_pl_sub(PLW *wk) {
     pl_sel_grv_sub_jmp__523[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
 
@@ -308,8 +308,8 @@ s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", TextSelect);
 
 extern void (*tex_sel_sub_jmp__960[])();
-void tex_select_sub(PLW *wk);
-void tex_select_sub(PLW *wk) {
+static void tex_select_sub(PLW *wk);
+static void tex_select_sub(PLW *wk) {
     s8 temp_a1;
 
     temp_a1 = wk->unk_548;
@@ -371,8 +371,8 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point_lever_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub);
 
-s32 same_char_ck(PLW *arg0, s32 arg1);
-s32 same_char_ck(PLW *arg0, s32 arg1) {
+static s32 same_char_ck(PLW *arg0, s32 arg1);
+static s32 same_char_ck(PLW *arg0, s32 arg1) {
     s32 var_a1;
 
     if (Sys->unk_137[0] != 0) {

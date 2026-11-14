@@ -1,9 +1,9 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pls10_fr_5_pos_set(PLW *wk);
-void pls10_fr_1_pos_set(PLW *wk);
-void pls10_prio_set(PLW *wk);
+static void pls10_fr_5_pos_set(PLW *wk);
+static void pls10_fr_1_pos_set(PLW *wk);
+static void pls10_prio_set(PLW *wk);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void pls10_ers();
@@ -352,8 +352,8 @@ void pls10_bk_1_move(PLW *wk) {
 }
 
 extern void (*pls10_jmp_tbl__204[])();
-void exp10_move(PLW *wk);
-void exp10_move(PLW *wk) {
+static void exp10_move(PLW *wk);
+static void exp10_move(PLW *wk) {
     PLW *temp_s0;
     PLW *temp_s1;
 
@@ -789,7 +789,7 @@ void pls10_ers(PLW *wk) {
 }
 
 extern s16 pls10_fr_1_pos_tbl[];
-void pls10_fr_1_pos_set(PLW *wk) {
+static void pls10_fr_1_pos_set(PLW *wk) {
     PLW *temp_s0;
     s32 temp_s2;
     s16 temp_s1;
@@ -807,7 +807,7 @@ void pls10_fr_1_pos_set(PLW *wk) {
 }
 
 extern s16 pls10_fr_5_pos_tbl[];
-void pls10_fr_5_pos_set(PLW *wk) {
+static void pls10_fr_5_pos_set(PLW *wk) {
     PLW *temp_s0;
     s32 temp_s2;
     s16 temp_s1;
@@ -841,7 +841,7 @@ void pls10_fr_5_pos_set(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void pls10_prio_set(PLW *wk) {
+static void pls10_prio_set(PLW *wk) {
     PLW *temp_a2;
     u8 temp_a1;
 

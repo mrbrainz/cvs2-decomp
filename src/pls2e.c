@@ -43,7 +43,7 @@ void pls2e_set(PLW *arg0, s32 arg1) {
     }
 }
 
-void pls2e_move(PLW *wk);
+static void pls2e_move(PLW *wk);
 void free_set_002904D0(s32 arg0, s32 arg1) {
     PLW *temp_v0;
 
@@ -61,7 +61,7 @@ void free_set_002904D0(s32 arg0, s32 arg1) {
     pls2e_move(temp_v0);
 }
 
-void pls2e_fr4_move(PLW *wk);
+static void pls2e_fr4_move(PLW *wk);
 void free_set2_00290560(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
 
@@ -79,7 +79,7 @@ void free_set2_00290560(PLW *arg0, s32 arg1) {
 
 extern s16 scroll_work[];
 extern void (*pls2e_fr4_jmp_tbl__63[])();
-void pls2e_fr4_move(PLW *wk) {
+static void pls2e_fr4_move(PLW *wk) {
     s32 temp_a1_2;
     PLW *temp_a1;
 
@@ -142,7 +142,7 @@ void pls2e_fr4_mov(PLW *wk) {
 }
 
 extern void (*pls2e_mvjmp_tbl__87[])();
-void pls2e_move(PLW *wk) {
+static void pls2e_move(PLW *wk) {
     s8 temp_a1;
     s32 temp_a1_2;
     void *temp_a2;

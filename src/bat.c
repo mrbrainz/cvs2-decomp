@@ -35,8 +35,8 @@ void pl0e_bat_set(void *arg0, s8 arg1) {
     }
 }
 
-void rate_add_nm();
-void rate_add_nm(PLW *wk) {
+static void rate_add_nm();
+static void rate_add_nm(PLW *wk) {
     wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     wk->vel_x += wk->acc_x;
     wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
@@ -44,8 +44,8 @@ void rate_add_nm(PLW *wk) {
 }
 
 s32 fptosi(f32);
-void rate_add_sub(PLW *wk, void *arg1);
-void rate_add_sub(PLW *wk, void *arg1) {
+static void rate_add_sub(PLW *wk, void *arg1);
+static void rate_add_sub(PLW *wk, void *arg1) {
     f32 x;
     wk->acc_x -= M2C_FIELD(arg1, s32 *, 0x14);
     x = (f32)(wk->vel_x + wk->acc_x);
@@ -57,7 +57,7 @@ void rate_add_sub(PLW *wk, void *arg1) {
 INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_main);
 
 static void bat_prio_set();
-void bat_prio_set(PLW *wk) {
+static void bat_prio_set(PLW *wk) {
     PLW *temp_a2;
 
     temp_a2 = wk->owner;

@@ -7,9 +7,9 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-void ge_model_020_sub();
+static void ge_model_020_sub();
 extern void (*gr_mode_move_jp__751[])();
-void gr_edit_move();
+static void gr_edit_move();
 #include "m2c.h"
 s32 ex_usable_check();
 
@@ -27,8 +27,8 @@ void GrooveEditMain(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit00);
 
-void groove_edit00_sub();
-void groove_edit00_sub(void) {
+static void groove_edit00_sub();
+static void groove_edit00_sub(void) {
     Palette_Init();
     Texture_Init();
     Work_init_all();
@@ -156,8 +156,8 @@ typedef struct {
     float y;
 } GeWinV2;
 M2C_UNK spr_window_set(GeWinV3 *, GeWinV2);
-void ge_window_set(void);
-void ge_window_set(void) {
+static void ge_window_set(void);
+static void ge_window_set(void) {
     GeWinV3 pos;
     GeWinV2 size;
 
@@ -205,7 +205,7 @@ void groove_edit04(void) {
 
 M2C_UNK Work_chain_init(M2C_UNK);
 M2C_UNK demo_exit_sub();
-void restore_groove_work(s32);
+static void restore_groove_work(s32);
 void groove_edit05();
 void groove_edit05(void) {
     M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
@@ -251,7 +251,7 @@ static void restore_gr_sub(arg0, arg1) s8 arg0; s8 arg1; {
 }
 
 extern s8 ge_buyable;
-void restore_groove_work(s32 arg0) {
+static void restore_groove_work(s32 arg0) {
     ge_buyable = 1;
     switch ((s8)arg0) {
     case 0:
@@ -265,8 +265,8 @@ void restore_groove_work(s32 arg0) {
     }
 }
 
-void restore_groove_work2(s8 arg0, s32 arg1);
-void restore_groove_work2(s8 arg0, s32 arg1) {
+static void restore_groove_work2(s8 arg0, s32 arg1);
+static void restore_groove_work2(s8 arg0, s32 arg1) {
     ge_buyable = 1;
     restore_gr_sub(arg0, arg1);
 }
@@ -276,8 +276,8 @@ INCLUDE_ASM("asm/nonmatchings/ge", copy_buff_to_buff);
 INCLUDE_ASM("asm/nonmatchings/ge", possibility_buy_goods);
 
 extern s8 mc_id;
-void groove_money_limit_ck(void);
-void groove_money_limit_ck(void) {
+static void groove_money_limit_ck(void);
+static void groove_money_limit_ck(void) {
     s16 *temp_a0;
     s16 temp_v1;
 
@@ -296,7 +296,7 @@ s32 ex_usable_check(s16 *arg0) {
     return *arg0 < 0xFA1;
 }
 
-void gr_edit_move(void *arg0) {
+static void gr_edit_move(void *arg0) {
     gr_mode_move_jp__751[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -658,8 +658,8 @@ void ge_model_007(s32 a0) {
     }
 }
 
-s32 edit_dead_check(s32 arg0);
-s32 edit_dead_check(s32 arg0) {
+static s32 edit_dead_check(s32 arg0);
+static s32 edit_dead_check(s32 arg0) {
     s8 temp_v1;
 
     if (op_dead_check(arg0) != 0) {
@@ -674,7 +674,7 @@ s32 edit_dead_check(s32 arg0) {
     return 0;
 }
 
-s32 edit_dead_check(s32 arg0);
+static s32 edit_dead_check(s32 arg0);
 void ge_model_008();
 void ge_model_008(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
@@ -844,8 +844,8 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_011);
 struct ge_vec4 { f32 x,y,z,w; };
 extern struct ge_vec4 op_argb_tbl[];
 void op_item_flash_sub(PLW *);
-void ge_model_012_sub(PLW *arg0);
-void ge_model_012_sub(PLW *arg0) {
+static void ge_model_012_sub(PLW *arg0);
+static void ge_model_012_sub(PLW *arg0) {
     if (arg0->unk_022 == ge_no) {
         if (arg0->unk_020 == ge_sys0_buff[mc_id][ge_no]) {
             op_item_flash_sub(arg0);
@@ -859,7 +859,7 @@ void ge_model_012_sub(PLW *arg0) {
     }
 }
 
-void ge_model_012_sub(PLW *arg0);
+static void ge_model_012_sub(PLW *arg0);
 void ge_model_012(PLW *arg0);
 void ge_model_012(PLW *arg0) {
     s32 uninit_v0;
@@ -903,8 +903,8 @@ void ge_model_012(PLW *arg0) {
     }
 }
 
-void ge_model_013_sub(PLW *arg0);
-void ge_model_013_sub(PLW *arg0) {
+static void ge_model_013_sub(PLW *arg0);
+static void ge_model_013_sub(PLW *arg0) {
     if (arg0->unk_022 == ge_no) {
         if (arg0->unk_020 == ge_sys1_buff[mc_id][ge_no]) {
             op_item_flash_sub(arg0);
@@ -918,7 +918,7 @@ void ge_model_013_sub(PLW *arg0) {
     }
 }
 
-void ge_model_013_sub(PLW *arg0);
+static void ge_model_013_sub(PLW *arg0);
 void ge_model_013(PLW *arg0);
 void ge_model_013(PLW *arg0) {
     s32 uninit_v0;
@@ -1068,7 +1068,7 @@ void ge_model_015(PLW *arg0) {
     }
 }
 
-void ge_model_017_sub(void *arg0);
+static void ge_model_017_sub(void *arg0);
 void ge_model_016(PLW *arg0);
 void ge_model_016(PLW *arg0) {
     s32 uninit_v0;
@@ -1129,7 +1129,7 @@ void ge_model_016(PLW *arg0) {
 extern u8 model_work[];
 s64 stg_mdlmove_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
 extern u8 ge_017_chr[];
-void ge_model_017_sub(void *arg0) {
+static void ge_model_017_sub(void *arg0) {
     struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
     struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
     s16 temp_v1;
@@ -1218,7 +1218,7 @@ void ge_model_019(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_020);
 
-void ge_model_020_sub(void *arg0) {
+static void ge_model_020_sub(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x68) = 0x3F48B439;
     M2C_FIELD(arg0, s32 *, 0x6C) = 0;

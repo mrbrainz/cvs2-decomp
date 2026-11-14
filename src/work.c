@@ -32,7 +32,7 @@ void Work_init_all_all(void) {
     WorkStackClear();
 }
 
-void pl_local_work_init(PLW *arg0);
+static void pl_local_work_init(PLW *arg0);
 void Player_work_init_sys(s32 arg0);
 void Player_work_init_sys(s32 arg0) {
     PLW *temp_s1;
@@ -52,7 +52,7 @@ s32 Player_work_init(s32 arg0) {
 }
 
 extern u8 pl_table_bin[];
-void pl_local_work_init(PLW *arg0) {
+static void pl_local_work_init(PLW *arg0) {
     arg0->unk_001 = arg0->chr_id;
     arg0->unk_025 = arg0->unk_558[0xC];
     arg0->unk_003 = 0xFF;

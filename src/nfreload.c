@@ -11,8 +11,8 @@ s32 ADXF_GetStat(s32);
 M2C_UNK LoadTask();
 M2C_UNK flFlip(M2C_UNK);
 extern s32 adxf;
-void FcloseForce();
-void FcloseForce(void) {
+static void FcloseForce();
+static void FcloseForce(void) {
     if (adxf != 0) {
 loop_1:
         if (ADXF_GetStat(adxf) == 2) {
@@ -101,7 +101,7 @@ void nfReload_Texture(s32 arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", nfDisp_Sprite);
 
-void cpChangePaletteFromMemory(s32 arg0);
+static void cpChangePaletteFromMemory(s32 arg0);
 extern s32 pl_mt[];
 s32 flUpdateSSPalette(s32, s32, s32 *);
 void cpSetPaletteData(s32 arg0, s32 arg1);
@@ -153,7 +153,7 @@ M2C_UNK flUnlockPalette(u32);
 extern u8 ColorRam1[];
 extern PalEnt PalWork[];
 extern s32 PalWorkPtr;
-void cpChangePaletteFromMemory(s32 arg0) {
+static void cpChangePaletteFromMemory(s32 arg0) {
     Lk sp60;
     s32 temp_a0;
     s32 var_s0;

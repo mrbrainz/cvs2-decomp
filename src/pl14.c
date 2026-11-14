@@ -367,17 +367,17 @@ void pl14_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_benisuzaku_ck(PLW *arg0);
+static s32 cmd_benisuzaku_ck(PLW *arg0);
 s32 cmd_gc14_ck();
-s32 cmd_jmusasa_ck(s32 arg0);
-s32 cmd_kacyou_ck(s32 arg0);
-s32 cmd_kagerou_ck(s32 arg0);
-s32 cmd_mizudori_ck(s32);
-s32 cmd_musasa_ck(s32 arg0);
+static s32 cmd_jmusasa_ck(s32 arg0);
+static s32 cmd_kacyou_ck(s32 arg0);
+static s32 cmd_kagerou_ck(s32 arg0);
+static s32 cmd_mizudori_ck(s32);
+static s32 cmd_musasa_ck(s32 arg0);
 s32 cmd_provoke_ck_002089E0(s32);
-s32 cmd_ryuuen_ck(s32 arg0);
-s32 cmd_shinobi_ck(s32 arg0);
-s32 cmd_spshinobi_ck(s32 arg0);
+static s32 cmd_ryuuen_ck(s32 arg0);
+static s32 cmd_shinobi_ck(s32 arg0);
+static s32 cmd_spshinobi_ck(s32 arg0);
 void pl14_special_ck();
 void pl14_special_ck(s32 arg0) {
     if ((cmd_benisuzaku_ck((PLW *) arg0) == 0) && (cmd_spshinobi_ck(arg0) == 0) && (cmd_mizudori_ck(arg0) == 0) && (cmd_kacyou_ck(arg0) == 0) && (cmd_ryuuen_ck(arg0) == 0) && (cmd_jmusasa_ck(arg0) == 0) && (cmd_musasa_ck(arg0) == 0) && (cmd_kagerou_ck(arg0) == 0) && (cmd_shinobi_ck(arg0) == 0) && (cmd_provoke_ck_002089E0(arg0) == 0)) {
@@ -406,7 +406,7 @@ s32 cmd_gc14_ck(s32 arg0) {
 
 extern s32 cmd_236p_check(PLW *, s32 *);
 extern s32 pl_sp_punch(PLW *, s32 *);
-s32 cmd_kacyou_ck(s32 arg0) {
+static s32 cmd_kacyou_ck(s32 arg0) {
     s32 *temp_s0 = (s32 *)(arg0 + 0x2C0);
 
     if (cmd_236p_check((PLW *)arg0, temp_s0) == 1) {
@@ -424,7 +424,7 @@ s32 cmd_kacyou_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_ryuuen_ck(s32 arg0) {
+static s32 cmd_ryuuen_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -440,7 +440,7 @@ s32 cmd_ryuuen_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_jmusasa_ck(s32 arg0) {
+static s32 cmd_jmusasa_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F0;
@@ -456,7 +456,7 @@ s32 cmd_jmusasa_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_musasa_ck(s32 arg0) {
+static s32 cmd_musasa_ck(s32 arg0) {
     s32 temp_s1;
     s32 temp_s0;
 
@@ -476,7 +476,7 @@ s32 cmd_musasa_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_shinobi_ck(s32 arg0) {
+static s32 cmd_shinobi_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -492,7 +492,7 @@ s32 cmd_shinobi_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kagerou_ck(s32 arg0) {
+static s32 cmd_kagerou_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F8);
@@ -508,7 +508,7 @@ s32 cmd_kagerou_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_mizudori_ck(s32 arg0) {
+static s32 cmd_mizudori_ck(s32 arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) (arg0 + 0x2D8);
@@ -526,7 +526,7 @@ s32 cmd_mizudori_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_spshinobi_ck(s32 arg0) {
+static s32 cmd_spshinobi_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E8;
@@ -543,7 +543,7 @@ s32 cmd_spshinobi_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_benisuzaku_ck(PLW *arg0) {
+static s32 cmd_benisuzaku_ck(PLW *arg0) {
     s32 temp_v0;
     s8 *temp_s0;
 

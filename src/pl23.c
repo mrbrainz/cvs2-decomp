@@ -7,10 +7,10 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-void pl23_se_init();
+static void pl23_se_init();
 void vs27_appear0();
 #include "m2c.h"
-void pl23_se_set(PLW *a0);
+static void pl23_se_set(PLW *a0);
 void pl23_special();
 void pl23_win0();
 extern void (*pl23_sp0_tbl__404[])();
@@ -432,14 +432,14 @@ void pl23_jatck_set(PLW *wk) {
 
 
 s32 cmd_gc23_ck();
-s32 cmd_golf_ck(s32 arg0);
-s32 cmd_guard_ck(s32 arg0);
-s32 cmd_kaiten_ck(s32 arg0);
-s32 cmd_kisyu_ck(s32 arg0);
+static s32 cmd_golf_ck(s32 arg0);
+static s32 cmd_guard_ck(s32 arg0);
+static s32 cmd_kaiten_ck(s32 arg0);
+static s32 cmd_kisyu_ck(s32 arg0);
 s32 cmd_provoke_ck_00239CE0(s32);
-s32 cmd_sp_kaiten_ck(s32 arg0);
+static s32 cmd_sp_kaiten_ck(s32 arg0);
 s32 cmd_sp_ranbu_ck_002398C0(PLW *arg0);
-s32 cmd_tsuki_ck(s32 arg0);
+static s32 cmd_tsuki_ck(s32 arg0);
 void pl23_special_ck();
 void pl23_special_ck(s32 arg0) {
     if ((cmd_sp_ranbu_ck_002398C0((PLW *) arg0) == 0) && (cmd_sp_kaiten_ck(arg0) == 0) && (cmd_golf_ck(arg0) == 0) && (cmd_guard_ck(arg0) == 0) && (cmd_kaiten_ck(arg0) == 0) && (cmd_kisyu_ck(arg0) == 0) && (cmd_tsuki_ck(arg0) == 0) && (cmd_provoke_ck_00239CE0(arg0) == 0)) {
@@ -467,7 +467,7 @@ s32 cmd_sp_ranbu_ck_002398C0(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_sp_kaiten_ck(s32 arg0) {
+static s32 cmd_sp_kaiten_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x2E8);
@@ -484,7 +484,7 @@ s32 cmd_sp_kaiten_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kaiten_ck(s32 arg0) {
+static s32 cmd_kaiten_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;
@@ -501,7 +501,7 @@ s32 cmd_kaiten_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_golf_ck(s32 arg0) {
+static s32 cmd_golf_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -517,7 +517,7 @@ s32 cmd_golf_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_guard_ck(s32 arg0) {
+static s32 cmd_guard_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -533,7 +533,7 @@ s32 cmd_guard_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kisyu_ck(s32 arg0) {
+static s32 cmd_kisyu_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);
@@ -551,7 +551,7 @@ s32 cmd_kisyu_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_tsuki_ck(s32 arg0) {
+static s32 cmd_tsuki_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -1305,11 +1305,11 @@ void pl23_nage4(PLW *wk) {
     }
 }
 
-void pl23_se_init(PLW *wk) {
+static void pl23_se_init(PLW *wk) {
     M2C_FIELD(wk, s32 *, 0x3C0) = 0;
 }
 
-void pl23_se_set(PLW *a0) {
+static void pl23_se_set(PLW *a0) {
     void *temp_a2;
     void **slot = (void **)((u8 *)a0 + 0x3C0);
 

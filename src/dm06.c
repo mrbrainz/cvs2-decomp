@@ -38,8 +38,8 @@ loop_5:
 INCLUDE_ASM("asm/nonmatchings/dm06", get_seq_idx_00168BC0);
 
 extern u8 dm06_pos_tbl[], dm06_ang_tbl[];
-void dm06_tbl_set(PLW *wk, s16 arg1);
-void dm06_tbl_set(PLW *wk, s16 arg1) {
+static void dm06_tbl_set(PLW *wk, s16 arg1);
+static void dm06_tbl_set(PLW *wk, s16 arg1) {
     struct vec3 { f32 v[3]; };
     u32 temp_a2;
     u8 temp_a1_2;
@@ -61,8 +61,8 @@ void dm06_tbl_set(PLW *wk, s16 arg1) {
     M2C_FIELD(wk, u32 *, 0x84) = 0;
 }
 
-void dm06_pos_set(void *arg0);
-void dm06_pos_set(void *arg0) {
+static void dm06_pos_set(void *arg0);
+static void dm06_pos_set(void *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -89,8 +89,8 @@ void dm06_pos_set(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x38) = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
 }
 
-void dm06_ang_set(void *arg0);
-void dm06_ang_set(void *arg0) {
+static void dm06_ang_set(void *arg0);
+static void dm06_ang_set(void *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -125,8 +125,8 @@ void dm06_ang_set(void *arg0) {
     }
 }
 
-void dm06_scl_set(void *arg0);
-void dm06_scl_set(void *arg0) {
+static void dm06_scl_set(void *arg0);
+static void dm06_scl_set(void *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -154,8 +154,8 @@ void dm06_scl_set(void *arg0) {
 }
 
 extern void (*dm06_id_jmp__167[])();
-void dm06_mv();
-void dm06_mv(PLW *wk) {
+static void dm06_mv();
+static void dm06_mv(PLW *wk) {
     s16 temp_v0;
     s8 temp_v1;
 

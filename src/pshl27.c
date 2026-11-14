@@ -2,9 +2,9 @@
 #include "plw.h"
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
-s32 pshl27_hit_ck(PLW *wk);
-void pshl27_hosei(PLW *wk);
-void pshl27_char_set();
+static s32 pshl27_hit_ck(PLW *wk);
+static void pshl27_hosei(PLW *wk);
+static void pshl27_char_set();
 void pshl27_01_die();
 extern void (*pshl27_00_03_tbl__146[])();
 void pshl27_00_03();
@@ -18,7 +18,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl27_ers();
 
-void pshl27_move();
+static void pshl27_move();
 s32 pshl27_set();
 s32 pshl27_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -43,8 +43,8 @@ s32 pshl27_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pshl27_jmp_tbl__46[2])();
-void pshl27_move();
-void pshl27_move(PLW *wk) {
+static void pshl27_move();
+static void pshl27_move(PLW *wk) {
     pshl27_jmp_tbl__46[wk->unk_020]();
 }
 
@@ -168,9 +168,9 @@ void pshl27_00_000(PLW *wk) {
     pshl27_00_001(wk);
 }
 
-s32 pet_iroiro_ck(s32 arg0);
-s32 pet_run_ck(s32 arg0);
-s32 pet_turn_ck(PLW *arg0);
+static s32 pet_iroiro_ck(s32 arg0);
+static s32 pet_run_ck(s32 arg0);
+static s32 pet_turn_ck(PLW *arg0);
 s32 pet_walk_ck(s32);
 void pshl27_00_001(s32 arg0) {
     if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(arg0) == 0) && (pet_hisyo_ck(arg0) == 0) && (pet_sippu_ck(arg0) == 0) && (pet_kuretu_ck(arg0) == 0) && (pet_iroiro_ck(arg0) == 0) && (pet_turn_ck((PLW *) arg0) == 0) && (pet_run_ck(arg0) == 0) && (pet_walk_ck(arg0) == 0)) {
@@ -253,7 +253,7 @@ block_12:
     }
 }
 
-s32 pet_damage_ck();
+static s32 pet_damage_ck();
 M2C_UNK shell_char_move();
 void pshl27_00_033(PLW *wk);
 void pshl27_00_033(PLW *wk) {
@@ -986,7 +986,7 @@ void pshl27_00_11(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pet_walk_ck);
 
-s32 pet_run_ck(s32 arg0) {
+static s32 pet_run_ck(s32 arg0) {
     s16 var_v0;
     void *temp_v1;
 
@@ -1007,7 +1007,7 @@ s32 pet_run_ck(s32 arg0) {
 
 }
 
-s32 pet_turn_ck(PLW *arg0) {
+static s32 pet_turn_ck(PLW *arg0) {
     void *temp_a1 = M2C_FIELD(arg0, void **, 0x18);
 
     if (arg0->dir != M2C_FIELD(temp_a1, s8 *, 0xA4)) {
@@ -1024,7 +1024,7 @@ s32 pet_turn_ck(PLW *arg0) {
     return 0;
 }
 
-s32 pet_damage_ck(PLW *arg0) {
+static s32 pet_damage_ck(PLW *arg0) {
     PLW *temp_s0;
 
     temp_s0 = arg0->owner;
@@ -1053,7 +1053,7 @@ s32 pet_damage_ck(PLW *arg0) {
 }
 
 
-s32 pet_iroiro_ck(s32 arg0) {
+static s32 pet_iroiro_ck(s32 arg0) {
     u8 temp_a1;
     void *temp_a2;
     void *temp_a3;
@@ -1131,8 +1131,8 @@ s32 pet_iroiro_ck(s32 arg0) {
     }
 }
 
-s32 pet_hisyo_ck();
-s32 pet_hisyo_ck(PLW *arg0) {
+static s32 pet_hisyo_ck();
+static s32 pet_hisyo_ck(PLW *arg0) {
     void *temp_a1;
 
     temp_a1 = arg0->owner;
@@ -1145,8 +1145,8 @@ s32 pet_hisyo_ck(PLW *arg0) {
     return 0;
 }
 
-s32 pet_kuretu_ck();
-s32 pet_kuretu_ck(PLW *arg0) {
+static s32 pet_kuretu_ck();
+static s32 pet_kuretu_ck(PLW *arg0) {
     void *temp_a1;
 
     temp_a1 = arg0->owner;
@@ -1159,8 +1159,8 @@ s32 pet_kuretu_ck(PLW *arg0) {
     return 0;
 }
 
-s32 pet_sippu_ck();
-s32 pet_sippu_ck(PLW *arg0) {
+static s32 pet_sippu_ck();
+static s32 pet_sippu_ck(PLW *arg0) {
     void *temp_a1;
 
     temp_a1 = arg0->owner;
@@ -1175,8 +1175,8 @@ s32 pet_sippu_ck(PLW *arg0) {
     return 0;
 }
 
-s32 pet_sp_sinku_ck();
-s32 pet_sp_sinku_ck(void *arg0) {
+static s32 pet_sp_sinku_ck();
+static s32 pet_sp_sinku_ck(void *arg0) {
     void *temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, void **, 0x18);
@@ -1189,8 +1189,8 @@ s32 pet_sp_sinku_ck(void *arg0) {
     return 0;
 }
 
-s32 pet_sp_hisyo_ck();
-s32 pet_sp_hisyo_ck(PLW *arg0) {
+static s32 pet_sp_hisyo_ck();
+static s32 pet_sp_hisyo_ck(PLW *arg0) {
     void *temp_a1;
 
     temp_a1 = arg0->owner;
@@ -1204,7 +1204,7 @@ s32 pet_sp_hisyo_ck(PLW *arg0) {
 }
 
 extern struct { s16 x; s16 y; } hosei_tbl__734[];
-void pshl27_hosei(PLW *wk) {
+static void pshl27_hosei(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner->opp;
@@ -1306,7 +1306,7 @@ void pshl27_ers(PLW *wk) {
     Push_hitck();
 }
 
-void pshl27_char_set(PLW *arg0, s32 arg1) {
+static void pshl27_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;
@@ -1314,7 +1314,7 @@ void pshl27_char_set(PLW *arg0, s32 arg1) {
 }
 
 extern u8 pshl27_hit_sd_tbl__807[];
-s32 pshl27_hit_ck(PLW *wk) {
+static s32 pshl27_hit_ck(PLW *wk) {
     PLW *opp;
     ATKBOX *box;
     u8 idx;

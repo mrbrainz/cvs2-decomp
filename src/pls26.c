@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void ty01_ofst_sub(PLW *wk);
+static void ty01_ofst_sub(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*type00_mov_tbl__66[])();
@@ -10,7 +10,7 @@ void pls26_ers();
 void pls26_die();
 
 extern void (*pls26_jmp_tbl__44[])();
-void pls26_move(PLW *wk);
+static void pls26_move(PLW *wk);
 extern void (*pls26_ty00_tbl__54[])();
 extern void (*pls26_ty01_tbl__89[])();
 extern void (*pls26_ty02_tbl__118[])();
@@ -47,7 +47,7 @@ s32 pls26_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-void pls26_move(PLW *wk) {
+static void pls26_move(PLW *wk) {
     PLW *temp_a2;
     PLW *temp_a3;
     s8 temp_a1;
@@ -208,7 +208,7 @@ void type01_mov_00288360(PLW *wk) {
 }
 
 extern u8 ty01_pos_tbl__110[];
-void ty01_ofst_sub(PLW *wk) {
+static void ty01_ofst_sub(PLW *wk) {
     PLW *temp_a3;
 
     temp_a3 = wk->owner;

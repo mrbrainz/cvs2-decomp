@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
-void pshl2e_02_pos();
+static void pshl2e_02_pos();
 extern void (*pshl2e_00_jmp_tbl__52[])();
 void pshl2e_00_move();
 typedef long long s64;
@@ -15,7 +15,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl2e_ers();
 
-void pshl2e_move();
+static void pshl2e_move();
 s32 pshl2e_set();
 s32 pshl2e_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -42,8 +42,8 @@ s32 pshl2e_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pshl2e_jmp_tbl__44[])();
-void pshl2e_move();
-void pshl2e_move(PLW *wk) {
+static void pshl2e_move();
+static void pshl2e_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;
@@ -397,7 +397,7 @@ void pshl2e_02_mov1(PLW *wk) {
     shell_char_move(wk);
 }
 
-void pshl2e_02_pos(PLW *wk) {
+static void pshl2e_02_pos(PLW *wk) {
     PLW *temp_s0;
     s32 var_v0;
 

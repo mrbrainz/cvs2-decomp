@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-s32 water_sd_ck();
+static s32 water_sd_ck();
 void pl_vc_stop();
 void pl_trijump_sd();
 void pl_suka_vc();
@@ -712,6 +712,6 @@ void wk_chr_tbl_sd(s32 a0, u16 a1) {
     }
 }
 
-s32 water_sd_ck(void) {
+static s32 water_sd_ck(void) {
     return 0;
 }

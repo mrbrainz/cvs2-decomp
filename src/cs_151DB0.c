@@ -9,7 +9,7 @@ typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 void cs_main_menu00();
 extern void (*cs_menu_move_jp__432[])();
-void cs_menu_move();
+static void cs_menu_move();
 #include "m2c.h"
 typedef struct { f32 a, b, c, d; } V4f;
 s32 joy_ok_ck_sub();
@@ -298,8 +298,8 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", mode_enable_sub);
 
 extern s8 CS_PadInfo[];
 extern s8 cursor;
-s8 mode_pad_enable_sub(void);
-s8 mode_pad_enable_sub(void) {
+static s8 mode_pad_enable_sub(void);
+static s8 mode_pad_enable_sub(void) {
     if (Sys->unk_03B[0xB] == 2) {
         if (CS_PadInfo[0] == 0 || CS_PadInfo[4] == 0) {
             Sys->unk_03B[0xB] = 1;
@@ -314,8 +314,8 @@ s8 mode_pad_enable_sub(void) {
 s32 joy_ok_ck_each(s32 arg0);
 s32 joy_ok_ck_each(s32 arg0);
 extern u16 Psw[];
-s8 cs_menu_in_check(void);
-s8 cs_menu_in_check(void) {
+static s8 cs_menu_in_check(void);
+static s8 cs_menu_in_check(void) {
     s8 var_s0 = 0;
 
     if (joy_ok_ck_each(0) != 0 || (Psw[0x2] & 0x8000)) {
@@ -385,7 +385,7 @@ void demo_exit_sub(void) {
     M2C_FIELD(Sys, s16 *, 8) = 0;
 }
 
-void cs_menu_move(void *arg0) {
+static void cs_menu_move(void *arg0) {
     cs_menu_move_jp__432[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -393,8 +393,8 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_000);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_001);
 
-void lozenge_reset();
-void lozenge_reset(void *arg0) {
+static void lozenge_reset();
+static void lozenge_reset(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x1E) = 0x3C;
     M2C_FIELD(arg0, s32 *, 0x64) = 0;
     M2C_FIELD(arg0, s32 *, 0x68) = 0;
@@ -406,8 +406,8 @@ void lozenge_reset(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x5C) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
 }
 
-void lozenge_sub();
-void lozenge_sub(void *arg0) {
+static void lozenge_sub();
+static void lozenge_sub(void *arg0) {
     f32 temp_f0;
     f32 temp_f0_2;
 

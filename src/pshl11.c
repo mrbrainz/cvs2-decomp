@@ -4,7 +4,7 @@
 void pshl11_02_set(void *arg0, s32 arg1);
 typedef struct { f32 x, y, z; } V3f;
 void yasakazuki_die();
-void yasakazuki_move(PLW *wk);
+static void yasakazuki_move(PLW *wk);
 s32 Push_hitck();
 void pshl11_ers();
 
@@ -42,8 +42,8 @@ typedef struct {
 } YasakazukiVec3;
 extern void (*pls11_yasakazuki_jmp_tbl__44[])();
 extern s32 special_req_ck();
-void yasakazuki_move(PLW *wk);
-void yasakazuki_move(PLW *wk) {
+static void yasakazuki_move(PLW *wk);
+static void yasakazuki_move(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
@@ -148,7 +148,7 @@ s32 pshl11_set(PLW *arg0, s32 arg1) {
 extern void (*pshl11_00_jmp_tbl__91[])();
 extern void (*pshl11_01_jmp_tbl__99[])();
 extern void (*pshl11_02_jmp_tbl__107[])();
-void pshl11_02_move();
+static void pshl11_02_move();
 extern void (*pshl11_00_die_tbl__179[2])();
 extern void (*pshl11_01_die_tbl__200[2])();
 extern void (*pshl11_02_die_tbl__221[2])();
@@ -197,7 +197,7 @@ void pshl11_01_move(PLW *wk) {
     pshl11_01_jmp_tbl__99[wk->unk_004]();
 }
 
-void pshl11_02_move(PLW *wk) {
+static void pshl11_02_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

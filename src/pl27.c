@@ -505,16 +505,16 @@ void pl27_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_funsai_ck(s32 arg0);
+static s32 cmd_funsai_ck(s32 arg0);
 s32 cmd_gc27_ck();
-s32 cmd_hakai_ck(s32 arg0);
+static s32 cmd_hakai_ck(s32 arg0);
 s32 cmd_hisyo_ck_00247F40(s32 arg0);
 s32 cmd_kaiten_ck_00247CE0(s32 arg0);
-s32 cmd_kuretu_ck(s32 arg0);
+static s32 cmd_kuretu_ck(s32 arg0);
 s32 cmd_provoke_ck_00248090(s32);
 s32 cmd_sippu_ck_00247E90(s32 arg0);
-s32 cmd_sp_bousou_ck(s32 arg0);
-s32 cmd_sp_sinku_ck(PLW *arg0);
+static s32 cmd_sp_bousou_ck(s32 arg0);
+static s32 cmd_sp_sinku_ck(PLW *arg0);
 void pl27_special_ck();
 void pl27_special_ck(s32 arg0) {
     if ((cmd_sp_sinku_ck((PLW *) arg0) == 0) && (cmd_sp_bousou_ck(arg0) == 0) && (cmd_hakai_ck(arg0) == 0) && (cmd_funsai_ck(arg0) == 0) && (cmd_sippu_ck_00247E90(arg0) == 0) && (cmd_hisyo_ck_00247F40(arg0) == 0) && (cmd_kuretu_ck(arg0) == 0) && (cmd_kaiten_ck_00247CE0(arg0) == 0) && (cmd_provoke_ck_00248090(arg0) == 0)) {
@@ -523,7 +523,7 @@ void pl27_special_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(PLW *, void *);
-s32 cmd_sp_sinku_ck(PLW *arg0) {
+static s32 cmd_sp_sinku_ck(PLW *arg0) {
     void *temp_s1;
     PLW *temp_s2;
 
@@ -542,7 +542,7 @@ s32 cmd_sp_sinku_ck(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_sp_bousou_ck(s32 arg0) {
+static s32 cmd_sp_bousou_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x2F0);
@@ -575,7 +575,7 @@ s32 cmd_kaiten_ck_00247CE0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_funsai_ck(s32 arg0) {
+static s32 cmd_funsai_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C8;
@@ -592,7 +592,7 @@ s32 cmd_funsai_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hakai_ck(s32 arg0) {
+static s32 cmd_hakai_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -645,7 +645,7 @@ s32 cmd_hisyo_ck_00247F40(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kuretu_ck(s32 arg0) {
+static s32 cmd_kuretu_ck(s32 arg0) {
     s32 temp_s1;
     void *temp_s2;
 

@@ -11,15 +11,15 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
-void daimon_char_set(PLW *wk);
+static void daimon_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
-void s_daimon_char_set(PLW *wk);
+static void s_daimon_char_set(PLW *wk);
 s32 Push_work();
 void pls1b_ers();
 
 void free_set_00280B50(void *arg0, s8 arg1, s32 arg2, s8 arg3);
-void * efct_set_k(void *arg0, s8 arg1, s32 arg2, s8 arg3);
+static void * efct_set_k(void *arg0, s8 arg1, s32 arg2, s8 arg3);
 void pls1b_set(PLW *arg0, s32 arg1);
 void pls1b_set(PLW *arg0, s32 arg1) {
     s32 temp_a0;
@@ -129,7 +129,7 @@ void *efct_set_00280BF0(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
 
 extern u8 efct_mv_tbl__77[];
 
-void *efct_set_k(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
+static void *efct_set_k(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
     void *temp_v0;
     void *temp_v0_2;
 
@@ -656,7 +656,7 @@ void pls1b_mov7_05(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_sub);
 
 extern u8 daimon_tbl__393[];
-void daimon_char_set(PLW *wk) {
+static void daimon_char_set(PLW *wk) {
     u8 *temp_a1;
     u8 *p;
 
@@ -667,7 +667,7 @@ void daimon_char_set(PLW *wk) {
 }
 
 extern u8 s_daimon_tbl__399[];
-void s_daimon_char_set(PLW *wk) {
+static void s_daimon_char_set(PLW *wk) {
     u8 *temp_a1;
     u8 *p;
 

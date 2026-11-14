@@ -7,7 +7,7 @@ void type00_mov();
 void pls02_ers();
 void pls02_die();
 
-void pls02_move(PLW *wk);
+static void pls02_move(PLW *wk);
 void pls02_set(void *arg0, s8 arg1, s8 arg2);
 void pls02_set(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
@@ -27,7 +27,7 @@ void pls02_set(void *arg0, s8 arg1, s8 arg2) {
 
 typedef struct { f32 x, y, z, w; } V4f;
 extern void (*pls02_jmp_tbl__44[2])();
-void pls02_move(PLW *wk) {
+static void pls02_move(PLW *wk) {
     PLW *own;
     PLW *opp;
 

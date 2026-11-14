@@ -171,8 +171,8 @@ INCLUDE_ASM("asm/nonmatchings/vms", anal_vms_image);
 
 INCLUDE_ASM("asm/nonmatchings/vms", make_savedata);
 
-u32 check_sum(u8 *arg0, u32 arg1);
-u32 check_sum(u8 *arg0, u32 arg1) {
+static u32 check_sum(u8 *arg0, u32 arg1);
+static u32 check_sum(u8 *arg0, u32 arg1) {
     u32 sum = 0;
 
     do {
@@ -184,8 +184,8 @@ u32 check_sum(u8 *arg0, u32 arg1) {
     return sum;
 }
 
-u8 check_sum2(u8 *arg0, u8 *arg1);
-u8 check_sum2(u8 *arg0, u8 *arg1) {
+static u8 check_sum2(u8 *arg0, u8 *arg1);
+static u8 check_sum2(u8 *arg0, u8 *arg1) {
     u8 sum;
     u8 *p;
 
@@ -208,8 +208,8 @@ u8 check_sum2(u8 *arg0, u8 *arg1) {
 extern u8 *RAM_FREE_WORK_START;
 extern u8 xor_tbl00[];
 extern u8 xor_tbl01[];
-void scramble_set(void);
-void scramble_set(void) {
+static void scramble_set(void);
+static void scramble_set(void) {
     u8 *var_t0;
     u32 var_a3;
     u32 temp_a1;
@@ -235,8 +235,8 @@ void scramble_set(void) {
     } while (var_a3 < 0x139CU);
 }
 
-void scramble_reset(void);
-void scramble_reset(void) {
+static void scramble_reset(void);
+static void scramble_reset(void) {
     u8 *var_t0;
     u32 var_a3;
     u32 temp_a1;
@@ -279,8 +279,8 @@ extern u8 anon_1130_003E3228[];
 extern u8 anon_1136_003E3238[];
 extern u8 mc_data_name[];
 extern u8 target_name[];
-void file_name_set(s32 arg0);
-void file_name_set(s32 arg0) {
+static void file_name_set(s32 arg0);
+static void file_name_set(s32 arg0) {
     s32 v = *(s32 *)(mc_data_name + (arg0 << 2));
     sprintf((void *)target_name, (void *)anon_1136_003E3238, (void *)anon_1130_003E3228, v, (void *)anon_1130_003E3228, v);
 }
@@ -289,8 +289,8 @@ INCLUDE_ASM("asm/nonmatchings/vms", icon_name_set);
 
 extern s8 CS_Option_Work[];
 extern s32 Ps2_card_work[];
-void check_out_ck();
-void check_out_ck(s32 arg0) {
+static void check_out_ck();
+static void check_out_ck(s32 arg0) {
     if ((CS_Option_Work[0x6] != 0) && (Sys->unk_03B[0xF] == arg0) && (Ps2_card_work[2] == -1)) {
         Sys->unk_03B[0x10] = 1;
     }

@@ -277,7 +277,7 @@ s32 ps2McGetEntSpace(s32 arg0, s32 arg1, s32 arg2) {
     return -1;
 }
 
-void pshl15_move();
+static void pshl15_move();
 void pshl15_set();
 void pshl15_set(PLW *wk) {
     PLW *temp_v0;
@@ -302,8 +302,8 @@ void pshl15_set(PLW *wk) {
 }
 
 extern void (*pshl15_move_jmp_tbl__44[2])();
-void pshl15_move();
-void pshl15_move(PLW *wk) {
+static void pshl15_move();
+static void pshl15_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 extern void (*staff_mv_jmp__243[])();
-void staff_mv();
+static void staff_mv();
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
 void staff_mv03();
@@ -19,7 +19,7 @@ s32 StaffrollMain(void) {
 
 M2C_UNK Work_init_all();
 M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
-void staff_model_set(void);
+static void staff_model_set(void);
 extern s8 col_no;
 extern s8 fn_size;
 extern M2C_UNK *staff_ptr;
@@ -89,16 +89,16 @@ void staff_roll03(void) {
     }
 }
 
-void staff_end();
-void staff_end(void) {
+static void staff_end();
+static void staff_end(void) {
     Sys->unk_000[4] = 3;
     Sys->unk_000[5] = 0;
     screen_fade_set(0xFF000000, 0x1E, 1);
     sdStreamFadeOutN(0x3C);
 }
 
-void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
-void staff_model_set(void) {
+static void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+static void staff_model_set(void) {
     void *temp_v0;
     void *temp_v0_2;
 
@@ -122,9 +122,9 @@ void staff_model_set(void) {
     }
 }
 
-void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
-void staff_model_set2(void);
-void staff_model_set2(void) {
+static void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+static void staff_model_set2(void);
+static void staff_model_set2(void) {
     u32 i;
     if (Sys->unk_03B[0xCE] >= 3) {
         staff_model_sub4(2, 1, 0, 0);
@@ -142,7 +142,7 @@ INCLUDE_ASM("asm/nonmatchings/staff", thunder_set0);
 
 INCLUDE_ASM("asm/nonmatchings/staff", thunder_set1);
 
-void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
+static void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 5, 0));
@@ -155,8 +155,8 @@ void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     }
 }
 
-void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
-void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
+static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 3, 0));
@@ -171,7 +171,7 @@ void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_model_sub3);
 
-void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
+static void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 4, 0));
@@ -186,7 +186,7 @@ void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_name_set);
 
-void staff_mv(void *arg0) {
+static void staff_mv(void *arg0) {
     staff_mv_jmp__243[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 

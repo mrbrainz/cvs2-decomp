@@ -11,8 +11,8 @@ extern struct {
     u16 timer;
 } SelectWork;
 extern void (*ratio_sel_sub_jp__69[])();
-void ratio_sel_sub(void *arg0);
-void ratio_sel_sub(void *arg0) {
+static void ratio_sel_sub(void *arg0);
+static void ratio_sel_sub(void *arg0) {
     s8 temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, s8 *, 0x548);

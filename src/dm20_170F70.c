@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 s32 Push_work();
-void dm20_01_work_die();
+static void dm20_01_work_die();
 
 s32 CheckDemoCut(s32 arg0);
 s32 CheckDemoCut(s32 arg0) {
@@ -54,7 +54,7 @@ s32 Dm20_01_set(void) {
     return 0;
 }
 
-void dm20_01_mes_init();
+static void dm20_01_mes_init();
 M2C_UNK dm20_01_cam_init();
 void dm20_01_init(void);
 void dm20_01_init(void) {
@@ -127,7 +127,7 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_init);
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_move);
 
 extern u8 dm20_01_mes_tbl[];
-void dm20_01_mes_init(PLW *wk) {
+static void dm20_01_mes_init(PLW *wk) {
     s32 var_v0;
 
     if (M2C_FIELD(Sys, s16 *, 0xE) == 1) {
@@ -185,13 +185,13 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_05);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_06);
 
-void dm20_01_work_die(PLW *wk) {
+static void dm20_01_work_die(PLW *wk) {
     Push_work();
 }
 
 typedef struct { f32 x, y, z; } DM20Vec;
-DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
-DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index) {
+static DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
+static DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index) {
     DM20Vec result;
     f32 divisor = count;
     f32 multiplier = index;
@@ -201,7 +201,7 @@ DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index) {
     return result;
 }
 
-f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y);
-f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y) {
+static f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y);
+static f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y) {
     return x + ((f32) b * ((y - x) / (f32) a));
 }

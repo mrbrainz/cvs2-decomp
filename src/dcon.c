@@ -110,8 +110,8 @@ void Set_DirectModemError(s32 arg0) {
     screen_fade_set(-0x01000000, 1, 0);
 }
 
-void Set_PPPModemError(s8 arg0);
-void Set_PPPModemError(s8 arg0) {
+static void Set_PPPModemError(s8 arg0);
+static void Set_PPPModemError(s8 arg0) {
     dcon_tk_w.a[4] = 4;
     dcon_tk_w.a[5] = 0;
     dcon_tk_w.a[24] = arg0;

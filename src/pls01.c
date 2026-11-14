@@ -22,7 +22,7 @@ void pls01_set(PLW *arg0, s32 arg1) {
 }
 
 
-void pls01_move(PLW *wk);
+static void pls01_move(PLW *wk);
 
 void free_set_00275780(void *arg0, s8 arg1) {
     void *temp_v0;
@@ -46,7 +46,7 @@ typedef struct {
     f32 x, y, z;
 } V3f_local;
 extern void (*pls01_jmp_tbl__51[])(PLW *, s8, PLW *, PLW *);
-void pls01_move(PLW *wk) {
+static void pls01_move(PLW *wk) {
     PLW *temp_a2;
     PLW *temp_a3;
     s8 temp_a1;

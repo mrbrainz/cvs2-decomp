@@ -210,7 +210,7 @@ void efct_char_set_00287440(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void pls24_move(void *arg0);
+static void pls24_move(void *arg0);
 s32 pls24_set();
 s32 pls24_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -229,7 +229,7 @@ s32 pls24_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pls24_jmp_tbl__126[2])();
-void pls24_move(void *arg0) {
+static void pls24_move(void *arg0) {
     void *temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, void **, 0x18);

@@ -4,7 +4,7 @@
 s32 Push_hitck();
 void pshl09_00_ers();
 
-void pshl09_00_move();
+static void pshl09_00_move();
 s32 pshl09_set();
 s32 pshl09_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -29,8 +29,8 @@ s32 pshl09_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pshl09_00_jmp_tbl__44[])();
-void pshl09_00_move();
-void pshl09_00_move(PLW *wk) {
+static void pshl09_00_move();
+static void pshl09_00_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

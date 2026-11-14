@@ -4,7 +4,7 @@
 typedef struct { f32 x, y, z; } V3f;
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void smoke23_move(PLW *wk);
+static void smoke23_move(PLW *wk);
 void efct23_smoke_set();
 void efct23_smoke_set(void *arg0) {
     PLW *temp_v0;
@@ -21,7 +21,7 @@ void efct23_smoke_set(void *arg0) {
 }
 
 extern void (*smoke23_jmp_tbl__105[])(PLW *);
-void smoke23_move(PLW *wk) {
+static void smoke23_move(PLW *wk) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     PLW *temp_v1;

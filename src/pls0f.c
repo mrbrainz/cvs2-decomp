@@ -28,7 +28,7 @@ void pls0f_set(void *arg0, s32 arg1) {
     }
 }
 
-void pls0f_fr4_move(PLW *wk);
+static void pls0f_fr4_move(PLW *wk);
 void free_set_00341BB0(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -48,7 +48,7 @@ typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 extern s16 scroll_work[];
 extern void (*pls0f_fr4_jmp_tbl__50[])();
-void pls0f_fr4_move(PLW *wk) {
+static void pls0f_fr4_move(PLW *wk) {
     s32 temp_a1_2;
     PLW *temp_a1;
 

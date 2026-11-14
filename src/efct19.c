@@ -6,7 +6,7 @@ void efct19_ers();
 void efct19_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct19_move(PLW *wk);
+static void efct19_move(PLW *wk);
 s32 efct19_set();
 s32 efct19_set(void *arg0) {
     PLW *temp_v0;
@@ -25,7 +25,7 @@ s32 efct19_set(void *arg0) {
 
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*efct19_jmp_tbl__44[])();
-void efct19_move(PLW *wk) {
+static void efct19_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -39,7 +39,7 @@ void efct19_move(PLW *wk) {
     }
 }
 
-void efct19_char_set(PLW *wk);
+static void efct19_char_set(PLW *wk);
 void efct19_int(PLW *wk);
 void efct19_int(PLW *wk) {
     PLW *temp_s0;
@@ -85,7 +85,7 @@ void efct19_ers(PLW *wk) {
     Push_work();
 }
 
-void efct19_char_set(PLW *wk) {
+static void efct19_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;

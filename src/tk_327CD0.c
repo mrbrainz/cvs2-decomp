@@ -33,8 +33,8 @@ void nfDisp(f32, f32, f32, void *);
 extern u8 anon_89_003DFCF8[];
 extern u8 anon_90_003DFD00[];
 extern f32 bar_str_pos[];
-void tk_bar_mv(PLW *wk);
-void tk_bar_mv(PLW *wk) {
+static void tk_bar_mv(PLW *wk);
+static void tk_bar_mv(PLW *wk) {
     char sp20[32];
     char sp40[32];
     f32 *temp_s0;
@@ -80,8 +80,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv3);
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv5);
 
-void tk_eff_mv4(void *arg0);
-void tk_eff_mv4(void *arg0) {
+static void tk_eff_mv4(void *arg0);
+static void tk_eff_mv4(void *arg0) {
     f32 temp_f0;
     s8 temp_a2;
     void *temp_a3;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void dm22_work_flash(void *arg0);
+static void dm22_work_flash(void *arg0);
 s32 Push_work();
 void dm22_work_mov01();
 
@@ -26,7 +26,7 @@ s32 Dm22_set(void) {
     return 0;
 }
 
-void dm22_mes_init();
+static void dm22_mes_init();
 void dm22_init(PLW *wk);
 void dm22_init(PLW *wk) {
     if (M2C_FIELD(Sys, s8 *, 0x177) != 0) {
@@ -114,8 +114,8 @@ INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_init);
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_move);
 
 extern u8 dm22_mes_tbl[];
-void dm22_mes_init();
-void dm22_mes_init(PLW *wk) {
+static void dm22_mes_init();
+static void dm22_mes_init(PLW *wk) {
     M2C_FIELD(Sys, s16 *, 0xE) = 0;
     M2C_FIELD(Sys, s16 *, 0xC) = (s16) *(s32 *)((((s32 *)dm22_mes_tbl)[M2C_FIELD(Sys, s16 *, 0x12)]) + (M2C_FIELD(Sys, s16 *, 0xE) * 4));
     nfInit(0);
@@ -131,8 +131,8 @@ extern u8 dm22_pos_tbl[];
 extern u8 dm22_scl_tbl[];
 extern u8 dm22_set_tbl[];
 extern u8 dm22_tbl[];
-void dm22_work_ini(PLW *wk);
-void dm22_work_ini(PLW *wk) {
+static void dm22_work_ini(PLW *wk);
+static void dm22_work_ini(PLW *wk) {
     void *temp_a3;
     void *temp_t0;
     void *temp_t3;
@@ -154,8 +154,8 @@ void dm22_work_ini(PLW *wk) {
 }
 
 extern void (*dm22_work_move_jp__179[2])();
-void dm22_work_move();
-void dm22_work_move(PLW *wk) {
+static void dm22_work_move();
+static void dm22_work_move(PLW *wk) {
     dm22_work_move_jp__179[wk->unk_004]();
 }
 
@@ -208,7 +208,7 @@ typedef struct {
     u8 pad2c[0x58];
     f32 f84;
 } Dm22FlashWork;
-void dm22_work_flash(void *arg0) {
+static void dm22_work_flash(void *arg0) {
     Dm22FlashWork *w = (Dm22FlashWork *)arg0;
     s32 half;
 
@@ -222,9 +222,9 @@ void dm22_work_flash(void *arg0) {
     w->f84 = 8.0f * (f32)(s8)(half % 2);
 }
 
-f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
-void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+static void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec3 { f32 x, y, z; } pos;
 
     pos.x = dm22_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
@@ -233,7 +233,7 @@ void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     *(struct vec3 *)arg0 = pos;
 }
 
-f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
+static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
     return arg0 + ((f32) arg3 * ((arg1 - arg0) / (f32) arg2));
 }
 
@@ -241,8 +241,8 @@ INCLUDE_ASM("asm/nonmatchings/dm22", st08_01_set);
 
 extern u8 model_work[];
 s32 fptodp(f32);
-void st08_01_move(void *arg0);
-void st08_01_move(void *arg0) {
+static void st08_01_move(void *arg0);
+static void st08_01_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
     struct { s8 p[0x34]; f32 v; } *fa_arg0_34;

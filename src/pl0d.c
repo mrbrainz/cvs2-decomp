@@ -272,22 +272,22 @@ void pl0d_jatck01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_jatck_set);
 
-s32 cmd_ashura_b_ck(PLW *arg0);
-s32 cmd_ashura_bf_ck(s32 arg0);
-s32 cmd_ashura_f_ck(s32 arg0);
-s32 cmd_ashura_ff_ck(s32 arg0);
-s32 cmd_f_hadou_ck(s32 arg0);
+static s32 cmd_ashura_b_ck(PLW *arg0);
+static s32 cmd_ashura_bf_ck(s32 arg0);
+static s32 cmd_ashura_f_ck(s32 arg0);
+static s32 cmd_ashura_ff_ck(s32 arg0);
+static s32 cmd_f_hadou_ck(s32 arg0);
 s32 cmd_gc0d_ck();
 s32 cmd_hadou_ck_001EF2C0(s32 arg0);
-s32 cmd_hyakki_ck(s32 arg0);
+static s32 cmd_hyakki_ck(s32 arg0);
 s32 cmd_provoke_ck_001EF520(s32);
 s32 cmd_reppa_ck_001EED60(s32 arg0);
 s32 cmd_senpu_ck_001EF3B0(s32 arg0);
 s32 cmd_sp_hadou_ck_001EECB0(s32 arg0);
-s32 cmd_sp_zanku_ck(s32);
+static s32 cmd_sp_zanku_ck(s32);
 s32 cmd_syoryu_ck_001EF100(s32 arg0);
-s32 cmd_syungoku_ck(s32 arg0);
-s32 cmd_tensin_ck(s32 arg0);
+static s32 cmd_syungoku_ck(s32 arg0);
+static s32 cmd_tensin_ck(s32 arg0);
 void pl0d_special_ck();
 void pl0d_special_ck(s32 arg0) {
     if ((cmd_syungoku_ck(arg0) == 0) && (cmd_sp_zanku_ck(arg0) == 0) && (cmd_sp_hadou_ck_001EECB0(arg0) == 0) && (cmd_reppa_ck_001EED60(arg0) == 0) && (cmd_ashura_f_ck(arg0) == 0) && (cmd_ashura_ff_ck(arg0) == 0) && (cmd_ashura_b_ck((PLW *) arg0) == 0) && (cmd_ashura_bf_ck(arg0) == 0) && (cmd_syoryu_ck_001EF100(arg0) == 0) && (cmd_hyakki_ck(arg0) == 0) && (cmd_f_hadou_ck(arg0) == 0) && (cmd_hadou_ck_001EF2C0(arg0) == 0) && (cmd_senpu_ck_001EF3B0(arg0) == 0) && (cmd_tensin_ck(arg0) == 0) && (cmd_provoke_ck_001EF520(arg0) == 0)) {
@@ -317,7 +317,7 @@ s32 cmd_gc0d_ck(s32 arg0) {
 s32 super3_ck(s32);
 void pl_com_all_clr(s32, s32);
 s32 pl_btn_ck(s32);
-s32 cmd_syungoku_ck(s32 arg0) {
+static s32 cmd_syungoku_ck(s32 arg0) {
     u8 temp_a1;
 
     if (btn_aa6cd_check(arg0, arg0 + 0x318) == 1) {
@@ -335,7 +335,7 @@ s32 cmd_syungoku_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sp_zanku_ck(s32 arg0) {
+static s32 cmd_sp_zanku_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x308);
@@ -388,7 +388,7 @@ s32 cmd_reppa_ck_001EED60(s32 arg0) {
     return 0;
 }
 
-s32 cmd_ashura_f_ck(s32 arg0) {
+static s32 cmd_ashura_f_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x300);
@@ -411,7 +411,7 @@ s32 cmd_ashura_f_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_ashura_ff_ck(s32 arg0) {
+static s32 cmd_ashura_ff_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x340;
@@ -435,7 +435,7 @@ block_pass:
     return 0;
 }
 
-s32 cmd_ashura_b_ck(PLW *arg0) {
+static s32 cmd_ashura_b_ck(PLW *arg0) {
     s32 temp_s1;
 
     temp_s1 = (s32) arg0 + 0x338;
@@ -458,7 +458,7 @@ s32 cmd_ashura_b_ck(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_ashura_bf_ck(s32 arg0) {
+static s32 cmd_ashura_bf_ck(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x348;
@@ -499,7 +499,7 @@ s32 cmd_syoryu_ck_001EF100(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hyakki_ck(s32 arg0) {
+static s32 cmd_hyakki_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x330);
@@ -515,7 +515,7 @@ s32 cmd_hyakki_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_f_hadou_ck(s32 arg0) {
+static s32 cmd_f_hadou_ck(s32 arg0) {
     s32 *command = (s32 *)(arg0 + 0x310);
 
     if (cmd_63214p_check((PLW *)arg0, command) == 1) {
@@ -588,7 +588,7 @@ s32 cmd_senpu_ck_001EF3B0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_tensin_ck(s32 arg0) {
+static s32 cmd_tensin_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x328);

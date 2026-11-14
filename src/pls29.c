@@ -10,7 +10,7 @@ void pls29_die();
 s32 Push_work();
 void pls29_ers();
 
-void pls29_move(void *arg0);
+static void pls29_move(void *arg0);
 s32 pls29_set();
 s32 pls29_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -56,7 +56,7 @@ s32 ef_delshl29_set(PLW *arg0) {
 }
 
 extern void (*pls29_jmp_tbl__50[])();
-void pls29_move(void *arg0) {
+static void pls29_move(void *arg0) {
     s8 temp_a1;
     void *temp_a2;
     void *temp_v1;
@@ -89,8 +89,8 @@ void type00_move_0028B280(PLW *wk) {
     type00_jmp_tbl__59[wk->unk_004](wk);
 }
 
-void pls29_char_set();
-void pls29_char_set(s32, s32);
+static void pls29_char_set();
+static void pls29_char_set(s32, s32);
 void type00_int_0028B300(PLW *wk);
 void type00_int_0028B300(PLW *wk) {
     PLW *temp_s0;
@@ -752,7 +752,7 @@ void pls29_ers(PLW *wk) {
     Push_work();
 }
 
-void pls29_char_set(s32 arg0, s32 arg1) {
+static void pls29_char_set(s32 arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), void **, 0xA0), void **, 0x14);

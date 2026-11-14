@@ -997,8 +997,8 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl0f_auto_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", auto_atck_set);
 
-void auto_atck_ck();
-void auto_atck_ck(void *arg0, void *arg1) {
+static void auto_atck_ck();
+static void auto_atck_ck(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u8 *, 0x1F8) = (u8) M2C_FIELD(arg1, u8 *, 0x1F8);
     M2C_FIELD(arg0, u8 *, 0x1F9) = (u8) M2C_FIELD(arg1, u8 *, 0x1F9);
     M2C_FIELD(arg0, u8 *, 0x142) = (u8) M2C_FIELD(arg1, u8 *, 0x142);

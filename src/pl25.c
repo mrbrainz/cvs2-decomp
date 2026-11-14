@@ -339,14 +339,14 @@ void pl25_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_break_ck(s32 arg0);
-s32 cmd_cross_ck(s32 arg0);
+static s32 cmd_break_ck(s32 arg0);
+static s32 cmd_cross_ck(s32 arg0);
 s32 cmd_gc25_ck();
 s32 cmd_kick_ck(s32);
 s32 cmd_provoke_ck_002414D0(s32);
-s32 cmd_sp_cross_ck(s32);
+static s32 cmd_sp_cross_ck(s32);
 s32 cmd_sp_kick_ck_00240D90(s32 arg0);
-s32 cmd_sp_three_ck(s32 arg0);
+static s32 cmd_sp_three_ck(s32 arg0);
 s32 cmd_sp_upper_ck_00240E80(s32 arg0);
 s32 cmd_upper_ck_00240FE0(PLW *arg0);
 void pl25_special_ck();
@@ -359,7 +359,7 @@ void pl25_special_ck(s32 arg0) {
 s32 cmd_6321463214k_check(s32, s32);
 s32 super3_ck(s32);
 void pl_com_all_clr(s32, s32);
-s32 cmd_sp_three_ck(s32 arg0) {
+static s32 cmd_sp_three_ck(s32 arg0) {
     u8 temp_a1;
 
     if (cmd_6321463214k_check(arg0, arg0 + 0x2F8) == 1) {
@@ -427,7 +427,7 @@ s32 cmd_sp_upper_ck_00240E80(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sp_cross_ck(s32 arg0) {
+static s32 cmd_sp_cross_ck(s32 arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) (arg0 + 0x2E8);
@@ -462,7 +462,7 @@ s32 cmd_upper_ck_00240FE0(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_cross_ck(s32 arg0) {
+static s32 cmd_cross_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;
@@ -489,7 +489,7 @@ s32 cmd_cross_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_break_ck(s32 arg0) {
+static s32 cmd_break_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);

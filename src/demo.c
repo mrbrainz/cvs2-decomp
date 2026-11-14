@@ -6,7 +6,7 @@ void ngp_check();
 void demo_pal();
 void demo_flush();
 void demo_acc();
-void demo_spr_work_move();
+static void demo_spr_work_move();
 s32 AdDemoMain();
 void demo_demo();
 void demo_credit_disp();
@@ -156,7 +156,7 @@ void demo_adx(void) {
     demo_adx_jmp__124[Sys->unk_000[2]]();
 }
 
-void demo_spr_work_pull(s16 arg0);
+static void demo_spr_work_pull(s16 arg0);
 void demo_adx00();
 void demo_adx00(void) {
     Sys->unk_000[2] += 1;
@@ -273,7 +273,7 @@ void demo_wait01(void) {
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_wait02);
 
-void demo_spr_work_pull(s16 arg0) {
+static void demo_spr_work_pull(s16 arg0) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 5, 1));
@@ -288,7 +288,7 @@ void demo_spr_work_pull(s16 arg0) {
     }
 }
 
-void demo_spr_work_move(void) {
+static void demo_spr_work_move(void) {
 
 }
 

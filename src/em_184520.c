@@ -1,19 +1,19 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void taiki_reset(void *arg0);
-void yoke_reset(PLW *wk);
-void em_read(PLW *wk);
+static void taiki_reset(void *arg0);
+static void yoke_reset(PLW *wk);
+static void em_read(PLW *wk);
 static void a0_work_calc(s32 n);
-void sw_end_seek();
-void sw_case_seek();
+static void sw_end_seek();
+static void sw_case_seek();
 void em_read61();
 extern void (*em_read_tbl__1649[])();
-void em_move();
-void em_move_exit();
-void em_yoke_set();
+static void em_move();
+static void em_move_exit();
+static void em_yoke_set();
 void em_eye_set();
-void param3_read();
+static void param3_read();
 void param2_read();
 void param1_read();
 void no_read();
@@ -33,7 +33,7 @@ void em_move05();
 extern u16 a0_cnt;
 extern u16 a0_cnt2;
 extern s16 a0_rem;
-void a0_work_clear();
+static void a0_work_clear();
 
 extern void (*enemy_read_tbl__38[])();
 void enemy_read();
@@ -82,8 +82,8 @@ void em_taiki(PLW *wk) {
 
 extern s32 a0;
 static u16 a0_read(s16 n);
-void taiki_reset(void *arg0);
-void taiki_reset(void *arg0) {
+static void taiki_reset(void *arg0);
+static void taiki_reset(void *arg0) {
     s32 temp_v0;
     s32 temp_v1;
 
@@ -168,9 +168,9 @@ static u16 a0_read(s16 n);
 static u16 a0_read(s16 n);
 static u16 a0_read(s16 n);
 static u16 a0_read(s16 n);
-s32 a0_adrs_ret();
-void yoke_reset(PLW *wk);
-void yoke_reset(PLW *wk) {
+static s32 a0_adrs_ret();
+static void yoke_reset(PLW *wk);
+static void yoke_reset(PLW *wk) {
     u8 *base = (u8 *)wk;
     u8 *cd = *(u8 **)(base + 0x3B0);
     u8 *tab;
@@ -197,8 +197,8 @@ void yoke_reset(PLW *wk) {
     *(u8 *)(base + 0x4B2) = 0;
 }
 
-void em_read(PLW *wk);
-void eye_reset(PLW *wk);
+static void em_read(PLW *wk);
+static void eye_reset(PLW *wk);
 void em_eye(PLW *wk);
 void em_eye(PLW *wk) {
     u8 temp_a0;
@@ -234,7 +234,7 @@ void em_eye(PLW *wk) {
 
 extern s32 a0;
 
-void eye_reset(PLW *wk) {
+static void eye_reset(PLW *wk) {
     s32 *temp_a0;
     u8 *temp_a1;
 
@@ -257,7 +257,7 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye_ck);
 
 s32 eye_routine_ck();
 
-s32 eye_dist_ck(void *arg0) {
+static s32 eye_dist_ck(void *arg0) {
     void *temp_s0;
 
     temp_s0 = M2C_FIELD(arg0, void **, 0x3B0);
@@ -310,11 +310,11 @@ static u16 a0_read(s16 n) {
 #include "common.h"
 #include "plw.h"
 void em_reada1(PLW *wk);
-void em_read_sub(PLW *wk);
+static void em_read_sub(PLW *wk);
 extern s32 a0;
 extern u16 a0_cnt2;
 
-s32 a0_adrs_ret(void) {
+static s32 a0_adrs_ret(void) {
     return a0 + (a0_cnt2 * 2);
 }
 
@@ -324,16 +324,16 @@ static void a0_work_calc(s32 n) {
     a0_rem = a0_cnt % 2;
 }
 
-void a0_work_clear() {
+static void a0_work_clear() {
     a0_rem = 0;
     a0_cnt2 = 0;
     a0_cnt = 0;
 }
 
-void next_read_sub();
+static void next_read_sub();
 extern s32 a0;
 
-void em_read(PLW *wk) {
+static void em_read(PLW *wk) {
     struct { s8 p[0x498]; s16 v; } *fa_wk_498;
     struct { s8 p[0x4b4]; s32 v; } *fa_wk_4B4;
     struct { s8 p[0x4b8]; s32 v; } *fa_wk_4B8;
@@ -376,9 +376,9 @@ void em_read(PLW *wk) {
     }
 }
 
-void next_read_sub();
-void next_read();
-void next_read(PLW *wk) {
+static void next_read_sub();
+static void next_read();
+static void next_read(PLW *wk) {
     struct { s8 p[0x498]; s16 v; } *fa_wk_498;
     struct { s8 p[0x4c4]; s32 v; } *fa_wk_4C4;
     fa_wk_4C4 = (void *)wk;
@@ -395,8 +395,8 @@ void next_read(PLW *wk) {
 }
 
 extern void (*next_read_tbl__303[])();
-void next_read_sub();
-void next_read_sub(PLW *wk) {
+static void next_read_sub();
+static void next_read_sub(PLW *wk) {
     next_read_tbl__303[(u8) wk->unk_495[3]]();
 }
 
@@ -431,12 +431,12 @@ void next_read2(PLW *wk) {
     next_read0(wk);
 }
 
-void error_to_taiki(void *arg0, s8 arg1);
-void error_to_taiki(void *arg0, s8 arg1);
-void error_to_taiki(void *arg0, s8 arg1);
+static void error_to_taiki(void *arg0, s8 arg1);
+static void error_to_taiki(void *arg0, s8 arg1);
+static void error_to_taiki(void *arg0, s8 arg1);
 extern u8 em_err_w2[4];
 extern void (*em_read_tbl__334[])();
-void em_read_sub(PLW *wk) {
+static void em_read_sub(PLW *wk) {
     u16 temp_s0;
 
     temp_s0 = (s32) M2C_FIELD(wk, u16 *, 0x498) >> 8;
@@ -571,7 +571,7 @@ void read06(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read07);
 
-void hansya_set();
+static void hansya_set();
 void read0b();
 void read08(PLW *wk) {
     if ((u8) wk->unk_3D7[0xBD] != 0) {
@@ -999,7 +999,7 @@ block_6:
     next_read(wk);
 }
 
-s32 em_special_ck();
+static s32 em_special_ck();
 void em_read4(PLW *arg0);
 void em_read4(PLW *arg0) {
     s32 uninit_v0;
@@ -1536,7 +1536,7 @@ void em_read6_dm(PLW *wk) {
     em_read61(wk);
 }
 
-void if_read_sub(PLW *wk);
+static void if_read_sub(PLW *wk);
 extern u8 d6_w;
 void em_read61(void *arg0) {
     d6_w = M2C_FIELD(arg0, u8 *, 0x4A5);
@@ -1551,7 +1551,7 @@ void em_read62(PLW *wk) {
 }
 
 extern void (*em_if_read_tbl__1039[])();
-void if_read_sub(PLW *wk) {
+static void if_read_sub(PLW *wk) {
     u16 uninit_a2;
     s32 temp_v1;
 
@@ -2211,22 +2211,22 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_readb);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_readc);
 
-void sw_read_sub(PLW *wk);
-void sw_case_seek(void *arg0) {
+static void sw_read_sub(PLW *wk);
+static void sw_case_seek(void *arg0) {
     d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
     sw_read_sub((PLW *)arg0);
     next_read((PLW *)arg0);
 }
 
-void es_read_sub(PLW *wk);
-void sw_end_seek(void *arg0) {
+static void es_read_sub(PLW *wk);
+static void sw_end_seek(void *arg0) {
     d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
     es_read_sub((PLW *)arg0);
     next_read((PLW *)arg0);
 }
 
 extern void (*sw_read_tbl__1483[])();
-void sw_read_sub(PLW *wk) {
+static void sw_read_sub(PLW *wk) {
     s16 value;
     value = a0_read(1);
     a0_work_calc(1);
@@ -2351,7 +2351,7 @@ void sw_read9(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/em_184520", sw_reada);
 
 extern void (*es_read_tbl__1571[])();
-void es_read_sub(PLW *wk) {
+static void es_read_sub(PLW *wk) {
     s16 value;
     value = a0_read(1);
     a0_work_calc(1);
@@ -2475,7 +2475,7 @@ void es_read9(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", es_reada);
 
-void em_move(PLW *wk) {
+static void em_move(PLW *wk) {
     em_read_tbl__1649[(u8) wk->unk_492]();
 }
 
@@ -2693,7 +2693,7 @@ void em_move1(PLW *wk) {
     em_move1_tbl__1790[(u8) wk->unk_493]();
 }
 
-s32 walk_stop_check(PLW *wk) {
+static s32 walk_stop_check(PLW *wk) {
     s8 d = wk->dir;
     if ((d == 0 && wk->unk_022 == 0 && (u8) wk->unk_1E0 == 1) ||
         (d != 0 && wk->unk_022 == 0 && (u8) wk->unk_1E0 == 2) ||
@@ -3044,7 +3044,7 @@ void em_move7(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_supercom_ck);
 
-void em_move_exit(PLW *wk) {
+static void em_move_exit(PLW *wk) {
     wk->unk_491 = 0;
     wk->unk_492 = 0;
     wk->unk_493 = 0;
@@ -3052,7 +3052,7 @@ void em_move_exit(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_yoke_ck);
 
-void em_yoke_set(PLW *wk) {
+static void em_yoke_set(PLW *wk) {
     wk->unk_494 = 2;
     wk->unk_490 = 0;
     wk->unk_491 = 0;
@@ -3069,8 +3069,8 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", atck_dist_calc);
 
 extern s16 em_hansya__2098[];
 extern s16 em_nando_adj__2097[];
-void hansya_set(PLW *wk);
-void hansya_set(PLW *wk) {
+static void hansya_set(PLW *wk);
+static void hansya_set(PLW *wk) {
     struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA = (void *)wk;
 
     fa_wk_4AA->v = em_hansya__2098[wk->unk_1DD];
@@ -3081,8 +3081,8 @@ void hansya_set(PLW *wk) {
 }
 
 s32 em_catch_ck();
-s32 em_catch_ck2();
-s32 em_catch_ck2(void *arg0) {
+static s32 em_catch_ck2();
+static s32 em_catch_ck2(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x3B0), u8 *, 0x190) != 0) {
         return 0;
     }
@@ -3122,13 +3122,13 @@ block_4:
 }
 
 extern s32 (*em_sp_ck_jmp[])();
-s32 em_special_ck(PLW *wk) {
+static s32 em_special_ck(PLW *wk) {
     return em_sp_ck_jmp[wk->unk_001]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_atck_read);
 
-void param3_read(PLW *wk) {
+static void param3_read(PLW *wk) {
     a0_work_calc(6);
 }
 
@@ -3237,7 +3237,7 @@ void em_init_yu(PLW *wk) {
     em_err_w[1] = 0;
 }
 
-void error_to_taiki(void *arg0, s8 arg1) {
+static void error_to_taiki(void *arg0, s8 arg1) {
     em_err_w[M2C_FIELD(arg0, s8 *, 0x548)] = arg1;
     taiki_reset(arg0);
     M2C_FIELD(arg0, s32 *, 0x4C4) = (s32) M2C_FIELD(arg0, s32 *, 0x4B4);

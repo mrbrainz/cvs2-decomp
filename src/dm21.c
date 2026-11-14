@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void dm21_mes_move(void);
+static void dm21_mes_move(void);
 extern struct { s16 timer; s8 pad[4]; s8 fade; s8 voice; } dm21_cam_tbl[];
 s32 Push_work();
 void dm21_work_mov01();
@@ -20,7 +20,7 @@ s32 Dm21_set(void) {
     return 0;
 }
 
-void dm21_mes_init();
+static void dm21_mes_init();
 void dm21_init(PLW *wk);
 void dm21_init(PLW *wk) {
     s16 temp_a0;
@@ -128,15 +128,15 @@ INCLUDE_ASM("asm/nonmatchings/dm21", dm21_cam_init);
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_cam_move);
 
 extern struct dm21_entry { s16 delay; u8 code; s8 flag; } dm21_mes_tbl[];
-void dm21_mes_init();
-void dm21_mes_init(PLW *wk) {
+static void dm21_mes_init();
+static void dm21_mes_init(PLW *wk) {
     M2C_FIELD(Sys, s16 *, 0xE) = 0;
     M2C_FIELD(Sys, s16 *, 0xC) = (s16) (((s32 *)dm21_mes_tbl)[M2C_FIELD(Sys, s16 *, 0xE)]);
     nfInit(0);
 }
 
 M2C_UNK dm_mes_put00(s64, M2C_UNK, M2C_UNK);
-void dm21_mes_move(void) {
+static void dm21_mes_move(void) {
     s16 temp_v1;
     s32 temp_a0;
 
@@ -160,8 +160,8 @@ extern u8 model_work[];
 extern u8 dm21_pos_tbl[];
 extern u8 dm21_set_tbl[];
 extern u8 dm21_tbl[];
-void dm21_work_ini(PLW *wk);
-void dm21_work_ini(PLW *wk) {
+static void dm21_work_ini(PLW *wk);
+static void dm21_work_ini(PLW *wk) {
     void *temp_a2;
     void *temp_t1;
     void *temp_t2;
@@ -180,8 +180,8 @@ void dm21_work_ini(PLW *wk) {
 }
 
 extern void (*dm21_work_move_jp__156[2])();
-void dm21_work_move();
-void dm21_work_move(PLW *wk) {
+static void dm21_work_move();
+static void dm21_work_move(PLW *wk) {
     dm21_work_move_jp__156[wk->unk_004]();
 }
 
@@ -217,8 +217,8 @@ void dm21_work_mov01(PLW *wk) {
 }
 
 typedef struct { f32 x, y, z; } DM20Vec;
-DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
-DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index) {
+static DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
+static DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index) {
     DM20Vec result;
     f32 divisor = count;
     f32 multiplier = index;

@@ -3,8 +3,8 @@
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
-void free_set();
-void efct_set();
+static void free_set();
+static void efct_set();
 void efct_ers();
 void efct_die();
 
@@ -63,8 +63,8 @@ void efct2c_set(PLW *wk) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void free_move(PLW *wk);
-void free_set(void *arg0) {
+static void free_move(PLW *wk);
+static void free_set(void *arg0) {
     void *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
@@ -79,8 +79,8 @@ void free_set(void *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct_move(PLW *wk);
-void efct_set(void *arg0) {
+static void efct_move(PLW *wk);
+static void efct_set(void *arg0) {
     void *temp_v0;
 
     temp_v0 = Pull_work(0, 0, 0);
@@ -95,7 +95,7 @@ void efct_set(void *arg0) {
 }
 
 extern void (*free_jmp_tbl__90[])();
-void free_move(PLW *wk) {
+static void free_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -110,7 +110,7 @@ void free_move(PLW *wk) {
 }
 
 extern void (*efct_jmp_tbl__97[])();
-void efct_move(PLW *wk) {
+static void efct_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -124,7 +124,7 @@ void efct_move(PLW *wk) {
     }
 }
 
-void free_char_set(PLW *wk);
+static void free_char_set(PLW *wk);
 void free_int(PLW *wk);
 void free_int(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;
@@ -147,7 +147,7 @@ void free_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-void efct_char_set(PLW *wk);
+static void efct_char_set(PLW *wk);
 void efct_int(PLW *wk);
 void efct_int(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;
@@ -209,7 +209,7 @@ void efct_ers(PLW *wk) {
     Push_work();
 }
 
-void free_char_set(PLW *wk) {
+static void free_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;
@@ -234,7 +234,7 @@ void free_char_set(PLW *wk) {
     }
 }
 
-void efct_char_set(PLW *wk) {
+static void efct_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;

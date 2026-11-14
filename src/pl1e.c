@@ -347,17 +347,17 @@ void pl1e_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc1e_ck();
-s32 com_amube(s32 arg0);
-s32 com_annu(s32 arg0);
-s32 com_ererusi(PLW *arg0);
-s32 com_eye(PLW *arg0);
-s32 com_heal(s32 arg0);
-s32 com_iru(PLW *arg0);
-s32 com_kamui(PLW *arg0);
+static s32 com_amube(s32 arg0);
+static s32 com_annu(s32 arg0);
+static s32 com_ererusi(PLW *arg0);
+static s32 com_eye(PLW *arg0);
+static s32 com_heal(s32 arg0);
+static s32 com_iru(PLW *arg0);
+static s32 com_kamui(PLW *arg0);
 M2C_UNK com_provoke_0022B620(s32);
-s32 com_rera(s32 arg0);
-s32 com_rimuse(s32 arg0);
-s32 com_tukamaru(s32 arg0);
+static s32 com_rera(s32 arg0);
+static s32 com_rimuse(s32 arg0);
+static s32 com_tukamaru(s32 arg0);
 void pl1e_special_ck();
 void pl1e_special_ck(s32 arg0) {
     if ((com_iru((PLW *) arg0) == 0) && (com_ererusi((PLW *) arg0) == 0) && (com_heal(arg0) == 0) && (com_amube(arg0) == 0) && (com_rimuse(arg0) == 0) && (com_annu(arg0) == 0) && (com_rera(arg0) == 0) && (com_tukamaru(arg0) == 0) && (com_kamui((PLW *) arg0) == 0) && (com_eye((PLW *) arg0) == 0) && (cmd_gc1e_ck(arg0) == 0)) {
@@ -367,7 +367,7 @@ void pl1e_special_ck(s32 arg0) {
 
 s32 super3_ck(s32);
 s32 cmd_236236k_check(s32, s32);
-s32 com_heal(s32 arg0) {
+static s32 com_heal(s32 arg0) {
     u8 temp_a1;
 
     if (cmd_236236k_check(arg0, arg0 + 0x2D0) == 1) {
@@ -386,7 +386,7 @@ s32 com_heal(s32 arg0) {
     return 0;
 }
 
-s32 com_iru(PLW *arg0) {
+static s32 com_iru(PLW *arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) ((u8 *)arg0 + 0x308);
@@ -409,7 +409,7 @@ s32 com_iru(PLW *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32, u8);
-s32 com_ererusi(PLW *arg0) {
+static s32 com_ererusi(PLW *arg0) {
     s32 *cmd = (s32 *)((u8 *)arg0 + 0x318);
 
     if (cmd_6321463214k_check(arg0, cmd) == 1) {
@@ -432,7 +432,7 @@ s32 com_ererusi(PLW *arg0) {
     return 0;
 }
 
-s32 com_amube(s32 arg0) {
+static s32 com_amube(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2D8;
@@ -452,7 +452,7 @@ block_pass:
     return 0;
 }
 
-s32 com_annu(s32 arg0) {
+static s32 com_annu(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C8;
@@ -469,7 +469,7 @@ s32 com_annu(s32 arg0) {
     return 0;
 }
 
-s32 com_rimuse(s32 arg0) {
+static s32 com_rimuse(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x310);
@@ -485,7 +485,7 @@ s32 com_rimuse(s32 arg0) {
     return 0;
 }
 
-s32 com_rera(s32 arg0) {
+static s32 com_rera(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -501,7 +501,7 @@ s32 com_rera(s32 arg0) {
     return 0;
 }
 
-s32 com_tukamaru(s32 arg0) {
+static s32 com_tukamaru(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F0;
@@ -523,7 +523,7 @@ block_pass:
     return 0;
 }
 
-s32 com_kamui(PLW *arg0) {
+static s32 com_kamui(PLW *arg0) {
     s32 uninit_v0;
     s32 temp_s0;
 
@@ -549,7 +549,7 @@ end:
     return 0;
 }
 
-s32 com_eye(PLW *arg0) {
+static s32 com_eye(PLW *arg0) {
     s32 uninit_v0;
     s32 temp_s0;
 
@@ -1158,7 +1158,7 @@ void pl1e_spa0(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x2A);
 }
 
-void pl1e_rate_move(PLW *wk);
+static void pl1e_rate_move(PLW *wk);
 void pl1e_spa1(PLW *wk);
 void pl1e_spa1(PLW *wk) {
     s8 temp_v1;
@@ -1202,7 +1202,7 @@ void pl1e_spa2(PLW *wk) {
     pl1e_rate_move(wk);
 }
 
-void pl1e_rate_move(PLW *wk) {
+static void pl1e_rate_move(PLW *wk) {
     s8 temp_a1 = wk->frm_02;
 
     if (temp_a1 != 0) {

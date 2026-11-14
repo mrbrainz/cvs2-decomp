@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-void pit00_mv(void *);
+static void pit00_mv(void *);
 void Pit00_set(void);
 void Pit00_set(void) {
     s32 n;
@@ -23,8 +23,8 @@ void Pit00_set(void) {
 
 extern u8 model_work[];
 extern u8 model_no__54[6];
-void pit00_mv(void *arg0);
-void pit00_mv(void *arg0) {
+static void pit00_mv(void *arg0);
+static void pit00_mv(void *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x38]; s32 v; } *fa_arg0_38;
     struct { s8 p[0x88]; s16 v; } *fa_arg0_88;

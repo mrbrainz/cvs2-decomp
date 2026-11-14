@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 extern void (*bt_mode_move_jp__156[])();
-void bt_mode_move();
+static void bt_mode_move();
 #include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/bt", button_config_move);
@@ -12,7 +12,7 @@ INCLUDE_ASM("asm/nonmatchings/bt", button_conf_pad_check);
 
 INCLUDE_ASM("asm/nonmatchings/bt", restore_button_config);
 
-void bt_mode_move(void *arg0) {
+static void bt_mode_move(void *arg0) {
     bt_mode_move_jp__156[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 

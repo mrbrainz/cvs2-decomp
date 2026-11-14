@@ -441,10 +441,10 @@ void pl21_jatck_set(PLW *wk) {
     pl_atck_nml((s32) wk, 0x1D);
 }
 
-s32 cmd_bgoro_ck(s32 arg0);
-s32 cmd_burai_ck(s32 arg0);
-s32 cmd_densetu_ck(PLW *arg0);
-s32 cmd_fgoro_ck(s32 arg0);
+static s32 cmd_bgoro_ck(s32 arg0);
+static s32 cmd_burai_ck(s32 arg0);
+static s32 cmd_densetu_ck(PLW *arg0);
+static s32 cmd_fgoro_ck(s32 arg0);
 s32 cmd_gc21_ck();
 s32 cmd_hadou_ck_00233EF0(s32 arg0);
 s32 cmd_provoke_ck_00234150(s32 arg0);
@@ -516,7 +516,7 @@ s32 cmd_gc21_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_burai_ck(s32 arg0) {
+static s32 cmd_burai_ck(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2F8;
 
     if (cmd_214214k_check(arg0, temp_s0) == 1) {
@@ -593,7 +593,7 @@ s32 cmd_senpu_ck_00233F90(s32 arg0) {
     return 0;
 }
 
-s32 cmd_fgoro_ck(s32 arg0) {
+static s32 cmd_fgoro_ck(s32 arg0) {
     if (cmd_236s_check(arg0, arg0 + 0x300) == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -606,7 +606,7 @@ s32 cmd_fgoro_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_bgoro_ck(s32 arg0) {
+static s32 cmd_bgoro_ck(s32 arg0) {
     if (cmd_214s_check(arg0, arg0 + 0x308) == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -639,7 +639,7 @@ s32 cmd_provoke_ck_00234150(s32 arg0) {
     return 0;
 }
 
-s32 cmd_densetu_ck(PLW *arg0) {
+static s32 cmd_densetu_ck(PLW *arg0) {
     if (cmd_236236s_check(arg0, (u8 *)arg0 + 0x318) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);

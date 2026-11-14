@@ -14,7 +14,7 @@ void type00_move_0029C060();
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
 
-void pshl02_move();
+static void pshl02_move();
 s32 pshl02_set();
 s32 pshl02_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -41,8 +41,8 @@ s32 pshl02_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pshl02_move_jmp_tbl__44[2])();
-void pshl02_move();
-void pshl02_move(void *arg0) {
+static void pshl02_move();
+static void pshl02_move(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
         Push_hitck();
         return;

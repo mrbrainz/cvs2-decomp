@@ -2,7 +2,7 @@
 #include "plw.h"
 void vs16_appear0();
 void pl29_win0();
-void pl29_sp6_key_ck();
+static void pl29_sp6_key_ck();
 extern void (*pl29_sp0_tbl__552[])();
 void pl29_sp0();
 s32 lk_sp_ck_0024C520();
@@ -553,18 +553,18 @@ void pl29_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_crack_ck(s32 arg0);
+static s32 cmd_crack_ck(s32 arg0);
 s32 cmd_gc29_ck();
-s32 cmd_hard_ck(s32 arg0);
+static s32 cmd_hard_ck(s32 arg0);
 s32 cmd_provoke_ck_0024C920(s32);
-s32 cmd_rage_ck(s32 arg0);
+static s32 cmd_rage_ck(s32 arg0);
 s32 cmd_reppu_ck_0024C5F0(s32 arg0);
 s32 cmd_sinku_ck(s32);
-s32 cmd_sp_rage_ck(PLW *arg0);
-s32 cmd_sp_rave_ck(s32 arg0);
+static s32 cmd_sp_rage_ck(PLW *arg0);
+static s32 cmd_sp_rave_ck(s32 arg0);
 s32 cmd_sp_rave_ck2(s32);
-s32 cmd_sp_shine_ck(s32 arg0);
-s32 cmd_tackle_ck(s32 arg0);
+static s32 cmd_sp_shine_ck(s32 arg0);
+static s32 cmd_tackle_ck(s32 arg0);
 void pl29_special_ck();
 void pl29_special_ck(s32 arg0) {
     if ((cmd_sp_rage_ck((PLW *) arg0) == 0) && (cmd_sp_shine_ck(arg0) == 0) && (cmd_sp_rave_ck(arg0) == 0) && (cmd_sp_rave_ck2(arg0) == 0) && (cmd_sinku_ck(arg0) == 0) && (cmd_tackle_ck(arg0) == 0) && (cmd_rage_ck(arg0) == 0) && (cmd_reppu_ck_0024C5F0(arg0) == 0) && (cmd_hard_ck(arg0) == 0) && (cmd_crack_ck(arg0) == 0) && (cmd_provoke_ck_0024C920(arg0) == 0)) {
@@ -572,7 +572,7 @@ void pl29_special_ck(s32 arg0) {
     }
 }
 
-s32 cmd_sp_rage_ck(PLW *arg0) {
+static s32 cmd_sp_rage_ck(PLW *arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) ((u8 *)arg0 + 0x2F0);
@@ -597,7 +597,7 @@ end:
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_sp_shine_ck(s32 arg0) {
+static s32 cmd_sp_shine_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F8;
@@ -616,7 +616,7 @@ s32 cmd_sp_shine_ck(s32 arg0) {
 
 s32 super3_ck(s32);
 void pl_com_all_clr(s32, s32);
-s32 cmd_sp_rave_ck(s32 arg0) {
+static s32 cmd_sp_rave_ck(s32 arg0) {
     u8 temp_a1;
 
     if (cmd_632146k_check(arg0, arg0 + 0x300) == 1) {
@@ -644,7 +644,7 @@ s32 hp_sp_ck_0024C540(void *arg0) {
     return !(M2C_FIELD(arg0, u16 *, 0x4FE) & 0x400) ? 0 : 1;
 }
 
-s32 cmd_rage_ck(s32 arg0) {
+static s32 cmd_rage_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -681,7 +681,7 @@ block_pass:
     return 0;
 }
 
-s32 cmd_tackle_ck(s32 arg0) {
+static s32 cmd_tackle_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C8;
@@ -697,7 +697,7 @@ s32 cmd_tackle_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hard_ck(s32 arg0) {
+static s32 cmd_hard_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -715,7 +715,7 @@ s32 cmd_hard_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl29", cmd_sinku_ck);
 
-s32 cmd_crack_ck(s32 arg0) {
+static s32 cmd_crack_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E8;
@@ -1250,7 +1250,7 @@ void pl29_sp41(PLW *arg0) {
 }
 
 s32 pl29_sp4_key_ck2();
-s32 pl29_sp4_key_ck();
+static s32 pl29_sp4_key_ck();
 void pl29_sp42(PLW *arg0);
 void pl29_sp42(PLW *arg0) {
     s16 temp_v0;
@@ -1386,7 +1386,7 @@ void pl29_sp46(PLW *wk) {
 }
 
 s32 cmd_PPP_check();
-s32 pl29_sp4_key_ck(void) {
+static s32 pl29_sp4_key_ck(void) {
     return cmd_PPP_check() == 1;
 }
 
@@ -1606,7 +1606,7 @@ void pl29_sp65(PLW *arg0) {
     }
 }
 
-void pl29_sp6_key_ck(PLW *wk) {
+static void pl29_sp6_key_ck(PLW *wk) {
     if (!(wk->lever_act & 0x700)) {
         wk->timer = 0;
     }

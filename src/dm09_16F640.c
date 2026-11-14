@@ -10,8 +10,8 @@ void dm09_02_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0000);
 
-void scale_z_move00(void *arg0);
-void scale_z_move00(void *arg0) {
+static void scale_z_move00(void *arg0);
+static void scale_z_move00(void *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x78]; f32 v; } *fa_arg0_78;
     struct { s8 p[0x84]; f32 v; } *fa_arg0_84;

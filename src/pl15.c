@@ -188,7 +188,7 @@ void pl15_nml_k00(void *arg0, M2C_UNK arg1) {
     pl_atck_nml(arg0, var_a1);
 }
 
-void pl15_to_ura();
+static void pl15_to_ura();
 void pl15_nml_k02();
 void pl15_nml_k02(PLW *wk) {
     u8 temp_v1;
@@ -306,16 +306,16 @@ void pl15_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc15_ck();
-s32 cmd_haki_ck(s32 arg0);
-s32 cmd_hangetu_ck(s32 arg0);
-s32 cmd_hien_ck(s32 arg0);
-s32 cmd_hisyo_ck(s32 arg0);
-s32 cmd_hiten_ck(s32 arg0);
+static s32 cmd_haki_ck(s32 arg0);
+static s32 cmd_hangetu_ck(s32 arg0);
+static s32 cmd_hien_ck(s32 arg0);
+static s32 cmd_hisyo_ck(s32 arg0);
+static s32 cmd_hiten_ck(s32 arg0);
 s32 cmd_houou_ck(s32);
-s32 cmd_kuusa_ck(s32 arg0);
+static s32 cmd_kuusa_ck(s32 arg0);
 s32 cmd_provoke_ck_0020B570(s32);
-s32 cmd_ryusei_ck(s32 arg0);
-s32 cmd_tenbu_ck(PLW *arg0);
+static s32 cmd_ryusei_ck(s32 arg0);
+static s32 cmd_tenbu_ck(PLW *arg0);
 void pl15_special_ck();
 void pl15_special_ck(s32 arg0) {
     if ((cmd_tenbu_ck((PLW *) arg0) == 0) && (cmd_houou_ck(arg0) == 0) && (cmd_hiten_ck(arg0) == 0) && (cmd_hangetu_ck(arg0) == 0) && (cmd_hisyo_ck(arg0) == 0) && (cmd_ryusei_ck(arg0) == 0) && (cmd_hien_ck(arg0) == 0) && (cmd_kuusa_ck(arg0) == 0) && (cmd_haki_ck(arg0) == 0) && (cmd_provoke_ck_0020B570(arg0) == 0)) {
@@ -374,7 +374,7 @@ s32 em15_special_ck(void *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_tenbu_ck(PLW *arg0) {
+static s32 cmd_tenbu_ck(PLW *arg0) {
     s32 temp_v0;
     s32 temp_s0;
 
@@ -398,7 +398,7 @@ s32 cmd_tenbu_ck(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_hiten_ck(s32 arg0) {
+static s32 cmd_hiten_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x310;
@@ -418,7 +418,7 @@ s32 cmd_hiten_ck(s32 arg0) {
 INCLUDE_ASM("asm/nonmatchings/pl15", cmd_houou_ck);
 
 M2C_UNK pl_special_set(PLW *);
-s32 cmd_kuusa_ck(s32 arg0) {
+static s32 cmd_kuusa_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F0);
@@ -435,7 +435,7 @@ s32 cmd_kuusa_ck(s32 arg0) {
 }
 
 void pl_sp_kick();
-s32 cmd_hisyo_ck(s32 arg0) {
+static s32 cmd_hisyo_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E0;
@@ -452,7 +452,7 @@ s32 cmd_hisyo_ck(s32 arg0) {
 }
 
 s32 cmd_214k_check();
-s32 cmd_hangetu_ck(s32 arg0) {
+static s32 cmd_hangetu_ck(s32 arg0) {
     void *temp_s0 = (void *)(arg0 + 0x2C8);
 
     if ((cmd_214k_check(arg0, temp_s0) == 1) && (pl_sp_ok_ck(arg0) == 1)) {
@@ -466,7 +466,7 @@ s32 cmd_hangetu_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hien_ck(s32 arg0) {
+static s32 cmd_hien_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -482,7 +482,7 @@ s32 cmd_hien_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_ryusei_ck(s32 arg0) {
+static s32 cmd_ryusei_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x320);
@@ -498,7 +498,7 @@ s32 cmd_ryusei_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_haki_ck(s32 arg0) {
+static s32 cmd_haki_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -917,8 +917,8 @@ void pl15_sp21(PLW *wk) {
     pl_char_move(wk);
 }
 
-s32 pl15_sp2_sub(s32 arg0);
-s32 pl15_sp2_sub(s32 arg0) {
+static s32 pl15_sp2_sub(s32 arg0);
+static s32 pl15_sp2_sub(s32 arg0) {
     pl_jump_sub();
     if (land_pos_ck(arg0) == 1) {
         M2C_FIELD(arg0, s8 *, 7) = 5;
@@ -970,7 +970,7 @@ void pl15_sp23(PLW *wk) {
     }
 }
 
-s32 pl15_sp2_sub(s32 arg0);
+static s32 pl15_sp2_sub(s32 arg0);
 void pl15_sp24();
 void pl15_sp24(PLW *arg0) {
     if (pl15_sp2_sub((s32) arg0) != 0) {
@@ -996,7 +996,7 @@ void pl15_sp30(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x1A);
 }
 
-void pl15_to_ura();
+static void pl15_to_ura();
 void pl15_sp31(PLW *wk);
 void pl15_sp31(PLW *wk) {
     s8 temp_a0;
@@ -1621,7 +1621,7 @@ void pl15_spb2(PLW *wk) {
     }
 }
 
-void pl15_to_ura(PLW *wk) {
+static void pl15_to_ura(PLW *wk) {
     pl_char_set(wk, 2, (s32) wk->unk_3C0[0]);
     pl_special_set(wk);
     wk->unk_200 = 0;

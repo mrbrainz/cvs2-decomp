@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-void tk_st_cur_mv();
+static void tk_st_cur_mv();
 void tk_eff_dummy();
 void tk_status_mv();
 void tk_rank_set(s8 rank, f32 x, f32 y);
@@ -24,8 +24,8 @@ extern s8 dialog_act;
 void tk_bright_sub(s32, s32);
 void tk_kettei_sub(s32, s32);
 extern s8 TASK_ACT_FLAG;
-void tk_st_cur_mv();
-void tk_st_cur_mv(void *arg0) {
+static void tk_st_cur_mv();
+static void tk_st_cur_mv(void *arg0) {
     struct { s8 p[0x30]; s32 v; } *fa_arg0_30;
     struct { s8 p[0x34]; s32 v; } *fa_arg0_34;
     struct { s8 p[0x4]; s8 v; } *fa_arg0_4;

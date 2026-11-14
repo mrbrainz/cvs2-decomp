@@ -293,16 +293,16 @@ void pl07_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_bsroll_ck(s32 arg0);
-s32 cmd_elcsnd_ck(s32 arg0);
+static s32 cmd_bsroll_ck(s32 arg0);
+static s32 cmd_elcsnd_ck(s32 arg0);
 s32 cmd_gc07_ck();
-s32 cmd_grdshape_ck(s32 arg0);
-s32 cmd_proboke_ck(s32);
-s32 cmd_roll_ck(s32 arg0);
-s32 cmd_rollsdr_ck(PLW *arg0);
-s32 cmd_sh_of_a_ck(s32 arg0);
-s32 cmd_spr_fb_ck(s32 arg0);
-s32 cmd_vroll_ck(s32 arg0);
+static s32 cmd_grdshape_ck(s32 arg0);
+static s32 cmd_proboke_ck(s32);
+static s32 cmd_roll_ck(s32 arg0);
+static s32 cmd_rollsdr_ck(PLW *arg0);
+static s32 cmd_sh_of_a_ck(s32 arg0);
+static s32 cmd_spr_fb_ck(s32 arg0);
+static s32 cmd_vroll_ck(s32 arg0);
 void pl07_special_ck();
 void pl07_special_ck(s32 arg0) {
     if ((cmd_rollsdr_ck((PLW *) arg0) == 0) && (cmd_grdshape_ck(arg0) == 0) && (cmd_sh_of_a_ck(arg0) == 0) && (cmd_spr_fb_ck(arg0) == 0) && (cmd_vroll_ck(arg0) == 0) && (cmd_roll_ck(arg0) == 0) && (cmd_bsroll_ck(arg0) == 0) && (cmd_elcsnd_ck(arg0) == 0) && (cmd_proboke_ck(arg0) == 0)) {
@@ -329,7 +329,7 @@ s32 cmd_gc07_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_spr_fb_ck(s32 arg0) {
+static s32 cmd_spr_fb_ck(s32 arg0) {
     if (cmd_KKK_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -347,7 +347,7 @@ s32 cmd_spr_fb_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sh_of_a_ck(s32 arg0) {
+static s32 cmd_sh_of_a_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F8);
@@ -367,7 +367,7 @@ s32 cmd_sh_of_a_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_grdshape_ck(s32 arg0) {
+static s32 cmd_grdshape_ck(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2E0;
@@ -385,7 +385,7 @@ s32 cmd_grdshape_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_rollsdr_ck(PLW *arg0) {
+static s32 cmd_rollsdr_ck(PLW *arg0) {
     s8 *temp_s0;
 
     temp_s0 = (s8 *)arg0 + 0x2F0;
@@ -403,7 +403,7 @@ s32 cmd_rollsdr_ck(PLW *arg0) {
 }
 
 extern void pl_sp_kick();
-s32 cmd_vroll_ck(s32 arg0) {
+static s32 cmd_vroll_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2D8;
@@ -420,7 +420,7 @@ s32 cmd_vroll_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_roll_ck(s32 arg0) {
+static s32 cmd_roll_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;
@@ -436,7 +436,7 @@ s32 cmd_roll_ck(s32 arg0) {
 }
 
 extern s32 chg_46k_check();
-s32 cmd_bsroll_ck(s32 arg0) {
+static s32 cmd_bsroll_ck(s32 arg0) {
     void *command = (void *)(arg0 + 0x2C8);
 
     if ((chg_46k_check((void *)arg0, command) == 1) &&
@@ -451,7 +451,7 @@ s32 cmd_bsroll_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_elcsnd_ck(s32 arg0) {
+static s32 cmd_elcsnd_ck(s32 arg0) {
     s32 *temp_s0 = (s32 *) (arg0 + 0x2E8);
 
     if (rapid_p_check(arg0, temp_s0) == 1) {
@@ -468,7 +468,7 @@ s32 cmd_elcsnd_ck(s32 arg0) {
 }
 
 s32 cmd_start_check();
-s32 cmd_proboke_ck(s32 arg0) {
+static s32 cmd_proboke_ck(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -563,7 +563,7 @@ void pl07_sp01(PLW *wk) {
     }
 }
 
-void pl07_bound_rate();
+static void pl07_bound_rate();
 void pl07_sp02();
 void pl07_sp02(PLW *wk) {
     u8 temp_a1;
@@ -824,7 +824,7 @@ block_10:;
     pl_char_set(wk, 2, (wk->unk_142 * 2) + 0x1B);
 }
 
-void pl07_bound2_rate();
+static void pl07_bound2_rate();
 void pl07_sp31();
 void pl07_sp31(PLW *wk) {
     if (wk->unk_153 != 0) {
@@ -960,7 +960,7 @@ void pl07_sp44(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp45);
 
-void pl07_bound_rate();
+static void pl07_bound_rate();
 void pl07_sp46();
 void pl07_sp46(PLW *wk) {
     s32 var_s0;
@@ -1238,7 +1238,7 @@ void pl07_sp61(PLW *wk) {
     }
 }
 
-void pl07_bound_rate();
+static void pl07_bound_rate();
 void pl07_sp62();
 void pl07_sp62(PLW *wk) {
     s16 temp_v1;
@@ -1491,8 +1491,8 @@ void pl07_sp93(PLW *wk) {
     }
 }
 
-void pl07_bound_rate();
-void pl07_bound_rate(PLW *wk) {
+static void pl07_bound_rate();
+static void pl07_bound_rate(PLW *wk) {
     wk->unk_19E[2] = 1;
     wk->vel_x = -0x28000;
     wk->acc_x = 0;
@@ -1501,8 +1501,8 @@ void pl07_bound_rate(PLW *wk) {
     rate_x_dir();
 }
 
-void pl07_bound2_rate();
-void pl07_bound2_rate(PLW *wk) {
+static void pl07_bound2_rate();
+static void pl07_bound2_rate(PLW *wk) {
     wk->unk_19E[2] = 1;
     wk->vel_x = -0x20000;
     wk->acc_x = 0;
