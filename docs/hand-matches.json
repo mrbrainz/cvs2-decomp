@@ -126,19 +126,19 @@
    "function": "atck_dist_calc",
    "address": "0x18B3D0",
    "status": "matched",
-   "scope": "scratch",
-   "tu": null,
-   "note": "tools/flagtests only (flag evidence), not in src yet",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "R178 static leaf; atk_tbl += atk_idx, d += pos_x",
    "evidence": [
-    "tools/flagtests"
+    "src/em_184520.c"
    ],
    "date": null,
    "commit": null,
    "usage": null,
-   "verification": "legacy-unverified",
+   "verification": "claimed",
    "provenance": {
-    "source": "STATUS.md",
-    "line": 14
+    "source": "hand_matches.py set",
+    "line": null
    }
   },
   {
@@ -18557,6 +18557,646 @@
    "note": "break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (3179b9b9)",
    "evidence": [
     "src/gameover.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "calc_2d_zpos@0x13FA20",
+   "function": "calc_2d_zpos",
+   "address": "0x13FA20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/draw_13D3E0.c",
+   "note": "R178 static leaf; M16/V4 locals",
+   "evidence": [
+    "src/draw_13D3E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cpConvertPaletteNative@0x13D380",
+   "function": "cpConvertPaletteNative",
+   "address": "0x13D380",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/nfreload.c",
+   "note": "R178 static leaf; void * params, goto-check loop",
+   "evidence": [
+    "src/nfreload.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cs_c_edit_plt_defcol@0x15F620",
+   "function": "cs_c_edit_plt_defcol",
+   "address": "0x15F620",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ce.c",
+   "note": "R178 static leaf; u8 * base, color_edit_work union",
+   "evidence": [
+    "src/ce.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "push_stack@0x2D8910",
+   "function": "push_stack",
+   "address": "0x2D8910",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pull.c",
+   "note": "R178 static leaf; 2-D Trans_stk_ptr, post-increment index",
+   "evidence": [
+    "src/pull.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "Work_trans@0x2D8AA0",
+   "function": "Work_trans",
+   "address": "0x2D8AA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pull.c",
+   "note": "R178 caller of static push_stack",
+   "evidence": [
+    "src/pull.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "Hitck_trans@0x2D8B00",
+   "function": "Hitck_trans",
+   "address": "0x2D8B00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pull.c",
+   "note": "R178 caller of static push_stack; s32 Hitck_chain_top",
+   "evidence": [
+    "src/pull.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "Player_trans@0x2D8A50",
+   "function": "Player_trans",
+   "address": "0x2D8A50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pull.c",
+   "note": "R178 caller of static push_stack",
+   "evidence": [
+    "src/pull.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_plface_set@0x142590",
+   "function": "load_plface_set",
+   "address": "0x142590",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/load_140750.c",
+   "note": "R178 static leaf; K&R, u8 * base",
+   "evidence": [
+    "src/load_140750.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_alp_set@0x166B30",
+   "function": "dm03_alp_set",
+   "address": "0x166B30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178 static leaf; float table, index reread",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_hit_comn@0x2C20B0",
+   "function": "ef_hit_comn",
+   "address": "0x2C20B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C19E0.c",
+   "note": "R178 static leaf; fifth arg in t0",
+   "evidence": [
+    "src/ef_2C19E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_hit_set@0x2C19E0",
+   "function": "ef_hit_set",
+   "address": "0x2C19E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C19E0.c",
+   "note": "R178 caller of static ef_hit_comn",
+   "evidence": [
+    "src/ef_2C19E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_phit_set@0x2C1C40",
+   "function": "ef_phit_set",
+   "address": "0x2C1C40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C19E0.c",
+   "note": "R178; s16 params overwritten in place",
+   "evidence": [
+    "src/ef_2C19E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_phit_blade_set@0x2C1D20",
+   "function": "ef_phit_blade_set",
+   "address": "0x2C1D20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C19E0.c",
+   "note": "R178; hit_efct_set(PLW *, s16, s16)",
+   "evidence": [
+    "src/ef_2C19E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_phit_spe_set@0x2C1E00",
+   "function": "ef_phit_spe_set",
+   "address": "0x2C1E00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C19E0.c",
+   "note": "R178 caller of static ef_hit_comn",
+   "evidence": [
+    "src/ef_2C19E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_phit_spe_ctr_set@0x2C1EE0",
+   "function": "ef_phit_spe_ctr_set",
+   "address": "0x2C1EE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C19E0.c",
+   "note": "R178 caller of static ef_hit_comn",
+   "evidence": [
+    "src/ef_2C19E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_phit_sup_set@0x2C1FD0",
+   "function": "ef_phit_sup_set",
+   "address": "0x2C1FD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C19E0.c",
+   "note": "R178 caller of static ef_hit_comn",
+   "evidence": [
+    "src/ef_2C19E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "get_seq_idx@0x166770",
+   "function": "get_seq_idx",
+   "address": "0x166770",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178 static leaf; permute.py: early block reuses n",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id04_init@0x1671D0",
+   "function": "dm03_id04_init",
+   "address": "0x1671D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178 caller of static get_seq_idx; wk->cd reload",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id04_move@0x167260",
+   "function": "dm03_id04_move",
+   "address": "0x167260",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178; s16 * temp for the end check",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id05_move@0x1673C0",
+   "function": "dm03_id05_move",
+   "address": "0x1673C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178 caller of static get_seq_idx",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id06_init@0x1675C0",
+   "function": "dm03_id06_init",
+   "address": "0x1675C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178 caller of static get_seq_idx",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id07_init@0x167710",
+   "function": "dm03_id07_init",
+   "address": "0x167710",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178 caller of static get_seq_idx",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id07_move@0x1677A0",
+   "function": "dm03_id07_move",
+   "address": "0x1677A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "R178 caller of static get_seq_idx",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_read608@0x187150",
+   "function": "em_read608",
+   "address": "0x187150",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "R178 caller of static atck_dist_calc; 0x49C overlay",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_read609@0x187220",
+   "function": "em_read609",
+   "address": "0x187220",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "R178 caller of static atck_dist_calc",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_reada08@0x188900",
+   "function": "em_reada08",
+   "address": "0x188900",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "R178 caller of static atck_dist_calc",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_reada09@0x1889A0",
+   "function": "em_reada09",
+   "address": "0x1889A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "R178 caller of static atck_dist_calc",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "get_seq_idx_00168BC0@0x168BC0",
+   "function": "get_seq_idx_00168BC0",
+   "address": "0x168BC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm06.c",
+   "note": "R178 static twin of dm03 get_seq_idx",
+   "evidence": [
+    "src/dm06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm06_id00_move@0x169080",
+   "function": "dm06_id00_move",
+   "address": "0x169080",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm06.c",
+   "note": "R178 caller of static get_seq_idx_00168BC0",
+   "evidence": [
+    "src/dm06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm06_id0a_move@0x169980",
+   "function": "dm06_id0a_move",
+   "address": "0x169980",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm06.c",
+   "note": "R178 caller of static get_seq_idx_00168BC0",
+   "evidence": [
+    "src/dm06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm06_id00_init@0x169020",
+   "function": "dm06_id00_init",
+   "address": "0x169020",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm06.c",
+   "note": "R178 caller of static get_tbl_num_00168B70",
+   "evidence": [
+    "src/dm06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm06_id0a_init@0x1698E0",
+   "function": "dm06_id0a_init",
+   "address": "0x1698E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm06.c",
+   "note": "R178 caller of static get_tbl_num_00168B70",
+   "evidence": [
+    "src/dm06.c"
    ],
    "date": null,
    "commit": null,
