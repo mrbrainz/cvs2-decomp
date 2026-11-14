@@ -1390,7 +1390,58 @@ void pl10_sp65(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp66);
+void pl10_sp66(PLW *arg0);
+void pl10_sp66(PLW *arg0) {
+    u8 temp_a2;
+    void *temp_s0;
+
+    temp_s0 = (void *)((PLW *)arg0)->unk_3C0;
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->step += 1;
+        temp_a2 = arg0->unk_142;
+        switch (temp_a2) {                          /* irregular */
+        case 0:
+            if (arg0->unk_549 == 0) {
+                if (M2C_FIELD(temp_s0, u8 *, 3) > 0xF) {
+                    arg0->step = 0xC;
+                    arg0->wait_timer = 0x68;
+                    pl_char_set(arg0, 2, 0x3A);
+                } else {
+                    pl_to_normal();
+                }
+            } else if ((s32) arg0->unk_1DD < 0xA) {
+                arg0->step = 0xC;
+                arg0->wait_timer = 0x68;
+                pl_char_set(arg0, 2, 0x3A);
+            } else {
+                pl_to_normal();
+            }
+            break;
+        case 1:
+            pl_char_set(arg0, 2, 0x3B);
+            pl_at_mv_x(arg0);
+            break;
+        case 2:
+            pl_char_set(arg0, 2, 0x3C);
+            pl_at_mv_x(arg0);
+            break;
+        }
+        if ((arg0->unk_142 != 0) && (arg0->unk_153 != 1)) {
+            arg0->step = 0xB;
+            pl_char_set(arg0, 2, 0x59);
+        }
+    } else {
+        pl_char_move(arg0);
+        pl_at_mv_x(arg0);
+        if (arg0->frm_03 == 1) {
+            arg0->frm_03 = 0;
+            pls10_set(arg0, 5);
+        }
+        if (arg0->lever_chg & 0x770) {
+            ((u8 *)temp_s0)[3]++;
+        }
+    }
+}
 
 void pl10_sp67();
 void pl10_sp67(PLW *wk) {
@@ -1868,7 +1919,32 @@ void pl10_spb0(PLW *wk) {
     pl_at_mv_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_spb1);
+void pl10_spb1(PLW *arg0);
+void pl10_spb1(PLW *arg0) {
+    void *temp_s0;
+
+    temp_s0 = (void *)((PLW *)arg0)->unk_3C0;
+    if ((s8) arg0->frm_flags < 0) {
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(arg0);
+    pl_at_mv_x(arg0);
+    if (arg0->frm_03 == 1) {
+        pl_rate_add_x(arg0);
+    }
+    if ((arg0->frm_03 == -1) && (((s8 *)temp_s0)[0] != 0)) {
+        arg0->step = 2;
+        ((u8 *)temp_s0)[0] = 0;
+        ((u8 *)temp_s0)[1]++;
+        pl_char_set(arg0, 2, 0x56);
+        if (arg0->dir == 0) {
+            arg0->pos_x = arg0->pos_x - 0xA;
+        } else {
+            arg0->pos_x = arg0->pos_x + 0xA;
+        }
+    }
+}
 
 void pl10_spb2(PLW *arg0);
 void pl10_spb2(PLW *arg0) {
