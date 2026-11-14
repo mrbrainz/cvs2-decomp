@@ -143,11 +143,50 @@ static void dm20_01_mes_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_mes_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_set);
+extern void (*dm20_01_work_move00_jp__228[2])();
+extern void (*dm20_01_work_move01_jp__256[2])();
+extern void (*dm20_01_work_move02_jp__285[2])();
+void dm20_01_work_move();
+extern s8 *dm20_01_set_tbl[1];
+static void dm20_01_work_set(PLW *wk);
+static void dm20_01_work_set(PLW *wk) {
+    s32 var_s0;
+    s32 var_s1;
+    s8 temp_v1;
+    void *var_v0;
+
+    var_s0 = 0;
+    var_s1 = 0;
+    while (1) {
+        s8 *p = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)];
+        temp_v1 = p[var_s1];
+        if (temp_v1 < 0) {
+            break;
+        }
+        if (temp_v1 == 0x36) {
+            var_v0 = (void *)Pull_work(0, 6, 0);
+            if (var_v0 == 0) {
+                return;
+            }
+        } else {
+            var_v0 = (void *)Pull_work(0, 3, 0);
+            if (var_v0 == 0) {
+                break;
+            }
+        }
+        M2C_FIELD(var_v0, void (**)(PLW *), 0x10) = dm20_01_work_move;
+        M2C_FIELD(var_v0, s32 *, 0x9C) = var_s0;
+        var_s0 += 1;
+        M2C_FIELD(var_v0, s8 *, 0x23) = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1 + 3];
+        M2C_FIELD(var_v0, s8 *, 0x20) = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1 + 2];
+        M2C_FIELD(var_v0, s8 *, 0x22) = dm20_01_set_tbl[*(s16 *)((u8 *)Sys + 0xE)][var_s1];
+        var_s1 += 4;
+        M2C_FIELD(var_v0, s8 *, 2) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move);
 
-extern void (*dm20_01_work_move00_jp__228[2])();
 void dm20_01_work_move_00();
 void dm20_01_work_move_00(PLW *wk) {
     dm20_01_work_move00_jp__228[wk->unk_004]();
@@ -157,7 +196,6 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00_00);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00_01);
 
-extern void (*dm20_01_work_move01_jp__256[2])();
 void dm20_01_work_move_01();
 void dm20_01_work_move_01(PLW *wk) {
     dm20_01_work_move01_jp__256[wk->unk_004]();
@@ -167,7 +205,6 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01_00);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01_01);
 
-extern void (*dm20_01_work_move02_jp__285[2])();
 void dm20_01_work_move_02();
 void dm20_01_work_move_02(PLW *wk) {
     dm20_01_work_move02_jp__285[wk->unk_004]();
