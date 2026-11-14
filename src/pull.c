@@ -395,8 +395,42 @@ void WorkStackClear(void) {
 
 INCLUDE_ASM("asm/nonmatchings/pull", WorkStackSort);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Player_trans);
+void Player_trans(void);
+void Player_trans(void) {
+    PLW *var_a0;
+    s32 var_t0;
+    var_a0 = player_work;
+    for (var_t0 = 0; var_t0 < 2; var_t0++, var_a0++) {
+        if (var_a0->unk_002 != 0) {
+            push_stack(var_a0);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pull", Work_trans);
+void Work_trans(s32 arg0);
+void Work_trans(s32 arg0) {
+    void *p;
+    p = (void *)(((s32 *)Work_chain_top)[(arg0 & 0xFF)]);
+    if (p != 0) {
+        do {
+            if (M2C_FIELD(p, s8 *, 2) != 0) {
+                push_stack(p);
+            }
+            p = M2C_FIELD(p, void **, 0xC);
+        } while (p != 0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pull", Hitck_trans);
+void Hitck_trans(s32 arg0);
+void Hitck_trans(s32 arg0) {
+    void *p;
+    p = (void *)(&Hitck_chain_top)[arg0 & 0x7F];
+    if (p != 0) {
+        do {
+            if (M2C_FIELD(p, s8 *, 2) != 0) {
+                push_stack(p);
+            }
+            p = M2C_FIELD(p, void **, 0xC);
+        } while (p != 0);
+    }
+}
