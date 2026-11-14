@@ -19326,6 +19326,286 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pet1e_foot_ck@0x001B1180",
+   "function": "pet1e_foot_ck",
+   "address": "0x001B1180",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "alp_move03@0x0016FF30",
+   "function": "alp_move03",
+   "address": "0x0016FF30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm09_16F640.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/dm09_16F640.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "continue_set01@0x00151B90",
+   "function": "continue_set01",
+   "address": "0x00151B90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/continue.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/continue.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "bat_100_move@0x0017E2B0",
+   "function": "bat_100_move",
+   "address": "0x0017E2B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/bat.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/bat.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef_jmp_set2@0x002C6CB0",
+   "function": "ef_jmp_set2",
+   "address": "0x002C6CB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ef_2C6B70.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/ef_2C6B70.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dc15_model_set@0x001502F0",
+   "function": "dc15_model_set",
+   "address": "0x001502F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/win.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/win.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm02_00_set3@0x00166240",
+   "function": "dm02_00_set3",
+   "address": "0x00166240",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm02.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/dm02.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm20_01_work_set@0x00171AC0",
+   "function": "dm20_01_work_set",
+   "address": "0x00171AC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm20_170F70.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/dm20_170F70.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm20_01_wait@0x00171260",
+   "function": "dm20_01_wait",
+   "address": "0x00171260",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm20_170F70.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/dm20_170F70.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dc15_model_set2@0x00150440",
+   "function": "dc15_model_set2",
+   "address": "0x00150440",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/win.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/win.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "exist_kouho@0x00355B20",
+   "function": "exist_kouho",
+   "address": "0x00355B20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/kh.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/kh.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "esel_sel_gv_inick@0x002E5700",
+   "function": "esel_sel_gv_inick",
+   "address": "0x002E5700",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/esel.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/esel.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "display_set01@0x001ACA30",
+   "function": "display_set01",
+   "address": "0x001ACA30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/adj.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/adj.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "exbs_set14@0x001902E0",
+   "function": "exbs_set14",
+   "address": "0x001902E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/exbs.c",
+   "note": "R178 callee-first part 5",
+   "evidence": [
+    "src/exbs.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

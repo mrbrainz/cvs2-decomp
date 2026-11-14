@@ -974,3 +974,17 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | Vib_stop | 0x0034CCB0 | matched | R178 part 4: caller of static vib_connect_ck(s32, s32): target passes a1=0 and tests v0 without andi |
 | Vib_execute | 0x0034CD20 | matched | R178 part 4: caller of static vib_connect_ck; structured rewrite of m2c gotos, s8 table reads |
 | disp_buff_copy | 0x003112A0 | matched | R178 part 4: static leaf; break to the shared dst[i]=0 instead of return |
+| pet1e_foot_ck | 0x001B1180 | matched | R178 callee-first part 5 |
+| alp_move03 | 0x0016FF30 | matched | R178 callee-first part 5 |
+| continue_set01 | 0x00151B90 | matched | R178 callee-first part 5 |
+| bat_100_move | 0x0017E2B0 | matched | R178 callee-first part 5 |
+| ef_jmp_set2 | 0x002C6CB0 | matched | R178 callee-first part 5 |
+| dc15_model_set | 0x001502F0 | matched | R178 callee-first part 5 |
+| dm02_00_set3 | 0x00166240 | matched | R178 callee-first part 5 |
+| dm20_01_work_set | 0x00171AC0 | matched | R178 callee-first part 5 |
+| dm20_01_wait | 0x00171260 | matched | R178 callee-first part 5 |
+| dc15_model_set2 | 0x00150440 | matched | R178 callee-first part 5 |
+| exist_kouho | 0x00355B20 | matched | R178 callee-first part 5 |
+| esel_sel_gv_inick | 0x002E5700 | matched | R178 callee-first part 5 |
+| display_set01 | 0x001ACA30 | matched | R178 callee-first part 5 |
+| exbs_set14 | 0x001902E0 | matched | R178 callee-first part 5 |
