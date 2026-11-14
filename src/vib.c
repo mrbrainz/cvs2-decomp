@@ -24,7 +24,17 @@ s32 flMISCGetMicroSecond(void) {
     return acr_timer;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vib", vib_connect_ck);
+extern s8 CS_PadInfo[];
+extern s32 flpad_adr;
+static u8 vib_connect_ck(s32 arg0);
+static u8 vib_connect_ck(s32 arg0) {
+    if (CS_PadInfo[arg0 * 4] == 0) {
+        return 0;
+    } else {
+        u8 *b = (u8 *)flpad_adr;
+        return (b + arg0 * 0x88)[6];
+    }
+}
 
 M2C_UNK scePadSetActAlign(s32, M2C_UNK, M2C_UNK *);
 extern u8 Vib_work[];
