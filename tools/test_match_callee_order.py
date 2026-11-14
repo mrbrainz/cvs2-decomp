@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Offline unit tests for tools/match_callee_order.py."""
+import unittest
+import match_callee_order as m
+
+ASM = """nonmatching caller, 0x18
+
+glabel caller
+    /* 15710 00115690 F0FFBD27 */  addiu      $sp, $sp, -0x10
+    /* 15718 00115698 0A6A040C */  jal        raise
+    /* 1571C 0011569C 06000424 */   addiu     $a0, $zero, 0x6
+    /* 15720 001156A0 0A6A040C */  jal        raise
+    /* 15724 001156A4 2E00040C */  jal        func_001000B8
+endlabel caller
+"""
+
+READELF = """
+   880: 0011a828    40 FUNC    LOCAL  DEFAULT    4 raise
+   881: 001000b8    16 FUNC    GLOBAL DEFAULT    4 func_001000B8
+   882: 00200000     8 OBJECT  LOCAL  DEFAULT    5 some_data
+"""
+
+
+class TestParse(unittest.TestCase):
+    def test_readelf_local_func_only(self):
+        self.assertEqual(m.parse_readelf(READELF), {'raise': (0x11A828, 40)})
+
+    def test_parse_asm_decodes_jal_word(self):
+        entry, calls = m.parse_asm(ASM)
+        self.assertEqual(entry, 0x115690)
+        self.assertEqual(calls, [0x11A828, 0x1000B8])  # deduped, label text ignored
+        self.assertEqual(m.asm_size(ASM), 0x18)
+
+    def test_unmatched(self):
+        src = {'a': 'INCLUDE_ASM("asm/nonmatchings/a", f1);\nvoid g(void) {}\nINCLUDE_ASM("asm/nonmatchings/a", f2);'}
+        self.assertEqual(m.parse_unmatched(src), {'f1': 'a', 'f2': 'a'})
+
+
+class TestAnalyse(unittest.TestCase):
+    def setUp(self):
+        # leaf (LOCAL, asm) <- mid (LOCAL, asm) <- top (GLOBAL); lib fn ignored
+        self.local = {'leaf': (0x100, 8), 'mid': (0x200, 16), 'tbl': (0x300, 4)}
+        self.un = {'leaf': 't', 'mid': 't', 'top': 't', 'tbl': 't', 'libf': 'adx'}
+        self.entry = {'leaf': 0x100, 'mid': 0x200, 'top': 0x400, 'tbl': 0x300, 'libf': 0x500}
+        self.calls = {'leaf': [0x100], 'mid': [0x100], 'top': [0x200, 0x300, 0x999], 'tbl': []}
+        self.sizes = {'leaf': 8, 'mid': 16, 'top': 32, 'tbl': 4}
+        self.is_lib = lambda tu: tu == 'adx'
+
+    def run_(self, **kw):
+        return m.analyse(self.local, self.un, self.entry, self.calls, self.sizes, self.is_lib, **kw)
+
+    def test_leaves_and_blocked(self):
+        r = self.run_(data={'tbl'}, draft={'t/leaf': 3})
+        self.assertEqual([l['fn'] for l in r['leaves']], ['tbl', 'leaf'])  # by size; self-call ignored
+        self.assertEqual(r['game_unmatched'], 4)
+        self.assertEqual(r['blocked_callers'], 2)
+        self.assertEqual(r['blockers'], {'mid': ['leaf'], 'top': ['mid', 'tbl']})
+        self.assertEqual(r['blocking_edges'], 3)
+        self.assertEqual(r['blocking_edges_callee_first'], 3)
+        self.assertEqual(r['blocked_by_data_ref_callee'], 1)
+        leaf = next(l for l in r['leaves'] if l['fn'] == 'leaf')
+        self.assertTrue(leaf['draft'])
+        self.assertEqual(leaf['best_diff'], 3)
+        self.assertEqual(leaf['callers_blocked'], 1)
+        self.assertTrue(next(l for l in r['leaves'] if l['fn'] == 'tbl')['data_ref'])
+
+    def test_matched_callee_does_not_block(self):
+        del self.un['mid']
+        r = self.run_()
+        self.assertEqual(r['blockers'], {'top': ['tbl']})
+
+
+class TestStaticSafe(unittest.TestCase):
+    def test_cases(self):
+        src = {'a': 'void f(void) {}\n', 'b': 'void g(void) {}\n'}
+        self.assertEqual(m.static_safe('f', 'a', True, set(), src), (True, 'ok'))
+        self.assertEqual(m.static_safe('g', 'b', False, set(), src)[1], 'not ELF-LOCAL')
+        self.assertEqual(m.static_safe('f', 'a', True, {'f'}, src)[1], 'referenced from asm/data')
+        src['b'] = 'extern void f(void);\n'
+        self.assertEqual(m.static_safe('f', 'a', True, set(), src)[1], 'named in src/b.c')
+        src = {'a': 'static void f(void) {}\n'}
+        self.assertEqual(m.static_safe('f', 'a', True, set(), src)[1], 'already static')
+
+
+if __name__ == '__main__':
+    unittest.main()
