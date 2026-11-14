@@ -13,8 +13,8 @@ void dm06_id01_move();
 
 INCLUDE_ASM("asm/nonmatchings/dm06", Dm06_set);
 
-void get_tbl_num_00168B70(void *arg0, s16 *arg1);
-void get_tbl_num_00168B70(void *arg0, s16 *arg1) {
+static void get_tbl_num_00168B70(void *arg0, s16 *arg1);
+static void get_tbl_num_00168B70(void *arg0, s16 *arg1) {
     s16 *var_a1;
     s16 temp_a2;
     s32 var_a3;
@@ -208,7 +208,22 @@ void dm06_id00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id00_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id00_move);
+void dm06_id00_move(PLW *wk);
+void dm06_id00_move(PLW *wk) {
+    s16 *t;
+    if (M2C_FIELD(wk, s8 *, 5) == 0) {
+        get_seq_idx_00168BC0(wk, (s16 *)wk->cd);
+        dm06_pos_set(wk);
+        dm06_ang_set(wk);
+        wk->unk_002 = 1;
+        if (wk->timer == wk->timer2) {
+            t = (s16 *)wk->cd;
+            if (t[wk->unk_022 + 1] < 0) {
+                wk->unk_002 = 0;
+            }
+        }
+    }
+}
 
 extern void (*dm06_id01_jmp__201[2])();
 void dm06_id01();
@@ -356,7 +371,21 @@ void dm06_id0a(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0a_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0a_move);
+void dm06_id0a_move(PLW *wk);
+void dm06_id0a_move(PLW *wk) {
+    s16 *t;
+    get_seq_idx_00168BC0(wk, (s16 *)wk->cd);
+    dm06_pos_set(wk);
+    if (M2C_FIELD(wk, s8 *, 0x23) != 0xC) {
+        wk->unk_002 = 1;
+    }
+    if (wk->timer == wk->timer2) {
+        t = (s16 *)wk->cd;
+        if (t[wk->unk_022 + 1] < 0) {
+            wk->unk_002 = 0;
+        }
+    }
+}
 
 extern void (*dm06_id0b_jmp__401[2])();
 void dm06_id0b();
