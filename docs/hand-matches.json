@@ -18266,6 +18266,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "Replay_status@0x0019FD90",
+   "function": "Replay_status",
+   "address": "0x0019FD90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/replay.c",
+   "note": "replay_ply_ptr u32 (sltu), ReplayWork f2C_u16/f2E_u16 overlay; c8dc4848",
+   "evidence": [
+    "src/replay.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

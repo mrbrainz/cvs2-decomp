@@ -921,3 +921,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | set09_char_move | 0x2C78F0 | matched | R178; twin of set03_char_move, static |
 | read22 | 0x186640 | matched | R178; pass wk to static next_read; &= keeps lhu |
 | SignBoardErase | 0x2C8890 | matched | R178; extern void *ctrl_work, s32 index, args to static work_kill |
+| Replay_status | 0x0019FD90 | matched | replay_ply_ptr u32 (sltu), ReplayWork f2C_u16/f2E_u16 overlay; c8dc4848 |
