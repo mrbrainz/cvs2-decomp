@@ -345,10 +345,10 @@ s32 cmd_gc25_ck();
 s32 cmd_kick_ck(s32);
 s32 cmd_provoke_ck_002414D0(s32);
 static s32 cmd_sp_cross_ck(s32);
-s32 cmd_sp_kick_ck_00240D90(s32 arg0);
+static s32 cmd_sp_kick_ck_00240D90(s32 arg0);
 static s32 cmd_sp_three_ck(s32 arg0);
-s32 cmd_sp_upper_ck_00240E80(s32 arg0);
-s32 cmd_upper_ck_00240FE0(PLW *arg0);
+static s32 cmd_sp_upper_ck_00240E80(s32 arg0);
+static s32 cmd_upper_ck_00240FE0(PLW *arg0);
 void pl25_special_ck();
 void pl25_special_ck(s32 arg0) {
     if ((cmd_sp_three_ck(arg0) == 0) && (cmd_sp_upper_ck_00240E80(arg0) == 0) && (cmd_sp_kick_ck_00240D90(arg0) == 0) && (cmd_sp_cross_ck(arg0) == 0) && (cmd_upper_ck_00240FE0((PLW *) arg0) == 0) && (cmd_cross_ck(arg0) == 0) && (cmd_break_ck(arg0) == 0) && (cmd_kick_ck(arg0) == 0) && (cmd_provoke_ck_002414D0(arg0) == 0)) {
@@ -380,7 +380,7 @@ static s32 cmd_sp_three_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_sp_kick_ck_00240D90(s32 arg0) {
+static s32 cmd_sp_kick_ck_00240D90(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2F0;
@@ -408,7 +408,7 @@ s32 cmd_sp_kick_ck_00240D90(s32 arg0) {
 }
 
 s32 cmd_214214p_check(PLW *, s8 *);
-s32 cmd_sp_upper_ck_00240E80(s32 arg0) {
+static s32 cmd_sp_upper_ck_00240E80(s32 arg0) {
     s32 input_result;
     s8 *temp_s1;
 
@@ -444,7 +444,7 @@ static s32 cmd_sp_cross_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_upper_ck_00240FE0(PLW *arg0) {
+static s32 cmd_upper_ck_00240FE0(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32)arg0 + 0x2C8;

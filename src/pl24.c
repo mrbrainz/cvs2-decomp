@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void kabe_jmp_set_0023DEE0(void *arg0, s32 arg1);
+static void kabe_jmp_set_0023DEE0(void *arg0, s32 arg1);
 void pl24_special();
 void pl24_nage11();
 void vs28_appear0();
@@ -1248,7 +1248,7 @@ void kabe_jmp_set_L_0023DEC0(void *a0) {
     kabe_jmp_set_0023DEE0(a0, scroll_work[1] + 0x01C00000);
 }
 
-void kabe_jmp_set_0023DEE0(void *arg0, s32 arg1) {
+static void kabe_jmp_set_0023DEE0(void *arg0, s32 arg1) {
     arg1 = arg1 - (M2C_FIELD(arg0, s32 *, 0x3C) + 0x02800000);
     M2C_FIELD(arg0, s32 *, 0x90) = (arg1 / 256) * 0xC;
     M2C_FIELD(arg0, s32 *, 0x98) = 0;

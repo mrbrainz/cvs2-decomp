@@ -500,7 +500,7 @@ static s32 cmd_sake_ck(s32);
 s32 cmd_sp_button();
 static s32 cmd_sp_iai_ck(s32 arg0);
 s32 cmd_sp_kiri(s32);
-s32 cmd_sp_ranbu_ck_00250A40(s32 arg0);
+static s32 cmd_sp_ranbu_ck_00250A40(s32 arg0);
 static s32 cmd_sp_touma(PLW *arg0);
 s32 cmd_touma_ck(s32);
 void pl2a_special_ck();
@@ -548,7 +548,7 @@ static s32 cmd_sp_touma(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", cmd_sp_button);
 
-s32 cmd_sp_ranbu_ck_00250A40(s32 arg0) {
+static s32 cmd_sp_ranbu_ck_00250A40(s32 arg0) {
     s32 uninit_v0;
     u8 temp_a1;
 

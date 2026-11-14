@@ -713,7 +713,7 @@ static void pls2f_rate_sub(PLW *wk) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void free_move_002931F0(void *arg0);
+static void free_move_002931F0(void *arg0);
 s32 efct2f_set();
 s32 efct2f_set(void *arg0) {
     PLW *temp_v0;
@@ -736,7 +736,7 @@ typedef struct {
 typedef struct {
     f32 values[3];
 } FreeMoveVec3;
-void free_move_002931F0(void *arg0) {
+static void free_move_002931F0(void *arg0) {
     u8 *a0 = (u8 *)arg0;
     u8 *a1 = *(u8 **)(a0 + 0x18);
     u8 *a2 = *(u8 **)(a1 + 0x3B0);
@@ -753,7 +753,7 @@ void free_move_002931F0(void *arg0) {
     }
 }
 
-void free_char_set_00293370(PLW *wk);
+static void free_char_set_00293370(PLW *wk);
 void free_int_00293290(void *arg0);
 void free_int_00293290(void *arg0) {
     s32 temp_s0;
@@ -785,7 +785,7 @@ void efct_die_00293360(PLW *wk) {
     pls2f_ers(wk);
 }
 
-void free_char_set_00293370(PLW *wk) {
+static void free_char_set_00293370(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a1;
     u8 *temp_a3;

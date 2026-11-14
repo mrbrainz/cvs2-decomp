@@ -342,14 +342,14 @@ void pl1f_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_aoihana_ck_0022EAF0(s32 arg0);
+static s32 cmd_aoihana_ck_0022EAF0(s32 arg0);
 s32 cmd_gc1f_ck();
-s32 cmd_kototuki_ck_0022E930(s32 arg0);
-s32 cmd_oniyaki_ck_0022E9C0(s32 arg0);
+static s32 cmd_kototuki_ck_0022E930(s32 arg0);
+static s32 cmd_oniyaki_ck_0022E9C0(s32 arg0);
 s32 cmd_provoke_ck_0022EC10(s32);
-s32 cmd_reppa_ck_0022E890(s32 arg0);
-s32 cmd_yamibarai_ck_0022EA50(s32 arg0);
-s32 cmd_yaotome_ck_0022E7F0(PLW *arg0);
+static s32 cmd_reppa_ck_0022E890(s32 arg0);
+static s32 cmd_yamibarai_ck_0022EA50(s32 arg0);
+static s32 cmd_yaotome_ck_0022E7F0(PLW *arg0);
 void pl1f_special_ck();
 void pl1f_special_ck(s32 arg0) {
     if ((cmd_yaotome_ck_0022E7F0((PLW *) arg0) == 0) && (cmd_reppa_ck_0022E890(arg0) == 0) && (cmd_kototuki_ck_0022E930(arg0) == 0) && (cmd_oniyaki_ck_0022E9C0(arg0) == 0) && (cmd_yamibarai_ck_0022EA50(arg0) == 0) && (cmd_aoihana_ck_0022EAF0(arg0) == 0) && (cmd_provoke_ck_0022EC10(arg0) == 0)) {
@@ -377,7 +377,7 @@ s32 cmd_gc1f_ck(s32 arg0) {
 }
 
 s32 cmd_2363214p_check(PLW *, s8 *);
-s32 cmd_yaotome_ck_0022E7F0(PLW *arg0) {
+static s32 cmd_yaotome_ck_0022E7F0(PLW *arg0) {
     s32 input_result;
     s8 *temp_s0;
 
@@ -397,7 +397,7 @@ s32 cmd_yaotome_ck_0022E7F0(PLW *arg0) {
 }
 
 s32 cmd_23623p_check(PLW *, s8 *);
-s32 cmd_reppa_ck_0022E890(s32 arg0) {
+static s32 cmd_reppa_ck_0022E890(s32 arg0) {
     s32 input_result;
     s8 *temp_s0;
 
@@ -416,7 +416,7 @@ s32 cmd_reppa_ck_0022E890(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kototuki_ck_0022E930(s32 arg0) {
+static s32 cmd_kototuki_ck_0022E930(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E8;
@@ -433,7 +433,7 @@ s32 cmd_kototuki_ck_0022E930(s32 arg0) {
     return 0;
 }
 
-s32 cmd_oniyaki_ck_0022E9C0(s32 arg0) {
+static s32 cmd_oniyaki_ck_0022E9C0(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2C0;
 
     if (cmd_623p_check((PLW *) arg0, temp_s0) == 1) {
@@ -449,7 +449,7 @@ s32 cmd_oniyaki_ck_0022E9C0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_yamibarai_ck_0022EA50(s32 arg0) {
+static s32 cmd_yamibarai_ck_0022EA50(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2C8;
 
     if (cmd_236p_check((PLW *) arg0, temp_s0) == 1) {
@@ -465,7 +465,7 @@ s32 cmd_yamibarai_ck_0022EA50(s32 arg0) {
     return 0;
 }
 
-s32 cmd_aoihana_ck_0022EAF0(s32 arg0) {
+static s32 cmd_aoihana_ck_0022EAF0(s32 arg0) {
     void *temp_s0;
     struct { u8 a, b; } *temp_s1;
 

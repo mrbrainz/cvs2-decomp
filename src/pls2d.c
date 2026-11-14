@@ -13,7 +13,7 @@ void pls2d_die();
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_set);
 
 extern u8 free_mv_tbl__53[];
-void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
+static void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -31,8 +31,8 @@ void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
 }
 
 extern u8 pls2d_fr5_move[];
-void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2);
-void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
+static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2);
+static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 2, 0));

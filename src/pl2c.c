@@ -625,10 +625,10 @@ s32 cmd_gc2c_ck();
 static s32 cmd_kyuu_ck(s32 arg0);
 s32 cmd_provoke_ck_00257380(s32);
 static s32 cmd_sp_maha_ck(s32 arg0);
-s32 cmd_sp_ranbu_ck_00256FB0(s32 arg0);
+static s32 cmd_sp_ranbu_ck_00256FB0(s32 arg0);
 static s32 cmd_sp_ren_ck();
 static s32 cmd_sp_you_ck(s32 arg0);
-s32 cmd_tensin_ck_00257090(s32 arg0);
+static s32 cmd_tensin_ck_00257090(s32 arg0);
 static s32 cmd_tetu_ck(s32 arg0);
 s32 cmd_tora_ck(s32);
 static s32 cmd_zetu_ck(s32 arg0);
@@ -697,7 +697,7 @@ static s32 cmd_sp_you_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sp_ranbu_ck_00256FB0(s32 arg0) {
+static s32 cmd_sp_ranbu_ck_00256FB0(s32 arg0) {
     u8 *p = (u8 *) arg0;
     if (cmd_214214k_check(arg0, arg0 + 0x308) == 1) {
         if ((*(u8 *) (p + 0x1D6) == 0) && (super3_ck(arg0) == 1) && (super_ok_ck2(arg0) == 1)) {
@@ -719,7 +719,7 @@ s32 cmd_sp_ranbu_ck_00256FB0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_tensin_ck_00257090(s32 arg0) {
+static s32 cmd_tensin_ck_00257090(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);

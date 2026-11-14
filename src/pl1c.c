@@ -402,7 +402,7 @@ void pl1c_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc1c_ck();
-s32 com_sp_haou_ck_00224890(s32 arg0);
+static s32 com_sp_haou_ck_00224890(s32 arg0);
 static s32 com_sp_hien_k_ck(PLW *arg0);
 static s32 com_sp_hien_p_ck(s32 arg0);
 static s32 com_sp_hyaku_ck(s32 arg0);
@@ -539,7 +539,7 @@ s32 com_sp_provoke_ck_00224820(s32 arg0) {
 }
 
 s32 cmd_641236p_check(PLW *, s8 *);
-s32 com_sp_haou_ck_00224890(s32 arg0) {
+static s32 com_sp_haou_ck_00224890(s32 arg0) {
     s32 input_result;
     s8 *temp_s1;
 

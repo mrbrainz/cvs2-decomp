@@ -513,8 +513,8 @@ static s32 type02_pos_set(void *arg0, void *arg1) {
     return temp_v0;
 }
 
-void type03_pos_set_0029E480(void *arg0, void *arg1);
-void type03_pos_set_0029E480(void *arg0, void *arg1) {
+static void type03_pos_set_0029E480(void *arg0, void *arg1);
+static void type03_pos_set_0029E480(void *arg0, void *arg1) {
     s32 temp_s2;
     s32 temp_s2_2;
 
@@ -548,8 +548,8 @@ static s32 type04_pos_set(void *arg0, void *arg1) {
     return temp_v0;
 }
 
-s32 type05_pos_set_0029E5B0(void *arg0, void *arg1);
-s32 type05_pos_set_0029E5B0(void *arg0, void *arg1) {
+static s32 type05_pos_set_0029E5B0(void *arg0, void *arg1);
+static s32 type05_pos_set_0029E5B0(void *arg0, void *arg1) {
     s32 temp_s2;
     s32 temp_s2_2;
     s32 temp_s2_3;

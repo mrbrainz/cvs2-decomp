@@ -2630,7 +2630,7 @@ s32 em2f_sp_move04(void *arg0) {
     return 0;
 }
 
-s32 em2f_rnd_time();
+static s32 em2f_rnd_time();
 s32 em2f_sp_move05();
 s32 em2f_sp_move05(void *arg0) {
     s16 temp_v0;
@@ -2689,7 +2689,7 @@ void em2f_sp_set05(PLW *wk) {
 }
 
 extern u8 rnd_time_tbl__1667[];
-s32 em2f_rnd_time(arg0)
+static s32 em2f_rnd_time(arg0)
 void *arg0;
 {
 u32 r = Rnd();

@@ -599,7 +599,7 @@ s32 cmd_gc29_ck();
 static s32 cmd_hard_ck(s32 arg0);
 s32 cmd_provoke_ck_0024C920(s32);
 static s32 cmd_rage_ck(s32 arg0);
-s32 cmd_reppu_ck_0024C5F0(s32 arg0);
+static s32 cmd_reppu_ck_0024C5F0(s32 arg0);
 s32 cmd_sinku_ck(s32);
 static s32 cmd_sp_rage_ck(PLW *arg0);
 static s32 cmd_sp_rave_ck(s32 arg0);
@@ -701,7 +701,7 @@ static s32 cmd_rage_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_reppu_ck_0024C5F0(s32 arg0) {
+static s32 cmd_reppu_ck_0024C5F0(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;

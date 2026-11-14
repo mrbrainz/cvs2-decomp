@@ -322,7 +322,7 @@ static void CS_PauseMove022(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw02);
 
-void CS_PauseMove030();
+static void CS_PauseMove030();
 static void CS_PauseMove031();
 static void CS_PauseDraw03(void);
 static void CS_PauseMove032();
@@ -406,7 +406,7 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_def);
 
 extern s8 btn_y[8];
 extern s8 m_ctr[8];
-void CS_PauseMove030(arg0)
+static void CS_PauseMove030(arg0)
 void *arg0;
 {
     s8 *p = arg0;

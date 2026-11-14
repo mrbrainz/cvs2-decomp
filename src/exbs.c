@@ -187,7 +187,7 @@ static void exbs_set_move(void *arg0) {
     exbs_set_move_tbl__348[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-s32 comn_dead_ck();
+static s32 comn_dead_ck();
 void end_comm00(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
     struct { s8 p[0x4]; s8 v; } *fa_a0_4;
@@ -253,7 +253,7 @@ void exbs_set_move05(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move06);
 
-s32 comn_dead_ck();
+static s32 comn_dead_ck();
 void exbs_set_move07(a0, a1)
 s32 a0;
 s32 a1;
@@ -315,7 +315,7 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move08);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move09);
 
-s32 comn_dead_ck();
+static s32 comn_dead_ck();
 void exbs_set_move07();
 void exbs_set_move0a();
 void exbs_set_move0a(void *arg0) {
@@ -625,7 +625,7 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13_sub);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move14);
 
-s32 comn_dead_ck(arg0)
+static s32 comn_dead_ck(arg0)
 void *arg0;
 {
     s32 var_v0;

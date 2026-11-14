@@ -129,8 +129,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rank_mark);
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rank_mark2);
 
-void scale_z_move00_00329330(void *arg0);
-void scale_z_move00_00329330(void *arg0) {
+static void scale_z_move00_00329330(void *arg0);
+static void scale_z_move00_00329330(void *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x78]; f32 v; } *fa_arg0_78;
     struct { s8 p[0x84]; f32 v; } *fa_arg0_84;

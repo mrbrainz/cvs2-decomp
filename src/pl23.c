@@ -438,7 +438,7 @@ static s32 cmd_kaiten_ck(s32 arg0);
 static s32 cmd_kisyu_ck(s32 arg0);
 s32 cmd_provoke_ck_00239CE0(s32);
 static s32 cmd_sp_kaiten_ck(s32 arg0);
-s32 cmd_sp_ranbu_ck_002398C0(PLW *arg0);
+static s32 cmd_sp_ranbu_ck_002398C0(PLW *arg0);
 static s32 cmd_tsuki_ck(s32 arg0);
 void pl23_special_ck();
 void pl23_special_ck(s32 arg0) {
@@ -448,7 +448,7 @@ void pl23_special_ck(s32 arg0) {
 }
 
 s32 cmd_23623p_check(PLW *, s8 *);
-s32 cmd_sp_ranbu_ck_002398C0(PLW *arg0) {
+static s32 cmd_sp_ranbu_ck_002398C0(PLW *arg0) {
     s32 input_result;
     s8 *temp_s0;
 

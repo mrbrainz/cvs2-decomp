@@ -16,6 +16,7 @@ asm/data/*.s (data-table references block `static`), try/matching/matching.db
   match_callee_order.py --drafted -n 30     only leaves with a DB draft
   match_callee_order.py --json              full report as JSON
   match_callee_order.py static-safe FN...   can FN be declared static now?
+  match_callee_order.py static-candidates   matched ELF-LOCAL functions still not static
 """
 import argparse
 import json
@@ -170,6 +171,23 @@ def static_safe(fn, tu, is_local, data, src_texts):
     return True, 'ok'
 
 
+def static_candidates(local, data, src_texts, unmatched, root=ROOT):
+    """[(tu, fn, addr)] for C-defined (not INCLUDE_ASM) ELF-LOCAL functions that
+    static_safe accepts. LOCAL is decided by the splat file's entry address."""
+    local_addr = {v[0] for v in local.values()}
+    out = []
+    for p in sorted((root / 'asm/nonmatchings').glob('*/*.s')):
+        tu, fn = p.parent.name, p.stem
+        if fn in unmatched or tu not in src_texts:
+            continue
+        if not re.search(rf'\b{re.escape(fn)}\s*\(', src_texts[tu]):
+            continue
+        e = parse_asm(p.read_text(errors='replace'))[0]
+        if e in local_addr and static_safe(fn, tu, True, data, src_texts)[0]:
+            out.append((tu, fn, e))
+    return out
+
+
 def load(root=ROOT):
     from candidates import LIB
     src = {p.stem: p.read_text(errors='replace') for p in sorted((root / 'src').glob('*.c'))}
@@ -188,7 +206,7 @@ def load(root=ROOT):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', nargs='?', default='leaves', choices=['leaves', 'static-safe'])
+    ap.add_argument('cmd', nargs='?', default='leaves', choices=['leaves', 'static-safe', 'static-candidates'])
     ap.add_argument('names', nargs='*')
     ap.add_argument('-n', type=int, default=30)
     ap.add_argument('--drafted', action='store_true', help='only leaves with a DB draft')
@@ -197,6 +215,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
     local, data = local_funcs(), data_refs()
     src, unmatched, entry, calls, sizes, is_lib = load()
+    if a.cmd == 'static-candidates':
+        for tu, fn, e in static_candidates(local, data, src, unmatched):
+            print(f'{tu}\t{fn}\t0x{e:X}')
+        return 0
     if a.cmd == 'static-safe':
         rc = 0
         local_addr = {v[0] for v in local.values()}

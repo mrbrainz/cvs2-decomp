@@ -3269,7 +3269,7 @@ void pl_dm41(PLW *wk) {
 }
 
 static void down_esc_set();
-s32 down_esc_ck();
+static s32 down_esc_ck();
 
 void pl_dm42(PLW *arg0) {
     s16 temp_v1;
@@ -4710,7 +4710,7 @@ s32 pl_escape_set(PLW *arg0) {
     return ef_zanzo_set((s32) arg0, 7);
 }
 
-s32 down_esc_ck(arg0)
+static s32 down_esc_ck(arg0)
 PLW *arg0;
 {
     s8 temp_v1;
