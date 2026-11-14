@@ -419,7 +419,17 @@ void *arg0;
     m_ctr[1] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", get_pad_type);
+extern s8 CS_PadInfo[];
+static s32 get_pad_type(s32 arg0);
+static s32 get_pad_type(s32 arg0) {
+    s32 r;
+    if (CS_PadInfo[arg0 * 4 + 2] == 1) {
+        r = 1;
+    } else {
+        r = 0;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove031_sub);
 
