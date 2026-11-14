@@ -198,7 +198,26 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_gv);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_gv_sub0);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_gv_inick);
+static s32 esel_sel_gv_inick(void *arg0);
+static s32 esel_sel_gv_inick(void *arg0) {
+    s32 var_a2;
+    s32 var_a3;
+    s8 t0;
+
+    if (Sys->unk_03B[0x139] == 0) {
+        M2C_FIELD(arg0, s8 *, 0x52C) = 0;
+        return 0;
+    }
+    var_a3 = 0;
+    for (var_a2 = 7; var_a2 >= 0; var_a2--) {
+        if (Sys->unk_03B[0x139] & (1 << var_a2)) {
+            t0 = var_a2;
+            var_a3 += 1;
+        }
+    }
+    M2C_FIELD(arg0, s8 *, 0x52C) = t0;
+    return var_a3 == 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_ratio);
 
