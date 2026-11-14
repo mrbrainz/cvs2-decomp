@@ -134,7 +134,7 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_efct_model_exec);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpExecuteClay);
 
-f32 calc_2d_zpos(f32);
+static f32 calc_2d_zpos(f32 arg0);
 void flps0D00(void *);
 void draw_reverse_screen(void);
 void draw_reverse_screen(void) {
@@ -172,4 +172,16 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpSprPut);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpBeta);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", calc_2d_zpos);
+static f32 calc_2d_zpos(f32 arg0) {
+    M16 m;
+    V4 out;
+    V4 in;
+
+    flmatInit(&m);
+    flSetRenderState(0x19, (s32)&m);
+    in.x = 0;
+    in.y = 0;
+    in.z = arg0;
+    flvecrRotTransPers(&out, &in);
+    return out.z;
+}
