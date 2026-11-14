@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 void pl04_special();
-void sp6_pos_sub();
+static void sp6_pos_sub(PLW *wk);
 extern void (*app_move_tbl__84[])();
 void pl04_app_mov();
 void pl04_win0();
@@ -814,7 +814,7 @@ void pl04_sp22(PLW *wk) {
 }
 
 extern u8 sp6_pos_t[];
-void sp6_pos_sub(PLW *wk) {
+static void sp6_pos_sub(PLW *wk) {
     s16 var_a1;
 
     var_a1 = (((s16 *)sp6_pos_t)[(wk->frm_03 + (wk->unk_142 * 5))]);
@@ -1694,9 +1694,26 @@ void pl04_sp90(PLW *wk) {
     pl_char_set(wk, 2, 0x30);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp91);
+void pl04_sp91(PLW *wk);
+void pl04_sp91(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->step += 1;
+        pshl04_set(wk, 0, 0);
+    }
+    sp6_pos_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp92);
+
+void pl04_sp92(PLW *wk);
+void pl04_sp92(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 4) {
+        wk->step += 1;
+    }
+    sp6_pos_sub(wk);
+}
+
 
 extern void (*pl04_nage_tbl__963[2])();
 void pl04_nage();
