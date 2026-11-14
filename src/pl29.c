@@ -182,7 +182,48 @@ block_6:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win_type3);
+void pl29_win_type3(PLW *arg0);
+void pl29_win_type3(PLW *arg0) {
+    s16 temp_v1;
+    u8 temp_a2;
+    u8 *w;
+
+    w = arg0->unk_3C0;
+    pl_char_move(arg0);
+    temp_a2 = w[8];
+    switch (temp_a2) {
+    case 0:
+        if (arg0->frm_03 == 1) {
+            w[8] = temp_a2 + 1;
+            arg0->timer = 0x30;
+            pls29_set(arg0, 3, 0);
+        }
+        break;
+    case 1:
+        temp_v1 = arg0->timer - 1;
+        arg0->timer = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            w[8]++;
+            pl_char_set(arg0, 0, 0x54);
+        }
+        break;
+    case 2:
+        if (arg0->frm_03 == 1) {
+            w[8] = temp_a2 + 1;
+            arg0->timer = 0x90;
+        }
+        break;
+    case 3:
+        if (arg0->timer == 0) {
+            if ((s8) arg0->frm_flags < 0) {
+                score_wait_set(arg0, 3, temp_a2);
+            }
+        } else {
+            arg0->timer--;
+        }
+        break;
+    }
+}
 
 extern void (*pl29_appear_tbl__137[])();
 extern void (*vs16_appear_tbl__138[])();
