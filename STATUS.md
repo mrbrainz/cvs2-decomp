@@ -968,3 +968,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | dm06_id0a_move | 0x169980 | matched | R178 caller of static get_seq_idx_00168BC0 |
 | dm06_id00_init | 0x169020 | matched | R178 caller of static get_tbl_num_00168B70 |
 | dm06_id0a_init | 0x1698E0 | matched | R178 caller of static get_tbl_num_00168B70 |
+| get_pad_type | 0x002DC7C0 | matched | R178 part 4: static leaf; r=1/r=0 temp with s8 CS_PadInfo |
+| stage_clr_check | 0x001949D0 | matched | R178 part 4: static leaf; nested unk_518[] indexing keeps addu idx,base |
+| vib_connect_ck | 0x0034CAF0 | matched | R178 part 4: static leaf; if/else returns, u8 *b = flpad_adr; (b + i*0x88)[6] gives addu idx,base |
+| Vib_stop | 0x0034CCB0 | matched | R178 part 4: caller of static vib_connect_ck(s32, s32): target passes a1=0 and tests v0 without andi |
+| Vib_execute | 0x0034CD20 | matched | R178 part 4: caller of static vib_connect_ck; structured rewrite of m2c gotos, s8 table reads |
+| disp_buff_copy | 0x003112A0 | matched | R178 part 4: static leaf; break to the shared dst[i]=0 instead of return |

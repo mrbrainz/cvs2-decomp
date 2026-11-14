@@ -19206,6 +19206,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "get_pad_type@0x002DC7C0",
+   "function": "get_pad_type",
+   "address": "0x002DC7C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_2DACE0.c",
+   "note": "R178 part 4: static leaf; r=1/r=0 temp with s8 CS_PadInfo",
+   "evidence": [
+    "src/cs_2DACE0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "stage_clr_check@0x001949D0",
+   "function": "stage_clr_check",
+   "address": "0x001949D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/body.c",
+   "note": "R178 part 4: static leaf; nested unk_518[] indexing keeps addu idx,base",
+   "evidence": [
+    "src/body.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "vib_connect_ck@0x0034CAF0",
+   "function": "vib_connect_ck",
+   "address": "0x0034CAF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/vib.c",
+   "note": "R178 part 4: static leaf; if/else returns, u8 *b = flpad_adr; (b + i*0x88)[6] gives addu idx,base",
+   "evidence": [
+    "src/vib.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "Vib_stop@0x0034CCB0",
+   "function": "Vib_stop",
+   "address": "0x0034CCB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/vib.c",
+   "note": "R178 part 4: caller of static vib_connect_ck(s32, s32): target passes a1=0 and tests v0 without andi",
+   "evidence": [
+    "src/vib.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "Vib_execute@0x0034CD20",
+   "function": "Vib_execute",
+   "address": "0x0034CD20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/vib.c",
+   "note": "R178 part 4: caller of static vib_connect_ck; structured rewrite of m2c gotos, s8 table reads",
+   "evidence": [
+    "src/vib.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "disp_buff_copy@0x003112A0",
+   "function": "disp_buff_copy",
+   "address": "0x003112A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/check_310540.c",
+   "note": "R178 part 4: static leaf; break to the shared dst[i]=0 instead of return",
+   "evidence": [
+    "src/check_310540.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
