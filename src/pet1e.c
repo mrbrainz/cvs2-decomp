@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+void pet1e_char_set(PLW *arg0, s32 arg1);
 void efct_set_001AEBA0(PLW *wk);
 void mv0a_01(void *arg0, M2C_UNK arg1);
 static s32 pet1e_hit_stop_ck(void *arg0);
@@ -714,9 +715,25 @@ static s32 pet1e_app_ck(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_foot_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_char_set);
-
 void ef_char_set(void *, void *, s8);
+void pet1e_char_set(PLW *arg0, s32 arg1) {
+    PLW *o;
+    u8 *a;
+    u8 *d;
+    u8 *w;
+    u8 *p;
+
+    o = arg0->owner;
+    a = o->cd->anim;
+    w = o->unk_3C0;
+    p = &((u8 *)w)[5];
+    d = a + M2C_FIELD(a, s32 *, 0xC);
+    if (o->unk_3C5[0] != (s8)arg1) {
+        *p = arg1;
+        ef_char_set(arg0, d, (s8)arg1);
+    }
+}
+
 static void pet1e_char_set2(PLW *arg0, s32 arg1) {
     PLW *temp_v1;
     u8 *temp_a3;
