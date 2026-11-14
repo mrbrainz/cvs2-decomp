@@ -50,7 +50,57 @@ s32 ef_jmp_set(PLW *arg0) {
     return (s32) var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_jmp_set2);
+extern u8 ef_jmp_move2[];
+static void ef_jmp_set2(PLW *arg0);
+static void ef_jmp_set2(PLW *arg0) {
+    PLW *temp_t0;
+    union {
+        PLW p;
+        struct {
+            s8 pad[0x54];
+            f32 unk_54;
+        } f;
+    } *temp_v0;
+
+    temp_v0 = (void *)Pull_work(arg0, 3, 2);
+    if (temp_v0 != 0) {
+        temp_v0->p.move = (void (*)(PLW *))ef_jmp_move2;
+        temp_v0->p.owner = arg0;
+        temp_v0->p.link = arg0->owner;
+        temp_v0->p.unk_001 = arg0->unk_001;
+        temp_v0->p.unk_08C = arg0->unk_08C;
+        temp_v0->p.disp_flags = 0x10;
+        temp_v0->p.unk_020 = 0;
+        temp_v0->p.unk_023 = 0;
+        temp_v0->p.timer = 0;
+        temp_v0->p.timer2 = 0x10;
+        temp_v0->p.unk_0AC = 0;
+        temp_v0->p.unk_024 = 3;
+        temp_v0->p.unk_08B = -1;
+        temp_v0->p.unk_021 = 0x20U;
+        temp_v0->p.unk_088 = (u8)temp_v0->p.unk_021;
+        temp_v0->p.unk_02C = model_work + 0x20;
+        temp_t0 = arg0->owner;
+        temp_v0->p.pos_x = temp_t0->pos_x;
+        temp_v0->p.pos_y = temp_t0->pos_y;
+        temp_v0->f.unk_54 = 0.0625f;
+        if (temp_t0->dir != 0) {
+            temp_v0->f.unk_54 = -temp_v0->f.unk_54;
+        }
+        temp_v0->p.unk_058 = 0x3F800000;
+        temp_v0->p.unk_030 = (f32)temp_v0->p.pos_x;
+        temp_v0->p.unk_034 = (f32)temp_v0->p.pos_y;
+        M2C_FIELD(temp_v0, s32 *, 0x48) = 0x40000000;
+        M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x40000000;
+        M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
+        temp_v0->p.dir = temp_t0->dir;
+        temp_v0->p.unk_0AC = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x60) = 0x3F800000;
+        temp_v0->p.disp_flags |= 0x40;
+        temp_v0->p.unk_026 = 4;
+        temp_v0->p.unk_027 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_jmp_move);
 
