@@ -713,7 +713,43 @@ static s32 pet1e_app_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_foot_ck);
+static s32 pet1e_foot_ck(PLW *wk, PLW *opp);
+static s32 pet1e_foot_ck(PLW *wk, PLW *opp) {
+    struct {
+        s8 p0[4];
+        s8 unk_04;
+        s8 unk_05;
+        s8 unk_06;
+        s8 p7[0x1B0];
+        u8 unk_1B7;
+        s8 p1B8[0x208];
+        s8 unk_3C0;
+        s8 p3C1[8];
+        s8 unk_3C9;
+        s8 p3CA[4];
+        s16 unk_3CE;
+    } *o = (void *)opp;
+    s16 temp_v1;
+
+    if ((o->unk_04 == 1) && (o->unk_05 == 0) && (o->unk_06 == 0) && (o->unk_1B7 == 0)) {
+        temp_v1 = o->unk_3CE;
+        o->unk_3CE = temp_v1 + 1;
+        if (temp_v1 > 0x12C) {
+            o->unk_3C0 = 8;
+        }
+    } else {
+        o->unk_3CE = 0;
+    }
+    if (o->unk_3C0 == 8) {
+        o->unk_3C0 = 0;
+        o->unk_3C9 = 0;
+        o->unk_3CE = 0;
+        action_set(wk, 0xA);
+        wk->unk_025 = opp->unk_142;
+        return 1;
+    }
+    return 0;
+}
 
 void ef_char_set(void *, void *, s8);
 static void pet1e_char_set(PLW *arg0, s32 arg1) {
