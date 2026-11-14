@@ -378,7 +378,40 @@ INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc);
 
 INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc_s);
 
-INCLUDE_ASM("asm/nonmatchings/body", stage_clr_check);
+static void complete_check();
+static void stage_clr_check(PLW *arg0, void *arg1);
+static void stage_clr_check(PLW *arg0, void *arg1) {
+    s32 temp_a2;
+    s32 temp_a2_3;
+    s8 temp_a2_2;
+
+    if (Sys->unk_03B[0xB] == 1) {
+        Sys->unk_03B[0xCB] |= M2C_FIELD(arg1, s8 *, 0x4D8);
+        Sys->unk_03B[0xC8] &= ~M2C_FIELD(arg0, s8 *, 0x4D8);
+        return;
+    }
+    if (Sys->unk_03B[0x13] == 1) {
+        if (M2C_FIELD(arg1, s8 *, 0x53C) == Sys->unk_126[4]) {
+            Sys->unk_03B[0xCB] |= M2C_FIELD(arg1, s8 *, 0x4D8);
+            temp_a2 = ~M2C_FIELD(arg0, s8 *, 0x4D8);
+            Sys->unk_03B[0xC8] &= temp_a2;
+            complete_check(arg1);
+        }
+    } else {
+        temp_a2_2 = arg0->unk_518[0x16];
+        if (temp_a2_2 == (M2C_FIELD(arg0, s8 *, 0x52D) - 1)) {
+            Sys->unk_03B[0xCB] |= M2C_FIELD(arg1, s8 *, 0x4D8);
+            temp_a2_3 = ~M2C_FIELD(arg0, s8 *, 0x4D8);
+            Sys->unk_03B[0xC8] &= temp_a2_3;
+            complete_check(arg1);
+            return;
+        }
+        arg0->unk_518[0x16] = (s8) (temp_a2_2 + 1);
+        M2C_FIELD(arg0, s8 *, 0x54A) = arg0->unk_518[0x51C-0x518 + arg0->unk_518[0xC + arg0->unk_518[0x16]]];
+        M2C_FIELD(arg0, s8 *, 0x564) = arg0->unk_518[0x520-0x518 + arg0->unk_518[0xC + arg0->unk_518[0x16]]];
+        M2C_FIELD(arg0, s8 *, 0x565) = arg0->unk_518[0x528-0x518 + arg0->unk_518[0xC + arg0->unk_518[0x16]]];
+    }
+}
 
 static void round_win_cnt_up(void *arg0);
 static void round_win_cnt_up(void *arg0) {
@@ -393,7 +426,6 @@ static void round_win_cnt_up(void *arg0) {
     }
 }
 
-static void complete_check();
 static void complete_check(void *arg0) {
 
     if (Sys->unk_03B[0x13] != 1) {
