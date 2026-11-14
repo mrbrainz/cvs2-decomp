@@ -7,8 +7,8 @@ extern u8 anon_66_003E00D0[];
 extern u8 anon_67_003E00D8[];
 extern s8 dialog_flag;
 void nfDisp(f32, f32, f32, void *);
-void tk_dialog_mv02_0032E100(void *arg0);
-void tk_dialog_mv02_0032E100(void *arg0) {
+static void tk_dialog_mv02_0032E100(void *arg0);
+static void tk_dialog_mv02_0032E100(void *arg0) {
     PLW *wk = arg0;
     s16 temp_v1;
     s8 temp_a0;

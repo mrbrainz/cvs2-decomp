@@ -446,12 +446,12 @@ static s32 cmd_burai_ck(s32 arg0);
 static s32 cmd_densetu_ck(PLW *arg0);
 static s32 cmd_fgoro_ck(s32 arg0);
 s32 cmd_gc21_ck();
-s32 cmd_hadou_ck_00233EF0(s32 arg0);
-s32 cmd_provoke_ck_00234150(s32 arg0);
-s32 cmd_senpu_ck_00233F90(s32 arg0);
+static s32 cmd_hadou_ck_00233EF0(s32 arg0);
+static s32 cmd_provoke_ck_00234150(s32 arg0);
+static s32 cmd_senpu_ck_00233F90(s32 arg0);
 s32 cmd_sp_hadou_ck_00233BF0(s32);
-s32 cmd_sp_syoryu_ck_00233CA0(s32 arg0);
-s32 cmd_syoryu_ck_00233E60(s32 arg0);
+static s32 cmd_sp_syoryu_ck_00233CA0(s32 arg0);
+static s32 cmd_syoryu_ck_00233E60(s32 arg0);
 void pl21_special_ck();
 void pl21_special_ck(s32 arg0) {
     if ((cmd_densetu_ck((PLW *) arg0) == 0) && (cmd_fgoro_ck(arg0) == 0) && (cmd_bgoro_ck(arg0) == 0) && (cmd_sp_hadou_ck_00233BF0(arg0) == 0) && (cmd_sp_syoryu_ck_00233CA0(arg0) == 0) && (cmd_burai_ck(arg0) == 0) && (cmd_syoryu_ck_00233E60(arg0) == 0) && (cmd_hadou_ck_00233EF0(arg0) == 0) && (cmd_senpu_ck_00233F90(arg0) == 0) && (cmd_provoke_ck_00234150(arg0) == 0)) {
@@ -478,7 +478,7 @@ s32 cmd_sp_hadou_ck_00233BF0(s32 arg0) {
 
 M2C_UNK combo_kick(s32, s32);
 s32 cmd_236236k_check(PLW *, s8 *);
-s32 cmd_sp_syoryu_ck_00233CA0(s32 arg0) {
+static s32 cmd_sp_syoryu_ck_00233CA0(s32 arg0) {
     s32 input_result;
     s32 temp_s0;
 
@@ -534,7 +534,7 @@ static s32 cmd_burai_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_syoryu_ck_00233E60(s32 arg0) {
+static s32 cmd_syoryu_ck_00233E60(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2C0;
 
     if (cmd_623p_check((PLW *) arg0, temp_s0) == 1) {
@@ -550,7 +550,7 @@ s32 cmd_syoryu_ck_00233E60(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hadou_ck_00233EF0(s32 arg0) {
+static s32 cmd_hadou_ck_00233EF0(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);
@@ -568,7 +568,7 @@ s32 cmd_hadou_ck_00233EF0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_senpu_ck_00233F90(s32 arg0) {
+static s32 cmd_senpu_ck_00233F90(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2D0;
@@ -619,7 +619,7 @@ static s32 cmd_bgoro_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_provoke_ck_00234150(s32 arg0) {
+static s32 cmd_provoke_ck_00234150(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
             if (pl_sp_ok_ck(arg0) == 1) {

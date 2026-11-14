@@ -6,7 +6,7 @@ void efct_die_0017AC70();
 void efct16_set();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct_move_0017AAB0(PLW *wk);
+static void efct_move_0017AAB0(PLW *wk);
 s32 efct02_set();
 s32 efct02_set(void *arg0) {
     PLW *temp_v0;
@@ -46,7 +46,7 @@ void efct16_set(PLW *wk) {
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*efct_jmp_tbl__54[])();
-void efct_move_0017AAB0(PLW *wk) {
+static void efct_move_0017AAB0(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -60,7 +60,7 @@ void efct_move_0017AAB0(PLW *wk) {
     }
 }
 
-void efct_char_set_0017AC90(PLW *wk);
+static void efct_char_set_0017AC90(PLW *wk);
 void efct_int_0017AB60(PLW *wk);
 void efct_int_0017AB60(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;
@@ -107,7 +107,7 @@ void efct_ers_0017AC80(PLW *wk) {
     Push_work();
 }
 
-void efct_char_set_0017AC90(PLW *wk) {
+static void efct_char_set_0017AC90(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;

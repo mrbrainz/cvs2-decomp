@@ -490,12 +490,12 @@ void pl2b_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc2b_ck();
-s32 cmd_hadou_ck_00254090(s32 arg0);
+static s32 cmd_hadou_ck_00254090(s32 arg0);
 static s32 cmd_nise_ck(s32 arg0);
 s32 cmd_provoke_ck_00254260(s32);
 static s32 cmd_retu_ck(s32 arg0);
-s32 cmd_sp_hadou_ck_00253F60(s32 arg0);
-s32 cmd_sp_senpu_ck_00253ED0(s32 arg0);
+static s32 cmd_sp_hadou_ck_00253F60(s32 arg0);
+static s32 cmd_sp_senpu_ck_00253ED0(s32 arg0);
 s32 cmd_syoryu_ck_00254000(s32 arg0);
 void pl2b_special_ck();
 void pl2b_special_ck(s32 arg0) {
@@ -506,7 +506,7 @@ void pl2b_special_ck(s32 arg0) {
 
 s32 cmd_632146p_check(s32, s32);
 s32 super3_ck(PLW *);
-s32 cmd_sp_senpu_ck_00253ED0(s32 arg0) {
+static s32 cmd_sp_senpu_ck_00253ED0(s32 arg0) {
     if (cmd_632146p_check(arg0, arg0 + 0x2E8) == 1) {
         if ((super3_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
             pl_super_set((PLW *) arg0);
@@ -521,7 +521,7 @@ s32 cmd_sp_senpu_ck_00253ED0(s32 arg0) {
 }
 
 s32 cmd_23623p_check(PLW *, s8 *);
-s32 cmd_sp_hadou_ck_00253F60(s32 arg0) {
+static s32 cmd_sp_hadou_ck_00253F60(s32 arg0) {
     s32 input_result;
     s8 *temp_s0;
 
@@ -556,7 +556,7 @@ s32 cmd_syoryu_ck_00254000(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hadou_ck_00254090(s32 arg0) {
+static s32 cmd_hadou_ck_00254090(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);

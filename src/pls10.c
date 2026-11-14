@@ -10,7 +10,7 @@ void pls10_ers();
 void pls10_die();
 
 void free_set_002797D0(void *arg0, s8 arg1, s32 arg2);
-void efct_set_00279880(void *arg0, s8 arg1, s32 arg2);
+static void efct_set_00279880(void *arg0, s8 arg1, s32 arg2);
 void pls10_set(void *arg0, s32 arg1);
 void pls10_set(void *arg0, s32 arg1) {
     u32 temp_v1;
@@ -120,7 +120,7 @@ void free_set_002797D0(void *arg0, s8 arg1, s32 arg2) {
 }
 
 extern M2C_UNK efct_mv_tbl__70;
-void efct_set_00279880(void *arg0, s8 arg1, s32 arg2) {
+static void efct_set_00279880(void *arg0, s8 arg1, s32 arg2) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));

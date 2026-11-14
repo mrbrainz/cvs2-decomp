@@ -6,7 +6,7 @@ typedef struct { f32 x, y, z; } V3f;
 void efct_ers_001806E0();
 void efct_die_001806D0();
 
-void efct_move_001804D0(void *arg0);
+static void efct_move_001804D0(void *arg0);
 void efct0e_set();
 void efct0e_set(PLW *wk) {
     PLW *temp_s0;
@@ -26,7 +26,7 @@ void efct0e_set(PLW *wk) {
 }
 
 extern void (*efct_jmp_tbl__44[])();
-void efct_move_001804D0(void *arg0) {
+static void efct_move_001804D0(void *arg0) {
     void *temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, void **, 0x14);
@@ -40,7 +40,7 @@ void efct_move_001804D0(void *arg0) {
     }
 }
 
-void efct_char_set_001806F0(PLW *wk);
+static void efct_char_set_001806F0(PLW *wk);
 void efct_int_00180580(PLW *wk);
 void efct_int_00180580(PLW *wk) {
     PLW *temp_s0;
@@ -94,7 +94,7 @@ void efct_ers_001806E0(PLW *wk) {
     Push_work();
 }
 
-void efct_char_set_001806F0(PLW *wk) {
+static void efct_char_set_001806F0(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a1;
     u8 *temp_a3;

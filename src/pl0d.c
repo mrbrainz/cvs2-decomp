@@ -278,14 +278,14 @@ static s32 cmd_ashura_f_ck(s32 arg0);
 static s32 cmd_ashura_ff_ck(s32 arg0);
 static s32 cmd_f_hadou_ck(s32 arg0);
 s32 cmd_gc0d_ck();
-s32 cmd_hadou_ck_001EF2C0(s32 arg0);
+static s32 cmd_hadou_ck_001EF2C0(s32 arg0);
 static s32 cmd_hyakki_ck(s32 arg0);
 s32 cmd_provoke_ck_001EF520(s32);
-s32 cmd_reppa_ck_001EED60(s32 arg0);
-s32 cmd_senpu_ck_001EF3B0(s32 arg0);
-s32 cmd_sp_hadou_ck_001EECB0(s32 arg0);
+static s32 cmd_reppa_ck_001EED60(s32 arg0);
+static s32 cmd_senpu_ck_001EF3B0(s32 arg0);
+static s32 cmd_sp_hadou_ck_001EECB0(s32 arg0);
 static s32 cmd_sp_zanku_ck(s32);
-s32 cmd_syoryu_ck_001EF100(s32 arg0);
+static s32 cmd_syoryu_ck_001EF100(s32 arg0);
 static s32 cmd_syungoku_ck(s32 arg0);
 static s32 cmd_tensin_ck(s32 arg0);
 void pl0d_special_ck();
@@ -352,7 +352,7 @@ static s32 cmd_sp_zanku_ck(s32 arg0) {
 }
 
 s32 cmd_632163214p_check(PLW *, s8 *);
-s32 cmd_sp_hadou_ck_001EECB0(s32 arg0) {
+static s32 cmd_sp_hadou_ck_001EECB0(s32 arg0) {
     s32 input_result;
     s8 *temp_s1;
 
@@ -371,7 +371,7 @@ s32 cmd_sp_hadou_ck_001EECB0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_reppa_ck_001EED60(s32 arg0) {
+static s32 cmd_reppa_ck_001EED60(s32 arg0) {
     s32 plw = arg0;
     s32 ptr = arg0 + 0x2F8;
     
@@ -483,7 +483,7 @@ block_3:
     return 0;
 }
 
-s32 cmd_syoryu_ck_001EF100(s32 arg0) {
+static s32 cmd_syoryu_ck_001EF100(s32 arg0) {
     s32 temp_s0 = arg0 + 0x2C0;
 
     if (cmd_623p_check((PLW *) arg0, temp_s0) == 1) {
@@ -532,7 +532,7 @@ static s32 cmd_f_hadou_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hadou_ck_001EF2C0(s32 arg0) {
+static s32 cmd_hadou_ck_001EF2C0(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2C8;
@@ -563,7 +563,7 @@ block_8:
     return 0;
 }
 
-s32 cmd_senpu_ck_001EF3B0(s32 arg0) {
+static s32 cmd_senpu_ck_001EF3B0(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2D0;

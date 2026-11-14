@@ -17,7 +17,7 @@ void efct2a_set(PLW *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void free_move_0028D090(PLW *wk);
+static void free_move_0028D090(PLW *wk);
 void free_set_0028CF20(void *arg0) {
     void *temp_v0;
 
@@ -51,7 +51,7 @@ s32 pls2a_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-void efct_move_0028D120(PLW *wk);
+static void efct_move_0028D120(PLW *wk);
 void efct_set_0028D020(void *arg0) {
     void *temp_v0;
 
@@ -67,7 +67,7 @@ void efct_set_0028D020(void *arg0) {
 }
 
 extern void (*free_jmp_tbl__60[])();
-void free_move_0028D090(PLW *wk) {
+static void free_move_0028D090(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -82,7 +82,7 @@ void free_move_0028D090(PLW *wk) {
 }
 
 extern void (*efct_jmp_tbl__67[])();
-void efct_move_0028D120(PLW *wk) {
+static void efct_move_0028D120(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -96,7 +96,7 @@ void efct_move_0028D120(PLW *wk) {
     }
 }
 
-void free_char_set_0028DC00(PLW *wk);
+static void free_char_set_0028DC00(PLW *wk);
 void free_int_0028D1B0(PLW *wk);
 void free_int_0028D1B0(PLW *wk) {
     PLW *temp_s0;
@@ -120,7 +120,7 @@ void free_int_0028D1B0(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-void efct_char_set_0028DC80(PLW *wk);
+static void efct_char_set_0028DC80(PLW *wk);
 void efct_int_0028D260(PLW *wk);
 void efct_int_0028D260(PLW *wk) {
     PLW *temp_s0;
@@ -330,7 +330,7 @@ void efct_ers_0028DBF0(PLW *wk) {
     Push_work();
 }
 
-void free_char_set_0028DC00(PLW *wk) {
+static void free_char_set_0028DC00(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a1;
     u8 *temp_a3;
@@ -352,7 +352,7 @@ void free_char_set_0028DC00(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void efct_char_set_0028DC80(PLW *wk) {
+static void efct_char_set_0028DC80(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a1;
     u8 *temp_a3;

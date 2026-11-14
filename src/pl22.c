@@ -371,7 +371,7 @@ static s32 cmd_sp_cyclone_ck(s32 arg0);
 static s32 cmd_sp_ranbu_ck(s32 arg0);
 static s32 cmd_sp_upper_ck();
 static s32 cmd_tiger_ck(s32 arg0);
-s32 cmd_upper_ck_00236E20(s32 arg0);
+static s32 cmd_upper_ck_00236E20(s32 arg0);
 void pl22_special_ck();
 void pl22_special_ck(s32 arg0) {
     if ((cmd_sp_upper_ck() == 0) && (cmd_sp_ranbu_ck(arg0) == 0) && (cmd_sp_cyclone_ck(arg0) == 0) && (cmd_tiger_ck(arg0) == 0) && (cmd_upper_ck_00236E20(arg0) == 0) && (cmd_slash_ck(arg0) == 0) && (cmd_kakato_ck(arg0) == 0) && (cmd_baku_ck(arg0) == 0) && (cmd_provoke_ck_00237070(arg0) == 0)) {
@@ -446,7 +446,7 @@ static s32 cmd_tiger_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_upper_ck_00236E20(s32 arg0) {
+static s32 cmd_upper_ck_00236E20(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);

@@ -6,8 +6,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_331B20", nwSetMenu_Infomation);
 
 INCLUDE_ASM("asm/nonmatchings/tk_331B20", tk_eff_mv_00331D70);
 
-void tk_eff_mv1_00331ED0(void *arg0);
-void tk_eff_mv1_00331ED0(void *arg0) {
+static void tk_eff_mv1_00331ED0(void *arg0);
+static void tk_eff_mv1_00331ED0(void *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x30]; s32 v; } *fa_arg0_30;
     struct { s8 p[0x34]; s32 v; } *fa_arg0_34;

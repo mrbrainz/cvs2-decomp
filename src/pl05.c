@@ -327,7 +327,7 @@ static s32 com_blast(s32 arg0);
 static s32 com_fire(s32 arg0);
 static s32 com_flame(s32 arg0);
 static s32 com_ground(s32);
-s32 com_provoke_001D2B40(s32 arg0);
+static s32 com_provoke_001D2B40(s32 arg0);
 static s32 com_tenpest(PLW *arg0);
 static s32 com_terepo(s32 arg0);
 static s32 com_terepo0(s32 arg0);
@@ -611,7 +611,7 @@ static s32 com_fire(s32 arg0) {
     return 0;
 }
 
-s32 com_provoke_001D2B40(s32 arg0) {
+static s32 com_provoke_001D2B40(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
             if ((M2C_FIELD(arg0, u8 *, 0x3C3) == 0) && (pl_sp_ok_ck2(arg0) == 1)) {

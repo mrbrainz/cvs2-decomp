@@ -5,8 +5,8 @@
 M2C_UNK net_time_disp();
 M2C_UNK tk_bg_set();
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
-void tk_eff_mv3_00342560(PLW *wk);
-void tk_eff_mv_003423B0(PLW *);
+static void tk_eff_mv3_00342560(PLW *wk);
+static void tk_eff_mv_003423B0(PLW *);
 void nwSetChar_Invitation();
 void nwSetChar_Invitation(s32 arg0) {
     void *temp_v0;
@@ -35,8 +35,8 @@ void nwDispStr_Html(void *, f32, f32, f32);
 void nfSetColor(s32);
 void nfSetScale(f32, f32);
 void nfDisp(f32, f32, f32, void *);
-void tk_eff_mv_003423B0(PLW *wk);
-void tk_eff_mv_003423B0(PLW *wk) {
+static void tk_eff_mv_003423B0(PLW *wk);
+static void tk_eff_mv_003423B0(PLW *wk) {
     u8 *p = (u8 *)wk->link;
     char buf[32];
     s32 i;
@@ -66,8 +66,8 @@ extern f32 gcursor_pos[];
 void netInit_Cursor();
 void tk_bright_sub();
 void tk_kettei_sub();
-void tk_eff_mv3_00342560(PLW *wk);
-void tk_eff_mv3_00342560(PLW *wk) {
+static void tk_eff_mv3_00342560(PLW *wk);
+static void tk_eff_mv3_00342560(PLW *wk) {
     u8 *p = (u8 *)wk->link;
     s8 st;
 

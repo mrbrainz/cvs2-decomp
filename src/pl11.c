@@ -623,7 +623,7 @@ void pl11_jatck_set(PLW *wk) {
 
 static s32 cmd_aoihana_ck(s32 arg0);
 s32 cmd_gc11_ck();
-s32 cmd_kototuki_ck_001FFD10(s32 arg0);
+static s32 cmd_kototuki_ck_001FFD10(s32 arg0);
 static s32 cmd_kuzukaze_ck(s32 arg0);
 static s32 cmd_oniyaki_ck(s32 arg0);
 s32 cmd_provoke_ck_001FFFF0(s32);
@@ -703,7 +703,7 @@ static s32 cmd_kuzukaze_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kototuki_ck_001FFD10(s32 arg0) {
+static s32 cmd_kototuki_ck_001FFD10(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E8);

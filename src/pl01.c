@@ -431,14 +431,14 @@ void pl01_jatck_set(PLW *wk) {
 
 static s32 cmd_abise_ck(s32 arg0);
 s32 cmd_gc01_ck();
-s32 cmd_hadou_ck_001C6490(PLW *arg0);
+static s32 cmd_hadou_ck_001C6490(PLW *arg0);
 s32 cmd_provoke_ck_001C66A0(s32);
 static s32 cmd_reppa_ck(s32 arg0);
-s32 cmd_senpu_ck_001C6530(s32 arg0);
+static s32 cmd_senpu_ck_001C6530(s32 arg0);
 static s32 cmd_sinryu_ck(s32 arg0);
 static s32 cmd_sippu_ck(s32 arg0);
 static s32 cmd_soto_ck(s32 arg0);
-s32 cmd_syoryu_ck_001C62E0(PLW *arg0);
+static s32 cmd_syoryu_ck_001C62E0(PLW *arg0);
 static s32 cmd_zenten_ck(PLW *pl);
 void pl01_special_ck();
 void pl01_special_ck(s32 arg0) {
@@ -532,7 +532,7 @@ static s32 cmd_reppa_ck(s32 arg0) {
 }
 
 extern s32 pl_sp_punch(PLW *, s32 *);
-s32 cmd_syoryu_ck_001C62E0(PLW *arg0) {
+static s32 cmd_syoryu_ck_001C62E0(PLW *arg0) {
     PLW *s1 = arg0;
     s32 s0 = (s32) s1 + 0x2C0;
 
@@ -584,7 +584,7 @@ static s32 cmd_zenten_ck(PLW *pl) {
 }
 
 extern s32 cmd_236p_check(PLW *, s32 *);
-s32 cmd_hadou_ck_001C6490(PLW *arg0) {
+static s32 cmd_hadou_ck_001C6490(PLW *arg0) {
     s32 s0;
 
     s0 = (s32) arg0 + 0x2C8;
@@ -602,7 +602,7 @@ s32 cmd_hadou_ck_001C6490(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_senpu_ck_001C6530(s32 arg0) {
+static s32 cmd_senpu_ck_001C6530(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2D0;

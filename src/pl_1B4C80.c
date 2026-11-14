@@ -277,8 +277,8 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_ck2);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_color_set);
 
-s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 side = arg0 ^ 1;
     s32 i = 0;
     u8 *p;

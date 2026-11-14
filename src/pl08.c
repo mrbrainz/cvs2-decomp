@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void kabe_jmp_set(void *arg0, s32 arg1);
+static void kabe_jmp_set(void *arg0, s32 arg1);
 static void pl08_sp2_to_land();
 static void pl08_sp6_to_land();
 void pl08_special();
@@ -895,7 +895,7 @@ void kabe_jmp_set_L(void *a0) {
     kabe_jmp_set(a0, scroll_work.w[1] + 0x01C00000);
 }
 
-void kabe_jmp_set(void *arg0, s32 arg1) {
+static void kabe_jmp_set(void *arg0, s32 arg1) {
     s32 var_a2;
 
     arg1 = arg1 - (M2C_FIELD(arg0, s32 *, 0x3C) + 0x02800000);

@@ -7,7 +7,7 @@ void tk_eff_dummy();
 void net_vs_room01_mv();
 void net_vs_room02_mv();
 void net_vs_room03_mv();
-void tk_eff_mv_0032B0B0(void);
+static void tk_eff_mv_0032B0B0(void);
 extern s8 boad_set_ok;
 void net_vs_room_set(void);
 void net_vs_room_set(void) {
@@ -36,7 +36,7 @@ extern u8 RoomInfo[];
 extern F9 anon_72_003B9E20;
 extern u8 anon_75_003DFE68[];
 extern u8 anon_76_003DFE70[];
-void tk_eff_mv_0032B0B0(void) {
+static void tk_eff_mv_0032B0B0(void) {
     char sp10[16];
     F9 p;
 

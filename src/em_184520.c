@@ -1346,7 +1346,7 @@ void em_read60d(PLW *wk) {
     next_read(wk);
 }
 
-s32 em_catch_ck();
+static s32 em_catch_ck();
 void em_read60e();
 void em_read60e(s32 arg0) {
     if (em_catch_ck() != 0) {
@@ -3192,7 +3192,7 @@ static void hansya_set(PLW *wk) {
     }
 }
 
-s32 em_catch_ck();
+static s32 em_catch_ck();
 static s32 em_catch_ck2();
 static s32 em_catch_ck2(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x3B0), u8 *, 0x190) != 0) {
@@ -3201,7 +3201,7 @@ static s32 em_catch_ck2(void *arg0) {
     return em_catch_ck();
 }
 
-s32 em_catch_ck(arg0)
+static s32 em_catch_ck(arg0)
 void *arg0;
 {
     s8 temp_a1;

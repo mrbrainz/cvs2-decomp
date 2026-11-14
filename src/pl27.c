@@ -508,11 +508,11 @@ void pl27_jatck_set(PLW *wk) {
 static s32 cmd_funsai_ck(s32 arg0);
 s32 cmd_gc27_ck();
 static s32 cmd_hakai_ck(s32 arg0);
-s32 cmd_hisyo_ck_00247F40(s32 arg0);
-s32 cmd_kaiten_ck_00247CE0(s32 arg0);
+static s32 cmd_hisyo_ck_00247F40(s32 arg0);
+static s32 cmd_kaiten_ck_00247CE0(s32 arg0);
 static s32 cmd_kuretu_ck(s32 arg0);
 s32 cmd_provoke_ck_00248090(s32);
-s32 cmd_sippu_ck_00247E90(s32 arg0);
+static s32 cmd_sippu_ck_00247E90(s32 arg0);
 static s32 cmd_sp_bousou_ck(s32 arg0);
 static s32 cmd_sp_sinku_ck(PLW *arg0);
 void pl27_special_ck();
@@ -559,7 +559,7 @@ static s32 cmd_sp_bousou_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kaiten_ck_00247CE0(s32 arg0) {
+static s32 cmd_kaiten_ck_00247CE0(s32 arg0) {
     s32 temp_s0 = (s32) (PLW *) arg0 + 0x2C0;
 
     if (rapid_p_check(((PLW *) arg0), temp_s0) == 1) {
@@ -608,7 +608,7 @@ static s32 cmd_hakai_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sippu_ck_00247E90(s32 arg0) {
+static s32 cmd_sippu_ck_00247E90(s32 arg0) {
     s32 temp_s1;
     void *temp_s2;
 
@@ -627,7 +627,7 @@ s32 cmd_sippu_ck_00247E90(s32 arg0) {
     return 0;
 }
 
-s32 cmd_hisyo_ck_00247F40(s32 arg0) {
+static s32 cmd_hisyo_ck_00247F40(s32 arg0) {
     s32 temp_s0;
     void *temp_s1;
 

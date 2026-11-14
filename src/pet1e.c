@@ -3,8 +3,8 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
-void pet1e_char_set(PLW *arg0, s32 arg1);
-void efct_set_001AEBA0(PLW *wk);
+static void pet1e_char_set(PLW *arg0, s32 arg1);
+static void efct_set_001AEBA0(PLW *wk);
 void mv0a_01(void *arg0, M2C_UNK arg1);
 static s32 pet1e_hit_stop_ck(void *arg0);
 typedef struct { f32 x, y, z; } V3f;
@@ -34,7 +34,7 @@ void pet1e_set(PLW *wk) {
 static void pet1e_move(PLW *wk);
 struct effect_vec3 { f32 x,y,z; };
 struct effect_vec4 { f32 x,y,z,w; };
-void efct_set_001AEBA0(PLW *wk) {
+static void efct_set_001AEBA0(PLW *wk) {
     extern void pet1e_move(PLW *);
     PLW *temp_v0;
 
@@ -716,7 +716,7 @@ static s32 pet1e_app_ck(void *arg0, void *arg1) {
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_foot_ck);
 
 void ef_char_set(void *, void *, s8);
-void pet1e_char_set(PLW *arg0, s32 arg1) {
+static void pet1e_char_set(PLW *arg0, s32 arg1) {
     PLW *o;
     u8 *a;
     u8 *d;
