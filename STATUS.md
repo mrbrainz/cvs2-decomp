@@ -14,7 +14,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl22_win2 | 0x236110 | matched | src/pl22.c; static win_chr_tbl moved to C |
 | pl22_win3 | 0x236140 | matched | src/pl22.c |
 | cmd_sp_upper_ck | 0x236BA0 | matched | src/pl22.c |
-| atck_dist_calc | 0x18B3D0 | matched (scratch) | tools/flagtests only (flag evidence), not in src yet |
+| atck_dist_calc | 0x18B3D0 | matched | R178 static leaf; atk_tbl += atk_idx, d += pos_x |
 | count_byte_kana_buf | 0x358390 | matched (scratch) | tools/flagtests only |
 | get_tbl_num | 0x166720 | matched (scratch) | tools/flagtests only |
 | hit_range_ck | 0x14D510 | matched | src/dm.c; box overlap test (NOTES "Hit detection model") |
@@ -936,3 +936,35 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl29_sp34 | 0x0024D7A0 | matched | break-only switch, alpha += 0.2f (924cba26) |
 | search_move_30 | 0x0032C9E0 | matched | break-only switch; routine_2 += 1 before dcon_tk_w store (87194264) |
 | gameover_move | 0x00196610 | matched | break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (3179b9b9) |
+| calc_2d_zpos | 0x13FA20 | matched | R178 static leaf; M16/V4 locals |
+| cpConvertPaletteNative | 0x13D380 | matched | R178 static leaf; void * params, goto-check loop |
+| cs_c_edit_plt_defcol | 0x15F620 | matched | R178 static leaf; u8 * base, color_edit_work union |
+| push_stack | 0x2D8910 | matched | R178 static leaf; 2-D Trans_stk_ptr, post-increment index |
+| Work_trans | 0x2D8AA0 | matched | R178 caller of static push_stack |
+| Hitck_trans | 0x2D8B00 | matched | R178 caller of static push_stack; s32 Hitck_chain_top |
+| Player_trans | 0x2D8A50 | matched | R178 caller of static push_stack |
+| load_plface_set | 0x142590 | matched | R178 static leaf; K&R, u8 * base |
+| dm03_alp_set | 0x166B30 | matched | R178 static leaf; float table, index reread |
+| ef_hit_comn | 0x2C20B0 | matched | R178 static leaf; fifth arg in t0 |
+| ef_hit_set | 0x2C19E0 | matched | R178 caller of static ef_hit_comn |
+| ef_phit_set | 0x2C1C40 | matched | R178; s16 params overwritten in place |
+| ef_phit_blade_set | 0x2C1D20 | matched | R178; hit_efct_set(PLW *, s16, s16) |
+| ef_phit_spe_set | 0x2C1E00 | matched | R178 caller of static ef_hit_comn |
+| ef_phit_spe_ctr_set | 0x2C1EE0 | matched | R178 caller of static ef_hit_comn |
+| ef_phit_sup_set | 0x2C1FD0 | matched | R178 caller of static ef_hit_comn |
+| get_seq_idx | 0x166770 | matched | R178 static leaf; permute.py: early block reuses n |
+| dm03_id04_init | 0x1671D0 | matched | R178 caller of static get_seq_idx; wk->cd reload |
+| dm03_id04_move | 0x167260 | matched | R178; s16 * temp for the end check |
+| dm03_id05_move | 0x1673C0 | matched | R178 caller of static get_seq_idx |
+| dm03_id06_init | 0x1675C0 | matched | R178 caller of static get_seq_idx |
+| dm03_id07_init | 0x167710 | matched | R178 caller of static get_seq_idx |
+| dm03_id07_move | 0x1677A0 | matched | R178 caller of static get_seq_idx |
+| em_read608 | 0x187150 | matched | R178 caller of static atck_dist_calc; 0x49C overlay |
+| em_read609 | 0x187220 | matched | R178 caller of static atck_dist_calc |
+| em_reada08 | 0x188900 | matched | R178 caller of static atck_dist_calc |
+| em_reada09 | 0x1889A0 | matched | R178 caller of static atck_dist_calc |
+| get_seq_idx_00168BC0 | 0x168BC0 | matched | R178 static twin of dm03 get_seq_idx |
+| dm06_id00_move | 0x169080 | matched | R178 caller of static get_seq_idx_00168BC0 |
+| dm06_id0a_move | 0x169980 | matched | R178 caller of static get_seq_idx_00168BC0 |
+| dm06_id00_init | 0x169020 | matched | R178 caller of static get_tbl_num_00168B70 |
+| dm06_id0a_init | 0x1698E0 | matched | R178 caller of static get_tbl_num_00168B70 |
