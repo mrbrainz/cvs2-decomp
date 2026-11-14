@@ -82,7 +82,19 @@ INCLUDE_ASM("asm/nonmatchings/sign", ClearBonusCalc);
 
 INCLUDE_ASM("asm/nonmatchings/sign", SignBoardSet);
 
-INCLUDE_ASM("asm/nonmatchings/sign", SignBoardErase);
+extern void *ctrl_work;
+void SignBoardErase(s8 arg0);
+void SignBoardErase(s8 arg0) {
+    void *p;
+    s32 i;
+    i = arg0;
+    if (i >= 0) {
+        p = (&ctrl_work)[i];
+        work_kill(M2C_FIELD(p, void **, 0xA0));
+        work_kill(M2C_FIELD(p, void **, 0xA4));
+        work_kill(M2C_FIELD(p, void **, 0xA8));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", push_q);
 

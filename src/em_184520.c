@@ -869,7 +869,14 @@ void em_read2(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read20);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read22);
+void read22(PLW *wk);
+void read22(PLW *wk) {
+    a0_work_calc(2);
+    a0_work_calc(2);
+    a0_work_calc(2);
+    M2C_FIELD(wk, u16 *, 0x49C) &= 0xFF00;
+    next_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read23);
 
