@@ -1250,7 +1250,66 @@ void pl29_sp33(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp34);
+void pl29_suki_move();
+void pl29_sp34(PLW *wk);
+void pl29_sp34(PLW *wk) {
+    f32 temp_f0;
+    f32 temp_f0_2;
+    s8 temp_a0;
+    s8 temp_a0_2;
+    s8 temp_a1;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    switch (temp_a0) {                              /* switch 1; irregular */
+    case 1:                                         /* switch 1 */
+        wk->disp_flags = 0x20;
+        temp_f0 = wk->alpha - 0.1f;
+        wk->alpha = temp_f0;
+        if (temp_f0 < 0.1f) {
+            wk->alpha = 0.1f;
+            break;
+        }
+        break;
+    case 2:                                         /* switch 1 */
+        wk->disp_flags = 0x20;
+        wk->alpha += 0.2f;
+        if (wk->alpha > 1.0f) {
+            wk->alpha = 1.0f;
+        }
+        break;
+    case 3:                                         /* switch 1 */
+        wk->frm_03 = 0;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->disp_flags = 0;
+        wk->alpha = 1.0f;
+        CpSnd_cm_vo_Req(wk, 0x4B);
+        if ((wk->dir == 0 && (u8) wk->unk_1E0 == 1) || (wk->dir == 1 && (u8) wk->unk_1E0 == 2)) {
+            wk->unk_19B[1] = 1;
+        }
+        break;
+    case 4:                                         /* switch 1 */
+        if (wk->unk_549 != 0) {
+            temp_a0_2 = wk->frm_02;
+            if (temp_a0_2 != 0) {
+                if (((s32) wk->unk_1DD >= temp_a0_2) && !(Rnd() & 3)) {
+                    wk->step = 0;
+                    wk->unk_200 = 4;
+                    wk->dir = (s8) wk->opp_dir;
+                }
+                wk->frm_02 = 0;
+                break;
+            }
+        }
+        break;
+    case 8:                                         /* switch 1 */
+        wk->dir ^= 1;
+        pl29_suki_move(wk);
+        break;
+    }
+}
 
 extern void (*pl29_sp4_tbl__772[])();
 void pl29_sp4();
@@ -2144,7 +2203,6 @@ void pl29_nage2(PLW *wk) {
 }
 
 M2C_UNK pl_to_clr(PLW *);
-void pl29_suki_move();
 void pl29_suki_move(PLW *wk) {
     if (((s8) wk->frm_flags < 0) || (wk->frm_03 == 8)) {
         wk->unk_004 = 1;
