@@ -1970,7 +1970,31 @@ void pl29_spb1(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spb2);
+void pl29_spb2(PLW *arg0);
+void pl29_spb2(PLW *arg0) {
+    u8 *w;
+    u8 t;
+
+    w = arg0->unk_3C0;
+    pl_char_move(arg0);
+    pl_jump_sub(arg0);
+    if (land_pos_ck((s32) arg0) == 1) {
+        arg0->step += 1;
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        arg0->unk_1AF = 0;
+        arg0->acc_x = (arg0->dir != 0) ? -0xC000 : 0xC000;
+        pl_char_set(arg0, 2, 0x4E);
+        return;
+    }
+    if (--w[0xC] == 0) {
+        w[0xC] = 1;
+        if (w[0xD] != 0) {
+            w[0xD]--;
+        }
+        pls29_set(arg0, 6, w[0xD]);
+    }
+}
 
 void pl29_spb3(PLW *arg0);
 void pl29_spb3(PLW *arg0) {
