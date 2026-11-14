@@ -368,7 +368,16 @@ void Pull_hitck_next(void *arg0, void *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/pull", Push_hitck);
 
-INCLUDE_ASM("asm/nonmatchings/pull", push_stack);
+extern u8 Trans_stk_ctr;
+extern void *Trans_stk_ptr[][0x80];
+static void push_stack(void *arg0);
+static void push_stack(void *arg0) {
+    s8 k = M2C_FIELD(arg0, s8 *, 0x24);
+    s8 *ctr = (s8 *)&Trans_stk_ctr + k;
+    if (*ctr < 0x80) {
+        Trans_stk_ptr[k][(*ctr)++] = arg0;
+    }
+}
 
 extern u8 Trans_stk_ctr;
 void WorkStackClear(void) {

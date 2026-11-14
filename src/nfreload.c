@@ -146,7 +146,7 @@ typedef struct { s32 id; s32 tag; } PalEnt;
 typedef struct { s32 w[20]; } Lk;
 extern u8 ColorRam[];
 M2C_UNK PaletteConvertRECtoNATIVE(void *, s32, void *);
-M2C_UNK cpConvertPaletteNative(void *, void *);
+static M2C_UNK cpConvertPaletteNative(void *arg0, void *arg1);
 M2C_UNK flLockPalette(s32, u32, void *, s32);
 M2C_UNK flReloadTexture(s32, void *);
 M2C_UNK flUnlockPalette(u32);
@@ -176,4 +176,20 @@ static void cpChangePaletteFromMemory(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", cpConvertPaletteNative);
+static M2C_UNK cpConvertPaletteNative(void *arg0, void *arg1) {
+    u16 *var_a0 = arg0;
+    s16 *var_a1 = arg1;
+    u16 temp_a3;
+    u32 var_t0;
+
+    var_t0 = 0;
+    goto check;
+body:
+    temp_a3 = *var_a0;
+    var_t0 += 1;
+    *var_a1 = ((temp_a3 & 0x1F) << 0xA) | ((temp_a3 & 0x3E0) | ((temp_a3 & 0x8000) | ((u32)(temp_a3 & 0x7C00) >> 0xA)));
+    var_a0++;
+    var_a1++;
+check:
+    if (var_t0 < 0x10U) goto body;
+}

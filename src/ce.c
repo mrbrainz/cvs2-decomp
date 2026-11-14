@@ -435,7 +435,10 @@ INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_editinit);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_kage);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_defcol);
+static void cs_c_edit_plt_defcol(void);
+static void cs_c_edit_plt_defcol(void) {
+    u8 *b; ColorRam[8] = 1; b = (u8 *)RAM_FREE_WORK_START + 0x700000; cpsprpltset((s32)(b + *(s32 *)b + (color_edit_work.bytes[5] << 6)), 0, 1);
+}
 
 extern u8 ColorRam[];
 static void cs_c_edit_plt_makage(void);
