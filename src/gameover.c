@@ -82,7 +82,116 @@ void gameover_init(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gameover_move);
+static void sand_storm_set();
+static void name_entry_set(void);
+M2C_UNK gemeover_set00();
+M2C_UNK gemeover_set01();
+void gameover_move(void);
+void gameover_move(void) {
+    s16 temp_a0;
+    s16 temp_a0_2;
+    s16 temp_v1_2;
+    s16 temp_v1_3;
+    s16 temp_v1_4;
+    s16 temp_v1_5;
+    s16 temp_v1_6;
+    s8 *var_a1;
+    s8 temp_v1;
+
+    temp_v1 = Sys->unk_000[4];
+    var_a1 = &Sys->unk_000[4];
+    switch (temp_v1) {
+    case 0:
+        Sys->unk_000[4] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x1E;
+        break;
+    case 1:
+        temp_v1_2 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v1_2;
+        if ((s16) temp_v1_2 <= 0) {
+            Sys->unk_000[4] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x78;
+            if (((Sys->unk_000[0x2C] != 0) || (M2C_FIELD(Sys, s8 *, 0x178) != 0)) && (Sys->unk_033[3] == 0)) {
+                if (M2C_FIELD(Sys, s8 *, 0x178) != 0) {
+                    Sys->unk_000[4] += 1;
+                    M2C_FIELD(Sys, s16 *, 8) = 0x78;
+                    name_entry_set();
+                    CpSnd_stream_play(0x17);
+                    break;
+                }
+                Sys->unk_03B[0xD7] = 0;
+                sand_storm_set();
+                CpSnd_stream_play(0x18);
+                break;
+            }
+            sand_storm_set();
+            CpSnd_stream_play(0x18);
+            break;
+        }
+    default:
+        break;
+    case 2:
+        temp_v1_3 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v1_3;
+        if ((s16) temp_v1_3 <= 0) {
+            var_a1 = (s8 *)6;
+            Sys->unk_000[4] = 6;
+            M2C_FIELD(Sys, s16 *, 8) = 0xF0;
+        }
+        temp_a0 = M2C_FIELD(Sys, s16 *, 8);
+        if (temp_a0 == 0x3C) {
+            gemeover_set00();
+            gemeover_set01();
+            break;
+        }
+        break;
+    case 3:
+        temp_v1_4 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v1_4;
+        if ((s16) temp_v1_4 <= 0) {
+            Sys->unk_000[4] += 1;
+            Sys->unk_03B[0xD7] = 0;
+            break;
+        }
+        break;
+    case 4:
+        if (M2C_FIELD(Sys, s8 *, 0x178) == 0) {
+            M2C_FIELD(Sys, s16 *, 8) = 0x78;
+            Sys->unk_000[4] += 1;
+            sand_storm_set();
+            CpSnd_stream_play(0x18);
+            break;
+        }
+        break;
+    case 5:
+        temp_v1_5 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v1_5;
+        if ((s16) temp_v1_5 <= 0) {
+            var_a1 = Sys->unk_000;
+            Sys->unk_000[4] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0xF0;
+        }
+        temp_a0_2 = M2C_FIELD(Sys, s16 *, 8);
+        if (temp_a0_2 == 0x3C) {
+            gemeover_set00();
+            gemeover_set01();
+            break;
+        }
+        break;
+    case 6:
+        temp_v1_6 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v1_6;
+        if ((s16) temp_v1_6 <= 0) {
+            Work_init_all();
+            Sys->unk_000[3] += 1;
+            Sys->unk_000[4] = 0;
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[7] = 0;
+            AutoSaveInit();
+        }
+        break;
+    }
+}
 
 s32 AutoSave();
 void gameover_save();
@@ -186,7 +295,6 @@ INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set01);
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
 static void sand_storm(PLW *wk);
-static void sand_storm_set();
 static void sand_storm_set(void) {
     PLW *temp_v0;
 
@@ -225,7 +333,6 @@ static void sand_storm(PLW *wk) {
 
 static void name_entry_set2(void);
 static void name_entry_move(s32 a0);
-static void name_entry_set(void);
 static void name_entry_set(void) {
     PLW *var_s0;
     int var_s1;
