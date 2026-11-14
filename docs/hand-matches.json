@@ -18286,6 +18286,246 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl0e_init@0x001F2160",
+   "function": "pl0e_init",
+   "address": "0x001F2160",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0e.c",
+   "note": "stored draft MATCH in current TU (b10b90f4)",
+   "evidence": [
+    "src/pl0e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0e_appear0@0x001F2410",
+   "function": "pl0e_appear0",
+   "address": "0x001F2410",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0e.c",
+   "note": "stored draft MATCH in current TU (b10b90f4)",
+   "evidence": [
+    "src/pl0e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0c_sp33@0x001EBBA0",
+   "function": "pl0c_sp33",
+   "address": "0x001EBBA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0c_1E9D90.c",
+   "note": "stored draft MATCH in current TU (b10b90f4)",
+   "evidence": [
+    "src/pl0c_1E9D90.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pet1e_char_set@0x001B1240",
+   "function": "pet1e_char_set",
+   "address": "0x001B1240",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "p=&((u8 *)o->unk_3C0)[5] after cd->anim load (4966600b)",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0e_win3@0x001F22E0",
+   "function": "pl0e_win3",
+   "address": "0x001F22E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0e.c",
+   "note": "cast-indexed unk_3C0 pointer (8fe8d347)",
+   "evidence": [
+    "src/pl0e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl10_sp66@0x001FD190",
+   "function": "pl10_sp66",
+   "address": "0x001FD190",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl10.c",
+   "note": "cast-indexed unk_3C0, (s8) frm_flags, > 0xF (8e12ed3d)",
+   "evidence": [
+    "src/pl10.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl10_spb1@0x001FE2A0",
+   "function": "pl10_spb1",
+   "address": "0x001FE2A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl10.c",
+   "note": "cast-indexed unk_3C0 accesses (8e12ed3d)",
+   "evidence": [
+    "src/pl10.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl29_spb2@0x0024F160",
+   "function": "pl29_spb2",
+   "address": "0x0024F160",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl29.c",
+   "note": "unk_3C0 byte pointer counters (a75f7b78)",
+   "evidence": [
+    "src/pl29.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "win_2000@0x001E61C0",
+   "function": "win_2000",
+   "address": "0x001E61C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0b.c",
+   "note": "unk_3C0 pointer + switch((u8) field) break-only (9dd77b51)",
+   "evidence": [
+    "src/pl0b.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type04_app@0x001C9040",
+   "function": "type04_app",
+   "address": "0x001C9040",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl02.c",
+   "note": "unk_3C0 pointer + switch(*step) break-only (9dd77b51)",
+   "evidence": [
+    "src/pl02.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl29_win_type3@0x0024B650",
+   "function": "pl29_win_type3",
+   "address": "0x0024B650",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl29.c",
+   "note": "unk_3C0 byte pointer + break-only switch (4b723f70)",
+   "evidence": [
+    "src/pl29.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl29_sp34@0x0024D7A0",
+   "function": "pl29_sp34",
+   "address": "0x0024D7A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl29.c",
+   "note": "break-only switch, alpha += 0.2f (924cba26)",
+   "evidence": [
+    "src/pl29.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
