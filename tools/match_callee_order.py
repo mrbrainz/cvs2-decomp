@@ -152,7 +152,9 @@ def analyse(local, unmatched, entry, calls, sizes, is_lib, data=frozenset(), dra
                 blocked_callers=len(blocked), blocking_edges=edges,
                 blocking_edges_callee_first=ordered,
                 blocked_by_data_ref_callee=blocked_by_data,
-                blockers={f: blockers[f] for f in blocked})
+                blockers={f: blockers[f] for f in blocked},
+                tu_of={f: game[f] for f in blocked},
+                unblocks={f: n for f, n in unblocks.items() if f in game})
 
 
 def static_safe(fn, tu, is_local, data, src_texts):
@@ -185,6 +187,63 @@ def static_candidates(local, data, src_texts, unmatched, root=ROOT):
         e = parse_asm(p.read_text(errors='replace'))[0]
         if e in local_addr and static_safe(fn, tu, True, data, src_texts)[0]:
             out.append((tu, fn, e))
+    return out
+
+
+def readiness(rep):
+    """{tu/fn: {ready, callers_blocked, blockers}} from an analyse() report, for every
+    unmatched game function. ready = no unmatched LOCAL callee (a leaf)."""
+    out = {}
+    for r in rep['leaves']:
+        out[f"{r['tu']}/{r['fn']}"] = dict(ready=True, callers_blocked=r['callers_blocked'], blockers=[])
+    for fn, bl in rep['blockers'].items():
+        tu = rep.get('tu_of', {}).get(fn)
+        if tu:
+            out[f'{tu}/{fn}'] = dict(ready=False, callers_blocked=rep.get('unblocks', {}).get(fn, 0), blockers=list(bl))
+    return out
+
+
+def order_callee_first(targets, ready):
+    """Stable reorder: callee-ready targets first, most callers unblocked first;
+    targets unknown to `ready` (library, already matched) keep their place at the end."""
+    idx = {t: i for i, t in enumerate(targets)}
+    def key(t):
+        r = ready.get(t)
+        if r is None:
+            return (2, 0, idx[t])
+        return (0 if r['ready'] else 1, -r['callers_blocked'], idx[t])
+    return sorted(targets, key=key)
+
+
+def readiness_now(root=ROOT):
+    """readiness() for the current tree (readelf + src + asm)."""
+    local, data = local_funcs(root), data_refs(root)
+    src, unmatched, entry, calls, sizes, is_lib = load(root)
+    return readiness(analyse(local, unmatched, entry, calls, sizes, is_lib, data))
+
+
+DEF_LINE = r'^(?!static\b|extern\b|INCLUDE_ASM\b|#)([A-Za-z_][\w \t*]*?[ \t*]){fn}\s*\('
+
+
+def make_static(text, fn):
+    """Prefix `static ` to every top-level declaration/definition line of fn.
+    Returns (new_text, count). Calls (indented or inside expressions) are untouched."""
+    pat = re.compile(DEF_LINE.format(fn=re.escape(fn)), re.M)
+    return pat.subn(lambda m: 'static ' + m.group(0), text)
+
+
+def callers_in_tu(fn, tu, src_texts, root=ROOT):
+    """Unmatched functions in TU whose asm jal-calls fn's entry address."""
+    p = root / 'asm/nonmatchings' / tu / f'{fn}.s'
+    if not p.exists():
+        return []
+    me = parse_asm(p.read_text(errors='replace'))[0]
+    out = []
+    for m in INC.finditer(src_texts.get(tu, '')):
+        other = m.group(2)
+        q = root / 'asm/nonmatchings' / tu / f'{other}.s'
+        if other != fn and q.exists() and me in parse_asm(q.read_text(errors='replace'))[1]:
+            out.append(other)
     return out
 
 
