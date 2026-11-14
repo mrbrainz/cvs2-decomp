@@ -57,7 +57,32 @@ INCLUDE_ASM("asm/nonmatchings/pl0b", win_0000);
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", win_1000);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", win_2000);
+void win_2000(PLW *arg0);
+void win_2000(PLW *arg0) {
+    u8 *temp_v1;
+    u8 *cnt;
+
+    temp_v1 = arg0->unk_3C0;
+    cnt = &((u8 *)temp_v1)[6];
+    switch ((u8) arg0->unk_3C5[1]) {                              /* irregular */
+    case 0:
+        (*cnt)++;
+        pl_char_set(arg0, 0, arg0->unk_1D9 + 0x2C);
+        break;
+    case 1:
+        pl_char_move(arg0);
+        if (arg0->frm_03 != 0) {
+            (*cnt)++;
+            arg0->frm_03 = 0;
+            efct0b_set2(arg0);
+            break;
+        }
+        break;
+    case 2:
+        win_move(arg0);
+        break;
+    }
+}
 
 extern void (*pl0b_appear_tbl__106[2])();
 extern void (*pl0b_appear_vs26_tbl__108[])();

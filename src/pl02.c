@@ -206,7 +206,46 @@ void ty02_app05(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl02", type03_app);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", type04_app);
+void type04_app(PLW *arg0);
+void type04_app(PLW *arg0) {
+    u8 *work = (void *)((PLW *)arg0)->unk_3C0;
+    u8 *step = &work[2];
+    s16 temp_v1;
+
+    if (*step != 0) {
+        if (Sys->unk_13F[3] != 0) {
+            return;
+        }
+        pl_char_move(arg0);
+    }
+
+    switch (*step) {
+    case 0:
+        (*step)++;
+        arg0->timer = 0;
+        pl_char_set(arg0, 0, 0x58);
+        break;
+    case 1:
+        if (arg0->frm_03 != 0) {
+            (*step)++;
+            arg0->timer = pl_speech(arg0, 6);
+        }
+        break;
+    case 2:
+        temp_v1 = arg0->timer - 1;
+        arg0->timer = temp_v1;
+        if (temp_v1 == 0) {
+            (*step)++;
+            pl_char_set(arg0, 0, 0x59);
+        }
+        break;
+    case 3:
+        if ((s8)arg0->frm_flags < 0) {
+            pl_to_normal(arg0);
+        }
+        break;
+    }
+}
 
 extern void (*pl02_jatck_tbl__238[])();
 extern void (*pl02_nk_tbl__235[])();
