@@ -334,6 +334,23 @@
     "title": "Target grid: stop showing a stale queue owner as the current worker",
     "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
+   },
+   {
+    "id": "R178",
+    "order": 140,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching/lessons.md",
+     "tools/matching.py",
+     "tools/match_ladder.py"
+    ],
+    "title": "Callee-first target order and static propagation for ELF-LOCAL functions",
+    "description": "2026-11-14: declaring ELF-LOCAL callees static matched pl04_sp91/sp92 and pl1e_spc1 (MWCC uses a static callee's clobber set for later callers). 1,334 functions are static (60dbdda2). Remaining: (1) 1,286 edges from game INCLUDE_ASM functions to LOCAL callees that are still asm, so the caller has no clobber set; order the queue so callees with no unmatched LOCAL callees come first. (2) When a LOCAL function becomes C, declare it static if no asm data table or other object references it, then rescore the TU's later callers. (3) LOCAL functions referenced from asm/data tables stay non-static until the table is in C; measure how many direct callers that blocks.",
+    "done_when": "The queue or ladder exposes a callee-ready flag or order; integration declares newly matched ELF-LOCAL functions static when safe and rescores later callers in that TU; the count of unmatched callers blocked by an asm LOCAL callee is reported by a tool."
    }
   ],
   "completed_ids": [

@@ -910,3 +910,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_sp_izuna_ck | 0x0023C460 | matched | Restore command check arguments and shared failure path. |
 | pl08_app_int | 0x001DA800 | matched | Restore ordered appearance checks and inclusive ranges. |
 | pl0e_sp062 | 0x001F4AB0 | matched | Restore separate stores and position load ordering. |
+| st00_0b_move | 0x2CACF0 | matched | volatile s16 pointer read forces the pre-call reload through a0 |
+| st00_0c_move | 0x2CAD60 | matched | twin of st00_0b_move (st00_s022_ang) |
+| key_backspace | 0x30E0B0 | matched | u8 pointer temp to kb loads the count before the buffer address |
+| change_cm_disp | 0x3136E0 | matched | publish globals declared u8; direct global expressions; (u8) compare keeps andi |
+| pl04_sp91 | 0x1D0F60 | matched | callee sp6_pos_sub declared static (ELF LOCAL): caller uses v1 not v0 |
+| pl04_sp92 | 0x1D0FC0 | matched | callee sp6_pos_sub declared static (ELF LOCAL) |
