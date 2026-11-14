@@ -263,7 +263,34 @@ static void fade_screen(void) {
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_set00);
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_set01);
+typedef struct { f32 x, y, z; } Vec3;
+extern u8 model_work[];
+static void continue_set01(void *arg0);
+static void continue_set01(void *arg0) {
+    s32 temp_s0;
+    u8 *w;
+    s32 temp_a2;
+
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
+    w = (u8 *) Pull_work(0, 5, 1);
+    if (w != 0) {
+        M2C_FIELD(w, void (**)(), 0x10) = cont_set_move;
+        w[2] = 0;
+        w[0x23] = 3;
+        *(Vec3 *)(w + 0x30) = *(Vec3 *)(continue_pos + 9);
+        *(Vec3 *)(w + 0x7C) = *(Vec3 *)(continue_ang + 9);
+        temp_a2 = M2C_FIELD(arg0, s32 *, 0x94) + 0x28;
+        M2C_FIELD(w, s32 *, 0x90) = temp_a2;
+        M2C_FIELD(w, s32 *, 0x94) = temp_a2;
+        M2C_FIELD(w, s16 *, 0x88) = M2C_FIELD(w, s16 *, 0x90);
+        M2C_FIELD(w, u8 **, 0x2C) = model_work + 0xA0;
+        M2C_FIELD(w, s32 *, 0x28) = 0x100F;
+        M2C_FIELD(w, s16 *, 0x1C) = 0;
+        M2C_FIELD(w, s16 *, 0x1E) = 0;
+        M2C_FIELD(w, s32 *, 0xBC) = temp_s0 + 0xC0;
+        M2C_FIELD(w, s32 *, 0x18) = temp_s0;
+    }
+}
 
 extern u8 model_work[];
 static void continue_set02(s32 arg0);
