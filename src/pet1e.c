@@ -130,7 +130,7 @@ void pet1e_mv02(void *arg0, M2C_UNK arg1) {
 void mv02_00();
 void mv02_00(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
-    pet1e_char_set(arg0, (void *)3);
+    pet1e_char_set(arg0, 3);
     M2C_FIELD(arg1, s8 *, 0x3C6) = 0;
     mv02_01(arg0, arg1);
 }
