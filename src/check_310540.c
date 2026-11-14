@@ -70,7 +70,29 @@ static s32 CpPow(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", str2money);
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", disp_buff_copy);
+s32 check_code(u8);
+static void disp_buff_copy(u8 *dst, s8 *src, s32 len);
+static void disp_buff_copy(u8 *dst, s8 *src, s32 len) {
+    s32 i = 0;
+
+    do {
+        if (check_code((u8)*src) == 0) {
+            if (i + 1 >= len) {
+                break;
+            }
+            dst[i] = src[0];
+            dst[i + 1] = src[1];
+            i += 2;
+            src += 2;
+        } else {
+            dst[i] = src[0];
+            i += 1;
+            src += 1;
+        }
+    } while (i < len);
+
+    dst[i] = 0;
+}
 
 M2C_UNK check_kinsi(s32);
 void check_kinsoku(u16 *arg0, s32 arg1);
