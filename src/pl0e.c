@@ -15,7 +15,16 @@ void rate0e_run4();
 static void pl0e_win_char_move();
 void em0e_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_init);
+void pl0e_bat_set(PLW *, u8);
+void pl0e_init(PLW *wk);
+void pl0e_init(PLW *wk) {
+    u8 i;
+
+    wk->unk_196[0] = 1;
+    for (i = 0; i < 4; i++) {
+        pl0e_bat_set(wk, i);
+    }
+}
 
 extern void (*pl0e_win_tbl__47[])();
 void pl0e_win();
@@ -38,7 +47,6 @@ void pl0e_win1(PLW *wk) {
 }
 
 extern u8 win_chr_tbl__62[];
-void pl0e_bat_set(PLW *, u8);
 void pl0e_win2(PLW *wk);
 void pl0e_win2(PLW *wk) {
     u8 i;
@@ -65,7 +73,22 @@ void pl0e_appear(PLW *wk) {
     pl0e_appear_tbl__92[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_appear0);
+void pl0e_appear0(PLW *wk);
+void pl0e_appear0(PLW *wk) {
+    u8 var_s1;
+
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    var_s1 = 4;
+    wk->step += 1;
+    for (; var_s1 < 8; var_s1++) {
+        pl0e_bat_set(wk, var_s1);
+    }
+    pl_char_set(wk, 0, 0x24);
+    wk->timer = 0x1E;
+}
 
 void pl0e_appear1(PLW *wk) {
     wk->step += 1;

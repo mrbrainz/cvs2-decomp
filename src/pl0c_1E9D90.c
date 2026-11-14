@@ -946,7 +946,51 @@ static void sp53_miss(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", sp5_catch_pos_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp33);
+M2C_UNK sp5_catch_pos_ck(PLW *);
+void pl0c_sp33(PLW *arg0);
+void pl0c_sp33(PLW *arg0) {
+    pl_rate_dir(arg0);
+    if (arg0->vel_y < 0) {
+        if (land_pos_ck((s32) arg0) != 0) {
+            arg0->step = 6;
+            land_pos_set(arg0);
+            arg0->unk_157 = 0;
+            pl_land_sd(arg0);
+            ef_gr_set(arg0, 0, 0);
+            pl_char_set(arg0, 2, arg0->unk_142 + 0x6D);
+            return;
+        }
+    }
+    if (sp5_pos_ck(arg0) == 0) {
+        pl_char_move(arg0);
+        return;
+    }
+    if (arg0->unk_549 == 0) {
+        if (arg0->lever_chg & 0x700) {
+            if (!(arg0->lever2 & 0xC)) {
+                sp53_miss(arg0);
+                return;
+            }
+            if (jp_catch_check4((s32) arg0, 0x59) == 0) {
+                sp53_miss(arg0);
+                return;
+            }
+            sp5_catch_pos_ck(arg0);
+            return;
+        }
+        if ((u8) arg0->unk_3CA[2] != 0) {
+            arg0->step = 8;
+            return;
+        }
+        pl_char_move(arg0);
+        return;
+    }
+    if (jp_catch_check4((s32) arg0, 0x59) == 0) {
+        pl_char_move(arg0);
+        return;
+    }
+    sp5_catch_pos_ck(arg0);
+}
 
 extern void (*pl16_flt_tbl__628[])();
 void pl0c_flt();
