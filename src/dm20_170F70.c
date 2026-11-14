@@ -95,11 +95,31 @@ void dm20_01_init(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_wait);
+M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
+static void dm20_01_work_set(void);
+extern u8 *dm20_01_cam_tbl[2];
+void dm20_01_wait(void);
+void dm20_01_wait(void) {
+    u8 *p;
+    s8 temp_v1;
+
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] += 1;
+        dm20_01_work_set();
+        screen_init();
+        screen_fade_set(-1, 0x14, 0);
+        sdStreamStopN();
+        CpSnd_stream_play(0x22);
+        p = dm20_01_cam_tbl[M2C_FIELD(Sys, s16 *, 0xE)];
+        temp_v1 = p[M2C_FIELD(Sys, s16 *, 0x12) * 8 + 4];
+        if (temp_v1 >= 0) {
+            CpSnd_sl_vo_Req(temp_v1 & 0xFF, 8, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_move);
 
-M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
 void dm20_01_exit();
 void dm20_01_exit(PLW *wk) {
     s16 temp_a0;
@@ -148,8 +168,7 @@ extern void (*dm20_01_work_move01_jp__256[2])();
 extern void (*dm20_01_work_move02_jp__285[2])();
 void dm20_01_work_move();
 extern s8 *dm20_01_set_tbl[1];
-static void dm20_01_work_set(PLW *wk);
-static void dm20_01_work_set(PLW *wk) {
+static void dm20_01_work_set(void) {
     s32 var_s0;
     s32 var_s1;
     s8 temp_v1;
