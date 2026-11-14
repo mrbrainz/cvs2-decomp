@@ -368,7 +368,7 @@ void Pull_hitck_next(void *arg0, void *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/pull", Push_hitck);
 
-extern u8 Trans_stk_ctr;
+extern s8 Trans_stk_ctr;
 extern void *Trans_stk_ptr[][0x80];
 static void push_stack(void *arg0);
 static void push_stack(void *arg0) {
@@ -379,11 +379,11 @@ static void push_stack(void *arg0) {
     }
 }
 
-extern u8 Trans_stk_ctr;
+extern s8 Trans_stk_ctr;
 void WorkStackClear(void) {
     s32 i;
     u8 *p;
-    p = &Trans_stk_ctr;
+    p = (u8 *)&Trans_stk_ctr;
     i = 0;
     do {
         i += 2;
