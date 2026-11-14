@@ -1227,9 +1227,66 @@ void em_read607(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read608);
+static s16 atck_dist_calc(PLW *wk, PLW *em);
+void em_read608(PLW *wk);
+void em_read608(PLW *wk) {
+    struct { char p[0x49C]; u16 v; } *a = (void *)wk;
+    PLW *o;
+    PLW *sh;
+    s16 d;
+    o = wk->opp;
+    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    a->v = a0_read(2);
+    a0_work_calc(2);
+    if (o->unk_1D6 == 0) {
+        em_read61(wk);
+        return;
+    }
+    if (sh == 0) {
+        em_read61(wk);
+        return;
+    }
+    if (sh->unk_004 == 0) {
+        em_read61(wk);
+        return;
+    }
+    d = atck_dist_calc(wk, sh);
+    if (a->v < d) {
+        next_read(wk);
+        return;
+    }
+    em_read61(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read609);
+void em_read609(PLW *wk);
+void em_read609(PLW *wk) {
+    struct { char p[0x49C]; u16 v; } *a = (void *)wk;
+    PLW *o;
+    PLW *sh;
+    s16 d;
+    o = wk->opp;
+    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    a->v = a0_read(2);
+    a0_work_calc(2);
+    if (o->unk_1D6 == 0) {
+        next_read(wk);
+        return;
+    }
+    if (sh == 0) {
+        next_read(wk);
+        return;
+    }
+    if (sh->unk_004 == 0) {
+        next_read(wk);
+        return;
+    }
+    d = atck_dist_calc(wk, sh);
+    if (d <= a->v) {
+        next_read(wk);
+        return;
+    }
+    em_read61(wk);
+}
 
 s32 em_guard_ck();
 void em_read60a();
@@ -1983,9 +2040,45 @@ void em_reada07(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada08);
+void em_reada08(PLW *wk);
+void em_reada08(PLW *wk) {
+    struct { char p[0x49C]; u16 v; } *a = (void *)wk;
+    PLW *o;
+    PLW *sh;
+    s16 d;
+    o = wk->opp;
+    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    a->v = a0_read(2);
+    a0_work_calc(2);
+    if (o->unk_1D6 != 0 && sh != 0 && sh->unk_004 != 0) {
+        d = atck_dist_calc(wk, sh);
+        if (d <= a->v) {
+            next_read(wk);
+            return;
+        }
+    }
+    sw_case_seek(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada09);
+void em_reada09(PLW *wk);
+void em_reada09(PLW *wk) {
+    struct { char p[0x49C]; u16 v; } *a = (void *)wk;
+    PLW *o;
+    PLW *sh;
+    s16 d;
+    o = wk->opp;
+    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    a->v = a0_read(2);
+    a0_work_calc(2);
+    if (o->unk_1D6 != 0 && sh != 0 && sh->unk_004 != 0) {
+        d = atck_dist_calc(wk, sh);
+        if (d >= a->v) {
+            sw_case_seek(wk);
+            return;
+        }
+    }
+    next_read(wk);
+}
 
 void em_reada0a();
 void em_reada0a(PLW *wk) {
@@ -3072,7 +3165,6 @@ s32 kakuritu_sub(PLW *arg0, void *arg1) {
     return !((((s32 *)arg1)[arg0->unk_1DD]) & (1 << (Rnd() & 0x1F))) ? 0 : 1;
 }
 
-static s16 atck_dist_calc(PLW *wk, PLW *em);
 static s16 atck_dist_calc(PLW *wk, PLW *em) {
     ATKBOX *ab;
     s16 d;
