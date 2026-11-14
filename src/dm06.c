@@ -35,7 +35,35 @@ loop_5:
     M2C_FIELD(arg0, s16 *, 0xA4) = (s16) (var_a3 - 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", get_seq_idx_00168BC0);
+static void get_seq_idx_00168BC0(void *arg0, s16 *arg1);
+static void get_seq_idx_00168BC0(void *arg0, s16 *arg1) {
+    s16 first;
+    s16 now;
+    s16 n;
+    s32 i;
+
+    first = arg1[0];
+    now = ((s16 *)Sys)[7];
+    if (now < first) {
+        M2C_FIELD(arg0, s16 *, 0x1E) = first - M2C_FIELD(arg0, s16 *, 0xA6);
+        n = ((s16 *)Sys)[7] - M2C_FIELD(arg0, s16 *, 0xA6);
+        M2C_FIELD(arg0, s16 *, 0x1C) = n;
+        M2C_FIELD(arg0, s8 *, 0x22) = 0;
+        return;
+    }
+    n = M2C_FIELD(arg0, s16 *, 0xA4);
+    for (i = 0; i < n; i++) {
+        if (((s16 *)Sys)[7] >= arg1[i] && ((s16 *)Sys)[7] < arg1[i + 1]) {
+            M2C_FIELD(arg0, s16 *, 0x1C) = now - arg1[i];
+            M2C_FIELD(arg0, s16 *, 0x1E) = arg1[i + 1] - arg1[i];
+            M2C_FIELD(arg0, s8 *, 0x22) = i + 1;
+            return;
+        }
+    }
+    M2C_FIELD(arg0, s8 *, 0x22) = n;
+    M2C_FIELD(arg0, s16 *, 0x1E) = ((s16 *)Sys)[7];
+    M2C_FIELD(arg0, s16 *, 0x1C) = ((s16 *)Sys)[7];
+}
 
 extern u8 dm06_pos_tbl[], dm06_ang_tbl[];
 static void dm06_tbl_set(PLW *wk, s16 arg1);
