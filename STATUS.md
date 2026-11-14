@@ -934,3 +934,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type04_app | 0x001C9040 | matched | unk_3C0 pointer + switch(*step) break-only (9dd77b51) |
 | pl29_win_type3 | 0x0024B650 | matched | unk_3C0 byte pointer + break-only switch (4b723f70) |
 | pl29_sp34 | 0x0024D7A0 | matched | break-only switch, alpha += 0.2f (924cba26) |
+| search_move_30 | 0x0032C9E0 | matched | break-only switch; routine_2 += 1 before dcon_tk_w store (87194264) |
+| gameover_move | 0x00196610 | matched | break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (3179b9b9) |
