@@ -188,7 +188,15 @@ void dm06_id01(PLW *wk) {
     dm06_id01_jmp__201[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id01_init);
+extern s32 a0;
+void dm06_id01_init(s32 a0);
+void dm06_id01_init(s32 a0) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(a0, s16 *, 0x1C)) {
+        M2C_FIELD(a0, s8 *, 2) = 1;
+        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+        dm06_tbl_set((PLW *) a0, 0);
+    }
+}
 
 void dm06_id01_move(PLW *wk) {
 
