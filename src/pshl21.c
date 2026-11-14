@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pshl21_rate_move();
+static void pshl21_rate_move();
 extern void (*pshl21_00_die_tbl__90[])();
 void pshl21_00_die();
 typedef long long s64;
@@ -14,7 +14,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl21_00_ers();
 
-void pshl21_00_move();
+static void pshl21_00_move();
 s32 pshl21_set();
 s32 pshl21_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -39,8 +39,8 @@ s32 pshl21_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pshl21_00_jmp_tbl__44[])();
-void pshl21_00_move();
-void pshl21_00_move(PLW *wk) {
+static void pshl21_00_move();
+static void pshl21_00_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;
@@ -186,7 +186,7 @@ void pshl21_00_ers(PLW *wk) {
     Push_hitck();
 }
 
-void pshl21_rate_move(PLW *wk) {
+static void pshl21_rate_move(PLW *wk) {
     s32 temp_a1;
 
     temp_a1 = wk->vel_x;

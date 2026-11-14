@@ -80,7 +80,7 @@ void flmatInit(M16 *);
 void flvecrRotTransPers(V4 *, V4 *);
 s32 fptosi(f32);
 extern f32 sys_obj_prio[];
-void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3);
+static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3);
 
 void cptrans_sub(void *, s32, void *, void *);
 void cptrans_bdogef(PLW *wk);
@@ -110,7 +110,7 @@ void cptrans_bdogef(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_sub);
 
-void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
+static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
     M16 m;
     V4 out;
     V4 in;

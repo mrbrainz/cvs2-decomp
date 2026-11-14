@@ -9,7 +9,7 @@ void pls0d_die();
 
 void efct_set_00277C00(PLW *, s32);
 void free_set_00277AF0(s32, s32);
-void free_set2(PLW *, s32);
+static void free_set2(PLW *, s32);
 void pls0d_set();
 void pls0d_set(PLW *arg0, s32 arg1) {
     u32 temp_v1;
@@ -56,7 +56,7 @@ void free_set_00277AF0(s32 arg0, s32 arg1) {
 }
 
 void pls0d_fr4_move(PLW *wk);
-void free_set2(PLW *arg0, s32 arg1) {
+static void free_set2(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 2, 0));
@@ -71,7 +71,7 @@ void free_set2(PLW *arg0, s32 arg1) {
     }
 }
 
-void pls0d_move(PLW *wk);
+static void pls0d_move(PLW *wk);
 void efct_set_00277C00(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
 
@@ -244,7 +244,7 @@ void pls0d_fr4_mov(PLW *wk) {
 }
 
 extern void (*pls0d_jmp_tbl__127[])();
-void pls0d_move(PLW *wk) {
+static void pls0d_move(PLW *wk) {
     s8 temp_a1;
     PLW *temp_a2;
     PLW *temp_a3;

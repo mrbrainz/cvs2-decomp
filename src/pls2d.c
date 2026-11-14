@@ -49,7 +49,7 @@ void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
     }
 }
 
-void pls2d_move(PLW *wk);
+static void pls2d_move(PLW *wk);
 void efct_set_0028F510(void *arg0, s8 arg1);
 void efct_set_0028F510(void *arg0, s8 arg1) {
     void *temp_v0;
@@ -153,7 +153,7 @@ void pls2d_fr4_move(PLW *wk) {
 }
 
 extern void (*pls2d_jmp_tbl__108[])();
-void pls2d_move(PLW *wk) {
+static void pls2d_move(PLW *wk) {
     s8 temp_a1;
     PLW *temp_a2;
     PLW *temp_a3;

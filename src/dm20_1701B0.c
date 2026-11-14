@@ -62,7 +62,7 @@ void dm20_init(void) {
 }
 
 M2C_UNK CpSnd_stream_play(M2C_UNK);
-void dm20_mes_init(void);
+static void dm20_mes_init(void);
 M2C_UNK dm20_work_set();
 M2C_UNK screen_init();
 M2C_UNK stage_set_init();
@@ -131,7 +131,7 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_init);
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_move);
 
 extern s32 *dm20_mes_tbl[2];
-void dm20_mes_init(void) {
+static void dm20_mes_init(void) {
     s32 var_v1;
 
     var_v1 = 1;
@@ -151,8 +151,8 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_set);
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_ini);
 
 extern void (*dm20_work_move_jp__176[2])();
-void dm20_work_move();
-void dm20_work_move(PLW *wk) {
+static void dm20_work_move();
+static void dm20_work_move(PLW *wk) {
     dm20_work_move_jp__176[wk->unk_004]();
 }
 
@@ -192,8 +192,8 @@ void dm20_work_mov01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_mov);
 
-void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec3 { f32 x,y,z; } pos;
     f32 temp_f1;
     f32 temp_f2;

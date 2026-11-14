@@ -47,8 +47,8 @@ void free_set_00282900(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
     }
 }
 
-void pls1d_int();
-void pls1d_int(PLW *wk) {
+static void pls1d_int();
+static void pls1d_int(PLW *wk) {
     PLW *temp_s0;
     u8 *temp_v1;
 

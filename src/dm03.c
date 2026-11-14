@@ -4,7 +4,7 @@
 void dm03_id0b_move(PLW *wk);
 void dm03_id12_move(PLW *wk);
 extern void (*dm03_id_jmp__168[])();
-void dm03_mv();
+static void dm03_mv();
 
 INCLUDE_ASM("asm/nonmatchings/dm03", Dm03_set);
 
@@ -60,8 +60,8 @@ loop_1:
     }
 }
 
-void get_tbl_num(void *arg0, s16 *arg1);
-void get_tbl_num(void *arg0, s16 *arg1) {
+static void get_tbl_num(void *arg0, s16 *arg1);
+static void get_tbl_num(void *arg0, s16 *arg1) {
     s16 *var_a1;
     s16 temp_a2;
     s32 var_a3;
@@ -86,8 +86,8 @@ INCLUDE_ASM("asm/nonmatchings/dm03", get_seq_idx);
 
 extern u8 dm03_ang_tbl[];
 extern u8 dm03_pos_tbl[];
-void dm03_tbl_set(PLW *wk, s16 arg1);
-void dm03_tbl_set(PLW *wk, s16 arg1) {
+static void dm03_tbl_set(PLW *wk, s16 arg1);
+static void dm03_tbl_set(PLW *wk, s16 arg1) {
     struct vec3 { f32 v[3]; };
     u32 temp_a2;
     u8 temp_a1_2;
@@ -109,8 +109,8 @@ void dm03_tbl_set(PLW *wk, s16 arg1) {
     M2C_FIELD(wk, u32 *, 0x84) = 0;
 }
 
-void dm03_pos_set(void *arg0);
-void dm03_pos_set(void *arg0) {
+static void dm03_pos_set(void *arg0);
+static void dm03_pos_set(void *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -137,8 +137,8 @@ void dm03_pos_set(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x38) = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
 }
 
-void dm03_ang_set(void *arg0);
-void dm03_ang_set(void *arg0) {
+static void dm03_ang_set(void *arg0);
+static void dm03_ang_set(void *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -173,8 +173,8 @@ void dm03_ang_set(void *arg0) {
     }
 }
 
-void dm03_scl_set(void *arg0);
-void dm03_scl_set(void *arg0) {
+static void dm03_scl_set(void *arg0);
+static void dm03_scl_set(void *arg0) {
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f2_2;
@@ -203,7 +203,7 @@ void dm03_scl_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_alp_set);
 
-void dm03_mv(PLW *wk) {
+static void dm03_mv(PLW *wk) {
     dm03_id_jmp__168[wk->unk_023]();
 }
 

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "plw.h"
 extern void (*cont_move_jp__150[])();
-void cont_set_move();
+static void cont_set_move();
 #include "m2c.h"
-void fade_screen();
+static void fade_screen();
 
 s32 GameTransSet(M2C_UNK *);
 M2C_UNK Work_move(M2C_UNK);
@@ -141,7 +141,7 @@ void continue_exit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_cont);
 
-void cont_set_move(void *arg0) {
+static void cont_set_move(void *arg0) {
     cont_move_jp__150[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -204,8 +204,8 @@ void cont_set_0003(void *arg0) {
 
 extern f32 continue_ang[];
 extern f32 continue_pos[];
-void cont_num_move();
-void cont_num_move(void *arg0) {
+static void cont_num_move();
+static void cont_num_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
     struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
@@ -257,7 +257,7 @@ INCLUDE_ASM("asm/nonmatchings/continue", cont_fade_move);
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0002_sub);
 
-void fade_screen(void) {
+static void fade_screen(void) {
 
 }
 
@@ -266,8 +266,8 @@ INCLUDE_ASM("asm/nonmatchings/continue", continue_set00);
 INCLUDE_ASM("asm/nonmatchings/continue", continue_set01);
 
 extern u8 model_work[];
-void continue_set02(s32 arg0);
-void continue_set02(s32 arg0) {
+static void continue_set02(s32 arg0);
+static void continue_set02(s32 arg0) {
     struct pos3 { f32 x, y, z; };
     void *temp_v0;
 

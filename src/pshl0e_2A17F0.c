@@ -5,7 +5,7 @@ typedef struct { f32 x, y, z; } V3f;
 s32 Push_hitck();
 void pshl0e_001_ers();
 
-void pshl0e_001_move();
+static void pshl0e_001_move();
 s32 pshl0e_01_set(PLW *arg0);
 s32 pshl0e_01_set(PLW *arg0) {
     PLW *temp_v0;
@@ -28,7 +28,7 @@ s32 pshl0e_01_set(PLW *arg0) {
     return (s32) temp_v0;
 }
 
-void pshl0e_esj_move();
+static void pshl0e_esj_move();
 s32 pshl0e_esj_set(PLW *arg0);
 s32 pshl0e_esj_set(PLW *arg0) {
     PLW *temp_v0;
@@ -52,8 +52,8 @@ s32 pshl0e_esj_set(PLW *arg0) {
 }
 
 extern void (*pshl0e_001_jmp_tbl__50[])();
-void pshl0e_001_move();
-void pshl0e_001_move(PLW *wk) {
+static void pshl0e_001_move();
+static void pshl0e_001_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;
@@ -62,8 +62,8 @@ void pshl0e_001_move(PLW *wk) {
 }
 
 extern void (*pshl0e_esj_jmp_tbl__58[])();
-void pshl0e_esj_move();
-void pshl0e_esj_move(PLW *wk) {
+static void pshl0e_esj_move();
+static void pshl0e_esj_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

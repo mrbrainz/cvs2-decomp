@@ -9,7 +9,7 @@ void pls08_die();
 s32 Push_work();
 void pls08_ers();
 
-void pls08_move(PLW *wk);
+static void pls08_move(PLW *wk);
 void pls08_set();
 void pls08_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -28,7 +28,7 @@ void pls08_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pls08_jmp_tbl__44[2])();
-void pls08_move(PLW *wk) {
+static void pls08_move(PLW *wk) {
     s8 temp_a1;
     void *temp_a2;
     void *temp_a3;

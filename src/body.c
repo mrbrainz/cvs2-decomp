@@ -5,7 +5,7 @@ s32 VersusResult();
 void replay_save();
 s32 ReplayResult();
 void replay_resave();
-void easy_boss_sel();
+static void easy_boss_sel();
 
 M2C_UNK GameTransSet(M2C_UNK *);
 M2C_UNK HereDemoMain();
@@ -53,8 +53,8 @@ M2C_UNK ScrollInit();
 M2C_UNK SerifuInit();
 M2C_UNK edit_player_set(PLW *);
 M2C_UNK fog_set_stage();
-void round_timer_type_set(void);
-void round_timer_set(void);
+static void round_timer_type_set(void);
+static void round_timer_set(void);
 void round_work_init();
 void body_init();
 void body_init(void) {
@@ -236,8 +236,8 @@ void round_work_init(void) {
 }
 
 M2C_UNK pl_hp_recover();
-s32 body_score_sub(void);
-s32 body_score_sub(void) {
+static s32 body_score_sub(void);
+static s32 body_score_sub(void) {
     s32 var_s0;
 
     var_s0 = 0;
@@ -253,13 +253,13 @@ s32 body_score_sub(void) {
 
 extern M2C_UNK round_timer_tbl;
 
-void round_timer_set(void) {
+static void round_timer_set(void) {
     M2C_FIELD(Sys, s16 *, 0x10E) = *(s16 *)((u8 *)&round_timer_tbl + Sys->unk_033[5] * 2);
 }
 
 extern M2C_UNK round_timer_type_tbl;
 
-void round_timer_type_set(void) {
+static void round_timer_type_set(void) {
     M2C_FIELD(Sys, s16 *, 0x10C) = *(s16 *)((u8 *)&round_timer_type_tbl + Sys->unk_033[6] * 2);
 }
 
@@ -283,7 +283,7 @@ M2C_UNK player_move();
 M2C_UNK plt_move();
 M2C_UNK stage_set_move();
 M2C_UNK suv_disp_timer();
-void game_move_sub(void) {
+static void game_move_sub(void) {
     s8 temp_v0;
 
     Sys->unk_03B[0xE9] = 0;
@@ -326,7 +326,7 @@ M2C_UNK Hitck_trans(M2C_UNK);
 M2C_UNK Player_trans();
 s32 WorkStackSort();
 M2C_UNK Work_trans(M2C_UNK);
-s32 game_sort_sub(void) {
+static s32 game_sort_sub(void) {
     WorkStackClear();
     Player_trans();
     Hitck_trans(0x80);
@@ -338,8 +338,8 @@ s32 game_sort_sub(void) {
     return WorkStackSort();
 }
 
-void game_round_end_ck();
-void game_round_end_ck(void) {
+static void game_round_end_ck();
+static void game_round_end_ck(void) {
     s16 temp_v1;
     s16 temp_v1_2;
 
@@ -380,8 +380,8 @@ INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc_s);
 
 INCLUDE_ASM("asm/nonmatchings/body", stage_clr_check);
 
-void round_win_cnt_up(void *arg0);
-void round_win_cnt_up(void *arg0) {
+static void round_win_cnt_up(void *arg0);
+static void round_win_cnt_up(void *arg0) {
     struct { s8 p[0x53c]; s8 v; } *fa_arg0_53C;
 
     fa_arg0_53C = (void *)arg0;
@@ -393,8 +393,8 @@ void round_win_cnt_up(void *arg0) {
     }
 }
 
-void complete_check();
-void complete_check(void *arg0) {
+static void complete_check();
+static void complete_check(void *arg0) {
 
     if (Sys->unk_03B[0x13] != 1) {
         if (M2C_FIELD(arg0, s8 *, 0x52E) == 0) {
@@ -480,8 +480,8 @@ void turbo_init(void) {
     Sys->unk_03B[0xDE] = Sys->unk_03B[0xDF];
 }
 
-void turbo_check();
-void turbo_check(void) {
+static void turbo_check();
+static void turbo_check(void) {
     s8 temp_v1;
 
     Sys->unk_03B[0xDD] = 0;
@@ -499,15 +499,15 @@ void turbo_check(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", next_stage_set);
 
-void easy_boss_sel(void) {
+static void easy_boss_sel(void) {
     Sys->unk_13F[0xA] = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/body", player_face_type_check);
 
 void oder_sel_sub(s32);
-void oder_select();
-void oder_select(void) {
+static void oder_select();
+static void oder_select(void) {
     s32 uninit_a1;
     s16 temp_v1;
     s8 temp_a0;
@@ -536,8 +536,8 @@ void oder_select(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", oder_sel_sub);
 
-s32 oder_shot_ck();
-s32 oder_shot_ck(void *arg0) {
+static s32 oder_shot_ck();
+static s32 oder_shot_ck(void *arg0) {
     s32 var_v0;
     u16 temp_a2;
 
@@ -560,8 +560,8 @@ s32 oder_shot_ck(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/body", Pl_color_set);
 
-s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 side = arg0 ^ 1;
     s32 i = 0;
     u8 *p;
@@ -588,8 +588,8 @@ s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0;
 }
 
-void game_move_sub();
-s32 game_sort_sub();
+static void game_move_sub();
+static s32 game_sort_sub();
 M2C_UNK nando_move();
 extern u8 draw_game[];
 void PlDemoMove();
@@ -607,8 +607,8 @@ INCLUDE_ASM("asm/nonmatchings/body", suv_disp_timer);
 INCLUDE_ASM("asm/nonmatchings/body", edit_player_set);
 
 M2C_UNK super_calc(PLW *, M2C_UNK);
-void pl_gauge_recover();
-void pl_gauge_recover(s32 arg0) {
+static void pl_gauge_recover();
+static void pl_gauge_recover(s32 arg0) {
     struct { s8 p[0x556]; s16 v; } *fa_temp_s0_556;
     PLW *temp_s0;
     s16 temp_v1;

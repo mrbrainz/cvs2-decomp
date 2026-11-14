@@ -49,7 +49,7 @@ void pls00_set(void *arg0, s32 arg1) {
     }
 }
 
-void pls00_move(void *a0);
+static void pls00_move(void *a0);
 void free_set_00275410(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -67,7 +67,7 @@ void free_set_00275410(void *arg0, s8 arg1) {
 }
 
 extern void *pls00_jmp_tbl__50[];
-void pls00_move(void *a0) {
+static void pls00_move(void *a0) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     u8 *self = (u8 *)a0;

@@ -328,10 +328,10 @@ s32 cmd_ashura_bf_ck_0025DAA0(s32 arg0);
 s32 cmd_ashura_f_ck_0025D860(s32 arg0);
 s32 cmd_ashura_ff_ck_0025D920(s32 arg0);
 s32 cmd_darkb_ck_0025DF90(s32 arg0);
-s32 cmd_excut_ck(s32 arg0);
+static s32 cmd_excut_ck(s32 arg0);
 s32 cmd_gc2e_ck();
 s32 cmd_gigpress_ck_0025DE60(s32 arg0);
-s32 cmd_gouki_ck(s32 arg0);
+static s32 cmd_gouki_ck(s32 arg0);
 s32 cmd_gpress_ck_0025E180(s32 arg0);
 s32 cmd_jcut_ck_0025DF00(s32 arg0);
 s32 cmd_jdsmash_ck_0025E0C0(PLW *arg0);
@@ -481,7 +481,7 @@ s32 cmd_syungoku_ck_0025DBE0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_gouki_ck(s32 arg0) {
+static s32 cmd_gouki_ck(s32 arg0) {
     if (cmd_6321463214p_check(arg0, arg0 + 0x328) == 1) {
         if ((super3_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
             pl_super_set((PLW *) arg0);
@@ -591,7 +591,7 @@ s32 cmd_darkb_ck_0025DF90(s32 arg0) {
     return 0;
 }
 
-s32 cmd_excut_ck(s32 arg0) {
+static s32 cmd_excut_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x300);
@@ -1785,8 +1785,8 @@ void pl2e_spc2(PLW *wk) {
     pl_char_move(wk);
 }
 
-void pl2e_spc3_ng();
-void pl2e_spc3_ok();
+static void pl2e_spc3_ng();
+static void pl2e_spc3_ok();
 void pl2e_spc3();
 void pl2e_spc3(PLW *wk) {
     s16 temp_v1;
@@ -1829,8 +1829,8 @@ block_10:
     wk->wait_timer = temp_v1_2 - 1;
 }
 
-void pl2e_spc3_ok();
-void pl2e_spc3_ok(PLW *wk) {
+static void pl2e_spc3_ok();
+static void pl2e_spc3_ok(PLW *wk) {
     wk->step += 1;
     wk->timer2 = 0x1E;
     pl_char_set(wk, 2, 0x3E);
@@ -1839,8 +1839,8 @@ void pl2e_spc3_ok(PLW *wk) {
 }
 
 M2C_UNK pl_land_sd();
-void pl2e_spc3_ng();
-void pl2e_spc3_ng(PLW *wk) {
+static void pl2e_spc3_ng();
+static void pl2e_spc3_ng(PLW *wk) {
     wk->step = 7;
     wk->wait_timer = 8;
     pl_land_sd();

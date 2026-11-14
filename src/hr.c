@@ -4,7 +4,7 @@
 
 INCLUDE_ASM("asm/nonmatchings/hr", his_rank_init);
 
-void hr_scr(void);
+static void hr_scr(void);
 M2C_UNK hr_work_set();
 extern void (*rank_put_tbl_jmp__60[])();
 void his_rank_move();
@@ -19,7 +19,7 @@ void his_rank_move(void) {
 
 s32 op_swdata(void);
 void cs_snd_cur(u32);
-void hr_scr(void) {
+static void hr_scr(void) {
     s32 sw;
 
     sw = (u16)op_swdata();
@@ -40,7 +40,7 @@ void hr_scr(void) {
 
 M2C_UNK hr_put_groove(M2C_UNK, s32, s32);
 M2C_UNK hr_put_name(M2C_UNK, s32, s32);
-M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2);
+static M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2);
 M2C_UNK hr_put_gp00(M2C_UNK, s32, s32);
 M2C_UNK hr_put_plname00(M2C_UNK, s32, s32);
 void hr_put00(void);
@@ -126,7 +126,7 @@ extern char anon_131_003CC988[];
 extern char anon_132_003CC990[];
 extern char anon_133_003CC998[];
 extern char anon_134_003CC9A0[];
-M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2) {
+static M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2) {
     char buf[8];
 
     if (arg2 < 3) {
@@ -162,8 +162,8 @@ INCLUDE_ASM("asm/nonmatchings/hr", hr_put_plname02);
 INCLUDE_ASM("asm/nonmatchings/hr", hr_work_set);
 
 extern void (*hr_work_move_jp__318[])();
-void hr_work_move();
-void hr_work_move(void *arg0) {
+static void hr_work_move();
+static void hr_work_move(void *arg0) {
     if (Sys->unk_000[6] < 6) {
         Push_work();
         return;

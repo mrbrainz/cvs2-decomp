@@ -12,10 +12,10 @@ void pl22_init(PLW *wk) {
     efct22_set();
 }
 
-void pl22_win0(PLW *wk);
-void pl22_win1(PLW *wk);
-void pl22_win2(PLW *wk);
-void pl22_win3(PLW *wk);
+static void pl22_win0(PLW *wk);
+static void pl22_win1(PLW *wk);
+static void pl22_win2(PLW *wk);
+static void pl22_win3(PLW *wk);
 void score_wait_wait(PLW *wk); /* UNVERIFIED signature */
 
 void pl22_win(PLW *wk) {
@@ -23,26 +23,26 @@ void pl22_win(PLW *wk) {
     pl22_win_tbl[wk->step](wk);
 }
 
-void pl22_win0(PLW *wk) {
+static void pl22_win0(PLW *wk) {
     wk->step++;
     wk->dir = wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
-void pl22_win1(PLW *wk) {
+static void pl22_win1(PLW *wk) {
     if (Sys->unk_125 == 0) {
         wk->step++;
     }
     pl_char_move(wk);
 }
 
-void pl22_win2(PLW *wk) {
+static void pl22_win2(PLW *wk) {
     static u8 win_chr_tbl[16] = { 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3 };
     wk->step++;
     pl_char_set(wk, 0, win_chr_tbl[wk->unk_1D9] + 0x2C);
 }
 
-void pl22_win3(PLW *wk) {
+static void pl22_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
@@ -362,15 +362,15 @@ void pl22_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_baku_ck(s32 arg0);
+static s32 cmd_baku_ck(s32 arg0);
 s32 cmd_gc22_ck();
-s32 cmd_kakato_ck(s32 arg0);
+static s32 cmd_kakato_ck(s32 arg0);
 s32 cmd_provoke_ck_00237070(s32);
-s32 cmd_slash_ck(s32 arg0);
-s32 cmd_sp_cyclone_ck(s32 arg0);
-s32 cmd_sp_ranbu_ck(s32 arg0);
-s32 cmd_sp_upper_ck();
-s32 cmd_tiger_ck(s32 arg0);
+static s32 cmd_slash_ck(s32 arg0);
+static s32 cmd_sp_cyclone_ck(s32 arg0);
+static s32 cmd_sp_ranbu_ck(s32 arg0);
+static s32 cmd_sp_upper_ck();
+static s32 cmd_tiger_ck(s32 arg0);
 s32 cmd_upper_ck_00236E20(s32 arg0);
 void pl22_special_ck();
 void pl22_special_ck(s32 arg0) {
@@ -379,7 +379,7 @@ void pl22_special_ck(s32 arg0) {
     }
 }
 
-s32 cmd_sp_upper_ck(PLW *wk) {
+static s32 cmd_sp_upper_ck(PLW *wk) {
     s8 *cmd = wk->unk_2D8;
     if (cmd_236236p_check(wk, cmd) == 1 && super_ck(wk) == 1 && wk->unk_1D6 == 0 && super_ok_ck(wk) == 1) {
         pl_super_set(wk);
@@ -392,7 +392,7 @@ s32 cmd_sp_upper_ck(PLW *wk) {
     return 0;
 }
 
-s32 cmd_sp_ranbu_ck(s32 arg0) {
+static s32 cmd_sp_ranbu_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x2E0);
@@ -412,7 +412,7 @@ s32 cmd_sp_ranbu_ck(s32 arg0) {
 s32 cmd_214214p_check(PLW *, s8 *);
 s32 super3_ck(s32);
 void pl_com_all_clr(s32, s32);
-s32 cmd_sp_cyclone_ck(s32 arg0) {
+static s32 cmd_sp_cyclone_ck(s32 arg0) {
     u8 temp_a1;
 
     if (cmd_214214p_check((PLW *) arg0, (s8 *) (arg0 + 0x300)) == 1) {
@@ -430,7 +430,7 @@ s32 cmd_sp_cyclone_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_tiger_ck(s32 arg0) {
+static s32 cmd_tiger_ck(s32 arg0) {
     void *temp_s0 = (void *) (arg0 + 0x2C0);
 
     if (cmd_623k_check((void *) arg0, temp_s0) == 1) {
@@ -464,7 +464,7 @@ s32 cmd_upper_ck_00236E20(s32 arg0) {
     return 0;
 }
 
-s32 cmd_slash_ck(s32 arg0) {
+static s32 cmd_slash_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -480,7 +480,7 @@ s32 cmd_slash_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kakato_ck(s32 arg0) {
+static s32 cmd_kakato_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F8);
@@ -496,7 +496,7 @@ s32 cmd_kakato_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_baku_ck(s32 arg0) {
+static s32 cmd_baku_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F0);

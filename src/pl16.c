@@ -529,14 +529,14 @@ void pl16_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc16_ck();
-s32 com_atemi(s32 arg0);
-s32 com_dead(s32 arg0);
+static s32 com_atemi(s32 arg0);
+static s32 com_dead(s32 arg0);
 s32 com_dead_sw(s32);
-s32 com_jyaei(s32 arg0);
+static s32 com_jyaei(s32 arg0);
 s32 com_provoke_0020EFE0(s32);
-s32 com_raising(PLW *arg0);
-s32 com_reppuu(s32 arg0);
-s32 com_sippuu(s32 arg0);
+static s32 com_raising(PLW *arg0);
+static s32 com_reppuu(s32 arg0);
+static s32 com_sippuu(s32 arg0);
 void pl16_special_ck();
 void pl16_special_ck(s32 arg0) {
     if ((com_raising((PLW *) arg0) == 0) && (com_dead(arg0) == 0) && (com_dead_sw(arg0) == 0) && (com_reppuu(arg0) == 0) && (com_sippuu(arg0) == 0) && (com_atemi(arg0) == 0) && (com_jyaei(arg0) == 0) && (com_provoke_0020EFE0(arg0) == 0)) {
@@ -563,7 +563,7 @@ s32 cmd_gc16_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_raising(PLW *arg0) {
+static s32 com_raising(PLW *arg0) {
     s32 uninit_v0;
     s8 *temp_s1;
 
@@ -588,9 +588,9 @@ end:
     return 0;
 }
 
-s32 lk_sp_ck();
+static s32 lk_sp_ck();
 s32 super3_ck(s32);
-s32 com_dead(s32 arg0) {
+static s32 com_dead(s32 arg0) {
     s32 temp_s1;
     u8 temp_a1;
 
@@ -662,7 +662,7 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-s32 lk_sp_ck(void *arg0) {
+static s32 lk_sp_ck(void *arg0) {
     return (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x10) != 0;
 }
 
@@ -716,12 +716,12 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-s32 hp_sp_ck();
-s32 hp_sp_ck(void *arg0) {
+static s32 hp_sp_ck();
+static s32 hp_sp_ck(void *arg0) {
     return (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x400) != 0;
 }
 
-s32 com_atemi(s32 arg0) {
+static s32 com_atemi(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C8;
@@ -738,7 +738,7 @@ s32 com_atemi(s32 arg0) {
     return 0;
 }
 
-s32 com_reppuu(s32 arg0) {
+static s32 com_reppuu(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;
@@ -759,7 +759,7 @@ block_pass:
     return 0;
 }
 
-s32 com_sippuu(s32 arg0) {
+static s32 com_sippuu(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2D0;
@@ -778,7 +778,7 @@ block_pass:
     return 0;
 }
 
-s32 com_jyaei(s32 arg0) {
+static s32 com_jyaei(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);

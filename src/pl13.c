@@ -397,16 +397,16 @@ s32 em13_special_ck(PLW *wk) {
 }
 
 s32 cmd_gc13_ck();
-s32 com_hien_ck(s32 arg0);
-s32 com_kohou_ck(s32 arg0);
-s32 com_koou_ck2(s32 arg0);
-s32 com_kyoku_ck(s32 arg0);
-s32 com_provoke_ck(s32);
-s32 com_raijin_ck(s32 arg0);
-s32 com_sp_haou_ck(s32 arg0);
-s32 com_sp_ryuko_ck(PLW *arg0);
-s32 com_sp_tenchi_ck(s32 arg0);
-s32 com_zanretu_ck(s32 arg0);
+static s32 com_hien_ck(s32 arg0);
+static s32 com_kohou_ck(s32 arg0);
+static s32 com_koou_ck2(s32 arg0);
+static s32 com_kyoku_ck(s32 arg0);
+static s32 com_provoke_ck(s32);
+static s32 com_raijin_ck(s32 arg0);
+static s32 com_sp_haou_ck(s32 arg0);
+static s32 com_sp_ryuko_ck(PLW *arg0);
+static s32 com_sp_tenchi_ck(s32 arg0);
+static s32 com_zanretu_ck(s32 arg0);
 void pl13_special_ck();
 void pl13_special_ck(s32 arg0) {
     if ((com_sp_ryuko_ck((PLW *) arg0) == 0) && (com_sp_tenchi_ck(arg0) == 0) && (com_sp_haou_ck(arg0) == 0) && (com_kohou_ck(arg0) == 0) && (com_zanretu_ck(arg0) == 0) && (com_kyoku_ck(arg0) == 0) && (com_hien_ck(arg0) == 0) && (com_raijin_ck(arg0) == 0) && (com_koou_ck2(arg0) == 0) && (com_provoke_ck(arg0) == 0)) {
@@ -433,7 +433,7 @@ s32 cmd_gc13_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_haou_ck(s32 arg0) {
+static s32 com_sp_haou_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x2C0);
@@ -450,7 +450,7 @@ s32 com_sp_haou_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_sp_ryuko_ck(PLW *arg0) {
+static s32 com_sp_ryuko_ck(PLW *arg0) {
     s8 *temp_s0 = (s8 *) arg0 + 0x2F8;
     
     if ((cmd_2363214p_check(arg0, temp_s0) == 1) &&
@@ -467,7 +467,7 @@ s32 com_sp_ryuko_ck(PLW *arg0) {
 }
 
 s32 super3_ck(s32);
-s32 com_sp_tenchi_ck(s32 arg0) {
+static s32 com_sp_tenchi_ck(s32 arg0) {
     u8 temp_a1;
 
     if ((cmd_236236p_check((PLW *) arg0, (s8 *) (arg0 + 0x300)) == 1) &&
@@ -485,7 +485,7 @@ s32 com_sp_tenchi_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_kyoku_ck(s32 arg0) {
+static s32 com_kyoku_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x308);
@@ -501,7 +501,7 @@ s32 com_kyoku_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_raijin_ck(s32 arg0) {
+static s32 com_raijin_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E8);
@@ -517,7 +517,7 @@ s32 com_raijin_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_kohou_ck(s32 arg0) {
+static s32 com_kohou_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -533,7 +533,7 @@ s32 com_kohou_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_zanretu_ck(s32 arg0) {
+static s32 com_zanretu_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -549,7 +549,7 @@ s32 com_zanretu_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_hien_ck(s32 arg0) {
+static s32 com_hien_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -565,7 +565,7 @@ s32 com_hien_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_koou_ck2(s32 arg0) {
+static s32 com_koou_ck2(s32 arg0) {
     s32 temp_a0;
     s32 temp_s0;
 
@@ -595,7 +595,7 @@ s32 com_koou_ck2(s32 arg0) {
 }
 
 s32 cmd_start_check();
-s32 com_provoke_ck(s32 arg0) {
+static s32 com_provoke_ck(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);

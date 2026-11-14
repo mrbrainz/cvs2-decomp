@@ -9,7 +9,7 @@ void pls25_ers();
 void pls25_die();
 
 extern void (*pls25_jmp_tbl__44[])();
-void pls25_move(PLW *wk);
+static void pls25_move(PLW *wk);
 extern void (*pls25_ty01_tbl__70[])();
 extern void (*pls25_ty02_tbl__81[])();
 s32 pls25_set(PLW *arg0, s32 arg1, s32 arg2);
@@ -33,7 +33,7 @@ s32 pls25_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-void pls25_move(PLW *wk) {
+static void pls25_move(PLW *wk) {
     PLW *temp_a2;
     PLW *temp_a3;
     s8 temp_a1;

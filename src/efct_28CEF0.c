@@ -32,7 +32,7 @@ void free_set_0028CF20(void *arg0) {
     }
 }
 
-void pls2a_move(PLW *wk);
+static void pls2a_move(PLW *wk);
 s32 pls2a_set();
 s32 pls2a_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -181,7 +181,7 @@ void efct_mov_0028D3B0(void *arg0) {
 }
 
 extern void (*pls2a_jmp_tbl__96[])();
-void pls2a_move(PLW *wk) {
+static void pls2a_move(PLW *wk) {
     PLW *temp_a2;
     PLW *temp_a3;
     s8 temp_a1;

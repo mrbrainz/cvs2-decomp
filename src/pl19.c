@@ -402,16 +402,16 @@ void pl19_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_darkb_ck(s32 arg0);
+static s32 cmd_darkb_ck(s32 arg0);
 s32 cmd_gc19_ck();
-s32 cmd_gigpress_ck(s32 arg0);
-s32 cmd_gpress_ck(s32 arg0);
-s32 cmd_jcut_ck(s32 arg0);
-s32 cmd_jdsmash_ck(s32 arg0);
-s32 cmd_jheaven_ck(s32 arg0);
-s32 cmd_kwave_ck(PLW *arg0);
+static s32 cmd_gigpress_ck(s32 arg0);
+static s32 cmd_gpress_ck(s32 arg0);
+static s32 cmd_jcut_ck(s32 arg0);
+static s32 cmd_jdsmash_ck(s32 arg0);
+static s32 cmd_jheaven_ck(s32 arg0);
+static s32 cmd_kwave_ck(PLW *arg0);
 s32 cmd_provoke_ck_00219970(s32);
-s32 cmd_reppu_ck(s32 arg0);
+static s32 cmd_reppu_ck(s32 arg0);
 void pl19_special_ck();
 void pl19_special_ck(s32 arg0) {
     if ((cmd_kwave_ck((PLW *) arg0) == 0) && (cmd_gigpress_ck(arg0) == 0) && (cmd_jheaven_ck(arg0) == 0) && (cmd_jcut_ck(arg0) == 0) && (cmd_darkb_ck(arg0) == 0) && (cmd_gpress_ck(arg0) == 0) && (cmd_jdsmash_ck(arg0) == 0) && (cmd_reppu_ck(arg0) == 0) && (cmd_provoke_ck_00219970(arg0) == 0)) {
@@ -438,7 +438,7 @@ s32 cmd_gc19_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kwave_ck(PLW *arg0) {
+static s32 cmd_kwave_ck(PLW *arg0) {
     PLW *temp_s2;
     void *temp_s1;
     void *temp_s0;
@@ -464,7 +464,7 @@ s32 cmd_kwave_ck(PLW *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_jheaven_ck(s32 arg0) {
+static s32 cmd_jheaven_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x308;
@@ -481,7 +481,7 @@ s32 cmd_jheaven_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_gigpress_ck(s32 arg0) {
+static s32 cmd_gigpress_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x2F8);
@@ -498,7 +498,7 @@ s32 cmd_gigpress_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_jcut_ck(s32 arg0) {
+static s32 cmd_jcut_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -514,7 +514,7 @@ s32 cmd_jcut_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_darkb_ck(s32 arg0) {
+static s32 cmd_darkb_ck(s32 arg0) {
     s32 uninit_v0;
     s32 temp_s0;
 
@@ -533,7 +533,7 @@ s32 cmd_darkb_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_jdsmash_ck(s32 arg0) {
+static s32 cmd_jdsmash_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F0;
@@ -551,7 +551,7 @@ s32 cmd_jdsmash_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_gpress_ck(s32 arg0) {
+static s32 cmd_gpress_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -567,7 +567,7 @@ s32 cmd_gpress_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_reppu_ck(s32 arg0) {
+static s32 cmd_reppu_ck(s32 arg0) {
     s32 *temp_s0;
 
     temp_s0 = (s32 *)(arg0 + 0x2C0);

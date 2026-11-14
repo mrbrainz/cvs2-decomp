@@ -6,7 +6,7 @@ void efct2d_ers();
 void efct2d_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct2d_move(PLW *wk);
+static void efct2d_move(PLW *wk);
 void efct2d_set();
 void efct2d_set(void *arg0) {
     PLW *temp_v0;
@@ -24,7 +24,7 @@ void efct2d_set(void *arg0) {
 
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*efct2d_jmp_tbl__44[])();
-void efct2d_move(PLW *wk) {
+static void efct2d_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -38,7 +38,7 @@ void efct2d_move(PLW *wk) {
     }
 }
 
-void efct2d_char_set(PLW *wk);
+static void efct2d_char_set(PLW *wk);
 void efct2d_int(PLW *wk);
 void efct2d_int(PLW *wk) {
     PLW *temp_s1;
@@ -89,7 +89,7 @@ void efct2d_ers(PLW *wk) {
     Push_work();
 }
 
-void efct2d_char_set(PLW *wk) {
+static void efct2d_char_set(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a3;
     u8 *temp_a1;

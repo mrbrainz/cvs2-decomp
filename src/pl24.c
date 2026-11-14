@@ -458,17 +458,17 @@ void pl24_sit_k01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_jatck_set);
 
-s32 cmd_delta2_ck(s32 arg0);
+static s32 cmd_delta2_ck(s32 arg0);
 s32 cmd_delta_ck(s32);
 s32 cmd_gc24_ck();
-s32 cmd_hayagake_ck(s32 arg0);
-s32 cmd_izuna_ck(s32 arg0);
+static s32 cmd_hayagake_ck(s32 arg0);
+static s32 cmd_izuna_ck(s32 arg0);
 s32 cmd_provoke_ck_0023CA10(s32);
 s32 cmd_reppu_ck_0023C990(s32);
-s32 cmd_sp_izuna_ck(PLW *arg0);
-s32 cmd_sp_kick_ck(s32 arg0);
+static s32 cmd_sp_izuna_ck(PLW *arg0);
+static s32 cmd_sp_kick_ck(s32 arg0);
 s32 cmd_sp_ranbu_ck_0023C320(s32);
-s32 cmd_tonfa_ck(s32 arg0);
+static s32 cmd_tonfa_ck(s32 arg0);
 void pl24_special_ck();
 void pl24_special_ck(s32 arg0) {
     if ((cmd_sp_izuna_ck((PLW *) arg0) == 0) && (cmd_sp_ranbu_ck_0023C320(arg0) == 0) && (cmd_sp_kick_ck(arg0) == 0) && (cmd_hayagake_ck(arg0) == 0) && (cmd_tonfa_ck(arg0) == 0) && (cmd_delta2_ck(arg0) == 0) && (cmd_izuna_ck(arg0) == 0) && (cmd_delta_ck(arg0) == 0) && (cmd_reppu_ck_0023C990(arg0) == 0) && (cmd_provoke_ck_0023CA10(arg0) == 0)) {
@@ -494,7 +494,7 @@ s32 cmd_sp_ranbu_ck_0023C320(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_sp_kick_ck(s32 arg0) {
+static s32 cmd_sp_kick_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F8;
@@ -512,7 +512,7 @@ s32 cmd_sp_kick_ck(s32 arg0) {
 }
 
 s32 round2_p_check();
-s32 cmd_sp_izuna_ck(PLW *arg0) {
+static s32 cmd_sp_izuna_ck(PLW *arg0) {
     s32 temp_v0;
     s8 *temp_s1;
 
@@ -543,7 +543,7 @@ fail:
     return 0;
 }
 
-s32 cmd_hayagake_ck(s32 arg0) {
+static s32 cmd_hayagake_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C8;
@@ -569,7 +569,7 @@ s32 cmd_hayagake_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_tonfa_ck(s32 arg0) {
+static s32 cmd_tonfa_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C0);
@@ -587,7 +587,7 @@ s32 cmd_tonfa_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_izuna_ck(s32 arg0) {
+static s32 cmd_izuna_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2D0;
@@ -603,7 +603,7 @@ s32 cmd_izuna_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl24", cmd_delta_ck);
 
-s32 cmd_delta2_ck(s32 arg0) {
+static s32 cmd_delta2_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x318;
@@ -1039,8 +1039,8 @@ void pl24_sp1e(PLW *wk) {
     }
 }
 
-void pl24_sp1_set0();
-void pl24_sp1_set0(PLW *wk) {
+static void pl24_sp1_set0();
+static void pl24_sp1_set0(PLW *wk) {
     wk->step = 2;
     wk->acc_x = -0x8000;
     if (wk->dir == 0) {
@@ -1050,8 +1050,8 @@ void pl24_sp1_set0(PLW *wk) {
     pl_rune_sd(wk);
 }
 
-void pl24_sp1_set1();
-void pl24_sp1_set1(PLW *wk) {
+static void pl24_sp1_set1();
+static void pl24_sp1_set1(PLW *wk) {
     wk->step = 3;
     wk->unk_196[2] = 1;
     wk->vel_x = 0x80000;
@@ -1063,8 +1063,8 @@ void pl24_sp1_set1(PLW *wk) {
     pl_char_set(wk, 2, 0xD);
 }
 
-void pl24_sp1_set2();
-void pl24_sp1_set2(PLW *wk) {
+static void pl24_sp1_set2();
+static void pl24_sp1_set2(PLW *wk) {
     wk->step = 4;
     wk->unk_157 = 1;
     wk->vel_x = 0x40000;
@@ -2279,8 +2279,8 @@ void pl24_spa6(PLW *wk) {
     }
 }
 
-void pl24_spa_set0();
-void pl24_spa_set0(PLW *wk) {
+static void pl24_spa_set0();
+static void pl24_spa_set0(PLW *wk) {
     wk->step = 2;
     wk->acc_x = 0x8000;
     if (wk->dir == 0) {
@@ -2290,8 +2290,8 @@ void pl24_spa_set0(PLW *wk) {
     pl_rune_sd(wk);
 }
 
-void pl24_spa_set1();
-void pl24_spa_set1(PLW *wk) {
+static void pl24_spa_set1();
+static void pl24_spa_set1(PLW *wk) {
     wk->step = 3;
     wk->acc_x = 0x8000;
     if (wk->dir == 0) {
@@ -2301,8 +2301,8 @@ void pl24_spa_set1(PLW *wk) {
     pl_rune_sd(wk);
 }
 
-void pl24_spa_set2();
-void pl24_spa_set2(PLW *wk) {
+static void pl24_spa_set2();
+static void pl24_spa_set2(PLW *wk) {
     wk->step = 4;
     wk->acc_x = 0x8000;
     if (wk->dir == 0) {

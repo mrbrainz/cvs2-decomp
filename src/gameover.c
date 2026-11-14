@@ -113,8 +113,8 @@ void gameover_exit(void) {
 }
 
 extern void (*gover_move_jp__136[2])();
-void gover_set_move();
-void gover_set_move(void *arg0) {
+static void gover_set_move();
+static void gover_set_move(void *arg0) {
     gover_move_jp__136[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -185,9 +185,9 @@ INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set00);
 INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set01);
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void sand_storm(PLW *wk);
-void sand_storm_set();
-void sand_storm_set(void) {
+static void sand_storm(PLW *wk);
+static void sand_storm_set();
+static void sand_storm_set(void) {
     PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 5, 0);
@@ -200,8 +200,8 @@ void sand_storm_set(void) {
 f32 flSin(f32);
 f32 flCos(f32);
 extern u8 model_work[];
-void sand_storm(PLW *wk);
-void sand_storm(PLW *wk) {
+static void sand_storm(PLW *wk);
+static void sand_storm(PLW *wk) {
     s8 st = wk->unk_004;
     switch (st) {
     case 0:
@@ -223,10 +223,10 @@ void sand_storm(PLW *wk) {
     }
 }
 
-void name_entry_set2(void);
-void name_entry_move(s32 a0);
-void name_entry_set(void);
-void name_entry_set(void) {
+static void name_entry_set2(void);
+static void name_entry_move(s32 a0);
+static void name_entry_set(void);
+static void name_entry_set(void) {
     PLW *var_s0;
     int var_s1;
     int var_s1_2;
@@ -307,8 +307,8 @@ loop_9:
     }
 }
 
-void name_entry_move(s32 a0);
-void name_entry_set2(void) {
+static void name_entry_move(s32 a0);
+static void name_entry_set2(void) {
     PLW *var_s0;
     s32 var_s1;
     s8 var_s2;
@@ -338,8 +338,8 @@ loop_4:
     }
 }
 
-void mdl_pos_set();
-void mdl_pos_set(void *arg0, void *arg1) {
+static void mdl_pos_set();
+static void mdl_pos_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0x30) = (f32) M2C_FIELD(arg1, f32 *, 0);
     M2C_FIELD(arg0, f32 *, 0x34) = (f32) M2C_FIELD(arg1, f32 *, 4);
     M2C_FIELD(arg0, f32 *, 0x38) = (f32) M2C_FIELD(arg1, f32 *, 8);
@@ -348,8 +348,8 @@ void mdl_pos_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg1, f32 *, 0x14) - M2C_FIELD(arg1, f32 *, 8)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
 }
 
-void mdl_rot_set();
-void mdl_rot_set(void *arg0, void *arg1) {
+static void mdl_rot_set();
+static void mdl_rot_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s32 *, 0x7C) = 0;
     M2C_FIELD(arg0, f32 *, 0x80) = (f32) M2C_FIELD(arg1, f32 *, 4);
     M2C_FIELD(arg0, f32 *, 0x84) = (f32) M2C_FIELD(arg1, f32 *, 8);
@@ -357,8 +357,8 @@ void mdl_rot_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0x78) = (f32) ((M2C_FIELD(arg1, f32 *, 0x14) - M2C_FIELD(arg1, f32 *, 8)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
 }
 
-void rate_add();
-void rate_add(void *arg0) {
+static void rate_add();
+static void rate_add(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x30) = (f32) (M2C_FIELD(arg0, f32 *, 0x30) + M2C_FIELD(arg0, f32 *, 0x54));
     M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) + M2C_FIELD(arg0, f32 *, 0x58));
     M2C_FIELD(arg0, f32 *, 0x38) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) + M2C_FIELD(arg0, f32 *, 0x5C));
@@ -369,7 +369,7 @@ void rate_add(void *arg0) {
 void entry_mv00(s32, s32);
 void entry_mv02(s32, s32);
 void entry_mv03(s32, s32);
-void name_entry_move(s32 a0) {
+static void name_entry_move(s32 a0) {
  s8 x = M2C_FIELD(a0, s8 *, 0x23);
 switch(x) { case 0: case 1: entry_mv00(a0,x); break; case 2: entry_mv02(a0,x); break; case 3: entry_mv03(a0,x); break; }
 }

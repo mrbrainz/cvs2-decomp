@@ -492,16 +492,16 @@ void pl2a_jatck_set(PLW *wk) {
 }
 
 s32 cmd_atemi_ck(s32);
-s32 cmd_chika_ck(s32 arg0);
+static s32 cmd_chika_ck(s32 arg0);
 s32 cmd_gc2a_ck();
-s32 cmd_mizo_ck(s32 arg0);
+static s32 cmd_mizo_ck(s32 arg0);
 s32 cmd_provoke_ck_00250FC0(s32);
-s32 cmd_sake_ck(s32);
+static s32 cmd_sake_ck(s32);
 s32 cmd_sp_button();
-s32 cmd_sp_iai_ck(s32 arg0);
+static s32 cmd_sp_iai_ck(s32 arg0);
 s32 cmd_sp_kiri(s32);
 s32 cmd_sp_ranbu_ck_00250A40(s32 arg0);
-s32 cmd_sp_touma(PLW *arg0);
+static s32 cmd_sp_touma(PLW *arg0);
 s32 cmd_touma_ck(s32);
 void pl2a_special_ck();
 void pl2a_special_ck(s32 arg0) {
@@ -512,7 +512,7 @@ void pl2a_special_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", cmd_sp_kiri);
 
-s32 cmd_sp_iai_ck(s32 arg0) {
+static s32 cmd_sp_iai_ck(s32 arg0) {
     s32 uninit_v0;
     u8 temp_a1;
 
@@ -534,7 +534,7 @@ s32 cmd_sp_iai_ck(s32 arg0) {
 }
 
 s32 cmd_236k_check();
-s32 cmd_sp_touma(PLW *arg0) {
+static s32 cmd_sp_touma(PLW *arg0) {
     s32 temp_v0;
     temp_v0 = cmd_236k_check(arg0, (u8 *)arg0 + 0x310);
     if (temp_v0 == 1) {
@@ -569,7 +569,7 @@ s32 cmd_sp_ranbu_ck_00250A40(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sake_ck(s32 arg0) {
+static s32 cmd_sake_ck(s32 arg0) {
     if (cmd_KKK_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -584,7 +584,7 @@ s32 cmd_sake_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", cmd_touma_ck);
 
-s32 cmd_chika_ck(s32 arg0) {
+static s32 cmd_chika_ck(s32 arg0) {
     s32 *temp_s0 = (s32 *) (arg0 + 0x2C8);
 
     if ((cmd_214p_check((PLW *) arg0, temp_s0) == 1) &&
@@ -599,7 +599,7 @@ s32 cmd_chika_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_mizo_ck(s32 arg0) {
+static s32 cmd_mizo_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);

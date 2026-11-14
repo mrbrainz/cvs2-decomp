@@ -10,8 +10,8 @@ void auto_load(void) {
     auto_load_jmp__121[Sys->unk_000[2]]();
 }
 
-void next_auto_load(s8 arg0);
-void next_auto_load(s8 arg0) {
+static void next_auto_load(s8 arg0);
+static void next_auto_load(s8 arg0) {
     Sys->unk_000[2] = arg0;
     Sys->unk_000[3] = 0;
 }
@@ -22,7 +22,7 @@ INCLUDE_ASM("asm/nonmatchings/auto", auto_load_disp);
 
 INCLUDE_ASM("asm/nonmatchings/auto", yes_no_check);
 
-void next_auto_load(s8 arg0);
+static void next_auto_load(s8 arg0);
 extern s32 msg_no_003F2860;
 void auto_load00();
 void auto_load00(void) {

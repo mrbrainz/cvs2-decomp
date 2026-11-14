@@ -51,8 +51,8 @@ void Palette_Init();
 void load_set(s32);
 void Dm08_set();
 extern u8 RankingWork[];
-void rank_demo00(void);
-void rank_demo00(void) {
+static void rank_demo00(void);
+static void rank_demo00(void) {
     s32 uninit_a0;
     s32 uninit_a1;
     s32 uninit_a2;
@@ -103,8 +103,8 @@ void rank_demo00(void) {
     CpSnd_stream_play(0x19);
 }
 
-s32 get_rankin();
-s32 get_rankin(void *arg0) {
+static s32 get_rankin();
+static s32 get_rankin(void *arg0) {
     s32 var_v0;
     u8 *var_a0;
 
@@ -124,8 +124,8 @@ loop_1:
 
 INCLUDE_ASM("asm/nonmatchings/rank", rank_demo01);
 
-void rank_demo02();
-void rank_demo02(void) {
+static void rank_demo02();
+static void rank_demo02(void) {
     s16 temp_v1;
 
     temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
@@ -141,7 +141,7 @@ void rank_demo02(void) {
 
 extern u8 rank_type_tbl__131[4];
 
-void rank_demo03(void) {
+static void rank_demo03(void) {
     sdStreamStopN();
     Work_init_all();
     Sys->unk_000[1] += 1;

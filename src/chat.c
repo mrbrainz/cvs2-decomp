@@ -21,8 +21,8 @@ void nfExit(void) {
 }
 
 extern s16 CHAT_LOG_VIEW;
-void line_up(void);
-void line_up(void) {
+static void line_up(void);
+static void line_up(void) {
     s32 temp_a0;
     s32 *p;
     s32 c;
@@ -55,8 +55,8 @@ void line_up(void) {
 extern u16 tk_dc_sw[];
 extern u8 kbd[8];
 extern u8 wait__78;
-s32 chat_lever_up_ck(void);
-s32 chat_lever_up_ck(void) {
+static s32 chat_lever_up_ck(void);
+static s32 chat_lever_up_ck(void) {
     if (tk_dc_sw[0x2] & 1) {
         wait__78 = 0x14;
         return 1;
@@ -89,8 +89,8 @@ s32 chat_lever_up_ck(void) {
 }
 
 extern u8 wait__99;
-s32 chat_lever_down_ck(void);
-s32 chat_lever_down_ck(void) {
+static s32 chat_lever_down_ck(void);
+static s32 chat_lever_down_ck(void) {
     if (tk_dc_sw[0x2] & 2) {
         wait__99 = 0x14;
         return 1;

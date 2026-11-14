@@ -433,17 +433,17 @@ void pl10_jatck_set(PLW *wk) {
 }
 
 s32 cmd_aragemi_ck(s32);
-s32 cmd_aratuika_ck(s32 arg0);
+static s32 cmd_aratuika_ck(s32 arg0);
 s32 cmd_dokutuika_ck(s32);
 s32 cmd_gc10_ck();
-s32 cmd_kai_ck(s32 arg0);
-s32 cmd_kototuki_ck(s32 arg0);
-s32 cmd_musiki_ck(s32);
-s32 cmd_oboro_ck(s32 arg0);
-s32 cmd_oni_ck(PLW *pl);
-s32 cmd_orochi_ck(PLW *arg0);
+static s32 cmd_kai_ck(s32 arg0);
+static s32 cmd_kototuki_ck(s32 arg0);
+static s32 cmd_musiki_ck(s32);
+static s32 cmd_oboro_ck(s32 arg0);
+static s32 cmd_oni_ck(PLW *pl);
+static s32 cmd_orochi_ck(PLW *arg0);
 s32 cmd_provoke_ck_001FBAF0(s32);
-s32 cmd_red_ck(s32 arg0);
+static s32 cmd_red_ck(s32 arg0);
 void pl10_special_ck();
 void pl10_special_ck(s32 arg0) {
     if ((cmd_orochi_ck((PLW *) arg0) == 0) && (cmd_musiki_ck(arg0) == 0) && (cmd_kototuki_ck(arg0) == 0) && (cmd_oni_ck((PLW *) arg0) == 0) && (cmd_oboro_ck(arg0) == 0) && (cmd_red_ck(arg0) == 0) && (cmd_kai_ck(arg0) == 0) && (cmd_dokutuika_ck(arg0) == 0) && (cmd_aratuika_ck(arg0) == 0) && (cmd_aragemi_ck(arg0) == 0) && (cmd_provoke_ck_001FBAF0(arg0) == 0)) {
@@ -503,7 +503,7 @@ s32 em10_special_ck(void *arg0) {
     return 0;
 }
 
-s32 cmd_orochi_ck(PLW *arg0) {
+static s32 cmd_orochi_ck(PLW *arg0) {
     s8 *temp_s1;
 
     temp_s1 = (s8 *)arg0 + 0x2E8;
@@ -520,7 +520,7 @@ s32 cmd_orochi_ck(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_musiki_ck(s32 arg0) {
+static s32 cmd_musiki_ck(s32 arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) (arg0 + 0x2F0);
@@ -537,7 +537,7 @@ s32 cmd_musiki_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kototuki_ck(s32 arg0) {
+static s32 cmd_kototuki_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E0;
@@ -554,7 +554,7 @@ s32 cmd_kototuki_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_oni_ck(PLW *pl) {
+static s32 cmd_oni_ck(PLW *pl) {
     s32 *wk = (s32 *)((u8 *)pl + 0x2C8);
 
     if (cmd_623p_check(pl, wk) == 1) {
@@ -570,7 +570,7 @@ s32 cmd_oni_ck(PLW *pl) {
     return 0;
 }
 
-s32 cmd_red_ck(s32 arg0) {
+static s32 cmd_red_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -586,7 +586,7 @@ s32 cmd_red_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_oboro_ck(s32 arg0) {
+static s32 cmd_oboro_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x300);
@@ -602,7 +602,7 @@ s32 cmd_oboro_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kai_ck(s32 arg0) {
+static s32 cmd_kai_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x308);
@@ -618,7 +618,7 @@ s32 cmd_kai_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_aratuika_ck(s32 arg0) {
+static s32 cmd_aratuika_ck(s32 arg0) {
     s8 *flag;
     s8 *w1;
     s8 *w2;
@@ -1670,8 +1670,8 @@ void pl10_sp9(PLW *wk) {
     pl10_sp9_tbl__997[wk->step]();
 }
 
-void sp90_tuika_ck();
-void sp90_tuika_ck(PLW *wk) {
+static void sp90_tuika_ck();
+static void sp90_tuika_ck(PLW *wk) {
     if (wk->unk_549 == 0) {
         if ((wk->frm_03 != 0) && (wk->lever2_trg & 0x70)) {
             wk->unk_3C4 = 1;

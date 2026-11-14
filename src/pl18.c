@@ -321,19 +321,19 @@ void pl18_sit_k00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_jatck_set);
 
-s32 cmd_combi_ck(s32 arg0);
-s32 cmd_combi_ck1(s8 *arg0);
-s32 cmd_combi_ck2(void *arg0);
-s32 cmd_crazy_ck(s32);
-s32 cmd_death_dp_ck(PLW *arg0);
-s32 cmd_dr_bomb_ck(s32 arg0);
-s32 cmd_f_breath_ck(s32 arg0);
-s32 cmd_g_bomb_ck(s32 arg0);
+static s32 cmd_combi_ck(s32 arg0);
+static s32 cmd_combi_ck1(s8 *arg0);
+static s32 cmd_combi_ck2(void *arg0);
+static s32 cmd_crazy_ck(s32);
+static s32 cmd_death_dp_ck(PLW *arg0);
+static s32 cmd_dr_bomb_ck(s32 arg0);
+static s32 cmd_f_breath_ck(s32 arg0);
+static s32 cmd_g_bomb_ck(s32 arg0);
 s32 cmd_gc18_ck();
-s32 cmd_poison_ck(s32 arg0);
+static s32 cmd_poison_ck(s32 arg0);
 s32 cmd_provoke_ck_002160C0(s32);
-s32 cmd_rally_ck(s32 arg0);
-s32 cmd_sdrop_k_ck(s32 arg0);
+static s32 cmd_rally_ck(s32 arg0);
+static s32 cmd_sdrop_k_ck(s32 arg0);
 void pl18_special_ck();
 void pl18_special_ck(s32 arg0) {
     if ((cmd_death_dp_ck((PLW *) arg0) == 0) && (cmd_f_breath_ck(arg0) == 0) && (cmd_crazy_ck(arg0) == 0) && (cmd_dr_bomb_ck(arg0) == 0) && (cmd_poison_ck(arg0) == 0) && (cmd_rally_ck(arg0) == 0) && (cmd_combi_ck(arg0) == 0) && (cmd_combi_ck1((s8 *) arg0) == 0) && (cmd_combi_ck2((void *) arg0) == 0) && (cmd_g_bomb_ck(arg0) == 0) && (cmd_sdrop_k_ck(arg0) == 0) && (cmd_provoke_ck_002160C0(arg0) == 0)) {
@@ -397,7 +397,7 @@ s32 em18_special_ck(void *arg0) {
     return 0;
 }
 
-s32 cmd_crazy_ck(s32 arg0) {
+static s32 cmd_crazy_ck(s32 arg0) {
     s8 *temp_s0;
 
     temp_s0 = (void *) (arg0 + 0x320);
@@ -414,7 +414,7 @@ s32 cmd_crazy_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_f_breath_ck(s32 arg0) {
+static s32 cmd_f_breath_ck(s32 arg0) {
     s32 temp_v0;
     s8 *temp_s0;
 
@@ -438,7 +438,7 @@ s32 cmd_f_breath_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(PLW *, s32);
-s32 cmd_death_dp_ck(PLW *arg0) {
+static s32 cmd_death_dp_ck(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32) ((u8 *) arg0 + 0x310);
@@ -455,7 +455,7 @@ s32 cmd_death_dp_ck(PLW *arg0) {
     return 0;
 }
 
-s32 cmd_dr_bomb_ck(s32 arg0) {
+static s32 cmd_dr_bomb_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F0);
@@ -471,7 +471,7 @@ s32 cmd_dr_bomb_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_g_bomb_ck(s32 arg0) {
+static s32 cmd_g_bomb_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -490,8 +490,8 @@ s32 cmd_g_bomb_ck(s32 arg0) {
 s32 schg_LHK_check(s32, s32);
 s32 schg_LMK_check(s32, s32);
 s32 schg_MHK_check(s32, s32);
-s32 sdropK_lv_ck(u32 arg0);
-s32 cmd_sdrop_k_ck(s32 arg0) {
+static s32 sdropK_lv_ck(u32 arg0);
+static s32 cmd_sdrop_k_ck(s32 arg0) {
     s32 temp_v0;
     s32 temp_s1;
     s32 temp_s1_2;
@@ -549,7 +549,7 @@ block_8:
     return 0;
 }
 
-s32 sdropK_lv_ck(u32 arg0) {
+static s32 sdropK_lv_ck(u32 arg0) {
     switch (arg0) {
     case 1:
     case 2:
@@ -572,7 +572,7 @@ s32 sdropK_lv_ck(u32 arg0) {
     return 0;
 }
 
-s32 cmd_poison_ck(s32 arg0) {
+static s32 cmd_poison_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;
@@ -589,7 +589,7 @@ s32 cmd_poison_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_rally_ck(s32 arg0) {
+static s32 cmd_rally_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E8);
@@ -605,7 +605,7 @@ s32 cmd_rally_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_combi_ck(s32 arg0) {
+static s32 cmd_combi_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F8);
@@ -621,7 +621,7 @@ s32 cmd_combi_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_combi_ck1(s8 *arg0) {
+static s32 cmd_combi_ck1(s8 *arg0) {
     s8 *temp_s0;
 
     temp_s0 = arg0 + 0x300;
@@ -637,7 +637,7 @@ s32 cmd_combi_ck1(s8 *arg0) {
 }
 
 extern s32 cmd_214k_check(void *, void *);
-s32 cmd_combi_ck2(void *arg0) {
+static s32 cmd_combi_ck2(void *arg0) {
     s8 *base = (s8 *) arg0;
     void *temp_s0 = (void *) (base + 0x308);
 
@@ -1163,8 +1163,8 @@ void pl18_sp65(PLW *wk) {
     catch_hosei0(wk);
 }
 
-void pl18_sp66_em(PLW *wk);
-void pl18_sp66_em(PLW *wk) {
+static void pl18_sp66_em(PLW *wk);
+static void pl18_sp66_em(PLW *wk) {
     PLW *temp_s1;
     u8 temp_a0;
     u8 *p;

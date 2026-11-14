@@ -1,12 +1,12 @@
 #include "common.h"
 #include "plw.h"
-void work_kill();
+static void work_kill();
 extern s32 bonus_gp[];
 void bonus_gp_calc();
 #include "m2c.h"
-void sign_pit03_mv();
-void sign_pit02_mv();
-void sign_pit01_mv();
+static void sign_pit03_mv();
+static void sign_pit02_mv();
+static void sign_pit01_mv();
 
 void bonus_gp_calc(void *arg0, s32 arg1) {
     if (M2C_FIELD(arg0, s8 *, 0x549) == 0) {
@@ -18,9 +18,9 @@ INCLUDE_ASM("asm/nonmatchings/sign", PullSign);
 
 INCLUDE_ASM("asm/nonmatchings/sign", pull_sign_sub);
 
-void sign_pit_mv(void *arg0);
-void gp_point_set(PLW *arg0, PLW *arg1);
-void gp_point_set(PLW *arg0, PLW *arg1) {
+static void sign_pit_mv(void *arg0);
+static void gp_point_set(PLW *arg0, PLW *arg1);
+static void gp_point_set(PLW *arg0, PLW *arg1) {
     void sign_pit_mv(void *);
     s8 temp_a0;
     s8 temp_v1;
@@ -56,8 +56,8 @@ void gp_point_set(PLW *arg0, PLW *arg1) {
 INCLUDE_ASM("asm/nonmatchings/sign", sign_mess_set);
 
 extern u8 sign_pos_tbl[];
-void sign_pos_calc();
-void sign_pos_calc(void *arg0) {
+static void sign_pos_calc();
+static void sign_pos_calc(void *arg0) {
     void *temp_v1;
 
     temp_v1 = (u8 *)sign_pos_tbl + ((M2C_FIELD(arg0, s8 *, 0x8C) + (M2C_FIELD(arg0, s8 *, 0x23) * 4)) * 0xC);
@@ -70,7 +70,7 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_pos_calc_cw);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_num_set);
 
-void work_kill(void *arg0) {
+static void work_kill(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0) != 0) {
         M2C_FIELD(arg0, s8 *, 4) = 2;
     }
@@ -86,8 +86,8 @@ INCLUDE_ASM("asm/nonmatchings/sign", SignBoardErase);
 
 INCLUDE_ASM("asm/nonmatchings/sign", push_q);
 
-void pull_q(void *arg0, void *arg1);
-void pull_q(void *arg0, void *arg1) {
+static void pull_q(void *arg0, void *arg1);
+static void pull_q(void *arg0, void *arg1) {
     u8 temp_a2;
     u8 *temp_a3;
 
@@ -116,15 +116,15 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type02);
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type06);
 
 extern void (*sign_jmp_tbl__685[])();
-void sign_mv(void *arg0);
-void sign_mv(void *arg0) {
+static void sign_mv(void *arg0);
+static void sign_mv(void *arg0) {
     sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));
 }
 
 M2C_UNK sign_pit00_mv();
 M2C_UNK sign_pit04_mv();
 M2C_UNK sign_pit05_mv();
-void sign_pit_mv(void *arg0) {
+static void sign_pit_mv(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
@@ -154,15 +154,15 @@ void sign_pit_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pit00_mv);
 
-void sign_pit01_mv(void) {
+static void sign_pit01_mv(void) {
 
 }
 
-void sign_pit02_mv(void) {
+static void sign_pit02_mv(void) {
 
 }
 
-void sign_pit03_mv(void) {
+static void sign_pit03_mv(void) {
 
 }
 

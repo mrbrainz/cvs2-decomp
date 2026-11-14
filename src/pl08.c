@@ -2,12 +2,12 @@
 #include "plw.h"
 #include "m2c.h"
 void kabe_jmp_set(void *arg0, s32 arg1);
-void pl08_sp2_to_land();
-void pl08_sp6_to_land();
+static void pl08_sp2_to_land();
+static void pl08_sp6_to_land();
 void pl08_special();
 extern void (*app_move_tbl__142[])();
 void pl08_app_mov();
-void s_barcelona_set();
+static void s_barcelona_set();
 void pl08_win0();
 void pl08_spe0();
 void pl08_sp60();
@@ -15,7 +15,7 @@ void kabe_jmp_set_R();
 /* scroll_work (0x49CFA0, 0xAC bytes): pl08 reads s32 [1] (fixed-point x) and s16 [3] (its integer half, kabe_jmp1) */
 extern union { s32 w[0xAC / 4]; s16 h[0xAC / 2]; } scroll_work;
 void kabe_jmp_set_L();
-void barcelona_set();
+static void barcelona_set();
 void type3_win03();
 s32 pl_suki_move();
 void pl08_sp25();
@@ -514,16 +514,16 @@ void pl08_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc08_ck();
-s32 com_bakuchu(s32);
-s32 com_bakuten(s32);
-s32 com_barcelona(PLW *arg0);
-s32 com_lv3red(PLW *arg0);
+static s32 com_bakuchu(s32);
+static s32 com_bakuten(s32);
+static s32 com_barcelona(PLW *arg0);
+static s32 com_lv3red(PLW *arg0);
 s32 com_provoke_001DB8D0(s32);
-s32 com_r_izuna(s32 arg0);
-s32 com_rolling(s32 arg0);
-s32 com_s_scarlet(s32 arg0);
-s32 com_scarlet(s32 arg0);
-s32 com_skyhi(s32 arg0);
+static s32 com_r_izuna(s32 arg0);
+static s32 com_rolling(s32 arg0);
+static s32 com_s_scarlet(s32 arg0);
+static s32 com_scarlet(s32 arg0);
+static s32 com_skyhi(s32 arg0);
 void pl08_special_ck();
 void pl08_special_ck(s32 arg0) {
     if ((com_lv3red((PLW *) arg0) == 0) && (com_r_izuna(arg0) == 0) && (com_s_scarlet(arg0) == 0) && (com_barcelona((PLW *) arg0) == 0) && (com_skyhi(arg0) == 0) && (com_rolling(arg0) == 0) && (com_scarlet(arg0) == 0) && (com_provoke_001DB8D0(arg0) == 0) && (com_bakuten(arg0) == 0) && (com_bakuchu(arg0) == 0)) {
@@ -553,7 +553,7 @@ s32 cmd_gc08_ck(s32 arg0) {
 s32 super_ok_ck(PLW *);
 s32 super3_ck(PLW *);
 s32 chg_4646p_check(PLW *, void *);
-s32 com_lv3red(PLW *arg0) {
+static s32 com_lv3red(PLW *arg0) {
     u8 temp_a1;
     void *cmd = (u8 *)arg0 + 0x308;
 
@@ -576,7 +576,7 @@ s32 com_lv3red(PLW *arg0) {
 s32 chg_1318k_check(s32, s32);
 s32 super_ck(PLW *);
 M2C_UNK combo_kick(s32, s32);
-s32 com_r_izuna(s32 arg0) {
+static s32 com_r_izuna(s32 arg0) {
     s32 uninit_v0;
     s32 temp_s0;
 
@@ -596,7 +596,7 @@ s32 com_r_izuna(s32 arg0) {
 }
 
 M2C_UNK chg_4646k_check(s32, s32);
-s32 com_s_scarlet(s32 arg0) {
+static s32 com_s_scarlet(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x300;
@@ -615,7 +615,7 @@ s32 com_s_scarlet(s32 arg0) {
 
 extern s32 chg_28k_check(PLW *, void *);
 extern void pl_sp_kick(PLW *, void *);
-s32 com_barcelona(PLW *arg0) {
+static s32 com_barcelona(PLW *arg0) {
     void *temp_s0 = (u8 *)arg0 + 0x2D0;
 
     if (chg_28k_check(arg0, temp_s0) == 1 && pl_sp_ok_ck(arg0) == 1) {
@@ -629,7 +629,7 @@ s32 com_barcelona(PLW *arg0) {
     return 0;
 }
 
-s32 com_skyhi(s32 arg0) {
+static s32 com_skyhi(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E0);
@@ -645,7 +645,7 @@ s32 com_skyhi(s32 arg0) {
     return 0;
 }
 
-s32 com_rolling(s32 arg0) {
+static s32 com_rolling(s32 arg0) {
     void *temp_s0 = (void *) (arg0 + 0x2C8);
 
     if (chg_46p_check((PLW *) arg0, temp_s0) == 1) {
@@ -662,7 +662,7 @@ s32 com_rolling(s32 arg0) {
 }
 
 extern s32 chg_16k_check();
-s32 com_scarlet(s32 arg0) {
+static s32 com_scarlet(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E8);
@@ -693,7 +693,7 @@ s32 com_provoke_001DB8D0(s32 arg0) {
     return 0;
 }
 
-s32 com_bakuten(s32 arg0) {
+static s32 com_bakuten(s32 arg0) {
     if (cmd_PPP_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -707,7 +707,7 @@ s32 com_bakuten(s32 arg0) {
     return 0;
 }
 
-s32 com_bakuchu(s32 arg0) {
+static s32 com_bakuchu(s32 arg0) {
     if (cmd_KKK_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -977,7 +977,7 @@ void pl08_sp25(PLW *wk) {
     pl_suki_move();
 }
 
-void pl08_sp2_to_land(PLW *wk) {
+static void pl08_sp2_to_land(PLW *wk) {
     wk->step = 7;
     land_pos_set(wk);
     wk->unk_157 = 0;
@@ -998,9 +998,9 @@ void pl08_sp2_to_land(PLW *wk) {
 
 M2C_UNK ok_catch();
 M2C_UNK pl_catch_sd();
-void r_izuna_set();
-void izuna_set();
-void izuna_set(PLW *wk) {
+static void r_izuna_set();
+static void izuna_set();
+static void izuna_set(PLW *wk) {
     if ((u16) wk->unk_200 == 0xD) {
         r_izuna_set();
         wk->step = 0xD;
@@ -1012,7 +1012,7 @@ void izuna_set(PLW *wk) {
     pl_catch_sd(wk);
 }
 
-void barcelona_set(PLW *wk) {
+static void barcelona_set(PLW *wk) {
     wk->step = 6;
     pl_char_set(wk, 2, wk->unk_142 + 8);
 }
@@ -1380,7 +1380,7 @@ void pl08_sp68(PLW *wk) {
     pl_char_move(wk);
 }
 
-void pl08_sp6_to_land(PLW *wk) {
+static void pl08_sp6_to_land(PLW *wk) {
     wk->step = 7;
     land_pos_set(wk);
     wk->unk_157 = 0;
@@ -1401,8 +1401,8 @@ void pl08_sp6_to_land(PLW *wk) {
 M2C_UNK CpSnd_pl_vo_Req(PLW *, M2C_UNK);
 M2C_UNK ok_catch(PLW *);
 M2C_UNK pl_catch_sd(PLW *);
-void r_izuna_set();
-void r_izuna_set(PLW *wk) {
+static void r_izuna_set();
+static void r_izuna_set(PLW *wk) {
     pl_super_set(wk);
     wk->unk_200 = 7;
     ok_catch(wk);
@@ -1410,7 +1410,7 @@ void r_izuna_set(PLW *wk) {
     CpSnd_pl_vo_Req(wk, 0x13);
 }
 
-void s_barcelona_set(PLW *wk) {
+static void s_barcelona_set(PLW *wk) {
     wk->step = 6;
     wk->unk_1AF = 1;
     pl_char_set(wk, 2, wk->unk_142 + 0x1D);

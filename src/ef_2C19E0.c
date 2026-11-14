@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 extern void (*set02_jmp__172[])();
-void set02_mv();
+static void set02_mv();
 #include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_hit_set);
@@ -18,7 +18,7 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_phit_sup_set);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_hit_comn);
 
-void set02_mv(void *arg0) {
+static void set02_mv(void *arg0) {
     set02_jmp__172[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -56,8 +56,8 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_hit_move03);
 INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", hit_efct_set);
 
 extern u16 particle_num[][3];
-s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2);
-s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2) {
+static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2);
+static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2) {
     s32 temp_a3;
     s32 var_v0;
 

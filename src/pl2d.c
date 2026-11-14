@@ -416,7 +416,7 @@ s32 cmd_ashura_ff_ck_00259F40(s32 arg0);
 s32 cmd_f_hadou_ck_0025A210(s32 arg0);
 s32 cmd_gc2d_ck();
 s32 cmd_hadou_ck_0025A2B0(s32 arg0);
-s32 cmd_kaireki_ck(s32 arg0);
+static s32 cmd_kaireki_ck(s32 arg0);
 s32 cmd_provoke_ck_0025A5A0(s32);
 s32 cmd_reppa_ck_00259DE0(s32 arg0);
 s32 cmd_senpu_ck_0025A3A0(s32 arg0);
@@ -424,8 +424,8 @@ s32 cmd_sp_hadou_ck_00259D30(s32 arg0);
 s32 cmd_sp_zanku_ck_00259C80(s32);
 s32 cmd_syoryu_ck_0025A180(s32 arg0);
 s32 cmd_syungoku_ck_00259BE0(s32 arg0);
-s32 cmd_utusemi_d_ck(s32 arg0);
-s32 cmd_utusemi_u_ck(s32 arg0);
+static s32 cmd_utusemi_d_ck(s32 arg0);
+static s32 cmd_utusemi_u_ck(s32 arg0);
 void pl2d_special_ck();
 void pl2d_special_ck(s32 arg0) {
     if ((cmd_syungoku_ck_00259BE0(arg0) == 0) && (cmd_kaireki_ck(arg0) == 0) && (cmd_sp_zanku_ck_00259C80(arg0) == 0) && (cmd_sp_hadou_ck_00259D30(arg0) == 0) && (cmd_reppa_ck_00259DE0(arg0) == 0) && (cmd_ashura_f_ck_00259E80(arg0) == 0) && (cmd_ashura_ff_ck_00259F40(arg0) == 0) && (cmd_ashura_b_ck_0025A000(arg0) == 0) && (cmd_ashura_bf_ck_0025A0C0(arg0) == 0) && (cmd_syoryu_ck_0025A180(arg0) == 0) && (cmd_f_hadou_ck_0025A210(arg0) == 0) && (cmd_hadou_ck_0025A2B0(arg0) == 0) && (cmd_senpu_ck_0025A3A0(arg0) == 0) && (cmd_utusemi_u_ck(arg0) == 0) && (cmd_utusemi_d_ck(arg0) == 0) && (cmd_provoke_ck_0025A5A0(arg0) == 0)) {
@@ -452,7 +452,7 @@ s32 cmd_gc2d_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_kaireki_ck(s32 arg0) {
+static s32 cmd_kaireki_ck(s32 arg0) {
     s32 uninit_v0;
     u8 temp_a1;
 
@@ -736,7 +736,7 @@ s32 cmd_senpu_ck_0025A3A0(s32 arg0) {
     return 0;
 }
 
-s32 cmd_utusemi_u_ck(s32 arg0) {
+static s32 cmd_utusemi_u_ck(s32 arg0) {
     if (cmd_22p_check(arg0, arg0 + 0x328) == 1) {
         if ((cmd_PPP_check(arg0) == 1) && (pl_sp_ok_ck(arg0) == 1)) {
             pl_special_set((PLW *) arg0);
@@ -749,7 +749,7 @@ s32 cmd_utusemi_u_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_utusemi_d_ck(s32 arg0) {
+static s32 cmd_utusemi_d_ck(s32 arg0) {
     if (cmd_22k_check(arg0, arg0 + 0x330) == 1) {
         if ((cmd_KKK_check(arg0) == 1) && (pl_sp_ok_ck(arg0) == 1)) {
             pl_special_set((PLW *) arg0);

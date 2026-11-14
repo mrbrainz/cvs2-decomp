@@ -6,8 +6,8 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", entry_init);
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", entry_move);
 
-void entry_exit();
-void entry_exit(PLW *wk) {
+static void entry_exit();
+static void entry_exit(PLW *wk) {
     s16 temp_v1_2;
     u8 temp_v1;
 
@@ -50,8 +50,8 @@ block_9:
     return -1;
 }
 
-s32 CpPow(s32 arg0, s32 arg1);
-s32 CpPow(s32 arg0, s32 arg1) {
+static s32 CpPow(s32 arg0, s32 arg1);
+static s32 CpPow(s32 arg0, s32 arg1) {
     s32 i;
     s32 r;
 
@@ -86,8 +86,8 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", check_chat_kinsoku);
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", check_kinsi);
 
-void tk_eff0_mv(PLW *wk);
-void tk_eff0_mv(PLW *wk) {
+static void tk_eff0_mv(PLW *wk);
+static void tk_eff0_mv(PLW *wk) {
     PLW *temp_a2;
     s8 temp_v1;
 
@@ -110,8 +110,8 @@ void tk_eff0_mv(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff_cursor1_mv);
 
-void tk_effd_mv();
-void tk_effd_mv(PLW *wk) {
+static void tk_effd_mv();
+static void tk_effd_mv(PLW *wk) {
     s8 temp_a1;
     u8 temp_a1_2;
     void *temp_a2;
@@ -131,7 +131,7 @@ void tk_effd_mv(PLW *wk) {
     }
 }
 
-void tk_eff_cursor5_mv(PLW *wk) {
+static void tk_eff_cursor5_mv(PLW *wk) {
     PLW *temp_s0;
     s8 temp_a1;
 
@@ -175,8 +175,8 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", entry_disp_dataN);
 INCLUDE_ASM("asm/nonmatchings/check_310540", Check_InputLever);
 
 extern u8 user_prof[];
-s32 Check_NecessaryInput(void);
-s32 Check_NecessaryInput(void) {
+static s32 Check_NecessaryInput(void);
+static s32 Check_NecessaryInput(void) {
     if ((s8)user_prof[0] != 0) {
         if (((s8)user_prof[0x180] != 0) &&
             ((s8)user_prof[0x200] != 0) &&
@@ -193,8 +193,8 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", mail_check);
 extern u8 user_prof[];
 M2C_UNK Sound_Heart_SYSTEM(M2C_UNK, M2C_UNK);
 s32 mail_check(u8 *);
-void Check_AttoMark();
-void Check_AttoMark(void) {
+static void Check_AttoMark();
+static void Check_AttoMark(void) {
     if (mail_check(user_prof + 0x100) != 0) {
         memset((s32) (user_prof + 0x100), 0, 0x80);
         Sound_Heart_SYSTEM(0, 0x93);

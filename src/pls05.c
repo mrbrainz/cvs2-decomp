@@ -7,7 +7,7 @@ void type00_move_00276410();
 void pls05_ers();
 void pls05_die();
 
-void pls05_move(void *arg0);
+static void pls05_move(void *arg0);
 void pls05_set(void *arg0, s8 arg1, s8 arg2);
 void pls05_set(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
@@ -27,7 +27,7 @@ void pls05_set(void *arg0, s8 arg1, s8 arg2) {
 
 extern void (*type00_mov_tbl__63[2])();
 extern void *pls05_jmp_tbl__44[1];
-void pls05_move(void *arg0)
+static void pls05_move(void *arg0)
 {
     struct pos3 { f32 x, y, z; };
     u8 *a0 = (u8 *)arg0;

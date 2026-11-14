@@ -443,11 +443,11 @@ void pl28_jatck_set(PLW *wk) {
 
 s32 cmd_gc28_ck();
 s32 cmd_provoke_ck_0024A500(s32);
-s32 cmd_sp_ate_ck(s32);
-s32 cmd_sp_singan_ck(PLW *arg0);
-s32 cmd_vsa_ate_ck(s32 arg0);
-s32 cmd_yoroke_ck(s32 arg0);
-s32 cms_nml_ate_ck(s32 arg0);
+static s32 cmd_sp_ate_ck(s32);
+static s32 cmd_sp_singan_ck(PLW *arg0);
+static s32 cmd_vsa_ate_ck(s32 arg0);
+static s32 cmd_yoroke_ck(s32 arg0);
+static s32 cms_nml_ate_ck(s32 arg0);
 void pl28_special_ck();
 void pl28_special_ck(s32 arg0) {
     if ((cmd_sp_singan_ck((PLW *) arg0) == 0) && (cmd_sp_ate_ck(arg0) == 0) && (cmd_vsa_ate_ck(arg0) == 0) && (cms_nml_ate_ck(arg0) == 0) && (cmd_yoroke_ck(arg0) == 0) && (cmd_provoke_ck_0024A500(arg0) == 0)) {
@@ -455,7 +455,7 @@ void pl28_special_ck(s32 arg0) {
     }
 }
 
-s32 cmd_sp_ate_ck(s32 arg0) {
+static s32 cmd_sp_ate_ck(s32 arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) (arg0 + 0x2E0);
@@ -472,7 +472,7 @@ s32 cmd_sp_ate_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_sp_singan_ck(PLW *arg0) {
+static s32 cmd_sp_singan_ck(PLW *arg0) {
     s8 *temp_s0;
 
     temp_s0 = (s8 *) ((u8 *) arg0 + 0x2E8);
@@ -489,7 +489,7 @@ s32 cmd_sp_singan_ck(PLW *arg0) {
     return 0;
 }
 
-s32 cms_nml_ate_ck(s32 arg0) {
+static s32 cms_nml_ate_ck(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2C0;
@@ -520,7 +520,7 @@ block_8:
     return 0;
 }
 
-s32 cmd_vsa_ate_ck(s32 arg0) {
+static s32 cmd_vsa_ate_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);
@@ -538,7 +538,7 @@ s32 cmd_vsa_ate_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_yoroke_ck(s32 arg0) {
+static s32 cmd_yoroke_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);

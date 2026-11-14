@@ -67,8 +67,8 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", game_option_move);
 
 extern s8 CS_Option_Work[];
 extern s8 game_option_buff[];
-void restore_game_option();
-void restore_game_option(void) {
+static void restore_game_option();
+static void restore_game_option(void) {
     CS_Option_Work[0x0] = game_option_buff[0];
     CS_Option_Work[0x1] = (s8) game_option_buff[1];
     CS_Option_Work[0x40] = (s8) game_option_buff[2];

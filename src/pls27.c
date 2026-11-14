@@ -8,7 +8,7 @@ void type01_move_00289AB0();
 void pls27_ers();
 void pls27_die();
 
-void pls27_move(PLW *wk);
+static void pls27_move(PLW *wk);
 s32 pls27_set();
 s32 pls27_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -28,7 +28,7 @@ s32 pls27_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pls27_jmp_tbl__44[])();
-void pls27_move(PLW *wk) {
+static void pls27_move(PLW *wk) {
     PLW *temp_a2;
     PLW *temp_a3;
     s8 temp_a1;

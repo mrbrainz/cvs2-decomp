@@ -38,7 +38,7 @@ void pls12_set(PLW *arg0, s32 arg1) {
     }
 }
 
-void pls12_move(PLW *wk);
+static void pls12_move(PLW *wk);
 void free_set_0027C770(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
 
@@ -55,7 +55,7 @@ void free_set_0027C770(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pls12_mvjmp_tbl__56[])();
-void pls12_move(PLW *wk) {
+static void pls12_move(PLW *wk) {
     s8 temp_a1;
     void *temp_a2;
     void *temp_a3;

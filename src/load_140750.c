@@ -41,8 +41,8 @@ extern s32 RAM_FREE_WORK_START;
 extern u8 model_work[];
 extern s8 stage_type;
 M2C_UNK AR_set_model();
-void load_tex_stage(void);
-void load_tex_stage(void) {
+static void load_tex_stage(void);
+static void load_tex_stage(void) {
     light_set_stage();
     Meltw((s32)((u8 *)RAM_FREE_WORK_START + 0x670000), RAM_FREE_WORK_START);
     poladrs_change((void *)((s32)((u8 *)RAM_FREE_WORK_START + 0x500000)), (void *) RAM_FREE_WORK_START);
@@ -59,8 +59,8 @@ extern s32 RAM_FREE_WORK_START;
 extern u8 model_work[];
 M2C_UNK AR_set_effect_model(u8 *, s32, s32, M2C_UNK);
 extern s32 RAM_COM_EFCT_START;
-void load_tex_effect();
-void load_tex_effect(void *arg0) {
+static void load_tex_effect();
+static void load_tex_effect(void *arg0) {
     light_set(0);
     Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
     poladrs_change((void *)(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0)), (void *) RAM_FREE_WORK_START);
@@ -80,8 +80,8 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm03);
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm04);
 
 extern s32 RAM_KEEP_WORK_START;
-void load_tex_dm05(void);
-void load_tex_dm05(void) {
+static void load_tex_dm05(void);
+static void load_tex_dm05(void) {
     light_set(0);
     AR_load_texture_memory(0x8B0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x10500));
     AR_set_material(model_work + 0x60, (s32)((u8 *)RAM_KEEP_WORK_START + 0x41440), 0x8B0);
@@ -90,16 +90,16 @@ void load_tex_dm05(void) {
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm06);
 
-void load_tex_dm07(void);
-void load_tex_dm07(void) {
+static void load_tex_dm07(void);
+static void load_tex_dm07(void) {
     light_set(0);
     AR_load_texture_memory(0x910, (s32)((u8 *)RAM_KEEP_WORK_START + 0x54DC0));
     AR_set_material(model_work + 0xC0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x56300), 0x910);
     AR_set_model(model_work + 0xC0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x56300));
 }
 
-void load_tex_dm18(void);
-void load_tex_dm18(void) {
+static void load_tex_dm18(void);
+static void load_tex_dm18(void) {
     light_set(0);
     AR_load_texture_memory(0x8D0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x43F80));
     AR_set_material(model_work + 0x80, (s32)((u8 *)RAM_KEEP_WORK_START + 0x484C0), 0x8D0);
@@ -110,11 +110,11 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm20);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm29);
 
-s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
+static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
 M2C_UNK load_plface_set();
 extern s8 dm30_tex_conv[8];
-void load_tex_dm30(void *arg0);
-void load_tex_dm30(void *arg0) {
+static void load_tex_dm30(void *arg0);
+static void load_tex_dm30(void *arg0) {
     s32 temp_s0;
     s32 var_v1;
     s32 var_v1_2;
@@ -139,8 +139,8 @@ void load_tex_dm30(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
 extern s8 dc13_tex_conv;
-void load_tex_dc13(void *arg0);
-void load_tex_dc13(void *arg0) {
+static void load_tex_dc13(void *arg0);
+static void load_tex_dc13(void *arg0) {
     s32 var_a0;
     s32 base;
     s32 offset;
@@ -158,13 +158,13 @@ void load_tex_dc13(void *arg0) {
 }
 
 extern s32 RAM_FREE_WORK_START;
-void load_arc_texture();
-void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
+static void load_arc_texture();
+static void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
     Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg1, s32 *, 4), RAM_FREE_WORK_START);
     load_nml_texture(arg0, arg1, arg2);
 }
 
-s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2) {
+static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2) {
     void *temp_s1;
 
     light_set(0);
@@ -198,22 +198,22 @@ s32 load_nml_sprite(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_plface_set);
 
-void load_modface_set(s32 arg0, s32 arg1);
-void load_modface_set(s32 arg0, s32 arg1) {
+static void load_modface_set(s32 arg0, s32 arg1);
+static void load_modface_set(s32 arg0, s32 arg1) {
     s32 *temp_v1 = (s32 *)RAM_FREE_WORK_START + 0x8D800;
 
     Meltw((s32)temp_v1 + temp_v1[arg1], arg0);
 }
 
-void load_selface_set(s32 arg0, s32 arg1);
-void load_selface_set(s32 arg0, s32 arg1) {
+static void load_selface_set(s32 arg0, s32 arg1);
+static void load_selface_set(s32 arg0, s32 arg1) {
     s32 temp_v1;
 
     temp_v1 = (s32)((u8 *)RAM_FREE_WORK_START + 0x2E9000);
     Meltw(temp_v1 + *(s32 *)(temp_v1 + (arg1 * 4)), arg0);
 }
 
-s32 end_face_reload(void);
+static s32 end_face_reload(void);
 M2C_UNK mod_face_reload(M2C_UNK);
 M2C_UNK pit_face_reload();
 M2C_UNK sel_face_reload(M2C_UNK);
@@ -262,7 +262,7 @@ s32 CommonTextureReloadA(s32, s32, s32);
 s32 plTIM2GetPaletteAddressFromImage(s32);
 s32 plTIM2GetPixelAddressFromImage(s32);
 extern s8 dm20_tex_conv[8];
-s32 end_face_reload(void) {
+static s32 end_face_reload(void) {
     s32 temp_s0;
     u32 temp_s0_2;
 

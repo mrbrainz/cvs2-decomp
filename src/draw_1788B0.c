@@ -3,9 +3,9 @@
 #include "m2c.h"
 
 void draw_ambience_set(float);
-void draw_stage();
-void draw_cockpit_front();
-void draw_cockpit_back();
+static void draw_stage();
+static void draw_cockpit_front();
+static void draw_cockpit_back();
 extern void draw_playe_name(void);
 extern void SerifuDraw(void);
 extern void draw_work_stack(void);
@@ -26,14 +26,14 @@ void draw_game(void) {
     flMeltTransUpdate(pl_mt + 0x14);
 }
 
-s32 draw_initialize(void) {
+static s32 draw_initialize(void) {
     draw_ambience_set(1.0f);
     draw_bilinear_set(1);
     return cpSetTrnslMode(4, 5);
 }
 
 M2C_UNK camera_set_on_cockpit_grid();
-M2C_UNK draw_initialize();
+static M2C_UNK draw_initialize();
 M2C_UNK draw_work_model(M2C_UNK);
 M2C_UNK flClear(M2C_UNK, M2C_UNK);
 void draw_here();
@@ -45,7 +45,7 @@ void draw_here(void) {
 }
 
 M2C_UNK camera_set_on_cockpit2_grid();
-M2C_UNK draw_initialize();
+static M2C_UNK draw_initialize();
 M2C_UNK draw_work_model(M2C_UNK);
 void draw_dm00();
 void draw_dm00(void) {
@@ -165,7 +165,7 @@ void draw_net_mode(void) {
 }
 
 M2C_UNK draw_reverse_screen();
-void draw_stage(void) {
+static void draw_stage(void) {
     s32 var_s0;
 
     if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
@@ -203,7 +203,7 @@ block_9:
 }
 
 M2C_UNK camera_set_on_gauge_grid();
-void draw_cockpit_front(void) {
+static void draw_cockpit_front(void) {
     if (Sys->unk_137[3] == 0) {
         if (Sys->unk_03B[0xE0] == 4) {
             if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
@@ -219,7 +219,7 @@ block_4:
 }
 
 M2C_UNK camera_set_on_gauge_grid();
-void draw_cockpit_back(void) {
+static void draw_cockpit_back(void) {
     if (Sys->unk_137[3] == 0) {
         if (Sys->unk_03B[0xE0] == 4) {
             if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {

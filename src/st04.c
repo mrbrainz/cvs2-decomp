@@ -33,8 +33,8 @@ struct stage_v3 { f32 x,y,z; };
 extern u8 model_work[];
 extern u8 st04_s026_ang[];
 extern u8 st04_s026_pos[];
-void st04_01_pull_sub(s32 arg0, s32 arg1);
-void st04_01_pull_sub(s32 arg0, s32 arg1) {
+static void st04_01_pull_sub(s32 arg0, s32 arg1);
+static void st04_01_pull_sub(s32 arg0, s32 arg1) {
     extern void stage_wk_move(void);
     void *temp_v0;
     void *temp_v1;
@@ -113,8 +113,8 @@ void st04_07_move(void *arg0) {
 
 extern u8 model_work[];
 extern s32 bus_wp;
-void st04_08_pull_sub2(s32 arg0);
-void st04_08_pull_sub2(s32 arg0) {
+static void st04_08_pull_sub2(s32 arg0);
+static void st04_08_pull_sub2(s32 arg0) {
     u8 i;
     void *temp_v0;
 

@@ -14,7 +14,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl16_ers();
 
-void pshl16_move();
+static void pshl16_move();
 s32 pshl16_set();
 s32 pshl16_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -41,8 +41,8 @@ s32 pshl16_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pshl16_move_jmp_tbl__44[])();
-void pshl16_move();
-void pshl16_move(void *arg0) {
+static void pshl16_move();
+static void pshl16_move(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
         Push_hitck();
         return;

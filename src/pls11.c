@@ -1,9 +1,9 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pls11_fr_1_pos_set(PLW *wk);
-void pls11_prio_set(PLW *wk);
-void pls11_fr_3_pos_set(PLW *wk);
+static void pls11_fr_1_pos_set(PLW *wk);
+static void pls11_prio_set(PLW *wk);
+static void pls11_fr_3_pos_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 void pls11_ers();
@@ -55,7 +55,7 @@ extern void (*pls11_fr_1_jmp_tbl__99[])();
 extern void (*pls11_fr_2_jmp_tbl__110[])();
 extern void (*pls11_fr_3_jmp_tbl__121[])();
 extern void (*yami_kasu11_jmp_tbl__132[])();
-void yami_kasu11_move(PLW *wk);
+static void yami_kasu11_move(PLW *wk);
 extern void (*pls11_jmp_tbl__141[])(PLW *);
 struct sample_vec3 { f32 x,y,z; };
 s32 yami_kasu11_set(void *arg0);
@@ -118,7 +118,7 @@ void efct_set_0027B660(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 
-void exp11_move(PLW *wk);
+static void exp11_move(PLW *wk);
 
 void exp_fr_set_0027B6F0(s32 arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
@@ -139,7 +139,7 @@ void exp_fr_set_0027B6F0(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 
-void exp11_move(PLW *wk);
+static void exp11_move(PLW *wk);
 
 void exp_bk_set_0027B790(s32 arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
@@ -247,7 +247,7 @@ void pls11_fr_3_move(PLW *wk) {
     }
 }
 
-void yami_kasu11_move(PLW *wk) {
+static void yami_kasu11_move(PLW *wk) {
     PLW *temp_s0;
     PLW *temp_s1;
 
@@ -269,7 +269,7 @@ void yami_kasu11_move(PLW *wk) {
 typedef struct {
     f32 x, y, z, w;
 } V4f_local;
-void exp11_move(PLW *wk) {
+static void exp11_move(PLW *wk) {
     PLW *temp_s0;
     PLW *temp_s1;
 
@@ -520,7 +520,7 @@ void pls11_ers(PLW *wk) {
 }
 
 extern s16 pls11_fr_1_pos_tbl[];
-void pls11_fr_1_pos_set(PLW *wk) {
+static void pls11_fr_1_pos_set(PLW *wk) {
     PLW *temp_s0;
     s32 temp_s2;
     s16 temp_s1;
@@ -554,7 +554,7 @@ void pls11_fr_1_pos_set(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void pls11_fr_3_pos_set(PLW *wk) {
+static void pls11_fr_3_pos_set(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
@@ -567,7 +567,7 @@ void pls11_fr_3_pos_set(PLW *wk) {
         wk->pos_y = wk->pos_y + fptosi(83.0f * temp_s0->unk_04C);
 }
 
-void pls11_prio_set(PLW *wk) {
+static void pls11_prio_set(PLW *wk) {
     PLW *temp_a2;
     u8 temp_a1;
 

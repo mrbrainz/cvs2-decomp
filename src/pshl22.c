@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pshl22_init_comn(void *arg0, void *arg1);
+static void pshl22_init_comn(void *arg0, void *arg1);
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -87,7 +87,7 @@ void pshl22_01_move(PLW *wk) {
     pshl22_01_jmp_tbl__81[wk->unk_004]();
 }
 
-void pshl22_char_set();
+static void pshl22_char_set();
 extern s32 fptosi(f32 x);
 void pshl22_01_int(PLW *wk);
 void pshl22_01_int(PLW *wk) {
@@ -356,14 +356,14 @@ void pshl22_00_ers(PLW *wk) {
     Push_hitck();
 }
 
-void pshl22_char_set(PLW *arg0, s32 arg1) {
+static void pshl22_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
 }
 
-void pshl22_init_comn(void *arg0, void *arg1) {
+static void pshl22_init_comn(void *arg0, void *arg1) {
     struct { s8 p[0x26]; s8 v; } *fa_arg0_26;
     struct { s8 p[0x27]; s8 v; } *fa_arg0_27;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;

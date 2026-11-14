@@ -30,8 +30,8 @@ INCLUDE_ASM("asm/nonmatchings/serifu", serifu_move_sub);
 
 INCLUDE_ASM("asm/nonmatchings/serifu", serifu_window);
 
-void serifu_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5);
-void serifu_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5) {
+static void serifu_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5);
+static void serifu_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5) {
     union {
         f32 f[12];
         s32 i[12];

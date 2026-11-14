@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 extern void (*ex_mode_move_jp__133[])();
-void ex_mode_move();
+static void ex_mode_move();
 #include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/ex", arrow_flash_move);
@@ -11,11 +11,11 @@ INCLUDE_ASM("asm/nonmatchings/ex", arrow_flash_move2);
 INCLUDE_ASM("asm/nonmatchings/ex", extra_option_move);
 
 extern s8 CS_Option_Work[];
-void restore_extra_option2(void);
+static void restore_extra_option2(void);
 extern s8 D_0046A699[];
 extern s8 extra_option_buff[];
-void restore_extra_option();
-void restore_extra_option(void) {
+static void restore_extra_option();
+static void restore_extra_option(void) {
     CS_Option_Work[0x44] = (s8) extra_option_buff[0];
     CS_Option_Work[0x45] = (s8) extra_option_buff[1];
     CS_Option_Work[0x46] = (s8) extra_option_buff[2];
@@ -32,7 +32,7 @@ void restore_extra_option(void) {
 extern M2C_UNK restore_ex_tbl;
 extern M2C_UNK restore_gg_tbl;
 extern M2C_UNK restore_gg_tbl2;
-void restore_extra_option2(void) {
+static void restore_extra_option2(void) {
     CS_Option_Work[0x46] = ((s8 *)&restore_ex_tbl)[CS_Option_Work[0x46]];
     CS_Option_Work[0x47] = ((s8 *)&restore_ex_tbl)[CS_Option_Work[0x47]];
     CS_Option_Work[0x44] = ((s8 *)&restore_gg_tbl)[CS_Option_Work[0x44]];
@@ -41,8 +41,8 @@ void restore_extra_option2(void) {
     CS_Option_Work[0x4b] = ((s8 *)&restore_gg_tbl2)[CS_Option_Work[0x4b]];
 }
 
-s32 exop_gurad_sub(s8 arg0);
-s32 exop_gurad_sub(s8 arg0) {
+static s32 exop_gurad_sub(s8 arg0);
+static s32 exop_gurad_sub(s8 arg0) {
     s32 uninit_v0;
     s64 temp_a0;
 
@@ -62,8 +62,8 @@ s32 exop_gurad_sub(s8 arg0) {
     return uninit_v0;
 }
 
-s32 exop_gc_sub(s8 arg0);
-s32 exop_gc_sub(s8 arg0) {
+static s32 exop_gc_sub(s8 arg0);
+static s32 exop_gc_sub(s8 arg0) {
     s32 uninit_v0;
     s64 temp_a0;
 
@@ -82,8 +82,8 @@ s32 exop_gc_sub(s8 arg0) {
     return uninit_v0;
 }
 
-s32 exop_gauge_sub(s8 arg0);
-s32 exop_gauge_sub(s8 arg0) {
+static s32 exop_gauge_sub(s8 arg0);
+static s32 exop_gauge_sub(s8 arg0) {
     s32 uninit_v0;
     s64 temp_a0;
 
@@ -102,7 +102,7 @@ s32 exop_gauge_sub(s8 arg0) {
     return uninit_v0;
 }
 
-void ex_mode_move(void *arg0) {
+static void ex_mode_move(void *arg0) {
     ex_mode_move_jp__133[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -256,8 +256,8 @@ INCLUDE_ASM("asm/nonmatchings/ex", ex_model_004);
 
 s64 fptodp(f32);
 s32 _dpfle(s64, s64);
-void ex_model_005_sub(PLW *arg0);
-void ex_model_005_sub(PLW *arg0) {
+static void ex_model_005_sub(PLW *arg0);
+static void ex_model_005_sub(PLW *arg0) {
     PLW *temp_s0;
 
     temp_s0 = arg0->owner;

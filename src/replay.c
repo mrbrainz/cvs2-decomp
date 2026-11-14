@@ -4,7 +4,7 @@
 typedef union { s8 a[0x1000]; struct { s8 p16_s8[0x16]; s8 f16_s8; }; struct { s8 p30_u16[0x30]; u16 f30_u16; }; struct { s8 p1F2_s8[0x1F2]; s8 f1F2_s8; }; struct { s8 p1F3_s8[0x1F3]; s8 f1F3_s8; }; } ReplayWork_W;
 extern ReplayWork_W ReplayWork;
 extern s16 Csw[];
-void Replay_common_init();
+static void Replay_common_init();
 void pl_screen_ck();
 void Start_demo_cut();
 void Replay_stop();
@@ -17,7 +17,7 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-s32 demo_cut_sub(s32 arg0);
+static s32 demo_cut_sub(s32 arg0);
 void Game_demo_cut();
 
 extern u8 Krnd0;
@@ -54,7 +54,7 @@ void Game_demo_cut(void) {
 
 INCLUDE_ASM("asm/nonmatchings/replay", Clear_demo_cut);
 
-s32 demo_cut_sub(s32 arg0) {
+static s32 demo_cut_sub(s32 arg0) {
     s32 var_v0 = 0;
     s8 temp_a2 = Sys->unk_03B[0xC8];
 
@@ -101,7 +101,7 @@ void Replay_stop(void) {
     Sys->unk_03B[0x12] = 0;
 }
 
-void Replay_common_init(void) {
+static void Replay_common_init(void) {
     Csw[0] = 0;
     Csw[10] = 0;
 }

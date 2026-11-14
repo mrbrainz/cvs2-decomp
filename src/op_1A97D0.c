@@ -1,21 +1,21 @@
 #include "common.h"
 #include "plw.h"
 extern void (*op_sound_move_jp__342[])();
-void op_sound_move();
+static void op_sound_move();
 #include "m2c.h"
 void op_sound_005();
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", sound_option_move);
 
-void op_sound_add(s8 arg0);
-void op_sound_add(s8 arg0) {
+static void op_sound_add(s8 arg0);
+static void op_sound_add(s8 arg0) {
     M2C_FIELD(Sys, s16 *, 0xA) += arg0;
     M2C_FIELD(Sys, s16 *, 0xA) = (s16) ((s32) (M2C_FIELD(Sys, s16 *, 0xA) + 0x23) % 35);
 }
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_enable_sub);
 
-void op_sound_move(void *arg0) {
+static void op_sound_move(void *arg0) {
     op_sound_move_jp__342[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -214,8 +214,8 @@ INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_set00);
 struct batch_v3 { f32 x,y,z; };
 extern u8 model_work[];
 extern u8 op_p3_tbl[];
-void sound_window_set(void);
-void sound_window_set(void) {
+static void sound_window_set(void);
+static void sound_window_set(void) {
     void *temp_v0;
     f32 *tbl;
     f32 *tbl2;

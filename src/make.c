@@ -3,7 +3,7 @@
 
 INCLUDE_ASM("asm/nonmatchings/make", make_bsmem);
 
-void *ins_bsmem(void *arg0, void *arg1) {
+static void *ins_bsmem(void *arg0, void *arg1) {
     void *var_v1;
     void *var_a2;
     s32 temp_a3;

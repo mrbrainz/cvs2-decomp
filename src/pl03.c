@@ -427,12 +427,12 @@ void pl03_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc03_ck();
-s32 com_cfb_ck(s32 arg0);
-s32 com_prv_ck(s32);
-s32 com_snc_ck(s32 arg0);
-s32 com_sp_sonic_ck(s32 arg0);
-s32 com_ssk_ck(PLW *arg0);
-s32 com_sss_ck(PLW *arg0);
+static s32 com_cfb_ck(s32 arg0);
+static s32 com_prv_ck(s32);
+static s32 com_snc_ck(s32 arg0);
+static s32 com_sp_sonic_ck(s32 arg0);
+static s32 com_ssk_ck(PLW *arg0);
+static s32 com_sss_ck(PLW *arg0);
 void pl03_special_ck();
 void pl03_special_ck(s32 arg0) {
     if ((com_sss_ck((PLW *) arg0) == 0) && (com_cfb_ck(arg0) == 0) && (com_sp_sonic_ck(arg0) == 0) && (com_ssk_ck((PLW *) arg0) == 0) && (com_snc_ck(arg0) == 0) && (com_prv_ck(arg0) == 0)) {
@@ -494,7 +494,7 @@ s32 cmd_gc03_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 com_sss_ck(PLW *arg0) {
+static s32 com_sss_ck(PLW *arg0) {
     s32 uninit_v0;
     s32 temp_s0;
 
@@ -513,7 +513,7 @@ s32 com_sss_ck(PLW *arg0) {
 }
 
 M2C_UNK chg_4646k_check(s32, s32);
-s32 com_cfb_ck(s32 arg0) {
+static s32 com_cfb_ck(s32 arg0) {
     s32 offset;
     u8 temp;
 
@@ -535,7 +535,7 @@ s32 com_cfb_ck(s32 arg0) {
 }
 
 s32 super3_ck(s32);
-s32 com_sp_sonic_ck(s32 arg0) {
+static s32 com_sp_sonic_ck(s32 arg0) {
     u8 temp_a1;
 
     if (chg_4646p_check(arg0, arg0 + 0x2E8) == 1) {
@@ -555,7 +555,7 @@ s32 com_sp_sonic_ck(s32 arg0) {
 
 extern s32 chg_28k_check(PLW *, void *);
 extern void pl_sp_kick(PLW *, void *);
-s32 com_ssk_ck(PLW *arg0) {
+static s32 com_ssk_ck(PLW *arg0) {
     void *temp_s0;
 
     temp_s0 = (void *) ((u8 *) arg0 + 0x2C0);
@@ -574,7 +574,7 @@ s32 com_ssk_ck(PLW *arg0) {
 
 extern s32 chg_46p_check();
 extern s32 pl_sp_punch(PLW *, s32 *);
-s32 com_snc_ck(s32 arg0)
+static s32 com_snc_ck(s32 arg0)
 {
     s32 *temp_s0 = (s32 *)(arg0 + 0x2C8);
 
@@ -593,7 +593,7 @@ s32 com_snc_ck(s32 arg0)
 }
 
 s32 cmd_start_check();
-s32 com_prv_ck(s32 arg0) {
+static s32 com_prv_ck(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);

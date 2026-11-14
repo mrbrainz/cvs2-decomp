@@ -1,12 +1,12 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-s32 dialing_proc(void);
+static s32 dialing_proc(void);
 void internet_connect_00();
 s32 AT_disp(s32);
-void avetcp_terminate();
+static void avetcp_terminate();
 s32 AT_init(s32);
-void avetcp_initialize();
+static void avetcp_initialize();
 
 typedef struct {
     s16 w;
@@ -79,11 +79,11 @@ s32 vSyncCallbackProc(void) {
     return 0;
 }
 
-void avetcp_initialize(void) {
+static void avetcp_initialize(void) {
     AT_init(0);
 }
 
-void avetcp_terminate(void) {
+static void avetcp_terminate(void) {
     AT_disp(0);
 }
 
@@ -236,7 +236,7 @@ block_15:;
 
 extern s32 (*dial_jmp_tbl__186[])(void);
 
-s32 dialing_proc(void) {
+static s32 dialing_proc(void) {
     return dial_jmp_tbl__186[(u8)COM_R_No_1]();
 }
 

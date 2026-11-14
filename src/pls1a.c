@@ -42,7 +42,7 @@ void pls1a_set(s32 arg0, s32 arg1) {
 
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
-s32 pls1a_move(void *arg0, s32 arg1);
+static s32 pls1a_move(void *arg0, s32 arg1);
 
 void free_set_0027FF30(s32 arg0, s32 arg1) {
     s32 temp_a1;
@@ -67,7 +67,7 @@ void free_set_0027FF30(s32 arg0, s32 arg1) {
 
 extern void (*pls1a_jmp_tbl1__64[])();
 extern void (*pls1a_jmp_tbl__63[])();
-s32 pls1a_move(void *arg0, s32 arg1) {
+static s32 pls1a_move(void *arg0, s32 arg1) {
     struct pos3 { f32 x, y, z; };
     s8 temp_a1;
     void *temp_a2;

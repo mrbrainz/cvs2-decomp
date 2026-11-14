@@ -17,7 +17,7 @@ void pls04_set(void *arg0, s32 arg1) {
     }
 }
 
-void pls04_move(u8 *self);
+static void pls04_move(u8 *self);
 void free_set_00275F70(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -35,7 +35,7 @@ void free_set_00275F70(void *arg0, s8 arg1) {
 }
 
 extern void *pls04_jmp_tbl__50[];
-void pls04_move(u8 *self)
+static void pls04_move(u8 *self)
 {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };

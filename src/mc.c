@@ -8,9 +8,9 @@ typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 extern s32 mc_vm_f;
-void vm_disp_ck();
+static void vm_disp_ck();
 extern void (*mc_card_move__1213[])();
-void mc_card_move();
+static void mc_card_move();
 #include "m2c.h"
 s32 auto_save0a();
 s32 auto_save09();
@@ -20,7 +20,7 @@ s32 auto_save04();
 s32 auto_save03();
 s32 auto_save02();
 
-void op_bgm_check();
+static void op_bgm_check();
 void memory_card_move_init();
 extern void cs_option_init_sub(void);
 extern int LoadBusyCheck(void);
@@ -193,8 +193,8 @@ menu_input:
     }
 }
 
-void memory_card00_sub();
-void memory_card00_sub(void) {
+static void memory_card00_sub();
+static void memory_card00_sub(void) {
     Palette_Init();
     Texture_Init();
     Work_init_all();
@@ -211,7 +211,7 @@ void memory_card00_sub(void) {
 
 extern s8 CS_Option_Work[];
 extern s8 bgm_work;
-void op_bgm_check(void) {
+static void op_bgm_check(void) {
     if (bgm_work != CS_Option_Work[0xb]) {
         if (CS_Option_Work[0xb] != 0) {
             CpSnd_stream_play(0x1D);
@@ -229,7 +229,7 @@ extern s8 mc_ng_f;
 extern s32 mc_r_no;
 extern s8 mc_yn_f;
 
-void to_vm_select(void) {
+static void to_vm_select(void) {
     M2C_FIELD(Sys, s16 *, 0x10) = 3;
     mc_yn_f = -1;
     mc_mes_no = 0;
@@ -242,8 +242,8 @@ void to_vm_select(void) {
 extern s8 mc_mes_no;
 extern s32 mc_r_no;
 extern s8 mc_yn_f;
-void no_vm_err_sub();
-void no_vm_err_sub(void) {
+static void no_vm_err_sub();
+static void no_vm_err_sub(void) {
     M2C_FIELD(Sys, s16 *, 0x10) = 6;
     mc_mes_no = 2;
     mc_yn_f = -1;
@@ -257,8 +257,8 @@ INCLUDE_ASM("asm/nonmatchings/mc", data_load_sub2);
 extern s8 mc_w[8];
 M2C_UNK data_load_sub(s8, s32);
 M2C_UNK data_load_sub2(s8, s32);
-void mc_loading_sub(void);
-void mc_loading_sub(void) {
+static void mc_loading_sub(void);
+static void mc_loading_sub(void) {
     s32 temp_a1;
     s8 port;
 
@@ -285,8 +285,8 @@ INCLUDE_ASM("asm/nonmatchings/mc", data_save_sub2);
 
 M2C_UNK data_save_sub(s8, s32);
 M2C_UNK data_save_sub2(s8, s32);
-void mc_saving_sub(void);
-void mc_saving_sub(void) {
+static void mc_saving_sub(void);
+static void mc_saving_sub(void) {
     s32 temp_a1;
     s8 port;
 
@@ -310,8 +310,8 @@ void mc_saving_sub(void) {
 extern s32 vms_routine;
 s32 Vms_check_unit();
 extern s32 mc_ctr;
-void vm_port_ck();
-void vm_port_ck(void) {
+static void vm_port_ck();
+static void vm_port_ck(void) {
     s32 temp_v0;
     s32 temp_v1;
 
@@ -339,13 +339,13 @@ void vm_port_ck(void) {
 
 INCLUDE_ASM("asm/nonmatchings/mc", vm_port_ck2);
 
-void vm_disp_ck(void *arg0) {
+static void vm_disp_ck(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = (s8) (!(mc_vm_f & (1 << M2C_FIELD(arg0, u8 *, 0x21))) ? 0 : 1);
 }
 
 extern s8 mc_w[8];
-s32 vm_ok_ck();
-s32 vm_ok_ck(void) {
+static s32 vm_ok_ck();
+static s32 vm_ok_ck(void) {
     return !(mc_vm_f & (1 << mc_w[1])) ? 0 : 1;
 }
 
@@ -381,7 +381,7 @@ void netfile_save_sub(s32 unused, s8 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_common);
 
-void mc_card_move(void *arg0) {
+static void mc_card_move(void *arg0) {
     mc_card_move__1213[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
@@ -448,8 +448,8 @@ typedef struct { f32 a,b,c,d; } MCColor;
 extern MCColor op_argb_tbl[];
 extern s8 mc_as_f;
 void op_item_flash_sub();
-void mc_card_move_0004_sub(void *arg0);
-void mc_card_move_0004_sub(void *arg0) {
+static void mc_card_move_0004_sub(void *arg0);
+static void mc_card_move_0004_sub(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x21) == M2C_FIELD(Sys, s16 *, 0xc)) {
         if (M2C_FIELD(arg0, s8 *, 0x22) == mc_as_f) {
             op_item_flash_sub(arg0);
@@ -510,8 +510,8 @@ INCLUDE_ASM("asm/nonmatchings/mc", mc_card_set00);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_set01);
 
-void mc_card_yn_set(s8 arg0);
-void mc_card_yn_set(s8 arg0) {
+static void mc_card_yn_set(s8 arg0);
+static void mc_card_yn_set(s8 arg0) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 3, 0));

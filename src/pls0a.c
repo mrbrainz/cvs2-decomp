@@ -6,7 +6,7 @@ void pls0a_die();
 s32 Push_work();
 void pls0a_ers();
 
-void pls0a_move(void *arg0);
+static void pls0a_move(void *arg0);
 s32 pls0a_set();
 s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -26,7 +26,7 @@ s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pls0a_jmp_tbl__44[])();
-void pls0a_move(void *arg0) {
+static void pls0a_move(void *arg0) {
     s8 temp_a1;
     void *temp_a2;
     void *temp_v1;

@@ -4,7 +4,7 @@
 void type01_mov_002ACA00(void *arg0);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
-void pshl1e_die();
+static void pshl1e_die();
 extern void (*type00_jmp_tbl__58[])();
 void type00_move_002AC650();
 void type04_die();
@@ -20,7 +20,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl1e_ers();
 
-void pshl1e_move();
+static void pshl1e_move();
 void pshl1e_set(void *arg0, s8 arg1, s8 arg2);
 void pshl1e_set(void *arg0, s8 arg1, s8 arg2) {
     void *temp_s0;
@@ -49,7 +49,7 @@ void pshl1e_set(void *arg0, s8 arg1, s8 arg2) {
     M2C_FIELD(temp_s0, void **, 0x3AC) = temp_v0;
 }
 
-void pshl1e_move();
+static void pshl1e_move();
 void pshl1e_set2(void *arg0, s8 arg1, s8 arg2);
 void pshl1e_set2(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
@@ -77,8 +77,8 @@ void pshl1e_set2(void *arg0, s8 arg1, s8 arg2) {
 }
 
 extern void (*pshl1e_jmp_tbl__50[])();
-void pshl1e_move();
-void pshl1e_move(PLW *wk) {
+static void pshl1e_move();
+static void pshl1e_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;
@@ -557,7 +557,7 @@ void type04_die(PLW *wk) {
     pshl1e_die(wk);
 }
 
-void pshl1e_die(PLW *wk) {
+static void pshl1e_die(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;

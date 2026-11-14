@@ -125,7 +125,7 @@ u8 herecome_open(void);
 u8 herecome_open(void) { return ((u8 *)dcon_free_w)[9]; }
 
 extern s8 FONT_MOVE_END;
-void cm_1line_font(s32);
+static void cm_1line_font(s32);
 extern u8 cm_1line_icon[];
 extern u8 cm_1line_kabe[];
 void disp_1line_set();
@@ -144,7 +144,7 @@ extern s32 NET_PUB_PTR;
 extern u8 PUB_CURRENT_NO;
 extern u8 PUB_DATA_OK;
 
-void cm_1line_font(s32 a0) {
+static void cm_1line_font(s32 a0) {
     u8 temp_a1;
 
     if (PUB_DATA_OK != 0) {
@@ -168,8 +168,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", font_disp_type1);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_icon);
 
-s32 icon_disp_type1(void *arg0);
-s32 icon_disp_type1(void *arg0) {
+static s32 icon_disp_type1(void *arg0);
+static s32 icon_disp_type1(void *arg0) {
     s16 temp_v0;
     s8 temp_v1;
 
@@ -197,8 +197,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_kabe);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv00);
 
-void tk_mmenu_mv02();
-void tk_mmenu_mv02(void *arg0) {
+static void tk_mmenu_mv02();
+static void tk_mmenu_mv02(void *arg0) {
     void *temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, void **, 0x14);
@@ -255,8 +255,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog2);
 
 void *tk_eff_set2(M2C_UNK, M2C_UNK *);
 extern u8 tk_dialog_mv04[];
-void nwSetEff_ConnectChar(u8 arg0);
-void nwSetEff_ConnectChar(u8 arg0) {
+static void nwSetEff_ConnectChar(u8 arg0);
+static void nwSetEff_ConnectChar(u8 arg0) {
     void *var_v0;
 
     if (arg0 == 0x18) {

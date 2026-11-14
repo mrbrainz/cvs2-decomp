@@ -1,13 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void efct09_char_set(PLW *wk);
+static void efct09_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 void efct09_ers();
 void efct09_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct09_move(PLW *wk);
+static void efct09_move(PLW *wk);
 s32 efct09_set();
 s32 efct09_set(void *arg0) {
     PLW *temp_v0;
@@ -26,7 +26,7 @@ s32 efct09_set(void *arg0) {
 
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*efct09_jmp_tbl__44[])();
-void efct09_move(PLW *wk) {
+static void efct09_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -87,7 +87,7 @@ void efct09_ers(PLW *wk) {
 
 extern void ef_char_move(PLW *);
 extern void ef_char_set(PLW *, u8 *, s32);
-void efct09_char_set(PLW *wk) {
+static void efct09_char_set(PLW *wk) {
     PLW *temp_t0;
     u8 *temp_a1;
     u8 *temp_a2;

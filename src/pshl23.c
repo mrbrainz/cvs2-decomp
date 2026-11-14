@@ -14,8 +14,8 @@ void pshl23_ers();
 INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_set);
 
 extern void (*pshl23_jmp_tbl__53[])();
-void pshl23_move();
-void pshl23_move(PLW *wk) {
+static void pshl23_move();
+static void pshl23_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

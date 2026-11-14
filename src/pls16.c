@@ -9,7 +9,7 @@ void pls16_die();
 s32 Push_work();
 void pls16_ers();
 
-void pls16_move(PLW *wk);
+static void pls16_move(PLW *wk);
 s32 pls16_set();
 s32 pls16_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -29,7 +29,7 @@ s32 pls16_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pls16_jmp_tbl__44[])();
-void pls16_move(PLW *wk) {
+static void pls16_move(PLW *wk) {
     s8 temp_a1;
     void *temp_a2;
     void *temp_a3;

@@ -36,8 +36,8 @@ INCLUDE_ASM("asm/nonmatchings/plmatinit", plTIM2GetPaletteAddressFromImage);
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", CheckTIM2FileHeader);
 
-u32 InputTim2AlignRegulation(u8 *arg0, u32 arg1);
-u32 InputTim2AlignRegulation(u8 *arg0, u32 arg1) {
+static u32 InputTim2AlignRegulation(u8 *arg0, u32 arg1);
+static u32 InputTim2AlignRegulation(u8 *arg0, u32 arg1) {
 #pragma divbyzerocheck on
     u32 n;
 

@@ -108,8 +108,8 @@ extern s8 CS_PadInfo[];
 extern u16 Psw[];
 M2C_UNK mlPADGetALL();
 extern u8 *flpad_adr;
-void CS_IORead(s32 arg0);
-void CS_IORead(s32 arg0) {
+static void CS_IORead(s32 arg0);
+static void CS_IORead(s32 arg0) {
     s32 temp_v0;
     u16 *var_s0;
     u16 var_v1;
@@ -210,7 +210,7 @@ void CS_key_repeat(void *arg0) {
 
 extern s32 acr_timer;
 extern s32 SystemSleep;
-void CS_IORead(s32 arg0);
+static void CS_IORead(s32 arg0);
 M2C_UNK flPS2SetDispalyXY(s32, s32);
 s32 fptosi(f32);
 extern s32 OverIntFlag;

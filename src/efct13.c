@@ -7,7 +7,7 @@ s32 Push_work();
 void efct13_ers();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct13_main(PLW *wk);
+static void efct13_main(PLW *wk);
 s32 efct13_set();
 s32 efct13_set(void *arg0) {
     PLW *temp_v0;
@@ -27,7 +27,7 @@ s32 efct13_set(void *arg0) {
 
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*efct13_jmp_tbl__44[])();
-void efct13_main(PLW *wk) {
+static void efct13_main(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;

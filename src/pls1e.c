@@ -7,7 +7,7 @@ void pls1e_die();
 s32 Push_work();
 void pls1e_ers();
 
-void pls1e_move();
+static void pls1e_move();
 s32 pls1e_set();
 s32 pls1e_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -28,8 +28,8 @@ s32 pls1e_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pls1e_jmp_tbl__44[])();
-void pls1e_move();
-void pls1e_move(PLW *wk) {
+static void pls1e_move();
+static void pls1e_move(PLW *wk) {
     if (wk->unk_001 != wk->owner->unk_001) {
         Push_work();
         return;

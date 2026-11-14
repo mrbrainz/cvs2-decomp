@@ -4,8 +4,8 @@
 s32 Push_hitck();
 void pshl00_00_ers();
 
-void pshl00_01_move();
-void pshl00_00_move();
+static void pshl00_01_move();
+static void pshl00_00_move();
 s32 pshl00_set();
 s32 pshl00_set(PLW *arg0, s32 arg1) {
     void (*var_v1)();
@@ -35,8 +35,8 @@ s32 pshl00_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pshl00_00_jmp_tbl__47[])();
-void pshl00_00_move();
-void pshl00_00_move(PLW *wk) {
+static void pshl00_00_move();
+static void pshl00_00_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;
@@ -45,8 +45,8 @@ void pshl00_00_move(PLW *wk) {
 }
 
 extern void (*pshl00_01_jmp_tbl__55[])();
-void pshl00_01_move();
-void pshl00_01_move(PLW *wk) {
+static void pshl00_01_move();
+static void pshl00_01_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;

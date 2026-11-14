@@ -72,7 +72,7 @@ void dm09_00_0002(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0003);
 
-void dt_etc_set(s32 a0, u8 a1);
+static void dt_etc_set(s32 a0, u8 a1);
 void dm09_00_0004(PLW *wk);
 void dm09_00_0004(PLW *wk) {
     s8 temp_v1;
@@ -227,8 +227,8 @@ void dm09_round_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_common_set);
 
-void round_etc_set();
-void round_etc_set(void *arg0, s32 arg1) {
+static void round_etc_set();
+static void round_etc_set(void *arg0, s32 arg1) {
     round_etc_set_sub(arg0, (arg1 & 0xFF) + 0xA);
     if (arg1 == 0) {
         round_etc_set_sub(arg0, Sys->unk_03B[0xC6] + 1);
@@ -289,7 +289,7 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dt_cube_set);
 
 void dt_etc_set_sub(s32, s32);
-void dt_etc_set(s32 a0, u8 a1) {
+static void dt_etc_set(s32 a0, u8 a1) {
     dt_etc_set_sub(a0, a1 + 0x12);
 }
 

@@ -6,7 +6,7 @@ void efct18_ers();
 void efct18_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct18_move(void *arg0);
+static void efct18_move(void *arg0);
 s32 efct18_set();
 s32 efct18_set(void *arg0) {
     PLW *temp_v0;
@@ -25,7 +25,7 @@ s32 efct18_set(void *arg0) {
 
 extern void *efct18_jmp_tbl__44[];
 extern s32 special_req_ck(void *);
-void efct18_move(void *arg0) {
+static void efct18_move(void *arg0) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     void *a1;
@@ -44,7 +44,7 @@ void efct18_move(void *arg0) {
     }
 }
 
-void efct18_char_set(PLW *wk);
+static void efct18_char_set(PLW *wk);
 void efct18_int(PLW *wk);
 void efct18_int(PLW *wk) {
     PLW *temp_s0;
@@ -90,7 +90,7 @@ void efct18_ers(PLW *wk) {
     Push_work();
 }
 
-void efct18_char_set(PLW *wk) {
+static void efct18_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;

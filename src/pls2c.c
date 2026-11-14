@@ -8,7 +8,7 @@ void type00_move_0028E5D0();
 void pls2c_ers();
 void pls2c_die();
 
-void pls2c_move(PLW *wk);
+static void pls2c_move(PLW *wk);
 
 s32 pls2c_set(PLW *arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
@@ -33,8 +33,8 @@ s32 pls2c_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pls2c_jmp_tbl__44[])();
-void pls2c_move(PLW *wk);
-void pls2c_move(PLW *wk) {
+static void pls2c_move(PLW *wk);
+static void pls2c_move(PLW *wk) {
     s8 temp_a1;
     PLW *temp_a2;
     PLW *temp_v1;
@@ -55,7 +55,7 @@ void type00_move_0028E5D0(PLW *wk) {
     pls2c_ty00_tbl__54[wk->unk_004]();
 }
 
-void pls2c_char_set();
+static void pls2c_char_set();
 void type00_int_0028E5F0(PLW *wk);
 void type00_int_0028E5F0(PLW *wk) {
     PLW *temp_s0;
@@ -259,7 +259,7 @@ void pls2c_ers(PLW *wk) {
     Push_work();
 }
 
-void pls2c_char_set(PLW *arg0, s32 arg1) {
+static void pls2c_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;

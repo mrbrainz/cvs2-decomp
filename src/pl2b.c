@@ -491,9 +491,9 @@ void pl2b_jatck_set(PLW *wk) {
 
 s32 cmd_gc2b_ck();
 s32 cmd_hadou_ck_00254090(s32 arg0);
-s32 cmd_nise_ck(s32 arg0);
+static s32 cmd_nise_ck(s32 arg0);
 s32 cmd_provoke_ck_00254260(s32);
-s32 cmd_retu_ck(s32 arg0);
+static s32 cmd_retu_ck(s32 arg0);
 s32 cmd_sp_hadou_ck_00253F60(s32 arg0);
 s32 cmd_sp_senpu_ck_00253ED0(s32 arg0);
 s32 cmd_syoryu_ck_00254000(s32 arg0);
@@ -574,7 +574,7 @@ s32 cmd_hadou_ck_00254090(s32 arg0) {
     return 0;
 }
 
-s32 cmd_retu_ck(s32 arg0) {
+static s32 cmd_retu_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -590,7 +590,7 @@ s32 cmd_retu_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_nise_ck(s32 arg0) {
+static s32 cmd_nise_ck(s32 arg0) {
     s32 uninit_v0;
     s32 temp_s0;
 

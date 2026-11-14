@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
+static void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
 void ef_guard_set(PLW *wk);
 void ef_guard_set(PLW *wk) {
     s16 temp_s0;
@@ -27,9 +27,9 @@ void ef_gcrush_set(PLW *wk) {
 }
 
 extern u8 model_work[];
-void ef_guard_move(void *arg0);
+static void ef_guard_move(void *arg0);
 extern u8 set03_mdl_tbl[6];
-void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
+static void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 3, 0));
@@ -65,7 +65,7 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", motion_move);
 
 M2C_UNK ef_guard_move0();
 M2C_UNK ef_guard_move3();
-void ef_guard_move(void *arg0) {
+static void ef_guard_move(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0x20);
@@ -90,8 +90,8 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_move0);
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_move3);
 
 extern u8 model_work[];
-void set03_char_set();
-void set03_char_set(void *arg0, void *arg1) {
+static void set03_char_set();
+static void set03_char_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, void **, 0xB8) = arg1;
     M2C_FIELD(arg0, s8 *, 0x90) = (s8) M2C_FIELD(arg1, s8 *, 0);
     M2C_FIELD(arg0, s8 *, 0x91) = (s8) M2C_FIELD(arg1, s8 *, 1);

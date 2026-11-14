@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 extern void (*dc13_jmp_tbl__338[])();
-void dc13_mv();
+static void dc13_mv();
 #include "m2c.h"
 void dc13_mv00();
 
@@ -104,7 +104,7 @@ INCLUDE_ASM("asm/nonmatchings/svm", Dc13_model_set);
 
 INCLUDE_ASM("asm/nonmatchings/svm", Dc13_result_set);
 
-void dc13_mv(void *arg0) {
+static void dc13_mv(void *arg0) {
     dc13_jmp_tbl__338[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 

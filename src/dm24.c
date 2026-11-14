@@ -4,7 +4,7 @@
 extern struct { s16 timer; s8 fade; s8 voice; } dm24_time_tbl[];
 void dm24_work_mov00();
 s32 Push_work();
-void dm24_work_die();
+static void dm24_work_die();
 
 void draw_dm23();
 s32 CheckDemoCut(M2C_UNK);
@@ -25,7 +25,7 @@ s32 Dm24_set(void) {
     return 0;
 }
 
-void dm24_mes_init();
+static void dm24_mes_init();
 void dm24_init(PLW *wk);
 void dm24_init(PLW *wk) {
     if (M2C_FIELD(Sys, s8 *, 0x177) != 0) {
@@ -57,7 +57,7 @@ void dm24_init(PLW *wk) {
     M2C_FIELD(Sys, s16 *, 0x14) = (s16) dm24_time_tbl[M2C_FIELD(Sys, s16 *, 0xE)].timer;
 }
 
-void dm24_work_set(void);
+static void dm24_work_set(void);
 
 void dm24_wait();
 void dm24_wait(void) {
@@ -134,7 +134,7 @@ void dm24_exit(PLW *wk) {
 }
 
 extern u8 dm24_mes_tbl[];
-void dm24_mes_init(PLW *wk) {
+static void dm24_mes_init(PLW *wk) {
     M2C_FIELD(Sys, s16 *, 0x12) = 0;
     M2C_FIELD(Sys, s16 *, 0x10) = (s16) (((s32 *)dm24_mes_tbl)[M2C_FIELD(Sys, s16 *, 0x12)]);
     nfInit(0);
@@ -142,10 +142,10 @@ void dm24_mes_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_mes_move);
 
-void dm24_work_move();
+static void dm24_work_move();
 extern s8 dm24_set_tbl[];
 
-void dm24_work_set(void) {
+static void dm24_work_set(void) {
     PLW *temp_v0;
     s32 var_s0;
     s8 *var_s1;
@@ -169,8 +169,8 @@ loop_1:
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_ini);
 
 extern void (*dm24_work_move_jp__140[])();
-void dm24_work_move();
-void dm24_work_move(PLW *wk) {
+static void dm24_work_move();
+static void dm24_work_move(PLW *wk) {
     dm24_work_mov(wk);
     dm24_work_move_jp__140[wk->unk_020](wk);
 }
@@ -193,15 +193,15 @@ INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov06);
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov);
 
-void dm24_work_die(PLW *wk) {
+static void dm24_work_die(PLW *wk) {
     Push_work();
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_calc);
 
-f32 dm24_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
-void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static f32 dm24_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+static void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec3 { f32 x, y, z; } pos;
 
     pos.x = dm24_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
@@ -210,8 +210,8 @@ void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     *(struct vec3 *)arg0 = pos;
 }
 
-void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec4 { f32 x, y, z, w; } pos;
     pos.x = dm24_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
     pos.y = dm24_calc_point(M2C_FIELD(arg1, f32 *, 4), M2C_FIELD(arg2, f32 *, 4), arg3, arg4);
@@ -220,6 +220,6 @@ void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     *(struct vec4 *)arg0 = pos;
 }
 
-f32 dm24_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
+static f32 dm24_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
     return arg0 + ((f32) arg3 * ((arg1 - arg0) / (f32) arg2));
 }

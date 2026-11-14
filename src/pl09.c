@@ -327,16 +327,16 @@ void pl09_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_canon_ck();
+static s32 cmd_canon_ck();
 s32 cmd_gc09_ck();
-s32 cmd_gcanon_ck(s32 arg0);
-s32 cmd_geno_ck(s32 arg0);
+static s32 cmd_gcanon_ck(s32 arg0);
+static s32 cmd_geno_ck(s32 arg0);
 s32 cmd_gshot_ck(s32 arg0);
-s32 cmd_knee_ck(s32 arg0);
+static s32 cmd_knee_ck(s32 arg0);
 s32 cmd_provoke_ck_001E0190(s32);
-s32 cmd_raid_ck(s32 arg0);
-s32 cmd_shot_ck(s32 arg0);
-s32 cmd_upper_ck(s32 arg0);
+static s32 cmd_raid_ck(s32 arg0);
+static s32 cmd_shot_ck(s32 arg0);
+static s32 cmd_upper_ck(s32 arg0);
 void pl09_special_ck();
 void pl09_special_ck(s32 arg0) {
     if ((cmd_canon_ck() == 0) && (cmd_geno_ck(arg0) == 0) && (cmd_gcanon_ck(arg0) == 0) && (cmd_raid_ck(arg0) == 0) && (cmd_upper_ck(arg0) == 0) && (cmd_knee_ck(arg0) == 0) && (cmd_shot_ck(arg0) == 0) && (cmd_gshot_ck(arg0) == 0) && (cmd_provoke_ck_001E0190(arg0) == 0)) {
@@ -363,7 +363,7 @@ s32 cmd_gc09_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_canon_ck(PLW *arg0) {
+static s32 cmd_canon_ck(PLW *arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) ((u8 *)arg0 + 0x2F8);
@@ -381,7 +381,7 @@ s32 cmd_canon_ck(PLW *arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_raid_ck(s32 arg0) {
+static s32 cmd_raid_ck(s32 arg0) {
     s32 temp;
 
     temp = arg0 + 0x2F0;
@@ -397,7 +397,7 @@ s32 cmd_raid_ck(s32 arg0) {
 }
 
 M2C_UNK cmd_236236k_check(s32, s32);
-s32 cmd_geno_ck(s32 arg0) {
+static s32 cmd_geno_ck(s32 arg0) {
     s32 temp_s0;
     s32 check_result;
 
@@ -416,7 +416,7 @@ s32 cmd_geno_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_gcanon_ck(s32 arg0) {
+static s32 cmd_gcanon_ck(s32 arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *) (arg0 + 0x300);
@@ -433,7 +433,7 @@ s32 cmd_gcanon_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_upper_ck(s32 arg0) {
+static s32 cmd_upper_ck(s32 arg0) {
     s32 temp_s0 = (s32) (PLW *) arg0 + 0x2C0;
 
     if (cmd_623p_check(((PLW *) arg0), temp_s0) == 1) {
@@ -449,7 +449,7 @@ s32 cmd_upper_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_knee_ck(s32 arg0) {
+static s32 cmd_knee_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -465,7 +465,7 @@ s32 cmd_knee_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_shot_ck(s32 arg0) {
+static s32 cmd_shot_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);
@@ -565,8 +565,8 @@ void em09_special(PLW *wk) {
 
 s32 land_pos_ck(s32);
 M2C_UNK pl_rate_add();
-s32 pl09_jump_sub();
-s32 pl09_jump_sub(s32 arg0) {
+static s32 pl09_jump_sub();
+static s32 pl09_jump_sub(s32 arg0) {
     pl_rate_add();
     return land_pos_ck(arg0) == 1;
 }

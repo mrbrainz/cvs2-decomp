@@ -29,7 +29,7 @@ void pls2b_set(PLW *arg0, s32 arg1) {
 }
 
 
-void pls2b_move(PLW *wk);
+static void pls2b_move(PLW *wk);
 
 void free_set_0028DD70(void *arg0, s8 arg1) {
     void *temp_v0;
@@ -48,7 +48,7 @@ void free_set_0028DD70(void *arg0, s8 arg1) {
 }
 
 extern void (*pls2b_mvjmp_tbl__52[])();
-void pls2b_move(PLW *wk) {
+static void pls2b_move(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;

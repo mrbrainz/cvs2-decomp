@@ -1,10 +1,10 @@
 #include "common.h"
 #include "plw.h"
-void to_over_sub();
-void to_continue_sub();
+static void to_over_sub();
+static void to_continue_sub();
 extern void (*pl_move_jmp__149[])();
 void pl_move();
-void ne_flash_reset();
+static void ne_flash_reset();
 #include "m2c.h"
 void pl_move00();
 
@@ -53,7 +53,7 @@ void ret_lobby_init(PLW *wk) {
     }
 }
 
-void pl_over_main();
+static void pl_over_main();
 void PlOverMove();
 void PlOverMove(PLW *wk) {
     Sys->unk_03B[0xD0] = 0;
@@ -64,8 +64,8 @@ void PlOverMove(PLW *wk) {
 }
 
 extern void (*pl_over_jmp__102[])();
-void pl_over_main();
-void pl_over_main(PLW *wk) {
+static void pl_over_main();
+static void pl_over_main(PLW *wk) {
     pl_over_jmp__102[wk->unk_4B3[0x19]]();
 }
 
@@ -114,8 +114,8 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv);
 void pl_entry_mv02();
 extern u16 Psw[];
 extern void CpSnd_cm_sd_Req();
-s32 name_time_limit(PLW *wk);
-s32 name_time_limit(PLW *wk) {
+static s32 name_time_limit(PLW *wk);
+static s32 name_time_limit(PLW *wk) {
     s32 var_a0;
     u8 *base = (u8 *)wk;
 
@@ -138,8 +138,8 @@ s32 name_time_limit(PLW *wk) {
     return 0;
 }
 
-void ne_flash_sub();
-void ne_flash_sub(PLW *wk) {
+static void ne_flash_sub();
+static void ne_flash_sub(PLW *wk) {
 
     M2C_FIELD(wk, s16 *, 0x4D6) = (s16) (M2C_FIELD(wk, s16 *, 0x4D6) - 1);
     if (M2C_FIELD(wk, s16 *, 0x4D6) <= 0) {
@@ -156,15 +156,15 @@ void ne_flash_sub(PLW *wk) {
     }
 }
 
-void ne_flash_reset(PLW *wk) {
+static void ne_flash_reset(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0x4D6) = 0x28;
     wk->unk_4B3[0x1C] = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ne_to_end);
 
-void rename_sub();
-void rename_sub(PLW *wk) {
+static void rename_sub();
+static void rename_sub(PLW *wk) {
     s8 var_v1;
 
     if (Rnd() & 1) {
@@ -183,8 +183,8 @@ void rename_sub(PLW *wk) {
 }
 
 extern u8 slang_rename_tbl[];
-void rename_sub2(void *arg0, s8 arg1);
-void rename_sub2(void *arg0, s8 arg1) {
+static void rename_sub2(void *arg0, s8 arg1);
+static void rename_sub2(void *arg0, s8 arg1) {
     s8 i = 0;
     s32 pos;
     s8 *p = (s8 *)slang_rename_tbl + arg1 * 3;
@@ -244,8 +244,8 @@ void pl_over(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_game_init);
 
-void to_continue_init();
-void to_continue_init(PLW *wk) {
+static void to_continue_init();
+static void to_continue_init(PLW *wk) {
     s8 temp_v0;
 
     temp_v0 = wk->unk_4B3[0x26] + 1;
@@ -260,8 +260,8 @@ void to_continue_init(PLW *wk) {
     cont_nando();
 }
 
-void to_attend_sub();
-void to_attend_sub(PLW *wk) {
+static void to_attend_sub();
+static void to_attend_sub(PLW *wk) {
     Sys->unk_000[0x2C] |= wk->unk_4B3[0x25];
     Sys->unk_03B[0xC9] |= wk->unk_4B3[0x25];
     Sys->unk_03B[0xCF] = 1;
@@ -271,14 +271,14 @@ void to_attend_sub(PLW *wk) {
     wk->unk_4B3[0x1A] = 0;
 }
 
-void to_continue_sub(PLW *wk) {
+static void to_continue_sub(PLW *wk) {
     wk->unk_4B3[0x19] = 2;
     wk->unk_4B3[0x1A] = 0;
     M2C_FIELD(wk, s16 *, 0x4D0) = 0xA;
     M2C_FIELD(wk, s16 *, 0x4D2) = 0x50;
 }
 
-void to_over_sub(PLW *wk) {
+static void to_over_sub(PLW *wk) {
     wk->unk_4B3[0x19] = 3;
     wk->unk_4B3[0x1A] = 0;
     wk->unk_4B3[0x26] = 0;

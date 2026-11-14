@@ -362,14 +362,14 @@ void pl04_sit_k00(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_jatck_set);
 
 s32 cmd_gc04_ck();
-s32 com_aerial(s32 arg0);
-s32 com_atmic(s32 arg0);
-s32 com_f_atmic(PLW *arg0);
-s32 com_flat(s32 arg0);
+static s32 com_aerial(s32 arg0);
+static s32 com_atmic(s32 arg0);
+static s32 com_f_atmic(PLW *arg0);
+static s32 com_flat(s32 arg0);
 s32 com_provoke_001CE870(s32);
-s32 com_qrally(s32);
-s32 com_rally(s32);
-s32 com_screw(s32 arg0);
+static s32 com_qrally(s32);
+static s32 com_rally(s32);
+static s32 com_screw(s32 arg0);
 void pl04_special_ck();
 void pl04_special_ck(s32 arg0) {
     if ((com_f_atmic((PLW *) arg0) == 0) && (com_aerial(arg0) == 0) && (com_atmic(arg0) == 0) && (com_screw(arg0) == 0) && (com_flat(arg0) == 0) && (com_rally(arg0) == 0) && (com_qrally(arg0) == 0) && (com_provoke_001CE870(arg0) == 0)) {
@@ -396,7 +396,7 @@ s32 cmd_gc04_ck(s32 arg0) {
     return 0;
 }
 
-s32 com_f_atmic(PLW *arg0) {
+static s32 com_f_atmic(PLW *arg0) {
     s8 *temp_s0;
     s32 v0;
 
@@ -415,7 +415,7 @@ s32 com_f_atmic(PLW *arg0) {
     return 0;
 }
 
-s32 com_atmic(s32 arg0) {
+static s32 com_atmic(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F8;
@@ -431,7 +431,7 @@ s32 com_atmic(s32 arg0) {
     return 0;
 }
 
-s32 com_screw(s32 arg0) {
+static s32 com_screw(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);
@@ -448,7 +448,7 @@ s32 com_screw(s32 arg0) {
     return 0;
 }
 
-s32 com_flat(s32 arg0) {
+static s32 com_flat(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2D0;
@@ -464,7 +464,7 @@ s32 com_flat(s32 arg0) {
     return 0;
 }
 
-s32 com_rally(s32 arg0) {
+static s32 com_rally(s32 arg0) {
     if (cmd_PPP_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -478,7 +478,7 @@ s32 com_rally(s32 arg0) {
     return 0;
 }
 
-s32 com_qrally(s32 arg0) {
+static s32 com_qrally(s32 arg0) {
     if (cmd_KKK_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);
@@ -494,7 +494,7 @@ s32 com_qrally(s32 arg0) {
 
 M2C_UNK combo_kick(s32, s32);
 M2C_UNK cmd_23623k_check(s32, s32);
-s32 com_aerial(s32 arg0) {
+static s32 com_aerial(s32 arg0) {
     s32 temp_s0 = arg0 + 0x300;
     
     if (cmd_23623k_check(arg0, temp_s0) == 1) {

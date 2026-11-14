@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 extern void (*pshl26_jmp_tbl__44[])();
-void pshl26_move();
+static void pshl26_move();
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -37,7 +37,7 @@ s32 pshl26_set(PLW *arg0, s32 arg1) {
     return (s32) temp_v0;
 }
 
-void pshl26_move(PLW *wk) {
+static void pshl26_move(PLW *wk) {
     pshl26_jmp_tbl__44[wk->unk_020]();
 }
 
@@ -540,7 +540,7 @@ void pshl26_04_move(PLW *wk) {
     pshl26_04_jmp_tbl__286[wk->unk_004]();
 }
 
-void pshl26_04_pos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void pshl26_04_pos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void pshl26_04_int();
 void pshl26_04_int(PLW *arg0) {
     PLW *temp_s0;
@@ -590,7 +590,7 @@ void pshl26_04_int(PLW *arg0) {
 }
 
 extern u8 pshl26_04_pos_tbl__304[];
-void pshl26_04_pos(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static void pshl26_04_pos(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     void *temp_s0;
     void *temp_s1;
 

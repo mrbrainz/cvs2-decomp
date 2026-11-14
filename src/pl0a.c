@@ -506,19 +506,19 @@ void pl0a_jatck01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_jatck_set);
 
-s32 cmd_crush(s32 arg0);
-s32 cmd_devil(s32 arg0);
+static s32 cmd_crush(s32 arg0);
+static s32 cmd_devil(s32 arg0);
 s32 cmd_gc0a_ck();
-s32 cmd_night(s32 arg0);
-s32 cmd_press(s32 arg0);
-s32 cmd_provoke(s32);
-s32 cmd_psy_hand(s32 arg0);
-s32 cmd_psyco(s32 arg0);
-s32 cmd_warp_CL_ck(s32 arg0);
-s32 cmd_warp_CR_ck(s32 arg0);
-s32 cmd_warp_LL_ck(s32 arg0);
-s32 cmd_warp_RR_ck(s32 arg0);
-s32 cmd_wnee(s32 arg0);
+static s32 cmd_night(s32 arg0);
+static s32 cmd_press(s32 arg0);
+static s32 cmd_provoke(s32);
+static s32 cmd_psy_hand(s32 arg0);
+static s32 cmd_psyco(s32 arg0);
+static s32 cmd_warp_CL_ck(s32 arg0);
+static s32 cmd_warp_CR_ck(s32 arg0);
+static s32 cmd_warp_LL_ck(s32 arg0);
+static s32 cmd_warp_RR_ck(s32 arg0);
+static s32 cmd_wnee(s32 arg0);
 void pl0a_special_ck();
 void pl0a_special_ck(s32 arg0) {
     if ((cmd_psyco(arg0) == 0) && (cmd_night(arg0) == 0) && (cmd_warp_LL_ck(arg0) == 0) && (cmd_warp_CL_ck(arg0) == 0) && (cmd_warp_CR_ck(arg0) == 0) && (cmd_warp_RR_ck(arg0) == 0) && (cmd_psy_hand(arg0) == 0) && (cmd_devil(arg0) == 0) && (cmd_press(arg0) == 0) && (cmd_crush(arg0) == 0) && (cmd_wnee(arg0) == 0) && (cmd_provoke(arg0) == 0)) {
@@ -548,7 +548,7 @@ s32 cmd_gc0a_ck(s32 arg0) {
 extern s32 cmd_421k_check();
 extern s32 cmd_KK_check();
 extern void pl_sp_kick();
-s32 cmd_warp_LL_ck(s32 arg0)
+static s32 cmd_warp_LL_ck(s32 arg0)
 {
     s32 temp_s0;
 
@@ -572,7 +572,7 @@ s32 cmd_warp_LL_ck(s32 arg0)
     return 0;
 }
 
-s32 cmd_warp_CL_ck(s32 arg0) {
+static s32 cmd_warp_CL_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);
@@ -596,7 +596,7 @@ s32 cmd_warp_CL_ck(s32 arg0) {
 }
 
 extern s32 cmd_623p_check(PLW *, s32);
-s32 cmd_warp_CR_ck(s32 arg0) {
+static s32 cmd_warp_CR_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2E0;
@@ -619,7 +619,7 @@ s32 cmd_warp_CR_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_warp_RR_ck(s32 arg0) {
+static s32 cmd_warp_RR_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x328;
@@ -643,7 +643,7 @@ s32 cmd_warp_RR_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_night(s32 arg0) {
+static s32 cmd_night(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2F0;
@@ -664,7 +664,7 @@ s32 cmd_night(s32 arg0) {
 s32 chg_4646p_check(s32, s32);
 s32 super3_ck(s32);
 void pl_com_all_clr(s32, s32);
-s32 cmd_psyco(s32 arg0) {
+static s32 cmd_psyco(s32 arg0) {
     u8 temp_a1;
 
     if (chg_4646p_check(arg0, arg0 + 0x330) == 1) {
@@ -684,7 +684,7 @@ s32 cmd_psyco(s32 arg0) {
     return 0;
 }
 
-s32 cmd_psy_hand(s32 arg0) {
+static s32 cmd_psy_hand(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x308);
@@ -700,7 +700,7 @@ s32 cmd_psy_hand(s32 arg0) {
     return 0;
 }
 
-s32 cmd_crush(s32 arg0) {
+static s32 cmd_crush(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2E8);
@@ -716,7 +716,7 @@ s32 cmd_crush(s32 arg0) {
     return 0;
 }
 
-s32 cmd_devil(s32 arg0) {
+static s32 cmd_devil(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F8);
@@ -732,7 +732,7 @@ s32 cmd_devil(s32 arg0) {
     return 0;
 }
 
-s32 cmd_press(s32 arg0) {
+static s32 cmd_press(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x300);
@@ -749,7 +749,7 @@ s32 cmd_press(s32 arg0) {
 }
 
 extern s32 chg_46k_check();
-s32 cmd_wnee(s32 arg0) {
+static s32 cmd_wnee(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;
@@ -767,7 +767,7 @@ s32 cmd_wnee(s32 arg0) {
 }
 
 s32 cmd_start_check();
-s32 cmd_provoke(s32 arg0) {
+static s32 cmd_provoke(s32 arg0) {
     if (cmd_start_check() == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set((PLW *) arg0);

@@ -9,8 +9,8 @@ INCLUDE_ASM("asm/nonmatchings/set09", ef_work_comn);
 INCLUDE_ASM("asm/nonmatchings/set09", set09_mv);
 
 extern u8 model_work[];
-void set09_char_set();
-void set09_char_set(void *arg0, void *arg1) {
+static void set09_char_set();
+static void set09_char_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, void **, 0xB8) = arg1;
     M2C_FIELD(arg0, s8 *, 0x90) = (s8) M2C_FIELD(arg1, s8 *, 0);
     M2C_FIELD(arg0, s8 *, 0x91) = (s8) M2C_FIELD(arg1, s8 *, 1);

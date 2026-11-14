@@ -11,8 +11,8 @@ typedef s64 M2C_UNK64;
 M2C_UNK memcpy(M2C_UNK *, M2C_UNK *, M2C_UNK);
 extern u8 CS_Train_Work[];
 extern u8 train_def_tbl[];
-void dummy_set_def();
-void CS_PauseMove002();
+static void dummy_set_def();
+static void CS_PauseMove002();
 
 void CS_Music_Pause();
 void CS_Music_Pause(s32 arg0) {
@@ -33,8 +33,8 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheck);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheckSub);
 
-void CS_ShutSetSub();
-void CS_ShutSetSub(void *arg0, s32 arg1) {
+static void CS_ShutSetSub();
+static void CS_ShutSetSub(void *arg0, s32 arg1) {
     struct { s8 p[0x10]; s32 v; } *fa_arg0_10;
     struct { s8 p[0x14]; s32 v; } *fa_arg0_14;
     struct { s8 p[0x18]; s8 v; } *fa_arg0_18;
@@ -89,9 +89,9 @@ void CS_ShutSetSub(void *arg0, s32 arg1) {
 }
 
 M2C_UNK Vib_stop();
-s32 pause_se(s32 arg0, s32 arg1);
-void CS_PauseSetSub();
-void CS_PauseSetSub(void *arg0) {
+static s32 pause_se(s32 arg0, s32 arg1);
+static void CS_PauseSetSub();
+static void CS_PauseSetSub(void *arg0) {
     M2C_FIELD(arg0, s8 *, 3) = 0;
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
@@ -114,8 +114,8 @@ void CS_PauseSetSub(void *arg0) {
 }
 
 void CS_Music_Pause();
-void CS_PauseExitSub();
-void CS_PauseExitSub(void *arg0) {
+static void CS_PauseExitSub();
+static void CS_PauseExitSub(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 6) = 0;
     M2C_FIELD(arg0, s8 *, 7) = 0;
@@ -133,8 +133,8 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove);
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_win);
 
 void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12);
-void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     draw_win(arg0, arg1, arg2, arg3, 0xff000000, 1.1f);
     draw_win(arg0 - 2, arg1, 2, arg3, 0xffffffff, 1.0f);
     draw_win(arg0 + arg2, arg1, 2, arg3, 0xffffffff, 1.0f);
@@ -148,10 +148,10 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDrawSaver);
 
 extern u8 CS_PauseDraw00[];
 M2C_UNK CS_PauseMove001();
-void CS_PauseMove000();
+static void CS_PauseMove000();
 M2C_UNK SysTransSet();
-void CS_PauseMove00();
-void CS_PauseMove00(void *arg0) {
+static void CS_PauseMove00();
+static void CS_PauseMove00(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
@@ -213,8 +213,8 @@ void CS_PauseMove00(void *arg0) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void CS_PauseMove000();
-void CS_PauseMove000(void *arg0) {
+static void CS_PauseMove000();
+static void CS_PauseMove000(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s16 *, 0x20) = 0;
     M2C_FIELD(arg0, s8 *, 3) = 0;
@@ -222,12 +222,12 @@ void CS_PauseMove000(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove001);
 
-void CS_PauseMove002(void) {
+static void CS_PauseMove002(void) {
 
 }
 
-s32 pause_menu_type(void *arg0);
-s32 pause_menu_type(void *arg0) {
+static s32 pause_menu_type(void *arg0);
+static s32 pause_menu_type(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = Sys->unk_03B[0xB];
@@ -245,9 +245,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_cursor);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw00);
 
-void CS_PauseMove011(void *arg0);
-void CS_PauseMove012(void *arg0);
-void CS_PauseMove01(void *arg0) {
+static void CS_PauseMove011(void *arg0);
+static void CS_PauseMove012(void *arg0);
+static void CS_PauseMove01(void *arg0) {
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
     case 0:
     default:
@@ -266,8 +266,8 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove010);
 
 M2C_UNK SysTransSet(M2C_UNK *);
 extern u8 CS_PauseDraw00[];
-void CS_PauseMove011();
-void CS_PauseMove011(void *arg0) {
+static void CS_PauseMove011();
+static void CS_PauseMove011(void *arg0) {
     s16 temp_v0;
 
     temp_v0 = M2C_FIELD(arg0, s16 *, 0x22) - 1;
@@ -278,10 +278,10 @@ void CS_PauseMove011(void *arg0) {
     SysTransSet((void *)CS_PauseDraw00);
 }
 
-void CS_PauseMove012();
+static void CS_PauseMove012();
 M2C_UNK TrainingWorkSet();
-void CS_PauseMove012(void *arg0);
-void CS_PauseMove012(void *arg0) {
+static void CS_PauseMove012(void *arg0);
+static void CS_PauseMove012(void *arg0) {
     s8 temp_a1;
     u32 temp_v0;
     u16 temp_v1;
@@ -300,8 +300,8 @@ void CS_PauseMove012(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove02);
 
-void CS_PauseMove020();
-void CS_PauseMove020(void *arg0) {
+static void CS_PauseMove020();
+static void CS_PauseMove020(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s8 *, 0xF) = 1;
 }
@@ -309,8 +309,8 @@ void CS_PauseMove020(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove021);
 
 M2C_UNK CS_SoftReset(M2C_UNK);
-void CS_PauseMove022();
-void CS_PauseMove022(void *arg0) {
+static void CS_PauseMove022();
+static void CS_PauseMove022(void *arg0) {
     s16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s16 *, 0x20) - 1;
@@ -323,11 +323,11 @@ void CS_PauseMove022(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw02);
 
 void CS_PauseMove030();
-void CS_PauseMove031();
-void CS_PauseDraw03(void);
-void CS_PauseMove032();
+static void CS_PauseMove031();
+static void CS_PauseDraw03(void);
+static void CS_PauseMove032();
 
-void CS_PauseMove03(void *arg0) {
+static void CS_PauseMove03(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
@@ -349,7 +349,7 @@ void CS_PauseMove03(void *arg0) {
 extern s8 CS_Option_Work[];
 extern u8 btn_w[];
 static void key_cfg_ld(void);
-void key_cfg_ld(void) {
+static void key_cfg_ld(void) {
     s32 i;
     u8 *src;
     u8 *dst;
@@ -377,8 +377,8 @@ void key_cfg_ld(void) {
     btn_w[0x11] = (u8) ((flags >> 1) & 1);
 }
 
-void key_cfg_st(void);
-void key_cfg_st(void) {
+static void key_cfg_st(void);
+static void key_cfg_st(void) {
     s32 var_a1;
     s8 *var_a2;
     u8 *var_a3;
@@ -424,9 +424,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", get_pad_type);
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove031_sub);
 
 void CS_PauseMove031_sub(s32, s32);
-void key_cfg_st(void);
-void CS_PauseMove031();
-void CS_PauseMove031(s32 arg0) {
+static void key_cfg_st(void);
+static void CS_PauseMove031();
+static void CS_PauseMove031(s32 arg0) {
     s32 uninit_a0;
     s32 uninit_a1;
     CS_PauseMove031_sub(arg0, 0);
@@ -477,20 +477,20 @@ void CS_PauseMove031(s32 arg0) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void CS_PauseMove032();
-void CS_PauseMove032(void *arg0) {
+static void CS_PauseMove032();
+static void CS_PauseMove032(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
 }
 
 extern s8 CS_Pause_Work[];
-void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 strlen(s32);
 void pause_pr(s32, s32, s32, const char *);
 void CS_PauseDraw03_sub(s32, s32, s32, s32, s32);
 extern s32 pause_str[];
-void CS_PauseDraw03(void) {
+static void CS_PauseDraw03(void) {
     s32 text_len;
     s32 temp_s1;
     s32 var_s1;
@@ -512,9 +512,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw03_sub);
 M2C_UNK CS_PauseMove040();
 M2C_UNK CS_PauseMove041();
 extern s32 CS_PauseDraw04[];
-void CS_PauseMove042();
-void CS_PauseMove04();
-void CS_PauseMove04(void *arg0) {
+static void CS_PauseMove042();
+static void CS_PauseMove04();
+static void CS_PauseMove04(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
@@ -537,8 +537,8 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove040);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove041);
 
-void CS_PauseMove042();
-void CS_PauseMove042(void *arg0) {
+static void CS_PauseMove042();
+static void CS_PauseMove042(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
@@ -548,11 +548,11 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", command_draw);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw04);
 
-void CS_PauseMove050();
-void CS_PauseMove051();
-void CS_PauseMove052();
-void CS_PauseMove05(void *arg0);
-void CS_PauseMove05(void *arg0) {
+static void CS_PauseMove050();
+static void CS_PauseMove051();
+static void CS_PauseMove052();
+static void CS_PauseMove05(void *arg0);
+static void CS_PauseMove05(void *arg0) {
     s8 temp_v1;
 
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
@@ -564,7 +564,7 @@ void CS_PauseMove05(void *arg0) {
 }
 
 M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
-void CS_PauseMove050(void *arg0) {
+static void CS_PauseMove050(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s16 *, 0x20) = 0;
     M2C_FIELD(arg0, s16 *, 0x22) = 0x5A;
@@ -572,7 +572,7 @@ void CS_PauseMove050(void *arg0) {
     Sys->unk_134[1] = 1;
 }
 
-void CS_PauseMove051(void *arg0) {
+static void CS_PauseMove051(void *arg0) {
     s16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s16 *, 0x22) - 1;
@@ -582,7 +582,7 @@ void CS_PauseMove051(void *arg0) {
     }
 }
 
-void CS_PauseMove052(void *arg0) {
+static void CS_PauseMove052(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
@@ -592,11 +592,11 @@ void CS_PauseMove052(void *arg0) {
     ToSelect();
 }
 
-void CS_PauseMove060();
-void CS_PauseMove061();
-void CS_PauseMove062();
-void CS_PauseMove06(void *arg0);
-void CS_PauseMove06(void *arg0) {
+static void CS_PauseMove060();
+static void CS_PauseMove061();
+static void CS_PauseMove062();
+static void CS_PauseMove06(void *arg0);
+static void CS_PauseMove06(void *arg0) {
     s8 temp_v1;
 
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
@@ -607,7 +607,7 @@ void CS_PauseMove06(void *arg0) {
     SysTransSet((s32 *) CS_PauseDraw00);
 }
 
-void CS_PauseMove060(void *arg0) {
+static void CS_PauseMove060(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s16 *, 0x20) = 0;
     M2C_FIELD(arg0, s16 *, 0x22) = 0x78;
@@ -615,7 +615,7 @@ void CS_PauseMove060(void *arg0) {
     Sys->unk_134[1] = 1;
 }
 
-void CS_PauseMove061(void *arg0) {
+static void CS_PauseMove061(void *arg0) {
     s16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s16 *, 0x22) - 1;
@@ -626,7 +626,7 @@ void CS_PauseMove061(void *arg0) {
 }
 
 M2C_UNK TrainingWorkSet();
-void CS_PauseMove062(void *arg0) {
+static void CS_PauseMove062(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
@@ -642,10 +642,10 @@ void CS_PauseMove062(void *arg0) {
 
 M2C_UNK CS_PauseMove070();
 M2C_UNK CS_PauseMove071();
-asm void CS_PauseMove072(void);
+static asm void CS_PauseMove072(void);
 extern s32 CS_PauseDraw07[];
-void CS_PauseMove07();
-void CS_PauseMove07(void *arg0) {
+static void CS_PauseMove07();
+static void CS_PauseMove07(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
@@ -665,8 +665,8 @@ void CS_PauseMove07(void *arg0) {
 }
 
 extern s8 CS_PadInfo[];
-s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+static s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+static s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     PLW *temp_t1;
 
     temp_t1 = &player_work[arg3];
@@ -756,8 +756,8 @@ block_47:
     return 0;
 }
 
-s32 tr_item_ck2(s32 arg0, s32 arg1);
-s32 tr_item_ck2(s32 arg0, s32 arg1) {
+static s32 tr_item_ck2(s32 arg0, s32 arg1);
+static s32 tr_item_ck2(s32 arg0, s32 arg1) {
     PLW *wk = &player_work[arg1];
     if (arg0 == 1 && wk->unk_1E9 < 0) return 1;
     return 0;
@@ -767,7 +767,7 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove070);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove071);
 
-asm void CS_PauseMove072(void) {
+static asm void CS_PauseMove072(void) {
     addiu sp, sp, -0x10
     sq ra, 0x0(sp)
     jal CS_PauseMove070
@@ -784,10 +784,10 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw07);
 
 M2C_UNK CS_PauseMove080();
 M2C_UNK CS_PauseMove081();
-asm void CS_PauseMove082(void);
+static asm void CS_PauseMove082(void);
 extern s32 CS_PauseDraw08[];
-void CS_PauseMove08();
-void CS_PauseMove08(void *arg0) {
+static void CS_PauseMove08();
+static void CS_PauseMove08(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
@@ -810,7 +810,7 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove080);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove081);
 
-asm void CS_PauseMove082(void) {
+static asm void CS_PauseMove082(void) {
     addiu sp, sp, -0x10
     sq ra, 0x0(sp)
     jal CS_PauseMove080
@@ -826,11 +826,11 @@ asm void CS_PauseMove082(void) {
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw08);
 
 M2C_UNK CS_PauseMove091();
-void CS_PauseDraw09(void);
-void CS_PauseMove090();
-void CS_PauseMove092();
-void CS_PauseMove09();
-void CS_PauseMove09(void *arg0) {
+static void CS_PauseDraw09(void);
+static void CS_PauseMove090();
+static void CS_PauseMove092();
+static void CS_PauseMove09();
+static void CS_PauseMove09(void *arg0) {
     s8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
@@ -849,15 +849,15 @@ void CS_PauseMove09(void *arg0) {
     SysTransSet((void *)CS_PauseDraw09);
 }
 
-void CS_PauseMove090();
-void CS_PauseMove090(void *arg0) {
+static void CS_PauseMove090();
+static void CS_PauseMove090(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove091);
 
-void CS_PauseMove092();
-void CS_PauseMove092(void *arg0) {
+static void CS_PauseMove092();
+static void CS_PauseMove092(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
@@ -868,8 +868,8 @@ extern s8 p09_top[7];
 extern s32 p09_str[];
 extern char anon_987[];
 void draw_cursor(void *, s32, s32, s32, s32);
-void CS_PauseDraw09(void);
-void CS_PauseDraw09(void) {
+static void CS_PauseDraw09(void);
+static void CS_PauseDraw09(void) {
     s32 i;
     s32 y;
     s32 len;
@@ -896,11 +896,11 @@ void CS_PauseDraw09(void) {
     }
 }
 
-void CS_PauseMove100();
-void CS_PauseMove101();
-void CS_PauseMove102();
-void CS_PauseMove10(void *arg0);
-void CS_PauseMove10(void *arg0) {
+static void CS_PauseMove100();
+static void CS_PauseMove101();
+static void CS_PauseMove102();
+static void CS_PauseMove10(void *arg0);
+static void CS_PauseMove10(void *arg0) {
     s8 temp_v1;
 
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
@@ -911,7 +911,7 @@ void CS_PauseMove10(void *arg0) {
     SysTransSet((s32 *) CS_PauseDraw00);
 }
 
-void CS_PauseMove100(void *arg0) {
+static void CS_PauseMove100(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s16 *, 0x20) = 0;
     M2C_FIELD(arg0, s16 *, 0x22) = 0x5A;
@@ -919,7 +919,7 @@ void CS_PauseMove100(void *arg0) {
     Sys->unk_134[1] = 1;
 }
 
-void CS_PauseMove101(void *arg0) {
+static void CS_PauseMove101(void *arg0) {
     s16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s16 *, 0x22) - 1;
@@ -932,7 +932,7 @@ void CS_PauseMove101(void *arg0) {
 M2C_UNK ToFileSelect();
 M2C_UNK sdAllSoundOffN();
 M2C_UNK sdStreamStopN();
-void CS_PauseMove102(void *arg0) {
+static void CS_PauseMove102(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
@@ -941,11 +941,11 @@ void CS_PauseMove102(void *arg0) {
     ToFileSelect();
 }
 
-void CS_PauseMove110();
-void CS_PauseMove111();
-void CS_PauseMove112();
-void CS_PauseMove11(void *arg0);
-void CS_PauseMove11(void *arg0) {
+static void CS_PauseMove110();
+static void CS_PauseMove111();
+static void CS_PauseMove112();
+static void CS_PauseMove11(void *arg0);
+static void CS_PauseMove11(void *arg0) {
     s8 temp_v1;
 
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
@@ -956,7 +956,7 @@ void CS_PauseMove11(void *arg0) {
     SysTransSet((s32 *) CS_PauseDraw00);
 }
 
-void CS_PauseMove110(void *arg0) {
+static void CS_PauseMove110(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s16 *, 0x20) = 0;
     M2C_FIELD(arg0, s16 *, 0x22) = 0x78;
@@ -964,7 +964,7 @@ void CS_PauseMove110(void *arg0) {
     Sys->unk_134[1] = 1;
 }
 
-void CS_PauseMove111(void *arg0) {
+static void CS_PauseMove111(void *arg0) {
     s16 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, s16 *, 0x22) - 1;
@@ -975,7 +975,7 @@ void CS_PauseMove111(void *arg0) {
 }
 
 M2C_UNK ToReplayResult();
-void CS_PauseMove112(void *arg0) {
+static void CS_PauseMove112(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
     M2C_FIELD(arg0, s8 *, 0xD) = 0;
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
@@ -984,8 +984,8 @@ void CS_PauseMove112(void *arg0) {
     ToReplayResult();
 }
 
-void CS_PauseMove12(void *arg0);
-void CS_PauseMove12(void *arg0) {
+static void CS_PauseMove12(void *arg0);
+static void CS_PauseMove12(void *arg0) {
     s16 temp_v1_2;
     s8 temp_v1;
 
@@ -1006,8 +1006,8 @@ void CS_PauseMove12(void *arg0) {
 }
 
 extern s8 CS_Option_Work[];
-void player_set_def();
-void train_opt_def();
+static void player_set_def();
+static void train_opt_def();
 void CS_TrainInit();
 void CS_TrainInit(void) {
     memset((s32) CS_Train_Work, 0, 0x40);
@@ -1017,22 +1017,22 @@ void CS_TrainInit(void) {
     train_opt_def();
 }
 
-void dummy_set_def(void) {
+static void dummy_set_def(void) {
     memcpy((void *)CS_Train_Work, (void *)train_def_tbl, 8);
 }
 
-void player_set_def();
-void player_set_def(void) {
+static void player_set_def();
+static void player_set_def(void) {
     memcpy((s32 *) (CS_Train_Work + 8), (s32 *) (train_def_tbl + 8), 8);
 }
 
-void train_opt_def();
-void train_opt_def(void) {
+static void train_opt_def();
+static void train_opt_def(void) {
     memcpy((s32 *) (CS_Train_Work + 0x10), (s32 *) (train_def_tbl + 0x10), 8);
 }
 
 extern s8 pause_pan[3];
-s32 pause_se(s32 arg0, s32 arg1) {
+static s32 pause_se(s32 arg0, s32 arg1) {
     s32 var_a0;
 
     var_a0 = arg0;

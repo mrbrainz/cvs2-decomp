@@ -54,7 +54,7 @@ void CmdBuffInit(void) {
 }
 
 extern CS_Train_Work_W CS_Train_Work;
-void draw_cmdbuff();
+static void draw_cmdbuff();
 M2C_UNK cmd_buff_set(PLW *);
 void CmdBuffPut();
 void CmdBuffPut(void) {
@@ -70,8 +70,8 @@ void CmdBuffPut(void) {
 }
 
 M2C_UNK cmdbuffsubput(PLW *);
-void draw_cmdbuff();
-void draw_cmdbuff(void) {
+static void draw_cmdbuff();
+static void draw_cmdbuff(void) {
     if (Sys->unk_000[0x2D] & 1) {
         cmdbuffsubput(player_work);
     }

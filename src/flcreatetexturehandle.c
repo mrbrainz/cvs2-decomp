@@ -40,8 +40,8 @@ INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureSize);
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureBuffWidth);
 
-s16 flPS2GetTextureVramBlock(void *tex);
-s16 flPS2GetTextureVramBlock(void *tex) {
+static s16 flPS2GetTextureVramBlock(void *tex);
+static s16 flPS2GetTextureVramBlock(void *tex) {
 #pragma divbyzerocheck on
     s16 bw;
     s16 bh;

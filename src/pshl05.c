@@ -8,7 +8,7 @@ s32 Push_hitck();
 void pshl05_ers();
 s32 pshl_hit_stop_ck();
 
-void pshl05_move();
+static void pshl05_move();
 s32 pshl05_set();
 s32 pshl05_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -36,8 +36,8 @@ s32 pshl05_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void (*pshl05_jmp_tbl__44[])();
-void pshl05_move();
-void pshl05_move(PLW *wk) {
+static void pshl05_move();
+static void pshl05_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
         return;
@@ -110,7 +110,7 @@ void type01_int_0029D5A0(PLW *wk) {
     type01_mov_0029D6B0(wk, temp_a1, temp_a2, 1);
 }
 
-M2C_UNK type01_pos_set(void * arg0, void * arg1);
+static M2C_UNK type01_pos_set(void * arg0, void * arg1);
 void type01_mov_0029D6B0(void *arg0) {
     s16 temp_a0;
     void *temp_s1;
@@ -191,7 +191,7 @@ void type02_int_0029D7C0(PLW *wk) {
     type02_mov_0029D8D0(wk, temp_a1, temp_a2, 1);
 }
 
-s32 type02_pos_set(void *arg0, void *arg1);
+static s32 type02_pos_set(void *arg0, void *arg1);
 void type02_mov_0029D8D0(void *arg0) {
     s16 temp_a0;
     void *temp_s1;
@@ -475,7 +475,7 @@ void pshl05_ers(PLW *wk) {
 }
 
 s32 fptosi(f32);
-M2C_UNK type01_pos_set(void * arg0, void * arg1) {
+static M2C_UNK type01_pos_set(void * arg0, void * arg1) {
     s32 temp_s2;
     s32 temp_s2_2;
     s32 temp_s2_3;
@@ -494,7 +494,7 @@ M2C_UNK type01_pos_set(void * arg0, void * arg1) {
     return temp_v0;
 }
 
-s32 type02_pos_set(void *arg0, void *arg1) {
+static s32 type02_pos_set(void *arg0, void *arg1) {
     s32 temp_s2;
     s32 temp_s2_2;
     s32 temp_s2_3;
@@ -528,8 +528,8 @@ void type03_pos_set_0029E480(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s16 *, 0x42) = (s16) M2C_FIELD(arg1, s16 *, 0x42);
 }
 
-s32 type04_pos_set(void *arg0, void *arg1);
-s32 type04_pos_set(void *arg0, void *arg1) {
+static s32 type04_pos_set(void *arg0, void *arg1);
+static s32 type04_pos_set(void *arg0, void *arg1) {
     s32 temp_s2;
     s32 temp_s2_2;
     s32 temp_s2_3;

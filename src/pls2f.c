@@ -3,20 +3,20 @@
 #include "m2c.h"
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
-void pls2f_char_set();
-void type03_mv00();
+static void pls2f_char_set();
+static void type03_mv00();
 void pls2f_mv_com00();
 extern void (*ef2f_fire_jmp_tbl__416[])();
-void ef2f_fire_move();
+static void ef2f_fire_move();
 void type04_mov_002924E0();
 s32 ef_char_move();
-void type03_mv01();
+static void type03_mv01();
 s32 Push_work();
 void pls2f_die();
 void efct_die_00293360();
 void ef2f_fire_die();
 
-void pls2f_move(PLW *arg0);
+static void pls2f_move(PLW *arg0);
 void * Pull_work();
 extern void (*pls2f_jmp_tbl__58[])();
 extern void (*type00_move_jmp_tbl__68[])();
@@ -88,7 +88,7 @@ s32 pls2f_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-void pls2f_move(PLW *arg0) {
+static void pls2f_move(PLW *arg0) {
     s8 temp_a1;
     void *temp_a2;
     void *temp_v1;
@@ -157,7 +157,7 @@ void type01_move_00291DF0(PLW *wk) {
     type01_move_jmp_tbl__99[wk->unk_004](wk, temp_a1, temp_a2);
 }
 
-void pls2f_init_comn(s32 arg0, s32 arg1);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
 void type01_int_00291E70(PLW *wk);
 void type01_int_00291E70(PLW *wk) {
     pls2f_init_comn((s32) wk, (s32) wk->owner);
@@ -192,7 +192,7 @@ void type02_move_00291F00(PLW *wk) {
     }
 }
 
-void pls2f_init_comn(s32 arg0, s32 arg1);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
 void type02_int_00291FD0();
 void type02_int_00291FD0(void *arg0) {
     s32 temp_a2;
@@ -229,7 +229,7 @@ void type02_mov_00292080(PLW *wk) {
     type02_mv_jmp__128[wk->unk_005](wk);
 }
 
-void pls2f_rate_sub();
+static void pls2f_rate_sub();
 void type02_mv00();
 void type02_mv00(PLW *wk) {
     PLW *temp_s0;
@@ -270,7 +270,7 @@ void type02_mv01(PLW *wk) {
 
 M2C_UNK pshl2f1_exp0_pull(PLW *);
 M2C_UNK pshl2f1_exp1_pull(PLW *);
-void pls2f_rate_sub();
+static void pls2f_rate_sub();
 void type02_mv02();
 void type02_mv02(PLW *wk) {
     PLW *temp_s0;
@@ -318,7 +318,7 @@ void type03_mov_00292370(PLW *wk) {
     type03_mv01();
 }
 
-void type03_mv00(s32 a0) {
+static void type03_mv00(s32 a0) {
     if (M2C_FIELD(M2C_FIELD(a0, void **, 0x18), s8 *, 0xB3) < 0) {
         M2C_FIELD(a0, s8 *, 5) = (s8) (M2C_FIELD(a0, s8 *, 5) + 1);
         M2C_FIELD(a0, s8 *, 0x22) = (s8) (M2C_FIELD(a0, s8 *, 0x22) + 2);
@@ -328,7 +328,7 @@ void type03_mv00(s32 a0) {
     ef_char_move();
 }
 
-void type03_mv01(PLW *wk) {
+static void type03_mv01(PLW *wk) {
     ef_char_move();
 }
 
@@ -376,8 +376,8 @@ void type05_move_002924F0(PLW *wk) {
     }
 }
 
-void pls2f_init_comn(s32 arg0, s32 arg1);
-void pls2f_init_comn(s32 arg0, s32 arg1);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
 extern s8 type05_char_tbl__201[8];
 extern u32 type05_ofs_tbl__200[];
 void type05_int_002925C0(PLW *wk);
@@ -440,8 +440,8 @@ void type05_mv02(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pls2f", type05_pos_set);
 
 extern s32 type05_rate_tbl__254[];
-void type05_rate_set(void *arg0);
-void type05_rate_set(void *arg0) {
+static void type05_rate_set(void *arg0);
+static void type05_rate_set(void *arg0) {
     s8 idx;
     s32 off;
 
@@ -644,7 +644,7 @@ void pls2f_ers(PLW *wk) {
     Push_work();
 }
 
-void pls2f_char_set(PLW *arg0, s32 arg1) {
+static void pls2f_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;
@@ -653,7 +653,7 @@ void pls2f_char_set(PLW *arg0, s32 arg1) {
 
 struct effect_vec3 { f32 x,y,z; };
 struct effect_vec4 { f32 x,y,z,w; };
-void pls2f_init_comn(s32 arg0, s32 arg1) {
+static void pls2f_init_comn(s32 arg0, s32 arg1) {
     struct { s8 p[0x26]; s8 v; } *fa_arg0_26;
     struct { s8 p[0x27]; s8 v; } *fa_arg0_27;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
@@ -704,8 +704,8 @@ void pls2f_mv_com00(PLW *wk) {
     ef_char_move();
 }
 
-void pls2f_rate_sub();
-void pls2f_rate_sub(PLW *wk) {
+static void pls2f_rate_sub();
+static void pls2f_rate_sub(PLW *wk) {
     wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     wk->vel_x += wk->acc_x;
     wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
@@ -809,7 +809,7 @@ void free_char_set_00293370(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", Rolent_fire_pull);
 
-void ef2f_fire_move(PLW *wk) {
+static void ef2f_fire_move(PLW *wk) {
     ef2f_fire_jmp_tbl__416[wk->unk_004]();
 }
 

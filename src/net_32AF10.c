@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-void net_vs_room05_mv();
+static void net_vs_room05_mv();
 void tk_eff_dummy();
 void net_vs_room01_mv();
 void net_vs_room02_mv();
@@ -61,8 +61,8 @@ INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room03_mv);
 INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room04_mv);
 
 extern u8 Tournament_status;
-void net_vs_room05_mv();
-void net_vs_room05_mv(void *arg0) {
+static void net_vs_room05_mv();
+static void net_vs_room05_mv(void *arg0) {
     if (Tournament_status != 1) {
         M2C_FIELD(arg0, s8 *, 2) = 0;
         M2C_FIELD(arg0, s8 *, 4) = 0;

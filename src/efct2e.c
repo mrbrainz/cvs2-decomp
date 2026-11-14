@@ -6,7 +6,7 @@ void efct2e_ers();
 void efct2e_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct2e_move(PLW *a0);
+static void efct2e_move(PLW *a0);
 void efct2e_set();
 void efct2e_set(void *arg0) {
     PLW *temp_v0;
@@ -25,7 +25,7 @@ void efct2e_set(void *arg0) {
 extern int special_req_ck(void *obj);
 extern void *efct2e_jmp_tbl__44[];
 
-void efct2e_move(PLW *a0) {
+static void efct2e_move(PLW *a0) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     u8 *s0 = *(u8 **)((u8 *)a0 + 0x18);
@@ -50,7 +50,7 @@ void efct2e_move(PLW *a0) {
     }
 }}
 
-void efct2e_char_set(PLW *wk);
+static void efct2e_char_set(PLW *wk);
 void efct2e_int(PLW *wk);
 void efct2e_int(PLW *wk) {
     PLW *temp_s0;
@@ -96,7 +96,7 @@ void efct2e_ers(PLW *wk) {
     Push_work();
 }
 
-void efct2e_char_set(PLW *wk) {
+static void efct2e_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;

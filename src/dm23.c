@@ -2,12 +2,12 @@
 #include "plw.h"
 #include "m2c.h"
 extern void (*dm23_work_move_jp__230[])();
-void dm23_work_move();
+static void dm23_work_move();
 void dm23_work_mov04();
 void dm23_work_mov01();
 void dm23_work_mov00();
 s32 Push_work();
-void dm23_work_die();
+static void dm23_work_die();
 
 void draw_dm23();
 extern void (*dm23_main_jmp__38[])();
@@ -39,7 +39,7 @@ s32 Dm23_set(void) {
 }
 
 M2C_UNK dm23_cam_init();
-s32 dm23_mes_init();
+static s32 dm23_mes_init();
 M2C_UNK load_demo_message();
 M2C_UNK sdDemoVoiceLoadN(M2C_UNK);
 void dm23_init();
@@ -139,7 +139,7 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_move);
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_shake_mov);
 
 extern u8 dm23_mes_tbl[];
-s32 dm23_mes_init(void) {
+static s32 dm23_mes_init(void) {
     M2C_FIELD(Sys, s16 *, 0x12) = 0;
     M2C_FIELD(Sys, s16 *, 0x14) = (s16) *(s32 *)((((s32 *)dm23_mes_tbl)[M2C_FIELD(Sys, s16 *, 0xA)]) + (M2C_FIELD(Sys, s16 *, 0x12) * 4));
     return nfInit(0);
@@ -151,7 +151,7 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_ini);
 
-void dm23_work_move(PLW *wk) {
+static void dm23_work_move(PLW *wk) {
     dm23_work_move_jp__230[wk->unk_020]();
 }
 
@@ -173,15 +173,15 @@ void dm23_work_mov04(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov);
 
-void dm23_work_die(PLW *wk) {
+static void dm23_work_die(PLW *wk) {
     Push_work();
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_calc);
 
-f32 dm23_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
-void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static f32 dm23_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec3 { f32 x, y, z; } pos;
 
     pos.x = dm23_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
@@ -190,8 +190,8 @@ void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     *(struct vec3 *)arg0 = pos;
 }
 
-void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec4 { f32 x, y, z, w; } pos;
     pos.x = dm23_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
     pos.y = dm23_calc_point(M2C_FIELD(arg1, f32 *, 4), M2C_FIELD(arg2, f32 *, 4), arg3, arg4);
@@ -200,6 +200,6 @@ void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     *(struct vec4 *)arg0 = pos;
 }
 
-f32 dm23_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
+static f32 dm23_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
     return arg0 + ((f32)arg3 * ((arg1 - arg0) / (f32)arg2));
 }

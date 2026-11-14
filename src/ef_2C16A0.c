@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-void ef_just_dif_public(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void ef_just_dif_public(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void ef_just_dif_set();
 void ef_just_dif_set(s32 arg0, s32 arg1, s32 arg2) {
     ef_just_dif_public(arg0, arg1, arg2, 0);
@@ -12,7 +12,7 @@ void ef_just_dif_set(s32 arg0, s32 arg1, s32 arg2) {
 
 extern u8 model_work[];
 extern u8 ef_just_dif_move[];
-void ef_just_dif_public(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+static void ef_just_dif_public(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;

@@ -219,7 +219,7 @@ void efct_char_set_0028AAF0(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void pls28_move(void *arg0);
+static void pls28_move(void *arg0);
 s32 pls28_set();
 s32 pls28_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -239,7 +239,7 @@ s32 pls28_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pls28_jmp_tbl__130[2])();
-void pls28_move(void *arg0) {
+static void pls28_move(void *arg0) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     void *temp_a1;
@@ -261,8 +261,8 @@ void type00_move_0028ACA0(PLW *wk) {
     type00_jmp_tbl__138[wk->unk_004]();
 }
 
-void pls28_char_set();
-void pls28_char_set();
+static void pls28_char_set();
+static void pls28_char_set();
 s32 fptosi(f32);
 void type00_int_0028ACC0(PLW *wk);
 void type00_int_0028ACC0(PLW *wk) {
@@ -389,7 +389,7 @@ void pls28_ers(PLW *wk) {
     Push_work();
 }
 
-void pls28_char_set(PLW *arg0, s32 arg1) {
+static void pls28_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;

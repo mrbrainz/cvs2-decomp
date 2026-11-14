@@ -13,7 +13,7 @@ void efct1f_set(PLW *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void free1f_move(PLW *wk);
+static void free1f_move(PLW *wk);
 void free_set_00183310(void *arg0) {
     void *temp_v0;
 
@@ -29,7 +29,7 @@ void free_set_00183310(void *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct1f_move(PLW *wk);
+static void efct1f_move(PLW *wk);
 void efct_set_00183380(void *arg0) {
     void *temp_v0;
 
@@ -45,7 +45,7 @@ void efct_set_00183380(void *arg0) {
 }
 
 extern void (*free1f_jmp_tbl__54[])();
-void free1f_move(PLW *wk) {
+static void free1f_move(PLW *wk) {
     PLW *temp_v1;
     struct V4 { f32 a,b,c,d; };
     struct V3 { f32 a,b,c; };
@@ -70,7 +70,7 @@ void free1f_move(PLW *wk) {
 }
 
 extern void (*efct1f_jmp_tbl__67[])();
-void efct1f_move(PLW *wk) {
+static void efct1f_move(PLW *wk) {
     PLW *temp_v1;
     struct V4 { f32 a,b,c,d; };
     struct V3 { f32 a,b,c; };
@@ -92,7 +92,7 @@ void efct1f_move(PLW *wk) {
     }
 }
 
-void free1f_char_set(PLW *wk);
+static void free1f_char_set(PLW *wk);
 void free1f_int(PLW *wk);
 void free1f_int(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;
@@ -115,7 +115,7 @@ void free1f_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-void efct1f_char_set(PLW *wk);
+static void efct1f_char_set(PLW *wk);
 void efct1f_int(PLW *wk);
 void efct1f_int(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;
@@ -177,7 +177,7 @@ void efct1f_ers(PLW *wk) {
     Push_work();
 }
 
-void free1f_char_set(PLW *wk) {
+static void free1f_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;
@@ -202,7 +202,7 @@ void free1f_char_set(PLW *wk) {
     }
 }
 
-void efct1f_char_set(PLW *wk) {
+static void efct1f_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;

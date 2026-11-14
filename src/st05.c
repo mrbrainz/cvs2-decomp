@@ -21,8 +21,8 @@ void st05_00_move(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 1;
 }
 
-void ship_se_req(PLW *wk);
-void ship_se_req(PLW *wk) {
+static void ship_se_req(PLW *wk);
+static void ship_se_req(PLW *wk) {
     SYS *sys = Sys;
     if (wk->vel_y != sys->unk_03B[0xC6]) {
         wk->vel_y = sys->unk_03B[0xC6];
@@ -63,7 +63,7 @@ void st05_02_move(PLW *wk) {
     }
 }
 
-void st05_03_pull_sub(s32 arg0);
+static void st05_03_pull_sub(s32 arg0);
 void st05_03_move(PLW *wk);
 void st05_03_move(PLW *wk) {
     s8 step = wk->unk_004;
@@ -94,7 +94,7 @@ void st05_03_move(PLW *wk) {
     }
 }
 
-s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
+static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
 void st05_04_move(PLW *wk);
 void st05_04_move(PLW *wk) {
     s8 step = wk->unk_004;
@@ -123,7 +123,7 @@ void st05_04_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_05_move);
 
-s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
+static s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
 void st05_06_move(PLW *wk);
 void st05_06_move(PLW *wk) {
     s8 step = wk->unk_004;
@@ -235,8 +235,8 @@ void st05_0D_move(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0E_move);
 
 extern s16 *st05_0f_adrs[1];
-void st05_0f_model_move(void *arg0);
-void st05_0f_model_move(void *arg0) {
+static void st05_0f_model_move(void *arg0);
+static void st05_0f_model_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
     struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
@@ -264,7 +264,7 @@ void st05_0f_model_move(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0F_move);
 
 f32 stg_tblmove_calc(void *, s32, s32, s32);
-void st05_10_pull_sub(void);
+static void st05_10_pull_sub(void);
 extern u8 st05_s215_pos[];
 void st05_10_move(PLW *arg0);
 void st05_10_move(PLW *arg0) {
@@ -369,7 +369,7 @@ void st05_12_move(PLW *wk) {
     }
 }
 
-s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
+static s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     PLW *wk = arg0;
     f32 v;
     s32 var_v0;
@@ -411,7 +411,7 @@ s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     return var_v0;
 }
 
-s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
+static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
     PLW *wk = arg0;
     f32 v;
     s32 var_v0;
@@ -459,8 +459,8 @@ struct sub1_obj { u8 pad[0x28]; s32 flags; u8 pad2[4]; struct sub1_vec3 pos; };
 extern u8 model_work[];
 extern u8 st05_01_model_tbl[];
 extern u8 st05_def_tbl[];
-void st05_01_pull_sub(s32 arg0);
-void st05_01_pull_sub(s32 arg0) {
+static void st05_01_pull_sub(s32 arg0);
+static void st05_01_pull_sub(s32 arg0) {
     extern void stage_wk_move(void);
     s32 var_s0;
     u8 *var_s1;
@@ -502,8 +502,8 @@ struct stage_v3 { f32 x,y,z; };
 extern u8 model_work[];
 M2C_UNK st05_01_pull_sub3(M2C_UNK, void *);
 extern u8 st05_01_pull_tbl2[];
-void st05_01_pull_sub2(s32 arg0);
-void st05_01_pull_sub2(s32 arg0) {
+static void st05_01_pull_sub2(s32 arg0);
+static void st05_01_pull_sub2(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = 0;
@@ -529,8 +529,8 @@ extern f32 st05_01_tbl4[];
 extern f32 st05_01_tbl4_1[];
 extern u8 st05_argb_tbl[];
 extern u8 st05_def_tbl[];
-void st05_01_pull_sub4(s32 arg0);
-void st05_01_pull_sub4(s32 arg0) {
+static void st05_01_pull_sub4(s32 arg0);
+static void st05_01_pull_sub4(s32 arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -590,8 +590,8 @@ check:
 struct stage_loop5_v4 { f32 x,y,z,w; };
 extern u8 st05_01_tbl5[];
 extern u8 st05_argb_tbl[];
-void st05_01_pull_sub5(s32 arg0);
-void st05_01_pull_sub5(s32 arg0) {
+static void st05_01_pull_sub5(s32 arg0);
+static void st05_01_pull_sub5(s32 arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -642,8 +642,8 @@ check:
 struct stage_loop_v4 { f32 x,y,z,w; };
 extern u8 st05_01_tbl6[];
 extern u8 st05_argb_tbl[];
-void st05_01_pull_sub6(s32 arg0);
-void st05_01_pull_sub6(s32 arg0) {
+static void st05_01_pull_sub6(s32 arg0);
+static void st05_01_pull_sub6(s32 arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -691,8 +691,8 @@ check:
 struct stage_v4 { f32 x,y,z,w; };
 extern u8 st05_argb_tbl[];
 extern u8 st05_def_tbl[];
-void st05_01_pull_sub7(s32 arg0);
-void st05_01_pull_sub7(s32 arg0) {
+static void st05_01_pull_sub7(s32 arg0);
+static void st05_01_pull_sub7(s32 arg0) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -741,7 +741,7 @@ INCLUDE_ASM("asm/nonmatchings/st05", st05_05_pull_sub2);
 
 struct stage_copy3 { f32 x,y,z; };
 extern u8 st05_03_pull_pos[];
-void st05_03_pull_sub(s32 arg0) {
+static void st05_03_pull_sub(s32 arg0) {
     s32 var_s0;
     u8 *var_s1;
     s32 var_s2;
@@ -778,7 +778,7 @@ loop_1:
     }
 }
 
-void st05_10_pull_sub(void) {
+static void st05_10_pull_sub(void) {
     u8 *temp_v0;
     s32 var_s1;
     s32 var_s2;

@@ -2,9 +2,9 @@
 #include "plw.h"
 #include "m2c.h"
 extern void (*dm02_id_jmp__38[])();
-void dm02_move();
+static void dm02_move();
 
-void dm02_move(PLW *wk) {
+static void dm02_move(PLW *wk) {
     dm02_id_jmp__38[wk->unk_023]();
 }
 
@@ -37,8 +37,8 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_004);
 INCLUDE_ASM("asm/nonmatchings/dm02", reader_pl_type);
 
 extern u8 dm02_pl_type_uv[];
-void dm0204_uv_set(void *arg0, s8 arg1);
-void dm0204_uv_set(void *arg0, s8 arg1) {
+static void dm0204_uv_set(void *arg0, s8 arg1);
+static void dm0204_uv_set(void *arg0, s8 arg1) {
     s32 temp_a1;
 
     temp_a1 = arg1 * 2;

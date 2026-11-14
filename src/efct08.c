@@ -1,13 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void efct08_char_set(PLW *wk);
+static void efct08_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 void efct08_ers();
 void efct08_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct08_move(PLW *wk);
+static void efct08_move(PLW *wk);
 void efct08_set();
 void efct08_set(PLW *arg0) {
     PLW *temp_v0;
@@ -25,7 +25,7 @@ void efct08_set(PLW *arg0) {
 
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*efct08_jmp_tbl__44[])();
-void efct08_move(PLW *wk) {
+static void efct08_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -85,7 +85,7 @@ void efct08_ers(PLW *wk) {
     Push_work();
 }
 
-void efct08_char_set(PLW *wk) {
+static void efct08_char_set(PLW *wk) {
     PLW *temp_a3;
     s8 temp_v1;
     s8 temp_a2_2;
@@ -114,7 +114,7 @@ void efct08_char_set(PLW *wk) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct08_mask_move(void *arg0);
+static void efct08_mask_move(void *arg0);
 s32 efct08_mask_set();
 s32 efct08_mask_set(void *arg0) {
     PLW *temp_v0;
@@ -131,7 +131,7 @@ s32 efct08_mask_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-void mask_move(PLW *wk);
+static void mask_move(PLW *wk);
 void mask_set();
 void mask_set(PLW *arg0) {
     PLW *temp_v0;
@@ -148,7 +148,7 @@ void mask_set(PLW *arg0) {
 }
 
 extern void (*efct08_mask_jmp_tbl__95[])(void *);
-void efct08_mask_move(void *arg0) {
+static void efct08_mask_move(void *arg0) {
     struct vec3 { f32 v[3]; };
     struct vec4 { f32 v[4]; };
     char *dst = (char *)arg0;
@@ -193,8 +193,8 @@ INCLUDE_ASM("asm/nonmatchings/efct08", efct08_mask_mov);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_char_set);
 
-void mask_remove_ck();
-void mask_remove_ck(PLW *wk) {
+static void mask_remove_ck();
+static void mask_remove_ck(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
@@ -206,7 +206,7 @@ void mask_remove_ck(PLW *wk) {
 }
 
 extern void (*mask_jmp_tbl__133[])();
-void mask_move(PLW *wk) {
+static void mask_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -221,8 +221,8 @@ void mask_move(PLW *wk) {
 }
 
 void mask_mov();
-void mask_char_set2();
-void mask_char_set2();
+static void mask_char_set2();
+static void mask_char_set2();
 s32 fptosi(f32);
 void mask_int(PLW *wk);
 void mask_int(PLW *wk) {
@@ -317,14 +317,14 @@ block_10:
     ef_char_move(wk);
 }
 
-void mask_char_set2(PLW *arg0, s32 arg1) {
+static void mask_char_set2(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;
     ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1 & 0xFFFF);
 }
 
-void efct08_nail_move(void *arg0);
+static void efct08_nail_move(void *arg0);
 s32 efct08_nail_set();
 s32 efct08_nail_set(PLW *arg0) {
     PLW *temp_v0;
@@ -341,7 +341,7 @@ s32 efct08_nail_set(PLW *arg0) {
     return (s32) temp_v0;
 }
 
-void nail_move(PLW *wk);
+static void nail_move(PLW *wk);
 void nail_set();
 void nail_set(void *arg0) {
     PLW *temp_v0;
@@ -364,7 +364,7 @@ typedef struct {
     f32 x, y, z;
 } NailVec3;
 extern void (*efct08_nail_jmp_tbl__207[])(void *);
-void efct08_nail_move(void *arg0)
+static void efct08_nail_move(void *arg0)
 {
     u8 *self = (u8 *)arg0;
     u8 *src = *(u8 **)(self + 0x18);
@@ -408,8 +408,8 @@ INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_mov);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_char_set);
 
-void nail_remove_ck(PLW *wk);
-void nail_remove_ck(PLW *wk) {
+static void nail_remove_ck(PLW *wk);
+static void nail_remove_ck(PLW *wk) {
     PLW *temp_s0;
     u8 *temp_a0;
     u8 *temp_a1;
@@ -432,7 +432,7 @@ void nail_remove_ck(PLW *wk) {
 }
 
 extern void (*nail_jmp_tbl__247[])(PLW *);
-void nail_move(PLW *wk) {
+static void nail_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
@@ -447,8 +447,8 @@ void nail_move(PLW *wk) {
 }
 
 void nail_mov();
-void nail_char_set2();
-void nail_char_set2();
+static void nail_char_set2();
+static void nail_char_set2();
 void nail_int(PLW *wk);
 void nail_int(PLW *wk) {
     PLW *temp_s0;
@@ -521,7 +521,7 @@ void nail_mv0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv1);
 
-void nail_char_set2(PLW *arg0, s32 arg1) {
+static void nail_char_set2(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;

@@ -2,12 +2,12 @@
 #include "plw.h"
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
-void efct03_char_set(PLW *wk);
+static void efct03_char_set(PLW *wk);
 void efct03_ers();
 void efct03_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void efct03_move(void *a0);
+static void efct03_move(void *a0);
 s32 efct03_set();
 s32 efct03_set(void *arg0) {
     PLW *temp_v0;
@@ -32,7 +32,7 @@ typedef struct {
 } EfV3;
 extern s32 special_req_ck(void *obj);
 extern void (*efct03_jmp_tbl__44[])(void *obj);
-void efct03_move(void *a0)
+static void efct03_move(void *a0)
 {
     u8 *obj = (u8 *)a0;
     u8 *src = *(u8 **)(obj + 0x18);
@@ -98,7 +98,7 @@ void efct03_ers(PLW *wk) {
     Push_work();
 }
 
-void efct03_char_set(PLW *wk) {
+static void efct03_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
     u8 *temp_a2;

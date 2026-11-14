@@ -445,15 +445,15 @@ void pl12_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_barn_ck(s32 arg0);
-s32 cmd_bwolf_ck(s32 arg0);
-s32 cmd_cshoot_ck(s32 arg0);
+static s32 cmd_barn_ck(s32 arg0);
+static s32 cmd_bwolf_ck(s32 arg0);
+static s32 cmd_cshoot_ck(s32 arg0);
 s32 cmd_gc12_ck();
-s32 cmd_pdunk_ck(s32 arg0);
-s32 cmd_powerg_ck(s32 arg0);
+static s32 cmd_pdunk_ck(s32 arg0);
+static s32 cmd_powerg_ck(s32 arg0);
 s32 cmd_provoke_ck_00203080(s32);
-s32 cmd_pwave_ck(s32 arg0);
-s32 cmd_rtackle_ck(s32 arg0);
+static s32 cmd_pwave_ck(s32 arg0);
+static s32 cmd_rtackle_ck(s32 arg0);
 void pl12_special_ck();
 void pl12_special_ck(s32 arg0) {
     if ((cmd_rtackle_ck(arg0) == 0) && (cmd_powerg_ck(arg0) == 0) && (cmd_bwolf_ck(arg0) == 0) && (cmd_pwave_ck(arg0) == 0) && (cmd_pdunk_ck(arg0) == 0) && (cmd_barn_ck(arg0) == 0) && (cmd_cshoot_ck(arg0) == 0) && (cmd_provoke_ck_00203080(arg0) == 0)) {
@@ -480,7 +480,7 @@ s32 cmd_gc12_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_rtackle_ck(s32 arg0) {
+static s32 cmd_rtackle_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D0);
@@ -496,7 +496,7 @@ s32 cmd_rtackle_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_powerg_ck(s32 arg0) {
+static s32 cmd_powerg_ck(s32 arg0) {
     s8 *temp_s1;
 
     temp_s1 = (void *)(arg0 + 0x2E8);
@@ -516,7 +516,7 @@ s32 cmd_powerg_ck(s32 arg0) {
 }
 
 M2C_UNK combo_kick(s32, s32);
-s32 cmd_bwolf_ck(s32 arg0) {
+static s32 cmd_bwolf_ck(s32 arg0) {
     s32 temp_s1;
 
     temp_s1 = arg0 + 0x2F0;
@@ -533,7 +533,7 @@ s32 cmd_bwolf_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_pdunk_ck(s32 arg0) {
+static s32 cmd_pdunk_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2F8);
@@ -549,7 +549,7 @@ s32 cmd_pdunk_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_pwave_ck(s32 arg0) {
+static s32 cmd_pwave_ck(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x2C0;
@@ -566,7 +566,7 @@ s32 cmd_pwave_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_barn_ck(s32 arg0) {
+static s32 cmd_barn_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2C8);
@@ -583,7 +583,7 @@ s32 cmd_barn_ck(s32 arg0) {
     return 0;
 }
 
-s32 cmd_cshoot_ck(s32 arg0) {
+static s32 cmd_cshoot_ck(s32 arg0) {
     void *temp_s0;
 
     temp_s0 = (void *)(arg0 + 0x2D8);

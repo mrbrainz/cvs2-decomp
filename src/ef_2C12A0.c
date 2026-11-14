@@ -39,8 +39,8 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C12A0", ef_gr_hit_public);
 
 extern u8 model_work[];
 extern s16 scroll_work[];
-void ef_gr_hit_move(PLW *wk);
-void ef_gr_hit_move(PLW *wk) {
+static void ef_gr_hit_move(PLW *wk);
+static void ef_gr_hit_move(PLW *wk) {
 #pragma divbyzerocheck on
     if (wk->timer >= wk->unk_022 * wk->timer2) {
         wk->unk_002 = 0;

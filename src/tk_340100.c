@@ -36,8 +36,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_move_00340410);
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_exit_00340C30);
 
-void To_Regulation_Exit();
-void To_Regulation_Exit(void *arg0, s32 arg1) {
+static void To_Regulation_Exit();
+static void To_Regulation_Exit(void *arg0, s32 arg1) {
 
     switch (arg1 & 0xFF) {
     case 0:
@@ -84,8 +84,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff0_mv_003410A0);
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff1_mv);
 
-void tk_eff2_mv();
-void tk_eff2_mv(void *arg0) {
+static void tk_eff2_mv();
+static void tk_eff2_mv(void *arg0) {
     u8 temp_a1;
 
     temp_a1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0x14), u8 *, 0xD);
@@ -101,8 +101,8 @@ void tk_eff2_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_cursor1_mv_003412B0);
 
-void tk_eff3_mv(void *arg0);
-void tk_eff3_mv(void *arg0) {
+static void tk_eff3_mv(void *arg0);
+static void tk_eff3_mv(void *arg0) {
     u8 temp_v1;
     void *temp_a2;
 

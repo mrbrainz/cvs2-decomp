@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-void em_mv20(PLW *wk);
+static void em_mv20(PLW *wk);
 void pl_bdash_set(PLW *wk);
 void pl_dm_to_clr(PLW *wk);
 void psyco_set();
@@ -18,7 +18,7 @@ void sleep_param_set();
 s32 pl_turn_ck();
 void pl_sit_set();
 void pl_mv110();
-void pl_mv0E3_exit_set();
+static void pl_mv0E3_exit_set();
 void pl_mv022();
 void pl_mv020();
 void pl_dm23();
@@ -40,7 +40,7 @@ void pl_to_clr();
 void pl_move21();
 void pl_dm24();
 void pl_to_normal();
-void em_mv22();
+static void em_mv22();
 void pl_walk_rate();
 void move1_exit_set();
 void dm_chr_dir_set();
@@ -683,7 +683,7 @@ void pl_mv020(PLW *wk) {
     em_mv20(wk);
 }
 
-void em_mv20(PLW *wk) {
+static void em_mv20(PLW *wk) {
     wk->dir = (s8) wk->opp_dir;
     if (M2C_FIELD(wk, s8 *, 0x22) == 0) {
         pl_char_set(wk, 0, 2);
@@ -783,7 +783,7 @@ void pl_mv022(PLW *wk) {
     em_mv22(wk);
 }
 
-void em_mv22(PLW *wk) {
+static void em_mv22(PLW *wk) {
     wk->dir = (s8) wk->opp_dir;
     pl_walk_rate(wk);
     pl_mv023(wk);
@@ -2101,7 +2101,7 @@ void pl_mv0E3(PLW *arg0) {
     }
 }
 
-void pl_mv0E3_exit_set(PLW *wk) {
+static void pl_mv0E3_exit_set(PLW *wk) {
     wk->step = 3;
     wk->frm_time = 1;
     wk->timer = 5;
@@ -3268,7 +3268,7 @@ void pl_dm41(PLW *wk) {
     pl_char_move(wk);
 }
 
-void down_esc_set();
+static void down_esc_set();
 s32 down_esc_ck();
 
 void pl_dm42(PLW *arg0) {
@@ -4750,8 +4750,8 @@ done:
     return result;
 }
 
-void down_esc_set();
-void down_esc_set(PLW *wk) {
+static void down_esc_set();
+static void down_esc_set(PLW *wk) {
     wk->unk_004 = 1;
     wk->unk_005 = 0;
     wk->unk_006 = 0xC;

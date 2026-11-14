@@ -5,8 +5,8 @@ void tk_eff_mv_003300D0();
 #include "m2c.h"
 void tk_eff_mv_00();
 
-void tk_cursor_mv();
-void tk_string_mv();
+static void tk_cursor_mv();
+static void tk_string_mv();
 void tk_eff_dummy();
 void set_rest_time();
 void * tk_eff_set();
@@ -198,8 +198,8 @@ void tk_eff_mv_04(PLW *arg0) {
 }
 
 extern void (*tk_cursor_mv_jmp__241[2])();
-void tk_cursor_mv();
-void tk_cursor_mv(void *arg0) {
+static void tk_cursor_mv();
+static void tk_cursor_mv(void *arg0) {
     tk_cursor_mv_jmp__241[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
@@ -208,8 +208,8 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv_00);
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv_01);
 
 extern void (*tk_string_mv_jmp__286[])();
-void tk_string_mv();
-void tk_string_mv(void *arg0) {
+static void tk_string_mv();
+static void tk_string_mv(void *arg0) {
     tk_string_mv_jmp__286[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
@@ -230,8 +230,8 @@ void Set_disp_tour_info(void) {
 }
 
 extern u8 cursor_pos__393[];
-void tk_mask_mv_00(void *arg0);
-void tk_mask_mv_00(void *arg0) {
+static void tk_mask_mv_00(void *arg0);
+static void tk_mask_mv_00(void *arg0) {
     s8 temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, s8 *, 4);
@@ -266,7 +266,7 @@ extern u8 Tr_matching_chat;
 extern u8 CurrentBlockType;
 extern u8 change_current_tbl[];
 
-void tk_dummy_mv(void *arg0) {
+static void tk_dummy_mv(void *arg0) {
     if (((u8) Tr_matching_chat != 0) || (*(change_current_tbl + CurrentBlockType) != M2C_FIELD(arg0, u8 *, 0x21))) {
         M2C_FIELD(arg0, s8 *, 2) = 0;
         return;
@@ -277,8 +277,8 @@ void tk_dummy_mv(void *arg0) {
 s32 GetMaxLevel();
 M2C_UNK tk_eff_change(void *, M2C_UNK);
 extern u8 DispBlockLevel;
-void tk_medal_mv(void *arg0);
-void tk_medal_mv(void *arg0) {
+static void tk_medal_mv(void *arg0);
+static void tk_medal_mv(void *arg0) {
     s64 var_a0;
     u8 temp_s1;
 
@@ -304,8 +304,8 @@ void tk_medal_mv(void *arg0) {
 
 extern u8 DispBlockLevel;
 extern u8 Tr_matching_chat;
-void tk_tor_plate_mv();
-void tk_tor_plate_mv(void *arg0) {
+static void tk_tor_plate_mv();
+static void tk_tor_plate_mv(void *arg0) {
     u8 temp_s0;
 
     if (Tr_matching_chat != 0) {
@@ -325,8 +325,8 @@ block_6:
     tk_eff_change(arg0, 0x74);
 }
 
-void tk_tor_honsen_mv(void *arg0);
-void tk_tor_honsen_mv(void *arg0) {
+static void tk_tor_honsen_mv(void *arg0);
+static void tk_tor_honsen_mv(void *arg0) {
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
     s32 var_s0;
 
@@ -360,8 +360,8 @@ extern u8 MyEntryInfo[];
 extern void *DispEntryPtr;
 extern u8 my_name_cursor_tbl[];
 extern f32 tr_pos[2];
-void tk_tor_waku_mv(void *arg0);
-void tk_tor_waku_mv(void *arg0) {
+static void tk_tor_waku_mv(void *arg0);
+static void tk_tor_waku_mv(void *arg0) {
     s32 i;
     u8 *entry;
     f32 *p = (f32 *)arg0;
@@ -397,8 +397,8 @@ extern s32 sprintf(char *, const char *, ...);
 extern s32 strlen(const char *);
 void nfSetColor(s32);
 void nfDisp(f32, f32, f32, void *);
-void rest_time_move(PLW *wk);
-void rest_time_move(PLW *wk) {
+static void rest_time_move(PLW *wk);
+static void rest_time_move(PLW *wk) {
     char buf[32];
     s32 mins;
     s32 tens;
@@ -437,7 +437,7 @@ void rest_time_move(PLW *wk) {
     }
 }
 
-void rest_time_move(PLW *);
+static void rest_time_move(PLW *);
 void set_rest_time(void) {
     void *temp_v0;
 

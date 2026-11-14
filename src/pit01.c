@@ -1,18 +1,18 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-void pit01_mv02_00();
-void pit01_mv01();
+static void pit01_mv02_00();
+static void pit01_mv01();
 
 INCLUDE_ASM("asm/nonmatchings/pit01", Pit01_set);
 
-void pit01_02();
-void pit01_03(void *arg0, void *arg1);
+static void pit01_02();
+static void pit01_03(void *arg0, void *arg1);
 void pit01_00(s32, s32);
 void pit01_01(s32, s32);
 M2C_UNK pit01_04(s32, s32);
-void pit01_mv00(s32 a0);
-void pit01_mv00(s32 a0) {
+static void pit01_mv00(s32 a0);
+static void pit01_mv00(s32 a0) {
     s32 v = M2C_FIELD(a0, s8 *, 0x23);
 
     if (v == 0) {
@@ -41,7 +41,7 @@ INCLUDE_ASM("asm/nonmatchings/pit01", pit01_04);
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_01);
 
 extern u8 model_work[];
-void pit01_02(void *arg0, void *arg1) {
+static void pit01_02(void *arg0, void *arg1) {
     struct { s8 p[0x100]; f32 v; } *fa_arg0_100;
     struct { s8 p[0x104]; s32 v; } *fa_arg0_104;
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
@@ -73,7 +73,7 @@ void pit01_02(void *arg0, void *arg1) {
 
 extern float vec0[];
 extern float vec1[];
-void pit01_03(void *arg0, void *arg1) {
+static void pit01_03(void *arg0, void *arg1) {
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
     struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
     struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
@@ -105,7 +105,7 @@ void pit01_03(void *arg0, void *arg1) {
     fa_arg0_2->v = 0;
 }
 
-void pit01_mv01(void) {
+static void pit01_mv01(void) {
 
 }
 
@@ -113,7 +113,7 @@ INCLUDE_ASM("asm/nonmatchings/pit01", gauge_pull);
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02);
 
-void pit01_mv02_00(void) {
+static void pit01_mv02_00(void) {
 
 }
 

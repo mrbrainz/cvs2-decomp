@@ -15,7 +15,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl2c_ers();
 
-void pshl2c_move();
+static void pshl2c_move();
 s32 pshl2c_set();
 s32 pshl2c_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -41,8 +41,8 @@ s32 pshl2c_set(PLW *arg0, s32 arg1) {
 }
 
 extern void (*pshl2c_jmp_tbl__44[])();
-void pshl2c_move();
-void pshl2c_move(PLW *wk) {
+static void pshl2c_move();
+static void pshl2c_move(PLW *wk) {
     pshl2c_jmp_tbl__44[wk->unk_020]();
 }
 
@@ -65,7 +65,7 @@ void pshl2c_00_mov(PLW *wk) {
     pshl2c_00_jmp_tbl__71[wk->step]();
 }
 
-void pshl2c_char_set();
+static void pshl2c_char_set();
 M2C_UNK shell_char_move();
 void pshl2c_000();
 void pshl2c_000(PLW *wk) {
@@ -133,7 +133,7 @@ void pshl2c_002(PLW *wk) {
     }
 }
 
-void pshl2c_char_set();
+static void pshl2c_char_set();
 void pshl2c_003();
 void pshl2c_003(PLW *wk) {
     s32 temp_v1;
@@ -524,8 +524,8 @@ void pshl2c_ers(PLW *wk) {
     Push_hitck();
 }
 
-void pshl2c_char_set();
-void pshl2c_char_set(PLW *arg0, s32 arg1) {
+static void pshl2c_char_set();
+static void pshl2c_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
     temp_v1 = arg0->owner->cd->anim;

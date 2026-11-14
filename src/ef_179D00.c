@@ -9,14 +9,14 @@ typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 void ef_piyo_die();
 extern void (*ef_piyo_jmp_tbl__54[])();
-void ef_piyo_move();
+static void ef_piyo_move();
 #include "m2c.h"
 s32 Push_work();
 void ef_piyo_ers();
 
 INCLUDE_ASM("asm/nonmatchings/ef_179D00", ef_piyo_set);
 
-void ef_piyo_move(void *arg0) {
+static void ef_piyo_move(void *arg0) {
     ef_piyo_jmp_tbl__54[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
