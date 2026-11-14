@@ -256,7 +256,61 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set2_sub);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set2);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set3);
+typedef struct { f32 x, y, z; } Vec3;
+extern u8 model_work[];
+extern u8 dm02_ang_tbl[];
+static void dm02_00_set3(PLW *wk);
+static void dm02_00_set3(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
+    struct { s8 p[0x21]; u8 v; } *fa_temp_v0_21;
+    struct { s8 p[0x22]; s8 v; } *fa_temp_v0_22;
+    struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x30]; f32 v; } *fa_temp_v0_30;
+    struct { s8 p[0x34]; s32 v; } *fa_temp_v0_34;
+    struct { s8 p[0x38]; s32 v; } *fa_temp_v0_38;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work((s32) wk, 5, 2));
+    fa_temp_v0_2 = (void *)temp_v0;
+    fa_temp_v0_90 = (void *)temp_v0;
+    fa_temp_v0_88 = (void *)temp_v0;
+    fa_temp_v0_38 = (void *)temp_v0;
+    fa_temp_v0_34 = (void *)temp_v0;
+    fa_temp_v0_30 = (void *)temp_v0;
+    fa_temp_v0_28 = (void *)temp_v0;
+    fa_temp_v0_23 = (void *)temp_v0;
+    fa_temp_v0_22 = (void *)temp_v0;
+    fa_temp_v0_21 = (void *)temp_v0;
+    fa_temp_v0_1E = (void *)temp_v0;
+    fa_temp_v0_1C = (void *)temp_v0;
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm02_move;
+        fa_temp_v0_2->v = 0;
+        fa_temp_v0_90->v = 0x5F;
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        fa_temp_v0_30->v = -16.914f;
+        fa_temp_v0_34->v = 0x408E9FBE;
+        fa_temp_v0_38->v = 0xC20C051F;
+        if ((u8) wk->unk_021 != 0) {
+            f32 d = 33.828f;
+            fa_temp_v0_30->v = fa_temp_v0_30->v + d;
+        }
+        *(Vec3 *)((u8 *)temp_v0 + 0x7C) = *(Vec3 *)dm02_ang_tbl;
+        fa_temp_v0_1C->v = 0;
+        fa_temp_v0_1E->v = 0;
+        fa_temp_v0_23->v = 0xD;
+        fa_temp_v0_21->v = *(u8 *)&wk->unk_021;
+        fa_temp_v0_22->v = (s8) wk->unk_022;
+        fa_temp_v0_28->v = 0x401;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = wk;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set4);
 
