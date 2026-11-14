@@ -714,7 +714,20 @@ void key_esc(void) {
     M2C_FIELD(kb, s32 *, 4) = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", key_backspace);
+void key_backspace(void);
+void key_backspace(void) {
+    u8 *p;
+    if (M2C_FIELD(kb, u8 *, 0x4C) != 0 || ctrl_key_ck() == 0) {
+        cmd_backspace(1);
+        Sound_Heart_SYSTEM(0, 0x9C);
+    } else if (*inbuf != 0) {
+        p = (u8 *)kb;
+        M2C_FIELD(kb, u8 *, 0x4D) -= (u8)backspace_all((char *)inbuf, p[0x4D]);
+    } else {
+        p = (u8 *)kb;
+        M2C_FIELD(kb, u8 *, 0x50) -= (u8)backspace_all((char *)basebuf, p[0x50]);
+    }
+}
 
 extern u8 kouho[];
 extern u8 kouzoku[];

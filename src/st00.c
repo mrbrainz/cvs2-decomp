@@ -260,9 +260,35 @@ void st00_0a_move(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x1C) = (s16) M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s16 *, 0x1C);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_0b_move);
+extern u8 st00_s021_ang[];
+void st00_0b_move(void *arg0);
+void st00_0b_move(void *arg0) {
+    St00Move *p = (St00Move *)arg0;
+    volatile s16 *q = &p->v1c;
+    s32 t;
+    p->v1c = M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s16 *, 0x1C);
+    p->v28 = 0x1003;
+    t = *q;
+    p->v7c = stg_tblmove_calc((void *)st00_s021_ang, 0xA0, t, 0x20);
+    if (M2C_FIELD(arg0, s8 *, 0x22) != 0) {
+        p->v7c = -p->v7c;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_0c_move);
+extern u8 st00_s022_ang[];
+void st00_0c_move(void *arg0);
+void st00_0c_move(void *arg0) {
+    St00Move *p = (St00Move *)arg0;
+    volatile s16 *q = &p->v1c;
+    s32 t;
+    p->v1c = M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s16 *, 0x1C);
+    p->v28 = 0x1003;
+    t = *q;
+    p->v7c = stg_tblmove_calc((void *)st00_s022_ang, 0xA0, t, 0x20);
+    if (M2C_FIELD(arg0, s8 *, 0x22) != 0) {
+        p->v7c = -p->v7c;
+    }
+}
 
 s32 fptodp(f32);
 void st00_0d_move(void *arg0);
