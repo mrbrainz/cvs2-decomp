@@ -82,8 +82,8 @@ loop_5:
     M2C_FIELD(arg0, s16 *, 0xA4) = (s16) (var_a3 - 1);
 }
 
-void get_seq_idx(void *arg0, s16 *arg1);
-void get_seq_idx(void *arg0, s16 *arg1) {
+static void get_seq_idx(void *arg0, s16 *arg1);
+static void get_seq_idx(void *arg0, s16 *arg1) {
     s16 first;
     s16 now;
     s16 n;

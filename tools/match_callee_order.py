@@ -37,11 +37,16 @@ WORD = re.compile(r'[A-Za-z_]\w*')
 
 def parse_readelf(text):
     """{name: (addr, size)} for LOCAL FUNC symbols."""
+    """Duplicate names (per-TU statics) keep the first as-is and key the rest
+    `name_ADDR`, the project's naming for them; callers use the addresses."""
     out = {}
     for line in text.splitlines():
         f = line.split()
         if len(f) >= 8 and f[3] == 'FUNC' and f[4] == 'LOCAL':
-            out[f[7]] = (int(f[1], 16), int(f[2], 0))
+            a, name = int(f[1], 16), f[7]
+            if name in out and out[name][0] != a:
+                name = f'{name}_{a:08X}'
+            out[name] = (a, int(f[2], 0))
     return out
 
 
