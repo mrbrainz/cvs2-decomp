@@ -492,14 +492,23 @@ def integrate_batch(q, a):
         if not drafts:
             return result
 
+        made_static = {}  # R178: target -> declarations made static
+        static_ok = static_policy(drafts, originals) if getattr(a, 'auto_static', True) else {}
+
         def sources(chosen):
-            """TU texts with the chosen candidates applied cumulatively on the originals."""
+            """TU texts with the chosen candidates applied cumulatively on the originals.
+            R178: an ELF-LOCAL target that static_safe accepts is declared static, so later
+            callers in the TU compile against its clobber set; the gates build that tree."""
+            import match_callee_order as mco
             texts = dict(originals)
             for target in chosen:
                 tu, fn = target.split('/')
                 new = am.splice_draft(texts[tu], tu, fn, drafts[target])
                 if not new or new.count('INCLUDE_ASM(') != texts[tu].count('INCLUDE_ASM(') - 1:
                     raise ValueError('candidate did not replace exactly one assembly function')
+                if static_ok.get(target):
+                    new, n = mco.make_static(new, fn)
+                    made_static[target] = n
                 texts[tu] = new
             return texts
 
@@ -566,6 +575,9 @@ def integrate_batch(q, a):
                     s['tasks'][target].update(result='source restored but build recovery failed; manual recovery required')
             raise
         result['verified'] = accepted
+        result['static'] = {t: made_static[t] for t in accepted if made_static.get(t)}
+        if result['static'] and getattr(a, 'rescore_callers', True):
+            result['rescored'] = rescore_callers(q, list(result['static']), logdir)
         with q.state() as s:
             for target in drafts:
                 task = s['tasks'][target]
@@ -580,6 +592,84 @@ def integrate_batch(q, a):
                     task.update(status='rejected', result='integration failed; source restored')
                     task['history'].append({'event': 'rejected', 'time': now(), 'logs': str(logdir)})
         return result
+
+
+def callee_ready_rows(rows, ready, limit=None):
+    """R178: keep rows whose target is callee-ready, add callers_blocked, order by callers
+    unblocked (desc) then the incoming order (best diff)."""
+    out = []
+    for i, r in enumerate(rows):
+        info = ready.get(r['target'])
+        if info and info['ready']:
+            out.append((-info['callers_blocked'], i, dict(r, callers_blocked=info['callers_blocked'])))
+    out.sort(key=lambda x: x[:2])
+    out = [r for _, _, r in out]
+    return out[:limit] if limit else out
+
+
+def static_policy(drafts, originals, root=None):
+    """R178: {target: bool} - may the matched target be declared static (ELF-LOCAL, no
+    asm/data or other-TU reference, not already static)? Judged on the pre-splice tree."""
+    import match_callee_order as mco
+    root = root or ROOT
+    try:
+        local, data = mco.local_funcs(root), mco.data_refs(root)
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    local_addr = {v[0] for v in local.values()}
+    texts = {p.stem: p.read_text(errors='replace') for p in sorted((root / 'src').glob('*.c'))}
+    texts.update(originals)
+    out = {}
+    for target in drafts:
+        tu, fn = target.split('/')
+        p = root / 'asm/nonmatchings' / tu / (fn + '.s')
+        e = mco.parse_asm(p.read_text(errors='replace'))[0] if p.exists() else None
+        out[target] = mco.static_safe(fn, tu, e in local_addr, data, texts)[0]
+    return out
+
+
+def rescore_callers(q, static_targets, logdir, root=None):
+    """R178: re-score the stored best draft of every still-asm caller of a newly static
+    function in its TU against the integrated tree. Records new best diffs; returns
+    {caller: 'MATCH' | diff | 'compile' | 'no draft'}."""
+    import match_callee_order as mco
+    import match_db
+    root = root or ROOT
+    texts = {p.stem: p.read_text(errors='replace') for p in sorted((root / 'src').glob('*.c'))}
+    con = match_db.connect(match_db.db_path(q.path), readonly=True)
+    out = {}
+    try:
+        for target in static_targets:
+            tu, fn = target.split('/')
+            for caller in mco.callers_in_tu(fn, tu, texts, root):
+                key = tu + '/' + caller
+                if key in out:
+                    continue
+                row = con.execute('SELECT best_draft_text FROM targets WHERE target=?', (key,)).fetchone()
+                if not row or not row[0]:
+                    out[key] = 'no draft'
+                    continue
+                draft = Path(logdir) / (tu + '.' + caller + '.caller.c')
+                draft.write_text(row[0])
+                r = subprocess.run([sys.executable, 'tools/tucmp.py', tu, caller, str(draft)], cwd=root,
+                                   capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                (Path(logdir) / (tu + '.' + caller + '.caller.log')).write_text(r.stdout + r.stderr)
+                out[key] = parse_tucmp(r.stdout, key)
+    finally:
+        con.close()
+    return out
+
+
+def parse_tucmp(text, target):
+    """'MATCH', an int diff, or 'compile' from tucmp output for target."""
+    for line in reversed(text.splitlines()):
+        if line.startswith(target + ':'):
+            v = line.split(':', 1)[1].strip()
+            if v == 'MATCH':
+                return 'MATCH'
+            m = re.search(r'(\d+) diff', v)
+            return int(m.group(1)) if m else v
+    return 'compile'
 
 
 def index_game_catalog(q, force=False):
@@ -630,12 +720,16 @@ def cmd_bundle(q, a):
 def cmd_query(q, a):
     import match_db
     con = match_db.connect(match_db.db_path(q.path), readonly=True)
-    rows = match_db.query(con, a.max_diff, a.status, a.unparked, a.tu, a.limit)
+    rows = match_db.query(con, a.max_diff, a.status, a.unparked, a.tu, None if getattr(a, 'callee_ready', False) else a.limit)
+    if getattr(a, 'callee_ready', False):
+        import match_callee_order as mco
+        rows = callee_ready_rows(rows, mco.readiness_now(), a.limit)
     if a.json:
         print(json.dumps(rows))
     else:
         for r in rows:
-            print(r['target'], r['status'], r['best_diff'], r['parked_reason'] or '')
+            print(r['target'], r['status'], r['best_diff'], r['parked_reason'] or '',
+                  *(['unblocks=%d' % r['callers_blocked']] if 'callers_blocked' in r else []))
 
 
 def cmd_status(q, a):
@@ -677,7 +771,8 @@ def cmd_integrate_batch(q, a):
     r = integrate_batch(q, a)
     print(json.dumps({'verified': r['verified'], 'builds': r['builds'], 'logs': r['logs'],
                       'rejected': {t: str(e)[-200:] for t, e in r['rejected'].items()},
-                      'skipped': {t: str(e)[-200:] for t, e in r['skipped'].items()}}, indent=2))
+                      'skipped': {t: str(e)[-200:] for t, e in r['skipped'].items()},
+                      'static': r.get('static', {}), 'rescored': r.get('rescored', {})}, indent=2))
     if r['verified']:
         print('Commit the verified src/*.c together, then finish each target with that commit.')
 
@@ -823,6 +918,7 @@ def main():
     p = sub.add_parser('query', help='R144: compact indexed candidate query on matching.db')
     p.add_argument('--max-diff', type=int); p.add_argument('--status'); p.add_argument('--tu'); p.add_argument('--limit', type=int)
     p.add_argument('--unparked', action='store_true'); p.add_argument('--json', action='store_true')
+    p.add_argument('--callee-ready', action='store_true', help='R178: only targets with no unmatched ELF-LOCAL callee, most callers unblocked first')
     p = sub.add_parser('bundle', help='bounded prompt bundle for one target (tools/match_bundle.py)')
     p.add_argument('target'); p.add_argument('--draft'); p.add_argument('--max-chars', type=int, default=8000)
     p = sub.add_parser('claim'); p.add_argument('--owner', required=True)
@@ -851,6 +947,10 @@ def main():
     p = sub.add_parser('integrate-batch', help='R20: gate several submitted MATCHes per build, bisect on failure')
     p.add_argument('targets', nargs='*'); p.add_argument('--owner', required=True)
     p.add_argument('--all-submitted', action='store_true', help='every submitted task')
+    p.add_argument('--no-auto-static', dest='auto_static', action='store_false',
+                   help='R178: do not declare newly matched ELF-LOCAL functions static')
+    p.add_argument('--no-rescore-callers', dest='rescore_callers', action='store_false',
+                   help='R178: skip re-scoring later callers of newly static functions')
     p = sub.add_parser('integrate'); p.add_argument('target'); p.add_argument('--owner', required=True)
     p = sub.add_parser('rollback'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p = sub.add_parser('finish'); p.add_argument('target'); p.add_argument('--commit', required=True)

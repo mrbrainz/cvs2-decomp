@@ -102,5 +102,44 @@ class TestStaticCandidates(unittest.TestCase):
             self.assertEqual(m.static_candidates(local, set(), src, un, root), [('a', 'done', 0x115690)])
 
 
+class TestReadiness(unittest.TestCase):
+    def test_readiness_and_order(self):
+        t = TestAnalyse('run_'); t.setUp()
+        r = m.readiness(t.run_())
+        self.assertEqual(r['t/leaf'], dict(ready=True, callers_blocked=1, blockers=[]))
+        self.assertEqual(r['t/mid'], dict(ready=False, callers_blocked=1, blockers=['leaf']))
+        self.assertFalse(r['t/top']['ready'])
+        self.assertNotIn('adx/libf', r)
+        order = m.order_callee_first(['x/unknown', 't/top', 't/tbl', 't/mid', 't/leaf'], r)
+        self.assertEqual(order, ['t/tbl', 't/leaf', 't/mid', 't/top', 'x/unknown'])
+
+
+class TestMakeStatic(unittest.TestCase):
+    def test_prototype_and_definition_only(self):
+        src = ('void f();\nvoid f(arg0)\ns32 arg0;\n{\n    f(1);\n}\n'
+               's32 *f2(void);\nvoid g(void) { f(2); }\nstatic void h(void);\n'
+               'INCLUDE_ASM("asm/nonmatchings/a", f);\nextern void f();\n')
+        new, n = m.make_static(src, 'f')
+        self.assertEqual(n, 2)
+        self.assertIn('static void f();\nstatic void f(arg0)\n', new)
+        self.assertIn('    f(1);', new)
+        self.assertIn('s32 *f2(void);', new)
+        self.assertIn('extern void f();', new)
+        self.assertEqual(m.make_static('PLW *f(PLW *wk) {}\n', 'f'), ('static PLW *f(PLW *wk) {}\n', 1))
+        self.assertEqual(m.make_static('static void f(void) {}\n', 'f')[1], 0)
+
+
+class TestCallersInTu(unittest.TestCase):
+    def test_jal_callers(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / 'asm/nonmatchings/a').mkdir(parents=True)
+            (root / 'asm/nonmatchings/a/raise.s').write_text('glabel raise\n    /* 1 0011A828 0000BD27 */  addiu $sp, $sp, 0\n')
+            (root / 'asm/nonmatchings/a/caller.s').write_text(ASM)
+            (root / 'asm/nonmatchings/a/other.s').write_text('glabel other\n    /* 1 00120000 0000BD27 */  addiu $sp, $sp, 0\n')
+            src = {'a': 'void raise(void) {}\nINCLUDE_ASM("asm/nonmatchings/a", caller);\nINCLUDE_ASM("asm/nonmatchings/a", other);\n'}
+            self.assertEqual(m.callers_in_tu('raise', 'a', src, root), ['caller'])
+
+
 if __name__ == '__main__':
     unittest.main()

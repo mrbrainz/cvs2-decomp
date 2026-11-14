@@ -272,6 +272,53 @@ class QueueTests(unittest.TestCase):
         self.assertEqual((r['verified'], r['skipped'], r['builds']), (targets, {}, 2))
         self.assertEqual((root / 'src/a.c').read_text(), 's32 f(s32 a) {}\ns32 g(s32 a) {}\n')
 
+    def test_batch_declares_local_match_static_and_rescores_callers(self):
+        # R178: a static-safe ELF-LOCAL match lands static in the gated tree; callers are re-scored.
+        targets = ['a/f', 'a/g']
+        root, fake = self.batch_fixture('s32 f();\nINCLUDE_ASM("x", f);\nINCLUDE_ASM("x", g);\nINCLUDE_ASM("x", h);\n', targets)
+        def cmd(args, **kw):
+            if 'tools/tucmp.py' in args: kw['stdout'].write(f'{args[2]}/{args[3]}: MATCH\n')
+            return subprocess.CompletedProcess(args, 0)
+        seen = {}
+        def rescore(q, static, logdir):
+            seen['static'] = static
+            return {'a/h': 3}
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), \
+                patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake), \
+                patch.object(m, 'static_policy', return_value={'a/f': True, 'a/g': False}), \
+                patch.object(m, 'rescore_callers', side_effect=rescore):
+            r = m.integrate_batch(self.q, SimpleNamespace(targets=targets, owner='codex'))
+        self.assertEqual(r['verified'], targets)
+        self.assertEqual((r['static'], r['rescored'], seen['static']), ({'a/f': 2}, {'a/h': 3}, ['a/f']))
+        self.assertEqual((root / 'src/a.c').read_text(),
+                         'static s32 f();\nstatic s32 f(s32 a) {}\ns32 g(s32 a) {}\nINCLUDE_ASM("x", h);\n')
+
+    def test_batch_auto_static_can_be_disabled(self):
+        targets = ['a/f']
+        root, fake = self.batch_fixture('INCLUDE_ASM("x", f);\n', targets)
+        def cmd(args, **kw):
+            if 'tools/tucmp.py' in args: kw['stdout'].write(f'{args[2]}/{args[3]}: MATCH\n')
+            return subprocess.CompletedProcess(args, 0)
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), \
+                patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake), \
+                patch.object(m, 'static_policy', return_value={'a/f': True}):
+            r = m.integrate_batch(self.q, SimpleNamespace(targets=targets, owner='codex', auto_static=False))
+        self.assertEqual(r['static'], {})
+        self.assertEqual((root / 'src/a.c').read_text(), 's32 f(s32 a) {}\n')
+
+    def test_parse_tucmp_and_callee_ready_rows(self):
+        self.assertEqual(m.parse_tucmp('x\na/f: MATCH\n', 'a/f'), 'MATCH')
+        self.assertEqual(m.parse_tucmp('a/f: 12 diff lines\nLUI MISMATCH\n', 'a/f'), 12)
+        self.assertEqual(m.parse_tucmp('error\ncompile\n', 'a/f'), 'compile')
+        rows = [dict(target='a/x', best_diff=1), dict(target='a/y', best_diff=2),
+                dict(target='a/z', best_diff=3), dict(target='a/w', best_diff=4)]
+        ready = {'a/x': dict(ready=False, callers_blocked=5, blockers=['q']),
+                 'a/y': dict(ready=True, callers_blocked=0, blockers=[]),
+                 'a/z': dict(ready=True, callers_blocked=2, blockers=[])}
+        out = m.callee_ready_rows(rows, ready)
+        self.assertEqual([(r['target'], r['callers_blocked']) for r in out], [('a/z', 2), ('a/y', 0)])
+        self.assertEqual(len(m.callee_ready_rows(rows, ready, 1)), 1)
+
     def test_batch_names_signature_clash_and_keeps_sibling(self):
         # R56: tucmp exit 1 on a prototype clash is a named skip, not a bare CalledProcessError.
         targets = ['a/f', 'a/g']

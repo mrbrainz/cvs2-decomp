@@ -489,6 +489,8 @@ def main():
     src.add_argument('--set', dest='target_set', choices=('near', 'rank', 'tu', 'blocked', 'retry'), help='select targets the way the dashboard does')
     src.add_argument('--tu', help='TU name for --set tu')
     src.add_argument('--count', type=int, default=10, help='how many targets for --set (1-100)')
+    r.add_argument('--callee-first', action='store_true',
+                   help='R178: run targets with no unmatched ELF-LOCAL callee first, most callers unblocked first')
     r.add_argument('--tiers', default='0-5')
     r.add_argument('--llm', '--codex', dest='llm', action='store_true', help='allow t4 LLM refinement calls (spends tokens)')
     r.add_argument('--llm-calls', '--codex-calls', dest='llm_calls', type=int, default=20, help='per-run LLM call cap (dispatches, not dollars)')
@@ -534,6 +536,9 @@ def main():
     import matching as m
     import scratch_runs
     targets = resolve_targets(a)
+    if getattr(a, 'callee_first', False):
+        import match_callee_order as mco
+        targets = mco.order_callee_first(targets, mco.readiness_now())
     state_path = DEFAULT_STATE  # --state is accepted for old callers but ignored (R144)
     cfg = dict(tiers=parse_tiers(a.tiers), llm=a.llm, codex=a.llm,
                llm_attempts=a.llm_attempts, codex_attempts=a.llm_attempts, max_diff=a.max_diff,
