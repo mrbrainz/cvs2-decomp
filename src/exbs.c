@@ -697,7 +697,53 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set12);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set13);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set14);
+typedef struct { f32 x, y, z; } Vec3;
+extern u8 end_ang_tbl[];
+extern u8 end_pos_tbl[];
+extern u8 end_scl_tbl[];
+static void exbs_set14(void);
+static void exbs_set14(void) {
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
+    struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
+    struct { s8 p[0x21]; s8 v; } *fa_temp_v0_21;
+    struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
+    struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    fa_temp_v0_7 = (void *)temp_v0;
+    fa_temp_v0_2 = (void *)temp_v0;
+    fa_temp_v0_90 = (void *)temp_v0;
+    fa_temp_v0_88 = (void *)temp_v0;
+    fa_temp_v0_28 = (void *)temp_v0;
+    fa_temp_v0_23 = (void *)temp_v0;
+    fa_temp_v0_21 = (void *)temp_v0;
+    fa_temp_v0_20 = (void *)temp_v0;
+    fa_temp_v0_1E = (void *)temp_v0;
+    fa_temp_v0_1C = (void *)temp_v0;
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        fa_temp_v0_2->v = 0;
+        fa_temp_v0_23->v = 8;
+        fa_temp_v0_7->v = 0xE;
+        *(Vec3 *)((u8 *)temp_v0 + 0x30) = *(Vec3 *)end_pos_tbl;
+        *(Vec3 *)((u8 *)temp_v0 + 0x7C) = *(Vec3 *)end_ang_tbl;
+        *(Vec3 *)((u8 *)temp_v0 + 0x48) = *(Vec3 *)end_scl_tbl;
+        fa_temp_v0_90->v = 1;
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        fa_temp_v0_20->v = 8;
+        fa_temp_v0_21->v = 6;
+        fa_temp_v0_1C->v = 0;
+        fa_temp_v0_1E->v = 0;
+        fa_temp_v0_28->v = 1;
+    }
+}
 
 static void to_staff_init(void) {
     Sys->unk_000[4] = 0;
