@@ -91,4 +91,43 @@ void Vib_stop(void) {
     } while (var_s0 < 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vib", Vib_execute);
+extern s8 CS_Pause_Work[];
+extern u8 vib_req_tbl__138[];
+void Vib_execute(void);
+void Vib_execute(void) {
+    s32 i;
+    s32 *w;
+    PLW *wk;
+    u8 *r;
+
+    w = (s32 *)Vib_work;
+    wk = player_work;
+    i = 0;
+    do {
+        if (w[0] < 0) {
+            if ((Sys->unk_000[0] == 2 && wk->unk_549 == 0) || Sys->unk_000[0] == 3 || *CS_Pause_Work != 0) {
+                r = vib_req_tbl__138 + w[1] * 0xC;
+                w[0] = *(s32 *)r;
+                if (vib_connect_ck(i, 0) != 0) {
+                    act_direct[0] = ((s8 *)r)[4];
+                    act_direct[1] = ((s8 *)r)[8];
+                    scePadSetActDirect(i, 0, (void *)act_direct);
+                }
+            } else {
+                w[0] = 0;
+                w[1] = 0;
+            }
+        }
+        if (w[0] > 0) {
+            w[0]--;
+            if (w[0] == 0 && vib_connect_ck(i, 0) != 0) {
+                act_direct[0] = 0;
+                act_direct[1] = 0;
+                scePadSetActDirect(i, 0, (void *)act_direct);
+            }
+        }
+        i++;
+        w += 2;
+        wk = (PLW *)((u8 *)wk + 0x5D0);
+    } while (i < 2);
+}
