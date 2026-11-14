@@ -4,21 +4,134 @@ extern void (*set02_jmp__172[])();
 static void set02_mv();
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_hit_set);
+static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4);
+void hit_efct_set(PLW *, s16, s16);
+void ef_hit_set(PLW *wk);
+void ef_hit_set(PLW *wk) {
+    ATKBOX *atk;
+    PLW *opp;
+    s16 x;
+    s16 y;
+    s32 ok;
+    s32 i;
+    s32 k;
+    opp = wk->opp;
+    atk = wk->hit_atk;
+    x = wk->hit_mark_x;
+    y = wk->hit_mark_y;
+    ok = 1;
+    if ((u8)opp->unk_196[0] == 0 && opp->unk_001 == 8) {
+        ok = 0;
+    }
+    if (ok != 0 && ((k = atk->unk_0F) == 6 || k == 0x15 || (u32)(k - 7) < 2U)) {
+        if (wk->unk_15F != 0) {
+            ef_hit_comn(wk, x, y, 2, 6);
+            for (i = 0; i < 3; i++) {
+                ef_hit_comn(wk, x, y, 3, i + 0xE);
+            }
+        } else if (atk->kind > 0) {
+            ef_hit_comn(wk, x, y, 2, 7);
+            if (atk->kind == 2) {
+                for (i = 0; i < 3; i++) {
+                    ef_hit_comn(wk, x, y, 3, i + 0xE);
+                }
+            } else {
+                for (i = 0; i < 3; i++) {
+                    ef_hit_comn(wk, x, y, 3, i + 0xB);
+                }
+            }
+        } else {
+            for (i = 0; i < 3; i++) {
+                ef_hit_comn(wk, x, y, 3, i + 8);
+            }
+        }
+        hit_efct_set(wk, x, y);
+        return;
+    }
+    ef_hit_comn(wk, x, y, 0, atk->kind);
+    ef_hit_comn(wk, x, y, 1, atk->kind + 3);
+    if (atk->kind > 0) {
+        ef_hit_comn(wk, x, y, 2, 7);
+    }
+    if (wk->unk_15F != 0) {
+        ef_hit_comn(wk, x, y, 2, 6);
+    }
+    hit_efct_set(wk, x, y);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_phit_set);
+void ef_phit_set(PLW *arg0, s16 arg1, s16 arg2);
+void ef_phit_set(PLW *arg0, s16 arg1, s16 arg2) {
+    if (arg0->dir != 0) {
+        arg1 = arg0->pos_x - arg1;
+    } else {
+        arg1 = arg0->pos_x + arg1;
+    }
+    arg2 = arg2 + arg0->pos_y;
+    ef_hit_comn(arg0, arg1, arg2, 0, 0);
+    ef_hit_comn(arg0, arg1, arg2, 1, 3);
+    if (arg0->unk_15F != 0) {
+        ef_hit_comn(arg0, arg1, arg2, 2, 6);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_phit_blade_set);
+void ef_phit_blade_set(PLW *arg0, s16 arg1, s16 arg2);
+void ef_phit_blade_set(PLW *arg0, s16 arg1, s16 arg2) {
+    PLW *o = arg0->opp;
+    s32 i;
+    if (o->dir != 0) {
+        arg1 = o->pos_x - arg1;
+    } else {
+        arg1 = o->pos_x + arg1;
+    }
+    arg2 = arg2 + o->pos_y;
+    for (i = 0; i < 3; i++) {
+        ef_hit_comn(arg0, arg1, arg2, 3, i + 8);
+    }
+    hit_efct_set(arg0, arg1, arg2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_phit_spe_set);
+void ef_phit_spe_set(PLW *arg0, s16 arg1, s16 arg2);
+void ef_phit_spe_set(PLW *arg0, s16 arg1, s16 arg2) {
+    if (arg0->dir != 0) {
+        arg1 = arg0->pos_x - arg1;
+    } else {
+        arg1 = arg0->pos_x + arg1;
+    }
+    arg2 = arg2 + arg0->pos_y;
+    ef_hit_comn(arg0, arg1, arg2, 0, 1);
+    ef_hit_comn(arg0, arg1, arg2, 1, 4);
+    ef_hit_comn(arg0, arg1, arg2, 2, 7);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_phit_spe_ctr_set);
+void ef_phit_spe_ctr_set(PLW *arg0, s16 arg1, s16 arg2);
+void ef_phit_spe_ctr_set(PLW *arg0, s16 arg1, s16 arg2) {
+    if (arg0->dir != 0) {
+        arg1 = arg0->pos_x - arg1;
+    } else {
+        arg1 = arg0->pos_x + arg1;
+    }
+    arg2 = arg2 + arg0->pos_y;
+    ef_hit_comn(arg0, arg1, arg2, 0, 1);
+    ef_hit_comn(arg0, arg1, arg2, 1, 4);
+    ef_hit_comn(arg0, arg1, arg2, 2, 7);
+    ef_hit_comn(arg0, arg1, arg2, 2, 6);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_phit_sup_set);
+void ef_phit_sup_set(PLW *arg0, s16 arg1, s16 arg2);
+void ef_phit_sup_set(PLW *arg0, s16 arg1, s16 arg2) {
+    if (arg0->dir != 0) {
+        arg1 = arg0->pos_x - arg1;
+    } else {
+        arg1 = arg0->pos_x + arg1;
+    }
+    arg2 = arg2 + arg0->pos_y;
+    ef_hit_comn(arg0, arg1, arg2, 0, 2);
+    ef_hit_comn(arg0, arg1, arg2, 1, 5);
+    ef_hit_comn(arg0, arg1, arg2, 2, 7);
+}
 
 extern u8 model_work[];
 extern u8 set02_set_tbl[];
-static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4);
 static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4) {
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
