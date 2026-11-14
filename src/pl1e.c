@@ -1388,7 +1388,16 @@ void pl1e_spc0(PLW *wk) {
     pl_char_set(wk, 2, 0x3D);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spc1);
+void pl1e_spc1(PLW *wk);
+void pl1e_spc1(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 & 1) {
+        wk->step += 1;
+        wk->frm_03 &= ~1;
+        pshl1e_set2(wk, 3, 1);
+    }
+    pl1e_rate_move(wk);
+}
 
 void pl1e_spc2();
 void pl1e_spc2(PLW *wk) {
