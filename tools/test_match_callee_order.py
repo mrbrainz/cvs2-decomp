@@ -25,6 +25,10 @@ class TestParse(unittest.TestCase):
     def test_readelf_local_func_only(self):
         self.assertEqual(m.parse_readelf(READELF), {'raise': (0x11A828, 40)})
 
+    def test_readelf_duplicate_local_names_kept(self):
+        text = READELF + "   883: 00166770   224 FUNC    LOCAL  DEFAULT    4 raise\n"
+        self.assertEqual(m.parse_readelf(text), {'raise': (0x11A828, 40), 'raise_00166770': (0x166770, 224)})
+
     def test_parse_asm_decodes_jal_word(self):
         entry, calls = m.parse_asm(ASM)
         self.assertEqual(entry, 0x115690)
