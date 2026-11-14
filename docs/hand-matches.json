@@ -18046,6 +18046,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "st00_0b_move@0x2CACF0",
+   "function": "st00_0b_move",
+   "address": "0x2CACF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/st00.c",
+   "note": "volatile s16 pointer read forces the pre-call reload through a0",
+   "evidence": [
+    "src/st00.c"
+   ],
+   "date": "2026-11-14",
+   "commit": "d344b2d9",
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st00_0c_move@0x2CAD60",
+   "function": "st00_0c_move",
+   "address": "0x2CAD60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/st00.c",
+   "note": "twin of st00_0b_move (st00_s022_ang)",
+   "evidence": [
+    "src/st00.c"
+   ],
+   "date": "2026-11-14",
+   "commit": "d344b2d9",
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "key_backspace@0x30E0B0",
+   "function": "key_backspace",
+   "address": "0x30E0B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/key.c",
+   "note": "u8 pointer temp to kb loads the count before the buffer address",
+   "evidence": [
+    "src/key.c"
+   ],
+   "date": "2026-11-14",
+   "commit": "d344b2d9",
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "change_cm_disp@0x3136E0",
+   "function": "change_cm_disp",
+   "address": "0x3136E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dialing.c",
+   "note": "publish globals declared u8; direct global expressions; (u8) compare keeps andi",
+   "evidence": [
+    "src/dialing.c"
+   ],
+   "date": "2026-11-14",
+   "commit": "b5cb9da9",
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl04_sp91@0x1D0F60",
+   "function": "pl04_sp91",
+   "address": "0x1D0F60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl04.c",
+   "note": "callee sp6_pos_sub declared static (ELF LOCAL): caller uses v1 not v0",
+   "evidence": [
+    "src/pl04.c"
+   ],
+   "date": "2026-11-14",
+   "commit": "bb646454",
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl04_sp92@0x1D0FC0",
+   "function": "pl04_sp92",
+   "address": "0x1D0FC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl04.c",
+   "note": "callee sp6_pos_sub declared static (ELF LOCAL)",
+   "evidence": [
+    "src/pl04.c"
+   ],
+   "date": "2026-11-14",
+   "commit": "bb646454",
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
