@@ -18526,6 +18526,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "search_move_30@0x0032C9E0",
+   "function": "search_move_30",
+   "address": "0x0032C9E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/search.c",
+   "note": "break-only switch; routine_2 += 1 before dcon_tk_w store (87194264)",
+   "evidence": [
+    "src/search.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "gameover_move@0x00196610",
+   "function": "gameover_move",
+   "address": "0x00196610",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/gameover.c",
+   "note": "break-only switch, CpSnd_stream_play(0x17/0x18) args, jump table to C (3179b9b9)",
+   "evidence": [
+    "src/gameover.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
