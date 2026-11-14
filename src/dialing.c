@@ -16,12 +16,12 @@ typedef struct {
     s32 e;
 } DI1Tex;
 extern s32 RAM_FREE_WORK_START;
-extern s8 FONT_MOVE_END;
+extern u8 FONT_MOVE_END;
 M2C_UNK AR_load_texture_once_memory(s32, s16 *);
 M2C_UNK netcpsprpltset(s32, s32, M2C_UNK);
 extern s32 NET_PUB_PTR;
-extern s8 PUB_CURRENT_NO;
-extern s8 PUB_DATA_OK;
+extern u8 PUB_CURRENT_NO;
+extern u8 PUB_DATA_OK;
 void data_init_1line(void);
 void data_init_1line(void) {
     DI1Tex t;
@@ -50,7 +50,24 @@ void data_init_1line(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dialing", data_set_1line);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", change_cm_disp);
+void change_cm_disp(void);
+void change_cm_disp(void) {
+    if (FONT_MOVE_END != 0) {
+        if ((u8)FONT_MOVE_END == 0xFF) {
+            FONT_MOVE_END = 0;
+            return;
+        }
+        if (PUB_DATA_OK & (1 << (PUB_CURRENT_NO ^ 1))) {
+            PUB_DATA_OK ^= (u8)(1 << PUB_CURRENT_NO);
+            PUB_CURRENT_NO ^= 1;
+            FONT_MOVE_END = 0xFF;
+            disp_1line_set(1);
+            return;
+        }
+        FONT_MOVE_END = 0;
+    }
+}
+
 
 M2C_UNK Work_move(M2C_UNK);
 M2C_UNK draw_net_mode();
