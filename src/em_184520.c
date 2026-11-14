@@ -3072,7 +3072,20 @@ s32 kakuritu_sub(PLW *arg0, void *arg1) {
     return !((((s32 *)arg1)[arg0->unk_1DD]) & (1 << (Rnd() & 0x1F))) ? 0 : 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", atck_dist_calc);
+static s16 atck_dist_calc(PLW *wk, PLW *em);
+static s16 atck_dist_calc(PLW *wk, PLW *em) {
+    ATKBOX *ab;
+    s16 d;
+    ab = em->atk_tbl;
+    ab += em->frame->atk_idx;
+    if (em->dir != 0) {
+        d = ab->box.w - ab->box.x;
+    } else {
+        d = ab->box.x - ab->box.w;
+    }
+    d += em->pos_x;
+    return abs((s16)(wk->pos_x - d));
+}
 
 extern s16 em_hansya__2098[];
 extern s16 em_nando_adj__2097[];
