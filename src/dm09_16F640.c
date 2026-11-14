@@ -119,7 +119,38 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16F640", scale_xy_move02);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0003);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", alp_move03);
+typedef struct {
+    s8 p0[5];
+    s8 state;
+    s8 p6[0x18];
+    s16 unk_1E;
+    s8 p20[0x34];
+    f32 unk_54;
+    s8 p58[0x8];
+    f32 unk_60;
+} alp_wk;
+static void alp_move03(alp_wk *wk);
+static void alp_move03(alp_wk *wk) {
+    switch (wk->state) {
+    case 0:
+        if (wk->unk_1E >= 0x32) {
+            f32 f;
+            wk->state++;
+            f = wk->unk_60;
+            wk->unk_54 = -f / (f32)(0xF0 - wk->unk_1E);
+        }
+        break;
+    case 1:
+        if (wk->unk_1E >= 0xF0) {
+            wk->state++;
+            break;
+        }
+        wk->unk_60 = wk->unk_60 + wk->unk_54;
+        break;
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_akebono_set);
 
