@@ -109,7 +109,25 @@ INCLUDE_ASM("asm/nonmatchings/kh", kh_append_init);
 
 INCLUDE_ASM("asm/nonmatchings/kh", kh_append);
 
-INCLUDE_ASM("asm/nonmatchings/kh", exist_kouho);
+s32 ask_strncmp(void *, s32, s32);
+extern u32 e_khstr;
+static s32 exist_kouho(s32 arg0, s32 arg1);
+static s32 exist_kouho(s32 arg0, s32 arg1) {
+    u8 *var_s0;
+    s32 temp_s1;
+
+    var_s0 = wdsbuf;
+    while ((u32) var_s0 < (u32) e_khstr) {
+        temp_s1 = *var_s0++;
+        if (temp_s1 == arg1) {
+            if (ask_strncmp(var_s0, arg0, temp_s1) == 0) {
+                return 1;
+            }
+        }
+        var_s0 += temp_s1;
+    }
+    return 0;
+}
 
 void *kh_skip(void *arg0);
 void *kh_skip(void *arg0) {
