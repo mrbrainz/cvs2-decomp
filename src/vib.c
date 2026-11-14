@@ -26,8 +26,8 @@ s32 flMISCGetMicroSecond(void) {
 
 extern s8 CS_PadInfo[];
 extern s32 flpad_adr;
-static u8 vib_connect_ck(s32 arg0);
-static u8 vib_connect_ck(s32 arg0) {
+static s32 vib_connect_ck(s32 arg0, s32 arg1);
+static s32 vib_connect_ck(s32 arg0, s32 arg1) {
     if (CS_PadInfo[arg0 * 4] == 0) {
         return 0;
     } else {
@@ -70,6 +70,25 @@ void Vib_init(void) {
 
 INCLUDE_ASM("asm/nonmatchings/vib", Vib_req);
 
-INCLUDE_ASM("asm/nonmatchings/vib", Vib_stop);
+s32 scePadSetActDirect(s32, s32, u8 *);
+void Vib_stop(void);
+void Vib_stop(void) {
+    s32 var_s0;
+    u8 *var_s1;
+
+    var_s1 = Vib_work;
+    var_s0 = 0;
+    do {
+        if (vib_connect_ck(var_s0, 0) != 0) {
+            act_direct[0] = 0;
+            act_direct[1] = 0;
+            scePadSetActDirect(var_s0, 0, (void *)act_direct);
+        }
+        var_s0++;
+        *(s32 *)(var_s1 + 0) = 0;
+        *(s32 *)(var_s1 + 4) = 0;
+        var_s1 += 8;
+    } while (var_s0 < 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vib", Vib_execute);
