@@ -221,7 +221,12 @@ void atemi_nando(void) {
 
 INCLUDE_ASM("asm/nonmatchings/nando", combo_nando);
 
-INCLUDE_ASM("asm/nonmatchings/nando", touroku_nando);
+void touroku_nando(PLW *arg0);
+void touroku_nando(PLW *arg0) {
+    if (nando_check_ck(arg0) == 0 && arg0->unk_549 != 0) {
+        nando_calc(1);
+    }
+}
 
 M2C_UNK em_level_sub(PLW *);
 static void em_level_set();

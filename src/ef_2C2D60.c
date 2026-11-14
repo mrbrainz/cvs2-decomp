@@ -100,4 +100,13 @@ static void set03_char_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", set03_char_move);
+static s32 set03_char_move(void *arg0);
+static s32 set03_char_move(void *arg0) {
+    s8 *p = M2C_FIELD(arg0, s8 **, 0xB8);
+    s32 r = 0;
+
+    if ((s8)--M2C_FIELD(arg0, s8 *, 0x90) == 0 && (r = (s8)(M2C_FIELD(arg0, s8 *, 0x91) & 0x80)) == 0) {
+        set03_char_set(arg0, p + 4);
+    }
+    return r;
+}
