@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Offline unit tests for tools/match_callee_order.py."""
+import tempfile
 import unittest
+from pathlib import Path
 import match_callee_order as m
 
 ASM = """nonmatching caller, 0x18
@@ -84,6 +86,20 @@ class TestStaticSafe(unittest.TestCase):
         self.assertEqual(m.static_safe('f', 'a', True, set(), src)[1], 'named in src/b.c')
         src = {'a': 'static void f(void) {}\n'}
         self.assertEqual(m.static_safe('f', 'a', True, set(), src)[1], 'already static')
+
+
+class TestStaticCandidates(unittest.TestCase):
+    def test_matched_local_non_static_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / 'asm/nonmatchings/a').mkdir(parents=True)
+            for fn, vram in (('done', '00115690'), ('stat', '001156A0'), ('asm', '001156B0'), ('glob', '001156C0')):
+                (root / f'asm/nonmatchings/a/{fn}.s').write_text(
+                    f'glabel {fn}\n    /* 1 {vram} 0000BD27 */  addiu $sp, $sp, 0\n')
+            src = {'a': 'void done(void) {}\nstatic void stat(void) {}\nINCLUDE_ASM("asm/nonmatchings/a", asm);\nvoid glob(void) {}\n'}
+            local = {'done': (0x115690, 4), 'stat': (0x1156A0, 4), 'asm': (0x1156B0, 4)}
+            un = m.parse_unmatched(src)
+            self.assertEqual(m.static_candidates(local, set(), src, un, root), [('a', 'done', 0x115690)])
 
 
 if __name__ == '__main__':
