@@ -206,7 +206,17 @@ void dm06_id00(PLW *wk) {
     dm06_id00_jmp__180[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id00_init);
+void dm06_id00_init(PLW *arg0);
+void dm06_id00_init(PLW *arg0) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= arg0->timer) {
+        get_tbl_num_00168B70(arg0, (s16 *)arg0->cd);
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        get_seq_idx_00168BC0(arg0, (s16 *)arg0->cd);
+        dm06_pos_set(arg0);
+        dm06_ang_set(arg0);
+    }
+}
 
 void dm06_id00_move(PLW *wk);
 void dm06_id00_move(PLW *wk) {
@@ -369,7 +379,28 @@ void dm06_id0a(PLW *wk) {
     dm06_id0a_jmp__375[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0a_init);
+extern s16 mes_kind;
+void dm06_id0a_init(PLW *arg0);
+void dm06_id0a_init(PLW *arg0) {
+    s8 temp_a2;
+
+    if (Sys->unk_03B[0xC8] == 0) {
+        Push_work();
+        return;
+    }
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= arg0->timer) {
+        temp_a2 = M2C_FIELD(arg0, s8 *, 4) + 1;
+        M2C_FIELD(arg0, s8 *, 4) = temp_a2;
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) & ~0xE);
+        if (mes_kind == 0) {
+            M2C_FIELD(arg0, s8 *, 0x20) = (s8) (M2C_FIELD(arg0, s8 *, 0x20) + 1);
+        }
+        get_tbl_num_00168B70(arg0, (s16 *)arg0->cd);
+        get_seq_idx_00168BC0(arg0, (s16 *)arg0->cd);
+        dm06_pos_set(arg0);
+    }
+}
 
 void dm06_id0a_move(PLW *wk);
 void dm06_id0a_move(PLW *wk) {
