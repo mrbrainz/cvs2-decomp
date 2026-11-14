@@ -201,7 +201,17 @@ static void dm03_scl_set(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x50) = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_alp_set);
+extern u8 dm03_alp_tbl[];
+static void dm03_alp_set(void *arg0);
+static void dm03_alp_set(void *arg0) {
+    f32 temp_f3;
+    s32 temp_a3;
+
+    
+    temp_a3 = (((s32 *)dm03_alp_tbl)[M2C_FIELD(arg0, s16 *, 0xA8)]);
+    temp_f3 = *(f32 *)(temp_a3 + (M2C_FIELD(arg0, s8 *, 0x22) * 4));
+    M2C_FIELD(arg0, f32 *, 0x60) = (f32) (temp_f3 + (((f32) M2C_FIELD(arg0, s16 *, 0x1C) / (f32) M2C_FIELD(arg0, s16 *, 0x1E)) * (*(f32 *)(temp_a3 + ((M2C_FIELD(arg0, s8 *, 0x22) + 1) * 4)) - temp_f3)));
+}
 
 static void dm03_mv(PLW *wk) {
     dm03_id_jmp__168[wk->unk_023]();

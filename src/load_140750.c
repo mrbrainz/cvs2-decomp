@@ -111,7 +111,7 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm20);
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm29);
 
 static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
-M2C_UNK load_plface_set();
+static M2C_UNK load_plface_set();
 extern s8 dm30_tex_conv[8];
 static void load_tex_dm30(void *arg0);
 static void load_tex_dm30(void *arg0) {
@@ -196,7 +196,13 @@ s32 load_nml_sprite(s32 arg0, s32 arg1) {
     return AR_load_texture_memory(arg0, RAM_FREE_WORK_START);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_plface_set);
+static M2C_UNK load_plface_set(arg0, arg1, arg2)
+s32 arg0;
+s32 arg1;
+s32 arg2;
+{
+    u8 *t = (u8 *)RAM_FREE_WORK_START + arg1 * 0x15000 + 0x758000; Meltw((s32)(t + *(s32 *)(t + arg2 * 4)), arg0);
+}
 
 static void load_modface_set(s32 arg0, s32 arg1);
 static void load_modface_set(s32 arg0, s32 arg1) {
