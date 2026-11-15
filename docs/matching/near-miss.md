@@ -191,3 +191,28 @@ Unresolved, retained as submitted non-MATCHes:
 These compiler spellings establish matching behavior, not original source text
 or wider field semantics. Unresolved work is recorded in R79; this milestone authorizes no permuter run
 or inference calls.
+
+## Near-miss patterns A & B and diff 2–4 follow-up (2026-11-15)
+
+### Resolved (+2 matched)
+
+- **exbs/ending_cut_sub:** matched with `if (screen_fade_ck() == 0) { temp_a1 = Sys->unk_000[4]; if ((temp_a1 == 1) || (temp_a1 == 2)) return; Sys->unk_000[4] = 1; }` (replaces early `temp_a1 == 2` return + `!= 1` nesting).
+- **pl_2BD270/pl_piyo_stop:** matched with `if (temp_a1 == -1) goto doit; switch (temp_a1) { case 0: case 1: case 2: doit: CpSnd_cm_vo_Req(arg0, (void *)0x4F); break; }` (places `case -1` first and emits `beqz a1 -> call; b epilogue`).
+
+### Pattern A: temp in `a2` where drafts use `a0` (diff 4)
+
+Objdump survey of matched C in `build/src/*.c.o` found `lb a2, ...` in matched functions (`pl17/pl17_sp30`, `pl1c/pl1c_sp40`, `pl1c/pl1c_sp92`, `pl22/pl22_K_nage2`, `em_184520/if_read62`, `work/pl_local_work_init`), but in every matched instance `a0` and `a1` are actually live/occupied across the load. In the two open targets below, neither `a0` nor `a1` is visibly live at the `lb`:
+
+- **pls17/pls17_int4 (`0x27E730`), diff 4:** `lb a2, 164(s1); ...; movz v1, v0, a2` vs draft `a0`. Tried in `try/scratch/fable_1114/` (`pA_p1..p3` + prior `r1..r4`): `if/else` for `vel_x` (diff 11, branches instead of `movz`), `s8 dir` local (diff 4, still `a0`), inverted `(temp_s1->dir == 0)` ternary with `PLW` fields `unk_026/027` (diff 8, `movn` + `a0`).
+- **set_29A050/calc_col_03 (`0x29A800`), diff 4:** `lb a2, 0(v0); ...; subu v0, v1, a2` vs draft `a0`. Note that matched `calc_col_01` in the same TU also skips `a0`/`a1` and allocates `a2` (`palette_timer`, `0xF2B3`). Tried in `try/scratch/fable_1114/` (`pA_c1..c6` + prior `q1..q5`): inline `plt_ctr_work` without `level` local, `s8`/`s32` `level`, single-return `if/else` (diff 7), `s16 diff = 16 - level;`, `u32 color` without `(f32)` cast — all still allocate `a0`.
+
+### Pattern B: branch kept where MWCC emits `movn`/`movz` (diff 2)
+
+Objdump survey of matched C in `build/src/*.c.o` found 85 matched `bXX; addiu r, zero, A; b; addiu r, zero, B; addiu r, zero, A (dead)` blocks; 82 follow `slti`/`andi` or multi-arm `switch`/nested `if/else`, and 3 follow `lb`/`lh` directly (`pl16/pl16_sp43`, `pl20/pl20_sp83`, `pl2b/pl2b_nml_p00`) where the assigned variable is `s16` used in `+=` or assigned across multiple outer branches/`switch` cases.
+
+- **pl1d/pl1d_sp22 (`0x228620`), diff 2:** target has `bnez v0; addiu a2,zero,22; b; addiu a2,zero,21; addiu a2,zero,22(dead)`. Draft `var_a2 = 0x16; if (wk->unk_142 == 0) var_a2 = 0x15;` avoids `movn` (diff 2: missing `b` and dead `addiu a2,zero,22`). Tried in `try/scratch/fable_1114/` (`pB_1..pB_3` + prior `c*..i*`): splitting `pl_char_set` into both branches (diff 10, no tail-merge), early `if ((s8)wk->frm_flags < 0) return;` (diff 10, `movn`), sharing `var_a2` with the first `pl_char_set` call (diff 10, `movn`).
+
+### Remaining open diff 2–4
+
+- **move_2788C0/move_0801 (`0x279540`), diff 2:** `bnel v0, zero` vs `bnez v0` (`slti v0, v0, 2` before `paddub a0, s1, zero`). `p_m1.c` (early `if (step < 2) { ef_char_move(wk); return; }`) regresses to diff 11.
+- **select/select_tostr, diff 4:** `outbuf` loaded into `a1` before `meanbuf` into `a0`. `p_sel1..2` (storing `disp_select()` in `n`, local `u8 *out = outbuf`) keep `a0` before `a1`.
