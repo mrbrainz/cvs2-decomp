@@ -475,6 +475,7 @@ void pl_crash_sd(void *arg0) {
     CpSnd_pl_vo_Req(arg0, (void *)5);
 }
 
+void pl_piyo_stop(PLW *);
 s32 pl_catch_sd();
 s32 pl_catch_sd(PLW *arg0) {
     pl_piyo_stop(arg0->opp);
@@ -518,7 +519,20 @@ void pl_piyo_sd(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_piyo_stop);
+void pl_piyo_stop(PLW *arg0) {
+    s8 temp_a1 = arg0->unk_1E9;
+    if (temp_a1 == -1) {
+        goto doit;
+    }
+    switch (temp_a1) {
+    case 0:
+    case 1:
+    case 2:
+    doit:
+        CpSnd_cm_vo_Req(arg0, (void *)0x4F);
+        break;
+    }
+}
 
 void pl_kiai_sd(void *a0) {
     CpSnd_cm_vo_Req(a0, (void *)0x42);

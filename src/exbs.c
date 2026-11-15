@@ -38,7 +38,7 @@ void ending_move(void) {
 }
 
 static void to_staff_init();
-M2C_UNK ending_cut_sub();
+void ending_cut_sub(void);
 s32 Dm20_01_set();
 s32 Dm21_set();
 void nmnm_ending(void);
@@ -181,7 +181,17 @@ void ending_sl_vo_move(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_cut_sub);
+void ending_cut_sub(void) {
+    s8 temp_a1;
+
+    if (screen_fade_ck() == 0) {
+        temp_a1 = Sys->unk_000[4];
+        if ((temp_a1 == 1) || (temp_a1 == 2)) {
+            return;
+        }
+        Sys->unk_000[4] = 1;
+    }
+}
 
 static void exbs_set_move(void *arg0) {
     exbs_set_move_tbl__348[M2C_FIELD(arg0, s8 *, 0x23)]();
