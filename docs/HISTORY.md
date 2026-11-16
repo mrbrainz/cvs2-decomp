@@ -16,6 +16,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-16 (Match: swarm batch 18 +2 matched; Gemini integrator): fixed TU decls for `CS_PauseDraw02` (`src/cs_2DACE0.c`) and `st08_01_move` (`src/dm22.c`) (`d5bfd444`) and integrated 2 staged matcher matches via `match_queue_integrate.py integrate` (`0d474984`): `cs_2DACE0/CS_PauseDraw02`, `dm22/st08_01_set`. Game INCLUDE_ASM 1,507 → 1,505 (9,759/11,264, 86.64%; whole tree 3,861); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: none (matchers 1–6 waiting). Released: Docs.
+
 - 2026-11-16 (Match: swarm batch 17 +2 matched; Gemini integrator): integrated 2 staged matcher matches via `match_queue_integrate.py integrate` (`4e171803`): `continue/cont_player_id_return`, `pit01/pit01_mv02_s1`. Game INCLUDE_ASM 1,509 → 1,507 (9,757/11,264, 86.62%; whole tree 3,863); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: none (matchers 1–6 waiting). Released: Docs.
 
 - 2026-11-16 (Match: swarm batch 16 +6 matched; Gemini integrator): integrated 6 staged matcher matches via `match_queue_integrate.py integrate` (`30557724`): `exbs/ending_init`, `ge/mode_save`, `net_15BA10/net_menu_mv02`, `pl_19DC50/pl_entry_init`, `pl_19DC50/to_game_init`, `pl_2960A0/catch_hosei0`. Game INCLUDE_ASM 1,515 → 1,509 (9,755/11,264, 86.60%; whole tree 3,865); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: swarm matchers. Released: Docs.
