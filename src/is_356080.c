@@ -114,7 +114,20 @@ out:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", is_jis);
+s32 is_jis(s32 arg0);
+s32 is_jis(s32 arg0) {
+    u8 hi = ((u16)arg0 >> 8);
+    u8 lo = arg0;
+    s32 ret = 0;
+    s32 cond = (hi >= 0x21);
+    if (cond) cond = (hi < 0x7F);
+    if (cond) {
+        s32 cond2 = (lo >= 0x21);
+        if (cond2) cond2 = (lo < 0x7F);
+        if (cond2) ret = 1;
+    }
+    return ret;
+}
 
 s32 is_kanji(s32 arg0);
 s32 is_kanji(s32 arg0) {

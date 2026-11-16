@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm25_mes_move(void);
 static void dm25_work_mov(PLW *wk);
 extern struct { s16 timer; s8 fade; s8 voice; } dm25_time_tbl[];
 extern void (*dm25_work_move_jp__141[])();
@@ -144,7 +145,21 @@ static void dm25_mes_init(PLW *wk) {
     nfInit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_mes_move);
+M2C_UNK dm_mes_put00(s64, M2C_UNK, M2C_UNK);
+static void dm25_mes_move(void) {
+    s32 temp_a0;
+
+    if (M2C_FIELD(Sys, s16 *, 0x10) < 0) return;
+    if (--M2C_FIELD(Sys, s16 *, 0x10) == 0) {
+        M2C_FIELD(Sys, s16 *, 0x12) += 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = *(s16 *)(dm25_mes_tbl + (M2C_FIELD(Sys, s16 *, 0x12) * 4));
+        if (M2C_FIELD(Sys, s16 *, 0x10) < 0) return;
+    }
+    temp_a0 = M2C_FIELD(Sys, s16 *, 0x12) * 4;
+    if ((s8)(dm25_mes_tbl + 3)[temp_a0] >= 0) {
+        dm_mes_put00((s16)(*((dm25_mes_tbl + 2) + temp_a0) + 0x1A), 5, 3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_set);
 

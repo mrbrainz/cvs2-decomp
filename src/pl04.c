@@ -83,7 +83,20 @@ void pl04_app_mov(PLW *wk) {
     app_move_tbl__84[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", type00_app_001CD710);
+void type00_app_001CD710(PLW *wk);
+void type00_app_001CD710(PLW *wk) {
+    if (M2C_FIELD(wk->unk_3C0, u8 *, 5) == 0) {
+        M2C_FIELD(wk->unk_3C0, u8 *, 5) += 1;
+        pl_char_set(wk, 0, 0x24);
+        return;
+    }
+    if (Sys->unk_13F[3] == 0) {
+        pl_char_move(wk);
+        if ((s8) wk->frm_flags < 0) {
+            pl_to_normal(wk);
+        }
+    }
+}
 
 extern void (*type01_app_tbl__101[])();
 void type01_app_001CD790();
@@ -91,7 +104,15 @@ void type01_app_001CD790(PLW *wk) {
     type01_app_tbl__101[(u8) wk->unk_3C5[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app00);
+void ty01_app00(PLW *wk);
+void ty01_app00(PLW *wk) {
+    *(u8 *)&wk->unk_3C5[0] += 1;
+    wk->unk_1B1[1] = 1;
+    wk->timer = 0x9C;
+    wk->timer2 = 1;
+    wk->pos_x += (s16)((wk->unk_548 == 0) ? 0x25 : -0x25);
+    pl_char_set(wk, 0, 0x50);
+}
 
 void ty01_app01(PLW *wk);
 void ty01_app01(PLW *wk) {
