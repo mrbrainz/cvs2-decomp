@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-16 (Match: swarm batch 13 +4 matched; Gemini integrator): integrated 4 staged matcher matches via `match_queue_integrate.py integrate` (`1fcaea65`): `ef_2C58E0/ef_nagenuke_public`, `pit01/pit01_mv02_p1`, `pl_266FC0/timer_dec_sub`, `pls1b/pls1b_mov6`. Game INCLUDE_ASM 1,526 → 1,522 (9,742/11,264, 86.49%; whole tree 3,878); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: swarm matchers. Released: Docs.
+
 - 2026-11-16 (Match: swarm batch 12 +11 matched; Gemini integrator): integrated 11 staged matcher matches via `match_queue_integrate.py integrate` (`ba1d6201`): `cs_2DACE0/CS_PauseMove010`, `demo/GameEntrance`, `init_3522D0/clear_entid_tmpall`, `key/key_f1`, `key/key_f2`, `op_1A4C40/gfDisp_yu`, `pl08/kabe_jmp2`, `pl2f/pl2f_sp62`, `pl_266FC0/pl_special_set`, `pl_266FC0/sp_gauge_up_set`, `tk_340100/tk_eff_waku`. Game INCLUDE_ASM 1,537 → 1,526 (9,738/11,264, 86.45%; whole tree 3,882); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: swarm matchers. Released: Docs.
 
 - 2026-11-16 (Match: swarm batch 11 +6 matched; Gemini integrator): integrated 6 staged matcher matches via `match_queue_integrate.py integrate` (`a0aa5cf6`): `dialing/internet_connect_10`, `dm09_16C440/dm09_sp_calc_us`, `esel/esel_cur_blink_ini`, `ge/copy_groove_work`, `pl_2960A0/land_pos_ck2`, `replay/sw_set`. Game INCLUDE_ASM 1,543 → 1,537 (9,727/11,264, 86.35%; whole tree 3,893); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: swarm matchers. Released: Docs.
