@@ -236,7 +236,7 @@ void mode_edit_0009(void) {
 INCLUDE_ASM("asm/nonmatchings/ge", mode_save);
 
 extern s8 mc_w[8];
-M2C_UNK copy_groove_work(s8);
+static void copy_groove_work(s32 arg0);
 extern s8 ge_fire;
 extern GrooveWork gr_diff_w[];
 void mode_load(void);
@@ -296,7 +296,21 @@ void groove_edit05(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", copy_gr_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ge", copy_groove_work);
+void copy_gr_sub(s32);
+extern s8 ge_buyable;
+static void copy_groove_work(s32 arg0) {
+    ge_buyable = 1;
+    switch ((s8)arg0) {
+    case 0:
+    case 1:
+        copy_gr_sub(arg0);
+        break;
+    case 2:
+        copy_gr_sub(0);
+        copy_gr_sub(1);
+        break;
+    }
+}
 
 extern s8 CS_Option_Work[];
 extern s8 ge_sys0_buff[][7];

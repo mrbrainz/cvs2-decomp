@@ -40,7 +40,36 @@ u32 Rnd(void) {
     return (u32) Krnd1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", sw_set);
+extern u16 Psw[];
+s32 Replay_play_main(s8, SYS *);
+s32 Replay_record_main(s8, SYS *);
+s32 TrainingControll(s8, SYS *);
+s32 sw_data_conv_sub(M2C_UNK);
+s32 sw_set(void);
+s32 sw_set(void) {
+    s32 var_v0;
+    s8 temp_a0;
+    s8 temp_a0_2;
+
+    *(&player_work[0].lever_src - 1) = Psw;
+    *(&player_work[1].lever_src - 1) = Psw + 0xA;
+    sw_data_conv_sub(0);
+    var_v0 = sw_data_conv_sub(1);
+    player_work[0].lever_src = (u16 *) Csw;
+    player_work[1].lever_src = (u16 *) (Csw + 0xA);
+    temp_a0_2 = Sys->unk_03B[0xB];
+    if (temp_a0_2 == 3) {
+        return TrainingControll(temp_a0_2, Sys);
+    }
+    temp_a0 = Sys->unk_03B[0x12];
+    if (temp_a0 == 2) {
+        return Replay_record_main(temp_a0, Sys);
+    }
+    if ((temp_a0 == 1) && !((u8)ReplayWork.a[8] & 0x10)) {
+        var_v0 = Replay_play_main(temp_a0, Sys);
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", sw_data_conv_sub);
 
