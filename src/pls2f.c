@@ -807,7 +807,36 @@ static void free_char_set_00293370(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", Rolent_fire_pull);
+s32 Rolent_fire_pull(PLW *arg0);
+s32 Rolent_fire_pull(PLW *arg0) {
+    s32 var_s0;
+    void *temp_v0;
+
+    var_s0 = 0;
+loop_1:
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = ef2f_fire_move;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = var_s0;
+        M2C_FIELD(temp_v0, s8 *, 0x8D) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x26) = 4;
+        M2C_FIELD(temp_v0, s8 *, 0x27) = 1;
+        var_s0 += 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_024;
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
+        if (var_s0 >= 4) {
+            arg0->unk_189[1] = 1;
+        } else {
+            goto loop_1;
+        }
+    }
+    return (s32) temp_v0;
+}
 
 static void ef2f_fire_move(PLW *wk) {
     ef2f_fire_jmp_tbl__416[wk->unk_004]();

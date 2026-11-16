@@ -1843,7 +1843,38 @@ void pl2d_sp121(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp122);
+void pl2d_sp122(PLW *wk);
+void pl2d_sp122(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (--wk->timer > 0) {
+        return;
+    }
+    wk->step += 1;
+    wk->unk_1A3[1] = 0;
+    super_time_set(wk);
+    wk->timer2 = 8;
+    wk->wait_timer = 4;
+    pls2d_set(wk, 6);
+    CpSnd_pl_vo_Req(wk, 0x2A);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->pos_y = wk->ground_y + 0xC0;
+    wk->dir = (s8) wk->opp_dir;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - 0x10;
+    } else {
+        wk->pos_x = wk->pos_x + 0x10;
+    }
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_157 = 1;
+    wk->vel_x = 0;
+    wk->vel_y = -0xE4000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x5000;
+    pl_char_set(wk, 2, 0x38);
+}
 
 void pl2d_sp123(PLW *wk);
 void pl2d_sp123(PLW *wk) {

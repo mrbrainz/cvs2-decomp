@@ -104,7 +104,72 @@ void player_move_main(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_lever_set);
+s32 pl_win_ck();
+void pl_lever_set(PLW *wk);
+void pl_lever_set(PLW *wk) {
+    s32 temp_v0;
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v0_4;
+    s32 temp_v0_5;
+    s32 temp_v0_6;
+    s8 temp_a0;
+
+    if (wk->unk_549 == 0) {
+        wk->raw_lever_old = wk->raw_lever;
+        wk->raw_lever_trg_old = wk->raw_lever_trg;
+        wk->raw_lever = *wk->lever_src;
+        wk->raw_lever_trg = (s16) wk->raw_lever & ~(s16) wk->raw_lever_old;
+        wk->raw_lever_rel = (s16) wk->raw_lever_old & ~(s16) wk->raw_lever;
+        wk->raw_lever_chg = (s16) wk->raw_lever ^ (s16) wk->raw_lever_old;
+        wk->lever_old = wk->lever;
+        wk->lever_trg_old = wk->lever_trg;
+        wk->lever = wk->raw_lever;
+        wk->lever_trg = wk->raw_lever_trg;
+        wk->lever_rel = wk->raw_lever_rel;
+        if (wk->dir != 0) {
+            temp_v0 = (u16) ((s16) wk->lever & 0xC);
+            if ((temp_v0 != 0) && ((u16) temp_v0 != 0xC)) {
+                wk->lever ^= 0xC;
+            }
+            temp_v0_2 = (u16) ((s16) wk->lever_trg & 0xC);
+            if ((temp_v0_2 != 0) && ((u16) temp_v0_2 != 0xC)) {
+                wk->lever_trg ^= 0xC;
+            }
+            temp_v0_3 = (u16) ((s16) wk->lever_rel & 0xC);
+            if ((temp_v0_3 != 0) && ((u16) temp_v0_3 != 0xC)) {
+                wk->lever_rel ^= 0xC;
+            }
+        }
+        wk->lever_chg = (s16) wk->lever ^ (s16) wk->lever_old;
+        wk->lever_act = wk->lever;
+        wk->lever2_old = wk->lever2;
+        wk->lever2_trg_old = wk->lever2_trg;
+        wk->lever2 = wk->raw_lever;
+        wk->lever2_trg = wk->raw_lever_trg;
+        wk->lever2_rel = wk->raw_lever_rel;
+        if (wk->opp_dir != 0) {
+            temp_v0_4 = (u16) ((s16) wk->lever2 & 0xC);
+            if ((temp_v0_4 != 0) && ((u16) temp_v0_4 != 0xC)) {
+                wk->lever2 ^= 0xC;
+            }
+            temp_v0_5 = (u16) ((s16) wk->lever2_trg & 0xC);
+            if ((temp_v0_5 != 0) && ((u16) temp_v0_5 != 0xC)) {
+                wk->lever2_trg ^= 0xC;
+            }
+            temp_v0_6 = (u16) ((s16) wk->lever2_rel & 0xC);
+            if ((temp_v0_6 != 0) && ((u16) temp_v0_6 != 0xC)) {
+                wk->lever2_rel ^= 0xC;
+            }
+        }
+        wk->lever2_chg = (s16) wk->lever2 ^ (s16) wk->lever2_old;
+        if ((pl_win_ck(wk) == 1) && ((wk->lever_act = 0, temp_a0 = wk->unk_005, (temp_a0 != 4)) || (temp_a0 != 6))) {
+            memset((s32) &wk->lever, 0, 0x24);
+        }
+    } else {
+        memset((s32) &wk->lever, 0, 0x24);
+    }
+}
 
 void chr_dir_sub(PLW *wk, PLW *pl);
 void chr_dir_sub(PLW *wk, PLW *pl) {
@@ -349,7 +414,6 @@ void pl_mv000(PLW *wk) {
     pl_mv001(wk);
 }
 
-s32 pl_win_ck();
 s32 pl_atck_ck();
 void pl_atck_set(PLW *arg0);
 void pl_win_set();

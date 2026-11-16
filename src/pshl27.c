@@ -313,7 +313,41 @@ void pshl27_00_040(void *a0) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_041);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_042);
+extern s32 scroll_work[];
+void pshl27_00_042(PLW *wk);
+void pshl27_00_042(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1;
+
+    temp_s0 = wk->owner;
+    if (pet_damage_ck() == 0) {
+        shell_char_move(wk);
+        wk->pos_fx_y += wk->vel_y;
+        wk->vel_y += wk->acc_y;
+        wk->pos_fx_x += wk->vel_x;
+        if (temp_s0->ground_y > wk->pos_y) {
+            wk->step = 6;
+            wk->pos_y = temp_s0->ground_y;
+            wk->pos_y_frac = 0;
+            pshl27_char_set(wk, 0x14);
+            return;
+        }
+        temp_v1 = wk->timer;
+        if (temp_v1 == 0) {
+            if (wk->dir != 0) {
+                if (wk->pos_fx_x < (scroll_work[0x1] + (s32)-0xC00000)) {
+                    wk->step += 1;
+                    pshl27_char_set(wk, wk->unk_142 + 0x10);
+                }
+            } else if (wk->pos_fx_x > (scroll_work[0x1] + 0xC00000)) {
+                wk->step += 1;
+                pshl27_char_set(wk, wk->unk_142 + 0x10);
+            }
+        } else {
+            wk->timer = temp_v1 - 1;
+        }
+    }
+}
 
 void pshl27_00_043();
 void pshl27_00_043(PLW *wk) {

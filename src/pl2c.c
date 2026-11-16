@@ -128,7 +128,47 @@ void pl2c_appear(PLW *wk) {
     pl2c_appear_tbl__98[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_appear0);
+void pl2c_appear0(PLW *wk);
+void pl2c_appear0(PLW *wk) {
+    s16 temp_a3;
+    s8 temp_a0;
+
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    wk->step += 1;
+    wk->timer2 = 0;
+    wk->unk_020 = (s8) (Rnd() % 3U);
+    temp_a0 = wk->unk_020;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        wk->timer = 0;
+        pl_char_set(wk, 0, 0x24);
+        break;
+    case 1:
+        wk->timer = 0x10;
+        wk->dir ^= 1;
+        wk->unk_1B1[1] = 1;
+        wk->unk_1B1[0] = 1;
+        wk->pos_x += (wk->unk_548 == 0) ? 0x164 : -0x164;
+        wk->pos_y = wk->ground_y + 0x50;
+        wk->vel_x = 0xA4000;
+        wk->acc_x = -0x2000;
+        wk->vel_y = 0x58000;
+        wk->acc_y = -0x5000;
+        wk->unk_157 = 1;
+        rate_x_dir(wk);
+        pl_char_set(wk, 0, 0x51);
+        CpSnd_cm_vo_Req(wk, 0x54);
+        break;
+    case 2:
+        wk->timer = 0;
+        pls2c_set(wk, 0, 0);
+        pl_char_set(wk, 0, 0x52);
+        break;
+    }
+}
 
 extern void (*pl2c_appear_mov_tbl__121[])();
 void pl2c_appear1();
