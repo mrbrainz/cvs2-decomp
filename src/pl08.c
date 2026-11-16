@@ -259,7 +259,44 @@ void pl08_atck(PLW *wk) {
     pl08_sk_tbl__199[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_nml_p00);
+void pl08_nml_p00(void *arg0, s32 arg1) {
+    s32 var_a1;
+    u8 temp_v0;
+
+    var_a1 = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_v0) {
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x20) {
+            var_a1 = 0;
+            if (M2C_FIELD(arg0, u8 *, 0x3C0) == 0) {
+                var_a1 = 0x20;
+            }
+        } else {
+            var_a1 = 1;
+            if (M2C_FIELD(arg0, u8 *, 0x3C0) == 0) {
+                var_a1 = 0x21;
+            }
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x2C) {
+            var_a1 = 2;
+        } else {
+            var_a1 = 3;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x3A) {
+            var_a1 = 4;
+        } else {
+            var_a1 = 5;
+        }
+        break;
+    }
+    pl_atck_nml(arg0, var_a1);
+}
 
 void pl08_nml_k00();
 void pl08_nml_k00(void *arg0, s32 arg1) {
