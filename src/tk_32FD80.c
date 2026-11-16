@@ -256,7 +256,17 @@ static void tk_string_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_00);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_01);
+extern u8 TOURNAMENT_TITLE[];
+extern u8 TOURNAMENT_GAME_RULE[];
+void nfSetScale(f32, f32);
+void nwDispStr_Html(f32, f32, void *, f32);
+void tk_string_mv_01(void *arg0);
+void tk_string_mv_01(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 0;
+    nwDispStr_Html(22.0f, 37.0f, TOURNAMENT_TITLE, 1245.0f);
+    nwDispStr_Html(48.0f, 103.0f, TOURNAMENT_GAME_RULE, 1245.0f);
+    nfSetScale(1.0f, 1.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_02);
 
