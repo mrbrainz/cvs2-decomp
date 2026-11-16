@@ -98,7 +98,22 @@ out:
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", is_jis);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", is_kanji);
+s32 is_kanji(s32 arg0);
+s32 is_kanji(s32 arg0) {
+    s32 c = arg0 & 0xFF;
+    if (c >= 0x81) {
+        if (c < 0xFD) {
+            if (c < 0xA0 || c >= 0xE0) {
+                goto ok;
+            }
+        }
+        goto ng;
+    }
+ng:
+    return 0;
+ok:
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", is_shift);
 

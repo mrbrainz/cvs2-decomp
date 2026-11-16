@@ -1243,7 +1243,38 @@ void pl17_sp81(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp82);
+void pl17_sp82(PLW *wk);
+void pl17_sp82(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_a1;
+    s8 temp_v1;
+
+    temp_s0 = wk->opp;
+    if (wk->frm_03 != 0) {
+        temp_a1 = wk->pos_fx_x;
+        wk->pos_fx_x = temp_a1 + wk->vel_x;
+        temp_v1 = wk->unk_153;
+        if (temp_v1 == 1) {
+            ok_catch(wk);
+            wk->step = 3;
+            pl_char_set(wk, 2, wk->unk_142 + 0x28);
+            pls17_set(wk, 3);
+            CpSnd_pl_vo_Req(wk, 0x80);
+            pl_punch1_sd(temp_s0);
+        } else if (temp_v1 < 0) {
+            wk->step = 4;
+            pl_char_set(wk, 2, wk->unk_142 + 0x2A);
+            pls17_set(wk, 4);
+            ef_pguard_sp_set(wk, -0x48, 0x49);
+        }
+    } else {
+        wk->step = 4;
+        pl_char_set(wk, 2, wk->unk_142 + 0x2A);
+        pls17_set(wk, 4);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK catch_out(PLW *, M2C_UNK);
 void pl17_sp83();

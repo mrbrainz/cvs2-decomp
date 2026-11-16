@@ -1667,7 +1667,7 @@ static void pl2f_sp45_land(PLW *wk) {
     pl_char_set(wk, 2, 0x12);
 }
 
-M2C_UNK pl2f_sp_atck_sub(u8 *, void *);
+static void pl2f_sp_atck_sub(u8 *arg0, void *arg1);
 static void sp4_shot_ck(void *arg0) {
     u8 sp2C[4];
 
@@ -2546,7 +2546,22 @@ void pl2f_nage16(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp_atck_sub);
+typedef struct {
+    u8 a;
+    u8 b;
+} Sp2cPair;
+static void pl2f_sp_atck_sub(u8 *arg0, void *arg1) {
+    Sp2cPair sp2C;
+
+    M2C_FIELD(arg1, s8 *, 0x3DD) = -1;
+    if (M2C_FIELD(arg1, s8 *, 0x549) == 0) {
+        pl2f_atck_sub_ck(arg1, &sp2C);
+    } else {
+        sp2C.a = M2C_FIELD(arg1, s8 *, 0x3D6);
+        sp2C.b = M2C_FIELD(arg1, s8 *, 0x3D7);
+    }
+    *(Sp2cPair *)arg0 = sp2C;
+}
 
 extern void (*em2f_sp_move_jmp__1591[])();
 static s32 em2f_sp_move(PLW *wk) {

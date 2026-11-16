@@ -1154,7 +1154,25 @@ void pl24_sp22(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp23);
+void pl24_sp23(PLW *wk);
+void pl24_sp23(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_a0;
+
+    temp_s0 = wk->opp;
+    if (wk->frm_03 == 0) {
+        pl_char_move(wk);
+    }
+    pl_jump_sub(wk);
+    if (((u8) wk->unk_1DE[2] == wk->dir + 1) || ((u8) temp_s0->unk_1DE[2] == wk->dir + 1)) {
+        wk->step += 1;
+        catch_dm_calc(wk, wk->unk_142 + 0x47);
+        ef_sp_wall_hit_set(wk, -0x20, 0x3E);
+        CpSnd_cm_vo_Req(wk, 0x34);
+        pl_kick2_sd(temp_s0);
+    }
+    catch_hosei0(wk);
+}
 
 void pl24_sp24();
 void pl24_sp24(PLW *wk) {

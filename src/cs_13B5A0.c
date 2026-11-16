@@ -18,7 +18,26 @@ void plMemset(s8 *arg0, s8 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plMemcpy);
+void plMemcpy(u32 arg0, u32 arg1, s32 arg2);
+void plMemcpy(u32 arg0, u32 arg1, s32 arg2) {
+    s32 var_t0;
+    s8 *var_a0;
+    s8 *var_a1;
+    s8 temp_a3;
+
+    var_t0 = 0;
+    if (var_t0 < arg2) {
+        do {
+            var_a1 = (s8 *) arg1;
+            temp_a3 = *var_a1;
+            arg1 = (u32) (var_a1 + 1);
+            var_t0 += 1;
+            var_a0 = (s8 *) arg0;
+            *var_a0 = temp_a3;
+            arg0 = (u32) (var_a0 + 1);
+        } while (var_t0 < arg2);
+    }
+}
 
 void plMemmove(u32 arg0, u32 arg1, s32 arg2);
 void plMemmove(u32 arg0, u32 arg1, s32 arg2) {

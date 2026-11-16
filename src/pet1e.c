@@ -101,10 +101,31 @@ void pet1e_mv01(PLW *wk) {
     pet1e_mv01_jmp__117[wk->unk_006]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv01_00);
+void mv01_01(PLW *wk, void *arg1);
+PLW *pshl1e_set(PLW *, M2C_UNK, M2C_UNK);
+extern struct { s32 f0; s32 f1; } mv01_00_rate_t[];
+void mv01_00(PLW *arg0, PLW *arg1);
+void mv01_00(PLW *arg0, PLW *arg1) {
+    s32 rate_idx;
+
+    arg0->unk_006 += 1;
+    arg0->dir = arg1->dir;
+    pet1e_char_set(arg0, 0xB);
+    arg0->link = pshl1e_set(arg0, 0, 0);
+    CpSnd_pl_vo_Req(arg1, 0x29);
+    pl_rate_clr(arg0);
+
+    rate_idx = arg0->unk_025;
+    arg0->vel_x = mv01_00_rate_t[rate_idx].f0;
+    arg0->vel_y = mv01_00_rate_t[arg0->unk_025].f1;
+
+    if (arg0->dir != 0) {
+        arg0->vel_x = -arg0->vel_x;
+    }
+    mv01_01(arg0, arg1);
+}
 
 void action_set();
-void mv01_01(PLW *wk, void *arg1);
 void mv01_01(PLW *wk, void *arg1) {
     s16 temp_a0;
 
@@ -143,7 +164,6 @@ void pet1e_mv03(PLW *wk) {
 }
 
 void mv03_01(void *arg0, void *arg1);
-PLW *pshl1e_set(PLW *, M2C_UNK, M2C_UNK);
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } mv03_00_rate_t[];
 void mv03_00(PLW *arg0, void *arg1);
 void mv03_00(PLW *arg0, void *arg1) {
@@ -511,9 +531,25 @@ void pet1e_mv0b(PLW *wk) {
     pet1e_mv0b_jmp__423[wk->unk_006]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0b_00);
-
 void mv0b_01(PLW *wk, void *arg1);
+extern struct { s32 f0; s32 f1; } mv0b_00_rate_t[];
+void mv0b_00(PLW *arg0, PLW *arg1);
+void mv0b_00(PLW *arg0, PLW *arg1) {
+    arg0->unk_006 += 1;
+    arg0->unk_08F = 0;
+    arg0->dir = arg1->dir;
+    pet1e_char_set(arg0, 0xB);
+    arg0->link = pshl1e_set(arg0, 4, 0);
+    CpSnd_pl_vo_Req(arg1, 0x29);
+    pl_rate_clr(arg0);
+    arg0->vel_x = mv0b_00_rate_t[arg0->unk_025].f0;
+    arg0->vel_y = mv0b_00_rate_t[arg0->unk_025].f1;
+    if (arg0->dir != 0) {
+        arg0->vel_x = -arg0->vel_x;
+    }
+    mv0b_01(arg0, arg1);
+}
+
 void mv0b_01(PLW *wk, void *arg1) {
     s16 temp_a0;
     u8 timer;
