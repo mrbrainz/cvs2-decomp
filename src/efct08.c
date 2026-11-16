@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void efct08_nail_mov(PLW *wk);
 static void efct08_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 void efct08_ers();
@@ -404,11 +405,40 @@ void efct08_nail_int(PLW *wk) {
     efct08_nail_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_mov);
+static void nail_remove_ck(PLW *wk);
+void efct08_nail_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v0;
+
+    temp_s0 = wk->owner;
+    wk->unk_002 = 0;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    if (temp_s0->unk_3C0[0] != 0) {
+        if (M2C_FIELD(temp_s0->unk_3C0, u8 *, 2) != 0) {
+            M2C_FIELD(temp_s0->unk_3C0, u8 *, 2) = 0;
+            temp_v0 = wk->unk_022;
+            if (temp_v0 == 0) {
+                nail_remove_ck(wk);
+            } else {
+                wk->unk_022 = temp_v0 - 1;
+            }
+        }
+        wk->unk_002 = temp_s0->unk_002;
+        M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(temp_s0, f32 *, 0x64);
+        M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(temp_s0, f32 *, 0x68);
+        M2C_FIELD(wk, f32 *, 0x6C) = M2C_FIELD(temp_s0, f32 *, 0x6C);
+    }
+    nail_char_set(wk, temp_s0);
+    wk->dir = temp_s0->dir;
+    wk->pos_x = temp_s0->pos_x + M2C_FIELD(temp_s0, s16 *, 0x20C);
+    wk->pos_y = temp_s0->pos_y;
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_char_set);
 
-static void nail_remove_ck(PLW *wk);
 static void nail_remove_ck(PLW *wk) {
     PLW *temp_s0;
     u8 *temp_a0;

@@ -8,7 +8,50 @@ void dm09_00_move_0016C440(PLW *wk) {
     dm09_00_move_jp__38[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0000);
+static void round_etc_set();
+extern s8 stage_type;
+void round_common_set(s32, s32);
+void dm09_00_0000(PLW *wk);
+void dm09_00_0000(PLW *wk) {
+    s8 temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->timer = 0;
+        round_common_set((s32) wk, (s32) temp_a1);
+        temp_v1 = Sys->unk_03B[0xB];
+        if ((temp_v1 == 1) || (temp_v1 == 3)) {
+            CpSnd_na_vo_Req(0x89, 8);
+            round_etc_set(wk, 2);
+            break;
+        }
+        if (Sys->unk_03B[0xD9] != 0) {
+            CpSnd_na_vo_Req(0x83, 8);
+            round_etc_set(wk, 1);
+            break;
+        }
+        CpSnd_na_vo_Req((u8) ((s8) ((s32) (Sys->unk_03B[0xC6] + (stage_type + (player_work->unk_001 + player_work[1].unk_001))) % 3) + 0x80), 8);
+        if (Sys->unk_03B[0xC6] >= 0xA) {
+            round_etc_set(wk, 2);
+            break;
+        }
+        round_etc_set(wk, 0);
+        break;
+    case 1:
+        wk->timer += 1;
+        if (wk->timer >= 0x384) {
+            wk->unk_004 += 1;
+            break;
+        }
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}
 
 extern void (*dm09_00_0001_jp__64[2])();
 void dm09_00_0001();
@@ -227,7 +270,6 @@ void dm09_round_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_common_set);
 
-static void round_etc_set();
 static void round_etc_set(void *arg0, s32 arg1) {
     round_etc_set_sub(arg0, (arg1 & 0xFF) + 0xA);
     if (arg1 == 0) {

@@ -34,7 +34,39 @@ INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_init_00340310);
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_move_00340410);
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_exit_00340C30);
+typedef struct { s16 f0; s8 f2; u8 f3; } EntryExitWk;
+extern u8 COM_R_No_0;
+static void entry_exit_00340C30();
+static void entry_exit_00340C30();
+static void entry_exit_00340C30(arg0)
+EntryExitWk *arg0;
+{
+    s16 temp_v1_2;
+    u8 temp_v1;
+
+    temp_v1 = arg0->f3;
+    switch (temp_v1) {
+    case 0:
+        if (COM_R_No_0 != 3) {
+            arg0->f3 = 1U;
+            arg0->f0 = 0x28;
+            screen_fade_set(-1, 0x28, 1);
+            return;
+        }
+        arg0->f3 = 2U;
+        return;
+    case 1:
+        temp_v1_2 = arg0->f0 - 1;
+        arg0->f0 = temp_v1_2;
+        if ((s16) temp_v1_2 == 0) {
+            arg0->f3 = 2U;
+            Dcon_Work_Init();
+        case 2:
+            arg0->f2 = 3;
+        }
+        return;
+    }
+}
 
 static void To_Regulation_Exit();
 static void To_Regulation_Exit(void *arg0, s32 arg1) {
@@ -49,7 +81,7 @@ static void To_Regulation_Exit(void *arg0, s32 arg1) {
     }
 }
 
-M2C_UNK entry_exit_00340C30();
+static void entry_exit_00340C30();
 M2C_UNK entry_init_00340310();
 M2C_UNK entry_move_00340410();
 s32 nwSetMenu_RulesAndRegulation();

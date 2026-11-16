@@ -418,7 +418,25 @@ void pl06_sp0(PLW *wk) {
     pl06_sp0_tbl__360[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp00);
+void pl06_sp00(PLW *wk);
+void pl06_sp00(PLW *wk) {
+    wk->step += 1;
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = 0x60000;
+        break;
+    case 1:
+        wk->vel_x = 0x80000;
+        break;
+    case 2:
+        wk->vel_x = 0xA0000;
+        break;
+    }
+    wk->acc_x = 0;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 8);
+}
 
 void pl06_sp01();
 void pl06_sp01(PLW *wk) {
@@ -659,7 +677,95 @@ block_11:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp32);
+void pl06_sp32(PLW *wk);
+void pl06_sp32(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+    u16 temp_a0;
+    u16 temp_a0_2;
+    u16 temp_a0_3;
+
+    temp_s1 = wk->opp;
+    if (wk->vel_x > 0) {
+        pl_rate_dir_x(wk);
+    } else {
+        pl_rate_clr_x();
+    }
+    pl_char_move(wk);
+    if (wk->unk_549 == 0) {
+        M2C_FIELD(wk, u16 *, 0x3C4) = (u16) ((s16) wk->lever2_trg & 0x700);
+    }
+    if ((temp_s1->unk_144 < 0) || (wk->unk_549 != 0) || (Sys->unk_13E != 0) || (Sys->unk_13B != 0) || (Sys->unk_032 != 0)) {
+        M2C_FIELD(wk, u16 *, 0x3C4) = 0U;
+    }
+    if (wk->unk_549 != 0) {
+        if ((s8) wk->frm_flags < 0) {
+            wk->step += 1;
+            temp_a0 = M2C_FIELD(wk, u16 *, 0x3C2);
+            switch (temp_a0) {
+            case 0x100:
+                pl_char_set(wk, 2, 0x16);
+                return;
+            case 0x200:
+                pl_char_set(wk, 2, 0x17);
+                return;
+            case 0x400:
+                pl_char_set(wk, 2, 0x18);
+                return;
+            }
+        }
+    } else {
+        if (M2C_FIELD(wk->unk_3C0, u16 *, 4) == 0) {
+            temp_v1 = wk->timer - 1;
+            wk->timer = temp_v1;
+            if ((s16) temp_v1 <= 0) {
+                wk->step += 1;
+                temp_a0_2 = M2C_FIELD(wk, u16 *, 0x3C2);
+                switch (temp_a0_2) {
+                case 0x100:
+                    pl_char_set(wk, 2, 0x16);
+                    break;
+                case 0x200:
+                    pl_char_set(wk, 2, 0x17);
+                    break;
+                case 0x400:
+                    pl_char_set(wk, 2, 0x18);
+                    break;
+                }
+            }
+        } else {
+            wk->unk_1B4[1] = 1;
+            wk->unk_3C5[1] = 1;
+            if ((M2C_FIELD(wk->unk_3C0, u16 *, 4) & 0x100) == 0x100) {
+                wk->timer = 0x10;
+                M2C_FIELD(wk, u16 *, 0x3C2) = 0x100U;
+            }
+            if ((M2C_FIELD(wk->unk_3C0, u16 *, 4) & 0x200) == 0x200) {
+                wk->timer = 0xE;
+                M2C_FIELD(wk, u16 *, 0x3C2) = 0x200U;
+            }
+            if ((M2C_FIELD(wk->unk_3C0, u16 *, 4) & 0x400) == 0x400) {
+                wk->timer = 0xC;
+                M2C_FIELD(wk, u16 *, 0x3C2) = 0x400U;
+            }
+        }
+        if (((s8) wk->frm_flags < 0) && (M2C_FIELD(wk->unk_3C0, u8 *, 6) != 0)) {
+            M2C_FIELD(wk->unk_3C0, u8 *, 6) = 0;
+            temp_a0_3 = M2C_FIELD(wk, u16 *, 0x3C2);
+            switch (temp_a0_3) {
+            case 0x100:
+                pl_char_set(wk, 2, 0x13);
+                return;
+            case 0x200:
+                pl_char_set(wk, 2, 0x14);
+                return;
+            case 0x400:
+                pl_char_set(wk, 2, 0x15);
+                break;
+            }
+        }
+    }
+}
 
 M2C_UNK pl_to_sit(PLW *);
 void pl06_sp33();

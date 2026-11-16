@@ -220,9 +220,9 @@ static void load_selface_set(s32 arg0, s32 arg1) {
 }
 
 static s32 end_face_reload(void);
-M2C_UNK mod_face_reload(M2C_UNK);
+static s32 mod_face_reload(s32 arg0);
 M2C_UNK pit_face_reload();
-M2C_UNK sel_face_reload(M2C_UNK);
+static void sel_face_reload(s32 arg0);
 extern s8 reload_flag;
 void Reload_set();
 void Reload_set(void) {
@@ -258,15 +258,77 @@ void Reload_set(void) {
     return;
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", sel_face_reload);
-
-INCLUDE_ASM("asm/nonmatchings/load_140750", mod_face_reload);
-
-INCLUDE_ASM("asm/nonmatchings/load_140750", pit_face_reload);
-
 s32 CommonTextureReloadA(s32, s32, s32);
 s32 plTIM2GetPaletteAddressFromImage(s32);
 s32 plTIM2GetPixelAddressFromImage(s32);
+extern struct { u8 pad[6]; u8 f6[10]; } SelectWork;
+extern s8 dm01_tex_conv[6];
+static void sel_face_reload(s32 arg0) {
+    PLW *temp_a0;
+    s32 temp_s0;
+    s32 var_a1;
+    s8 temp_a2;
+    s8 temp_a3;
+    s32 temp_s1_2;
+
+    temp_a0 = &player_work[arg0];
+    temp_a3 = temp_a0->unk_518[0x25];
+    temp_a2 = temp_a0->unk_001;
+    var_a1 = temp_a2 + (temp_a3 * 0x30);
+    if (var_a1 < 0x60) {
+        if (temp_a0->unk_548 == 1) {
+            if (temp_a2 == 8) {
+                var_a1 = temp_a3 + 0x60;
+            }
+            if (temp_a2 == 9) {
+                var_a1 = temp_a3 + 0x62;
+            }
+            if (temp_a2 == 0x12) {
+                var_a1 = temp_a3 + 0x64;
+            }
+            if (temp_a2 == 0x19) {
+                var_a1 = temp_a3 + 0x66;
+            }
+            if (temp_a2 == 0x23) {
+                var_a1 = temp_a3 + 0x68;
+            }
+            if (temp_a2 == 0x2F) {
+                var_a1 = temp_a3 + 0x6A;
+            }
+        }
+        if (SelectWork.f6[arg0] < 3) {
+            load_selface_set(RAM_FREE_WORK_START, var_a1);
+            temp_s1_2 = *((arg0 * 3) + (dm01_tex_conv + SelectWork.f6[arg0]));
+            temp_s0 = plTIM2GetPixelAddressFromImage(RAM_FREE_WORK_START);
+            CommonTextureReloadA(temp_s1_2 + 0x890, temp_s0, plTIM2GetPaletteAddressFromImage(RAM_FREE_WORK_START));
+        }
+    }
+}
+
+extern s8 dm00_tex_conv[2];
+static s32 mod_face_reload(s32 arg0) {
+    PLW *temp_a2;
+    s32 temp_s0;
+    s32 temp_s1;
+    s8 temp_v0;
+    s32 var_a1;
+
+    temp_a2 = &player_work[arg0];
+    var_a1 = 6;
+    if (temp_a2->unk_4B3[0x25] & (Sys->unk_03B[0xC9] | Sys->unk_03B[0xC8])) {
+        temp_v0 = temp_a2->unk_518[0x14];
+        if (temp_v0 < 6) {
+            var_a1 = temp_v0;
+        }
+    }
+    load_modface_set(RAM_FREE_WORK_START, var_a1);
+    temp_s1 = dm00_tex_conv[arg0];
+    temp_s0 = plTIM2GetPixelAddressFromImage(RAM_FREE_WORK_START);
+    return CommonTextureReloadA(temp_s1 + 0x890, temp_s0, plTIM2GetPaletteAddressFromImage(RAM_FREE_WORK_START));
+}
+
+INCLUDE_ASM("asm/nonmatchings/load_140750", pit_face_reload);
+
 extern s8 dm20_tex_conv[8];
 static s32 end_face_reload(void) {
     s32 temp_s0;
