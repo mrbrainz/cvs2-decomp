@@ -255,7 +255,33 @@ void pshl22_03_move(PLW *wk) {
     pshl22_03_jmp_tbl__140[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_03_int);
+typedef struct { f32 x, y, z; } V3f;
+void pshl22_03_int(PLW *wk);
+void pshl22_03_int(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    M2C_FIELD(wk, s16 *, 0x146) = 0xB;
+    wk->unk_144 = 0xB;
+    pshl_tbl_set((s32) wk, 7);
+    wk->dir = temp_s0->dir;
+    *(V3f *)((u8 *)wk + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);
+    wk->pos_x += (s16) (temp_s0->dir == 0 ? -1 : 1);
+    wk->vel_x = 0;
+    wk->timer = 0x3C;
+    pshl22_init_comn(wk, temp_s0);
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = temp_s0->unk_08B;
+    pshl22_char_set(wk, 0xE);
+    pls22_set2(wk, 5);
+    pls22_set2(wk, 6);
+}
 
 void pshl22_03_mov(PLW *wk);
 void pshl22_03_mov(PLW *wk) {

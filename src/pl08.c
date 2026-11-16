@@ -234,7 +234,20 @@ void type01_app_001DA9B0(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl08", type02_app_001DAA30);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", type03_app_001DAAE0);
+void type03_app_001DAAE0(PLW *wk);
+void type03_app_001DAAE0(PLW *wk) {
+    u8 *base = (u8 *)wk + 0x3C0;
+    u8 *temp_a3 = base + 7;
+
+    if (base[7] == 0) {
+        *temp_a3 += 1;
+        pl_char_set(wk, 0, 0x52);
+        return;
+    }
+    if (Sys->unk_13F[3] == 0) {
+        pl_suki_move();
+    }
+}
 
 extern void (*pl08_nk_tbl__197[])();
 extern void (*pl08_np_tbl__196[2])();

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl2f2_mov(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 extern void (*pshl2f0_jmp_tbl__52[])();
 void pshl2f0_move();
@@ -342,7 +343,26 @@ void pshl2f2_int(PLW *wk) {
     pshl2f2_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_mov);
+void pshl2f2_mov(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->link;
+    if (pshl_hit_stop_ck() == 0) {
+        if (temp_s1->unk_005 == 3) {
+            *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+            if (special_req_ck() == 0) {
+                if (Sys->unk_03B[0xE9] == 0) {
+                    shell_char_move(wk);
+                    if ((s8) wk->frm_flags < 0) {
+                        wk->unk_000 = 2;
+                        wk->unk_004 += 1;
+                    }
+                    return;
+                }
+            }
+        }
+    }
+}
 
 void pshl2f2_die();
 void pshl2f2_die(PLW *wk) {

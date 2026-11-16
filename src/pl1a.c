@@ -151,7 +151,33 @@ void pl1a_appear0c0(PLW *wk) {
     pl_char_set(wk, 0, 0x55);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear0c1);
+void pl1a_appear0c1(PLW *wk);
+void pl1a_appear0c1(PLW *wk) {
+    s8 temp_a0;
+
+    if (Sys->unk_13F[3] == 0) {
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_1B4[0] = 0;
+            wk->unk_1B1[1] = 0;
+            pl_char_set(wk, 0, 0);
+            return;
+        }
+        pl_char_move(wk);
+        temp_a0 = wk->frm_03;
+        if (temp_a0 != 0) {
+            if (wk->dir != 0) {
+                wk->pos_x -= temp_a0;
+            } else {
+                wk->pos_x += temp_a0;
+            }
+            wk->frm_03 = 0;
+        }
+    }
+}
 
 void pl1a_appear0f0();
 void pl1a_appear0f0(PLW *wk) {
@@ -1059,7 +1085,45 @@ void pl1a_sp50(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp51);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp53);
+void pl1a_sp53(PLW *arg0);
+void pl1a_sp53(PLW *arg0) {
+    s8 temp_v1;
+    u8 temp_v1_2;
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+    pl_char_move(arg0);
+    temp_v1 = arg0->frm_02;
+    if (temp_v1 != 0) {
+        if (arg0->dir == 0) {
+            arg0->pos_x -= temp_v1;
+        } else {
+            arg0->pos_x += temp_v1;
+        }
+        arg0->frm_02 = 0;
+        ef_smoke_attack_set(arg0, 0x10);
+        ef_smoke_dash_set(arg0, (u8) arg0->dir);
+    }
+    if (arg0->frm_03 == 2) {
+        pl_rate_dir_x(arg0);
+        temp_s0[1] += 1;
+        if (temp_s0[1] == 0xC) {
+            temp_s0[1] = 0U;
+            ef_smoke_attack_set(arg0, 0x10);
+            ef_smoke_dash_set(arg0, (u8) arg0->dir);
+        }
+        temp_v1_2 = temp_s0[0];
+        if (temp_v1_2 != 0) {
+            temp_s0[0] = temp_v1_2 - 1;
+        }
+        if ((temp_s0[0] == 0) || ((u8) arg0->unk_1DE[2] != 0)) {
+            arg0->step += 1;
+            pl_char_set(arg0, 2, arg0->unk_142 + 0x21);
+            arg0->vel_x = 0x50000;
+            arg0->acc_x = -0x4000;
+        }
+    }
+}
 
 void pl1a_sp54(PLW *arg0);
 void pl1a_sp54(PLW *arg0) {

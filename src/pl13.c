@@ -1129,7 +1129,35 @@ void pl13_sp72(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp73);
+extern struct { s32 vel; s32 acc; } pl13_sp73_sp[];
+extern s16 pl13_sp73_tbl[3];
+void pl13_sp73(PLW *wk);
+void pl13_sp73(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x36);
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_x = 0x80000;
+            break;
+        case 1:
+            wk->vel_x = 0x9C000;
+            break;
+        case 2:
+            wk->vel_x = 0xB8000;
+            break;
+        }
+        wk->acc_x = -0x3000;
+        wk->vel_y = pl13_sp73_sp[wk->unk_142].vel;
+        wk->acc_y = pl13_sp73_sp[wk->unk_142].acc;
+        rate_x_dir(wk);
+        wk->timer = pl13_sp73_tbl[wk->unk_142];
+        ef_jmp_set(wk);
+        CpSnd_cm_vo_Req(wk, 0x54);
+    }
+}
 
 void pl13_sp74(PLW *wk);
 void pl13_sp74(PLW *wk) {
@@ -1331,7 +1359,27 @@ void pl13_sp82(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp83);
+void pl13_sp83(PLW *wk);
+void pl13_sp83(PLW *wk) {
+    s16 dx;
+
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        if (wk->unk_153 == 1) {
+            pl_char_set(wk, 2, 0x4A);
+            return;
+        }
+        dx = (wk->dir != 0) ? 0x10 : -0x10;
+        wk->pos_x += dx;
+        pl_to_normal(wk);
+        return;
+    }
+    pl_char_move(wk);
+    if ((wk->frm_03 != 0) && (wk->unk_153 == 1)) {
+        wk->frm_03 = 0;
+        pl_down4_sd(wk);
+    }
+}
 
 void pl13_sp84();
 void pl13_sp84(PLW *wk) {

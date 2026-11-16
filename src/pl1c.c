@@ -1138,7 +1138,38 @@ void pl1c_sp81(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp82);
+extern s32 pl1c_sp82_tbl__760[][2];
+void pl1c_sp82(PLW *wk);
+void pl1c_sp82(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 < 0) {
+        wk->step++;
+        wk->acc_x = -0x8000;
+        wk->acc_y = -0x6000;
+        wk->vel_x = pl1c_sp82_tbl__760[wk->unk_142][0];
+        wk->vel_y = pl1c_sp82_tbl__760[wk->unk_142][1];
+        return;
+    }
+
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        wk->vel_x = 0x80000;
+        wk->acc_x = -0x8000;
+    }
+
+    if (wk->frm_03 == 0) {
+        if ((u8)wk->unk_1A3[1] != 0) {
+            wk->unk_1A3[1] = 0;
+            super_time_set(wk);
+            ef_smoke_attack_set(wk, 0x10);
+        }
+        pl_rate_dir_x(wk);
+        if (wk->vel_x < 0) {
+            wk->vel_x = 0;
+            wk->acc_x = 0;
+        }
+    }
+}
 
 void pl1c_sp83();
 void pl1c_sp83(PLW *wk) {

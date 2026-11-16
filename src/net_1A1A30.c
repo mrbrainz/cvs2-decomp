@@ -209,9 +209,39 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", pl_char_move);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", pl_char_set);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", shell_char_set);
+void wk_chr_tbl_sd(PLW *, u16);
+void shell_char_set(PLW *arg0, s32 *arg1, s32 arg2);
+void shell_char_set(PLW *arg0, s32 *arg1, s32 arg2) {
+    u16 sound;
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", ef_char_set);
+    arg0->frame = (PL_FRAME *) ((u8 *) arg0->cd->anim + arg1[arg2]);
+    arg0->frm_02 = (s8) arg0->frame->unk_02;
+    arg0->frm_03 = (s8) arg0->frame->unk_03;
+    arg0->frm_time = *(s8 *) ((u8 *) arg0->frame + 0);
+    arg0->frm_flags = *(s8 *) ((u8 *) arg0->frame + 1);
+    arg0->frm_sprite = arg0->frame->sprite;
+    arg0->hurt_idx = arg0->hurt_sets + (arg0->frame->hurt_set * 8);
+    sound = arg0->frame->sound;
+    if ((s16) sound != -1) {
+        wk_chr_tbl_sd(arg0, sound);
+    }
+}
+
+void ef_char_set(PLW *arg0, s32 *arg1, s32 arg2);
+void ef_char_set(PLW *arg0, s32 *arg1, s32 arg2) {
+    u16 sound;
+
+    arg0->frame = (PL_FRAME *) &arg0->cd->anim[arg1[arg2]];
+    arg0->frm_02 = (s8) arg0->frame->unk_02;
+    arg0->frm_03 = (s8) arg0->frame->unk_03;
+    arg0->frm_time = (s8) arg0->frame->time;
+    arg0->frm_flags = *((s8 *) ((u8 *) arg0->frame + 1));
+    arg0->frm_sprite = arg0->frame->sprite;
+    sound = arg0->frame->sound;
+    if ((s16) sound != -1) {
+        wk_chr_tbl_sd(arg0, sound);
+    }
+}
 
 void catch_char_set(s32 a0, s32 a1);
 void catch_char_set(s32 a0, s32 a1) {
@@ -235,7 +265,27 @@ void catch_char_set(s32 a0, s32 a1) {
     char_set3(a0, M2C_FIELD(a0, s32 *, 0xB8), (s32)temp_a2, (s32)temp_a3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", char_set3);
+void pl_chr_tbl_sd(void *, u16);
+void char_set3(arg0, arg1)
+void *arg0;
+void *arg1;
+{
+    u16 sound;
+
+    M2C_FIELD(arg0, void **, 0xB8) = arg1;
+    M2C_FIELD(arg0, s32 *, 0x178) = (s32) (M2C_FIELD(arg0, s32 *, 0x174) + (M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u8 *, 8) * 8));
+    M2C_FIELD(arg0, s32 *, 0x3A4) = (s32) (M2C_FIELD(arg0, s32 *, 0x3A8) + (M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u8 *, 0xA) * 4));
+    M2C_FIELD(arg0, s8 *, 0xB1) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 2);
+    M2C_FIELD(arg0, s8 *, 0xB0) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 3);
+    M2C_FIELD(arg0, s8 *, 0xB2) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 0);
+    M2C_FIELD(arg0, s8 *, 0xB3) = (s8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s8 *, 1);
+    M2C_FIELD(arg0, s16 *, 0xB4) = (s16) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), s16 *, 4);
+    M2C_FIELD(arg0, u8 *, 0xB6) = (u8) M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u8 *, 0xE);
+    sound = M2C_FIELD(M2C_FIELD(arg0, void **, 0xB8), u16 *, 6);
+    if ((s16) sound != -1) {
+        pl_chr_tbl_sd(arg0, sound);
+    }
+}
 
 typedef long long s64;
 typedef unsigned long long u64;

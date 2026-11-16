@@ -298,9 +298,29 @@ static void CS_PauseMove012(void *arg0) {
     TrainingWorkSet();
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove02);
-
 static void CS_PauseMove020();
+static void CS_PauseMove022();
+extern s32 SystemSleep;
+M2C_UNK CS_PauseMove021();
+extern s32 CS_PauseDraw02[];
+static void CS_PauseMove02(void *arg0);
+static void CS_PauseMove02(void *arg0) {
+    switch (M2C_FIELD(arg0, s8 *, 0xD)) {
+    default:
+        CS_PauseMove020();
+        break;
+    case 1:
+        CS_PauseMove021();
+        break;
+    case 2:
+        CS_PauseMove022();
+        return;
+    }
+    if (SystemSleep == 0) {
+        SysTransSet(CS_PauseDraw02);
+    }
+}
+
 static void CS_PauseMove020(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s8 *, 0xF) = 1;
@@ -309,7 +329,6 @@ static void CS_PauseMove020(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove021);
 
 M2C_UNK CS_SoftReset(M2C_UNK);
-static void CS_PauseMove022();
 static void CS_PauseMove022(void *arg0) {
     s16 temp_v1;
 

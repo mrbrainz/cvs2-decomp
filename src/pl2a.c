@@ -68,7 +68,29 @@ void pl2a_win4(PLW *wk) {
     fa_wk_1C->v = (s16) (temp_v1 - 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_win5);
+extern s16 pl2a_win5_tbl__91[4];
+void pl2a_win5(PLW *wk);
+void pl2a_win5(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir != 0) {
+            wk->pos_x += pl2a_win5_tbl__91[(s8) temp_a0];
+        } else {
+            wk->pos_x = wk->pos_x - pl2a_win5_tbl__91[(s8) temp_a0];
+        }
+        wk->frm_02 = 0;
+    }
+    temp_v1 = wk->timer;
+    if (temp_v1 == 0) {
+        score_wait_wait(wk);
+        return;
+    }
+    wk->timer = temp_v1 - 1;
+}
 
 void pl2a_win6(PLW *wk);
 void pl2a_win6(PLW *wk) {
