@@ -30,7 +30,48 @@ s64 PppCleanup(void) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", nwSetChar_RulesAndRegulation);
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_init_00340310);
+typedef struct { s16 f0; u8 f2; u8 f3; } EntryWk;
+extern u8 COM_R_No_0;
+void nwSetChar_RulesAndRegulation(void);
+static M2C_UNK entry_init_00340310();
+static M2C_UNK entry_init_00340310();
+static M2C_UNK entry_init_00340310(arg0)
+    void *arg0;
+{
+    EntryWk *wk = (EntryWk *)arg0;
+    u8 temp_a1;
+
+    temp_a1 = wk->f3;
+    switch (temp_a1) {
+    case 0:
+        wk->f3 = temp_a1 + 1;
+        wk->f0 = 0x14;
+        if (COM_R_No_0 == 3) {
+            screen_fade_set(-0x01000000, 0x14, 1);
+            break;
+        }
+        break;
+    case 1:
+        wk->f0 = wk->f0 - 1;
+        if (wk->f0 < 0) {
+            *(u8 *)&wk->f3 += 1;
+            Dcon_Work_Init();
+            net_char_load(4);
+            break;
+        }
+        break;
+    case 2:
+        *(u8 *)&wk->f2 += 1;
+        wk->f3 = 0;
+        nwSetChar_RulesAndRegulation();
+        if (COM_R_No_0 != 3) {
+            screen_fade_set(-1, 0x3C, 0);
+            break;
+        }
+        screen_fade_set(-0x01000000, 0x14, 0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_move_00340410);
 
@@ -82,7 +123,7 @@ static void To_Regulation_Exit(void *arg0, s32 arg1) {
 }
 
 static void entry_exit_00340C30();
-M2C_UNK entry_init_00340310();
+static M2C_UNK entry_init_00340310();
 M2C_UNK entry_move_00340410();
 s32 nwSetMenu_RulesAndRegulation();
 s32 nwSetMenu_RulesAndRegulation(s32 *arg0) {
