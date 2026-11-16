@@ -108,7 +108,26 @@ void type01_move_0028E770(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", type01_int_0028E790);
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type01_mov_0028E930);
+void type01_mov_0028E930(PLW *wk);
+void type01_mov_0028E930(PLW *wk) {
+    PLW *temp_a2;
+
+    temp_a2 = wk->owner;
+    if (wk->unk_005 == 0) {
+        wk->pos_fx_x += wk->vel_x;
+        wk->pos_fx_y += wk->vel_y;
+        if (temp_a2->ground_y > wk->pos_y) {
+            wk->unk_005 += 1;
+            wk->pos_y = temp_a2->ground_y;
+            wk->pos_y_frac = 0;
+            pls2c_char_set(wk, 7);
+            return;
+        }
+        ef_char_move();
+        return;
+    }
+    ef_char_move();
+}
 
 extern void (*pls2c_ty02_tbl__94[])();
 void type02_move_0028E9D0();
@@ -180,7 +199,29 @@ void type03_move_0028EB90(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", type03_int_0028EBB0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type03_mov_0028ED00);
+void type03_mov_0028ED00(PLW *wk);
+void type03_mov_0028ED00(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+
+    temp_s1 = wk->owner;
+    if (wk->unk_005 == 0) {
+        pl_rate_add();
+        if (wk->pos_y <= temp_s1->ground_y) {
+            wk->pos_y = temp_s1->ground_y;
+            wk->pos_y_frac = 0;
+            wk->unk_005 += 1;
+            wk->frm_time = 1;
+        }
+    } else {
+        wk->pos_fx_x += wk->vel_x;
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+        }
+    }
+    ef_char_move(wk);
+}
 
 extern void (*pls2c_ty04_tbl__141[])();
 void type04_move_0028EDB0();

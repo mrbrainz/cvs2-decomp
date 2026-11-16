@@ -20,9 +20,37 @@ static void ef_piyo_move(void *arg0) {
     ef_piyo_jmp_tbl__54[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_179D00", ef_piyo_int);
-
 void pos_set(s32);
+extern u8 model_work[];
+extern struct { s16 x; s16 y; } piyo_pos_tbl[];
+extern struct { u8 a; u8 b; u16 c; } sdt_tbl[];
+void ef_piyo_int(void *arg0);
+void ef_piyo_int(void *arg0) {
+    s16 temp_a2;
+    s32 temp_a1;
+    s32 temp_a3;
+    s32 var_v1;
+    void *temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, void **, 0x18);
+    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    M2C_FIELD(arg0, s32 *, 0x90) = sdt_tbl[M2C_FIELD(arg0, s8 *, 0x23)].a;
+    temp_a2 = (s16) M2C_FIELD(arg0, s32 *, 0x90);
+    M2C_FIELD(arg0, s16 *, 0x88) = temp_a2;
+    M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
+    M2C_FIELD(arg0, u16 *, 0xAC) = sdt_tbl[M2C_FIELD(arg0, s8 *, 0x23)].c;
+    if (M2C_FIELD(temp_v0, s8 *, 0xA4) == 0) {
+        var_v1 = M2C_FIELD(temp_v0, s16 *, 0x3E) + piyo_pos_tbl[M2C_FIELD(temp_v0, s8 *, 1)].x;
+        M2C_FIELD(arg0, s32 *, 0x94) = var_v1;
+    } else {
+        var_v1 = M2C_FIELD(temp_v0, s16 *, 0x3E) - piyo_pos_tbl[M2C_FIELD(temp_v0, s8 *, 1)].x;
+        M2C_FIELD(arg0, s32 *, 0x94) = var_v1;
+    }
+    M2C_FIELD(arg0, s32 *, 0x98) = M2C_FIELD(temp_v0, s16 *, 0x42) + piyo_pos_tbl[M2C_FIELD(temp_v0, s8 *, 1)].y;
+    pos_set((s32) arg0);
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+}
+
 void ef_piyo_mov(s32 a0);
 void ef_piyo_mov(s32 a0) {
     s8 var_a1;

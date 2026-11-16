@@ -356,7 +356,28 @@ static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_calc);
 
-INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_calc);
+extern s32 fko_level_tbl[][6];
+static s32 gp_fko_calc(void *arg0, s32 arg1);
+static s32 gp_fko_calc(void *arg0, s32 arg1) {
+    u8 *p = (u8 *)arg0;
+    u8 t = p[1];
+    s32 i;
+
+    if (t == 8) {
+        if (p[4] != 0) {
+            i = 5;
+        } else {
+            i = 4;
+        }
+    } else if (t == 7) {
+        i = 2;
+    } else if (t == 5 || (t == 3 && p[2] == 3)) {
+        i = 1;
+    } else {
+        i = 0;
+    }
+    return fko_level_tbl[arg1][i];
+}
 
 static void judge_mark_add(void *a0, void *a1) {
     pl_gp_calc(a0, a1, (void *)-1);

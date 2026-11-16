@@ -42,7 +42,7 @@ static s32 training_nando_check() {
 }
 
 static void nando_em_set();
-M2C_UNK nando_limit();
+static void nando_limit(void);
 
 static void nando_set_sub(void) {
     nando_limit();
@@ -129,7 +129,27 @@ static void timer_nando(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_limit);
+extern s16 stage_nando_tbl[][6];
+static void nando_limit(void) {
+    s8 tmp;
+
+    if (nando_cont_cnt != 0) {
+        nando_cont_cnt -= 1;
+        return;
+    }
+    if (Sys->unk_03B[0xB] == 1) {
+        tmp = Sys->unk_03B[0xC5] % 10;
+        if (tmp < 6) {
+            nando_point = stage_nando_tbl[Sys->unk_03B[0x19]][tmp] * 8;
+        }
+    } else {
+        tmp = Sys->unk_03B[0xC5];
+        if (tmp > 5) {
+            tmp = 5;
+        }
+        nando_point = stage_nando_tbl[Sys->unk_03B[0x19]][tmp] * 8;
+    }
+}
 
 static void nando_em_set_sub();
 static void nando_em_set();

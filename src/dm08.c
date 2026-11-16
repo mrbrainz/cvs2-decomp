@@ -195,7 +195,46 @@ void dm08_id07(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id08);
+extern u8 id08_pos__411[];
+void dm08_id08(PLW *wk);
+void dm08_id08(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a1;
+    void *temp_a2_2;
+
+    temp_a1 = Sys->unk_000[5];
+    if (temp_a1 == 0) {
+        Push_work();
+    } else {
+        switch (wk->unk_004) {
+        case 0:
+            wk->unk_004++;
+            wk->unk_002 = 1;
+            wk->unk_04C = 0.0f;
+            wk->unk_048 = 1.0f;
+            M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+            temp_a2_2 = (u8 *)id08_pos__411 + ((u8) wk->unk_021 * 0xC);
+            { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_a2_2 + 0); }
+            M2C_FIELD(wk, s32 *, 0x58) = 0x3E000000;
+            wk->timer = 8;
+            /* fallthrough */
+        case 1:
+            wk->unk_04C += M2C_FIELD(wk, f32 *, 0x58);
+            temp_v1 = wk->timer - 1;
+            wk->timer = temp_v1;
+            if ((s16) temp_v1 < 0) {
+                wk->unk_004 += 1;
+                wk->unk_04C = 1.0f;
+            }
+            break;
+        case 2:
+            if (temp_a1 == 0) {
+                Push_work();
+            }
+            break;
+        }
+    }
+}
 
 extern u8 id09_pos__429[];
 void dm08_id09(PLW *wk);
