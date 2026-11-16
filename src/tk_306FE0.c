@@ -273,7 +273,7 @@ void nwSetEff_FreeDialog(s8 arg0, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog2);
 
 void *tk_eff_set2(M2C_UNK, M2C_UNK *);
-void tk_dialog_mv04(void *);
+static void tk_dialog_mv04(void *arg0);
 static void nwSetEff_ConnectChar(u8 arg0);
 static void nwSetEff_ConnectChar(u8 arg0) {
     void *var_v0;
@@ -303,4 +303,48 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv01);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv03);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv04);
+typedef struct {
+    u8 pad0[2];
+    s8 unk_02;
+    u8 pad3[1];
+    s8 unk_04;
+    u8 pad5[0x17];
+    s16 unk_1C;
+    s16 unk_1E;
+    s8 unk_20;
+    u8 pad21[0xF];
+    s32 unk_30;
+    s32 unk_34;
+    s32 unk_38;
+    u8 pad3C[0x50];
+    s8 unk_8C;
+} DialogWk;
+void tk_eff_change2(s32, s32);
+extern s16 char_tbl__1215[][2];
+static void tk_dialog_mv04(void *arg0) {
+    DialogWk *wk = (DialogWk *)arg0;
+
+    switch (wk->unk_04) {
+    case 0:
+        wk->unk_04 += 1;
+        wk->unk_02 = 1;
+        wk->unk_30 = 0;
+        wk->unk_34 = 0;
+        wk->unk_38 = 0x40400000;
+        wk->unk_1C = 0x3C;
+        wk->unk_1E = 0;
+        break;
+    case 1:
+        wk->unk_1C -= 1;
+        if (wk->unk_1C < 0) {
+            wk->unk_1C = 0x3C;
+            wk->unk_1E += 1;
+            wk->unk_1E &= 1;
+            tk_eff_change2((s32) wk, char_tbl__1215[wk->unk_20][wk->unk_1E]);
+        }
+        if (dialog_flag == wk->unk_8C) {
+            tk_eff_release(arg0);
+        }
+        break;
+    }
+}

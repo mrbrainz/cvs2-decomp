@@ -119,7 +119,31 @@ void dialing_10_01(void) {
     sdStreamStopN();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_02);
+M2C_UNK AvepppInitialize();
+s16 AvepppOpen(void *);
+M2C_UNK AvepppSetDns(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
+extern s32 AveOpenHandle;
+extern s8 COMconnect;
+extern s32 Connect_cansel_ctr;
+extern u8 aOpenParam[];
+extern s8 reset_NG_flag;
+void dialing_10_02(void);
+void dialing_10_02(void) {
+    Vs_Cnt_0 -= 1;
+    if (Vs_Cnt_0 <= 0) {
+        COM_R_No_1++;
+        Vs_Cnt_0 = 0x64;
+        reset_NG_flag = 1;
+        COMconnect = 1;
+        COM_R_No_2 = 0;
+        COM_R_No_3 = 0;
+        Connect_cansel_ctr = 0;
+        avetcp_initialize();
+        AvepppInitialize();
+        AvepppSetDns(0, 0, 0, 0, 0, 0);
+        AveOpenHandle = AvepppOpen(aOpenParam);
+    }
+}
 
 extern u8 COM_R_No_2;
 extern void (*dial10_jmp_tbl__90[])();

@@ -800,7 +800,46 @@ void pl1c_sp3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp30);
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp31);
+M2C_UNK ef_phit_spe_set(PLW *, M2C_UNK, M2C_UNK);
+void pl1c_sp31(PLW *wk);
+void pl1c_sp31(PLW *wk) {
+    s32 temp_a0;
+    u8 *cnt = (u8 *)&wk->unk_3C0[0];
+
+    if (wk->frm_03 == 0) {
+        pl_rate_add_x();
+    }
+    if (wk->unk_153 == 1) {
+        ok_catch(wk);
+        pl_catch_sd(wk);
+        wk->step = 3;
+        pl_char_set(wk, 2, wk->unk_142 + 0x15);
+        wk->timer = wk->unk_142 + 2;
+        ef_phit_spe_set(wk, -0x32, 0x3C);
+        return;
+    }
+    if ((--(*cnt) == 0) || (wk->unk_153 < 0) || ((temp_a0 = wk->dir) == 0 && (u8)wk->unk_1E0 == 1) || (temp_a0 == 1 && (u8)wk->unk_1E0 == 2)) {
+        wk->step += 1;
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        if (wk->unk_153 < 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -(wk->vel_x / 30);
+            pl_char_set(wk, 2, wk->unk_142 + 0x1B);
+            wk->unk_157 = 1;
+            wk->vel_y = 0x66666;
+            wk->acc_y = -0x6D3A;
+            wk->vel_x = (wk->dir != 0) ? -0x22222 : 0x22222;
+            wk->acc_x = 0;
+        } else {
+            pl_char_set(wk, 2, wk->unk_142 + 0x1E);
+            wk->acc_x = -(wk->vel_x / 20);
+            wk->vel_y = 0;
+            wk->acc_y = 0;
+        }
+    } else {
+        pl_char_move(wk);
+    }
+}
 
 void pl1c_sp32();
 void pl1c_sp32(PLW *wk) {
@@ -872,7 +911,6 @@ void pl1c_sp33(PLW *wk) {
 }
 
 M2C_UNK catch_dm_calc(PLW *, s32);
-M2C_UNK ef_phit_spe_set(PLW *, M2C_UNK, M2C_UNK);
 void pl1c_sp34();
 void pl1c_sp34(PLW *wk) {
     s8 temp_v1;
