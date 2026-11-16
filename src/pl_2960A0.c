@@ -1007,7 +1007,17 @@ static void auto_atck_ck(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", land_pos_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", land_pos_ck2);
+s32 land_pos_ck2(PLW *arg0, s32 arg1);
+s32 land_pos_ck2(PLW *arg0, s32 arg1) {
+    s16 off;
+
+    if ((arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 5)) {
+        off = arg1;
+    } else {
+        off = (s8) arg0->frame->unk_0B[0] + arg1;
+    }
+    return (arg0->ground_y > (arg0->pos_y + (s16) off)) ? 1 : 0;
+}
 
 typedef long long s64;
 typedef unsigned long long u64;

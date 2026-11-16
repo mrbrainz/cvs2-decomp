@@ -317,7 +317,34 @@ void internet_connect_00(void) {
     dialing_proc();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", internet_connect_10);
+s32 tcp_init(M2C_UNK);
+extern s16 DISCONNECT_FLAG;
+extern s16 isp_ping_flag;
+extern s16 isp_ping_timer;
+extern s32 isp_rest_timer;
+void internet_connect_10(void);
+void internet_connect_10(void) {
+    s32 temp_v0;
+
+    temp_v0 = tcp_init(1);
+    switch (temp_v0) {
+    case -1:
+        COM_R_No_0 = 5;
+        PPP_ErrorStatus = -0x11;
+        break;
+    case -2:
+        break;
+    case 0:
+        COM_R_No_0 += 1;
+        isp_rest_timer = 0xD2F0;
+        isp_ping_timer = 0x1C20;
+        COM_R_No_1 = 0;
+        COM_R_No_2 = 0;
+        DISCONNECT_FLAG = 0;
+        isp_ping_flag = 1;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", internet_to_modem);
 

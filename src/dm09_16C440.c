@@ -227,7 +227,22 @@ void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2) {
     *(Vec3f *)arg0 = d;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_us);
+typedef struct {
+    f32 v[3];
+} dm09_Vec3;
+void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n);
+void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n) {
+    dm09_Vec3 sp;
+    f32 temp_f1;
+
+    sp = *(dm09_Vec3 *) wk;
+    out[0] = sp.v[0] / (f32) n;
+    out[1] = sp.v[1] / (f32) n;
+    out[2] = sp.v[2] / (f32) n;
+    iv[2] = 0;
+    iv[1] = 0;
+    iv[0] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_ss);
 
