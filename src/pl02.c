@@ -108,7 +108,24 @@ void pl02_app_mov(PLW *wk) {
     app_move_tbl__100[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", type00_app);
+void type00_app(PLW *wk);
+void type00_app(PLW *wk) {
+    if (M2C_FIELD(wk->unk_3C0, u8 *, 2) == 0) {
+        M2C_FIELD(wk->unk_3C0, u8 *, 2) += 1;
+        if (!(Rnd() & 1)) {
+            pl_char_set(wk, 0, 0x24);
+            return;
+        }
+        pl_char_set(wk, 0, 0x5A);
+        return;
+    }
+    if (Sys->unk_13F[3] == 0) {
+        pl_char_move(wk);
+        if ((s8) wk->frm_flags < 0) {
+            pl_to_normal(wk);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", type01_app);
 

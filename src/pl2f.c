@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl2f_spc1(PLW *wk);
 static void sp3_se_set(PLW *wk);
 static void sp6_shot_ck(void *arg0);
 static void sp5_shot_ck(void *arg0);
@@ -2311,7 +2312,26 @@ void pl2f_spc0(PLW *wk) {
     pl2f_spc1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_spc1);
+void pl2f_spc1(PLW *wk) {
+    s16 diff;
+
+    if (pl_jump_sub(wk)) {
+        wk->step++;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        wk->unk_1AF = 0;
+        pl_char_set(wk, 2, 2);
+        return;
+    }
+    diff = wk->pos_y - M2C_FIELD(wk, s16 *, 0x20E);
+    if ((u16)diff < 0x11) {
+        pl_char_set(wk, 2, 7);
+    } else if ((u16)diff < 0x21) {
+        pl_char_set(wk, 2, 6);
+    } else {
+        pl_char_move(wk);
+    }
+}
 
 void pl2f_spc2();
 void pl2f_spc2(PLW *wk) {

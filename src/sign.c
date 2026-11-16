@@ -135,7 +135,7 @@ static void sign_mv(void *arg0) {
 
 M2C_UNK sign_pit00_mv();
 M2C_UNK sign_pit04_mv();
-M2C_UNK sign_pit05_mv();
+static void sign_pit05_mv(u8 *arg0);
 static void sign_pit_mv(void *arg0) {
     s8 temp_v1;
 
@@ -180,4 +180,34 @@ static void sign_pit03_mv(void) {
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pit04_mv);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pit05_mv);
+extern u8 model_work[];
+static void sign_pit05_mv(u8 *arg0) {
+    s8 temp_v1;
+    s16 temp_v1_2;
+    s32 base;
+
+    temp_v1 = *(s8 *)(arg0 + 4);
+    if (temp_v1 == 0) {
+        *(s8 *)(arg0 + 4) = (s8) (temp_v1 + 1);
+        *(s16 *)(arg0 + 0x1C) = 0x18;
+        *(f32 *)(arg0 + 0x54) = (f32) (1.0f / (f32) *(s16 *)(arg0 + 0x1C));
+        base = (*(u8 *)(arg0 + 0x21) != 0) ? 0xFA : 0xDA;
+        *(s16 *)(arg0 + 0x88) = base + *(s8 *)(arg0 + 0x20);
+        *(u8 **)(arg0 + 0x2C) = model_work + 0x40;
+        *(f32 *)(arg0 + 0x100) = 0.0f;
+        *(s32 *)(arg0 + 0x38) = 0xC120CCCD;
+        *(f32 *)(arg0 + 0x58) = -0.125f;
+        *(f32 *)(arg0 + 0x60) = 1.0f;
+        *(s32 *)(arg0 + 0x28) = (s32) (*(s32 *)(arg0 + 0x28) | 0x4020);
+    }
+    temp_v1_2 = *(s16 *)(arg0 + 0x1C) - 1;
+    *(s16 *)(arg0 + 0x1C) = temp_v1_2;
+    if ((s16) temp_v1_2 < 0) {
+        Push_work();
+        return;
+    }
+    if (*(s16 *)(arg0 + 0x1C) < 9) {
+        *(f32 *)(arg0 + 0x60) += *(f32 *)(arg0 + 0x58);
+    }
+    *(f32 *)(arg0 + 0x100) -= *(f32 *)(arg0 + 0x54);
+}

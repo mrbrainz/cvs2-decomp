@@ -117,7 +117,20 @@ void re_rank_set(s64 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E530", vs_char_set);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_WinLose_re);
+extern f32 re_WinLose_pos_tbl[][2];
+static void tk_WinLose_re(PLW *wk);
+static void tk_WinLose_re(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_030 = re_WinLose_pos_tbl[wk->unk_08C][0];
+        wk->unk_034 = re_WinLose_pos_tbl[wk->unk_08C][1];
+        break;
+    case 1:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_cursor_re);
 

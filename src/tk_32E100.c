@@ -47,10 +47,23 @@ static void tk_dialog_mv02_0032E100(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E100", tk_dialog_mv03_0032E240);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E100", tk_machiai_set);
+void tk_eff_dummy();
+static void tk_machiai_set(s8 arg0);
+static void tk_machiai_set(s8 arg0) {
+    switch (arg0) {
+    case 0:
+        break;
+    case 1:
+        tk_eff_set(1, 0x1D, (s32 *) tk_eff_dummy);
+        break;
+    case 2:
+        tk_eff_set(1, 0x1E, (s32 *) tk_eff_dummy);
+        break;
+    }
+}
 
 extern s8 dialog_act;
-M2C_UNK tk_machiai_set(s64);
+static void tk_machiai_set(s8 arg0);
 extern s32 tk_dialog_mv03_0032E240[];
 void nwSetEff_AutoFight(s8 arg0, s32 arg1);
 void nwSetEff_AutoFight(s8 arg0, s32 arg1) {

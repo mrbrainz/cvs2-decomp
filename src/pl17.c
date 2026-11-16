@@ -1515,7 +1515,29 @@ block_11:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", em17_spa6);
+void em17_spa6(PLW *wk);
+void em17_spa6(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x3A);
+        switch (wk->unk_020) {
+        case 0:
+        case 1:
+        case 2:
+            wk->step = 8;
+            wk->timer2 = 0x21;
+            break;
+        case 3:
+            wk->timer2 = 0x19;
+            break;
+        }
+    }
+}
 
 void em17_spa7(PLW *wk);
 void em17_spa7(PLW *wk) {
