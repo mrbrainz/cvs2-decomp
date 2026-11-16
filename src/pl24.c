@@ -392,7 +392,43 @@ void pl24_nml_p06(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_k00);
+void pl24_nml_k00(PLW *wk, s32 arg1);
+void pl24_nml_k00(PLW *wk, s32 arg1) {
+    s32 var_a1;
+
+    var_a1 = arg1;
+    wk->step += 1;
+    switch (wk->unk_142) {
+    case 0:
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+            var_a1 = 8;
+        } else {
+            var_a1 = 9;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x2A) {
+            var_a1 = 0xA;
+        } else {
+            wk->step = 2;
+            wk->vel_x = 0x80000;
+            wk->acc_x = 0;
+            if (wk->dir == 0) {
+                wk->vel_x = -wk->vel_x;
+            }
+            var_a1 = 0xB;
+        }
+        break;
+    }
+    pl_atck_nml(wk, var_a1);
+}
 
 void pl24_nml_k01(PLW *wk) {
     pl_atck_move();

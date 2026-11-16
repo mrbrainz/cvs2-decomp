@@ -199,7 +199,7 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int08);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int);
 
-void ef_zanzo_mov();
+static void ef_zanzo_mov();
 void ef_zanzo_mov00(s32 a0) {
     s8 temp_a1;
     void *temp_a2;
@@ -213,7 +213,7 @@ void ef_zanzo_mov00(s32 a0) {
     ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
 }
 
-void ef_zanzo_mov();
+static void ef_zanzo_mov();
 void ef_zanzo_mov01(s32 a0, s32 a1) {
     s8 temp_a1;
     void *temp_a3;
@@ -227,7 +227,7 @@ void ef_zanzo_mov01(s32 a0, s32 a1) {
     ef_zanzo_mov(a0, (s32) temp_a1, 1, (s32) temp_a3);
 }
 
-void ef_zanzo_mov();
+static void ef_zanzo_mov();
 void ef_zanzo_mov02(s32 a0) {
     s8 temp_a1;
     void *temp_a2;
@@ -241,7 +241,7 @@ void ef_zanzo_mov02(s32 a0) {
     ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
 }
 
-void ef_zanzo_mov();
+static void ef_zanzo_mov();
 void ef_zanzo_mov03(s32 a0) {
     s8 temp_a1;
     void *temp_a2;
@@ -255,7 +255,7 @@ void ef_zanzo_mov03(s32 a0) {
     ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
 }
 
-void ef_zanzo_mov();
+static void ef_zanzo_mov();
 void ef_zanzo_mov04(void *arg0) {
     s8 temp_a2;
     s8 var_a1;
@@ -270,7 +270,7 @@ void ef_zanzo_mov04(void *arg0) {
     ef_zanzo_mov((s32) arg0);
 }
 
-void ef_zanzo_mov();
+static void ef_zanzo_mov();
 void ef_zanzo_mov05();
 void ef_zanzo_mov05(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s16 *, 0x15A) == 0) {
@@ -353,7 +353,26 @@ void ef_zanzo_mov0A(s32 a0) {
     ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov);
+typedef struct { f32 x, y, z; } ZV3f;
+void ef_get_pl_data(PLW *, PLW *);
+static void ef_zanzo_mov(arg0)
+PLW *arg0;
+{
+    PLW *temp_a1;
+    s8 temp_v0;
+
+    temp_a1 = arg0->owner;
+    temp_v0 = arg0->frm_time - 1;
+    arg0->frm_time = temp_v0;
+    if (temp_v0 < 0) {
+        arg0->unk_002 = temp_a1->unk_002;
+        arg0->frm_time = -1;
+    }
+    arg0->unk_024 = temp_a1->unk_024;
+    arg0->unk_08B = temp_a1->unk_08B + 1;
+    *(ZV3f *)&arg0->unk_048 = *(ZV3f *)&temp_a1->unk_048;
+    ef_get_pl_data(arg0, temp_a1);
+}
 
 void ef_zanzo_die();
 void ef_zanzo_die(void *arg0) {
