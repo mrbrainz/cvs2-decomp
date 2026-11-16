@@ -273,7 +273,7 @@ void nwSetEff_FreeDialog(s8 arg0, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog2);
 
 void *tk_eff_set2(M2C_UNK, M2C_UNK *);
-extern u8 tk_dialog_mv04[];
+void tk_dialog_mv04(void *);
 static void nwSetEff_ConnectChar(u8 arg0);
 static void nwSetEff_ConnectChar(u8 arg0) {
     void *var_v0;

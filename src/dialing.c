@@ -242,7 +242,7 @@ static s32 dialing_proc(void) {
 
 M2C_UNK AvepppClose(s16);
 M2C_UNK AvepppTerminate();
-extern s16 AveOpenHandle;
+extern s32 AveOpenHandle;
 extern s8 COMconnect;
 extern s8 reset_NG_flag;
 

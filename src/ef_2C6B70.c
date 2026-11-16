@@ -4,7 +4,7 @@
 
 extern u8 model_work[];
 extern u8 ef_jmp_move[];
-extern u8 ef_smoke_dash_move[];
+void ef_smoke_dash_move(void *);
 s32 ef_jmp_set();
 s32 ef_jmp_set(PLW *arg0) {
     void *var_v0;
