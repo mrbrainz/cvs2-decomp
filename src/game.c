@@ -25,7 +25,71 @@ void MainGame(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game", game_root_init);
+static void make_enemy_tbl();
+extern s32 CS_ResetStop;
+extern SYS SystemWork;
+void CS_GameConfigSet();
+void sdStreamStopN();
+void Player_work_init(s32);
+void to_game_init(s32);
+void game_root_init(void);
+void game_root_init(void) {
+    PLW *var_s1;
+    SYS *var_a0;
+    s32 var_s0;
+
+    CS_ResetStop = 0;
+    Sys->unk_000[1] += 1;
+    Sys->unk_000[0x2E] = 1;
+    Sys->unk_03B[0x1A] = 0;
+    LoadReqKill();
+    memset((s32) &SystemWork.unk_03B[0xC5], 0, 0x100);
+    Work_init_all();
+    Sys->unk_03B[0xD8] = 8;
+    if (Sys->unk_031[0] == 1) {
+        Sys->unk_03B[0xD8] = 0x14;
+    }
+    Sys->unk_03B[0xC9] = Sys->unk_000[0x2C];
+    Sys->unk_000[0x26] = 0;
+    Sys->unk_03B[0x1D] = 0;
+    Sys->unk_03B[0x1F] = 0;
+    CS_GameConfigSet();
+    Palette_Init();
+    Texture_Init();
+    bg_set(0);
+    sdStreamStopN();
+    sdAllSoundOffN();
+    Player_work_init(0);
+    Player_work_init(1);
+    if (Sys->unk_000[0x2C] & 1) {
+        BossModeCk(player_work);
+    }
+    if (Sys->unk_000[0x2C] & 2) {
+        BossModeCk(&player_work[1]);
+    }
+    var_a0 = Sys;
+    if (var_a0->unk_03B[0xB] == 3) {
+        var_a0->unk_136 = 1;
+    }
+    var_s1 = player_work;
+    var_s0 = 0;
+    do {
+        var_s1->unk_518[0x20] = Rnd() & 7;
+        var_s1->unk_518[0x21] = Rnd() & 7;
+        var_s1->unk_518[0x22] = Rnd() & 7;
+        if (Sys->unk_000[0x2C] & (1 << var_s0)) {
+            var_a0 = (SYS *) var_s1;
+            to_game_init((s32) var_a0);
+        }
+        var_s0 += 1;
+        var_s1 += 1;
+    } while (var_s0 < 2);
+    make_enemy_tbl();
+    nando_init();
+    if (Sys->unk_03B[0xB] != 0) {
+        Sys->unk_126[2] = 1;
+    }
+}
 
 extern void (*gm_root_m_jmp__76[])();
 void game_root_main();
@@ -144,7 +208,6 @@ void game_exit(void) {
 }
 
 M2C_UNK make_enemy_tbl_sub(PLW *);
-static void make_enemy_tbl();
 static void make_enemy_tbl(void) {
     make_enemy_tbl_sub(player_work);
     make_enemy_tbl_sub(&player_work[1]);

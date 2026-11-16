@@ -1480,7 +1480,44 @@ void pl1d_nage0(PLW *wk) {
     pl_char_set(wk, 2, 0x4D);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_nage1);
+void pl1d_nage1(PLW *wk);
+void pl1d_nage1(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_v1;
+    s8 temp_a0_2;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    temp_v1 = wk->frm_03;
+    if (temp_v1 != 0) {
+        s32 temp_a0 = ((s32) temp_v1 << 0x18) >> 0x18;
+        if (temp_a0 < 0) {
+            catch_out(wk, 0x44);
+        } else if (temp_a0 == 3) {
+            temp_s1->unk_140 = 1;
+        } else {
+            ef_phit_set(wk, -0x2D, 0x51);
+            if (wk->frm_03 == 1) {
+                catch_dm_calc(wk, 0x6D);
+            }
+        }
+        wk->frm_03 = 0;
+    }
+    temp_a0_2 = wk->frm_02;
+    if (temp_a0_2 != 0) {
+        s32 var_v1;
+        if (wk->dir != 0) {
+            var_v1 = ((s32) temp_a0_2 << 0x18) >> 0x18;
+        } else {
+            var_v1 = -(((s32) temp_a0_2 << 0x18) >> 0x18);
+        }
+        wk->pos_x += var_v1;
+        wk->frm_02 = 0;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 void pl1d_nage2(PLW *wk);
 void pl1d_nage2(PLW *wk) {

@@ -89,7 +89,32 @@ void auto_load02(void) {
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load03);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load04);
+void auto_load04(void);
+void auto_load04(void) {
+    s32 temp_v0;
+
+    if (Sys->unk_000[3] != 1) {
+        Sys->unk_000[3] += 1;
+        vms_routine = 0;
+    }
+
+    temp_v0 = bupLoadData(Sys->unk_03B[0xF]);
+    switch (temp_v0) {
+    case -1:
+        if (temp_v0) break;
+        break;
+    case 0:
+        M2C_FIELD(Sys, s16 *, 8) = 0xB4;
+        msg_no_003F2860 = 3;
+        next_auto_load(5);
+        break;
+    default:
+        next_auto_load(6);
+        break;
+    }
+
+    auto_load_disp(1);
+}
 
 extern s16 Psw[];
 void auto_load05(void);

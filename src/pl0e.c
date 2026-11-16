@@ -1394,7 +1394,40 @@ void pl0e_sp063(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp064);
+M2C_UNK darkness_eff_set(PLW *, PLW *, M2C_UNK);
+void pl0e_sp064(PLW *wk);
+void pl0e_sp064(PLW *wk) {
+    s8 temp_a0;
+    s8 temp_a1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 < 0) {
+        wk->step += 1;
+        wk->unk_3CA[3] = 0;
+        wk->unk_157 = 1;
+        if (wk->unk_3CA[2] == 0x1D) {
+            wk->vel_x = 0x42000;
+            wk->acc_x = -0x500;
+            wk->vel_y = 0x78000;
+            darkness_eff_set(wk, wk, 0);
+        } else {
+            wk->vel_x = -0x38000;
+            wk->acc_x = 0x500;
+            wk->vel_y = 0x78000;
+            darkness_eff_set(wk, wk, 1);
+        }
+        wk->acc_y = -0x5800;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+    }
+    temp_a1 = wk->frm_03 & 3;
+    if (temp_a1 != 0) {
+        wk->frm_03 &= ~0x73;
+        wk->dir ^= temp_a1;
+    }
+}
 
 void pl0e_sp065();
 void pl0e_sp065(PLW *arg0) {
