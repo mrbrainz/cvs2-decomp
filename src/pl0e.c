@@ -2071,7 +2071,54 @@ block_22:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run3);
+void rate0e_run3(PLW *wk);
+void rate0e_run3(PLW *wk) {
+    s16 temp_v1;
+    s32 temp_a0;
+
+    pl_jump_sub(wk);
+    temp_a0 = wk->ground_y + 0x80;
+    if (wk->pos_y > (s16) temp_a0) {
+        wk->pos_y = (s16) temp_a0;
+        wk->timer2 = 0;
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        if (wk->vel_y < 0) {
+            pl_sd_stop(wk);
+            wk->unk_1AF = 0;
+            wk->atck_btn = 0;
+            wk->unk_1DE[1] = 0;
+            rate0e_land_set(wk);
+        }
+    }
+    pl_char_move(wk);
+    temp_v1 = wk->timer;
+    if (temp_v1 == 0) {
+        if (wk->unk_549 == 0) {
+            if (pl_nage_ck(wk) == 1) {
+                pl_sd_stop(wk);
+                wk->dir = (s8) wk->opp_dir;
+                if (wk->vel_y > 0) {
+                    wk->vel_y = 0;
+                }
+                wk->acc_y = -0x5000;
+                pl_nage_set(wk);
+                return;
+            }
+            if (pl_atck_ck(wk) == 1) {
+                pl_sd_stop(wk);
+                wk->dir = (s8) wk->opp_dir;
+                if (wk->vel_y > 0) {
+                    wk->vel_y = 0;
+                }
+                wk->acc_y = -0x5000;
+                pl_jatck_set(wk);
+            }
+        }
+    } else {
+        wk->timer = temp_v1 - 1;
+    }
+}
 
 void rate0e_run4(PLW *wk) {
     rate0e_run3(wk);

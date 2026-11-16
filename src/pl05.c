@@ -770,7 +770,37 @@ void pl05_sp32(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp33);
+void pl05_sp33(PLW *wk);
+void pl05_sp33(PLW *wk) {
+    u8 *base = (u8 *)wk + 0x3C0;
+    s32 temp_v1;
+
+    temp_v1 = M2C_FIELD(base, s32 *, 8);
+    if (temp_v1 < 0x14) {
+        M2C_FIELD(base, s32 *, 8) = temp_v1 + 1;
+        wk->disp_flags = 0x20;
+        wk->alpha = (f32) M2C_FIELD(base, s32 *, 8) / 20.0f;
+    }
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        if (wk->unk_157 == 0) {
+            wk->step += 1;
+            wk->disp_flags = 0;
+            wk->alpha = 1.0f;
+            pl_land_sd(wk);
+            pl_char_set(wk, 2, 0x2C);
+            return;
+        }
+        wk->unk_022 = 0;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x5000;
+        pl_to_ochi(wk);
+        wk->unk_240[5] = 0;
+        wk->step = 1;
+    }
+}
 
 extern void (*pl05_sp4_tbl__618[2])();
 void pl05_sp4();

@@ -639,9 +639,59 @@ void pshl2e_04_int(PLW *wk) {
     wk->timer2 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_04_mov);
-
 void pshl2e_04_die();
+typedef struct {
+    f32 x, y, z;
+} Vec3F;
+void pshl2e_04_mov(PLW *wk);
+void pshl2e_04_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v1;
+    u8 *temp_v1_3;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                (*(u8 *)&wk->unk_08F) = 2;
+                shell_char_move(wk);
+            } else {
+                if (--(*(u8 *)&wk->unk_08F) == 0) {
+                    wk->unk_000 = 2;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    M2C_FIELD(wk, s16 *, 0x146) = 1;
+                    wk->unk_144 = 1;
+                    pshl_tbl_set((s32) wk, 0);
+                }
+            }
+            return;
+        }
+        if (temp_s0->frm_03 == 2) {
+            wk->timer2 = 1;
+            temp_v1_3 = temp_s0->cd->anim;
+            shell_char_set(wk, &temp_v1_3[M2C_FIELD(temp_v1_3, s32 *, 8)], 0xA);
+        }
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            goto block_16;
+        }
+        if (((u8) temp_s0->unk_190[2] != 0) || ((u16) temp_s0->unk_200 != 6) || (temp_s0->unk_006 != 7)) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            pshl2e_04_die(wk);
+            return;
+        }
+        *(Vec3F *)&wk->pos_fx_x = *(Vec3F *)&temp_s0->pos_fx_x;
+block_16:
+        shell_char_move(wk);
+    }
+}
+
 void pshl2e_04_die(PLW *wk) {
     struct { s8 p[0x14]; s32 v; } *fa_temp_a1_14;
     struct { s8 p[0x3ac]; s32 v; } *fa_temp_a1_3AC;
