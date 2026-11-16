@@ -270,6 +270,7 @@ static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
     return arg0 + ((f32) arg3 * ((arg1 - arg0) / (f32) arg2));
 }
 
+static void st08_01_move(void *arg0);
 INCLUDE_ASM("asm/nonmatchings/dm22", st08_01_set);
 
 extern u8 model_work[];

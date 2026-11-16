@@ -325,7 +325,7 @@ static void CS_PauseMove020();
 static void CS_PauseMove022();
 extern s32 SystemSleep;
 M2C_UNK CS_PauseMove021();
-extern s32 CS_PauseDraw02[];
+void CS_PauseDraw02(void);
 static void CS_PauseMove02(void *arg0);
 static void CS_PauseMove02(void *arg0) {
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
@@ -340,7 +340,7 @@ static void CS_PauseMove02(void *arg0) {
         return;
     }
     if (SystemSleep == 0) {
-        SysTransSet(CS_PauseDraw02);
+        SysTransSet((void *)CS_PauseDraw02);
     }
 }
 
