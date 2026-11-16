@@ -201,7 +201,43 @@ void pit01_mv02_p1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_s0);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_s1);
+typedef struct {
+    u8 p0[2];
+    s8 f2;
+    u8 p3[0x11];
+    PLW *f14;
+    u8 p18[9];
+    u8 f21;
+    u8 p22[0xA];
+    u8 *f2C;
+    f32 f30;
+    u8 p34[0x14];
+    f32 f48;
+    u8 p4C[0x3C];
+    s16 f88;
+} PitWk;
+void pit01_mv02_s1(void *arg0);
+void pit01_mv02_s1(void *arg0) {
+    PitWk *wk = (PitWk *)arg0;
+    PLW *p14 = wk->f14;
+    f32 temp_f0;
+    s32 temp_t0;
+    wk->f2 = 1;
+    temp_t0 = (wk->f21 != 0) ? 0x80 : 0x7A;
+    temp_f0 = (f32) M2C_FIELD(p14, s16 *, 0x1E2) / 100.0f;
+    wk->f48 = temp_f0;
+    if (!(temp_f0 < 1.0f)) {
+        wk->f48 = 1.0f;
+    } else if (temp_f0 < 0.0f) {
+        wk->f48 = 0.0f;
+    }
+    wk->f88 = temp_t0;
+    wk->f2C = model_work + 0x40;
+    wk->f30 = -1.405f;
+    if (wk->f21 != 0) {
+        wk->f30 = -wk->f30;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_n0);
 

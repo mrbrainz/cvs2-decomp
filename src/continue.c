@@ -145,7 +145,26 @@ static void cont_set_move(void *arg0) {
     cont_move_jp__150[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_player_id_return);
+static s8 cont_player_id_return(void *arg0);
+static s8 cont_player_id_return(void *arg0) {
+    s32 id;
+    u8 res;
+
+    id = Sys->unk_03B[0xD0];
+    if (id == 0) {
+        return M2C_FIELD(arg0, s8 *, 1);
+    }
+    if ((s8)id == 3) {
+        if (player_work[0].unk_4D0 > player_work[1].unk_4D0) {
+            res = 0;
+        } else {
+            res = 1;
+        }
+    } else {
+        res = (s8)id - 1;
+    }
+    return res;
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0000);
 
