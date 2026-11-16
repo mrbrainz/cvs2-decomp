@@ -124,7 +124,57 @@ INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv01);
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv02);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv03);
+typedef struct {
+    s8 pad0[2];
+    s8 unk_02;
+    s8 pad3;
+    s8 unk_04;
+    s8 pad5[0x17];
+    s16 unk_1C;
+    s8 pad1E[2];
+    s8 unk_20;
+    s8 pad21[7];
+    s32 unk_28;
+    u8 *unk_2C;
+    s32 unk_30;
+    s32 unk_34;
+    s8 pad38[0x2C];
+    s32 unk_64;
+    s32 unk_68;
+    s32 unk_6C;
+    s8 pad70[0x18];
+    s16 unk_88;
+} NetMenu03Wk;
+extern u8 mdl_no__267[5];
+void net_menu_mv03(void *arg0);
+void net_menu_mv03(void *arg0) {
+    NetMenu03Wk *wk = arg0;
+    s32 var_v1;
+    s8 temp_v1;
+
+    temp_v1 = wk->unk_04;
+    if (temp_v1 == 0) {
+        wk->unk_04 = (s8) (temp_v1 + 1);
+        wk->unk_02 = 1;
+        wk->unk_88 = (s16) mdl_no__267[wk->unk_20];
+        wk->unk_2C = (u8 *) (model_work + 0x40);
+        wk->unk_28 = (s32) (wk->unk_28 | 0x401);
+        if (wk->unk_20 == 2) {
+            wk->unk_34 = 0x42C40000;
+        }
+    }
+    var_v1 = 0x3F000000;
+    if (wk->unk_20 == Sys->unk_000[7]) {
+        var_v1 = 0x3F800000;
+        wk->unk_6C = 0x3F800000;
+        wk->unk_68 = 0x3F800000;
+        wk->unk_64 = var_v1;
+    } else {
+        wk->unk_6C = 0x3F000000;
+        wk->unk_68 = 0x3F000000;
+        wk->unk_64 = var_v1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv04);
 

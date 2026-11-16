@@ -1792,9 +1792,32 @@ static void pl2f_sp53_e3(PLW *wk) {
     pl_to_sit();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp54);
-
 static void pl2f_sp54_e();
+static void pl2f_sp54_miss();
+void pl2f_sp54(PLW *arg0);
+void pl2f_sp54(PLW *arg0) {
+    s16 temp_v0;
+
+    pl_rate_add(arg0);
+    if (arg0->unk_153 == 0) {
+        temp_v0 = arg0->timer - 1;
+        arg0->timer = temp_v0;
+        if ((s16) temp_v0 >= 0) {
+            if ((u8)arg0->unk_1DE[2] != (s8)((arg0->dir == 0) ? 1 : 2)) {
+                arg0->timer2 += 1;
+                arg0->timer2 &= 7;
+                pl_char_move(arg0);
+                return;
+            }
+            goto block_7;
+        }
+        pl2f_sp54_miss(arg0);
+        return;
+    }
+block_7:
+    pl2f_sp54_e(arg0);
+}
+
 static void pl2f_sp54_e(PLW *wk) {
 
     wk->step += 1;
@@ -1811,7 +1834,6 @@ static void pl2f_sp54_e(PLW *wk) {
     pl_char_move(wk);
 }
 
-static void pl2f_sp54_miss();
 static void pl2f_sp54_miss(PLW *wk) {
     wk->step = 7;
     wk->unk_157 = 0;

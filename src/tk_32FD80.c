@@ -93,7 +93,47 @@ void tk_tournament_lobby(void) {
     set_rest_time();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_gallery);
+void tk_tournament_gallery(void);
+void tk_tournament_gallery(void) {
+    s32 var_s0;
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+    void *temp_v0_4;
+    void *temp_v0_5;
+    void *temp_v0_6;
+
+    tk_bg_set();
+    temp_v0 = (void *) (tk_eff_set(1, 0x20, (s32 *) tk_eff_mv_003300D0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 2) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 1;
+    }
+    temp_v0_2 = (void *) (tk_eff_set(1, 0xA6, (s32 *) tk_eff_mv_003300D0));
+    if (temp_v0_2 != 0) {
+        M2C_FIELD(temp_v0_2, s8 *, 2) = 1;
+        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+    }
+    temp_v0_3 = (void *) (tk_eff_set(1, 0, (s32 *) tk_string_mv));
+    if (temp_v0_3 != 0) {
+        M2C_FIELD(temp_v0_3, s8 *, 0x20) = 2;
+    }
+    temp_v0_4 = (void *) (tk_eff_set(1, 0x22, (s32 *) tk_eff_mv_003300D0));
+    if (temp_v0_4 != 0) {
+        M2C_FIELD(temp_v0_4, s8 *, 0x20) = 4;
+    }
+    temp_v0_5 = (void *) (tk_eff_set(1, 0x1B, (s32 *) tk_cursor_mv));
+    if (temp_v0_5 != 0) {
+        M2C_FIELD(temp_v0_5, s8 *, 0x20) = 1;
+    }
+    for (var_s0 = 0; var_s0 < 2; var_s0++) {
+        temp_v0_6 = (void *) (tk_eff_set(1, 0x39, (s32 *) tk_mask_mv_00));
+        if (temp_v0_6 != 0) {
+            M2C_FIELD(temp_v0_6, s8 *, 0x20) = var_s0;
+        }
+    }
+    net_time_disp();
+}
 
 void tk_eff_mv_003300D0(void *arg0) {
     tk_eff_mv_jmp__123[M2C_FIELD(arg0, s8 *, 0x20)]();
