@@ -254,7 +254,24 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set2_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set2);
+M2C_UNK dm02_00_set2_sub(s32, s32);
+
+void dm02_00_set2(void) {
+    s32 var_s2;
+    s32 var_s0;
+    PLW *var_s1;
+
+    var_s0 = 0;
+    var_s1 = player_work;
+    while ((var_s0 & 0xFF) < 2) {
+        for (var_s2 = 0; (s8)var_s2 < var_s1->unk_518[0x15];
+             var_s2 = (s8)(var_s2 + 1)) {
+            dm02_00_set2_sub(var_s0, var_s2);
+        }
+        var_s0 = (var_s0 + 1) & 0xFF;
+        var_s1 = (PLW *)((u8 *)var_s1 + 0x5D0);
+    }
+}
 
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];

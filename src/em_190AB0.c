@@ -5,7 +5,38 @@ void fog_move();
 
 INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_jatck_ck);
 
-INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_guard_ck);
+extern void *Hitck_chain_top;
+s32 em_guard_sub(void *arg0);
+s32 em_guard_ck(PLW *arg0) {
+    u8 *temp_a2;
+    u8 *var_a3;
+
+    if (*(s8 *)((u8 *)arg0 + 0x1A2) != 0) {
+        return 0;
+    }
+    if (*(s16 *)((u8 *)arg0 + 0x15A) != 0) {
+        return 0;
+    }
+    if (Sys->unk_03B[arg0->unk_548 + 0x12E - 0x3B] == 0xD) {
+        return 0;
+    }
+    temp_a2 = *(u8 **)((u8 *)arg0 + 0x3B0);
+    if (*(s8 *)((u8 *)arg0 + 0x157) == 0) {
+        var_a3 = (u8 *)Hitck_chain_top;
+        while (var_a3 != 0) {
+            if (*(u8 **)(var_a3 + 0x18) == temp_a2 &&
+                *(s8 *)(var_a3 + 0x2) != 0 &&
+                *(s8 *)(var_a3 + 0x0) == 1 &&
+                *(u8 *)(var_a3 + 0x14C) == 0 &&
+                *(s8 *)(temp_a2 + 0xAF) == *(s8 *)(var_a3 + 0xAF) &&
+                *(u8 *)(*(u8 **)(var_a3 + 0xB8) + 0x9) != 0) {
+                return 1;
+            }
+            var_a3 = *(u8 **)(var_a3 + 0xC);
+        }
+    }
+    return em_guard_sub(arg0);
+}
 
 s32 em_guard_sub(void *arg0);
 s32 em_guard_sub(void *arg0) {
