@@ -4,7 +4,7 @@
 
 extern u8 model_work[];
 extern u8 ef_jmp_move[];
-void ef_smoke_dash_move(void *);
+static void ef_smoke_dash_move(void *arg0);
 s32 ef_jmp_set();
 s32 ef_jmp_set(PLW *arg0) {
     void *var_v0;
@@ -186,7 +186,46 @@ s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_smoke_dash_move);
+typedef struct {
+    u8 pad0[2];
+    s8 unk_02;
+    u8 pad3[1];
+    s8 unk_04;
+    u8 pad5[0x17];
+    s16 unk_1C;
+    s16 unk_1E;
+    u8 pad20[1];
+    u8 unk_21;
+    u8 pad22[0xA];
+    u8 *unk_2C;
+    u8 pad30[0x58];
+    s16 unk_88;
+} SmokeWk;
+static void ef_smoke_dash_move(void *arg0) {
+    SmokeWk *wk = (SmokeWk *)arg0;
+    s16 temp_a2_2;
+
+    switch (wk->unk_04) {
+    case 0:
+        wk->unk_04 += 1;
+        wk->unk_02 = 1;
+        /* fallthrough */
+    case 1:
+        wk->unk_1C += 1;
+        temp_a2_2 = wk->unk_1C;
+        if (temp_a2_2 >= wk->unk_1E) {
+            wk->unk_04 += 1;
+            wk->unk_02 = 0;
+        } else {
+            wk->unk_88 = wk->unk_21 + temp_a2_2;
+            wk->unk_2C = model_work + 0x20;
+        }
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 extern u8 model_work[];
 extern u8 ef_smoke_at_move[];

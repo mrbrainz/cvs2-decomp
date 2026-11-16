@@ -495,7 +495,7 @@ void pl24_sit_k01(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_jatck_set);
 
 static s32 cmd_delta2_ck(s32 arg0);
-s32 cmd_delta_ck(s32);
+static s32 cmd_delta_ck(PLW *wk);
 s32 cmd_gc24_ck();
 static s32 cmd_hayagake_ck(s32 arg0);
 static s32 cmd_izuna_ck(s32 arg0);
@@ -507,7 +507,7 @@ s32 cmd_sp_ranbu_ck_0023C320(s32);
 static s32 cmd_tonfa_ck(s32 arg0);
 void pl24_special_ck();
 void pl24_special_ck(s32 arg0) {
-    if ((cmd_sp_izuna_ck((PLW *) arg0) == 0) && (cmd_sp_ranbu_ck_0023C320(arg0) == 0) && (cmd_sp_kick_ck(arg0) == 0) && (cmd_hayagake_ck(arg0) == 0) && (cmd_tonfa_ck(arg0) == 0) && (cmd_delta2_ck(arg0) == 0) && (cmd_izuna_ck(arg0) == 0) && (cmd_delta_ck(arg0) == 0) && (cmd_reppu_ck_0023C990(arg0) == 0) && (cmd_provoke_ck_0023CA10(arg0) == 0)) {
+    if ((cmd_sp_izuna_ck((PLW *) arg0) == 0) && (cmd_sp_ranbu_ck_0023C320(arg0) == 0) && (cmd_sp_kick_ck(arg0) == 0) && (cmd_hayagake_ck(arg0) == 0) && (cmd_tonfa_ck(arg0) == 0) && (cmd_delta2_ck(arg0) == 0) && (cmd_izuna_ck(arg0) == 0) && (cmd_delta_ck((PLW *) arg0) == 0) && (cmd_reppu_ck_0023C990(arg0) == 0) && (cmd_provoke_ck_0023CA10(arg0) == 0)) {
         cmd_gc24_ck(arg0);
     }
 }
@@ -637,7 +637,41 @@ static s32 cmd_izuna_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", cmd_delta_ck);
+static s32 cmd_delta_ck(PLW *wk) {
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)wk + 0x2D8;
+    if (cmd_214k_check(wk, temp_s0) == 1) {
+        if ((wk->unk_004 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 7) && (wk->step == 1) && ((u16)wk->unk_200 == 1)) {
+            pl_special_set(wk);
+            wk->unk_200 = 0xA;
+            wk->unk_1AF = 0;
+            wk->unk_022 = 1;
+            pl_sp_kick(wk, temp_s0);
+            return 1;
+        }
+        if ((u8)wk->unk_1E0 != 0) {
+            if (pl_sp_ok_ck2(wk) == 1) {
+                pl_special_set(wk);
+                wk->unk_200 = 3;
+                wk->unk_1AF = 1;
+                wk->unk_1F9 = 1;
+                pl_sp_kick(wk, temp_s0);
+                return 1;
+            }
+        }
+        if (pl_sp_ok_ck(wk) == 1) {
+            pl_special_set(wk);
+            wk->unk_200 = 0xA;
+            wk->dir = wk->opp_dir;
+            wk->unk_1AF = 0;
+            wk->unk_022 = 0;
+            pl_sp_kick(wk, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 static s32 cmd_delta2_ck(s32 arg0) {
     s32 temp_s0;
