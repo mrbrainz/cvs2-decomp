@@ -16,6 +16,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-16 (Match: swarm batch 15 +1 matched; Gemini integrator): integrated 1 staged matcher match via `match_queue_integrate.py integrate` (`062e6a00`): `tk_32FD80/tk_string_mv_01`. Game INCLUDE_ASM 1,516 → 1,515 (9,749/11,264, 86.55%; whole tree 3,871); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: swarm matchers. Released: Docs.
+
 - 2026-11-16 (Match: swarm batch 14 +6 matched; integrator): integrated 6 staged matcher matches via `match_queue_integrate.py integrate` (`be6e7e13`): `cs_2DACE0/CS_PauseMove040`, `key/skb_main`, `net_15BA10/menu_sw_get`, `pl1b/com_3dan_ck`, `pl_1B4C80/pl_sel_sub_grv_ck`, `sign/PullSign`. Game INCLUDE_ASM 1,522 → 1,516 (9,748/11,264, 86.54%; whole tree 3,872); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: swarm matchers. Released: Docs.
 
 - 2026-11-16 (Match: swarm batch 13 +4 matched; Gemini integrator): integrated 4 staged matcher matches via `match_queue_integrate.py integrate` (`1fcaea65`): `ef_2C58E0/ef_nagenuke_public`, `pit01/pit01_mv02_p1`, `pl_266FC0/timer_dec_sub`, `pls1b/pls1b_mov6`. Game INCLUDE_ASM 1,526 → 1,522 (9,742/11,264, 86.49%; whole tree 3,878); integration gate (`ninja` byte-identical) and `coverage.py --check` passed. Uncommitted: none. Running: swarm matchers. Released: Docs.
