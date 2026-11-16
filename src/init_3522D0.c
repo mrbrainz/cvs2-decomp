@@ -107,7 +107,7 @@ s32 seek_dic(s64 arg0) {
     return 0;
 }
 
-M2C_UNK init_entid_tab();
+void init_entid_tab(void);
 void init_page_tab(void);
 void init_page();
 void init_page(void) {
@@ -401,7 +401,15 @@ void flush_pages(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_entid_tab);
+typedef struct { s8 f; s8 pad[7]; } EntId;
+extern u8 entid_tab[];
+void init_entid_tab(void) {
+    EntId *p = (EntId *)entid_tab;
+    s32 i;
+    for (i = 0; i < 0x80; i++) {
+        p[i].f = 0;
+    }
+}
 
 extern u8 entid_tab[];
 s32 set_entid_tab(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -549,7 +557,7 @@ extern u8 temp_updated;
 void init_hash_tab(void);
 void init_node_tab(void);
 s32 read_temp();
-M2C_UNK reset_temp();
+void reset_temp(void);
 
 void init_temp(void) {
     init_node_tab();
@@ -595,7 +603,21 @@ void init_hash_tab(void) {
     } while (i < 0x50);
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", reset_temp);
+typedef struct { u8 b0; u8 b1; u8 pad[0x3FE]; } TempPage;
+extern void *temp_end;
+extern u8 temp_pages[];
+extern void *temp_top;
+void reset_temp(void) {
+    TempPage *p = (TempPage *)temp_pages;
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        p[i].b1 = 0;
+        p[i].b0 = 0;
+    }
+    temp_top = temp_pages;
+    temp_page = 0;
+    temp_end = temp_pages + 0x400;
+}
 
 s32 hashfunc();
 s32 hashfunc(u8 *arg0) {
