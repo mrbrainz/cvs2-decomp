@@ -7,6 +7,7 @@ void tk_eff_mv_00();
 
 static void tk_cursor_mv();
 static void tk_string_mv();
+static void tk_mask_mv_00(void *arg0);
 void tk_eff_dummy();
 void set_rest_time();
 void * tk_eff_set();
