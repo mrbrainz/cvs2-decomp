@@ -346,6 +346,12 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", yes_no_disp_yu2);
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_buff_set);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", gfDisp_yu);
+void nfSetColor(s32);
+void nfDisp(f32, f32, f32, void *);
+void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
+void gfDisp_yu(f32 x, s32 col, f32 y, void *str) {
+    nfSetColor(col);
+    nfDisp(x, y, 11.91f, str);
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_item_flash_sub);

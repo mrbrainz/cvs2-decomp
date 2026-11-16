@@ -537,7 +537,25 @@ s32 free_entid_tab(u64 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmpall);
+typedef struct {
+    u8 pad[6];
+    s16 v;
+} EntIdEntry;
+void clear_entid_tmpall(s32 arg0);
+void clear_entid_tmpall(s32 arg0) {
+    s32 var_a2;
+    EntIdEntry *p;
+
+    var_a2 = 0;
+    p = (EntIdEntry *)entid_tab;
+    do {
+        if (arg0 == (s16)(p->v >> 12)) {
+            p->v = -1;
+        }
+        var_a2 += 1;
+        p += 1;
+    } while (var_a2 < 0x80);
+}
 
 void clear_entid_tmp(s32 arg0) {
     s32 i;
