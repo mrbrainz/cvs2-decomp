@@ -557,7 +557,32 @@ void pls1b_int6(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov6);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move7);
+extern void (*pls1b_jmp_tbl7__281[])();
+
+void pls1b_move7(PLW *wk) {
+    PLW *temp_a1;
+    PLW *opp;
+
+    temp_a1 = wk->owner;
+    opp = temp_a1->opp;
+    if ((wk->unk_001 != temp_a1->unk_001) || (opp->unk_001 != 0x10)) {
+        Push_work(wk);
+        return;
+    }
+    wk->alpha = temp_a1->alpha;
+    wk->disp_flags = temp_a1->disp_flags;
+    wk->disp_flags |= 0x20;
+    wk->unk_048 = 0.74f;
+    wk->unk_04C = 0.74f;
+    M2C_FIELD(wk, f32 *, 0x50) = M2C_FIELD(temp_a1, f32 *, 0x50);
+    wk->unk_002 = temp_a1->unk_002;
+    wk->unk_024 = 7;
+    wk->unk_08B = 0;
+    if (special_req_ck() == 0) {
+        pls1b_jmp_tbl7__281[wk->unk_004](wk);
+    }
+    wk->unk_002 = (M2C_FIELD(Sys, s16 *, 0x11C) != 0) ? 0 : 1;
+}
 
 void pls1b_int7();
 void pls1b_int7(PLW *wk) {
