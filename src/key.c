@@ -39,7 +39,7 @@ INCLUDE_ASM("asm/nonmatchings/key", kb_input_init);
 extern void *kb;
 M2C_UNK disp_input();
 M2C_UNK kbd_main();
-M2C_UNK skb_main();
+static void skb_main(void);
 extern u8 basebuf[];
 s32 kb_input_sub();
 s32 kb_input_sub(void) {
@@ -59,7 +59,76 @@ s32 kb_input_sub(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_on_ck);
 
-INCLUDE_ASM("asm/nonmatchings/key", skb_main);
+static void key_space();
+M2C_UNK cmd_backspace();
+static void skb_shot_ck(void);
+static void skb_kill();
+M2C_UNK skb_exec();
+M2C_UNK skb_exec();
+static void skb_kill();
+static void skb_kill();
+static void cmd_mode_chg2(void);
+static void cmd_kakutei_all(void);
+static void cmd_han_zen();
+static void cmd_kakutei_all(void);
+static void kbd_kill();
+static void kbd_kill();
+extern u16 tk_dc_sw[];
+extern u8 inbuf[];
+s32 skb_on_ck(s32);
+extern u8 csr_next[];
+static void skb_main(void) {
+    s32 var_a1;
+
+    M2C_FIELD(kb, s32 *, 0x40) = (s32) M2C_FIELD(kb, s32 *, 0x3C);
+    M2C_FIELD(kb, s32 *, 0x3C) = (s32) *tk_dc_sw;
+    if (M2C_FIELD(kb, u8 *, 0x49) == 0) {
+        if (skb_on_ck(0x8F3F) != 0) {
+            kbd_kill();
+            skb_exec();
+            return;
+        }
+    }
+    if (skb_on_ck(0x20) != 0) {
+        skb_shot_ck();
+    } else if (skb_on_ck(0x10) != 0) {
+        cmd_backspace(0);
+        Sound_Heart_SYSTEM(0, 0x9C);
+    } else if (skb_on_ck(0x100) != 0) {
+        key_space(1);
+        Sound_Heart_SYSTEM(0, 0x9B);
+    } else if (skb_on_ck(0x200) != 0) {
+        if (*inbuf != 0) {
+            cmd_kakutei_all();
+            Sound_Heart_SYSTEM(0, 0x9B);
+        } else {
+            M2C_FIELD(kb, s32 *, 4) = 1;
+            Sound_Heart_SYSTEM(0, 0x92);
+        }
+    } else if (skb_on_ck(0x800) != 0) {
+        cmd_han_zen();
+        Sound_Heart_SYSTEM(0, 0x9B);
+    } else if (skb_on_ck(0x400) != 0) {
+        cmd_mode_chg2();
+        Sound_Heart_SYSTEM(0, 0x9B);
+    } else {
+        if (skb_on_ck(4) != 0) {
+            var_a1 = 0;
+        } else if (skb_on_ck(8) != 0) {
+            var_a1 = 1;
+        } else if (skb_on_ck(1) != 0) {
+            var_a1 = 2;
+        } else if (skb_on_ck(2) != 0) {
+            var_a1 = 3;
+        } else {
+            return;
+        }
+        M2C_FIELD(kb, u8 *, 0x4F) = (u8) *(var_a1 + (csr_next + (M2C_FIELD(kb, u8 *, 0x4F) * 4)));
+        skb_kill();
+        skb_exec();
+        Sound_Heart_SYSTEM(0, 0x9A);
+    }
+}
 
 static void cmd_hankaku();
 static void cmd_exit();
@@ -70,18 +139,15 @@ static void cmd_dakuten();
 static void cmd_handakuten();
 static void cmd_input();
 static void key_enter();
-static void key_space();
 static void cmd_dakuten();
 static void cmd_handakuten();
 M2C_UNK cmd_delete();
 static void key_r_cursor(void);
 static void key_l_cursor();
-M2C_UNK cmd_backspace();
 static void cmd_mode_chg(void);
 static void cmd_next_bun(void);
 static void cmd_komoji(void);
 static void cmd_zenkaku(void);
-static void skb_shot_ck(void);
 static void skb_shot_ck(void) {
     u8 temp_v1;
     u8 temp_v1_2;
@@ -363,14 +429,9 @@ loop_1:
     return temp_v0;
 }
 
-static void skb_kill();
-M2C_UNK skb_exec();
-M2C_UNK skb_exec();
-static void skb_kill();
 static void kmj_kill();
 static void kmj_kill();
 static void kmj_kill();
-static void skb_kill();
 static void cmd_mode_chg(void) {
     s32 cur;
     u8 mode;
@@ -415,7 +476,6 @@ static void cmd_mode_chg(void) {
 
 static M2C_UNK inp_mode_set(M2C_UNK arg0);
 static M2C_UNK inp_mode_set(M2C_UNK arg0);
-static void cmd_mode_chg2(void);
 static void cmd_mode_chg2(void) {
     s32 m = inp_mode_get();
     switch (m) {
@@ -456,7 +516,6 @@ static void cmd_zenkaku(void) {
 }
 
 extern u8 inbuf[];
-static void cmd_kakutei_all(void);
 static void cmd_hankaku(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 1) && (zenkaku_ck() != 0)) {
         if (*inbuf != 0) {
@@ -471,7 +530,6 @@ static void cmd_hankaku(void) {
     }
 }
 
-static void cmd_han_zen();
 static void cmd_han_zen(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 3)) {
         if (zenkaku_ck() == 0) {
@@ -688,7 +746,6 @@ INCLUDE_ASM("asm/nonmatchings/key", kbd_input_sub);
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_input_sub);
 
-static void cmd_kakutei_all(void);
 extern u8 inbuf[];
 static void key_enter(void) {
     if (inbuf[0] != 0) {
@@ -768,7 +825,6 @@ static void key_handakuten(void) {
 }
 
 static void kbd_exec(void);
-static void kbd_kill();
 static void key_han_zen();
 static void key_han_zen(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 3)) {
@@ -820,7 +876,6 @@ block_13:
     }
 }
 
-static void kbd_kill();
 static void key_f1(void);
 static void key_f1(void) {
     switch (inp_mode_get()) {

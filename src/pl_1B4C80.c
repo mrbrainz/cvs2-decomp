@@ -229,7 +229,20 @@ static void pl_select_grv_sub(PLW *wk) {
     pl_sel_grv_sub_jmp__471[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grv_ck);
+s8 player_face_type_check(s8, s8, s8, SYS *);
+void pl_sel_sub_grv_ck(PLW *wk);
+void pl_sel_sub_grv_ck(PLW *wk) {
+    s8 temp_a2 = wk->unk_548;
+    SYS *sys = Sys;
+    if (sys->unk_03B[0xC9] & (1 << temp_a2)) {
+        *((u8 *)&SelectWork.f4_s8 + temp_a2) += 1;
+        return;
+    }
+    ((u8 *)&SelectWork.f4_s8)[temp_a2] = 2;
+    if (sys->unk_03B[0xC8] & (1 << wk->unk_548)) {
+        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14], temp_a2, sys);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grb);
 
