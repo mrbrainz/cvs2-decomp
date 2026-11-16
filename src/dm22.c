@@ -64,7 +64,7 @@ void dm22_init(PLW *wk) {
 
 M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK dm22_work_set(s16);
-M2C_UNK st08_01_set();
+static s32 st08_01_set(void);
 void dm22_wait();
 void dm22_wait(void) {
     if (LoadBusyCheck() == 0) {
@@ -271,7 +271,36 @@ static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 }
 
 static void st08_01_move(void *arg0);
-INCLUDE_ASM("asm/nonmatchings/dm22", st08_01_set);
+typedef struct { f32 x, y, z; } st08_V3f;
+extern void *Pull_work();
+extern u8 st08_pos_tbl[];
+static s32 st08_01_set(void) {
+    void *temp_v0;
+    s32 var_s0;
+    st08_V3f *var_s1;
+
+    var_s1 = (st08_V3f *)st08_pos_tbl;
+    var_s0 = 0;
+    do {
+        temp_v0 = Pull_work(0, 4, 1);
+        if (temp_v0 == 0) {
+            break;
+        }
+        M2C_FIELD(temp_v0, void (**)(void *), 0x10) = st08_01_move;
+        *(u8 *)((u8 *)temp_v0 + 0x23) = (u8)((var_s0 % 5) + 9);
+        *(s16 *)((u8 *)temp_v0 + 0x88) = (s16)*(u8 *)((u8 *)temp_v0 + 0x23);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *)(model_work + 0x40);
+        *(s8 *)((u8 *)temp_v0 + 0x21) = (s8)var_s0;
+        *(s16 *)((u8 *)temp_v0 + 0x1C) = 0;
+        *(st08_V3f *)((u8 *)temp_v0 + 0x54) = *var_s1;
+        *(st08_V3f *)((u8 *)temp_v0 + 0x30) = *(st08_V3f *)((u8 *)temp_v0 + 0x54);
+        var_s1++;
+        *(s32 *)((u8 *)temp_v0 + 0x28) = 1;
+        *(s8 *)((u8 *)temp_v0 + 0x2) = 1;
+        var_s0 += 1;
+    } while (var_s0 < 0xF);
+    return (s32)temp_v0;
+}
 
 extern u8 model_work[];
 s32 fptodp(f32);
