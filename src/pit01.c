@@ -150,7 +150,54 @@ void pit01_mv02_p0(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_p1);
+void pit01_mv02_p1(PLW *wk);
+void pit01_mv02_p1(PLW *wk) {
+    s16 temp_a1;
+    s16 temp_v1;
+    s8 temp_a2;
+    PLW *temp_a3;
+
+    temp_a2 = wk->unk_004;
+    temp_a3 = wk->link;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 0x4000;
+        M2C_FIELD(wk, f32 *, 0x100) = 0.5f;
+        M2C_FIELD(wk, s32 *, 0x104) = 0;
+        wk->unk_088 = ((u8)wk->unk_021 != 0) ? 0x74 : 0x6E;
+        wk->unk_02C = model_work + 0x40;
+        break;
+    case 1:
+        temp_a1 = temp_a3->unk_1E2;
+        if (temp_a1 >= 0xC0) {
+            wk->unk_004 = temp_a2 + 1;
+            M2C_FIELD(wk, f32 *, 0x100) = 0.0f;
+            M2C_FIELD(wk, f32 *, 0x100) = -0.005f;
+            wk->timer = 0;
+            wk->unk_088 = (((u8)wk->unk_021 != 0) ? 0x74 : 0x6E) + 1;
+            wk->unk_02C = model_work + 0x40;
+            break;
+        }
+        M2C_FIELD(wk, f32 *, 0x100) = 0.5f * (1.0f - ((f32) temp_a1 / 192.0f));
+        break;
+    case 2:
+        if (temp_a3->unk_1E2 < 0xC0) {
+            wk->unk_004 = 0;
+            M2C_FIELD(wk, f32 *, 0x100) = 0.5f;
+            M2C_FIELD(wk, s32 *, 0x104) = 0;
+            break;
+        }
+        M2C_FIELD(wk, f32 *, 0x100) = 0.025f * (f32) wk->timer;
+        temp_v1 = wk->timer + 1;
+        wk->timer = temp_v1;
+        if (temp_v1 >= 0x28) {
+            wk->timer = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_s0);
 
