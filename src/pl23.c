@@ -145,7 +145,49 @@ void vs04_appear0_00238EB0(PLW *wk) {
     pl_char_set(wk, 2, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", vs04_appear1_00238F20);
+M2C_UNK ef_phit_spe_ctr_set(PLW *, M2C_UNK, M2C_UNK);
+void vs04_appear1_00238F20(PLW *wk);
+void vs04_appear1_00238F20(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_a1;
+
+    temp_s0 = wk->opp;
+    if (Sys->unk_13F[3] == 0) {
+        if (wk->timer <= 0) {
+            temp_a1 = wk->timer2;
+            switch (temp_a1) {
+            case 0:
+                wk->vel_x *= -4;
+                wk->timer = 5;
+                wk->timer2 += 1;
+                ef_phit_spe_ctr_set(wk, -0x43, 0x58);
+                Vib_req((s32) temp_s0->unk_548, 4);
+                CpSnd_cm_vo_Req(wk, 0x2A);
+                return;
+            case 1:
+                wk->vel_x = -(wk->vel_x / 4);
+                wk->timer = 0x14;
+                wk->timer2 += 1;
+                return;
+            case 2:
+                wk->step += 1;
+                pl_char_set(wk, 1, 2);
+                wk->vel_x = (wk->dir == 0) ? 0x30000 : -0x30000;
+                wk->timer = 7;
+                ef_phit_spe_ctr_set(wk, -0x43, 0x58);
+                Vib_req((s32) temp_s0->unk_548, 4);
+                CpSnd_cm_vo_Req(wk, 0x2A);
+                return;
+            }
+        } else {
+            pl_char_move(wk);
+            if (wk->frm_02 != 0) {
+                wk->timer -= 1;
+                pl_rate_add_x(wk);
+            }
+        }
+    }
+}
 
 extern u8 pl_init_pos_tbl[];
 void vs04_appear2_002390A0();

@@ -150,7 +150,32 @@ void st08_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/stg", st09_move);
+void CpSnd_st_vol_Req(s32, s32, u8);
+void st09_move(void *arg0);
+void st09_move(void *arg0) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    u8 var_a2;
+    s8 temp_v1_3;
+
+    temp_v1 = M2C_FIELD(arg0, s16 *, 0x40) + 1;
+    M2C_FIELD(arg0, s16 *, 0x40) = temp_v1;
+    if ((s16) temp_v1 >= 0x168) {
+        ((struct { s8 p[0x40]; s16 v; } *)arg0)->v = 0;
+        ((struct { s8 p[0x3d]; s8 v; } *)arg0)->v = 0x10;
+        CpSnd_st_vo_Req(((Rnd() & 1) + 0xA) & 0xFF);
+        temp_v1_2 = M2C_FIELD(arg0, s16 *, 6);
+        var_a2 = ((((temp_v1_2 + 0xC0) / 48) * 8) + 0x40) & 0xFF;
+        if (var_a2 & 0x80) {
+            var_a2 = 0x7F;
+        }
+        CpSnd_st_vol_Req(0, 0xA, var_a2);
+    }
+    temp_v1_3 = M2C_FIELD(arg0, s8 *, 0x3D);
+    if (temp_v1_3 != 0) {
+        ((struct { s8 p[0x3d]; s8 v; } *)arg0)->v = (s8) (temp_v1_3 - 1);
+    }
+}
 
 void st0a_move(void) {
 

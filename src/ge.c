@@ -235,7 +235,39 @@ void mode_edit_0009(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_save);
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_load);
+extern s8 mc_w[8];
+M2C_UNK copy_groove_work(s8);
+extern s8 ge_fire;
+extern GrooveWork gr_diff_w[];
+void mode_load(void);
+void mode_load(void) {
+    switch (Sys->unk_000[4]) {
+    case 0:
+        Sys->unk_000[4] += 1;
+        memory_card_move_init();
+    case 1:
+        if (memory_card_move(0x60) != 0) {
+            Sys->unk_000[4] += 1;
+            if (mc_w[3] > 0) {
+                copy_groove_work(mc_id);
+                gr_diff_w[mc_id] = CS_Groove_Work[mc_id];
+            }
+        }
+        break;
+    case 2:
+        Sys->unk_000[4] += 1;
+        groove_edit00_sub();
+        break;
+    case 3:
+        if (LoadBusyCheck() == 0) {
+            Sys->unk_000[4] += 1;
+            Sys->unk_000[3] = 1;
+            Sys->unk_000[4] = 0;
+            ge_fire = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit03);
 

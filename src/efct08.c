@@ -549,7 +549,43 @@ void nail_mv0(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv1);
+void nail_mv1(PLW *wk);
+void nail_mv1(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+    s16 d;
+    s8 temp_v1;
+    u8 *temp_a0;
+    u8 *temp_a1;
+
+    temp_s0 = wk->owner;
+    if (temp_s0->unk_1B7 == 0) {
+        if (temp_s0->unk_157 == 0) {
+            if ((temp_s0->unk_004 == 1) && (temp_s0->unk_005 == 0) && ((temp_v1 = temp_s0->unk_006, (temp_v1 == 0)) || (temp_v1 == 2))) {
+                var_v0 = temp_s0->pos_x - wk->pos_x;
+                d = (var_v0 < 0) ? -var_v0 : var_v0;
+                if (d + 0x18 < 0x30) {
+                    wk->unk_004 += 1;
+                    wk->unk_005 = 0;
+                    temp_s0->unk_3C0[0] = 1;
+                    temp_s0->unk_196[0] = 1;
+                    CpSnd_pl_vo_Req(temp_s0, 0xF);
+                    CpSnd_pl_vo_Req(temp_s0, 0x2D);
+                    efct08_die(wk);
+                    temp_a0 = temp_s0->cd->hit;
+                    temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 8)];
+                    temp_s0->hurt_tbl[0] = (HITBOX *) &temp_a0[M2C_FIELD(temp_a1, s32 *, 0)];
+                    temp_s0->hurt_tbl[1] = (HITBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 4)];
+                    temp_s0->hurt_tbl[2] = (HITBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 8)];
+                    temp_s0->box_tbl3 = (HITBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 0xC)];
+                    temp_s0->atk_tbl = (ATKBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 0x10)];
+                    return;
+                }
+            }
+        }
+    }
+    ef_char_move(wk);
+}
 
 static void nail_char_set2(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
