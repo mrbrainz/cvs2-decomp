@@ -3,7 +3,25 @@
 #include "m2c.h"
 s32 is_jisknj();
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", jiritu_makedisp);
+typedef struct JirituNode {
+    u8 flag;
+    u8 str[15];
+    struct JirituNode *next;
+} JirituNode;
+s32 sstrtom(s32, u8 *, M2C_UNK);
+s32 jiritu_makedisp(JirituNode *arg0, s32 arg1);
+s32 jiritu_makedisp(JirituNode *arg0, s32 arg1) {
+    s32 var_s0 = 0;
+
+    do {
+        var_s0 += sstrtom(arg1 + (var_s0 * 2), arg0->str, 6);
+        if (!(arg0->flag & 1)) {
+            break;
+        }
+        arg0 = arg0->next;
+    } while (1);
+    return var_s0;
+}
 
 s32 kh_length(s32);
 extern s32 kwin_len;

@@ -1383,7 +1383,33 @@ void pl08_sp61(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp62);
+M2C_UNK pl_to_sit();
+void pl08_sp62(PLW *wk);
+void pl08_sp62(PLW *wk) {
+    s32 target;
+
+    pl_jump_sub(wk);
+
+    if (wk->vel_y < 0) {
+        if (land_pos_ck(wk) == 1) {
+            pl_land_sd(wk);
+            pl_to_sit(wk);
+            return;
+        }
+    }
+
+    if (land_pos_ck2(wk, -0x18) != 1) {
+        target = (wk->vel_x < 0) ? 1 : 2;
+        if ((u8)wk->unk_1DE[2] == target) {
+            wk->step++;
+            wk->wait_timer = 4;
+            wk->unk_1B1[1] = 1;
+            pl_char_set(wk, 2, 0x1A);
+        }
+    }
+
+    pl_char_move(wk);
+}
 
 void pl08_sp63();
 void pl08_sp63(PLW *wk) {
@@ -2474,7 +2500,6 @@ void kure2_mv00(PLW *wk) {
     }
 }
 
-M2C_UNK pl_to_sit();
 void pl08_suki_sit();
 void pl08_suki_sit(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
