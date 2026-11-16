@@ -664,7 +664,77 @@ void pshl26_04_mov(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov1);
+void pshl26_04_mov1(PLW *wk);
+void pshl26_04_mov1(PLW *wk) {
+    PLW *temp_a2;
+    s16 temp_a1;
+    s16 temp_a1_2;
+    s16 temp_v1;
+    s32 var_v1;
+    s32 var_v1_2;
+    s32 var_v1_3;
+
+    temp_a2 = wk->owner;
+    wk->pos_fx_x += wk->vel_x;
+    wk->pos_fx_y += wk->vel_y;
+    if ((u8) wk->unk_021 == 0) {
+        temp_v1 = wk->timer2 - 1;
+        wk->timer2 = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->unk_022 += 1;
+            temp_a1 = wk->timer;
+            if (temp_a1 != 2) {
+                var_v1 = 0x40000;
+                switch (temp_a1) {                  /* switch 1; irregular */
+                case 0:                             /* switch 1 */
+                    wk->vel_x = 0x50000;
+                    wk->vel_y = 0;
+                    break;
+                case 1:                             /* switch 1 */
+                    wk->vel_x = 0x40000;
+                    wk->vel_y = var_v1;
+                    goto block_12;
+                }
+            } else {
+                wk->vel_x = 0x30000;
+                var_v1 = 0x50000;
+                wk->vel_y = var_v1;
+block_12:;
+            }
+            if (wk->dir == 0) {
+                var_v1_2 = -wk->vel_x;
+                wk->vel_x = var_v1_2;
+                goto block_29;
+            }
+        }
+    } else if (temp_a2->ground_y > (wk->pos_y - 0x40)) {
+        wk->unk_022 += 1;
+        temp_a1_2 = wk->timer;
+        switch (temp_a1_2) {                        /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            wk->vel_x = 0x50000;
+            var_v1_3 = 0x8000;
+            wk->vel_y = var_v1_3;
+block_26:;
+            break;
+        case 1:                                     /* switch 2 */
+            wk->vel_x = 0x50000;
+            var_v1_3 = 0x10000;
+            wk->vel_y = var_v1_3;
+            goto block_26;
+        case 2:                                     /* switch 2 */
+            wk->vel_x = 0x50000;
+            var_v1_3 = 0x18000;
+            wk->vel_y = var_v1_3;
+            goto block_26;
+        }
+        if (wk->dir == 0) {
+            var_v1_2 = -wk->vel_x;
+            wk->vel_x = var_v1_2;
+block_29:;
+        }
+    }
+}
 
 void pshl26_04_mov2();
 void pshl26_04_mov2(PLW *wk) {

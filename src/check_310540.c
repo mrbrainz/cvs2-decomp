@@ -104,7 +104,29 @@ void check_kinsoku(u16 *arg0, s32 arg1) {
     check_kinsi((s32) arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", check_chat_kinsoku);
+s32 check_chat_kinsoku(u8 *arg0);
+s32 check_chat_kinsoku(u8 *arg0) {
+    s32 temp_v0;
+    s32 var_a0;
+    s32 var_a1;
+    u16 *var_a2;
+
+    temp_v0 = strlen(arg0);
+    var_a1 = 0;
+    var_a0 = 0;
+    var_a2 = (u16 *)arg0;
+    for (; var_a0 < temp_v0 / 2; var_a0++) {
+        if (*var_a2 != 0x4081) {
+            var_a1 |= 1;
+        }
+        var_a2++;
+    }
+    if (var_a1 == 0) {
+        return 0;
+    }
+    check_kinsi((s32)arg0);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", check_kinsi);
 

@@ -407,7 +407,7 @@ static s32 com_sp_hien_k_ck(PLW *arg0);
 static s32 com_sp_hien_p_ck(s32 arg0);
 static s32 com_sp_hyaku_ck(s32 arg0);
 static s32 com_sp_koou_ck(s32 arg0);
-s32 com_sp_kuuga_ck(s32);
+static s32 com_sp_kuuga_ck(s32 arg0);
 s32 com_sp_provoke_ck_00224820(s32);
 static s32 com_sp_raiou_ck(s32 arg0);
 static s32 com_sp_saiha_ck(s32 arg0);
@@ -471,7 +471,25 @@ static s32 com_sp_ukuuga_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_kuuga_ck);
+static s32 com_sp_kuuga_ck(s32 arg0) {
+    s8 *temp_s0;
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x2E0;
+    temp_s0 = (s8 *) (arg0 + 0x3C0);
+    if (cmd_623p_check(arg0, temp_s1) == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 4;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch(arg0, temp_s1);
+            temp_s0[1] = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 static s32 com_sp_koou_ck(s32 arg0) {
     s32 *temp_s0;
