@@ -797,7 +797,45 @@ void pl0c_sp21(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp22);
+void pl0c_sp22(PLW *wk) {
+    if ((wk->unk_3C0[1] != 0) && (wk->unk_153 >= 0)) {
+        wk->unk_3C5[1] -= 1;
+        if (wk->unk_3C5[1] <= 0) {
+            wk->step = 6;
+            wk->vel_x = 0x20000;
+            wk->vel_y = 0;
+            wk->acc_x = 0;
+            wk->acc_y = -0x6000;
+            pl_char_set(wk, 2, 0x34);
+            return;
+        }
+    }
+    pl_rate_dir(wk);
+    if (wk->ground_y > wk->pos_y + ((s8) wk->frame->unk_0B[0] & 0xFFFF)) {
+        wk->step += 1;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+        wk->vel_x = 0x30000;
+        switch (wk->unk_142) {
+        case 0:
+            wk->acc_x = -0x4000;
+            break;
+        case 1:
+            wk->acc_x = -0x3800;
+            break;
+        case 2:
+            wk->acc_x = -0x3000;
+            break;
+        }
+        pl_char_set(wk, 2, 0x10);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK pl_rate_dir_x();
 void pl0c_sp23();

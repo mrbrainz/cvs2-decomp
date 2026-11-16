@@ -76,7 +76,22 @@ INCLUDE_ASM("asm/nonmatchings/dcon", new_connect);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", change_connect);
 
-INCLUDE_ASM("asm/nonmatchings/dcon", continue_connect);
+extern u8 dcon_free_w[];
+void continue_connect(void) {
+    switch (dcon_tk_w.f4_u8) {
+    case 0:
+        dcon_tk_w.f4_u8 += 1;
+        Dcon_Work_Init();
+        memset((s32)(void *)dcon_free_w, 0, 0x20);
+    case 1:
+        dcon_tk_w.f1_u8 += 1;
+        dcon_tk_w.f2_s8 = 0;
+        dcon_tk_w.f3_s8 = 0;
+        dcon_tk_w.f4_u8 = 0;
+        dcon_tk_w.f5_s8 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", rules_and_regulation);
 

@@ -777,7 +777,55 @@ void pl25_sp40(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp41);
+void pl25_sp41(PLW *wk) {
+    s32 timer;
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        wk->vel_x = 0x280000;
+        wk->acc_x = 0;
+        pl_rate_dir_x(wk);
+    }
+    if (wk->frm_03 == 0) {
+        wk->step++;
+        wk->frm_03 = 0;
+        wk->unk_157 = 1;
+        wk->acc_x = 0;
+        timer = wk->timer;
+        if (timer == 0) {
+            temp_a0 = wk->unk_142;
+            switch (temp_a0) {
+            case 0:
+                wk->vel_x = 0;
+                wk->vel_y = 0x60000;
+                wk->acc_y = -0x6000;
+                break;
+            case 1:
+                wk->vel_x = 0x8000;
+                wk->vel_y = 0x70000;
+                wk->acc_y = -0x6000;
+                break;
+            case 2:
+                wk->vel_x = 0x10000;
+                wk->vel_y = 0x80000;
+                wk->acc_y = -0x6000;
+                break;
+            }
+        } else {
+            if ((s16)timer == 1) {
+                wk->vel_x = 0x8000;
+                wk->vel_y = 0x70000;
+                wk->acc_y = -0x6000;
+            } else if ((s16)timer == 2) {
+                wk->vel_x = 0x8000;
+                wk->vel_y = 0x20000;
+                wk->acc_y = -0x6000;
+            }
+        }
+    }
+}
 
 void pl25_sp42();
 void pl25_sp42(PLW *wk) {
