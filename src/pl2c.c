@@ -157,7 +157,47 @@ void pl2c_appear2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_appear00);
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_appear10);
+extern u8 pl_init_pos_tbl[];
+
+void pl2c_appear10(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a1;
+
+    if (wk->timer2 == 0) {
+        temp_v1 = wk->timer;
+        if (temp_v1 > 0) {
+            wk->timer = temp_v1 - 1;
+            return;
+        }
+        pl_rate_add();
+        if (land_pos_ck((s32) wk) == 1) {
+            wk->timer2 += 1;
+            wk->timer = 0;
+            land_pos_set(wk);
+            wk->unk_157 = 0;
+            wk->pos_fx_x = *(s32 *)(pl_init_pos_tbl + (wk->unk_548 * 0xC));
+            wk->pos_x += (s16)(wk->unk_548 == 0 ? 0x18 : -0x18);
+            wk->frm_time = 1;
+            pl_char_move(wk);
+            return;
+        }
+        pl_char_move(wk);
+        if (wk->frm_03 == 2) {
+            wk->frm_03 = 0;
+            pls2c_set(wk, 3, 0);
+        }
+    } else {
+        pl_char_move(wk);
+        if ((s8) wk->frm_flags < 0) {
+            wk->dir ^= 1;
+            wk->unk_1B1[1] = 0;
+            wk->unk_1B1[0] = 0;
+            temp_a1 = wk->unk_548;
+            wk->pos_fx_x = *(s32 *)(pl_init_pos_tbl + (temp_a1 * 0xC));
+            pl2c_appear2(wk);
+        }
+    }
+}
 
 void pl2c_appear20();
 void pl2c_appear20(PLW *wk) {
