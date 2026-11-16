@@ -2,12 +2,21 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C5250", ef_ikari_set);
+void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
+void ef_ikari_set(void *arg0, s16 arg1, s16 arg2);
+void ef_ikari_set(void *arg0, s16 arg1, s16 arg2) {
+    ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 0);
+    ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 1);
+    ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 2);
+    ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 3);
+    ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 4);
+    ef_mark_comn_002C5330(arg0, arg1, arg2, 0, 5);
+    ef_mark_comn_002C5330(arg0, arg1, arg2, 1, 0);
+}
 
 static void ef_ikari_move();
 extern u8 model_work[];
 extern u8 set06_mdl_tbl[2];
-void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
 void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
     struct { s8 p[0x21]; s8 v; } *fa_temp_v0_21;

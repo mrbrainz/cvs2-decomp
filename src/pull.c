@@ -87,7 +87,28 @@ void Work_move(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pull", Pull_work);
+extern void (*Pull_work_jmp__111[])();
+void *Pull_work(s32 arg0, s32 arg1, s32 arg2);
+void *Pull_work(s32 arg0, s32 arg1, s32 arg2) {
+    s16 *temp_v1_2;
+    s16 temp_v1;
+    void *temp_s0;
+
+    if (Work_free_ctr == 0) {
+        return 0;
+    }
+    temp_s0 = Work_free_top;
+    Work_free_top = M2C_FIELD(temp_s0, void **, 8);
+    if (--Work_free_ctr == 0) {
+        Work_free_end = 0;
+    }
+    temp_v1_2 = (void *) ((u8 *)Work_chain_ctr + ((arg1 & 0xFF) * 2));
+    *temp_v1_2 += 1;
+    memset((s32) temp_s0, 0, 0x140);
+    M2C_FIELD(temp_s0, s8 *, 3) = (s8) arg1;
+    Pull_work_jmp__111[(arg2 & 0xFF)](arg0, temp_s0, arg1);
+    return temp_s0;
+}
 
 void Pull_work_top(void *arg0, void *arg1, s32 arg2);
 void Pull_work_top(void *arg0, void *arg1, s32 arg2) {

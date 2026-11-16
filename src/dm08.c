@@ -103,7 +103,28 @@ void dm08_id02_init(PLW *wk) {
     wk->unk_058 = 0x3B800000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id02_move);
+f32 flCos(f32);
+f32 flSin(f32);
+void dm08_id02_move(PLW *wk);
+void dm08_id02_move(PLW *wk) {
+    s32 temp_a1;
+    u8 temp_a2;
+
+    temp_a2 = (u8) wk->unk_021;
+    temp_a1 = M2C_FIELD(Sys, s16 *, 0x14) + 3 + temp_a2;
+    if ((temp_a1 < 0x1F) && (temp_a1 > 0) && (Sys->unk_000[5] != 0)) {
+        M2C_FIELD(wk, f32 *, 0x100) = (f32) (0.125f * (f32) ((temp_a1 - 1) % 8));
+        M2C_FIELD(wk, f32 *, 0x104) = (f32) (0.125f * (f32) ((temp_a1 - 1) / 8));
+        wk->unk_088 = (u8) wk->unk_021 + 8;
+        wk->unk_02C = model_work + 0x40;
+        return;
+    }
+    wk->unk_088 = temp_a2 + 3;
+    wk->unk_02C = model_work + 0x40;
+    wk->timer += 0x200;
+    M2C_FIELD(wk, f32 *, 0x100) = (f32) (M2C_FIELD(wk, f32 *, 0x54) * (16.0f * flSin((3.1415927f * (f32) wk->timer) / 180.0f)));
+    M2C_FIELD(wk, f32 *, 0x104) = (f32) (M2C_FIELD(wk, f32 *, 0x58) * (16.0f * flCos((3.1415927f * (f32) wk->timer) / 180.0f)));
+}
 
 void dm08_id03();
 void dm08_id03(PLW *wk) {

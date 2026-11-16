@@ -119,7 +119,31 @@ void load_player_edit(void) {
     LoadBin(M2C_FIELD(Sys, s8 *, 0x162) + 0x7D, RAM_FREE_WORK_START + 0x5A0000, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", demo_face_lr_check);
+s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2);
+s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2) {
+    s32 var_v0 = arg0;
+    if (arg2 > 0) {
+        var_v0 += 0x30;
+    }
+    if (arg1 != 0) {
+        if (arg2 < 0) {
+            if (arg0 == 8) var_v0 = 0x30;
+            if (arg0 == 9) var_v0 = 0x31;
+            if (arg0 == 0x12) var_v0 = 0x32;
+            if (arg0 == 0x19) var_v0 = 0x33;
+            if (arg0 == 0x23) var_v0 = 0x34;
+            if (arg0 == 0x2F) var_v0 = 0x35;
+        } else {
+            if (arg0 == 8) var_v0 = arg2 + 0x60;
+            if (arg0 == 9) var_v0 = arg2 + 0x62;
+            if (arg0 == 0x12) var_v0 = arg2 + 0x64;
+            if (arg0 == 0x19) var_v0 = arg2 + 0x66;
+            if (arg0 == 0x23) var_v0 = arg2 + 0x68;
+            if (arg0 == 0x2F) var_v0 = arg2 + 0x6A;
+        }
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", sort_player_face);
 
@@ -127,7 +151,7 @@ INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player_face);
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player_face);
 
-s32 demo_face_lr_check(s8, s8, s8);
+s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2);
 void load_req_player_face_once(void *arg0, s32 arg1);
 void load_req_player_face_once(void *arg0, s32 arg1) {
     u8 *base;

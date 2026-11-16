@@ -983,9 +983,51 @@ void kabe_jmp3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp20);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp21);
-
 s32 land_pos_ck2(PLW *, M2C_UNK);
+static void izuna_set();
+M2C_UNK pl_jump_sub();
+s32 jp_catch_check4();
+void pl08_sp21(PLW *wk);
+void pl08_sp21(PLW *wk) {
+    s32 temp_v0;
+    if (wk->vel_y < 0) {
+        if (wk->unk_549 == 0) {
+            if (wk->lever_trg & 0x700) {
+                wk->step += 1;
+                if (wk->lever_act & 0xE) {
+                    temp_v0 = jp_catch_check4((s32) wk, 0x2E);
+                    if (temp_v0 == 1) {
+                        izuna_set(wk);
+                        return;
+                    }
+                }
+                barcelona_set(wk);
+                return;
+            }
+            goto block_13;
+        }
+        temp_v0 = jp_catch_check4((s32) wk, 0x2E);
+        if (temp_v0 == 1) {
+            izuna_set(wk);
+            return;
+        }
+        if (land_pos_ck2(wk, -0x28) == 1) {
+            wk->step += 1;
+            barcelona_set(wk);
+            return;
+        }
+        goto block_13;
+    }
+block_13:
+    balrog_lever(wk);
+    pl_jump_sub(wk);
+    if (land_pos_ck2(wk, 0x20) == 1) {
+        pl08_sp2_to_land(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
+
 void pl08_sp22();
 void pl08_sp22(PLW *wk) {
     balrog_lever(wk);
@@ -1049,7 +1091,6 @@ static void pl08_sp2_to_land(PLW *wk) {
 M2C_UNK ok_catch();
 M2C_UNK pl_catch_sd();
 static void r_izuna_set();
-static void izuna_set();
 static void izuna_set(PLW *wk) {
     if ((u16) wk->unk_200 == 0xD) {
         r_izuna_set();
@@ -1116,7 +1157,6 @@ void pl08_sp31(PLW *wk) {
     }
 }
 
-M2C_UNK pl_jump_sub();
 void pl08_sp32();
 void pl08_sp32(PLW *wk) {
     pl_jump_sub();
@@ -1393,7 +1433,47 @@ void pl08_sp64(PLW *wk) {
     pl_char_set(wk, 2, 5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp65);
+static void r_izuna_set();
+void pl08_sp65(PLW *wk);
+void pl08_sp65(PLW *wk) {
+    s32 temp_v0;
+    if (wk->vel_y < 0) {
+        if (wk->unk_549 == 0) {
+            if (wk->lever_trg & 0x700) {
+                wk->step += 1;
+                if (wk->lever_act & 0xE) {
+                    temp_v0 = jp_catch_check4((s32) wk, 0x2E);
+                    if (temp_v0 == 1) {
+                        r_izuna_set(wk);
+                        return;
+                    }
+                }
+                s_barcelona_set(wk);
+                return;
+            }
+            goto block_13;
+        }
+        temp_v0 = jp_catch_check4((s32) wk, 0x2E);
+        if (temp_v0 == 1) {
+            r_izuna_set(wk);
+            return;
+        }
+        if (land_pos_ck2(wk, -0x28) == 1) {
+            wk->step += 1;
+            s_barcelona_set(wk);
+            return;
+        }
+        goto block_13;
+    }
+block_13:
+    balrog_lever(wk);
+    pl_jump_sub();
+    if (land_pos_ck2(wk, 0x20) == 1) {
+        pl08_sp6_to_land(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl08_sp66();
 void pl08_sp66(PLW *wk) {
@@ -1451,7 +1531,6 @@ static void pl08_sp6_to_land(PLW *wk) {
 M2C_UNK CpSnd_pl_vo_Req(PLW *, M2C_UNK);
 M2C_UNK ok_catch(PLW *);
 M2C_UNK pl_catch_sd(PLW *);
-static void r_izuna_set();
 static void r_izuna_set(PLW *wk) {
     pl_super_set(wk);
     wk->unk_200 = 7;
