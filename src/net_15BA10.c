@@ -59,7 +59,22 @@ INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode04);
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", modem_setting);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", menu_sw_get);
+extern s16 Psw[];
+static s32 menu_sw_get(void);
+static s32 menu_sw_get(void) {
+    s32 var_v0 = 0;
+    s8 temp_a1 = Sys->unk_000[0x2D];
+
+    if (temp_a1 & 1) {
+        var_v0 |= (u16)(Psw[8] | Psw[2]);
+        var_v0 &= 0xFFFF;
+    }
+    if (temp_a1 & 2) {
+        var_v0 |= (u16)(Psw[18] | Psw[12]);
+        var_v0 &= 0xFFFF;
+    }
+    return var_v0;
+}
 
 static void net_menu_mv(void *arg0) {
     net_menu_jmp__200[M2C_FIELD(arg0, s8 *, 0x23)]();

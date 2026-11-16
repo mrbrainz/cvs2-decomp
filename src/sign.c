@@ -14,7 +14,59 @@ void bonus_gp_calc(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", PullSign);
+s32 pull_sign_sub(void *, M2C_UNK, M2C_UNK);
+extern void *ctrl_work;
+extern u8 sign_control[];
+void PullSign(void);
+void PullSign(void) {
+    s32 temp_v0_2;
+    s32 temp_v0_3;
+    s32 temp_v0_4;
+    s32 temp_v0_6;
+    s32 temp_v0_7;
+    s32 temp_v0_8;
+    void *temp_v0;
+    void *temp_v0_5;
+
+    if ((temp_v0 = (void *)Pull_work(0, 6, 0)) != 0) {
+        (&ctrl_work)[0] = temp_v0;
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sign_control;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = &player_work[1];
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
+        temp_v0_2 = pull_sign_sub(temp_v0, 0, 2);
+        if (temp_v0_2 != 0) {
+            M2C_FIELD(temp_v0, s32 *, 0xA8) = temp_v0_2;
+            temp_v0_3 = pull_sign_sub(temp_v0, 0, 1);
+            if (temp_v0_3 != 0) {
+                M2C_FIELD(temp_v0, s32 *, 0xA4) = temp_v0_3;
+                temp_v0_4 = pull_sign_sub(temp_v0, 0, 0);
+                if (temp_v0_4 != 0) {
+                    M2C_FIELD(temp_v0, s32 *, 0xA0) = temp_v0_4;
+                    if ((temp_v0_5 = (void *)Pull_work(0, 6, 0)) != 0) {
+                        (&ctrl_work)[1] = temp_v0_5;
+                        M2C_FIELD(temp_v0_5, M2C_UNK **, 0x10) = (void *)sign_control;
+                        M2C_FIELD(temp_v0_5, PLW **, 0x18) = player_work;
+                        M2C_FIELD(temp_v0_5, s8 *, 0x8C) = 1;
+                        temp_v0_6 = pull_sign_sub(temp_v0_5, 1, 2);
+                        if (temp_v0_6 != 0) {
+                            M2C_FIELD(temp_v0_5, s32 *, 0xA8) = temp_v0_6;
+                            temp_v0_7 = pull_sign_sub(temp_v0_5, 1, 1);
+                            if (temp_v0_7 != 0) {
+                                M2C_FIELD(temp_v0_5, s32 *, 0xA4) = temp_v0_7;
+                                temp_v0_8 = pull_sign_sub(temp_v0_5, 1, 0);
+                                if (temp_v0_8 != 0) {
+                                    M2C_FIELD(temp_v0_5, s32 *, 0xA0) = temp_v0_8;
+                                    player_work->unk_518[0x23] = -1;
+                                    player_work[1].unk_518[0x23] = -1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", pull_sign_sub);
 

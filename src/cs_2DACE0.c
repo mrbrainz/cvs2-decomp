@@ -561,7 +561,7 @@ static void CS_PauseDraw03(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw03_sub);
 
-M2C_UNK CS_PauseMove040();
+static M2C_UNK CS_PauseMove040();
 M2C_UNK CS_PauseMove041();
 extern s32 CS_PauseDraw04[];
 static void CS_PauseMove042();
@@ -585,7 +585,13 @@ static void CS_PauseMove04(void *arg0) {
     SysTransSet(CS_PauseDraw04);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove040);
+static M2C_UNK CS_PauseMove040(arg0)
+void *arg0;
+{
+    s8 b = !(M2C_FIELD(arg0, s8 *, 0) & 1) ? 1 : 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
+    M2C_FIELD(arg0, s8 *, 0x1B) = b;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove041);
 

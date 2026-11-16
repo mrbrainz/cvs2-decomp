@@ -412,7 +412,7 @@ void pl1b_jatck02(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_jatck_set);
 
 s32 cmd_gc1b_ck();
-s32 com_3dan_ck(s32);
+static s32 com_3dan_ck(PLW *wk);
 static s32 com_sp_core_ck(s32 arg0);
 static s32 com_sp_denei_ck(s32 arg0);
 static s32 com_sp_elect_ck(PLW *arg0);
@@ -425,7 +425,7 @@ static s32 com_sp_raijin2_ck(s32 arg0);
 static s32 com_sp_raikou1_ck(s32);
 void pl1b_special_ck();
 void pl1b_special_ck(s32 arg0) {
-    if ((com_sp_elect_ck((PLW *) arg0) == 0) && (com_sp_denei_ck(arg0) == 0) && (com_sp_raikou1_ck(arg0) == 0) && (com_sp_core_ck(arg0) == 0) && (com_sp_raijin2_ck(arg0) == 0) && (com_sp_inazuma_ck(arg0) == 0) && (com_sp_koma_ck(arg0) == 0) && (com_sp_raijin1_ck(arg0) == 0) && (com_sp_iaigeri_ck(arg0) == 0) && (com_3dan_ck(arg0) == 0) && (com_sp_provoke_ck_00221690(arg0) == 0)) {
+    if ((com_sp_elect_ck((PLW *) arg0) == 0) && (com_sp_denei_ck(arg0) == 0) && (com_sp_raikou1_ck(arg0) == 0) && (com_sp_core_ck(arg0) == 0) && (com_sp_raijin2_ck(arg0) == 0) && (com_sp_inazuma_ck(arg0) == 0) && (com_sp_koma_ck(arg0) == 0) && (com_sp_raijin1_ck(arg0) == 0) && (com_sp_iaigeri_ck(arg0) == 0) && (com_3dan_ck((PLW *) arg0) == 0) && (com_sp_provoke_ck_00221690(arg0) == 0)) {
         cmd_gc1b_ck(arg0);
     }
 }
@@ -550,7 +550,24 @@ static s32 com_sp_iaigeri_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", com_3dan_ck);
+static s32 com_3dan_ck(PLW *wk) {
+    u8 *base;
+    u8 *temp_s1;
+    u8 temp_s1_2;
+
+    base = (u8 *)wk + 0x3C0;
+    temp_s1 = (u8 *)wk + 0x320;
+    if ((wk->unk_004 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 7) && ((u16) wk->unk_200 == 2)) {
+        if ((cmd_28k_check(wk, temp_s1) == 1) && (wk->unk_153 != 0)) {
+            base[0] = 1;
+            temp_s1_2 = wk->unk_142;
+            pl_sp_kick(wk, temp_s1);
+            base[1] = wk->unk_142;
+            wk->unk_142 = temp_s1_2;
+        }
+    }
+    return 0;
+}
 
 static s32 com_sp_inazuma_ck(s32 arg0) {
     void *temp_s0;
