@@ -130,7 +130,7 @@ void dialing_10(void) {
 M2C_UNK AvepppGetStatus(M2C_UNK *);
 extern s32 Connect_cansel_ctr;
 extern s8 reset_NG_flag;
-extern u8 statpara_00554840[];
+extern struct { u8 pad[0x10]; s16 f10; } statpara_00554840;
 void dialing_20(void);
 void dialing_20(void) {
     s16 temp_v1;
@@ -150,7 +150,7 @@ void dialing_20(void) {
         COM_R_No_1++;
         return;
     }
-    AvepppGetStatus((void *)statpara_00554840);
+    AvepppGetStatus((void *)&statpara_00554840);
 }
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_30);
@@ -189,7 +189,7 @@ void dialing_60(void) {
 }
 
 s32 disconnect(u8);
-extern s8 COM_R_No_Disconnect;
+extern u8 COM_R_No_Disconnect;
 extern s16 Vs_Cnt_0;
 extern s8 PPP_ErrorStatus;
 extern s32 Connect_cansel_ctr;
@@ -240,7 +240,52 @@ static s32 dialing_proc(void) {
     return dial_jmp_tbl__186[(u8)COM_R_No_1]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", disconnect);
+M2C_UNK AvepppClose(s16);
+M2C_UNK AvepppTerminate();
+extern s16 AveOpenHandle;
+extern s8 COMconnect;
+extern s8 reset_NG_flag;
+
+s32 disconnect(u8 arg0) {
+    s16 temp_v0;
+    s32 var_s0;
+
+    reset_NG_flag = 1;
+    var_s0 = 0;
+    switch (COM_R_No_Disconnect) {
+    case 0:
+        COM_R_No_Disconnect += 1;
+        Vs_Cnt_0 = 0x64;
+        AvepppClose(AveOpenHandle);
+        break;
+    case 1:
+        temp_v0 = Vs_Cnt_0 - 1;
+        Vs_Cnt_0 = temp_v0;
+        if ((s16) temp_v0 < 0) {
+            COM_R_No_Disconnect += 1;
+        }
+        break;
+    case 2:
+        AvepppGetStatus((void *)&statpara_00554840);
+        if ((statpara_00554840.f10 == 0) || (statpara_00554840.f10 == 8)) {
+            COM_R_No_Disconnect += 1;
+        } else {
+            COM_R_No_Disconnect = 1;
+            Vs_Cnt_0 = 0x64;
+        }
+        break;
+    case 3:
+        ADNS_Finalize(1);
+        AvepppTerminate();
+        avetcp_terminate();
+        vsFinishVSyncProc();
+        var_s0 = 1;
+        COMconnect = 0;
+        COM_R_No_Disconnect = 0;
+        break;
+    }
+    return var_s0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", tcp_init);
 
@@ -254,7 +299,7 @@ INCLUDE_ASM("asm/nonmatchings/dialing", internet_to_modem);
 
 extern u8 COM_R_No_1;
 extern s8 COM_R_No_3;
-extern s8 COM_R_No_Disconnect;
+extern u8 COM_R_No_Disconnect;
 extern s16 Vs_Cnt_0;
 extern u8 COM_R_No_0;
 M2C_UNK sock_close(s32);

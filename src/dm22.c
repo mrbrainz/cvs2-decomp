@@ -80,7 +80,40 @@ void dm22_wait(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_move);
+M2C_UNK dm22_cam_move();
+M2C_UNK dm22_mes_move();
+M2C_UNK ending_sl_vo_move();
+extern struct { s16 a; s16 b; s8 c; s8 pad; s8 d; s8 pad2; } dm22_cam_tbl[];
+
+void dm22_move(void) {
+    s16 temp;
+
+    temp = M2C_FIELD(Sys, s16 *, 0x14) - 1;
+    M2C_FIELD(Sys, s16 *, 0x14) = temp;
+    if (temp <= 0) {
+        s8 snd;
+        M2C_FIELD(Sys, s16 *, 0x10) = (s16) (M2C_FIELD(Sys, s16 *, 0x10) + 1);
+        M2C_FIELD(Sys, s16 *, 0x14) = dm22_cam_tbl[M2C_FIELD(Sys, s16 *, 0x10)].a;
+        if (dm22_cam_tbl[M2C_FIELD(Sys, s16 *, 0x10)].d != 0) {
+            screen_fade_set(-0x10000, 0x14, 1);
+            if (M2C_FIELD(Sys, s16 *, 0x12) > 1) {
+                ending_sl_vo_init(0, 2, 0x14);
+            }
+            ending_sl_vo_init(0, 8, 0x14);
+        }
+        snd = dm22_cam_tbl[M2C_FIELD(Sys, s16 *, 0x10)].c;
+        if (snd >= 0) {
+            CpSnd_sl_vo_Req(snd & 0xFF, 8, 0);
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x14) == -1) {
+            ((s8 *)Sys)[7] += 1;
+            return;
+        }
+    }
+    ending_sl_vo_move();
+    dm22_cam_move();
+    dm22_mes_move();
+}
 
 void dm22_exit();
 void dm22_exit(PLW *wk) {
