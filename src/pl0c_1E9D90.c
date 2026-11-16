@@ -324,7 +324,7 @@ void pl0c_jatck_set(PLW *wk) {
 
 static s32 cmd_alw_ck(s32 arg0);
 static s32 cmd_asn_ck(s32 arg0);
-s32 cmd_cns2_ck(s32);
+static s32 cmd_cns2_ck(PLW *arg0);
 static s32 cmd_cns_ck(s32 arg0);
 static s32 cmd_csp_ck(s32 arg0);
 static s32 cmd_fgc_ck(s32 arg0);
@@ -334,7 +334,7 @@ static s32 cmd_rsb_ck(PLW *arg0);
 static s32 cmd_sds_ck(s32 arg0);
 void pl0c_special_ck();
 void pl0c_special_ck(s32 arg0) {
-    if ((cmd_rsb_ck((PLW *) arg0) == 0) && (cmd_sds_ck(arg0) == 0) && (cmd_fgc_ck(arg0) == 0) && (cmd_csp_ck(arg0) == 0) && (cmd_asn_ck(arg0) == 0) && (cmd_cns_ck(arg0) == 0) && (cmd_cns2_ck(arg0) == 0) && (cmd_alw_ck(arg0) == 0) && (cmd_prv_ck(arg0) == 0)) {
+    if ((cmd_rsb_ck((PLW *) arg0) == 0) && (cmd_sds_ck(arg0) == 0) && (cmd_fgc_ck(arg0) == 0) && (cmd_csp_ck(arg0) == 0) && (cmd_asn_ck(arg0) == 0) && (cmd_cns_ck(arg0) == 0) && (cmd_cns2_ck((PLW *) arg0) == 0) && (cmd_alw_ck(arg0) == 0) && (cmd_prv_ck(arg0) == 0)) {
         cmd_gc0c_ck(arg0);
     }
 }
@@ -400,7 +400,36 @@ static s32 cmd_cns_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", cmd_cns2_ck);
+void pl_com_clr(void *);
+static s32 cmd_cns2_ck(PLW *arg0) {
+    s16 var_v1;
+    u16 temp_v1;
+    void *temp_a2;
+
+    temp_a2 = (void *) ((u8 *)arg0 + 0x308);
+    if ((arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 7) && (*(u16 *)&arg0->unk_200 == 3) && (M2C_FIELD(arg0, s8 *, 0x157) != 0)) {
+        M2C_FIELD(temp_a2, s8 *, 4) = 1;
+        if (arg0->lever_chg & 0x70) {
+            var_v1 = 0x40;
+            if (arg0->vel_y < 0) {
+                var_v1 = 0x38;
+            }
+            if ((arg0->pos_y + arg0->ground_y) > var_v1) {
+                M2C_FIELD(arg0, s8 *, 0x3CC) = 1;
+                temp_v1 = arg0->lever_chg;
+                if (temp_v1 & 0x40) {
+                    M2C_FIELD(arg0, s8 *, 0x3CD) = 2;
+                } else if (temp_v1 & 0x20) {
+                    M2C_FIELD(arg0, s8 *, 0x3CD) = 1;
+                } else {
+                    M2C_FIELD(arg0, s8 *, 0x3CD) = 0;
+                }
+                pl_com_clr(temp_a2);
+            }
+        }
+    }
+    return 0;
+}
 
 static s32 cmd_sds_ck(s32 arg0) {
     s32 temp_v0;
