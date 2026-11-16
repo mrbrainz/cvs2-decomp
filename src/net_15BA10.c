@@ -137,7 +137,75 @@ static void mdl_blink_sub(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv01);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv02);
+typedef struct {
+    u8 pad0[2];
+    s8 unk_02;
+    u8 pad3[1];
+    s8 unk_04;
+    s8 unk_05;
+    u8 pad6[0x16];
+    s16 unk_1C;
+    u8 pad1E[2];
+    s8 unk_20;
+    u8 pad21[7];
+    s32 unk_28;
+    void *unk_2C;
+    s32 unk_30;
+    f32 unk_34;
+    s32 unk_38;
+    u8 pad3C[0x18];
+    f32 unk_54;
+    u8 pad58[8];
+    f32 unk_60;
+    s32 unk_64;
+    s32 unk_68;
+    s32 unk_6C;
+    u8 pad70[0x18];
+    s16 unk_88;
+} NetMenuObj02;
+extern f32 ita_pos__248[];
+void net_menu_mv02(NetMenuObj02 *arg0);
+void net_menu_mv02(NetMenuObj02 *arg0) {
+    s16 temp_v1_3;
+
+    switch (arg0->unk_04) {
+    case 0:
+        arg0->unk_04 += 1;
+        arg0->unk_02 = 1;
+        arg0->unk_88 = 0x10;
+        arg0->unk_2C = model_work + 0x40;
+        arg0->unk_28 |= 0x421;
+        arg0->unk_30 = 0;
+        arg0->unk_38 = 0xC1700000;
+        arg0->unk_34 = ita_pos__248[arg0->unk_20];
+        arg0->unk_64 = 0x3F800000;
+        arg0->unk_68 = 0x3E400000;
+        arg0->unk_6C = 0;
+        break;
+    case 1:
+        if (arg0->unk_20 == Sys->unk_000[7]) {
+            if (arg0->unk_05 == 0) {
+                arg0->unk_05 += 1;
+                arg0->unk_64 = 0x3F800000;
+                arg0->unk_60 = 1.0f;
+                arg0->unk_1C = 0x1E;
+                arg0->unk_54 = -1.0f / (f32) arg0->unk_1C;
+            }
+            arg0->unk_60 += arg0->unk_54;
+            temp_v1_3 = arg0->unk_1C - 1;
+            arg0->unk_1C = temp_v1_3;
+            if (temp_v1_3 <= 0) {
+                arg0->unk_1C = 0x1E;
+                arg0->unk_54 = -arg0->unk_54;
+            }
+        } else {
+            arg0->unk_05 = 0;
+            arg0->unk_64 = 0x3F000000;
+            arg0->unk_60 = 1.0f;
+        }
+        break;
+    }
+}
 
 typedef struct {
     s8 pad0[2];

@@ -6,6 +6,7 @@ extern void (*pl_move_jmp__149[])();
 void pl_move();
 static void ne_flash_reset();
 #include "m2c.h"
+void to_game_init(PLW *wk);
 void pl_move00();
 
 extern s8 USER_PL_ID;
@@ -107,7 +108,73 @@ call:
     pl_entry_jmp__237[wk->unk_4B3[0x1A]](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_init);
+M2C_UNK rank_data_set();
+M2C_UNK sort_score(PLW *);
+M2C_UNK sort_survival(PLW *);
+M2C_UNK sort_win(PLW *);
+extern u8 rank_type_tbl__249[4];
+void pl_entry_init(PLW *wk);
+void pl_entry_init(PLW *wk) {
+    s32 i;
+    s8 temp_a0;
+    s8 temp_a0_2;
+    s8 var_a2;
+
+    rank_data_set();
+    if (Sys->unk_03B[0xB] == 1) {
+        wk->unk_550[0] = 0xA;
+        sort_survival(wk);
+    } else {
+        sort_score(wk);
+        sort_win(wk);
+        wk->unk_550[0] = wk->unk_550[1];
+        temp_a0 = wk->unk_550[2];
+        if (temp_a0 < wk->unk_550[1]) {
+            wk->unk_550[0] = temp_a0;
+        }
+    }
+    if (wk->unk_550[0] < 0xA) {
+        for (i = 0; i < 3; i++) {
+            *(wk->unk_558 + 0x18 + i) = 0x2B;
+        }
+        wk->unk_558[0x1B] = 0x2A;
+        M2C_FIELD(wk, s16 *, 0x4D0) = 0xE10;
+        M2C_FIELD(wk, s16 *, 0x4D2) = 0x960;
+        M2C_FIELD(wk, s16 *, 0x4D4) = 0;
+        M2C_FIELD(wk, s16 *, 0x4D6) = 0x28;
+        wk->unk_4C8[6] = 0;
+        wk->unk_4C8[7] = 1;
+        wk->unk_550[3] = 0;
+    }
+    wk->unk_4C8[5] += 1;
+    var_a2 = 0;
+    if (Sys->unk_03B[0xB] != 1) {
+        wk->unk_550[0] = wk->unk_550[1];
+        temp_a0_2 = wk->unk_550[2];
+        if (temp_a0_2 < wk->unk_550[1]) {
+            wk->unk_550[0] = temp_a0_2;
+            var_a2 = 1;
+        }
+    }
+    if (wk->unk_550[0] < 0xA) {
+        Sys->unk_000[0x26] = var_a2;
+        M2C_FIELD(Sys, s8 *, 0x178) = (s8) (M2C_FIELD(Sys, s8 *, 0x178) | wk->unk_4C8[0x10]);
+        if (Sys->unk_03B[0xB] == 0) {
+            Sys->unk_03B[0x1D] = Sys->unk_03B[0x13];
+        } else {
+            Sys->unk_03B[0x1D] = 0;
+        }
+        Sys->unk_03B[0x1F] = (s8) rank_type_tbl__249[Sys->unk_03B[0x1D]];
+        return;
+    }
+    wk->unk_4C8[4] = 4;
+    wk->unk_4C8[5] = 0;
+    wk->unk_4C8[6] = 0;
+    wk->unk_4C8[7] = 0;
+    M2C_FIELD(wk, s16 *, 0x4D0) = 0xC8;
+    M2C_FIELD(wk, s16 *, 0x4D2) = 0;
+    M2C_FIELD(wk, s16 *, 0x4D4) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv);
 
@@ -242,7 +309,31 @@ void pl_over(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_game_init);
+void BossModeCk(PLW *);
+void to_game_init(PLW *wk) {
+    wk->unk_518[2] = 0;
+    wk->unk_4B3[0x26] = 0;
+    wk->unk_4B3[0x27] = 1;
+    wk->unk_550[1] = 0xA;
+    wk->unk_550[2] = 0xA;
+    M2C_FIELD(wk, s32 *, 0x558) = 0;
+    M2C_FIELD(wk, s32 *, 0x55C) = 0;
+    M2C_FIELD(wk, s32 *, 0x560) = 0;
+    M2C_FIELD(wk, s32 *, 0x4E4) = 0;
+    M2C_FIELD(wk, s32 *, 0x530) = 0x186A0;
+    wk->unk_4B3[0x28] = 0;
+    wk->unk_54B[0] = 0;
+    wk->unk_518[0x17] = 0;
+    wk->unk_518[0x2B] = 0;
+    wk->unk_518[0x2C] = 0;
+    wk->unk_518[0x2D] = 0;
+    M2C_FIELD(wk, s16 *, 0x546) = 0;
+    Sys->unk_13F[0xB + wk->unk_548] = 0;
+    Sys->unk_13F[0xD + wk->unk_548] = 0;
+    Sys->unk_13F[0x3D + wk->unk_548] = 0;
+    Sys->unk_13F[0x3B + wk->unk_548] = 0;
+    BossModeCk(wk);
+}
 
 static void to_continue_init();
 static void to_continue_init(PLW *wk) {
