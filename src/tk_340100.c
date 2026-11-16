@@ -151,7 +151,43 @@ block_13:
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_mv_00340DD0);
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_waku);
+typedef struct {
+    u8 pad0[0xD];
+    u8 unk_0D;
+} TkWakuSub;
+typedef struct {
+    u8 pad0[2];
+    s8 unk_02;
+    u8 pad3[1];
+    s8 unk_04;
+    u8 pad5[0xF];
+    TkWakuSub *unk_14;
+    u8 pad18[4];
+    s16 unk_1C;
+} TkWaku;
+static void tk_eff_waku(TkWaku *arg0);
+static void tk_eff_waku(TkWaku *arg0) {
+    TkWakuSub *temp_a2 = arg0->unk_14;
+    switch (arg0->unk_04) {
+    case 0:
+        arg0->unk_04 += 1;
+        arg0->unk_02 = 1;
+        arg0->unk_1C = temp_a2->unk_0D;
+    case 1:
+        if (arg0->unk_1C != temp_a2->unk_0D) {
+            arg0->unk_1C = temp_a2->unk_0D;
+            switch (temp_a2->unk_0D) {
+            case 0:
+                tk_eff_change(arg0, 4);
+                return;
+            case 1:
+                tk_eff_change(arg0, 6);
+                break;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff0_mv_003410A0);
 

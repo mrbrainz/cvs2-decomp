@@ -1936,7 +1936,32 @@ void pl2f_sp61(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp62);
+static void pl2f_sp6_land();
+static void pl2f_sp6_land();
+void pl2f_sp62(PLW *arg0);
+void pl2f_sp62(PLW *arg0) {
+    s16 temp_a0;
+    s16 temp_v1;
+
+    pl_rate_add(arg0);
+    temp_a0 = arg0->ground_y;
+    temp_v1 = arg0->pos_y;
+    if (temp_v1 >= temp_a0) {
+        if ((u16)temp_v1 >= (u16)(temp_a0 + 0x30)) {
+            if ((u8)arg0->unk_1E0 == (s8)((arg0->dir == 0) ? 2 : 1)) {
+                arg0->step += 1;
+                arg0->vel_y = 0;
+                arg0->acc_y = 0;
+                pl_char_set(arg0, 2, 0x29);
+                pl_trijump_sd(arg0);
+                return;
+            }
+        }
+        pl_char_move(arg0);
+        return;
+    }
+    pl2f_sp6_land(arg0);
+}
 
 void pl2f_sp63(PLW *wk);
 void pl2f_sp63(PLW *wk) {
@@ -1957,7 +1982,6 @@ void pl2f_sp63(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp64);
 
-static void pl2f_sp6_land();
 static void pl2f_lever_sub(s32 arg0, s32 arg1);
 
 void pl2f_sp65(s32 arg0) {
@@ -1979,7 +2003,6 @@ void pl2f_sp66(PLW *wk) {
     pl_char_move(wk);
 }
 
-static void pl2f_sp6_land();
 static void pl2f_sp6_land(PLW *wk) {
     wk->step = 6;
     wk->unk_157 = 0;

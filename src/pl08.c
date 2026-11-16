@@ -964,7 +964,37 @@ static void kabe_jmp_set(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0xA4) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp2);
+s32 land_pos_ck2(PLW *, M2C_UNK);
+M2C_UNK pl_jump_sub();
+M2C_UNK pl_to_sit();
+void kabe_jmp2(PLW *wk);
+void kabe_jmp2(PLW *wk) {
+    s32 var_a0;
+
+    pl_jump_sub();
+    if (wk->vel_y < 0) {
+        if (land_pos_ck((s32) wk) == 1) {
+            ef_gr_set(wk, 0, 0);
+            pl_land_sd(wk);
+            pl_to_sit(wk);
+            return;
+        }
+    }
+    if (land_pos_ck2(wk, -0x18) != 1) {
+        if (wk->vel_x < 0) {
+            var_a0 = 1;
+        } else {
+            var_a0 = 2;
+        }
+        if ((u8) wk->unk_1E0 == var_a0) {
+            wk->step += 1;
+            wk->wait_timer = 4;
+            wk->unk_1B1[1] = 1;
+            pl_char_set(wk, 2, 7);
+        }
+    }
+    pl_char_move(wk);
+}
 
 void kabe_jmp3(PLW *wk) {
 
@@ -983,9 +1013,7 @@ void kabe_jmp3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp20);
 
-s32 land_pos_ck2(PLW *, M2C_UNK);
 static void izuna_set();
-M2C_UNK pl_jump_sub();
 s32 jp_catch_check4();
 void pl08_sp21(PLW *wk);
 void pl08_sp21(PLW *wk) {
@@ -1383,7 +1411,6 @@ void pl08_sp61(PLW *wk) {
     }
 }
 
-M2C_UNK pl_to_sit();
 void pl08_sp62(PLW *wk);
 void pl08_sp62(PLW *wk) {
     s32 target;

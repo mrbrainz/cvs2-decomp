@@ -311,7 +311,40 @@ void battle_type_disp(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", GameEntrance);
+M2C_UNK Player_work_init_sys(s32);
+void GameEntrance(s8 arg0);
+void GameEntrance(s8 arg0) {
+    s32 var_s0;
+    s64 temp_a0;
+    s8 var_a0;
+
+    if (Sys->unk_033[3] != 0) {
+        var_a0 = 3;
+    } else {
+        var_a0 = arg0;
+    }
+    Sys->unk_000[0x2C] = var_a0;
+    var_s0 = 0;
+    Sys->unk_03B[0xC9] = var_a0;
+    Sys->unk_030 = 0x60;
+    do {
+        Player_work_init_sys(var_s0);
+        var_s0 += 1;
+    } while (var_s0 < 2);
+    if (Sys->unk_000[0x2C] & 1) {
+        player_work->unk_4B3[0x19] = 1;
+    }
+    if (Sys->unk_000[0x2C] & 2) {
+        player_work[1].unk_4B3[0x19] = 1;
+    }
+    player_work->unk_4B3[0x25] = 1;
+    player_work[1].unk_4B3[0x25] = 2;
+    Sys->unk_000[0] = 2;
+    Sys->unk_000[1] = Sys->unk_000[2] = Sys->unk_000[3] = Sys->unk_000[4] =
+        Sys->unk_000[5] = Sys->unk_000[6] = Sys->unk_000[7] =
+        M2C_FIELD(Sys, s16 *, 8) = M2C_FIELD(Sys, s16 *, 0xA) =
+        M2C_FIELD(Sys, s16 *, 0xC) = M2C_FIELD(Sys, s16 *, 0xE) = 0;
+}
 
 extern char anon_229_003D2880[];
 void patch_version_disp(void) {

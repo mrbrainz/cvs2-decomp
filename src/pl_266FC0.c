@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void sp_gauge_up_set(s32 arg0);
 void pl_dm_init1(PLW *wk);
 void dm_grd_init(PLW *wk);
 s32 pl_jatck_set(PLW *arg0);
@@ -4848,7 +4849,52 @@ s32 sp_gauge_up_ck(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up_set);
+M2C_UNK ef_tame_set(s32);
+extern u8 sp_gauge_tbl[];
+extern u8 sp_gauge_tbl2[];
+void sp_gauge_up_set(s32 arg0) {
+    struct { s8 p[0x1a5]; s8 v; } *fa_arg0_1A5;
+    struct { s8 p[0x1a6]; u8 v; } *fa_arg0_1A6;
+    struct { s8 p[0x1b7]; s8 v; } *fa_arg0_1B7;
+    struct { s8 p[0x1e4]; s8 v; } *fa_arg0_1E4;
+    struct { s8 p[0x248]; u8 v; } *fa_arg0_248;
+    struct { s8 p[0xa4]; u8 v; } *fa_arg0_A4;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    struct { s8 p[0x5]; s8 v; } *fa_arg0_5;
+    struct { s8 p[0x6]; s8 v; } *fa_arg0_6;
+    struct { s8 p[0x7]; s8 v; } *fa_arg0_7;
+
+    fa_arg0_7 = (void *)arg0;
+    fa_arg0_6 = (void *)arg0;
+    fa_arg0_5 = (void *)arg0;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_A4 = (void *)arg0;
+    fa_arg0_248 = (void *)arg0;
+    fa_arg0_1E4 = (void *)arg0;
+    fa_arg0_1B7 = (void *)arg0;
+    fa_arg0_1A6 = (void *)arg0;
+    fa_arg0_1A5 = (void *)arg0;
+    if (fa_arg0_1A6->v != 0) {
+        fa_arg0_1A5->v = 1;
+        fa_arg0_1A6->v = 0U;
+    }
+    fa_arg0_4->v = 1;
+    fa_arg0_5->v = 0;
+    fa_arg0_6->v = 0xB;
+    fa_arg0_7->v = 0;
+    fa_arg0_A4->v = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    fa_arg0_1B7->v = 0;
+    fa_arg0_1E4->v = 0;
+    if (M2C_FIELD(arg0, s16 *, 0x144) <= M2C_FIELD(arg0, s16 *, 0x246)) {
+        fa_arg0_248->v = *((u8 *)sp_gauge_tbl2 + fa_arg0_1E4->v);
+    } else {
+        fa_arg0_248->v = *((u8 *)sp_gauge_tbl + fa_arg0_1E4->v);
+    }
+    pl_kiai_sd(arg0);
+    pl_kiai_vc(arg0);
+    pl_char_set((PLW *) arg0, 0, 0x27);
+    ef_tame_set(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up);
 
@@ -5444,7 +5490,42 @@ block_26:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_special_set);
+void pl_special_set(PLW *arg0);
+void pl_special_set(PLW *arg0) {
+    PLW *opp;
+    s8 temp_a2;
+    u8 *temp_a1;
+
+    temp_a2 = arg0->unk_548;
+    temp_a1 = &pl_action_flag[temp_a2];
+    opp = arg0->opp;
+    *temp_a1 = 1;
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->unk_006 = 7;
+    arg0->step = 0;
+    arg0->unk_1A6 = 0;
+    arg0->unk_1FB = 0;
+    arg0->unk_190[0] = 0;
+    arg0->unk_14C = 0;
+    arg0->disp_flags = 0;
+    arg0->alpha = 1.0f;
+    arg0->unk_153 = 0;
+    arg0->unk_194 = 0;
+    arg0->atck_btn = 0;
+    arg0->unk_1B7 = 0;
+    arg0->unk_1AF = 1;
+    arg0->unk_1B1[0] = 0;
+    if (arg0->unk_1EE[6] != 0) {
+        opp->unk_183 = 0;
+        pl_all_stop(arg0);
+        pl_sd_stop(arg0);
+    }
+    if (arg0->unk_001 == 7) {
+        pl_sd_stop(arg0);
+    }
+    special_nando(arg0);
+}
 
 M2C_UNK super_nando(PLW *);
 void pl_super_set(PLW *wk);
