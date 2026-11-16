@@ -65,6 +65,24 @@
   ],
   "activities": [
    {
+    "id": "R179",
+    "order": 66,
+    "phase": "P6",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "tools/matching.py",
+     "tools/automatch.py"
+    ],
+    "title": "Integrate matched game functions with switch tables",
+    "description": "The queue has a provisional MATCH for dialing/internet_to_modem, but integration refuses it because its C replacement emits a switch table whose assembly data must migrate. Design a dedicated coordinator path that moves the table through config/c_data.txt and regenerated build inputs, preserves rollback on every failure, and rechecks previously rejected switch-table MATCHes. Do not bypass the full executable and coverage gates or commit disc-derived assembly/data.",
+    "done_when": "The modem candidate and any other eligible switch-table matches integrate with byte-identical ninja, coverage --check, path-limited commits, and a tested rollback path; remaining failures retain explicit evidence.",
+    "note": "2026-11-16 Terra swarm: dialing/internet_to_modem scored MATCH after correcting flag and call ordering; match_queue_integrate.py refused migration before changing source. Candidate and integration failure are retained in matching.db."
+   },
+   {
     "id": "R79",
     "order": 67,
     "phase": "P6",
