@@ -29,7 +29,76 @@ void EndingMainMove(void) {
     ending_main_jmp__38[Sys->unk_000[3]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_init);
+static void to_staff_init();
+void draw_dm23();
+extern s8 CS_Option_Work[];
+extern s8 ending_window;
+extern s32 ending_mes_no;
+void ending_init(void);
+void ending_init(void) {
+    s8 temp_v1;
+
+    if (LoadBusyCheck() == 0) {
+        if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+            Sys->unk_000[3] = 2;
+            Sys->unk_03B[0xCE] = 0;
+            to_staff_init();
+            if (CS_Option_Work[0x4E] == 0) {
+                M2C_FIELD(Sys, s8 *, 0x176) = (s8) (M2C_FIELD(Sys, s8 *, 0x176) | 8);
+            }
+            return;
+        }
+            Sys->unk_000[3] += 1;
+            Sys->unk_000[7] = 0;
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[5] = 0;
+            Sys->unk_000[4] = 0;
+            M2C_FIELD(Sys, s16 *, 0x16) = 0;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            M2C_FIELD(Sys, s16 *, 0x12) = 0;
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+            Sys->unk_000[0x2E] = 1;
+            Sys->unk_03B[0xD7] = 1;
+            Palette_Init();
+            Texture_Init();
+            Work_init_all();
+            LoadReqKill();
+            camera_init(0);
+            bg_set(0);
+            fog_init(0);
+            light_set(0);
+            M2C_FIELD(Sys, s16 *, 0x16) = (s16) ((s8) Sys->unk_03B[0xCE] % 5);
+            temp_v1 = Sys->unk_03B[0xCE];
+            switch (temp_v1) {
+            case 4:
+                load(0x1D);
+                M2C_FIELD(Sys, s16 *, 0x16) = 4;
+                sdDemoVoiceLoadN(3);
+                break;
+            case 3:
+                load(0x1E);
+                M2C_FIELD(Sys, s16 *, 0x16) = 3;
+                sdDemoVoiceLoadN(2);
+                break;
+            }
+            nfInit(0);
+            load_demo_message();
+            ending_window = 0;
+            Work_move(5);
+            Work_move(3);
+            Work_move(6);
+            GameTransSet((s32 *) draw_dm23);
+            ending_timer = 0;
+            ending_vol = 0;
+            ending_vol_d = 0;
+            ending_code = 0;
+            ending_mes_no = -1;
+    }
+}
 
 extern void (*ending_move_jp__60[])();
 void ending_move();
@@ -37,7 +106,6 @@ void ending_move(void) {
     ending_move_jp__60[M2C_FIELD(Sys, s16 *, 0x16)]();
 }
 
-static void to_staff_init();
 void ending_cut_sub(void);
 s32 Dm20_01_set();
 s32 Dm21_set();
