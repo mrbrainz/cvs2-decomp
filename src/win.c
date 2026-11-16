@@ -58,7 +58,76 @@ void WinDemo(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/win", win_demo00);
 
-INCLUDE_ASM("asm/nonmatchings/win", win_demo01);
+M2C_UNK GameTransSet(M2C_UNK *);
+M2C_UNK Work_move(M2C_UNK);
+extern u8 draw_dm00[];
+s32 Clear_demo_cut();
+M2C_UNK match_IO_get();
+s32 match_IO_read();
+void win_demo01(PLW *wk);
+void win_demo01(PLW *wk) {
+    PLW *var_a0;
+    s32 temp_v0;
+    s8 temp_a0;
+    s8 temp_v1;
+
+    temp_a0 = Sys->unk_03B[0xB];
+    if (temp_a0 == 5) {
+        temp_v0 = match_IO_read();
+        switch (temp_v0) {
+        case 1:
+            match_IO_get();
+            break;
+        case 0:
+            GameTransSet((s32 *) draw_dm00);
+            return;
+        case -1:
+            ret_lobby_init(0);
+            return;
+        }
+    }
+    if (Sys->unk_032 == 0) {
+            M2C_FIELD(Sys, s16 *, 0xE) = (s16) (M2C_FIELD(Sys, s16 *, 0xE) + 1);
+            if (Sys->unk_03B[0xE3] != 0) {
+                Sys->unk_000[0x2E] = 1;
+            }
+            if ((Sys->unk_03B[0xC8] == 0) || (Sys->unk_033[3] != 0)) {
+                Sys->unk_000[0x2E] = 1;
+                Sys->unk_03B[0xD7] = 1;
+            } else {
+                Sys->unk_000[0x2E] = 0;
+            }
+            if (screen_fade_ck() == 0) {
+                if ((Sys->unk_03B[0xB] != 5) && (Clear_demo_cut() != 0)) {
+                    M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
+                }
+                if (M2C_FIELD(Sys, s16 *, 0xE) == 0x78) {
+                    Sys->unk_000[4] += 1;
+                    M2C_FIELD(Sys, s16 *, 0x10) = 0x384;
+                    if ((M2C_FIELD(Sys, s8 *, 0x17F) == 0) && (Sys->unk_03B[0xC8] != 0) && (Sys->unk_033[3] == 0)) {
+                        Sys->unk_000[0x2E] = 0;
+                    }
+                    if (Sys->unk_03B[0xE3] != 0) {
+                        if (Sys->unk_03B[0xC8] == 1) {
+                            var_a0 = player_work;
+                        } else {
+                            var_a0 = &player_work[1];
+                        }
+                        temp_v1 = var_a0->unk_54B[0];
+                        if (!(temp_v1 & 1) && (var_a0->unk_518[2] == 0)) {
+                            var_a0->unk_54B[0] = temp_v1 | 1;
+                            Sys->unk_000[4] = 5;
+                            Sys->unk_000[0x2E] = 1;
+                            Sys->unk_033[0] = 0;
+                            Sys->unk_032 = 0;
+                        }
+                    }
+                }
+            }
+        Work_move(5);
+        GameTransSet((s32 *) draw_dm00);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/win", win_demo02);
 
@@ -112,8 +181,6 @@ void win_demo04(PLW *wk) {
 }
 
 M2C_UNK CpuHereMain();
-M2C_UNK GameTransSet(M2C_UNK *);
-M2C_UNK Work_move(M2C_UNK);
 extern u8 draw_dm00[];
 void win_demo05();
 void win_demo05(PLW *wk) {

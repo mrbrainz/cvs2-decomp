@@ -245,4 +245,20 @@ static void Check_AttoMark(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", nwInit_UserProfile);
+s32 sprintf(void *, const char *, ...);
+extern u8 anon_185_003DF3D0[];
+extern M2C_UNK tmp_age;
+s32 nwInit_UserProfile(void);
+s32 nwInit_UserProfile(void) {
+    memset((s32) user_prof, 0, 0x80);
+    memset((s32) (user_prof + 0x80), 0, 0x80);
+    memset((s32) (user_prof + 0x100), 0, 0x80);
+    memset((s32) (user_prof + 0x180), 0, 0x40);
+    memset((s32) (user_prof + 0x1C0), 0, 0x40);
+    memset((s32) (user_prof + 0x200), 0, 0xA);
+    memset((s32) (user_prof + 0x20A), 0, 0x80);
+    memset((s32) &tmp_age, 0, 4);
+    user_prof[0x28A] = 0;
+    user_prof[0x28B] = 0;
+    return sprintf(&tmp_age, (const char *)anon_185_003DF3D0, (s8)user_prof[0x28A]);
+}

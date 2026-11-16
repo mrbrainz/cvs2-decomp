@@ -37,7 +37,28 @@ s32 can_handaku(s32 arg0) {
     return (rmtype[(u8)sp2C] & 0xF) == 0xB;
 }
 
-INCLUDE_ASM("asm/nonmatchings/can", srch_ucode);
+typedef struct {
+    u16 code;
+    u8 val;
+    u8 pad;
+} BToU;
+extern BToU btoudata[];
+extern BToU D_003BC614[];
+u8 srch_ucode(s32 arg0);
+u8 srch_ucode(s32 arg0) {
+    BToU *p = btoudata;
+    s32 code = arg0 & 0xFFFF;
+
+    do {
+        if (p->code == code) {
+            return p->val;
+        } else if (p->code > code) {
+            break;
+        }
+        p++;
+    } while (p < D_003BC614);
+    return 0;
+}
 
 extern u8 bitpool[];
 extern u8 power[8];
