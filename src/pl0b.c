@@ -53,7 +53,35 @@ void pl0b_win3(PLW *wk) {
     win3_jp__65[wk->unk_1D9]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", win_0000);
+void win_0000(PLW *arg0);
+void win_0000(PLW *arg0) {
+    s16 temp_v1_2;
+
+    switch (M2C_FIELD(arg0->unk_3C0, u8 *, 6)) {
+    case 0:
+        M2C_FIELD(arg0->unk_3C0, u8 *, 6) += 1;
+        arg0->timer = 0x1E;
+        pl_char_set(arg0, 0, 0x2C);
+        break;
+    case 1:
+        if ((s8) arg0->frm_flags < 0) {
+            if (Rnd() & 1) {
+                pl_char_set(arg0, 0, 0x58);
+            } else {
+                pl_char_set(arg0, 0, 0x59);
+            }
+        } else {
+            pl_char_move(arg0);
+        }
+        temp_v1_2 = arg0->timer;
+        if (temp_v1_2 == 0) {
+            score_wait_set(arg0);
+            break;
+        }
+        arg0->timer = temp_v1_2 - 1;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", win_1000);
 

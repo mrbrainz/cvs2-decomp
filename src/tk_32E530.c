@@ -115,7 +115,29 @@ void re_rank_set(s64 arg0) {
     M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", vs_char_set);
+extern s8 Play_Junle;
+void tk_plate_re();
+void vs_char_set(void);
+void vs_char_set(void) {
+    void *temp_v0;
+    void *temp_v0_2;
+
+    net_char_load(2);
+    tk_bg_set();
+    tk_eff_set(2, (s16) (Play_Junle + 4), (s32 *) tk_eff_dummy);
+    tk_eff_set(2, 0xC, (s32 *) tk_eff_dummy);
+    temp_v0 = (void *) (tk_eff_set(2, 0, (s32 *) tk_plate_re));
+    M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
+    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+    M2C_FIELD(temp_v0, s8 *, 2) = 0;
+    temp_v0_2 = (void *) (tk_eff_set(2, 0, (s32 *) tk_plate_re));
+    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = 1;
+    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+    M2C_FIELD(temp_v0_2, s8 *, 2) = 0;
+    vs_rank_set(0);
+    vs_rank_set(1);
+    tk_eff_set(2, 0xB, (s32 *) tk_side_vs);
+}
 
 extern f32 re_WinLose_pos_tbl[][2];
 static void tk_WinLose_re(PLW *wk);

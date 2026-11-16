@@ -1216,7 +1216,27 @@ void pl0a_sp07(PLW *wk) {
     pl0a_sp07_tbl__776[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp070);
+void pl0a_sp070(PLW *wk);
+void pl0a_sp070(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, 0x15);
+    wk->unk_3CA[0] = 0;
+    wk->unk_3CA[2] = 0;
+    if (wk->unk_549 != 0) {
+        switch (M2C_FIELD(wk, u16 *, 0x49A) & 0xF) {
+        case 1:
+            wk->timer = 0xA;
+            break;
+        case 2:
+            wk->timer = 0x18;
+            break;
+        default:
+            wk->timer = 0xFF;
+            break;
+        }
+    }
+}
 
 void pl0a_sp071(PLW *wk);
 void pl0a_sp071(PLW *wk) {

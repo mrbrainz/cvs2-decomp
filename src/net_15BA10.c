@@ -178,7 +178,42 @@ void net_menu_mv03(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv04);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv05);
+typedef struct {
+    s8 pad0[2];
+    s8 unk_02;
+    s8 pad3;
+    s8 unk_04;
+    s8 pad5[0xF];
+    s8 *unk_14;
+    s8 pad18[4];
+    s16 unk_1C;
+    s8 pad1E[2];
+    s8 unk_20;
+    s8 pad21[0xB];
+    u8 *unk_2C;
+    s8 pad30[0x58];
+    s16 unk_88;
+} NetMenu05Wk;
+void net_menu_mv05(void *arg0);
+void net_menu_mv05(void *arg0) {
+    NetMenu05Wk *wk = arg0;
+    s8 *temp_a3;
+    s8 temp_a2;
+
+    temp_a3 = wk->unk_14;
+    if (wk->unk_04 == 0) {
+        wk->unk_02 = 1;
+        wk->unk_04 = (s8) (wk->unk_04 + 1);
+        wk->unk_1C = (s16) *temp_a3;
+        wk->unk_88 = (s16) (((wk->unk_20 << 1) + 0x1E) + *temp_a3);
+        wk->unk_2C = (u8 *) (model_work + 0x40);
+    }
+    temp_a2 = *temp_a3;
+    if (wk->unk_1C != temp_a2) {
+        wk->unk_88 = (s16) (((wk->unk_20 << 1) + 0x1E) + temp_a2);
+        wk->unk_2C = (u8 *) (model_work + 0x40);
+    }
+}
 
 static void menu_model_set(void) {
     s32 i;

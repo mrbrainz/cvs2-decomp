@@ -571,7 +571,41 @@ void hs_timer_set(PLW *atk, PLW *def) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", no_guard_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_calc_die);
+void dm_set_h_back(PLW *wk);
+void slow_time_set();
+extern void (*dm_set_die_jmp__612[])();
+void dm_calc_die(PLW *arg0);
+void dm_calc_die(PLW *arg0) {
+    ATKBOX *temp_s0;
+    s8 temp_a1;
+    s8 temp_v1;
+
+    temp_s0 = arg0->hit_atk;
+    Vib_req((s32) arg0->unk_548, 5);
+    if ((arg0->unk_157 == 0) && ((*(u8 *)&arg0->unk_18E != 0) || (temp_s0->dm_kind == 0x21) || (temp_s0->dm_kind == 0x22))) {
+        arg0->unk_1B7 = 0;
+        arg0->unk_1D2 = 1;
+        arg0->unk_140 = 1;
+        arg0->unk_187 = 0x22;
+        dm_set_h_back(arg0);
+        pl_die2_sd(arg0);
+        temp_a1 = temp_s0->unk_1D[0];
+        if (temp_a1 != 0) {
+            slow_time_set(arg0, temp_a1);
+        }
+        return;
+    }
+    arg0->unk_1D2 = 1;
+    arg0->unk_190[2] = 1;
+    arg0->unk_1A1 = 0;
+    arg0->unk_187 = temp_s0->dm_kind;
+    temp_a1 = temp_s0->unk_1D[0];
+    if (temp_a1 != 0) {
+        slow_time_set(arg0, temp_a1);
+    }
+    dm_set_die_jmp__612[temp_s0->dm_kind](arg0);
+    pl_die1_sd(arg0);
+}
 
 void dm_set_nml(PLW *wk) {
     ATKBOX *ab = wk->hit_atk;
@@ -871,7 +905,6 @@ void dm_set_land(PLW *wk) {
     dm_set_h_back(wk);
 }
 
-void dm_set_h_back(PLW *wk);
 void dm_set_sit0(PLW *wk);
 void dm_set_sit1(PLW *wk);
 void dm_set_sit2(PLW *wk);

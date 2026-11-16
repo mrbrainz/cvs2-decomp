@@ -53,6 +53,33 @@ INCLUDE_ASM("asm/nonmatchings/set04", set04_type03);
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_type04);
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_type07);
+void set04_type07(void *arg0);
+void set04_type07(void *arg0) {
+    s16 temp_v1;
+    s8 temp_a1;
+    s8 *p = (s8 *)arg0;
+
+    temp_a1 = p[5];
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        *(s16 *)(p + 0x1E) = 0x10;
+        p[2] = 0;
+        p[5] = (s8) (p[5] + 1);
+        /* fallthrough */
+    case 1:
+        *(s16 *)(p + 0x1C) = 0;
+        temp_v1 = *(s16 *)(p + 0x1E) - 1;
+        *(s16 *)(p + 0x1E) = temp_v1;
+        if ((s16) temp_v1 < 0) {
+            p[5] = (s8) (p[5] + 1);
+            p[2] = 1;
+        case 2:
+            if (*(s16 *)(p + 0x1C) > set04_time_tbl[p[0x20]]) {
+                p[4] = 2;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_type08);

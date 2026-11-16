@@ -396,7 +396,16 @@ void pl2f_appear3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", vs2a_appear0);
+void vs2a_appear0(PLW *wk);
+void vs2a_appear0(PLW *wk) {
+    wk->step += 1;
+    wk->pos_x += (wk->unk_548 == 0) ? 0x164 : -0x164;
+    wk->pos_y = wk->ground_y + 0x40;
+    pl_char_set(wk, 0, 0x50);
+    wk->unk_1B1[1] = 1;
+    wk->unk_1B1[0] = 1;
+    wk->timer = 0x30;
+}
 
 void vs2a_appear1();
 void vs2a_appear1(PLW *wk) {
