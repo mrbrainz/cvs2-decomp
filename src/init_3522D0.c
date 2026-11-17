@@ -808,4 +808,37 @@ done:
     return var_s0 + setkbuflen(M2C_FIELD(arg0, s32 *, 0xC));
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_record);
+typedef struct {
+    void *unk_00;
+    s16 unk_04;
+    u8 unk_06;
+    u8 unk_07;
+    u8 unk_08;
+    u8 pad9[3];
+    s32 unk_0C;
+} RecordInfo;
+M2C_UNK setkbuf(s32, void *);
+void set_record(u8 *arg0, s32 arg1, RecordInfo *arg2, s8 arg3);
+void set_record(u8 *arg0, s32 arg1, RecordInfo *arg2, s8 arg3) {
+    s32 var_v0;
+    u8 temp_v1;
+
+    arg0[0] = (s8)(arg1 % 256);
+    var_v0 = arg1 >> 8;
+    if (arg1 < 0) {
+        var_v0 = (arg1 + 0xFF) >> 8;
+    }
+    arg0[1] = (s8)var_v0;
+    arg0[2] = (s8)arg2->unk_04;
+    arg0 += 3;
+    strncpy((char *)arg0, (char *)arg2->unk_00, arg2->unk_04);
+    arg0 += arg2->unk_04;
+    arg0[0] = arg2->unk_07;
+    arg0[1] = arg3;
+    temp_v1 = arg2->unk_08;
+    arg0 += 2;
+    if ((temp_v1 != 0) || (arg2->unk_07 >= 0x2D)) {
+        *arg0++ = temp_v1;
+    }
+    setkbuf(arg2->unk_0C, arg0);
+}
