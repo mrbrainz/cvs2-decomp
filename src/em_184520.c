@@ -881,7 +881,37 @@ void read16(PLW *wk) {
     wk->unk_49C[5] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read17);
+void read17(PLW *wk);
+void read17(PLW *wk) {
+    s16 d;
+
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_4AA = a0_read(2);
+    a0_work_calc(2);
+    d = wk->unk_49A - wk->unk_202;
+    if (d < 0) {
+        d = -d;
+    }
+    d += 3;
+    if (d < 6) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_3D7[0xBB] = 1;
+    wk->unk_3D7[0xBC] = 7;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 2;
+    wk->step = 0;
+    if (wk->unk_202 > (u16)wk->unk_49A) {
+        wk->unk_022 = 0;
+        wk->unk_49C[5] = 0;
+        return;
+    }
+    wk->unk_022 = 1;
+    wk->unk_49C[5] = 1;
+}
 
 M2C_UNK pl_escape_set();
 void read18();
