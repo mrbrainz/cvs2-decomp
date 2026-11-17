@@ -156,7 +156,55 @@ s32 screen_lr_ck(PLW *arg0)
   return (sw3 + scroll_work[0x1b]) >= (px - ((s16) (*((u8 *) (&arg0->unk_0A8[3])))));
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Meltw);
+void Meltw(u16 *arg0, u16 *arg1);
+void Meltw(u16 *arg0, u16 *arg1) {
+    s64 flags;
+    s64 mask = 0;
+    u64 v1;
+    u64 cnt;
+    u16 *src = arg0;
+    u16 *dst = arg1;
+    u16 *back;
+
+    for (;;) {
+        if (mask == 0) {
+            flags = (s16) *src;
+            mask = 0x8000;
+            src++;
+        }
+        v1 = flags & mask;
+
+        if (v1 != 0) {
+            v1 = *src++;
+            cnt = v1 >> 11;
+            if (cnt != 0) {
+                v1 &= 0x7FF;
+            } else {
+                cnt = *src++;
+            }
+
+            if (v1 == 0) {
+                if (cnt == 0) {
+                    return;
+                }
+                do {
+                    *dst++ = 0;
+                    cnt--;
+                } while (cnt != 0);
+            } else {
+                back = dst - (s32)v1;
+                do {
+                    *dst++ = *back++;
+                    cnt--;
+                } while (cnt != 0);
+            }
+        } else {
+            *dst++ = *src++;
+        }
+
+        mask >>= 1;
+    }
+}
 
 extern u32 replay_ply_ptr[2];
 extern u32 replay_rec_ptr[2];
