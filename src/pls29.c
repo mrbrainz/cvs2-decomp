@@ -597,7 +597,32 @@ void type05_move_0028C3C0(PLW *wk) {
     type05_jmp_tbl__265[wk->unk_004](wk, temp_a1, temp_a2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type05_int_0028C440);
+void type05_int_0028C440(PLW *wk);
+void type05_int_0028C440(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls29_char_set((s32) wk, 0xA);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)&wk->alpha = *(V4f *)&temp_s0->alpha;
+    *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if ((u8) wk->unk_021 == 0) {
+        wk->pos_x += (temp_s0->dir == 0) ? -0x10 : 0x10;
+        wk->dir = temp_s0->dir;
+    } else {
+        wk->pos_x += (temp_s0->dir == 0) ? -0x20 : 0x20;
+        wk->dir = temp_s0->dir ^ 1;
+    }
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void type05_mov_0028C580();
 void type05_mov_0028C580(PLW *wk) {
