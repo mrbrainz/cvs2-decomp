@@ -35,7 +35,38 @@ void pl2e_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_win2);
+void pl2e_win2(PLW *wk);
+void pl2e_win2(PLW *wk) {
+    s8 *p = (s8 *)((u8 *)wk + 0x3C0);
+    PLW *opp = wk->opp;
+    s32 var_a3;
+
+    wk->step += 1;
+    var_a3 = Sys->unk_03B[0xD9];
+    if (var_a3 == 0) {
+        if (Sys->unk_03B[0xB] != 1) {
+            if (Sys->unk_03B[0x13] == 1) {
+                if (wk->unk_518[0x24] == Sys->unk_126[4]) {
+                    var_a3 = 1;
+                    goto block_7;
+                }
+            } else if (opp->unk_518[0x16] == p[7]) {
+                var_a3 = 1;
+                goto block_7;
+            }
+        } else {
+            var_a3 = 1;
+block_7:;
+        }
+    }
+    if (var_a3 != 0) {
+        wk->timer = 0;
+        pl_char_set(wk, 0, 0x2C);
+        return;
+    }
+    wk->timer = 0x6C;
+    pl_char_set(wk, 0, 0x2F);
+}
 
 void pl2e_win3();
 void pl2e_win3(PLW *wk) {
