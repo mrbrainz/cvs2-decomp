@@ -161,7 +161,40 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_message_mv);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_manager_mv);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", fight_appear);
+extern s8 TASK_ACT_FLAG;
+extern u8 manager_message_flag;
+extern s32 VS_SEARCH_FLAG;
+extern s16 ROOM_EXIT_FLAG;
+extern s8 dialog_flag;
+void tk_herecome_mv();
+void tk_manager_mv();
+void tk_message_mv();
+s32 fight_appear(void);
+s32 fight_appear(void) {
+    s32 temp_v0;
+
+    memset((s32) (void *)dcon_free_w, 0, 0x20);
+    Dcon_Work_Init();
+    tk_bg_set();
+    net_time_disp();
+    temp_v0 = screen_init();
+    TASK_ACT_FLAG = 0;
+    ROOM_EXIT_FLAG = 0;
+    dialog_act = 0;
+    kbd_act_flag = 0;
+    dialog_flag = -1;
+    if (manager_message_flag != 0) {
+        return (s32)tk_eff_set(1, 0x25, (void *)tk_manager_mv);
+    }
+    switch (VS_SEARCH_FLAG) {
+    case 1:
+        return (s32)tk_eff_set(1, 0x14, (void *)tk_herecome_mv);
+    case 2:
+        return (s32)tk_eff_set(1, 0x40, (void *)tk_message_mv);
+    default:
+        return temp_v0;
+    }
+}
 
 extern u8 dcon_free_w[];
 u8 herecome_open(void);
