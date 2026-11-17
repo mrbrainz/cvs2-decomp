@@ -81,7 +81,25 @@ void Game_demo_cut(void) {
     demo_cut_sub(0x8770);
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Clear_demo_cut);
+s32 Clear_demo_cut(void);
+s32 Clear_demo_cut(void) {
+    s32 var_v0;
+    s8 temp_a0;
+
+    var_v0 = 0;
+    if (Sys->unk_03B[0xC8] != 0) {
+        Game_demo_cut();
+        return;
+    }
+    temp_a0 = Sys->unk_000[0x2C];
+    if ((temp_a0 & 1) && (M2C_FIELD(*(&player_work[0].lever_src - 1), u16 *, 4) & 0x8770)) {
+        var_v0 = 1;
+    }
+    if ((temp_a0 & 2) && (M2C_FIELD(*(&player_work[1].lever_src - 1), u16 *, 4) & 0x8770)) {
+        var_v0 = 1;
+    }
+    return var_v0;
+}
 
 static s32 demo_cut_sub(s32 arg0) {
     s32 var_v0 = 0;
