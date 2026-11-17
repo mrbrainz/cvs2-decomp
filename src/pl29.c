@@ -603,12 +603,12 @@ static s32 cmd_reppu_ck_0024C5F0(s32 arg0);
 static s32 cmd_sinku_ck(s32 arg0);
 static s32 cmd_sp_rage_ck(PLW *arg0);
 static s32 cmd_sp_rave_ck(s32 arg0);
-s32 cmd_sp_rave_ck2(s32);
+static s32 cmd_sp_rave_ck2(PLW *wk);
 static s32 cmd_sp_shine_ck(s32 arg0);
 static s32 cmd_tackle_ck(s32 arg0);
 void pl29_special_ck();
 void pl29_special_ck(s32 arg0) {
-    if ((cmd_sp_rage_ck((PLW *) arg0) == 0) && (cmd_sp_shine_ck(arg0) == 0) && (cmd_sp_rave_ck(arg0) == 0) && (cmd_sp_rave_ck2(arg0) == 0) && (cmd_sinku_ck(arg0) == 0) && (cmd_tackle_ck(arg0) == 0) && (cmd_rage_ck(arg0) == 0) && (cmd_reppu_ck_0024C5F0(arg0) == 0) && (cmd_hard_ck(arg0) == 0) && (cmd_crack_ck(arg0) == 0) && (cmd_provoke_ck_0024C920(arg0) == 0)) {
+    if ((cmd_sp_rage_ck((PLW *) arg0) == 0) && (cmd_sp_shine_ck(arg0) == 0) && (cmd_sp_rave_ck(arg0) == 0) && (cmd_sp_rave_ck2((PLW *) arg0) == 0) && (cmd_sinku_ck(arg0) == 0) && (cmd_tackle_ck(arg0) == 0) && (cmd_rage_ck(arg0) == 0) && (cmd_reppu_ck_0024C5F0(arg0) == 0) && (cmd_hard_ck(arg0) == 0) && (cmd_crack_ck(arg0) == 0) && (cmd_provoke_ck_0024C920(arg0) == 0)) {
         cmd_gc29_ck(arg0);
     }
 }
@@ -675,7 +675,35 @@ static s32 cmd_sp_rave_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", cmd_sp_rave_ck2);
+extern u16 rave_sw_tbl[];
+static s32 cmd_sp_rave_ck2(PLW *wk) {
+    u16 temp_a2;
+    u8 *temp_a3;
+    void *temp_a1;
+
+    temp_a1 = (u8 *)wk + 0x308;
+    temp_a3 = wk->unk_3C0;
+    if ((wk->unk_004 != 1) || (wk->unk_005 != 0) || (wk->unk_006 != 8) || (*(u16 *)&wk->unk_200 != 8)) {
+        return 0;
+    }
+    if (wk->frm_02 != 0) {
+        temp_a2 = rave_sw_tbl[temp_a3[3]];
+        if (temp_a2 != 0) {
+            if (wk->lever_trg == temp_a2) {
+                temp_a3[4] = 1;
+                return 1;
+            }
+        } else if ((cmd_214p_check(wk, temp_a1) == 1) && (hp_sp_ck_0024C540(wk) != 0)) {
+            pl_super_set(wk);
+            *(u16 *)&wk->unk_200 = 9U;
+            wk->dir = wk->opp_dir;
+            wk->unk_1AF = 1;
+            wk->unk_142 = 2;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 lk_sp_ck_0024C520(void *arg0) {
     return !(M2C_FIELD(arg0, u16 *, 0x4FE) & 0x10) ? 0 : 1;
