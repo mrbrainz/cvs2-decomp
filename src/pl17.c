@@ -572,13 +572,13 @@ static s32 com_sp_kaesi_ck(s32 arg0);
 static s32 com_sp_provoke_ck(s32);
 static s32 com_sp_sabaki_ck(s32 arg0);
 static s32 com_sp_sado_ck(s32 arg0);
-s32 com_sp_snake_ck(s32);
+static s32 com_sp_snake_ck(PLW *wk);
 static s32 com_sp_suna_ck(s32 arg0);
 static s32 com_sp_u_drill_ck(PLW *arg0);
 static s32 com_sp_yaki_ck(s32 arg0);
 void pl17_special_ck();
 void pl17_special_ck(s32 arg0) {
-    if ((com_sp_u_drill_ck((PLW *) arg0) == 0) && (com_sp_guillotine_ck(arg0) == 0) && (com_sp_bomb_ck(arg0) == 0) && (com_sp_yaki_ck(arg0) == 0) && (com_sp_sabaki_ck(arg0) == 0) && (com_sp_sado_ck(arg0) == 0) && (com_sp_suna_ck(arg0) == 0) && (com_sp_kaesi_ck(arg0) == 0) && (com_sp_snake_ck(arg0) == 0) && (com_sp_provoke_ck(arg0) == 0)) {
+    if ((com_sp_u_drill_ck((PLW *) arg0) == 0) && (com_sp_guillotine_ck(arg0) == 0) && (com_sp_bomb_ck(arg0) == 0) && (com_sp_yaki_ck(arg0) == 0) && (com_sp_sabaki_ck(arg0) == 0) && (com_sp_sado_ck(arg0) == 0) && (com_sp_suna_ck(arg0) == 0) && (com_sp_kaesi_ck(arg0) == 0) && (com_sp_snake_ck((PLW *) arg0) == 0) && (com_sp_provoke_ck(arg0) == 0)) {
         cmd_gc17_ck(arg0);
     }
 }
@@ -687,7 +687,31 @@ static s32 com_sp_suna_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", com_sp_snake_ck);
+static s32 com_sp_snake_ck(PLW *wk) {
+    u8 *temp_s0;
+    s32 temp_s1;
+
+    temp_s1 = (s32)wk + 0x2C0;
+    temp_s0 = wk->unk_3C0;
+    if (cmd_214p_check(wk, temp_s1) == 1) {
+        if (pl_sp_ok_ck(wk) == 1) {
+            pl_special_set(wk);
+            wk->unk_200 = 0U;
+            wk->dir = wk->opp_dir;
+            wk->unk_1AF = 1;
+            pl_sp_punch(wk, temp_s1);
+            return 1;
+        }
+        if ((wk->unk_004 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 7) && (*(u16 *)&wk->unk_200 == 4)) {
+            u8 temp_s1_2 = wk->unk_142;
+            pl_sp_punch(wk, temp_s1);
+            temp_s0[2] = 1;
+            temp_s0[3] = wk->unk_142;
+            wk->unk_142 = temp_s1_2;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 static s32 com_sp_provoke_ck(s32 arg0) {
