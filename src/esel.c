@@ -390,7 +390,33 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov11);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov12);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13);
+extern void (*esel_work_mov13_jmp__2178[])();
+void esel_work_mov13(void *arg0);
+void esel_work_mov13(void *arg0) {
+    s32 var_v0;
+    s8 temp_a1;
+    s8 temp_a2;
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
+    var_v0 = temp_v1 >> 4;
+    if (temp_v1 < 0) {
+        var_v0 = (temp_v1 + 0xF) >> 4;
+    }
+    temp_a2 = (s8)var_v0;
+    temp_a1 = (s8)(temp_v1 % 16);
+    if (SelectWork.v_u8[0x1f] != 3) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        esel_work_die();
+        return;
+    }
+    if (player_work[temp_a1].vel_y != 4) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    } else {
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+    }
+    esel_work_mov13_jmp__2178[temp_a2](arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13_00);
 
