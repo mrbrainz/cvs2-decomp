@@ -386,7 +386,7 @@ static void mc_card_move(void *arg0) {
 }
 
 s32 op_dead_check();
-M2C_UNK vm_col_set(void *);
+static s32 vm_col_set(void *arg0);
 
 void mc_card_move_0000(void *arg0) {
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
@@ -417,7 +417,29 @@ void mc_card_move_0000(void *arg0) {
 typedef struct { f32 a,b,c,d; } MCColor;
 extern MCColor op_argb_tbl[];
 
-INCLUDE_ASM("asm/nonmatchings/mc", vm_col_set);
+static s32 vm_col_set(void *arg0) {
+    u8 temp_v1;
+    s8 var_v0_2;
+    s32 var_v0;
+
+    temp_v1 = M2C_FIELD(arg0, u8 *, 0x21);
+    if (temp_v1 == 0xFF) {
+        return 0;
+    }
+    if (mc_ng_f != 0) {
+        var_v0_2 = 0x63;
+    } else {
+        var_v0_2 = mc_w[1];
+    }
+    if (temp_v1 == (s8) var_v0_2) {
+        *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[0];
+        var_v0 = 1;
+    } else {
+        *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+        var_v0 = 0;
+    }
+    return var_v0;
+}
 
 s32 op_dead_check();
 void mc_card_move_0001();
