@@ -500,7 +500,7 @@ loop_1:
 
 struct stage_v3 { f32 x,y,z; };
 extern u8 model_work[];
-M2C_UNK st05_01_pull_sub3(M2C_UNK, void *);
+static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1);
 extern u8 st05_01_pull_tbl2[];
 static void st05_01_pull_sub2(s32 arg0);
 static void st05_01_pull_sub2(s32 arg0) {
@@ -522,7 +522,44 @@ static void st05_01_pull_sub2(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub3);
+struct sub3_v4 { f32 a, r, g, b; };
+extern struct { struct stage_v3 a, b, c, d; } st05_01_pull_tbl3[];
+extern u8 st05_argb_tbl[];
+static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1) {
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    s8 s0;
+
+    temp_v0 = (PLW *)Pull_work((s32)arg1, 7, 2);
+    if (temp_v0 != 0) {
+        s0 = arg0;
+        temp_v0->move = (void (*)(PLW *))stage_wk_move;
+        temp_v0->vel_x = s0 + 0xD;
+        temp_v0->unk_088 = (s16)temp_v0->vel_x;
+        temp_v0->unk_02C = model_work;
+        temp_v0->timer = 0;
+        temp_v0->disp_flags = 0x401;
+        temp_v0->unk_020 = 4;
+        *(struct stage_v3 *)&temp_v0->unk_030 = st05_01_pull_tbl3[s0].a;
+        *(struct stage_v3 *)&temp_v0->unk_054 = st05_01_pull_tbl3[s0].b;
+        temp_v0->owner = arg1;
+        *(struct sub3_v4 *)&temp_v0->alpha = *(struct sub3_v4 *)st05_argb_tbl;
+        temp_v0_2 = (PLW *)Pull_work((s32)arg1, 7, 2);
+        if (temp_v0_2 != 0) {
+            temp_v0_2->move = (void (*)(PLW *))stage_wk_move;
+            temp_v0_2->vel_x = s0 + 0xE;
+            temp_v0_2->unk_088 = (s16)temp_v0_2->vel_x;
+            temp_v0_2->unk_02C = model_work;
+            temp_v0_2->timer = 0;
+            temp_v0_2->disp_flags = 0x401;
+            temp_v0_2->unk_020 = 4;
+            *(struct stage_v3 *)&temp_v0_2->unk_030 = st05_01_pull_tbl3[s0].c;
+            *(struct stage_v3 *)&temp_v0_2->unk_054 = st05_01_pull_tbl3[s0].d;
+            temp_v0_2->owner = arg1;
+            *(struct sub3_v4 *)&temp_v0_2->alpha = *(struct sub3_v4 *)st05_argb_tbl;
+        }
+    }
+}
 
 struct loop4_v4 { f32 x,y,z,w; };
 extern f32 st05_01_tbl4[];
