@@ -4,7 +4,23 @@
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", nwSetMenu_LobbyTop);
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_invitaion);
+void nfSetColor(s32);
+void nfSetScale(f32, f32);
+void nfDisp(f32, f32, f32, void *);
+extern u8 invitation_tag_buffer[];
+extern f32 invitation_title[];
+static void tk_eff_invitaion(void);
+static void tk_eff_invitaion(void) {
+    s32 temp_v1;
+    f32 temp_f1;
+
+    nfSetColor(0);
+    nfSetScale(1.0f, 1.0f);
+    temp_v1 = (strlen((char *)invitation_tag_buffer) & 0xFF) * 0xC;
+    temp_f1 = (f32)(temp_v1 / 2);
+    nfDisp(invitation_title[0] - temp_f1, 327.0f, 1245.0f, invitation_tag_buffer);
+    nfDisp(invitation_title[2], invitation_title[3], 1245.0f, invitation_tag_buffer + 0x40);
+}
 
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
