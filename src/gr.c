@@ -77,7 +77,7 @@ extern void sel_item00_set(void);
 extern void replay_set00(int);
 extern int vm_left_check(void);
 static void left_check(void);
-extern void replay_set02(void);
+static void replay_set02(void);
 extern int gr_data_sel(void);
 extern int gr_decision_sub(int);
 extern int gr_load_func(void);
@@ -707,6 +707,30 @@ loop_1:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", replay_set02);
+extern f32 replay_model_pos[];
+static void replay_set02(void) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_v0;
+
+    temp_v0 = (PLW *)Pull_work(0, 5, 0);
+    if (temp_v0 != 0) {
+        temp_v0->unk_002 = 1;
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = replay_work_move;
+        temp_v0->unk_023 = 0;
+        temp_v0->unk_022 = 0;
+        temp_v0->unk_020 = 1;
+        M2C_FIELD(temp_v0, s32 *, 0x90) = 0xF;
+        temp_v0->unk_088 = M2C_FIELD(temp_v0, s32 *, 0x90);
+        temp_v0->unk_02C = model_work + 0x40;
+        *(struct pos3 *)&temp_v0->unk_030 = *(struct pos3 *)replay_model_pos;
+        temp_v0->unk_038 = -93.0f;
+        temp_v0->unk_021 = 0;
+        temp_v0->disp_flags = 1;
+        temp_v0->alpha = 1.0f;
+        temp_v0->scale_x = 0x3F800000;
+        temp_v0->scale_y = 0x3F800000;
+        temp_v0->scale_z = 0x3F800000;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_mes_disp);
