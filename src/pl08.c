@@ -232,7 +232,27 @@ void type01_app_001DA9B0(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", type02_app_001DAA30);
+void type02_app_001DAA30(PLW *wk);
+void type02_app_001DAA30(PLW *wk) {
+    s8 *base = (s8 *)wk->unk_3C0;
+    u8 *p = (u8 *)(base + 7);
+    if (wk->unk_3C7 == 0) {
+        pl_char_move(wk);
+        if (Sys->unk_13F[3] == 0) {
+            *p += 1;
+            pl_char_set(wk, 0, 0x51);
+        }
+    } else {
+        pl_char_move(wk);
+        if (wk->frm_03 != 0) {
+            wk->frm_03 = 0;
+            pls08_set(wk, 0, 0);
+        }
+        if ((s8) wk->frm_flags < 0) {
+            pl_to_normal(wk);
+        }
+    }
+}
 
 void type03_app_001DAAE0(PLW *wk);
 void type03_app_001DAAE0(PLW *wk) {
