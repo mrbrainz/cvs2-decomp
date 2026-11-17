@@ -508,10 +508,10 @@ void esel_work_mov13_02(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14_00);
-
 typedef struct { f32 x, y, z, w; } EselFad;
 extern EselFad esel_fad_tbl[];
+
+INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14_00);
 
 void esel_work_mov14_01(PLW *arg0, s32 arg1);
 void esel_work_mov14_01(PLW *arg0, s32 arg1) {
