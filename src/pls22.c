@@ -381,9 +381,39 @@ void type05_move_002868B0(PLW *wk) {
     type05_jmp_tbl__192[wk->unk_004](wk, temp_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type05_int_00286920);
-
 void type05_mov_00286A60();
+typedef struct { f32 x, y, z; } V3f_22;
+void type05_int_00286920(PLW *wk);
+void type05_int_00286920(PLW *wk) {
+    PLW *temp_s0;
+    s16 var_a2;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    pls22_init_comn(wk, temp_s0);
+    pls22_char_set(wk, 7);
+    wk->dir = temp_s0->dir;
+    if (wk->unk_020 == 5) {
+        wk->dir = temp_s0->dir;
+        var_a2 = fptosi(72.0f * temp_s0->unk_048);
+        wk->unk_024 = 4;
+        wk->unk_08B = temp_s0->unk_08B + 1;
+    } else {
+        wk->dir = temp_s0->dir ^ 1;
+        var_a2 = -fptosi(48.0f * temp_s0->unk_048);
+        wk->unk_024 = 2;
+        wk->unk_08B = temp_s0->unk_08B - 1;
+    }
+    if (temp_s0->dir == 0) {
+        var_a2 = -var_a2;
+    }
+    *(V3f_22 *)&wk->pos_fx_x = *(V3f_22 *)&temp_s0->pos_fx_x;
+    wk->pos_x += var_a2;
+    wk->timer = 0x3C;
+    wk->timer2 = -1;
+    type05_mov_00286A60(wk);
+}
+
 void type05_mov_00286A60(PLW *wk) {
     PLW *temp_s1;
     s16 temp_v1;
