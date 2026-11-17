@@ -51,10 +51,63 @@ void pshl26_00_move(PLW *wk) {
     pshl26_00_jmp_tbl__49[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_00_int);
+void pshl_tbl_set(s32, s32);
+s32 fptosi(f32);
+extern s32 pshl26_00_spd_tbl[];
+void pshl26_00_int(PLW *wk);
+void pshl26_00_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s32 temp_s2_3;
+    s32 var_v0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+    wk->unk_144 = 0;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, 0);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);
+    wk->vel_x = pshl26_00_spd_tbl[wk->unk_142];
+    wk->vel_y = 0;
+    if (temp_s0->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 - fptosi(36.0f * temp_s0->unk_048);
+    } else {
+        temp_s2_2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2_2 + fptosi(36.0f * temp_s0->unk_048);
+    }
+    temp_s2_3 = temp_s0->pos_y;
+    wk->pos_y = temp_s2_3 + fptosi(52.0f * temp_s0->unk_04C);
+    wk->disp_flags = 0;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->alpha = 1.0f;
+    wk->unk_048 = 1.0f;
+    wk->unk_04C = 1.0f;
+    wk->unk_024 = 2;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->timer = 0xB4;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 M2C_UNK shell_char_move();
-void pshl_tbl_set(s32, s32);
 void pshl26_00_mov(PLW *wk);
 void pshl26_00_mov(PLW *wk) {
     s16 temp_v1_3;
@@ -159,7 +212,6 @@ void pshl26_01_move(PLW *wk) {
     pshl26_01_jmp_tbl__110[wk->unk_004]();
 }
 
-s32 fptosi(f32);
 void pshl26_01_int(PLW *wk);
 void pshl26_01_int(PLW *wk) {
     PLW *temp_s0;
