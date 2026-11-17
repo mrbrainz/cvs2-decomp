@@ -813,7 +813,25 @@ void read14(PLW *wk) {
     M2C_FIELD(wk, s8 *, 0x4A1) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read15);
+void read15(PLW *wk);
+void read15(PLW *wk) {
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_4AA = a0_read(2);
+    a0_work_calc(2);
+    if ((s32) (u16) wk->unk_49A >= wk->unk_202) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_3D7[0xBB] = 1;
+    wk->unk_3D7[0xBC] = 5;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 2;
+    wk->step = 0;
+    wk->unk_022 = 0;
+    wk->unk_49C[5] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read16);
 
