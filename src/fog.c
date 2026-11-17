@@ -4,7 +4,21 @@
 void FontPutSysExit();
 void FontPutSys();
 
-INCLUDE_ASM("asm/nonmatchings/fog", fog_table_set);
+typedef struct { s32 unk0; s32 count; s32 unk8; s32 unkC; f32 tbl[0x81]; } FogW;
+extern FogW fog_w;
+void fog_table_set(void);
+void fog_table_set(void) {
+    s32 i;
+    u8 *p = (u8 *)&fog_w;
+
+    for (i = 0; i < fog_w.count; i++) {
+        *(f32 *)(p + 0x10) = 1.0f - (f32)i / (f32)fog_w.count;
+        p += 4;
+    }
+    for (; i < 0x81; i++) {
+        fog_w.tbl[i] = 0.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/fog", fog_enable_set);
 
