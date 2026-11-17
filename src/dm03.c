@@ -308,7 +308,20 @@ void dm03_id03(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id03_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id03_move);
+void dm03_id03_move(PLW *wk);
+void dm03_id03_move(PLW *wk) {
+    s16 *t;
+    get_seq_idx(wk, (s16 *)wk->cd);
+    dm03_pos_set(wk);
+    dm03_scl_set(wk);
+    wk->unk_002 = 1;
+    if (wk->timer == wk->timer2) {
+        t = (s16 *)wk->cd;
+        if (t[wk->unk_022 + 1] < 0) {
+            Push_work();
+        }
+    }
+}
 
 void dm03_id04();
 void dm03_id04(PLW *wk) {
@@ -474,7 +487,7 @@ void dm03_id0a(PLW *wk) {
     dm03_id0a_jmp__429[wk->unk_004]();
 }
 
-void dm03_id0a_move(s32);
+void dm03_id0a_move(void *arg0);
 void dm03_id0a_init(s32 a0);
 void dm03_id0a_init(s32 a0) {
     PLW *wk = (void *)a0;
@@ -506,11 +519,59 @@ void dm03_id0a_init(s32 a0) {
         M2C_FIELD(a0, f32 *, 0x70) = temp_f1;
         M2C_FIELD(a0, f32 *, 0x54) = (f32) (temp_f1 * (f32) wk->timer);
         M2C_FIELD(a0, f32 *, 0x70) = (f32) -M2C_FIELD(a0, f32 *, 0x70);
-        dm03_id0a_move(a0);
+        dm03_id0a_move((void *) a0);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0a_move);
+void sel_spark_set(s32);
+void dm03_id0a_move(void *arg0) {
+    struct {
+        s8 p0[5];
+        s8 f5;
+        s8 p6[0x16];
+        s16 timer;
+        s16 timer2;
+        s8 p20[0x34];
+        f32 f54;
+        s8 p58[0xC];
+        f32 f64, f68, f6C;
+        f32 f70;
+        s8 p74[0x90];
+        f32 f104;
+    } *w = arg0;
+    f32 temp_f0;
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s8 temp_a1;
+
+    temp_a1 = w->f5;
+    switch (temp_a1) {
+    case 0:
+        temp_v1 = w->timer2 - 1;
+        w->timer2 = temp_v1;
+        if ((s16) temp_v1 <= 0) {
+            w->f5 = (s8) (w->f5 + 1);
+            w->timer = 0xA;
+            return;
+        }
+        sel_spark_set((s32) arg0);
+        w->f104 = (f32) (w->f104 - w->f54);
+        w->f54 = (f32) (w->f54 + w->f70);
+        return;
+    case 1:
+        temp_v1_2 = w->timer - 1;
+        w->timer = temp_v1_2;
+        if ((s16) temp_v1_2 < 0) {
+            Push_work();
+            return;
+        }
+        temp_f0 = 0.1f * (f32) w->timer;
+        w->f64 = temp_f0;
+        w->f6C = temp_f0;
+        w->f68 = temp_f0;
+        return;
+    }
+}
 
 void dm03_id0b();
 void dm03_id0b(PLW *wk) {

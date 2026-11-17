@@ -48,7 +48,34 @@ void net_item00_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item01_set);
+extern u8 sel_item01[];
+extern u8 sel_item01_data[];
+void sel_item01_set(void);
+void sel_item01_set(void) {
+    s32 i;
+    u8 *p;
+    void *temp_v0;
+
+    i = 0;
+    p = sel_item01_data;
+    while (i < 0x47) {
+        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        if (temp_v0 == 0) {
+            return;
+        }
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item01;
+        i += 1;
+        M2C_FIELD(temp_v0, u8 *, 0x22) = p[0];
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s8) M2C_FIELD(temp_v0, u8 *, 0x22);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        M2C_FIELD(temp_v0, u8 *, 0x20) = p[1];
+        M2C_FIELD(temp_v0, u8 *, 0x21) = p[2];
+        M2C_FIELD(temp_v0, u8 *, 0x23) = p[3];
+        M2C_FIELD(temp_v0, u8 *, 1) = p[4];
+        M2C_FIELD(temp_v0, u8 *, 0x25) = p[5];
+        p += 8;
+    }
+}
 
 extern u8 model_work[];
 extern u8 sel_item02[];

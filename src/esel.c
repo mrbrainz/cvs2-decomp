@@ -148,7 +148,24 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_netstg);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_handi);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_cng);
+extern s8 CS_Train_Work[];
+void esel_cng(PLW *arg0);
+void esel_cng(PLW *arg0)
+{
+  PLW *opp;
+  unsigned short new_var;
+  u8 *p;
+  opp = arg0->opp;
+  ((u8 *) (&SelectWork.v_u16[2]))[arg0->unk_548] += 1;
+  CS_Train_Work[0x1B] ^= 1;
+  new_var = *((u8 *) (&opp->unk_4D2[6]));
+  SelectWork.v_u8[0x1C] |= new_var;
+  p = &((u8 *) (&SelectWork.v_u16[2]))[opp->unk_548];
+  if ((*p) == 0)
+  {
+    *p += 1;
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_end);
 
@@ -444,7 +461,23 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14_00);
 typedef struct { f32 x, y, z, w; } EselFad;
 extern EselFad esel_fad_tbl[];
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14_01);
+void esel_work_mov14_01(PLW *arg0, s32 arg1);
+void esel_work_mov14_01(PLW *arg0, s32 arg1) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[4];
+        arg0->unk_002 = 1;
+        break;
+    case 1:
+        if (arg1 != 0) {
+            arg0->disp_flags &= ~0x400;
+        } else {
+            arg0->disp_flags |= 0x400;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov15);
 

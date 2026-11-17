@@ -927,7 +927,7 @@ void em_read3(void *arg0) {
     em_read3_tbl__636[(temp_s0 & 0xFFFF)]();
 }
 
-M2C_UNK em_atck_read(void *, u16);
+static void em_atck_read(PLW *arg0, u32 arg1);
 void read30();
 void read30(void *arg0) {
     struct { s8 p[0x153]; s8 v; } *fa_arg0_153;
@@ -3271,7 +3271,27 @@ static s32 em_special_ck(PLW *wk) {
     return em_sp_ck_jmp[wk->unk_001]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_atck_read);
+static void em_atck_read(PLW *arg0, u32 arg1) {
+    u32 temp_a3;
+    u32 temp_a2;
+    u32 temp_v1;
+
+    temp_a3 = (u16) arg1;
+    arg0->lever_act = (s16) (temp_a3 & 0xF);
+    temp_a2 = temp_a3 & 8;
+    M2C_FIELD(arg0, s8 *, 0x4A1) = (s8) (temp_a2 ? 1 : 0);
+    if (temp_a3 & 0x1800) {
+        arg0->unk_200 = (s16) ((s16) (arg1 >> 4) & 0x3F);
+        arg0->unk_1F9 = (s8) ((s8) (arg1 >> 10) & 1);
+        arg0->unk_142 = (s8) ((s8) (arg1 >> 13) & 7);
+    } else {
+        temp_v1 = temp_a3 & 0xF0;
+        M2C_FIELD(arg0, s8 *, 0x4B0) = (s8) temp_v1;
+        arg0->unk_1F8[0] = (s8) ((s8) (arg1 >> 8) & 3);
+        arg0->unk_1F9 = (s8) ((s8) (arg1 >> 10) & 1);
+        arg0->unk_142 = (s8) ((s8) (arg1 >> 13) & 7);
+    }
+}
 
 static void param3_read(PLW *wk) {
     a0_work_calc(6);

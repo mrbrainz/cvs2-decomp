@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void pshl2c_char_set2(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 void pshl2c_201();
 extern void (*pshl2c_02_jmp_tbl__242[])();
@@ -532,6 +533,29 @@ static void pshl2c_char_set(PLW *arg0, s32 arg1) {
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_char_set2);
+static void pshl2c_char_set2(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s2;
+    s16 temp_a0;
+    s8 temp_a2;
+    u8 *temp_a1;
+
+    temp_s0 = wk->owner;
+    temp_a2 = temp_s0->frm_02;
+    temp_s2 = temp_s0->opp;
+    temp_a1 = temp_s0->cd->anim;
+    temp_a1 += *(s32 *) (temp_a1 + 8);
+    if (temp_a2 != 0) {
+        if (wk->unk_022 != temp_a2) {
+            shell_char_set(wk, temp_a1, (s32) temp_a2);
+            wk->unk_022 = temp_s0->frm_02;
+        }
+    } else {
+        wk->unk_022 = 0;
+    }
+    temp_a0 = temp_s2->pos_x;
+    wk->pos_x = temp_a0 - (s16)(temp_s0->pos_x - temp_a0);
+    wk->pos_y = temp_s0->pos_y;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_se_set);
