@@ -1254,6 +1254,24 @@
   "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-30 Claude Opus 5.5 batch 1 (em_184520 CPU AI script state): +16 PLW fields with address/xref evidence from matched em_184520 functions: s8 0x490-0x494, 0x4AC/0x4AD/0x4AE/0x4B1; u16 0x4A8; s16 0x4AA; s32 0x4B4/0x4B8/0x4BC/0x4C0/0x4C4 (all unk_XXX, UNVERIFIED semantics). Split unk_3D7[0xc3] and unk_4A6[0xc]; 59 element references in src/em_184520.c renamed (unk_3D7[0xC1] -> unk_495[3], the low byte of the s16 at 0x498), plw_fields.py rewrote 6 M2C_FIELD sites in em_184520.c only (whole-tree dry run would touch 216 unrelated sites; not applied). ninja byte-identical, coverage --check OK, 6411 INCLUDE_ASM unchanged. automatch retry-changed --tu em_184520: 11 drafts re-scored, 0 MATCH (read0b still 4). Not Done: no recovered matches yet; next batches would target the offsets most used by unmatched drafts (e.g. 0x146 s16, 0x1F1/0x1F9 s8, 0x11C s16) after proving the base is PLW. 2026-10-30 batch 2: +5 PLW fields with matched-source evidence: s16 0x146 (calc_die_set 0x14BCE0, pshl1d_02_int 0x2ABD60), s8 0x1A4 (super freeze flag, docs/mechanics.md; 273 refs), 0x1E0 (pl02_jatck00 0x1C9A50), 0x1F1 (cmd_gc00_ck 0x1C3860; base PLW via pl00_special_ck 0x1C37B0), 0x1F9 (pl00_atck 0x1C3020). Skipped 0x177 (inside hurt_sets pointer: those drafts are not PLW) and 0x100/0x104/0x11C (no PLW evidence). ~420 element references remapped across 57 src files, 4 M2C_FIELD rewritten for these offsets only; ninja byte-identical, coverage OK. retry-changed re-scored 58 drafts: 11 MATCH; 6 lobby library (left asm by policy); game: pl1d_sp01/sp93/sp95 (diff 2 -> MATCH), select/first_makedisp (diff 3 -> MATCH), ce/ColorEditModeMain (standalone MATCH, rejected in TU). automatch apply integrated 4, full ELF byte-identical: 6411 -> 6407 INCLUDE_ASM. Done: field count increased with evidence and the re-run recovered matches."
  },
  {
+  "id": "R179",
+  "order": 66,
+  "phase": "P6",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "tools/matching.py",
+   "tools/automatch.py"
+  ],
+  "title": "Integrate matched game functions with switch tables",
+  "description": "The queue has a provisional MATCH for dialing/internet_to_modem, but integration refuses it because its C replacement emits a switch table whose assembly data must migrate. Design a dedicated coordinator path that moves the table through config/c_data.txt and regenerated build inputs, preserves rollback on every failure, and rechecks previously rejected switch-table MATCHes. Do not bypass the full executable and coverage gates or commit disc-derived assembly/data.",
+  "done_when": "The modem candidate and any other eligible switch-table matches integrate with byte-identical ninja, coverage --check, path-limited commits, and a tested rollback path; remaining failures retain explicit evidence.",
+  "note": "2026-11-17: 30fe6ff1 added recoverable singleton switch migration, config-aware commit/finish, and selective retry. 5930da3c corrected the unused disconnect parameter with a byte-identical build. 1868d3ae integrated dialing/internet_to_modem, committing only src/dialing.c and config/c_data.txt; ninja byte equality and coverage --check passed. Game INCLUDE_ASM 1,505 → 1,504. Older switch refusals are already hand-integrated; modem was the only live candidate. Matching/queue/isolation and rollback tests passed."
+ },
+ {
   "id": "R70",
   "order": 69,
   "phase": "P2",
