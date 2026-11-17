@@ -5313,7 +5313,17 @@ void pl_swalk_set(PLW *wk) {
     pl_char_set(wk, 0, 0x29);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_win_ck);
+s32 pl_win_ck(wk)
+PLW *wk;
+{
+    PLW *opp;
+
+    opp = wk->opp;
+    if (((opp->unk_004 == 1) && (opp->unk_005 == 6) && (opp->unk_006 == 1)) || (Sys->unk_13B != 0)) {
+        return 1;
+    }
+    return 0;
+}
 
 void pl_win_set(PLW *wk) {
     if (wk->unk_15A != 0) {
