@@ -531,7 +531,7 @@ void pl16_jatck_set(PLW *wk) {
 s32 cmd_gc16_ck();
 static s32 com_atemi(s32 arg0);
 static s32 com_dead(s32 arg0);
-s32 com_dead_sw(s32);
+static s32 com_dead_sw(PLW *wk);
 static s32 com_jyaei(s32 arg0);
 s32 com_provoke_0020EFE0(s32);
 static s32 com_raising(PLW *arg0);
@@ -539,7 +539,7 @@ static s32 com_reppuu(s32 arg0);
 static s32 com_sippuu(s32 arg0);
 void pl16_special_ck();
 void pl16_special_ck(s32 arg0) {
-    if ((com_raising((PLW *) arg0) == 0) && (com_dead(arg0) == 0) && (com_dead_sw(arg0) == 0) && (com_reppuu(arg0) == 0) && (com_sippuu(arg0) == 0) && (com_atemi(arg0) == 0) && (com_jyaei(arg0) == 0) && (com_provoke_0020EFE0(arg0) == 0)) {
+    if ((com_raising((PLW *) arg0) == 0) && (com_dead(arg0) == 0) && (com_dead_sw((PLW *) arg0) == 0) && (com_reppuu(arg0) == 0) && (com_sippuu(arg0) == 0) && (com_atemi(arg0) == 0) && (com_jyaei(arg0) == 0) && (com_provoke_0020EFE0(arg0) == 0)) {
         cmd_gc16_ck(arg0);
     }
 }
@@ -610,7 +610,34 @@ static s32 com_dead(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", com_dead_sw);
+static s32 hp_sp_ck();
+extern u8 dead_sw_t[];
+static s32 com_dead_sw(PLW *wk) {
+    s8 *temp_s0;
+    u16 temp_v1;
+
+    temp_s0 = (s8 *)wk + 0x300;
+    if ((wk->unk_004 != 1) || (wk->unk_005 != 0) || (wk->unk_006 != 8) || (*(u16 *)&wk->unk_200 != 7)) {
+        return 0;
+    }
+    if (wk->frm_02 != 0) {
+        temp_v1 = ((s16 *)dead_sw_t)[wk->unk_3C0[1]];
+        if (temp_v1 != 0) {
+            if (wk->lever_trg == (temp_v1 & 0xFFFF)) {
+                wk->unk_3C2[1] = 1;
+                return 1;
+            }
+        } else if ((cmd_214p_check(wk, temp_s0) == 1) && (hp_sp_ck(wk, temp_s0) != 0)) {
+            pl_super_set(wk);
+            *(u16 *)&wk->unk_200 = 8U;
+            wk->dir = wk->opp_dir;
+            wk->unk_1AF = 1;
+            combo_punch(wk, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 typedef long long s64;
 typedef unsigned long long u64;
@@ -716,7 +743,6 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-static s32 hp_sp_ck();
 static s32 hp_sp_ck(void *arg0) {
     return (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x400) != 0;
 }
