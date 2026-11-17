@@ -917,7 +917,74 @@ void pl0a_sp031(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp032);
+extern s16 scroll_work[64];
+void pl0a_sp032(PLW *wk);
+void pl0a_sp032(PLW *wk) {
+    PLW *temp_s0;
+    s8 *base;
+    s16 *p;
+    s16 temp_v1;
+    s16 temp_v1_2;
+    u16 temp_v1_3;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    pl_at_mv_x(wk);
+    base = (s8 *)wk->unk_3C0;
+    p = (s16 *)(base + 4);
+    temp_v1 = *p;
+    if (temp_v1 > 0) {
+        *p = temp_v1 - 1;
+        wk->disp_flags = 0x20;
+        wk->alpha = (f32) *p / 10.0f;
+    }
+    temp_v1_2 = wk->timer - 1;
+    wk->timer = temp_v1_2;
+    if ((s16) temp_v1_2 <= 0) {
+        wk->step += 1;
+        wk->timer = 0x10;
+        wk->alpha = 0.0f;
+        temp_v1_3 = (u16) wk->unk_200;
+        switch (temp_v1_3) {                        /* irregular */
+        case 1:
+            if (wk->dir != 0) {
+                wk->pos_x = scroll_work[0x4E / 2] - 0x40;
+            } else {
+                wk->pos_x = scroll_work[0x50 / 2] + 0x40;
+            }
+block_20:
+            break;
+        case 3:
+            if (wk->dir != 0) {
+                wk->pos_x = wk->pos_x - 0x60;
+            } else {
+                wk->pos_x = wk->pos_x + 0x60;
+            }
+            goto block_20;
+        case 4:
+            if (wk->dir != 0) {
+                wk->pos_x = wk->pos_x + 0x60;
+            } else {
+                wk->pos_x = wk->pos_x - 0x60;
+            }
+            goto block_20;
+        case 13:
+            if (wk->dir != 0) {
+                wk->pos_x = scroll_work[0x50 / 2] + 0x40;
+            } else {
+                wk->pos_x = scroll_work[0x4E / 2] - 0x40;
+            }
+            goto block_20;
+        }
+        if ((wk->pos_x - temp_s0->pos_x) < 0) {
+            wk->dir = 1;
+        } else {
+            wk->dir = 0;
+        }
+        pl_char_set(wk, 2, 0x3C);
+        pl_at_mv_x(wk);
+    }
+}
 
 void pl0a_sp033();
 void pl0a_sp033(PLW *wk) {
