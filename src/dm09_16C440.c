@@ -246,7 +246,15 @@ void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_ss);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_as);
+typedef struct { f32 x, y, z; } sp_v3;
+void dm09_sp_calc_as(sp_v3 *arg0, sp_v3 *arg1, sp_v3 *arg2, s16 arg3);
+void dm09_sp_calc_as(sp_v3 *arg0, sp_v3 *arg1, sp_v3 *arg2, s16 arg3) {
+  sp_v3 sp = *arg0;
+  s32 sum = arg3 + ((arg3 * (arg3 - 1)) / 2);
+  arg1->x = (arg2->x = ((float) sp.x) / ((f32) ((s16) sum)));
+  arg1->y = (arg2->y = sp.y / ((f32) ((s16) sum)));
+  arg1->z = (arg2->z = sp.z / ((f32) ((s16) sum)));
+}
 
 void dm09_pos_add();
 void dm09_pos_add(void *arg0, void *arg1, void *arg2) {
