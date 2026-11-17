@@ -197,7 +197,41 @@ void type03_move_0028EB90(PLW *wk) {
     pls2c_ty03_tbl__117[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type03_int_0028EBB0);
+typedef struct { f32 x, y, z; } V3f_2c;
+typedef struct { f32 a, b, c, d; } V4f_2c;
+void type03_int_0028EBB0(PLW *wk);
+void type03_int_0028EBB0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->unk_002 = 1;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls2c_char_set(wk, 4);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V3f_2c *)&wk->unk_048 = *(V3f_2c *)&temp_s0->unk_048;
+    *(V4f_2c *)&wk->alpha = *(V4f_2c *)&temp_s0->alpha;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = -1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->dir = temp_s0->dir;
+    wk->vel_x = temp_s0->vel_x;
+    wk->acc_x = temp_s0->acc_x;
+    wk->vel_y = temp_s0->vel_y;
+    wk->acc_y = temp_s0->acc_y;
+    *(V3f_2c *)&wk->pos_fx_x = *(V3f_2c *)&temp_s0->pos_fx_x;
+    wk->pos_x += (wk->dir == 0) ? -0x28 : 0x28;
+    wk->pos_y -= 0x27;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 void type03_mov_0028ED00(PLW *wk);
 void type03_mov_0028ED00(PLW *wk) {
