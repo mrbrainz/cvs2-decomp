@@ -128,7 +128,30 @@ s32 em_delta_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_190AB0", fog_init);
+extern struct { s8 f0; s8 f1; s8 pad[2]; s32 f4; s32 f8; f32 fC; } fog_w;
+s32 fog_enable_set();
+void fog_table_set();
+extern struct { u8 r, g, b; } fog_color_init_tbl[];
+extern f32 fog_fdensity_init_tbl[];
+extern s8 fog_fogi_init_tbl[];
+extern s8 fog_tbl[];
+s32 fog_init(s32 arg0);
+s32 fog_init(s32 arg0) {
+    s8 var_a0;
+
+    var_a0 = fog_tbl[arg0];
+    fog_w.f1 = var_a0;
+    if (var_a0 != -1) {
+        fog_w.f0 = 1;
+        fog_w.fC = fog_fdensity_init_tbl[var_a0];
+        fog_w.f4 = fog_fogi_init_tbl[var_a0];
+        fog_w.f8 = (fog_color_init_tbl[var_a0].r << 16) | (fog_color_init_tbl[var_a0].g << 8) | fog_color_init_tbl[var_a0].b;
+    } else {
+        fog_w.f0 = 0;
+    }
+    fog_table_set();
+    return fog_enable_set();
+}
 
 void fog_move(PLW *wk) {
 
