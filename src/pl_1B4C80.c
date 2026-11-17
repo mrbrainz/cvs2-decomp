@@ -134,7 +134,24 @@ void pl_sel_demo(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_main);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_wait);
+void pl_sel_wait(PLW *wk);
+void pl_sel_wait(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = --SelectWork.fC_u16;
+    if ((temp_v0 & 0xFFFF) <= 0) {
+        if (Sys->unk_126[5] == 0) {
+            SelectWork.f0_u8 += 1;
+        } else {
+            SelectWork.f0_u8 = 0xB;
+        }
+        SelectWork.fC_u16 = 0xCU;
+        screen_fade_set(-1, 0xA, 1);
+    }
+    Work_move(5);
+    SelectWork.fA_u16 += 1;
+    GameTransSet((s32 *) draw_dm00);
+}
 
 M2C_UNK load_player_face(M2C_UNK);
 void rs_sel_init(PLW *wk);
