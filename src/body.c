@@ -535,7 +535,36 @@ static void easy_boss_sel(void) {
     Sys->unk_13F[0xA] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", player_face_type_check);
+s32 player_face_type_check(s32 arg0, u32 arg1);
+s32 player_face_type_check(s32 arg0, u32 arg1) {
+    s8 temp_v1;
+    s32 p;
+    s32 idx;
+
+    switch (arg1) {
+    case 0:
+    case 1:
+    case 2:
+        return 0;
+    case 3:
+    case 4:
+    case 5:
+        return 1;
+    case 6:
+    case 7:
+        p = (s32)Sys;
+        p = p;
+        idx = arg0 * 2;
+        temp_v1 = *(s8 *)(arg1 + (idx + p) + 0x1D6);
+        if ((temp_v1 >= 3) && (temp_v1 < 6)) {
+            return 1;
+        }
+        break;
+    default:
+        break;
+    }
+    return 0;
+}
 
 void oder_sel_sub(s32);
 static void oder_select();
