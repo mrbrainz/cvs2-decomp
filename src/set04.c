@@ -28,7 +28,32 @@ INCLUDE_ASM("asm/nonmatchings/set04", ef_comn_set);
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_mv);
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_type00);
+extern s8 set04_time_tbl[];
+extern s8 timer_tbl__124[8];
+void set04_type00(PLW *wk);
+void set04_type00(PLW *wk) {
+    s16 t;
+    switch (wk->unk_005) {
+    case 0:
+        wk->timer2 = timer_tbl__124[*(u8 *)&wk->unk_021];
+        wk->unk_002 = 0;
+        wk->unk_005++;
+    case 1:
+        wk->timer = 0;
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t >= 0) {
+            break;
+        }
+        wk->unk_005++;
+        wk->unk_002 = 1;
+    case 2:
+        if (wk->timer > set04_time_tbl[wk->unk_020]) {
+            wk->unk_004 = 2;
+        }
+        break;
+    }
+}
 
 extern s8 set04_time_tbl[];
 void set04_type01(void *arg0);
