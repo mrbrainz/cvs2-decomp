@@ -264,7 +264,72 @@ void type02_move_0028B900(PLW *wk) {
     type02_jmp_tbl__146[wk->unk_004](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type02_int_0028B980);
+s32 fptosi(f32);
+M2C_UNK type02_target_set(PLW *, PLW *, M2C_UNK);
+void type02_int_0028B980(PLW *arg0);
+void type02_int_0028B980(PLW *arg0) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+    s32 temp_s3;
+    s32 temp_s3_2;
+    s32 temp_s3_3;
+    s32 temp_a2;
+    s8 temp_a0;
+    s8 temp_v1;
+
+    temp_s0 = arg0->owner;
+    temp_s1 = temp_s0->opp;
+    arg0->unk_004 += 1;
+    arg0->unk_002 = 1;
+    arg0->unk_022 = 0;
+    arg0->cd = temp_s0->cd;
+    pls29_char_set((s32) arg0, 0x14);
+    arg0->unk_0A5[0] = 1;
+    arg0->disp_prio = temp_s0->disp_prio;
+    arg0->dir = temp_s0->dir;
+    arg0->unk_0A8[1] = 0x10;
+    arg0->unk_0A8[0] = 0x10;
+    arg0->unk_0A8[3] = 0x10;
+    arg0->unk_0A8[2] = 0x10;
+    type02_target_set(arg0, temp_s1, 0);
+    arg0->pos_x = arg0->timer;
+    arg0->pos_x_frac = 0;
+    arg0->pos_y = arg0->timer2;
+    arg0->pos_y_frac = 0;
+    if (screen_lr_ck(arg0) == 0) {
+        type02_target_set(arg0, temp_s1, 0x30);
+    }
+    if (temp_s0->dir == 0) {
+        temp_s3 = temp_s0->pos_x;
+        arg0->pos_x = temp_s3 - fptosi(44.0f * temp_s0->unk_048);
+    } else {
+        temp_s3_2 = temp_s0->pos_x;
+        arg0->pos_x = temp_s3_2 + fptosi(44.0f * temp_s0->unk_048);
+    }
+    temp_s3_3 = temp_s0->pos_y;
+    arg0->pos_y = temp_s3_3 + fptosi(92.0f * temp_s0->unk_04C);
+    temp_a0 = temp_s0->dir;
+    if (((temp_a0 == 0) && (arg0->timer >= arg0->pos_x)) || ((temp_a0 != 0) && (arg0->timer <= arg0->pos_x))) {
+        temp_v1 = temp_s1->unk_001;
+        if ((temp_v1 == 0x17) || (temp_v1 == 0x2A)) {
+            type02_target_set(arg0, temp_s1, 0x30);
+        } else {
+            type02_target_set(arg0, temp_s1, 0);
+        }
+    }
+    arg0->vel_y = 0x49000;
+    arg0->acc_y = -0x3000;
+    arg0->vel_x = arg0->timer << 0x10;
+    temp_a2 = arg0->vel_x;
+    arg0->vel_x = (s32) (temp_a2 - arg0->pos_fx_x) >> 6;
+    arg0->acc_x = 0;
+    arg0->disp_flags = temp_s0->disp_flags;
+    *(V4f *)&arg0->alpha = *(V4f *)&temp_s0->alpha;
+    *(V3f *)&arg0->unk_048 = *(V3f *)&temp_s0->unk_048;
+    arg0->unk_026 = 4;
+    arg0->unk_027 = 5;
+    type02_mov_0028BCC0(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type02_target_set);
 
@@ -567,7 +632,6 @@ void type06_move_0028C600(PLW *wk) {
 }
 
 extern s8 pls2906_ofs_tbl__297[8];
-s32 fptosi(f32);
 void type06_int_0028C680(PLW *wk);
 void type06_int_0028C680(PLW *wk) {
     PLW *temp_s0;
