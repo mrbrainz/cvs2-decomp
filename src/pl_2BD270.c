@@ -487,7 +487,35 @@ void pl_sliding_sd(void *a0) {
     CpSnd_cm_vo_Req(a0, (void *)0x30);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_spcom_sd);
+void pl_spcom_sd(PLW *wk);
+void pl_spcom_sd(PLW *wk) {
+    s32 temp_v0;
+    u32 pan;
+    s32 temp_a1;
+    s8 temp_v1;
+    s32 sd;
+
+    temp_v0 = get_2d_pan();
+    pan = (u16)temp_v0;
+    temp_v1 = wk->unk_1E9;
+    temp_a1 = (s32)pan / 24;
+
+    switch (temp_v1) {
+    case 0:
+    case 1:
+    case 2:
+        sd = 0x60;
+        break;
+    case 3:
+    case 4:
+    case 5:
+        sd = 0x61;
+        break;
+    default:
+        return;
+    }
+    CpSnd_cm_sd_Req((u8)sd, temp_a1 & 0xF);
+}
 
 void pl_oricom_sd(PLW *wk);
 void pl_oricom_sd(PLW *wk) {
