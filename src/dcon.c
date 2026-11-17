@@ -122,7 +122,34 @@ void continue_connect(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", rules_and_regulation);
+s32 nwSetMenu_RulesAndRegulation(s32 *);
+void rules_and_regulation(void);
+void rules_and_regulation(void) {
+    u8 st;
+    s16 r;
+
+    st = dcon_tk_w.f4_u8;
+    switch (st) {
+    case 0:
+        dcon_tk_w.f4_u8 = st + 1;
+        Dcon_Work_Init();
+        memset((s32) network_work, 0, 0x34);
+        /* fallthrough */
+    case 1:
+        r = nwSetMenu_RulesAndRegulation((s32 *) network_work);
+        switch (r) {
+        case 0:
+            Dcon_Work_Init();
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f4_u8 = 0;
+            net_char_load(0);
+            break;
+        case -1:
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", mess_setting);
 
