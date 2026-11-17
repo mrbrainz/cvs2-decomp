@@ -43,7 +43,39 @@ void CS_SecretOpen(void) {
     CS_Option_Work[0x1f] = 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", send_col_setbuffer);
+extern u8 NET_EDITCOL_WORK[];
+extern u8 EditColor[];
+void send_col_setbuffer(s32 arg0, s32 arg1, s32 arg2);
+void send_col_setbuffer(s32 arg0, s32 arg1, s32 arg2) {
+    s32 i;
+    u16 *src;
+    u16 *dst;
+    PLW *pl;
+
+    if (Sys->unk_03B[0xB] == 5) {
+        dst = (u16 *)(NET_EDITCOL_WORK + ((arg1 + (arg0 * 3)) << 5));
+        pl = &player_work[arg0];
+        if (arg2 < 8) {
+            i = 0;
+            do {
+                i += 2;
+                dst[0] = 0x8000;
+                dst[1] = 0x8000;
+                dst += 2;
+            } while (i < 0x10);
+            return;
+        }
+        i = 0;
+        src = (u16 *)(EditColor + (pl->unk_001 << 5));
+        do {
+            i += 2;
+            dst[0] = src[0];
+            dst[1] = src[1];
+            src += 2;
+            dst += 2;
+        } while (i < 0x10);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", copy_col_setbuffer);
 
