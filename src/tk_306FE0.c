@@ -108,7 +108,50 @@ void Sound_Heart_SYSTEM(s32 arg0, s32 arg1) {
     CpSnd_na_vo_Req(arg1 & 0xFF, 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_ms_cursor);
+typedef struct {
+    f32 x;
+    f32 y;
+} HcPos;
+extern s8 HC_cursor;
+extern s8 HC_input_signal;
+extern u8 dcon_free_w[];
+extern HcPos hc_pos_tbl[][3];
+void tk_bright_sub(PLW *);
+void netInit_Cursor(PLW *);
+void tk_kettei_sub(PLW *);
+void tk_ms_cursor(PLW *arg0);
+void tk_ms_cursor(PLW *arg0) {
+    if (((u8 *)dcon_free_w)[9] == 0) {
+        arg0->unk_002 = 0;
+    } else {
+        arg0->unk_002 = 1;
+    }
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 = arg0->unk_004 + 1;
+        arg0->disp_flags |= 0x10;
+        *(s32 *)&arg0->unk_048 = 0x3F8CCCCD;
+        *(s32 *)&arg0->unk_04C = 0x3F800000;
+        *(s32 *)&arg0->unk_050 = 0x3F800000;
+        /* fallthrough */
+    case 1:
+        arg0->unk_030 = hc_pos_tbl[arg0->unk_020][HC_cursor].x;
+        arg0->unk_034 = hc_pos_tbl[arg0->unk_020][HC_cursor].y;
+        tk_bright_sub(arg0);
+        if (HC_input_signal != 0) {
+            arg0->unk_004 += 1;
+            netInit_Cursor(arg0);
+        }
+        break;
+    case 2:
+        if (HC_input_signal == 0) {
+            arg0->unk_004 = 1;
+        } else {
+            tk_kettei_sub(arg0);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", Disp_HerecomeString);
 
