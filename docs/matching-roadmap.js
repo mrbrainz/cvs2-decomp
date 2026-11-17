@@ -65,6 +65,22 @@
   ],
   "activities": [
    {
+    "id": "R180",
+    "order": 65,
+    "phase": "P6",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/HISTORY.md"
+    ],
+    "title": "Finish retained Terra near misses in ge, esel, and ce",
+    "description": "Use the scored drafts and manifests under try/scratch/terra_swarm_20261117 and matching.db. ge/groove_edit00 improved 32→14 but needs a 16-byte lq/sq copy plus the remaining five-iteration halfword loop; esel/esel_work_mov13_01 is diff 17 with remainder/sign-extension and arg0+4 address differences; ce/omake_sub_mess00 is diff 4 on nfDisp constant-load order and ce/omake_sub_mess02 is diff 12 on mes_window_sub scheduling. esel/esel_work_mov14_01 baseline failed m2c and is blocked with a manifest. Investigate these with bounded, evidence-led attempts and TU-compatible signatures; stage only exact candidates.",
+    "done_when": "Each retained target is either integrated through TU rescoring, byte-identical ninja and coverage --check, or has a precise compiler/tool blocker and preserved best draft; any m2c repair is verified on the blocked target."
+   },
+   {
     "id": "R79",
     "order": 67,
     "phase": "P6",
