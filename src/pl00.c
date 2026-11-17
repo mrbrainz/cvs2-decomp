@@ -678,7 +678,51 @@ static s32 cmd_provoke_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", em00_special_ck);
+s32 em_super_ck();
+s32 em_super3_ck();
+s32 em00_special_ck(PLW *wk);
+s32 em00_special_ck(PLW *wk) {
+    switch (*(u16 *)&wk->unk_200) {
+    case 6:
+        wk->unk_1AF = 0;
+        /* fallthrough */
+    case 0:
+    case 2:
+        if (wk->unk_157 == 0) {
+            return 1;
+        }
+        break;
+    case 1:
+    case 9:
+        if ((wk->unk_157 == 0) && (wk->unk_1D6 == 0)) {
+            return 1;
+        }
+        break;
+    case 8:
+        return 0;
+    case 3:
+        if (wk->unk_157 != 0) {
+            return 1;
+        }
+        break;
+    case 4:
+        if ((wk->unk_157 == 0) && (wk->unk_1D6 == 0)) {
+            return em_super_ck();
+        }
+        break;
+    case 5:
+        if (wk->unk_157 == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 10:
+        if (wk->unk_157 == 0) {
+            return em_super3_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 void em00_special(PLW *wk) {
     pl00_special(wk);
