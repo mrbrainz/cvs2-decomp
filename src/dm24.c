@@ -206,7 +206,26 @@ INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov04);
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov05);
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov06);
+typedef struct { f32 x, y, z; } m6_v3;
+void dm24_work_mov06(PLW *wk);
+void dm24_work_mov06(PLW *wk) {
+    s8 temp_v1;
+    s16 timer;
+
+    temp_v1 = wk->unk_005;
+    if (temp_v1 == 0) {
+        wk->unk_005 = temp_v1 + 1;
+        *(m6_v3 *)&wk->unk_054 = *(m6_v3 *)&wk->unk_030;
+        wk->timer2 = 30;
+    }
+    timer = wk->timer2 - 1;
+    wk->timer2 = timer;
+    if (timer > 0) {
+        wk->unk_034 = *(f32 *)&wk->unk_058 + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
+        return;
+    }
+    wk->timer2 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov);
 
