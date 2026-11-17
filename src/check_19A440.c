@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void nfLoad(PLW *arg0, s32 arg1, s32 arg2);
 s32 nfDisp_Sprite(s32, PLW *);
 extern s32 np;
 void nfDisp();
@@ -19,7 +20,22 @@ void nfStartUp(PLW *wk) {
     FontON = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfLoad);
+M2C_UNK LoadBin(M2C_UNK, s32, M2C_UNK, void *);
+extern s8 font_height_tbl[4];
+extern s8 font_width_tbl[4];
+void nfLoad(PLW *arg0, s32 arg1, s32 arg2) {
+    s32 temp_t0;
+    void *temp_a3;
+
+    temp_t0 = arg2;
+    temp_t0 = temp_t0 * 4;
+    M2C_FIELD((temp_t0 + np), s32 *, 0x1488) = font_height_tbl[arg1];
+    M2C_FIELD((temp_t0 + np), s32 *, 0x1490) = font_width_tbl[arg1];
+    temp_a3 = (void *) (temp_t0 + np);
+    M2C_FIELD(temp_a3, s32 *, 0x1498) = (s32) (M2C_FIELD(temp_a3, s32 *, 0x1488) * M2C_FIELD(temp_a3, s32 *, 0x1490));
+    M2C_FIELD((temp_t0 + np), PLW **, 0x14A0) = arg0;
+    LoadBin(3, (s32)arg0, 1, temp_a3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfInit);
 
