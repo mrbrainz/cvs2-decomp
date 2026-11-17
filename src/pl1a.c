@@ -1044,7 +1044,43 @@ void pl1a_sp4(PLW *wk) {
     pl1a_sp4_tbl__633[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp40);
+void pl1a_sp40(PLW *wk);
+void pl1a_sp40(PLW *wk) {
+    u8 *p = wk->unk_3C0;
+    u8 temp_v1;
+
+    wk->step += 1;
+    p[1] = 0;
+    wk->unk_3C4 = 0;
+    wk->unk_3C5[0] = 0;
+    super_add(wk, 4);
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {
+    case 0:
+        wk->vel_x = 0x80000;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = 0;
+        p[0] = 0x14;
+        break;
+    case 1:
+        wk->vel_x = 0x90000;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = 0;
+        p[0] = 0x17;
+        break;
+    case 2:
+        wk->vel_x = 0xA0000;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = 0;
+        p[0] = 0x1A;
+        break;
+    }
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x15);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp41);
 
