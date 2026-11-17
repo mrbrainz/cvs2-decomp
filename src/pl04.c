@@ -195,7 +195,58 @@ void ty02_app00_001CDA10(PLW *wk) {
     pl_char_set(wk, 0, 0x51);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app01_001CDA80);
+void pls04_set(void *arg0, s32 arg1);
+M2C_UNK ef_phit_spe_ctr_set(PLW *, M2C_UNK, M2C_UNK);
+void ty02_app01_001CDA80(PLW *wk);
+void ty02_app01_001CDA80(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_a1;
+    s32 temp_a0;
+    s32 var_v1;
+    s8 temp_a0_2;
+
+    temp_s0 = wk->opp;
+    if (Sys->unk_13F[3] == 0) {
+        if (wk->timer <= 0) {
+            temp_a1 = wk->timer2;
+            switch (temp_a1) {                      /* irregular */
+            case 0:
+                wk->vel_x *= -4;
+                wk->timer = 5;
+                wk->timer2 += 1;
+                ef_phit_spe_ctr_set(wk, -0x43, 0x58);
+                Vib_req((s32) temp_s0->unk_548, 4);
+                CpSnd_cm_vo_Req(wk, 0x2A);
+                return;
+            case 1:
+                wk->vel_x = -(wk->vel_x / 4);
+                wk->timer = 0x14;
+                wk->timer2 += 1;
+                return;
+            case 2:
+                *(u8 *)&wk->unk_3C5[0] += 1;
+                pl_char_set(wk, 1, 2);
+                wk->vel_x = (wk->dir == 0) ? 0x30000 : -0x30000;
+                wk->timer = 7;
+                ef_phit_spe_ctr_set(wk, -0x43, 0x58);
+                Vib_req((s32) temp_s0->unk_548, 4);
+                CpSnd_cm_vo_Req(wk, 0x2A);
+                return;
+            }
+        } else {
+            pl_char_move(wk);
+            if (wk->frm_02 != 0) {
+                wk->timer -= 1;
+                pl_rate_add_x(wk);
+            }
+            temp_a0_2 = wk->frm_03;
+            if (temp_a0_2 & 1) {
+                wk->frm_03 = temp_a0_2 & ~1;
+                pls04_set(wk, 0);
+            }
+        }
+    }
+}
 
 extern u8 pl_init_pos_tbl[];
 void ty02_app02_001CDC30();
@@ -861,7 +912,6 @@ void pl04_sp30(PLW *wk) {
     pl_char_set(wk, 2, 0xB);
 }
 
-void pls04_set(void *arg0, s32 arg1);
 void pl04_sp31(PLW *wk);
 void pl04_sp31(PLW *wk) {
     if (wk->frm_03 != 0) {
