@@ -271,7 +271,22 @@ void demo_wait01(void) {
     copyright_disp();
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_wait02);
+void demo_wait02(void);
+void demo_wait02(void) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v0;
+    if ((s16) temp_v0 < 0) {
+        Sys->unk_030 = -0x80;
+        Sys->unk_000[0] = 3;
+        Sys->unk_000[1] = Sys->unk_000[2] = Sys->unk_000[3] = Sys->unk_000[4] = Sys->unk_000[5] = Sys->unk_000[6] = Sys->unk_000[7] = M2C_FIELD(Sys, s16 *, 8) = M2C_FIELD(Sys, s16 *, 0xA) = M2C_FIELD(Sys, s16 *, 0xC) = M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    }
+    Work_move(0);
+    Work_move(1);
+    GameTransSet((s32 *) draw_AdDemo);
+    copyright_disp();
+}
 
 static void demo_spr_work_pull(s16 arg0) {
     void *temp_v0;

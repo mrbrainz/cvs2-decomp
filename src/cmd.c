@@ -1018,7 +1018,38 @@ void rnd_ck_init(void *arg0, void *arg1, u16 *arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev0);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev1);
+extern u16 rnd_check_tbl[4];
+void rnd_ck_lev1(PLW *arg0, s8 *arg1);
+void rnd_ck_lev1(PLW *arg0, s8 *arg1) {
+    s16 temp_v0_3;
+    s32 temp_v0_2;
+    s16 temp_a2;
+    s8 temp_v0;
+
+    temp_v0 = arg1[3] - 1;
+    arg1[3] = temp_v0;
+    if (temp_v0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    temp_v0_2 = *(s16 *)((u8 *)arg0 + 0x50C) & 0xF;
+    if (temp_v0_2 == 0) {
+        check_until(arg1);
+        return;
+    }
+    temp_a2 = (arg1[1] + arg1[2]) & 3;
+    if ((u16)temp_v0_2 == rnd_check_tbl[temp_a2]) {
+        temp_v0_3 = *(s16 *)(arg1 + 6) - 1;
+        *(s16 *)(arg1 + 6) = temp_v0_3;
+        if (temp_v0_3 == 0) {
+            arg1[0]++;
+        }
+        arg1[1] = temp_a2;
+        rnd_check_next(arg1);
+        return;
+    }
+    check_until(arg1);
+}
 
 void rnd_ck_shot(void *arg0, void *arg1, void *arg2);
 extern u16 rnd_check_tbl[4];

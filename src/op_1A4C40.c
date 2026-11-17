@@ -320,7 +320,16 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_002);
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_003);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_004_sub);
+struct op_argb_t { f32 r, g, b, a; };
+extern struct op_argb_t op_argb_tbl[];
+static void op_model_004_sub(void *arg0);
+static void op_model_004_sub(void *arg0) {
+    if (*(s8 *)((u8 *)arg0 + 0x22) == M2C_FIELD(Sys, s16 *, 0xC)) {
+        *(struct op_argb_t *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
+    } else {
+        *(struct op_argb_t *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_004);
 
@@ -328,7 +337,14 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_005_sub);
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_005);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_006_sub);
+static void op_model_006_sub(void *arg0);
+static void op_model_006_sub(void *arg0) {
+    if (*(s8 *)((u8 *)arg0 + 0x22) == Sys->unk_000[5]) {
+        *(struct op_argb_t *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
+    } else {
+        *(struct op_argb_t *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_006);
 

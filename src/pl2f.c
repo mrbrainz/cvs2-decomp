@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void sp3_rate_sub(PLW *wk);
 void pl2f_spc1(PLW *wk);
 static void sp3_se_set(PLW *wk);
 static void sp6_shot_ck(void *arg0);
@@ -1533,7 +1534,30 @@ static void sp3_rate_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", sp3_rate_sub);
+static void sp3_rate_sub(PLW *wk) {
+    s32 temp_v1;
+    s32 temp_a0;
+
+    temp_v1 = wk->frm_03;
+    if (temp_v1 != 0) {
+        temp_a0 = (s8) temp_v1;
+        if (temp_a0 >= 0) {
+            if (wk->dir == 0) {
+                wk->pos_x = wk->pos_x - temp_a0;
+            } else {
+                wk->pos_x = wk->pos_x + temp_a0;
+            }
+            wk->frm_03 = 0;
+        }
+        if (wk->vel_x != 0) {
+            pl_rate_add_x(wk);
+            if ((wk->vel_x ^ wk->acc_x) >= 0) {
+                wk->vel_x = 0;
+                wk->acc_x = 0;
+            }
+        }
+    }
+}
 
 static void sp3_se_set(PLW *wk) {
     s8 *p = (s8 *)((u8 *)wk + 0x3C0) + 0x1F;
