@@ -76,7 +76,26 @@ s32 dm_catch_check(PLW *arg0, s32 arg1) {
     return catch_ck_0(arg0,temp_a1, (void *)((void *)arg1));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", dm_catch_check1);
+s32 catch_ck_1(PLW *wk, void *arg1, void *arg2);
+s32 dm_catch_check1(PLW *arg0, s32 arg1);
+s32 dm_catch_check1(PLW *arg0, s32 arg1) {
+    PLW *temp_a1;
+
+    temp_a1 = arg0->opp;
+    if (temp_a1->frame->unk_0D != 0) {
+        return 0;
+    }
+    if (M2C_FIELD(temp_a1->hurt_idx, u8 *, 4) == 0) {
+        return 0;
+    }
+    if (temp_a1->unk_19A != 0) {
+        return 0;
+    }
+    if ((u8) temp_a1->unk_190[0] != 0 || (temp_a1->unk_141 != 0) || ((u8) temp_a1->unk_140 != 0) || (temp_a1->unk_252[3] != 0) || (temp_a1->unk_15E != 0) || (Sys->unk_13E != 0)) {
+        return 0;
+    }
+    return catch_ck_1(arg0, temp_a1, (void *)arg1);
+}
 
 s32 catch_ck_0(PLW *wk, void *arg1, void *arg2)
 {
@@ -90,7 +109,6 @@ s32 catch_ck_0(PLW *wk, void *arg1, void *arg2)
     return (nage_range_ck(wk, arg1, arg2, entry) == 0) ^ 1;
 }
 
-s32 catch_ck_1(PLW *wk, void *arg1, void *arg2);
 s32 catch_ck_1(PLW *wk, void *arg1, void *arg2)
 {
     u8 index = (*(u8 **)((u8 *)arg1 + 0x178))[4];
