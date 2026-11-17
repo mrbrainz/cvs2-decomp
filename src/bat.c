@@ -400,7 +400,42 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_init);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_move);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_die);
+void bat_d00_die(PLW *wk);
+void bat_d00_die(PLW *wk) {
+    u8 *p = (u8 *)wk + 0xC0;
+
+    if (wk->vel_y < 0 && wk->pos_fx_y <= *(s32 *)(p + 0x2C)) {
+        if (wk->pos_fx_y == *(s32 *)(p + 0x2C)) {
+            goto block_y_end;
+        }
+        if (wk->acc_y < 0) {
+            wk->acc_y = -wk->acc_y;
+        }
+    }
+    if (wk->pos_fx_y > *(s32 *)(p + 0x2C)) {
+        if (wk->acc_y >= 0) {
+            wk->acc_y = -wk->acc_y;
+        }
+    }
+block_y_end:
+    if (wk->vel_x < 0 && wk->pos_fx_x <= *(s32 *)(p + 0x28)) {
+        if (wk->pos_fx_x == *(s32 *)(p + 0x28)) {
+            goto block_x_end;
+        }
+        if (wk->acc_x < 0) {
+            wk->acc_x = -wk->acc_x;
+        }
+    }
+    if (wk->pos_fx_x > *(s32 *)(p + 0x28)) {
+        if (wk->acc_x >= 0) {
+            wk->acc_x = -wk->acc_x;
+        }
+    }
+block_x_end:
+    rate_add_nm(wk);
+    ef_char_move(wk);
+    bat_prio_set(wk);
+}
 
 void pl0e_bat_die(PLW *wk) {
     wk->unk_004 += 1;
