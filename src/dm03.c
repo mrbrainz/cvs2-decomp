@@ -631,7 +631,32 @@ void dm03_id0f_init(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0f_move);
+void dm03_id0f_move(void *arg0);
+void dm03_id0f_move(void *arg0) {
+    struct {
+        s8 p0[0x1C];
+        s16 timer;
+        s8 p1E[0x2A];
+        f32 s0, s1, s2;
+        f32 d0;
+        s8 p58[0xC];
+        f32 c0, c1, c2;
+        f32 d1;
+    } *w = arg0;
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= 0x1E0) {
+        Push_work();
+        return;
+    }
+    w->c0 += w->d0;
+    w->c1 += w->d0;
+    w->c2 += w->d0;
+    w->s0 += w->d1;
+    w->s1 += w->d1;
+    w->s2 += w->d1;
+    if (--w->timer < 0) {
+        Push_work();
+    }
+}
 
 void dm03_id10();
 void dm03_id10(PLW *wk) {

@@ -419,7 +419,40 @@ void next_read0(PLW *wk) {
     a0_work_calc(2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", next_read1);
+struct wk498 { s8 p[0x496]; u16 f496; u16 f498; s8 q[0xE]; u16 f4A8; s8 r[0xA]; s32 f4B4; s8 s[0xC]; s32 f4C4; };
+void next_read1(PLW *wk);
+void next_read1(PLW *wk) {
+    struct wk498 *w = (struct wk498 *)wk;
+    s32 temp_v0;
+    s32 temp_v0_2;
+
+    if ((u8) wk->unk_3D7[0xBD] == 0) {
+        wk->unk_3D7[0xBD] = 0;
+        taiki_reset(wk);
+        temp_v0 = w->f4B4;
+        w->f4C4 = temp_v0;
+        a0 = temp_v0;
+        a0_work_clear();
+        w->f498 = a0_read(2);
+        a0_work_calc(2);
+        if ((0xFF00 & w->f498) == 0xFF00) {
+            next_read_sub(wk);
+        }
+    } else {
+        wk->unk_3D7[0xBD] = 0;
+        w->f496 = w->f4A8;
+        temp_v0_2 = w->f4B4;
+        w->f4C4 = temp_v0_2;
+        a0 = temp_v0_2;
+        a0_work_clear();
+        w->f498 = a0_read(2);
+        a0_work_calc(2);
+        if ((0xFF00 & w->f498) == 0xFF00) {
+            taiki_reset(wk);
+            next_read_sub(wk);
+        }
+    }
+}
 
 extern u8 taiki_ritu_tbl[];
 void next_read2(PLW *wk);

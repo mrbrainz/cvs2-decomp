@@ -235,7 +235,36 @@ void bat_800(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_800_init);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_800_move);
+void bat_800_move(PLW *wk);
+void bat_800_move(PLW *wk) {
+    u8 *p = (u8 *)wk + 0xC0;
+    s32 temp_a3;
+
+    wk->timer -= 1;
+    if (wk->timer <= 0) {
+        wk->unk_004 += 1;
+        *(s32 *)(p + 0x28) = (s32) wk->pos_fx_x;
+        temp_a3 = wk->pos_fx_y;
+        *(s32 *)(p + 0x2C) = temp_a3;
+        wk->vel_x = 0x10000;
+        wk->acc_x = -0x1000;
+        wk->vel_y = 0xC000;
+        wk->acc_y = -0x800;
+        if (wk->unk_020 & 2) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+        if (wk->unk_020 & 1) {
+            wk->vel_y = -wk->vel_y;
+            wk->acc_y = -wk->acc_y;
+        }
+        ef_char_move(wk);
+    } else {
+        rate_add_sub(wk, p);
+        ef_char_move(wk);
+    }
+    bat_prio_set(wk);
+}
 
 void bat_800_die(PLW *wk);
 void bat_800_die(PLW *wk) {

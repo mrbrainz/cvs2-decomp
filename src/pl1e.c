@@ -1167,7 +1167,24 @@ void pl1e_sp90(PLW *wk) {
     pl_char_set(wk, 2, 0x29);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp91);
+void pl1e_sp91(PLW *wk);
+void pl1e_sp91(PLW *wk) {
+    PLW *temp_a2;
+    s32 var_v0;
+
+    temp_a2 = wk->link;
+    if (wk->frm_03 == 1) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        if (wk->dir == 0) {
+            var_v0 = (s16)(temp_a2->pos_x - wk->pos_x);
+        } else {
+            var_v0 = (s16)(wk->pos_x - temp_a2->pos_x);
+        }
+        pl_spcom_ef(wk, var_v0 - 5, (s16)((temp_a2->pos_y + 0x22) - wk->pos_y));
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK super_time_set(PLW *);
 void pl1e_sp92();
