@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { u8 v_u8[0x20 / 1]; f32 v_f32[0x20 / 4]; } pls2906_scale_tbl;
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void type03_die();
@@ -565,9 +566,45 @@ void type06_move_0028C600(PLW *wk) {
     type06_jmp_tbl__292[wk->unk_004](wk, temp_a1, temp_a2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type06_int_0028C680);
+extern s8 pls2906_ofs_tbl__297[8];
+s32 fptosi(f32);
+void type06_int_0028C680(PLW *wk);
+void type06_int_0028C680(PLW *wk) {
+    PLW *temp_s0;
+    u8 temp_a0;
 
-extern u8 pls2906_scale_tbl[];
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls29_char_set((s32) wk, 0xB);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)&wk->alpha = *(V4f *)&temp_s0->alpha;
+    *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    if ((u8) wk->unk_021 < 3) {
+        wk->dir = temp_s0->dir;
+    } else {
+        wk->dir = temp_s0->dir ^ 1;
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (temp_s0->dir == 0) {
+        wk->pos_x = wk->pos_x + fptosi((f32) pls2906_ofs_tbl__297[(u8) wk->unk_021] * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi((f32) pls2906_ofs_tbl__297[(u8) wk->unk_021] * temp_s0->unk_048);
+    }
+    temp_a0 = (u8) wk->unk_021;
+    if (temp_a0 & 7) {
+        wk->unk_048 = temp_s0->unk_048 * pls2906_scale_tbl.v_f32[temp_a0];
+        wk->unk_04C = temp_s0->unk_04C * pls2906_scale_tbl.v_f32[(u8) wk->unk_021];
+    }
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
+
 void type06_mov_0028C850(PLW *wk);
 void type06_mov_0028C850(PLW *wk) {
     PLW *temp_s0;
@@ -577,8 +614,8 @@ void type06_mov_0028C850(PLW *wk) {
     ef_char_move();
     temp_a0 = (u8) wk->unk_021;
     if (temp_a0 & 7) {
-        wk->unk_048 = temp_s0->unk_048 * (((f32 *)pls2906_scale_tbl)[(temp_a0 & 0xFF)]);
-        wk->unk_04C = temp_s0->unk_04C * (((f32 *)pls2906_scale_tbl)[(u8) wk->unk_021]);
+        wk->unk_048 = temp_s0->unk_048 * (((f32 *)pls2906_scale_tbl.v_u8)[(temp_a0 & 0xFF)]);
+        wk->unk_04C = temp_s0->unk_04C * (((f32 *)pls2906_scale_tbl.v_u8)[(u8) wk->unk_021]);
     }
     if ((s8) wk->frm_flags < 0) {
         Push_work(wk);
