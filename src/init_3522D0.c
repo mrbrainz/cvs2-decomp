@@ -115,9 +115,40 @@ void init_page(void) {
     init_entid_tab();
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_head);
-
 s32 seek_dic(s64 arg0);
+extern s32 entry2upd;
+extern u8 header[];
+extern s32 mainlower;
+extern s32 mainupper;
+extern s32 old_suji;
+extern s32 old_temp;
+extern s32 suji_mode;
+extern s32 temp_page;
+extern s32 title[];
+s32 read_head(void);
+s32 read_head(void) {
+    s32 n;
+    u8 *h;
+
+    if (seek_dic(0) == -1) {
+        return -1;
+    }
+    n = d_read(dic_fd, (void *)header, 0x400);
+    if (n != 0x400) {
+        return -1;
+    }
+    h = header;
+    if (ask_strncmp((void *)h, (u8 *)title, strlen((u8 *)title)) != 0) {
+        return -1;
+    }
+    mainlower = 0;
+    mainupper = h[0x2E] + (h[0x2F] << 8);
+    old_temp = temp_page = h[0x30] + (h[0x31] << 8);
+    old_suji = suji_mode = h[0x34] + (h[0x35] << 8);
+    entry2upd = 0;
+    return 0;
+}
+
 extern s32 entry2upd;
 extern s32 gaku_mode;
 extern u8 header[];
