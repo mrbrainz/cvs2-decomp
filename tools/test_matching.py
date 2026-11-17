@@ -745,8 +745,6 @@ class IndexGameCatalogTest(unittest.TestCase):
                     self.assertNotIn('srd/SDK', state['tasks'])
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class ReconcileTests(unittest.TestCase):
@@ -786,3 +784,113 @@ class ReconcileTests(unittest.TestCase):
             with q.state() as s:
                 s['tasks']['a/f'] = {'status': 'submitted', 'history': []}
             self.assertEqual(m.reconcile(q, lambda tu: 'void f(void) {\n}\n', lambda tu, fn: None, apply=True), [])
+
+class SwitchTransactionTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        for path in ('src', 'config', 'asm/data', 'logs'):
+            (self.root / path).mkdir(parents=True)
+        self.src = self.root / 'src/tu.c'
+        self.src.write_text('INCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+        self.config = self.root / 'config/c_data.txt'
+        self.config.write_text('# existing\n')
+        self.data = self.root / 'asm/data/tu.rodata.s'
+        self.data.write_text('nonmatching table\n.word 0\nenddlabel table\n')
+        self.q = m.Queue(self.root / 'queue')
+        self.q.add(['tu/f'])
+        self.draft = self.root / 'draft.c'
+        self.draft.write_text('void f(void) {}\n')
+        self.before = {p: p.read_bytes() for p in (self.src, self.config, self.data)}
+        self.fake = SimpleNamespace(splice_draft=lambda *args: 'void f(void) {}\n')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def command(self, args, **kw):
+        if 'tools/strip_c_data.py' in args:
+            (Path(args[-1]) / 'tu.rodata.s').write_text('.section .rodata.after_table\n')
+        if args[:2] == ['git', 'show']:
+            rel = args[2].split(':', 1)[1]
+            return SimpleNamespace(stdout=self.before[self.root / rel])
+        return subprocess.CompletedProcess(args, 0)
+
+    def run_transaction(self, gates):
+        with patch.object(m, 'ROOT', self.root), patch.object(m, 'command', side_effect=self.command), \
+                patch.object(m, 'build_gates', side_effect=gates), patch.object(m, 'revision', return_value='abc'), \
+                patch.dict('sys.modules', automatch=self.fake):
+            return m.switch_transaction(self.q, 'tu/f', 'owner', self.draft, self.src.read_text(),
+                                        [('rodata', 'table', ['.L1'])], self.root / 'logs')
+
+    def test_success_retains_verified_transaction_and_config_commit_path(self):
+        result = self.run_transaction(lambda path: None)
+        self.assertEqual(result['commit_paths'], ['src/tu.c', 'config/c_data.txt'])
+        self.assertIn('table', self.config.read_text())
+        with self.q.state() as state:
+            task = state['tasks']['tu/f']
+            self.assertEqual(task['status'], 'verified')
+            records = json.loads(Path(task['switch_transaction']).read_text())
+            self.assertEqual(len(records), 3)
+        with patch.object(m, 'ROOT', self.root), patch.object(m, 'command', side_effect=self.command):
+            m.restore_switch_transaction(records)
+        self.assertEqual({p: p.read_bytes() for p in self.before}, self.before)
+
+    def test_gate_failure_restores_every_input(self):
+        calls = []
+        def gate(path):
+            calls.append(path.name)
+            if path.name == 'candidate.log':
+                raise subprocess.CalledProcessError(1, ['ninja'])
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_transaction(gate)
+        self.assertEqual(calls, ['candidate.log', 'recovery.log'])
+        self.assertEqual({p: p.read_bytes() for p in self.before}, self.before)
+        with self.q.state() as state:
+            self.assertEqual(state['tasks']['tu/f']['status'], 'rejected')
+
+    def test_finish_requires_committed_config(self):
+        self.run_transaction(lambda path: None)
+        def command(args, **kw):
+            if args[:2] == ['git', 'show']:
+                path = args[2].split(':', 1)[1]
+                return SimpleNamespace(stdout=(self.src.read_bytes() if path.startswith('src/') else b'old config'))
+            return subprocess.CompletedProcess(args, 0)
+        with patch.object(m, 'ROOT', self.root), patch.object(m, 'command', side_effect=command):
+            with self.assertRaisesRegex(ValueError, 'verified switch data configuration'):
+                m.cmd_finish(self.q, SimpleNamespace(target='tu/f', commit='abc'))
+        with self.q.state() as state:
+            self.assertEqual(state['tasks']['tu/f']['status'], 'verified')
+
+    def test_configure_failure_restores_and_recovery_failure_stays_integrating(self):
+        configure_calls = []
+        def command(args, **kw):
+            if args[-1] == 'configure.py':
+                configure_calls.append(args)
+                raise subprocess.CalledProcessError(1, args)
+            return self.command(args, **kw)
+        with patch.object(m, 'ROOT', self.root), patch.object(m, 'command', side_effect=command), \
+                patch.object(m, 'build_gates'), patch.dict('sys.modules', automatch=self.fake):
+            with self.assertRaises(subprocess.CalledProcessError):
+                m.switch_transaction(self.q, 'tu/f', 'owner', self.draft, self.src.read_text(),
+                                     [('rodata', 'table', ['.L1'])], self.root / 'logs')
+        self.assertEqual(len(configure_calls), 2)
+        self.assertEqual({p: p.read_bytes() for p in self.before}, self.before)
+        with self.q.state() as state:
+            task = state['tasks']['tu/f']
+            self.assertEqual(task['status'], 'integrating')
+            self.assertIn('recovery failed', task['result'])
+
+    def test_recovery_refuses_intervening_edit_before_any_write(self):
+        self.run_transaction(lambda path: None)
+        with self.q.state() as state:
+            records = json.loads(Path(state['tasks']['tu/f']['switch_transaction']).read_text())
+        self.data.write_text('unrelated edit\n')
+        current = {p: p.read_bytes() for p in self.before}
+        with patch.object(m, 'ROOT', self.root), patch.object(m, 'command', side_effect=self.command):
+            with self.assertRaisesRegex(ValueError, 'additional edits'):
+                m.restore_switch_transaction(records)
+        self.assertEqual({p: p.read_bytes() for p in self.before}, current)
+
+
+if __name__ == '__main__':
+    unittest.main()
