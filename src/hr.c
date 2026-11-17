@@ -2,7 +2,22 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/hr", his_rank_init);
+extern s16 op_free;
+void his_rank_init(void);
+void his_rank_init(void) {
+    s32 rank;
+
+    if (M2C_FIELD(Sys, s16 *, 0xC) == 0) {
+        rank = M2C_FIELD(Sys, s16 *, 0xA);
+    } else if (M2C_FIELD(Sys, s16 *, 0xC) == 1) {
+        rank = op_free + 3;
+    } else if (M2C_FIELD(Sys, s16 *, 0xC) == 2) {
+        rank = M2C_FIELD(Sys, s16 *, 0x10) + 6;
+    }
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x16) = rank;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+}
 
 static void hr_scr(void);
 M2C_UNK hr_work_set();
