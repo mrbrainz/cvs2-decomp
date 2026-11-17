@@ -1349,7 +1349,42 @@ void pl1b_spa1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_spa2);
+extern s16 pl1b_spa2_tbl__816[4];
+void pl1b_spa2(PLW *wk);
+void pl1b_spa2(PLW *wk) {
+    PLW *temp_s0;
+    u8 *p;
+
+    temp_s0 = wk->opp;
+    p = wk->unk_3C0;
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+    }
+    if (wk->frm_03 != 0) {
+        if (catch_check(wk, wk->unk_142 + 0x30) == 1) {
+            wk->step += 1;
+            wk->timer = pl1b_spa2_tbl__816[wk->unk_142];
+            wk->timer2 = 1;
+            wk->unk_020 = 0xF;
+            wk->unk_021 = 0;
+            ok_catch(wk);
+            pl_catch_sd(wk);
+            catch_hosei0(wk);
+            temp_s0->unk_189[1] = 3;
+            pls1b_set(wk, 0xD);
+            pls1b_set(wk, 6);
+            CpSnd_pl_vo_Req(wk, 0x2C);
+            p[2] = 0;
+            return;
+        }
+        wk->step = 5;
+        pl_char_set(wk, 2, wk->unk_142 + 0x33);
+        CpSnd_pl_vo_Req(wk, 0xE);
+    }
+}
 
 extern M2C_UNK pl1b_spa3_tbl__828;
 void pl1b_spa3(PLW *arg0);
