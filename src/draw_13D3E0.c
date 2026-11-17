@@ -72,12 +72,47 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_fade);
 
 typedef struct { f32 m[16]; } M16;
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_atrb);
+void flmatInit(M16 *);
+void flmatMakeTrans(M16 *, f32, f32, f32);
+void flmatSetXYZ33(M16 *, f32, f32, f32);
+static void draw_work_model_atrb(void *arg0, s32 arg1);
+static void draw_work_model_atrb(void *arg0, s32 arg1) {
+    M16 sp30;
+    s32 temp_v1;
+
+    temp_v1 = arg1 & 0xE0;
+    switch (temp_v1) {
+    case 0x20:
+        cpSetTrnslMode(1, 0);
+        break;
+    case 0x40:
+        cpSetTrnslMode(1, 1);
+        break;
+    case 0x60:
+        cpSetTrnslMode(1, 4);
+        break;
+    case 0x80:
+        cpSetTrnslMode(4, 1);
+        break;
+    case 0x0:
+    default:
+        cpSetTrnslMode(4, 5);
+        break;
+    }
+    if (arg1 & 2) {
+        if (M2C_FIELD(arg0, s32 *, 0x28) & 0x4000) {
+            flmatMakeTrans(&sp30, M2C_FIELD(arg0, f32 *, 0x100), M2C_FIELD(arg0, f32 *, 0x104), 0.0f);
+            flmatSetXYZ33(&sp30, 0.0f, 0.0f, 0.0f);
+        } else {
+            flmatInit(&sp30);
+        }
+        flSetRenderState(0x1A, (s32) &sp30);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_player);
 
 typedef struct { f32 x, y, z, w; } V4;
-void flmatInit(M16 *);
 void flvecrRotTransPers(V4 *, V4 *);
 s32 fptosi(f32);
 extern f32 sys_obj_prio[];
