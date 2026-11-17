@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { s8 v_s8[0x40 / 1]; u8 v_u8[0x40 / 1]; } dm24_set_tbl;
+static void dm24_work_ini(PLW *wk);
 static void dm24_mes_move(void);
 extern struct { s16 timer; s8 fade; s8 voice; } dm24_time_tbl[];
 void dm24_work_mov00();
@@ -170,14 +172,14 @@ static void dm24_mes_move(void) {
 }
 
 static void dm24_work_move();
-extern s8 dm24_set_tbl[];
+
 
 static void dm24_work_set(void) {
     PLW *temp_v0;
     s32 var_s0;
     s8 *var_s1;
 
-    var_s1 = dm24_set_tbl;
+    var_s1 = dm24_set_tbl.v_s8;
     var_s0 = 0;
 loop_1:
     if (*var_s1 >= 0) {
@@ -193,7 +195,34 @@ loop_1:
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_ini);
+extern u8 model_work[];
+extern u8 dm24_fad_tbl[];
+extern u8 dm24_pos_tbl[];
+extern u8 dm24_tbl[];
+static void dm24_work_ini(PLW *wk) {
+    struct ini_vec3 { f32 x, y, z; };
+    struct r170_vec4 { f32 x, y, z, w; };
+    void *temp_a2;
+    void *temp_a3;
+    void *temp_t2;
+    void *temp_v1;
+
+    wk->vel_x = 0;
+    temp_v1 = (u8 *)dm24_set_tbl.v_u8 + (wk->vel_y * 4);
+    temp_t2 = (void *) ((((s32 *)dm24_tbl)[M2C_FIELD(temp_v1, s8 *, 1)]) + (wk->vel_x * 8));
+    wk->disp_flags = 0x421;
+    temp_a3 = (u8 *)dm24_pos_tbl + (M2C_FIELD(temp_t2, s8 *, 2) * 0xC);
+    *(struct ini_vec3 *)&wk->unk_030 = *(struct ini_vec3 *)temp_a3;
+    *(struct ini_vec3 *)&wk->unk_054 = *(struct ini_vec3 *)&wk->unk_030;
+    temp_a2 = (u8 *)dm24_fad_tbl + (M2C_FIELD(temp_t2, s8 *, 5) * 0x10);
+    *(struct r170_vec4 *)((u8 *)(wk) + 96) = *(struct r170_vec4 *)((u8 *)(temp_a2) + 0);
+    wk->unk_020 = M2C_FIELD(temp_v1, s8 *, 2);
+    wk->unk_023 = M2C_FIELD(temp_v1, s8 *, 3);
+    wk->unk_088 = (s16) M2C_FIELD(temp_v1, s8 *, 0);
+    wk->unk_02C = model_work + 0x40;
+    wk->timer = M2C_FIELD(temp_t2, s16 *, 0);
+    wk->unk_002 = M2C_FIELD(temp_t2, s8 *, 7);
+}
 
 extern void (*dm24_work_move_jp__140[])();
 static void dm24_work_move();
