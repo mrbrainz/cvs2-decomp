@@ -90,3 +90,4 @@ anon_140_003E3440  # cs_replay02 switch table (gr.rodata, automatch)
 anon_1531  # tr_item_ck switch table (cs_2DACE0.rodata, automatch)
 anon_624  # pl_gauge_max_sd switch table (pl_2BD270.rodata, automatch)
 anon_118_003CC130
+anon_273_003DF8F0  # internet_to_modem switch table (dialing.rodata, queue)

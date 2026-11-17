@@ -346,14 +346,74 @@ void internet_connect_10(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", internet_to_modem);
+M2C_UNK sock_close(s32);
+extern s32 sock;
+extern s8 USER_PL_ID;
+extern u8 SEL_PLAYER;
+extern void CS_Music_Pause(u32);
+extern void tk_disp_dialog_matching(void);
+void internet_to_modem(void);
+void internet_to_modem(void)
+{
+    reset_NG_flag = 1;
+
+    switch (COM_R_No_1) {
+    case 0:
+        COM_R_No_1++;
+        sdStreamStopN();
+        break;
+    case 1:
+        COM_R_No_1++;
+        Vs_Cnt_0 = 0x3C;
+        COM_R_No_3 = 0;
+        COM_R_No_Disconnect = 0;
+        sock_close(sock);
+        break;
+    case 2:
+        if (--Vs_Cnt_0 < 0) {
+            COM_R_No_1++;
+        }
+        break;
+    case 3:
+        if (disconnect()) {
+            CS_Music_Pause(0);
+            COM_R_No_2 = 0;
+            COM_R_No_3 = 0;
+            COM_R_No_1++;
+        }
+        break;
+    case 4:
+        COM_R_No_1++;
+        dcon_tk_w[4] = 0x20;
+        reset_NG_flag = 0;
+        tk_disp_dialog_matching();
+        break;
+    case 5:
+        reset_NG_flag = 0;
+        if (--dcon_tk_w[4] <= 0) {
+            COM_R_No_1++;
+            sdStreamStopN();
+        }
+        break;
+    case 6:
+        COM_R_No_3 = 0;
+        COM_R_No_2 = 0;
+        COM_R_No_1 = 0;
+        COM_R_No_0 = 8;
+        if (USER_PL_ID != 0) {
+            SEL_PLAYER = 2;
+        } else {
+            SEL_PLAYER = 1;
+        }
+        break;
+    }
+}
 
 extern u8 COM_R_No_1;
 extern s8 COM_R_No_3;
 extern u8 COM_R_No_Disconnect;
 extern s16 Vs_Cnt_0;
 extern u8 COM_R_No_0;
-M2C_UNK sock_close(s32);
 extern s8 COM_RET;
 extern s8 PPP_ErrorStatus;
 extern s32 sock;
