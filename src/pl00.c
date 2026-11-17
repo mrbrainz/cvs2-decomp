@@ -48,7 +48,28 @@ void pl00_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_appear);
+extern void (*pl00_appear_tbl__65[])();
+extern void (*vs01_appear_tbl__66[2])();
+extern void (*vs09_appear_tbl__67[2])();
+extern void (*vs10_appear_tbl__68[2])();
+extern void (*vs13_appear_tbl__69[])();
+void pl00_appear(PLW *wk);
+void pl00_appear(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->opp->unk_001;
+    if (temp_v1 == 1) {
+        vs01_appear_tbl__66[wk->step]();
+    } else if (temp_v1 == 9) {
+        vs09_appear_tbl__67[wk->step]();
+    } else if (temp_v1 == 16) {
+        vs10_appear_tbl__68[wk->step]();
+    } else if (temp_v1 == 19) {
+        vs13_appear_tbl__69[wk->step]();
+    } else {
+        pl00_appear_tbl__65[wk->step]();
+    }
+}
 
 void pl00_appear0();
 void pl00_appear0(PLW *wk) {

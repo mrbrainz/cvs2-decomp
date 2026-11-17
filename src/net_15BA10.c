@@ -323,7 +323,28 @@ void net_menu_mv03(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv04);
+extern u8 pos_tbl00__279[];
+void net_menu_mv04(PLW *arg0);
+void net_menu_mv04(PLW *arg0) {
+    s8 *link = (s8 *)arg0->link;
+    void *temp_v1;
+    s32 idx;
+
+    if (arg0->unk_004 == 0) {
+        arg0->unk_002 = 0;
+        arg0->unk_004 += 1;
+        arg0->disp_flags |= 1;
+        arg0->unk_088 = arg0->unk_020 + 0x1C;
+        arg0->unk_02C = model_work + 0x40;
+    }
+    if ((tmp_buff[0] == arg0->unk_020) && (tmp_buff[1] != 0)) {
+        arg0->unk_002 = 1;
+        idx = arg0->unk_020 * 2;
+        idx = idx + *link;
+        temp_v1 = pos_tbl00__279 + (idx * 0xC);
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)&arg0->unk_030 = *(struct vec3 *)temp_v1; }
+    }
+}
 
 typedef struct {
     s8 pad0[2];

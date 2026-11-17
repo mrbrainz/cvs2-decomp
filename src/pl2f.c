@@ -61,7 +61,30 @@ void pl2f_win1(PLW *wk) {
 }
 
 static void pl2f_sp3_exit(PLW *arg0, s8 arg1);
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win2);
+extern s8 pl2f_win_tbl__57[];
+void pl2f_win2(PLW *wk);
+void pl2f_win2(PLW *wk) {
+    s8 var_a0;
+
+    wk->step += 1;
+    wk->unk_3D7[7] = 0;
+    wk->timer = 0x66;
+    var_a0 = wk->unk_1D9 - 1;
+    if (var_a0 < 0) {
+        var_a0 = pl2f_win_tbl__57[Rnd() & 0xF] - 1;
+    }
+    if ((Sys->unk_13B | Sys->unk_032) != 0) {
+        if (var_a0 == 1) {
+            var_a0 = 5;
+        }
+    }
+    wk->unk_1D9 = var_a0;
+    wk->unk_021 = var_a0;
+    if (var_a0 != 1) {
+        pl_speech(wk, (Rnd() & 1) + 1);
+    }
+    pl_char_set(wk, 0, var_a0 + 0x2C);
+}
 
 extern void (*pl2f_win3_jmp__77[])();
 void pl2f_win3();

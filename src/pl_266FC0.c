@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void pl_move_00267DC0(PLW *wk);
 void sp_gauge_up_set(s32 arg0);
 void pl_dm_init1(PLW *wk);
 void dm_grd_init(PLW *wk);
@@ -288,7 +289,43 @@ void pl_com_clr(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move_2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move_00267DC0);
+void target_dist(PLW *wk);
+void pl_move_00267DC0(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_a0;
+    s8 temp_v0;
+
+    temp_s1 = wk->opp;
+    target_dist(wk);
+    if ((((u8) wk->unk_1A3[1] == 0) | ((u8) temp_s1->unk_1A3[1] == 0)) != 0) {
+        if (wk->unk_006 != 8) {
+            sp_gauge_sub(wk);
+        }
+    }
+    vit_rcv_sub(wk);
+    temp_a0 = Sys->unk_158[wk->unk_548];
+    switch (temp_a0) {
+    case 0:
+        temp_v0 = wk->unk_252[4];
+        if ((temp_v0 != temp_a0) && (temp_v0 == 1)) {
+            gc_init(wk);
+        }
+        break;
+    case 2:
+    case 3:
+        break;
+    case 1:
+        if (wk->unk_1A9 > 0) {
+            wk->unk_1A9 = 0;
+        }
+        break;
+    }
+    if (wk->unk_252[4] != Sys->unk_158[wk->unk_548]) {
+        gc_ctr_set(wk);
+        wk->unk_252[4] = Sys->unk_158[wk->unk_548];
+    }
+    pl_move_2(wk);
+}
 
 extern s8 vit_rcv_ok[4];
 extern s16 vit_rcv_timer[4];
@@ -490,7 +527,6 @@ void timer_dec_sub(PLW *wk) {
     }
 }
 
-void target_dist(PLW *wk);
 void target_dist(PLW *wk) {
     HITBOX sp8;
     HITBOX *temp_a1;

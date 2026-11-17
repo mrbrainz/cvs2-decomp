@@ -74,7 +74,36 @@ INCLUDE_ASM("asm/nonmatchings/dcon", network_select_menu);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", new_connect);
 
-INCLUDE_ASM("asm/nonmatchings/dcon", change_connect);
+extern u8 network_work[];
+s32 netEnter_UserInfomarion(u8 *);
+void change_connect(void);
+void change_connect(void) {
+    s16 ret;
+
+    switch (dcon_tk_w.f4_u8) {
+    case 0:
+        dcon_tk_w.f4_u8 += 1;
+        Dcon_Work_Init();
+        memset(network_work, 0, 0x34);
+        network_work[6] = 1;
+        /* fallthrough */
+    case 1:
+        ret = netEnter_UserInfomarion(network_work);
+        switch (ret) {
+        case 0:
+            dcon_tk_w.f2_s8 = 2;
+            dcon_tk_w.f3_s8 = 1;
+            dcon_tk_w.f4_u8 = 0;
+            dcon_tk_w.f5_s8 = 0;
+            break;
+        case 1:
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f4_u8 = 0;
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 dcon_free_w[];
 void continue_connect(void) {

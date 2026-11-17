@@ -484,7 +484,50 @@ void pl2c_nml_p07(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_nml_k00);
+void pl2c_nml_k00(PLW *wk, s32 arg1);
+void pl2c_nml_k00(PLW *wk, s32 arg1) {
+    s32 var_a1;
+    u8 temp_a2;
+
+    var_a1 = arg1;
+    wk->step += 1;
+    temp_a2 = wk->unk_142;
+    switch (temp_a2) {
+    case 0:
+        if (wk->unk_202 < 0x30) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+        break;
+    case 1:
+        if (wk->lever_act & 4) {
+            wk->step = 2;
+            wk->vel_y = 0x40000;
+            var_a1 = 0x1E;
+            wk->acc_y = -0x8000;
+        } else if (wk->unk_202 < 0x30) {
+            wk->step = 6;
+            var_a1 = 8;
+            wk->unk_159 = 0;
+        } else {
+            wk->step = 6;
+            var_a1 = 9;
+            wk->unk_159 = 0;
+        }
+        break;
+    case 2:
+        if (wk->unk_202 < 0x30) {
+            var_a1 = 0xA;
+            wk->step = 4;
+        } else {
+            var_a1 = 0xB;
+            wk->step = 3;
+        }
+        break;
+    }
+    pl_atck_nml(wk, var_a1);
+}
 
 extern u8 pl2c_k02_tbl__353[];
 void pl2c_nml_k02();
