@@ -1345,7 +1345,22 @@ void pl1e_spb5(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spb6);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spb7);
+void pl1e_spb7(PLW *wk);
+void pl1e_spb7(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        if ((s16)(--wk->timer) == 0) {
+            if (wk->unk_142 == 0) {
+                wk->step = wk->step + 1;
+            } else {
+                wk->step = 9;
+            }
+            pl_char_set(wk, 2, wk->unk_142 + 0x37);
+        }
+    }
+    pl1e_rate_move(wk);
+}
 
 void pl1e_spb8();
 void pl1e_spb8(PLW *wk) {
