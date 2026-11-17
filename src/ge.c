@@ -42,7 +42,178 @@ static void groove_edit00_sub(void) {
     load(7);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_edit01);
+M2C_UNK ge_warning_disp(s32);
+s32 op_swdata();
+s32 shot_ng_ck_no_snd();
+s32 shot_ok_ck(void);
+s32 shot_ok_ck_no_snd(void);
+extern s16 ge_money[2];
+extern s8 ge_yn_f;
+extern s8 mc_id;
+extern s8 CS_Option_Work[];
+extern void *ge_warning_mes_tbl[];
+extern void gr_menu_set00(void);
+extern void gr_menu_set01(void);
+extern int shot_ng_ck(void);
+extern void cs_snd_can(int);
+extern void cs_snd_cur(int);
+void groove_edit01(void);
+void groove_edit01(void)
+{
+    unsigned short sw;
+
+    switch (Sys->unk_000[4]) {
+    case 0:
+        Sys->unk_000[4]++;
+        *(s16 *)((char *)Sys + 8) = 30;
+        screen_fade_set(-1, *(s16 *)((char *)Sys + 8), 0);
+        *(s16 *)((char *)Sys + 14) = 0;
+        gr_menu_set00();
+        break;
+
+    case 1:
+        *(s16 *)((char *)Sys + 8) -= 1;
+        if (*(s16 *)((char *)Sys + 8) > 0) {
+            break;
+        }
+        Sys->unk_000[4]++;
+        *(s16 *)((char *)Sys + 8) = 0;
+        /* fall through */
+    case 2:
+        if (shot_ng_ck_no_snd()) {
+            if (Sys->unk_000[5] != 3) {
+                cs_snd_can(0);
+                Sys->unk_000[5] = 3;
+            }
+        } else if (shot_ok_ck()) {
+            switch (Sys->unk_000[5]) {
+            case 0:
+            case 1:
+            case 2:
+                gr_menu_set01();
+                Sys->unk_000[4] = 3;
+                *(s16 *)((char *)Sys + 8) = 8;
+                goto shared_exit;
+            case 3:
+                *(s16 *)((char *)Sys + 8) = 1;
+                Sys->unk_000[4] = 8;
+            default:
+            shared_exit:
+                return;
+            }
+        } else if (*(s16 *)((char *)Sys + 8) == 0) {
+            sw = op_swdata();
+            if (sw & 3) {
+                *(s16 *)((char *)Sys + 8) = 8;
+                cs_snd_cur(0);
+                if (sw & 1) {
+                    Sys->unk_000[5]--;
+                }
+                if (sw & 2) {
+                    Sys->unk_000[5]++;
+                }
+                Sys->unk_000[5] = (Sys->unk_000[5] + 4) % 4;
+            }
+        } else {
+            *(s16 *)((char *)Sys + 8) -= 1;
+        }
+        break;
+
+    case 3:
+        if (shot_ng_ck()) {
+            Sys->unk_000[4] = 2;
+        } else if (shot_ok_ck()) {
+            if (Sys->unk_000[5] == 1) {
+                if ((ge_money[0] > 4000 || ge_money[1] > 4000) &&
+                    CS_Option_Work[0x4F] == 0) {
+                    Sys->unk_000[4] = 5;
+                } else if (Sys->unk_000[6] != mc_id) {
+                    Sys->unk_000[4] = 4;
+                    ge_yn_f = 1;
+                } else {
+                    Sys->unk_000[4] = 6;
+                }
+            } else {
+                Sys->unk_000[4] = 6;
+            }
+        } else if (*(s16 *)((char *)Sys + 8) == 0) {
+            sw = op_swdata();
+            if (sw & 3) {
+                *(s16 *)((char *)Sys + 8) = 8;
+                cs_snd_cur(0);
+                if (sw & 1) {
+                    mc_id--;
+                }
+                if (sw & 2) {
+                    mc_id++;
+                }
+                mc_id &= 1;
+            }
+        } else {
+            *(s16 *)((char *)Sys + 8) -= 1;
+        }
+        break;
+
+    case 4:
+        if (shot_ok_ck()) {
+            if (ge_yn_f == 0) {
+                Sys->unk_000[4] = 6;
+            } else {
+                Sys->unk_000[4] = 2;
+            }
+        } else if (shot_ng_ck_no_snd()) {
+            cs_snd_can(0);
+            Sys->unk_000[4] = 2;
+        } else {
+            sw = op_swdata();
+            if (sw & 0xC) {
+                cs_snd_cur(0);
+                if (sw & 4) {
+                    ge_yn_f--;
+                }
+                if (sw & 8) {
+                    ge_yn_f++;
+                }
+                ge_yn_f &= 1;
+            }
+        }
+        ge_warning_disp((s32) ge_warning_mes_tbl[3]);
+        yes_no_disp_yu(ge_yn_f, 0x124);
+        break;
+
+    case 5:
+        if (shot_ok_ck_no_snd() || shot_ng_ck_no_snd()) {
+            cs_snd_can(0);
+            Sys->unk_000[4] = 2;
+        }
+        ge_warning_disp((s32) ge_warning_mes_tbl[1]);
+        break;
+
+    case 7:
+        *(s16 *)((char *)Sys + 8) -= 1;
+        if (*(s16 *)((char *)Sys + 8) <= 0) {
+            *(s16 *)((char *)Sys + 14) = 1;
+            Sys->unk_000[3] = 2;
+            Sys->unk_000[4] = 0;
+            *(s16 *)((char *)Sys + 10) = 0;
+        }
+        break;
+
+    case 6:
+        Sys->unk_000[4]++;
+        *(s16 *)((char *)Sys + 8) = 21;
+        screen_fade_set(-1, 20, 1);
+        break;
+
+    case 8:
+        *(s16 *)((char *)Sys + 8) -= 1;
+        if (*(s16 *)((char *)Sys + 8) <= 0) {
+            Sys->unk_000[3] = 3;
+            Sys->unk_000[4] = 0;
+        }
+        break;
+    }
+}
 
 extern void (*groove_mode_jp__190[])();
 void groove_edit02();
@@ -144,12 +315,7 @@ void mode_edit_0006(void) {
     }
 }
 
-M2C_UNK ge_warning_disp(s32);
 void nfSetSize(f32);
-s32 op_swdata();
-s32 shot_ng_ck_no_snd();
-s32 shot_ok_ck(void);
-s32 shot_ok_ck_no_snd(void);
 extern void *ge_warning_mes_tbl[];
 extern s8 old_ge_r_no;
 void mode_edit_0007(void);
