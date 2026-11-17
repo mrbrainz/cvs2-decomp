@@ -152,10 +152,32 @@ void type01_move_0028B480(PLW *wk) {
     type01_jmp_tbl__81_003939D0[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type01_int_0028B520);
+void type01_mov_0028B610(PLW *wk);
+extern u8 type01_char_tbl__89[4];
+void type01_int_0028B520(PLW *wk);
+void type01_int_0028B520(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls29_char_set((s32) wk, type01_char_tbl__89[(u8)wk->unk_021]);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)&wk->alpha = *(V4f *)&temp_s0->alpha;
+    *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->timer = 0;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    type01_mov_0028B610(wk);
+}
 
 extern void (*type01_mov_tbl__94[])();
-void type01_mov_0028B610(PLW *wk);
 void type01_mov_0028B610(PLW *wk) {
     PLW *temp_a2;
     s8 var_a1;
