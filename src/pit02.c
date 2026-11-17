@@ -35,7 +35,49 @@ void gp_judge(void *arg0, s8 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pit02", Pit02_set);
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv00);
+extern u8 model_work[];
+s16 round_timer_calc(s64, SYS *);
+static void pit02_mv00(PLW *wk);
+static void pit02_mv00(PLW *wk) {
+    s32 var_v1_2;
+    s64 temp_a0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v1 = wk->unk_004;
+    if (temp_v1 == 0) {
+        wk->unk_004 = temp_v1 + 1;
+        wk->disp_flags |= 0x400;
+        wk->scale_x = 0x3F800000;
+        wk->scale_y = 0x3F800000;
+        wk->scale_z = 0x3F800000;
+        wk->unk_002 = 1;
+    }
+    if ((wk->unk_004 == 1) && (M2C_FIELD(Sys, s16 *, 0x10C) < 0xA)) {
+        wk->scale_x = 0x3F800000;
+        wk->scale_y = 0x3E400000;
+        wk->scale_z = 0;
+        wk->unk_004 = wk->unk_004 + 1;
+    }
+    if (Sys->unk_033[6] == 3) {
+        wk->unk_088 = 0xC4;
+        wk->unk_02C = model_work + 0x40;
+    } else {
+        temp_v1_2 = wk->unk_023;
+        if (temp_v1_2 == 0) {
+            var_v1_2 = M2C_FIELD(Sys, s16 *, 0x10C) / 10;
+        } else {
+            temp_a0 = temp_v1_2;
+            if (temp_a0 == 1) {
+                var_v1_2 = (s16) M2C_FIELD(Sys, s16 *, 0x10C) % 10;
+            } else {
+                var_v1_2 = round_timer_calc(temp_a0, Sys);
+            }
+        }
+        wk->unk_088 = (s16) (var_v1_2 + 0x28);
+        wk->unk_02C = model_work + 0x40;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv01);
 
