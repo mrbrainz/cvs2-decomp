@@ -8,7 +8,7 @@ typedef struct JirituNode {
     u8 str[15];
     struct JirituNode *next;
 } JirituNode;
-s32 sstrtom(s32, u8 *, M2C_UNK);
+s32 sstrtom(s32 arg0, u8 *arg1, M2C_UNK arg2);
 s32 jiritu_makedisp(JirituNode *arg0, s32 arg1);
 s32 jiritu_makedisp(JirituNode *arg0, s32 arg1) {
     s32 var_s0 = 0;
@@ -177,7 +177,31 @@ s32 shiftlen(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", sstrtom);
+s32 setmean(s32, u16, M2C_UNK);
+s32 sstrtom(s32 arg0, u8 *arg1, M2C_UNK arg2) {
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s32 var_s0;
+    s32 var_v0;
+    u8 c;
+
+    var_s0 = arg0;
+    while ((c = *arg1) != 0) {
+        temp_v1 = c & 0xFF;
+        if (temp_v1 < 0x80 || (temp_v1 >= 0xA0 && temp_v1 < 0xE0)) {
+            var_s0 += setmean(var_s0, *arg1++, arg2) * 2;
+        } else {
+            var_s0 += setmean(var_s0, (temp_v1 << 8) | arg1[1], arg2) * 2;
+            arg1 += 2;
+        }
+    }
+    temp_v1_2 = var_s0 - arg0;
+    var_v0 = temp_v1_2 >> 1;
+    if (temp_v1_2 < 0) {
+        var_v0 = (temp_v1_2 + 1) >> 1;
+    }
+    return var_v0;
+}
 
 s32 srch_ucode(s32);
 s32 to_ucode(s32 arg0);
