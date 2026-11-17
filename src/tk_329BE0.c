@@ -34,7 +34,30 @@ void tk_dcon_junle_sel(void) {
     net_time_disp();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_dcon_in_junle);
+void nwSetEff_AutoSelectMark(s8 arg0);
+extern u16 USER_LOSE;
+extern u16 USER_WIN;
+void tk_dcon_in_junle(void);
+void tk_dcon_in_junle(void) {
+    void *temp_v0;
+
+    tk_bg_set();
+    tk_eff_set(1, 0xC, (void *)tk_eff_mv_00329FF0);
+    tk_eff_set(1, 0xE, (void *)tk_eff_dummy);
+    tk_eff_set(1, 0x9F, (void *)tk_eff_dummy);
+    tk_eff_set(1, 0xF, (void *)tk_eff_mv1);
+    temp_v0 = tk_eff_set(1, 0x1A, (void *)tk_eff_mv3_0032A210);
+    M2C_FIELD(temp_v0, s8 *, 0x20) = 2;
+    M2C_FIELD(temp_v0, s8 **, 0x14) = &lobby_cursor[2];
+    if ((USER_WIN + USER_LOSE) >= 0x32) {
+        tk_eff_set(1, 0x15, (void *)tk_eff_dummy);
+    } else {
+        nwSetEff_AutoSelectMark(2);
+    }
+    nwSetEff_AutoSelectMark(1);
+    tk_rank_set(232.0f, 192.0f, USER_RANK);
+    net_time_disp();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv_00329FF0);
 
@@ -47,7 +70,6 @@ INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv3_0032A210);
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv7);
 
 extern u8 tk_eff_mv7[];
-void nwSetEff_AutoSelectMark(s8 arg0);
 void nwSetEff_AutoSelectMark(s8 arg0) {
     void *temp_v0;
 
