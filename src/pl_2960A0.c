@@ -566,7 +566,51 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_kick);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_last_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_calc);
+void combo_calc(PLW *arg0);
+void combo_calc(PLW *arg0) {
+    s8 temp_v1;
+
+    arg0->unk_141 = 2;
+    if (Sys->unk_130[arg0->unk_548] != 3) {
+        temp_v1 = arg0->unk_1E9;
+        switch (temp_v1) {
+        case -1:
+            break;
+        case 0:
+            super_calc(arg0, (s16) -((arg0->unk_142 + 1) * 56));
+            return;
+        case 1:
+            if (arg0->unk_15A != 0) {
+                arg0->unk_15A = 1;
+                arg0->unk_1E2 = 0;
+                return;
+            }
+            super_calc(arg0, -0x48);
+            return;
+        case 2:
+            super_calc(arg0, -0xC0);
+            return;
+        case 3:
+            if (arg0->unk_208 != 0) {
+                arg0->unk_208 = 0;
+                arg0->unk_1E2 = 0;
+            }
+            break;
+        case 4:
+            if (arg0->unk_208 != 0) {
+                arg0->unk_208 = 0;
+            }
+            super_calc(arg0, -0x48);
+            return;
+        case 5:
+            if (arg0->unk_208 != 0) {
+                arg0->unk_208 = 0;
+                arg0->unk_1E2 = 0;
+            }
+            break;
+        }
+    }
+}
 
 void gc_calc(PLW *wk);
 void gc_calc(PLW *wk) {
