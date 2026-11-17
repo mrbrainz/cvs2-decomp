@@ -78,7 +78,43 @@ void staff_roll00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_roll01);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_roll02);
+static void staff_end();
+static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+s32 Start_demo_cut();
+extern s16 end_time_tbl__109[];
+void staff_roll02(void);
+void staff_roll02(void) {
+    s32 temp_v0;
+    s8 temp_a1;
+
+    temp_v0 = Start_demo_cut();
+    if (temp_v0 != 0) {
+        staff_end();
+    }
+    M2C_FIELD(Sys, s16 *, 0xA) = (s16) (M2C_FIELD(Sys, s16 *, 0xA) + 1);
+    temp_a1 = Sys->unk_000[5];
+    switch (temp_a1) {
+    case 0:
+        if (M2C_FIELD(Sys, s16 *, 0xA) > end_time_tbl__109[Sys->unk_03B[0xCE]]) {
+            Sys->unk_000[5] += 1;
+            staff_model_sub2(7, 0, 0, 0);
+            return;
+        }
+        return;
+    case 1:
+        if (M2C_FIELD(Sys, s16 *, 0xA) > (end_time_tbl__109[Sys->unk_03B[0xCE]] + 0x1F4)) {
+            Sys->unk_000[5] += 1;
+            return;
+        }
+        break;
+    case 2:
+        Sys->unk_000[4] += 1;
+        Sys->unk_000[5] = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        screen_fade_set(-0x01000000, 0x1E, 1);
+        break;
+    }
+}
 
 void staff_roll03();
 void staff_roll03(void) {
@@ -89,7 +125,6 @@ void staff_roll03(void) {
     }
 }
 
-static void staff_end();
 static void staff_end(void) {
     Sys->unk_000[4] = 3;
     Sys->unk_000[5] = 0;
@@ -155,7 +190,6 @@ static void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     }
 }
 
-static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
 static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     void *temp_v0;
 
