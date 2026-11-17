@@ -332,7 +332,27 @@ void esel_work_mov02(void *arg0) {
     esel_work_mov02_jmp__1558[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov02_00);
+struct sp8_t { s8 bytes[8]; };
+extern struct sp8_t anon_1563;
+void esel_work_mov02_00(PLW *arg0);
+void esel_work_mov02_00(PLW *arg0) {
+    struct sp8_t sp8;
+    s8 temp_v1;
+    s8 sw;
+
+    sp8 = anon_1563;
+    temp_v1 = arg0->unk_004;
+    if (temp_v1 == 0) {
+        arg0->unk_004 = (s8) (temp_v1 + 1);
+        sw = SelectWork.v_u8[0x1F];
+        arg0->unk_088 = (s16) sp8.bytes[sw];
+        arg0->unk_02C = (u8 *) (model_work + 0x40);
+        if ((((u32) sw) <= (2U - 1)) || (sw == 5)) {
+            arg0->unk_030 = (f32) (-5.0f + arg0->unk_030);
+        }
+        arg0->unk_002 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov02_01);
 
