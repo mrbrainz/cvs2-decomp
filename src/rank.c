@@ -161,7 +161,14 @@ static void rank_demo03(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/rank", Rank_work_init);
+extern u8 ranking_init_tbl[];
+void Rank_work_init(void);
+void Rank_work_init(void) {
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        memcpy(RankingWork + i * 0x160, ranking_init_tbl + i * 0x160, 0x160);
+    }
+}
 
 extern s8 option_init_tbl[];
 void rank_data_set(void *arg0);
