@@ -1116,7 +1116,47 @@ void pl17_sp52(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp53);
+void pl17_sp53(PLW *wk);
+void pl17_sp53(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s32 temp_a0;
+    s32 temp_s1;
+    s32 temp_s1_2;
+    s32 temp_s1_3;
+    s32 temp_s1_4;
+
+    pl_char_move(wk);
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->timer2 = 1;
+        temp_a0 = Rnd() & 3;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            temp_s1 = (s16) ((Rnd() & 0xF) - 0x3B);
+            ef_bomb_set(wk, temp_s1, (s16) ((Rnd() & 0xF) + 0x4D));
+            break;
+        case 1:
+            temp_s1_2 = (s16) ((Rnd() & 0xF) - 0x3B);
+            ef_bomb_set(wk, temp_s1_2, (s16) (0x4D - (Rnd() & 0xF)));
+            break;
+        case 2:
+            temp_s1_3 = (s16) (-0x3B - (Rnd() & 0xF));
+            ef_bomb_set(wk, temp_s1_3, (s16) ((Rnd() & 0xF) + 0x4D));
+            break;
+        case 3:
+            temp_s1_4 = (s16) (-0x3B - (Rnd() & 0xF));
+            ef_bomb_set(wk, temp_s1_4, (s16) (0x4D - (Rnd() & 0xF)));
+            break;
+        }
+        temp_v1_2 = wk->timer - 1;
+        wk->timer = temp_v1_2;
+        if ((s16) temp_v1_2 <= 0) {
+            wk->step += 1;
+        }
+    }
+}
 
 extern void (*pl17_sp6_tbl__680[])();
 void pl17_sp6();
