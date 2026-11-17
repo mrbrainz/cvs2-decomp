@@ -345,9 +345,77 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dt_cube_set);
 
-void dt_etc_set_sub(s32, s32);
+static void dt_etc_set_sub(void *arg0, s32 arg1);
 static void dt_etc_set(s32 a0, u8 a1) {
-    dt_etc_set_sub(a0, a1 + 0x12);
+    dt_etc_set_sub((void *) a0, a1 + 0x12);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dt_etc_set_sub);
+typedef struct { f32 x, y, z; } V3f;
+extern u8 model_work[];
+extern V3f dm09_dt_etc_tbl00[];
+static void dt_etc_set_sub(void *arg0, s32 arg1) {
+    PLW *temp_v0;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+
+    temp_v0 = (PLW *)Pull_work(0, 6, 0);
+    if (temp_v0 != 0) {
+        temp_v0->move = (void (*)(PLW *))dm09_00_move_0016C440;
+        temp_v0->unk_002 = 0;
+        temp_v0->unk_020 = 0xA;
+        temp_v0->vel_x = arg1;
+        temp_v0->timer = 0x14;
+        temp_v0->timer2 = 0x23;
+        *(V3f *)&temp_v0->unk_030 = dm09_dt_etc_tbl00[0];
+        *(V3f *)&temp_v0->unk_048 = dm09_dt_etc_tbl00[1];
+        *(V3f *)&temp_v0->unk_070 = dm09_dt_etc_tbl00[2];
+        temp_v0->unk_023 = 0;
+        temp_v0->unk_022 = 0;
+        temp_v0->disp_flags = 1;
+        temp_v0->unk_088 = (s16)temp_v0->vel_x;
+        temp_v0->unk_02C = model_work + 0x60;
+        temp_v0->owner = arg0;
+        temp_v0->unk_08F = 0x5A;
+        temp_v0_2 = (PLW *)Pull_work(0, 6, 0);
+        if (temp_v0_2 != 0) {
+            temp_v0_2->move = (void (*)(PLW *))dm09_00_move_0016C440;
+            temp_v0_2->unk_002 = 0;
+            temp_v0_2->unk_020 = 7;
+            temp_v0_2->vel_x = arg1;
+            temp_v0_2->timer = 0x1E;
+            temp_v0_2->timer2 = 0x23;
+            *(V3f *)&temp_v0_2->unk_030 = dm09_dt_etc_tbl00[3];
+            *(V3f *)&temp_v0_2->unk_070 = dm09_dt_etc_tbl00[4];
+            temp_v0_2->unk_023 = 0;
+            temp_v0_2->unk_022 = 0;
+            temp_v0_2->scale_z = 0;
+            temp_v0_2->scale_y = 0;
+            temp_v0_2->scale_x = 0;
+            temp_v0_2->disp_flags = 0x401;
+            temp_v0_2->unk_088 = (s16)temp_v0_2->vel_x;
+            temp_v0_2->unk_02C = model_work + 0x60;
+            temp_v0_2->owner = arg0;
+            temp_v0_2->unk_08F = 0x5A;
+            temp_v0_3 = (PLW *)Pull_work(0, 6, 0);
+            if (temp_v0_3 != 0) {
+                temp_v0_3->move = (void (*)(PLW *))dm09_00_move_0016C440;
+                temp_v0_3->unk_002 = 0;
+                temp_v0_3->unk_020 = 0xC;
+                temp_v0_3->vel_x = arg1;
+                temp_v0_3->timer = 0xF;
+                temp_v0_3->timer2 = 0x23;
+                *(V3f *)&temp_v0_3->unk_030 = dm09_dt_etc_tbl00[5];
+                *(V3f *)&temp_v0_3->unk_048 = dm09_dt_etc_tbl00[6];
+                *(V3f *)&temp_v0_3->unk_070 = dm09_dt_etc_tbl00[7];
+                temp_v0_3->unk_023 = 0;
+                temp_v0_3->unk_022 = 0;
+                temp_v0_3->disp_flags = 0x31;
+                temp_v0_3->unk_088 = (s16)temp_v0_3->vel_x;
+                temp_v0_3->unk_02C = model_work + 0x60;
+                temp_v0_3->alpha = 1.0f;
+                temp_v0_3->owner = arg0;
+                temp_v0_3->unk_08F = 0x5A;
+            }
+        }
+    }
+}
