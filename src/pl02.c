@@ -268,7 +268,54 @@ void ty02_app05(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", type03_app);
+void type03_app(PLW *arg0);
+void type03_app(PLW *arg0) {
+    s8 *base = (s8 *)arg0->unk_3C0;
+    u8 *p = (u8 *)(base + 2);
+    s16 temp_v1_2;
+    u8 temp_v1;
+
+    if (*(u8 *)&arg0->unk_3C2[0] != 0) {
+        if (Sys->unk_13F[3] == 0) {
+            pl_char_move(arg0);
+            goto block_3;
+        }
+    } else {
+block_3:
+        temp_v1 = *p;
+        switch (temp_v1) {
+        case 0:
+            *p += 1;
+            arg0->timer = 0;
+            arg0->timer2 = 0;
+            pl_char_set(arg0, 0, 0x55);
+            return;
+        case 1:
+        case 3:
+            if (arg0->frm_03 != 0) {
+                *p += 1;
+                arg0->timer = pl_speech(arg0, arg0->frm_03);
+            }
+            break;
+        case 2:
+        case 4:
+            temp_v1_2 = arg0->timer - 1;
+            arg0->timer = temp_v1_2;
+            if ((s16) temp_v1_2 == 0) {
+                *p += 1;
+                arg0->timer2 += 1;
+                pl_char_set(arg0, 0, arg0->timer2 + 0x55);
+            }
+            break;
+        case 5:
+            if ((s8) arg0->frm_flags < 0) {
+                arg0->timer2 = 0;
+                pl_to_normal(arg0);
+            }
+            break;
+        }
+    }
+}
 
 void type04_app(PLW *arg0);
 void type04_app(PLW *arg0) {
