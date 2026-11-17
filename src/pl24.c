@@ -2304,7 +2304,63 @@ void pl24_spa0(PLW *wk) {
     pl_char_set(wk, 2, 0x3D);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_spa1);
+static void pl24_spa_set0();
+static void pl24_spa_set1();
+static void pl24_spa_set2();
+void pl24_spa1(PLW *wk);
+void pl24_spa1(PLW *wk) {
+    s16 temp_v0;
+    s32 temp_v1_2;
+    u16 temp_v1;
+
+    if (wk->unk_549 == 0) {
+        temp_v1 = wk->lever_trg;
+        if (temp_v1 & 0x10) {
+            pl24_spa_set0();
+            return;
+        }
+        if (temp_v1 & 0x20) {
+            pl24_spa_set1();
+            return;
+        }
+        if (temp_v1 & 0x40) {
+            pl24_spa_set2();
+            return;
+        }
+    } else {
+        temp_v1_2 = (u16) wk->unk_49A & 0xF;
+        switch (temp_v1_2) {
+        case 0:
+            if (wk->timer < 0x14) {
+                pl24_spa_set0();
+                return;
+            }
+            break;
+        case 1:
+            if (wk->timer < 0x14) {
+                pl24_spa_set1();
+                return;
+            }
+            break;
+        case 2:
+            if (wk->timer < 0x14) {
+                pl24_spa_set2();
+                return;
+            }
+            break;
+        }
+    }
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        pl24_spa_set0(wk);
+        return;
+    }
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        pl_rate_add_x(wk);
+    }
+}
 
 void pl24_spa2();
 void pl24_spa2(PLW *wk) {
@@ -2367,7 +2423,6 @@ void pl24_spa6(PLW *wk) {
     }
 }
 
-static void pl24_spa_set0();
 static void pl24_spa_set0(PLW *wk) {
     wk->step = 2;
     wk->acc_x = 0x8000;
@@ -2378,7 +2433,6 @@ static void pl24_spa_set0(PLW *wk) {
     pl_rune_sd(wk);
 }
 
-static void pl24_spa_set1();
 static void pl24_spa_set1(PLW *wk) {
     wk->step = 3;
     wk->acc_x = 0x8000;
@@ -2389,7 +2443,6 @@ static void pl24_spa_set1(PLW *wk) {
     pl_rune_sd(wk);
 }
 
-static void pl24_spa_set2();
 static void pl24_spa_set2(PLW *wk) {
     wk->step = 4;
     wk->acc_x = 0x8000;
