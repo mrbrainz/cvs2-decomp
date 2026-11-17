@@ -70,7 +70,38 @@ static void pet1e_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_int);
+s32 fptosi(f32);
+static void pet1e_char_set2(PLW *arg0, s32 arg1);
+void pet1e_mov(s32, s32, s32);
+void pet1e_int(PLW *wk, PLW *arg1);
+void pet1e_int(PLW *wk, PLW *arg1) {
+    s32 tmp;
+    s16 py;
+
+    wk->unk_004 += 1;
+    wk->cd = arg1->cd;
+    wk->unk_022 = 0;
+    pet1e_char_set2(wk, 3);
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = arg1->disp_prio;
+    wk->dir = arg1->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&arg1->pos_fx_x;
+    tmp = fptosi(128.0f * wk->unk_04C);
+    py = wk->pos_y;
+    wk->pos_y = py + tmp;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    M2C_FIELD(arg1, s16 *, 0x3CE) = 0;
+    pet1e_mov((s32) wk, (s32) arg1, (s32) py);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mov);
 
@@ -234,7 +265,6 @@ void mv04_00(PLW *wk, PLW *other) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_01);
 
-s32 fptosi(f32);
 static s32 pet1e_eye_ck();
 void mv04_02(void *arg0, void *arg1);
 void mv04_02(void *arg0, void *arg1) {
@@ -590,7 +620,6 @@ void mv0c_00(void *arg0, M2C_UNK arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_01);
 
-static void pet1e_char_set2(PLW *arg0, s32 arg1);
 void mv0c_02();
 void mv0c_02(void *arg0) {
     ef_char_move();
