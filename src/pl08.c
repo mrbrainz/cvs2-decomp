@@ -1031,7 +1031,26 @@ void kabe_jmp3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp20);
+void pl08_sp20(PLW *wk);
+void pl08_sp20(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    wk->step += 1;
+    wk->unk_1AF = 1;
+    super_add(wk, 4);
+    wk->vel_x = ((s16)((temp_s0->pos_x - wk->pos_x) * 4) << 0x10) / 256;
+    wk->vel_y = (((s16)((temp_s0->pos_y - wk->pos_y) * 6) << 0x10) / 256) + 0x8C000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x7000;
+    wk->pos_y += 0x13;
+    if (wk->vel_x < 0) {
+        wk->dir = 0;
+    } else {
+        wk->dir = 1;
+    }
+    pl_char_set(wk, 2, 5);
+}
 
 static void izuna_set();
 s32 jp_catch_check4();
