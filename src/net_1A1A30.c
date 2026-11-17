@@ -207,7 +207,22 @@ s32 hs_char_move2(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", pl_char_move);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", pl_char_set);
+void pl_char_set(PLW *wk, s32 a1, s32 a2);
+void pl_char_set(PLW *wk, s32 a1, s32 a2) {
+    u32 *kinds;
+    u8 *anim;
+    u32 *p;
+    u32 *new_var;
+
+    wk->anim_kind = a1;
+    wk->anim_no = a2;
+    new_var = wk->anim_kinds;
+    kinds = new_var;
+    anim = wk->cd->anim;
+    p = (u32 *)(anim + kinds[a1]);
+    wk->frame = (PL_FRAME *)(anim + p[a2]);
+    char_set3((PL_FRAME *) wk, (CHAR_DATA *) wk->frame);
+}
 
 void wk_chr_tbl_sd(PLW *, u16);
 void shell_char_set(PLW *arg0, s32 *arg1, s32 arg2);
