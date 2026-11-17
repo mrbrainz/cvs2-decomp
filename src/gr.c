@@ -456,7 +456,37 @@ void gr_move0000(s32 a0, s32 a1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0001);
+void gr_move0001(PLW *arg0);
+void gr_move0001(PLW *arg0) {
+    s8 temp_a2;
+
+    temp_a2 = arg0->unk_004;
+    switch (temp_a2) {
+    case 0:
+        arg0->unk_004 = temp_a2 + 1;
+        arg0->disp_flags |= 0x400;
+        arg0->unk_002 = 1;
+        *(s32 *)&arg0->unk_030 = 0x3EC28F5C;
+        /* fallthrough */
+    case 1:
+        if (gr_dead_check((s32) arg0) == 0) {
+            arg0->unk_034 = (f32) (gr_data_ix * -0x15);
+            if (gr_dec_timer != 0) {
+                arg0->scale_x = 0x3F800000;
+                arg0->scale_y = 0x3F800000;
+                arg0->scale_z = 0x3F800000;
+                break;
+            }
+            arg0->scale_x = 0x3F800000;
+            arg0->scale_y = 0x3F48B439;
+            arg0->scale_z = 0;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 extern s8 gr_panel_num;
 extern s8 gr_data_ptr;
