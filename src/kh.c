@@ -74,7 +74,7 @@ void khmem_raw(s32 arg0) {
 void *kh_endof();
 M2C_UNK kh_append(s32, s32 *, void **, s32);
 M2C_UNK kh_append_init(s32, s32);
-s32 kh_merge_getone(M2C_UNK);
+static s32 kh_merge_getone(M2C_UNK arg0);
 void kh_mergesort(s32 arg0, M2C_UNK arg1);
 void kh_mergesort(s32 arg0, M2C_UNK arg1) {
     struct { s8 p[0xc]; s32 v; } *fa_temp_s2_C;
@@ -103,7 +103,48 @@ void kh_mergesort(s32 arg0, M2C_UNK arg1) {
     fa_temp_s2_C->v = sp48;
 }
 
-INCLUDE_ASM("asm/nonmatchings/kh", kh_merge_getone);
+void *kh_skip(void *arg0);
+typedef struct KhList {
+    s32 unk0;
+    u16 prio;
+    u16 pad6;
+    void *items;
+    struct KhList *next;
+} KhList;
+s32 kh_priority(s32, u16);
+static s32 kh_merge_getone(M2C_UNK arg0) {
+    KhList *var_s0;
+    void *temp_s1;
+    KhList *var_a0;
+    u16 var_a1;
+    void *temp_v0;
+    u16 var_v0;
+
+    var_a0 = (KhList *)arg0;
+    var_s0 = 0;
+    if (var_a0 != 0) {
+        do {
+            if ((var_a0->items != 0) && ((var_s0 == 0) || (var_a0->prio > var_a1))) {
+                var_a1 = var_a0->prio;
+                var_s0 = var_a0;
+            }
+            var_a0 = var_a0->next;
+        } while (var_a0 != 0);
+    }
+    if (var_s0 == 0) {
+        return 0;
+    }
+    temp_s1 = var_s0->items;
+    var_s0->items = kh_skip(temp_s1);
+    temp_v0 = var_s0->items;
+    if (temp_v0 == 0) {
+        var_v0 = 0;
+    } else {
+        var_v0 = kh_priority(var_s0->unk0, M2C_FIELD(temp_v0, u16 *, 0xE));
+    }
+    var_s0->prio = var_v0;
+    return (s32)temp_s1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/kh", kh_append_init);
 
@@ -129,7 +170,6 @@ static s32 exist_kouho(s32 arg0, s32 arg1) {
     return 0;
 }
 
-void *kh_skip(void *arg0);
 void *kh_skip(void *arg0) {
     void *temp_v0;
     void *var_a0;

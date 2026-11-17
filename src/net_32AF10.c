@@ -58,7 +58,37 @@ INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room02_mv);
 
 INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room03_mv);
 
-INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room04_mv);
+extern s16 CHAT_LOG_VIEW;
+extern s8 Tr_matching_chat;
+void tk_eff_change(PLW *, s16);
+void net_vs_room04_mv(PLW *arg0);
+void net_vs_room04_mv(PLW *arg0) {
+    s16 temp_a3;
+    s32 temp_a2;
+
+    temp_a3 = (arg0->unk_022 != 0) ? 0xB0 : 0x44;
+    switch (arg0->unk_020) {
+    case 0:
+        if (CHAT_LOG_VIEW != arg0->unk_08C) {
+            arg0->unk_08C = CHAT_LOG_VIEW;
+            temp_a2 = (CHAT_LOG_VIEW != 0) ? 1 : 0;
+            tk_eff_change(arg0, (s16)(temp_a3 - temp_a2));
+        }
+        break;
+    case 1:
+        if ((u8)Tr_matching_chat == 0) {
+            arg0->unk_002 = 0;
+            break;
+        }
+        arg0->unk_002 = 1;
+        if (CHAT_LOG_VIEW != arg0->unk_08C) {
+            arg0->unk_08C = CHAT_LOG_VIEW;
+            temp_a2 = (CHAT_LOG_VIEW != 0) ? 1 : 0;
+            tk_eff_change(arg0, (s16)(temp_a3 - temp_a2));
+        }
+        break;
+    }
+}
 
 extern u8 Tournament_status;
 static void net_vs_room05_mv();

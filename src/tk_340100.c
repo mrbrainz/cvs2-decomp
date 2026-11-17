@@ -189,7 +189,37 @@ static void tk_eff_waku(TkWaku *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff0_mv_003410A0);
+extern s8 reguration_read_num;
+extern s16 kiyaku_tbl[];
+static void tk_eff0_mv_003410A0(PLW *arg0);
+static void tk_eff0_mv_003410A0(PLW *arg0) {
+    s8 temp_a1;
+    u8 *temp_a2;
+
+    temp_a1 = arg0->unk_004;
+    temp_a2 = (u8 *)arg0->link;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        /* fallthrough */
+    case 1:
+        arg0->unk_002 = 0;
+        if (temp_a2[0xE] == 0) {
+            arg0->unk_002 = 1;
+            if (arg0->unk_020 == 0) {
+                if (temp_a2[0xC] != 0) {
+                    temp_a2[0xC] = 0;
+                    tk_eff_change(arg0, kiyaku_tbl[temp_a2[7]]);
+                }
+            } else if (((u8)reguration_read_num != 0) && (temp_a2[7] >= 8)) {
+                arg0->unk_002 = 1;
+            } else {
+                arg0->unk_002 = 0;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff1_mv);
 

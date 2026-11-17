@@ -76,7 +76,7 @@ extern void gr_vm_data_set(int);
 extern void sel_item00_set(void);
 extern void replay_set00(int);
 extern int vm_left_check(void);
-extern void left_check(void);
+static void left_check(void);
 extern void replay_set02(void);
 extern int gr_data_sel(void);
 extern int gr_decision_sub(int);
@@ -314,7 +314,23 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_vm_data_set);
 
 INCLUDE_ASM("asm/nonmatchings/gr", vm_left_check);
 
-INCLUDE_ASM("asm/nonmatchings/gr", left_check);
+extern s8 gr_data_ix;
+extern u8 ReplayInfo[];
+extern s8 gr_data_cnt;
+extern s8 gr_data_ptr;
+static void left_check(void) {
+    s8 i;
+    u8 *p;
+
+    for (i = 0, p = ReplayInfo; i < 10; i++, p += 0x14) {
+        if (p[9] != 0) {
+            break;
+        }
+    }
+    gr_data_cnt = i;
+    gr_data_ix = (s8)(i % 3);
+    gr_data_ptr = (s8)(i - gr_data_ix);
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_data_sel);
 
