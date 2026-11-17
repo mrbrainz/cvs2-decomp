@@ -390,11 +390,43 @@ s32 a1;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move08);
+static s32 comn_dead_ck();
+extern u8 model_work[];
+s16 stg_mdlmove_calc(s32, s32, s32, s32);
+extern u8 exbs_mv08_chr[];
+void exbs_set_move08(PLW *wk);
+void exbs_set_move08(PLW *wk) {
+    s16 ret;
+    s16 temp_v0;
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0x0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->unk_002 = 1;
+        wk->timer2 = *(u8 *)&wk->unk_021 * wk->unk_020;
+        wk->timer = 0;
+    case 0x1:
+        if (comn_dead_ck(wk) == 0) {
+            temp_v0 = wk->timer + 1;
+            wk->timer = temp_v0;
+            if (temp_v0 >= wk->timer2) {
+                wk->timer = 0;
+            }
+            ret = stg_mdlmove_calc((s32)exbs_mv08_chr, wk->timer2, wk->timer, wk->unk_020);
+            wk->unk_088 = ret + M2C_FIELD(wk, s16 *, 0x90);
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move09);
 
-static s32 comn_dead_ck();
 void exbs_set_move07();
 void exbs_set_move0a();
 void exbs_set_move0a(void *arg0) {
