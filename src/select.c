@@ -156,4 +156,27 @@ void clear_prevwd(void) {
 
 INCLUDE_ASM("asm/nonmatchings/select", add_prevwd);
 
-INCLUDE_ASM("asm/nonmatchings/select", raw_newwd);
+extern u8 kana_ustr[];
+extern struct { u8 *yomi; s16 len; s8 f6; u8 f7; u8 f8; u8 pad9[3]; void *tango; } newwd__154;
+extern u8 tango_buf[];
+extern u8 yomi_buf[];
+M2C_UNK *raw_newwd(s32 arg0, s32 arg1, M2C_UNK arg2);
+M2C_UNK *raw_newwd(s32 arg0, s32 arg1, M2C_UNK arg2)
+{
+  u8 *tb;
+  strncpy((void *) yomi_buf, (s32) (kana_ustr - (-arg0)), arg1);
+  arg1 = arg1;
+  yomi_buf[arg1] = 0;
+  tb = tango_buf;
+  if (yomi_buf)
+  {
+  }
+  meantosjis(meanbuf, (void *) tb, kouho_makedisp(arg0, arg1, arg2, (M2C_UNK) meanbuf));
+  newwd__154.yomi = yomi_buf;
+  newwd__154.len = (s16) arg1;
+  newwd__154.f6 = 0;
+  newwd__154.f7 = 0x19;
+  newwd__154.f8 = 0;
+  newwd__154.tango = tango_buf;
+  return (void *) (&newwd__154);
+}
