@@ -57,7 +57,71 @@ void network_mode03(void) {
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode04);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", modem_setting);
+extern u8 network_work[];
+s32 netfile_load_move(s8 *);
+s32 nwSetMenu_ModemSetting(u8 *);
+s32 modem_setting(void);
+s32 modem_setting(void) {
+    s32 var_v0;
+    s16 temp_v1;
+    s8 *temp_a0;
+    s8 temp_v0;
+
+    temp_a0 = &Sys->unk_000[5];
+    temp_v0 = Sys->unk_000[5];
+    var_v0 = 0;
+    switch (temp_v0) {
+    case 0:
+        Sys->unk_000[5] += 1;
+        Sys->unk_000[6] = 0;
+    default:
+        break;
+    case 1:
+        var_v0 = 0;
+        if (netfile_load_move(temp_a0) != 0) {
+            Sys->unk_000[5] += 1;
+            Work_init_all();
+            Dcon_Work_Init();
+            net_char_load(5);
+        }
+        break;
+    case 2:
+        Sys->unk_000[5] += 1;
+        Work_init_all(temp_a0);
+        Dcon_Work_Init();
+        memset((s32) network_work, 0, 0x34);
+        nwSetMenu_ModemSetting(network_work);
+        break;
+    case 3:
+        temp_v1 = nwSetMenu_ModemSetting(network_work);
+        switch (temp_v1) {
+        case 0:
+            Sys->unk_000[5] = 4;
+            break;
+        case -1:
+            break;
+        case -2:
+            Sys->unk_000[5] = 5;
+            break;
+        }
+        break;
+    case 4:
+        Work_init_all(temp_a0);
+        Sys->unk_000[5] = 0;
+        menu_model_set();
+        sel_item00_set();
+        var_v0 = 1;
+        break;
+    case 5:
+        Work_init_all(temp_a0);
+        Sys->unk_000[5] = 0;
+        menu_model_set();
+        sel_item00_set();
+        var_v0 = 2;
+        break;
+    }
+    return var_v0;
+}
 
 extern s16 Psw[];
 static s32 menu_sw_get(void);

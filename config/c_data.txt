@@ -93,3 +93,4 @@ anon_118_003CC130
 anon_273_003DF8F0  # internet_to_modem switch table (dialing.rodata, queue)
 anon_185_003CB920  # groove_edit01 switch table (ge.rodata, queue)
 anon_204_003D09E0  # cmd_gc_check switch table (cmd.rodata, queue)
+anon_175_003CB9B0  # modem_setting switch table (net_15BA10.rodata, queue)
