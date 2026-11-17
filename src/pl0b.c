@@ -174,7 +174,22 @@ void pl0b_appear10(PLW *wk) {
     pl_char_set(wk, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear11);
+void pl0b_appear11(PLW *wk);
+void pl0b_appear11(PLW *wk) {
+    if (Sys->unk_13F[3] == 0) {
+        s8 *base = (s8 *)wk->unk_3C0;
+        u8 *p = (u8 *)(base + 8);
+        (*(u8 *)&wk->unk_3C8[0]) -= 1;
+        if ((s32) (*(u8 *)&wk->unk_3C8[0]) <= 0) {
+            wk->step += 1;
+            pl_char_set(wk, 0, 0x54);
+            *p = 0x28;
+        }
+        pl_char_move(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl0b_appear12();
 void pl0b_appear12(PLW *wk) {
