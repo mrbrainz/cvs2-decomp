@@ -734,7 +734,48 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13_sub);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move14);
+void exbs_set_move14(PLW *wk);
+void exbs_set_move14(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+    case 1:
+        if (comn_dead_ck(wk) == 0) {
+            switch (Sys->unk_000[4]) {
+            case 3:
+                wk->unk_002 = 1;
+                wk->unk_088 = 0x10;
+                wk->unk_02C = model_work + 0x40;
+                return;
+            case 4:
+            case 5:
+                wk->unk_002 = 1;
+                switch (ending_mes_no) {
+                case 33:
+                case 35:
+                    wk->unk_002 = 0;
+                    return;
+                case 34:
+                    wk->unk_002 = 1;
+                    wk->unk_088 = 0x10;
+                    wk->unk_02C = model_work + 0x40;
+                    return;
+                }
+                break;
+            default:
+                wk->unk_002 = 0;
+                return;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 static s32 comn_dead_ck(arg0)
 void *arg0;
