@@ -199,7 +199,35 @@ void pit01_mv02_p1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_s0);
+void pit01_mv02_s0(PLW *wk);
+void pit01_mv02_s0(PLW *wk) {
+    s32 temp_t0;
+    s8 temp_a1;
+    PLW *temp_a3;
+
+    temp_t0 = (*(u8 *)&wk->unk_021 != 0) ? 6 : 0;
+    temp_a1 = wk->unk_004;
+    temp_a3 = wk->link;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_002 = 1;
+    case 1:
+        if (M2C_FIELD(temp_a3, s16 *, 0x208) != 0) {
+            wk->unk_088 = temp_t0 + 0x7D;
+            wk->unk_02C = model_work + 0x40;
+            wk->unk_004 = wk->unk_004 + 1;
+            return;
+        }
+        wk->unk_088 = temp_t0 + 0x7C;
+        wk->unk_02C = model_work + 0x40;
+        return;
+    case 2:
+        if (M2C_FIELD(temp_a3, s16 *, 0x208) == 0) {
+            wk->unk_004 = 1;
+        }
+        break;
+    }
+}
 
 typedef struct {
     u8 p0[2];

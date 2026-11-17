@@ -265,7 +265,7 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
 static s32 ce_work_set(void);
 static void cs_c_edit_loadinit_name(void);
 M2C_UNK cs_c_edit_plt_editinit();
-M2C_UNK cs_c_edit_plt_kage();
+static M2C_UNK cs_c_edit_plt_kage(void);
 static void cs_c_edit_plt_makage();
 static void ce_reset_work();
 static void ce_reset_work(void) {
@@ -433,7 +433,28 @@ static void cs_c_edit_plt_save(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_editinit);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_kage);
+static M2C_UNK cs_c_edit_plt_kage(void) {
+    s32 i;
+    u16 *p;
+    u32 c1;
+    u32 c0;
+
+    i = 1;
+    ColorRam[0x68] = i;
+    p = (u16 *)(ColorRam + 0x70) + 1;
+    c1 = 0xFFFF;
+    c0 = 0x8000;
+
+    do {
+        if (color_edit_work.bytes[4] == i) {
+            *p = c1;
+        } else {
+            *p = c0;
+        }
+        i++;
+        p++;
+    } while (i < 16);
+}
 
 static void cs_c_edit_plt_defcol(void);
 static void cs_c_edit_plt_defcol(void) {

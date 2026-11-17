@@ -96,11 +96,11 @@ void bdash_check(s32 a0) {
     dash_check((void *) a0, (void *)(a0 + 0x260), (void *) 8);
 }
 
-void button0_check(s32, s32, s32);
+static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2);
 extern M2C_UNK btn_28_tbl;
 void sjump_check();
 void sjump_check(s32 a0) {
-    button0_check(a0, a0 + 0x268, (s32) &btn_28_tbl);
+    button0_check((PLW *) a0, (u8 *)(a0 + 0x268), (s32) &btn_28_tbl);
 }
 
 void btn_aa6cd_check(void *a0, void *a1) {
@@ -1266,7 +1266,21 @@ INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_move);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_sub);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", button0_check);
+extern s32 (*button0_check_tbl__1125[2])();
+static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2) {
+    u8 temp_a3;
+    u8 temp_v0;
+
+    temp_a3 = arg1[5];
+    if ((temp_a3 != 0) && (arg0->unk_006 != 0xD)) {
+        temp_v0 = temp_a3 - 1;
+        arg1[5] = temp_v0;
+        if (temp_v0 != 0) {
+            return 1;
+        }
+    }
+    return button0_check_tbl__1125[(s8)arg1[0]](arg0, arg1, arg2);
+}
 
 static void btn_ck_ok_ck(void *arg0, u16 arg1);
 void button0_ck_init(void *arg0, void *arg1, u16 *arg2);

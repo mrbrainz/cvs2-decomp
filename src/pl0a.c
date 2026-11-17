@@ -1792,7 +1792,32 @@ void pl0a_sp0b3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0b4);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0b5);
+extern s16 heart_buru_t[4];
+void pl0a_sp0b5(PLW *wk);
+void pl0a_sp0b5(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_rate_add_x(temp_s0);
+    wk->timer += 1;
+    wk->timer &= 3;
+    temp_s0->pos_x += heart_buru_t[wk->timer];
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        catch_dm_calc(wk, wk->unk_142 + 0x21);
+        ef_phit_sup_set(wk, -0x4F, 0x36);
+        pl_tight_sd(temp_s0);
+        CpSnd_cm_vo_Req(temp_s0, 0x15);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x33);
+        ef_gr_set(wk, 0, 0);
+        pl_land_sd(wk);
+    }
+    pl_char_move(wk);
+    catch_hosei1(wk);
+}
 
 void pl0a_sp0b6();
 void pl0a_sp0b6(PLW *wk) {

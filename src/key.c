@@ -141,7 +141,7 @@ static void cmd_input();
 static void key_enter();
 static void cmd_dakuten();
 static void cmd_handakuten();
-M2C_UNK cmd_delete();
+static void cmd_delete(void);
 static void key_r_cursor(void);
 static void key_l_cursor();
 static void cmd_mode_chg(void);
@@ -728,7 +728,32 @@ static void cmd_handakuten(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_delete);
+s32 letlenU(u8 *, u8);
+static void cmd_delete(void) {
+    u8 *var_s0;
+    s32 var_s1;
+    u32 var_s2;
+    u8 *temp_a0;
+
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (*inbuf != 0) {
+            var_s2 = M2C_FIELD(kb, u8 *, 0x4D);
+            var_s0 = inbuf;
+            var_s1 = 2;
+        } else {
+            var_s2 = M2C_FIELD(kb, u8 *, 0x50);
+            var_s0 = basebuf;
+            var_s1 = letlenU(basebuf, var_s2);
+        }
+        if ((var_s2 < strlen((char *) var_s0)) && (var_s1 != 0)) {
+            temp_a0 = &var_s0[var_s2];
+            *temp_a0 = 0;
+            strcat((char *)temp_a0, (char *)&temp_a0[var_s1]);
+            M2C_FIELD(kb, s8 *, 0x4E) = 0;
+            kmj_kill();
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_backspace);
 
@@ -1019,7 +1044,6 @@ static void key_end(void) {
     }
 }
 
-s32 letlenU(u8 *, u8);
 static void key_r_cursor(void) {
     s32 temp_v0;
     u32 var_v0;

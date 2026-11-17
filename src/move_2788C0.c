@@ -81,7 +81,32 @@ void type_0000_00278A60(PLW *wk) {
     type_0000_jp__62[wk->step](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", pos_set_00);
+s32 fptosi(f32);
+extern s32 pos_00_tbl[];
+static void pos_set_00(PLW *wk);
+static void pos_set_00(PLW *wk) {
+    struct vec3 { f32 x, y, z; };
+    PLW *temp_s0;
+    s32 temp_a0;
+    s32 var_s1;
+    s32 *p;
+
+    temp_s0 = wk->owner;
+    p = (s32 *)((u8 *)wk + 0xC0);
+    var_s1 = fptosi(wk->unk_048 * (f32)pos_00_tbl[wk->unk_020]);
+    *(struct vec3 *)((u8 *)wk + 0x3C) = *(struct vec3 *)((u8 *)temp_s0 + 0x3C);
+    wk->pos_fx_y += fptosi(327680.0f * wk->unk_04C);
+    if (temp_s0->dir != 0) {
+        var_s1 = -var_s1;
+    }
+    wk->pos_fx_x += var_s1;
+    p[1] = var_s1;
+    if (*(u8 *)&wk->unk_021 != 0) {
+        wk->dir ^= 1;
+        temp_a0 = temp_s0->opp->pos_fx_x;
+        wk->pos_fx_x = temp_a0 + (temp_a0 - wk->pos_fx_x);
+    }
+}
 
 void move_0000();
 void move_0000(PLW *wk) {
@@ -156,7 +181,6 @@ void type_0006(PLW *wk) {
     type_0006_jp__159[wk->step](wk);
 }
 
-s32 fptosi(f32);
 void move_0600(PLW *wk);
 void move_0600(PLW *wk) {
     PLW *temp_s0;

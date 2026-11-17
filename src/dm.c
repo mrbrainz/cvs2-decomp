@@ -572,7 +572,7 @@ void hs_timer_set(PLW *atk, PLW *def) {
 INCLUDE_ASM("asm/nonmatchings/dm", no_guard_set);
 
 void dm_set_h_back(PLW *wk);
-void slow_time_set();
+void slow_time_set(PLW *wk, s8 arg1);
 extern void (*dm_set_die_jmp__612[])();
 void dm_calc_die(PLW *arg0);
 void dm_calc_die(PLW *arg0) {
@@ -945,7 +945,26 @@ void dm_set_h_back(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", slow_time_set);
+void slow_time_set(PLW *wk, s8 arg1) {
+    switch (arg1) {
+    case 0:
+        if (*(u8 *)((u8 *)wk + 0x18E) == 0) {
+            Sys->unk_125 = 0x1E;
+            Sys->unk_126[0] = 0x3C;
+            Sys->unk_126[1] = 5;
+        } else {
+            Sys->unk_125 = 0x1E;
+            Sys->unk_126[0] = 5;
+            Sys->unk_126[1] = 5;
+        }
+        break;
+    case 1:
+        Sys->unk_125 = 0x14;
+        Sys->unk_126[0] = 3;
+        Sys->unk_126[1] = 3;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", piyo_calc);
 

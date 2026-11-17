@@ -138,7 +138,23 @@ void pl_screen_ck(void) {
 
 INCLUDE_ASM("asm/nonmatchings/replay", screen_in_ck);
 
-INCLUDE_ASM("asm/nonmatchings/replay", screen_lr_ck);
+extern s16 scroll_work[];
+s32 screen_lr_ck(PLW *arg0);
+s32 screen_lr_ck(PLW *arg0)
+{
+  s16 sw3;
+  s16 px;
+  s32 right;
+  sw3 = scroll_work[0x3];
+  px = arg0->pos_x;
+  right = sw3;
+  right = right + scroll_work[0x1a];
+  if ((px + ((s16) (*((u8 *) (&arg0->unk_0A8[2]))))) < right)
+  {
+    return 0;
+  }
+  return (sw3 + scroll_work[0x1b]) >= (px - ((s16) (*((u8 *) (&arg0->unk_0A8[3])))));
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Meltw);
 
