@@ -3,7 +3,7 @@
 #include "m2c.h"
 
 extern u8 model_work[];
-extern u8 ef_jmp_move[];
+void ef_jmp_move(PLW *);
 static void ef_smoke_dash_move(void *arg0);
 s32 ef_jmp_set();
 s32 ef_jmp_set(PLW *arg0) {
