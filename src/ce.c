@@ -570,7 +570,37 @@ void ce_work_mov03(void *arg0) {
     ce_work_mov03_jmp__665[M2C_FIELD(arg0, s8 *, 0x23) / 16]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_00);
+extern struct { f32 x, y, z; } dc09_pos_xx[];
+void ce_work_mov03_00(PLW *arg0);
+void ce_work_mov03_00(PLW *arg0) {
+    struct pos3 { f32 x, y, z; };
+    s32 idx;
+    s8 st;
+    s32 v;
+
+    idx = arg0->unk_023 % 16;
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x401;
+        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_xx[1];
+        /* fallthrough */
+    case 1:
+        if (color_edit_work.bytes[2] == idx) {
+            v = 0x3F800000;
+            arg0->scale_z = v;
+            arg0->scale_y = v;
+            arg0->scale_x = v;
+        } else {
+            v = 0x3F000000;
+            arg0->scale_z = v;
+            arg0->scale_y = v;
+            arg0->scale_x = v;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_01);
 
