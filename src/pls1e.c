@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void type01_mov_002836C0(PLW *wk);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void pls1e_die();
@@ -176,7 +177,21 @@ void type01_int_002835B0(PLW *wk) {
     type01_mov_002836C0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", type01_mov_002836C0);
+extern void (*type01_mov_tbl__110[2])();
+void type01_mov_002836C0(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_a1;
+
+    temp_s1 = wk->owner;
+    if ((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0) || (temp_a1 = temp_s1->unk_006, (temp_a1 != 8))) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    type01_mov_tbl__110[wk->unk_005](wk);
+}
 
 void ty01_m00_00283770();
 void ty01_m00_00283770(PLW *wk) {
