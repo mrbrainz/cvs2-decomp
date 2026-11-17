@@ -145,7 +145,7 @@ void type01_move_00286030(PLW *wk) {
     type01_jmp_tbl__81[wk->unk_004](wk);
 }
 
-void type01_mov_00286140(s32, s32);
+void type01_mov_00286140(s32 a0, s32 a1);
 void type01_int_002860B0(void *arg0);
 void type01_int_002860B0(void *arg0) {
     s32 temp_s0;
@@ -165,7 +165,27 @@ void type01_int_002860B0(void *arg0) {
     type01_mov_00286140((s32) arg0, (s32) temp_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type01_mov_00286140);
+void type01_mov_00286140(s32 a0, s32 a1) {
+    PLW *wk = (PLW *)a0;
+    s16 temp_v1;
+    PLW *temp_s1;
+
+    temp_s1 = wk->link;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    if (temp_s1->unk_14E == 0) {
+        ef_char_move();
+        temp_v1 = wk->timer;
+        if (temp_v1 > 0) {
+            wk->timer = temp_v1 - 1;
+        }
+        if (temp_s1->unk_004 >= 2) {
+            if ((temp_s1->unk_153 != 1) && (wk->timer > 0x14)) {
+                wk->timer = 0x14;
+            }
+            wk->unk_004 += 1;
+        }
+    }
+}
 
 void type01_die(PLW *wk);
 void type01_die(PLW *wk) {
