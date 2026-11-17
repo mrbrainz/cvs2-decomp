@@ -2517,7 +2517,7 @@ void pl_mv12(PLW *wk) {
 }
 
 s32 hit_back_sub(PLW *, M2C_UNK);
-s32 pl_guard_ck2(PLW *);
+s32 pl_guard_ck2(PLW *wk);
 M2C_UNK pl_special_ck(PLW *);
 extern void (*pl_move0_tbl[])();
 void pl_mv120(PLW *arg0);
@@ -5302,7 +5302,44 @@ s32 pl_guard_ck(PLW *wk) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_guard_ck2);
+s32 pl_guard_ck2(PLW *wk) {
+    s8 temp_a2;
+    PLW *temp_v1;
+    void *var_a3;
+
+    temp_v1 = wk->opp;
+    if (wk->unk_1A2 != 0) {
+        return 0;
+    }
+    if (wk->unk_15A != 0) {
+        return 0;
+    }
+    temp_a2 = wk->unk_548;
+    if (Sys->unk_12E[temp_a2] == 0xD) {
+        return 0;
+    }
+    if (wk->unk_549 == 0) {
+        if (wk->lever2 & 8) {
+            if (gp_guard_timer[temp_a2] < 0x28) {
+                gp_guard_timer[temp_a2]++;
+            }
+            if (wk->unk_157 != 0) {
+                return 0;
+            }
+            for (var_a3 = Hitck_chain_top; var_a3 != 0; var_a3 = M2C_FIELD(var_a3, void **, 0xC)) {
+                if ((M2C_FIELD(var_a3, s8 *, 2) != 0) && (M2C_FIELD(var_a3, s8 *, 0) == 1) && (M2C_FIELD(var_a3, u8 *, 0x14C) == 0) && (M2C_FIELD(var_a3, s8 *, 0xAF) != wk->unk_0AF) && (M2C_FIELD(M2C_FIELD(var_a3, void **, 0xB8), u8 *, 9) != 0)) {
+                    return 1;
+                }
+            }
+            if ((M2C_FIELD(temp_v1, u8 *, 0x1AF) != 0) && (M2C_FIELD(M2C_FIELD(temp_v1, void **, 0x3A4), s8 *, 3) >= 0)) {
+                return 1;
+            }
+        } else {
+            gp_guard_timer[temp_a2] = 0;
+        }
+    }
+    return 0;
+}
 
 
 extern u8 pl_action_flag[2];
