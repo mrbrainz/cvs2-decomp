@@ -31,7 +31,7 @@ M2C_UNK Set_disp_tour_info();
 M2C_UNK tk_rank_set(f32, f32, s8);
 extern s8 USER_RANK;
 void tk_eff_mv1();
-void tk_eff_mv3_0032A210();
+static void tk_eff_mv3_0032A210(PLW *arg0);
 void tk_eff_mv_00329FF0();
 void tk_dcon_junle_sel(void);
 void tk_dcon_junle_sel(void) {
@@ -110,7 +110,31 @@ static void tk_eff_mv2(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv3_0032A210);
+extern s8 TASK_ACT_FLAG;
+extern s8 dialog_act;
+extern s8 Shot_ptr;
+extern f32 eff01_cursol_y[][5];
+static void tk_eff_mv3_0032A210(PLW *arg0) {
+    arg0->unk_034 = eff01_cursol_y[arg0->unk_020][*(u8 *)arg0->link];
+    if ((TASK_ACT_FLAG == 0) && (dialog_act == 0) && (arg0->unk_005 < 3) && (Shot_ptr != 0)) {
+        arg0->unk_005 = 3;
+        netInit_Cursor(arg0);
+    }
+    switch (arg0->unk_005) {
+    case 0:
+        arg0->unk_005 += 1;
+        *(s32 *)&arg0->unk_030 = 0xC31A0000;
+        netInit_Cursor(arg0);
+        /* fallthrough */
+    case 1:
+    case 2:
+        tk_bright_sub(arg0);
+        break;
+    case 3:
+        tk_kettei_sub(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv7);
 
