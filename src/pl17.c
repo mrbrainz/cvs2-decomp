@@ -1134,7 +1134,59 @@ void pl17_sp60(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x1F);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp61);
+void pl17_sp61(PLW *arg0);
+void pl17_sp61(PLW *arg0) {
+    s16 temp_v1;
+    s8 temp_v0;
+    struct { u8 f0; u8 f1; } *temp_s1;
+
+    temp_s1 = (void *)arg0->unk_3C0;
+    pl_char_move(arg0);
+    if (temp_s1->f1 != 0) {
+        temp_v1 = arg0->timer;
+        if (temp_v1 == 0) {
+            arg0->timer = temp_v1 + 1;
+            CpSnd_cm_vo_Req(arg0, 0x2A);
+        }
+    }
+    if (arg0->frm_03 == 1) {
+        if (temp_s1->f1 != 0) {
+            if (arg0->unk_142 != 0) {
+                arg0->step += 1;
+                arg0->unk_1AF = 1;
+                pl_char_set(arg0, 2, arg0->unk_142 + 0x22);
+                return;
+            }
+            arg0->step = 3;
+            temp_v0 = arg0->unk_1E9;
+            switch (temp_v0) {
+            case -1:
+                break;
+            case 0:
+                super_calc(arg0, 0xB);
+                break;
+            case 1:
+                super_calc(arg0, 0xA);
+                break;
+            case 2:
+                super_calc(arg0, 0xD);
+                break;
+            case 3:
+                super_calc(arg0, 7);
+                break;
+            case 4:
+                super_calc(arg0, 0xE);
+                break;
+            case 5:
+                super_calc(arg0, 5);
+                break;
+            }
+            sp_gauge_up_sub(arg0);
+        }
+    } else if ((s8) arg0->frm_flags < 0) {
+        pl_to_normal(arg0);
+    }
+}
 
 M2C_UNK pshl17_00_set(PLW *, u8);
 void pl17_sp62(PLW *wk);
