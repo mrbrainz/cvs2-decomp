@@ -10,7 +10,49 @@ s32 Push_work();
 void pls2d_ers();
 void pls2d_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_set);
+static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2);
+void efct_set_0028F510(void *arg0, s8 arg1);
+static void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2);
+void pls2d_set(PLW *arg0, s32 arg1);
+void pls2d_set(PLW *arg0, s32 arg1) {
+    u32 temp_v1;
+
+    temp_v1 = arg1 & 0xFF;
+    switch (temp_v1) {
+    case 0:
+        efct_set_0028F510(arg0, 2);
+        return;
+    case 1:
+        free_set_0028F3C0(arg0, 0, 0);
+        free_set_0028F3C0(arg0, 0, 1);
+        return;
+    case 2:
+        free_set_0028F3C0(arg0, 1, 0);
+        free_set_0028F3C0(arg0, 1, 1);
+        return;
+    case 3:
+        free_set_0028F3C0(arg0, 2, 0);
+        return;
+    case 4:
+        free_set_0028F3C0(arg0, 3, 0);
+        return;
+    case 5:
+        free_set_0028F3C0(arg0, 3, 1);
+        return;
+    case 6:
+        free_set_0028F3C0(arg0, 4, 0);
+        free_set_0028F3C0(arg0, 4, 1);
+        return;
+    case 7:
+        free_set2_0028F470(arg0, 5, 0);
+        return;
+    case 8:
+        free_set_0028F3C0(arg0, 5, 8);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 extern u8 free_mv_tbl__53[];
 static void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
@@ -31,7 +73,6 @@ static void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
 }
 
 extern u8 pls2d_fr5_move[];
-static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2);
 static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
 
@@ -50,7 +91,6 @@ static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
 }
 
 static void pls2d_move(PLW *wk);
-void efct_set_0028F510(void *arg0, s8 arg1);
 void efct_set_0028F510(void *arg0, s8 arg1) {
     void *temp_v0;
 
