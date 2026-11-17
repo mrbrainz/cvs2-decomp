@@ -441,6 +441,9 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14_00);
 
+typedef struct { f32 x, y, z, w; } EselFad;
+extern EselFad esel_fad_tbl[];
+
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14_01);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov15);
@@ -464,8 +467,6 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov19);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov19_00);
 
-typedef struct { f32 x, y, z, w; } EselFad;
-extern EselFad esel_fad_tbl[];
 static void esel_cur_blink_ini(PLW *arg0, s32 arg1);
 static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
     arg0->timer = 0xA;
