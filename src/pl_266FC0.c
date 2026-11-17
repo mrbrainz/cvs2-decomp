@@ -2930,6 +2930,7 @@ void dm_sleep(PLW *wk) {
 
 #include "common.h"
 #include "plw.h"
+void pl_atck_sub(PLW *arg0);
 void pl_ukemi_set(PLW *wk);
 void pl_move1_move(PLW *wk);
 void pl_dm11(PLW *wk);
@@ -4855,7 +4856,72 @@ s32 pl_jatck_set(PLW *arg0) {
     return ((s32 (*)(PLW *))pl_jatck_jmp[arg0->unk_001])(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_atck_sub);
+void pl_atck_sub(PLW *arg0) {
+    s16 temp_a1;
+    s16 var_v1;
+    s8 temp_v1_2;
+    u16 temp_v1;
+    u8 temp_a2;
+
+    if (arg0->unk_549 == 0) {
+        temp_v1 = arg0->atck_btn;
+        if (temp_v1 != 0) {
+            var_v1 = (s16)(temp_v1 & 0x770);
+            arg0->atck_btn = 0;
+        } else {
+            var_v1 = (s16)(arg0->lever_trg & 0x770);
+        }
+        temp_a1 = var_v1;
+        if (temp_a1 != 0) {
+            if (temp_a1 & 0x40) {
+                arg0->unk_142 = 2;
+                arg0->unk_1F9 = 1;
+            } else {
+                if (temp_a1 & 0x400) {
+                    arg0->unk_142 = 2;
+                    arg0->unk_1F9 = 0;
+                } else if (temp_a1 & 0x20) {
+                    arg0->unk_142 = 1;
+                    arg0->unk_1F9 = 1;
+                } else {
+                    if (temp_a1 & 0x200) {
+                        arg0->unk_142 = 1;
+                        arg0->unk_1F9 = 0;
+                    } else if (temp_a1 & 0x10) {
+                        arg0->unk_142 = 0;
+                        arg0->unk_1F9 = 1;
+                    } else if (temp_a1 & 0x100) {
+                        arg0->unk_142 = 0;
+                        arg0->unk_1F9 = 0;
+                    }
+                }
+            }
+        }
+        temp_v1_2 = arg0->unk_1E9;
+        switch (temp_v1_2) {
+        case -1:
+        case 3:
+        case 5:
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 4:
+            temp_a2 = arg0->unk_142;
+            if (temp_a2 != 0) {
+                switch (temp_a2) {
+                case 1:
+                    super_calc(arg0, 1);
+                    return;
+                case 2:
+                    super_calc(arg0, 1);
+                    break;
+                }
+            }
+            break;
+        }
+    }
+}
 
 s32 pl_fdash_ck(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0x549) == 0) {
