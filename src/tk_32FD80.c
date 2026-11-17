@@ -405,7 +405,49 @@ static void tk_tor_honsen_mv(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_number_mv);
+extern u8 DispBlockNumber;
+static void tk_tor_number_mv(PLW *arg0);
+static void tk_tor_number_mv(PLW *arg0) {
+    s32 var_s0;
+
+    if ((u8) Tr_matching_chat != 0) {
+        arg0->unk_002 = 0;
+        return;
+    }
+    arg0->unk_002 = 1;
+    if ((GetMaxLevel() & 0xFF) == 3) {
+        switch (DispBlockLevel) {
+        case 1:
+            if (DispBlockNumber > 0x10) {
+                arg0->unk_002 = 0;
+            } else {
+                var_s0 = DispBlockNumber + 0x74;
+            }
+            break;
+        case 2:
+            if (DispBlockNumber == 1) {
+                var_s0 = 0x8A;
+            } else {
+                var_s0 = 0x8B;
+            }
+            break;
+        default:
+            arg0->unk_002 = 0;
+            break;
+        }
+    } else if (DispBlockLevel == 1) {
+        if (DispBlockNumber > 0x10) {
+            arg0->unk_002 = 0;
+        } else {
+            var_s0 = DispBlockNumber + 0x74;
+        }
+    } else {
+        arg0->unk_002 = 0;
+    }
+    if (arg0->unk_002 != 0) {
+        tk_eff_change(arg0, (s16) var_s0);
+    }
+}
 
 extern u8 MyEntryInfo[];
 extern void *DispEntryPtr;
