@@ -127,7 +127,41 @@ INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv6);
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rank_mark);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rank_mark2);
+extern f32 rrank_pos[2];
+extern f32 test_rank[];
+static void tk_rank_mark2(PLW *wk);
+static void tk_rank_mark2(PLW *wk) {
+    s16 temp_v1;
+
+    switch (wk->unk_004) {
+    case 0:
+        temp_v1 = M2C_FIELD(wk, s16 *, 0xA6) - 1;
+        M2C_FIELD(wk, s16 *, 0xA6) = temp_v1;
+        if (temp_v1 == 0) {
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+            wk->disp_flags |= 0x30;
+            wk->timer = 0;
+            wk->unk_038 = rrank_pos[1];
+            wk->alpha = 1.0f;
+            wk->unk_048 = 50.0f;
+            wk->unk_04C = 50.0f;
+            return;
+        }
+        break;
+    case 1:
+        wk->unk_048 -= test_rank[2];
+        wk->unk_04C -= test_rank[2];
+        if (wk->unk_048 <= 1.0f) {
+            wk->unk_004 += 1;
+            wk->unk_048 = 1.0f;
+            wk->unk_04C = 1.0f;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 static void scale_z_move00_00329330(void *arg0);
 static void scale_z_move00_00329330(void *arg0) {

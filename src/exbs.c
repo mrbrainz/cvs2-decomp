@@ -3,6 +3,7 @@
 extern void (*exbs_set_move_tbl__348[])();
 static void exbs_set_move();
 #include "m2c.h"
+extern struct { s16 x, y; } dm_mespos_tbl[];
 extern u8 ending_code;
 extern s16 ending_timer;
 extern u8 ending_vol;
@@ -852,7 +853,7 @@ void ending_exit(void) {
     Sys->unk_03B[0xC8] = 0;
 }
 
-M2C_UNK dm_mes_put00(s32, s64, M2C_UNK);
+M2C_UNK dm_mes_put00(s32 a0, s64 a1, M2C_UNK a2);
 extern s32 ending_mes_no;
 extern s8 ending_window;
 static void ending_mes_sub(s32 arg0, M2C_UNK arg1, s64 arg2);
@@ -872,7 +873,15 @@ INCLUDE_ASM("asm/nonmatchings/exbs", ending_mes_sub2);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put00);
+void dm_mes_put(s32, s32, f32 *);
+M2C_UNK dm_mes_put00(s32 a0, s64 a1, M2C_UNK a2) {
+    f32 sp10[3];
+
+    sp10[0] = (f32) dm_mespos_tbl[a1].x;
+    sp10[1] = (f32) dm_mespos_tbl[a1].y;
+    sp10[2] = 2.0f;
+    dm_mes_put(a0, a2, sp10);
+}
 
 extern s8 dm_mes_work[8];
 void dm_mes_ini();
@@ -891,7 +900,18 @@ void dm_mes_put01(s8 arg0, s8 arg1, s8 arg2) {
     dm_mes_work[3] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", draw_dm_mes);
+void draw_dm_mes(void);
+void draw_dm_mes(void) {
+    f32 sp10[3];
+
+    if (dm_mes_work[3] != 0) {
+        sp10[0] = (f32) dm_mespos_tbl[dm_mes_work[1]].x;
+        sp10[1] = (f32) dm_mespos_tbl[dm_mes_work[1]].y;
+        sp10[2] = 2.0f;
+        dm_mes_put((u8) dm_mes_work[0], dm_mes_work[2], sp10);
+        dm_mes_work[3] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_name_set);
 

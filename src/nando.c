@@ -248,14 +248,51 @@ void touroku_nando(PLW *arg0) {
     }
 }
 
-M2C_UNK em_level_sub(PLW *);
+static void em_level_sub(PLW *arg0);
 static void em_level_set();
 static void em_level_set(void) {
     em_level_sub(player_work);
     em_level_sub(&player_work[1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", em_level_sub);
+static void em_level_sub(PLW *arg0) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    u8 var_a2;
+    u8 var_a3;
+
+    if (Sys->unk_030 == 0x40) {
+        arg0->unk_3D7[0xBE] = 3;
+        return;
+    }
+    temp_v1 = M2C_FIELD(Sys, s16 *, 0x10C);
+    var_a2 = 0;
+    if (temp_v1 < 0x50) {
+        var_a2 = 1;
+        if (temp_v1 < 0x3C) {
+            var_a2 = 2;
+            if (temp_v1 < 0x28) {
+                var_a2 = 3;
+            }
+        }
+    }
+    temp_v1_2 = arg0->unk_144;
+    var_a3 = 0;
+    if (temp_v1_2 < 0x2BC0) {
+        var_a3 = 1;
+        if (temp_v1_2 < 0x1C20) {
+            var_a3 = 2;
+            if (temp_v1_2 < 0xC80) {
+                var_a3 = 3;
+            }
+        }
+    }
+    if (var_a2 <= var_a3) {
+        arg0->unk_3D7[0xBE] = var_a3;
+        return;
+    }
+    arg0->unk_3D7[0xBE] = var_a2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", oni_tbl_set);
 

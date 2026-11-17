@@ -11,6 +11,7 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
+static void daimon_pos_init(PLW *wk);
 static void daimon_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
@@ -832,6 +833,24 @@ void pls1b_ers(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_pos_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_pos_init);
+typedef struct { s16 x; s16 y; } DaimonPos;
+extern s8 stage_type;
+extern s16 pl_init_pos_tbl[];
+extern DaimonPos daimon_pos_tbl__496[];
+static void daimon_pos_init(PLW *wk) {
+    s16 temp_a1;
+    PLW *temp_a2;
+
+    temp_a2 = wk->owner;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+    temp_a1 = daimon_pos_tbl__496[stage_type & 0xF].x;
+    if ((temp_a2->unk_548 == 0) || (stage_type == 2)) {
+        wk->pos_x = pl_init_pos_tbl[1] - temp_a1;
+    } else {
+        wk->pos_x = pl_init_pos_tbl[7] + temp_a1;
+    }
+    M2C_FIELD(wk, f32 *, 0x54) = (f32)wk->pos_x;
+    wk->pos_y += daimon_pos_tbl__496[stage_type & 0xF].y;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_pos_set);

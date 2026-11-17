@@ -107,4 +107,30 @@ void set04_type07(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_type08);
+extern s8 timer_tbl__192[8];
+void set04_type08(PLW *wk);
+void set04_type08(PLW *wk) {
+    s16 t;
+    switch (wk->unk_005) {
+    case 0:
+        wk->timer2 = timer_tbl__192[*(u8 *)&wk->unk_021];
+        wk->unk_002 = 0;
+        wk->unk_005++;
+        wk->unk_0AC = 0;
+    case 1:
+        wk->timer = 0;
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t >= 0) {
+            break;
+        }
+        wk->unk_005++;
+        wk->unk_002 = 1;
+        break;
+    case 2:
+        if (wk->timer > set04_time_tbl[wk->unk_020]) {
+            wk->unk_004 = 2;
+        }
+        break;
+    }
+}
