@@ -813,11 +813,34 @@ void dm03_id10(PLW *wk) {
     dm03_id10_jmp__604[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id10_init);
+void dm03_id10_move(PLW *wk);
+typedef struct { f32 x, y, z; } id10_v3;
+extern u8 pos_tbl__609[];
+void dm03_id10_init(PLW *wk);
+void dm03_id10_init(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a2;
+
+    temp_a2 = wk->unk_004 + 1;
+    wk->unk_004 = temp_a2;
+    wk->unk_002 = 1;
+    wk->timer = 0x10;
+    *(id10_v3 *)&wk->unk_030 = *(id10_v3 *)pos_tbl__609;
+    if (*(u8 *)&wk->unk_021 != 0) {
+        wk->unk_030 = -wk->unk_030;
+    }
+    if (wk->unk_020 != 0) {
+        wk->scale_z = 0;
+        wk->scale_y = 0;
+        wk->scale_x = 0;
+        temp_v1 = wk->timer;
+        M2C_FIELD(wk, f32 *, 0x54) = 1.0f / (f32)(temp_v1 / 2);
+    }
+    dm03_id10_move(wk);
+}
 
 s32 fptodp(f32);
 s32 _dpflt(s32, s32);
-void dm03_id10_move(PLW *wk);
 void dm03_id10_move(PLW *wk) {
     f32 *fwork = (f32 *)wk;
 
