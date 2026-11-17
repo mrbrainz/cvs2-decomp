@@ -212,7 +212,7 @@ void dialing_60(void) {
     }
 }
 
-s32 disconnect(u8);
+s32 disconnect(void);
 extern u8 COM_R_No_Disconnect;
 extern s16 Vs_Cnt_0;
 extern s8 PPP_ErrorStatus;
@@ -225,7 +225,7 @@ void dialing_70(void) {
         COM_R_No_Disconnect = 0;
         break;
     case 1:
-        if (disconnect(COM_R_No_2) != 0) {
+        if (disconnect() != 0) {
             u32 temp = COM_R_No_2;
             Vs_Cnt_0 = 0x12C;
             temp += 1;
@@ -270,7 +270,7 @@ extern s32 AveOpenHandle;
 extern s8 COMconnect;
 extern s8 reset_NG_flag;
 
-s32 disconnect(u8 arg0) {
+s32 disconnect(void) {
     s16 temp_v0;
     s32 var_s0;
 
@@ -384,7 +384,7 @@ void internet_disconnect(void) {
         }
         break;
     case 3:
-        if (disconnect(temp_a0) != 0) {
+        if (disconnect() != 0) {
             sdStreamStopN();
             COM_R_No_0 = 0x10;
             COM_RET = PPP_ErrorStatus;
