@@ -67,9 +67,16 @@ s32 first_makedisp(s32 arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/select", unify_khmem);
 
-INCLUDE_ASM("asm/nonmatchings/select", select_tostr);
-
 M2C_UNK meantosjis();
+extern u8 outbuf[];
+M2C_UNK *select_tostr(void);
+M2C_UNK *select_tostr(void)
+{
+  u8 *out = outbuf;
+  meantosjis(meanbuf, (void *) out, disp_select());
+  return (void *) outbuf;
+}
+
 extern u8 outbuf[];
 M2C_UNK *select_subtostr(s32 arg0, s32 arg1);
 M2C_UNK *select_subtostr(s32 arg0, s32 arg1) {
