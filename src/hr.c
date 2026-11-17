@@ -104,7 +104,7 @@ void hr_put01(void) {
 }
 
 M2C_UNK hr_put_gp01(M2C_UNK, s32, s32);
-M2C_UNK hr_put_plname02(M2C_UNK, s32, s32);
+static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2);
 M2C_UNK hr_put_time(M2C_UNK, s32, s32);
 void hr_put02(void);
 void hr_put02(void) {
@@ -172,7 +172,20 @@ INCLUDE_ASM("asm/nonmatchings/hr", hr_put_time);
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_plname00);
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_plname02);
+void no2code(void *, void *);
+extern s8 RankingWork[];
+extern u8 player_name_init_tbl[];
+static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
+    char buf[32];
+    s16 temp_a3;
+    s8 *p;
+
+    temp_a3 = *(s16 *)((u8 *)Sys + 0x16);
+    p = RankingWork + temp_a3 * 0x160;
+    p += arg2 << 5;
+    no2code(&player_name_init_tbl[*p * 8], buf);
+    GTrPrint((s16)arg0, (s16)arg1, 8, buf);
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_work_set);
 
