@@ -50,7 +50,43 @@ void pl2a_win2(PLW *wk) {
     pl_char_set(wk, 0, wk->unk_1D9 + 0x2C);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_win3);
+extern s16 pl2a_win3_tbl__61[3];
+void pl2a_win3(PLW *wk);
+void pl2a_win3(PLW *wk) {
+    s8 temp_a0;
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir != 0) {
+            wk->pos_x += pl2a_win3_tbl__61[(s8) temp_a0];
+        } else {
+            wk->pos_x -= pl2a_win3_tbl__61[(s8) temp_a0];
+        }
+        wk->frm_02 = 0;
+    }
+    temp_v1 = wk->unk_1D9;
+    switch (temp_v1) {
+    case 0:
+    case 3:
+        if ((s8) wk->frm_flags < 0) {
+            wk->step = 5;
+            wk->timer = 0x24;
+        }
+        break;
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+        if (wk->frm_03 != 0) {
+            wk->step += 1;
+            pl_speech(wk, 4);
+            wk->timer = 0x36;
+        }
+        break;
+    }
+}
 
 void pl2a_win4();
 void pl2a_win4(PLW *wk) {
