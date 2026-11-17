@@ -6,7 +6,33 @@ INCLUDE_ASM("asm/nonmatchings/tk_329BE0", nwSetMenu_LobbyTop);
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_invitaion);
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_dcon_junle_sel);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+void net_time_disp();
+void tk_eff_dummy();
+extern s8 lobby_cursor[8];
+M2C_UNK Set_disp_tour_info();
+M2C_UNK tk_rank_set(f32, f32, s8);
+extern s8 USER_RANK;
+void tk_eff_mv1();
+void tk_eff_mv3_0032A210();
+void tk_eff_mv_00329FF0();
+void tk_dcon_junle_sel(void);
+void tk_dcon_junle_sel(void) {
+    u8 *temp_v0;
+
+    tk_bg_set();
+    tk_eff_set(1, 0xC, (void *)tk_eff_mv_00329FF0);
+    tk_eff_set(1, 0xD, (void *)tk_eff_dummy);
+    tk_eff_set(1, 0x9E, (void *)tk_eff_dummy);
+    tk_eff_set(1, 0xF, (void *)tk_eff_mv1);
+    temp_v0 = (u8 *)tk_eff_set(1, 0x1A, (void *)tk_eff_mv3_0032A210);
+    *(s8 *)(temp_v0 + 0x20) = 1;
+    *(s8 **)(temp_v0 + 0x14) = &lobby_cursor[1];
+    tk_rank_set(232.0f, 192.0f, USER_RANK);
+    Set_disp_tour_info();
+    net_time_disp();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_dcon_in_junle);
 
@@ -20,7 +46,6 @@ INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv3_0032A210);
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv7);
 
-void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 extern u8 tk_eff_mv7[];
 void nwSetEff_AutoSelectMark(s8 arg0);
 void nwSetEff_AutoSelectMark(s8 arg0) {
@@ -31,11 +56,9 @@ void nwSetEff_AutoSelectMark(s8 arg0) {
     M2C_FIELD(temp_v0, s8 *, 2) = 0;
 }
 
-void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 extern u8 COM_R_No_0;
 extern s32 net_time_flag;
 extern u8 net_time_move[];
-void net_time_disp();
 void net_time_disp(void) {
     void *temp_v0;
 
