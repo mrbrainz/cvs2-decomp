@@ -79,7 +79,36 @@ INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv_00329FF0);
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv1);
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv2);
+extern f32 cursor_pos__116[];
+void netInit_Cursor(PLW *);
+void tk_bright_sub(PLW *);
+void tk_kettei_sub(PLW *);
+static void tk_eff_mv2(PLW *arg0);
+static void tk_eff_mv2(PLW *arg0) {
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)arg0->link;
+    switch (arg0->unk_005) {
+    case 0:
+        arg0->unk_005 += 1;
+        *(s32 *)&arg0->unk_030 = 0xC31A0000;
+        netInit_Cursor(arg0);
+        /* fallthrough */
+    case 1:
+    case 2:
+        arg0->unk_034 = cursor_pos__116[temp_s0[8]];
+        if (temp_s0[0xC] != 0) {
+            arg0->unk_005 = 3;
+            netInit_Cursor(arg0);
+            return;
+        }
+        tk_bright_sub(arg0);
+        break;
+    case 3:
+        tk_kettei_sub(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv3_0032A210);
 
