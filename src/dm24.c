@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm24_mes_move(void);
 extern struct { s16 timer; s8 fade; s8 voice; } dm24_time_tbl[];
 void dm24_work_mov00();
 s32 Push_work();
@@ -140,7 +141,33 @@ static void dm24_mes_init(PLW *wk) {
     nfInit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_mes_move);
+M2C_UNK dm_mes_put00();
+static void dm24_mes_move(void) {
+    s16 *p = &M2C_FIELD(Sys, s16 *, 0x10);
+    s32 temp_a1;
+    s16 temp_v1_2;
+    s8 temp_a0;
+
+    if (*p >= 0) {
+        if ((s16)(--*p) == 0) {
+            M2C_FIELD(Sys, s16 *, 0x12) = (s16) (M2C_FIELD(Sys, s16 *, 0x12) + 1);
+            M2C_FIELD(Sys, s16 *, 0x10) = *(s16 *)(dm24_mes_tbl + (M2C_FIELD(Sys, s16 *, 0x12) * 4));
+            if (M2C_FIELD(Sys, s16 *, 0x10) < 0) {
+                return;
+            }
+        }
+        temp_a1 = M2C_FIELD(Sys, s16 *, 0x12) * 4;
+        temp_a0 = *(dm24_mes_tbl + 3 + temp_a1);
+        if (temp_a0 >= 0) {
+            temp_v1_2 = *(dm24_mes_tbl + 2 + temp_a1) + 0xF;
+            if (temp_a0 == 0xD) {
+                dm_mes_put00(temp_v1_2, 2, 3);
+                return;
+            }
+            dm_mes_put00(temp_v1_2, 4, 0xA);
+        }
+    }
+}
 
 static void dm24_work_move();
 extern s8 dm24_set_tbl[];
