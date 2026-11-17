@@ -609,7 +609,18 @@ void ce_work_mov04(void *arg0) {
     ce_work_mov04_jmp__712[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04_00);
+void ce_work_mov04_01();
+extern struct { f32 x, y, z; } dc09_pos_02[];
+extern struct { f32 x, y, z; } dc09_scl_02[];
+void ce_work_mov04_00(PLW *arg0);
+void ce_work_mov04_00(PLW *arg0) {
+    struct pos3 { f32 x, y, z; };
+    arg0->unk_004 += 1;
+    arg0->disp_flags = 0x411;
+    *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_02[arg0->unk_023];
+    *(struct pos3 *)&arg0->unk_048 = *(struct pos3 *)&dc09_scl_02[0];
+    ce_work_mov04_01(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04_01);
 
