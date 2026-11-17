@@ -1262,7 +1262,24 @@ static void tk_eff_mv_window(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", tk_eff_mv_cursor);
+f32 flSin(f32);
+static void tk_eff_mv_cursor(PLW *arg0);
+static void tk_eff_mv_cursor(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->timer = 0;
+        break;
+    case 1:
+        arg0->timer += 1;
+        break;
+    }
+    arg0->disp_flags |= 0x20;
+    arg0->alpha = 0.5 + 0.5 * flSin((3.1415927f * ((360.0f * (f32)(arg0->timer << 0xB)) / 65536.0f)) / 180.0f);
+    if (M2C_FIELD(kb, s32 *, 4) != 0) {
+        tk_eff_release(arg0);
+    }
+}
 
 static void comkan_init(void) {
     apiask_28_OpenDic();
