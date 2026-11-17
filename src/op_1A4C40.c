@@ -195,7 +195,20 @@ s32 shot_ng_ck_no_snd(void) {
     return var_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_swdata);
+extern s16 Psw[];
+u16 op_swdata(void);
+u16 op_swdata(void) {
+    u16 ret;
+    s8 f = Sys->unk_000[0x2D];
+    ret = 0;
+    if (f & 1) {
+        ret |= (u16)(Psw[8] | Psw[2]);
+    }
+    if (f & 2) {
+        ret |= (u16)(Psw[18] | Psw[12]);
+    }
+    return ret;
+}
 
 M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, M2C_UNK);
 void cs_snd_cur();
