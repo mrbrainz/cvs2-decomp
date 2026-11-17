@@ -144,7 +144,24 @@ static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     draw_win(arg0 - 1, arg1 + arg3, arg2 + 2, 2, 0xffffffff, 1.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw);
+static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void pause_pr(s32, s32, s32, const char *);
+s32 strlen(s32);
+M2C_UNK sprintf(char *, const char *, ...);
+extern char anon_881[];
+extern char *nuke_msg;
+static void CS_PauseDraw(void);
+static void CS_PauseDraw(void) {
+    char sp20[0x40];
+    char sp60[0x40];
+    s32 temp_s0;
+
+    draw_mado(0x82, 0xDD, 0x17C, 0x26);
+    strcpy(sp20, nuke_msg);
+    temp_s0 = strlen((s32)sp20);
+    sprintf(sp60, anon_881, sp20);
+    pause_pr((0x280 - (temp_s0 * 10)) / 2 - 4, 0xE6, 0x10, sp60);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDrawSaver);
 
@@ -362,8 +379,6 @@ static void CS_PauseMove022(void *arg0) {
     }
 }
 
-static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void pause_pr(s32, s32, s32, const char *);
 extern s8 CS_Pause_Work[];
 extern const char anon_1077[];
 extern const char anon_1078_003D6748[];
@@ -561,7 +576,6 @@ static void CS_PauseMove032(void *arg0) {
 }
 
 extern s8 CS_Pause_Work[];
-s32 strlen(s32);
 void CS_PauseDraw03_sub(s32, s32, s32, s32, s32);
 extern s32 pause_str[];
 static void CS_PauseDraw03(void) {
