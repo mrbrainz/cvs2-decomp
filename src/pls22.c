@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void type04_mov_00286830(PLW *wk);
 static void pls22_init_comn(void *arg0, void *arg1);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
@@ -348,7 +349,19 @@ void type04_int_002867B0(PLW *wk) {
     type04_mov_00286830(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type04_mov_00286830);
+void type04_mov_00286830(PLW *wk) {
+    PLW *temp_a2;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    if (((s8) wk->frm_flags < 0) || (temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || ((temp_a1 = temp_a2->unk_006, (temp_a1 != 7)) && (temp_a1 != 8))) {
+        Push_work(wk);
+        return;
+    }
+    if (temp_a2->unk_14E == 0) {
+        ef_char_move(wk);
+    }
+}
 
 extern void (*type05_jmp_tbl__192[])();
 void type05_move_002868B0(PLW *wk);
