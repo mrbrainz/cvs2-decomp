@@ -819,7 +819,20 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov09_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0a);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0b);
+void ce_work_mov0b(PLW *arg0);
+void ce_work_mov0b(PLW *arg0) {
+    u16 temp;
+
+    temp = **(&player_work->lever_src - 1 + (color_edit_work.bytes[0xC] * 0x174)) & 0xC;
+    arg0->unk_002 = 0;
+    if (Sys->unk_000[5] == 2) {
+        if (temp == 4 && arg0->unk_023 == 0) {
+            arg0->unk_002 = 1;
+        } else if (temp == 8 && arg0->unk_023 == 1) {
+            arg0->unk_002 = 1;
+        }
+    }
+}
 
 extern s8 item_etc_posno[8];
 void ce_work_mov0c(PLW *arg0);
