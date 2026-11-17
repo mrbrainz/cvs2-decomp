@@ -728,7 +728,34 @@ static void s_daimon_char_set(PLW *wk) {
     ef_char_set(wk, p, (s32)wk->step);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_rl_set);
+static s32 daimon_rl_set(PLW *wk);
+static s32 daimon_rl_set(PLW *wk) {
+    s16 temp_a2;
+    s16 var_v0_2;
+    s16 temp_v1_3;
+    PLW *temp_v1;
+    PLW *temp_a1;
+
+    temp_v1 = wk->owner;
+    temp_a1 = temp_v1->opp;
+    wk->unk_023 = *(u8 *)&wk->unk_021;
+    temp_a2 = temp_v1->pos_x;
+    var_v0_2 = (temp_a2 - temp_a1->pos_x) / 2;
+    *(u8 *)&wk->unk_021 = 1;
+    temp_v1_3 = temp_a2 - var_v0_2;
+    temp_v1_3 -= wk->pos_x;
+    if (temp_v1_3 < 0) {
+        temp_v1_3 = -temp_v1_3;
+        *(u8 *)&wk->unk_021 = 2;
+    }
+    if (temp_v1_3 < 0x400001) {
+        *(u8 *)&wk->unk_021 = 0;
+    }
+    if (*(u8 *)&wk->unk_021 == wk->unk_023) {
+        return 0;
+    }
+    return 1;
+}
 
 extern void (*pls1b_jmp8_tbl__420[])();
 void pls1b_move8(PLW *wk);
