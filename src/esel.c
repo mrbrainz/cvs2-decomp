@@ -236,7 +236,39 @@ static s32 esel_sel_gv_inick(void *arg0) {
     return var_a3 == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_ratio);
+static void esel_sel_ratio(PLW *arg0);
+static void esel_sel_ratio(PLW *arg0)
+{
+  s32 temp_v1_2;
+  s32 var_v1;
+  s8 *temp_a3;
+  s8 temp_a1;
+  s8 temp_a2;
+  s8 *new_var;
+  u16 *temp_v1;
+  temp_v1 = *((&arg0->lever_src) - 1);
+  temp_v1_2 = (u16) ((temp_v1[2] | temp_v1[8]) & 0xC);
+  if (temp_v1_2 != 0)
+  {
+    new_var = ((s8 *) ((u8 *) (&SelectWork.v_u16[11]))) + arg0->unk_548;
+    temp_a3 = new_var;
+    temp_a2 = *temp_a3;
+    if (temp_v1_2 & 8)
+    {
+      var_v1 = ((s32) (temp_a2 + 1)) % 3;
+    }
+    else
+    {
+      var_v1 = ((s32) (temp_a2 + 2)) % 3;
+    }
+    *temp_a3 = (s8) var_v1;
+    temp_a1 = *temp_a3;
+    if (temp_a1 != temp_a2)
+    {
+      cs_snd_cur3(arg0->unk_548);
+    }
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_handi);
 
