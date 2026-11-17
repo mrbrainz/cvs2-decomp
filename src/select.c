@@ -69,7 +69,7 @@ INCLUDE_ASM("asm/nonmatchings/select", unify_khmem);
 
 INCLUDE_ASM("asm/nonmatchings/select", select_tostr);
 
-M2C_UNK meantosjis(M2C_UNK *, M2C_UNK *, s32);
+M2C_UNK meantosjis();
 extern u8 outbuf[];
 M2C_UNK *select_subtostr(s32 arg0, s32 arg1);
 M2C_UNK *select_subtostr(s32 arg0, s32 arg1) {
