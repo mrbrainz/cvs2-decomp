@@ -2468,7 +2468,40 @@ void em_reada4(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_readb);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_readc);
+extern u8 emlib_limit_tbl[];
+extern s32 lib_ptr[2];
+void em_readc(PLW *wk);
+void em_readc(PLW *wk) {
+    s32 temp_v0;
+    s32 temp_a2;
+    s32 temp_v1;
+    u16 temp_a0;
+
+    temp_a2 = M2C_FIELD(wk, u16 *, 0x498) & 0xF;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_49A = a0_read(2);
+        a0_work_calc(2);
+        temp_a0 = (u16)wk->unk_49A;
+        if ((s32)temp_a0 >= (s32)emlib_limit_tbl[wk->unk_001]) {
+            next_read(wk);
+            break;
+        }
+        lib_ptr[wk->unk_548] = a0_adrs_ret();
+        temp_v1 = M2C_FIELD(wk->cd, s32 *, 0x34);
+        a0 = temp_v1 + *(s32 *)(temp_v1 + ((u16)wk->unk_49A * 4));
+        a0_work_clear();
+        next_read(wk);
+        break;
+    case 1:
+        temp_v0 = lib_ptr[wk->unk_548];
+        M2C_FIELD(wk, s32 *, 0x4C4) = temp_v0;
+        a0 = temp_v0;
+        a0_work_clear();
+        next_read(wk);
+        break;
+    }
+}
 
 static void sw_read_sub(PLW *wk);
 static void sw_case_seek(void *arg0) {
