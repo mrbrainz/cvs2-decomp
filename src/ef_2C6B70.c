@@ -3,7 +3,7 @@
 #include "m2c.h"
 
 extern u8 model_work[];
-void ef_jmp_move(PLW *);
+static void ef_jmp_move(PLW *wk);
 static void ef_smoke_dash_move(void *arg0);
 s32 ef_jmp_set();
 s32 ef_jmp_set(PLW *arg0) {
@@ -102,7 +102,35 @@ static void ef_jmp_set2(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_jmp_move);
+static void ef_jmp_move(PLW *wk) {
+    s16 temp_a1_2;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->timer -= 1;
+        wk->timer2 -= 1;
+        temp_a1_2 = wk->timer;
+        if (temp_a1_2 <= 0) {
+            wk->unk_004 += 1;
+            return;
+        }
+        if ((temp_a1_2 % 3) == 0) {
+            ef_jmp_set2(wk);
+            return;
+        }
+        break;
+    case 1:
+        wk->timer2 -= 1;
+        if (wk->timer2 <= 0) {
+            wk->unk_004 += 1;
+            return;
+        }
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_jmp_move2);
 
