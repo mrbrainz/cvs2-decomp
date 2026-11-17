@@ -20,7 +20,7 @@ void his_rank_init(void) {
 }
 
 static void hr_scr(void);
-M2C_UNK hr_work_set();
+static void hr_work_set(void);
 extern void (*rank_put_tbl_jmp__60[])();
 void his_rank_move();
 void his_rank_move(void) {
@@ -188,9 +188,51 @@ static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 static void hr_work_move();
-INCLUDE_ASM("asm/nonmatchings/hr", hr_work_set);
-
 extern void (*hr_work_move_jp__318[])();
+extern u8 model_work[];
+extern s8 coin_boss_mdl;
+extern s16 coin_boss_x;
+extern s16 coin_boss_y[];
+static void hr_work_set(void) {
+    s32 i;
+    s32 j;
+    s16 *y;
+    s32 half;
+    s16 *x = &coin_boss_x;
+    s8 *mdl = &coin_boss_mdl;
+    void *temp_v0;
+
+    for (i = 0; i < 4; i++, x++, mdl++) {
+        y = coin_boss_y;
+        j = 0;
+        half = i / 2;
+        for (; j < 5; j++) {
+            temp_v0 = (void *)Pull_work(0, 3, 0);
+            if (temp_v0 == 0) {
+                return;
+            }
+            M2C_FIELD(temp_v0, void (**)(), 0x10) = hr_work_move;
+            M2C_FIELD(temp_v0, s8 *, 0x23) = i;
+            M2C_FIELD(temp_v0, s32 *, 0x98) = j;
+            M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+            M2C_FIELD(temp_v0, f32 *, 0x30) = (f32)*x;
+            M2C_FIELD(temp_v0, f32 *, 0x34) = (f32)*y;
+            if (half == 0) {
+                M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC4684000;
+            } else {
+                M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC4683F5C;
+            }
+            M2C_FIELD(temp_v0, s8 *, 0x21) = *mdl;
+            y++;
+            M2C_FIELD(temp_v0, s16 *, 0x88) = (u8)M2C_FIELD(temp_v0, s8 *, 0x21);
+            M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
+            M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+            M2C_FIELD(temp_v0, s32 *, 0x9C) = 0;
+            M2C_FIELD(temp_v0, s8 *, 2) = 0;
+        }
+    }
+}
+
 static void hr_work_move(void *arg0) {
     if (Sys->unk_000[6] < 6) {
         Push_work();
