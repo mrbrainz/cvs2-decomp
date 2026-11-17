@@ -478,7 +478,24 @@ void dm03_id08(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id08_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id08_move);
+void dm03_id08_move(PLW *wk);
+void dm03_id08_move(PLW *wk) {
+    s16 *t;
+    s16 prev;
+    get_seq_idx(wk, (s16 *)wk->cd);
+    dm03_ang_set(wk);
+    prev = *(u8 *)&wk->unk_021;
+    wk->unk_021 = 7;
+    dm03_scl_set(wk);
+    wk->unk_021 = prev;
+    wk->unk_002 = 1;
+    if (wk->timer == wk->timer2) {
+        t = (s16 *)wk->cd;
+        if (t[wk->unk_022 + 1] < 0) {
+            Push_work();
+        }
+    }
+}
 
 void dm03_id09();
 void dm03_id09(PLW *wk) {
