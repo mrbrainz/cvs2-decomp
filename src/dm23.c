@@ -165,7 +165,34 @@ void dm23_work_mov01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov02);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov03);
+typedef struct { s32 a[4]; } m03_tbl;
+extern m03_tbl anon_260_00387540;
+void dm23_work_mov03(PLW *wk);
+void dm23_work_mov03(PLW *wk) {
+    m03_tbl sp20;
+    f32 temp_f0;
+    s16 temp_v1_2;
+    s32 idx;
+    s8 temp_v1;
+
+    sp20 = anon_260_00387540;
+    dm23_work_mov(wk);
+    temp_v1 = wk->unk_004;
+    switch (temp_v1) {
+    case 0:
+        wk->unk_004 = temp_v1 + 1;
+        wk->disp_flags |= 0x10;
+        M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+        wk->unk_04C = 1.0f;
+        wk->unk_048 = 1.0f;
+        break;
+    }
+    temp_v1_2 = wk->timer;
+    idx = (s8)((temp_v1_2 / 2) % 4);
+    temp_f0 = 0.01f * (f32)sp20.a[idx];
+    wk->unk_04C = temp_f0;
+    wk->unk_048 = temp_f0;
+}
 
 void dm23_work_mov04(PLW *wk) {
     dm23_work_mov(wk);
