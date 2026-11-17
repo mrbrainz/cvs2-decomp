@@ -70,12 +70,13 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_exec);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_fade);
 
+typedef struct { f32 m[16]; } M16;
+
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_atrb);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_player);
 
 typedef struct { f32 x, y, z, w; } V4;
-typedef struct { f32 m[16]; } M16;
 void flmatInit(M16 *);
 void flvecrRotTransPers(V4 *, V4 *);
 s32 fptosi(f32);

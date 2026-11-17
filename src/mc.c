@@ -414,6 +414,9 @@ void mc_card_move_0000(void *arg0) {
     }
 }
 
+typedef struct { f32 a,b,c,d; } MCColor;
+extern MCColor op_argb_tbl[];
+
 INCLUDE_ASM("asm/nonmatchings/mc", vm_col_set);
 
 s32 op_dead_check();
@@ -444,8 +447,6 @@ INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0002);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0003);
 
-typedef struct { f32 a,b,c,d; } MCColor;
-extern MCColor op_argb_tbl[];
 extern s8 mc_as_f;
 void op_item_flash_sub();
 static void mc_card_move_0004_sub(void *arg0);
