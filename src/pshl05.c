@@ -421,7 +421,28 @@ void pshl05_die(PLW *wk) {
     pshl05_die_tbl__211[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_die_int);
+extern u8 die_chr_t[];
+void pshl05_die_int(PLW *wk);
+void pshl05_die_int(PLW *wk) {
+    PLW *temp_v1;
+    PLW *temp_a1;
+    u8 *temp_a3;
+
+    temp_v1 = wk->owner;
+    temp_a1 = temp_v1->opp;
+    wk->step += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_a1->unk_1D6 -= 1;
+        if (temp_a1->shell == wk) {
+            temp_a1->shell = 0;
+        }
+    } else {
+        temp_v1->unk_1D6 -= 1;
+        temp_v1->shell = 0;
+    }
+    temp_a3 = temp_v1->cd->anim;
+    shell_char_set(wk, &temp_a3[M2C_FIELD(temp_a3, s32 *, 8)], (s32) *((wk->unk_020 * 2) + (die_chr_t + wk->timer2)));
+}
 
 void pshl05_die_mov();
 void pshl05_die_mov(PLW *wk) {
