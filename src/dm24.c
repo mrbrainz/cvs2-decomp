@@ -179,7 +179,24 @@ void dm24_work_mov00(PLW *wk) {
     dm24_work_calc(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov01);
+typedef struct { s8 a[8]; } m01_tbl;
+extern m01_tbl anon_149_003F01B0;
+void dm24_work_mov01(PLW *wk);
+void dm24_work_mov01(PLW *wk) {
+    m01_tbl sp18;
+    s16 temp_v1;
+
+    sp18 = anon_149_003F01B0;
+    switch (wk->vel_x) {
+    case 1:
+        temp_v1 = wk->timer;
+        M2C_FIELD(wk, f32 *, 0x34) = *(f32 *)&wk->unk_058 + (0.01f * (f32)sp18.a[(s8)((temp_v1 / 2) % 8)]);
+        break;
+    default:
+        dm24_work_calc(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov02);
 
