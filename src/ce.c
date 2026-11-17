@@ -4,6 +4,7 @@ static void cs_c_edit_plt_makage();
 extern void (*ce_work_mov08_01_jmp__808[])();
 void ce_work_mov08_01();
 #include "m2c.h"
+extern struct { f32 x, y, z; } dc09_pos_xx[];
 static void cs_c_edit_save_name(void);
 static void ck_col_flag(void);
 static void cs_c_edit_plt_save(void);
@@ -570,7 +571,6 @@ void ce_work_mov03(void *arg0) {
     ce_work_mov03_jmp__665[M2C_FIELD(arg0, s8 *, 0x23) / 16]();
 }
 
-extern struct { f32 x, y, z; } dc09_pos_xx[];
 void ce_work_mov03_00(PLW *arg0);
 void ce_work_mov03_00(PLW *arg0) {
     struct pos3 { f32 x, y, z; };
@@ -810,7 +810,27 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0a);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0b);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0c);
+extern s8 item_etc_posno[8];
+void ce_work_mov0c(PLW *arg0);
+void ce_work_mov0c(PLW *arg0) {
+    struct pos3 { f32 x, y, z; };
+    if (arg0->unk_004 == 0) {
+        arg0->disp_flags |= 1;
+        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_xx[item_etc_posno[arg0->unk_023]];
+        arg0->unk_002 = 1;
+    }
+    if (arg0->unk_023 == 1) {
+        arg0->disp_flags |= 0x400;
+        arg0->scale_z = 0x3F000000;
+        arg0->scale_y = 0x3F000000;
+        arg0->scale_x = 0x3F000000;
+        if (color_edit_work.bytes[7] != 0) {
+            arg0->scale_z = 0x3F800000;
+            arg0->scale_y = 0x3F800000;
+            arg0->scale_x = 0x3F800000;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0d);
 
