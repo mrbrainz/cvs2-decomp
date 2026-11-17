@@ -187,10 +187,10 @@ static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
     GTrPrint((s16)arg0, (s16)arg1, 8, buf);
 }
 
+static void hr_work_move();
 INCLUDE_ASM("asm/nonmatchings/hr", hr_work_set);
 
 extern void (*hr_work_move_jp__318[])();
-static void hr_work_move();
 static void hr_work_move(void *arg0) {
     if (Sys->unk_000[6] < 6) {
         Push_work();
