@@ -161,7 +161,40 @@ void network_data_load(void) {
     dcon_tk_w.f4_s8 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", network_rules_and_regulation);
+s32 go_kiyaku(void *);
+void network_rules_and_regulation(void);
+void network_rules_and_regulation(void) {
+    u8 temp_a0;
+    s16 ret;
+
+    temp_a0 = dcon_tk_w.a[2];
+    switch (temp_a0) {
+    case 0:
+        dcon_tk_w.a[2] = temp_a0 + 1;
+        Dcon_Work_Init();
+        memset((s32)(void *)dcon_free_w, 0, 0x20);
+        /* fallthrough */
+    case 1:
+        ret = go_kiyaku(dcon_free_w);
+        switch (ret) {
+        case 1:
+            dcon_tk_w.f1_u8 += 1;
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f3_s8 = 0;
+            dcon_tk_w.f4_s8 = 0;
+            dcon_tk_w.f5_s8 = 0;
+            break;
+        case 2:
+            dcon_tk_w.f1_u8 = 2;
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f3_s8 = 0;
+            dcon_tk_w.f4_s8 = 0;
+            dcon_tk_w.f5_s8 = 0;
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", network_connect);
 
