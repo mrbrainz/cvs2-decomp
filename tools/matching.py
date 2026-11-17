@@ -427,8 +427,115 @@ def integrate(q, a):
         raise result['skipped'][a.target]
     if a.target in result['rejected']:
         raise result['rejected'][a.target]
-    print('Verified byte-identical replacement. Review and commit only ' + str(ROOT / 'src' / (a.target.split('/')[0] + '.c')))
+    print('Verified byte-identical replacement. Review and commit: ' + ', '.join(result.get(
+        'commit_paths', ['src/' + a.target.split('/')[0] + '.c'])))
     print('Then: python3 tools/matching.py finish ' + a.target + ' --commit COMMIT')
+
+
+def switch_transaction(q, target, owner, draft, original, tables, logdir):
+    """Prepare and gate one switch-table replacement; retain durable rollback evidence."""
+    import automatch as am
+    tu, fn = target.split('/')
+    config = ROOT / 'config/c_data.txt'
+    src = ROOT / 'src' / (tu + '.c')
+    work = logdir / 'switch'
+    work.mkdir()
+    data = work / 'data'
+    shutil.copytree(ROOT / 'asm/data', data)
+    before = config.read_text()
+    names = {line.split('#')[0].strip() for line in before.splitlines()}
+    if any(sym in names for _, sym, _ in tables):
+        raise ValueError('switch table already listed in c_data.txt; inspect manually')
+    if before and not before.endswith('\n'):
+        raise ValueError('c_data.txt must end with a newline')
+    candidate_config = before + ''.join(f'{sym}  # {fn} switch table ({tu}.{sec}, queue)\n'
+                                        for sec, sym, _ in tables)
+    temp_config = work / 'c_data.txt'
+    temp_config.write_text(candidate_config)
+    command([sys.executable, 'tools/strip_c_data.py', str(temp_config), str(data)])
+    allowed = {f'{tu}.{sec}.s' for sec, _, _ in tables}
+    changes = {}
+    for original_data in (ROOT / 'asm/data').glob('*.s'):
+        staged = data / original_data.name
+        if staged.read_bytes() != original_data.read_bytes():
+            if original_data.name not in allowed:
+                raise ValueError('strip changed unrelated data: ' + original_data.name)
+            changes[original_data] = staged.read_bytes()
+    if set(x.name for x in changes) != allowed:
+        raise ValueError('strip did not migrate every expected data section')
+    new = am.splice_draft(original, tu, fn, draft)
+    if not new or new.count('INCLUDE_ASM(') != original.count('INCLUDE_ASM(') - 1:
+        raise ValueError('candidate did not replace exactly one assembly function')
+    for sec, sym, _ in tables:
+        data_file = ROOT / 'asm/data' / f'{tu}.{sec}.s'
+        if not re.search(r'^nonmatching ' + re.escape(sym) + r'\b', data_file.read_text(), re.M):
+            raise ValueError('switch table missing from expected data file: ' + sym)
+        if re.search(r'^nonmatching ' + re.escape(sym) + r'\b', changes[data_file].decode(), re.M):
+            raise ValueError('strip did not remove switch table: ' + sym)
+    changes[src] = new.encode()
+    changes[config] = candidate_config.encode()
+    records = []
+    for i, (path, after) in enumerate(changes.items()):
+        prior = path.read_bytes()
+        backup, candidate = work / f'{i}.before', work / f'{i}.after'
+        backup.write_bytes(prior)
+        candidate.write_bytes(after)
+        records.append(dict(path=str(path), backup=str(backup), candidate=str(candidate),
+                            before=hashlib.sha256(prior).hexdigest(), after=hashlib.sha256(after).hexdigest()))
+    manifest = work / 'transaction.json'
+    manifest.write_text(json.dumps(records))
+    with q.state() as state:
+        task = state['tasks'][target]
+        task.update(status='integrating', integrator=owner, log_directory=str(logdir),
+                    source_path=str(src), backup=next(x['backup'] for x in records if x['path'] == str(src)),
+                    switch_transaction=str(manifest))
+    try:
+        from atomic_write import write_atomic
+        for row in records:
+            write_atomic(row['path'], Path(row['candidate']).read_text())
+        command([sys.executable, 'configure.py'])
+        build_gates(logdir / 'candidate.log')
+    except BaseException:
+        try:
+            restore_switch_transaction(records, check=False)
+            build_gates(logdir / 'recovery.log')
+        except BaseException as recovery:
+            with q.state() as state:
+                state['tasks'][target]['result'] = 'switch recovery failed; manual recovery required: ' + str(recovery)
+            raise
+        with q.state() as state:
+            state['tasks'][target].update(status='rejected', result='integration failed; switch transaction restored')
+        raise
+    with q.state() as state:
+        task = state['tasks'][target]
+        task.update(status='verified', verified_revision=revision(),
+                    verified_sha256=next(x['after'] for x in records if x['path'] == str(src)),
+                    candidate_sha256=next(x['after'] for x in records if x['path'] == str(src)),
+                    verified_config_sha256=next(x['after'] for x in records if x['path'] == str(config)))
+        task['history'].append({'event': 'verified', 'time': now(), 'logs': str(logdir), 'switch': True})
+    return {'verified': [target], 'rejected': {}, 'skipped': {}, 'builds': 2,
+            'logs': str(logdir), 'commit_paths': [f'src/{tu}.c', 'config/c_data.txt']}
+
+
+def restore_switch_transaction(records, check=True):
+    """Restore only a known tree; reject intervening edits before writing anything."""
+    for row in records:
+        if hashlib.sha256(Path(row['backup']).read_bytes()).hexdigest() != row['before']:
+            raise ValueError('switch transaction backup changed: ' + row['backup'])
+    if check:
+        for row in records:
+            path = Path(row['path'])
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest not in (row['before'], row['after']):
+                raise ValueError('switch transaction file has additional edits: ' + str(path))
+            if path.is_relative_to(ROOT / 'src') or path == ROOT / 'config/c_data.txt':
+                committed = command(['git', 'show', 'HEAD:' + str(path.relative_to(ROOT))], capture_output=True).stdout
+                if hashlib.sha256(committed).hexdigest() != row['before']:
+                    raise ValueError('HEAD changed switch transaction input: ' + str(path))
+    from atomic_write import write_atomic
+    for row in records:
+        write_atomic(row['path'], Path(row['backup']).read_text())
+    command([sys.executable, 'configure.py'])
 
 
 def integrate_batch(q, a):
@@ -467,8 +574,6 @@ def integrate_batch(q, a):
                     # Uninitialized function-local static: lands in .sbss/.bss, which asm data
                     # already owns (e.g. dtx cnt.15) -> "defined in discarded section" at link.
                     raise ValueError('draft defines an uninitialized local static; use the asm data symbol via extern')
-                if am._fn_tables(original, fn):
-                    raise ValueError('switch-table migration requires a dedicated legacy coordinator; no changes made')
                 # Re-score against current TU/context, even when original revision is old;
                 # before the gates so a stale candidate skips the build.
                 log = logdir / (tu + '.' + fn + '.rescore.log')
@@ -491,6 +596,26 @@ def integrate_batch(q, a):
         result = {'verified': [], 'rejected': {}, 'skipped': skipped, 'builds': 0, 'logs': str(logdir)}
         if not drafts:
             return result
+
+        switch_targets = {t: am._fn_tables(originals[t.split('/')[0]], t.split('/')[1]) for t in drafts}
+        switch_targets = {t: tables for t, tables in switch_targets.items() if tables}
+        if switch_targets:
+            if len(drafts) != 1:
+                raise ValueError('switch-table integration requires a singleton batch')
+            target, tables = next(iter(switch_targets.items()))
+            build_gates(logdir / 'baseline.log')
+            try:
+                return switch_transaction(q, target, a.owner, drafts[target], originals[target.split('/')[0]], tables, logdir)
+            except (ValueError, subprocess.CalledProcessError) as exc:
+                with q.state() as state:
+                    status = state['tasks'][target]['status']
+                if status == 'rejected':
+                    result['rejected'][target] = exc
+                    return result
+                if status == 'submitted':
+                    result['skipped'][target] = exc
+                    return result
+                raise  # recovery is incomplete; retain integrating state for manual repair
 
         made_static = {}  # R178: target -> declarations made static
         static_ok = static_policy(drafts, originals) if getattr(a, 'auto_static', True) else {}
@@ -772,9 +897,10 @@ def cmd_integrate_batch(q, a):
     print(json.dumps({'verified': r['verified'], 'builds': r['builds'], 'logs': r['logs'],
                       'rejected': {t: str(e)[-200:] for t, e in r['rejected'].items()},
                       'skipped': {t: str(e)[-200:] for t, e in r['skipped'].items()},
-                      'static': r.get('static', {}), 'rescored': r.get('rescored', {})}, indent=2))
+                      'static': r.get('static', {}), 'rescored': r.get('rescored', {}),
+                      'commit_paths': r.get('commit_paths', [])}, indent=2))
     if r['verified']:
-        print('Commit the verified src/*.c together, then finish each target with that commit.')
+        print('Commit the verified paths together, then finish each target with that commit.')
 
 
 def cmd_finish(q, a):
@@ -787,6 +913,14 @@ def cmd_finish(q, a):
             command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
             if hashlib.sha256(committed).hexdigest() != task['verified_sha256']:
                 raise ValueError('commit does not contain verified source')
+            if task.get('verified_config_sha256'):
+                records = json.loads(Path(task['switch_transaction']).read_text())
+                for row in records:
+                    if hashlib.sha256(Path(row['path']).read_bytes()).hexdigest() != row['after']:
+                        raise ValueError('verified switch transaction file changed: ' + row['path'])
+                config = command(['git', 'show', f'{a.commit}:config/c_data.txt'], capture_output=True).stdout
+                if hashlib.sha256(config).hexdigest() != task['verified_config_sha256']:
+                    raise ValueError('commit does not contain verified switch data configuration')
             task.update(status='integrated', commit=a.commit, phase=None)
             task['history'].append({'event': 'integrated', 'time': now(), 'commit': a.commit})
 
@@ -860,16 +994,21 @@ def cmd_rollback(q, a):
             task = s['tasks'][a.target]
             if task['status'] not in ('integrating', 'verified') or task.get('integrator') != a.expected_owner:
                 raise ValueError('integration state/owner mismatch')
-            path = Path(task['source_path'])
-            backup = Path(task['backup']).read_bytes()
-            hashes = {hashlib.sha256(backup).hexdigest(), task['candidate_sha256']}
-            if hashlib.sha256(path.read_bytes()).hexdigest() not in hashes:
-                raise ValueError('source has additional edits; inspect manually before recovery')
-            committed = command(['git', 'show', 'HEAD:src/' + a.target.split('/')[0] + '.c'], capture_output=True).stdout
-            if committed != backup:
-                raise ValueError('HEAD changed this source; inspect commits and use finish if already committed')
-            path.write_bytes(backup)
-            logpath = Path(task['log_directory']) / 'recovery.log'
+            if task.get('switch_transaction'):
+                records = json.loads(Path(task['switch_transaction']).read_text())
+                restore_switch_transaction(records)
+                logpath = Path(task['log_directory']) / 'recovery.log'
+            else:
+                path = Path(task['source_path'])
+                backup = Path(task['backup']).read_bytes()
+                hashes = {hashlib.sha256(backup).hexdigest(), task.get('candidate_sha256')}
+                if hashlib.sha256(path.read_bytes()).hexdigest() not in hashes:
+                    raise ValueError('source has additional edits; inspect manually before recovery')
+                committed = command(['git', 'show', 'HEAD:src/' + a.target.split('/')[0] + '.c'], capture_output=True).stdout
+                if committed != backup:
+                    raise ValueError('HEAD changed this source; inspect commits and use finish if already committed')
+                path.write_bytes(backup)
+                logpath = Path(task['log_directory']) / 'recovery.log'
         build_gates(logpath)
         with q.state() as s:
             task = s['tasks'][a.target]

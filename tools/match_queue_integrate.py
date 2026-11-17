@@ -224,7 +224,8 @@ def candidates(root=ROOT, include_sdk=()):
             continue
         if failed:  # a draft integration already rejected is retried only once it or its TU source changes
             try:
-                if json.loads(failed).get('key') == integration.fingerprint(root, target, draft_sha):
+                if (json.loads(failed).get('reason') != 'switch-table migration requires a dedicated legacy coordinator; no changes made'
+                        and json.loads(failed).get('key') == integration.fingerprint(root, target, draft_sha)):
                     continue
             except ValueError:
                 pass

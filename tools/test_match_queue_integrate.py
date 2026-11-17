@@ -63,6 +63,15 @@ class Candidates(unittest.TestCase):
         self.assertEqual(qi.candidates(self.root), [])
         qi.record_failures(self.root, [dict(target='pl01/good', status='integrated')])  # integrated rows are left alone
 
+    def test_old_switch_refusal_retries_only_submitted_matches(self):
+        self.src('pl01', self.asm('pl01', 'good') + self.asm('pl01', 'done'))
+        self.add({'pl01/good': dict(task(), draft_sha256='abc'),
+                  'pl01/done': dict(task('integrated'), draft_sha256='def')})
+        reason = 'switch-table migration requires a dedicated legacy coordinator; no changes made'
+        qi.record_failures(self.root, [dict(target='pl01/good', status='rejected', error=reason),
+                                       dict(target='pl01/done', status='rejected', error=reason)])
+        self.assertEqual(qi.candidates(self.root), ['pl01/good'])
+
     def test_no_store_means_no_candidates(self):
         self.assertEqual(qi.candidates(self.root / 'nowhere'), [])
 

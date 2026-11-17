@@ -1297,7 +1297,10 @@ def _run_one_scoped(a, log):
                f'{before} -> {after} game INCLUDE_ASM; {round(time.time() - t0)} s, tokens in/out '
                f'{usage["tokens_in"]}/{usage["tokens_out"]}.\n\nCo-Authored-By: {a.coauthor}\n')
         try:
-            subprocess.run(['git', 'commit', '-q', '-m', msg, '--', f'src/{tu}.c'], cwd=ROOT, check=True)
+            paths = [f'src/{tu}.c']
+            if subprocess.run(['git', 'diff', '--quiet', '--', 'config/c_data.txt'], cwd=ROOT).returncode:
+                paths.append('config/c_data.txt')
+            subprocess.run(['git', 'commit', '-q', '-m', msg, '--', *paths], cwd=ROOT, check=True)
         finally:
             record_phase(target, a.owner, token, None, env)
         rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -1328,6 +1331,12 @@ def flush_batch(a, outs):
     """R20: one integrate-batch (one gate build unless something fails) for the MATCHes in outs."""
     env = dict(scratch_runs.environment(), **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
     targets = [o['target'] for o in outs]
+    if len(targets) > 1:
+        import automatch as am
+        am._DATA.clear()
+        if any(am._fn_tables((ROOT / 'src' / (t.split('/')[0] + '.c')).read_text(), t.split('/')[1])
+               for t in targets):
+            return sum(flush_batch(a, [out]) for out in outs)
     before = include_asm_count()
     batch_phase(targets, a.owner, dict(stage='build-gates'), env)
     try:
@@ -1342,7 +1351,7 @@ def flush_batch(a, outs):
         else:
             o.update(status='rejected', error=(r['rejected'].get(t) or r['skipped'].get(t) or '')[-300:])
     if r['verified'] and a.commit:
-        tus = sorted({f"src/{t.split('/')[0]}.c" for t in r['verified']})
+        tus = sorted({f"src/{t.split('/')[0]}.c" for t in r['verified']} | set(r.get('commit_paths', [])))
         msg = (f'Match: {len(r["verified"])} via match_daemon batch ({a.backend}), +{before - after} matched '
                f'({after} game INCLUDE_ASM)\n\n{before} -> {after} game INCLUDE_ASM; {r["builds"]} gate build(s): '
                + ', '.join(t.split('/')[1] for t in r['verified']) + f'.\n\nCo-Authored-By: {a.coauthor}\n')
