@@ -40,6 +40,12 @@ def eligible(report, min_age_days=1):
         return [], ['queue could not be read; collection disabled']
     candidates = []
     manifests = {}
+    # Built once: per-file scans of every reference were quadratic (hours on a full try/).
+    ref_paths = set(report['references'])
+    ref_index = set()  # each reference plus all of its ancestors
+    for ref in ref_paths:
+        ref_index.add(ref); ref_index.update(str(p) for p in Path(ref).parents)
+    cache_ok = {}
     for row in report['entries']:
         rel = Path(row['path'])
         if row['kind'] == 'file' and rel.name == 'run.json':
@@ -54,8 +60,8 @@ def eligible(report, min_age_days=1):
             # A reference to a descendant would imply the directory is not empty.
             reason = 'old empty legacy daemon directory'
         if row['kind']=='file' and row['nlink']==1:
-            for runrel in sorted(manifests, key=lambda p:len(p.parts), reverse=True):
-                if not rel.is_relative_to(runrel): continue
+            for runrel in rel.parents:  # nearest first = deepest enclosing run
+                if runrel not in manifests: continue
                 data=manifests[runrel]
                 if data['status'] not in runs.TERMINAL or data.get('pinned'): break
                 sub=rel.relative_to(runrel)
@@ -80,11 +86,15 @@ def eligible(report, min_age_days=1):
             entry=rel.parent
             try:
                 meta_path=safe_path(root,str(entry/'cache.json'))
-                meta=json.loads(meta_path.read_text())
-                has_ref=any(Path(ref).is_relative_to(entry) or entry.is_relative_to(Path(ref)) for ref in report['references'])
-                if meta.get('schema')=='cvs2-context-cache-v1' and meta.get('key')==entry.name and not has_ref and (time.time()-meta_path.stat().st_mtime)/86400>=min_age_days:
-                    if inv.digest(safe_path(root,str(entry/'ctx.h')))==meta['context_sha256']:
-                        reason='unreferenced content-addressed context cache'; cache_entry=str(entry)
+                if entry not in cache_ok:
+                    cache_ok[entry]=False
+                    meta=json.loads(meta_path.read_text())
+                    # A reference to the entry, inside it, or to one of its ancestors keeps it.
+                    has_ref=str(entry) in ref_index or any(str(p) in ref_paths for p in entry.parents)
+                    if meta.get('schema')=='cvs2-context-cache-v1' and meta.get('key')==entry.name and not has_ref and (time.time()-meta_path.stat().st_mtime)/86400>=min_age_days:
+                        cache_ok[entry]=inv.digest(safe_path(root,str(entry/'ctx.h')))==meta['context_sha256']
+                if cache_ok[entry]:
+                    reason='unreferenced content-addressed context cache'; cache_entry=str(entry)
             except (OSError,ValueError,KeyError): pass
         if reason:
             try: safe_path(root,str(rel))

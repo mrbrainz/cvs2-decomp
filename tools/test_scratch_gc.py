@@ -74,6 +74,18 @@ class GCTests(unittest.TestCase):
         self.assertFalse(gc.plan(self.root,0)['candidates'])
         with self.assertRaises(ValueError): gc.apply(p,p['approval_id'])
 
+    def test_context_cache_reference_protects_only_its_entry(self):
+        import scratch_context_cache as cache
+        entries=[]
+        for i in range(2):
+            src=self.root/f'header{i}.h'; src.write_text(f'header {i}')
+            with cache.context(self.root/'try/cache/contexts',src,'tool',[]) as header:
+                entries.append(header.parent)
+        (self.root/'docs').mkdir()
+        (self.root/'docs/context.md').write_text('`try/'+str(entries[0].relative_to(self.root/'try'))+'`')
+        kept={r['cache_entry'] for r in gc.plan(self.root,0)['candidates']}
+        self.assertEqual(kept,{str(entries[1].relative_to(self.root/'try'))})
+
 
 class LegacyGCTests(unittest.TestCase):
     def setUp(self):
