@@ -148,9 +148,9 @@ M2C_UNK ge_warning_disp(s32);
 void nfSetSize(f32);
 s32 op_swdata();
 s32 shot_ng_ck_no_snd();
-s32 shot_ok_ck(s8);
-s32 shot_ok_ck_no_snd(s8);
-extern s32 ge_warning_mes_tbl[];
+s32 shot_ok_ck(void);
+s32 shot_ok_ck_no_snd(void);
+extern void *ge_warning_mes_tbl[];
 extern s8 old_ge_r_no;
 void mode_edit_0007(void);
 void mode_edit_0007(void) {
@@ -160,7 +160,7 @@ void mode_edit_0007(void) {
 
     nfSetSize(1.0f);
     if (CS_Groove_Work[mc_id].unk2 != 0) {
-        if (shot_ok_ck(mc_id) != 0) {
+        if (shot_ok_ck() != 0) {
             if (ge_yn_f != 0) {
                 Sys->unk_000[4] = old_ge_r_no;
             } else {
@@ -179,11 +179,11 @@ void mode_edit_0007(void) {
             }
         }
         yes_no_disp_yu(ge_yn_f, 0x12A);
-        var_s0 = ge_warning_mes_tbl[0];
+        var_s0 = (s32)ge_warning_mes_tbl[0];
         goto block_15;
     }
-    var_s0 = ge_warning_mes_tbl[1];
-    if ((shot_ok_ck_no_snd(mc_id) != 0) || (var_a0 = var_s0, (shot_ng_ck_no_snd() != 0))) {
+    var_s0 = (s32)ge_warning_mes_tbl[1];
+    if ((shot_ok_ck_no_snd() != 0) || (var_a0 = var_s0, (shot_ng_ck_no_snd() != 0))) {
         Sys->unk_000[4] = old_ge_r_no;
 block_15:
         var_a0 = var_s0;
