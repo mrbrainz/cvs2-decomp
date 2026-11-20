@@ -89,11 +89,11 @@
      "tools/pcsx2dbg.py",
      "port/tests"
     ],
-    "title": "Cross-host determinism test (frame/state hashes)",
-    "description": "Replay the same recorded input on macOS arm64, Linux x86-64 and Windows x86-64 and compare per-frame PLW/Sys state hashes (and frame hashes with the reference renderer). Fighting-game logic must match across hosts.",
-    "done_when": "Identical state hashes across the three OSes over a scripted boot-to-fight loop, run in CI where disc data is available locally.",
+    "title": "Cross-host determinism on translated x64 VMs",
+    "description": "Replay the same recorded input on macOS arm64 and x64 user-mode probe builds in the Windows 11 ARM and Debian 13 ARM VMware Fusion guests. Use Windows built-in x64 emulation and a documented Debian x86-64 user-mode translator. Compare per-flip PLW/Sys state hashes and reference-renderer frame hashes; record executable, translator, guest OS and input identities.",
+    "done_when": "The same scripted boot-to-fight loop produces identical Sys and both PLW hashes on macOS arm64, Windows 11 ARM with x64 translation, and Debian 13 ARM with x86-64 translation. Frame hashes are compared and any differences explained. Record the guest/translator versions and reproducible run commands.",
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing",
-    "note": "2026-11-20: probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Still required: Linux x86-64 and Windows x86-64 probe builds and traces using the same disc ELF and initial memory cards, three-host comparison, and CI execution where disc data is locally available."
+    "note": "2026-11-20: probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed by user to the two ARM VMs with x64 user-mode translation. Native x86-64 validation moved to P63."
    },
    {
     "id": "P13",
@@ -364,6 +364,25 @@
     "title": "HAL replay of the title capture on Windows (SDL3 GPU, D3D12)",
     "description": "P23 ran SDL3 GPU on macOS Metal and Linux Vulkan only. Build port/build/hal_replay on Windows (SDL3, DXIL shaders via SDL_shadercross or SPIR-V on Vulkan) and replay the title capture.",
     "done_when": "Title capture replays on Windows with the same diff summary as macOS/Linux (25 px >8 or explained); numbers added to docs/port_hal_spike.md."
+   },
+   {
+    "id": "P63",
+    "order": 51,
+    "phase": "Q8",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P27"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/README.md Determinism replay",
+     "port/tools/determinism.py",
+     "docs/port-backlog.js P27"
+    ],
+    "title": "Native x86-64 Linux and Windows determinism validation",
+    "description": "Replay P27's recorded boot-to-fight input with native x86-64 probe builds on real Linux and Windows x86-64 hosts or native x86-64 CI runners with the disc data available locally. Compare per-flip Sys, PLW and reference-renderer frame hashes against the macOS arm64 baseline and the translated-VM results.",
+    "done_when": "Native Linux x86-64 and Windows x86-64 replays reach the fight and match the baseline state hashes over the full scripted loop; frame differences are measured and explained; reproducible CI runs where the disc is locally available."
    }
   ],
   "completed_ids": [
