@@ -1,5 +1,4 @@
-/* P64/P76: host execution of the matched title state machine from a title entry state.
- * Rendering, logo setup, work, and middleware are explicit boundaries here. */
+/* Host execution of the matched title state machine from a title entry state. */
 #include <errno.h>
 #include <inttypes.h>
 #include <stddef.h>
@@ -9,6 +8,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+#include "port_asset.h"
+#include "port_gfx.h"
 
 SYS SystemWork;
 SYS *Sys = &SystemWork;
@@ -26,6 +27,10 @@ void (*demo_wait_jmp__145[])() = {demo_wait00, demo_wait01, demo_wait02};
 
 static unsigned logo_init, camera_moves, work_moves, draws, copyright_calls;
 static unsigned fade_calls, sound_calls, overlay_calls, random_calls;
+static unsigned init_steps, bound_materials;
+static unsigned title_handles[12];
+static PortPmd title_model;
+static uint64_t resource_hash;
 static void unexpected_boundary(const char *name) {
     fprintf(stderr, "title_slice: unexpected boundary %s\n", name);
     exit(2);
@@ -38,7 +43,68 @@ void LoadReqKill(void) { if (logo_init) unexpected_boundary("LoadReqKill again")
 void sdStreamStopN(void) { sound_calls++; }
 s32 sdAllSeOffN(void) { sound_calls++; return 0; }
 s32 sdOpenVoiceLoadN(void) { sound_calls++; return 0; }
-s32 TitleLogoDispInit(void) { logo_init++; return 0; }
+static uint64_t hash_state(uint64_t h, const void *data, size_t n);
+static void init_step(const char *name, unsigned bit) {
+    if (init_steps & bit) unexpected_boundary(name);
+    init_steps |= bit;
+    printf("title_slice: initializer boundary %s\n", name);
+}
+static unsigned char *read_asset(const char *path, size_t *size) {
+    FILE *f = fopen(path, "rb");
+    long n;
+    unsigned char *data;
+    if (!f || fseek(f, 0, SEEK_END) || (n = ftell(f)) <= 0 ||
+        fseek(f, 0, SEEK_SET) || !(data = malloc((size_t)n)) ||
+        fread(data, 1, (size_t)n, f) != (size_t)n || fclose(f)) {
+        fprintf(stderr, "title_slice: cannot read asset %s\n", path);
+        exit(2);
+    }
+    *size = (size_t)n;
+    return data;
+}
+static void load_title_resources(void) {
+    const char *pmd = getenv("PORT_TITLE_PMD"), *ptx = getenv("PORT_TITLE_PTX");
+    unsigned char *model_bytes, *tex_bytes;
+    size_t model_size, tex_size;
+    int pictures, i;
+    if (!pmd) pmd = "../try/scratch/p71/title.pmd";
+    if (!ptx) ptx = "../try/scratch/p71/title.ptx";
+    model_bytes = read_asset(pmd, &model_size);
+    tex_bytes = read_asset(ptx, &tex_size);
+    if (!port_load_pmd(model_bytes, model_size, &title_model) ||
+        title_model.n_mesh != 46 || title_model.n_mat != 21 || title_model.n_tex != 19)
+        unexpected_boundary("title PMD shape");
+    pictures = port_load_ptx_file(ptx, title_handles, 12);
+    if (pictures != 12) unexpected_boundary("title PTX shape");
+    for (i = 0; i < pictures; i++) if (!title_handles[i]) unexpected_boundary("title PTX handle");
+    bound_materials = port_pmd_bind(&title_model, title_handles, 12);
+    resource_hash = hash_state(UINT64_C(14695981039346656037), model_bytes, model_size);
+    resource_hash = hash_state(resource_hash, tex_bytes, tex_size);
+    resource_hash = hash_state(resource_hash, &bound_materials, sizeof bound_materials);
+    for (i = 0; i < 12; i++) {
+        FLTexture *t = &flTexture[(title_handles[i] & 0xffff) - 1];
+        resource_hash = hash_state(resource_hash, &t->width, sizeof t->width);
+        resource_hash = hash_state(resource_hash, &t->height, sizeof t->height);
+        resource_hash = hash_state(resource_hash, &t->psm, sizeof t->psm);
+    }
+    printf("title_slice: title assets: 46 meshes, 21 materials, 19 texture records, %d pictures, %u bound materials\n", pictures, bound_materials);
+    free(model_bytes); free(tex_bytes);
+}
+s32 TitleLogoDispInit(void) {
+    if (logo_init++) unexpected_boundary("TitleLogoDispInit again");
+    init_step("screen_init", 1);
+    init_step("bg_set(1)", 2);
+    init_step("Palette_Init", 4);
+    init_step("Texture_Init", 8);
+    init_step("Work_init_all", 16);
+    init_step("fog_init(0)", 32);
+    init_step("load_set(0x11): AFS02 263/264", 64);
+    load_title_resources();
+    init_step("dm15_00_set", 128);
+    init_step("camera fields", 256);
+    Sys->unk_000[3] = Sys->unk_000[4] = 0;
+    return 0;
+}
 void screen_fade_set(s32 color, s32 frames, s32 mode) {
     if (color != -1 || frames != 0x28 || mode) unexpected_boundary("screen_fade_set arguments");
     fade_calls++;
@@ -177,6 +243,9 @@ static uint64_t run(const TitleFixture *fixture) {
     }
     logo_init = camera_moves = work_moves = draws = copyright_calls = 0;
     fade_calls = sound_calls = overlay_calls = random_calls = 0;
+    init_steps = bound_materials = 0;
+    memset(title_handles, 0, sizeof title_handles);
+    resource_hash = 0;
     for (frame = 0; frame < 60; frame++) {
         /* Scripted input: no buttons held for the 60 title flips. */
         MainDemo();
@@ -192,6 +261,13 @@ static uint64_t run(const TitleFixture *fixture) {
                 Sys->unk_000[1], Sys->unk_000[2], logo_init, camera_moves, work_moves, draws);
         exit(2);
     }
+    if (init_steps != 511 || !resource_hash) unexpected_boundary("initializer sequence");
+    printf("title_slice: initialized resource hash %016" PRIx64 "\n", resource_hash);
+    printf("title_slice: remaining boundaries: fade=%u sound=%u camera=%u work=%u draw=%u copyright=%u overlay=%u random=%u\n",
+           fade_calls, sound_calls, camera_moves, work_moves, draws,
+           copyright_calls, overlay_calls, random_calls);
+    port_free_pmd(&title_model);
+    port_release_ptx(title_handles, 12);
     return h;
 }
 
@@ -205,7 +281,11 @@ int main(int argc, char **argv) {
         entry = &fixture;
         printf("title_slice: imported flip %" PRIu64 " guest fields Sys[0..9], Sys[0x26], Sys[0x30], Sys[0x46], Sys[0x58], Sys[0x5a], Psw[2], Psw[12]\n", fixture.flip);
     }
-    first = run(entry); second = run(entry);
+    first = run(entry);
+    { uint64_t first_resources = resource_hash;
+      second = run(entry);
+      if (first_resources != resource_hash) { fputs("title_slice: nondeterministic resource hash\n", stderr); return 2; }
+    }
     if (first != second) { fputs("title_slice: nondeterministic state hash\n", stderr); return 2; }
     printf("title_slice: 60 matched title updates, state hash %016" PRIx64
            ", logo init 1, camera 59, work 118, draw callbacks 59 (boundary only)\n", first);

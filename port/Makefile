@@ -267,8 +267,8 @@ $(BUILD)/native/title_matched.c: ../src/demo.c tools/fn_source.py Makefile
 $(BUILD)/native/title_matched.o: $(BUILD)/native/title_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-$(BUILD)/title_slice: $(BUILD)/native/title_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c
-	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o -o $@
+$(BUILD)/title_slice: $(BUILD)/native/title_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
+	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 titletest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice
