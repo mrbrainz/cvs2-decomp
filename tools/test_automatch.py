@@ -651,6 +651,42 @@ class SpliceParity(unittest.TestCase):
         out = self.splice(source, 'CS_PauseMove01', draft)
         self.assertLess(out.index('void CS_PauseMove012(void *arg0);'), out.index('void CS_PauseMove01(void *arg0) {'))
 
+    def test_r201_unprototyped_marker_keeps_tu_callers(self):
+        source = ('#include "common.h"\ns32 key_ck();\nvoid caller(PLW *wk) {\n    if (key_ck() == 0) {}\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", key_ck);\n')
+        draft = '#include "common.h"\n/* splice: unprototyped */\ns32 key_ck(PLW *wk) {\n    return wk->step;\n}\n'
+        out = self.splice(source, 'key_ck', draft)
+        self.assertIn('s32 key_ck();\n', out)
+        self.assertIn('if (key_ck() == 0)', out)  # caller untouched
+        self.assertNotIn('splice: unprototyped', out)
+        self.assertIn('s32 key_ck(PLW *wk) {', out)
+        # without the marker the TU declaration takes the draft prototype (old behaviour)
+        self.assertIn('s32 key_ck(PLW *wk);', self.splice(source, 'key_ck', draft.replace('/* splice: unprototyped */\n', '')))
+        # a full TU prototype is replaced too; narrow parameters refuse the marker
+        out = self.splice(source.replace('s32 key_ck();', 's32 key_ck(PLW *);'), 'key_ck',
+                          draft.replace('(PLW *wk)', '(PLW *wk, s32 *p)'))
+        self.assertIn('s32 key_ck();\n', out)
+        narrow = self.splice(source, 'key_ck', draft.replace('(PLW *wk)', '(s8 n)').replace('wk->step', 'n'))
+        self.assertIn('s32 key_ck(s8 n);', narrow)
+
+    def test_r201_unproto_signature(self):
+        import automatch as am
+        self.assertEqual(am.unproto_signature('static s32 f(PLW *wk, s8 *p) {', 'f'), 'static s32 f();')
+        self.assertIsNone(am.unproto_signature('void f(s16 a) {', 'f'))
+        self.assertIsNone(am.unproto_signature('void f(void *a) {', 'f', 'f32'))  # callers compiled against f32
+
+    def test_r201_hoist_marker_moves_tu_typedef_and_decl(self):
+        source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", mov05);\n\n'
+                  'typedef struct {\n    f32 x, y;\n} Fad;\nextern Fad fad_tbl[];\nvoid user(void) {\n}\n')
+        draft = ('#include "common.h"\n/* splice: hoist fad_tbl */\nvoid mov05(void) {\n'
+                 '    ((u8 *)&fad_tbl)[0] = 0;\n}\n')
+        out = self.splice(source, 'mov05', draft)
+        self.assertLess(out.index('} Fad;'), out.index('extern Fad fad_tbl[];'))
+        self.assertLess(out.index('extern Fad fad_tbl[];'), out.index('void mov05(void) {'))
+        self.assertEqual(out.count('} Fad;'), 1)
+        self.assertEqual(out.count('extern Fad fad_tbl[];'), 1)
+        self.assertIn('void user(void)', out)
+
     def test_callers_do_not_carry_their_own_splice(self):
         import re
         from pathlib import Path
