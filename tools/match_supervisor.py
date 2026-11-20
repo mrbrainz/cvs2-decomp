@@ -268,7 +268,8 @@ class Supervisor:
                      if '| Match | Matching / automatch |' in x), None)
         if line is None:
             raise ValueError('CONTEXT.md has no "| Match | Matching / automatch |" ownership row')
-        return line.split('|')[-2].strip() != 'free'
+        # R187: the row's own holder (tools/match_autopilot.py) runs the supervisor through MATCH_ROW_OWNER.
+        return line.split('|')[-2].strip() != 'free' and line.split('|')[-3].strip() != os.environ.get('MATCH_ROW_OWNER')
 
     def usage_percent(self, cmd=None):
         r = subprocess.run(cmd or self.a.usage_cmd, shell=True, cwd=ROOT, stdin=subprocess.DEVNULL,

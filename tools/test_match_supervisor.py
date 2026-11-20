@@ -232,6 +232,24 @@ class Test(unittest.TestCase):
         crashed = sorted((self.dir / 'logs').glob('*/digest.json'))[-1]
         self.assertEqual(json.loads(crashed.read_text())['stop_code'], 'crashed')
 
+    def test_r187_row_holder_may_run_supervisor(self):
+        repo = self.dir / 'ctx'; repo.mkdir()
+        (repo / 'CONTEXT.md').write_text('| Match | Matching / automatch | x | autopilot 1 | claimed |\n')
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        old_root, old_env = self.m.ROOT, os.environ.get('MATCH_ROW_OWNER')
+        self.m.ROOT = repo
+        try:
+            os.environ.pop('MATCH_ROW_OWNER', None)
+            self.assertTrue(s.legacy_claimed())
+            os.environ['MATCH_ROW_OWNER'] = 'autopilot 1'
+            self.assertFalse(s.legacy_claimed())
+            os.environ['MATCH_ROW_OWNER'] = 'autopilot 2'
+            self.assertTrue(s.legacy_claimed())
+        finally:
+            self.m.ROOT = old_root
+            if old_env is None: os.environ.pop('MATCH_ROW_OWNER', None)
+            else: os.environ['MATCH_ROW_OWNER'] = old_env
+
     def test_r185_rejected_candidate_does_not_block_the_rest(self):
         self.queue(2)
         os.environ['FAKE_REJECT'] = 'tu/f1'
