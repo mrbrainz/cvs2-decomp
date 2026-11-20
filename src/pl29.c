@@ -1398,7 +1398,7 @@ void pl29_sp41(PLW *arg0) {
     }
 }
 
-s32 pl29_sp4_key_ck2();
+static s32 pl29_sp4_key_ck2();
 static s32 pl29_sp4_key_ck();
 void pl29_sp42(PLW *arg0);
 void pl29_sp42(PLW *arg0) {
@@ -1558,7 +1558,18 @@ static s32 pl29_sp4_key_ck(void) {
     return cmd_PPP_check() == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp4_key_ck2);
+static s32 pl29_sp4_key_ck2(PLW *wk) {
+    u16 temp_a0;
+
+    if (wk->unk_549 != 0) {
+        return 1;
+    }
+    temp_a0 = M2C_FIELD(wk, u16 *, 0x4F4);
+    if (((temp_a0 & 0x300) == 0x300) || ((temp_a0 & 0x600) == 0x600) || ((temp_a0 & 0x500) == 0x500)) {
+        return 1;
+    }
+    return 0;
+}
 
 extern void (*pl29_sp5_tbl__896[])();
 void pl29_sp5();
