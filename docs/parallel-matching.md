@@ -143,6 +143,9 @@ nearest bucket first (1–5, 6–20, 21–N; same TU preferred inside a bucket).
 and enter the band once scored; diff > 60 is never sent to a model (2026-11-20: 0 matches in 290 model attempts there). An
 empty band stops the run as `no claimable work` without seeding. Exact `--target` or `--any-diff` turns routing off.
 `--dry-run` logs the band plan (`matching.py bands`). Supervised band claims also take near misses other runners left `submitted`.
+R198: the band uses the TU-context diff (tools/diff_causes.py, the integration splice) where its cache scored the stored draft
+against the current TU source; a draft that does not compile in its TU is `tu-compile (repair first)` and is not claimed
+(tools/match_tu_repair.py, R201). Re-run `diff_causes.py run` after drafts change; stale entries fall back to the stored diff.
 
 **Visit budget (R182):** each claim is one visit. `--attempts` (default 4 = preflight + 3 model runs) is enforced by
 `matching.py run` (claim `attempt_limit` = attempts + 1, the extra run kept for the supervisor's best-draft re-score). A revisit

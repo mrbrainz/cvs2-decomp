@@ -419,25 +419,6 @@
     "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged."
    },
    {
-    "id": "R198",
-    "order": 145,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R197"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "try/reports/diff_causes/report.md",
-     "tools/matching.py",
-     "tools/diff_causes.py"
-    ],
-    "title": "Model band uses the TU-context diff, not the isolated one",
-    "description": "2026-11-20: band routing (R181) reads targets.best_diff from isolated scoring. The diff-cause re-score found 53 model-eligible targets that do not compile in TU context and 50 targets whose TU-context diff differs from the stored one; agent visits on them cannot integrate. diff_causes.py already records the TU-context result per (draft sha, TU sha).",
-    "done_when": "matching.py band claims skip targets whose retained draft does not compile in TU context (or rank by TU-context diff), using the diff_causes cache or an equivalent stored field; test covers a compile-in-TU-fails target being excluded."
-   },
-   {
     "id": "R199",
     "order": 146,
     "phase": "P2",
@@ -594,6 +575,7 @@
    "R193",
    "R194",
    "R197",
+   "R198",
    "R20",
    "R21",
    "R22",
