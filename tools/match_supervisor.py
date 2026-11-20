@@ -188,6 +188,10 @@ class Supervisor:
         self.accepted = []
 
     # -- runner access -------------------------------------------------
+    def band_routing(self):
+        """R181: models only get 0 < best diff <= --max-diff unless exact --target or --any-diff is given."""
+        return not self.a.target and not self.a.any_diff
+
     def mx(self, *args):
         r = subprocess.run([sys.executable, MATCHING, *args], cwd=ROOT, stdin=subprocess.DEVNULL,
                            capture_output=True, text=True, env=dict(os.environ, MATCH_RUN_ROOT=str(self.logdir), MATCH_SCRATCH=str(self.logdir / 'cache')))
@@ -627,10 +631,13 @@ class Supervisor:
                         '--retry-reason', self.a.retry_reason, '--supervisor-run', self.run_id]
                 if preferred:
                     args += ['--prefer-tu', preferred]
+                if self.band_routing():
+                    args += ['--max-diff', str(self.a.max_diff)]
                 for target in self.a.target or []:
                     args += ['--target', target]
                 r = self.mx(*args)
-                if r.returncode and 'no available' in r.stderr and not self.a.target:
+                # R181: seeding only adds no-draft targets, which the model band never takes.
+                if r.returncode and 'no available' in r.stderr and not self.a.target and not self.band_routing():
                     seeded = self.mx('seed', '--limit', str(max(self.a.workers * self.a.batch_size * 3, 10)))
                     if seeded.returncode:
                         self.stop_reason = 'queue seed failed: ' + seeded.stderr[-300:]
@@ -744,7 +751,8 @@ class Supervisor:
         self.accepted = []
         until = datetime.fromtimestamp(self.deadline).strftime('%H:%M') if self.deadline else 'none'
         self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds '
-                 f'{self.a.rounds or "unlimited"} deadline {until}')
+                 f'{self.a.rounds or "unlimited"} deadline {until} routing '
+                 + (f'0 < diff <= {self.a.max_diff}' if self.band_routing() else 'off'))
         if self.unbounded() and not ('codex' in self.models
                                      or (self.a.claude_pct_per_usd and self.a.claude_start_pct is not None)):
             self.log('refusing --rounds 0 without --duration, --until or --usage-cmd')
@@ -756,6 +764,11 @@ class Supervisor:
                 self.stop_reason = why
                 break
             if self.a.dry_run:
+                if self.band_routing():
+                    r = self.mx('bands', '--max-diff', str(self.a.max_diff),
+                                '--limit', str(self.a.workers * self.a.batch_size * max(self.a.batches_per_round, 1)))
+                    for line in (r.stdout or '').splitlines():
+                        self.log('band plan: ' + line)
                 self.log(f'dry run: would claim {self.a.workers} targets; example command:')
                 self.log(' '.join(shlex.quote(x) for x in (self.command(self.models[0], '<prompt>', self.logdir) or [self.models[0]])))
                 break
@@ -788,7 +801,11 @@ def main(argv=None):
     ap.add_argument('--batch-size', type=int, default=3, help='fixed assignments per model process, preferring the same TU')
     ap.add_argument('--batches-per-round', type=int, default=2, help='bounded waves; refill idle slots before serial integration')
     ap.add_argument('--retry-reason', default='', help='new hypothesis for one retry per unchanged target; persisted in queue')
-    ap.add_argument('--target', action='append', help='work only on this exact TU/function (repeatable)')
+    ap.add_argument('--target', action='append', help='work only on this exact TU/function (repeatable); skips band routing')
+    ap.add_argument('--max-diff', type=int, default=60,
+                    help='R181 band routing: models only get unparked targets with 0 < best diff <= N, nearest first; '
+                         'no-draft targets wait for CPU tiers')
+    ap.add_argument('--any-diff', action='store_true', help='disable band routing (claim in plain queue order)')
     ap.add_argument('--no-preflight', dest='preflight', action='store_false', help='skip deterministic baseline; requires --batch-size 1')
     ap.add_argument('--preflight', dest='preflight', action='store_true', default=True, help=argparse.SUPPRESS)
     ap.add_argument('--rounds', type=int, default=1, help='0 = until --duration/--until/--usage-stop')

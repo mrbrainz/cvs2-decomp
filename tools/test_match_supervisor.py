@@ -20,8 +20,13 @@ def save(): json.dump(s, open(p, 'w'))
 t = s['tasks']
 if a[0] == 'status': print(json.dumps(t[a[2]] if '--target' in a else t))
 elif a[0] == 'seed': s['seeded'] = s.get('seeded', 0) + 1
+elif a[0] == 'bands': print('available %d, model-eligible fake' % len(t)); s.setdefault('bands', []).append(a[a.index('--max-diff') + 1])
 elif a[0] == 'claim':
     rows = list(t.items())
+    s.setdefault('claim_max_diff', []).append(a[a.index('--max-diff') + 1] if '--max-diff' in a else None)
+    if '--max-diff' in a:  # R181 band: 0 < best_diff <= N, nearest first
+        n = int(a[a.index('--max-diff') + 1])
+        rows = sorted((r for r in rows if 0 < (r[1].get('best_diff') or 0) <= n), key=lambda r: r[1]['best_diff'])
     if '--prefer-tu' in a:
         preferred = a[a.index('--prefer-tu') + 1]
         rows.sort(key=lambda row: row[0].split('/')[0] != preferred)
@@ -91,7 +96,8 @@ class Test(unittest.TestCase):
         self.m = importlib.reload(match_supervisor)
 
     def queue(self, n, **extra):
-        self.q.write_text(json.dumps({'tasks': {f'tu/f{i}': {'status': 'available'} for i in range(n)}, **extra}))
+        # best_diff 5: inside the default R181 model band
+        self.q.write_text(json.dumps({'tasks': {f'tu/f{i}': {'status': 'available', 'best_diff': 5} for i in range(n)}, **extra}))
 
     def sup(self, worker, *args, commit=True):
         a = ['--workers', '2', '--poll', '0.05', '--busy-wait', '0.01', '--log-root', str(self.dir / 'logs'),
@@ -336,6 +342,28 @@ class Test(unittest.TestCase):
         rc, s, q = self.sup(self.run_cmd())
         self.assertIn('pending work', s.stop_reason)
         self.assertEqual(q['tasks']['tu/f0']['status'], 'available')
+
+    def test_r181_band_routing_default_and_overrides(self):
+        self.q.write_text(json.dumps({'tasks': {'tu/far': {'status': 'available', 'best_diff': 90},
+                                                'tu/none': {'status': 'available'},
+                                                'tu/near': {'status': 'available', 'best_diff': 3},
+                                                'tu/mid': {'status': 'available', 'best_diff': 40}}}))
+        rc, s, q = self.sup(self.run_cmd(), '--batches-per-round', '2')
+        self.assertEqual(sorted(x['target'] for x in s.completed), ['tu/mid', 'tu/near'])
+        self.assertEqual(set(q['claim_max_diff']), {'60'})
+        self.assertNotIn('seeded', q)  # empty band never seeds no-draft work
+        self.assertEqual(q['tasks']['tu/far']['status'], 'available')
+        rc, s, q = self.sup(self.run_cmd(), '--max-diff', '10', '--any-diff')
+        self.assertIsNone(q['claim_max_diff'][-1])
+        rc, s, q = self.sup(self.run_cmd(), '--target', 'tu/far')
+        self.assertIsNone(q['claim_max_diff'][-1])
+
+    def test_r181_dry_run_prints_band_plan(self):
+        self.queue(2)
+        rc, s, q = self.sup(self.run_cmd(), '--dry-run', '--max-diff', '25')
+        self.assertEqual(rc, 0)
+        self.assertEqual(q['bands'], ['25'])
+        self.assertIn('band plan: available 2', (s.logdir / 'supervisor.log').read_text())
 
     def test_dry_run_spawns_nothing(self):
         self.queue(2)
