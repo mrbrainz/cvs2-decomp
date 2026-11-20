@@ -558,6 +558,27 @@
   "note": "2026-11-20: Resource setup uses verified AFS02 263/264 exports; the other calls and camera fields are explicit logged boundaries, preserved in P77. Two P70 fixture captures each ran twice with resource hash 97151d089cc325b5 and state hash 56516c526d5a299e; malformed PTX failed closed. Disc-derived exports remain ignored."
  },
  {
+  "id": "P77",
+  "order": 10.25,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P71"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/title_slice.c",
+   "asm/nonmatchings/dm15/TitleLogoDispInit.s",
+   "port/include/port_asset.h"
+  ],
+  "title": "Native title initializer behavior",
+  "description": "Replace the remaining TitleLogoDispInit boundaries with real screen_init, bg_set(1), Palette_Init, Texture_Init, Work_init_all, fog_init(0), dm15_00_set and camera field behavior. Preserve the resource setup and fail on unlisted calls.",
+  "done_when": "The P70 fixture reaches real screen, palette, texture, work, fog, object and camera initialization, logs any remaining boundaries, fails on an unlisted call, and repeats the initialized resource and state hashes.",
+  "origin": "2026-11-20 unfinished acceptance split from P71",
+  "note": "2026-11-20 DONE: title_slice now runs native screen/background, palette/texture reset, work-chain/player/hit-check setup, fog, eight title object records and camera field setup following TitleLogoDispInit 0x3583D0; verified tables are read from the local ELF and asset exports remain ignored. P70 title_a/title_b and synthetic 60-flip fixtures each repeated initialized hash 979497e2ef050a4e; P70 state hash 56516c526d5a299e. Invalid ELF fails closed. Per-flip camera/work movement and draw remain P72/P73."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
