@@ -1,0 +1,11 @@
+# Upstream GCC/newlib sources are fetched locally (see README.md), never committed.
+libgcc/fp-bit.c
+libgcc/libgcc2.c
+libgcc/longlong.h
+libgcc/newlib/
+libgcc/obj/
+libgcc/shim/*
+!libgcc/shim/float.h
+# Disc-derived disassembly and build output.
+*.s
+*.o

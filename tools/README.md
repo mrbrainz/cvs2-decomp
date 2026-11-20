@@ -17,6 +17,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 | Asset tools | `afs.py`, `melt.py`, `tex.py`, `snd.py`, `clay.py`, `ss.py`, `em_dump.py`, `vudis.py`, `ee_interp.py` |
 | Runtime RE | `pcsx2dbg.py`, `pine.py`, `pcsx2-debugserver/` |
 | Static recomp | `recomp_*.py`, `find_files.py` |
+| Library GCC trials (not built) | `libmatch/` (ee-gcc compare tools + ADX/SCE/libgcc matched C, see its README), `test_libmatch.py` |
 | Fixtures | `flagtests/` |
 | Vendored (gitignored clones; pins and patch in `setup_vendor.sh`) | `m2c/`, `decomp-permuter/`; submodule `mwccgap/`; local installs `compilers/`, `bin/` |
 

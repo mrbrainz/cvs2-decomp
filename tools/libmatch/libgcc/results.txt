@@ -1,0 +1,218 @@
+__fpcmp_parts_d          __fpcmp_parts_d          MATCH (69 insns)   <- fp-bit.c
+__make_dp                __make_dp                MATCH (11 insns)   <- fp-bit.c
+__negdf2                 __negdf2                 MATCH (14 insns)   <- fp-bit.c
+__pack_d                 __pack_d                 MATCH (75 insns)   <- fp-bit.c
+__unpack_d               __unpack_d               1 diff (39 insns)   <- fp-bit.c
+_fpadd_parts             _fpadd_parts             MATCH (144 insns)   <- fp-bit.c
+dpadd                    dpadd                    MATCH (22 insns)   <- fp-bit.c
+dpcmp                    dpcmp                    MATCH (19 insns)   <- fp-bit.c
+dpdiv                    dpdiv                    MATCH (90 insns)   <- fp-bit.c
+dpmul                    dpmul                    MATCH (170 insns)   <- fp-bit.c
+dpsub                    dpsub                    MATCH (25 insns)   <- fp-bit.c
+dptofp                   dptofp                   MATCH (21 insns)   <- fp-bit.c
+dptoli                   dptoli                   MATCH (37 insns)   <- fp-bit.c
+dptoul                   dptoul                   MATCH (40 insns)   <- fp-bit.c
+litodp                   litodp                   MATCH (46 insns)   <- fp-bit.c
+__pack_f                 __pack_f                 MATCH (66 insns)   <- sf-bit.c
+__unpack_f               __unpack_f               12 diff (36 insns)   <- sf-bit.c
+_fpadd_parts_00120B28    _fpadd_parts             MATCH (141 insns)   <- sf-bit.c
+fpadd                    fpadd                    MATCH (22 insns)   <- sf-bit.c
+__fpcmp_parts_f          __fpcmp_parts_f          MATCH (69 insns)   <- sf-bit.c
+__make_fp                __make_fp                MATCH (11 insns)   <- sf-bit.c
+__negsf2                 __negsf2                 MATCH (14 insns)   <- sf-bit.c
+fpcmp                    fpcmp                    MATCH (19 insns)   <- sf-bit.c
+fpdiv                    fpdiv                    MATCH (88 insns)   <- sf-bit.c
+fpmul                    fpmul                    MATCH (125 insns)   <- sf-bit.c
+fpsub                    fpsub                    MATCH (25 insns)   <- sf-bit.c
+fptodp                   fptodp                   MATCH (16 insns)   <- sf-bit.c
+fptosi                   fptosi                   MATCH (35 insns)   <- sf-bit.c
+fptoui                   fptoui                   MATCH (38 insns)   <- sf-bit.c
+sitofp                   sitofp                   MATCH (46 insns)   <- sf-bit.c
+__divdi3                 __divdi3                 MATCH (443 insns)   <- libgcc2.c
+__moddi3                 __moddi3                 MATCH (410 insns)   <- libgcc2.c
+__udivdi3                __udivdi3                MATCH (372 insns)   <- libgcc2.c
+__umoddi3                __umoddi3                MATCH (336 insns)   <- libgcc2.c
+__muldi3                 __muldi3                 MATCH (24 insns)   <- libgcc2.c
+__fixunsdfdi             __fixunsdfdi             MATCH (59 insns)   <- libgcc2.c
+__floatdidf              __floatdidf              MATCH (38 insns)   <- libgcc2.c
+_calloc_r                (no source)  [calloc]
+_malloc_trim_r           (no source)  [free_117340]
+localeconv               (no source)  [setlocale]
+_malloc_r                (no source)  [malloc_118408]
+_Balloc                  (no source)  [balloc]
+_Bfree                   (no source)  [balloc]
+__mcmp                   (no source)  [balloc]
+__mdiff                  (no source)  [balloc]
+_b2d                     (no source)  [balloc]
+_d2b                     (no source)  [balloc]
+_hi0bits                 (no source)  [balloc]
+_i2b                     (no source)  [balloc]
+_lo0bits                 (no source)  [balloc]
+_lshift                  (no source)  [balloc]
+_multadd                 (no source)  [balloc]
+_multiply                (no source)  [balloc]
+_pow5mult                (no source)  [balloc]
+_ratio                   (no source)  [balloc]
+_s2b                     (no source)  [balloc]
+_ulp                     (no source)  [balloc]
+signal_0011A850          (no source)  [init_11A580]
+_vfiprintf_r             (no source)  [vfiprintf]
+vfiprintf                (no source)  [vfiprintf]
+__sbprintf_0011C688      (no source)  [sprint]
+__sprint_0011C640        (no source)  [sprint]
+__errno                  __errno                  MATCH (3 insns)   <- libc/errno/errno.c
+_localeconv_r            _localeconv_r            MATCH (3 insns)
+_setlocale_r             _setlocale_r             MATCH (33 insns)
+setlocale                setlocale                MATCH (11 insns)   <- libc/locale/locale.c
+_close_r                 _close_r                 MATCH (22 insns)   <- libc/reent/closer.c
+_fstat_r                 _fstat_r                 MATCH (23 insns)   <- libc/reent/fstatr.c
+_lseek_r                 _lseek_r                 MATCH (24 insns)   <- libc/reent/lseekr.c
+_open_r                  _open_r                  MATCH (24 insns)   <- libc/reent/openr.c
+_read_r                  _read_r                  MATCH (24 insns)   <- libc/reent/readr.c
+no funcs   <- libc/reent/sbrkr.c
+_kill_r                  _kill_r                  MATCH (23 insns)   <- libc/reent/signalr.c
+_write_r                 _write_r                 MATCH (24 insns)   <- libc/reent/writer.c
+no funcs   <- libc/signal/raise.c
+__sigtramp               raise                    MATCH (10 insns)
+__sigtramp_r             __sigtramp_r             MATCH (46 insns)
+_init_signal             _init_signal             MATCH (9 insns)
+_init_signal_r           _init_signal_r           MATCH (28 insns)
+_signal_r                _signal_r                MATCH (35 insns)   <- libc/signal/signal.c
+fclose                   fclose                   MATCH (65 insns)   <- libc/stdio/fclose.c
+fflush                   fflush                   MATCH (65 insns)   <- libc/stdio/fflush.c
+__sfmoreglue             __sfmoreglue             MATCH (28 insns)
+__sfp                    __sfp                    MATCH (56 insns)
+__sinit                  __sinit                  MATCH (35 insns)
+_cleanup                 _cleanup                 MATCH (3 insns)
+_cleanup_r               _cleanup_r               MATCH (3 insns)
+std                      std                      1 diff (22 insns)   <- libc/stdio/findfp.c
+fiprintf                 fiprintf                 MATCH (13 insns)   <- libc/stdio/fiprintf.c
+__sflags                 __sflags                 MATCH (42 insns)   <- libc/stdio/flags.c
+_fopen_r                 _fopen_r                 MATCH (55 insns)
+fopen                    fopen                    MATCH (11 insns)   <- libc/stdio/fopen.c
+fputc                    fputc                    MATCH (33 insns)   <- libc/stdio/fputc.c
+fputs                    fputs                    MATCH (20 insns)   <- libc/stdio/fputs.c
+fseek                    fseek                    MATCH (291 insns)   <- libc/stdio/fseek.c
+__sfvwrite               __sfvwrite               MATCH (246 insns)   <- libc/stdio/fvwrite.c
+_fwalk                   _fwalk                   MATCH (37 insns)   <- libc/stdio/fwalk.c
+__smakebuf               __smakebuf               MATCH (84 insns)   <- libc/stdio/makebuf.c
+_printf_r                _printf_r                MATCH (15 insns)
+printf                   printf                   MATCH (20 insns)   <- libc/stdio/printf.c
+__srefill                __srefill                MATCH (94 insns)
+lflush                   lflush                   MATCH (7 insns)   <- libc/stdio/refill.c
+_sprintf_r               _sprintf_r               MATCH (26 insns)
+sprintf                  sprintf                  MATCH (28 insns)   <- libc/stdio/sprintf.c
+__sclose                 __sclose                 MATCH (8 insns)
+__sread                  __sread                  MATCH (25 insns)
+__sseek                  __sseek                  MATCH (26 insns)
+__swrite                 __swrite                 MATCH (32 insns)   <- libc/stdio/stdio.c
+_getpid_r                tmpnam                   3 diff (7 insns)   <- libc/stdio/tmpnam.c
+__sbprintf               __sbprintf               MATCH (45 insns)
+__sprint                 __sprint                 MATCH (17 insns)
+_vfprintf_r              _vfprintf_r              68 diff (1350 insns)
+cvt                      cvt                      MATCH (108 insns)
+exponent                 exponent                 MATCH (56 insns)
+vfprintf                 __sprint                 37 diff (30 insns)   <- libc/stdio/vfprintf.c
+vsprintf                 vsprintf                 MATCH (21 insns)   <- libc/stdio/vsprintf.c
+__swbuf                  __swbuf                  MATCH (69 insns)   <- libc/stdio/wbuf.c
+__swsetup                __swsetup                MATCH (67 insns)   <- libc/stdio/wsetup.c
+abort                    abort                    1 diff (7 insns)   <- libc/stdlib/abort.c
+abs                      abs                      MATCH (4 insns)   <- libc/stdlib/abs.c
+__assert                 __assert                 MATCH (13 insns)   <- libc/stdlib/assert.c
+_dtoa_r                  _dtoa_r                  MATCH (1139 insns)
+quorem                   quorem                   MATCH (133 insns)   <- libc/stdlib/dtoa.c
+no funcs   <- libc/stdlib/malloc.c
+no funcs   <- libc/stdlib/mallocr.c
+_mbtowc_r                _mbtowc_r                MATCH (15 insns)   <- libc/stdlib/mbtowc_r.c
+_mprec_log10             _mprec_log10             MATCH (27 insns)   <- libc/stdlib/mprec.c
+memchr                   memchr                   85 diff (56 insns)   <- libc/string/memchr.c
+memcmp                   memcmp                   28 diff (37 insns)   <- libc/string/memcmp.c
+memcpy                   memcpy                   55 diff (44 insns)   <- libc/string/memcpy.c
+memmove                  memmove                  104 diff (65 insns)   <- libc/string/memmove.c
+memset                   memset                   65 diff (48 insns)   <- libc/string/memset.c
+strcasecmp               strcasecmp               MATCH (45 insns)   <- libc/string/strcasecmp.c
+strcat                   strcat                   71 diff (75 insns)   <- libc/string/strcat.c
+strchr                   strchr                   122 diff (100 insns)   <- libc/string/strchr.c
+strcmp                   strcmp                   104 diff (81 insns)   <- libc/string/strcmp.c
+strcpy                   strcpy                   86 diff (69 insns)   <- libc/string/strcpy.c
+strcspn                  strcspn                  MATCH (23 insns)   <- libc/string/strcspn.c
+strlen                   strlen                   59 diff (78 insns)   <- libc/string/strlen.c
+strncat                  strncat                  80 diff (107 insns)   <- libc/string/strncat.c
+strncmp                  strncmp                  80 diff (110 insns)   <- libc/string/strncmp.c
+strncpy                  strncpy                  124 diff (111 insns)   <- libc/string/strncpy.c
+strstr                   strstr                   MATCH (27 insns)   <- libc/string/strstr.c
+strupr                   strupr                   MATCH (21 insns)   <- libc/string/strupr.c
+copysign                 copysign                 MATCH (17 insns)   <- libm/common/s_copysign.c
+matherr                  matherr                  MATCH (9 insns)   <- libm/common/s_matherr.c
+rint                     rint                     10 diff (127 insns)   <- libm/common/s_rint.c
+scalbn                   scalbn                   MATCH (109 insns)   <- libm/common/s_scalbn.c
+copysignf                copysignf                MATCH (11 insns)   <- libm/common/sf_copysign.c
+finitef                  finitef                  MATCH (9 insns)   <- libm/common/sf_finite.c
+scalbnf                  scalbnf                  MATCH (88 insns)   <- libm/common/sf_scalbn.c
+__ieee754_atan2          __ieee754_atan2          166 diff (205 insns)   <- libm/math/e_atan2.c
+__ieee754_rem_pio2       __ieee754_rem_pio2       172 diff (327 insns)   <- libm/math/e_rem_pio2.c
+__ieee754_sqrt           __ieee754_sqrt           MATCH (193 insns)   <- libm/math/e_sqrt.c
+__ieee754_powf           __ieee754_powf           318 diff (547 insns)   <- libm/math/ef_pow.c
+__ieee754_rem_pio2f      __ieee754_rem_pio2f      184 diff (248 insns)   <- libm/math/ef_rem_pio2.c
+__ieee754_sqrtf          __ieee754_sqrtf          6 diff (77 insns)   <- libm/math/ef_sqrt.c
+__kernel_cos             __kernel_cos             MATCH (147 insns)   <- libm/math/k_cos.c
+__kernel_rem_pio2        __kernel_rem_pio2        MATCH (730 insns)   <- libm/math/k_rem_pio2.c
+__kernel_sin             __kernel_sin             MATCH (117 insns)   <- libm/math/k_sin.c
+__kernel_cosf            __kernel_cosf            4 diff (86 insns)   <- libm/math/kf_cos.c
+__kernel_rem_pio2f       __kernel_rem_pio2f       22 diff (595 insns)   <- libm/math/kf_rem_pio2.c
+__kernel_sinf            __kernel_sinf            4 diff (65 insns)   <- libm/math/kf_sin.c
+__kernel_tanf            __kernel_tanf            47 diff (165 insns)   <- libm/math/kf_tan.c
+atan                     atan                     21 diff (259 insns)   <- libm/math/s_atan.c
+cos                      cos                      MATCH (66 insns)   <- libm/math/s_cos.c
+fabs                     fabs                     MATCH (13 insns)   <- libm/math/s_fabs.c
+floor                    floor                    MATCH (118 insns)   <- libm/math/s_floor.c
+isinf                    isinf                    MATCH (18 insns)   <- libm/math/s_isinf.c
+isnan                    isnan                    MATCH (14 insns)   <- libm/math/s_isnan.c
+sin                      sin                      MATCH (61 insns)   <- libm/math/s_sin.c
+atanf                    atanf                    72 diff (170 insns)   <- libm/math/sf_atan.c
+cosf                     cosf                     MATCH (58 insns)   <- libm/math/sf_cos.c
+fabsf                    fabsf                    MATCH (6 insns)   <- libm/math/sf_fabs.c
+floorf                   floorf                   MATCH (57 insns)   <- libm/math/sf_floor.c
+isnanf                   isnanf                   MATCH (9 insns)   <- libm/math/sf_isnan.c
+sinf                     sinf                     MATCH (60 insns)   <- libm/math/sf_sin.c
+tanf                     tanf                     MATCH (34 insns)   <- libm/math/sf_tan.c
+atan2                    atan2                    MATCH (70 insns)   <- libm/math/w_atan2.c
+sqrt                     sqrt                     MATCH (67 insns)   <- libm/math/w_sqrt.c
+powf                     powf                     4 diff (322 insns)   <- libm/math/wf_pow.c
+sqrtf                    sqrtf                    1 diff (69 insns)   <- libm/math/wf_sqrt.c
+_Balloc                  _Balloc                  MATCH (42 insns)   <- newlib/libc/stdlib/mprec.c
+_Bfree                   _Bfree                   MATCH (10 insns)   <- newlib/libc/stdlib/mprec.c
+__mcmp                   __mcmp                   MATCH (26 insns)   <- newlib/libc/stdlib/mprec.c
+__mdiff                  __mdiff                  MATCH (100 insns)   <- newlib/libc/stdlib/mprec.c
+_b2d                     _b2d                     MATCH (95 insns)   <- newlib/libc/stdlib/mprec.c
+_d2b                     _d2b                     MATCH (95 insns)   <- newlib/libc/stdlib/mprec.c
+_hi0bits                 _hi0bits                 MATCH (32 insns)   <- newlib/libc/stdlib/mprec.c
+_i2b                     _i2b                     MATCH (14 insns)   <- newlib/libc/stdlib/mprec.c
+_lo0bits                 _lo0bits                 MATCH (48 insns)   <- newlib/libc/stdlib/mprec.c
+_lshift                  _lshift                  MATCH (94 insns)   <- newlib/libc/stdlib/mprec.c
+_mprec_log10             _mprec_log10             MATCH (27 insns)   <- newlib/libc/stdlib/mprec.c
+_multadd                 _multadd                 MATCH (69 insns)   <- newlib/libc/stdlib/mprec.c
+_multiply                _multiply                MATCH (139 insns)   <- newlib/libc/stdlib/mprec.c
+_pow5mult                _pow5mult                MATCH (64 insns)   <- newlib/libc/stdlib/mprec.c
+_ratio                   _ratio                   MATCH (48 insns)   <- newlib/libc/stdlib/mprec.c
+_s2b                     _s2b                     MATCH (82 insns)   <- newlib/libc/stdlib/mprec.c
+_ulp                     _ulp                     MATCH (38 insns)   <- newlib/libc/stdlib/mprec.c
+_dtoa_r                  _dtoa_r                  MATCH (1139 insns)   <- newlib/libc/stdlib/dtoa.c
+quorem                   quorem                   MATCH (133 insns)   <- newlib/libc/stdlib/dtoa.c
+_vfprintf_r              _vfprintf_r              68 diff (1350 insns)   <- newlib/libc/stdio/vfprintf.c
+cvt                      cvt                      MATCH (108 insns)   <- newlib/libc/stdio/vfprintf.c
+exponent                 exponent                 MATCH (56 insns)   <- newlib/libc/stdio/vfprintf.c
+vfprintf                 __sprint                 37 diff (30 insns)   <- newlib/libc/stdio/vfprintf.c
+__sbprintf_0011C688      __sbprintf               MATCH (45 insns)   <- newlib/libc/stdio/vfprintf.c
+__sprint_0011C640        __sprint                 MATCH (17 insns)   <- newlib/libc/stdio/vfprintf.c
+__sbprintf               __sbprintf               MATCH (45 insns)   <- newlib/libc/stdio/vfprintf.c
+__sprint                 __sprint                 MATCH (17 insns)   <- newlib/libc/stdio/vfprintf.c
+_vfiprintf_r             _vfiprintf_r             30 diff (755 insns)   <- newlib/libc/stdio/vfprintf.c
+vfiprintf                __sprint                 37 diff (30 insns)   <- newlib/libc/stdio/vfprintf.c
+_free_r                  _free_r                  MATCH (199 insns)   <- newlib/libc/stdlib/mallocr.c
+_malloc_trim_r           _malloc_trim_r           MATCH (91 insns)   <- newlib/libc/stdlib/mallocr.c
+_malloc_r                _malloc_r                393 diff (478 insns)   <- newlib/libc/stdlib/mallocr.c
+malloc_extend_top        malloc_extend_top        7 diff (149 insns)   <- newlib/libc/stdlib/mallocr.c
+_calloc_r                _calloc_r                MATCH (47 insns)   <- newlib/libc/stdlib/mallocr.c
+free                     free                     MATCH (4 insns)   <- newlib/libc/stdlib/malloc.c
+malloc                   malloc                   MATCH (10 insns)   <- newlib/libc/stdlib/malloc.c

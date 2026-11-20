@@ -16,5 +16,5 @@
 - `gcc2_compiled.` marker present in ELF. No explicit SDK release string found; lib messages present ("libmc: too old release of mcman.irx", "libpad: Module version mismatch").
 - Kernel syscall stubs remain hand asm.
 
-Repro (repo root of worktree): `cd try/sdkgcc && python3 gcccmp.py sceMcMkdir.s sceMcMkdir.c ee-gcc2.9-991111 "-O2 -G0" -v`
-(needs Docker image `eegcc` from try/adxgcc/Dockerfile and compilers in ~/.cache/eegcc).
+Repro (repo root): `python3 tools/libmatch/gcccmp.py asm/nonmatchings/<tu>/sceMcMkdir.s tools/libmatch/sdk/sceMcMkdir.c ee-gcc2.9-991111 "-O2 -G0" -v`
+(needs Docker image `eegcc` from tools/libmatch/Dockerfile and compilers in ~/.cache/eegcc).
