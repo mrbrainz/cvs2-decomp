@@ -162,6 +162,23 @@ class RoundTests(unittest.TestCase):
         self.assertTrue(new.startswith('/* splice: hoist fad_tbl */\n'))
         self.assertIn('((u8 *)&fad_tbl)[1] = 0;', new)
 
+    def test_tu_signature_from_tu_prototype(self):
+        src = 'M2C_UNK load_sub(s8, s32);\ns32 at_sub(PLW *, ATKBOX *);\nvoid mv03(s32, s32);\n'
+        got = R.tu_signature('/* splice: unprototyped */\nvoid load_sub(s32 arg0) {\n    x(arg0);\n}\n', 'load_sub', src,
+                             need_ret=False)
+        self.assertEqual(got, 'void load_sub(s8 arg0, s32 unused_a1) {\n    x(arg0);\n}\n')  # marker dropped
+        got = R.tu_signature('void at_sub(PLW *wk) {\n}\n', 'at_sub', src)
+        self.assertTrue(got.startswith('s32 at_sub(PLW *wk, ATKBOX *unused_a1) {'))  # callers use the value
+        self.assertIsNone(R.tu_signature('void mv03(void *a, s8 b, s8 c) {\n    c;\n}\n', 'mv03', src))  # c is used
+        self.assertIsNone(R.tu_signature('void none(s32 a) {\n}\n', 'none', src))
+
+    def test_error_outside_draft_marks_unprototyped(self):
+        draft = 'void f(PLW *wk) {\n}\n'
+        out = mw(300, 'judge_mark_add(atk, f(atk));', "cannot pass 'void' or 'function' parameter")
+        new, rules, notes = self.round(draft, out)
+        self.assertEqual(rules, ['unproto'])
+        self.assertTrue(any('outside the draft' in n for n in notes))
+
     def test_assignment_and_return_conversion(self):
         draft = 'u8 *f(s32 np) {\n    u8 *base;\n    base = np;\n    return np;\n}\n'
         out = mw(9, 'base = np;', "illegal implicit conversion from 'int' to", "'unsigned char *'")

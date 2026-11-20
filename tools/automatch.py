@@ -1070,6 +1070,26 @@ def hoist_tu_decl(source, fn, name):
     return source[:slot.start()] + text + source[slot.start():]
 
 
+def knr_definition(signature, fn):
+    """R202: `ret fn(T a, U *b) {` -> `ret fn(a, b)\nT a;\nU *b;\n{`. A prototyped definition is also a
+    prototype for every later call; a K&R one is not, so TU callers below the slot keep compiling as before.
+    Only for word/pointer parameters (no promotions, same code). None when a parameter is unnamed or a
+    function pointer."""
+    m = re.search(rf"^(.*?\b{re.escape(fn)})\s*\((.*)\)\s*\{{\s*$", signature, re.S)
+    if not m:
+        return None
+    params = [p.strip() for p in split_args(m.group(2)) if p.strip() not in ("", "void")]
+    if not params:
+        return None
+    names = []
+    for p in params:
+        n = re.search(r"([A-Za-z_]\w*)\s*$", p)
+        if "(" in p or "[" in p or not n or param_type(p) == p:
+            return None
+        names.append(n.group(1))
+    return m.group(1) + "(" + ", ".join(names) + ")\n" + "".join(p + ";\n" for p in params) + "{"
+
+
 def add_self_prototype(source, fn, definition):
     """Declare fn above its first earlier call when the TU has no prototype.
 
@@ -1270,6 +1290,12 @@ def _apply_one(s, tu, fn):
         tu_old = re.search(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(([^\n;{{}}()]*)\)\s*;$", s, re.M)
         unproto = unproto_signature(signature, fn, tu_old.group(1) if tu_old else None)
     s = add_self_prototype(s, fn, unproto[:-1] + " {" if unproto else signature)
+    if unproto:
+        slot_at = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', s)
+        later = s[slot_at.end():] if slot_at else ""
+        knr_sig = knr_definition(signature, fn)
+        if knr_sig and re.search(rf"(?<![\w.>]){re.escape(fn)}\s*\(", later):
+            body = knr_sig + body[len(signature):]  # callers below the slot: no prototype from the definition
     # R63 (s96 pl01/cmd_zenten_ck): the TU prototype of a callee wins over the
     # draft's; cast the draft's word/pointer arguments to the TU's parameter types.
     for callee, params in re.findall(r"^(?:extern\s+)?[\w *]+?\b(\w+)\(([^;{}()]*)\);$", head, re.M):

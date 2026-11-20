@@ -3492,5 +3492,22 @@
   "description": "2026-11-20 R197 repair pass: 99 drafts still fail in TU context because code outside the draft disagrees with it: TU callers pass another argument count or types than the draft signature (e.g. body/edit_player_set called with 1 arg, draft takes 2; pl29/pl29_sp4_key_ck2 has an isolated diff 0 but TU calls it with no argument), or the TU declares a symbol after the slot with a type defined there (esel_fad_tbl, PalWork). The fix is in src (caller arguments or casts, declaration order) or in the integration splice (automatch._apply_one caller casting); match_tu_repair records each needed change under 'Needs a src change'. Hotspots: esel 12, cs_2DACE0 8, pet1e 5.",
   "done_when": "Each listed target either gets the src/caller change (or a splice rule that applies it at integration) and is re-scored in TU context, or is noted as needing a different draft signature; pl29/pl29_sp4_key_ck2 integrated if its TU-context diff is 0; byte-identical ninja; INCLUDE_ASM before/after in the note.",
   "note": "2026-11-20: no src edits; two marker-driven rules in the integration splice (automatch._apply_one), added to drafts by match_tu_repair: `/* splice: unprototyped */` declares `ret fn();` in the TU so existing callers compile unchanged (refused for narrow/float parameters, draft or old TU prototype), used by 51 drafts; `/* splice: hoist X */` moves the TU typedef + declaration of X above the slot (esel_fad_tbl, PalWork, scroll_work: all 14 order cases compile). Tests: test_automatch 76 OK, test_match_tu_repair 20 OK. Drafts compiling in TU 198 -> 263 of 389; diff_causes compile 183 -> 118 (call-signature 55 -> 21, implicit-conversion 41 -> 26, redeclared 36 -> 20). pl29/pl29_sp4_key_ck2 TU-context MATCH integrated (e2746535, byte-identical). Bands: model-eligible 160 -> 166, tu-compile 119 -> 79. 1,308 -> 1,307 game INCLUDE_ASM. 34 drafts still need a different draft signature: R202."
+ },
+ {
+  "id": "R202",
+  "order": 149,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/tu_repair/report.md",
+   "tools/match_tu_repair.py"
+  ],
+  "title": "Draft signatures for 34 drafts TU callers still reject (narrow params, void return used by callers)",
+  "description": "2026-11-20 after R201: 34 drafts compile only if their signature changes. Narrow/float parameters (12: ce/cs_c_edit_draw_name family 8 via an s8 TU prototype, gameover/entry_mv03, ef_2C58E0/ef_pgcancel2_set, cs_151DB0/mode_enable_sub, ef_2C12A0/ef_gr_hit_public) cannot use the unprototyped splice; drafts returning void whose TU callers use the value (dm/gp_fko_sub, dm08/dm08_id03_move, pet1e/basho_ck, dm/gp_at_sub); function-pointer and SYS/PLW argument types (tk_306FE0/tk_herecome_mv, dm03/dm03_id00_init, pl_19DC50/slang_check), two redeclared TU types (pls29 V3f, st09 st09_s018_scl). Notes per target in try/reports/tu_repair/results.json.",
+  "done_when": "Each target's draft signature (return type, parameter types) is aligned with its TU callers where the assembly supports it (evidence: caller asm uses v0 / passes the register), re-scored in TU context and stored; MATCHes integrated via match_queue_integrate; numbers in the note.",
+  "note": "2026-11-20: two more deterministic rules. Splice (automatch): an unprototyped draft whose TU callers sit below the slot gets a K&R definition (a prototyped definition is a prototype for later calls), word/pointer parameters only. match_tu_repair tu-signature: with a full TU prototype the draft takes its parameter types/count (unused names for extra TU positions; surplus draft parameters dropped only if unused) and its return type when callers use a value the draft calls void; evidence: the TU callers are byte-identical compiled against that prototype. Errors on lines outside the draft now count as caller clashes. 15 of the 34 compile in TU (tu-signature 12, K&R/unproto 3); overall 283 of 389. diff_causes compile 118 -> 98 (call-signature 21 -> 8). Bands: model-eligible 166 -> 169, tu-compile 79 -> 65. No TU-context MATCH; 1,307 game INCLUDE_ASM unchanged. Tests: test_automatch 77 OK, test_match_tu_repair 22 OK. The other 19 (function-pointer arguments tk_306FE0 x3, TU type clashes V3f/st09_s018_scl/DM20Vec, s64 and int/pointer argument mismatches, surplus used parameters) go with the remaining TU compile failures to R203."
  }
 ];

@@ -669,6 +669,17 @@ class SpliceParity(unittest.TestCase):
         narrow = self.splice(source, 'key_ck', draft.replace('(PLW *wk)', '(s8 n)').replace('wk->step', 'n'))
         self.assertIn('s32 key_ck(s8 n);', narrow)
 
+    def test_r202_unprototyped_draft_with_later_callers_gets_knr_definition(self):
+        source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", entry_init);\n'
+                  'void caller(void) {\n    entry_init();\n}\n')
+        draft = '#include "common.h"\n/* splice: unprototyped */\nvoid entry_init(void *arg0) {\n    g(arg0);\n}\n'
+        out = self.splice(source, 'entry_init', draft)
+        self.assertIn('void entry_init(arg0)\nvoid *arg0;\n{\n    g(arg0);', out)
+        self.assertIn('    entry_init();\n', out)
+        import automatch as am
+        self.assertIsNone(am.knr_definition('void f(s32) {', 'f'))            # unnamed parameter
+        self.assertIsNone(am.knr_definition('void f(void (*cb)(s32)) {', 'f'))  # function pointer
+
     def test_r201_unproto_signature(self):
         import automatch as am
         self.assertEqual(am.unproto_signature('static s32 f(PLW *wk, s8 *p) {', 'f'), 'static s32 f();')
