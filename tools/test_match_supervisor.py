@@ -193,7 +193,7 @@ class Test(unittest.TestCase):
         (repo / 'src/tu.c').write_text('void f0(void) {}\nvoid f1(void) {}\n')
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         s.a = self.m.argparse.Namespace(claude_model='sonnet', codex_model='x')
-        s.run_id, s.accepted, s.stop_reason, s.log = 'RUN', [], None, lambda m: None
+        s.run_id, s.accepted, s.commits, s.stop_reason, s.log = 'RUN', [], [], None, lambda m: None
         finished = []
         s.mx = lambda *a: finished.append(a) or subprocess.CompletedProcess(a, 0, '', '')
         orig_root = self.m.ROOT
@@ -211,6 +211,26 @@ class Test(unittest.TestCase):
         self.assertIn('Co-Authored-By: Claude Sonnet 5.5', msg)
         self.assertEqual([a[0] for a in finished], ['finish', 'finish'])
         self.assertEqual(s.accepted, ['tu/f0', 'tu/f1'])
+
+    def test_r188_digest_written_on_normal_and_crash_exit(self):
+        self.queue(2)
+        rc, s, q = self.sup(self.run_cmd())
+        md = (s.logdir / 'digest.md').read_text()
+        self.assertIn('- Stop: `rounds-complete`', md)
+        self.assertIn('Integrated: 2', md)
+        summary = json.loads((s.logdir / 'summary.json').read_text())
+        self.assertEqual(summary['include_asm_before'], summary['include_asm_after'])  # fake commits change no src
+        orig = self.m.Supervisor._main
+        def boom(self_):
+            raise RuntimeError('crash')
+        self.m.Supervisor._main = boom
+        try:
+            with self.assertRaises(RuntimeError):
+                self.sup(self.run_cmd())
+        finally:
+            self.m.Supervisor._main = orig
+        crashed = sorted((self.dir / 'logs').glob('*/digest.json'))[-1]
+        self.assertEqual(json.loads(crashed.read_text())['stop_code'], 'crashed')
 
     def test_r185_rejected_candidate_does_not_block_the_rest(self):
         self.queue(2)

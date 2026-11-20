@@ -219,6 +219,7 @@ class Supervisor:
         self.started = time.monotonic()
         self.completed, self.processes = [], []
         self.accepted = []
+        self.commits = []  # R188: integration commits of this run
         self.pending = []  # R185: submitted MATCHes waiting for one batched integration
         self.model_visits = []  # R183: True per model-worked target visit that reached MATCH
         self.pool_empty = False
@@ -674,6 +675,7 @@ class Supervisor:
                 self.stop_reason = f'finish failed for {w["target"]} at {head}: {r.stderr.strip()}'
                 return False
             self.accepted.append(w['target'])
+        self.commits.append(head)
         self.log(f'integrated {len(ws)} in {head[:7]}')
         return True
 
@@ -882,18 +884,30 @@ class Supervisor:
         if why := self.yield_low():
             self.stop_reason = self.stop_reason or why
 
+    def digest(self):
+        """R188: digest.md/json on every exit path (crashes included: counts then come from matching.db)."""
+        try:
+            import match_digest
+            d = match_digest.write(self.logdir, self.queue_dir())
+            self.log(f'digest: {self.logdir / "digest.md"} ({d["stop_code"]}, {len(d["accepted"])} integrated)')
+        except Exception as exc:  # never mask the run's own result
+            self.log(f'digest failed: {type(exc).__name__}: {exc}')
+
     def main(self):
         scratch_runs.initialize(self.logdir, 'matching-supervisor', repo=ROOT)
         try:
             result = self._main()
         except BaseException as exc:
             scratch_runs.finish(self.logdir, 'interrupted' if isinstance(exc, KeyboardInterrupt) else 'failed', {'error_type': type(exc).__name__})
+            self.digest()
             raise
+        self.digest()
         scratch_runs.finish(self.logdir, 'failed' if result else 'completed', {'exit_code': result})
         return result
 
     def _main(self):
         self.accepted = []
+        self.include_before = include_asm_count()
         until = datetime.fromtimestamp(self.deadline).strftime('%H:%M') if self.deadline else 'none'
         self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds '
                  f'{self.a.rounds or "unlimited"} deadline {until} routing '
@@ -933,6 +947,7 @@ class Supervisor:
             run=self.run_id, seconds=round(elapsed, 3), accepted=self.accepted,
             targets=self.completed, processes=self.processes, stop=self.stop_reason,
             stop_code=stop_code(self.stop_reason), model_visits=len(self.model_visits),
+            commits=self.commits, include_asm_before=self.include_before, include_asm_after=include_asm_count(),
             model_visit_matches=sum(self.model_visits),
             codex_reported_tokens=tokens, codex_usage_complete=usage_complete,
             codex_tokens_per_accepted_match=(tokens / len(self.accepted) if self.accepted and
