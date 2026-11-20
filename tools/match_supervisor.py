@@ -74,6 +74,11 @@ STOP_CODES = (  # R183: first matching prefix wins; distinct codes for the runs 
     ('queue has pending work', 'queue-busy'))
 
 
+# R185: stops after which pending MATCHes are still integrated (anything else releases them).
+SAFE_STOPS = {'rounds-complete', 'yield', 'pool-exhausted', 'no-work', 'weekly-usage', 'five-hour-usage', 'deadline',
+              'stop-file', 'rate-limit', 'usage-check-failed'}
+
+
 def stop_code(reason):
     if not reason:
         return 'rounds-complete'
@@ -119,7 +124,10 @@ def stamp():
 
 
 def include_asm_count():
-    return sum(p.read_text(errors='replace').count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c'))
+    """Game-code INCLUDE_ASM only (library/SDK TUs per candidates.LIB stay asm and are not counted)."""
+    from candidates import LIB
+    return sum(p.read_text(errors='replace').count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c')
+               if not LIB.match(p.stem))
 
 
 def hhmm(text):
@@ -211,6 +219,7 @@ class Supervisor:
         self.started = time.monotonic()
         self.completed, self.processes = [], []
         self.accepted = []
+        self.pending = []  # R185: submitted MATCHes waiting for one batched integration
         self.model_visits = []  # R183: True per model-worked target visit that reached MATCH
         self.pool_empty = False
 
@@ -583,46 +592,89 @@ class Supervisor:
         except ValueError:
             return None
 
-    # -- integration ---------------------------------------------------
-    def integrate(self, w):
+    # -- integration (R185: batched) ----------------------------------
+    def release(self, ws, why):
+        """Leave no submitted MATCH orphaned: release each with its draft for a later run."""
+        for w in ws:
+            self.mx('recover', w['target'], '--expected-owner', w['owner'], '--reason',
+                    f'supervisor {self.run_id}: {why}; MATCH draft in log {w["path"]}')
+
+    def flush(self, why='batch'):
+        """R185: integrate every pending MATCH with one integrate-batch (one gate build unless one fails)."""
+        ws, self.pending = self.pending, []
+        if not ws:
+            return
+        tus = {w['target']: (ROOT / 'src' / (w['target'].split('/')[0] + '.c')) for w in ws}
+        if len(ws) > 1:
+            try:
+                import automatch as am
+                am._DATA.clear()
+                tables = any(am._fn_tables(tus[w['target']].read_text(), w['target'].split('/')[1]) for w in ws)
+            except (OSError, ImportError, AttributeError):
+                tables = False
+            if tables:  # switch-table candidates integrate as singletons (matching.py rule)
+                for w in ws:
+                    self.pending = [w]
+                    self.flush(why)
+                return
+        self.log(f'integrating {len(ws)} MATCH(es) as one batch ({why})')
         owner = 'sup-' + self.run_id + '-integrator'
+        targets = [w['target'] for w in ws]
         for attempt in range(self.a.busy_retries + 1):
-            r = self.mx('integrate', w['target'], '--owner', owner)
+            r = self.mx('integrate-batch', *targets, '--owner', owner)
             if r.returncode == 0:
                 break
             if BUSY in r.stderr and attempt < self.a.busy_retries:
                 time.sleep(self.a.busy_wait * (attempt + 1))
                 continue
-            self.log(f'integration of {w["target"]} failed: {r.stderr.strip()[-300:]}')
+            self.log(f'batch integration failed: {r.stderr.strip()[-300:]}')
             self.errors += 1
-            return False
-        tu, fn = w['target'].split('/')
-        return self.commit(w, tu, fn)
+            self.release(ws, 'batch integration failed')
+            return
+        try:
+            out = json.loads(r.stdout.split('\nCommit')[0])
+        except ValueError:
+            self.stop_reason = 'integrate-batch printed no result; inspect the queue (verified tasks may be pending)'
+            return
+        verified = [w for w in ws if w['target'] in out.get('verified', [])]
+        for t, why in {**out.get('rejected', {}), **out.get('skipped', {})}.items():
+            self.log(f'{t}: not integrated: {str(why)[-200:]}')
+        self.release([w for w in ws if w['target'] in out.get('skipped', {})], 'skipped by integrate-batch')
+        self.errors += len(out.get('rejected', {}))
+        if verified:
+            self.commit_batch(verified, out.get('commit_paths') or [])
 
-    def commit(self, w, tu, fn):
-        src = f'src/{tu}.c'
-        # The commit is path-limited; only other changed matching inputs need a human.
+    def commit_batch(self, ws, paths):
+        tus = sorted({f'src/{w["target"].split("/")[0]}.c' for w in ws} | set(paths))
+        # The commit is path-limited; any other changed matching input needs a human.
         changed = subprocess.run(['git', 'diff', '--name-only', '--', 'src', 'include', 'config'], cwd=ROOT,
                                  capture_output=True, text=True).stdout.split()
-        if changed != [src]:
-            self.stop_reason = f'verified {w["target"]} but unexpected changes {changed}; left for manual review'
+        if not set(changed) <= set(tus):
+            self.stop_reason = f'verified {[w["target"] for w in ws]} but unexpected changes {changed}; left for manual review'
             return False
         after = include_asm_count()
-        msg = (f'Match: {fn}, +1 matched ({after + 1} -> {after} INCLUDE_ASM)\n\n'
-               f'Supervisor {self.run_id}, worker {w["owner"]}; full-byte/coverage verified by tools/matching.py.\n\n'
-               f'Co-Authored-By: {("Codex " + self.a.codex_model + " <noreply@openai.com>") if w["model"] == "codex" else claude_trailer(self.a.claude_model)}')
-        for args in (['tools/check_commit.sh'], ['git', 'commit', '-q', '-m', msg, '--', src]):
+        before = after + len(ws)
+        models = sorted({w['model'] for w in ws})
+        trailers = '\n'.join(dict.fromkeys(
+            f'Co-Authored-By: {("Codex " + self.a.codex_model + " <noreply@openai.com>") if m == "codex" else claude_trailer(self.a.claude_model)}'
+            for m in models))
+        msg = (f'Match: {len(ws)} via supervisor batch, +{len(ws)} matched ({after} game INCLUDE_ASM)\n\n'
+               f'{before} -> {after} game INCLUDE_ASM: ' + ', '.join(w['target'].split('/')[1] for w in ws)
+               + f'.\nSupervisor {self.run_id}; integrate-batch verified (TU re-score, byte-identical ninja, coverage).\n\n'
+               + trailers)
+        for args in (['tools/check_commit.sh'], ['git', 'commit', '-q', '-m', msg, '--', *tus]):
             r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
             if r.returncode:
-                self.stop_reason = f'{args[0]} failed for {w["target"]}: {(r.stdout + r.stderr)[-300:]}'
+                self.stop_reason = f'{args[0]} failed for {[w["target"] for w in ws]}: {(r.stdout + r.stderr)[-300:]}'
                 return False
         head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        r = self.mx('finish', w['target'], '--commit', head)
-        if r.returncode:
-            self.stop_reason = f'finish failed for {w["target"]} at {head}: {r.stderr.strip()}'
-            return False
-        self.log(f'integrated {w["target"]} in {head[:7]}')
-        self.accepted.append(w['target'])
+        for w in ws:
+            r = self.mx('finish', w['target'], '--commit', head)
+            if r.returncode:
+                self.stop_reason = f'finish failed for {w["target"]} at {head}: {r.stderr.strip()}'
+                return False
+            self.accepted.append(w['target'])
+        self.log(f'integrated {len(ws)} in {head[:7]}')
         return True
 
     # -- rounds --------------------------------------------------------
@@ -817,15 +869,12 @@ class Supervisor:
             self.stop_reason = 'a worker changed matching inputs; nothing integrated: ' + d.replace('\n', '; ')
             return
         ready = self.settle(completed)
-        for k, w in enumerate(ready):
-            if self.stop_reason and 'usage' not in self.stop_reason:
-                # Leave no submitted MATCH orphaned: release it with its draft for a later run.
-                for rest in ready[k:]:
-                    self.mx('recover', rest['target'], '--expected-owner', rest['owner'], '--reason',
-                            f'supervisor {self.run_id}: stopped before integration ({self.stop_reason}); '
-                            f'MATCH draft in log {rest["path"]}')
-                break
-            self.integrate(w)
+        self.pending += ready
+        if self.stop_reason and stop_code(self.stop_reason) not in SAFE_STOPS:
+            self.release(self.pending, f'stopped before integration ({self.stop_reason})')
+            self.pending = []
+        elif len(self.pending) >= self.a.min_batch:
+            self.flush(f'{len(self.pending)} >= --min-batch {self.a.min_batch}')
         if self.errors >= self.a.max_errors:
             self.stop_reason = self.stop_reason or f'{self.errors} integration errors'
         matched = {w['target'] for w in ready}
@@ -871,6 +920,12 @@ class Supervisor:
             self.round(rnd)
             if self.stop_reason:
                 break
+        if self.pending:
+            if self.stop_reason and stop_code(self.stop_reason) not in SAFE_STOPS:
+                self.release(self.pending, f'stopped before integration ({self.stop_reason})')
+                self.pending = []
+            else:
+                self.flush('run end')
         elapsed = time.monotonic() - self.started
         tokens = sum(p.get('codex_reported_tokens', 0) for p in self.processes)
         usage_complete = all('codex_reported_tokens' in p for p in self.processes if p['model'] == 'codex')
@@ -942,6 +997,8 @@ def main(argv=None):
     ap.add_argument('--busy-retries', type=int, default=3)
     ap.add_argument('--busy-wait', type=float, default=30)
     ap.add_argument('--max-errors', type=int, default=3)
+    ap.add_argument('--min-batch', type=int, default=4,
+                    help='R185: integrate once this many MATCHes wait (one gate build per batch); always at run end')
     ap.add_argument('--log-root', help='default: try/matching/supervisor (STOP file lives there)')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)

@@ -75,6 +75,16 @@ elif a[0] == 'recover':
 elif a[0] == 'integrate':
     if s.get('busy', 0): s['busy'] -= 1; save(); sys.exit('STOP: integration/context lock busy; retry later')
     t[a[1]]['status'] = 'verified'; s.setdefault('integrated', []).append(a[1])
+elif a[0] == 'integrate-batch':
+    if s.get('busy', 0): s['busy'] -= 1; save(); sys.exit('STOP: integration/context lock busy; retry later')
+    targets = a[1:a.index('--owner')]; s.setdefault('batches', []).append(targets)
+    bad = set(os.environ.get('FAKE_REJECT', '').split(','))
+    ok = [x for x in targets if x not in bad and t[x].get('result') == 'MATCH']
+    for x in ok: t[x]['status'] = 'verified'; s.setdefault('integrated', []).append(x)
+    for x in targets:
+        if x in bad: t[x]['status'] = 'rejected'
+    print(json.dumps({'verified': ok, 'rejected': {x: 'fake gate failure' for x in targets if x in bad},
+                      'skipped': {}, 'builds': 1, 'commit_paths': sorted({'src/%s.c' % x.split('/')[0] for x in ok})}))
 elif a[0] == 'finish': t[a[1]]['status'] = 'integrated'
 save()
 if a[0] == 'run' and os.environ.get('FAKE_RUN_RC'): sys.exit(int(os.environ['FAKE_RUN_RC']))
@@ -123,8 +133,13 @@ class Test(unittest.TestCase):
         def fake_commit(self_, w, tu, fn):
             self.commits.append((w['target'], w['model'])); self_.accepted.append(w['target'])
             self_.mx('finish', w['target'], '--commit', 'fake'); return True
+        def fake_commit_batch(self_, ws, paths):
+            self.batch_paths.append(paths)
+            for w in ws: fake_commit(self_, w, *w['target'].split('/'))
+            return True
+        self.batch_paths = []
         if commit:
-            self.m.Supervisor.commit = fake_commit
+            self.m.Supervisor.commit_batch = fake_commit_batch
         self.dirty = ''
         try:
             rc = self.m.main(a)
@@ -144,19 +159,68 @@ class Test(unittest.TestCase):
         self.assertEqual(len(owners), 2)
         self.assertEqual(q['tasks']['tu/f2']['status'], 'available')
 
-    def test_stop_during_integration_recovers_rest(self):
+    def test_unsafe_stop_releases_pending_matches(self):
         self.queue(2)
-        orig = self.m.Supervisor.integrate
-        def first_then_stop(self_, w):
-            orig(self_, w); self_.stop_reason = 'integration errors'
-        self.m.Supervisor.integrate = first_then_stop
+        orig = self.m.Supervisor.settle
+        def settle_then_break(self_, ws):
+            ready = orig(self_, ws); self_.stop_reason = 'integration errors'; return ready
+        self.m.Supervisor.settle = settle_then_break
         try:
             rc, s, q = self.sup(self.run_cmd())
         finally:
-            self.m.Supervisor.integrate = orig
-        self.assertEqual(len(self.commits), 1)
-        self.assertEqual(len(q.get('recovered', [])), 1)
+            self.m.Supervisor.settle = orig
+        self.assertEqual(self.commits, [])
+        self.assertEqual(sorted(q.get('recovered', [])), ['tu/f0', 'tu/f1'])
+        self.assertNotIn('batches', q)
         self.assertNotIn('submitted', [t['status'] for t in q['tasks'].values()])
+
+    def test_r185_one_batch_per_flush_and_min_batch(self):
+        self.queue(6)
+        rc, s, q = self.sup(self.run_cmd(), '--rounds', '3', '--min-batch', '4')
+        # 2 MATCHes per round: flush after round 2 (4 waiting), the last 2 at run end.
+        self.assertEqual([len(b) for b in q['batches']], [4, 2])
+        self.assertEqual(len(self.commits), 6)
+        self.assertEqual(self.batch_paths[0], ['src/tu.c'])
+
+    def test_r185_commit_batch_real_git(self):
+        repo = self.dir / 'repo'
+        (repo / 'src').mkdir(parents=True); (repo / 'tools').mkdir()
+        (repo / 'tools/check_commit.sh').write_text('#!/bin/sh\nexit 0\n'); (repo / 'tools/check_commit.sh').chmod(0o755)
+        (repo / 'src/tu.c').write_text('INCLUDE_ASM("x", f0);\nINCLUDE_ASM("x", f1);\n')
+        run = lambda *a: subprocess.run(['git', *a], cwd=repo, check=True, capture_output=True, text=True).stdout
+        run('init', '-q'); run('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '.')
+        run('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'base')
+        (repo / 'src/tu.c').write_text('void f0(void) {}\nvoid f1(void) {}\n')
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        s.a = self.m.argparse.Namespace(claude_model='sonnet', codex_model='x')
+        s.run_id, s.accepted, s.stop_reason, s.log = 'RUN', [], None, lambda m: None
+        finished = []
+        s.mx = lambda *a: finished.append(a) or subprocess.CompletedProcess(a, 0, '', '')
+        orig_root = self.m.ROOT
+        self.m.ROOT = repo
+        try:
+            env = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@t', GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@t')
+            old = dict(os.environ); os.environ.update(env)
+            ok = s.commit_batch([{'target': 'tu/f0', 'model': 'claude'}, {'target': 'tu/f1', 'model': 'claude'}], ['src/tu.c'])
+        finally:
+            self.m.ROOT = orig_root; os.environ.clear(); os.environ.update(old)
+        self.assertTrue(ok, s.stop_reason)
+        msg = run('log', '-1', '--format=%B')
+        self.assertTrue(msg.startswith('Match: 2 via supervisor batch, +2 matched (0 game INCLUDE_ASM)'))
+        self.assertIn('2 -> 0 game INCLUDE_ASM: f0, f1.', msg)
+        self.assertIn('Co-Authored-By: Claude Sonnet 5.5', msg)
+        self.assertEqual([a[0] for a in finished], ['finish', 'finish'])
+        self.assertEqual(s.accepted, ['tu/f0', 'tu/f1'])
+
+    def test_r185_rejected_candidate_does_not_block_the_rest(self):
+        self.queue(2)
+        os.environ['FAKE_REJECT'] = 'tu/f1'
+        try:
+            rc, s, q = self.sup(self.run_cmd())
+        finally:
+            del os.environ['FAKE_REJECT']
+        self.assertEqual([t for t, _ in self.commits], ['tu/f0'])
+        self.assertEqual(q['tasks']['tu/f1']['status'], 'rejected')
 
     def test_cmd_template_scratch_with_spaces(self):
         s = self.m.Supervisor.__new__(self.m.Supervisor)
@@ -672,16 +736,16 @@ class Test(unittest.TestCase):
                           'time.sleep(0.2)\n'
                           'subprocess.run([sys.executable,*sys.argv[1:]],check=True)\n'
                           'p.unlink()\n')
-        original = self.m.Supervisor.integrate
-        def integrate(self_, w):
+        original = self.m.Supervisor.flush
+        def integrate(self_, why='batch'):
             self.assertEqual(list(marker.glob('*')), [], 'integration overlapped a reader')
-            return original(self_, w)
-        self.m.Supervisor.integrate = integrate
+            return original(self_, why)
+        self.m.Supervisor.flush = integrate
         try:
             rc, s, q = self.sup(self.run_cmd().replace(PY, f'{PY} {script}', 1),
                                 '--batches-per-round', '2')
         finally:
-            self.m.Supervisor.integrate = original
+            self.m.Supervisor.flush = original
         self.assertEqual(len(self.commits), 4)
 
     def test_targeted_retry_does_not_retry_other_parked_work(self):
