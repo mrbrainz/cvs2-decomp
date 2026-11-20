@@ -22,6 +22,8 @@ applies the first rules that change the draft (never src/), then recompiles, up 
   unproto      TU callers disagree with the draft signature (count or word/pointer types): mark the draft with
                automatch.SPLICE_UNPROTO so the integration splice declares `ret fn();` and callers compile as before
                (R201; not for narrow/float parameters)
+  tu-signature TU callers still disagree and the TU has a full prototype: the draft takes its parameter types and
+               count (return type too when the draft says void), R202
   scalar-index, empty-default   the existing match_gate_fix rules
 
 A repaired draft is stored only when it compiles in TU context: match_db.offer_draft (lowest diff wins); when the
@@ -221,6 +223,44 @@ def hoist_or_copy(text, src, fn, name, d):
     return text if marker in text else marker + '\n' + text
 
 
+def tu_signature(text, fn, src, need_ret=True):
+    """R202: give the draft the TU prototype's parameter types and count (and its return type when the draft says
+    void): the TU's matched callers were compiled against that prototype, so it is consistent with the binary's
+    call sites. Draft parameter names are kept; extra TU positions get unused names; surplus draft parameters
+    are dropped only when the body never uses them. None when the TU has no prototype with parameters or
+    nothing changes."""
+    from automatch import split_args, param_type
+    tu = re.search(rf'^(?:extern\s+|static\s+)*([A-Za-z_][\w \t*]*?)\s*\b{re.escape(fn)}\s*\(([^;{{}}()]*)\)\s*;', src, re.M)
+    at = definition_start(text, fn)
+    if not tu or at is None:
+        return None
+    tu_params = [param_type(p) for p in split_args(tu.group(2)) if p.strip() not in ('', 'void')]
+    m = re.match(rf'([^\n;]*?)\b{re.escape(fn)}\(([^;]*?)\)(\s*\{{)', text[at:])
+    if not m:
+        return None
+    ret, dparams = m.group(1), [p.strip() for p in split_args(m.group(2)) if p.strip() not in ('', 'void')]
+    body = text[at + m.end():]
+    names = [re.search(r'(\w+)\s*$', p).group(1) if param_type(p) != p else None for p in dparams]
+    for n in names[len(tu_params):]:
+        if n is None or re.search(rf'(?<![\w.>]){re.escape(n)}\b', body):
+            return None  # the draft uses a parameter the TU callers do not pass
+    out = []
+    for i, t in enumerate(tu_params):
+        dt = param_type(dparams[i]) if i < len(dparams) else None
+        t = dt if t == 'M2C_UNK' and dt else ('s32' if t == 'M2C_UNK' else t)
+        n = names[i] if i < len(names) and names[i] else f'unused_a{i}'
+        out.append(t + ('' if t.endswith('*') else ' ') + n)
+    tu_ret = ' '.join(re.sub(r'\b(extern|static)\b', '', tu.group(1)).split())
+    new_ret = ret
+    if need_ret and ret.split()[-1:] == ['void'] and '*' not in ret and tu_ret not in ('void', ''):
+        new_ret = ret.replace('void', 's32' if tu_ret == 'M2C_UNK' else tu_ret, 1)
+    sig = f'{new_ret}{fn}({", ".join(out) or "void"}){m.group(3)}'
+    if sig == m.group(0):
+        return None
+    head = text[:at].replace(SPLICE_UNPROTO + '\n', '')
+    return head + sig + text[at + m.end():]
+
+
 def drop_draft_proto(text, fn, name):
     """Remove the draft's file-scope prototype of `name` (not fn's definition)."""
     at = definition_start(text, fn)
@@ -369,6 +409,12 @@ def repair_round(text, tu, fn, out, src, seen):
                 rules.append('convert')
             elif e['code'].strip() and e['code'].strip() not in new:
                 notes.append('conversion outside the draft (src caller vs draft signature): ' + e['code'].strip()[:80])
+    if new == text:  # any error on a line that is not in the draft comes from TU code calling it
+        for e in errs:
+            code = e['code'].strip()
+            if len(code) > 3 and code not in text and not code.startswith(('INCLUDE_ASM', '}')):
+                notes.append('error outside the draft (src caller vs draft signature): ' + code[:80])
+                break
     if new == text and SPLICE_UNPROTO not in text and any('src caller' in n for n in notes):
         # R201: TU callers disagree with the draft signature: keep fn's TU declaration unprototyped
         at = definition_start(text, fn)
@@ -378,6 +424,12 @@ def repair_round(text, tu, fn, out, src, seen):
             rules.append('unproto')
         elif sig:
             notes.append(f'{fn} has narrow/float parameters: TU callers must change in src (no unprototyped splice)')
+    if new == text and any('src caller' in n for n in notes):
+        # the return type follows the TU only when callers use a value the draft calls void
+        got = tu_signature(text, fn, src, need_ret=bool(re.search(r"from 'void'|'void' !=|pass 'void'", flat)))
+        if got:
+            new = got
+            rules.append('tu-signature')
     if new == text and 'pointer/array required' in out:
         got = gate.rewrite_scalar_index(new)
         if got:
@@ -510,7 +562,12 @@ def write_report(results):
         by[r.get('kind', '?')][r['status']] += 1
         if r['status'] == 'compiles':
             rules.update(r['rules'])
-    matches = sorted(t for t, r in results.items() if r.get('diff') == 0)
+    try:
+        from diff_causes import game_targets
+        live = set(game_targets())
+    except Exception:  # noqa: BLE001 (report still renders without the tree)
+        live = set(results)
+    matches = sorted(t for t, r in results.items() if r.get('diff') == 0 and t in live)
     notes = {t: r['notes'] for t, r in results.items() if r.get('notes') and r['status'] == 'manual'}
     lines = ['# TU-context draft repair (R197, CPU only)', '', '| Kind | compiles | manual | already compiles |',
              '|---|---|---|---|']

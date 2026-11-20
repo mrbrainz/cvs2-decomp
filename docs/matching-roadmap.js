@@ -454,20 +454,21 @@
     "done_when": "One bounded overnight CPU run (permute_batch or ladder t3 with a real per-function budget) over those 24 targets, MATCHes integrated via match_queue_integrate, results noted; no model tokens."
    },
    {
-    "id": "R202",
-    "order": 149,
+    "id": "R203",
+    "order": 150,
     "phase": "P2",
-    "size": "M",
+    "size": "L",
     "status": "Ready",
     "depends": [],
     "row": "Matching / automatch",
     "read": [
      "try/reports/tu_repair/report.md",
+     "try/reports/diff_causes/report.md",
      "tools/match_tu_repair.py"
     ],
-    "title": "Draft signatures for 34 drafts TU callers still reject (narrow params, void return used by callers)",
-    "description": "2026-11-20 after R201: 34 drafts compile only if their signature changes. Narrow/float parameters (12: ce/cs_c_edit_draw_name family 8 via an s8 TU prototype, gameover/entry_mv03, ef_2C58E0/ef_pgcancel2_set, cs_151DB0/mode_enable_sub, ef_2C12A0/ef_gr_hit_public) cannot use the unprototyped splice; drafts returning void whose TU callers use the value (dm/gp_fko_sub, dm08/dm08_id03_move, pet1e/basho_ck, dm/gp_at_sub); function-pointer and SYS/PLW argument types (tk_306FE0/tk_herecome_mv, dm03/dm03_id00_init, pl_19DC50/slang_check), two redeclared TU types (pls29 V3f, st09 st09_s018_scl). Notes per target in try/reports/tu_repair/results.json.",
-    "done_when": "Each target's draft signature (return type, parameter types) is aligned with its TU callers where the assembly supports it (evidence: caller asm uses v0 / passes the register), re-scored in TU context and stored; MATCHes integrated via match_queue_integrate; numbers in the note."
+    "title": "Redraft the 98 game drafts that still do not compile in TU context (tu-compile band, 65 available)",
+    "description": "2026-11-20 after R197/R201/R202: diff_causes compile 98 (implicit-conversion 22, redeclared 19, other 17, syntax 16, undefined identifier 14, call-signature 8, type-mismatch 1, struct-member 1). The mechanical rules are exhausted: these drafts are broken m2c output (unbalanced syntax, parameters missing from the signature, `wk` used without a parameter), use function pointers or s64 values the TU types reject, or redeclare TU types (V3f, st09_s018_scl, DM20Vec). R198 keeps them out of the model band, so nothing works on them now. Per-target errors and notes: try/reports/tu_repair/results.json.",
+    "done_when": "Each target gets a fresh draft (m2c re-run with TU context, CPU ladder tiers, or a hand fix) that compiles in TU context and is stored via match_db; diff_causes compile count drops (numbers in the note); MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -577,6 +578,7 @@
    "R198",
    "R20",
    "R201",
+   "R202",
    "R21",
    "R22",
    "R23",
