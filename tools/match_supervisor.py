@@ -11,6 +11,7 @@ output, dirty matching inputs, repeated errors, a STOP file, --rounds, the
 --duration/--until deadline, or --usage-stop via --usage-cmd.
 """
 import argparse
+import hashlib
 import xplat
 from datetime import datetime, timedelta
 import json
@@ -34,6 +35,8 @@ USAGE = re.compile(r'usage limit|rate.?limit (?:reached|exceeded)|quota exceeded
                    r'hit your limit|limit reached|too many requests|(?:http|status)\W{0,3}429\b|'
                    r'failed to authenticate|not logged in|session expired', re.I)
 BUSY = 'lock busy'
+MCP_NAME = 'cvs2-matching'
+MCP_TOOLS = ('get_target_bundle', 'run', 'status', 'heartbeat')  # tools/match_mcp.py TOOLS
 
 
 def claude_trailer(model):
@@ -44,15 +47,21 @@ def claude_trailer(model):
     version = f'{m.group(2)}.{m.group(3)}' if m.group(2) else '5.5'  # alias: current family
     return f'Claude {m.group(1).capitalize()} {version} <noreply@anthropic.com>'
 
-PROMPT = """You are one bounded matching worker for the CvS2 decomp.
-Read docs/matching-worker.md only for operating instructions; do not load CONTEXT.md,
-HISTORY.md or the full matching manual. Your fixed assignment is:
-  target {target}  owner {owner}  token {token}
-Scratch directory (the only place you may write candidate files): {scratch}
-Scored-attempt limit (including baseline): {attempts}
-Start with: python3 tools/matching.py run {target} --owner {owner} --token {token}
-Follow the guide's attempt loop and boundaries. Finish with:
-RESULT {target} <MATCH|diff=N|blocked> <reason; best draft/manifest path>."""
+# R184: identical for every worker in a run (cacheable prefix); per-TU family context follows, assignments last.
+STATIC_PROMPT = (
+    'You are one bounded matching worker for the CvS2 decomp with the fixed assignments listed at the end. '
+    'Read docs/matching-worker.md only for operating instructions; do not load CONTEXT.md, HISTORY.md or the full '
+    'matching manual. Use the cvs2-matching MCP tools (get_target_bundle, run, status, heartbeat) when they are '
+    'available, otherwise the CLI commands in the guide. Process assignments sequentially, reusing relevant '
+    'declarations and compiler observations. Never choose or claim more work. Each target has its own token, '
+    'scratch directory and remaining scored-attempt limit, and the runner refuses runs past it. If an assignment '
+    'has a manifest, the coordinator already ran its baseline: do not run it again; inspect the manifest/best draft '
+    'and score further drafts with an absolute draft path. Without a manifest, run its baseline once first. Write '
+    'candidate files only in that target\'s scratch directory. Stop each target at MATCH or its limit; stop the '
+    'whole batch on infrastructure failure. Heartbeat every unfinished claim between targets. tried_hypotheses '
+    'lists ideas earlier visits tried without reaching MATCH: do not repeat them. Finish with one line per target: '
+    'RESULT <target> <MATCH|diff=N|blocked> <hypotheses tried; best draft/manifest path>.')
+
 
 
 STOP_CODES = (  # R183: first matching prefix wins; distinct codes for the runs table and summary.json
@@ -341,18 +350,28 @@ class Supervisor:
     # -- workers -------------------------------------------------------
     def command(self, model, prompt, scratch):
         if model == 'claude':
-            # stream-json carries rate_limit_event status (five_hour allowed/...) for the usage stop.
-            return ['claude', '-p', prompt, '--model', self.a.claude_model, '--permission-mode', 'dontAsk',
-                    '--setting-sources', '', '--tools', 'Read,Grep,Glob,Write,Edit,Bash',
-                    '--output-format', 'stream-json', '--verbose',
-                    '--add-dir', str(scratch),
-                    '--allowedTools', 'Read', 'Grep', 'Glob',
-                    # Edit(path) governs Write too; // anchors at the filesystem root.
-                    'Edit(/' + str(scratch.resolve()) + '/**)',
-                    'Bash(python3 tools/matching.py run:*)', 'Bash(python3 tools/matching.py status:*)',
-                    'Bash(python3 tools/matching.py heartbeat:*)',
-                    # Edit(path) deny rules cover every file-writing tool, Write included.
-                    '--disallowedTools', 'Edit(src/**)', 'Edit(include/**)', 'Edit(config/**)', 'Edit(tools/**)']
+            # R184: no Bash. Scoring/heartbeat only through the cvs2-matching MCP server (claim-checked, drafts
+            # confined to this run's folder); reads are read-only tools; writes only in this worker's scratch.
+            run_root = getattr(self, 'logdir', scratch.parent).resolve()
+            mcp = {'mcpServers': {MCP_NAME: {'command': sys.executable,
+                                             'args': [str(ROOT / 'tools/match_mcp.py'), '--scratch-root', str(run_root)]}}}
+            cmd = ['claude', '-p', prompt, '--model', self.a.claude_model, '--permission-mode', 'dontAsk',
+                   '--setting-sources', '', '--tools', 'Read,Grep,Glob,Write,Edit',
+                   '--mcp-config', json.dumps(mcp), '--strict-mcp-config',
+                   # stream-json carries rate_limit_event status (five_hour allowed/...) for the usage stop.
+                   '--output-format', 'stream-json', '--verbose',
+                   # the shared run folder, not the worker's own, keeps the system prompt identical across workers
+                   '--add-dir', str(run_root), '--exclude-dynamic-system-prompt-sections',
+                   '--max-turns', str(getattr(self.a, 'worker_max_turns', 60))]
+            if getattr(self.a, 'worker_budget_usd', 0):
+                cmd += ['--max-budget-usd', '%g' % self.a.worker_budget_usd]
+            return cmd + ['--allowedTools', 'Read', 'Grep', 'Glob',
+                          # Edit(path) governs Write too; // anchors at the filesystem root.
+                          'Edit(/' + str(scratch.resolve()) + '/**)',
+                          *(f'mcp__{MCP_NAME}__{t}' for t in MCP_TOOLS),
+                          # Edit(path) deny rules cover every file-writing tool, Write included.
+                          '--disallowedTools', 'Bash', 'Edit(src/**)', 'Edit(include/**)', 'Edit(config/**)',
+                          'Edit(tools/**)']
         if model == 'codex':
             return [os.environ.get('CVS2_CODEX', CODEX), 'exec', '-C', str(ROOT), '-s', 'workspace-write',
                     '-m', self.a.codex_model, '-c', 'model_reasoning_effort=' + json.dumps(self.a.codex_effort), prompt]
@@ -373,22 +392,9 @@ class Supervisor:
                            'retry_reason')}, **({'tried_hypotheses': c['hypotheses']} if c.get('hypotheses') else {})}
                            for c in assignments]
         write_json(Path(fields['assignments']), assignment_rows)
-        prompt = PROMPT.format(**fields)
-        if claim.get('hypotheses'):
-            prompt += ('\nEarlier visits tried these without reaching MATCH; do not repeat them:\n- '
-                       + '\n- '.join(claim['hypotheses']))
-        if assignments[0].get('prepared') or len(assignments) > 1:
-            prompt = ('You are one bounded matching worker with the fixed assignments below. '
-                      'Read docs/matching-worker.md only. Process assignments sequentially, reusing relevant '
-                      'declarations and compiler observations. Never choose or claim more work. '
-                      'Each target has its own token, scratch directory and remaining scored-attempt limit. '
-                      'The coordinator has already run each baseline. Do not run it again; inspect the '
-                      'supplied manifest/best draft and use --draft for further runs. Stop each target at '
-                      'MATCH or its remaining limit; stop the whole batch on infrastructure failure. '
-                      'Heartbeat every unfinished claim between targets. Finish with one RESULT line '
-                      'per target, naming best draft, score and hypotheses tried. Earlier visits\' '
-                      'tried_hypotheses did not reach MATCH: do not repeat them.\n' +
-                      json.dumps(assignment_rows, indent=2))
+        # R184: static instructions first (byte-identical across the run), then per-TU family context, then
+        # the assignment block, so workers share the longest possible cached prefix.
+        parts = [STATIC_PROMPT]
         metrics = dict(prompt_mode='assignments', assignment_count=len(assignments))
         if getattr(self.a, 'family_prompts', False):
             from match_family import context
@@ -398,9 +404,13 @@ class Supervisor:
                 metrics['context_unavailable'] = str(exc)
                 self.log('family context unavailable; retaining assignment prompt: ' + str(exc))
             else:
-                prompt += '\n\n' + evidence
+                parts.append(evidence)
+        parts.append('ASSIGNMENTS (JSON):\n' + json.dumps(assignment_rows, indent=2))
+        prompt = '\n\n'.join(parts)
+        metrics['static_prefix_sha256'] = hashlib.sha256(STATIC_PROMPT.encode()).hexdigest()
         metrics['prompt_chars'] = len(prompt)
         write_json(scratch / 'prompt-metrics.json', metrics)
+        (scratch / 'prompt.txt').write_text(prompt)
         cmd = self.command(model, prompt, scratch)
         if cmd is None:
             # split first: substituted paths (scratch under the repo root) may contain spaces
@@ -561,7 +571,8 @@ class Supervisor:
         cu = usage.get('claude_usage') or {}
         if cu:
             tin = sum(cu.get(k) or 0 for k in ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'))
-            args += ['--tokens-in', str(tin // share), '--tokens-out', str((cu.get('output_tokens') or 0) // share)]
+            args += ['--tokens-in', str(tin // share), '--tokens-out', str((cu.get('output_tokens') or 0) // share),
+                     '--cache-read', str((cu.get('cache_read_input_tokens') or 0) // share)]
         elif usage.get('codex_reported_tokens') is not None:
             args += ['--tokens-in', str(usage['codex_reported_tokens'] // share)]  # Codex: aggregate only
         if usage.get('claude_cost_usd') is not None:
@@ -924,6 +935,9 @@ def main(argv=None):
                     help='R182: supervised visits per target; a revisit also needs a lower best diff or changed inputs, '
                          'and a new --retry-reason earns one more. Visits that do not improve park the target.')
     ap.add_argument('--worker-timeout', type=float, default=1800)
+    ap.add_argument('--worker-max-turns', type=int, default=60, help='R184: claude -p --max-turns per worker process')
+    ap.add_argument('--worker-budget-usd', type=float, default=3.0,
+                    help='R184: claude -p --max-budget-usd per worker process (0 = no cap)')
     ap.add_argument('--poll', type=float, default=5)
     ap.add_argument('--busy-retries', type=int, default=3)
     ap.add_argument('--busy-wait', type=float, default=30)

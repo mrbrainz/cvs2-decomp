@@ -506,6 +506,42 @@ class Test(unittest.TestCase):
         self.assertEqual(cmd[cmd.index('--permission-mode') + 1], 'dontAsk')
         self.assertEqual(cmd[cmd.index('--setting-sources') + 1], '')
 
+    def test_r184_claude_worker_is_mcp_only_and_capped(self):
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        s.a = self.m.argparse.Namespace(claude_model='sonnet', worker_max_turns=40, worker_budget_usd=1.5)
+        s.logdir = self.dir / 'run'
+        scratch = s.logdir / 'r1-w0'
+        cmd = s.command('claude', 'p', scratch)
+        self.assertNotIn('Bash', cmd[cmd.index('--tools') + 1].split(','))
+        self.assertFalse([c for c in cmd if c.startswith('Bash(')])
+        self.assertIn('Bash', cmd[cmd.index('--disallowedTools'):])
+        allowed = cmd[cmd.index('--allowedTools') + 1:cmd.index('--disallowedTools')]
+        self.assertEqual(sorted(a for a in allowed if a.startswith('mcp__')),
+                         sorted('mcp__cvs2-matching__' + t for t in ('get_target_bundle', 'run', 'status', 'heartbeat')))
+        self.assertIn('--strict-mcp-config', cmd)
+        mcp = json.loads(cmd[cmd.index('--mcp-config') + 1])['mcpServers']['cvs2-matching']
+        self.assertEqual(mcp['args'][-2:], ['--scratch-root', str(s.logdir.resolve())])
+        self.assertEqual(cmd[cmd.index('--add-dir') + 1], str(s.logdir.resolve()))  # shared, not per worker
+        self.assertEqual((cmd[cmd.index('--max-turns') + 1], cmd[cmd.index('--max-budget-usd') + 1]), ('40', '1.5'))
+        s.a.worker_budget_usd = 0
+        self.assertNotIn('--max-budget-usd', s.command('claude', 'p', scratch))
+
+    def test_r184_mcp_tool_names_match_server(self):
+        import match_mcp
+        self.assertEqual(sorted(self.m.MCP_TOOLS), sorted(t['name'] for t in match_mcp.TOOLS))
+
+    def test_r184_prompt_prefix_identical_and_assignment_last(self):
+        self.queue(2)
+        rc, s, q = self.sup(self.run_cmd())
+        prompts = sorted(s.logdir.glob('r1-w*/prompt.txt'))
+        self.assertEqual(len(prompts), 2)
+        texts = [p.read_text() for p in prompts]
+        for t in texts:
+            self.assertTrue(t.startswith(self.m.STATIC_PROMPT + '\n\nASSIGNMENTS (JSON):\n'))
+        self.assertNotEqual(texts[0], texts[1])                     # assignments differ, prefix does not
+        metrics = [json.loads(p.with_name('prompt-metrics.json').read_text()) for p in prompts]
+        self.assertEqual(len({m['static_prefix_sha256'] for m in metrics}), 1)
+
     def test_codex_worker_model_and_effort_are_explicit(self):
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         s.a = self.m.argparse.Namespace(codex_model='gpt-6-luna', codex_effort='high')

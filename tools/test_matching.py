@@ -190,7 +190,8 @@ class QueueTests(unittest.TestCase):
                 with self.q.state() as s: s['tasks'][t].update(status='available', owner=None, token=None)
             # tu/near improved 9 -> 4 during the visit; tu/sub did not.
             self.set_bands({'tu/near': 4, 'tu/sub': 30})
-            r = m.record_visit(self.q, 'tu/near', 'r1', 'tried decl order; swapped temps', tokens_in=1000, max_visits=3)
+            r = m.record_visit(self.q, 'tu/near', 'r1', 'tried decl order; swapped temps', tokens_in=1000, max_visits=3,
+                               cache_read=800)
             self.assertIsNone(r['parked'])
             r = m.record_visit(self.q, 'tu/sub', 'r1', 'tried casts', max_visits=3)
             self.assertIn('did not improve', r['parked'])
@@ -204,6 +205,8 @@ class QueueTests(unittest.TestCase):
         con = match_db.connect(match_db.db_path(self.q.path), readonly=True)
         self.assertIsNone(con.execute("SELECT parked_reason FROM targets WHERE target='tu/sub'").fetchone()[0])
         rows = con.execute("SELECT tokens_in, outcome FROM attempts WHERE kind='visit' ORDER BY rowid").fetchall()
+        extra = json.loads(con.execute("SELECT extra_json FROM attempts WHERE kind='visit' ORDER BY rowid").fetchone()[0])
+        self.assertEqual(extra.get('cache_read'), 800)
         con.close()
         self.assertEqual([tuple(r) for r in rows], [(1000, 'improved'), (None, 'parked')])
 
