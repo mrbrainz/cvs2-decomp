@@ -159,8 +159,13 @@ def main(argv=None):
             extra += [flag, value]
     if not any(f in extra for f in BOUNDS):
         ap.error('an unattended run needs a bound: --until, --duration, --usage-cmd or --weekly-cmd')
-    if git(ROOT, 'status', '--porcelain', '--untracked-files=normal').stdout.strip():
-        raise SystemExit('working tree is dirty; commit or stash first (the supervisor refuses dirty inputs)')
+    # R194: only matching inputs block a start (other sessions may edit port/ or docs/), plus
+    # CONTEXT.md, which claim_row commits by path and must not sweep someone's uncommitted edit.
+    from match_supervisor import matching_input
+    dirty = [line for line in git(ROOT, 'status', '--porcelain', '--untracked-files=normal').stdout.splitlines()
+             if any(matching_input(p) or p.strip('"') == 'CONTEXT.md' for p in line[3:].split(' -> '))]
+    if dirty:
+        raise SystemExit('matching inputs or CONTEXT.md dirty; commit or stash first: ' + '; '.join(dirty))
     owner = f'autopilot {datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")}'
     claim_row(ROOT, owner)
     log(f'claimed Matching / automatch row as {owner!r}; workers {a.workers}')

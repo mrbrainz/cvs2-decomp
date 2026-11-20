@@ -123,7 +123,23 @@ class Autopilot(unittest.TestCase):
         self.assertNotIn('calls', json.loads(self.state.read_text()))
 
     def test_dirty_tree_refused(self):
+        (self.repo / 'src').mkdir(exist_ok=True)
+        (self.repo / 'src' / 'stray.c').write_text('x')
+        with self.assertRaises(SystemExit):
+            self.run_ap(['yield'])
+        self.assertNotIn('claim', self.log())
+
+    def test_r194_other_sessions_port_docs_edits_do_not_block_start(self):
+        (self.repo / 'port').mkdir(exist_ok=True)
+        (self.repo / 'port' / 'probe.cpp').write_text('other session')
         (self.repo / 'stray.txt').write_text('x')
+        rc, s = self.run_ap(['yield'])
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(s['calls']), 1)
+
+    def test_r194_dirty_context_refused(self):
+        p = self.repo / 'CONTEXT.md'
+        p.write_text(p.read_text() + '\nother session edit\n')
         with self.assertRaises(SystemExit):
             self.run_ap(['yield'])
         self.assertNotIn('claim', self.log())
