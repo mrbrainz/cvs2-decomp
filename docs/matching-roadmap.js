@@ -350,6 +350,155 @@
     "title": "Target grid: stop showing a stale queue owner as the current worker",
     "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
+   },
+   {
+    "id": "R181",
+    "order": 66,
+    "phase": "P4",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py",
+     "tools/match_db.py"
+    ],
+    "title": "Autopilot: route supervisor targets by diff band",
+    "description": "Evidence 2026-11-20 (matching.db): Sonnet/Terra per-attempt match rate 39% at diff 1-5, 20% at 6-20, 13% at 21-60, 0% across 290 attempts at >60; Sonnet 5.5 ~20k tokens per match vs Haiku ~190k. Add band routing to tools/match_supervisor.py target selection: model workers only get targets with 0 < best_diff <= 60 (configurable --max-diff), nearest-to-matching first; targets with no draft go to CPU tiers t0-t2 first and enter the model pool only once they have a scored draft; diff > 60 is never dispatched to a model. Reuse queue fields (best_diff, parked_reason) rather than a new table.",
+    "done_when": "A --dry-run shows selection order and band per target; >60 and no-draft targets are never sent to a model; test_match_supervisor covers the routing; parallel-matching.md documents the flags."
+   },
+   {
+    "id": "R182",
+    "order": 67,
+    "phase": "P5",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py",
+     "tools/match_db.py",
+     "docs/matching/attempts.md"
+    ],
+    "title": "Autopilot: per-target attempt and visit budget with idea memory",
+    "description": "Cap model spend per target: at most 3 scored attempts per visit and 3 visits per target lifetime (flags). A target is revisited only if its best_diff improved since its last visit or a new --retry-reason is given; otherwise it is parked with a fingerprint and reason. Record tokens per target from attempts rows. Parse the hypotheses a worker names on its RESULT line, store them on the target, and include them in the next worker's prompt so ideas are not repeated.",
+    "done_when": "Supervisor refuses a 4th attempt in a visit and a 4th visit without improvement or retry reason; parked targets carry reason + fingerprint; prior hypotheses appear in the next prompt; tests cover each rule."
+   },
+   {
+    "id": "R183",
+    "order": 68,
+    "phase": "P5",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py"
+    ],
+    "title": "Autopilot: global stop conditions (yield, pool, weekly usage)",
+    "description": "Add stop conditions to the supervisor alongside the existing STOP file, --until and 5-hour --usage-cmd limits: (1) rolling yield, e.g. no MATCH in the last 40 model attempts (configurable); (2) pool exhausted, no eligible unparked target in any band; (3) weekly usage percentage from --usage-cmd with soft/hard thresholds matching the 5-hour ones. Each stop drains in-flight workers, integrates, and records a distinct stop_reason in runs.",
+    "done_when": "Each condition is triggered in a test and ends the run with its own stop_reason; a bad usage reading stops the run; docs list the thresholds."
+   },
+   {
+    "id": "R184",
+    "order": 69,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py"
+    ],
+    "title": "Autopilot: lock down Sonnet workers and keep prompt prefix cacheable",
+    "description": "Launch claude -p workers with --max-turns, an allowed-tools list limited to the cvs2-matching MCP tools (no Bash/Edit outside SCRATCH), the existing worker timeout, and one byte-identical prompt prefix per run (worker guide + --family-prompts context first, assignment last) so prompt caching applies. Record cache-read tokens per worker from the CLI result so the digest can show cache hit rate.",
+    "done_when": "A worker cannot call tools outside the list (test or recorded refusal); prompt prefix is identical across workers in a run; cache-read tokens are recorded in attempts extra_json."
+   },
+   {
+    "id": "R185",
+    "order": 70,
+    "phase": "P6",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py",
+     "tools/match_queue_integrate.py"
+    ],
+    "title": "Autopilot: batched integration between waves",
+    "description": "Replace per-target serial integration in the supervisor with tools/match_queue_integrate.py integrate-batch once at least --min-batch (default 4) MATCHes are waiting, and always at drain/stop, so one ~48 s ninja covers several matches. Bisect only on gate failure, as integrate-batch already does; commit the accepted TUs in one path-limited commit with the INCLUDE_ASM before/after message.",
+    "done_when": "A run with several MATCHes produces one ninja + coverage --check per batch; a failing candidate is bisected out and the rest commit; test covers min-batch and drain flush."
+   },
+   {
+    "id": "R186",
+    "order": 71,
+    "phase": "P5",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py",
+     "tools/match_queue_integrate.py",
+     "config/symbol_addrs.txt"
+    ],
+    "title": "Autopilot: deterministic draft quality gate before integration",
+    "description": "A byte match can be reached with code we should not accept. Before staging, reject drafts that use asm()/__asm__, declare externs whose names are not in config/symbol_addrs.txt or existing headers, add #pragma lines outside an allowlist (divbyzerocheck etc.), or change anything outside the target function body. No model review: rules only, with the rejection reason stored on the target.",
+    "done_when": "Each rule rejects a crafted draft in a test; existing integrated matches pass the gate unchanged; rejection reasons appear in matching.py status."
+   },
+   {
+    "id": "R187",
+    "order": 72,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R183",
+     "R185"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py",
+     "CONTEXT.md"
+    ],
+    "title": "Autopilot: unattended run wrapper (caffeinate, restart, row hold)",
+    "description": "Add a tools/ entry point that runs the supervisor under caffeinate with --rounds 0, claims the Matching / automatch row for the run and releases it on exit, restarts the supervisor after a crash (bounded restarts, launchd or a loop), recovers only claims left by its own dead workers, commits locally and never pushes. Default 4-6 workers sized to CPU cores (MWCC/wibo and ninja compete).",
+    "done_when": "A killed supervisor is restarted and resumes without stealing claims; the row is claimed and released around the run; nothing is pushed; documented in parallel-matching.md with a test for the restart bound."
+   },
+   {
+    "id": "R188",
+    "order": 73,
+    "phase": "P5",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [
+     "R182",
+     "R183"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md",
+     "tools/match_supervisor.py"
+    ],
+    "title": "Autopilot: end-of-run digest",
+    "description": "Write one short digest per run (summary.json plus a few-line markdown under the run's log dir): matches and integrated commits, game INCLUDE_ASM before/after, tokens per match by diff band, cache hit rate, parked targets with reasons, stop_reason. This is the only output a coordinator reads after an unattended run.",
+    "done_when": "Digest is produced on every stop path, including crash-restart; fields are covered by a test; the dashboard or a single command prints it."
    }
   ],
   "completed_ids": [
