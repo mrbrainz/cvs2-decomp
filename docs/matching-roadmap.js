@@ -382,6 +382,24 @@
     "title": "Ladder run summary: report only this run's tiers and LLM spend",
     "description": "2026-11-20: `match_ladder.py run --tiers 0-3` (no --llm) printed t4 ran 165 / t5 ran 53 and llm_calls 329, llm_usd 3.97 in its summary. These come from earlier runs kept in the shared DEFAULT_STATE (--state is ignored since R144); t4 only runs when it is in --tiers. The summary reads as if this run spent model money.",
     "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it."
+   },
+   {
+    "id": "R192",
+    "order": 142,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch.py",
+     "tools/tucmp.py",
+     "tools/test_automatch.py",
+     "try/matching/supervisor/20261120-085223-460024/r1-w1/t0/a1.c"
+    ],
+    "title": "Splice: hoist TU prototypes of functions a draft references as values, not only calls",
+    "description": "2026-11-20 run 20261120-085223-460024: Sonnet reached an isolated MATCH on key/kb_input_init (5th arg in t0; draft r1-w1/t0/a1.c), but integrate-batch's tucmp re-score failed: `undefined identifier 'tk_eff_mv_window'`. The draft passes it as a function pointer (`tk_eff_set(1, 7, (s32 *) tk_eff_mv_window)`); src/key.c declares it `static` at line 1253, after the slot at line 37. automatch.hoist_callee_prototypes only collects `name(` calls, and drop_tu_protos drops the draft's own prototype because the TU has one, so nothing declares it before the function. Hand check: a static forward declaration plus `tk_eff_set` prototype compiles, but the function's switch jump table then links into a discarded .rodata section (`@40`), so the jump-table path (integrate-batch switch candidates, strip_c_data) must also run. The target stays unparked with the MATCH draft as evidence.",
+    "done_when": "tucmp re-scores r1-w1/t0/a1.c for key/kb_input_init as MATCH (test: a draft that references a later static function by value splices with its TU prototype hoisted); integrate-batch then integrates it through the switch-table path with a byte-identical ninja, or records the exact remaining blocker."
    }
   ],
   "completed_ids": [
