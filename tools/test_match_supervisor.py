@@ -731,6 +731,16 @@ class Test(unittest.TestCase):
         assignments = json.loads(next(s.logdir.glob('r*-w*/assignments.json')).read_text())
         self.assertTrue(assignments[0]['best_draft'].endswith('stored_best.c'))
 
+    def test_r193_tool_result_quoting_failure_phrase_is_not_infrastructure(self):
+        quoted = json.dumps({'type': 'user', 'message': {'content': [{'type': 'tool_result',
+                 'content': '2\tSTOP: worker failed; inspect retained log; no candidate accepted'}]}})
+        result = json.dumps({'type': 'result', 'is_error': False, 'result': 'RESULT tu/f0 blocked compile'})
+        self.assertIsNone(self.m.failure_reason(quoted + '\n' + result + '\n', 0))
+        own = json.dumps({'type': 'assistant', 'message': {'content': [{'type': 'text',
+              'text': 'STOP: worker failed; inspect retained log'}]}})
+        self.assertEqual(self.m.failure_reason(own + '\n', 0), 'worker infrastructure failure')
+        self.assertEqual(self.m.failure_reason('Error: model not found\n', 1), 'worker infrastructure failure')
+
     def test_missing_worker_executable_releases_claims_and_stops(self):
         self.queue(3)
         rc, s, q = self.sup('does-not-exist', '--rounds', '4')
