@@ -96,6 +96,23 @@ Z/X/C = cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start,
 watchdog is lifted (24 h); Escape or closing the window stops the run. Pad 0 only (the override hook is single-port).
 The window needs a display and SDL; try it by hand (the scripted CVS2_PROBE_PAD path is verified, live mode is not yet).
 
+## Title-entry state capture (P70)
+
+`CVS2_PROBE_TITLE_ENTRY=path` wraps guest `demo_wait00` at `0x2D64B0`, captures state before its first write, runs the original body, then stops the scheduler. From the repository root:
+
+```
+make -C port/recomp OPT=1 all
+mkdir -p try/scratch/p70
+CVS2_PROBE_SECONDS=110 CVS2_PROBE_PAD=150:4000:4,700:0008:6 \
+  CVS2_PROBE_TITLE_ENTRY=try/scratch/p70/title_a.txt \
+  CVS2_PROBE_PNG=try/scratch/p70/title_a.png PORT_HEADLESS=1 \
+  port/build/recomp-O1/probe disc/SLUS_202.46 disc >try/scratch/p70/run_a.log 2>&1
+```
+
+Repeat with `title_b.txt` and `run_b.log`, then `cmp` the two text files. They contain raw guest bytes and must remain in ignored scratch. The format is `p70-title-entry-v1`: capture flip, Sys pointer, FNV-1a hashes and hex bytes for 0x204 bytes of SystemWork and 0x50 bytes of Psw. `Sys` is loaded from the pointer at `0x3F2570`; the symbol table gives SystemWork `0x49D370` and Psw `0x49D5D0`. The full SystemWork region is captured because the C `SYS` type in `include/plw.h` is partial; host code must convert fields rather than copy the guest struct wholesale.
+
+With the original disc ELF (SHA-256 `46ab088ecadb7b4542c397bdd63747931260dbc040f08fa2fca8593e3e1dad2d`), the O1 probe built 13,233 guest bodies and 9 boundary forwarders. Two runs captured at flip 701, just before `demo_wait00`: Sys pointer `0x49D370`, Sys hash `a54133cfa98e6e4d`, Psw hash `d4657e379f640e15`, and equal snapshot SHA-256 `c0f88aebe976d70fb1df4af6a5f2ea922d2645d7cf26179f139e789eeaf8654a`. Decoded fields: `Sys[0..3]=1,5,0,0`; `Sys+0x30=0x40`; `Sys+8` (s16) = 180; `Sys+0x46=0`; `Psw[2]=Psw[12]=0`. `Sys+2`, `Sys+8`, and `Sys+0x46` are the fields touched by `demo_wait00` (`src/demo.c`); Psw is included for the surrounding title update path. No raw bytes are committed.
+
 ## Determinism replay (P27)
 
 `port/tools/determinism.py` records one trace per host with the same input script

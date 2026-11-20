@@ -494,6 +494,27 @@
   "note": "2026-11-20 DONE: df53bf69 added make -C port titletest. Fixed Sys 1,5,0 / Sys+0x30=0x40 and zero pad run matched MainDemo/demo_wait00/01 for 60 flips; two runs hash 773d5b0292dba29e. Explicit boundaries: logo 1, fade 1, sound 3, camera 59, work 118, draw 59, copyright 59, overlays 180, Rnd 60. Original larger title-loop scope split into P70-P76; no pixels or HAL output claimed here."
  },
  {
+  "id": "P70",
+  "order": 10.1,
+  "phase": "Q5",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P64"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/probe.cpp title state hooks",
+   "port/tools/title_slice.c",
+   "docs/archive/port-backlog-done.js P64"
+  ],
+  "title": "Capture recomp title entry state",
+  "description": "Capture the guest title-entry Sys, pad and other fields read by demo_wait00 just before that function runs. Keep the raw capture in ignored scratch; commit only capture instructions, field addresses and stable hashes.",
+  "done_when": "Two scripted recomp runs capture the same title-entry fields and hashes at the same flip; the capture point, source build and field addresses are documented without committing disc-derived bytes.",
+  "origin": "2026-11-20 split from P64",
+  "note": "2026-11-20 DONE: the O1 probe wraps guest demo_wait00 0x2D64B0 and captures Sys and Psw before its first write. With pad script 150:4000:4,700:0008:6 and original ELF SHA-256 46ab088e..., three runs captured at flip 701 with Sys pointer 0x49D370, Sys hash a54133cfa98e6e4d and Psw hash d4657e379f640e15. All snapshots were byte-identical (SHA-256 c0f88aeb...). Capture format, addresses and reproduction command are in port/recomp/README.md; raw bytes remain ignored under try/scratch/p70/. Build and repeat run passed."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",

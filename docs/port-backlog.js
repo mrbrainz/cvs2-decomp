@@ -75,38 +75,18 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
-    "id": "P70",
-    "order": 10.1,
-    "phase": "Q5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P64"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/probe.cpp title state hooks",
-     "port/tools/title_slice.c",
-     "docs/archive/port-backlog-done.js P64"
-    ],
-    "title": "Capture recomp title entry state",
-    "description": "Capture the guest title-entry Sys, pad and other fields read by demo_wait00 just before that function runs. Keep the raw capture in ignored scratch; commit only capture instructions, field addresses and stable hashes.",
-    "done_when": "Two scripted recomp runs capture the same title-entry fields and hashes at the same flip; the capture point, source build and field addresses are documented without committing disc-derived bytes.",
-    "origin": "2026-11-20 split from P64"
-   },
-   {
     "id": "P76",
     "order": 10.15,
     "phase": "Q5",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P70"
     ],
     "row": "Port / Game slice / build",
     "read": [
      "port/tools/title_slice.c",
-     "docs/port-backlog.js P70",
+     "docs/archive/port-backlog-done.js P70",
      "port/tools/host_headers.py"
     ],
     "title": "Import title state into host fixture",
@@ -205,7 +185,8 @@
     ],
     "row": "Port / Static recomp",
     "read": [
-     "docs/port-backlog.js P70-P74",
+     "docs/archive/port-backlog-done.js P70",
+     "docs/port-backlog.js P71-P74",
      "port/recomp/probe.cpp title capture",
      "docs/port_hal_spike.md"
     ],
@@ -675,7 +656,8 @@
    "P58",
    "P60",
    "P62",
-   "P64"
+   "P64",
+   "P70"
   ]
  },
  "archive": "archive/port-backlog-done.js"
