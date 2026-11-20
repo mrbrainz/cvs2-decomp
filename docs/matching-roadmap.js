@@ -419,24 +419,6 @@
     "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged."
    },
    {
-    "id": "R197",
-    "order": 144,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/reports/diff_causes/report.md",
-     "tools/diff_causes.py",
-     "tools/automatch.py",
-     "tools/match_gate_fix.py"
-    ],
-    "title": "Repair stored drafts that fail to compile in TU context (389 targets; 53 in the model band)",
-    "description": "2026-11-20 diff-cause report (tools/diff_causes.py, CPU only): 389 of 1,308 remaining game targets have a stored best draft that does not compile when spliced into its TU (tucmp, the integration path): call-signature 124 (e.g. flMemcpy called with 3 args vs the TU's 4; draft signature vs existing callers), implicit-conversion 76 (PLW */int, int/u8 * against TU prototypes), redeclared 65 (draft re-declares TU symbols such as PalWork, Sys with other types), illegal type and other 94, syntax 14, undefined identifier 14. Their stored best_diff came from isolated scoring, so 53 of the 187 model-eligible targets cannot integrate as drafted. Hotspots: ce 31, pl_1B4C80 20, esel 16, cs_2DACE0 12.",
-    "done_when": "A deterministic TU-context repair pass (drop/adapt draft declarations the TU already has, arity and casts from TU prototypes, reusing match_gate_fix and automatch splice helpers) runs over all compile-class drafts and stores the repaired draft and its TU-context diff; diff_causes compile count drops, with before/after numbers in the note."
-   },
-   {
     "id": "R198",
     "order": 145,
     "phase": "P2",
@@ -489,6 +471,23 @@
     "title": "Overnight CPU permuter on regalloc/reorder near misses (diff <=20)",
     "description": "2026-11-20 diff-cause report: 24 targets at diff <=20 differ only by register allocation (11) or instruction order (13), the classes the permuter and decl-order mutations fix. Phase 0 gave the permuter 60 s per function.",
     "done_when": "One bounded overnight CPU run (permute_batch or ladder t3 with a real per-function budget) over those 24 targets, MATCHes integrated via match_queue_integrate, results noted; no model tokens."
+   },
+   {
+    "id": "R201",
+    "order": 148,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/reports/tu_repair/report.md",
+     "tools/match_tu_repair.py",
+     "tools/automatch.py"
+    ],
+    "title": "Drafts blocked by TU callers or TU declaration order (99 targets; incl. isolated MATCH pl29/pl29_sp4_key_ck2)",
+    "description": "2026-11-20 R197 repair pass: 99 drafts still fail in TU context because code outside the draft disagrees with it: TU callers pass another argument count or types than the draft signature (e.g. body/edit_player_set called with 1 arg, draft takes 2; pl29/pl29_sp4_key_ck2 has an isolated diff 0 but TU calls it with no argument), or the TU declares a symbol after the slot with a type defined there (esel_fad_tbl, PalWork). The fix is in src (caller arguments or casts, declaration order) or in the integration splice (automatch._apply_one caller casting); match_tu_repair records each needed change under 'Needs a src change'. Hotspots: esel 12, cs_2DACE0 8, pet1e 5.",
+    "done_when": "Each listed target either gets the src/caller change (or a splice rule that applies it at integration) and is re-scored in TU context, or is noted as needing a different draft signature; pl29/pl29_sp4_key_ck2 integrated if its TU-context diff is 0; byte-identical ninja; INCLUDE_ASM before/after in the note."
    }
   ],
   "completed_ids": [
@@ -594,6 +593,7 @@
    "R192",
    "R193",
    "R194",
+   "R197",
    "R20",
    "R21",
    "R22",

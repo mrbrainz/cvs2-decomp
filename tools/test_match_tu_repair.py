@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""R197: TU-context draft repair rules (redeclared/retype, call arity, implicit conversions) and the DB store path."""
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import match_tu_repair as R
+
+
+def mw(line, code, *msg):
+    return ('### mwccps2.exe Compiler:\n#    File: x.c\n# ----\n'
+            f'#   {line:>5}: {code}\n#   Error:   ^\n' + ''.join(f'#   {m}\n' for m in msg))
+
+
+TU = ('#include "common.h"\n'
+      'extern struct SYS *Sys;\n'
+      'extern struct PALW PalWork[];\n'
+      'extern s32 rnd_tbl;\n'
+      's32 flMemcpy(s32, s32, s32, s32);\n'
+      'void disp(s8 *p, s32 n);\n'
+      'INCLUDE_ASM("asm/nonmatchings/t", f);\n'
+      'extern u8 later_tbl[];\n')
+
+
+class ParseTests(unittest.TestCase):
+    def test_parse_errors(self):
+        out = mw(77, 'work = PalWork;', "illegal implicit conversion from 'unsigned char[]' to", "'struct  *'")
+        out += mw(80, 'x = 1;', "identifier 'Sys' redeclared")
+        errs = R.parse_errors(out + '\nErrors caused tool to abort.\ncompile')
+        self.assertEqual([e['line'] for e in errs], [77, 80])
+        self.assertEqual(errs[0]['code'], 'work = PalWork;')
+        self.assertIn("from 'unsigned char[]' to 'struct  *'", errs[0]['msg'])
+
+    def test_c_type(self):
+        self.assertEqual(R.c_type('unsigned char *'), 'u8 *')
+        self.assertEqual(R.c_type('struct PLW *'), 'PLW *')
+        self.assertEqual(R.c_type('int'), 's32')
+        self.assertEqual(R.c_type('struct SYS *'), 'struct SYS *')
+        self.assertIsNone(R.c_type('struct  *'))       # anonymous struct: no spelling
+        self.assertIsNone(R.c_type('unsigned char[]'))
+
+    def test_draft_decls(self):
+        d = R.draft_decls('extern u8 PalWork[];\nextern u8 *Sys;\nextern s16 rnd_tbl;\ns32 g(s32);\nvoid f() {\n}\n', 'f')
+        self.assertEqual({k: v[:2] for k, v in d.items()},
+                         {'PalWork': ('u8', 'array'), 'Sys': ('u8 *', 'pointer'), 'rnd_tbl': ('s16', 'scalar')})
+
+
+class RetypeTests(unittest.TestCase):
+    def test_array(self):
+        t = 'extern u8 PalWork[];\nvoid f(s32 i) {\n    p = &PalWork + i;\n    q = PalWork[i];\n    r = &PalWork[2];\n}\n'
+        got = R.retype(t, 'f', 'PalWork', 'u8', 'array')
+        self.assertNotIn('extern u8 PalWork', got)
+        self.assertIn('p = ((u8 *)&PalWork) + i;', got)
+        self.assertIn('q = ((u8 *)&PalWork)[i];', got)
+        self.assertIn('r = &((u8 *)&PalWork)[2];', got)
+        self.assertIsNone(R.retype(got, 'f', 'PalWork', 'u8', 'array'))  # never twice
+
+    def test_pointer_lvalue_and_binary_and(self):
+        t = 'extern u8 *Sys;\nvoid f(s32 m) {\n    Sys = Sys + 4;\n    m = m & Sys[1];\n}\n'
+        got = R.retype(t, 'f', 'Sys', 'u8 *', 'pointer')
+        self.assertIn('(*((u8 * *)&Sys)) = (*((u8 * *)&Sys)) + 4;', got)
+        self.assertIn('m = m & (*((u8 * *)&Sys))[1];', got)
+
+    def test_tu_decl_and_types(self):
+        slot = TU.index('INCLUDE_ASM')
+        self.assertEqual(R.tu_decl(TU, 'Sys', slot)[2:], ('struct SYS *', 'pointer'))
+        later = R.tu_decl(TU, 'later_tbl', slot)
+        self.assertGreater(later[0], slot)
+        self.assertEqual(later[1], 'extern u8 later_tbl[];')
+        self.assertTrue(R.same_type('u8', 'array', later))
+        self.assertFalse(R.same_type('u8 *', 'pointer', R.tu_decl(TU, 'Sys', slot)))
+        hidden = 'INCLUDE_ASM("a", f);\ntypedef struct { s32 a; } Ent;\nextern Ent tbl[];\n'
+        self.assertIsNone(R.tu_decl(hidden, 'tbl', 0)[1])  # its type is defined after the slot
+
+
+class RoundTests(unittest.TestCase):
+    def round(self, draft, out):
+        return R.repair_round(draft, 't', 'f', out, TU, set())
+
+    def test_redeclared_variable_is_retyped(self):
+        draft = 'extern u8 *Sys;\nvoid f() {\n    Sys[3] = 0;\n}\n'
+        new, rules, _ = self.round(draft, mw(9, 'extern u8 *Sys;', "identifier 'Sys' redeclared",
+                                             "was declared as: 'struct SYS *'", "now declared as: 'unsigned char *'"))
+        self.assertEqual(rules, ['retype'])
+        self.assertIn('(*((u8 * *)&Sys))[3] = 0;', new)
+
+    def test_redeclared_after_slot_copies_tu_decl(self):
+        draft = 'extern s8 later_tbl[];\nvoid f() {\n    later_tbl[1] = 0;\n}\n'
+        new, rules, _ = self.round(draft, mw(9, 'x', "identifier 'later_tbl' redeclared"))
+        self.assertEqual(rules, ['retype'])
+        self.assertIn('extern u8 later_tbl[];\nvoid f()', new)
+        self.assertIn('((s8 *)&later_tbl)[1] = 0;', new)
+
+    def test_redeclared_prototype_dropped(self):
+        draft = 'void disp(void *, s32);\nvoid f() {\n    disp(0, 1);\n}\n'
+        new, rules, _ = self.round(draft, mw(9, 'x', "identifier 'disp' redeclared"))
+        self.assertEqual(rules, ['drop-proto'])
+        self.assertNotIn('void disp(void *', new)
+
+    def test_illegal_type_retypes_named_symbol(self):
+        draft = 'extern u8 PalWork[];\nvoid f(s32 n) {\n    p = &PalWork + n * 8;\n}\n'
+        new, rules, _ = self.round(draft, mw(70, 'p = &PalWork + n * 8;', 'illegal type'))
+        self.assertEqual(rules, ['retype'])
+        self.assertIn('p = ((u8 *)&PalWork) + n * 8;', new)
+
+    def test_same_type_is_not_retyped(self):
+        draft = 'extern u8 later_tbl[];\nvoid f() {\n    disp(later_tbl + 1, 2);\n}\n'
+        out = mw(9, 'disp(later_tbl + 1, 2);', "illegal implicit conversion from 'unsigned char *' to", "'signed char *'")
+        new, rules, _ = self.round(draft, out)
+        self.assertEqual(rules, ['convert'])  # cast to the TU parameter type instead
+        self.assertIn('disp((s8 *)(later_tbl + 1), 2);', new)
+
+    def test_conversion_with_missing_argument(self):
+        draft = 'void f(PLW *arg0) {\n    disp(M2C_FIELD(arg0, s32 *, 0xA0));\n}\n'
+        out = mw(9, 'disp(M2C_FIELD(arg0, s32 *, 0xA0));', "illegal implicit conversion from 'int' to", "'signed char *'")
+        new, rules, _ = self.round(draft, out)
+        self.assertEqual(rules, ['convert'])
+        self.assertIn('disp((s8 *)(M2C_FIELD(arg0, s32 *, 0xA0)), 0);', new)
+
+    def test_anonymous_union_symbol_is_retyped(self):
+        tu = 'extern union { s8 b[0x20]; struct { s8 u[0x1c]; s16 v; } f; } cew;\n' + TU
+        draft = 'extern u8 cew[];\nvoid f() {\n    p = (s8 *)(cew) + 0xC;\n}\n'
+        out = mw(9, 'p = (s8 *)(cew) + 0xC;', "illegal explicit conversion from 'union ' to", "'signed char *'")
+        new, rules, _ = R.repair_round(draft, 't', 'f', out, tu, set())
+        self.assertEqual(rules, ['retype'])
+        self.assertIn('p = (s8 *)(((u8 *)&cew)) + 0xC;', new)
+
+    def test_callee_arity(self):
+        draft = 'void f() {\n    flMemcpy(1, 2, 3);\n}\n'
+        out = mw(9, 'x', "function call 'flMemcpy(int, int, int)' does not match", "'flMemcpy(int, int, int, int)'")
+        new, rules, _ = self.round(draft, out)
+        self.assertEqual(rules, ['arity'])
+        self.assertIn('flMemcpy(1, 2, 3, 0);', new)
+
+    def test_own_signature_recorded_not_fixed(self):
+        draft = 'void f(void *a, s32 *b) {\n}\n'
+        out = mw(9, 'f(p);', "function call 'f(void *)' does not match", "'f(void *, int *)'")
+        new, rules, notes = self.round(draft, out)
+        self.assertEqual((new, rules), (draft, []))
+        self.assertIn('src callers', notes[0])
+
+    def test_assignment_and_return_conversion(self):
+        draft = 'u8 *f(s32 np) {\n    u8 *base;\n    base = np;\n    return np;\n}\n'
+        out = mw(9, 'base = np;', "illegal implicit conversion from 'int' to", "'unsigned char *'")
+        new, rules, _ = self.round(draft, out)
+        self.assertEqual(rules, ['convert'])
+        self.assertIn('base = (u8 *) np;', new)
+        out = mw(9, 'return np;', "illegal implicit conversion from 'int' to", "'unsigned char *'")
+        new, _, _ = self.round(new, out)
+        self.assertIn('return (u8 *) np;', new)
+
+
+class LoopAndStoreTests(unittest.TestCase):
+    def test_repair_loop(self):
+        outs = iter([(None, mw(9, 'x', "function call 'flMemcpy(int)' does not match", "'flMemcpy(int, int, int, int)'")),
+                     (7, '')])
+        r = R.repair('t/f', 'void f() {\n    flMemcpy(1);\n}\n', compile_fn=lambda t: next(outs), src=TU)
+        self.assertEqual((r['status'], r['diff'], r['rules']), ('compiles', 7, ['arity']))
+        self.assertIn('flMemcpy(1, 0, 0, 0);', r['text'])
+
+    def test_store_replaces_only_failing_text(self):
+        import match_db
+        with tempfile.TemporaryDirectory() as d:
+            db = Path(d) / 'm.db'
+            con = match_db.connect(db)
+            con.execute("INSERT INTO targets(target, tu, fn, status, best_diff, best_draft_text, best_draft_sha,"
+                        " history_json, updated_at) VALUES ('t/f', 't', 'f', 'available', 5, 'old', ?, '[]', 'x')",
+                        (match_db.sha('old'),))
+            con.close()
+            res = dict(diff=40, text='new', rules=['arity'])
+            self.assertEqual(R.store('t/f', res, 'other text', db), 'kept')   # stored draft not the one verified
+            self.assertEqual(R.store('t/f', res, 'old', db), 'replaced')
+            self.assertEqual(R.store('t/f', dict(res, diff=3, text='newer'), 'x', db), 'offered')  # lower diff wins
+            row = sqlite3.connect(db).execute('SELECT best_diff, best_draft_text FROM targets').fetchone()
+            self.assertEqual(row, (3, 'newer'))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -214,6 +214,19 @@ def offer_draft(con, target, diff, draft_text):
     return True
 
 
+def replace_failing_draft(con, target, diff, draft_text, failing_text):
+    """R197: replace the stored draft with a repaired one when the stored text (`failing_text`) was verified not
+    to compile in TU context, so its best_diff (isolated scoring) cannot integrate. Caller holds a transaction."""
+    if diff is None or draft_text is None:
+        return False
+    row = _get(con, target)
+    if row['status'] == 'integrated' or row['best_draft_text'] != failing_text:
+        return False
+    con.execute('UPDATE targets SET best_diff=?, best_draft_text=?, best_draft_sha=?, updated_at=? WHERE target=?',
+                (diff, draft_text, sha(draft_text), now(), target))
+    return True
+
+
 def submit(con, target, owner, token, result, draft_text=None, **extra):
     """Worker finished: record result and (if improved) the draft; MATCH/diff -> submitted, else blocked."""
     score = diff_score(result)

@@ -3352,6 +3352,25 @@
   "done_when": "Targeted single-function TUs are matched and integrated in batches with byte-identical builds; game INCLUDE_ASM drops accordingly."
  },
  {
+  "id": "R197",
+  "order": 144,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/diff_causes/report.md",
+   "tools/diff_causes.py",
+   "tools/automatch.py",
+   "tools/match_gate_fix.py"
+  ],
+  "title": "Repair stored drafts that fail to compile in TU context (389 targets; 53 in the model band)",
+  "description": "2026-11-20 diff-cause report (tools/diff_causes.py, CPU only): 389 of 1,308 remaining game targets have a stored best draft that does not compile when spliced into its TU (tucmp, the integration path): call-signature 124 (e.g. flMemcpy called with 3 args vs the TU's 4; draft signature vs existing callers), implicit-conversion 76 (PLW */int, int/u8 * against TU prototypes), redeclared 65 (draft re-declares TU symbols such as PalWork, Sys with other types), illegal type and other 94, syntax 14, undefined identifier 14. Their stored best_diff came from isolated scoring, so 53 of the 187 model-eligible targets cannot integrate as drafted. Hotspots: ce 31, pl_1B4C80 20, esel 16, cs_2DACE0 12.",
+  "done_when": "A deterministic TU-context repair pass (drop/adapt draft declarations the TU already has, arity and casts from TU prototypes, reusing match_gate_fix and automatch splice helpers) runs over all compile-class drafts and stores the repaired draft and its TU-context diff; diff_causes compile count drops, with before/after numbers in the note.",
+  "note": "2026-11-20: tools/match_tu_repair.py (+ test, 18 OK) compiles each diff_causes compile-class draft in TU context (tucmp) and repairs it from MWCC errors: retype (draft declares a TU symbol with another type: drop the draft decl, access through a cast to the draft type, copy the TU decl above the draft when it comes later) 113, arity (callee argument counts from the TU prototype) 75, convert (casts to TU parameter/assignment types) 41, scalar-index 4. 198 of 389 drafts now compile in TU context; stored via match_db.offer_draft (45) or the new match_db.replace_failing_draft (153, only when the stored text is the one verified not to compile; old text kept in try/reports/tu_repair/replaced/). diff_causes compile 389 -> 183 (call-signature 124 -> 55, other 94 -> 19, implicit-conversion 76 -> 41, redeclared 65 -> 36; syntax 14 -> 16, undefined identifier 14, unchanged). Bands: model-eligible 187 -> 189. No TU-context MATCH; 1,308 game INCLUDE_ASM unchanged. 99 remaining drafts need a src change (TU callers disagree with the draft signature, or a TU type defined after the slot): R201."
+ },
+ {
   "id": "R174",
   "order": 145,
   "phase": "P3",
