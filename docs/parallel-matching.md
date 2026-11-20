@@ -204,7 +204,7 @@ match by diff band, parked targets with reasons; a crash shows `crashed` with co
 python3 tools/match_autopilot.py --until 07:00 [--workers N] [--max-restarts 3] [-- SUPERVISOR ARGS]
 ```
 
-Needs a clean tree, a free **Matching / automatch** row and a bound (`--until`, `--duration`, `--usage-cmd` or
+Needs clean matching inputs and CONTEXT.md (R194: Port/Docs WIP elsewhere is fine), a free **Matching / automatch** row and a bound (`--until`, `--duration`, `--usage-cmd` or
 `--weekly-cmd`). It claims the row for the run (one commit) and releases it on exit, runs `match_supervisor.py --rounds 0`
 under `caffeinate -i` in its own process group with `MATCH_ROW_OWNER` set (the supervisor and `matching.py` accept the
 holder), and defaults to CPU cores / 2 workers clamped to 4–6. Only a crash (no digest, or `crashed`) restarts it, up to
