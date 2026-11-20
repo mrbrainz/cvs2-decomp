@@ -177,6 +177,38 @@ carries `stop_code` (`yield`, `pool-exhausted`, `weekly-usage`, `five-hour-usage
 `deadline`, `stop-file`, `inputs-dirty`, …) and `matching.py record-run` writes a matching.db `runs` row (purpose
 `supervisor`, stop_reason `CODE: reason`). Yield, usage, deadline and pool stops exit 0.
 
+**Batched integration (R185):** MATCHes wait in a pending list across rounds; once `--min-batch` (default 4) are waiting,
+and always at run end, one `matching.py integrate-batch` re-scores, gates (byte-identical `ninja` + coverage) and bisects only
+on failure; verified TUs commit together (`Match: N via supervisor batch, +N matched (X game INCLUDE_ASM)`) and each target
+is finished with that commit. Switch-table candidates go singly. Safe stops (rounds, yield, pool, usage, deadline, STOP file,
+rate limit) still integrate; any other stop releases pending MATCHes with their drafts. A crash between rounds leaves them
+`submitted`: the dashboard **Integrate** (`tools/match_queue_integrate.py`) picks them up.
+
+**Draft quality gate (R186):** `tools/draft_gate.py TU/FN DRAFT.c` rejects inline asm, non-allowlisted `#pragma`
+(only `divbyzerocheck on/off`), externs unknown to symbol_addrs/headers/sources/local asm labels, other function
+definitions, a missing target function, top-level data definitions, and typedef/struct/union/enum names the TU or
+headers already define. `match_queue_integrate.py stage` gates before tucmp (`gate_rejected` in its JSON) and
+`integrate-batch` before the re-score (`quality gate: …` skip); both keep `gate_rejected` on the task (`matching.py status`).
+
+**Digest (R188):** every supervisor exit writes `digest.md`/`digest.json` in the run folder (stop code and reason,
+integrated targets and commits, game INCLUDE_ASM before → after, visits/matches/tokens/cost, cache hit rate, tokens per
+match by diff band, parked targets with reasons; a crash shows `crashed` with counts from matching.db). Read one with
+`python3 tools/match_digest.py [RUN_DIR|latest]`.
+
+## Unattended runs (R187)
+
+```sh
+python3 tools/match_autopilot.py --until 07:00 [--workers N] [--max-restarts 3] [-- SUPERVISOR ARGS]
+```
+
+Needs a clean tree, a free **Matching / automatch** row and a bound (`--until`, `--duration`, `--usage-cmd` or
+`--weekly-cmd`). It claims the row for the run (one commit) and releases it on exit, runs `match_supervisor.py --rounds 0`
+under `caffeinate -i` in its own process group with `MATCH_ROW_OWNER` set (the supervisor and `matching.py` accept the
+holder), and defaults to CPU cores / 2 workers clamped to 4–6. Only a crash (no digest, or `crashed`) restarts it, up to
+`--max-restarts`, after recovering the crashed run's own claims through `matching.py recover` without `--force` (fresh
+heartbeats are waited for up to `--stale-wait`, then left). Ctrl-C/SIGTERM write the STOP file, so the supervisor drains and
+integrates; the wrapper removes only a STOP file it created. It never pushes. Read the run with `match_digest.py latest`.
+
 ## Handoff
 
 Record actual tests and INCLUDE_ASM before/after, commit by file name, release rows (CONTEXT.md **Handoff**). Review daemon and

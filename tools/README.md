@@ -6,7 +6,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 |---|---|
 | Build / gate | `setup_vendor.sh`, `check.py`, `check_commit.sh`, `coverage.py`, `coverage_baseline.json`, `mwcc.sh`, `mwcc_guard.py`, `ghidra.sh`, `candidates.py` |
 | Matching core | `matching.py`, `match_db.py`, `match_runs.py`, `match_results.py`, `match_baseline.py`, `match_phase.py`, `match_classify.py`, `match_family.py`, `match_route.py`, `match_setup.py`, `match_normalize.py`, `match_progress.py`, `match_callee_order.py` (callee-first leaves, R178), `hand_matches.py` |
-| Matching runners | `match_daemon.py`, `match_supervisor.py`, `match_worker.py`, `match_bundle.py`, `match_ladder*.py`, `match_queue_integrate.py`, `match_local*.py`, `match_repair.py`, `match_gate_fix.py`, `match_twin*.py`, `match_telemetry.py`, `match_mcp.py` |
+| Matching runners | `match_daemon.py`, `match_supervisor.py`, `match_worker.py`, `match_bundle.py`, `match_ladder*.py`, `match_queue_integrate.py`, `match_local*.py`, `match_repair.py`, `match_gate_fix.py`, `match_twin*.py`, `match_telemetry.py`, `match_mcp.py`, `match_autopilot.py` (R187), `match_digest.py` (R188), `draft_gate.py` (R186) |
 | Matching LLM benches | `match_api_bench.py`, `match_codex_bench.py`, `match_openai_api.py`, `match_request_*.py` |
 | Automatch / compare | `automatch*.py`, `cmpfn.py`, `tucmp.py`, `permute*.py`, `permute/`, `failfix.py`, `fix_*.py`, `call_clobbers.py`, `strip_c_data.py`, `name_c_data.py`, `m2c_byteidx.py`, `m2c-call-clobbers.patch`, `lui_check.py`, `dis_o.py`, `elf_syms.py`, `ctx2_snapshot.py` |
 | Struct / symbols | `plw_fields.py`, `plw_type.py`, `gen_struct.py`, `symbol_addrs.py` |

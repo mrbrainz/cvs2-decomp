@@ -1384,6 +1384,25 @@
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s103: all three wrappers plus static a0_work_calc integrated 52d8178 (+4), 6435 -> 6431 INCLUDE_ASM. Visible static helper preserves original pointer in v0; unsigned a0_cnt helper matches too. Full-TU ninja byte-identical, coverage and hand-match checks pass. Findings/addresses docs/matching-near-miss.md. No CLI calls."
  },
  {
+  "id": "R185",
+  "order": 70,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py",
+   "tools/match_queue_integrate.py"
+  ],
+  "title": "Autopilot: batched integration between waves",
+  "description": "Replace per-target serial integration in the supervisor with tools/match_queue_integrate.py integrate-batch once at least --min-batch (default 4) MATCHes are waiting, and always at drain/stop, so one ~48 s ninja covers several matches. Bisect only on gate failure, as integrate-batch already does; commit the accepted TUs in one path-limited commit with the INCLUDE_ASM before/after message.",
+  "note": "2026-11-20 Done (33184f62): pending MATCHes across rounds, one integrate-batch at --min-batch (4) and at run end; one commit per batch (game INCLUDE_ASM), finish per target; switch tables singly; safe stops integrate, others release. Tests: supervisor batch tests incl. real-git commit_batch.",
+  "done_when": "A run with several MATCHes produces one ninja + coverage --check per batch; a failing candidate is bisected out and the rest commit; test covers min-batch and drain flush."
+ },
+ {
   "id": "R72",
   "order": 71,
   "phase": "P2",
@@ -1400,6 +1419,26 @@
   "description": "pl00 cmd_fire_hadou_ck, cmd_syoryu_ck and pl0a cmd_warp_CL_ck drafts emit an extra `return 0` branch the target folds; fix the shared shape, then check other cmd_*_ck in INCLUDE_ASM.",
   "done_when": "Three drafts matched; any reusable rule added to automatch transforms with a test.",
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s102: all three integrated in 2326830, 6438 -> 6435 INCLUDE_ASM. Existing drop_dup_ret matched the shared failure-exit shape; added regression tests (17 automatch tests pass). Submitted cmd draft survey found no further applicable drafts. Full byte equality and coverage passed; no CLI model calls. Findings with addresses: docs/matching-near-miss.md."
+ },
+ {
+  "id": "R186",
+  "order": 71,
+  "phase": "P5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py",
+   "tools/match_queue_integrate.py",
+   "config/symbol_addrs.txt"
+  ],
+  "title": "Autopilot: deterministic draft quality gate before integration",
+  "description": "A byte match can be reached with code we should not accept. Before staging, reject drafts that use asm()/__asm__, declare externs whose names are not in config/symbol_addrs.txt or existing headers, add #pragma lines outside an allowlist (divbyzerocheck etc.), or change anything outside the target function body. No model review: rules only, with the rejection reason stored on the target.",
+  "note": "2026-11-20 Done (021d88f4): tools/draft_gate.py (asm, pragma allowlist divbyzerocheck, unknown externs, other functions, missing target, top-level data, duplicate typedef/struct/union/enum vs TU+headers); gates in match_queue_integrate stage (before tucmp) and integrate-batch (before re-score), gate_rejected kept on the task. Real data: 331 target-linked drafts pass incl. 39 integrated; 5 of 1215 open best drafts flagged (4 duplicate typedefs, 1 extra function).",
+  "done_when": "Each rule rejects a crafted draft in a test; existing integrated matches pass the gate unchanged; rejection reasons appear in matching.py status."
  },
  {
   "id": "R73",
@@ -1421,6 +1460,28 @@
   "note": "2026-10-29 s97: requested by user while the s97 permuter ran alongside the twin sweep. 2026-10-30 Claude Opus 5.5: permute_batch records settings (total, out, time, par) in its scratch manifest and appends one cpu attempts.jsonl row per function (tier permuter, model none, cost 0, diff before from try/am/results.txt, diff after, wall_s, batch session) via matching.log_attempt; telemetry errors never stop the batch. match_runs.permuter_runs reads try/runs/*_permuter-batch_* (status, pid liveness, started/finished/total, MATCH count, latest results; missing summary = unknown) into activity; daemon_runs skips tier-permuter rows; Workers and runs renders permuter batches; contract runs_panel maps them (kind permuter, no invented TU ids). Tests: permuter_runs states/progress, daemon skip, contract validation; launcher test updated for the committed --allow-local-run. Live acceptance: running R68 batch shown 33/226 done, 0 MATCH, after dashboard restart (its manifest settings patched once since it predates the change). Spend totals unchanged (cost 0 rows)."
  },
  {
+  "id": "R187",
+  "order": 72,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R183",
+   "R185"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py",
+   "CONTEXT.md"
+  ],
+  "title": "Autopilot: unattended run wrapper (caffeinate, restart, row hold)",
+  "description": "Add a tools/ entry point that runs the supervisor under caffeinate with --rounds 0, claims the Matching / automatch row for the run and releases it on exit, restarts the supervisor after a crash (bounded restarts, launchd or a loop), recovers only claims left by its own dead workers, commits locally and never pushes. Default 4-6 workers sized to CPU cores (MWCC/wibo and ninja compete).",
+  "note": "2026-11-20 Done (95c6b6d3): tools/match_autopilot.py (row claim/release commits, caffeinate -i, own process group, MATCH_ROW_OWNER, bound + clean tree required, 4-6 workers, crash-only restarts with non-forced orphan recovery, STOP-file graceful stop on SIGINT/SIGTERM, never pushes). Verified with fake supervisor/queue tests and a real supervisor dry run under MATCH_ROW_OWNER; no real unattended run yet.",
+  "done_when": "A killed supervisor is restarted and resumes without stealing claims; the row is claimed and released around the run; nothing is pushed; documented in parallel-matching.md with a test for the restart bound."
+ },
+ {
   "id": "R74",
   "order": 73,
   "phase": "P2",
@@ -1437,6 +1498,27 @@
   "description": "s95 compared Codex (unpinned; config default gpt-6.1-sol/low, logged as codex-default) with Claude Sonnet: Codex 9/12 MATCH at ~7x input tokens. Run two paired arms on the same frozen, value-ranked game-code target set (no LIB TUs), same attempts and prompts: (A) gpt-6.1-sol effort low vs claude-opus-5-5 --effort low; (B) GPT Terra (exact CLI model id UNVERIFIED, confirm before run) vs claude-sonnet (default effort, recorded). Prerequisite: add pinned backends (codex -m MODEL, claude --model/--effort) and log the effective model/effort per attempt. Fresh targets per arm or reset drafts so no arm inherits another's work. Needs explicit user approval of target count and Claude $ cap; Codex cost is ChatGPT-plan usage (unknown $).",
   "done_when": "Both arms run on identical targets; report per backend: MATCH rate, integrated matches, calls, input/cache/output tokens, $ (or plan usage), wall time, matches/hour; effective model ids verified from CLI output; results in HISTORY and docs/parallel-matching.md routing notes.",
   "note": "2026-10-29 s97: requested by user after confirming Codex default model is gpt-6.1-sol/low. Run after the R65 sweep releases the Match row. 2026-10-29 s97: Done. Same 12 targets/arm, 2 attempts, scratch-only try. A: gpt-6.1-sol 6/12 (371k in) vs claude-opus-5-5 low 3/12 ($0.57, 56k in). B: gpt-6.1-terra 9/12 (420k in) vs claude-sonnet-5-5 low 9/12 ($0.29, 40k in). Opus 5.5 needs Claude CLI >=2.1.280. Details HISTORY s97."
+ },
+ {
+  "id": "R188",
+  "order": 73,
+  "phase": "P5",
+  "size": "XS",
+  "status": "Done",
+  "depends": [
+   "R182",
+   "R183"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py"
+  ],
+  "title": "Autopilot: end-of-run digest",
+  "description": "Write one short digest per run (summary.json plus a few-line markdown under the run's log dir): matches and integrated commits, game INCLUDE_ASM before/after, tokens per match by diff band, cache hit rate, parked targets with reasons, stop_reason. This is the only output a coordinator reads after an unattended run.",
+  "note": "2026-11-20 Done (7ac6405f): tools/match_digest.py writes digest.md/json on every supervisor exit (crash = crashed + matching.db counts); summary.json gains commits and INCLUDE_ASM before/after; match_digest.py [RUN|latest] prints it.",
+  "done_when": "Digest is produced on every stop path, including crash-restart; fields are covered by a test; the dashboard or a single command prints it."
  },
  {
   "id": "R75",
