@@ -254,7 +254,7 @@ def improved_since(before, after):
 
 
 def record_visit(q, target, run, hypotheses='', model=None, tokens_in=None, tokens_out=None, cost=None,
-                 max_visits=None):
+                 max_visits=None, cache_read=None):
     """R182: close a supervised visit: best diff after, tried hypotheses, tokens; park when it did not help."""
     import match_db
     best_after = band_info(q.path).get(target, (None, None))[0]
@@ -265,7 +265,8 @@ def record_visit(q, target, run, hypotheses='', model=None, tokens_in=None, toke
         if visit is None:
             raise ValueError(f'{target}: no visit recorded for run {run}')
         before = visit.get('best_before')
-        visit.update(best_after=best_after, tokens_in=tokens_in, tokens_out=tokens_out, cost_usd=cost, model=model)
+        visit.update(best_after=best_after, tokens_in=tokens_in, tokens_out=tokens_out, cost_usd=cost, model=model,
+                     cache_read=cache_read)
         text = ' '.join(str(hypotheses or '').split())[:400]
         if text:
             visit['hypotheses'] = text
@@ -287,7 +288,7 @@ def record_visit(q, target, run, hypotheses='', model=None, tokens_in=None, toke
         finally:
             con.close()
     log_attempt(q, kind='visit', target=target, model=model, tokens_in=tokens_in, tokens_out=tokens_out,
-                cost_usd=cost, diff_before=before, diff_after=best_after, run_id=run,
+                cost_usd=cost, cache_read=cache_read, diff_before=before, diff_after=best_after, run_id=run,
                 outcome='match' if best_after == 0 else 'parked' if park else 'improved')
     return {'target': target, 'visit': n, 'best_before': before, 'best_after': best_after, 'parked': park}
 
@@ -1053,7 +1054,7 @@ def cmd_record_run(q, a):
 
 def cmd_visit(q, a):
     print(json.dumps(record_visit(q, a.target, a.run, a.hypotheses, a.model, a.tokens_in, a.tokens_out,
-                                  a.cost, a.max_visits)))
+                                  a.cost, a.max_visits, a.cache_read)))
 
 
 def cmd_bands(q, a):
@@ -1278,6 +1279,7 @@ def main():
     p.add_argument('target'); p.add_argument('--run', required=True); p.add_argument('--hypotheses', default='')
     p.add_argument('--model'); p.add_argument('--tokens-in', type=int); p.add_argument('--tokens-out', type=int)
     p.add_argument('--cost', type=float); p.add_argument('--max-visits', type=int)
+    p.add_argument('--cache-read', type=int, help='R184: cache-read input tokens (share of the worker)')
     p = sub.add_parser('bands', help='R181: model-band counts and claim order for available targets (read-only)')
     p.add_argument('--max-diff', type=int, default=60); p.add_argument('--limit', type=int, default=20)
     p.add_argument('--json', action='store_true')
