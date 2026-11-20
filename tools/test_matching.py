@@ -219,6 +219,18 @@ class QueueTests(unittest.TestCase):
                 r = m.record_visit(self.q, 'tu/f', 'r%d' % i, max_visits=2)
             self.assertIn('visit cap 2', r['parked'])
 
+    def test_r183_record_run_writes_runs_row(self):
+        import match_db
+        self.q.add(['tu/f'])
+        summary = Path(self.temp.name) / 'summary.json'
+        summary.write_text(json.dumps({'accepted': ['tu/f'], 'stop': 'yield: x', 'stop_code': 'yield', 'targets': [1, 2]}))
+        m.cmd_record_run(self.q, SimpleNamespace(run_id='sup-1', purpose='supervisor', status='completed',
+                                                stop_reason='yield: yield: x', summary=str(summary)))
+        row = match_db.runs_list(self.q.path, purpose='supervisor')[0]
+        self.assertEqual((row['run_id'], row['status'], row['stop_reason']), ('sup-1', 'completed', 'yield: yield: x'))
+        self.assertEqual(row['summary']['stop_code'], 'yield')
+        self.assertNotIn('targets', row['summary'])
+
     def test_concurrent_claims_are_unique(self):
         self.q.add(['tu/f' + str(i) for i in range(8)])
         ctx = multiprocessing.get_context('spawn')
