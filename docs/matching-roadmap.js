@@ -417,6 +417,78 @@
     "title": "Autopilot: wait out a five-hour rate-limit warning and resume instead of ending the run",
     "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
     "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged."
+   },
+   {
+    "id": "R197",
+    "order": 144,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/reports/diff_causes/report.md",
+     "tools/diff_causes.py",
+     "tools/automatch.py",
+     "tools/match_gate_fix.py"
+    ],
+    "title": "Repair stored drafts that fail to compile in TU context (389 targets; 53 in the model band)",
+    "description": "2026-11-20 diff-cause report (tools/diff_causes.py, CPU only): 389 of 1,308 remaining game targets have a stored best draft that does not compile when spliced into its TU (tucmp, the integration path): call-signature 124 (e.g. flMemcpy called with 3 args vs the TU's 4; draft signature vs existing callers), implicit-conversion 76 (PLW */int, int/u8 * against TU prototypes), redeclared 65 (draft re-declares TU symbols such as PalWork, Sys with other types), illegal type and other 94, syntax 14, undefined identifier 14. Their stored best_diff came from isolated scoring, so 53 of the 187 model-eligible targets cannot integrate as drafted. Hotspots: ce 31, pl_1B4C80 20, esel 16, cs_2DACE0 12.",
+    "done_when": "A deterministic TU-context repair pass (drop/adapt draft declarations the TU already has, arity and casts from TU prototypes, reusing match_gate_fix and automatch splice helpers) runs over all compile-class drafts and stores the repaired draft and its TU-context diff; diff_causes compile count drops, with before/after numbers in the note."
+   },
+   {
+    "id": "R198",
+    "order": 145,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R197"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "try/reports/diff_causes/report.md",
+     "tools/matching.py",
+     "tools/diff_causes.py"
+    ],
+    "title": "Model band uses the TU-context diff, not the isolated one",
+    "description": "2026-11-20: band routing (R181) reads targets.best_diff from isolated scoring. The diff-cause re-score found 53 model-eligible targets that do not compile in TU context and 50 targets whose TU-context diff differs from the stored one; agent visits on them cannot integrate. diff_causes.py already records the TU-context result per (draft sha, TU sha).",
+    "done_when": "matching.py band claims skip targets whose retained draft does not compile in TU context (or rank by TU-context diff), using the diff_causes cache or an equivalent stored field; test covers a compile-in-TU-fails target being excluded."
+   },
+   {
+    "id": "R199",
+    "order": 146,
+    "phase": "P2",
+    "size": "L",
+    "status": "Ready",
+    "depends": [],
+    "row": "Shared headers",
+    "read": [
+     "try/reports/diff_causes/report.md",
+     "include/fields/PLW.txt",
+     "tools/plw_type.py",
+     "tools/gen_struct.py"
+    ],
+    "title": "Per-TU type pass on type-width hotspots (esel 33, exbs 14, sel_1BE5D0 12, bat/dm/pl_2960A0 11)",
+    "description": "2026-11-20 diff-cause report: type-width (load/store width or extension changes: s8/u8/s16/u16 fields, casts) is the primary cause for 212 targets and a tag on 481; memory-access tags 447. It is the main cause in the 21-60 band (111 of 265 classified) and on 60 of the 187 model-eligible targets. Typing a TU's struct fields once lifts every function in that TU without model tokens.",
+    "done_when": "For each hotspot TU in order, field types with evidence (address + xref) land in headers/PLW.txt, drafts are re-scored with diff_causes.py, and the TU's type-width count and best diffs drop (numbers in the note); byte-identical ninja after each TU."
+   },
+   {
+    "id": "R200",
+    "order": 147,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/reports/diff_causes/report.md",
+     "tools/permute_batch.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Overnight CPU permuter on regalloc/reorder near misses (diff <=20)",
+    "description": "2026-11-20 diff-cause report: 24 targets at diff <=20 differ only by register allocation (11) or instruction order (13), the classes the permuter and decl-order mutations fix. Phase 0 gave the permuter 60 s per function.",
+    "done_when": "One bounded overnight CPU run (permute_batch or ladder t3 with a real per-function budget) over those 24 targets, MATCHes integrated via match_queue_integrate, results noted; no model tokens."
    }
   ],
   "completed_ids": [
