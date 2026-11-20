@@ -352,24 +352,6 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R181",
-    "order": 66,
-    "phase": "P4",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py",
-     "tools/match_db.py"
-    ],
-    "title": "Autopilot: route supervisor targets by diff band",
-    "description": "Evidence 2026-11-20 (matching.db): Sonnet/Terra per-attempt match rate 39% at diff 1-5, 20% at 6-20, 13% at 21-60, 0% across 290 attempts at >60; Sonnet 5.5 ~20k tokens per match vs Haiku ~190k. Add band routing to tools/match_supervisor.py target selection: model workers only get targets with 0 < best_diff <= 60 (configurable --max-diff), nearest-to-matching first; targets with no draft go to CPU tiers t0-t2 first and enter the model pool only once they have a scored draft; diff > 60 is never dispatched to a model. Reuse queue fields (best_diff, parked_reason) rather than a new table.",
-    "done_when": "A --dry-run shows selection order and band per target; >60 and no-draft targets are never sent to a model; test_match_supervisor covers the routing; parallel-matching.md documents the flags."
-   },
-   {
     "id": "R182",
     "order": 67,
     "phase": "P5",
@@ -591,6 +573,7 @@
    "R178",
    "R179",
    "R18",
+   "R181",
    "R19",
    "R20",
    "R21",
