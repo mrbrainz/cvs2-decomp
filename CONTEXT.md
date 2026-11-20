@@ -50,7 +50,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/test_recomp_switch_labels.py, tools/find_files.py, tools/test_find_files.py | – | free |
+| Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/test_recomp_switch_labels.py, tools/find_files.py, tools/test_find_files.py | Codex P70 2026-11-20 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg,pcsx2_frames}.py, tools/test_assets.py, tools/test_pcsx2_frames.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
 | Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
 
