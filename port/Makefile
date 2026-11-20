@@ -259,6 +259,20 @@ $(BUILD)/slice_dm: $(SLICE_DM_OBJS) $(BUILD)/native/slice_dm_holes.c $(BUILD)/li
 slicetest: $(BUILD)/slice_dm
 	./$(BUILD)/slice_dm $${PORT_ELF:-../disc/SLUS_202.46}
 
+# P64 title-entry probe: matched demo state machine with explicit external boundaries.
+$(BUILD)/native/title_matched.c: ../src/demo.c tools/fn_source.py Makefile
+	@mkdir -p $(dir $@)
+	$(PY) tools/fn_source.py $@ '#include "m2c.h"\nextern u16 Psw[];\nextern void (*main_demo_jmp__38[])();\nextern void (*demo_wait_jmp__145[])();\nextern s32 CS_ResetStop;\nM2C_UNK TitleLogoDispInit(), sdAllSeOffN(), sdOpenVoiceLoadN(), TitleLogoCamMove(), CreditSd(M2C_UNK);\ns32 CS_SoftResetCheck(M2C_UNK), copyright_disp(void);\nvoid demo_insert_disp(void), demo_credit_disp(void), patch_version_disp(void), draw_AdDemo(void);\n' ../src/demo.c:MainDemo ../src/demo.c:demo_wait ../src/demo.c:demo_wait00 ../src/demo.c:demo_wait01 ../src/demo.c:demo_wait02
+
+$(BUILD)/native/title_matched.o: $(BUILD)/native/title_matched.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/title_slice: $(BUILD)/native/title_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o -o $@
+
+titletest: $(BUILD)/title_slice
+	./$(BUILD)/title_slice
+
 # Matched scheduler only: eleven explicit doubles live in scheduler_contract.c.
 $(BUILD)/native/scheduler_matched.c: ../src/body.c tools/scheduler_source.py
 	@mkdir -p $(dir $@)
