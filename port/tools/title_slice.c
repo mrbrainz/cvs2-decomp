@@ -39,7 +39,11 @@ static unsigned char work_chain_count[10], trans_stack_count[8];
 static unsigned char hitck_state[0x20], player_state[2][0x4cc];
 static struct { unsigned char id, opponent, disp_prio, unused; uint32_t table_offset; } title_players[2];
 static unsigned work_free_count, hitck_free_count;
-static struct { unsigned char data[8]; unsigned char group, slot, active; } title_objects[8];
+static struct { unsigned char data[8]; unsigned char group, slot, active; unsigned char work[0x140]; } title_objects[8];
+static struct { int time; float value[3]; } title_color_keys[8];
+static struct { int time; float value; } title_alpha_keys[8];
+static float title_positions[8][3];
+static unsigned title_sound_requests, frame_camera_calls, frame_work_calls[2], frame_object_calls[8];
 static struct { signed char enabled, index; s32 intensity, color; float density; } title_fog;
 static float cam_w[0x100 / 4];
 static unsigned char font_on;
@@ -153,6 +157,9 @@ static void title_objects_init(void) {
     uint32_t insert_target;
     int i;
     elf_bytes(0x3e3810, data, sizeof data, "dm15_00_data");
+    elf_bytes(0x3e3850, title_positions, sizeof title_positions, "dm15_00_pos");
+    elf_bytes(0x3e38b0, title_alpha_keys, sizeof title_alpha_keys, "dm15_00_maguma01");
+    elf_bytes(0x3e38f0, title_color_keys, sizeof title_color_keys, "dm15_00_maguma00");
     elf_bytes(0x39a594, &insert_target, 4, "Pull_work_jmp[1]");
     if (insert_target != 0x2d82b0 || work_free_count < 8)
         unexpected_boundary("dm15 Pull_work insertion or pool");
@@ -162,6 +169,15 @@ static void title_objects_init(void) {
         title_objects[i].slot = (unsigned char)work_chain_count[title_objects[i].group]++;
         title_objects[i].active = 1;
         memcpy(title_objects[i].data, data + i * 8, 8);
+        title_objects[i].work[2] = 0;
+        title_objects[i].work[3] = title_objects[i].group;
+        title_objects[i].work[0x20] = data[i * 8 + 1];
+        title_objects[i].work[0x21] = data[i * 8 + 2];
+        title_objects[i].work[0x22] = data[i * 8];
+        title_objects[i].work[0x23] = data[i * 8 + 3];
+        title_objects[i].work[1] = data[i * 8 + 4];
+        { int16_t id = (signed char)data[i * 8]; memcpy(title_objects[i].work + 0x88, &id, 2); }
+        { int v = data[i * 8 + 7]; memcpy(title_objects[i].work + 0x98, &v, 4); }
         work_free_count--;
     }
 }
@@ -254,10 +270,118 @@ void screen_fade_set(s32 color, s32 frames, s32 mode) {
 void demo_insert_disp(void) { overlay_calls++; }
 void demo_credit_disp(void) { overlay_calls++; }
 void patch_version_disp(void) { overlay_calls++; }
-s32 TitleLogoCamMove(void) { camera_moves++; return 0; }
+static uint32_t work_u32(const unsigned char *w, int off) {
+    uint32_t v; memcpy(&v, w + off, 4); return v;
+}
+static void work_put_u32(unsigned char *w, int off, uint32_t v) { memcpy(w + off, &v, 4); }
+static float work_float(const unsigned char *w, int off) {
+    float v; memcpy(&v, w + off, 4); return v;
+}
+static void work_put_float(unsigned char *w, int off, float v) { memcpy(w + off, &v, 4); }
+static int16_t work_s16(const unsigned char *w, int off) {
+    int16_t v; memcpy(&v, w + off, 2); return v;
+}
+static void work_put_s16(unsigned char *w, int off, int16_t v) { memcpy(w + off, &v, 2); }
+static float key_lerp(float before, float after, int t, int start, int end) {
+    if (end <= start) unexpected_boundary("dm15 animation key span");
+    return before + (float)(t - start) * ((after - before) / (float)(end - start));
+}
+static void title_object_move(int index) {
+    unsigned char *w = title_objects[index].work;
+    int type = w[0x20], phase = w[4], i;
+    float angle;
+    if (!title_objects[index].active || type > 7 || Sys->unk_000[0x2f])
+        unexpected_boundary("dm15_00_00 object or title mode");
+    frame_object_calls[index]++;
+    if (phase == 0) {
+        for (i = 0; i < 3; i++) work_put_float(w, 0x30 + 4 * i, title_positions[type][i]);
+        work_put_u32(w, 0x28, work_u32(w, 0x28) | 1);
+        if (work_u32(w, 0x98)) {
+            for (i = 0; i < 3; i++) work_put_float(w, 0x30 + 4 * i, work_float(w, 0x30 + 4 * i) * 10.0f);
+            for (i = 0; i < 3; i++) work_put_float(w, 0x48 + 4 * i, 10.0f);
+            work_put_float(w, 0x80, 360.0f);
+            work_put_u32(w, 0x28, work_u32(w, 0x28) | 0x14);
+        }
+        if (type == 1) {
+            for (i = 0; i < 3; i++) work_put_float(w, 0x64 + 4 * i, title_color_keys[0].value[i]);
+            work_put_u32(w, 0x28, work_u32(w, 0x28) | 0x4401);
+            work_put_float(w, 0x100, 0.0f);
+            work_put_u32(w, 0x104, 0);
+            title_sound_requests += 2; /* CpSnd_sl_vo_Req(4,8,0), then (1,8,0) */
+        } else if (type == 2) {
+            work_put_float(w, 0x60, title_alpha_keys[0].value);
+            work_put_u32(w, 0x28, work_u32(w, 0x28) | 0x20);
+        } else if (type == 6 || type == 7) {
+            w[0x26] = w[0x27] = 1;
+            for (i = 0; i < 3; i++) work_put_float(w, 0x64 + 4 * i, 0.99f);
+            work_put_u32(w, 0x28, work_u32(w, 0x28) | 0x440);
+            if (type == 6) work_put_s16(w, 0x1c, 0x30);
+        }
+        w[4] = w[2] = 1;
+        return;
+    }
+    if (phase != 1) unexpected_boundary("dm15_00_00 phase");
+    if (type == 1 || type == 2) {
+        int16_t t = work_s16(w, 0x1c) + 1;
+        int stage = (signed char)w[7];
+        if (stage < 0 || stage >= 7) unexpected_boundary("dm15 animation stage");
+        work_put_s16(w, 0x1c, t);
+        if (t >= title_color_keys[stage].time) {
+            stage++;
+            if (title_color_keys[stage].time == 9999) { stage = 1; t = 1; work_put_s16(w, 0x1c, t); }
+            w[7] = (unsigned char)stage;
+        }
+        if (stage == 0) unexpected_boundary("dm15 animation initial key");
+        if (type == 1) {
+            for (i = 0; i < 3; i++)
+                work_put_float(w, 0x64 + 4 * i,
+                    key_lerp(title_color_keys[stage - 1].value[i], title_color_keys[stage].value[i],
+                             t, title_color_keys[stage - 1].time, title_color_keys[stage].time));
+            { float cycle = work_float(w, 0x100) + 0.001953125f;
+              if (cycle >= 1.0f) cycle -= 1.0f;
+              work_put_float(w, 0x100, cycle); }
+        } else {
+            work_put_float(w, 0x60,
+                key_lerp(title_alpha_keys[stage - 1].value, title_alpha_keys[stage].value,
+                         t, title_alpha_keys[stage - 1].time, title_alpha_keys[stage].time));
+        }
+    } else if (type == 6) {
+        int16_t timer = work_s16(w, 0x1c) - 1;
+        float value = work_float(w, 0x64);
+        if (w[5] == 0) {
+            if (timer <= 0) { timer = 0x30; w[5] = 1; value = 0.0f; }
+            else value -= 0.020833334f;
+        } else if (w[5] == 1) {
+            if (timer <= 0) { timer = 0x30; w[5] = 0; value = 0.99f; }
+            else value += 0.020833334f;
+        } else unexpected_boundary("dm15 type6 phase");
+        work_put_s16(w, 0x1c, timer);
+        for (i = 0; i < 3; i++) work_put_float(w, 0x64 + 4 * i, value);
+    }
+    if (work_u32(w, 0x98)) {
+        angle = work_float(w, 0x80) - 0.6f;
+        if (angle <= 360.0f) angle += 360.0f;
+        work_put_float(w, 0x80, angle);
+    }
+}
+s32 TitleLogoCamMove(void) {
+    cam_w[6] += 0.6f;
+    if (cam_w[6] >= 360.0f) cam_w[6] -= 360.0f;
+    cam_w[1] = (860.0f + 250.0f * cosf((cam_w[6] * 3.1415927f) / 180.0f)) * 10.0f;
+    camera_moves++;
+    frame_camera_calls++;
+    return 0;
+}
 void Work_move(s32 chain) {
+    int i, visited = 0;
     if (chain != 0 && chain != 1) unexpected_boundary("Work_move chain");
+    frame_work_calls[chain]++;
     work_moves++;
+    for (i = 0; i < 8; i++) if (title_objects[i].group == chain) {
+        title_object_move(i);
+        visited++;
+    }
+    if (visited != work_chain_count[chain]) unexpected_boundary("Work_move chain count");
 }
 void draw_AdDemo(void) {}
 void GameTransSet(s32 *fn) {
@@ -395,21 +519,40 @@ static uint64_t run(const TitleFixture *fixture) {
     memset(title_players, 0, sizeof title_players);
     memset(&title_fog, 0, sizeof title_fog);
     memset(cam_w, 0, sizeof cam_w);
+    title_sound_requests = 0;
     bg_type = bg_color = font_on = 0;
     work_free_count = 192; /* pre_title_701.ram, guest Work_free_ctr 0x3F2548 */
     hitck_free_count = 0;
     resource_hash = 0;
     for (frame = 0; frame < 60; frame++) {
+        int i;
+        frame_camera_calls = 0;
+        memset(frame_work_calls, 0, sizeof frame_work_calls);
+        memset(frame_object_calls, 0, sizeof frame_object_calls);
         /* Scripted input: no buttons held for the 60 title flips. */
         MainDemo();
+        if (frame == 0) {
+            if (cam_w[1] != 11100.0f || frame_camera_calls || frame_work_calls[0] || frame_work_calls[1])
+                unexpected_boundary("title initialization flip");
+            printf("title_slice: frame %02d: TitleLogoDispInit, screen_fade_set; work chains 0/1 ready\n", frame);
+        } else {
+            if (frame_camera_calls != 1 || frame_work_calls[0] != 1 || frame_work_calls[1] != 1)
+                unexpected_boundary("per-frame camera/work calls");
+            for (i = 0; i < 8; i++) if (frame_object_calls[i] != 1)
+                unexpected_boundary("per-frame dm15 object calls");
+            printf("title_slice: frame %02d: TitleLogoCamMove, Work_move(0):5 dm15_00_00, Work_move(1):3 dm15_00_00; cam=(%.3f,%.3f)\n",
+                   frame, cam_w[6], cam_w[1]);
+        }
         h = hash_state(h, &SystemWork, sizeof SystemWork);
         h = hash_state(h, &draws, sizeof draws);
+        h = hash_state(h, cam_w, sizeof cam_w);
+        for (i = 0; i < 8; i++) h = hash_state(h, title_objects[i].work, sizeof title_objects[i].work);
         if (fixture) h = hash_state(h, Psw, sizeof Psw);
     }
     if (Sys->unk_000[1] != 5 || Sys->unk_000[2] != 1 ||
         logo_init != 1 || fade_calls != 1 || sound_calls != 3 ||
         camera_moves != 59 || work_moves != 118 || draws != 59 ||
-        copyright_calls != 59 || overlay_calls != 180 || random_calls != 60) {
+        copyright_calls != 59 || overlay_calls != 180 || random_calls != 60 || title_sound_requests != 2) {
         fprintf(stderr, "title_slice: boundary/state mismatch: state=%d,%d logo=%u camera=%u work=%u draws=%u\n",
                 Sys->unk_000[1], Sys->unk_000[2], logo_init, camera_moves, work_moves, draws);
         exit(2);
@@ -419,7 +562,13 @@ static uint64_t run(const TitleFixture *fixture) {
         work_free_count != 184 || hitck_free_count != 32 ||
         work_chain_count[0] + work_chain_count[1] != 8 ||
         title_players[0].opponent != 1 || title_players[1].opponent != 0 ||
-        title_players[1].disp_prio != 8 || cam_w[1] != 11100.0f)
+        title_players[1].disp_prio != 8 ||
+        fabsf(cam_w[6] - 35.4f) > 0.001f ||
+        work_s16(title_objects[0].work, 0x1c) != 58 ||
+        work_s16(title_objects[2].work, 0x1c) != 58 ||
+        title_objects[6].work[5] != 1 ||
+        work_s16(title_objects[6].work, 0x1c) != 38 ||
+        work_float(title_objects[0].work, 0x68) >= 1.0f)
         unexpected_boundary("initializer state");
     resource_hash = hash_state(resource_hash, screen_work, sizeof screen_work);
     resource_hash = hash_state(resource_hash, &bg_type, sizeof bg_type);
@@ -436,9 +585,9 @@ static uint64_t run(const TitleFixture *fixture) {
     resource_hash = hash_state(resource_hash, &title_fog, sizeof title_fog);
     resource_hash = hash_state(resource_hash, cam_w, sizeof cam_w);
     resource_hash = hash_state(resource_hash, &font_on, sizeof font_on);
-    printf("title_slice: initialized resource hash %016" PRIx64 "\n", resource_hash);
-    printf("title_slice: remaining boundaries: fade=%u sound=%u camera=%u work=%u draw=%u copyright=%u overlay=%u random=%u\n",
-           fade_calls, sound_calls, camera_moves, work_moves, draws,
+    printf("title_slice: final native state hash %016" PRIx64 "\n", resource_hash);
+    printf("title_slice: remaining boundaries: fade=%u sound=%u title_sound=%u draw=%u copyright=%u overlay=%u random=%u\n",
+           fade_calls, sound_calls, title_sound_requests, draws,
            copyright_calls, overlay_calls, random_calls);
     port_free_pmd(&title_model);
     port_release_ptx(title_handles, 12);
@@ -458,7 +607,7 @@ int main(int argc, char **argv) {
     first = run(entry);
     { uint64_t first_resources = resource_hash;
       second = run(entry);
-      if (first_resources != resource_hash) { fputs("title_slice: nondeterministic resource hash\n", stderr); return 2; }
+      if (first_resources != resource_hash) { fputs("title_slice: nondeterministic native state hash\n", stderr); return 2; }
     }
     if (first != second) { fputs("title_slice: nondeterministic state hash\n", stderr); return 2; }
     printf("title_slice: 60 matched title updates, state hash %016" PRIx64
