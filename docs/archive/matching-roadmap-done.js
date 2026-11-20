@@ -3474,5 +3474,23 @@
   "description": "1,118 remaining game functions (57.7%) have `best_diff >= 31` and 113 have `best_diff = None` (`81 compile`, `23 m2c`, `9 none`) because their `try/am/<fn>.c` drafts were generated before thousands of functions, `static` helpers, K&R/prototype signatures and typed data tables were matched in `src/*.c`. (1) Update `automatch.py` context generation and `call_clobbers.py` to harvest all current function definitions, `static` callees, and typed `struct`/table `extern` declarations from `src/<tu>.c` and across `src/*.c`. (2) Survey the top unmapped `M2C_FIELD(wk, ..., 0x...)` offsets across the 1,118 `diff 31+` drafts and promote verified offsets/types into `include/fields/PLW.txt` (`tools/gen_struct.py`). (3) Re-run `t0` (`automatch.py` + `tucmp.py` scoring) in parallel across the 113 `no-compile` and 1,118 `diff 31+` game functions, updating `try/am/<fn>.c` and `matching.db` whenever `best_diff` improves (which automatically triggers `R174` tier invalidation for downstream `t1..t4`).",
   "done_when": "automatch.py harvests live per-TU declarations and refreshed call_clobbers; all 1,231 diff>=31 and no-compile game targets are re-tried on CPU; improved drafts and new 0-diff matches are promoted into matching.db and batch-integrated.",
   "note": "2026-11-09 (Gemini): automatch.prototypes(tu) harvests live per-TU declarations and static helpers; call_clobbers refreshed; surveyed top M2C_FIELD offsets; parallel sweep across 1,226 diff 31+/no-compile targets improved 34 drafts in matching.db; build byte-identical and coverage OK."
+ },
+ {
+  "id": "R201",
+  "order": 148,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/tu_repair/report.md",
+   "tools/match_tu_repair.py",
+   "tools/automatch.py"
+  ],
+  "title": "Drafts blocked by TU callers or TU declaration order (99 targets; incl. isolated MATCH pl29/pl29_sp4_key_ck2)",
+  "description": "2026-11-20 R197 repair pass: 99 drafts still fail in TU context because code outside the draft disagrees with it: TU callers pass another argument count or types than the draft signature (e.g. body/edit_player_set called with 1 arg, draft takes 2; pl29/pl29_sp4_key_ck2 has an isolated diff 0 but TU calls it with no argument), or the TU declares a symbol after the slot with a type defined there (esel_fad_tbl, PalWork). The fix is in src (caller arguments or casts, declaration order) or in the integration splice (automatch._apply_one caller casting); match_tu_repair records each needed change under 'Needs a src change'. Hotspots: esel 12, cs_2DACE0 8, pet1e 5.",
+  "done_when": "Each listed target either gets the src/caller change (or a splice rule that applies it at integration) and is re-scored in TU context, or is noted as needing a different draft signature; pl29/pl29_sp4_key_ck2 integrated if its TU-context diff is 0; byte-identical ninja; INCLUDE_ASM before/after in the note.",
+  "note": "2026-11-20: no src edits; two marker-driven rules in the integration splice (automatch._apply_one), added to drafts by match_tu_repair: `/* splice: unprototyped */` declares `ret fn();` in the TU so existing callers compile unchanged (refused for narrow/float parameters, draft or old TU prototype), used by 51 drafts; `/* splice: hoist X */` moves the TU typedef + declaration of X above the slot (esel_fad_tbl, PalWork, scroll_work: all 14 order cases compile). Tests: test_automatch 76 OK, test_match_tu_repair 20 OK. Drafts compiling in TU 198 -> 263 of 389; diff_causes compile 183 -> 118 (call-signature 55 -> 21, implicit-conversion 41 -> 26, redeclared 36 -> 20). pl29/pl29_sp4_key_ck2 TU-context MATCH integrated (e2746535, byte-identical). Bands: model-eligible 160 -> 166, tu-compile 119 -> 79. 1,308 -> 1,307 game INCLUDE_ASM. 34 drafts still need a different draft signature: R202."
  }
 ];
