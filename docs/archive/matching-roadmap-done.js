@@ -1311,6 +1311,24 @@
   "done_when": "Supervisor refuses a 4th attempt in a visit and a 4th visit without improvement or retry reason; parked targets carry reason + fingerprint; prior hypotheses appear in the next prompt; tests cover each rule."
  },
  {
+  "id": "R183",
+  "order": 68,
+  "phase": "P5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py"
+  ],
+  "title": "Autopilot: global stop conditions (yield, pool, weekly usage)",
+  "description": "Add stop conditions to the supervisor alongside the existing STOP file, --until and 5-hour --usage-cmd limits: (1) rolling yield, e.g. no MATCH in the last 40 model attempts (configurable); (2) pool exhausted, no eligible unparked target in any band; (3) weekly usage percentage from --usage-cmd with soft/hard thresholds matching the 5-hour ones. Each stop drains in-flight workers, integrates, and records a distinct stop_reason in runs.",
+  "note": "2026-11-20 Done (cc7c0191): --yield-window counts model visits (default 15 ≈ 45 scored runs) rather than raw attempts, since R182 caps a visit at 3 runs; pool-exhausted reason when the band is empty; weekly usage via a separate --weekly-cmd/--weekly-stop (one threshold, like the supervisor's five-hour gate; daemon-style soft/hard split not added); stop codes in summary.json and a matching.db runs row via matching.py record-run.",
+  "done_when": "Each condition is triggered in a test and ends the run with its own stop_reason; a bad usage reading stops the run; docs list the thresholds."
+ },
+ {
   "id": "R70",
   "order": 69,
   "phase": "P2",

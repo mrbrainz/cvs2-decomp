@@ -352,23 +352,6 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R183",
-    "order": 68,
-    "phase": "P5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py"
-    ],
-    "title": "Autopilot: global stop conditions (yield, pool, weekly usage)",
-    "description": "Add stop conditions to the supervisor alongside the existing STOP file, --until and 5-hour --usage-cmd limits: (1) rolling yield, e.g. no MATCH in the last 40 model attempts (configurable); (2) pool exhausted, no eligible unparked target in any band; (3) weekly usage percentage from --usage-cmd with soft/hard thresholds matching the 5-hour ones. Each stop drains in-flight workers, integrates, and records a distinct stop_reason in runs.",
-    "done_when": "Each condition is triggered in a test and ends the run with its own stop_reason; a bad usage reading stops the run; docs list the thresholds."
-   },
-   {
     "id": "R184",
     "order": 69,
     "phase": "P2",
@@ -556,6 +539,7 @@
    "R18",
    "R181",
    "R182",
+   "R183",
    "R19",
    "R20",
    "R21",
