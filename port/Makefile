@@ -273,6 +273,9 @@ $(BUILD)/title_slice: $(BUILD)/native/title_matched.o tools/title_slice.c $(NATI
 titletest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice
 
+titlefixturetest: $(BUILD)/title_slice
+	./$(BUILD)/title_slice "$${PORT_TITLE_ENTRY:?set PORT_TITLE_ENTRY to the ignored P70 capture path}"
+
 # Matched scheduler only: eleven explicit doubles live in scheduler_contract.c.
 $(BUILD)/native/scheduler_matched.c: ../src/body.c tools/scheduler_source.py
 	@mkdir -p $(dir $@)

@@ -515,6 +515,27 @@
   "note": "2026-11-20 DONE: the O1 probe wraps guest demo_wait00 0x2D64B0 and captures Sys and Psw before its first write. With pad script 150:4000:4,700:0008:6 and original ELF SHA-256 46ab088e..., three runs captured at flip 701 with Sys pointer 0x49D370, Sys hash a54133cfa98e6e4d and Psw hash d4657e379f640e15. All snapshots were byte-identical (SHA-256 c0f88aeb...). Capture format, addresses and reproduction command are in port/recomp/README.md; raw bytes remain ignored under try/scratch/p70/. Build and repeat run passed."
  },
  {
+  "id": "P76",
+  "order": 10.15,
+  "phase": "Q5",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P70"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/title_slice.c",
+   "docs/archive/port-backlog-done.js P70",
+   "port/tools/host_headers.py"
+  ],
+  "title": "Import title state into host fixture",
+  "description": "Teach the native title probe to load the locally captured guest fields and scripted idle input with explicit guest-to-host layout and pointer conversion. Do not commit raw disc-derived fixture bytes.",
+  "done_when": "The native probe reads the local capture, lists every converted field, and reproduces 60 title-state transitions with equal hashes on two runs; missing or malformed fixture data fails visibly.",
+  "origin": "2026-11-20 split from P64",
+  "note": "2026-11-20 DONE: title_slice now validates the local P70 capture format, guest addresses, sizes and FNV hashes, then imports only the title-path Sys fields and Psw[2]/[12] with explicit little-endian conversion. PORT_TITLE_ENTRY=../try/scratch/p70/title_a.txt make -C port titlefixturetest ran 60 matched title updates twice with state hash 56516c526d5a299e; title_b produced the same hash. Synthetic titletest retained its prior 773d5b0292dba29e hash. Corrupt and missing captures both exited 2 with clear errors. Raw guest bytes remain ignored in try/scratch/p70/."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
