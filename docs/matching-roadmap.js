@@ -350,84 +350,6 @@
     "title": "Target grid: stop showing a stale queue owner as the current worker",
     "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
-   },
-   {
-    "id": "R185",
-    "order": 70,
-    "phase": "P6",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py",
-     "tools/match_queue_integrate.py"
-    ],
-    "title": "Autopilot: batched integration between waves",
-    "description": "Replace per-target serial integration in the supervisor with tools/match_queue_integrate.py integrate-batch once at least --min-batch (default 4) MATCHes are waiting, and always at drain/stop, so one ~48 s ninja covers several matches. Bisect only on gate failure, as integrate-batch already does; commit the accepted TUs in one path-limited commit with the INCLUDE_ASM before/after message.",
-    "done_when": "A run with several MATCHes produces one ninja + coverage --check per batch; a failing candidate is bisected out and the rest commit; test covers min-batch and drain flush."
-   },
-   {
-    "id": "R186",
-    "order": 71,
-    "phase": "P5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py",
-     "tools/match_queue_integrate.py",
-     "config/symbol_addrs.txt"
-    ],
-    "title": "Autopilot: deterministic draft quality gate before integration",
-    "description": "A byte match can be reached with code we should not accept. Before staging, reject drafts that use asm()/__asm__, declare externs whose names are not in config/symbol_addrs.txt or existing headers, add #pragma lines outside an allowlist (divbyzerocheck etc.), or change anything outside the target function body. No model review: rules only, with the rejection reason stored on the target.",
-    "done_when": "Each rule rejects a crafted draft in a test; existing integrated matches pass the gate unchanged; rejection reasons appear in matching.py status."
-   },
-   {
-    "id": "R187",
-    "order": 72,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R183",
-     "R185"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py",
-     "CONTEXT.md"
-    ],
-    "title": "Autopilot: unattended run wrapper (caffeinate, restart, row hold)",
-    "description": "Add a tools/ entry point that runs the supervisor under caffeinate with --rounds 0, claims the Matching / automatch row for the run and releases it on exit, restarts the supervisor after a crash (bounded restarts, launchd or a loop), recovers only claims left by its own dead workers, commits locally and never pushes. Default 4-6 workers sized to CPU cores (MWCC/wibo and ninja compete).",
-    "done_when": "A killed supervisor is restarted and resumes without stealing claims; the row is claimed and released around the run; nothing is pushed; documented in parallel-matching.md with a test for the restart bound."
-   },
-   {
-    "id": "R188",
-    "order": 73,
-    "phase": "P5",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [
-     "R182",
-     "R183"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py"
-    ],
-    "title": "Autopilot: end-of-run digest",
-    "description": "Write one short digest per run (summary.json plus a few-line markdown under the run's log dir): matches and integrated commits, game INCLUDE_ASM before/after, tokens per match by diff band, cache hit rate, parked targets with reasons, stop_reason. This is the only output a coordinator reads after an unattended run.",
-    "done_when": "Digest is produced on every stop path, including crash-restart; fields are covered by a test; the dashboard or a single command prints it."
    }
   ],
   "completed_ids": [
@@ -524,6 +446,10 @@
    "R182",
    "R183",
    "R184",
+   "R185",
+   "R186",
+   "R187",
+   "R188",
    "R19",
    "R20",
    "R21",
