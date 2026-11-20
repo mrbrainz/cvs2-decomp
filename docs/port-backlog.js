@@ -79,7 +79,7 @@
     "order": 10,
     "phase": "Q5",
     "size": "L",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [
      "P09",
      "P23",
@@ -95,7 +95,8 @@
     "title": "Native title-loop vertical slice",
     "description": "Start host-compiled game C from a documented title-entry state and advance the real title update path for 60 flips. Use existing host shims and PortHalGpu for rendering. Inventory reached asm holes and unimplemented middleware boundaries, promote the required game/shim behavior, and fail visibly on any remaining unexpected call. Execute game functions for every frame; use GS captures as references.",
     "done_when": "A native executable advances 60 title flips under scripted input, produces title frames through the CPU and HAL paths, and yields stable frame hashes on two runs. Record the entry-state fixture, reached real game functions, any allowed boundary stubs, and differences from the recomp frame at the same game state.",
-    "origin": "User 2026-11-20: continue desktop porting while P27 VM determinism work is paused"
+    "origin": "User 2026-11-20: continue desktop porting while P27 VM determinism work is paused",
+    "note": "2026-11-20 STARTED: make -C port titletest extracts and runs matched MainDemo/demo_wait00/01 for 60 idle-input title flips from Sys 1,5,0, Sys+0x30=0x40. Two runs hash the same state (773d5b0292dba29e). Reached boundaries: logo init 1, fade 1, sound 3, camera 59, Work_move 118, draw callback 59, copyright 59, overlays 180, Rnd 60. Title logo, camera, draw, work and middleware behavior are explicit doubles; no pixel frames, HAL path, or recomp frame comparison yet. Promote those boundaries and replace the hand-set entry state with a reference fixture to satisfy done_when."
    },
    {
     "id": "P27",
