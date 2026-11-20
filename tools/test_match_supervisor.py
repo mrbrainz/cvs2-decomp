@@ -62,6 +62,11 @@ elif a[0] == 'run':
         v.setdefault('history', []).append({'event': 'run', 'manifest': m})
     v.update(status='submitted' if result != 'compile' else 'blocked', result=result, manifest=m)
     print(json.dumps({'manifest': m}))
+elif a[0] == 'best-draft':  # R191: retained DB draft, durable unlike temp manifests
+    text = t[a[1]].get('best_draft_text')
+    if not text: sys.exit('STOP: no stored best draft for ' + a[1])
+    out = a[a.index('--out') + 1]; os.makedirs(os.path.dirname(out), exist_ok=True); open(out, 'w').write(text)
+    print(json.dumps({'target': a[1], 'path': out}))
 elif a[0] == 'record-run':
     s.setdefault('run_records', []).append({'run': a[1], 'status': a[a.index('--status') + 1],
                                             'stop': a[a.index('--stop-reason') + 1]})
@@ -712,6 +717,19 @@ class Test(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(len(s.processes), 1)
         self.assertEqual(q['recovered'], ['tu/f0'])
+
+    def test_preflight_rescores_stored_best_draft_when_manifests_are_gone(self):
+        # R191: no usable run manifest in history (temp folders cleaned), but matching.db keeps the
+        # best draft. Preflight must re-score that draft, not a fresh m2c baseline, and hand it on.
+        self.queue(1)
+        q0 = json.loads(self.q.read_text()); q0['tasks']['tu/f0']['best_draft_text'] = 'diff=2'
+        self.q.write_text(json.dumps(q0))
+        rc, s, q = self.sup(f'{PY} -c "print(\'RESULT tu/f0 diff=2 tried nothing\')"', '--preflight', '--workers', '1')
+        self.assertEqual(rc, 0)
+        self.assertEqual(q['runs'], ['diff=2'])
+        self.assertNotIn('baselines', q)
+        assignments = json.loads(next(s.logdir.glob('r*-w*/assignments.json')).read_text())
+        self.assertTrue(assignments[0]['best_draft'].endswith('stored_best.c'))
 
     def test_missing_worker_executable_releases_claims_and_stops(self):
         self.queue(3)

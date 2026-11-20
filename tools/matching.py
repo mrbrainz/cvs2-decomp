@@ -1064,6 +1064,26 @@ def cmd_visit(q, a):
                                   a.cost, a.max_visits, a.cache_read)))
 
 
+def cmd_best_draft(q, a):
+    """R191: write the target's retained best draft (matching.db best_draft_text) to --out.
+    Run manifests live in temp folders that get cleaned up; the DB copy is the durable one."""
+    import match_db
+    db = match_db.db_path(q.path)
+    con = match_db.connect(db, readonly=True) if db.is_file() else None
+    try:
+        row = con.execute('SELECT best_diff, best_draft_text FROM targets WHERE target=?',
+                          (a.target,)).fetchone() if con else None
+    finally:
+        if con:
+            con.close()
+    if not row or not row[1]:
+        sys.exit('STOP: no stored best draft for ' + a.target)
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(row[1])
+    print(json.dumps({'target': a.target, 'best_diff': row[0], 'path': str(out.resolve())}))
+
+
 def cmd_bands(q, a):
     plan = band_plan(q, a.max_diff, a.limit)
     if a.json:
@@ -1236,6 +1256,7 @@ COMMANDS = {
     'query': cmd_query,
     'claim': cmd_claim,
     'bands': cmd_bands,
+    'best-draft': cmd_best_draft,
     'visit': cmd_visit,
     'record-run': cmd_record_run,
     'phase': cmd_phase,
@@ -1287,6 +1308,8 @@ def main():
     p.add_argument('--model'); p.add_argument('--tokens-in', type=int); p.add_argument('--tokens-out', type=int)
     p.add_argument('--cost', type=float); p.add_argument('--max-visits', type=int)
     p.add_argument('--cache-read', type=int, help='R184: cache-read input tokens (share of the worker)')
+    p = sub.add_parser('best-draft', help='R191: write the retained best draft from matching.db to --out (read-only)')
+    p.add_argument('target'); p.add_argument('--out', required=True)
     p = sub.add_parser('bands', help='R181: model-band counts and claim order for available targets (read-only)')
     p.add_argument('--max-diff', type=int, default=60); p.add_argument('--limit', type=int, default=20)
     p.add_argument('--json', action='store_true')
