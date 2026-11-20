@@ -196,7 +196,27 @@ void draw_reverse_screen(void) {
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_shd);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_fade_screen);
+void draw_fade_screen(s32 arg0);
+void draw_fade_screen(s32 arg0) {
+    struct {
+        f32 x0, y0, z0, w0;
+        f32 x1, y1, z1, w1;
+        s32 color;
+    } r;
+    f32 z;
+
+    z = calc_2d_zpos(-0.1f);
+    r.x0 = 0;
+    r.x1 = 640.0f;
+    r.y0 = 0;
+    r.y1 = 448.0f;
+    r.z1 = z;
+    r.z0 = z;
+    r.w1 = 1.0f;
+    r.w0 = 1.0f;
+    r.color = arg0;
+    flps0D00((s32 *)&r);
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_sprite_sub);
 
@@ -206,7 +226,29 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_board_sub2);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpSprPut);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpBeta);
+void cpBeta(void *arg0);
+void cpBeta(void *arg0) {
+    struct {
+        f32 x0, y0, z0, w0;
+        f32 x1, y1, z1, w1;
+        s32 color;
+    } r;
+    f32 z;
+
+    z = calc_2d_zpos(-M2C_FIELD(arg0, f32 *, 8));
+    r.x0 = M2C_FIELD(arg0, f32 *, 0);
+    r.x1 = M2C_FIELD(arg0, f32 *, 0x18);
+    r.y0 = M2C_FIELD(arg0, f32 *, 4);
+    r.y1 = M2C_FIELD(arg0, f32 *, 0x1C);
+    r.y0 -= 16.0f;
+    r.y1 -= 16.0f;
+    r.z1 = z;
+    r.z0 = z;
+    r.w1 = 1.0f;
+    r.w0 = 1.0f;
+    r.color = M2C_FIELD(arg0, s32 *, 0x14);
+    flps0D00((s32 *)&r);
+}
 
 static f32 calc_2d_zpos(f32 arg0) {
     M16 m;
