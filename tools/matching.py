@@ -733,6 +733,13 @@ def integrate_batch(q, a):
                 original = originals.setdefault(tu, path.read_text())
                 if not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', original):
                     raise ValueError('target is no longer unmatched')
+                import draft_gate  # R186: rules before the re-score; the reason stays on the task
+                reasons = draft_gate.check(target, draft.read_text(errors='replace'), original, ROOT)
+                if reasons:
+                    with q.state() as s:
+                        s['tasks'][target]['gate_rejected'] = dict(reasons=reasons, time=now(),
+                                                                   draft_sha256=s['tasks'][target].get('draft_sha256'))
+                    raise ValueError('quality gate: ' + '; '.join(reasons))
                 if re.search(r'^[ \t]+static\s+(?!const\b)[^=;(]*;', draft.read_text(), re.M):
                     # Uninitialized function-local static: lands in .sbss/.bss, which asm data
                     # already owns (e.g. dtx cnt.15) -> "defined in discarded section" at link.

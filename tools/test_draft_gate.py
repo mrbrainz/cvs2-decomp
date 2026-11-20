@@ -1,0 +1,81 @@
+"""R186: draft_gate rules (no compiler, no disc data)."""
+import tempfile
+from pathlib import Path
+import unittest
+
+import draft_gate as g
+
+TU = '''#include "common.h"
+typedef struct { f32 x, y, z; } V3f;
+struct Known { s32 a; };
+INCLUDE_ASM("asm/nonmatchings/tu", f);
+s32 helper_in_tu(s32 x) { return x; }
+'''
+
+
+class Rules(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        (root / 'config').mkdir(); (root / 'include').mkdir(); (root / 'src').mkdir()
+        (root / 'config/symbol_addrs.txt').write_text('known_sym = 0x00100000; // size:0x4\n')
+        (root / 'include/common.h').write_text('typedef int s32;\ntypedef float f32;\nextern s32 hdr_sym;\n')
+        (root / 'src/tu.c').write_text(TU)
+        self.root = root
+        g.known_symbols.cache_clear(); g.header_types.cache_clear()
+
+    def check(self, draft, tu=TU):
+        return g.check('tu/f', draft, tu, self.root)
+
+    def kinds(self, draft, tu=TU):
+        return sorted({r.split(':')[0] for r in self.check(draft, tu)})
+
+    def test_clean_draft_passes(self):
+        draft = ('extern s32 known_sym;\nextern s32 hdr_sym;\nextern s32 helper_in_tu(s32);\n'
+                 'void f(void) {\n#pragma divbyzerocheck on\n    known_sym = helper_in_tu(hdr_sym) / 3;\n'
+                 '    /* asm("nop") in a comment is fine */\n}\n')
+        self.assertEqual(self.check(draft), [])
+
+    def test_each_rule(self):
+        self.assertEqual(self.kinds('void f(void) { asm("nop"); }'), ['asm'])
+        self.assertEqual(self.kinds('void f(void) { __asm__ volatile ("sync"); }'), ['asm'])
+        self.assertEqual(self.kinds('#pragma optimization_level 0\nvoid f(void) {}'), ['pragma'])
+        self.assertEqual(self.kinds('extern s32 invented_name;\nvoid f(void) {}'), ['extern'])
+        self.assertEqual(self.kinds('static void g2(void) {}\nvoid f(void) { g2(); }'), ['other-fn'])
+        self.assertEqual(self.kinds('void g2(void) {}'), ['no-fn', 'other-fn'])
+        self.assertEqual(self.kinds('s32 counter = 3;\nvoid f(void) {}'), ['data'])
+        self.assertEqual(self.kinds('s32 table[4];\nvoid f(void) {}'), ['data'])
+        self.assertEqual(self.kinds('typedef struct { f32 x, y, z; } V3f;\nvoid f(void) {}'), ['duplicate'])
+        self.assertEqual(self.kinds('struct Known { s32 a; };\nvoid f(void) {}'), ['duplicate'])
+        self.assertEqual(self.kinds('typedef int s32;\nvoid f(void) {}'), ['duplicate'])  # header typedef
+
+    def test_new_local_type_and_prototypes_pass(self):
+        draft = ('typedef struct { f32 a, b; } V2f_new;\nstruct Tag;\nvoid other(s32);\n'
+                 'static s32 (*fp)(s32);\nvoid f(void) { V2f_new v; v.a = 0; }\n')
+        self.assertEqual(self.kinds(draft), ['data'])  # fp is an object definition
+        self.assertEqual(self.check(draft.replace('static s32 (*fp)(s32);\n', '')), [])
+
+    def test_duplicate_rule_needs_tu(self):
+        self.assertEqual(g.check('tu/f', 'typedef struct { f32 x, y, z; } V3f;\nvoid f(void) {}', None, self.root), [])
+
+    def test_asm_label_counts_as_known_extern(self):
+        (self.root / 'asm/data').mkdir(parents=True)
+        (self.root / 'asm/data/x.s').write_text('dlabel D_00552741\n.byte 0\n')
+        g.known_symbols.cache_clear()
+        self.assertEqual(self.check('extern u8 D_00552741[];\nvoid f(void) {}'), [])
+
+    def test_cli_exit_codes(self):
+        bad = self.root / 'bad.c'; bad.write_text('void f(void) { asm("nop"); }')
+        good = self.root / 'good.c'; good.write_text('void f(void) {}')
+        old = g.ROOT
+        g.ROOT = self.root
+        try:
+            self.assertEqual(g.main(['tu/f', str(good)]), 0)
+            self.assertEqual(g.main(['tu/f', str(bad), '--json']), 1)
+        finally:
+            g.ROOT = old
+
+
+if __name__ == '__main__':
+    unittest.main()

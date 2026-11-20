@@ -95,6 +95,14 @@ def verify_target(target, draft_path, root=ROOT):
     """
     root = Path(root)
     tu, fn = target.split('/')
+    import draft_gate  # R186: rules before any compile; a rejected draft is never staged
+    try:
+        reasons = draft_gate.check_target(target, draft_path, root)
+    except OSError as exc:
+        reasons = [f'draft unreadable: {exc}']
+    if reasons:
+        return dict(target=target, draft=str(draft_path), result='gate', diff=None, error='; '.join(reasons),
+                    gate=reasons)
     try:
         proc = subprocess.run([sys.executable, 'tools/tucmp.py', tu, fn, str(draft_path)],
                               cwd=root, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=400)
@@ -140,6 +148,7 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
     staged_matches = []
     near_misses = []
     compile_failures = []
+    gate_rejected = []
 
     store = root / 'try/matching'
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -176,6 +185,11 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
                 )
         elif v['diff'] is not None and v['diff'] > 0:
             near_misses.append(dict(target=target, diff=v['diff'], result=res))
+        elif res == 'gate':
+            gate_rejected.append(dict(target=target, reasons=v['gate']))
+            with match_db.tasks_state(store) as data:  # R186: reason visible in matching.py status
+                if target in data['tasks']:
+                    data['tasks'][target]['gate_rejected'] = dict(reasons=v['gate'], time=now_iso, draft=str(draft_file))
         else:
             compile_failures.append(dict(target=target, error=v.get('error') or 'compile failure'))
 
@@ -186,6 +200,7 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
         'staged': staged_matches,
         'near_misses': near_misses,
         'compile_failures': compile_failures,
+        'gate_rejected': gate_rejected,
         'waiting_candidates': waiting_count,
         'integrated': [],
         'integration_commit': None,
