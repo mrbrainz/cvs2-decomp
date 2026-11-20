@@ -382,6 +382,23 @@
     "title": "Ladder run summary: report only this run's tiers and LLM spend",
     "description": "2026-11-20: `match_ladder.py run --tiers 0-3` (no --llm) printed t4 ran 165 / t5 ran 53 and llm_calls 329, llm_usd 3.97 in its summary. These come from earlier runs kept in the shared DEFAULT_STATE (--state is ignored since R144); t4 only runs when it is in --tiers. The summary reads as if this run spent model money.",
     "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it."
+   },
+   {
+    "id": "R193",
+    "order": 142,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_supervisor.py",
+     "tools/test_match_supervisor.py",
+     "try/matching/supervisor/20261120-094324-034840/r1-w2/worker.log"
+    ],
+    "title": "Supervisor failure_reason: ignore infrastructure phrases inside files a worker read",
+    "description": "2026-11-20 2-hour trial (run 20261120-094324-034840, --yield-window 40) stopped after 3.5 min as `error: worker infrastructure failure` (24 visits, 0 MATCHes, $1.16, cache 94%). False positive: the r1-w2 worker Read its target's preflight.log (pls2d/pls2d_fr6_mov compile), which contains `STOP: worker failed; inspect retained log`. failure_reason() lowercases the whole stream-json worker log, tool_result contents included, and that phrase is one of its infrastructure patterns, so a normal compile-blocked target stopped the whole run.",
+    "done_when": "failure_reason only matches infrastructure phrases in the worker process's own output (stderr, system/result events, not tool_result contents); test: a stream log whose tool_result quotes the phrase gives no failure; a real launch failure still stops the run."
    }
   ],
   "completed_ids": [
