@@ -143,6 +143,82 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(plan['counts'], {'1-5': 1, '21-60': 1, 'far (>60, not sent to models)': 1,
                                           'no-draft (CPU tiers first)': 1, 'parked': 1})
 
+    def sup_root(self):
+        root = Path(self.temp.name) / 'repo'
+        (root / 'include').mkdir(parents=True, exist_ok=True)
+        (root / 'include/types.h').write_text('x')
+        return root
+
+    def test_r182_visit_block_rules(self):
+        v = lambda before, inputs='i', hyp='': dict(inputs=inputs, hypothesis=hyp, best_before=before, run='r0')
+        self.assertIsNone(m.visit_block([], 'i', '', 9, 3))
+        self.assertEqual(m.visit_block([v(9)], 'i', '', 9, 3), 'no improvement and inputs unchanged since the last visit')
+        self.assertIsNone(m.visit_block([v(9)], 'i', '', 4, 3))           # improved since last visit
+        self.assertIsNone(m.visit_block([v(9)], 'j', '', 9, 3))           # inputs changed
+        self.assertIsNone(m.visit_block([v(9)], 'i', 'new idea', 9, 3))   # new hypothesis
+        self.assertEqual(m.visit_block([v(9)] * 3, 'i', '', 1, 3), 'visit cap 3 reached')
+        self.assertIsNone(m.visit_block([v(9)] * 3, 'i', 'new idea', 9, 3))  # retry reason passes the cap
+        self.assertIsNotNone(m.visit_block([v(9, hyp='new idea')], 'i', 'new idea', 9, 3))
+        legacy = [dict(inputs='i', hypothesis='')]                          # pre-R182 record: never "improved"
+        self.assertIsNotNone(m.visit_block(legacy, 'i', '', 2, 3))
+        self.assertEqual(m.visit_block([v(9)], 'j', '', 1, 3, supervisor_run='r0'), 'already assigned in this run')
+
+    def test_r182_attempt_limit_enforced_by_run(self):
+        self.q.add(['tu/f'])
+        task = self.q.claim('worker', attempt_limit=1)
+        a = SimpleNamespace(target='tu/f', owner='worker', token=task['token'], draft=None)
+        with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), \
+                patch.object(m.tempfile, 'mkdtemp', side_effect=OSError('setup')):
+            with self.assertRaises(OSError): m.run_task(self.q, a)
+            with self.assertRaisesRegex(ValueError, 'attempt limit reached'): m.run_task(self.q, a)
+        with self.q.state() as s:
+            self.assertEqual(s['tasks']['tu/f']['visit_runs'], 1)
+
+    def test_r182_visits_park_and_retry(self):
+        import match_db
+        self.q.add(['tu/near', 'tu/sub'])
+        self.set_bands({'tu/near': 9, 'tu/sub': 30})
+        with self.q.state() as s:   # a near miss another runner left submitted
+            s['tasks']['tu/sub'].update(status='submitted', result='diff=30')
+        root = self.sup_root()
+        with patch.object(m, 'ROOT', root):
+            c = self.q.claim('w1', supervisor=True, supervisor_run='r1', max_diff=60, max_visits=3, attempt_limit=4)
+            self.assertEqual((c['target'], c['attempt_limit'], c['supervisor_attempts'][-1]['best_before']), ('tu/near', 4, 9))
+            c2 = self.q.claim('w2', supervisor=True, supervisor_run='r1', max_diff=60, max_visits=3)
+            self.assertEqual(c2['target'], 'tu/sub')
+            for t in ('tu/near', 'tu/sub'):
+                with self.q.state() as s: s['tasks'][t].update(status='available', owner=None, token=None)
+            # tu/near improved 9 -> 4 during the visit; tu/sub did not.
+            self.set_bands({'tu/near': 4, 'tu/sub': 30})
+            r = m.record_visit(self.q, 'tu/near', 'r1', 'tried decl order; swapped temps', tokens_in=1000, max_visits=3)
+            self.assertIsNone(r['parked'])
+            r = m.record_visit(self.q, 'tu/sub', 'r1', 'tried casts', max_visits=3)
+            self.assertIn('did not improve', r['parked'])
+            c = self.q.claim('w3', supervisor=True, supervisor_run='r2', max_diff=60, max_visits=3)
+            self.assertEqual(c['target'], 'tu/near')
+            self.assertEqual(c['hypotheses'], ['tried decl order; swapped temps'])
+            with self.assertRaises(ValueError):  # tu/sub parked, tu/near taken
+                self.q.claim('w4', supervisor=True, supervisor_run='r2', max_diff=60, max_visits=3)
+            c = self.q.claim('w5', supervisor=True, supervisor_run='r3', max_diff=60, max_visits=3, retry_reason='new idea')
+            self.assertEqual(c['target'], 'tu/sub')
+        con = match_db.connect(match_db.db_path(self.q.path), readonly=True)
+        self.assertIsNone(con.execute("SELECT parked_reason FROM targets WHERE target='tu/sub'").fetchone()[0])
+        rows = con.execute("SELECT tokens_in, outcome FROM attempts WHERE kind='visit' ORDER BY rowid").fetchall()
+        con.close()
+        self.assertEqual([tuple(r) for r in rows], [(1000, 'improved'), (None, 'parked')])
+
+    def test_r182_visit_cap_parks_even_when_improving(self):
+        self.q.add(['tu/f'])
+        root = self.sup_root()
+        with patch.object(m, 'ROOT', root):
+            for i, diff in enumerate((20, 10)):
+                self.set_bands({'tu/f': diff})
+                self.q.claim('w%d' % i, supervisor=True, supervisor_run='r%d' % i, max_diff=60, max_visits=2)
+                with self.q.state() as s: s['tasks']['tu/f'].update(status='available', owner=None, token=None)
+                self.set_bands({'tu/f': diff - 5})
+                r = m.record_visit(self.q, 'tu/f', 'r%d' % i, max_visits=2)
+            self.assertIn('visit cap 2', r['parked'])
+
     def test_concurrent_claims_are_unique(self):
         self.q.add(['tu/f' + str(i) for i in range(8)])
         ctx = multiprocessing.get_context('spawn')

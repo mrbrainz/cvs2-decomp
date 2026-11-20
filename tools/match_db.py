@@ -253,6 +253,14 @@ def park(con, target, reason, fingerprint=None):
         _event(con, target, 'parked', reason=reason)
 
 
+def unpark(con, target, reason=''):
+    """R182: clear a park without touching status/claim (a retry reason earned one more visit)."""
+    with tx(con):
+        _get(con, target)
+        con.execute('UPDATE targets SET parked_reason=NULL, parked_fp=NULL WHERE target=?', (target,))
+        _event(con, target, 'unparked', reason=reason)
+
+
 def reopen(con, target, reason=''):
     """Back to available, keeping the best draft as seed and clearing the park."""
     with tx(con):

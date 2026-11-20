@@ -330,11 +330,15 @@ class Supervisor:
                       scratch=scratch, attempts=self.a.attempts)
         assignments = assignments or [claim]
         fields['assignments'] = str(scratch / 'assignments.json')
-        assignment_rows = [{k: c.get(k) for k in ('target', 'owner', 'token', 'scratch',
+        assignment_rows = [{**{k: c.get(k) for k in ('target', 'owner', 'token', 'scratch',
                            'remaining_attempts', 'manifest', 'best_draft', 'previous_evidence',
-                           'retry_reason')} for c in assignments]
+                           'retry_reason')}, **({'tried_hypotheses': c['hypotheses']} if c.get('hypotheses') else {})}
+                           for c in assignments]
         write_json(Path(fields['assignments']), assignment_rows)
         prompt = PROMPT.format(**fields)
+        if claim.get('hypotheses'):
+            prompt += ('\nEarlier visits tried these without reaching MATCH; do not repeat them:\n- '
+                       + '\n- '.join(claim['hypotheses']))
         if assignments[0].get('prepared') or len(assignments) > 1:
             prompt = ('You are one bounded matching worker with the fixed assignments below. '
                       'Read docs/matching-worker.md only. Process assignments sequentially, reusing relevant '
@@ -344,7 +348,8 @@ class Supervisor:
                       'supplied manifest/best draft and use --draft for further runs. Stop each target at '
                       'MATCH or its remaining limit; stop the whole batch on infrastructure failure. '
                       'Heartbeat every unfinished claim between targets. Finish with one RESULT line '
-                      'per target, naming best draft, score and hypotheses tried.\n' +
+                      'per target, naming best draft, score and hypotheses tried. Earlier visits\' '
+                      'tried_hypotheses did not reach MATCH: do not repeat them.\n' +
                       json.dumps(assignment_rows, indent=2))
         metrics = dict(prompt_mode='assignments', assignment_count=len(assignments))
         if getattr(self.a, 'family_prompts', False):
@@ -504,8 +509,30 @@ class Supervisor:
                             model=w['model'], preflight=w.get('preflight', False))
             if w.get('evidence'):
                 write_json(Path(w['evidence']), evidence)
+            visit = self.close_visit(w, lines[-1][len('RESULT ' + w['target']):].strip() if lines else '')
+            if visit:
+                evidence['visit'] = visit
             self.completed.append(evidence)
         return ready
+
+    def close_visit(self, w, hypotheses):
+        """R182: record best diff after, hypotheses and this target's token share; the queue parks no-progress."""
+        usage, share = w.get('usage') or {}, max(w.get('shared_by') or 1, 1)
+        args = ['visit', w['target'], '--run', self.run_id, '--hypotheses', hypotheses[:400],
+                '--max-visits', str(self.a.max_visits), '--model', w.get('model') or 'preflight']
+        cu = usage.get('claude_usage') or {}
+        if cu:
+            tin = sum(cu.get(k) or 0 for k in ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'))
+            args += ['--tokens-in', str(tin // share), '--tokens-out', str((cu.get('output_tokens') or 0) // share)]
+        elif usage.get('codex_reported_tokens') is not None:
+            args += ['--tokens-in', str(usage['codex_reported_tokens'] // share)]  # Codex: aggregate only
+        if usage.get('claude_cost_usd') is not None:
+            args += ['--cost', '%.6f' % (usage['claude_cost_usd'] / share)]
+        r = self.mx(*args)
+        try:
+            return json.loads(r.stdout) if r.returncode == 0 else None
+        except ValueError:
+            return None
 
     # -- integration ---------------------------------------------------
     def integrate(self, w):
@@ -633,6 +660,8 @@ class Supervisor:
                     args += ['--prefer-tu', preferred]
                 if self.band_routing():
                     args += ['--max-diff', str(self.a.max_diff)]
+                # R182: visit cap per target; the runner refuses runs past attempts (+1 kept for settle's re-score).
+                args += ['--max-visits', str(self.a.max_visits), '--attempt-limit', str(self.a.attempts + 1)]
                 for target in self.a.target or []:
                     args += ['--target', target]
                 r = self.mx(*args)
@@ -720,7 +749,8 @@ class Supervisor:
         for w in workers:
             for claim in w['assignments']:
                 completed.append({**claim, **{k: w[k] for k in ('proc', 'path', 'rc', 'model')},
-                                  'preflight': False, 'timeout': w.get('timeout', False)})
+                                  'preflight': False, 'timeout': w.get('timeout', False),
+                                  'usage': w.get('usage', {}), 'shared_by': len(w['assignments'])})
         if d := self.inputs_dirty():
             self.stop_reason = 'a worker changed matching inputs; nothing integrated: ' + d.replace('\n', '; ')
             return
@@ -819,7 +849,12 @@ def main(argv=None):
     ap.add_argument('--claude-start-pct', type=float, help='Claude five-hour percent at start (app usage card)')
     ap.add_argument('--claude-pct-per-usd', type=float,
                     help='calibrated percent per USD of worker total_cost_usd; with --claude-start-pct')
-    ap.add_argument('--attempts', type=int, default=6, help='scored runs per target, including deterministic preflight')
+    ap.add_argument('--attempts', type=int, default=4,
+                    help='scored runs per target visit, including deterministic preflight (R182: preflight + 3 model runs; '
+                         'the runner enforces it, +1 for the supervisor re-score)')
+    ap.add_argument('--max-visits', type=int, default=3,
+                    help='R182: supervised visits per target; a revisit also needs a lower best diff or changed inputs, '
+                         'and a new --retry-reason earns one more. Visits that do not improve park the target.')
     ap.add_argument('--worker-timeout', type=float, default=1800)
     ap.add_argument('--poll', type=float, default=5)
     ap.add_argument('--busy-retries', type=int, default=3)
