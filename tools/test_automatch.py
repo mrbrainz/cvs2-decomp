@@ -171,6 +171,19 @@ class PrototypeHoisting(unittest.TestCase):
         self.assertLess(result.index('void second'), result.index('INCLUDE_ASM'))
         self.assertEqual(am.hoist_callee_prototypes(result, 'target', body), result)
 
+    def test_r192_hoists_static_function_referenced_as_value(self):
+        # key/kb_input_init passes tk_eff_mv_window as a pointer; its static TU prototype sits
+        # after the slot, and the draft's own prototype is dropped, so it must move up.
+        source = ('INCLUDE_ASM("asm/nonmatchings/key", target);\n'
+                  'void other(void) {}\n'
+                  'static void cb();\n'
+                  'static void cb(void *arg0) {}\n')
+        body = 'void target(void) { set(1, 7, (s32 *) cb); }'
+        result = am.hoist_callee_prototypes(source, 'target', body)
+        self.assertLess(result.index('static void cb();'), result.index('INCLUDE_ASM'))
+        self.assertEqual(result.count('static void cb();'), 1)
+        self.assertIn('static void cb(void *arg0) {}', result)
+
     def test_unaffected_source_is_identical(self):
         source = ('void callee(signed char x);\n'
                   'INCLUDE_ASM("asm/nonmatchings/tu", target);\n'

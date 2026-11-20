@@ -1040,7 +1040,9 @@ def hoist_callee_prototypes(source, fn, body):
     slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
     if not slot:
         return source
-    calls = set(re.findall(r"(?<![\w.>])(\w+)\s*\(", body[body.index("{"):])) - {fn}
+    # R192: also names used as values (function pointers such as `tk_eff_set(1, 7, tk_eff_mv_window)`);
+    # only file-scope prototypes after the slot are moved, so extra identifiers are harmless.
+    calls = set(re.findall(r"(?<![\w.>])([A-Za-z_]\w*)\b", body[body.index("{"):])) - {fn}
     # Blank comments and literals without changing offsets or line boundaries.
     clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
                    lambda m: re.sub(r'[^\n]', ' ', m.group()), source)
