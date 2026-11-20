@@ -142,7 +142,15 @@ python3 tools/match_supervisor.py --models codex --target TU/FN --retry-reason '
 nearest bucket first (1–5, 6–20, 21–N; same TU preferred inside a bucket). No-draft targets wait for CPU tiers (ladder t0–t2)
 and enter the band once scored; diff > 60 is never sent to a model (2026-11-20: 0 matches in 290 model attempts there). An
 empty band stops the run as `no claimable work` without seeding. Exact `--target` or `--any-diff` turns routing off.
-`--dry-run` logs the band plan (`matching.py bands`). Submitted near misses stay out of the band until R182 adds revisits.
+`--dry-run` logs the band plan (`matching.py bands`). Supervised band claims also take near misses other runners left `submitted`.
+
+**Visit budget (R182):** each claim is one visit. `--attempts` (default 4 = preflight + 3 model runs) is enforced by
+`matching.py run` (claim `attempt_limit` = attempts + 1, the extra run kept for the supervisor's best-draft re-score). A revisit
+needs fewer than `--max-visits` (default 3) earlier visits and either a lower best diff than at the last visit's start or changed
+inputs; a new `--retry-reason` earns one more visit even past the cap and unparks the target. After every visit
+`matching.py visit TARGET --run RUN` records the best diff after, the RESULT-line hypotheses (last 8 kept on the target and sent
+to the next worker as `tried_hypotheses`) and the target's share of worker tokens/cost as a `kind=visit` attempts row; a visit
+that did not improve, or one that reaches the cap, parks the target with its input fingerprint.
 
 Defaults: 2 worker processes, 3 assignments each, ≤4 batches per round; claims recorded before launch; each target assigned once
 per run and skipped later while its inputs are unchanged (`--retry-reason` allows one new attempt per input version). Deterministic

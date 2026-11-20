@@ -40,10 +40,11 @@ Use `cvs2-matching` tools in either client when configured; every call supplies
 TARGET/OWNER/TOKEN. `get_target_bundle` reads bounded asm/current C and queue
 evidence without scoring. `status` returns evidence paths; `heartbeat` refreshes
 the claim. `run` scores a baseline or absolute `draft` within the configured
-scratch root. One `run` counts as one scored attempt; caller enforces the limit.
+scratch root. One `run` counts as one scored attempt; the runner refuses runs past the claim's limit (R182).
 
 1. Prepared manifest/best draft/**remaining** count supplied: baseline already
-   counts; read it and `previous_evidence` if present. Otherwise `run` once with
+   counts; read it and `previous_evidence` if present. `tried_hypotheses` lists ideas earlier
+   visits tried without reaching MATCH: do not repeat them. Otherwise `run` once with
    no draft for baseline. Read returned manifest and bounded log/diff excerpts.
 2. Stop at provisional MATCH for coordinator integration. Otherwise copy the
    best draft into SCRATCH, make one evidence-based change (types/order/temps/

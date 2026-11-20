@@ -64,6 +64,24 @@
     "done_when": "No tools/ module imports match_dashboard; the launcher, docs and CONTEXT.md rows name only the native app; --stop/--status/--snapshot/--contract have native equivalents or are documented as removed; cargo test and the Python suite pass; one real pipeline run (plan, start, stop, integrate) done through the .app.",
     "category": "Dashboard and backlog",
     "origin": "User request 2026-11-04 after R148-R152: native app now replaces the Python server"
+   },
+   {
+    "id": "TD-102",
+    "order": 102,
+    "phase": "B3",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/test_match_daemon.py",
+     "tools/match_daemon.py"
+    ],
+    "title": "Fix 7 failing test_match_daemon tests (pre-existing on main)",
+    "description": "2026-11-20: python3 tools/test_match_daemon.py on main (78e25400, before R182) gives 2 failures + 5 errors: CheapTierTest early_match_stops_and_records_success and three_calls_retry_best_and_log_each_call, StopTest flush_batch_commits_verified_once, StrongTierTest four_no_progress_calls_shared_across_tiers and progress_resets_streak_and_rejections_count (errors); HandoffTest attempt_usage_survives_scoring_failure_and_transport_unknown and LessonsTest curated_lessons_fit_budget_and_are_in_stable_prefix (failures). Find whether the daemon or the tests drifted and fix whichever is wrong.",
+    "done_when": "test_match_daemon.py passes on main with no skipped cases added; the cause of each failure is named in the note.",
+    "category": "Matching",
+    "origin": "Found while verifying R182 (2026-11-20)"
    }
   ],
   "completed_ids": [

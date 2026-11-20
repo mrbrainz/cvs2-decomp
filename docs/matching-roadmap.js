@@ -352,25 +352,6 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R182",
-    "order": 67,
-    "phase": "P5",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py",
-     "tools/match_db.py",
-     "docs/matching/attempts.md"
-    ],
-    "title": "Autopilot: per-target attempt and visit budget with idea memory",
-    "description": "Cap model spend per target: at most 3 scored attempts per visit and 3 visits per target lifetime (flags). A target is revisited only if its best_diff improved since its last visit or a new --retry-reason is given; otherwise it is parked with a fingerprint and reason. Record tokens per target from attempts rows. Parse the hypotheses a worker names on its RESULT line, store them on the target, and include them in the next worker's prompt so ideas are not repeated.",
-    "done_when": "Supervisor refuses a 4th attempt in a visit and a 4th visit without improvement or retry reason; parked targets carry reason + fingerprint; prior hypotheses appear in the next prompt; tests cover each rule."
-   },
-   {
     "id": "R183",
     "order": 68,
     "phase": "P5",
@@ -574,6 +555,7 @@
    "R179",
    "R18",
    "R181",
+   "R182",
    "R19",
    "R20",
    "R21",
