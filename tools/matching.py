@@ -139,12 +139,20 @@ class Queue:
                 task['history'].append({'event': 'excluded', 'time': now(), 'reason': reason})
 
     def claim(self, owner, supervisor=False, retry_reason='', evidence=None, prefer_tu=None, supervisor_run=None,
-              targets=None, retry_submitted=False):
+              targets=None, retry_submitted=False, max_diff=None):
         shared = matching_inputs() if supervisor else None
+        info = band_info(self.path) if max_diff is not None else None
         with self.state() as s:
             self.exclude(s)
             rows = list(s['tasks'].items())
-            if prefer_tu:
+            if info is not None:
+                # R181: model band only (0 < best diff <= max_diff, unparked), nearest bucket first,
+                # same TU preferred inside a bucket so batches keep family context.
+                rows = [(t, task) for t, task in rows if band_index(*info.get(t, (None, None)), max_diff) is not None]
+                rows.sort(key=lambda row: (band_index(*info[row[0]], max_diff),
+                                           bool(prefer_tu) and row[0].split('/')[0] != prefer_tu,
+                                           info[row[0]][0], row[0]))
+            elif prefer_tu:
                 rows.sort(key=lambda row: row[0].split('/')[0] != prefer_tu)
             for target, task in rows:
                 if targets and target not in targets:
@@ -173,6 +181,9 @@ class Queue:
             # R53: an exact target that exists is not an empty queue; say why it was skipped.
             raise ValueError('target not available: ' + '; '.join(
                 f"{t}: {skip_reason(s['tasks'][t])}" if t in s['tasks'] else f'{t}: not seeded' for t in targets))
+        if max_diff is not None:
+            raise ValueError(f'no available tasks in the model band (0 < best diff <= {max_diff}, unparked); '
+                             'run CPU tiers on no-draft targets or inspect `matching.py bands`')
         raise ValueError('no available tasks; seed more work or inspect blocked attempts')
 
     def owned(self, s, target, owner, token):
@@ -188,6 +199,61 @@ def diff_score(result):
         return 0
     m = re.fullmatch(r'diff=(\d+)', str(result or ''))
     return int(m.group(1)) if m else None
+
+
+BAND_EDGES = (5, 20)  # R181: nearest-first buckets; 2026-11-20 yield 39% / 20% / 13% per attempt
+
+
+def band_info(path):
+    """R181: {target: (best_diff, parked_reason)} for queued targets (read-only, outside the claim tx)."""
+    import match_db
+    db = match_db.db_path(path)
+    if not db.is_file():
+        return {}
+    con = match_db.connect(db, readonly=True)
+    try:
+        return {r['target']: (r['best_diff'], r['parked_reason'])
+                for r in con.execute('SELECT target,best_diff,parked_reason FROM targets WHERE queued=1')}
+    finally:
+        con.close()
+
+
+def band_index(diff, parked, max_diff):
+    """Bucket for a model-eligible target, else None (no draft, MATCH, over max_diff or parked)."""
+    if parked or diff is None or diff <= 0 or diff > max_diff:
+        return None
+    return next((i for i, edge in enumerate(BAND_EDGES) if diff <= edge), len(BAND_EDGES))
+
+
+def band_label(diff, parked, max_diff):
+    if parked:
+        return 'parked'
+    if diff is None:
+        return 'no-draft (CPU tiers first)'
+    if diff == 0:
+        return 'match (integrate)'
+    i = band_index(diff, parked, max_diff)
+    if i is None:
+        return f'far (>{max_diff}, not sent to models)'
+    lo = ([0] + [e for e in BAND_EDGES])[i] + 1
+    hi = BAND_EDGES[i] if i < len(BAND_EDGES) else max_diff
+    return f'{lo}-{hi}'
+
+
+def band_plan(q, max_diff, limit=20):
+    """R181 dry-run view: band counts over available targets and the first `limit` in claim order."""
+    import match_db
+    info = band_info(q.path)
+    avail = [t for t, task in match_db.read_tasks(q.path).items() if task.get('status') == 'available']
+    counts = {}
+    for t in avail:
+        label = band_label(*info.get(t, (None, None)), max_diff)
+        counts[label] = counts.get(label, 0) + 1
+    eligible = sorted((t for t in avail if band_index(*info.get(t, (None, None)), max_diff) is not None),
+                      key=lambda t: (band_index(*info[t], max_diff), info[t][0], t))
+    return {'max_diff': max_diff, 'available': len(avail), 'eligible': len(eligible), 'counts': counts,
+            'order': [{'target': t, 'best_diff': info[t][0], 'band': band_label(*info[t], max_diff)}
+                      for t in eligible[:limit]]}
 
 
 def skip_reason(task):
@@ -870,7 +936,19 @@ def cmd_status(q, a):
 def cmd_claim(q, a):
     if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
     print(json.dumps(q.claim(a.owner, a.supervisor, a.retry_reason, a.evidence, a.prefer_tu,
-                             a.supervisor_run, a.target, a.retry_submitted), indent=2))
+                             a.supervisor_run, a.target, a.retry_submitted, a.max_diff), indent=2))
+
+
+def cmd_bands(q, a):
+    plan = band_plan(q, a.max_diff, a.limit)
+    if a.json:
+        print(json.dumps(plan))
+        return
+    print(f"available {plan['available']}, model-eligible {plan['eligible']} (0 < best diff <= {a.max_diff}, unparked)")
+    for label, n in sorted(plan['counts'].items()):
+        print(f'  {label:32} {n}')
+    for i, r in enumerate(plan['order'], 1):
+        print(f"{i:4} {r['target']:48} diff={r['best_diff']:<4} {r['band']}")
 
 
 def cmd_phase(q, a):
@@ -1032,6 +1110,7 @@ COMMANDS = {
     'status': cmd_status,
     'query': cmd_query,
     'claim': cmd_claim,
+    'bands': cmd_bands,
     'phase': cmd_phase,
     'heartbeat': cmd_heartbeat,
     'run': cmd_run,
@@ -1069,6 +1148,11 @@ def main():
     p.add_argument('--target', action='append', help='restrict claims to these exact targets (repeatable)')
     p.add_argument('--retry-submitted', action='store_true',
                    help='R52: also claim submitted non-MATCH targets; best draft kept as seed')
+    p.add_argument('--max-diff', type=int,
+                   help='R181: model band only: unparked targets with 0 < best diff <= N, nearest bucket first')
+    p = sub.add_parser('bands', help='R181: model-band counts and claim order for available targets (read-only)')
+    p.add_argument('--max-diff', type=int, default=60); p.add_argument('--limit', type=int, default=20)
+    p.add_argument('--json', action='store_true')
     for name in ['run', 'heartbeat', 'phase']:
         p = sub.add_parser(name); p.add_argument('target'); p.add_argument('--owner', required=True); p.add_argument('--token', required=True)
         if name == 'phase':

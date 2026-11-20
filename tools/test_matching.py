@@ -101,6 +101,48 @@ class QueueTests(unittest.TestCase):
         with self.q.state() as state:
             self.assertIsNone(state['tasks']['tu/f']['phase'])
 
+    def set_bands(self, diffs, parked=()):
+        import match_db
+        con = match_db.connect(match_db.db_path(self.q.path))
+        try:
+            with match_db.tx(con):
+                for t, d in diffs.items():
+                    con.execute('UPDATE targets SET best_diff=?, parked_reason=? WHERE target=?',
+                                (d, 'fixture' if t in parked else None, t))
+        finally:
+            con.close()
+
+    def test_r181_band_claim_order_and_exclusions(self):
+        diffs = {'a/far': 61, 'a/mid': 12, 'a/none': None, 'a/zero': 0, 'b/near': 4, 'b/edge': 60,
+                 'b/parked': 2, 'c/near': 3}
+        self.q.add(list(diffs))
+        self.set_bands(diffs, parked={'b/parked'})
+        got = [self.q.claim('w%d' % i, max_diff=60)['target'] for i in range(4)]
+        self.assertEqual(got, ['c/near', 'b/near', 'a/mid', 'b/edge'])
+        with self.assertRaisesRegex(ValueError, 'no available tasks in the model band'):
+            self.q.claim('w9', max_diff=60)
+        # Without routing the old queue order still applies.
+        self.assertEqual(self.q.claim('plain')['target'], 'a/far')
+
+    def test_r181_prefer_tu_only_within_bucket(self):
+        diffs = {'x/near': 2, 'y/mid': 15, 'y/near': 5}
+        self.q.add(list(diffs))
+        self.set_bands(diffs)
+        self.assertEqual(self.q.claim('w1', max_diff=60, prefer_tu='y')['target'], 'y/near')
+        self.assertEqual(self.q.claim('w2', max_diff=60, prefer_tu='y')['target'], 'x/near')
+        with self.assertRaises(ValueError):
+            self.q.claim('w4', max_diff=10)
+
+    def test_r181_band_plan(self):
+        diffs = {'a/one': 1, 'a/far': 99, 'a/none': None, 'a/mid': 30, 'a/park': 3}
+        self.q.add(list(diffs))
+        self.set_bands(diffs, parked={'a/park'})
+        plan = m.band_plan(self.q, 60, limit=5)
+        self.assertEqual((plan['available'], plan['eligible']), (5, 2))
+        self.assertEqual([r['target'] for r in plan['order']], ['a/one', 'a/mid'])
+        self.assertEqual(plan['counts'], {'1-5': 1, '21-60': 1, 'far (>60, not sent to models)': 1,
+                                          'no-draft (CPU tiers first)': 1, 'parked': 1})
+
     def test_concurrent_claims_are_unique(self):
         self.q.add(['tu/f' + str(i) for i in range(8)])
         ctx = multiprocessing.get_context('spawn')
