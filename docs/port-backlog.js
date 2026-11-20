@@ -79,7 +79,7 @@
     "order": 10.2,
     "phase": "Q5",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [
      "P76"
     ],
@@ -93,7 +93,8 @@
     "title": "Native title logo initialization",
     "description": "Replace the title logo initializer double with host game behavior and existing asset, palette, texture and screen shims reached by demo_wait00. Keep unsupported calls explicit and logged.",
     "done_when": "The fixture runs demo_wait00 with real title resource setup, reports the loaded title assets and reached calls, and fails on an unlisted boundary; two runs produce the same initialized resource hashes.",
-    "origin": "2026-11-20 split from P64"
+    "origin": "2026-11-20 split from P64",
+    "note": "2026-11-20 RESEARCH HANDOFF: TitleLogoDispInit 0x3583D0 is still an asm hole and native title_slice still uses its double; no tracked implementation yet. Guest body calls screen_init, bg_set(1), Palette_Init, Texture_Init, Work_init_all, fog_init(0), load_set(0x11), dm15_00_set, then sets camera fields. load_set case 0x11 dispatches through 0x141390 to load_arc_texture(0x890, table entry, 2); load_adrs_tbl[0x11] is 0x798000/0x742000 relative to RAM_FREE_WORK_START. A flip-700 ignored RAM capture showed base 0x880680 and matched those regions to AFS02 entries 263 (AMO model) and 264 (textures). Local exports in try/scratch/p71/: title.pmd (46 meshes, 21 materials, 19 texture records; SHA-256 3536a87f...) and title.ptx (12 pictures; SHA-256 7e756d42...). Existing port_load_pmd and port_load_ptx_file can consume them. Remaining initializer scope spans asset load, screen/work setup and camera; split further if a single bounded implementation is too large. Raw RAM and exports stay ignored."
    },
    {
     "id": "P72",
