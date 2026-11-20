@@ -100,9 +100,25 @@ def worker_usage(path):
     return dict(codex_reported_tokens=int(m[1].replace(',', ''))) if m else {}
 
 
+def own_output(text):
+    """R193: the worker's log minus stream-json `user` events (tool results). Files a worker reads,
+    such as a compile-blocked preflight.log, quote failure phrases that are not the worker's own."""
+    keep = []
+    for line in text.splitlines():
+        if line.startswith('{'):
+            try:
+                if json.loads(line).get('type') == 'user':
+                    continue
+            except (ValueError, AttributeError):
+                pass
+        keep.append(line)
+    return '\n'.join(keep)
+
+
 def failure_reason(text, rc):
     if why := limit_reason(text):
         return why
+    text = own_output(text)
     # A process that cannot start must not be treated as a difficult C candidate.
     patterns = ('failed to initialize in-process', 'model is not supported', 'model not found',
                 'does not exist or you do not have access', 'known-good compiler/decompiler smoke failed',
