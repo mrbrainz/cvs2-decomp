@@ -691,6 +691,12 @@ class Supervisor:
         args = ['run', claim['target'], '--owner', claim['owner'], '--token', claim['token']]
         if best:
             args += ['--draft', str(best[2])]
+        else:
+            # R191: old run manifests sit in cleaned-up temp folders; re-score the DB's retained best
+            # draft instead of falling back to fresh m2c (which left workers with no draft at all).
+            stored = Path(claim['scratch']) / 'stored_best.c'
+            if self.mx('best-draft', claim['target'], '--out', str(stored)).returncode == 0 and stored.is_file():
+                args += ['--draft', str(stored)]
         r = self.mx(*args)
         claim['path'].parent.mkdir(parents=True, exist_ok=True)
         claim['path'].write_text(r.stdout + r.stderr)

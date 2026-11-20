@@ -2,6 +2,7 @@
 """Queue concurrency and integration safety tests; no real compiler or repo edits."""
 import concurrent.futures
 import hashlib
+import io
 import json
 import multiprocessing
 from pathlib import Path
@@ -111,6 +112,23 @@ class QueueTests(unittest.TestCase):
                                 (d, 'fixture' if t in parked else None, t))
         finally:
             con.close()
+
+    def test_r191_best_draft_writes_stored_text_or_stops(self):
+        import match_db
+        self.q.add(['tu/kept', 'tu/empty'])
+        con = match_db.connect(match_db.db_path(self.q.path))
+        try:
+            with match_db.tx(con):
+                self.assertTrue(match_db.offer_draft(con, 'tu/kept', 2, 'void kept(void) {}\n'))
+        finally:
+            con.close()
+        out = Path(self.temp.name) / 'sub' / 'best.c'
+        with patch('sys.stdout', new_callable=io.StringIO) as stdout:
+            m.cmd_best_draft(self.q, SimpleNamespace(target='tu/kept', out=str(out)))
+        self.assertEqual(out.read_text(), 'void kept(void) {}\n')
+        self.assertEqual(json.loads(stdout.getvalue())['best_diff'], 2)
+        with self.assertRaisesRegex(SystemExit, 'no stored best draft'):
+            m.cmd_best_draft(self.q, SimpleNamespace(target='tu/empty', out=str(out)))
 
     def test_r181_band_claim_order_and_exclusions(self):
         diffs = {'a/far': 61, 'a/mid': 12, 'a/none': None, 'a/zero': 0, 'b/near': 4, 'b/edge': 60,
