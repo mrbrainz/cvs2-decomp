@@ -572,30 +572,37 @@ class Test(unittest.TestCase):
         self.assertIn('STOP', s.stop_reason)
         self.assertEqual(q['recovered'], ['tu/f0'])
 
-    def test_inputs_dirty_covers_whole_tree_and_git_failure(self):
+    def test_inputs_dirty_covers_matching_inputs_only_and_git_failure(self):
+        # R194: runner code, hooks, C/config inputs and worker rules stop a run; other
+        # sessions' Port/Docs/CONTEXT edits in the shared checkout do not.
         from unittest.mock import patch
         repo = self.dir / 'repo'
         repo.mkdir()
         subprocess.run(['git', 'init', '-q', str(repo)], check=True)
-        paths = ['tools/matching.py', 'tools/check_commit.sh', '.githooks/pre-commit',
-                 'CONTEXT.md', 'port/shims/example.c']
-        for name in paths:
+        inputs = ['tools/matching.py', 'tools/check_commit.sh', '.githooks/pre-commit', 'src/tu.c',
+                  'include/plw.h', 'config/c_data.txt', 'configure.py', 'docs/matching-worker.md']
+        others = ['CONTEXT.md', 'port/shims/example.c', 'docs/port-backlog.js', 'port/recomp/probe.cpp']
+        for name in inputs + others:
             p = repo / name
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('original')
-        subprocess.run(['git', 'add', '--', *paths], cwd=repo, check=True)
+        subprocess.run(['git', 'add', '--', *inputs, *others], cwd=repo, check=True)
         subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com',
                         'commit', '-qm', 'fixture'], cwd=repo, check=True)
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         with patch.object(self.m, 'ROOT', repo):
             self.assertEqual(s.inputs_dirty(), '')
-            for name in paths:
+            for name in inputs:
                 p = repo / name
                 p.write_text('worker change')
                 self.assertIn(name, s.inputs_dirty())
                 p.write_text('original')
+            for name in others:
+                (repo / name).write_text('other session')
             (repo / 'unexpected.txt').write_text('new')
-            self.assertIn('unexpected.txt', s.inputs_dirty())
+            self.assertEqual(s.inputs_dirty(), '')
+            (repo / 'src' / 'new.c').write_text('new')
+            self.assertIn('src/new.c', s.inputs_dirty())
         with patch.object(self.m, 'ROOT', self.dir):
             self.assertIn('git status failed', s.inputs_dirty())
 

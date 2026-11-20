@@ -70,7 +70,7 @@ STOP_CODES = (  # R183: first matching prefix wins; distinct codes for the runs 
     ('usage check failed', 'usage-check-failed'), ('five-hour usage', 'five-hour-usage'),
     ('usage threshold', 'five-hour-usage'), ('every model at or over', 'five-hour-usage'), ('usage gate', 'five-hour-usage'),
     ('deadline reached', 'deadline'), ('STOP file', 'stop-file'), ('matching inputs dirty', 'inputs-dirty'),
-    ('a worker changed matching inputs', 'inputs-dirty'), ('legacy Match row', 'row-claimed'),
+    ('a worker changed matching inputs', 'inputs-dirty'), ('matching inputs changed during the run', 'inputs-dirty'), ('legacy Match row', 'row-claimed'),
     ('queue has pending work', 'queue-busy'))
 
 
@@ -113,6 +113,16 @@ def own_output(text):
                 pass
         keep.append(line)
     return '\n'.join(keep)
+
+
+MATCHING_INPUT_PREFIXES = ('src/', 'include/', 'config/', 'tools/', '.githooks/')
+MATCHING_INPUT_FILES = ('configure.py', 'docs/matching-worker.md')
+
+
+def matching_input(path):
+    """R194: True for a repo path that matching, the ELF build or the runner reads."""
+    path = path.strip().strip('"')
+    return path in MATCHING_INPUT_FILES or path.startswith(MATCHING_INPUT_PREFIXES)
 
 
 def failure_reason(text, rc):
@@ -271,13 +281,14 @@ class Supervisor:
 
     # -- gates ---------------------------------------------------------
     def inputs_dirty(self):
-        # Check every non-ignored path before any post-worker queue/tool execution.
-        # This includes runner code, hooks and the handoff rules, not just C inputs.
+        # R194: only paths that feed matching, the build or the runner count (C inputs, headers,
+        # config, runner code, hooks, worker rules), so Port/Docs sessions can share the checkout.
         r = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=normal'],
                            cwd=ROOT, capture_output=True, text=True)
         if r.returncode:
             return 'git status failed: ' + (r.stderr.strip() or str(r.returncode))
-        return r.stdout.strip()
+        return '\n'.join(line for line in r.stdout.splitlines()
+                         if any(matching_input(p) for p in line[3:].strip('"').split(' -> ')))
 
     def legacy_claimed(self):
         line = next((x for x in (ROOT / 'CONTEXT.md').read_text().splitlines()
@@ -891,7 +902,7 @@ class Supervisor:
                                   'preflight': False, 'timeout': w.get('timeout', False),
                                   'usage': w.get('usage', {}), 'shared_by': len(w['assignments'])})
         if d := self.inputs_dirty():
-            self.stop_reason = 'a worker changed matching inputs; nothing integrated: ' + d.replace('\n', '; ')
+            self.stop_reason = 'matching inputs changed during the run; nothing integrated: ' + d.replace('\n', '; ')
             return
         ready = self.settle(completed)
         self.pending += ready
