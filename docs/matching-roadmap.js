@@ -382,6 +382,24 @@
     "title": "Ladder run summary: report only this run's tiers and LLM spend",
     "description": "2026-11-20: `match_ladder.py run --tiers 0-3` (no --llm) printed t4 ran 165 / t5 ran 53 and llm_calls 329, llm_usd 3.97 in its summary. These come from earlier runs kept in the shared DEFAULT_STATE (--state is ignored since R144); t4 only runs when it is in --tiers. The summary reads as if this run spent model money.",
     "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it."
+   },
+   {
+    "id": "R191",
+    "order": 142,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_supervisor.py",
+     "tools/match_bundle.py",
+     "docs/matching-worker.md",
+     "try/matching/supervisor/20261120-015900-008363/digest.md"
+    ],
+    "title": "Supervisor workers must start from the retained best draft (missing draft parked 22 targets)",
+    "description": "2026-11-20 first unattended Sonnet run (autopilot 20261120-015900-008363, --duration 60, 4 workers, defaults): stop `yield` after 5 min, 24 visits, 0 MATCHes, $1.76, cache hit 94%. 8 of 24 visits returned RESULT blocked: the worker manifest's baseline status was `m2c`, the draft file it named did not exist, and cvs2-matching `get_target_bundle` errored (move_2788C0/move_0801, pl1d/pl1d_sp22, key/kb_input_init, type01/type03_mov_002A7520; the other 4 blocked were not started after the first failure). The 16 scored visits reported diffs well above the targets' best_diff (ce/omake_sub_mess00 best 4, worker 16; gr/vm_left_check best 10, worker 18; bat/bat_500_move best 5, worker 8), so they appear to start from m2c rather than the retained best draft (UNVERIFIED). R182 then parked all 22 visited targets as 'did not improve', and the yield window stopped the run.",
+    "done_when": "A supervisor worker's bundle/manifest carries the target's retained best draft (test: a target with best_diff N gets a draft that re-scores at N); get_target_bundle succeeds for the 8 blocked targets; the 22 targets parked by run 20261120-015900-008363 are unparked (a --retry-reason or matching.py command) so the next run revisits them."
    }
   ],
   "completed_ids": [
