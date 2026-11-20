@@ -352,23 +352,6 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R184",
-    "order": 69,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md",
-     "tools/match_supervisor.py"
-    ],
-    "title": "Autopilot: lock down Sonnet workers and keep prompt prefix cacheable",
-    "description": "Launch claude -p workers with --max-turns, an allowed-tools list limited to the cvs2-matching MCP tools (no Bash/Edit outside SCRATCH), the existing worker timeout, and one byte-identical prompt prefix per run (worker guide + --family-prompts context first, assignment last) so prompt caching applies. Record cache-read tokens per worker from the CLI result so the digest can show cache hit rate.",
-    "done_when": "A worker cannot call tools outside the list (test or recorded refusal); prompt prefix is identical across workers in a run; cache-read tokens are recorded in attempts extra_json."
-   },
-   {
     "id": "R185",
     "order": 70,
     "phase": "P6",
@@ -540,6 +523,7 @@
    "R181",
    "R182",
    "R183",
+   "R184",
    "R19",
    "R20",
    "R21",

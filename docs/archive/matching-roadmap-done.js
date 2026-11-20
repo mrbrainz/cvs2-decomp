@@ -1348,6 +1348,24 @@
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s101: all 8 integrated, a329f21 (+5 three-float aggregate copies) and 5a0c34c (+3 comparison assignment lifetimes). Full byte equality and coverage passed; 6446 -> 6438 INCLUDE_ASM. Findings with entry addresses in docs/matching-near-miss.md; no additional CLI model calls."
  },
  {
+  "id": "R184",
+  "order": 69,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py"
+  ],
+  "title": "Autopilot: lock down Sonnet workers and keep prompt prefix cacheable",
+  "description": "Launch claude -p workers with --max-turns, an allowed-tools list limited to the cvs2-matching MCP tools (no Bash/Edit outside SCRATCH), the existing worker timeout, and one byte-identical prompt prefix per run (worker guide + --family-prompts context first, assignment last) so prompt caching applies. Record cache-read tokens per worker from the CLI result so the digest can show cache hit rate.",
+  "note": "2026-11-20 Done (08bef982): claude workers MCP-only (no Bash), strict MCP config scoped to the run folder, Edit only in worker scratch; --worker-max-turns 60 and --worker-budget-usd 3.0 (CLI --max-budget-usd, verified accepted); STATIC_PROMPT + family context + assignments last, shared --add-dir and --exclude-dynamic-system-prompt-sections; prompt.txt/static_prefix_sha256 per worker; cache_read on visit rows. Live haiku check: tools = Edit/Glob/Grep/Read/Write + 4 mcp__cvs2-matching, MCP connected. Cache hit rate in practice not yet measured (needs a real Sonnet run).",
+  "done_when": "A worker cannot call tools outside the list (test or recorded refusal); prompt prefix is identical across workers in a run; cache-read tokens are recorded in attempts extra_json."
+ },
+ {
   "id": "R71",
   "order": 70,
   "phase": "P2",
