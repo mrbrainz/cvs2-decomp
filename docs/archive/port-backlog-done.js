@@ -536,6 +536,28 @@
   "note": "2026-11-20 DONE: title_slice now validates the local P70 capture format, guest addresses, sizes and FNV hashes, then imports only the title-path Sys fields and Psw[2]/[12] with explicit little-endian conversion. PORT_TITLE_ENTRY=../try/scratch/p70/title_a.txt make -C port titlefixturetest ran 60 matched title updates twice with state hash 56516c526d5a299e; title_b produced the same hash. Synthetic titletest retained its prior 773d5b0292dba29e hash. Corrupt and missing captures both exited 2 with clear errors. Raw guest bytes remain ignored in try/scratch/p70/."
  },
  {
+  "id": "P71",
+  "order": 10.2,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P76"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/title_slice.c",
+   "docs/archive/port-backlog-done.js P76",
+   "src/dm15.c TitleLogoDispInit",
+   "port/README.md Limits"
+  ],
+  "title": "Native title resource setup",
+  "description": "Replace the title initializer's resource-load double with PMD/PTX loading and material binding for verified AFS02 entries 263/264. Log the remaining guest initializer boundaries and reject unexpected assets or calls. P77 carries the unfinished screen, palette, work, fog, object and camera behavior.",
+  "done_when": "The P70 fixture runs demo_wait00, loads the 46-mesh PMD and 12-picture PTX with bound materials, reports each initializer boundary and remaining 60-flip boundary counts, fails on unexpected resource input, and produces equal initialized resource hashes on two runs.",
+  "origin": "2026-11-20 split from P64",
+  "note": "2026-11-20: Resource setup uses verified AFS02 263/264 exports; the other calls and camera fields are explicit logged boundaries, preserved in P77. Two P70 fixture captures each ran twice with resource hash 97151d089cc325b5 and state hash 56516c526d5a299e; malformed PTX failed closed. Disc-derived exports remain ignored."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
