@@ -1007,6 +1007,69 @@ def cmd_retry_changed(a):
     cmd_try(a, retry=True)
 
 
+SPLICE_UNPROTO = "/* splice: unprototyped */"  # R201: draft marker, keep fn's TU declaration as `ret fn();`
+NARROW = re.compile(r"\b(s8|u8|s16|u16|char|short|f32|float|f64|double)\b|\.\.\.")
+
+
+def unproto_signature(signature, fn, old_params=None):
+    """R201: `ret fn();` for a draft whose TU callers disagree with its parameters (count or word/pointer
+    types). Callers then compile exactly as before. Only when no parameter (draft, or an old TU prototype
+    the callers were compiled against) is narrow or float: default promotions would change them. Else None."""
+    m = re.search(rf"^(.*?)\b{re.escape(fn)}\s*\((.*)\)", signature, re.S)
+    if not m:
+        return None
+    params = [p for p in [m.group(2)] + ([old_params] if old_params else []) if p.strip() not in ("", "void")]
+    if any(NARROW.search(re.sub(r"\w+\s*\*+", "*", p)) for p in params):
+        return None
+    return " ".join(m.group(1).split()) + " " + fn + "();"
+
+
+SPLICE_HOIST = re.compile(r"/\* splice: hoist (\w+) \*/")  # R201: draft marker, move a later TU declaration up
+
+
+def hoist_tu_decl(source, fn, name):
+    """R201: move the TU's file-scope declaration of `name` (and the typedef blocks its type needs, when they
+    are defined only after fn's slot) to just above the slot, so the draft can use the TU symbol. Declarations
+    and typedefs carry no code, so moving them up leaves every other function's output unchanged. Unchanged
+    source when the declaration is not after the slot or a type cannot be found."""
+    slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
+    if not slot:
+        return source
+    clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', lambda m: re.sub(r'[^\n]', ' ', m.group()), source)
+    decl = None
+    for d in re.finditer(rf'^(?:extern\s+)?[A-Za-z_][\w \t*]*?[\s*]{re.escape(name)}\s*(\[[^\]\n]*\])?\s*;[ \t]*\n', clean, re.M):
+        if d.start() > slot.end() and clean[:d.start()].count('{') == clean[:d.start()].count('}'):
+            decl = d
+            break
+    if decl is None:
+        return source
+    words = set(re.findall(r'\b[A-Za-z_]\w*\b', clean[decl.start():decl.end()])) - {
+        name, 'extern', 'static', 'const', 'volatile', 'struct', 'union', 'unsigned', 'signed'}
+    blocks = []
+    for w in sorted(words):
+        if re.search(rf'\}}\s*{re.escape(w)}\s*;|typedef[^;{{}}]*\b{re.escape(w)}\s*;', clean[:slot.start()]):
+            continue  # already defined above the slot (or a builtin/common.h type: no typedef in the TU)
+        end = re.search(rf'\}}\s*{re.escape(w)}\s*;[ \t]*\n', clean[slot.end():decl.start()])
+        if not end:
+            continue
+        close = slot.end() + end.start()
+        depth, i = 0, close
+        while i >= 0:
+            depth += {'}': 1, '{': -1}.get(clean[i], 0)
+            if depth == 0:
+                break
+            i -= 1
+        start = clean.rfind('\n', 0, i) + 1
+        if not re.match(r'\s*typedef\b', clean[start:i]):
+            return source
+        blocks.append((start, slot.end() + end.end()))
+    moved = [(a, b) for a, b in sorted(blocks)] + [(decl.start(), decl.end())]
+    text = ''.join(source[a:b] for a, b in moved)
+    for a, b in reversed(moved):
+        source = source[:a] + source[b:]
+    return source[:slot.start()] + text + source[slot.start():]
+
+
 def add_self_prototype(source, fn, definition):
     """Declare fn above its first earlier call when the TU has no prototype.
 
@@ -1198,9 +1261,15 @@ def _apply_one(s, tu, fn):
     if not m:
         return None
     body, head = c[m.start():], c[:m.start()]
+    for name in SPLICE_HOIST.findall(head):
+        s = hoist_tu_decl(s, fn, name)
     s = hoist_callee_prototypes(s, fn, body)
     signature = re.sub(rf"\b{fn}\([^)]*\)[\s\S]*$", fn + "() {", m.group(0)) if knr else m.group(0)
-    s = add_self_prototype(s, fn, signature)
+    unproto = None
+    if SPLICE_UNPROTO in head and not knr:
+        tu_old = re.search(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(([^\n;{{}}()]*)\)\s*;$", s, re.M)
+        unproto = unproto_signature(signature, fn, tu_old.group(1) if tu_old else None)
+    s = add_self_prototype(s, fn, unproto[:-1] + " {" if unproto else signature)
     # R63 (s96 pl01/cmd_zenten_ck): the TU prototype of a callee wins over the
     # draft's; cast the draft's word/pointer arguments to the TU's parameter types.
     for callee, params in re.findall(r"^(?:extern\s+)?[\w *]+?\b(\w+)\(([^;{}()]*)\);$", head, re.M):
@@ -1314,12 +1383,14 @@ def _apply_one(s, tu, fn):
                     keep.append(ret_type + " " + n + "();")
             else:
                 keep.append(ret_type + " " + n + "(" + params + ");")
-    proto = signature.rstrip("{ \n") + ";"
+    proto = unproto or signature.rstrip("{ \n") + ";"
     # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
+    if unproto:  # R201: TU callers keep their arguments; only the return type follows the draft
+        new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
     # Use the definition signature: an unprototyped declaration conflicts with
     # narrow parameters under MWCC default argument promotions.
-    if not knr:
+    if not knr and not unproto:
         old = re.search(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(([^\n;{{}}()]+)\)\s*;$", new, re.M)
         new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
         if old:

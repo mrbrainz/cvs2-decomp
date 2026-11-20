@@ -11,13 +11,17 @@ applies the first rules that change the draft (never src/), then recompiles, up 
   retype       the draft declares a variable the TU declares with another type (`identifier redeclared`, `illegal type`,
                `pointer/array required`, conversions naming it): drop the draft declaration and access the TU symbol
                through a cast to the draft's type (array `((T *)&X)`, pointer `(*(T **)&X)`, scalar `(*(T *)&X)`); the
-               TU declaration is copied above the draft when the TU declares it only after the slot
+               TU declaration is copied above the draft when the TU declares it only after the slot, or (type defined
+               there too) the draft is marked `/* splice: hoist X */` so the splice moves the TU typedef + decl up
   drop-proto   the draft prototypes a TU function with another signature: drop the draft prototype
   arity        `function call 'f(..)' does not match 'f(..)'` for a callee: pad with 0 or drop trailing arguments
                (match_gate_fix.rewrite_calls); for the draft's own function (TU callers disagree with the draft
                signature) the needed src fix is recorded, not applied
   convert      `illegal implicit conversion from 'A' to 'B'` on a draft line: cast the assigned/returned value to B, or
                cast call arguments to the callee's TU pointer parameter types
+  unproto      TU callers disagree with the draft signature (count or word/pointer types): mark the draft with
+               automatch.SPLICE_UNPROTO so the integration splice declares `ret fn();` and callers compile as before
+               (R201; not for narrow/float parameters)
   scalar-index, empty-default   the existing match_gate_fix rules
 
 A repaired draft is stored only when it compiles in TU context: match_db.offer_draft (lowest diff wins); when the
@@ -47,6 +51,7 @@ OUT = ROOT / 'try/reports/tu_repair'
 CAUSES = ROOT / 'try/reports/diff_causes/cache.json'
 
 import match_gate_fix as gate  # noqa: E402
+from automatch import SPLICE_UNPROTO, unproto_signature  # noqa: E402
 
 # MWCC type spellings -> C spellings the drafts use (common.h typedefs).
 MW_TYPES = {'unsigned char': 'u8', 'signed char': 's8', 'char': 's8', 'unsigned short': 'u16', 'short': 's16',
@@ -207,6 +212,15 @@ def add_before_definition(text, fn, line):
     return text[:at] + line + '\n' + text[at:]
 
 
+def hoist_or_copy(text, src, fn, name, d):
+    """The TU declares `name` only after fn's slot: copy its declaration above the draft, or when its type is
+    defined there too, mark the draft so the integration splice moves the TU typedef + declaration up (R201)."""
+    if d[1]:
+        return add_before_definition(text, fn, d[1])
+    marker = f'/* splice: hoist {name} */'
+    return text if marker in text else marker + '\n' + text
+
+
 def drop_draft_proto(text, fn, name):
     """Remove the draft's file-scope prototype of `name` (not fn's definition)."""
     at = definition_start(text, fn)
@@ -298,18 +312,15 @@ def repair_round(text, tu, fn, out, src, seen):
     # redeclared symbols: variables are retyped, prototypes dropped
     for name in dict.fromkeys(re.findall(r"identifier '(\w+)' redeclared", flat)):
         if name == fn:
-            notes.append(f'{fn} declared by the TU with another signature; src prototype/callers need the draft one')
+            notes.append(f'{fn} declared by the TU with another signature; src prototype/callers need the draft one (src caller)')
             continue
         if name in decls:
             typ, form, _ = decls[name]
             d = tu_decl(src, name, slot_at)
-            if d and d[0] > slot_at and not d[1]:
-                notes.append(f'{name}: TU declares it after the slot with a type defined there; src order needs changing')
-                continue
             got = retype(new, fn, name, typ, form)
             if got:
                 if d and d[0] > slot_at:
-                    got = add_before_definition(got, fn, d[1])
+                    got = hoist_or_copy(got, src, fn, name, d)
                 new = got
                 rules.append('retype')
         else:
@@ -325,19 +336,19 @@ def repair_round(text, tu, fn, out, src, seen):
             if not any(re.search(rf'(?<![\w.>]){re.escape(name)}\b', e['code']) for e in bad):
                 continue
             d = tu_decl(src, name, slot_at)
-            if d is None or same_type(typ, form, d) or (d[0] > slot_at and not d[1]):
+            if d is None or same_type(typ, form, d):
                 continue
             got = retype(new, fn, name, typ, form)
             if got:
                 if d[0] > slot_at:
-                    got = add_before_definition(got, fn, d[1])
+                    got = hoist_or_copy(got, src, fn, name, d)
                 new = got
                 rules.append('retype')
     # callee argument counts
     for callee, supplied, wanted in gate.parse_arity_errors(out):
         if callee == fn:
             notes.append(f'TU callers pass {supplied} argument(s) to {fn}; draft signature takes {wanted}: '
-                         f'src callers or the draft signature need changing')
+                         f'src callers or the draft signature need changing (src caller arity)')
             continue
         if (callee, supplied, wanted) in seen:
             continue
@@ -358,6 +369,15 @@ def repair_round(text, tu, fn, out, src, seen):
                 rules.append('convert')
             elif e['code'].strip() and e['code'].strip() not in new:
                 notes.append('conversion outside the draft (src caller vs draft signature): ' + e['code'].strip()[:80])
+    if new == text and SPLICE_UNPROTO not in text and any('src caller' in n for n in notes):
+        # R201: TU callers disagree with the draft signature: keep fn's TU declaration unprototyped
+        at = definition_start(text, fn)
+        sig = re.search(r'^[^\n;]*\)', text[at:], re.M) if at is not None else None
+        if sig and unproto_signature(sig.group(0), fn) is not None:
+            new = SPLICE_UNPROTO + '\n' + text
+            rules.append('unproto')
+        elif sig:
+            notes.append(f'{fn} has narrow/float parameters: TU callers must change in src (no unprototyped splice)')
     if new == text and 'pointer/array required' in out:
         got = gate.rewrite_scalar_index(new)
         if got:

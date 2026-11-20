@@ -73,7 +73,7 @@ class RetypeTests(unittest.TestCase):
         self.assertTrue(R.same_type('u8', 'array', later))
         self.assertFalse(R.same_type('u8 *', 'pointer', R.tu_decl(TU, 'Sys', slot)))
         hidden = 'INCLUDE_ASM("a", f);\ntypedef struct { s32 a; } Ent;\nextern Ent tbl[];\n'
-        self.assertIsNone(R.tu_decl(hidden, 'tbl', 0)[1])  # its type is defined after the slot
+        self.assertIsNone(R.tu_decl(hidden, 'tbl', 0)[1])  # its type is defined after the slot: splice hoist
 
 
 class RoundTests(unittest.TestCase):
@@ -135,12 +135,32 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(rules, ['arity'])
         self.assertIn('flMemcpy(1, 2, 3, 0);', new)
 
-    def test_own_signature_recorded_not_fixed(self):
+    def test_own_signature_noted_and_marked_unprototyped(self):
         draft = 'void f(void *a, s32 *b) {\n}\n'
         out = mw(9, 'f(p);', "function call 'f(void *)' does not match", "'f(void *, int *)'")
         new, rules, notes = self.round(draft, out)
-        self.assertEqual((new, rules), (draft, []))
+        self.assertEqual(rules, ['unproto'])  # R201: no src edit; the splice keeps the TU declaration unprototyped
         self.assertIn('src callers', notes[0])
+
+    def test_tu_caller_clash_adds_unprototyped_marker(self):
+        draft = 's32 f(PLW *wk) {\n    return 0;\n}\n'
+        out = mw(9, 'f();', "function call 'f()' does not match", "'f(struct PLW *)'")
+        new, rules, _ = self.round(draft, out)
+        self.assertEqual(rules, ['unproto'])
+        self.assertTrue(new.startswith('/* splice: unprototyped */\n'))
+        narrow = 's32 f(s8 n) {\n    return n;\n}\n'
+        out = mw(9, 'f();', "function call 'f()' does not match", "'f(signed char)'")
+        new, rules, notes = self.round(narrow, out)
+        self.assertEqual((new, rules), (narrow, []))
+        self.assertTrue(any('narrow' in n for n in notes))
+
+    def test_type_defined_after_slot_adds_hoist_marker(self):
+        tu = TU + 'typedef struct { f32 x; } Fad;\nextern Fad fad_tbl[];\n'
+        draft = 'extern u8 fad_tbl[];\nvoid f() {\n    fad_tbl[1] = 0;\n}\n'
+        new, rules, _ = R.repair_round(draft, 't', 'f', mw(9, 'x', "identifier 'fad_tbl' redeclared"), tu, set())
+        self.assertEqual(rules, ['retype'])
+        self.assertTrue(new.startswith('/* splice: hoist fad_tbl */\n'))
+        self.assertIn('((u8 *)&fad_tbl)[1] = 0;', new)
 
     def test_assignment_and_return_conversion(self):
         draft = 'u8 *f(s32 np) {\n    u8 *base;\n    base = np;\n    return np;\n}\n'
