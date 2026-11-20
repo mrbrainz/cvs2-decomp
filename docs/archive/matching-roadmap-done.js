@@ -3274,6 +3274,24 @@
   "note": "2026-11-20: hoist_callee_prototypes now collects every identifier in the draft body, not only `name(` calls (65ee5ab9); r1-w1/t0/a1.c re-scores MATCH in TU context; staged and integrated through match_queue_integrate (01d49b14, switch-table path, byte-identical ninja + coverage). 1,314 -> 1,313 game INCLUDE_ASM. Tests: test_automatch 73 OK, supervisor 62 OK, matching 61 OK."
  },
  {
+  "id": "R193",
+  "order": 142,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_supervisor.py",
+   "tools/test_match_supervisor.py",
+   "try/matching/supervisor/20261120-094324-034840/r1-w2/worker.log"
+  ],
+  "title": "Supervisor failure_reason: ignore infrastructure phrases inside files a worker read",
+  "description": "2026-11-20 2-hour trial (run 20261120-094324-034840, --yield-window 40) stopped after 3.5 min as `error: worker infrastructure failure` (24 visits, 0 MATCHes, $1.16, cache 94%). False positive: the r1-w2 worker Read its target's preflight.log (pls2d/pls2d_fr6_mov compile), which contains `STOP: worker failed; inspect retained log`. failure_reason() lowercases the whole stream-json worker log, tool_result contents included, and that phrase is one of its infrastructure patterns, so a normal compile-blocked target stopped the whole run.",
+  "done_when": "failure_reason only matches infrastructure phrases in the worker process's own output (stderr, system/result events, not tool_result contents); test: a stream log whose tool_result quotes the phrase gives no failure; a real launch failure still stops the run.",
+  "note": "2026-11-20 (69c5cd2d): own_output() drops stream-json `user` (tool_result) events before failure_reason's pattern match; run 20261120-094324-034840's r1-w2 log now gives no failure; test covers quoted tool_result, the worker's own text and a plain launch error. test_match_supervisor 63 OK."
+ },
+ {
   "id": "R172",
   "order": 143,
   "phase": "P6",
