@@ -221,6 +221,8 @@ def run(a):
         t, text, key, best = item
         rec = score(t, text, OUT)
         rec.update(key=key, stored_diff=best)
+        if 'Refusing to start MWCC' in rec.get('error', ''):
+            rec['key'] = None  # mwcc_guard refused (stuck wibo): not a draft failure, re-score next run
         with lock:
             cache[t] = rec
             done[0] += 1

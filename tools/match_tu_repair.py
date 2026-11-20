@@ -1,0 +1,526 @@
+#!/usr/bin/env python3
+"""R197: repair stored best drafts that do not compile in TU context (CPU only, no model calls).
+
+tools/diff_causes.py re-scores every remaining game draft with tools/tucmp.py (the integration splice). Drafts whose
+best_diff came from isolated scoring can fail there: the TU already declares a symbol with another type, a callee's
+TU prototype takes a different argument count, or a pointer/int conversion the TU prototype does not allow.
+
+For every target diff_causes classed `compile`, this tool compiles the draft in TU context, reads MWCC's errors and
+applies the first rules that change the draft (never src/), then recompiles, up to --max-rounds:
+
+  retype       the draft declares a variable the TU declares with another type (`identifier redeclared`, `illegal type`,
+               `pointer/array required`, conversions naming it): drop the draft declaration and access the TU symbol
+               through a cast to the draft's type (array `((T *)&X)`, pointer `(*(T **)&X)`, scalar `(*(T *)&X)`); the
+               TU declaration is copied above the draft when the TU declares it only after the slot
+  drop-proto   the draft prototypes a TU function with another signature: drop the draft prototype
+  arity        `function call 'f(..)' does not match 'f(..)'` for a callee: pad with 0 or drop trailing arguments
+               (match_gate_fix.rewrite_calls); for the draft's own function (TU callers disagree with the draft
+               signature) the needed src fix is recorded, not applied
+  convert      `illegal implicit conversion from 'A' to 'B'` on a draft line: cast the assigned/returned value to B, or
+               cast call arguments to the callee's TU pointer parameter types
+  scalar-index, empty-default   the existing match_gate_fix rules
+
+A repaired draft is stored only when it compiles in TU context: match_db.offer_draft (lowest diff wins); when the
+stored draft is the one verified here not to compile, match_db.replace_failing_draft swaps it for the repaired one
+(the old text is kept under try/reports/tu_repair/replaced/). TU-context MATCHes are listed for
+match_queue_integrate.py stage (full-ELF gate).
+
+  match_tu_repair.py run [--jobs N] [--limit N] [--max-rounds N] [--target T ...] [--dry-run]
+  match_tu_repair.py report
+Output: try/reports/tu_repair/{results.json,report.md}
+"""
+import argparse
+import collections
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+OUT = ROOT / 'try/reports/tu_repair'
+CAUSES = ROOT / 'try/reports/diff_causes/cache.json'
+
+import match_gate_fix as gate  # noqa: E402
+
+# MWCC type spellings -> C spellings the drafts use (common.h typedefs).
+MW_TYPES = {'unsigned char': 'u8', 'signed char': 's8', 'char': 's8', 'unsigned short': 'u16', 'short': 's16',
+            'unsigned int': 'u32', 'int': 's32', 'unsigned long': 'u32', 'long': 's32', 'float': 'f32',
+            'double': 'f64', 'void': 'void', 'unsigned long long': 'u64', 'long long': 's64'}
+CTRL = {'if', 'while', 'for', 'switch', 'return', 'sizeof', 'else', 'do', 'case', 'goto'}
+
+
+# ---------------------------------------------------------------- MWCC output
+
+def parse_errors(output):
+    """[{'line': N or None, 'code': source line, 'msg': message text}] from tucmp's MWCC tail."""
+    out = []
+    for blk in re.split(r'### mwccps2\.exe Compiler:', output)[1:]:
+        lines = [l[1:] if l.startswith('#') else l for l in blk.splitlines()]
+        code, num, msg, seen = '', None, [], False
+        for l in lines:
+            m = re.match(r'\s*(\d+):\s?(.*)$', l)
+            if m and not seen:
+                num, code = int(m.group(1)), m.group(2)
+                continue
+            if re.match(r'\s*Error:', l):
+                seen = True
+                continue
+            if seen:
+                if not l.strip() or l.startswith('##') or 'Errors caused' in l:
+                    break
+                msg.append(l.strip())
+        if seen:
+            out.append(dict(line=num, code=code, msg=' '.join(msg)))
+    return out
+
+
+def c_type(mw):
+    """MWCC type spelling -> C cast spelling, or None (anonymous struct, function or array type)."""
+    t = ' '.join(mw.split())
+    if '(' in t or '[' in t or re.search(r'\bstruct\s*\*|\bstruct\s*$|\bunion\s*\*', t):
+        return None
+    stars = t.count('*')
+    base = t.replace('*', '').replace('const ', '').replace('volatile ', '').strip()
+    if base in MW_TYPES:
+        base = MW_TYPES[base]
+    elif re.fullmatch(r'struct PLW', base):
+        base = 'PLW'
+    elif not re.fullmatch(r'(struct|union|enum) \w+', base):
+        return None
+    return base + (' ' + '*' * stars if stars else '')
+
+
+# ---------------------------------------------------------------- draft structure
+
+def definition_start(text, fn):
+    """Index of fn's definition line in a draft (as automatch._apply_one finds it), or None."""
+    m = re.search(rf'^[^\n;]*\b{re.escape(fn)}\([^;]*?\)\s*\{{', text, re.M)
+    return m.start() if m else None
+
+
+def draft_decls(text, fn):
+    """File-scope variable declarations in the draft head: {name: (type, form, line)}; form array/pointer/scalar."""
+    at = definition_start(text, fn)
+    head = text[:at] if at is not None else ''
+    out = {}
+    for line in head.splitlines():
+        s = line.strip()
+        if '(' in s or not s.endswith(';') or s.startswith(('#', '//', '/*', 'typedef', '}')) or '{' in s:
+            continue
+        m = re.fullmatch(r'(?:extern\s+|static\s+)?((?:(?:const|volatile|unsigned|signed|struct|union|enum)\s+)*\w+)'
+                         r'\s*(\*+)?\s*(\w+)\s*(\[[^\]]*\])?\s*(?:=[^;]*)?;', s)
+        if not m or m.group(3) in ('void',):
+            continue
+        base, stars, name, arr = m.group(1), m.group(2) or '', m.group(3), m.group(4)
+        typ = base + (' ' + stars if stars else '')
+        form = 'array' if arr else 'pointer' if stars else 'scalar'
+        out[name] = (typ, form, line)
+    return out
+
+
+def tu_decl(src, name, slot):
+    """(position, forward declaration text) of the TU's file-scope declaration of `name`, or None."""
+    clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', lambda m: re.sub(r'[^\n]', ' ', m.group()), src)
+    u = re.search(rf'^(?:extern\s+)?(union|struct)\s*\{{(?:[^{{}}]|\{{[^{{}}]*\}})*\}}\s*{re.escape(name)}\s*(\[[^\]\n]*\])?\s*;', clean, re.M)
+    if u:  # anonymous union/struct (automatch's typed-union splice): the line itself is the declaration
+        line = src[u.start():u.end()]
+        return u.start(), (line if line.startswith('extern') else 'extern ' + line), 'anon ' + u.group(1), \
+            'array' if u.group(2) else 'scalar'
+    for m in re.finditer(rf'^(?!\s*(?:return|if|while|for)\b)([A-Za-z_][\w \t*]*?[\s*]){re.escape(name)}\s*(\[[^\]\n]*\])?'
+                         r'\s*(=|;)', clean, re.M):
+        before = clean[:m.start()]
+        if before.count('{') != before.count('}'):
+            continue  # inside a function or an initializer
+        typ = m.group(1).strip()
+        if typ.startswith('static') or 'typedef' in typ:
+            return m.start(), None
+        decl = ('' if typ.startswith('extern') else 'extern ') + typ + ('' if typ.endswith('*') else ' ') + name + \
+            ('[]' if m.group(2) else '') + ';'
+        base = ' '.join(re.sub(r'\b(extern|static|volatile|const)\b', '', typ).replace('*', ' * ').split())
+        kind = 'array' if m.group(2) else 'pointer' if '*' in base else 'scalar'
+        if not type_visible(src, base.replace('*', '').strip(), m.start() if m.start() < slot else slot):
+            decl = None  # its type is only defined after the slot: a copy above the draft would not compile
+        return m.start(), decl, base, kind
+    return None
+
+
+BUILTIN = set(MW_TYPES.values()) | {'u8', 's8', 'u16', 's16', 'u32', 's32', 'u64', 's64', 'f32', 'f64', 'PLW',
+                                    'int', 'char', 'short', 'long', 'float', 'double', 'unsigned', 'signed'}
+
+
+def type_visible(src, base, at):
+    """True when every type word of `base` is builtin, a common.h/plw.h name, or defined in src before `at`."""
+    words = [w for w in base.split() if w not in ('struct', 'union', 'enum')]
+    pre = src[:at]
+    for w in words:
+        if w in BUILTIN or re.match(r'(struct|union|enum) ', base):
+            continue
+        if not re.search(rf'\b{re.escape(w)}\s*;|}}\s*{re.escape(w)}\s*;|typedef[^;]*\b{re.escape(w)}\s*;', pre):
+            return False
+    return True
+
+
+def same_type(draft_typ, draft_form, tu):
+    """Draft and TU agree on a symbol's type (spacing and extern ignored)."""
+    if tu is None:
+        return True
+    norm = lambda t: ' '.join(t.replace('*', ' * ').split())  # noqa: E731
+    return norm(draft_typ) == tu[2] and draft_form == tu[3]
+
+
+def retype(text, fn, name, typ, form):
+    """Rewrite uses of `name` in fn's body through a cast to the draft's own type; drop the draft declaration."""
+    at = definition_start(text, fn)
+    if at is None or re.search(rf'\*\)&{re.escape(name)}\)', text[at:]):
+        return None  # missing definition, or already retyped
+    head, body = text[:at], text[at:]
+    head = re.sub(rf'^[^\n(]*?[\s*]{re.escape(name)}\s*(\[[^\]\n]*\])?\s*(=[^;\n]*)?;[ \t]*\n', '', head, flags=re.M)
+    brace = body.index('{')
+    sig, inner = body[:brace], body[brace:]
+    t = typ.rstrip()
+    base = f'(({t} *)&{name})'  # address of the symbol, typed as the draft declares it
+
+    def rep(m):
+        amp = m.group(1)
+        if amp and not re.search(r'(^|[(,=!?:;{}~|^+\-*/%<>]|\breturn)\s*$', inner[:m.start()]):
+            return amp + rep_bare(m)  # binary `a & X`, not address-of
+        if form == 'array':  # the array decays to base; `&X[i]` keeps its &
+            return (amp or '') + base if amp and re.match(r'\s*\[', inner[m.end():]) else base
+        return base if amp else f'(*{base})'  # pointer/scalar: an lvalue of the draft's type
+    def rep_bare(m):
+        return base if form == 'array' else f'(*{base})'
+    inner2 = re.sub(rf'(&\s*)?(?<![\w.>]){re.escape(name)}\b(?!\s*\()', rep, inner)
+    out = head + sig + inner2
+    return out if out != text else None
+
+
+def add_before_definition(text, fn, line):
+    at = definition_start(text, fn)
+    if at is None or line in text:
+        return text
+    return text[:at] + line + '\n' + text[at:]
+
+
+def drop_draft_proto(text, fn, name):
+    """Remove the draft's file-scope prototype of `name` (not fn's definition)."""
+    at = definition_start(text, fn)
+    if at is None or name == fn:
+        return None
+    head = re.sub(rf'^[^\n;{{}}=]*\b{re.escape(name)}\s*\([^;{{}}]*\)\s*;[ \t]*\n', '', text[:at], flags=re.M)
+    return head + text[at:] if head != text[:at] else None
+
+
+def _tu_params(src, callee):
+    m = re.search(rf'^[^\n;{{}}=]*?\b{re.escape(callee)}\s*\(([^;{{}}()]*)\)\s*[;{{]', src, re.M)
+    if not m:
+        return None
+    from automatch import split_args, param_type
+    ps = [param_type(p) for p in split_args(m.group(1))]
+    return [] if ps in ([], ['void']) else ps
+
+
+INT_TYPES = {'s32', 'u32', 'int', 's16', 'u16', 's8', 'u8', 'short', 'char', 'unsigned int', 'unsigned short',
+             'unsigned char', 'long', 'unsigned long'}
+
+
+def _cast(t, a):
+    a = a.strip()
+    if re.match(r'\(\s*' + re.escape(t) + r'\s*\)', a):
+        return None
+    return f'({t}) {a}' if re.fullmatch(r'[\w.>\-\[\]&*]+', a) else f'({t})({a})'
+
+
+def cast_line(text, fn, code, frm, to, src):
+    """Cast the value an `illegal implicit conversion` complains about on draft line `code`. None if n/a."""
+    at = definition_start(text, fn)
+    key = code.strip()
+    if at is None or len(key) < 4:
+        return None
+    pos = text.find(key, at)
+    if pos < 0:
+        return None
+    ls = text.rfind('\n', 0, pos) + 1
+    le = text.find('\n', pos)
+    le = len(text) if le < 0 else le
+    line = text[ls:le]
+    new = None
+    # Call arguments against the callee's TU prototype (pointer params, or a pointer passed as a word).
+    for call in re.finditer(r'(?<![\w.>])(\w+)\s*\(', line):
+        callee = call.group(1)
+        if callee in CTRL or callee == fn:
+            continue
+        params = _tu_params(src, callee)
+        end = gate._args_end(line, call.end() - 1)
+        if not params or end is None:
+            continue
+        args = gate._split_args(line[call.end():end])
+        changed = len(args) != len(params)  # MWCC reports the conversion before the count: fix both
+        args = args[:len(params)] + [' 0'] * (len(params) - len(args))
+        for i, (a, p) in enumerate(zip(args, params)):
+            want = p if '*' in p else (p if '*' in frm and p in INT_TYPES else None)
+            c = _cast(want, a) if want else None
+            if c and (want == c_type(to) or '*' in want):
+                args[i] = (' ' if i else '') + c
+                changed = True
+        if changed:
+            new = line[:call.end()] + ','.join(args) + line[end:]
+            break
+    target = c_type(to)
+    if new is None and target:
+        m = re.match(r'^(\s*)return\s+(.+);\s*$', line)
+        if m:
+            new = f'{m.group(1)}return {_cast(target, m.group(2)) or m.group(2)};'
+        else:
+            m = re.match(r'^(\s*[^=;!<>]*?[^=!<>+\-*/%&|^])=(?!=)\s*(.+);\s*$', line)
+            if m and _cast(target, m.group(2)):
+                new = f'{m.group(1)}= {_cast(target, m.group(2))};'
+    if not new or new == line:
+        return None
+    return text[:ls] + new + text[le:]
+
+
+# ---------------------------------------------------------------- repair rules
+
+def repair_round(text, tu, fn, out, src, seen):
+    """Apply every rule that changes the draft for this MWCC output. Returns (new text, rules, notes)."""
+    errs = parse_errors(out)
+    flat = re.sub(r'\n#\s*', ' ', out)
+    rules, notes, new = [], [], text
+    decls = draft_decls(text, fn)
+    slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', src)
+    slot_at = slot.start() if slot else len(src)
+    # redeclared symbols: variables are retyped, prototypes dropped
+    for name in dict.fromkeys(re.findall(r"identifier '(\w+)' redeclared", flat)):
+        if name == fn:
+            notes.append(f'{fn} declared by the TU with another signature; src prototype/callers need the draft one')
+            continue
+        if name in decls:
+            typ, form, _ = decls[name]
+            d = tu_decl(src, name, slot_at)
+            if d and d[0] > slot_at and not d[1]:
+                notes.append(f'{name}: TU declares it after the slot with a type defined there; src order needs changing')
+                continue
+            got = retype(new, fn, name, typ, form)
+            if got:
+                if d and d[0] > slot_at:
+                    got = add_before_definition(got, fn, d[1])
+                new = got
+                rules.append('retype')
+        else:
+            got = drop_draft_proto(new, fn, name)
+            if got:
+                new = got
+                rules.append('drop-proto')
+    # variables named on failing lines (illegal type, pointer/array, conversions) whose TU type differs
+    if new == text:
+        bad = [e for e in errs if re.search(r'illegal type|pointer/array required|illegal (?:im|ex)plicit conversion|'
+                                            r'not a struct|type mismatch|illegal operand', e['msg'])]
+        for name, (typ, form, _) in decls.items():
+            if not any(re.search(rf'(?<![\w.>]){re.escape(name)}\b', e['code']) for e in bad):
+                continue
+            d = tu_decl(src, name, slot_at)
+            if d is None or same_type(typ, form, d) or (d[0] > slot_at and not d[1]):
+                continue
+            got = retype(new, fn, name, typ, form)
+            if got:
+                if d[0] > slot_at:
+                    got = add_before_definition(got, fn, d[1])
+                new = got
+                rules.append('retype')
+    # callee argument counts
+    for callee, supplied, wanted in gate.parse_arity_errors(out):
+        if callee == fn:
+            notes.append(f'TU callers pass {supplied} argument(s) to {fn}; draft signature takes {wanted}: '
+                         f'src callers or the draft signature need changing')
+            continue
+        if (callee, supplied, wanted) in seen:
+            continue
+        seen.add((callee, supplied, wanted))
+        got = gate.rewrite_calls(new, callee, supplied, wanted)
+        if got:
+            new = got
+            rules.append('arity')
+    # implicit conversions on draft lines
+    if new == text:
+        for e in errs:
+            m = re.search(r"illegal implicit conversion from '([^']+)' to '([^']+)'", e['msg'])
+            if not m or not e['code']:
+                continue
+            got = cast_line(new, fn, e['code'], m.group(1), m.group(2), src)
+            if got:
+                new = got
+                rules.append('convert')
+            elif e['code'].strip() and e['code'].strip() not in new:
+                notes.append('conversion outside the draft (src caller vs draft signature): ' + e['code'].strip()[:80])
+    if new == text and 'pointer/array required' in out:
+        got = gate.rewrite_scalar_index(new)
+        if got:
+            new = got
+            rules.append('scalar-index')
+    if new == text and 'illegal use of keyword' in out:
+        got = gate.drop_empty_else_default(new)
+        if got:
+            new = got
+            rules.append('empty-default')
+    return new, list(dict.fromkeys(rules)), list(dict.fromkeys(notes))
+
+
+def tucmp(tu, fn, text, scratch):
+    """(diff or None, output) for a draft text in TU context (tools/tucmp.py, the integration splice)."""
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile('w', suffix='.c', prefix=fn + '-', dir=scratch, delete=False) as f:
+        f.write(text)
+    env = dict(os.environ, MATCH_SCRATCH=str(scratch))
+    try:
+        r = subprocess.run([sys.executable, 'tools/tucmp.py', tu, fn, f.name], cwd=ROOT, env=env, capture_output=True,
+                           text=True, stdin=subprocess.DEVNULL, timeout=420)
+        out = r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        out = 'compile timeout'
+    finally:
+        os.unlink(f.name)
+    m = re.search(re.escape(f'{tu}/{fn}') + r': (MATCH|(\d+) diff lines)', out)
+    return (None if not m else 0 if m.group(1) == 'MATCH' else int(m.group(2))), out
+
+
+def repair(target, text, max_rounds=6, scratch=None, compile_fn=None, src=None):
+    """Compile/repair loop for one draft. Returns dict(status, diff, text, rules, notes, error)."""
+    tu, fn = target.split('/')
+    scratch = scratch or OUT / 'tmp'
+    compile_fn = compile_fn or (lambda t: tucmp(tu, fn, t, scratch))
+    src = src if src is not None else subprocess.run(['git', 'show', f'HEAD:src/{tu}.c'], cwd=ROOT,
+                                                     capture_output=True, text=True, check=True).stdout
+    rules, notes, seen, err = [], [], set(), ''
+    for rnd in range(max_rounds + 1):
+        diff, out = compile_fn(text)
+        if diff is not None:
+            return dict(status='compiles' if rnd else 'already-compiles', diff=diff, text=text, rules=rules,
+                        notes=notes, rounds=rnd)
+        err = gate.first_errors(out) or out.strip()[-200:]
+        if rnd == max_rounds:
+            break
+        new, r, n = repair_round(text, tu, fn, out, src, seen)
+        notes += [x for x in n if x not in notes]
+        if new == text:
+            break
+        rules += [x for x in r if x not in rules]
+        text = new
+    return dict(status='manual', diff=None, text=text, rules=rules, notes=notes, error=err, rounds=rnd)
+
+
+# ---------------------------------------------------------------- store
+
+def store(target, res, failing_text, db=None):
+    """Offer a compiling repaired draft. Returns 'offered', 'replaced' or 'kept'."""
+    import match_db
+    con = match_db.connect(db)
+    try:
+        with match_db.tx(con):
+            if match_db.offer_draft(con, target, res['diff'], res['text']):
+                match_db._event(con, target, 'tu_repair', diff=res['diff'], rules=res['rules'], replaced=False)
+                return 'offered'
+            if match_db.replace_failing_draft(con, target, res['diff'], res['text'], failing_text):
+                match_db._event(con, target, 'tu_repair', diff=res['diff'], rules=res['rules'], replaced=True)
+                return 'replaced'
+        return 'kept'
+    finally:
+        con.close()
+
+
+def compile_targets():
+    cache = json.loads(CAUSES.read_text())
+    return sorted(t for t, r in cache.items() if r.get('primary') == 'compile'), cache
+
+
+def run(a):
+    import match_db
+    OUT.mkdir(parents=True, exist_ok=True)
+    targets, cache = compile_targets()
+    if a.target:
+        targets = [t for t in a.target]
+    from diff_causes import game_targets, drafts
+    live = set(game_targets())
+    have = drafts(match_db.DEFAULT_DB)
+    targets = [t for t in targets if t in live and t in have]
+    if a.limit:
+        targets = targets[:a.limit]
+    res_path = OUT / 'results.json'
+    results = json.loads(res_path.read_text()) if res_path.is_file() else {}
+    if not a.target:  # a rerun retries only what is still manual (repaired drafts are already stored)
+        targets = [t for t in targets if results.get(t, {}).get('status') not in ('compiles', 'already-compiles')]
+    lock, done = threading.Lock(), [0]
+
+    def one(t):
+        text = have[t][1]
+        r = repair(t, text, a.max_rounds, scratch=OUT / 'tmp')
+        r['kind'] = (cache.get(t, {}).get('tags') or ['?'])[0]
+        r['stored_diff'] = have[t][0]
+        if r['status'] == 'compiles' and not a.dry_run:
+            r['store'] = store(t, r, text)
+            if r['store'] == 'replaced':
+                p = OUT / 'replaced' / (t.replace('/', '.') + '.c')
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+        rec = {k: v for k, v in r.items() if k != 'text'}
+        if r['status'] != 'already-compiles':
+            rec['draft'] = r['text']
+        with lock:
+            results[t] = rec
+            done[0] += 1
+            if done[0] % 20 == 0 or done[0] == len(targets):
+                res_path.write_text(json.dumps(results, indent=1, sort_keys=True))
+                print(f'{done[0]}/{len(targets)}', flush=True)
+
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        list(ex.map(one, targets))
+    res_path.write_text(json.dumps(results, indent=1, sort_keys=True))
+    return write_report(results)
+
+
+def write_report(results):
+    by = collections.defaultdict(collections.Counter)
+    rules = collections.Counter()
+    for r in results.values():
+        by[r.get('kind', '?')][r['status']] += 1
+        if r['status'] == 'compiles':
+            rules.update(r['rules'])
+    matches = sorted(t for t, r in results.items() if r.get('diff') == 0)
+    notes = {t: r['notes'] for t, r in results.items() if r.get('notes') and r['status'] == 'manual'}
+    lines = ['# TU-context draft repair (R197, CPU only)', '', '| Kind | compiles | manual | already compiles |',
+             '|---|---|---|---|']
+    for k, c in sorted(by.items(), key=lambda kv: -sum(kv[1].values())):
+        lines.append(f"| {k} | {c['compiles']} | {c['manual']} | {c['already-compiles']} |")
+    lines += ['', 'Rules used by repaired drafts: ' + ', '.join(f'{k} {v}' for k, v in rules.most_common()), '',
+              f'TU-context MATCH: {len(matches)} ' + ' '.join(matches), '',
+              '## Needs a src change (not applied)', '']
+    lines += [f'- {t}: ' + '; '.join(n) for t, n in sorted(notes.items()) if any('src' in x for x in n)]
+    (OUT / 'report.md').write_text('\n'.join(lines) + '\n')
+    return '\n'.join(lines)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    r = sub.add_parser('run')
+    r.add_argument('--jobs', type=int, default=6)
+    r.add_argument('--limit', type=int)
+    r.add_argument('--max-rounds', type=int, default=6)
+    r.add_argument('--target', nargs='*')
+    r.add_argument('--dry-run', action='store_true', help='repair and score, store nothing')
+    sub.add_parser('report')
+    a = ap.parse_args(argv)
+    os.chdir(ROOT)
+    if a.cmd == 'run':
+        print(run(a))
+    else:
+        print(write_report(json.loads((OUT / 'results.json').read_text())))
+
+
+if __name__ == '__main__':
+    main()
