@@ -64,6 +64,9 @@ bool state_trace_complete = false;
 EeScheduler *state_ee = nullptr;
 uint64_t last_frame_hash = 0;
 bool last_frame_valid = false;
+std::string title_entry_path;
+bool title_entry_captured = false;
+PS2Runtime::RecompiledFunction guest_demo_wait00 = nullptr;
 
 uint64_t hash_bytes(const uint8_t *data, size_t size) {
     uint64_t hash = 14695981039346656037ull;
@@ -108,6 +111,42 @@ void live_scePadRead(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
     const LivePad &p = port < 2 ? live_pads[port] : LivePad{};
     ps2_stubs::setPadOverrideState(p.buttons, p.ax[2], p.ax[3], p.ax[0], p.ax[1]);
     guest_scePadRead(ram, ctx, rt);
+}
+
+void title_entry_demo_wait00(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
+    // Capture before the first write in demo_wait00 (guest 0x2D64B0).
+    if (!title_entry_captured) {
+        constexpr uint32_t sys_pointer_addr = 0x3F2570;
+        constexpr uint32_t psw_addr = 0x49D5D0;
+        constexpr size_t sys_size = 0x204, psw_size = 0x50;
+        uint32_t sys = 0;
+        std::memcpy(&sys, ram + sys_pointer_addr, sizeof sys);
+        if (!sys || sys > cvs2::recomp::ram_size - sys_size)
+            throw std::runtime_error("P70 title entry has invalid Sys pointer");
+        if (psw_addr > cvs2::recomp::ram_size - psw_size)
+            throw std::runtime_error("P70 Psw address outside guest RAM");
+        FILE *f = std::fopen(title_entry_path.c_str(), "wb");
+        if (!f) throw std::runtime_error("P70 title entry capture not writable: " + title_entry_path);
+        auto hex = [f](const uint8_t *p, size_t n) {
+            for (size_t i = 0; i < n; ++i) std::fprintf(f, "%02x", p[i]);
+            std::fputc('\n', f);
+        };
+        const uint64_t flip = cvs2::recomp::flip_count();
+        std::fprintf(f, "format=p70-title-entry-v1\nflip=%llu\nsys_ptr=%08x\nsys_addr=%08x\nsys_size=%zu\npsw_addr=%08x\npsw_size=%zu\n",
+                     static_cast<unsigned long long>(flip), sys, sys_pointer_addr, sys_size, psw_addr, psw_size);
+        std::fprintf(f, "sys_hash=%016llx\npsw_hash=%016llx\n",
+                     static_cast<unsigned long long>(hash_bytes(ram + sys, sys_size)),
+                     static_cast<unsigned long long>(hash_bytes(ram + psw_addr, psw_size)));
+        std::fputs("sys_hex=", f); hex(ram + sys, sys_size);
+        std::fputs("psw_hex=", f); hex(ram + psw_addr, psw_size);
+        if (std::fclose(f)) throw std::runtime_error("P70 title entry capture write failed");
+        title_entry_captured = true;
+        std::cout << "[probe] P70 title entry at flip " << flip << " Sys=0x" << std::hex << sys
+                  << " Sys hash=" << hash_bytes(ram + sys, sys_size)
+                  << " Psw hash=" << hash_bytes(ram + psw_addr, psw_size) << std::dec << std::endl;
+    }
+    guest_demo_wait00(ram, ctx, rt);
+    if (title_entry_captured && state_ee) state_ee->requestStop();
 }
 
 void pad_on_flip(uint64_t n) {
@@ -538,6 +577,14 @@ int main(int argc, char **argv) {
         EeScheduler &ee = rt.eeScheduler();
         ee.reset(ram, c);
         state_ee = &ee;
+        if (const char *path = std::getenv("CVS2_PROBE_TITLE_ENTRY")) {
+            title_entry_path = path;
+            if (title_entry_path.empty()) throw std::runtime_error("CVS2_PROBE_TITLE_ENTRY needs a path");
+            if (!rt.hasFunction(0x002D64B0)) throw std::runtime_error("demo_wait00 missing from closure");
+            guest_demo_wait00 = rt.lookupFunction(0x002D64B0);
+            if (!rt.replaceFunction(0x002D64B0, title_entry_demo_wait00))
+                throw std::runtime_error("demo_wait00 capture wrap rejected");
+        }
         // crt0 _InitSys 0x10BFE8 -> InitThread 0x104C00 ends with
         // ChangeThreadPriority(GetThreadId(), 1) (0x104CB4); the probe enters
         // at main, so apply it here. At priority 0, ADXM_SetupThrd copies
@@ -631,8 +678,8 @@ int main(int argc, char **argv) {
                   << " modules " << iop.emulatorLoadedModules << " threads " << iop.emulatorThreads
                   << " rpc servers " << iop.emulatorRpcServers << '\n';
         for (auto &d : iop.diagnostics) std::cout << "  iop: " << d << '\n';
-        std::cout << "title not reached\n";
-        return user_quit || state_trace_complete ? 0 : watchdog ? 4 : 2;  // explicit stop is success
+        std::cout << (title_entry_captured ? "title entry captured\n" : "title not reached\n");
+        return user_quit || state_trace_complete || title_entry_captured ? 0 : watchdog ? 4 : 2;  // explicit stop is success
     } catch (const cvs2::recomp::Unimplemented &e) {
         std::cout << "FIRST UNIMPLEMENTED: " << e.what() << " 0x" << std::hex << e.address << '\n';
         return 2;
