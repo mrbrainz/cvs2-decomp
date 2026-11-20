@@ -96,6 +96,25 @@ Z/X/C = cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start,
 watchdog is lifted (24 h); Escape or closing the window stops the run. Pad 0 only (the override hook is single-port).
 The window needs a display and SDL; try it by hand (the scripted CVS2_PROBE_PAD path is verified, live mode is not yet).
 
+## Determinism replay (P27)
+
+`port/tools/determinism.py` records one trace per host with the same input script
+(`port/tools/p27_boot_to_fight.pad`), initial memory cards and original disc ELF. Build the O1 probe
+for each host and run from the repository root:
+
+```
+make -C port/recomp all OPT=1
+python3 port/tools/determinism.py record --out try/scratch/p27/mac
+python3 port/tools/determinism.py compare try/scratch/p27/mac try/scratch/p27/linux try/scratch/p27/windows
+python3 port/tools/determinism.py compare --frames try/scratch/p27/mac try/scratch/p27/linux try/scratch/p27/windows
+```
+
+The recorder stops after 2100 flips and requires a fight scene before accepting
+the run. Each trace contains Sys and both PLW hashes per flip, plus an optional
+reference-renderer frame hash. The comparator checks the ELF and input digests,
+complete flip sequence, and first differing state field; `--frames` also checks
+the rendered output. Trace and log files stay under ignored `try/scratch/`.
+
 ## Regenerating the PS2Recomp output (P32)
 `python3 tools/recomp_regen.py` (add `--force` to redo) runs analyzer, pass 1, `recomp_cfg.py` and pass 2 from
 build/SLUS_202.46.elf into port/build/recomp-gen/out2 (about 11 s, 14,277 functions, 0 errors; stubs 365 -> 376, skip 353).

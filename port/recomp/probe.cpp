@@ -58,6 +58,18 @@ std::string png_out_path = "title_recomp.png";
 uint64_t png_target_flip = 0;
 std::vector<uint64_t> png_flip_list;  // P54: CVS2_PROBE_PNG_FLIP=a,b,c (any stage): <stem>_<flip>.png (+ RAM if RAMDUMP)
 bool png_saved = false;
+FILE *state_trace = nullptr;
+uint64_t state_stop_flip = 0;
+bool state_trace_complete = false;
+EeScheduler *state_ee = nullptr;
+uint64_t last_frame_hash = 0;
+bool last_frame_valid = false;
+
+uint64_t hash_bytes(const uint8_t *data, size_t size) {
+    uint64_t hash = 14695981039346656037ull;
+    for (size_t i = 0; i < size; ++i) hash = (hash ^ data[i]) * 1099511628211ull;
+    return hash;
+}
 
 // CVS2_PROBE_PAD=live: host keyboard/gamepad through shims/host_pad.c (SDL game controller API, one mapping
 // on every OS; keyboard on pad 0) instead of a script. Window close or Escape stops the run. P38: per port.
@@ -198,6 +210,7 @@ void weave_fields(std::vector<uint8_t> &px, uint32_t w, uint32_t &h) {
 
 void render_on_flip(uint64_t n, PS2Runtime *rt) {
     if (!rt) return;
+    last_frame_valid = false;
     static const bool framelog = std::getenv("CVS2_PROBE_FRAMELOG") != nullptr;  // P33 evidence: per-flip size/hash
     rt->gs().latchHostPresentationFrame();
     std::vector<uint8_t> pixels;
@@ -205,6 +218,7 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
     bool usedPref = false;
     if (rt->gs().copyLatchedHostPresentationFrame(pixels, w, h, &dispFbp, &srcFbp, &usedPref) && !pixels.empty() && w > 0 && h > 0) {
         weave_fields(pixels, w, h);
+        if (state_trace) { last_frame_hash = hash_bytes(pixels.data(), pixels.size()); last_frame_valid = true; }
         if (framelog) {
             uint64_t hash = 1469598103934665603ull;
             size_t lit = 0, top = 0;
@@ -330,6 +344,40 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
                 png_saved = true;
             }
         }
+    }
+}
+void trace_on_flip(uint64_t n, PS2Runtime *rt) {
+    render_on_flip(n, rt);
+    if (!state_trace || !rt) return;
+    const uint8_t *ram = rt->memory().getRDRAM();
+    uint32_t sys = 0;
+    std::memcpy(&sys, ram + 0x3F2570, sizeof sys);
+    const bool valid_sys = sys != 0 && sys <= cvs2::recomp::ram_size - 0x15Au;
+    const uint32_t mode = valid_sys ? uint32_t(ram[sys]) | (uint32_t(ram[sys + 1]) << 8) |
+                                      (uint32_t(ram[sys + 2]) << 16) | (uint32_t(ram[sys + 3]) << 24) : 0;
+    const uint64_t sys_hash = valid_sys ? hash_bytes(ram + sys, 0x15A) : 0;
+    const uint64_t p0_hash = hash_bytes(ram + 0x481780, 0x5D0);
+    const uint64_t p1_hash = hash_bytes(ram + 0x481780 + 0x5D0, 0x5D0);
+    auto rd32 = [&](uint32_t a) { uint32_t v = 0; if (a <= cvs2::recomp::ram_size - 4) std::memcpy(&v, ram + a, 4); return v; };
+    uint32_t node = rd32(0x485370 + 4 * 7);
+    unsigned fight_nodes = 0;
+    bool fight_handlers = true;
+    while (node && node <= cvs2::recomp::ram_size - 0x14 && fight_nodes < 300) {
+        if (rd32(node + 0x10) != 0x2D5A00u) fight_handlers = false;
+        ++fight_nodes;
+        node = rd32(node + 0xC);
+    }
+    if (!fight_handlers) fight_nodes = 0;
+    std::fprintf(state_trace, "%llu,%08x,%08x,%u,%016llx,%016llx,%016llx,",
+                 static_cast<unsigned long long>(n), sys, mode, fight_nodes,
+                 static_cast<unsigned long long>(sys_hash), static_cast<unsigned long long>(p0_hash),
+                 static_cast<unsigned long long>(p1_hash));
+    if (last_frame_valid) std::fprintf(state_trace, "%016llx\n", static_cast<unsigned long long>(last_frame_hash));
+    else std::fputs("-\n", state_trace);
+    if (n % 60 == 0) std::fflush(state_trace);
+    if (state_stop_flip && n >= state_stop_flip && state_ee) {
+        state_trace_complete = true;
+        state_ee->requestStop();
     }
 }
 void parse_pad_script(const char *env) {
@@ -489,6 +537,7 @@ int main(int argc, char **argv) {
         // no thread can make progress (e.g. a missing body left it dormant).
         EeScheduler &ee = rt.eeScheduler();
         ee.reset(ram, c);
+        state_ee = &ee;
         // crt0 _InitSys 0x10BFE8 -> InitThread 0x104C00 ends with
         // ChangeThreadPriority(GetThreadId(), 1) (0x104CB4); the probe enters
         // at main, so apply it here. At priority 0, ADXM_SetupThrd copies
@@ -527,7 +576,16 @@ int main(int argc, char **argv) {
             if (std::strchr(env, ',')) { for (const char *q = env; *q; ) { char *e; png_flip_list.push_back(std::strtoull(q, &e, 0)); q = *e ? e + 1 : e; } }
             else png_target_flip = std::strtoull(env, nullptr, 0);
         }
-        cvs2::recomp::on_flip_post = render_on_flip;
+        if (const char *path = std::getenv("CVS2_PROBE_STATE_HASH")) {
+            if (!(state_trace = std::fopen(path, "w"))) throw std::runtime_error("state trace not writable");
+            std::fputs("flip,sys_ptr,sys_mode,fight_nodes,sys_hash,plw0_hash,plw1_hash,frame_hash\n", state_trace);
+            if (const char *stop = std::getenv("CVS2_PROBE_STOP_FLIP")) {
+                char *end = nullptr;
+                state_stop_flip = std::strtoull(stop, &end, 0);
+                if (!state_stop_flip || !end || *end) throw std::runtime_error("invalid CVS2_PROBE_STOP_FLIP");
+            }
+        }
+        cvs2::recomp::on_flip_post = trace_on_flip;
         std::atomic<bool> watchdog{false};
         // Sys 0x3F2570 (pointer, gp_rel): auto_load 0x344B60 dispatches on
         // byte Sys+2 through auto_load_jmp__121; bytes 0..3 are printed with
@@ -560,6 +618,7 @@ int main(int argc, char **argv) {
             watchdog = true; ee.requestStop();
         }).detach();
         ee.run();
+        if (state_trace) { std::fclose(state_trace); state_trace = nullptr; }
         if (pad_rec) { for (int i = 0; i < 2; ++i) rec_emit(i, cvs2::recomp::flip_count()); std::fputc('\n', pad_rec); std::fclose(pad_rec); pad_rec = nullptr; }
         auto snap = ee.snapshot();
         std::cout << (watchdog ? "WATCHDOG STOP" : "SCHEDULER STOPPED") << ": vsync tick "
@@ -573,7 +632,7 @@ int main(int argc, char **argv) {
                   << " rpc servers " << iop.emulatorRpcServers << '\n';
         for (auto &d : iop.diagnostics) std::cout << "  iop: " << d << '\n';
         std::cout << "title not reached\n";
-        return user_quit ? 0 : watchdog ? 4 : 2;  // a requested quit is not a failure
+        return user_quit || state_trace_complete ? 0 : watchdog ? 4 : 2;  // explicit stop is success
     } catch (const cvs2::recomp::Unimplemented &e) {
         std::cout << "FIRST UNIMPLEMENTED: " << e.what() << " 0x" << std::hex << e.address << '\n';
         return 2;

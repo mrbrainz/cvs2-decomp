@@ -79,7 +79,7 @@
     "order": 11,
     "phase": "Q8",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P07",
      "P24"
@@ -92,7 +92,8 @@
     "title": "Cross-host determinism test (frame/state hashes)",
     "description": "Replay the same recorded input on macOS arm64, Linux x86-64 and Windows x86-64 and compare per-frame PLW/Sys state hashes (and frame hashes with the reference renderer). Fighting-game logic must match across hosts.",
     "done_when": "Identical state hashes across the three OSes over a scripted boot-to-fight loop, run in CI where disc data is available locally.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing",
+    "note": "2026-11-20: probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Still required: Linux x86-64 and Windows x86-64 probe builds and traces using the same disc ELF and initial memory cards, three-host comparison, and CI execution where disc data is locally available."
    },
    {
     "id": "P13",
