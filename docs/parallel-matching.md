@@ -159,6 +159,15 @@ baseline/best-draft re-score first; a MATCH skips the model. All workers exit be
 the run; only its own stopped workers are recovered. Logs in `try/matching/supervisor/RUN/` (`summary.json`, per-target
 `evidence.json`). Claude workers: Sonnet; Codex: GPT-6 Luna/high; no automatic expensive fallback.
 
+**Stop conditions (R183):** besides `--rounds`, deadlines, the STOP file and `--usage-cmd`/`--usage-stop` (five-hour):
+`--yield-window N` (default 15, 0 = off) stops after N model visits in a row without a MATCH (≈3 scored runs per visit);
+an empty model band ends as `no claimable work (pool exhausted: …)`; `--weekly-cmd CMD` (prints a weekly percent) with
+`--weekly-stop` (default 85) gates rounds, batches and launches like the five-hour check and also bounds `--rounds 0`; a
+failed weekly reading stops the run. Every stop drains in-flight workers and integrates their MATCHes first. `summary.json`
+carries `stop_code` (`yield`, `pool-exhausted`, `weekly-usage`, `five-hour-usage`, `usage-check-failed`, `rate-limit`,
+`deadline`, `stop-file`, `inputs-dirty`, …) and `matching.py record-run` writes a matching.db `runs` row (purpose
+`supervisor`, stop_reason `CODE: reason`). Yield, usage, deadline and pool stops exit 0.
+
 ## Handoff
 
 Record actual tests and INCLUDE_ASM before/after, commit by file name, release rows (CONTEXT.md **Handoff**). Review daemon and
