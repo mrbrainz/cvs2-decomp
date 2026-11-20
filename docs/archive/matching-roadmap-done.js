@@ -3292,6 +3292,23 @@
   "note": "2026-11-20 (69c5cd2d): own_output() drops stream-json `user` (tool_result) events before failure_reason's pattern match; run 20261120-094324-034840's r1-w2 log now gives no failure; test covers quoted tool_result, the worker's own text and a plain launch error. test_match_supervisor 63 OK."
  },
  {
+  "id": "R194",
+  "order": 142,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_supervisor.py",
+   "tools/test_match_supervisor.py"
+  ],
+  "title": "Supervisor dirty-tree stop counts only matching inputs, so runs share the checkout",
+  "description": "2026-11-20: two 2-hour trial runs (20261120-103114-021279, 20261120-105940-203522) stopped `inputs-dirty` within a minute because other sessions had uncommitted docs/port-backlog.js and port/recomp/probe.cpp edits; inputs_dirty counted every non-ignored path. tools/matching.py refuses worktrees, so a separate worktree is not an option. User chose (2026-11-20) to count matching inputs only.",
+  "done_when": "inputs_dirty reports only src/, include/, config/, tools/, .githooks/, configure.py and docs/matching-worker.md changes; Port/Docs/CONTEXT edits do not stop a run; test covers both sides.",
+  "note": "2026-11-20: matching_input() prefix filter in Supervisor.inputs_dirty; stop text now 'matching inputs changed during the run'. test_match_supervisor 63 OK; live checkout check shows only matching paths."
+ },
+ {
   "id": "R172",
   "order": 143,
   "phase": "P6",

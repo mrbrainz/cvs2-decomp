@@ -156,7 +156,9 @@ Defaults: 2 worker processes, 3 assignments each, ≤4 batches per round; claims
 per run and skipped later while its inputs are unchanged (`--retry-reason` allows one new attempt per input version). Deterministic
 baseline/best-draft re-score first (best draft from this target's run manifests, else matching.db's retained
 `best_draft_text` via `matching.py best-draft`, R191); a MATCH skips the model. All workers exit before serial integration. Bounds: `--duration`,
-`--until`, `--rounds` (0 = until deadline/usage), `--usage-cmd`/`--usage-stop`. Launch/auth failures and `rate_limit_event` stop
+`--until`, `--rounds` (0 = until deadline/usage), `--usage-cmd`/`--usage-stop`. The dirty-tree stop (`inputs-dirty`) counts only matching inputs (`src/`,
+`include/`, `config/`, `tools/`, `.githooks/`, `configure.py`, `docs/matching-worker.md`; R194), so Port/Docs sessions can edit
+the same checkout during a run. Launch/auth failures and `rate_limit_event` stop
 the run; only its own stopped workers are recovered. Logs in `try/matching/supervisor/RUN/` (`summary.json`, per-target
 `evidence.json`). Claude workers: Sonnet; Codex: GPT-6 Luna/high; no automatic expensive fallback.
 
