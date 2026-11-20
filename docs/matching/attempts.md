@@ -19,7 +19,7 @@ unknown = `null`.
 | outcome | `submitted`, `blocked`, `error` |
 | evidence | manifest path (or worker log on error) |
 | limitations | what is unproven / why it failed (UNVERIFIED notes) |
-| kind | `call` (one model call), `cpu` (one tier-0 pass), `summary` (matching.py run submission), `park` (marker). R29+ |
+| kind | `call` (one model call), `cpu` (one tier-0 pass), `summary` (matching.py run submission), `park` (marker), `visit` (R182: one supervised visit; tokens = the target's share of its worker process, Codex aggregate only, diff_before/after = best diff at visit start/end, outcome improved/parked/match). R29+ |
 | run_id | one id per target run (daemon `RUN_ID`/`MATCH_RUN_ID`); links calls/cpu to their summary. Manual runs get their own. R29+ |
 | session | one id per `match_daemon.py run` invocation (`MATCH_SESSION_ID`); groups a run's targets for totals. Absent before R55 |
 | attempt_id | unique per record. R29+ |

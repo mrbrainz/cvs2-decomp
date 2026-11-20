@@ -1291,6 +1291,26 @@
   "done_when": "A --dry-run shows selection order and band per target; >60 and no-draft targets are never sent to a model; test_match_supervisor covers the routing; parallel-matching.md documents the flags."
  },
  {
+  "id": "R182",
+  "order": 67,
+  "phase": "P5",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py",
+   "tools/match_db.py",
+   "docs/matching/attempts.md"
+  ],
+  "title": "Autopilot: per-target attempt and visit budget with idea memory",
+  "description": "Cap model spend per target: at most 3 scored attempts per visit and 3 visits per target lifetime (flags). A target is revisited only if its best_diff improved since its last visit or a new --retry-reason is given; otherwise it is parked with a fingerprint and reason. Record tokens per target from attempts rows. Parse the hypotheses a worker names on its RESULT line, store them on the target, and include them in the next worker's prompt so ideas are not repeated.",
+  "note": "2026-11-20 Done (c896f83a): runner-enforced attempt_limit (supervisor --attempts default 4 = preflight + 3, +1 re-score reserve); visit rule = fewer than --max-visits (3) plus lower best diff or changed inputs, or a new --retry-reason (passes the cap, unparks); matching.py visit records best after, hypotheses (last 8, sent as tried_hypotheses), token share/cost as kind=visit attempts rows, parks no-progress or capped visits with the input fingerprint; supervised band claims also take submitted near misses. Deviation: an improving target still stops at the cap unless given a retry reason.",
+  "done_when": "Supervisor refuses a 4th attempt in a visit and a 4th visit without improvement or retry reason; parked targets carry reason + fingerprint; prior hypotheses appear in the next prompt; tests cover each rule."
+ },
+ {
   "id": "R70",
   "order": 69,
   "phase": "P2",
