@@ -210,14 +210,17 @@ Recommendations:
 - Do one pl* TU end to end first: the character TUs share code shapes, so a fix that wins there carries over to ~40 TUs.
 
 ## CRI ADX: EE-GCC match (2026-10-15)
-- **Compiler: ee-gcc 2.9-ee-991111 (decomp.me `ee-gcc2.9-991111`; `-991111-01` identical on trials), `-O2`.** ADXT_SetOutVol, ADXT_Stop, ADXF_GetFsizeSct all MATCH (try/adxgcc/*.c).
+- **Compiler: ee-gcc 2.9-ee-991111 (decomp.me `ee-gcc2.9-991111`; `-991111-01` identical on trials), `-O2`.** ADXT_SetOutVol, ADXT_Stop, ADXF_GetFsizeSct all MATCH (tools/libmatch/adx/*.c).
 - ee-gcc 2.96 (2.96-ee-001003-1): no — always builds a frame, different reg alloc (10/20 diff lines). `-O1`: 6 diff lines on 2 of 3.
 - Not yet discriminated: -O2 vs -O3 (no inlining in trials), -G0 vs -G8 (no small-data access in trials); 991111 vs 991111-01. Pick a function touching .sdata/statics to settle -G.
-- Tooling: `try/adxgcc/gcccmp.py <asm.s> <file.c> ee-gcc2.9-991111 "-O2 -G0" [-v]` (cmpfn normalization; compiles+assembles with the compiler's bundled `as` in Docker image `eegcc` built from try/adxgcc/Dockerfile = amd64 debian + libc6:i386). Compilers extracted to `~/.cache/eegcc/<name>/` from github.com/decompme/compilers releases. Docker (Colima) cannot see /tmp — keep compilers and sources under $HOME.
+- Tooling: `tools/libmatch/gcccmp.py <asm.s> <file.c> ee-gcc2.9-991111 "-O2 -G0" [-v]` (cmpfn normalization; compiles+assembles with the compiler's bundled `as` in Docker image `eegcc` built from tools/libmatch/Dockerfile = amd64 debian + libc6:i386). Compilers extracted to `~/.cache/eegcc/<name>/` from github.com/decompme/compilers releases. Docker (Colima) cannot see /tmp — keep compilers and sources under $HOME.
 - Integrating into the build needs a separate GCC rule for src/adx*.c (not done; no ninja/src edits).
 
 ## Sony SCE SDK libs: EE-GCC match (2026-10-15)
-ee-gcc 2.9-ee-991111, `-O2 -G0` (same as CRI ADX). Evidence: sceDmaGetChan, sceMcMkdir, scePadGetSlotMax, sceGsSetHalfOffset match; `-G0` settled by sceMcMkdir (`mcRunCmdNo` via lui/%lo, `-G8` emits gp_rel); -O2 vs -O3 not discriminated (-O2 assumed, as Sony makefiles). Kernel syscall stubs stay hand asm. Repro and per-flag table: try/sdkgcc/NOTES.md.
+ee-gcc 2.9-ee-991111, `-O2 -G0` (same as CRI ADX). Evidence: sceDmaGetChan, sceMcMkdir, scePadGetSlotMax, sceGsSetHalfOffset match; `-G0` settled by sceMcMkdir (`mcRunCmdNo` via lui/%lo, `-G8` emits gp_rel); -O2 vs -O3 not discriminated (-O2 assumed, as Sony makefiles). Kernel syscall stubs stay hand asm. Repro and per-flag table: tools/libmatch/sdk/NOTES.md.
+
+## libgcc / newlib: EE-GCC match (2026-10-15, kept 2026-11-20)
+142 functions MATCH with ee-gcc 2.9-ee-991111 `-O2 -G0 -Wa,-mips4` (softfloat, libgcc2, newlib 1.8.2). All library-match trials (ADX, SCE, libgcc) live in tools/libmatch/ (not built; libraries stay asm): README there has sources, re-run steps and near misses.
 
 ## Asset formats (host tools: tools/melt.py, tex.py, snd.py, clay.py)
 Moved to [docs/assets.md](docs/assets.md).

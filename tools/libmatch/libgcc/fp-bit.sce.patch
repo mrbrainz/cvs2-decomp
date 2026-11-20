@@ -1,0 +1,53 @@
+--- gcc-2.95.2/gcc/config/fp-bit.c	1998-12-16 20:59:49
++++ fp-bit.c	2026-10-15 13:26:37
+@@ -347,7 +347,7 @@
+   halffractype words[2];
+ #endif
+ 
+-#ifdef FLOAT_BIT_ORDER_MISMATCH
++#if 1 /* SCE: bitfield pack (was FLOAT_BIT_ORDER_MISMATCH) */
+   struct
+     {
+       fractype fraction:FRACBITS __attribute__ ((packed));
+@@ -518,7 +518,7 @@
+   /* We previously used bitfields to store the number, but this doesn't
+      handle little/big endian systems conveniently, so use shifts and
+      masks */
+-#ifdef FLOAT_BIT_ORDER_MISMATCH
++#if 1 /* SCE: bitfield pack (was FLOAT_BIT_ORDER_MISMATCH) */
+   dst.bits.fraction = fraction;
+   dst.bits.exp = exp;
+   dst.bits.sign = sign;
+@@ -574,30 +574,8 @@
+   dst->sign = sign;
+   if (exp == 0)
+     {
+-      /* Hmm.  Looks like 0 */
+-      if (fraction == 0)
+-	{
+-	  /* tastes like zero */
+-	  dst->class = CLASS_ZERO;
+-	}
+-      else
+-	{
+-	  /* Zero exponent with non zero fraction - it's denormalized,
+-	     so there isn't a leading implicit one - we'll shift it so
+-	     it gets one.  */
+-	  dst->normal_exp = exp - EXPBIAS + 1;
+-	  fraction <<= NGARDS;
+-
+-	  dst->class = CLASS_NUMBER;
+-#if 1
+-	  while (fraction < IMPLICIT_1)
+-	    {
+-	      fraction <<= 1;
+-	      dst->normal_exp--;
+-	    }
+-#endif
+-	  dst->fraction.ll = fraction;
+-	}
++      /* SCE: denormals flush to zero */
++      dst->class = CLASS_ZERO;
+     }
+   else if (exp == EXPMAX)
+     {
