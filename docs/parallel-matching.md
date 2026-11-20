@@ -159,6 +159,15 @@ baseline/best-draft re-score first; a MATCH skips the model. All workers exit be
 the run; only its own stopped workers are recovered. Logs in `try/matching/supervisor/RUN/` (`summary.json`, per-target
 `evidence.json`). Claude workers: Sonnet; Codex: GPT-6 Luna/high; no automatic expensive fallback.
 
+**Worker lockdown and prompt caching (R184):** Claude workers have no Bash. They score, read status and heartbeat only
+through the `cvs2-matching` MCP server (`--mcp-config` + `--strict-mcp-config`; drafts must resolve inside the run folder),
+read with Read/Grep/Glob and write only inside their own scratch (`Edit(scratch/**)`; src/include/config/tools denied).
+`--worker-max-turns` (60) and `--worker-budget-usd` (3.0, 0 = off) become `claude -p --max-turns/--max-budget-usd`, beside
+`--worker-timeout`. Prompt order: `STATIC_PROMPT` (byte-identical for every worker in a run), then `--family-prompts`
+context, then the assignments JSON. `--add-dir` is the shared run folder and `--exclude-dynamic-system-prompt-sections` is
+set, so the system prompt matches across workers too. Each worker folder keeps `prompt.txt` and `prompt-metrics.json`
+(`static_prefix_sha256`); visit rows record `cache_read` (attempts extra_json). Codex workers keep the CLI path.
+
 **Stop conditions (R183):** besides `--rounds`, deadlines, the STOP file and `--usage-cmd`/`--usage-stop` (five-hour):
 `--yield-window N` (default 15, 0 = off) stops after N model visits in a row without a MATCH (≈3 scored runs per visit);
 an empty model band ends as `no claimable work (pool exhausted: …)`; `--weekly-cmd CMD` (prints a weekly percent) with

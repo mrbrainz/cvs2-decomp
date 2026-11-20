@@ -36,6 +36,7 @@ target. Each assignment has its own token, scratch directory and attempt limit.
 
 ## Attempt loop (MCP or CLI)
 
+Supervisor Claude workers have only these MCP tools for queue actions (no Bash, R184).
 Use `cvs2-matching` tools in either client when configured; every call supplies
 TARGET/OWNER/TOKEN. `get_target_bundle` reads bounded asm/current C and queue
 evidence without scoring. `status` returns evidence paths; `heartbeat` refreshes
