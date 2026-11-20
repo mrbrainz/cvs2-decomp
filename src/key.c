@@ -34,7 +34,88 @@ s32 kbd_reset_ck(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", kb_input_ck);
 
-INCLUDE_ASM("asm/nonmatchings/key", kb_input_init);
+M2C_UNK skb_exec();
+M2C_UNK skb_exec();
+extern void *tk_eff_set(s32, s16, void *);
+static void tk_eff_mv_window();
+extern void *kb;
+extern u16 tk_dc_sw[];
+extern u8 kouho[];
+extern u8 kouzoku[];
+extern u8 basebuf[];
+extern u8 inbuf[];
+void kb_input_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void kb_input_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    M2C_UNK var_a1;
+    s32 var_s1;
+    u32 temp_v0_2;
+    void *temp_v0;
+
+    kb = kb_work;
+    var_s1 = arg3;
+    memset((s32) kb, 0, 0x60);
+    M2C_FIELD(kb, s32 *, 0x3C) = (s32) *tk_dc_sw;
+    M2C_FIELD(kb, u8 *, 0x53) = (u8) *kbd;
+    M2C_FIELD(kb, s32 *, 8) = arg4;
+    if (var_s1 > 0x7F) {
+        var_s1 = 0x7F;
+    }
+    M2C_FIELD(kb, s32 *, 0xC) = arg0;
+    M2C_FIELD(kb, s32 *, 0x10) = arg1;
+    M2C_FIELD(kb, s32 *, 0x14) = arg2;
+    M2C_FIELD(kb, s32 *, 0x18) = var_s1;
+    memset((s32) kouho, 0, 0x80);
+    var_a1 = 0;
+    memset((s32) kouzoku, 0, 0x80);
+    if (!(arg4 & 0x80)) {
+        temp_v0 = (void *) (tk_eff_set(1, 7, (s32 *) tk_eff_mv_window));
+        var_a1 = 0x4099999A;
+        M2C_FIELD(temp_v0, void **, 0x14) = (void *) kb;
+        M2C_FIELD(temp_v0, f32 *, 0x30) = (f32) arg0;
+        M2C_FIELD(temp_v0, f32 *, 0x34) = (f32) arg1;
+        M2C_FIELD(temp_v0, s32 *, 0x38) = 0x4099999A;
+        M2C_FIELD(kb, s32 *, 0xC) = (s32) (arg0 + 0x8C);
+        M2C_FIELD(kb, s32 *, 0x10) = (s32) (arg1 + 0xE4);
+    }
+    M2C_FIELD(kb, s8 *, 0x4F) = 4;
+    temp_v0_2 = M2C_FIELD(kb, s32 *, 8) & ~0x80;
+    switch (temp_v0_2) {
+    default:
+        M2C_FIELD(kb, s8 *, 0x4A) = 1;
+        /* fallthrough */
+    case 0:
+        M2C_FIELD(kb, s8 *, 0x4B) = 4;
+        break;
+    case 5:
+        M2C_FIELD(kb, s8 *, 0x4A) = 0xA;
+        M2C_FIELD(kb, s8 *, 0x4B) = 2;
+        break;
+    case 6:
+        M2C_FIELD(kb, s8 *, 0x4A) = 0x32;
+        M2C_FIELD(kb, s8 *, 0x4B) = 2;
+        break;
+    case 4:
+        M2C_FIELD(kb, s8 *, 0x4A) = 6;
+        M2C_FIELD(kb, s8 *, 0x4B) = 2;
+        break;
+    case 1:
+    case 2:
+        M2C_FIELD(kb, s8 *, 0x4A) = 2;
+        M2C_FIELD(kb, s8 *, 0x4B) = 3;
+        break;
+    case 7:
+        M2C_FIELD(kb, s8 *, 0x4A) = 0x62;
+        M2C_FIELD(kb, s8 *, 0x4B) = 3;
+        break;
+    }
+    skb_exec();
+    memset((s32) basebuf, 0, 0x80);
+    memset((s32) inbuf, 0, 0x80);
+    strcpy((s32 *) basebuf, M2C_FIELD(kb, s32 *, 0x14));
+    M2C_FIELD(kb, s8 *, 0x50) = strlen((s32 *) basebuf);
+    comkan_init();
+    kbd_act_flag = 1;
+}
 
 extern void *kb;
 M2C_UNK disp_input();
@@ -63,8 +144,6 @@ static void key_space();
 M2C_UNK cmd_backspace();
 static void skb_shot_ck(void);
 static void skb_kill();
-M2C_UNK skb_exec();
-M2C_UNK skb_exec();
 static void skb_kill();
 static void skb_kill();
 static void cmd_mode_chg2(void);
@@ -1176,7 +1255,6 @@ static void skb_kill(void) {
 }
 
 static void tk_eff_mv();
-extern void *tk_eff_set(s32, s16, void *);
 extern s16 csr_pos_tbl[];
 static void kmj_exec();
 static void kmj_exec(void) {
@@ -1250,7 +1328,6 @@ static void tk_eff_mv(void) {
     }
 }
 
-static void tk_eff_mv_window();
 static void tk_eff_mv_window(void *arg0) {
     s32 temp_a1;
 
