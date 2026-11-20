@@ -62,6 +62,9 @@ elif a[0] == 'run':
         v.setdefault('history', []).append({'event': 'run', 'manifest': m})
     v.update(status='submitted' if result != 'compile' else 'blocked', result=result, manifest=m)
     print(json.dumps({'manifest': m}))
+elif a[0] == 'record-run':
+    s.setdefault('run_records', []).append({'run': a[1], 'status': a[a.index('--status') + 1],
+                                            'stop': a[a.index('--stop-reason') + 1]})
 elif a[0] == 'visit':
     s.setdefault('visits', []).append({'target': a[1], 'run': a[a.index('--run') + 1],
         'hypotheses': a[a.index('--hypotheses') + 1], 'tokens_in': a[a.index('--tokens-in') + 1] if '--tokens-in' in a else None})
@@ -280,6 +283,56 @@ class Test(unittest.TestCase):
         self.assertEqual(self.commits, [])
         rc, s, q = self.sup(self.run_cmd(), '--usage-cmd', 'echo 40', '--usage-stop', '85')
         self.assertEqual(len(self.commits), 2)
+
+    def test_r183_yield_window_stops_and_records_run(self):
+        self.queue(8)
+        rc, s, q = self.sup(self.scored('diff=4'), '--rounds', '5', '--yield-window', '3')
+        self.assertEqual(rc, 0)
+        self.assertEqual(s.stop_reason, 'yield: no MATCH in the last 3 model visits')
+        self.assertEqual(len(s.model_visits), 4)            # two rounds of two workers, then the check fires
+        summary = json.loads((s.logdir / 'summary.json').read_text())
+        self.assertEqual((summary['stop_code'], summary['model_visits'], summary['model_visit_matches']), ('yield', 4, 0))
+        self.assertEqual(q['run_records'][-1]['stop'], 'yield: yield: no MATCH in the last 3 model visits')
+        self.assertEqual(q['run_records'][-1]['status'], 'completed')
+
+    def test_r183_match_resets_yield_window(self):
+        self.queue(4)
+        rc, s, q = self.sup(self.run_cmd(), '--rounds', '2', '--yield-window', '2')  # every visit matches
+        self.assertNotIn('yield', s.stop_reason or '')
+
+    def test_r183_pool_exhausted_is_distinct(self):
+        self.q.write_text(json.dumps({'tasks': {'tu/far': {'status': 'available', 'best_diff': 90}}}))
+        rc, s, q = self.sup(self.run_cmd(), '--rounds', '3')
+        self.assertEqual(rc, 0)
+        self.assertTrue(s.stop_reason.startswith('no claimable work (pool exhausted'))
+        self.assertEqual(json.loads((s.logdir / 'summary.json').read_text())['stop_code'], 'pool-exhausted')
+        self.assertTrue(q['run_records'][-1]['stop'].startswith('pool-exhausted: '))
+
+    def test_r183_weekly_usage_threshold_and_bad_reading(self):
+        self.queue(2)
+        rc, s, q = self.sup(self.run_cmd(), '--weekly-cmd', 'echo 90', '--weekly-stop', '85')
+        self.assertEqual((rc, s.stop_reason), (0, 'weekly usage 90% >= 85%'))
+        self.assertEqual(self.commits, [])
+        rc, s, q = self.sup(self.run_cmd(), '--weekly-cmd', 'echo nothing')
+        self.assertEqual(rc, 1)
+        self.assertTrue(s.stop_reason.startswith('weekly usage check failed'))
+        self.assertEqual(q['run_records'][-1]['status'], 'failed')
+        rc, s, q = self.sup(self.run_cmd(), '--weekly-cmd', 'echo 10')
+        self.assertEqual(len(self.commits), 2)
+
+    def test_r183_weekly_cmd_bounds_unlimited_rounds(self):
+        self.queue(2)
+        rc, s, q = self.sup(self.run_cmd(), '--rounds', '0', '--weekly-cmd', 'echo 99')
+        self.assertEqual(s.stop_reason, 'weekly usage 99% >= 85%')
+
+    def test_r183_stop_codes(self):
+        c = self.m.stop_code
+        self.assertEqual(c(None), 'rounds-complete')
+        self.assertEqual(c('no claimable work'), 'no-work')
+        self.assertEqual(c('five-hour usage 91% >= 85%'), 'five-hour-usage')
+        self.assertEqual(c('STOP file present at /x'), 'stop-file')
+        self.assertEqual(c('usage/rate limit or auth failure reported by claude worker (/x)'), 'rate-limit')
+        self.assertEqual(c('something odd'), 'error')
 
     def test_usage_cmd_failure_stops(self):
         self.queue(1)

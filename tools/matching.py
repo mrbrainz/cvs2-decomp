@@ -1036,6 +1036,21 @@ def cmd_claim(q, a):
                              a.attempt_limit), indent=2))
 
 
+def cmd_record_run(q, a):
+    """R183: write one finished run row (status, stop reason, summary) to matching.db `runs`."""
+    import match_db
+    summary = None
+    if a.summary:
+        try:
+            summary = json.loads(Path(a.summary).read_text())
+            summary = {k: summary.get(k) for k in ('accepted', 'stop', 'stop_code', 'seconds', 'model_visits',
+                                                   'model_visit_matches', 'accepted_per_hour')} | {'path': a.summary}
+        except (OSError, ValueError):
+            summary = {'path': a.summary}
+    match_db.runs_upsert(q.path, a.run_id, purpose=a.purpose, status=a.status, stop_reason=a.stop_reason,
+                         summary=summary, finished_at=now())
+
+
 def cmd_visit(q, a):
     print(json.dumps(record_visit(q, a.target, a.run, a.hypotheses, a.model, a.tokens_in, a.tokens_out,
                                   a.cost, a.max_visits)))
@@ -1214,6 +1229,7 @@ COMMANDS = {
     'claim': cmd_claim,
     'bands': cmd_bands,
     'visit': cmd_visit,
+    'record-run': cmd_record_run,
     'phase': cmd_phase,
     'heartbeat': cmd_heartbeat,
     'run': cmd_run,
@@ -1255,6 +1271,9 @@ def main():
                    help='R181: model band only: unparked targets with 0 < best diff <= N, nearest bucket first')
     p.add_argument('--max-visits', type=int, help='R182: supervised visits per target before a retry reason is needed')
     p.add_argument('--attempt-limit', type=int, help='R182: scored runs this claim may make (enforced by run)')
+    p = sub.add_parser('record-run', help='R183: record a finished supervisor run (status, stop reason, summary)')
+    p.add_argument('run_id'); p.add_argument('--purpose', default='supervisor'); p.add_argument('--status', default='completed')
+    p.add_argument('--stop-reason'); p.add_argument('--summary', help='summary.json path')
     p = sub.add_parser('visit', help='R182: close a supervised visit (best after, hypotheses, tokens; parks no-progress)')
     p.add_argument('target'); p.add_argument('--run', required=True); p.add_argument('--hypotheses', default='')
     p.add_argument('--model'); p.add_argument('--tokens-in', type=int); p.add_argument('--tokens-out', type=int)

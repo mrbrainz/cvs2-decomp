@@ -55,6 +55,22 @@ Follow the guide's attempt loop and boundaries. Finish with:
 RESULT {target} <MATCH|diff=N|blocked> <reason; best draft/manifest path>."""
 
 
+STOP_CODES = (  # R183: first matching prefix wins; distinct codes for the runs table and summary.json
+    ('usage/rate limit', 'rate-limit'), ('rate limit status', 'rate-limit'), ('yield:', 'yield'), ('no claimable work (pool exhausted', 'pool-exhausted'), ('no claimable work', 'no-work'),
+    ('weekly usage check failed', 'usage-check-failed'), ('weekly usage', 'weekly-usage'),
+    ('usage check failed', 'usage-check-failed'), ('five-hour usage', 'five-hour-usage'),
+    ('usage threshold', 'five-hour-usage'), ('every model at or over', 'five-hour-usage'), ('usage gate', 'five-hour-usage'),
+    ('deadline reached', 'deadline'), ('STOP file', 'stop-file'), ('matching inputs dirty', 'inputs-dirty'),
+    ('a worker changed matching inputs', 'inputs-dirty'), ('legacy Match row', 'row-claimed'),
+    ('queue has pending work', 'queue-busy'))
+
+
+def stop_code(reason):
+    if not reason:
+        return 'rounds-complete'
+    return next((code for prefix, code in STOP_CODES if reason.startswith(prefix)), 'error')
+
+
 def worker_usage(path):
     """Keep CLI counters separate: Codex's aggregate is not itemized billing."""
     text = path.read_text(errors='replace')
@@ -186,6 +202,8 @@ class Supervisor:
         self.started = time.monotonic()
         self.completed, self.processes = [], []
         self.accepted = []
+        self.model_visits = []  # R183: True per model-worked target visit that reached MATCH
+        self.pool_empty = False
 
     # -- runner access -------------------------------------------------
     def band_routing(self):
@@ -233,8 +251,8 @@ class Supervisor:
             raise ValueError('CONTEXT.md has no "| Match | Matching / automatch |" ownership row')
         return line.split('|')[-2].strip() != 'free'
 
-    def usage_percent(self):
-        r = subprocess.run(self.a.usage_cmd, shell=True, cwd=ROOT, stdin=subprocess.DEVNULL,
+    def usage_percent(self, cmd=None):
+        r = subprocess.run(cmd or self.a.usage_cmd, shell=True, cwd=ROOT, stdin=subprocess.DEVNULL,
                            capture_output=True, text=True, timeout=60)
         m = re.search(r'\d+(\.\d+)?', r.stdout)
         if r.returncode or not m:
@@ -254,7 +272,25 @@ class Supervisor:
 
     def unbounded(self):
         """True when nothing but per-model usage would end the run."""
-        return not (self.a.rounds or self.deadline or self.a.usage_cmd)
+        return not (self.a.rounds or self.deadline or self.a.usage_cmd or getattr(self.a, 'weekly_cmd', None))
+
+    def weekly_over(self):
+        """R183: None while under --weekly-stop; else the stop reason. A bad reading stops the run."""
+        if not getattr(self.a, 'weekly_cmd', None):
+            return None
+        try:
+            pct = self.usage_percent(self.a.weekly_cmd)
+        except (RuntimeError, subprocess.TimeoutExpired) as exc:
+            return 'weekly usage check failed, stopping to be safe: %s' % exc
+        self.log('weekly usage %.0f%% (stop at %.0f%%)' % (pct, self.a.weekly_stop))
+        return 'weekly usage %.0f%% >= %.0f%%' % (pct, self.a.weekly_stop) if pct >= self.a.weekly_stop else None
+
+    def yield_low(self):
+        """R183: stop reason when the last --yield-window model visits produced no MATCH."""
+        n = self.a.yield_window
+        if n and len(self.model_visits) >= n and not any(self.model_visits[-n:]):
+            return f'yield: no MATCH in the last {n} model visits'
+        return None
 
     def gate_models(self):
         """Drop models at or over --usage-stop; return a stop reason when none remain."""
@@ -287,6 +323,8 @@ class Supervisor:
             self.log('five-hour usage %.0f%% (stop at %.0f%%)' % (pct, self.a.usage_stop))
             if pct >= self.a.usage_stop:
                 return 'five-hour usage %.0f%% >= %.0f%%' % (pct, self.a.usage_stop)
+        if why := self.weekly_over():
+            return why
         if why := self.gate_models():
             return why
         if (self.logdir.parent / 'STOP').exists():
@@ -638,6 +676,12 @@ class Supervisor:
                 except (RuntimeError, subprocess.TimeoutExpired) as exc:
                     self.stop_reason = 'usage check failed, stopping to be safe: ' + str(exc)
                     return None
+            if why := self.weekly_over():
+                # Drain this wave; failed readings stop at once, thresholds end at the next preflight.
+                if 'failed' in why:
+                    self.stop_reason = why
+                exhausted = True
+                return None
             if why := self.gate_models():
                 # Drain this wave before applying accepted candidates and ending at the next gate.
                 exhausted = True
@@ -675,6 +719,8 @@ class Supervisor:
                 if r.returncode:
                     if 'no available' not in r.stderr:
                         self.stop_reason = 'queue claim failed: ' + r.stderr[-300:]
+                    else:
+                        self.pool_empty = True
                     exhausted = True
                     break
                 claim = json.loads(r.stdout)
@@ -723,6 +769,9 @@ class Supervisor:
                 except (RuntimeError, subprocess.TimeoutExpired) as exc:
                     self.stop_reason = 'usage check failed: ' + str(exc)
                     return None
+            if why := self.weekly_over():
+                self.stop_reason = why + ' before worker launch'
+                return None
             i, batch = prepared.pop(0)
             try:
                 return self.spawn(i, batch[0], rnd, batch)
@@ -744,7 +793,9 @@ class Supervisor:
         for _, batch in prepared:
             completed.extend(batch)
         if not workers and not completed:
-            self.stop_reason = self.stop_reason or 'no claimable work'
+            self.stop_reason = self.stop_reason or ('no claimable work' + (
+                ' (pool exhausted: no eligible unparked target in the model band)'
+                if self.pool_empty and self.band_routing() else ''))
             return
         for w in workers:
             for claim in w['assignments']:
@@ -766,6 +817,10 @@ class Supervisor:
             self.integrate(w)
         if self.errors >= self.a.max_errors:
             self.stop_reason = self.stop_reason or f'{self.errors} integration errors'
+        matched = {w['target'] for w in ready}
+        self.model_visits += [c['target'] in matched for c in completed if c.get('proc') is not None]
+        if why := self.yield_low():
+            self.stop_reason = self.stop_reason or why
 
     def main(self):
         scratch_runs.initialize(self.logdir, 'matching-supervisor', repo=ROOT)
@@ -811,12 +866,21 @@ class Supervisor:
         write_json(self.logdir / 'summary.json', dict(
             run=self.run_id, seconds=round(elapsed, 3), accepted=self.accepted,
             targets=self.completed, processes=self.processes, stop=self.stop_reason,
+            stop_code=stop_code(self.stop_reason), model_visits=len(self.model_visits),
+            model_visit_matches=sum(self.model_visits),
             codex_reported_tokens=tokens, codex_usage_complete=usage_complete,
             codex_tokens_per_accepted_match=(tokens / len(self.accepted) if self.accepted and
                 self.processes and usage_complete and all(p['model'] == 'codex' for p in self.processes) else None),
             accepted_per_hour=len(self.accepted) * 3600 / elapsed if elapsed else 0))
         self.log(f'done: accepted {self.accepted}; stop: {self.stop_reason or "rounds complete"}; logs {self.logdir}')
-        return 0 if not self.stop_reason or self.stop_reason == 'no claimable work' or self.a.dry_run else 1
+        ok = (not self.stop_reason or self.stop_reason.startswith('no claimable work') or self.a.dry_run
+              or stop_code(self.stop_reason) in ('yield', 'weekly-usage', 'five-hour-usage', 'deadline'))
+        if not self.a.dry_run:
+            # R183: one runs row per supervisor run with a distinct stop code (matching.db `runs`).
+            self.mx('record-run', self.run_id, '--purpose', 'supervisor', '--status', 'completed' if ok else 'failed',
+                    '--stop-reason', '%s: %s' % (stop_code(self.stop_reason), self.stop_reason or 'rounds complete'),
+                    '--summary', str(self.logdir / 'summary.json'))
+        return 0 if ok else 1
 
 
 def main(argv=None):
@@ -843,6 +907,10 @@ def main(argv=None):
     ap.add_argument('--until', type=hhmm, help='HH:MM local; same as --duration, next occurrence')
     ap.add_argument('--min-round', type=float, default=600, help='seconds left needed to start a round')
     ap.add_argument('--usage-cmd', help='shell command printing five-hour usage percent, checked per round')
+    ap.add_argument('--weekly-cmd', help='R183: shell command printing weekly usage percent; checked like --usage-cmd')
+    ap.add_argument('--weekly-stop', type=float, default=85, help='R183: no new work at or over this weekly percent')
+    ap.add_argument('--yield-window', type=int, default=15,
+                    help='R183: stop after this many model visits in a row without a MATCH (0 = off; ~3 runs per visit)')
     ap.add_argument('--usage-stop', type=float, default=85,
                     help='per-model five-hour percent: a model at or over it gets no workers; also --usage-cmd')
     ap.add_argument('--codex-sessions', default='~/.codex/sessions', help='Codex rollout logs (rate_limits)')
