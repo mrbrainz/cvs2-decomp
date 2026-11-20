@@ -75,26 +75,6 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
-    "id": "P77",
-    "order": 10.25,
-    "phase": "Q5",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P71"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/title_slice.c",
-     "asm/nonmatchings/dm15/TitleLogoDispInit.s",
-     "port/include/port_asset.h"
-    ],
-    "title": "Native title initializer behavior",
-    "description": "Replace the remaining TitleLogoDispInit boundaries with real screen_init, bg_set(1), Palette_Init, Texture_Init, Work_init_all, fog_init(0), dm15_00_set and camera field behavior. Preserve the resource setup and fail on unlisted calls.",
-    "done_when": "The P70 fixture reaches real screen, palette, texture, work, fog, object and camera initialization, logs any remaining boundaries, fails on an unlisted call, and repeats the initialized resource and state hashes.",
-    "origin": "2026-11-20 unfinished acceptance split from P71"
-   },
-   {
     "id": "P72",
     "order": 10.3,
     "phase": "Q5",
@@ -639,7 +619,8 @@
    "P64",
    "P70",
    "P71",
-   "P76"
+   "P76",
+   "P77"
   ]
  },
  "archive": "archive/port-backlog-done.js"

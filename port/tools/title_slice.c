@@ -1,6 +1,7 @@
 /* Host execution of the matched title state machine from a title entry state. */
 #include <errno.h>
 #include <inttypes.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +32,17 @@ static unsigned init_steps, bound_materials;
 static unsigned title_handles[12];
 static PortPmd title_model;
 static uint64_t resource_hash;
+/* Host counterparts of the guest state written at 0x3583D8..0x358614. */
+static s32 screen_work[8], bg_type, bg_color;
+static unsigned char color_ram[16][0x30];
+static unsigned char work_chain_count[10], trans_stack_count[8];
+static unsigned char hitck_state[0x20], player_state[2][0x4cc];
+static struct { unsigned char id, opponent, disp_prio, unused; uint32_t table_offset; } title_players[2];
+static unsigned work_free_count, hitck_free_count;
+static struct { unsigned char data[8]; unsigned char group, slot, active; } title_objects[8];
+static struct { signed char enabled, index; s32 intensity, color; float density; } title_fog;
+static float cam_w[0x100 / 4];
+static unsigned char font_on;
 static void unexpected_boundary(const char *name) {
     fprintf(stderr, "title_slice: unexpected boundary %s\n", name);
     exit(2);
@@ -47,7 +59,130 @@ static uint64_t hash_state(uint64_t h, const void *data, size_t n);
 static void init_step(const char *name, unsigned bit) {
     if (init_steps & bit) unexpected_boundary(name);
     init_steps |= bit;
-    printf("title_slice: initializer boundary %s\n", name);
+    printf("title_slice: initializer call %s\n", name);
+}
+static void elf_bytes(uint32_t addr, void *out, long size, const char *name) {
+    const char *path = getenv("PORT_ELF");
+    unsigned char eh[0x34], ph[0x20];
+    FILE *f;
+    int i, count, stride;
+    uint32_t table;
+    if (!path) path = "../disc/SLUS_202.46";
+    f = fopen(path, "rb");
+    if (!f || fread(eh, 1, sizeof eh, f) != sizeof eh || memcmp(eh, "\177ELF", 4))
+        unexpected_boundary("title ELF");
+#define LE32(p) ((uint32_t)(p)[0] | (uint32_t)(p)[1] << 8 | (uint32_t)(p)[2] << 16 | (uint32_t)(p)[3] << 24)
+    table = LE32(eh + 0x1c);
+    stride = eh[0x2a] | eh[0x2b] << 8;
+    count = eh[0x2c] | eh[0x2d] << 8;
+    for (i = 0; i < count; i++) {
+        uint32_t vaddr, offset, file_size;
+        if (fseek(f, (long)table + i * stride, SEEK_SET) || fread(ph, 1, sizeof ph, f) != sizeof ph)
+            unexpected_boundary(name);
+        offset = LE32(ph + 4); vaddr = LE32(ph + 8); file_size = LE32(ph + 16);
+        if (LE32(ph) == 1 && addr >= vaddr && (uint32_t)size <= file_size && addr - vaddr <= file_size - (uint32_t)size) {
+            if (fseek(f, (long)(offset + addr - vaddr), SEEK_SET) || fread(out, 1, (size_t)size, f) != (size_t)size)
+                unexpected_boundary(name);
+            fclose(f);
+            return;
+        }
+    }
+    fclose(f);
+    unexpected_boundary(name);
+#undef LE32
+}
+static void title_screen_init(void) {
+    memset(screen_work, 0, sizeof screen_work);
+    work_chain_count[9] = 0; /* screen_init -> Work_chain_init(9), src/screen.c:9 */
+}
+static void title_bg_set(int type) {
+    uint32_t color;
+    if (type != 1) unexpected_boundary("bg_set argument");
+    elf_bytes(0x3813d0 + 4 * type, &color, sizeof color, "bg_color_tbl");
+    bg_type = type;
+    bg_color = (s32)color;
+    flSetRenderState(0x14, color); /* src/bg.c:7 */
+}
+static void title_palette_init(void) {
+    int i;
+    /* Palette_Init 0x145020: AR_free_palette_all, then 16 ColorRam records. */
+    memset(color_ram, 0, sizeof color_ram);
+    for (i = 0; i < 16; i++) {
+        memcpy(color_ram[i], &i, 4);
+        color_ram[i][4] = 0x10;
+    }
+}
+static void title_texture_init(void) {
+    /* Texture_Init 0x145070 clears prior AR material/model/texture state and FontON. */
+    if (title_model.mesh || flCTNum) unexpected_boundary("Texture_Init live resources");
+    font_on = 0;
+    if (Sys->unk_030 == 0x60) unexpected_boundary("Texture_Init Sys+0x30=0x60");
+}
+static void title_work_init_all(void) {
+    int i;
+    /* src/work.c:6: clear chains 0..8, hit check, both players and stack. */
+    for (i = 0; i < 9; i++) work_chain_count[i] = 0;
+    memset(hitck_state, 0, sizeof hitck_state);
+    hitck_free_count = 32; /* Hitck_init 0x2D84B0 */
+    memset(player_state, 0, sizeof player_state);
+    for (i = 0; i < 2; i++) {
+        title_players[i].id = (unsigned char)i;
+        title_players[i].opponent = (unsigned char)(1 - i);
+        title_players[i].disp_prio = i ? 8 : 0;
+        title_players[i].table_offset = (uint32_t)i << 6;
+    }
+    memset(trans_stack_count, 0, sizeof trans_stack_count);
+}
+static void title_fog_init(int arg) {
+    signed char index;
+    if (arg) unexpected_boundary("fog_init argument");
+    elf_bytes(0x389e80, &index, 1, "fog_tbl[0]");
+    title_fog.index = index;
+    title_fog.enabled = index != -1;
+    if (title_fog.enabled) {
+        unsigned char rgb[3];
+        if (index < 0 || index >= 12) unexpected_boundary("fog table index");
+        elf_bytes(0x3808a0 + 4 * index, &title_fog.density, 4, "fog density");
+        { signed char v; elf_bytes(0x3808d0 + index, &v, 1, "fog intensity"); title_fog.intensity = v; }
+        elf_bytes(0x3808e0 + 3 * index, rgb, 3, "fog color");
+        title_fog.color = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
+    }
+}
+static void title_objects_init(void) {
+    unsigned char data[0x40];
+    uint32_t insert_target;
+    int i;
+    elf_bytes(0x3e3810, data, sizeof data, "dm15_00_data");
+    elf_bytes(0x39a594, &insert_target, 4, "Pull_work_jmp[1]");
+    if (insert_target != 0x2d82b0 || work_free_count < 8)
+        unexpected_boundary("dm15 Pull_work insertion or pool");
+    for (i = 0; i < 8; i++) {
+        /* dm15_00_set 0x358700: Pull_work(0, data[7] ? 0 : 1, 1). */
+        title_objects[i].group = data[i * 8 + 7] ? 0 : 1;
+        title_objects[i].slot = (unsigned char)work_chain_count[title_objects[i].group]++;
+        title_objects[i].active = 1;
+        memcpy(title_objects[i].data, data + i * 8, 8);
+        work_free_count--;
+    }
+}
+static void title_camera_init(void) {
+    float target[12], scale, angle;
+    uint32_t arg_bits;
+    float arg;
+    int i;
+    elf_bytes(0x3e37c0, target, sizeof target, "demo_wait_pos_tar");
+    memcpy(cam_w, target, 6 * sizeof(float));
+    arg_bits = 0x3ef5be0b; memcpy(&arg, &arg_bits, 4);
+    scale = atanf(0.75f * tanf(arg)) * 180.0f / 3.1415927f * 2.0f;
+    cam_w[0x30 / 4] = scale;
+    cam_w[0x34 / 4] = cam_w[0x38 / 4] = 0;
+    for (i = 0; i < 6; i++) cam_w[i] *= 10.0f;
+    memcpy(&cam_w[0x40 / 4], &target[6], 6 * sizeof(float));
+    arg_bits = 0x3f490fdb; memcpy(&arg, &arg_bits, 4);
+    angle = atanf(0.75f * tanf(arg)) * 180.0f / 3.1415927f * 2.0f;
+    cam_w[0x70 / 4] = angle;
+    cam_w[0x74 / 4] = cam_w[0x78 / 4] = cam_w[0x7c / 4] = 0;
+    Sys->unk_000[3] = Sys->unk_000[4] = 0;
 }
 static unsigned char *read_asset(const char *path, size_t *size) {
     FILE *f = fopen(path, "rb");
@@ -93,16 +228,23 @@ static void load_title_resources(void) {
 s32 TitleLogoDispInit(void) {
     if (logo_init++) unexpected_boundary("TitleLogoDispInit again");
     init_step("screen_init", 1);
+    title_screen_init();
     init_step("bg_set(1)", 2);
+    title_bg_set(1);
     init_step("Palette_Init", 4);
+    title_palette_init();
     init_step("Texture_Init", 8);
+    title_texture_init();
     init_step("Work_init_all", 16);
+    title_work_init_all();
     init_step("fog_init(0)", 32);
+    title_fog_init(0);
     init_step("load_set(0x11): AFS02 263/264", 64);
     load_title_resources();
     init_step("dm15_00_set", 128);
+    title_objects_init();
     init_step("camera fields", 256);
-    Sys->unk_000[3] = Sys->unk_000[4] = 0;
+    title_camera_init();
     return 0;
 }
 void screen_fade_set(s32 color, s32 frames, s32 mode) {
@@ -124,7 +266,7 @@ void GameTransSet(s32 *fn) {
 }
 s32 copyright_disp(void) { copyright_calls++; return 0; }
 s32 CreditSd(M2C_UNK arg) { (void)arg; unexpected_boundary("CreditSd"); return 0; }
-void Work_init_all(void) { unexpected_boundary("Work_init_all"); }
+void Work_init_all(void) { unexpected_boundary("Work_init_all outside title initializer"); }
 
 static uint64_t hash_state(uint64_t h, const void *data, size_t n) {
     const unsigned char *p = data;
@@ -245,6 +387,17 @@ static uint64_t run(const TitleFixture *fixture) {
     fade_calls = sound_calls = overlay_calls = random_calls = 0;
     init_steps = bound_materials = 0;
     memset(title_handles, 0, sizeof title_handles);
+    memset(screen_work, 0, sizeof screen_work);
+    memset(color_ram, 0, sizeof color_ram);
+    memset(work_chain_count, 0, sizeof work_chain_count);
+    memset(trans_stack_count, 0, sizeof trans_stack_count);
+    memset(title_objects, 0, sizeof title_objects);
+    memset(title_players, 0, sizeof title_players);
+    memset(&title_fog, 0, sizeof title_fog);
+    memset(cam_w, 0, sizeof cam_w);
+    bg_type = bg_color = font_on = 0;
+    work_free_count = 192; /* pre_title_701.ram, guest Work_free_ctr 0x3F2548 */
+    hitck_free_count = 0;
     resource_hash = 0;
     for (frame = 0; frame < 60; frame++) {
         /* Scripted input: no buttons held for the 60 title flips. */
@@ -261,7 +414,28 @@ static uint64_t run(const TitleFixture *fixture) {
                 Sys->unk_000[1], Sys->unk_000[2], logo_init, camera_moves, work_moves, draws);
         exit(2);
     }
-    if (init_steps != 511 || !resource_hash) unexpected_boundary("initializer sequence");
+    if (init_steps != 511 || !resource_hash || bg_type != 1 ||
+        title_fog.enabled || title_fog.index != -1 ||
+        work_free_count != 184 || hitck_free_count != 32 ||
+        work_chain_count[0] + work_chain_count[1] != 8 ||
+        title_players[0].opponent != 1 || title_players[1].opponent != 0 ||
+        title_players[1].disp_prio != 8 || cam_w[1] != 11100.0f)
+        unexpected_boundary("initializer state");
+    resource_hash = hash_state(resource_hash, screen_work, sizeof screen_work);
+    resource_hash = hash_state(resource_hash, &bg_type, sizeof bg_type);
+    resource_hash = hash_state(resource_hash, &bg_color, sizeof bg_color);
+    resource_hash = hash_state(resource_hash, color_ram, sizeof color_ram);
+    resource_hash = hash_state(resource_hash, work_chain_count, sizeof work_chain_count);
+    resource_hash = hash_state(resource_hash, trans_stack_count, sizeof trans_stack_count);
+    resource_hash = hash_state(resource_hash, hitck_state, sizeof hitck_state);
+    resource_hash = hash_state(resource_hash, player_state, sizeof player_state);
+    resource_hash = hash_state(resource_hash, title_players, sizeof title_players);
+    resource_hash = hash_state(resource_hash, &work_free_count, sizeof work_free_count);
+    resource_hash = hash_state(resource_hash, &hitck_free_count, sizeof hitck_free_count);
+    resource_hash = hash_state(resource_hash, title_objects, sizeof title_objects);
+    resource_hash = hash_state(resource_hash, &title_fog, sizeof title_fog);
+    resource_hash = hash_state(resource_hash, cam_w, sizeof cam_w);
+    resource_hash = hash_state(resource_hash, &font_on, sizeof font_on);
     printf("title_slice: initialized resource hash %016" PRIx64 "\n", resource_hash);
     printf("title_slice: remaining boundaries: fade=%u sound=%u camera=%u work=%u draw=%u copyright=%u overlay=%u random=%u\n",
            fade_calls, sound_calls, camera_moves, work_moves, draws,
