@@ -24,6 +24,7 @@ elif a[0] == 'bands': print('available %d, model-eligible fake' % len(t)); s.set
 elif a[0] == 'claim':
     rows = list(t.items())
     s.setdefault('claim_max_diff', []).append(a[a.index('--max-diff') + 1] if '--max-diff' in a else None)
+    s.setdefault('claim_flags', []).append([a[a.index(f) + 1] if f in a else None for f in ('--max-visits', '--attempt-limit')])
     if '--max-diff' in a:  # R181 band: 0 < best_diff <= N, nearest first
         n = int(a[a.index('--max-diff') + 1])
         rows = sorted((r for r in rows if 0 < (r[1].get('best_diff') or 0) <= n), key=lambda r: r[1]['best_diff'])
@@ -61,6 +62,10 @@ elif a[0] == 'run':
         v.setdefault('history', []).append({'event': 'run', 'manifest': m})
     v.update(status='submitted' if result != 'compile' else 'blocked', result=result, manifest=m)
     print(json.dumps({'manifest': m}))
+elif a[0] == 'visit':
+    s.setdefault('visits', []).append({'target': a[1], 'run': a[a.index('--run') + 1],
+        'hypotheses': a[a.index('--hypotheses') + 1], 'tokens_in': a[a.index('--tokens-in') + 1] if '--tokens-in' in a else None})
+    print(json.dumps({'target': a[1], 'parked': None}))
 elif a[0] == 'recover':
     t[a[1]].update(status='available', owner=None, token=None); s.setdefault('recovered', []).append(a[1])
     s.setdefault('reasons', []).append(a[a.index('--reason') + 1])
@@ -358,6 +363,25 @@ class Test(unittest.TestCase):
         rc, s, q = self.sup(self.run_cmd(), '--target', 'tu/far')
         self.assertIsNone(q['claim_max_diff'][-1])
 
+    def test_r182_claims_carry_budget_and_visits_are_closed(self):
+        self.queue(2)
+        self.q.write_text(json.dumps({**json.loads(self.q.read_text()), 'tasks': {
+            'tu/f0': {'status': 'available', 'best_diff': 5, 'hypotheses': ['swapped decl order']},
+            'tu/f1': {'status': 'available', 'best_diff': 5}}}))
+        worker = self.dir / 'w.py'
+        worker.write_text('import sys\nprint("RESULT " + sys.argv[1] + " diff=4 tried casts; reordered temps")\n'
+                          'print(\'{"type": "result", "usage": {"input_tokens": 100, "cache_read_input_tokens": 900, '
+                          '"output_tokens": 50}, "total_cost_usd": 0.02}\')\n')
+        rc, s, q = self.sup(f'{PY} {worker} {{target}}', '--max-visits', '2', '--attempts', '3')
+        self.assertEqual(q['claim_flags'][0], ['2', '4'])
+        visits = {v['target']: v for v in q['visits']}
+        self.assertEqual(sorted(visits), ['tu/f0', 'tu/f1'])
+        self.assertEqual(visits['tu/f0']['hypotheses'], 'diff=4 tried casts; reordered temps')
+        self.assertEqual(visits['tu/f0']['tokens_in'], '1000')
+        prompt_logs = list((s.logdir).glob('r1-w*/assignments.json'))
+        rows = [r for p in prompt_logs for r in json.loads(p.read_text())]
+        self.assertEqual([r.get('tried_hypotheses') for r in rows if r['target'] == 'tu/f0'], [['swapped decl order']])
+
     def test_r181_dry_run_prints_band_plan(self):
         self.queue(2)
         rc, s, q = self.sup(self.run_cmd(), '--dry-run', '--max-diff', '25')
@@ -527,7 +551,7 @@ class Test(unittest.TestCase):
         self.assertEqual(q['runs'], ['MATCH'] * 3)
         self.assertEqual(len(self.commits), 3)
         assignments = json.loads(next(s.logdir.glob('r*-w*/assignments.json')).read_text())
-        self.assertTrue(all(c['remaining_attempts'] == 5 for c in assignments))
+        self.assertTrue(all(c['remaining_attempts'] == 3 for c in assignments))  # R182 default: preflight + 3
         self.assertEqual(len({c['token'] for c in assignments}), 3)
 
     def test_idle_slot_refills_before_slow_worker_exits(self):

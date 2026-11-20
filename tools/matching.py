@@ -139,18 +139,23 @@ class Queue:
                 task['history'].append({'event': 'excluded', 'time': now(), 'reason': reason})
 
     def claim(self, owner, supervisor=False, retry_reason='', evidence=None, prefer_tu=None, supervisor_run=None,
-              targets=None, retry_submitted=False, max_diff=None):
+              targets=None, retry_submitted=False, max_diff=None, max_visits=None, attempt_limit=None):
         shared = matching_inputs() if supervisor else None
-        info = band_info(self.path) if max_diff is not None else None
+        info = band_info(self.path) if max_diff is not None or supervisor else None
+        band = max_diff is not None
+        claimed = unpark = None
         with self.state() as s:
             self.exclude(s)
             rows = list(s['tasks'].items())
-            if info is not None:
+            if band:
                 # R181: model band only (0 < best diff <= max_diff, unparked), nearest bucket first,
-                # same TU preferred inside a bucket so batches keep family context.
-                rows = [(t, task) for t, task in rows if band_index(*info.get(t, (None, None)), max_diff) is not None]
-                rows.sort(key=lambda row: (band_index(*info[row[0]], max_diff),
-                                           bool(prefer_tu) and row[0].split('/')[0] != prefer_tu,
+                # same TU preferred inside a bucket so batches keep family context. R182: a new
+                # --retry-reason also offers parked targets (one more visit per hypothesis).
+                def key(t):
+                    diff, parked = info.get(t, (None, None))
+                    return band_index(diff, parked and not retry_reason, max_diff)
+                rows = [(t, task) for t, task in rows if key(t) is not None]
+                rows.sort(key=lambda row: (key(row[0]), bool(prefer_tu) and row[0].split('/')[0] != prefer_tu,
                                            info[row[0]][0], row[0]))
             elif prefer_tu:
                 rows.sort(key=lambda row: row[0].split('/')[0] != prefer_tu)
@@ -159,24 +164,44 @@ class Queue:
                     continue
                 if retry_submitted and not supervisor and task['status'] == 'submitted' and task.get('result') != 'MATCH':
                     retry_seed(task, self.path)
-                if task['status'] == 'available':
-                    if supervisor:
-                        fingerprint = target_inputs(target, shared)
-                        attempts = task.get('supervisor_attempts', [])
-                        if supervisor_run and any(a.get('run') == supervisor_run for a in attempts):
-                            continue
-                        # A supplied hypothesis is a one-use key, not a blanket retry switch.
-                        if any(a['inputs'] == fingerprint and a['hypothesis'] == retry_reason for a in attempts):
-                            continue
-                        previous = attempts[-1].get('evidence') if attempts else None
-                        task.setdefault('supervisor_attempts', []).append(dict(
-                            inputs=fingerprint, hypothesis=retry_reason, evidence=evidence,
-                            run=supervisor_run, time=now()))
-                        task['previous_evidence'] = previous
-                    task.update(status='claimed', owner=owner, token=uuid.uuid4().hex,
-                                claimed=now(), heartbeat=now(), phase=None)
-                    task['history'].append({'event': 'claimed', 'owner': owner, 'time': now()})
-                    return {'target': target, **task}
+                # R182: supervised band runs also revisit near misses other runners left submitted.
+                near_miss = (supervisor and band and task['status'] == 'submitted'
+                             and task.get('result') != 'MATCH')
+                if task['status'] != 'available' and not near_miss:
+                    continue
+                if supervisor:
+                    best_now, parked = info.get(target, (None, None))
+                    if parked and not retry_reason:
+                        continue
+                    fingerprint = target_inputs(target, shared)
+                    attempts = task.get('supervisor_attempts', [])
+                    if visit_block(attempts, fingerprint, retry_reason, best_now, max_visits, supervisor_run):
+                        continue
+                    if near_miss:
+                        retry_seed(task, self.path)
+                    previous = attempts[-1].get('evidence') if attempts else None
+                    task.setdefault('supervisor_attempts', []).append(dict(
+                        inputs=fingerprint, hypothesis=retry_reason, evidence=evidence,
+                        run=supervisor_run, time=now(), best_before=best_now))
+                    task['previous_evidence'] = previous
+                    unpark = target if parked else None
+                task.update(status='claimed', owner=owner, token=uuid.uuid4().hex,
+                            claimed=now(), heartbeat=now(), phase=None,
+                            attempt_limit=attempt_limit, visit_runs=0)
+                task['history'].append({'event': 'claimed', 'owner': owner, 'time': now()})
+                claimed = {'target': target, **task}
+                break
+            else:
+                claimed = None
+        if claimed:
+            if unpark:
+                import match_db
+                con = match_db.connect(match_db.db_path(self.path))
+                try:
+                    match_db.unpark(con, unpark, f'claimed by {owner} with retry reason: {retry_reason}')
+                finally:
+                    con.close()
+            return claimed
         if targets:
             # R53: an exact target that exists is not an empty queue; say why it was skipped.
             raise ValueError('target not available: ' + '; '.join(
@@ -199,6 +224,72 @@ def diff_score(result):
         return 0
     m = re.fullmatch(r'diff=(\d+)', str(result or ''))
     return int(m.group(1)) if m else None
+
+
+def visit_block(attempts, fingerprint, retry_reason, best_now, max_visits=None, supervisor_run=None):
+    """R182: None when another supervised visit is allowed, else why the target is skipped.
+
+    A new retry reason (per input version) always earns one visit, even past the cap. Otherwise a revisit
+    needs fewer than max_visits earlier visits and either a lower best diff than at the last visit's start
+    or changed inputs. Visits recorded before R182 carry no best_before and never count as improved."""
+    if supervisor_run and any(a.get('run') == supervisor_run for a in attempts):
+        return 'already assigned in this run'
+    seen = any(a.get('inputs') == fingerprint and a.get('hypothesis') == retry_reason for a in attempts)
+    if retry_reason and not seen:
+        return None
+    if not attempts:
+        return None
+    if max_visits is not None and len(attempts) >= max_visits:
+        return f'visit cap {max_visits} reached'
+    last = attempts[-1]
+    improved = ('best_before' in last and best_now is not None
+                and (last['best_before'] is None or best_now < last['best_before']))
+    if improved or not seen:
+        return None
+    return 'no improvement and inputs unchanged since the last visit'
+
+
+def improved_since(before, after):
+    return after is not None and (before is None or after < before)
+
+
+def record_visit(q, target, run, hypotheses='', model=None, tokens_in=None, tokens_out=None, cost=None,
+                 max_visits=None):
+    """R182: close a supervised visit: best diff after, tried hypotheses, tokens; park when it did not help."""
+    import match_db
+    best_after = band_info(q.path).get(target, (None, None))[0]
+    with q.state() as s:
+        task = s['tasks'][target]
+        visits = task.get('supervisor_attempts', [])
+        visit = next((v for v in reversed(visits) if v.get('run') == run), None)
+        if visit is None:
+            raise ValueError(f'{target}: no visit recorded for run {run}')
+        before = visit.get('best_before')
+        visit.update(best_after=best_after, tokens_in=tokens_in, tokens_out=tokens_out, cost_usd=cost, model=model)
+        text = ' '.join(str(hypotheses or '').split())[:400]
+        if text:
+            visit['hypotheses'] = text
+            task['hypotheses'] = (task.get('hypotheses', []) + [text])[-8:]
+        n = len(visits)
+        if best_after == 0:
+            park = None
+        elif not improved_since(before, best_after):
+            park = f'R182: visit {n} did not improve (best {before} -> {best_after})'
+        elif max_visits is not None and n >= max_visits:
+            park = f'R182: visit cap {max_visits} reached (best {best_after})'
+        else:
+            park = None
+        fingerprint = visit.get('inputs')
+    if park:
+        con = match_db.connect(match_db.db_path(q.path))
+        try:
+            match_db.park(con, target, park, fingerprint)
+        finally:
+            con.close()
+    log_attempt(q, kind='visit', target=target, model=model, tokens_in=tokens_in, tokens_out=tokens_out,
+                cost_usd=cost, diff_before=before, diff_after=best_after, run_id=run,
+                outcome='match' if best_after == 0 else 'parked' if park else 'improved')
+    return {'target': target, 'visit': n, 'best_before': before, 'best_after': best_after, 'parked': park}
 
 
 BAND_EDGES = (5, 20)  # R181: nearest-first buckets; 2026-11-20 yield 39% / 20% / 13% per attempt
@@ -397,6 +488,11 @@ def run_task(q, a):
             task = q.owned(s, a.target, a.owner, a.token)
             if task['status'] not in ('claimed', 'submitted', 'blocked', 'rejected'):
                 raise ValueError('task is already running or in integration')
+            # R182: the claim's scored-run budget is enforced here, not trusted to the worker.
+            if task.get('attempt_limit') is not None and task.get('visit_runs', 0) >= task['attempt_limit']:
+                raise ValueError(f"attempt limit reached for this claim ({task['attempt_limit']} scored runs)")
+            if task.get('attempt_limit') is not None:
+                task['visit_runs'] = task.get('visit_runs', 0) + 1
             diff_before = task.get('result')
             task.update(status='running', heartbeat=now(), worker_pid=os.getpid())
         started = datetime.now(timezone.utc)
@@ -936,7 +1032,13 @@ def cmd_status(q, a):
 def cmd_claim(q, a):
     if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
     print(json.dumps(q.claim(a.owner, a.supervisor, a.retry_reason, a.evidence, a.prefer_tu,
-                             a.supervisor_run, a.target, a.retry_submitted, a.max_diff), indent=2))
+                             a.supervisor_run, a.target, a.retry_submitted, a.max_diff, a.max_visits,
+                             a.attempt_limit), indent=2))
+
+
+def cmd_visit(q, a):
+    print(json.dumps(record_visit(q, a.target, a.run, a.hypotheses, a.model, a.tokens_in, a.tokens_out,
+                                  a.cost, a.max_visits)))
 
 
 def cmd_bands(q, a):
@@ -1111,6 +1213,7 @@ COMMANDS = {
     'query': cmd_query,
     'claim': cmd_claim,
     'bands': cmd_bands,
+    'visit': cmd_visit,
     'phase': cmd_phase,
     'heartbeat': cmd_heartbeat,
     'run': cmd_run,
@@ -1150,6 +1253,12 @@ def main():
                    help='R52: also claim submitted non-MATCH targets; best draft kept as seed')
     p.add_argument('--max-diff', type=int,
                    help='R181: model band only: unparked targets with 0 < best diff <= N, nearest bucket first')
+    p.add_argument('--max-visits', type=int, help='R182: supervised visits per target before a retry reason is needed')
+    p.add_argument('--attempt-limit', type=int, help='R182: scored runs this claim may make (enforced by run)')
+    p = sub.add_parser('visit', help='R182: close a supervised visit (best after, hypotheses, tokens; parks no-progress)')
+    p.add_argument('target'); p.add_argument('--run', required=True); p.add_argument('--hypotheses', default='')
+    p.add_argument('--model'); p.add_argument('--tokens-in', type=int); p.add_argument('--tokens-out', type=int)
+    p.add_argument('--cost', type=float); p.add_argument('--max-visits', type=int)
     p = sub.add_parser('bands', help='R181: model-band counts and claim order for available targets (read-only)')
     p.add_argument('--max-diff', type=int, default=60); p.add_argument('--limit', type=int, default=20)
     p.add_argument('--json', action='store_true')
