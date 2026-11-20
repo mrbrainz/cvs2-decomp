@@ -16,6 +16,17 @@ def task(status='submitted', result='MATCH'):
     return dict(status=status, result=result, history=[])
 
 
+class GateTest(unittest.TestCase):
+    def test_r186_stage_rejects_gated_draft_before_tucmp(self):
+        import tempfile, match_queue_integrate as mqi
+        with tempfile.TemporaryDirectory() as d:
+            draft = Path(d) / 'f.c'; draft.write_text('void zzz_not_a_target(void) { asm("nop"); }\n')
+            with unittest.mock.patch.object(mqi.subprocess, 'run', side_effect=AssertionError('tucmp ran')):
+                v = mqi.verify_target('pls22/zzz_not_a_target', draft)
+        self.assertEqual(v['result'], 'gate')
+        self.assertEqual(v['gate'], ['asm: inline assembly'])
+
+
 class Candidates(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

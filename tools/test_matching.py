@@ -330,6 +330,23 @@ class QueueTests(unittest.TestCase):
                                      draft_sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
         return root, source, original, draft
 
+    def test_r186_quality_gate_blocks_before_rescore(self):
+        root, source, original, draft = self.integration_fixture()
+        draft.write_text('void f(void) { asm("nop"); }\n')
+        with self.q.state() as s:
+            s['tasks']['tu/f']['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
+        calls = []
+        def cmd(args, **kw):
+            calls.append(args); return subprocess.CompletedProcess(args, 0)
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda *x: draft.read_text())
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
+            with self.assertRaisesRegex(ValueError, 'quality gate: asm'):
+                m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+        self.assertEqual(calls, [])  # no tucmp, no ninja
+        self.assertEqual(source.read_text(), original)
+        with self.q.state() as s:
+            self.assertEqual(s['tasks']['tu/f']['gate_rejected']['reasons'], ['asm: inline assembly'])
+
     def test_non_match_rescore_skips_gates(self):
         root, source, original, draft = self.integration_fixture()
         calls = []
@@ -354,12 +371,12 @@ class QueueTests(unittest.TestCase):
         targets = ['a/f', 'a/g', 'b/h', 'b/bad']
         self.q.add(targets)
         for t in targets:
-            draft = root / (t.replace('/', '_') + '.c'); draft.write_text('x')
+            draft = root / (t.replace('/', '_') + '.c'); draft.write_text('void %s(void) {}\n' % t.split('/')[1])
             manifest = root / (t.replace('/', '_') + '.json')
             manifest.write_text(json.dumps({'candidates': [{'draft_path': str(draft)}]}))
             with self.q.state() as s:
                 s['tasks'][t].update(status='submitted', manifest=str(manifest),
-                                     draft_sha256=hashlib.sha256(b'x').hexdigest())
+                                     draft_sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
         def cmd(args, **kw):
             if 'tools/tucmp.py' in args: kw['stdout'].write(f'{args[2]}/{args[3]}: MATCH\n')
             if args == ['ninja'] and 'void bad' in (root / 'src/b.c').read_text():
@@ -384,12 +401,12 @@ class QueueTests(unittest.TestCase):
         (root / 'src/a.c').write_text(text)
         self.q.add(targets)
         for t in targets:
-            draft = root / (t.replace('/', '_') + '.c'); draft.write_text('x')
+            draft = root / (t.replace('/', '_') + '.c'); draft.write_text('void %s(void) {}\n' % t.split('/')[1])
             manifest = root / (t.replace('/', '_') + '.json')
             manifest.write_text(json.dumps({'candidates': [{'draft_path': str(draft)}]}))
             with self.q.state() as s:
                 s['tasks'][t].update(status='submitted', result='MATCH', manifest=str(manifest),
-                                     draft_sha256=hashlib.sha256(b'x').hexdigest())
+                                     draft_sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
         apply = lambda text, tu, fn: text.replace(f'INCLUDE_ASM("x", {fn});', f's32 {fn}(s32 a) {{}}')
         return root, SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda text, tu, fn, path: apply(text, tu, fn))
 
