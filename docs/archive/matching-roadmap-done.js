@@ -1272,6 +1272,25 @@
   "note": "2026-11-17: 30fe6ff1 added recoverable singleton switch migration, config-aware commit/finish, and selective retry. 5930da3c corrected the unused disconnect parameter with a byte-identical build. 1868d3ae integrated dialing/internet_to_modem, committing only src/dialing.c and config/c_data.txt; ninja byte equality and coverage --check passed. Game INCLUDE_ASM 1,505 → 1,504. Older switch refusals are already hand-integrated; modem was the only live candidate. Matching/queue/isolation and rollback tests passed."
  },
  {
+  "id": "R181",
+  "order": 66,
+  "phase": "P4",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md",
+   "tools/match_supervisor.py",
+   "tools/match_db.py"
+  ],
+  "title": "Autopilot: route supervisor targets by diff band",
+  "description": "Evidence 2026-11-20 (matching.db): Sonnet/Terra per-attempt match rate 39% at diff 1-5, 20% at 6-20, 13% at 21-60, 0% across 290 attempts at >60; Sonnet 5.5 ~20k tokens per match vs Haiku ~190k. Add band routing to tools/match_supervisor.py target selection: model workers only get targets with 0 < best_diff <= 60 (configurable --max-diff), nearest-to-matching first; targets with no draft go to CPU tiers t0-t2 first and enter the model pool only once they have a scored draft; diff > 60 is never dispatched to a model. Reuse queue fields (best_diff, parked_reason) rather than a new table.",
+  "note": "2026-11-20 Done (2d719ff9): matching.py claim --max-diff + bands; supervisor routes by default (--max-diff 60, --any-diff/--target off), no seeding on empty band, dry run prints band plan. Live plan: 341 eligible (8 at 1-5, 68 at 6-20, 265 at 21-60), 601 far, 97 no-draft. Submitted near misses (146 at <=60) are not claimable until R182 revisits.",
+  "done_when": "A --dry-run shows selection order and band per target; >60 and no-draft targets are never sent to a model; test_match_supervisor covers the routing; parallel-matching.md documents the flags."
+ },
+ {
   "id": "R70",
   "order": 69,
   "phase": "P2",

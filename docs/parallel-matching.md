@@ -56,7 +56,8 @@ never resend unchanged C. A MATCH is a candidate until `integrate` passes the ga
 ```sh
 python3 tools/matching.py seed --limit 30            # shortest unqueued game targets; or: seed TU/FN
 python3 tools/matching.py index-catalog          # R160: queue every game-code INCLUDE_ASM function (the dashboard does this itself)
-python3 tools/matching.py claim --owner OWNER        # → target + token
+python3 tools/matching.py claim --owner OWNER        # → target + token; --max-diff N = model band only (R181)
+python3 tools/matching.py bands [--max-diff 60] [--limit 20] [--json]   # R181: band counts + claim order, read-only
 python3 tools/matching.py run TU/FN --owner OWNER --token TOKEN [--draft /abs/scratch/FN.c]
 python3 tools/matching.py heartbeat TU/FN --owner OWNER --token TOKEN
 python3 tools/matching.py recover TU/FN --expected-owner OWNER --reason 'why'   # heartbeat ≥120 s old; --force only after confirming the worker stopped
@@ -136,6 +137,12 @@ attempt rows are described in [matching/attempts.md](matching/attempts.md).
 python3 tools/match_supervisor.py --models claude,codex --rounds 1                      # bounded wave, cheap worker defaults
 python3 tools/match_supervisor.py --models codex --target TU/FN --retry-reason 'new concrete hypothesis' --workers 1 --batch-size 1 --batches-per-round 1
 ```
+
+**Band routing (R181, default on):** model workers only get unparked targets with 0 < best diff ≤ `--max-diff` (default 60),
+nearest bucket first (1–5, 6–20, 21–N; same TU preferred inside a bucket). No-draft targets wait for CPU tiers (ladder t0–t2)
+and enter the band once scored; diff > 60 is never sent to a model (2026-11-20: 0 matches in 290 model attempts there). An
+empty band stops the run as `no claimable work` without seeding. Exact `--target` or `--any-diff` turns routing off.
+`--dry-run` logs the band plan (`matching.py bands`). Submitted near misses stay out of the band until R182 adds revisits.
 
 Defaults: 2 worker processes, 3 assignments each, ≤4 batches per round; claims recorded before launch; each target assigned once
 per run and skipped later while its inputs are unchanged (`--retry-reason` allows one new attempt per input version). Deterministic
