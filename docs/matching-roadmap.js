@@ -454,8 +454,8 @@
     "done_when": "One bounded overnight CPU run (permute_batch or ladder t3 with a real per-function budget) over those 24 targets, MATCHes integrated via match_queue_integrate, results noted; no model tokens."
    },
    {
-    "id": "R201",
-    "order": 148,
+    "id": "R202",
+    "order": 149,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
@@ -463,12 +463,11 @@
     "row": "Matching / automatch",
     "read": [
      "try/reports/tu_repair/report.md",
-     "tools/match_tu_repair.py",
-     "tools/automatch.py"
+     "tools/match_tu_repair.py"
     ],
-    "title": "Drafts blocked by TU callers or TU declaration order (99 targets; incl. isolated MATCH pl29/pl29_sp4_key_ck2)",
-    "description": "2026-11-20 R197 repair pass: 99 drafts still fail in TU context because code outside the draft disagrees with it: TU callers pass another argument count or types than the draft signature (e.g. body/edit_player_set called with 1 arg, draft takes 2; pl29/pl29_sp4_key_ck2 has an isolated diff 0 but TU calls it with no argument), or the TU declares a symbol after the slot with a type defined there (esel_fad_tbl, PalWork). The fix is in src (caller arguments or casts, declaration order) or in the integration splice (automatch._apply_one caller casting); match_tu_repair records each needed change under 'Needs a src change'. Hotspots: esel 12, cs_2DACE0 8, pet1e 5.",
-    "done_when": "Each listed target either gets the src/caller change (or a splice rule that applies it at integration) and is re-scored in TU context, or is noted as needing a different draft signature; pl29/pl29_sp4_key_ck2 integrated if its TU-context diff is 0; byte-identical ninja; INCLUDE_ASM before/after in the note."
+    "title": "Draft signatures for 34 drafts TU callers still reject (narrow params, void return used by callers)",
+    "description": "2026-11-20 after R201: 34 drafts compile only if their signature changes. Narrow/float parameters (12: ce/cs_c_edit_draw_name family 8 via an s8 TU prototype, gameover/entry_mv03, ef_2C58E0/ef_pgcancel2_set, cs_151DB0/mode_enable_sub, ef_2C12A0/ef_gr_hit_public) cannot use the unprototyped splice; drafts returning void whose TU callers use the value (dm/gp_fko_sub, dm08/dm08_id03_move, pet1e/basho_ck, dm/gp_at_sub); function-pointer and SYS/PLW argument types (tk_306FE0/tk_herecome_mv, dm03/dm03_id00_init, pl_19DC50/slang_check), two redeclared TU types (pls29 V3f, st09 st09_s018_scl). Notes per target in try/reports/tu_repair/results.json.",
+    "done_when": "Each target's draft signature (return type, parameter types) is aligned with its TU callers where the assembly supports it (evidence: caller asm uses v0 / passes the register), re-scored in TU context and stored; MATCHes integrated via match_queue_integrate; numbers in the note."
    }
   ],
   "completed_ids": [
@@ -577,6 +576,7 @@
    "R197",
    "R198",
    "R20",
+   "R201",
    "R21",
    "R22",
    "R23",
