@@ -3392,6 +3392,26 @@
   "note": "2026-11-09 (Gemini): _save_record clears t1..t5; match_ladder records input_sha and invalidates tiers when fingerprint changes; match_repair relaxes classify to score <= 20 and uses tucmp scoring fallback; unit tests pass; cleared stale tiers and swept orphaned/R170 targets."
  },
  {
+  "id": "R198",
+  "order": 145,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R197"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/diff_causes/report.md",
+   "tools/matching.py",
+   "tools/diff_causes.py"
+  ],
+  "title": "Model band uses the TU-context diff, not the isolated one",
+  "description": "2026-11-20: band routing (R181) reads targets.best_diff from isolated scoring. The diff-cause re-score found 53 model-eligible targets that do not compile in TU context and 50 targets whose TU-context diff differs from the stored one; agent visits on them cannot integrate. diff_causes.py already records the TU-context result per (draft sha, TU sha).",
+  "done_when": "matching.py band claims skip targets whose retained draft does not compile in TU context (or rank by TU-context diff), using the diff_causes cache or an equivalent stored field; test covers a compile-in-TU-fails target being excluded.",
+  "note": "2026-11-20: matching.band_info_tu overlays the diff_causes TU-context result on band routing (claim --max-diff and `matching.py bands`) when the cache key matches the stored draft text and current TU source; a draft that fails to compile in its TU is `tu-compile (repair first)` and never claimed; stale entries keep the stored diff; visit bookkeeping (record_visit, parking) still uses the stored diff. Test test_r198_band_routes_on_tu_context_diff. Bands: model-eligible 189 -> 160 (1-5 4 -> 3, 6-20 27 -> 19, 21-60 158 -> 138), far 600 -> 511, match 1 -> 0, tu-compile 119 (pl29/pl29_sp4_key_ck2 among them, R201). 1,308 game INCLUDE_ASM unchanged."
+ },
+ {
   "id": "R175",
   "order": 146,
   "phase": "P6",

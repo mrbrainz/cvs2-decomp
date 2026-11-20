@@ -143,6 +143,7 @@ class Queue:
         shared = matching_inputs() if supervisor else None
         info = band_info(self.path) if max_diff is not None or supervisor else None
         band = max_diff is not None
+        rank = band_info_tu(self.path) if band else None  # R198: route on the TU-context diff
         claimed = unpark = None
         with self.state() as s:
             self.exclude(s)
@@ -152,11 +153,11 @@ class Queue:
                 # same TU preferred inside a bucket so batches keep family context. R182: a new
                 # --retry-reason also offers parked targets (one more visit per hypothesis).
                 def key(t):
-                    diff, parked = info.get(t, (None, None))
+                    diff, parked = rank.get(t, (None, None))
                     return band_index(diff, parked and not retry_reason, max_diff)
                 rows = [(t, task) for t, task in rows if key(t) is not None]
                 rows.sort(key=lambda row: (key(row[0]), bool(prefer_tu) and row[0].split('/')[0] != prefer_tu,
-                                           info[row[0]][0], row[0]))
+                                           rank[row[0]][0], row[0]))
             elif prefer_tu:
                 rows.sort(key=lambda row: row[0].split('/')[0] != prefer_tu)
             for target, task in rows:
@@ -310,6 +311,49 @@ def band_info(path):
         con.close()
 
 
+TU_CAUSES = ROOT / 'try/reports/diff_causes/cache.json'  # R198: tools/diff_causes.py TU-context re-scores
+TU_SRC = ROOT / 'src'
+TU_COMPILE = -1  # band_info(tu_context=True): the retained draft does not compile in its TU (repair first)
+
+
+def band_info_tu(path):
+    """R198: band_info with the TU-context diff (tools/diff_causes.py, the integration splice) in place of the
+    isolated best_diff, where the cache scored the draft text stored now against the current TU source.
+    A draft that does not compile in its TU gets TU_COMPILE, so band routing skips it; no valid re-score keeps
+    the stored diff. Record keeping (visits, parking) keeps using band_info."""
+    import match_db
+    info = band_info(path)
+    db = match_db.db_path(path)
+    if not info or not db.is_file() or not TU_CAUSES.is_file():
+        return info
+    from diff_causes import sha as short_sha
+    try:
+        cache = json.loads(TU_CAUSES.read_text())
+    except (OSError, ValueError):
+        return info
+    con = match_db.connect(db, readonly=True)
+    try:
+        texts = {r['target']: r['best_draft_text'] for r in con.execute(
+            'SELECT target, best_draft_text FROM targets WHERE queued=1 AND best_draft_text IS NOT NULL')}
+    finally:
+        con.close()
+    src_sha = {}
+    out = dict(info)
+    for t, text in texts.items():
+        rec = cache.get(t)
+        if not rec or not rec.get('key') or t not in out:
+            continue
+        tu = t.split('/')[0]
+        if tu not in src_sha:
+            f = TU_SRC / (tu + '.c')
+            src_sha[tu] = short_sha(f.read_text(errors='replace')) if f.is_file() else None
+        if rec['key'] != short_sha(text) + ':' + str(src_sha[tu]):
+            continue  # stale: the draft or the TU changed since the re-score
+        diff = TU_COMPILE if rec.get('primary') == 'compile' else rec.get('diff')
+        out[t] = (diff, out[t][1])
+    return out
+
+
 def band_index(diff, parked, max_diff):
     """Bucket for a model-eligible target, else None (no draft, MATCH, over max_diff or parked)."""
     if parked or diff is None or diff <= 0 or diff > max_diff:
@@ -320,6 +364,8 @@ def band_index(diff, parked, max_diff):
 def band_label(diff, parked, max_diff):
     if parked:
         return 'parked'
+    if diff == TU_COMPILE:
+        return 'tu-compile (repair first)'
     if diff is None:
         return 'no-draft (CPU tiers first)'
     if diff == 0:
@@ -335,7 +381,7 @@ def band_label(diff, parked, max_diff):
 def band_plan(q, max_diff, limit=20):
     """R181 dry-run view: band counts over available targets and the first `limit` in claim order."""
     import match_db
-    info = band_info(q.path)
+    info = band_info_tu(q.path)
     avail = [t for t, task in match_db.read_tasks(q.path).items() if task.get('status') == 'available']
     counts = {}
     for t in avail:
@@ -1089,7 +1135,8 @@ def cmd_bands(q, a):
     if a.json:
         print(json.dumps(plan))
         return
-    print(f"available {plan['available']}, model-eligible {plan['eligible']} (0 < best diff <= {a.max_diff}, unparked)")
+    print(f"available {plan['available']}, model-eligible {plan['eligible']} (0 < best diff <= {a.max_diff}, unparked; "
+          "TU-context diff where diff_causes has a current re-score)")
     for label, n in sorted(plan['counts'].items()):
         print(f'  {label:32} {n}')
     for i, r in enumerate(plan['order'], 1):

@@ -151,6 +151,36 @@ class QueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.q.claim('w4', max_diff=10)
 
+    def test_r198_band_routes_on_tu_context_diff(self):
+        import match_db
+        from diff_causes import sha
+        diffs = {'tu/broken': 2, 'tu/worse': 3, 'tu/better': 40, 'tu/stale': 4, 'tu/plain': 10}
+        self.q.add(list(diffs))
+        self.set_bands(diffs)
+        con = match_db.connect(match_db.db_path(self.q.path))
+        try:
+            with match_db.tx(con):
+                for t in diffs:
+                    con.execute('UPDATE targets SET best_draft_text=? WHERE target=?', (t + ' text', t))
+        finally:
+            con.close()
+        src = Path(self.temp.name) / 'src'
+        src.mkdir()
+        (src / 'tu.c').write_text('INCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+        key = lambda t: sha(t + ' text') + ':' + sha((src / 'tu.c').read_text())  # noqa: E731
+        cache = {'tu/broken': dict(primary='compile', diff=None, key=key('tu/broken')),   # isolated 2, no TU compile
+                 'tu/worse': dict(primary='calls', diff=70, key=key('tu/worse')),         # 3 isolated, 70 in TU
+                 'tu/better': dict(primary='regalloc', diff=1, key=key('tu/better')),
+                 'tu/stale': dict(primary='compile', diff=None, key='0' * 16 + ':' + '0' * 16)}  # old draft: ignored
+        path = Path(self.temp.name) / 'cache.json'
+        path.write_text(json.dumps(cache))
+        with patch.object(m, 'TU_CAUSES', path), patch.object(m, 'TU_SRC', src):
+            plan = m.band_plan(self.q, 60)
+            self.assertEqual([r['target'] for r in plan['order']], ['tu/better', 'tu/stale', 'tu/plain'])
+            self.assertEqual(plan['counts']['tu-compile (repair first)'], 1)
+            self.assertEqual(self.q.claim('w1', max_diff=60)['target'], 'tu/better')
+            self.assertEqual(m.band_info(self.q.path)['tu/better'][0], 40)  # visit bookkeeping keeps the stored diff
+
     def test_r181_band_plan(self):
         diffs = {'a/one': 1, 'a/far': 99, 'a/none': None, 'a/mid': 30, 'a/park': 3}
         self.q.add(list(diffs))
