@@ -75,37 +75,18 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
-    "id": "P76",
-    "order": 10.15,
-    "phase": "Q5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P70"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/tools/title_slice.c",
-     "docs/archive/port-backlog-done.js P70",
-     "port/tools/host_headers.py"
-    ],
-    "title": "Import title state into host fixture",
-    "description": "Teach the native title probe to load the locally captured guest fields and scripted idle input with explicit guest-to-host layout and pointer conversion. Do not commit raw disc-derived fixture bytes.",
-    "done_when": "The native probe reads the local capture, lists every converted field, and reproduces 60 title-state transitions with equal hashes on two runs; missing or malformed fixture data fails visibly.",
-    "origin": "2026-11-20 split from P64"
-   },
-   {
     "id": "P71",
     "order": 10.2,
     "phase": "Q5",
     "size": "M",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P76"
     ],
     "row": "Port / Game slice / build",
     "read": [
      "port/tools/title_slice.c",
+     "docs/archive/port-backlog-done.js P76",
      "src/dm15.c TitleLogoDispInit",
      "port/README.md Limits"
     ],
@@ -518,7 +499,7 @@
     "read": [
      "port/READINESS.md section 6 native slice",
      "port/README.md Limits",
-     "docs/port-backlog.js P76"
+     "docs/archive/port-backlog-done.js P76"
     ],
     "title": "Native cold boot to title entry",
     "description": "Initialize the native game from launch using local disc and save data, host middleware, and explicit fallback for unmatched game bodies. Reach the documented P64 title-entry state through startup code without loading its fixture. Log each reached boundary and make missing behavior fail visibly.",
@@ -657,7 +638,8 @@
    "P60",
    "P62",
    "P64",
-   "P70"
+   "P70",
+   "P76"
   ]
  },
  "archive": "archive/port-backlog-done.js"
