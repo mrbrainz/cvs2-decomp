@@ -470,6 +470,30 @@
   "note": "2026-11-09: done (2754bd72, 3e8ada97). Guest under FE_TOWARDZERO; port/recomp/ee_fpu.h; guest newlib tan/atan/pow/rem_pio2f/__kernel_sinf/__kernel_cosf. CVS2_FPU_TEST port/recomp/fpu_cases.txt 10/10 match PCSX2. Gate frame -> 503b91007ff46d917ef8e7fbd724752d (320 px). User live check OK (A/B with CVS2_FPU_NEAREST=1 looks the same). Fog F case moved to P57."
  },
  {
+  "id": "P64",
+  "order": 10,
+  "phase": "Q5",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P09",
+   "P23",
+   "P60"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/READINESS.md section 6 native slice",
+   "port/README.md Limits",
+   "docs/port_hal_spike.md P60 front end",
+   "port/FLIB.md render and scheduler sections"
+  ],
+  "title": "Native 60 flip title state probe",
+  "description": "Run the matched title update bodies from a fixed host entry state for 60 idle-input flips, recording reached external calls and a repeatable state hash. Rendering and reference-state work are tracked in P70-P76.",
+  "done_when": "A host executable runs MainDemo and the matched demo_wait state path for 60 idle flips twice with equal state hashes, explicit boundary counts, and a failing unexpected-state path.",
+  "origin": "User 2026-11-20: continue desktop porting while P27 VM determinism work is paused",
+  "note": "2026-11-20 DONE: df53bf69 added make -C port titletest. Fixed Sys 1,5,0 / Sys+0x30=0x40 and zero pad run matched MainDemo/demo_wait00/01 for 60 flips; two runs hash 773d5b0292dba29e. Explicit boundaries: logo 1, fade 1, sound 3, camera 59, work 118, draw 59, copyright 59, overlays 180, Rnd 60. Original larger title-loop scope split into P70-P76; no pixels or HAL output claimed here."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",

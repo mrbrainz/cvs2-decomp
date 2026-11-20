@@ -75,28 +75,144 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
-    "id": "P64",
-    "order": 10,
+    "id": "P70",
+    "order": 10.1,
     "phase": "Q5",
-    "size": "L",
-    "status": "In progress",
+    "size": "S",
+    "status": "Ready",
     "depends": [
-     "P09",
-     "P23",
-     "P60"
+     "P64"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp title state hooks",
+     "port/tools/title_slice.c",
+     "docs/archive/port-backlog-done.js P64"
+    ],
+    "title": "Capture recomp title entry state",
+    "description": "Capture the guest title-entry Sys, pad and other fields read by demo_wait00 just before that function runs. Keep the raw capture in ignored scratch; commit only capture instructions, field addresses and stable hashes.",
+    "done_when": "Two scripted recomp runs capture the same title-entry fields and hashes at the same flip; the capture point, source build and field addresses are documented without committing disc-derived bytes.",
+    "origin": "2026-11-20 split from P64"
+   },
+   {
+    "id": "P76",
+    "order": 10.15,
+    "phase": "Q5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P70"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "port/READINESS.md section 6 native slice",
-     "port/README.md Limits",
-     "docs/port_hal_spike.md P60 front end",
-     "port/FLIB.md render and scheduler sections"
+     "port/tools/title_slice.c",
+     "docs/port-backlog.js P70",
+     "port/tools/host_headers.py"
     ],
-    "title": "Native title-loop vertical slice",
-    "description": "Start host-compiled game C from a documented title-entry state and advance the real title update path for 60 flips. Use existing host shims and PortHalGpu for rendering. Inventory reached asm holes and unimplemented middleware boundaries, promote the required game/shim behavior, and fail visibly on any remaining unexpected call. Execute game functions for every frame; use GS captures as references.",
-    "done_when": "A native executable advances 60 title flips under scripted input, produces title frames through the CPU and HAL paths, and yields stable frame hashes on two runs. Record the entry-state fixture, reached real game functions, any allowed boundary stubs, and differences from the recomp frame at the same game state.",
-    "origin": "User 2026-11-20: continue desktop porting while P27 VM determinism work is paused",
-    "note": "2026-11-20 STARTED: make -C port titletest extracts and runs matched MainDemo/demo_wait00/01 for 60 idle-input title flips from Sys 1,5,0, Sys+0x30=0x40. Two runs hash the same state (773d5b0292dba29e). Reached boundaries: logo init 1, fade 1, sound 3, camera 59, Work_move 118, draw callback 59, copyright 59, overlays 180, Rnd 60. Title logo, camera, draw, work and middleware behavior are explicit doubles; no pixel frames, HAL path, or recomp frame comparison yet. Promote those boundaries and replace the hand-set entry state with a reference fixture to satisfy done_when."
+    "title": "Import title state into host fixture",
+    "description": "Teach the native title probe to load the locally captured guest fields and scripted idle input with explicit guest-to-host layout and pointer conversion. Do not commit raw disc-derived fixture bytes.",
+    "done_when": "The native probe reads the local capture, lists every converted field, and reproduces 60 title-state transitions with equal hashes on two runs; missing or malformed fixture data fails visibly.",
+    "origin": "2026-11-20 split from P64"
+   },
+   {
+    "id": "P71",
+    "order": 10.2,
+    "phase": "Q5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P76"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/title_slice.c",
+     "src/dm15.c TitleLogoDispInit",
+     "port/README.md Limits"
+    ],
+    "title": "Native title logo initialization",
+    "description": "Replace the title logo initializer double with host game behavior and existing asset, palette, texture and screen shims reached by demo_wait00. Keep unsupported calls explicit and logged.",
+    "done_when": "The fixture runs demo_wait00 with real title resource setup, reports the loaded title assets and reached calls, and fails on an unlisted boundary; two runs produce the same initialized resource hashes.",
+    "origin": "2026-11-20 split from P64"
+   },
+   {
+    "id": "P72",
+    "order": 10.3,
+    "phase": "Q5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P71"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/title_slice.c",
+     "src/demo.c demo_wait01",
+     "port/READINESS.md section 6 native slice"
+    ],
+    "title": "Native title camera and work updates",
+    "description": "Replace the title camera and Work_move doubles reached during 60 idle flips with real game and host behavior. Record which work chains and functions actually execute each frame.",
+    "done_when": "All 60 fixture flips execute the matched title update plus real camera and work-chain updates; two runs have equal state hashes and a per-frame reached-function log with no unexpected calls.",
+    "origin": "2026-11-20 split from P64"
+   },
+   {
+    "id": "P73",
+    "order": 10.4,
+    "phase": "Q5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P72"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/tools/title_slice.c",
+     "port/FLIB.md render sections",
+     "port/shims/host_draw.c"
+    ],
+    "title": "CPU rendered native title frames",
+    "description": "Run the game-requested title draw callback through the CPU renderer during the 60 flip fixture, replacing the current callback counter with rendered frames.",
+    "done_when": "The native game path emits 60 CPU RGBA frame outputs (including the initialization flip), with nonblank title pixels after initialization and stable per-frame hashes on two runs; draw calls and any remaining allowed boundary are recorded.",
+    "origin": "2026-11-20 split from P64"
+   },
+   {
+    "id": "P74",
+    "order": 10.5,
+    "phase": "Q5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P73"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/port_hal_spike.md P60 front end",
+     "port/shims/host_gpu_front.c",
+     "docs/port-backlog.js P73"
+    ],
+    "title": "HAL rendered native title frames",
+    "description": "Route the same 60 game-driven title frames through PortHalGpu and capture its output alongside the CPU path.",
+    "done_when": "A headless HAL run captures the same 60 frame outputs twice with stable per-frame hashes and nonblank title pixels after initialization; CPU-versus-HAL pixel differences are measured and the remaining differences listed.",
+    "origin": "2026-11-20 split from P64"
+   },
+   {
+    "id": "P75",
+    "order": 10.6,
+    "phase": "Q5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P74"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/port-backlog.js P70-P74",
+     "port/recomp/probe.cpp title capture",
+     "docs/port_hal_spike.md"
+    ],
+    "title": "Compare native title with recomp reference",
+    "description": "Capture a recomp title frame at the same documented game state as the native fixture and compare native CPU and HAL frames with it.",
+    "done_when": "A reproducible same-state capture produces a pixel diff summary for CPU and HAL title frames, identifies frame alignment, and assigns each remaining difference to a game or render boundary.",
+    "origin": "2026-11-20 split from P64"
    },
    {
     "id": "P27",
@@ -414,9 +530,15 @@
     "phase": "Q5",
     "size": "L",
     "status": "Backlog",
-    "depends": ["P64"],
+    "depends": [
+     "P76"
+    ],
     "row": "Port / Game slice / build",
-    "read": ["port/READINESS.md section 6 native slice", "port/README.md Limits", "docs/port-backlog.js P64"],
+    "read": [
+     "port/READINESS.md section 6 native slice",
+     "port/README.md Limits",
+     "docs/port-backlog.js P76"
+    ],
     "title": "Native cold boot to title entry",
     "description": "Initialize the native game from launch using local disc and save data, host middleware, and explicit fallback for unmatched game bodies. Reach the documented P64 title-entry state through startup code without loading its fixture. Log each reached boundary and make missing behavior fail visibly.",
     "done_when": "A fresh native launch reaches the P64 title-entry state twice with the same Sys, PLW and title-state hashes; the boot log identifies all native, shim and fallback calls and contains no unexpected holes.",
@@ -428,9 +550,15 @@
     "phase": "Q5",
     "size": "M",
     "status": "Backlog",
-    "depends": ["P64"],
+    "depends": [
+     "P73"
+    ],
     "row": "Port / Game slice / build",
-    "read": ["docs/port-backlog.js P64", "port/FLIB.md pad decode", "port/README.md Limits"],
+    "read": [
+     "docs/port-backlog.js P73",
+     "port/FLIB.md pad decode",
+     "port/README.md Limits"
+    ],
     "title": "Native title input and menu transition",
     "description": "Feed a scripted Start press and menu directions through host pad decoding and the real native title/menu game path from the P64 entry state. Promote reached game and middleware behavior instead of replacing the transition with a scripted scene change.",
     "done_when": "The same input script moves from title to the first menu and selects one option on two native runs; mode changes, selected item and frame hashes are stable, and reached unexpected holes fail visibly.",
@@ -442,9 +570,17 @@
     "phase": "Q5",
     "size": "M",
     "status": "Backlog",
-    "depends": ["P64", "P66"],
+    "depends": [
+     "P73",
+     "P66"
+    ],
     "row": "Port / Audio",
-    "read": ["port/README.md Limits", "port/FLIB.md audio sections", "port/shims/host_snd.c", "port/tests/test_host_snd.c"],
+    "read": [
+     "port/README.md Limits",
+     "port/FLIB.md audio sections",
+     "port/shims/host_snd.c",
+     "port/tests/test_host_snd.c"
+    ],
     "title": "Game-driven title music and menu sound",
     "description": "Connect reached sd*N and ADXT_* game calls to the host audio path and local disc assets during the native title/menu sequence. Preserve game-requested start, stop, volume and timing behavior; report unsupported audio calls.",
     "done_when": "A native title-to-menu run plays title BGM and one menu effect from game calls, produces a non-silent captured PCM trace with stable sample count and event timing on two runs, and reports no reached silent audio stubs.",
@@ -456,9 +592,18 @@
     "phase": "Q6",
     "size": "L",
     "status": "Backlog",
-    "depends": ["P65", "P66"],
+    "depends": [
+     "P65",
+     "P66",
+     "P74"
+    ],
     "row": "Port / Game slice / build",
-    "read": ["port/READINESS.md section 6 native slice", "port/FLIB.md 3D sections", "port/tests/test_host_clay.c", "docs/port-backlog.js P65 and P66"],
+    "read": [
+     "port/READINESS.md section 6 native slice",
+     "port/FLIB.md 3D sections",
+     "port/tests/test_host_clay.c",
+     "docs/port-backlog.js P65 and P66"
+    ],
     "title": "First native fight loop with 3D stage",
     "description": "From the native boot and menu path, load one fixed character pair and stage, then execute the real game update and clay/motion stage paths for 60 fight flips under scripted input. Inventory and implement the reached game and host boundaries in the native port.",
     "done_when": "A native run reaches one fight, accepts scripted movement/attack input for 60 flips, renders the selected 3D stage and fighters through the host pipeline, and repeats the same state and frame hashes on a second run with no unexpected holes.",
@@ -470,9 +615,15 @@
     "phase": "Q4",
     "size": "M",
     "status": "Backlog",
-    "depends": ["P64"],
+    "depends": [
+     "P74"
+    ],
     "row": "Port / Render/draw",
-    "read": ["docs/port_hal_spike.md P60 front end and known limits", "port/shims/host_gpu_front.c", "port/tests/test_host_gfx.c"],
+    "read": [
+     "docs/port_hal_spike.md P60 front end and known limits",
+     "port/shims/host_gpu_front.c",
+     "port/tests/test_host_gfx.c"
+    ],
     "title": "CPU and GPU mixed-frame coherence",
     "description": "Exercise native title frames that mix CPU framebuffer access with PortHalGpu draws. Resolve the documented alpha-above-0x80 and readback/re-upload differences, including clear and subsequent blended draws, while retaining the headless CPU reference path.",
     "done_when": "A repeatable native title-frame capture compares CPU and GPU RGBA output after mixed writes and readback; alpha clear/readback cases match, remaining pixel differences have explicit measured bounds and regression checks, and frame hashes are stable across two runs.",
@@ -523,7 +674,8 @@
    "P57",
    "P58",
    "P60",
-   "P62"
+   "P62",
+   "P64"
   ]
  },
  "archive": "archive/port-backlog-done.js"

@@ -23,6 +23,8 @@ Every backlog shares one schema, enforced by `check`, `sync` and `save`:
 - Phases are each backlog's areas or milestones (matching P*, tech debt B* by area, port Q*, research T*); `phase` must name one of its own backlog's phases.
 - Some older tickets have an empty `done_when` or `row`; fill them in when picking the ticket up.
 
+Before starting a ticket that spans several independently verifiable milestones, split it into S or M tickets. Give each new ticket one ownership row, a concrete completion check, and only the dependencies it actually needs. If work has already begun, keep the verified part on the original ID, move the remaining acceptance criteria to new IDs, and update dependent tickets before marking the original Done. Do not mark a partly implemented ticket Done by dropping unfinished work from the backlog.
+
 ## Complete work
 
 Set the active ticket's status to Done and add a dated completion note, including validation, commit references and limitations. Run `node tools/backlog.mjs sync` to move closed tickets into `docs/archive/*-done.js` and regenerate completed IDs. Run `node tools/backlog.mjs check` before committing; it checks duplicate IDs and missing dependencies across active and archived tickets. IDs and order values remain unchanged. To reopen a ticket, move its full record back into its active file, change its status, and sync.
