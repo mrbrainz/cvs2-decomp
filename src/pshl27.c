@@ -311,7 +311,27 @@ void pshl27_00_040(void *a0) {
     pshl27_char_set(a0, (void *)0xF, temp_a2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_041);
+extern s32 scroll_work[];
+void pshl27_00_041(PLW *wk);
+void pshl27_00_041(PLW *wk) {
+    s32 t;
+    if (pet_damage_ck() == 0) {
+        shell_char_move(wk);
+        if (wk->frm_03 == 0) {
+            wk->step += 1;
+            wk->vel_y = 0x80000;
+            wk->acc_y = -0x6000;
+            wk->timer = 0x10;
+            if (wk->dir != 0) {
+                t = scroll_work[1] + 0xFF200000;
+                wk->vel_x = (t - wk->pos_fx_x) / 20;
+            } else {
+                t = scroll_work[1] + 0xE00000;
+                wk->vel_x = (t - wk->pos_fx_x) / 20;
+            }
+        }
+    }
+}
 
 extern s32 scroll_work[];
 void pshl27_00_042(PLW *wk);

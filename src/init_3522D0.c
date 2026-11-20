@@ -22,7 +22,35 @@ s32 d_open();
 s32 FAskRom_Close();
 s32 d_close();
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", dic_getallnum);
+s32 set_num(s32, s32, s32, s32);
+extern s32 dic_fd;
+extern s32 suji_mode;
+s32 dic_getallnum(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
+s32 dic_getallnum(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
+    s32 v;
+    s32 i;
+
+    if (dic_fd == -1) {
+        return -3;
+    }
+    *arg3 = 0;
+    v = set_num(arg0, arg1, arg2, suji_mode);
+    i = 0;
+    if (v != 0) {
+        arg2 = v;
+        *arg3 += 1;
+    }
+    for (i = 0; i < 4; i++) {
+        if (i != suji_mode) {
+            v = set_num(arg0, arg1, arg2, i);
+            if (v != 0) {
+                arg2 = v;
+                *arg3 += 1;
+            }
+        }
+    }
+    return 1;
+}
 
 s32 ask_strncmp(s8 *arg0, u8 *arg1, s32 arg2);
 s32 ask_strncmp(s8 *arg0, u8 *arg1, s32 arg2) {
