@@ -75,11 +75,34 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
+    "id": "P64",
+    "order": 10,
+    "phase": "Q5",
+    "size": "L",
+    "status": "Ready",
+    "depends": [
+     "P09",
+     "P23",
+     "P60"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/READINESS.md section 6 native slice",
+     "port/README.md Limits",
+     "docs/port_hal_spike.md P60 front end",
+     "port/FLIB.md render and scheduler sections"
+    ],
+    "title": "Native title-loop vertical slice",
+    "description": "Start host-compiled game C from a documented title-entry state and advance the real title update path for 60 flips. Use existing host shims and PortHalGpu for rendering. Inventory reached asm holes and unimplemented middleware boundaries, promote the required game/shim behavior, and fail visibly on any remaining unexpected call. Execute game functions for every frame; use GS captures as references.",
+    "done_when": "A native executable advances 60 title flips under scripted input, produces title frames through the CPU and HAL paths, and yields stable frame hashes on two runs. Record the entry-state fixture, reached real game functions, any allowed boundary stubs, and differences from the recomp frame at the same game state.",
+    "origin": "User 2026-11-20: continue desktop porting while P27 VM determinism work is paused"
+   },
+   {
     "id": "P27",
     "order": 11,
     "phase": "Q8",
     "size": "M",
-    "status": "In progress",
+    "status": "Backlog",
     "depends": [
      "P07",
      "P24"
@@ -93,7 +116,7 @@
     "description": "Replay the same recorded input on macOS arm64 and x64 user-mode probe builds in the Windows 11 ARM and Debian 13 ARM VMware Fusion guests. Use Windows built-in x64 emulation and a documented Debian x86-64 user-mode translator. Compare per-flip PLW/Sys state hashes and reference-renderer frame hashes; record executable, translator, guest OS and input identities.",
     "done_when": "The same scripted boot-to-fight loop produces identical Sys and both PLW hashes on macOS arm64, Windows 11 ARM with x64 translation, and Debian 13 ARM with x86-64 translation. Frame hashes are compared and any differences explained. Record the guest/translator versions and reproducible run commands.",
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing",
-    "note": "2026-11-20: probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed by user to the two ARM VMs with x64 user-mode translation. Native x86-64 validation moved to P63."
+    "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only)."
    },
    {
     "id": "P13",
