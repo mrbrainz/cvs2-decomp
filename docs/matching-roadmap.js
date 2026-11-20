@@ -382,6 +382,41 @@
     "title": "Ladder run summary: report only this run's tiers and LLM spend",
     "description": "2026-11-20: `match_ladder.py run --tiers 0-3` (no --llm) printed t4 ran 165 / t5 ran 53 and llm_calls 329, llm_usd 3.97 in its summary. These come from earlier runs kept in the shared DEFAULT_STATE (--state is ignored since R144); t4 only runs when it is in --tiers. The summary reads as if this run spent model money.",
     "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it."
+   },
+   {
+    "id": "R195",
+    "order": 142,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/matching/integration-329_9067/vms.dir_name_set.rescore.log",
+     "try/matching/integration-329_9067/pl29.pl29_sp4_key_ck2.rescore.log",
+     "src/vms.c",
+     "src/pl29.c"
+    ],
+    "title": "Integrate two Sonnet MATCHes blocked by TU context: vms/dir_name_set and pl29/pl29_sp4_key_ck2",
+    "description": "2026-11-20 trial run 20261120-113610-544794: both reached an isolated MATCH (bands show them as `match (integrate)`), but integrate-batch's re-score failed in TU context. vms/dir_name_set: the draft redeclares anon_1130_003E3228 as another type (`char[]` vs `int *` use). pl29/pl29_sp4_key_ck2: an existing caller in src/pl29.c calls it with no argument, the draft takes `PLW *` (R56: fix the caller first).",
+    "done_when": "Both functions are integrated with a byte-identical ninja and coverage (game INCLUDE_ASM -2), or each has a recorded reason it cannot be."
+   },
+   {
+    "id": "R196",
+    "order": 143,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_autopilot.py",
+     "tools/match_supervisor.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Autopilot: wait out a five-hour rate-limit warning and resume instead of ending the run",
+    "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
+    "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged."
    }
   ],
   "completed_ids": [
