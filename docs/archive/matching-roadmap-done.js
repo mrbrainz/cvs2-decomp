@@ -3255,6 +3255,25 @@
   "note": "2026-11-20 (818a0458): cause was Supervisor.best_run reading only history manifests in cleaned-up /private/tmp folders, so preflight re-ran fresh m2c and assignments had best_draft null. New `matching.py best-draft TARGET --out PATH` writes targets.best_draft_text; prepare() re-scores it when no manifest is usable. The 8 blocked targets: bundles build, 7 re-score at their stored diff; key/kb_input_init's stored draft is stale (undefined tk_eff_mv_window -> compile). The 22 parked targets unparked (match_db.unpark, reason R191); tools/*.py change gives them new input fingerprints. Tests: supervisor 62 OK, matching 61 OK."
  },
  {
+  "id": "R192",
+  "order": 142,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "tools/tucmp.py",
+   "tools/test_automatch.py",
+   "try/matching/supervisor/20261120-085223-460024/r1-w1/t0/a1.c"
+  ],
+  "title": "Splice: hoist TU prototypes of functions a draft references as values, not only calls",
+  "description": "2026-11-20 run 20261120-085223-460024: Sonnet reached an isolated MATCH on key/kb_input_init (5th arg in t0; draft r1-w1/t0/a1.c), but integrate-batch's tucmp re-score failed: `undefined identifier 'tk_eff_mv_window'`. The draft passes it as a function pointer (`tk_eff_set(1, 7, (s32 *) tk_eff_mv_window)`); src/key.c declares it `static` at line 1253, after the slot at line 37. automatch.hoist_callee_prototypes only collects `name(` calls, and drop_tu_protos drops the draft's own prototype because the TU has one, so nothing declares it before the function. Hand check: a static forward declaration plus `tk_eff_set` prototype compiles, but the function's switch jump table then links into a discarded .rodata section (`@40`), so the jump-table path (integrate-batch switch candidates, strip_c_data) must also run. The target stays unparked with the MATCH draft as evidence.",
+  "done_when": "tucmp re-scores r1-w1/t0/a1.c for key/kb_input_init as MATCH (test: a draft that references a later static function by value splices with its TU prototype hoisted); integrate-batch then integrates it through the switch-table path with a byte-identical ninja, or records the exact remaining blocker.",
+  "note": "2026-11-20: hoist_callee_prototypes now collects every identifier in the draft body, not only `name(` calls (65ee5ab9); r1-w1/t0/a1.c re-scores MATCH in TU context; staged and integrated through match_queue_integrate (01d49b14, switch-table path, byte-identical ninja + coverage). 1,314 -> 1,313 game INCLUDE_ASM. Tests: test_automatch 73 OK, supervisor 62 OK, matching 61 OK."
+ },
+ {
   "id": "R172",
   "order": 143,
   "phase": "P6",
