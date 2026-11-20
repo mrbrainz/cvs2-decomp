@@ -579,6 +579,27 @@
   "note": "2026-11-20 DONE: title_slice now runs native screen/background, palette/texture reset, work-chain/player/hit-check setup, fog, eight title object records and camera field setup following TitleLogoDispInit 0x3583D0; verified tables are read from the local ELF and asset exports remain ignored. P70 title_a/title_b and synthetic 60-flip fixtures each repeated initialized hash 979497e2ef050a4e; P70 state hash 56516c526d5a299e. Invalid ELF fails closed. Per-flip camera/work movement and draw remain P72/P73."
  },
  {
+  "id": "P72",
+  "order": 10.3,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P77"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/title_slice.c",
+   "src/demo.c demo_wait01",
+   "port/READINESS.md section 6 native slice"
+  ],
+  "title": "Native title camera and work updates",
+  "description": "Replace the title camera and Work_move doubles reached during 60 idle flips with real game and host behavior. Record which work chains and functions actually execute each frame.",
+  "done_when": "All 60 fixture flips execute the matched title update plus real camera and work-chain updates; two runs have equal state hashes and a per-frame reached-function log with no unexpected calls.",
+  "origin": "2026-11-20 split from P64",
+  "note": "2026-11-20 DONE: native TitleLogoCamMove follows src/dm15.c; Work_move traverses five chain-0 and three chain-1 title objects and executes the idle-path dm15_00_00 initializers, colour/alpha keys and fade updates from ELF tables, failing on unsupported phases/modes. Each of 60 frames logs reached camera, chain and object calls. P70 title_a/title_b each repeated final native hash fc6f170fab1d3642 and state hash 2dd80f7ed898102d; synthetic entry also passed. Draw callback remains P73."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
