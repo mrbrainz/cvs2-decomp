@@ -193,6 +193,12 @@ def score(target, text, workdir):
     return dict(diff=None, primary='compile', tags=[compile_kind(out)], error=out[-600:])
 
 
+def stale_compile(rec, a):
+    """--rescore-compile: a cached compile failure is re-scored even with an unchanged draft and TU (the key does
+    not cover the splice code in tools/automatch.py; R203 changed it)."""
+    return bool(getattr(a, 'rescore_compile', False) and rec and rec.get('primary') == 'compile')
+
+
 def run(a):
     OUT.mkdir(parents=True, exist_ok=True)
     cache_path = OUT / 'cache.json'
@@ -210,7 +216,7 @@ def run(a):
         if a.max_diff is not None and (best is None or best > a.max_diff):
             continue
         key = sha(text) + ':' + srcsha[tu]
-        if cache.get(t, {}).get('key') == key:
+        if cache.get(t, {}).get('key') == key and not stale_compile(cache.get(t), a):
             continue
         todo.append((t, text, key, best))
     todo = todo[:a.limit] if a.limit else todo
@@ -302,6 +308,8 @@ def main(argv=None):
     r.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) // 2))
     r.add_argument('--limit', type=int)
     r.add_argument('--max-diff', type=int, help='only drafts whose stored best diff is at most this')
+    r.add_argument('--rescore-compile', action='store_true',
+                   help='also re-score cached compile failures (after a splice change in tools/automatch.py)')
     p = sub.add_parser('report')
     p.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
