@@ -272,9 +272,16 @@ void icon_load_req(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/vms", icon_title_set);
 
-INCLUDE_ASM("asm/nonmatchings/vms", dir_name_set);
-
 extern int sprintf(char *, const char *, ...);
+extern char anon_1124[];
+extern char anon_1130_003E3228[];
+extern char *mc_data_name[];
+extern char target_name[];
+static void dir_name_set(s32 arg0);
+static void dir_name_set(s32 arg0) {
+    sprintf(target_name, anon_1124, anon_1130_003E3228, mc_data_name[arg0]);
+}
+
 extern char anon_1130_003E3228[];
 extern char anon_1136_003E3238[];
 extern char *mc_data_name[];
