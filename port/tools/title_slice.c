@@ -238,10 +238,27 @@ static void load_title_resources(void) {
     pictures = port_load_ptx_file(ptx, title_handles, 12);
     if (pictures != 12) unexpected_boundary("title PTX shape");
     for (i = 0; i < pictures; i++) if (!title_handles[i]) unexpected_boundary("title PTX handle");
-    bound_materials = port_pmd_bind(&title_model, title_handles, 12);
+    /* AMO material +0x100 selects a texture record; AR_set_material then uses
+       that record's index through TexCtrlWork/TexWork. The PMD export omits
+       +0x100, so retain the 21 ordinals verified in guest RAM at flip 760. */
+    static const unsigned char material_record[21] = {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 18, 17
+    };
+    for (i = 0; i < 21; i++) {
+        unsigned rec = material_record[i], picture;
+        if (rec >= title_model.n_tex || title_model.mat[i].texture != 1)
+            unexpected_boundary("title material AMO record");
+        picture = title_model.tex[rec].index;
+        if (picture >= 12) unexpected_boundary("title material picture");
+        title_model.mat[i].handle = title_handles[picture];
+        bound_materials++;
+    }
     resource_hash = hash_state(UINT64_C(14695981039346656037), model_bytes, model_size);
     resource_hash = hash_state(resource_hash, tex_bytes, tex_size);
     resource_hash = hash_state(resource_hash, &bound_materials, sizeof bound_materials);
+    resource_hash = hash_state(resource_hash, material_record, sizeof material_record);
+    for (i = 0; i < 21; i++)
+        resource_hash = hash_state(resource_hash, &title_model.mat[i].handle, sizeof title_model.mat[i].handle);
     for (i = 0; i < 12; i++) {
         FLTexture *t = &flTexture[(title_handles[i] & 0xffff) - 1];
         resource_hash = hash_state(resource_hash, &t->width, sizeof t->width);
@@ -413,7 +430,7 @@ void camera_set_on_ad_demo_grid(int index) {
 }
 void camera_set_on_cockpit_grid(void) { draw_camera_grid = -1; }
 static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
-    /* Host camera/work transform approximation. Guest VU projection and material pairing remain UNVERIFIED. */
+    /* Host camera/work transform approximation. Guest VU projection remains UNVERIFIED. */
     const unsigned char *w = title_objects[obj].work;
     const float *c;
     float eye[3], forward[3], right[3], up[3], rel[3];
@@ -429,7 +446,7 @@ static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
     if (fabsf(forward[1]) > 0.99f) {
         right[0] = 1; right[1] = right[2] = 0;
     } else {
-        right[0] = forward[2]; right[1] = 0; right[2] = -forward[0];
+        right[0] = -forward[2]; right[1] = 0; right[2] = forward[0];
         len = sqrtf(right[0]*right[0] + right[2]*right[2]);
         right[0] /= len; right[2] /= len;
     }
@@ -462,9 +479,14 @@ void draw_work_model(int chain) {
     for (obj = 0; obj < 8; obj++) if (title_objects[obj].group == chain && title_objects[obj].active) {
         const unsigned char *w = title_objects[obj].work;
         if (!w[2]) continue;
+        /* RootIDWork at 0x49D7E0 points root 0 to the 23 logo meshes,
+           while roots 1..23 each refer to mesh root-1 (flip-760 RAM). */
         mi = (int)work_s16(w, 0x88);
-        if (mi < 0 || (uint32_t)mi >= title_model.n_mesh) unexpected_boundary("title model index");
-        { PortPmdMesh *mesh = &title_model.mesh[mi];
+        if (mi < 0 || mi > 23) unexpected_boundary("title root index");
+        { int mesh_first = mi ? mi - 1 : 23;
+          int mesh_last = mi ? mi - 1 : 45;
+          for (mi = mesh_first; mi <= mesh_last; mi++) {
+          PortPmdMesh *mesh = &title_model.mesh[mi];
           for (tri = 0; tri < (int)mesh->n_tri; tri++) {
             PortPmdTri *t = &mesh->tri[tri];
             PortPmdMat *mat;
@@ -485,6 +507,7 @@ void draw_work_model(int chain) {
                 tex = sampler;
             }
             port_draw_triangle(v, tex);
+          }
           }
         }
     }
