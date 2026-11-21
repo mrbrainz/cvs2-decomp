@@ -730,6 +730,27 @@
   "note": "2026-11-21 9bd542c8: ScreenWork fade, carried prior ranking frame, AFS02 entry-0 system font, three legal lines and blinking insert text now render. Two 60-flip invocations passed with resource hash 77c7abe3af703c97 and state hash fde9d65dc1e5c77c. Flip 702 lower RGB diff is 0/71680 because the frame is seeded from its reference fixture; flip 760 lower diff is 67491/71680 versus P78's 71680. See docs/title-fade-p79.md."
  },
  {
+  "id": "P82",
+  "order": 10.8,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P81"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/title-projection-p81.md",
+   "port/tools/title_slice.c",
+   "port/FLIB.md draw path"
+  ],
+  "title": "Refine native title lighting and edge parity",
+  "description": "Compare the reached VU/GIF vertex colors and strip/clip decisions with native triangles at aligned flip 760; correct confirmed stone lighting and logo edge differences after P81's visual placement fix.",
+  "done_when": "Evidence ties corrected native material colors and strip/clip behavior to the guest draw stream, the aligned RGB diff is remeasured, and two deterministic 60-flip fixtures pass.",
+  "origin": "2026-11-21 P81 remaining pixel/color boundary",
+  "note": "2026-11-21: Exported and applied the reached AMO vertex colors, matched 568 guest stone triangle color multisets and 125 logo draws, retained guest-emitted offscreen triangles for raster scissoring, and selected the GS-observed linear model sampler. Two 60-flip fixtures and internal replays passed identically. Aligned flip-760 RGB diff: 271,015/286,720 overall, 66,456/71,680 lower. See docs/title-color-p82.md."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",

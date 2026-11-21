@@ -14,6 +14,7 @@
 | title-model-p78.md | Guest title mesh and material routing, flip-760 evidence, native comparison |
 | title-fade-p79.md | Title fade timing, prior-frame fixture, legal text, and aligned comparison |
 | title-projection-p81.md | Guest title projection and draw-state evidence, native visual placement result, remaining pixel gap |
+| title-color-p82.md | Guest AMO vertex colors, GS title draw and sampler evidence, aligned RGB comparison |
 | images/ | Diagrams and UI mockups |
 
 Add new docs here with one line.

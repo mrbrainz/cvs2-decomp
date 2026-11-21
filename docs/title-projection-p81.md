@@ -25,9 +25,10 @@ and frame captures below are ignored disc-derived files under `try/scratch/p81/`
   `Z = 1677700*q - 14` to integer precision. The final guest
   `flPS2VIEWPROJ` at `0x4553F0` has X/Y scales `320/-160` for a 73.7398-degree
   camera; the native 448-line output doubles the 224-line field Y. The reached
-  VU path drops triangles with outside clip flags; the native path now rejects
-  triangles with outside screen vertices. Exact clip flags and strip behavior
-  remain unverified.
+  VU path drops triangles with outside clip flags. P81 initially rejected
+  native triangles with outside screen vertices; synchronized P82 captures
+  showed guest-emitted triangles crossing that boundary, and P82 removed the
+  rejection. Exact clip flags and strip behavior remain unverified.
 - The GS captures are `flip758.gscap` (159 draws) and `flip759.gscap`
   (178 draws). Their BASE records already contain background and part of the
   logo. A capture gated by `flip_count` therefore begins after some of that
