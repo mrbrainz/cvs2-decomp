@@ -1024,6 +1024,47 @@ def unproto_signature(signature, fn, old_params=None):
     return " ".join(m.group(1).split()) + " " + fn + "();"
 
 
+def data_to_prototype(source, fn, proto):
+    """R203: the TU declares fn as data (`extern u8 fn[];`, kept from when fn was asm and only its address was
+    taken, bat.c pl0e_bat_set). A C definition clashes with it: declare fn as a function there instead. Address
+    uses (`(void *)fn`) load the same symbol either way; the full-ELF gate checks it."""
+    pat = re.compile(rf"^extern [^\n;(){{}}=]*?\b{re.escape(fn)}\s*\[[^\]\n]*\]\s*;[ \t]*$", re.M)
+    return pat.sub(lambda _: proto, source, count=1)
+
+
+TYPEDEF_BLOCK = re.compile(r"^typedef\s+(?:struct|union|enum)\b[^;{}]*\{[^{}]*\}\s*(\w+)\s*;[ \t]*$", re.M)
+
+
+def _norm_c(text):
+    return re.sub(r"\s*([{};,*()\[\]])\s*", r"\1", " ".join(text.split()))
+
+
+def reconcile_typedefs(source, fn, head, body):
+    """R203: the draft defines a typedef the TU already has (pls26 `typedef struct { f32 x, y, z; } V3f;`).
+    Same definition: drop the draft copy (moving the TU's above the slot when the TU defines it later, so the
+    draft sees it). Different: rename the draft's type to NAME_fn in the draft only. Returns (source, head, body)."""
+    slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
+    if not slot:
+        return source, head, body
+    for blk in TYPEDEF_BLOCK.finditer(head):
+        name = blk.group(1)
+        tu = next((m for m in TYPEDEF_BLOCK.finditer(source) if m.group(1) == name), None)
+        if not tu:
+            continue
+        if _norm_c(tu.group(0)) == _norm_c(blk.group(0)):
+            head = head.replace(blk.group(0), "", 1)
+            if tu.start() > slot.start():
+                source = source[:tu.start()] + source[tu.end():].lstrip("\n")
+                slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
+                source = source[:slot.start()] + tu.group(0) + "\n" + source[slot.start():]
+                slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
+            continue
+        new = f"{name}_{fn}"
+        head = re.sub(rf"\b{name}\b", new, head)
+        body = re.sub(rf"\b{name}\b", new, body)
+    return source, head, body
+
+
 SPLICE_HOIST = re.compile(r"/\* splice: hoist (\w+) \*/")  # R201: draft marker, move a later TU declaration up
 
 
@@ -1289,6 +1330,7 @@ def _apply_one(s, tu, fn):
     if SPLICE_UNPROTO in head and not knr:
         tu_old = re.search(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(([^\n;{{}}()]*)\)\s*;$", s, re.M)
         unproto = unproto_signature(signature, fn, tu_old.group(1) if tu_old else None)
+    s = data_to_prototype(s, fn, unproto or re.sub(r"\s*\{\s*$", "", signature).strip() + ";")
     s = add_self_prototype(s, fn, unproto[:-1] + " {" if unproto else signature)
     if unproto:
         slot_at = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', s)
@@ -1355,6 +1397,7 @@ def _apply_one(s, tu, fn):
         inc = list(re.finditer(r"^#include .*\n", s, re.M))
         at = inc[-1].end() if inc else 0
         s = s[:at] + decl + "\n" + s[at:]
+    s, head, body = reconcile_typedefs(s, fn, head, body)
     new = re.sub(rf'INCLUDE_ASM\("asm/nonmatchings/[^"]+", {fn}\);\n', lambda _: body.rstrip() + "\n", s)
     if new == s:
         return None
