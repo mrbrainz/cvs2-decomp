@@ -2117,9 +2117,10 @@ void pl_mv0B(PLW *wk) {
     pl_mv0B_tbl__1877[wk->step]();
 }
 
+s32 sp_gauge_up(PLW *arg0);
 void pl_mv0B0();
 void pl_mv0B0(PLW *wk) {
-    if (((wk->lever & 0x440) != 0x440) || (Sys->unk_13B != 0) || (Sys->unk_13E != 0) || (Sys->unk_032 != 0) || (wk->unk_17C[4] != 0) || (sp_gauge_up() == 1)) {
+    if (((wk->lever & 0x440) != 0x440) || (Sys->unk_13B != 0) || (Sys->unk_13E != 0) || (Sys->unk_032 != 0) || (wk->unk_17C[4] != 0) || (sp_gauge_up(wk) == 1)) {
         wk->step += 1;
         wk->timer = 4;
     }
@@ -2143,10 +2144,9 @@ void pl_mv0B1(PLW *wk) {
     pl_char_move(wk);
 }
 
-s32 sp_gauge_up();
 void pl_mv0B2();
 void pl_mv0B2(PLW *arg0) {
-    if (sp_gauge_up() == 1) {
+    if (sp_gauge_up(arg0) == 1) {
         arg0->step = 1;
         arg0->timer = 4;
         return;
