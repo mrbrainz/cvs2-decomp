@@ -34,6 +34,8 @@ static unsigned fade_calls, sound_calls, overlay_calls, random_calls;
 static unsigned init_steps, bound_materials;
 static unsigned title_handles[12];
 static unsigned title_font_handle;
+static unsigned char *title_color_bytes;
+static const unsigned char *title_vertex_colors[46];
 static PortPmd title_model;
 static uint64_t resource_hash;
 /* Host counterparts of the guest state written at 0x3583D8..0x358614. */
@@ -240,17 +242,36 @@ static unsigned char *read_asset(const char *path, size_t *size) {
 static void load_title_resources(void) {
     const char *pmd = getenv("PORT_TITLE_PMD"), *ptx = getenv("PORT_TITLE_PTX");
     const char *font = getenv("PORT_TITLE_FONT_PTX");
+    const char *pvc = getenv("PORT_TITLE_PVC");
     unsigned char *model_bytes, *tex_bytes;
-    size_t model_size, tex_size;
+    size_t model_size, tex_size, color_size, color_offset;
     int pictures, i;
     if (!pmd) pmd = "../try/scratch/p71/title.pmd";
     if (!ptx) ptx = "../try/scratch/p71/title.ptx";
     if (!font) font = "../try/scratch/p79/font.ptx";
+    if (!pvc) pvc = "../try/scratch/p82/title_colors.pvc";
     model_bytes = read_asset(pmd, &model_size);
     tex_bytes = read_asset(ptx, &tex_size);
     if (!port_load_pmd(model_bytes, model_size, &title_model) ||
         title_model.n_mesh != 46 || title_model.n_mat != 21 || title_model.n_tex != 19)
         unexpected_boundary("title PMD shape");
+    title_color_bytes = read_asset(pvc, &color_size);
+    if (color_size < 8 || memcmp(title_color_bytes, "PVC1", 4) ||
+        memcmp(title_color_bytes + 4, "\x2e\0\0\0", 4))
+        unexpected_boundary("title vertex color header");
+    color_offset = 8;
+    for (i = 0; i < 46; i++) {
+        uint32_t count;
+        if (color_offset > color_size || color_size - color_offset < 4)
+            unexpected_boundary("title vertex color count");
+        memcpy(&count, title_color_bytes + color_offset, 4);
+        color_offset += 4;
+        if (count != title_model.mesh[i].n_vtx || count > (color_size - color_offset) / 4)
+            unexpected_boundary("title vertex color shape");
+        title_vertex_colors[i] = title_color_bytes + color_offset;
+        color_offset += (size_t)count * 4;
+    }
+    if (color_offset != color_size) unexpected_boundary("title vertex color trailing data");
     pictures = port_load_ptx_file(ptx, title_handles, 12);
     if (pictures != 12) unexpected_boundary("title PTX shape");
     for (i = 0; i < pictures; i++) if (!title_handles[i]) unexpected_boundary("title PTX handle");
@@ -293,6 +314,7 @@ static void load_title_resources(void) {
     }
     resource_hash = hash_state(UINT64_C(14695981039346656037), model_bytes, model_size);
     resource_hash = hash_state(resource_hash, tex_bytes, tex_size);
+    resource_hash = hash_state(resource_hash, title_color_bytes, color_size);
     { size_t font_size; unsigned char *font_bytes = read_asset(font, &font_size);
       resource_hash = hash_state(resource_hash, font_bytes, font_size);
       free(font_bytes); }
@@ -498,7 +520,7 @@ void camera_set_on_ad_demo_grid(int index) {
     draw_camera_grid = index;
 }
 void camera_set_on_cockpit_grid(void) { draw_camera_grid = -1; }
-static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
+static int project_title(int obj, const PortPmdVtx *src, const unsigned char *color, PortVtx *out) {
     /* draw_work_model_sub: scale, Y rotation (flag 4), then translation. */
     const unsigned char *w = title_objects[obj].work;
     int root = work_s16(w, 0x88);
@@ -562,15 +584,20 @@ static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
         float fade = (flags & 0x400) ? work_float(w, 0x64 + 4*k) : 1.0f;
         if (!isfinite(fade) || fade < 0.0f || fade > 1.0f)
             unexpected_boundary("title work color fade");
-        out->c[k] = (unsigned char)(128.0f * fade);
+        out->c[k] = (unsigned char)((color ? color[k] * 0.5f : 128.0f) * fade);
     }
     {
         float fade = (flags & 0x20) ? work_float(w, 0x60) : 1.0f;
         if (!isfinite(fade) || fade < 0.0f || fade > 1.0f)
             unexpected_boundary("title work alpha fade");
-        out->c[3] = (unsigned char)(128.0f * fade);
+        out->c[3] = (unsigned char)((color ? color[3] * 0.5f : 128.0f) * fade);
     }
     return 1;
+}
+static int title_vertex_color_mesh(int mesh) {
+    /* flip-760 flPS2Clay+0xC: these clays use shader state 0x2C040
+       (unlit vertex colour); the other reached clays use 0x24002. */
+    return mesh == 0 || (mesh >= 23 && mesh <= 43 && mesh != 32);
 }
 void draw_work_model(int chain) {
     int obj, mi, tri, k;
@@ -596,14 +623,14 @@ void draw_work_model(int chain) {
             if (t->material >= title_model.n_mat) unexpected_boundary("title material index");
             mat = &title_model.mat[t->material];
             if (!mat->handle) unexpected_boundary("unreached title material texture");
-            for (k = 0; k < 3; k++) if (!project_title(obj, &mesh->vtx[t->v[k]], &v[k])) break;
+            for (k = 0; k < 3; k++) {
+                const unsigned char *color = title_vertex_color_mesh(mi) ? title_vertex_colors[mi] + 4 * t->v[k] : NULL;
+                if (!project_title(obj, &mesh->vtx[t->v[k]], color, &v[k])) break;
+            }
             if (k != 3) continue;
-            /* CLIPW rejects a primitive only when all vertices share an
-               outside plane; the GS scissor handles partial screen overlap. */
-            if ((v[0].x < 0 && v[1].x < 0 && v[2].x < 0) ||
-                (v[0].x > 640 && v[1].x > 640 && v[2].x > 640) ||
-                (v[0].y < 0 && v[1].y < 0 && v[2].y < 0) ||
-                (v[0].y > 448 && v[1].y > 448 && v[2].y > 448)) continue;
+            /* The reached GS stream includes triangles wholly beyond the
+               target; raster scissor, rather than screen-coordinate tests,
+               decides whether they affect native pixels. */
             projected_triangles++;
             if ((v[0].x >= 0 && v[0].x < 640 && v[0].y >= 0 && v[0].y < 448) ||
                 (v[1].x >= 0 && v[1].x < 640 && v[1].y >= 0 && v[1].y < 448) ||
@@ -989,6 +1016,8 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
            gpu && *gpu && *gpu != '0' ? "HAL" : "CPU",
            draws, draw_init_calls, model_draw_calls, projected_triangles, onscreen_triangles);
     port_free_pmd(&title_model);
+    free(title_color_bytes);
+    title_color_bytes = NULL;
     port_release_ptx(title_handles, 12);
     port_release_ptx(&title_font_handle, 1);
     return h;

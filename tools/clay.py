@@ -28,12 +28,15 @@ Usage: clay.py info <entry>          AFS02 entry (or a file path)
        clay.py obj <entry> <outdir>  write <outdir>/amo<entry>.obj + .mtl
                                      (textures: tex<idx>.png, export with tools/tex.py)
        clay.py pmd <entry> <out.pmd>  port model (port/shims/host_asset.c, port_load_pmd)
+       clay.py pvc <entry> <out.pvc>  vertex RGBA bytes parallel to PMD mesh vertices
 
 PMD (little-endian; pmd_pack / port_load_pmd): u32 'PMD1', n_tex, n_mat, n_mesh;
   tex  {u32 index, w, h}; mat {f32 diffuse[4], ambient[4], specular[4], power, s32 texture};
   mesh {u32 n_vtx, n_tri, flags (1 normals, 2 st)} + n_vtx x f32 {x,y,z, nx,ny,nz, s,t}
        + n_tri x u32 {i0, i1, i2, material} (strips unrolled as in `obj`, degenerates dropped;
-       coordinates as stored, PS2 y-down)."""
+       coordinates as stored, PS2 y-down).
+PVC (little-endian): 'PVC1', u32 mesh count, then per mesh u32 vertex count and
+vertex count x 4 RGBA bytes. AMO vertex colour floats must be integral 0..255."""
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import afs
@@ -125,6 +128,25 @@ def pmd_pack(info, meshes):
             out += struct.pack("<4I", *t)
     return bytes(out)
 
+def pvc_pack(d, info):
+    models = [m for m in info["models"] if m["kind"] == 2]
+    out = bytearray(struct.pack("<4sI", b"PVC1", len(models)))
+    for m in models:
+        attrs = m["attrs"]
+        if 0x800 not in attrs or 0x8000 not in attrs:
+            raise ValueError("mesh lacks positions or vertex colours")
+        n, _ = attrs[0x800]
+        nc, p = attrs[0x8000]
+        if n != nc or p + n * 16 > len(d):
+            raise ValueError("vertex colour count/extent differs from positions")
+        out += struct.pack("<I", n)
+        for i in range(n):
+            rgba = struct.unpack_from("<4f", d, p + i * 16)
+            if any(v < 0 or v > 255 or int(v) != v for v in rgba):
+                raise ValueError("vertex colour outside integral RGBA8")
+            out += bytes(int(v) for v in rgba)
+    return bytes(out)
+
 def load(arg):
     return open(arg, "rb").read() if os.path.exists(arg) else afs.entry(int(arg, 0))
 
@@ -146,6 +168,9 @@ def main(a):
         meshes = [mesh(d, m) for m in info["models"] if m["kind"] == 2]
         open(a[2], "wb").write(pmd_pack(info, meshes))
         print(a[2], len(meshes), "meshes")
+    elif a[0] == "pvc":
+        open(a[2], "wb").write(pvc_pack(d, info))
+        print(a[2], sum(m["kind"] == 2 for m in info["models"]), "meshes")
     elif a[0] == "obj":
         out = a[2]; os.makedirs(out, exist_ok=True)
         name = "amo" + os.path.basename(a[1])
