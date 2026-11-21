@@ -4971,6 +4971,7 @@ s32 pl_fdash_ck(void *arg0) {
 
 #include "common.h"
 #include "plw.h"
+void pl_gc_roll_set(PLW *wk);
 void pl_fdash_set(PLW *wk) {
     if (wk->unk_1E4[1] == -1) {
         wk->unk_004 = 1;
@@ -6072,7 +6073,84 @@ s32 pl_gc_roll_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_gc_roll_set);
+void pl_gc_roll_set(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_action_flag[wk->unk_548] = 1;
+    wk->unk_1D4[1] = 1;
+    switch (Sys->unk_158[wk->unk_548]) {
+    case 0:
+        wk->unk_1A9 -= 0xA;
+        if (wk->unk_1A9 < 0) {
+            wk->unk_1A9 = 0;
+        }
+        break;
+    case 1:
+        wk->unk_1A9 = 0;
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 0x13;
+    wk->step = 0;
+    if (wk->unk_549 == 0) {
+        wk->unk_022 = 0;
+        switch (Sys->unk_12E[wk->unk_548]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 13:
+            break;
+        case 10:
+            wk->unk_022 = 1;
+            break;
+        case 11:
+            wk->unk_022 = -1;
+            break;
+        case 12:
+            if (Rnd() & 1) {
+                wk->unk_022 = -1;
+            } else {
+                wk->unk_022 = 1;
+            }
+            break;
+        }
+        if (wk->unk_022 == 0) {
+            if (wk->lever2 & 8) {
+                wk->unk_022 = -1;
+            } else {
+                wk->unk_022 = 1;
+            }
+        }
+    } else {
+        if (Rnd() & 1) {
+            wk->unk_022 = -1;
+        } else {
+            wk->unk_022 = 1;
+        }
+    }
+    wk->unk_1B7 = 0;
+    wk->unk_19B[1] = 1;
+    wk->unk_1B9[0x14] = 0;
+    wk->unk_1AA[1] = 0;
+    wk->unk_1DA[0] = 0;
+    wk->unk_14F[0] = 0x1B;
+    wk->unk_14E = 0x10;
+    temp_s0->unk_14E = 0x10;
+    gc_calc((s32) wk);
+    ef_gcancel_set(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_range_ck);
 
