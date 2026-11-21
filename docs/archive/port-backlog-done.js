@@ -686,6 +686,29 @@
   "note": "2026-11-21 c92c26f0: flip-760 RAM established 24 root pointers and 21 material texture-record ordinals; native routing and fail-closed checks applied. Four fixture passes gave resource hash 4dcd036a26019342 and state hash 2dd80f7ed898102d. RGB diff 286427/286720 (P75 baseline 285179); visual parity remains P81. See docs/title-model-p78.md."
  },
  {
+  "id": "P81",
+  "order": 10.75,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P78"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/title-model-p78.md",
+   "docs/title-projection-p81.md",
+   "port/tools/title_slice.c",
+   "port/FLIB.md draw path",
+   "port/recomp/README.md P75"
+  ],
+  "title": "Native title projection and draw-state parity",
+  "description": "Trace guest camera and work transforms, hierarchy matrix use, clipping, depth, material colors and draw state at flip 760; replace the native title slice's remaining projection and raster approximations with evidence-backed behavior.",
+  "done_when": "At aligned flip 760, native CPU output shows the title logo and background in reference positions; projection and draw-state evidence and a new RGB diff summary are recorded, and unsupported draw calls fail closed.",
+  "origin": "2026-11-21 P78 split; carries P78's unfinished visual acceptance criteria",
+  "note": "2026-11-21 P81 Done: same-frame work/clay trace and 8,105-draw GS capture established world/view matrices, resident texture binding and 0..128 palette alpha. Native fixes: material-to-PTX order, indexed alpha, shared-plane clip rejection, hierarchy offsets, work fade. Logo and stone background now occupy reference positions. Two 60-flip invocations and internal replays passed with native hash ff5573477566cc7c, state hash 31f47deb05197218. Flip-760 RGB diff 271,659/286,720, lower 66,827/71,680, versus previous P81 282,252 and 67,553. Fine lighting/edge parity remains P82; see docs/title-projection-p81.md."
+ },
+ {
   "id": "P79",
   "order": 10.8,
   "phase": "Q5",

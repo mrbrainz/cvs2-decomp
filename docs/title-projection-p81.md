@@ -1,9 +1,9 @@
-# P81 title projection investigation
+# P81 title projection and draw state
 
-P81 remains open: the native CPU frame at the aligned flip 760 still places
-the logo and background incorrectly. This note records the verified work and
-the boundary for the next pass. All RAM, texture, GS, and frame captures below
-are ignored disc-derived files under `try/scratch/p81/`.
+P81's visual placement criterion is met: the native CPU frame at aligned flip
+760 now places the logo over the dark stone background in the reference
+positions. Pixel and color parity remains incomplete. All RAM, texture, GS,
+and frame captures below are ignored disc-derived files under `try/scratch/p81/`.
 
 ## Guest evidence
 
@@ -35,7 +35,7 @@ are ignored disc-derived files under `try/scratch/p81/`.
   inventory. The flip-759 legal font draws use Z `1,863,988` and TEST
   `0x5000F`; the native text depth now passes the same test.
 
-## Native result and boundary
+## Earlier partial result
 
 Two 60-flip fixture invocations passed, each with its internal replay. All
 four resource hashes were `290c5cce7afd302a`, and both state hashes were
@@ -48,12 +48,60 @@ Against the aligned recomp flip 760, native CPU RGB differs at
 282,238 overall and 67,491 lower. The frame remains visibly fragmented and
 does not meet P81's logo/background acceptance criterion.
 
-The unresolved boundary is the per-draw hierarchy and material state: the
-native path still paints many large logo, fire, and rock fragments where the
-recomp shows a compact logo over dark stone. The two GS captures show
-incomplete draw intervals, so their texture counts cannot establish the full
-frame's model order. A same-frame trace needs to associate each
-`draw_work_model_sub` work pointer and root with its emitted VU/GIF vertices,
-material state, and the destination target before replacing the remaining
-projection and raster assumptions. The native path still omits root 1's Z
-translation and root 2's Y translation described in P78.
+The earlier incomplete draw intervals could not establish the frame's model
+order. The follow-up trace and correction are below.
+
+## Same-frame draw-state evidence and correction
+
+- An optional recomp trace at `draw_work_model_sub` (`0x13D500`) and
+  `flExecuteClay` (`0x129E80`) associates the seven active work pointers with
+  root IDs 1, 0, 2, 5, 7, 23, and 3, clay handles, fade colors, and the world,
+  view, and projection matrices at flip 759. Grid 0 uses the reached Y rotation
+  and world scale 10. Grid 1 draws the compact title logo at about Z -280.
+  `try/scratch/p81/work_clay_759.txt` has the matrix records. The native path
+  now applies root 1's local Z -55 and root 2's local Y +1 before work scale.
+- A six-flip GS capture window (`CVS2_GS_CAPTURE_WINDOW=5`, ending at flip
+  759) recorded 8,105 draws and 11 decoded textures. The flip-759 interval
+  alone has 1,581 draws. `try/scratch/p81/window_tex.txt` ties TEX0 bases
+  6720, 6980, 7240, 8004, 8260, 8516, 8772, 9028, 9284, and 9540 to
+  PTX pictures 11, 3, 4, 6, 5, 7, 9, 10, 8, and 0 respectively. Every texel
+  in those ten GS textures matches its named PTX picture after converting
+  palette alpha from 0–255 to GS 0–128. This corrects P78's assumption that
+  the PMD texture-record order was the resident GS texture order. Material
+  handles 9 and 10 have no resident sampled texture in this frame; drawing
+  those materials now fails closed.
+- GS title draws use ALPHA `0x44`, and their opaque texture texels have alpha
+  128. The native title PTX loader previously kept indexed CLUT alpha 255,
+  causing over-bright blends and blue stone. The slice converts each title
+  palette through `flPS2ConvertAlpha`. The reached VU variant uses `CLIPW`
+  rejection for an entirely outside primitive; partially visible triangles
+  reach the GS scissor. The native path now keeps those triangles. It also
+  applies the reached work color/alpha fade values (`flFadeColor` in the guest
+  trace), including root 2's low alpha and root 3's dark color.
+
+Regenerate the ignored disc-derived title assets with:
+
+```sh
+python3 tools/afs.py get 263 try/scratch/p71/title_model_entry.bin
+python3 tools/afs.py get 264 try/scratch/p71/title_texture_entry.bin
+python3 tools/clay.py pmd try/scratch/p71/title_model_entry.bin try/scratch/p71/title.pmd
+python3 tools/tex.py ptx try/scratch/p71/title_texture_entry.bin try/scratch/p71/title.ptx
+```
+
+## Verified result and remaining boundary
+
+`make -C port build/title_slice` and two independent 60-flip fixture
+invocations passed; each invocation also passed its internal replay. Both logs
+are identical, with native resource/state hash `ff5573477566cc7c` and title
+state hash `31f47deb05197218`. Reached boundaries remain fade 1, sound 3,
+title sound 2, copyright 59, overlay 180, random 60. The outputs are under
+`try/scratch/p81/release_a/` and `release_b/`.
+
+Against `try/scratch/p75/later_760.rgba`, native frame 58 differs in
+271,659/286,720 RGB pixels, with 66,827/71,680 in the lower region. The
+earlier P81 partial frame differed in 282,252 and 67,553 pixels respectively.
+The composition now has the logo and stone backdrop in the reference
+positions. Remaining differences include the stone lighting and logo edge
+colors, exact VU strip/clip behavior, and native CPU versus HAL alpha. The
+sampled title palette mapping applies to this reached frame; materials with
+unresident guest handles are explicitly unsupported.
