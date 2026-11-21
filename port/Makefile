@@ -267,8 +267,15 @@ $(BUILD)/native/title_matched.c: ../src/demo.c tools/fn_source.py Makefile
 $(BUILD)/native/title_matched.o: $(BUILD)/native/title_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-$(BUILD)/title_slice: $(BUILD)/native/title_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
-	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+$(BUILD)/native/title_draw_matched.c: ../src/draw_1788B0.c tools/fn_source.py Makefile
+	@mkdir -p $(dir $@)
+	$(PY) tools/fn_source.py $@ '#include "m2c.h"\nvoid draw_ambience_set(float), draw_bilinear_set(int);\ns32 cpSetTrnslMode(int, int);\nvoid camera_set_on_ad_demo_grid(int), camera_set_on_cockpit_grid(void), draw_work_model(int);\n' ../src/draw_1788B0.c:draw_initialize ../src/draw_1788B0.c:draw_AdDemo
+
+$(BUILD)/native/title_draw_matched.o: $(BUILD)/native/title_draw_matched.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/title_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
+	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 titletest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice

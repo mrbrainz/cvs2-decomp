@@ -6,11 +6,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
 #include "port_asset.h"
 #include "port_gfx.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "../recomp/stb_image_write.h"
 
 SYS SystemWork;
 SYS *Sys = &SystemWork;
@@ -44,6 +47,12 @@ static struct { int time; float value[3]; } title_color_keys[8];
 static struct { int time; float value; } title_alpha_keys[8];
 static float title_positions[8][3];
 static unsigned title_sound_requests, frame_camera_calls, frame_work_calls[2], frame_object_calls[8];
+static unsigned draw_init_calls, model_draw_calls, rendered_frames;
+static unsigned projected_triangles;
+static unsigned onscreen_triangles;
+static int draw_camera_grid;
+static void (*scheduled_draw)(void);
+static uint64_t frame_hashes[60];
 static struct { signed char enabled, index; s32 intensity, color; float density; } title_fog;
 static float cam_w[0x100 / 4];
 static unsigned char font_on;
@@ -383,10 +392,106 @@ void Work_move(s32 chain) {
     }
     if (visited != work_chain_count[chain]) unexpected_boundary("Work_move chain count");
 }
-void draw_AdDemo(void) {}
+void draw_AdDemo(void);
+void draw_ambience_set(float value) {
+    if (value != 1.0f) unexpected_boundary("draw_ambience_set");
+    draw_init_calls++;
+}
+void draw_bilinear_set(int on) {
+    if (on != 1) unexpected_boundary("draw_bilinear_set");
+    flSetRenderState(0x61, 0); /* src/draw_13D3E0.c: on clears the filter-disable bit. */
+}
+s32 cpSetTrnslMode(int a, int b) {
+    if (a != 4 || b != 5) unexpected_boundary("cpSetTrnslMode");
+    flSetRenderState(0xD, 0);
+    return flSetRenderState(0x5D, 0x32); /* matched 4,5 branch */
+}
+void camera_set_on_ad_demo_grid(int index) {
+    if (index < 0 || index > 3) unexpected_boundary("camera_set_on_ad_demo_grid");
+    draw_camera_grid = index;
+}
+void camera_set_on_cockpit_grid(void) { draw_camera_grid = -1; }
+static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
+    /* Host camera/work transform approximation. Guest VU projection and material pairing remain UNVERIFIED. */
+    const unsigned char *w = title_objects[obj].work;
+    const float *c;
+    float eye[3], forward[3], right[3], up[3], rel[3];
+    float len, dot, depth, fov, scale;
+    int k;
+    if (draw_camera_grid < 0 || draw_camera_grid > 1) unexpected_boundary("title camera grid with work");
+    c = cam_w + (draw_camera_grid * 0x40 / 4);
+    for (k = 0; k < 3; k++) eye[k] = c[k];
+    for (k = 0; k < 3; k++) forward[k] = c[3 + k] - eye[k];
+    len = sqrtf(forward[0]*forward[0] + forward[1]*forward[1] + forward[2]*forward[2]);
+    if (len < 0.001f) unexpected_boundary("title camera direction");
+    for (k = 0; k < 3; k++) forward[k] /= len;
+    if (fabsf(forward[1]) > 0.99f) {
+        right[0] = 1; right[1] = right[2] = 0;
+    } else {
+        right[0] = forward[2]; right[1] = 0; right[2] = -forward[0];
+        len = sqrtf(right[0]*right[0] + right[2]*right[2]);
+        right[0] /= len; right[2] /= len;
+    }
+    up[0] = right[1]*forward[2] - right[2]*forward[1];
+    up[1] = right[2]*forward[0] - right[0]*forward[2];
+    up[2] = right[0]*forward[1] - right[1]*forward[0];
+    for (k = 0; k < 3; k++) {
+        scale = work_float(w, 0x48 + 4*k);
+        if (scale == 0) scale = 1;
+        rel[k] = src->pos[k] * scale + work_float(w, 0x30 + 4*k) - eye[k];
+    }
+    depth = rel[0]*forward[0] + rel[1]*forward[1] + rel[2]*forward[2];
+    if (depth <= 1.0f) return 0;
+    fov = c[0x30/4];
+    if (fov < 1 || fov > 179) unexpected_boundary("title camera FOV");
+    dot = 224.0f / tanf(fov * 3.1415927f / 360.0f) / depth;
+    if (!isfinite(dot)) unexpected_boundary("title camera projection");
+    out->x = 320.0f + (rel[0]*right[0] + rel[1]*right[1] + rel[2]*right[2]) * dot;
+    out->y = 224.0f - (rel[0]*up[0] + rel[1]*up[1] + rel[2]*up[2]) * dot;
+    out->z = 0.5f; out->q = 1.0f / depth;
+    out->s = src->st[0]; out->t = src->st[1];
+    for (k = 0; k < 3; k++) out->c[k] = 0x80;
+    out->c[3] = 0x80;
+    return 1;
+}
+void draw_work_model(int chain) {
+    int obj, mi, tri, k;
+    if (chain < 0 || chain > 5) unexpected_boundary("draw_work_model chain");
+    model_draw_calls++;
+    for (obj = 0; obj < 8; obj++) if (title_objects[obj].group == chain && title_objects[obj].active) {
+        const unsigned char *w = title_objects[obj].work;
+        if (!w[2]) continue;
+        mi = (int)work_s16(w, 0x88);
+        if (mi < 0 || (uint32_t)mi >= title_model.n_mesh) unexpected_boundary("title model index");
+        { PortPmdMesh *mesh = &title_model.mesh[mi];
+          for (tri = 0; tri < (int)mesh->n_tri; tri++) {
+            PortPmdTri *t = &mesh->tri[tri];
+            PortPmdMat *mat;
+            PortVtx v[3];
+            unsigned char sampler[256];
+            const void *tex = NULL;
+            if (t->material >= title_model.n_mat) unexpected_boundary("title material index");
+            mat = &title_model.mat[t->material];
+            for (k = 0; k < 3; k++) if (!project_title(obj, &mesh->vtx[t->v[k]], &v[k])) break;
+            if (k != 3) continue;
+            projected_triangles++;
+            if ((v[0].x >= 0 && v[0].x < 640 && v[0].y >= 0 && v[0].y < 448) ||
+                (v[1].x >= 0 && v[1].x < 640 && v[1].y >= 0 && v[1].y < 448) ||
+                (v[2].x >= 0 && v[2].x < 640 && v[2].y >= 0 && v[2].y < 448)) onscreen_triangles++;
+            if (mat->handle) {
+                if (port_sampler_size() > sizeof sampler || !port_bind_texture(mat->handle, sampler))
+                    unexpected_boundary("title material sampler");
+                tex = sampler;
+            }
+            port_draw_triangle(v, tex);
+          }
+        }
+    }
+}
 void GameTransSet(s32 *fn) {
     if (fn != (s32 *)draw_AdDemo) unexpected_boundary("GameTransSet callback");
     draws++;
+    scheduled_draw = draw_AdDemo;
 }
 s32 copyright_disp(void) { copyright_calls++; return 0; }
 s32 CreditSd(M2C_UNK arg) { (void)arg; unexpected_boundary("CreditSd"); return 0; }
@@ -495,9 +600,13 @@ static void import_fixture(const TitleFixture *fixture) {
     Psw[12] = (u16)p[24] | ((u16)p[25] << 8);
 }
 
-static uint64_t run(const TitleFixture *fixture) {
+static uint64_t run(const TitleFixture *fixture, int emit) {
     uint64_t h = UINT64_C(14695981039346656037);
+    const char *out_dir = getenv("PORT_TITLE_FRAMES_DIR");
     int frame;
+    if (!out_dir) out_dir = "../try/scratch/p73";
+    if (emit && mkdir(out_dir, 0777) && errno != EEXIST) unexpected_boundary("title frame directory");
+    port_gfx_set_headless(1);
     memset(&SystemWork, 0, sizeof SystemWork);
     memset(Psw, 0, sizeof Psw);
     if (fixture) import_fixture(fixture);
@@ -520,6 +629,10 @@ static uint64_t run(const TitleFixture *fixture) {
     memset(&title_fog, 0, sizeof title_fog);
     memset(cam_w, 0, sizeof cam_w);
     title_sound_requests = 0;
+    draw_init_calls = model_draw_calls = rendered_frames = 0;
+    projected_triangles = 0;
+    onscreen_triangles = 0;
+    scheduled_draw = NULL;
     bg_type = bg_color = font_on = 0;
     work_free_count = 192; /* pre_title_701.ram, guest Work_free_ctr 0x3F2548 */
     hitck_free_count = 0;
@@ -530,7 +643,33 @@ static uint64_t run(const TitleFixture *fixture) {
         memset(frame_work_calls, 0, sizeof frame_work_calls);
         memset(frame_object_calls, 0, sizeof frame_object_calls);
         /* Scripted input: no buttons held for the 60 title flips. */
+        flClear(0, (unsigned)bg_color);
         MainDemo();
+        if (scheduled_draw) {
+            scheduled_draw();
+            scheduled_draw = NULL;
+        }
+        { uint32_t *pixels = port_framebuffer();
+          size_t count = (size_t)flWidth * (size_t)flHeight;
+          uint32_t background = pixels[0];
+          size_t changed = 0, p;
+          char path[1024];
+          if (!pixels || flWidth != 640 || flHeight != 448) unexpected_boundary("title frame dimensions");
+          for (p = 0; p < count; p++) changed += (pixels[p] & 0xffffffu) != (background & 0xffffffu);
+          if (frame > 0 && !changed) {
+              fprintf(stderr, "title_slice: projected triangles %u, onscreen %u, draw init %u, model passes %u\n",
+                      projected_triangles, onscreen_triangles, draw_init_calls, model_draw_calls);
+              unexpected_boundary("blank title frame");
+          }
+          frame_hashes[frame] = hash_state(UINT64_C(14695981039346656037), pixels, count * 4);
+          if (emit) {
+              snprintf(path, sizeof path, "%s/frame_%02d.png", out_dir, frame);
+              if (!stbi_write_png(path, flWidth, flHeight, 4, pixels, flWidth * 4)) unexpected_boundary("title frame PNG");
+          }
+          printf("title_slice: frame %02d RGBA %ux%u RGB-different=%zu hash=%016" PRIx64 "\n",
+                 frame, flWidth, flHeight, changed, frame_hashes[frame]);
+          rendered_frames++;
+        }
         if (frame == 0) {
             if (cam_w[1] != 11100.0f || frame_camera_calls || frame_work_calls[0] || frame_work_calls[1])
                 unexpected_boundary("title initialization flip");
@@ -552,7 +691,8 @@ static uint64_t run(const TitleFixture *fixture) {
     if (Sys->unk_000[1] != 5 || Sys->unk_000[2] != 1 ||
         logo_init != 1 || fade_calls != 1 || sound_calls != 3 ||
         camera_moves != 59 || work_moves != 118 || draws != 59 ||
-        copyright_calls != 59 || overlay_calls != 180 || random_calls != 60 || title_sound_requests != 2) {
+        copyright_calls != 59 || overlay_calls != 180 || random_calls != 60 || title_sound_requests != 2 ||
+        rendered_frames != 60 || draw_init_calls != 59 || model_draw_calls != 295) {
         fprintf(stderr, "title_slice: boundary/state mismatch: state=%d,%d logo=%u camera=%u work=%u draws=%u\n",
                 Sys->unk_000[1], Sys->unk_000[2], logo_init, camera_moves, work_moves, draws);
         exit(2);
@@ -586,9 +726,11 @@ static uint64_t run(const TitleFixture *fixture) {
     resource_hash = hash_state(resource_hash, cam_w, sizeof cam_w);
     resource_hash = hash_state(resource_hash, &font_on, sizeof font_on);
     printf("title_slice: final native state hash %016" PRIx64 "\n", resource_hash);
-    printf("title_slice: remaining boundaries: fade=%u sound=%u title_sound=%u draw=%u copyright=%u overlay=%u random=%u\n",
-           fade_calls, sound_calls, title_sound_requests, draws,
+    printf("title_slice: remaining boundaries: fade=%u sound=%u title_sound=%u copyright=%u overlay=%u random=%u\n",
+           fade_calls, sound_calls, title_sound_requests,
            copyright_calls, overlay_calls, random_calls);
+    printf("title_slice: CPU draw: %u callbacks, %u initializers, %u model passes, %u projected triangles, %u onscreen triangles\n",
+           draws, draw_init_calls, model_draw_calls, projected_triangles, onscreen_triangles);
     port_free_pmd(&title_model);
     port_release_ptx(title_handles, 12);
     return h;
@@ -598,19 +740,22 @@ int main(int argc, char **argv) {
     TitleFixture fixture;
     const TitleFixture *entry = NULL;
     uint64_t first, second;
+    uint64_t first_frames[60];
     if (argc > 2) { fputs("usage: title_slice [P70 capture]\n", stderr); return 2; }
     if (argc == 2) {
         load_fixture(argv[1], &fixture);
         entry = &fixture;
         printf("title_slice: imported flip %" PRIu64 " guest fields Sys[0..9], Sys[0x26], Sys[0x30], Sys[0x46], Sys[0x58], Sys[0x5a], Psw[2], Psw[12]\n", fixture.flip);
     }
-    first = run(entry);
+    first = run(entry, 1);
+    memcpy(first_frames, frame_hashes, sizeof first_frames);
     { uint64_t first_resources = resource_hash;
-      second = run(entry);
+      second = run(entry, 0);
       if (first_resources != resource_hash) { fputs("title_slice: nondeterministic native state hash\n", stderr); return 2; }
     }
+    if (memcmp(first_frames, frame_hashes, sizeof first_frames)) { fputs("title_slice: nondeterministic frame hashes\n", stderr); return 2; }
     if (first != second) { fputs("title_slice: nondeterministic state hash\n", stderr); return 2; }
     printf("title_slice: 60 matched title updates, state hash %016" PRIx64
-           ", logo init 1, camera 59, work 118, draw callbacks 59 (boundary only)\n", first);
+           ", logo init 1, camera 59, work 118, CPU draw callbacks 59\n", first);
     return 0;
 }
