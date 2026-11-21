@@ -348,7 +348,7 @@ def cast_line(text, fn, code, frm, to, src):
 
 # m2c names for values read before any write in the function: stack slots (`sp118`, incoming stack arguments), callee-saved
 # registers (`saved_reg_s0`), and temps whose declaration m2c left out
-UNDECLARED = re.compile(r'sp[0-9A-F]+|saved_reg_\w+|unaff_\w+|uninit_\w+|temp_\w+|var_\w+')
+UNDECLARED = re.compile(r'sp[0-9A-F]+|saved_reg_\w+|unaff_\w+|uninit_\w+|temp_\w+|var_\w+|subroutine_arg\d+')
 
 
 def local_decls(text, fn):
@@ -401,17 +401,23 @@ def foreign_cases(text):
     label becomes `swN_case_K:` and switch N gets `case K: goto swN_case_K;` before its first case (no fall-through
     reaches it). None if there is no such label."""
     lines = text.split('\n')
+    SW = r'\bswitch\s*\(.*\{.*/\*\s*switch (\d+)'
+    opens = {}  # R209: tag -> line of `switch (...) { /* switch N`, also for switches that open later
+    for i, l in enumerate(lines):
+        sw = re.search(SW, l)
+        if sw:
+            opens.setdefault(sw.group(1), i)
     stack, depth, moves = [], 0, []  # stack: (tag, depth inside its braces, line index of the switch)
     for i, l in enumerate(lines):
         code = re.sub(r'/\*.*?\*/|//.*$', '', l)
-        sw = re.search(r'\bswitch\s*\(.*\{.*/\*\s*switch (\d+)', l)
+        sw = re.search(SW, l)
         c = re.match(r'(\s*)(case\s+([^:]+)|default)\s*:\s*/\*\s*switch (\d+)\s*\*/', l)
-        if c and stack and stack[-1][0] != c.group(4) and any(t == c.group(4) for t, _, _ in stack):
+        if c and c.group(4) in opens and (not stack or stack[-1][0] != c.group(4)):
             tag = c.group(4)
             key = re.sub(r'\W', '_', c.group(3).strip()) if c.group(3) else 'default'
             label = f'sw{tag}_case_{key}'
             lines[i] = f'{label}:'
-            at = next(j for t, _, j in stack if t == tag)
+            at = opens[tag]
             indent = re.match(r'\s*', lines[at]).group(0)
             moves.append((at, f'{indent}{c.group(2)}: goto {label};'))
         depth += code.count('{') - code.count('}')
@@ -424,6 +430,35 @@ def foreign_cases(text):
     for at, line in sorted(moves, reverse=True):
         lines.insert(at + 1, line)
     return '\n'.join(lines)
+
+
+INT_TYPES = {'s8', 'u8', 's16', 'u16', 's32', 'u32', 'M2C_UNK', 'M2C_UNK8', 'M2C_UNK16', 'M2C_UNK32', 'int'}
+
+
+def unary_derefs(code):
+    """Names dereferenced with unary `*` on a source line (`*uninit_t3 = *uninit_t2`), not multiplications."""
+    out = []
+    for m in re.finditer(r'\*\s*(\w+)\b(?!\s*\()', code):
+        before = code[:m.start()].rstrip()
+        if not before or before[-1] not in ')]' and not re.search(r'\w$', before):
+            out.append(m.group(1))
+    return out
+
+
+def deref_scalar(text, fn, codes, src, slot_at):
+    """R209: a local, or a file-scope extern the draft itself declares (the TU has none), with a scalar integer type is
+    dereferenced (`pointer/array required`): m2c lost its pointer type, often for registers it never saw written
+    (`s32 uninit_t3;`). Redeclare it as a pointer to that type. None if nothing applies."""
+    locs, heads = local_decls(text, fn), draft_decls(text, fn)
+    new = text
+    for name in dict.fromkeys(n for c in codes for n in unary_derefs(c)):
+        if name in locs and locs[name][0] in INT_TYPES and not locs[name][1]:
+            new = re.sub(rf'^([ \t]+){re.escape(locs[name][0])}\s+{re.escape(name)}\s*;', rf'\g<1>{locs[name][0]} *{name};',
+                         new, count=1, flags=re.M)
+        elif name in heads and heads[name][1] == 'scalar' and heads[name][0] in INT_TYPES and tu_decl(src, name, slot_at) is None:
+            line = heads[name][2]
+            new = new.replace(line, re.sub(rf'\b{re.escape(name)}\s*;', f'*{name};', line), 1)
+    return new if new != text else None
 
 
 def repair_round(text, tu, fn, out, src, seen):
@@ -534,6 +569,19 @@ def repair_round(text, tu, fn, out, src, seen):
         if got:
             new = got
             rules.append('tu-signature')
+    for tag in dict.fromkeys(re.findall(r"incomplete struct/union/class '(struct|union) (\w+)'", flat)):
+        # R209: the TU defines the type only inside a function (ge.c `struct ge_vec4 { f32 x,y,z,w; };`)
+        d = re.search(rf'\b{tag[0]}\s+{tag[1]}\s*\{{[^{{}}]*\}}\s*;', src)
+        if d:
+            got = add_before_definition(new, fn, ' '.join(d.group(0).split()))
+            if got != new:
+                new = got
+                rules.append('tu-struct')
+    if new == text and 'pointer/array required' in out:
+        got = deref_scalar(new, fn, [e['code'] for e in errs if 'pointer/array required' in e['msg']], src, slot_at)
+        if got:
+            new = got
+            rules.append('deref-scalar')
     if new == text and 'pointer/array required' in out:
         got = gate.rewrite_scalar_index(new)
         if got:

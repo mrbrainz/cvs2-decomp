@@ -240,6 +240,44 @@ class RedraftTests(unittest.TestCase):
         self.assertNotIn('flRoundOff;', out)                         # not an m2c name: left for other rules
         self.assertIsNone(R.declare_undefined(out, 'f', ['sp118']))
 
+    def test_r209_deref_scalar(self):
+        self.assertEqual(R.unary_derefs('*uninit_t3 = *uninit_t2 * k;'), ['uninit_t3', 'uninit_t2'])
+        self.assertEqual(R.unary_derefs('x = a * b + (c) * d;'), [])
+        text = ('#include "common.h"\nextern s32 r_ptr0;\nextern s32 counted;\nvoid f(void) {\n    s32 uninit_t2;\n'
+                '    s32 uninit_t3;\n\n    *uninit_t3 = *uninit_t2;\n    *w = *r_ptr0;\n}\n')
+        src = 'extern s32 counted;\nINCLUDE_ASM("asm/nonmatchings/tu", f);\n'
+        out = R.deref_scalar(text, 'f', ['*uninit_t3 = *uninit_t2;', '*w = *r_ptr0;', '*counted;'], src, 40)
+        self.assertIn('    s32 *uninit_t2;\n    s32 *uninit_t3;\n', out)
+        self.assertIn('extern s32 *r_ptr0;', out)
+        self.assertIn('extern s32 counted;', out)  # the TU declares it: its type wins (retype rules)
+
+    def test_r209_foreign_case_for_later_switch(self):
+        text = ('void f(s32 a, s32 b) {\n    switch (a) {                  /* switch 1 */\n'
+                '    case 0:                       /* switch 1 */\n'
+                '    default:                      /* switch 2 */\n        g();\n        break;\n'
+                '    case 1:                       /* switch 1 */\n'
+                '        switch (b) {              /* switch 2 */\n        case 0:                   /* switch 2 */\n'
+                '            break;\n        }\n    }\n}\n')
+        out = R.foreign_cases(text)
+        self.assertIn('\nsw2_case_default:\n        g();', out)
+        self.assertIn('/* switch 2 */\n        default: goto sw2_case_default;\n', out)
+
+    def test_r209_tu_struct_from_block_scope(self):
+        src = ('INCLUDE_ASM("asm/nonmatchings/tu", f);\nvoid g(void) {\n    struct ge_vec4 { f32 x,y,z,w; };\n}\n')
+        text = '#include "common.h"\nvoid f(struct ge_vec4 *v) {\n    v->y = 0;\n}\n'
+        out = mw(3, '    v->y = 0;', "illegal use of incomplete struct/union/class 'struct ge_vec4'")
+        new, rules, _ = R.repair_round(text, 'tu', 'f', out, src, set())
+        self.assertIn('tu-struct', rules)
+        self.assertIn('struct ge_vec4 { f32 x,y,z,w; };\nvoid f(', new)
+
+    def test_r209_default_labels_after_the_switches(self):
+        text = ('void f(s32 a) {\n    switch (a) {                  /* switch 1 */\n'
+                '    case 0:                       /* switch 1 */\n        return;\n    }\n'
+                'default:                          /* switch 1 */\n    g();\n}\n')
+        out = R.foreign_cases(text)
+        self.assertIn('/* switch 1 */\n    default: goto sw1_case_default;\n', out)
+        self.assertIn('\nsw1_case_default:\n    g();', out)
+
     def test_r208_forward_declares_later_tu_function(self):
         src = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", f);\n'
                'static void cursor5_mv(PLW *wk) {\n}\n')
