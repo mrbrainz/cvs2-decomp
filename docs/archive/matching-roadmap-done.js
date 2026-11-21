@@ -3659,5 +3659,25 @@
   "description": "2026-11-21 R200: the integrable query requires parked_reason IS NULL, so pl22/vs14_appear1 and search/Input_UserComment (parked by an earlier model visit, R182) were staged as MATCH but silently left out of the flush; they integrated only after match_db.unpark.",
   "done_when": "stage clears the park (match_db.unpark with a reason) for each target it records as a MATCH, or reports parked MATCHes; test; parallel-matching.md line.",
   "note": "2026-11-21 (Claude Opus, 4de26b88): stage_targets calls match_db.unpark for each verified MATCH that is parked and lists it under `unparked` in its JSON; test_match_queue_integrate 14 OK; docs/parallel-matching.md line."
+ },
+ {
+  "id": "R212",
+  "order": 159,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R200",
+   "R211"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/diff_causes/report.md",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Wider CPU permuter pass: every game target at TU diff <= 20 not yet permuted, plus R200's improved drafts",
+  "description": "2026-11-21: R200 (32 regalloc/reorder targets, 1200 s each from the matching.db best draft, TU-context scoring) gave 5 MATCH and 9 improvements, most MATCHes within 4 minutes. diff_causes lists 119 game drafts at TU diff <= 20 across all causes (other 33, type-width 30, regalloc 18, reorder 14, control-flow 11, ...). Promote the R200 runner to a tool (a script used twice) and run it over the untried ones and R200's 9 improved drafts.",
+  "done_when": "tools/ runner with a test and an ownership-row entry; one bounded CPU run (no model tokens); MATCHes integrated via match_queue_integrate (R211 unparks them); MATCH/improved counts and INCLUDE_ASM in the note.",
+  "note": "2026-11-21 (Claude Opus): tools/match_permute_db.py (select from diff_causes, run from the matching.db best draft with TU-context scoring; a365d1b8) over 95 targets at TU diff <= 20 (86 never permuted + R200's 9 improved), 600 s each, 4 x -j 2. Stopped early at the user's request after 67: 4 TU MATCHes, 3 integrated (load_player_face, Input_UserId, screen_in_ck: 1b0d665a, be363cf7, aef86956; R211 unparked 2 of them); load_140750/load_set matches in TU context but the full ninja build failed (not investigated). 33 improved, 8 to 2 diff lines (is_shift, pl0a_sp0b4, Ave_SifCallRpc, init_univmem, vm_left_check, win_demo03, pl1b_jatck_set, skb_on_ck). 8 drafts compile only in TU context, so the permuter cannot start. 28 targets not run. 1302 -> 1299 game INCLUDE_ASM; ninja and coverage --check OK; no model tokens. Left in R213."
  }
 ];

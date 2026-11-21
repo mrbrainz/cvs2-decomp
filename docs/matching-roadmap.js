@@ -473,23 +473,22 @@
     "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate."
    },
    {
-    "id": "R212",
-    "order": 159,
+    "id": "R213",
+    "order": 160,
     "phase": "P2",
-    "size": "M",
-    "status": "In progress",
+    "size": "S",
+    "status": "Ready",
     "depends": [
-     "R200",
-     "R211"
+     "R212"
     ],
     "row": "Matching / automatch",
     "read": [
-     "try/reports/diff_causes/report.md",
-     "docs/parallel-matching.md"
+     "try/reports/permute_db/results.jsonl",
+     "tools/match_permute_db.py"
     ],
-    "title": "Wider CPU permuter pass: every game target at TU diff <= 20 not yet permuted, plus R200's improved drafts",
-    "description": "2026-11-21: R200 (32 regalloc/reorder targets, 1200 s each from the matching.db best draft, TU-context scoring) gave 5 MATCH and 9 improvements, most MATCHes within 4 minutes. diff_causes lists 119 game drafts at TU diff <= 20 across all causes (other 33, type-width 30, regalloc 18, reorder 14, control-flow 11, ...). Promote the R200 runner to a tool (a script used twice) and run it over the untried ones and R200's 9 improved drafts.",
-    "done_when": "tools/ runner with a test and an ownership-row entry; one bounded CPU run (no model tokens); MATCHes integrated via match_queue_integrate (R211 unparks them); MATCH/improved counts and INCLUDE_ASM in the note."
+    "title": "Finish R212: the 28 unrun targets, a second pass on the 2-diff drafts, and load_set's failed build",
+    "description": "2026-11-21 R212 was stopped after 67 of 95 targets. Left: 28 targets never run (`match_permute_db.py select --max-diff 20` minus results.jsonl), a second permuter pass on the 33 it improved (8 are now at 2 diff lines, and R212's MATCHes came from R200's improved drafts), and load_140750/load_set, which matches in TU context but failed the full ninja build during integration.",
+    "done_when": "One bounded match_permute_db run over those targets; load_set's build failure explained or fixed; MATCHes integrated via match_queue_integrate; counts and INCLUDE_ASM in the note."
    }
   ],
   "completed_ids": [
@@ -609,6 +608,7 @@
    "R209",
    "R21",
    "R211",
+   "R212",
    "R22",
    "R23",
    "R24",
