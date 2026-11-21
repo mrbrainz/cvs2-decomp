@@ -15,7 +15,7 @@ Per target, in the given order (reuse what you learned from same-TU targets):
 2. Each attempt is ONE Bash call: write SCRATCH/aN.c with a heredoc (`cat > ... <<'EOF'`), making ONE change aimed at a concrete differing instruction from the last diff; then `PREFIX python3 tools/matching.py run T --owner OWNER --token TOKEN --draft SCRATCH/aN.c 2>&1 | tail -3`; then D(SCRATCH/aN.c); then `python3 tools/matching.py heartbeat T --owner OWNER --token TOKEN >/dev/null`. Read only small ranges of src/TU.c or include/ (grep first) for declarations.
    Usual causes, check first: m2c `uninit_*` temps and extra or missing call args (read each call's a0–a3 setup and use return values); raw `M2C_FIELD` offsets where typed PLW fields stop address CSE; load signedness (lb vs lbu → s8/u8); store and operand order; constant folding of negated floats.
    A `compile` result is your draft failing to compile.
-3. A MATCH counts only when D shows no diff lines. Don't add prototypes or typedefs that the TU already has (`grep -n NAME src/TU.c include/*.h`); a clash makes integration fail.
+3. A MATCH counts only when D shows no diff lines. Drafts compile without the TU's own typedefs, so keep any typedef the draft needs; if src/TU.c already defines it, add `dup-typedef: NAME` to your RESULT line (the orchestrator strips it before staging). Don't add prototypes that clash with the TU's (`grep -n NAME src/TU.c include/*.h`).
 4. Stop the target at MATCH, at the claim's attempt limit, or after 3 attempts without improvement.
 5. "known-good compiler/decompiler smoke failed" is a transient load failure: retry that run once; stop the batch if it fails twice in a row. Any other refusal or infrastructure error ends the whole batch: don't retry or work around it.
 

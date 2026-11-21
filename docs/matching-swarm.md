@@ -65,6 +65,7 @@ the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost 
 | Approach | Targets | Matches | Hit rate | Tokens (incl. cache reads) | Tokens per match | Notes |
 |---|---|---|---|---|---|---|
 | This swarm, wave 1 (6 × Sonnet `swarm-matcher`, diff ≤20 band) | 31 | 10 integrated (+1 staged, blocked by a TU caller) | 32% | 8.73M workers + orchestrator (not separable) | ≈0.9M (workers) | 100 scored runs, ≈6 min of runs; R212's permuter drafts as the starting point |
+| This swarm, wave 2a (4 workers, leftover near misses + 21–60) | 22 | 4 | 18% | 5.52M workers | ≈1.4M (workers) | Cost per match rises as the easy targets go, as expected; still well under the supervisor path |
 | Supervisor visits (`match_supervisor.py`, Claude, since 2026-11-18) | 260 | 8 | 3% | 27.8M | ≈3.5M | Bash-less MCP workers, mixed bands, recorded in `attempts` (kind=visit) |
 | Gemini/Antigravity swarm (2026-11-16/17, 7 matchers + integrator) | — | ≈318 | — | not recorded | — | Easier queue (1,638 left, many low-diff targets); yield over two days |
 
@@ -80,3 +81,11 @@ targets; parked 207) will hit less often, so expect the per-match cost to rise.
 |---|---|---|---|---|---|---|---|---|
 | 2026-11-21 (blocked attempt) | ≤20 | 6 × general-purpose | 32 | 0 | 0 | ≈0.44M context, 0 work | 6 → 17% | 1,302 |
 | 2026-11-21 wave 1 | ≤20 | 6 × swarm-matcher | 31 | 100 | 10 | 8.25M / 0.37M, 0.11M | 29 → 52% (shared) | 1,299 → 1,289 |
+| 2026-11-21 wave 2a (R216) | 11 wave-1 near misses + 11 from 21–60 | 4 × swarm-matcher | 22 | ≈80 | 4 (2 near miss, 2 band) | 5.18M / 0.25M, 0.09M | 57 → 72% (shared) | 1,289 → 1,285 |
+
+Wave 2a notes: the 2nd pass on near misses that wave 1 left at a0-vs-a2/a3 register choices moved none of them
+(pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01); skip those without a new hypothesis. The band
+worker that matched nothing still cut pet1e/mv05_01 24 → 4, sp_gauge_up 21 → 6 and block_nage_ck 24 → 6, so
+those become the next wave's easy targets. Patterns that closed diffs: case-label order (`tk_eff_mv7`), an
+early-exit `if (a || b || c) return 0;` for branch layout (`auto_atck_set`), u8 temp masking (`pl1d_sp85`), comparison
+direction for c.le/c.lt and operand order.

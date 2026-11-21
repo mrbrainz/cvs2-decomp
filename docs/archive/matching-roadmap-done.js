@@ -3679,5 +3679,22 @@
   "description": "2026-11-21: R200 (32 regalloc/reorder targets, 1200 s each from the matching.db best draft, TU-context scoring) gave 5 MATCH and 9 improvements, most MATCHes within 4 minutes. diff_causes lists 119 game drafts at TU diff <= 20 across all causes (other 33, type-width 30, regalloc 18, reorder 14, control-flow 11, ...). Promote the R200 runner to a tool (a script used twice) and run it over the untried ones and R200's 9 improved drafts.",
   "done_when": "tools/ runner with a test and an ownership-row entry; one bounded CPU run (no model tokens); MATCHes integrated via match_queue_integrate (R211 unparks them); MATCH/improved counts and INCLUDE_ASM in the note.",
   "note": "2026-11-21 (Claude Opus): tools/match_permute_db.py (select from diff_causes, run from the matching.db best draft with TU-context scoring; a365d1b8) over 95 targets at TU diff <= 20 (86 never permuted + R200's 9 improved), 600 s each, 4 x -j 2. Stopped early at the user's request after 67: 4 TU MATCHes, 3 integrated (load_player_face, Input_UserId, screen_in_ck: 1b0d665a, be363cf7, aef86956; R211 unparked 2 of them); load_140750/load_set matches in TU context but the full ninja build failed (not investigated). 33 improved, 8 to 2 diff lines (is_shift, pl0a_sp0b4, Ave_SifCallRpc, init_univmem, vm_left_check, win_demo03, pl1b_jatck_set, skb_on_ck). 8 drafts compile only in TU context, so the permuter cannot start. 28 targets not run. 1302 -> 1299 game INCLUDE_ASM; ninja and coverage --check OK; no model tokens. Left in R213."
+ },
+ {
+  "id": "R216",
+  "order": 163,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-11-21: wave 2a (4 swarm-matcher workers, 22 targets: 11 near misses + 11 from the 21-60 band, about 80 scored runs) integrated 4 (tk_eff_mv7, auto_atck_set, chk_entry2, pl1d_sp85; 62bdbb00), 1,289 -> 1,285 game INCLUDE_ASM; worker tokens 5.18M cache reads, 0.25M cache writes, 0.09M output (about 1.4M per match). Stopped at the 70% 5-hour mark; the rest of the band is R217.",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-swarm.md",
+   ".claude/agents/swarm-matcher.md"
+  ],
+  "title": "Swarm wave 2: lean swarm-matcher workers on the remaining diff ≤20 near misses and the 21–60 band",
+  "description": "Run docs/matching-swarm.md with the updated swarm-matcher profile (one Bash call per attempt, TU-context diff each attempt, no Write tool) in a new session so the profile reloads. Wave 1 (2026-11-21) left 20 targets at diff 2–20 (pl1b/pl29/pl20, pshl2d ×2 a0-vs-a2 index, pls26 ×3, skb_on_ck 2, esel_work_mov13_01 2, …) and the 21–60 band has 172 targets. Measure tokens per match against wave 1 (≈0.9M worker tokens per match) and record a Runs row.",
+  "done_when": "Wave run and integrated; Runs row with worker tokens, matches and game INCLUDE_ASM in docs/matching-swarm.md."
  }
 ];
