@@ -55,6 +55,27 @@ Known limits: the shims use SDL3 only since P62 (pad, audio, window, GPU; no SDL
 the GPU in readback mode. Not run: the full game boot (the native slice has no title loop yet), Linux/Windows for
 this path.
 
+## Native title HAL capture (P74, 2026-11-21)
+`PORT_TITLE_ENTRY=../try/scratch/p70/title_a.txt make -C port titlegputest` runs the
+same 60-flip title entry through the CPU and headless SDL3 Metal paths, twice per
+path. `TITLE_GPU_OUT` selects an ignored output directory; the target writes 60
+PNG and raw RGBA frames per path and logs a pixel comparison for each flip. It
+fails if `PORT_GPU=1` cannot start the HAL. The title_b capture gave identical
+frame hashes and difference counts. Both HAL passes were byte-identical: frame
+00 `c190bb0fcfc02325`, frame 01 `691f19c0541c3a8b`, frame 59
+`9c18221aa570342f`. Frames after initialization contain nonblank RGB pixels.
+
+CPU versus HAL differences remain substantial. Frame 00 RGB is identical; all
+286,720 pixels differ only in alpha (CPU clear 0xFF, HAL clear 0x80, the known P60
+target cap). For frames 01–59, 161,661–162,119 pixels per frame differ in RGB;
+frame 01 has 161,936 RGB differences and 34 alpha-only differences. In frame 01,
+123,416 pixels differ by 33–127 in at least one RGB channel, 31,773 by 1–2,
+and 1,424 disagree on zero versus nonzero RGB. Frequent CPU alpha 0xFF versus
+HAL 0x80 pixels coincide with the large colour differences. Whether the GS
+reference favours either result is UNVERIFIED; P75 compares the same-state
+recomp output. The title fixture's camera projection and PMD material pairing
+are also UNVERIFIED (P73).
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded

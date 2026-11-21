@@ -283,6 +283,16 @@ titletest: $(BUILD)/title_slice
 titlefixturetest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice "$${PORT_TITLE_ENTRY:?set PORT_TITLE_ENTRY to the ignored P70 capture path}"
 
+# P74: both paths execute the same P70 title entry twice; CPU raw frames are the
+# local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.
+TITLE_GPU_OUT ?= ../try/scratch/p74
+titlegputest: $(BUILD)/title_slice
+	@mkdir -p "$(TITLE_GPU_OUT)/cpu" "$(TITLE_GPU_OUT)/gpu"
+	PORT_HEADLESS=1 PORT_GPU=0 PORT_TITLE_RAW=1 PORT_TITLE_FRAMES_DIR="$(TITLE_GPU_OUT)/cpu" ./$(BUILD)/title_slice "$${PORT_TITLE_ENTRY:?set PORT_TITLE_ENTRY to the ignored P70 capture path}" > "$(TITLE_GPU_OUT)/cpu.log" 2>&1
+	PORT_HEADLESS=1 PORT_GPU=1 PORT_TITLE_RAW=1 PORT_TITLE_COMPARE_DIR="$(TITLE_GPU_OUT)/cpu" PORT_TITLE_FRAMES_DIR="$(TITLE_GPU_OUT)/gpu" ./$(BUILD)/title_slice "$${PORT_TITLE_ENTRY:?set PORT_TITLE_ENTRY to the ignored P70 capture path}" > "$(TITLE_GPU_OUT)/gpu.log" 2>&1
+	@grep -q '^\[gpu\] sdl3-gpu' "$(TITLE_GPU_OUT)/gpu.log" || { echo 'titlegputest: HAL GPU did not start'; exit 1; }
+	@echo "titlegputest: 60 CPU and HAL frames captured and compared in $(TITLE_GPU_OUT)"
+
 # Matched scheduler only: eleven explicit doubles live in scheduler_contract.c.
 $(BUILD)/native/scheduler_matched.c: ../src/body.c tools/scheduler_source.py
 	@mkdir -p $(dir $@)
