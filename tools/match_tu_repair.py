@@ -645,6 +645,10 @@ def redraft(a):
                 best = r
             if best and best['diff'] == 0:
                 break
+        if best is None and t not in results and t in have:
+            with lock:  # R206: a re-draft of a target that has a draft and no repair record: nothing to record
+                done[0] += 1
+            return
         rec = dict(results.get(t) or dict(status='manual', kind='no-draft', stored_diff=None))
         rec['redraft'] = dict(candidates=len(cands.get(t, [])), diff=best and best['diff'])
         if best:
