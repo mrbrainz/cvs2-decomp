@@ -472,22 +472,22 @@
     "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate."
    },
    {
-    "id": "R209",
-    "order": 156,
+    "id": "R210",
+    "order": 157,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
     "depends": [
-     "R208"
+     "R209"
     ],
     "row": "Matching / automatch",
     "read": [
      "tools/match_tu_repair.py",
-     "tools/automatch.py"
+     "try/reports/diff_causes/report.md"
     ],
-    "title": "Make drafts compile for the last 26 no-draft game targets (m2c drafts exist, all fail in TU context)",
-    "description": "2026-11-21 after R208: m2c now drafts 24 of the 26 no-draft game targets, but no candidate compiles in TU context after the repair rules. First-candidate errors: pointer/array required on uninitialised m2c temps (`*uninit_t3 = *uninit_t2`, CS_PauseMove071/081, win_message, esel_work_mov17, sel_item01, AR_set_effect_model), irregular-switch `default` labels that are duplicated or illegal (dm06_id0c_init, sel_item02, nwSetMenu_InputHandleName, entry_move_00340410, scr_main `case 0` twice), undeclared temps m2c uses across blocks (dm22_cam_move temp_v0, esel_work_mov0f_00), an incomplete TU struct (ge_model_011 `struct ge_vec4`), m2c's `subroutine_arg3` (__sbprintf), `illegal type` on (s64) temps (Set_rank_name). 2 get no candidate (cs_2DACE0 CS_PauseDraw00/07: sprintf varargs).",
-    "done_when": "Repair rules or fixups for the larger groups with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
+    "title": "Hand-draft the last 17 game targets with no draft (mechanical rules exhausted)",
+    "description": "2026-11-21 after R209: AR_set_effect_model, oder_sel_sub, CS_PauseDraw00/07/08, Set_rank_name, dm20_01_work_move_00_01, dm22_cam_move, draw_work_model_sub, esel_stg, esel_work_mov0f_00, esel_work_mov17, disp_input, sel_item01, plmemCompact, entry_move_00340410, TrainingControll. m2c drafts most of them but no candidate compiles in TU context: double dereference of non-pointer PLW fields (esel_work_mov17, entry_move_00340410), (s64) shift temps (oder_sel_sub, Set_rank_name), CS_PauseDraw sprintf varargs and SysTransSet(fn) function-pointer arguments, dm22_cam_move splice errors in other TU functions, draw_work_model_sub a TU-local V4 type used as a statement. esel_stg and TrainingControll get no m2c candidate.",
+    "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -603,6 +603,7 @@
    "R206",
    "R207",
    "R208",
+   "R209",
    "R21",
    "R22",
    "R23",
