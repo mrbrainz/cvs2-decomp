@@ -240,6 +240,15 @@ class RedraftTests(unittest.TestCase):
         self.assertNotIn('flRoundOff;', out)                         # not an m2c name: left for other rules
         self.assertIsNone(R.declare_undefined(out, 'f', ['sp118']))
 
+    def test_r208_forward_declares_later_tu_function(self):
+        src = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", f);\n'
+               'static void cursor5_mv(PLW *wk) {\n}\n')
+        text = '#include "common.h"\nvoid f(void) {\n    tk_eff_set(0, cursor5_mv);\n}\n'
+        out = mw(3, '    tk_eff_set(0, cursor5_mv);', "undefined identifier 'cursor5_mv'")
+        new, rules, _ = R.repair_round(text, 'tu', 'f', out, src, set())
+        self.assertIn('forward-decl', rules)
+        self.assertIn('static void cursor5_mv(PLW *wk);\nvoid f(void) {', new)
+
     def test_r207_foreign_case_label(self):
         text = ('void f(s32 a, s32 b) {\n    switch (a) {                  /* switch 1; irregular */\n'
                 '    case 0:                       /* switch 1 */\n        b = 1;\n'

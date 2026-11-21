@@ -476,6 +476,13 @@ def repair_round(text, tu, fn, out, src, seen):
         if got:
             new = got
             rules.append('declare-local')
+        for name in dict.fromkeys(undefined):  # R208: a TU function defined only below the slot
+            d = re.search(rf'^((?:static\s+)?[A-Za-z_][\w \t*]*?\b{re.escape(name)}\s*\([^;{{}}]*\))\s*\{{', src, re.M)
+            if d and d.start() > slot_at and name != fn:
+                got = add_before_definition(new, fn, ' '.join(d.group(1).split()) + ';')
+                if got != new:
+                    new = got
+                    rules.append('forward-decl')
     if 'case constant defined more than once' in out or 'default label defined more than once' in out:
         got = foreign_cases(new)
         if got:
