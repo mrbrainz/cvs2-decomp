@@ -286,6 +286,15 @@ class PrototypeCollection(unittest.TestCase):
                 'values': 'extern s32 values[2];', 'flag': 'extern s8 flag;',
             })
 
+    def test_r208_ee_register_names(self):
+        text = ('  addiu      $a0, $sp, 0x70\n  paddub     $t0, $s1, $zero\n  move       $t3, $t7\n'
+                '  sw         $t4, 0x0($v0)\n  jal        f\n')
+        out = am.ee_register_names(text)
+        self.assertIn('paddub     $a4, $s1, $zero', out)   # o32 $t0 is the 5th EE argument register
+        self.assertIn('move       $a7, $t3', out)          # $t7 ($15) is mipsee's t3
+        self.assertIn('sw         $t0, 0x0($v0)', out)     # $t4 ($12) is mipsee's t0
+        self.assertIn('addiu      $a0, $sp, 0x70', out)
+
     def test_r207_div_zero_check_pragma(self):
         code = 'void f(s32 a, s32 b) {\n    s32 x;\n\n    if (b == 0) {\n        M2C_BREAK(0);\n    }\n    x = a / b;\n}\n'
         out = am.div_zero_check(code, '  break      0, 7\n')
