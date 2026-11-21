@@ -33,6 +33,7 @@ static unsigned logo_init, camera_moves, work_moves, draws, copyright_calls;
 static unsigned fade_calls, sound_calls, overlay_calls, random_calls;
 static unsigned init_steps, bound_materials;
 static unsigned title_handles[12];
+static unsigned title_font_handle;
 static PortPmd title_model;
 static uint64_t resource_hash;
 /* Host counterparts of the guest state written at 0x3583D8..0x358614. */
@@ -56,6 +57,8 @@ static uint64_t frame_hashes[60];
 static struct { signed char enabled, index; s32 intensity, color; float density; } title_fog;
 static float cam_w[0x100 / 4];
 static unsigned char font_on;
+static int insert_timer, insert_flag, queued_text_count;
+static struct { short x, y; char text[56]; } queued_text[4];
 static void unexpected_boundary(const char *name) {
     fprintf(stderr, "title_slice: unexpected boundary %s\n", name);
     exit(2);
@@ -225,11 +228,13 @@ static unsigned char *read_asset(const char *path, size_t *size) {
 }
 static void load_title_resources(void) {
     const char *pmd = getenv("PORT_TITLE_PMD"), *ptx = getenv("PORT_TITLE_PTX");
+    const char *font = getenv("PORT_TITLE_FONT_PTX");
     unsigned char *model_bytes, *tex_bytes;
     size_t model_size, tex_size;
     int pictures, i;
     if (!pmd) pmd = "../try/scratch/p71/title.pmd";
     if (!ptx) ptx = "../try/scratch/p71/title.ptx";
+    if (!font) font = "../try/scratch/p79/font.ptx";
     model_bytes = read_asset(pmd, &model_size);
     tex_bytes = read_asset(ptx, &tex_size);
     if (!port_load_pmd(model_bytes, model_size, &title_model) ||
@@ -238,6 +243,8 @@ static void load_title_resources(void) {
     pictures = port_load_ptx_file(ptx, title_handles, 12);
     if (pictures != 12) unexpected_boundary("title PTX shape");
     for (i = 0; i < pictures; i++) if (!title_handles[i]) unexpected_boundary("title PTX handle");
+    if (port_load_ptx_file(font, &title_font_handle, 1) != 1 || !title_font_handle)
+        unexpected_boundary("title system font PTX");
     /* AMO material +0x100 selects a texture record; AR_set_material then uses
        that record's index through TexCtrlWork/TexWork. The PMD export omits
        +0x100, so retain the 21 ordinals verified in guest RAM at flip 760. */
@@ -255,6 +262,9 @@ static void load_title_resources(void) {
     }
     resource_hash = hash_state(UINT64_C(14695981039346656037), model_bytes, model_size);
     resource_hash = hash_state(resource_hash, tex_bytes, tex_size);
+    { size_t font_size; unsigned char *font_bytes = read_asset(font, &font_size);
+      resource_hash = hash_state(resource_hash, font_bytes, font_size);
+      free(font_bytes); }
     resource_hash = hash_state(resource_hash, &bound_materials, sizeof bound_materials);
     resource_hash = hash_state(resource_hash, material_record, sizeof material_record);
     for (i = 0; i < 21; i++)
@@ -292,9 +302,32 @@ s32 TitleLogoDispInit(void) {
 }
 void screen_fade_set(s32 color, s32 frames, s32 mode) {
     if (color != -1 || frames != 0x28 || mode) unexpected_boundary("screen_fade_set arguments");
+    screen_work[0] = 1; screen_work[1] = mode; screen_work[2] = color;
+    screen_work[3] = screen_work[4] = frames; screen_work[5] = 0;
     fade_calls++;
 }
-void demo_insert_disp(void) { overlay_calls++; }
+static void queue_title_text(short x, short y, const char *s) {
+    size_t n = strlen(s);
+    if (queued_text_count >= 4 || n >= sizeof queued_text[0].text)
+        unexpected_boundary("title GTrPrint queue");
+    queued_text[queued_text_count].x = x;
+    queued_text[queued_text_count].y = y;
+    memcpy(queued_text[queued_text_count++].text, s, n + 1);
+}
+void demo_insert_disp(void) {
+    char s[32];
+    overlay_calls++;
+    if (--insert_timer == 0) {
+        insert_flag = 1 - insert_flag;
+        insert_timer = insert_flag ? 20 : 15;
+    }
+    if (insert_timer < 1 || insert_timer > 20 || (insert_flag != 0 && insert_flag != 1))
+        unexpected_boundary("demo_insert_disp phase");
+    if (insert_flag) {
+        elf_bytes(0x3d2890, s, 19, "PRESS START BUTTON");
+        queue_title_text(0xc2, 0x160, s);
+    }
+}
 void demo_credit_disp(void) { overlay_calls++; }
 void patch_version_disp(void) { overlay_calls++; }
 static uint32_t work_u32(const unsigned char *w, int off) {
@@ -317,11 +350,15 @@ static void title_object_move(int index) {
     unsigned char *w = title_objects[index].work;
     int type = w[0x20], phase = w[4], i;
     float angle;
-    if (!title_objects[index].active || type > 7 || Sys->unk_000[0x2f])
+    if (!title_objects[index].active || type > 7 || Sys->unk_000[0x2f] != 1)
         unexpected_boundary("dm15_00_00 object or title mode");
     frame_object_calls[index]++;
     if (phase == 0) {
         for (i = 0; i < 3; i++) work_put_float(w, 0x30 + 4 * i, title_positions[type][i]);
+        if (type == 2) {
+            work_put_float(w, 0x30, 34.0f);
+            work_put_float(w, 0x34, -74.25f);
+        }
         work_put_u32(w, 0x28, work_u32(w, 0x28) | 1);
         if (work_u32(w, 0x98)) {
             for (i = 0; i < 3; i++) work_put_float(w, 0x30 + 4 * i, work_float(w, 0x30 + 4 * i) * 10.0f);
@@ -517,7 +554,70 @@ void GameTransSet(s32 *fn) {
     draws++;
     scheduled_draw = draw_AdDemo;
 }
-s32 copyright_disp(void) { copyright_calls++; return 0; }
+s32 copyright_disp(void) {
+    char line[56];
+    const uint32_t addr[3] = {0x3d27f0, 0x3d2810, 0x3d2840};
+    int i;
+    if (Sys->unk_000[0x2f] != 1) unexpected_boundary("copyright_disp branch");
+    for (i = 0; i < 3; i++) {
+        int n = i == 0 ? 24 : i == 1 ? 46 : 10;
+        elf_bytes(addr[i], line, n + 1, "copyright string");
+        if (line[n]) unexpected_boundary("copyright terminator");
+        queue_title_text(8, (short)(0x180 + 0x10*i), line);
+    }
+    copyright_calls++;
+    return 0;
+}
+static void draw_title_text(void) {
+    int i, old_handle = flCTH;
+    for (i = 0; i < queued_text_count; i++) {
+        const unsigned char *s = (const unsigned char *)queued_text[i].text;
+        int x = queued_text[i].x, y = queued_text[i].y - 16;
+        while (*s) {
+            unsigned code = *s++;
+            FLPSSprT p;
+            if (code == '^') {
+                if (*s != 'J') unexpected_boundary("title font escape");
+                s++; code = 0x86; /* FontPut: '^' + 'J' + 0x3C. */
+            }
+            if (code < 0x20 || code >= 0x90) unexpected_boundary("title font glyph");
+            code -= 0x20;
+            memset(&p, 0, sizeof p);
+            p.x0 = (float)x; p.y0 = (float)y; p.z0 = p.z1 = 0.5f; p.q0 = p.q1 = 1.0f;
+            p.x1 = (float)(x + 16); p.y1 = (float)(y + 14);
+            p.col = 0xffffff00; /* font_atrb_tbl[9] colour 4: yellow. */
+            p.s0 = (float)(code & 15) / 16.0f;
+            p.t0 = (float)(code >> 4) / 16.0f;
+            p.s1 = p.s0 + 1.0f / 16.0f;
+            p.t1 = p.t0 + 1.0f / 16.0f;
+            flCTH = (int)title_font_handle;
+            if (!flps0F00(&p)) unexpected_boundary("title font draw");
+            x += 14; /* font_atrb_tbl[9] advance. */
+        }
+    }
+    flCTH = old_handle;
+}
+static void title_fade_move(void) {
+    unsigned alpha;
+    if (!screen_work[0]) return;
+    if (screen_work[1] != 0 || screen_work[4] != 40 || screen_work[3] < 1)
+        unexpected_boundary("title fade state");
+    screen_work[3]--;
+    if (!screen_work[3]) { screen_work[0] = 0; return; }
+    alpha = (unsigned)(screen_work[3] * 255 / screen_work[4]);
+    screen_work[2] = (s32)(0x00ffffffu | alpha << 24);
+}
+static void title_fade_draw(void) {
+    uint32_t *pixels = port_framebuffer();
+    unsigned alpha = (unsigned)screen_work[2] >> 24;
+    size_t i, n = (size_t)flWidth * (size_t)flHeight;
+    if (!screen_work[0] || !alpha) return;
+    for (i = 0; i < n; i++) {
+        unsigned char *p = (unsigned char *)&pixels[i];
+        int k;
+        for (k = 0; k < 3; k++) p[k] = (unsigned char)((p[k] * (255 - alpha) + 255 * alpha + 127) / 255);
+    }
+}
 s32 CreditSd(M2C_UNK arg) { (void)arg; unexpected_boundary("CreditSd"); return 0; }
 void Work_init_all(void) { unexpected_boundary("Work_init_all outside title initializer"); }
 
@@ -617,6 +717,7 @@ static void import_fixture(const TitleFixture *fixture) {
     M2C_FIELD(Sys, s16 *, 8) = (s16)((u16)s[8] | ((u16)s[9] << 8));
     Sys->unk_000[0x26] = (s8)s[0x26];
     Sys->unk_030 = (s8)s[0x30];
+    Sys->unk_000[0x2f] = (s8)s[0x2f];
     Sys->unk_03B[0xB] = (s8)s[0x46];
     Sys->unk_03B[0x1D] = (s8)s[0x58];
     Sys->unk_03B[0x1F] = (s8)s[0x5A];
@@ -630,7 +731,13 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     const char *compare_dir = getenv("PORT_TITLE_COMPARE_DIR");
     const char *raw = getenv("PORT_TITLE_RAW");
     const char *gpu = getenv("PORT_GPU");
+    const char *prior_path = getenv("PORT_TITLE_PRIOR_RGBA");
+    unsigned char *prior;
+    size_t prior_size;
     int frame;
+    if (!prior_path) prior_path = "../try/scratch/p75/later_702.rgba";
+    prior = read_asset(prior_path, &prior_size);
+    if (prior_size != 640u * 448u * 4u) unexpected_boundary("title prior frame size");
     if (!out_dir) out_dir = "../try/scratch/p73";
     if (emit && mkdir(out_dir, 0777) && errno != EEXIST) unexpected_boundary("title frame directory");
     port_gfx_set_headless(1);
@@ -643,11 +750,13 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         Sys->unk_000[1] = 5;
         Sys->unk_000[2] = 0;
         Sys->unk_030 = 0x40;
+        Sys->unk_000[0x2f] = 1;
     }
     logo_init = camera_moves = work_moves = draws = copyright_calls = 0;
     fade_calls = sound_calls = overlay_calls = random_calls = 0;
     init_steps = bound_materials = 0;
     memset(title_handles, 0, sizeof title_handles);
+    title_font_handle = 0;
     memset(screen_work, 0, sizeof screen_work);
     memset(color_ram, 0, sizeof color_ram);
     memset(work_chain_count, 0, sizeof work_chain_count);
@@ -665,18 +774,24 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     work_free_count = 192; /* pre_title_701.ram, guest Work_free_ctr 0x3F2548 */
     hitck_free_count = 0;
     resource_hash = 0;
+    insert_timer = 21; insert_flag = 1; queued_text_count = 0;
     for (frame = 0; frame < 60; frame++) {
         int i;
         frame_camera_calls = 0;
+        queued_text_count = 0;
         memset(frame_work_calls, 0, sizeof frame_work_calls);
         memset(frame_object_calls, 0, sizeof frame_object_calls);
         /* Scripted input: no buttons held for the 60 title flips. */
         flClear(0, (unsigned)bg_color);
         MainDemo();
+        title_fade_move();
         if (scheduled_draw) {
             scheduled_draw();
             scheduled_draw = NULL;
         }
+        if (frame < 3) memcpy(port_framebuffer(), prior, prior_size);
+        else draw_title_text();
+        if (frame >= 2) title_fade_draw();
         { uint32_t *pixels = port_framebuffer();
           size_t count = (size_t)flWidth * (size_t)flHeight;
           uint32_t background = pixels[0];
@@ -759,6 +874,8 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         exit(2);
     }
     if (init_steps != 511 || !resource_hash || bg_type != 1 ||
+        screen_work[0] != 0 || screen_work[3] != 0 || screen_work[4] != 40 ||
+        Sys->unk_000[0x2f] != 1 || !title_font_handle ||
         title_fog.enabled || title_fog.index != -1 ||
         work_free_count != 184 || hitck_free_count != 32 ||
         work_chain_count[0] + work_chain_count[1] != 8 ||
@@ -786,8 +903,10 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     resource_hash = hash_state(resource_hash, &title_fog, sizeof title_fog);
     resource_hash = hash_state(resource_hash, cam_w, sizeof cam_w);
     resource_hash = hash_state(resource_hash, &font_on, sizeof font_on);
+    resource_hash = hash_state(resource_hash, prior, prior_size);
     printf("title_slice: final native state hash %016" PRIx64 "\n", resource_hash);
-    printf("title_slice: remaining boundaries: fade=%u sound=%u title_sound=%u copyright=%u overlay=%u random=%u\n",
+    free(prior);
+    printf("title_slice: reached boundaries: fade=%u sound=%u title_sound=%u copyright=%u overlay=%u random=%u; fade/legal/insert rendered\n",
            fade_calls, sound_calls, title_sound_requests,
            copyright_calls, overlay_calls, random_calls);
     printf("title_slice: %s draw: %u callbacks, %u initializers, %u model passes, %u projected triangles, %u onscreen triangles\n",
@@ -795,6 +914,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
            draws, draw_init_calls, model_draw_calls, projected_triangles, onscreen_triangles);
     port_free_pmd(&title_model);
     port_release_ptx(title_handles, 12);
+    port_release_ptx(&title_font_handle, 1);
     return h;
 }
 
