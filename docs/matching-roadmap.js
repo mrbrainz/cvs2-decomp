@@ -472,22 +472,22 @@
     "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate."
    },
    {
-    "id": "R208",
-    "order": 155,
+    "id": "R209",
+    "order": 156,
     "phase": "P2",
-    "size": "L",
+    "size": "M",
     "status": "Ready",
     "depends": [
-     "R207"
+     "R208"
     ],
     "row": "Matching / automatch",
     "read": [
-     "tools/automatch.py",
-     "tools/m2c-call-clobbers.patch"
+     "tools/match_tu_repair.py",
+     "tools/automatch.py"
     ],
-    "title": "Draft the last 31 no-draft game targets: m2c stack arguments under the EE ABI, drafts that still fail in TU",
-    "description": "2026-11-21 after R207: diff_causes lists 31 game targets with no draft. 12 hit m2c's `Unable to find stack arg` (5 also unset-register reads): we run m2c as -t mipsel-gcc (o32: 4 argument registers, the rest on the stack) while EE MWCC passes 8 integer arguments in $a0-$a7 ($t0-$t3 in o32 names), so calls with more than 4 arguments lose theirs (dm22_cam_move, dm23_work_calc, dm24_*, Set_rank_name, entry_move, nwSetMenu_InputHandleName). m2c's mipsee target uses the EE argument registers but changes other output; try it per target as a context variant, or teach the local m2c patch the 8-register ABI. 17 now get m2c drafts but none compiles in TU context after repair; 2 are rejected by fixup for other reasons (cs_2DACE0 CS_PauseDraw00/07/08: sprintf varargs with unset registers).",
-    "done_when": "The stack-argument cause is fixed or a mipsee variant drafts those targets, with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
+    "title": "Make drafts compile for the last 26 no-draft game targets (m2c drafts exist, all fail in TU context)",
+    "description": "2026-11-21 after R208: m2c now drafts 24 of the 26 no-draft game targets, but no candidate compiles in TU context after the repair rules. First-candidate errors: pointer/array required on uninitialised m2c temps (`*uninit_t3 = *uninit_t2`, CS_PauseMove071/081, win_message, esel_work_mov17, sel_item01, AR_set_effect_model), irregular-switch `default` labels that are duplicated or illegal (dm06_id0c_init, sel_item02, nwSetMenu_InputHandleName, entry_move_00340410, scr_main `case 0` twice), undeclared temps m2c uses across blocks (dm22_cam_move temp_v0, esel_work_mov0f_00), an incomplete TU struct (ge_model_011 `struct ge_vec4`), m2c's `subroutine_arg3` (__sbprintf), `illegal type` on (s64) temps (Set_rank_name). 2 get no candidate (cs_2DACE0 CS_PauseDraw00/07: sprintf varargs).",
+    "done_when": "Repair rules or fixups for the larger groups with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -602,6 +602,7 @@
    "R205",
    "R206",
    "R207",
+   "R208",
    "R21",
    "R22",
    "R23",
