@@ -286,6 +286,23 @@ class PrototypeCollection(unittest.TestCase):
                 'values': 'extern s32 values[2];', 'flag': 'extern s8 flag;',
             })
 
+    def test_r203_static_asm_and_tu_local_struct_tags(self):
+        # src/cs_2DACE0.c `static asm void f(void);` and st00.c `struct stage_v3 {` broke every m2c context
+        files = {
+            'src/a.c': ('static asm void pause072(void);\nstruct stage_v3 { f32 x, y, z; };\n'
+                        'extern struct { struct stage_v3 a, b; } pull_tbl[];\nvoid uses(struct hdr_tag *p);\n'),
+            'include/common.h': 'struct hdr_tag { int x; };\n',
+        }
+        def listing(path):
+            return {'src': ['a.c'], 'include': ['common.h']}[path]
+        with patch.object(am.os, 'listdir', side_effect=listing), \
+                patch.object(am, 'open', side_effect=lambda p: io.StringIO(files[p]), create=True):
+            got = am.prototypes()
+        self.assertEqual(got['pause072'], 'static void pause072(void);')
+        self.assertNotIn('pull_tbl', got)
+        self.assertEqual(got['uses'], 'void uses(struct hdr_tag *p);')
+        self.assertEqual(am.strip_asm('asm void f(void);'), 'void f(void);')
+
 
 class DraftFixup(unittest.TestCase):
     def test_unknown_types_null_and_byte_pointer_arithmetic(self):

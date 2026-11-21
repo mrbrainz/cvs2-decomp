@@ -215,5 +215,20 @@ class LoopAndStoreTests(unittest.TestCase):
             self.assertEqual(row, (3, 'newer'))
 
 
+class RedraftTests(unittest.TestCase):
+    def test_tu_types_keeps_type_blocks_in_order(self):
+        src = ('#include "common.h"\n/* typedef struct { int no; } Commented; */\n'
+               'typedef struct {\n    f32 x, y, z;\n    struct { s8 a; } in;\n} V3f;\n'
+               'struct stage_v3 { f32 x, y, z; };\ntypedef V3f Vec;\n'
+               'struct stage_v3 *get_v3(void) {\n    return 0;\n}\nenum { A, B };\nextern struct { s8 p[2]; } Rw;\n')
+        got = R.tu_types(src)
+        self.assertNotIn('Commented', got)
+        self.assertNotIn('get_v3', got)
+        self.assertNotIn('Rw', got)
+        self.assertLess(got.index('} V3f;'), got.index('struct stage_v3 {'))
+        self.assertLess(got.index('struct stage_v3 {'), got.index('typedef V3f Vec;'))
+        self.assertIn('enum { A, B };', got)
+
+
 if __name__ == '__main__':
     unittest.main()
