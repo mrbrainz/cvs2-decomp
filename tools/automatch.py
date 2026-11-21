@@ -142,6 +142,12 @@ def typedef_names(s):
     return names
 
 
+def strip_asm(declaration):
+    """MWCC's asm function qualifier is not C: m2c's context parser rejects the whole context on it. It can follow
+    the storage class (`static asm void f(void);`, src/cs_2DACE0.c since 60dbdda2)."""
+    return re.sub(r'^((?:static|extern)\s+)?asm\s+', r'\1', declaration)
+
+
 def prototypes(tu=None):
     """name -> declaration, from target src/<tu>.c, all src/*.c and include/*.h."""
     decl = {}
@@ -155,7 +161,13 @@ def prototypes(tu=None):
         local |= typedef_names(open(f).read())
     hdrs = "".join(open(f"include/{h}").read() for h in os.listdir("include") if h.endswith(".h"))
     local -= typedef_names(hdrs)
-    loc = re.compile(rf"\b(?:{'|'.join(sorted(local))})\b") if local else None
+    # struct/union/enum tags defined only in a TU (st00.c `struct stage_v3 {`): m2c rejects a decl using one
+    tag = re.compile(r"\b(?:struct|union|enum)\s+(\w+)\s*\{")
+    tags = {t for f in files if not (tu and f == f"src/{tu}.c") for t in tag.findall(open(f).read())}
+    tags -= set(tag.findall(hdrs))
+    alts = [rf"\b(?:{'|'.join(sorted(local))})\b"] if local else []
+    alts += [rf"\b(?:struct|union|enum)\s+(?:{'|'.join(sorted(tags))})\b"] if tags else []
+    loc = re.compile("|".join(alts)) if alts else None
 
     # Target TU declarations & static helpers first (if tu provided)
     if tu and os.path.isfile(f"src/{tu}.c"):
@@ -166,7 +178,7 @@ def prototypes(tu=None):
                 decl[name] = sig.strip() + ';'
         for m in list(re.finditer(r"^(?:extern )?[A-Za-z_][\w ]*?[\s*]+(\w+)\(([^;{}]*)\);", s, re.M)) + \
                  list(re.finditer(r"^extern (?:struct \{[^{}]*\} )?[^;({]*?(\w+)(\[[^\]]*\])*;", s, re.M)):
-            declaration = re.sub(r'^asm\s+', '', m.group(0))
+            declaration = strip_asm(m.group(0))
             decl[m.group(1)] = declaration
 
     # Harvest from all source files: matched definitions and extern declarations
@@ -182,7 +194,7 @@ def prototypes(tu=None):
             if loc and loc.search(m.group(0)):
                 continue
             # MWCC's asm function qualifier is not part of the C declaration m2c parses.
-            declaration = re.sub(r'^asm\s+', '', m.group(0))
+            declaration = strip_asm(m.group(0))
             decl.setdefault(m.group(1), declaration)
     return decl
 

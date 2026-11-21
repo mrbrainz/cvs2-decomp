@@ -31,7 +31,12 @@ stored draft is the one verified here not to compile, match_db.replace_failing_d
 (the old text is kept under try/reports/tu_repair/replaced/). TU-context MATCHes are listed for
 match_queue_integrate.py stage (full-ELF gate).
 
+  redraft      (R203) for targets `run` leaves manual: fresh m2c drafts whose context starts with the TU's own
+               declarations and type definitions (automatch.prototypes(tu) + tu_types), every candidate variant
+               through the repair loop above; the lowest TU-context diff is stored the same way (status redrafted)
+
   match_tu_repair.py run [--jobs N] [--limit N] [--max-rounds N] [--target T ...] [--dry-run]
+  match_tu_repair.py redraft [--jobs N] [--limit N] [--max-drafts N] [--target T ...] [--dry-run]
   match_tu_repair.py report
 Output: try/reports/tu_repair/{results.json,report.md}
 """
@@ -525,7 +530,7 @@ def run(a):
     res_path = OUT / 'results.json'
     results = json.loads(res_path.read_text()) if res_path.is_file() else {}
     if not a.target:  # a rerun retries only what is still manual (repaired drafts are already stored)
-        targets = [t for t in targets if results.get(t, {}).get('status') not in ('compiles', 'already-compiles')]
+        targets = [t for t in targets if results.get(t, {}).get('status') not in ('compiles', 'already-compiles', 'redrafted')]
     lock, done = threading.Lock(), [0]
 
     def one(t):
@@ -555,12 +560,114 @@ def run(a):
     return write_report(results)
 
 
+# ---------------------------------------------------------------- redraft (R203)
+
+def tu_types(src):
+    """TU-local type definitions (top-level typedef/struct/union/enum blocks and plain typedef lines) in source
+    order, for the m2c context: TU declarations that use them otherwise make m2c reject the whole context."""
+    clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', lambda m: ' ' * len(m.group()), src)
+    found = []
+    for m in re.finditer(r'^(?:typedef\s+)?(?:struct|union|enum)\b[^;{}()=]*\{', clean, re.M):
+        i, depth = m.end(), 1
+        while depth and i < len(clean):
+            depth += {'{': 1, '}': -1}.get(clean[i], 0)
+            i += 1
+        j = clean.find(';', i)
+        tail = clean[i:j]
+        if j < 0 or '(' in tail or '{' in tail:
+            continue
+        found.append((m.start(), src[m.start():j + 1]))
+    found += [(m.start(), m.group(0)) for m in re.finditer(r'^typedef\s[^{};]*;', clean, re.M)]
+    return '\n'.join(dict.fromkeys(t for _, t in sorted(found)))
+
+
+def _redraft_job(target):
+    """Worker process: every m2c candidate draft for target, with the TU's own declarations and types first in the
+    context (automatch.prototypes(tu)). [] when m2c gives nothing."""
+    import automatch as am
+    tu, fn = target.split('/')
+    am.WORK = str(OUT / 'redraft' / f'w{os.getpid()}')
+    os.makedirs(am.WORK, exist_ok=True)
+    os.environ.pop('MATCH_CONTEXT_CACHE_ROOT', None)  # context differs per TU here
+    src = (ROOT / 'src' / f'{tu}.c').read_text()
+    m = re.search(rf'INCLUDE_ASM\("asm/nonmatchings/([^"]+)", {fn}\)', src)
+    if not m:
+        return target, []
+    asm = f'asm/nonmatchings/{m.group(1)}/{fn}.s'
+    decl = am.prototypes(tu)
+    types = tu_types(src)
+    if types:
+        decl = {'\0tu_types': types, **decl}
+    tu_fns = re.findall(r'INCLUDE_ASM\("[^"]+", (\w+)\);', src)
+    drafts = []
+    try:
+        am.try_one(decl, fn, tu, asm, False, tu_fns, drafts)
+    except Exception as e:  # noqa: BLE001 (one bad m2c run must not stop the sweep)
+        print(f'{target}: {e}', file=sys.stderr, flush=True)
+    return target, list(dict.fromkeys(am._need_m2c_h(d) for d in drafts if d))
+
+
+def redraft(a):
+    """R203: fresh m2c drafts with TU context for the targets `run` left manual; each candidate goes through the
+    repair loop, the lowest TU-context diff is stored (offer_draft / replace_failing_draft)."""
+    import multiprocessing
+    import match_db
+    res_path = OUT / 'results.json'
+    results = json.loads(res_path.read_text())
+    targets = a.target or sorted(t for t, r in results.items() if r['status'] == 'manual')
+    from diff_causes import game_targets, drafts
+    live = set(game_targets())
+    have = drafts(match_db.DEFAULT_DB)
+    targets = [t for t in targets if t in live and t in have]
+    if a.limit:
+        targets = targets[:a.limit]
+    with multiprocessing.Pool(a.jobs) as pool:
+        cands = dict(pool.imap_unordered(_redraft_job, targets))
+    print(f'drafted {sum(map(len, cands.values()))} candidates for {len(targets)} targets', flush=True)
+    lock, done = threading.Lock(), [0]
+
+    def one(t):
+        best = None
+        for text in cands.get(t, [])[:a.max_drafts]:
+            r = repair(t, text, a.max_rounds, scratch=OUT / 'tmp')
+            if r['diff'] is not None and (best is None or r['diff'] < best['diff']):
+                best = r
+            if best and best['diff'] == 0:
+                break
+        rec = dict(results.get(t, {}))
+        rec['redraft'] = dict(candidates=len(cands.get(t, [])), diff=best and best['diff'])
+        if best:
+            best['status'] = 'compiles'
+            rec.update(status='redrafted', diff=best['diff'], rules=best['rules'], draft=best['text'], notes=[])
+            rec.pop('error', None)
+            if not a.dry_run:
+                rec['store'] = store(t, best, have[t][1])
+                if rec['store'] == 'replaced':
+                    p = OUT / 'replaced' / (t.replace('/', '.') + '.c')
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(have[t][1])
+        with lock:
+            results[t] = rec
+            done[0] += 1
+            if not a.dry_run and (done[0] % 10 == 0 or done[0] == len(targets)):
+                res_path.write_text(json.dumps(results, indent=1, sort_keys=True))
+            if done[0] % 10 == 0 or done[0] == len(targets):
+                print(f'{done[0]}/{len(targets)}', flush=True)
+
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        list(ex.map(one, targets))
+    if a.dry_run:
+        return '\n'.join(f"{t}: {results[t]['redraft']}" for t in targets)
+    res_path.write_text(json.dumps(results, indent=1, sort_keys=True))
+    return write_report(results)
+
+
 def write_report(results):
     by = collections.defaultdict(collections.Counter)
     rules = collections.Counter()
     for r in results.values():
         by[r.get('kind', '?')][r['status']] += 1
-        if r['status'] == 'compiles':
+        if r['status'] in ('compiles', 'redrafted'):
             rules.update(r['rules'])
     try:
         from diff_causes import game_targets
@@ -569,10 +676,10 @@ def write_report(results):
         live = set(results)
     matches = sorted(t for t, r in results.items() if r.get('diff') == 0 and t in live)
     notes = {t: r['notes'] for t, r in results.items() if r.get('notes') and r['status'] == 'manual'}
-    lines = ['# TU-context draft repair (R197, CPU only)', '', '| Kind | compiles | manual | already compiles |',
-             '|---|---|---|---|']
+    lines = ['# TU-context draft repair (R197, CPU only)', '',
+             '| Kind | compiles | redrafted | manual | already compiles |', '|---|---|---|---|---|']
     for k, c in sorted(by.items(), key=lambda kv: -sum(kv[1].values())):
-        lines.append(f"| {k} | {c['compiles']} | {c['manual']} | {c['already-compiles']} |")
+        lines.append(f"| {k} | {c['compiles']} | {c['redrafted']} | {c['manual']} | {c['already-compiles']} |")
     lines += ['', 'Rules used by repaired drafts: ' + ', '.join(f'{k} {v}' for k, v in rules.most_common()), '',
               f'TU-context MATCH: {len(matches)} ' + ' '.join(matches), '',
               '## Needs a src change (not applied)', '']
@@ -590,11 +697,20 @@ def main(argv=None):
     r.add_argument('--max-rounds', type=int, default=6)
     r.add_argument('--target', nargs='*')
     r.add_argument('--dry-run', action='store_true', help='repair and score, store nothing')
+    d = sub.add_parser('redraft', help='R203: fresh m2c drafts with TU context for targets run left manual')
+    d.add_argument('--jobs', type=int, default=6)
+    d.add_argument('--limit', type=int)
+    d.add_argument('--max-rounds', type=int, default=6)
+    d.add_argument('--max-drafts', type=int, default=12, help='candidate drafts repaired per target')
+    d.add_argument('--target', nargs='*')
+    d.add_argument('--dry-run', action='store_true', help='redraft and score, store nothing')
     sub.add_parser('report')
     a = ap.parse_args(argv)
     os.chdir(ROOT)
     if a.cmd == 'run':
         print(run(a))
+    elif a.cmd == 'redraft':
+        print(redraft(a))
     else:
         print(write_report(json.loads((OUT / 'results.json').read_text())))
 
