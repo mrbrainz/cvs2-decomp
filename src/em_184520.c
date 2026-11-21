@@ -628,7 +628,30 @@ void read06(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read07);
+static s16 atck_dist_calc(PLW *wk, PLW *em);
+void read07(PLW *wk);
+void read07(PLW *wk) {
+    PLW *o;
+    PLW *sh;
+    s16 d;
+
+    o = wk->opp;
+    sh = o->shell;
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    if ((o->unk_1D6 == 0) || (sh == 0) || (sh->unk_004 != 1)) {
+        next_read(wk);
+        return;
+    }
+    d = atck_dist_calc(wk, sh);
+    if ((u16)wk->unk_49A < d) {
+        wk->unk_492 = 0;
+        wk->unk_493 = 7;
+        em_read0_sub(wk);
+        return;
+    }
+    next_read(wk);
+}
 
 static void hansya_set();
 void read0b();
@@ -1428,7 +1451,6 @@ void em_read607(PLW *wk) {
     next_read(wk);
 }
 
-static s16 atck_dist_calc(PLW *wk, PLW *em);
 void em_read608(PLW *wk);
 void em_read608(PLW *wk) {
     struct { char p[0x49C]; u16 v; } *a = (void *)wk;
