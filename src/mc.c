@@ -337,7 +337,67 @@ static void vm_port_ck(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", vm_port_ck2);
+s32 bupGetTimestamp2(s32, s32, void *);
+extern s32 vm_date_flag;
+extern s32 vm_date_port;
+extern M2C_UNK vm_date_w;
+static void vm_port_ck2(void);
+static void vm_port_ck2(void) {
+    s32 unit;
+    s32 res;
+
+    switch (mc_r_no) {
+    case 0:
+        mc_ctr = 1;
+        mc_r_no += 1;
+        vm_date_flag = -1;
+        /* fallthrough */
+    case 1:
+        if (--mc_ctr == 0) {
+            vms_routine = 0;
+            mc_r_no += 1;
+        case 2:
+            res = Vms_check_unit();
+            if (res >= 0) {
+                mc_vm_f = res;
+                vms_routine = 0;
+                mc_r_no += 1;
+                vm_date_port = mc_w[1];
+            case 3:
+                if (vm_date_port != mc_w[1]) {
+                    vm_date_flag = -1;
+                    goto reset;
+                } else {
+                    switch (mc_w[2] & 0xF0) {
+                    case 0x0:
+                    case 0x20:
+                    case 0x30:
+                    case 0x60:
+                        unit = 0;
+                        goto call_bup;
+                    case 0x40:
+                        unit = 1;
+                    default:
+                    call_bup:
+                        res = bupGetTimestamp2(unit, vm_date_port, &vm_date_w);
+                        if (res != -1) {
+                            if (res == 0) {
+                                vm_date_flag = mc_w[1];
+                            }
+                    case 0x10:
+                    case 0x70:
+                        reset:
+                            mc_r_no = 1;
+                            mc_ctr = 1;
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        break;
+    }
+}
 
 static void vm_disp_ck(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = (s8) (!(mc_vm_f & (1 << M2C_FIELD(arg0, u8 *, 0x21))) ? 0 : 1);

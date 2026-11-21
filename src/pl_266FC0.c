@@ -5184,7 +5184,39 @@ void sp_gauge_up_set(s32 arg0) {
     ef_tame_set(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up);
+void sp_gauge_up_sub(PLW *arg0);
+s32 sp_gauge_up(PLW *arg0) {
+    s8 temp_v0;
+
+    if (arg0->unk_1E9 == 3) {
+        sp_gauge_up_sub(arg0);
+        if (arg0->unk_208 == 0) {
+            temp_v0 = arg0->unk_240[8] - 1;
+            arg0->unk_240[8] = temp_v0;
+            if ((s8) temp_v0 == 0) {
+                super_calc(arg0, 1);
+                arg0->unk_1E4[0] += 1;
+                if (arg0->unk_1E4[0] == 0x10) {
+                    arg0->unk_1E4[0] = 0xF;
+                }
+                if (!(arg0->unk_144 > M2C_FIELD(arg0, s16 *, 0x246))) {
+                    arg0->unk_240[8] = sp_gauge_tbl2[arg0->unk_1E4[0]];
+                } else {
+                    arg0->unk_240[8] = sp_gauge_tbl[arg0->unk_1E4[0]];
+                }
+            }
+            sp_gauge_up_sub(arg0);
+            if (arg0->unk_208 != 0) {
+                return 1;
+            }
+        } else {
+            return 1;
+        }
+    } else if (arg0->unk_1E9 == 5) {
+        sp_gauge_up_sub(arg0);
+    }
+    return 0;
+}
 
 void ef_ikari_set(s32, s32, s32);
 void pl_gauge_max_sd(s32);
@@ -5984,7 +6016,48 @@ void pl_super_set(PLW *wk) {
     super_nando(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_gc_set);
+M2C_UNK gc_calc(s32);
+void pl_gc_set(PLW *wk);
+void pl_gc_set(PLW *wk) {
+    PLW *opp = wk->opp;
+
+    pl_action_flag[wk->unk_548] = 1;
+    M2C_FIELD(wk, s8 *, 0x1D5) = 1;
+    switch (Sys->unk_158[wk->unk_548]) {
+    case 0:
+        wk->unk_1A9 -= 0xF;
+        if (wk->unk_1A9 < 0) {
+            wk->unk_1A9 = 0;
+        }
+        break;
+    case 1:
+        wk->unk_1A9 = 0;
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 7;
+    wk->step = 0;
+    wk->unk_141 = 0x12;
+    wk->unk_1A6 = 0;
+    wk->unk_1FB = 0;
+    M2C_FIELD(wk, s8 *, 0x190) = 0;
+    wk->unk_14C = 0;
+    wk->unk_153 = 0;
+    wk->unk_194 = 0;
+    wk->unk_1B7 = 0;
+    wk->atck_btn = 0;
+    wk->unk_1AF = 1;
+    M2C_FIELD(wk, s8 *, 0x1B1) = 0;
+    atemi_nando(wk);
+    wk->unk_14E = 0x10;
+    opp->unk_14E = 8;
+    gc_calc((s32) wk);
+    ef_gcancel_set(wk);
+}
 
 s32 cmd_gc_r_check();
 s32 pl_sp_ok_ck3(void *);
