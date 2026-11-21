@@ -1108,6 +1108,28 @@ def unproto_signature(signature, fn, old_params=None):
     return " ".join(m.group(1).split()) + " " + fn + "();"
 
 
+def keep_forward_decls(orig_head, head, source, fn):
+    """R208: drop_tu_protos removes draft prototypes of every function the TU defines. A draft prototype that is an
+    exact copy of a TU definition below the slot, with no declaration above it, is the forward declaration the
+    draft needs (check_310540 entry_move passes the later `static void tk_eff_cursor5_mv(PLW *wk)`): keep it."""
+    slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
+    if not slot:
+        return head
+    kept = set(head.split("\n"))
+    norm = lambda t: re.sub(r"\s*([*(),])\s*", r"\1", " ".join(t.split()))  # noqa: E731
+    add = []
+    for line in orig_head.split("\n"):
+        m = re.match(r"^((?:static\s+)?[\w *]+?\b(\w+)\([^)]*\));$", line)
+        if not m or line in kept or m.group(2) == fn:
+            continue
+        name = m.group(2)
+        d = re.search(rf"^((?:static\s+)?[A-Za-z_][\w \t*]*?\b{name}\s*\([^;{{}}]*\))\s*\{{", source, re.M)
+        above = re.search(rf"^[^\n;]*\b{name}\s*\(", source[:slot.start()], re.M)
+        if d and d.start() > slot.start() and not above and norm(d.group(1)) == norm(m.group(1)):
+            add.append(line)
+    return head + ("\n" + "\n".join(add) if add else "")
+
+
 def data_to_prototype(source, fn, proto):
     """R203: the TU declares fn as data (`extern u8 fn[];`, kept from when fn was asm and only its address was
     taken, bat.c pl0e_bat_set). A C definition clashes with it: declare fn as a function there instead. Address
@@ -1428,7 +1450,7 @@ def _apply_one(s, tu, fn):
         tu_decl = re.search(rf"^[^\n;{{}}=]*?\b{callee}\(([^;{{}}()]*)\)\s*;", s, re.M)
         if callee != fn and tu_decl and tu_decl.group(1).strip():
             body = cast_call_args(body, callee, params, tu_decl.group(0), "")
-    head = drop_tu_protos(head, s, fn)
+    head = keep_forward_decls(head, drop_tu_protos(head, s, fn), s, fn)
     # Anonymous structs have distinct types even when their fields are identical.
     # Move the shared declaration above every user instead of introducing another.
     for d in re.findall(r"^extern struct \{[^{}]*\} \w+\[[^\]]*\];$", head, re.M):
