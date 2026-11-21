@@ -229,6 +229,12 @@ class RedraftTests(unittest.TestCase):
         self.assertLess(got.index('struct stage_v3 {'), got.index('typedef V3f Vec;'))
         self.assertIn('enum { A, B };', got)
 
+    def test_redraft_replaces_only_verified_failing_drafts(self):
+        self.assertTrue(R.verified_failing({'status': 'manual', 'error': 'x', 'kind': 'redeclared'}))
+        self.assertFalse(R.verified_failing({'status': 'already-compiles'}))
+        self.assertFalse(R.verified_failing({'status': 'manual', 'kind': 'no-draft'}))
+        self.assertFalse(R.verified_failing(None))
+
     def test_redraft_targets(self):
         import argparse
         live, have = {'a/f', 'a/g', 'b/h', 'b/k'}, {'a/f': (5, 'x'), 'b/h': (9, 'y')}

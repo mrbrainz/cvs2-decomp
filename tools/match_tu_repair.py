@@ -607,6 +607,12 @@ def _redraft_job(target):
     return target, list(dict.fromkeys(am._need_m2c_h(d) for d in drafts if d))
 
 
+def verified_failing(rec):
+    """True when the repair record says the stored draft fails in TU context (status manual after `run`, with its
+    error). A no-draft target has no stored draft to replace."""
+    return bool(rec and rec.get('status') == 'manual' and rec.get('error') and rec.get('kind') != 'no-draft')
+
+
 def redraft_targets(a, results, live, have):
     """--target as given, --no-draft (R205: live targets with no stored draft; tier 0 found none that compiled), else
     the targets `run` left manual. Only live game targets; without --target/--no-draft only ones with a draft."""
@@ -657,7 +663,9 @@ def redraft(a):
             rec.pop('error', None)
             if not a.dry_run:
                 old = have.get(t, (None, None))[1]
-                rec['store'] = store(t, best, old)
+                # replace only a stored draft `run` verified not to compile in TU context; any other
+                # stored draft is only offered against (lower diff wins), R206
+                rec['store'] = store(t, best, old if verified_failing(results.get(t)) else None)
                 if rec['store'] == 'replaced':
                     p = OUT / 'replaced' / (t.replace('/', '.') + '.c')
                     p.parent.mkdir(parents=True, exist_ok=True)
