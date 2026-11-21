@@ -664,6 +664,28 @@
   "note": "2026-11-21, e7655296: Continued P70 guest demo_wait00 after the flip-701 fixture and captured raw 640x448 recomp frames at flips 702/760 twice, byte-identical; default P70 stop at 701 remains unchanged. Game-state alignment: native frame 0=flip 702, frame 58=flip 760; visible ranking residue persists during the early fade. At flip 760, recomp vs native CPU differs in RGB at 285,179/286,720 pixels; recomp vs HAL at 285,201; CPU vs HAL at 161,743. Native omits fade/copyright composition and has UNVERIFIED model projection/material mapping; HAL target-alpha/blend parity remains a render boundary. Reproduction and per-channel diff tool in port/recomp/README.md; follow-ups P78-P80."
  },
  {
+  "id": "P78",
+  "order": 10.7,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P75"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/recomp/README.md P75",
+   "port/tools/title_slice.c",
+   "port/FLIB.md draw path",
+   "port/include/port_asset.h"
+  ],
+  "title": "Native title mesh and material routing",
+  "description": "Trace the guest title hierarchy and AMO material texture lookup at the aligned flip, then route the native title meshes and textures from verified guest records.",
+  "done_when": "Guest root-to-mesh and material-to-picture mappings are recorded with addresses; the native slice uses them with shape checks, repeatable 60-flip resource hashes, and an RGB diff summary.",
+  "origin": "2026-11-21 P75 same-state comparison; split 2026-11-21 because visual projection and draw state require a separate bounded pass",
+  "note": "2026-11-21 c92c26f0: flip-760 RAM established 24 root pointers and 21 material texture-record ordinals; native routing and fail-closed checks applied. Four fixture passes gave resource hash 4dcd036a26019342 and state hash 2dd80f7ed898102d. RGB diff 286427/286720 (P75 baseline 285179); visual parity remains P81. See docs/title-model-p78.md."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
