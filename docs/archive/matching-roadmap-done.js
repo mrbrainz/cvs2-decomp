@@ -3686,15 +3686,15 @@
   "phase": "P2",
   "size": "M",
   "status": "Done",
-  "note": "2026-11-21: wave 2a (4 swarm-matcher workers, 22 targets: 11 near misses + 11 from the 21-60 band, about 80 scored runs) integrated 4 (tk_eff_mv7, auto_atck_set, chk_entry2, pl1d_sp85; 62bdbb00), 1,289 -> 1,285 game INCLUDE_ASM; worker tokens 5.18M cache reads, 0.25M cache writes, 0.09M output (about 1.4M per match). Stopped at the 70% 5-hour mark; the rest of the band is R217.",
+  "note": "2026-11-21: 4 swarm-matcher workers, 22 targets: 11 near misses + 11 from the 21-60 band, about 80 scored runs) integrated 4 (tk_eff_mv7, auto_atck_set, chk_entry2, pl1d_sp85; 62bdbb00), 1,289 -> 1,285 game INCLUDE_ASM; worker tokens 5.18M cache reads, 0.25M cache writes, 0.09M output (about 1.4M per match). Stopped at the 70% 5-hour mark; the rest of the band is R217.",
   "depends": [],
   "row": "Matching / automatch",
   "read": [
    "docs/matching-swarm.md",
    ".claude/agents/swarm-matcher.md"
   ],
-  "title": "Swarm wave 2: lean swarm-matcher workers on the remaining diff ≤20 near misses and the 21–60 band",
-  "description": "Run docs/matching-swarm.md with the updated swarm-matcher profile (one Bash call per attempt, TU-context diff each attempt, no Write tool) in a new session so the profile reloads. Wave 1 (2026-11-21) left 20 targets at diff 2–20 (pl1b/pl29/pl20, pshl2d ×2 a0-vs-a2 index, pls26 ×3, skb_on_ck 2, esel_work_mov13_01 2, …) and the 21–60 band has 172 targets. Measure tokens per match against wave 1 (≈0.9M worker tokens per match) and record a Runs row.",
-  "done_when": "Wave run and integrated; Runs row with worker tokens, matches and game INCLUDE_ASM in docs/matching-swarm.md."
+  "title": "Swarm run: lean swarm-matcher workers on the remaining diff ≤20 near misses and the 21–60 band",
+  "description": "Run docs/matching-swarm.md with the updated swarm-matcher profile (one Bash call per attempt, TU-context diff each attempt, no Write tool) in a new session so the profile reloads. The first run (2026-11-21) left 20 targets at diff 2–20 (pl1b/pl29/pl20, pshl2d ×2 a0-vs-a2 index, pls26 ×3, skb_on_ck 2, esel_work_mov13_01 2, …) and the 21–60 band has 172 targets. Measure tokens per match against the first run (≈0.9M worker tokens per match) and record a Runs row.",
+  "done_when": "Run done and integrated; Runs row with worker tokens, matches and game INCLUDE_ASM in docs/matching-swarm.md."
  }
 ];

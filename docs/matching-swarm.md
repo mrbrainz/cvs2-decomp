@@ -19,7 +19,7 @@ the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost 
    workers launched under an R212 claim scored nothing). Workers pass `MATCH_ROW_OWNER=<owner cell>` on each run.
 2. **No other sweep is working the same targets.** Compare the claim list with any running permuter/ladder target
    file; let it finish first (its improved drafts become the starting point: R212 took `key/skb_on_ck` 17 → 2).
-3. Usage (`get_usage`): stay under the CONTEXT.md stop marks; one 6-worker wave of 31 targets took ≤23 points of a Pro
+3. Usage (`get_usage`): stay under the CONTEXT.md stop marks; one 6-worker run of 31 targets took ≤23 points of a Pro
    5-hour window (other sessions were also running).
 4. The user approved the scope: band, number of workers, model, attempts per target.
 5. A new or changed agent profile loads only in a session started after the file changed (headless
@@ -41,7 +41,7 @@ the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost 
    rejections and fixes: a duplicate typedef or prototype the TU already has (drop it from the draft); a caller in the
    TU using a cast or an older declaration (cast in the draft). A clash that needs a TU-side caller change can't be
    staged in the same pass, because `tucmp` scores against the committed TU: give it its own ticket.
-7. One gate for the wave: `MATCH_ROW_OWNER=... python3 tools/match_queue_integrate.py integrate --result FILE.json`
+7. One gate per run: `MATCH_ROW_OWNER=... python3 tools/match_queue_integrate.py integrate --result FILE.json`
    (ninja byte-identical + coverage; it commits one per target). Then `recover` any claim that was not worked, update
    Status, HISTORY and the **Runs** table, and release the row.
 
@@ -49,7 +49,7 @@ the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost 
 
 - **Use `swarm-matcher`, never general-purpose.** First-turn context: general-purpose 58.6k (inherits every MCP
   server, all system tools, skills, memory), `swarm-matcher` 14.5k in-app (12.9k headless).
-- **Cache reads are the bill.** Every turn re-sends the whole context: wave 1 had 205 worker turns, 8.25M cache
+- **Cache reads are the bill.** Every turn re-sends the whole context: the first run had 205 worker turns, 8.25M cache
   reads, 0.37M cache writes and 0.11M output. So cut turns, not words: one Bash call per attempt
   (write draft + run + diff + heartbeat), and no turn spent reading docs (the rules are in the profile).
 - **Show the diff.** `run` prints only `diff=N`. The TU-context diff (`bundle --draft … | sed -n '/^## Diff vs target/,
@@ -64,8 +64,8 @@ the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost 
 
 | Approach | Targets | Matches | Hit rate | Tokens (incl. cache reads) | Tokens per match | Notes |
 |---|---|---|---|---|---|---|
-| This swarm, wave 1 (6 × Sonnet `swarm-matcher`, diff ≤20 band) | 31 | 10 integrated (+1 staged, blocked by a TU caller) | 32% | 8.73M workers + orchestrator (not separable) | ≈0.9M (workers) | 100 scored runs, ≈6 min of runs; R212's permuter drafts as the starting point |
-| This swarm, wave 2a (4 workers, leftover near misses + 21–60) | 22 | 4 | 18% | 5.52M workers | ≈1.4M (workers) | Cost per match rises as the easy targets go, as expected; still well under the supervisor path |
+| This swarm, first run (6 × Sonnet `swarm-matcher`, diff ≤20 band) | 31 | 10 integrated (+1 staged, blocked by a TU caller) | 32% | 8.73M workers + orchestrator (not separable) | ≈0.9M (workers) | 100 scored runs, ≈6 min of runs; R212's permuter drafts as the starting point |
+| This swarm, R216 (4 workers, first-run near misses + 21–60) | 22 | 4 | 18% | 5.52M workers | ≈1.4M (workers) | Cost per match rises as the easy targets go, as expected; still well under the supervisor path |
 | Supervisor visits (`match_supervisor.py`, Claude, since 2026-11-18) | 260 | 8 | 3% | 27.8M | ≈3.5M | Bash-less MCP workers, mixed bands, recorded in `attempts` (kind=visit) |
 | Gemini/Antigravity swarm (2026-11-16/17, 7 matchers + integrator) | — | ≈318 | — | not recorded | — | Easier queue (1,638 left, many low-diff targets); yield over two days |
 
@@ -80,12 +80,12 @@ targets; parked 207) will hit less often, so expect the per-match cost to rise.
 | Date | Band | Workers | Targets | Scored runs | Matches | Worker tokens (cache r/w, out) | 5-hour window | Game INCLUDE_ASM |
 |---|---|---|---|---|---|---|---|---|
 | 2026-11-21 (blocked attempt) | ≤20 | 6 × general-purpose | 32 | 0 | 0 | ≈0.44M context, 0 work | 6 → 17% | 1,302 |
-| 2026-11-21 wave 1 | ≤20 | 6 × swarm-matcher | 31 | 100 | 10 | 8.25M / 0.37M, 0.11M | 29 → 52% (shared) | 1,299 → 1,289 |
-| 2026-11-21 wave 2a (R216) | 11 wave-1 near misses + 11 from 21–60 | 4 × swarm-matcher | 22 | ≈80 | 4 (2 near miss, 2 band) | 5.18M / 0.25M, 0.09M | 57 → 72% (shared) | 1,289 → 1,285 |
+| 2026-11-21 first run (no ticket) | ≤20 | 6 × swarm-matcher | 31 | 100 | 10 | 8.25M / 0.37M, 0.11M | 29 → 52% (shared) | 1,299 → 1,289 |
+| 2026-11-21 R216 | 11 first-run near misses + 11 from 21–60 | 4 × swarm-matcher | 22 | ≈80 | 4 (2 near miss, 2 band) | 5.18M / 0.25M, 0.09M | 57 → 72% (shared) | 1,289 → 1,285 |
 
-Wave 2a notes: the 2nd pass on near misses that wave 1 left at a0-vs-a2/a3 register choices moved none of them
-(pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01); skip those without a new hypothesis. The band
-worker that matched nothing still cut pet1e/mv05_01 24 → 4, sp_gauge_up 21 → 6 and block_nage_ck 24 → 6, so
-those become the next wave's easy targets. Patterns that closed diffs: case-label order (`tk_eff_mv7`), an
+R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
+(pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
+pet1e/mv05_01 24 → 4, sp_gauge_up 21 → 6 and block_nage_ck 24 → 6. Follow-up work is in the matching backlog, not
+here. Patterns that closed diffs: case-label order (`tk_eff_mv7`), an
 early-exit `if (a || b || c) return 0;` for branch layout (`auto_atck_set`), u8 temp masking (`pl1d_sp85`), comparison
 direction for c.le/c.lt and operand order.
