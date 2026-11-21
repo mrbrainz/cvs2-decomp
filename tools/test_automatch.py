@@ -698,6 +698,35 @@ class SpliceParity(unittest.TestCase):
         self.assertEqual(out.count('extern Fad fad_tbl[];'), 1)
         self.assertIn('void user(void)', out)
 
+    def test_r203_tu_data_declaration_of_fn_becomes_prototype(self):
+        source = ('#include "common.h"\nextern u8 bat_main[];\n'
+                  'void set(void **p) {\n    *p = (void *)bat_main;\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", bat_main);\n')
+        out = self.splice(source, 'bat_main', '#include "common.h"\nvoid bat_main(void *arg0) {\n}\n')
+        self.assertNotIn('extern u8 bat_main[];', out)
+        self.assertLess(out.index('void bat_main(void *arg0);'), out.index('void set('))
+        self.assertIn('void bat_main(void *arg0) {\n}', out)
+
+    def test_r203_identical_typedef_dropped_and_hoisted(self):
+        source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", t04);\n'
+                  'typedef struct { f32 x, y, z; } V3f;\nvoid user(V3f *v) {\n}\n')
+        draft = ('#include "common.h"\ntypedef struct {\n    f32 x, y, z;\n} V3f;\n'
+                 'void t04(V3f *v) {\n    v->x = 0.0f;\n}\n')
+        out = self.splice(source, 't04', draft)
+        self.assertEqual(out.count('V3f;'), 1)
+        self.assertLess(out.index('} V3f;'), out.index('void t04(V3f *v) {'))
+        self.assertIn('void user(V3f *v)', out)
+
+    def test_r203_different_typedef_renamed_in_draft(self):
+        source = ('#include "common.h"\ntypedef struct { s16 money; } GrooveWork;\nextern GrooveWork gw;\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", ed00);\n')
+        draft = ('#include "common.h"\ntypedef struct { s16 money; s8 gauge; } GrooveWork;\n'
+                 'void ed00(GrooveWork *w) {\n    w->gauge = 0;\n}\n')
+        out = self.splice(source, 'ed00', draft)
+        self.assertIn('} GrooveWork;\nextern GrooveWork gw;', out)
+        self.assertIn('} GrooveWork_ed00;', out)
+        self.assertIn('void ed00(GrooveWork_ed00 *w) {', out)
+
     def test_callers_do_not_carry_their_own_splice(self):
         import re
         from pathlib import Path
