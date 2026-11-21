@@ -48,7 +48,101 @@ void cs_option_00(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", cs_option_01);
+s32 shot_ok_ck();
+void cs_snd_can();
+s32 shot_ng_ck_no_snd(void);
+u16 op_swdata(void);
+void cs_snd_cur();
+void cs_snd_can();
+void option_set_common();
+s32 op_change_ck();
+M2C_UNK op_menu_set00();
+void cs_option_01(void);
+void cs_option_01(void) {
+    u16 temp_s0;
+
+    switch (Sys->unk_000[4]) {
+    case 0:
+        Sys->unk_000[4] += 1;
+        M2C_FIELD(Sys, s16 *, 0x16) = 0;
+        cs_option_init_sub();
+        load(0x29);
+        load(7);
+        break;
+    case 1:
+        if (LoadBusyCheck() == 0) {
+            Sys->unk_000[4] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x14;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            option_set_common();
+            op_menu_set00();
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+        }
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] += 1;
+        }
+        break;
+    case 3:
+        if (shot_ok_ck() != 0) {
+            if (Sys->unk_000[5] == 7) {
+                if (op_change_ck() != 0) {
+                    AutoSaveInit();
+                    Sys->unk_000[3] = 3;
+                } else {
+                    M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+                    Sys->unk_000[3] = 4;
+                }
+            } else {
+                Sys->unk_000[4] += 1;
+            }
+        } else if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+            if (shot_ng_ck_no_snd() != 0) {
+                if (Sys->unk_000[5] != 7) {
+                    M2C_FIELD(Sys, s16 *, 8) = 8;
+                    Sys->unk_000[5] = 7;
+                    cs_snd_can(0);
+                }
+            } else {
+                temp_s0 = op_swdata();
+                if (temp_s0 & 3) {
+                    M2C_FIELD(Sys, s16 *, 8) = 8;
+                    cs_snd_cur(0);
+                    if (temp_s0 & 1) {
+                        Sys->unk_000[5] -= 1;
+                        if ((Sys->unk_000[5] == 6) && (CS_Option_Work.v_s8[0x4E] == 0)) {
+                            Sys->unk_000[5] -= 1;
+                        }
+                    }
+                    if (temp_s0 & 2) {
+                        Sys->unk_000[5] += 1;
+                        if ((Sys->unk_000[5] == 6) && (CS_Option_Work.v_s8[0x4E] == 0)) {
+                            Sys->unk_000[5] += 1;
+                        }
+                    }
+                    Sys->unk_000[5] = (Sys->unk_000[5] + 8) % 8;
+                }
+            }
+        } else {
+            M2C_FIELD(Sys, s16 *, 8) -= 1;
+        }
+        break;
+    case 4:
+        Sys->unk_000[4] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x15;
+        screen_fade_set(-1, 0x14, 1);
+        break;
+    case 5:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[3] = 2;
+            Sys->unk_000[6] = 0;
+        }
+        break;
+    }
+}
 
 extern void (*cs_option_02_jp__110[])();
 void cs_option_02();
@@ -116,7 +210,6 @@ void cs_option_05(void) {
 
 s32 joy_ok_ck_each(M2C_UNK);
 void cs_snd_ok();
-s32 shot_ok_ck();
 s32 shot_ok_ck(void) {
     s32 var_s0;
     s32 var_v0;
@@ -159,7 +252,6 @@ s32 shot_ok_ck_no_snd(void) {
 }
 
 s32 joy_cancel_ck_each(M2C_UNK);
-void cs_snd_can();
 s32 shot_ng_ck();
 s32 shot_ng_ck(void) {
     s32 var_s0;
@@ -181,7 +273,6 @@ s32 shot_ng_ck(void) {
     return var_v0;
 }
 
-s32 shot_ng_ck_no_snd(void);
 s32 shot_ng_ck_no_snd(void) {
     s32 var_s0 = 0;
 
@@ -197,7 +288,6 @@ s32 shot_ng_ck_no_snd(void) {
 }
 
 extern s16 Psw[];
-u16 op_swdata(void);
 u16 op_swdata(void) {
     u16 ret;
     s8 f = Sys->unk_000[0x2D];
@@ -212,7 +302,6 @@ u16 op_swdata(void) {
 }
 
 M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, M2C_UNK);
-void cs_snd_cur();
 void cs_snd_cur(s32 arg0) {
     if (arg0 != 0) {
         CpSnd_cm_sd_Req(0x95, 8);
@@ -267,7 +356,6 @@ void cs_snd_ok2(s32 arg0) {
 }
 
 M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, M2C_UNK);
-void cs_snd_can();
 void cs_snd_can(s32 arg0) {
     if (arg0 != 0) {
         CpSnd_cm_sd_Req(0x98, 8);
@@ -354,7 +442,6 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_008);
 
 M2C_UNK option_set_common_sub();
 M2C_UNK sel_item00_set();
-void option_set_common();
 void option_set_common(void) {
     option_set_common_sub();
     sel_item00_set();
