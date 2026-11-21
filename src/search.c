@@ -11,7 +11,7 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-M2C_UNK Input_UserId(M2C_UNK);
+static void Input_UserId(s32 arg0);
 void message_move_00();
 
 extern s8 routine_2;
@@ -103,11 +103,69 @@ static void tk_eff_mv9(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv7_0032BDA0);
 
-INCLUDE_ASM("asm/nonmatchings/search", Input_UserId);
-
 s8 Check_InputLever_0032DF60(M2C_UNK);
 s32 Task_bar_ck(s8);
 s32 tk_sw_OK_ck();
+extern s32 timer_0;
+static void Input_UserId(s32 arg0)
+{
+  int new_var;
+  switch (routine_2)
+  {
+    case 0:
+      if (Task_bar_ck(routine_2) == 0)
+    {
+      if (tk_sw_OK_ck() != 0)
+      {
+        routine_2 += 1;
+        signal = 1;
+        timer_0 = 0x10;
+        Sound_Heart_SYSTEM(0, 0x92);
+        break;
+      }
+      if (tk_sw_CANCEL_ck() != 0)
+      {
+        routine_1 = 3;
+        Sound_Heart_SYSTEM(0, 0x93);
+        break;
+      }
+      routine_1 = Check_InputLever_0032DF60(arg0);
+      break;
+    }
+      break;
+
+    case 1:
+      timer_0 -= 1;
+      if (timer_0 < 0)
+    {
+      routine_2 += 1;
+      signal = 0;
+      kb_input_init(0, 0, &SEARCH_ID, 6, 6);
+      break;
+    }
+      break;
+
+    default:
+      if (kb_input_sub(routine_2) != 0)
+    {
+      new_var = 0;
+      routine_2 = 0;
+      if ((SEARCH_ID != 0) && (strlen(&SEARCH_ID) == 6))
+      {
+        id_ok = 1;
+      }
+      else
+      {
+        id_ok = 0;
+      }
+      Sound_Heart_SYSTEM(new_var, 0x92);
+    }
+      break;
+
+  }
+
+}
+
 extern void (*dm0d_04_tbl__564[])();
 extern void (*message_move_tbl__720[])();
 extern u8 USER_COMMENT[];
