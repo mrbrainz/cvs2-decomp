@@ -567,7 +567,40 @@ static void mc_card_move_0004_sub(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0004);
+void mc_card_move_0004(PLW *arg0);
+void mc_card_move_0004(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
+        arg0->unk_005 = 0;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
+                arg0->unk_004 += 1;
+                arg0->timer = 6;
+                arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
+            } else {
+                mc_card_move_0004_sub(arg0);
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                mc_card_move_0004_sub(arg0);
+            }
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0005);
 
