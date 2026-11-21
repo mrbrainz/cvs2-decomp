@@ -55,7 +55,7 @@ static void hr_scr(void) {
 }
 
 M2C_UNK hr_put_groove(M2C_UNK, s32, s32);
-void hr_put_name(s32, s32, s32);
+static void hr_put_name(s32 arg0, s32 arg1, s32 arg2);
 static M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2);
 M2C_UNK hr_put_gp00(M2C_UNK, s32, s32);
 M2C_UNK hr_put_plname00(M2C_UNK, s32, s32);
@@ -159,7 +159,20 @@ static M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2) {
     GTrPrint((s16) (arg0 - 0x10), (s16) arg1, 8, buf);
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_name);
+extern char anon_147_003CC9A8[];
+extern char *score_name_conv_tbl[];
+static void hr_put_name(s32 arg0, s32 arg1, s32 arg2) {
+    s8 *p;
+    s32 i;
+    s32 y = arg1;
+    s32 x = arg0;
+
+    p = RankingWork.v_s8 + *(s16 *)((u8 *)Sys + 0x16) * 0x160;
+    p += arg2 << 5;
+    for (i = 0; i < 3; i++, x += 0x20) {
+        GTrPrint(x, y, 0xE, anon_147_003CC9A8, score_name_conv_tbl[p[i + 8]]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_groove);
 
