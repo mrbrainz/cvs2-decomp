@@ -42,7 +42,7 @@ void load_arc_sprite();
 extern s32 AR_scissor_flag;
 M2C_UNK load_tex_dc09(void *);
 M2C_UNK load_tex_dm00(void *);
-M2C_UNK load_tex_dm01(void *);
+static void load_tex_dm01(void *arg0);
 M2C_UNK load_tex_dm02(void *);
 M2C_UNK load_tex_dm03(void *);
 M2C_UNK load_tex_dm04(void *);
@@ -288,7 +288,38 @@ static void load_tex_effect(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm00);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm01);
+static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
+static void load_selface_set(s32 arg0, s32 arg1);
+extern s8 dm01_tex_conv[6];
+static void load_tex_dm01(void *arg0) {
+    s32 i;
+    s32 base;
+    char *pw;
+    s32 a1;
+    s32 off;
+
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
+    base = RAM_FREE_WORK_START;
+    pw = (char *)&player_work[0];
+    for (i = 0; i < 3; i++) {
+        off = M2C_FIELD((base + (dm01_tex_conv[i] * 0x10)), s32 *, 8);
+        a1 = *(s8 *)(pw + i + 0x51C) + *(s8 *)(pw + 0x53D) * 0x30;
+        if (a1 < 0) {
+            a1 = 0;
+        }
+        load_selface_set(RAM_FREE_WORK_START + off, a1);
+    }
+    pw = (char *)&player_work[1];
+    for (i = 0; i < 3; i++) {
+        off = M2C_FIELD((base + (dm01_tex_conv[i + 3] * 0x10)), s32 *, 8);
+        a1 = *(s8 *)(pw + i + 0x51C) + *(s8 *)(pw + 0x53D) * 0x30;
+        if (a1 < 0) {
+            a1 = 0;
+        }
+        load_selface_set(RAM_FREE_WORK_START + off, a1);
+    }
+    load_nml_texture(0x890, arg0, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm02);
 
@@ -324,7 +355,6 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm20);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm29);
 
-static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
 static M2C_UNK load_plface_set();
 extern s8 dm30_tex_conv[8];
 static void load_tex_dm30(void *arg0) {
@@ -421,7 +451,6 @@ static void load_modface_set(s32 arg0, s32 arg1) {
     Meltw((s32)temp_v1 + temp_v1[arg1], arg0);
 }
 
-static void load_selface_set(s32 arg0, s32 arg1);
 static void load_selface_set(s32 arg0, s32 arg1) {
     s32 temp_v1;
 

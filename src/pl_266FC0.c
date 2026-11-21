@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void pl_init(PLW *wk);
 void pl_move_00267DC0(PLW *wk);
 void sp_gauge_up_set(s32 arg0);
 void pl_dm_init1(PLW *wk);
@@ -201,7 +202,84 @@ void pl_main(PLW *wk) {
     pl_move_00267DC0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_init);
+extern u8 pl_init_pos_tbl[];
+extern u8 pl_action_flag[2];
+extern s8 gp_guard_timer[2];
+M2C_UNK oni_tbl_set();
+extern s8 gp_hp_max[2];
+extern s16 gp_hp_max_timer[2];
+extern s8 gp_hp_min[2];
+extern s16 gp_hp_min_timer[2];
+extern s16 gp_jmark_timer[2];
+extern s8 gp_penalty[2];
+extern s16 gp_penalty_timer[2];
+void pl_init(PLW *wk) {
+    struct vec3 { f32 v[3]; };
+    s16 temp_v0_2;
+    s16 temp_v0_3;
+    s32 var_v1;
+    s8 temp_v1;
+
+    land_pos_set(wk);
+    pl_to_clr(wk);
+    wk->unk_000 = 1;
+    wk->unk_004 += 1;
+    wk->unk_005 = 7;
+    wk->unk_006 = 0;
+    wk->step = 0;
+    pl_type_set(wk);
+    oni_tbl_set();
+    *(struct vec3 *)((u8 *)wk + 0x3C) = *(struct vec3 *)(pl_init_pos_tbl + wk->unk_548 * 0xC);
+    wk->ground_y = wk->pos_y;
+    pl_action_flag[wk->unk_548] = 0;
+    gp_guard_timer[wk->unk_548] = 0;
+    gp_penalty[wk->unk_548] = 0;
+    gp_hp_max[wk->unk_548] = 0;
+    gp_hp_min[wk->unk_548] = 0;
+    gp_jmark_timer[wk->unk_548] = M2C_FIELD(Sys, s16 *, 0x10C);
+    gp_penalty_timer[wk->unk_548] = M2C_FIELD(Sys, s16 *, 0x10C);
+    gp_hp_max_timer[wk->unk_548] = M2C_FIELD(Sys, s16 *, 0x10C);
+    gp_hp_min_timer[wk->unk_548] = M2C_FIELD(Sys, s16 *, 0x10C);
+    wk->unk_19A = 0;
+    wk->unk_184 = 0;
+    wk->unk_17C[4] = 0;
+    if (Sys->unk_03B[0xD6] == wk->unk_548) {
+        wk->unk_144 = M2C_FIELD(wk, s16 *, 0x536);
+        wk->unk_146 = M2C_FIELD(wk, s16 *, 0x536);
+    } else {
+        wk->unk_144 = wk->unk_148;
+        wk->unk_146 = wk->unk_148;
+    }
+    if (Sys->unk_03B[0x13] == 1) {
+        wk->unk_144 = wk->unk_148;
+        wk->unk_146 = wk->unk_148;
+    }
+    if (Sys->unk_03B[0xB] == 1) {
+        if (wk->unk_54B[0] & 0x10) {
+            wk->unk_144 = M2C_FIELD(wk, s16 *, 0x536);
+            wk->unk_146 = M2C_FIELD(wk, s16 *, 0x536);
+        } else {
+            wk->unk_144 = wk->unk_148;
+            wk->unk_146 = wk->unk_148;
+        }
+    }
+    temp_v1 = Sys->unk_03B[0xB];
+    if (((temp_v1 == 2) || (temp_v1 == 7)) && ((Sys->unk_03B[0xD6] != wk->unk_548) || (Sys->unk_126[4] != 0))) {
+        temp_v0_2 = wk->unk_148;
+        var_v1 = temp_v0_2 >> 3;
+        if (temp_v0_2 < 0) {
+            var_v1 = (s32) (temp_v0_2 + 7) >> 3;
+        }
+        temp_v0_3 = var_v1 * M2C_FIELD(wk->unk_548 + (u32) Sys, s8 *, 0x160);
+        wk->unk_144 = temp_v0_3;
+        wk->unk_146 = temp_v0_3;
+        M2C_FIELD(wk, s16 *, 0x518) = (s16) wk->unk_144;
+    }
+    pl_char_set(wk, 0, 0);
+    if (Sys->unk_13C[1] != 0) {
+        pl_to_normal(wk);
+    }
+}
 
 void gc_init(PLW *wk);
 void gc_init(PLW *wk) {

@@ -639,7 +639,29 @@ INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0010);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0011);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0012);
+typedef struct { f32 x, y, z; } MCPos3;
+extern MCPos3 op_p3_tbl[];
+void mc_card_move_0012(PLW *arg0);
+void mc_card_move_0012(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->disp_flags |= 0x410;
+        *(MCColor *)&arg0->alpha = op_argb_tbl[1];
+        *(MCPos3 *)&arg0->unk_048 = op_p3_tbl[1];
+        arg0->unk_048 = M2C_FIELD(Sys, s16 *, 0xA) / 100.0f;
+        break;
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->unk_048 = M2C_FIELD(Sys, s16 *, 0xA) / 100.0f;
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0013);
 
@@ -779,7 +801,38 @@ s32 auto_save05(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save06);
+s32 bupSaveData(s32);
+s32 auto_save06(void);
+s32 auto_save06(void) {
+    extern s32 msg_no;
+
+    auto_mes_disp(0);
+    switch (bupSaveData(Sys->unk_03B[0xF])) {
+    case -1:
+        break;
+    case 0:
+        Sys->unk_000[6] = 0xB;
+        M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+        break;
+    case -255:
+        msg_no = 7;
+        Sys->unk_000[6] = 8;
+        break;
+    case -253:
+        msg_no = 9;
+        Sys->unk_000[6] = 8;
+        break;
+    case -191:
+        msg_no = 6;
+        Sys->unk_000[6] = 8;
+        break;
+    default:
+        msg_no = (Sys->unk_03B[0xF] < 2) ? 4 : 10;
+        Sys->unk_000[6] = 8;
+        break;
+    }
+    return 1;
+}
 
 s32 auto_save07(void) {
     return 1;
