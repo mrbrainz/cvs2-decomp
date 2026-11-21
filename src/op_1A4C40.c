@@ -529,7 +529,36 @@ void op_model_006(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_007);
+void op_model_007(PLW *arg0);
+void op_model_007(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->unk_020 = Sys->unk_000[5];
+        arg0->unk_034 = Sys->unk_000[5] * -0x7A;
+        /* fallthrough */
+    case 1:
+        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != Sys->unk_000[5])) {
+            arg0->unk_004 += 1;
+            arg0->timer = 6;
+            arg0->unk_020 = Sys->unk_000[5];
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_034 = Sys->unk_000[5] * -0x7A;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_008);
 
