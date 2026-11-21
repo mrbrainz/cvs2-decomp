@@ -229,6 +229,29 @@ class RedraftTests(unittest.TestCase):
         self.assertLess(got.index('struct stage_v3 {'), got.index('typedef V3f Vec;'))
         self.assertIn('enum { A, B };', got)
 
+    def test_r207_declare_undefined(self):
+        text = ('void f(s32 arg0) {\n    f32 sp98;\n    s32 sp80;\n    s32 temp_v1;\n\n'
+                '    sp98 = sp118;\n    temp_v1 = (arg0 * 4) + sp;\n    var_s0 = saved_reg_s0;\n}\n')
+        out = R.declare_undefined(text, 'f', ['sp118', 'sp', 'saved_reg_s0', 'var_s0', 'flRoundOff'])
+        self.assertIn('    f32 sp118;\n', out)                       # typed like sp98
+        self.assertIn('temp_v1 = (arg0 * 4) + ((u8 *)&sp80 - 0x80);', out)
+        self.assertIn('    s32 saved_reg_s0;\n', out)
+        self.assertIn('    s32 var_s0;\n', out)
+        self.assertNotIn('flRoundOff;', out)                         # not an m2c name: left for other rules
+        self.assertIsNone(R.declare_undefined(out, 'f', ['sp118']))
+
+    def test_r207_foreign_case_label(self):
+        text = ('void f(s32 a, s32 b) {\n    switch (a) {                  /* switch 1; irregular */\n'
+                '    case 0:                       /* switch 1 */\n        b = 1;\n'
+                '        switch (b) {              /* switch 2 */\n        case 3:                   /* switch 2 */\n'
+                '            break;\n        case 0x3:                 /* switch 1 */\n            g();\n'
+                '        }\n    }\n}\n')
+        out = R.foreign_cases(text)
+        self.assertIn('/* switch 1; irregular */\n    case 0x3: goto sw1_case_0x3;\n', out)
+        self.assertIn('\nsw1_case_0x3:\n            g();', out)
+        self.assertIn('case 3:                   /* switch 2 */', out)
+        self.assertIsNone(R.foreign_cases(out))
+
     def test_redraft_replaces_only_verified_failing_drafts(self):
         self.assertTrue(R.verified_failing({'status': 'manual', 'error': 'x', 'kind': 'redeclared'}))
         self.assertFalse(R.verified_failing({'status': 'already-compiles'}))

@@ -286,6 +286,20 @@ class PrototypeCollection(unittest.TestCase):
                 'values': 'extern s32 values[2];', 'flag': 'extern s8 flag;',
             })
 
+    def test_r207_div_zero_check_pragma(self):
+        code = 'void f(s32 a, s32 b) {\n    s32 x;\n\n    if (b == 0) {\n        M2C_BREAK(0);\n    }\n    x = a / b;\n}\n'
+        out = am.div_zero_check(code, '  break      0, 7\n')
+        self.assertNotIn('M2C_BREAK', out)
+        self.assertIn('void f(s32 a, s32 b) {\n#pragma divbyzerocheck on\n', out)
+        self.assertTrue(out.rstrip().endswith('}\n#pragma divbyzerocheck off'))
+        self.assertEqual(am.div_zero_check(code, 'no trap'), code)  # only for the trap the asm really has
+
+    def test_r207_jtbl_left_in_argument_becomes_uninit(self):
+        code = '#include "common.h"\nvoid f(void) {\n    restore((s32) &jtbl_anon_110, &Sys->unk_000[6], Sys);\n}\n'
+        out = am.fixup(code, '')
+        self.assertIn('    s32 uninit_jtbl;\n', out)
+        self.assertIn('restore(uninit_jtbl, &Sys->unk_000[6], Sys);', out)
+
     def test_r206_split_f64_pairs(self):
         p = '    /* ABD40 001ABCC0 080081C4 */  '
         lines = [p + 'lwc1       $f1, 0x8($a0)', p + 'lwc1       $f0, 0xC($a0)',   # pair: split
