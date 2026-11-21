@@ -3,10 +3,12 @@
 #include "m2c.h"
 
 M2C_UNK ef_zanzo_set(s32, M2C_UNK);
-M2C_UNK pl_spcom_ef2();
+void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2);
 void pl_spcom_ef();
 void pl_spcom_ef(s32 arg0) {
-    pl_spcom_ef2();
+    s32 a1;
+    s32 a2;
+    pl_spcom_ef2((PLW *)arg0, a1, a2);
     ef_zanzo_set(arg0, 0);
 }
 
