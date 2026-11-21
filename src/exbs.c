@@ -404,7 +404,173 @@ void exbs_g_ending(void) {
     GameTransSet((s32 *) draw_dm23);
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_r_ending);
+static void exbs_set11(void);
+static void exbs_set14(void);
+M2C_UNK exbs_set10();
+M2C_UNK exbs_set12();
+M2C_UNK exbs_set13();
+void exbs_r_ending(M2C_UNK arg3);
+void exbs_r_ending(M2C_UNK arg3) {
+    s32 uninit_jtbl;
+    s32 uninit_a3;
+    s32 temp_v0;
+    s8 *temp_a1;
+    s8 temp_v1;
+
+    temp_v0 = Start_demo_cut();
+    if (temp_v0 != 0) {
+        ending_cut_sub();
+    }
+    temp_v1 = Sys->unk_000[4];
+    temp_a1 = &Sys->unk_000[4];
+    switch (temp_v1) {
+    case 0:
+        *temp_a1 = 3;
+        Sys->unk_000[5] = 0;
+        M2C_FIELD(Sys, s16 *, 8) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        exbs_set10();
+        CpSnd_sl_vo_Req(0, 8, 0);
+        CpSnd_stream_play(0x23);
+        screen_fade_set(-0x10000, 0xA, 0);
+        break;
+    case 1:
+        *temp_a1 = 2;
+        M2C_FIELD(Sys, s16 *, 8) = 0x1F;
+        screen_fade_set(-1, 0x1E, 1);
+        sdStreamFadeOutN(0x1E);
+        sdAllSoundOffN();
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[3] += 1;
+            to_staff_init();
+        }
+        break;
+    case 3:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) + 1);
+        if (M2C_FIELD(Sys, s16 *, 8) >= 0x1E0) {
+            Sys->unk_000[4] = 4;
+            M2C_FIELD(Sys, s16 *, 8) = 0x258;
+            exbs_set11();
+            ending_camera_shake_set(3);
+            CpSnd_sl_vo_Req(2, 8, 0);
+        }
+        if (M2C_FIELD(Sys, s16 *, 8) >= 0xF0) {
+            ending_mes_sub(0x20, 3, /* s64+0x0 */ 5);
+        } else {
+            ending_mes_sub(0x1F, 3, /* s64+0x0 */ 5);
+        }
+        break;
+    case 4:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+            screen_fade_set(-0x10000, M2C_FIELD(Sys, s16 *, 8), 1);
+        }
+        M2C_FIELD(Sys, s16 *, 0x10) = 2;
+        break;
+    case 5:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+            exbs_set12();
+            screen_fade_set(-0x10000, M2C_FIELD(Sys, s16 *, 8), 0);
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+            CpSnd_sl_vo_Req(4, 8, 0);
+        } else {
+            M2C_FIELD(Sys, s16 *, 0x10) = 2;
+        }
+        break;
+    case 6:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 7;
+            M2C_FIELD(Sys, s16 *, 8) = 0xA0;
+        }
+        break;
+    case 7:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 1;
+        }
+        if (M2C_FIELD(Sys, s16 *, 8) == 0x46) {
+            screen_fade_set(-0x10000, 0x1E, 1);
+        }
+        ending_mes_sub(0x24, 5, /* s64+0x0 */ 1);
+        break;
+    case 8:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 9;
+            M2C_FIELD(Sys, s16 *, 8) = 0x1E;
+            exbs_set13();
+            CpSnd_sl_vo_Req(5, 8, 0);
+            screen_fade_set(-0x10000, M2C_FIELD(Sys, s16 *, 8), 0);
+        }
+        break;
+    case 9:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 0xA;
+            M2C_FIELD(Sys, s16 *, 8) = 0x168;
+        }
+        ending_mes_sub(-1, 2, /* s64+0x0 */ 0);
+        break;
+    case 10:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 0xB;
+            M2C_FIELD(Sys, s16 *, 8) = 0x168;
+            exbs_set14();
+        }
+        ending_mes_sub(-1, 2, /* s64+0x0 */ 0);
+        break;
+    case 11:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 0xC;
+            M2C_FIELD(Sys, s16 *, 8) = 0x5A;
+        }
+        ending_mes_sub(0x25, 5, /* s64+0x0 */ 0);
+        break;
+    case 12:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 0xD;
+            M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
+        }
+        ending_mes_sub(0x25, 5, /* s64+0x0 */ 0);
+        break;
+    case 13:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 0xE;
+            ending_sl_vo_init(0, 5, 0x78);
+            sdStreamFadeOutN(0x3C);
+        }
+        ending_mes_sub(0x25, 5, /* s64+0x0 */ 0);
+        break;
+    case 14:
+        Sys->unk_000[5] = 1;
+        if (second_ending() != 0) {
+            Sys->unk_000[3] += 1;
+            to_staff_init();
+        }
+        break;
+    }
+    ending_camera_shake();
+    ending_sl_vo_move();
+    Work_move(5);
+    Work_move(3);
+    Work_move(6);
+    GameTransSet((s32 *) draw_dm23);
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", second_ending);
 
@@ -1042,7 +1208,6 @@ INCLUDE_ASM("asm/nonmatchings/exbs", bs2_set00);
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set10);
 
 extern s32 exbs_set11_tbl;
-static void exbs_set11(void);
 static void exbs_set11(void) {
     ending_set_sub(&exbs_set11_tbl, 1);
 }
@@ -1055,7 +1220,6 @@ typedef struct { f32 x, y, z; } Vec3;
 extern u8 end_ang_tbl[];
 extern u8 end_pos_tbl[];
 extern u8 end_scl_tbl[];
-static void exbs_set14(void);
 static void exbs_set14(void) {
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
