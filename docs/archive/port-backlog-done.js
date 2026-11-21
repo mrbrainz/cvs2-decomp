@@ -686,6 +686,27 @@
   "note": "2026-11-21 c92c26f0: flip-760 RAM established 24 root pointers and 21 material texture-record ordinals; native routing and fail-closed checks applied. Four fixture passes gave resource hash 4dcd036a26019342 and state hash 2dd80f7ed898102d. RGB diff 286427/286720 (P75 baseline 285179); visual parity remains P81. See docs/title-model-p78.md."
  },
  {
+  "id": "P79",
+  "order": 10.8,
+  "phase": "Q5",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P75"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/recomp/README.md P75",
+   "port/tools/title_slice.c",
+   "src/demo.c demo_wait00/01"
+  ],
+  "title": "Native title fade and copyright layers",
+  "description": "Replace the title slice's fade and copyright counters with the reached game-driven composition, including the transition from the previous displayed scene.",
+  "done_when": "The native 60-flip capture renders the fade and legal text at their reference positions and times; aligned flip 702 and 760 lower-region differences are remeasured, with remaining boundaries logged.",
+  "origin": "2026-11-21 P75 same-state comparison",
+  "note": "2026-11-21 9bd542c8: ScreenWork fade, carried prior ranking frame, AFS02 entry-0 system font, three legal lines and blinking insert text now render. Two 60-flip invocations passed with resource hash 77c7abe3af703c97 and state hash fde9d65dc1e5c77c. Flip 702 lower RGB diff is 0/71680 because the frame is seeded from its reference fixture; flip 760 lower diff is 67491/71680 versus P78's 71680. See docs/title-fade-p79.md."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
