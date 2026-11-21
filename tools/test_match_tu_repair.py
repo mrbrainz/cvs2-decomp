@@ -259,7 +259,7 @@ class RedraftTests(unittest.TestCase):
                 '        switch (b) {              /* switch 2 */\n        case 0:                   /* switch 2 */\n'
                 '            break;\n        }\n    }\n}\n')
         out = R.foreign_cases(text)
-        self.assertIn('\nsw2_case_default:\n        g();', out)
+        self.assertIn('\nsw2_case_default: ;\n        g();', out)
         self.assertIn('/* switch 2 */\n        default: goto sw2_case_default;\n', out)
 
     def test_r209_tu_struct_from_block_scope(self):
@@ -268,7 +268,7 @@ class RedraftTests(unittest.TestCase):
         out = mw(3, '    v->y = 0;', "illegal use of incomplete struct/union/class 'struct ge_vec4'")
         new, rules, _ = R.repair_round(text, 'tu', 'f', out, src, set())
         self.assertIn('tu-struct', rules)
-        self.assertIn('struct ge_vec4 { f32 x,y,z,w; };\nvoid f(', new)
+        self.assertIn('struct ge_vec4_f { f32 x,y,z,w; };\nvoid f(struct ge_vec4_f *v) {', new)
 
     def test_r209_default_labels_after_the_switches(self):
         text = ('void f(s32 a) {\n    switch (a) {                  /* switch 1 */\n'
@@ -276,7 +276,7 @@ class RedraftTests(unittest.TestCase):
                 'default:                          /* switch 1 */\n    g();\n}\n')
         out = R.foreign_cases(text)
         self.assertIn('/* switch 1 */\n    default: goto sw1_case_default;\n', out)
-        self.assertIn('\nsw1_case_default:\n    g();', out)
+        self.assertIn('\nsw1_case_default: ;\n    g();', out)
 
     def test_r208_forward_declares_later_tu_function(self):
         src = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", f);\n'
@@ -295,7 +295,7 @@ class RedraftTests(unittest.TestCase):
                 '        }\n    }\n}\n')
         out = R.foreign_cases(text)
         self.assertIn('/* switch 1; irregular */\n    case 0x3: goto sw1_case_0x3;\n', out)
-        self.assertIn('\nsw1_case_0x3:\n            g();', out)
+        self.assertIn('\nsw1_case_0x3: ;\n            g();', out)
         self.assertIn('case 3:                   /* switch 2 */', out)
         self.assertIsNone(R.foreign_cases(out))
 

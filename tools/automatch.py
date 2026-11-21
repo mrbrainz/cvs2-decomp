@@ -1517,7 +1517,8 @@ def _apply_one(s, tu, fn):
     for blk in re.findall(r"^(?:typedef\s+)?(?:struct|union|enum)\b[^;{}]*\{[^{}]*\}[^;{}]*;[ \t]*$", head, re.M):
         head = head.replace(blk, "", 1)
         tag = re.match(r"(?:typedef\s+)?(?:struct|union|enum)\s+(\w+)", blk)
-        if not (tag and re.search(rf"\b(?:struct|union|enum)\s+{tag.group(1)}\s*\{{", pre)):
+        # R209: only a file-scope definition counts (ge.c defines struct ge_vec4 inside a function)
+        if not (tag and re.search(rf"^(?:typedef\s+)?(?:struct|union|enum)\s+{tag.group(1)}\s*\{{", pre, re.M)):
             keep.append(blk)
     for l in head.splitlines():
         d = re.match(r"#define\s+(\w+)", l)
@@ -1532,7 +1533,8 @@ def _apply_one(s, tu, fn):
             continue
         n = name.group(1)
         # only declarations visible before the draft count; later uses/definitions don't
-        if re.search(rf"\b{n}\b\s*(\(|\[|;)", pre):
+        # R209: file-scope declarations only (ge.c declares op_argb_tbl inside a function)
+        if re.search(rf"^(?![ \t])[^\n]*\b{n}\b\s*(\(|\[|;)", pre, re.M):
             continue
         later = re.search(rf"^static\b[^\n;=]*\b{n}\s*\(", new, re.M)
         l = ("static " + l.replace("extern ", "")) if later and not l.startswith("static") else l
