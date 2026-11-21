@@ -503,7 +503,7 @@
      "try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c"
     ],
     "title": "Integrate swarm MATCH set04/pl_spcom_ef2 (TU caller calls it with no args)",
-    "description": "2026-11-21 swarm wave 1: the draft try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c is a standalone MATCH with signature (PLW *, s32, s32), but src/set04.c declares `M2C_UNK pl_spcom_ef2();` and the matched pl_spcom_ef calls it with no arguments, so integration fails (draft signature clashes). tucmp scores against the committed TU, so the caller change must land first in its own gated commit, e.g. `((void (*)())pl_spcom_ef2)();` with a prototyped declaration (pl_spcom_ef bytes must stay identical). A K&R definition is rejected by the stage gate parser.",
+    "description": "2026-11-21 first swarm run: the draft try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c is a standalone MATCH with signature (PLW *, s32, s32), but src/set04.c declares `M2C_UNK pl_spcom_ef2();` and the matched pl_spcom_ef calls it with no arguments, so integration fails (draft signature clashes). tucmp scores against the committed TU, so the caller change must land first in its own gated commit, e.g. `((void (*)())pl_spcom_ef2)();` with a prototyped declaration (pl_spcom_ef bytes must stay identical). A K&R definition is rejected by the stage gate parser.",
     "done_when": "pl_spcom_ef2 integrated via match_queue_integrate with ninja byte-identical; game INCLUDE_ASM in the note."
    },
    {
@@ -535,9 +535,9 @@
      "docs/matching-swarm.md",
      ".claude/agents/swarm-matcher.md"
     ],
-    "title": "Swarm wave 2b: the rest of the 21-60 band plus the near misses wave 2a created",
-    "description": "Run docs/matching-swarm.md in a fresh 5-hour window (wave 2a stopped at 72%). Start with targets wave 2a brought close (pet1e/mv05_01 4, pl_266FC0/sp_gauge_up 6, pl_266FC0/block_nage_ck 6, pet1e/mv00_01 16), then the next 21-60 band in claim order (`matching.py bands --max-diff 60`). Skip the register-allocation near misses that two waves did not move (pshl2d_01/08_int, pls26 type04/type07, pshl29 type00, skb_on_ck, esel_work_mov13_01: a0 vs a2/a3 choices) unless a new hypothesis exists.",
-    "done_when": "Wave run and integrated; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
+    "title": "Swarm run: the rest of the 21-60 band, starting with the near misses R216 left",
+    "description": "Run docs/matching-swarm.md in a fresh 5-hour window (R216 stopped at 72%). Start with targets R216 brought close (pet1e/mv05_01 4, pl_266FC0/sp_gauge_up 6, pl_266FC0/block_nage_ck 6, pet1e/mv00_01 16), then the next 21-60 band in claim order (`matching.py bands --max-diff 60`). Skip the register-allocation near misses that two runs did not move (pshl2d_01/08_int, pls26 type04/type07, pshl29 type00, skb_on_ck, esel_work_mov13_01: a0 vs a2/a3 choices) unless a new hypothesis exists.",
+    "done_when": "Run done and integrated; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
    }
   ],
   "completed_ids": [
