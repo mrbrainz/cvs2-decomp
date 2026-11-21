@@ -67,6 +67,63 @@ bool last_frame_valid = false;
 std::string title_entry_path;
 bool title_entry_captured = false;
 PS2Runtime::RecompiledFunction guest_demo_wait00 = nullptr;
+PS2Runtime::RecompiledFunction guest_draw_work_model_sub = nullptr;
+PS2Runtime::RecompiledFunction guest_flExecuteClay = nullptr;
+FILE *title_draw_trace = nullptr;
+uint64_t title_draw_flip = 759;
+uint32_t title_draw_work = 0;
+
+uint32_t title_trace_u32(const uint8_t *ram, uint32_t addr) {
+    if (addr > cvs2::recomp::ram_size - 4) throw std::runtime_error("title draw trace address outside RAM");
+    uint32_t value;
+    std::memcpy(&value, ram + addr, 4);
+    return value;
+}
+float title_trace_f32(const uint8_t *ram, uint32_t addr) {
+    const uint32_t bits = title_trace_u32(ram, addr);
+    float value;
+    std::memcpy(&value, &bits, 4);
+    return value;
+}
+void title_trace_matrix(const uint8_t *ram, uint32_t addr, const char *name) {
+    if (addr > cvs2::recomp::ram_size - 64) throw std::runtime_error("title draw matrix outside RAM");
+    std::fprintf(title_draw_trace, " %s=", name);
+    for (int i = 0; i < 16; ++i) {
+        float value;
+        std::memcpy(&value, ram + addr + i * 4, 4);
+        std::fprintf(title_draw_trace, "%s%.9g", i ? "," : "", value);
+    }
+}
+void title_trace_draw_work_model_sub(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
+    const uint32_t saved = title_draw_work;
+    title_draw_work = cvs2::recomp::word(*ctx, 4);
+    if (title_draw_trace && cvs2::recomp::flip_count() == title_draw_flip) {
+        const uint32_t w = title_draw_work;
+        std::fprintf(title_draw_trace, "WORK flip=%llu ptr=%08x root=%d flags=%08x pos=%.9g,%.9g,%.9g\n",
+                     static_cast<unsigned long long>(title_draw_flip), w,
+                     static_cast<int16_t>(title_trace_u32(ram, w + 0x88)), title_trace_u32(ram, w + 0x28),
+                     title_trace_f32(ram, w + 0x30),
+                     title_trace_f32(ram, w + 0x34),
+                     title_trace_f32(ram, w + 0x38));
+        std::fflush(title_draw_trace);
+    }
+    guest_draw_work_model_sub(ram, ctx, rt);
+    title_draw_work = saved;
+}
+void title_trace_flExecuteClay(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
+    if (title_draw_trace && cvs2::recomp::flip_count() == title_draw_flip) {
+        std::fprintf(title_draw_trace, "CLAY flip=%llu work=%08x handle=%08x state=%08x fade=%08x",
+                     static_cast<unsigned long long>(title_draw_flip), title_draw_work,
+                     cvs2::recomp::word(*ctx, 4), title_trace_u32(ram, 0x3F1F54),
+                     title_trace_u32(ram, 0x3F1F3C));
+        title_trace_matrix(ram, 0x4554B0, "world");
+        title_trace_matrix(ram, 0x4554B0 + 33 * 64, "view");
+        title_trace_matrix(ram, 0x4553F0, "viewproj");
+        std::fputc('\n', title_draw_trace);
+        std::fflush(title_draw_trace);
+    }
+    guest_flExecuteClay(ram, ctx, rt);
+}
 
 uint64_t hash_bytes(const uint8_t *data, size_t size) {
     uint64_t hash = 14695981039346656037ull;
@@ -590,6 +647,18 @@ int main(int argc, char **argv) {
             guest_demo_wait00 = rt.lookupFunction(0x002D64B0);
             if (!rt.replaceFunction(0x002D64B0, title_entry_demo_wait00))
                 throw std::runtime_error("demo_wait00 capture wrap rejected");
+        }
+        if (const char *path = std::getenv("CVS2_PROBE_TITLE_DRAW")) {
+            if (const char *value = std::getenv("CVS2_PROBE_TITLE_DRAW_FLIP"))
+                title_draw_flip = std::strtoull(value, nullptr, 0);
+            title_draw_trace = std::fopen(path, "w");
+            if (!title_draw_trace) throw std::runtime_error("title draw trace not writable");
+            guest_draw_work_model_sub = rt.lookupFunction(0x0013D500);
+            guest_flExecuteClay = rt.lookupFunction(0x00129E80);
+            if (!guest_draw_work_model_sub || !guest_flExecuteClay ||
+                !rt.replaceFunction(0x0013D500, title_trace_draw_work_model_sub) ||
+                !rt.replaceFunction(0x00129E80, title_trace_flExecuteClay))
+                throw std::runtime_error("title draw trace wrap rejected");
         }
         // crt0 _InitSys 0x10BFE8 -> InitThread 0x104C00 ends with
         // ChangeThreadPriority(GetThreadId(), 1) (0x104CB4); the probe enters

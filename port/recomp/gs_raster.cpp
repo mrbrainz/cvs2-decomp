@@ -356,6 +356,7 @@ struct Capture
     FILE *f = nullptr;
     bool armed = false, done = false, based = false;
     uint64_t flip = 0;
+    uint64_t window = 0;
     uint32_t draws = 0;
     PortGsCapBase target{};
     std::unordered_map<uint64_t, uint32_t> textures;  // content hash -> id
@@ -366,6 +367,8 @@ struct Capture
         if (!path || !flipEnv)
             return;
         flip = std::strtoull(flipEnv, nullptr, 0);
+        if (const char *span = std::getenv("CVS2_GS_CAPTURE_WINDOW"))
+            window = std::strtoull(span, nullptr, 0);
         f = std::fopen(path, "wb");
         if (f)
         {
@@ -390,7 +393,7 @@ void GsRasterBackend::captureBatch(const GSPrimitiveBatch &batch)
     if (!c.armed || c.done)
         return;
     const uint64_t now = flip_count();
-    if (now < c.flip)
+    if (now < c.flip - std::min(c.flip, c.window))
         return;
     auto snapshot = [&](uint32_t tag, const PortGsCapBase &b)
     {
@@ -486,6 +489,17 @@ void GsRasterBackend::captureBatch(const GSPrimitiveBatch &batch)
             std::fwrite(px.data(), 4, px.size(), c.f);
         }
         d.tex = it->second;
+    }
+    if (const char *path = std::getenv("CVS2_GS_CAPTURE_TEX_TRACE"))
+    {
+        static FILE *trace = std::fopen(path, "w");
+        if (trace)
+        {
+            std::fprintf(trace, "%u flip=%llu tex=%u tbp=%u cbp=%u q=%.9g z=%.9g\n",
+                         c.draws, static_cast<unsigned long long>(now), d.tex,
+                         ctx.tex0.tbp0, ctx.tex0.cbp, d.v[0].q, d.v[0].z);
+            std::fflush(trace);
+        }
     }
     c.tag(PORT_GSCAP_DRAW);
     std::fwrite(&d, sizeof d, 1, c.f);

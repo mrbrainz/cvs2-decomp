@@ -254,6 +254,17 @@ static void load_title_resources(void) {
     pictures = port_load_ptx_file(ptx, title_handles, 12);
     if (pictures != 12) unexpected_boundary("title PTX shape");
     for (i = 0; i < pictures; i++) if (!title_handles[i]) unexpected_boundary("title PTX handle");
+    /* The PTX export retains 0..255 TIM2 CLUT alpha. The reached GS TEXR
+       samples use 0..128 (opaque 255 -> 128), as for direct CT32 textures. */
+    for (i = 0; i < pictures; i++) {
+        unsigned palette = title_handles[i] >> 16;
+        PLContext pc;
+        if (!palette || !flLockPalette(NULL, palette, &pc, 0) ||
+            pc.width != 256 || pc.height != 1 || pc.bpp != 4 || !pc.ptr)
+            unexpected_boundary("title palette alpha shape");
+        flPS2ConvertAlpha(pc.ptr, 256, 1);
+        if (!flUnlockPalette(palette)) unexpected_boundary("title palette alpha unlock");
+    }
     if (port_load_ptx_file(font, &title_font_handle, 1) != 1 || !title_font_handle)
         unexpected_boundary("title system font PTX");
     /* AMO material +0x100 selects a texture record; AR_set_material then uses
@@ -262,14 +273,23 @@ static void load_title_resources(void) {
     static const unsigned char material_record[21] = {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 18, 17
     };
+    /* MaterialWork+0x44 at flip 760 names the live flTexture handle. The
+       GS TEX0/decoded texture trace maps those handles to PTX pictures;
+       TexWork's upload order differs from the PMD texture-record order.
+       Handles 9/10 were not resident or sampled in the reached frame. */
+    static const unsigned char material_picture[21] = {
+        11, 5, 5, 7, 9, 10, 8, 8, 9, 0, 0, 0, 0xff, 0xff, 0xff, 5, 3, 4, 6, 6, 4
+    };
     for (i = 0; i < 21; i++) {
         unsigned rec = material_record[i], picture;
         if (rec >= title_model.n_tex || title_model.mat[i].texture != 1)
             unexpected_boundary("title material AMO record");
-        picture = title_model.tex[rec].index;
-        if (picture >= 12) unexpected_boundary("title material picture");
-        title_model.mat[i].handle = title_handles[picture];
-        bound_materials++;
+        picture = material_picture[i];
+        if (picture != 0xff) {
+            if (picture >= 12) unexpected_boundary("title material picture");
+            title_model.mat[i].handle = title_handles[picture];
+            bound_materials++;
+        }
     }
     resource_hash = hash_state(UINT64_C(14695981039346656037), model_bytes, model_size);
     resource_hash = hash_state(resource_hash, tex_bytes, tex_size);
@@ -278,6 +298,7 @@ static void load_title_resources(void) {
       free(font_bytes); }
     resource_hash = hash_state(resource_hash, &bound_materials, sizeof bound_materials);
     resource_hash = hash_state(resource_hash, material_record, sizeof material_record);
+    resource_hash = hash_state(resource_hash, material_picture, sizeof material_picture);
     for (i = 0; i < 21; i++)
         resource_hash = hash_state(resource_hash, &title_model.mat[i].handle, sizeof title_model.mat[i].handle);
     for (i = 0; i < 12; i++) {
@@ -480,6 +501,7 @@ void camera_set_on_cockpit_grid(void) { draw_camera_grid = -1; }
 static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
     /* draw_work_model_sub: scale, Y rotation (flag 4), then translation. */
     const unsigned char *w = title_objects[obj].work;
+    int root = work_s16(w, 0x88);
     const float *c;
     float eye[3], forward[3], right[3], up[3], rel[3];
     float len, dot, depth, fov, scale, pos[3], angle = 0, s = 0, co = 1;
@@ -510,7 +532,12 @@ static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
     for (k = 0; k < 3; k++) {
         scale = work_float(w, 0x48 + 4*k);
         if (!(flags & 0x10)) scale = 1;
-        pos[k] = src->pos[k] * scale;
+        float local = src->pos[k];
+        /* Node world matrices at 0x4BB8E0: root 1 translates Z by -55,
+           root 2 translates Y by 1 before the work scale/rotation. */
+        if (root == 1 && k == 2) local -= 55.0f;
+        if (root == 2 && k == 1) local += 1.0f;
+        pos[k] = local * scale;
     }
     rel[0] = co * pos[0] + s * pos[2] + work_float(w, 0x30) - eye[0];
     rel[1] = pos[1] + work_float(w, 0x34) - eye[1];
@@ -531,8 +558,18 @@ static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
     out->z = 1677700.0f / depth - 14.0f;
     out->q = 1.0f / depth;
     out->s = src->st[0]; out->t = src->st[1];
-    for (k = 0; k < 3; k++) out->c[k] = 0x80;
-    out->c[3] = 0x80;
+    for (k = 0; k < 3; k++) {
+        float fade = (flags & 0x400) ? work_float(w, 0x64 + 4*k) : 1.0f;
+        if (!isfinite(fade) || fade < 0.0f || fade > 1.0f)
+            unexpected_boundary("title work color fade");
+        out->c[k] = (unsigned char)(128.0f * fade);
+    }
+    {
+        float fade = (flags & 0x20) ? work_float(w, 0x60) : 1.0f;
+        if (!isfinite(fade) || fade < 0.0f || fade > 1.0f)
+            unexpected_boundary("title work alpha fade");
+        out->c[3] = (unsigned char)(128.0f * fade);
+    }
     return 1;
 }
 void draw_work_model(int chain) {
@@ -558,13 +595,15 @@ void draw_work_model(int chain) {
             const void *tex = NULL;
             if (t->material >= title_model.n_mat) unexpected_boundary("title material index");
             mat = &title_model.mat[t->material];
+            if (!mat->handle) unexpected_boundary("unreached title material texture");
             for (k = 0; k < 3; k++) if (!project_title(obj, &mesh->vtx[t->v[k]], &v[k])) break;
             if (k != 3) continue;
-            /* The reached VU1 shader uses CLIPW/ADC, not polygon clipping:
-               a triangle with an outside vertex does not emit a GS primitive. */
-            for (k = 0; k < 3; k++)
-                if (v[k].x < 0 || v[k].x > 640 || v[k].y < 0 || v[k].y > 448) break;
-            if (k != 3) continue;
+            /* CLIPW rejects a primitive only when all vertices share an
+               outside plane; the GS scissor handles partial screen overlap. */
+            if ((v[0].x < 0 && v[1].x < 0 && v[2].x < 0) ||
+                (v[0].x > 640 && v[1].x > 640 && v[2].x > 640) ||
+                (v[0].y < 0 && v[1].y < 0 && v[2].y < 0) ||
+                (v[0].y > 448 && v[1].y > 448 && v[2].y > 448)) continue;
             projected_triangles++;
             if ((v[0].x >= 0 && v[0].x < 640 && v[0].y >= 0 && v[0].y < 448) ||
                 (v[1].x >= 0 && v[1].x < 640 && v[1].y >= 0 && v[1].y < 448) ||
