@@ -471,6 +471,25 @@
     "title": "Hand-draft the last 17 game targets with no draft (mechanical rules exhausted)",
     "description": "2026-11-21 after R209: AR_set_effect_model, oder_sel_sub, CS_PauseDraw00/07/08, Set_rank_name, dm20_01_work_move_00_01, dm22_cam_move, draw_work_model_sub, esel_stg, esel_work_mov0f_00, esel_work_mov17, disp_input, sel_item01, plmemCompact, entry_move_00340410, TrainingControll. m2c drafts most of them but no candidate compiles in TU context: double dereference of non-pointer PLW fields (esel_work_mov17, entry_move_00340410), (s64) shift temps (oder_sel_sub, Set_rank_name), CS_PauseDraw sprintf varargs and SysTransSet(fn) function-pointer arguments, dm22_cam_move splice errors in other TU functions, draw_work_model_sub a TU-local V4 type used as a statement. esel_stg and TrainingControll get no m2c candidate.",
     "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate."
+   },
+   {
+    "id": "R212",
+    "order": 159,
+    "phase": "P2",
+    "size": "M",
+    "status": "In progress",
+    "depends": [
+     "R200",
+     "R211"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "try/reports/diff_causes/report.md",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Wider CPU permuter pass: every game target at TU diff <= 20 not yet permuted, plus R200's improved drafts",
+    "description": "2026-11-21: R200 (32 regalloc/reorder targets, 1200 s each from the matching.db best draft, TU-context scoring) gave 5 MATCH and 9 improvements, most MATCHes within 4 minutes. diff_causes lists 119 game drafts at TU diff <= 20 across all causes (other 33, type-width 30, regalloc 18, reorder 14, control-flow 11, ...). Promote the R200 runner to a tool (a script used twice) and run it over the untried ones and R200's 9 improved drafts.",
+    "done_when": "tools/ runner with a test and an ownership-row entry; one bounded CPU run (no model tokens); MATCHes integrated via match_queue_integrate (R211 unparks them); MATCH/improved counts and INCLUDE_ASM in the note."
    }
   ],
   "completed_ids": [
