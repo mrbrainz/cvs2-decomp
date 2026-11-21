@@ -3584,5 +3584,24 @@
   "description": "2026-11-21 after R206: 59 game targets have no stored draft. 24 get no m2c candidate. Of the 35 with candidates, the first candidate's error is undefined identifier 18 (mostly m2c stack references left undeclared: `sp` as a stack array base in draw_work_model, esel_sel_crs, cmdbuffsubput; `spXX` locals in cpExecuteClay, FontPut, nfDisp_Sprite; `saved_reg_sN` in dm02_move_010, extra_op_set00), other 9 (pointer/array required on uninit temps), no definition of the function 6 (cs_2DACE0 CS_PauseDraw00/07/08), and 4 m2c irregular switches that put an outer `case N: /* switch 1 */` label inside the inner switch (case constant defined more than once, adj_model_002).",
   "done_when": "automatch fixups (declare the stack array/locals m2c references; move a foreign-switch case label to a goto label) with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
   "note": "2026-11-21 (Claude Opus, e06dbb02): automatch fixup handles MWCC's divide-by-zero trap (drops m2c's M2C_BREAK, wraps the function in #pragma divbyzerocheck), passes a jump-table address left in $a0 as an uninitialised local, and keeps a TU data declaration of fn out of the m2c context (m2c crashed: fn_type is known to be a function). match_tu_repair adds declare-local (`sp` rewritten from the lowest stack local; spXX/saved_reg_*/temp_/var_ declared, typed from their assignment) and foreign-case (an outer switch's case inside the inner switch becomes a goto label). redraft --no-draft: 28 more drafts (exbs_r_ending 12, exbs_g_ending 17, cs_option_01 28, draw_work_model 56); re-draft of the 11 drafted divide-trap targets improved 6 (move_0400 96 -> 55). diff_causes no-draft 59 -> 31, compile 27 -> 26, model-eligible 200 -> 204; no MATCH; 1307 game INCLUDE_ASM. Left in R208."
+ },
+ {
+  "id": "R208",
+  "order": 155,
+  "phase": "P2",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "R207"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "tools/m2c-call-clobbers.patch"
+  ],
+  "title": "Draft the last 31 no-draft game targets: m2c stack arguments under the EE ABI, drafts that still fail in TU",
+  "description": "2026-11-21 after R207: diff_causes lists 31 game targets with no draft. 12 hit m2c's `Unable to find stack arg` (5 also unset-register reads): we run m2c as -t mipsel-gcc (o32: 4 argument registers, the rest on the stack) while EE MWCC passes 8 integer arguments in $a0-$a7 ($t0-$t3 in o32 names), so calls with more than 4 arguments lose theirs (dm22_cam_move, dm23_work_calc, dm24_*, Set_rank_name, entry_move, nwSetMenu_InputHandleName). m2c's mipsee target uses the EE argument registers but changes other output; try it per target as a context variant, or teach the local m2c patch the 8-register ABI. 17 now get m2c drafts but none compiles in TU context after repair; 2 are rejected by fixup for other reasons (cs_2DACE0 CS_PauseDraw00/07/08: sprintf varargs with unset registers).",
+  "done_when": "The stack-argument cause is fixed or a mipsee variant drafts those targets, with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-21 (Claude Opus): automatch.m2c re-runs m2c with its mipsee target on register-renamed input (o32 $t0-$t3 -> $a4-$a7, $t4-$t7 -> $t0-$t3) when the o32 run reports `Unable to find stack arg`, i.e. a call with 5-8 arguments (8c48f295; no clobber map on that run). All 12 stack-argument targets now get m2c output; 4 get TU-compiling drafts (dm23_work_calc, dm24_*). Re-draft of the 49 drafted targets with 5+ argument calls improved most (pl_spcom_ef2 50 -> 11, pl1d_sp85 45 -> 22, pl_continue 113 -> 59). Also: match_tu_repair forward-decl rule and a splice fix keeping exact forward declarations of TU functions defined below the slot (c5044c5a, 83fee9c6). no-draft 31 -> 26, compile 26 -> 21, model-eligible 204 -> 207, tu-compile 18 -> 14; no MATCH; 1307 game INCLUDE_ASM. Left in R209."
  }
 ];
