@@ -1270,7 +1270,23 @@ void em_read6(s32 a0) {
     em_read6_tbl__706[(temp_a2 & 0xFFFF)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read60);
+extern s32 (*em_sp_ck_jmp[])();
+extern void (*em_read60_tbl[])();
+void em_read60(PLW *wk);
+void em_read60(PLW *wk) {
+    u16 temp_a2;
+
+    wk->unk_4A5 += 1;
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    temp_a2 = (u8)wk->unk_49A;
+    if ((s32)temp_a2 >= 0x2C) {
+        ((u16 *)em_err_w2)[wk->unk_548] = temp_a2;
+        error_to_taiki(wk, 0xA);
+        return;
+    }
+    em_read60_tbl[temp_a2](wk);
+}
 
 void em_read600(PLW *wk);
 void em_read600(PLW *wk) {
@@ -3425,7 +3441,6 @@ block_4:
     return 0;
 }
 
-extern s32 (*em_sp_ck_jmp[])();
 static s32 em_special_ck(PLW *wk) {
     return em_sp_ck_jmp[wk->unk_001]();
 }
