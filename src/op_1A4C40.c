@@ -452,7 +452,42 @@ void op_model_004(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_005_sub);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_005);
+M2C_UNK op_model_005_sub(void *);
+void op_model_005(PLW *arg0);
+void op_model_005(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->unk_021 = Sys->unk_000[0xC];
+        arg0->unk_005 = 0;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            if ((u8)arg0->unk_021 != (u8)Sys->unk_000[0xC]) {
+                arg0->unk_004 += 1;
+                arg0->timer = 6;
+                arg0->unk_021 = Sys->unk_000[0xC];
+            } else {
+                op_model_005_sub(arg0);
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_005 = 0;
+                op_model_005_sub(arg0);
+            }
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 static void op_model_006_sub(void *arg0);
 static void op_model_006_sub(void *arg0) {
