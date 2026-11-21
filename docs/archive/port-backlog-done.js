@@ -600,6 +600,27 @@
   "note": "2026-11-20 DONE: native TitleLogoCamMove follows src/dm15.c; Work_move traverses five chain-0 and three chain-1 title objects and executes the idle-path dm15_00_00 initializers, colour/alpha keys and fade updates from ELF tables, failing on unsupported phases/modes. Each of 60 frames logs reached camera, chain and object calls. P70 title_a/title_b each repeated final native hash fc6f170fab1d3642 and state hash 2dd80f7ed898102d; synthetic entry also passed. Draw callback remains P73."
  },
  {
+  "id": "P73",
+  "order": 10.4,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P72"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/tools/title_slice.c",
+   "port/FLIB.md render sections",
+   "port/shims/host_draw.c"
+  ],
+  "title": "CPU rendered native title frames",
+  "description": "Run the game-requested title draw callback through the CPU renderer during the 60 flip fixture, replacing the current callback counter with rendered frames.",
+  "done_when": "The native game path emits 60 CPU RGBA frame outputs (including the initialization flip), with nonblank title pixels after initialization and stable per-frame hashes on two runs; draw calls and any remaining allowed boundary are recorded.",
+  "origin": "2026-11-20 split from P64",
+  "note": "2026-11-21, 8118484f: Matched draw_AdDemo/draw_initialize drive CPU model triangles and export 60 640x448 RGBA PNGs. P70 title_a/title_b and synthetic runs each verified identical per-frame hashes across two passes; frame 01 has 286,109 RGB pixels different from background, frame 59 has 283,414. 59 draw callbacks, 295 model passes; remaining fade/sound/copyright/overlay/random boundaries logged. Host camera projection and PMD material pairing remain UNVERIFIED pending P75 reference comparison."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
