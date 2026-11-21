@@ -6,7 +6,55 @@ static void ex_mode_move();
 
 INCLUDE_ASM("asm/nonmatchings/ex", arrow_flash_move);
 
-INCLUDE_ASM("asm/nonmatchings/ex", arrow_flash_move2);
+void arrow_flash_move2(PLW *arg0, s32 arg1);
+void arrow_flash_move2(PLW *arg0, s32 arg1) {
+    f32 var_f0;
+    s8 temp_a2;
+
+    temp_a2 = arg0->unk_005;
+    switch (temp_a2) {
+    case 0:
+        if (arg0->step != 0) {
+            arg0->unk_002 = 0;
+            break;
+        }
+        arg0->unk_005 = temp_a2 + 1;
+    case 1:
+        arg0->unk_005 += 1;
+        arg0->timer = 0x28;
+        arg0->unk_002 = 1;
+        arg0->disp_flags |= 0x20;
+        arg0->alpha = 1.0f;
+        arg0->unk_070 = 3.0f / (f32) arg0->timer;
+        arg0->unk_078 = 1.0f / (f32) arg0->timer;
+    case 2:
+        arg0->timer -= 1;
+        if (arg0->timer == 0) {
+            if (arg0->step != 0) {
+                arg0->unk_005 += 1;
+            } else {
+                arg0->timer = 0x28;
+                arg0->unk_030 = M2C_FIELD(arg0, f32 *, 0x54);
+                arg0->alpha = 1.0f;
+            }
+        }
+        if (arg1 == 0) {
+            arg0->unk_030 = arg0->unk_030 - arg0->unk_070;
+        } else {
+            arg0->unk_030 = arg0->unk_030 + arg0->unk_070;
+        }
+        arg0->alpha = arg0->alpha - arg0->unk_078;
+        break;
+    case 3:
+        if (arg0->step == 0) {
+            arg0->unk_005 = 1;
+        } else {
+            arg0->unk_002 = 0;
+        }
+        arg0->unk_030 = M2C_FIELD(arg0, f32 *, 0x54);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ex", extra_option_move);
 
