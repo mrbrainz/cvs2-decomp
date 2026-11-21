@@ -437,23 +437,6 @@
     "done_when": "For each hotspot TU in order, field types with evidence (address + xref) land in headers/PLW.txt, drafts are re-scored with diff_causes.py, and the TU's type-width count and best diffs drop (numbers in the note); byte-identical ninja after each TU."
    },
    {
-    "id": "R200",
-    "order": 147,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/reports/diff_causes/report.md",
-     "tools/permute_batch.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Overnight CPU permuter on regalloc/reorder near misses (diff <=20)",
-    "description": "2026-11-20 diff-cause report: 24 targets at diff <=20 differ only by register allocation (11) or instruction order (13), the classes the permuter and decl-order mutations fix. Phase 0 gave the permuter 60 s per function.",
-    "done_when": "One bounded overnight CPU run (permute_batch or ladder t3 with a real per-function budget) over those 24 targets, MATCHes integrated via match_queue_integrate, results noted; no model tokens."
-   },
-   {
     "id": "R204",
     "order": 151,
     "phase": "P2",
@@ -488,6 +471,24 @@
     "title": "Hand-draft the last 17 game targets with no draft (mechanical rules exhausted)",
     "description": "2026-11-21 after R209: AR_set_effect_model, oder_sel_sub, CS_PauseDraw00/07/08, Set_rank_name, dm20_01_work_move_00_01, dm22_cam_move, draw_work_model_sub, esel_stg, esel_work_mov0f_00, esel_work_mov17, disp_input, sel_item01, plmemCompact, entry_move_00340410, TrainingControll. m2c drafts most of them but no candidate compiles in TU context: double dereference of non-pointer PLW fields (esel_work_mov17, entry_move_00340410), (s64) shift temps (oder_sel_sub, Set_rank_name), CS_PauseDraw sprintf varargs and SysTransSet(fn) function-pointer arguments, dm22_cam_move splice errors in other TU functions, draw_work_model_sub a TU-local V4 type used as a statement. esel_stg and TrainingControll get no m2c candidate.",
     "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate."
+   },
+   {
+    "id": "R211",
+    "order": 158,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R200"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_queue_integrate.py",
+     "tools/match_db.py"
+    ],
+    "title": "match_queue_integrate stage: unpark a target it has just verified as a TU-context MATCH",
+    "description": "2026-11-21 R200: the integrable query requires parked_reason IS NULL, so pl22/vs14_appear1 and search/Input_UserComment (parked by an earlier model visit, R182) were staged as MATCH but silently left out of the flush; they integrated only after match_db.unpark.",
+    "done_when": "stage clears the park (match_db.unpark with a reason) for each target it records as a MATCH, or reports parked MATCHes; test; parallel-matching.md line."
    }
   ],
   "completed_ids": [
@@ -596,6 +597,7 @@
    "R197",
    "R198",
    "R20",
+   "R200",
    "R201",
    "R202",
    "R203",
