@@ -3527,5 +3527,24 @@
   "description": "2026-11-20 after R197/R201/R202: diff_causes compile 98 (implicit-conversion 22, redeclared 19, other 17, syntax 16, undefined identifier 14, call-signature 8, type-mismatch 1, struct-member 1). The mechanical rules are exhausted: these drafts are broken m2c output (unbalanced syntax, parameters missing from the signature, `wk` used without a parameter), use function pointers or s64 values the TU types reject, or redeclare TU types (V3f, st09_s018_scl, DM20Vec). R198 keeps them out of the model band, so nothing works on them now. Per-target errors and notes: try/reports/tu_repair/results.json.",
   "done_when": "Each target gets a fresh draft (m2c re-run with TU context, CPU ladder tiers, or a hand fix) that compiles in TU context and is stored via match_db; diff_causes compile count drops (numbers in the note); MATCHes integrated via match_queue_integrate.",
   "note": "2026-11-21 (Claude Opus): diff_causes compile 98 -> 29; model-eligible 169 -> 187, tu-compile 65 -> 18; no TU-context MATCH (pshl19/pshl19_01_int scored 0 but staging rejected a LUI mismatch); 1307 game INCLUDE_ASM. Splice (3124981f): a TU `extern u8 fn[];` for the function becomes its prototype (26 targets), a draft typedef the TU already has is dropped (identical, hoisted if later) or renamed NAME_fn (11); 33 compile with no draft change. Found and fixed (591c3dc4): the shared m2c context had failed to parse for every target since 60dbdda2 (2026-11-14: `static asm void` in cs_2DACE0.c, TU-local struct tags such as st00.c stage_v3). match_tu_repair redraft: m2c with the TU's own declarations and types, 1,312 candidates for 65 targets, 36 stored (23 offered, 13 replaced). diff_causes --rescore-compile (34e93067) re-scores cached compile rows after splice changes. Left: R204 (29 targets), R205 (re-draft since the context fix)."
+ },
+ {
+  "id": "R205",
+  "order": 152,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R203"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Re-run automatch m2c drafting now that the shared context parses again (99 no-draft targets first)",
+  "description": "2026-11-21 R203 found that the shared m2c context failed to parse for every target from 60dbdda2 (2026-11-14, `static asm void CS_PauseMove072(void);`) and also rejected TU-local struct tags (st00.c `struct stage_v3`); fixed in 591c3dc4. Every automatch try/retry-changed run in that window produced no m2c output. diff_causes still lists 99 game targets with no draft.",
+  "done_when": "automatch try over the no-draft targets (and retry-changed over drafts made since 2026-11-14) runs with the fixed context; new drafts stored; no-draft and band counts in the note; MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-21 (Claude Opus): only 5 ladder tier-0 runs fell in the broken window (2026-11-20) and all produced drafts, so retry-changed had nothing to redo. `match_tu_repair.py redraft --no-draft` (1d2f8a24) drafted the 99 no-draft game targets with the fixed context and TU declarations: 2,645 candidates, 15 stored that compile in TU context (diff 31-1414, all offered; a second pass with --max-drafts 60 on 49 targets added none). diff_causes no-draft 99 -> 84, compile 29; model-eligible 187 (the one new draft <= 60, tk_329BE0/tk_eff_mv1, is already submitted); no MATCH; 1307 game INCLUDE_ASM. Left in R206."
  }
 ];
