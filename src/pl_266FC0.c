@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void pl_range_ck(PLW *wk);
 void pl_init(PLW *wk);
 void pl_move_00267DC0(PLW *wk);
 void sp_gauge_up_set(s32 arg0);
@@ -6230,7 +6231,52 @@ void pl_gc_roll_set(PLW *wk) {
     ef_gcancel_set(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_range_ck);
+void pl_range_ck(PLW *wk) {
+    PLW *opp = wk->opp;
+    s16 pos_x;
+    s16 diff;
+    s32 min_x;
+    s32 max_x;
+    s32 sw;
+    s8 unk5;
+    s32 opp_1E0;
+
+    if ((u8) wk->unk_1B1[0] == 0) {
+        pl_screen_ck();
+        wk->unk_1E0 = 0;
+        sw = scroll_work[3];
+        pos_x = wk->pos_x;
+        min_x = sw - 0xA0;
+        if (pos_x <= min_x) {
+            diff = pos_x - min_x;
+            if (wk->unk_15E > 0) {
+                opp->pos_x -= diff;
+            }
+            wk->pos_x -= diff;
+            wk->unk_1E0 = 1;
+        } else {
+            max_x = sw + 0xA0;
+            if (pos_x >= max_x) {
+                diff = pos_x - max_x;
+                if (wk->unk_15E > 0) {
+                    opp->pos_x -= diff;
+                }
+                wk->pos_x -= diff;
+                wk->unk_1E0 = 2;
+            } else {
+                return;
+            }
+        }
+        if ((wk->unk_004 == 1)
+            && ((unk5 = wk->unk_005, unk5 == 1) || ((unk5 == 0) && (wk->unk_006 == 0x12)))
+            && (wk->unk_194 == 0)
+            && ((wk->unk_157 == 0) || ((u8) wk->unk_19E[2] != 0))
+            && (((u8) wk->unk_190[3] == 0) || ((u8) opp->unk_190[3] == 0))
+            && ((opp_1E0 = (u8) opp->unk_1E0, opp_1E0 == 0) || ((u8) wk->unk_1E0 == (u8) opp_1E0))) {
+            opp->pos_x -= diff;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", catch_range);
 
