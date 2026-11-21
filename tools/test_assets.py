@@ -5,6 +5,7 @@ import struct
 import tempfile
 import unittest
 
+import clay
 import gen_struct
 import melt
 import snd
@@ -15,6 +16,21 @@ import vudis
 
 def words(*ws):
     return struct.pack(f"<{len(ws)}H", *ws)
+
+
+class ClayVertexColors(unittest.TestCase):
+    def test_pvc_pack_checks_parallel_rgba_stream(self):
+        rgba = struct.pack("<8f", 255, 128, 96, 255, 187, 150, 150, 255)
+        data = bytes(12) + rgba
+        model = {"kind": 2, "attrs": {0x800: (2, 0), 0x8000: (2, 12)}}
+        self.assertEqual(clay.pvc_pack(data, {"models": [model]}),
+                         b"PVC1" + struct.pack("<II", 1, 2) + bytes((255, 128, 96, 255, 187, 150, 150, 255)))
+        model["attrs"][0x8000] = (1, 12)
+        with self.assertRaisesRegex(ValueError, "count/extent"):
+            clay.pvc_pack(data, {"models": [model]})
+        model["attrs"][0x8000] = (2, 12)
+        with self.assertRaisesRegex(ValueError, "integral"):
+            clay.pvc_pack(bytes(12) + struct.pack("<f", 255.5) + rgba[4:], {"models": [model]})
 
 
 class Melt(unittest.TestCase):
