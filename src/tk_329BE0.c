@@ -136,9 +136,69 @@ static void tk_eff_mv3_0032A210(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv7);
+extern u8 COM_R_No_1;
+extern u16 LOBBY_JOIN[];
+extern f32 pppos_tbl[][2];
+extern u16 wait_join;
+static void tk_eff_mv7(PLW *arg0);
+static void tk_eff_mv7(PLW *arg0)
+{
+  switch (arg0->unk_004)
+  {
+    case 0:
+      arg0->unk_004 = arg0->unk_004 + 1;
 
-extern u8 tk_eff_mv7[];
+    case 1:
+      switch (arg0->unk_08C)
+    {
+      case 0:
+        if (COM_R_No_1 == 3)
+      {
+        if (wait_join > 1)
+        {
+          arg0->unk_002 = 1;
+        }
+        else
+        {
+          arg0->unk_002 = 0;
+        }
+      }
+      else
+        if (wait_join != 0)
+      {
+        arg0->unk_002 = 1;
+      }
+      else
+      {
+        arg0->unk_002 = 0;
+      }
+        break;
+
+      case 1:
+
+      case 2:
+        if (LOBBY_JOIN[arg0->unk_08C] != 0)
+      {
+        arg0->unk_002 = 1;
+      }
+      else
+      {
+        arg0->unk_002 = 0;
+      }
+        break;
+        return;
+
+    }
+
+      *((f32 *) (((s8 *) arg0) + 0x30)) = pppos_tbl[arg0->unk_08C][0];
+      *((f32 *) (((s8 *) arg0) + 0x34)) = pppos_tbl[arg0->unk_08C][1];
+      *((s32 *) (((s8 *) arg0) + 0x38)) = 0x40000000;
+
+  }
+
+}
+
+static void tk_eff_mv7(PLW *arg0);
 void nwSetEff_AutoSelectMark(s8 arg0) {
     void *temp_v0;
 

@@ -218,7 +218,31 @@ s32 read_index(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", chk_entry2);
+extern s32 entry2code;
+s32 chk_entry2(u8 *arg0, s16 arg1);
+s32 chk_entry2(u8 *arg0, s16 arg1) {
+    s32 hi;
+    s32 lo;
+    s32 c = arg0[0];
+
+    if (c < 0xA1) {
+        return 0;
+    }
+    hi = c - 0xA1;
+    if (arg1 == 1) {
+        lo = 0;
+    } else {
+        lo = arg0[1];
+        if (lo < 0xA1) {
+            return 0;
+        }
+        lo -= 0xA0;
+    }
+    if ((1 << (lo & 7)) & *(u8 *)(entry2code + ((lo >> 3) + hi * 0xB))) {
+        return 0;
+    }
+    return 1;
+}
 
 extern s32 entry2code;
 extern s32 entry2upd;

@@ -1254,7 +1254,36 @@ void pl1d_sp84(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp85);
+extern s32 dancing_tbl_003CF870[][10];
+void pl1d_sp85(PLW *wk);
+void pl1d_sp85(PLW *wk) {
+    s32 v;
+    u8 t;
+
+    if ((s8) wk->frm_flags < 0) {
+        v = dancing_tbl_003CF870[wk->unk_142][wk->timer];
+        if (v == 0x3D) {
+            wk->step += 1;
+            wk->vel_x = (wk->dir != 0) ? 0x38000 : -0x38000;
+            wk->acc_x = (wk->dir != 0) ? -0x240 : 0x240;
+            wk->vel_y = 0x48000;
+            wk->acc_y = -0x4000;
+            wk->unk_157 = 1;
+            ef_jmp_set(wk);
+            wk->timer += 1;
+            t = wk->unk_142;
+            if (t != 0) {
+                pl_char_set(wk, 2, (t & 0xFF) + 0x48);
+            } else {
+                pl_char_set(wk, 2, v);
+            }
+        } else {
+            wk->timer += 1;
+            pl_char_set(wk, 2, v);
+        }
+    }
+    pl_char_move(wk);
+}
 
 void pl1d_sp86();
 void pl1d_sp86(PLW *wk) {

@@ -1122,9 +1122,39 @@ s32 special_req_ck(void) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl0f_auto_atck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", auto_atck_set);
-
 static void auto_atck_ck();
+s32 auto_atck_set(void *arg0);
+s32 auto_atck_set(void *arg0)
+{
+  void *temp_a1;
+  u8 *var_v1;
+  u8 *base;
+  temp_a1 = *((void **) (((s8 *) arg0) + 0x3B0));
+  if ((*((s8 *) (((s8 *) arg0) + 4))) != 1 || (*((s8 *) (((s8 *) arg0) + 5))) != 0 || (*((s8 *) (((s8 *) arg0) + 6))) != 5)
+  {
+    return 0;
+  }
+  {
+    base = *((u8 **) (((s8 *) temp_a1) + 0xB8));
+    var_v1 = base;
+    while (1)
+    {
+      if ((*((u8 *) (((s8 *) var_v1) + 9))) != 0)
+      {
+        auto_atck_ck(arg0, temp_a1, (*((u8 **) (((s8 *) temp_a1) + 0x170))) + ((*((u8 *) (((s8 *) base) + 9))) << 5));
+        return 1;
+      }
+      if ((*((s8 *) (((s8 *) var_v1) + 1))) & 0xC0)
+      {
+        return 0;
+      }
+      var_v1 += 0x14;
+    }
+
+  }
+  return 0;
+}
+
 static void auto_atck_ck(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u8 *, 0x1F8) = (u8) M2C_FIELD(arg1, u8 *, 0x1F8);
     M2C_FIELD(arg0, u8 *, 0x1F9) = (u8) M2C_FIELD(arg1, u8 *, 0x1F9);
