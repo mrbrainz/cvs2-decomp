@@ -65,7 +65,33 @@ void st09_00_move(void) {
 
 INCLUDE_ASM("asm/nonmatchings/st09", st09_01_move);
 
-INCLUDE_ASM("asm/nonmatchings/st09", st09_02_move);
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+f32 flSin(f32);
+extern u8 st09_s030_pos[];
+extern s8 scroll_work[];
+void st09_02_move(PLW *wk);
+void st09_02_move(PLW *wk) {
+    f32 s;
+
+    wk->timer += wk->unk_022;
+    if (wk->timer >= 0x168) {
+        wk->timer = 0;
+    }
+    s = 0.9f + 0.1f * flSin((3.1415927f * (f32) (wk->timer * 4)) / 180.0f);
+    wk->disp_flags = 0x400;
+    M2C_FIELD(wk, f32 *, 0x6C) = s;
+    M2C_FIELD(wk, f32 *, 0x68) = s;
+    M2C_FIELD(wk, f32 *, 0x64) = s;
+    wk->disp_flags |= 1;
+    if ((s8)++wk->step >= 0x10) {
+        wk->step = 0;
+    }
+    wk->unk_034 = stg_tblmove_calc(st09_s030_pos, 0x10, wk->step, 4);
+    if (scroll_work[0x3D] != 0) {
+        f32 value = wk->unk_034;
+        wk->unk_034 = 4.0f * value;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st09", st09_03_move);
 
@@ -93,7 +119,6 @@ void st09_04_move(PLW *wk) {
 
 extern s8 scroll_work[];
 extern u8 st09_s030_pos[];
-f32 stg_tblmove_calc(void *, s32, s32, s32);
 void st09_05_move(PLW *wk);
 void st09_05_move(PLW *wk) {
     wk->disp_flags = 1;
