@@ -135,7 +135,43 @@ void vs14_appear0(PLW *wk) {
     pl_char_set(wk, 0, 0x50);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", vs14_appear1);
+M2C_UNK pls22_set(PLW *, M2C_UNK, M2C_UNK);
+void vs14_appear1(PLW *wk);
+void vs14_appear1(PLW *wk)
+{
+  s32 temp_a2;
+  s32 var_v0;
+  s8 temp_v1;
+  int new_var2;
+  int new_var;
+  if (Sys->unk_13F[3] == 0)
+  {
+    if (((s8) wk->frm_flags) < 0)
+    {
+      wk->step = 4;
+      pl_char_set(wk, 0, 0x24);
+      return;
+    }
+    pl_char_move(wk);
+    temp_v1 = wk->frm_03;
+    if (temp_v1 != 0)
+    {
+      if (temp_v1 == 1)
+      {
+        var_v0 = 0;
+      }
+      else
+      {
+        var_v0 = 0x80;
+      }
+      temp_a2 = var_v0 & 0xFF;
+      new_var2 = (temp_a2 + 1) & 0xFF;
+      new_var = new_var2;
+      pls22_set(wk, 3, temp_a2);
+      pls22_set(wk, 3, new_var);
+ wk->frm_03 = 0; }
+  }
+}
 
 extern void (*pl22_nk_tbl__143[])();
 extern void (*pl22_np_tbl__142[2])();
@@ -958,7 +994,6 @@ void pl22_sp46(PLW *wk) {
     }
 }
 
-M2C_UNK pls22_set(PLW *, M2C_UNK, M2C_UNK);
 void pl22_sp47();
 void pl22_sp47(PLW *wk) {
     pl_char_move(wk);

@@ -105,7 +105,62 @@ INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv7_0032BDA0);
 
 INCLUDE_ASM("asm/nonmatchings/search", Input_UserId);
 
-INCLUDE_ASM("asm/nonmatchings/search", Input_UserComment);
+s8 Check_InputLever_0032DF60(M2C_UNK);
+s32 Task_bar_ck(s8);
+s32 tk_sw_OK_ck();
+extern void (*dm0d_04_tbl__564[])();
+extern void (*message_move_tbl__720[])();
+extern u8 USER_COMMENT[];
+extern s32 timer_0;
+static void Input_UserComment(s32 arg0);
+static void Input_UserComment(s32 arg0)
+{
+  switch (routine_2)
+  {
+    case 0:
+      if (Task_bar_ck(routine_2) == 0)
+    {
+      if (tk_sw_OK_ck() != 0)
+      {
+        routine_2 += 1;
+        signal = 1;
+        timer_0 = 0x10;
+        Sound_Heart_SYSTEM(0, 0x92);
+        break;
+      }
+      if (tk_sw_CANCEL_ck() != 0)
+      {
+        routine_1 = 3;
+        Sound_Heart_SYSTEM(0, 0x93);
+        break;
+      }
+      routine_1 = Check_InputLever_0032DF60(arg0);
+      break;
+    }
+      break;
+
+    case 1:
+      timer_0 -= 1;
+      if (timer_0 < 0)
+    {
+      routine_2 += 1;
+      signal = 0;
+      kb_input_init(0, 0, (s32) ((void *) USER_COMMENT), 0x60, 3);
+      break;
+    }
+      break;
+
+    default:
+      if (kb_input_sub() != 0)
+    {
+      routine_2 = 0;
+      Sound_Heart_SYSTEM(0, 0x92);
+    }
+      break;
+
+  }
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", Move_SaveDataEdit);
 
@@ -113,7 +168,7 @@ void search_move_00(void) {
     Input_UserId(0);
 }
 
-M2C_UNK Input_UserComment(M2C_UNK);
+static void Input_UserComment(s32 arg0);
 void search_move_10();
 void search_move_10(void) {
     Input_UserComment(0);
@@ -123,9 +178,6 @@ INCLUDE_ASM("asm/nonmatchings/search", search_move_20);
 
 extern s16 dcon_tk_w[];
 extern u8 Hear_Come_Enable;
-s8 Check_InputLever_0032DF60(M2C_UNK);
-s32 Task_bar_ck(s8);
-s32 tk_sw_OK_ck();
 void search_move_30(void);
 void search_move_30(void) {
     s16 temp_v1;
@@ -179,7 +231,6 @@ void tk_eff_mv8();
 extern u8 Hear_Come_Enable;
 M2C_UNK Hall_search_return();
 M2C_UNK SearchResult();
-extern void (*dm0d_04_tbl__564[])();
 extern s8 routine_0;
 extern s8 routine_1;
 void search_move(void);
@@ -232,7 +283,7 @@ void message_move_00(void) {
     Input_UserId(1);
 }
 
-M2C_UNK Input_UserComment(M2C_UNK);
+static void Input_UserComment(s32 arg0);
 void message_move_10();
 void message_move_10(void) {
     Input_UserComment(1);
@@ -286,7 +337,6 @@ void message_move_50(void) {
 
 INCLUDE_ASM("asm/nonmatchings/search", message_move_40);
 
-extern void (*message_move_tbl__720[])();
 s32 message_move(void);
 s32 message_move(void) {
     void *temp_v0;
