@@ -3603,5 +3603,24 @@
   "description": "2026-11-21 after R207: diff_causes lists 31 game targets with no draft. 12 hit m2c's `Unable to find stack arg` (5 also unset-register reads): we run m2c as -t mipsel-gcc (o32: 4 argument registers, the rest on the stack) while EE MWCC passes 8 integer arguments in $a0-$a7 ($t0-$t3 in o32 names), so calls with more than 4 arguments lose theirs (dm22_cam_move, dm23_work_calc, dm24_*, Set_rank_name, entry_move, nwSetMenu_InputHandleName). m2c's mipsee target uses the EE argument registers but changes other output; try it per target as a context variant, or teach the local m2c patch the 8-register ABI. 17 now get m2c drafts but none compiles in TU context after repair; 2 are rejected by fixup for other reasons (cs_2DACE0 CS_PauseDraw00/07/08: sprintf varargs with unset registers).",
   "done_when": "The stack-argument cause is fixed or a mipsee variant drafts those targets, with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
   "note": "2026-11-21 (Claude Opus): automatch.m2c re-runs m2c with its mipsee target on register-renamed input (o32 $t0-$t3 -> $a4-$a7, $t4-$t7 -> $t0-$t3) when the o32 run reports `Unable to find stack arg`, i.e. a call with 5-8 arguments (8c48f295; no clobber map on that run). All 12 stack-argument targets now get m2c output; 4 get TU-compiling drafts (dm23_work_calc, dm24_*). Re-draft of the 49 drafted targets with 5+ argument calls improved most (pl_spcom_ef2 50 -> 11, pl1d_sp85 45 -> 22, pl_continue 113 -> 59). Also: match_tu_repair forward-decl rule and a splice fix keeping exact forward declarations of TU functions defined below the slot (c5044c5a, 83fee9c6). no-draft 31 -> 26, compile 26 -> 21, model-eligible 204 -> 207, tu-compile 18 -> 14; no MATCH; 1307 game INCLUDE_ASM. Left in R209."
+ },
+ {
+  "id": "R209",
+  "order": 156,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R208"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_tu_repair.py",
+   "tools/automatch.py"
+  ],
+  "title": "Make drafts compile for the last 26 no-draft game targets (m2c drafts exist, all fail in TU context)",
+  "description": "2026-11-21 after R208: m2c now drafts 24 of the 26 no-draft game targets, but no candidate compiles in TU context after the repair rules. First-candidate errors: pointer/array required on uninitialised m2c temps (`*uninit_t3 = *uninit_t2`, CS_PauseMove071/081, win_message, esel_work_mov17, sel_item01, AR_set_effect_model), irregular-switch `default` labels that are duplicated or illegal (dm06_id0c_init, sel_item02, nwSetMenu_InputHandleName, entry_move_00340410, scr_main `case 0` twice), undeclared temps m2c uses across blocks (dm22_cam_move temp_v0, esel_work_mov0f_00), an incomplete TU struct (ge_model_011 `struct ge_vec4`), m2c's `subroutine_arg3` (__sbprintf), `illegal type` on (s64) temps (Set_rank_name). 2 get no candidate (cs_2DACE0 CS_PauseDraw00/07: sprintf varargs).",
+  "done_when": "Repair rules or fixups for the larger groups with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-21 (Claude Opus): match_tu_repair rules deref-scalar (dereferenced scalar locals / draft externs become pointers), tu-struct (a type the TU defines only inside a function is copied under a draft-local tag), foreign-case extended to switches that open later and to labels after the switches close (`label: ;`), subroutine_argN locals (49e12787, 41394de5). Splice: only file-scope TU declarations and type definitions hide the draft's (41394de5); indented draft-head lines are never carried as declarations (24a0d927, fixed the one regression a full no-cache re-score found: make/hchar_addbsmem). no-draft 26 -> 17, compile 21 -> 19, model-eligible 207 -> 209, tu-compile 14 -> 13; full re-score has no draft newly failing; no MATCH; 1307 game INCLUDE_ASM. Intermittent `Refusing to start MWCC` (wibo stuck in state U) needed two extra --rescore-compile passes. Left in R210."
  }
 ];
