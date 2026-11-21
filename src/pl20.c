@@ -715,7 +715,57 @@ void pl20_sp00(PLW *wk) {
     ef_smoke_attack_set(wk, 0x10);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp01);
+void pl20_sp01(PLW *wk);
+void pl20_sp01(PLW *wk)
+{
+  PLW *opp = wk->opp;
+  s32 flag;
+  s32 dx;
+  wk->vel_y -= wk->vel_x;
+  flag = 0;
+  if (wk->vel_y < 0)
+  {
+    flag = 1;
+  }
+  else
+    if (((u8) wk->unk_19B[0]) != 0)
+  {
+    flag = 1;
+  }
+  else
+  {
+    dx = (s16) (wk->pos_x - opp->pos_x);
+    if (dx < 0)
+    {
+      dx = (s16) (-dx);
+    }
+    if (wk->acc_y > ((s16) dx))
+    {
+      flag = 1;
+    }
+    else
+      if (((u8) wk->unk_1E0) & (1 << wk->dir))
+    {
+      flag = 1;
+    }
+    else
+    {
+      smoke_sub(wk);
+      pl20_ratex_sub(wk);
+      if (wk->frm_03 == 0)
+      {
+        pl_char_move(wk);
+      }
+    }
+  }
+  if (flag != 0)
+  {
+    wk->step += 1;
+    wk->frm_time = 1;
+    wk->acc_x = -0xA000;
+    pl_char_move(wk);
+  }
+}
 
 void pl20_sp02();
 void pl20_sp02(PLW *wk) {
