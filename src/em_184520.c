@@ -560,7 +560,33 @@ void read03(PLW *wk) {
     em_read0_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read04);
+void read04(PLW *wk);
+void read04(PLW *wk) {
+    PLW *opp = wk->opp;
+    f32 h;
+
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    if (opp->unk_157 != 1) {
+        next_read(wk);
+        return;
+    }
+    h = (f32)(u32)(u16)wk->unk_49A;
+    h += (f32)opp->ground_y;
+    if ((f32)opp->pos_y <= h) {
+        if (opp->vel_y < 0) {
+            next_read(wk);
+            return;
+        }
+        wk->unk_492 = 0;
+        wk->unk_493 = 4;
+        em_read0_sub(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 4;
+    em_read0_sub(wk);
+}
 
 s32 auto_atck_set();
 void read05();
