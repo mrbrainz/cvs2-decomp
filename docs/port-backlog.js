@@ -75,25 +75,25 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
-    "id": "P78",
-    "order": 10.7,
+    "id": "P81",
+    "order": 10.75,
     "phase": "Q5",
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P75"
+     "P78"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "port/recomp/README.md P75",
+     "docs/title-model-p78.md",
      "port/tools/title_slice.c",
      "port/FLIB.md draw path",
-     "port/include/port_asset.h"
+     "port/recomp/README.md P75"
     ],
-    "title": "Native title model and material parity",
-    "description": "Trace guest title model draw, camera transforms and material/texture binding at the aligned flip and replace the native title slice's UNVERIFIED approximations with evidence-backed mappings.",
-    "done_when": "At the aligned flip 760, the native CPU output shows the title logo and background in the reference positions; the mesh/material/projection evidence and new RGB diff summary are recorded, and unsupported draw calls fail closed.",
-    "origin": "2026-11-21 P75 same-state comparison"
+    "title": "Native title projection and draw-state parity",
+    "description": "Trace guest camera and work transforms, hierarchy matrix use, clipping, depth, material colors and draw state at flip 760; replace the native title slice's remaining projection and raster approximations with evidence-backed behavior.",
+    "done_when": "At aligned flip 760, native CPU output shows the title logo and background in reference positions; projection and draw-state evidence and a new RGB diff summary are recorded, and unsupported draw calls fail closed.",
+    "origin": "2026-11-21 P78 split; carries P78's unfinished visual acceptance criteria"
    },
    {
     "id": "P79",
@@ -605,7 +605,8 @@
    "P74",
    "P75",
    "P76",
-   "P77"
+   "P77",
+   "P78"
   ]
  },
  "archive": "archive/port-backlog-done.js"
