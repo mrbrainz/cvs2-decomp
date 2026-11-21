@@ -3640,5 +3640,24 @@
   "description": "2026-11-21 after R208: m2c now drafts 24 of the 26 no-draft game targets, but no candidate compiles in TU context after the repair rules. First-candidate errors: pointer/array required on uninitialised m2c temps (`*uninit_t3 = *uninit_t2`, CS_PauseMove071/081, win_message, esel_work_mov17, sel_item01, AR_set_effect_model), irregular-switch `default` labels that are duplicated or illegal (dm06_id0c_init, sel_item02, nwSetMenu_InputHandleName, entry_move_00340410, scr_main `case 0` twice), undeclared temps m2c uses across blocks (dm22_cam_move temp_v0, esel_work_mov0f_00), an incomplete TU struct (ge_model_011 `struct ge_vec4`), m2c's `subroutine_arg3` (__sbprintf), `illegal type` on (s64) temps (Set_rank_name). 2 get no candidate (cs_2DACE0 CS_PauseDraw00/07: sprintf varargs).",
   "done_when": "Repair rules or fixups for the larger groups with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
   "note": "2026-11-21 (Claude Opus): match_tu_repair rules deref-scalar (dereferenced scalar locals / draft externs become pointers), tu-struct (a type the TU defines only inside a function is copied under a draft-local tag), foreign-case extended to switches that open later and to labels after the switches close (`label: ;`), subroutine_argN locals (49e12787, 41394de5). Splice: only file-scope TU declarations and type definitions hide the draft's (41394de5); indented draft-head lines are never carried as declarations (24a0d927, fixed the one regression a full no-cache re-score found: make/hchar_addbsmem). no-draft 26 -> 17, compile 21 -> 19, model-eligible 207 -> 209, tu-compile 14 -> 13; full re-score has no draft newly failing; no MATCH; 1307 game INCLUDE_ASM. Intermittent `Refusing to start MWCC` (wibo stuck in state U) needed two extra --rescore-compile passes. Left in R210."
+ },
+ {
+  "id": "R211",
+  "order": 158,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R200"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_queue_integrate.py",
+   "tools/match_db.py"
+  ],
+  "title": "match_queue_integrate stage: unpark a target it has just verified as a TU-context MATCH",
+  "description": "2026-11-21 R200: the integrable query requires parked_reason IS NULL, so pl22/vs14_appear1 and search/Input_UserComment (parked by an earlier model visit, R182) were staged as MATCH but silently left out of the flush; they integrated only after match_db.unpark.",
+  "done_when": "stage clears the park (match_db.unpark with a reason) for each target it records as a MATCH, or reports parked MATCHes; test; parallel-matching.md line.",
+  "note": "2026-11-21 (Claude Opus, 4de26b88): stage_targets calls match_db.unpark for each verified MATCH that is parked and lists it under `unparked` in its JSON; test_match_queue_integrate 14 OK; docs/parallel-matching.md line."
  }
 ];
