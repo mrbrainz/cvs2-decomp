@@ -55,7 +55,7 @@ static void hr_scr(void) {
 }
 
 M2C_UNK hr_put_groove(M2C_UNK, s32, s32);
-M2C_UNK hr_put_name(M2C_UNK, s32, s32);
+void hr_put_name(s32, s32, s32);
 static M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2);
 M2C_UNK hr_put_gp00(M2C_UNK, s32, s32);
 M2C_UNK hr_put_plname00(M2C_UNK, s32, s32);
@@ -136,7 +136,7 @@ void hr_put02(void) {
     } while (var_s1 < 5);
 }
 
-s32 GTrPrint(s32, s32, s32, const char *, ...);
+s32 GTrPrint(s16, s16, s32, const char *, ...);
 s32 sprintf(char *, const char *, ...);
 extern char anon_131_003CC988[];
 extern char anon_132_003CC990[];
