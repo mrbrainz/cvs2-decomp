@@ -89,6 +89,8 @@ python3 tools/match_queue_integrate.py stage TU/FN1 TU/FN2 --flush [--min-batch 
 # Or integrate all waiting submitted MATCHes manually in one locked gate:
 python3 tools/match_queue_integrate.py integrate --result try/scratch/integrate.json
 ```
+`stage` unparks a target it verifies as a MATCH (R211; JSON `unparked`): integration only takes unparked submitted MATCHes,
+and an R182 park left by an earlier model visit would otherwise keep it out of the flush.
 
 - `stage` checks each candidate in isolated TU context (`tools/tucmp.py`). Passing `diff=0` candidates are recorded
   in `matching.db` as `queued=1, status='submitted', result='MATCH'`.
