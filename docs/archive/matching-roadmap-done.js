@@ -3546,5 +3546,24 @@
   "description": "2026-11-21 R203 found that the shared m2c context failed to parse for every target from 60dbdda2 (2026-11-14, `static asm void CS_PauseMove072(void);`) and also rejected TU-local struct tags (st00.c `struct stage_v3`); fixed in 591c3dc4. Every automatch try/retry-changed run in that window produced no m2c output. diff_causes still lists 99 game targets with no draft.",
   "done_when": "automatch try over the no-draft targets (and retry-changed over drafts made since 2026-11-14) runs with the fixed context; new drafts stored; no-draft and band counts in the note; MATCHes integrated via match_queue_integrate.",
   "note": "2026-11-21 (Claude Opus): only 5 ladder tier-0 runs fell in the broken window (2026-11-20) and all produced drafts, so retry-changed had nothing to redo. `match_tu_repair.py redraft --no-draft` (1d2f8a24) drafted the 99 no-draft game targets with the fixed context and TU declarations: 2,645 candidates, 15 stored that compile in TU context (diff 31-1414, all offered; a second pass with --max-drafts 60 on 49 targets added none). diff_causes no-draft 99 -> 84, compile 29; model-eligible 187 (the one new draft <= 60, tk_329BE0/tk_eff_mv1, is already submitted); no MATCH; 1307 game INCLUDE_ASM. Left in R206."
+ },
+ {
+  "id": "R206",
+  "order": 153,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R205"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "tools/match_tu_repair.py"
+  ],
+  "title": "Fix m2c `second half of s64` output and draft the 84 game targets that still have no draft",
+  "description": "2026-11-21 after R205: 84 game targets have no stored draft. 24 get no m2c candidate at all; 60 get candidates but none compiles in TU context (first-candidate errors: undefined identifier 45, other 7, no definition of the function 6, implicit conversion 2). 26 of the 60 fail on m2c's placeholder `(second half of s64)` (adj_model_002, bt_model_003, continue_set00, menu_model_set01, ...): a 64-bit ld/sd copy of two words that m2c splits and cannot name the second half of. A fixup that rewrites the pair as two 32-bit field copies (or one s64 copy) would make those drafts compile. Candidates per target: `match_tu_repair.py redraft --no-draft --dry-run`; first errors via repair() on each.",
+  "done_when": "automatch fixup for the s64 second-half placeholder with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-21 (Claude Opus): the placeholder was m2c's Mips1DoubleLoadStorePattern folding adjacent lwc1/swc1 of an even/odd FPR pair into ldc1/sdc1 (skipped only for its mipsee target; we run mipsel-gcc); automatch.split_f64_pairs puts a nop between them in the m2c input (0da5bd7d). redraft --no-draft: 25 more targets get a TU-compiling draft; no-draft 84 -> 59. Re-drafted the 357 drafted targets whose asm has such pairs: 116 improved (2,513 diff lines), model-eligible 187 -> 200, compile 29 -> 27; no MATCH; 1307 game INCLUDE_ASM. Bug found and fixed in the same run: redraft replaced stored drafts that compile in TU context (171 replaced, 91 worse); 167 restored to their exact text and diff after a TU compile check, 4 kept (old draft fails in TU), and redraft now replaces only drafts `run` verified failing (c2004b0a). Left in R207."
  }
 ];
