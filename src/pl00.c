@@ -284,7 +284,48 @@ void pl00_atck(PLW *wk) {
     pl00_sk_tbl__187[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_nml_p00);
+void pl00_nml_p00(PLW *wk);
+void pl00_nml_p00(PLW *wk) {
+    s32 var_s0;
+
+    wk->step += 1;
+    switch (wk->unk_142) {
+    case 0:
+        if (wk->unk_202 < 0x20) {
+            var_s0 = 0;
+        } else {
+            var_s0 = 1;
+        }
+        break;
+    case 1:
+        if (wk->lever_act & 4) {
+            var_s0 = 0x1E;
+            wk->step = 2;
+        } else {
+            var_s0 = 3;
+            if (wk->unk_202 < 0x2E) {
+                var_s0 = 2;
+            }
+        }
+        break;
+    case 2:
+        if (wk->lever_act & 4) {
+            wk->step = 3;
+            wk->vel_x = 0xA0000;
+            var_s0 = 0x21;
+            wk->acc_x = -0xC000;
+            rate_x_dir(wk);
+        } else {
+            if (wk->unk_202 < 0x3A) {
+                var_s0 = 4;
+            } else {
+                var_s0 = 5;
+            }
+        }
+        break;
+    }
+    pl_atck_nml(wk, var_s0);
+}
 
 void pl00_nml_p02();
 void pl00_nml_p02(PLW *wk) {

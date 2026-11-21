@@ -146,7 +146,24 @@ ok:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", is_shift);
+s32 is_shift(u16 arg0);
+s32 is_shift(u16 arg0) {
+    u8 c = arg0 & 0xFF;
+
+    if (is_kanji((arg0 >> 8) & 0xFF) == 0) {
+        return 0;
+    }
+    if (c >= 0x40) {
+        if (c < 0xFD) {
+            if (c != 0x7F) {
+                goto ok;
+            }
+        }
+    }
+    return 0;
+ok:
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", setmean);
 
