@@ -472,22 +472,22 @@
     "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate."
    },
    {
-    "id": "R205",
-    "order": 152,
+    "id": "R206",
+    "order": 153,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
     "depends": [
-     "R203"
+     "R205"
     ],
     "row": "Matching / automatch",
     "read": [
      "tools/automatch.py",
-     "docs/parallel-matching.md"
+     "tools/match_tu_repair.py"
     ],
-    "title": "Re-run automatch m2c drafting now that the shared context parses again (99 no-draft targets first)",
-    "description": "2026-11-21 R203 found that the shared m2c context failed to parse for every target from 60dbdda2 (2026-11-14, `static asm void CS_PauseMove072(void);`) and also rejected TU-local struct tags (st00.c `struct stage_v3`); fixed in 591c3dc4. Every automatch try/retry-changed run in that window produced no m2c output. diff_causes still lists 99 game targets with no draft.",
-    "done_when": "automatch try over the no-draft targets (and retry-changed over drafts made since 2026-11-14) runs with the fixed context; new drafts stored; no-draft and band counts in the note; MATCHes integrated via match_queue_integrate."
+    "title": "Fix m2c `second half of s64` output and draft the 84 game targets that still have no draft",
+    "description": "2026-11-21 after R205: 84 game targets have no stored draft. 24 get no m2c candidate at all; 60 get candidates but none compiles in TU context (first-candidate errors: undefined identifier 45, other 7, no definition of the function 6, implicit conversion 2). 26 of the 60 fail on m2c's placeholder `(second half of s64)` (adj_model_002, bt_model_003, continue_set00, menu_model_set01, ...): a 64-bit ld/sd copy of two words that m2c splits and cannot name the second half of. A fixup that rewrites the pair as two 32-bit field copies (or one s64 copy) would make those drafts compile. Candidates per target: `match_tu_repair.py redraft --no-draft --dry-run`; first errors via repair() on each.",
+    "done_when": "automatch fixup for the s64 second-half placeholder with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -599,6 +599,7 @@
    "R201",
    "R202",
    "R203",
+   "R205",
    "R21",
    "R22",
    "R23",
