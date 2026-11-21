@@ -3565,5 +3565,24 @@
   "description": "2026-11-21 after R205: 84 game targets have no stored draft. 24 get no m2c candidate at all; 60 get candidates but none compiles in TU context (first-candidate errors: undefined identifier 45, other 7, no definition of the function 6, implicit conversion 2). 26 of the 60 fail on m2c's placeholder `(second half of s64)` (adj_model_002, bt_model_003, continue_set00, menu_model_set01, ...): a 64-bit ld/sd copy of two words that m2c splits and cannot name the second half of. A fixup that rewrites the pair as two 32-bit field copies (or one s64 copy) would make those drafts compile. Candidates per target: `match_tu_repair.py redraft --no-draft --dry-run`; first errors via repair() on each.",
   "done_when": "automatch fixup for the s64 second-half placeholder with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
   "note": "2026-11-21 (Claude Opus): the placeholder was m2c's Mips1DoubleLoadStorePattern folding adjacent lwc1/swc1 of an even/odd FPR pair into ldc1/sdc1 (skipped only for its mipsee target; we run mipsel-gcc); automatch.split_f64_pairs puts a nop between them in the m2c input (0da5bd7d). redraft --no-draft: 25 more targets get a TU-compiling draft; no-draft 84 -> 59. Re-drafted the 357 drafted targets whose asm has such pairs: 116 improved (2,513 diff lines), model-eligible 187 -> 200, compile 29 -> 27; no MATCH; 1307 game INCLUDE_ASM. Bug found and fixed in the same run: redraft replaced stored drafts that compile in TU context (171 replaced, 91 worse); 167 restored to their exact text and diff after a TU compile check, 4 kept (old draft fails in TU), and redraft now replaces only drafts `run` verified failing (c2004b0a). Left in R207."
+ },
+ {
+  "id": "R207",
+  "order": 154,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R206"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "tools/match_tu_repair.py"
+  ],
+  "title": "Draft the 59 game targets that still have no draft (m2c stack arrays, irregular switches, no m2c output)",
+  "description": "2026-11-21 after R206: 59 game targets have no stored draft. 24 get no m2c candidate. Of the 35 with candidates, the first candidate's error is undefined identifier 18 (mostly m2c stack references left undeclared: `sp` as a stack array base in draw_work_model, esel_sel_crs, cmdbuffsubput; `spXX` locals in cpExecuteClay, FontPut, nfDisp_Sprite; `saved_reg_sN` in dm02_move_010, extra_op_set00), other 9 (pointer/array required on uninit temps), no definition of the function 6 (cs_2DACE0 CS_PauseDraw00/07/08), and 4 m2c irregular switches that put an outer `case N: /* switch 1 */` label inside the inner switch (case constant defined more than once, adj_model_002).",
+  "done_when": "automatch fixups (declare the stack array/locals m2c references; move a foreign-switch case label to a goto label) with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-21 (Claude Opus, e06dbb02): automatch fixup handles MWCC's divide-by-zero trap (drops m2c's M2C_BREAK, wraps the function in #pragma divbyzerocheck), passes a jump-table address left in $a0 as an uninitialised local, and keeps a TU data declaration of fn out of the m2c context (m2c crashed: fn_type is known to be a function). match_tu_repair adds declare-local (`sp` rewritten from the lowest stack local; spXX/saved_reg_*/temp_/var_ declared, typed from their assignment) and foreign-case (an outer switch's case inside the inner switch becomes a goto label). redraft --no-draft: 28 more drafts (exbs_r_ending 12, exbs_g_ending 17, cs_option_01 28, draw_work_model 56); re-draft of the 11 drafted divide-trap targets improved 6 (move_0400 96 -> 55). diff_causes no-draft 59 -> 31, compile 27 -> 26, model-eligible 200 -> 204; no MATCH; 1307 game INCLUDE_ASM. Left in R208."
  }
 ];

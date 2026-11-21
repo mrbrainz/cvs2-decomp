@@ -472,22 +472,22 @@
     "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate."
    },
    {
-    "id": "R207",
-    "order": 154,
+    "id": "R208",
+    "order": 155,
     "phase": "P2",
-    "size": "M",
+    "size": "L",
     "status": "Ready",
     "depends": [
-     "R206"
+     "R207"
     ],
     "row": "Matching / automatch",
     "read": [
      "tools/automatch.py",
-     "tools/match_tu_repair.py"
+     "tools/m2c-call-clobbers.patch"
     ],
-    "title": "Draft the 59 game targets that still have no draft (m2c stack arrays, irregular switches, no m2c output)",
-    "description": "2026-11-21 after R206: 59 game targets have no stored draft. 24 get no m2c candidate. Of the 35 with candidates, the first candidate's error is undefined identifier 18 (mostly m2c stack references left undeclared: `sp` as a stack array base in draw_work_model, esel_sel_crs, cmdbuffsubput; `spXX` locals in cpExecuteClay, FontPut, nfDisp_Sprite; `saved_reg_sN` in dm02_move_010, extra_op_set00), other 9 (pointer/array required on uninit temps), no definition of the function 6 (cs_2DACE0 CS_PauseDraw00/07/08), and 4 m2c irregular switches that put an outer `case N: /* switch 1 */` label inside the inner switch (case constant defined more than once, adj_model_002).",
-    "done_when": "automatch fixups (declare the stack array/locals m2c references; move a foreign-switch case label to a goto label) with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
+    "title": "Draft the last 31 no-draft game targets: m2c stack arguments under the EE ABI, drafts that still fail in TU",
+    "description": "2026-11-21 after R207: diff_causes lists 31 game targets with no draft. 12 hit m2c's `Unable to find stack arg` (5 also unset-register reads): we run m2c as -t mipsel-gcc (o32: 4 argument registers, the rest on the stack) while EE MWCC passes 8 integer arguments in $a0-$a7 ($t0-$t3 in o32 names), so calls with more than 4 arguments lose theirs (dm22_cam_move, dm23_work_calc, dm24_*, Set_rank_name, entry_move, nwSetMenu_InputHandleName). m2c's mipsee target uses the EE argument registers but changes other output; try it per target as a context variant, or teach the local m2c patch the 8-register ABI. 17 now get m2c drafts but none compiles in TU context after repair; 2 are rejected by fixup for other reasons (cs_2DACE0 CS_PauseDraw00/07/08: sprintf varargs with unset registers).",
+    "done_when": "The stack-argument cause is fixed or a mipsee variant drafts those targets, with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -601,6 +601,7 @@
    "R203",
    "R205",
    "R206",
+   "R207",
    "R21",
    "R22",
    "R23",
