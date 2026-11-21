@@ -345,18 +345,42 @@ def m2c_asm(asm):
 CLOB = f"{OUT}/call_clobbers.json"  # tools/call_clobbers.py; read by the local m2c patch
 
 
-def m2c(asm, clob=False):
-    env = f"M2C_CALL_CLOBBERS={shlex.quote(CLOB)} " if clob else ""
-    flags = ['-t', 'mipsel-gcc-c', '--valid-syntax']
+# R208: o32 names of the EE argument registers 5-8 ($8-$11) and the temps after them ($12-$15), as m2c's mipsee
+# target names them (EE MWCC passes 8 integer arguments in registers; o32 puts the 5th+ on the stack)
+EE_REGS = {f"t{i}": f"a{i + 4}" for i in range(4)} | {f"t{i}": f"t{i - 4}" for i in range(4, 8)}
+
+
+def ee_register_names(text):
+    """The m2c input with o32 register names rewritten to mipsee ones ($t0 -> $a4, $t4 -> $t0)."""
+    return re.sub(r"\$(t[0-7])\b", lambda m: "$" + EE_REGS[m.group(1)], text)
+
+
+def _m2c_run(asm_path, target, env=""):
+    flags = ['-t', target, '--valid-syntax']
     cache_root = os.environ.get('MATCH_CONTEXT_CACHE_ROOT')
     if cache_root:
         import scratch_context_cache as cache
         with cache.context(cache_root, Path(WORK) / 'ctx.h', cache.tool_key(Path(__file__).resolve().parent.parent), flags,
                            Path(WORK) / 'context-ref.json') as context_path:
-            r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {shlex.quote(str(context_path))} {shlex.quote(m2c_asm(asm))}")
+            r = sh(f"{env}{PY} tools/m2c/m2c.py -t {target} --valid-syntax --context {shlex.quote(str(context_path))} {shlex.quote(asm_path)}")
     else:
-        r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {shlex.quote(WORK + '/ctx.h')} {shlex.quote(m2c_asm(asm))}")
+        r = sh(f"{env}{PY} tools/m2c/m2c.py -t {target} --valid-syntax --context {shlex.quote(WORK + '/ctx.h')} {shlex.quote(asm_path)}")
     return r.stdout
+
+
+def m2c(asm, clob=False):
+    env = f"M2C_CALL_CLOBBERS={shlex.quote(CLOB)} " if clob else ""
+    path = m2c_asm(asm)
+    out = _m2c_run(path, 'mipsel-gcc-c', env)
+    if "Unable to find stack arg" in out:
+        # R208: a call with more than 4 arguments: the EE passes the 5th-8th in $t0-$t3 (o32 names). Decompile with
+        # m2c's mipsee target on renamed registers (no clobber map: its register names are o32)
+        ee = f"{WORK}/m2c_in_ee.s"
+        write_atomic(ee, ee_register_names(open(path).read()))
+        alt = _m2c_run(ee, 'mipsee-gcc-c')
+        if "Unable to find stack arg" not in alt and "Decompilation failure" not in alt:
+            out = alt
+    return out
 
 
 def div_zero_check(code, asm_text):
