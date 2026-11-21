@@ -489,6 +489,53 @@
     "title": "Finish R212: the 28 unrun targets, a second pass on the 2-diff drafts, and load_set's failed build",
     "description": "2026-11-21 R212 was stopped after 67 of 95 targets. Left: 28 targets never run (`match_permute_db.py select --max-diff 20` minus results.jsonl), a second permuter pass on the 33 it improved (8 are now at 2 diff lines, and R212's MATCHes came from R200's improved drafts), and load_140750/load_set, which matches in TU context but failed the full ninja build during integration.",
     "done_when": "One bounded match_permute_db run over those targets; load_set's build failure explained or fixed; MATCHes integrated via match_queue_integrate; counts and INCLUDE_ASM in the note."
+   },
+   {
+    "id": "R214",
+    "order": 161,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "src/set04.c",
+     "try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c"
+    ],
+    "title": "Integrate swarm MATCH set04/pl_spcom_ef2 (TU caller calls it with no args)",
+    "description": "2026-11-21 swarm wave 1: the draft try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c is a standalone MATCH with signature (PLW *, s32, s32), but src/set04.c declares `M2C_UNK pl_spcom_ef2();` and the matched pl_spcom_ef calls it with no arguments, so integration fails (draft signature clashes). tucmp scores against the committed TU, so the caller change must land first in its own gated commit, e.g. `((void (*)())pl_spcom_ef2)();` with a prototyped declaration (pl_spcom_ef bytes must stay identical). A K&R definition is rejected by the stage gate parser.",
+    "done_when": "pl_spcom_ef2 integrated via match_queue_integrate with ninja byte-identical; game INCLUDE_ASM in the note."
+   },
+   {
+    "id": "R215",
+    "order": 162,
+    "phase": "P2",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/scratch/swarm_20261121/w5/hchar_addbsmem/best.c"
+    ],
+    "title": "make/hchar_addbsmem: stored best draft (diff 8, from R212 permuter) changes behaviour",
+    "description": "2026-11-21 swarm worker w5: the matching.db best draft for make/hchar_addbsmem scores diff 8 but its final store `*((void **) head) = head` is wrong behaviour; behaviour-correct versions score 16 (slot allocated to s0 instead of t1). Replace the retained best with a behaviour-correct draft (or park it with the reason) so no later integration picks the wrong one.",
+    "done_when": "Retained best draft is behaviour-correct or the target is parked with the reason; note says which."
+   },
+   {
+    "id": "R216",
+    "order": 163,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md",
+     ".claude/agents/swarm-matcher.md"
+    ],
+    "title": "Swarm wave 2: lean swarm-matcher workers on the remaining diff ≤20 near misses and the 21–60 band",
+    "description": "Run docs/matching-swarm.md with the updated swarm-matcher profile (one Bash call per attempt, TU-context diff each attempt, no Write tool) in a new session so the profile reloads. Wave 1 (2026-11-21) left 20 targets at diff 2–20 (pl1b/pl29/pl20, pshl2d ×2 a0-vs-a2 index, pls26 ×3, skb_on_ck 2, esel_work_mov13_01 2, …) and the 21–60 band has 172 targets. Measure tokens per match against wave 1 (≈0.9M worker tokens per match) and record a Runs row.",
+    "done_when": "Wave run and integrated; Runs row with worker tokens, matches and game INCLUDE_ASM in docs/matching-swarm.md."
    }
   ],
   "completed_ids": [
