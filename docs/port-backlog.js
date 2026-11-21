@@ -75,25 +75,66 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
-    "id": "P75",
-    "order": 10.6,
+    "id": "P78",
+    "order": 10.7,
+    "phase": "Q5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P75"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/README.md P75",
+     "port/tools/title_slice.c",
+     "port/FLIB.md draw path",
+     "port/include/port_asset.h"
+    ],
+    "title": "Native title model and material parity",
+    "description": "Trace guest title model draw, camera transforms and material/texture binding at the aligned flip and replace the native title slice's UNVERIFIED approximations with evidence-backed mappings.",
+    "done_when": "At the aligned flip 760, the native CPU output shows the title logo and background in the reference positions; the mesh/material/projection evidence and new RGB diff summary are recorded, and unsupported draw calls fail closed.",
+    "origin": "2026-11-21 P75 same-state comparison"
+   },
+   {
+    "id": "P79",
+    "order": 10.8,
     "phase": "Q5",
     "size": "S",
     "status": "Backlog",
     "depends": [
-     "P74"
+     "P75"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Game slice / build",
     "read": [
-     "docs/archive/port-backlog-done.js P70",
-     "docs/port-backlog.js P71-P74",
-     "port/recomp/probe.cpp title capture",
-     "docs/port_hal_spike.md"
+     "port/recomp/README.md P75",
+     "port/tools/title_slice.c",
+     "src/demo.c demo_wait00/01"
     ],
-    "title": "Compare native title with recomp reference",
-    "description": "Capture a recomp title frame at the same documented game state as the native fixture and compare native CPU and HAL frames with it.",
-    "done_when": "A reproducible same-state capture produces a pixel diff summary for CPU and HAL title frames, identifies frame alignment, and assigns each remaining difference to a game or render boundary.",
-    "origin": "2026-11-20 split from P64"
+    "title": "Native title fade and copyright layers",
+    "description": "Replace the title slice's fade and copyright counters with the reached game-driven composition, including the transition from the previous displayed scene.",
+    "done_when": "The native 60-flip capture renders the fade and legal text at their reference positions and times; aligned flip 702 and 760 lower-region differences are remeasured, with remaining boundaries logged.",
+    "origin": "2026-11-21 P75 same-state comparison"
+   },
+   {
+    "id": "P80",
+    "order": 10.9,
+    "phase": "Q5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P75"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/port_hal_spike.md P74",
+     "port/shims/host_gpu_front.c",
+     "port/shims/host_draw.c",
+     "port/recomp/README.md P75"
+    ],
+    "title": "Resolve title CPU and HAL alpha parity",
+    "description": "Investigate the title's high-alpha texels and CPU-versus-HAL blend differences against controlled GS reference pixels, then correct the confirmed renderer boundary.",
+    "done_when": "Controlled 0x80-0xFF source and target alpha cases identify which renderer matches the GS reference; the confirmed mismatch is fixed or recorded as an explicit unsupported mode, and the title CPU/HAL diff is remeasured.",
+    "origin": "2026-11-21 P74/P75 title frame comparison"
    },
    {
     "id": "P27",
@@ -562,6 +603,7 @@
    "P72",
    "P73",
    "P74",
+   "P75",
    "P76",
    "P77"
   ]
