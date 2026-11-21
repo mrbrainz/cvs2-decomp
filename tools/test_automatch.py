@@ -750,6 +750,15 @@ class SpliceParity(unittest.TestCase):
         self.assertEqual(out.count('extern Fad fad_tbl[];'), 1)
         self.assertIn('void user(void)', out)
 
+    def test_r208_forward_decl_of_later_tu_function_kept(self):
+        source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", entry_move);\n'
+                  'static void cursor5_mv(PLW *wk) {\n}\nvoid other(void) {\n}\n')
+        draft = ('#include "common.h"\nstatic void cursor5_mv(PLW *wk);\nvoid other(s32 a);\n'
+                 'void entry_move(void) {\n    tk_eff_set(0, cursor5_mv);\n    other(1);\n}\n')
+        out = self.splice(source, 'entry_move', draft)
+        self.assertLess(out.index('static void cursor5_mv(PLW *wk);'), out.index('void entry_move(void) {'))
+        self.assertNotIn('void other(s32 a);', out)  # a guessed prototype that differs is still dropped
+
     def test_r203_tu_data_declaration_of_fn_becomes_prototype(self):
         source = ('#include "common.h"\nextern u8 bat_main[];\n'
                   'void set(void **p) {\n    *p = (void *)bat_main;\n}\n'
