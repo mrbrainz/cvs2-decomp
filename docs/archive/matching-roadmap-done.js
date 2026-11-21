@@ -3454,6 +3454,24 @@
   "note": "2026-11-09 (Gemini): match_bundle diff() uses tucmp with fallback to cmpfn; injects TU top decls and up to 2 matched siblings; added BUNDLE_VERSION and --reopen-t4 flag in match_ladder and match_daemon; unit tests pass."
  },
  {
+  "id": "R200",
+  "order": 147,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/diff_causes/report.md",
+   "tools/permute_batch.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Overnight CPU permuter on regalloc/reorder near misses (diff <=20)",
+  "description": "2026-11-20 diff-cause report: 24 targets at diff <=20 differ only by register allocation (11) or instruction order (13), the classes the permuter and decl-order mutations fix. Phase 0 gave the permuter 60 s per function.",
+  "done_when": "One bounded overnight CPU run (permute_batch or ladder t3 with a real per-function budget) over those 24 targets, MATCHes integrated via match_queue_integrate, results noted; no model tokens.",
+  "note": "2026-11-21 (Claude Opus): bounded CPU permuter over the 32 diff_causes regalloc/reorder targets at TU diff <= 20 (try/scratch/r200/run.py: tools/permute.py from each matching.db best draft, 1200 s, 4 x -j 2; each output spliced back and scored with tucmp in TU context; offer_draft on improvement). The ladder's t3 had skipped most of them on isolated diff/similarity, and its 'best' path is not the DB best draft. 5 TU MATCHes integrated: dm03_id0e_move, oricom_ok_ck, message_move_30 (854166f9), vs14_appear1, Input_UserComment (637320d3; both were R182-parked and had to be unparked first, R211). 9 improved (load_player_face 20 -> 2, pshl1e type03_pos_set 4 -> 2, Input_UserId 18 -> 4, draw_work_stack and load_set 20 -> 6, screen_in_ck 20 -> 10, pls26 type04 12 -> 8, mv0a_03 8 -> 6, network_mode04 10 -> 9). AR_texture_work_start: draft compiles only in TU context, the permuter cannot start. 1307 -> 1302 game INCLUDE_ASM; ninja and coverage --check OK; no model tokens."
+ },
+ {
   "id": "R177",
   "order": 148,
   "phase": "P3",
