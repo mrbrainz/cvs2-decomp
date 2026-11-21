@@ -8,6 +8,7 @@ void pl29_sp0();
 s32 lk_sp_ck_0024C520();
 s32 hp_sp_ck_0024C540();
 #include "m2c.h"
+void pl29_special(PLW *wk);
 void pl29_sit_p01();
 void pl29_sit_k01();
 void pl29_nml_p01();
@@ -899,7 +900,20 @@ void em29_special(PLW *wk) {
     pl29_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_special);
+extern void (*pl29_sp_tbl__538[])(PLW *);
+void pl29_special(PLW *wk) {
+    u16 temp_a0;
+    u8 *temp_s0;
+    PLW *temp_s1;
+
+    temp_s1 = wk->opp;
+    temp_s0 = wk->unk_3C0;
+    pl29_sp_tbl__538[(u16) wk->unk_200](wk);
+    temp_a0 = (u16) wk->unk_200;
+    if (((temp_a0 == 6) || ((u32) (temp_a0 - 7) < 3U)) && (temp_s1->unk_144 < 0)) {
+        temp_s0[9] = (u8) temp_a0;
+    }
+}
 
 void pl29_sp0(PLW *wk) {
     pl29_sp0_tbl__552[wk->step]();
