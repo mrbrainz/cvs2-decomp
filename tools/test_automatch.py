@@ -286,6 +286,18 @@ class PrototypeCollection(unittest.TestCase):
                 'values': 'extern s32 values[2];', 'flag': 'extern s8 flag;',
             })
 
+    def test_r206_split_f64_pairs(self):
+        p = '    /* ABD40 001ABCC0 080081C4 */  '
+        lines = [p + 'lwc1       $f1, 0x8($a0)', p + 'lwc1       $f0, 0xC($a0)',   # pair: split
+                 p + 'swc1       $f1, 0x68($s0)', p + 'swc1       $f0, 0x6C($s0)',  # pair: split
+                 p + 'lwc1       $f2, 0x0($v1)', p + 'lwc1       $f1, 0x4($v1)',   # f2/f1 not a pair
+                 p + 'swc1       $f2, 0x30($s0)', p + 'swc1       $f3, 0x34($v0)']  # other base
+        out = am.split_f64_pairs(lines)
+        self.assertEqual(out[1].strip(), '/* ABD40 001ABCC0 080081C4 */  nop')
+        self.assertEqual(out[4].strip(), '/* ABD40 001ABCC0 080081C4 */  nop')
+        self.assertEqual(len(out), len(lines) + 2)
+        self.assertEqual([l for l in out if 'nop' not in l], lines)
+
     def test_r203_static_asm_and_tu_local_struct_tags(self):
         # src/cs_2DACE0.c `static asm void f(void);` and st00.c `struct stage_v3 {` broke every m2c context
         files = {

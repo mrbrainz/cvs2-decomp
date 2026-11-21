@@ -287,6 +287,24 @@ def jtables(asm, text):
     return out
 
 
+F32_MEM = re.compile(r"(\s+/\*.*?\*/\s+)(lwc1|swc1)\s+\$f(\d+),\s*[^(]*\((\$\w+)\)\s*$")
+
+
+def split_f64_pairs(lines):
+    """R206: m2c's Mips1DoubleLoadStorePattern folds two adjacent lwc1/swc1 of an even/odd FPR pair off one base
+    register into one ldc1/sdc1 (it skips this only for its mipsee target; we run mipsel-gcc). The EE FPU is
+    single precision, so the pair is two f32 fields, and the second register then reads as m2c's
+    `(second half of f64)` placeholder (adj_model_002: lwc1 $f1, 0x8 / lwc1 $f0, 0xC). A nop between the two
+    keeps them apart; m2c emits nothing for it."""
+    out = []
+    for l in lines:
+        a, b = (F32_MEM.match(out[-1]) if out else None), F32_MEM.match(l)
+        if a and b and a.group(2) == b.group(2) and a.group(4) == b.group(4) and int(a.group(3)) ^ 1 == int(b.group(3)):
+            out.append(f"{b.group(1)}nop")
+        out.append(l)
+    return out
+
+
 def m2c_asm(asm):
     """Copy of the splat .s for m2c: tail calls `j func` (+ delay slot) become
     `<delay>; jal func; nop; jr $ra; nop`, which m2c decompiles as a call + return.
@@ -311,6 +329,7 @@ def m2c_asm(asm):
             continue
         out.append(l)
         k += 1
+    out = split_f64_pairs(out)
     for sec, sym, words in tables:  # m2c only takes tables named jtbl_*/jpt_*/...
         out = [re.sub(rf"\b{sym}\b", f"jtbl_{sym}", l) for l in out]
         out += [f".section .{sec}", f"glabel jtbl_{sym}"] + [f".word {w}" for w in words]
