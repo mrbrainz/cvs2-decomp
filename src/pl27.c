@@ -274,7 +274,55 @@ void pl27_atck(PLW *wk) {
     pl27_sk_tbl__174[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_nml_p00);
+void pl27_nml_p00(void *arg0, M2C_UNK arg1);
+void pl27_nml_p00(void *arg0, M2C_UNK arg1) {
+    M2C_UNK var_a1;
+    u8 temp_a2;
+
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_a2 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_a2) {
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x26) {
+            var_a1 = 0;
+        } else {
+            var_a1 = 1;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x2C) {
+            ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
+            ((struct { s8 p[0x90]; s32 v; } *)arg0)->v = 0x60000;
+            ((struct { s8 p[0x98]; s32 v; } *)arg0)->v = -0x6000;
+            if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+                M2C_FIELD(arg0, s32 *, 0x90) = (s32) -M2C_FIELD(arg0, s32 *, 0x90);
+                M2C_FIELD(arg0, s32 *, 0x98) = (s32) -M2C_FIELD(arg0, s32 *, 0x98);
+            }
+            var_a1 = 2;
+        } else {
+            ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
+            ((struct { s8 p[0x90]; s32 v; } *)arg0)->v = 0x60000;
+            ((struct { s8 p[0x98]; s32 v; } *)arg0)->v = -0x6000;
+            if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+                M2C_FIELD(arg0, s32 *, 0x90) = (s32) -M2C_FIELD(arg0, s32 *, 0x90);
+                M2C_FIELD(arg0, s32 *, 0x98) = (s32) -M2C_FIELD(arg0, s32 *, 0x98);
+            }
+            var_a1 = 3;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x3A) {
+            var_a1 = 4;
+        } else {
+            var_a1 = 5;
+        }
+        break;
+    default:
+        var_a1 = arg1;
+        break;
+    }
+    pl_atck_nml(arg0, var_a1);
+}
 
 void pl27_nml_p01(PLW *wk) {
     pl_atck_move();
