@@ -86,6 +86,7 @@
     "row": "Port / Game slice / build",
     "read": [
      "docs/title-model-p78.md",
+     "docs/title-projection-p81.md",
      "port/tools/title_slice.c",
      "port/FLIB.md draw path",
      "port/recomp/README.md P75"
@@ -93,7 +94,8 @@
     "title": "Native title projection and draw-state parity",
     "description": "Trace guest camera and work transforms, hierarchy matrix use, clipping, depth, material colors and draw state at flip 760; replace the native title slice's remaining projection and raster approximations with evidence-backed behavior.",
     "done_when": "At aligned flip 760, native CPU output shows the title logo and background in reference positions; projection and draw-state evidence and a new RGB diff summary are recorded, and unsupported draw calls fail closed.",
-    "origin": "2026-11-21 P78 split; carries P78's unfinished visual acceptance criteria"
+    "origin": "2026-11-21 P78 split; carries P78's unfinished visual acceptance criteria",
+    "note": "2026-11-21 P81 partial: corrected title work state (type-4 position, inactive root 22), Y rotation, viewport/field factors, GS Z/test and font depth; two 60-flip invocations passed. RGB diff at flip 760 is 282,252/286,720 (lower 67,553/71,680), versus P79 282,238 (lower 67,491). Logo/background positions remain wrong. GS captures gated at flips 758/759 begin with prior target content and are incomplete draw intervals. See docs/title-projection-p81.md; correlate work/root, VU/GIF vertices, hierarchy and material state in one frame before closing."
    },
    {
     "id": "P80",

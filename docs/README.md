@@ -12,6 +12,7 @@
 | mechanics.md, chardata.md, assets.md | RE findings: game mechanics, character data, asset formats |
 | title-model-p78.md | Guest title mesh and material routing, flip-760 evidence, native comparison |
 | title-fade-p79.md | Title fade timing, prior-frame fixture, legal text, and aligned comparison |
+| title-projection-p81.md | Guest title projection and draw-state evidence, native result, remaining visual gap |
 | images/ | Diagrams and UI mockups |
 
 Add new docs here with one line.
