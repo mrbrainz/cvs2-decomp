@@ -1,71 +1,82 @@
 # Matching swarm (orchestrator + matcher subagents)
 
-How to run a Claude orchestrator with a swarm of matcher subagents over the shared queue. It is modelled on the
+How to run a Claude orchestrator with a swarm of matcher subagents over the shared queue. Modelled on the
 2026-11-16/17 Gemini/Antigravity swarm (7 matchers + 1 integrator, game INCLUDE_ASM 1,638 → 1,320). Queue mechanics:
-[parallel-matching.md](parallel-matching.md). Worker rules: [matching-worker.md](matching-worker.md). Results and
-cost of each run: section **Runs** below.
+[parallel-matching.md](parallel-matching.md). Bounded worker rules in general: [matching-worker.md](matching-worker.md);
+the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost per run: **Runs**.
 
 ## Roles
 
 | Role | Who | Does | Never |
 |---|---|---|---|
-| Orchestrator | the interactive session | claims targets, writes the brief, launches/resumes workers, stages, integrates, commits, keeps the token ledger | edits a worker's draft mid-run |
-| Matcher | `swarm-matcher` subagent (`.claude/agents/swarm-matcher.md`: Sonnet, Bash/Read/Write only) | `bundle` → `best-draft` → one change per `run` → `RESULT` lines | edits src/include/config/tools/docs, runs ninja, claims, integrates, commits |
+| Orchestrator | the interactive session | claims targets, launches/resumes workers, relays lessons, stages, fixes TU-side declaration clashes, integrates, commits, keeps the token ledger | edits a worker's draft mid-run |
+| Matcher | `swarm-matcher` subagent (Sonnet, Bash/Read only) | `bundle` → `best-draft` → one change per `run`, guided by the TU-context diff → `RESULT` lines | edits src/include/config/tools/docs, runs ninja, claims, integrates, commits |
 
 ## Preconditions (check before spending any tokens)
 
-1. **The orchestrator holds the Matching / automatch row** (src/, ninja, integration; split from the Matching
-   tools row on 2026-11-21). `matching.py run` refuses every scored attempt while another owner holds it
-   (2026-11-21: six workers launched under an R212 claim scored nothing). Workers inherit the orchestrator's row via
-   `MATCH_ROW_OWNER=<owner cell>` in each run command. Tool edits claim **Matching tools** instead and don't block.
-2. **No other sweep is working the same band.** Compare the claim list with any running permuter/ladder target file;
-   wait for it to finish (its improved drafts become your starting point).
-3. Usage: `get_usage`. Each worker launch costs about 73k tokens before any work (system prompt + tools). Do not
-   launch a wave that would take the 5-hour window past 70%.
-4. The user approved the scope: band, number of workers, model and attempts per target.
+1. **The orchestrator holds the Matching / automatch row** (src/, ninja, integration; split from the Matching tools
+   row on 2026-11-21). `matching.py run` refuses every scored attempt while another owner holds it (2026-11-21: six
+   workers launched under an R212 claim scored nothing). Workers pass `MATCH_ROW_OWNER=<owner cell>` on each run.
+2. **No other sweep is working the same targets.** Compare the claim list with any running permuter/ladder target
+   file; let it finish first (its improved drafts become the starting point: R212 took `key/skb_on_ck` 17 → 2).
+3. Usage (`get_usage`): stay under the CONTEXT.md stop marks; one 6-worker wave of 31 targets took ≤23 points of a Pro
+   5-hour window (other sessions were also running).
+4. The user approved the scope: band, number of workers, model, attempts per target.
+5. A new or changed agent profile loads only in a session started after the file changed (headless
+   `claude -p --agent swarm-matcher --strict-mcp-config --disable-slash-commands` works at once).
 
 ## Orchestrator steps
 
-1. Pick targets: `python3 tools/matching.py bands --max-diff N --limit K` (claim order). Skip targets already at diff 0
-   (those are integration problems, not matcher work).
-2. Group by TU family so each worker reuses declarations (pls26 ×3, exbs ×3, pl_266FC0 ×2, …). 5–6 targets per worker.
-3. Claim each target: `matching.py claim --owner swarm-wN --target TU/FN --attempt-limit 8`; read tokens back from
-   `matching.db` (`select owner,target,token,best_diff from targets where owner like 'swarm-w%'`).
-4. Write one shared brief file (scratch) and give each worker only: brief path, OWNER, and its TARGET/TOKEN/SCRATCH
-   lines. Launch all workers in one message, in the background.
-5. When a worker reports: record its tokens and `RESULT` lines in the ledger. For later waves **resume the same
-   worker** (SendMessage) with new claims instead of launching a new one: it keeps its context and skips the
-   ~73k start cost.
-6. Stage MATCHes: `python3 tools/match_queue_integrate.py stage TU/FN=/abs/draft.c …`; then one
-   `match_queue_integrate.py integrate` gate per wave (ninja + coverage), commit with before → after game INCLUDE_ASM.
-7. Retry policy: targets that ended at the 3-without-improvement stop go back to available with their hypotheses
-   recorded (the runner keeps them); don't re-send the same worker the same target without a new hypothesis.
+1. Pick targets: `python3 tools/matching.py bands --max-diff N --limit K` (claim order). Skip targets already at diff 0:
+   those are integration problems (for example R195), not matcher work.
+2. Group by TU family so each worker reuses declarations (pls26 ×3, exbs ×3, pl_266FC0 ×2, …), 5–6 targets per worker,
+   nearest diff first.
+3. Claim: `matching.py claim --owner swarm-wN --target TU/FN --attempt-limit 8`; read tokens back from `matching.db`
+   (`select owner,target,token,best_diff from targets where owner like 'swarm-w%'`).
+4. Give each worker only OWNER, the `MATCH_ROW_OWNER=...` prefix and its TARGET/TOKEN/SCRATCH lines, plus any
+   unscored hypothesis from an earlier visit. Launch all in one message, in the background.
+5. Relay each `LESSON` line to the workers still running (SendMessage); resume a stopped worker instead of launching a
+   new one (no second start cost).
+6. Stage each MATCH as it arrives: `python3 tools/match_queue_integrate.py stage TU/FN=/abs/draft.c`. Typical
+   rejections and fixes: a duplicate typedef or prototype the TU already has (drop it from the draft); a caller in the
+   TU using a cast or an older declaration (cast in the draft). A clash that needs a TU-side caller change can't be
+   staged in the same pass, because `tucmp` scores against the committed TU: give it its own ticket.
+7. One gate for the wave: `MATCH_ROW_OWNER=... python3 tools/match_queue_integrate.py integrate --result FILE.json`
+   (ninja byte-identical + coverage; it commits one per target). Then `recover` any claim that was not worked, update
+   Status, HISTORY and the **Runs** table, and release the row.
 
-## Worker brief (essentials)
+## Token-efficiency rules (measured)
 
-- Read only docs/matching-worker.md; not CONTEXT/HISTORY/NOTES.
-- `bundle` first (`--max-chars 12000` when it refuses at 8000), `best-draft --out`, no baseline run when a score exists.
-- One evidence-based change per scored attempt; read only short diff excerpts.
-- Stop at MATCH, at the limit, or after 3 attempts without improvement.
-- An infrastructure refusal ends the batch (don't retry).
-- Final output is only `RESULT …` lines + one `LESSON` line (keeps hand-back tokens small).
+- **Use `swarm-matcher`, never general-purpose.** First-turn context: general-purpose 58.6k (inherits every MCP
+  server, all system tools, skills, memory), `swarm-matcher` 14.5k in-app (12.9k headless).
+- **Cache reads are the bill.** Every turn re-sends the whole context: wave 1 had 205 worker turns, 8.25M cache
+  reads, 0.37M cache writes and 0.11M output. So cut turns, not words: one Bash call per attempt
+  (write draft + run + diff + heartbeat), and no turn spent reading docs (the rules are in the profile).
+- **Show the diff.** `run` prints only `diff=N`. The TU-context diff (`bundle --draft … | sed -n '/^## Diff vs target/,
+  /^## Current C draft/p'`) turned blind guessing into targeted edits (`pl1b_jatck_set`: three blind tries at diff 2,
+  then a store swap seen in the diff matched). Trust it over `run` when they disagree (`dm06_id10_move`: run 99,
+  bundle MATCH, stage MATCH).
+- Stop a target after 3 attempts without improvement; a 3-without-improvement stop is cheaper than spending all 8.
+- Keep the orchestrator small: read only worker `RESULT` lines, never transcripts; measure workers from transcript
+  usage afterwards.
 
-## Token-efficiency rules
+## Evaluation (2026-11-21)
 
-- Use the `swarm-matcher` agent, never general-purpose. Measured first-turn context 2026-11-21: general-purpose
-  58.6k (inherits every MCP server, all system tools, skills, memory); `swarm-matcher` 12.9k
-  (`claude -p --agent swarm-matcher --strict-mcp-config --disable-slash-commands`). Every turn re-sends that context:
-  the blocked general-purpose workers read 0.6–1.2M cached input tokens each for 3–5k output.
-- The profile embeds the worker rules, so no turn is spent reading matching-worker.md. Each Bash call combines
-  steps (bundle + best-draft; run + heartbeat, output `| tail -40`).
-- Prefer fewer, longer-lived workers (resume them via SendMessage) over many short ones.
-- A new agent profile only appears in a session started after the file exists; headless `claude -p --agent` works at
-  once and prints exact usage (`--output-format json`).
-- Agentic visits are the expensive path (supervisor visits since 2026-11-18: 288 visits, 8 diff-0 results, 27.8M
-  tokens ≈ 3.5M per match). Use the swarm only on targets where the cheap paths (CPU ladder t0–t3, permuter, one-shot
-  t4 call) have already run.
-- Keep the orchestrator's own context small: never read worker transcripts, only their final lines.
+| Approach | Targets | Matches | Hit rate | Tokens (incl. cache reads) | Tokens per match | Notes |
+|---|---|---|---|---|---|---|
+| This swarm, wave 1 (6 × Sonnet `swarm-matcher`, diff ≤20 band) | 31 | 10 integrated (+1 staged, blocked by a TU caller) | 32% | 8.73M workers + orchestrator (not separable) | ≈0.9M (workers) | 100 scored runs, ≈6 min of runs; R212's permuter drafts as the starting point |
+| Supervisor visits (`match_supervisor.py`, Claude, since 2026-11-18) | 260 | 8 | 3% | 27.8M | ≈3.5M | Bash-less MCP workers, mixed bands, recorded in `attempts` (kind=visit) |
+| Gemini/Antigravity swarm (2026-11-16/17, 7 matchers + integrator) | — | ≈318 | — | not recorded | — | Easier queue (1,638 left, many low-diff targets); yield over two days |
+
+Reading it: per match, the lean swarm used about a quarter of the supervisor path's tokens and hit ten times as often
+on its band. The Gemini swarm's volume came from a richer queue and two days of running, and its cost is unknown, so
+it isn't comparable per token. What carried the yield in both swarms is the same: many interactive workers with
+compiler feedback, family-grouped targets and one integrator gating batches. The remaining band (21–60, 172
+targets; parked 207) will hit less often, so expect the per-match cost to rise.
 
 ## Runs
 
-(filled in per run: date, band, workers × model, attempts, tokens / plan %, MATCHes integrated, tokens per MATCH)
+| Date | Band | Workers | Targets | Scored runs | Matches | Worker tokens (cache r/w, out) | 5-hour window | Game INCLUDE_ASM |
+|---|---|---|---|---|---|---|---|---|
+| 2026-11-21 (blocked attempt) | ≤20 | 6 × general-purpose | 32 | 0 | 0 | ≈0.44M context, 0 work | 6 → 17% | 1,302 |
+| 2026-11-21 wave 1 | ≤20 | 6 × swarm-matcher | 31 | 100 | 10 | 8.25M / 0.37M, 0.11M | 29 → 52% (shared) | 1,299 → 1,289 |
