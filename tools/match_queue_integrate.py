@@ -149,6 +149,7 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
     near_misses = []
     compile_failures = []
     gate_rejected = []
+    unparked = []
 
     store = root / 'try/matching'
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -166,6 +167,11 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
             try:
                 with match_db.tx(con):
                     con.execute("UPDATE targets SET integration_failed_json=NULL WHERE target=?", (target,))
+                # R211: a park from an earlier model visit (R182) would keep the verified MATCH out of the flush
+                row = con.execute("SELECT parked_reason FROM targets WHERE target=?", (target,)).fetchone()
+                if row and row[0]:
+                    match_db.unpark(con, target, reason='R211: staged as a verified TU-context MATCH')
+                    unparked.append(target)
             finally:
                 con.close()
             with match_db.tasks_state(store) as data:
@@ -201,6 +207,7 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
         'near_misses': near_misses,
         'compile_failures': compile_failures,
         'gate_rejected': gate_rejected,
+        'unparked': unparked,
         'waiting_candidates': waiting_count,
         'integrated': [],
         'integration_commit': None,
