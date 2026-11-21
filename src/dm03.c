@@ -338,7 +338,16 @@ void dm03_id02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id02_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id02_move);
+void dm03_id02_move(PLW *wk);
+void dm03_id02_move(PLW *wk) {
+    s16 temp_a1;
+
+    temp_a1 = wk->unk_088;
+    if (((temp_a1 == 7) || (temp_a1 == 8) || ((u32) (temp_a1 - 0x67) < 2U)) && (M2C_FIELD(Sys, s16 *, 0xE) > 0xAF)) {
+        Push_work(wk);
+        return;
+    }
+}
 
 void dm03_id03();
 void dm03_id03(PLW *wk) {
