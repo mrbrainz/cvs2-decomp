@@ -96,26 +96,6 @@
     "origin": "2026-11-21 P78 split; carries P78's unfinished visual acceptance criteria"
    },
    {
-    "id": "P79",
-    "order": 10.8,
-    "phase": "Q5",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P75"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/recomp/README.md P75",
-     "port/tools/title_slice.c",
-     "src/demo.c demo_wait00/01"
-    ],
-    "title": "Native title fade and copyright layers",
-    "description": "Replace the title slice's fade and copyright counters with the reached game-driven composition, including the transition from the previous displayed scene.",
-    "done_when": "The native 60-flip capture renders the fade and legal text at their reference positions and times; aligned flip 702 and 760 lower-region differences are remeasured, with remaining boundaries logged.",
-    "origin": "2026-11-21 P75 same-state comparison"
-   },
-   {
     "id": "P80",
     "order": 10.9,
     "phase": "Q5",
@@ -606,7 +586,8 @@
    "P75",
    "P76",
    "P77",
-   "P78"
+   "P78",
+   "P79"
   ]
  },
  "archive": "archive/port-backlog-done.js"
