@@ -58,6 +58,14 @@ class Classify(unittest.TestCase):
         self.assertEqual(dc.compile_kind("function call 'f()' does not match"), 'call-signature')
         self.assertEqual(dc.compile_kind('compile timeout'), 'timeout')
 
+    def test_rescore_compile_only_with_flag(self):
+        import argparse
+        on, off = argparse.Namespace(rescore_compile=True), argparse.Namespace(rescore_compile=False)
+        self.assertTrue(dc.stale_compile({'primary': 'compile'}, on))
+        self.assertFalse(dc.stale_compile({'primary': 'compile'}, off))
+        self.assertFalse(dc.stale_compile({'primary': 'fpu'}, on))
+        self.assertFalse(dc.stale_compile(None, on))
+
     def test_summary_counts_and_bands(self):
         cache = {'a/f': dict(primary='regalloc', tags=['regalloc'], diff=2, stored_diff=2),
                  'a/g': dict(primary='compile', tags=['redeclared'], diff=None, stored_diff=5),
