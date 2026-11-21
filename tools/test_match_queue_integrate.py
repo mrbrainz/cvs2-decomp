@@ -193,6 +193,22 @@ class Candidates(unittest.TestCase):
         # Candidates function detects it
         self.assertEqual(qi.candidates(self.root), ['tu/match_fn'])
 
+    def test_r211_stage_unparks_a_verified_match(self):
+        self.src('tu', self.asm('tu', 'match_fn'))
+        d = self.root / 'm.c'
+        d.write_text('void match_fn(void){}')
+        con = match_db.connect(match_db.db_path(self.store))
+        with match_db.tx(con):
+            con.execute("INSERT OR IGNORE INTO targets(target, tu, fn, status, history_json, updated_at, queued)"
+                        " VALUES ('tu/match_fn', 'tu', 'match_fn', 'available', '[]', 'x', 1)")
+            con.execute("UPDATE targets SET parked_reason='R182: visit 2 did not improve' WHERE target='tu/match_fn'")
+        con.close()
+        with mock.patch.object(qi, 'verify_target', side_effect=lambda t, dr, root=self.root:
+                               dict(target=t, draft=str(dr), result='MATCH', diff=0, error=None)):
+            summary = qi.stage_targets([f'tu/match_fn={d}'], jobs=1, flush=False, root=self.root)
+        self.assertEqual(summary['unparked'], ['tu/match_fn'])
+        self.assertEqual(qi.candidates(self.root), ['tu/match_fn'])
+
     def test_stage_flush_threshold(self):
         self.src('tu', self.asm('tu', 'm1') + self.asm('tu', 'm2'))
         d = self.root / 'code.c'
