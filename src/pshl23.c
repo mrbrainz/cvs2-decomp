@@ -11,10 +11,54 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl23_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_set);
-
 extern void (*pshl23_jmp_tbl__53[])();
 static void pshl23_move();
+s32 fptosi(f32);
+s32 pshl23_set(PLW *arg0, PLW *arg1);
+s32 pshl23_set(PLW *arg0, PLW *arg1)
+{
+  PLW *temp_v0;
+  void *r;
+  s16 y1;
+  s32 y0;
+  s16 res;
+  f32 sc;
+  r = (void *) Pull_hitck(0, 0x80, 0);
+  temp_v0 = r;
+  if (r != 0)
+  {
+    temp_v0->unk_000 = 1;
+    temp_v0->move = pshl23_move;
+    temp_v0->owner = arg0;
+    temp_v0->unk_001 = arg0->unk_001;
+    temp_v0->unk_08C = arg0->unk_548;
+    temp_v0->unk_08E = 0;
+    temp_v0->unk_020 = arg0->unk_142;
+    temp_v0->unk_142 = arg0->unk_142;
+    temp_v0->unk_0AF = arg0->unk_0AF;
+    temp_v0->unk_15A = arg0->unk_15A;
+    temp_v0->unk_15C = arg0->unk_15C;
+    y1 = arg1->pos_y;
+    y0 = arg0->pos_y;
+    sc = arg0->unk_04C;
+    res = y1;
+    if (((f32) y1) < (((f32) y0) + (32.0f * sc)))
+    {
+      res = y0 + fptosi(32.0f * sc);
+    }
+    else
+      if (!(((f32) y1) <= (((f32) y0) + (64.0f * sc))))
+    {
+      res = y0 + fptosi(64.0f * sc);
+    }
+    temp_v0->pos_y = res;
+    temp_v0->unk_024 = 2;
+    arg0->unk_1D6 += 1;
+  }
+  arg0->shell = temp_v0;
+  return (s32) temp_v0;
+}
+
 static void pshl23_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
