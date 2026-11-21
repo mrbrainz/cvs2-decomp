@@ -146,7 +146,7 @@ void title_entry_demo_wait00(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
                   << " Psw hash=" << hash_bytes(ram + psw_addr, psw_size) << std::dec << std::endl;
     }
     guest_demo_wait00(ram, ctx, rt);
-    if (title_entry_captured && state_ee) state_ee->requestStop();
+    if (title_entry_captured && state_ee && !std::getenv("CVS2_PROBE_TITLE_ENTRY_CONTINUE")) state_ee->requestStop();
 }
 
 void pad_on_flip(uint64_t n) {
@@ -360,6 +360,12 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
                 std::string png = png_out_path; size_t dot = png.rfind('.');
                 png = (dot == std::string::npos ? png : png.substr(0, dot)) + "_" + std::to_string(n) + ".png";
                 if (stbi_write_png(png.c_str(), int(w), int(h), 4, pixels.data(), int(w) * 4)) std::cout << "[probe] Saved frame " << n << " to " << png << std::endl;
+                if (std::getenv("CVS2_PROBE_RAW")) {
+                    std::string raw = png.substr(0, png.size() - 4) + ".rgba";
+                    FILE *out = std::fopen(raw.c_str(), "wb");
+                    if (!out || std::fwrite(pixels.data(), 1, pixels.size(), out) != pixels.size() || std::fclose(out))
+                        throw std::runtime_error("recomp raw frame write failed: " + raw);
+                }
                 if (const char *pre = std::getenv("CVS2_PROBE_RAMDUMP"))
                     if (FILE *f2 = std::fopen((std::string(pre) + "_" + std::to_string(n) + ".ram").c_str(), "wb")) { std::fwrite(rt->memory().getRDRAM(), 1, 32u << 20, f2); std::fclose(f2); }
             }

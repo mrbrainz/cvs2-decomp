@@ -113,6 +113,53 @@ Repeat with `title_b.txt` and `run_b.log`, then `cmp` the two text files. They c
 
 With the original disc ELF (SHA-256 `46ab088ecadb7b4542c397bdd63747931260dbc040f08fa2fca8593e3e1dad2d`), the O1 probe built 13,233 guest bodies and 9 boundary forwarders. Two runs captured at flip 701, just before `demo_wait00`: Sys pointer `0x49D370`, Sys hash `a54133cfa98e6e4d`, Psw hash `d4657e379f640e15`, and equal snapshot SHA-256 `c0f88aebe976d70fb1df4af6a5f2ea922d2645d7cf26179f139e789eeaf8654a`. Decoded fields: `Sys[0..3]=1,5,0,0`; `Sys+0x30=0x40`; `Sys+8` (s16) = 180; `Sys+0x46=0`; `Psw[2]=Psw[12]=0`. `Sys+2`, `Sys+8`, and `Sys+0x46` are the fields touched by `demo_wait00` (`src/demo.c`); Psw is included for the surrounding title update path. No raw bytes are committed.
 
+## Same-state native title comparison (P75)
+
+The P70 wrapper normally stops after `demo_wait00`. Set
+`CVS2_PROBE_TITLE_ENTRY_CONTINUE=1` to continue the original body and capture
+displayed frames; `CVS2_PROBE_RAW=1` writes raw RGBA next to each requested PNG.
+From the repository root, with the original ELF and disc:
+
+```
+make -C port/recomp OPT=1 all
+mkdir -p try/scratch/p75
+CVS2_PROBE_SECONDS=110 CVS2_PROBE_PAD=150:4000:4,700:0008:6 \
+  CVS2_PROBE_TITLE_ENTRY=try/scratch/p75/entry.txt \
+  CVS2_PROBE_TITLE_ENTRY_CONTINUE=1 \
+  CVS2_PROBE_STATE_HASH=try/scratch/p75/state.csv CVS2_PROBE_STOP_FLIP=761 \
+  CVS2_PROBE_PNG_FLIP=702,760 CVS2_PROBE_RAW=1 \
+  CVS2_PROBE_PNG=try/scratch/p75/ref.png PORT_HEADLESS=1 \
+  port/build/recomp-O1/probe disc/SLUS_202.46 disc >try/scratch/p75/run.log 2>&1
+PORT_TITLE_ENTRY=../try/scratch/p70/title_a.txt \
+  make -C port titlegputest TITLE_GPU_OUT=../try/scratch/p75/native
+python3 port/recomp/title_compare.py try/scratch/p75/ref_760.rgba \
+  try/scratch/p75/native/cpu/frame_58.rgba \
+  try/scratch/p75/native/gpu/frame_58.rgba
+python3 -m unittest discover -s port/recomp -p test_title_compare.py
+```
+
+The capture at `demo_wait00` is flip 701, before its first guest write.
+`demo_wait00` changes Sys+2 from 0 to 1, and `demo_wait01` runs on following
+updates (`src/demo.c:221-272`). The recomp flip 702 state is therefore the
+first post-initializer state (native frame 0); flip 760 is 58 updates later
+(native frame 58). This is a **game-state alignment**. Presentation retains the
+ranking scene during the early fade, so the visible images are not aligned by
+content at flip 702. The P75 capture at flips 702 and 760 repeated byte for
+byte, including the P70 entry bytes. Files under `try/scratch/p75/` are ignored.
+
+At flip 760, the recomp displays the composed title logo, background and
+copyright text. Against its 640x448 raw frame, native CPU frame 58 differs in
+RGB at 285,179/286,720 pixels; native HAL frame 58 differs at 285,201 pixels.
+CPU and HAL differ from each other at 161,743 pixels. The native title slice
+only draws `draw_AdDemo`'s model chains with an UNVERIFIED host camera and PMD
+material mapping (`port/tools/title_slice.c`); it counts `copyright_disp` and
+the fade boundary without rendering them. This accounts for the missing legal
+text and early transition, while the wrong logo/background geometry remains
+at the model draw/material/projection boundary (its individual cause is
+UNVERIFIED). CPU/HAL blend and target-alpha differences are measured in
+`docs/port_hal_spike.md`; this reference comparison does not identify which
+renderer is more accurate within the incomplete native composition.
+
 ## Determinism replay (P27)
 
 `port/tools/determinism.py` records one trace per host with the same input script
