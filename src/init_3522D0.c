@@ -799,7 +799,44 @@ void free_node(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", alloc_record);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_node);
+typedef struct SNode {
+    u8 *ent;
+    struct SNode *next;
+} SNode;
+SNode **srch_node(u8 *arg0, s16 arg1, SNode **arg2);
+SNode **srch_node(u8 *arg0, s16 arg1, SNode **arg2) {
+    SNode *prev;
+    SNode *cur;
+    s32 h;
+    s32 r;
+    s16 len;
+
+    prev = 0;
+    cur = (SNode *)hash_tab[h = hashfunc(arg0)];
+    if (cur != 0) {
+        for (;;) {
+            len = cur->ent[2];
+            r = ask_strncmp((s8 *)(cur->ent + 3), arg0, len);
+            if (r == 0) {
+                if (arg1 == len) {
+                    break;
+                }
+            } else if (r > 0) {
+                break;
+            }
+            prev = cur;
+            cur = cur->next;
+            if (cur == 0) {
+                break;
+            }
+        }
+    }
+    *arg2 = cur;
+    if (prev == 0) {
+        return (SNode **)&hash_tab[h];
+    }
+    return &prev->next;
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", page_gc);
 

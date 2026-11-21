@@ -198,7 +198,35 @@ INCLUDE_ASM("asm/nonmatchings/his", his_model_005_sub);
 
 INCLUDE_ASM("asm/nonmatchings/his", his_model_005);
 
-INCLUDE_ASM("asm/nonmatchings/his", his_model_006);
+void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
+void nfSetColor(s32);
+void yes_no_disp_yu(s32, s32);
+extern char *his_data_clr_mes;
+void his_model_006(PLW *arg0);
+void his_model_006(PLW *arg0) {
+    char buf[0x48];
+
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        if (Sys->unk_000[6] != 8) {
+            arg0->unk_004 = 0x63;
+            arg0->unk_002 = 0;
+            break;
+        }
+        nfSetColor(0);
+        strcpy(buf, *(char **)((u8 *)&his_data_clr_mes));
+        gfDisp_yu((f32)(0x140U - ((u32)strlen(buf) / 2) * 10), 0, 320.0f, buf);
+        yes_no_disp_yu(Sys->unk_000[0x12], 0x15E);
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/his", his_model_007);
 

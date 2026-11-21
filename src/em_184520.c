@@ -1086,9 +1086,69 @@ void read22(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read23);
-
 extern void (*em_read3_tbl__636[])();
+extern void (*em_read5_tbl__680[2])();
+extern void (*em_read6_tbl__706[])();
+extern void (*em_read60_tbl[])();
+extern void (*em_if_read_tbl__1039[])();
+extern void (*em_if_read0_tbl__1047[])();
+extern void (*em_if_read1_tbl__1055[])();
+extern void (*em_if_read6_tbl__1071[])();
+extern void (*es_read60_tbl[])();
+extern void (*em_if_read9_tbl__1102[])();
+extern void (*em_if_reada_tbl__1110[])();
+extern void (*em_read7_tbl__1135[2])();
+extern void (*em_read9_tbl__1161[])();
+extern void (*em_reada_tbl__1189[])();
+extern void (*em_reada1_tbl__1201[])();
+extern void (*sw_read_tbl__1483[])();
+extern void (*sw_read0_tbl__1495[])();
+extern void (*sw_read1_tbl__1503[])();
+extern void (*sw_read9_tbl__1536[])();
+extern void (*es_read_tbl__1571[])();
+extern void (*es_read0_tbl__1583[])();
+extern void (*es_read1_tbl__1591[])();
+extern void (*es_read9_tbl__1624[])(PLW *);
+extern void (*em_read_tbl__1654[])();
+extern void (*em_move1_tbl__1790[])();
+extern void (*em_move3_tbl__1975[])();
+extern void (*em_read_tbl__2169[])();
+void read23(PLW *wk);
+void read23(PLW *wk) {
+    struct { s8 p[0x49c]; u16 v; } *fa_49C = (void *)wk;
+    struct { s8 p[0x49e]; u16 v; } *fa_49E = (void *)wk;
+
+    wk->unk_492 = 2;
+    wk->unk_493 = 0;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 3;
+    wk->step = 7;
+    wk->unk_4AF[1] = 1;
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    fa_49C->v = a0_read(2);
+    a0_work_calc(2);
+    fa_49E->v = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_1DA[2] = (u16)wk->unk_49A >> 8;
+    wk->unk_1F8[0] = *(u8 *)&wk->unk_49A;
+    wk->unk_49C[5] = fa_49C->v >> 8;
+    wk->unk_49C[4] = *(s8 *)&fa_49C->v & 0x7F;
+    switch (fa_49C->v & 0xF) {
+    case 0:
+    case 1:
+    case 3:
+        break;
+    case 2:
+        wk->unk_4AA = fa_49E->v;
+        break;
+    default:
+        error_to_taiki(wk, 6);
+        break;
+    }
+}
+
 void em_read3(void *arg0);
 void em_read3(void *arg0) {
     s32 temp_s0;
@@ -1240,7 +1300,6 @@ void em_read4(PLW *arg0) {
     arg0->unk_1B7 = 0;
 }
 
-extern void (*em_read5_tbl__680[2])();
 void em_read5(void *arg0);
 void em_read5(void *arg0) {
     s32 temp_s0;
@@ -1305,7 +1364,6 @@ block_5:
 }
 
 extern u8 em_err_w2[4];
-extern void (*em_read6_tbl__706[])();
 void em_read6(s32 a0);
 void em_read6(s32 a0) {
     s32 temp_a2;
@@ -1320,7 +1378,6 @@ void em_read6(s32 a0) {
 }
 
 extern s32 (*em_sp_ck_jmp[])();
-extern void (*em_read60_tbl[])();
 void em_read60(PLW *wk);
 void em_read60(PLW *wk) {
     u16 temp_a2;
@@ -1837,7 +1894,6 @@ void em_read62(PLW *wk) {
     next_read(wk);
 }
 
-extern void (*em_if_read_tbl__1039[])();
 static void if_read_sub(PLW *wk) {
     u16 uninit_a2;
     s32 temp_v1;
@@ -1853,7 +1909,6 @@ static void if_read_sub(PLW *wk) {
     em_if_read_tbl__1039[temp_v1](wk);
 }
 
-extern void (*em_if_read0_tbl__1047[])();
 void if_read0(PLW *wk);
 void if_read0(PLW *wk) {
     u16 uninit_a2;
@@ -1871,7 +1926,6 @@ void if_read0(PLW *wk) {
     if_read_sub(wk);
 }
 
-extern void (*em_if_read1_tbl__1055[])();
 void if_read1(PLW *wk);
 void if_read1(PLW *wk) {
     u16 r;
@@ -1903,7 +1957,6 @@ void if_read3(PLW *wk) {
     if_read_sub(wk);
 }
 
-extern void (*em_if_read6_tbl__1071[])();
 void if_read6(PLW *wk);
 void if_read6(PLW *wk) {
     u16 value;
@@ -1919,7 +1972,6 @@ void if_read6(PLW *wk) {
     em_if_read6_tbl__1071[index](wk);
 }
 
-extern void (*es_read60_tbl[])();
 void if_read60(PLW *wk);
 void if_read60(PLW *wk) {
     u16 r;
@@ -1962,7 +2014,6 @@ void if_read7(PLW *wk) {
     if_read_sub(wk);
 }
 
-extern void (*em_if_read9_tbl__1102[])();
 void if_read9(PLW *wk);
 void if_read9(PLW *wk) {
     u16 value;
@@ -1980,7 +2031,6 @@ void if_read9(PLW *wk) {
     if_read_sub(wk);
 }
 
-extern void (*em_if_reada_tbl__1110[])();
 void if_reada(PLW *wk);
 void if_reada(PLW *wk) {
     u16 value;
@@ -2027,7 +2077,6 @@ void if_readc(PLW *wk) {
     if_read_sub(wk);
 }
 
-extern void (*em_read7_tbl__1135[2])();
 void em_read7(PLW *wk);
 void em_read7(PLW *wk) {
     u16 temp_a2;
@@ -2074,7 +2123,6 @@ void em_read8(PLW *wk) {
     next_read(wk);
 }
 
-extern void (*em_read9_tbl__1161[])();
 void em_read9(PLW *wk);
 void em_read9(PLW *wk) {
     u16 temp_a2;
@@ -2125,7 +2173,6 @@ void em_read93(PLW *wk) {
     next_read(wk);
 }
 
-extern void (*em_reada_tbl__1189[])();
 void em_reada(PLW *wk);
 void em_reada(PLW *wk) {
     u16 temp_a2;
@@ -2145,7 +2192,6 @@ void em_reada0(PLW *wk) {
     em_reada1(wk);
 }
 
-extern void (*em_reada1_tbl__1201[])();
 void em_reada1(PLW *wk) {
     u16 value;
     s32 index;
@@ -2581,7 +2627,6 @@ static void sw_end_seek(void *arg0) {
     next_read((PLW *)arg0);
 }
 
-extern void (*sw_read_tbl__1483[])();
 static void sw_read_sub(PLW *wk) {
     s16 value;
     value = a0_read(1);
@@ -2599,7 +2644,6 @@ static void sw_read_sub(PLW *wk) {
     sw_read_tbl__1483[value](wk);
 }
 
-extern void (*sw_read0_tbl__1495[])();
 void sw_read0(PLW *wk);
 void sw_read0(PLW *wk) {
     u16 value;
@@ -2617,7 +2661,6 @@ void sw_read0(PLW *wk) {
     sw_read_sub(wk);
 }
 
-extern void (*sw_read1_tbl__1503[])();
 void sw_read1(PLW *wk);
 void sw_read1(PLW *wk) {
     u16 uninit_a2;
@@ -2686,7 +2729,6 @@ void sw_read7(PLW *wk) {
     sw_read_sub(wk);
 }
 
-extern void (*sw_read9_tbl__1536[])();
 void sw_read9(PLW *wk);
 void sw_read9(PLW *wk) {
     u16 value;
@@ -2760,7 +2802,6 @@ void sw_reada(PLW *wk) {
     }
 }
 
-extern void (*es_read_tbl__1571[])();
 static void es_read_sub(PLW *wk) {
     s16 value;
     value = a0_read(1);
@@ -2778,7 +2819,6 @@ static void es_read_sub(PLW *wk) {
     es_read_tbl__1571[value](wk);
 }
 
-extern void (*es_read0_tbl__1583[])();
 void es_read0(PLW *wk);
 void es_read0(PLW *wk) {
     u16 value;
@@ -2796,7 +2836,6 @@ void es_read0(PLW *wk) {
     es_read_sub(wk);
 }
 
-extern void (*es_read1_tbl__1591[])();
 void es_read1(PLW *wk);
 void es_read1(PLW *wk) {
     u16 value;
@@ -2865,7 +2904,6 @@ void es_read7(PLW *wk) {
     es_read_sub(wk);
 }
 
-extern void (*es_read9_tbl__1624[])(PLW *);
 void es_read9(PLW *wk);
 void es_read9(PLW *wk) {
     u16 temp_v1;
@@ -2928,7 +2966,6 @@ static void em_move(PLW *wk) {
     em_read_tbl__1649[(u8) wk->unk_492]();
 }
 
-extern void (*em_read_tbl__1654[])();
 void em_move0();
 void em_move0(PLW *wk) {
     em_read_tbl__1654[(u8) wk->unk_493]();
@@ -3136,7 +3173,6 @@ void em_move0d(s32 arg0) {
     }
 }
 
-extern void (*em_move1_tbl__1790[])();
 void em_move1();
 void em_move1(PLW *wk) {
     em_move1_tbl__1790[(u8) wk->unk_493]();
@@ -3307,7 +3343,50 @@ void em_move16(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move17);
+void em_move17(PLW *wk);
+void em_move17(PLW *wk) {
+    s16 d;
+    u16 x;
+    s16 y;
+
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        return;
+    }
+    if (wk->unk_006 == 0) {
+        em_move_exit(wk);
+        return;
+    }
+    wk->unk_4AA = wk->unk_4AA - 1;
+    if (wk->unk_4AA <= 0) {
+        wk->unk_4AA = 0;
+        em_move_exit(wk);
+        return;
+    }
+    if (((u8)wk->unk_1E0 - wk->dir) == 1) {
+        em_move_exit(wk);
+        return;
+    }
+    x = (u16)wk->unk_49A;
+    y = wk->unk_202;
+    d = x - y;
+    if (d < 0) {
+        d = -d;
+    }
+    d += 3;
+    if (d < 6) {
+        em_move_exit(wk);
+        return;
+    }
+    if (y > (s32)x) {
+        wk->unk_49C[5] = 0;
+    } else {
+        wk->unk_49C[5] = 1;
+    }
+    if (walk_stop_check(wk) != 0) {
+        em_move_exit();
+    }
+}
 
 void em_move18();
 void em_move18(PLW *wk) {
@@ -3395,7 +3474,6 @@ void em_move2(PLW *wk) {
     }
 }
 
-extern void (*em_move3_tbl__1975[])();
 void em_move3();
 void em_move3(PLW *wk) {
     em_move3_tbl__1975[(u8) wk->unk_493]();
@@ -3624,7 +3702,6 @@ void no_read(PLW *wk) {
 
 }
 
-extern void (*em_read_tbl__2169[])();
 void enemy_reset();
 void enemy_reset(PLW *wk) {
     struct { s8 p[0x496]; u16 v; } *fa_wk_496;
