@@ -571,7 +571,29 @@ void option_set_common(void) {
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", option_set_common_sub);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", option_bg_set);
+typedef struct { f32 x, y, z; } OPPos3;
+extern u8 model_work[];
+extern OPPos3 op_p3_tbl[];
+void option_bg_set(s32 arg0);
+void option_bg_set(s32 arg0) {
+    PLW *wk;
+
+    wk = (PLW *)Pull_work(0, 3, 0);
+    if (wk != 0) {
+        wk->move = (void (*)(PLW *))op_mode_move;
+        wk->disp_flags = 0x421;
+        wk->unk_002 = 0;
+        wk->vel_x = arg0;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 0;
+        *(OPPos3 *)&wk->unk_030 = op_p3_tbl[2];
+        *(OPPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(struct op_argb_t *)&wk->alpha = op_argb_tbl[3];
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", option_set00);
 
