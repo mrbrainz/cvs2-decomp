@@ -759,6 +759,13 @@ class SpliceParity(unittest.TestCase):
         self.assertLess(out.index('static void cursor5_mv(PLW *wk);'), out.index('void entry_move(void) {'))
         self.assertNotIn('void other(s32 a);', out)  # a guessed prototype that differs is still dropped
 
+    def test_r209_block_scope_struct_does_not_hide_draft_definition(self):
+        source = ('#include "common.h"\nvoid g(void) {\n    struct ge_vec4 { f32 x,y,z,w; };\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+        draft = '#include "common.h"\nstruct ge_vec4 { f32 x,y,z,w; };\nvoid f(struct ge_vec4 *v) {\n    v->y = 0;\n}\n'
+        out = self.splice(source, 'f', draft)
+        self.assertLess(out.index('\nstruct ge_vec4 { f32 x,y,z,w; };'), out.index('void f(struct ge_vec4 *v) {'))
+
     def test_r203_tu_data_declaration_of_fn_becomes_prototype(self):
         source = ('#include "common.h"\nextern u8 bat_main[];\n'
                   'void set(void **p) {\n    *p = (void *)bat_main;\n}\n'

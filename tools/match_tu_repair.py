@@ -416,7 +416,7 @@ def foreign_cases(text):
             tag = c.group(4)
             key = re.sub(r'\W', '_', c.group(3).strip()) if c.group(3) else 'default'
             label = f'sw{tag}_case_{key}'
-            lines[i] = f'{label}:'
+            lines[i] = f'{label}: ;'  # a label may end a block
             at = opens[tag]
             indent = re.match(r'\s*', lines[at]).group(0)
             moves.append((at, f'{indent}{c.group(2)}: goto {label};'))
@@ -518,7 +518,7 @@ def repair_round(text, tu, fn, out, src, seen):
                 if got != new:
                     new = got
                     rules.append('forward-decl')
-    if 'case constant defined more than once' in out or 'default label defined more than once' in out:
+    if re.search(r'(?:case constant|default label) defined more than once|illegal use of keyword', out):
         got = foreign_cases(new)
         if got:
             new = got
@@ -571,9 +571,12 @@ def repair_round(text, tu, fn, out, src, seen):
             rules.append('tu-signature')
     for tag in dict.fromkeys(re.findall(r"incomplete struct/union/class '(struct|union) (\w+)'", flat)):
         # R209: the TU defines the type only inside a function (ge.c `struct ge_vec4 { f32 x,y,z,w; };`)
+        # (copied under a draft-local tag: MWCC rejects the TU's later block-scope definition as a redefinition)
         d = re.search(rf'\b{tag[0]}\s+{tag[1]}\s*\{{[^{{}}]*\}}\s*;', src)
         if d:
-            got = add_before_definition(new, fn, ' '.join(d.group(0).split()))
+            local = f'{tag[1]}_{fn}'
+            got = re.sub(rf'\b{tag[0]}\s+{tag[1]}\b', f'{tag[0]} {local}', new)
+            got = add_before_definition(got, fn, ' '.join(d.group(0).split()).replace(tag[1], local, 1))
             if got != new:
                 new = got
                 rules.append('tu-struct')
