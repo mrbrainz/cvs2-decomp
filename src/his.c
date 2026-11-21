@@ -196,7 +196,40 @@ INCLUDE_ASM("asm/nonmatchings/his", his_model_004);
 
 INCLUDE_ASM("asm/nonmatchings/his", his_model_005_sub);
 
-INCLUDE_ASM("asm/nonmatchings/his", his_model_005);
+M2C_UNK his_model_005_sub(void *);
+void his_model_005(PLW *arg0);
+void his_model_005(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 0;
+        arg0->timer = 0;
+        arg0->unk_021 = M2C_FIELD(Sys, s16 *, 0xC);
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            if (arg0->unk_021 != M2C_FIELD(Sys, s16 *, 0xC)) {
+                arg0->unk_004 += 1;
+                arg0->timer = 6;
+                arg0->unk_021 = M2C_FIELD(Sys, s16 *, 0xC);
+            } else {
+                his_model_005_sub(arg0);
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
 void nfSetColor(s32);
@@ -228,7 +261,47 @@ void his_model_006(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/his", his_model_007);
+struct vec3f_007 { f32 x, y, z; };
+extern u16 Psw[];
+void arrow_flash_move(PLW *, s32);
+s32 hr_scr_ok_check(s32);
+void his_model_007(s32 a0);
+void his_model_007(s32 a0) {
+    PLW *arg0 = (PLW *)a0;
+    u16 sw;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        arg0->unk_002 = 1;
+        arg0->unk_005 = 0;
+        *(struct vec3f_007 *)&arg0->unk_054 = *(struct vec3f_007 *)&arg0->unk_030;
+        /* fallthrough */
+    case 1:
+        if (arg0->unk_022 != 0) {
+            if (Sys->unk_000[0x2D] & 1) {
+                sw = Psw[0];
+            } else {
+                sw = Psw[0xA];
+            }
+            if ((((sw & 1) && (arg0->unk_020 == 0)) || ((sw & 2) && (arg0->unk_020 == 1))) && (hr_scr_ok_check(arg0->unk_020) != 0)) {
+                arg0->step = 0;
+            } else {
+                arg0->step = 1;
+            }
+            arrow_flash_move(arg0, arg0->unk_020);
+        } else {
+            arg0->unk_002 = hr_scr_ok_check(arg0->unk_020);
+        }
+        op_dead_check(a0);
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/his", history_op_set00);
 

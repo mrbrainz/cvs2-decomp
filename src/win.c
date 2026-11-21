@@ -131,7 +131,70 @@ void win_demo01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/win", win_demo02);
 
-INCLUDE_ASM("asm/nonmatchings/win", win_demo03);
+void win_demo03(PLW *wk);
+void win_demo03(PLW *wk)
+{
+  s32 temp_v0;
+  if (Sys->unk_03B[0xB] == 5)
+  {
+    temp_v0 = match_IO_read();
+    switch (temp_v0)
+    {
+      case 1:
+        match_IO_get();
+        break;
+
+      case 0:
+        win_message(0);
+        GameTransSet((s32 *) draw_dm00);
+        return;
+
+      case -1:
+        ret_lobby_init(0);
+        goto done;
+
+    }
+
+  }
+  if (Sys->unk_032 == 0)
+  {
+    if ((Sys->unk_03B[0xC8] == 0) || (Sys->unk_033[3] != 0))
+    {
+      Sys->unk_000[0x2E] = 1;
+      Sys->unk_03B[0xD7] = 1;
+    }
+    else
+    {
+      Sys->unk_000[0x2E] = 0;
+    }
+    *((s16 *) (((s8 *) Sys) + 0xE)) = (s16) ((*((s16 *) (((s8 *) Sys) + 0xE))) + 1);
+    if ((*((s16 *) (((s8 *) Sys) + 0xE))) == 0x12C)
+    {
+      CpSnd_stream_play(0x1C);
+    }
+    if ((Clear_demo_cut() != 0) || ((*((s16 *) (((s8 *) Sys) + 0xE))) == 0x15E))
+    {
+      Sys->unk_000[5] = 0;
+      Sys->unk_000[0x2E] = 1;
+      Sys->unk_000[4] += 1;
+      Work_move(5);
+      GameTransSet((s32 *) draw_dm00);
+      if (Sys->unk_03B[0xB] == 5)
+      {
+        com_load_set(1);
+      }
+    }
+    else
+    {
+      win_message((PLW *) 1);
+      Work_move(5);
+      GameTransSet((s32 *) draw_dm00);
+    }
+    done:
+    return;
+
+  }
+}
 
 extern u8 draw_dm00[];
 void win_demo04();

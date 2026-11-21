@@ -187,4 +187,29 @@ s32 plmemRelease(s32 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemCompact);
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", MMSG);
+extern u8 anon_12[];
+extern u8 anon_13[];
+extern u8 anon_14[];
+extern s32 bMSGFirst;
+s32 fopen(void *, void *);
+s32 fclose(s32);
+s32 vsprintf(char *, char *, void *);
+s32 fputs(char *, s32);
+s32 fputc(s32, s32);
+void MMSG(char *fmt, ...);
+void MMSG(char *fmt, ...) {
+    char buf[0x800];
+    s32 fp;
+    char *ap;
+
+    if (bMSGFirst != 0) {
+        bMSGFirst = 0;
+        fclose(fopen(anon_12, anon_13));
+    }
+    fp = fopen(anon_12, anon_14);
+    ap = (char *)__builtin_next_arg(fmt) - ((__builtin_args_info(2) >= 8) ? 0 : ((8 - __builtin_args_info(2)) << 3));
+    vsprintf(buf, fmt, ap);
+    fputs(buf, fp);
+    fputc(0xA, fp);
+    fclose(fp);
+}

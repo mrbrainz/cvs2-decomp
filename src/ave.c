@@ -60,7 +60,19 @@ s32 AutoSaveInit(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_SifCallRpc);
+extern s32 AveSifRPCResult;
+extern u8 SifRPCBuffer[];
+typedef u8 AveSifClient[0x28];
+extern AveSifClient AveWrapSif;
+s32 sceSifCallRpc(AveSifClient *, s32, s32, void *, s32, void *, s32, void *, void *);
+s32 Ave_SifCallRpc(s32 arg0, s32 arg1, s32 arg2);
+s32 Ave_SifCallRpc(s32 arg0, s32 arg1, s32 arg2) {
+    AveSifRPCResult = sceSifCallRpc(&AveWrapSif, arg0, 0, SifRPCBuffer, (16 - (arg1 % 16)) + arg1, SifRPCBuffer, (16 - (arg2 % 16)) + arg2, 0, 0);
+    if (AveSifRPCResult < 0) {
+        return -2;
+    }
+    return AveSifRPCResult;
+}
 
 extern u8 SifRPCBuffer[];
 s16 Ave_TcpInitialize();
@@ -76,7 +88,7 @@ s16 Ave_TcpTerminate(void) {
     return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
 }
 
-M2C_UNK Ave_SifCallRpc(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 Ave_SifCallRpc(s32 arg0, s32 arg1, s32 arg2);
 s16 Ave_TcpOpen(s32 arg0, s16 arg1, s16 arg2);
 s16 Ave_TcpOpen(s32 arg0, s16 arg1, s16 arg2);
 s16 Ave_TcpOpen(s32 arg0, s16 arg1, s16 arg2) {
