@@ -346,6 +346,86 @@ def cast_line(text, fn, code, frm, to, src):
 
 # ---------------------------------------------------------------- repair rules
 
+# m2c names for values read before any write in the function: stack slots (`sp118`, incoming stack arguments), callee-saved
+# registers (`saved_reg_s0`), and temps whose declaration m2c left out
+UNDECLARED = re.compile(r'sp[0-9A-F]+|saved_reg_\w+|unaff_\w+|uninit_\w+|temp_\w+|var_\w+')
+
+
+def local_decls(text, fn):
+    """Locals declared at the top of fn's body: {name: (type, is_array)}."""
+    at = definition_start(text, fn)
+    if at is None:
+        return {}
+    body = text[text.index('{', at) + 1:]
+    out = {}
+    for m in re.finditer(r'^[ \t]+((?:(?:const|volatile|unsigned|signed|struct|union|enum)\s+)*\w+)\s*(\*+)?\s*(\w+)'
+                         r'\s*(\[[^\]]*\])?\s*;[ \t]*$', body, re.M):
+        if m.group(1) in CTRL or m.group(1) in ('break', 'continue'):
+            continue
+        out[m.group(3)] = (m.group(1) + (' ' + m.group(2) if m.group(2) else ''), bool(m.group(4)))
+    return out
+
+
+def declare_undefined(text, fn, names):
+    """R207: m2c references it never declares. `sp` (the stack pointer as an array base, `(i * 4) + sp`) becomes the
+    address of the lowest declared stack local minus its offset, so `sp + 0x80` is still that frame slot; the other m2c
+    names become uninitialised locals typed like the variable they are assigned to (else s32). None if nothing applies."""
+    at = definition_start(text, fn)
+    if at is None:
+        return None
+    brace = text.index('{', at) + 1
+    head, body = text[:brace], text[brace:]
+    locs = local_decls(text, fn)
+    adds = []
+    for name in dict.fromkeys(names):
+        if name in locs:
+            continue
+        if name == 'sp':
+            slots = sorted((int(n[2:], 16), n) for n in locs if re.fullmatch(r'sp[0-9A-F]+', n))
+            if slots:
+                off, n = slots[0]
+                body = re.sub(r'(?<![\w.>])sp\b(?!\s*[\[(])', f'((u8 *)&{n} - 0x{off:X})', body)
+            continue
+        if not UNDECLARED.fullmatch(name):
+            continue
+        lhs = re.search(rf'(\w+)\s*=\s*{re.escape(name)}\s*;', body)
+        typ = locs[lhs.group(1)][0] if lhs and lhs.group(1) in locs and not locs[lhs.group(1)][1] else 's32'
+        adds.append(f'    {typ} {name};')
+    new = head + ('\n' + '\n'.join(adds) if adds else '') + body
+    return new if new != text else None
+
+
+def foreign_cases(text):
+    """R207: m2c's irregular switches can put an outer switch's case inside the inner one (`case 0x3: /* switch 1 */`
+    within switch 2, adj_model_002), which MWCC reads as an inner case (`case constant defined more than once`). The
+    label becomes `swN_case_K:` and switch N gets `case K: goto swN_case_K;` before its first case (no fall-through
+    reaches it). None if there is no such label."""
+    lines = text.split('\n')
+    stack, depth, moves = [], 0, []  # stack: (tag, depth inside its braces, line index of the switch)
+    for i, l in enumerate(lines):
+        code = re.sub(r'/\*.*?\*/|//.*$', '', l)
+        sw = re.search(r'\bswitch\s*\(.*\{.*/\*\s*switch (\d+)', l)
+        c = re.match(r'(\s*)(case\s+([^:]+)|default)\s*:\s*/\*\s*switch (\d+)\s*\*/', l)
+        if c and stack and stack[-1][0] != c.group(4) and any(t == c.group(4) for t, _, _ in stack):
+            tag = c.group(4)
+            key = re.sub(r'\W', '_', c.group(3).strip()) if c.group(3) else 'default'
+            label = f'sw{tag}_case_{key}'
+            lines[i] = f'{label}:'
+            at = next(j for t, _, j in stack if t == tag)
+            indent = re.match(r'\s*', lines[at]).group(0)
+            moves.append((at, f'{indent}{c.group(2)}: goto {label};'))
+        depth += code.count('{') - code.count('}')
+        if sw:
+            stack.append((sw.group(1), depth, i))
+        while stack and depth < stack[-1][1]:
+            stack.pop()
+    if not moves:
+        return None
+    for at, line in sorted(moves, reverse=True):
+        lines.insert(at + 1, line)
+    return '\n'.join(lines)
+
+
 def repair_round(text, tu, fn, out, src, seen):
     """Apply every rule that changes the draft for this MWCC output. Returns (new text, rules, notes)."""
     errs = parse_errors(out)
@@ -389,6 +469,18 @@ def repair_round(text, tu, fn, out, src, seen):
                     got = hoist_or_copy(got, src, fn, name, d)
                 new = got
                 rules.append('retype')
+    # m2c references that were never declared (R207)
+    undefined = re.findall(r"undefined identifier '(\w+)'", flat)
+    if undefined:
+        got = declare_undefined(new, fn, undefined)
+        if got:
+            new = got
+            rules.append('declare-local')
+    if 'case constant defined more than once' in out or 'default label defined more than once' in out:
+        got = foreign_cases(new)
+        if got:
+            new = got
+            rules.append('foreign-case')
     # callee argument counts
     for callee, supplied, wanted in gate.parse_arity_errors(out):
         if callee == fn:

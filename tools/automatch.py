@@ -245,6 +245,10 @@ def returns_value(asm_text):
 def context(decl, fn, plw_arg, tu_fns=(), extra="", ret=False):
     # keep fn's own declaration when the source already has one (its real signature); an
     # extra variant line for fn would then conflict, so drop those
+    if fn in decl and "(" not in decl[fn]:
+        # R207: the TU declares fn as data (`extern u8 fn[];`, address taken while fn was asm): m2c then fails with
+        # "fn_type is known to be a function"; decompile it as if undeclared
+        decl = {k: v for k, v in decl.items() if k != fn}
     if fn in decl:
         extra = "\n".join(l for l in extra.splitlines() if not re.search(rf"\b{fn}\(", l))
     body = HDR + M2C_INC + "\n".join(decl.values()) + "\n" + extra
@@ -355,6 +359,23 @@ def m2c(asm, clob=False):
     return r.stdout
 
 
+def div_zero_check(code, asm_text):
+    """R207: the game's divides carry MWCC's divide-by-zero trap (`bnez rX; div; break 0, 7`), which m2c prints as
+    `if (x == 0) { M2C_BREAK(0); }`. MWCC emits the trap itself under `#pragma divbyzerocheck on` as the first line
+    inside the body (src/body.c, ef_2C12A0.c): drop the m2c traps and wrap the function in the pragma."""
+    if "M2C_BREAK" not in code or not re.search(r"\bbreak\s+0,\s*7\b", asm_text):
+        return code
+    code = re.sub(r"^[ \t]*if \([^\n]*\) \{\n[ \t]*M2C_BREAK\(\d+\);\n[ \t]*\}\n", "", code, flags=re.M)
+    code = re.sub(r"^[ \t]*(?:if \([^\n]*\) )?M2C_BREAK\(\d+\);\n", "", code, flags=re.M)
+    if "M2C_BREAK" in code:
+        return code
+    code = re.sub(r"^(\S[^\n;]*\)\s*\{\n)", lambda m: m.group(1) + "#pragma divbyzerocheck on\n", code, count=1, flags=re.M)
+    ends = list(re.finditer(r"^\}[ \t]*$", code, re.M))
+    if ends:
+        code = code[:ends[-1].end()] + "\n#pragma divbyzerocheck off" + code[ends[-1].end():]
+    return code
+
+
 def fixup(code, asm_text=""):
     """Make m2c output compilable: '?' externs -> s32, macros from m2c_macros.h."""
     # a register read before any write: the original returned/used an uninitialized local
@@ -366,10 +387,18 @@ def fixup(code, asm_text=""):
         code = re.sub(r"^(\S[^\n;]*\)\s*\{\n)", lambda m: m.group(1) + decl, code, count=1, flags=re.M)
     if "M2C_ERROR" in code or "Decompilation failure" in code:
         return None
+    code = div_zero_check(code, asm_text)
     # a callee "argument" that is just the switch table address left in $aN: no argument
     for f in set(re.findall(r"(\w+)\([^()]*&?jtbl_\w+", code)):
         code = re.sub(rf"^([^=\n]*\b{f})\([^)]*\);(.*)$", r"\1();\2", code, flags=re.M)  # prototype
         code = re.sub(rf"\b{f}\(&?jtbl_\w+\)", f"{f}()", code)
+    if "jtbl_" in code:
+        # R207: the table address left in $a0 by the switch dispatch, passed as one of several call arguments
+        # (body_exit `ToSelect(&jtbl_anon_750, temp_a1, Sys)`): an uninitialised local, so no $a0 set-up is emitted
+        code = re.sub(r"(?<=[(,])(\s*)(?:\(\w+\s*\*?\)\s*)?&?jtbl_\w+(?=\s*[,)])", r"\1uninit_jtbl", code)
+        if "uninit_jtbl" in code and "s32 uninit_jtbl;" not in code:
+            code = re.sub(r"^(\S[^\n;]*\)\s*\{\n)", lambda m: m.group(1) + "    s32 uninit_jtbl;\n", code, count=1,
+                          flags=re.M)
     if "jtbl_" in code:
         return None
     out = []
