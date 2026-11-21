@@ -748,7 +748,46 @@ void dm03_id0e_init(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0e_move);
+void dm03_id0e_move(PLW *wk);
+void dm03_id0e_move(PLW *wk)
+{
+  s16 temp_v1;
+  s32 var_s0;
+  s32 var_s1;
+  void *temp_v0;
+  if ((*((s16 *) (((s8 *) Sys) + 0xE))) >= 0x1E0)
+  {
+    Push_work();
+    return;
+  }
+  temp_v1 = wk->timer2 - 1;
+  wk->timer2 = temp_v1;
+  if (((s16) temp_v1) < 0)
+  {
+    wk->unk_002 ^= 1;
+    if (wk->unk_002)
+    {
+      CpSnd_st_vo_Req(3);
+      var_s0 = 0;
+      var_s1 = 0;
+      do
+      {
+        temp_v0 = (void *) Pull_work(0, 5, 1);
+        *((void (**)()) (((s8 *) temp_v0) + 0x10)) = dm03_mv;
+        *((s8 *) (((s8 *) temp_v0) + 0x23)) = 0xF;
+        *((s32 *) (((s8 *) temp_v0) + 0x28)) = (s32) ((*((s32 *) (((s8 *) temp_v0) + 0x28))) | 0x411);
+        *((PLW **) (((s8 *) temp_v0) + 0x18)) = (PLW *) wk->owner;
+        var_s0 += 1;
+        *((s16 *) (((s8 *) temp_v0) + 0x88)) = (s16) (((u8) wk->step) + 1);
+        *((u8 **) (((s8 *) temp_v0) + 0x2C)) = (u8 *) (model_work + 0x40);
+        *((s16 *) (((s8 *) temp_v0) + 0x1C)) = var_s1;
+        var_s1 += 0xC;
+      }
+      while (var_s0 < 2);
+    }
+    wk->timer2 = 0x18;
+  }
+}
 
 void dm03_id0f();
 void dm03_id0f(PLW *wk) {

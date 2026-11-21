@@ -240,7 +240,43 @@ void message_move_10(void) {
 
 INCLUDE_ASM("asm/nonmatchings/search", message_move_20);
 
-INCLUDE_ASM("asm/nonmatchings/search", message_move_30);
+void message_move_30(void);
+void message_move_30(void)
+{
+  s16 temp_v1;
+  switch (routine_2)
+  {
+    case 0:
+      if (tk_sw_OK_ck() != 0)
+    {
+      routine_2 += 1;
+      signal = 1;
+      dcon_tk_w[0x4] = 0x10;
+      Sound_Heart_SYSTEM(0, 0x92);
+      Hear_Come_Enable = 0;
+      memcpy((s32 *) Friend_data, tmp_friend_data_00555CC0, 0x640);
+      break;
+    }
+      routine_1 = Check_InputLever_0032DF60(1);
+      break;
+
+    case 1:
+      temp_v1 = dcon_tk_w[0x4] - 1;
+      dcon_tk_w[0x4] = temp_v1;
+      if (((s16) temp_v1) <= 0)
+    {
+      routine_2 += 1;
+      break;
+    }
+      break;
+
+    default:
+      routine_0 += 1;
+      break;
+
+  }
+
+}
 
 M2C_UNK Move_SaveDataEdit(M2C_UNK);
 void message_move_50();

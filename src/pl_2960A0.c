@@ -410,10 +410,45 @@ s32 em_super_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", oricom_ok_ck);
+s32 pl_sp_ok_ck_1(void *arg0, s32 arg1);
+s32 pl_sp_ok_ck_1(void *arg0, s32 arg1);
+s32 pl_oricom_ok_ck();
+s32 oricom_ok_ck(void *arg0);
+s32 oricom_ok_ck(void *arg0)
+{
+  s32 var_s1;
+  if ((*((s16 *) (((s8 *) arg0) + 0x15A))) > (2 - 1))
+  {
+    return 0;
+  }
+  if ((*((s8 *) (((s8 *) arg0) + 0x157))) == 0)
+  {
+    var_s1 = 0;
+    if ((*((u8 *) (((s8 *) arg0) + 0x1A6))) == 0)
+    {
+      var_s1 = 1;
+      if (pl_oricom_ok_ck(arg0, 1, 1) == 0)
+      {
+        return 0;
+      }
+    }
+    return pl_sp_ok_ck_1(arg0, var_s1);
+  }
+  if (((((*((s8 *) (((s8 *) arg0) + 4))) == 1) && ((*((s8 *) (((s8 *) arg0) + 5))) == 0)) && ((*((s8 *) (((s8 *) arg0) + 6))) == 3)) && ((*((s8 *) (((s8 *) arg0) + 7))) == 2))
+  {
+    return 0;
+  }
+  if ((*((s8 *) (((s8 *) arg0) + 0x159))) == (-1))
+  {
+    return 0;
+  }
+  if (pl_oricom_ok_ck(arg0, 1, 1) == 0)
+  {
+    return 0;
+  }
+  return pl_sp_ok_ck_1(arg0, 1);
+}
 
-s32 pl_sp_ok_ck_1(void *arg0, s32 arg1);
-s32 pl_sp_ok_ck_1(void *arg0, s32 arg1);
 s32 pl_max_start_ok_ck(PLW *, M2C_UNK, M2C_UNK);
 s32 max_start_ok_ck(PLW *arg0);
 s32 max_start_ok_ck(PLW *arg0) {
