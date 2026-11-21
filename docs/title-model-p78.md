@@ -20,11 +20,13 @@ All extracted model, texture, RAM, and frame files remain ignored.
   record ordinal; `AR_set_material` (`0x143DD0`) resolves that record's index
   through `TexCtrlWork` (`0x515DE0`) and `TexWork` (`0x5169E0`). The PMD1 export
   does not preserve `+0x100`, so the native title slice retains the 21 verified
-  ordinals: `0..18,18,17`. The resulting PTX picture indices are
-  `0,1,1,2,3,4,5,5,3,6,6,6,7,8,7,1,9,10,11,11,10`.
-  `MaterialWork` (`0x5064E0`, stride `0x4C`) has the corresponding handles
-  `0x20002..0xD000D`. The mapping is checked against the 46/21/19/12
-  resource shape and included in the native resource hash.
+  ordinals: `0..18,18,17`. P78 treated their PMD texture-record indices
+  `0,1,1,2,3,4,5,5,3,6,6,6,7,8,7,1,9,10,11,11,10` as live PTX picture
+  indices. That binding was incorrect: the later GS TEX0/decoded-texture trace
+  proved a different resident order. `MaterialWork` (`0x5064E0`, stride
+  `0x4C`) has handles `0x20002..0xD000D`; the corrected bindings and unsupported
+  handles are in `docs/title-projection-p81.md`. P78's mesh/ordinal routing
+  remains verified against the 46/21/19/12 resource shape.
 - `cam_w` (`0x49D050`) at flip 760 has grid 0 eye `(0,10652.873,10000)`,
   target `(0,0,0)`, FOV `42.654`; grid 1 eye `(0,0,1)`, target `(0,0,0)`,
   FOV `73.740`. `camera_set_on_ad_demo_grid` (`0x1432D0`) uses the grid
