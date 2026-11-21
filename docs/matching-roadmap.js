@@ -454,21 +454,40 @@
     "done_when": "One bounded overnight CPU run (permute_batch or ladder t3 with a real per-function budget) over those 24 targets, MATCHes integrated via match_queue_integrate, results noted; no model tokens."
    },
    {
-    "id": "R203",
-    "order": 150,
+    "id": "R204",
+    "order": 151,
     "phase": "P2",
-    "size": "L",
+    "size": "M",
     "status": "Ready",
-    "depends": [],
+    "depends": [
+     "R203"
+    ],
     "row": "Matching / automatch",
     "read": [
-     "try/reports/tu_repair/report.md",
-     "try/reports/diff_causes/report.md",
+     "try/reports/tu_repair/results.json",
      "tools/match_tu_repair.py"
     ],
-    "title": "Redraft the 98 game drafts that still do not compile in TU context (tu-compile band, 65 available)",
-    "description": "2026-11-20 after R197/R201/R202: diff_causes compile 98 (implicit-conversion 22, redeclared 19, other 17, syntax 16, undefined identifier 14, call-signature 8, type-mismatch 1, struct-member 1). The mechanical rules are exhausted: these drafts are broken m2c output (unbalanced syntax, parameters missing from the signature, `wk` used without a parameter), use function pointers or s64 values the TU types reject, or redeclare TU types (V3f, st09_s018_scl, DM20Vec). R198 keeps them out of the model band, so nothing works on them now. Per-target errors and notes: try/reports/tu_repair/results.json.",
-    "done_when": "Each target gets a fresh draft (m2c re-run with TU context, CPU ladder tiers, or a hand fix) that compiles in TU context and is stored via match_db; diff_causes compile count drops (numbers in the note); MATCHes integrated via match_queue_integrate."
+    "title": "Hand-fix the 29 game drafts no rule or TU-context redraft makes compile (18 in tu-compile band)",
+    "description": "2026-11-21 after R203: status manual in try/reports/tu_repair/results.json. 8 get no m2c candidate even with TU context (cs_2DACE0/CS_PauseDraw03_sub, dm20_1701B0/dm20_cam_move, dm20_170F70/dm20_01_cam_move, dm21/dm21_cam_move, ef_2C2D60/ef_pguard_sp_set, search/search_move_70, st09/st09_03_move, tk_329BE0/net_time_str): find what in that TU's context m2c rejects (m2c on try/reports/tu_repair/redraft/w*/ctx.h). The other 21 have candidates but every one fails: TU callers whose argument types disagree with narrow/float parameters (memory_card00_sub, netInit_Cursor), function-pointer arguments (SysTransSet), TU variables the draft uses under another name or type (cam_w, msg_no, ReplayWork, SelectWork), s64/float conversions (cptrans_player, cptrans_sub, nwDispStr_Html).",
+    "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate."
+   },
+   {
+    "id": "R205",
+    "order": 152,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R203"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Re-run automatch m2c drafting now that the shared context parses again (99 no-draft targets first)",
+    "description": "2026-11-21 R203 found that the shared m2c context failed to parse for every target from 60dbdda2 (2026-11-14, `static asm void CS_PauseMove072(void);`) and also rejected TU-local struct tags (st00.c `struct stage_v3`); fixed in 591c3dc4. Every automatch try/retry-changed run in that window produced no m2c output. diff_causes still lists 99 game targets with no draft.",
+    "done_when": "automatch try over the no-draft targets (and retry-changed over drafts made since 2026-11-14) runs with the fixed context; new drafts stored; no-draft and band counts in the note; MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -579,6 +598,7 @@
    "R20",
    "R201",
    "R202",
+   "R203",
    "R21",
    "R22",
    "R23",

@@ -3509,5 +3509,23 @@
   "description": "2026-11-20 after R201: 34 drafts compile only if their signature changes. Narrow/float parameters (12: ce/cs_c_edit_draw_name family 8 via an s8 TU prototype, gameover/entry_mv03, ef_2C58E0/ef_pgcancel2_set, cs_151DB0/mode_enable_sub, ef_2C12A0/ef_gr_hit_public) cannot use the unprototyped splice; drafts returning void whose TU callers use the value (dm/gp_fko_sub, dm08/dm08_id03_move, pet1e/basho_ck, dm/gp_at_sub); function-pointer and SYS/PLW argument types (tk_306FE0/tk_herecome_mv, dm03/dm03_id00_init, pl_19DC50/slang_check), two redeclared TU types (pls29 V3f, st09 st09_s018_scl). Notes per target in try/reports/tu_repair/results.json.",
   "done_when": "Each target's draft signature (return type, parameter types) is aligned with its TU callers where the assembly supports it (evidence: caller asm uses v0 / passes the register), re-scored in TU context and stored; MATCHes integrated via match_queue_integrate; numbers in the note.",
   "note": "2026-11-20: two more deterministic rules. Splice (automatch): an unprototyped draft whose TU callers sit below the slot gets a K&R definition (a prototyped definition is a prototype for later calls), word/pointer parameters only. match_tu_repair tu-signature: with a full TU prototype the draft takes its parameter types/count (unused names for extra TU positions; surplus draft parameters dropped only if unused) and its return type when callers use a value the draft calls void; evidence: the TU callers are byte-identical compiled against that prototype. Errors on lines outside the draft now count as caller clashes. 15 of the 34 compile in TU (tu-signature 12, K&R/unproto 3); overall 283 of 389. diff_causes compile 118 -> 98 (call-signature 21 -> 8). Bands: model-eligible 166 -> 169, tu-compile 79 -> 65. No TU-context MATCH; 1,307 game INCLUDE_ASM unchanged. Tests: test_automatch 77 OK, test_match_tu_repair 22 OK. The other 19 (function-pointer arguments tk_306FE0 x3, TU type clashes V3f/st09_s018_scl/DM20Vec, s64 and int/pointer argument mismatches, surplus used parameters) go with the remaining TU compile failures to R203."
+ },
+ {
+  "id": "R203",
+  "order": 150,
+  "phase": "P2",
+  "size": "L",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/tu_repair/report.md",
+   "try/reports/diff_causes/report.md",
+   "tools/match_tu_repair.py"
+  ],
+  "title": "Redraft the 98 game drafts that still do not compile in TU context (tu-compile band, 65 available)",
+  "description": "2026-11-20 after R197/R201/R202: diff_causes compile 98 (implicit-conversion 22, redeclared 19, other 17, syntax 16, undefined identifier 14, call-signature 8, type-mismatch 1, struct-member 1). The mechanical rules are exhausted: these drafts are broken m2c output (unbalanced syntax, parameters missing from the signature, `wk` used without a parameter), use function pointers or s64 values the TU types reject, or redeclare TU types (V3f, st09_s018_scl, DM20Vec). R198 keeps them out of the model band, so nothing works on them now. Per-target errors and notes: try/reports/tu_repair/results.json.",
+  "done_when": "Each target gets a fresh draft (m2c re-run with TU context, CPU ladder tiers, or a hand fix) that compiles in TU context and is stored via match_db; diff_causes compile count drops (numbers in the note); MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-21 (Claude Opus): diff_causes compile 98 -> 29; model-eligible 169 -> 187, tu-compile 65 -> 18; no TU-context MATCH (pshl19/pshl19_01_int scored 0 but staging rejected a LUI mismatch); 1307 game INCLUDE_ASM. Splice (3124981f): a TU `extern u8 fn[];` for the function becomes its prototype (26 targets), a draft typedef the TU already has is dropped (identical, hoisted if later) or renamed NAME_fn (11); 33 compile with no draft change. Found and fixed (591c3dc4): the shared m2c context had failed to parse for every target since 60dbdda2 (2026-11-14: `static asm void` in cs_2DACE0.c, TU-local struct tags such as st00.c stage_v3). match_tu_repair redraft: m2c with the TU's own declarations and types, 1,312 candidates for 65 targets, 36 stored (23 offered, 13 replaced). diff_causes --rescore-compile (34e93067) re-scores cached compile rows after splice changes. Left: R204 (29 targets), R205 (re-draft since the context fix)."
  }
 ];
