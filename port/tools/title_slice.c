@@ -60,6 +60,7 @@ static void unexpected_boundary(const char *name) {
     fprintf(stderr, "title_slice: unexpected boundary %s\n", name);
     exit(2);
 }
+int port_gpu_active(void);
 
 /* Only the calls reached by the documented idle title entry are admitted. */
 s32 CS_SoftResetCheck(M2C_UNK arg) { if (arg) unexpected_boundary("CS_SoftResetCheck argument"); return 0; }
@@ -603,10 +604,14 @@ static void import_fixture(const TitleFixture *fixture) {
 static uint64_t run(const TitleFixture *fixture, int emit) {
     uint64_t h = UINT64_C(14695981039346656037);
     const char *out_dir = getenv("PORT_TITLE_FRAMES_DIR");
+    const char *compare_dir = getenv("PORT_TITLE_COMPARE_DIR");
+    const char *raw = getenv("PORT_TITLE_RAW");
+    const char *gpu = getenv("PORT_GPU");
     int frame;
     if (!out_dir) out_dir = "../try/scratch/p73";
     if (emit && mkdir(out_dir, 0777) && errno != EEXIST) unexpected_boundary("title frame directory");
     port_gfx_set_headless(1);
+    if (gpu && *gpu && *gpu != '0' && !port_gpu_active()) unexpected_boundary("HAL GPU unavailable");
     memset(&SystemWork, 0, sizeof SystemWork);
     memset(Psw, 0, sizeof Psw);
     if (fixture) import_fixture(fixture);
@@ -665,6 +670,39 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
           if (emit) {
               snprintf(path, sizeof path, "%s/frame_%02d.png", out_dir, frame);
               if (!stbi_write_png(path, flWidth, flHeight, 4, pixels, flWidth * 4)) unexpected_boundary("title frame PNG");
+              if (raw && *raw && *raw != '0') {
+                  FILE *f;
+                  snprintf(path, sizeof path, "%s/frame_%02d.rgba", out_dir, frame);
+                  f = fopen(path, "wb");
+                  if (!f || fwrite(pixels, 4, count, f) != count || fclose(f)) unexpected_boundary("title frame RGBA");
+              }
+          }
+          if (compare_dir) {
+              FILE *f;
+              unsigned char *reference = malloc(count * 4);
+              const unsigned char *current = (const unsigned char *)pixels;
+              size_t different = 0, rgb_different = 0, alpha_only = 0, byte;
+              unsigned max_delta = 0;
+              if (!reference) unexpected_boundary("title frame reference allocation");
+              snprintf(path, sizeof path, "%s/frame_%02d.rgba", compare_dir, frame);
+              f = fopen(path, "rb");
+              if (!f || fread(reference, 4, count, f) != count || fgetc(f) != EOF || fclose(f))
+                  unexpected_boundary("title frame reference RGBA");
+              for (p = 0; p < count; p++) {
+                  int rgb_diff = memcmp(current + 4*p, reference + 4*p, 3) != 0;
+                  int alpha_diff = current[4*p + 3] != reference[4*p + 3];
+                  rgb_different += rgb_diff;
+                  alpha_only += !rgb_diff && alpha_diff;
+                  different += rgb_diff || alpha_diff;
+                  for (byte = 0; byte < 4; byte++) {
+                      unsigned a = current[4*p + byte], b = reference[4*p + byte];
+                      unsigned delta = a > b ? a - b : b - a;
+                      if (delta > max_delta) max_delta = delta;
+                  }
+              }
+              printf("title_slice: frame %02d CPU-vs-HAL RGBA-diff=%zu RGB-diff=%zu alpha-only=%zu max-channel-delta=%u\n",
+                     frame, different, rgb_different, alpha_only, max_delta);
+              free(reference);
           }
           printf("title_slice: frame %02d RGBA %ux%u RGB-different=%zu hash=%016" PRIx64 "\n",
                  frame, flWidth, flHeight, changed, frame_hashes[frame]);
@@ -729,7 +767,8 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     printf("title_slice: remaining boundaries: fade=%u sound=%u title_sound=%u copyright=%u overlay=%u random=%u\n",
            fade_calls, sound_calls, title_sound_requests,
            copyright_calls, overlay_calls, random_calls);
-    printf("title_slice: CPU draw: %u callbacks, %u initializers, %u model passes, %u projected triangles, %u onscreen triangles\n",
+    printf("title_slice: %s draw: %u callbacks, %u initializers, %u model passes, %u projected triangles, %u onscreen triangles\n",
+           gpu && *gpu && *gpu != '0' ? "HAL" : "CPU",
            draws, draw_init_calls, model_draw_calls, projected_triangles, onscreen_triangles);
     port_free_pmd(&title_model);
     port_release_ptx(title_handles, 12);
@@ -756,6 +795,6 @@ int main(int argc, char **argv) {
     if (memcmp(first_frames, frame_hashes, sizeof first_frames)) { fputs("title_slice: nondeterministic frame hashes\n", stderr); return 2; }
     if (first != second) { fputs("title_slice: nondeterministic state hash\n", stderr); return 2; }
     printf("title_slice: 60 matched title updates, state hash %016" PRIx64
-           ", logo init 1, camera 59, work 118, CPU draw callbacks 59\n", first);
+           ", logo init 1, camera 59, work 118, draw callbacks 59\n", first);
     return 0;
 }
