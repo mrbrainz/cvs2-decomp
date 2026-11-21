@@ -12,9 +12,48 @@ void pl_spcom_ef(s32 arg0) {
     ef_zanzo_set(arg0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/set04", pl_spcom_ef2);
-
 void ef_comn_set(s32, s32, s32, s32, s32);
+void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2)
+{
+  s32 i;
+  s32 n;
+  s32 j;
+  arg0->unk_153 = 0;
+  arg0->unk_194 = 0;
+  if (arg0->unk_1E9 != (-1))
+  {
+    if (arg0->unk_1E9 < 3)
+    {
+      for (i = 0; i < 4; i++) ef_comn_set((s32) arg0, arg1, arg2, 0, i);
+      ef_comn_set((s32) arg0, arg1, arg2, 1, 0);
+      ef_comn_set((s32) arg0, arg1, arg2, 2, 0);
+      n = 0;
+      if (arg0->unk_142 == 1) n = 3;
+      else if (arg0->unk_142 == 2) n = 6;
+      for (j = 0; j < n; j++) ef_comn_set((s32) arg0, arg1, arg2, 3, j);
+    }
+    else
+    {
+      for (i = 0; i < 4; i++) ef_comn_set((s32) arg0, arg1, arg2, 0, i);
+      ef_comn_set((s32) arg0, arg1, arg2, 1, 0);
+      if (arg0->unk_142 != 0)
+      {
+        for (i = 0; i < 4; i++)
+        {
+          ef_comn_set((s32) arg0, arg1, arg2, 9, i);
+          ef_comn_set((s32) arg0, arg1, arg2, 8, i);
+        }
+      }
+      else
+      {
+        ef_comn_set((s32) arg0, arg1, arg2, 4, 0);
+        ef_comn_set((s32) arg0, arg1, arg2, 8, 0);
+      }
+    }
+    pl_spcom_sd(arg0);
+  }
+}
+
 void pl_oricom_vc(PLW *);
 void pl_oricom_sd(PLW *);
 void pl_oricom_ef(PLW *arg0, s32 arg1, s32 arg2);
