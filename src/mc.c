@@ -622,11 +622,44 @@ s32 AutoSave(void) {
     return temp_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save10);
+M2C_UNK auto_mes_disp(M2C_UNK);
+extern s8 secret_no;
+s32 auto_save10(void);
+s32 auto_save10(void) {
+    s32 i;
+
+    auto_mes_disp((u8)(secret_no + 0xE));
+    if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+        if (Sys->unk_158[0x1E] != 0) {
+            M2C_FIELD(Sys, s16 *, 8) = 0x258;
+            for (i = 0; i < 5; i++) {
+                if (Sys->unk_158[0x1E] & (1 << i)) {
+                    secret_no = i;
+                    Sys->unk_158[0x1E] &= ~(1 << i);
+                    break;
+                }
+            }
+        } else {
+            if (CS_Option_Work[6] == 0) {
+                Sys->unk_03B[7] = 0;
+                return 0;
+            }
+            Sys->unk_000[6] = 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+            vms_routine = 0;
+        }
+    } else {
+        if (joy_ok_ck() != 0 || joy_cancel_ck() != 0) {
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+        } else {
+            M2C_FIELD(Sys, s16 *, 8) -= 1;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_save00);
 
-M2C_UNK auto_mes_disp(M2C_UNK);
 s32 Vms_exist_check(M2C_UNK, s8);
 s32 auto_save01(void);
 s32 auto_save01(void) {
