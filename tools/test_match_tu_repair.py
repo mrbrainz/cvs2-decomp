@@ -229,6 +229,15 @@ class RedraftTests(unittest.TestCase):
         self.assertLess(got.index('struct stage_v3 {'), got.index('typedef V3f Vec;'))
         self.assertIn('enum { A, B };', got)
 
+    def test_redraft_targets(self):
+        import argparse
+        live, have = {'a/f', 'a/g', 'b/h', 'b/k'}, {'a/f': (5, 'x'), 'b/h': (9, 'y')}
+        results = {'a/f': {'status': 'manual'}, 'b/h': {'status': 'compiles'}, 'gone/x': {'status': 'manual'}}
+        ns = lambda **k: argparse.Namespace(**dict(dict(target=None, no_draft=False), **k))  # noqa: E731
+        self.assertEqual(R.redraft_targets(ns(), results, live, have), ['a/f'])
+        self.assertEqual(R.redraft_targets(ns(no_draft=True), results, live, have), ['a/g', 'b/k'])
+        self.assertEqual(R.redraft_targets(ns(target=['b/k', 'gone/x']), results, live, have), ['b/k'])
+
 
 if __name__ == '__main__':
     unittest.main()

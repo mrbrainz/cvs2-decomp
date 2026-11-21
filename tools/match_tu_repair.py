@@ -36,7 +36,7 @@ match_queue_integrate.py stage (full-ELF gate).
                through the repair loop above; the lowest TU-context diff is stored the same way (status redrafted)
 
   match_tu_repair.py run [--jobs N] [--limit N] [--max-rounds N] [--target T ...] [--dry-run]
-  match_tu_repair.py redraft [--jobs N] [--limit N] [--max-drafts N] [--target T ...] [--dry-run]
+  match_tu_repair.py redraft [--jobs N] [--limit N] [--max-drafts N] [--target T ... | --no-draft] [--dry-run]
   match_tu_repair.py report
 Output: try/reports/tu_repair/{results.json,report.md}
 """
@@ -607,6 +607,18 @@ def _redraft_job(target):
     return target, list(dict.fromkeys(am._need_m2c_h(d) for d in drafts if d))
 
 
+def redraft_targets(a, results, live, have):
+    """--target as given, --no-draft (R205: live targets with no stored draft; tier 0 found none that compiled), else
+    the targets `run` left manual. Only live game targets; without --target/--no-draft only ones with a draft."""
+    if a.target:
+        targets = a.target
+    elif a.no_draft:
+        targets = sorted(t for t in live if t not in have)
+    else:
+        targets = sorted(t for t, r in results.items() if r['status'] == 'manual')
+    return [t for t in targets if t in live and (t in have or a.target or a.no_draft)]
+
+
 def redraft(a):
     """R203: fresh m2c drafts with TU context for the targets `run` left manual; each candidate goes through the
     repair loop, the lowest TU-context diff is stored (offer_draft / replace_failing_draft)."""
@@ -614,11 +626,10 @@ def redraft(a):
     import match_db
     res_path = OUT / 'results.json'
     results = json.loads(res_path.read_text())
-    targets = a.target or sorted(t for t, r in results.items() if r['status'] == 'manual')
     from diff_causes import game_targets, drafts
     live = set(game_targets())
     have = drafts(match_db.DEFAULT_DB)
-    targets = [t for t in targets if t in live and t in have]
+    targets = redraft_targets(a, results, live, have)
     if a.limit:
         targets = targets[:a.limit]
     with multiprocessing.Pool(a.jobs) as pool:
@@ -634,18 +645,19 @@ def redraft(a):
                 best = r
             if best and best['diff'] == 0:
                 break
-        rec = dict(results.get(t, {}))
+        rec = dict(results.get(t) or dict(status='manual', kind='no-draft', stored_diff=None))
         rec['redraft'] = dict(candidates=len(cands.get(t, [])), diff=best and best['diff'])
         if best:
             best['status'] = 'compiles'
             rec.update(status='redrafted', diff=best['diff'], rules=best['rules'], draft=best['text'], notes=[])
             rec.pop('error', None)
             if not a.dry_run:
-                rec['store'] = store(t, best, have[t][1])
+                old = have.get(t, (None, None))[1]
+                rec['store'] = store(t, best, old)
                 if rec['store'] == 'replaced':
                     p = OUT / 'replaced' / (t.replace('/', '.') + '.c')
                     p.parent.mkdir(parents=True, exist_ok=True)
-                    p.write_text(have[t][1])
+                    p.write_text(old)
         with lock:
             results[t] = rec
             done[0] += 1
@@ -703,6 +715,7 @@ def main(argv=None):
     d.add_argument('--max-rounds', type=int, default=6)
     d.add_argument('--max-drafts', type=int, default=12, help='candidate drafts repaired per target')
     d.add_argument('--target', nargs='*')
+    d.add_argument('--no-draft', action='store_true', help='R205: game targets with no stored draft instead')
     d.add_argument('--dry-run', action='store_true', help='redraft and score, store nothing')
     sub.add_parser('report')
     a = ap.parse_args(argv)
