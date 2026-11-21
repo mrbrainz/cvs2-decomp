@@ -522,20 +522,22 @@
     "done_when": "Retained best draft is behaviour-correct or the target is parked with the reason; note says which."
    },
    {
-    "id": "R216",
-    "order": 163,
+    "id": "R217",
+    "order": 164,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
-    "depends": [],
+    "depends": [
+     "R216"
+    ],
     "row": "Matching / automatch",
     "read": [
      "docs/matching-swarm.md",
      ".claude/agents/swarm-matcher.md"
     ],
-    "title": "Swarm wave 2: lean swarm-matcher workers on the remaining diff ≤20 near misses and the 21–60 band",
-    "description": "Run docs/matching-swarm.md with the updated swarm-matcher profile (one Bash call per attempt, TU-context diff each attempt, no Write tool) in a new session so the profile reloads. Wave 1 (2026-11-21) left 20 targets at diff 2–20 (pl1b/pl29/pl20, pshl2d ×2 a0-vs-a2 index, pls26 ×3, skb_on_ck 2, esel_work_mov13_01 2, …) and the 21–60 band has 172 targets. Measure tokens per match against wave 1 (≈0.9M worker tokens per match) and record a Runs row.",
-    "done_when": "Wave run and integrated; Runs row with worker tokens, matches and game INCLUDE_ASM in docs/matching-swarm.md."
+    "title": "Swarm wave 2b: the rest of the 21-60 band plus the near misses wave 2a created",
+    "description": "Run docs/matching-swarm.md in a fresh 5-hour window (wave 2a stopped at 72%). Start with targets wave 2a brought close (pet1e/mv05_01 4, pl_266FC0/sp_gauge_up 6, pl_266FC0/block_nage_ck 6, pet1e/mv00_01 16), then the next 21-60 band in claim order (`matching.py bands --max-diff 60`). Skip the register-allocation near misses that two waves did not move (pshl2d_01/08_int, pls26 type04/type07, pshl29 type00, skb_on_ck, esel_work_mov13_01: a0 vs a2/a3 choices) unless a new hypothesis exists.",
+    "done_when": "Wave run and integrated; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
    }
   ],
   "completed_ids": [
@@ -656,6 +658,7 @@
    "R21",
    "R211",
    "R212",
+   "R216",
    "R22",
    "R23",
    "R24",
