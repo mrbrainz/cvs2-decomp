@@ -472,22 +472,22 @@
     "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate."
    },
    {
-    "id": "R206",
-    "order": 153,
+    "id": "R207",
+    "order": 154,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
     "depends": [
-     "R205"
+     "R206"
     ],
     "row": "Matching / automatch",
     "read": [
      "tools/automatch.py",
      "tools/match_tu_repair.py"
     ],
-    "title": "Fix m2c `second half of s64` output and draft the 84 game targets that still have no draft",
-    "description": "2026-11-21 after R205: 84 game targets have no stored draft. 24 get no m2c candidate at all; 60 get candidates but none compiles in TU context (first-candidate errors: undefined identifier 45, other 7, no definition of the function 6, implicit conversion 2). 26 of the 60 fail on m2c's placeholder `(second half of s64)` (adj_model_002, bt_model_003, continue_set00, menu_model_set01, ...): a 64-bit ld/sd copy of two words that m2c splits and cannot name the second half of. A fixup that rewrites the pair as two 32-bit field copies (or one s64 copy) would make those drafts compile. Candidates per target: `match_tu_repair.py redraft --no-draft --dry-run`; first errors via repair() on each.",
-    "done_when": "automatch fixup for the s64 second-half placeholder with a test; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
+    "title": "Draft the 59 game targets that still have no draft (m2c stack arrays, irregular switches, no m2c output)",
+    "description": "2026-11-21 after R206: 59 game targets have no stored draft. 24 get no m2c candidate. Of the 35 with candidates, the first candidate's error is undefined identifier 18 (mostly m2c stack references left undeclared: `sp` as a stack array base in draw_work_model, esel_sel_crs, cmdbuffsubput; `spXX` locals in cpExecuteClay, FontPut, nfDisp_Sprite; `saved_reg_sN` in dm02_move_010, extra_op_set00), other 9 (pointer/array required on uninit temps), no definition of the function 6 (cs_2DACE0 CS_PauseDraw00/07/08), and 4 m2c irregular switches that put an outer `case N: /* switch 1 */` label inside the inner switch (case constant defined more than once, adj_model_002).",
+    "done_when": "automatch fixups (declare the stack array/locals m2c references; move a foreign-switch case label to a goto label) with tests; redraft --no-draft rerun; no-draft count and bands in the note; MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -600,6 +600,7 @@
    "R202",
    "R203",
    "R205",
+   "R206",
    "R21",
    "R22",
    "R23",
