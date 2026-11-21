@@ -621,6 +621,27 @@
   "note": "2026-11-21, 8118484f: Matched draw_AdDemo/draw_initialize drive CPU model triangles and export 60 640x448 RGBA PNGs. P70 title_a/title_b and synthetic runs each verified identical per-frame hashes across two passes; frame 01 has 286,109 RGB pixels different from background, frame 59 has 283,414. 59 draw callbacks, 295 model passes; remaining fade/sound/copyright/overlay/random boundaries logged. Host camera projection and PMD material pairing remain UNVERIFIED pending P75 reference comparison."
  },
  {
+  "id": "P74",
+  "order": 10.5,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P73"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/port_hal_spike.md P60 front end",
+   "port/shims/host_gpu_front.c",
+   "docs/port-backlog.js P73"
+  ],
+  "title": "HAL rendered native title frames",
+  "description": "Route the same 60 game-driven title frames through PortHalGpu and capture its output alongside the CPU path.",
+  "done_when": "A headless HAL run captures the same 60 frame outputs twice with stable per-frame hashes and nonblank title pixels after initialization; CPU-versus-HAL pixel differences are measured and the remaining differences listed.",
+  "origin": "2026-11-20 split from P64",
+  "note": "2026-11-21, b3f419ec: Headless SDL3 Metal captured 60 title PNG/RGBA frames twice per P70 title_a/title_b entry with stable per-frame hashes and nonblank frames 01-59; GPU startup failure now fails instead of silently using CPU. CPU-vs-HAL frame 00 RGB matches but all 286,720 alpha pixels differ (CPU 0xFF versus HAL 0x80). Frames 01-59 differ in RGB at 161,661-162,119 pixels/frame; frame 01 has 161,936 RGB differences, 34 alpha-only differences, and 1,424 zero/nonzero RGB disagreements. Per-frame counts and maximum channel deltas are logged; P75 will compare against the same-state recomp reference."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
