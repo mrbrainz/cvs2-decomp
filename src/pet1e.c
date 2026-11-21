@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+extern union { u8 v_u8[0xE / 1]; s8 v_s8[0xE / 1]; } foot_yure_t;
 static void pet1e_char_set(PLW *arg0, s32 arg1);
 static void efct_set_001AEBA0(PLW *wk);
 void mv0a_01(void *arg0, M2C_UNK arg1);
@@ -533,27 +534,65 @@ void mv0a_01(void *arg0, M2C_UNK arg1) {
     }
 }
 
-extern u8 foot_yure_t[];
+
 void mv0a_02(void *arg0, void *arg1);
 void mv0a_02(void *arg0, void *arg1) {
     s16 var_v0;
 
     ef_char_move();
     if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
-        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) + fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
+        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) + fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t.v_u8)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
         M2C_FIELD(arg0, s16 *, 0x3E) = var_v0;
     } else {
-        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) - fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
+        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) - fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t.v_u8)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
         M2C_FIELD(arg0, s16 *, 0x3E) = var_v0;
     }
-    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(arg1, s16 *, 0x42) + fptosi(M2C_FIELD(arg0, f32 *, 0x4C) * (f32) (((s8 *)(foot_yure_t + 1))[M2C_FIELD(arg1, s8 *, 0xB1) * 2])));
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(arg1, s16 *, 0x42) + fptosi(M2C_FIELD(arg0, f32 *, 0x4C) * (f32) (((s8 *)(foot_yure_t.v_u8 + 1))[M2C_FIELD(arg1, s8 *, 0xB1) * 2])));
     if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
         M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
         pet1e_char_set(arg0, 8);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_03);
+extern u8 foot_char_t[];
+void mv0a_03(PLW *wk, void *arg1);
+void mv0a_03(PLW *wk, void *arg1)
+{
+  ef_char_move();
+  *(V3f *)((u8 *)wk + 0x3C) = *(V3f *)((u8 *)arg1 + 0x3C);
+  if (wk->dir == 0)
+  {
+    wk->pos_x = wk->pos_x + fptosi(wk->unk_048 * ((f32) foot_yure_t.v_s8[(*((s8 *) (((s8 *) arg1) + 0xB1))) * 2]));
+  }
+  else
+  {
+    wk->pos_x = wk->pos_x - fptosi(wk->unk_048 * ((f32) foot_yure_t.v_s8[(*((s8 *) (((s8 *) arg1) + 0xB1))) * 2]));
+  }
+  wk->pos_y = wk->pos_y + fptosi(wk->unk_04C * ((f32) foot_yure_t.v_s8[((*((s8 *) (((s8 *) arg1) + 0xB1))) * 2) + 1]));
+  if ((*((s8 *) (((s8 *) wk) + 0xB3))) < 0)
+  {
+    switch (foot_char_t[Rnd() & 0x1F])
+    {
+      case 0:
+        pet1e_char_set2(wk, 8);
+        break;
+
+      case 1:
+        pet1e_char_set2(wk, 0x11);
+        break;
+
+      case 2:
+        pet1e_char_set2(wk, 0xE);
+        break;
+
+      case 3:
+        pet1e_char_set2(wk, 0x12);
+        break;
+
+    }
+
+  }
+}
 
 extern void (*pet1e_mv0b_jmp__423[2])();
 void pet1e_mv0b();
