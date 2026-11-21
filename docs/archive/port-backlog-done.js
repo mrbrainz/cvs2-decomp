@@ -642,6 +642,28 @@
   "note": "2026-11-21, b3f419ec: Headless SDL3 Metal captured 60 title PNG/RGBA frames twice per P70 title_a/title_b entry with stable per-frame hashes and nonblank frames 01-59; GPU startup failure now fails instead of silently using CPU. CPU-vs-HAL frame 00 RGB matches but all 286,720 alpha pixels differ (CPU 0xFF versus HAL 0x80). Frames 01-59 differ in RGB at 161,661-162,119 pixels/frame; frame 01 has 161,936 RGB differences, 34 alpha-only differences, and 1,424 zero/nonzero RGB disagreements. Per-frame counts and maximum channel deltas are logged; P75 will compare against the same-state recomp reference."
  },
  {
+  "id": "P75",
+  "order": 10.6,
+  "phase": "Q5",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P74"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "docs/archive/port-backlog-done.js P70",
+   "docs/port-backlog.js P71-P74",
+   "port/recomp/probe.cpp title capture",
+   "docs/port_hal_spike.md"
+  ],
+  "title": "Compare native title with recomp reference",
+  "description": "Capture a recomp title frame at the same documented game state as the native fixture and compare native CPU and HAL frames with it.",
+  "done_when": "A reproducible same-state capture produces a pixel diff summary for CPU and HAL title frames, identifies frame alignment, and assigns each remaining difference to a game or render boundary.",
+  "origin": "2026-11-20 split from P64",
+  "note": "2026-11-21, e7655296: Continued P70 guest demo_wait00 after the flip-701 fixture and captured raw 640x448 recomp frames at flips 702/760 twice, byte-identical; default P70 stop at 701 remains unchanged. Game-state alignment: native frame 0=flip 702, frame 58=flip 760; visible ranking residue persists during the early fade. At flip 760, recomp vs native CPU differs in RGB at 285,179/286,720 pixels; recomp vs HAL at 285,201; CPU vs HAL at 161,743. Native omits fade/copyright composition and has UNVERIFIED model projection/material mapping; HAL target-alpha/blend parity remains a render boundary. Reproduction and per-channel diff tool in port/recomp/README.md; follow-ups P78-P80."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",
