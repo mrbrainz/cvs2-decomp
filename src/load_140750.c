@@ -30,7 +30,226 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_sub);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_req);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_set);
+static void load_tex_stage(void);
+static void load_tex_effect();
+static void load_tex_dm05(void);
+static void load_tex_dm07(void);
+static void load_tex_dm18(void);
+static void load_tex_dm30(void *arg0);
+static void load_tex_dc13(void *arg0);
+static void load_arc_texture();
+void load_arc_sprite();
+extern s32 AR_scissor_flag;
+M2C_UNK load_tex_dc09(void *);
+M2C_UNK load_tex_dm00(void *);
+M2C_UNK load_tex_dm01(void *);
+M2C_UNK load_tex_dm02(void *);
+M2C_UNK load_tex_dm03(void *);
+M2C_UNK load_tex_dm04(void *);
+M2C_UNK load_tex_dm06(void *);
+M2C_UNK load_tex_dm20(void *);
+M2C_UNK load_tex_dm29(void *);
+extern u8 load_adrs_tbl[];
+void load_set(s32 arg0);
+void load_set(s32 arg0)
+{
+  void *temp_a1;
+  temp_a1 = load_adrs_tbl + (arg0 * 8);
+  switch (arg0)
+  {
+    case 0x0:
+      load_tex_stage();
+      return;
+
+    case 0x2:
+      load_tex_effect(temp_a1);
+      return;
+
+    case 0x1:
+      load_tex_dm04(temp_a1);
+      return;
+
+    case 0x3:
+      load_tex_dm00(temp_a1);
+      return;
+
+    case 0x4:
+      AR_scissor_flag = 1;
+      load_tex_dm01(temp_a1);
+      AR_scissor_flag = 0;
+      return;
+
+    case 0x5:
+      load_tex_dm02(temp_a1);
+      return;
+
+    case 0x6:
+      load_tex_dm03(temp_a1);
+      return;
+
+    case 0x7:
+      load_tex_dm05();
+      return;
+
+    case 0x8:
+      load_tex_dm06(temp_a1);
+      return;
+
+    case 0x9:
+      load_tex_dm07();
+      return;
+
+    case 0xB:
+      load_arc_texture(0x8B0, temp_a1, 3);
+      return;
+
+    case 0x15:
+      load_tex_dm18();
+      return;
+
+    case 0x16:
+      load_arc_texture(0x8F0, temp_a1, 5);
+      return;
+
+    case 0x17:
+      load_tex_dm20(temp_a1);
+      return;
+
+    case 0x20:
+      load_tex_dm29(temp_a1);
+      return;
+
+    case 0x21:
+      load_tex_dm30(temp_a1);
+      return;
+
+    case 0xA:
+
+    case 0x13:
+
+    case 0x14:
+
+    case 0x18:
+
+    case 0x19:
+
+    case 0x1B:
+
+    case 0x1C:
+
+    case 0x1D:
+
+    case 0x1F:
+      load_arc_texture(0x890, temp_a1, 2);
+      return;
+
+    case 0xC:
+
+    case 0xD:
+
+    case 0xE:
+
+    case 0xF:
+
+    case 0x10:
+
+    case 0x11:
+
+    case 0x12:
+
+    case 0x1A:
+
+    case 0x1E:
+      AR_scissor_flag = 1;
+      load_arc_texture(0x890, temp_a1, 2);
+      AR_scissor_flag = 0;
+      return;
+
+    case 0x23:
+      load_arc_sprite(0x870, temp_a1);
+      return;
+
+    case 0x24:
+
+    case 0x25:
+
+    case 0x26:
+
+    case 0x27:
+
+    case 0x28:
+
+    case 0x29:
+
+    case 0x2A:
+
+    case 0x2B:
+
+    case 0x2C:
+
+    case 0x2E:
+
+    case 0x2F:
+
+    case 0x30:
+
+    case 0x32:
+
+    case 0x33:
+
+    case 0x34:
+
+    case 0x38:
+
+    case 0x39:
+
+    case 0x3A:
+
+    case 0x3B:
+
+    case 0x3C:
+
+    case 0x3E:
+      load_arc_texture(0x890, temp_a1, 2);
+      return;
+
+    case 0x2D:
+      load_tex_dc09(temp_a1);
+      return;
+
+    case 0x31:
+      load_tex_dc13(temp_a1);
+      return;
+
+    case 0x3D:
+      load_arc_texture(0x8D0, temp_a1, 4);
+      return;
+
+    case 0x3F:
+
+    case 0x40:
+
+    case 0x41:
+
+    case 0x42:
+
+    case 0x43:
+      load_arc_sprite(0x870, temp_a1);
+      return;
+      if (0)
+    {
+    }
+
+    default:
+      loop_26:
+    goto loop_26;
+
+    case 0x22:
+      return;
+
+  }
+
+}
 
 M2C_UNK AR_load_texture_memory(M2C_UNK, s32);
 M2C_UNK AR_set_material(u8 *, s32, M2C_UNK);
@@ -41,7 +260,6 @@ extern s32 RAM_FREE_WORK_START;
 extern u8 model_work[];
 extern s8 stage_type;
 M2C_UNK AR_set_model();
-static void load_tex_stage(void);
 static void load_tex_stage(void) {
     light_set_stage();
     Meltw((s32)((u8 *)RAM_FREE_WORK_START + 0x670000), RAM_FREE_WORK_START);
@@ -59,7 +277,6 @@ extern s32 RAM_FREE_WORK_START;
 extern u8 model_work[];
 M2C_UNK AR_set_effect_model(u8 *, s32, s32, M2C_UNK);
 extern s32 RAM_COM_EFCT_START;
-static void load_tex_effect();
 static void load_tex_effect(void *arg0) {
     light_set(0);
     Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
@@ -80,7 +297,6 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm03);
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm04);
 
 extern s32 RAM_KEEP_WORK_START;
-static void load_tex_dm05(void);
 static void load_tex_dm05(void) {
     light_set(0);
     AR_load_texture_memory(0x8B0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x10500));
@@ -90,7 +306,6 @@ static void load_tex_dm05(void) {
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm06);
 
-static void load_tex_dm07(void);
 static void load_tex_dm07(void) {
     light_set(0);
     AR_load_texture_memory(0x910, (s32)((u8 *)RAM_KEEP_WORK_START + 0x54DC0));
@@ -98,7 +313,6 @@ static void load_tex_dm07(void) {
     AR_set_model(model_work + 0xC0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x56300));
 }
 
-static void load_tex_dm18(void);
 static void load_tex_dm18(void) {
     light_set(0);
     AR_load_texture_memory(0x8D0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x43F80));
@@ -113,7 +327,6 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm29);
 static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
 static M2C_UNK load_plface_set();
 extern s8 dm30_tex_conv[8];
-static void load_tex_dm30(void *arg0);
 static void load_tex_dm30(void *arg0) {
     s32 temp_s0;
     s32 var_v1;
@@ -139,7 +352,6 @@ static void load_tex_dm30(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
 extern s8 dc13_tex_conv;
-static void load_tex_dc13(void *arg0);
 static void load_tex_dc13(void *arg0) {
     s32 var_a0;
     s32 base;
@@ -158,7 +370,6 @@ static void load_tex_dc13(void *arg0) {
 }
 
 extern s32 RAM_FREE_WORK_START;
-static void load_arc_texture();
 static void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
     Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg1, s32 *, 4), RAM_FREE_WORK_START);
     load_nml_texture(arg0, arg1, arg2);
@@ -177,7 +388,6 @@ static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2) {
 
 extern s32 RAM_FREE_WORK_START;
 s32 load_nml_sprite(s32 arg0, s32 arg1);
-void load_arc_sprite();
 void load_arc_sprite(s32 arg0, s32 *arg1) {
     Meltw(RAM_FREE_WORK_START + *arg1, RAM_FREE_WORK_START);
     load_nml_sprite(arg0, RAM_FREE_WORK_START);
