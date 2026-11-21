@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { s8 v_s8[0xB00 / 1]; u8 v_u8[0xB00 / 1]; } RankingWork;
 
 extern s16 op_free;
 void his_rank_init(void);
@@ -173,7 +174,7 @@ INCLUDE_ASM("asm/nonmatchings/hr", hr_put_time);
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_plname00);
 
 void no2code(void *, void *);
-extern s8 RankingWork[];
+
 extern u8 player_name_init_tbl[];
 static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
     char buf[32];
@@ -181,7 +182,7 @@ static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
     s8 *p;
 
     temp_a3 = *(s16 *)((u8 *)Sys + 0x16);
-    p = RankingWork + temp_a3 * 0x160;
+    p = RankingWork.v_s8 + temp_a3 * 0x160;
     p += arg2 << 5;
     no2code(&player_name_init_tbl[*p * 8], buf);
     GTrPrint((s16)arg0, (s16)arg1, 8, buf);
@@ -250,7 +251,19 @@ void hr_work_mov00(void *arg0) {
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov01);
+void hr_work_mov01(void *arg0);
+void hr_work_mov01(void *arg0) {
+    s8 *p;
+    s32 row = M2C_FIELD(Sys, s16 *, 0x16);
+    s32 col = M2C_FIELD(Sys, s16 *, 0x14);
+    p = (s8 *)RankingWork.v_u8 + row * 0x160;
+    p += (col + M2C_FIELD(arg0, s32 *, 0x98)) << 5;
+    if (p[7] & 0x80) {
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+    } else {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov02);
 
