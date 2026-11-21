@@ -1527,6 +1527,8 @@ def _apply_one(s, tu, fn):
             continue
         if not l.strip() or l.startswith(("#", "//", "/*", " *")):
             continue
+        if l[:1] in " \t":  # R209: an indented line is no file-scope declaration (a helper body left in the head)
+            continue
         # function-pointer decls: the name is inside "(*name"; else first "name(" / "name[" / "name;"
         name = re.search(r"\(\s*\*\s*(\w+)", l) or re.search(r"(\w+)\s*(\(|\[|;)", l.rsplit("}", 1)[-1])
         if not name:
