@@ -2781,7 +2781,46 @@ void es_read9(PLW *wk) {
     es_read_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", es_reada);
+void es_reada(PLW *wk);
+void es_reada(PLW *wk) {
+    u16 first;
+    s16 second;
+
+    first = (s16)a0_read(1);
+    a0_work_calc(1);
+    switch (first & 0xFFFF) {
+    case 0:
+        wk->unk_4B2 += 1;
+        /* fallthrough */
+    case 1:
+        second = (s16)a0_read(2);
+        a0_work_calc(2);
+        if (second >= 0x2C) {
+            ((u16 *)em_err_w2)[wk->unk_548] = first;
+            error_to_taiki(wk, 0x26);
+            return;
+        }
+        es_read60_tbl[second](wk);
+        es_read_sub(wk);
+        break;
+    case 2:
+    case 3:
+        es_read_sub(wk);
+        break;
+    case 4:
+        wk->unk_4B2 -= 1;
+        d5_w = d6_w;
+        d5_w = (s8)d5_w - (s8)wk->unk_4B2;
+        if ((s8)d5_w != 1) {
+            es_read_sub(wk);
+        }
+        break;
+    default:
+        ((u16 *)em_err_w2)[wk->unk_548] = first;
+        error_to_taiki(wk, 0x27);
+        break;
+    }
+}
 
 static void em_move(PLW *wk) {
     em_read_tbl__1649[(u8) wk->unk_492]();
