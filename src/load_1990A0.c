@@ -147,7 +147,38 @@ s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", sort_player_face);
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player_face);
+s32 sort_player_face(s32, void *);
+void load_player_face(s32 arg0);
+void load_player_face(s32 arg0)
+{
+  struct 
+  {
+    s32 a;
+    s32 b;
+  } sp40[6];
+  void *var_s2;
+  s32 i;
+  s32 count;
+  s32 *new_var;
+  var_s2 = sp40;
+  count = sort_player_face(arg0, var_s2);
+  i = 0;
+  do
+  {
+  }
+  while (i);
+  if (i < count)
+  {
+    i = i;
+    do
+    {
+      LoadBin((*(new_var = (s32 *) var_s2)) - (-0x11), (u8 *)(*(((s32 *) var_s2) + 1)), 1);
+      i++;
+      var_s2 = ((char *) var_s2) + 8;
+    }
+    while (i < count);
+  }
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player_face);
 
