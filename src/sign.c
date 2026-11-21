@@ -132,7 +132,48 @@ INCLUDE_ASM("asm/nonmatchings/sign", next_score_ck);
 
 INCLUDE_ASM("asm/nonmatchings/sign", ClearBonusCalc);
 
-INCLUDE_ASM("asm/nonmatchings/sign", SignBoardSet);
+extern void (*sign_jmp_tbl__685[])();
+void push_q(void *arg0, s32 arg1, s32 arg2);
+extern s32 clr_bonus_wk[];
+void SignBoardSet(s8 arg0, s32 arg1);
+void SignBoardSet(s8 arg0, s32 arg1) {
+    void *p;
+    s32 i;
+
+    if (Sys->unk_03B[0xD5] == 0) {
+        i = arg0;
+        if (i >= 0) {
+            p = (&ctrl_work)[i];
+            if (M2C_FIELD(&player_work[i], s8 *, 0x549) == 0) {
+                if (arg1 == 0) {
+                    push_q(p, 0x1B, clr_bonus_wk[0]);
+                    if (clr_bonus_wk[1] != 0) {
+                        push_q(p, 0x19, clr_bonus_wk[1]);
+                    }
+                    if (clr_bonus_wk[2] != 0) {
+                        push_q(p, 0x1D, clr_bonus_wk[2]);
+                    }
+                    work_kill(M2C_FIELD(p, void **, 0xA0));
+                    work_kill(M2C_FIELD(p, void **, 0xA4));
+                    work_kill(M2C_FIELD(p, void **, 0xA8));
+                    return;
+                }
+                if (clr_bonus_wk[3] != 0) {
+                    push_q(p, 0x1C, clr_bonus_wk[3]);
+                }
+                if (clr_bonus_wk[4] != 0) {
+                    push_q(p, 0x1E, clr_bonus_wk[4]);
+                }
+                if ((Sys->unk_03B[0xCD] != 0) && (Sys->unk_03B[0xCE] >= 3)) {
+                    push_q(p, 0x1E, 0x493E0);
+                }
+                work_kill(M2C_FIELD(p, void **, 0xA0));
+                work_kill(M2C_FIELD(p, void **, 0xA4));
+                work_kill(M2C_FIELD(p, void **, 0xA8));
+            }
+        }
+    }
+}
 
 extern void *ctrl_work;
 void SignBoardErase(s8 arg0);
@@ -179,7 +220,6 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type02);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type06);
 
-extern void (*sign_jmp_tbl__685[])();
 static void sign_mv(void *arg0);
 static void sign_mv(void *arg0) {
     sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));

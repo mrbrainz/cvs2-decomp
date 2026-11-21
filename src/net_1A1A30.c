@@ -147,7 +147,33 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", motion_float_liner);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", cpsprsyc);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", cpsprpltset);
+extern u8 ColorRam[];
+void cpsprpltset(u16 *arg0, s32 arg1, s32 arg2);
+void cpsprpltset(u16 *arg0, s32 arg1, s32 arg2) {
+    u8 *pal;
+    u16 *dst;
+    s32 i;
+    u32 j;
+
+    pal = ColorRam + (arg1 * 0x30);
+    for (i = 0; i < arg2; i++) {
+        dst = (u16 *)(pal + 0x10);
+        pal[8] = 1;
+        *dst++ = 0;
+        arg0++;
+        j = 1;
+        goto loop_test;
+    loop_body:
+        *dst = *arg0++;
+        *dst++ |= 0x8000;
+        j++;
+    loop_test:
+        if (j < 0x10U) {
+            goto loop_body;
+        }
+        pal += 0x30;
+    }
+}
 
 extern u8 ColorRam[];
 void netcpsprpltset(u16 *arg0, s32 arg1, s32 arg2);

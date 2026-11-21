@@ -65,7 +65,35 @@ s32 first_makedisp(s32 arg0, s32 arg1, s32 arg2) {
     return kouho_makedisp(arg0, arg1, hchar[arg0].f3, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/select", unify_khmem);
+void unify_khmem(s32 arg0, s32 arg1);
+void unify_khmem(s32 arg0, s32 arg1) {
+    s32 *p;
+    s32 kh;
+    s32 next;
+    s32 target;
+
+    p = (s32 *)((u8 *)&hchar[0].f3 + arg0 * sizeof(hchar[0]));
+    kh = *p;
+    if (kh != 0) {
+        if (arg1 == 1) {
+            if ((sel_job == 1) || (func_mode >= 3)) {
+                target = take_kouho(top_kh, gun_nkh);
+                if (kh != 0) {
+                    do {
+                        if (kh == target) {
+                            break;
+                        }
+                        next = kh_followed(kh);
+                        free_mem(kh);
+                        kh = next;
+                    } while (kh != 0);
+                }
+                *p = kh;
+            }
+        }
+        free_khmemlist(kh_skip(kh));
+    }
+}
 
 M2C_UNK meantosjis();
 extern u8 outbuf[];
@@ -161,7 +189,27 @@ void clear_prevwd(void) {
     prev_yomi[0] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/select", add_prevwd);
+extern u8 kana_ustr[];
+static void add_prevwd(s32 arg0, s32 arg1, void *arg2, s32 arg3);
+static void add_prevwd(s32 arg0, s32 arg1, void *arg2, s32 arg3) {
+    s8 *yomi;
+    u8 *tango;
+
+    yomi = prev_yomi;
+    tango = prev_tango;
+    if (arg3 == 0) {
+        yomi += strlen((s32 *)prev_yomi);
+        tango += strlen((s32 *)prev_tango);
+        arg1 = M2C_FIELD(arg2, u8 *, 6);
+    }
+    strncpy(yomi, (s32)(kana_ustr + arg0), arg1);
+    yomi[arg1] = 0;
+    if (arg1 != strlen((s32 *)yomi)) {
+        clear_prevwd();
+        return;
+    }
+    meantosjis(meanbuf, tango, kouho_makedisp(arg0, arg1, (s32)arg2, (s32)meanbuf));
+}
 
 extern u8 kana_ustr[];
 extern struct { u8 *yomi; s16 len; s8 f6; u8 f7; u8 f8; u8 pad9[3]; void *tango; } newwd__154;
