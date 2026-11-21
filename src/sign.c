@@ -14,7 +14,7 @@ void bonus_gp_calc(void *arg0, s32 arg1) {
     }
 }
 
-s32 pull_sign_sub(void *, M2C_UNK, M2C_UNK);
+static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2);
 extern void *ctrl_work;
 extern u8 sign_control[];
 void PullSign(void);
@@ -68,7 +68,77 @@ void PullSign(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", pull_sign_sub);
+extern void (*sign_jmp_tbl__685[])();
+static void sign_mv(void *arg0);
+static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
+    struct { s8 p[0x14]; void *v; } *fa_14;
+    struct { s8 p[0x20]; s8 v; } *fa_20;
+    struct { s8 p[0x23]; s8 v; } *fa_23;
+    struct { s8 p[0x28]; s32 v; } *fa_28;
+    struct { s8 p[0x80]; s32 v; } *fa_80;
+    struct { s8 p[0x8c]; s8 v; } *fa_8C;
+    struct { s8 p[0x2]; s8 v; } *fa_2;
+    s32 i;
+    void *temp_s1;
+    PLW *temp_s2;
+    void *var_v0;
+
+    var_v0 = (void *)Pull_work(arg0, 6, 2);
+    if (var_v0 == 0) {
+        return 0;
+    }
+    fa_2 = var_v0;
+    fa_8C = var_v0;
+    fa_80 = var_v0;
+    fa_28 = var_v0;
+    fa_23 = var_v0;
+    fa_20 = var_v0;
+    fa_14 = var_v0;
+    M2C_FIELD(var_v0, void **, 0x10) = (void *)sign_mv;
+    temp_s2 = &player_work[1 - (s8)arg1];
+    M2C_FIELD(var_v0, PLW **, 0x18) = temp_s2;
+    fa_2->v = 0;
+    fa_28->v |= 1;
+    fa_20->v = 0;
+    fa_8C->v = (s8)arg1;
+    fa_23->v = (s8)arg2;
+    fa_14->v = arg0;
+    if (arg1 != 0) {
+        fa_28->v |= 4;
+        fa_80->v = 0x43340000;
+    }
+    i = 1;
+    temp_s1 = var_v0;
+    do {
+        var_v0 = (void *)Pull_work(var_v0, 6, 2);
+        if (var_v0 == 0) {
+            return 0;
+        }
+        fa_2 = var_v0;
+        fa_8C = var_v0;
+        fa_80 = var_v0;
+        fa_28 = var_v0;
+        fa_23 = var_v0;
+        fa_20 = var_v0;
+        fa_14 = var_v0;
+        M2C_FIELD(var_v0, void **, 0x10) = (void *)sign_mv;
+        M2C_FIELD(var_v0, PLW **, 0x18) = temp_s2;
+        fa_2->v = 0;
+        fa_28->v |= 1;
+        fa_20->v = i;
+        fa_8C->v = (s8)arg1;
+        fa_23->v = (s8)arg2;
+        fa_14->v = temp_s1;
+        if (fa_8C->v != 0) {
+            if ((i == 0) || (i == 5)) {
+                fa_28->v |= 4;
+                fa_80->v = 0x43340000;
+            }
+        }
+        i += 1;
+    } while (i <= 0xB);
+    return (s32)temp_s1;
+}
 
 static void sign_pit_mv(void *arg0);
 static void gp_point_set(PLW *arg0, PLW *arg1);
@@ -132,7 +202,6 @@ INCLUDE_ASM("asm/nonmatchings/sign", next_score_ck);
 
 INCLUDE_ASM("asm/nonmatchings/sign", ClearBonusCalc);
 
-extern void (*sign_jmp_tbl__685[])();
 void push_q(void *arg0, s32 arg1, s32 arg2);
 extern s32 clr_bonus_wk[];
 void SignBoardSet(s8 arg0, s32 arg1);
@@ -210,7 +279,52 @@ INCLUDE_ASM("asm/nonmatchings/sign", add_gp_calc);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type00_set);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_type00_end);
+typedef struct SignWork {
+    /* 0x00 */ s8 unk_00;
+    /* 0x01 */ s8 unk_01;
+    /* 0x02 */ s8 unk_02;
+    /* 0x03 */ s8 unk_03;
+    /* 0x04 */ s8 unk_04;
+    /* 0x05 */ s8 unk_05;
+    /* 0x06 */ u8 pad_06[6];
+    /* 0x0C */ struct SignWork *next;
+    /* 0x10 */ u8 pad_10[0x14];
+    /* 0x24 */ s8 unk_24;
+    /* 0x25 */ s8 unk_25;
+    /* 0x26 */ u8 pad_26[2];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 pad_2C[0x20];
+    /* 0x4C */ f32 unk_4C;
+    /* 0x50 */ u8 pad_50[0x3F];
+    /* 0x8F */ s8 unk_8F;
+    /* 0x90 */ s32 unk_90;
+} SignWork;
+static void sign_type00_end(SignWork *arg0);
+static void sign_type00_end(SignWork *arg0) {
+    SignWork *p;
+    s32 i;
+
+    arg0->unk_00 = 0;
+    arg0->unk_04 = 0;
+    arg0->unk_05 = 0;
+    arg0->unk_02 = 0;
+    arg0->unk_4C = 1.0f;
+    arg0->unk_28 &= ~0x10;
+    arg0->unk_25 = 0;
+    arg0->unk_8F = 0;
+    p = arg0;
+    for (i = 1; i <= 0xB; i++) {
+        p = p->next;
+        p->unk_00 = arg0->unk_00;
+        p->unk_02 = arg0->unk_02;
+        p->unk_04 = 0;
+        p->unk_05 = 0;
+        p->unk_24 = arg0->unk_24;
+        p->unk_25 = arg0->unk_25;
+        p->unk_8F = 0;
+        p->unk_90 = arg0->unk_90;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type00);
 
@@ -220,7 +334,6 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type02);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type06);
 
-static void sign_mv(void *arg0);
 static void sign_mv(void *arg0) {
     sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));
 }

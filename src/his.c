@@ -194,9 +194,37 @@ INCLUDE_ASM("asm/nonmatchings/his", his_model_004_sub);
 
 INCLUDE_ASM("asm/nonmatchings/his", his_model_004);
 
-INCLUDE_ASM("asm/nonmatchings/his", his_model_005_sub);
+extern s8 his_lever;
+static void his_model_005_sub(PLW *arg0);
+static void his_model_005_sub(PLW *arg0) {
+    if (M2C_FIELD(Sys, s16 *, 0xC) == arg0->unk_020) {
+        arg0->unk_002 = 1;
+        switch (his_lever) {
+        case 1:
+            if (arg0->unk_022 == 0) {
+                arg0->timer = 6;
+            }
+            break;
+        case 2:
+            if (arg0->unk_022 != 0) {
+                arg0->timer = 6;
+            }
+            break;
+        }
+        if (arg0->timer != 0) {
+            arg0->timer -= 1;
+            *(Color4f *)&arg0->alpha = op_argb_tbl[6];
+        } else {
+            *(Color4f *)&arg0->alpha = op_argb_tbl[10];
+        }
+    } else {
+        arg0->unk_002 = 0;
+        arg0->timer = 0;
+        *(Color4f *)&arg0->alpha = op_argb_tbl[5];
+    }
+}
 
-M2C_UNK his_model_005_sub(void *);
+static void his_model_005_sub(PLW *arg0);
 void his_model_005(PLW *arg0);
 void his_model_005(PLW *arg0) {
     switch (arg0->unk_004) {
@@ -305,6 +333,29 @@ void his_model_007(s32 a0) {
 
 INCLUDE_ASM("asm/nonmatchings/his", history_op_set00);
 
-INCLUDE_ASM("asm/nonmatchings/his", history_op_set01);
+typedef struct { f32 x, y, z; } HisPos3;
+extern u8 model_work[];
+extern HisPos3 op_p3_tbl[];
+static void history_op_set01(void);
+static void history_op_set01(void) {
+    PLW *wk;
+
+    wk = (PLW *)Pull_work(0, 3, 0);
+    if (wk != 0) {
+        wk->move = (void (*)(PLW *))his_mode_move;
+        wk->disp_flags = 1;
+        wk->unk_002 = 0;
+        wk->vel_x = 0xB;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 6;
+        *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(Color4f *)&wk->alpha = op_argb_tbl[0];
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_022 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/his", history_op_set02);

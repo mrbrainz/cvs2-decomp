@@ -602,7 +602,38 @@ void mc_card_move_0004(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0005);
+void mc_card_move_0005(PLW *arg0);
+void mc_card_move_0005(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->disp_flags |= 0x400;
+        *(MCColor *)&arg0->alpha = op_argb_tbl[1];
+        arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
+        arg0->unk_034 = M2C_FIELD(Sys, s16 *, 0xC) * -0xFA;
+        /* fallthrough */
+    case 1:
+        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+            arg0->unk_004 += 1;
+            arg0->timer = 6;
+            arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_034 = M2C_FIELD(Sys, s16 *, 0xC) * -0xFA;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0006);
 
@@ -685,7 +716,7 @@ static void mc_card_yn_set(s8 arg0) {
     }
 }
 
-M2C_UNK auto_save_window();
+static void auto_save_window(void);
 extern void (*auto_save_jmp__1583[])();
 s32 AutoSave(void);
 s32 AutoSave(void) {
@@ -876,4 +907,30 @@ s32 auto_save0b(void) {
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_mes_disp);
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save_window);
+M2C_UNK cpBeta(f32 *);
+static void auto_save_window(void) {
+    union {
+        f32 f[12];
+        s32 i[12];
+    } u;
+
+    u.f[0] = 64.0f;
+    u.f[1] = 96.0f;
+    u.f[6] = 576.0f;
+    u.f[7] = 384.0f;
+    u.f[8] = 11.92f;
+    u.f[2] = 11.92f;
+    u.i[11] = 0xFF000000;
+    u.i[5] = 0xFF000000;
+    cpBeta(u.f);
+
+    u.f[0] = 62.0f;
+    u.f[1] = 94.0f;
+    u.f[6] = 578.0f;
+    u.f[7] = 386.0f;
+    u.f[8] = 11.93f;
+    u.f[2] = 11.93f;
+    u.i[11] = -1;
+    u.i[5] = -1;
+    cpBeta(u.f);
+}
