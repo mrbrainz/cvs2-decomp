@@ -256,8 +256,10 @@ static void load_title_resources(void) {
         title_model.n_mesh != 46 || title_model.n_mat != 21 || title_model.n_tex != 19)
         unexpected_boundary("title PMD shape");
     title_color_bytes = read_asset(pvc, &color_size);
+    uint32_t color_meshes = 0;
+    if (color_size >= 8) memcpy(&color_meshes, title_color_bytes + 4, 4);
     if (color_size < 8 || memcmp(title_color_bytes, "PVC1", 4) ||
-        memcmp(title_color_bytes + 4, "\x2e\0\0\0", 4))
+        color_meshes != title_model.n_mesh)
         unexpected_boundary("title vertex color header");
     color_offset = 8;
     for (i = 0; i < 46; i++) {
@@ -508,7 +510,9 @@ void draw_ambience_set(float value) {
 }
 void draw_bilinear_set(int on) {
     if (on != 1) unexpected_boundary("draw_bilinear_set");
-    flSetRenderState(0x61, 0); /* src/draw_13D3E0.c: on clears the filter-disable bit. */
+    /* The guest clears its filter-disable bit, while the host sampler uses
+       the set bit for linear filtering. Reached GS title draws are linear. */
+    flSetRenderState(0x61, 0x10000);
 }
 s32 cpSetTrnslMode(int a, int b) {
     if (a != 4 || b != 5) unexpected_boundary("cpSetTrnslMode");
