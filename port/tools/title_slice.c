@@ -63,6 +63,7 @@ static void unexpected_boundary(const char *name) {
     fprintf(stderr, "title_slice: unexpected boundary %s\n", name);
     exit(2);
 }
+extern unsigned char flPs2State[0x420];
 int port_gpu_active(void);
 
 /* Only the calls reached by the documented idle title entry are admitted. */
@@ -177,6 +178,16 @@ static void title_objects_init(void) {
     if (insert_target != 0x2d82b0 || work_free_count < 8)
         unexpected_boundary("dm15 Pull_work insertion or pool");
     for (i = 0; i < 8; i++) {
+        /* Flip-702 and flip-760 RAM: root 22 occupies a pool slot but is not
+           linked into Work_chain_top[1] and keeps work+2 clear. */
+        if (i == 5) {
+            if (data[i * 8] != 22) unexpected_boundary("inactive title root");
+            title_objects[i].active = 0;
+            memcpy(title_objects[i].data, data + i * 8, 8);
+            { int16_t id = 22; memcpy(title_objects[i].work + 0x88, &id, 2); }
+            work_free_count--;
+            continue;
+        }
         /* dm15_00_set 0x358700: Pull_work(0, data[7] ? 0 : 1, 1). */
         title_objects[i].group = data[i * 8 + 7] ? 0 : 1;
         title_objects[i].slot = (unsigned char)work_chain_count[title_objects[i].group]++;
@@ -355,7 +366,7 @@ static void title_object_move(int index) {
     frame_object_calls[index]++;
     if (phase == 0) {
         for (i = 0; i < 3; i++) work_put_float(w, 0x30 + 4 * i, title_positions[type][i]);
-        if (type == 2) {
+        if (type == 4) {
             work_put_float(w, 0x30, 34.0f);
             work_put_float(w, 0x34, -74.25f);
         }
@@ -441,7 +452,7 @@ void Work_move(s32 chain) {
     if (chain != 0 && chain != 1) unexpected_boundary("Work_move chain");
     frame_work_calls[chain]++;
     work_moves++;
-    for (i = 0; i < 8; i++) if (title_objects[i].group == chain) {
+    for (i = 0; i < 8; i++) if (title_objects[i].group == chain && title_objects[i].active) {
         title_object_move(i);
         visited++;
     }
@@ -467,11 +478,12 @@ void camera_set_on_ad_demo_grid(int index) {
 }
 void camera_set_on_cockpit_grid(void) { draw_camera_grid = -1; }
 static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
-    /* Host camera/work transform approximation. Guest VU projection remains UNVERIFIED. */
+    /* draw_work_model_sub: scale, Y rotation (flag 4), then translation. */
     const unsigned char *w = title_objects[obj].work;
     const float *c;
     float eye[3], forward[3], right[3], up[3], rel[3];
-    float len, dot, depth, fov, scale;
+    float len, dot, depth, fov, scale, pos[3], angle = 0, s = 0, co = 1;
+    unsigned flags = work_u32(w, 0x28);
     int k;
     if (draw_camera_grid < 0 || draw_camera_grid > 1) unexpected_boundary("title camera grid with work");
     c = cam_w + (draw_camera_grid * 0x40 / 4);
@@ -490,20 +502,34 @@ static int project_title(int obj, const PortPmdVtx *src, PortVtx *out) {
     up[0] = right[1]*forward[2] - right[2]*forward[1];
     up[1] = right[2]*forward[0] - right[0]*forward[2];
     up[2] = right[0]*forward[1] - right[1]*forward[0];
+    if (flags & ~0x4475u) { fprintf(stderr, "title_slice: object %d flags %#x\n", obj, flags); unexpected_boundary("title work transform flags"); }
+    if (flags & 4) {
+        angle = work_float(w, 0x80) * (3.1415927f / 180.0f);
+        s = sinf(angle); co = cosf(angle);
+    }
     for (k = 0; k < 3; k++) {
         scale = work_float(w, 0x48 + 4*k);
-        if (scale == 0) scale = 1;
-        rel[k] = src->pos[k] * scale + work_float(w, 0x30 + 4*k) - eye[k];
+        if (!(flags & 0x10)) scale = 1;
+        pos[k] = src->pos[k] * scale;
     }
+    rel[0] = co * pos[0] + s * pos[2] + work_float(w, 0x30) - eye[0];
+    rel[1] = pos[1] + work_float(w, 0x34) - eye[1];
+    rel[2] = -s * pos[0] + co * pos[2] + work_float(w, 0x38) - eye[2];
     depth = rel[0]*forward[0] + rel[1]*forward[1] + rel[2]*forward[2];
     if (depth <= 1.0f) return 0;
     fov = c[0x30/4];
     if (fov < 1 || fov > 179) unexpected_boundary("title camera FOV");
-    dot = 224.0f / tanf(fov * 3.1415927f / 360.0f) / depth;
+    /* flPS2VIEWPROJ at 0x4553F0 gives x=320, y=-160 for the
+       73.7398-degree grid: viewport factors 240 and 120 times cot(fov/2). */
+    dot = 1.0f / tanf(fov * 3.1415927f / 360.0f) / depth;
     if (!isfinite(dot)) unexpected_boundary("title camera projection");
-    out->x = 320.0f + (rel[0]*right[0] + rel[1]*right[1] + rel[2]*right[2]) * dot;
-    out->y = 224.0f - (rel[0]*up[0] + rel[1]*up[1] + rel[2]*up[2]) * dot;
-    out->z = 0.5f; out->q = 1.0f / depth;
+    out->x = 320.0f + (rel[0]*right[0] + rel[1]*right[1] + rel[2]*right[2]) * dot * 240.0f;
+    /* Guest field Y is doubled when the 224-line target is presented. */
+    out->y = 224.0f - (rel[0]*up[0] + rel[1]*up[1] + rel[2]*up[2]) * dot * 240.0f;
+    /* camera_set_on_ad_demo_grid uses near=0.1, far=120000 and GS Z scale
+       16777000: capture q=.00355872 emits Z=5956 (=1677700*q-14). */
+    out->z = 1677700.0f / depth - 14.0f;
+    out->q = 1.0f / depth;
     out->s = src->st[0]; out->t = src->st[1];
     for (k = 0; k < 3; k++) out->c[k] = 0x80;
     out->c[3] = 0x80;
@@ -533,6 +559,11 @@ void draw_work_model(int chain) {
             if (t->material >= title_model.n_mat) unexpected_boundary("title material index");
             mat = &title_model.mat[t->material];
             for (k = 0; k < 3; k++) if (!project_title(obj, &mesh->vtx[t->v[k]], &v[k])) break;
+            if (k != 3) continue;
+            /* The reached VU1 shader uses CLIPW/ADC, not polygon clipping:
+               a triangle with an outside vertex does not emit a GS primitive. */
+            for (k = 0; k < 3; k++)
+                if (v[k].x < 0 || v[k].x > 640 || v[k].y < 0 || v[k].y > 448) break;
             if (k != 3) continue;
             projected_triangles++;
             if ((v[0].x >= 0 && v[0].x < 640 && v[0].y >= 0 && v[0].y < 448) ||
@@ -583,7 +614,10 @@ static void draw_title_text(void) {
             if (code < 0x20 || code >= 0x90) unexpected_boundary("title font glyph");
             code -= 0x20;
             memset(&p, 0, sizeof p);
-            p.x0 = (float)x; p.y0 = (float)y; p.z0 = p.z1 = 0.5f; p.q0 = p.q1 = 1.0f;
+            p.x0 = (float)x; p.y0 = (float)y;
+            /* GS capture at flip 759: legal font Z=1,863,988 with ZOpe=1. */
+            p.z0 = p.z1 = 1.0f - 2.0f * 1863988.0f / 16777000.0f;
+            p.q0 = p.q1 = 1.0f;
             p.x1 = (float)(x + 16); p.y1 = (float)(y + 14);
             p.col = 0xffffff00; /* font_atrb_tbl[9] colour 4: yellow. */
             p.s0 = (float)(code & 15) / 16.0f;
@@ -741,6 +775,9 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     if (!out_dir) out_dir = "../try/scratch/p73";
     if (emit && mkdir(out_dir, 0777) && errno != EEXIST) unexpected_boundary("title frame directory");
     port_gfx_set_headless(1);
+    { float zscale = 16777000.0f; memcpy(flPs2State + 0x30, &zscale, 4); }
+    /* flPS2InitRenderState sends TEST for ZOpe 1 before the first title draw. */
+    port_gs_send_test(1);
     if (gpu && *gpu && *gpu != '0' && !port_gpu_active()) unexpected_boundary("HAL GPU unavailable");
     memset(&SystemWork, 0, sizeof SystemWork);
     memset(Psw, 0, sizeof Psw);
@@ -853,9 +890,9 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         } else {
             if (frame_camera_calls != 1 || frame_work_calls[0] != 1 || frame_work_calls[1] != 1)
                 unexpected_boundary("per-frame camera/work calls");
-            for (i = 0; i < 8; i++) if (frame_object_calls[i] != 1)
+            for (i = 0; i < 8; i++) if (frame_object_calls[i] != (i == 5 ? 0u : 1u))
                 unexpected_boundary("per-frame dm15 object calls");
-            printf("title_slice: frame %02d: TitleLogoCamMove, Work_move(0):5 dm15_00_00, Work_move(1):3 dm15_00_00; cam=(%.3f,%.3f)\n",
+            printf("title_slice: frame %02d: TitleLogoCamMove, Work_move(0):3 dm15_00_00, Work_move(1):4 dm15_00_00; cam=(%.3f,%.3f)\n",
                    frame, cam_w[6], cam_w[1]);
         }
         h = hash_state(h, &SystemWork, sizeof SystemWork);
@@ -878,7 +915,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         Sys->unk_000[0x2f] != 1 || !title_font_handle ||
         title_fog.enabled || title_fog.index != -1 ||
         work_free_count != 184 || hitck_free_count != 32 ||
-        work_chain_count[0] + work_chain_count[1] != 8 ||
+        work_chain_count[0] + work_chain_count[1] != 7 ||
         title_players[0].opponent != 1 || title_players[1].opponent != 0 ||
         title_players[1].disp_prio != 8 ||
         fabsf(cam_w[6] - 35.4f) > 0.001f ||
