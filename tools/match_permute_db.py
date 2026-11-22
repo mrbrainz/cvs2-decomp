@@ -4,6 +4,9 @@ permutes its own `best` path and gates on isolated diff/similarity). Every permu
 the draft and scored in TU context (tools/tucmp.py, the integration splice); a lower TU diff is offered with
 match_db.offer_draft. TU MATCHes are written as drafts for `match_queue_integrate.py stage TU/FN=DRAFT --flush`
 (R211 unparks them). No model tokens.
+R224: a draft that only compiles inside its TU (swarm drafts without includes) is retried with tu_prelude() in front:
+the TU text before FN's INCLUDE_ASM, function bodies (K&R ones too) reduced to prototypes. A permuter that ends without
+running (e.g. 'Unable to compile base.c' after its own parse) is recorded as `permuter_error`, not a silent outputs=0.
 
   match_permute_db.py select [--max-diff 20] [--exclude FILE] [--out FILE]   game targets at TU diff 1..N (diff_causes)
   match_permute_db.py run TARGETS [--time 600] [--par 4] [-j 2]            results: try/reports/permute_db/results.jsonl
@@ -42,6 +45,44 @@ def defs(text):
         out[m.group(1)] = text[m.start():j + 1]
         i = j + 1
     return out
+
+
+def _knr(text):
+    """Old-style definitions `T f(a) PLW *a; {...}` -> `T f();` (defs() misses them; decomp-permuter's parser would
+    otherwise rewrite them into an invalid prototype and refuse base.c)."""
+    out, i = [], 0
+    for m in re.finditer(r"^([A-Za-z_][\w \t\*]*?\b\w+)\([^()]*\)[^{};\n]*;[^{}\n]*\{", text, re.M):
+        if m.start() < i:
+            continue
+        d, j = 0, m.end() - 1
+        while j < len(text):
+            d += {"{": 1, "}": -1}.get(text[j], 0)
+            if d == 0:
+                break
+            j += 1
+        out.append(text[i:m.start()] + m.group(1) + "();")
+        i = j + 1
+    return "".join(out) + text[i:]
+
+
+def tu_prelude(src, fn):
+    """Declarations a TU-context draft of fn relies on: src before fn's INCLUDE_ASM, bodies reduced to prototypes."""
+    cut = re.search(r"^INCLUDE_ASM\([^)]*\b%s\);" % re.escape(fn), src, re.M)
+    head = src[:cut.start()] if cut else src
+    for body in defs(head).values():
+        head = head.replace(body, body[:body.index("{")].rstrip() + ";", 1)
+    head = _knr(head)
+    return "".join(l for l in head.splitlines(True) if not l.startswith("INCLUDE_ASM"))
+
+
+def permuter_error(output):
+    """Why a permuter run produced nothing, from permute.py's combined output, else None."""
+    for pat, why in (("does not compile", "draft does not compile on its own"),
+                     ("Unable to compile", "permuter could not compile its normalized base.c"),
+                     ("permuter exited with status", "permuter exited with an error")):
+        if pat in output:
+            return why
+    return None
 
 
 def splice(draft, output, fn):
@@ -89,13 +130,21 @@ def one(target, a, lock, log, py):
         src.write_text(draft)
         t0 = time.time()
         rec['tu_before'] = tucmp(tu, fn, draft, work / 'tu')
-        r = subprocess.run([py, 'tools/permute.py', fn, '--draft', str(src), '--work-dir', str(work / 'perm'),
-                            '--time', str(a.time), '-j', str(a.j), '--extra=--stop-on-zero'],
-                           cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True)
-        if 'does not compile' in r.stdout + r.stderr:
-            rec['skipped'] = 'draft does not compile on its own (TU context only)'
+        def permute(perm):
+            r = subprocess.run([py, 'tools/permute.py', fn, '--draft', str(src), '--work-dir', str(work / perm),
+                                '--time', str(a.time), '-j', str(a.j), '--extra=--stop-on-zero'],
+                               cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            return r.stdout + r.stderr
+        out = permute('perm')
+        if 'does not compile' in out:  # TU-context draft: give it the TU's declarations
+            src.write_text(tu_prelude((ROOT / 'src' / f'{tu}.c').read_text(), fn) + draft)
+            rec['prelude'] = True
+            out = permute('perm2')
+        err = permuter_error(out)
+        if err:
+            rec['permuter_error'] = err
         scores = [(rec['tu_before'], None)]
-        outs = sorted(glob.glob(str(work / 'perm/output-*/source.c')))
+        outs = sorted(glob.glob(str(work / 'perm*/output-*/source.c')))
         rec['outputs'] = len(outs)
         for o in outs:
             cand = splice(draft, open(o).read(), fn)

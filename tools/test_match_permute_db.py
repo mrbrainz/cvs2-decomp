@@ -32,6 +32,29 @@ class PermuteDbTests(unittest.TestCase):
         self.assertEqual(P.pick([(None, None), (None, 'x')]), (None, None))
         self.assertEqual(P.pick([(4, None)]), (4, None))  # nothing better than the stored draft
 
+    def test_tu_prelude_reduces_bodies_and_stops_at_fn(self):
+        """R224: declarations for a TU-context draft; K&R definitions become plain prototypes."""
+        src = ('#include "common.h"\ntypedef s32 M2C_UNK;\nextern s32 gv;\n'
+               'static void helper(PLW *wk) {\n    wk->x = 1;\n}\n'
+               's32 dm_down_init(arg0) PLW *arg0; {\n    return 0;\n}\n'
+               'INCLUDE_ASM("asm/nonmatchings/t", other);\n'
+               'INCLUDE_ASM("asm/nonmatchings/t", f);\n'
+               'void after(void) {\n}\n')
+        pre = P.tu_prelude(src, 'f')
+        self.assertIn('#include "common.h"', pre)
+        self.assertIn('typedef s32 M2C_UNK;', pre)
+        self.assertIn('static void helper(PLW *wk);', pre)
+        self.assertIn('s32 dm_down_init();', pre)
+        self.assertNotIn('{', pre)
+        self.assertNotIn('INCLUDE_ASM', pre)
+        self.assertNotIn('after', pre)
+
+    def test_permuter_error_reasons(self):
+        self.assertEqual(P.permuter_error('base.c does not compile (x.c); check it'), 'draft does not compile on its own')
+        self.assertEqual(P.permuter_error('Unable to compile ./base.c\nLoading...'),
+                         'permuter could not compile its normalized base.c')
+        self.assertIsNone(P.permuter_error('[f] base score = 100\nf: best = none (no improvement over base)'))
+
 
 if __name__ == '__main__':
     unittest.main()

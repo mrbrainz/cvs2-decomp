@@ -3820,5 +3820,22 @@
   "description": "R220: a gr_move0005 permuter output made switch cases 0/2 fall through into case 1. tucmp printed MATCH because match_normalize normalizes branch destinations, but full-ELF check.py found two beq offsets differing (0x24bc5c, 0x24bc64), and two integrate gates were spent on it. Branch offsets that stay inside FN are deterministic and can be compared exactly (keep normalizing relocations and branches leaving FN). match_permute_db, the swarm and staging all trust tucmp MATCH.",
   "done_when": "tucmp reports a diff for a wrong intra-function branch offset; unit test with a fall-through vs break pair; existing tests pass; a known MATCH still scores MATCH.",
   "note": "2026-11-22: match_normalize.annotate_branches appends the offset in instructions (\" @+N\") to branches whose destination is inside the same function (splat .L label in the function range; objdump <SYM+0x..> of the current symbol), in both tucmp and cmpfn; branches leaving FN stay normalized. The R220 gr_move0005 fall-through draft now scores 4 diff lines (beq a0,v1 @+37 vs @+6) in tucmp and cmpfn; the integrated break; version stays MATCH. Regression: 70 functions integrated by the last 40 Match commits rescored with tucmp --srcfile, all MATCH. test_cmpfn Normalization +1 test (9 OK); the 3 StripData failures predate this change."
+ },
+ {
+  "id": "R224",
+  "order": 171,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/match_permute_db.py",
+   "try/scratch/r220/run_standalone.py"
+  ],
+  "title": "match_permute_db: permute drafts that only compile in TU context",
+  "description": "R220: match_permute_db skipped pshl26_02_mov0 ('draft does not compile on its own') because swarm drafts rely on the TU's typedefs and prototypes. The scratch wrapper try/scratch/r220/run_standalone.py prepends the TU text up to FN's INCLUDE_ASM with function bodies turned into prototypes (including old-style K&R definitions, which decomp-permuter's parser otherwise rewrites into an invalid prototype, so it exits after 'Unable to compile base.c'), and clears a stale perm dir. Fold that into match_permute_db with a test, and make a permuter that exits early report why instead of a silent outputs=0.",
+  "done_when": "match_permute_db run permutes a TU-context-only draft; K&R definition case covered by a test; an early permuter exit is reported in results.jsonl.",
+  "note": "2026-11-22: match_permute_db retries a draft that does not compile on its own with tu_prelude() in front (TU text before FN's INCLUDE_ASM, bodies including K&R definitions reduced to prototypes, INCLUDE_ASM lines dropped; recorded as prelude: true) and records permuter_error (draft does not compile / permuter could not compile its normalized base.c / permuter exited with an error) in results.jsonl. Live: pshl26/pshl26_02_mov0 (skipped in R220) now permutes for the full --time with prelude; pl_266FC0/pl_nage_ck unchanged path. +2 tests in test_match_permute_db (5 OK). Seen in passing: matching.db best_diff values stored before R223 can be optimistic (pl_nage_ck stored 3, rescored 7 with intra-function branch offsets)."
  }
 ];
