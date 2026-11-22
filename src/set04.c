@@ -12,7 +12,7 @@ void pl_spcom_ef(s32 arg0) {
     ef_zanzo_set(arg0, 0);
 }
 
-void ef_comn_set(s32, s32, s32, s32, s32);
+static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2)
 {
   s32 i;
@@ -65,7 +65,43 @@ void pl_oricom_ef(PLW *arg0, s32 arg1, s32 arg2) {
     pl_oricom_sd(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/set04", ef_comn_set);
+typedef struct { f32 x, y, z; } V3f;
+extern u8 set04_mv[];
+static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    PLW *wk;
+
+    wk = (PLW *)Pull_work(0, 3, 0);
+    if (wk != 0) {
+        wk->move = (void *)set04_mv;
+        wk->unk_002 = 0;
+        wk->owner = (PLW *)arg0;
+        wk->unk_001 = ((PLW *)arg0)->unk_001;
+        wk->unk_08C = ((PLW *)arg0)->unk_548;
+        wk->disp_flags = 0;
+        wk->unk_020 = arg3;
+        wk->unk_021 = arg4;
+        wk->unk_024 = 0;
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
+        if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+            wk->pos_x = wk->pos_x + arg1;
+        } else {
+            wk->pos_x = wk->pos_x - arg1;
+        }
+        wk->pos_y = wk->pos_y + arg2;
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_050 = 1.0f;
+        wk->dir = ((PLW *)arg0)->dir;
+        wk->unk_0AC = 0;
+        wk->disp_flags |= 0x400;
+        wk->scale_z = 0x3F800000;
+        wk->scale_y = 0x3F800000;
+        wk->scale_x = 0x3F800000;
+        wk->unk_026 = 4;
+        wk->unk_027 = 1;
+        wk->disp_flags |= 0x40;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_mv);
 
