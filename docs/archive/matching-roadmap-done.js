@@ -3767,5 +3767,24 @@
   "description": "Run docs/matching-swarm.md in a fresh 5-hour window (R216 stopped at 72%). Start with targets R216 brought close (pet1e/mv05_01 4, pl_266FC0/sp_gauge_up 6, pl_266FC0/block_nage_ck 6, pet1e/mv00_01 16), then the next 21-60 band in claim order (`matching.py bands --max-diff 60`). Skip the register-allocation near misses that two runs did not move (pshl2d_01/08_int, pls26 type04/type07, pshl29 type00, skb_on_ck, esel_work_mov13_01: a0 vs a2/a3 choices) unless a new hypothesis exists.",
   "done_when": "Run done and integrated; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM.",
   "note": "2026-11-22: 7-worker Hydrogen swarm (6 matchers: 1 xhigh closer + 5 high, + 1 high integrator) integrated +65 targets across Batches 1-8 (2d239c1d..8e17fa8a; 1,285 -> 1,220 game INCLUDE_ASM, 10,044/11,264 = 89.17%). Stopped at Hydrogen 5h quota limit (100% -> 1% remaining). Runs row added to docs/matching-swarm.md; follow-ups recorded in R218 and R219."
+ },
+ {
+  "id": "R218",
+  "order": 165,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-11-22: Claude swarm (Opus closer + 6 Sonnet swarm-matcher workers, profile with tucmp/draft_gate/TU prep) worked 33 targets: the 15 R217 near misses plus 18 from the 21-60 band. 3 integrated (pls2c type05/type04, pls22_move2; ab4592f2), 1,220 -> 1,217 game INCLUDE_ASM. Worker tokens 8.18M cache reads, 0.37M cache writes, 0.13M output (about 2.9M per match). No near miss closed: the rest share register-choice (a2 vs a0/a1) or delay-slot causes, now R220; the remaining bands and R204/R210 are R221; results in try/scratch/swarm_r218/results.txt.",
+  "depends": [
+   "R217"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-swarm.md",
+   "try/scratch/hswarm_20261121"
+  ],
+  "title": "Follow-up swarm run: close R217 near misses (diff 1-16), rest of 21-60/61-150 bands, R204/R210",
+  "description": "Continue from R217's retained scratch drafts under try/scratch/hswarm_20261121/: cs_2DACE0/CS_PauseDrawSaver (1), gr/vm_left_check (1), move_2788C0/move_0801 (2), pshl1e/type03_pos_set_002AD060 (2), his/his_model_004 (4), op_1A4C40/yes_no_disp_yu2 (4), pet1e/mv05_01 (4), pshl26/pshl26_02_mov0 (4), pet1e/mv00_01 (6), pl_266FC0/block_nage_ck & pl_nage_ck (6), move_2788C0/move_0800 (6), body/net_wait (6), sign/add_gp_calc (7), op_1A4C40/op_model_001 (8), then remaining 21-60 / 61-150 bands and R204/R210.",
+  "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches and game INCLUDE_ASM."
  }
 ];

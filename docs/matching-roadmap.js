@@ -473,24 +473,6 @@
     "done_when": "One bounded match_permute_db run over those targets; MATCHes integrated via match_queue_integrate; counts and INCLUDE_ASM in the note."
    },
    {
-    "id": "R218",
-    "order": 165,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R217"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-swarm.md",
-     "try/scratch/hswarm_20261121"
-    ],
-    "title": "Follow-up swarm run: close R217 near misses (diff 1-16), rest of 21-60/61-150 bands, R204/R210",
-    "description": "Continue from R217's retained scratch drafts under try/scratch/hswarm_20261121/: cs_2DACE0/CS_PauseDrawSaver (1), gr/vm_left_check (1), move_2788C0/move_0801 (2), pshl1e/type03_pos_set_002AD060 (2), his/his_model_004 (4), op_1A4C40/yes_no_disp_yu2 (4), pet1e/mv05_01 (4), pshl26/pshl26_02_mov0 (4), pet1e/mv00_01 (6), pl_266FC0/block_nage_ck & pl_nage_ck (6), move_2788C0/move_0800 (6), body/net_wait (6), sign/add_gp_calc (7), op_1A4C40/op_model_001 (8), then remaining 21-60 / 61-150 bands and R204/R210.",
-    "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches and game INCLUDE_ASM."
-   },
-   {
     "id": "R219",
     "order": 166,
     "phase": "P2",
@@ -505,6 +487,57 @@
     "title": "Fix match_normalize R_MIPS_LO16 signed/unsigned addend check blocking is_356080/init_univmem",
     "description": "R217 closer found is_356080/init_univmem emits exact `lui v1, 0x1` (R_MIPS_HI16 mem) + `addiu a0, v1, -17560` (R_MIPS_LO16 mem = 0xBB68), but tucmp reports 2 diff lines (`47976` vs `-17560`) because tools/match_normalize.py line 66 skips addend <= 0xffff.",
     "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
+   },
+   {
+    "id": "R220",
+    "order": 167,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/scratch/swarm_r218/results.txt",
+     "docs/matching-swarm.md"
+    ],
+    "title": "Permuter pass on the swarm near misses stuck on register choice and delay slots",
+    "description": "R218 left 27 targets at tucmp diff 1-13 that two swarm runs (Gemini R217, Claude R218) could not close with source rewrites. Two clusters: (1) register choice, the target uses a2 where MWCC gives us a0/a1 for a temp loaded after a call or for unk_142 (pshl26_02_mov0/04_mov0/02_mov1, pshl0e_000_int/es_int/001_int/esj_int, pshl0d_01_int/08_int, pls26/type06_int, move_0800, type_0005, pet1e/mv00_01, his_model_004 v0 vs v1); (2) scheduling, delay-slot fill, branch-likely and rematerialised constants (CS_PauseDrawSaver, vm_left_check, move_0801, type03_pos_set_002AD060, gr_move0005, block_nage_ck, pl_nage_ck, pet1e/mv05_01 c.le vs c.lt, net_wait). Run the permuter (match_permute_db) on one target per cluster first, starting from the drafts listed in results.txt; widen only if it moves one.",
+    "done_when": "Permuter run on both clusters recorded; any MATCH integrated with byte-identical ninja; note says which source shape fixed the register or delay-slot choice, or that the permuter did not move it."
+   },
+   {
+    "id": "R221",
+    "order": 168,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R218"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md",
+     ".claude/agents/swarm-matcher.md",
+     "try/scratch/swarm_r218/results.txt"
+    ],
+    "title": "Swarm run: rest of the 21-60 band, the 61-150 band and R204/R210",
+    "description": "R218 covered the R217 near misses and 18 targets of the 21-60 band. Left: the rest of 21-60 and 61-150 in claim order (`matching.py bands --max-diff 150`), skipping the R220 register and delay-slot targets, plus R204/R210. Effect-shell recipe that matched in R218: typed PLW* locals, V3f/V4f copies for float runs, plain s16 [][2] tables, no s16 temps where the target has no dsll32/dsra32. TU prep candidates seen: body/body_main needs ReplayWork declared before it; pls26/type0C_int may need its table declared s16 [][2] (untested).",
+    "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
+   },
+   {
+    "id": "R222",
+    "order": 169,
+    "phase": "P2",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     "tools/tucmp.py",
+     "tools/automatch.py"
+    ],
+    "title": "tucmp splice garbles a draft that defines a helper before FN",
+    "description": "R218 closer: a draft that defines a static or inline helper ahead of the target function is mangled by automatch.splice_draft as used by tools/tucmp.py, so helper/inline hypotheses can only be tested with --srcfile on an edited TU copy. Make the splice keep extra helper definitions (or reject them with a clear message), with a test.",
+    "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes."
    }
   ],
   "completed_ids": [
@@ -630,6 +663,7 @@
    "R215",
    "R216",
    "R217",
+   "R218",
    "R22",
    "R23",
    "R24",
