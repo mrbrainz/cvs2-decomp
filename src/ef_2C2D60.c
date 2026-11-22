@@ -18,7 +18,17 @@ void ef_guard_set(PLW *wk) {
     ef_mark_comn((void *) wk, temp_s0, temp_s1, 5, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_pguard_sp_set);
+void ef_pguard_sp_set(PLW *wk, s16 x, s16 y);
+void ef_pguard_sp_set(PLW *wk, s16 x, s16 y) {
+    if (wk->dir != 0) {
+        x = wk->pos_x - x;
+    } else {
+        x = wk->pos_x + x;
+    }
+    y = y + wk->pos_y;
+    ef_mark_comn((void *) wk, x, y, 3, 0);
+    ef_mark_comn((void *) wk, x, y, 5, 0);
+}
 
 void ef_gcrush_set(PLW *wk);
 void ef_gcrush_set(PLW *wk) {
