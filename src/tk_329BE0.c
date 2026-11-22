@@ -36,6 +36,8 @@ void tk_eff_mv_00329FF0();
 void tk_dcon_junle_sel(void);
 void tk_dcon_junle_sel(void) {
     u8 *temp_v0;
+    f32 x;
+    f32 y;
 
     tk_bg_set();
     tk_eff_set(1, 0xC, (void *)tk_eff_mv_00329FF0);
@@ -45,7 +47,9 @@ void tk_dcon_junle_sel(void) {
     temp_v0 = (u8 *)tk_eff_set(1, 0x1A, (void *)tk_eff_mv3_0032A210);
     *(s8 *)(temp_v0 + 0x20) = 1;
     *(s8 **)(temp_v0 + 0x14) = &lobby_cursor[1];
-    tk_rank_set(232.0f, 192.0f, USER_RANK);
+    x = 232.0f;
+    y = 192.0f;
+    tk_rank_set(x, y, USER_RANK);
     Set_disp_tour_info();
     net_time_disp();
 }
