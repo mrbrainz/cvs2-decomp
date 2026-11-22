@@ -489,22 +489,6 @@
     "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
    },
    {
-    "id": "R225",
-    "order": 172,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/scratch/swarm_r221/results.txt",
-     "src/tk_329BE0.c"
-    ],
-    "title": "nwSetMenu_LobbyTop matches but changes tk_dcon_junle_sel's float-constant order",
-    "description": "R221: try/scratch/swarm_r221/w3/tk_329BE0__nwSetMenu_LobbyTop/o_pluseq.c scores tucmp MATCH (draft_gate PASS), but with it spliced into src/tk_329BE0.c full-ELF check.py differs at 0x229f34-0x229f41: in tk_dcon_junle_sel (already C, next function) the first tk_rank_set(232.0f, 192.0f, USER_RANK) loads 192.0 into f13 before 232.0 into f12, where the target loads 232.0/f12 first. Find which part of the LobbyTop draft (its prototypes/implicit declarations, or its presence as C) changes the later function, and fix it in the draft or with a declaration-only TU prep so both functions are byte-identical. Also worth a tucmp/stage check: score the other C functions of the TU, not only FN.",
-    "done_when": "nwSetMenu_LobbyTop integrated with byte-identical ninja, or the cause recorded with the options tried."
-   },
-   {
     "id": "R222",
     "order": 169,
     "phase": "P2",
@@ -650,6 +634,7 @@
    "R221",
    "R223",
    "R224",
+   "R225",
    "R23",
    "R24",
    "R25",
