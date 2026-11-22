@@ -74,13 +74,81 @@ void nwSetEff_CapcomInfomation(void) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_moji);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwSetMenu_SelectHandleName);
+static void tk_eff_mv4(void *arg0);
+extern s8 tmp_user_handle[];
+void tk_eff_mv3();
+void tk_eff_mv5();
+s32 nwSetMenu_SelectHandleName(u8 *p);
+s32 nwSetMenu_SelectHandleName(u8 *p) {
+    u8 t;
+    t = p[2];
+    switch (t) {
+    case 0:
+        p[2] += 1;
+        tk_bg_set();
+        ((u8 *) tk_eff_set(1, 0x90, (s32 *) tk_eff_moji))[0x20] = 0;
+        ((u8 **) tk_eff_set(1, 0x8F, (s32 *) tk_eff_mv3))[0x14 / 4] = p;
+        ((u8 **) tk_eff_set(1, 0x3E, (s32 *) tk_eff_mv4))[0x14 / 4] = p;
+        ((u8 **) tk_eff_set(1, 0xAB, (s32 *) tk_eff_mv4))[0x14 / 4] = p;
+        ((u8 **) tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv5))[0x14 / 4] = p;
+        net_time_disp();
+        break;
+    case 1:
+        tk_lever_ck(p + 8, 2, 2);
+        if (tk_sw_on_ck(0x20) != 0) {
+            p[2] += 1;
+            p[0xC] = 1;
+            *(s16 *) p = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+        }
+        break;
+    case 2:
+        *(s16 *) p -= 1;
+        if (*(s16 *) p < 0) {
+            if (tmp_user_handle[p[8] * 0x12] == 0) {
+                p[2] = 5;
+                p[9] = 1;
+                p[0xC] = 0;
+                *(s16 *) p = 0;
+            } else {
+                p[2] += 1;
+                p[0xC] = 2;
+            }
+        }
+        break;
+    case 3:
+        if (p[0xC] == 3) {
+            p[2] = t + 1;
+            p[9] = 0;
+        }
+        break;
+    case 4:
+        tk_lever_ck(p + 9, 1, 1);
+        if (tk_sw_on_ck(0x20) != 0) {
+            p[2] += 1;
+            p[0xC] = 4;
+            *(s16 *) p = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+        } else if (tk_sw_on_ck(0x10) != 0) {
+            p[2] = 1;
+            p[0xC] = 0;
+            Sound_Heart_SYSTEM(0, 0x93);
+        }
+        break;
+    case 5:
+        *(s16 *) p -= 1;
+        if (*(s16 *) p < 0) {
+            return p[9];
+        }
+        break;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv3);
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv5);
 
-static void tk_eff_mv4(void *arg0);
 static void tk_eff_mv4(void *arg0) {
     f32 temp_f0;
     s8 temp_a2;
