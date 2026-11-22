@@ -3857,5 +3857,22 @@
   "description": "R220: match_permute_db skipped pshl26_02_mov0 ('draft does not compile on its own') because swarm drafts rely on the TU's typedefs and prototypes. The scratch wrapper try/scratch/r220/run_standalone.py prepends the TU text up to FN's INCLUDE_ASM with function bodies turned into prototypes (including old-style K&R definitions, which decomp-permuter's parser otherwise rewrites into an invalid prototype, so it exits after 'Unable to compile base.c'), and clears a stale perm dir. Fold that into match_permute_db with a test, and make a permuter that exits early report why instead of a silent outputs=0.",
   "done_when": "match_permute_db run permutes a TU-context-only draft; K&R definition case covered by a test; an early permuter exit is reported in results.jsonl.",
   "note": "2026-11-22: match_permute_db retries a draft that does not compile on its own with tu_prelude() in front (TU text before FN's INCLUDE_ASM, bodies including K&R definitions reduced to prototypes, INCLUDE_ASM lines dropped; recorded as prelude: true) and records permuter_error (draft does not compile / permuter could not compile its normalized base.c / permuter exited with an error) in results.jsonl. Live: pshl26/pshl26_02_mov0 (skipped in R220) now permutes for the full --time with prelude; pl_266FC0/pl_nage_ck unchanged path. +2 tests in test_match_permute_db (5 OK). Seen in passing: matching.db best_diff values stored before R223 can be optimistic (pl_nage_ck stored 3, rescored 7 with intra-function branch offsets)."
+ },
+ {
+  "id": "R225",
+  "order": 172,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/scratch/swarm_r221/results.txt",
+   "src/tk_329BE0.c"
+  ],
+  "title": "nwSetMenu_LobbyTop matches but changes tk_dcon_junle_sel's float-constant order",
+  "description": "R221: try/scratch/swarm_r221/w3/tk_329BE0__nwSetMenu_LobbyTop/o_pluseq.c scores tucmp MATCH (draft_gate PASS), but with it spliced into src/tk_329BE0.c full-ELF check.py differs at 0x229f34-0x229f41: in tk_dcon_junle_sel (already C, next function) the first tk_rank_set(232.0f, 192.0f, USER_RANK) loads 192.0 into f13 before 232.0 into f12, where the target loads 232.0/f12 first. Find which part of the LobbyTop draft (its prototypes/implicit declarations, or its presence as C) changes the later function, and fix it in the draft or with a declaration-only TU prep so both functions are byte-identical. Also worth a tucmp/stage check: score the other C functions of the TU, not only FN.",
+  "done_when": "nwSetMenu_LobbyTop integrated with byte-identical ninja, or the cause recorded with the options tried.",
+  "note": "2026-11-22: integrated 71bd7148 after prep 5f2d21b6 (1204 -> 1203 game INCLUDE_ASM). LobbyTop as C swapped the f12/f13 constant loads in tk_dcon_junle_sel; removing any of the first six case-0 statements avoided it, while cast, field, prototype and increment rewrites did not (a TU-level MWCC effect). Fix: tk_dcon_junle_sel passes tk_rank_set its floats through f32 locals (same bytes with LobbyTop in asm). Repro script try/scratch/r225/probe.py scores a later TU function with FN spliced."
  }
 ];
