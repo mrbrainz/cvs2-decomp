@@ -67,7 +67,94 @@ s32 cpSetTrnslMode(s32 arg0, s32 arg1) {
 typedef struct { f32 m[16]; } M16;
 void flmatInit(M16 *);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_sub);
+typedef struct { f32 x, y, z; } DwV3;
+typedef struct { f32 x, y, z, pad[13]; } DwCam;
+extern DwCam cam_w[];
+f32 flArcTan(f32);
+void flmatMakeScale(M16 *, f32, f32, f32);
+void flmatMul(M16 *, M16 *, M16 *);
+void flmatRotXYZ33(M16 *, f32, f32, f32);
+void flmatRotX33(M16 *, f32);
+void flmatRotY33(M16 *, f32);
+void flmatSetTrans(M16 *, f32, f32, f32);
+void flmatCopy(M16 *, M16 *);
+void draw_work_model_fade(void *);
+void draw_work_model_exec(void *, void *, M16 *);
+void draw_work_model_sub(PLW *arg0, s32 arg1);
+void draw_work_model_sub(PLW *arg0, s32 arg1);
+void draw_work_model_sub(PLW *arg0, s32 arg1) {
+    M16 sp30;
+    M16 sp70;
+    f32 v[3];
+
+    s32 fl;
+    s32 ci;
+    f32 t14;
+    f32 zz;
+
+    flmatInit(&sp30);
+    if (arg0->disp_flags & 0x10) {
+        flmatMakeScale(&sp70, M2C_FIELD(arg0, f32 *, 0x48), M2C_FIELD(arg0, f32 *, 0x4C), M2C_FIELD(arg0, f32 *, 0x50));
+        flmatMul(&sp30, &sp30, &sp70);
+    }
+    fl = arg0->disp_flags;
+    if (fl & 0xE) {
+        *(DwV3 *)v = *(DwV3 *)((u8 *)arg0 + 0x7C);
+        if (!(fl & 8)) {
+            v[2] = 0.0f;
+        }
+        if (!(fl & 4)) {
+            v[1] = 0.0f;
+        }
+        if (!(fl & 2)) {
+            v[0] = 0.0f;
+        }
+        flmatRotXYZ33(&sp30, 3.1415927f * v[0] / 180.0f, 3.1415927f * v[1] / 180.0f, 3.1415927f * v[2] / 180.0f);
+    }
+    if (arg0->disp_flags & 0x100) {
+        ci = arg0->unk_08A[0];
+        v[0] = cam_w[ci].x - arg0->unk_030;
+        v[2] = cam_w[ci].z - arg0->unk_038;
+        flmatRotY33(&sp30, flArcTan(v[0] / v[2]));
+    }
+    if (arg0->disp_flags & 0x80) {
+        ci = arg0->unk_08A[0];
+        v[1] = cam_w[ci].y - arg0->unk_034;
+        v[2] = cam_w[ci].z - arg0->unk_038;
+        flmatRotX33(&sp30, flArcTan(-v[1] / v[2]));
+    }
+    if (arg0->disp_flags & 0x800) {
+        if (arg0->disp_flags & 1) {
+            *(DwV3 *)v = *(DwV3 *)((u8 *)arg0 + 0x30);
+        } else {
+            v[2] = 0.0f;
+            v[1] = 0.0f;
+            v[0] = 0.0f;
+        }
+        t14 = arg0->unk_038;
+        zz = 0.0f;
+        v[0] += (t14 + zz) * cam_w[arg0->unk_08A[0]].x;
+        flmatSetTrans(&sp30, arg0->unk_030, arg0->unk_034, t14);
+    } else if (arg0->disp_flags & 1) {
+        flmatSetTrans(&sp30, arg0->unk_030, arg0->unk_034, arg0->unk_038);
+    }
+    if (arg0->disp_flags & 0x1000) {
+        flmatMul(&sp30, &sp30, M2C_FIELD(arg0, M16 **, 0xBC));
+    }
+    flmatCopy((M16 *)((u8 *)arg0 + 0xC0), &sp30);
+    if ((arg1 & 0xFF) == 7) {
+        flmatMakeScale(&sp70, 10.0f, 10.0f, 10.0f);
+        flmatMul(&sp30, &sp30, &sp70);
+    }
+    draw_work_model_fade(arg0);
+    if (arg0->disp_flags & 0x80000) {
+        flSetRenderState(0x67, 7);
+    }
+    draw_work_model_exec(arg0, *(void **)(*(u8 **)(*(u8 **)((u8 *)arg0 + 0x2C) + 0x1C) + arg0->unk_088 * 4), &sp30);
+    if (arg0->disp_flags & 0x80000) {
+        flSetRenderState(0x67, 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_exec);
 
