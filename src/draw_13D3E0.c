@@ -64,15 +64,15 @@ s32 cpSetTrnslMode(s32 arg0, s32 arg1) {
     return flSetRenderState(0x5D, var_s0);
 }
 
+typedef struct { f32 m[16]; } M16;
+void flmatInit(M16 *);
+
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_sub);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_exec);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_fade);
 
-typedef struct { f32 m[16]; } M16;
-
-void flmatInit(M16 *);
 void flmatMakeTrans(M16 *, f32, f32, f32);
 void flmatSetXYZ33(M16 *, f32, f32, f32);
 static void draw_work_model_atrb(void *arg0, s32 arg1);
