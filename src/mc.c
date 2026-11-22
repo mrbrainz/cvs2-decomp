@@ -718,7 +718,38 @@ void mc_card_move_0007(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0008);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0009);
+void mc_card_move_0009(PLW *arg0);
+void mc_card_move_0009(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->disp_flags |= 0x400;
+        *(MCColor *)&arg0->alpha = op_argb_tbl[1];
+        arg0->unk_020 = mc_w[1];
+        arg0->unk_034 = mc_w[1] * -0xC8;
+        /* fallthrough */
+    case 1:
+        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != mc_w[1])) {
+            arg0->unk_004 += 1;
+            arg0->timer = 6;
+            arg0->unk_020 = mc_w[1];
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_034 = mc_w[1] * -0xC8;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0010);
 
