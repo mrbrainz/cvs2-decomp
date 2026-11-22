@@ -3805,6 +3805,26 @@
   "note": "2026-11-22: 2 MATCH integrated (da484234 CS_PauseDrawSaver, 2405d668 gr_move0005; 1217 -> 1215 game INCLUDE_ASM). Delay-slot cluster moved, register cluster did not: pshl26_02_mov0 (900 s) and pshl0e_000_int (600 s) stayed at diff 4, so it was not widened. Shapes: CS_PauseDrawSaver needs an explicit return; after the inner if (permuter found it as an empty if (x && x && x) {}); gr_move0005 needs break; instead of return; at the end of case 1 (the permuter also made cases 0/2 fall through, which tucmp scored MATCH but ninja rejected: R223); block_nage_ck and pl_nage_ck 6 -> 3 with a typed local SYS *s = Sys; net_wait 10 -> 0 only with two dead if (x && x && x) {} blocks (fake match, not integrated; diff 4 non-fake draft kept in matching.db). vm_left_check, move_0801, type03_pos_set_002AD060, mv05_01 unchanged. match_permute_db skips drafts that only compile in TU context; scratch wrapper try/scratch/r220/run_standalone.py (R224)."
  },
  {
+  "id": "R221",
+  "order": 168,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R218"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-swarm.md",
+   ".claude/agents/swarm-matcher.md",
+   "try/scratch/swarm_r218/results.txt"
+  ],
+  "title": "Swarm run: rest of the 21-60 band, the 61-150 band and R204/R210",
+  "description": "R218 covered the R217 near misses and 18 targets of the 21-60 band. Left: the rest of 21-60 and 61-150 in claim order (`matching.py bands --max-diff 150`), skipping the R220 register and delay-slot targets, plus R204/R210. Effect-shell recipe that matched in R218: typed PLW* locals, V3f/V4f copies for float runs, plain s16 [][2] tables, no s16 temps where the target has no dsll32/dsra32. TU prep candidates seen: body/body_main needs ReplayWork declared before it; pls26/type0C_int may need its table declared s16 [][2] (untested).",
+  "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM.",
+  "note": "2026-11-22: 6 swarm-matcher workers, 36 targets (31 from diff 32-60 TU-grouped, 5 R204/R210 no-draft). 11 integrated (4a371ae4 and the 10 commits before it, prep 6911c9d1): ce/ce_name, ce_work_mov02_00, ce_work_mov02_01, demo/demo_play00, draw_13D3E0/draw_work_model_sub (R210), ef_2C2D60/ef_pguard_sp_set (R204), pl25/cmd_kick_ck, pshl21/pshl21_00_int, pshl2d/pshl2d_00_die0, set04/ef_comn_set, tk_327CD0/nwSetMenu_SelectHandleName. 1215 -> 1204 game INCLUDE_ASM. Worker tokens 14.1M cache reads / 0.55M writes / 0.19M output (about 1.3M reads per match); 5-hour window 29 -> 71%. tk_329BE0/nwSetMenu_LobbyTop tucmp MATCH but ninja rejected (R225). The 61-150 band was not reached; R204/R210 leftovers (entry_move_00340410, oder_sel_sub, Set_rank_name, esel_work_mov17 now compiles at diff 102) stay on those tickets."
+ },
+ {
   "id": "R223",
   "order": 170,
   "phase": "P2",
