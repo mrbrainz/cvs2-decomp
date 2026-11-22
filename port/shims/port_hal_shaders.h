@@ -1,7 +1,7 @@
 /* HAL shaders (P23), shared by the SDL3 GPU backend. Keep the MSL and GLSL bodies in step.
  * Fragment maths on 0..255 values. PortHalState.rules 1 (GS): sprite texels snapped to 1/16 + 0.5 then floor (`snap`),
  * colour truncated like the GS interpolator (cbias 0.01 keeps exact bytes); rules 0 (native front end, host_draw.c):
- * texel floor(uv * size), colour rounded (cbias 0.5). Fog after the texture function, then
+ * texel floor(uv * size), colour also truncated. Fog after the texture function, then
  * MODULATE = min(255, t * c >> 7) etc.; output alpha a / 128 (see host_gpu_sdl3.c). */
 #ifndef PORT_HAL_SHADERS_H
 #define PORT_HAL_SHADERS_H

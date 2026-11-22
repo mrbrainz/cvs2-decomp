@@ -419,6 +419,9 @@ void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned c
                     in = 0;
             }
             if (!in) continue;
+            /* GS raster computes the third weight from the first two. This keeps a
+               constant vertex colour constant before integer truncation. */
+            w[2] = 1.0f - w[0] - w[1];
             q = u = t = z = 0;
             for (k = 0; k < 3; k++) {
                 q += w[k] * v[k].q;
@@ -427,7 +430,7 @@ void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned c
                 z += w[k] * v[k].z;
             }
             for (i = 0; i < 4; i++)
-                g[i] = (unsigned char)clamp255((int)(w[0] * v[0].c[i] + w[1] * v[1].c[i] + w[2] * v[2].c[i] + 0.5f));
+                g[i] = (unsigned char)clamp255((int)(w[0] * v[0].c[i] + w[1] * v[1].c[i] + w[2] * v[2].c[i]));
             if (tex) {
                 if (q != 0) { u /= q; t /= q; }
                 sample(tex, u, t, c);

@@ -33,7 +33,7 @@ port_gs_test, linear filter from operation bit 0x10000, REPEAT or REGION_CLAMP (
 Z / flPs2State+0x30, fog bytes + flFogColor. flClear and flFlip in host_render.c go to `port/shims/host_gpu_front.c`
 (frame lifecycle, clears as full-screen sprites, a 1,024-entry texture cache keyed by a hash of the source bytes
 and CLUT, computed on every bind because the sprite-set cache rewrites the same memory within a frame).
-`PortHalState.rules = 0` selects the CPU path's rounding (Gouraud colour rounded, texel floor(uv * size)); the GS
+`PortHalState.rules = 0` selects the native path's sampling (Gouraud colour truncated as of P83, texel floor(uv * size)); the GS
 capture replay uses 1.
 
 Environment: `PORT_GPU=1` on; `PORT_HEADLESS=1` offscreen; `PORT_GPU_READBACK=1` (implied by headless) makes
@@ -125,6 +125,29 @@ title diff (an earlier high-alpha destination can still affect later RGB).
 Verification: `make -C port halreplay`, `make -C port test`, `make -C port
 gputest`, two `titlegputest` invocations. Both 60-flip outputs and the
 controlled capture remain ignored; no disc-derived asset was changed.
+
+## P83 first pixel-rule milestone (2026-11-22)
+
+At aligned flip 760, the title CPU triangle path rounded interpolated vertex
+RGBA, while the GS reference raster (`gs_raster.cpp:946-953`) truncates it.
+A controlled untextured triangle with vertex red values 0, 8, 0 gives red
+0.75 at pixel (1,1): the previous CPU output was 1, the GS rule gives 0.
+The new `test_host_gfx` case failed before the correction and passed after.
+The CPU path now truncates and derives its third barycentric weight as
+`1-w0-w1`, as the GS raster does; the SDL3 HAL fragment colour bias is 0.01
+for both native and GS rule sets. `test_host_clay`'s green material sample
+accordingly becomes 0xFE instead of 0xFF.
+
+Two independent 60-flip title CPU/HAL fixtures produced identical frame-58
+hashes per path: CPU `5323ec307b8d8c7648dd6e43336f617f74fc9d0bec1750dfa6498c1a370f162c`
+and HAL `3fd147cb0fa9067c3cc501d2d1f201194070b074ca7b8e3a819147266735380d`.
+Against `try/scratch/p75/later_760.rgba`, the native CPU RGB difference is
+269,349/286,720 (P82/P80 baseline 271,015), HAL 270,717 (baseline 270,822),
+and CPU/HAL 165,118 (baseline 158,460). The independent runs matched hashes;
+the full hashes and captures are under ignored `try/scratch/p83/final_{a,b}/`.
+The title still differs heavily in logo shadow and stone lighting. The
+individual residual pixels have not yet been assigned to specific GS draw,
+sampling, or blend rules. `make -C port test` and `gputest` passed.
 
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
