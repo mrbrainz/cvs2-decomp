@@ -79,7 +79,7 @@
     "order": 10.95,
     "phase": "Q5",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P80",
      "P82"
@@ -93,7 +93,8 @@
     "title": "Match title GS pixel rules at aligned flip 760",
     "description": "Compare controlled same-frame guest and native title pixels after the vertex-color, draw, sampler, and CPU/HAL alpha corrections. Identify and fix confirmed GS raster, texture, and blend-rule differences behind the remaining RGB mismatch.",
     "done_when": "A same-frame pixel breakdown attributes the remaining mismatch to specific draw or pixel rules; confirmed renderer differences are corrected or documented as explicit unsupported modes; aligned RGB diff and two deterministic 60-flip fixtures are recorded.",
-    "origin": "2026-11-21 P82 residual GS pixel parity boundary"
+    "origin": "2026-11-21 P82 residual GS pixel parity boundary",
+    "note": "2026-11-22, 21d8f03d: Started with a confirmed GS raster rule: triangle Gouraud RGBA truncation and third barycentric weight 1-w0-w1, mirrored in the native CPU path; SDL3 HAL native fragment colour now truncates too. Controlled red=0.75 pixel regression failed before and passed after. Two 60-flip title CPU/HAL fixtures deterministic; aligned flip-760 RGB diff CPU 271015 -> 269349, HAL 270822 -> 270717, CPU/HAL 158460 -> 165118. Full port test, gputest, comparator tests passed. Remaining: attribute the large logo shadow/stone lighting residual by draw, texture and blend rule before closing P83; see docs/port_hal_spike.md."
    },
    {
     "id": "P27",
