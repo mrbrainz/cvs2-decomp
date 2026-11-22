@@ -94,7 +94,88 @@ void demo_play(void) {
     demo_play_jmp__77[Sys->unk_000[2]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_play00);
+static void demo_spr_work_pull(s16 arg0);
+extern s32 pl_mt[];
+extern s8 stage_type;
+s32 player_face_type_check(s32, s32);
+void load_tex_player(s32);
+void flMeltTransInitialize(s32);
+void sdStVoiceLoadN();
+void fog_set_stage();
+M2C_UNK CS_GameConfigSet();
+M2C_UNK sdPlVoiceLoadN();
+extern s32 MeltTnum;
+void demo_play00(void);
+void demo_play00(void) {
+    s32 var_s0;
+    PLW *var_s1;
+    u32 temp_hi;
+
+    if (LoadBusyCheck() == 0) {
+        CS_GameConfigSet();
+        CS_PauseInit();
+        Work_init_all();
+        Palette_Init();
+        Texture_Init();
+        camera_init(0);
+        bg_set(0);
+        sdStreamStopN();
+        load_set(2);
+        load_set(0);
+        load_set(0x23);
+        MeltTnum = 0x10;
+        var_s1 = player_work;
+        var_s0 = 0;
+        do {
+            Player_work_init(var_s0);
+            var_s1->unk_518[0x16] = 0;
+            var_s1->unk_518[0x24] = 0;
+            M2C_FIELD(var_s1, s16 *, 0x534) = 0;
+            var_s1->unk_548 = (s8) var_s0;
+            temp_hi = Rnd() % 6U;
+            var_s1->unk_518[0x14] = (s8) temp_hi;
+            var_s1->unk_1D7[0] = (s8) temp_hi;
+            if ((u8) var_s1->unk_1D7[0] == 1) {
+                var_s1->unk_518[0x14] = 3;
+                var_s1->unk_1D7[0] = 3;
+            }
+            var_s1->unk_518[0x25] = player_face_type_check((s32) var_s1->unk_548, (s32) var_s1->unk_518[0x14]);
+            load_tex_player((s32) var_s1);
+            flMeltTransInitialize((s32) (pl_mt + (var_s1->unk_548 * 5)));
+            var_s0 += 1;
+            var_s1 += 1;
+        } while (var_s0 < 2);
+        player_work->unk_4C8[0x10] = 1;
+        player_work[1].unk_4C8[0x10] = 2;
+        player_work->opp = &player_work[1];
+        player_work[1].opp = player_work;
+        player_work->unk_549 = 1;
+        player_work[1].unk_549 = 1;
+        memset((s32) &SystemWork.unk_03B[0xC5], 0, 0x100);
+        round_work_init();
+        Sys->unk_137[3] = 1;
+        Sys->unk_13C[1] = 1;
+        Sys->unk_03B[0x19] = 7;
+        M2C_FIELD(Sys, s16 *, 0x10C) = 0;
+        nando_init();
+        sdStVoiceLoadN();
+        sdPlVoiceLoadN();
+        camera_init(1);
+        bg_set(stage_type + 8);
+        fog_set_stage();
+        light_set_stage();
+        stage_set_init();
+        demo_spr_work_pull(4);
+        Sys->unk_000[2] += 1;
+        Sys->unk_000[7] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[3] = 0;
+        M2C_FIELD(Sys, s16 *, 8) = 0x708;
+        PlDemoMove();
+    }
+}
 
 extern u8 draw_dm00[];
 M2C_UNK sdAllSeOffN();
@@ -156,7 +237,6 @@ void demo_adx(void) {
     demo_adx_jmp__124[Sys->unk_000[2]]();
 }
 
-static void demo_spr_work_pull(s16 arg0);
 void demo_adx00();
 void demo_adx00(void) {
     Sys->unk_000[2] += 1;
