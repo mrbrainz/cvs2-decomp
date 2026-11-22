@@ -384,24 +384,6 @@
     "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it."
    },
    {
-    "id": "R195",
-    "order": 142,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/matching/integration-329_9067/vms.dir_name_set.rescore.log",
-     "try/matching/integration-329_9067/pl29.pl29_sp4_key_ck2.rescore.log",
-     "src/vms.c",
-     "src/pl29.c"
-    ],
-    "title": "Integrate two Sonnet MATCHes blocked by TU context: vms/dir_name_set and pl29/pl29_sp4_key_ck2",
-    "description": "2026-11-20 trial run 20261120-113610-544794: both reached an isolated MATCH (bands show them as `match (integrate)`), but integrate-batch's re-score failed in TU context. vms/dir_name_set: the draft redeclares anon_1130_003E3228 as another type (`char[]` vs `int *` use). pl29/pl29_sp4_key_ck2: an existing caller in src/pl29.c calls it with no argument, the draft takes `PLW *` (R56: fix the caller first).",
-    "done_when": "Both functions are integrated with a byte-identical ninja and coverage (game INCLUDE_ASM -2), or each has a recorded reason it cannot be."
-   },
-   {
     "id": "R196",
     "order": 143,
     "phase": "P2",
@@ -487,57 +469,42 @@
      "tools/match_permute_db.py"
     ],
     "title": "Finish R212: the 28 unrun targets, a second pass on the 2-diff drafts, and load_set's failed build",
-    "description": "2026-11-21 R212 was stopped after 67 of 95 targets. Left: 28 targets never run (`match_permute_db.py select --max-diff 20` minus results.jsonl), a second permuter pass on the 33 it improved (8 are now at 2 diff lines, and R212's MATCHes came from R200's improved drafts), and load_140750/load_set, which matches in TU context but failed the full ninja build during integration.",
-    "done_when": "One bounded match_permute_db run over those targets; load_set's build failure explained or fixed; MATCHes integrated via match_queue_integrate; counts and INCLUDE_ASM in the note."
+    "description": "2026-11-21 R212 was stopped after 67 of 95 targets. Left: 28 targets never run (`match_permute_db.py select --max-diff 20` minus results.jsonl) and a second permuter pass on the 33 it improved (8 are now at 2 diff lines, and R212's MATCHes came from R200's improved drafts). (2026-11-22 R217 update: load_140750/load_set was diagnosed — best-draft misgrouped cases 0x24..0x26 and omitted 0x22, shifting anon_301 .rodata by -8 bytes — fixed and integrated in R217 Batch 1.)",
+    "done_when": "One bounded match_permute_db run over those targets; MATCHes integrated via match_queue_integrate; counts and INCLUDE_ASM in the note."
    },
    {
-    "id": "R214",
-    "order": 161,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "src/set04.c",
-     "try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c"
-    ],
-    "title": "Integrate swarm MATCH set04/pl_spcom_ef2 (TU caller calls it with no args)",
-    "description": "2026-11-21 first swarm run: the draft try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c is a standalone MATCH with signature (PLW *, s32, s32), but src/set04.c declares `M2C_UNK pl_spcom_ef2();` and the matched pl_spcom_ef calls it with no arguments, so integration fails (draft signature clashes). tucmp scores against the committed TU, so the caller change must land first in its own gated commit, e.g. `((void (*)())pl_spcom_ef2)();` with a prototyped declaration (pl_spcom_ef bytes must stay identical). A K&R definition is rejected by the stage gate parser.",
-    "done_when": "pl_spcom_ef2 integrated via match_queue_integrate with ninja byte-identical; game INCLUDE_ASM in the note."
-   },
-   {
-    "id": "R215",
-    "order": 162,
-    "phase": "P2",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/scratch/swarm_20261121/w5/hchar_addbsmem/best.c"
-    ],
-    "title": "make/hchar_addbsmem: stored best draft (diff 8, from R212 permuter) changes behaviour",
-    "description": "2026-11-21 swarm worker w5: the matching.db best draft for make/hchar_addbsmem scores diff 8 but its final store `*((void **) head) = head` is wrong behaviour; behaviour-correct versions score 16 (slot allocated to s0 instead of t1). Replace the retained best with a behaviour-correct draft (or park it with the reason) so no later integration picks the wrong one.",
-    "done_when": "Retained best draft is behaviour-correct or the target is parked with the reason; note says which."
-   },
-   {
-    "id": "R217",
-    "order": 164,
+    "id": "R218",
+    "order": 165,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
     "depends": [
-     "R216"
+     "R217"
     ],
     "row": "Matching / automatch",
     "read": [
      "docs/matching-swarm.md",
-     ".claude/agents/swarm-matcher.md"
+     "try/scratch/hswarm_20261121"
     ],
-    "title": "Swarm run: the rest of the 21-60 band, starting with the near misses R216 left",
-    "description": "Run docs/matching-swarm.md in a fresh 5-hour window (R216 stopped at 72%). Start with targets R216 brought close (pet1e/mv05_01 4, pl_266FC0/sp_gauge_up 6, pl_266FC0/block_nage_ck 6, pet1e/mv00_01 16), then the next 21-60 band in claim order (`matching.py bands --max-diff 60`). Skip the register-allocation near misses that two runs did not move (pshl2d_01/08_int, pls26 type04/type07, pshl29 type00, skb_on_ck, esel_work_mov13_01: a0 vs a2/a3 choices) unless a new hypothesis exists.",
-    "done_when": "Run done and integrated; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
+    "title": "Follow-up swarm run: close R217 near misses (diff 1-16), rest of 21-60/61-150 bands, R204/R210",
+    "description": "Continue from R217's retained scratch drafts under try/scratch/hswarm_20261121/: cs_2DACE0/CS_PauseDrawSaver (1), gr/vm_left_check (1), move_2788C0/move_0801 (2), pshl1e/type03_pos_set_002AD060 (2), his/his_model_004 (4), op_1A4C40/yes_no_disp_yu2 (4), pet1e/mv05_01 (4), pshl26/pshl26_02_mov0 (4), pet1e/mv00_01 (6), pl_266FC0/block_nage_ck & pl_nage_ck (6), move_2788C0/move_0800 (6), body/net_wait (6), sign/add_gp_calc (7), op_1A4C40/op_model_001 (8), then remaining 21-60 / 61-150 bands and R204/R210.",
+    "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches and game INCLUDE_ASM."
+   },
+   {
+    "id": "R219",
+    "order": 166,
+    "phase": "P2",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     "tools/match_normalize.py",
+     "try/scratch/hswarm_20261121/closer/is_356080__init_univmem.c"
+    ],
+    "title": "Fix match_normalize R_MIPS_LO16 signed/unsigned addend check blocking is_356080/init_univmem",
+    "description": "R217 closer found is_356080/init_univmem emits exact `lui v1, 0x1` (R_MIPS_HI16 mem) + `addiu a0, v1, -17560` (R_MIPS_LO16 mem = 0xBB68), but tucmp reports 2 diff lines (`47976` vs `-17560`) because tools/match_normalize.py line 66 skips addend <= 0xffff.",
+    "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
    }
   ],
   "completed_ids": [
@@ -643,6 +610,7 @@
    "R192",
    "R193",
    "R194",
+   "R195",
    "R197",
    "R198",
    "R20",
@@ -658,7 +626,10 @@
    "R21",
    "R211",
    "R212",
+   "R214",
+   "R215",
    "R216",
+   "R217",
    "R22",
    "R23",
    "R24",

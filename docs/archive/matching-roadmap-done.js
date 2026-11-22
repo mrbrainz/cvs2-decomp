@@ -3309,6 +3309,25 @@
   "note": "2026-11-20: matching_input() prefix filter in Supervisor.inputs_dirty; stop text now 'matching inputs changed during the run'. test_match_supervisor 63 OK; live checkout check shows only matching paths."
  },
  {
+  "id": "R195",
+  "order": 142,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/matching/integration-329_9067/vms.dir_name_set.rescore.log",
+   "try/matching/integration-329_9067/pl29.pl29_sp4_key_ck2.rescore.log",
+   "src/vms.c",
+   "src/pl29.c"
+  ],
+  "title": "Integrate two Sonnet MATCHes blocked by TU context: vms/dir_name_set and pl29/pl29_sp4_key_ck2",
+  "description": "2026-11-20 trial run 20261120-113610-544794: both reached an isolated MATCH (bands show them as `match (integrate)`), but integrate-batch's re-score failed in TU context. vms/dir_name_set: the draft redeclares anon_1130_003E3228 as another type (`char[]` vs `int *` use). pl29/pl29_sp4_key_ck2: an existing caller in src/pl29.c calls it with no argument, the draft takes `PLW *` (R56: fix the caller first).",
+  "done_when": "Both functions are integrated with a byte-identical ninja and coverage (game INCLUDE_ASM -2), or each has a recorded reason it cannot be.",
+  "note": "2026-11-22 (R217): pl29/pl29_sp4_key_ck2 was already integrated; prepped src/vms.c decls (3c1ec033, byte-identical ninja) and integrated vms/dir_name_set in R217 Batch 1 (3c77f354)."
+ },
+ {
   "id": "R172",
   "order": 143,
   "phase": "P6",
@@ -3681,6 +3700,39 @@
   "note": "2026-11-21 (Claude Opus): tools/match_permute_db.py (select from diff_causes, run from the matching.db best draft with TU-context scoring; a365d1b8) over 95 targets at TU diff <= 20 (86 never permuted + R200's 9 improved), 600 s each, 4 x -j 2. Stopped early at the user's request after 67: 4 TU MATCHes, 3 integrated (load_player_face, Input_UserId, screen_in_ck: 1b0d665a, be363cf7, aef86956; R211 unparked 2 of them); load_140750/load_set matches in TU context but the full ninja build failed (not investigated). 33 improved, 8 to 2 diff lines (is_shift, pl0a_sp0b4, Ave_SifCallRpc, init_univmem, vm_left_check, win_demo03, pl1b_jatck_set, skb_on_ck). 8 drafts compile only in TU context, so the permuter cannot start. 28 targets not run. 1302 -> 1299 game INCLUDE_ASM; ninja and coverage --check OK; no model tokens. Left in R213."
  },
  {
+  "id": "R214",
+  "order": 161,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "src/set04.c",
+   "try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c"
+  ],
+  "title": "Integrate swarm MATCH set04/pl_spcom_ef2 (TU caller calls it with no args)",
+  "description": "2026-11-21 first swarm run: the draft try/scratch/swarm_20261121/w3/pl_spcom_ef2/a1.c is a standalone MATCH with signature (PLW *, s32, s32), but src/set04.c declares `M2C_UNK pl_spcom_ef2();` and the matched pl_spcom_ef calls it with no arguments, so integration fails (draft signature clashes). tucmp scores against the committed TU, so the caller change must land first in its own gated commit, e.g. `((void (*)())pl_spcom_ef2)();` with a prototyped declaration (pl_spcom_ef bytes must stay identical). A K&R definition is rejected by the stage gate parser.",
+  "done_when": "pl_spcom_ef2 integrated via match_queue_integrate with ninja byte-identical; game INCLUDE_ASM in the note.",
+  "note": "2026-11-22 (R217): prepped src/set04.c caller (2d239c1d, ninja byte-identical + coverage OK) and integrated set04/pl_spcom_ef2 via match_queue_integrate in R217 Batch 1 (ca48bad1..3c77f354)."
+ },
+ {
+  "id": "R215",
+  "order": 162,
+  "phase": "P2",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/scratch/swarm_20261121/w5/hchar_addbsmem/best.c"
+  ],
+  "title": "make/hchar_addbsmem: stored best draft (diff 8, from R212 permuter) changes behaviour",
+  "description": "2026-11-21 swarm worker w5: the matching.db best draft for make/hchar_addbsmem scores diff 8 but its final store `*((void **) head) = head` is wrong behaviour; behaviour-correct versions score 16 (slot allocated to s0 instead of t1). Replace the retained best with a behaviour-correct draft (or park it with the reason) so no later integration picks the wrong one.",
+  "done_when": "Retained best draft is behaviour-correct or the target is parked with the reason; note says which.",
+  "note": "2026-11-22 (R217): verified try/scratch/swarm_20261121/w5/hchar_addbsmem/a1.c (*slot = head;) scores diff=16 in tucmp.py; replaced retained diff-8 draft in matching.db with a1.c (best_diff=16, sha 3f97a27b) and parked make/hchar_addbsmem with reason."
+ },
+ {
   "id": "R216",
   "order": 163,
   "phase": "P2",
@@ -3696,5 +3748,24 @@
   "title": "Swarm run: lean swarm-matcher workers on the remaining diff ≤20 near misses and the 21–60 band",
   "description": "Run docs/matching-swarm.md with the updated swarm-matcher profile (one Bash call per attempt, TU-context diff each attempt, no Write tool) in a new session so the profile reloads. The first run (2026-11-21) left 20 targets at diff 2–20 (pl1b/pl29/pl20, pshl2d ×2 a0-vs-a2 index, pls26 ×3, skb_on_ck 2, esel_work_mov13_01 2, …) and the 21–60 band has 172 targets. Measure tokens per match against the first run (≈0.9M worker tokens per match) and record a Runs row.",
   "done_when": "Run done and integrated; Runs row with worker tokens, matches and game INCLUDE_ASM in docs/matching-swarm.md."
+ },
+ {
+  "id": "R217",
+  "order": 164,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R216"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-swarm.md",
+   ".claude/agents/swarm-matcher.md"
+  ],
+  "title": "Swarm run: the rest of the 21-60 band, starting with the near misses R216 left",
+  "description": "Run docs/matching-swarm.md in a fresh 5-hour window (R216 stopped at 72%). Start with targets R216 brought close (pet1e/mv05_01 4, pl_266FC0/sp_gauge_up 6, pl_266FC0/block_nage_ck 6, pet1e/mv00_01 16), then the next 21-60 band in claim order (`matching.py bands --max-diff 60`). Skip the register-allocation near misses that two runs did not move (pshl2d_01/08_int, pls26 type04/type07, pshl29 type00, skb_on_ck, esel_work_mov13_01: a0 vs a2/a3 choices) unless a new hypothesis exists.",
+  "done_when": "Run done and integrated; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM.",
+  "note": "2026-11-22: 7-worker Hydrogen swarm (6 matchers: 1 xhigh closer + 5 high, + 1 high integrator) integrated +65 targets across Batches 1-8 (2d239c1d..8e17fa8a; 1,285 -> 1,220 game INCLUDE_ASM, 10,044/11,264 = 89.17%). Stopped at Hydrogen 5h quota limit (100% -> 1% remaining). Runs row added to docs/matching-swarm.md; follow-ups recorded in R218 and R219."
  }
 ];

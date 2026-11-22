@@ -82,6 +82,7 @@ targets; parked 207) will hit less often, so expect the per-match cost to rise.
 | 2026-11-21 (blocked attempt) | ≤20 | 6 × general-purpose | 32 | 0 | 0 | ≈0.44M context, 0 work | 6 → 17% | 1,302 |
 | 2026-11-21 first run (no ticket) | ≤20 | 6 × swarm-matcher | 31 | 100 | 10 | 8.25M / 0.37M, 0.11M | 29 → 52% (shared) | 1,299 → 1,289 |
 | 2026-11-21 R216 | 11 first-run near misses + 11 from 21–60 | 4 × swarm-matcher | 22 | ≈80 | 4 (2 near miss, 2 band) | 5.18M / 0.25M, 0.09M | 57 → 72% (shared) | 1,289 → 1,285 |
+| 2026-11-21/22 R217 (Hydrogen swarm) | diff 1–110 (TU-grouped Waves 1–3 + R195/R213/R214) | 6 × Hydrogen matchers (1 xhigh, 5 high) + 1 × Hydrogen high integrator | Waves 1–3 + 3 startup | — (tucmp + draft_gate) | 65 integrated (Batches 1–8) | — (Antigravity swarm) | 100 → 1% (Hydrogen) | 1,285 → 1,220 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
@@ -89,3 +90,17 @@ pet1e/mv05_01 24 → 4, sp_gauge_up 21 → 6 and block_nage_ck 24 → 6. Follow-
 here. Patterns that closed diffs: case-label order (`tk_eff_mv7`), an
 early-exit `if (a || b || c) return 0;` for branch layout (`auto_atck_set`), u8 temp masking (`pl1d_sp85`), comparison
 direction for c.le/c.lt and operand order.
+
+R217 notes: switching workers to direct `tucmp.py` + `draft_gate.py` in TU context with an `xhigh` closer (`7/10`
+diff 1–2 matches) and dedicated `integrator` yielded 65 integrated matches across 8 batches (`2d239c1d`..`8e17fa8a`,
+including R195 `vms/dir_name_set`, R214 `set04/pl_spcom_ef2`, and R213 `load_140750/load_set` `.rodata` case fix).
+Patterns that closed diffs: typed local struct pointers (`PLW *`, `SignWork *`) eliminating `M2C_FIELD` address CSE;
+`*(char **)((u8 *)&sym)` for `%gp_rel` `addiu`+`lw` (`his_model_006`); pre-assigning a branch default before `if` to flip
+`$s0`/`$s1` (`pl00_nml_p00`); `u < 1U` on `u8` avoiding `movn`/`bgtz` (`pl1d_sp22`); explicit `return;` before `else` /
+after `Push_work(wk);` filling `beq` delay slots (`dm03_id02_move`, `pl0a_sp0b4`); writing `>` / `<=` instead of `<` /
+`>=` to emit `slti $at` instead of `$v1` (`sign_type00_end`, `st00_07_move`); falling out of an inner `if` to a shared
+`return 0;` avoiding `sltu` (`sp_gauge_up`); `typedef u8 T[N]` fixing early global hoist (`Ave_SifCallRpc`); `s32`
+temps/casts for `lbu`+`andi 255` (`pl_range_ck`) and constant-prop suppression (`mc_card_move_0013`); `va_start`
+builtin expansion (`MMSG`); `*(struct vec3 *)` 3-float copy (`pl_init`); and forward-declaring `static` TU callees
+for IPA (`read07`). Follow-up near-misses and `match_normalize.py` `R_MIPS_LO16` fix (`is_356080/init_univmem`) are
+tracked in `R218` and `R219`.
