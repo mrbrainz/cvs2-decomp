@@ -168,7 +168,83 @@ static void st00_07_check_sub(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_07_pull_sub);
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_07_move);
+extern s16 scroll_work[];
+extern f32 st00_s030_pos[];
+f32 flSin(f32);
+void st00_07_move(PLW *arg0);
+void st00_07_move(PLW *arg0) {
+    PLW *temp_a1_2;
+    PLW *temp_v1;
+    s16 temp_v0;
+    s16 temp_v1_2;
+    s16 temp_v1_3;
+    s32 var_a1;
+    s8 temp_a0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0:
+        st00_07_check_sub(arg0, &player_work[0]);
+        st00_07_check_sub(arg0, &player_work[1]);
+        break;
+    case 1:
+        temp_v1 = arg0->owner;
+        if (temp_v1->ground_y >= temp_v1->pos_y) {
+            break;
+        }
+        arg0->unk_004 = temp_a1 + 1;
+        /* fallthrough */
+    case 2:
+        temp_a1_2 = arg0->owner;
+        if (temp_a1_2->ground_y >= temp_a1_2->pos_y) {
+            arg0->unk_004 = 3;
+            if ((scroll_work[3] < -0x81) && ((u8)temp_a1_2->unk_1E0 == 1) && (arg0->unk_023 == 0x1F)) {
+                arg0->unk_004 = 4;
+                st00_07_pull_sub(arg0);
+                CpSnd_sw_vo_Req(arg0, 8);
+                CpSnd_st_pan_Req(arg0, 8, 2);
+            }
+        }
+        break;
+    case 3:
+        arg0->unk_034 = *(f32 *)&arg0->unk_058 + st00_s030_pos[arg0->timer];
+        temp_v1_2 = arg0->timer + 1;
+        arg0->timer = temp_v1_2;
+        if (temp_v1_2 >= 0xE) {
+            arg0->unk_004 = 0;
+            arg0->timer = 0;
+            arg0->unk_034 = *(f32 *)&arg0->unk_058;
+        }
+        break;
+    case 4:
+        temp_v0 = arg0->timer;
+        var_a1 = temp_v0 >> 3;
+        if (temp_v0 < 0) {
+            var_a1 = (s32)(temp_v0 + 7) >> 3;
+        }
+        temp_a0 = arg0->unk_023;
+        arg0->unk_088 = temp_a0 + var_a1 + 1;
+        arg0->unk_02C = model_work;
+        arg0->unk_034 = *(f32 *)&arg0->unk_058 + (4.0f * flSin((3.1415927f * (5.625f * (f32)arg0->timer)) / 180.0f));
+        temp_v1_3 = arg0->timer + 1;
+        arg0->timer = temp_v1_3;
+        if (temp_v1_3 >= 0x20) {
+            arg0->unk_004 += 1;
+            arg0->timer = 0;
+            arg0->unk_002 = 0;
+            arg0->unk_088 = (s16)arg0->unk_023;
+            arg0->unk_02C = model_work;
+        }
+        break;
+    case 5:
+        arg0->unk_002 = 0;
+        if (scroll_work[3] > -0x64) {
+            arg0->unk_004 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_08_move);
 
