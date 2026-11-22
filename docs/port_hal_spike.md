@@ -149,6 +149,73 @@ The title still differs heavily in logo shadow and stone lighting. The
 individual residual pixels have not yet been assigned to specific GS draw,
 sampling, or blend rules. `make -C port test` and `gputest` passed.
 
+### Flip-760 draw-stream attribution
+
+The synchronized `sync_760.gscap` has 3,136 draws: 1,567 to field base 0,
+then 1,569 to base 70. Its stored POST for base 0 is black, so it cannot be
+used as this frame's reference; the continued recomp's
+`try/scratch/p75/later_760.rgba` is the displayed reference. A Metal replay
+of the **base-0 draws only**, with the captured BASE, visually reproduces the
+guest title. Compared with the odd rows of the 640x448 displayed reference,
+5,120/143,360 replay pixels differ by more than 8 RGB levels; the native CPU
+frame differs there at 39,103 pixels, and replay versus native at 36,353.
+The even rows are a poorer field alignment (15,261 replay/reference pixels
+over 8). These counts identify a large native draw-stream component; they do
+not isolate every remaining pixel-rule difference.
+
+A scratch-only native frame-58 triangle trace (coordinates divided by two in
+Y to compare with the 224-line guest field) and the guest base-0 draw list
+show candidate material/texture correspondences. Nearest-centroid matching is
+not one-to-one, so offsets below are diagnostic rather than exact vertex
+matches. Native material 16 and guest TEXR 2 each have 568 draws; 475 native
+centroids lie within 2 field pixels of a TEXR-2 centroid (median offset
+`+0.76,+0.12`). Material 3 and TEXR 6 each have 63 draws, all within 2
+pixels. In contrast, material 17 has 390 draws versus TEXR 3's 372 (median
+offset `+3.90,+0.32`); material 19 has 129 versus TEXR 4's 99 (median
+`+6.53,+0.73`); material 0 has 49 versus TEXR 1's 51 (median
+`+12.56,-8.08`). Of those groups, material 19/TEXR 4 is entirely outside
+the field in both paths. A scratch run that omitted triangles wholly outside
+one viewport side changed no frame-58 pixels. Material 17's visible subset
+has 56 native versus 55 guest triangles with a 3.37-pixel median nearest
+centroid distance; material 0 has 29 versus 30 and a 14.36-pixel median.
+These are draw-stream differences, but their pixel contribution remains
+unquantified. Native tracing, capture inspection, and field comparison
+scripts/results remain under ignored `try/scratch/p83/`; source assets were
+not changed. The guest capture still needs a valid per-field POST to measure
+the remaining replay pixel errors directly.
+
+The oversized dark logo plate had a more direct cause. At native frame 58,
+material 2's eight triangles overwrite representative plate pixels after the
+logo draws. They pair with guest draws 1479–1486 at base 0: each triangle's
+three projected vertices differ by under 0.1 field pixel, the normalized
+ST/Q coordinates agree, and the entire 256x256 decoded TEXR-5 texture is
+byte-identical to native PTX picture 5 after CLUT alpha conversion. Native
+vertex RGB is `(23,23,23)` versus guest `(21,21,21)`, a small separate
+difference. The decisive state mismatch is guest `ALPHA=0x80_00000029`
+(`Cd+Cs`, additive) with `TEST=0x5000F`; native material 2 had used the
+ordinary `0x44` alpha blend. Native material 9's two triangles match the
+preceding guest draws 1477–1478 (under 0.1 field pixel, identical vertex
+RGB) and use the same additive state. These ten are the only base-0 draws
+with that ALPHA state. The title slice now routes both materials through the
+captured context-2 state. In controlled scratch runs the dark plate
+disappeared; the tracked path then passed two independent deterministic
+60-flip CPU/HAL fixtures. At aligned flip 760, reference versus CPU RGB
+pixels differing fell 269,349 → 267,954, while mean absolute RGB error fell
+from `(20.516,17.579,12.937)` to `(7.895,7.147,4.925)` and the 128–255
+delta bucket from 18,267 to 1,995. Reference versus HAL fell 270,717 →
+269,397 RGB pixels, with mean absolute error `(7.782,7.121,5.143)` and
+1,945 pixels in the 128–255 bucket. CPU/HAL differs at 164,983 pixels.
+Both fixture pairs yielded CPU frame-58 SHA-256
+`6e6d92ff98e6829f93676489a3fd4e2feecee4a15a732322ce171a1e9c53862b`
+and HAL `fff329161ce60212e635feed8a1b33d64dea859cdc543a86ef038b009dc7e697`.
+After the correction, guest base-0 replay versus native odd rows differs at
+20,312 pixels by more than 8 RGB levels (previously 36,353). A scratch-only
+experiment replacing native edge coverage with the GS barycentric epsilon
+raised the aligned CPU RGB-different count to 268,103 and failed the clay
+renderer test, so it was not retained. The remaining 267,954 CPU and 269,397
+HAL RGB-different pixels are still unattributed to specific draw or pixel
+rules; P83 remains in progress.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
