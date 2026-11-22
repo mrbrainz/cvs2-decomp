@@ -604,6 +604,9 @@ static int title_vertex_color_mesh(int mesh) {
     return mesh == 0 || (mesh >= 23 && mesh <= 43 && mesh != 32);
 }
 void draw_work_model(int chain) {
+    /* Flip-760 GS draws 1477-1486: title materials 9 and 2 use context-2
+       additive ALPHA/TEST after the ordinary logo and stone passes. */
+    static const PortGsCtx title_additive = { (0x80LL << 32) | 0x29, 0x5000F };
     int obj, mi, tri, k;
     if (chain < 0 || chain > 5) unexpected_boundary("draw_work_model chain");
     model_draw_calls++;
@@ -644,7 +647,8 @@ void draw_work_model(int chain) {
                     unexpected_boundary("title material sampler");
                 tex = sampler;
             }
-            port_draw_triangle(v, tex);
+            if (t->material == 2 || t->material == 9) port_draw_triangle_x(v, tex, 0, &title_additive);
+            else port_draw_triangle(v, tex);
           }
           }
         }
