@@ -198,7 +198,22 @@ static void work_kill(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", next_score_ck);
+s32 next_score_ck(void);
+s32 next_score_ck(void) {
+    PLW *p1 = &player_work[0];
+    PLW *p2 = &player_work[1];
+
+    if ((pl_win_ck(p1) != 0) || (pl_win_ck(p2) != 0)) {
+        if (((p1->unk_004 == 1) && (p1->unk_005 == 4)) ||
+            ((p1->unk_004 == 1) && (p1->unk_005 == 5)) ||
+            ((p2->unk_004 == 1) && (p2->unk_005 == 4)) ||
+            ((p2->unk_004 == 1) && (p2->unk_005 == 5)) ||
+            ((p1->unk_005 == 6) && (p2->unk_005 == 6))) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", ClearBonusCalc);
 
