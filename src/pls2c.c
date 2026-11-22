@@ -289,7 +289,43 @@ void type04_int_0028EDD0(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type04_mov_0028EEB0);
+extern u8 type04_chr_tbl__151[];
+extern s16 type04_pos_tbl__150[][2];
+void type04_mov_0028EEB0(PLW *wk);
+void type04_mov_0028EEB0(PLW *wk) {
+    PLW *temp_a2;
+    s8 temp_a1;
+    s32 temp_a3;
+
+    temp_a1 = wk->unk_005;
+    temp_a2 = wk->owner;
+    if (temp_a1 == 0) {
+        if ((u8) temp_a2->unk_190[2] != 0) {
+            wk->unk_005 = 0;
+            return;
+        }
+        temp_a3 = (s8) temp_a2->frame->unk_0B[1];
+        if (temp_a3 != 0) {
+            wk->unk_005 = temp_a1 + 1;
+            wk->unk_002 = 1;
+            *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+            wk->dir = temp_a2->dir;
+            if (wk->dir == 0) {
+                wk->pos_x += type04_pos_tbl__150[(s8) temp_a3][0];
+            } else {
+                wk->pos_x -= type04_pos_tbl__150[(s8) temp_a3][0];
+            }
+            wk->pos_y += type04_pos_tbl__150[(s8) temp_a3][1];
+            pls2c_char_set(wk, type04_chr_tbl__151[(s8) temp_a3]);
+        }
+    } else {
+        ef_char_move(wk);
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_005 = 0;
+            wk->unk_002 = 0;
+        }
+    }
+}
 
 extern void (*pls2c_ty05_tbl__169[])();
 void type05_move_0028F000();
@@ -323,7 +359,43 @@ void type05_int_0028F020(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type05_mov_0028F100);
+extern s16 type05_pos_tbl__178[][2];
+void type05_mov_0028F100(PLW *wk);
+void type05_mov_0028F100(PLW *wk) {
+    PLW *temp_a2;
+    s8 temp_a1;
+    s32 temp_a3;
+
+    temp_a1 = wk->unk_005;
+    temp_a2 = wk->owner->shell;
+    if (temp_a1 == 0) {
+        if (temp_a2->unk_004 >= 2) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        temp_a3 = (s8) temp_a2->frame->unk_0B[1];
+        if (temp_a3 != 0) {
+            wk->unk_005 = temp_a1 + 1;
+            wk->unk_002 = 1;
+            *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+            wk->dir = temp_a2->dir;
+            if (wk->dir != 0) {
+                wk->pos_x += type05_pos_tbl__178[(s8) temp_a3][0];
+            } else {
+                wk->pos_x = wk->pos_x - type05_pos_tbl__178[(s8) temp_a3][0];
+            }
+            wk->pos_y += type05_pos_tbl__178[(s8) temp_a3][1];
+            pls2c_char_set(wk, 8);
+        }
+    } else {
+        ef_char_move(wk);
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_005 = 0;
+            wk->unk_002 = 0;
+        }
+    }
+}
 
 void pls2c_die(PLW *wk) {
     wk->unk_004 += 1;
