@@ -354,7 +354,7 @@ static void sign_mv(void *arg0) {
 }
 
 M2C_UNK sign_pit00_mv();
-M2C_UNK sign_pit04_mv();
+static void sign_pit04_mv(u8 *arg0);
 static void sign_pit05_mv(u8 *arg0);
 static void sign_pit_mv(void *arg0) {
     s8 temp_v1;
@@ -398,7 +398,37 @@ static void sign_pit03_mv(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pit04_mv);
+extern u8 model_work[];
+static void sign_pit04_mv(u8 *arg0) {
+    s8 temp_v1;
+    s16 temp_v1_2;
+
+    temp_v1 = *(s8 *)(arg0 + 4);
+    if (temp_v1 == 0) {
+        *(s8 *)(arg0 + 4) = (s8)(temp_v1 + 1);
+        *(s16 *)(arg0 + 0x1C) = 0xC;
+        *(f32 *)(arg0 + 0x54) = (f32)(2.0f / (f32)*(s16 *)(arg0 + 0x1C));
+        *(f32 *)(arg0 + 0x58) = (f32)(90.0f / (f32)*(s16 *)(arg0 + 0x1C));
+        *(f32 *)(arg0 + 0x5C) = (f32)(1.0f / (f32)(*(s16 *)(arg0 + 0x1C) / 2));
+        *(s16 *)(arg0 + 0x88) = 0xCA;
+        *(u8 **)(arg0 + 0x2C) = model_work + 0x40;
+        *(s32 *)(arg0 + 0x28) |= 0x20;
+        *(f32 *)(arg0 + 0x60) = 0.0f;
+    }
+    temp_v1_2 = *(s16 *)(arg0 + 0x1C) - 1;
+    *(s16 *)(arg0 + 0x1C) = temp_v1_2;
+    if ((s16)temp_v1_2 < 0) {
+        Push_work();
+        return;
+    }
+    *(f32 *)(arg0 + 0x48) += *(f32 *)(arg0 + 0x54);
+    *(f32 *)(arg0 + 0x4C) += *(f32 *)(arg0 + 0x54);
+    *(f32 *)(arg0 + 0x84) += *(f32 *)(arg0 + 0x58);
+    *(f32 *)(arg0 + 0x60) += *(f32 *)(arg0 + 0x5C);
+    if (*(s16 *)(arg0 + 0x1C) == 6) {
+        *(f32 *)(arg0 + 0x5C) = -*(f32 *)(arg0 + 0x5C);
+    }
+}
 
 extern u8 model_work[];
 static void sign_pit05_mv(u8 *arg0) {
