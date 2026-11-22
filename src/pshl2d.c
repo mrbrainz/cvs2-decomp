@@ -293,7 +293,62 @@ void pshl2d_00_die(PLW *wk) {
     pshl2d_00_die_tbl__146[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2d", pshl2d_00_die0);
+void pshl2d_00_die0(PLW *wk);
+void pshl2d_00_die0(PLW *wk) {
+    PLW *own;
+    PLW *opp;
+    u8 *anim;
+    u8 *a1;
+
+    own = wk->owner;
+    opp = own->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        opp->unk_1D6 -= 1;
+        if (opp->shell == wk) {
+            opp->shell = 0;
+        }
+    } else {
+        own->unk_1D6 -= 1;
+        own->shell = 0;
+    }
+    anim = own->cd->anim;
+    a1 = &anim[M2C_FIELD(anim, s32 *, 8)];
+    *(V3f *)&wk->unk_048 = *(V3f *)&own->unk_048;
+    switch (wk->unk_020) {
+    default:
+        shell_char_set(wk, a1, 0xF);
+        wk->unk_048 *= 2.0f;
+        wk->unk_04C *= 2.0f;
+        break;
+    case 1:
+        shell_char_set(wk, a1, 0x10);
+        wk->unk_048 *= 1.6f;
+        wk->unk_04C *= 1.6f;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        shell_char_set(wk, a1, 0x11);
+        wk->unk_048 *= 2.0f;
+        wk->unk_04C *= 2.0f;
+        break;
+    case 5:
+    case 6:
+    case 7:
+        shell_char_set(wk, a1, 0x12);
+        wk->unk_048 *= 2.0f;
+        wk->unk_04C *= 2.0f;
+        break;
+    case 8:
+    case 9:
+    case 10:
+        shell_char_set(wk, a1, 0x13);
+        wk->unk_048 *= 1.6f;
+        wk->unk_04C *= 1.6f;
+        break;
+    }
+}
 
 void pshl2d_00_die1();
 void pshl2d_00_die1(PLW *wk) {
