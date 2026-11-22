@@ -117,6 +117,10 @@ native HAL at 270,822. The smaller HAL count is not evidence of better pixel
 rules: the native scene still has composition and GS raster gaps (P83), and
 individual title pixels were not attributed to this high-alpha mode. P74's
 earlier counts describe the older pre-P82 renderer and fixture.
+At frame 58, 9,336 CPU pixels have alpha above `0x80`; 5,363 of those also
+have an RGB CPU/HAL difference. The other 153,097 RGB differences do not have
+high CPU *output* alpha, so high-alpha storage alone does not explain the
+title diff (an earlier high-alpha destination can still affect later RGB).
 
 Verification: `make -C port halreplay`, `make -C port test`, `make -C port
 gputest`, two `titlegputest` invocations. Both 60-flip outputs and the
