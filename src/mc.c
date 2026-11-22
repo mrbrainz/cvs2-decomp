@@ -779,7 +779,50 @@ void mc_card_move_0012(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0013);
+extern u8 model_work[];
+void mc_card_move_0013(PLW *arg0);
+void mc_card_move_0013(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 0;
+        arg0->unk_030 = (u8)arg0->unk_021 * -0x64;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            s32 base = 8;
+            switch ((u8)arg0->unk_021) {
+            case 0:
+                arg0->unk_002 = 1;
+                base += (s16)(M2C_FIELD(Sys, s16 *, 0xA) % 10);
+                arg0->unk_088 = base;
+                arg0->unk_02C = model_work + 0x40;
+                break;
+            case 1:
+                if (M2C_FIELD(Sys, s16 *, 0xA) < 0xA) {
+                    arg0->unk_002 = 0;
+                } else {
+                    arg0->unk_002 = 1;
+                    base += (s16)((M2C_FIELD(Sys, s16 *, 0xA) / 10) % 10);
+                    arg0->unk_088 = base;
+                    arg0->unk_02C = model_work + 0x40;
+                }
+                break;
+            case 2:
+                if (M2C_FIELD(Sys, s16 *, 0xA) / 100 != 0) {
+                    arg0->unk_002 = 1;
+                    arg0->unk_088 = 9;
+                    arg0->unk_02C = model_work + 0x40;
+                }
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_set00);
 
