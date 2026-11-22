@@ -342,7 +342,7 @@ void pl25_jatck_set(PLW *wk) {
 static s32 cmd_break_ck(s32 arg0);
 static s32 cmd_cross_ck(s32 arg0);
 s32 cmd_gc25_ck();
-s32 cmd_kick_ck(s32);
+static s32 cmd_kick_ck(s32 arg0);
 s32 cmd_provoke_ck_002414D0(s32);
 static s32 cmd_sp_cross_ck(s32);
 static s32 cmd_sp_kick_ck_00240D90(s32 arg0);
@@ -505,7 +505,69 @@ static s32 cmd_break_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", cmd_kick_ck);
+s32 cmd_236k_check(s32, s32);
+static s32 cmd_kick_ck(s32 arg0) {
+    PLW *w = (PLW *)arg0;
+    s32 c;
+    PLW *o;
+    s8 a;
+
+    c = arg0 + 0x2E0;
+    o = w->opp;
+    if (cmd_236k_check(arg0, c) == 1) {
+        a = w->unk_004;
+        if (a == 1) {
+            if (w->unk_005 == 0 && w->unk_006 == 7 && w->unk_194 != 0 && w->frm_02 != 0 && (u16)w->unk_200 == 1) {
+                pl_special_set(w);
+                w->unk_200 = 4;
+                w->unk_1AF = 1;
+                o->unk_183 = 0;
+                w->timer = 1;
+                pl_sp_kick(w, c);
+                return 1;
+            }
+        }
+        if (a == 1) {
+            if (w->unk_005 == 0 && w->unk_006 == 8 && w->unk_194 != 0 && w->unk_157 != 0 && w->frm_02 != 0 && (u16)w->unk_200 == 6) {
+                pl_special_set(w);
+                w->unk_200 = 4;
+                w->unk_1AF = 1;
+                o->unk_183 = 0;
+                w->timer = 2;
+                pl_sp_kick(w, c);
+                return 1;
+            }
+        }
+        if (a == 1 && w->unk_005 == 0 && w->unk_006 == 8 && w->unk_194 != 0 && w->unk_157 != 0 && w->frm_02 != 0 && (u16)w->unk_200 == 0xB) {
+            pl_special_set(w);
+            w->unk_200 = 4;
+            w->unk_1AF = 1;
+            o->unk_183 = 0;
+            w->timer = 2;
+            pl_sp_kick(w, c);
+            return 1;
+        }
+        if (w->unk_157 != 0) {
+            if (M2C_FIELD(w, s16 *, 0x42) > w->ground_y + 0x30 && pl_sp_ok_ck2(arg0) == 1) {
+                pl_special_set(w);
+                w->unk_200 = 4;
+                w->unk_1AF = 1;
+                w->timer = 3;
+                pl_sp_kick(w, c);
+                return 1;
+            }
+        } else if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set(w);
+            w->unk_200 = 4;
+            w->unk_1AF = 1;
+            w->dir = w->opp_dir;
+            w->timer = 0;
+            pl_sp_kick(w, c);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 cmd_provoke_ck_002414D0(s32 arg0) {
