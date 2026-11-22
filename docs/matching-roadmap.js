@@ -489,6 +489,23 @@
     "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
    },
    {
+    "id": "R226",
+    "order": 173,
+    "phase": "P2",
+    "size": "L",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md",
+     ".claude/agents/swarm-matcher.md",
+     "try/scratch/swarm_r221/results.txt"
+    ],
+    "title": "Extended swarm run: the 1-20 near misses and the 21-150 band, in waves of 6 workers",
+    "description": "After R221 (2026-11-22): 7 targets at 1-5, 20 at 6-20 and 471 at 21-150 (`matching.py bands --max-diff 150`); diffs stored before R223 may be optimistic. Run several back-to-back swarm runs of 6 swarm-matcher workers (sonnet, no closer) with 5-7 TU-grouped targets each, nearest diff first, skipping the R220 register-cluster targets (pshl26, pshl0e, pshl0d, move_2788C0 move_0800/type_0005, pls26 type06_int, pet1e mv00_01) unless a new idea is attached. After each run: stage MATCHes as they arrive, apply worker `prep:` lines as separate byte-identical TU prep commits, one integrate gate, recover every unworked claim (positional target: `matching.py recover TU/FN --expected-owner ... --reason ... --force`), record results in try/scratch/swarm_r226_N/results.txt. Check get_usage before each run and stop at the CONTEXT.md marks (5-hour or weekly >= 70%: commit + handoff; >= 85%: stop). A tucmp MATCH that ninja rejects: look for a TU-level effect in the next function (R225, try/scratch/r225/probe.py), else park with a ticket.",
+    "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md (targets, matches, worker tokens, 5-hour window, game INCLUDE_ASM); note with totals and tokens per match; stop reason recorded."
+   },
+   {
     "id": "R222",
     "order": 169,
     "phase": "P2",
