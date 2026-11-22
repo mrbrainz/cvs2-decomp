@@ -118,7 +118,46 @@ void dm20_01_wait(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_move);
+void dm20_01_move(void);
+void dm20_01_move(void) {
+    s8 v;
+    s32 t;
+    u8 *a0;
+    if (M2C_FIELD(Sys, s8 *, 0x177) == 0) {
+        t = M2C_FIELD(Sys, s16 *, 0x10) - 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = t;
+        if ((s16)t <= 0) {
+            M2C_FIELD(Sys, s16 *, 0x12) += 1;
+            if ((s8)dm20_01_cam_tbl[M2C_FIELD(Sys, s16 *, 0xE)][M2C_FIELD(Sys, s16 *, 0x12) * 8 + 6] == 1) {
+                M2C_FIELD(Sys, s16 *, 0x12) += *(&player_work->unk_518[0x15] + (Sys->unk_03B[0xD6] * 0x5D0)) - 1;
+            } else if ((s8)dm20_01_cam_tbl[M2C_FIELD(Sys, s16 *, 0xE)][M2C_FIELD(Sys, s16 *, 0x12) * 8 + 6] == 2) {
+                M2C_FIELD(Sys, s16 *, 0x12) += 1;
+                if ((s8)dm20_01_cam_tbl[M2C_FIELD(Sys, s16 *, 0xE)][M2C_FIELD(Sys, s16 *, 0x12) * 8 + 6] == 2) {
+                    M2C_FIELD(Sys, s16 *, 0x12) += 1;
+                }
+            }
+            a0 = dm20_01_cam_tbl[M2C_FIELD(Sys, s16 *, 0xE)];
+            M2C_FIELD(Sys, s16 *, 0x10) = *(s16 *)(a0 + M2C_FIELD(Sys, s16 *, 0x12) * 8);
+            if ((s8)a0[M2C_FIELD(Sys, s16 *, 0x12) * 8 + 7] != 0) {
+                screen_fade_set(-1, 0x14, 1);
+            }
+            v = (s8)dm20_01_cam_tbl[M2C_FIELD(Sys, s16 *, 0xE)][M2C_FIELD(Sys, s16 *, 0x12) * 8 + 4];
+            if (v >= 0) {
+                CpSnd_sl_vo_Req(v & 0xFF, 8, 0);
+            }
+            if (M2C_FIELD(Sys, s16 *, 0xE) == 1 && M2C_FIELD(Sys, s16 *, 0x12) == 7) {
+                sdStreamFadeOutN(0x3C);
+            }
+            if (M2C_FIELD(Sys, s16 *, 0x10) == -1) {
+                Sys->unk_000[7] += 1;
+                return;
+            }
+        }
+        ending_sl_vo_move();
+        dm20_01_cam_move();
+        dm20_01_mes_move();
+    }
+}
 
 void dm20_01_exit();
 void dm20_01_exit(PLW *wk) {

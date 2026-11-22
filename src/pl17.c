@@ -1888,9 +1888,32 @@ void pl17_spa_L1(PLW *wk) {
     pl17_spa_L1_tbl__1052[(u8) wk->unk_021]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L10);
-
 void pl17_spaa();
+extern u8 dancing_tbl[];
+void pl17_spa_L10(PLW *wk);
+void pl17_spa_L10(PLW *wk) {
+    s32 temp_s1;
+
+    temp_s1 = *(s32 *)((wk->timer * 4) + ((wk->unk_020 * 0x34) + (dancing_tbl + (wk->unk_142 * 0xD0))));
+    if ((s8) wk->frm_flags < 0) {
+        if (temp_s1 == 0) {
+            wk->step += 1;
+            pl17_spaa(wk);
+            return;
+        }
+        wk->timer += 1;
+        pl_char_set(wk, 2, temp_s1);
+        if (temp_s1 == 0x43) {
+            wk->unk_021 = 1;
+            ok_catch(wk);
+            pl_catch_sd(wk);
+        }
+        goto block_7;
+    }
+block_7:
+    pl_char_move(wk);
+}
+
 extern u8 dancing_tbl[];
 void pl17_spa_L11(PLW *wk);
 void pl17_spa_L11(PLW *wk) {

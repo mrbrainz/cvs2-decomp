@@ -476,4 +476,47 @@ void demo_insert_disp(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", play_demo_work_set);
+extern u8 demo_cap_pl_type__249[];
+extern u8 demo_snk_pl_type__250[];
+void play_demo_work_set(void);
+void play_demo_work_set(void) {
+    s32 var_t0;
+    s32 var_a1;
+    s8 *var_t1;
+    u8 var_a0;
+    u8 var_v1;
+
+    stage_type = (s8) (Rnd() % 6U);
+    if (stage_type == 1) {
+        stage_type = 6;
+    }
+    Player_work_init_sys(0);
+    var_v1 = *((u8 *)demo_cap_pl_type__249 + (Rnd() & 0x1F));
+    if ((var_v1 == 0xF) || (var_v1 == 0x1F) || ((u32) (var_v1 - 0x2D) < 2U)) {
+        var_v1 = 0;
+    }
+    player_work->chr_id = (s8) var_v1;
+    Player_work_init_sys(1);
+    var_a0 = *((u8 *)demo_snk_pl_type__250 + (Rnd() & 0x1F));
+    if ((var_a0 == 0xF) || (var_a0 == 0x1F) || ((u32) (var_a0 - 0x2D) < 2U)) {
+        var_a0 = 0x10;
+    }
+    var_t1 = (s8 *)player_work;
+    player_work[1].chr_id = (s8) var_a0;
+    var_t0 = 0;
+    do {
+        var_t1[0x52D] = 1;
+        for (var_a1 = 0; var_a1 < 4; var_a1++) {
+            var_t1[var_a1 + 0x51C] = -1;
+            var_t1[var_a1 + 0x524] = -1;
+            var_t1[var_a1 + 0x520] = -1;
+            var_t1[var_a1 + 0x528] = 0;
+        }
+        var_t0 += 1;
+        var_t1[0x51C] = var_t1[0x54A];
+        var_t1[0x524] = 0;
+        var_t1[0x520] = 0;
+        var_t1[0x528] = 3;
+        var_t1 += 0x5D0;
+    } while (var_t0 < 2);
+}
