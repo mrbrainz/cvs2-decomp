@@ -721,7 +721,7 @@ void pl_atck_set(PLW *arg0);
 void pl_win_set();
 void pl_time_over();
 s32 pl_guard_ck(PLW *wk);
-s32 pl_nage_ck(PLW *);
+s32 pl_nage_ck(PLW *arg0);
 void pl_nage_set();
 s32 pl_sit_ck();
 void pl_swalk_set(PLW *wk);
@@ -4762,11 +4762,117 @@ s32 pl_land_set(PLW *arg0) {
     pl_to_clr(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_nage_ck);
-
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", block_nage_ck);
-
 s32 pl_nage_on(PLW *arg0);
+s32 pl_nage_ck(PLW *arg0)
+{
+  s32 temp_v0;
+  s32 temp_v1;
+  u16 temp_a1;
+  if (arg0->unk_549 != 0 || Sys->unk_13E != 0 || Sys->unk_13B != 0 || Sys->unk_032 != 0)
+  {
+    return 0;
+  }
+  if (arg0->unk_157 != 0)
+  {
+    temp_v0 = arg0->lever & 0xF;
+    if ((temp_v0 != 0) && (temp_v0 != 1))
+    {
+      temp_a1 = arg0->lever_trg;
+      if ((temp_a1 & 0x400) == 0x400)
+      {
+        *((s8 *) (((s8 *) arg0) + 0x1DC)) = 0;
+      }
+      else if ((temp_a1 & 0x40) == 0x40)
+      {
+        *((s8 *) (((s8 *) arg0) + 0x1DC)) = 1;
+      }
+      else
+      {
+        return 0;
+      }
+      return pl_nage_on(arg0);
+    }
+  }
+  else
+  {
+    temp_v1 = arg0->lever & 0xF;
+    if ((temp_v1 == 8) || (temp_v1 == 4))
+    {
+      temp_a1 = arg0->lever_trg;
+      if ((temp_a1 & 0x400) == 0x400)
+      {
+        *((s8 *) (((s8 *) arg0) + 0x1DC)) = 0;
+      }
+      else if ((temp_a1 & 0x40) == 0x40)
+      {
+        *((s8 *) (((s8 *) arg0) + 0x1DC)) = 1;
+      }
+      else
+      {
+        return 0;
+      }
+      return pl_nage_on(arg0);
+    }
+  }
+  return 0;
+}
+
+s32 block_nage_ck(PLW *arg0);
+s32 block_nage_ck(PLW *arg0)
+{
+  u16 temp_a2;
+  s32 temp_v0;
+  if (arg0->unk_549 != 0 || Sys->unk_13E != 0 || Sys->unk_13B != 0 || Sys->unk_032 != 0)
+    return 0;
+  {
+    if (arg0->unk_157 != 0)
+    {
+      temp_a2 = arg0->atck_btn;
+      temp_v0 = temp_a2 & 0xF;
+      if ((temp_v0 != 0) && (temp_v0 != 1))
+      {
+        if ((temp_a2 & 0x400) == 0x400)
+        {
+          *((s8 *) (((s8 *) arg0) + 0x1DC)) = 0;
+        }
+        else
+          if ((temp_a2 & 0x40) == 0x40)
+        {
+          *((s8 *) (((s8 *) arg0) + 0x1DC)) = 1;
+        }
+        else
+        {
+          return 0;
+        }
+        return pl_nage_on(arg0);
+      }
+    }
+    else
+    {
+      temp_a2 = arg0->atck_btn;
+      temp_v0 = temp_a2 & 0xF;
+      if ((temp_v0 == 8) || (temp_v0 == 4))
+      {
+        if ((temp_a2 & 0x400) == 0x400)
+        {
+          *((s8 *) (((s8 *) arg0) + 0x1DC)) = 0;
+        }
+        else
+          if ((temp_a2 & 0x40) == 0x40)
+        {
+          *((s8 *) (((s8 *) arg0) + 0x1DC)) = 1;
+        }
+        else
+        {
+          return 0;
+        }
+        return pl_nage_on(arg0);
+      }
+    }
+  }
+  return 0;
+}
+
 s32 pl_nage_on(PLW *arg0) {
     u8 temp_a1;
     u8 temp_a1_2;

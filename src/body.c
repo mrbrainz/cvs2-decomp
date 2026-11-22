@@ -41,7 +41,94 @@ void game_body(void) {
     game_body_jmp__259[Sys->unk_000[4]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", body_load);
+M2C_UNK edit_player_set(PLW *);
+M2C_UNK fog_set_stage();
+extern s32 pl_mt[];
+M2C_UNK Replay_play_start();
+M2C_UNK Replay_record();
+M2C_UNK flMeltTransInitialize(void *);
+M2C_UNK load_player(PLW *);
+M2C_UNK load_tex_player(PLW *);
+M2C_UNK sdPlVoiceLoadN();
+extern s32 MeltTnum;
+void body_load(void);
+void body_load(void) {
+    s32 var_s0;
+    PLW *var_s1;
+    s8 temp_v1;
+
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[4] += 1;
+        Sys->unk_000[0x2E] = 1;
+        Sys->unk_13E = 1;
+        edit_player_set(player_work);
+        edit_player_set(&player_work[1]);
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        camera_init(0);
+        bg_set(0);
+        if (Sys->unk_03B[0x1E] != 0) {
+            load_set(1);
+            load_set(2);
+            load_set(0xB);
+        } else {
+            load(1);
+            load(2);
+            load(0xB);
+        }
+        fog_set_stage();
+        light_set_stage();
+        if (Sys->unk_03B[0x1E] != 0) {
+            load_set(0);
+        } else {
+            load(0);
+        }
+        if (Sys->unk_03B[0xB] == 3) {
+            load(0x41);
+        }
+        nfInit(1);
+        MeltTnum = 0x10;
+        var_s1 = player_work;
+        var_s0 = 0;
+        do {
+            Player_work_init(var_s0);
+            var_s1->unk_518[0x16] = 0;
+            var_s1->unk_518[0x24] = 0;
+            if (Sys->unk_03B[0xB] != 1) {
+                M2C_FIELD(var_s1, s16 *, 0x534) = 0;
+            }
+            if (Sys->unk_03B[0x1E] != 0) {
+                load_tex_player(var_s1);
+            } else {
+                load_player(var_s1);
+            }
+            flMeltTransInitialize(pl_mt + (var_s1->unk_548 * 5));
+            var_s0 += 1;
+            var_s1 += 1;
+        } while (var_s0 < 2);
+        sdPlVoiceLoadN();
+        temp_v1 = Sys->unk_03B[0xB];
+        if ((temp_v1 == 2) || (temp_v1 == 5)) {
+            Replay_record();
+        } else if (temp_v1 == 7) {
+            Replay_play_start();
+        }
+        screen_fade_set(-1, 0x10, 5);
+        if (Sys->unk_03B[0xC6] == 0) {
+            if (Sys->unk_03B[0x13] == 1) {
+                if ((player_work->unk_518[0x24] + player_work[1].unk_518[0x24]) == ((Sys->unk_126[4] * 2) - 2)) {
+                    Sys->unk_03B[0xD9] = 1;
+                    goto block_31;
+                }
+            } else if ((player_work->unk_518[0x16] == (player_work->unk_518[0x15] - 1)) && (player_work[1].unk_518[0x16] == (player_work[1].unk_518[0x15] - 1))) {
+                Sys->unk_03B[0xD9] = 1;
+block_31:;
+            }
+        }
+        stage_set_init();
+    }
+}
 
 extern s8 stage_type;
 M2C_UNK CS_PauseInit();
@@ -51,8 +138,6 @@ M2C_UNK Pit02_set();
 M2C_UNK PullSign();
 M2C_UNK ScrollInit();
 M2C_UNK SerifuInit();
-M2C_UNK edit_player_set(PLW *);
-M2C_UNK fog_set_stage();
 static void round_timer_type_set(void);
 static void round_timer_set(void);
 void round_work_init();

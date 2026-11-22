@@ -28,7 +28,72 @@ void dcon_task_init(void) {
     read_download_num = 0x180;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task);
+void net_char_load();
+void tk_sw_set(void);
+extern s8 kbd_act_flag;
+extern s8 dialog_act;
+M2C_UNK kbdExecServer();
+s32 usbkbdm_init_0036ABF0();
+extern void (*net_jmp_tbl__61[])();
+extern s8 vms_check_flag;
+s32 dcon_task(void);
+s32 dcon_task(void) {
+    tk_sw_set();
+    switch (dcon_tk_w.a[0] & 0xFF) {   /* irregular */
+    case 0:
+        vms_check_flag = 0;
+        kbd_act_flag = 0;
+        dialog_act = 0;
+        if (usbkbdm_init_0036ABF0() == 0) {
+            dcon_tk_w.a[0] = (dcon_tk_w.a[0] & 0xFF) + 1;
+        }
+block_17:
+        break;
+    case 1:
+        kbdExecServer();
+        net_jmp_tbl__61[dcon_tk_w.f1_u8]();
+        goto block_17;
+    case 2:
+        *(s32 *)&dcon_tk_w.a[0] = 0;
+        *(s32 *)&dcon_tk_w.a[4] = 0;
+        if (bgm_play_flag == 0) {
+            CpSnd_stream_play(0x1D);
+            sdStrVolumeSetN(0);
+            CpSnd_BGM_fade_in(0x1E, 0);
+            bgm_play_flag = 1;
+        }
+        Dcon_Work_Init();
+        nfExit();
+        return 2;
+    case 3:
+        *(s32 *)&dcon_tk_w.a[0] = 0x201;
+        *(s32 *)&dcon_tk_w.a[4] = 0;
+        kbd_act_flag = 0;
+        Dcon_Work_Init();
+        net_char_load(0);
+        if (bgm_play_flag == 0) {
+            CpSnd_stream_play(0x1D);
+            sdStrVolumeSetN(0);
+            CpSnd_BGM_fade_in(0x1E, 0);
+            bgm_play_flag = 1;
+        }
+        goto block_17;
+    case 4:
+        *(s32 *)&dcon_tk_w.a[0] = 0;
+        *(s32 *)&dcon_tk_w.a[4] = 0;
+        Dcon_Work_Init();
+        bg_set(1);
+        nfExit();
+        if (bgm_play_flag == 0) {
+            CpSnd_stream_play(0x1D);
+            sdStrVolumeSetN(0);
+            CpSnd_BGM_fade_in(0x1E, 0);
+            bgm_play_flag = 1;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 extern dcon_tk_w_W dcon_tk_w;
 void dcon_exit();
@@ -46,7 +111,6 @@ void dcon_exit3(void) {
     dcon_tk_w.a[0] = 4;
 }
 
-void net_char_load();
 extern u8 COM_R_No_0;
 extern s8 COM_R_No_1;
 extern u8 COM_R_No_2;
@@ -251,7 +315,6 @@ static void Set_PPPModemError(s8 arg0) {
 
 extern u16 tk_dc_sw[];
 extern u16 Psw[];
-void tk_sw_set(void);
 void tk_sw_set(void) {
     u16 p0 = Psw[0];
     u16 p1 = Psw[1];
