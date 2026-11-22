@@ -228,13 +228,51 @@ void cs_c_edit_xx(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_menu);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_name);
+static void ce_name_02(void);
+static void cs_c_edit_loadinit_name(void);
+void EditNameSlangCheck(void *, s32);
+void ce_name_00(void);
+void ce_name_01(void);
+void ce_name(void);
+void ce_name(void) {
+    u16 sw;
+
+    sw = op_swdata();
+    switch (Sys->unk_000[6]) {
+    case 0:
+        cs_c_edit_save_name();
+        Sys->unk_000[6] += 1;
+    case 1:
+        if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            cs_snd_can(0);
+            cs_c_edit_loadinit_name();
+            Sys->unk_000[5] = 0;
+            Sys->unk_000[6] = 0;
+        } else if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            cs_snd_ok(0);
+            color_edit_work.bytes[9] |= 2;
+            EditNameSlangCheck(&color_edit_work.bytes[0x10], color_edit_work.bytes[0xD]);
+            Sys->unk_000[5] = 0;
+            Sys->unk_000[6] = 0;
+        } else if (sw & 0x100) {
+            cs_snd_ok(0);
+            Sys->unk_000[6] += 1;
+            color_edit_work.bytes[0xF] = 0;
+        } else {
+            ce_name_00();
+            ce_name_02();
+        }
+        break;
+    case 2:
+        ce_name_01();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_name_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_name_01);
 
-static void ce_name_02(void);
 static void ce_name_02(void) {
     s8 *temp_a1;
     s8 *base;
@@ -264,7 +302,6 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng_01);
 INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
 
 static s32 ce_work_set(void);
-static void cs_c_edit_loadinit_name(void);
 M2C_UNK cs_c_edit_plt_editinit();
 static M2C_UNK cs_c_edit_plt_kage(void);
 static void cs_c_edit_plt_makage();
