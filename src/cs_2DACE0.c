@@ -163,7 +163,45 @@ static void CS_PauseDraw(void) {
     pause_pr((0x280 - (temp_s0 * 10)) / 2 - 4, 0xE6, 0x10, sp60);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDrawSaver);
+extern u16 Psw[];
+extern s8 CS_Pause_Work[];
+M2C_UNK cpBeta(f32 *);
+static void CS_PauseDrawSaver(void);
+static void CS_PauseDrawSaver(void) {
+    union {
+        f32 f[12];
+        s32 i[12];
+    } u;
+    s16 *w = (s16 *) CS_Pause_Work;
+    s16 temp_v1;
+    s32 col;
+
+    if ((Psw[0] | Psw[10]) != 0) {
+        w[4] = 0x4650;
+    }
+    if (w[4] > 0) {
+        temp_v1 = w[4] - 1;
+        w[4] = temp_v1;
+        if (temp_v1 == 0) {
+            w[5] = 0;
+        }
+        return;
+    } else {
+        if (w[5] < 0xA) {
+            w[5] = (s16) (w[5] + 1);
+        }
+        col = ((w[5] * 0xA0) / 10) << 24;
+        u.f[0] = 0.0f;
+        u.f[1] = 0.0f;
+        u.f[6] = 640.0f;
+        u.f[7] = 480.0f;
+        u.f[8] = 0.5f;
+        u.f[2] = 0.5f;
+        u.i[11] = col;
+        u.i[5] = col;
+        cpBeta(u.f);
+    }
+}
 
 extern u8 CS_PauseDraw00[];
 M2C_UNK CS_PauseMove001();
