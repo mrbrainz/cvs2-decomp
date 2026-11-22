@@ -599,7 +599,33 @@ void ce_work_mov02(void *arg0) {
     ce_work_mov02_jmp__633[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_00);
+typedef struct { f32 x, y, z; } V3f_;
+extern u8 shift_tbl[4];
+extern V3f_ dc09_pos_01[];
+void ce_work_mov02_00(PLW *w);
+void ce_work_mov02_00(PLW *w) {
+    void *arg0 = w;
+    u32 v;
+    s32 m;
+    s32 r;
+
+    M2C_FIELD(arg0, s8 *, 4) += 1;
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x401;
+    *(V3f_ *)((u8 *)arg0 + 0x30) = dc09_pos_01[w->unk_023];
+    M2C_FIELD(arg0, u8 *, 0x21) = w->unk_023 / 2;
+    M2C_FIELD(arg0, f32 *, 0x6C) = 0.5f;
+    M2C_FIELD(arg0, f32 *, 0x68) = 0.5f;
+    M2C_FIELD(arg0, f32 *, 0x64) = 0.5f;
+    v = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[M2C_FIELD(arg0, u8 *, 0x21)]) & 0x1F;
+    m = w->unk_023 % 2;
+    if (m != 0) {
+        r = (u16)v % 10;
+    } else {
+        r = (u16)v / 10;
+    }
+    M2C_FIELD(arg0, s16 *, 0x88) = M2C_FIELD(arg0, s32 *, 0x90) + r;
+    M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_01);
 
