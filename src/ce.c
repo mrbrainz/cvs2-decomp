@@ -627,7 +627,31 @@ void ce_work_mov02_00(PLW *w) {
     M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_01);
+void ce_work_mov02_01(void *arg0);
+void ce_work_mov02_01(void *arg0) {
+    u32 v;
+    s32 m;
+    s32 r;
+
+    if (Sys->unk_000[5] != 2) {
+        M2C_FIELD(arg0, f32 *, 0x6C) = 0.5f;
+        M2C_FIELD(arg0, f32 *, 0x68) = 0.5f;
+        M2C_FIELD(arg0, f32 *, 0x64) = 0.5f;
+        return;
+    }
+    M2C_FIELD(arg0, f32 *, 0x6C) = 1.0f;
+    M2C_FIELD(arg0, f32 *, 0x68) = 1.0f;
+    M2C_FIELD(arg0, f32 *, 0x64) = 1.0f;
+    v = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[M2C_FIELD(arg0, u8 *, 0x21)]) & 0x1F;
+    m = M2C_FIELD(arg0, s8 *, 0x23) % 2;
+    if (m != 0) {
+        r = (u16)v % 10;
+    } else {
+        r = (u16)v / 10;
+    }
+    M2C_FIELD(arg0, s16 *, 0x88) = M2C_FIELD(arg0, s32 *, 0x90) + r;
+    M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+}
 
 void ce_work_mov03(void *arg0);
 void ce_work_mov03(void *arg0) {
