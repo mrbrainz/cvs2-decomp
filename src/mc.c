@@ -252,11 +252,65 @@ static void no_vm_err_sub(void) {
 
 INCLUDE_ASM("asm/nonmatchings/mc", data_load_sub);
 
-INCLUDE_ASM("asm/nonmatchings/mc", data_load_sub2);
+extern s32 vms_routine;
+s32 bupLoadReplayInfo(s32, s32);
+static void data_load_sub2(s8 unused0, s32 unused1);
+static void data_load_sub2(s8 unused0, s32 unused1) {
+    s32 port = mc_w[1];
+    switch (M2C_FIELD(Sys, s16 *, 0x16)) {
+    case 0:
+        M2C_FIELD(Sys, s16 *, 0x16) += 1;
+        vms_routine = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        /* fallthrough */
+    case 1:
+        if (port < 2) {
+            mc_mes_no = 0x2B;
+        } else {
+            mc_mes_no = 0x36;
+        }
+        switch (bupLoadReplayInfo(port, M2C_FIELD(Sys, s16 *, 0x14) & 0xF)) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(Sys, s16 *, 0x14) |= 0x10;
+            /* fallthrough */
+        case -251:
+            vms_routine = 0;
+            if ((++M2C_FIELD(Sys, s16 *, 0x14) & 0xF) >= 0xA) {
+                if (M2C_FIELD(Sys, s16 *, 0x14) & 0x10) {
+                    M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+                    mc_w[3] = 1;
+                } else {
+                    M2C_FIELD(Sys, s16 *, 0x10) = 6;
+                    mc_mes_no = 0x14;
+                }
+            }
+            break;
+        case -255:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3C;
+            break;
+        case -253:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x2A;
+            break;
+        case -191:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x1D;
+            break;
+        default:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0xB;
+            break;
+        }
+        break;
+    }
+}
 
 extern s8 mc_w[8];
 M2C_UNK data_load_sub(s8, s32);
-M2C_UNK data_load_sub2(s8, s32);
+static void data_load_sub2(s8 unused0, s32 unused1);
 static void mc_loading_sub(void);
 static void mc_loading_sub(void) {
     s32 temp_a1;
