@@ -2,14 +2,70 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", nwSetMenu_LobbyTop);
+static void tk_eff_invitaion(void);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+void net_time_disp();
+void tk_eff_dummy();
+void tk_eff_mv1();
+static void tk_eff_mv2(PLW *arg0);
+extern s8 lobby_cursor[8];
+s32 Task_bar_ck();
+M2C_UNK tk_lever_ck(s8 *, M2C_UNK, M2C_UNK);
+extern u8 invitation_page_suu;
+s32 nwSetMenu_LobbyTop(u8 *arg0);
+s32 nwSetMenu_LobbyTop(u8 *arg0) {
+    u8 temp_v1;
+    void *temp_v0;
+
+    temp_v1 = arg0[2];
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        arg0[2] = temp_v1 + 1;
+        tk_bg_set();
+        tk_eff_set(1, 0x93, (void *) tk_eff_dummy);
+        tk_eff_set(1, 0xB3, (void *) tk_eff_dummy);
+        tk_eff_set(1, 0xF, (M2C_UNK *) (void *)tk_eff_mv1);
+        if (invitation_page_suu != 0) {
+            tk_eff_set(1, 0x92, (M2C_UNK *) (void *)tk_eff_invitaion);
+        }
+        temp_v0 = (void *) (tk_eff_set(1, 0x1A, (M2C_UNK *) (void *)tk_eff_mv2));
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, u8 **, 0x14) = arg0;
+        net_time_disp();
+block_17:
+        break;
+    case 1:
+        if (Task_bar_ck() == 0) {
+            if (invitation_page_suu == 0) {
+                tk_lever_ck(lobby_cursor, 3, 2);
+            } else {
+                tk_lever_ck(lobby_cursor, 4, 2);
+            }
+            M2C_FIELD(arg0, s8 *, 8) = (s8) *lobby_cursor;
+            if (tk_sw_on_ck(0x20) != 0) {
+                arg0[2] += 1;
+                M2C_FIELD(arg0, s8 *, 0xC) = 1;
+                M2C_FIELD(arg0, s16 *, 0) = 0x10;
+                Sound_Heart_SYSTEM(0, 0x92);
+            }
+        }
+        goto block_17;
+    case 2:
+        M2C_FIELD(arg0, s16 *, 0) = (s16) (M2C_FIELD(arg0, s16 *, 0) - 1);
+        if (M2C_FIELD(arg0, s16 *, 0) < 0) {
+            return (s32) *lobby_cursor;
+        }
+        goto block_17;
+    }
+    return -1;
+}
 
 void nfSetColor(s32);
 void nfSetScale(f32, f32);
 void nfDisp(f32, f32, f32, void *);
 extern u8 invitation_tag_buffer[];
 extern f32 invitation_title[];
-static void tk_eff_invitaion(void);
 static void tk_eff_invitaion(void) {
     s32 temp_v1;
     f32 temp_f1;
@@ -22,15 +78,10 @@ static void tk_eff_invitaion(void) {
     nfDisp(invitation_title[2], invitation_title[3], 1245.0f, invitation_tag_buffer + 0x40);
 }
 
-void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
-void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
-void net_time_disp();
-void tk_eff_dummy();
 extern s8 lobby_cursor[8];
 M2C_UNK Set_disp_tour_info();
 M2C_UNK tk_rank_set(f32, f32, s8);
 extern s8 USER_RANK;
-void tk_eff_mv1();
 static void tk_eff_mv3_0032A210(PLW *arg0);
 void tk_eff_mv_00329FF0();
 void tk_dcon_junle_sel(void);
@@ -87,7 +138,6 @@ extern f32 cursor_pos__116[];
 void netInit_Cursor(PLW *);
 void tk_bright_sub(PLW *);
 void tk_kettei_sub(PLW *);
-static void tk_eff_mv2(PLW *arg0);
 static void tk_eff_mv2(PLW *arg0) {
     u8 *temp_s0;
 
