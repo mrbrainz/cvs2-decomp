@@ -489,22 +489,6 @@
     "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
    },
    {
-    "id": "R220",
-    "order": 167,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/scratch/swarm_r218/results.txt",
-     "docs/matching-swarm.md"
-    ],
-    "title": "Permuter pass on the swarm near misses stuck on register choice and delay slots",
-    "description": "R218 left 27 targets at tucmp diff 1-13 that two swarm runs (Gemini R217, Claude R218) could not close with source rewrites. Two clusters: (1) register choice, the target uses a2 where MWCC gives us a0/a1 for a temp loaded after a call or for unk_142 (pshl26_02_mov0/04_mov0/02_mov1, pshl0e_000_int/es_int/001_int/esj_int, pshl0d_01_int/08_int, pls26/type06_int, move_0800, type_0005, pet1e/mv00_01, his_model_004 v0 vs v1); (2) scheduling, delay-slot fill, branch-likely and rematerialised constants (CS_PauseDrawSaver, vm_left_check, move_0801, type03_pos_set_002AD060, gr_move0005, block_nage_ck, pl_nage_ck, pet1e/mv05_01 c.le vs c.lt, net_wait). Run the permuter (match_permute_db) on one target per cluster first, starting from the drafts listed in results.txt; widen only if it moves one.",
-    "done_when": "Permuter run on both clusters recorded; any MATCH integrated with byte-identical ninja; note says which source shape fixed the register or delay-slot choice, or that the permuter did not move it."
-   },
-   {
     "id": "R221",
     "order": 168,
     "phase": "P2",
@@ -522,6 +506,38 @@
     "title": "Swarm run: rest of the 21-60 band, the 61-150 band and R204/R210",
     "description": "R218 covered the R217 near misses and 18 targets of the 21-60 band. Left: the rest of 21-60 and 61-150 in claim order (`matching.py bands --max-diff 150`), skipping the R220 register and delay-slot targets, plus R204/R210. Effect-shell recipe that matched in R218: typed PLW* locals, V3f/V4f copies for float runs, plain s16 [][2] tables, no s16 temps where the target has no dsll32/dsra32. TU prep candidates seen: body/body_main needs ReplayWork declared before it; pls26/type0C_int may need its table declared s16 [][2] (untested).",
     "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
+   },
+   {
+    "id": "R223",
+    "order": 170,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     "tools/match_normalize.py",
+     "tools/tucmp.py"
+    ],
+    "title": "tucmp scores MATCH when an intra-function branch goes to the wrong place",
+    "description": "R220: a gr_move0005 permuter output made switch cases 0/2 fall through into case 1. tucmp printed MATCH because match_normalize normalizes branch destinations, but full-ELF check.py found two beq offsets differing (0x24bc5c, 0x24bc64), and two integrate gates were spent on it. Branch offsets that stay inside FN are deterministic and can be compared exactly (keep normalizing relocations and branches leaving FN). match_permute_db, the swarm and staging all trust tucmp MATCH.",
+    "done_when": "tucmp reports a diff for a wrong intra-function branch offset; unit test with a fall-through vs break pair; existing tests pass; a known MATCH still scores MATCH."
+   },
+   {
+    "id": "R224",
+    "order": 171,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     "tools/match_permute_db.py",
+     "try/scratch/r220/run_standalone.py"
+    ],
+    "title": "match_permute_db: permute drafts that only compile in TU context",
+    "description": "R220: match_permute_db skipped pshl26_02_mov0 ('draft does not compile on its own') because swarm drafts rely on the TU's typedefs and prototypes. The scratch wrapper try/scratch/r220/run_standalone.py prepends the TU text up to FN's INCLUDE_ASM with function bodies turned into prototypes (including old-style K&R definitions, which decomp-permuter's parser otherwise rewrites into an invalid prototype, so it exits after 'Unable to compile base.c'), and clears a stale perm dir. Fold that into match_permute_db with a test, and make a permuter that exits early report why instead of a silent outputs=0.",
+    "done_when": "match_permute_db run permutes a TU-context-only draft; K&R definition case covered by a test; an early permuter exit is reported in results.jsonl."
    },
    {
     "id": "R222",
@@ -665,6 +681,7 @@
    "R217",
    "R218",
    "R22",
+   "R220",
    "R23",
    "R24",
    "R25",

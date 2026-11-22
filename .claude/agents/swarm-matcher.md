@@ -18,8 +18,8 @@ Per target, in the given order (reuse what you learned from same-TU targets):
    - raw `M2C_FIELD` offsets: typed local pointers (`PLW *`, the TU's work struct) stop address CSE.
    - load signedness (lb vs lbu → s8/u8); `s32` temps or casts for `lbu`+`andi 255`; `u < 1U` on a u8 instead of `== 0`.
    - store and operand order; comparison direction (`a > b` vs `b < a`) picks `slti $at` vs another register and c.le/c.lt.
-   - branch layout: an early `if (a || b) return 0;`, an explicit `return;` before `else` or after a call to fill a delay slot, falling out to one shared `return 0;`, a default assigned before the `if` to swap s0/s1, case-label order.
-   - globals: `typedef u8 T[N]` stops an early hoist; `*(char **)((u8 *)&sym)` for a gp-relative addiu+lw; a `*(struct vec3 *)` copy for 3 floats.
+   - branch layout: an early `if (a || b) return 0;`, an explicit `return;` before `else` or after a call to fill a delay slot, falling out to one shared `return 0;`, a default assigned before the `if` to swap s0/s1, case-label order, `break;` vs `return;` at the end of a switch case.
+   - globals: a typed local copy of a global struct pointer (`SYS *s = Sys;`) moves its load; `typedef u8 T[N]` stops an early hoist; `*(char **)((u8 *)&sym)` for a gp-relative addiu+lw; a `*(struct vec3 *)` copy for 3 floats.
    - constant folding of negated floats; constant propagation (an `s32` temp breaks it); `va_start` for varargs.
 3. MATCH counts only when C prints MATCH and `python3 tools/draft_gate.py T SCRATCH/aN.c` passes. Fix a gate rejection in the draft (a duplicate typedef or prototype the TU has: drop it). Don't add prototypes that clash with the TU's (`grep -n NAME src/TU.c include/*.h`).
 4. TU prep. If the draft only matches, or only compiles, with a change outside FN in the TU (a caller's cast, a prototype, a forward `static` declaration so the compiler sees the callee), test it with `tucmp ... --sub "OLD=>NEW"` (repeatable; OLD is exact text of src/TU.c) and report it as `prep: "OLD=>NEW"`. Only declaration, prototype and cast changes; the orchestrator commits the prep first and checks every other function stays byte-identical.

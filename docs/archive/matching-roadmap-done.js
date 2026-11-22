@@ -3786,5 +3786,22 @@
   "title": "Follow-up swarm run: close R217 near misses (diff 1-16), rest of 21-60/61-150 bands, R204/R210",
   "description": "Continue from R217's retained scratch drafts under try/scratch/hswarm_20261121/: cs_2DACE0/CS_PauseDrawSaver (1), gr/vm_left_check (1), move_2788C0/move_0801 (2), pshl1e/type03_pos_set_002AD060 (2), his/his_model_004 (4), op_1A4C40/yes_no_disp_yu2 (4), pet1e/mv05_01 (4), pshl26/pshl26_02_mov0 (4), pet1e/mv00_01 (6), pl_266FC0/block_nage_ck & pl_nage_ck (6), move_2788C0/move_0800 (6), body/net_wait (6), sign/add_gp_calc (7), op_1A4C40/op_model_001 (8), then remaining 21-60 / 61-150 bands and R204/R210.",
   "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches and game INCLUDE_ASM."
+ },
+ {
+  "id": "R220",
+  "order": 167,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/scratch/swarm_r218/results.txt",
+   "docs/matching-swarm.md"
+  ],
+  "title": "Permuter pass on the swarm near misses stuck on register choice and delay slots",
+  "description": "R218 left 27 targets at tucmp diff 1-13 that two swarm runs (Gemini R217, Claude R218) could not close with source rewrites. Two clusters: (1) register choice, the target uses a2 where MWCC gives us a0/a1 for a temp loaded after a call or for unk_142 (pshl26_02_mov0/04_mov0/02_mov1, pshl0e_000_int/es_int/001_int/esj_int, pshl0d_01_int/08_int, pls26/type06_int, move_0800, type_0005, pet1e/mv00_01, his_model_004 v0 vs v1); (2) scheduling, delay-slot fill, branch-likely and rematerialised constants (CS_PauseDrawSaver, vm_left_check, move_0801, type03_pos_set_002AD060, gr_move0005, block_nage_ck, pl_nage_ck, pet1e/mv05_01 c.le vs c.lt, net_wait). Run the permuter (match_permute_db) on one target per cluster first, starting from the drafts listed in results.txt; widen only if it moves one.",
+  "done_when": "Permuter run on both clusters recorded; any MATCH integrated with byte-identical ninja; note says which source shape fixed the register or delay-slot choice, or that the permuter did not move it.",
+  "note": "2026-11-22: 2 MATCH integrated (da484234 CS_PauseDrawSaver, 2405d668 gr_move0005; 1217 -> 1215 game INCLUDE_ASM). Delay-slot cluster moved, register cluster did not: pshl26_02_mov0 (900 s) and pshl0e_000_int (600 s) stayed at diff 4, so it was not widened. Shapes: CS_PauseDrawSaver needs an explicit return; after the inner if (permuter found it as an empty if (x && x && x) {}); gr_move0005 needs break; instead of return; at the end of case 1 (the permuter also made cases 0/2 fall through, which tucmp scored MATCH but ninja rejected: R223); block_nage_ck and pl_nage_ck 6 -> 3 with a typed local SYS *s = Sys; net_wait 10 -> 0 only with two dead if (x && x && x) {} blocks (fake match, not integrated; diff 4 non-fake draft kept in matching.db). vm_left_check, move_0801, type03_pos_set_002AD060, mv05_01 unchanged. match_permute_db skips drafts that only compile in TU context; scratch wrapper try/scratch/r220/run_standalone.py (R224)."
  }
 ];
