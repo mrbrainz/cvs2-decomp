@@ -3803,5 +3803,22 @@
   "description": "R218 left 27 targets at tucmp diff 1-13 that two swarm runs (Gemini R217, Claude R218) could not close with source rewrites. Two clusters: (1) register choice, the target uses a2 where MWCC gives us a0/a1 for a temp loaded after a call or for unk_142 (pshl26_02_mov0/04_mov0/02_mov1, pshl0e_000_int/es_int/001_int/esj_int, pshl0d_01_int/08_int, pls26/type06_int, move_0800, type_0005, pet1e/mv00_01, his_model_004 v0 vs v1); (2) scheduling, delay-slot fill, branch-likely and rematerialised constants (CS_PauseDrawSaver, vm_left_check, move_0801, type03_pos_set_002AD060, gr_move0005, block_nage_ck, pl_nage_ck, pet1e/mv05_01 c.le vs c.lt, net_wait). Run the permuter (match_permute_db) on one target per cluster first, starting from the drafts listed in results.txt; widen only if it moves one.",
   "done_when": "Permuter run on both clusters recorded; any MATCH integrated with byte-identical ninja; note says which source shape fixed the register or delay-slot choice, or that the permuter did not move it.",
   "note": "2026-11-22: 2 MATCH integrated (da484234 CS_PauseDrawSaver, 2405d668 gr_move0005; 1217 -> 1215 game INCLUDE_ASM). Delay-slot cluster moved, register cluster did not: pshl26_02_mov0 (900 s) and pshl0e_000_int (600 s) stayed at diff 4, so it was not widened. Shapes: CS_PauseDrawSaver needs an explicit return; after the inner if (permuter found it as an empty if (x && x && x) {}); gr_move0005 needs break; instead of return; at the end of case 1 (the permuter also made cases 0/2 fall through, which tucmp scored MATCH but ninja rejected: R223); block_nage_ck and pl_nage_ck 6 -> 3 with a typed local SYS *s = Sys; net_wait 10 -> 0 only with two dead if (x && x && x) {} blocks (fake match, not integrated; diff 4 non-fake draft kept in matching.db). vm_left_check, move_0801, type03_pos_set_002AD060, mv05_01 unchanged. match_permute_db skips drafts that only compile in TU context; scratch wrapper try/scratch/r220/run_standalone.py (R224)."
+ },
+ {
+  "id": "R223",
+  "order": 170,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/match_normalize.py",
+   "tools/tucmp.py"
+  ],
+  "title": "tucmp scores MATCH when an intra-function branch goes to the wrong place",
+  "description": "R220: a gr_move0005 permuter output made switch cases 0/2 fall through into case 1. tucmp printed MATCH because match_normalize normalizes branch destinations, but full-ELF check.py found two beq offsets differing (0x24bc5c, 0x24bc64), and two integrate gates were spent on it. Branch offsets that stay inside FN are deterministic and can be compared exactly (keep normalizing relocations and branches leaving FN). match_permute_db, the swarm and staging all trust tucmp MATCH.",
+  "done_when": "tucmp reports a diff for a wrong intra-function branch offset; unit test with a fall-through vs break pair; existing tests pass; a known MATCH still scores MATCH.",
+  "note": "2026-11-22: match_normalize.annotate_branches appends the offset in instructions (\" @+N\") to branches whose destination is inside the same function (splat .L label in the function range; objdump <SYM+0x..> of the current symbol), in both tucmp and cmpfn; branches leaving FN stay normalized. The R220 gr_move0005 fall-through draft now scores 4 diff lines (beq a0,v1 @+37 vs @+6) in tucmp and cmpfn; the integrated break; version stays MATCH. Regression: 70 functions integrated by the last 40 Match commits rescored with tucmp --srcfile, all MATCH. test_cmpfn Normalization +1 test (9 OK); the 3 StripData failures predate this change."
  }
 ];

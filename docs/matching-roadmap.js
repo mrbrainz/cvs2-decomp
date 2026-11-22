@@ -508,22 +508,6 @@
     "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
    },
    {
-    "id": "R223",
-    "order": 170,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching tools",
-    "read": [
-     "tools/match_normalize.py",
-     "tools/tucmp.py"
-    ],
-    "title": "tucmp scores MATCH when an intra-function branch goes to the wrong place",
-    "description": "R220: a gr_move0005 permuter output made switch cases 0/2 fall through into case 1. tucmp printed MATCH because match_normalize normalizes branch destinations, but full-ELF check.py found two beq offsets differing (0x24bc5c, 0x24bc64), and two integrate gates were spent on it. Branch offsets that stay inside FN are deterministic and can be compared exactly (keep normalizing relocations and branches leaving FN). match_permute_db, the swarm and staging all trust tucmp MATCH.",
-    "done_when": "tucmp reports a diff for a wrong intra-function branch offset; unit test with a fall-through vs break pair; existing tests pass; a known MATCH still scores MATCH."
-   },
-   {
     "id": "R224",
     "order": 171,
     "phase": "P2",
@@ -682,6 +666,7 @@
    "R218",
    "R22",
    "R220",
+   "R223",
    "R23",
    "R24",
    "R25",

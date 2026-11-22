@@ -7,7 +7,8 @@ import sys
 import tempfile
 import unittest
 
-from match_normalize import norm, compare_instructions, reconcile_large_relocations
+from match_normalize import (norm, compare_instructions, reconcile_large_relocations, annotate_branches,
+                             s_branch_offsets, objdump_branch_offsets)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -26,6 +27,33 @@ class Normalization(unittest.TestCase):
                     obj[:1] + obj[2:]):
             self.assertEqual(reconcile_large_relocations(asm, bad, target, candidate), target)
         self.assertEqual(reconcile_large_relocations(asm, obj, target, ['lui v0', 'addiu v1,v0,30144']), target)
+
+    def test_intra_function_branch_offsets_are_compared(self):
+        """R223: switch cases 0/2 that fall through (+5) instead of break (+0x24) must not score MATCH."""
+        asm = ['glabel f',
+               '    /* 0 00100000 02006324 */  addiu      $v1, $zero, 0x2',
+               '    /* 4 00100004 24008310 */  beq        $a0, $v1, .L00100098',
+               '    /* 8 00100008 00000000 */  nop',
+               '    /* C 0010000C 0C000010 */  b          ext_fn',
+               '    /* 10 00100010 00000000 */  nop',
+               '    /* 14 00100014 00000000 */  nop',
+               '.L00100098:', '    /* 98 00100098 0800E003 */  jr         $ra']
+        def obj(off):
+            return ('00000000 <f>:\n'
+                    '   0:\taddiu\tv1,zero,2\n'
+                    f'   4:\tbeq\ta0,v1,{off:x} <f+0x{off:x}>\n'
+                    '   8:\tnop\n'
+                    '   c:\tbeq\tzero,zero,0 <ext_fn>\n'
+                    '  10:\tnop\n  14:\tnop\n  98:\tjr\tra\n')
+        self.assertEqual(s_branch_offsets(asm), [None, 37, None, None, None, None, None])
+        self.assertEqual(objdump_branch_offsets(obj(0x98)), [None, 37, None, None, None, None, None])
+        self.assertEqual(objdump_branch_offsets(obj(0x18))[1], 5)
+        a = annotate_branches(['addiu v1,zero,2', 'beq a0,v1', 'nop', 'b ', 'nop', 'nop', 'jr ra'], s_branch_offsets(asm))
+        good = annotate_branches(['addiu v1,zero,2', 'beq a0,v1', 'nop', 'b ', 'nop', 'nop', 'jr ra'], objdump_branch_offsets(obj(0x98)))
+        bad = annotate_branches(['addiu v1,zero,2', 'beq a0,v1', 'nop', 'b ', 'nop', 'nop', 'jr ra'], objdump_branch_offsets(obj(0x18)))
+        self.assertEqual(compare_instructions(a, good, 'tu'), [])
+        self.assertNotEqual(compare_instructions(a, bad, 'tu'), [])
+        self.assertEqual(annotate_branches(['x'], [1, 2]), ['x'])  # misaligned: unchanged
 
     def test_aliases_and_equivalent_encodings(self):
         pairs = [
