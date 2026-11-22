@@ -253,6 +253,12 @@ Against displayed `try/scratch/p75/later_760.rgba` at native frame 57,
 RGB-different pixels are CPU **267,101/286,720**, HAL **269,013/286,720**,
 and CPU/HAL **164,764/286,720**. Mean absolute RGB error is
 `(7.334,6.724,4.542)` for CPU and `(7.221,6.709,4.804)` for HAL.
+For CPU/reference, the maximum-channel RGB delta buckets are 19,619 exact,
+214,932 at 1–8, 33,836 at 9–32, 16,339 at 33–127, and 1,994 at
+128–255 pixels. For CPU/HAL, 121,956 pixels are exact, 159,737 are at
+1–8, 2,802 at 9–32, and 2,225 at 33–127. Thus most reported
+RGB-different pixels have a small per-channel delta; this histogram does
+not identify their pixel-rule cause.
 With the base-0 guest replay compared against the native odd rows, 16,285
 of 143,360 pixels differ by more than 8 RGB levels (20,312 at frame 58).
 Both existing independent 60-flip fixtures have identical frame-57 hashes:
