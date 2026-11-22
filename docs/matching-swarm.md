@@ -93,6 +93,7 @@ integrator gating sets of matches.
 | 2026-11-21 R216 | 11 first-run near misses + 11 from 21–60 | 4 × swarm-matcher | 22 | ≈80 | 4 (2 near miss, 2 band) | 5.18M / 0.25M, 0.09M | 57 → 72% (shared) | 1,289 → 1,285 |
 | 2026-11-21/22 R217 (Hydrogen swarm) | diff 1–110 (TU-grouped, plus R195/R213/R214) | 6 × Hydrogen matchers (1 xhigh, 5 high) + 1 × Hydrogen high integrator | not recorded | — (tucmp + draft_gate) | 65 integrated (8 integrate gates) | — (Antigravity swarm) | 100 → 1% (Hydrogen) | 1,285 → 1,220 |
 | 2026-11-22 R218 | 15 R217 near misses (tucmp 1–8) + 18 from 21–60, TU-grouped | 1 × Opus closer + 6 × swarm-matcher | 33 | ≈120 tucmp attempts | 3 (all band, pls2c ×2 + pls22) | 8.18M / 0.37M, 0.13M (closer 2.67M of the reads) | 6 → 26% | 1,220 → 1,217 |
+| 2026-11-22 R221 | 31 from diff 32–60 (TU-grouped) + 5 R204/R210 no-draft targets | 6 × swarm-matcher | 36 | ≈130 | 11 integrated (+1 tucmp MATCH that ninja rejected) | 14.1M / 0.55M, 0.19M | 29 → 71% | 1,215 → 1,204 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
@@ -123,3 +124,6 @@ rest on delay-slot or branch-likely choices; source rewrites did not move either
 profile during the run: `run` compiles without the TU, so its compile failures are ignored when tucmp compiles, and a
 worker finishes every target before reporting (three workers stopped early before this). Per-target results:
 `try/scratch/swarm_r218/results.txt`.
+
+
+R221 notes: 11 of 36 matched, about 1.3M cache reads per match (R218: 2.9M), with no closer. Whole-TU wins again (`ce` 3/3), and two no-draft targets from R204/R210 matched (`ef_pguard_sp_set` with its s16 parameters reused as results; `draw_work_model_sub` after a TU prep commit moving the `M16` typedef above it). The orchestrator closed one diff 2 itself (`arg0[2] += 1;` gives `lbu` where `arg0[2] = arg0[2] + 1;` gives `lb`), but `nwSetMenu_LobbyTop` then failed ninja: making it C changes the float-constant order in the next function, `tk_dcon_junle_sel` (R225). Three workers stopped early on a `STOP` that ends only one target (a `run` compile result marks it blocked; the per-claim attempt limit); the profile now says so. Patterns: a sized extern (`u8 x[4]`, `[1]`) keeps gp-relative addressing; `u8 *base = (u8 *)wk + off` because `wk + off` scales by sizeof(PLW); drafts cannot use `#define` helpers (tucmp splices only the function). The no-draft worker left three large functions unattempted (entry_move_00340410, oder_sel_sub, Set_rank_name). Per-target results: `try/scratch/swarm_r221/results.txt`.

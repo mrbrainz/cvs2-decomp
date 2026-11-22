@@ -489,23 +489,20 @@
     "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
    },
    {
-    "id": "R221",
-    "order": 168,
+    "id": "R225",
+    "order": 172,
     "phase": "P2",
-    "size": "M",
+    "size": "S",
     "status": "Ready",
-    "depends": [
-     "R218"
-    ],
+    "depends": [],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-swarm.md",
-     ".claude/agents/swarm-matcher.md",
-     "try/scratch/swarm_r218/results.txt"
+     "try/scratch/swarm_r221/results.txt",
+     "src/tk_329BE0.c"
     ],
-    "title": "Swarm run: rest of the 21-60 band, the 61-150 band and R204/R210",
-    "description": "R218 covered the R217 near misses and 18 targets of the 21-60 band. Left: the rest of 21-60 and 61-150 in claim order (`matching.py bands --max-diff 150`), skipping the R220 register and delay-slot targets, plus R204/R210. Effect-shell recipe that matched in R218: typed PLW* locals, V3f/V4f copies for float runs, plain s16 [][2] tables, no s16 temps where the target has no dsll32/dsra32. TU prep candidates seen: body/body_main needs ReplayWork declared before it; pls26/type0C_int may need its table declared s16 [][2] (untested).",
-    "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
+    "title": "nwSetMenu_LobbyTop matches but changes tk_dcon_junle_sel's float-constant order",
+    "description": "R221: try/scratch/swarm_r221/w3/tk_329BE0__nwSetMenu_LobbyTop/o_pluseq.c scores tucmp MATCH (draft_gate PASS), but with it spliced into src/tk_329BE0.c full-ELF check.py differs at 0x229f34-0x229f41: in tk_dcon_junle_sel (already C, next function) the first tk_rank_set(232.0f, 192.0f, USER_RANK) loads 192.0 into f13 before 232.0 into f12, where the target loads 232.0/f12 first. Find which part of the LobbyTop draft (its prototypes/implicit declarations, or its presence as C) changes the later function, and fix it in the draft or with a declaration-only TU prep so both functions are byte-identical. Also worth a tucmp/stage check: score the other C functions of the TU, not only FN.",
+    "done_when": "nwSetMenu_LobbyTop integrated with byte-identical ninja, or the cause recorded with the options tried."
    },
    {
     "id": "R222",
@@ -650,6 +647,7 @@
    "R218",
    "R22",
    "R220",
+   "R221",
    "R223",
    "R224",
    "R23",
