@@ -621,7 +621,65 @@ void gr_move0004(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0005);
+void gr_move0005(PLW *wk);
+void gr_move0005(PLW *wk) {
+    struct vec3 { f32 x, y, z; };
+    s8 temp_a2;
+    u8 temp_a0;
+
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        *(struct vec3 *)((u8 *)wk + 0x54) = *(struct vec3 *)((u8 *)wk + 0x30);
+        /* fallthrough */
+    case 1:
+        if (gr_dead_check((s32) wk) == 0) {
+            temp_a0 = *(u8 *)((u8 *)wk + 0x21);
+            switch (temp_a0) {
+            case 0:
+            case 2:
+                break;
+            case 1:
+                if (gr_panel_num > 3) {
+                    if (gr_data_ix == 0) {
+                        M2C_FIELD(wk, s8 *, 7) = 0;
+                    } else {
+                        goto block_15;
+                    }
+                } else {
+block_15:
+                    M2C_FIELD(wk, s8 *, 7) = 1;
+                }
+                arrow_flash_move(wk, 0);
+                break;
+            case 3:
+                if (gr_panel_num > 3) {
+                    if (gr_data_ix == 2) {
+                        M2C_FIELD(wk, s8 *, 7) = 0;
+                    } else {
+                        goto block_21;
+                    }
+                } else {
+block_21:
+                    M2C_FIELD(wk, s8 *, 7) = 1;
+                }
+                arrow_flash_move(wk, 1);
+                break;
+            }
+            if (gr_panel_num > 3) {
+                M2C_FIELD(wk, s8 *, 2) = 1;
+                return;
+            }
+            M2C_FIELD(wk, s8 *, 2) = 0;
+            return;
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0006);
 
