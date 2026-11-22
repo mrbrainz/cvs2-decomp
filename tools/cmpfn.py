@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Compile one scratch C file and diff it against a splat .s (normalized: relocs, branch
-targets, nop/b/bnez aliases). Usage:
+targets leaving the function, nop/b/bnez aliases; intra-function branch offsets compared, R223). Usage:
   tools/cmpfn.py asm/nonmatchings/<tu>/<fn>.s <dir>/<fn>.c "-c -O3,p" [-v]
 Runs MWCC with stdin=/dev/null (wibo blocks on an inherited tty stdin)."""
 import shlex
-from match_normalize import norm, compare_instructions, reconcile_large_relocations
+from match_normalize import norm, compare_instructions, reconcile_large_relocations, annotate_branches, s_branch_offsets, objdump_branch_offsets
 import re, subprocess, sys
 tgt, src, flags = sys.argv[1], sys.argv[2], sys.argv[3]
 import os, tempfile
@@ -47,6 +47,8 @@ for l in d.splitlines():
     if m:
         ops = re.sub(r"\(([a-z0-9]+)\)", r"(\1)", m.group(2)).split("<")[0].strip()
         b.append(norm(m.group(1), ops))
+a = annotate_branches(a, s_branch_offsets(open(tgt).read().splitlines()))
+b = annotate_branches(b, objdump_branch_offsets(d))
 try:
     dr = subprocess.run(["mipsel-linux-gnu-objdump", "-dr", "-z", "--no-show-raw-insn", "-M", "no-aliases", f"--disassemble={fn}", o], capture_output=True, text=True, check=True).stdout
     diff = compare_instructions(reconcile_large_relocations(open(tgt).read().splitlines(), dr.splitlines(), a, b), b, flags)
