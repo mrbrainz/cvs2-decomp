@@ -508,22 +508,6 @@
     "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM."
    },
    {
-    "id": "R224",
-    "order": 171,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching tools",
-    "read": [
-     "tools/match_permute_db.py",
-     "try/scratch/r220/run_standalone.py"
-    ],
-    "title": "match_permute_db: permute drafts that only compile in TU context",
-    "description": "R220: match_permute_db skipped pshl26_02_mov0 ('draft does not compile on its own') because swarm drafts rely on the TU's typedefs and prototypes. The scratch wrapper try/scratch/r220/run_standalone.py prepends the TU text up to FN's INCLUDE_ASM with function bodies turned into prototypes (including old-style K&R definitions, which decomp-permuter's parser otherwise rewrites into an invalid prototype, so it exits after 'Unable to compile base.c'), and clears a stale perm dir. Fold that into match_permute_db with a test, and make a permuter that exits early report why instead of a silent outputs=0.",
-    "done_when": "match_permute_db run permutes a TU-context-only draft; K&R definition case covered by a test; an early permuter exit is reported in results.jsonl."
-   },
-   {
     "id": "R222",
     "order": 169,
     "phase": "P2",
@@ -667,6 +651,7 @@
    "R22",
    "R220",
    "R223",
+   "R224",
    "R23",
    "R24",
    "R25",
