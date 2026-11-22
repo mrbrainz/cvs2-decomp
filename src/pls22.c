@@ -50,7 +50,7 @@ void pls22_set2(void *arg0, s8 arg1) {
     }
 }
 
-void pls22_move2();
+static void pls22_move2(PLW *wk);
 s32 pls22_cyc_set();
 s32 pls22_cyc_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -525,7 +525,23 @@ void pls22_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_move2);
+extern void (*pls222_jmp_tbl__242[])();
+static void pls22_move2(PLW *wk) {
+    PLW *o = wk->owner;
+
+    wk->disp_flags = o->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)o + 0x60);
+    *(V3f *)&wk->unk_048 = *(V3f *)&o->unk_048;
+    wk->unk_024 = o->unk_024;
+    wk->unk_08B = o->unk_08B - 1;
+    if (wk->unk_001 != o->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    if (special_req_ck() == 0) {
+        pls222_jmp_tbl__242[wk->unk_004](wk);
+    }
+}
 
 void pls22_int2(void *arg0);
 void pls22_int2(void *arg0) {
