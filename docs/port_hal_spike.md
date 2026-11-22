@@ -216,6 +216,22 @@ renderer test, so it was not retained. The remaining 267,954 CPU and 269,397
 HAL RGB-different pixels are still unattributed to specific draw or pixel
 rules; P83 remains in progress.
 
+### Frame-offset check (2026-11-22)
+
+A sweep of the same deterministic 60-frame CPU fixture against the displayed
+flip-760 reference found a lower whole-image mean absolute RGB error at native
+frame 55 (5.570) than at the previously compared frame 58 (6.656). The
+RGB-different counts are 265,471 and 267,954 respectively. This does not
+establish frame 55 as the same guest state. A scratch-only triangle trace at
+frame 55, compared with the captured base-0 draws by nearest material/texture
+centroid, makes the 568 stone material-16/TEXR-2 draws align *worse*: 187
+native centroids lie within 2 field pixels at frame 55, versus 475 at frame
+58. Their median offset changes from (+0.76,+0.12) to (-1.12,-0.06) field
+pixels. The 63 material-3/TEXR-6 logo draws stay within 2 pixels in both
+frames. Thus whole-image error alone is not a reliable alignment criterion
+for the moving title; the measured frame-58 GS comparison is retained. The
+trace and comparison script are ignored scratch under `try/scratch/p83/`.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
