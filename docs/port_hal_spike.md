@@ -229,8 +229,56 @@ native centroids lie within 2 field pixels at frame 55, versus 475 at frame
 58. Their median offset changes from (+0.76,+0.12) to (-1.12,-0.06) field
 pixels. The 63 material-3/TEXR-6 logo draws stay within 2 pixels in both
 frames. Thus whole-image error alone is not a reliable alignment criterion
-for the moving title; the measured frame-58 GS comparison is retained. The
-trace and comparison script are ignored scratch under `try/scratch/p83/`.
+for the moving title. This provisional frame-58 conclusion was superseded by
+the frame-57 draw-state check below. The trace and comparison script are
+ignored scratch under `try/scratch/p83/`.
+
+### Frame-57 same-state correction
+
+A scratch-only frame-57 native trace resolves the offset. All 568 native
+material-16 stone centroids are within 2 field pixels of guest TEXR-2
+centroids, versus 475 at native frame 58 and 187 at frame 55. The first stone
+triangle's native vertices, halving Y for the 224-line guest field, are
+`(72.661,95.815), (92.058,89.308), (71.859,79.751)`; guest draw 53
+has `(72.625,95.813), (92.000,89.250), (71.813,79.750)`.
+Fade-sensitive colors also match: native materials 0, 1 and 2 at frame 57
+emit respectively `(127,91,44,127)`, `(128,128,128,8)`, and
+`(21,21,21,128)`, identical to their guest texture groups. Frame 58
+instead emits blue 42, alpha 6, and RGB 23 for those groups. The 63
+material-3 logo draws are geometrically stable at both frames, explaining
+why they did not distinguish the offset. Frame 57 is the supported
+same-state native frame for captured guest flip 760.
+
+Against displayed `try/scratch/p75/later_760.rgba` at native frame 57,
+RGB-different pixels are CPU **267,101/286,720**, HAL **269,013/286,720**,
+and CPU/HAL **164,764/286,720**. Mean absolute RGB error is
+`(7.334,6.724,4.542)` for CPU and `(7.221,6.709,4.804)` for HAL.
+With the base-0 guest replay compared against the native odd rows, 16,285
+of 143,360 pixels differ by more than 8 RGB levels (20,312 at frame 58).
+Both existing independent 60-flip fixtures have identical frame-57 hashes:
+CPU `d527f22d555a70bfe120f5a1b5e128d6d02627a512d76be7a1f62b487f805666`,
+HAL `940a25a4522882c32f454e00810b4c752eb74d3c57d231f72ecee7d33483747c`.
+
+Material 0 remains a specific draw-stream boundary. Its 49 native
+triangles versus 51 guest TEXR-1 triangles have no projected vertices within
+5 field pixels by nearest-vertex matching at frame 57, despite identical
+sampled vertex color. Omitting native material 0 in a scratch-only run
+changes 65,947 odd-field pixels; 2,975 of the 16,285 replay/native
+differences above 8 fall in that changed set. Omitting material 16 changes
+49,536 odd-field pixels and overlaps 3,753 such differences. These
+influence masks overlap other draws and do not assign the remaining pixels
+to a unique material or GS rule. The scratch variants and per-frame images
+remain ignored; no renderer source or disc-derived asset changed.
+
+The guest material-0 TEXR-1 ST/Q input has U/Q at 0.109375 and 1.109375
+where the native PMD vertices use 0 and 1; its V/Q endpoints agree at 0
+and 1. The extra guest vertices have interpolated UVs and accompany the
+51-versus-49 triangle difference. A scratch-only native U shift of
+28/256 changed 12,962 full-frame pixels but did not improve alignment:
+odd-field replay differences above 8 moved 16,285 → 16,286, and the
+full-frame RGB-different count moved 267,101 → 267,198. The shift was
+therefore not retained. The sampled texture, clipping, and projected
+geometry interactions remain unresolved for this material.
 
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
