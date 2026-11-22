@@ -374,6 +374,21 @@ static void test_tests(void) {
     flReleaseTextureHandle(h);
 }
 
+/* GS raster drawTriangle truncates interpolated Gouraud channels before texture/blend. */
+static void test_triangle_gouraud_truncation(void) {
+    PortVtx v[3] = {0};
+    PortGsCtx ctx = {0x44, 0};
+    flClear(0, 0);
+    v[0].x = 0; v[0].y = 0;
+    v[1].x = 16; v[1].y = 0;
+    v[2].x = 0; v[2].y = 16;
+    for (int i = 0; i < 3; i++) { v[i].q = 1; v[i].c[3] = 0x80; }
+    v[1].c[0] = 8;
+    port_draw_triangle_x(v, NULL, NULL, &ctx);
+    /* At pixel (1,1), vertex 1 weighs 1.5/16: red = 0.75, so GS writes 0. */
+    CHECK(px(1, 1) == 0x80000000u);
+}
+
 
 int main(void) {
     test_swizzle();
@@ -383,6 +398,7 @@ int main(void) {
     test_frame();
     test_draw();
     test_tests();
+    test_triangle_gouraud_truncation();
     if (fails) { fprintf(stderr, "test_host_gfx: %d failures\n", fails); return 1; }
     puts("test_host_gfx: OK");
     return 0;

@@ -353,7 +353,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
                         (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? 1.f : 0.f,
-                        st->rules ? 0.01f : 0.5f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f } };
+                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f } };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
     }

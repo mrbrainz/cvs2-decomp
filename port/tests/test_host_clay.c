@@ -247,7 +247,8 @@ static void test_draw(void) {
     c = port_clay(h2);
     CHECK(c && c->shader == 14 && c->nmat == 2 && c->mat[0] == 2 && c->mat[1] == 5 && c->nmatchg == 2);
     flClear(0, 0); flExecuteClay(h2);
-    CHECK((px(110, 90) & 0xFFFFFF) == 0xFFFFFF && (px(190, 10) & 0xFFFFFF) == 0xFF00);
+    /* GS truncates interpolated vertex colour, leaving this green sample at 0xFE. */
+    CHECK((px(110, 90) & 0xFFFFFF) == 0xFFFFFF && (px(190, 10) & 0xFFFFFF) == 0xFE00);
     flReleaseClayHandle(h2);
     flSetRenderState(0x15, 0);
     /* textured (kind 0x35): material +0x44 texture, st from the vertices, vertex colour 0xFF -> 0x7F (~1.0) */
