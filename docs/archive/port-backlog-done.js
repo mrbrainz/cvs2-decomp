@@ -751,6 +751,28 @@
   "note": "2026-11-21: Exported and applied the reached AMO vertex colors, matched 568 guest stone triangle color multisets and 125 logo draws, retained guest-emitted offscreen triangles for raster scissoring, and selected the GS-observed linear model sampler. Two 60-flip fixtures and internal replays passed identically. Aligned flip-760 RGB diff: 271,015/286,720 overall, 66,456/71,680 lower. See docs/title-color-p82.md."
  },
  {
+  "id": "P80",
+  "order": 10.9,
+  "phase": "Q5",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P75"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/port_hal_spike.md P74",
+   "port/shims/host_gpu_front.c",
+   "port/shims/host_draw.c",
+   "port/recomp/README.md P75"
+  ],
+  "title": "Resolve title CPU and HAL alpha parity",
+  "description": "Investigate the title's high-alpha texels and CPU-versus-HAL blend differences against controlled GS reference pixels, then correct the confirmed renderer boundary.",
+  "done_when": "Controlled 0x80-0xFF source and target alpha cases identify which renderer matches the GS reference; the confirmed mismatch is fixed or recorded as an explicit unsupported mode, and the title CPU/HAL diff is remeasured.",
+  "origin": "2026-11-21 P74/P75 title frame comparison",
+  "note": "2026-11-22, d525e495/8f89237a: Controlled GS integer-equation reference with As and Ad each at 0x80/0xC0/0xFF: CPU equation matches; SDL3 HAL RGBA8 UNORM alpha/128 saturates above 0x80, so high-alpha source/target GS blends are explicitly unsupported. 18-draw replay: 12 high-factor cases, 3072 interior RGB pixels >8 off; all 0x80-factor cases matched RGB. Two deterministic 60-flip P70 title fixtures matched each other; frame 58 CPU/HAL RGB diff 158460/286720, aligned flip-760 reference vs CPU 271015, vs HAL 270822. make -C port test, gputest, halreplay passed. Details docs/port_hal_spike.md."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",

@@ -75,27 +75,6 @@
     "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
    },
    {
-    "id": "P80",
-    "order": 10.9,
-    "phase": "Q5",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P75"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/port_hal_spike.md P74",
-     "port/shims/host_gpu_front.c",
-     "port/shims/host_draw.c",
-     "port/recomp/README.md P75"
-    ],
-    "title": "Resolve title CPU and HAL alpha parity",
-    "description": "Investigate the title's high-alpha texels and CPU-versus-HAL blend differences against controlled GS reference pixels, then correct the confirmed renderer boundary.",
-    "done_when": "Controlled 0x80-0xFF source and target alpha cases identify which renderer matches the GS reference; the confirmed mismatch is fixed or recorded as an explicit unsupported mode, and the title CPU/HAL diff is remeasured.",
-    "origin": "2026-11-21 P74/P75 title frame comparison"
-   },
-   {
     "id": "P83",
     "order": 10.95,
     "phase": "Q5",
@@ -588,6 +567,7 @@
    "P77",
    "P78",
    "P79",
+   "P80",
    "P81",
    "P82"
   ]
