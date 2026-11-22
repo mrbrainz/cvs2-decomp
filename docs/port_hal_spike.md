@@ -76,6 +76,52 @@ reference favours either result is UNVERIFIED; P75 compares the same-state
 recomp output. The title fixture's camera projection and PMD material pairing
 are also UNVERIFIED (P73).
 
+## P80 high-alpha boundary (2026-11-22)
+
+The SDL3 HAL does **not support source or target alpha above `0x80` when that
+alpha participates in a GS blend**. The CPU raster's `put()` uses the same
+integer GS equation as `gs_raster.cpp`: `((A-B)*C >> 7)+D`, with the full 8-bit
+`As` or `Ad`, then writes `As` to frame alpha. The HAL shader outputs
+`min(As/128, 1)` to an RGBA8 UNORM target so fixed-function `SRC_ALPHA` and
+`DST_ALPHA` implement the GS scale through `0x80`. Both factors saturate at
+`0x80`; readback therefore cannot recover alpha above `0x80`. A correct HAL
+high-alpha path needs a separate full-range alpha target and blend calculation,
+or an equivalent integer pixel pipeline. Merely changing readback would leave
+the RGB blend wrong.
+
+Controlled 18-draw, 640x448 replay used a base colour `(40,80,120)` and source
+`(180,40,20)`, each with `As,Ad` in `{0x80,0xC0,0xFF}`. Nine draws used
+`ALPHA=0x44` (`C=As`); nine used `0x54` (`C=Ad`). The POST reference was
+calculated by the exact integer expression in `gs_raster.cpp:627-647` and
+`host_draw.c:put`; this was a controlled equation reference, not a guest GS
+capture. With `0x80` as the selected factor, HAL and reference RGB both read
+`(180,40,20)`. With `0xC0`, reference RGB was `(250,20,0)` and HAL stayed
+`(180,40,20)`; with `0xFF`, reference was `(255,0,0)` and HAL again stayed
+`(180,40,20)`. All 3,072 changed interior pixels (12 high-factor cases times
+256 pixels) differed by more than 8. The 6 `0x80`-factor cases matched RGB,
+including cases where the *other* alpha was above `0x80`. This identifies the
+CPU equation as the matching renderer for these controlled cases. The PNG
+export forces display alpha opaque, so the comparison used RGB; the HAL's
+`end_frame` conversion independently documents its alpha cap. The one-off
+capture generator and PNG sample reader are under ignored `try/scratch/p80/`.
+
+The current title entry after P82 was remeasured with independent `title_a` and
+`title_b` 60-flip CPU/HAL fixtures. Both runs gave CPU frame-58 SHA-256
+`829126d3e14e929b177c3577a99481d5dd6c5da4008a9581799530946b775870`
+and HAL `1b7e29e7f3ae028772ee059ddfe6b0da6e927d874f25c1da5c9a0e2b2e7af74b`.
+Frame 58 CPU/HAL differs in RGB at 158,460/286,720 pixels (4,445 more differ
+only in alpha); frames 00-02 match in the fixture's comparison, and frame 03
+first differs at 34,072 RGB pixels. Against the same-state recomp
+`try/scratch/p75/later_760.rgba`, native CPU differs at 271,015 RGB pixels and
+native HAL at 270,822. The smaller HAL count is not evidence of better pixel
+rules: the native scene still has composition and GS raster gaps (P83), and
+individual title pixels were not attributed to this high-alpha mode. P74's
+earlier counts describe the older pre-P82 renderer and fixture.
+
+Verification: `make -C port halreplay`, `make -C port test`, `make -C port
+gputest`, two `titlegputest` invocations. Both 60-flip outputs and the
+controlled capture remain ignored; no disc-derived asset was changed.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
