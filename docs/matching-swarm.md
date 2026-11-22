@@ -23,8 +23,8 @@ the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost 
 3. Usage (`get_usage`): stay under the CONTEXT.md stop marks; one 6-worker run of 31 targets took ≤23 points of a Pro
    5-hour window (other sessions were also running).
 4. The user approved the scope: band, number of workers, model, attempts per target.
-5. A new or changed agent profile loads only in a session started after the file changed (headless
-   `claude -p --agent swarm-matcher --strict-mcp-config --disable-slash-commands` works at once).
+5. A changed agent profile reaches workers spawned after the change, also in the same session (2026-11-22: a
+   zero-tool spawn quoted the new rule); workers already running keep the old text, so send them the change.
 
 ## Orchestrator steps
 
@@ -72,6 +72,7 @@ the swarm worker profile is `.claude/agents/swarm-matcher.md`. Results and cost 
 | This swarm, first run (6 × Sonnet `swarm-matcher`, diff ≤20 band) | 31 | 10 integrated (+1 staged, blocked by a TU caller) | 32% | 8.73M workers + orchestrator (not separable) | ≈0.9M (workers) | 100 scored runs, ≈6 min of runs; R212's permuter drafts as the starting point |
 | This swarm, R216 (4 workers, first-run near misses + 21–60) | 22 | 4 | 18% | 5.52M workers | ≈1.4M (workers) | Cost per match rises as the easy targets go, as expected; still well under the supervisor path |
 | Gemini 4 Hydrogen swarm, R217 (5 matchers + xhigh closer + integrator, diff 1–110) | not recorded | 65 integrated | — | not recorded | — | Used a whole Hydrogen 5-hour window (separate quota); TU prep commits in the run; tucmp + draft_gate as the worker loop |
+| This swarm, R218 (Opus closer + 6 Sonnet, R217 near misses + 21–60) | 33 | 3 | 9% | 8.68M workers | ≈2.9M (workers) | No near miss closed; the leftovers share register-choice and delay-slot causes (R220) |
 | Supervisor visits (`match_supervisor.py`, Claude, since 2026-11-18) | 260 | 8 | 3% | 27.8M | ≈3.5M | Bash-less MCP workers, mixed bands, recorded in `attempts` (kind=visit) |
 | Gemini/Antigravity swarm (2026-11-16/17, 7 matchers + integrator) | — | ≈318 | — | not recorded | — | Easier queue (1,638 left, many low-diff targets); yield over two days |
 
@@ -91,6 +92,7 @@ integrator gating sets of matches.
 | 2026-11-21 first run (no ticket) | ≤20 | 6 × swarm-matcher | 31 | 100 | 10 | 8.25M / 0.37M, 0.11M | 29 → 52% (shared) | 1,299 → 1,289 |
 | 2026-11-21 R216 | 11 first-run near misses + 11 from 21–60 | 4 × swarm-matcher | 22 | ≈80 | 4 (2 near miss, 2 band) | 5.18M / 0.25M, 0.09M | 57 → 72% (shared) | 1,289 → 1,285 |
 | 2026-11-21/22 R217 (Hydrogen swarm) | diff 1–110 (TU-grouped, plus R195/R213/R214) | 6 × Hydrogen matchers (1 xhigh, 5 high) + 1 × Hydrogen high integrator | not recorded | — (tucmp + draft_gate) | 65 integrated (8 integrate gates) | — (Antigravity swarm) | 100 → 1% (Hydrogen) | 1,285 → 1,220 |
+| 2026-11-22 R218 | 15 R217 near misses (tucmp 1–8) + 18 from 21–60, TU-grouped | 1 × Opus closer + 6 × swarm-matcher | 33 | ≈120 tucmp attempts | 3 (all band, pls2c ×2 + pls22) | 8.18M / 0.37M, 0.13M (closer 2.67M of the reads) | 6 → 26% | 1,220 → 1,217 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
@@ -112,3 +114,12 @@ temps/casts for `lbu`+`andi 255` (`pl_range_ck`) and constant-prop suppression (
 builtin expansion (`MMSG`); `*(struct vec3 *)` 3-float copy (`pl_init`); and forward-declaring `static` TU callees
 for IPA (`read07`). Follow-up near-misses and `match_normalize.py` `R_MIPS_LO16` fix (`is_356080/init_univmem`) are
 tracked in `R218` and `R219`.
+
+R218 notes: the first run with the tucmp profile. All three matches came from one worker on effect shells (typed
+`PLW *` locals, V3f/V4f copies, plain `s16 [][2]` tables, no s16 temps where the target has no dsll32/dsra32). None of
+the 15 R217 near misses closed, including the four diff 1–2 targets given to the Opus closer (2.67M cache reads, a third
+of the run): 13 targets end on the same register choice (the target puts a temp in a2 where MWCC gives us a0/a1) and the
+rest on delay-slot or branch-likely choices; source rewrites did not move either. Worker behaviour fixed in the
+profile during the run: `run` compiles without the TU, so its compile failures are ignored when tucmp compiles, and a
+worker finishes every target before reporting (three workers stopped early before this). Per-target results:
+`try/scratch/swarm_r218/results.txt`.
