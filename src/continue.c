@@ -224,6 +224,9 @@ void cont_set_0003(void *arg0) {
 extern f32 continue_ang[];
 extern f32 continue_pos[];
 static void cont_num_move();
+s32 cont_fade_move();
+static void cont_set_0002_sub(void *);
+static void continue_set01(void *);
 static void cont_num_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
