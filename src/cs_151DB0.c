@@ -220,7 +220,132 @@ void cs_main_menu03(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu31);
+static s8 mode_pad_enable_sub(void);
+static s8 cs_menu_in_check(void);
+s32 joy_cancel_ck();
+typedef struct { f32 x, y, z; } WinV3;
+typedef struct { f32 x, y; } WinV2;
+M2C_UNK spr_window_set(WinV3 *, WinV2);
+void cs_main_menu31(void);
+void cs_main_menu31(void) {
+    s32 moved;
+    u16 sw;
+    s8 in;
+    WinV3 pos;
+    WinV2 size;
+
+    Rnd();
+    dc00_mes_disp();
+    if (mode_pad_enable_sub()) {
+        Sys->unk_000[1] = 3;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0x1E;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        return;
+    }
+    moved = 0;
+    Sys->unk_000[4] = 0;
+    sw = (s16)Psw[0xC] | ((s16)Psw[0x2] | ((s16)Psw[0x8] | (s16)Psw[0x12]));
+    if (M2C_FIELD(Sys, s16 *, 0xE) == 0) {
+        M2C_FIELD(Sys, s16 *, 0x10) = 1;
+        if (joy_cancel_ck() != 0) {
+            Sys->unk_000[1] = 3;
+            switch (Sys->unk_03B[0xB]) {
+            case 5:
+            case 6:
+            case 4:
+                M2C_FIELD(Sys, s16 *, 0xE) = 0;
+                break;
+            default:
+                M2C_FIELD(Sys, s16 *, 0xE) = 0x1E;
+                break;
+            }
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            CpSnd_cm_sd_Req(0x93, 8);
+            return;
+        }
+        switch (Sys->unk_03B[0xB]) {
+        case 0:
+        case 2:
+            if (sw & 3) {
+                M2C_FIELD(Sys, s16 *, 0xE) = 8;
+                CpSnd_cm_sd_Req(0x90, 8);
+                if (sw & 1) {
+                    Sys->unk_03B[0x13]--;
+                }
+                if (sw & 2) {
+                    Sys->unk_03B[0x13]++;
+                }
+                moved = 1;
+                Sys->unk_03B[0x13] = (Sys->unk_03B[0x13] + 3) % 3;
+            }
+            break;
+        case 1:
+            if (sw & 3) {
+                M2C_FIELD(Sys, s16 *, 0xE) = 8;
+                CpSnd_cm_sd_Req(0x90, 8);
+                if (sw & 1) {
+                    Sys->unk_03B[0x13]--;
+                }
+                if (sw & 2) {
+                    Sys->unk_03B[0x13]++;
+                }
+                moved = 1;
+                Sys->unk_03B[0x13] &= 1;
+            }
+            break;
+        case 5:
+            if (sw & 0xC) {
+                M2C_FIELD(Sys, s16 *, 0xE) = 8;
+                CpSnd_cm_sd_Req(0x90, 8);
+                if (sw & 4) {
+                    M2C_FIELD(Sys, s16 *, 0x12)--;
+                }
+                if (sw & 8) {
+                    M2C_FIELD(Sys, s16 *, 0x12)++;
+                }
+                moved = 1;
+                M2C_FIELD(Sys, s16 *, 0x12) &= 1;
+            }
+            break;
+        }
+        if (moved == 0) {
+            in = cs_menu_in_check();
+            if (in != 0) {
+                if (Sys->unk_03B[0xB] == 5) {
+                    Sys->unk_000[0x2D] = 1;
+                    CpSnd_cm_sd_Req(0x92, 8);
+                    if (M2C_FIELD(Sys, s16 *, 0x12) != 0) {
+                        Sys->unk_000[1] = 6;
+                        M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+                    } else {
+                        Sys->unk_000[1] = 8;
+                        M2C_FIELD(Sys, s16 *, 8) = 0x1F;
+                        screen_fade_set(-1, 0x1E, 1);
+                    }
+                } else {
+                    CpSnd_cm_sd_Req(0x92, 8);
+                    Sys->unk_000[1] = 6;
+                    M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+                    Sys->unk_000[0x2D] = in;
+                }
+            }
+        }
+    } else {
+        M2C_FIELD(Sys, s16 *, 0xE)--;
+    }
+    switch (Sys->unk_03B[0xB]) {
+    case 5:
+    case 6:
+    case 4:
+        pos.x = 95.0f;
+        pos.y = 105.0f;
+        pos.z = 9.7f;
+        size.x = 315.0f;
+        size.y = 210.0f;
+        spr_window_set(&pos, size);
+        break;
+    }
+}
 
 void cs_main_menu04();
 void cs_main_menu04(void) {
@@ -452,7 +577,6 @@ found:
 
 extern s8 CS_PadInfo[];
 extern s8 cursor;
-static s8 mode_pad_enable_sub(void);
 static s8 mode_pad_enable_sub(void) {
     if (Sys->unk_03B[0xB] == 2) {
         if (CS_PadInfo[0] == 0 || CS_PadInfo[4] == 0) {
@@ -468,7 +592,6 @@ static s8 mode_pad_enable_sub(void) {
 s32 joy_ok_ck_each(s32 arg0);
 s32 joy_ok_ck_each(s32 arg0);
 extern u16 Psw[];
-static s8 cs_menu_in_check(void);
 static s8 cs_menu_in_check(void) {
     s8 var_s0 = 0;
 
@@ -572,7 +695,6 @@ s32 joy_cancel_ck_each(s8 arg0) {
 }
 
 s32 joy_cancel_ck_each(s8 arg0);
-s32 joy_cancel_ck();
 s32 joy_cancel_ck(void) {
     if (joy_cancel_ck_each(0) == 0) {
         if (joy_cancel_ck_each(1) == 0) {
@@ -795,9 +917,128 @@ void cs_menu_003(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_004);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_005);
+void dm09_dist_calc();
+void dm09_sp_calc_ss();
+void dm09_sp_calc_as();
+void dm09_pos_add();
+void Push_work();
+void cs_menu_005(PLW *wk);
+void cs_menu_005(PLW *wk);
+void cs_menu_005(PLW *wk) {
+    f32 d0[4];
+    f32 d1[4];
+    s8 step;
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_006);
+    step = wk->unk_004;
+    switch (step) {
+    case 0:
+        wk->unk_004++;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 0x20;
+        wk->alpha = 1.0f;
+        *(V3f *)(&wk->unk_070) = *(V3f *)((u8 *)wk + 0x30);
+        wk->unk_070 = 0.0f;
+        wk->timer = 30;
+        dm09_dist_calc(d0, &wk->unk_030, &wk->unk_070);
+        dm09_sp_calc_ss(d0, &wk->unk_054, (u8 *)wk + 0x70, wk->timer);
+        if (M2C_FIELD(Sys, s8 *, 0x4E) != M2C_FIELD(wk, u8 *, 0x21)) {
+            wk->scale_x = 0.5f;
+            wk->alpha = 1.0f;
+        }
+        /* fallthrough */
+    case 1:
+        wk->timer--;
+        if (wk->timer < 0) {
+            wk->unk_004++;
+            wk->timer = 30;
+            wk->unk_070 = 1.0f / wk->timer;
+            break;
+        }
+        dm09_pos_add(&wk->unk_030, &wk->unk_054, &wk->unk_070);
+        break;
+    case 2:
+        if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+            wk->unk_004 = step + 1;
+            *(V3f *)(&wk->unk_070) = *(V3f *)((u8 *)wk + 0x30);
+            wk->unk_070 = 150.0f;
+            wk->timer = 30;
+            dm09_dist_calc(d1, &wk->unk_030, &wk->unk_070);
+            dm09_sp_calc_as(d1, &wk->unk_054, (u8 *)wk + 0x70, wk->timer);
+            break;
+        }
+        if (M2C_FIELD(Sys, s8 *, 0x4E) == M2C_FIELD(wk, u8 *, 0x21)) {
+            if (wk->unk_005 == 0) {
+                wk->unk_005++;
+                wk->scale_x = 1.0f;
+                wk->alpha = 1.0f;
+                wk->timer = 30;
+                wk->unk_070 = -1.0f / wk->timer;
+            }
+            wk->timer--;
+            if (wk->timer <= 0) {
+                wk->timer = 30;
+                wk->unk_070 = -wk->unk_070;
+                break;
+            }
+            wk->alpha = wk->alpha + wk->unk_070;
+            break;
+        }
+        wk->unk_005 = 0;
+        wk->scale_x = 0.5f;
+        wk->alpha = 1.0f;
+        break;
+    case 3:
+        wk->timer--;
+        if (wk->timer < 0) {
+            wk->unk_004++;
+            wk->unk_002 = 0;
+            break;
+        }
+        dm09_pos_add(&wk->unk_030, &wk->unk_054, &wk->unk_070);
+        break;
+    case 4:
+        wk->unk_004 = step + 1;
+        break;
+    case 5:
+        Push_work(wk);
+        break;
+    }
+}
+
+void cs_menu_006(PLW *wk);
+void cs_menu_006(PLW *wk);
+void cs_menu_006(PLW *wk) {
+    s8 temp_a2;
+    PLW *temp_a3;
+
+    temp_a2 = wk->unk_004;
+    temp_a3 = wk->owner;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        M2C_FIELD(wk, s32 *, 0x28) |= 0x400;
+        /* fallthrough */
+    case 1:
+        if (temp_a3->unk_004 >= 4) {
+            wk->unk_004++;
+            M2C_FIELD(wk, s8 *, 2) = 0;
+            break;
+        }
+        M2C_FIELD(wk, f32 *, 0x30) = M2C_FIELD(temp_a3, f32 *, 0x30);
+        if (M2C_FIELD(Sys, s8 *, 0x4E) == M2C_FIELD(wk, u8 *, 0x21)) {
+            *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+            break;
+        }
+        M2C_FIELD(wk, s32 *, 0x6C) = 0x3F19999A;
+        M2C_FIELD(wk, s32 *, 0x68) = 0x3F19999A;
+        M2C_FIELD(wk, s32 *, 0x64) = 0x3F19999A;
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_007);
 
