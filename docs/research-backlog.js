@@ -41,23 +41,6 @@
   ],
   "activities": [
    {
-    "id": "D06",
-    "order": 6,
-    "phase": "T2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "D05"
-    ],
-    "row": "RE / Mechanics docs",
-    "read": [
-     "docs/mechanics.md latest session section"
-    ],
-    "title": "Full animation/effect lifetime",
-    "description": "From move start to recovery: anim records, effect spawns, hitstop, W+0x1A4 freeze, until the neutral state.",
-    "done_when": "Timeline per frame with field writes and addresses."
-   },
-   {
     "id": "D07",
     "order": 7,
     "phase": "T2",
@@ -125,6 +108,7 @@
    "D03",
    "D04",
    "D05",
+   "D06",
    "D11"
   ]
  },
