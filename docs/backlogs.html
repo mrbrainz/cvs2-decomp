@@ -347,7 +347,8 @@ board.addEventListener("drop", async e => {
 if (location.pathname.startsWith("/backlog/")) document.getElementById("dashboard-link").hidden = false;
 
 // Enable editing only when the dashboard server answers (it also gives each file's base hash).
-if (location.protocol.startsWith("http")) fetch("/api/backlog").then(r => r.ok ? r.json() : null).then(h => {
+// Any served origin: http(s) for the Python server, cvs2: for the macOS app; file:// stays read-only.
+if (location.protocol !== "file:") fetch("/api/backlog").then(r => r.ok ? r.json() : null).then(h => {
   if (!h) return;
   Object.assign(hashes, h);
   editable = true;
