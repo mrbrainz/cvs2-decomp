@@ -339,9 +339,75 @@ void st05_0A_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_0B_move);
-
 s64 stg_mdlmove_calc(void *, s32, s16, s32);
+extern u8 st05_s00B_chr[8];
+void st05_0B_move(PLW *wk);
+void st05_0B_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    f32 v;
+    s16 value;
+    switch (step) {
+    case 0:
+        wk->unk_004 = step + 1;
+        wk->unk_002 = 1;
+        wk->timer = 0x14;
+        v = M2C_FIELD(wk, f32 *, 0x54);
+        M2C_FIELD(wk, f32 *, 0x54) = (v - wk->unk_030) / (f32)wk->timer;
+        v = M2C_FIELD(wk, f32 *, 0x58);
+        M2C_FIELD(wk, f32 *, 0x58) = (v - wk->unk_034) / (f32)wk->timer;
+        v = M2C_FIELD(wk, f32 *, 0x5C);
+        M2C_FIELD(wk, f32 *, 0x5C) = (v - wk->unk_038) / (f32)wk->timer;
+        CpSnd_sw_vo_Req(wk, 0xB);
+        break;
+    case 1:
+        wk->timer--;
+        if (wk->timer < 0) {
+            wk->unk_004++;
+            wk->timer2 = 0;
+            break;
+        }
+        v = wk->unk_030;
+        wk->unk_030 = v + M2C_FIELD(wk, f32 *, 0x54);
+        v = wk->unk_034;
+        wk->unk_034 = v + M2C_FIELD(wk, f32 *, 0x58);
+        v = wk->unk_038;
+        wk->unk_038 = v + M2C_FIELD(wk, f32 *, 0x5C);
+        break;
+    case 2:
+        if (wk->timer2 != 0) {
+            wk->unk_004 = step + 1;
+            wk->timer = 0;
+            if ((u8)wk->unk_021 == 1) {
+                CpSnd_sw_vo_Req(wk, 0xD);
+            }
+        }
+        break;
+    case 3:
+        if (wk->unk_022 != 0) {
+            PLW *o = wk->owner;
+            if (o->unk_004 >= 4) {
+                wk->unk_004 = step + 1;
+                break;
+            }
+            value = (u8)o->unk_08F;
+            wk->unk_088 = value + (s16)wk->vel_x;
+            wk->unk_02C = model_work;
+        } else {
+            if ((s16)++wk->timer >= 0x18) {
+                wk->unk_004 += 1;
+                break;
+            }
+            value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x18, wk->timer, 3);
+            wk->unk_08F = value;
+            wk->unk_088 = value + (s16)wk->vel_x;
+            wk->unk_02C = model_work;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
 extern u8 st05_s00B_chr[8];
 void st05_0C_move(PLW *wk);
 void st05_0C_move(PLW *wk) {
