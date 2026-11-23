@@ -2027,9 +2027,41 @@ void pl2f_sp63(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp64);
-
 static void pl2f_lever_sub(s32 arg0, s32 arg1);
+static void sp6_jatck_sub();
+static s32 pl2f_jlv_k1_ck();
+void pl2f_sp64(PLW *wk);
+void pl2f_sp64(PLW *wk) {
+    s8 *flag = (s8 *)&wk->unk_3C0[0] + 0x1D;
+    if (wk->unk_3D7[6] == 0) {
+        sp6_shot_ck(wk);
+    }
+    pl_rate_add(wk);
+    pl2f_lever_sub((s32) wk, 3);
+    if ((cmd_KKK_check(wk) == 1) && (wk->unk_157 != 0) && (wk->vel_y < 0) && (((wk->ground_y + 0x20) & 0xFFFF) >= (s32) (u16) wk->pos_y)) {
+        wk->unk_022 = (wk->lever & 4) == 0 ? -1 : 1;
+        pl_special_set(wk);
+        wk->unk_200 = 0xC;
+        wk->dir = (s8) wk->opp_dir;
+        wk->unk_1AF = 0;
+        return;
+    }
+    if (*flag != 0) {
+        wk->step += 1;
+        if (pl2f_jlv_k1_ck(wk) != 0) {
+            pl2f_jlv_k1_set(wk);
+            return;
+        }
+        sp6_jatck_sub(wk);
+        return;
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        pl2f_sp6_land(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
+
 
 void pl2f_sp65(s32 arg0) {
     pl_rate_add((PLW *) arg0);
@@ -2076,7 +2108,6 @@ static void pl2f_lever_sub(s32 arg0, s32 arg1) {
     }
 }
 
-static void sp6_jatck_sub();
 static void sp6_jatck_sub(PLW *wk) {
     if ((u8) wk->unk_1F9 == 0) {
         pl_char_set(wk, 3, wk->unk_142 + 0x18);
@@ -2880,7 +2911,6 @@ block_18:
     M2C_FIELD(arg1, s8 *, 1) = 0;
 }
 
-static s32 pl2f_jlv_k1_ck();
 static s32 pl2f_jlv_k1_ck(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0x1F9) != 0) {
         if ((M2C_FIELD(arg0, u8 *, 0x142) == 1) && (M2C_FIELD(arg0, u16 *, 0x206) & 2)) {
