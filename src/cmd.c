@@ -1507,7 +1507,7 @@ s32 schg_ck_move(void *arg0, void *arg1, u16 *arg2) {
 }
 
 
-s32 schg_check_ok();
+s32 schg_check_ok(void *arg0, CmdWork *arg1);
 s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2);
 s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2) {
     u16 temp_v1;
@@ -1515,7 +1515,7 @@ s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2) {
 
     temp_v1 = *arg2;
     if (temp_v1 != (temp_v1 & (M2C_FIELD(arg0, u16 *, 0x500) & 0x770))) {
-        return schg_check_ok();
+        return schg_check_ok(arg0, arg1);
     }
     val = arg1->unk6;
     if (val != 0x8000) {
