@@ -51,7 +51,46 @@ void AR_free_palette_all(void) {
     PalWorkPtr = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_memory);
+s32 AR_load_texture_from_memory(void *arg0);
+s32 AR_load_texture_memory(s32 arg0, void *arg1);
+s32 AR_load_texture_memory(s32 arg0, void *arg1) {
+    s8 *var_s0;
+    s32 idx;
+    s32 r;
+    s32 *tex;
+    PalWorkEntry *pal;
+
+    var_s0 = (s8 *)TexCtrlWork + arg0;
+    while (M2C_FIELD(arg1, s16 *, 0) > 0) {
+        if (*var_s0 != -1) {
+            return -1;
+        }
+        if (TexWorkPtr == 0x80) {
+            return -1;
+        }
+        r = AR_load_texture_from_memory(arg1);
+        idx = TexWorkPtr;
+        tex = &TexWork[idx];
+        *tex = r;
+        if (M2C_FIELD(arg1, s32 *, 4) & 0xF0) {
+            if (PalWorkPtr == 0x40) {
+                return -1;
+            }
+            pal = &PalWork[PalWorkPtr];
+            if (pal->unk0 != -1) {
+                return -1;
+            }
+            pal->unk0 = *tex;
+            pal->unk4 = M2C_FIELD(arg1, s32 *, 0xC) >> 0x10;
+            PalWorkPtr += 1;
+        }
+        *var_s0 = (s8) idx;
+        var_s0 += 1;
+        arg1 = (u8 *)arg1 + 0x10;
+        TexWorkPtr += 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_once_memory);
 
@@ -59,7 +98,6 @@ s32 flCreateTextureFromBMP_2(s32, M2C_UNK);
 s32 flCreateTextureFromMemory(void *, M2C_UNK);
 s32 flCreateTextureFromPIC_2(s32, M2C_UNK);
 s32 flCreateTextureFromTIM2_2(s32, M2C_UNK);
-s32 AR_load_texture_from_memory(void *arg0);
 s32 AR_load_texture_from_memory(void *arg0) {
     s32 temp_v1;
 
