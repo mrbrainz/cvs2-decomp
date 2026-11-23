@@ -197,15 +197,14 @@ static void draw_work_model_atrb(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_player);
-
 typedef struct { f32 x, y, z, w; } V4;
-void flvecrRotTransPers(V4 *, V4 *);
 s32 fptosi(f32);
 extern f32 sys_obj_prio[];
 static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3);
-
 void cptrans_sub(void *, s32, void *, void *);
+INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_player);
+
+void flvecrRotTransPers(V4 *, V4 *);
 void cptrans_bdogef(PLW *wk);
 void cptrans_bdogef(PLW *wk) {
     V4 sp20;
