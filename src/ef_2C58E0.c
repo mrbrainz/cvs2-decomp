@@ -192,9 +192,67 @@ void ef_gcancel_set(void *a0) {
     ef_pgcancel2_set(a0, M2C_FIELD(a0, s16 *, 0x24C), M2C_FIELD(a0, s16 *, 0x24E));
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_pgcancel_set);
-
 static void ef_gcancel_move(void *arg0);
+void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2);
+void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
+    s16 x;
+    s16 y;
+    s32 i;
+    s32 j;
+    PLW *n;
+
+    pl_gd_cancel_sd(wk);
+    x = arg1;
+    y = arg2;
+    i = 0;
+    j = 0;
+    while ((s8) i < 3) {
+        n = (PLW *) Pull_work(0, 3, 0);
+        if (n == 0) {
+            return;
+        }
+        M2C_FIELD(n, void **, 0x10) = (void *) ef_gcancel_move;
+        n->owner = wk;
+        n->unk_001 = wk->unk_001;
+        M2C_FIELD(n, s8 *, 0x8C) = wk->unk_548;
+        n->disp_flags = 0x10;
+        n->unk_020 = i;
+        M2C_FIELD(n, s8 *, 0x23) = i;
+        n->timer = 0;
+        n->unk_022 = j;
+        M2C_FIELD(n, s8 *, 0x24) = 0;
+        if (i != 0) {
+            n->timer2 = 0xB;
+            M2C_FIELD(n, u8 *, 0x21) = 0xD5;
+        } else {
+            n->timer2 = 0xB;
+            M2C_FIELD(n, u8 *, 0x21) = 0x8A;
+        }
+        M2C_FIELD(n, s16 *, 0x88) = M2C_FIELD(n, u8 *, 0x21);
+        M2C_FIELD(n, u8 **, 0x2C) = model_work + 0x20;
+        n->pos_x = wk->pos_x + ((wk->dir != 0) ? -x : x);
+        n->pos_y = wk->pos_y + y;
+        M2C_FIELD(n, s32 *, 0x48) = 0x3F800000;
+        M2C_FIELD(n, s32 *, 0x4C) = 0x3F800000;
+        M2C_FIELD(n, s32 *, 0x50) = 0x3F800000;
+        M2C_FIELD(n, s8 *, 0xA4) = wk->dir;
+        n->disp_flags = n->disp_flags | 0x400;
+        M2C_FIELD(n, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(n, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(n, s32 *, 0x64) = 0x3F800000;
+        n->disp_flags = n->disp_flags | 0x40;
+        M2C_FIELD(n, s8 *, 0x26) = 4;
+        M2C_FIELD(n, s8 *, 0x27) = 1;
+        if ((s8) i == 2) {
+            M2C_FIELD(n, s16 *, 0xAC) = 0x2000;
+        } else {
+            M2C_FIELD(n, s16 *, 0xAC) = 0;
+        }
+        i = (s8) (i + 1);
+        j += 2;
+    }
+}
+
 void ef_pgcancel2_set(u8 *arg0, s16 arg1, s16 arg2) {
     s32 i;
     s32 off;
