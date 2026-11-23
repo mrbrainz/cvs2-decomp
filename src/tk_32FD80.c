@@ -292,7 +292,49 @@ block_10:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv_01);
+extern f32 cursor_pos__266[];
+void tk_cursor_mv_01(PLW *wk);
+void tk_cursor_mv_01(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 = 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 0x410;
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_050 = 1.0f;
+        netInit_Cursor(wk);
+        /* fallthrough */
+    case 1:
+        if (COM_R_No_1 == 0x12) {
+            if (COM_R_No_2 < 4) {
+                wk->unk_002 = 0;
+            } else {
+                goto block_10;
+            }
+        } else {
+block_10:
+            wk->unk_002 = 1;
+        }
+        tk_bright_sub(wk);
+        M2C_FIELD(wk, f32 *, 0x30) = cursor_pos__266[Cursor_ptr * 3];
+        M2C_FIELD(wk, f32 *, 0x34) = cursor_pos__266[Cursor_ptr * 3 + 1];
+        wk->unk_048 = cursor_pos__266[Cursor_ptr * 3 + 2];
+        if (Shot_ptr != 0) {
+            wk->unk_004 = 2;
+            netInit_Cursor(wk);
+        }
+        break;
+    case 2:
+    case 3:
+        tk_kettei_sub(wk);
+        if (Shot_ptr == 0) {
+            wk->unk_004 = 1;
+            netInit_Cursor(wk);
+        }
+        break;
+    }
+}
 
 extern void (*tk_string_mv_jmp__286[])();
 static void tk_string_mv();
