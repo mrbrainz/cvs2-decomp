@@ -185,9 +185,10 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
+static void ef_gcancel_move(void *arg0);
 void ef_gcancel_set();
 void ef_gcancel_set(void *a0) {
-    ef_pgcancel2_set(a0, (void *) M2C_FIELD(a0, s16 *, 0x24C), (void *) M2C_FIELD(a0, s16 *, 0x24E));
+    ef_pgcancel2_set(a0, M2C_FIELD(a0, s16 *, 0x24C), M2C_FIELD(a0, s16 *, 0x24E));
 }
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_pgcancel_set);
