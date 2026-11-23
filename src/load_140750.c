@@ -46,9 +46,9 @@ static void load_tex_dm01(void *arg0);
 M2C_UNK load_tex_dm02(void *);
 M2C_UNK load_tex_dm03(void *);
 M2C_UNK load_tex_dm04(void *);
-M2C_UNK load_tex_dm06(void *);
+static void load_tex_dm06(void *arg0);
 M2C_UNK load_tex_dm20(void *);
-M2C_UNK load_tex_dm29(void *);
+static void load_tex_dm29(void *arg0);
 extern u8 load_adrs_tbl[];
 void load_set(s32 arg0);
 void load_set(s32 arg0)
@@ -335,7 +335,47 @@ static void load_tex_dm05(void) {
     AR_set_model(model_work + 0x60, (s32)((u8 *)RAM_KEEP_WORK_START + 0x41440));
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm06);
+static M2C_UNK load_plface_set();
+extern s8 dm06_tex_conv;
+static void load_tex_dm06(void *arg0) {
+    s32 var_s0;
+    s32 var_s1;
+    s32 var_s2;
+    s32 temp_s3;
+    PLW *temp_s4;
+    s8 *var_s5;
+    s32 temp_s6;
+    s32 temp_a1;
+    s8 *var_a0;
+
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
+    temp_s3 = RAM_FREE_WORK_START;
+    var_s5 = &dm06_tex_conv;
+    var_s0 = 0;
+    temp_a1 = Sys->unk_03B[0xD6] & 1;
+    temp_s4 = &player_work[temp_a1];
+    var_s1 = temp_s4->unk_518[0x16];
+    temp_s6 = temp_a1 * 3;
+    while (var_s0 < temp_s4->unk_518[0x15]) {
+        var_s2 = M2C_FIELD((temp_s3 + (*var_s5 * 0x10)), s32 *, 8);
+        load_plface_set(temp_s3 + var_s2, temp_s4->unk_518[0xC + var_s1] + temp_s6, 1);
+        var_s1 += 1;
+        if (var_s1 >= temp_s4->unk_518[0x15]) {
+            var_s1 = 0;
+        }
+        var_s5 += 1;
+        var_s0 += 1;
+    }
+    if (var_s0 < 3) {
+        var_a0 = &(&dm06_tex_conv)[var_s0];
+        do {
+            var_s0 += 1;
+            M2C_FIELD((void *) (temp_s3 + (*var_a0 * 0x10)), s32 *, 8) = var_s2;
+            var_a0 += 1;
+        } while (var_s0 < 3);
+    }
+    load_nml_texture(0x890, arg0, 2);
+}
 
 static void load_tex_dm07(void) {
     light_set(0);
@@ -353,9 +393,41 @@ static void load_tex_dm18(void) {
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm20);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm29);
+extern s8 dm29_tex_conv;
+static void load_tex_dm29(void *arg0) {
+    s32 var_s0;
+    s32 var_s1;
+    s32 temp_s2;
+    PLW *temp_s3;
+    s8 *var_s4;
+    s32 temp_s5;
+    s32 temp_a1;
+    s8 *var_a0;
 
-static M2C_UNK load_plface_set();
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
+    temp_s2 = RAM_FREE_WORK_START;
+    var_s4 = &dm29_tex_conv;
+    var_s0 = 0;
+    temp_a1 = Sys->unk_03B[0xD6] & 1;
+    temp_s3 = &player_work[temp_a1];
+    temp_s5 = temp_a1 * 3;
+    while (var_s0 < temp_s3->unk_518[0x15]) {
+        var_s1 = M2C_FIELD((temp_s2 + (*var_s4 * 0x10)), s32 *, 8);
+        load_plface_set(temp_s2 + var_s1, temp_s3->unk_518[0xC + var_s0] + temp_s5, 0);
+        var_s4 += 1;
+        var_s0 += 1;
+    }
+    if (var_s0 < 3) {
+        var_a0 = &(&dm29_tex_conv)[var_s0];
+        do {
+            var_s0 += 1;
+            M2C_FIELD((void *) (temp_s2 + (*var_a0 * 0x10)), s32 *, 8) = var_s1;
+            var_a0 += 1;
+        } while (var_s0 < 3);
+    }
+    load_nml_texture(0x890, arg0, 2);
+}
+
 extern s8 dm30_tex_conv[8];
 static void load_tex_dm30(void *arg0) {
     s32 temp_s0;

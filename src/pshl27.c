@@ -224,7 +224,38 @@ void pshl27_00_030(PLW *wk) {
     pshl27_char_set(wk, 0xA);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_031);
+static s32 pet_damage_ck();
+M2C_UNK shell_char_move();
+M2C_UNK pls27_set(PLW *, M2C_UNK, M2C_UNK);
+void pshl27_00_031(PLW *wk);
+void pshl27_00_031(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+    s16 d;
+    s32 tv;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (pet_damage_ck() == 0) {
+        shell_char_move(wk);
+        if (wk->frm_03 == 0) {
+            wk->pos_fx_x += wk->vel_x;
+            if (!(wk->timer & 7)) {
+                pls27_set(temp_s0, 5, 0);
+            }
+        }
+        d = temp_s1->pos_x - wk->pos_x;
+        tv = wk->timer - 1;
+        wk->timer = tv;
+        if ((s16)tv == 0 || (d < 0x20 && d > -0x20)) {
+            wk->step += 1;
+            pshl27_char_set(wk, wk->unk_142 + 0xB);
+            pls27_set(temp_s0, 3, 0);
+            pls27_set(temp_s0, 3, 1);
+            pls27_set(temp_s0, 3, 2);
+        }
+    }
+}
 
 void pshl27_00_032();
 void pshl27_00_032(PLW *wk) {
@@ -253,8 +284,6 @@ block_12:
     }
 }
 
-static s32 pet_damage_ck();
-M2C_UNK shell_char_move();
 void pshl27_00_033(PLW *wk);
 void pshl27_00_033(PLW *wk) {
     PLW *temp_s0;
@@ -494,7 +523,6 @@ void pshl27_00_050(PLW *wk) {
 }
 
 M2C_UNK CpSnd_cw_vo_Req(PLW *, M2C_UNK);
-M2C_UNK pls27_set(PLW *, M2C_UNK, M2C_UNK);
 void pshl27_00_051();
 void pshl27_00_051(PLW *wk) {
     PLW *temp_s0;
@@ -859,7 +887,35 @@ void pshl27_00_090(s32 a0) {
     pshl27_char_set(a0, 0x1F);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_091);
+void pshl27_00_091(PLW *wk);
+void pshl27_00_091(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+    s16 d;
+    s32 tv;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (pet_damage_ck() == 0) {
+        shell_char_move(wk);
+        if (wk->frm_03 == 0) {
+            wk->pos_fx_x += wk->vel_x;
+            if (!(wk->timer & 7)) {
+                pls27_set(temp_s0, 5, 0);
+            }
+        }
+        d = temp_s1->pos_x - wk->pos_x;
+        tv = wk->timer - 1;
+        wk->timer = tv;
+        if ((s16)tv == 0 || (d < 0x40 && d > -0x40)) {
+            wk->step += 1;
+            pshl27_char_set(wk, 0x20);
+            pls27_set(temp_s0, 3, 0);
+            pls27_set(temp_s0, 3, 1);
+            pls27_set(temp_s0, 3, 2);
+        }
+    }
+}
 
 void pshl27_00_092();
 void pshl27_00_092(PLW *wk) {

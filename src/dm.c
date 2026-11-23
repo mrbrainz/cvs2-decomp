@@ -569,12 +569,122 @@ void hs_timer_set(PLW *atk, PLW *def) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", no_guard_set);
+void slow_time_set(PLW *wk, s8 arg1);
+void dm_calc_die(PLW *arg0);
+void dm_cnt_calc(PLW *arg0, PLW *arg1);
+M2C_UNK piyo_calc(PLW *);
+extern void (*dm_set_jmp_jmp__537[])();
+extern void (*dm_set_nml_jmp__536[])();
+void no_guard_set(PLW *atk, PLW *def) {
+    PLW *var_s0;
+    ATKBOX *temp_s1;
+    PLW *temp_v1;
+    s8 temp_a0;
+    s8 temp_a1;
+    s8 temp_v1_2;
+
+    var_s0 = atk;
+    temp_s1 = def->hit_atk;
+    if (at_shl_ck(atk) == 1) {
+        var_s0 = atk->owner;
+    }
+    if (Sys->unk_03B[0xDA] == 0) {
+        Sys->unk_03B[0xDA] = def->unk_0AF + 1;
+        if (var_s0->unk_549 != 0) {
+            temp_v1 = var_s0->opp;
+            temp_v1->unk_518[0x2B] += 1;
+        }
+    }
+    dm_cnt_calc(var_s0, def);
+    def->unk_190[2] = 1;
+    def->unk_1A6 = 0;
+    if ((def->unk_1AF != 0) && (M2C_FIELD(def->unk_3A4, s8 *, 3) >= 0)) {
+        def->unk_15F = 1;
+        def->unk_252[0] = 1;
+        pl_counter_sd(def);
+    }
+    if ((def->unk_1CF == 0) && (def->unk_1D0 == 0x10)) {
+        def->unk_15F = 1;
+        def->unk_252[0] = 1;
+        pl_counter_sd(def);
+    }
+    if (def->unk_15F == 0) {
+        s8 *sysp = (s8 *)Sys;
+        temp_v1_2 = sysp[0x14E + def->unk_548];
+        switch (temp_v1_2) {                        /* irregular */
+        case 2:
+            if (!(Rnd() & 1)) {
+            case 1:
+                temp_a0 = def->unk_1CF;
+                if ((temp_a0 != 1) && (temp_a0 != 3)) {
+                    def->unk_15F = 1;
+                    def->unk_252[0] = 1;
+                    pl_counter_sd(def);
+                }
+            }
+            break;
+        case 0:
+            break;
+        }
+    }
+    piyo_calc(def);
+    if (def->unk_144 < 0) {
+        dm_calc_die(def);
+        return;
+    }
+    if (((u32) M2C_FIELD(Sys, u32 *, 0x120) < 0x12CU) && (Sys->unk_150 == 0)) {
+        if (temp_s1->kind == 0) {
+            if (atk->unk_15A != 0) {
+                goto block_29;
+            }
+        } else {
+block_29:
+            Sys->unk_150 = 0x12C;
+            if ((Sys->unk_030 != 0x40) && (player_work->unk_1F7 == 0) && (player_work[1].unk_1F7 == 0) && ((s8)na_check() == 1)) {
+                CpSnd_na_vo_Req(0x8D, 8);
+            }
+        }
+    }
+    def->unk_212[1] = M2C_FIELD(temp_s1, s8 *, 0x17);
+    temp_a1 = (s8) temp_s1->unk_1D[0];
+    if (temp_a1 != 0) {
+        slow_time_set(def, temp_a1);
+    }
+    if (temp_s1->kind == 2) {
+        def->unk_212[1] = 1;
+        Vib_req((s32) def->unk_548, 5);
+    }
+    if (temp_s1->kind == 1) {
+        Vib_req((s32) def->unk_548, 4);
+    }
+    if (temp_s1->kind == 3) {
+        Vib_req((s32) def->unk_548, 4);
+    }
+    if (temp_s1->kind == 0) {
+        Vib_req((s32) def->unk_548, 3);
+    }
+    if ((def->unk_19A != 0) || (def->unk_157 != 0)) {
+        dm_set_jmp_jmp__537[temp_s1->dm_kind](def, temp_s1);
+    } else {
+        dm_set_nml_jmp__536[temp_s1->dm_kind](def, temp_s1);
+    }
+    if (def->unk_187 == 0xC) {
+        if (def->unk_1F7 == 0) {
+            pl_all_stop(def);
+            CpSnd_pl_vo_Req(def, ((Rnd() & 1) + 2) & 0xFF);
+        }
+    } else if (def->unk_1D2 != 0) {
+        if (def->unk_1F7 == 0) {
+            pl_all_stop(def);
+            CpSnd_pl_vo_Req(def, ((Rnd() & 1) + 2) & 0xFF);
+        }
+    } else {
+        pl_dm1_sd(def);
+    }
+}
 
 void dm_set_h_back(PLW *wk);
-void slow_time_set(PLW *wk, s8 arg1);
 extern void (*dm_set_die_jmp__612[])();
-void dm_calc_die(PLW *arg0);
 void dm_calc_die(PLW *arg0) {
     ATKBOX *temp_s0;
     s8 temp_a1;
@@ -969,7 +1079,6 @@ void slow_time_set(PLW *wk, s8 arg1) {
 INCLUDE_ASM("asm/nonmatchings/dm", piyo_calc);
 
 M2C_UNK combo_nando(PLW *);
-void dm_cnt_calc(PLW *arg0, PLW *arg1);
 void dm_cnt_calc(PLW *arg0, PLW *arg1) {
     u8 temp_a0;
     u8 temp_v1;

@@ -4595,7 +4595,49 @@ void pl_move7(PLW *wk) {
     pl_move7_jmp__3302[wk->unk_006]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move70);
+extern void (*pl_move7_jmp[])();
+void pl_move72(PLW *wk);
+void pl_move70(PLW *wk);
+void pl_move70(PLW *wk) {
+    PLW *temp_a1;
+    s8 temp_a2;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_a1 = wk->opp;
+    wk->unk_006 += 1;
+    temp_v1 = temp_a1->unk_001;
+    if (((temp_v1 == 0x2E) || (temp_v1 == 0x2D)) && (temp_a1->unk_549 != 0)) {
+        wk->unk_006 = 2;
+        pl_move72(wk);
+        return;
+    }
+    temp_v1_2 = wk->unk_549;
+    if ((temp_v1_2 != 0) && (temp_a1->unk_549 != 0)) {
+        wk->unk_006 = 2;
+        pl_move72(wk);
+    } else {
+        temp_a2 = wk->unk_001;
+        if (((temp_a2 == 0x2E) || (temp_a2 == 0x2D)) && (temp_v1_2 != 0)) {
+            if ((Sys->unk_03B[0xB] == 1) || ((Sys->unk_03B[0x13] & 1) && (Sys->unk_03B[0xC6] != 0))) {
+                wk->unk_006 = 2;
+                pl_move72(wk);
+            } else {
+                pl_move7_jmp[temp_a2]();
+            }
+            return;
+        }
+        if (((temp_v1_2 == 0) && (wk->lever2 & 0x8000)) || ((temp_a1->unk_549 == 0) && (temp_a1->lever2 & 0x8000))) {
+            wk->unk_006 = 2;
+            pl_move72(wk);
+        } else if ((Sys->unk_03B[0xB] == 1) || ((Sys->unk_03B[0x13] & 1) && (Sys->unk_03B[0xC6] != 0))) {
+            wk->unk_006 = 2;
+            pl_move72(wk);
+        } else {
+            pl_move7_jmp[temp_a2]();
+        }
+    }
+}
 
 extern void (*pl_move7_jmp[])();
 void pl_move71();

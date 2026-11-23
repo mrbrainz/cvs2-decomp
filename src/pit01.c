@@ -109,7 +109,33 @@ static void pit01_mv01(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", gauge_pull);
+struct r170_vec3 { f32 x, y, z; };
+extern u8 pull_size_tbl[4];
+extern u8 *pull_tbl_tbl[];
+extern s32 work_prog_adrs[];
+static void gauge_pull(u8 *arg0, s32 arg1);
+static void gauge_pull(u8 *arg0, s32 arg1) {
+    u8 *p;
+    s32 i;
+    s32 n;
+    u8 *w;
+    n = pull_size_tbl[arg1];
+    p = pull_tbl_tbl[arg1];
+    for (i = 0; i < n; ) {
+        w = (u8 *)Pull_work(0, 6, 1);
+        if (w == 0) return;
+        i += 1;
+        M2C_FIELD(w, s32 *, 0x10) = work_prog_adrs[p[0]];
+        M2C_FIELD(w, u8 *, 0x20) = p[1];
+        M2C_FIELD(w, u8 *, 0x21) = arg0[0x21];
+        M2C_FIELD(w, s8 *, 1) = ((s8 *)arg0)[1];
+        M2C_FIELD(w, s8 *, 7) = ((s8 *)arg0)[7];
+        M2C_FIELD(w, s32 *, 0x14) = *(s32 *)(arg0 + 0x14);
+        M2C_FIELD(w, s32 *, 0x28) = *(u16 *)(p + 2);
+        p += 4;
+        *(struct r170_vec3 *)(w + 72) = *(struct r170_vec3 *)vec0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02);
 
