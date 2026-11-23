@@ -544,6 +544,49 @@ not these pixel rules. `make -C port test`, `gputest` and the
 `title_compare` unit tests pass. Captures, fixtures and scripts are ignored
 under `try/scratch/p83b/`.
 
+### Native residual: frame versus field resolution (2026-11-23)
+
+A last-writer map rasterized all 1,567 base-0 guest draws by pixel-centre
+coverage (alpha-0 ZB_ONLY sprites skipped; Z ignored). It assigned native
+frame 57's 16,228 CPU odd-row pixels above 8 (versus the corrected POST) to
+the last guest draw's texture: TEXR 5 8,963 (additive plate draws
+1479–1486), TEXR 11 3,649 (copyright glyph sprites), TEXR 6 1,671,
+TEXR 7 1,301, others 525. These errors were mixed in sign, and no integer
+shift of -2..2 by -1..1 field pixels, on either native row parity, reduced
+any group.
+In the zoomed text and the full-frame diff the errors outline every
+horizontal edge.
+
+The guest draws the title at field resolution: `flHeight = 224`
+(`guest_bootstrap.cpp:68`). Each glyph is a 16x8 field-pixel sprite over 16x16
+texels, so a field line shows only every second texel row. The displayed
+640x448 frame is line-doubled from two near-identical fields: only 3,998
+of 143,360 row pairs differ by more than 8. The native slice renders a
+progressive 640x448 frame (`host_math.c:25`). It therefore shows all 16
+glyph rows and full-resolution polygon edges. Of the 49,758 native CPU pixels
+above 8 versus the displayed reference, 39,762 (79.9%) lie on a guest
+field-line edge (adjacent field lines differ by more than 8).
+
+A scratch-only native run at `flHeight = 224` alone still drew in 448-line
+coordinates and cropped. A second scratch run also halved Y at the
+`host_draw.c` sprite and `port_draw_triangle_x` entry points, giving a field-resolution native frame.
+Frame 57 against the GS POST:
+
+| Native CPU frame 57 | >8 RGB of 143,360 | exact |
+|---|---|---|
+| 448-line render, odd rows | 16,228 | 40,487 |
+| scratch field render | **5,774** | 49,415 |
+
+Line-doubled, the field render differs from the full displayed frame above 8
+at 27,604 of 286,720 pixels, versus 49,758 for the 448-line render. The
+field render's residual is TEXR 11 2,979 (native sprite V sampling still
+blends texel rows, e.g. 77/100 where the GS shows 200/255), TEXR 5 1,966,
+TEXR 7 413, TEXR 6 345, others 71. The frame-versus-field resolution choice
+therefore accounts for about two thirds of the native large-delta residual.
+It is a presentation difference, not a draw rule. The scratch edits were
+reverted: native rendering stays 640x448 progressive. Whether the port
+should offer a field-resolution mode is open.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
