@@ -1635,7 +1635,135 @@ void blocking_set(PLW *wk, PLW *atk, u8 kind) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", jd_ok_ck);
 
-INCLUDE_ASM("asm/nonmatchings/dm", jd_set);
+void jd_set(PLW *wk, PLW *atk, u8 kind, ATKBOX *ab) {
+    s16 temp_a0;
+    s16 temp_a0_2;
+    s32 mx;
+    s32 my;
+    s32 temp_v1_6;
+    s32 var_v0;
+    s32 var_v0_3;
+    s32 var_v0_4;
+    s32 var_v0_5;
+    s32 var_v0_6;
+    s64 temp_a1;
+    s64 temp_v0_3;
+    s8 temp_v0;
+    s8 temp_v0_2;
+    s8 temp_v1_2;
+    u8 temp_a2;
+    void *temp_v1_5;
+
+    atemi_ok_flag++;
+    wk->unk_250 = 1;
+    wk->unk_1D7[1] = -1;
+    wk->unk_1FA = 0x7F;
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_187 = 0;
+    if (Sys->unk_13E == 0) {
+        if (Sys->unk_13B == 0) {
+            if ((atk->unk_1F7 == 0) && (wk->unk_1F7 == 0) && (atk->unk_15A == 0) && (Sys->unk_032 == 0)) {
+                var_v0 = (ab->level & 0x7F) / 16;
+                wk->unk_144 = wk->unk_144 + (s16)((var_v0 + 1) * 0x64);
+                temp_v1_2 = Sys->unk_03B[0xB];
+                if ((temp_v1_2 == 2) || (temp_v1_2 == 7)) {
+                    if (wk->unk_144 > M2C_FIELD(wk, s16 *, 0x518)) {
+                        wk->unk_144 = M2C_FIELD(wk, s16 *, 0x518);
+                    }
+                } else {
+                    if (wk->unk_144 > wk->unk_148) {
+                        wk->unk_144 = wk->unk_148;
+                    }
+                }
+            }
+        }
+    }
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 0x12;
+    wk->step = 0;
+    wk->unk_1B9[0xD] = 0;
+    wk->unk_1B9[0xE] = 0;
+    wk->unk_1B9[0xF] = 0;
+    wk->unk_1B9[0x10] = 0;
+    wk->unk_1B9[0x11] = 0;
+    wk->unk_1B9[0x12] = 0;
+    wk->unk_1B9[4] = 0;
+    wk->unk_1B9[5] = 0;
+    wk->unk_1B9[6] = 0;
+    wk->unk_1B9[7] = 0;
+    wk->unk_1B9[8] = 0;
+    wk->unk_1B9[9] = 0;
+    wk->unk_1AA[2] = 0;
+    wk->unk_1AA[3] = 0;
+    pl_com_clr(wk->unk_258);
+    pl_com_clr(&wk->unk_258[8]);
+    atk->unk_153 = -1;
+    atk->unk_194 = -1;
+    if (at_shl_ck(atk) == 1) {
+        wk->unk_194 = -1;
+    }
+    wk->unk_188 = ab->unk_09;
+    wk->unk_18B = ab->unk_0A;
+    shock_set(atk, wk);
+    if (wk->unk_157 != 0) {
+        dm_rate_set(wk, 0);
+        var_v0_3 = wk->vel_x / 4;
+        wk->vel_x = var_v0_3;
+        var_v0_4 = wk->acc_x / 4;
+        wk->acc_x = var_v0_4;
+    } else {
+        dm_set_h_back(wk);
+    }
+    wk->hb_step = 0;
+    wk->unk_195 = 0;
+    temp_v0 = ab->hitstop_lv;
+    if (temp_v0 >= 0) {
+        temp_v1_5 = hs_timer_tbl + ((temp_v0 * 4) + 2);
+        atk->unk_14E = (s8) M2C_FIELD(temp_v1_5, u8 *, 0);
+        wk->unk_14E = (s8) M2C_FIELD(temp_v1_5, u8 *, 1);
+    } else {
+        atk->unk_14E = 0;
+        wk->unk_14E = 0;
+    }
+    atk->unk_14E += 3;
+    temp_v0_2 = wk->unk_1E9;
+    switch (temp_v0_2) {
+    case 0:
+        super_calc(wk, 6);
+        break;
+    case 1:
+        if (wk->unk_15A == 0) {
+            super_calc(wk, 6);
+        }
+        break;
+    case 2:
+        super_calc(wk, 6);
+        break;
+    case 3:
+    case 4:
+    case 5:
+        if (wk->unk_208 == 0) {
+            super_calc(wk, 6);
+        }
+        break;
+    }
+    temp_v1_6 = kind & 0xFF;
+    if (temp_v1_6 == 2) {
+        wk->unk_1B7 = 1;
+    } else {
+        wk->unk_1B7 = 0;
+    }
+    pl_char_set(wk, 0, ((temp_v1_6 - 1) * 3) + 0x16);
+    pl_guard_sd(wk);
+    pl_jdef_sd(wk);
+    pl_block_vc(wk);
+    mx = (s16)(wk->hit_x_self + (wk->hit_x_other - wk->hit_x_self) / 2);
+    my = wk->hit_y_self + (wk->hit_y_other - wk->hit_y_self) / 2;
+    wk->hit_mark_x = mx;
+    wk->hit_mark_y = my;
+    ef_just_dif_set(wk, mx, (s16)my);
+}
 
 void shock_set(PLW *atk, PLW *def) {
     s8 temp_a2;
