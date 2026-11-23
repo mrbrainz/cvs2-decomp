@@ -106,9 +106,64 @@ void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     plDrawPixel(arg0, &pixel);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plGetColor);
+void *plCalcAddress();
+u32 plGetColor(s32 arg0, s32 arg1, void *arg2);
+u32 plGetColor(s32 arg0, s32 arg1, void *arg2) {
+    u32 var_s0;
+    s32 temp_a0;
+    s32 temp_a0_3;
+    s32 temp_a1;
+    u32 temp_a0_2;
+    void *temp_v0;
 
-s32 plGetColor(s32, s32, M2C_UNK);
+    temp_v0 = plCalcAddress(arg0, arg1, arg2);
+    if (temp_v0 == 0) {
+        return 0U;
+    }
+    temp_a1 = M2C_FIELD(arg2, s32 *, 0);
+    if (temp_a1 & 4) {
+        temp_a0 = M2C_FIELD(arg2, s32 *, 0x14);
+        switch (temp_a0) {
+        case 0:
+            if (temp_a1 & 0x40) {
+                var_s0 = M2C_FIELD(temp_v0, u8 *, 0);
+            } else {
+                temp_a0_2 = M2C_FIELD(temp_v0, u8 *, 0);
+                if (((arg0 & 1) ^ (temp_a1 & 0x10)) != 0) {
+                    var_s0 = temp_a0_2 & 0xF;
+                } else {
+                    var_s0 = (temp_a0_2 >> 4) & 0xF;
+                }
+            }
+            break;
+        case 1:
+            var_s0 = M2C_FIELD(temp_v0, u8 *, 0);
+            break;
+        case 2:
+            var_s0 = M2C_FIELD(temp_v0, u16 *, 0);
+            break;
+        case 4:
+            var_s0 = M2C_FIELD(temp_v0, u32 *, 0);
+            break;
+        }
+        return var_s0;
+    }
+    temp_a0_3 = M2C_FIELD(arg2, s32 *, 0x14);
+    switch (temp_a0_3) {
+    case 2:
+        var_s0 = M2C_FIELD(temp_v0, u16 *, 0);
+        break;
+    case 3:
+        var_s0 = M2C_FIELD(temp_v0, u8 *, 0) | ((M2C_FIELD(temp_v0, u8 *, 2) << 0x10) | (M2C_FIELD(temp_v0, u8 *, 1) << 8));
+        break;
+    case 4:
+        var_s0 = M2C_FIELD(temp_v0, u32 *, 0);
+        break;
+    }
+    return ((M2C_FIELD(arg2, s32 *, 0x38) & (var_s0 >> M2C_FIELD(arg2, s32 *, 0x34))) << (8 - M2C_FIELD(arg2, s32 *, 0x30))) | ((((M2C_FIELD(arg2, s32 *, 0x2C) & (var_s0 >> M2C_FIELD(arg2, s32 *, 0x28))) << (8 - M2C_FIELD(arg2, s32 *, 0x24))) << 8) | ((((M2C_FIELD(arg2, s32 *, 0x44) & (var_s0 >> M2C_FIELD(arg2, s32 *, 0x40))) << (8 - M2C_FIELD(arg2, s32 *, 0x3C))) << 0x18) | (((M2C_FIELD(arg2, s32 *, 0x20) & (var_s0 >> M2C_FIELD(arg2, s32 *, 0x1C))) << (8 - M2C_FIELD(arg2, s32 *, 0x18))) << 0x10)));
+}
+
+u32 plGetColor(s32 arg0, s32 arg1, void *arg2);
 s32 plConvertContext(s32 *arg0, M2C_UNK arg1);
 s32 plConvertContext(s32 *arg0, M2C_UNK arg1) {
     s32 var_s0;
@@ -116,7 +171,7 @@ s32 plConvertContext(s32 *arg0, M2C_UNK arg1) {
 
     for (var_s1 = 0; var_s1 < arg0[2]; var_s1++) {
         for (var_s0 = 0; var_s0 < arg0[1]; var_s0++) {
-            plDrawPixel_3((s32) arg0, var_s0, var_s1, plGetColor(var_s0, var_s1, arg1));
+            plDrawPixel_3((s32) arg0, var_s0, var_s1, plGetColor(var_s0, var_s1, (void *)arg1));
         }
     }
     return 1;
