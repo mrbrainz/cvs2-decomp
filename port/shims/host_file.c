@@ -15,6 +15,10 @@
 #endif
 #include "port_host.h"
 #include "port_os.h"
+#ifdef _WIN32
+#include <io.h>
+#define fsync _commit
+#endif
 #include "port_plugin.h"
 
 const char *port_disc_dir(void) { const char *e = getenv("PORT_DISC_DIR"); return e && *e ? e : "disc/PS2"; }
@@ -145,6 +149,9 @@ static int host_flags(int f) {
     if (f & SCE_APPEND) h |= O_APPEND;
     if (f & SCE_CREAT) h |= O_CREAT;
     if (f & SCE_TRUNC) h |= O_TRUNC;
+#ifdef O_BINARY
+    h |= O_BINARY;  /* Windows: no CR/LF translation on disc and card files */
+#endif
     return h;
 }
 
@@ -270,7 +277,7 @@ int sceMcDelete(int port, int slot, const char *name) {
 typedef struct { unsigned char create[8], modify[8]; uint32_t size; uint16_t attr, r1; uint32_t r2, apl; char name[32]; } McTblGetDir;
 
 static void mc_time(time_t t, unsigned char *d) {
-    struct tm tm; uint16_t y; localtime_r(&t, &tm); y = (uint16_t)(tm.tm_year + 1900);
+    struct tm tm; uint16_t y; port_localtime(&t, &tm); y = (uint16_t)(tm.tm_year + 1900);
     d[0] = 0; d[1] = tm.tm_sec; d[2] = tm.tm_min; d[3] = tm.tm_hour; d[4] = tm.tm_mday; d[5] = tm.tm_mon + 1;
     memcpy(d + 6, &y, 2);
 }
