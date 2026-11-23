@@ -720,7 +720,54 @@ void dm03_id0c(PLW *wk) {
     dm03_id0c_jmp__480[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0c_init);
+void dm03_id0c_init(PLW *wk);
+void dm03_id0c_init(PLW *wk) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+        s32 t;
+        s64 q;
+        s32 r;
+        get_tbl_num(wk, (s16 *)wk->cd);
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        M2C_FIELD(wk, s8 *, 4) = (s8) (M2C_FIELD(wk, s8 *, 4) + 1);
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x10);
+        get_seq_idx(wk, (s16 *)wk->cd);
+        dm03_pos_set(wk);
+        if (M2C_FIELD(wk, s8 *, 7) >= 0x47) {
+            M2C_FIELD(wk, f32 *, 0x38) = M2C_FIELD(wk, f32 *, 0x38) - 0.001f;
+        } else {
+            t = M2C_FIELD(wk, s8 *, 0x20) - 0xF;
+            q = (s16)(t / 3);
+            r = (s16)(t % 3);
+            switch (r) {
+            case 0:
+                if (player_work[(s16)q].unk_518[0x15] == 1) {
+                    M2C_FIELD(wk, s16 *, 0x88) = M2C_FIELD(wk, s8 *, 0x20) + 0x4A;
+                    wk->unk_02C = model_work + 0x40;
+                }
+                break;
+            case 1:
+                if (player_work[(s16)q].unk_518[0x15] == 2) {
+                    M2C_FIELD(wk, s16 *, 0x88) = M2C_FIELD(wk, s8 *, 0x20) + 0x4A;
+                    wk->unk_02C = model_work + 0x40;
+                }
+                break;
+            case 2:
+                if (player_work[(s16)q].unk_518[0x15] == 1) {
+                    M2C_FIELD(wk, s16 *, 0x88) = M2C_FIELD(wk, s8 *, 0x20) + 0x4A;
+                    wk->unk_02C = model_work + 0x40;
+                }
+                break;
+            }
+        }
+        dm03_ang_set(wk);
+        {
+            s16 s = M2C_FIELD(wk, u8 *, 0x21);
+            wk->unk_021 = 2;
+            dm03_scl_set(wk);
+            wk->unk_021 = s;
+        }
+    }
+}
 
 void dm03_id0c_move(PLW *wk);
 void dm03_id0c_move(PLW *wk) {
