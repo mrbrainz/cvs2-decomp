@@ -48,7 +48,7 @@ void Dm08_set(void) {
 }
 
 
-extern u8 gp_buff[8];
+extern s8 gp_buff[8];
 
 s8 get_gp_pts(s8 arg0) {
     return gp_buff[arg0];
