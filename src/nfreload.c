@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-typedef union { s8 a[0x1000]; struct { s8 p2_s16[0x2]; s16 f2_s16; }; struct { s8 p5_s8[0x5]; s8 f5_s8; }; } load_w_W;
+typedef union { s8 a[0x1000]; s16 f0_s16; struct { s8 p2_s16[0x2]; s16 f2_s16; }; struct { s8 p5_s8[0x5]; s8 f5_s8; }; } load_w_W;
 extern load_w_W load_w;
 s8 LoadBusyCheck();
 void nfReload_Init();
