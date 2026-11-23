@@ -392,7 +392,46 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_rnd_same_char_ck);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_col);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_color_set);
+s32 esel_color_set(PLW *wk, s32 arg1);
+s32 esel_color_set(PLW *wk, s32 arg1) {
+    s8 n = wk->unk_518[0x15];
+    PLW *o = wk->opp;
+    s32 col = wk->unk_518[4 + n];
+    s16 mask = 0;
+    s32 i;
+    s32 n2;
+
+    if (Sys->unk_137[0] != 0 && n != 0) {
+        for (i = 0; i < n; i++) {
+            if (wk->unk_518[4 + i] == (s8)col) {
+                mask |= 1 << wk->unk_518[8 + i];
+            }
+        }
+    }
+    n2 = o->unk_518[0x15];
+    if (n2 != 0 && (SelectWork.v_u8[0x1C] | Sys->unk_03B[0xC8]) == 3) {
+        for (i = 0; i < (s8)n2; i++) {
+            if (o->unk_518[4 + i] == (s8)col) {
+                if (SelectWork.v_u8[0x1F] == 5) {
+                    if (o->unk_518[8 + i] != 8) {
+                        mask |= 1 << o->unk_518[8 + i];
+                    }
+                } else {
+                    mask |= 1 << o->unk_518[8 + i];
+                }
+            }
+        }
+    }
+    if (!(mask & (1 << (s8)arg1))) {
+        return arg1;
+    }
+    for (i = 0; i < 8; i++) {
+        if (!(mask & (1 << i))) {
+            return i;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_same_char_ck);
 
