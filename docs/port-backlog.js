@@ -317,60 +317,6 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P49",
-    "order": 40,
-    "phase": "Q3",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P34"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "P34 note (docs/port-backlog.js)",
-     "try/scratch/p34/sample.txt"
-    ],
-    "title": "Recomp speed: VU1 interpreter pipeline scheduling cost (commitReadyPipelines, calculatePairReadyCycle)",
-    "description": "About 25% of active time: VU1Interpreter::commitReadyPipelines runs every cycle and calculatePairReadyCycle/markPairWrites for every instruction pair, plus the FMAC exact-result path. Candidates (UNVERIFIED): skip pipeline bookkeeping when no write is pending, cache decoded pairs and their hazard info per PC, fast path for straight-line code without XGKICK/divide in flight. Output (GIF packets) must stay identical.",
-    "done_when": "VU1 share in `sample` drops and menu-scene flips/s improves; GIF output hash of the P44 scene capture is unchanged.",
-    "note": "2026-11-08 EVIDENCE (after P48): with the GS on its worker thread the fight profile (try/scratch/p49/fight.sample.txt, 8 s) shows the GS worker busy about 4,800 of 5,800 samples (WritePixel 1634, SampleTexture lambda 1427, Submit 770, SampleTexture 464, ReadTexture 304), i.e. saturated; the EE thread spent 1,632 samples in __psynch_cvwait, mostly latchHostPresentationFrame draining the GS at each flip, and its own top costs are the IOP scheduler (IopKernel::beginNextReady 1323, nextWakeCycle 718, P50) ahead of VU1 (commitReadyPipelines 822, calculatePairReadyCycle 261, run 186). Tried: asynchronous per-flip presentation (GSThreadedBackend::PresentAsync, GS::latchHostPresentationFrame(false), probe re-latches synchronously before any capture; EE at most two frames ahead; now in tools/ps2recomp-gs-perf.patch): post-gate fight 26.5 to 26.8 flips/s, scene PNG still byte-identical. CONCLUSION: VU1 scheduling is not the frame-rate limit while the single GS worker is saturated; reducing VU1 cost alone will not raise fight flips/s. Do the GS rasteriser work first (banded multi-thread raster or per-pixel cost), then re-measure this ticket. 2026-11-08 FOLLOW-UP (banded GS raster, in tools/ps2recomp-gs-perf.patch): the GS worker splits each run of consecutive draws across band threads (default min(4, cores-2), PS2_GS_BANDS overrides; band = 8-row group % N, each pixel computed from its own coordinates so output is identical); runs end at any non-draw command and before a draw that samples VRAM written earlier in the run or writes VRAM read earlier in the run (conservative page ranges). Result: menus 28 to 40.7 flips/s, scene PNG byte-identical (1ab0c86f...); the fight stays about 26-30 flips/s because the EE thread is now saturated (fight profile try/scratch/p49/fight2.sample.txt: main thread 4230/4270 busy; sceDmaSend/VU1 path 1757, flFlip vsync wait 779 of which 712 is checkpointDue stepping the IOP (beginNextReady 403, nextWakeCycle 220), game draw code ~800; band helpers ~75% idle). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
-   },
-   {
-    "id": "P50",
-    "order": 41,
-    "phase": "Q3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P34"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "P34 note (docs/port-backlog.js)",
-     "try/scratch/p34/sample.txt"
-    ],
-    "title": "Recomp speed: IOP emulation scheduling (IopKernel::beginNextReady, nextWakeCycle)",
-    "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
-    "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
-    "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
-   },
-   {
-    "id": "P59",
-    "order": 48,
-    "phase": "Q1",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md FPU (P07)",
-     "port/FLIB.md Session 51 PRIM 0x7D source"
-    ],
-    "title": "Per-vertex fog F bit-exact against PCSX2 (VU1)",
-    "description": "Split from P57. F = ftoi4(max(0, min(255, (vf9.x - w) * vf9.y * 255))) is computed in VU1 microcode (runtime VU1 core, FE_TOWARDZERO). Capture one fogged batch in PCSX2 (VU1 input packet: vertices, matrices, vf9) and run the same input through the recomp VU1 path, comparing the XYZF2 F lanes.",
-    "done_when": "F lanes of one captured fogged batch match PCSX2 bit for bit, recorded as a repeatable check."
-   },
-   {
     "id": "P61",
     "order": 50,
     "phase": "Q8",
@@ -393,9 +339,7 @@
     "phase": "Q8",
     "size": "M",
     "status": "Backlog",
-    "depends": [
-     "P27"
-    ],
+    "depends": [],
     "row": "Port / Game slice / build",
     "read": [
      "port/recomp/README.md Determinism replay",
@@ -404,7 +348,8 @@
     ],
     "title": "Native x86-64 Linux and Windows determinism validation",
     "description": "Replay P27's recorded boot-to-fight input with native x86-64 probe builds on real Linux and Windows x86-64 hosts or native x86-64 CI runners with the disc data available locally. Compare per-flip Sys, PLW and reference-renderer frame hashes against the macOS arm64 baseline and the translated-VM results.",
-    "done_when": "Native Linux x86-64 and Windows x86-64 replays reach the fight and match the baseline state hashes over the full scripted loop; frame differences are measured and explained; reproducible CI runs where the disc is locally available."
+    "done_when": "Native Linux x86-64 and Windows x86-64 replays reach the fight and match the baseline state hashes over the full scripted loop; frame differences are measured and explained; reproducible CI runs where the disc is locally available.",
+    "note": "2026-11-23: dropped the P27 dependency (user): P63 needs only P27's recorded boot-to-fight pad script and comparator, which exist (P27 note); P27 stays paused for the translated-VM part."
    },
    {
     "id": "P65",

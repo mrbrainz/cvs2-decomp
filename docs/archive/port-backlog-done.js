@@ -978,6 +978,44 @@
   "note": "2026-11-08 DONE. Measured on the gated fight replay (try/scratch/p48/run.sh, flips/s from the probe's per-second log via try/scratch/p48/rate.py; mc0/mc1 copies in cwd): baseline menus 17.7, fight 15.0 flips/s, gate flip 2043 at t+110 s. Profile (sample, 10 s in the fight, try/scratch/p48/fight.sample.txt): EE, VU1 and GS all on one thread; GS about half (WritePixel 1143, SampleTexture lambda 1096, Submit 486, ReadTexture with memmove about 500 samples). Changes, tools/ps2recomp-gs-perf.patch (applied by tools/setup_vendor.sh): (1) GSMem::TexturePageCache::Resolve reads VRAM directly instead of copying an 8 KiB page on every miss (thrashed across pages): menus 19.0, fight 16.0, PNG identical. (2) GSThreadedBackend (include/runtime/gs/gs_threaded_backend.h) wraps GSCpuBackend: draws, CLUT loads, transfers, uploads and VRAM writes are queued in order to one worker thread; every call returning data or presenting drains first. Each command carries the caller's fegetround() mode because the VU1 interpreter runs XGKICK submits under FE_TOWARDZERO (without this every pixel differed by up to 5). PS2_GS_SYNC=1 disables the worker. Result: menus 27.5, fight 30.0 flips/s (2x), gate at t+77 s; the scene PNG is byte-identical to the baseline (md5 1ab0c86f4813c461e13705b69deb310f), deterministic across runs. Remaining main-thread cost is EE + VU1 + IOP (P49, P50)."
  },
  {
+  "id": "P49",
+  "order": 40,
+  "phase": "Q3",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "P34"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "P34 note (docs/port-backlog.js)",
+   "try/scratch/p34/sample.txt"
+  ],
+  "title": "Recomp speed: VU1 interpreter pipeline scheduling cost (commitReadyPipelines, calculatePairReadyCycle)",
+  "description": "About 25% of active time: VU1Interpreter::commitReadyPipelines runs every cycle and calculatePairReadyCycle/markPairWrites for every instruction pair, plus the FMAC exact-result path. Candidates (UNVERIFIED): skip pipeline bookkeeping when no write is pending, cache decoded pairs and their hazard info per PC, fast path for straight-line code without XGKICK/divide in flight. Output (GIF packets) must stay identical.",
+  "done_when": "VU1 share in `sample` drops and menu-scene flips/s improves; GIF output hash of the P44 scene capture is unchanged.",
+  "note": "2026-11-08 EVIDENCE (after P48): with the GS on its worker thread the fight profile (try/scratch/p49/fight.sample.txt, 8 s) shows the GS worker busy about 4,800 of 5,800 samples (WritePixel 1634, SampleTexture lambda 1427, Submit 770, SampleTexture 464, ReadTexture 304), i.e. saturated; the EE thread spent 1,632 samples in __psynch_cvwait, mostly latchHostPresentationFrame draining the GS at each flip, and its own top costs are the IOP scheduler (IopKernel::beginNextReady 1323, nextWakeCycle 718, P50) ahead of VU1 (commitReadyPipelines 822, calculatePairReadyCycle 261, run 186). Tried: asynchronous per-flip presentation (GSThreadedBackend::PresentAsync, GS::latchHostPresentationFrame(false), probe re-latches synchronously before any capture; EE at most two frames ahead; now in tools/ps2recomp-gs-perf.patch): post-gate fight 26.5 to 26.8 flips/s, scene PNG still byte-identical. CONCLUSION: VU1 scheduling is not the frame-rate limit while the single GS worker is saturated; reducing VU1 cost alone will not raise fight flips/s. Do the GS rasteriser work first (banded multi-thread raster or per-pixel cost), then re-measure this ticket. 2026-11-08 FOLLOW-UP (banded GS raster, in tools/ps2recomp-gs-perf.patch): the GS worker splits each run of consecutive draws across band threads (default min(4, cores-2), PS2_GS_BANDS overrides; band = 8-row group % N, each pixel computed from its own coordinates so output is identical); runs end at any non-draw command and before a draw that samples VRAM written earlier in the run or writes VRAM read earlier in the run (conservative page ranges). Result: menus 28 to 40.7 flips/s, scene PNG byte-identical (1ab0c86f...); the fight stays about 26-30 flips/s because the EE thread is now saturated (fight profile try/scratch/p49/fight2.sample.txt: main thread 4230/4270 busy; sceDmaSend/VU1 path 1757, flFlip vsync wait 779 of which 712 is checkpointDue stepping the IOP (beginNextReady 403, nextWakeCycle 220), game draw code ~800; band helpers ~75% idle). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with. 2026-11-23: Won't fix (user): VU1Interpreter pipeline code is in tools/compilers/ps2recomp/ps2xRuntime/src/lib/vu/ps2_vu1_core.cpp; the code it targets lives in PS2Recomp, which is never edited (hard rule, 2026-11-08); the native port replaces these emulated layers (P23)."
+ },
+ {
+  "id": "P50",
+  "order": 41,
+  "phase": "Q3",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [
+   "P34"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "P34 note (docs/port-backlog.js)",
+   "try/scratch/p34/sample.txt"
+  ],
+  "title": "Recomp speed: IOP emulation scheduling (IopKernel::beginNextReady, nextWakeCycle)",
+  "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
+  "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
+  "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with. 2026-11-23: Won't fix (user): IopKernel::beginNextReady/nextWakeCycle are in tools/compilers/ps2recomp/ps2xIOP/src/emulator/core/iop_kernel.cpp; the code it targets lives in PS2Recomp, which is never edited (hard rule, 2026-11-08); the native port replaces these emulated layers (P23)."
+ },
+ {
   "id": "P52",
   "order": 42,
   "phase": "Q3",
@@ -1080,6 +1118,23 @@
   "description": "User live runs 2026-11-09: fight 23-26 flips/s (menus ~52) and visible interlacing in motion, same with CVS2_FPU_NEAREST=1, so not P07. Gated replay fight measures 30.0. Find what makes live fights slower than the gate (stage, both players, sound) and whether weave_fields (probe.cpp) can pair fields by guest field parity instead of flip order when below 30 flips/s. Related speed tickets: P49, P50.",
   "done_when": "Live fight at >= 30 flips/s or no combing at the measured rate, checked live by the user.",
   "note": "2026-11-09: closed. Fields were already paired by guest vsync parity; combing was motion between fields. Motion-adaptive deinterlace in probe.cpp (fcd5811e), CVS2_DEINT=0 = plain weave. User checked live: clean at ~24 flips/s. Live speed cost is library VU1 (P49)."
+ },
+ {
+  "id": "P59",
+  "order": 48,
+  "phase": "Q1",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md FPU (P07)",
+   "port/FLIB.md Session 51 PRIM 0x7D source"
+  ],
+  "title": "Per-vertex fog F bit-exact against PCSX2 (VU1)",
+  "description": "Split from P57. F = ftoi4(max(0, min(255, (vf9.x - w) * vf9.y * 255))) is computed in VU1 microcode (runtime VU1 core, FE_TOWARDZERO). Capture one fogged batch in PCSX2 (VU1 input packet: vertices, matrices, vf9) and run the same input through the recomp VU1 path, comparing the XYZF2 F lanes.",
+  "done_when": "F lanes of one captured fogged batch match PCSX2 bit for bit, recorded as a repeatable check.",
+  "note": "2026-11-23: Won't fix (user): compares PS2Recomp's runtime VU1 core with PCSX2; a mismatch could only be fixed inside PS2Recomp (never edited). Native fog will be checked as part of the native 3D path."
  },
  {
   "id": "P60",
