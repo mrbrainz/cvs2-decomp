@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ABI/probe against the already installed PS2Recomp runtime; no downloads.
+"""Build probe and game against the already installed PS2Recomp runtime; no downloads.
 Generated guest C++ and registration stay in ignored port/build/recomp.
 """
 import platform
@@ -10,12 +10,19 @@ import re
 import shlex
 import ast
 import subprocess
-from recomp_closure import inventory
+import time
 from recomp_resume_patch import patch as patch_resume_labels
 from recomp_libm_patch import patch as patch_libm
 
-# main in config/symbol_addrs.txt; guest entry included alongside the closure.
+# main in config/symbol_addrs.txt; the guest entry must be in the generated set.
 MAIN_ENTRY = 0x1450E0
+GAME_CODE_END = 0x36B080  # config/cvs2.yaml .text end; higher analyzer entries are data
+# The direct-call boundaries installed by init_thunks.cpp. Keep these as lookup
+# forwarders so generated direct calls still reach the host override.
+HLE_FORWARDERS = {
+    0x124340, 0x124360, 0x125CC0, 0x128080, 0x134D00,
+    0x135CD0, 0x1452A0, 0x2E0230, 0x2E0390,
+}
 
 
 import json
@@ -87,15 +94,26 @@ def main():
             _SWITCH_LABELS = None
         patch_resume_labels(generated, labels_json)  # P35, idempotent
         patch_libm(generated)  # P41: soft-double libm ABI for analyzer-stubbed cos/sin/..., idempotent
-        files, seen, boundaries = inventory(generated)
-        # Runtime auto-stubs are excluded: unresolved dispatch is observable, never silently stubbed.
-        for a in sorted(seen | {MAIN_ENTRY}):
-            if a in files and a not in boundaries:
-                name, path = files[a]
+        files = {}
+        for path in generated.glob('*_0x*.cpp'):
+            try:
+                address = int(path.stem.rsplit('_0x', 1)[1], 16)
+            except (IndexError, ValueError):
+                continue
+            if address < GAME_CODE_END:
+                if address in files:
+                    raise ValueError(f'duplicate generated address 0x{address:08X}')
+                files[address] = path
+        if MAIN_ENTRY not in files:
+            raise ValueError('main missing from generated game bodies')
+        if not HLE_FORWARDERS <= files.keys():
+            raise ValueError(f'missing HLE forwarders: {sorted(HLE_FORWARDERS - files.keys())}')
+        for address, path in sorted(files.items()):
+            if address in HLE_FORWARDERS:
+                forwarders.append((address, path.stem))
+            else:
                 sources.append(path)
-                entries.append((a, path.stem))
-        for a, name in sorted(boundaries.items()):
-            forwarders.append((a, files[a][1].stem))
+                entries.append((address, path.stem))
         flags += ['-I', str(generated)]
     registration = output/'register.cpp'
     text = ('#include "override_abi.h"\n' + ''.join(
@@ -104,7 +122,7 @@ def main():
                 f'auto fn=rt->lookupFunction(0x{a:x}); if (!fn) throw cvs2::recomp::Unimplemented(0x{a:x}, "{n}");\n'
                 'fn(ram,c,rt); }\n' for a,n in forwarders) +
         'void cvs2_register_closure(PS2Runtime &rt) {\n' + ''.join(
-        f'rt.replaceFunction(0x{r:x}, {n});\n' for a, n in entries for r in resume_labels(files[a][1], a)) + ''.join(
+        f'rt.replaceFunction(0x{r:x}, {n});\n' for a, n in entries for r in resume_labels(files[a], a)) + ''.join(
         f'rt.replaceFunction(0x{a:x}, {n});\n' for a, n in entries) + '}\n')
     if not registration.exists() or registration.read_text() != text:  # keep its mtime: no rebuild
         registration.write_text(text)
@@ -155,26 +173,33 @@ def main():
             raise RuntimeError(f'{source.name}:\n{r.stderr[-4000:]}')
         stamp.write_text(signature)
         return str(obj)
+    compile_start = time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         tasks = [pool.submit(compile_one, source) for source in sources]
         game_task = pool.submit(compile_one, root/'port/recomp/probe.cpp', True)
         objects = [task.result() for task in tasks]
         game_object = game_task.result()
+    compile_seconds = time.monotonic() - compile_start
     sdl_libs = []
     try:
         sdl_libs = shlex.split(subprocess.check_output(['pkg-config', '--libs', 'sdl3'], text=True))   # P62: shims use SDL3
     except Exception:
         pass
+    link_seconds = {}
     for name, selected in [('probe', objects), ('cvs2', [game_object if source.name == 'probe.cpp' else obj for source, obj in zip(sources, objects)])]:
         executable = output/name
         rsp = output/(name+'.rsp')
         rsp.write_text(' '.join(shlex.quote(str(o)) for o in selected + native_objects))
+        link_start = time.monotonic()
         linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs, *sdl_libs,
                         *([] if platform.system() == 'Darwin' else ['-lcrypto']), '-o', str(executable)], cwd=build, capture_output=True, text=True)
         if linked.returncode:
             raise SystemExit(linked.stderr[-6000:])
+        link_seconds[name] = time.monotonic() - link_start
     print(f'Built {output}/probe and cvs2: {len(entries)} guest bodies, {len(forwarders)} boundary forwarders, '
           f'{len(native_objects)} native bodies (P85)')
+    print(f'Compile {compile_seconds:.1f}s; link probe {link_seconds["probe"]:.1f}s, '
+          f'cvs2 {link_seconds["cvs2"]:.1f}s; probe {((output/"probe").stat().st_size / 1048576):.1f} MiB')
 
 
 if __name__ == '__main__':

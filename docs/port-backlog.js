@@ -357,23 +357,6 @@
     "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
    },
    {
-    "id": "P86",
-    "order": 54,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "tools/recomp_closure.py header and INDIRECT map",
-     "port/recomp/README.md Regenerating the PS2Recomp output (P32)",
-     "port/recomp/README.md Boot-path coverage (P65)"
-    ],
-    "title": "Link every recompiled game function, not only the observed closure",
-    "description": "The probe links the curated closure of tools/recomp_closure.py (12,915 bodies), whose INDIRECT map lists only JALR targets seen in runs so far; recomp_regen.py emits 14,277 functions. Any function reached later through a pointer table and missing from the closure ends a live run (P52: pshl00_00_move after a Hadouken; P54: flUpdateSSSystem). A playable game cannot depend on every character, move, mode and stage having been observed first. Link all generated bodies below 0x36B080 (keep the skip list and HLE overrides), so the dispatcher resolves any game address; keep the closure tool as a coverage report only. Measure probe size, -O1 build time and link time.",
-    "done_when": "The O1 probe links every generated function below 0x36B080 except the documented skip list; the P68 fight loop keeps its state and frame hashes; a run that reaches a function outside the old closure no longer stops; build time and binary size recorded in port/recomp/README.md."
-   },
-   {
     "id": "P87",
     "order": 55,
     "phase": "Q9",
@@ -819,6 +802,7 @@
    "P82",
    "P83",
    "P85",
+   "P86",
    "P96"
   ]
  },
