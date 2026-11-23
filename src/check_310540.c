@@ -257,7 +257,35 @@ static void tk_eff_cursor5_mv(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", entry_disp_dataN);
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", Check_InputLever);
+M2C_UNK Sound_Heart_SYSTEM(M2C_UNK, M2C_UNK);
+extern u8 kbd[8];
+extern u8 cursor_number_tbl[];
+static u8 Check_InputLever(s32 arg0);
+static u8 Check_InputLever(s32 arg0) {
+    u8 var_s0;
+
+    var_s0 = 0;
+    if (tk_sw_on_ck(1) != 0 || kbd[2] == 0x52) {
+        var_s0 = 1;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (tk_sw_on_ck(2) != 0 || kbd[2] == 0x51) {
+        var_s0 = 2;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (tk_sw_on_ck(4) != 0 || kbd[2] == 0x50) {
+        var_s0 = 3;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (tk_sw_on_ck(8) != 0 || kbd[2] == 0x4F) {
+        var_s0 = 4;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (kbd[2] == 0x2B && (kbd[3] & 0x22)) {
+        var_s0 = 6;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (kbd[2] == 0x2B) {
+        var_s0 = 5;
+        Sound_Heart_SYSTEM(0, 0x90);
+    }
+    return *(((arg0 & 0xFF) * 7) + (cursor_number_tbl + (var_s0 & 0xFF)));
+}
 
 extern u8 user_prof[];
 static s32 Check_NecessaryInput(void);
@@ -276,7 +304,6 @@ static s32 Check_NecessaryInput(void) {
 INCLUDE_ASM("asm/nonmatchings/check_310540", mail_check);
 
 extern u8 user_prof[];
-M2C_UNK Sound_Heart_SYSTEM(M2C_UNK, M2C_UNK);
 s32 mail_check(u8 *);
 static void Check_AttoMark();
 static void Check_AttoMark(void) {
