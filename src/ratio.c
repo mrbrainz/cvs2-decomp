@@ -32,7 +32,48 @@ void ratio_sub_wait(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_sel);
+void dm02_00_set4();
+void ratio_sub_sel(PLW *arg0);
+void ratio_sub_sel(PLW *arg0) {
+    s32 temp_a0;
+    s32 var_v1;
+    s8 *var_a1;
+    s8 temp_a2;
+    u16 temp_a1;
+    u8 *temp_a3;
+    u8 temp_v1_2;
+
+    if (SelectWork.cnt <= 0) {
+        SelectWork.state[arg0->unk_548] += 1;
+        dm02_00_set4(arg0);
+        return;
+    }
+    temp_a2 = arg0->unk_548;
+    var_a1 = (s8 *)SelectWork.hold + temp_a2;
+    temp_v1_2 = *var_a1;
+    if (temp_v1_2 == 0) {
+        temp_a3 = *(u8 **)((u8 *)arg0 + 0x4EC);
+        temp_a1 = *(u16 *)(temp_a3 + 4);
+        if (temp_a1 & 0x8770) {
+            SelectWork.state[temp_a2] += 1;
+            dm02_00_set4(arg0);
+        } else {
+            temp_a0 = temp_a1 | *(u16 *)(temp_a3 + 0x10);
+            if (temp_a0 & 4) {
+                SelectWork.sel[temp_a2] -= 1;
+                SelectWork.hold[arg0->unk_548] = 1;
+                CpSnd_sl_vo_Req((arg0->unk_548 * 4) & 0xFF, 8, 0);
+            } else if (temp_a0 & 8) {
+                SelectWork.sel[temp_a2] += 1;
+                SelectWork.hold[arg0->unk_548] = 1;
+                CpSnd_sl_vo_Req((arg0->unk_548 * 4) & 0xFF, 8, 0);
+            }
+        }
+        SelectWork.sel[arg0->unk_548] = (SelectWork.sel[arg0->unk_548] + 3) % 3;
+    } else {
+        *var_a1 = temp_v1_2 - 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_dec);
 
