@@ -28,6 +28,21 @@ class Normalization(unittest.TestCase):
             self.assertEqual(reconcile_large_relocations(asm, bad, target, candidate), target)
         self.assertEqual(reconcile_large_relocations(asm, obj, target, ['lui v0', 'addiu v1,v0,30144']), target)
 
+    def test_signed_low_half_addend_below_0x10000(self):
+        """R219: %lo(mem + 0xBB68) is lui 0x1 + addiu -17560 in the object (is_356080/init_univmem)."""
+        asm = [' /* x */ lui $v1, %hi(mem + 0xBB68)',
+               ' /* x */ addiu $a0, $v1, %lo(mem + 0xBB68)']
+        obj = [' 0: lui v1,0x1', ' 0: R_MIPS_HI16 mem',
+               ' 4: addiu a0,v1,-17560', ' 4: R_MIPS_LO16 mem']
+        target = ['lui v1', 'addiu a0,v1,47976']
+        candidate = ['lui v1', 'addiu a0,v1,-17560']
+        self.assertEqual(reconcile_large_relocations(asm, obj, target, candidate), candidate)
+        self.assertEqual(reconcile_large_relocations(asm, [' 0: lui v1,0x0', *obj[1:]], target, candidate), target)
+        self.assertEqual(reconcile_large_relocations(asm, obj, target, ['lui v1', 'addiu a1,v1,-17560']), target)
+        small = [' /* x */ lui $v1, %hi(mem + 0x10)', ' /* x */ addiu $a0, $v1, %lo(mem + 0x10)']
+        self.assertEqual(reconcile_large_relocations(small, obj, ['lui v1', 'addiu a0,v1,16'], candidate),
+                         ['lui v1', 'addiu a0,v1,16'])
+
     def test_intra_function_branch_offsets_are_compared(self):
         """R223: switch cases 0/2 that fall through (+5) instead of break (+0x24) must not score MATCH."""
         asm = ['glabel f',
