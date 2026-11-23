@@ -1365,6 +1365,30 @@
   "done_when": "Each condition is triggered in a test and ends the run with its own stop_reason; a bad usage reading stops the run; docs list the thresholds."
  },
  {
+  "id": "R60",
+  "order": 68,
+  "phase": "P2",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "R57",
+   "R58"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_telemetry.py",
+   "docs/parallel-matching.md",
+   "docs/matching/openai-api.md",
+   "tools/match_openai_api.py",
+   "tools/match_api_bench.py"
+  ],
+  "title": "Matching: evaluate a minimal direct OpenAI API backend",
+  "description": "Prototype an opt-in direct API backend with only matching instructions and necessary task context, avoiding general CLI agent overhead. Preserve compiler feedback, low reasoning where supported, stop conditions and usage accounting; support explicit model, credential handling and enforceable dispatch/spend controls consistent with R18. API billing is separate from ChatGPT-plan CLI usage. Prepare offline with mocked responses; live calls require configured credentials and an explicit bounded dollar allowance. Compare the same frozen targets and drafts with the CLI before proposing adoption.",
+  "done_when": "Offline adapter, usage/error/budget tests pass; secrets never logged; approved comparison reports actual API cost, caching, latency and integrated-match yield, with exact model identity and any model mismatch disclosed. Document measured recommendation without automatic backend migration.",
+  "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline API adapter and paired harness ready. Explicit gpt-6.1-sol/low; no tools/history/CLI instructions; token-count-before-generation, Decimal reservations, output/call caps, cache-write-aware usage pricing, no retries, fail closed on unknown billing/model/tier. R18-compatible factory; production registry unchanged. Frozen try/r60_api_benchmark uses abise/sippu seeds at diff 19/21, up to 2 attempts/target/arm: <=4 API generations +4 count requests +4 CLI launches. Proposed $0.30 API allowance (worst-case generation reservation $0.26384), input<=10000/output<=4096. 110 relevant offline tests pass. No OPENAI_API_KEY configured; no network/model calls performed. Awaiting credentials and explicit bounded dollar/call approval; API invoice, integrated efficiency and live adoption remain unverified. 2026-10-29: PARKED by user: no separate API spend wanted. No API requests or charges occurred. Retain unused offline prototype; do not request credentials, launch the API comparison or resume API work unless user explicitly revisits this decision. 2026-11-23: Won't fix (user): direct OpenAI API backend experiment superseded by the Claude Sonnet swarm-matcher route (docs/matching-swarm.md evaluation: 9-32% hit rate, about 0.9-2.9M tokens per match); no further model-routing experiments planned."
+ },
+ {
   "id": "R70",
   "order": 69,
   "phase": "P2",
@@ -1630,6 +1654,28 @@
   "note": "2026-10-29 s107: All six retained manifests/drafts retrieved and recorded scores reproduced. Targeted compiler-only hypotheses yielded fog_set_stage, ratio_sel_team_check and pl01_sp30; commits 413bb10 (+2), 8136a58 (+1). Full-TU rescoring, ninja byte equality, explicit check.py and coverage passed. INCLUDE_ASM 6418 -> 6415; game 7463/12028 (62.05%). No tools/shared inputs or library edits, inference/API calls or broad sweep. Three unresolved differences and caller/prototype limitations documented in docs/matching-near-miss.md; retained submitted drafts in queue, R79 records follow-up. Evidence try/s107_r78/. No active claims or running jobs."
  },
  {
+  "id": "R61",
+  "order": 79,
+  "phase": "P2",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [
+   "R58"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching/codex-benchmark.md",
+   "tools/match_codex_bench.py",
+   "tools/match_daemon.py",
+   "tools/match_request_bench.py",
+   "tools/test_match_codex_feedback.py"
+  ],
+  "title": "Minimal Codex profile: validate match yield with compiler feedback",
+  "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
+  "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
+  "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision. 2026-11-23: Won't fix (user): minimal Codex profile yield check superseded by the Claude Sonnet swarm-matcher route (docs/matching-swarm.md evaluation: 9-32% hit rate, about 0.9-2.9M tokens per match); no further model-routing experiments planned."
+ },
+ {
   "id": "R80",
   "order": 80,
   "phase": "P2",
@@ -1881,6 +1927,23 @@
   "done_when": "Offline fixtures reproduce session target/call/integrated totals; report separates exact function matches, integrated matches, strict improvements, unchanged/worse scores, compile failures, rejected replies, errors and skipped targets. Paired arms use identical frozen inputs and disclose model/options/context changes, calls, tokens, compiler time and wall time; no live calls merely to complete preparation.",
   "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
   "note": "2026-10-30 done offline: tools/match_baseline.py freeze/report/compare + 4 fixture tests; frozen try/baselines/246aa9f1... reproduces 100 targets/199 calls/1 integrated (model 1, CPU 0); 79 unchanged/worse, 17 no scored proposal, 3 strict improvements; calls: 60 same-score identical C, 61 same-score different C, 34 worse, 39 compile failures, 1 rejected; seeds UNVERIFIED (mtime only, not hashed at run time); options UNVERIFIED. No live calls."
+ },
+ {
+  "id": "R15",
+  "order": 86,
+  "phase": "P4",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [
+   "R14",
+   "R02"
+  ],
+  "row": "",
+  "read": [],
+  "title": "Learned routing",
+  "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
+  "done_when": "Routing report from attempts.jsonl; router uses it.",
+  "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs. 2026-11-23: Won't fix (user): learned multi-model routing superseded by the Claude Sonnet swarm-matcher route (docs/matching-swarm.md evaluation: 9-32% hit rate, about 0.9-2.9M tokens per match); no further model-routing experiments planned."
  },
  {
   "id": "R87",
@@ -2576,6 +2639,25 @@
   "description": "m2c switch bodies use 'case N: call(); return;' with 'irregular' comments; the matched form was break-style (pl10/pl10_jatck_set). Add a variant that normalises switch tails and strips m2c comments, then rescores.",
   "done_when": "Variant with tests; rescore of pl10_jatck_set draft improves or matches without a model call.",
   "note": "2026-11-03: Done (switch part). switch_break now also rewrites return->break for tail-position switches nested in if/else (nothing runs after them); comments no longer hide loops/switches check. Verified through the three sibling matches above; pl10_jatck_set was already integrated. m2c comment stripping not needed for scoring and not added."
+ },
+ {
+  "id": "R69",
+  "order": 115,
+  "phase": "P2",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [
+   "R15",
+   "R66"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_route.py"
+  ],
+  "title": "Approved data run for R15 learned routing",
+  "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
+  "done_when": "Route table produced from real data; recommendation documented.",
+  "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-11-23: Won't fix (user): approved data run for R15 learned routing superseded by the Claude Sonnet swarm-matcher route (docs/matching-swarm.md evaluation: 9-32% hit rate, about 0.9-2.9M tokens per match); no further model-routing experiments planned."
  },
  {
   "id": "R130",
