@@ -8,12 +8,12 @@ extern s32 np;
 void nfDisp();
 
 extern s8 FontON;
-extern PLW *RAM_NEC_FONT_START;
+extern s32 RAM_NEC_FONT_START;
 void nfStartUp(PLW *wk);
 void nfStartUp(PLW *wk) {
     np = (s32) ((u8 *)RAM_NEC_FONT_START + 0xEE000);
     memset(np, 0, 0x14D0);
-    nfLoad(RAM_NEC_FONT_START, 1, 0);
+    nfLoad((PLW *)RAM_NEC_FONT_START, 1, 0);
     M2C_FIELD(np, s32 *, 0x148C) = (s32) M2C_FIELD(np, s32 *, 0x1488);
     M2C_FIELD(np, s32 *, 0x1494) = (s32) M2C_FIELD(np, s32 *, 0x1490);
     M2C_FIELD(np, s32 *, 0x149C) = (s32) M2C_FIELD(np, s32 *, 0x1498);
