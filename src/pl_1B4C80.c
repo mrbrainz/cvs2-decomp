@@ -439,7 +439,38 @@ void tex_sel_sub_ck(PLW *wk) {
     (SelectWork.a + 4)[wk->unk_548] += 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_grb);
+void tex_sel_sub_grb(PLW *wk);
+void tex_sel_sub_grb(PLW *wk) {
+    s32 temp_a0;
+    s32 temp_a1;
+    u16 *pad;
+    u8 *p;
+
+    temp_a1 = wk->unk_518[0x14];
+    pad = M2C_FIELD(wk, u16 **, 0x4EC);
+    temp_a0 = pad[2] | pad[8];
+    if (temp_a0 & 4) {
+        wk->unk_518[0x14] = temp_a1 - 1;
+    } else if (temp_a0 & 8) {
+        wk->unk_518[0x14] = temp_a1 + 1;
+    }
+    if (wk->unk_518[0x14] < 0) {
+        wk->unk_518[0x14] += 8;
+    }
+    if (wk->unk_518[0x14] >= 8) {
+        wk->unk_518[0x14] -= 8;
+    }
+    if (wk->unk_518[0x14] != temp_a1) {
+        reload_flag |= wk->unk_4B3[0x25] + 4;
+        CpSnd_sl_vo_Req((wk->unk_548 * 4) & 0xFF, 8, 0);
+    }
+    if ((*(u16 **)(wk->unk_4B3 + 0x39))[2] & 0x8770) {
+        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
+        p = (u8 *)&SelectWork.f4_s8 + wk->unk_548;
+        *p += 1;
+        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 1) & 0xFF, 8, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_pl);
 
