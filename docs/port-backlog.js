@@ -351,31 +351,6 @@
     "done_when": "The first menu renders its loaded 3D models and text through the native draw path after Start; Right and Cross still select item 1 on two runs with stable menu frame hashes, and no counted menu resource/model boundaries remain.",
     "note": "2026-11-23 (Codex): read-only dependency check: menu_model_set00 iterates menu_model_set00_tbl at 0x381A18; its third five-byte row is {state 7, model 14, kind 0, id 2, pos 0}. Work_move(3) therefore reaches unmatched cs_menu_007 when the real menu work chain runs. D13 must finish before P84 can remove the counted Work_move boundary.",
     "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
-   },
-   {
-    "id": "P68",
-    "order": 55,
-    "phase": "Q6",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "P65",
-     "P66",
-     "P74"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md (Determinism replay (P27), Boot-path coverage (P65))",
-     "port/tools/p27_boot_to_fight.pad",
-     "port/tools/determinism.py",
-     "docs/archive/port-backlog-done.js P27 note and P65 note",
-     "CONTEXT.md Open decisions (native pointer width)"
-    ],
-    "title": "First fight loop on the recomp-hybrid runtime: scripted fight input, 3D stage, deterministic",
-    "description": "Rescoped 2026-11-23 for the user's recomp-hybrid route (P65): the static recomp is the runtime, with HLE overrides and native matched bodies only where pointer-safe. P27 already boots to a fight deterministically (port/tools/p27_boot_to_fight.pad, fight at flip 1773, 2,100 flips identical on two macOS runs), but its script ends at flip 1725, so no fight input is exercised. Extend a copy of that script with movement and attack presses for at least 60 fight flips, record the fighter pair and stage it selects, run the O1 probe twice with per-flip state and frame hashes (CVS2_PROBE_STATE_HASH / determinism.py), capture PNGs at chosen fight flips to confirm the 3D stage and both fighters render through the recomp GS raster host path, and run the coverage build (CVS2_BOOT_COVERAGE, tools/recomp_boot_coverage.py; it may need a flip-range option instead of --until) over the fight phase to inventory reached HLE overrides and game asm bodies. Any Unimplemented override or render gap becomes its own ticket.",
-    "done_when": "Two fresh runs from launch reach the fight and run at least 60 fight flips under scripted movement/attack input with identical state and frame hashes; PNGs at stated fight flips show the stage and both fighters (characters, stage and flips recorded in the note); the fight-phase coverage log lists the HLE overrides and game asm bodies reached and no Unimplemented override was hit; the command lines and results are in port/recomp/README.md.",
-    "origin": "User 2026-11-20: add desktop-port work after P64",
-    "note": "2026-11-23: route decision (user, P65): recomp hybrid. Read 'native' here as the recomp runtime with HLE overrides and pointer-safe native bodies; the host-type route is blocked on pointer width (CONTEXT Open decisions). 2026-11-23: rescoped to the recomp-hybrid runtime (user request); original host-type wording retired with the P65 route decision."
    }
   ],
   "completed_ids": [
@@ -427,6 +402,7 @@
    "P65",
    "P66",
    "P67",
+   "P68",
    "P69",
    "P70",
    "P71",

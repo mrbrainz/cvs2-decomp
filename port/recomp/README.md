@@ -237,6 +237,61 @@ reference-renderer frame hash. The comparator checks the ELF and input digests,
 complete flip sequence, and first differing state field; `--frames` also checks
 the rendered output. Trace and log files stay under ignored `try/scratch/`.
 
+## First fight loop (P68)
+
+`port/recomp/p68_fight.pad` is the P27 boot script plus 42 fight presses from flip 1800 to 2517 (walk
+forward/back, crouch, jump, Square/Cross/Triangle/Circle, crouching attacks). It has no port fields, so both pads
+receive the same input and both fighters move. The script selects **Ryu (P1) vs Ryo (P2), both C-Groove, training
+mode** (`TrainingControll`/`training_disp` run, timer shows infinity) on stage TU **st05** (glacier ice field with
+a seal; the stage's display name is UNVERIFIED). The fight scene starts at flip 1773.
+
+```
+CVS2_PROBE_PNG_FLIP=1780,1850,1950,2050,2150,2250,2350,2450,2540 CVS2_PROBE_RAW=1 \
+  python3 port/tools/determinism.py record --pad port/recomp/p68_fight.pad --out try/scratch/p68/run_a \
+  --stop-flip 2600 --seconds 300
+python3 port/tools/determinism.py compare --frames try/scratch/p68/run_a try/scratch/p68/run_b
+```
+
+2026-11-23 (macOS arm64, O1 probe): two runs from launch (run_a, run_b) matched all 2,600 flips of state and frame
+hashes (827 fight flips), and the raw RGBA at all nine PNG flips was byte-identical. The PNGs show the stage, both
+fighters and the HUD (1780 is the round-start wipe; Ryu jumps at 1950 and crouch-punches at 2450). Hits land from
+flip 1996 (`damage_point_set`, `hit_efct_set`, `combo_nando` first run there). No `Unimplemented` override fired (any
+one ends the probe with exit 2).
+
+Fight-phase coverage: `CVS2_BOOT_COVERAGE_FROM=<flip>` re-arms every first-hit flag at that flip
+(port/tools/boot_coverage.h, override_log.h), so each body that runs from then on is logged once more; without the
+variable the log is unchanged. `--from-flip` selects that window:
+
+```
+CVS2_BOOT_COVERAGE=$PWD/try/scratch/p68/cov_a.log CVS2_BOOT_COVERAGE_FROM=1773 \
+  python3 port/tools/determinism.py record --probe port/build/recomp-cov-O1/probe \
+  --pad port/recomp/p68_fight.pad --out try/scratch/p68/cov_run_a --stop-flip 2600 --seconds 500
+python3 tools/recomp_boot_coverage.py try/scratch/p68/cov_a.log --from-flip 1773
+```
+
+Two coverage runs wrote identical logs, and their state traces matched run_a (the hook does not perturb the guest).
+A normal O1 rebuild with the new headers also matched run_a, including frame hashes. Flips 1773-2600: 660 bodies =
+375 matched game (51 TUs; largest pl_266FC0 83, dm 43, cmd 34), **80 game asm** (31 TUs), 193 library (56 TUs;
+flmatmul33 38, flupdatesspalette 14, adxm 11), 12 HLE overrides, none unmapped. The overrides are
+vblank_interrupt, dma_send, display, h_sdRequestN, h_sdSoundServerN, square_root, copy, flip, make_load_image
+(1776), h_sdStreamStartN (1923), thunk_flGetFrame and thunk_flAllocMemory (1925). The game asm bodies, grouped:
+- player/fight core: pl_wait, player_move, sp_gauge_sub, vit_rcv_sub, pl_char_move, pl_yusen_set, land_pos_ck,
+  hit_back_sub, pl_chr_tbl_sd, CpSnd_pl_vo_Req, body_main, pl_hp_recover, suv_disp_timer.
+- damage and guard: super_calc, oshi_check, blocking_ok_ck, jd_ok_ck, shl_slow_ck, sp_point_set, super_add,
+  damage_point_set, gp_at_sub, gp_dm_sub, gp_dm_calc, combo_nando, the dm09_00_0005/0008/0011 helpers and
+  dm09_sp_calc_ss.
+- training and pause: TrainingControll, training_disp, CS_PauseCheck, CS_PauseCheckSub.
+- stage st05: st05_01_move and st05_05_move.
+- HUD and messages: pit01_00/01/04, pit01_mv02_c0/mv03, pit02_mv01/mv04, sign_control, sign_type00/01/06,
+  sign_type00_set, push_q, add_gp_calc, sign_mess_set, SerifuDraw, FontPut, draw_playe_name.
+- draw and camera: scr_main, WorkStackSort, wipe_screen_mv, camera_set_on_{stage,gauge,player,cockpit}_grid,
+  draw_work_model, draw_work_model_exec, draw_work_stack, draw_work_efct_model_exec, cptrans_sub, cptrans_shd,
+  cpExecuteClay, flMeltTrans.
+- effects: ef_jmp_move2, ef_back_dust_set, hit_efct_set, set02_ef_move.
+- input, net and sync: mlPADGetALL, flPADACRConf, sw_data_conv_sub, cpsprsyc, akebono_pull.
+- misc: no2code, LoadTask, Vib_req.
+`--json` prints the full list. Logs stay in ignored try/scratch/p68/.
+
 ## Regenerating the PS2Recomp output (P32)
 `python3 tools/recomp_regen.py` (add `--force` to redo) runs analyzer, pass 1, `recomp_cfg.py` and pass 2 from
 build/SLUS_202.46.elf into port/build/recomp-gen/out2 (about 11 s, 14,277 functions, 0 errors; stubs 365 -> 376, skip 353).
