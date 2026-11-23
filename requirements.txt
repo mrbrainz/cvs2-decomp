@@ -1,4 +1,4 @@
 m2c==0.4.7
 rabbitizer==1.16.2
 spimdisasm==1.42.4
-splat64==0.50.1
+splat64[mips]==0.50.1
