@@ -366,7 +366,7 @@ void to_game_init(PLW *wk) {
     wk->unk_518[0x2B] = 0;
     wk->unk_518[0x2C] = 0;
     wk->unk_518[0x2D] = 0;
-    M2C_FIELD(wk, s16 *, 0x546) = 0;
+    wk->unk_546 = 0;
     Sys->unk_13F[0xB + wk->unk_548] = 0;
     Sys->unk_13F[0xD + wk->unk_548] = 0;
     Sys->unk_13F[0x3D + wk->unk_548] = 0;
@@ -386,7 +386,7 @@ static void to_continue_init(PLW *wk) {
     wk->unk_558[0x16] = 0;
     M2C_FIELD(wk, s32 *, 0x530) = (s32) M2C_FIELD(wk, s32 *, 0x4E8);
     wk->unk_4B3[0x28] = 0;
-    M2C_FIELD(wk, s16 *, 0x546) = 0;
+    wk->unk_546 = 0;
     cont_nando();
 }
 

@@ -585,8 +585,8 @@ void timer_dec_sub(PLW *wk) {
         if ((wk->unk_005 == 0) && (wk->unk_006 == 8)) {
             wk->unk_1E2 = 0;
         } else {
-            temp_v1_16 = M2C_FIELD(wk, s16 *, 0x23A) - 1;
-            M2C_FIELD(wk, s16 *, 0x23A) = temp_v1_16;
+            temp_v1_16 = wk->unk_23A - 1;
+            wk->unk_23A = temp_v1_16;
             if ((s16) temp_v1_16 == 0) {
                 ((struct { s8 p[0x23a]; s16 v; } *)wk)->v = 3;
                 wk->unk_15A -= 1;
@@ -2588,7 +2588,7 @@ void pl_mv0F2(PLW *wk) {
         super_calc(wk, 0x48);
         ef_zanzo_set(wk, 5);
         wk->unk_15A = wk->unk_1E2;
-        M2C_FIELD(wk, s16 *, 0x23A) = 3;
+        wk->unk_23A = 3;
     }
 }
 
@@ -5722,9 +5722,9 @@ void pl_walk_set(PLW *wk) {
 void pl_walk_rate(PLW *wk) {
 
     if (wk->unk_022 == 0) {
-        wk->vel_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x388), s32 *, 0);
+        wk->vel_x = M2C_FIELD(wk->unk_388, s32 *, 0);
     } else {
-        wk->vel_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x388), s32 *, 4);
+        wk->vel_x = M2C_FIELD(wk->unk_388, s32 *, 4);
     }
     if (wk->dir != 0) {
         wk->vel_x = -wk->vel_x;
@@ -5873,7 +5873,7 @@ void pl_to_ochi(PLW *arg0) {
     arg0->unk_190[3] = 0;
     arg0->unk_1B1[0] = 0;
     arg0->unk_18F = 0;
-    M2C_FIELD(arg0, s16 *, 0x20C) = 0;
+    arg0->unk_20C = 0;
     arg0->unk_196[2] = 0;
     arg0->unk_19E[2] = 0;
     arg0->unk_1B4[0] = 0;
@@ -5935,7 +5935,7 @@ void pl_to_clr(PLW *arg0) {
     arg0->unk_190[3] = 0;
     arg0->unk_1B1[0] = 0;
     arg0->unk_18F = 0;
-    M2C_FIELD(arg0, s16 *, 0x20C) = 0;
+    arg0->unk_20C = 0;
     arg0->unk_196[1] = 0;
     arg0->unk_196[2] = 0;
     arg0->unk_19E[2] = 0;

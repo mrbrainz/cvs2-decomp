@@ -850,7 +850,7 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", raijin_pos);
 
 void pls1b_die(PLW *wk) {
     wk->unk_004 += 1;
-    M2C_FIELD(wk, s32 *, 0x84) = 0;
+    wk->unk_084_bits = 0;
     pls1b_ers();
 }
 

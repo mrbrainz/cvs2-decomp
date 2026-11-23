@@ -168,7 +168,7 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
             temp_v1 = arg1->opp->unk_548;
             temp_v0->unk_08C = temp_v1;
             if (temp_v1 != 0) {
-                M2C_FIELD(temp_v0, s32 *, 0x80) = 0x43340000;
+                temp_v0->unk_080_bits = 0x43340000;
             }
             pl_gp_calc(arg1->opp, arg0->vel_x, -1);
         }

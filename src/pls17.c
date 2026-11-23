@@ -100,7 +100,7 @@ void pls17_int(PLW *wk) {
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_046 = (s16) (wk->unk_046 - 4);
     wk->alpha = 1.0f;
     wk->disp_flags = temp_s0->disp_flags;
     wk->disp_flags |= 0x20;

@@ -106,7 +106,7 @@ void st07_05_move(PLW *arg0) {
             if ((s16) temp_v1 == 0) {
                 arg0->unk_004 = (s8) (arg0->unk_004 + 1);
                 arg0->disp_flags = 3;
-                M2C_FIELD(arg0, s32 *, 0x7C) = 0x43200000;
+                arg0->unk_07C_bits = 0x43200000;
                 if (arg0->unk_022 != 0) {
                     arg0->disp_flags = 0;
                 }

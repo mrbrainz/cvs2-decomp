@@ -136,7 +136,8 @@ typedef struct PLW {
             /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
         };
     };
-    /* 0x044 */ s8 unk_044[0x4];
+    /* 0x044 */ s8 unk_044[0x2];
+    /* 0x046 */ s16 unk_046; /* M2C_FIELD on PLW *: s16 x14 in efct0b_int2 0x17d390, free_int_0028A7E0 0x28a7e0, efct_int_0028A8A0 0x28a8a0 +4 more; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x048 */ union {
         f32 unk_048; /* f32 (19 uses on wk): -= 0.1f, *= 0.8f next to unk_04C; one s32 store of 0x3F3D70A4 (0.74f bits) stays M2C_FIELD */
         struct {
@@ -167,7 +168,12 @@ typedef struct PLW {
             /* 0x058 */ s32 unk_058_bits; /* raw-word view: integer stores of float bit patterns (0x3F800000 = 1.0f) compile as sw, keep them here */
         };
     };
-    /* 0x05C */ s8 unk_05C[0x4];
+    /* 0x05C */ union {
+        f32 unk_05C; /* M2C_FIELD on PLW *: f32 x41, s32 x1 in ex_model_002 0x1a8aa0, ge_model_003 0x157d00, ge_model_006 0x1582a0 +12 more; D10 2026-11-23, meaning UNVERIFIED */
+        struct {
+            /* 0x05C */ s32 unk_05C_bits; /* raw-word view of unk_05C (s32 stores of float bits) */
+        };
+    };
     /* 0x060 */ union {
         f32 alpha; /* fade value: pls05/08/0a subtract 1/30, 1/16, 0.1 per frame next to timer; pls1b = 0.4 * parent; UNVERIFIED */
         struct {
@@ -210,7 +216,24 @@ typedef struct PLW {
             /* 0x078 */ s32 unk_078_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
         };
     };
-    /* 0x07C */ s8 unk_07C[0xc];
+    /* 0x07C */ union {
+        f32 unk_07C; /* M2C_FIELD on PLW *: f32 x49, u32 x2, s32 x1 in ex_model_002 0x1a8aa0, ge_model_003 0x157d00, ge_model_006 0x1582a0 +16 more; D10 2026-11-23, meaning UNVERIFIED */
+        struct {
+            /* 0x07C */ s32 unk_07C_bits; /* raw-word view of unk_07C (s32 stores of float bits) */
+        };
+    };
+    /* 0x080 */ union {
+        f32 unk_080; /* M2C_FIELD on PLW *: f32 x40, s32 x3, u32 x2 in ex_model_002 0x1a8aa0, ge_model_003 0x157d00, ge_model_006 0x1582a0 +12 more; D10 2026-11-23, meaning UNVERIFIED */
+        struct {
+            /* 0x080 */ s32 unk_080_bits; /* raw-word view of unk_080 (s32 stores of float bits) */
+        };
+    };
+    /* 0x084 */ union {
+        f32 unk_084; /* M2C_FIELD on PLW *: f32 x3, u32 x2, s32 x1 in st02_06_move 0x2cbd70, dm03_tbl_set 0x166850, dm06_tbl_set 0x168ca0 +2 more; D10 2026-11-23, meaning UNVERIFIED */
+        struct {
+            /* 0x084 */ s32 unk_084_bits; /* raw-word view of unk_084 (s32 stores of float bits) */
+        };
+    };
     /* 0x088 */ s16 unk_088; /* m2c s16 accesses (4) */
     /* 0x08A */ s8 unk_08A[0x1];
     /* 0x08B */ s8 unk_08B; /* byte */
@@ -293,7 +316,7 @@ typedef struct PLW {
     /* 0x1A2 */ s8 unk_1A2; /* damage_set: non-zero => cannot guard ; dm_grd_piyo: 60 after guard crush (UNVERIFIED crush stun) */
     /* 0x1A3 */ s8 unk_1A3[0x1];
     /* 0x1A4 */ s8 unk_1A4; /* super freeze flag per docs/mechanics.md (sp_gauge_sub 0x271D60 skips on own/opp 0x1A4; player_move 0x193DF8 clears it for both players); 267 src uses e.g. game_move_sub (0x193D90), pl00_sp41 (0x1C4870); read as u8 in drafts; UNVERIFIED name */
-    /* 0x1A5 */ s8 unk_1A5[0x1];
+    /* 0x1A5 */ s8 unk_1A5; /* M2C_FIELD on PLW *: s8 x2 in em_read4 0x186a20, em_read50 0x186b50; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x1A6 */ s8 unk_1A6; /* damage_set: cleared at start */
     /* 0x1A7 */ s8 unk_1A7; /* damage_set: set to 120 on hit ; timer_dec_sub: guard bar regen delay (0x1A9 regen only at 0) */
     /* 0x1A8 */ s8 unk_1A8[0x1];
@@ -345,7 +368,7 @@ typedef struct PLW {
     /* 0x206 */ u16 lever_act; /* pl_lever_set: copy of lever (facing-adjusted hold), zeroed when pl_win_ck == 1; & 1 allows guard with unk_159; UNVERIFIED */
     /* 0x208 */ s16 unk_208; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 ; MAX/rage timer: S MAX flag (drains meter 1 per 10f), K rage 1080f, N MAX countdown */
     /* 0x20A */ s16 unk_20A; /* damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?) */
-    /* 0x20C */ s8 unk_20C[0x2];
+    /* 0x20C */ s16 unk_20C; /* M2C_FIELD on PLW *: s16 x5 in cptrans_player 0x13dd50, efct08_mask_mov 0x17bad0, efct08_nail_mov 0x17c2a0 +2 more; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x20E */ s16 ground_y; /* floor height: pl06/pl26/pl2a compare pos_y with it (landing, +8/+0x28 margins), pl2a sets pos_y = ground_y; UNVERIFIED */
     /* 0x210 */ s16 anim_kind; /* pl_char_set: kind (index into anim_kinds) */
     /* 0x212 */ s8 unk_212[0x2];
@@ -355,7 +378,7 @@ typedef struct PLW {
     /* 0x21A */ s16 hit_y_self;
     /* 0x21C */ HITPOS hit_pos[3]; /* per hurtbox part, saved by pl_ck_sub, restored by hit_mark_head/body/foot */
     /* 0x234 */ s16 hit_dist[3]; /* |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest */
-    /* 0x23A */ s8 unk_23A[0x2];
+    /* 0x23A */ s16 unk_23A; /* M2C_FIELD on PLW *: s16 x4 in timer_dec_sub 0x268130, training_check 0x196180, pl_mv0F2 0x26c7a0; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x23C */ s32 anim_no; /* pl_char_set: animation number within kind */
     /* 0x240 */ s8 unk_240[0xc];
     /* 0x24C */ s16 hit_mark_x; /* hit_mark_sub: spark x = midpoint of hit_x_self/hit_x_other */
@@ -368,7 +391,10 @@ typedef struct PLW {
     /* 0x2D8 */ s8 unk_2D8[4]; /* cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown */
     /* 0x2DC */ s8 unk_2DC[0xa8];
     /* 0x384 */ void *rate_tbl; /* velocity table: pl24 loads vel_x/vel_y/acc_x/acc_y from +0x10/+0x14/+0x18/+0x1C (s32, like dm_vector_tbl); UNVERIFIED */
-    /* 0x388 */ s8 unk_388[0x10];
+    /* 0x388 */ void *unk_388; /* M2C_FIELD on PLW *: void* x2 in pl_walk_rate 0x2723b0; D10 2026-11-23, meaning UNVERIFIED */
+    /* 0x38C */ void *unk_38C; /* M2C_FIELD on PLW *: void* x8 in rate_dash1 0x2993d0; D10 2026-11-23, meaning UNVERIFIED */
+    /* 0x390 */ void *unk_390; /* M2C_FIELD on PLW *: void* x2 in rate_escape0 0x299a60; D10 2026-11-23, meaning UNVERIFIED */
+    /* 0x394 */ s32 *unk_394; /* M2C_FIELD on PLW *: s32* x2 in rate0e_run0 0x1f5ea0, rate_run0 0x299670; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x398 */ ATKBOX *hit_atk; /* defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set */
     /* 0x39C */ struct PLW *hit_from; /* defender: attacking PLW (pl_ck_sub) */
     /* 0x3A0 */ u32 *anim_kinds; /* pl_type_set: anim file + u32[0]; offsets of per-kind frame-offset lists */
@@ -437,7 +463,8 @@ typedef struct PLW {
     /* 0x518 */ s8 unk_518[0x28];
     /* 0x540 */ s16 unk_540; /* SerifuInit (0x3426B0) sets it to 180 (0xB4) on both players; UNVERIFIED meaning */
     /* 0x542 */ s8 unk_542; /* SerifuInit clears it on both players (was unk_518[0x2A]); UNVERIFIED meaning */
-    /* 0x543 */ s8 unk_543[0x5];
+    /* 0x543 */ s8 unk_543[0x3];
+    /* 0x546 */ s16 unk_546; /* M2C_FIELD on PLW *: s16 x2 in to_game_init 0x19f5f0, to_continue_init 0x19f690; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?); pl_type_set 0x272A10: unk_08C = unk_0AF = unk_548, opp_dir = dir = unk_548 ^ 1 at round init */
     /* 0x549 */ s8 unk_549; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
     /* 0x54A */ s8 chr_id; /* load_player: character 0..47 (copied to unk_001; indexes pl_*_tbl) */
@@ -488,6 +515,7 @@ PLW_CHECK(PLW, pos_x, 0x3e);
 PLW_CHECK(PLW, pos_fx_y, 0x40);
 PLW_CHECK(PLW, pos_y_frac, 0x40);
 PLW_CHECK(PLW, pos_y, 0x42);
+PLW_CHECK(PLW, unk_046, 0x46);
 PLW_CHECK(PLW, unk_048, 0x48);
 PLW_CHECK(PLW, unk_048_bits, 0x48);
 PLW_CHECK(PLW, unk_04C, 0x4c);
@@ -498,6 +526,8 @@ PLW_CHECK(PLW, unk_054, 0x54);
 PLW_CHECK(PLW, unk_054_bits, 0x54);
 PLW_CHECK(PLW, unk_058, 0x58);
 PLW_CHECK(PLW, unk_058_bits, 0x58);
+PLW_CHECK(PLW, unk_05C, 0x5c);
+PLW_CHECK(PLW, unk_05C_bits, 0x5c);
 PLW_CHECK(PLW, alpha, 0x60);
 PLW_CHECK(PLW, alpha_bits, 0x60);
 PLW_CHECK(PLW, scale_x, 0x64);
@@ -512,6 +542,12 @@ PLW_CHECK(PLW, unk_074, 0x74);
 PLW_CHECK(PLW, unk_074_bits, 0x74);
 PLW_CHECK(PLW, unk_078, 0x78);
 PLW_CHECK(PLW, unk_078_bits, 0x78);
+PLW_CHECK(PLW, unk_07C, 0x7c);
+PLW_CHECK(PLW, unk_07C_bits, 0x7c);
+PLW_CHECK(PLW, unk_080, 0x80);
+PLW_CHECK(PLW, unk_080_bits, 0x80);
+PLW_CHECK(PLW, unk_084, 0x84);
+PLW_CHECK(PLW, unk_084_bits, 0x84);
 PLW_CHECK(PLW, unk_088, 0x88);
 PLW_CHECK(PLW, unk_08B, 0x8b);
 PLW_CHECK(PLW, unk_08C, 0x8c);
@@ -574,6 +610,7 @@ PLW_CHECK(PLW, unk_19D, 0x19d);
 PLW_CHECK(PLW, unk_1A1, 0x1a1);
 PLW_CHECK(PLW, unk_1A2, 0x1a2);
 PLW_CHECK(PLW, unk_1A4, 0x1a4);
+PLW_CHECK(PLW, unk_1A5, 0x1a5);
 PLW_CHECK(PLW, unk_1A6, 0x1a6);
 PLW_CHECK(PLW, unk_1A7, 0x1a7);
 PLW_CHECK(PLW, unk_1A9, 0x1a9);
@@ -609,6 +646,7 @@ PLW_CHECK(PLW, atck_btn, 0x204);
 PLW_CHECK(PLW, lever_act, 0x206);
 PLW_CHECK(PLW, unk_208, 0x208);
 PLW_CHECK(PLW, unk_20A, 0x20a);
+PLW_CHECK(PLW, unk_20C, 0x20c);
 PLW_CHECK(PLW, ground_y, 0x20e);
 PLW_CHECK(PLW, anim_kind, 0x210);
 PLW_CHECK(PLW, hit_x_other, 0x214);
@@ -617,6 +655,7 @@ PLW_CHECK(PLW, hit_y_other, 0x218);
 PLW_CHECK(PLW, hit_y_self, 0x21a);
 PLW_CHECK(PLW, hit_pos, 0x21c);
 PLW_CHECK(PLW, hit_dist, 0x234);
+PLW_CHECK(PLW, unk_23A, 0x23a);
 PLW_CHECK(PLW, anim_no, 0x23c);
 PLW_CHECK(PLW, hit_mark_x, 0x24c);
 PLW_CHECK(PLW, hit_mark_y, 0x24e);
@@ -625,6 +664,10 @@ PLW_CHECK(PLW, unk_251, 0x251);
 PLW_CHECK(PLW, unk_257, 0x257);
 PLW_CHECK(PLW, unk_2D8, 0x2d8);
 PLW_CHECK(PLW, rate_tbl, 0x384);
+PLW_CHECK(PLW, unk_388, 0x388);
+PLW_CHECK(PLW, unk_38C, 0x38c);
+PLW_CHECK(PLW, unk_390, 0x390);
+PLW_CHECK(PLW, unk_394, 0x394);
 PLW_CHECK(PLW, hit_atk, 0x398);
 PLW_CHECK(PLW, hit_from, 0x39c);
 PLW_CHECK(PLW, anim_kinds, 0x3a0);
@@ -679,6 +722,7 @@ PLW_CHECK(PLW, raw_lever_rel, 0x514);
 PLW_CHECK(PLW, raw_lever_chg, 0x516);
 PLW_CHECK(PLW, unk_540, 0x540);
 PLW_CHECK(PLW, unk_542, 0x542);
+PLW_CHECK(PLW, unk_546, 0x546);
 PLW_CHECK(PLW, unk_548, 0x548);
 PLW_CHECK(PLW, unk_549, 0x549);
 PLW_CHECK(PLW, chr_id, 0x54a);

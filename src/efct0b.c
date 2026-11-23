@@ -172,7 +172,7 @@ void efct0b_int2(PLW *wk) {
         wk->pos_x = wk->pos_x - fptosi(59.0f * wk->unk_048);
     }
     wk->pos_y = wk->pos_y + fptosi(99.0f * wk->unk_04C);
-    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_046 = (s16) (wk->unk_046 - 4);
     wk->vel_y = 0x20000;
     wk->acc_y = -0x1000;
     temp_a0 = temp_s0->pos_fx_x - wk->pos_fx_x;

@@ -224,7 +224,7 @@ void efct08_mask_mov(PLW *wk) {
     mask_char_set(wk, temp_s0);
     wk->dir = temp_s0->dir;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->pos_x += M2C_FIELD(temp_s0, s16 *, 0x20C);
+    wk->pos_x += temp_s0->unk_20C;
 }
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_char_set);
@@ -467,7 +467,7 @@ void efct08_nail_mov(PLW *wk) {
     }
     nail_char_set(wk, temp_s0);
     wk->dir = temp_s0->dir;
-    wk->pos_x = temp_s0->pos_x + M2C_FIELD(temp_s0, s16 *, 0x20C);
+    wk->pos_x = temp_s0->pos_x + temp_s0->unk_20C;
     wk->pos_y = temp_s0->pos_y;
 }
 

@@ -827,8 +827,8 @@ static void esel_cur_blink_ini(PLW *arg0, s32 arg1);
 static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
     arg0->timer = 0xA;
     arg0->timer2 = 0xA;
-    M2C_FIELD(arg0, f32 *, 0x7C) = 180.0f / (f32)arg0->timer;
-    M2C_FIELD(arg0, s32 *, 0x80) = 0;
+    arg0->unk_07C = 180.0f / (f32)arg0->timer;
+    arg0->unk_080_bits = 0;
     *(EselFad *)&arg0->alpha = esel_fad_tbl[arg1];
     if (arg1 == 0) {
         arg0->disp_flags |= 0x20;

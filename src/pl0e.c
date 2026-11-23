@@ -1970,7 +1970,7 @@ void rate0e_run0(PLW *wk) {
         wk->unk_1B7 = 0;
         wk->unk_157 = 1;
         wk->step += 1;
-        temp_a3 = *M2C_FIELD(wk, s32 **, 0x394);
+        temp_a3 = *wk->unk_394;
         wk->vel_x = temp_a3;
         wk->acc_x = 0;
         wk->vel_y = 0x20000;

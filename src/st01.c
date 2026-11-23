@@ -95,7 +95,7 @@ void st01_04_move(PLW *wk);
 void st01_04_move(PLW *wk) {
     s16 time;
     wk->disp_flags = 5;
-    M2C_FIELD(wk, f32 *, 0x80) = scroll_work.v_f32[18];
+    wk->unk_080 = scroll_work.v_f32[18];
     time = ++wk->timer;
     if (time >= 0x30) {
         wk->timer = 0;
