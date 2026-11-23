@@ -114,5 +114,23 @@
   "description": "Rescoped 2026-11-23: harness traces (s60, s83c/s83d) already cover pl_lever_set and a charge special end to end; do not repeat them. In live PCSX2: (1) find what fills the pad word that PLW+0x4F0 points at (Csw 0x49D580 in the harness) from the real controller, and the chain from the pad library to it; (2) trace one normal and one motion special (Ryu 236P, cmd_236p_tbl 0x3F10E0) from pad word to move start, confirming the harness path holds without stubs.",
   "done_when": "Writer address(es) of the +0x4F0 pad word with the call chain from the pad read; ordered call/field trace with addresses for one normal and Ryu 236P in a live match; recorded in docs/mechanics.md.",
   "note": "2026-11-23 Done (traced PCSX2): Psw written in VBlankInIrq -> CS_IORead 0x13BF84; Csw by MainGame -> sw_set -> sw_data_conv_sub 0x19F9A4; Ryu 236P via pl00_special_ck -> cmd_hadou_ck -> command_check(cmd_236p_tbl) -> pl_special_set -> pl00_sp10 same frame, fireball pshl00_set 9 VBlanks later; standing LP via pl_mv001 -> pl_atck_ck -> pl_atck_set -> pl00_nml_p00 -> pl_char_set(3,1). docs/mechanics.md D05 section."
+ },
+ {
+  "id": "D12",
+  "order": 12,
+  "phase": "T2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py frame_numbers docstring",
+   "docs/mechanics.md D06 (turbo, frame marker)",
+   "tools/pcsx2_timeline.py"
+  ],
+  "title": "Live check of framedata.py numbers against PCSX2 (Ryu sample)",
+  "description": "framedata.py export (2,804 moves) is derived statically and has only been compared with community wiki pages. Use tools/pcsx2_timeline.py in training (turbo off, dummy out of range so no hitstop) on a Ryu sample (far normals, crouch normals, a shoryuken) and compare startup, active and total with the export; classify each mismatch as a framedata.py model error or a measurement-convention difference.",
+  "done_when": "Per-move table live vs export in docs/chardata.md with addresses for the measurement points; mismatches either fixed in framedata.py (with test) or ticketed.",
+  "note": "2026-11-23 Done (traced PCSX2, turbo off): 13 Ryu moves (6 far normals, 6 crouch normals, L shoryuken) match the export on startup/active/total exactly, incl. far LK (a wiki miss). Crouch normals exit via pl_to_sit to crouching neutral (pl_mv002), not pl_to_normal. No framedata.py change needed. docs/chardata.md Live check (D12)."
  }
 ];

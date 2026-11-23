@@ -100,23 +100,6 @@
     "title": "PLW cleanup",
     "description": "M2C_FIELD -> named PLW members, 0x3C0-0x3FF per-character scratch unions. Only when matching pauses (touches src/).",
     "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit."
-   },
-   {
-    "id": "D12",
-    "order": 12,
-    "phase": "T2",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py frame_numbers docstring",
-     "docs/mechanics.md D06 (turbo, frame marker)",
-     "tools/pcsx2_timeline.py"
-    ],
-    "title": "Live check of framedata.py numbers against PCSX2 (Ryu sample)",
-    "description": "framedata.py export (2,804 moves) is derived statically and has only been compared with community wiki pages. Use tools/pcsx2_timeline.py in training (turbo off, dummy out of range so no hitstop) on a Ryu sample (far normals, crouch normals, a shoryuken) and compare startup, active and total with the export; classify each mismatch as a framedata.py model error or a measurement-convention difference.",
-    "done_when": "Per-move table live vs export in docs/chardata.md with addresses for the measurement points; mismatches either fixed in framedata.py (with test) or ticketed."
    }
   ],
   "completed_ids": [
@@ -126,7 +109,8 @@
    "D04",
    "D05",
    "D06",
-   "D11"
+   "D11",
+   "D12"
   ]
  },
  "archive": "archive/research-backlog-done.js"
