@@ -452,7 +452,89 @@ void draw_fade_screen(s32 arg0) {
     flps0D00((s32 *)&r);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_sprite_sub);
+void cpSprPut(s32 arg0, void *arg1);
+typedef struct {
+    u16 tex;
+    u16 attr;
+    u16 u;
+    u16 v;
+    u16 w;
+    u16 h;
+    u16 dw;
+    u16 dh;
+    s16 ox;
+    s16 oy;
+} SprCell;
+typedef struct {
+    u16 num;
+    u16 pad;
+    s16 ox;
+    s16 oy;
+    SprCell *cell;
+} SprTrans;
+extern SprTrans Sprite_trans_tbl[];
+void draw_work_sprite_sub(PLW *wk);
+void draw_work_sprite_sub(PLW *wk) {
+    struct {
+        f32 x, y, z, u, v;
+        s32 col;
+    } r[2];
+    SprTrans *t;
+    u32 n;
+    SprCell *c;
+    f32 bx;
+    f32 by;
+    f32 div;
+    f32 z;
+    f32 y;
+    f32 x;
+    f32 x2;
+    f32 y2;
+
+    t = &Sprite_trans_tbl[wk->unk_088];
+    div = 256.0f;
+    c = t->cell;
+    n = t->num;
+    bx = (f32)t->ox + wk->unk_030;
+    by = (f32)t->oy + wk->unk_034;
+    if ((c->attr & 0xC000) == 0x8000) {
+        div = 128.0f;
+    }
+    draw_bilinear_set(1);
+    if (n != 0) {
+    do {
+        r[0].u = (f32)(u32)c->u / div;
+        r[0].v = (f32)(u32)c->v / div;
+        r[1].u = ((f32)(u32)c->u + (f32)(u32)c->w) / div;
+        r[1].v = ((f32)(u32)c->v + (f32)(u32)c->h) / div;
+        if (wk->disp_flags & 0x10) {
+            y = (f32)c->oy * wk->unk_04C;
+            x = bx + (f32)c->ox * wk->unk_048;
+            r[0].x = x;
+            r[1].x = x + wk->unk_048 * ((f32)(u32)c->w * ((f32)(u32)c->dw / (f32)(u32)c->w));
+            y = by + y;
+            r[0].y = y;
+            r[1].y = y + wk->unk_04C * ((f32)(u32)c->h * ((f32)(u32)c->dh / (f32)(u32)c->h));
+        } else {
+            y2 = (f32)c->oy;
+            x2 = bx + (f32)c->ox;
+            r[0].x = x2;
+            r[1].x = x2 + (f32)(u32)c->w * ((f32)(u32)c->dw / (f32)(u32)c->w);
+            y2 = by + y2;
+            r[0].y = y2;
+            r[1].y = y2 + (f32)(u32)c->h * ((f32)(u32)c->dh / (f32)(u32)c->h);
+        }
+        z = wk->unk_038 + (f32)(c->attr & 0x7FFF);
+        r[1].z = z;
+        r[0].z = z;
+        r[1].col = -1;
+        r[0].col = -1;
+        cpSprPut(c->tex, r);
+        n = (u16)(n - 1);
+        c++;
+    } while (n != 0);
+    }
+}
 
 void draw_work_board_sub(PLW *wk);
 void draw_work_board_sub(PLW *wk) {
@@ -534,7 +616,6 @@ extern s8 TexCtrlWork[];
 extern s32 TexWork[];
 void flReloadTexture(s32, s32 *);
 void flps0F00(void *);
-void cpSprPut(s32 arg0, void *arg1);
 void cpSprPut(s32 arg0, void *arg1) {
     struct {
         f32 x0, y0, z0, w0;
