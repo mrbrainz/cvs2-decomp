@@ -25,8 +25,8 @@ jobs:
             cmake_generator: "Unix Makefiles"
           - os: ubuntu-22.04
             cmake_generator: "Unix Makefiles"
+          # No generator: CMake picks the newest installed Visual Studio (the runner image moved past VS 2022).
           - os: windows-latest
-            cmake_generator: "Visual Studio 17 2022"
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
@@ -52,7 +52,7 @@ jobs:
         run: >
           cmake -B port/build
           -S port
-          -G "${{ matrix.cmake_generator }}"
+          ${{ matrix.cmake_generator && format('-G "{0}"', matrix.cmake_generator) || '' }}
           -DPORT_HEADLESS=1
 
       - name: Build
