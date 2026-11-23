@@ -842,7 +842,36 @@ static void ef2f_fire_move(PLW *wk) {
     ef2f_fire_jmp_tbl__416[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_int);
+struct ef2f_fd { u8 *(*p)[2]; u32 col; u32 pad[2]; };
+extern u8 model_work[];
+extern struct ef2f_fd ef2f_fire_data;
+void ef2f_fire_int(PLW *wk);
+void ef2f_fire_int(PLW *wk) {
+    f32 var_f0;
+    f32 var_f1;
+    f32 var_f1_2;
+    s32 temp_v1;
+    s32 temp_v1_2;
+
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->vel_y = *ef2f_fire_data.p[wk->unk_023][0];
+    wk->acc_x = *ef2f_fire_data.p[wk->unk_023][1];
+    wk->dir = 0;
+    ef2f_fire_sub_ini(wk);
+    wk->disp_flags |= 0x400;
+    *(f32 *)&wk->scale_x = (f32)(u32)((ef2f_fire_data.col >> 16) & 0xff) / 255.0f;
+    *(f32 *)&wk->scale_y = (f32)(u32)((ef2f_fire_data.col >> 8) & 0xff) / 255.0f;
+    *(f32 *)&wk->scale_z = (f32)(u32)(u8)ef2f_fire_data.col / 255.0f;
+    wk->disp_flags |= 0x10;
+    wk->unk_048 = 4.0f;
+    wk->unk_04C = 4.0f;
+    wk->unk_050 = 4.0f;
+    wk->unk_021 = (s8) M2C_FIELD(wk, s32 *, 0x94);
+    wk->unk_088 = (s16) (u8) wk->unk_021;
+    wk->unk_02C = model_work + 0x20;
+    wk->unk_002 = 1;
+}
 
 extern u8 model_work[];
 void ef2f_fire_mov(PLW *wk) {
