@@ -14,7 +14,73 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl25_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_set);
+extern void (*pshl25_set_tbl__38[])(PLW *);
+extern PLW *Pull_hitck();
+s32 pshl25_set(PLW *arg0, s32 arg1, s32 arg2);
+s32 pshl25_set(PLW *arg0, s32 arg1, s32 arg2) {
+    PLW *var_v0;
+    u8 *flg = arg0->unk_3C0;
+
+    if (arg1 == 0) {
+        var_v0 = Pull_hitck(0, 0x80, 0);
+        if (var_v0 != 0) {
+            var_v0->move = pshl25_set_tbl__38[(u8)arg1];
+            var_v0->owner = arg0;
+            var_v0->unk_08C = arg0->unk_08C;
+            var_v0->unk_001 = arg0->unk_001;
+            var_v0->unk_08E = 0;
+            var_v0->unk_020 = arg1;
+            var_v0->unk_021 = 0;
+            var_v0->unk_142 = arg0->unk_142;
+            var_v0->unk_0AF = arg0->unk_0AF;
+            var_v0->unk_15A = arg0->unk_15A;
+            var_v0->unk_15C = arg0->unk_15C;
+            var_v0->unk_000 = 1;
+            flg[0] = 1;
+            var_v0->unk_024 = 2;
+            arg0->unk_1D6 += 1;
+        }
+        var_v0 = Pull_hitck(0, 0x80, 0);
+        if (var_v0 != 0) {
+            var_v0->move = pshl25_set_tbl__38[(u8)arg1];
+            var_v0->owner = arg0;
+            var_v0->unk_08C = arg0->unk_08C;
+            var_v0->unk_001 = arg0->unk_001;
+            var_v0->unk_08E = 0;
+            var_v0->unk_020 = arg1;
+            var_v0->unk_021 = 1;
+            var_v0->unk_142 = arg0->unk_142;
+            var_v0->unk_0AF = arg0->unk_0AF;
+            var_v0->unk_15A = arg0->unk_15A;
+            var_v0->unk_15C = arg0->unk_15C;
+            var_v0->unk_000 = 1;
+            var_v0->unk_024 = 2;
+            arg0->unk_1D6 += 1;
+        }
+        arg0->shell = var_v0;
+        return (s32) var_v0;
+    } else {
+        var_v0 = Pull_hitck(0, 0x80, 0);
+        if (var_v0 != 0) {
+            var_v0->move = pshl25_set_tbl__38[(u8)arg1];
+            var_v0->owner = arg0;
+            var_v0->unk_08C = arg0->unk_08C;
+            var_v0->unk_001 = arg0->unk_001;
+            var_v0->unk_08E = 0;
+            var_v0->unk_020 = arg1;
+            var_v0->unk_021 = arg2;
+            var_v0->unk_142 = arg0->unk_142;
+            var_v0->unk_0AF = arg0->unk_0AF;
+            var_v0->unk_15A = arg0->unk_15A;
+            var_v0->unk_15C = arg0->unk_15C;
+            var_v0->unk_000 = 1;
+            var_v0->unk_024 = 2;
+            arg0->unk_1D6 += 1;
+        }
+    }
+    arg0->shell = var_v0;
+    return (s32) var_v0;
+}
 
 extern void (*pshl25_00_jmp_tbl__54[])();
 void pshl25_00_move();

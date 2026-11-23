@@ -203,7 +203,7 @@ static void exbs_set07(void);
 static void ending_mes_sub(s32 arg0, M2C_UNK arg1, s64 arg2);
 extern s8 ending_free;
 M2C_UNK ending_camera_shake();
-M2C_UNK exbs_set05(s16);
+static void exbs_set05(s64 arg0);
 s32 second_ending(void);
 extern u8 g_mv01_tm[];
 void exbs_g_ending(void);
@@ -408,7 +408,7 @@ static void exbs_set11(void);
 static void exbs_set14(void);
 M2C_UNK exbs_set10();
 void exbs_set12(void);
-M2C_UNK exbs_set13();
+static void exbs_set13(void);
 void exbs_r_ending(M2C_UNK arg3);
 void exbs_r_ending(M2C_UNK arg3) {
     s32 uninit_jtbl;
@@ -1394,7 +1394,83 @@ static void exbs_set04(void) {
     ending_set_sub((void *)exbs_set04_tbl, 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set05);
+extern u8 end_ang_tbl[];
+extern u8 end_pos_tbl[];
+extern u8 end_scl_tbl[];
+static void exbs_set05(s64 arg0) {
+    typedef struct { f32 x, y, z; } V3l;
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
+    struct { s8 p[0x22]; s8 v; } *fa_temp_v0_22;
+    struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
+    struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    fa_temp_v0_7 = (void *)temp_v0;
+    fa_temp_v0_2 = (void *)temp_v0;
+    fa_temp_v0_90 = (void *)temp_v0;
+    fa_temp_v0_88 = (void *)temp_v0;
+    fa_temp_v0_28 = (void *)temp_v0;
+    fa_temp_v0_23 = (void *)temp_v0;
+    fa_temp_v0_22 = (void *)temp_v0;
+    fa_temp_v0_1E = (void *)temp_v0;
+    fa_temp_v0_1C = (void *)temp_v0;
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        fa_temp_v0_2->v = 0;
+        if (fa_temp_v0_22->v < 0) {
+            fa_temp_v0_22->v = (s8) arg0;
+        } else {
+            fa_temp_v0_22->v = (s16) arg0 / 2;
+        }
+        fa_temp_v0_23->v = 0xE;
+        fa_temp_v0_7->v = 0xD;
+        *(V3l *)((u8 *)temp_v0 + 0x30) = *(V3l *)end_pos_tbl;
+        *(V3l *)((u8 *)temp_v0 + 0x7C) = *(V3l *)end_ang_tbl;
+        *(V3l *)((u8 *)temp_v0 + 0x48) = *(V3l *)end_scl_tbl;
+        fa_temp_v0_90->v = 0xF;
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        fa_temp_v0_1C->v = 0;
+        fa_temp_v0_1E->v = 0;
+        fa_temp_v0_28->v = 1;
+        temp_v0 = (void *) (Pull_work(0, 5, 0));
+        fa_temp_v0_7 = (void *)temp_v0;
+        fa_temp_v0_2 = (void *)temp_v0;
+        fa_temp_v0_90 = (void *)temp_v0;
+        fa_temp_v0_88 = (void *)temp_v0;
+        fa_temp_v0_28 = (void *)temp_v0;
+        fa_temp_v0_23 = (void *)temp_v0;
+        fa_temp_v0_22 = (void *)temp_v0;
+        fa_temp_v0_1E = (void *)temp_v0;
+        fa_temp_v0_1C = (void *)temp_v0;
+        if (temp_v0 != 0) {
+            M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+            fa_temp_v0_2->v = 0;
+            fa_temp_v0_22->v = (s8) arg0;
+            fa_temp_v0_23->v = 5;
+            fa_temp_v0_7->v = 0xD;
+            *(V3l *)((u8 *)temp_v0 + 0x30) = *(V3l *)(end_pos_tbl + 0x78);
+            *(V3l *)((u8 *)temp_v0 + 0x7C) = *(V3l *)end_ang_tbl;
+            *(V3l *)((u8 *)temp_v0 + 0x48) = *(V3l *)end_scl_tbl;
+            if (fa_temp_v0_22->v < 0) {
+                fa_temp_v0_90->v = 0xC;
+            } else {
+                fa_temp_v0_90->v = (s16) arg0 / 2 + 0xC;
+            }
+            fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+            M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            fa_temp_v0_1C->v = 0;
+            fa_temp_v0_1E->v = 0;
+            fa_temp_v0_28->v = 1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set06);
 
@@ -1457,7 +1533,77 @@ void exbs_set12(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set13);
+static void exbs_set13(void) {
+    typedef struct { f32 x, y, z; } V3l;
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
+    struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
+    struct { s8 p[0x21]; s8 v; } *fa_temp_v0_21;
+    struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x74]; s32 v; } *fa_temp_v0_74;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
+    struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    fa_temp_v0_7 = (void *)temp_v0;
+    fa_temp_v0_2 = (void *)temp_v0;
+    fa_temp_v0_90 = (void *)temp_v0;
+    fa_temp_v0_88 = (void *)temp_v0;
+    fa_temp_v0_74 = (void *)temp_v0;
+    fa_temp_v0_28 = (void *)temp_v0;
+    fa_temp_v0_23 = (void *)temp_v0;
+    fa_temp_v0_1E = (void *)temp_v0;
+    fa_temp_v0_1C = (void *)temp_v0;
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        fa_temp_v0_2->v = 0;
+        fa_temp_v0_23->v = 0xB;
+        fa_temp_v0_7->v = 0xE;
+        *(V3l *)((u8 *)temp_v0 + 0x30) = *(V3l *)end_pos_tbl;
+        *(V3l *)((u8 *)temp_v0 + 0x7C) = *(V3l *)end_ang_tbl;
+        *(V3l *)((u8 *)temp_v0 + 0x48) = *(V3l *)end_scl_tbl;
+        *(V3l *)((u8 *)temp_v0 + 0x70) = *(V3l *)((u8 *)temp_v0 + 0x30);
+        fa_temp_v0_74->v = 0xC0F00000;
+        fa_temp_v0_90->v = 0xE;
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        fa_temp_v0_1C->v = 0x12C;
+        fa_temp_v0_1E->v = 0;
+        fa_temp_v0_28->v = 1;
+        temp_v0 = (void *) (Pull_work(0, 3, 0));
+        fa_temp_v0_7 = (void *)temp_v0;
+        fa_temp_v0_2 = (void *)temp_v0;
+        fa_temp_v0_90 = (void *)temp_v0;
+        fa_temp_v0_88 = (void *)temp_v0;
+        fa_temp_v0_28 = (void *)temp_v0;
+        fa_temp_v0_23 = (void *)temp_v0;
+        fa_temp_v0_21 = (void *)temp_v0;
+        fa_temp_v0_20 = (void *)temp_v0;
+        fa_temp_v0_1E = (void *)temp_v0;
+        fa_temp_v0_1C = (void *)temp_v0;
+        if (temp_v0 != 0) {
+            M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+            fa_temp_v0_2->v = 0;
+            fa_temp_v0_23->v = 8;
+            fa_temp_v0_7->v = 0xB;
+            *(V3l *)((u8 *)temp_v0 + 0x30) = *(V3l *)end_pos_tbl;
+            *(V3l *)((u8 *)temp_v0 + 0x7C) = *(V3l *)end_ang_tbl;
+            *(V3l *)((u8 *)temp_v0 + 0x48) = *(V3l *)end_scl_tbl;
+            fa_temp_v0_90->v = 0x13;
+            fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+            M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            fa_temp_v0_20->v = 8;
+            fa_temp_v0_21->v = 6;
+            fa_temp_v0_1C->v = 0;
+            fa_temp_v0_1E->v = 0;
+            fa_temp_v0_28->v = 1;
+        }
+    }
+}
 
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 end_ang_tbl[];

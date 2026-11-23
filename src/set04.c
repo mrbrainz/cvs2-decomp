@@ -66,7 +66,7 @@ void pl_oricom_ef(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 typedef struct { f32 x, y, z; } V3f;
-extern u8 set04_mv[];
+static void set04_mv(void *a);
 static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     PLW *wk;
 
@@ -103,7 +103,55 @@ static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_mv);
+extern u8 model_work[];
+f32 motion_float_liner(s32, s16, s8);
+extern u8 set04_alp_cnt[];
+extern u8 set04_alp_mot[];
+extern u8 set04_mdl_tbl[];
+extern u8 set04_scl_cnt[];
+extern u8 set04_scl_mot_x[];
+extern u8 set04_scl_mot_y[];
+extern void (*set04_type_jmp__107[])();
+static void set04_mv(void *a) {
+    u8 *arg0 = a;
+    f32 temp_f0;
+    s8 temp_a0;
+    s8 temp_a0_2;
+    s8 temp_a0_3;
+    s8 temp_a0_4;
+
+    if (((u8) player_work->unk_1A4 == 0) && ((u8) player_work[1].unk_1A4 == 0)) {
+        Push_work();
+        return;
+    }
+    temp_a0 = (*(s8 *)(arg0 + 4));
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        (*(s8 *)(arg0 + 2)) = 1;
+        (*(s8 *)(arg0 + 4)) = (s8) ((*(s8 *)(arg0 + 4)) + 1);
+        (*(s16 *)(arg0 + 0x1C)) = 0;
+        (*(u8 *)(arg0 + 7)) = (u8) *(set04_mdl_tbl + (*(s8 *)(arg0 + 0x20)));
+        (*(s16 *)(arg0 + 0x88)) = (s16) (*(u8 *)(arg0 + 7));
+        (*(u8 **)(arg0 + 0x2C)) = (u8 *) (model_work + 0x20);
+        /* fallthrough */
+    case 1:
+        temp_a0_2 = (*(s8 *)(arg0 + 0x20));
+        (*(f32 *)(arg0 + 0x48)) = (f32) (motion_float_liner(*(s32 *)(set04_scl_mot_x + (temp_a0_2 * 4)), (*(s16 *)(arg0 + 0x1C)), *(set04_scl_cnt + temp_a0_2)) / 16.0f);
+        temp_a0_3 = (*(s8 *)(arg0 + 0x20));
+        (*(f32 *)(arg0 + 0x4C)) = (f32) (motion_float_liner(*(s32 *)(set04_scl_mot_y + (temp_a0_3 * 4)), (*(s16 *)(arg0 + 0x1C)), *(set04_scl_cnt + temp_a0_3)) / 16.0f);
+        temp_a0_4 = (*(s8 *)(arg0 + 0x20));
+        temp_f0 = motion_float_liner(*(s32 *)(set04_alp_mot + (temp_a0_4 * 4)), (*(s16 *)(arg0 + 0x1C)), *(set04_alp_cnt + temp_a0_4)) / 16.0f;
+        (*(f32 *)(arg0 + 0x64)) = temp_f0;
+        (*(f32 *)(arg0 + 0x6C)) = temp_f0;
+        (*(f32 *)(arg0 + 0x68)) = temp_f0;
+        (*(s16 *)(arg0 + 0x1C)) = (s16) ((*(s16 *)(arg0 + 0x1C)) + 1);
+        set04_type_jmp__107[(*(s8 *)(arg0 + 0x20))](arg0);
+        return;
+    case 2:
+        Push_work(arg0);
+        break;
+    }
+}
 
 extern s8 set04_time_tbl[];
 extern s8 timer_tbl__124[8];

@@ -234,7 +234,85 @@ s32 ok_catch(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_out);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_out2);
+M2C_UNK damage_point_set(PLW *);
+void catch_out2(PLW *wk, s32 arg1);
+void catch_out2(PLW *wk, s32 arg1) {
+    PLW *temp_s0;
+    ATKBOX *temp_s1;
+    s8 temp_a1;
+    s8 temp_v0;
+
+    temp_s0 = wk->opp;
+    temp_s1 = &wk->atk_tbl[arg1];
+    wk->unk_1B9[0x13] = 1;
+    temp_s0->unk_18E = 0;
+    temp_s0->unk_187 = 0;
+    temp_s0->unk_004 = 1;
+    temp_s0->unk_005 = 1;
+    temp_s0->unk_006 = 1;
+    temp_s0->step = 1;
+    temp_s0->unk_1DE[0] = 0;
+    temp_s0->unk_212[1] = *(s8 *)&temp_s1->unk_16[1];
+    temp_v0 = temp_s1->shake;
+    if (temp_v0 >= 0) {
+        cam_shake_set(temp_v0 & 0xFF);
+    }
+    temp_a1 = temp_s1->unk_0F;
+    if (temp_a1 != -1) {
+        pl_hit_tbl_sd(temp_s0, (s32) temp_a1);
+    }
+    temp_s0->hit_from = wk;
+    temp_s0->hit_atk = temp_s1;
+    temp_s0->unk_186[0] = 7;
+    temp_s0->unk_187 = 0x20;
+    temp_s0->unk_18F = 1;
+    temp_s0->timer = 0x28;
+    temp_s0->unk_1B0 = temp_s1->unk_1C;
+    temp_s0->unk_157 = 0;
+    temp_s0->unk_1D2 = 1;
+    if (Sys->unk_03B[0xDA] == 0) {
+        Sys->unk_03B[0xDA] = temp_s0->unk_0AF + 1;
+        if (wk->unk_549 != 0) {
+            temp_s0->unk_518[0x2B] += 1;
+        }
+    }
+    if (temp_s1->level & 0x7F) {
+        dm_cnt_calc(wk, temp_s0);
+    }
+    damage_point_set(temp_s0);
+    calc_main(wk, temp_s0);
+    score_set(temp_s0);
+    if (temp_s0->unk_144 < 0) {
+        temp_s0->unk_144 = -1;
+        temp_s0->unk_1D2 = 1;
+        pl_die1_sd(temp_s0);
+    }
+    if (temp_s1->kind == 2) {
+        temp_s0->unk_1DE[0] = 1;
+        temp_s0->unk_212[1] = 1;
+    }
+    if (temp_s1->level & 0x7F) {
+        gp_at_checker(wk, temp_s0, &keep_pw);
+        temp_s0->unk_190[2] = 0;
+        if (temp_s1->kind == 2) {
+            Vib_req((s32) temp_s0->unk_548, 5);
+        }
+        if (temp_s1->kind == 1) {
+            Vib_req((s32) temp_s0->unk_548, 4);
+        }
+        if (temp_s1->kind == 3) {
+            Vib_req((s32) temp_s0->unk_548, 4);
+        }
+        if (temp_s1->kind == 0) {
+            Vib_req((s32) temp_s0->unk_548, 3);
+        }
+    }
+    wk->unk_15E = 0;
+    temp_s0->unk_15E = 0;
+    temp_s0->unk_185 = (u8) wk->dir;
+    temp_s0->unk_0AC = 0;
+    pl_char_set(temp_s0, 1, 0x1B);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_dm_calc);
 
