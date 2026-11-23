@@ -274,7 +274,49 @@ static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
     arg3->y = (f32)fptosi(arg3->y);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_effect);
+void flmatRotZ33(M16 *, f32);
+void draw_work_efct_model_exec(void *, void *, M16 *);
+void cptrans_effect(PLW *wk);
+void cptrans_effect(PLW *wk) {
+    M16 sp20;
+    V4 sp60;
+    f32 *temp_v1;
+    u16 ang;
+    f32 sx, sy, rv;
+
+    if (wk->unk_002 != 0) {
+        cptrans_pos_calc(wk, M2C_FIELD(wk, s16 *, 0x3E), M2C_FIELD(wk, s16 *, 0x42), &sp60);
+        sx = wk->unk_048;
+        sy = wk->unk_04C;
+        sx *= 3.8f;
+        sy *= 3.8f;
+        flmatMakeScale(&sp20, sx, sy, 1.0f);
+        ang = M2C_FIELD(wk, u16 *, 0xAC);
+        if (ang != 0) {
+            if (M2C_FIELD(wk, s8 *, 0xA4) != 0) {
+                flmatRotZ33(&sp20, 6.2831855f * (f32)(s32)(u16)(0x8000 - (s32)(u16)ang) / 65536.0f);
+            } else {
+                flmatRotZ33(&sp20, 6.2831855f * (f32)(s32)(u16)(-(s32)(u16)ang) / 65536.0f);
+            }
+        } else if (M2C_FIELD(wk, s8 *, 0xA4) != 0) {
+            flmatRotZ33(&sp20, 3.1415927f);
+        }
+        if (wk->disp_flags & 4) {
+            rv = M2C_FIELD(wk, f32 *, 0x80);
+            flmatRotY33(&sp20, 3.1415927f * rv / 180.0f);
+        }
+        if (wk->disp_flags & 2) {
+            rv = M2C_FIELD(wk, f32 *, 0x7C);
+            flmatRotX33(&sp20, 3.1415927f * rv / 180.0f);
+        }
+        flmatSetTrans(&sp20, sp60.x, sp60.y, sp60.z);
+        draw_work_model_fade(wk);
+        draw_work_efct_model_exec(wk, *(void **)(*(u8 **)(*(u8 **)((u8 *)wk + 0x2C) + 0x1C) + M2C_FIELD(wk, s16 *, 0x88) * 4), &sp20);
+        M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
+        temp_v1 = &sys_obj_prio[wk->unk_024];
+        *temp_v1 += -0.00390625f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_efct_model_exec);
 
