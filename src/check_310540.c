@@ -35,7 +35,7 @@ s32 netEnter_UserInfomarion(PLW *arg0) {
     temp_v1 = M2C_FIELD(arg0, u8 *, 2);
     switch (temp_v1) {
     case 0:
-        entry_init();
+        entry_init(arg0);
 block_9:
         break;
     case 1:
