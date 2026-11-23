@@ -2,12 +2,62 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/sort", sort_score);
+static s32 ex_option_ck();
+typedef struct { f32 f[8]; } E32;
+extern u8 RankingWork[];
+void sort_score(PLW *arg0);
+void sort_score(PLW *arg0) {
+    s8 temp_v0;
+    u8 *var_s0;
+    s32 var_s1;
+    u8 *var_s3;
+
+    var_s1 = arg0->unk_550[1];
+    temp_v0 = Sys->unk_03B[0x13];
+    if (temp_v0 == 0) {
+        var_s0 = &RankingWork[var_s1 << 5];
+        var_s3 = var_s0;
+    } else if ((s8) temp_v0 == 1) {
+        var_s0 = &RankingWork[var_s1 << 5] + 0x160;
+        var_s3 = var_s0;
+    } else {
+        var_s0 = &RankingWork[var_s1 << 5] + 0x2C0;
+        var_s3 = var_s0;
+    }
+    var_s3 -= 0x20;
+    if (ex_option_ck(arg0) == 0) {
+loop_6:
+        if (M2C_FIELD(var_s3, s32 *, 0xC) <= *(s32 *)(arg0->unk_558 + 28)) {
+            var_s1 -= 1;
+            *(E32 *)var_s0 = *(E32 *)var_s3;
+            var_s0 = var_s3;
+            var_s3 -= 0x20;
+            if (var_s1 != 0) {
+                goto loop_6;
+            }
+        }
+        M2C_FIELD(var_s0, s32 *, 0xC) = *(s32 *)(arg0->unk_558 + 28);
+        M2C_FIELD(var_s0, s8 *, 7) = (s8)arg0->unk_558[23];
+        M2C_FIELD(var_s0, s8 *, 6) = (s8)arg0->unk_558[22];
+        M2C_FIELD(var_s0, s8 *, 5) = (s8)arg0->unk_558[21];
+        M2C_FIELD(var_s0, s8 *, 0) = (s8)arg0->unk_558[16];
+        M2C_FIELD(var_s0, s8 *, 1) = (s8)arg0->unk_558[17];
+        M2C_FIELD(var_s0, s8 *, 2) = (s8)arg0->unk_558[18];
+        M2C_FIELD(var_s0, s8 *, 3) = (s8)arg0->unk_558[19];
+        M2C_FIELD(var_s0, s8 *, 8) = 2;
+        M2C_FIELD(var_s0, s8 *, 9) = 0;
+        M2C_FIELD(var_s0, s8 *, 0xA) = 0xF;
+        M2C_FIELD(var_s0, s8 *, 0xB) = 0x2A;
+        M2C_FIELD(var_s0, s32 *, 0x14) = *(s32 *)(arg0->unk_558 + 36);
+        arg0->unk_550[1] = var_s1;
+        return;
+    }
+    arg0->unk_550[1] = var_s1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sort", sort_win);
 
 extern s8 option_init_tbl[];
-static s32 ex_option_ck();
 static s32 ex_option_ck(void *arg0) {
     if (Sys->unk_132[0] == option_init_tbl[68]) {
         if ((Sys->unk_12E[0] == option_init_tbl[70]) && (Sys->unk_130[0] == option_init_tbl[72]) && (Sys->unk_158[0] == option_init_tbl[74]) && (Sys->unk_132[1] == option_init_tbl[69]) && (Sys->unk_12E[1] == option_init_tbl[71]) && (Sys->unk_130[1] == option_init_tbl[73]) && (Sys->unk_158[1] == option_init_tbl[75])) {
