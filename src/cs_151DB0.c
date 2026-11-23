@@ -40,7 +40,7 @@ void cs_main_menu00(void) {
 extern s8 result_flag;
 extern s8 cursor;
 extern s8 CS_Option_Work[];
-M2C_UNK menu_model_set00();
+void menu_model_set00(void);
 void mode_cover_set(void);
 s8 mode_enable_sub(s8 dir, s8 cur);
 extern s16 lever;
@@ -801,7 +801,81 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_006);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_007);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", menu_model_set00);
+typedef struct { s8 state; s8 model; s8 kind; u8 id; s8 pos; } MenuModel;
+extern MenuModel menu_model_set00_tbl[3];
+extern V3f cs_menu_pos[];
+void menu_model_set00(void) {
+    s32 i;
+    MenuModel *tbl;
+    void *wk;
+    u8 *parent;
+
+    tbl = menu_model_set00_tbl;
+    for (i = 0; i < sizeof(menu_model_set00_tbl) / sizeof(menu_model_set00_tbl[0]); i++) {
+        wk = Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)wk + 0x10) = cs_menu_move;
+        *(s8 *)((u8 *)wk + 2) = 0;
+        *(s32 *)((u8 *)wk + 0x90) = tbl->model;
+        *(s16 *)((u8 *)wk + 0x88) = *(s16 *)((u8 *)wk + 0x90);
+        *(u8 **)((u8 *)wk + 0x2C) = model_work + 0x40;
+        *(s8 *)((u8 *)wk + 0x23) = tbl->state;
+        *(s8 *)((u8 *)wk + 0x20) = tbl->kind;
+        *(u8 *)((u8 *)wk + 0x21) = tbl->id;
+        *(V3f *)((u8 *)wk + 0x30) = cs_menu_pos[tbl->pos];
+        *(V3f *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+        *(s32 *)((u8 *)wk + 0x28) |= 1;
+        *(s16 *)((u8 *)wk + 0x1C) = 0;
+        *(s16 *)((u8 *)wk + 0x1E) = 0;
+        *(s8 *)((u8 *)wk + 0x22) = 0;
+        tbl++;
+    }
+    if ((parent = Pull_work(0, 3, 0)) == 0) {
+        return;
+    }
+    *(void (**)())((u8 *)parent + 0x10) = cs_menu_move;
+    *(s8 *)((u8 *)parent + 2) = 0;
+    *(s32 *)((u8 *)parent + 0x90) = 3;
+    *(s16 *)((u8 *)parent + 0x88) = *(s16 *)((u8 *)parent + 0x90);
+    *(u8 **)((u8 *)parent + 0x2C) = model_work + 0x40;
+    *(s8 *)((u8 *)parent + 0x23) = 1;
+    *(s8 *)((u8 *)parent + 0x20) = 0;
+    *(s8 *)((u8 *)parent + 0x21) = 0;
+    *(V3f *)((u8 *)parent + 0x30) = cs_menu_001_pos[Sys->unk_03B[0xB]];
+    *(V3f *)((u8 *)parent + 0x7C) = op_p3_tbl[1];
+    *(V4f *)((u8 *)parent + 0x60) = op_argb_tbl[0];
+    *(V3f *)((u8 *)parent + 0x48) = op_p3_tbl[1];
+    *(s32 *)((u8 *)parent + 0x28) |= 0x11;
+    *(s16 *)((u8 *)parent + 0x1C) = 0;
+    *(s16 *)((u8 *)parent + 0x1E) = 0;
+    *(s8 *)((u8 *)parent + 0x22) = 0;
+    for (i = 0; i < 3; i++) {
+        wk = Pull_work((s32)parent, 3, 2);
+        if (wk == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)wk + 0x10) = cs_menu_move;
+        *(s8 *)((u8 *)wk + 2) = 0;
+        *(s32 *)((u8 *)wk + 0x90) = i + 4;
+        *(s16 *)((u8 *)wk + 0x88) = *(s16 *)((u8 *)wk + 0x90);
+        *(u8 **)((u8 *)wk + 0x2C) = model_work + 0x40;
+        *(s8 *)((u8 *)wk + 0x23) = i + 2;
+        *(s8 *)((u8 *)wk + 0x20) = 0;
+        *(s8 *)((u8 *)wk + 0x21) = 0;
+        *(V3f *)((u8 *)wk + 0x30) = *(V3f *)(parent + 0x30);
+        *(V3f *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+        *(V3f *)((u8 *)wk + 0x48) = op_p3_tbl[1];
+        *(s32 *)((u8 *)wk + 0x28) |= 1;
+        *(s16 *)((u8 *)wk + 0x1C) = 0;
+        *(s16 *)((u8 *)wk + 0x1E) = 0;
+        *(s8 *)((u8 *)wk + 0x22) = 0;
+        *(void **)((u8 *)wk + 0x18) = parent;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", menu_model_set01);
 
