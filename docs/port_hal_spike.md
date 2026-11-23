@@ -55,7 +55,33 @@ Known limits: the shims use SDL3 only since P62 (pad, audio, window, GPU; no SDL
 the GPU in readback mode. Not run: the full game boot (the native slice has no title loop yet), Linux/Windows for
 this path.
 
+## Mixed CPU/HAL writes (P69, 2026-11-23)
+
+`port_framebuffer()` now marks the CPU buffer for upload even when no HAL
+frame has been queued. Previously a CPU pixel written before the first HAL
+draw was lost: `port_gpu_sync()` returned because there was nothing to read
+back, and the next draw started from the empty GPU target. The
+`gpumixedtest` regression fails before this correction and passes after it.
+It writes `(10,20,40,64)` before the first HAL draw and `(10,40,64,64)`
+after a readback, then verifies both values survive subsequent nonoverlapping
+GPU sprites. It also checks a clear of RGB `(17,34,51)` reads back with
+the correct RGB and the known HAL alpha cap `0x80`.
+
+`make -C port test`, `gputest` (four byte-identical CPU/HAL sprite frames),
+and two independent 60-flip CPU/HAL `titlegputest` runs passed. All 60 raw
+frames in each mode matched across the two runs. At native frame 57, CPU
+SHA-256 remained `3cfe302bc87d99919a3ec7b464ea3f5c7f718e1b997f64c4ec68e4374215fbf9`,
+HAL remained `940a25a4522882c32f454e00810b4c752eb74d3c57d231f72ecee7d33483747c`;
+aligned displayed-reference RGB-different counts remain CPU 267,101, HAL
+269,013 and CPU/HAL 164,764. The unchanged title capture indicates this
+mixed-frame boundary is not reached there. The existing frame-00 clear
+capture retains exact RGB but has CPU alpha `0xFF` versus HAL readback `0x80`
+at all 286,720 pixels. That
+high-alpha storage and subsequent `Ad` blending remain unsupported by the
+RGBA8 UNORM HAL path, as measured in P80. P69 remains in progress.
+
 ## Native title HAL capture (P74, 2026-11-21)
+
 `PORT_TITLE_ENTRY=../try/scratch/p70/title_a.txt make -C port titlegputest` runs the
 same 60-flip title entry through the CPU and headless SDL3 Metal paths, twice per
 path. `TITLE_GPU_OUT` selects an ignored output directory; the target writes 60

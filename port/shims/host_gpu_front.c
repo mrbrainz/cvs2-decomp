@@ -110,7 +110,10 @@ void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVert
 /* Readback mode: finish the queued draws and read the target into port_framebuffer() (no-op otherwise). */
 void port_gpu_sync(void) {
     int w, h;
-    if (!s_readback || !s_in_frame) return;
+    if (!s_readback) return;
+    /* A CPU write can precede the first HAL draw, when there is no queued
+       frame to read back. The next draw must still upload that CPU buffer. */
+    if (!s_in_frame) { s_reupload = 1; return; }
     port_hal_submit_end();
     s_gpu->end_frame(port_framebuffer_raw(), &w, &h);
     s_in_frame = 0;
