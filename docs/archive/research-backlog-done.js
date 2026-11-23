@@ -99,6 +99,22 @@
   "note": "2026-11-23 Done (traced PCSX2): Ryu LP hadouken per-frame timeline (14 anim records, spawn F9, pl_to_normal F42, fireball hit F53 via pshl_pl_hit -> dm_data_set -> hs_timer_set, P2 hitstop W+0x14D=12, P2 neutral F79); turbo level 5 = 5 updates per 4 frames (turbo_check -> body_main second game_move_sub); W+0x1A4 0 throughout. docs/mechanics.md D06 section."
  },
  {
+  "id": "D07",
+  "order": 7,
+  "phase": "T2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "RE / Mechanics docs",
+  "read": [
+   "docs/HISTORY.md session 84d"
+  ],
+  "title": "What ends W+5=7 at round start",
+  "description": "Natural round start: which writer clears W+5=7; replace the player_check stub with the real function.",
+  "done_when": "Writer address + condition recorded.",
+  "note": "2026-11-23: Done. Harness follow-up executed: legacy loader repaired (scratch try/session77_two.py, try/d07_training.py); real pl_init + Sys+0x13D=1 clears W+5 via pl_to_normal 0x2726D4 with no W5Z reset; real player_check ran 92 times, P0 dash super melee-hits P1 (damage_set 0x148EE4, calls 123..140); shell result equals s84d. docs/mechanics.md D07. 2026-10-28: Runtime writer/condition verified: Ryu arcade pl00_appear2 0x1C2BCC on signed W+0xB3<0; training pl_init calls pl_to_normal 0x2726D4 when Sys+0x13D!=0."
+ },
+ {
   "id": "D05",
   "order": 11,
   "phase": "T2",
