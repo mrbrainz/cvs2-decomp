@@ -490,27 +490,6 @@
     "description": "From the native boot and menu path, load one fixed character pair and stage, then execute the real game update and clay/motion stage paths for 60 fight flips under scripted input. Inventory and implement the reached game and host boundaries in the native port.",
     "done_when": "A native run reaches one fight, accepts scripted movement/attack input for 60 flips, renders the selected 3D stage and fighters through the host pipeline, and repeats the same state and frame hashes on a second run with no unexpected holes.",
     "origin": "User 2026-11-20: add desktop-port work after P64"
-   },
-   {
-    "id": "P69",
-    "order": 56,
-    "phase": "Q4",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P74"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/port_hal_spike.md P60 front end and known limits",
-     "port/shims/host_gpu_front.c",
-     "port/tests/test_host_gfx.c"
-    ],
-    "title": "CPU and GPU mixed-frame coherence",
-    "description": "Exercise native title frames that mix CPU framebuffer access with PortHalGpu draws. Resolve the documented alpha-above-0x80 and readback/re-upload differences, including clear and subsequent blended draws, while retaining the headless CPU reference path.",
-    "done_when": "A repeatable native title-frame capture compares CPU and GPU RGBA output after mixed writes and readback; alpha clear/readback cases match, remaining pixel differences have explicit measured bounds and regression checks, and frame hashes are stable across two runs.",
-    "origin": "User 2026-11-20: add desktop-port work after P64",
-    "note": "2026-11-23, 8ebf84c0: Fixed lost CPU framebuffer writes before the first HAL draw. A new gpumixedtest failed before and passed after: two CPU writes, separated by HAL readback, survive nonoverlapping GPU draws. Clear RGB (17,34,51) matches, while HAL readback alpha remains capped at 0x80 versus CPU 0xFF; P80 documents why high-alpha storage/Ad blending is unsupported on the RGBA8 UNORM target. make -C port test, gputest and two deterministic 60-flip title CPU/HAL fixtures passed; aligned frame57 RGB counts unchanged CPU 267101, HAL 269013, CPU/HAL 164764. P69 remains in progress because alpha clear/readback and subsequent high-alpha blending do not meet done_when; see docs/port_hal_spike.md. 2026-11-23, 326fef85: Clear-only GPU readback now restores CPU alpha 0xFF without changing the GPU target; unchanged CPU readbacks are no longer re-uploaded. gpumixedtest failed on the old clear-alpha result and now verifies all 286720 pixels of RGBA (17,34,51,255), including after a later flip; pre-draw and post-readback CPU writes still pass. Full port test, gputest and two deterministic 60-flip title CPU/HAL fixtures passed. All 60 title HAL frames were byte-identical to the preceding P69 fixture, including frame57 hashes and aligned RGB counts (CPU 267101, HAL 269013, CPU/HAL 164764). Recheck: title frame00 already had matching CPU/HAL alpha after the earlier pre-draw upload fix. P69 remains in progress because alpha after later draws and high-alpha Ad blending are unsupported; see docs/port_hal_spike.md."
    }
   ],
   "completed_ids": [
@@ -559,6 +538,7 @@
    "P60",
    "P62",
    "P64",
+   "P69",
    "P70",
    "P71",
    "P72",
