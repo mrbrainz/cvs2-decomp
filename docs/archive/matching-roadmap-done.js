@@ -4178,5 +4178,23 @@
   "description": "On 2026-11-23 (clean tree at cf03f46f) python3 tools/test_match_bundle.py has 4 errors in EvidenceTests (test_daemon_records_selected_context_and_provenance, test_large_scored_reply_is_retained_without_partial_redispatch x2, test_retry_reserves_space_for_complete_feedback): ValueError \"matching lessons exceed the 1000-byte prompt budget; curate before dispatch\". The tests read the live lessons file, which has outgrown the budget. Isolate the tests from the live lessons (fixture) and decide whether the live lessons need curating.",
   "done_when": "python3 tools/test_match_bundle.py passes on a clean tree; the lessons budget check still has a test.",
   "note": "2026-11-23: the live lessons.md (4.7 KB) had broken match_daemon dispatch since 2026-11-14, not only the tests. A marker after the six curated lessons (876 bytes) bounds the daemon prompt; later lessons stay as reference. test_match_bundle and test_match_daemon pass; the budget check keeps its tests (37bd892f)."
+ },
+ {
+  "id": "R237",
+  "order": 181,
+  "phase": "P9",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "tools/test_match_dashboard.py",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html"
+  ],
+  "title": "test_match_dashboard: 5 failures on a clean tree",
+  "description": "On 2026-11-23 (clean tree before e2b00a14) python3 tools/test_match_dashboard.py fails 5 tests: DashboardTests.test_backlog_board_routes_and_save (400 != 200), test_backlog_sync_commit_and_push (no changed backlog file reported), test_checkout_lifecycle (server did not become ready), test_launcher, and PlainLanguageTest.test_model_runs_need_the_spend_dialog (expects post('seed' in the page). Find whether each test or the code drifted (backlog file set, launcher, Pipeline seed button) and fix.",
+  "done_when": "python3 tools/test_match_dashboard.py passes on a clean tree.",
+  "note": "2026-11-23 (1fbc5155): backlog tests use an active ticket of the copied file; page test drops post(seed) (R160 removed Seed); launcher kept app only (user), now prints how to build the app or start tools/match_dashboard.py and exits 1 instead of exiting silently; test_launcher checks that and test_checkout_lifecycle starts the Python dashboard directly. test_match_dashboard passes."
  }
 ];

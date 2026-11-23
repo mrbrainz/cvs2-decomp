@@ -271,21 +271,20 @@
     "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes."
    },
    {
-    "id": "R237",
-    "order": 181,
+    "id": "R238",
+    "order": 182,
     "phase": "P9",
-    "size": "S",
+    "size": "XS",
     "status": "Ready",
     "depends": [],
     "row": "Live dashboard",
     "read": [
-     "tools/test_match_dashboard.py",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html"
+     "tools/test_match_dashboard_adapter.py",
+     "tools/match_dashboard_cvs2.py"
     ],
-    "title": "test_match_dashboard: 5 failures on a clean tree",
-    "description": "On 2026-11-23 (clean tree before e2b00a14) python3 tools/test_match_dashboard.py fails 5 tests: DashboardTests.test_backlog_board_routes_and_save (400 != 200), test_backlog_sync_commit_and_push (no changed backlog file reported), test_checkout_lifecycle (server did not become ready), test_launcher, and PlainLanguageTest.test_model_runs_need_the_spend_dialog (expects post('seed' in the page). Find whether each test or the code drifted (backlog file set, launcher, Pipeline seed button) and fix.",
-    "done_when": "python3 tools/test_match_dashboard.py passes on a clean tree."
+    "title": "Flaky adapter test: spend-confirmed LLM run reports failed before running is checked",
+    "description": "2026-11-23: python3 tools/test_match_dashboard_adapter.py fails about 1 run in 3 in PipelineControllerTests.test_llm_needs_spend_confirmation_and_runs_are_recorded_in_the_store (line ~794): ('failed', ['hr/a'], 'cpu') != ('running', ['hr/a'], 'cpu'). The started child run ends (failed) before the test reads its running state. Make the test hold the child (a blocking fake) or assert on the recorded start instead of a live state.",
+    "done_when": "test_match_dashboard_adapter passes 20 runs in a row."
    }
   ],
   "completed_ids": [
@@ -426,6 +425,7 @@
    "R232",
    "R233",
    "R236",
+   "R237",
    "R24",
    "R25",
    "R26",
