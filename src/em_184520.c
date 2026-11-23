@@ -255,7 +255,7 @@ static void eye_reset(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye_ck);
 
 
-s32 eye_routine_ck(void *arg0);
+static s32 eye_routine_ck(void *arg0);
 
 static s32 eye_dist_ck(void *arg0) {
     void *temp_s0;
@@ -276,7 +276,34 @@ static s32 eye_dist_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", eye_routine_ck);
+static s32 eye_routine_ck(void *arg0) {
+    s8 v;
+
+    if (M2C_FIELD(arg0, s8 *, 4) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 5) != 0) {
+            goto block_3;
+        }
+    } else {
+block_3:
+        return 0;
+    }
+    v = M2C_FIELD(arg0, s8 *, 6);
+    if (v == 3) return 0;
+    if (v == 9) return 0;
+    if (v == 16) return 0;
+    if (v == 10) return 0;
+    if (v == 14) return 0;
+    if (v == 11) return 0;
+    if (v == 5) return 0;
+    if (v == 7) return 0;
+    if (v == 12) return 0;
+    if (v == 8) return 0;
+    if (v == 19) return 0;
+    if (v == 13) return 0;
+    if (v == 15) return 0;
+    if (v == 17) return 0;
+    return !(v == 0x12);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", eye_mekuri_ck);
 
