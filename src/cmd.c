@@ -1016,7 +1016,44 @@ void rnd_ck_init(void *arg0, void *arg1, u16 *arg2) {
     rnd_check_next(arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev0);
+extern s32 (*rapid_check_tbl__1081[2])();
+extern s32 (*button0_check_tbl__1125[2])();
+typedef struct RC { s8 f0; s8 f1; s8 f2; s8 f3; s16 f4; s16 f6; } RC;
+extern u16 rnd_check_tbl[4];
+void rnd_ck_lev0(void *arg0, RC *arg1, s32 arg2);
+void rnd_ck_lev0(void *arg0, RC *arg1, s32 arg2) {
+    s8 c;
+    s8 i;
+    s32 m;
+
+    c = arg1->f3 - 1;
+    arg1->f3 = c;
+    if (c == 0) {
+        check_reset(arg1);
+        return;
+    }
+    m = M2C_FIELD(arg0, s16 *, 0x50C) & 0xF;
+    if (m != 0) {
+        i = arg1->f1;
+        arg2 = m & 0xFFFF;
+        if (arg2 == rnd_check_tbl[(i + 1) & 3]) {
+            arg1->f0 = arg1->f0 + 1;
+            arg1->f6 = arg1->f6 - 1;
+            arg1->f2 = 1;
+            arg1->f1 = arg1->f1 + 1;
+            arg1->f1 = arg1->f1 & 3;
+            arg1->f3 = 0xC;
+        } else if (arg2 == rnd_check_tbl[(i - 1) & 3]) {
+            arg1->f0 = arg1->f0 + 1;
+            arg1->f6 = arg1->f6 - 1;
+            arg1->f2 = -1;
+            arg1->f1 = arg1->f1 - 1;
+            arg1->f1 = arg1->f1 & 3;
+            arg1->f3 = 0xC;
+        }
+    }
+    check_until(arg1);
+}
 
 extern u16 rnd_check_tbl[4];
 void rnd_ck_lev1(PLW *arg0, s8 *arg1);
@@ -1104,7 +1141,6 @@ void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
     check_ok(arg1, temp_v1);
 }
 
-extern s32 (*rapid_check_tbl__1081[2])();
 extern void (*cmd_st_check_tbl__960[])();
 s32 command_st_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
@@ -1297,7 +1333,6 @@ INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_move);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_sub);
 
-extern s32 (*button0_check_tbl__1125[2])();
 static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2) {
     u8 temp_a3;
     u8 temp_v0;
@@ -1507,7 +1542,7 @@ s32 schg_ck_move(void *arg0, void *arg1, u16 *arg2) {
 }
 
 
-s32 schg_check_ok(void *arg0, CmdWork *arg1);
+static s32 schg_check_ok(void *arg0, CmdWork *p);
 s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2);
 s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2) {
     u16 temp_v1;
@@ -1870,4 +1905,73 @@ static s32 btn_check_ok(void *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_check_ok);
+static s32 schg_check_ok(void *arg0, CmdWork *p) {
+    s16 t;
+
+    p->pad4[1] = 2;
+    p->unk0 = 0;
+    if (M2C_FIELD(arg0, s16 *, 0x15A) != 0) {
+        t = p->unk6;
+        if (t < 0x3D) {
+            p->unk6 = 0;
+            return 1;
+        } else if (t < 0x79) {
+            p->unk6 = 0;
+            return 2;
+        } else if (t < 0xF1) {
+            p->unk6 = 0;
+            return 3;
+        } else if (t < 0x1E1) {
+            p->unk6 = 0;
+            return 4;
+        } else if (t < 0x2D1) {
+            p->unk6 = 0;
+            return 5;
+        } else if (t < 0x3C1) {
+            p->unk6 = 0;
+            return 6;
+        } else if (t < 0x4B1) {
+            p->unk6 = 0;
+            return 7;
+        } else if (t < 0x5A1) {
+            p->unk6 = 0;
+            return 8;
+        } else if (t < 0x691) {
+            p->unk6 = 0;
+            return 9;
+        }
+        p->unk6 = 0;
+        return 0xA;
+    }
+    t = p->unk6;
+    if (t < 0x79) {
+            p->unk6 = 0;
+            return 1;
+        } else if (t < 0xF1) {
+            p->unk6 = 0;
+            return 2;
+        } else if (t < 0x1E1) {
+            p->unk6 = 0;
+            return 3;
+        } else if (t < 0x3C1) {
+            p->unk6 = 0;
+            return 4;
+        } else if (t < 0x5A1) {
+            p->unk6 = 0;
+            return 5;
+        } else if (t < 0x781) {
+            p->unk6 = 0;
+            return 6;
+        } else if (t < 0x961) {
+            p->unk6 = 0;
+            return 7;
+        } else if (t < 0xB41) {
+            p->unk6 = 0;
+            return 8;
+        } else if (t < 0xD21) {
+            p->unk6 = 0;
+            return 9;
+        }
+    p->unk6 = 0;
+    return 0xA;
+}

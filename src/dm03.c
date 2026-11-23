@@ -445,9 +445,35 @@ void dm03_id06(PLW *wk) {
     dm03_id06_jmp__342[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", id06_uv_set);
+extern s8 stage_type;
+f32 flSin(f32);
+extern f32 id06_uv_tbl__347[];
+static void id06_uv_set(PLW *wk);
+static void id06_uv_set(PLW *wk) {
+    f32 *temp_a1;
+    f32 *temp_v1;
+    f32 temp_f3;
+    s8 temp_a2;
 
-void id06_uv_set(PLW *wk);
+    temp_a2 = wk->unk_022;
+    temp_a1 = id06_uv_tbl__347 + temp_a2;
+    temp_v1 = id06_uv_tbl__347 + (temp_a2 + 1);
+    if (temp_a2 == 0) {
+        wk->vel_x += 0x200;
+        M2C_FIELD(wk, f32 *, 0x100) = (f32) (0.00390625f * (16.0f * flSin((3.1415927f * (f32) wk->vel_x) / 180.0f)));
+        M2C_FIELD(wk, f32 *, 0x104) = 0.6640625f;
+        wk->unk_088 = 0x62;
+        wk->unk_02C = model_work + 0x40;
+    } else {
+        temp_f3 = *temp_a1;
+        M2C_FIELD(wk, f32 *, 0x100) = (f32) (temp_f3 + (((f32) wk->timer / (f32) wk->timer2) * (*temp_v1 - temp_f3)));
+        M2C_FIELD(wk, f32 *, 0x104) = (f32) (0.00390625f * (85.0f * (f32) ((s8) stage_type % 3)));
+        wk->unk_088 = (stage_type / 3) + 0x5F;
+        wk->unk_02C = model_work + 0x40;
+    }
+}
+
+static void id06_uv_set(PLW *wk);
 void dm03_id06_init(PLW *arg0);
 void dm03_id06_init(PLW *arg0) {
     if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(arg0, s16 *, 0x1C)) {

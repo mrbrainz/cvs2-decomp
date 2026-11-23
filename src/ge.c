@@ -1562,7 +1562,55 @@ void ge_model_019(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_020);
+typedef struct { f32 x, y, z; } GV3;
+extern char anon_1308[];
+extern char anon_1309[];
+void ge_model_020(PLW *wk);
+void ge_model_020(PLW *wk) {
+    char sp20[0x50];
+    f32 sp70[4];
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->unk_002 = 1;
+        *(GV3 *)&wk->unk_070 = *(GV3 *)&wk->unk_030;
+        wk->unk_030 = 12.0f;
+        wk->timer = 0x1E;
+        dm09_dist_calc(sp70, &wk->unk_030, &wk->unk_070);
+        dm09_sp_calc_us(sp70, &wk->unk_054, &wk->unk_070, wk->timer);
+        ge_model_020_sub(wk);
+        /* fallthrough */
+    case 1:
+        if (edit_dead_check((s32)wk) == 0) {
+            wk->timer -= 1;
+            if (wk->timer < 0) {
+                wk->unk_004 += 1;
+                return;
+            }
+            dm09_pos_add(&wk->unk_030, &wk->unk_054, &wk->unk_070);
+        }
+        break;
+    case 2:
+        if (edit_dead_check((s32)wk) == 0) {
+            ge_model_020_sub(wk);
+            nfSetSize(1.2f);
+            nfSetColor(0x21);
+            nfDisp(anon_1308, 470.0f, 336.0f, 11.0f);
+            sprintf(sp20, anon_1309, 0xFA0);
+            nfDisp(sp20, 490.0f, 336.0f, 11.0f);
+            sprintf(sp20, anon_1309, ge_money[mc_id]);
+            if (ge_money[mc_id] > 0xFA0) {
+                nfSetColor(0x22);
+            }
+            nfDisp(sp20, 410.0f, 336.0f, 11.0f);
+        }
+        break;
+    case 99:
+        Push_work();
+        break;
+    }
+}
 
 static void ge_model_020_sub(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;

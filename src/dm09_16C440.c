@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void round_etc_set_sub(void *arg0, s32 arg1);
 static void dm09_dt_cube_set(PLW *wk);
 static void dm09_ko_etc_set(PLW *wk);
 static void fight_common_set(PLW *wk);
@@ -334,7 +335,70 @@ static void round_etc_set(void *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_etc_set_sub);
+extern u8 dm09_round_etc_tbl00[];
+static void round_etc_set_sub(void *arg0, s32 arg1) {
+    PLW *w;
+
+    w = (PLW *)Pull_work(0, 6, 0);
+    if (w == 0) return;
+    w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+    w->unk_002 = 0;
+    w->unk_020 = 0xA;
+    w->vel_x = arg1;
+    w->timer = 0x23;
+    w->timer2 = 0x3C;
+    *(V3x *)&w->unk_030 = *(V3x *)(dm09_round_etc_tbl00 + 0);
+    *(V3x *)((u8 *)w + 0x48) = *(V3x *)(dm09_round_etc_tbl00 + 0xC);
+    *(V3x *)&w->unk_070 = *(V3x *)(dm09_round_etc_tbl00 + 0x18);
+    w->unk_023 = 0;
+    w->unk_022 = 0;
+    w->disp_flags = 1;
+    w->unk_088 = w->vel_x;
+    w->unk_02C = model_work + 0x60;
+    w->owner = (PLW *)arg0;
+    w->unk_08F = 0x5F;
+
+    w = (PLW *)Pull_work(0, 6, 0);
+    if (w == 0) return;
+    w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+    w->unk_002 = 0;
+    w->unk_020 = 5;
+    w->vel_x = arg1;
+    w->timer = 0x3C;
+    w->timer2 = 0x3D;
+    *(V3x *)&w->unk_030 = *(V3x *)(dm09_round_etc_tbl00 + 0x24);
+    *(V3x *)&w->unk_070 = *(V3x *)&w->unk_030;
+    w->unk_023 = 0;
+    w->unk_022 = 0;
+    M2C_FIELD(w, s32 *, 0x6C) = 0;
+    M2C_FIELD(w, s32 *, 0x68) = 0;
+    M2C_FIELD(w, s32 *, 0x64) = 0;
+    w->disp_flags = 0x401;
+    w->unk_088 = w->vel_x;
+    w->unk_02C = model_work + 0x60;
+    w->owner = (PLW *)arg0;
+    w->unk_08F = 0x5F;
+
+    w = (PLW *)Pull_work(0, 6, 0);
+    if (w == 0) return;
+    w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+    w->unk_002 = 0;
+    w->unk_020 = 0xB;
+    w->vel_x = arg1;
+    w->timer = 0x23;
+    w->timer2 = 0x37;
+    *(V3x *)&w->unk_030 = *(V3x *)(dm09_round_etc_tbl00 + 0x30);
+    *(V3x *)((u8 *)w + 0x48) = *(V3x *)(dm09_round_etc_tbl00 + 0x3C);
+    *(V3x *)&w->unk_070 = *(V3x *)(dm09_round_etc_tbl00 + 0x48);
+    w->unk_023 = 0;
+    w->unk_022 = 0;
+    w->disp_flags = 0x31;
+    w->unk_088 = w->vel_x;
+    w->unk_02C = model_work + 0x60;
+    M2C_FIELD(w, s32 *, 0x60) = 0x3F800000;
+    w->owner = (PLW *)arg0;
+    w->unk_08F = 0x5A;
+}
 
 void dm09_fight_set();
 void dm09_fight_set(PLW *wk) {

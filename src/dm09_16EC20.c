@@ -70,7 +70,70 @@ void dm09_01_0000(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_01_0001);
+void dm09_01_0001(PLW *wk);
+void dm09_01_0001(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_wk_1E;
+    struct { s8 p[0x28]; s32 v; } *fa_wk_28;
+    struct { s8 p[0x50]; f32 v; } *fa_wk_50;
+    struct { s8 p[0x5c]; f32 v; } *fa_wk_5C;
+    struct { s8 p[0x64]; f32 v; } *fa_wk_64;
+    struct { s8 p[0x68]; f32 v; } *fa_wk_68;
+    struct { s8 p[0x6c]; f32 v; } *fa_wk_6C;
+    s8 temp_a1;
+
+    fa_wk_6C = (void *)wk;
+    fa_wk_68 = (void *)wk;
+    fa_wk_64 = (void *)wk;
+    fa_wk_5C = (void *)wk;
+    fa_wk_50 = (void *)wk;
+    fa_wk_28 = (void *)wk;
+    fa_wk_1E = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0:
+        fa_wk_1C->v = (s16) (fa_wk_1C->v - 1);
+        if (fa_wk_1C->v <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 1;
+            fa_wk_1C->v = 0x3C;
+            fa_wk_5C->v = (f32) ((M2C_FIELD(wk, f32 *, 0x78) - fa_wk_50->v) / (f32) fa_wk_1C->v);
+        }
+        break;
+    case 1:
+        fa_wk_1C->v = (s16) (fa_wk_1C->v - 1);
+        if (fa_wk_1C->v <= 0) {
+            wk->unk_004 += 1;
+            fa_wk_28->v = (s32) (fa_wk_28->v | 0x400);
+            fa_wk_64->v = 1.0f;
+            fa_wk_68->v = 1.0f;
+            fa_wk_6C->v = 1.0f;
+            fa_wk_1E->v = 0x1E;
+            fa_wk_5C->v = (f32) (1.0f / (f32) fa_wk_1E->v);
+            break;
+        }
+        fa_wk_50->v = (f32) (fa_wk_50->v + fa_wk_5C->v);
+        break;
+    case 2:
+        fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
+        if (fa_wk_1E->v <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        {
+            f32 t = fa_wk_64->v - fa_wk_5C->v;
+            fa_wk_64->v = t;
+            fa_wk_6C->v = t;
+            fa_wk_68->v = t;
+        }
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 void dm09_01_0002();
 void dm09_01_0002(PLW *wk) {
