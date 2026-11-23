@@ -3,7 +3,19 @@
 #include "m2c.h"
 extern union { u8 v_u8[0xC00 / 1]; s8 v_s8[0xC00 / 1]; } TexCtrlWork;
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_camera_init);
+extern void flmatrMakeProjection(f32, f32, f32, f32, s32);
+extern s32 acr_viewport[];
+void AR_camera_init(void);
+void AR_camera_init(void) {
+    flmatrMakeProjection(3000.0f, 1.0f, 1.2870018f, 1.0f, 0x20);
+    acr_viewport[0] = 0;
+    acr_viewport[1] = 0;
+    acr_viewport[2] = 0x280;
+    acr_viewport[3] = 0x1C0;
+    acr_viewport[4] = 0;
+    acr_viewport[5] = 0x3F800000;
+    flSetRenderState(0x18, (s32) (void *)acr_viewport);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_texture_work_start);
 
