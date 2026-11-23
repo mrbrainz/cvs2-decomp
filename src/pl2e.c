@@ -705,7 +705,47 @@ s32 cmd_provoke_ck_0025E2B0(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", em2e_special_ck);
+s32 em2e_special_ck(PLW *wk);
+s32 em2e_special_ck(PLW *wk) {
+    switch ((u16)wk->unk_200) {
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+        wk->unk_022 = wk->dir ^ wk->unk_49C[5];
+        if (wk->unk_142 == 0) {
+            wk->unk_1F8[1] = 1;
+        } else {
+            wk->unk_1F8[1] = 0;
+        }
+        wk->unk_1AF = 0;
+        return 1;
+    case 8:
+    case 10:
+        wk->unk_1AF = 0;
+    case 3:
+    case 4:
+        return 1;
+    case 0:
+    case 1:
+    case 2:
+        if (wk->unk_1D6 != 0) goto ret0;
+        return 1;
+    case 5:
+        return 0;
+    case 6:
+        if (wk->unk_157 == 0) goto ret0;
+        return 1;
+    case 7:
+    case 9:
+        return em_super_ck(wk);
+    case 12:
+    case 13:
+        return em_super3_ck(wk);
+    }
+ret0:
+    return 0;
+}
 
 void em2e_special(PLW *wk) {
     pl2e_special(wk);
