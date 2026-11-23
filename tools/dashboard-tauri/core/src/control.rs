@@ -370,6 +370,8 @@ pub struct Controller {
     token: String,
     st: Mutex<State>,
     summary_cache: Mutex<Option<(Instant, Value, Value)>>,
+    /// R158: `fingerprint::manifest` recorded when the app was built (unset for the CLI server and tests).
+    built_sources: OnceLock<&'static str>,
 }
 
 static REGISTRY: OnceLock<Mutex<Vec<(PathBuf, Arc<Controller>)>>> = OnceLock::new();
@@ -404,7 +406,7 @@ fn file_lock(store: &Path) -> Result<Lock, String> {
 
 impl Controller {
     pub fn new(root: &Path, enabled: bool, row_authority: Option<String>) -> Controller {
-        let c = Controller { root: root.to_path_buf(), store: root.join("try/matching"), enabled, row_authority, token: new_token(), st: Mutex::new(State::default()), summary_cache: Mutex::new(None) };
+        let c = Controller { root: root.to_path_buf(), store: root.join("try/matching"), enabled, row_authority, token: new_token(), st: Mutex::new(State::default()), summary_cache: Mutex::new(None), built_sources: OnceLock::new() };
         c
     }
 
@@ -510,10 +512,33 @@ impl Controller {
         reason
     }
 
+    /// R158: the app binary records its sources at build time; runs stay blocked once they differ on disk.
+    pub fn set_built_sources(&self, manifest: &'static str) {
+        let _ = self.built_sources.set(manifest);
+    }
+
+    /// R158: "Rebuild needed" while a watched source differs from what this binary was built from.
+    pub fn rebuild_reason(&self) -> Option<String> {
+        let built = self.built_sources.get()?;
+        let changed = crate::fingerprint::changed(built, &self.root);
+        if changed.is_empty() {
+            return None;
+        }
+        let shown: Vec<&str> = changed.iter().take(3).map(|p| p.rsplit('/').next().unwrap_or(p)).collect();
+        let more = if changed.len() > 3 { format!(" and {} more", changed.len() - 3) } else { String::new() };
+        Some(format!(
+            "Rebuild needed: {}{more} changed since this app was built. Quit it and reopen with Matching Dashboard.command, which rebuilds it.",
+            shown.join(", ")
+        ))
+    }
+
     /// `ladder_status` reason.
     fn ladder_reason(&self, st: &State) -> Option<String> {
         if !self.enabled {
             return Some("Start the dashboard with Matching Dashboard.command to enable runs.".into());
+        }
+        if let Some(r) = self.rebuild_reason() {
+            return Some(r);
         }
         if st.integ.as_ref().map_or(false, Proc::running) {
             return Some("Integrating matches.".into());

@@ -166,6 +166,38 @@ fn another_agents_matching_row_blocks_runs() {
     assert_eq!((s, v["error"].as_str()), (400, Some("Codex tier needs the spend confirmation.")));
 }
 
+#[test]
+fn edited_app_source_shows_rebuild_needed_and_blocks_runs_until_rebuilt() {
+    // R158: the app records its sources at build time (fingerprint::manifest); one status poll notices an edit.
+    let root = scratch("rebuild");
+    context(&root, "– | free");
+    let src = root.join("tools/dashboard-tauri/core/src");
+    std::fs::create_dir_all(&src).unwrap();
+    std::fs::write(src.join("pipeline.rs"), "// v1").unwrap();
+    std::fs::write(root.join("docs/matching-dashboard.html").parent().map(|d| { std::fs::create_dir_all(d).unwrap(); d.join("matching-dashboard.html") }).unwrap(), "<p>").unwrap();
+    let status = |root: &Path| -> Value {
+        serde_json::from_slice(&handle_with_body(&Mode::Cvs2(root.to_path_buf()), "GET", "/api/pipeline/status", None, &[]).body).unwrap()
+    };
+    let rebuild = |st: &Value| st["reason"].as_str().map_or(false, |r| r.starts_with("Rebuild needed"));
+    let built: &'static str = Box::leak(cvs2_dashboard_core::fingerprint::manifest(&root).into_boxed_str());
+    control::configure(&root, true, None).set_built_sources(built);
+    assert!(!rebuild(&status(&root)));
+    std::fs::write(src.join("pipeline.rs"), "// v2").unwrap();
+    let st = status(&root);
+    let reason = st["reason"].as_str().unwrap();
+    assert!(reason.starts_with("Rebuild needed: pipeline.rs changed since this app was built."), "{reason}");
+    let (s, v) = post(&root, "/api/pipeline/start", &json!({"token": token(&root), "mode": "cpu", "set": "near"}));
+    assert_eq!((s, v["error"].as_str()), (409, Some(reason)));
+    // a fresh build records the new tree and clears it
+    let rebuilt: &'static str = Box::leak(cvs2_dashboard_core::fingerprint::manifest(&root).into_boxed_str());
+    control::configure(&root, true, None).set_built_sources(rebuilt);
+    assert!(!rebuild(&status(&root)));
+    // the CLI server (no build record) never reports it
+    control::configure(&root, true, None);
+    std::fs::write(src.join("pipeline.rs"), "// v3").unwrap();
+    assert!(!rebuild(&status(&root)));
+}
+
 // ----------------------------------------------------------------- run records and processes
 
 #[test]
