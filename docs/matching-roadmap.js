@@ -489,21 +489,73 @@
     "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
    },
    {
-    "id": "R226",
-    "order": 173,
+    "id": "R227",
+    "order": 174,
     "phase": "P2",
-    "size": "L",
+    "size": "M",
     "status": "Ready",
     "depends": [],
     "row": "Matching / automatch",
     "read": [
      "docs/matching-swarm.md",
-     ".claude/agents/swarm-matcher.md",
-     "try/scratch/swarm_r221/results.txt"
+     "try/scratch/swarm_r226_1/results.txt",
+     "try/scratch/swarm_r226_6/results.txt"
     ],
-    "title": "Extended swarm run: the 1-20 near misses and the 21-150 band, in waves of 6 workers",
-    "description": "After R221 (2026-11-22): 7 targets at 1-5, 20 at 6-20 and 471 at 21-150 (`matching.py bands --max-diff 150`); diffs stored before R223 may be optimistic. Run several back-to-back swarm runs of 6 swarm-matcher workers (sonnet, no closer) with 5-7 TU-grouped targets each, nearest diff first, skipping the R220 register-cluster targets (pshl26, pshl0e, pshl0d, move_2788C0 move_0800/type_0005, pls26 type06_int, pet1e mv00_01) unless a new idea is attached. After each run: stage MATCHes as they arrive, apply worker `prep:` lines as separate byte-identical TU prep commits, one integrate gate, recover every unworked claim (positional target: `matching.py recover TU/FN --expected-owner ... --reason ... --force`), record results in try/scratch/swarm_r226_N/results.txt. Check get_usage before each run and stop at the CONTEXT.md marks (5-hour or weekly >= 70%: commit + handoff; >= 85%: stop). A tucmp MATCH that ninja rejects: look for a TU-level effect in the next function (R225, try/scratch/r225/probe.py), else park with a ticket.",
-    "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md (targets, matches, worker tokens, 5-hour window, game INCLUDE_ASM); note with totals and tokens per match; stop reason recorded."
+    "title": "Register-shift cluster: target temps one or two registers higher (a2/a3/t0 where MWCC gives a0/a1/a2)",
+    "description": "About 25 near misses from R220 and R226 end on the same difference: every argument/temp register in the target is one or two slots higher than in our build, with otherwise identical code. Examples: pls26/type0A_int, pls27/type04_int_0028A150, pls07/pls07_mov, bat/bat_200_init and bat_300_init (diff 16), bat_500/c00/d00_init, pshl13/pshl13_01_int (diff 6), pshl25/pshl25_07_int, pshl17/pshl17_00_int, pshl1c/pshl1c_01_int, pet1e/mv05_00, pet1e/mv02_01, move_2788C0/move_0001, plus the R220 pshl26/pshl0e/pshl0d set. Source rewrites, declaration order and extra unused parameters did not move it. One counter-example: op_1A4C40/op_model_002 matched only after adding a real trailing s32 parameter passed on to Push_work(arg0, arg1), and dm02/dm02_move_004 after passing the switch temp as a second argument to a K&R callee. Investigate whether the cluster is live incoming arguments (a0/a1 kept live because the function really takes more parameters or its callee does), check the callers' a1/a2 setup in asm for two of these targets, and try the trailing-parameter shape.",
+    "done_when": "Cause recorded with addresses for at least two targets; any MATCH integrated with byte-identical ninja; if unsolved, the targets get a parked reason pointing here."
+   },
+   {
+    "id": "R228",
+    "order": 175,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/scratch/swarm_r226_5/results.txt",
+     "try/scratch/swarm_r226_10/results.txt",
+     "try/scratch/swarm_r226_5/probe/probe.py"
+    ],
+    "title": "Integration-blocked tucmp MATCHes from R226: tk_32FD80 cursor drafts and cs_13B5A0/plGetColor",
+    "description": "tk_32FD80/tk_cursor_mv_00 and tk_cursor_mv_01 are tucmp MATCH but ninja rejects them: splicing either changes the float-immediate load order (lui/mtc1 f12 after f13/f14) in tk_string_mv_01, the R225 effect (probe: try/scratch/swarm_r226_5/probe/probe.py; drafts try/scratch/swarm_r226_5/w2/tk_32FD80_tk_cursor_mv_00/a2.c and _01/a1.c). tk_string_mv_00 (diff 4) shows the same f13-before-f12 order, so matching it may share the cause. cs_13B5A0/plGetColor (draft try/scratch/swarm_r226_10/w4/cs_13B5A0_plGetColor/a1.c) needs the caller cast `(void *)arg1` that does not compile with the current prototype until the draft lands; integrate both in one commit.",
+    "done_when": "Each target integrated with byte-identical ninja, or parked with the cause recorded."
+   },
+   {
+    "id": "R229",
+    "order": 176,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     "tools/tucmp.py",
+     "tools/match_normalize.py"
+    ],
+    "title": "tucmp: flag relocation-symbol mismatches instead of scoring them MATCH",
+    "description": "R226 run 9: tk_327CD0/tk_eff_mv5 scored tucmp MATCH while reading ffcursor_pos where the target reads ffcursor_pos__173 (0x50 apart); ninja failed with 4 differing bytes at 0x228790/0x2287D4. tucmp normalizes relocation operands, so a draft using the wrong (but same-shaped) symbol passes. Compare the relocation target symbol (and addend) per instruction, or report a separate symbol-mismatch line, so workers see it before staging.",
+    "done_when": "tucmp reports the tk_eff_mv5 ffcursor_pos draft as not MATCH; test added; no change to scores of correct drafts."
+   },
+   {
+    "id": "R230",
+    "order": 177,
+    "phase": "P2",
+    "size": "L",
+    "status": "Ready",
+    "depends": [
+     "R226"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md",
+     ".claude/agents/swarm-matcher.md",
+     "try/scratch/swarm_r226_10/results.txt"
+    ],
+    "title": "Next swarm run: rest of the 21-150 band after R226",
+    "description": "After R226 (2026-11-23, 1,032 game INCLUDE_ASM) about 158 targets remain at 21-150 that R226 did not claim, plus the R226 near misses at diff 2-8 listed in try/scratch/swarm_r226_*/results.txt (pet1e/basho_ck 2, st05/st05_0B_move 2, dm23/dm23_move 2, dm20_01_work_move 2, load_tex_dm20 2, ...). Same procedure as R226. Orchestrator rules learned in R226 (docs/matching-swarm.md R226 notes): group sibling families and give a family to the worker that found the recipe; defer TU prep commits until all workers of the run have finished; skip the R227 register-shift cluster and the vms/bat families unless R227 found the cause.",
+    "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason."
    },
    {
     "id": "R222",
@@ -652,6 +704,7 @@
    "R223",
    "R224",
    "R225",
+   "R226",
    "R23",
    "R24",
    "R25",
