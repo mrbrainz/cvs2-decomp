@@ -122,7 +122,71 @@ loop_1:
     goto loop_1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/rank", rank_demo01);
+M2C_UNK SetGroove(void *, s32);
+M2C_UNK Set_rank_name(s16);
+static void rank_demo01(void);
+static void rank_demo01(void) {
+    u8 *p;
+    u8 *s0;
+    s32 idx;
+    s32 s1;
+    s32 i;
+    s8 r;
+    s16 t;
+
+    if (!(Sys->unk_000[0x26] & 1)) {
+        idx = M2C_FIELD(Sys, s8 *, 0x58);
+        p = RankingWork + idx * 0x160;
+        s0 = p + 0x140;
+    } else {
+        idx = M2C_FIELD(Sys, s8 *, 0x58) + 3;
+        p = RankingWork + idx * 0x160;
+        s0 = p + 0x140;
+    }
+    if (Sys->unk_000[5] == 0) {
+        M2C_FIELD(Sys, s16 *, 0xE) = M2C_FIELD(Sys, s16 *, 0xE) - 1;
+        if (M2C_FIELD(Sys, s16 *, 0xE) == 0xF) {
+            M2C_FIELD(Sys, s16 *, 0x14) = M2C_FIELD(Sys, s16 *, 0x14) - 1;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0xE) <= 0) {
+            M2C_FIELD(Sys, s16 *, 0xE) = 0x20;
+            if (M2C_FIELD(Sys, s16 *, 0x12) > 0) {
+                Set_rank_name(M2C_FIELD(Sys, s16 *, 0x12));
+            }
+            M2C_FIELD(Sys, s16 *, 0x12) = M2C_FIELD(Sys, s16 *, 0x12) - 1;
+            r = get_rankin(s0);
+            t = M2C_FIELD(Sys, s16 *, 0x12);
+            s1 = (r / 5) * 5;
+            if (t == s1 - 3) {
+                Sys->unk_000[5] = 1;
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x78;
+                SetGroove(s0, s1);
+                s0 = s0 - ((0xA - s1) << 5);
+                i = 0;
+                do {
+                    i += 1;
+                    M2C_FIELD(s0, s8 *, 4) = 0;
+                    s0 += 0x20;
+                } while (i < 5);
+            }
+            if (M2C_FIELD(Sys, s16 *, 0x12) == -3) {
+                Sys->unk_000[5] = -1;
+            }
+        }
+    } else {
+        t = M2C_FIELD(Sys, s16 *, 0x10) - 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = t;
+        if (t < 0) {
+            if (Sys->unk_000[5] >= 0) {
+                Sys->unk_000[5] = 0;
+            } else {
+                Sys->unk_000[2] += 1;
+                M2C_FIELD(Sys, s16 *, 8) = 0x30C;
+            }
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        }
+    }
+}
 
 static void rank_demo02();
 static void rank_demo02(void) {

@@ -16,7 +16,75 @@ extern union { u8 v_u8[0x20 / 1]; u16 v_u16[0x20 / 2]; } SelectWork;
 s32 Push_work();
 static void esel_work_die();
 
-INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromTIM2_2);
+M2C_UNK flMemcpy(s32, s32, s32);
+M2C_UNK flPS2Conv4_8_32(s16, s16, s32, s32, s32);
+M2C_UNK flPS2ConvertAlpha(s32, s16, s16);
+M2C_UNK flPS2CreatePaletteHandle(s32, s32);
+M2C_UNK flPS2CreateTextureHandle(s32, s32);
+s32 flPS2GetPaletteHandle();
+M2C_UNK flPS2GetPaletteInfoFromContext(M2C_UNK *, s32, s32);
+s32 flPS2GetSystemBuffAdrs(s32);
+s32 flPS2GetSystemMemoryHandle(s32, M2C_UNK);
+s32 flPS2GetTextureHandle();
+M2C_UNK flPS2GetTextureInfoFromContext(M2C_UNK *, s32, s32);
+s32 plTIM2GetPaletteAddressFromImage(s32);
+s32 plTIM2GetPixelAddressFromImage(s32);
+M2C_UNK plTIM2SetContextFromImage(M2C_UNK *, s32);
+M2C_UNK plTIM2SetPaletteContextFromImage(M2C_UNK *, s32);
+extern u8 flPalette[];
+extern u8 flTexture[];
+s32 flCreateTextureFromTIM2_2(s32 arg0, s32 arg1);
+s32 flCreateTextureFromTIM2_2(s32 arg0, s32 arg1) {
+    s32 sp70[20];
+    s32 spC0[20];
+    s32 h;
+    s32 p;
+    s32 b;
+    s32 pa;
+    u8 *t;
+    u8 *pl;
+
+    p = 0;
+    h = flPS2GetTextureHandle();
+    t = flTexture + (((u32)(-1) + (h & 0xFFFF)) << 6);
+    plTIM2SetContextFromImage(sp70, arg0);
+    flPS2GetTextureInfoFromContext(sp70, h, arg1);
+    *(s32 *)(t + 0x28) = flPS2GetSystemMemoryHandle(*(s32 *)(t + 8), 2);
+    switch (sp70[5]) {
+    case 0:
+    case 1:
+        b = flPS2GetSystemBuffAdrs(*(s32 *)(t + 0x28));
+        pa = plTIM2GetPixelAddressFromImage(arg0);
+        if (*(s32 *)(t + 0x20) == 0) {
+            flMemcpy(b, pa, *(s32 *)(t + 8));
+        } else {
+            flPS2Conv4_8_32(*(s16 *)(t + 0x18), *(s16 *)(t + 0x1A), pa, b, sp70[5]);
+        }
+        p = flPS2GetPaletteHandle();
+        pl = flPalette + ((((u32)(p & 0xFFFF0000) >> 0x10) - 1) << 6);
+        plTIM2SetPaletteContextFromImage(spC0, arg0);
+        flPS2GetPaletteInfoFromContext(spC0, p, arg1);
+        *(s32 *)(pl + 0x28) = flPS2GetSystemMemoryHandle(*(s32 *)(pl + 8), 2);
+        b = flPS2GetSystemBuffAdrs(*(s32 *)(pl + 0x28));
+        flMemcpy(b, plTIM2GetPaletteAddressFromImage(arg0), *(s32 *)(pl + 8));
+        if (spC0[5] == 4) {
+            flPS2ConvertAlpha(b, *(s16 *)(pl + 0x18), *(s16 *)(pl + 0x1A));
+        }
+        flPS2CreatePaletteHandle(p, arg1);
+        break;
+    case 4:
+        b = flPS2GetSystemBuffAdrs(*(s32 *)(t + 0x28));
+        flMemcpy(b, plTIM2GetPixelAddressFromImage(arg0), *(s32 *)(t + 8));
+        flPS2ConvertAlpha(b, *(s16 *)(t + 0x18), *(s16 *)(t + 0x1A));
+        break;
+    default:
+        b = flPS2GetSystemBuffAdrs(*(s32 *)(t + 0x28));
+        flMemcpy(b, plTIM2GetPixelAddressFromImage(arg0), *(s32 *)(t + 8));
+        break;
+    }
+    flPS2CreateTextureHandle(h, arg1);
+    return h | p;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromBMP_2);
 
