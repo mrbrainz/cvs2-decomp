@@ -445,7 +445,28 @@ static s32 com_cyouhatu(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", em06_special_ck);
+s32 em06_special_ck(PLW *wk);
+s32 em06_special_ck(PLW *wk) {
+    switch ((u16)wk->unk_200) {
+    case 2:
+    case 5:
+        wk->unk_1AF = 0;
+    case 0:
+    case 1:
+    case 3:
+        if (wk->unk_157 != 0) goto ret0;
+        return 1;
+    case 4:
+        if (wk->unk_157 != 0) goto ret0;
+        return em_super_ck(wk);
+    case 6:
+        if (wk->unk_157 != 0) goto ret0;
+        wk->unk_1AF = 0;
+        return em_super3_ck(wk);
+    }
+ret0:
+    return 0;
+}
 
 void em06_special(PLW *wk) {
     pl06_special(wk);
