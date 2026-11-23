@@ -47,7 +47,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, tools/framedata_diff.py, tools/test_framedata_diff.py, tools/charset_calls.py, tools/test_framedata.py, tools/test_charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |
-| Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c, port/shims/host_{hal_batch,gpu_front,gpu_sdl3,gpu_gl}.c, port/shims/host_gpu_bgfx.cpp, port/shims/port_hal_shaders.h, port/include/port_{hal,gscap}.h, port/tools/{hal_replay.c,hal_linux.sh}, docs/port_hal_spike.md | – | free |
+| Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c, port/shims/host_{hal_batch,gpu_front,gpu_sdl3,gpu_gl}.c, port/shims/host_gpu_bgfx.cpp, port/shims/port_hal_shaders.h, port/include/port_{hal,gscap}.h, port/tools/{hal_replay.c,hal_linux.sh}, docs/port_hal_spike.md | Codex P83 2026-11-23 | claimed |
 | Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
