@@ -34,17 +34,17 @@ static void pls08_move(PLW *wk) {
     void *temp_a3;
 
     temp_a2 = M2C_FIELD(wk, void **, 0x18);
-    temp_a1 = M2C_FIELD(wk, s8 *, 1);
+    temp_a1 = wk->unk_001;
     temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
         Push_work(wk);
         return;
     }
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
+    wk->disp_flags = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
     if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
-        pls08_jmp_tbl__44[M2C_FIELD(wk, s8 *, 0x20)](wk);
+        pls08_jmp_tbl__44[wk->unk_020](wk);
     }
 }
 

@@ -227,7 +227,7 @@ void pshl26_01_int(PLW *wk) {
     wk->unk_155 = 0;
     wk->unk_156 = 0;
     wk->unk_144 = wk->unk_142 + 1;
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, 1);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], temp_s0->unk_142 + 3);
@@ -474,7 +474,7 @@ void pshl26_02_mov(PLW *wk) {
             wk->unk_006 = 0;
             wk->step = 0;
             wk->unk_144 = 3;
-            M2C_FIELD(wk, s16 *, 0x146) = 3;
+            wk->unk_146 = 3;
             if (wk->unk_15A == 0) {
                 pshl_tbl_set((s32) wk, 2);
             } else {

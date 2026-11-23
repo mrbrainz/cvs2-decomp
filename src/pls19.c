@@ -67,7 +67,7 @@ static void pls19_move(PLW *wk) {
     void *temp_a3;
 
     temp_a2 = M2C_FIELD(wk, void **, 0x18);
-    temp_a1 = M2C_FIELD(wk, s8 *, 1);
+    temp_a1 = wk->unk_001;
     temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
         Push_work();
@@ -78,7 +78,7 @@ static void pls19_move(PLW *wk) {
     temp_a1_2 = wk->unk_020;
     if ((temp_a1_2 != 5) || (temp_a1_2 != 6)) {
         wk->disp_flags = wk->disp_flags | 0x20;
-        M2C_FIELD(wk, f32 *, 0x60) = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
+        wk->alpha = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
     }
     if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
         pls19_mvjmp_tbl__57[wk->unk_020](wk);

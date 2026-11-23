@@ -672,9 +672,9 @@ static s32 com_jsenpu_ck(PLW *pl) {
     s32 temp_s0;
 
     temp_s0 = (s32)pl + 0x2E0;
-    if (cmd_214k_check(pl, temp_s0) == 1 && M2C_FIELD(pl, s8 *, 0x157) != 0 && pl_sp_ok_ck2(pl) == 1) {
+    if (cmd_214k_check(pl, temp_s0) == 1 && pl->unk_157 != 0 && pl_sp_ok_ck2(pl) == 1) {
         pl_special_set(pl);
-        M2C_FIELD(pl, s16 *, 0x200) = 4;
+        pl->unk_200 = 4;
         M2C_FIELD(pl, s8 *, 0x1AF) = 1;
         pl_sp_kick(pl, temp_s0);
         return 1;
@@ -1863,8 +1863,8 @@ static s32 pshl_vs_atck_ck(PLW *arg0) {
         temp_s1 = &arg0->atk_tbl[temp_v0 & 0xFF];
         var_s0 = Hitck_chain_top;
         while (var_s0 != 0) {
-            if ((M2C_FIELD(var_s0, s8 *, 2) != 0) && (M2C_FIELD(var_s0, u8 *, 0x140) == 0) && (M2C_FIELD(var_s0, s8 *, 0) == 1) && (M2C_FIELD(var_s0, s8 *, 4) == 1)) {
-                temp_v0_2 = *M2C_FIELD(var_s0, u8 **, 0x178);
+            if ((var_s0->unk_002 != 0) && (M2C_FIELD(var_s0, u8 *, 0x140) == 0) && (var_s0->unk_000 == 1) && (var_s0->unk_004 == 1)) {
+                temp_v0_2 = *var_s0->hurt_idx;
                 if ((temp_v0_2 != 0) && (hit_range_ck(arg0, var_s0, &temp_s1->box, (HITBOX *)(M2C_FIELD(var_s0, s32 *, 0x160) + ((temp_v0_2 & 0xFF) * 8))) == 1)) {
                     return 1;
                 }

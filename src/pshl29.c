@@ -85,7 +85,7 @@ void type01_int_002B7A20(PLW *wk) {
     wk->unk_004 += 1;
     wk->unk_002 = 1;
     wk->cd = temp_s0->cd;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
@@ -154,7 +154,7 @@ void type02_int_002B7C30(PLW *wk) {
     wk->unk_004 += 1;
     wk->unk_002 = 1;
     wk->cd = temp_s0->cd;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 0);
     temp_a0 = temp_s0->cd->anim;
@@ -240,7 +240,7 @@ void type03_int_002B7EB0(PLW *wk) {
     wk->unk_004 += 1;
     wk->unk_002 = 1;
     wk->cd = temp_s0->cd;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 0);
     wk->unk_144 = 0xFF;

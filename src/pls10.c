@@ -254,8 +254,8 @@ void pls10_fr_5_move(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
     *(PLS10_V4 *)((u8 *)wk + 0x60) = *(PLS10_V4 *)((u8 *)temp_s0 + 0x60);
     *(PLS10_V3 *)((u8 *)wk + 0x48) = *(PLS10_V3 *)((u8 *)temp_s0 + 0x48);
-    M2C_FIELD(wk, f32 *, 0x48) *= 2.0f;
-    M2C_FIELD(wk, f32 *, 0x4C) *= 2.0f;
+    wk->unk_048 *= 2.0f;
+    wk->unk_04C *= 2.0f;
     if ((u8) temp_s1->unk_1A3[1] == 0) {
         pls10_fr_5_jmp_tbl__147[wk->unk_004](wk);
     }

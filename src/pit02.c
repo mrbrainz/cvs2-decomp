@@ -144,11 +144,11 @@ static void pit02_mv07(PLW *arg0) {
         arg0->unk_002 = 1;
         if ((Sys->unk_03B[0xB] != 1) && (Sys->unk_03B[0x13] == 1)) {
             arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-            M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 1);
+            arg0->disp_flags = (s32) (arg0->disp_flags | 1);
             index = (u8)arg0->unk_021 * 2;
             side = temp_t1->unk_548;
             arg0->unk_030 = mark_pos_tbl__436[index + side];
-            M2C_FIELD(arg0, s16 *, 0x88) = 0x49;
+            arg0->unk_088 = 0x49;
             M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
             goto block_5;
         }
@@ -157,7 +157,7 @@ static void pit02_mv07(PLW *arg0) {
     }
 block_5:
     if (M2C_FIELD(temp_t1, s8 *, 0x53C) >= ((u8)arg0->unk_021 + 1)) {
-        M2C_FIELD(arg0, s16 *, 0x88) = 0x48;
+        arg0->unk_088 = 0x48;
         M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
     }
 }

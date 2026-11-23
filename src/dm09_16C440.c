@@ -83,9 +83,9 @@ void dm09_00_100(PLW *wk) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;
         }
-        M2C_FIELD(wk, f32 *, 0x30) = (f32) M2C_FIELD(wk, f32 *, 0x70);
-        M2C_FIELD(wk, f32 *, 0x34) = (f32) M2C_FIELD(wk, f32 *, 0x74);
-        M2C_FIELD(wk, f32 *, 0x38) = (f32) M2C_FIELD(wk, f32 *, 0x78);
+        wk->unk_030 = (f32) wk->unk_070;
+        wk->unk_034 = (f32) wk->unk_074;
+        wk->unk_038 = (f32) wk->unk_078;
         break;
     case 2:
         Push_work();
@@ -370,9 +370,9 @@ static void round_etc_set_sub(void *arg0, s32 arg1) {
     *(V3x *)&w->unk_070 = *(V3x *)&w->unk_030;
     w->unk_023 = 0;
     w->unk_022 = 0;
-    M2C_FIELD(w, s32 *, 0x6C) = 0;
-    M2C_FIELD(w, s32 *, 0x68) = 0;
-    M2C_FIELD(w, s32 *, 0x64) = 0;
+    w->scale_z = 0;
+    w->scale_y = 0;
+    w->scale_x = 0;
     w->disp_flags = 0x401;
     w->unk_088 = w->vel_x;
     w->unk_02C = model_work + 0x60;
@@ -562,9 +562,9 @@ static void judgement_etc_set_sub(s32 arg0, s32 arg1) {
     *(V3x *)&w->unk_070 = *(V3x *)&w->unk_030;
     w->unk_023 = 0;
     w->unk_022 = 0;
-    M2C_FIELD(w, s32 *, 0x6C) = 0;
-    M2C_FIELD(w, s32 *, 0x68) = 0;
-    M2C_FIELD(w, s32 *, 0x64) = 0;
+    w->scale_z = 0;
+    w->scale_y = 0;
+    w->scale_x = 0;
     w->disp_flags = 0x401;
     w->unk_088 = w->vel_x;
     w->unk_02C = model_work + 0x60;

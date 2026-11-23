@@ -94,14 +94,14 @@ static void pls2f_move(PLW *arg0) {
     void *temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, void **, 0x18);
-    temp_a1 = M2C_FIELD(arg0, s8 *, 1);
+    temp_a1 = arg0->unk_001;
     temp_a2 = M2C_FIELD(temp_v1, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_v1, s8 *, 1)) {
         Push_work(arg0, temp_a1, temp_a2);
         return;
     }
     if (M2C_FIELD(temp_a2, u8 *, 0x1A4) == 0) {
-        pls2f_jmp_tbl__58[M2C_FIELD(arg0, s8 *, 0x20)](arg0, temp_a1, temp_a2);
+        pls2f_jmp_tbl__58[arg0->unk_020](arg0, temp_a1, temp_a2);
     }
 }
 
@@ -427,8 +427,8 @@ void type05_mv02();
 void type05_mv02(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 >= 0) {
         pls2f_rate_sub();
         ef_char_move(wk);
@@ -867,7 +867,7 @@ void ef2f_fire_int(PLW *wk) {
     wk->unk_048 = 4.0f;
     wk->unk_04C = 4.0f;
     wk->unk_050 = 4.0f;
-    wk->unk_021 = (s8) M2C_FIELD(wk, s32 *, 0x94);
+    wk->unk_021 = (s8) wk->vel_y;
     wk->unk_088 = (s16) (u8) wk->unk_021;
     wk->unk_02C = model_work + 0x20;
     wk->unk_002 = 1;

@@ -112,10 +112,10 @@ void ty00_app01_0020DE70(PLW *wk) {
         wk->unk_3C4 += 1;
         if (Rnd() & 1) {
             pl_speech(wk, 0);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x84;
+            wk->timer = 0x84;
         } else {
             pl_speech(wk, 1);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x8A;
+            wk->timer = 0x8A;
         }
     }
 }

@@ -528,10 +528,10 @@ static s32 cmd_black_ck(PLW *arg0) {
     s32 temp_s0;
 
     temp_s0 = (s32)arg0 + 0x2F0;
-    if (cmd_41236p_check(arg0, temp_s0) == 1 && (M2C_FIELD(arg0, s8 *, 0x157) == 0) && (pl_sp_ok_ck(arg0) == 1)) {
+    if (cmd_41236p_check(arg0, temp_s0) == 1 && (arg0->unk_157 == 0) && (pl_sp_ok_ck(arg0) == 1)) {
         pl_special_set(arg0);
-        M2C_FIELD(arg0, s16 *, 0x200) = 6;
-        M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+        arg0->unk_200 = 6;
+        M2C_FIELD(arg0, u8 *, 0xA4) = arg0->opp_dir;
         M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
         pl_sp_punch(arg0, temp_s0);
         return 1;
@@ -706,7 +706,7 @@ void pl1a_sp00(PLW *wk) {
         wk->step = 3;
     }
     super_add(wk, 4);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (wk->unk_142 + 1);
+    wk->timer = (s16) (wk->unk_142 + 1);
     pl_char_set(wk, 2, (s32) wk->unk_142);
 }
 

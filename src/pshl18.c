@@ -61,7 +61,7 @@ void pshl18_00_int(PLW *wk) {
     wk->unk_156 = 0;
     if (wk->unk_020 == 1) {
         wk->unk_144 = wk->unk_142 + 2;
-        M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+        wk->unk_146 = (s16) wk->unk_144;
         pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
     } else {
         pshl_tbl_set((s32) wk, 0);

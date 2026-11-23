@@ -65,7 +65,7 @@ static void pls07_move(PLW *wk) {
     if (M2C_FIELD(opp, u8 *, 0x1A4) == 0) {
         pls07_jmp_tbl__53[wk->unk_004]();
     }
-    if (M2C_FIELD(wk, s8 *, 0xB0) != 0) {
+    if (wk->frm_03 != 0) {
         wk->unk_048 *= 2.0f;
         wk->unk_04C *= 2.0f;
     }

@@ -336,8 +336,8 @@ s32 cmd_gc_check(PLW *wk) {
     temp_v0 = Sys->unk_12E[wk->unk_548];
     switch (temp_v0) {
     case 9:
-        M2C_FIELD(wk, s8 *, 0x257) = (s8)(M2C_FIELD(wk, s8 *, 0x257) + 1);
-        if ((M2C_FIELD(wk, s8 *, 0x257) == 2) && (Rnd() & 1)) {
+        wk->unk_257 = (s8)(wk->unk_257 + 1);
+        if ((wk->unk_257 == 2) && (Rnd() & 1)) {
             return 1;
         }
         break;
@@ -375,8 +375,8 @@ s32 cmd_gc_r_check(PLW *wk) {
     temp_v0 = Sys->unk_12E[wk->unk_548];
     switch (temp_v0) {
     case 12:
-        M2C_FIELD(wk, s8 *, 0x257) = (s8) (M2C_FIELD(wk, s8 *, 0x257) + 1);
-        if ((M2C_FIELD(wk, s8 *, 0x257) == 2) && (Rnd() & 1)) {
+        wk->unk_257 = (s8) (wk->unk_257 + 1);
+        if ((wk->unk_257 == 2) && (Rnd() & 1)) {
             return 1;
         }
         break;

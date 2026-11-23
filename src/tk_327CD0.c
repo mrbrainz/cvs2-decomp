@@ -46,7 +46,7 @@ static void tk_bar_mv(PLW *wk) {
         tk_eff_release();
         return;
     }
-    if (M2C_FIELD(wk, s8 *, 0x20) != 0) {
+    if (wk->unk_020 != 0) {
         wk->unk_048 = temp_f1 / 100.0f;
         nfSetColor(0);
         nfSetScale(1.0f, 1.0f);
@@ -160,7 +160,7 @@ static void tk_eff_mv3(PLW *wk) {
         /* fallthrough */
     case 1:
     case 2:
-        M2C_FIELD(wk, f32 *, 0x34) = cursor_pos__152[(u8) temp_s0->unk_008[0]];
+        wk->unk_034 = cursor_pos__152[(u8) temp_s0->unk_008[0]];
         if ((u8) temp_s0->unk_008[4] == 1) {
             wk->unk_005 = 3;
             netInit_Cursor(wk);
@@ -204,13 +204,13 @@ static void tk_eff_mv5(PLW *wk) {
             wk->unk_005 = 2;
             netInit_Cursor(wk);
             wk->unk_002 = 1;
-            M2C_FIELD(wk, f32 *, 0x30) = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
-            M2C_FIELD(wk, f32 *, 0x34) = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
+            wk->unk_030 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
+            wk->unk_034 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
         }
         break;
     case 2:
-        M2C_FIELD(wk, f32 *, 0x30) = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
-        M2C_FIELD(wk, f32 *, 0x34) = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
+        wk->unk_030 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
+        wk->unk_034 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
         if ((u8) temp_s0->unk_008[4] == 4) {
             wk->unk_005 = 3;
             netInit_Cursor(wk);
@@ -291,8 +291,8 @@ static void tk_eff_mv6(PLW *wk) {
             if ((u8) temp_s0->unk_008[1] != 0) {
                 wk->unk_002 = 1;
             }
-            M2C_FIELD(wk, f32 *, 0x30) = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2];
-            M2C_FIELD(wk, f32 *, 0x34) = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2 + 1];
+            wk->unk_030 = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2];
+            wk->unk_034 = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2 + 1];
         }
         if ((u8) temp_s0->unk_008[4] == 1) {
             wk->unk_005 = 2;
@@ -328,8 +328,8 @@ static void tk_rank_mark2(PLW *wk) {
 
     switch (wk->unk_004) {
     case 0:
-        temp_v1 = M2C_FIELD(wk, s16 *, 0xA6) - 1;
-        M2C_FIELD(wk, s16 *, 0xA6) = temp_v1;
+        temp_v1 = wk->disp_prio - 1;
+        wk->disp_prio = temp_v1;
         if (temp_v1 == 0) {
             wk->unk_002 = 1;
             wk->unk_004 += 1;

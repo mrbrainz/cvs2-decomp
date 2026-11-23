@@ -25,7 +25,7 @@ static void tk_eff_mv_00310430(PLW *wk) {
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
-        M2C_FIELD(wk, f32 *, 0x34) = netmenu_pos_tbl[(u8) temp_s0->unk_008[2]];
+        wk->unk_034 = netmenu_pos_tbl[(u8) temp_s0->unk_008[2]];
         tk_bright_sub(wk);
         if ((u8) temp_s0->unk_008[3] != 0) {
             wk->unk_004 += 1;

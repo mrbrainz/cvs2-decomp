@@ -259,8 +259,8 @@ void staff_mv01(PLW *wk) {
         wk->unk_004 = wk->unk_004 + 1;
         wk->unk_002 = 1;
     case 2:
-        M2C_FIELD(wk, f32 *, 0x48) = motion_float_liner(((s32 *)mot_data_tbl__279)[scl_x_tbl__280[wk->unk_020]], wk->timer, 4) / 16.0f;
-        M2C_FIELD(wk, f32 *, 0x4C) = motion_float_liner(((s32 *)mot_data_tbl__279)[scl_y_tbl__281[wk->unk_020]], wk->timer, 4) / 16.0f;
+        wk->unk_048 = motion_float_liner(((s32 *)mot_data_tbl__279)[scl_x_tbl__280[wk->unk_020]], wk->timer, 4) / 16.0f;
+        wk->unk_04C = motion_float_liner(((s32 *)mot_data_tbl__279)[scl_y_tbl__281[wk->unk_020]], wk->timer, 4) / 16.0f;
         wk->timer += 1;
         if (wk->timer > 6) {
             Push_work(wk);
@@ -345,7 +345,7 @@ extern u8 name_tbl_ad[];
 extern u8 pos_tbl_ad[];
 void staff_mv0a(PLW *wk);
 void staff_mv0a(PLW *wk) {
-    PLW *par = M2C_FIELD(wk, PLW **, 0x18);
+    PLW *par = wk->owner;
     u8 v;
     s32 t1;
     u8 *p2;
@@ -361,7 +361,7 @@ void staff_mv0a(PLW *wk) {
         wk->disp_flags = wk->disp_flags | 0x4031;
         t1 = wk->unk_020 * 4;
         nt = *(u8 **)(name_tbl_ad + t1);
-        M2C_FIELD(wk, f32 *, 0x30) = 0.1472f + *(f32 *)(*(u8 **)(pos_tbl_ad + t1) + (M2C_FIELD(wk, u8 *, 0x21) * 4));
+        wk->unk_030 = 0.1472f + *(f32 *)(*(u8 **)(pos_tbl_ad + t1) + (M2C_FIELD(wk, u8 *, 0x21) * 4));
         M2C_FIELD(wk, s32 *, 0x34) = 0x3F183E42;
         M2C_FIELD(wk, s32 *, 0x38) = 0x429E0000;
         p2 = nt + M2C_FIELD(wk, u8 *, 0x21);
@@ -379,5 +379,5 @@ void staff_mv0a(PLW *wk) {
         Push_work(wk);
         return;
     }
-    M2C_FIELD(wk, f32 *, 0x60) = M2C_FIELD(par, f32 *, 0x60);
+    wk->alpha = par->alpha;
 }

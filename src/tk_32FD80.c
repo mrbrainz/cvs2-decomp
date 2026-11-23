@@ -500,11 +500,11 @@ static void rest_time_move(PLW *wk) {
     s32 len;
 
     if (TASK_ACT_FLAG != 0 || rest_entry_time == 0 || kbd_act_flag != 0) {
-        M2C_FIELD(wk, s8 *, 2) = 0;
+        wk->unk_002 = 0;
         return;
     }
     {
-        M2C_FIELD(wk, s8 *, 2) = 1;
+        wk->unk_002 = 1;
         t = rest_entry_time;
         mins = t / 60;
         tens = (t - mins * 60) / 10;

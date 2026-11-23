@@ -742,7 +742,7 @@ void pl1e_sp11(PLW *wk) {
         if (wk->dir != 0) {
             wk->vel_x = -wk->vel_x;
         }
-        M2C_FIELD(wk, s16 *, 0x1C) = (s16) *((u8 *)sp11_time_t + wk->unk_142);
+        wk->timer = (s16) *((u8 *)sp11_time_t + wk->unk_142);
         pls1e_set(wk, 2);
     }
 }
@@ -930,7 +930,7 @@ void pl1e_sp41(PLW *wk) {
         wk->unk_157 = 1;
         wk->vel_x = sp41_rate_t_003CF990[wk->unk_142].a;
         wk->vel_y = sp41_rate_t_003CF990[wk->unk_142].b;
-        M2C_FIELD(wk, s16 *, 0x1C) = (s16) *(sp41_time_t_003CF9A8 + wk->unk_142);
+        wk->timer = (s16) *(sp41_time_t_003CF9A8 + wk->unk_142);
         pls1e_set(wk, 3);
     }
 }

@@ -445,7 +445,7 @@ void pshl2c_02_int(PLW *wk) {
     wk->unk_156 = 0;
     wk->unk_153 = 0;
     wk->unk_144 = 0;
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, 0);
     wk->unk_000 = 2;
     wk->unk_022 = 0;

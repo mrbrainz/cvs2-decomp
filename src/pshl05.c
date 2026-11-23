@@ -241,7 +241,7 @@ void type03_int_0029D9E0(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_144 = (s16) *((u8 *)type03_tama_t + wk->unk_142);
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0xC);
@@ -288,7 +288,7 @@ void type04_int_0029DC80(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_144 = (s16) *((u8 *)type04_tama_t + wk->unk_142);
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0x10);
@@ -336,7 +336,7 @@ void type05_int_0029DF20(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_144 = (s16) *((u8 *)type05_tama_t + wk->unk_142);
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0x14);

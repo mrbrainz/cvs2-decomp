@@ -1088,7 +1088,7 @@ void pl20_sp83(PLW *wk) {
         }
         wk->vel_x = 0x80000;
         wk->acc_x = -0xA000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+        wk->timer = 0xC;
         if (wk->unk_549 == 0) {
             if (wk->lever2 & 0x70) {
                 var_a2 = 0x2B;

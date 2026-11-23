@@ -40,13 +40,13 @@ static void pls06_move(PLW *wk) {
         Push_work(wk);
         return;
     }
-    M2C_FIELD(wk, s8 *, 0x24) = (s8) M2C_FIELD(temp_a2, s8 *, 0x24);
-    M2C_FIELD(wk, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_a2, s8 *, 0x8B) - 1);
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
+    wk->unk_024 = (s8) temp_a2->unk_024;
+    wk->unk_08B = (s8) (temp_a2->unk_08B - 1);
+    wk->disp_flags = (s32) temp_a2->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
     if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
-        pls06_jmp_tbl__44[M2C_FIELD(wk, s8 *, 0x20)](wk, temp_a1, temp_a2, temp_a3);
+        pls06_jmp_tbl__44[wk->unk_020](wk, temp_a1, temp_a2, temp_a3);
     }
 }
 

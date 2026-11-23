@@ -229,8 +229,8 @@ static void tk_eff_cursor1_mv(PLW *wk) {
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
-        M2C_FIELD(wk, f32 *, 0x30) = cursor_x_tbl[(u8) temp_s0->unk_008[0]];
-        M2C_FIELD(wk, f32 *, 0x34) = cursor_y_tbl[(u8) temp_s0->unk_008[0]];
+        wk->unk_030 = cursor_x_tbl[(u8) temp_s0->unk_008[0]];
+        wk->unk_034 = cursor_y_tbl[(u8) temp_s0->unk_008[0]];
         wk->unk_048 = cursor_sx_tbl[(u8) temp_s0->unk_008[0]];
         if ((u8) temp_s0->unk_008[0] == 5 || (u32) ((u8) temp_s0->unk_008[0] - 0xA) < 2U) {
             wk->unk_04C = 1.3f;

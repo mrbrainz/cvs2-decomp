@@ -63,17 +63,17 @@ s32 jp_catch_ck0(PLW *arg0, PLW *arg1, void *arg2) {
     if ((arg1->unk_004 == 1) && ((temp_v1 = arg1->unk_005, (temp_v1 == 0)) || (temp_v1 == 2))) {
         return catch_ck_1(arg0, arg1, arg2);
     }
-    if (M2C_FIELD(arg1, s8 *, 0x1A2) != 0) {
+    if (arg1->unk_1A2 != 0) {
         return catch_ck_1(arg0, arg1, arg2);
     }
     if (arg1->unk_005 != 1) {
         return 0;
     }
     if (M2C_FIELD(arg1, u8 *, 0x186) != 6) {
-        if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
+        if (arg0->unk_15A == 0) {
             return 0;
         }
-        if (M2C_FIELD(arg1, s8 *, 0x187) == -1) {
+        if (arg1->unk_187 == -1) {
             return 0;
         }
     }
@@ -1153,7 +1153,7 @@ s32 pshl_hit_stop_ck(void *arg0) {
 
 void rate_dash(PLW *wk);
 void rate_dash(PLW *wk) {
-    rate_dash_tbl__1263[M2C_FIELD(wk, s8 *, 7)](wk);
+    rate_dash_tbl__1263[wk->step](wk);
 }
 
 void rate_dash0();
@@ -1176,12 +1176,12 @@ void rate_x_dir();
 void rate_dash1(PLW *wk) {
     s16 temp_v0;
 
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
     if ((s16) temp_v0 <= 0) {
         wk->step += 1;
         wk->unk_157 = 1;
-        if (M2C_FIELD(wk, s8 *, 0x22) == 1) {
+        if (wk->unk_022 == 1) {
             wk->vel_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0);
             wk->vel_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 4);
             wk->acc_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 8);
@@ -1274,7 +1274,7 @@ void rate_run0(PLW *wk) {
         wk->acc_x = 0;
         wk->vel_y = 0;
         wk->acc_y = 0;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        wk->timer = 0;
         rate_x_dir(wk);
         pl_fstep_sd(wk);
         pl_char_set(wk, 0, 0x25);
@@ -1574,7 +1574,7 @@ void pl_rate_add_x(void *arg0) {
 }
 
 void pl_rate_add_y(PLW *wk) {
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->vel_y);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
     wk->vel_y += wk->acc_y;
 }
 

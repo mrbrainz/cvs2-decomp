@@ -94,7 +94,7 @@ void draw_work_model_sub(PLW *arg0, s32 arg1) {
 
     flmatInit(&sp30);
     if (arg0->disp_flags & 0x10) {
-        flmatMakeScale(&sp70, M2C_FIELD(arg0, f32 *, 0x48), M2C_FIELD(arg0, f32 *, 0x4C), M2C_FIELD(arg0, f32 *, 0x50));
+        flmatMakeScale(&sp70, arg0->unk_048, arg0->unk_04C, arg0->unk_050);
         flmatMul(&sp30, &sp30, &sp70);
     }
     fl = arg0->disp_flags;
@@ -239,7 +239,7 @@ void cptrans_player(PLW *wk) {
     V4 sp30;
     f32 *temp_v1;
 
-    if ((wk->unk_002 != 0) && (M2C_FIELD(wk, s16 *, 0xB4) != -1)) {
+    if ((wk->unk_002 != 0) && (wk->frm_sprite != -1)) {
         cptrans_pos_calc(wk, (s16)(M2C_FIELD(wk, s16 *, 0x3E) + M2C_FIELD(wk, s16 *, 0x20C)), M2C_FIELD(wk, s16 *, 0x42), &sp20);
         if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
             sp30.x = 2.0f * wk->unk_048;
@@ -265,7 +265,7 @@ void cptrans_bdogef(PLW *wk) {
     V4 sp30;
     f32 *temp_v1;
 
-    if ((wk->unk_002 != 0) && (M2C_FIELD(wk, s16 *, 0xB4) != -1)) {
+    if ((wk->unk_002 != 0) && (wk->frm_sprite != -1)) {
         cptrans_pos_calc(wk, M2C_FIELD(wk, s16 *, 0x3E), M2C_FIELD(wk, s16 *, 0x42), &sp20);
         if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
             sp30.x = 2.0f * wk->unk_048;
@@ -275,8 +275,8 @@ void cptrans_bdogef(PLW *wk) {
             sp30.y = 2.0f * wk->unk_04C;
         }
         sp30.z = 1.0f;
-        cpSetTrnslMode(M2C_FIELD(wk, s8 *, 0x26), M2C_FIELD(wk, s8 *, 0x27));
-        cptrans_sub(wk, M2C_FIELD(wk, s8 *, 0x8C), &sp20, &sp30);
+        cpSetTrnslMode(wk->unk_026, wk->unk_027);
+        cptrans_sub(wk, wk->unk_08C, &sp20, &sp30);
         cpSetTrnslMode(4, 5);
         M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
         temp_v1 = &sys_obj_prio[wk->unk_024];
@@ -323,12 +323,12 @@ void cptrans_effect(PLW *wk) {
         flmatMakeScale(&sp20, sx, sy, 1.0f);
         ang = M2C_FIELD(wk, u16 *, 0xAC);
         if (ang != 0) {
-            if (M2C_FIELD(wk, s8 *, 0xA4) != 0) {
+            if (wk->dir != 0) {
                 flmatRotZ33(&sp20, 6.2831855f * (f32)(s32)(u16)(0x8000 - (s32)(u16)ang) / 65536.0f);
             } else {
                 flmatRotZ33(&sp20, 6.2831855f * (f32)(s32)(u16)(-(s32)(u16)ang) / 65536.0f);
             }
-        } else if (M2C_FIELD(wk, s8 *, 0xA4) != 0) {
+        } else if (wk->dir != 0) {
             flmatRotZ33(&sp20, 3.1415927f);
         }
         if (wk->disp_flags & 4) {
@@ -341,7 +341,7 @@ void cptrans_effect(PLW *wk) {
         }
         flmatSetTrans(&sp20, sp60.x, sp60.y, sp60.z);
         draw_work_model_fade(wk);
-        draw_work_efct_model_exec(wk, *(void **)(*(u8 **)(*(u8 **)((u8 *)wk + 0x2C) + 0x1C) + M2C_FIELD(wk, s16 *, 0x88) * 4), &sp20);
+        draw_work_efct_model_exec(wk, *(void **)(*(u8 **)(*(u8 **)((u8 *)wk + 0x2C) + 0x1C) + wk->unk_088 * 4), &sp20);
         M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
         temp_v1 = &sys_obj_prio[wk->unk_024];
         *temp_v1 += -0.00390625f;
@@ -414,11 +414,11 @@ void draw_work_board_sub(PLW *wk) {
     s32 flags;
     u32 col;
 
-    z = calc_2d_zpos(-M2C_FIELD(wk, f32 *, 0x38));
-    flags = M2C_FIELD(wk, s32 *, 0x28);
+    z = calc_2d_zpos(-wk->unk_038);
+    flags = wk->disp_flags;
     col = 0x80000000;
     if (flags & 0x20) {
-        a = M2C_FIELD(wk, f32 *, 0x60);
+        a = wk->alpha;
         if (a < 1.0) {
             col = (fptoui(127.0f * a) & 0xFF) << 24;
         }
@@ -452,11 +452,11 @@ void draw_work_board_sub2(PLW *wk) {
     s32 flags;
     u32 col;
 
-    z = calc_2d_zpos(M2C_FIELD(wk, f32 *, 0x38));
-    flags = M2C_FIELD(wk, s32 *, 0x28);
+    z = calc_2d_zpos(wk->unk_038);
+    flags = wk->disp_flags;
     col = 0x80000000;
     if (flags & 0x20) {
-        a = M2C_FIELD(wk, f32 *, 0x60);
+        a = wk->alpha;
         if (a < 1.0) {
             col = (fptoui(127.0f * a) & 0xFF) << 24;
         }

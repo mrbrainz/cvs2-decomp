@@ -136,8 +136,8 @@ s32 na_check(void) {
 s64 pl_na_check(PLW *arg0) {
     s8 temp_v1;
 
-    if (M2C_FIELD(arg0, s8 *, 0x549) != 0) {
-        temp_v1 = M2C_FIELD(arg0, s8 *, 1);
+    if (arg0->unk_549 != 0) {
+        temp_v1 = arg0->unk_001;
         if (temp_v1 == 0xD || temp_v1 == 0x19 || (u32)(temp_v1 - 0x2D) < 2U) {
             return 0;
         }

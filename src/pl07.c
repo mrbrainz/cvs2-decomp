@@ -972,15 +972,15 @@ void pl07_sp46(PLW *wk) {
         var_s0 = 1;
         goto block_8;
     }
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) - 1);
-    if (M2C_FIELD(wk, s16 *, 0x1C) <= 0) {
+    wk->timer = (s16) (wk->timer - 1);
+    if (wk->timer <= 0) {
         var_s0 = 1;
         goto block_8;
     }
     if (wk->unk_153 != 0) {
         wk->unk_153 = 0;
-        M2C_FIELD(wk, s16 *, 0x1E) = (s16) (M2C_FIELD(wk, s16 *, 0x1E) - 1);
-        if (M2C_FIELD(wk, s16 *, 0x1E) < 0) {
+        wk->timer2 = (s16) (wk->timer2 - 1);
+        if (wk->timer2 < 0) {
             wk->step = 7;
             wk->unk_14C = 1;
             wk->unk_157 = 1;
@@ -994,7 +994,7 @@ void pl07_sp46(PLW *wk) {
 block_8:
     if (var_s0 != 0) {
         wk->step = 8;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0xE;
+        wk->timer = 0xE;
         pl_char_set(wk, 2, (wk->unk_142 * 2) + 7);
     }
 }
@@ -1268,8 +1268,8 @@ void pl07_sp62(PLW *wk) {
         pl_char_set(wk, 0, 0x11);
         return;
     }
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->step = 6;
         land_pos_set(wk);

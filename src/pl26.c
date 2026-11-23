@@ -800,18 +800,18 @@ void pl26_sp11(PLW *wk) {
         case 0:
             wk->vel_x = -0x40000;
             wk->vel_y = 0x50000;
-            M2C_FIELD(wk, s16 *, 0x1C) = 2;
+            wk->timer = 2;
             break;
         case 1:
             wk->vel_x = -0x40000;
             wk->vel_y = 0x60000;
-            M2C_FIELD(wk, s16 *, 0x1C) = 5;
+            wk->timer = 5;
 block_11:
             break;
         case 2:
             wk->vel_x = -0x40000;
             wk->vel_y = 0x70000;
-            M2C_FIELD(wk, s16 *, 0x1C) = 7;
+            wk->timer = 7;
             goto block_11;
         }
         wk->acc_x = 0x8000;

@@ -960,10 +960,10 @@ void exbs_set_move0c(PLW *wk) {
         wk->unk_004 = temp_a2 + 1;
         wk->unk_002 = 1;
         wk->timer = 0x1E;
-        M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x14;
-        M2C_FIELD(wk, f32 *, 0x50) = 1.0f;
-        M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
-        M2C_FIELD(wk, f32 *, 0x48) = 1.0f;
+        wk->disp_flags = wk->disp_flags | 0x14;
+        wk->unk_050 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_048 = 1.0f;
         M2C_FIELD(wk, s32 *, 0x80) = 0x42B40000;
         M2C_FIELD(wk, s32 *, 0x38) = 0xC21C0000;
         M2C_FIELD(wk, f32 *, 0x58) = 15.0f / (f32) wk->timer;
@@ -972,15 +972,15 @@ void exbs_set_move0c(PLW *wk) {
         if (wk->timer < 0) {
             wk->unk_004 = wk->unk_004 + 1;
             wk->timer = 0x1E;
-            M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x20;
-            M2C_FIELD(wk, f32 *, 0x60) = 1.0f;
+            wk->disp_flags = wk->disp_flags | 0x20;
+            wk->alpha = 1.0f;
             M2C_FIELD(wk, f32 *, 0x58) = 1.0f / (f32) wk->timer;
             M2C_FIELD(Sys, s16 *, 0xA) = 0;
         } else {
-            temp_f0 = M2C_FIELD(wk, f32 *, 0x48) + M2C_FIELD(wk, f32 *, 0x58);
-            M2C_FIELD(wk, f32 *, 0x48) = temp_f0;
-            M2C_FIELD(wk, f32 *, 0x50) = temp_f0;
-            M2C_FIELD(wk, f32 *, 0x4C) = temp_f0;
+            temp_f0 = wk->unk_048 + M2C_FIELD(wk, f32 *, 0x58);
+            wk->unk_048 = temp_f0;
+            wk->unk_050 = temp_f0;
+            wk->unk_04C = temp_f0;
         }
         break;
     case 2:
@@ -989,8 +989,8 @@ void exbs_set_move0c(PLW *wk) {
             wk->unk_004 = wk->unk_004 + 1;
             wk->unk_002 = 0;
         } else {
-            temp_f0 = M2C_FIELD(wk, f32 *, 0x60);
-            M2C_FIELD(wk, f32 *, 0x60) = temp_f0 - M2C_FIELD(wk, f32 *, 0x58);
+            temp_f0 = wk->alpha;
+            wk->alpha = temp_f0 - M2C_FIELD(wk, f32 *, 0x58);
         }
         break;
     case 3:
@@ -1096,7 +1096,7 @@ void exbs_set_move0f(PLW *wk) {
     case 0x0:
         wk->unk_004 = temp_a1 + 1;
         wk->unk_002 = 1;
-        M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x400;
+        wk->disp_flags = wk->disp_flags | 0x400;
         M2C_FIELD(wk, f32 *, 0x6C) = 0.0f;
         M2C_FIELD(wk, f32 *, 0x68) = 0.0f;
         M2C_FIELD(wk, f32 *, 0x64) = 0.0f;
@@ -1201,12 +1201,12 @@ void exbs_set_move11(PLW *arg0) {
         comn_dead_ck(arg0, temp_a1);
         if (ending_window != 0) {
             if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
-                M2C_FIELD(arg0, s16 *, 0x88) = 0x12;
+                arg0->unk_088 = 0x12;
                 M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
                 goto block_10;
             }
         } else if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
-            M2C_FIELD(arg0, s16 *, 0x88) = 0x11;
+            arg0->unk_088 = 0x11;
             M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
 block_10:;
         }

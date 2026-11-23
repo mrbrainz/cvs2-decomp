@@ -1079,8 +1079,8 @@ void pl2d_sp031(PLW *wk) {
     }
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
         if ((s16) temp_v0 == 0) {
             wk->step += 1;
             pl_char_set(wk, 2, 0xD);
@@ -2005,7 +2005,7 @@ void pl2d_sp124(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
     if (land_pos_ck((PLW *)((s32) wk)) == 1) {
-        M2C_FIELD(wk, s16 *, 0x1C) = 7;
+        wk->timer = 7;
         cam_shake_set(1U);
         wk->step += 1;
         wk->unk_157 = 0;

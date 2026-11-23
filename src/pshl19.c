@@ -566,7 +566,7 @@ void pshl19_04_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    M2C_FIELD(wk, s16 *, 0x146) = 1;
+    wk->unk_146 = 1;
     wk->unk_144 = 1;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;

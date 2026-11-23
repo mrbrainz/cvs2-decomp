@@ -102,7 +102,7 @@ void pshl22_01_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
     pshl22_char_set(wk, wk->unk_142 + 3);
@@ -174,7 +174,7 @@ void pshl22_02_int(PLW *wk) {
     wk->unk_155 = 0;
     wk->unk_156 = 0;
     temp_v0 = temp_s0->unk_142 + 2;
-    M2C_FIELD(wk, s16 *, 0x146) = temp_v0;
+    wk->unk_146 = temp_v0;
     wk->unk_144 = temp_v0;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 4) & 0xFF);
     pshl22_char_set(wk, wk->unk_142 + 6);
@@ -267,7 +267,7 @@ void pshl22_03_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    M2C_FIELD(wk, s16 *, 0x146) = 0xB;
+    wk->unk_146 = 0xB;
     wk->unk_144 = 0xB;
     pshl_tbl_set((s32) wk, 7);
     wk->dir = temp_s0->dir;

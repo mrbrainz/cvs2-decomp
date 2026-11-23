@@ -193,7 +193,7 @@ void type01_int_0029C3D0(PLW *arg0) {
     temp_s0 = arg0->owner;
     arg0->unk_004 += 1;
     arg0->cd = temp_s0->cd;
-    M2C_FIELD(arg0, s16 *, 0x146) = 0;
+    arg0->unk_146 = 0;
     arg0->unk_144 = 0;
     pshl_tbl_set((s32) arg0, 0);
     arg0->unk_154[0] = 0;

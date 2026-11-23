@@ -149,7 +149,7 @@ void pl1f_nml_p00(PLW *arg0, s32 arg1) {
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+        if (arg0->lever_act & 4) {
             var_a1 = 0x20;
         } else {
             M2C_FIELD(temp_a3, s8 *, 2) = 0;

@@ -235,7 +235,7 @@ void pl15_nml_k02(PLW *wk) {
 
     if (wk->frm_03 != 0) {
         temp_v1 = wk->unk_3C0[1];
-        if (temp_v1 == (temp_v1 & M2C_FIELD(wk, u16 *, 0x206))) {
+        if (temp_v1 == (temp_v1 & wk->lever_act)) {
             pl15_to_ura(wk);
         }
     }
@@ -1694,16 +1694,16 @@ void pl15_spc1(PLW *wk) {
         switch (temp_v1) {                          /* irregular */
         case 0:
             wk->vel_x = 0x30000;
-            M2C_FIELD(wk, s16 *, 0x1C) = 9;
+            wk->timer = 9;
 block_11:
             break;
         case 1:
             wk->vel_x = 0x48000;
-            M2C_FIELD(wk, s16 *, 0x1C) = 0xE;
+            wk->timer = 0xE;
             goto block_11;
         case 2:
             wk->vel_x = 0x60000;
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x12;
+            wk->timer = 0x12;
             goto block_11;
         }
     }

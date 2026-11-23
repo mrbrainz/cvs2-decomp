@@ -240,7 +240,7 @@ void ex_model_002(PLW *arg0) {
     case 0x0:
         arg0->unk_004 = (s8) (temp_a1 + 1);
         arg0->unk_002 = 1;
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 6);
+        arg0->disp_flags = (s32) (arg0->disp_flags | 6);
         M2C_FIELD(arg0, f32 *, 0x7C) = 360.0f;
         M2C_FIELD(arg0, f32 *, 0x80) = 360.0f;
         arg0->timer = 0xA;

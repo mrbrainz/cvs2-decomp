@@ -615,8 +615,8 @@ static s32 cmd_zenten_ck(PLW *pl) {
     if (cmd_214p_check(pl, temp_s0) == 1) {
         if (pl_sp_ok_ck(pl) == 1) {
             pl_special_set(pl);
-            M2C_FIELD(pl, s16 *, 0x200) = 6;
-            M2C_FIELD(pl, u8 *, 0xA4) = (u8) M2C_FIELD(pl, u8 *, 0x1B6);
+            pl->unk_200 = 6;
+            M2C_FIELD(pl, u8 *, 0xA4) = (u8) pl->opp_dir;
             M2C_FIELD(pl, s8 *, 0x1AF) = 1;
             pl_sp_punch(pl, (s32 *) temp_s0);
             return 1;
@@ -631,11 +631,11 @@ static s32 cmd_hadou_ck_001C6490(PLW *arg0) {
 
     s0 = (s32) arg0 + 0x2C8;
     if (cmd_236p_check(arg0, (s32 *) s0) == 1) {
-        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) &&
+        if ((arg0->unk_1D6 == 0) &&
             (pl_sp_ok_ck(arg0) == 1)) {
             pl_special_set(arg0);
-            M2C_FIELD(arg0, s16 *, 0x200) = 1;
-            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            arg0->unk_200 = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
             pl_sp_punch(arg0, (s32 *) s0);
             return 1;
@@ -827,16 +827,16 @@ void pl01_sp20(PLW *wk) {
     switch (temp_v1) {                              /* irregular */
     case 0:
         wk->vel_x = 0x28000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        wk->timer = 0;
         break;
     case 1:
         wk->vel_x = 0x32000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 3;
+        wk->timer = 3;
 block_10:
         break;
     case 2:
         wk->vel_x = 0x3C000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 4;
+        wk->timer = 4;
         goto block_10;
     }
     rate_x_dir(wk);

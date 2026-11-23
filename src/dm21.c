@@ -173,7 +173,7 @@ static void dm21_work_ini(PLW *wk) {
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_a2 + 0); }
     wk->disp_flags = 1;
     wk->acc_y = (s32) M2C_FIELD(temp_t2, s8 *, 0);
-    wk->unk_088 = (s16) M2C_FIELD(wk, s32 *, 0x9C);
+    wk->unk_088 = (s16) wk->acc_y;
     wk->unk_02C = model_work + 0x40;
     wk->timer = M2C_FIELD(temp_t1, s16 *, 0);
     wk->unk_002 = M2C_FIELD(temp_t1, s8 *, 7);

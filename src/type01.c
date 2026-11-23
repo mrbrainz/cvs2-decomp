@@ -281,7 +281,7 @@ void type03_int_002A73B0(PLW *arg0) {
     arg0->unk_154[0] = 0;
     arg0->unk_155 = 0;
     arg0->unk_156 = 0;
-    M2C_FIELD(arg0, s16 *, 0x146) = 0;
+    arg0->unk_146 = 0;
     arg0->unk_144 = 0;
     pshl_tbl_set((s32) arg0, 0);
     arg0->unk_144 = 0xFF;

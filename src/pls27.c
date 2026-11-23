@@ -64,7 +64,7 @@ void type01_int_00289AD0(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 2);
     wk->unk_048 = temp_s0->unk_048;
     wk->unk_04C = temp_s0->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_s0->unk_050;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags;
     wk->disp_flags |= 0x20;
@@ -134,7 +134,7 @@ void type02_int_00289CE0(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 3);
     wk->unk_048 = temp_s0->unk_048;
     wk->unk_04C = temp_s0->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_s0->unk_050;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags;
     wk->disp_flags |= 0x20;
@@ -215,7 +215,7 @@ void type03_int_00289F60(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (u8) wk->unk_021 + 6);
     wk->unk_048 = temp_s0->unk_048;
     wk->unk_04C = temp_s0->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_s0->unk_050;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags;
     wk->unk_024 = 1;
@@ -302,7 +302,7 @@ void type05_int_0028A440(PLW *wk) {
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 5);
     wk->unk_048 = temp_s0->unk_048;
     wk->unk_04C = temp_s0->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_s0->unk_050;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
     wk->disp_flags = temp_s0->disp_flags;
     wk->unk_024 = 1;

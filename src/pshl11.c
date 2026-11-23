@@ -57,7 +57,7 @@ static void yasakazuki_move(PLW *wk) {
     M2C_FIELD(wk, YasakazukiVec3 *, 0x48) =
         M2C_FIELD(temp_a1, YasakazukiVec3 *, 0x48);
     if (special_req_ck(wk) == 0) {
-        pls11_yasakazuki_jmp_tbl__44[M2C_FIELD(wk, s8 *, 0x4)](wk);
+        pls11_yasakazuki_jmp_tbl__44[wk->unk_004](wk);
     }
 }
 

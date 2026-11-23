@@ -180,7 +180,7 @@ void pls1b_move(PLW *wk) {
         wk->unk_048 = temp_a2->unk_048;
         wk->unk_04C = temp_a2->unk_04C;
     }
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_a2, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_a2->unk_050;
     temp_a1_2 = temp_a2->unk_024;
     wk->unk_024 = temp_a1_2;
     wk->unk_08B = -1;
@@ -458,16 +458,16 @@ void pls1b_int4(PLW *wk) {
     pls1b_int(wk);
     wk->timer2 = 0x14;
     if (own->dir != 0) {
-        v = ((M2C_FIELD(own, s32 *, 0x3C) - 0x130000 - M2C_FIELD(wk, s32 *, 0x3C)) / wk->timer2) << 16;
+        v = ((own->pos_fx_x - 0x130000 - wk->pos_fx_x) / wk->timer2) << 16;
     } else {
-        v = ((M2C_FIELD(own, s32 *, 0x3C) + 0x130000 - M2C_FIELD(wk, s32 *, 0x3C)) / wk->timer2) << 16;
+        v = ((own->pos_fx_x + 0x130000 - wk->pos_fx_x) / wk->timer2) << 16;
     }
     wk->vel_x = v;
     wk->acc_x = 0;
-    wk->vel_y = ((M2C_FIELD(own, s32 *, 0x40) + 0x860000 - M2C_FIELD(wk, s32 *, 0x40)) / wk->timer2) << 16;
+    wk->vel_y = ((own->pos_fx_y + 0x860000 - wk->pos_fx_y) / wk->timer2) << 16;
     wk->acc_y = 0;
-    M2C_FIELD(wk, s8 *, 0x26) = 4;
-    M2C_FIELD(wk, s8 *, 0x27) = 5;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
 }
 #pragma divbyzerocheck off
 
@@ -600,7 +600,7 @@ void pls1b_move7(PLW *wk) {
     wk->disp_flags |= 0x20;
     wk->unk_048 = 0.74f;
     wk->unk_04C = 0.74f;
-    M2C_FIELD(wk, f32 *, 0x50) = M2C_FIELD(temp_a1, f32 *, 0x50);
+    wk->unk_050 = temp_a1->unk_050;
     wk->unk_002 = temp_a1->unk_002;
     wk->unk_024 = 7;
     wk->unk_08B = 0;
@@ -771,12 +771,12 @@ void pls1b_move8(PLW *wk) {
         Push_work(wk, temp_a1, temp_a2, temp_a3);
         return;
     }
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
+    wk->alpha = (f32) temp_a2->alpha;
     wk->disp_flags = temp_a2->disp_flags;
     wk->disp_flags |= 0x20;
-    M2C_FIELD(wk, f32 *, 0x48) = (f32) M2C_FIELD(temp_a2, f32 *, 0x48);
-    M2C_FIELD(wk, f32 *, 0x4C) = (f32) M2C_FIELD(temp_a2, f32 *, 0x4C);
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_a2, f32 *, 0x50);
+    wk->unk_048 = (f32) temp_a2->unk_048;
+    wk->unk_04C = (f32) temp_a2->unk_04C;
+    wk->unk_050 = (f32) temp_a2->unk_050;
     wk->unk_024 = temp_a2->unk_024;
     if ((u8) temp_a3->unk_1A3[1] == 0) {
         pls1b_jmp8_tbl__420[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
