@@ -54,7 +54,48 @@ s8 get_gp_pts(s8 arg0) {
     return gp_buff[arg0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", rank_set_sub);
+void rank_set_sub(s32 v, s8 n);
+void rank_set_sub(s32 v, s8 n) {
+#pragma divbyzerocheck on
+    s32 i;
+    s32 p;
+    s32 started;
+    u8 *buf;
+
+    for (i = 0; i < n; i++) {
+        gp_buff[i] = -1;
+    }
+    {u8 *buf2 = (u8 *)gp_buff; buf=buf2;}
+    if (v == 0) {
+        if (n == 7) {
+            gp_buff[2] = -1;
+            gp_buff[1] = -1;
+            gp_buff[0] = -1;
+            gp_buff[3] = 0;
+            gp_buff[6] = 0;
+            gp_buff[5] = 0;
+            gp_buff[4] = 0;
+        } else {
+            gp_buff[2] = 0;
+        }
+    } else {
+        p = 1;
+        for (i = 0; i < n - 1; i++) {
+            p *= 10;
+        }
+        started = 0;
+        for (i = 0; i < n; i++) {
+            if (v >= p) {
+                buf[i] = v / p;
+                started = 1;
+            } else if (started) {
+                buf[i] = 0;
+            }
+            v = v % p;
+            p = p / 10;
+        }
+    }
+}
 
 extern void (*dm08_id00_jmp__259[2])();
 extern void (*dm08_id01_jmp__272[2])();
