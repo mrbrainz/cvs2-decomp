@@ -4196,5 +4196,22 @@
   "description": "On 2026-11-23 (clean tree before e2b00a14) python3 tools/test_match_dashboard.py fails 5 tests: DashboardTests.test_backlog_board_routes_and_save (400 != 200), test_backlog_sync_commit_and_push (no changed backlog file reported), test_checkout_lifecycle (server did not become ready), test_launcher, and PlainLanguageTest.test_model_runs_need_the_spend_dialog (expects post('seed' in the page). Find whether each test or the code drifted (backlog file set, launcher, Pipeline seed button) and fix.",
   "done_when": "python3 tools/test_match_dashboard.py passes on a clean tree.",
   "note": "2026-11-23 (1fbc5155): backlog tests use an active ticket of the copied file; page test drops post(seed) (R160 removed Seed); launcher kept app only (user), now prints how to build the app or start tools/match_dashboard.py and exits 1 instead of exiting silently; test_launcher checks that and test_checkout_lifecycle starts the Python dashboard directly. test_match_dashboard passes."
+ },
+ {
+  "id": "R238",
+  "order": 182,
+  "phase": "P9",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "tools/test_match_dashboard_adapter.py",
+   "tools/match_dashboard_cvs2.py"
+  ],
+  "title": "Flaky adapter test: spend-confirmed LLM run reports failed before running is checked",
+  "description": "2026-11-23: python3 tools/test_match_dashboard_adapter.py fails about 1 run in 3 in PipelineControllerTests.test_llm_needs_spend_confirmation_and_runs_are_recorded_in_the_store (line ~794): ('failed', ['hr/a'], 'cpu') != ('running', ['hr/a'], 'cpu'). The started child run ends (failed) before the test reads its running state. Make the test hold the child (a blocking fake) or assert on the recorded start instead of a live state.",
+  "done_when": "test_match_dashboard_adapter passes 20 runs in a row.",
+  "note": "2026-11-23: Done (57fdc632). Cause: Popen was mocked, so ladder_finish's thread got an instant non-zero Mock from child.wait() and recorded the run failed before the running check (4/10 failures before). The fake wait() now blocks on an Event the test releases, and the test then checks the run is recorded completed. Controller unchanged. Adapter suite 20/20; test_match_dashboard, test_match_runs, test_match_dashboard_contract pass."
  }
 ];

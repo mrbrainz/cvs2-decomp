@@ -269,22 +269,6 @@
     "title": "tucmp splice garbles a draft that defines a helper before FN",
     "description": "R218 closer: a draft that defines a static or inline helper ahead of the target function is mangled by automatch.splice_draft as used by tools/tucmp.py, so helper/inline hypotheses can only be tested with --srcfile on an edited TU copy. Make the splice keep extra helper definitions (or reject them with a clear message), with a test.",
     "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes."
-   },
-   {
-    "id": "R238",
-    "order": 182,
-    "phase": "P9",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "tools/test_match_dashboard_adapter.py",
-     "tools/match_dashboard_cvs2.py"
-    ],
-    "title": "Flaky adapter test: spend-confirmed LLM run reports failed before running is checked",
-    "description": "2026-11-23: python3 tools/test_match_dashboard_adapter.py fails about 1 run in 3 in PipelineControllerTests.test_llm_needs_spend_confirmation_and_runs_are_recorded_in_the_store (line ~794): ('failed', ['hr/a'], 'cpu') != ('running', ['hr/a'], 'cpu'). The started child run ends (failed) before the test reads its running state. Make the test hold the child (a blocking fake) or assert on the recorded start instead of a live state.",
-    "done_when": "test_match_dashboard_adapter passes 20 runs in a row."
    }
   ],
   "completed_ids": [
@@ -426,6 +410,7 @@
    "R233",
    "R236",
    "R237",
+   "R238",
    "R24",
    "R25",
    "R26",
