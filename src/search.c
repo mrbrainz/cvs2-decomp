@@ -333,7 +333,7 @@ void search_move(void) {
     }
 }
 
-static s8 rival_answer_wait(void) {
+static s8 rival_answer_wait() {
     return SearchErrorNo;
 }
 
