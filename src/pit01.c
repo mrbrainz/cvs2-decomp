@@ -411,7 +411,7 @@ void pit01_mv02_s0(PLW *wk) {
     case 0:
         wk->unk_002 = 1;
     case 1:
-        if (M2C_FIELD(temp_a3, s16 *, 0x208) != 0) {
+        if (temp_a3->unk_208 != 0) {
             wk->unk_088 = temp_t0 + 0x7D;
             wk->unk_02C = model_work + 0x40;
             wk->unk_004 = wk->unk_004 + 1;
@@ -421,7 +421,7 @@ void pit01_mv02_s0(PLW *wk) {
         wk->unk_02C = model_work + 0x40;
         return;
     case 2:
-        if (M2C_FIELD(temp_a3, s16 *, 0x208) == 0) {
+        if (temp_a3->unk_208 == 0) {
             wk->unk_004 = 1;
         }
         break;
@@ -451,7 +451,7 @@ void pit01_mv02_s1(void *arg0) {
     s32 temp_t0;
     wk->f2 = 1;
     temp_t0 = (wk->f21 != 0) ? 0x80 : 0x7A;
-    temp_f0 = (f32) M2C_FIELD(p14, s16 *, 0x1E2) / 100.0f;
+    temp_f0 = (f32) p14->unk_1E2 / 100.0f;
     wk->f48 = temp_f0;
     if (!(temp_f0 < 1.0f)) {
         wk->f48 = 1.0f;

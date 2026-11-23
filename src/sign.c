@@ -164,9 +164,9 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
                 var_a0 = 0;
             }
             temp_v0->unk_021 = var_a0;
-            M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 5);
+            temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 5);
             temp_v1 = arg1->opp->unk_548;
-            M2C_FIELD(temp_v0, s8 *, 0x8C) = temp_v1;
+            temp_v0->unk_08C = temp_v1;
             if (temp_v1 != 0) {
                 M2C_FIELD(temp_v0, s32 *, 0x80) = 0x43340000;
             }

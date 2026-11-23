@@ -560,8 +560,8 @@ static s32 cmd_oni_ck(PLW *pl) {
     if (cmd_623p_check(pl, wk) == 1) {
         if (pl_sp_ok_ck(pl) == 1) {
             pl_special_set(pl);
-            M2C_FIELD(pl, s16 *, 0x200) = 1;
-            M2C_FIELD(pl, u8 *, 0xA4) = M2C_FIELD(pl, u8 *, 0x1B6);
+            pl->unk_200 = 1;
+            M2C_FIELD(pl, u8 *, 0xA4) = pl->opp_dir;
             M2C_FIELD(pl, s8 *, 0x1AF) = 1;
             pl_sp_punch(pl, wk);
             return 1;
@@ -712,10 +712,10 @@ void pl10_sp00(PLW *wk) {
     provoke_gauge_up();
     if (!(Rnd() & 1)) {
         CpSnd_pl_vo_Req(wk, 0x10);
-        M2C_FIELD(wk, s16 *, 0x1FC) = 0x51;
+        wk->wait_timer = 0x51;
     } else {
         CpSnd_pl_vo_Req(wk, 0x11);
-        M2C_FIELD(wk, s16 *, 0x1FC) = 0x2F;
+        wk->wait_timer = 0x2F;
     }
     pl_char_set(wk, 2, 0);
 }
@@ -1401,7 +1401,7 @@ void pl10_sp64(PLW *arg0) {
         arg0->step += 1;
         pls10_set(arg0, 4);
     }
-    if (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x770) {
+    if (arg0->lever_chg & 0x770) {
         M2C_FIELD(temp_s0, u8 *, 3) += 1;
     }
 }
@@ -1417,7 +1417,7 @@ void pl10_sp65(PLW *arg0) {
         pl_char_set(arg0, 2, arg0->unk_142 + 0x37);
         pl_at_mv_x(arg0);
     }
-    if (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x770) {
+    if (arg0->lever_chg & 0x770) {
         M2C_FIELD(temp_s0, u8 *, 3) += 1;
     }
 }

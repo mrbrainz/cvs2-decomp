@@ -16,7 +16,7 @@ void dm02_move_000(PLW *wk) {
     temp_a3 = wk->unk_004;
     switch (temp_a3) {                              /* irregular */
     case 0:
-        if ((s32) SelectWork[0x5] >= M2C_FIELD(wk, s16 *, 0x1C)) {
+        if ((s32) SelectWork[0x5] >= wk->timer) {
             wk->unk_004 = temp_a3 + 1;
             wk->unk_002 = 1;
         }
@@ -114,11 +114,11 @@ void dm02_move_007(PLW *wk) {
         fa_wk_50->v = 0x3F800000;
         fa_wk_48->v = 0x3F800000;
         fa_wk_4C->v = 0.0f;
-        fa_wk_1E->v = (s16) (0x5F - M2C_FIELD(wk, s16 *, 0x1C));
+        fa_wk_1E->v = (s16) (0x5F - wk->timer);
         fa_wk_74->v = (f32) (1.0f / (f32) fa_wk_1E->v);
         /* fallthrough */
     case 1:
-        if ((s32) SelectWork[0x5] >= M2C_FIELD(wk, s16 *, 0x1C)) {
+        if ((s32) SelectWork[0x5] >= wk->timer) {
             wk->unk_004 += 1;
             wk->unk_002 = 1;
         case 2:
@@ -279,7 +279,7 @@ void dm02_move_016(PLW *wk) {
         }
         fa_wk_30->v = (f32) (fa_wk_30->v + M2C_FIELD(wk, f32 *, 0x54));
         fa_wk_34->v = (f32) (fa_wk_34->v + fa_wk_58->v);
-        fa_wk_58->v = (f32) (fa_wk_58->v + M2C_FIELD(wk, f32 *, 0x74));
+        fa_wk_58->v = (f32) (fa_wk_58->v + wk->unk_074);
         break;
     case 2:
         Push_work();

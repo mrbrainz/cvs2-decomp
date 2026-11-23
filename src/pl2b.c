@@ -915,16 +915,16 @@ void pl2b_sp42(PLW *wk) {
         temp_a1 = wk->unk_142;
         switch (temp_a1) {                          /* irregular */
         case 0:
-            M2C_FIELD(wk, s16 *, 0x1C) = 1;
+            wk->timer = 1;
             wk->vel_x = -0x10000;
 block_9:
             break;
         case 1:
-            M2C_FIELD(wk, s16 *, 0x1C) = 2;
+            wk->timer = 2;
             wk->vel_x = -0x18000;
             goto block_9;
         case 2:
-            M2C_FIELD(wk, s16 *, 0x1C) = 3;
+            wk->timer = 3;
             wk->vel_x = -0x20000;
             goto block_9;
         }

@@ -73,14 +73,14 @@ void pl0f_appear1(PLW *wk) {
         temp_hi = Rnd() % 3U;
         switch (temp_hi) {                          /* irregular */
         case 0:
-            M2C_FIELD(wk, s16 *, 0x1C) = pl_speech(wk, 0);
+            wk->timer = pl_speech(wk, 0);
 block_11:
             break;
         case 1:
-            M2C_FIELD(wk, s16 *, 0x1C) = pl_speech(wk, 1);
+            wk->timer = pl_speech(wk, 1);
             goto block_11;
         case 2:
-            M2C_FIELD(wk, s16 *, 0x1C) = pl_speech(wk, 2);
+            wk->timer = pl_speech(wk, 2);
             goto block_11;
         }
         pl_char_move(wk);
@@ -237,14 +237,14 @@ void pl0f_nml_k00(PLW *arg0, s32 arg1) {
     temp_a2 = arg0->unk_142;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->unk_202 < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+        if (arg0->lever_act & 4) {
             arg0->step = 2;
             arg0->vel_x = 0x36000;
             arg0->vel_y = 0x40000;
@@ -254,7 +254,7 @@ void pl0f_nml_k00(PLW *arg0, s32 arg1) {
             rate_x_dir(arg0);
             var_a1 = 0x1F;
         } else {
-            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x32) {
+            if (arg0->unk_202 < 0x32) {
                 var_a1 = 8;
             } else {
                 var_a1 = 9;
@@ -262,7 +262,7 @@ void pl0f_nml_k00(PLW *arg0, s32 arg1) {
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+        if (arg0->unk_202 < 0x34) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;
@@ -927,16 +927,16 @@ void pl0f_sp020(PLW *wk) {
     switch (temp_v1) {                              /* irregular */
     case 0:
         wk->vel_x = 0x28000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        wk->timer = 0;
         break;
     case 1:
         wk->vel_x = 0x32000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 3;
+        wk->timer = 3;
 block_9:
         break;
     case 2:
         wk->vel_x = 0x3C000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 4;
+        wk->timer = 4;
         goto block_9;
     }
     rate_x_dir(wk);

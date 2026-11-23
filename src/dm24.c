@@ -246,7 +246,7 @@ void dm24_work_mov01(PLW *wk) {
     switch (wk->vel_x) {
     case 1:
         temp_v1 = wk->timer;
-        M2C_FIELD(wk, f32 *, 0x34) = *(f32 *)&wk->unk_058 + (0.01f * (f32)sp18.a[(s8)((temp_v1 / 2) % 8)]);
+        wk->unk_034 = *(f32 *)&wk->unk_058 + (0.01f * (f32)sp18.a[(s8)((temp_v1 / 2) % 8)]);
         break;
     default:
         dm24_work_calc(wk);

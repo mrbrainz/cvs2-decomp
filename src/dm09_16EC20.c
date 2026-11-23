@@ -41,7 +41,7 @@ void dm09_01_0000(PLW *wk) {
         fa_wk_64->v = 0.0f;
         fa_wk_1C->v = 0x64;
         fa_wk_1E->v = 0xA0;
-        fa_wk_5C->v = (f32) ((M2C_FIELD(wk, f32 *, 0x78) - fa_wk_50->v) / (f32) fa_wk_1C->v);
+        fa_wk_5C->v = (f32) ((wk->unk_078 - fa_wk_50->v) / (f32) fa_wk_1C->v);
         fa_wk_70->v = (f32) (0.15f / (f32) fa_wk_1C->v);
         break;
     case 1:
@@ -98,7 +98,7 @@ void dm09_01_0001(PLW *wk) {
             wk->unk_004 += 1;
             wk->unk_002 = 1;
             fa_wk_1C->v = 0x3C;
-            fa_wk_5C->v = (f32) ((M2C_FIELD(wk, f32 *, 0x78) - fa_wk_50->v) / (f32) fa_wk_1C->v);
+            fa_wk_5C->v = (f32) ((wk->unk_078 - fa_wk_50->v) / (f32) fa_wk_1C->v);
         }
         break;
     case 1:
@@ -159,9 +159,9 @@ void dm09_01_0002(PLW *wk) {
         wk->unk_004 = temp_a2 + 1;
         wk->unk_002 = 1;
         fa_wk_1C->v = 0xA0;
-        fa_wk_54->v = (f32) ((M2C_FIELD(wk, f32 *, 0x70) - fa_wk_7C->v) / (f32) fa_wk_1C->v);
-        fa_wk_5C->v = (f32) ((M2C_FIELD(wk, f32 *, 0x78) - fa_wk_38->v) / (f32) fa_wk_1C->v);
-        fa_wk_58->v = (f32) ((M2C_FIELD(wk, f32 *, 0x74) - fa_wk_48->v) / (f32) fa_wk_1C->v);
+        fa_wk_54->v = (f32) ((wk->unk_070 - fa_wk_7C->v) / (f32) fa_wk_1C->v);
+        fa_wk_5C->v = (f32) ((wk->unk_078 - fa_wk_38->v) / (f32) fa_wk_1C->v);
+        fa_wk_58->v = (f32) ((wk->unk_074 - fa_wk_48->v) / (f32) fa_wk_1C->v);
         break;
     case 1:
         fa_wk_1C->v = (s16) (fa_wk_1C->v - 1);

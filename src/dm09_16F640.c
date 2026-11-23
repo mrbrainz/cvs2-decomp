@@ -57,7 +57,7 @@ void dm09_02_0001(PLW *wk) {
             wk->unk_004 += 1;
             wk->disp_flags |= 0x20;
             wk->alpha = 1.0f;
-            M2C_FIELD(wk, f32 *, 0x78) = (f32)(1.0f / (f32)(0x30 - wk->timer2));
+            wk->unk_078 = (f32)(1.0f / (f32)(0x30 - wk->timer2));
             return;
         }
         break;
@@ -68,7 +68,7 @@ void dm09_02_0001(PLW *wk) {
             wk->unk_002 = 0;
             return;
         }
-        wk->alpha = wk->alpha - M2C_FIELD(wk, f32 *, 0x78);
+        wk->alpha = wk->alpha - wk->unk_078;
         return;
     case 3:
         Push_work();
@@ -96,7 +96,7 @@ void dm09_02_0002(PLW *wk) {
             wk->unk_004 += 1;
             wk->disp_flags |= 0x20;
             wk->alpha = 1.0f;
-            M2C_FIELD(wk, f32 *, 0x78) = (f32) (1.0f / (f32) (0x46 - wk->timer2));
+            wk->unk_078 = (f32) (1.0f / (f32) (0x46 - wk->timer2));
             return;
         }
         break;
@@ -107,7 +107,7 @@ void dm09_02_0002(PLW *wk) {
             wk->unk_002 = 0;
             return;
         }
-        wk->alpha = wk->alpha - M2C_FIELD(wk, f32 *, 0x78);
+        wk->alpha = wk->alpha - wk->unk_078;
         return;
     case 3:
         Push_work();

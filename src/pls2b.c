@@ -97,7 +97,7 @@ void pls2b_int(PLW *wk) {
     wk->alpha = 1.0f;
     wk->unk_048 = temp_s0->unk_048;
     wk->unk_04C = temp_s0->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_s0->unk_050;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->unk_024 = 2;
@@ -157,7 +157,7 @@ void pls2b_int1(PLW *wk) {
     wk->alpha = 1.0f;
     wk->unk_048 = temp_s0->unk_048;
     wk->unk_04C = temp_s0->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_s0->unk_050;
     wk->unk_024 = 1;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
@@ -213,7 +213,7 @@ void pls2b_int2(PLW *wk) {
     wk->alpha = 1.0f;
     wk->unk_048 = temp_s0->unk_048;
     wk->unk_04C = temp_s0->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_s0->unk_050;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->unk_024 = 2;

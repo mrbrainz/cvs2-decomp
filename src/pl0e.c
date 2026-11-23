@@ -1614,7 +1614,7 @@ void pl0e_sp076(PLW *wk) {
         }
     }
     if (wk->unk_549 == 0) {
-        if (M2C_FIELD(wk, u16 *, 0x504) & 0x70) {
+        if (wk->lever2_trg & 0x70) {
             wk->step += 1;
             wk->unk_153 = 0;
             wk->unk_022 = 1;

@@ -61,7 +61,7 @@ void pshl20_000_int(PLW *wk) {
     wk->unk_156 = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->unk_144 = 0xFF;
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set2((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);

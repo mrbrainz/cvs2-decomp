@@ -61,7 +61,7 @@ static void free_move_0028A6C0(PLW *wk) {
     wk->disp_flags = temp_v1->disp_flags;
     wk->unk_048 = temp_v1->unk_048;
     wk->unk_04C = temp_v1->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_v1, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_v1->unk_050;
     if (special_req_ck() == 0) {
         free_jmp_tbl__54_00393870[wk->unk_004](wk);
     }
@@ -76,7 +76,7 @@ static void efct_move_0028A750(PLW *wk) {
     wk->disp_flags = temp_v1->disp_flags;
     wk->unk_048 = temp_v1->unk_048;
     wk->unk_04C = temp_v1->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_v1, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_v1->unk_050;
     if (special_req_ck() == 0) {
         efct_jmp_tbl__61_00393880[wk->unk_004](wk);
     }
@@ -370,9 +370,9 @@ void type01_mov_0028AFE0(PLW *wk) {
 
     ef_char_move();
     if (wk->unk_005 == 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->vel_x);
-        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
         if ((s16) temp_v1 == 0) {
             wk->unk_005 += 1;
             pls28_char_set(wk, 0xF);

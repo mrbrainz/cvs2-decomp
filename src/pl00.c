@@ -364,14 +364,14 @@ void pl00_nml_k00(PLW *arg0, s32 arg1) {
     temp_a2 = arg0->unk_142;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+        if (arg0->unk_202 < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+        if (arg0->lever_act & 4) {
             arg0->step = 2;
             arg0->vel_x = 0x36000;
             arg0->vel_y = 0x40000;
@@ -381,7 +381,7 @@ void pl00_nml_k00(PLW *arg0, s32 arg1) {
             rate_x_dir(arg0);
             var_a1 = 0x1F;
         } else {
-            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            if (arg0->unk_202 < 0x30) {
                 var_a1 = 8;
             } else {
                 var_a1 = 9;
@@ -389,7 +389,7 @@ void pl00_nml_k00(PLW *arg0, s32 arg1) {
         }
         break;
     case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+        if (arg0->unk_202 < 0x34) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;
@@ -633,8 +633,8 @@ static s32 cmd_syoryu_ck(PLW *pl) {
     if (cmd_623p_check(pl, temp_s0) == 1) {
         if (pl_sp_ok_ck(pl) == 1) {
             pl_special_set(pl);
-            M2C_FIELD(pl, s16 *, 0x200) = 0;
-            M2C_FIELD(pl, u8 *, 0xA4) = (u8) M2C_FIELD(pl, u8 *, 0x1B6);
+            pl->unk_200 = 0;
+            M2C_FIELD(pl, u8 *, 0xA4) = (u8) pl->opp_dir;
             M2C_FIELD(pl, s8 *, 0x1AF) = 1;
             pl_sp_punch(pl, temp_s0);
             return 1;

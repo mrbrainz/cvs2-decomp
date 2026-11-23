@@ -46,9 +46,9 @@ void pl20_eff_main(PLW *wk) {
         Push_work(wk, temp_a1, temp_a2, temp_a3);
         return;
     }
-    M2C_FIELD(wk, f32 *, 0x48) = M2C_FIELD(temp_a2, f32 *, 0x48);
-    M2C_FIELD(wk, f32 *, 0x4C) = M2C_FIELD(temp_a2, f32 *, 0x4C);
-    M2C_FIELD(wk, f32 *, 0x50) = M2C_FIELD(temp_a2, f32 *, 0x50);
+    wk->unk_048 = temp_a2->unk_048;
+    wk->unk_04C = temp_a2->unk_04C;
+    wk->unk_050 = temp_a2->unk_050;
     *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)((u8 *)temp_a2 + 0x60);
     wk->disp_flags = temp_a2->disp_flags;
     if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {

@@ -45,10 +45,10 @@ void pl25_win2(PLW *wk) {
 
     if (Rnd() & 1) {
         pl_speech(wk, 1);
-        M2C_FIELD(wk, s16 *, 0x1C) = 0xBA;
+        wk->timer = 0xBA;
     } else {
         pl_speech(wk, 2);
-        M2C_FIELD(wk, s16 *, 0x1C) = 0xA2;
+        wk->timer = 0xA2;
     }
     wk->step += 1;
     pl_char_set(wk, 0, *((u8 *)win_chr_tbl__57_003909F0 + wk->unk_1D9) + 0x2C);
@@ -449,12 +449,12 @@ static s32 cmd_upper_ck_00240FE0(PLW *arg0) {
 
     temp_s0 = (s32)arg0 + 0x2C8;
     if (cmd_623p_check(arg0, temp_s0) == 1) {
-        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) && (pl_sp_ok_ck(arg0) == 1)) {
+        if ((arg0->unk_1D6 == 0) && (pl_sp_ok_ck(arg0) == 1)) {
             pl_special_set(arg0);
-            M2C_FIELD(arg0, s16 *, 0x200) = 1;
-            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            arg0->unk_200 = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
-            M2C_FIELD(arg0, s8 *, 0x194) = 0;
+            arg0->unk_194 = 0;
             pl_sp_punch(arg0, temp_s0);
             return 1;
         }
@@ -1305,10 +1305,10 @@ void pl25_sp80(PLW *wk) {
     wk->unk_1B7 = 0;
     if (!(Rnd() & 1)) {
         CpSnd_pl_vo_Req(wk, 0x10);
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x60;
+        wk->timer = 0x60;
     } else {
         CpSnd_pl_vo_Req(wk, 0x11);
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x4E;
+        wk->timer = 0x4E;
     }
     provoke_gauge_up(wk);
     pl_char_set(wk, 2, 0);

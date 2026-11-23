@@ -175,7 +175,7 @@ void st05_07_move(PLW *wk) {
         }
         break;
     case 2:
-        if (color_sub(owner->unk_038, M2C_FIELD(wk, f32 *, 0x50), wk, 0x50)) {
+        if (color_sub(owner->unk_038, wk->unk_050, wk, 0x50)) {
             wk->unk_004 += 1;
         } else if (wk->timer != 0) {
             wk->timer -= 1;
@@ -360,7 +360,7 @@ void st05_0C_move(PLW *wk) {
         }
         break;
     case 1:
-        color_add(M2C_FIELD(wk, f32 *, 0x70), wk->unk_030, wk, 10);
+        color_add(wk->unk_070, wk->unk_030, wk, 10);
         wk->timer -= 1;
         if (wk->timer < 0) {
             wk->unk_004 += 1;

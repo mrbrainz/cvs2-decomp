@@ -122,7 +122,7 @@ static void dm03_tbl_set(PLW *wk, s16 arg1) {
     void *temp_a1;
     void *temp_v1;
 
-    temp_a1 = (void *) (*((u32 *)((u8 *)dm03_pos_tbl + (((s8) M2C_FIELD(wk, s8 *, 0x20)) << 2))) + ((arg1 * 3) << 2));
+    temp_a1 = (void *) (*((u32 *)((u8 *)dm03_pos_tbl + (((s8) wk->unk_020) << 2))) + ((arg1 * 3) << 2));
     *(struct vec3 *)((u8 *)wk + 0x30) = *(struct vec3 *)((u8 *)temp_a1 + 0);
     temp_a1_2 = M2C_FIELD(wk, u8 *, 0x21);
     if (temp_a1_2 != 0xFF) {
@@ -390,12 +390,12 @@ void dm03_id04(PLW *wk) {
 
 void dm03_id04_init(PLW *wk);
 void dm03_id04_init(PLW *wk) {
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
         get_tbl_num(wk, (s16 *)wk->cd);
-        M2C_FIELD(wk, s8 *, 2) = 1;
-        M2C_FIELD(wk, s8 *, 4) = (s8) (M2C_FIELD(wk, s8 *, 4) + 1);
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) & ~0xE);
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x30);
+        wk->unk_002 = 1;
+        wk->unk_004 = (s8) (wk->unk_004 + 1);
+        wk->disp_flags = (s32) (wk->disp_flags & ~0xE);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x30);
         get_seq_idx(wk, (s16 *)wk->cd);
         dm03_pos_set(wk);
         dm03_scl_set(wk);
@@ -476,14 +476,14 @@ static void id06_uv_set(PLW *wk) {
 static void id06_uv_set(PLW *wk);
 void dm03_id06_init(PLW *arg0);
 void dm03_id06_init(PLW *arg0) {
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(arg0, s16 *, 0x1C)) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= arg0->timer) {
         get_tbl_num(arg0, (s16 *)arg0->cd);
-        M2C_FIELD(arg0, s8 *, 2) = 1;
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) & ~0xE);
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x4030);
+        arg0->unk_002 = 1;
+        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+        arg0->disp_flags = (s32) (arg0->disp_flags & ~0xE);
+        arg0->disp_flags = (s32) (arg0->disp_flags | 0x4030);
         M2C_FIELD(arg0, s16 *, 0xA8) = 1;
-        M2C_FIELD(arg0, s32 *, 0x90) = 0;
+        arg0->vel_x = 0;
         get_seq_idx(arg0, (s16 *)arg0->cd);
         dm03_pos_set(arg0);
         dm03_alp_set(arg0);
@@ -500,12 +500,12 @@ void dm03_id07(PLW *wk) {
 
 void dm03_id07_init(PLW *arg0);
 void dm03_id07_init(PLW *arg0) {
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(arg0, s16 *, 0x1C)) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= arg0->timer) {
         get_tbl_num(arg0, (s16 *)arg0->cd);
-        M2C_FIELD(arg0, s8 *, 2) = 1;
-        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) & ~0xE);
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x20);
+        arg0->unk_002 = 1;
+        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+        arg0->disp_flags = (s32) (arg0->disp_flags & ~0xE);
+        arg0->disp_flags = (s32) (arg0->disp_flags | 0x20);
         M2C_FIELD(arg0, s16 *, 0xA8) = (s16) M2C_FIELD(arg0, u8 *, 0x21);
         get_seq_idx(arg0, (s16 *)arg0->cd);
         dm03_pos_set(arg0);
@@ -567,13 +567,13 @@ void dm03_id09_init();
 void dm03_id09_init(PLW *wk) {
     s32 temp_a2;
 
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
         wk->unk_002 = 1;
         wk->unk_004 += 1;
-        temp_a2 = M2C_FIELD(wk, s32 *, 0x28);
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (temp_a2 & ~0xE);
-        M2C_FIELD(wk, s16 *, 0x88) = (s16) *(stage_mdl_no__416 + stage_type);
-        M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
+        temp_a2 = wk->disp_flags;
+        wk->disp_flags = (s32) (temp_a2 & ~0xE);
+        wk->unk_088 = (s16) *(stage_mdl_no__416 + stage_type);
+        wk->unk_02C = (void *) (model_work + 0x40);
         dm03_id09_move();
     }
 }
@@ -722,38 +722,38 @@ void dm03_id0c(PLW *wk) {
 
 void dm03_id0c_init(PLW *wk);
 void dm03_id0c_init(PLW *wk) {
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
         s32 t;
         s64 q;
         s32 r;
         get_tbl_num(wk, (s16 *)wk->cd);
-        M2C_FIELD(wk, s8 *, 2) = 1;
-        M2C_FIELD(wk, s8 *, 4) = (s8) (M2C_FIELD(wk, s8 *, 4) + 1);
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x10);
+        wk->unk_002 = 1;
+        wk->unk_004 = (s8) (wk->unk_004 + 1);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x10);
         get_seq_idx(wk, (s16 *)wk->cd);
         dm03_pos_set(wk);
-        if (M2C_FIELD(wk, s8 *, 7) >= 0x47) {
-            M2C_FIELD(wk, f32 *, 0x38) = M2C_FIELD(wk, f32 *, 0x38) - 0.001f;
+        if (wk->step >= 0x47) {
+            wk->unk_038 = wk->unk_038 - 0.001f;
         } else {
-            t = M2C_FIELD(wk, s8 *, 0x20) - 0xF;
+            t = wk->unk_020 - 0xF;
             q = (s16)(t / 3);
             r = (s16)(t % 3);
             switch (r) {
             case 0:
                 if (player_work[(s16)q].unk_518[0x15] == 1) {
-                    M2C_FIELD(wk, s16 *, 0x88) = M2C_FIELD(wk, s8 *, 0x20) + 0x4A;
+                    wk->unk_088 = wk->unk_020 + 0x4A;
                     wk->unk_02C = model_work + 0x40;
                 }
                 break;
             case 1:
                 if (player_work[(s16)q].unk_518[0x15] == 2) {
-                    M2C_FIELD(wk, s16 *, 0x88) = M2C_FIELD(wk, s8 *, 0x20) + 0x4A;
+                    wk->unk_088 = wk->unk_020 + 0x4A;
                     wk->unk_02C = model_work + 0x40;
                 }
                 break;
             case 2:
                 if (player_work[(s16)q].unk_518[0x15] == 1) {
-                    M2C_FIELD(wk, s16 *, 0x88) = M2C_FIELD(wk, s8 *, 0x20) + 0x4A;
+                    wk->unk_088 = wk->unk_020 + 0x4A;
                     wk->unk_02C = model_work + 0x40;
                 }
                 break;

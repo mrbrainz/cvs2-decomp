@@ -235,20 +235,20 @@ void dm25_work_mov03(PLW *wk) {
         wk->unk_004 = temp_a0 + 1;
         wk->disp_flags |= 0xA;
         wk->timer2 = 0;
-        M2C_FIELD(wk, f32 *, 0x70) = 1.0f;
-        M2C_FIELD(wk, f32 *, 0x78) = 1.0f;
+        wk->unk_070 = 1.0f;
+        wk->unk_078 = 1.0f;
         /* fallthrough */
     case 1:
         temp_v1 = wk->timer2 + 1;
         wk->timer2 = temp_v1;
         if ((s16) temp_v1 == 0xB4) {
             wk->timer2 = 0;
-            M2C_FIELD(wk, f32 *, 0x70) *= -1.0f;
-            M2C_FIELD(wk, f32 *, 0x78) *= -1.0f;
+            wk->unk_070 *= -1.0f;
+            wk->unk_078 *= -1.0f;
         }
         temp_f0 = flSin((3.1415927f * (f32) wk->timer2) / 180.0f, temp_a0);
-        M2C_FIELD(wk, f32 *, 0x84) = (f32) (temp_f0 * M2C_FIELD(wk, f32 *, 0x78));
-        M2C_FIELD(wk, f32 *, 0x7C) = (f32) (temp_f0 * M2C_FIELD(wk, f32 *, 0x70));
+        M2C_FIELD(wk, f32 *, 0x84) = (f32) (temp_f0 * wk->unk_078);
+        M2C_FIELD(wk, f32 *, 0x7C) = (f32) (temp_f0 * wk->unk_070);
     }
 }
 

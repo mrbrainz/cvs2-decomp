@@ -1055,16 +1055,16 @@ void pl22_sp61(PLW *wk) {
         temp_a0 = wk->unk_142;
         switch (temp_a0) {                          /* irregular */
         case 0:
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x10;
+            wk->timer = 0x10;
             M2C_FIELD(wk, s16 *, 0x3C0) = 0x100;
 block_11:
             break;
         case 1:
-            M2C_FIELD(wk, s16 *, 0x1C) = 0xE;
+            wk->timer = 0xE;
             M2C_FIELD(wk, s16 *, 0x3C0) = 0x200;
             goto block_11;
         case 2:
-            M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+            wk->timer = 0xC;
             M2C_FIELD(wk, s16 *, 0x3C0) = 0x400;
             goto block_11;
         }

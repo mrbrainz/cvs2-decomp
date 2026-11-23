@@ -65,7 +65,7 @@ void pshl2b_00_int(PLW *wk) {
     wk->unk_155 = 1;
     wk->unk_156 = 1;
     wk->unk_144 = 0;
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);

@@ -456,13 +456,13 @@ static void ef_get_pl_data(PLW *wk) {
     if (wk->unk_023 == 0) {
         pl_bak_ptr[p & 0xFFFF][wk->unk_023]->x = own->pos_x;
         pl_bak_ptr[p & 0xFFFF][wk->unk_023]->y = own->pos_y;
-        pl_bak_ptr[p & 0xFFFF][wk->unk_023]->z = M2C_FIELD(own, s16 *, 0xB4);
+        pl_bak_ptr[p & 0xFFFF][wk->unk_023]->z = own->frm_sprite;
         pl_bak_ptr[p & 0xFFFF][wk->unk_023]->d = own->dir;
     }
     pl_bak_ptr[p & 0xFFFF][wk->unk_023] = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->next;
     wk->pos_x = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->x;
     wk->pos_y = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->y;
-    M2C_FIELD(wk, s16 *, 0xB4) = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->z;
+    wk->frm_sprite = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->z;
     wk->dir = *(s8 *)&pl_bak_ptr[p & 0xFFFF][wk->unk_023]->d;
 }
 

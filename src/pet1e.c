@@ -260,7 +260,7 @@ void mv04_00(PLW *wk, PLW *other);
 void mv04_00(PLW *wk, PLW *other) {
     wk->unk_006 += 1;
     prio_sub(wk, (s32) other, 0);
-    wk->dir = M2C_FIELD(other, s8 *, 0xA4);
+    wk->dir = other->dir;
     mv04_01(wk, other);
 }
 
@@ -474,7 +474,7 @@ void mv09_00(PLW *wk, void *src) {
     Mv09Pos pos;
 
     wk->unk_006 += 1;
-    M2C_FIELD(wk, s8 *, 0xA4) = M2C_FIELD(src, s8 *, 0xA4);
+    wk->dir = M2C_FIELD(src, s8 *, 0xA4);
     pet1e_char_set(wk, 0xE);
     prio_sub(wk, (s32)src, 1);
     pet1e_pos_set(wk, src, &pos, 6);

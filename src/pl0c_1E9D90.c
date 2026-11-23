@@ -407,7 +407,7 @@ static s32 cmd_cns2_ck(PLW *arg0) {
     void *temp_a2;
 
     temp_a2 = (void *) ((u8 *)arg0 + 0x308);
-    if ((arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 7) && (*(u16 *)&arg0->unk_200 == 3) && (M2C_FIELD(arg0, s8 *, 0x157) != 0)) {
+    if ((arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 7) && (*(u16 *)&arg0->unk_200 == 3) && (arg0->unk_157 != 0)) {
         M2C_FIELD(temp_a2, s8 *, 4) = 1;
         if (arg0->lever_chg & 0x70) {
             var_v1 = 0x40;
@@ -1738,8 +1738,8 @@ void pl0c_sp73(PLW *wk) {
         if (wk->unk_142 == 0) {
             if (wk->unk_153 != 0) {
                 wk->unk_153 = 0;
-                temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-                M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+                temp_v0 = wk->timer - 1;
+                wk->timer = temp_v0;
                 if ((s16) temp_v0 == 0) {
                     wk->unk_14C = 1;
                 }

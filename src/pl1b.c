@@ -373,10 +373,10 @@ void pl1b_jatck01(PLW *wk) {
         pl_to_clr(wk);
         if (wk->unk_159 == -1) {
             wk->unk_159 = 0;
-            M2C_FIELD(wk, s16 *, 0x1FC) = 7;
+            wk->wait_timer = 7;
         } else {
             wk->unk_159 = 0;
-            M2C_FIELD(wk, s16 *, 0x1FC) = 0;
+            wk->wait_timer = 0;
         }
         wk->unk_1AF = 0;
         pl_char_set(wk, 3, 0x1F);
@@ -1172,8 +1172,8 @@ void pl1b_sp72(PLW *wk) {
     if (wk->frm_02 == 0) {
         wk->step += 1;
         wk->unk_1A4 = 0;
-        M2C_FIELD(wk, s16 *, 0x1E) = (s16) (wk->unk_142 + 2);
-        M2C_FIELD(wk, s16 *, 0x1FC) = (s16) (((s16 *)pl1b_sp72_tbl__692)[wk->unk_142]);
+        wk->timer2 = (s16) (wk->unk_142 + 2);
+        wk->wait_timer = (s16) (((s16 *)pl1b_sp72_tbl__692)[wk->unk_142]);
         super_time_set(wk);
         pls1b_set(wk, 1);
     }

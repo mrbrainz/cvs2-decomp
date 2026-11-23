@@ -400,21 +400,21 @@ void pl24_nml_k00(PLW *wk, s32 arg1) {
     wk->step += 1;
     switch (wk->unk_142) {
     case 0:
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+        if (wk->unk_202 < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+        if (wk->unk_202 < 0x30) {
             var_a1 = 8;
         } else {
             var_a1 = 9;
         }
         break;
     case 2:
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x2A) {
+        if (wk->unk_202 < 0x2A) {
             var_a1 = 0xA;
         } else {
             wk->step = 2;
@@ -866,7 +866,7 @@ block_9:
         wk->acc_x = -0x8000;
         goto block_9;
     }
-    M2C_FIELD(wk, s16 *, 0x1C) = 0;
+    wk->timer = 0;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 5);
 }
@@ -2226,7 +2226,7 @@ void pl24_sp73(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x3C;
+        wk->timer = 0x3C;
         wk->vel_x = 0x60000;
         wk->acc_x = 0;
         if (wk->dir == 0) {
@@ -2255,7 +2255,7 @@ void pl24_sp74(PLW *wk) {
     }
     pl_char_move(wk);
     pl_rate_add_x(wk);
-    if (M2C_FIELD(wk, u16 *, 0x4F8) & 0x70) {
+    if (wk->lever_trg & 0x70) {
         wk->step += 1;
         fa_wk_1C->v = 0x18;
         wk->vel_x = 0x80000;

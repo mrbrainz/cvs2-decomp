@@ -278,8 +278,8 @@ void ty02_app03_001CDCE0(PLW *wk) {
     s16 temp_v1;
 
     pl_char_move(wk);
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 < 0) {
         (*(u8 *)&wk->unk_3C5[0]) += 1;
         pl_char_set(wk, 2, 1);

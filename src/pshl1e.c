@@ -179,7 +179,7 @@ void type01_int_002AC8C0(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 0);
     temp_a0 = temp_s0->cd->anim;
@@ -254,7 +254,7 @@ void type02_int_002ACAC0(PLW *wk) {
     wk->unk_155 = 0;
     wk->unk_156 = 0;
     temp_v0 = wk->unk_142 + 2;
-    M2C_FIELD(wk, s16 *, 0x146) = temp_v0;
+    wk->unk_146 = temp_v0;
     wk->unk_144 = temp_v0;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 3) & 0xFF);
     temp_v1 = temp_s0->cd->anim;
@@ -385,7 +385,7 @@ void type03_int_002ACE50(PLW *wk) {
     wk->unk_154[0] = -1;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 0);
     temp_a0 = temp_s0->cd->anim;
@@ -477,7 +477,7 @@ void type04_int_002AD130(PLW *wk) {
     wk->unk_155 = 0;
     wk->unk_156 = 0;
     wk->unk_144 = (wk->unk_142 == 2) ? 6 : 2;
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, (s32) wk->unk_142);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);

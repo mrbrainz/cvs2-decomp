@@ -405,8 +405,8 @@ static s32 com_s_hyaku(PLW *arg0) {
     if (chg_28k_check(arg0, (PLW *) temp_s0) == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set(arg0);
-            M2C_FIELD(arg0, s16 *, 0x200) = 1;
-            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            arg0->unk_200 = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
             pl_sp_kick(arg0, (PLW *) temp_s0);
             return 1;
@@ -724,16 +724,16 @@ void pl06_sp31(PLW *wk) {
         temp_a0 = wk->unk_142;
         switch (temp_a0) {                          /* irregular */
         case 0:
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x10;
+            wk->timer = 0x10;
             M2C_FIELD(wk, s16 *, 0x3C2) = 0x100;
 block_11:
             break;
         case 1:
-            M2C_FIELD(wk, s16 *, 0x1C) = 0xE;
+            wk->timer = 0xE;
             M2C_FIELD(wk, s16 *, 0x3C2) = 0x200;
             goto block_11;
         case 2:
-            M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+            wk->timer = 0xC;
             M2C_FIELD(wk, s16 *, 0x3C2) = 0x400;
             goto block_11;
         }

@@ -545,7 +545,7 @@ void pl2c_nml_k02(PLW *wk) {
     pl_rate_add_x(wk);
     if (wk->frm_03 != 0) {
         wk->unk_157 = 0;
-        wk->pos_y = M2C_FIELD(wk, s16 *, 0x20E);
+        wk->pos_y = wk->ground_y;
         M2C_FIELD(wk, s16 *, 0x40) = 0;
         return;
     }

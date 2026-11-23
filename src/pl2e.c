@@ -642,12 +642,12 @@ static s32 cmd_jdsmash_ck_0025E0C0(PLW *arg0) {
     s32 temp_s1;
 
     temp_s1 = (s32) arg0 + 0x2F0;
-    if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+    if (arg0->unk_157 != 0) {
         if (cmd_236p_check(arg0, temp_s1) == 1) {
-            if ((land_pos_ck2(arg0, -0x18) == 0) && (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) && (pl_sp_ok_ck2(arg0) == 1)) {
+            if ((land_pos_ck2(arg0, -0x18) == 0) && (arg0->unk_1D6 == 0) && (pl_sp_ok_ck2(arg0) == 1)) {
                 pl_special_set(arg0);
-                M2C_FIELD(arg0, s16 *, 0x200) = 6;
-                M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+                arg0->unk_200 = 6;
+                M2C_FIELD(arg0, u8 *, 0xA4) = arg0->opp_dir;
                 M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
                 pl_sp_punch(arg0, temp_s1);
                 return 1;

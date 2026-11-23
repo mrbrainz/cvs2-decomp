@@ -138,7 +138,7 @@ void pl_entry_init(PLW *wk) {
             *(wk->unk_558 + 0x18 + i) = 0x2B;
         }
         wk->unk_558[0x1B] = 0x2A;
-        M2C_FIELD(wk, s16 *, 0x4D0) = 0xE10;
+        wk->unk_4D0 = 0xE10;
         M2C_FIELD(wk, s16 *, 0x4D2) = 0x960;
         M2C_FIELD(wk, s16 *, 0x4D4) = 0;
         M2C_FIELD(wk, s16 *, 0x4D6) = 0x28;
@@ -171,7 +171,7 @@ void pl_entry_init(PLW *wk) {
     wk->unk_4C8[5] = 0;
     wk->unk_4C8[6] = 0;
     wk->unk_4C8[7] = 0;
-    M2C_FIELD(wk, s16 *, 0x4D0) = 0xC8;
+    wk->unk_4D0 = 0xC8;
     M2C_FIELD(wk, s16 *, 0x4D2) = 0;
     M2C_FIELD(wk, s16 *, 0x4D4) = 0;
 }
@@ -404,7 +404,7 @@ static void to_attend_sub(PLW *wk) {
 static void to_continue_sub(PLW *wk) {
     wk->unk_4B3[0x19] = 2;
     wk->unk_4B3[0x1A] = 0;
-    M2C_FIELD(wk, s16 *, 0x4D0) = 0xA;
+    wk->unk_4D0 = 0xA;
     M2C_FIELD(wk, s16 *, 0x4D2) = 0x50;
 }
 

@@ -1155,9 +1155,9 @@ void pl14_sp82(PLW *wk) {
         pl_rate_add();
     } else {
         if (wk->dir != 0) {
-            M2C_FIELD(wk, s32 *, 0x3C) = scroll_work[0x1] + 0xFF600000;
+            wk->pos_fx_x = scroll_work[0x1] + 0xFF600000;
         } else {
-            M2C_FIELD(wk, s32 *, 0x3C) = scroll_work[0x1] + 0xA00000;
+            wk->pos_fx_x = scroll_work[0x1] + 0xA00000;
         }
     }
     if (land_pos_ck((s32) wk) == 1) {

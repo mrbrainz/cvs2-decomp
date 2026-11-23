@@ -61,20 +61,20 @@ static void pls12_move(PLW *wk) {
     void *temp_a3;
 
     temp_a2 = M2C_FIELD(wk, void **, 0x18);
-    temp_a1 = M2C_FIELD(wk, s8 *, 1);
+    temp_a1 = wk->unk_001;
     temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
         Push_work(wk);
         return;
     }
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x20);
+    wk->alpha = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
+    wk->disp_flags = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
+    wk->disp_flags = (s32) (wk->disp_flags | 0x20);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
-    M2C_FIELD(wk, s8 *, 0x24) = (s8) M2C_FIELD(temp_a2, s8 *, 0x24);
-    M2C_FIELD(wk, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_a2, s8 *, 0x8B) - 1);
+    wk->unk_024 = (s8) M2C_FIELD(temp_a2, s8 *, 0x24);
+    wk->unk_08B = (s8) (M2C_FIELD(temp_a2, s8 *, 0x8B) - 1);
     if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
-        pls12_mvjmp_tbl__56[M2C_FIELD(wk, s8 *, 0x20)](wk);
+        pls12_mvjmp_tbl__56[wk->unk_020](wk);
     }
 }
 

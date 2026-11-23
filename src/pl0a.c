@@ -106,14 +106,14 @@ void ty00_app01_001E1C60(PLW *wk) {
 
     temp_s1 = wk->opp;
     pl_char_move(wk);
-    if ((Sys->unk_13F[3] == 0) && ((temp_s1->unk_001 != 0x19) || (M2C_FIELD(temp_s1, s16 *, 0x1E) != 0))) {
+    if ((Sys->unk_13F[3] == 0) && ((temp_s1->unk_001 != 0x19) || (temp_s1->timer2 != 0))) {
         wk->unk_3C9 += 1;
         if (Rnd() & 1) {
             pl_speech(wk, 0);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x54;
+            wk->timer = 0x54;
         } else {
             pl_speech(wk, 1);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x8A;
+            wk->timer = 0x8A;
         }
     }
 }
@@ -294,7 +294,7 @@ void ty02_app05_001E21E0(PLW *wk) {
     if (land_pos_ck((s32) wk) == 1) {
         land_pos_set(wk);
         temp_a1 = wk->unk_548;
-        M2C_FIELD(wk, s32 *, 0x3C) = *(s32 *)((u8 *)pl_init_pos_tbl + (temp_a1 * 0xC));
+        wk->pos_fx_x = *(s32 *)((u8 *)pl_init_pos_tbl + (temp_a1 * 0xC));
         wk->unk_3C9 += 1;
         pl_land_sd(wk, temp_a1);
         ef_gr_set(wk, 0, 0);
@@ -1729,7 +1729,7 @@ void pl0a_sp0a1(PLW *wk) {
     s16 temp_a0;
 
     pl_char_move(wk);
-    if ((wk->frm_03 != 0) && ((pl_rate_add_x(wk), temp_a0 = M2C_FIELD(wk, s16 *, 0x1C), M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1), (temp_a0 == 0)) || (M2C_FIELD(wk, s16 *, 0x202) < 0x38))) {
+    if ((wk->frm_03 != 0) && ((pl_rate_add_x(wk), temp_a0 = wk->timer, wk->timer = (s16) (temp_a0 - 1), (temp_a0 == 0)) || (wk->unk_202 < 0x38))) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0x29);
         wk->vel_x = spa1_rate_t[wk->unk_142].a;

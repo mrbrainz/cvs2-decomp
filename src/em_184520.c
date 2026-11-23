@@ -69,7 +69,7 @@ void em_taiki(PLW *wk) {
         switch (temp_a0) {                          /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0 + 1;
-            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4B4);
+            wk->unk_4C4 = (s32) wk->unk_4B4;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -116,7 +116,7 @@ void em_atack(PLW *wk) {
         switch (temp_a0) {                          /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0 + 1;
-            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4B8);
+            wk->unk_4C4 = (s32) wk->unk_4B8;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -153,7 +153,7 @@ void em_yoke(PLW *wk) {
         switch (temp_a0_2) {                        /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0_2 + 1;
-            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4BC);
+            wk->unk_4C4 = (s32) wk->unk_4BC;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -222,7 +222,7 @@ void em_eye(PLW *wk) {
         switch (temp_a0_2) {                        /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0_2 + 1;
-            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4C0);
+            wk->unk_4C4 = (s32) wk->unk_4C0;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -897,7 +897,7 @@ void read13(PLW *wk) {
     wk->unk_004 = 1;
     wk->unk_005 = 0;
     wk->unk_006 = 2;
-    M2C_FIELD(wk, s8 *, 7) = 0;
+    wk->step = 0;
     wk->unk_022 = 0;
     M2C_FIELD(wk, s8 *, 0x4A1) = 0;
 }
@@ -912,7 +912,7 @@ void read14(PLW *wk) {
     wk->unk_004 = 1;
     wk->unk_005 = 0;
     wk->unk_006 = 2;
-    M2C_FIELD(wk, s8 *, 7) = 0;
+    wk->step = 0;
     wk->unk_022 = 1;
     M2C_FIELD(wk, s8 *, 0x4A1) = 1;
 }
@@ -1320,9 +1320,9 @@ void em_read4(PLW *arg0) {
     arg0->unk_004 = 1;
     arg0->unk_005 = 0;
     arg0->unk_006 = 7;
-    M2C_FIELD(arg0, s8 *, 7) = 0;
+    arg0->step = 0;
     arg0->unk_1AF = 1;
-    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
     arg0->unk_153 = 0;
     arg0->unk_1B7 = 0;
 }
@@ -1358,9 +1358,9 @@ void em_read50(PLW *arg0) {
     arg0->unk_004 = 1;
     arg0->unk_005 = 0;
     arg0->unk_006 = 8;
-    M2C_FIELD(arg0, s8 *, 7) = 0;
+    arg0->step = 0;
     arg0->unk_1AF = 1;
-    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
     arg0->unk_153 = 0;
     arg0->unk_1B7 = 0;
 }
@@ -1542,7 +1542,7 @@ void em_read608(PLW *wk) {
     PLW *sh;
     s16 d;
     o = wk->opp;
-    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
     if (o->unk_1D6 == 0) {
@@ -1572,7 +1572,7 @@ void em_read609(PLW *wk) {
     PLW *sh;
     s16 d;
     o = wk->opp;
-    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
     if (o->unk_1D6 == 0) {
@@ -2343,7 +2343,7 @@ void em_reada08(PLW *wk) {
     PLW *sh;
     s16 d;
     o = wk->opp;
-    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
     if (o->unk_1D6 != 0 && sh != 0 && sh->unk_004 != 0) {
@@ -2363,7 +2363,7 @@ void em_reada09(PLW *wk) {
     PLW *sh;
     s16 d;
     o = wk->opp;
-    sh = M2C_FIELD(o, PLW **, 0x3AC);
+    sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
     if (o->unk_1D6 != 0 && sh != 0 && sh->unk_004 != 0) {
@@ -2669,7 +2669,7 @@ void em_readc(PLW *wk) {
         break;
     case 1:
         temp_v0 = lib_ptr[wk->unk_548];
-        M2C_FIELD(wk, s32 *, 0x4C4) = temp_v0;
+        wk->unk_4C4 = temp_v0;
         a0 = temp_v0;
         a0_work_clear();
         next_read(wk);
@@ -3794,9 +3794,9 @@ void em_reset1(PLW *wk) {
     wk->unk_494 = 0;
     wk->unk_4A5 = 0;
     wk->unk_4B2 = 0;
-    fa_wk_496->v = (u16) M2C_FIELD(wk, u16 *, 0x4A8);
+    fa_wk_496->v = (u16) wk->unk_4A8;
     wk->unk_494 = 0;
-    temp_v0 = M2C_FIELD(wk, s32 *, 0x4B4);
+    temp_v0 = wk->unk_4B4;
     fa_wk_4C4->v = temp_v0;
     a0 = temp_v0;
     a0_work_clear(wk);

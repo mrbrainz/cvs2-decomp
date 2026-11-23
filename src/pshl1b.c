@@ -175,7 +175,7 @@ void pshl1b_01_int(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_144 = (((s32 *)pshl1b_damage_tbl)[wk->unk_142]);
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     if (wk->unk_020 == 2) {
         pshl_tbl_set((s32) wk, (s32) wk->unk_142);
     } else {
@@ -298,7 +298,7 @@ void pshl1b_02_int(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_144 = (s16) wk->unk_142;
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 6) & 0xFF);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 3);

@@ -193,7 +193,7 @@ void pshl2f1_int(PLW *wk) {
 
     temp_s1 = wk->owner;
     pshl2f_init_comn(wk, temp_s1, 0);
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 1);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
@@ -334,7 +334,7 @@ void pshl2f2_int(PLW *wk) {
 
     temp_s0 = wk->owner;
     pshl2f_init_comn(wk, temp_s0, 0);
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 2);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;

@@ -803,18 +803,18 @@ static void gr_col_set3(PLW *wk) {
     idx = (temp_a3 + gr_data_ptr) % gr_panel_num;
     if (ReplayInfo[9 + idx * 0x14] != 0) {
         if (temp_a3 == gr_data_ix) {
-            M2C_FIELD(wk, s32 *, 0x64) = 0x3F800000;
-            M2C_FIELD(wk, s32 *, 0x68) = 0x3F800000;
-            M2C_FIELD(wk, s32 *, 0x6C) = 0x3F800000;
+            wk->scale_x = 0x3F800000;
+            wk->scale_y = 0x3F800000;
+            wk->scale_z = 0x3F800000;
         } else {
-            M2C_FIELD(wk, s32 *, 0x64) = 0x3F19999A;
-            M2C_FIELD(wk, s32 *, 0x68) = 0x3F19999A;
-            M2C_FIELD(wk, s32 *, 0x6C) = 0x3F19999A;
+            wk->scale_x = 0x3F19999A;
+            wk->scale_y = 0x3F19999A;
+            wk->scale_z = 0x3F19999A;
         }
     } else {
-        M2C_FIELD(wk, s32 *, 0x64) = 0x3F19999A;
-        M2C_FIELD(wk, s32 *, 0x68) = 0x3F19999A;
-        M2C_FIELD(wk, s32 *, 0x6C) = 0x3F19999A;
+        wk->scale_x = 0x3F19999A;
+        wk->scale_y = 0x3F19999A;
+        wk->scale_z = 0x3F19999A;
     }
 }
 #pragma divbyzerocheck off
@@ -835,14 +835,14 @@ static void gr_col_set33(PLW *wk) {
     idx = (temp_a2 + gr_data_ptr) % gr_panel_num;
     if (ReplayInfo[9 + idx * 0x14] != 0) {
         if (temp_a2 == gr_data_ix) {
-            if (M2C_FIELD(wk, s16 *, 0x1E) != 0) {
+            if (wk->timer2 != 0) {
                 gr_col_set33_init(wk);
             }
             wk->timer += 1;
             if (wk->timer > 0x1E) {
                 wk->timer = 0;
             } else {
-                M2C_FIELD(wk, f32 *, 0x60) = flSin(3.1415927f * (6.0f * (f32)wk->timer) / 180.0f);
+                wk->alpha = flSin(3.1415927f * (6.0f * (f32)wk->timer) / 180.0f);
             }
         } else {
             gr_col_set33_init2(wk);
@@ -908,35 +908,35 @@ void gr_move0005(PLW *wk) {
             case 1:
                 if (gr_panel_num > 3) {
                     if (gr_data_ix == 0) {
-                        M2C_FIELD(wk, s8 *, 7) = 0;
+                        wk->step = 0;
                     } else {
                         goto block_15;
                     }
                 } else {
 block_15:
-                    M2C_FIELD(wk, s8 *, 7) = 1;
+                    wk->step = 1;
                 }
                 arrow_flash_move(wk, 0);
                 break;
             case 3:
                 if (gr_panel_num > 3) {
                     if (gr_data_ix == 2) {
-                        M2C_FIELD(wk, s8 *, 7) = 0;
+                        wk->step = 0;
                     } else {
                         goto block_21;
                     }
                 } else {
 block_21:
-                    M2C_FIELD(wk, s8 *, 7) = 1;
+                    wk->step = 1;
                 }
                 arrow_flash_move(wk, 1);
                 break;
             }
             if (gr_panel_num > 3) {
-                M2C_FIELD(wk, s8 *, 2) = 1;
+                wk->unk_002 = 1;
                 return;
             }
-            M2C_FIELD(wk, s8 *, 2) = 0;
+            wk->unk_002 = 0;
             return;
         }
         break;
@@ -1042,8 +1042,8 @@ static void replay_set02(void) {
         temp_v0->unk_023 = 0;
         temp_v0->unk_022 = 0;
         temp_v0->unk_020 = 1;
-        M2C_FIELD(temp_v0, s32 *, 0x90) = 0xF;
-        temp_v0->unk_088 = M2C_FIELD(temp_v0, s32 *, 0x90);
+        temp_v0->vel_x = 0xF;
+        temp_v0->unk_088 = temp_v0->vel_x;
         temp_v0->unk_02C = model_work + 0x40;
         *(struct pos3 *)&temp_v0->unk_030 = *(struct pos3 *)replay_model_pos;
         temp_v0->unk_038 = -93.0f;

@@ -55,7 +55,7 @@ void type00_int_0029D000(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_146 = 0;
     wk->unk_144 = 0;
     pshl_tbl_set((s32) wk, 0);
     wk->unk_154[0] = 0;

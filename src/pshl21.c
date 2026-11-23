@@ -268,7 +268,7 @@ static void pshl21_rate_move(PLW *wk) {
 
     temp_a1 = wk->vel_x;
     if (temp_a1 != 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + temp_a1);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + temp_a1);
         wk->vel_x += wk->acc_x;
         if ((wk->vel_x * wk->acc_x) > 0) {
             wk->vel_x = 0;

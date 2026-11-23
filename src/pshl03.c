@@ -295,7 +295,7 @@ void pshl03_00_die0(PLW *wk) {
         wk->unk_006 = 0;
         wk->step = 0;
         wk->unk_020 = 2;
-        M2C_FIELD(wk, s16 *, 0x146) = 0;
+        wk->unk_146 = 0;
         wk->unk_144 = 0;
         pshl_tbl_set2((s32) wk, 0);
         shell_char_set(wk, temp_s0, wk->unk_142 + 7);

@@ -424,21 +424,21 @@ void pl29_nml_k00(PLW *wk) {
     temp_a1 = wk->unk_142;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+        if (wk->unk_202 < 0x30) {
             var_s1 = 6;
         } else {
             var_s1 = 7;
         }
         break;
     case 1:
-        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+        if (wk->lever_act & 4) {
             wk->step = 2;
             wk->vel_x = 0x10000;
             var_s1 = 0x1E;
             wk->acc_x = 0;
             pl_rate_dir_x(wk);
         } else {
-            if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+            if (wk->unk_202 < 0x30) {
                 var_s1 = 8;
             } else {
                 var_s1 = 9;
@@ -446,7 +446,7 @@ void pl29_nml_k00(PLW *wk) {
         }
         break;
     case 2:
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x34) {
+        if (wk->unk_202 < 0x34) {
             var_s1 = 0xA;
         } else {
             var_s1 = 0xB;
@@ -1496,7 +1496,7 @@ void pl29_sp43(PLW *arg0) {
         arg0->dir ^= 1;
         arg0->unk_1AF = 1;
         pl_char_set(arg0, 2, 0x24);
-        M2C_FIELD(arg0, s16 *, 0x1E) = (s16) arg0->frm_sprite;
+        arg0->timer2 = (s16) arg0->frm_sprite;
         M2C_FIELD(temp_s0, s8 *, 0xB) = 0;
     }
 }
@@ -1578,7 +1578,7 @@ static s32 pl29_sp4_key_ck2(PLW *wk) {
     if (wk->unk_549 != 0) {
         return 1;
     }
-    temp_a0 = M2C_FIELD(wk, u16 *, 0x4F4);
+    temp_a0 = wk->lever;
     if (((temp_a0 & 0x300) == 0x300) || ((temp_a0 & 0x600) == 0x600) || ((temp_a0 & 0x500) == 0x500)) {
         return 1;
     }
@@ -1693,7 +1693,7 @@ void pl29_sp60(PLW *arg0) {
     arg0->step += 1;
     combo_calc();
     pl_char_set(arg0, 2, arg0->unk_142 + 0x2F);
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0x3C;
+    arg0->timer = 0x3C;
     M2C_FIELD(temp_s0, s8 *, 5) = 0;
     M2C_FIELD(temp_s0, s8 *, 0xB) = 0;
     arg0->unk_1FB = 1;

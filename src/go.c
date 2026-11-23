@@ -10,7 +10,7 @@ static void tk_eff_mv_0030FEA0(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->link;
-    switch (M2C_FIELD(wk, s8 *, 0x8C)) {
+    switch (wk->unk_08C) {
     case 2:
         if ((u8) temp_s0->unk_008[5] == 0) {
             M2C_FIELD(wk, s32 *, 0x30) = 0xC3000000;

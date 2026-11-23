@@ -45,11 +45,11 @@ void st07_02_move(PLW *arg0) {
                 if ((s16) temp_v1 < 0) {
                     arg0->timer = 0;
                 }
-                M2C_FIELD(arg0, f32 *, 0x60) = (f32) (0.3f + ((0.7f * (f32) arg0->timer) / 1000.0f));
+                arg0->alpha = (f32) (0.3f + ((0.7f * (f32) arg0->timer) / 1000.0f));
                 if (scroll_work.a[0x3d] >= 3) {
                     arg0->unk_004 = (s8) (arg0->unk_004 + 1);
                 case 2:
-                    M2C_FIELD(arg0, f32 *, 0x60) = 0.3f;
+                    arg0->alpha = 0.3f;
                     return;
                 }
             }

@@ -187,8 +187,8 @@ void ty02_app00(PLW *wk) {
     (*(u8 *)&wk->unk_3C2[0]) += 1;
     pl_char_set(wk, 0, 0x53);
     wk->unk_3C0[1] = 0;
-    M2C_FIELD(wk, s16 *, 0x1C) = 1;
-    M2C_FIELD(wk, s16 *, 0x1E) = 0;
+    wk->timer = 1;
+    wk->timer2 = 0;
 }
 
 void ty02_app01(PLW *wk);
@@ -478,7 +478,7 @@ void pl02_nml_k02(PLW *wk) {
     fa_wk_1C = (void *)wk;
     pl_atck_move();
     if (wk->unk_549 == 0) {
-        if (M2C_FIELD(wk, u16 *, 0x204) & 0x10) {
+        if (wk->atck_btn & 0x10) {
             fa_wk_1C->v = 1;
         }
         if (wk->frm_03 != 0) {
@@ -846,8 +846,8 @@ static s32 com_spin_k(PLW *arg0) {
     if (chg_28k_check(s1, s0) == 1) {
         if (pl_sp_ok_ck(s1) == 1) {
             pl_special_set(s1);
-            M2C_FIELD(s1, s16 *, 0x200) = 0;
-            M2C_FIELD(s1, u8 *, 0xA4) = (u8) M2C_FIELD(s1, u8 *, 0x1B6);
+            s1->unk_200 = 0;
+            M2C_FIELD(s1, u8 *, 0xA4) = (u8) s1->opp_dir;
             M2C_FIELD(s1, s8 *, 0x1AF) = 1;
             pl_sp_kick(s1, s0);
             return 1;

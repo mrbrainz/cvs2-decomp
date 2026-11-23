@@ -35,12 +35,12 @@ void Dm08_set(void) {
         p->step = *(u8 *)t;
         p->unk_088 = *(u16 *)t;
         p->unk_02C = model_work + 0x40;
-        M2C_FIELD(p, s8 *, 0x20) = t[2];
-        M2C_FIELD(p, s8 *, 0x21) = t[3];
-        M2C_FIELD(p, s8 *, 0x23) = t[4];
+        p->unk_020 = t[2];
+        p->unk_021 = t[3];
+        p->unk_023 = t[4];
         p->disp_flags |= 0xF;
-        *(V3 *)((u8 *)p + 0x30) = *(V3 *)(dm08_pos_tbl + M2C_FIELD(p, s8 *, 0x20) * 0xC);
-        *(V3 *)((u8 *)p + 0x7C) = *(V3 *)(dm08_ang_tbl + (u8)M2C_FIELD(p, s8 *, 0x21) * 0xC);
+        *(V3 *)((u8 *)p + 0x30) = *(V3 *)(dm08_pos_tbl + p->unk_020 * 0xC);
+        *(V3 *)((u8 *)p + 0x7C) = *(V3 *)(dm08_ang_tbl + (u8)p->unk_021 * 0xC);
         M2C_FIELD(p, u8 **, 0x14) = rw;
         p->unk_006 = s1;
     }
@@ -94,11 +94,11 @@ static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, s8 arg3) {
 
     temp_v0 = (PLW *) (Pull_work(0, 5, 1));
     M2C_FIELD(temp_v0, void (**)(), 0x10) = dm08_mv;
-    M2C_FIELD(temp_v0, s8 *, 2) = 0;
-    M2C_FIELD(temp_v0, s8 *, 0x23) = arg1;
-    M2C_FIELD(temp_v0, s8 *, 0x21) = arg3;
+    temp_v0->unk_002 = 0;
+    temp_v0->unk_023 = arg1;
+    temp_v0->unk_021 = arg3;
     arg2 = arg2 ^ 3;
-    M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x11);
+    temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 0x11);
     if (arg2 & 0x80) {
         temp_v0->unk_022 = 0;
         if ((arg2 & 0x7F) != 3) {
@@ -106,20 +106,20 @@ static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, s8 arg3) {
         }
         arg2 = 4;
     }
-    M2C_FIELD(temp_v0, s8 *, 0x20) = arg2;
+    temp_v0->unk_020 = arg2;
     if (arg1 == 9) {
         if (arg2 == 4) {
-            M2C_FIELD(temp_v0, s16 *, 0x88) = 0x52;
+            temp_v0->unk_088 = 0x52;
             M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
         } else {
-            M2C_FIELD(temp_v0, s16 *, 0x88) = arg2 + 0x23;
+            temp_v0->unk_088 = arg2 + 0x23;
             M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
         }
     } else if (arg2 == 4) {
-        M2C_FIELD(temp_v0, s16 *, 0x88) = 0x53;
+        temp_v0->unk_088 = 0x53;
         M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
     } else {
-        M2C_FIELD(temp_v0, s16 *, 0x88) = 0x26;
+        temp_v0->unk_088 = 0x26;
         M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0x40;
     }
 }
@@ -308,7 +308,7 @@ void dm08_id08(PLW *wk) {
             M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
             temp_a2_2 = (u8 *)id08_pos__411 + ((u8) wk->unk_021 * 0xC);
             { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_a2_2 + 0); }
-            M2C_FIELD(wk, s32 *, 0x58) = 0x3E000000;
+            wk->unk_058 = 0x3E000000;
             wk->timer = 8;
             /* fallthrough */
         case 1:

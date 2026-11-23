@@ -63,13 +63,13 @@ void pl1d_win3(PLW *wk) {
         case 0:
         case 2:
         case 4:
-            M2C_FIELD(wk, s16 *, 0x1FC) = 0x60;
+            wk->wait_timer = 0x60;
 block_5:
             break;
         case 1:
         case 3:
         case 5:
-            M2C_FIELD(wk, s16 *, 0x1FC) = 0x46;
+            wk->wait_timer = 0x46;
             goto block_5;
         }
     }
@@ -512,11 +512,11 @@ static s32 com_sp_trap_ck(s32 arg0) {
 
 static s32 com_sp_strike_ck(PLW *arg0) {
     if ((cmd_236k_check(arg0, (void *) ((u8 *) arg0 + 0x2C0)) == 1) &&
-        (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) &&
+        (arg0->unk_1D6 == 0) &&
         (pl_sp_ok_ck(arg0) == 1)) {
         pl_special_set(arg0);
-        M2C_FIELD(arg0, s16 *, 0x200) = 0;
-        M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+        arg0->unk_200 = 0;
+        M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
         M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
         pl_sp_kick(arg0, (void *) ((u8 *) arg0 + 0x2C0));
         return 1;

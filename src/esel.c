@@ -567,24 +567,24 @@ void esel_work_mov06_00(PLW *arg0) {
     s8 b;
     s8 st;
 
-    temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
+    temp_v1 = arg0->unk_023;
     a = temp_v1 / 8;
     b = temp_v1 % 8;
     if (player_work[a].vel_y != 5) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->unk_002 = 0;
         return;
     }
     st = arg0->unk_004;
     if (st == 0) {
         arg0->unk_004 = (s8)(st + 1);
-        M2C_FIELD(arg0, s32 *, 0x28) |= 0x400;
+        arg0->disp_flags |= 0x400;
         *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[a + 1];
     }
     if (SelectWork.v_u8[6 + a] < b + 1) {
-        M2C_FIELD(arg0, s8 *, 2) = 0;
+        arg0->unk_002 = 0;
         return;
     }
-    M2C_FIELD(arg0, s8 *, 2) = 1;
+    arg0->unk_002 = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov06_01);
@@ -600,7 +600,7 @@ void esel_work_mov08(PLW *arg0) {
     s8 t;
     s8 b;
 
-    t = M2C_FIELD(arg0, s8 *, 0x23);
+    t = arg0->unk_023;
     idx = t / 16;
     st = t % 16;
     if (st == 3) {
@@ -630,9 +630,9 @@ set1:
     }
     esel_com_blink00_mov(arg0);
     if (SelectWork.v_u8[0x14 + idx] != 0) {
-        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) & ~0x400;
+        arg0->disp_flags = arg0->disp_flags & ~0x400;
     } else {
-        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) | 0x400;
+        arg0->disp_flags = arg0->disp_flags | 0x400;
     }
 }
 

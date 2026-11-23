@@ -1506,9 +1506,9 @@ void pl08_sp63();
 void pl08_sp63(PLW *wk) {
 
     if (wk->dir != 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = scroll_work.w[1] + 0xA00000;
+        wk->pos_fx_x = scroll_work.w[1] + 0xA00000;
     } else {
-        M2C_FIELD(wk, s32 *, 0x3C) = scroll_work.w[1] + 0xFF600000;
+        wk->pos_fx_x = scroll_work.w[1] + 0xFF600000;
     }
     pl_char_move(wk);
     if (wk->frm_03 != 0) {

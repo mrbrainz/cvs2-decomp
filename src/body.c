@@ -667,7 +667,7 @@ static void stage_clr_check(PLW *arg0, void *arg1) {
             return;
         }
         arg0->unk_518[0x16] = (s8) (temp_a2_2 + 1);
-        M2C_FIELD(arg0, s8 *, 0x54A) = arg0->unk_518[0x51C-0x518 + arg0->unk_518[0xC + arg0->unk_518[0x16]]];
+        arg0->chr_id = arg0->unk_518[0x51C-0x518 + arg0->unk_518[0xC + arg0->unk_518[0x16]]];
         M2C_FIELD(arg0, s8 *, 0x564) = arg0->unk_518[0x520-0x518 + arg0->unk_518[0xC + arg0->unk_518[0x16]]];
         M2C_FIELD(arg0, s8 *, 0x565) = arg0->unk_518[0x528-0x518 + arg0->unk_518[0xC + arg0->unk_518[0x16]]];
     }

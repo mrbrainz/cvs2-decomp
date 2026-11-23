@@ -15,19 +15,19 @@ static void tk_eff_mv3_00332FE0(PLW *wk) {
     if (wk->unk_020 == 0) {
         if (M2C_FIELD(s0, u8 *, 0xD) == 0) {
             wk->unk_002 = 1;
-            M2C_FIELD(wk, f32 *, 0x48) = eff0c_index_y[0];
-            M2C_FIELD(wk, f32 *, 0x4C) = eff0c_index_y[1];
-            M2C_FIELD(wk, f32 *, 0x30) = eff0c_index_y[2];
-            M2C_FIELD(wk, f32 *, 0x34) = eff0c_index_y[3] - (f32)(u32)M2C_FIELD(s0, u8 *, 8) * eff0c_index_y[4];
+            wk->unk_048 = eff0c_index_y[0];
+            wk->unk_04C = eff0c_index_y[1];
+            wk->unk_030 = eff0c_index_y[2];
+            wk->unk_034 = eff0c_index_y[3] - (f32)(u32)M2C_FIELD(s0, u8 *, 8) * eff0c_index_y[4];
         } else {
             wk->unk_002 = 0;
         }
     } else if (M2C_FIELD(s0, u8 *, 0xD) == 1) {
         wk->unk_002 = 1;
         M2C_FIELD(wk, s32 *, 0x48) = 0x3F800000;
-        M2C_FIELD(wk, f32 *, 0x30) = eff0c_cursol_y[M2C_FIELD(s0, u8 *, 9)];
-        M2C_FIELD(wk, f32 *, 0x34) = eff0c_cursol_y[4];
-        M2C_FIELD(wk, f32 *, 0x4C) = eff0c_cursol_y[5];
+        wk->unk_030 = eff0c_cursol_y[M2C_FIELD(s0, u8 *, 9)];
+        wk->unk_034 = eff0c_cursol_y[4];
+        wk->unk_04C = eff0c_cursol_y[5];
     } else {
         wk->unk_002 = 0;
     }

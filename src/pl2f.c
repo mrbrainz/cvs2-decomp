@@ -511,7 +511,7 @@ void vs2a_appear5(PLW *wk) {
         wk->unk_157 = 0;
         land_pos_set(wk);
         temp_a1 = wk->unk_548;
-        M2C_FIELD(wk, s32 *, 0x3C) = *(s32 *)((u8 *)pl_init_pos_tbl + (temp_a1 * 0xC));
+        wk->pos_fx_x = *(s32 *)((u8 *)pl_init_pos_tbl + (temp_a1 * 0xC));
         pl_land_sd(wk, temp_a1);
         pl_char_set(wk, 2, 0x12);
         return;
@@ -825,14 +825,14 @@ static s32 cmd_steel_ck(PLW *arg0) {
 
     temp_s1 = (s32)arg0 + 0x2D0;
     if (cmd_236236k_check(arg0, temp_s1) == 1) {
-        if (M2C_FIELD(arg0, u8 *, 0x1D6) != 0) {
+        if (arg0->unk_1D6 != 0) {
             return 0;
         }
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            M2C_FIELD(arg0, s16 *, 0x200) = 2;
+            arg0->unk_200 = 2;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
-            M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, u8 *, 0xA4) = arg0->opp_dir;
             combo_kick((s32)arg0, temp_s1);
             return 1;
         }
@@ -1223,16 +1223,16 @@ static void pl2f_rate_sub2(PLW *wk) {
     temp_a1 = wk->vel_x;
     if (temp_a1 != 0) {
         if (wk->dir == 0) {
-            M2C_FIELD(wk, s32 *, 0x3C) = M2C_FIELD(wk, s32 *, 0x3C) - temp_a1;
+            wk->pos_fx_x = wk->pos_fx_x - temp_a1;
         } else {
-            M2C_FIELD(wk, s32 *, 0x3C) = M2C_FIELD(wk, s32 *, 0x3C) + temp_a1;
+            wk->pos_fx_x = wk->pos_fx_x + temp_a1;
         }
         wk->vel_x += wk->acc_x;
         if (wk->vel_x < 0) {
             wk->vel_x = 0;
         }
     }
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->vel_y);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
     wk->vel_y += wk->acc_y;
 }
 
@@ -1299,11 +1299,11 @@ void pl2f_sp12(PLW *wk) {
 
     pl_rate_add(wk);
     if (wk->frm_03 == 1) {
-        if (M2C_FIELD(wk, s16 *, 0x1E) == 2) {
+        if (wk->timer2 == 2) {
             CpSnd_pl_vo_Req(wk, 0x1A);
         }
-        temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
         if ((s16) temp_v0 < 0) {
             wk->step += 1;
             pl_char_set(wk, 2, 0x31);
@@ -2455,7 +2455,7 @@ void pl2f_spc1(PLW *wk) {
         pl_char_set(wk, 2, 2);
         return;
     }
-    diff = wk->pos_y - M2C_FIELD(wk, s16 *, 0x20E);
+    diff = wk->pos_y - wk->ground_y;
     if ((u16)diff < 0x11) {
         pl_char_set(wk, 2, 7);
     } else if ((u16)diff < 0x21) {

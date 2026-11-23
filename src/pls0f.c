@@ -57,15 +57,15 @@ static void pls0f_fr4_move(PLW *wk) {
         Push_work(wk);
         return;
     }
-    M2C_FIELD(wk, s8 *, 0x24) = 7;
-    M2C_FIELD(wk, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_a1, s8 *, 0x8B) - 1);
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_a1, s32 *, 0x28);
+    wk->unk_024 = 7;
+    wk->unk_08B = (s8) (temp_a1->unk_08B - 1);
+    wk->disp_flags = (s32) temp_a1->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
     M2C_FIELD(wk, s16 *, 0x3E) = (s16) scroll_work[0x3];
-    temp_a1_2 = M2C_FIELD(temp_a1, s16 *, 0x20E) + 0x51;
+    temp_a1_2 = temp_a1->ground_y + 0x51;
     wk->pos_y = temp_a1_2 + scroll_work[0x2a] / 2;
-    pls0f_fr4_jmp_tbl__50[M2C_FIELD(wk, s8 *, 4)](wk, temp_a1_2);
+    pls0f_fr4_jmp_tbl__50[wk->unk_004](wk, temp_a1_2);
 }
 
 void pls0f_fr4_int();

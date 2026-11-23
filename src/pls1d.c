@@ -93,7 +93,7 @@ void pls1d_move(PLW *wk) {
     wk->disp_flags = temp_a2->disp_flags;
     wk->unk_048 = temp_a2->unk_048;
     wk->unk_04C = temp_a2->unk_04C;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_a2, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_a2->unk_050;
     temp_a1_2 = temp_a2->unk_024;
     wk->unk_024 = temp_a1_2;
     wk->unk_08B = -1;

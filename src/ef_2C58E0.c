@@ -134,32 +134,32 @@ void ef_tame_set(PLW *wk) {
         p->unk_001 = wk->unk_001;
         p->unk_08C = wk->unk_548;
         p->disp_flags = 0x10;
-        M2C_FIELD(p, s8 *, 0x20) = (s8)i;
-        M2C_FIELD(p, s8 *, 0x23) = (s8)i;
+        p->unk_020 = (s8)i;
+        p->unk_023 = (s8)i;
         p->timer = 0;
         p->timer2 = 8;
-        M2C_FIELD(p, f32 *, 0x48) = 6.0f;
-        M2C_FIELD(p, f32 *, 0x4C) = 6.0f;
-        M2C_FIELD(p, f32 *, 0x50) = 6.0f;
-        M2C_FIELD(p, f32 *, 0x48) *= 1.5f;
+        p->unk_048 = 6.0f;
+        p->unk_04C = 6.0f;
+        p->unk_050 = 6.0f;
+        p->unk_048 *= 1.5f;
         if (i != 0) {
-            M2C_FIELD(p, s8 *, 0x24) = wk->unk_024;
-            M2C_FIELD(p, s8 *, 0x8B) = 1;
+            p->unk_024 = wk->unk_024;
+            p->unk_08B = 1;
             M2C_FIELD(p, u8 *, 0x21) = 0xBA;
         } else {
-            M2C_FIELD(p, s8 *, 0x24) = wk->unk_024;
-            M2C_FIELD(p, s8 *, 0x8B) = -1;
+            p->unk_024 = wk->unk_024;
+            p->unk_08B = -1;
             M2C_FIELD(p, u8 *, 0x21) = 0xB2;
         }
-        M2C_FIELD(p, s16 *, 0x88) = M2C_FIELD(p, u8 *, 0x21);
+        p->unk_088 = M2C_FIELD(p, u8 *, 0x21);
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
         ef_tame_pos_set(p);
-        M2C_FIELD(p, s8 *, 0xA4) = 0;
-        M2C_FIELD(p, s16 *, 0xAC) = 0;
+        p->dir = 0;
+        p->unk_0AC = 0;
         M2C_FIELD(p, s32 *, 0x60) = 0x3F800000;
         p->disp_flags |= 0x40;
-        M2C_FIELD(p, s8 *, 0x26) = 4;
-        M2C_FIELD(p, s8 *, 0x27) = 1;
+        p->unk_026 = 4;
+        p->unk_027 = 1;
     }
 }
 
@@ -256,13 +256,13 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
         M2C_FIELD(n, void **, 0x10) = (void *) ef_gcancel_move;
         n->owner = wk;
         n->unk_001 = wk->unk_001;
-        M2C_FIELD(n, s8 *, 0x8C) = wk->unk_548;
+        n->unk_08C = wk->unk_548;
         n->disp_flags = 0x10;
         n->unk_020 = i;
-        M2C_FIELD(n, s8 *, 0x23) = i;
+        n->unk_023 = i;
         n->timer = 0;
         n->unk_022 = j;
-        M2C_FIELD(n, s8 *, 0x24) = 0;
+        n->unk_024 = 0;
         if (i != 0) {
             n->timer2 = 0xB;
             M2C_FIELD(n, u8 *, 0x21) = 0xD5;
@@ -270,25 +270,25 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
             n->timer2 = 0xB;
             M2C_FIELD(n, u8 *, 0x21) = 0x8A;
         }
-        M2C_FIELD(n, s16 *, 0x88) = M2C_FIELD(n, u8 *, 0x21);
+        n->unk_088 = M2C_FIELD(n, u8 *, 0x21);
         M2C_FIELD(n, u8 **, 0x2C) = model_work + 0x20;
         n->pos_x = wk->pos_x + ((wk->dir != 0) ? -x : x);
         n->pos_y = wk->pos_y + y;
         M2C_FIELD(n, s32 *, 0x48) = 0x3F800000;
         M2C_FIELD(n, s32 *, 0x4C) = 0x3F800000;
         M2C_FIELD(n, s32 *, 0x50) = 0x3F800000;
-        M2C_FIELD(n, s8 *, 0xA4) = wk->dir;
+        n->dir = wk->dir;
         n->disp_flags = n->disp_flags | 0x400;
-        M2C_FIELD(n, s32 *, 0x6C) = 0x3F800000;
-        M2C_FIELD(n, s32 *, 0x68) = 0x3F800000;
-        M2C_FIELD(n, s32 *, 0x64) = 0x3F800000;
+        n->scale_z = 0x3F800000;
+        n->scale_y = 0x3F800000;
+        n->scale_x = 0x3F800000;
         n->disp_flags = n->disp_flags | 0x40;
-        M2C_FIELD(n, s8 *, 0x26) = 4;
-        M2C_FIELD(n, s8 *, 0x27) = 1;
+        n->unk_026 = 4;
+        n->unk_027 = 1;
         if ((s8) i == 2) {
-            M2C_FIELD(n, s16 *, 0xAC) = 0x2000;
+            n->unk_0AC = 0x2000;
         } else {
-            M2C_FIELD(n, s16 *, 0xAC) = 0;
+            n->unk_0AC = 0;
         }
         i = (s8) (i + 1);
         j += 2;

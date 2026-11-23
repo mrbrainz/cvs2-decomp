@@ -163,12 +163,12 @@ void pl11_appear1(PLW *wk) {
         switch (temp_v0) {                          /* irregular */
         case 0:
             pl_speech(wk, 0);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x78;
+            wk->timer = 0x78;
 block_8:
             break;
         case 1:
             pl_speech(wk, 1);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x1E;
+            wk->timer = 0x1E;
             goto block_8;
         }
         pl_char_move(wk);
@@ -356,7 +356,7 @@ void vs0a_appear6(PLW *wk) {
     if (land_pos_ck((s32) wk) == 1) {
         land_pos_set(wk);
         temp_a1 = wk->unk_548;
-        M2C_FIELD(wk, s32 *, 0x3C) = *(s32 *)((u8 *)pl_init_pos_tbl + (temp_a1 * 0xC));
+        wk->pos_fx_x = *(s32 *)((u8 *)pl_init_pos_tbl + (temp_a1 * 0xC));
         pl_land_sd(wk, temp_a1);
         ef_gr_set(wk, 0, 0);
         wk->step += 1;
@@ -428,7 +428,7 @@ void pl11_nml_p00(PLW *arg0, s32 arg1) {
         }
         break;
     case 1:
-        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+        if (arg0->lever_act & 4) {
             var_a1 = 0x20;
         } else {
             M2C_FIELD(temp_a3, s8 *, 2) = 0;
@@ -966,10 +966,10 @@ void pl11_sp21(PLW *wk) {
         wk->step += 1;
         if (!(Rnd() & 1)) {
             CpSnd_pl_vo_Req(wk, 0x10);
-            M2C_FIELD(wk, s16 *, 0x1FC) = 0x63;
+            wk->wait_timer = 0x63;
         } else {
             CpSnd_pl_vo_Req(wk, 0x11);
-            M2C_FIELD(wk, s16 *, 0x1FC) = 0x68;
+            wk->wait_timer = 0x68;
         }
     }
 }

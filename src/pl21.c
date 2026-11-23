@@ -112,10 +112,10 @@ void pl21_appear1(PLW *wk) {
         wk->step += 1;
         if (Rnd() & 1) {
             CpSnd_pl_vo_Req(wk, 0x3A);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x66;
+            wk->timer = 0x66;
         } else {
             CpSnd_pl_vo_Req(wk, 0x10);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x48;
+            wk->timer = 0x48;
         }
         pl_char_move(wk);
     }
@@ -151,10 +151,10 @@ void vs09_appear1_00233400(PLW *wk) {
         wk->step += 1;
         if (Rnd() & 1) {
             CpSnd_pl_vo_Req(wk, 0x38);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x60;
+            wk->timer = 0x60;
         } else {
             CpSnd_pl_vo_Req(wk, 0x39);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x5A;
+            wk->timer = 0x5A;
         }
         pl_char_move(wk);
     }
@@ -313,19 +313,19 @@ void pl21_nml_k00(PLW *wk) {
     wk->step += 1;
     temp_v1 = wk->unk_142;
     if (temp_v1 == 0) {
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+        if (wk->unk_202 < 0x30) {
             var_a1 = 6;
         } else {
             var_a1 = 7;
         }
     } else if (temp_v1 == 1) {
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+        if (wk->unk_202 < 0x30) {
             var_a1 = 8;
         } else {
             var_a1 = 9;
         }
     } else {
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x34) {
+        if (wk->unk_202 < 0x34) {
             var_a1 = 0xA;
         } else {
             var_a1 = 0xB;
@@ -1415,7 +1415,7 @@ void pl21_spb_f0();
 void pl21_spb_f0(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
-        M2C_FIELD(wk, s16 *, 0x1E) = 0x30;
+        wk->timer2 = 0x30;
         pl_char_set(wk, 2, 0x1F);
         return;
     }
