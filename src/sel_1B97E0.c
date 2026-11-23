@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-void sel_item00();
+void sel_item00(PLW *wk);
 extern u8 model_work[];
 s32 sel_item00_set(void);
 s32 sel_item00_set(void) {
@@ -26,7 +26,7 @@ loop_1:
 }
 
 extern u8 model_work[];
-void sel_item00();
+void sel_item00(PLW *wk);
 void net_item00_set();
 void net_item00_set(void) {
     PLW *temp_v0;
@@ -218,7 +218,105 @@ void sel_item05_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item00);
+extern u8 sel_item00_obj[];
+extern s8 sel_fade_tbl__144[];extern f32 flSin(f32);
+void sel_item00(PLW *wk)
+{
+    u8 n;
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->unk_002 = 1;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_08F = 0;
+        wk->unk_023 = 0;
+        wk->acc_y = 0;
+
+        switch (wk->unk_020) {
+        case 1:
+            wk->disp_flags = 0x20;
+            wk->alpha = 1.0f;
+            wk->timer2 = 1;
+            break;
+        case 2:
+            wk->disp_flags = 0x20;
+            wk->alpha = 0.5f;
+            wk->timer = 4;
+            wk->unk_038 -= 0.05f;
+            break;
+        }
+
+        wk->disp_flags |= 0x400;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_z = 1.0f;
+
+        if (wk->unk_020 == 0) {
+            wk->disp_flags |= 1;
+            wk->unk_030 = -4.963f;
+            wk->unk_034 = -14.49f;
+            wk->unk_038 = -1000.0f;
+        } else if (wk->unk_020 < 8) {
+            wk->disp_flags |= 1;
+            wk->unk_030 = -4.963f;
+            wk->unk_034 = -446.16f;
+            wk->unk_038 = -999.0f;
+        }
+        break;
+
+    case 1:
+        switch (wk->unk_020) {
+        case 1:
+        case 2:
+            if (++wk->timer >= 7) {
+                wk->timer = 0;
+                if (++wk->timer2 >= 60) {
+                    wk->timer2 = 0;
+                }
+                wk->unk_023 =
+                    sel_item00_obj[wk->unk_020] +
+                    wk->timer2 % 6;
+                wk->unk_088 = wk->unk_023;
+                wk->unk_02C = model_work + 0x60;
+            }
+            break;
+        case 3:
+            if (++wk->timer >= 8) {
+                wk->timer = 0;
+                if (++wk->timer2 >= 60) {
+                    wk->timer2 = 0;
+                }
+                wk->unk_023 =
+                    sel_item00_obj[wk->unk_020] +
+                    wk->timer2 % 6;
+                wk->unk_088 = wk->unk_023;
+                wk->unk_02C = model_work + 0x60;
+            }
+            break;
+        }
+
+        wk->acc_y += sel_fade_tbl__144[(u8)wk->unk_08F];
+        if (wk->acc_y >= 90) {
+            n = ((u8 *)wk)[0x8F];
+            n++;
+            wk->unk_08F = n;
+            if (n >= 15) {
+                wk->unk_08F = 0;
+            }
+            wk->acc_y = 0;
+        }
+        wk->scale_y =
+            wk->scale_x =
+                0.9f + 0.1f * flSin(3.1415927f *
+                    (4.0f * (f32)wk->acc_y) / 180.0f);
+        wk->scale_z = wk->scale_x;
+        break;
+
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item01);
 
