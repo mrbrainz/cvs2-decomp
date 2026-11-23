@@ -45,7 +45,7 @@ s32 SJisToJisindex(PLW *arg0) {
     s16 hi;
     s16 lo;
 
-    jis = Sjis2Jis(arg0);
+    jis = Sjis2Jis((s32)arg0);
     hi = (u8)(jis >> 8);
     lo = (u8)jis;
     return (u16)((hi - 0x21) * 0x5E + (lo - 0x21));
