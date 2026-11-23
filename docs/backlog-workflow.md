@@ -21,6 +21,7 @@ Every backlog shares one schema, enforced by `check`, `sync` and `save`:
 - Sizes: XS under 1 hour, S half a day, M 1-2 days, L several days, XL split it first.
 - Required fields, in this order: `id`, `order`, `phase`, `size`, `status`, `depends` (list), `row`, `read` (list), `title`, `description`, `done_when`. Optional: `note` (status/completion notes), `category`, `origin` (who raised it and why). No other fields.
 - Phases are each backlog's areas or milestones (matching P*, tech debt B* by area, port Q*, research T*); `phase` must name one of its own backlog's phases.
+- Which backlog: matching targets (functions to match, near-miss clusters, swarm runs) go in the research backlog; the matching roadmap holds matching tooling and the dashboard. A ticket moved between backlogs keeps its ID and order (IDs are unique across all backlogs).
 - Some older tickets have an empty `done_when` or `row`; fill them in when picking the ticket up.
 
 Before starting a ticket that spans several independently verifiable milestones, split it into S or M tickets. Give each new ticket one ownership row, a concrete completion check, and only the dependencies it actually needs. If work has already begun, keep the verified part on the original ID, move the remaining acceptance criteria to new IDs, and update dependent tickets before marking the original Done. Do not mark a partly implemented ticket Done by dropping unfinished work from the backlog.
