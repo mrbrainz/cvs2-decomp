@@ -139,6 +139,12 @@ gputest: $(BUILD)/sprite_test
 	  cmp -s $(BUILD)/gputest/cpu_$$f.ppm $(BUILD)/gputest/gpu_$$f.ppm || { echo "gputest: frame $$f differs"; exit 1; }; \
 	done; echo "gputest: OK ($(words $(GPU_FRAMES)) sprite frames identical)"
 
+# Requires a working SDL3 GPU backend; no disc-derived assets.
+$(BUILD)/test_host_gpu_mixed: tests/test_host_gpu_mixed.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+gpumixedtest: $(BUILD)/test_host_gpu_mixed
+	PORT_HEADLESS=1 ./$(BUILD)/test_host_gpu_mixed
+
 # Audio: `make sndtest` plays AFS00 BGM 0 (SND=n SECS=s); PORT_HEADLESS=1 checks a rendered second instead.
 sndtest: $(BUILD)/snd_test
 	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} ./$(BUILD)/snd_test $(or $(SND),0) $(or $(SECS),5)
