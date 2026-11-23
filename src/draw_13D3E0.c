@@ -424,9 +424,9 @@ void draw_work_board_sub(PLW *wk) {
         }
     }
     if (flags & 0x400) {
-        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x64)) & 0xFF) << 16;
-        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x68)) & 0xFF) << 8;
-        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x6C)) & 0xFF);
+        col |= (fptoui(255.0f * wk->scale_x) & 0xFF) << 16;
+        col |= (fptoui(255.0f * wk->scale_y) & 0xFF) << 8;
+        col |= (fptoui(255.0f * wk->scale_z) & 0xFF);
     }
     r.x0 = 0;
     r.x1 = 640.0f;
@@ -462,9 +462,9 @@ void draw_work_board_sub2(PLW *wk) {
         }
     }
     if (flags & 0x400) {
-        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x64)) & 0xFF) << 16;
-        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x68)) & 0xFF) << 8;
-        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x6C)) & 0xFF);
+        col |= (fptoui(255.0f * wk->scale_x) & 0xFF) << 16;
+        col |= (fptoui(255.0f * wk->scale_y) & 0xFF) << 8;
+        col |= (fptoui(255.0f * wk->scale_z) & 0xFF);
     }
     r.x0 = 0;
     r.x1 = 640.0f;

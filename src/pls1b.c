@@ -876,7 +876,7 @@ static void daimon_pos_init(PLW *wk) {
     } else {
         wk->pos_x = pl_init_pos_tbl[7] + temp_a1;
     }
-    M2C_FIELD(wk, f32 *, 0x54) = (f32)wk->pos_x;
+    wk->unk_054 = (f32)wk->pos_x;
     wk->pos_y += daimon_pos_tbl__496[stage_type & 0xF].y;
 }
 

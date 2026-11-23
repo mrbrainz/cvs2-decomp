@@ -321,14 +321,14 @@ static void tk_mmenu_mv00(PLW *arg0) {
         arg0->unk_030 = 0;
         arg0->unk_034 = -60.0f;
         M2C_FIELD(arg0, s32 *, 0x38) = 0x40400000;
-        M2C_FIELD(arg0, f32 *, 0x58) = 6.0f;
+        arg0->unk_058 = 6.0f;
         arg0->unk_08C = task_init_tbl__752[((s8) arg0->unk_020 >> 1)];
         break;
     case 1:
         temp_v1_2 = arg0->unk_005;
         switch (temp_v1_2) {
         case 0:
-            arg0->unk_034 += M2C_FIELD(arg0, f32 *, 0x58);
+            arg0->unk_034 += arg0->unk_058;
             temp_f0 = arg0->unk_034;
             if (!(temp_f0 < 0.0f)) {
                 arg0->unk_005 = (s8) (arg0->unk_005 + 1);
@@ -363,7 +363,7 @@ static void tk_mmenu_mv00(PLW *arg0) {
             arg0->unk_005 = (s8) (arg0->unk_005 + 1);
             /* fallthrough */
         case 3:
-            arg0->unk_034 -= M2C_FIELD(arg0, f32 *, 0x58);
+            arg0->unk_034 -= arg0->unk_058;
             temp_f0_2 = arg0->unk_034;
             if (temp_f0_2 <= -60.0f) {
                 arg0->unk_004 = (s8) (arg0->unk_004 + 1);

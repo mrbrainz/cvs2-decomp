@@ -32,7 +32,7 @@ void arrow_flash_move(PLW *arg0, s32 arg1) {
                 arg0->unk_005 += 1;
             } else {
                 arg0->timer = 0x28;
-                arg0->unk_034 = M2C_FIELD(arg0, f32 *, 0x58);
+                arg0->unk_034 = arg0->unk_058;
                 arg0->alpha = 1.0f;
             }
         }
@@ -49,7 +49,7 @@ void arrow_flash_move(PLW *arg0, s32 arg1) {
         } else {
             arg0->unk_002 = 0;
         }
-        arg0->unk_034 = M2C_FIELD(arg0, f32 *, 0x58);
+        arg0->unk_034 = arg0->unk_058;
         break;
     }
 }
@@ -82,7 +82,7 @@ void arrow_flash_move2(PLW *arg0, s32 arg1) {
                 arg0->unk_005 += 1;
             } else {
                 arg0->timer = 0x28;
-                arg0->unk_030 = M2C_FIELD(arg0, f32 *, 0x54);
+                arg0->unk_030 = arg0->unk_054;
                 arg0->alpha = 1.0f;
             }
         }
@@ -99,7 +99,7 @@ void arrow_flash_move2(PLW *arg0, s32 arg1) {
         } else {
             arg0->unk_002 = 0;
         }
-        arg0->unk_030 = M2C_FIELD(arg0, f32 *, 0x54);
+        arg0->unk_030 = arg0->unk_054;
         break;
     }
 }
@@ -251,11 +251,11 @@ void ex_model_002(PLW *arg0) {
         arg0->unk_030 = 50.0f;
         arg0->unk_034 = 30.0f;
         arg0->unk_038 = 150.0f;
-        M2C_FIELD(arg0, f32 *, 0x54) = -750.0f;
-        M2C_FIELD(arg0, f32 *, 0x58) = *(f32 *)((u8 *)ex_model_002_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+        arg0->unk_054 = -750.0f;
+        arg0->unk_058 = *(f32 *)((u8 *)ex_model_002_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
         M2C_FIELD(arg0, f32 *, 0x5C) = -880.0f;
-        M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
-        M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg0, f32 *, 0x58) - arg0->unk_034) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
         M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
@@ -272,8 +272,8 @@ void ex_model_002(PLW *arg0) {
             }
             M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) - arg0->unk_070);
             M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
-            arg0->unk_034 = (f32) (arg0->unk_034 + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
+            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
             arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
             break;
         }

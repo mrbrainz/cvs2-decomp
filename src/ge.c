@@ -766,7 +766,7 @@ void ge_model_003(PLW *arg0) {
     case 0x0:
         arg0->unk_004 = (s8) (temp_a1 + 1);
         arg0->unk_002 = 1;
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 6);
+        arg0->disp_flags = (s32) (arg0->disp_flags | 6);
         M2C_FIELD(arg0, f32 *, 0x7C) = 360.0f;
         M2C_FIELD(arg0, f32 *, 0x80) = 360.0f;
         arg0->timer = 0xA;
@@ -777,11 +777,11 @@ void ge_model_003(PLW *arg0) {
         arg0->unk_030 = 50.0f;
         arg0->unk_034 = 30.0f;
         arg0->unk_038 = 150.0f;
-        M2C_FIELD(arg0, f32 *, 0x54) = -70.0f;
-        M2C_FIELD(arg0, f32 *, 0x58) = *(f32 *)((u8 *)ge_model_003_y + (Sys->unk_000[5] * 4));
+        arg0->unk_054 = -70.0f;
+        arg0->unk_058 = *(f32 *)((u8 *)ge_model_003_y + (Sys->unk_000[5] * 4));
         M2C_FIELD(arg0, f32 *, 0x5C) = -100.0f;
-        M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
-        M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg0, f32 *, 0x58) - arg0->unk_034) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
         M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
@@ -797,8 +797,8 @@ void ge_model_003(PLW *arg0) {
             }
             M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) - arg0->unk_070);
             M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
-            arg0->unk_034 = (f32) (arg0->unk_034 + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
+            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
             arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
             break;
         }
@@ -926,7 +926,7 @@ void ge_model_006(PLW *arg0) {
     case 0x0:
         arg0->unk_004 = (s8) (temp_a1 + 1);
         arg0->unk_002 = 1;
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 6);
+        arg0->disp_flags = (s32) (arg0->disp_flags | 6);
         M2C_FIELD(arg0, f32 *, 0x7C) = 360.0f;
         M2C_FIELD(arg0, f32 *, 0x80) = 360.0f;
         arg0->timer = 0xA;
@@ -937,11 +937,11 @@ void ge_model_006(PLW *arg0) {
         arg0->unk_030 = 50.0f;
         arg0->unk_034 = 30.0f;
         arg0->unk_038 = 150.0f;
-        M2C_FIELD(arg0, f32 *, 0x54) = -6.5f;
-        M2C_FIELD(arg0, f32 *, 0x58) = ge_model_006_y[mc_id];
+        arg0->unk_054 = -6.5f;
+        arg0->unk_058 = ge_model_006_y[mc_id];
         M2C_FIELD(arg0, f32 *, 0x5C) = -13.0f;
-        M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
-        M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg0, f32 *, 0x58) - arg0->unk_034) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
         M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
@@ -957,8 +957,8 @@ void ge_model_006(PLW *arg0) {
             }
             M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) - arg0->unk_070);
             M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
-            arg0->unk_034 = (f32) (arg0->unk_034 + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
+            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
             arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
             break;
         }
@@ -1142,11 +1142,11 @@ void ge_model_010(PLW *arg0) {
         arg0->unk_030 = 50.0f;
         arg0->unk_034 = 30.0f;
         arg0->unk_038 = 150.0f;
-        M2C_FIELD(arg0, f32 *, 0x54) = ge_model_010_xz[(u8)arg0->unk_08F][0];
-        M2C_FIELD(arg0, f32 *, 0x58) = ge_model_010_y[(u8)arg0->unk_08F][ge_no];
+        arg0->unk_054 = ge_model_010_xz[(u8)arg0->unk_08F][0];
+        arg0->unk_058 = ge_model_010_y[(u8)arg0->unk_08F][ge_no];
         M2C_FIELD(arg0, f32 *, 0x5C) = ge_model_010_xz[(u8)arg0->unk_08F][1];
-        M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
-        M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg0, f32 *, 0x58) - arg0->unk_034) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
         M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:                                       /* switch 1 */
@@ -1161,8 +1161,8 @@ void ge_model_010(PLW *arg0) {
             }
             M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) - arg0->unk_070);
             M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
-            arg0->unk_034 = (f32) (arg0->unk_034 + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
+            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
             arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
             break;
         }
@@ -1319,7 +1319,7 @@ void ge_model_014(PLW *arg0) {
         arg0->unk_004 = (s8) (temp_a1 + 1);
         arg0->unk_002 = 1;
         arg0->unk_021 = (s8) ge_no;
-        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x10);
+        arg0->disp_flags = (s32) (arg0->disp_flags | 0x10);
         M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
         arg0->unk_04C = 0.0f;
         M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
@@ -1328,7 +1328,7 @@ void ge_model_014(PLW *arg0) {
         if ((edit_dead_check((s32) arg0) == 0) && (ge_sys1_buff[mc_id][arg0->unk_022] == 0)) {
             arg0->unk_004 = (s8) (arg0->unk_004 + 1);
             arg0->timer = 0xA;
-            M2C_FIELD(arg0, f32 *, 0x58) = (f32) (1.0f / (f32) arg0->timer);
+            arg0->unk_058 = (f32) (1.0f / (f32) arg0->timer);
             break;
         }
         break;
@@ -1339,7 +1339,7 @@ void ge_model_014(PLW *arg0) {
                 arg0->unk_004 = (s8) (arg0->unk_004 + 1);
                 break;
             }
-            arg0->unk_04C = (f32) (arg0->unk_04C + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_04C = (f32) (arg0->unk_04C + arg0->unk_058);
             break;
         }
         break;
@@ -1347,7 +1347,7 @@ void ge_model_014(PLW *arg0) {
         if ((edit_dead_check((s32) arg0) == 0) && (ge_sys1_buff[mc_id][arg0->unk_022] != 0)) {
             arg0->unk_004 = (s8) (arg0->unk_004 + 1);
             arg0->timer = 0xA;
-            M2C_FIELD(arg0, f32 *, 0x58) = (f32) (-1.0f / (f32) arg0->timer);
+            arg0->unk_058 = (f32) (-1.0f / (f32) arg0->timer);
             break;
         }
         break;
@@ -1358,7 +1358,7 @@ void ge_model_014(PLW *arg0) {
                 arg0->unk_004 = 1;
                 break;
             }
-            arg0->unk_04C = (f32) (arg0->unk_04C + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_04C = (f32) (arg0->unk_04C + arg0->unk_058);
             break;
         }
         break;
@@ -1532,28 +1532,28 @@ void ge_model_019(PLW *arg0) {
     switch (temp_a1) {
     case 0:
         arg0->unk_004 = temp_a1 + 1;
-        M2C_FIELD(arg0, s8 *, 7) = 1;
+        arg0->step = 1;
         arg0->unk_002 = 1;
-        M2C_FIELD(arg0, s32 *, 0x28) |= 0x20;
-        M2C_FIELD(arg0, f32 *, 0x54) = arg0->unk_030;
+        arg0->disp_flags |= 0x20;
+        arg0->unk_054 = arg0->unk_030;
     case 1:
         if (edit_dead_check((s32)arg0) == 0) {
             if (ge_no >= (temp_a0 = ((s8 *)&ge_018_ge)[(u8)arg0->unk_08F])) {
                 alpha = arg0->alpha;
                 *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
                 arg0->alpha = alpha;
-                if (M2C_FIELD(arg0, s32 *, 0x90) == 0x12) {
-                    if (ge_no == temp_a0 + 1) M2C_FIELD(arg0, s8 *, 7) = 0;
-                    else M2C_FIELD(arg0, s8 *, 7) = 1;
-                } else if (ge_no == temp_a0 + 2) M2C_FIELD(arg0, s8 *, 7) = 0;
-                else M2C_FIELD(arg0, s8 *, 7) = 1;
+                if (arg0->vel_x == 0x12) {
+                    if (ge_no == temp_a0 + 1) arg0->step = 0;
+                    else arg0->step = 1;
+                } else if (ge_no == temp_a0 + 2) arg0->step = 0;
+                else arg0->step = 1;
             } else {
                 alpha = arg0->alpha;
                 *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
                 arg0->alpha = alpha;
-                M2C_FIELD(arg0, s8 *, 7) = 1;
+                arg0->step = 1;
             }
-            arrow_flash_move2(arg0, (s8)(M2C_FIELD(arg0, s32 *, 0x90) - 0x12));
+            arrow_flash_move2(arg0, (s8)(arg0->vel_x - 0x12));
         }
         break;
     case 0x63:

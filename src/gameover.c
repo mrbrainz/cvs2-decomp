@@ -324,8 +324,8 @@ static void sand_storm(PLW *wk) {
         wk->unk_02C = &model_work[0x40];
         break;
     case 1:
-        M2C_FIELD(wk, f32 *, 0x100) = M2C_FIELD(wk, f32 *, 0x54) * (16.0f * flSin(3.1415927f * wk->timer2 / 180.0f));
-        M2C_FIELD(wk, f32 *, 0x104) = M2C_FIELD(wk, f32 *, 0x58) * (16.0f * flCos(3.1415927f * wk->timer2 / 180.0f));
+        M2C_FIELD(wk, f32 *, 0x100) = wk->unk_054 * (16.0f * flSin(3.1415927f * wk->timer2 / 180.0f));
+        M2C_FIELD(wk, f32 *, 0x104) = wk->unk_058 * (16.0f * flCos(3.1415927f * wk->timer2 / 180.0f));
         wk->timer2 += 0x200;
         break;
     }

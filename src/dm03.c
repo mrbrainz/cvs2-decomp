@@ -1011,7 +1011,7 @@ void dm03_id10_init(PLW *wk) {
         wk->scale_y_bits = 0;
         wk->scale_x_bits = 0;
         temp_v1 = wk->timer;
-        M2C_FIELD(wk, f32 *, 0x54) = 1.0f / (f32)(temp_v1 / 2);
+        wk->unk_054 = 1.0f / (f32)(temp_v1 / 2);
     }
     dm03_id10_move(wk);
 }

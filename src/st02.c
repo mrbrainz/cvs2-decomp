@@ -216,8 +216,8 @@ void st02_05_move(PLW *wk) {
 
     temp_v1 = wk->owner;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
-    wk->unk_030 = (f32) (M2C_FIELD(wk, f32 *, 0x54) * temp_v1->unk_048);
-    wk->unk_034 = (f32) (M2C_FIELD(wk, f32 *, 0x58) * temp_v1->unk_04C);
+    wk->unk_030 = (f32) (wk->unk_054 * temp_v1->unk_048);
+    wk->unk_034 = (f32) (wk->unk_058 * temp_v1->unk_04C);
     wk->unk_038 = (f32) (M2C_FIELD(wk, f32 *, 0x5C) * temp_v1->unk_050);
     temp_v1_2 = wk->timer + 1;
     wk->timer = temp_v1_2;

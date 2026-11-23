@@ -966,7 +966,7 @@ void exbs_set_move0c(PLW *wk) {
         wk->unk_048 = 1.0f;
         M2C_FIELD(wk, s32 *, 0x80) = 0x42B40000;
         M2C_FIELD(wk, s32 *, 0x38) = 0xC21C0000;
-        M2C_FIELD(wk, f32 *, 0x58) = 15.0f / (f32) wk->timer;
+        wk->unk_058 = 15.0f / (f32) wk->timer;
     case 1:
         wk->timer = wk->timer - 1;
         if (wk->timer < 0) {
@@ -974,10 +974,10 @@ void exbs_set_move0c(PLW *wk) {
             wk->timer = 0x1E;
             wk->disp_flags = wk->disp_flags | 0x20;
             wk->alpha = 1.0f;
-            M2C_FIELD(wk, f32 *, 0x58) = 1.0f / (f32) wk->timer;
+            wk->unk_058 = 1.0f / (f32) wk->timer;
             M2C_FIELD(Sys, s16 *, 0xA) = 0;
         } else {
-            temp_f0 = wk->unk_048 + M2C_FIELD(wk, f32 *, 0x58);
+            temp_f0 = wk->unk_048 + wk->unk_058;
             wk->unk_048 = temp_f0;
             wk->unk_050 = temp_f0;
             wk->unk_04C = temp_f0;
@@ -990,7 +990,7 @@ void exbs_set_move0c(PLW *wk) {
             wk->unk_002 = 0;
         } else {
             temp_f0 = wk->alpha;
-            wk->alpha = temp_f0 - M2C_FIELD(wk, f32 *, 0x58);
+            wk->alpha = temp_f0 - wk->unk_058;
         }
         break;
     case 3:
@@ -1097,9 +1097,9 @@ void exbs_set_move0f(PLW *wk) {
         wk->unk_004 = temp_a1 + 1;
         wk->unk_002 = 1;
         wk->disp_flags = wk->disp_flags | 0x400;
-        M2C_FIELD(wk, f32 *, 0x6C) = 0.0f;
-        M2C_FIELD(wk, f32 *, 0x68) = 0.0f;
-        M2C_FIELD(wk, f32 *, 0x64) = 0.0f;
+        wk->scale_z = 0.0f;
+        wk->scale_y = 0.0f;
+        wk->scale_x = 0.0f;
         wk->timer = 0x3C;
     case 0x1:
         if (comn_dead_ck(wk) == 0) {
@@ -1107,7 +1107,7 @@ void exbs_set_move0f(PLW *wk) {
             if (wk->timer < 0) {
                 wk->unk_004 = wk->unk_004 + 1;
                 wk->timer = 0x3C;
-                M2C_FIELD(wk, f32 *, 0x54) = 1.0f / (f32) wk->timer;
+                wk->unk_054 = 1.0f / (f32) wk->timer;
                 CpSnd_sl_vo_Req(7, 8, 0);
             }
         }
@@ -1117,14 +1117,14 @@ void exbs_set_move0f(PLW *wk) {
             wk->timer = wk->timer - 1;
             if (wk->timer <= 0) {
                 wk->unk_004 = wk->unk_004 + 1;
-                M2C_FIELD(wk, f32 *, 0x6C) = 1.0f;
-                M2C_FIELD(wk, f32 *, 0x68) = 1.0f;
-                M2C_FIELD(wk, f32 *, 0x64) = 1.0f;
+                wk->scale_z = 1.0f;
+                wk->scale_y = 1.0f;
+                wk->scale_x = 1.0f;
             } else {
-                temp_f0 = M2C_FIELD(wk, f32 *, 0x64) + M2C_FIELD(wk, f32 *, 0x54);
-                M2C_FIELD(wk, f32 *, 0x64) = temp_f0;
-                M2C_FIELD(wk, f32 *, 0x6C) = temp_f0;
-                M2C_FIELD(wk, f32 *, 0x68) = temp_f0;
+                temp_f0 = wk->scale_x + wk->unk_054;
+                wk->scale_x = temp_f0;
+                wk->scale_z = temp_f0;
+                wk->scale_y = temp_f0;
             }
         }
         break;
