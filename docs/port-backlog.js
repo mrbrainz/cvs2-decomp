@@ -399,7 +399,7 @@
     "order": 54,
     "phase": "Q5",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P73",
      "P66"
@@ -414,6 +414,7 @@
     "title": "Game-driven title music and menu sound",
     "description": "Connect reached sd*N and ADXT_* game calls to the host audio path and local disc assets during the native title/menu sequence. Preserve game-requested start, stop, volume and timing behavior; report unsupported audio calls.",
     "done_when": "A native title-to-menu run plays title BGM and one menu effect from game calls, produces a non-silent captured PCM trace with stable sample count and event timing on two runs, and reports no reached silent audio stubs.",
+    "note": "2026-11-23 (Codex): ce6c45e4 adds a real host mixer path to the P66 title/menu runner. Two runs each render 90,400 stereo frames (361,600 raw PCM bytes), 178,466 nonzero samples and FNV64 d2c21ce6f8ca864f; menu stream 29 starts at audio frame 101, first menu SE at 102, with six SE voices. Missing AFS now fails visibly at stream start; sndtest, setest, title tests and make test pass. P67 remains open: the P64 entry point does not request title BGM before the menu, and its fixture omits sound option bytes (runner currently enables them). Recover earlier game-driven title audio and option state, then verify title BGM before closing.",
     "origin": "User 2026-11-20: add desktop-port work after P64"
    },
    {
