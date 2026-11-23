@@ -63,7 +63,8 @@ fn short(v: &Value) -> String {
     if s.len() > 160 { format!("{}…", &s[..160]) } else { s }
 }
 
-fn compare_routes(root: &Path, g: &Value, skip: &[&str]) {
+/// Route-by-route differences (empty = parity).
+fn route_failures(root: &Path, g: &Value, skip: &[&str]) -> Vec<String> {
     let now = chrono::DateTime::parse_from_rfc3339(g["now"].as_str().unwrap()).unwrap().with_timezone(&chrono::Utc);
     let mode = Mode::Cvs2(root.to_path_buf());
     let mut failures = vec![];
@@ -90,7 +91,27 @@ fn compare_routes(root: &Path, g: &Value, skip: &[&str]) {
             failures.push(format!("{route}\n    {}", d.join("\n    ")));
         }
     }
+    failures
+}
+
+fn compare_routes(root: &Path, g: &Value, skip: &[&str]) {
+    let failures = route_failures(root, g, skip);
     assert!(failures.is_empty(), "{} route(s) differ:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// What the live payloads are derived from and other sessions change mid-run: HEAD, the working tree and the
+/// matching store. Equal stamps before and after a comparison mean both sides read the same checkout.
+fn tree_stamp(root: &Path) -> String {
+    let git = |args: &[&str]| {
+        Command::new("git").args(args).current_dir(root).stdin(std::process::Stdio::null()).output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+    };
+    let mut stamp = git(&["rev-parse", "HEAD"]) + &git(&["status", "--porcelain"]);
+    for f in ["matching.db", "matching.db-wal"] {
+        let m = std::fs::metadata(root.join("try/matching").join(f)).ok();
+        stamp += &format!("{f} {:?} {:?}\n", m.as_ref().and_then(|m| m.modified().ok()), m.map(|m| m.len()));
+    }
+    stamp
 }
 
 fn strip(v: &mut Value, key: &str) {
@@ -121,8 +142,36 @@ fn live_checkout_parity() {
         eprintln!("skipped: live checkout needs try/matching/matching.db and build/SLUS_202.46.elf");
         return;
     }
-    let g = golden(&["live", root.to_str().unwrap()]);
-    compare_routes(&root, &g, &[]);
+    // Other sessions commit, edit src/ and write matching.db every minute or so, and the whole Python pass takes
+    // minutes. Compare per route (Python then Rust, seconds apart); a difference only counts when the checkout held
+    // still across that route's pair. A route whose tree moved is retried; one that never holds still is skipped.
+    let list = golden(&["live-routes", root.to_str().unwrap()]);
+    let now = list["now"].as_str().unwrap().to_string();
+    let (mut failures, mut skipped) = (vec![], vec![]);
+    for route in list["routes"].as_array().unwrap().iter().filter_map(Value::as_str) {
+        let mut settled = false;
+        for _ in 0..3 {
+            let before = tree_stamp(&root);
+            let g = golden(&["live-route", root.to_str().unwrap(), &now, route]);
+            let d = route_failures(&root, &g, &[]);
+            if d.is_empty() {
+                settled = true;
+                break;
+            }
+            if tree_stamp(&root) == before {
+                failures.extend(d);
+                settled = true;
+                break;
+            }
+        }
+        if !settled {
+            skipped.push(route.to_string());
+        }
+    }
+    if !skipped.is_empty() {
+        eprintln!("live checkout kept changing during {} route(s), not compared: {}", skipped.len(), skipped.join(", "));
+    }
+    assert!(failures.is_empty(), "{} route(s) differ:\n{}", failures.len(), failures.join("\n"));
 }
 
 #[test]
