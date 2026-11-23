@@ -492,7 +492,50 @@ void pl24_sit_k01(PLW *wk) {
     pl_atck_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_jatck_set);
+void pl24_jatck_set(PLW *wk);
+void pl24_jatck_set(PLW *wk) {
+    wk->step = 3;
+    if (wk->unk_022 == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
+            switch (wk->unk_142) {
+            case 0: pl_atck_nml(wk, 0x12); break;
+            case 1:
+                if (wk->lever_act & 2) {
+                    pl_atck_nml(wk, 0x1E);
+                    break;
+                }
+                pl_atck_nml(wk, 0x13);
+                break;
+            case 2: pl_atck_nml(wk, 0x14); break;
+            }
+        } else {
+            switch (wk->unk_142) {
+            case 0: pl_atck_nml(wk, 0x15); break;
+            case 1: pl_atck_nml(wk, 0x16); break;
+            case 2: pl_atck_nml(wk, 0x17); break;
+            }
+        }
+    } else if ((u8) wk->unk_1F9 == 0) {
+        switch (wk->unk_142) {
+        case 0: pl_atck_nml(wk, 0x18); break;
+        case 1:
+            if (wk->lever_act & 2) {
+                wk->vel_x = wk->vel_x / 2;
+                pl_atck_nml(wk, 0x1E);
+                break;
+            }
+            pl_atck_nml(wk, 0x19);
+            break;
+        case 2: pl_atck_nml(wk, 0x1A); break;
+        }
+    } else {
+        switch (wk->unk_142) {
+        case 0: pl_atck_nml(wk, 0x1B); break;
+        case 1: pl_atck_nml(wk, 0x1C); break;
+        case 2: pl_atck_nml(wk, 0x1D); break;
+        }
+    }
+}
 
 static s32 cmd_delta2_ck(s32 arg0);
 static s32 cmd_delta_ck(PLW *wk);
