@@ -335,7 +335,60 @@ void search_move_50(void) {
     Move_SaveDataEdit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move_60);
+void search_move_60(void);
+void search_move_60(void) {
+    switch (routine_2) {
+    case 0:
+        if (Task_bar_ck(routine_2) != 0) {
+            break;
+        }
+        if (tk_sw_OK_ck() != 0) {
+            if (id_ok != 0) {
+                routine_2 += 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                tk_disp_dialog(dialog_no = 0x5C);
+                timer_0 = 0x14;
+                signal = 1;
+                Koso_message_request();
+                return;
+            }
+        } else {
+            if (tk_sw_CANCEL_ck() != 0) {
+                routine_1 = 3;
+                Sound_Heart_SYSTEM(0, 0x93);
+                return;
+            }
+            routine_1 = Check_InputLever_0032DF60(0);
+            return;
+        }
+        break;
+    case 1:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            signal = 0;
+            return;
+        }
+        break;
+    case 2:
+        if (rival_answer_wait(0) != 0) {
+            routine_2 = 3;
+            timer_0 = 0x10;
+            tk_erase_dialog(dialog_no);
+            return;
+        }
+        break;
+    case 3:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            nwSetEff_FreeDialog(0x14, anser_string);
+        }
+        break;
+    case 4:
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", search_move_70);
 
