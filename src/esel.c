@@ -592,7 +592,7 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov06_01);
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov07);
 
 static void esel_com_blink00_mov();
-M2C_UNK esel_com_blink00_ini(void *, s32, s32, s32);
+static void esel_com_blink00_ini(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void esel_work_mov08(PLW *arg0);
 void esel_work_mov08(PLW *arg0) {
     s8 idx;
@@ -839,7 +839,19 @@ static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_cur_blink_mov);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_ini);
+static void esel_com_blink00_ini(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[arg1];
+    if (esel_fad_tbl[arg1].x < 1.0f || esel_fad_tbl[arg2].x < 1.0f) {
+        *(u32 *)((u8 *)arg0 + 0x28) |= 0x20;
+        *(f32 *)((u8 *)arg0 + 0x5C) = (esel_fad_tbl[arg1].x - esel_fad_tbl[arg2].x) / (f32)-arg3;
+    }
+    *(u32 *)((u8 *)arg0 + 0x28) |= 0x400;
+    *(f32 *)((u8 *)arg0 + 0x70) = (esel_fad_tbl[arg1].y - esel_fad_tbl[arg2].y) / (f32)-arg3;
+    *(f32 *)((u8 *)arg0 + 0x74) = (esel_fad_tbl[arg1].z - esel_fad_tbl[arg2].z) / (f32)-arg3;
+    *(f32 *)((u8 *)arg0 + 0x78) = (esel_fad_tbl[arg1].w - esel_fad_tbl[arg2].w) / (f32)-arg3;
+    *(s8 *)((u8 *)arg0 + 0x8F) = arg3;
+    *(s16 *)((u8 *)arg0 + 0x1C) = arg3 & 0xFF;
+}
 
 static void esel_com_blink00_mov(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
