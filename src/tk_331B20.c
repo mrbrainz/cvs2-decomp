@@ -1,6 +1,9 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void tk_eff_mv_00331D70(void *arg0);
+static void tk_eff_mv1_00331ED0(void *arg0);
+static void tk_eff_mv3_00331FA0(PLW *arg0);
 
 INCLUDE_ASM("asm/nonmatchings/tk_331B20", nwSetMenu_Infomation);
 
@@ -12,7 +15,6 @@ extern f32 news_pos__88[2];
 extern u8 news_suu;
 extern u8 news_tag_buffer[];
 extern u8 news_text_buffer[];
-static void tk_eff_mv_00331D70(void *arg0);
 static void tk_eff_mv_00331D70(void *arg0) {
     u8 *temp_s0;
     s32 var_s1;
@@ -38,7 +40,6 @@ static void tk_eff_mv_00331D70(void *arg0) {
     nwDispStr_Html(news_pos__88[0], news_pos__88[1], 1245.0f, news_text_buffer + temp_s0[8] * 0x300);
 }
 
-static void tk_eff_mv1_00331ED0(void *arg0);
 static void tk_eff_mv1_00331ED0(void *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x30]; s32 v; } *fa_arg0_30;
@@ -103,7 +104,6 @@ extern f32 eff09_cursor_pos[];
 void netInit_Cursor(PLW *);
 void tk_bright_sub(PLW *);
 void tk_kettei_sub(PLW *);
-static void tk_eff_mv3_00331FA0(PLW *arg0);
 static void tk_eff_mv3_00331FA0(PLW *arg0) {
     u8 *temp_s1;
 
