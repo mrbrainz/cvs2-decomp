@@ -28,7 +28,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 **Rule: every to-do lives in a backlog file (shown on docs/backlogs.html), nowhere else** — not in guides, area docs, NOTES, HISTORY "Next:" lines or code comments. Docs record what exists and what was tested; open work is a ticket. If it is unclear which backlog a to-do belongs in, ask the user. New to-dos go into the right file as an item using the shared schema in docs/backlog-workflow.md (id, order, phase, size, status, depends, row, read, title, description, done_when), not into Next or HISTORY "Next:" lines alone.
 
 ## Token budget (limits are shared by all sessions)
-- Check usage at start and per milestone. Context or weekly ≥70%: commit + handoff, continue; ≥85%: finish step, hand off, stop. 5-hour ≥85%: commit + handoff; ≥95%: stop. No new sub-task past a stop mark.
+- Check usage at start and per milestone (Max plan, user 2026-11-23). Context, weekly or 5-hour ≥90%: commit + handoff, continue; ≥97%: finish step, hand off, stop. No new sub-task past a stop mark.
 - Never print bulk output (`| tail -20`, `grep -c`, `ninja 2>&1 | tail -5`); read with offset/limit; don't re-read edited files.
 - Long sweeps: background, log to try/sNN_*.log, read summaries. Fan-out: read-only or tools/matching.py candidates, cheaper model, short brief.
 
@@ -39,7 +39,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | claude-opus-5-5/usage-rules 2026-11-23 | claimed |
+| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, docs/workbench-*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/, Matching Dashboard.command, .github/workflows/dashboard-tauri.yml | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | claude-opus-5-5/D10 2026-11-23 | claimed |
