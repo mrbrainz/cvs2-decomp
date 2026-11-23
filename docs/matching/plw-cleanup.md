@@ -37,4 +37,16 @@ Class A swaps on bases declared `PLW *`, using only non-overlay, non-array PLW.t
 - 127 TUs rewritten, 762 occurrences removed (11,754 → 10,992). Full `ninja`: byte-identical. Game INCLUDE_ASM 972 → 972.
 - Not byte-safe, so left as M2C_FIELD: **dm06, ge, pls1e, pls22**. In ge_model_020 the swap changes the order of two float constant loads (`lui 0x43EB/0x43A8` into $f12/$f13), so a named member is not always a no-op for MWCC.
 - cs_151DB0 was skipped (D14 was editing it).
+- ge was fixed in pass 2 (below).
 - Pitfall: MWCC emits one `.text` section per function, so `objcopy -j .text` compares only one of them. Compare `objdump -d/-s/-r` (or the linked ELF) instead.
+
+## Pass 2: float types (commits 13d8b1bc, 673efe64)
+
+Class C showed five PLW.txt fields typed `s32` that code reads and writes as `f32`: unk_054 (56 f32 accesses), unk_058 (62), and scale_x/y/z (17/16/16). Their existing named uses were all integer stores of float bit patterns, e.g. `scale_x = 0x3F800000` (1.0f), which compile to a plain `sw`. A plain retype would turn those into int-to-float conversions.
+
+- PLW.txt now makes each field `f32` with a same-offset `s32 <name>_bits` overlay, and plw.h is regenerated. The 440 integer uses in 65 TUs were renamed to `*_bits`, keeping their type. Full ninja: byte-identical.
+- Then the same-type swaps were rerun across all TUs except cs_151DB0, with the objdump check per TU. 18 TUs kept, M2C_FIELD 10,992 → 10,826 (−166), full ninja byte-identical, game INCLUDE_ASM 972 → 972.
+- ge now passes in full. Its pass-1 failure came from mixing named members with raw `f32` M2C_FIELD stores at 0x54/0x58 in ge_model_020: once all of them are named, MWCC keeps the original constant-load order. Rewriting a function partly can break where rewriting it fully does not.
+- dm06, pls1e and pls22 still change codegen and stay as M2C_FIELD.
+- Not changed: 0x30-0x50 and 0x60-0x78 are already `f32` in PLW.txt. Their remaining `s32` M2C_FIELD uses (~80) are raw-bit stores. They would need `_bits` overlays the same way.
+
