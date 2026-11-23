@@ -320,6 +320,7 @@ void dm09_fight_set(PLW *wk) {
     }
 }
 
+typedef struct { f32 x, y, z; } V3x;
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", fight_common_set);
 
 void dm09_result_set();
@@ -346,7 +347,6 @@ void dm09_result_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", judgement_etc_set_sub);
 
-typedef struct { f32 x, y, z; } V3x;
 extern u8 model_work[];
 extern u8 dm09_ko_cube_tbl00[];
 static void dm09_ko_cube_set(PLW *wk) {
