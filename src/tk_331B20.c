@@ -4,7 +4,39 @@
 
 INCLUDE_ASM("asm/nonmatchings/tk_331B20", nwSetMenu_Infomation);
 
-INCLUDE_ASM("asm/nonmatchings/tk_331B20", tk_eff_mv_00331D70);
+void nfSetScale(f32, f32);
+void nwDispStr_Html(f32, f32, f32, void *);
+void nfDisp(f32, f32, f32, void *);
+extern f32 info_pos[];
+extern f32 news_pos__88[2];
+extern u8 news_suu;
+extern u8 news_tag_buffer[];
+extern u8 news_text_buffer[];
+static void tk_eff_mv_00331D70(void *arg0);
+static void tk_eff_mv_00331D70(void *arg0) {
+    u8 *temp_s0;
+    s32 var_s1;
+    u8 *var_s2;
+    f32 *var_s3;
+    double w;
+    double p;
+    u8 len;
+
+    temp_s0 = *(u8 **)((u8 *)arg0 + 0x14);
+    nfSetColor(0);
+    nfSetScale(0.7f, 0.7f);
+    var_s2 = news_tag_buffer;
+    var_s3 = info_pos;
+    for (var_s1 = 0; var_s1 < (s32) news_suu; var_s1++) {
+        len = strlen(var_s2);
+        p = *var_s3;
+        w = 8.39999999999999858 * (double)len;
+        nfDisp((f32)(p - w / 2.0), 65.0f, 1245.0f, var_s2);
+        var_s2 += 0x40;
+        var_s3 += 1;
+    }
+    nwDispStr_Html(news_pos__88[0], news_pos__88[1], 1245.0f, news_text_buffer + temp_s0[8] * 0x300);
+}
 
 static void tk_eff_mv1_00331ED0(void *arg0);
 static void tk_eff_mv1_00331ED0(void *arg0) {
