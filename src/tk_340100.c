@@ -42,7 +42,71 @@ s64 PppCleanup(void) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", nwSetChar_RulesAndRegulation);
+static void tk_eff_waku(TkWaku *arg0);
+static void tk_eff0_mv_003410A0(PLW *arg0);
+static void tk_eff1_mv(PLW *arg0);
+static void tk_eff2_mv();
+static void tk_eff3_mv(void *arg0);
+extern s8 reguration_read_num;
+extern s32 tk_eff_cursor1_mv_003412B0[];
+extern s32 tk_eff_mv_00340DD0[];
+void *tk_eff_set(s32, s16, void *);
+void nwSetChar_RulesAndRegulation(void *arg0);
+void nwSetChar_RulesAndRegulation(void *arg0) {
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+    void *temp_v0_4;
+    void *temp_v0_5;
+    void *temp_v0_6;
+    void *temp_v0_7;
+    void *temp_v0_8;
+
+    tk_bg_set();
+    if (M2C_FIELD(arg0, u8 *, 6) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xD) = 0;
+        M2C_FIELD(arg0, s8 *, 0xE) = 0;
+        temp_v0 = (void *) (tk_eff_set(6, 2, tk_eff0_mv_003410A0));
+        M2C_FIELD(temp_v0, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, s8 *, 2) = 1;
+        temp_v0_2 = (void *) (tk_eff_set(6, 2, tk_eff1_mv));
+        M2C_FIELD(temp_v0_2, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0_2, s8 *, 2) = 0;
+    } else {
+        M2C_FIELD(arg0, s8 *, 3) = 2;
+        M2C_FIELD(arg0, s8 *, 4) = 0;
+        M2C_FIELD(arg0, s8 *, 0xD) = 0;
+        M2C_FIELD(arg0, s8 *, 0xE) = 2;
+        temp_v0_3 = (void *) (tk_eff_set(6, 5, (s32 *) tk_eff2_mv));
+        M2C_FIELD(temp_v0_3, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0_3, s8 *, 2) = 1;
+        temp_v0_4 = (void *) (tk_eff_set(6, 0x22, (s32 *) tk_eff2_mv));
+        M2C_FIELD(temp_v0_4, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0_4, s8 *, 2) = 1;
+    }
+    temp_v0_5 = (void *) (tk_eff_set(6, 4, tk_eff_waku));
+    M2C_FIELD(temp_v0_5, void **, 0x14) = arg0;
+    M2C_FIELD(temp_v0_5, s8 *, 0x20) = 0;
+    M2C_FIELD(temp_v0_5, s8 *, 2) = 1;
+    temp_v0_6 = (void *) (tk_eff_set(6, 2, tk_eff_mv_00340DD0));
+    M2C_FIELD(temp_v0_6, void **, 0x14) = arg0;
+    M2C_FIELD(temp_v0_6, s8 *, 0x20) = 0;
+    M2C_FIELD(temp_v0_6, s8 *, 2) = 0;
+    temp_v0_7 = (void *) (tk_eff_set(6, 0x27, tk_eff3_mv));
+    M2C_FIELD(temp_v0_7, void **, 0x14) = arg0;
+    M2C_FIELD(temp_v0_7, s8 *, 0x20) = 0;
+    M2C_FIELD(temp_v0_7, s8 *, 2) = 0;
+    if ((u8) reguration_read_num != 0) {
+        temp_v0_8 = (void *) (tk_eff_set(6, 0x21, tk_eff0_mv_003410A0));
+        M2C_FIELD(temp_v0_8, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0_8, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0_8, s8 *, 0x20) = 1;
+    }
+    M2C_FIELD(tk_eff_set(6, 1, tk_eff_cursor1_mv_003412B0), void **, 0x14) = arg0;
+    net_time_disp();
+}
 
 typedef struct { s16 f0; u8 f2; u8 f3; } EntryWk;
 extern u8 COM_R_No_0;
@@ -165,7 +229,6 @@ block_13:
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_mv_00340DD0);
 
-static void tk_eff_waku(TkWaku *arg0);
 static void tk_eff_waku(TkWaku *arg0) {
     TkWakuSub *temp_a2 = arg0->unk_14;
     switch (arg0->unk_04) {
@@ -191,7 +254,6 @@ static void tk_eff_waku(TkWaku *arg0) {
 
 extern s8 reguration_read_num;
 extern s16 kiyaku_tbl[];
-static void tk_eff0_mv_003410A0(PLW *arg0);
 static void tk_eff0_mv_003410A0(PLW *arg0) {
     s8 temp_a1;
     u8 *temp_a2;
@@ -222,7 +284,6 @@ static void tk_eff0_mv_003410A0(PLW *arg0) {
 }
 
 extern s16 *sub_kiyaku_tbl[];
-static void tk_eff1_mv(PLW *arg0);
 static void tk_eff1_mv(PLW *arg0) {
     s8 temp_a1;
     u8 *temp_a2;
@@ -258,7 +319,6 @@ static void tk_eff1_mv(PLW *arg0) {
     }
 }
 
-static void tk_eff2_mv();
 static void tk_eff2_mv(void *arg0) {
     u8 temp_a1;
 
@@ -275,7 +335,6 @@ static void tk_eff2_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_cursor1_mv_003412B0);
 
-static void tk_eff3_mv(void *arg0);
 static void tk_eff3_mv(void *arg0) {
     u8 temp_v1;
     void *temp_a2;
