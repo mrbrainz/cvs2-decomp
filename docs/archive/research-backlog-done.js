@@ -180,5 +180,23 @@
   "description": "framedata.py export (2,804 moves) is derived statically and has only been compared with community wiki pages. Use tools/pcsx2_timeline.py in training (turbo off, dummy out of range so no hitstop) on a Ryu sample (far normals, crouch normals, a shoryuken) and compare startup, active and total with the export; classify each mismatch as a framedata.py model error or a measurement-convention difference.",
   "done_when": "Per-move table live vs export in docs/chardata.md with addresses for the measurement points; mismatches either fixed in framedata.py (with test) or ticketed.",
   "note": "2026-11-23 Done (traced PCSX2, turbo off): 13 Ryu moves (6 far normals, 6 crouch normals, L shoryuken) match the export on startup/active/total exactly, incl. far LK (a wiki miss). Crouch normals exit via pl_to_sit to crouching neutral (pl_mv002), not pl_to_normal. No framedata.py change needed. docs/chardata.md Live check (D12)."
+ },
+ {
+  "id": "D14",
+  "order": 13,
+  "phase": "T1",
+  "size": "L",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "src/cs_151DB0.c",
+   "docs/port-backlog.js P66",
+   "asm/data/cs_151DB0.data.s cs_menu_move_jp__432, menu_model_set00_tbl"
+  ],
+  "title": "Match the cs_151DB0 functions P66 needs to show the main menu and take one selection",
+  "description": "Split from D13 (2026-11-23). P66 sets Sys mode 3 (MainMenu) natively; matched cs_main_menu00-02 then call or hand off to asm. Reached on the first menu (queue best diff 2026-11-23): setup called from matched cs_main_menu01: mode_enable_sub 128 insns/199, menu_model_set00 212/342, mode_cover_set 208/257; every frame in state 3: cs_main_menu03 212/29 (claimed swarm-r230e-w5, submitted) and dc00_mes_disp (not in D13, 261); menu tasks via cs_menu_move -> cs_menu_move_jp__432[work+0x23]: menu_model_set00 and mode_cover_set assign states 0, 1 and 2..4, so cs_menu_000 44/40, cs_menu_001 180/154, cs_menu_004 76/73 (002/003 already C). Taking a selection in modes 0-2 also reaches menu_model_set01 168/200 and its task states 5/6 (cs_menu_005 213, cs_menu_006 29); a mode that goes straight to state 6 (cs_main_menu03 default case) avoids those, so pick the selection P66 scripts first and match only its path. Confirm each callee's reach on the native slice before matching (unmatched bodies have no fallback).",
+  "done_when": "Every cs_151DB0 function on P66's title -> first menu -> one selection path is matched (byte-identical ninja, game INCLUDE_ASM down), or the remaining blockers are listed with diffs on this ticket.",
+  "note": "2026-11-23 (Claude): Done. Matched all twelve cs_151DB0 functions on P66's title -> first menu -> mode 0-2 selection path: cs_main_menu03, cs_main_menu31, mode_enable_sub, mode_cover_set, menu_model_set00, menu_model_set01, dc00_mes_disp, cs_menu_000, cs_menu_001, cs_menu_004, cs_menu_005, cs_menu_006 (978 -> 965 game INCLUDE_ASM incl. one R219 match). Only cs_menu_007 (D13) is still asm in the TU."
  }
 ];
