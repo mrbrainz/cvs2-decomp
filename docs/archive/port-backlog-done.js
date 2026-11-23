@@ -1198,6 +1198,29 @@
   "origin": "User 2026-11-20: add desktop-port work after P64"
  },
  {
+  "id": "P67",
+  "order": 54,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P73",
+   "P66"
+  ],
+  "row": "Port / Audio",
+  "read": [
+   "port/README.md Limits",
+   "port/FLIB.md audio sections",
+   "port/shims/host_snd.c",
+   "port/tests/test_host_snd.c"
+  ],
+  "title": "Game-driven title and menu sound",
+  "description": "Connect reached sd*N and ADXT_* game calls to the host audio path and local disc assets during the native title/menu sequence. Preserve game-requested start, stop, volume and timing behavior; report unsupported audio calls.",
+  "done_when": "A native title-to-menu run plays title effects, then the first-menu BGM and an effect at game-requested frames; it produces non-silent captured PCM with stable sample count and event timing on two runs, and reports no reached silent audio stubs.",
+  "note": "2026-11-23 (Codex): acceptance wording corrected to the verified game path: demo_wait00 0x2D64B0 stops BGM at title entry; the earlier attract-demo path starts/pauses stream 12 at ad_demo_init_wait 0x367710 and resumes it at ad_demo_move00 0x3677B0; cs_main_menu02 0x152000 starts stream 29 only after the first menu wait. ce6c45e4 routes reached sound calls through the host mixer; 073450df imports the 0x80-byte sound option block from the flip-701 guest RAM (BGM/SE gates both 1); 9fac596a asserts separate title-effect, pre-BGM and post-BGM PCM regions, one BGM start and menu-effect timing. Two runs each render 90,400 stereo frames (361,600 PCM bytes), 178,466 nonzero samples (93,702 in the title period; 159,268 before BGM), identical FNV64 d2c21ce6f8ca864f; stream 29 starts at audio frame 101, first menu SE at 102, with six SE voices. Missing AFS or option RAM fails visibly; titleaudiotest, titlemenuselecttest, sndtest, setest and make test pass. No reached audio call uses a silent stub.",
+  "origin": "User 2026-11-20: add desktop-port work after P64"
+ },
+ {
   "id": "P69",
   "order": 56,
   "phase": "Q4",
