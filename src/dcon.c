@@ -243,7 +243,69 @@ void rules_and_regulation(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", mess_setting);
+void draw_dm23();
+extern u8 net_draw_skip;
+extern u8 NtsDISP_USER_MESS[];
+extern u8 NtsDISP_USER_MESS_G[];
+extern u8 keep_mess[];
+void mess_setting(void);
+void mess_setting(void) {
+    u8 st;
+    s32 var_s0;
+    u8 *var_s1;
+    u8 *var_s2;
+    u8 *var_s3;
+    s16 r;
+
+    st = dcon_tk_w.f4_u8;
+    switch (st) {
+    case 0:
+        dcon_tk_w.f4_u8 = st + 1;
+        Dcon_Work_Init(st);
+        memset((s32) network_work, 0, 0x34);
+        memset((s32) keep_mess, 0, 0x6C);
+        var_s1 = NtsDISP_USER_MESS_G;
+        var_s2 = NtsDISP_USER_MESS;
+        var_s3 = keep_mess;
+        var_s0 = 0;
+        do {
+            memcpy(var_s2, var_s1, 0x10);
+            memcpy(var_s3, var_s1, 0x10);
+            var_s0 += 1;
+            var_s1 += 0x12;
+            var_s2 += 0x12;
+            var_s3 += 0x12;
+        } while (var_s0 < 6);
+        /* fallthrough */
+    case 1:
+        r = nwSetMenu_BalloonMessage((s32 *) network_work);
+        switch (r) {
+        case 1:
+            dcon_tk_w.f4_u8 += 1;
+            break;
+        case -2:
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f4_u8 = 0;
+            break;
+        }
+        break;
+    case 2:
+        dcon_tk_w.f4_u8 = st + 1;
+        memory_card_move_init(st);
+        break;
+    case 3:
+        if (memory_card_move(1) != 0) {
+            Dcon_Work_Init();
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f4_u8 = 0;
+            net_char_load(0);
+            break;
+        }
+        net_draw_skip = 1;
+        GameTransSet((s32 *) draw_dm23);
+        break;
+    }
+}
 
 void network_data_load(void);
 void network_data_load(void) {
