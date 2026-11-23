@@ -112,7 +112,7 @@ integrator gating sets of matches.
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
-pet1e/mv05_01 24 → 4, sp_gauge_up 21 → 6 and block_nage_ck 24 → 6. Follow-up work is in the matching backlog, not
+pet1e/mv05_01 24 → 4, sp_gauge_up 21 → 6 and block_nage_ck 24 → 6. Follow-up work is in the research backlog, not
 here. Patterns that closed diffs: case-label order (`tk_eff_mv7`), an
 early-exit `if (a || b || c) return 0;` for branch layout (`auto_atck_set`), u8 temp masking (`pl1d_sp85`), comparison
 direction for c.le/c.lt and operand order.
