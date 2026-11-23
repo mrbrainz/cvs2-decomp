@@ -196,7 +196,53 @@ void st05_09_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_0A_move);
+void st05_0A_move(void *arg0);
+void st05_0A_move(void *arg0) {
+    s8 temp_a2;
+    s8 *p = (s8 *)arg0;
+    void *temp_a3;
+    f32 v;
+
+    temp_a2 = p[4];
+    temp_a3 = *(void **)((u8 *)arg0 + 0x18);
+    switch (temp_a2) {
+    case 0:
+        if (M2C_FIELD(temp_a3, f32 *, 0x30) <= M2C_FIELD(arg0, f32 *, 0x70)) {
+            p[4] = (s8) (temp_a2 + 1);
+            p[2] = 1;
+            M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (M2C_FIELD(temp_a3, s16 *, 0x1C) - 1);
+            v = M2C_FIELD(arg0, f32 *, 0x54);
+            M2C_FIELD(arg0, f32 *, 0x54) = (v - M2C_FIELD(arg0, f32 *, 0x30)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C);
+            v = M2C_FIELD(arg0, f32 *, 0x58);
+            M2C_FIELD(arg0, f32 *, 0x58) = (v - M2C_FIELD(arg0, f32 *, 0x34)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C);
+            v = M2C_FIELD(arg0, f32 *, 0x5C);
+            M2C_FIELD(arg0, f32 *, 0x5C) = (v - M2C_FIELD(arg0, f32 *, 0x38)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C);
+        }
+        break;
+    case 1:
+        M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (M2C_FIELD(arg0, s16 *, 0x1C) - 1);
+        if (M2C_FIELD(arg0, s16 *, 0x1C) < 0) {
+            p[4] = (s8) (p[4] + 1);
+            return;
+        }
+        v = M2C_FIELD(arg0, f32 *, 0x30);
+        M2C_FIELD(arg0, f32 *, 0x30) = v + M2C_FIELD(arg0, f32 *, 0x54);
+        v = M2C_FIELD(arg0, f32 *, 0x34);
+        M2C_FIELD(arg0, f32 *, 0x34) = v + M2C_FIELD(arg0, f32 *, 0x58);
+        v = M2C_FIELD(arg0, f32 *, 0x38);
+        M2C_FIELD(arg0, f32 *, 0x38) = v + M2C_FIELD(arg0, f32 *, 0x5C);
+        break;
+    case 2:
+        if (((s8 *)temp_a3)[4] >= 2) {
+            p[4] = (s8) (temp_a2 + 1);
+            p[2] = 0;
+        }
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0B_move);
 
