@@ -986,10 +986,14 @@ void GsRasterBackend::drawTriangle(const GSPrimitiveBatch &batch, Band band)
             uint8_t r, g, b, a;
             if (state.prim.iip)
             {
-                r = clampU8(static_cast<int>(v0.r * w0 + v1.r * w1 + v2.r * w2));
-                g = clampU8(static_cast<int>(v0.g * w0 + v1.g * w1 + v2.g * w2));
-                b = clampU8(static_cast<int>(v0.b * w0 + v1.b * w1 + v2.b * w2));
-                a = clampU8(static_cast<int>(v0.a * w0 + v1.a * w1 + v2.a * w2));
+                // Gouraud as v2 plus the two edge gradients: a constant colour stays exact under any FP round
+                // mode (draws arrive under FE_TOWARDZERO, where w0 + w1 + w2 falls short of 1 and 128 became 127).
+                auto gouraud = [&](uint8_t c0, uint8_t c1, uint8_t c2) -> uint8_t
+                { return clampU8(static_cast<int>(c2 + (c0 - c2) * w0 + (c1 - c2) * w1)); };
+                r = gouraud(v0.r, v1.r, v2.r);
+                g = gouraud(v0.g, v1.g, v2.g);
+                b = gouraud(v0.b, v1.b, v2.b);
+                a = gouraud(v0.a, v1.a, v2.a);
             }
             else
             {
@@ -1028,7 +1032,7 @@ void GsRasterBackend::drawTriangle(const GSPrimitiveBatch &batch, Band band)
                 a = c.a;
             }
 
-            const uint8_t fog = clampU8(static_cast<int>(v0.fog * w0 + v1.fog * w1 + v2.fog * w2));
+            const uint8_t fog = clampU8(static_cast<int>(v2.fog + (v0.fog - v2.fog) * w0 + (v1.fog - v2.fog) * w1));
             writePixel(state, x, y, static_cast<uint32_t>(z + 0.5), r, g, b, a, fog);
         }
     }

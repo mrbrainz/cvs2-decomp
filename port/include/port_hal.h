@@ -131,7 +131,7 @@ typedef struct PortHalState {
     uint8_t  perspective; /* 1: divide u, v by q per pixel */
     uint8_t  rules;       /* rounding rules: 0 = native front end (Gouraud colour rounded, texel = floor(uv * size)),
                            * 1 = GS (colour truncated, sprite texels snapped to 1/16 + 0.5 first), see host_draw.c */
-    uint8_t  fog;         /* 1: C = (F * C + (255 - F) * fog_rgb) / 255 after the texture function */
+    uint8_t  fog;         /* 1: C = (F * C >> 8) + ((255 - F) * fog_rgb >> 8) after the texture function (GS raster) */
     uint8_t  fog_r, fog_g, fog_b;
     uint32_t colour_mask; /* FRAME FBMSK as RGBA8 bits that are NOT written (0 = write all) */
     int16_t  sx0, sy0, sx1, sy1;  /* scissor in virtual pixels, inclusive */

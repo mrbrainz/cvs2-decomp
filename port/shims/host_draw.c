@@ -372,7 +372,7 @@ static float edge(float ax, float ay, float bx, float by, float px, float py) {
 /* Shared triangle: frame-pixel x/y, GS Z, q (STQ), normalised st, per-vertex RGBA (GS bytes, 0x80 = 1.0; Gouraud),
    optional texture (MODULATE). Used by flps0600 (flat colour) and the clay renderer (host_clay.c).
    port_draw_triangle_x adds the PRIM FGE fog (fog = the three XYZF2 F bytes, NULL = off): F interpolated, then
-   C' = (F * C + (255 - F) * FOGCOL) / 255 on RGB after the texture function (GS order: texture, fog, alpha test,
+   C' = (F * C >> 8) + ((255 - F) * FOGCOL >> 8) on RGB (gs_raster.cpp; F = 255 still drops C by one) after the texture function (GS order: texture, fog, alpha test,
    blend); FOGCOL = flFogColor 0x00RRGGBB (flPS2SendRenderState_FOGCOL 0x127BC0). ctx != NULL = a context-2 PRIM
    (CTXT) with its own ALPHA_2/TEST_2 instead of flSystemRenderOperation / port_gs_test. */
 /* Start value = the A+D triple (UNVERIFIED: the GS state before any context-2 chain is not traced). */
@@ -419,8 +419,7 @@ void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned c
                     in = 0;
             }
             if (!in) continue;
-            /* GS raster computes the third weight from the first two. This keeps a
-               constant vertex colour constant before integer truncation. */
+            /* GS raster computes the third weight from the first two. */
             w[2] = 1.0f - w[0] - w[1];
             q = u = t = z = 0;
             for (k = 0; k < 3; k++) {
@@ -430,15 +429,17 @@ void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned c
                 z += w[k] * v[k].z;
             }
             for (i = 0; i < 4; i++)
-                g[i] = (unsigned char)clamp255((int)(w[0] * v[0].c[i] + w[1] * v[1].c[i] + w[2] * v[2].c[i]));
+                /* v2 plus the edge gradients, as gs_raster.cpp: a constant vertex colour stays
+                   exact before the GS truncation (a three-term sum can give 127.99 for 128). */
+                g[i] = (unsigned char)clamp255((int)(v[2].c[i] + (v[0].c[i] - v[2].c[i]) * w[0] + (v[1].c[i] - v[2].c[i]) * w[1]));
             if (tex) {
                 if (q != 0) { u /= q; t /= q; }
                 sample(tex, u, t, c);
                 modulate(c, g);
             } else memcpy(c, g, 4);
             if (fog) {
-                int f = clamp255((int)(w[0] * fog[0] + w[1] * fog[1] + w[2] * fog[2] + 0.5f));
-                for (i = 0; i < 3; i++) c[i] = (unsigned char)((f * c[i] + (255 - f) * fc[i]) / 255);
+                int f = clamp255((int)(fog[2] + (fog[0] - fog[2]) * w[0] + (fog[1] - fog[2]) * w[1]));   /* gs_raster: truncated */
+                for (i = 0; i < 3; i++) c[i] = (unsigned char)(((f * c[i]) >> 8) + (((255 - f) * fc[i]) >> 8));
             }
             /* GS triangle Z interpolation writes uint32(z + 0.5) before TEST. */
             if (test_pass(tst, py * flWidth + px, c[3], floorf(z + 0.5f))) put(&fb[py * flWidth + px], c, al);
