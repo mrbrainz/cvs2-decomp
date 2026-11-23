@@ -49,7 +49,7 @@ static void tk_eff2_mv();
 static void tk_eff3_mv(void *arg0);
 extern s8 reguration_read_num;
 extern s32 tk_eff_cursor1_mv_003412B0[];
-extern s32 tk_eff_mv_00340DD0[];
+static void tk_eff_mv_00340DD0(void *arg0);
 void *tk_eff_set(s32, s16, void *);
 void nwSetChar_RulesAndRegulation(void *arg0);
 void nwSetChar_RulesAndRegulation(void *arg0) {
@@ -227,7 +227,54 @@ block_13:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_mv_00340DD0);
+extern u8 reguration_tag_buffer[];
+extern u8 reguration_text_buffer[];
+void nwDispStr_Html(f32, f32, f32, char *);
+void nfSetColor(s32);
+void nfSetScale(f32, f32);
+void nfDisp(f32, f32, f32, char *);
+extern u8 anon_277_003E2028[];
+extern u8 anon_278_003E2030[];
+extern f32 yajirusi_pos[];
+extern f32 kiyaku_pos[];
+static void tk_eff_mv_00340DD0(void *arg0) {
+    u8 *w;
+    s32 i;
+    u8 *p;
+    u8 t;
+
+    w = M2C_FIELD(arg0, u8 **, 0x14);
+    t = w[0xE];
+    if ((t == 2) || (t == 3)) {
+        if (w[0xD] == 0) {
+            p = reguration_tag_buffer;
+            for (i = 0; i < (s32)(u8)reguration_read_num; i++) {
+                nwDispStr_Html(kiyaku_pos[0], kiyaku_pos[1] + (f32)(i * 0x18), 1245.0f, (char *)p);
+                p += 0x80;
+            }
+        } else {
+            nwDispStr_Html(kiyaku_pos[0], kiyaku_pos[1], 1245.0f, (char *)(reguration_text_buffer + (w[8] * 0x300)));
+        }
+    }
+    nfSetColor(4);
+    nfSetScale(1.0f, 1.0f);
+    if (w[0xD] == 0) {
+        if (w[0xE] == 0) {
+            if ((s32)w[7] < 8) {
+                nfDisp(yajirusi_pos[0], yajirusi_pos[1], 1245.0f, (char *)anon_277_003E2028);
+                return;
+            }
+            nfDisp(yajirusi_pos[2], yajirusi_pos[3], 1245.0f, (char *)anon_278_003E2030);
+        }
+    } else if (w[0xE] == 1) {
+        if (w[9] != 0) {
+            nfDisp(yajirusi_pos[4], yajirusi_pos[5], 1245.0f, (char *)anon_278_003E2030);
+        }
+        if ((w[9] + 1) < (s32)w[8]) {
+            nfDisp(yajirusi_pos[6], yajirusi_pos[7], 1245.0f, (char *)anon_277_003E2028);
+        }
+    }
+}
 
 static void tk_eff_waku(TkWaku *arg0) {
     TkWakuSub *temp_a2 = arg0->unk_14;
