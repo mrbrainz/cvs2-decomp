@@ -103,6 +103,14 @@ def verify_target(target, draft_path, root=ROOT):
     if reasons:
         return dict(target=target, draft=str(draft_path), result='gate', diff=None, error='; '.join(reasons),
                     gate=reasons)
+    src = root / 'src' / (tu + '.c')
+    if src.is_file():  # R230: a sibling landed the same typedef first; stage the draft without the copy
+        text = Path(draft_path).read_text(errors='replace')
+        clean, stripped = draft_gate.strip_tu_duplicates(text, src.read_text(errors='replace'))
+        if stripped:
+            import match_db
+            store = root / 'try/matching'
+            draft_path = match_db.materialize(store, match_db.put_draft_text(store, clean))
     try:
         proc = subprocess.run([sys.executable, 'tools/tucmp.py', tu, fn, str(draft_path)],
                               cwd=root, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=400)
