@@ -23,11 +23,19 @@ jobs:
         include:
           - os: macos-latest
             cmake_generator: "Unix Makefiles"
+            shell: bash
           - os: ubuntu-22.04
             cmake_generator: "Unix Makefiles"
-          # No generator: CMake picks the newest installed Visual Studio (the runner image moved past VS 2022).
+            shell: bash
+          # The shims are GCC/POSIX C (dirent.h, sys/time.h, __attribute__): build with MSYS2 MinGW GCC, not MSVC.
+          # An MSVC build belongs to P63.
           - os: windows-latest
+            cmake_generator: "Ninja"
+            shell: "msys2 {0}"
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -48,11 +56,22 @@ jobs:
         run: |
           brew install sdl2
 
+      - name: Install dependencies (Windows, MSYS2 UCRT64)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
       - name: Configure CMake
         run: >
           cmake -B port/build
           -S port
-          ${{ matrix.cmake_generator && format('-G "{0}"', matrix.cmake_generator) || '' }}
+          -G "${{ matrix.cmake_generator }}"
           -DPORT_HEADLESS=1
 
       - name: Build
