@@ -246,7 +246,7 @@ static void pl_select_grv_sub(PLW *wk) {
     pl_sel_grv_sub_jmp__471[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
 
-s8 player_face_type_check(s8, s8, s8, SYS *);
+s8 player_face_type_check();
 void pl_sel_sub_grv_ck(PLW *wk);
 void pl_sel_sub_grv_ck(PLW *wk) {
     s8 temp_a2 = wk->unk_548;
