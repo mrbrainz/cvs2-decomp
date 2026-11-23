@@ -16,7 +16,33 @@ static void next_auto_load(s8 arg0) {
     Sys->unk_000[3] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load_window);
+M2C_UNK cpBeta(f32 *);
+static void auto_load_window(void);
+static void auto_load_window(void) {
+    union {
+        f32 f[12];
+        s32 i[12];
+    } u;
+
+    u.f[0] = 64.0f;
+    u.f[1] = 64.0f;
+    u.f[6] = 576.0f;
+    u.f[7] = 416.0f;
+    u.f[8] = 11.92f;
+    u.f[2] = 11.92f;
+    u.i[11] = 0xFF000000;
+    u.i[5] = 0xFF000000;
+    cpBeta(u.f);
+    u.f[0] = 62.0f;
+    u.f[1] = 62.0f;
+    u.f[6] = 578.0f;
+    u.f[7] = 418.0f;
+    u.f[8] = 11.93f;
+    u.f[2] = 11.93f;
+    u.i[11] = -1;
+    u.i[5] = -1;
+    cpBeta(u.f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load_disp);
 

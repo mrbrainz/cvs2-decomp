@@ -57,7 +57,47 @@ s32 LoadReqKill(void) {
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", LoadTask);
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", nfInit_Texture);
+typedef struct { s32 a; s32 b; s32 p; s32 c; s32 d[4]; } NfTex;
+extern s32 RAM_FREE_WORK_START;
+M2C_UNK AR_load_texture_once_memory(s32, M2C_UNK *);
+extern NfTex anon_310;
+void nfInit_Texture(s32 arg0);
+void nfInit_Texture(s32 arg0) {
+    NfTex sp30;
+    u16 *var_a3;
+    s32 var_s0;
+    s32 var_s1;
+    s32 var_t0;
+
+    var_t0 = 0;
+    sp30 = anon_310;
+    var_a3 = (u16 *)RAM_FREE_WORK_START;
+    sp30.p = (s32)var_a3;
+    do {
+        var_a3[0] = 0xFFFF;
+        var_t0 += 2;
+        var_a3[1] = 0xFFFF;
+        var_a3 += 2;
+    } while (var_t0 < 0x10000);
+    var_s1 = arg0 >> 6;
+    if (arg0 < 0) {
+        var_s1 = (s32) (arg0 + 0x3F) >> 6;
+    }
+    var_s0 = 0;
+    if (0 < var_s1) {
+        do {
+            AR_load_texture_once_memory(var_s0 + 0x930, (M2C_UNK *)&sp30);
+            var_s0 += 1;
+        } while (var_s0 < var_s1);
+    }
+    var_s0 = 0;
+    if (0 < var_s1) {
+        do {
+            AR_load_texture_once_memory(var_s0 + 0x935, (M2C_UNK *)&sp30);
+            var_s0 += 1;
+        } while (var_s0 < var_s1);
+    }
+}
 
 void nfReload_Init(void) {
 
