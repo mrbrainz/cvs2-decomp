@@ -22,7 +22,49 @@ void st04_move();
 void st02_move();
 void st00_move();
 
-INCLUDE_ASM("asm/nonmatchings/stg", stage_set_init);
+typedef struct { f32 x, y, z; } V3S;
+typedef struct {
+    s8 pad0[0x10]; void *fn; s8 pad1[8]; s16 s1c; s8 pad1b[2]; s8 b20, b21, b22, b23, b24; s8 pad2[3];
+    u32 flg; void *mdl; V3S a; s8 pad3[0x18]; V3S pos; s8 pad4[0x10]; V3S b; V3S c; s16 s88;
+} SW;
+extern u8 model_work[];
+extern s8 stage_set_cnt[];
+extern u8 *stage_set_tbl[];
+extern f32 *stage_pos_tbl[];
+extern f32 *stage_ang_tbl[];
+void stage_set_init(void);
+void stage_set_init(void) {
+    s32 i;
+    s32 n;
+    s8 *e;
+    SW *w;
+    s32 t = stage_type;
+    n = stage_set_cnt[t];
+    e = (s8 *)stage_set_tbl[t];
+    for (i = 0; i < n; i++, e += 8) {
+        {
+            w = (SW *)Pull_work(0, 7, 1);
+            if (w == 0) return;
+            w->fn = stage_wk_move;
+            w->b23 = e[0];
+            w->s88 = (u8)e[0];
+            w->mdl = model_work;
+            w->b20 = e[3];
+            w->b21 = i;
+            w->b22 = e[4];
+            w->b24 = e[5];
+            w->s1c = *(s16 *)(e + 6);
+            w->pos = *(V3S *)((u8 *)stage_pos_tbl[t] + e[1] * 12);
+            w->a = w->pos;
+            if (e[1] != 0) w->flg |= 1;
+            w->b = *(V3S *)((u8 *)stage_ang_tbl[t] + e[2] * 12);
+            w->c = w->b;
+            if (e[2] != 0) w->flg |= 0xE;
+        }
+    }
+    scroll_work.r_no_0 = 0; scroll_work.r_no_1 = 0; scroll_work.r_no_2 = 0; scroll_work.r_no_3 = 0;
+    scroll_work.unk_40 = 0; scroll_work.unk_42 = 0; scroll_work.unk_44 = 0; scroll_work.unk_48 = 0;
+}
 
 /* TU-local view of scroll_work (stores at 0x2D5410..); names UNVERIFIED.
  * Jump-table callees take &scroll_work in a0 (jalr at 0x2D5464). */
