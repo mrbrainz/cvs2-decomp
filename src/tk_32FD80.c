@@ -262,10 +262,13 @@ void nfSetScale(f32, f32);
 void nwDispStr_Html(f32, f32, void *, f32);
 void tk_string_mv_01(void *arg0);
 void tk_string_mv_01(void *arg0) {
+    f32 x = 48.0f;
+    f32 scale = 1.0f;
+
     M2C_FIELD(arg0, s8 *, 2) = 0;
     nwDispStr_Html(22.0f, 37.0f, TOURNAMENT_TITLE, 1245.0f);
-    nwDispStr_Html(48.0f, 103.0f, TOURNAMENT_GAME_RULE, 1245.0f);
-    nfSetScale(1.0f, 1.0f);
+    nwDispStr_Html(x, 103.0f, TOURNAMENT_GAME_RULE, 1245.0f);
+    nfSetScale(scale, scale);
 }
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_02);
