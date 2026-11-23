@@ -10,6 +10,7 @@ splat TU ranges, INCLUDE_ASM lines, candidates.LIB) to:
   game-asm       game TU, still INCLUDE_ASM (needs a native fallback)
   library        library/SDK TU per candidates.LIB (shim, HLE or runtime territory)
   unmapped       no ELF symbol/TU at that address
+  hle-override   a host HLE override (port/tools/override_log.h; log name "override:<handler>")
 
   python3 tools/recomp_boot_coverage.py LOG [--until demo_wait00] [--json]
 """
@@ -49,9 +50,13 @@ def cut(rows, until):
 def classify(rows, functions):
     """functions: match_progress.function_map()['functions']; returns {category: [row dicts]}."""
     by_address = {f['address']: f for f in functions}
-    out = {'game-matched': [], 'game-asm': [], 'library': [], 'unmapped': []}
+    out = {'game-matched': [], 'game-asm': [], 'library': [], 'hle-override': [], 'unmapped': []}
     for flip, name, address in rows:
         f = by_address.get(address)
+        if name.startswith('override:'):
+            out['hle-override'].append(dict(flip=flip, name=name[len('override:'):], address=f'0x{address:06X}',
+                                             tu=f.get('tu') if f else None, replaces=f.get('name') if f else None))
+            continue
         if not f or not f.get('tu') or f.get('state') == 'unknown':
             category = 'unmapped'
         elif f['library']:
@@ -88,6 +93,9 @@ def main(argv=None):
     for category, items in result.items():
         tus = len({i['tu'] for i in items if i['tu']})
         print(f'  {category:13} {len(items):5}  ({tus} TUs)')
+    print('hle-override (host shims), first-hit order:')
+    for i in result['hle-override']:
+        print(f'  flip {i["flip"]:4}  {i["address"]}  {i["name"]} (replaces {i["replaces"]})')
     print('game-asm (native fallback set), first-hit order:')
     for i in result['game-asm']:
         print(f'  flip {i["flip"]:4}  {i["address"]}  {i["tu"]}/{i["name"]}')

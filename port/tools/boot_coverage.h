@@ -3,7 +3,8 @@
 // define; this header loads the runtime's ps2_log.h first (its include guard then makes the generated
 // #include a no-op) and replaces the macro with a once-per-function first-hit record. PS2Recomp is not edited.
 //
-// CVS2_BOOT_COVERAGE=<file> appends "<flip> <name>" the first time each generated body runs. Kept outside the
+// CVS2_BOOT_COVERAGE=<file> appends "<flip> <name>" the first time each generated body runs (and, through
+// port/tools/override_log.h, "<flip> override:<name>_0x<address>" for each host HLE override). Kept outside the
 // recomp -I directories so adding or editing it does not mark every normal-build object stale.
 #pragma once
 #include "ps2_log.h"
@@ -25,6 +26,12 @@ inline void hit(const char *name) {
     std::lock_guard<std::mutex> guard(lock);
     std::fprintf(out, "%llu %s\n", (unsigned long long)cvs2::recomp::flip_count(), name);
     std::fflush(out);
+}
+/* host HLE overrides (port/tools/override_log.h): "<flip> override:<name>_0x<address>" */
+inline void override_hit(const char *name, uint32_t address) {
+    char line[160];
+    std::snprintf(line, sizeof line, "override:%s_0x%x", name, (unsigned)address);
+    hit(line);
 }
 }
 

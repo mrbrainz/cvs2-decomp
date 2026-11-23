@@ -1198,6 +1198,27 @@
   "note": "2026-11-09 Done (2007c1db, 48f85014, 91e57cd4, a5a563fa): shims on SDL3 only (host_pad gamepad API, host_snd device audio stream, host_render SDL3 renderer, host_file/tools headers, host_gpu_sdl3 plain SDL3 calls); Makefile/CMake/recomp_build find SDL3, no SDL2 linked anywhere (otool: probe and all port binaries libSDL3 only). Also: tools/recomp_switch_labels.py (+test) rebuilds port/build/recomp/switch_resume_labels.json, which had no generator (lost after make clean wiped port/build): 463 tables, 2,091 labels; make clean now keeps the recomp tree. Verify: make -C port test, gputest OK; sndtest audio thread renders (sample); pad_smoke runs; gated replay md5 d46aef73 unchanged, fight 30 flips/s. UNVERIFIED: real gamepad buttons and rumble (no controller attached), Linux/Windows build of the shims."
  },
  {
+  "id": "P65",
+  "order": 52,
+  "phase": "Q5",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P76"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/READINESS.md section 6 native slice",
+   "port/README.md Limits",
+   "docs/archive/port-backlog-done.js P76"
+  ],
+  "title": "Native cold boot to title entry",
+  "description": "Initialize the native game from launch using local disc and save data, host middleware, and explicit fallback for unmatched game bodies. Reach the documented P64 title-entry state through startup code without loading its fixture. Log each reached boundary and make missing behavior fail visibly.",
+  "done_when": "A fresh native launch reaches the P64 title-entry state twice with the same Sys, PLW and title-state hashes; the boot log identifies all native, shim and fallback calls and contains no unexpected holes.",
+  "origin": "User 2026-11-20: add desktop-port work after P64",
+  "note": "2026-11-23 (claude-opus-5.5): Boot-path inventory. `make -C port/recomp OPT=1 COVERAGE=1 all` + CVS2_BOOT_COVERAGE records each generated body's first flip (port/tools/boot_coverage.h, PS2Recomp unedited); tools/recomp_boot_coverage.py classifies. Two runs: identical logs, title entry byte-identical to P70. Before demo_wait00 (flip 701): 708 bodies = 174 matched game (37 TUs), 48 game asm (21 TUs; matching ticket D25), 486 library/SDK (82 TUs; largest flmatmul33 38, convertmodelmeshamo 28, cvfs 22, adxstm 22, adxf 22, adxm 19, plmatinit 19). Host overrides are not in the log. Next: native boot harness design (game main/init sequence on host types, library through shims, explicit logged fallback per asm body). 2026-11-23: user chose the mixed fallback (host stand-ins or logged holes now, D25 matches replace them). Guest skeleton read from asm: main = flInitialize, flSetRenderState, CS_System_Init, CS_InitLoad, VBlankInIrq, SysTransReset, then per frame Main_Loop, sdSoundServerN, begin_render, GameTrans, flClear, SysTrans, Reload_set, end_render, LoadTask, flFlip; CS_System_Init is a flat call list (flAllocMemory x4, AR_*_init, System_Init, CS_ConfDefault, CS_TrainInit, CS_ConfigSet, Vib_init, Palette_Init, Texture_Init, Adx_init, sdInitN, Vms_init, CS_Network_init, nwInit_WorkReset). Prerequisite done: live_args native-copy passes bring nativeall 548 -> 567/570, every boot-path TU compiles (port/LIVE_ARGS_REVIEW.md P65 section; remainder TD-103). 2026-11-23: boot harness. `make -C port bootslice` / `boottest` (port/tools/boot_slice.c host stand-ins for main 0x1450E0 and CS_System_Init 0x144F00, boot_link.sh, boot_tus.txt = the 37 coverage TUs; shim wins over a matched duplicate via -D<name>=<name>__matched in mflinit, set_136DB0, vib). port/tools/data_init.py (+test) initialises asm-side data from the ELF: 154 zero, 137 plain, 24 function tables, 26 pointer tables, 18 mixed (bytes copied, reported); 0 data holes, 175 function holes. Two runs: identical boundary logs. Stops in frame 0: holes AR_texture_work_start, AR_light_init, camera_init, light_set, then SIGSEGV in Work_init (src/pull.c memset((s32)p, 0, 0x140): host pointer truncated to s32). BLOCKER (user decision): macOS arm64 cannot place game data below 4 GB (fixed mmap at 0x40000000 fails; a binary linked with a small -pagezero_size is killed), and matched C casts pointers to s32 and stores them in s32/u32 fields, so native host-type execution needs a pointer-width strategy before the boot can proceed. 2026-11-23 DONE under the recomp-hybrid route (user decision: the static recomp is the runtime; native matched bodies only where pointer-safe; the host-type boot_slice harness stays as tooling, parked at the Work_init pointer truncation). Coverage build now also logs first hits of host HLE overrides (port/tools/override_log.h CVS2_OVR wrappers on init_thunks.cpp and sound_hle.cpp bindings); P70 captures append plw_addr/plw_size/plw_hash (player_work 0x481780, 0xBA0) and title_slice accepts that tail. Two fresh coverage boots: identical logs; title entry at flip 701 byte-identical to the normal build, v1 part identical to P70: Sys a54133cfa98e6e4d, Psw d4657e379f640e15, PLW 8d037945681a3055, title_slice state hash 31f47deb05197218. Boot log before demo_wait00: 730 = 179 matched game (38 TUs, recompiled), 43 game asm (D25), 486 library, 22 HLE overrides (host shims, listed by tools/recomp_boot_coverage.py), 0 unmapped; no Unimplemented override reached. make -C port test, titlefixturetest (old and new captures), tool tests passed."
+ },
+ {
   "id": "P66",
   "order": 53,
   "phase": "Q5",
