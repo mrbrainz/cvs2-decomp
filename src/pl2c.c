@@ -742,7 +742,72 @@ block_18:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_jatck_set);
+void pl2c_jatck_set(PLW *wk);
+void pl2c_jatck_set(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step = 3;
+    temp_a1 = (u8) wk->unk_1F9;
+    if ((temp_a1 != 0) && (wk->unk_022 >= 0) && ((wk->lever_act & 6) == 6) && ((wk->ground_y + 0x40) < wk->pos_y)) {
+        wk->unk_1F8[0] = 2;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 5;
+        wk->step = 0;
+        wk->acc_x = 0;
+        wk->vel_y = -0x20000;
+        wk->acc_y = -0x4000;
+        switch (wk->unk_142) {
+        case 0: wk->vel_x = 0x20000; break;
+        case 1: wk->vel_x = 0x40000; break;
+        case 2: wk->vel_x = 0x60000; break;
+        }
+        rate_x_dir(wk);
+        pl_atck_nml(wk, 0x1F);
+        return;
+    }
+    if (wk->unk_022 == 0) {
+        if (temp_a1 == 0) {
+            switch (wk->unk_142) {
+            case 0:
+                wk->unk_1F8[0] = 2;
+                wk->unk_004 = 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 5;
+                wk->step = 0;
+                pl_atck_nml(wk, 0x12);
+                break;
+            case 1: pl_atck_nml(wk, 0x13); break;
+            case 2: pl_atck_nml(wk, 0x14); break;
+            }
+        } else {
+            switch (wk->unk_142) {
+            case 0: pl_atck_nml(wk, 0x15); break;
+            case 1: pl_atck_nml(wk, 0x16); break;
+            case 2: pl_atck_nml(wk, 0x17); break;
+            }
+        }
+    } else if (temp_a1 == 0) {
+        switch (wk->unk_142) {
+        case 0:
+            wk->unk_1F8[0] = 2;
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 5;
+            wk->step = 0;
+            pl_atck_nml(wk, 0x18);
+            break;
+        case 1: pl_atck_nml(wk, 0x19); break;
+        case 2: pl_atck_nml(wk, 0x1A); break;
+        }
+    } else {
+        switch (wk->unk_142) {
+        case 0: pl_atck_nml(wk, 0x1B); break;
+        case 1: pl_atck_nml(wk, 0x1C); break;
+        case 2: pl_atck_nml(wk, 0x1D); break;
+        }
+    }
+}
 
 s32 cmd_gc2c_ck();
 static s32 cmd_kyuu_ck(s32 arg0);
