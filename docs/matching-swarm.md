@@ -99,6 +99,7 @@ integrator gating sets of matches.
 | 2026-11-23 R226 run 3 | 36 from diff 42–68 + 4 jatck_set siblings (17–105) | 6 × swarm-matcher | 40 | ≈200 | 30 integrated (+6 TU prep commits) | 13.1M / 0.49M, 0.18M | 16 → 23% | 1,172 → 1,142 |
 | 2026-11-23 R226 run 4 | 36 from diff 43–72 (TU-grouped) | 6 × swarm-matcher | 36 | ≈200 | 12 integrated (+2 TU prep commits) | 16.4M / 0.53M, 0.20M | 23 → 29% | 1,142 → 1,130 |
 | 2026-11-23 R226 run 5 | 36 from diff 54–81 + 5 special_ck siblings (21–86) | 6 × swarm-matcher | 41 | ≈190 | 19 integrated (+2 tucmp MATCHes ninja rejected, R225 effect) | 13.8M / 0.50M, 0.18M | 29 → 36% | 1,130 → 1,111 |
+| 2026-11-23 R226 run 6 | 36 family-grouped (st*_move, pl*_sp*, bat_*_init, ce, pshl, staff; diff 56–143) | 6 × swarm-matcher | 36 | ≈210 | 9 integrated | 16.4M / 0.54M, 0.20M | 36 → 43% | 1,111 → 1,102 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
