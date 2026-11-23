@@ -115,6 +115,22 @@
   "note": "2026-11-23: Done. Harness follow-up executed: legacy loader repaired (scratch try/session77_two.py, try/d07_training.py); real pl_init + Sys+0x13D=1 clears W+5 via pl_to_normal 0x2726D4 with no W5Z reset; real player_check ran 92 times, P0 dash super melee-hits P1 (damage_set 0x148EE4, calls 123..140); shell result equals s84d. docs/mechanics.md D07. 2026-10-28: Runtime writer/condition verified: Ryu arcade pl00_appear2 0x1C2BCC on signed W+0xB3<0; training pl_init calls pl_to_normal 0x2726D4 when Sys+0x13D!=0."
  },
  {
+  "id": "D08",
+  "order": 8,
+  "phase": "T3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "RE / Mechanics docs",
+  "read": [
+   "docs/mechanics.md sessions 49-53"
+  ],
+  "title": "keep_pw consumers and 0B00 emitters",
+  "description": "Who reads keep_pw 0x3F24F0 after ok_catch 0x296808; which CPU scripts emit 0B00 after a lever attack word.",
+  "done_when": "Consumers listed with addresses; effect of stale 0x142 stated.",
+  "note": "2026-11-23: Done (static). keep_pw readers: catch_out 0x296AF4, catch_out2 0x296D18, catch_dm_calc 0x296EB4, catch_dm_calc3 0x2971E8 (all via gp_at_checker; session 50); keep_pw[3] = defender 0x142 (ok_catch 0x296808) is never read, so it has no effect. 0B00 scan over chars 0..47: 284 ops, none air, none after a lever word with bit 4/8; stale lever never changes a CPU throw. docs/mechanics.md D08."
+ },
+ {
   "id": "D05",
   "order": 11,
   "phase": "T2",
