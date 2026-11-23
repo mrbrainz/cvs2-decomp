@@ -2,7 +2,68 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", entry_init);
+static void tk_eff0_mv(PLW *wk);
+static void tk_eff_cursor1_mv(PLW *wk);
+void *tk_eff_set(s32, s16, void *);
+static void entry_init();
+static void entry_init(arg0)
+PLW *arg0;
+{
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+    void *temp_v0_4;
+    void *var_v0;
+    void *var_v0_2;
+
+    (*(u8 *)&arg0->unk_002) += 1;
+    Dcon_Work_Init();
+    tk_bg_set();
+    if (*(u8 *)&arg0->unk_006 == 0) {
+        temp_v0 = (void *) (tk_eff_set(0, 0xE, tk_eff0_mv));
+        M2C_FIELD(temp_v0, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
+        var_v0 = (void *) (tk_eff_set(0, 0x1F, tk_eff0_mv));
+        M2C_FIELD(var_v0, void **, 0x14) = arg0;
+        M2C_FIELD(var_v0, s8 *, 0x8C) = 0;
+        M2C_FIELD(var_v0, s32 *, 0x30) = 0x42898A3D;
+        M2C_FIELD(var_v0, s32 *, 0x34) = 0xBF000000;
+        M2C_FIELD(var_v0, s32 *, 0x38) = 0x3DCCCCCD;
+    } else {
+        temp_v0_2 = (void *) (tk_eff_set(0, 0x11, tk_eff0_mv));
+        M2C_FIELD(temp_v0_2, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0_2, s8 *, 0x8C) = 0;
+        var_v0 = (void *) (tk_eff_set(0, 0x21, tk_eff0_mv));
+        M2C_FIELD(var_v0, void **, 0x14) = arg0;
+        M2C_FIELD(var_v0, s8 *, 0x8C) = 0;
+        M2C_FIELD(var_v0, s32 *, 0x30) = 0x42898A3D;
+        M2C_FIELD(var_v0, s32 *, 0x34) = 0xBF000000;
+        M2C_FIELD(var_v0, s32 *, 0x38) = 0x3DCCCCCD;
+    }
+    if (*(u8 *)&arg0->unk_006 == 0) {
+        temp_v0_3 = (void *) (tk_eff_set(0, 0xF, tk_eff0_mv));
+        M2C_FIELD(temp_v0_3, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0_3, s8 *, 0x8C) = 1;
+        var_v0_2 = (void *) (tk_eff_set(0, 0x20, tk_eff0_mv));
+        M2C_FIELD(var_v0_2, void **, 0x14) = arg0;
+        M2C_FIELD(var_v0_2, s8 *, 0x8C) = 1;
+        M2C_FIELD(var_v0_2, s32 *, 0x30) = 0xC2AE0000;
+        M2C_FIELD(var_v0_2, s32 *, 0x34) = 0x3FA00000;
+        M2C_FIELD(var_v0_2, s32 *, 0x38) = 0x3DCCCCCD;
+    } else {
+        temp_v0_4 = (void *) (tk_eff_set(0, 0x12, tk_eff0_mv));
+        M2C_FIELD(temp_v0_4, void **, 0x14) = arg0;
+        M2C_FIELD(temp_v0_4, s8 *, 0x8C) = 1;
+        var_v0_2 = (void *) (tk_eff_set(0, 0x22, tk_eff0_mv));
+        M2C_FIELD(var_v0_2, void **, 0x14) = arg0;
+        M2C_FIELD(var_v0_2, s8 *, 0x8C) = 1;
+        M2C_FIELD(var_v0_2, s32 *, 0x30) = 0xC2DB0000;
+        M2C_FIELD(var_v0_2, s32 *, 0x34) = 0x3FA00000;
+        M2C_FIELD(var_v0_2, s32 *, 0x38) = 0x3DCCCCCD;
+    }
+    M2C_FIELD(tk_eff_set(0, 0x1B, tk_eff_cursor1_mv), void **, 0x14) = arg0;
+    screen_fade_set(-1, 0x3C, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", entry_move);
 
@@ -130,7 +191,6 @@ s32 check_chat_kinsoku(u8 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", check_kinsi);
 
-static void tk_eff0_mv(PLW *wk);
 static void tk_eff0_mv(PLW *wk) {
     PLW *temp_a2;
     s8 temp_v1;
@@ -155,7 +215,6 @@ static void tk_eff0_mv(PLW *wk) {
 extern f32 cursor_sx_tbl[];
 extern f32 cursor_x_tbl[];
 extern f32 cursor_y_tbl[];
-static void tk_eff_cursor1_mv(PLW *wk);
 static void tk_eff_cursor1_mv(PLW *wk) {
     PLW *temp_s0;
     s8 temp_a1;
