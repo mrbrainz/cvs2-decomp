@@ -979,7 +979,43 @@ void ce_work_mov0c(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0d);
+void ce_work_mov0d(PLW *arg0);
+void ce_work_mov0d(PLW *arg0) {
+    struct pos3 { f32 x, y, z; };
+    s8 st;
+    s32 v;
+    s32 w;
+
+    st = arg0->unk_004;
+    if (st == 0) {
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x411;
+        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)(dc09_pos_00 + arg0->unk_023 * 0xC);
+        arg0->unk_038 = arg0->unk_038 - (0.2f + 0.01f * (f32)arg0->unk_023);
+        arg0->scale_x = 0x41000000;
+        arg0->scale_y = 0x3F800000;
+        arg0->scale_z = 0x41000000;
+        M2C_FIELD(arg0, s32 *, 0x48) = 0x3F333333;
+        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F266666;
+        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+        arg0->timer = 0;
+        arg0->unk_002 = 0;
+    }
+    arg0->timer += 1;
+    arg0->unk_002 = 0;
+    if ((w = color_edit_work.fields.unk1c) != 0 && ((s16)w & (1 << arg0->unk_023))) {
+        if ((arg0->timer / 30) % 2 != 0) {
+            v = 0x3F4CCCCD;
+            arg0->scale_x = v;
+            arg0->scale_z = v;
+        } else {
+            v = 0x3F000000;
+            arg0->scale_x = v;
+            arg0->scale_z = v;
+        }
+        arg0->unk_002 = 1;
+    }
+}
 
 static void edit_player(void *arg0) {
     s8 *p = (s8 *)arg0;
