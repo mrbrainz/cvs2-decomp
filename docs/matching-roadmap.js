@@ -572,6 +572,61 @@
     "title": "tucmp splice garbles a draft that defines a helper before FN",
     "description": "R218 closer: a draft that defines a static or inline helper ahead of the target function is mangled by automatch.splice_draft as used by tools/tucmp.py, so helper/inline hypotheses can only be tested with --srcfile on an edited TU copy. Make the splice keep extra helper definitions (or reject them with a clear message), with a test.",
     "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes."
+   },
+   {
+    "id": "R231",
+    "order": 178,
+    "phase": "P9",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     "docs/matching-swarm.md",
+     "tools/match_db.py",
+     "tools/match_runs.py"
+    ],
+    "title": "Swarm run record: runs row with settings, per-worker results and token ledger",
+    "description": "Swarm runs leave no row in matching.db runs (0 rows on 2026-11-23), so the dashboard cannot show a swarm run's band, workers, progress, matches or tokens; the ledger lives only in the docs/matching-swarm.md Runs table. Add tools/match_swarm.py (+ test, ownership-row entry) with start|result|finish: start writes a runs row (purpose='swarm', owner = Matching / automatch row owner, settings: run id such as r230b, band, workers, model, targets); result appends one worker RESULT line (target, MATCH/diff/blocked, attempts, prep) to the summary; finish records staged, TU prep commits, integrated count, worker tokens (cache r/w, out), 5-hour window and stop reason. Add the three calls to the orchestrator steps in docs/matching-swarm.md. Land between swarm runs (orchestrator steps change).",
+    "done_when": "A swarm run started and finished with the tool has a runs row whose summary matches its docs/matching-swarm.md Runs entry; tests pass."
+   },
+   {
+    "id": "R232",
+    "order": 179,
+    "phase": "P9",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     ".claude/agents/swarm-matcher.md",
+     "tools/tucmp.py",
+     "tools/matching.py"
+    ],
+    "title": "Record the TU-context tucmp score as a queue attempt",
+    "description": "Swarm workers are told to trust tucmp.py (draft spliced into the TU) over matching.py run (draft compiled alone), but only run's diff reaches matching.db, so dashboard scores and sparklines can show diff 99 for a tucmp MATCH (dm06_id10_move). Record each tucmp result as an attempt (kind='tucmp', target, owner, diff_after, draft sha) inside the worker's existing per-attempt Bash call, e.g. a tucmp --record OWNER TOKEN flag or a matching.py subcommand, so it adds no worker turns. Update the swarm-matcher profile's attempt line. Do not change the profile or matching.py while a swarm run is active (docs/matching-swarm.md precondition 5).",
+    "done_when": "A swarm attempt writes a kind='tucmp' attempt row with the tucmp diff; worker turns per attempt unchanged; tests pass."
+   },
+   {
+    "id": "R233",
+    "order": 180,
+    "phase": "P9",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R231",
+     "R232"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/matching-dashboard.md",
+     "tools/match_runs.py",
+     "tools/match_dashboard_cvs2.py",
+     "tools/dashboard-tauri/README.md"
+    ],
+    "title": "Swarm panel: live worker lanes, run progress and tucmp scores",
+    "description": "During a swarm the Overview Now panel shows one card per claimed target (about 20 for 6 workers), and the 5 queued claims per worker look idle or stale (match_runs.workers treats every claimed target as a worker). Add a Swarm panel (Overview while active, history on Runs): group claims by owner prefix swarm-<run>-w<N> into worker lanes (current target = running/latest heartbeat, queued = claimed, done = submitted/blocked with best tucmp diff and attempts), a run progress bar and staged/integrated counts from the R231 runs row, and tucmp sparklines from R232 attempts (fall back to run diffs, labelled). Queued swarm claims must not count as stale workers. Implement in the Python adapter and the native app with parity tests.",
+    "done_when": "During a live swarm run both the Python server and the native app show one lane per worker with current/queued/done targets and run progress; cargo and Python dashboard tests pass."
    }
   ],
   "completed_ids": [
