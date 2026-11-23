@@ -308,7 +308,89 @@ void pl05_sit_k02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_jatck_set);
+void pl05_jatck_set(PLW *wk);
+void pl05_jatck_set(PLW *wk) {
+    u8 temp_a3;
+    s32 var_a1;
+
+    wk->step = 3;
+    temp_a3 = (u8) wk->unk_1F9;
+    if ((temp_a3 == 0) && (wk->unk_142 == 2) && (wk->lever_act & 2) && ((wk->ground_y + 0x30) < wk->pos_y)) {
+        wk->unk_1F8[0] = 2;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 5;
+        wk->step = 0;
+        wk->vel_x = 0x54000;
+        wk->acc_x = 0;
+        wk->vel_y = -0x1F000;
+        wk->acc_y = 0;
+        rate_x_dir(wk);
+        pl_atck_nml(wk, 0x33);
+        return;
+    }
+    if ((temp_a3 != 0) && (wk->lever_act & 2) && ((wk->ground_y + 0x30) < wk->pos_y)) {
+        wk->unk_1F8[0] = 2;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 5;
+        wk->step = 0;
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_x = 0x54000;
+            wk->acc_x = 0;
+            wk->vel_y = -0x1F000;
+            wk->acc_y = 0;
+            break;
+        case 1:
+            wk->vel_x = 0x34000;
+            wk->acc_x = 0;
+            wk->vel_y = -0x2E000;
+            wk->acc_y = 0;
+            break;
+        case 2:
+            wk->vel_x = 0x14000;
+            wk->acc_x = 0;
+            wk->vel_y = -0x3D000;
+            wk->acc_y = 0;
+            break;
+        }
+        rate_x_dir(wk);
+        pl_atck_nml(wk, wk->unk_142 + 0x34);
+        return;
+    }
+    if (wk->unk_022 == 0) {
+        if (temp_a3 == 0) {
+            switch (wk->unk_142) {
+            case 0: var_a1 = 0x12; break;
+            case 1: var_a1 = 0x13; break;
+            case 2: var_a1 = 0x14; break;
+            }
+        } else {
+            switch (wk->unk_142) {
+            case 0: var_a1 = 0x15; break;
+            case 1: var_a1 = 0x16; break;
+            case 2: var_a1 = 0x17; break;
+            }
+        }
+    } else if (temp_a3 == 0) {
+        switch (wk->unk_142) {
+        case 0: var_a1 = 0x18; break;
+        case 1: var_a1 = 0x19; break;
+        case 2: var_a1 = 0x1A; break;
+        }
+    } else {
+        switch (wk->unk_142) {
+        case 0: var_a1 = 0x1B; break;
+        case 1: var_a1 = 0x1C; break;
+        case 2: var_a1 = 0x1D; break;
+        }
+    }
+    if ((wk->lever_act & 8) != 8) {
+        var_a1 += 0x15;
+    }
+    pl_atck_nml(wk, var_a1);
+}
 
 void pl05_jatck00();
 void pl05_jatck00(PLW *wk) {
