@@ -584,8 +584,12 @@ blends texel rows, e.g. 77/100 where the GS shows 200/255), TEXR 5 1,966,
 TEXR 7 413, TEXR 6 345, others 71. The frame-versus-field resolution choice
 therefore accounts for about two thirds of the native large-delta residual.
 It is a presentation difference, not a draw rule. The scratch edits were
-reverted: native rendering stays 640x448 progressive. Whether the port
-should offer a field-resolution mode is open.
+reverted: native rendering stays 640x448 progressive. Decision (user,
+2026-11-23): keep 448-line rendering, since upscaling is planned. The
+frame-versus-field difference is intentional, and no field-resolution mode
+is planned. Under 448-line rendering the guest's field-only text sampling
+(TEXR 11) and the remaining TEXR 5 plate residual are part of that
+intentional difference. P83 is closed on this attribution.
 
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
