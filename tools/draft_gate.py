@@ -8,6 +8,9 @@ A byte match can be reached with code we should not accept. Rules only, no model
   other-fn    a function definition other than the target (the draft may only replace one function)
   no-fn       the target function is not defined
   data        a top-level object definition (would add data the ELF does not have)
+  reloc       a %hi/%lo/%gp_rel/jal symbol of asm/nonmatchings/TU/FN.s the draft never names (R229: tk_eff_mv5
+              read ffcursor_pos where the target reads ffcursor_pos__173; tucmp normalizes relocations, so it
+              scored MATCH). Jump tables/literals (anon_*), local labels and libgcc soft-float helpers are exempt.
   duplicate   a typedef/struct/union/enum the TU or headers already define (redeclaration; the 2026-11-20 V3f case);
               a typedef/extern/prototype/struct the TU has with identical text is stripped instead (R230 sort E32)
 
@@ -151,6 +154,36 @@ def extern_name(stmt):
     return m.group(1) if m else None
 
 
+RELOC = re.compile(r'%(?:hi|lo|gp_rel)\(\s*([A-Za-z_.$][\w.$]*)|\b(?:jal|j)\s+([A-Za-z_][\w.$]*)')
+# libgcc soft-float calls MWCC emits for double arithmetic/conversions; the C never names them
+SOFT_FLOAT = re.compile(r'(?:fpto(?:dp|si|ui)|dpto(?:fp|si|ui|li|ul)|dp(?:add|sub|mul|div|cmp|neg)|'
+                        r'(?:li|ul|si|ui)todp|_dp\w+|_d_\w+)$')
+
+
+def asm_reloc_symbols(asm_text):
+    """Symbols the target's relocations name (anon_* tables/literals, local labels, helpers excluded)."""
+    names = set()
+    for line in asm_text.splitlines():
+        code = re.sub(r'/\*.*?\*/', '', line)
+        for hi, jump in RELOC.findall(code):
+            name = hi or jump
+            if name.startswith(('anon_', '.', 'jtbl_', '__')) or re.match(r'L[0-9A-F_]+$', name) \
+                    or SOFT_FLOAT.match(name):
+                continue
+            names.add(name)
+    return names
+
+
+def reloc_reasons(target, code, root=ROOT):
+    """R229: a draft that never names a relocation symbol of the target reads or calls something else."""
+    path = Path(root) / 'asm/nonmatchings' / (target + '.s')
+    if not path.is_file():
+        return []  # no local asm (tests, fresh checkout): nothing to compare
+    ids = set(re.findall(r'\b[A-Za-z_]\w*\b', code))
+    missing = sorted(asm_reloc_symbols(path.read_text(errors='replace')) - ids)
+    return [f'reloc: target relocates {name}, the draft never names it' for name in missing]
+
+
 def check(target, draft, tu_source=None, root=ROOT):
     """Reasons the draft is rejected (empty list = pass). tu_source enables the duplicate rule."""
     tu, fn = target.split('/')
@@ -194,6 +227,7 @@ def check(target, draft, tu_source=None, root=ROOT):
         reasons.append('other-fn: defines ' + ', '.join(sorted(set(others))))
     if fn not in defined_fns:
         reasons.append(f'no-fn: {fn} is not defined')
+    reasons += reloc_reasons(target, code, root)
     if tu_source is not None:
         context = strip_comments(tu_source)
         context = re.sub(r'^\s*#.*$', '', context, flags=re.M)
