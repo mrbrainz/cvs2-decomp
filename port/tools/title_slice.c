@@ -23,7 +23,8 @@ u16 Psw[16];
 s32 CS_ResetStop;
 
 void MainDemo(void), demo_wait(void), demo_wait00(void), demo_wait01(void), demo_wait02(void);
-void cs_main_menu00(void);
+void MainMenu(void), cs_main_menu00(void), cs_main_menu01(void), cs_main_menu02(void), cs_main_menu03(void);
+void draw_dm23(void);
 static void unexpected_state(void) { fputs("title_slice: unexpected demo state\n", stderr); exit(2); }
 void (*main_demo_jmp__38[])() = {
     unexpected_state, unexpected_state, unexpected_state, unexpected_state,
@@ -31,6 +32,11 @@ void (*main_demo_jmp__38[])() = {
     unexpected_state, unexpected_state, unexpected_state, unexpected_state
 };
 void (*demo_wait_jmp__145[])() = {demo_wait00, demo_wait01, demo_wait02};
+void (*cs_main_menu_jmp__66[])() = {
+    cs_main_menu00, cs_main_menu01, cs_main_menu02, cs_main_menu03,
+    unexpected_state, unexpected_state, unexpected_state, unexpected_state,
+    unexpected_state, unexpected_state
+};
 
 static unsigned logo_init, camera_moves, work_moves, draws, copyright_calls;
 static unsigned fade_calls, sound_calls, overlay_calls, random_calls;
@@ -59,22 +65,48 @@ static unsigned onscreen_triangles;
 static int draw_camera_grid;
 static void (*scheduled_draw)(void);
 static uint64_t frame_hashes[60];
+static uint64_t menu_frame_hashes[51];
 static struct { signed char enabled, index; s32 intensity, color; float density; } title_fog;
 static float cam_w[0x100 / 4];
 static unsigned char font_on;
 static int insert_timer, insert_flag, queued_text_count;
 static struct { short x, y; char text[56]; } queued_text[4];
+/* Guest menu tables are copied from the ELF, never substituted with host order. */
+s8 result_flag, cursor, CS_Option_Work[0x80], mode_nml_tbl[7], mode_sec_tbl[8];
+s8 modemax, *modetbl, CS_PadInfo[0x10], enable_mode_tbl[2];
+s8 menu_up_tbl[9], menu_down_tbl[9], menu_left_tbl[9], menu_right_tbl[9];
+s8 *mode_udlr_tbl[4] = {menu_up_tbl, menu_down_tbl, menu_left_tbl, menu_right_tbl};
+s16 lever;
+struct { float a, b, c, d; } op_argb_tbl[14];
+struct { float x, y, z; } op_p3_tbl[4], cs_menu_001_pos[9], cs_menu_pos[3];
+struct { s8 state, model, kind; u8 id; s8 pos; } menu_model_set00_tbl[3];
+u8 model_work[0x140];
+struct { float x, y, z; } cs_submenu_pos2[2], cs_submenu_pos3[3];
+s8 set01_arc_id[3];
+static char menu_text[3][2][80];
+static char *menu_text_rows[3][2];
+char **menu_mes_tbl[16];
+static u8 menu_works[24][0x140];
+static unsigned menu_work_count, menu_init_mask, menu_load_count, menu_sound_calls;
+static unsigned menu_work_moves, menu_draw_calls;
+static unsigned menu_model_boundaries;
+static int draw_menu_callback;
 static void unexpected_boundary(const char *name) {
     fprintf(stderr, "title_slice: unexpected boundary %s\n", name);
     exit(2);
 }
+void (*cs_menu_move_jp__432[])() = {unexpected_state};
 extern unsigned char flPs2State[0x420];
 int port_gpu_active(void);
 
 /* Only the calls reached by the documented idle title entry are admitted. */
-s32 CS_SoftResetCheck(M2C_UNK arg) { if (arg) unexpected_boundary("CS_SoftResetCheck argument"); return 0; }
+s32 CS_SoftResetCheck(M2C_UNK arg) {
+    if (arg != 0 && !(arg == 1 && Sys->unk_000[0] == 3))
+        unexpected_boundary("CS_SoftResetCheck argument");
+    return 0;
+}
 s32 Rnd(void) { random_calls++; return 0; }
-void LoadReqKill(void) { if (logo_init) unexpected_boundary("LoadReqKill again"); }
+void LoadReqKill(void) { if (logo_init && !menu_init_mask) unexpected_boundary("LoadReqKill again"); }
 void sdStreamStopN(void) { sound_calls++; }
 s32 sdAllSeOffN(void) { sound_calls++; return 0; }
 s32 sdOpenVoiceLoadN(void) { sound_calls++; return 0; }
@@ -114,6 +146,107 @@ static void elf_bytes(uint32_t addr, void *out, long size, const char *name) {
     unexpected_boundary(name);
 #undef LE32
 }
+static void title_palette_init(void), title_work_init_all(void), title_fog_init(int);
+static void queue_title_text(short, short, const char *);
+static void draw_title_text(void);
+static void menu_guest_string(uint32_t addr, char *out, size_t cap) {
+    size_t i;
+    for (i = 0; i + 1 < cap; i++) {
+        elf_bytes(addr + (uint32_t)i, out + i, 1, "menu text");
+        if (!out[i]) return;
+    }
+    unexpected_boundary("menu text length");
+}
+static void menu_read_tables(void) {
+    uint32_t row, str;
+    int i, j;
+    elf_bytes(0x3caed0, mode_nml_tbl, sizeof mode_nml_tbl, "mode_nml_tbl");
+    elf_bytes(0x3caed8, mode_sec_tbl, sizeof mode_sec_tbl, "mode_sec_tbl");
+    elf_bytes(0x3caec8, enable_mode_tbl, sizeof enable_mode_tbl, "enable_mode_tbl");
+    elf_bytes(0x381978, menu_up_tbl, sizeof menu_up_tbl, "menu_up_tbl");
+    elf_bytes(0x381988, menu_down_tbl, sizeof menu_down_tbl, "menu_down_tbl");
+    elf_bytes(0x3819a8, menu_left_tbl, sizeof menu_left_tbl, "menu_left_tbl");
+    elf_bytes(0x381998, menu_right_tbl, sizeof menu_right_tbl, "menu_right_tbl");
+    elf_bytes(0x38b000, op_argb_tbl, sizeof op_argb_tbl, "op_argb_tbl");
+    elf_bytes(0x38afd0, op_p3_tbl, sizeof op_p3_tbl, "op_p3_tbl");
+    elf_bytes(0x381880, cs_menu_001_pos, sizeof cs_menu_001_pos, "cs_menu_001_pos");
+    elf_bytes(0x3819f0, cs_menu_pos, sizeof cs_menu_pos, "cs_menu_pos");
+    elf_bytes(0x381a18, menu_model_set00_tbl, sizeof menu_model_set00_tbl, "menu_model_set00_tbl");
+    elf_bytes(0x381a60, cs_submenu_pos2, sizeof cs_submenu_pos2, "cs_submenu_pos2");
+    elf_bytes(0x381a30, cs_submenu_pos3, sizeof cs_submenu_pos3, "cs_submenu_pos3");
+    elf_bytes(0x3efdd4, set01_arc_id, sizeof set01_arc_id, "set01_arc_id");
+    for (i = 0; i < 3; i++) {
+        elf_bytes(0x381910 + 4 * i, &row, 4, "menu_mes_tbl");
+        if (row < 0x3e0000 || row >= 0x3f0000) unexpected_boundary("menu text row pointer");
+        for (j = 0; j < 2; j++) {
+            elf_bytes(row + 4 * j, &str, 4, "menu text pointer");
+            if (str < 0x3c0000 || str >= 0x3d0000) unexpected_boundary("menu text pointer range");
+            menu_guest_string(str, menu_text[i][j], sizeof menu_text[i][j]);
+            menu_text_rows[i][j] = menu_text[i][j];
+        }
+        menu_mes_tbl[i] = menu_text_rows[i];
+    }
+    if (enable_mode_tbl[1] != -1 || menu_model_set00_tbl[0].pos >= 3)
+        unexpected_boundary("menu table shape");
+}
+static void menu_init_call(unsigned bit, const char *name) {
+    if (menu_init_mask & bit) unexpected_boundary(name);
+    menu_init_mask |= bit;
+}
+void Palette_Init(void) { menu_init_call(1u, "Palette_Init twice"); title_palette_init(); }
+void Texture_Init(void) { menu_init_call(2u, "Texture_Init twice"); font_on = 0; }
+void Work_init_all(void) {
+    menu_init_call(4u, "Work_init_all twice");
+    title_work_init_all();
+    memset(menu_works, 0, sizeof menu_works);
+    menu_work_count = 0;
+}
+void CS_PauseInit(void) { menu_init_call(8u, "CS_PauseInit twice"); }
+void nfInit(s32 arg) { if (arg) unexpected_boundary("nfInit argument"); menu_init_call(16u, "nfInit twice"); }
+void camera_init(s32 arg) { if (arg != 4) unexpected_boundary("camera_init argument"); menu_init_call(32u, "camera_init twice"); }
+void bg_set(s32 arg) {
+    if (arg) unexpected_boundary("menu bg_set argument");
+    menu_init_call(64u, "menu bg_set twice");
+    bg_type = 0;
+    elf_bytes(0x3813d0, &bg_color, 4, "menu bg_color_tbl[0]");
+}
+void fog_init(s32 arg) { if (arg) unexpected_boundary("menu fog_init argument"); menu_init_call(128u, "fog_init twice"); title_fog_init(0); }
+void light_set(s32 arg) { if (arg) unexpected_boundary("light_set argument"); menu_init_call(256u, "light_set twice"); }
+void load(s32 arg) {
+    if (menu_load_count == 0 && arg != 0x2e) unexpected_boundary("first menu load");
+    if (menu_load_count == 1 && arg != 7) unexpected_boundary("second menu load");
+    if (menu_load_count >= 2) unexpected_boundary("extra menu load");
+    menu_load_count++;
+}
+void sel_item00_set(void) { menu_init_call(512u, "sel_item00_set twice"); }
+void AdjustScreen(s32 arg) { if (arg != 1) unexpected_boundary("AdjustScreen argument"); menu_init_call(1024u, "AdjustScreen twice"); }
+void *Pull_work(M2C_UNK parent, M2C_UNK chain, M2C_UNK child) {
+    u8 *wk;
+    unsigned i;
+    if (chain != 3 || (child != 0 && child != 2) || menu_work_count >= 24)
+        unexpected_boundary("menu Pull_work request");
+    if (child == 0 && parent) unexpected_boundary("root menu work parent");
+    if (child == 2) {
+        for (i = 0; i < menu_work_count; i++)
+            if ((u32)(uintptr_t)menu_works[i] == (u32)parent) break;
+        if (i == menu_work_count) unexpected_boundary("child menu work parent");
+    }
+    wk = menu_works[menu_work_count++];
+    return wk;
+}
+void CpSnd_stream_play(s32 arg) { if (arg != 29) unexpected_boundary("menu stream track"); menu_sound_calls++; }
+void CpSnd_cm_sd_Req(s32 id, s32 priority) {
+    if (priority != 8 || (id != 0x90 && id != 0x92 && id != 0x93 && id != 0x94))
+        unexpected_boundary("menu sound request");
+    menu_sound_calls++;
+}
+void nfSetColor(s32 arg) { if (arg) unexpected_boundary("menu text colour"); }
+void nfDisp(char *s, float x, float y, float z) {
+    if (!s || !isfinite(x) || !isfinite(y) || !isfinite(z) || z < 0)
+        unexpected_boundary("menu text draw");
+    queue_title_text((short)x, (short)y, s);
+}
+void yes_no_disp_yu(s8 a, s32 b) { (void)a; (void)b; unexpected_boundary("yes/no menu text"); }
 static void title_screen_init(void) {
     memset(screen_work, 0, sizeof screen_work);
     work_chain_count[9] = 0; /* screen_init -> Work_chain_init(9), src/screen.c:9 */
@@ -498,6 +631,10 @@ s32 TitleLogoCamMove(void) {
 }
 void Work_move(s32 chain) {
     int i, visited = 0;
+    if (Sys->unk_000[0] == 3 && (chain == 3 || chain == 5)) {
+        menu_work_moves++;
+        return;
+    }
     if (chain != 0 && chain != 1) unexpected_boundary("Work_move chain");
     frame_work_calls[chain]++;
     work_moves++;
@@ -525,6 +662,11 @@ s32 cpSetTrnslMode(int a, int b) {
 }
 void camera_set_on_ad_demo_grid(int index) {
     if (index < 0 || index > 3) unexpected_boundary("camera_set_on_ad_demo_grid");
+    draw_camera_grid = index;
+}
+void camera_set_on_demo_grid(int index) {
+    if (Sys->unk_000[0] != 3 || (index != 0 && index != 1))
+        unexpected_boundary("camera_set_on_demo_grid");
     draw_camera_grid = index;
 }
 void camera_set_on_cockpit_grid(void) { draw_camera_grid = -1; }
@@ -612,6 +754,18 @@ void draw_work_model(int chain) {
        additive ALPHA/TEST after the ordinary logo and stone passes. */
     static const PortGsCtx title_additive = { (0x80LL << 32) | 0x29, 0x5000F };
     int obj, mi, tri, k;
+    if (draw_menu_callback) {
+        if (!((chain == 5 && draw_camera_grid == -1) ||
+              (chain == 3 && draw_camera_grid == 0) ||
+              (chain == 4 && draw_camera_grid == 1) ||
+              (chain == 6 && draw_camera_grid == -1))) {
+            fprintf(stderr, "title_slice: menu chain %d grid %d\n", chain, draw_camera_grid);
+            unexpected_boundary("menu draw model routing");
+        }
+        menu_model_boundaries++;
+        if (chain == 6) menu_draw_calls++;
+        return;
+    }
     if (chain < 0 || chain > 5) unexpected_boundary("draw_work_model chain");
     model_draw_calls++;
     for (obj = 0; obj < 8; obj++) if (title_objects[obj].group == chain && title_objects[obj].active) {
@@ -659,9 +813,10 @@ void draw_work_model(int chain) {
     }
 }
 void GameTransSet(s32 *fn) {
-    if (fn != (s32 *)draw_AdDemo) unexpected_boundary("GameTransSet callback");
+    if (fn != (s32 *)draw_AdDemo && !(Sys->unk_000[0] == 3 && fn == (s32 *)draw_dm23))
+        unexpected_boundary("GameTransSet callback");
     draws++;
-    scheduled_draw = draw_AdDemo;
+    scheduled_draw = (void (*)(void))fn;
 }
 s32 copyright_disp(void) {
     char line[56];
@@ -732,7 +887,6 @@ static void title_fade_draw(void) {
     }
 }
 s32 CreditSd(M2C_UNK arg) { if (arg != 1) unexpected_boundary("CreditSd argument"); sound_calls++; return 0; }
-void Work_init_all(void) { unexpected_boundary("Work_init_all outside title initializer"); }
 
 static uint64_t hash_state(uint64_t h, const void *data, size_t n) {
     const unsigned char *p = data;
@@ -874,6 +1028,12 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     logo_init = camera_moves = work_moves = draws = copyright_calls = 0;
     fade_calls = sound_calls = overlay_calls = random_calls = 0;
     init_steps = bound_materials = 0;
+    memset(menu_frame_hashes, 0, sizeof menu_frame_hashes);
+    menu_init_mask = menu_load_count = menu_work_count = menu_sound_calls = 0;
+    menu_work_moves = menu_draw_calls = menu_model_boundaries = 0;
+    draw_menu_callback = 0;
+    memset(CS_Option_Work, 0, sizeof CS_Option_Work);
+    memset(CS_PadInfo, 0, sizeof CS_PadInfo);
     memset(title_handles, 0, sizeof title_handles);
     title_font_handle = 0;
     memset(screen_work, 0, sizeof screen_work);
@@ -1030,13 +1190,80 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
               Psw[2] = (u16)flpad_root[0].trg;
               Psw[12] = (u16)flpad_root[1].trg;
               if (Psw[2] || Psw[12]) unexpected_boundary("menu entry pad release");
-              cs_main_menu00();
+              queued_text_count = 0;
+              MainMenu();
+              if (!scheduled_draw) unexpected_boundary("menu entry draw callback");
+              draw_menu_callback = 1; scheduled_draw(); draw_menu_callback = 0; scheduled_draw = NULL;
               if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 1 ||
                   M2C_FIELD(Sys, s16 *, 0x16) != 1)
                   unexpected_boundary("matched menu entry state");
               printf("title_slice: matched MainMenu state 0 entered state %d, Sys+0x16=%d\n",
                      Sys->unk_000[1], M2C_FIELD(Sys, s16 *, 0x16));
               h = hash_state(h, &SystemWork, sizeof SystemWork);
+              { const char *menu_init = getenv("PORT_TITLE_MENU_INIT_PROBE");
+                if (menu_init && *menu_init && *menu_init != '0') {
+                    menu_read_tables();
+                    queued_text_count = 0;
+                    MainMenu();
+                    if (!scheduled_draw) unexpected_boundary("menu init draw callback");
+                    draw_menu_callback = 1; scheduled_draw(); draw_menu_callback = 0; scheduled_draw = NULL;
+                    if (Sys->unk_000[1] != 2 || M2C_FIELD(Sys, s16 *, 8) != 40 ||
+                        menu_init_mask != 2047u || menu_load_count != 2 || menu_work_count < 7)
+                        unexpected_boundary("matched menu initializer state");
+                    printf("title_slice: matched MainMenu state 1 initialized %u menu works, %u loads, fade %d\n",
+                           menu_work_count, menu_load_count, M2C_FIELD(Sys, s16 *, 8));
+                    h = hash_state(h, &SystemWork, sizeof SystemWork);
+                    h = hash_state(h, menu_works, menu_work_count * sizeof menu_works[0]);
+                    { const char *select = getenv("PORT_TITLE_MENU_SELECT_PROBE");
+                      if (select && *select && *select != '0') {
+                          int tick;
+                          for (tick = 0; tick < 51; tick++) {
+                              int raw = tick == 40 ? 0x20 : tick == 50 ? 0x4000 : 0;
+                              port_pad_set_keys(0, raw);
+                              mlPADGetALL();
+                              Psw[2] = (u16)flpad_root[0].trg;
+                              Psw[12] = (u16)flpad_root[1].trg;
+                              queued_text_count = 0;
+                              flClear(0, (unsigned)bg_color);
+                              if (Sys->unk_000[1] != 2 && Sys->unk_000[1] != 3)
+                                  unexpected_boundary("menu script state");
+                              MainMenu();
+                              title_fade_move();
+                              if (!scheduled_draw) unexpected_boundary("menu draw callback");
+                              draw_menu_callback = 1; scheduled_draw(); draw_menu_callback = 0; scheduled_draw = NULL;
+                              draw_title_text();
+                              title_fade_draw();
+                              menu_frame_hashes[tick] = hash_state(UINT64_C(14695981039346656037),
+                                    port_framebuffer(), (size_t)flWidth * flHeight * 4);
+                              if (tick == 49) {
+                                  const uint32_t *px = port_framebuffer();
+                                  size_t changed = 0, k;
+                                  for (k = 0; k < (size_t)flWidth * flHeight; k++)
+                                      changed += (px[k] & 0xffffffu) != (px[0] & 0xffffffu);
+                                  if (!changed || menu_frame_hashes[41] == menu_frame_hashes[39])
+                                      unexpected_boundary("visible menu text or directional frame change");
+                                  printf("title_slice: menu frame 49 RGB-different=%zu hash=%016" PRIx64 "\n",
+                                         changed, menu_frame_hashes[tick]);
+                              }
+                              h = hash_state(h, &SystemWork, sizeof SystemWork);
+                              h = hash_state(h, &menu_frame_hashes[tick], sizeof menu_frame_hashes[tick]);
+                          }
+                          port_pad_set_keys(0, 0);
+                          if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 4 ||
+                              Sys->unk_03B[0xB] != 1 || cursor != 1 ||
+                              menu_work_count != 13 || menu_sound_calls != 3 ||
+                              menu_work_moves != 106 || menu_draw_calls != 53 ||
+                              menu_model_boundaries != 212)
+                              unexpected_boundary("menu selected item");
+                          printf("title_slice: selected menu item %d with Right then Cross; state %d, works %u, sound %u\n",
+                                 Sys->unk_03B[0xB], Sys->unk_000[1], menu_work_count, menu_sound_calls);
+                          printf("title_slice: bounded menu middleware: %u resource requests, %u work passes, %u model draw passes\n",
+                                 menu_load_count, menu_work_moves, menu_model_boundaries);
+                          h = hash_state(h, menu_works, menu_work_count * sizeof menu_works[0]);
+                      }
+                    }
+                }
+              }
           }
         }
         goto finish;
@@ -1103,6 +1330,7 @@ int main(int argc, char **argv) {
     const TitleFixture *entry = NULL;
     uint64_t first, second;
     uint64_t first_frames[60];
+    uint64_t first_menu_frames[51];
     if (argc > 2) { fputs("usage: title_slice [P70 capture]\n", stderr); return 2; }
     if (argc == 2) {
         load_fixture(argv[1], &fixture);
@@ -1111,12 +1339,19 @@ int main(int argc, char **argv) {
     }
     first = run(entry, 1);
     memcpy(first_frames, frame_hashes, sizeof first_frames);
+    memcpy(first_menu_frames, menu_frame_hashes, sizeof first_menu_frames);
     { uint64_t first_resources = resource_hash;
       second = run(entry, 0);
       if (first_resources != resource_hash) { fputs("title_slice: nondeterministic native state hash\n", stderr); return 2; }
     }
     if (memcmp(first_frames, frame_hashes, sizeof first_frames)) { fputs("title_slice: nondeterministic frame hashes\n", stderr); return 2; }
+    if (memcmp(first_menu_frames, menu_frame_hashes, sizeof first_menu_frames)) { fputs("title_slice: nondeterministic menu frame hashes\n", stderr); return 2; }
     if (first != second) { fputs("title_slice: nondeterministic state hash\n", stderr); return 2; }
+    { const char *select = getenv("PORT_TITLE_MENU_SELECT_PROBE");
+      if (select && *select && *select != '0')
+          printf("title_slice: 51 menu frames, frame-hash series %016" PRIx64 "\n",
+                 hash_state(UINT64_C(14695981039346656037), menu_frame_hashes, sizeof menu_frame_hashes));
+    }
     printf("title_slice: 60 matched title updates, state hash %016" PRIx64
            ", logo init 1, camera 59, work 118, draw callbacks 59\n", first);
     return 0;

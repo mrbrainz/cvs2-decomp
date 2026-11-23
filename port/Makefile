@@ -275,20 +275,27 @@ $(BUILD)/native/title_matched.o: $(BUILD)/native/title_matched.c $(NATIVE_INC)/p
 
 $(BUILD)/native/title_draw_matched.c: ../src/draw_1788B0.c tools/fn_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/fn_source.py $@ '#include "m2c.h"\nvoid draw_ambience_set(float), draw_bilinear_set(int);\ns32 cpSetTrnslMode(int, int);\nvoid camera_set_on_ad_demo_grid(int), camera_set_on_cockpit_grid(void), draw_work_model(int);\n' ../src/draw_1788B0.c:draw_initialize ../src/draw_1788B0.c:draw_AdDemo
+	$(PY) tools/fn_source.py $@ '#include "m2c.h"\nvoid draw_ambience_set(float), draw_bilinear_set(int);\ns32 cpSetTrnslMode(int, int);\nvoid camera_set_on_ad_demo_grid(int), camera_set_on_demo_grid(int), camera_set_on_cockpit_grid(void), draw_work_model(int);\n' ../src/draw_1788B0.c:draw_initialize ../src/draw_1788B0.c:draw_AdDemo ../src/draw_1788B0.c:draw_dm23
 
 $(BUILD)/native/title_draw_matched.o: $(BUILD)/native/title_draw_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-$(BUILD)/native/title_menu_matched.c: ../src/cs_151DB0.c tools/fn_source.py Makefile
+$(BUILD)/native/title_menu_matched.c: ../src/cs_151DB0.c ../src/replay.c ../src/net_1A1A30.c tools/fn_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/fn_source.py $@ '#include "m2c.h"\n' ../src/cs_151DB0.c:cs_main_menu00
+	$(PY) tools/fn_source.py $@ '#include "m2c.h"\ntypedef struct { f32 a,b,c,d; } V4f;\ntypedef struct { f32 x,y,z; } V3f;\ntypedef struct { s8 state,model,kind; u8 id; s8 pos; } MenuModel;\nextern s8 result_flag, cursor, CS_Option_Work[], mode_nml_tbl[], mode_sec_tbl[], modemax, *modetbl, CS_PadInfo[], enable_mode_tbl[];\nextern s8 *mode_udlr_tbl[];\nextern s16 lever;\nextern u16 Psw[];\nextern V4f op_argb_tbl[];\nextern V3f op_p3_tbl[], cs_menu_001_pos[], cs_menu_pos[];\nextern MenuModel menu_model_set00_tbl[3];\nextern u8 model_work[];\nextern void (*cs_menu_move_jp__432[])(), (*cs_main_menu_jmp__66[])();\nvoid cs_main_menu00(void), cs_main_menu01(void), cs_main_menu02(void), cs_main_menu03(void), draw_dm23(void);\nstatic void cs_menu_move(void *);\nvoid *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);\nvoid menu_model_set00(void), mode_cover_set(void), sel_item00_set(void), Replay_stop(void), CS_ConfigSet(void);\ns8 mode_enable_sub(s8, s8);\n' ../src/cs_151DB0.c:MainMenu ../src/cs_151DB0.c:cs_main_menu00 ../src/cs_151DB0.c:cs_main_menu01 ../src/cs_151DB0.c:cs_main_menu02 ../src/cs_151DB0.c:mode_enable_sub ../src/cs_151DB0.c:mode_cover_set ../src/cs_151DB0.c:cs_menu_move ../src/cs_151DB0.c:menu_model_set00 ../src/replay.c:Replay_stop ../src/net_1A1A30.c:CS_ConfigSet
 
 $(BUILD)/native/title_menu_matched.o: $(BUILD)/native/title_menu_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-$(BUILD)/title_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
-	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+$(BUILD)/native/title_menu_select_matched.c: ../src/cs_151DB0.c tools/fn_source.py Makefile
+	@mkdir -p $(dir $@)
+	$(PY) tools/fn_source.py $@ '#include "m2c.h"\ntypedef struct { f32 a,b,c,d; } V4f;\ntypedef struct { f32 x,y,z; } V3f;\nextern s8 cursor, modemax, *modetbl, CS_PadInfo[], enable_mode_tbl[], menu_up_tbl[], menu_down_tbl[], menu_left_tbl[], menu_right_tbl[], set01_arc_id[];\nextern u16 Psw[];\nextern V3f op_p3_tbl[], cs_submenu_pos2[], cs_submenu_pos3[];\nextern V4f op_argb_tbl[];\nextern u8 model_work[];\nextern char **menu_mes_tbl[];\nstatic s8 mode_pad_enable_sub(void), cs_menu_in_check(void);\nextern void (*cs_menu_move_jp__432[])();\nstatic void cs_menu_move(void *);\nvoid *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);\nvoid menu_model_set01(s32);\nvoid dc00_mes_disp(void);\nvoid nfSetColor(s32), nfDisp(char *, f32, f32, f32);\nvoid yes_no_disp_yu(s8, s32);\n' ../src/cs_151DB0.c:cs_main_menu03 ../src/cs_151DB0.c:mode_pad_enable_sub ../src/cs_151DB0.c:cs_menu_in_check ../src/cs_151DB0.c:joy_ok_ck_sub ../src/cs_151DB0.c:joy_ok_ck_each ../src/cs_151DB0.c:joy_cancel_ck_each ../src/cs_151DB0.c:joy_cancel_ck ../src/cs_151DB0.c:cs_menu_move ../src/cs_151DB0.c:menu_model_set01 ../src/cs_151DB0.c:dc00_mes_disp
+
+$(BUILD)/native/title_menu_select_matched.o: $(BUILD)/native/title_menu_select_matched.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/title_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/native/title_menu_select_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
+	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/native/title_menu_select_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 titletest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice
@@ -302,6 +309,9 @@ titlestarttest: $(BUILD)/title_slice
 
 titlemenuentrytest: $(BUILD)/title_slice
 	PORT_TITLE_START_PROBE=1 PORT_TITLE_MENU_ENTRY_PROBE=1 ./$(BUILD)/title_slice $${PORT_TITLE_ENTRY}
+
+titlemenuselecttest: $(BUILD)/title_slice
+	PORT_TITLE_START_PROBE=1 PORT_TITLE_MENU_ENTRY_PROBE=1 PORT_TITLE_MENU_INIT_PROBE=1 PORT_TITLE_MENU_SELECT_PROBE=1 ./$(BUILD)/title_slice $${PORT_TITLE_ENTRY}
 
 # P74: both paths execute the same P70 title entry twice; CPU raw frames are the
 # local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.
