@@ -76,9 +76,9 @@ void type00_int_0029C080(PLW *arg0) {
     arg0->unk_155 = 1;
     arg0->unk_156 = 1;
     arg0->disp_flags = 0;
-    arg0->scale_z = 0x3F800000;
-    arg0->scale_y = 0x3F800000;
-    arg0->scale_x = 0x3F800000;
+    arg0->scale_z_bits = 0x3F800000;
+    arg0->scale_y_bits = 0x3F800000;
+    arg0->scale_x_bits = 0x3F800000;
     arg0->alpha = 1.0f;
     *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     arg0->unk_0A5[0] = 1;
@@ -206,9 +206,9 @@ void type01_int_0029C3D0(PLW *arg0) {
     temp_a2 = temp_s0->dir;
     arg0->dir = temp_a2;
     arg0->disp_flags = 0;
-    arg0->scale_z = 0x3F800000;
-    arg0->scale_y = 0x3F800000;
-    arg0->scale_x = 0x3F800000;
+    arg0->scale_z_bits = 0x3F800000;
+    arg0->scale_y_bits = 0x3F800000;
+    arg0->scale_x_bits = 0x3F800000;
     arg0->alpha = 1.0f;
     *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     arg0->unk_002 = 1;

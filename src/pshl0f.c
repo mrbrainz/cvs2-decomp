@@ -109,9 +109,9 @@ void pshl0f_00_int(PLW *wk) {
     temp_s2_3 = temp_s0->pos_y;
     wk->pos_y = temp_s2_3 + fptosi(64.0f * temp_s0->unk_04C);
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(struct pcv3 *)&wk->unk_048 = *(struct pcv3 *)&temp_s0->unk_048;
     wk->unk_0A5[0] = 1;

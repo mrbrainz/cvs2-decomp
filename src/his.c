@@ -522,7 +522,7 @@ void his_model_007(s32 a0) {
         arg0->unk_004 = temp_a1 + 1;
         arg0->unk_002 = 1;
         arg0->unk_005 = 0;
-        *(struct vec3f_007 *)&arg0->unk_054 = *(struct vec3f_007 *)&arg0->unk_030;
+        *(struct vec3f_007 *)&arg0->unk_054_bits = *(struct vec3f_007 *)&arg0->unk_030;
         /* fallthrough */
     case 1:
         if (arg0->unk_022 != 0) {

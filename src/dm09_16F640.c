@@ -201,8 +201,8 @@ void dm09_akebono_set2(PLW *wk) {
         temp_v0->timer = 0;
         temp_v0->timer2 = 0;
         M2C_FIELD(temp_v0, s32 *, 0x60) = 0x3F666666;
-        temp_v0->scale_x = 0;
-        temp_v0->scale_y = 0;
-        temp_v0->scale_z = 0;
+        temp_v0->scale_x_bits = 0;
+        temp_v0->scale_y_bits = 0;
+        temp_v0->scale_z_bits = 0;
     }
 }

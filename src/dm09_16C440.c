@@ -370,9 +370,9 @@ static void round_etc_set_sub(void *arg0, s32 arg1) {
     *(V3x *)&w->unk_070 = *(V3x *)&w->unk_030;
     w->unk_023 = 0;
     w->unk_022 = 0;
-    w->scale_z = 0;
-    w->scale_y = 0;
-    w->scale_x = 0;
+    w->scale_z_bits = 0;
+    w->scale_y_bits = 0;
+    w->scale_x_bits = 0;
     w->disp_flags = 0x401;
     w->unk_088 = w->vel_x;
     w->unk_02C = model_work + 0x60;
@@ -562,9 +562,9 @@ static void judgement_etc_set_sub(s32 arg0, s32 arg1) {
     *(V3x *)&w->unk_070 = *(V3x *)&w->unk_030;
     w->unk_023 = 0;
     w->unk_022 = 0;
-    w->scale_z = 0;
-    w->scale_y = 0;
-    w->scale_x = 0;
+    w->scale_z_bits = 0;
+    w->scale_y_bits = 0;
+    w->scale_x_bits = 0;
     w->disp_flags = 0x401;
     w->unk_088 = w->vel_x;
     w->unk_02C = model_work + 0x60;
@@ -684,9 +684,9 @@ static void dm09_ko_etc_set(PLW *wk) {
             w->disp_flags = 1;
             break;
         case 1:
-            w->scale_z = 0;
-            w->scale_y = 0;
-            w->scale_x = 0;
+            w->scale_z_bits = 0;
+            w->scale_y_bits = 0;
+            w->scale_x_bits = 0;
             w->disp_flags = 0x401;
             break;
         case 2:
@@ -777,9 +777,9 @@ static void dt_etc_set_sub(void *arg0, s32 arg1) {
             *(V3f *)&temp_v0_2->unk_070 = dm09_dt_etc_tbl00[4];
             temp_v0_2->unk_023 = 0;
             temp_v0_2->unk_022 = 0;
-            temp_v0_2->scale_z = 0;
-            temp_v0_2->scale_y = 0;
-            temp_v0_2->scale_x = 0;
+            temp_v0_2->scale_z_bits = 0;
+            temp_v0_2->scale_y_bits = 0;
+            temp_v0_2->scale_x_bits = 0;
             temp_v0_2->disp_flags = 0x401;
             temp_v0_2->unk_088 = (s16)temp_v0_2->vel_x;
             temp_v0_2->unk_02C = model_work + 0x60;

@@ -165,8 +165,8 @@ void pls1a_int1(PLW *wk) {
     temp_a2 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_a2->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
     wk->unk_024 = 3;
     wk->unk_0A5[0] = 1;

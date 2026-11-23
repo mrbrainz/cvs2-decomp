@@ -208,13 +208,13 @@ void st00_07_move(PLW *arg0) {
         }
         break;
     case 3:
-        arg0->unk_034 = *(f32 *)&arg0->unk_058 + st00_s030_pos[arg0->timer];
+        arg0->unk_034 = *(f32 *)&arg0->unk_058_bits + st00_s030_pos[arg0->timer];
         temp_v1_2 = arg0->timer + 1;
         arg0->timer = temp_v1_2;
         if (temp_v1_2 >= 0xE) {
             arg0->unk_004 = 0;
             arg0->timer = 0;
-            arg0->unk_034 = *(f32 *)&arg0->unk_058;
+            arg0->unk_034 = *(f32 *)&arg0->unk_058_bits;
         }
         break;
     case 4:
@@ -226,7 +226,7 @@ void st00_07_move(PLW *arg0) {
         temp_a0 = arg0->unk_023;
         arg0->unk_088 = temp_a0 + var_a1 + 1;
         arg0->unk_02C = model_work;
-        arg0->unk_034 = *(f32 *)&arg0->unk_058 + (4.0f * flSin((3.1415927f * (5.625f * (f32)arg0->timer)) / 180.0f));
+        arg0->unk_034 = *(f32 *)&arg0->unk_058_bits + (4.0f * flSin((3.1415927f * (5.625f * (f32)arg0->timer)) / 180.0f));
         temp_v1_3 = arg0->timer + 1;
         arg0->timer = temp_v1_3;
         if (temp_v1_3 >= 0x20) {
@@ -250,8 +250,8 @@ void st00_08_move(PLW *arg0);
 void st00_08_move(PLW *arg0) {
     s16 t;
     f32 s = flSin((3.1415927f * (6.5625f * (f32) arg0->timer)) / 180.0f);
-    arg0->unk_030 = *(f32 *)&arg0->unk_054 + (0.3f * (f32) (arg0->unk_022 * arg0->timer));
-    arg0->unk_034 = *(f32 *)&arg0->unk_058 + ((10.0f + (3.0f * (f32) arg0->unk_022)) * s);
+    arg0->unk_030 = *(f32 *)&arg0->unk_054_bits + (0.3f * (f32) (arg0->unk_022 * arg0->timer));
+    arg0->unk_034 = *(f32 *)&arg0->unk_058_bits + ((10.0f + (3.0f * (f32) arg0->unk_022)) * s);
     arg0->unk_038 = *(f32 *)&arg0->unk_05C + (-0.4f * (f32) (arg0->unk_022 * arg0->timer));
     t = arg0->timer + 1;
     arg0->timer = t;

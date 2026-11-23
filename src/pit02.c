@@ -48,15 +48,15 @@ static void pit02_mv00(PLW *wk) {
     if (temp_v1 == 0) {
         wk->unk_004 = temp_v1 + 1;
         wk->disp_flags |= 0x400;
-        wk->scale_x = 0x3F800000;
-        wk->scale_y = 0x3F800000;
-        wk->scale_z = 0x3F800000;
+        wk->scale_x_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F800000;
+        wk->scale_z_bits = 0x3F800000;
         wk->unk_002 = 1;
     }
     if ((wk->unk_004 == 1) && (M2C_FIELD(Sys, s16 *, 0x10C) < 0xA)) {
-        wk->scale_x = 0x3F800000;
-        wk->scale_y = 0x3E400000;
-        wk->scale_z = 0;
+        wk->scale_x_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3E400000;
+        wk->scale_z_bits = 0;
         wk->unk_004 = wk->unk_004 + 1;
     }
     if (Sys->unk_033[6] == 3) {

@@ -213,7 +213,7 @@ static void dm24_work_ini(PLW *wk) {
     wk->disp_flags = 0x421;
     temp_a3 = (u8 *)dm24_pos_tbl + (M2C_FIELD(temp_t2, s8 *, 2) * 0xC);
     *(struct ini_vec3 *)&wk->unk_030 = *(struct ini_vec3 *)temp_a3;
-    *(struct ini_vec3 *)&wk->unk_054 = *(struct ini_vec3 *)&wk->unk_030;
+    *(struct ini_vec3 *)&wk->unk_054_bits = *(struct ini_vec3 *)&wk->unk_030;
     temp_a2 = (u8 *)dm24_fad_tbl + (M2C_FIELD(temp_t2, s8 *, 5) * 0x10);
     *(struct r170_vec4 *)((u8 *)(wk) + 96) = *(struct r170_vec4 *)((u8 *)(temp_a2) + 0);
     wk->unk_020 = M2C_FIELD(temp_v1, s8 *, 2);
@@ -246,7 +246,7 @@ void dm24_work_mov01(PLW *wk) {
     switch (wk->vel_x) {
     case 1:
         temp_v1 = wk->timer;
-        wk->unk_034 = *(f32 *)&wk->unk_058 + (0.01f * (f32)sp18.a[(s8)((temp_v1 / 2) % 8)]);
+        wk->unk_034 = *(f32 *)&wk->unk_058_bits + (0.01f * (f32)sp18.a[(s8)((temp_v1 / 2) % 8)]);
         break;
     default:
         dm24_work_calc(wk);
@@ -271,13 +271,13 @@ void dm24_work_mov06(PLW *wk) {
     temp_v1 = wk->unk_005;
     if (temp_v1 == 0) {
         wk->unk_005 = temp_v1 + 1;
-        *(m6_v3 *)&wk->unk_054 = *(m6_v3 *)&wk->unk_030;
+        *(m6_v3 *)&wk->unk_054_bits = *(m6_v3 *)&wk->unk_030;
         wk->timer2 = 30;
     }
     timer = wk->timer2 - 1;
     wk->timer2 = timer;
     if (timer > 0) {
-        wk->unk_034 = *(f32 *)&wk->unk_058 + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
+        wk->unk_034 = *(f32 *)&wk->unk_058_bits + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
         return;
     }
     wk->timer2 = 0;

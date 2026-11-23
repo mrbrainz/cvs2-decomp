@@ -282,9 +282,9 @@ void pls0d_fr1_int(PLW *wk) {
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->disp_flags = temp_s0->disp_flags | 0x20;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     if (temp_s0->dir != 0) {
         wk->pos_x = wk->pos_x + fptosi(21.0f * wk->unk_048);
@@ -314,9 +314,9 @@ void pls0d_fr2_int(PLW *wk) {
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
-    wk->scale_z = 0;
-    wk->scale_y = 0;
-    wk->scale_x = 0;
+    wk->scale_z_bits = 0;
+    wk->scale_y_bits = 0;
+    wk->scale_x_bits = 0;
     wk->alpha = 0.0f;
     if (temp_s0->dir != 0) {
         wk->pos_x = wk->pos_x + fptosi(21.0f * wk->unk_048);
@@ -335,9 +335,9 @@ void pls0d_fr2_int(PLW *wk) {
 void pls0d_fr5_int();
 void pls0d_fr5_int(PLW *wk) {
     pls0d_fr2_int(wk);
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
 }
 

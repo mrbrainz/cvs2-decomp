@@ -1578,7 +1578,7 @@ void ge_model_020(PLW *wk) {
         wk->unk_030 = 12.0f;
         wk->timer = 0x1E;
         dm09_dist_calc(sp70, &wk->unk_030, &wk->unk_070);
-        dm09_sp_calc_us(sp70, &wk->unk_054, &wk->unk_070, wk->timer);
+        dm09_sp_calc_us(sp70, &wk->unk_054_bits, &wk->unk_070, wk->timer);
         ge_model_020_sub(wk);
         /* fallthrough */
     case 1:
@@ -1588,7 +1588,7 @@ void ge_model_020(PLW *wk) {
                 wk->unk_004 += 1;
                 return;
             }
-            dm09_pos_add(&wk->unk_030, &wk->unk_054, &wk->unk_070);
+            dm09_pos_add(&wk->unk_030, &wk->unk_054_bits, &wk->unk_070);
         }
         break;
     case 2:

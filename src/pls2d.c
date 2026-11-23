@@ -336,8 +336,8 @@ void pls2d_int(PLW *wk) {
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_0A5[0] = 1;
@@ -517,8 +517,8 @@ void pls2d_fr5_int(PLW *wk) {
     wk->dir = 0;
     temp_v1 = temp_s1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 7);
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s1->disp_prio;
     wk->unk_002 = 1;

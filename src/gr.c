@@ -737,14 +737,14 @@ void gr_move0001(PLW *arg0) {
         if (gr_dead_check((s32) arg0) == 0) {
             arg0->unk_034 = (f32) (gr_data_ix * -0x15);
             if (gr_dec_timer != 0) {
-                arg0->scale_x = 0x3F800000;
-                arg0->scale_y = 0x3F800000;
-                arg0->scale_z = 0x3F800000;
+                arg0->scale_x_bits = 0x3F800000;
+                arg0->scale_y_bits = 0x3F800000;
+                arg0->scale_z_bits = 0x3F800000;
                 break;
             }
-            arg0->scale_x = 0x3F800000;
-            arg0->scale_y = 0x3F48B439;
-            arg0->scale_z = 0;
+            arg0->scale_x_bits = 0x3F800000;
+            arg0->scale_y_bits = 0x3F48B439;
+            arg0->scale_z_bits = 0;
         }
         break;
     case 0x63:
@@ -803,18 +803,18 @@ static void gr_col_set3(PLW *wk) {
     idx = (temp_a3 + gr_data_ptr) % gr_panel_num;
     if (ReplayInfo[9 + idx * 0x14] != 0) {
         if (temp_a3 == gr_data_ix) {
-            wk->scale_x = 0x3F800000;
-            wk->scale_y = 0x3F800000;
-            wk->scale_z = 0x3F800000;
+            wk->scale_x_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3F800000;
+            wk->scale_z_bits = 0x3F800000;
         } else {
-            wk->scale_x = 0x3F19999A;
-            wk->scale_y = 0x3F19999A;
-            wk->scale_z = 0x3F19999A;
+            wk->scale_x_bits = 0x3F19999A;
+            wk->scale_y_bits = 0x3F19999A;
+            wk->scale_z_bits = 0x3F19999A;
         }
     } else {
-        wk->scale_x = 0x3F19999A;
-        wk->scale_y = 0x3F19999A;
-        wk->scale_z = 0x3F19999A;
+        wk->scale_x_bits = 0x3F19999A;
+        wk->scale_y_bits = 0x3F19999A;
+        wk->scale_z_bits = 0x3F19999A;
     }
 }
 #pragma divbyzerocheck off
@@ -1050,9 +1050,9 @@ static void replay_set02(void) {
         temp_v0->unk_021 = 0;
         temp_v0->disp_flags = 1;
         temp_v0->alpha = 1.0f;
-        temp_v0->scale_x = 0x3F800000;
-        temp_v0->scale_y = 0x3F800000;
-        temp_v0->scale_z = 0x3F800000;
+        temp_v0->scale_x_bits = 0x3F800000;
+        temp_v0->scale_y_bits = 0x3F800000;
+        temp_v0->scale_z_bits = 0x3F800000;
     }
 }
 

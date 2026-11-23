@@ -171,8 +171,8 @@ void dm08_id02_init(PLW *wk) {
     wk->unk_004 += 1;
     wk->disp_flags = (s32) (wk->disp_flags & ~0xE);
     wk->disp_flags = (s32) (wk->disp_flags | 0x4000);
-    wk->unk_054 = 0x3B800000;
-    wk->unk_058 = 0x3B800000;
+    wk->unk_054_bits = 0x3B800000;
+    wk->unk_058_bits = 0x3B800000;
 }
 
 f32 flCos(f32);
@@ -308,7 +308,7 @@ void dm08_id08(PLW *wk) {
             M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
             temp_a2_2 = (u8 *)id08_pos__411 + ((u8) wk->unk_021 * 0xC);
             { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_a2_2 + 0); }
-            wk->unk_058 = 0x3E000000;
+            wk->unk_058_bits = 0x3E000000;
             wk->timer = 8;
             /* fallthrough */
         case 1:
@@ -413,9 +413,9 @@ void dm08_id0e(PLW *wk) {
         wk->unk_004 += 1;
         if ((u8) wk->unk_021 == 0) {
             wk->disp_flags |= 0x400;
-            wk->scale_x = 0x3F800000;
-            wk->scale_y = 0x3E28F5C3;
-            wk->scale_z = 0;
+            wk->scale_x_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3E28F5C3;
+            wk->scale_z_bits = 0;
             return;
         }
         temp_a2 = (u8 *)pos_tbl__524 + (Sys->unk_03B[0x1D] * 0xC);

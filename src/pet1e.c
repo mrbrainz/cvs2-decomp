@@ -83,9 +83,9 @@ void pet1e_int(PLW *wk, PLW *arg1) {
     wk->cd = arg1->cd;
     wk->unk_022 = 0;
     pet1e_char_set2(wk, 3);
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = arg1->disp_prio;
     wk->dir = arg1->dir;

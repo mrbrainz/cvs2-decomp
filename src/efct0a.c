@@ -116,13 +116,13 @@ static void efct0a_char_set(PLW *wk) {
     }
     if (wk->frm_03 == 0) {
         wk->disp_flags = 0x400;
-        wk->scale_x = 0x3F19999A;
-        wk->scale_y = 0x3E99999A;
-        wk->scale_z = 0x3F19999A;
+        wk->scale_x_bits = 0x3F19999A;
+        wk->scale_y_bits = 0x3E99999A;
+        wk->scale_z_bits = 0x3F19999A;
         return;
     }
     wk->disp_flags = 0;
-    wk->scale_x = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_z = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
 }

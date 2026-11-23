@@ -109,9 +109,9 @@ void pshl28_01_int(PLW *wk) {
     }
     wk->pos_y = temp_s0->pos_y + (s32) ((f32) var_s2 * temp_s0->unk_04C);
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     wk->unk_050 = 1.0f;
     wk->unk_04C = 1.0f;
@@ -290,9 +290,9 @@ void pshl28_03_int(PLW *wk) {
     }
     wk->pos_y = temp_s0->pos_y;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     wk->unk_050 = 1.0f;
     wk->unk_04C = 1.0f;

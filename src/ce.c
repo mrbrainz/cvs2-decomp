@@ -855,14 +855,14 @@ void ce_work_mov03_00(PLW *arg0) {
     case 1:
         if (color_edit_work.bytes[2] == idx) {
             v = 0x3F800000;
-            arg0->scale_z = v;
-            arg0->scale_y = v;
-            arg0->scale_x = v;
+            arg0->scale_z_bits = v;
+            arg0->scale_y_bits = v;
+            arg0->scale_x_bits = v;
         } else {
             v = 0x3F000000;
-            arg0->scale_z = v;
-            arg0->scale_y = v;
-            arg0->scale_x = v;
+            arg0->scale_z_bits = v;
+            arg0->scale_y_bits = v;
+            arg0->scale_x_bits = v;
         }
         break;
     }
@@ -1129,13 +1129,13 @@ void ce_work_mov0c(PLW *arg0) {
     }
     if (arg0->unk_023 == 1) {
         arg0->disp_flags |= 0x400;
-        arg0->scale_z = 0x3F000000;
-        arg0->scale_y = 0x3F000000;
-        arg0->scale_x = 0x3F000000;
+        arg0->scale_z_bits = 0x3F000000;
+        arg0->scale_y_bits = 0x3F000000;
+        arg0->scale_x_bits = 0x3F000000;
         if (color_edit_work.bytes[7] != 0) {
-            arg0->scale_z = 0x3F800000;
-            arg0->scale_y = 0x3F800000;
-            arg0->scale_x = 0x3F800000;
+            arg0->scale_z_bits = 0x3F800000;
+            arg0->scale_y_bits = 0x3F800000;
+            arg0->scale_x_bits = 0x3F800000;
         }
     }
 }
@@ -1153,9 +1153,9 @@ void ce_work_mov0d(PLW *arg0) {
         arg0->disp_flags |= 0x411;
         *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)(dc09_pos_00 + arg0->unk_023 * 0xC);
         arg0->unk_038 = arg0->unk_038 - (0.2f + 0.01f * (f32)arg0->unk_023);
-        arg0->scale_x = 0x41000000;
-        arg0->scale_y = 0x3F800000;
-        arg0->scale_z = 0x41000000;
+        arg0->scale_x_bits = 0x41000000;
+        arg0->scale_y_bits = 0x3F800000;
+        arg0->scale_z_bits = 0x41000000;
         M2C_FIELD(arg0, s32 *, 0x48) = 0x3F333333;
         M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F266666;
         M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
@@ -1167,12 +1167,12 @@ void ce_work_mov0d(PLW *arg0) {
     if ((w = color_edit_work.fields.unk1c) != 0 && ((s16)w & (1 << arg0->unk_023))) {
         if ((arg0->timer / 30) % 2 != 0) {
             v = 0x3F4CCCCD;
-            arg0->scale_x = v;
-            arg0->scale_z = v;
+            arg0->scale_x_bits = v;
+            arg0->scale_z_bits = v;
         } else {
             v = 0x3F000000;
-            arg0->scale_x = v;
-            arg0->scale_z = v;
+            arg0->scale_x_bits = v;
+            arg0->scale_z_bits = v;
         }
         arg0->unk_002 = 1;
     }

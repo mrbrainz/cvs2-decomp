@@ -134,8 +134,8 @@ void pls19_int0(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     if (temp_s0->dir == 0) {
         wk->pos_x = wk->pos_x - fptosi(96.0f * temp_s0->unk_048);
@@ -202,8 +202,8 @@ void pls19_int1(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     if (temp_s0->dir == 0) {
         wk->pos_x = wk->pos_x - fptosi(32.0f * temp_s0->unk_048);
@@ -266,8 +266,8 @@ void pls19_int2(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
@@ -363,8 +363,8 @@ void pls19_int3(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
@@ -463,8 +463,8 @@ void pls19_int4(PLW *wk) {
     temp_a1 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_a1->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_a1->disp_prio;
@@ -511,8 +511,8 @@ void pls19_int5(PLW *wk) {
     temp_a3 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_a3->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a3->pos_fx_x;
     wk->alpha = 0.75f;
     wk->disp_flags |= 0x20;
@@ -570,8 +570,8 @@ void pls19_int6(PLW *wk) {
     temp_a3 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_a3->cd;
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a3->pos_fx_x;
     wk->alpha = 0.5f;
     wk->disp_flags |= 0x20;
