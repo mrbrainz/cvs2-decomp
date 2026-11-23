@@ -321,6 +321,16 @@ titlemenuentrytest: $(BUILD)/title_slice
 titlemenuselecttest: $(BUILD)/title_slice
 	PORT_TITLE_START_PROBE=1 PORT_TITLE_MENU_ENTRY_PROBE=1 PORT_TITLE_MENU_INIT_PROBE=1 PORT_TITLE_MENU_SELECT_PROBE=1 ./$(BUILD)/title_slice $${PORT_TITLE_ENTRY}
 
+# P65 native cold boot: matched boot-path TUs (tools/boot_tus.txt) + shims + ELF-initialised data + holes.
+# `make boottest` runs it (PORT_BOOT_STRICT=1 stops at the first hole); a P70 capture as PORT_TITLE_ENTRY
+# compares Sys/Psw at the title entry. Needs `make nativeall` objects for those TUs.
+BOOT_ELF ?= ../disc/SLUS_202.46
+bootslice: $(BUILD)/libport_shims.a $(NATIVE_INC)/plw_offmap.c
+	tools/boot_link.sh $(BOOT_ELF) $(BUILD)/boot
+
+boottest: bootslice
+	PORT_HEADLESS=1 ./$(BUILD)/boot/boot_slice $(PORT_TITLE_ENTRY)
+
 # P74: both paths execute the same P70 title entry twice; CPU raw frames are the
 # local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.
 TITLE_GPU_OUT ?= ../try/scratch/p74
