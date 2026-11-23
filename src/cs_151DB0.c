@@ -127,7 +127,7 @@ extern s8 menu_down_tbl[];
 extern s8 menu_left_tbl[];
 extern s8 menu_right_tbl[];
 M2C_UNK dc00_mes_disp();
-M2C_UNK menu_model_set01(M2C_UNK);
+void menu_model_set01(s32 arg0);
 static s8 mode_pad_enable_sub(void);
 static s8 cs_menu_in_check(void);
 void cs_main_menu03(void) {
@@ -877,6 +877,67 @@ void menu_model_set00(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", menu_model_set01);
+extern V3f cs_submenu_pos2[];
+extern V3f cs_submenu_pos3[];
+extern u8 set01_arc_id[3];
+void menu_model_set01(s32 arg0) {
+    void *wk;
+    s32 i;
+    s32 n;
+    s32 base;
+    void *wk2;
+
+    if (Sys->unk_03B[0xB] == 1) {
+        n = 2;
+        base = 0xB;
+    } else {
+        n = 3;
+        base = 8;
+    }
+    for (i = 0; i < n; i++) {
+        if ((wk = Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)wk + 0x10) = cs_menu_move;
+        *(s8 *)((u8 *)wk + 2) = 0;
+        *(s32 *)((u8 *)wk + 0x28) |= 0x401;
+        *(s32 *)((u8 *)wk + 0x90) = 7;
+        *(s16 *)((u8 *)wk + 0x88) = *(s16 *)((u8 *)wk + 0x90);
+        *(u8 **)((u8 *)wk + 0x2C) = model_work + 0x40;
+        *(s8 *)((u8 *)wk + 0x23) = 5;
+        if (Sys->unk_03B[0xB] == 1) {
+            *(V3f *)((u8 *)wk + 0x30) = cs_submenu_pos2[i];
+            *(u8 *)((u8 *)wk + 0x21) = i;
+        } else {
+            *(V3f *)((u8 *)wk + 0x30) = cs_submenu_pos3[i];
+            *(u8 *)((u8 *)wk + 0x21) = set01_arc_id[i];
+        }
+        *(V3f *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(s32 *)((u8 *)wk + 0x64) = 0x3F800000;
+        *(s32 *)((u8 *)wk + 0x68) = 0x3E2C0831;
+        *(s32 *)((u8 *)wk + 0x6C) = 0;
+        wk2 = Pull_work(0, 3, 0);
+        if (wk2 == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)wk2 + 0x10) = cs_menu_move;
+        *(s8 *)((u8 *)wk2 + 2) = 0;
+        *(s32 *)((u8 *)wk2 + 0x90) = base + i;
+        *(s16 *)((u8 *)wk2 + 0x88) = *(s16 *)((u8 *)wk2 + 0x90);
+        *(u8 **)((u8 *)wk2 + 0x2C) = model_work + 0x40;
+        *(s8 *)((u8 *)wk2 + 0x23) = 6;
+        if (Sys->unk_03B[0xB] == 1) {
+            *(u8 *)((u8 *)wk2 + 0x21) = i;
+        } else {
+            *(u8 *)((u8 *)wk2 + 0x21) = set01_arc_id[i];
+        }
+        *(V3f *)((u8 *)wk2 + 0x30) = op_p3_tbl[0];
+        *(V3f *)((u8 *)wk2 + 0x7C) = op_p3_tbl[1];
+        *(V4f *)((u8 *)wk2 + 0x60) = op_argb_tbl[0];
+        *(V3f *)((u8 *)wk2 + 0x48) = op_p3_tbl[1];
+        *(s32 *)((u8 *)wk2 + 0x28) = 1;
+        *(void **)((u8 *)wk2 + 0x18) = wk;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", dc00_mes_disp);
