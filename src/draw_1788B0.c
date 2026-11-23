@@ -34,7 +34,7 @@ static s32 draw_initialize(void) {
 
 M2C_UNK camera_set_on_cockpit_grid();
 static M2C_UNK draw_initialize();
-M2C_UNK draw_work_model(M2C_UNK);
+static void draw_work_model(s32 arg0);
 M2C_UNK flClear(M2C_UNK, M2C_UNK);
 void draw_here();
 void draw_here(void) {
@@ -46,7 +46,7 @@ void draw_here(void) {
 
 M2C_UNK camera_set_on_cockpit2_grid();
 static M2C_UNK draw_initialize();
-M2C_UNK draw_work_model(M2C_UNK);
+static void draw_work_model(s32 arg0);
 void draw_dm00();
 void draw_dm00(void) {
     draw_initialize();
@@ -234,7 +234,110 @@ block_4:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_work_model);
+extern u8 *Work_chain_top[];
+void draw_work_board_sub(void *);
+void draw_work_board_sub2(void *);
+void draw_work_model_sub(void *, s32);
+void draw_work_sprite_sub(void *);
+static void draw_work_model(s32 arg0) {
+    u8 *list[300];
+    s32 n;
+    u8 *p;
+    u8 *a;
+    u8 *b;
+    u8 **v;
+    u8 **s1;
+    s32 i;
+    s32 a2;
+    s32 a3;
+    s32 fl;
+    s32 t0;
+    u8 **t1;
+    f32 f0;
+    f32 f1;
+
+    n = 0;
+    if ((arg0 & 0xFF) == 7) {
+        p = Work_chain_top[arg0 & 0xFF];
+        if (p != 0) {
+            do {
+                if (*(s8 *)(p + 2) != 0) {
+                    fl = *(s32 *)(p + 0x28);
+                    if (fl & 0x8000) {
+                        draw_work_sprite_sub(p);
+                    } else if (fl & 0x10000) {
+                        draw_work_board_sub(p);
+                    } else if (fl & 0x40000) {
+                        draw_work_board_sub2(p);
+                    } else if (*(s32 *)(p + 0x2C) != 0) {
+                        draw_work_model_sub(p, arg0);
+                    }
+                }
+                p = *(u8 **)(p + 0xC);
+            } while (p != 0);
+        }
+    } else {
+        p = Work_chain_top[arg0 & 0xFF];
+        if (p != 0) {
+            s1 = list;
+            v = s1;
+            do {
+                *v = p;
+                p = *(u8 **)(p + 0xC);
+                v++;
+                n++;
+            } while (p != 0);
+            t0 = n - 1;
+            if (t0 >= 0) {
+                do {
+                    a3 = -1;
+                    a2 = 1;
+                    if (t0 > 0) {
+                        do {
+                            a = list[a2 - 1];
+                            b = list[a2];
+                            if (*(s32 *)(a + 0x28) & 1) {
+                                f1 = *(f32 *)(a + 0x38);
+                            } else {
+                                f1 = 0.0f;
+                            }
+                            if (*(s32 *)(b + 0x28) & 1) {
+                                f0 = *(f32 *)(b + 0x38);
+                            } else {
+                                f0 = 0.0f;
+                            }
+                            if (!(f1 <= f0)) {
+                                a3 = a2 - 1;
+                                list[a3] = b;
+                                list[a2] = a;
+                            }
+                            a2 += 1;
+                        } while (t0 >= a2);
+                    }
+                    t0 = a3;
+                } while (a3 >= 0);
+                }
+            for (i = 0; i < n; i++) {
+                {
+                    a = *s1;
+                    if (*(s8 *)(a + 2) != 0) {
+                        fl = *(s32 *)(a + 0x28);
+                        if (fl & 0x8000) {
+                            draw_work_sprite_sub(a);
+                        } else if (fl & 0x10000) {
+                            draw_work_board_sub(a);
+                        } else if (fl & 0x40000) {
+                            draw_work_board_sub2(a);
+                        } else if (*(s32 *)(a + 0x2C) != 0) {
+                            draw_work_model_sub(a, arg0);
+                        }
+                    }
+                    s1++;
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_work_model2);
 

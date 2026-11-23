@@ -18,7 +18,7 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-M2C_UNK vms_file_exist_ck(M2C_UNK);
+static s32 vms_file_exist_ck(s32 arg0);
 void bupCheckDatafile();
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupGetTimestamp2);
@@ -145,7 +145,65 @@ void Vms_init(void) {
     current_drive = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_check_unit);
+static void check_out_ck();
+extern s32 vms_keep;
+extern s32 Ps2_card_work[];
+s32 ps2McGetInfo(s32, M2C_UNK);
+s32 ps2McSync(M2C_UNK);
+extern u8 Ps2_slot_work[];
+extern s32 target_drive;
+s32 Vms_check_unit(void);
+s32 Vms_check_unit(void) {
+    s32 *temp_s0;
+
+    switch (vms_routine) {
+    case 0:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        target_drive = 0;
+        vms_keep = 0;
+    case 10:
+        if (ps2McGetInfo(target_drive, 0) < 0) {
+fail:
+            if (target_drive == 0) {
+                vms_routine = 10;
+                target_drive = 1;
+                goto m1;
+            }
+tail:
+            vms_routine = 0;
+            return vms_keep;
+        }
+        vms_routine += 1;
+    case 1:
+    case 11:
+        temp_s0 = (s32 *)(Ps2_slot_work + target_drive * 0xC);
+        switch (ps2McSync(0)) {
+        case 0:
+c0:
+            if (*temp_s0 == 2) {
+                vms_keep |= 1 << target_drive;
+            }
+            goto fail;
+        case 1:
+            if (*temp_s0 != 2) {
+                goto fail;
+            }
+            check_out_ck(target_drive);
+            if (Ps2_card_work[2] >= -2) {
+                goto c0;
+            }
+            goto fail;
+        default:
+            goto m1;
+        }
+    default:
+        goto tail;
+    }
+m1:
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_drive_check_unit);
 
@@ -163,7 +221,88 @@ INCLUDE_ASM("asm/nonmatchings/vms", Vms_save_data);
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_load_data);
 
-INCLUDE_ASM("asm/nonmatchings/vms", vms_file_exist_ck);
+static void file_name_set(s32 arg0);
+s32 ps2McGetDir(s32, s32, char *, s32, u8 *);
+extern char target_name[];
+extern u8 table[];
+static s32 vms_file_exist_ck(s32 arg0) {
+    s32 r;
+    s32 *slot;
+
+    switch (vms_routine) {
+    case 0:
+        r = ps2McSync(0);
+        if (r >= 0) {
+            vms_keep = 0;
+            target_drive = 0;
+    case 1:
+            r = ps2McGetInfo(target_drive, 0);
+            if (r < 0) {
+block_10:
+                if (target_drive == 0) {
+                    vms_routine = 1;
+                    target_drive = 1;
+                    goto block_32;
+                }
+                vms_routine = 0;
+                return vms_keep;
+            }
+            {
+                vms_routine = 2;
+    case 2:
+                slot = (s32 *)(Ps2_slot_work + target_drive * 0xC);
+                switch (ps2McSync(0)) {
+                case 0:
+                    goto block_18;
+                case 1:
+                    goto chk;
+                default:
+                    goto block_32;
+                }
+block_18:
+                if (slot[0] == 2 && slot[2] != 0) {
+                    vms_routine += 1;
+                    goto block_32;
+                }
+                goto block_10;
+chk:
+                if (slot[0] != 2) {
+                    goto block_10;
+                }
+                check_out_ck(target_drive);
+                if (Ps2_card_work[2] == -2) {
+                    goto block_10;
+                }
+                if (Ps2_card_work[2] == -1) {
+                    goto block_18;
+                }
+                goto block_10;
+            }
+        }
+        goto block_32;
+    case 3:
+        file_name_set(arg0);
+        r = ps2McGetDir(target_drive, 0, target_name, 1, table);
+        if (r < 0) {
+            goto block_10;
+        }
+        vms_routine += 1;
+    case 4:
+        switch (ps2McSync(0)) {
+        case 0:
+            if (Ps2_card_work[2] == 1) {
+                vms_keep |= 1 << target_drive;
+            }
+        case 1:
+            goto block_10;
+        default:
+            goto block_32;
+        }
+    default:
+block_32:
+        return -1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", vms_file_exist_ck2);
 
@@ -286,7 +425,6 @@ extern char anon_1130_003E3228[];
 extern char anon_1136_003E3238[];
 extern char *mc_data_name[];
 extern char target_name[];
-static void file_name_set(s32 arg0);
 static void file_name_set(s32 arg0) {
     char *v = mc_data_name[arg0];
     sprintf(target_name, anon_1136_003E3238, anon_1130_003E3228, v, anon_1130_003E3228, v);
@@ -296,7 +434,6 @@ INCLUDE_ASM("asm/nonmatchings/vms", icon_name_set);
 
 extern s8 CS_Option_Work[];
 extern s32 Ps2_card_work[];
-static void check_out_ck();
 static void check_out_ck(s32 arg0) {
     if ((CS_Option_Work[0x6] != 0) && (Sys->unk_03B[0xF] == arg0) && (Ps2_card_work[2] == -1)) {
         Sys->unk_03B[0x10] = 1;
