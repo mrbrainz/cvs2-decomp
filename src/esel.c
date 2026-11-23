@@ -281,7 +281,40 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_crs);
 
 INCLUDE_ASM("asm/nonmatchings/esel", setbit_sel_ok_player);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_char_rnd);
+static void cs_snd_chrcur();
+s8 esel_rnd_same_char_ck(void *, s8, s64, s8);
+static void esel_char_rnd(PLW *arg0);
+static void esel_char_rnd(PLW *arg0) {
+    s8 idx;
+    s8 prev;
+    s8 flag;
+    u8 t;
+    u8 *q;
+    u8 tv;
+    s8 sv;
+
+    idx = arg0->unk_548;
+    t = SelectWork.v_u8[6 + idx];
+    if (t == 0x31 || t == 0x32 || arg0->acc_x != 0) {
+        q = &SelectWork.v_u8[0x19 + idx];
+        tv = SelectWork.v_u8[0x19 + idx];
+        tv -= 1;
+        SelectWork.v_u8[0x19 + idx] = tv;
+        if ((tv & 0xFF) <= 0) {
+            SelectWork.v_u8[0x19 + arg0->unk_548] = 4;
+            prev = SelectWork.v_u8[0x1D + arg0->unk_548];
+            flag = Sys->unk_137[0];
+            if (M2C_FIELD(Sys, s32 *, 0x1C) % 3 != 0) {
+                flag = 0;
+            }
+            SelectWork.v_u8[0x1D + arg0->unk_548] = esel_rnd_same_char_ck(arg0, Rnd() % 48U, prev, flag);
+            sv = ((s8 *)&SelectWork.v_u8[0x1D])[arg0->unk_548];
+            arg0->unk_001 = sv;
+            idx = arg0->unk_548;
+            cs_snd_chrcur(idx, idx);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_rnd_same_char_ck);
 
@@ -455,7 +488,32 @@ void esel_work_mov06(void *arg0) {
 
 typedef struct { f32 x, y, z, w; } EselFad;
 extern EselFad esel_fad_tbl[];
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov06_00);
+void esel_work_mov06_00(PLW *arg0);
+void esel_work_mov06_00(PLW *arg0) {
+    s8 temp_v1;
+    s8 a;
+    s8 b;
+    s8 st;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
+    a = temp_v1 / 8;
+    b = temp_v1 % 8;
+    if (player_work[a].vel_y != 5) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    st = arg0->unk_004;
+    if (st == 0) {
+        arg0->unk_004 = (s8)(st + 1);
+        M2C_FIELD(arg0, s32 *, 0x28) |= 0x400;
+        *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[a + 1];
+    }
+    if (SelectWork.v_u8[6 + a] < b + 1) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov06_01);
 
@@ -748,7 +806,6 @@ static void esel_com_blink00_mov(void *arg0) {
 }
 
 M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, s32);
-static void cs_snd_chrcur();
 static void cs_snd_chrcur(s32 arg0, s32 arg1) {
     s32 temp_a1;
 

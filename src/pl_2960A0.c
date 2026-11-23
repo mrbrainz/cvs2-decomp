@@ -14,7 +14,7 @@ void pl_rate_clr_y();
 void pl_rate_clr_x();
 void em_super3_ck();
 
-s32 jp_catch_ck0(s32, s32, s32);
+s32 jp_catch_ck0(PLW *arg0, PLW *arg1, void *arg2);
 s32 jp_catch_check(PLW *arg0, s32 arg1);
 s32 jp_catch_check(PLW *arg0, s32 arg1) {
     PLW *temp_a1;
@@ -23,7 +23,7 @@ s32 jp_catch_check(PLW *arg0, s32 arg1) {
     if (temp_a1->unk_157 == 0) {
         return 0;
     }
-    return jp_catch_ck0((s32) arg0, (s32) temp_a1, arg1);
+    return jp_catch_ck0((PLW *)((s32) arg0), (PLW *)((s32) temp_a1), (void *) arg1);
 }
 
 s32 jp_catch_check2(PLW *arg0, s32 arg1);
@@ -34,7 +34,7 @@ s32 jp_catch_check2(PLW *arg0, s32 arg1) {
     if (temp_a1->unk_1B7 != 0) {
         return 0;
     }
-    return jp_catch_ck0((s32) arg0, (s32) temp_a1, arg1);
+    return jp_catch_ck0((PLW *)((s32) arg0), (PLW *)((s32) temp_a1), (void *) arg1);
 }
 
 s32 jp_catch_check3(PLW *arg0, s32 arg1);
@@ -45,15 +45,40 @@ s32 jp_catch_check3(PLW *arg0, s32 arg1) {
     if (temp_a1->unk_157 != 0) {
         return 0;
     }
-    return jp_catch_ck0((s32) arg0, (s32) temp_a1, arg1);
+    return jp_catch_ck0((PLW *)((s32) arg0), (PLW *)((s32) temp_a1), (void *) arg1);
 }
 
 void jp_catch_check4(s32 a0, s32 arg1);
 void jp_catch_check4(s32 a0, s32 arg1) {
-    jp_catch_ck0(a0, M2C_FIELD(a0, s32 *, 0x3B0), arg1);
+    jp_catch_ck0((PLW *) a0, (PLW *)(M2C_FIELD(a0, s32 *, 0x3B0)), (void *) arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_ck0);
+s32 catch_ck_1(PLW *wk, void *arg1, void *arg2);
+s32 jp_catch_ck0(PLW *arg0, PLW *arg1, void *arg2) {
+    s8 temp_v1;
+
+    if (((u8) arg1->unk_190[0] != 0) || (arg1->unk_141 != 0) || ((u8) arg1->unk_140 != 0) || (arg1->unk_252[3] != 0) || (arg1->unk_15E != 0) || (Sys->unk_13E != 0)) {
+        return 0;
+    }
+    if ((arg1->unk_004 == 1) && ((temp_v1 = arg1->unk_005, (temp_v1 == 0)) || (temp_v1 == 2))) {
+        return catch_ck_1(arg0, arg1, arg2);
+    }
+    if (M2C_FIELD(arg1, s8 *, 0x1A2) != 0) {
+        return catch_ck_1(arg0, arg1, arg2);
+    }
+    if (arg1->unk_005 != 1) {
+        return 0;
+    }
+    if (M2C_FIELD(arg1, u8 *, 0x186) != 6) {
+        if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
+            return 0;
+        }
+        if (M2C_FIELD(arg1, s8 *, 0x187) == -1) {
+            return 0;
+        }
+    }
+    return catch_ck_1(arg0, arg1, arg2);
+}
 
 s32 catch_ck_0(PLW *wk, void *arg1, void *arg2);
 extern void (*rate_dash_tbl__1263[])(PLW *);
@@ -107,7 +132,6 @@ s32 dm_catch_check(PLW *arg0, s32 arg1) {
     return catch_ck_0(arg0,temp_a1, (void *)((void *)arg1));
 }
 
-s32 catch_ck_1(PLW *wk, void *arg1, void *arg2);
 s32 dm_catch_check1(PLW *arg0, s32 arg1);
 s32 dm_catch_check1(PLW *arg0, s32 arg1) {
     PLW *temp_a1;

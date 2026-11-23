@@ -736,7 +736,28 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move02);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move03);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", uvset04);
+extern f32 uv004_tbl[];
+static void uvset04(void *arg0);
+static void uvset04(void *arg0) {
+    u8 *p = (u8 *)arg0;
+    s8 s = *(s8 *)(p + 5);
+    switch (s) {
+    case 0:
+        *(s8 *)(p + 5) = s + 1;
+        *(s8 *)(p + 0x20) = 0;
+    case 1:
+        *(s8 *)(p + 0x20) = *(s8 *)(p + 0x20) - 1;
+        if (*(s8 *)(p + 0x20) <= 0) {
+            p[0x21] += 1;
+            p[0x21] &= 7;
+            *(s8 *)(p + 0x20) = 0x28;
+            *(f32 *)(p + 0x70) = (uv004_tbl[p[0x21] * 2] - *(f32 *)(p + 0x100)) / (f32) *(s8 *)(p + 0x20);
+            *(f32 *)(p + 0x74) = (uv004_tbl[p[0x21] * 2 + 1] - *(f32 *)(p + 0x104)) / (f32) *(s8 *)(p + 0x20);
+        }
+        *(f32 *)(p + 0x100) = *(f32 *)(p + 0x100) + *(f32 *)(p + 0x70);
+        *(f32 *)(p + 0x104) = *(f32 *)(p + 0x104) + *(f32 *)(p + 0x74);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move04);
 
@@ -1173,7 +1194,19 @@ end:
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13_sub);
+f32 flSin(f32);
+static void exbs_set_move13_sub(PLW *arg0);
+static void exbs_set_move13_sub(PLW *arg0) {
+    u8 *p = (u8 *)arg0;
+    *(f32 *)(p + 0x7C) = *(f32 *)(p + 0x7C) + *(f32 *)(p + 0x78);
+    *(s16 *)(p + 0x1E) += 1;
+    if (*(s16 *)(p + 0x1E) >= (s16)*(u8 *)(p + 0x8F)) {
+        *(s16 *)(p + 0x1E) = 0;
+    }
+    *(f32 *)(p + 0x64) = 0.5f * flSin((3.1415927f * ((180.0f / (f32)*(u8 *)(p + 0x8F)) * (f32)*(s16 *)(p + 0x1E))) / 180.0f);
+    *(f32 *)(p + 0x68) = 0.5f * flSin((3.1415927f * ((180.0f / (f32)*(u8 *)(p + 0x8F)) * (f32)*(s16 *)(p + 0x1E))) / 180.0f);
+    *(f32 *)(p + 0x6C) = 0.5f * flSin((3.1415927f * ((180.0f / (f32)*(u8 *)(p + 0x8F)) * (f32)*(s16 *)(p + 0x1E))) / 180.0f);
+}
 
 void exbs_set_move14(PLW *wk);
 void exbs_set_move14(PLW *wk) {

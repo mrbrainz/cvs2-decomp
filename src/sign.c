@@ -190,7 +190,42 @@ static void sign_pos_calc(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pos_calc_cw);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_num_set);
+extern u8 model_work[];
+static void sign_num_set(void *arg0, s32 arg1);
+static void sign_num_set(void *arg0, s32 arg1) {
+    s8 t;
+
+    if (M2C_FIELD(arg0, s8 *, 0x24) != 3) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    t = M2C_FIELD(arg0, s8 *, 0x20);
+    if (t == 2) {
+        M2C_FIELD(arg0, s8 *, 2) = (arg1 < 100) ? 0 : 1;
+        M2C_FIELD(arg0, s32 *, 0x28) |= 0x10;
+        M2C_FIELD(arg0, s32 *, 0x48) = 0x3E800000;
+        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3E3851EC;
+        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+        M2C_FIELD(arg0, s16 *, 0x88) = (arg1 / 100) + 0xF0;
+        M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+    } else if (t == 3) {
+        M2C_FIELD(arg0, s8 *, 2) = (arg1 < 10) ? 0 : 1;
+        M2C_FIELD(arg0, s32 *, 0x28) |= 0x10;
+        M2C_FIELD(arg0, s32 *, 0x48) = 0x3E800000;
+        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3E3851EC;
+        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+        M2C_FIELD(arg0, s16 *, 0x88) = ((arg1 / 10) % 10) + 0xF0;
+        M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+    } else if (t == 4) {
+        M2C_FIELD(arg0, s8 *, 2) = (arg1 != 0) ? 1 : 0;
+        M2C_FIELD(arg0, s32 *, 0x28) |= 0x10;
+        M2C_FIELD(arg0, s32 *, 0x48) = 0x3E800000;
+        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3E3851EC;
+        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+        M2C_FIELD(arg0, s16 *, 0x88) = (arg1 % 10) + 0xF0;
+        M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
+    }
+}
 
 static void work_kill(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0) != 0) {

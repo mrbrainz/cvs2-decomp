@@ -201,7 +201,48 @@ void op_sound_003(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_004_sub);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_004);
+void op_sound_004(PLW *arg0);
+void op_sound_004(PLW *arg0) {
+    s8 temp_a2;
+
+    temp_a2 = arg0->unk_004;
+    switch (temp_a2) {
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a2 + 1);
+        arg0->unk_002 = 1;
+        if (arg0->unk_022 == 2) {
+            arg0->unk_034 = -160.0f;
+        }
+        arg0->unk_021 = (s8) Sys->unk_000[0xC];
+        arg0->unk_005 = 0;
+        /* fallthrough */
+    case 0x1:
+        if (op_dead_check((s32) arg0) == 0) {
+            if ((u8)arg0->unk_021 != (u8)Sys->unk_000[0xC]) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->timer = 6;
+                arg0->unk_021 = (s8) Sys->unk_000[0xC];
+                break;
+            }
+            op_sound_004_sub(arg0);
+        }
+        break;
+    case 0x2:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_005 = 0;
+                op_sound_004_sub(arg0);
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 void op_sound_005(void) {
 

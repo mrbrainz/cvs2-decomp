@@ -46,9 +46,54 @@ void load(s32 arg0) {
     load_set(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player);
+void load_tex_player(void *);
+extern u8 em_tbl_tbl[];
+extern u8 pl_hit_tbl[];
+extern u8 pl_pak_tbl[];
+extern u8 pl_table_bin[];
+extern u8 pl_tbl_tbl[];
+void load_player(PLW *wk);
+void load_player(PLW *wk) {
+    u8 *var_s0;
+    s32 temp_a2;
+    s32 temp_s1;
+    u8 *base;
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player);
+    base = (u8 *)wk;
+    var_s0 = RAM_FREE_WORK_START + *(s8 *)(base + 0x548) * 0x180000 + 0x200000;
+    *(u8 **)(base + 0x54C) = var_s0;
+    temp_a2 = *(s8 *)(base + 0x54A);
+    *(s8 *)(base + 1) = temp_a2;
+    *(u8 *)(base + 3) = 0xFF;
+    temp_s1 = temp_a2 * 2;
+    *(u8 **)(base + 0xA0) = pl_table_bin + (*(s8 *)(base + 0x548) << 6);
+    *(s16 *)(base + 0xA6) = *(s8 *)(base + 0x548) ? 8 : 0;
+    LoadBin(*(u16 *)(pl_pak_tbl + temp_s1), var_s0, 1);
+    LoadBin(*(u16 *)(pl_tbl_tbl + temp_s1), var_s0 + 0x150000, 1);
+    LoadBin(*(u16 *)(pl_hit_tbl + temp_s1), var_s0 + 0x15A000, 1);
+    LoadBin(*(u16 *)(em_tbl_tbl + temp_s1), var_s0 + 0x167000, 1);
+    load_tex_player(base);
+}
+
+void load_req_player(PLW *wk, s32 arg1, s32 arg2);
+void load_req_player(PLW *wk, s32 arg1, s32 arg2) {
+    u8 *base;
+    u8 *var_s0;
+
+    base = (u8 *)wk;
+    var_s0 = RAM_FREE_WORK_START + *(s8 *)(base + 0x548) * 0x180000 + 0x200000;
+    *(u8 **)(base + 0x54C) = var_s0;
+    if (arg2 == 1) {
+        var_s0 = RAM_FREE_WORK_START;
+    }
+    *(u8 *)(base + 3) = 0xFF;
+    *(u8 **)(base + 0xA0) = pl_table_bin + (*(s8 *)(base + 0x548) << 6);
+    *(s16 *)(base + 0xA6) = *(s8 *)(base + 0x548) ? 8 : 0;
+    LoadBinReq(((u16 *)pl_pak_tbl)[arg1], var_s0);
+    LoadBinReq(((u16 *)pl_tbl_tbl)[arg1], var_s0 + 0x150000);
+    LoadBinReq(((u16 *)pl_hit_tbl)[arg1], var_s0 + 0x15A000);
+    LoadBinReq(((u16 *)em_tbl_tbl)[arg1], var_s0 + 0x167000);
+}
 
 #define M2C_MACROS_H
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))

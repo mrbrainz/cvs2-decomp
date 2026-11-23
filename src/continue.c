@@ -168,9 +168,106 @@ static s8 cont_player_id_return(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0000);
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0001);
+static void cont_num_move();
+s32 cont_fade_move();
+static void continue_set02(s32 arg0);
+void cont_set_0001(PLW *arg0);
+void cont_set_0001(PLW *arg0) {
+    s8 temp_a1;
+    s32 temp_a1_3;
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0002);
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+        arg0->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        arg0->unk_001 = cont_player_id_return(arg0);
+        temp_a1 = Sys->unk_000[3];
+        if (temp_a1 >= 2) {
+            if (temp_a1 == 2) {
+                arg0->unk_004 = 2;
+                break;
+            }
+            temp_a1_3 = M2C_FIELD(Sys, s8 *, 0x104) - 1;
+            if (temp_a1_3 == arg0->unk_001) {
+                arg0->unk_004 = 4;
+                arg0->timer = 0x50;
+                continue_set02((s32) arg0);
+                break;
+            }
+            arg0->unk_004 = 2;
+            break;
+        }
+        cont_num_move(arg0);
+        break;
+    case 2:
+        if (cont_fade_move(arg0) != 0) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->unk_002 = 0;
+            break;
+        }
+        break;
+    case 3:
+        Push_work(arg0);
+    case 4:
+        break;
+    }
+}
+
+static void cont_set_0002_sub(void *);
+static void continue_set01(void *);
+static void continue_set01(void *arg0);
+extern u8 model_work[];
+void cont_set_0002(PLW *arg0);
+void cont_set_0002(PLW *arg0) {
+    s8 temp_a1;
+    s32 temp_a1_3;
+
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+        arg0->unk_002 = 1;
+        arg0->timer = 0;
+        arg0->timer2 = 0;
+        /* fallthrough */
+    case 1:
+        arg0->unk_001 = cont_player_id_return(arg0);
+        temp_a1 = Sys->unk_000[3];
+        if (temp_a1 >= 2) {
+            if (temp_a1 == 2) {
+                arg0->unk_004 = 2;
+                arg0->unk_088 = *(s16 *)&arg0->vel_x;
+                arg0->unk_02C = model_work + 0xA0;
+                break;
+            }
+            temp_a1_3 = M2C_FIELD(Sys, s8 *, 0x104) - 1;
+            if (temp_a1_3 == arg0->unk_001) {
+                arg0->unk_004 = 4;
+                arg0->timer = 0x50;
+                continue_set01(arg0);
+                break;
+            }
+            arg0->unk_004 = 2;
+            arg0->unk_088 = *(s16 *)&arg0->vel_x;
+            arg0->unk_02C = model_work + 0xA0;
+            break;
+        }
+        cont_set_0002_sub(arg0);
+        break;
+    case 2:
+        if (cont_fade_move(arg0) != 0) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->unk_002 = 0;
+            break;
+        }
+        break;
+    case 3:
+        Push_work(arg0);
+    case 4:
+        break;
+    }
+}
 
 void cont_set_0003();
 void cont_set_0003(void *arg0) {
@@ -223,10 +320,6 @@ void cont_set_0003(void *arg0) {
 
 extern f32 continue_ang[];
 extern f32 continue_pos[];
-static void cont_num_move();
-s32 cont_fade_move();
-static void cont_set_0002_sub(void *);
-static void continue_set01(void *);
 static void cont_num_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
@@ -287,7 +380,6 @@ INCLUDE_ASM("asm/nonmatchings/continue", continue_set00);
 
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];
-static void continue_set01(void *arg0);
 static void continue_set01(void *arg0) {
     s32 temp_s0;
     u8 *w;
@@ -315,7 +407,6 @@ static void continue_set01(void *arg0) {
 }
 
 extern u8 model_work[];
-static void continue_set02(s32 arg0);
 static void continue_set02(s32 arg0) {
     struct pos3 { f32 x, y, z; };
     void *temp_v0;
