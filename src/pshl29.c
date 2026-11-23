@@ -105,9 +105,9 @@ void type01_int_002B7A20(PLW *wk) {
     }
     wk->pos_y = temp_s0->pos_y;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
     wk->unk_04C = 1.0f;
@@ -179,9 +179,9 @@ void type02_int_002B7C30(PLW *wk) {
     }
     wk->pos_y = temp_s0->pos_y;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_0A8[1] = 0x10;
@@ -261,9 +261,9 @@ void type03_int_002B7EB0(PLW *wk) {
     }
     wk->pos_y = temp_s0->pos_y;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_0A8[1] = 0x10;

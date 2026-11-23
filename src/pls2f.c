@@ -860,9 +860,9 @@ void ef2f_fire_int(PLW *wk) {
     wk->dir = 0;
     ef2f_fire_sub_ini(wk);
     wk->disp_flags |= 0x400;
-    *(f32 *)&wk->scale_x = (f32)(u32)((ef2f_fire_data.col >> 16) & 0xff) / 255.0f;
-    *(f32 *)&wk->scale_y = (f32)(u32)((ef2f_fire_data.col >> 8) & 0xff) / 255.0f;
-    *(f32 *)&wk->scale_z = (f32)(u32)(u8)ef2f_fire_data.col / 255.0f;
+    *(f32 *)&wk->scale_x_bits = (f32)(u32)((ef2f_fire_data.col >> 16) & 0xff) / 255.0f;
+    *(f32 *)&wk->scale_y_bits = (f32)(u32)((ef2f_fire_data.col >> 8) & 0xff) / 255.0f;
+    *(f32 *)&wk->scale_z_bits = (f32)(u32)(u8)ef2f_fire_data.col / 255.0f;
     wk->disp_flags |= 0x10;
     wk->unk_048 = 4.0f;
     wk->unk_04C = 4.0f;

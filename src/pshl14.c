@@ -104,9 +104,9 @@ void pshl14_00_int(PLW *wk) {
     temp_s2_3 = temp_s0->pos_y;
     wk->pos_y = temp_s2_3 + fptosi(62.0f * temp_s0->unk_04C);
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
     wk->unk_0A5[0] = 1;
@@ -205,9 +205,9 @@ void pshl14_04_int(PLW *wk) {
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 4);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 2.0f;
@@ -387,9 +387,9 @@ void pshl14_08_int(PLW *wk) {
         wk->acc_x = -wk->acc_x;
     }
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f_14 *)&wk->unk_048 = *(V3f_14 *)&temp_s0->unk_048;
     wk->unk_0A5[0] = 1;
@@ -512,9 +512,9 @@ void pshl14_0a_int(PLW *wk) {
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0xD);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 2.0f;
@@ -571,9 +571,9 @@ void pshl14_02_int(PLW *wk) {
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 5);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 2.0f;

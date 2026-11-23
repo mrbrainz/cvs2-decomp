@@ -73,9 +73,9 @@ void pshl1d_00_int(PLW *wk) {
     wk->pos_x = (s16) var_v0;
     wk->pos_y = fptosi((f32) temp_s0->pos_y + (64.0f * temp_s0->unk_04C));
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     *(s32 *)&wk->alpha = 0x3F800000;
     *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
     wk->unk_0A5[0] = 1;

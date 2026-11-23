@@ -210,8 +210,8 @@ void pls1f_int(PLW *wk) {
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
@@ -236,8 +236,8 @@ void pls1f_fr_1_int(PLW *wk) {
     wk->unk_022 = wk->unk_020;
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_022);
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     pls1f_fr_1_pos_set(wk);
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s0->disp_prio;
@@ -263,8 +263,8 @@ void pls1f_fr_2_int(PLW *wk) {
     wk->unk_022 = wk->unk_020;
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_022);
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     if (temp_s0->dir == 0) {
         wk->pos_x = wk->pos_x + fptosi(14.0f * temp_s0->unk_048);
@@ -295,8 +295,8 @@ void pls1f_fr_3_int(PLW *wk) {
     wk->unk_022 = wk->unk_020;
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_022);
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     pls1f_fr_3_pos_set(wk);
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s0->disp_prio;

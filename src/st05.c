@@ -725,7 +725,7 @@ static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1) {
         temp_v0->disp_flags = 0x401;
         temp_v0->unk_020 = 4;
         *(struct stage_v3 *)&temp_v0->unk_030 = st05_01_pull_tbl3[s0].a;
-        *(struct stage_v3 *)&temp_v0->unk_054 = st05_01_pull_tbl3[s0].b;
+        *(struct stage_v3 *)&temp_v0->unk_054_bits = st05_01_pull_tbl3[s0].b;
         temp_v0->owner = arg1;
         *(struct sub3_v4 *)&temp_v0->alpha = *(struct sub3_v4 *)st05_argb_tbl;
         temp_v0_2 = (PLW *)Pull_work((s32)arg1, 7, 2);
@@ -738,7 +738,7 @@ static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1) {
             temp_v0_2->disp_flags = 0x401;
             temp_v0_2->unk_020 = 4;
             *(struct stage_v3 *)&temp_v0_2->unk_030 = st05_01_pull_tbl3[s0].c;
-            *(struct stage_v3 *)&temp_v0_2->unk_054 = st05_01_pull_tbl3[s0].d;
+            *(struct stage_v3 *)&temp_v0_2->unk_054_bits = st05_01_pull_tbl3[s0].d;
             temp_v0_2->owner = arg1;
             *(struct sub3_v4 *)&temp_v0_2->alpha = *(struct sub3_v4 *)st05_argb_tbl;
         }

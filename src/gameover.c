@@ -317,8 +317,8 @@ static void sand_storm(PLW *wk) {
         wk->timer2 = 0;
         wk->disp_flags |= 0x4001;
         wk->unk_002 = 1;
-        wk->unk_054 = 0x3B800000;
-        wk->unk_058 = 0x3B800000;
+        wk->unk_054_bits = 0x3B800000;
+        wk->unk_058_bits = 0x3B800000;
         wk->unk_038 = -10.0f;
         wk->unk_088 = 0x41;
         wk->unk_02C = &model_work[0x40];

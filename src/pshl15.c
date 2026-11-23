@@ -461,9 +461,9 @@ void type00_int_002DAAD0(PLW *wk) {
     temp_a1 = temp_s0->dir;
     wk->dir = temp_a1;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_002 = 1;

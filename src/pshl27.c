@@ -112,9 +112,9 @@ void pshl27_00_int(PLW *wk) {
         }
     }
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     wk->unk_050 = 1.0f;
     wk->unk_04C = 1.0f;
@@ -1448,9 +1448,9 @@ void pshl27_01_int(PLW *wk) {
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0x22);
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     wk->unk_050 = 1.0f;
     wk->unk_04C = 1.0f;

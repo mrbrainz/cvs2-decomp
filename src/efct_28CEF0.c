@@ -141,9 +141,9 @@ void efct_int_0028D260(PLW *wk) {
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
     wk->disp_flags |= 0x400;
-    wk->scale_x = 0x3F000000;
-    wk->scale_y = 0x3F000000;
-    wk->scale_z = 0x3F000000;
+    wk->scale_x_bits = 0x3F000000;
+    wk->scale_y_bits = 0x3F000000;
+    wk->scale_z_bits = 0x3F000000;
     wk->unk_026 = 4;
     wk->unk_027 = 1;
 }

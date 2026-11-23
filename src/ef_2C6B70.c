@@ -87,7 +87,7 @@ static void ef_jmp_set2(PLW *arg0) {
         if (temp_t0->dir != 0) {
             temp_v0->f.unk_54 = -temp_v0->f.unk_54;
         }
-        temp_v0->p.unk_058 = 0x3F800000;
+        temp_v0->p.unk_058_bits = 0x3F800000;
         temp_v0->p.unk_030 = (f32)temp_v0->p.pos_x;
         temp_v0->p.unk_034 = (f32)temp_v0->p.pos_y;
         M2C_FIELD(temp_v0, s32 *, 0x48) = 0x40000000;

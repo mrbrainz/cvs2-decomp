@@ -200,8 +200,8 @@ void pls1b_int(PLW *wk) {
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
-    wk->unk_054 = 0;
-    wk->unk_058 = 0;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
     pls1b_pos_set(wk);
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s0->disp_prio;
@@ -545,9 +545,9 @@ void pls1b_int6(PLW *wk) {
     wk->dir = 0;
     wk->unk_026 = 4;
     wk->unk_027 = 5;
-    wk->scale_x = 0;
-    wk->scale_y = 0;
-    wk->scale_z = 0;
+    wk->scale_x_bits = 0;
+    wk->scale_y_bits = 0;
+    wk->scale_z_bits = 0;
     wk->step = 0x16;
     temp_v1 = temp_s1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->step);
@@ -624,9 +624,9 @@ void pls1b_int7(PLW *wk) {
     daimon_char_set(wk);
     daimon_pos_init(wk);
     daimon_pos_set(wk);
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
 }
 
 extern void (*pls1b_mov7_tbl__300[])();

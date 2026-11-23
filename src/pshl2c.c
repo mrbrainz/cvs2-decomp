@@ -292,9 +292,9 @@ void pshl2c_01_int(PLW *wk) {
     wk->vel_y = -0x80000;
     wk->acc_y = 0;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     wk->unk_050 = 1.0f;
     wk->unk_04C = 1.0f;
@@ -454,9 +454,9 @@ void pshl2c_02_int(PLW *wk) {
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0xB);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
     wk->unk_04C = 1.0f;

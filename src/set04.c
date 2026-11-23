@@ -94,9 +94,9 @@ static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         wk->dir = ((PLW *)arg0)->dir;
         wk->unk_0AC = 0;
         wk->disp_flags |= 0x400;
-        wk->scale_z = 0x3F800000;
-        wk->scale_y = 0x3F800000;
-        wk->scale_x = 0x3F800000;
+        wk->scale_z_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F800000;
+        wk->scale_x_bits = 0x3F800000;
         wk->unk_026 = 4;
         wk->unk_027 = 1;
         wk->disp_flags |= 0x40;

@@ -81,9 +81,9 @@ void pshl2b_00_int(PLW *wk) {
     }
     wk->pos_y = temp_s0->pos_y;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
     wk->unk_04C = 1.0f;

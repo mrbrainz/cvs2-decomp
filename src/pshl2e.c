@@ -100,9 +100,9 @@ void pshl2e_00_int(PLW *wk) {
     }
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 2.0f;
@@ -250,9 +250,9 @@ void pshl2e_01_int(PLW *wk) {
     temp_s3_3 = temp_s0->pos_y;
     wk->pos_y = temp_s3_3 + fptosi(72.0f * temp_s0->unk_04C);
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_0A5[0] = 1;
@@ -375,9 +375,9 @@ void pshl2e_02_int(PLW *wk) {
     wk->dir = temp_s0->dir;
     pshl2e_02_pos(wk);
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 0.2f;
@@ -554,9 +554,9 @@ void pshl2e_03_int(PLW *wk) {
     }
     wk->pos_y = fptosi((f32)temp_s0->pos_y + (68.0f * temp_s0->unk_04C));
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 0.2f;
@@ -688,9 +688,9 @@ void pshl2e_04_int(PLW *wk) {
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0x10);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 2.0f;
@@ -809,9 +809,9 @@ void pshl2e_05_int(PLW *wk) {
     wk->pos_x = (s16) var_v0;
     wk->pos_y = temp_s0->pos_y;
     wk->disp_flags = 0;
-    wk->scale_z = 0x3F800000;
-    wk->scale_y = 0x3F800000;
-    wk->scale_x = 0x3F800000;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 1.5f;
@@ -900,9 +900,9 @@ void pshl2e_06_int(PLW *wk) {
     wk->pos_y = temp_s0->pos_y;
     wk->disp_flags = 0x400;
     wk->alpha = 1.0f;
-    wk->scale_z = 0x3EB33333;
-    wk->scale_y = 0x3EB33333;
-    wk->scale_x = 0x3EB33333;
+    wk->scale_z_bits = 0x3EB33333;
+    wk->scale_y_bits = 0x3EB33333;
+    wk->scale_x_bits = 0x3EB33333;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_048 *= 1.5f;
     wk->unk_04C *= 1.5f;

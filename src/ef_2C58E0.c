@@ -279,9 +279,9 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
         M2C_FIELD(n, s32 *, 0x50) = 0x3F800000;
         n->dir = wk->dir;
         n->disp_flags = n->disp_flags | 0x400;
-        n->scale_z = 0x3F800000;
-        n->scale_y = 0x3F800000;
-        n->scale_x = 0x3F800000;
+        n->scale_z_bits = 0x3F800000;
+        n->scale_y_bits = 0x3F800000;
+        n->scale_x_bits = 0x3F800000;
         n->disp_flags = n->disp_flags | 0x40;
         n->unk_026 = 4;
         n->unk_027 = 1;
