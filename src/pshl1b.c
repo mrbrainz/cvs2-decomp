@@ -94,7 +94,65 @@ void pshl1b_00_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_mov);
+M2C_UNK shell_char_move();
+void pshl1b_00_mov(PLW *wk);
+void pshl1b_00_mov(PLW *wk) {
+    s16 temp_v0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, 9);
+                }
+            }
+            return;
+        }
+        if ((u8) temp_s0->unk_190[2] != 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_002 = 0;
+            wk->unk_000 = 2;
+            goto block_19;
+        }
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
+        if ((s16) temp_v0 <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            goto block_19;
+        }
+        if ((temp_s0->unk_006 != 7) || (temp_s0->frm_03 != -1)) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+        }
+block_19:
+        pls1b_pos_set_002AA7C0(wk);
+        shell_char_move(wk);
+    }
+}
 
 extern void (*pshl1b_01_jmp_tbl__90[])();
 void pshl1b_01_move();
@@ -152,7 +210,6 @@ void pshl1b_01_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-M2C_UNK shell_char_move();
 void pshl1b_01_mov(PLW *wk);
 void pshl1b_01_mov(PLW *wk) {
     PLW *temp_s0;
