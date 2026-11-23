@@ -286,6 +286,42 @@ full-frame RGB-different count moved 267,101 → 267,198. The shift was
 therefore not retained. The sampled texture, clipping, and projected
 geometry interactions remain unresolved for this material.
 
+### Valid base-0 GS field POST (2026-11-23)
+
+The old synchronized capture's POST was black because it was read after the
+first field target had been reused. The recomp GS capture now supports
+`CVS2_GS_CAPTURE_START_FBP=0` with
+`CVS2_GS_CAPTURE_AFTER_FBP=70`; it starts after the base-70 to base-0
+transition and snapshots base 0 after the submitting run finishes at the
+next target switch. With `CVS2_GS_CAPTURE_FLIP=760` and
+`CVS2_GS_CAPTURE_WINDOW=2`, the fresh capture has 1,567 base-0 draws,
+byte-identical to all 1,567 base-0 draw records in
+`try/scratch/p82/sync_760.gscap`. It also records 30 later base-70 draws.
+BASE is black; POST has all 143,360 pixels non-black. The capture and
+decoded POST are ignored under `try/scratch/p83/`.
+The old and new base-0 HAL replay images are RGB byte-identical.
+
+The valid POST makes the pixel-rule comparison direct. SDL3 Metal HAL replay
+of that same capture differs from the GS POST at 120,191/143,360 RGB pixels:
+120,186 have maximum channel delta 1–8; only **five** exceed 8 (maximum
+44). Those five are at field pixels (230,39), (249,54), (595,62),
+(578,121), and (69,169). Each lies within 0.006 pixel of an emitted
+triangle edge; an edge-coverage difference is a supported inference, not
+yet a confirmed implementation rule. The large number of 1–8 deltas has
+not been assigned to a specific filtering or blend operation.
+
+Against native frame 57's odd rows, GS POST differs above 8 RGB levels at
+**16,411/143,360 CPU** pixels and **16,050/143,360 HAL** pixels. CPU/POST
+has 10,811 exact, 116,138 at delta 1–8, 8,003 at 9–32, 7,240 at
+33–127, and 1,168 at 128–255. The POST versus displayed recomp odd
+rows has 3,908 pixels above 8, establishing a separate field presentation
+component. Scratch omission masks for native materials 0, 1, 16 and 17
+collectively touch 3,950 of the 16,411 CPU/POST pixels above 8 (the masks
+overlap); the remaining 12,461 lie outside those masks. Of 1,168
+128–255 differences, 1,035 lie inside that union, most in material 16's
+mask. This is a measured draw-stream boundary, not yet a complete
+per-draw attribution. P83 remains in progress.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
