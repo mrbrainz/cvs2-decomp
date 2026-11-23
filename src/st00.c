@@ -246,7 +246,20 @@ void st00_07_move(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_08_move);
+void st00_08_move(PLW *arg0);
+void st00_08_move(PLW *arg0) {
+    s16 t;
+    f32 s = flSin((3.1415927f * (6.5625f * (f32) arg0->timer)) / 180.0f);
+    arg0->unk_030 = *(f32 *)&arg0->unk_054 + (0.3f * (f32) (arg0->unk_022 * arg0->timer));
+    arg0->unk_034 = *(f32 *)&arg0->unk_058 + ((10.0f + (3.0f * (f32) arg0->unk_022)) * s);
+    arg0->unk_038 = *(f32 *)&arg0->unk_05C + (-0.4f * (f32) (arg0->unk_022 * arg0->timer));
+    t = arg0->timer + 1;
+    arg0->timer = t;
+    if (t >= 0x20) {
+        arg0->unk_002 = 0;
+        Push_work(arg0);
+    }
+}
 
 struct stage_v3 { f32 x,y,z; };
 void stage_wk_move();
