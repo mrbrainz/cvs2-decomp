@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm09_ko_etc_set(PLW *wk);
 static void fight_common_set(PLW *wk);
 static void dm09_ko_cube_set(PLW *wk);
 extern void (*dm09_00_move_jp__38[])();
@@ -492,7 +493,55 @@ static void dm09_ko_cube_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_ko_etc_set);
+typedef struct { f32 x, y, z; } KoV3;
+extern u8 dm09_ko_etc_tbl00[];
+static void dm09_ko_etc_set(PLW *wk) {
+    s8 i;
+    u8 *tbl;
+    PLW *w;
+    s32 k;
+
+    tbl = dm09_ko_etc_tbl00;
+    for (i = 0; k = i, (u32)k < 3U; i++) {
+        w = (void *)(Pull_work(0, 6, 0));
+        if (w == 0) {
+            return;
+        }
+        w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+        w->unk_002 = 0;
+        w->unk_023 = 0;
+        w->unk_022 = 0;
+        w->unk_020 = M2C_FIELD(tbl, s8 *, 4);
+        w->vel_x = M2C_FIELD(tbl, s32 *, 0);
+        *(u8 *)&w->unk_021 = *(u8 *)&wk->unk_021;
+        w->timer = M2C_FIELD(tbl, s16 *, 6);
+        w->timer2 = M2C_FIELD(tbl, s16 *, 0x14);
+        *(KoV3 *)&w->unk_030 = *(KoV3 *)(tbl + 8);
+        *(KoV3 *)&w->unk_070 = *(KoV3 *)(tbl + 0x18);
+        M2C_FIELD(w, s32 *, 0x50) = 0x3F800000;
+        M2C_FIELD(w, s32 *, 0x4C) = 0x3F800000;
+        M2C_FIELD(w, s32 *, 0x48) = 0x3F800000;
+        switch (k) {
+        case 0:
+            w->disp_flags = 1;
+            break;
+        case 1:
+            w->scale_z = 0;
+            w->scale_y = 0;
+            w->scale_x = 0;
+            w->disp_flags = 0x401;
+            break;
+        case 2:
+            w->disp_flags = 0x11;
+            break;
+        }
+        w->unk_088 = w->vel_x;
+        w->unk_02C = model_work + 0x60;
+        w->owner = wk;
+        w->unk_08F = 0x6E;
+        tbl += 0x24;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
 

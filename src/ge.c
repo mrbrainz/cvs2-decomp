@@ -288,7 +288,39 @@ void mode_edit_0004(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0005);
 
-INCLUDE_ASM("asm/nonmatchings/ge", subsystem_check);
+static void groove_money_limit_ck(void);
+extern s16 ge_money_tbl2[];
+extern s8 ge_sys1_buff[][10];
+static void subsystem_check(void);
+static void subsystem_check(void) {
+    switch (ge_no) {
+    case 0:
+        if (ge_sys1_buff[mc_id][0] == 0 && ge_sys1_buff[mc_id][1] == 0) {
+            ge_sys1_buff[mc_id][1] = 1;
+            ge_money[mc_id] -= ge_money_tbl2[1];
+        }
+        break;
+    case 1:
+        if (ge_sys1_buff[mc_id][0] == 0 && ge_sys1_buff[mc_id][1] == 0) {
+            ge_sys1_buff[mc_id][0] = 1;
+            ge_money[mc_id] -= ge_money_tbl2[0];
+        }
+        break;
+    case 2:
+        if (ge_sys1_buff[mc_id][2] == 0 && ge_sys1_buff[mc_id][3] == 0) {
+            ge_sys1_buff[mc_id][3] = 1;
+            ge_money[mc_id] -= ge_money_tbl2[3];
+        }
+        break;
+    case 3:
+        if (ge_sys1_buff[mc_id][2] == 0 && ge_sys1_buff[mc_id][3] == 0) {
+            ge_sys1_buff[mc_id][2] = 1;
+            ge_money[mc_id] -= ge_money_tbl2[2];
+        }
+        break;
+    }
+    groove_money_limit_ck();
+}
 
 typedef struct {
     s16 money;
@@ -574,7 +606,6 @@ INCLUDE_ASM("asm/nonmatchings/ge", copy_buff_to_buff);
 INCLUDE_ASM("asm/nonmatchings/ge", possibility_buy_goods);
 
 extern s8 mc_id;
-static void groove_money_limit_ck(void);
 static void groove_money_limit_ck(void) {
     s16 *temp_a0;
     s16 temp_v1;

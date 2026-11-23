@@ -211,7 +211,107 @@ M2C_UNK Replay_play_main();
 M2C_UNK Replay_record_net();
 M2C_UNK match_IO_get();
 s32 match_IO_read();
-INCLUDE_ASM("asm/nonmatchings/body", body_round);
+M2C_UNK pl_hp_recover();
+void body_round(void);
+void body_round(void) {
+    s16 temp_v0_2;
+    s16 temp_v0_3;
+    s32 temp_v0;
+    s8 *temp_a1;
+    s8 temp_a0;
+    s8 temp_v1;
+
+    temp_v1 = Sys->unk_03B[0xB];
+    if (temp_v1 == 5) {
+        temp_v0 = match_IO_read();
+        switch (temp_v0) {                          /* switch 1; irregular */
+        case 1:                                     /* switch 1 */
+            match_IO_get();
+            Replay_record_net();
+            break;
+        case 0:                                     /* switch 1 */
+            patch_version_disp();
+            GameTransSet((s32 *) draw_game);
+            return;
+        case -1:                                    /* switch 1 */
+            ret_lobby_init(0);
+            return;
+        }
+    } else if ((temp_v1 == 7) && (ReplayWork.v_u8[8] & 0x10)) {
+        Replay_play_main();
+    }
+        patch_version_disp();
+        if (Sys->unk_032 == 0) {
+            temp_a0 = Sys->unk_000[5];
+            temp_a1 = &Sys->unk_000[5];
+            switch (temp_a0) {                      /* switch 2; irregular */
+            case 0:                                 /* switch 2 */
+                Sys->unk_000[5] += 1;
+                player_work->unk_002 = 1;
+                player_work[1].unk_002 = 1;
+                sdRequestEnableN();
+                if ((stage_type == 8) && (Sys->unk_03B[0xC6] == 0)) {
+                    CpSnd_stream_play(8);
+                }
+                break;
+            case 1:                                 /* switch 2 */
+                Sys->unk_000[5] += 1;
+                break;
+            case 2:                                 /* switch 2 */
+                if (((u8) player_work->unk_1B4[0] == 0) && ((u8) player_work[1].unk_1B4[0] == 0)) {
+                    Sys->unk_000[5] += 1;
+                    M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
+                    if (((player_work->unk_549 == 0) || ((player_work->unk_001 != 0x2D) && (player_work->unk_001 != 0x2E))) && ((player_work[1].unk_549 == 0) || ((player_work[1].unk_001 != 0x2D) && (player_work[1].unk_001 != 0x2E)))) {
+                        dm09_round_set();
+                        M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
+                    } else if (Sys->unk_03B[0xC6] == 0) {
+                        if (Sys->unk_03B[0xB] != 1) {
+                            M2C_FIELD(Sys, s16 *, 0xE) = 1;
+                        } else {
+                            goto block_37;
+                        }
+                    } else {
+block_37:
+                        M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
+                    }
+                }
+                break;
+            case 3:                                 /* switch 2 */
+                pl_hp_recover();
+                temp_v0_2 = M2C_FIELD(Sys, s16 *, 0xE) - 1;
+                M2C_FIELD(Sys, s16 *, 0xE) = temp_v0_2;
+                if ((s16) temp_v0_2 == 0) {
+                    Sys->unk_000[5] += 1;
+                    M2C_FIELD(Sys, s16 *, 0xE) = 0x1E;
+                    dm09_fight_set();
+                case 4:                             /* switch 2 */
+                    pl_hp_recover();
+                    temp_v0_3 = M2C_FIELD(Sys, s16 *, 0xE) - 1;
+                    M2C_FIELD(Sys, s16 *, 0xE) = temp_v0_3;
+                    if (((s16) temp_v0_3 == 0) && ((Sys->unk_000[4] += 1, Sys->unk_000[5] = 0, Sys->unk_13E = 0, (Sys->unk_03B[0xC6] == 0)) || (sdStreamErrorCk() != 0)) && (stage_type != 8)) {
+                        if (stage_type == 9) {
+                            if ((player_work->unk_001 == 0x2D) || (player_work[1].unk_001 == 0x2D)) {
+                                CpSnd_stream_play(9);
+                            } else if ((player_work->unk_001 == 0x2E) || (player_work[1].unk_001 == 0x2E)) {
+                                CpSnd_stream_play(0xA);
+                            } else {
+                                CpSnd_stream_play((u8)((Rnd() & 1) + 9));
+                            }
+                        } else if (stage_type == 0xA) {
+                            CpSnd_stream_play(0xB);
+                        } else {
+                            CpSnd_stream_play((u8)stage_type);
+                        }
+                    }
+                }
+                break;
+            }
+            training_check();
+            game_move_sub();
+            game_sort_sub();
+        }
+    GameTransSet((s32 *) draw_game);
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", body_main);
 
@@ -395,7 +495,6 @@ void round_work_init(void) {
     player_work[1].unk_17C[4] = 0;
 }
 
-M2C_UNK pl_hp_recover();
 static s32 body_score_sub(void);
 static s32 body_score_sub(void) {
     s32 var_s0;
