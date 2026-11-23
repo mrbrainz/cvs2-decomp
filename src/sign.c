@@ -188,7 +188,24 @@ static void sign_pos_calc(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x38) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) + ((M2C_FIELD(temp_v1, f32 *, 0x20) - M2C_FIELD(temp_v1, f32 *, 8)) / 6.0f));
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pos_calc_cw);
+typedef struct { f32 x, y, z; } V3W;
+extern f32 sign_ofst_pos[][3];
+extern f32 sign_ofst_pos1[][3];
+static void sign_pos_calc_cw(PLW *a, PLW *b);
+static void sign_pos_calc_cw(PLW *a, PLW *b) {
+    a->disp_flags = a->disp_flags & ~0x10;
+    a->disp_flags = a->disp_flags | (b->disp_flags & 0x10);
+    *(V3W *)&a->unk_048 = *(V3W *)&b->unk_048;
+    if (a->unk_08C == 0) {
+        a->unk_030 = b->unk_030 + sign_ofst_pos[a->unk_020][0];
+        a->unk_034 = b->unk_034 + sign_ofst_pos[a->unk_020][1];
+        a->unk_038 = b->unk_038 + sign_ofst_pos[a->unk_020][2];
+    } else {
+        a->unk_030 = b->unk_030 + sign_ofst_pos1[a->unk_020][0];
+        a->unk_034 = b->unk_034 + sign_ofst_pos1[a->unk_020][1];
+        a->unk_038 = b->unk_038 + sign_ofst_pos1[a->unk_020][2];
+    }
+}
 
 extern u8 model_work[];
 static void sign_num_set(void *arg0, s32 arg1);

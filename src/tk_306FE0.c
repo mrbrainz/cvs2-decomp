@@ -397,12 +397,93 @@ static void tk_mmenu_mv02(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv01);
+extern f32 mmenu_cur_pos[];
+static void tk_mmenu_mv01(PLW *arg0);
+static void tk_mmenu_mv01(PLW *arg0) {
+    f32 temp_f0;
+    f32 temp_f0_2;
+    PLW *temp_s0;
+    s8 temp_a1;
+    s8 temp_a0;
+
+    temp_a1 = arg0->unk_004;
+    temp_s0 = arg0->link;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        if (arg0->unk_020 == 0) {
+            arg0->unk_030 = mmenu_cur_pos[temp_s0->unk_08C];
+            arg0->unk_038_bits = 0x40433333;
+        } else {
+            arg0->unk_030 = mmenu_cur_pos[arg0->unk_08C];
+            arg0->unk_038_bits = 0x4049999A;
+        }
+        arg0->unk_030 = mmenu_cur_pos[temp_s0->unk_08C];
+        arg0->unk_034 = -258.0f;
+        arg0->unk_058 = 6.0f;
+        netInit_Cursor(arg0);
+        break;
+    case 1:
+        if (arg0->unk_020 == 0) {
+            arg0->unk_030 = mmenu_cur_pos[temp_s0->unk_08C];
+        } else {
+            arg0->unk_030 = mmenu_cur_pos[arg0->unk_08C];
+        }
+        temp_a0 = arg0->unk_005;
+        switch (temp_a0) {
+        case 0:
+            tk_bright_sub(arg0);
+            arg0->unk_034 += arg0->unk_058;
+            temp_f0 = arg0->unk_034;
+            if (!(temp_f0 < -198.0f)) {
+                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                arg0->unk_034 = -198.0f;
+                break;
+            }
+            if (temp_s0->unk_005 >= 3) {
+                arg0->unk_005 = 3;
+            }
+            break;
+        case 1:
+            tk_bright_sub(arg0);
+            if (ROOM_EXIT_FLAG != 0) {
+                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                netInit_Cursor(arg0);
+                break;
+            }
+            if (temp_s0->unk_005 >= 3) {
+                arg0->unk_005 = 3;
+            }
+            break;
+        case 2:
+            if (tk_kettei_sub(arg0) != 0) {
+                if (arg0->unk_020 == 0) {
+                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                    break;
+                }
+                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+        case 3:
+                tk_bright_sub(arg0);
+                arg0->unk_034 -= arg0->unk_058;
+                temp_f0_2 = arg0->unk_034;
+                if (temp_f0_2 <= -258.0f) {
+                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                    arg0->unk_034 = -258.0f;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        tk_eff_release(arg0);
+        break;
+    }
+}
 
 extern u8 COM_R_No_1;
 extern u8 mask_type_tbl[];
 static void tk_mmenu_mv00(PLW *arg0);
-extern s32 tk_mmenu_mv01[];
+static void tk_mmenu_mv01(PLW *arg0);
 void tk_taskbar_disp(void);
 void tk_taskbar_disp(void) {
     void *temp_v0;
