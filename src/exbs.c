@@ -204,7 +204,7 @@ static void ending_mes_sub(s32 arg0, M2C_UNK arg1, s64 arg2);
 extern s8 ending_free;
 M2C_UNK ending_camera_shake();
 M2C_UNK exbs_set05(s16);
-s32 second_ending();
+s32 second_ending(void);
 extern u8 g_mv01_tm[];
 void exbs_g_ending(void);
 void exbs_g_ending(void) {
@@ -572,7 +572,77 @@ void exbs_r_ending(M2C_UNK arg3) {
     GameTransSet((s32 *) draw_dm23);
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", second_ending);
+M2C_UNK bs2_set00();
+M2C_UNK ending_mes_sub2(s64);
+s32 second_ending(void) {
+    s32 var_s0;
+
+    var_s0 = 0;
+    switch (Sys->unk_000[6]) {
+    case 0:
+        if (LoadBusyCheck() != 0) {
+            return 0;
+        }
+        Sys->unk_000[6] += 1;
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        LoadReqKill();
+        camera_init(0);
+        bg_set(0);
+        fog_init(0);
+        light_set(0);
+        nfInit(0);
+        load(0x1F);
+        M2C_FIELD(Sys, s16 *, 8) = 0x5A;
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+        CpSnd_stream_play(0x21);
+        ending_free = 0;
+        bs2_set00();
+    case 1:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[6] = 2;
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+            ending_free = 0;
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) + 1);
+        if (M2C_FIELD(Sys, s16 *, 8) >= ((s16 *)(g_mv01_tm + 0xC))[Sys->unk_000[6]]) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+            ending_free = 0;
+        }
+        ending_mes_sub2((s8) (Sys->unk_000[6] - 2));
+        break;
+    case 5:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) + 1);
+        if (M2C_FIELD(Sys, s16 *, 8) >= ((s16 *)(g_mv01_tm + 0xC))[Sys->unk_000[6]]) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x1F;
+            ending_free = 0;
+            screen_fade_set(-1, 0x1E, 1);
+            sdStreamFadeOutN(0x3C);
+        } else {
+            ending_mes_sub2((s8) (Sys->unk_000[6] - 2));
+        }
+        break;
+    case 6:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[6] = 7;
+        }
+        break;
+    case 7:
+        var_s0 = 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        break;
+    }
+    return var_s0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_camera_shake);
 

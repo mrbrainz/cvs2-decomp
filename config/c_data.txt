@@ -117,3 +117,4 @@ anon_148_003DFD10  # nwSetMenu_SelectHandleName switch table (tk_327CD0.rodata, 
 anon_859  # CS_PauseMove switch table (cs_2DACE0.rodata, queue)
 anon_1062  # combo_last_ck switch table (pl_2960A0.rodata, queue)
 anon_62_003D1260  # ef_zanzo_set switch table (ef_2C4190.rodata, queue)
+anon_286_003CBF80  # second_ending switch table (exbs.rodata, queue)
