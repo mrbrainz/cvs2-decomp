@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 plmemRegisterAlign(void *arg0, s32 arg1, s32 arg2);
 
 void Set_Interface_Type(void *arg0, s32 arg1);
 void Set_Interface_Type(void *arg0, s32 arg1) {
@@ -194,7 +195,42 @@ void plmemRegister(void *a0, void *a1) {
     plmemRegisterAlign(a0, (s32)a1, (s32)M2C_FIELD(a0, void **, 0x18));
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemRegisterAlign);
+typedef struct { s32 addr; s32 size; s32 unk8; s32 xc; } PMEnt;
+typedef struct { s32 n; s32 x4; PMEnt *ent; s32 dir; s32 cur; s32 x14; s32 x18; s32 tot; } PMPool;
+s32 plmemRegisterAlign(void *arg0, s32 arg1, s32 arg2) {
+    PMPool *p = arg0;
+    s32 i;
+    s32 t;
+    if (p->dir != 0) {
+        t = p->cur + arg1;
+        if ((u32) (t + arg2) >= (u32) (p->x14 + p->x4)) {
+            return 0;
+        }
+    } else {
+        if ((u32) (p->cur - arg1 - arg2) <= (u32) (p->x14 - p->x4)) {
+            return 0;
+        }
+    }
+    for (i = 0; i < p->n; i++) {
+        if (p->ent[i].size == 0) break;
+    }
+    if (i == p->n) {
+        return 0;
+    }
+    p->ent[i].xc = 0;
+    p->ent[i].size = arg1;
+    p->ent[i].unk8 = p->x18;
+    if (p->dir != 0) {
+        p->ent[i].addr = ~(arg2 - 1) & (p->cur + arg2 - 1);
+        t = p->ent[i].addr;
+        p->cur = t + arg1;
+    } else {
+        p->ent[i].addr = ~(arg2 - 1) & (p->cur - arg1);
+        p->cur = p->ent[i].addr;
+    }
+    p->tot += arg1;
+    return i + 1;
+}
 
 s32 plmemRetrieve(s32 *arg0, s32 arg1);
 s32 plmemRetrieve(s32 *arg0, s32 arg1) {
