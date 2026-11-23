@@ -38,7 +38,49 @@ void nfLoad(PLW *arg0, s32 arg1, s32 arg2) {
     LoadBin(3, (s32)arg0, 1, temp_a3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfInit);
+extern s32 cd;
+extern u8 *RAM_FREE_WORK_START;
+M2C_UNK nfInit_Texture(s32, void *);
+void nfInit(s32 arg0);
+void nfInit(s32 arg0) {
+
+    FontON = 1;
+    switch (arg0) {
+    case 0:
+        M2C_FIELD(np, f32 *, 0x14B4) = 0.9f;
+        M2C_FIELD(np, s32 *, 0x14C8) = 0x140;
+        M2C_FIELD(np, f32 *, 0x14CC) = 1.0f;
+        break;
+    case 1:
+        M2C_FIELD(np, f32 *, 0x14B4) = 0.9f;
+        M2C_FIELD(np, s32 *, 0x14C8) = 0x40;
+        M2C_FIELD(np, f32 *, 0x14CC) = 1.0f;
+        break;
+    case 2:
+        M2C_FIELD(np, f32 *, 0x14B4) = 11.91f;
+        M2C_FIELD(np, s32 *, 0x14C8) = 0x140;
+        M2C_FIELD(np, f32 *, 0x14CC) = 1.2f;
+        FontON = 2;
+        break;
+    case 3:
+        break;
+    }
+    memset(np, 0, 0x1480);
+    memset(RAM_NEC_FONT_START + 0xED800, 0, 0x800);
+    if (arg0 != 3) {
+        nfInit_Texture(M2C_FIELD(np, s32 *, 0x14C8), (u8 *)RAM_NEC_FONT_START + 0xED800);
+    }
+    memset(np + 0x800, 0, 0x500);
+    memset(np + 0xD00, 0, 0x280);
+    M2C_FIELD(np, s32 *, 0x14A8) = 0;
+    M2C_FIELD(np, s32 *, 0x14AC) = 0;
+    M2C_FIELD(np, s32 *, 0x14B0) = 0;
+    M2C_FIELD(np, f32 *, 0x14B8) = M2C_FIELD(np, f32 *, 0x14CC);
+    M2C_FIELD(np, f32 *, 0x14BC) = M2C_FIELD(np, f32 *, 0x14CC);
+    M2C_FIELD(np, f32 *, 0x14C0) = 1.0f;
+    M2C_FIELD(np, s32 *, 0x14C4) = 0;
+    cd = (s32)(RAM_FREE_WORK_START + 0x530000);
+}
 
 s32 SJisToJisindex(PLW *arg0);
 s32 SJisToJisindex(PLW *arg0) {
