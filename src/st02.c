@@ -227,7 +227,54 @@ void st02_05_move(PLW *wk) {
     M2C_FIELD(wk, f32 *, 0x7C) = (f32) (20.0f * (f32) wk->timer);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_06_move);
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+f32 stg_tblrevs_calc(void *, s32, s32, s32);
+extern s32 st02_car_ang[];
+extern s32 st02_car_ang2[];
+void st02_06_move(PLW *wk);
+void st02_06_move(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->disp_flags |= 0xA;
+    case 1:
+        if (st02_car != 0) {
+            wk->unk_004++;
+            wk->unk_021 = 0;
+        }
+        break;
+    case 2:
+        if ((s16)++wk->timer >= wk->unk_022 * 3) {
+            wk->timer = 0;
+            M2C_FIELD(wk, u8 *, 0x21)++;
+            if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
+                wk->unk_004++;
+            }
+        } else {
+            M2C_FIELD(wk, f32 *, 0x7C) = stg_tblmove_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
+            M2C_FIELD(wk, f32 *, 0x84) = stg_tblrevs_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
+        }
+        break;
+    case 3:
+        if (st02_car == 0) {
+            if ((s16)++wk->timer >= 0x30) {
+                wk->timer = 0;
+                M2C_FIELD(wk, u8 *, 0x21)++;
+                if (M2C_FIELD(wk, u8 *, 0x21) >= 4) {
+                    wk->unk_004 = 1;
+                }
+            } else {
+                M2C_FIELD(wk, f32 *, 0x7C) = stg_tblmove_calc(st02_car_ang2, 0x30, wk->timer, 5);
+                M2C_FIELD(wk, f32 *, 0x84) = stg_tblrevs_calc(st02_car_ang2, 0x30, wk->timer, 5);
+            }
+        } else {
+            wk->unk_004 = 2;
+            wk->unk_021 = 0;
+            wk->timer = 0;
+        }
+        break;
+    }
+}
 
 struct sample_vec3 { f32 x,y,z; };
 void st02_07_move(void *arg0);
@@ -335,8 +382,6 @@ void st02_09_move(PLW *wk) {
 #pragma divbyzerocheck off
 
 extern u8 st02_10_scl[];
-f32 stg_tblmove_calc(void *, s32, s32, s32);
-f32 stg_tblrevs_calc(void *, s32, s32, s32);
 void st02_10_move(PLW *wk);
 void st02_10_move(PLW *wk) {
     switch (wk->unk_004) {
