@@ -256,7 +256,7 @@ static void ef_smoke_dash_move(void *arg0) {
 }
 
 extern u8 model_work[];
-extern u8 ef_smoke_at_move[];
+static void ef_smoke_at_move(PLW *wk);
 s32 ef_smoke_attack_set();
 s32 ef_smoke_attack_set(PLW *arg0, s32 arg1) {
     void *temp_v0;
@@ -286,6 +286,55 @@ s32 ef_smoke_attack_set(PLW *arg0, s32 arg1) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_smoke_at_move);
+static void ef_smoke_at_move(PLW *wk) {
+    PLW *o = wk->owner;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        if (wk->unk_001 != o->unk_001) {
+            wk->unk_004 = 3;
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->dir = o->dir;
+        M2C_FIELD(wk, s16 *, 0x3E) = M2C_FIELD(o, s16 *, 0x3E);
+        M2C_FIELD(wk, s16 *, 0x42) = o->ground_y;
+        wk->timer += 1;
+        wk->timer2 -= 1;
+        if (wk->timer2 <= 0) {
+            wk->unk_004 += 1;
+        }
+        if (wk->timer >= 8) {
+            wk->timer = 0;
+        }
+        wk->unk_088 = (u8)wk->unk_021 + wk->timer;
+        wk->unk_02C = model_work + 0x20;
+        break;
+    case 2:
+        if (wk->unk_001 != o->unk_001) {
+            wk->unk_004 = 3;
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->dir = o->dir;
+        M2C_FIELD(wk, s16 *, 0x3E) = M2C_FIELD(o, s16 *, 0x3E);
+        M2C_FIELD(wk, s16 *, 0x42) = o->ground_y;
+        wk->timer += 1;
+        if (wk->timer >= 8) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+        }
+        wk->unk_088 = (u8)wk->unk_021 + wk->timer;
+        wk->unk_02C = model_work + 0x20;
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_back_dust_set);
