@@ -39,6 +39,14 @@ class CutTest(unittest.TestCase):
         self.assertEqual(len(before), 1)
 
 
+class WindowTest(unittest.TestCase):
+    def test_flip_range(self):
+        rows = [(0, 'main', 1), (1773, 'fight', 2), (1800, 'late', 3), (2600, 'after', 4)]
+        self.assertEqual([r[1] for r in rbc.window(rows, 1773)], ['fight', 'late', 'after'])
+        self.assertEqual([r[1] for r in rbc.window(rows, 1773, 2600)], ['fight', 'late'])
+        self.assertEqual(rbc.window(rows, 3000), [])
+
+
 class ClassifyTest(unittest.TestCase):
     def test_categories(self):
         rows = [(0, 'main', 0x1450E0), (1, 'func_00200000', 0x200000), (2, 'sceGsSyncV', 0x300000),
