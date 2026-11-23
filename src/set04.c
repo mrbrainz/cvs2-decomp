@@ -104,7 +104,7 @@ static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 extern u8 model_work[];
-f32 motion_float_liner(s32, s16, s8);
+f32 motion_float_liner(s32, s32, s8);
 extern u8 set04_alp_cnt[];
 extern u8 set04_alp_mot[];
 extern u8 set04_mdl_tbl[];
@@ -201,7 +201,45 @@ void set04_type02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_type03);
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_type04);
+extern u8 set04_e138_ang__164[];
+extern s8 timer_tbl__163[8];
+s16 fptosi(f32);
+void set04_type04(PLW *wk);
+void set04_type04(PLW *wk) {
+    s16 t;
+    u8 *tgt = M2C_FIELD(wk, u8 **, 0x18);
+    switch (wk->unk_005) {
+    case 0:
+        wk->timer2 = timer_tbl__163[*(u8 *)&wk->unk_021];
+        wk->unk_002 = 0;
+        wk->unk_005++;
+        wk->unk_0AC = 0;
+        wk->unk_024 = 5;
+    case 1:
+        wk->timer = 0;
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t >= 0) {
+            break;
+        }
+        wk->unk_005++;
+        wk->unk_002 = 1;
+        break;
+    case 2:
+        if (M2C_FIELD(tgt, s8 *, 0xA4) != 0) {
+            M2C_FIELD(wk, s32 *, 0x28) |= 4;
+            M2C_FIELD(wk, s32 *, 0x80) = 0x43340000;
+            wk->unk_0AC = fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)(set04_e138_ang__164 + 8), wk->timer - 1, 2) / 16.0 * 100.0) / 360.0f);
+        } else {
+            t = wk->timer;
+            wk->unk_0AC = fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)set04_e138_ang__164, t - 1, 2) / 16.0 * 100.0) / 360.0f);
+        }
+        if (wk->timer > set04_time_tbl[wk->unk_020]) {
+            wk->unk_004 = 2;
+        }
+        break;
+    }
+}
 
 void set04_type07(void *arg0);
 void set04_type07(void *arg0) {
