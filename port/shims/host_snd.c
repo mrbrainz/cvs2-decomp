@@ -84,7 +84,8 @@ long port_vag_decode(const uint8_t *bd, long off, long end, int16_t *out, long m
 /* Pack: 4 x (u32 off, u32 size); [0] HD (Head +0x20 -> Vagi), [1] BD. Vagi entry {u32 bd off, u16 rate, u8 loop}.
    A VAG ends at the next distinct start offset (as snd.py). */
 int port_pack_vag(const uint8_t *pack, long len, int idx, PortPcm *out) {
-    const uint8_t *hd, *bd, *v; long hs, bs, ho, bo, i, head = -1, start, stop, max;
+    /* int64_t, not long: long is 32-bit on Windows, where (long)0xFFFFFFFF would pass the bounds checks */
+    const uint8_t *hd, *bd, *v; int64_t hs, bs, ho, bo, i, head = -1, start, stop, max;
     uint32_t vagi, n;
     memset(out, 0, sizeof *out);
     if (!pack || len < 32) return -1;
@@ -94,19 +95,19 @@ int port_pack_vag(const uint8_t *pack, long len, int idx, PortPcm *out) {
     for (i = 0; i + 8 <= hs; i += 4) if (!memcmp(hd + i, "IECSdaeH", 8)) { head = i; break; }
     if (head < 0 || hs - head < 0x24) return -1;
     vagi = le32(hd + head + 0x20);
-    if ((long)vagi > hs || hs - vagi < 16 || memcmp(hd + vagi, "IECSigaV", 8)) return -1;
+    if ((int64_t)vagi > hs || hs - vagi < 16 || memcmp(hd + vagi, "IECSigaV", 8)) return -1;
     n = le32(hd + vagi + 12);
     /* Vagi stores a maximum index, not a count (docs/assets.md): idx == n is valid. */
     if ((uint64_t)n + 1 > (uint64_t)(hs - vagi - 16) / 4 || idx < 0 || (uint32_t)idx > n) return -1;
-    for (i = 0; i <= (long)n; i++) {
+    for (i = 0; i <= (int64_t)n; i++) {
         uint32_t rel = le32(hd + vagi + 16 + 4 * i);
-        if ((long)rel > hs - vagi || hs - vagi - rel < 7) return -1;
-        if ((long)le32(hd + vagi + rel) >= bs) return -1;
+        if ((int64_t)rel > hs - vagi || hs - vagi - rel < 7) return -1;
+        if ((int64_t)le32(hd + vagi + rel) >= bs) return -1;
     }
     v = hd + vagi + le32(hd + vagi + 16 + 4 * idx);
     start = le32(v); stop = bs;
-    for (i = 0; i <= (long)n; i++) {
-        long o = le32(hd + vagi + le32(hd + vagi + 16 + 4 * i));
+    for (i = 0; i <= (int64_t)n; i++) {
+        int64_t o = le32(hd + vagi + le32(hd + vagi + 16 + 4 * i));
         if (o > start && o < stop) stop = o;
     }
     if (start < 0 || start >= stop || stop > bs || (stop - start) / 16 > LONG_MAX / 28) return -1;
@@ -114,7 +115,7 @@ int port_pack_vag(const uint8_t *pack, long len, int idx, PortPcm *out) {
     if ((uint64_t)max > SIZE_MAX / sizeof(int16_t)) return -1;
     out->pcm = malloc((size_t)(max ? max : 1) * sizeof(int16_t));
     if (!out->pcm) return -1;
-    out->frames = port_vag_decode(bd, start, stop, out->pcm, max);
+    out->frames = port_vag_decode(bd, (long)start, (long)stop, out->pcm, (long)max);
     out->ch = 1; out->rate = v[4] | v[5] << 8;
     if (v[6]) { out->loop_start = 0; out->loop_end = out->frames; }
     return 0;

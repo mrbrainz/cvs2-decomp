@@ -268,7 +268,12 @@ int sceMcChdir(int port, int slot, const char *newdir, char *olddir) {
 int sceMcDelete(int port, int slot, const char *name) {
     char p[512]; (void)slot;
     mc_path(port, name, p, sizeof p);
+#ifdef _WIN32
+    /* Windows remove() deletes files only */
+    if (remove(p) < 0 && _rmdir(p) < 0) return mc_done(15, errno == ENOTEMPTY ? -6 : -4);
+#else
     if (remove(p) < 0) return mc_done(15, errno == ENOTEMPTY ? -6 : -4);
+#endif
     return mc_done(15, 0);
 }
 
