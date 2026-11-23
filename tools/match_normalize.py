@@ -12,6 +12,7 @@ import re
 
 def norm(m, ops):
     ops = ops.replace("$", "").replace(" ", "")
+    ops = re.sub(r"\bfp\b", "s8", ops)  # $30: splat writes fp, objdump s8 (D25 run 6: AR_set_model scored 24, ninja matched)
     # splat writes lui/ori immediates as (0xVALUE >> 16) / (0xVALUE & 0xFFFF)
     ops = re.sub(r"\((0x[0-9A-Fa-f]+)>>16\)", lambda x: hex(int(x.group(1), 16) >> 16), ops)
     ops = re.sub(r"\((0x[0-9A-Fa-f]+)&0xFFFF\)", lambda x: hex(int(x.group(1), 16) & 0xFFFF), ops)
