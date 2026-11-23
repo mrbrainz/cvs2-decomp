@@ -380,7 +380,9 @@ typedef struct PLW {
     /* 0x234 */ s16 hit_dist[3]; /* |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest */
     /* 0x23A */ s16 unk_23A; /* M2C_FIELD on PLW *: s16 x4 in timer_dec_sub 0x268130, training_check 0x196180, pl_mv0F2 0x26c7a0; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x23C */ s32 anim_no; /* pl_char_set: animation number within kind */
-    /* 0x240 */ s8 unk_240[0xc];
+    /* 0x240 */ s8 unk_240[0x6];
+    /* 0x246 */ s16 unk_246; /* pl_type_set (0x272A14): = unk_148 * 30 / 100 (30% of vital), copied to unk_144 when Sys->unk_030 == 0x40; compared with unk_144 in pl_266FC0/pl_2960A0 (vital <= 30% checks); D21 2026-11-23, meaning UNVERIFIED */
+    /* 0x248 */ s8 unk_248[0x4];
     /* 0x24C */ s16 hit_mark_x; /* hit_mark_sub: spark x = midpoint of hit_x_self/hit_x_other */
     /* 0x24E */ s16 hit_mark_y; /* hit_mark_sub: spark y = midpoint of hit_y_self/hit_y_other */
     /* 0x250 */ s8 unk_250; /* damage_set: 1 on counters */
@@ -657,6 +659,7 @@ PLW_CHECK(PLW, hit_pos, 0x21c);
 PLW_CHECK(PLW, hit_dist, 0x234);
 PLW_CHECK(PLW, unk_23A, 0x23a);
 PLW_CHECK(PLW, anim_no, 0x23c);
+PLW_CHECK(PLW, unk_246, 0x246);
 PLW_CHECK(PLW, hit_mark_x, 0x24c);
 PLW_CHECK(PLW, hit_mark_y, 0x24e);
 PLW_CHECK(PLW, unk_250, 0x250);
