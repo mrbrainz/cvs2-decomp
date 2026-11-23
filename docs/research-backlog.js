@@ -132,24 +132,6 @@
     "note": "2026-11-23: renumbered from R210 (older notes, HISTORY and STATUS use R210). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "D20",
-    "order": 175,
-    "phase": "T1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/scratch/swarm_r226_5/results.txt",
-     "try/scratch/swarm_r226_10/results.txt",
-     "try/scratch/swarm_r226_5/probe/probe.py"
-    ],
-    "title": "Integration-blocked tucmp MATCHes from R226: tk_32FD80 cursor drafts and cs_13B5A0/plGetColor",
-    "description": "tk_32FD80/tk_cursor_mv_00 and tk_cursor_mv_01 are tucmp MATCH but ninja rejects them: splicing either changes the float-immediate load order (lui/mtc1 f12 after f13/f14) in tk_string_mv_01, the R225 effect (probe: try/scratch/swarm_r226_5/probe/probe.py; drafts try/scratch/swarm_r226_5/w2/tk_32FD80_tk_cursor_mv_00/a2.c and _01/a1.c). tk_string_mv_00 (diff 4) shows the same f13-before-f12 order, so matching it may share the cause. cs_13B5A0/plGetColor (draft try/scratch/swarm_r226_10/w4/cs_13B5A0_plGetColor/a1.c) needs the caller cast `(void *)arg1` that does not compile with the current prototype until the draft lands; integrate both in one commit.",
-    "done_when": "Each target integrated with byte-identical ninja, or parked with the cause recorded.",
-    "note": "2026-11-23: renumbered from R228 (older notes, HISTORY and STATUS use R228). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
-   },
-   {
     "id": "D22",
     "order": 182,
     "phase": "T1",
@@ -221,6 +203,7 @@
    "D12",
    "D14",
    "D19",
+   "D20",
    "D21"
   ]
  },
