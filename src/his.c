@@ -2,6 +2,7 @@
 #include "plw.h"
 extern void (*his_mode_move_jp__144[])();
 static void his_mode_move();
+static void history_op_set01(void);
 #include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/his", history_option_move);
