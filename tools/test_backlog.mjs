@@ -48,7 +48,11 @@ test('upsert creates a ticket with defaults after the highest order', () => {
   const data = load(root), item = data.activities.find(i => i.id === 'P99');
   assert.equal(item.status, data.columns[0]);
   assert.equal(JSON.stringify(item.depends), '[]');
-  assert.equal(item.order, Math.max(...before.activities.map(i => i.order)) + 1);
+  // New tickets go after every order value used so far, archived tickets included (orders are never reused).
+  const c = {window: {}};
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'docs/archive/port-backlog-done.js'), 'utf8'), c);
+  const archived = c.window.BACKLOG_ARCHIVES.port.map(i => i.order);
+  assert.equal(item.order, Math.max(...before.activities.map(i => i.order), ...archived) + 1);
 });
 
 test('reorder swaps order values among the listed tickets only', () => {
