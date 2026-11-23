@@ -440,7 +440,8 @@ void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned c
                 int f = clamp255((int)(w[0] * fog[0] + w[1] * fog[1] + w[2] * fog[2] + 0.5f));
                 for (i = 0; i < 3; i++) c[i] = (unsigned char)((f * c[i] + (255 - f) * fc[i]) / 255);
             }
-            if (test_pass(tst, py * flWidth + px, c[3], z)) put(&fb[py * flWidth + px], c, al);
+            /* GS triangle Z interpolation writes uint32(z + 0.5) before TEST. */
+            if (test_pass(tst, py * flWidth + px, c[3], floorf(z + 0.5f))) put(&fb[py * flWidth + px], c, al);
         }
 }
 int port_bind_texture(unsigned cth, void *s) { return bind(cth, s); }
