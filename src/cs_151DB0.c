@@ -38,7 +38,7 @@ extern s8 cursor;
 extern s8 CS_Option_Work[];
 M2C_UNK menu_model_set00();
 M2C_UNK mode_cover_set();
-M2C_UNK mode_enable_sub();
+s8 mode_enable_sub(s8 dir, s8 cur);
 extern s16 lever;
 extern s8 mode_nml_tbl[];
 extern s8 mode_sec_tbl[];
@@ -80,7 +80,7 @@ void cs_main_menu01(void) {
         var_a0 += 1;
         cursor += 1;
     }
-    mode_enable_sub(0, cursor, Sys, modemax);
+    mode_enable_sub(0, cursor);
     Palette_Init();
     Texture_Init();
     Work_init_all();
@@ -391,7 +391,60 @@ void cs_main_menu09(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", mode_enable_sub);
+extern s8 CS_PadInfo[];
+extern s8 enable_mode_tbl[];
+extern s8 *mode_udlr_tbl[];
+s8 mode_enable_sub(s8 dir, s8 cur) {
+    s8 i;
+    s8 org;
+    s8 *row;
+    s8 k;
+    s8 j;
+    s8 *p;
+
+    if (cur == 2) {
+        if (CS_PadInfo[0] == 0 || CS_PadInfo[4] == 0) {
+            cur = 1;
+        }
+    }
+    org = cur;
+    for (i = 0; i < modemax; i++) {
+        if (cur == modetbl[i]) {
+            goto found;
+        }
+    }
+    for (k = j = 0; enable_mode_tbl[k] != -1;) {
+        if (enable_mode_tbl[k] == cur) {
+            j++;
+            k = 0;
+            cur = (row = mode_udlr_tbl[dir])[cur];
+            if (j >= 3) {
+                cur = org;
+                break;
+            }
+        } else {
+            k++;
+        }
+    }
+    if (cur == 2) {
+        if (CS_PadInfo[0] == 0 || CS_PadInfo[4] == 0) {
+            cur = 1;
+        }
+    }
+    for (j = 0; j < 3; j++) {
+        for (i = 0, p = modetbl; i < modemax; i++, p++) {
+            if (cur == *p) {
+                goto found;
+            }
+        }
+        cur = mode_udlr_tbl[dir][cur];
+    }
+    cur = *modetbl;
+found:
+    Sys->unk_03B[0xB] = cur;
+    cursor = cur;
+    return 0;
+}
 
 extern s8 CS_PadInfo[];
 extern s8 cursor;
