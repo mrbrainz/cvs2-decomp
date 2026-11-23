@@ -168,6 +168,23 @@ class Candidates(unittest.TestCase):
         self.assertEqual(Path(v['draft']).read_text(), seen[0])
         self.assertIn('typedef', draft.read_text())  # the worker's file is untouched
 
+    def test_stage_keeps_decl_the_tu_makes_after_fn(self):
+        """D25 run 4 (vms): the TU's identical extern follows FN's INCLUDE_ASM, so the draft keeps its copy."""
+        self.src('tu', self.asm('tu', 'f') + 'extern s32 later_sym;\n')
+        with match_db.tasks_state(self.store) as data:
+            data['tasks']['tu/f'] = {'status': 'available', 'history': []}
+        draft = self.root / 'f.c'
+        draft.write_text('extern s32 later_sym;\nvoid f(void) { later_sym = 1; }\n')
+        seen = []
+
+        def fake_run(cmd, **kw):
+            seen.append(Path(cmd[-1]).read_text())
+            return mock.Mock(stdout='tu/f: MATCH\n', stderr='', returncode=0)
+        with mock.patch.object(qi.subprocess, 'run', side_effect=fake_run):
+            v = qi.verify_target('tu/f', draft, root=self.root)
+        self.assertEqual(v['result'], 'MATCH')
+        self.assertEqual(seen, [draft.read_text()])
+
     def test_stage_parallel_and_record_match(self):
         self.src('tu', self.asm('tu', 'match_fn') + self.asm('tu', 'diff_fn') + self.asm('tu', 'bad_fn'))
         d_match = self.root / 'm.c'
