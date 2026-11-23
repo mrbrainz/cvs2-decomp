@@ -453,6 +453,8 @@ void esel_work_mov06(void *arg0) {
     esel_work_mov06_jmp__1717[var_v0]();
 }
 
+typedef struct { f32 x, y, z, w; } EselFad;
+extern EselFad esel_fad_tbl[];
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov06_00);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov06_01);
@@ -630,9 +632,6 @@ void esel_work_mov13_02(void *arg0) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14);
-
-typedef struct { f32 x, y, z, w; } EselFad;
-extern EselFad esel_fad_tbl[];
 
 void esel_work_mov14_00(PLW *arg0, s32 arg1);
 void esel_work_mov14_00(PLW *arg0, s32 arg1) {
