@@ -41,21 +41,6 @@
   ],
   "activities": [
    {
-    "id": "D08",
-    "order": 8,
-    "phase": "T3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "RE / Mechanics docs",
-    "read": [
-     "docs/mechanics.md sessions 49-53"
-    ],
-    "title": "keep_pw consumers and 0B00 emitters",
-    "description": "Who reads keep_pw 0x3F24F0 after ok_catch 0x296808; which CPU scripts emit 0B00 after a lever attack word.",
-    "done_when": "Consumers listed with addresses; effect of stale 0x142 stated."
-   },
-   {
     "id": "D09",
     "order": 9,
     "phase": "T3",
@@ -278,6 +263,7 @@
    "D05",
    "D06",
    "D07",
+   "D08",
    "D11",
    "D12"
   ]
