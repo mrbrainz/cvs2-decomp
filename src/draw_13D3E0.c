@@ -310,7 +310,46 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_board_sub);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_board_sub2);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpSprPut);
+extern s8 TexCtrlWork[];
+extern s32 TexWork[];
+void flReloadTexture(s32, s32 *);
+void flps0F00(void *);
+void cpSprPut(s32 arg0, void *arg1);
+void cpSprPut(s32 arg0, void *arg1) {
+    struct {
+        f32 x0, y0, z0, w0;
+        f32 x1, y1, z1, w1;
+        s32 c;
+        f32 u0, v0, u1, v1;
+    } r;
+    s32 tex;
+    f32 z;
+
+    z = calc_2d_zpos(-M2C_FIELD(arg1, f32 *, 8));
+    flSetRenderState(0x61, 0x10000);
+    tex = TexWork[TexCtrlWork[arg0]];
+    if (tex != -1) {
+        flReloadTexture(1, &tex);
+        flSetRenderState(4, tex);
+        r.x0 = M2C_FIELD(arg1, f32 *, 0);
+        r.x1 = M2C_FIELD(arg1, f32 *, 0x18);
+        r.y0 = M2C_FIELD(arg1, f32 *, 4);
+        r.y1 = M2C_FIELD(arg1, f32 *, 0x1C);
+        r.y0 -= 16.0f;
+        r.y1 -= 16.0f;
+        r.z1 = z;
+        r.z0 = z;
+        r.w1 = 1.0f;
+        r.w0 = 1.0f;
+        r.c = M2C_FIELD(arg1, s32 *, 0x14);
+        r.u0 = M2C_FIELD(arg1, f32 *, 0xC);
+        r.v0 = M2C_FIELD(arg1, f32 *, 0x10);
+        r.u1 = M2C_FIELD(arg1, f32 *, 0x24);
+        r.v1 = M2C_FIELD(arg1, f32 *, 0x28);
+        flps0F00(&r);
+        flSetRenderState(0x61, 0);
+    }
+}
 
 void cpBeta(void *arg0);
 void cpBeta(void *arg0) {
