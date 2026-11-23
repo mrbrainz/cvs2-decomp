@@ -378,7 +378,8 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P66"
+     "P66",
+     "D13"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -390,6 +391,7 @@
     "title": "Native menu assets and model drawing",
     "description": "Replace P66's counted menu resource requests, Work_move passes and model draw passes with native resource loading, menu work animation and CPU/HAL model drawing. Keep the matched MainMenu input and draw callbacks.",
     "done_when": "The first menu renders its loaded 3D models and text through the native draw path after Start; Right and Cross still select item 1 on two runs with stable menu frame hashes, and no counted menu resource/model boundaries remain.",
+    "note": "2026-11-23 (Codex): read-only dependency check: menu_model_set00 iterates menu_model_set00_tbl at 0x381A18; its third five-byte row is {state 7, model 14, kind 0, id 2, pos 0}. Work_move(3) therefore reaches unmatched cs_menu_007 when the real menu work chain runs. D13 must finish before P84 can remove the counted Work_move boundary.",
     "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
    },
    {
