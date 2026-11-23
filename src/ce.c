@@ -231,7 +231,7 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_menu);
 static void ce_name_02(void);
 static void cs_c_edit_loadinit_name(void);
 void EditNameSlangCheck(void *, s32);
-void ce_name_00(void);
+static void ce_name_00(void);
 void ce_name_01(void);
 void ce_name(void);
 void ce_name(void) {
@@ -269,7 +269,29 @@ void ce_name(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_name_00);
+s64 SelCharcode(M2C_UNK, s8);
+static void ce_name_00(void) {
+    s32 sw;
+    s8 c;
+
+    sw = op_swdata() & 0xFFFF;
+    if (sw & 4) {
+        cs_snd_cur(0);
+        color_edit_work.bytes[3] = (color_edit_work.bytes[3] + 7) % 8;
+    } else if (sw & 8) {
+        cs_snd_cur(0);
+        color_edit_work.bytes[3] = (color_edit_work.bytes[3] + 1) % 8;
+    }
+    c = color_edit_work.bytes[0x10 + color_edit_work.bytes[3]];
+    if (sw == 1) {
+        cs_snd_cur2(0);
+        c = SelCharcode(1, c);
+    } else if (sw == 2) {
+        cs_snd_cur2(0);
+        c = SelCharcode(0, c);
+    }
+    color_edit_work.bytes[0x10 + color_edit_work.bytes[3]] = c;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_name_01);
 
