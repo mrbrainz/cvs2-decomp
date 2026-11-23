@@ -153,7 +153,39 @@ void tk_ms_cursor(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", Disp_HerecomeString);
+extern char VS_USER_COMMENT[];
+extern char VS_USER_HANDLE[];
+extern f32 hc_pos[];
+void nfDisp(f32, f32, f32, void *);
+static void Disp_HerecomeString(void);
+static void Disp_HerecomeString(void) {
+    char buf[0x80];
+    s32 i;
+    s32 len;
+    char *p;
+    s32 n;
+
+    n = strlen(VS_USER_HANDLE) & 0xFF;
+    nfSetColor(0x11);
+    nfDisp((f32)(0x140 - ((((n & 0xFF) * 0x18) / 2) / 2)), hc_pos[0], 1245.0f, VS_USER_HANDLE);
+    nfSetColor(1);
+    len = strlen(VS_USER_COMMENT);
+    p = VS_USER_COMMENT;
+    for (i = 0; i < 4; i++) {
+        memset(buf, 0, 0x80);
+        if (len <= 0) {
+            break;
+        }
+        if (len < 0x18) {
+            strncpy(buf, p, len);
+        } else {
+            strncpy(buf, p, 0x18);
+        }
+        len -= 0x18;
+        nfDisp(hc_pos[1], hc_pos[2] + 26.0f * (f32)i, 1245.0f, buf);
+        p += 0x18;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_herecome_mv);
 
