@@ -284,7 +284,7 @@ static void CS_PauseDrawSaver(void) {
 }
 
 extern u8 CS_PauseDraw00[];
-void CS_PauseMove001(void *arg0);
+static void CS_PauseMove001(void *arg0);
 static void CS_PauseMove000();
 static void CS_PauseMove00(void *arg0) {
     s8 temp_v1;
@@ -355,13 +355,69 @@ static void CS_PauseMove000(void *arg0) {
     M2C_FIELD(arg0, s8 *, 3) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove001);
+static s32 pause_menu_type(void *arg0);
+extern u8 pause_tbl[];
+static void CS_PauseMove001(void *arg0) {
+    s32 type;
+    s32 max;
+    u8 *tbl;
+    u16 hi;
+    u16 pad;
+    u16 i;
+    u32 off;
+
+    s16 cnt = M2C_FIELD(arg0, s16 *, 0x20) + 1;
+    M2C_FIELD(arg0, s16 *, 0x20) = cnt;
+    if (cnt > 15) {
+        ((struct { s8 p[0x20]; s16 v; } *)arg0)->v = 0;
+    }
+    type = pause_menu_type(arg0);
+    tbl = pause_tbl + type * 0xB;
+    max = (s8) tbl[0];
+    i = (M2C_FIELD(arg0, s8 *, 0) & 1) ? 0 : 1;
+    off = i * 0x14;
+    hi = Psw[2 + i * 10];
+    pad = hi | Psw[8 + i * 10];
+    if (M2C_FIELD(arg0, s8 *, 3) != 0) {
+        if (hi & 0xFF0) {
+            ((struct { s8 p[3]; s8 v; } *)arg0)->v = 0;
+            pause_se(0x93, 0);
+        }
+        return;
+    }
+    if (joy_ok_ck_each((s8) i) != 0) {
+        M2C_FIELD(arg0, s8 *, 0xC) = (s8) (tbl[M2C_FIELD(arg0, s8 *, 0xE) + 1] + 1);
+        M2C_FIELD(arg0, s8 *, 0xD) = 0;
+        M2C_FIELD(arg0, s8 *, 0x18) = 1;
+        M2C_FIELD(arg0, s8 *, 0xF) = 0;
+        pause_se(0x92, 0);
+    } else if (hi & 0x8000) {
+        M2C_FIELD(arg0, s8 *, 0xC) = 1;
+        M2C_FIELD(arg0, s8 *, 0xD) = 0;
+        pause_se(0x93, 0);
+    } else if (pad & 2) {
+        s8 e = M2C_FIELD(arg0, s8 *, 0xE) + 1;
+        M2C_FIELD(arg0, s8 *, 0xE) = e;
+        if (max - 1 < e) {
+            ((struct { s8 p[0xe]; s8 v; } *)arg0)->v = 0;
+        }
+        ((struct { s8 p[0x20]; s16 v; } *)arg0)->v = 0;
+        pause_se(0x90, 0);
+    } else if (pad & 1) {
+        s8 e = M2C_FIELD(arg0, s8 *, 0xE) - 1;
+        M2C_FIELD(arg0, s8 *, 0xE) = e;
+        if (e < 0) {
+            ((struct { s8 p[0xe]; s8 v; } *)arg0)->v = max - 1;
+        }
+        ((struct { s8 p[0x20]; s16 v; } *)arg0)->v = 0;
+        pause_se(0x90, 0);
+    }
+}
 
 static void CS_PauseMove002(void) {
 
 }
 
-static s32 pause_menu_type(void *arg0);
 static s32 pause_menu_type(void *arg0) {
     s8 temp_v1;
 
