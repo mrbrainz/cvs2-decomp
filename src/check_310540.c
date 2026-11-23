@@ -152,7 +152,48 @@ static void tk_eff0_mv(PLW *wk) {
     wk->unk_002 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff_cursor1_mv);
+extern f32 cursor_sx_tbl[];
+extern f32 cursor_x_tbl[];
+extern f32 cursor_y_tbl[];
+static void tk_eff_cursor1_mv(PLW *wk);
+static void tk_eff_cursor1_mv(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    temp_s0 = wk->link;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->disp_flags |= 0x10;
+        M2C_FIELD(wk, s32 *, 0x38) = 0x3D4CCCCD;
+        netInit_Cursor(wk);
+        /* fallthrough */
+    case 1:
+        M2C_FIELD(wk, f32 *, 0x30) = cursor_x_tbl[(u8) temp_s0->unk_008[0]];
+        M2C_FIELD(wk, f32 *, 0x34) = cursor_y_tbl[(u8) temp_s0->unk_008[0]];
+        wk->unk_048 = cursor_sx_tbl[(u8) temp_s0->unk_008[0]];
+        if ((u8) temp_s0->unk_008[0] == 5 || (u32) ((u8) temp_s0->unk_008[0] - 0xA) < 2U) {
+            wk->unk_04C = 1.3f;
+        } else {
+            wk->unk_04C = 1.0f;
+        }
+        if ((u8) temp_s0->unk_008[4] == 1) {
+            wk->unk_004 += 1;
+            netInit_Cursor(wk);
+        } else {
+            tk_bright_sub(wk);
+        }
+        break;
+    case 2:
+        if ((u8) temp_s0->unk_008[4] == 2) {
+            wk->unk_004 = 0;
+            temp_s0->unk_008[4] = 0;
+        }
+        tk_kettei_sub(wk);
+        break;
+    }
+}
 
 static void tk_effd_mv();
 static void tk_effd_mv(PLW *wk) {
