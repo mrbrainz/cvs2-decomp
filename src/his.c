@@ -5,7 +5,223 @@ static void his_mode_move();
 static void history_op_set01(void);
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/his", history_option_move);
+static void history_op_set01(void);
+extern s16 op_free;
+extern s8 his_lever;
+extern s8 op_his_clear;
+void history_option_move(void);
+void history_option_move(void) {
+    s32 s0;
+
+    switch (M2C_FIELD(Sys, s8 *, 6)) {
+    case 0:
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+        cs_option_init_sub();
+        nfInit(0);
+        load(0x2C);
+        load(7);
+        op_free = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        break;
+    case 1:
+        if (LoadBusyCheck() != 0) {
+            break;
+        }
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+        sel_item00_set();
+    case 2:
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+        option_set_common_sub();
+        M2C_FIELD(Sys, s16 *, 8) = 0x14;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = M2C_FIELD(Sys, s16 *, 0xA) % 3;
+        M2C_FIELD(Sys, s16 *, 0x10) = M2C_FIELD(Sys, s16 *, 0x10) & 1;
+        op_free = op_free % 3;
+        history_op_set00();
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+        return;
+    case 3:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) > 0) {
+            break;
+        }
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+        break;
+    case 4:
+        if (shot_ok_ck() != 0) {
+            switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+            case 4:
+                M2C_FIELD(Sys, s8 *, 6) = 0xA;
+                break;
+            case 3:
+                M2C_FIELD(Sys, s16 *, 0x12) = 1;
+                history_op_set01();
+                M2C_FIELD(Sys, s16 *, 8) = 0;
+                M2C_FIELD(Sys, s8 *, 6) = 8;
+                break;
+            default:
+                M2C_FIELD(Sys, s16 *, 8) = 0x14;
+                screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
+                M2C_FIELD(Sys, s8 *, 6) = 5;
+                his_rank_init();
+                break;
+            }
+            return;
+        } else if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+            if (shot_ng_ck_no_snd() != 0) {
+                if (M2C_FIELD(Sys, s16 *, 0xC) != 4) {
+                    M2C_FIELD(Sys, s16 *, 8) = 8;
+                    M2C_FIELD(Sys, s16 *, 0xC) = 4;
+                    cs_snd_can(0);
+                }
+            } else {
+                s0 = op_swdata() & 0xFFFF;
+                if (s0 & 3) {
+                    M2C_FIELD(Sys, s16 *, 8) = 8;
+                    cs_snd_cur(0);
+                    if (s0 & 1) {
+                        M2C_FIELD(Sys, s16 *, 0xC) -= 1;
+                    }
+                    if (s0 & 2) {
+                        M2C_FIELD(Sys, s16 *, 0xC) += 1;
+                    }
+                    M2C_FIELD(Sys, s16 *, 0xC) = (M2C_FIELD(Sys, s16 *, 0xC) + 5) % 5;
+                } else if (s0 & 0xC) {
+                    switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+                    case 0:
+                        cs_snd_cur2(0);
+                        if (s0 & 4) {
+                            M2C_FIELD(Sys, s16 *, 0xA) += 1;
+                            his_lever = 1;
+                        }
+                        if (s0 & 8) {
+                            M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+                            his_lever = 2;
+                        }
+                        M2C_FIELD(Sys, s16 *, 0xA) = (M2C_FIELD(Sys, s16 *, 0xA) + 3) % 3;
+                        break;
+                    case 2:
+                        cs_snd_cur2(0);
+                        if (s0 & 4) {
+                            M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+                            his_lever = 1;
+                        }
+                        if (s0 & 8) {
+                            M2C_FIELD(Sys, s16 *, 0x10) += 1;
+                            his_lever = 2;
+                        }
+                        M2C_FIELD(Sys, s16 *, 0x10) = M2C_FIELD(Sys, s16 *, 0x10) & 1;
+                        break;
+                    case 1:
+                        cs_snd_cur2(0);
+                        if (s0 & 4) {
+                            op_free += 1;
+                            his_lever = 1;
+                        }
+                        if (s0 & 8) {
+                            op_free -= 1;
+                            his_lever = 2;
+                        }
+                        op_free = (op_free + 3) % 3;
+                        break;
+                    default:
+                        break;
+                    }
+                } else {
+                    his_lever = 0;
+                }
+            }
+        } else {
+            M2C_FIELD(Sys, s16 *, 8) -= 1;
+        }
+        break;
+    case 5:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) >= 0) {
+            break;
+        }
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x14;
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+        his_rank_move();
+        M2C_FIELD(Sys, s16 *, 0xE) = 1;
+        break;
+    case 6:
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        history_op_set02();
+    case 7:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        his_rank_move();
+        if (M2C_FIELD(Sys, s16 *, 8) > 0) {
+            break;
+        }
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+    case 8:
+        switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+        case 0:
+        case 1:
+        case 2:
+            his_rank_move();
+            if (shot_ng_ck() != 0) {
+                cs_snd_can(0);
+                M2C_FIELD(Sys, s8 *, 6) = 9;
+                M2C_FIELD(Sys, s16 *, 8) = 0x14;
+                screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
+            }
+            break;
+        case 3:
+            if (shot_ng_ck() != 0) {
+                M2C_FIELD(Sys, s8 *, 6) = 4;
+            } else if (shot_ok_ck() != 0) {
+                if (M2C_FIELD(Sys, s16 *, 0x12) != 0) {
+                    M2C_FIELD(Sys, s8 *, 6) = 4;
+                } else {
+                    Rank_work_init();
+                    op_his_clear = 1;
+                    M2C_FIELD(Sys, s8 *, 6) = 4;
+                }
+            } else {
+                s0 = op_swdata() & 0xFFFF;
+                if (s0 & 0xC) {
+                    cs_snd_cur2(0);
+                    if (s0 & 4) {
+                        M2C_FIELD(Sys, s16 *, 0x12) -= 1;
+                    }
+                    if (s0 & 8) {
+                        M2C_FIELD(Sys, s16 *, 0x12) += 1;
+                    }
+                    M2C_FIELD(Sys, s16 *, 0x12) = M2C_FIELD(Sys, s16 *, 0x12) & 1;
+                }
+            }
+            break;
+        default:
+            break;
+        }
+        break;
+    case 9:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) < 0) {
+            M2C_FIELD(Sys, s16 *, 0xE) = 1;
+            M2C_FIELD(Sys, s8 *, 6) = 2;
+        }
+        his_rank_move();
+        break;
+    case 10:
+        M2C_FIELD(Sys, s8 *, 6) += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x15;
+        screen_fade_set(-1, 0x14, 1);
+        break;
+    case 11:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) > 0) {
+            break;
+        }
+        option_menu_return();
+        break;
+    }
+}
 
 static void his_mode_move(void *arg0) {
     his_mode_move_jp__144[M2C_FIELD(arg0, s8 *, 0x23)]();
@@ -337,7 +553,6 @@ INCLUDE_ASM("asm/nonmatchings/his", history_op_set00);
 typedef struct { f32 x, y, z; } HisPos3;
 extern u8 model_work[];
 extern HisPos3 op_p3_tbl[];
-static void history_op_set01(void);
 static void history_op_set01(void) {
     PLW *wk;
 
