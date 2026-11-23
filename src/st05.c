@@ -418,7 +418,53 @@ void st05_0D_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_0E_move);
+extern s32 st05_0c01_mx[];
+extern void *st05_0c01_ang_adrs[];
+void st05_0E_move(PLW *wk);
+void st05_0E_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    PLW *p = M2C_FIELD(wk, PLW **, 0x18);
+
+    switch (step) {
+    case 0:
+        if (p->unk_004 >= 2) {
+            wk->unk_004 = step + 1;
+            wk->unk_002 = 0;
+            wk->timer = 0x32;
+        }
+        break;
+    case 1:
+        wk->timer--;
+        if (wk->timer < 0) {
+            wk->unk_004++;
+            p->timer2 = 1;
+            if (wk->unk_023 != 2) {
+                M2C_FIELD(M2C_FIELD(wk, PLW **, 0x14), s16 *, 0x1E) = 1;
+            }
+            wk->timer = 0x18;
+        }
+        break;
+    case 2:
+        wk->timer--;
+        if (wk->timer <= 0) {
+            wk->unk_004++;
+        } else {
+            break;
+        }
+    case 3:
+        wk->unk_004++;
+        wk->timer = 0;
+    case 4: {
+        s32 a1;
+        if (++wk->timer >= st05_0c01_mx[wk->unk_023]) {
+            wk->unk_004--;
+        } else {
+            M2C_FIELD(wk, f32 *, 0x7C) = stg_tblmove_calc(st05_0c01_ang_adrs[wk->unk_023], st05_0c01_mx[wk->unk_023], wk->timer, 0x10);
+        }
+        break;
+    }
+    }
+}
 
 extern s16 *st05_0f_adrs[1];
 static void st05_0f_model_move(void *arg0);
