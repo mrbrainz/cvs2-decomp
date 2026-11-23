@@ -397,7 +397,46 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type00);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type01);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_type02);
+M2C_UNK add_gp_calc(PLW *);
+extern f32 num_pos_tbl__653[];
+void sign_type02(PLW *wk);
+void sign_type02(PLW *wk) {
+    PLW *p;
+    s32 n;
+    u8 v;
+    u8 w;
+
+    if (wk->unk_000 != 0) {
+        wk->unk_000 = *M2C_FIELD(wk, s8 **, 8);
+        p = wk->link;
+        wk->disp_flags = wk->disp_flags & ~0x10;
+        wk->disp_flags = wk->disp_flags | (p->disp_flags & 0x10);
+        wk->disp_flags = wk->disp_flags | 0x400;
+        *(V3W *)&wk->unk_048 = *(V3W *)&p->unk_048;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 0.1875f;
+        wk->scale_z = 0.0f;
+        v = p->unk_08E;
+        if (v < 10) {
+            n = 6;
+        } else {
+            n = (v < 100) ? 3 : 0;
+        }
+        wk->unk_030 = p->unk_030 + num_pos_tbl__653[wk->unk_020 - 2 + n];
+        wk->unk_034 = p->unk_034 + sign_ofst_pos[wk->unk_020][1];
+        wk->unk_038 = p->unk_038 + sign_ofst_pos[wk->unk_020][2];
+        sign_num_set(wk, (u8)p->unk_08E);
+        wk->unk_048 = wk->unk_048 * p->unk_048;
+        wk->unk_04C = wk->unk_04C * p->unk_04C;
+        wk->unk_050 = wk->unk_050 * p->unk_050;
+        if (wk->unk_020 == 4 && wk->unk_002 != 0) {
+            if (((u8 *)p)[0x8F] < ((u8 *)p)[0x8E]) {
+                p->unk_08F = ((u8 *)p)[0x8E];
+                add_gp_calc(p);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type06);
 
