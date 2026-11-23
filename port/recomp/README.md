@@ -292,6 +292,54 @@ vblank_interrupt, dma_send, display, h_sdRequestN, h_sdSoundServerN, square_root
 - misc: no2code, LoadTask, Vib_req.
 `--json` prints the full list. Logs stay in ignored try/scratch/p68/.
 
+## Native matched bodies in the fight (P85)
+
+Route step after P68: matched C replaces recompiled bodies only where pointer-safe. `tools/recomp_native_bodies.py`
+reads the fight coverage (`recomp_boot_coverage.py --from-flip 1773 --json`) and checks each matched body twice:
+- **Machine code** (ELF, mipsel objdump): a leaf (no jal/jalr/break/syscall or jump table), no `$gp`, no COP1/COP2
+  (native float code would not round like the EE, P07), every load or store based on `$sp` or on a register derived
+  only from a pointer parameter, no such pointer stored or returned in v0.
+- **C**: the definition is extracted from `src/<tu>.c` and compiled alone with the TU's includes against a
+  guest-layout `plw.h`, where every pointer member is `u32`. All 262 `PLW_CHECK` offset asserts pass on the
+  64-bit host, while the original header fails 21. The object may define only the body and its wrapper and may
+  reference nothing (`nm -u` empty), which catches globals, TU statics and tail calls.
+
+v0 follows the machine code: a body whose C returns a value but which never writes v0 (`pl_at_mv_x`) is bound as
+void, and a `void` body that writes v0 is rejected. The first P85 shadow run caught this: v0 differed on 3 calls
+while RAM was identical. A generated C wrapper maps pointer arguments to rdram + guest address. In
+`port/recomp/native_bodies.cpp` a null or non-RAM pointer argument goes to the recompiled body.
+`tools/recomp_build.py` compiles that file with the generated table and links the objects listed in
+`port/build/native-bodies/objects.txt`; only that file and the objects rebuild.
+
+```
+python3 tools/recomp_boot_coverage.py try/scratch/p68/cov_a.log --from-flip 1773 --json > try/scratch/p68/fight_cov.json
+python3 tools/recomp_native_bodies.py --coverage try/scratch/p68/fight_cov.json --out port/build/native-bodies
+make -C port/recomp OPT=1 all
+CVS2_NATIVE_CHECK=16 python3 port/tools/determinism.py record --pad port/recomp/p68_fight.pad \
+  --out try/scratch/p85/check2 --stop-flip 2600 --seconds 500
+CVS2_NATIVE_BODIES=1 python3 port/tools/determinism.py record --pad port/recomp/p68_fight.pad \
+  --out try/scratch/p85/native2 --stop-flip 2600 --seconds 400
+python3 port/tools/determinism.py compare --frames try/scratch/p68/run_a try/scratch/p85/native2
+```
+
+`CVS2_NATIVE_BODIES=1` binds the bodies after the HLE overrides. `CVS2_NATIVE_CHECK=<n>` runs the recompiled
+body on guest RAM and the native body on a copy for the first n calls of each body. It compares all RAM, except the
+4 KB stack window below `$sp`, plus v0, and keeps the recompiled result. Without either variable nothing is bound.
+
+2026-11-23 (macOS arm64, O1): of 375 matched fight bodies, **36 are bound (590 guest instructions)**: blocking_ck,
+jd_ck, pl_atck_ck, Set_Interface_Type, oshi_set, CS_key_repeat, pl_at_mv_x, pl_walk_ck, pl_sit_ck, dist_init,
+pl_fdash_ck, pl_bdash_ck, pl_rate_add_x, pl_rate_add_y, pl_com_clr, move1_exit_set, cancel_time_set, pl_turn_ck,
+land_pos_set, at_shl_ck, check_until, st05_00_move, joke_ck, pl_screen_ck, pl_r_check, pl_type_changer,
+yoke_checker, _isdip, fog_move, pit01_mv01, pit01_mv02_00, nfReload_Init, FontPutSysExit, pl_swalk_ck, water_sd_ck,
+score_set. Rejected: call 149, gp 84, mem-not-arg 29, fpu-vu 23, jumptable 18, void-but-sets-v0 15,
+c-references 10, no-c-definition 6, c-compile 3, returns-pointer-type 1, more-than-4-args 1.
+
+Results: the shadow check (16 calls each) reached all 36 bodies with 0 RAM or v0 differences. Two native-only runs
+and the check run matched run_a over all 2,600 flips of state and frame hashes, with about 61,000 native calls per
+run. `fog_move` always fell back, because its pointer argument is never in RAM. The check compares RAM and v0
+only. Caller-saved registers such as a0-a3, v1 and t* keep whatever the native code leaves, so a caller that
+reads a leftover register (a live-arg site, port/LIVE_ARGS_REVIEW.md) is covered only by the whole-run hashes.
+
 ## Regenerating the PS2Recomp output (P32)
 `python3 tools/recomp_regen.py` (add `--force` to redo) runs analyzer, pass 1, `recomp_cfg.py` and pass 2 from
 build/SLUS_202.46.elf into port/build/recomp-gen/out2 (about 11 s, 14,277 functions, 0 errors; stubs 365 -> 376, skip 353).
