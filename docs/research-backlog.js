@@ -58,24 +58,6 @@
     "note": "2026-11-23: pass 1 done (b3be6640): same-type M2C_FIELD -> wk->name on PLW * bases in 127 TUs, occurrences 11,754 -> 10,992, byte-identical, game INCLUDE_ASM 972 -> 972; dm06/ge/pls1e/pls22 kept (codegen changes), cs_151DB0 skipped (D14). Left (docs/matching/plw-cleanup.md): class B signedness 164, C float/int typing 256 (PLW.txt 0x54/0x58/0x64-0x6C), D widths 60, F unnamed offsets 388, 3,688 void*/s32 bases in plNN (697 functions, arg0 retype). 0x3C0-0x3FF unions conflict with the R99 keep-raw decision: ask before doing them. 2026-11-23 pass 2 (13d8b1bc, 673efe64): unk_054/unk_058/scale_x/y/z retyped f32 with s32 *_bits overlays (440 integer uses renamed), then f32 swaps in 18 TUs: M2C_FIELD 10,992 -> 10,826, byte-identical; ge now passes, dm06/pls1e/pls22 still raw. 2026-11-23 pass 3 (760e0ea1): s32 *_bits overlays on 10 f32 fields, overlay-aware swaps in 39 TUs: M2C_FIELD 10,826 -> 10,719 (total 11,754 -> 10,719), byte-identical. 2026-11-23 pass 4 (6dcde023): 17 new PLW fields at unnamed offsets, swaps in 27 TUs: M2C_FIELD 10,719 -> 10,541 (total -1,213), byte-identical. 41 more candidate fields blocked by src/ indexing generated filler arrays (1,826 constant-index refs in 174 files to remap; 25 variable-index refs pin 0x518/0x558). 2026-11-23: parked by the user (back to Backlog) after passes 1-4; total M2C_FIELD 11,754 -> 10,541. Value is readability and header types, not INCLUDE_ASM; resume only when matching pauses. Pass 2 renames were also applied to drafts: 110 try/am files and 55 open targets' best drafts in matching.db now use *_bits (draft_renamed events), so drafts written before 13d8b1bc keep their meaning. Drafts written against the old header must use *_bits for raw float-bit stores."
    },
    {
-    "id": "D14",
-    "order": 13,
-    "phase": "T1",
-    "size": "L",
-    "status": "In progress",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "src/cs_151DB0.c",
-     "docs/port-backlog.js P66",
-     "asm/data/cs_151DB0.data.s cs_menu_move_jp__432, menu_model_set00_tbl"
-    ],
-    "title": "Match the cs_151DB0 functions P66 needs to show the main menu and take one selection",
-    "description": "Split from D13 (2026-11-23). P66 sets Sys mode 3 (MainMenu) natively; matched cs_main_menu00-02 then call or hand off to asm. Reached on the first menu (queue best diff 2026-11-23): setup called from matched cs_main_menu01: mode_enable_sub 128 insns/199, menu_model_set00 212/342, mode_cover_set 208/257; every frame in state 3: cs_main_menu03 212/29 (claimed swarm-r230e-w5, submitted) and dc00_mes_disp (not in D13, 261); menu tasks via cs_menu_move -> cs_menu_move_jp__432[work+0x23]: menu_model_set00 and mode_cover_set assign states 0, 1 and 2..4, so cs_menu_000 44/40, cs_menu_001 180/154, cs_menu_004 76/73 (002/003 already C). Taking a selection in modes 0-2 also reaches menu_model_set01 168/200 and its task states 5/6 (cs_menu_005 213, cs_menu_006 29); a mode that goes straight to state 6 (cs_main_menu03 default case) avoids those, so pick the selection P66 scripts first and match only its path. Confirm each callee's reach on the native slice before matching (unmatched bodies have no fallback).",
-    "done_when": "Every cs_151DB0 function on P66's title -> first menu -> one selection path is matched (byte-identical ninja, game INCLUDE_ASM down), or the remaining blockers are listed with diffs on this ticket.",
-    "note": "2026-11-23 (Claude): matched cs_main_menu03, cs_menu_000, cs_menu_001, mode_enable_sub, mode_cover_set, menu_model_set00, menu_model_set01, cs_main_menu31, cs_menu_005, cs_menu_006, dc00_mes_disp (978 -> 967). Last blocker on P66's first-menu path: cs_menu_004 tucmp 34 (dead duplicate addiu missing in the step switch; target computes mode/3 first and stores both UV floats at the end); hand variants, permuter and a search for matched analogues found nothing (draft in try/scratch/d14/)."
-   },
-   {
     "id": "D15",
     "order": 118,
     "phase": "T1",
@@ -239,8 +221,8 @@
      "docs/matching-swarm.md"
     ],
     "title": "Match the rest of the cs_151DB0 main menu TU",
-    "description": "The P66 path (first menu and one selection) moved to D14 on 2026-11-23. Left here: whatever D14 does not reach, from cs_main_menu31 264 insns/206, menu_model_set01 168/200, cs_menu_005 213, cs_menu_006 29, cs_menu_007 67 (queue best diff 2026-11-23). Good swarm or closer targets once D14 has typed the TU's shared tables and work fields.",
-    "done_when": "No cs_151DB0 game function is INCLUDE_ASM (byte-identical ninja), or the remaining blockers are listed with diffs."
+    "description": "The P66 path moved to D14 (Done 2026-11-23). Left in cs_151DB0: cs_menu_007 only (queue best diff 67; a menu task state set outside menu_model_set00/01 and mode_cover_set).",
+    "done_when": "cs_menu_007 is matched (byte-identical ninja), so cs_151DB0 has no game INCLUDE_ASM, or its blocker is listed with diffs."
    }
   ],
   "completed_ids": [
@@ -254,7 +236,8 @@
    "D08",
    "D09",
    "D11",
-   "D12"
+   "D12",
+   "D14"
   ]
  },
  "archive": "archive/research-backlog-done.js"
