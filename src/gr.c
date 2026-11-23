@@ -18,7 +18,7 @@ void gr_move0007();
 void gr_move0004();
 void cs_replay03();
 
-M2C_UNK gr_mes_disp();
+static void gr_mes_disp(void);
 extern void (*cs_replay_jmp__57[])();
 extern s32 draw_dm23[];
 void ReplayModeMain();
@@ -999,4 +999,17 @@ static void replay_set02(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_mes_disp);
+extern char **menu_mes_tbl_003BB980[];
+void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
+static void gr_mes_disp(void) {
+    char buf[80];
+    char **m;
+
+    if (gr_mes_on != 0) {
+        m = menu_mes_tbl_003BB980[gr_mes_no];
+        strcpy(buf, m[0]);
+        gfDisp_yu((f32)(u32)(0x280 - strlen(buf) * 10) / 2.0f, 0, 366.0f, buf);
+        strcpy(buf, m[1]);
+        gfDisp_yu((f32)(u32)(0x280 - strlen(buf) * 10) / 2.0f, 0, 394.0f, buf);
+    }
+}
