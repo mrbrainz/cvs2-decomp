@@ -221,7 +221,42 @@ static void tk_eff0_mv_003410A0(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff1_mv);
+extern s16 *sub_kiyaku_tbl[];
+static void tk_eff1_mv(PLW *arg0);
+static void tk_eff1_mv(PLW *arg0) {
+    s8 temp_a1;
+    u8 *temp_a2;
+
+    temp_a1 = arg0->unk_004;
+    temp_a2 = (u8 *)arg0->link;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        /* fallthrough */
+    case 1:
+        arg0->unk_002 = 0;
+        if (temp_a2[0xE] == 1) {
+            if (temp_a2[0xC] != 0) {
+                arg0->unk_004 += 1;
+                temp_a2[0xC] = 0;
+                tk_eff_change(arg0, sub_kiyaku_tbl[temp_a2[7]][temp_a2[9] + 1]);
+            }
+        }
+        break;
+    case 2:
+        if (temp_a2[0xE] == 1) {
+            arg0->unk_002 = 1;
+            if (temp_a2[0xC] != 0) {
+                temp_a2[0xC] = 0;
+                tk_eff_change(arg0, sub_kiyaku_tbl[temp_a2[7]][temp_a2[9] + 1]);
+            }
+        } else {
+            arg0->unk_004 = 1;
+            arg0->unk_002 = 0;
+        }
+        break;
+    }
+}
 
 static void tk_eff2_mv();
 static void tk_eff2_mv(void *arg0) {
