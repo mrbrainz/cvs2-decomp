@@ -9,6 +9,7 @@
 #include <assert.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "test_compat.h"
 
 /* Forward declare sceOpen / sceClose from shims/host_file.c */
 int sceOpen(const char *name, int flags);

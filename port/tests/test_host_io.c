@@ -4,6 +4,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "port_host.h"
+#include "test_compat.h"
 
 void *ADXF_OpenAfs(int, int); void *ADXF_Open(const char *, void *);
 int ADXF_ReadNw(void *, int, void *); int ADXF_GetStat(void *); int ADXF_GetFsizeSct(void *); int ADXF_Close(void *);
