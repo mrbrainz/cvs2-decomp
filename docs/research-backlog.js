@@ -102,7 +102,7 @@
     "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit."
    },
    {
-    "id": "D13",
+    "id": "D14",
     "order": 13,
     "phase": "T1",
     "size": "L",
@@ -112,11 +112,11 @@
     "read": [
      "src/cs_151DB0.c",
      "docs/port-backlog.js P66",
-     "docs/matching-swarm.md"
+     "asm/data/cs_151DB0.data.s cs_menu_move_jp__432, menu_model_set00_tbl"
     ],
-    "title": "Match the MainMenu input path so the native port can enter the menu (P66)",
-    "description": "P66 reaches MainMenu (Sys mode 3, main_loop_jmp__50[3] = MainMenu, src/cs_151DB0.c) natively from a host-pad Start press, but the native slice runs only matched C and MainMenu state 03 onward is still asm in cs_151DB0. Queue status 2026-11-23 (instructions, best diff): cs_main_menu03 212/29 (menu input state, reached after matched cs_main_menu00-02), cs_menu_000 44/40, cs_menu_004 76/73, cs_menu_001 180/154, mode_enable_sub 128/199, menu_model_set01 168/200, cs_main_menu31 264/206, mode_cover_set 208/257, menu_model_set00 212/342 (menu_model_set*/mode_* called from the matched cs_main_menu01/02 setup). Match whatever the first menu and one selection reach; check reached callees outside the TU (draw_dm23, Work_move(5/3) chains, CS_SoftResetCheck) at the same time. Good swarm or closer targets (TU-grouped).",
-    "done_when": "cs_main_menu00..03 and every function they reach for one menu selection are matched (byte-identical ninja), or the remaining blockers are listed with diffs; P66 can run them natively."
+    "title": "Match the cs_151DB0 functions P66 needs to show the main menu and take one selection",
+    "description": "Split from D13 (2026-11-23). P66 sets Sys mode 3 (MainMenu) natively; matched cs_main_menu00-02 then call or hand off to asm. Reached on the first menu (queue best diff 2026-11-23): setup called from matched cs_main_menu01: mode_enable_sub 128 insns/199, menu_model_set00 212/342, mode_cover_set 208/257; every frame in state 3: cs_main_menu03 212/29 (claimed swarm-r230e-w5, submitted) and dc00_mes_disp (not in D13, 261); menu tasks via cs_menu_move -> cs_menu_move_jp__432[work+0x23]: menu_model_set00 and mode_cover_set assign states 0, 1 and 2..4, so cs_menu_000 44/40, cs_menu_001 180/154, cs_menu_004 76/73 (002/003 already C). Taking a selection in modes 0-2 also reaches menu_model_set01 168/200 and its task states 5/6 (cs_menu_005 213, cs_menu_006 29); a mode that goes straight to state 6 (cs_main_menu03 default case) avoids those, so pick the selection P66 scripts first and match only its path. Confirm each callee's reach on the native slice before matching (unmatched bodies have no fallback).",
+    "done_when": "Every cs_151DB0 function on P66's title -> first menu -> one selection path is matched (byte-identical ninja, game INCLUDE_ASM down), or the remaining blockers are listed with diffs on this ticket."
    },
    {
     "id": "R132",
@@ -265,6 +265,25 @@
     "description": "After R230 (978 game INCLUDE_ASM) the model band 21-150 holds only dm/jd_ok_ck (too large for the 12000-char bundle cap) and the skip-listed clusters (R227 register shift, vms/bat, R220, R228). matching.py bands lists about 268 targets above diff 150 that are not sent to models by default. Run the R230 procedure on them nearest diff first, with fewer targets per worker (3-4, larger functions), and raise the bundle cap for large targets. R230 orchestrator rules apply: lessons at the top of each brief, relay only to running workers, hold prep until all workers finish, drop duplicate typedefs a sibling landed.",
     "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason.",
     "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+   },
+   {
+    "id": "D13",
+    "order": 183,
+    "phase": "T1",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "D14"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "src/cs_151DB0.c",
+     "docs/port-backlog.js P66",
+     "docs/matching-swarm.md"
+    ],
+    "title": "Match the rest of the cs_151DB0 main menu TU",
+    "description": "The P66 path (first menu and one selection) moved to D14 on 2026-11-23. Left here: whatever D14 does not reach, from cs_main_menu31 264 insns/206, menu_model_set01 168/200, cs_menu_005 213, cs_menu_006 29, cs_menu_007 67 (queue best diff 2026-11-23). Good swarm or closer targets once D14 has typed the TU's shared tables and work fields.",
+    "done_when": "No cs_151DB0 game function is INCLUDE_ASM (byte-identical ninja), or the remaining blockers are listed with diffs."
    }
   ],
   "completed_ids": [
