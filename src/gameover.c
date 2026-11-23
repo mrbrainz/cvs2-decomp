@@ -473,7 +473,7 @@ static void rate_add(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x84) = (f32) (M2C_FIELD(arg0, f32 *, 0x84) + M2C_FIELD(arg0, f32 *, 0x78));
 }
 
-void entry_mv00(s32, s32);
+static void entry_mv00(s32 arg0, s32 unused);
 void entry_mv02(s32, s32);
 void entry_mv03(s32, s32);
 static void name_entry_move(s32 a0) {
@@ -481,7 +481,94 @@ static void name_entry_move(s32 a0) {
 switch(x) { case 0: case 1: entry_mv00(a0,x); break; case 2: entry_mv02(a0,x); break; case 3: entry_mv03(a0,x); break; }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", entry_mv00);
+extern u8 name_pos_tbl0[];
+extern u8 name_rot_tbl0[];
+extern u16 name_mdl_tbl0[];
+static void entry_mv00(s32 arg0, s32 unused) {
+    u8 *w = (u8 *)arg0;
+    u8 *t0;
+    u16 id;
+    s8 st;
+    s8 n;
+    s16 c;
+
+    st = w[4];
+    t0 = *(u8 **)(w + 0x14);
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        w[2] = 1;
+        *(s16 *)(w + 0x1C) = 0x78;
+        *(s32 *)(w + 0x28) |= 0x2D;
+        *(f32 *)(w + 0x60) = 1.0f;
+        mdl_pos_set(w, name_pos_tbl0);
+        mdl_rot_set(w, name_rot_tbl0);
+        if (((s8 *)w)[0x23] == 0) {
+            id = name_mdl_tbl0[((s8 *)w)[0x20] + w[0x21]];
+        } else {
+            switch (((s8 *)w)[0x20]) {
+            case 0:
+                n = t0[0x550];
+                if (n < 9) {
+                    w[2] = 0;
+                } else {
+                    id = (n + 1) / 10 + 0x5A;
+                }
+                break;
+            case 1:
+                id = ((((s8 *)t0)[0x550] + 1) % 10) + 100;
+                break;
+            case 2:
+                n = t0[0x550];
+                if (n < 3) {
+                    id = n + 0xFA;
+                } else {
+                    id = 0xFD;
+                }
+                break;
+            }
+        }
+        *(s16 *)(w + 0x88) = id;
+        *(u8 **)(w + 0x2C) = model_work + 0xA0;
+        break;
+    case 1:
+        rate_add(w);
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c <= 0) {
+            w[4] = w[4] + 1;
+            Sys->unk_03B[0xD7] = 0;
+        }
+        break;
+    case 2:
+        if (((s8 *)t0)[0x4CE] == 5) {
+            w[4] = st + 1;
+            *(s16 *)(w + 0x1C) = 0x14;
+        }
+        break;
+    case 3:
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c <= 0) {
+            st = w[4] + 1;
+            w[4] = st;
+            *(s16 *)(w + 0x1C) = 100;
+            *(f32 *)(w + 0x70) = -1.0f / (f32)*(s16 *)(w + 0x1C);
+            mdl_pos_set(w, name_pos_tbl0 + 0xC);
+            mdl_rot_set(w, name_rot_tbl0 + 0xC);
+        }
+        break;
+    case 4:
+        rate_add(w);
+        *(f32 *)(w + 0x60) += *(f32 *)(w + 0x70);
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c <= 0) {
+            Push_work();
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", entry_mv02);
 
