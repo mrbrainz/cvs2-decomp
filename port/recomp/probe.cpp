@@ -43,6 +43,8 @@ extern const uint32_t g_ps2RecompiledFunctionTableEnd = 0x36b080;
 extern const uint32_t g_ps2RecompiledFunctionTableSlotCount = (0x36b080-0x100000)/4;
 PS2Runtime::RecompiledFunction g_ps2RecompiledFunctionTable[(0x36b080-0x100000)/4] = {};
 void cvs2_register_closure(PS2Runtime &);
+int install_native_bodies(PS2Runtime &);  // P85 native_bodies.cpp
+void native_bodies_report();
 namespace {
 // CVS2_PROBE_PAD="flip:buttons:frames,..." (buttons hex, PS2 pressed bits as in
 // scePadRead data[2] | data[3] << 8, e.g. 4000 = Cross): hold from that flFlip
@@ -625,6 +627,7 @@ int main(int argc, char **argv) {
         cvs2_register_closure(rt);
         cvs2::recomp::install(rt);
         { int n = cvs2::recomp::install_sound(rt, argc > 2 ? argv[2] : nullptr); std::fprintf(stderr, "[probe] sound HLE: %d sd*N bindings (P05)\n", n); }
+        install_native_bodies(rt);  // P85: CVS2_NATIVE_BODIES=1 / CVS2_NATIVE_CHECK=<n>, after the HLE overrides
         // P07: the EE FPU rounds toward zero (cvt.w.s truncates). PS2Recomp's ps2_f* macros model
         // denormal flush and Inf/NaN clamping but compute normal results in the host round mode, and
         // FPU_CVT_W_S is nearbyintf (current mode). The guest runs on this thread (EeScheduler::run),
@@ -745,6 +748,7 @@ int main(int argc, char **argv) {
             watchdog = true; ee.requestStop();
         }).detach();
         ee.run();
+        native_bodies_report();
         if (state_trace) { std::fclose(state_trace); state_trace = nullptr; }
         if (pad_rec) { for (int i = 0; i < 2; ++i) rec_emit(i, cvs2::recomp::flip_count()); std::fputc('\n', pad_rec); std::fclose(pad_rec); pad_rec = nullptr; }
         auto snap = ee.snapshot();

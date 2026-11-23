@@ -66,7 +66,10 @@ def main():
         dirs.append(build/'_deps/sse2neon-src')
     for directory in dirs + [root/'port/recomp', root/'port/include']:
         flags += ['-I', str(directory)]
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'gs_raster.cpp', 'sound_hle.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp']]
+    # P85: tools/recomp_native_bodies.py output (table for native_bodies.cpp, objects linked into the probe)
+    native_dir = root/'port/build/native-bodies'
+    native_objects = [l for l in (native_dir/'objects.txt').read_text().splitlines() if l] if (native_dir/'objects.txt').exists() else []
     entries = []
     forwarders = []
     if args.generated:
@@ -109,6 +112,8 @@ def main():
         obj = output/(source.stem+'.o')
         # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
         source_flags = flags + ['-O2'] if source.name == 'gs_raster.cpp' else flags
+        if source.name == 'native_bodies.cpp':  # P85: per-file include of the generated table only
+            source_flags = source_flags + ['-I', str(native_dir)]
         if args.generated and source.parent == generated:  # P07: EE FPU rounding (port/recomp/ee_fpu.h)
             source_flags = source_flags + ['-include', str(root/'port/recomp/ee_fpu.h'), '-frounding-math', '-ffp-contract=off']
             if args.coverage:  # P65: generated PS_LOG_ENTRY hook, see port/tools/boot_coverage.h
@@ -117,6 +122,8 @@ def main():
         stamp = obj.with_suffix('.flags')
         signature = repr(source_flags)
         dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h', root/'port/recomp/ee_fpu.h']
+        if source.name == 'native_bodies.cpp' and (native_dir/'native_bodies_table.inc').exists():
+            dependencies.append(native_dir/'native_bodies_table.inc')
         if args.coverage:
             dependencies.append(root/'port/tools/boot_coverage.h')
         if (obj.exists() and stamp.exists() and stamp.read_text() == signature
@@ -131,7 +138,7 @@ def main():
         objects = list(pool.map(compile_one, sources))
     executable = output/'probe'
     rsp = output/'objects.rsp'
-    rsp.write_text(' '.join(shlex.quote(str(o)) for o in objects))
+    rsp.write_text(' '.join(shlex.quote(str(o)) for o in objects + native_objects))
     sdl_libs = []
     try:
         sdl_libs = shlex.split(subprocess.check_output(['pkg-config', '--libs', 'sdl3'], text=True))   # P62: shims use SDL3
@@ -141,7 +148,8 @@ def main():
                     '-o', str(executable)], cwd=build, capture_output=True, text=True)
     if linked.returncode:
         raise SystemExit(linked.stderr[-6000:])
-    print(f'Built {executable}: {len(entries)} guest bodies, {len(forwarders)} boundary forwarders')
+    print(f'Built {executable}: {len(entries)} guest bodies, {len(forwarders)} boundary forwarders, '
+          f'{len(native_objects)} native bodies (P85)')
 
 
 if __name__ == '__main__':
