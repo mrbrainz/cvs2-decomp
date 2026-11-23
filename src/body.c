@@ -203,19 +203,19 @@ void body_sync(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", body_round);
-
-INCLUDE_ASM("asm/nonmatchings/body", body_main);
-
 static void game_move_sub();
 static s32 game_sort_sub();
 extern u8 draw_game[];
 extern union { s32 w[0x3980 / 4]; u8 v_u8[0x3980 / 1]; } ReplayWork;
-M2C_UNK ClearBonusCalc(s8);
 M2C_UNK Replay_play_main();
 M2C_UNK Replay_record_net();
 M2C_UNK match_IO_get();
 s32 match_IO_read();
+INCLUDE_ASM("asm/nonmatchings/body", body_round);
+
+INCLUDE_ASM("asm/nonmatchings/body", body_main);
+
+M2C_UNK ClearBonusCalc(s8);
 M2C_UNK next_demo_ck();
 s32 next_score_ck();
 void body_wait(void);
