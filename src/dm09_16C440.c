@@ -294,6 +294,7 @@ void dm09_round_set(PLW *wk) {
     }
 }
 
+typedef struct { f32 x, y, z; } V3x;
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_common_set);
 
 static void round_etc_set(void *arg0, s32 arg1) {
@@ -322,7 +323,6 @@ void dm09_fight_set(PLW *wk) {
     }
 }
 
-typedef struct { f32 x, y, z; } V3x;
 extern u8 model_work[];
 extern u8 dm09_round_common_tbl01[];
 static void fight_common_set(PLW *wk) {
