@@ -161,7 +161,63 @@ void pit01_mv02_a0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_a1);
+void pit01_mv02_a1(u8 *w);
+void pit01_mv02_a1(u8 *w) {
+    s32 t0;
+    s32 st;
+    s32 pw;
+    s32 tmp;
+    u8 *p;
+    s16 cv;
+
+    tmp = w[0x21];
+    p = *(u8 **)(w + 0x14);
+    t0 = (tmp != 0) ? 7 : 0;
+    st = (s8)w[4];
+    switch (st) {
+    case 0:
+    {
+        w[2] = 1;
+        w[4] = (s8)w[4] + 1;
+        *(s32 *)(w + 0x28) = *(s32 *)(w + 0x28) | 0x4000;
+        *(f32 *)(w + 0x100) = 0.5f;
+        *(f32 *)(w + 0x104) = 0.0f;
+        *(s16 *)(w + 0x88) = t0 + 0x60;
+        *(u8 **)(w + 0x2C) = model_work + 0x40;
+        break;
+    }
+    case 1:
+    {
+        s16 v = *(s16 *)(p + 0x1E2);
+        if (v >= 0x90) {
+            w[4] = st + 1;
+            *(f32 *)(w + 0x100) = 0.0f;
+            *(s16 *)(w + 0x1C) = 0;
+        } else {
+            *(f32 *)(w + 0x100) = 0.5f * (1.0f - ((f32)v / 144.0f));
+        }
+        break;
+    }
+    case 2:
+    {
+        if (*(s16 *)(p + 0x1E2) < 0x90) {
+            *(s16 *)(w + 0x88) = t0 + 0x60;
+            *(u8 **)(w + 0x2C) = model_work + 0x40;
+            w[4] = 1;
+            *(f32 *)(w + 0x100) = 0.5f;
+            *(f32 *)(w + 0x104) = 0.0f;
+        } else {
+            *(f32 *)(w + 0x104) = 0.004f * (f32)((*(s16 *)(w + 0x1C) / 5) & 1);
+            cv = *(s16 *)(w + 0x1C) + 1;
+            *(s16 *)(w + 0x1C) = cv;
+            if (cv >= 0x28) {
+                *(s16 *)(w + 0x1C) = 0;
+            }
+        }
+        break;
+    }
+    }
+}
 
 void pit01_mv02_p0(void *arg0);
 void pit01_mv02_p0(void *arg0) {
