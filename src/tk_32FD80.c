@@ -570,7 +570,123 @@ static void tk_tor_waku_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_lose_mv);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", set_tournament);
+void tk_tournament_mv();
+void tk_block_mv();
+void tk_number_mv();
+void tk_lose_mv();
+extern u8 tk_tor_ent_tbl[];
+extern u8 tournament_char_tbl[8];
+void set_tournament(void);
+void set_tournament(void) {
+    s32 i;
+    u8 *e;
+
+    for (i = 0; i < 8; i++) {
+    e = tk_eff_set(1, (s16) (tournament_char_tbl[0] + i), (s32 *) tk_tournament_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s8 *, 0x21) = 0;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+        }
+    e = tk_eff_set(1, 0x75, (s32 *) tk_block_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+            M2C_FIELD(e, s8 *, 0x21) = 0;
+            M2C_FIELD(e, s32 *, 0x30) = 0xC3880000;
+        }
+    e = tk_eff_set(1, 0x6C, (s32 *) tk_number_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+            M2C_FIELD(e, s8 *, 0x21) = 0;
+            M2C_FIELD(e, s32 *, 0x30) = 0xC3720000;
+        }
+    e = tk_eff_set(1, 0x75, (s32 *) tk_block_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+            M2C_FIELD(e, s8 *, 0x21) = 1;
+            M2C_FIELD(e, s32 *, 0x28) = M2C_FIELD(e, s32 *, 0x28) | 0x10;
+            M2C_FIELD(e, f32 *, 0x34) = ((f32 *) tk_tor_ent_tbl)[M2C_FIELD(e, s8 *, 0x20)];
+            M2C_FIELD(e, s32 *, 0x30) = 0x42700000;
+            M2C_FIELD(e, s32 *, 0x4C) = 0x3F0CCCCD;
+            M2C_FIELD(e, s32 *, 0x48) = 0x3F0CCCCD;
+            M2C_FIELD(e, s32 *, 0x50) = 0x3F800000;
+        }
+    e = tk_eff_set(1, 0x6C, (s32 *) tk_number_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+            M2C_FIELD(e, s8 *, 0x21) = 1;
+            M2C_FIELD(e, s32 *, 0x28) = M2C_FIELD(e, s32 *, 0x28) | 0x10;
+            M2C_FIELD(e, f32 *, 0x34) = ((f32 *) tk_tor_ent_tbl)[M2C_FIELD(e, s8 *, 0x20)];
+            M2C_FIELD(e, s32 *, 0x30) = 0x42A00000;
+            M2C_FIELD(e, s32 *, 0x4C) = 0x3F0CCCCD;
+            M2C_FIELD(e, s32 *, 0x48) = 0x3F0CCCCD;
+            M2C_FIELD(e, s32 *, 0x50) = 0x3F800000;
+        }
+    e = tk_eff_set(1, 0x42, (s32 *) tk_lose_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s32 *, 0x30) = 0xC37F0000;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+        }
+    }
+    e = tk_eff_set(1, tournament_char_tbl[1], (s32 *) tk_dummy_mv);
+    M2C_FIELD(e, s8 *, 0x21) = 0;
+    M2C_FIELD(e, s8 *, 0x2) = 0;
+    for (i = 0; i < 4; i++) {
+    e = tk_eff_set(1, (s16) (tournament_char_tbl[2] + i), (s32 *) tk_tournament_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s8 *, 0x21) = 1;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+        }
+    }
+    e = tk_eff_set(1, tournament_char_tbl[3], (s32 *) tk_dummy_mv);
+    M2C_FIELD(e, s8 *, 0x21) = 1;
+    M2C_FIELD(e, s8 *, 0x2) = 0;
+    for (i = 0; i < 2; i++) {
+    e = tk_eff_set(1, (s16) (tournament_char_tbl[4] + i), (s32 *) tk_tournament_mv);
+        if (e != 0) {
+            M2C_FIELD(e, s8 *, 0x20) = i;
+            M2C_FIELD(e, s8 *, 0x21) = 2;
+            M2C_FIELD(e, s8 *, 0x2) = 0;
+        }
+    }
+    e = tk_eff_set(1, tournament_char_tbl[5], (s32 *) tk_dummy_mv);
+    M2C_FIELD(e, s8 *, 0x2) = 0;
+    M2C_FIELD(e, s8 *, 0x21) = 2;
+    e = tk_eff_set(1, 0x85, (s32 *) tk_medal_mv);
+    if (e != 0) {
+        M2C_FIELD(e, s8 *, 0x2) = 0;
+    }
+    e = tk_eff_set(1, 0x74, (s32 *) tk_tor_plate_mv);
+    if (e != 0) {
+        M2C_FIELD(e, s8 *, 0x2) = 0;
+        M2C_FIELD(e, s32 *, 0x30) = 0xC2A00000;
+        M2C_FIELD(e, s32 *, 0x34) = 0x42F00000;
+    }
+    e = tk_eff_set(1, 0x89, (s32 *) tk_tor_honsen_mv);
+    if (e != 0) {
+        M2C_FIELD(e, s8 *, 0x2) = 0;
+        M2C_FIELD(e, s32 *, 0x30) = 0xC2A00000;
+        M2C_FIELD(e, s32 *, 0x34) = 0x42F00000;
+    }
+    e = tk_eff_set(1, 0x8A, (s32 *) tk_tor_number_mv);
+    if (e != 0) {
+        M2C_FIELD(e, s8 *, 0x2) = 0;
+        M2C_FIELD(e, s32 *, 0x30) = 0xC2A00000;
+        M2C_FIELD(e, s32 *, 0x34) = 0x42F00000;
+    }
+    e = tk_eff_set(1, 0x3A, (s32 *) tk_tor_waku_mv);
+    if (e != 0) {
+        M2C_FIELD(e, s8 *, 0x2) = 0;
+        M2C_FIELD(e, s32 *, 0x30) = 0;
+        M2C_FIELD(e, s32 *, 0x38) = 0x3F000000;
+    }
+}
 
 extern s8 TASK_ACT_FLAG;
 extern u16 rest_entry_time;

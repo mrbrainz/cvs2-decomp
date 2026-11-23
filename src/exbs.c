@@ -730,7 +730,68 @@ void end_comm00(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move01);
+static s32 comn_dead_ck();
+static s32 comn_dead_ck();
+extern u8 model_work[];
+void exbs_set_move01(PLW *wk);
+void exbs_set_move01(PLW *wk) {
+    f32 t;
+    s8 st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->disp_flags = 0x17;
+        wk->timer = 0x258;
+        wk->unk_054 = 180.0f / (f32)wk->timer;
+        wk->unk_058 = 5.0f / (f32)wk->timer;
+        wk->unk_05C = -0.3f / (f32)wk->timer;
+    case 1:
+        if (ending_free == 0) {
+            wk->unk_002 = 1;
+        } else {
+            wk->unk_002 = 0;
+        }
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            break;
+        }
+        wk->unk_07C = wk->unk_07C + wk->unk_054;
+        wk->unk_034 = wk->unk_034 + wk->unk_058;
+        t = wk->unk_048 + wk->unk_05C;
+        wk->unk_048 = t;
+        wk->unk_050 = t;
+        wk->unk_04C = t;
+        break;
+    case 2:
+        if (ending_free == 0) {
+            wk->unk_002 = 1;
+            if (Sys->unk_000[4] >= 5) {
+                wk->unk_004 = wk->unk_004 + 1;
+                wk->vel_x = 4;
+                wk->unk_088 = wk->vel_x;
+                wk->unk_02C = model_work + 0x40;
+            }
+        } else {
+            wk->unk_002 = 0;
+        }
+        break;
+    case 3:
+        if (Sys->unk_000[4] >= 8) {
+            wk->unk_004 = st + 1;
+            wk->vel_x = 3;
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 4:
+        comn_dead_ck();
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move02);
 
@@ -759,7 +820,94 @@ static void uvset04(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move04);
+void exbs_set_move04(PLW *wk);
+void exbs_set_move04(PLW *wk) {
+    s8 st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags = 0x4037;
+        wk->alpha_bits = 0;
+        wk->timer = 0x258;
+        wk->timer2 = 0x96;
+        wk->unk_054 = 360.0f / (f32)wk->timer;
+        wk->unk_05C = 0.5f / (f32)wk->timer;
+        wk->unk_078 = 1.0f / (f32)wk->timer2;
+        M2C_FIELD(wk, s32 *, 0x104) = 0;
+        M2C_FIELD(wk, s32 *, 0x100) = 0;
+        wk->unk_005 = 0;
+        wk->unk_020 = 0;
+        wk->unk_021 = 0;
+    case 1:
+        if (ending_free == 0) {
+            wk->unk_002 = 1;
+            if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+                wk->unk_002 = 0;
+            } else {
+                wk->unk_002 = 1;
+            }
+        } else {
+            wk->unk_002 = 0;
+        }
+        uvset04(wk);
+        if (wk->timer2 != 0) {
+            wk->timer2 = wk->timer2 - 1;
+            wk->alpha = wk->alpha + wk->unk_078;
+        }
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+        } else {
+            f32 t;
+            wk->unk_07C = wk->unk_07C - wk->unk_054;
+            t = wk->unk_048 + wk->unk_05C;
+            wk->unk_048 = t;
+            wk->unk_050 = t;
+            wk->unk_04C = t;
+        }
+        break;
+    case 2:
+        if (ending_free == 0) {
+            uvset04(wk);
+            if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+                wk->unk_002 = 0;
+            } else {
+                wk->unk_002 = 1;
+            }
+            if (Sys->unk_000[4] >= 9) {
+                wk->unk_004 = wk->unk_004 + 1;
+                wk->timer = 0x3C;
+                { f32 a = wk->unk_048; wk->unk_05C = a / (f32)wk->timer; }
+                wk->unk_054 = (540.0f - wk->unk_07C) / (f32)wk->timer;
+            }
+        } else {
+            wk->unk_002 = 0;
+        }
+        break;
+    case 3:
+        uvset04(wk);
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+        } else {
+            f32 t;
+            wk->unk_07C = wk->unk_07C - wk->unk_054;
+            t = wk->unk_048 - wk->unk_05C;
+            wk->unk_048 = t;
+            wk->unk_050 = t;
+            wk->unk_04C = t;
+        }
+        break;
+    case 4:
+        uvset04(wk);
+        comn_dead_ck();
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 extern s8 ending_free;
 void exbs_set_move05();
@@ -794,7 +942,6 @@ void exbs_set_move05(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move06);
 
-static s32 comn_dead_ck();
 void exbs_set_move07(a0, a1)
 s32 a0;
 s32 a1;
@@ -852,7 +999,6 @@ s32 a1;
     }
 }
 
-static s32 comn_dead_ck();
 extern u8 model_work[];
 s16 stg_mdlmove_calc(s32, s32, s32, s32);
 extern u8 exbs_mv08_chr[];
