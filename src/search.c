@@ -103,7 +103,7 @@ static void tk_eff_mv9(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv7_0032BDA0);
 
-s8 Check_InputLever_0032DF60(M2C_UNK);
+static u8 Check_InputLever_0032DF60(s32 arg0);
 s32 Task_bar_ck(s8);
 s32 tk_sw_OK_ck();
 extern s32 timer_0;
@@ -597,4 +597,30 @@ s32 message_move(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", Check_InputLever_0032DF60);
+extern u8 kbd[8];
+extern u8 cursor_number_tbl_003DFE80[];
+static u8 Check_InputLever_0032DF60(s32 arg0) {
+    u8 var_s0;
+
+    var_s0 = 0;
+    if (tk_sw_on_ck(1) != 0 || kbd[2] == 0x52) {
+        var_s0 = 1;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (tk_sw_on_ck(2) != 0 || kbd[2] == 0x51) {
+        var_s0 = 2;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (tk_sw_on_ck(4) != 0 || kbd[2] == 0x50) {
+        var_s0 = 3;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (tk_sw_on_ck(8) != 0 || kbd[2] == 0x4F) {
+        var_s0 = 4;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (kbd[2] == 0x2B && (kbd[3] & 0x22)) {
+        var_s0 = 6;
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else if (kbd[2] == 0x2B) {
+        var_s0 = 5;
+        Sound_Heart_SYSTEM(0, 0x90);
+    }
+    return *((routine_1 * 7) + ((var_s0 & 0xFF) + (cursor_number_tbl_003DFE80 + ((arg0 & 0xFF) * 0x38))));
+}
