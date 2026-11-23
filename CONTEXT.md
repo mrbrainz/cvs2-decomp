@@ -39,7 +39,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
+| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | claude-opus-5.5/P65 2026-11-23 | claimed |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, docs/workbench-*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/, Matching Dashboard.command, .github/workflows/dashboard-tauri.yml | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | opus-5.5/D22 2026-11-23 | claimed |
@@ -50,7 +50,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c, port/shims/host_{hal_batch,gpu_front,gpu_sdl3,gpu_gl}.c, port/shims/host_gpu_bgfx.cpp, port/shims/port_hal_shaders.h, port/include/port_{hal,gscap}.h, port/tools/{hal_replay.c,hal_linux.sh}, port/tests/test_host_gpu_mixed.c, docs/port_hal_spike.md | – | free |
 | Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
-| Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
+| Port | Game slice / build | port/game/, port/tools/, port/Makefile | claude-opus-5.5/P65 2026-11-23 | claimed |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/test_recomp_switch_labels.py, tools/find_files.py, tools/test_find_files.py | claude-opus-5.5/P65 2026-11-23 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg,pcsx2_frames,pcsx2_timeline}.py, tools/test_assets.py, tools/test_pcsx2_frames.py, tools/test_pcsx2_timeline.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
 | Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
