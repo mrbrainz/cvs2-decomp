@@ -131,6 +131,22 @@
   "note": "2026-11-23: Done (static). keep_pw readers: catch_out 0x296AF4, catch_out2 0x296D18, catch_dm_calc 0x296EB4, catch_dm_calc3 0x2971E8 (all via gp_at_checker; session 50); keep_pw[3] = defender 0x142 (ok_catch 0x296808) is never read, so it has no effect. 0B00 scan over chars 0..47: 284 ops, none air, none after a lever word with bit 4/8; stale lever never changes a CPU throw. docs/mechanics.md D08."
  },
  {
+  "id": "D09",
+  "order": 9,
+  "phase": "T3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md Kyo input_paths"
+  ],
+  "title": "Kyo input paths in the viewer",
+  "description": "Show Kyo follow-up input paths in the frame-data viewer artifact.",
+  "done_when": "Viewer republished with input paths.",
+  "note": "2026-11-23: Done without a new publish: the live CvS2 Frame Data artifact (2026-10-25) already embeds Kyo 2/0xF input_paths (55/57/103, identical to a fresh export) and renders them in the details panel (checked with the page's own det()). Not republished because the fresh export loses special-move command names (806 labels; char_labels reads matched-away asm). docs/chardata.md Viewer check."
+ },
+ {
   "id": "D05",
   "order": 11,
   "phase": "T2",
