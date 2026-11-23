@@ -118,12 +118,54 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_power_max_set);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_power_max_move);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_set);
+static void ef_tame_pos_set(void *arg0);
+extern u8 ef_tame_move[];
+void ef_tame_set(PLW *wk);
+void ef_tame_set(PLW *wk) {
+    PLW *p;
+    s32 i;
+
+    for (i = 0; ((i << 0x18) >> 0x18) < 2; i = ((i + 1) << 0x18) >> 0x18) {
+        if ((p = (PLW *)Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        M2C_FIELD(p, void **, 0x10) = (void *)ef_tame_move;
+        M2C_FIELD(p, void **, 0x18) = wk;
+        p->unk_001 = wk->unk_001;
+        p->unk_08C = wk->unk_548;
+        p->disp_flags = 0x10;
+        M2C_FIELD(p, s8 *, 0x20) = (s8)i;
+        M2C_FIELD(p, s8 *, 0x23) = (s8)i;
+        p->timer = 0;
+        p->timer2 = 8;
+        M2C_FIELD(p, f32 *, 0x48) = 6.0f;
+        M2C_FIELD(p, f32 *, 0x4C) = 6.0f;
+        M2C_FIELD(p, f32 *, 0x50) = 6.0f;
+        M2C_FIELD(p, f32 *, 0x48) *= 1.5f;
+        if (i != 0) {
+            M2C_FIELD(p, s8 *, 0x24) = wk->unk_024;
+            M2C_FIELD(p, s8 *, 0x8B) = 1;
+            M2C_FIELD(p, u8 *, 0x21) = 0xBA;
+        } else {
+            M2C_FIELD(p, s8 *, 0x24) = wk->unk_024;
+            M2C_FIELD(p, s8 *, 0x8B) = -1;
+            M2C_FIELD(p, u8 *, 0x21) = 0xB2;
+        }
+        M2C_FIELD(p, s16 *, 0x88) = M2C_FIELD(p, u8 *, 0x21);
+        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
+        ef_tame_pos_set(p);
+        M2C_FIELD(p, s8 *, 0xA4) = 0;
+        M2C_FIELD(p, s16 *, 0xAC) = 0;
+        M2C_FIELD(p, s32 *, 0x60) = 0x3F800000;
+        p->disp_flags |= 0x40;
+        M2C_FIELD(p, s8 *, 0x26) = 4;
+        M2C_FIELD(p, s8 *, 0x27) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_move);
 
 extern struct { s16 x; s16 y; } pl_tame_pos_tbl[];
-static void ef_tame_pos_set(void *arg0);
 static void ef_tame_pos_set(void *arg0) {
     void *temp_a3;
 
