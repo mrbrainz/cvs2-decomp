@@ -247,8 +247,8 @@ static void test_draw(void) {
     c = port_clay(h2);
     CHECK(c && c->shader == 14 && c->nmat == 2 && c->mat[0] == 2 && c->mat[1] == 5 && c->nmatchg == 2);
     flClear(0, 0); flExecuteClay(h2);
-    /* GS truncates interpolated vertex colour, leaving this green sample at 0xFE. */
-    CHECK((px(110, 90) & 0xFFFFFF) == 0xFFFFFF && (px(190, 10) & 0xFFFFFF) == 0xFE00);
+    /* Constant vertex colour: v2 + edge gradients keeps 0xFF exact (a three-term sum truncated to 0xFE). */
+    CHECK((px(110, 90) & 0xFFFFFF) == 0xFFFFFF && (px(190, 10) & 0xFFFFFF) == 0xFF00);
     flReleaseClayHandle(h2);
     flSetRenderState(0x15, 0);
     /* textured (kind 0x35): material +0x44 texture, st from the vertices, vertex colour 0xFF -> 0x7F (~1.0) */
@@ -419,15 +419,15 @@ static void test_fog_spec(void) {
     v[0].x = 0; v[0].y = 0; v[1].x = 100; v[1].y = 0; v[2].x = 0; v[2].y = 100;
     for (i = 0; i < 3; i++) { v[i].q = 1; v[i].c[0] = 200; v[i].c[1] = 100; v[i].c[2] = 0; v[i].c[3] = 0x80; }
     flFogColor = 0x0010FF40;   /* FOGCOL R 0x10, G 0xFF, B 0x40 */
-    f[0] = f[1] = f[2] = 255;   /* no fog */
+    f[0] = f[1] = f[2] = 255;   /* GS raster fog (F * C >> 8): F = 255 still drops C by one level */
     flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
-    CHECK(o[0] == 200 && o[1] == 100 && o[2] == 0);
+    CHECK(o[0] == 199 && o[1] == 99 && o[2] == 0);
     f[0] = f[1] = f[2] = 0;     /* full fog */
     flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
-    CHECK(o[0] == 0x10 && o[1] == 0xFF && o[2] == 0x40 && o[3] == 0x80);
+    CHECK(o[0] == 0x0F && o[1] == 0xFE && o[2] == 0x3F && o[3] == 0x80);   /* (255 * FOGCOL) >> 8 */
     f[0] = f[1] = f[2] = 128;
     flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
-    CHECK(o[0] == (128 * 200 + 127 * 0x10) / 255 && o[1] == (128 * 100 + 127 * 255) / 255 && o[2] == 127 * 0x40 / 255);
+    CHECK(o[0] == ((128 * 200) >> 8) + ((127 * 0x10) >> 8) && o[1] == ((128 * 100) >> 8) + ((127 * 255) >> 8) && o[2] == (127 * 0x40) >> 8);
     f[0] = 0; f[1] = f[2] = 255;   /* F interpolated: near vertex 0 mostly fogged */
     flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(1, 1, o);
     CHECK(o[1] > 240);

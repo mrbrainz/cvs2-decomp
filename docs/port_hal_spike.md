@@ -470,6 +470,80 @@ Aligned displayed-reference RGB-different counts remain CPU 267,101, HAL
 mostly 1–8 levels and are not yet assigned to a specific pixel rule. The
 capture, PNGs and fixture outputs are ignored under `try/scratch/p83/`.
 
+### Replay residual attribution: Gouraud, fog, blend rounding (2026-11-23)
+
+Against the GS POST, the HAL replay was brighter: of the per-channel deltas,
+only 21 were negative and 294,285 were +1 to +4. A trace of the draws covering
+field pixel (322,40) traced the +4 cluster (24,921 pixels, bright logo areas) to
+draw 1374: TEXR 6 at vertex RGBA 128 on all three vertices. Draws reach
+`gs_raster.cpp` under the submitting thread's FE_TOWARDZERO (`gs_worker.h`), so
+the Gouraud sum `128 * w0 + 128 * w1 + 128 * w2` fell just below 128 and
+truncated to 127. MODULATE then gave `254 * 127 >> 7 = 252`, and the 0x44
+blend with As 127 gave the POST value 250 (HAL: 254). The GS raster now
+interpolates colour, alpha and fog F as `c2 + (c0 - c2) * w0 + (c1 - c2) * w1`,
+so a constant vertex value stays exact under any round mode. That real GS
+hardware keeps a constant Gouraud value exact is an inference (a zero
+gradient), not checked against PCSX2.
+The native CPU triangle path uses the same form; `test_host_clay`'s
+green sample is 0xFF again, not the 0xFE that earlier pinned this artifact.
+
+The next cluster was +2 at 70,545 pixels, mostly the stone background
+(e.g. field pixel (4,25), draw 862: TEXR 3, PRIM FGE, F = 255). The GS raster
+fogs every FGE pixel as `(F * C >> 8) + ((255 - F) * FOGCOL >> 8)`, so F =
+255 still drops C by one level. Every one of the 1,105 FGE draws at base 0
+has F = 255 on all vertices. `hal_replay` had dropped fog, and the HAL shader
+and `host_draw.c` computed `(F * C + (255 - F) * FOGCOL) / 255`, an identity
+at F = 255. Both now use the GS raster's form, and `hal_replay` passes vertex
+F for FGE draws. The capture has no FOGCOL, so the replay uses 0, which is
+exact only at F = 255. With fog, the +2 cluster becomes +1 at the same
+pixels. Whether hardware fog at F = 255 drops a level is UNVERIFIED; the rule
+is the reference raster's.
+
+The +1 that remains is blend rounding. GS 0x44 computes
+`((Cs - Cd) * As >> 7) + Cd` (arithmetic shift, so a floor), while
+fixed-function GPU blending rounds to nearest. A scratch, env-gated GS raster
+variant that blends like `host_gpu_sdl3.c` (float factors, Ad quantized to
+unorm8, round to nearest; probe FE_TOWARDZERO avoided with
+`floor(x + 0.5)`) cut HAL-replay-versus-POST to **624** RGB-different
+pixels, 6 above 8. That variant was not kept. SDL3 GPU fixed-function
+blending cannot floor, so the floor of the GS blend is an explicit
+unsupported HAL rule.
+
+Flip-760 base-0 HAL replay versus GS POST, RGB-different pixels of 143,360:
+
+| Step | RGB different | >8 |
+|---|---|---|
+| P83 bilinear baseline | 119,100 | 5 |
+| GS raster constant Gouraud exact (reference changes) | 71,186 | 6 |
+| + HAL GS fog rule (magnitude +2 → +1, same pixels) | 71,186 | 6 |
+| scratch only: GS raster blends like the GPU | 624 | 6 |
+
+The six above 8 are the triangle-edge pixels noted above, plus one.
+The new capture's 1,567 base-0 draw records are byte-identical to the
+previous capture; only POST changed.
+
+Two fresh continuing-title probe runs with the corrected raster produced
+byte-identical flip-760 displayed frames (`try/scratch/p83b/ref_f{a,b}_760.rgba`).
+Two independent `titlegputest` runs produced byte-identical 60 CPU and 60 HAL
+frames. Native frame 57 SHA-256: CPU
+`3e16a7821bf5c550…` (from `3cfe302b…`; Gouraud and fog), HAL
+`940a25a4522882c3…` (unchanged: the native title HAL path draws no fog).
+Against the corrected displayed reference:
+
+| Frame 57 | RGB different of 286,720 | exact | mean abs RGB |
+|---|---|---|---|
+| CPU | 267,101 → **214,225** | 19,619 → 72,495 | (7.334,6.724,4.542) → (6.919,6.185,3.959) |
+| HAL | 269,013 → **216,182** | 17,707 → 70,538 | (7.221,6.709,4.804) → (6.929,6.292,4.237) |
+| CPU/HAL | 164,764 → 158,011 | | |
+
+Most of that drop is the reference fix; the new native CPU frame against the old
+reference is 269,002. Native odd rows versus the corrected GS POST above 8
+RGB levels: CPU 16,411 → 16,228, HAL 16,050 → 15,936. The large-delta native
+residual is therefore still the draw stream (materials 0/1/16/17 above),
+not these pixel rules. `make -C port test`, `gputest` and the
+`title_compare` unit tests pass. Captures, fixtures and scripts are ignored
+under `try/scratch/p83b/`.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded

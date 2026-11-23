@@ -1,7 +1,8 @@
 /* HAL shaders (P23), shared by the SDL3 GPU backend. Keep the MSL and GLSL bodies in step.
  * Fragment maths on 0..255 values. PortHalState.rules 1 (GS): sprite texels snapped to 1/16 + 0.5 then floor (`snap`),
  * colour truncated like the GS interpolator (cbias 0.01 keeps exact bytes); rules 0 (native front end, host_draw.c):
- * texel floor(uv * size), colour also truncated. Fog after the texture function, then
+ * texel floor(uv * size), colour also truncated. Fog after the texture function as the GS raster's
+ * (F * C >> 8) + ((255 - F) * FOGCOL >> 8) (F = 255 still drops C by one level), then
  * MODULATE = min(255, t * c >> 7) etc.; output alpha a / 128 (see host_gpu_sdl3.c).
  * linear = 2 replays GS draws with four point samples and GS-style channel rounding;
  * linear = 1 keeps the native front end's hardware linear filter. */
@@ -38,7 +39,7 @@ static const char port_hal_msl[] =
 "    else if (u.tfx == 1) { o.rgb = t.rgb; o.a = u.tcc != 0 ? t.a : c.a; }\n"
 "    else { o.rgb = min(floor(t.rgb * c.rgb / 128.0) + c.a, 255.0); o.a = u.tcc != 0 ? (u.tfx == 2 ? min(t.a + c.a, 255.0) : t.a) : c.a; }\n"
 "  }\n"
-"  if (u.fogc.w != 0.0) { float f = floor(i.fog * 255.0 + 0.5); o.rgb = floor((f * o.rgb + (255.0 - f) * u.fogc.rgb) / 255.0); }\n"
+"  if (u.fogc.w != 0.0) { float f = floor(i.fog * 255.0 + 0.5); o.rgb = floor(f * o.rgb / 256.0) + floor((255.0 - f) * u.fogc.rgb / 256.0); }\n"
 "  float a = o.a, r = float(u.aref); bool pass = true;\n"
 "  switch (u.atst) { case 0: pass = false; break; case 2: pass = a < r; break; case 3: pass = a <= r; break;\n"
 "    case 4: pass = a == r; break; case 5: pass = a >= r; break; case 6: pass = a > r; break; case 7: pass = a != r; break; default: break; }\n"
@@ -75,7 +76,7 @@ static const char port_hal_glsl_fs[] =
 "    else if (tfx == 1) { o.rgb = t.rgb; o.a = tcc != 0 ? t.a : c.a; }\n"
 "    else { o.rgb = min(floor(t.rgb * c.rgb / 128.0) + c.a, 255.0); o.a = tcc != 0 ? (tfx == 2 ? min(t.a + c.a, 255.0) : t.a) : c.a; }\n"
 "  }\n"
-"  if (fogc.w != 0.0) { float f = floor(i_fog * 255.0 + 0.5); o.rgb = floor((f * o.rgb + (255.0 - f) * fogc.rgb) / 255.0); }\n"
+"  if (fogc.w != 0.0) { float f = floor(i_fog * 255.0 + 0.5); o.rgb = floor(f * o.rgb / 256.0) + floor((255.0 - f) * fogc.rgb / 256.0); }\n"
 "  float a = o.a, r = float(aref); bool pass = true;\n"
 "  if (atst == 0) pass = false; else if (atst == 2) pass = a < r; else if (atst == 3) pass = a <= r;\n"
 "  else if (atst == 4) pass = a == r; else if (atst == 5) pass = a >= r; else if (atst == 6) pass = a > r; else if (atst == 7) pass = a != r;\n"

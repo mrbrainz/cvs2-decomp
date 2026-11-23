@@ -116,6 +116,9 @@ static uint32_t convert(const PortGsCapDraw *d, PortHalState *st, PortHalVertex 
         o->r = c->r; o->g = c->g; o->b = c->b; o->a = c->a; o->fog = 255; o->pad[0] = o->pad[1] = o->pad[2] = 0;
     }
     st->perspective = (!fst && *prim == PORT_HAL_TRIANGLES) ? 1 : 0;
+    /* PRIM FGE: the GS fogs every pixel and F = 255 is not an identity ((255 * C) >> 8). The capture records the
+     * vertex F but not FOGCOL, so the fog colour is taken as 0: exact only where F = 255. */
+    if (d->flags & 16) { st->fog = 1; for (int i = 0; i < n; i++) v[i].fog = d->v[i].fog; }
     return (uint32_t)n;
 }
 
