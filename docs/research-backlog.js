@@ -202,7 +202,7 @@
      "docs/matching-swarm.md"
     ],
     "title": "Match the rest of the cs_151DB0 main menu TU",
-    "description": "The P66 path moved to D14 (Done 2026-11-23). Left in cs_151DB0: cs_menu_007 only (queue best diff 67; a menu task state set outside menu_model_set00/01 and mode_cover_set).",
+    "description": "The P66 selection logic moved to D14 (Done 2026-11-23). Left in cs_151DB0: cs_menu_007 only (queue best diff 67). The third menu_model_set00_tbl row at 0x381A18 has state 7, so native Work_move(3) reaches it during menu model animation (P84).",
     "done_when": "cs_menu_007 is matched (byte-identical ninja), so cs_151DB0 has no game INCLUDE_ASM, or its blocker is listed with diffs."
    }
   ],
