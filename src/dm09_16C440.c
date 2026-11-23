@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm09_dko_etc_set(PLW *wk);
 static void round_etc_set_sub(void *arg0, s32 arg1);
 static void dm09_dt_cube_set(PLW *wk);
 static void dm09_ko_etc_set(PLW *wk);
@@ -701,7 +702,88 @@ static void dm09_ko_etc_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
+extern u8 dm09_ko_etc_tbl01[];
+static void dm09_dko_etc_set(PLW *wk) {
+    s32 i = 0;
+    u8 *t = dm09_ko_etc_tbl01;
+    s32 j;
+    PLW *w;
+    for (; (j = (s8)i) < 2; ) {
+        w = (PLW *)Pull_work(0, 6, 0);
+        if (w == 0) return;
+        w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+        w->unk_002 = 0;
+        w->unk_023 = 0;
+        w->unk_022 = 0;
+        w->unk_020 = *(s8 *)(t + 4);
+        w->vel_x = *(s32 *)t;
+        w->unk_021 = *((u8 *)wk + 0x21);
+        w->timer = *(s16 *)(t + 6);
+        w->timer2 = *(s16 *)(t + 0x14);
+        *(V3x *)&w->unk_030 = *(V3x *)(t + 8);
+        *(V3x *)&w->unk_070 = *(V3x *)(t + 0x18);
+        *(f32 *)((u8 *)w + 0x48) = 0.0f;
+        *(f32 *)((u8 *)w + 0x4C) = 1.0f;
+        *(f32 *)((u8 *)w + 0x50) = 1.0f;
+        switch (j) {
+        case 0:
+            w->disp_flags = 0x11;
+            break;
+        case 1:
+            w->scale_z_bits = 0;
+            w->scale_y_bits = 0;
+            w->scale_x_bits = 0;
+            w->disp_flags = 0x411;
+            break;
+        }
+        w->unk_088 = w->vel_x;
+        w->unk_02C = model_work + 0x60;
+        w->owner = wk;
+        w->unk_08F = 0x46;
+        t += 0x24;
+        i = (s8)(i + 1);
+    }
+    {
+    u8 *t2 = dm09_ko_etc_tbl00;
+    s32 j2;
+    s32 i2 = 0;
+    for (; (j2 = (s8)i2) < 2; ) {
+        w = (PLW *)Pull_work(0, 6, 0);
+        if (w == 0) return;
+        w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+        w->unk_002 = 0;
+        w->unk_023 = 0;
+        w->unk_022 = 0;
+        w->unk_020 = *(s8 *)(t2 + 4);
+        w->vel_x = *(s32 *)t2;
+        w->unk_021 = *((u8 *)wk + 0x21);
+        w->timer = *(s16 *)(t2 + 6);
+        w->timer2 = *(s16 *)(t2 + 0x14);
+        *(V3x *)&w->unk_030 = *(V3x *)(t2 + 8);
+        *(V3x *)&w->unk_070 = *(V3x *)(t2 + 0x18);
+        *(f32 *)((u8 *)w + 0x48) = 0.75f;
+        *(f32 *)((u8 *)w + 0x4C) = 0.75f;
+        *(f32 *)((u8 *)w + 0x50) = 1.0f;
+        switch (j2) {
+        case 0:
+            w->disp_flags = 0x11;
+            break;
+        case 1:
+            w->scale_z_bits = 0;
+            w->scale_y_bits = 0;
+            w->scale_x_bits = 0;
+            w->disp_flags = 0x411;
+            break;
+        }
+        w->unk_088 = w->vel_x;
+        w->unk_02C = model_work + 0x60;
+        w->owner = wk;
+        w->unk_08F = 0x46;
+        t2 += 0x24;
+        i2 = (s8)(i2 + 1);
+    }
+    }
+}
 
 typedef struct { s16 a; s16 pad; V3x sc; V3x pos; s16 b; s16 pad2; V3x g; } DCT;
 extern DCT dm09_dt_cube_tbl00[];

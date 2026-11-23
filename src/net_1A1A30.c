@@ -309,9 +309,51 @@ s32 char_move(void *arg0) {
     return *(s8 *) (p + 0xB3) & 0x80;
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", shell_char_move);
-
 void wk_chr_tbl_sd(PLW *, u16);
+s32 shell_char_move(PLW *w);
+s32 shell_char_move(PLW *w) {
+    s8 t;
+    u16 snd;
+
+    if ((*(s8 *) ((u8 *) w->frame + 1) & 0x40) != 0x40) {
+        t = w->frm_time - 1;
+        w->frm_time = t;
+        if (t == 0) {
+            w->frame = (PL_FRAME *) ((u8 *) w->frame + 0x14);
+            if (*(s8 *) &w->frm_flags & 0x80) {
+                w->frame = (PL_FRAME *) ((u8 *) w->cd->anim + *(s32 *) w->frame);
+                w->frm_02 = *(s8 *) ((u8 *) w->frame + 2);
+                w->frm_03 = *(s8 *) ((u8 *) w->frame + 3);
+                w->frm_time = *(s8 *) ((u8 *) w->frame + 0);
+                w->frm_flags = *(s8 *) ((u8 *) w->frame + 1);
+                w->frm_sprite = *(s16 *) ((u8 *) w->frame + 4);
+                w->hurt_idx = w->hurt_sets + (*(u8 *) ((u8 *) w->frame + 8) * 8);
+            } else if ((*(s8 *) ((u8 *) w->frame + 1) & 0x40) == 0x40) {
+                w->frm_02 = *(s8 *) ((u8 *) w->frame + 2);
+                w->frm_03 = *(s8 *) ((u8 *) w->frame + 3);
+                w->frm_time = *(s8 *) ((u8 *) w->frame + 0);
+                *(s8 *) &w->frm_flags = -1;
+                w->frm_sprite = *(s16 *) ((u8 *) w->frame + 4);
+                w->hurt_idx = w->hurt_sets + (*(u8 *) ((u8 *) w->frame + 8) * 8);
+            } else {
+                w->frm_02 = *(s8 *) ((u8 *) w->frame + 2);
+                w->frm_03 = *(s8 *) ((u8 *) w->frame + 3);
+                w->frm_time = *(s8 *) ((u8 *) w->frame + 0);
+                w->frm_flags = *(s8 *) ((u8 *) w->frame + 1);
+                w->frm_sprite = *(s16 *) ((u8 *) w->frame + 4);
+                w->hurt_idx = w->hurt_sets + (*(u8 *) ((u8 *) w->frame + 8) * 8);
+            }
+            snd = *(u16 *) ((u8 *) w->frame + 6);
+            if ((s16) snd != -1) {
+                wk_chr_tbl_sd(w, snd);
+            }
+        }
+    } else {
+        *(s8 *) &w->frm_flags = -1;
+    }
+    return *(s8 *) &w->frm_flags & 0x80;
+}
+
 s32 ef_char_move(PLW *w);
 s32 ef_char_move(PLW *w) {
     u8 *f;
