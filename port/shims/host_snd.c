@@ -588,7 +588,7 @@ int sdStrVolumeSetN(int v) {
 int sdStreamStopN(void) { ADXT_Pause(sd_h(), 0); return ADXT_Stop(sd_h()); }
 int sdStreamStartN(int n) {
     sdStreamStopN();
-    ADXT_StartAfs(sd_h(), 0, n & 0xFF);
+    if (ADXT_StartAfs(sd_h(), 0, n & 0xFF)) return -1;
     sd_max_vol = 0x7F;
     return sdStrVolumeSetN(0x7F);
 }
