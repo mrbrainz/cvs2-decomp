@@ -366,7 +366,72 @@ void pl_com_clr(PLW *wk) {
     wk->unk_005 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move_2);
+void timer_dec_sub(PLW *wk);
+void hit_type_clr();
+void pl_special_ck(PLW *wk);
+s32 em_eye_ck();
+M2C_UNK slow_time_set(PLW *, M2C_UNK);
+extern void (*pl_move_tbl[])();
+void pl_move_2(PLW *wk);
+void pl_move_2(PLW *wk) {
+    PLW *temp_s0;
+    u8 *s1p;
+    s8 temp_v0;
+    u8 temp_v1;
+
+    temp_s0 = wk->opp;
+    s1p = (u8 *)temp_s0->unk_3C0;
+    temp_v1 = (u8) wk->unk_1A4;
+    if ((temp_v1 | (u8) temp_s0->unk_1A4) == 0) {
+        if (wk->unk_549 != 0) {
+            if (em_eye_ck() == 1) {
+                em_eye_set(wk);
+            }
+        } else {
+            pl_special_ck(wk);
+        }
+        timer_dec_sub(wk);
+        pl_move_tbl[wk->unk_005](wk);
+    } else if (temp_v1 != 0) {
+        if (wk->unk_549 != 0) {
+            if (em_eye_ck() == 1) {
+                em_eye_set(wk);
+            }
+        } else {
+            pl_special_ck(wk);
+        }
+        timer_dec_sub(wk);
+        pl_move_tbl[wk->unk_005](wk);
+    }
+    pl_r_check(wk);
+    if (wk->unk_1F7 == 2) {
+        wk->unk_1F7 = 3;
+        wk->unk_212[0] = 3;
+        slow_time_set(wk, 0);
+    }
+    if (wk->unk_1F7 == 3) {
+        temp_v0 = wk->unk_212[0] - 1;
+        wk->unk_212[0] = temp_v0;
+        if ((s8) temp_v0 == 0) {
+            wk->unk_1F7 = 4;
+            if (wk->unk_187 != 0x22) {
+                if (temp_s0->unk_001 == 0x2D) {
+                    if (s1p[1] == 0) {
+                        goto block_22;
+                    }
+                } else {
+block_22:
+                    CpSnd_pl_vo_Req(wk, 0);
+                }
+            } else {
+                CpSnd_pl_vo_Req(wk, 0x17);
+            }
+        }
+    }
+    hit_type_clr(wk);
+    pl_type_changer(wk);
+    yoke_checker(wk);
+}
 
 void target_dist(PLW *wk);
 void pl_move_00267DC0(PLW *wk) {
@@ -418,7 +483,6 @@ void vit_rcv_time_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", vit_rcv_sub);
 
-void timer_dec_sub(PLW *wk);
 void timer_dec_sub(PLW *wk) {
     s16 temp_v1_16;
     s16 temp_v1_23;
@@ -644,7 +708,6 @@ void target_dist(PLW *wk) {
     }
 }
 
-void hit_type_clr();
 void hit_type_clr(PLW *wk) {
     if ((wk->unk_000 != 0) && (wk->frame->atk_idx == 0)) {
         wk->opp->unk_19D = 0;
@@ -2597,7 +2660,6 @@ void pl_mv12(PLW *wk) {
 
 s32 hit_back_sub(PLW *, M2C_UNK);
 s32 pl_guard_ck2(PLW *wk);
-void pl_special_ck(PLW *wk);
 extern void (*pl_move0_tbl[])();
 void pl_mv120(PLW *arg0);
 void pl_mv120(PLW *arg0) {
