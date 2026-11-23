@@ -132,24 +132,6 @@
     "note": "2026-11-23: renumbered from R210 (older notes, HISTORY and STATUS use R210). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "D19",
-    "order": 174,
-    "phase": "T1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-swarm.md",
-     "try/scratch/swarm_r226_1/results.txt",
-     "try/scratch/swarm_r226_6/results.txt"
-    ],
-    "title": "Register-shift cluster: target temps one or two registers higher (a2/a3/t0 where MWCC gives a0/a1/a2)",
-    "description": "About 25 near misses from R220 and R226 end on the same difference: every argument/temp register in the target is one or two slots higher than in our build, with otherwise identical code. Examples: pls26/type0A_int, pls27/type04_int_0028A150, pls07/pls07_mov, bat/bat_200_init and bat_300_init (diff 16), bat_500/c00/d00_init, pshl13/pshl13_01_int (diff 6), pshl25/pshl25_07_int, pshl17/pshl17_00_int, pshl1c/pshl1c_01_int, pet1e/mv05_00, pet1e/mv02_01, move_2788C0/move_0001, plus the R220 pshl26/pshl0e/pshl0d set. Source rewrites, declaration order and extra unused parameters did not move it. One counter-example: op_1A4C40/op_model_002 matched only after adding a real trailing s32 parameter passed on to Push_work(arg0, arg1), and dm02/dm02_move_004 after passing the switch temp as a second argument to a K&R callee. Investigate whether the cluster is live incoming arguments (a0/a1 kept live because the function really takes more parameters or its callee does), check the callers' a1/a2 setup in asm for two of these targets, and try the trailing-parameter shape.",
-    "done_when": "Cause recorded with addresses for at least two targets; any MATCH integrated with byte-identical ninja; if unsolved, the targets get a parked reason pointing here.",
-    "note": "2026-11-23: renumbered from R227 (older notes, HISTORY and STATUS use R227). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
-   },
-   {
     "id": "D20",
     "order": 175,
     "phase": "T1",
@@ -219,6 +201,7 @@
    "D11",
    "D12",
    "D14",
+   "D19",
    "D21"
   ]
  },
