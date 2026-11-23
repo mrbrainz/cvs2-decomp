@@ -6,9 +6,67 @@ void ef_zanzo_int01();
 s32 Push_work();
 void ef_zanzo_ers();
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_set);
-
 extern void (*ef_zanzo_jmp_tbl__66[])();
+extern void (*ef_zanzo_jmp_tbl__74[])();
+extern void (*ef_zanzo_jmp_tbl__82[])();
+extern void (*ef_zanzo_jmp_tbl__90[])();
+extern void (*ef_zanzo_jmp_tbl__98[])();
+extern void (*ef_zanzo_jmp_tbl__106[])();
+extern void (*ef_zanzo_jmp_tbl__114[])();
+extern void (*ef_zanzo_jmp_tbl__122[])();
+extern void (*ef_zanzo_jmp_tbl__130[])();
+extern void (*ef_zanzo_jmp_tbl__138[])();
+extern void (*ef_zanzo_jmp_tbl__146[])();
+extern s32 add_tbl__38[];
+void ef_zanzo_set(s32 arg0, s32 arg1);
+void ef_zanzo_set(s32 arg0, s32 arg1) {
+    PLW *wk = (PLW *) arg0;
+    struct { s8 p[0x24]; s8 v; } *f24 = (void *) arg0;
+    struct { s8 p[0x8e]; u8 v; } *f8e = (void *) arg0;
+    s8 temp_v1;
+    s32 var_s0;
+    void *temp_v0;
+
+    if ((wk->unk_15A == 0) && (M2C_FIELD(wk, s8 *, 0x1F4) != 1)) {
+        var_s0 = 0;
+        do {
+            temp_v0 = (void *) (Pull_work(0, 0, 0));
+            if (temp_v0 == 0) {
+                return;
+            }
+            M2C_FIELD(temp_v0, s32 *, 0x10) = add_tbl__38[arg1];
+            M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+            M2C_FIELD(temp_v0, s8 *, 1) = (s8) wk->unk_001;
+            M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->unk_548;
+            M2C_FIELD(temp_v0, u8 *, 0x8E) = (u8) f8e->v;
+            M2C_FIELD(temp_v0, s8 *, 2) = 0;
+            M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
+            M2C_FIELD(temp_v0, s8 *, 0x23) = var_s0;
+            M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+            M2C_FIELD(temp_v0, u8 *, 0x8F) = (u8) wk->unk_142;
+            temp_v1 = wk->unk_1E9;
+            switch (temp_v1) {
+            case -1:
+            case 0:
+            case 1:
+            case 2:
+                M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
+                break;
+            case 3:
+            case 4:
+            case 5:
+                M2C_FIELD(temp_v0, s8 *, 0x21) = 1;
+                break;
+            }
+            M2C_FIELD(temp_v0, s8 *, 0x26) = 4;
+            M2C_FIELD(temp_v0, s8 *, 0x27) = 5;
+            var_s0++;
+            M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) f24->v;
+            M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;
+        } while (var_s0 < 2);
+    }
+}
+
 void ef_zanzo_move00();
 void ef_zanzo_move00(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -18,7 +76,6 @@ void ef_zanzo_move00(void *arg0) {
     ef_zanzo_jmp_tbl__66[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__74[])();
 void ef_zanzo_move01();
 void ef_zanzo_move01(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -28,7 +85,6 @@ void ef_zanzo_move01(void *arg0) {
     ef_zanzo_jmp_tbl__74[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__82[])();
 void ef_zanzo_move02();
 void ef_zanzo_move02(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -38,7 +94,6 @@ void ef_zanzo_move02(void *arg0) {
     ef_zanzo_jmp_tbl__82[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__90[])();
 void ef_zanzo_move03();
 void ef_zanzo_move03(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -48,7 +103,6 @@ void ef_zanzo_move03(void *arg0) {
     ef_zanzo_jmp_tbl__90[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__98[])();
 void ef_zanzo_move04();
 void ef_zanzo_move04(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -58,7 +112,6 @@ void ef_zanzo_move04(void *arg0) {
     ef_zanzo_jmp_tbl__98[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__106[])();
 void ef_zanzo_move05();
 void ef_zanzo_move05(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -68,7 +121,6 @@ void ef_zanzo_move05(void *arg0) {
     ef_zanzo_jmp_tbl__106[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__114[])();
 void ef_zanzo_move06();
 void ef_zanzo_move06(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -78,7 +130,6 @@ void ef_zanzo_move06(void *arg0) {
     ef_zanzo_jmp_tbl__114[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__122[])();
 void ef_zanzo_move07();
 void ef_zanzo_move07(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -88,7 +139,6 @@ void ef_zanzo_move07(void *arg0) {
     ef_zanzo_jmp_tbl__122[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__130[])();
 void ef_zanzo_move08();
 void ef_zanzo_move08(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -98,7 +148,6 @@ void ef_zanzo_move08(void *arg0) {
     ef_zanzo_jmp_tbl__130[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__138[])();
 void ef_zanzo_move09();
 void ef_zanzo_move09(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
@@ -108,7 +157,6 @@ void ef_zanzo_move09(void *arg0) {
     ef_zanzo_jmp_tbl__138[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-extern void (*ef_zanzo_jmp_tbl__146[])();
 void ef_zanzo_move0A();
 void ef_zanzo_move0A(void *arg0) {
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
