@@ -521,6 +521,20 @@ def log_attempt(q, **rec):
     return row
 
 
+def record_tucmp(q, target, owner, token, result, draft_text):
+    """R232: one kind='tucmp' attempt for a TU-context score (tools/tucmp.py --record), so the dashboard shows the
+    score integration uses instead of `run`'s standalone diff. The claim must be the caller's; nothing else changes
+    (no visit_runs, no status, no best draft)."""
+    with q.state() as s:
+        if target not in s['tasks']:
+            raise ValueError('unknown target: ' + target)
+        q.owned(s, target, owner, token)
+    import hashlib as _hashlib
+    return log_attempt(q, target=target, owner=owner, kind='tucmp', diff_after=result,
+                       outcome='match' if result == 'MATCH' else 'compile' if result == 'compile' else 'diff',
+                       evidence='sha256:' + _hashlib.sha256(draft_text.encode()).hexdigest())
+
+
 def attempt_meta(a):
     return {k: getattr(a, k, None) for k in ('tier', 'model', 'tokens_in', 'tokens_out', 'cost_usd', 'limitations')}
 

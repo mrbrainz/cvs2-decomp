@@ -102,6 +102,29 @@ class QueueTests(unittest.TestCase):
         with self.q.state() as state:
             self.assertIsNone(state['tasks']['tu/f']['phase'])
 
+    def test_r232_record_tucmp_attempt_on_own_claim_only(self):
+        import match_db
+        self.q.add(['tu/f'])
+        task = self.q.claim('swarm-r9-w1')
+        row = m.record_tucmp(self.q, 'tu/f', 'swarm-r9-w1', task['token'], 'diff=3', 'void f(void) {}\n')
+        self.assertEqual((row['kind'], row['diff_after'], row['outcome'], row['owner']), ('tucmp', 'diff=3', 'diff', 'swarm-r9-w1'))
+        self.assertTrue(row['evidence'].startswith('sha256:'))
+        m.record_tucmp(self.q, 'tu/f', 'swarm-r9-w1', task['token'], 'MATCH', 'x')
+        for owner, token in [('other', task['token']), ('swarm-r9-w1', 'wrong')]:
+            with self.assertRaises(ValueError):
+                m.record_tucmp(self.q, 'tu/f', owner, token, 'MATCH', 'x')
+        with self.assertRaises(ValueError):
+            m.record_tucmp(self.q, 'tu/nope', 'swarm-r9-w1', task['token'], 'MATCH', 'x')
+        con = match_db.connect(match_db.db_path(self.q.path))
+        try:
+            rows = con.execute("SELECT diff_after, outcome FROM attempts WHERE kind='tucmp' ORDER BY created_at").fetchall()
+        finally:
+            con.close()
+        self.assertEqual([tuple(r) for r in rows], [('diff=3', 'diff'), ('MATCH', 'match')])
+        with self.q.state() as state:  # the claim itself is untouched
+            self.assertEqual(state['tasks']['tu/f']['status'], 'claimed')
+            self.assertFalse(state['tasks']['tu/f'].get('visit_runs'))
+
     def set_bands(self, diffs, parked=()):
         import match_db
         con = match_db.connect(match_db.db_path(self.q.path))

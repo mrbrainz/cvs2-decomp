@@ -99,7 +99,7 @@ pub fn float_or_int(f: f64) -> Value {
 
 // ---- telemetry kinds -------------------------------------------------------------------------
 
-pub const KINDS: [&str; 5] = ["call", "cpu", "summary", "park", "result"];
+pub const KINDS: [&str; 6] = ["call", "cpu", "summary", "park", "result", "tucmp"];
 
 pub fn kind(row: &Value) -> Option<&'static str> {
     if let Some(k) = str_of(row, "kind") {
