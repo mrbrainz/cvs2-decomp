@@ -2,6 +2,20 @@
 #include "plw.h"
 #include "m2c.h"
 
+typedef struct {
+    u8 pad0[0xD];
+    u8 unk_0D;
+} TkWakuSub;
+typedef struct {
+    u8 pad0[2];
+    s8 unk_02;
+    u8 pad3[1];
+    s8 unk_04;
+    u8 pad5[0xF];
+    TkWakuSub *unk_14;
+    u8 pad18[4];
+    s16 unk_1C;
+} TkWaku;
 s64 Ave_PppFinish();
 extern s32 AveSifRPCResult;
 s64 PppFinish();
@@ -32,7 +46,7 @@ INCLUDE_ASM("asm/nonmatchings/tk_340100", nwSetChar_RulesAndRegulation);
 
 typedef struct { s16 f0; u8 f2; u8 f3; } EntryWk;
 extern u8 COM_R_No_0;
-void nwSetChar_RulesAndRegulation(void);
+void nwSetChar_RulesAndRegulation(void *arg0);
 static M2C_UNK entry_init_00340310();
 static M2C_UNK entry_init_00340310();
 static M2C_UNK entry_init_00340310(arg0)
@@ -63,7 +77,7 @@ static M2C_UNK entry_init_00340310(arg0)
     case 2:
         *(u8 *)&wk->f2 += 1;
         wk->f3 = 0;
-        nwSetChar_RulesAndRegulation();
+        nwSetChar_RulesAndRegulation(arg0);
         if (COM_R_No_0 != 3) {
             screen_fade_set(-1, 0x3C, 0);
             break;
@@ -151,20 +165,6 @@ block_13:
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_mv_00340DD0);
 
-typedef struct {
-    u8 pad0[0xD];
-    u8 unk_0D;
-} TkWakuSub;
-typedef struct {
-    u8 pad0[2];
-    s8 unk_02;
-    u8 pad3[1];
-    s8 unk_04;
-    u8 pad5[0xF];
-    TkWakuSub *unk_14;
-    u8 pad18[4];
-    s16 unk_1C;
-} TkWaku;
 static void tk_eff_waku(TkWaku *arg0);
 static void tk_eff_waku(TkWaku *arg0) {
     TkWakuSub *temp_a2 = arg0->unk_14;
