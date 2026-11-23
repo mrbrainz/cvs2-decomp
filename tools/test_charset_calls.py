@@ -1,5 +1,7 @@
 """TD-055: charset_calls.resolve_at on synthetic instruction sequences (no disc bytes)."""
+import os
 import unittest
+from pathlib import Path
 
 import charset_calls as cc
 
@@ -48,6 +50,23 @@ class ResolveAt(unittest.TestCase):
         s = seq("addiu $a2, $zero, 0x4", "beql $v0, $zero, .L1", "addiu $a2, $zero, 0x6",
                 ":.L1", "jal pl_char_set", "nop")
         self.assertEqual(cc.resolve_at(s, at_jal(s), "a2", ()), frozenset({(4, 0), (6, 0)}))
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+class FullAsm(unittest.TestCase):
+    def test_matched_function_still_has_asm(self):
+        # pl10_special is in C (src/pl10.c), so asm/nonmatchings has no .s for it; framedata's
+        # special labels need it (D09: 806 labels lost when asm/nonmatchings was scanned).
+        cwd = os.getcwd()
+        os.chdir(ROOT)
+        try:
+            self.assertFalse((ROOT / "asm/nonmatchings/pl10/pl10_special.s").exists())
+            self.assertEqual([p.split("/")[-1] for p in cc.asm_glob("pl10/pl10_special.s")], ["pl10_special.s"])
+        finally:
+            os.chdir(cwd)
 
 
 if __name__ == "__main__":

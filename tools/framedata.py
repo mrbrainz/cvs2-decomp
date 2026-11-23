@@ -21,7 +21,7 @@ import contextlib, functools, glob, json, os, pickle, re, struct, sys
 sys.path.insert(0, "tools")
 from afs import entry
 from symbol_addrs import iter_symbols
-from charset_calls import _callers, calls, command_conditions, elf_offset, table_calls, values
+from charset_calls import _callers, asm_glob, calls, full_asm, command_conditions, elf_offset, table_calls, values
 
 ELF = "disc/SLUS_202.46"
 PL_TBL_TBL, PL_HIT_TBL = 0x3CC1B0, 0x3CC210
@@ -84,7 +84,7 @@ def char_labels(ch):
     """(kind, no) -> label from the character's own code (TU pl<NN>*): specials via plNN_spXY."""
     tu = f"pl{ch:02x}"
     sp_ids = {}  # special id (PLW+0x200) -> input checker name
-    for path in glob.glob(f"asm/nonmatchings/{tu}*/cmd_*_ck*.s"):
+    for path in asm_glob(f"{tu}*/cmd_*_ck*.s"):
         lines = open(path).read().splitlines()
         for k, l in enumerate(lines):
             m = re.search(r"\bsh\s+\$(\w+), 0x200\(", l)
@@ -102,7 +102,7 @@ def char_labels(ch):
     handler_ids = {}
     syms = {name: address for name, address, _ in iter_symbols()}
     by_addr = {v: k for k, v in syms.items()}
-    for path in glob.glob(f"asm/nonmatchings/{tu}*/{tu}_special.s"):
+    for path in asm_glob(f"{tu}*/{tu}_special.s"):
         m = re.search(r"%lo\((\w+)\)", open(path).read())
         tbl = m and syms.get(m.group(1))
         sid = 0
@@ -127,7 +127,7 @@ def char_labels(ch):
             for n, st in values(no):
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
-    for path in glob.glob(f"asm/nonmatchings/{tu}*/*.s"):
+    for path in asm_glob(f"{tu}*/*.s"):
         fn = path.split("/")[-1][:-2]
         if "pl_atck_nml" not in open(path).read():
             continue
@@ -226,7 +226,7 @@ def _cache_key():
     # dir mtimes alone would miss in-place .s edits.
     key = [os.stat(p).st_mtime_ns for p in
            ("tools/framedata.py", "tools/charset_calls.py", "tools/symbol_addrs.py", "config/symbol_addrs.txt", ELF)]
-    newest, n, todo = 0, 0, ["asm/nonmatchings"]
+    newest, n, todo = 0, 0, [full_asm()]
     while todo:  # newest mtime and file count over the asm tree (edits, additions, removals)
         d = todo.pop()
         newest = max(newest, os.stat(d).st_mtime_ns)

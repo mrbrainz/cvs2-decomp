@@ -144,7 +144,7 @@
   "title": "Kyo input paths in the viewer",
   "description": "Show Kyo follow-up input paths in the frame-data viewer artifact.",
   "done_when": "Viewer republished with input paths.",
-  "note": "2026-11-23: Done without a new publish: the live CvS2 Frame Data artifact (2026-10-25) already embeds Kyo 2/0xF input_paths (55/57/103, identical to a fresh export) and renders them in the details panel (checked with the page's own det()). Not republished because the fresh export loses special-move command names (806 labels; char_labels reads matched-away asm). docs/chardata.md Viewer check."
+  "note": "2026-11-23: Done without a new publish: the live CvS2 Frame Data artifact (2026-10-25) already embeds Kyo 2/0xF input_paths (55/57/103, identical to a fresh export) and renders them in the details panel (checked with the page's own det()). Not republished because the fresh export loses special-move command names (806 labels; char_labels reads matched-away asm). docs/chardata.md Viewer check. 2026-11-23 follow-up: label drift fixed (framedata/charset_calls read a full splat split in try/cache/fdasm via charset_calls.full_asm()); viewer republished as version 14 with 2,367 labelled moves."
  },
  {
   "id": "D05",
