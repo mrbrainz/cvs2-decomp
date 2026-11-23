@@ -78,7 +78,7 @@ void flmatRotX33(M16 *, f32);
 void flmatRotY33(M16 *, f32);
 void flmatSetTrans(M16 *, f32, f32, f32);
 void flmatCopy(M16 *, M16 *);
-void draw_work_model_fade(void *);
+static void draw_work_model_fade(void *arg0);
 void draw_work_model_exec(void *, void *, M16 *);
 void draw_work_model_sub(PLW *arg0, s32 arg1);
 void draw_work_model_sub(PLW *arg0, s32 arg1);
@@ -158,7 +158,37 @@ void draw_work_model_sub(PLW *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_exec);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_fade);
+s32 fptoui(f32);
+static void draw_work_model_fade(void *arg0) {
+    f32 f;
+    u8 a;
+    u8 r, g;
+    u8 b;
+    s32 fl;
+
+    b = 0xFF;
+    g = 0xFF;
+    r = 0xFF;
+    a = 0xFF;
+    fl = M2C_FIELD(arg0, s32 *, 0x28);
+    if (fl & 0x400) {
+        f = M2C_FIELD(arg0, f32 *, 0x64);
+        if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
+        r = fptoui(255.0f * f) & 0xFF;
+        f = M2C_FIELD(arg0, f32 *, 0x68);
+        if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
+        g = fptoui(255.0f * f) & 0xFF;
+        f = M2C_FIELD(arg0, f32 *, 0x6C);
+        if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
+        b = fptoui(255.0f * f) & 0xFF;
+    }
+    if (fl & 0x20) {
+        f = M2C_FIELD(arg0, f32 *, 0x60);
+        if (f > 1.0f) { f = 1.0f; } else if (f < 0.0f) { f = 0.0f; }
+        a = fptoui(255.0f * f) & 0xFF;
+    }
+    flSetRenderState(0x65, (b & 0xFF) | (((g & 0xFF) << 8) | (((a & 0xFF) << 0x18) | ((r & 0xFF) << 0x10))));
+}
 
 void flmatMakeTrans(M16 *, f32, f32, f32);
 void flmatSetXYZ33(M16 *, f32, f32, f32);
@@ -372,7 +402,6 @@ void draw_fade_screen(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_sprite_sub);
 
-s32 fptoui(f32);
 void draw_work_board_sub(PLW *wk);
 void draw_work_board_sub(PLW *wk) {
     struct {
