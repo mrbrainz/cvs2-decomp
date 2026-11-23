@@ -781,7 +781,12 @@ class PipelineControllerTests(unittest.TestCase):
     def test_llm_needs_spend_confirmation_and_runs_are_recorded_in_the_store(self):
         import match_db
         from unittest.mock import Mock, patch
+        # R238: ladder_finish runs child.wait() on a thread; a Mock wait() returns at once and the run is
+        # recorded 'failed' before the 'running' check. Hold the fake child until the test releases it.
+        release = threading.Event()
         child = Mock(); child.poll.return_value = None; child.pid = 999999
+        child.wait.side_effect = lambda *a, **kw: (release.wait(10), 0)[1]
+        self.addCleanup(release.set)
         with patch.object(self.adapter, 'ladder_targets', return_value=['hr/a']), \
              patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
             self.assertEqual(self.adapter.pipeline_start(self.body(mode='llm', set='near'))[0], 400)
@@ -795,6 +800,12 @@ class PipelineControllerTests(unittest.TestCase):
         self.assertFalse(list((self.root / 'try').glob('ladder*')) + list((self.root / 'try').glob('dashboard-local*')))
         self.assertEqual(self.adapter.pipeline_status()['mode'], 'ladder')
         self.assertEqual(self.adapter.pipeline_start(self.body(mode='cpu', set='near'))[0], 409)
+        release.set()  # the child exits 0: the finish thread records the run as completed
+        deadline = time.time() + 5
+        while match_db.runs_list(self.root / 'try/matching', purpose='pipeline-ladder')[0]['status'] == 'running' \
+                and time.time() < deadline:
+            time.sleep(0.01)
+        self.assertEqual(match_db.runs_list(self.root / 'try/matching', purpose='pipeline-ladder')[0]['status'], 'completed')
 
     def test_http_routes(self):
         from urllib.request import Request
