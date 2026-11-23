@@ -126,7 +126,7 @@ extern s8 menu_up_tbl[];
 extern s8 menu_down_tbl[];
 extern s8 menu_left_tbl[];
 extern s8 menu_right_tbl[];
-M2C_UNK dc00_mes_disp();
+void dc00_mes_disp(void);
 void menu_model_set01(s32 arg0);
 static s8 mode_pad_enable_sub(void);
 static s8 cs_menu_in_check(void);
@@ -1181,4 +1181,58 @@ void menu_model_set01(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", dc00_mes_disp);
+void nfSetColor();
+void nfDisp(char *, f32, f32, f32);
+u32 strlen(const char *);
+char *strcpy(char *, const char *);
+void yes_no_disp_yu(s8, s32);
+extern char **menu_mes_tbl[];
+void dc00_mes_disp(void) {
+    char **mes;
+    char buf[0x50];
+
+    nfSetColor(0);
+    if (M2C_FIELD(Sys, s16 *, 0xA) != 0 && M2C_FIELD(Sys, s16 *, 0x10) != 0) {
+        switch (Sys->unk_03B[0xB]) {
+        case 1:
+            mes = menu_mes_tbl[12 + Sys->unk_03B[0x13]];
+            break;
+        case 0:
+        case 2:
+            mes = menu_mes_tbl[9 + Sys->unk_03B[0x13]];
+            break;
+        case 4:
+        case 6:
+            if (M2C_FIELD(Sys, s16 *, 0x10) != 0) {
+                mes = menu_mes_tbl[14];
+                strcpy(buf, mes[0]);
+                nfDisp(buf, (f32)(u32)(0x140 - (strlen(buf) >> 1) * 10), 180.0f, 9.7f);
+                strcpy(buf, mes[1]);
+                nfDisp(buf, 0x140 - (strlen(buf) >> 1) * 10, 208.0f, 9.7f);
+                strcpy(buf, mes[2]);
+                nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 236.0f, 9.7f);
+            }
+            mes = menu_mes_tbl[Sys->unk_03B[0xB]];
+            break;
+        case 5:
+            if (M2C_FIELD(Sys, s16 *, 0x10) != 0) {
+                mes = menu_mes_tbl[15];
+                strcpy(buf, mes[0]);
+                nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 150.0f, 9.7f);
+                strcpy(buf, mes[1]);
+                nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 178.0f, 9.7f);
+                strcpy(buf, mes[2]);
+                nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 206.0f, 9.7f);
+                yes_no_disp_yu(Sys->unk_000[0x12], 0x106);
+            }
+            mes = menu_mes_tbl[Sys->unk_03B[0xB]];
+            break;
+        }
+    } else {
+        mes = menu_mes_tbl[Sys->unk_03B[0xB]];
+    }
+    strcpy(buf, mes[0]);
+    nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 378.0f, 11.91f);
+    strcpy(buf, mes[1]);
+    nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 406.0f, 11.91f);
+}
