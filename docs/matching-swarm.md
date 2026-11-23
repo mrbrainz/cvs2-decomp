@@ -95,6 +95,7 @@ integrator gating sets of matches.
 | 2026-11-22 R218 | 15 R217 near misses (tucmp 1–8) + 18 from 21–60, TU-grouped | 1 × Opus closer + 6 × swarm-matcher | 33 | ≈120 tucmp attempts | 3 (all band, pls2c ×2 + pls22) | 8.18M / 0.37M, 0.13M (closer 2.67M of the reads) | 6 → 26% | 1,220 → 1,217 |
 | 2026-11-22 R221 | 31 from diff 32–60 (TU-grouped) + 5 R204/R210 no-draft targets | 6 × swarm-matcher | 36 | ≈130 | 11 integrated (+1 tucmp MATCH that ninja rejected) | 14.1M / 0.55M, 0.19M | 29 → 71% | 1,215 → 1,204 |
 | 2026-11-22 R226 run 1 | 16 near misses 1–20 + 20 from 21–44 (TU-grouped, R220 register cluster skipped) | 6 × swarm-matcher | 36 | ≈170 | 9 integrated | 14.2M / 0.53M, 0.19M | 2 → 9% | 1,203 → 1,194 |
+| 2026-11-22/23 R226 run 2 | 36 from diff 32–61 (TU-grouped) | 6 × swarm-matcher | 36 | ≈190 | 22 integrated (+3 TU prep commits) | 14.5M / 0.51M, 0.19M | 9 → 16% | 1,194 → 1,172 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
