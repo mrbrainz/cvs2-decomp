@@ -132,7 +132,46 @@ void dcon_init(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", network_modem_realize);
+extern u8 network_work[];
+extern s8 reset_NG_flag;
+void network_modem_realize(void);
+void network_modem_realize(void) {
+    u8 st;
+    s16 r;
+
+    reset_NG_flag = 1;
+    st = dcon_tk_w.f2_s8;
+    switch (st) {
+    case 0:
+        dcon_tk_w.f2_s8 = st + 1;
+        dcon_tk_w.f3_s8 = 0;
+        dcon_tk_w.f4_s8 = 0;
+        Dcon_Work_Init();
+        memset((s32) network_work, 0, 0x34);
+        break;
+    case 1:
+        r = nwSetMenu_ModemRealize((s32 *) network_work);
+        switch (r) {
+        case 0:
+            break;
+        case 1:
+            dcon_tk_w.f1_u8 += 1;
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f3_s8 = 0;
+            break;
+        case 2:
+        case 3:
+            dcon_exit();
+            break;
+        case 4:
+            dcon_tk_w.f1_u8 += 1;
+            dcon_tk_w.f2_s8 = 0;
+            dcon_tk_w.f3_s8 = 0;
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", network_select_menu);
 
