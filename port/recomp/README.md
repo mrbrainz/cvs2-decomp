@@ -138,6 +138,17 @@ python3 port/recomp/title_compare.py try/scratch/p75/ref_760.rgba \
 python3 -m unittest discover -s port/recomp -p test_title_compare.py
 ```
 
+For a P83 GS field reference, the capture can wait for a framebuffer
+transition before starting. Set `CVS2_GS_CAPTURE_START_FBP=0` and
+`CVS2_GS_CAPTURE_AFTER_FBP=70` with
+`CVS2_GS_CAPTURE_FLIP=760 CVS2_GS_CAPTURE_WINDOW=2` on the continuing title
+probe. The resulting BASE and POST describe the first 640x224 base-0 field:
+POST is snapped after the submitting run completes and before the next field
+can clear that target. This captures the 1,567 base-0 draw records
+byte-identically to `try/scratch/p82/sync_760.gscap`; the selection may omit
+later base-70 draws. Keep the capture and probe PNG under ignored
+`try/scratch/p83/`. `docs/port_hal_spike.md` records its measured comparison.
+
 The capture at `demo_wait00` is flip 701, before its first guest write.
 `demo_wait00` changes Sys+2 from 0 to 1, and `demo_wait01` runs on following
 updates (`src/demo.c:221-272`). The recomp flip 702 state is therefore the

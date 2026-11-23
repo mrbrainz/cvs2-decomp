@@ -355,8 +355,12 @@ struct Capture
 {
     FILE *f = nullptr;
     bool armed = false, done = false, based = false;
+    bool postPending = false, postWritten = false;
     uint64_t flip = 0;
     uint64_t window = 0;
+    int64_t startFbp = -1;
+    int64_t afterFbp = -1;
+    bool seenAfterFbp = false;
     uint32_t draws = 0;
     PortGsCapBase target{};
     std::unordered_map<uint64_t, uint32_t> textures;  // content hash -> id
@@ -369,6 +373,10 @@ struct Capture
         flip = std::strtoull(flipEnv, nullptr, 0);
         if (const char *span = std::getenv("CVS2_GS_CAPTURE_WINDOW"))
             window = std::strtoull(span, nullptr, 0);
+        if (const char *fbp = std::getenv("CVS2_GS_CAPTURE_START_FBP"))
+            startFbp = std::strtoll(fbp, nullptr, 0);
+        if (const char *fbp = std::getenv("CVS2_GS_CAPTURE_AFTER_FBP"))
+            afterFbp = std::strtoll(fbp, nullptr, 0);
         f = std::fopen(path, "wb");
         if (f)
         {
@@ -384,6 +392,34 @@ Capture &capture()
     return c;
 }
 }  // namespace
+
+// A target switch leaves the first field intact. Snapshot only after the
+// submitting run has completed: captureBatch sees every batch before a run
+// draws any of them.
+static void capturePostIfPending(GsRasterBackend &backend)
+{
+    Capture &c = capture();
+    if (!c.postPending || c.postWritten || !c.f)
+        return;
+    const PortGsCapBase &b = c.target;
+    std::vector<uint32_t> px(static_cast<size_t>(b.w) * b.h);
+    const uint32_t base = framePageBaseToBlock(b.fbp);
+    for (uint32_t y = 0; y < b.h; ++y)
+        for (uint32_t x = 0; x < b.w; ++x)
+        {
+            uint32_t p = backend.ReadVram(b.psm, base, b.fbw, x, y);
+            if (b.psm == GS_PSM_CT16 || b.psm == GS_PSM_CT16S)
+                p = rgba5551To8888(static_cast<uint16_t>(p));
+            else if (b.psm == GS_PSM_CT24)
+                p = (p & 0xFFFFFFu) | 0x80000000u;
+            px[static_cast<size_t>(y) * b.w + x] = p;
+        }
+    c.tag(PORT_GSCAP_POST);
+    std::fwrite(&b, sizeof b, 1, c.f);
+    std::fwrite(px.data(), 4, px.size(), c.f);
+    c.postPending = false;
+    c.postWritten = true;
+}
 
 // Called for every batch before it is drawn (submission order). Draws while flip_count() == flip are frame flip+1's
 // content in this runtime's numbering (flip_count increments when the game calls flFlip).
@@ -416,7 +452,7 @@ void GsRasterBackend::captureBatch(const GSPrimitiveBatch &batch)
     if (now > c.flip)
     {
         // The next frame draws to the other buffer, so the captured frame's target is still intact here.
-        if (c.based)
+        if (c.based && !c.postWritten)
             snapshot(PORT_GSCAP_POST, c.target);
         PortGsCapFlip fl{c.flip, c.draws, static_cast<uint32_t>(c.textures.size())};
         c.tag(PORT_GSCAP_FLIP);
@@ -429,6 +465,18 @@ void GsRasterBackend::captureBatch(const GSPrimitiveBatch &batch)
     }
     const GSDrawState &st = batch.state;
     const auto &ctx = st.context;
+    if (!c.based && c.startFbp >= 0)
+    {
+        if (c.afterFbp >= 0 && !c.seenAfterFbp)
+        {
+            c.seenAfterFbp = static_cast<uint32_t>(c.afterFbp) == ctx.frame.fbp;
+            return;
+        }
+        if (static_cast<uint32_t>(c.startFbp) != ctx.frame.fbp)
+            return;
+    }
+    if (c.based && ctx.frame.fbp != c.target.fbp && !c.postWritten)
+        c.postPending = true;
     if (!c.based)
     {
         // Target contents before the first draw: frame pixels the game wrote by image transfer (e.g. a movie).
@@ -512,6 +560,7 @@ void GsRasterBackend::Submit(const GSPrimitiveBatch &batch)
         return;
     captureBatch(batch);
     drawPrimitive(batch, {0, 1});
+    capturePostIfPending(*this);
 }
 
 void GsRasterBackend::drawPrimitive(const GSPrimitiveBatch &batch, Band band)
@@ -1130,6 +1179,7 @@ void GsRasterBackend::SubmitRun(const GSPrimitiveBatch *const *batches, size_t c
     if (m_bands <= 1)
     {
         drawRange(batches, count, {0, 1});
+        capturePostIfPending(*this);
         return;
     }
     std::vector<Range> written, sampled;
@@ -1204,6 +1254,7 @@ void GsRasterBackend::SubmitRun(const GSPrimitiveBatch *const *batches, size_t c
         pixels += estimatePixels(batch);
     }
     flush(count);
+    capturePostIfPending(*this);
 }
 
 void GsRasterBackend::runBanded(const GSPrimitiveBatch *const *batches, size_t count, int round)
