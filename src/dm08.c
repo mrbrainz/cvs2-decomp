@@ -214,7 +214,7 @@ static void pl_face_uv(void *arg0, s8 arg1) {
     M2C_FIELD(arg0, f32 *, 0x104) = (f32) ((f32) var_v1 * 0.125f);
 }
 
-M2C_UNK dm08_id03_move();
+void dm08_id03_move();
 void dm08_id03_init(void *arg0);
 void dm08_id03_init(void *arg0) {
     M2C_FIELD(arg0, s8 *, 4)++;
