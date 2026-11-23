@@ -70,6 +70,29 @@ class Rules(unittest.TestCase):
         # a prototype the TU lacks stays in the draft
         self.assertIn('void helper3(s32 a);', g.strip_tu_duplicates('void helper3(s32 a);\n' + draft, tu)[0])
 
+    def test_reloc_symbol_the_draft_never_names(self):
+        """R229 tk_eff_mv5: the target reads ffcursor_pos__173, the draft ffcursor_pos (tucmp scored MATCH)."""
+        (self.root / 'asm/nonmatchings/tu').mkdir(parents=True)
+        with (self.root / 'config/symbol_addrs.txt').open('a') as f:
+            f.write('ffcursor_pos__173 = 0x00500000;\nffcursor_pos = 0x00500050;\n')
+        g.known_symbols.cache_clear()
+        (self.root / 'asm/nonmatchings/tu/f.s').write_text(
+            'glabel f\n'
+            '    /* 0 */  lui        $v0, %hi(ffcursor_pos__173)\n'
+            '    /* 4 */  lw         $v0, %lo(ffcursor_pos__173 + 0x4)($v0)\n'
+            '    /* 8 */  lb         $v1, %gp_rel(known_sym)($gp)\n'
+            '    /* c */  lui        $a0, %hi(anon_713_003E0340)\n'
+            '    /* 10 */ lui        $a1, %hi(jtbl_0039B5E0)\n'
+            '    /* 14 */ jal        helper_in_tu\n'
+            '    /* 18 */ jal        fptodp\n'
+            '    /* 1c */ beqz       $v0, .L00100000\n')
+        good = ('extern s32 ffcursor_pos__173[];\nextern s32 known_sym;\n'
+                'void f(void) { helper_in_tu(ffcursor_pos__173[1] + known_sym); }\n')
+        self.assertEqual(self.check(good), [])
+        bad = good.replace('ffcursor_pos__173', 'ffcursor_pos')
+        self.assertEqual(self.check(bad), ['reloc: target relocates ffcursor_pos__173, the draft never names it'])
+        self.assertEqual(self.kinds(good.replace('helper_in_tu(', '(')), ['reloc'])
+
     def test_duplicate_rule_needs_tu(self):
         self.assertEqual(g.check('tu/f', 'typedef struct { f32 x, y, z; } V3f;\nvoid f(void) {}', None, self.root), [])
 
