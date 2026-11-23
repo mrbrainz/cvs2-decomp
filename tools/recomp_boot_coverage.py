@@ -13,6 +13,10 @@ splat TU ranges, INCLUDE_ASM lines, candidates.LIB) to:
   hle-override   a host HLE override (port/tools/override_log.h; log name "override:<handler>")
 
   python3 tools/recomp_boot_coverage.py LOG [--until demo_wait00] [--json]
+  python3 tools/recomp_boot_coverage.py LOG --from-flip 1773 [--to-flip 2600] [--json]
+
+P68 phase inventory: run the probe with CVS2_BOOT_COVERAGE_FROM=<flip> (the hook re-arms every first-hit flag at
+that flip, port/tools/boot_coverage.h), then --from-flip <same flip> lists every body that ran in [from, to).
 """
 import argparse
 import json
@@ -47,6 +51,11 @@ def cut(rows, until):
     return rows, None
 
 
+def window(rows, start, end=None):
+    """Rows with start <= flip < end (end None: no upper bound)."""
+    return [r for r in rows if r[0] >= start and (end is None or r[0] < end)]
+
+
 def classify(rows, functions):
     """functions: match_progress.function_map()['functions']; returns {category: [row dicts]}."""
     by_address = {f['address']: f for f in functions}
@@ -72,13 +81,27 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('log', type=pathlib.Path)
     ap.add_argument('--until', default='demo_wait00', help='stop before the first hit of this body (default: title entry)')
+    ap.add_argument('--from-flip', type=int, help='P68: bodies logged at flips >= N (log recorded with '
+                    'CVS2_BOOT_COVERAGE_FROM=N); replaces --until')
+    ap.add_argument('--to-flip', type=int, help='with --from-flip: only flips < N')
     ap.add_argument('--json', action='store_true', help='full classified lists as JSON')
     args = ap.parse_args(argv)
+    if args.to_flip is not None and args.from_flip is None:
+        ap.error('--to-flip needs --from-flip')
     rows = parse(args.log.read_text().splitlines())
-    before, stop = cut(rows, args.until)
-    if stop is None:
-        print(f'recomp_boot_coverage: {args.until} never ran in {args.log}', file=sys.stderr)
-        return 2
+    if args.from_flip is not None:
+        before = window(rows, args.from_flip, args.to_flip)
+        if not before:
+            print(f'recomp_boot_coverage: no bodies logged from flip {args.from_flip} in {args.log}', file=sys.stderr)
+            return 2
+        span = f'flips {args.from_flip}..{"end" if args.to_flip is None else args.to_flip - 1}'
+        stop = None
+    else:
+        before, stop = cut(rows, args.until)
+        if stop is None:
+            print(f'recomp_boot_coverage: {args.until} never ran in {args.log}', file=sys.stderr)
+            return 2
+        span = f'before {args.until} (first hit at flip {stop[0]})'
     import match_progress
     fmap = match_progress.function_map([])
     if fmap['error']:
@@ -86,10 +109,12 @@ def main(argv=None):
         return 2
     result = classify(before, fmap['functions'])
     if args.json:
-        json.dump(dict(until=args.until, until_flip=stop[0], bodies=len(before), **result), sys.stdout, indent=1)
+        head = (dict(from_flip=args.from_flip, to_flip=args.to_flip) if stop is None
+                else dict(until=args.until, until_flip=stop[0]))
+        json.dump(dict(head, bodies=len(before), **result), sys.stdout, indent=1)
         print()
         return 0
-    print(f'{len(before)} bodies ran before {args.until} (first hit at flip {stop[0]}):')
+    print(f'{len(before)} bodies ran {span}:')
     for category, items in result.items():
         tus = len({i['tu'] for i in items if i['tu']})
         print(f'  {category:13} {len(items):5}  ({tus} TUs)')
