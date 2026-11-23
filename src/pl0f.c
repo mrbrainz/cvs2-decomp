@@ -744,7 +744,52 @@ s32 com_provoke_001F82A0(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", em0f_special_ck);
+s32 em0f_special_ck(PLW *wk);
+s32 em0f_special_ck(PLW *wk) {
+    switch ((u16)wk->unk_200) {
+    case 12:
+    case 16:
+    case 17:
+    case 18:
+        wk->unk_022 = wk->dir ^ wk->unk_49C[5];
+        if (wk->unk_142 == 0) {
+            wk->unk_1F8[1] = 1;
+        } else {
+            wk->unk_1F8[1] = 0;
+        }
+        wk->unk_1AF = 0;
+        return 1;
+    case 6:
+        wk->unk_1AF = 0;
+    case 0:
+    case 2:
+        return 1;
+    case 3:
+        if (Rnd() & 1) {
+            wk->unk_200 = 15;
+        }
+        return 1;
+    case 1:
+    case 9:
+        if (wk->unk_1D6 != 0) goto ret0;
+        return 1;
+    case 4:
+        if (wk->unk_1D6 != 0) goto ret0;
+        return em_super_ck(wk);
+    case 14:
+        if (wk->unk_1D6 != 0) goto ret0;
+        return em_super3_ck(wk);
+    case 7:
+        wk->unk_1AF = 0;
+        return em_super3_ck(wk);
+    case 11:
+        return em_super_ck(wk);
+    case 5:
+        return 0;
+    }
+ret0:
+    return 0;
+}
 
 void em0f_special(PLW *wk) {
     pl0f_special(wk);
