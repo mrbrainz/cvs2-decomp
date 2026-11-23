@@ -226,7 +226,48 @@ static void staff_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_mv00);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv01);
+extern u8 model_work[];
+f32 motion_float_liner(s32, s32, s32);
+extern u8 mdl_tbl__284[];
+extern u8 mot_data_tbl__279[];
+extern V3f pos_tbl__282[];
+extern f32 pos_z_tbl__283[];
+extern u8 scl_x_tbl__280[];
+extern u8 scl_y_tbl__281[];
+void staff_mv01(PLW *wk);
+void staff_mv01(PLW *wk) {
+    s8 st = wk->unk_004;
+    s16 t;
+
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->disp_flags = wk->disp_flags | 0x11;
+        M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+        wk->timer = 0;
+        *(V3f *)((u8 *)wk + 0x30) = pos_tbl__282[M2C_FIELD(wk, u8 *, 0x21)];
+        wk->unk_088 = mdl_tbl__284[wk->unk_020];
+        M2C_FIELD(wk, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        wk->unk_038 = wk->unk_038 + pos_z_tbl__283[wk->unk_088];
+        return;
+    case 1:
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if ((s16)t >= 0) {
+            return;
+        }
+        wk->unk_004 = wk->unk_004 + 1;
+        wk->unk_002 = 1;
+    case 2:
+        M2C_FIELD(wk, f32 *, 0x48) = motion_float_liner(((s32 *)mot_data_tbl__279)[scl_x_tbl__280[wk->unk_020]], wk->timer, 4) / 16.0f;
+        M2C_FIELD(wk, f32 *, 0x4C) = motion_float_liner(((s32 *)mot_data_tbl__279)[scl_y_tbl__281[wk->unk_020]], wk->timer, 4) / 16.0f;
+        wk->timer += 1;
+        if (wk->timer > 6) {
+            Push_work(wk);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_mv02);
 
