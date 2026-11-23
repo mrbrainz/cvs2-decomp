@@ -2,6 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 s32 Push_hitck();
+extern s32 fptosi(f32 x);
 void pshl0f_00_ers();
 
 static void pshl0f_00_move();
