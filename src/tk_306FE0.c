@@ -118,7 +118,7 @@ extern u8 dcon_free_w[];
 extern HcPos hc_pos_tbl[][3];
 void tk_bright_sub(PLW *);
 void netInit_Cursor(PLW *);
-void tk_kettei_sub(PLW *);
+s32 tk_kettei_sub(PLW *);
 void tk_ms_cursor(PLW *arg0);
 void tk_ms_cursor(PLW *arg0) {
     if (((u8 *)dcon_free_w)[9] == 0) {
