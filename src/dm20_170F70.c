@@ -250,7 +250,36 @@ void dm20_01_work_move_00(PLW *wk) {
     dm20_01_work_move00_jp__228[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00_00);
+extern u8 model_work[];
+extern u8 dm20_01_fad_tbl[];
+extern u8 dm20_01_pos_tbl[];
+extern u8 dm20_01_scl_tbl[];
+extern M2C_UNK dm20_01_tbl;
+void dm20_01_work_move_00_00(PLW *wk);
+void dm20_01_work_move_00_00(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    struct v4 { f32 x, y, z, w; };
+    u8 *a;
+    u8 *e;
+    u8 *b;
+
+    wk->acc_x = 0;
+    wk->unk_004 += 1;
+    a = (u8 *)(*(s32 *)((u8 *)&dm20_01_set_tbl + M2C_FIELD(Sys, s16 *, 0xE) * 4) + wk->acc_y * 4);
+    {
+        s32 off = wk->acc_x * 8;
+        s32 bs = *(s32 *)(*(s32 *)((u8 *)&dm20_01_tbl + M2C_FIELD(Sys, s16 *, 0xE) * 4) + M2C_FIELD(a, s8 *, 1) * 4);
+        e = (u8 *)(bs + off);
+    }
+    *(struct v3 *)((u8 *)wk + 0x30) = *(struct v3 *)(dm20_01_pos_tbl + M2C_FIELD(e, s8 *, 2) * 0xC);
+    *(struct v3 *)((u8 *)wk + 0x48) = *(struct v3 *)(dm20_01_scl_tbl + M2C_FIELD(e, s8 *, 3) * 0xC);
+    *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(dm20_01_fad_tbl + M2C_FIELD(e, s8 *, 2) * 0x10);
+    wk->disp_flags = 0x411;
+    wk->unk_088 = (s16) M2C_FIELD(a, s8 *, 0);
+    wk->unk_02C = model_work + 0x40;
+    wk->timer = M2C_FIELD(e, s16 *, 0);
+    wk->unk_002 = M2C_FIELD(e, s8 *, 7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00_01);
 
