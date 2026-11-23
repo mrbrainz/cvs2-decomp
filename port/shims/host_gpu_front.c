@@ -22,6 +22,8 @@
 static int s_state = -1;          /* -1 unknown, 0 off, 1 on */
 static const PortHalGpu *s_gpu;
 static int s_in_frame, s_first = 1, s_readback, s_reupload;
+static int s_clear_only, s_readback_hash_valid;
+static uint64_t s_readback_hash;
 static uint32_t s_fb_tex;   /* readback mode: port_framebuffer() re-uploaded at the next draw after a sync */
 uint32_t *port_framebuffer_raw(void);
 static float s_scale = 1.0f;
@@ -35,6 +37,22 @@ static int s_ncache;
 static uint32_t s_frame;
 
 static uint64_t s_stat_hits, s_stat_miss;
+static uint64_t fnv(uint64_t h, const void *p, size_t n);
+
+static uint64_t frame_hash(const uint32_t *fbp) {
+    return fnv(1469598103934665603ull, fbp, (size_t)flWidth * flHeight * 4);
+}
+
+static void readback_complete(void) {
+    uint32_t *fbp = port_framebuffer_raw();
+    size_t n = (size_t)flWidth * flHeight;
+    /* The CPU flClear buffer uses alpha 0xFF; the RGBA8 HAL target keeps GS
+       alpha 0x80. Restore the CPU-facing byte only while a clear is the last draw. */
+    if (s_clear_only) for (size_t i = 0; i < n; i++) fbp[i] |= 0xFF000000u;
+    s_readback_hash = frame_hash(fbp);
+    s_readback_hash_valid = 1;
+    s_reupload = 1;
+}
 
 int port_gpu_enable(int on) {
     if (!on) { s_state = 0; return 1; }
@@ -50,6 +68,9 @@ int port_gpu_enable(int on) {
     fprintf(stderr, "[gpu] %s (%s) %dx%d scale %.2f%s\n", s_gpu->name, s_gpu->driver(), d.width, d.height, s_scale,
             s_readback ? " readback" : "");
     s_state = 1;
+    s_reupload = s_readback;
+    s_readback_hash_valid = 0;
+    s_clear_only = 0;
     return 1;
 }
 
@@ -89,21 +110,27 @@ static void ensure_frame(void) {
         PortHalState st; PortHalVertex v[2];
         const uint32_t *fbp = port_framebuffer_raw();
         s_reupload = 0;
-        if (!s_fb_tex) s_fb_tex = s_gpu->texture_create(flWidth, flHeight, fbp);
-        else s_gpu->texture_update(s_fb_tex, fbp);
-        memset(&st, 0, sizeof st); memset(v, 0, sizeof v);
-        st.texture = s_fb_tex; st.tfx = 1; st.tcc = 1; st.clamp_u = st.clamp_v = 1;
-        st.atst = PORT_HAL_ATST_ALWAYS; st.ztst = PORT_HAL_Z_ALWAYS;
-        st.sx1 = (int16_t)(flWidth - 1); st.sy1 = (int16_t)(flHeight - 1);
-        v[1].x = (float)flWidth; v[1].y = (float)flHeight; v[1].u = v[1].v = 1; v[0].q = v[1].q = 1;
-        v[0].fog = v[1].fog = 255; v[1].r = v[1].g = v[1].b = v[1].a = 0x80;
-        port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
+        /* A read-only CPU inspection must not copy the capped readback alpha
+           over the persistent GPU target. Upload only if the CPU changed bytes. */
+        if (!s_readback_hash_valid || frame_hash(fbp) != s_readback_hash) {
+            s_clear_only = 0;
+            if (!s_fb_tex) s_fb_tex = s_gpu->texture_create(flWidth, flHeight, fbp);
+            else s_gpu->texture_update(s_fb_tex, fbp);
+            memset(&st, 0, sizeof st); memset(v, 0, sizeof v);
+            st.texture = s_fb_tex; st.tfx = 1; st.tcc = 1; st.clamp_u = st.clamp_v = 1;
+            st.atst = PORT_HAL_ATST_ALWAYS; st.ztst = PORT_HAL_Z_ALWAYS;
+            st.sx1 = (int16_t)(flWidth - 1); st.sy1 = (int16_t)(flHeight - 1);
+            v[1].x = (float)flWidth; v[1].y = (float)flHeight; v[1].u = v[1].v = 1; v[0].q = v[1].q = 1;
+            v[0].fog = v[1].fog = 255; v[1].r = v[1].g = v[1].b = v[1].a = 0x80;
+            port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
+        }
     }
-    if (s_pending) { full_sprite(clear_rgba(s_pending_clear), 1, 1); s_pending = 0; }
+    if (s_pending) { full_sprite(clear_rgba(s_pending_clear), 1, 1); s_clear_only = 1; s_pending = 0; }
 }
 
 void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t n) {
     ensure_frame();
+    s_clear_only = 0;
     port_hal_submit(prim, st, v, n);
 }
 
@@ -117,13 +144,13 @@ void port_gpu_sync(void) {
     port_hal_submit_end();
     s_gpu->end_frame(port_framebuffer_raw(), &w, &h);
     s_in_frame = 0;
-    s_reupload = 1;
+    readback_complete();
 }
 
 /* flClear: mode 0 colour + Z, 1 colour only. */
 void port_gpu_clear(int mode, unsigned argb) {
     ensure_frame();
-    if (mode == 0 || mode == 1) full_sprite(clear_rgba(argb), 1, mode == 0);
+    if (mode == 0 || mode == 1) { full_sprite(clear_rgba(argb), 1, mode == 0); s_clear_only = 1; }
 }
 
 /* flFlip: finish and show (or read back) the frame; clear_argb != 0 clears the next frame (colour + Z). */
@@ -133,7 +160,7 @@ void port_gpu_flip(unsigned clear_argb) {
     int w = 0, h = 0;
     s_gpu->end_frame(s_readback ? port_framebuffer_raw() : NULL, &w, &h);
     s_in_frame = 0;
-    if (s_readback) s_reupload = 1;
+    if (s_readback) readback_complete();
     s_frame++;
     if (clear_argb) { s_pending = 1; s_pending_clear = clear_argb; }
     if (getenv("PORT_GPU_STATS") && (s_frame % 60) == 0)

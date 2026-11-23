@@ -74,11 +74,38 @@ SHA-256 remained `3cfe302bc87d99919a3ec7b464ea3f5c7f718e1b997f64c4ec68e4374215fb
 HAL remained `940a25a4522882c32f454e00810b4c752eb74d3c57d231f72ecee7d33483747c`;
 aligned displayed-reference RGB-different counts remain CPU 267,101, HAL
 269,013 and CPU/HAL 164,764. The unchanged title capture indicates this
-mixed-frame boundary is not reached there. The existing frame-00 clear
-capture retains exact RGB but has CPU alpha `0xFF` versus HAL readback `0x80`
-at all 286,720 pixels. That
+mixed-frame boundary is not reached there. The older P74 frame-00 clear
+capture retained exact RGB but had CPU alpha `0xFF` versus HAL readback
+`0x80` at all 286,720 pixels, before the P69 pre-draw upload fix. That
 high-alpha storage and subsequent `Ad` blending remain unsupported by the
 RGBA8 UNORM HAL path, as measured in P80. P69 remains in progress.
+
+### Clear-only alpha readback (P69 follow-up, 2026-11-23)
+
+In readback mode, an unchanged CPU framebuffer is no longer re-uploaded after
+inspection: the front end hashes the last readback and uploads only if CPU
+bytes changed. When a full clear is the last GPU draw, readback restores the
+CPU framebuffer's `0xFF` alpha byte while leaving the GPU target's GS `0x80`
+alpha intact. The mixed-frame regression first failed with the new `0xFF`
+expectation; after the fix, all 286,720 pixels matched clear RGBA
+`(17,34,51,255)` on the first readback and after a later flip with no CPU
+edits. The earlier pre-draw and post-readback CPU write checks still pass.
+
+`make -C port test`, `gputest`, and two independent 60-flip CPU/HAL title
+fixtures passed. Every raw frame matched across the two runs, and all 60 HAL
+frames were byte-identical to the preceding P69 fixture. At frame 57 the
+CPU and HAL SHA-256 hashes remain respectively
+`3cfe302bc87d99919a3ec7b464ea3f5c7f718e1b997f64c4ec68e4374215fbf9`
+and `940a25a4522882c32f454e00810b4c752eb74d3c57d231f72ecee7d33483747c`;
+aligned RGB-different counts remain CPU 267,101, HAL 269,013, CPU/HAL
+164,764. A recheck of the previous P69 fixtures found that frame 00 already
+had matching CPU/HAL alpha at all 286,720 pixels after the pre-draw upload
+fix; the older P74 frame-00 alpha result above is historical.
+
+The clear-only correction does not cover alpha after later draws: their
+coverage is not tracked in the CPU framebuffer, and the GPU target still
+caps `Ad` blend factors above `0x80`. Those P80/P69 modes remain unsupported;
+P69 stays in progress for mixed high-alpha draws and readback.
 
 ## Native title HAL capture (P74, 2026-11-21)
 
