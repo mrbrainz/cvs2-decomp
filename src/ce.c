@@ -1209,7 +1209,35 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_set04);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set05);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_setxx);
+void omake_setxx(void);
+void omake_setxx(void) {
+    u16 sw;
+
+    sw = (u16)((s16)op_swdata() & 0xC);
+    if (sw != 0) {
+        if ((u16)sw & 4) {
+            color_edit_work.bytes[0xF] = (color_edit_work.bytes[0xF] + 1) % 2;
+            cs_snd_cur2(0);
+        } else {
+            color_edit_work.bytes[0xF] = (color_edit_work.bytes[0xF] + 1) % 2;
+            cs_snd_cur2(0);
+        }
+        ColorRam[8] = 1;
+        if (color_edit_work.bytes[0xF] != 0) {
+            memcpy((s32 *) (ColorRam + 0x10), (s32 *) (ColorRam + 0xD0), 0x20);
+            if (color_edit_work.bytes[0x1E] == 0) {
+                color_edit_work.bytes[9] = 0;
+            }
+        } else {
+            memcpy((s32 *) (ColorRam + 0x10), (s32 *) (ColorRam + 0x100), 0x20);
+        }
+        memcpy((s32 *) &color_edit_work.bytes[0x10], (u8 *)PlayerName + (color_edit_work.bytes[0xD] * 8), 8);
+        color_edit_work.bytes[6] = 0;
+        color_edit_work.bytes[0x1B] = 0;
+        color_edit_work.bytes[0x1A] = 0;
+        color_edit_work.bytes[0x19] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set07);
 
