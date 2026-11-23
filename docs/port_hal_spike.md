@@ -105,7 +105,7 @@ fix; the older P74 frame-00 alpha result above is historical.
 The clear-only correction does not cover alpha after later draws: their
 coverage is not tracked in the CPU framebuffer, and the GPU target still
 caps `Ad` blend factors above `0x80`. Those P80/P69 modes remain unsupported;
-P69 stays in progress for mixed high-alpha draws and readback.
+the mixed high-alpha capture below completes the P69 boundary measurement.
 
 ### Mixed high-alpha bound (P69 follow-up, 2026-11-23)
 
