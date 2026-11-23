@@ -247,8 +247,8 @@ void dm25_work_mov03(PLW *wk) {
             wk->unk_078 *= -1.0f;
         }
         temp_f0 = flSin((3.1415927f * (f32) wk->timer2) / 180.0f, temp_a0);
-        M2C_FIELD(wk, f32 *, 0x84) = (f32) (temp_f0 * wk->unk_078);
-        M2C_FIELD(wk, f32 *, 0x7C) = (f32) (temp_f0 * wk->unk_070);
+        wk->unk_084 = (f32) (temp_f0 * wk->unk_078);
+        wk->unk_07C = (f32) (temp_f0 * wk->unk_070);
     }
 }
 

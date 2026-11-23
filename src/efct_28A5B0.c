@@ -95,7 +95,7 @@ void free_int_0028A7E0(PLW *wk) {
     wk->unk_054_bits = 0;
     wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_046 = (s16) (wk->unk_046 - 4);
     wk->unk_024 = temp_s0->unk_024;
     wk->unk_08B = 1;
     wk->unk_0A5[0] = 1;
@@ -121,7 +121,7 @@ void efct_int_0028A8A0(PLW *wk) {
     wk->unk_054_bits = 0;
     wk->unk_058_bits = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_046 = (s16) (wk->unk_046 - 4);
     wk->unk_024 = temp_s0->unk_024;
     wk->unk_08B = -1;
     wk->unk_0A5[0] = 1;

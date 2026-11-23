@@ -134,7 +134,7 @@ void st06_04_move(PLW *arg0) {
     if ((s16) temp_v1_2 >= 0x168) {
         arg0->timer = (s16) (arg0->timer - 0x168);
     }
-    M2C_FIELD(arg0, f32 *, 0x80) = (f32) (50.0f * (f32) arg0->timer);
+    arg0->unk_080 = (f32) (50.0f * (f32) arg0->timer);
 }
 
 void st06_05_move(PLW *arg0);
@@ -149,7 +149,7 @@ void st06_05_move(PLW *arg0) {
     if ((s16) temp_v1_2 >= 0x168) {
         arg0->timer = (s16) (arg0->timer - 0x168);
     }
-    M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (50.0f * (f32) arg0->timer);
+    arg0->unk_07C = (f32) (50.0f * (f32) arg0->timer);
 }
 
 extern u8 st06_s002_ang[];
@@ -175,12 +175,12 @@ void st06_07_move(PLW *wk) {
         wk->unk_030 = 21.0f;
         wk->unk_034 = 2.0f;
         wk->unk_038 = 0.0f;
-        M2C_FIELD(wk, f32 *, 0x7C) = 90.0f;
+        wk->unk_07C = 90.0f;
     }
     if ((s16)++wk->timer >= 0x100) {
         wk->timer = 0;
     }
-    M2C_FIELD(wk, f32 *, 0x80) = stg_tblmove_calc(st06_s009_ang, 0x100, wk->timer, 0x10);
+    wk->unk_080 = stg_tblmove_calc(st06_s009_ang, 0x100, wk->timer, 0x10);
 }
 
 typedef struct {

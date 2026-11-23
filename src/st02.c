@@ -218,13 +218,13 @@ void st02_05_move(PLW *wk) {
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
     wk->unk_030 = (f32) (wk->unk_054 * temp_v1->unk_048);
     wk->unk_034 = (f32) (wk->unk_058 * temp_v1->unk_04C);
-    wk->unk_038 = (f32) (M2C_FIELD(wk, f32 *, 0x5C) * temp_v1->unk_050);
+    wk->unk_038 = (f32) (wk->unk_05C * temp_v1->unk_050);
     temp_v1_2 = wk->timer + 1;
     wk->timer = temp_v1_2;
     if ((s16) temp_v1_2 >= 0x168) {
         wk->timer = 0;
     }
-    M2C_FIELD(wk, f32 *, 0x7C) = (f32) (20.0f * (f32) wk->timer);
+    wk->unk_07C = (f32) (20.0f * (f32) wk->timer);
 }
 
 f32 stg_tblmove_calc(void *, s32, s32, s32);
@@ -251,8 +251,8 @@ void st02_06_move(PLW *wk) {
                 wk->unk_004++;
             }
         } else {
-            M2C_FIELD(wk, f32 *, 0x7C) = stg_tblmove_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
-            M2C_FIELD(wk, f32 *, 0x84) = stg_tblrevs_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
+            wk->unk_07C = stg_tblmove_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
+            wk->unk_084 = stg_tblrevs_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
         }
         break;
     case 3:
@@ -264,8 +264,8 @@ void st02_06_move(PLW *wk) {
                     wk->unk_004 = 1;
                 }
             } else {
-                M2C_FIELD(wk, f32 *, 0x7C) = stg_tblmove_calc(st02_car_ang2, 0x30, wk->timer, 5);
-                M2C_FIELD(wk, f32 *, 0x84) = stg_tblrevs_calc(st02_car_ang2, 0x30, wk->timer, 5);
+                wk->unk_07C = stg_tblmove_calc(st02_car_ang2, 0x30, wk->timer, 5);
+                wk->unk_084 = stg_tblrevs_calc(st02_car_ang2, 0x30, wk->timer, 5);
             }
         } else {
             wk->unk_004 = 2;

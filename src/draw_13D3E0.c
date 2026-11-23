@@ -240,7 +240,7 @@ void cptrans_player(PLW *wk) {
     f32 *temp_v1;
 
     if ((wk->unk_002 != 0) && (wk->frm_sprite != -1)) {
-        cptrans_pos_calc(wk, (s16)(wk->pos_x + M2C_FIELD(wk, s16 *, 0x20C)), wk->pos_y, &sp20);
+        cptrans_pos_calc(wk, (s16)(wk->pos_x + wk->unk_20C), wk->pos_y, &sp20);
         if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
             sp30.x = 2.0f * wk->unk_048;
             sp30.y = 2.0f * wk->unk_04C;
@@ -332,11 +332,11 @@ void cptrans_effect(PLW *wk) {
             flmatRotZ33(&sp20, 3.1415927f);
         }
         if (wk->disp_flags & 4) {
-            rv = M2C_FIELD(wk, f32 *, 0x80);
+            rv = wk->unk_080;
             flmatRotY33(&sp20, 3.1415927f * rv / 180.0f);
         }
         if (wk->disp_flags & 2) {
-            rv = M2C_FIELD(wk, f32 *, 0x7C);
+            rv = wk->unk_07C;
             flmatRotX33(&sp20, 3.1415927f * rv / 180.0f);
         }
         flmatSetTrans(&sp20, sp60.x, sp60.y, sp60.z);

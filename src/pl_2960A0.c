@@ -1182,16 +1182,16 @@ void rate_dash1(PLW *wk) {
         wk->step += 1;
         wk->unk_157 = 1;
         if (wk->unk_022 == 1) {
-            wk->vel_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0);
-            wk->vel_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 4);
-            wk->acc_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 8);
-            wk->acc_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0xC);
+            wk->vel_x = M2C_FIELD(wk->unk_38C, s32 *, 0);
+            wk->vel_y = M2C_FIELD(wk->unk_38C, s32 *, 4);
+            wk->acc_x = M2C_FIELD(wk->unk_38C, s32 *, 8);
+            wk->acc_y = M2C_FIELD(wk->unk_38C, s32 *, 0xC);
             pl_fstep_sd();
         } else {
-            wk->vel_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x10);
-            wk->vel_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x14);
-            wk->acc_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x18);
-            wk->acc_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x1C);
+            wk->vel_x = M2C_FIELD(wk->unk_38C, s32 *, 0x10);
+            wk->vel_y = M2C_FIELD(wk->unk_38C, s32 *, 0x14);
+            wk->acc_x = M2C_FIELD(wk->unk_38C, s32 *, 0x18);
+            wk->acc_y = M2C_FIELD(wk->unk_38C, s32 *, 0x1C);
             pl_bstep_sd();
         }
         rate_x_dir(wk);
@@ -1270,7 +1270,7 @@ void rate_run0(PLW *wk) {
     if (wk->frm_03 == 0) {
         wk->unk_1B7 = 0;
         wk->step += 1;
-        wk->vel_x = *M2C_FIELD(wk, s32 **, 0x394);
+        wk->vel_x = *wk->unk_394;
         wk->acc_x = 0;
         wk->vel_y = 0;
         wk->acc_y = 0;
@@ -1386,9 +1386,9 @@ void rate_escape0(PLW *arg0) {
     arg0->unk_1B7 = 0;
     arg0->step += 1;
     if (arg0->unk_022 == 1) {
-        arg0->vel_x = M2C_FIELD(M2C_FIELD(arg0, void **, 0x390), s32 *, 0);
+        arg0->vel_x = M2C_FIELD(arg0->unk_390, s32 *, 0);
     } else {
-        arg0->vel_x = M2C_FIELD(M2C_FIELD(arg0, void **, 0x390), s32 *, 4);
+        arg0->vel_x = M2C_FIELD(arg0->unk_390, s32 *, 4);
     }
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;

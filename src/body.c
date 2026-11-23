@@ -981,7 +981,7 @@ block_13:
                         super_calc(var_s1, 0x90);
                         if (var_s1->unk_15A > 1) {
                             var_s1->unk_15A = var_s1->unk_1E2;
-                            M2C_FIELD(var_s1, s16 *, 0x23A) = 3;
+                            var_s1->unk_23A = 3;
                         }
                     }
                     break;

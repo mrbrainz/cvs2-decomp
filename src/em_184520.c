@@ -1313,7 +1313,7 @@ void em_read4(PLW *arg0) {
         return;
     }
     if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
-        M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
+        arg0->unk_1A5 = 1;
     }
     arg0->unk_492 = 4;
     arg0->unk_493 = 0;
@@ -1351,7 +1351,7 @@ void em_read50(PLW *arg0) {
         return;
     }
     if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
-        M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
+        arg0->unk_1A5 = 1;
     }
     arg0->unk_492 = 5;
     arg0->unk_493 = 0;

@@ -92,7 +92,7 @@ void pls12_int(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_046 = (s16) (wk->unk_046 - 4);
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
@@ -181,7 +181,7 @@ void pls12_int1(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_046 = (s16) (wk->unk_046 - 4);
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
