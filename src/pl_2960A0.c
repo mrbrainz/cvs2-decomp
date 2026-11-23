@@ -1092,7 +1092,69 @@ s32 pl_at_mv_x(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_touroku);
+s32 pl_touroku(PLW *wk);
+s32 pl_touroku(PLW *wk) {
+    u16 btn;
+    s16 b;
+    s32 m;
+    u32 sel;
+
+    if (wk->unk_157 == 0) {
+        if (wk->unk_1EA[0] == 0) {
+            return 0;
+        }
+    } else if (wk->unk_1F2[1] == 0 && wk->unk_17C[1] == 0) {
+        return 0;
+    }
+    btn = wk->atck_btn;
+    if (btn != 0) {
+        wk->atck_btn = btn | wk->lever_trg;
+        b = wk->atck_btn;
+    } else {
+        return 0;
+    }
+    if (wk->unk_549 != 0) {
+        return 0;
+    }
+    if (wk->unk_153 != 0) {
+        sel = (u8)wk->unk_1F9 + wk->unk_142 * 2;
+        switch (sel) {
+        case 0:
+            m = (s16)b & 0x770;
+            if (m == 0x10 || m == 0x200 || m == 0x20 || m == 0x400 || m == 0x40) {
+                return 1;
+            }
+            break;
+        case 1:
+            m = (s16)b & 0x770;
+            if (m == 0x200 || m == 0x20 || m == 0x400 || m == 0x40) {
+                return 1;
+            }
+            break;
+        case 2:
+            m = (s16)b & 0x770;
+            if (m == 0x20 || m == 0x400 || m == 0x40) {
+                return 1;
+            }
+            break;
+        case 3:
+            m = (s16)b & 0x770;
+            if (m == 0x400 || m == 0x40) {
+                return 1;
+            }
+            break;
+        case 4:
+            m = (s16)b & 0x770;
+            if (m == 0x40) {
+                return 1;
+            }
+            break;
+        case 5:
+            return 0;
+        }
+    }
+    return 0;
+}
 
 void cancel_time_set(PLW *wk) {
     if (wk->unk_1AE == 0) {
