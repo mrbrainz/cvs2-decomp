@@ -12,6 +12,8 @@
 #include "m2c.h"
 #include "port_asset.h"
 #include "port_gfx.h"
+#include "port_host.h"
+#include "port_pad.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "../recomp/stb_image_write.h"
 
@@ -357,7 +359,8 @@ s32 TitleLogoDispInit(void) {
     return 0;
 }
 void screen_fade_set(s32 color, s32 frames, s32 mode) {
-    if (color != -1 || frames != 0x28 || mode) unexpected_boundary("screen_fade_set arguments");
+    if (color != -1 || !((frames == 0x28 && mode == 0) || (frames == 0xA && mode == 1)))
+        unexpected_boundary("screen_fade_set arguments");
     screen_work[0] = 1; screen_work[1] = mode; screen_work[2] = color;
     screen_work[3] = screen_work[4] = frames; screen_work[5] = 0;
     fade_calls++;
@@ -708,11 +711,12 @@ static void draw_title_text(void) {
 static void title_fade_move(void) {
     unsigned alpha;
     if (!screen_work[0]) return;
-    if (screen_work[1] != 0 || screen_work[4] != 40 || screen_work[3] < 1)
+    if (!((screen_work[1] == 0 && screen_work[4] == 40) ||
+          (screen_work[1] == 1 && screen_work[4] == 10)) || screen_work[3] < 0)
         unexpected_boundary("title fade state");
-    screen_work[3]--;
-    if (!screen_work[3]) { screen_work[0] = 0; return; }
-    alpha = (unsigned)(screen_work[3] * 255 / screen_work[4]);
+    if (screen_work[3]) screen_work[3]--;
+    if (screen_work[1] == 0 && !screen_work[3]) { screen_work[0] = 0; return; }
+    alpha = (unsigned)((screen_work[1] ? screen_work[4] - screen_work[3] : screen_work[3]) * 255 / screen_work[4]);
     screen_work[2] = (s32)(0x00ffffffu | alpha << 24);
 }
 static void title_fade_draw(void) {
@@ -726,7 +730,7 @@ static void title_fade_draw(void) {
         for (k = 0; k < 3; k++) p[k] = (unsigned char)((p[k] * (255 - alpha) + 255 * alpha + 127) / 255);
     }
 }
-s32 CreditSd(M2C_UNK arg) { (void)arg; unexpected_boundary("CreditSd"); return 0; }
+s32 CreditSd(M2C_UNK arg) { if (arg != 1) unexpected_boundary("CreditSd argument"); sound_calls++; return 0; }
 void Work_init_all(void) { unexpected_boundary("Work_init_all outside title initializer"); }
 
 static uint64_t hash_state(uint64_t h, const void *data, size_t n) {
@@ -839,6 +843,8 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     const char *compare_dir = getenv("PORT_TITLE_COMPARE_DIR");
     const char *raw = getenv("PORT_TITLE_RAW");
     const char *gpu = getenv("PORT_GPU");
+    const char *input = getenv("PORT_TITLE_START_PROBE");
+    int input_probe = input && *input && *input != '0';
     const char *prior_path = getenv("PORT_TITLE_PRIOR_RGBA");
     unsigned char *prior;
     size_t prior_size;
@@ -853,6 +859,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     /* flPS2InitRenderState sends TEST for ZOpe 1 before the first title draw. */
     port_gs_send_test(1);
     if (gpu && *gpu && *gpu != '0' && !port_gpu_active()) unexpected_boundary("HAL GPU unavailable");
+    if (input_probe && !mlPADInitialize()) unexpected_boundary("title pad initialization");
     memset(&SystemWork, 0, sizeof SystemWork);
     memset(Psw, 0, sizeof Psw);
     if (fixture) import_fixture(fixture);
@@ -892,7 +899,16 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         queued_text_count = 0;
         memset(frame_work_calls, 0, sizeof frame_work_calls);
         memset(frame_object_calls, 0, sizeof frame_object_calls);
-        /* Scripted input: no buttons held for the 60 title flips. */
+        /* P66: a single Start edge through the host pad decoder at frame 48.
+           CS_IORead (0x13BCD0) maps flpad_root[0].trg to Psw[2]. */
+        if (input_probe) {
+            /* port_pad_set_keys takes raw PS2 pad bits (Start = 0x8); the decoder maps it to FLPAD_START. */
+            port_pad_set_keys(0, frame == 48 ? 0x8 : 0);
+            mlPADGetALL();
+            Psw[2] = (u16)flpad_root[0].trg;
+            Psw[12] = (u16)flpad_root[1].trg;
+            if (frame == 48 && Psw[2] != FLPAD_START) unexpected_boundary("title Start edge");
+        }
         flClear(0, (unsigned)bg_color);
         MainDemo();
         title_fade_move();
@@ -928,7 +944,11 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
           char path[1024];
           if (!pixels || flWidth != 640 || flHeight != 448) unexpected_boundary("title frame dimensions");
           for (p = 0; p < count; p++) changed += (pixels[p] & 0xffffffu) != (background & 0xffffffu);
-          if (frame > 0 && !changed) {
+          /* P66: after Start the game fades to white (screen_fade_set(-1, 10, 1)); a frame whose fade
+             has finished is fully white by design, any other uniform frame is still a hole. */
+          int faded_white = input_probe && screen_work[0] && screen_work[1] == 1 && screen_work[3] == 0 &&
+                            (background & 0xffffffu) == 0xffffffu;
+          if (frame > 0 && !changed && !faded_white) {
               fprintf(stderr, "title_slice: projected triangles %u, onscreen %u, draw init %u, model passes %u\n",
                       projected_triangles, onscreen_triangles, draw_init_calls, model_draw_calls);
               unexpected_boundary("blank title frame");
@@ -979,7 +999,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
             if (cam_w[1] != 11100.0f || frame_camera_calls || frame_work_calls[0] || frame_work_calls[1])
                 unexpected_boundary("title initialization flip");
             printf("title_slice: frame %02d: TitleLogoDispInit, screen_fade_set; work chains 0/1 ready\n", frame);
-        } else {
+        } else if (!input_probe || frame < 48) {
             if (frame_camera_calls != 1 || frame_work_calls[0] != 1 || frame_work_calls[1] != 1)
                 unexpected_boundary("per-frame camera/work calls");
             for (i = 0; i < 8; i++) if (frame_object_calls[i] != (i == 5 ? 0u : 1u))
@@ -992,6 +1012,16 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         h = hash_state(h, cam_w, sizeof cam_w);
         for (i = 0; i < 8; i++) h = hash_state(h, title_objects[i].work, sizeof title_objects[i].work);
         if (fixture) h = hash_state(h, Psw, sizeof Psw);
+    }
+    if (input_probe) {
+        if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 0 || Sys->unk_000[2] != 0 ||
+            Sys->unk_030 != -0x80 || screen_work[1] != 1 || screen_work[3] != 0 ||
+            rendered_frames != 60 || sound_calls != 6)
+            unexpected_boundary("title to menu transition");
+        printf("title_slice: Start at frame 48 reached mode %d at frame 59, fade %d/%d, sound %u\n",
+               Sys->unk_000[0], screen_work[3], screen_work[4], sound_calls);
+        port_pad_set_keys(0, 0);
+        goto finish;
     }
     if (Sys->unk_000[1] != 5 || Sys->unk_000[2] != 1 ||
         logo_init != 1 || fade_calls != 1 || sound_calls != 3 ||
@@ -1017,6 +1047,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         work_s16(title_objects[6].work, 0x1c) != 38 ||
         work_float(title_objects[0].work, 0x68) >= 1.0f)
         unexpected_boundary("initializer state");
+finish:
     resource_hash = hash_state(resource_hash, screen_work, sizeof screen_work);
     resource_hash = hash_state(resource_hash, &bg_type, sizeof bg_type);
     resource_hash = hash_state(resource_hash, &bg_color, sizeof bg_color);
