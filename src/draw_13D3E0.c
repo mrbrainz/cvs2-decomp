@@ -369,7 +369,43 @@ void draw_work_board_sub(PLW *wk) {
     flps0D00((s32 *)&r);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_board_sub2);
+void draw_work_board_sub2(PLW *wk);
+void draw_work_board_sub2(PLW *wk) {
+    struct {
+        f32 x0, y0, z0, w0;
+        f32 x1, y1, z1, w1;
+        s32 color;
+    } r;
+    f32 z;
+    f32 a;
+    s32 flags;
+    u32 col;
+
+    z = calc_2d_zpos(M2C_FIELD(wk, f32 *, 0x38));
+    flags = M2C_FIELD(wk, s32 *, 0x28);
+    col = 0x80000000;
+    if (flags & 0x20) {
+        a = M2C_FIELD(wk, f32 *, 0x60);
+        if (a < 1.0) {
+            col = (fptoui(127.0f * a) & 0xFF) << 24;
+        }
+    }
+    if (flags & 0x400) {
+        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x64)) & 0xFF) << 16;
+        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x68)) & 0xFF) << 8;
+        col |= (fptoui(255.0f * M2C_FIELD(wk, f32 *, 0x6C)) & 0xFF);
+    }
+    r.x0 = 0;
+    r.x1 = 640.0f;
+    r.y0 = 0;
+    r.y1 = 448.0f;
+    r.z1 = z;
+    r.z0 = z;
+    r.w1 = 1.0f;
+    r.w0 = 1.0f;
+    r.color = col;
+    flps0D00((s32 *)&r);
+}
 
 extern s8 TexCtrlWork[];
 extern s32 TexWork[];
