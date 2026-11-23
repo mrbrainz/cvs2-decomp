@@ -404,7 +404,42 @@ void op_model_000(s32 a0) {
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_001);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_002);
+s32 dpmul(s64, s32);
+f32 dptofp(s32);
+s32 litodp(s16);
+void op_model_002(PLW *arg0, s32 arg1);
+void op_model_002(PLW *arg0, s32 arg1) {
+    s8 temp_a2;
+
+    temp_a2 = arg0->unk_004;
+    switch (temp_a2) {
+    case 0:
+        arg0->unk_004 = (s8) (temp_a2 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_020 = Sys->unk_000[0xC];
+        arg0->unk_034 = dptofp(dpmul(0xC0542000LL << 0x20, litodp(M2C_FIELD(Sys, s16 *, 0xC))));
+        /* fallthrough */
+    case 1:
+        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+            arg0->unk_004 += 1;
+            arg0->timer = 6;
+            arg0->unk_020 = Sys->unk_000[0xC];
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_034 = dptofp(dpmul(0xC0542000LL << 0x20, litodp(M2C_FIELD(Sys, s16 *, 0xC))));
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0, arg1);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_003);
 
@@ -622,4 +657,26 @@ void gfDisp_yu(f32 x, s32 col, f32 y, void *str) {
     nfDisp(x, y, 11.91f, str);
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_item_flash_sub);
+f32 flSin(f32);
+void op_item_flash_sub(PLW *arg0);
+void op_item_flash_sub(PLW *arg0) {
+    s8 temp_a0;
+
+    temp_a0 = arg0->unk_005;
+    switch (temp_a0) {
+    case 0:
+        arg0->unk_005 = (s8) (temp_a0 + 1);
+        *(struct op_argb_t *)((u8 *)arg0 + 0x60) = op_argb_tbl[6];
+        arg0->timer2 = 0;
+        /* fallthrough */
+    case 1:
+        arg0->timer2 = (s16) (arg0->timer2 + 1);
+        if (arg0->timer2 >= 0x1E) {
+            arg0->timer2 = 0;
+        }
+        *(f32 *)((u8 *)arg0 + 0x64) = op_argb_tbl[6].g * flSin((3.1415927f * (6.0f * (f32) arg0->timer2)) / 180.0f);
+        *(f32 *)((u8 *)arg0 + 0x68) = op_argb_tbl[6].b * flSin((3.1415927f * (6.0f * (f32) arg0->timer2)) / 180.0f);
+        *(f32 *)((u8 *)arg0 + 0x6C) = op_argb_tbl[6].a * flSin((3.1415927f * (6.0f * (f32) arg0->timer2)) / 180.0f);
+        break;
+    }
+}

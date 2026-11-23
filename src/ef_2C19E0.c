@@ -241,7 +241,52 @@ void ef_hit_move00(PLW *arg0) {
     arg0->timer2 = (s16) (arg0->timer2 + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_hit_move01);
+void ef_hit_move01(PLW *wk);
+void ef_hit_move01(PLW *wk) {
+    struct { s8 p[0x54]; f32 a; f32 b; } *f = (void *) wk;
+    f32 fa, fb;
+    s16 t;
+    s8 st;
+
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = (s8) (st + 1);
+        wk->unk_002 = 1;
+        wk->timer = 6;
+        f->a = 2.0f / (f32) wk->timer;
+        f->b = -0.19999999f / (f32) wk->timer;
+        wk->unk_0AC = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
+        /* fallthrough */
+    case 1:
+        fa = f->a;
+        wk->unk_048 = wk->unk_048 + fa;
+        fb = f->b;
+        wk->unk_04C = wk->unk_04C + fb;
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t < 0) {
+            wk->unk_004 = (s8) (wk->unk_004 + 1);
+            wk->timer = 3;
+            f->a = 2.0f / (f32) wk->timer;
+            f->b = -0.75f / (f32) wk->timer;
+        }
+        break;
+    case 2:
+        fa = f->a;
+        wk->unk_048 = wk->unk_048 + fa;
+        fb = f->b;
+        wk->unk_04C = wk->unk_04C + fb;
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t < 0) {
+            Push_work(wk);
+        }
+        break;
+    case 3:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_hit_move02);
 

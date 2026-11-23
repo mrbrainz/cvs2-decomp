@@ -50,7 +50,47 @@ void pl15_appear(PLW *wk) {
     pl15_appear_tbl__66[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_appear0);
+void pl15_appear0(PLW *wk);
+void pl15_appear0(PLW *wk) {
+    PLW *temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = wk->opp;
+    wk->step += 1;
+    temp_v1 = temp_a1->unk_001;
+    switch (temp_v1) {
+    case 21:
+        pl_char_set(wk, 0, 0x51);
+        return;
+    case 39:
+        pl_char_set(wk, 0, 0x52);
+        return;
+    case 10:
+    case 32:
+    case 8:
+    case 13:
+    case 15:
+    case 17:
+    case 22:
+    case 24:
+    case 23:
+    case 25:
+    case 26:
+    case 31:
+    case 46:
+    case 45:
+    case 47:
+        pl_char_set(wk, 0, 0x50);
+        return;
+    default:
+        if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+            pl_to_normal();
+            return;
+        }
+        pl_char_set(wk, 0, 0x24);
+        return;
+    }
+}
 
 void pl15_appear1(PLW *wk);
 void pl15_appear1(PLW *wk) {

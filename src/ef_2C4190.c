@@ -418,7 +418,7 @@ void ef_zanzo_mov0A(s32 a0) {
 }
 
 typedef struct { f32 x, y, z; } ZV3f;
-void ef_get_pl_data(PLW *);
+static void ef_get_pl_data(PLW *wk);
 static void ef_zanzo_mov(arg0)
 PLW *arg0;
 {
@@ -448,6 +448,22 @@ void ef_zanzo_ers(void) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_get_pl_data);
+typedef struct PB { s16 x, y, z, d; struct PB *next; } PB;
+extern PB *pl_bak_ptr[][2];
+static void ef_get_pl_data(PLW *wk) {
+    PLW *own = wk->owner;
+    u16 p = own->unk_548;
+    if (wk->unk_023 == 0) {
+        pl_bak_ptr[p & 0xFFFF][wk->unk_023]->x = own->pos_x;
+        pl_bak_ptr[p & 0xFFFF][wk->unk_023]->y = own->pos_y;
+        pl_bak_ptr[p & 0xFFFF][wk->unk_023]->z = M2C_FIELD(own, s16 *, 0xB4);
+        pl_bak_ptr[p & 0xFFFF][wk->unk_023]->d = own->dir;
+    }
+    pl_bak_ptr[p & 0xFFFF][wk->unk_023] = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->next;
+    wk->pos_x = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->x;
+    wk->pos_y = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->y;
+    M2C_FIELD(wk, s16 *, 0xB4) = pl_bak_ptr[p & 0xFFFF][wk->unk_023]->z;
+    wk->dir = *(s8 *)&pl_bak_ptr[p & 0xFFFF][wk->unk_023]->d;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", init_pl_bak_data);

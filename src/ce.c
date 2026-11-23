@@ -232,7 +232,7 @@ static void ce_name_02(void);
 static void cs_c_edit_loadinit_name(void);
 void EditNameSlangCheck(void *, s32);
 static void ce_name_00(void);
-void ce_name_01(void);
+static void ce_name_01(void);
 void ce_name(void);
 void ce_name(void) {
     u16 sw;
@@ -293,7 +293,40 @@ static void ce_name_00(void) {
     color_edit_work.bytes[0x10 + color_edit_work.bytes[3]] = c;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_name_01);
+static void cs_c_edit_def_name(void);
+static void ce_name_01(void) {
+    u16 sw;
+    s8 old;
+    s8 n;
+
+    mes_window(2, 1);
+    sw = (u16)((s16)op_swdata() & 0xC);
+    old = color_edit_work.bytes[0xF];
+    if ((sw & 4) == 4) {
+        n = (old + 1) % 2;
+        color_edit_work.bytes[0xF] = n;
+    } else if ((sw & 8) == 8) {
+        n = (old + 1) % 2;
+        color_edit_work.bytes[0xF] = n;
+    }
+    if (old != color_edit_work.bytes[0xF]) {
+        cs_snd_cur2(0);
+    }
+    if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+        Sys->unk_000[6] -= 1;
+        cs_snd_can(0);
+        return;
+    }
+    if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+        Sys->unk_000[6] -= 1;
+        cs_snd_ok(0);
+        if (color_edit_work.bytes[0xF] != 0) {
+            color_edit_work.bytes[9] |= 2;
+            cs_c_edit_def_name();
+            cs_c_edit_save_name();
+        }
+    }
+}
 
 static void ce_name_02(void) {
     s8 *temp_a1;
@@ -1077,7 +1110,6 @@ static void cs_c_edit_save_name(void) {
     memcpy(PlayerName + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), color_edit_work.bytes + 0x10, 8);
 }
 
-static void cs_c_edit_def_name(void);
 static void cs_c_edit_def_name(void) {
     memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
 }

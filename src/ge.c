@@ -42,7 +42,7 @@ static void groove_edit00_sub(void) {
     load(7);
 }
 
-M2C_UNK ge_warning_disp(s32);
+static M2C_UNK ge_warning_disp(s32 arg0);
 s32 op_swdata();
 s32 shot_ng_ck_no_snd();
 s32 shot_ok_ck(void);
@@ -412,7 +412,24 @@ static void ge_window_set(void) {
     spr_window_set(&pos, size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_warning_disp);
+void nfSetColor(s32);
+void nfDisp(char *, f32, f32, f32);
+char *strcpy(char *, const char *);
+u32 strlen(const char *);
+static M2C_UNK ge_warning_disp(s32 arg0) {
+    char **tbl = (char **) arg0;
+    char buf[0x80];
+
+    nfSetSize(1.0f);
+    nfSetColor(0);
+    strcpy(buf, tbl[0]);
+    nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 180.0f, 9.7f);
+    strcpy(buf, tbl[1]);
+    nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 208.0f, 9.7f);
+    strcpy(buf, tbl[2]);
+    nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 236.0f, 9.7f);
+    ge_window_set();
+}
 
 void mode_edit_0008();
 void mode_edit_0008(void) {
