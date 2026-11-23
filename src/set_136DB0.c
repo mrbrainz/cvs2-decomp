@@ -38,7 +38,50 @@ block_19:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", update_pad_stick_dir);
+typedef struct { s16 x; s16 y; s16 mag; s16 ang; f32 rad; } STK;
+s32 fptosi(f32);
+s32 atan2(s32, s32);
+s32 dpadd(s32, s32);
+f32 dptofp(s32);
+s16 dptoli(s32);
+s32 litodp(s32);
+s32 sqrt(s32);
+void update_pad_stick_dir(STK *p, s16 arg1);
+void update_pad_stick_dir(STK *p, s16 arg1) {
+    f32 f;
+    s32 a;
+    s32 b;
+    s32 c;
+    s16 y;
+    s16 x;
+
+    y = p->y;
+    x = p->x;
+    if ((y | x) == 0) {
+        f = 0.0f;
+    } else {
+        a = litodp(-y);
+        f = dptofp(atan2(a, litodp(x)));
+        if (f < 0.0f) {
+            f += 6.2831855f;
+        }
+    }
+    p->rad = f;
+    p->ang = fptosi(360.0f * (p->rad / 6.2831855f));
+    a = litodp(p->x * p->x);
+    b = litodp(p->y * p->y);
+    p->mag = dptoli(sqrt(dpadd(a, b)));
+    if (p->mag > 0x7F) {
+        p->mag = 0x7F;
+    }
+    if (p->mag < arg1) {
+        p->x = 0;
+        p->y = 0;
+        p->rad = 0.0f;
+        p->ang = 0;
+        p->mag = 0;
+    }
+}
 
 extern u8 ps2lever_analog_to_digital[];
 u8 lever_analog_to_digital(s16 arg0, s16 arg1);

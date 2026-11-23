@@ -724,7 +724,63 @@ void dm03_id0d(PLW *wk) {
     dm03_id0d_jmp__516[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0d_init);
+struct V3 { f32 x, y, z; };
+extern u8 id11_pos0_tbl__521[];
+extern u8 id11_pos1_tbl__522[];
+void dm03_id0d_init(PLW *wk);
+void dm03_id0d_init(PLW *wk) {
+    s16 temp_a1;
+    s32 temp_a2;
+    s8 temp_a1_2;
+    s8 temp_v1;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->timer = 0;
+        wk->disp_flags &= ~0xE;
+        wk->unk_088 = wk->unk_020 + ((u8) wk->unk_021 * 3 + 0x17);
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_002 = 0;
+        temp_v1 = wk->unk_020;
+        switch (temp_v1) {                          /* switch 1; irregular */
+        case 0:                                     /* switch 1 */
+            wk->unk_002 = 1;
+            if (*(&player_work->unk_518[0x15] + ((u8) wk->unk_021 * 0x5D0)) == 1) {
+                *(struct V3 *)&wk->unk_030 = *(struct V3 *)id11_pos0_tbl__521;
+                if ((u8) wk->unk_021 != 0) {
+                    wk->unk_030 = -wk->unk_030;
+                    return;
+                }
+            }
+            break;
+        case 1:                                     /* switch 1 */
+            temp_a1_2 = *(&player_work->unk_518[0x15] + ((u8) wk->unk_021 * 0x5D0));
+            if (temp_a1_2 == 2) {
+                *(struct V3 *)&wk->unk_030 = *(struct V3 *)id11_pos1_tbl__522;
+                if ((u8) wk->unk_021 != 0) {
+                    wk->unk_030 = -wk->unk_030;
+                }
+                wk->unk_002 = 1;
+                return;
+            }
+            if (temp_a1_2 == 3) {
+                wk->unk_002 = 1;
+                return;
+            }
+            break;
+        case 2:                                     /* switch 1 */
+            if (*(&player_work->unk_518[0x15] + ((u8) wk->unk_021 * 0x5D0)) == 3) {
+                wk->unk_002 = 1;
+                return;
+            }
+            break;
+        default:                                    /* switch 1 */
+            Push_work();
+            break;
+        }
+    }
+}
 
 void dm03_id0d_move();
 void dm03_id0d_move(PLW *wk) {

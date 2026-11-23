@@ -171,16 +171,16 @@ void pshl27_00_000(PLW *wk) {
 static s32 pet_iroiro_ck(s32 arg0);
 static s32 pet_run_ck(s32 arg0);
 static s32 pet_turn_ck(PLW *arg0);
-s32 pet_walk_ck(s32);
+static s32 pet_walk_ck(PLW *wk);
 void pshl27_00_001(s32 arg0) {
-    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(arg0) == 0) && (pet_hisyo_ck(arg0) == 0) && (pet_sippu_ck(arg0) == 0) && (pet_kuretu_ck(arg0) == 0) && (pet_iroiro_ck(arg0) == 0) && (pet_turn_ck((PLW *) arg0) == 0) && (pet_run_ck(arg0) == 0) && (pet_walk_ck(arg0) == 0)) {
+    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(arg0) == 0) && (pet_hisyo_ck(arg0) == 0) && (pet_sippu_ck(arg0) == 0) && (pet_kuretu_ck(arg0) == 0) && (pet_iroiro_ck(arg0) == 0) && (pet_turn_ck((PLW *) arg0) == 0) && (pet_run_ck(arg0) == 0) && (pet_walk_ck((PLW *) arg0) == 0)) {
         shell_char_move(arg0);
     }
 }
 
 void pshl27_00_01();
 void pshl27_00_01(PLW *wk) {
-    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(wk) == 0) && (pet_hisyo_ck(wk) == 0) && (pet_sippu_ck(wk) == 0) && (pet_kuretu_ck(wk) == 0) && (pet_iroiro_ck((s32) wk) == 0) && (pet_turn_ck((PLW *)((s32) wk)) == 0) && (pet_run_ck((s32) wk) == 0) && (pet_walk_ck((s32) wk) != 0)) {
+    if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(wk) == 0) && (pet_hisyo_ck(wk) == 0) && (pet_sippu_ck(wk) == 0) && (pet_kuretu_ck(wk) == 0) && (pet_iroiro_ck((s32) wk) == 0) && (pet_turn_ck((PLW *)((s32) wk)) == 0) && (pet_run_ck((s32) wk) == 0) && (pet_walk_ck((PLW *)((s32) wk)) != 0)) {
         wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
         shell_char_move(wk);
     }
@@ -1094,7 +1094,55 @@ void pshl27_00_11(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pet_walk_ck);
+static s32 pet_walk_ck(PLW *wk) {
+    PLW *own;
+    s32 t;
+    s16 lim;
+    s16 d;
+
+    own = wk->owner;
+    t = wk->unk_022;
+    lim = (t != 0) ? 0x20 : 0x30;
+    if (own->dir != 0) {
+        d = own->pos_x - wk->pos_x - 0x40;
+    } else {
+        d = own->pos_x - wk->pos_x + 0x40;
+    }
+    if (d < lim && -lim < d) {
+        if ((s8) t != 0) {
+            wk->unk_022 = 0;
+            wk->step = 0;
+            wk->vel_x = 0;
+        }
+        return 0;
+    }
+    if ((s8) t == 1) {
+        if ((wk->vel_x < 0 && d > 0) || (wk->vel_x > 0 && d < 0)) {
+            wk->vel_x = 0x18000;
+            if (d < 0) {
+                wk->vel_x = -wk->vel_x;
+            }
+            if ((wk->dir != 0 && wk->vel_x > 0) || (wk->dir == 0 && wk->vel_x < 0)) {
+                pshl27_char_set(wk, 1);
+            } else {
+                pshl27_char_set(wk, 2);
+            }
+        }
+        return 1;
+    }
+    wk->unk_022 = 1;
+    wk->step = 0;
+    wk->vel_x = 0x18000;
+    if (d < 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    if ((wk->dir != 0 && wk->vel_x > 0) || (wk->dir == 0 && wk->vel_x < 0)) {
+        pshl27_char_set(wk, 1);
+    } else {
+        pshl27_char_set(wk, 2);
+    }
+    return 1;
+}
 
 static s32 pet_run_ck(s32 arg0) {
     s16 var_v0;

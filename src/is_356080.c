@@ -287,7 +287,47 @@ s32 is_jiskig(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", meantosjis);
+s32 meantosjis(u16 *arg0, u8 *arg1, s32 arg2);
+s32 meantosjis(u16 *arg0, u8 *arg1, s32 arg2) {
+    s32 n = 0;
+    u8 *out = arg1;
+    u16 c;
+    u16 hi;
+    u16 c2;
+    u16 w;
+    s32 t;
+    if (0 < arg2) {
+        do {
+            c = *arg0;
+            t = (c >> 8) & 0xF;
+            hi = t;
+            if (t == 0) {
+                *out = c;
+                arg0 += 1;
+                out += 1;
+                n += 1;
+            } else if (hi & 1) {
+                s32 a = (c << 8) & 0xFFFF;
+                arg0 += 1;
+                c2 = *arg0;
+                n += 1;
+                if (((c2 >> 8) & 0xF) == hi + 1) {
+                    w = a | (c2 & 0xFF);
+                    arg0 += 1;
+                    n += 1;
+                    if (is_jis(w) != 0) {
+                        w = ask_jis2sjis(w);
+                    }
+                    out[0] = w >> 8;
+                    out[1] = w;
+                    out += 2;
+                }
+            }
+        } while (n < arg2);
+    }
+    *out = 0;
+    return out - arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", ask_sjis2jis);
 
