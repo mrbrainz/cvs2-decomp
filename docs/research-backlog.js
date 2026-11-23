@@ -94,44 +94,6 @@
     "note": "2026-11-23: renumbered from R199 (older notes, HISTORY and STATUS use R199). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "D17",
-    "order": 151,
-    "phase": "T1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R203"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "try/reports/tu_repair/results.json",
-     "tools/match_tu_repair.py"
-    ],
-    "title": "Hand-fix the 29 game drafts no rule or TU-context redraft makes compile (18 in tu-compile band)",
-    "description": "2026-11-21 after R203: status manual in try/reports/tu_repair/results.json. 8 get no m2c candidate even with TU context (cs_2DACE0/CS_PauseDraw03_sub, dm20_1701B0/dm20_cam_move, dm20_170F70/dm20_01_cam_move, dm21/dm21_cam_move, ef_2C2D60/ef_pguard_sp_set, search/search_move_70, st09/st09_03_move, tk_329BE0/net_time_str): find what in that TU's context m2c rejects (m2c on try/reports/tu_repair/redraft/w*/ctx.h). The other 21 have candidates but every one fails: TU callers whose argument types disagree with narrow/float parameters (memory_card00_sub, netInit_Cursor), function-pointer arguments (SysTransSet), TU variables the draft uses under another name or type (cam_w, msg_no, ReplayWork, SelectWork), s64/float conversions (cptrans_player, cptrans_sub, nwDispStr_Html).",
-    "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate.",
-    "note": "2026-11-23: renumbered from R204 (older notes, HISTORY and STATUS use R204). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
-   },
-   {
-    "id": "D18",
-    "order": 157,
-    "phase": "T1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R209"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_tu_repair.py",
-     "try/reports/diff_causes/report.md"
-    ],
-    "title": "Hand-draft the last 17 game targets with no draft (mechanical rules exhausted)",
-    "description": "2026-11-21 after R209: AR_set_effect_model, oder_sel_sub, CS_PauseDraw00/07/08, Set_rank_name, dm20_01_work_move_00_01, dm22_cam_move, draw_work_model_sub, esel_stg, esel_work_mov0f_00, esel_work_mov17, disp_input, sel_item01, plmemCompact, entry_move_00340410, TrainingControll. m2c drafts most of them but no candidate compiles in TU context: double dereference of non-pointer PLW fields (esel_work_mov17, entry_move_00340410), (s64) shift temps (oder_sel_sub, Set_rank_name), CS_PauseDraw sprintf varargs and SysTransSet(fn) function-pointer arguments, dm22_cam_move splice errors in other TU functions, draw_work_model_sub a TU-local V4 type used as a statement. esel_stg and TrainingControll get no m2c candidate.",
-    "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate.",
-    "note": "2026-11-23: renumbered from R210 (older notes, HISTORY and STATUS use R210). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
-   },
-   {
     "id": "D22",
     "order": 182,
     "phase": "T1",
@@ -168,6 +130,23 @@
     "title": "Match the rest of the cs_151DB0 main menu TU",
     "description": "The P66 selection logic moved to D14 (Done 2026-11-23). Left in cs_151DB0: cs_menu_007 only (queue best diff 67). The third menu_model_set00_tbl row at 0x381A18 has state 7, so native Work_move(3) reaches it during menu model animation (P84).",
     "done_when": "cs_menu_007 is matched (byte-identical ninja), so cs_151DB0 has no game INCLUDE_ASM, or its blocker is listed with diffs."
+   },
+   {
+    "id": "D24",
+    "order": 185,
+    "phase": "T1",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/reports/diff_causes/report.md",
+     "try/scratch/d17/cmp90.log",
+     "tools/match_tu_repair.py"
+    ],
+    "title": "Repair the 81 stored best drafts diff_causes now classes compile in TU context",
+    "description": "2026-11-23 (D17): a fresh diff_causes run classes 82 game targets compile (the cached count was 18, stale). 81 of their stored best drafts fail in TU context with the splice before and after 689e0f15 alike (try/scratch/d17/cmp90.log), so TU source and header changes since the drafts were scored broke them (examples: bt/button_conf_input_check `button_config_buff.h[..]` not a struct, bt/bt_model_003 union cast, ce/ce_pcng_01 pointer/array required). Run tools/match_tu_repair.py run on them first, then hand-fix what stays manual the D17 way.",
+    "done_when": "Each of the 81 has a TU-compiling stored draft (match_db) or a recorded cause; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate."
    }
   ],
   "completed_ids": [
@@ -183,6 +162,8 @@
    "D11",
    "D12",
    "D14",
+   "D17",
+   "D18",
    "D19",
    "D20",
    "D21",

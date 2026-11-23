@@ -200,6 +200,44 @@
   "note": "2026-11-23 (Claude): Done. Matched all twelve cs_151DB0 functions on P66's title -> first menu -> mode 0-2 selection path: cs_main_menu03, cs_main_menu31, mode_enable_sub, mode_cover_set, menu_model_set00, menu_model_set01, dc00_mes_disp, cs_menu_000, cs_menu_001, cs_menu_004, cs_menu_005, cs_menu_006 (978 -> 965 game INCLUDE_ASM incl. one R219 match). Only cs_menu_007 (D13) is still asm in the TU."
  },
  {
+  "id": "D17",
+  "order": 151,
+  "phase": "T1",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R203"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/tu_repair/results.json",
+   "tools/match_tu_repair.py"
+  ],
+  "title": "Hand-fix the 29 game drafts no rule or TU-context redraft makes compile (18 in tu-compile band)",
+  "description": "2026-11-21 after R203: status manual in try/reports/tu_repair/results.json. 8 get no m2c candidate even with TU context (cs_2DACE0/CS_PauseDraw03_sub, dm20_1701B0/dm20_cam_move, dm20_170F70/dm20_01_cam_move, dm21/dm21_cam_move, ef_2C2D60/ef_pguard_sp_set, search/search_move_70, st09/st09_03_move, tk_329BE0/net_time_str): find what in that TU's context m2c rejects (m2c on try/reports/tu_repair/redraft/w*/ctx.h). The other 21 have candidates but every one fails: TU callers whose argument types disagree with narrow/float parameters (memory_card00_sub, netInit_Cursor), function-pointer arguments (SysTransSet), TU variables the draft uses under another name or type (cam_w, msg_no, ReplayWork, SelectWork), s64/float conversions (cptrans_player, cptrans_sub, nwDispStr_Html).",
+  "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-23: renumbered from R204 (older notes, HISTORY and STATUS use R204). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept. 2026-11-23 (opus-5.5): Done. The 32 manual targets still INCLUDE_ASM in try/reports/tu_repair/results.json (list had moved since 2026-11-21; it includes all of D18's) now have a draft that compiles in TU context. Tool fix 689e0f15 (automatch splice: `/* splice: hoist X */` now moves a file-scope `extern struct { ... } X;`, and a hoisted callee prototype brings the later typedef its parameter types need, e.g. dm09 sp_v3, dm20/dm21 DM20Vec; two tests). Stored in matching.db (replace_failing_draft/offer_draft), TU-context diff: st09_03_move 59, ReplayResult 533, ratio_select 66, dm09_00_0005 250, dm09_00_0008 243, dm09_02_0003 178, dm20_01_cam_move 133 (struct-return calc_point3), dm21_cam_move 91, cptrans_sub 53 (M16 first arg), ef_fire_set 36, ef_gr_hit_public 108 (K&R definition, the TU declares it implicitly), CS_PauseDraw03_sub 148, tk_string_mv_02 43, mc/auto_save00 28 (already compiled), and the D18 set: disp_input 516 (no f32 param: nfSetScale(1,1) via mov.s), Set_rank_name 273, AR_set_effect_model 399, dm22_cam_move 313, oder_sel_sub 633, esel_work_mov17 319, sel_item01 6007 (3,200-instruction function), plmemCompact 492, esel_stg 271 and TrainingControll 808 (m2c works with an empty context; the TU context made it fail), plus redraft hits dm20_01_work_move_00_01 204, esel_work_mov0f_00 306, entry_move_00340410 830. Five compile only with a src change in their integration commit, so they are not stored (match_db keeps only TU-compiling drafts); drafts and subs in try/scratch/d17/needs_sub.txt: CS_PauseDraw04 84, CS_PauseDraw07 99, CS_PauseDraw08 95 (TU declares them `extern s32 X[]` and calls SysTransSet(X): declare `void X();` and cast `(s32 *)X`), CS_PauseDraw00 134 (`extern u8 CS_PauseDraw00[]` x2 -> `void CS_PauseDraw00();`), sel_item00 104 (`extern u8 sel_item00[]` x2 -> `void sel_item00();`, src/sel_1B97E0.c:16 `= (u8 *)sel_item00`). Side find: pshl19/pshl19_01_int's stored draft was a TU-context MATCH, integrated via match_queue_integrate f8fd6ba6 (954 -> 953 game INCLUDE_ASM). diff_causes compile count after the run: 82 (the cached 18 was stale; old and new splice give the same result on all 90 failing drafts, try/scratch/d17/cmp90.log); those are D24."
+ },
+ {
+  "id": "D18",
+  "order": 157,
+  "phase": "T1",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R209"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_tu_repair.py",
+   "try/reports/diff_causes/report.md"
+  ],
+  "title": "Hand-draft the last 17 game targets with no draft (mechanical rules exhausted)",
+  "description": "2026-11-21 after R209: AR_set_effect_model, oder_sel_sub, CS_PauseDraw00/07/08, Set_rank_name, dm20_01_work_move_00_01, dm22_cam_move, draw_work_model_sub, esel_stg, esel_work_mov0f_00, esel_work_mov17, disp_input, sel_item01, plmemCompact, entry_move_00340410, TrainingControll. m2c drafts most of them but no candidate compiles in TU context: double dereference of non-pointer PLW fields (esel_work_mov17, entry_move_00340410), (s64) shift temps (oder_sel_sub, Set_rank_name), CS_PauseDraw sprintf varargs and SysTransSet(fn) function-pointer arguments, dm22_cam_move splice errors in other TU functions, draw_work_model_sub a TU-local V4 type used as a statement. esel_stg and TrainingControll get no m2c candidate.",
+  "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate.",
+  "note": "2026-11-23: renumbered from R210 (older notes, HISTORY and STATUS use R210). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept. 2026-11-23 (opus-5.5): Done in the D17 pass (see D17's note): every listed target has a TU-context draft (draw_work_model_sub was already matched); CS_PauseDraw00/07/08 compile only with the integration-time SysTransSet/declaration subs in try/scratch/d17/needs_sub.txt. diff_causes no-draft count: 3."
+ },
+ {
   "id": "D19",
   "order": 174,
   "phase": "T1",
