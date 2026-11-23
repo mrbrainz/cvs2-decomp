@@ -14,7 +14,7 @@ void dm09_00_move_0016C440(PLW *wk) {
 
 static void round_etc_set();
 extern s8 stage_type;
-void round_common_set(s32, s32);
+static void round_common_set(s32 a0, s32 a1);
 void dm09_00_0000(PLW *wk);
 void dm09_00_0000(PLW *wk) {
     s8 temp_a1;
@@ -296,7 +296,36 @@ void dm09_round_set(PLW *wk) {
 }
 
 typedef struct { f32 x, y, z; } V3x;
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_common_set);
+typedef struct { s32 a; s8 b; s8 pad; s16 c; s16 d; s16 pad2; f32 f[3]; f32 g[3]; } RCT;
+extern u8 model_work[];
+extern RCT dm09_round_common_tbl00[];
+static void round_common_set(s32 a0, s32 a1) {
+    s32 i = 0;
+    RCT *t = dm09_round_common_tbl00;
+    PLW *wk = (PLW *)a0;
+    PLW *w;
+    for (; (u32)(s8)i < 7U; ) {
+        w = (PLW *)Pull_work(0, 6, 0);
+        if (w == 0) return;
+        w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+        w->unk_002 = 0;
+        w->unk_020 = t->b;
+        w->vel_x = t->a;
+        w->timer = t->c;
+        w->timer2 = t->d;
+        *(V3x *)&w->unk_030 = *(V3x *)t->f;
+        *(V3x *)&w->unk_070 = *(V3x *)t->g;
+        w->unk_023 = i;
+        w->unk_022 = 0;
+        w->disp_flags = 1;
+        t++;
+        w->unk_088 = w->vel_x;
+        w->unk_02C = model_work + 0x60;
+        w->owner = wk;
+        w->unk_08F = 0x78;
+        i = (s8)(i + 1);
+    }
+}
 
 static void round_etc_set(void *arg0, s32 arg1) {
     round_etc_set_sub(arg0, (arg1 & 0xFF) + 0xA);
