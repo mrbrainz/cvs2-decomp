@@ -4103,5 +4103,40 @@
   "description": "After R226 (2026-11-23, 1,032 game INCLUDE_ASM) about 158 targets remain at 21-150 that R226 did not claim, plus the R226 near misses at diff 2-8 listed in try/scratch/swarm_r226_*/results.txt (pet1e/basho_ck 2, st05/st05_0B_move 2, dm23/dm23_move 2, dm20_01_work_move 2, load_tex_dm20 2, ...). Same procedure as R226. Orchestrator rules learned in R226 (docs/matching-swarm.md R226 notes): group sibling families and give a family to the worker that found the recipe; defer TU prep commits until all workers of the run have finished; skip the R227 register-shift cluster and the vms/bat families unless R227 found the cause. Also from R180 (Terra near misses, 2026-11-23): ge/groove_edit00 (diff 14, 16-byte lq/sq copy + halfword loop), esel/esel_work_mov13_01 (2), ce/omake_sub_mess00 (4, nfDisp constant-load order), ce/omake_sub_mess02 (19).",
   "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason.",
   "note": "2026-11-23 Done (Claude R230): 5 runs, 54 integrated (1,032 -> 978 game INCLUDE_ASM), 8 TU prep commits, 67.6M cache reads (1.25M per match), 5-hour 3 -> 45%. Stopped because the 21-150 band was used up (only dm/jd_ok_ck and the skip-listed clusters remain). Leftover near misses in R234, next band in R235; details in docs/matching-swarm.md R230 notes."
+ },
+ {
+  "id": "R231",
+  "order": 178,
+  "phase": "P9",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "docs/matching-swarm.md",
+   "tools/match_db.py",
+   "tools/match_runs.py"
+  ],
+  "title": "Swarm run record: runs row with settings, per-worker results and token ledger",
+  "description": "Swarm runs leave no row in matching.db runs (0 rows on 2026-11-23), so the dashboard cannot show a swarm run's band, workers, progress, matches or tokens; the ledger lives only in the docs/matching-swarm.md Runs table. Add tools/match_swarm.py (+ test, ownership-row entry) with start|result|finish: start writes a runs row (purpose='swarm', owner = Matching / automatch row owner, settings: run id such as r230b, band, workers, model, targets); result appends one worker RESULT line (target, MATCH/diff/blocked, attempts, prep) to the summary; finish records staged, TU prep commits, integrated count, worker tokens (cache r/w, out), 5-hour window and stop reason. Add the three calls to the orchestrator steps in docs/matching-swarm.md. Land between swarm runs (orchestrator steps change).",
+  "done_when": "A swarm run started and finished with the tool has a runs row whose summary matches its docs/matching-swarm.md Runs entry; tests pass.",
+  "note": "2026-11-23: match_swarm.py start/result/finish/show (784e3025) on top of claim/brief/prior/tokens (9ab4d4dd). R230 run 5 recorded as runs row swarm-r230-5; show reproduces its Runs table line exactly. Orchestrator steps 1 and 8 updated."
+ },
+ {
+  "id": "R236",
+  "order": 181,
+  "phase": "P2",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/test_match_bundle.py",
+   "tools/match_bundle.py"
+  ],
+  "title": "test_match_bundle EvidenceTests fail on the matching lessons budget",
+  "description": "On 2026-11-23 (clean tree at cf03f46f) python3 tools/test_match_bundle.py has 4 errors in EvidenceTests (test_daemon_records_selected_context_and_provenance, test_large_scored_reply_is_retained_without_partial_redispatch x2, test_retry_reserves_space_for_complete_feedback): ValueError \"matching lessons exceed the 1000-byte prompt budget; curate before dispatch\". The tests read the live lessons file, which has outgrown the budget. Isolate the tests from the live lessons (fixture) and decide whether the live lessons need curating.",
+  "done_when": "python3 tools/test_match_bundle.py passes on a clean tree; the lessons budget check still has a test.",
+  "note": "2026-11-23: the live lessons.md (4.7 KB) had broken match_daemon dispatch since 2026-11-14, not only the tests. A marker after the six curated lessons (876 bytes) bounds the daemon prompt; later lessons stay as reference. test_match_bundle and test_match_daemon pass; the budget check keeps its tests (37bd892f)."
  }
 ];

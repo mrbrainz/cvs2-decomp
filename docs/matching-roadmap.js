@@ -271,24 +271,6 @@
     "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes."
    },
    {
-    "id": "R231",
-    "order": 178,
-    "phase": "P9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching tools",
-    "read": [
-     "docs/matching-swarm.md",
-     "tools/match_db.py",
-     "tools/match_runs.py"
-    ],
-    "title": "Swarm run record: runs row with settings, per-worker results and token ledger",
-    "description": "Swarm runs leave no row in matching.db runs (0 rows on 2026-11-23), so the dashboard cannot show a swarm run's band, workers, progress, matches or tokens; the ledger lives only in the docs/matching-swarm.md Runs table. Add tools/match_swarm.py (+ test, ownership-row entry) with start|result|finish: start writes a runs row (purpose='swarm', owner = Matching / automatch row owner, settings: run id such as r230b, band, workers, model, targets); result appends one worker RESULT line (target, MATCH/diff/blocked, attempts, prep) to the summary; finish records staged, TU prep commits, integrated count, worker tokens (cache r/w, out), 5-hour window and stop reason. Add the three calls to the orchestrator steps in docs/matching-swarm.md. Land between swarm runs (orchestrator steps change).",
-    "done_when": "A swarm run started and finished with the tool has a runs row whose summary matches its docs/matching-swarm.md Runs entry; tests pass.",
-    "note": "2026-11-23: tools/match_swarm.py exists with claim/brief/prior/tokens (9ab4d4dd, test_match_swarm.py, ownership row entry); start/result/finish and the runs row remain. Add them as subcommands of that tool."
-   },
-   {
     "id": "R232",
     "order": 179,
     "phase": "P9",
@@ -325,22 +307,6 @@
     "title": "Swarm panel: live worker lanes, run progress and tucmp scores",
     "description": "During a swarm the Overview Now panel shows one card per claimed target (about 20 for 6 workers), and the 5 queued claims per worker look idle or stale (match_runs.workers treats every claimed target as a worker). Add a Swarm panel (Overview while active, history on Runs): group claims by owner prefix swarm-<run>-w<N> into worker lanes (current target = running/latest heartbeat, queued = claimed, done = submitted/blocked with best tucmp diff and attempts), a run progress bar and staged/integrated counts from the R231 runs row, and tucmp sparklines from R232 attempts (fall back to run diffs, labelled). Queued swarm claims must not count as stale workers. Implement in the Python adapter and the native app with parity tests. Also (from R168): the target grid shows targets.owner only while the row is claimed, running or integrating, so a submitted or integrated row does not show its old queue owner (432 rows carried daemon-haiku-vol2 on 2026-11-04); rows built in tools/dashboard-tauri/core/src/pipeline.rs and tools/match_dashboard_cvs2.py.",
     "done_when": "During a live swarm run both the Python server and the native app show one lane per worker with current/queued/done targets and run progress; cargo and Python dashboard tests pass. Submitted or integrated grid rows no longer show an old queue owner (Rust and Python rows match)."
-   },
-   {
-    "id": "R236",
-    "order": 181,
-    "phase": "P2",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching tools",
-    "read": [
-     "tools/test_match_bundle.py",
-     "tools/match_bundle.py"
-    ],
-    "title": "test_match_bundle EvidenceTests fail on the matching lessons budget",
-    "description": "On 2026-11-23 (clean tree at cf03f46f) python3 tools/test_match_bundle.py has 4 errors in EvidenceTests (test_daemon_records_selected_context_and_provenance, test_large_scored_reply_is_retained_without_partial_redispatch x2, test_retry_reserves_space_for_complete_feedback): ValueError \"matching lessons exceed the 1000-byte prompt budget; curate before dispatch\". The tests read the live lessons file, which has outgrown the budget. Isolate the tests from the live lessons (fixture) and decide whether the live lessons need curating.",
-    "done_when": "python3 tools/test_match_bundle.py passes on a clean tree; the lessons budget check still has a test."
    }
   ],
   "completed_ids": [
@@ -477,6 +443,8 @@
    "R229",
    "R23",
    "R230",
+   "R231",
+   "R236",
    "R24",
    "R25",
    "R26",
