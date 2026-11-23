@@ -107,6 +107,7 @@ integrator gating sets of matches.
 | 2026-11-23 R230 run 1 | 31 R226 near misses (tucmp 2–8) + 6 from 56–64 | 6 × swarm-matcher | 37 | ≈130 | 7 integrated (+2 TU prep commits) | 9.63M / 0.39M, 0.14M | 3 → 11% | 1,032 → 1,025 |
 | 2026-11-23 R230 run 2 | 36 from diff 68–98 (TU/family-grouped) | 6 × swarm-matcher | 36 | ≈200 | 12 integrated (+1 tucmp MATCH rejected as a volatile hack) | 15.5M / 0.56M, 0.20M | 11 → 20% | 1,025 → 1,013 |
 | 2026-11-23 R230 run 3 | 36 from diff 102–131 (TU/family-grouped) | 6 × swarm-matcher | 36 | ≈190 | 11 integrated (+2 TU prep commits) | 19.7M / 0.63M, 0.24M | 20 → 31% | 1,013 → 1,002 |
+| 2026-11-23 R230 run 4 | 36 from diff 131–145 + sort_win (run 3 near miss) | 6 × swarm-matcher | 37 | ≈190 | 16 integrated (+2 TU prep commits; 2 needed a duplicate typedef dropped) | 13.4M / 0.54M, 0.17M | 31 → 38% | 1,002 → 986 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
