@@ -154,7 +154,47 @@ void st05_06_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_07_move);
+void st05_07_move(PLW *wk);
+void st05_07_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    PLW *owner = wk->owner;
+    switch (step) {
+    case 0:
+        wk->unk_004 = step + 1;
+        wk->unk_002 = 1;
+        M2C_FIELD(wk, s32 *, 0x70) = 0x3ECCCCCD;
+        M2C_FIELD(wk, s32 *, 0x74) = 0x3F0CCCCD;
+        M2C_FIELD(wk, s32 *, 0x78) = 0x3F400000;
+    case 1:
+        if (owner->unk_004 >= 3) {
+            wk->unk_004 += 1;
+            wk->timer = 0x32;
+            M2C_FIELD(wk, f32 *, 0x54) = (M2C_FIELD(wk, f32 *, 0x54) - wk->unk_030) / wk->timer;
+            M2C_FIELD(wk, f32 *, 0x58) = (M2C_FIELD(wk, f32 *, 0x58) - wk->unk_034) / wk->timer;
+            M2C_FIELD(wk, f32 *, 0x5C) = (M2C_FIELD(wk, f32 *, 0x5C) - wk->unk_038) / wk->timer;
+        }
+        break;
+    case 2:
+        if (color_sub(owner->unk_038, M2C_FIELD(wk, f32 *, 0x50), wk, 0x50)) {
+            wk->unk_004 += 1;
+        } else if (wk->timer != 0) {
+            wk->timer -= 1;
+            wk->unk_030 = wk->unk_030 + M2C_FIELD(wk, f32 *, 0x54);
+            wk->unk_034 = wk->unk_034 + M2C_FIELD(wk, f32 *, 0x58);
+            wk->unk_038 = wk->unk_038 + M2C_FIELD(wk, f32 *, 0x5C);
+        }
+        break;
+    case 3:
+        if ((u8)wk->unk_021 != 0) {
+            wk->unk_004 = step + 1;
+            wk->unk_002 = 0;
+        }
+        break;
+    case 4:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_08_move);
 
