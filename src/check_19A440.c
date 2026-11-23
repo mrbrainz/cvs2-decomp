@@ -179,7 +179,36 @@ s32 nfCheck(s16 arg0, s32 arg1, s32 arg2) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSearch);
+s32 nfSearch(void);
+s32 nfSearch(void) {
+    #pragma divbyzerocheck on
+    s32 i;
+    s32 idx;
+    s32 off;
+    s32 sel;
+    u8 f;
+    u8 *b = (u8 *)np;
+
+    for (i = 0; i < *(s32 *)(b + 0x14C8); i++) {
+        sel = *(s32 *)(b + 0x14B0);
+        off = *(s32 *)(b + sel * 4 + 0x14A8);
+        idx = (off + i) % (s32)*(u32 *)(b + 0x14C8);
+        if (*(s16 *)(b + sel * 0x280 + idx * 2 + 0x800) == 0) {
+            goto found;
+        }
+        f = *(u8 *)(b + sel * 0x140 + idx + 0xD00);
+        if (f & 1) {
+            continue;
+        }
+        if (f & 4) {
+found:
+            sel = *(s32 *)(np + 0x14B0) * 4; *(s32 *)(sel + np + 0x14A8) += 1;
+            sel = *(s32 *)(np + 0x14B0) * 4; ((s32 *)(sel + np))[0x14A8 / 4] %= *(s32 *)(np + 0x14C8);
+            return idx;
+        }
+    }
+    return -1;
+}
 
 s32 check_code(s32 arg0);
 s32 check_code(s32 arg0) {
