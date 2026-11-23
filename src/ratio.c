@@ -9,6 +9,10 @@ extern struct {
     u8 pad[4];
     u8 state[6];
     u16 timer;
+    u16 cnt;  /* names UNVERIFIED; offsets from ratio_ratio_adjust */
+    u8 pad2[8];
+    s8 sel[3];
+    u8 hold[3];
 } SelectWork;
 extern void (*ratio_sel_sub_jp__69[])();
 static void ratio_sel_sub(void *arg0);
