@@ -4,6 +4,9 @@
   golden.py fixture DIR   build a small synthetic checkout in DIR (matching.db, src, config, ELF,
                           hand matches, git history) and print every read-route payload as JSON
   golden.py live ROOT     print the same routes for a real checkout
+  golden.py live-routes ROOT          list the live routes and the frozen instant: {"now", "routes": [...]}
+  golden.py live-route ROOT NOW ROUTE  one live route at instant NOW (the parity test interleaves Python and
+                          Rust per route, so a checkout other sessions keep changing holds still per comparison)
   golden.py contract      print validator cases (valid and mutated documents) as JSON
 
 The clock is frozen (modules' datetime/time are patched) and printed as "now" so the Rust side
@@ -321,6 +324,14 @@ if __name__ == '__main__':
         print(json.dumps(run(root, FIXTURE_NOW)))
     elif mode == 'live':
         print(json.dumps(run(Path(sys.argv[2]).resolve(), datetime.now(timezone.utc))))
+    elif mode == 'live-routes':
+        now = datetime.now(timezone.utc)
+        adapter = freeze(now).Cvs2Adapter(Path(sys.argv[2]).resolve())
+        print(json.dumps(dict(now=now.isoformat(), routes=routes_for(adapter))))
+    elif mode == 'live-route':
+        now = datetime.fromisoformat(sys.argv[3])
+        adapter = freeze(now).Cvs2Adapter(Path(sys.argv[2]).resolve())
+        print(json.dumps(dict(now=now.isoformat(), routes=evaluate(adapter, [sys.argv[4]]))))
     elif mode == 'contract':
         print(json.dumps(contract_cases()))
     else:
