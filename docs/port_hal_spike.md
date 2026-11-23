@@ -342,6 +342,32 @@ negligibly to the title mismatch. Native depth handling outside the positive
 title range, and the remaining draw-stream and 1–8-level pixel differences,
 remain unverified.
 
+### GS replay bilinear sampling (2026-11-23)
+
+The SDL3 Metal replay previously used hardware linear sampling for captured
+GS draws, while the GS raster reference reads four decoded texels and rounds
+each interpolated channel to an integer. The HAL replay now uses four point
+samples and that channel rounding for `PortHalState.rules=1` linear draws.
+The native title front end (`rules=0`) retains hardware linear sampling.
+
+For the same valid flip-760 base-0 capture and GS POST, HAL replay RGB-different
+pixels fell **120,191 → 119,100/143,360**; the five pixels above eight RGB
+levels remain. Comparing the two HAL images against the POST, 7,824 pixels
+changed: 4,075 moved closer by maximum-channel delta and 154 moved farther.
+The sum of maximum-channel deltas fell 298,414 → 294,491. A ten-replay Metal
+sample measured best frame time 0.609 → 0.640 ms and average 1.060 → 1.146 ms;
+this is a small local sample, not a cross-device performance claim.
+
+`make -C port test`, `gputest` (four byte-identical CPU/HAL sprite frames),
+and two independent 60-flip CPU/HAL `titlegputest` runs passed. All 60 raw
+frames of each mode match across runs. Native frame 57 remains byte-identical
+to the previous capture: CPU SHA-256 `3cfe302bc87d99919a3ec7b464ea3f5c7f718e1b997f64c4ec68e4374215fbf9`,
+HAL `940a25a4522882c32f454e00810b4c752eb74d3c57d231f72ecee7d33483747c`.
+Aligned displayed-reference RGB-different counts remain CPU 267,101, HAL
+269,013 and CPU/HAL 164,764. The remaining 119,100 replay differences are
+mostly 1–8 levels and are not yet assigned to a specific pixel rule. The
+capture, PNGs and fixture outputs are ignored under `try/scratch/p83/`.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
