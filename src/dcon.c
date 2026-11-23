@@ -173,7 +173,62 @@ void network_modem_realize(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", network_select_menu);
+extern void (*net_jmp_tbl__112[])();
+extern s8 NET_FLAG;
+extern u8 dcon_free_w[];
+extern u8 Net_mode_state;
+extern u8 USER_COMMENT[];
+extern u8 SEARCH_ID[8];
+void network_select_menu(void);
+void network_select_menu(void) {
+    u8 st;
+    u8 r;
+
+    st = dcon_tk_w.f2_s8;
+    switch (st) {
+    case 0:
+        dcon_tk_w.f2_s8 = st + 1;
+        dcon_tk_w.f3_s8 = 0;
+        dcon_tk_w.f4_s8 = 0;
+        NET_FLAG = 0;
+        Dcon_Work_Init();
+        memset((s32) dcon_free_w, 0, 0x20);
+        memset((s32) SEARCH_ID, 0, 8);
+        memset((s32) USER_COMMENT, 0, 0x80);
+        break;
+    case 1:
+        r = netSetMenu_NetworkMode(dcon_free_w);
+        switch (r) {
+        case 0:
+            Net_mode_state = 1;
+            dcon_tk_w.f2_s8 = (dcon_tk_w.a[2] & 0xFF) + 1;
+            dcon_tk_w.f3_s8 = r;
+            break;
+        case 1:
+            Net_mode_state = 0;
+            dcon_tk_w.f2_s8 = (dcon_tk_w.a[2] & 0xFF) + 1;
+            dcon_tk_w.f3_s8 = r;
+            break;
+        case 3:
+            Net_mode_state = 2;
+            dcon_tk_w.f2_s8 = (dcon_tk_w.a[2] & 0xFF) + 1;
+            dcon_tk_w.f3_s8 = r;
+            break;
+        case 2:
+        case 4:
+            dcon_tk_w.f2_s8 = (dcon_tk_w.a[2] & 0xFF) + 1;
+            dcon_tk_w.f3_s8 = r;
+            break;
+        case 5:
+            dcon_exit();
+            break;
+        }
+        break;
+    case 2:
+        net_jmp_tbl__112[dcon_tk_w.a[3] & 0xFF]();
+        break;
+    }
+}
 
 s32 netEnter_UserInfomarion(u8 *);
 extern u8 network_work[];
