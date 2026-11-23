@@ -43,9 +43,9 @@ test('upsert edits an existing ticket and returns the new hash', () => {
 test('upsert creates a ticket with defaults after the highest order', () => {
   const root = fixture();
   const before = load(root);
-  const r = save(root, {op: 'upsert', item: {id: 'P99', title: 'New card', phase: before.phases[0].id}});
+  const r = save(root, {op: 'upsert', item: {id: 'P9999', title: 'New card', phase: before.phases[0].id}});
   assert.equal(r.status, 0, r.stderr);
-  const data = load(root), item = data.activities.find(i => i.id === 'P99');
+  const data = load(root), item = data.activities.find(i => i.id === 'P9999');
   assert.equal(item.status, data.columns[0]);
   assert.equal(JSON.stringify(item.depends), '[]');
   // New tickets go after every order value used so far, archived tickets included (orders are never reused).
@@ -85,7 +85,7 @@ test('invalid edits are rejected without writing', () => {
     {op: 'upsert', item: {id: 'P04', status: 'Nonsense'}},
     {op: 'upsert', item: {id: 'P04', phase: 'Q99'}},
     {op: 'upsert', item: {id: 'TD-001', title: 'Duplicate of a tech-debt ID'}},
-    {op: 'upsert', item: {id: 'P98'}},
+    {op: 'upsert', item: {id: 'P9998'}},
     {op: 'reorder', ids: ['P04', 'NOPE']},
     {op: 'reorder', ids: [other, other]},
     {op: 'explode'},
@@ -112,8 +112,8 @@ test('schema: unknown fields are rejected and new tickets get every required fie
   const root = fixture();
   assert.equal(save(root, {op: 'upsert', item: {id: 'P04', severity: 'Warning'}}).status, 2);
   assert.equal(save(root, {op: 'upsert', item: {id: 'P04', read: 'not a list'}}).status, 2);
-  assert.equal(save(root, {op: 'upsert', item: {id: 'P97', title: 'Fresh'}}).status, 0);
-  const item = load(root).activities.find(i => i.id === 'P97');
+  assert.equal(save(root, {op: 'upsert', item: {id: 'P9997', title: 'Fresh'}}).status, 0);
+  const item = load(root).activities.find(i => i.id === 'P9997');
   assert.deepEqual(Object.keys(item), ['id', 'order', 'phase', 'size', 'status', 'depends', 'row', 'read', 'title', 'description', 'done_when']);
 });
 
