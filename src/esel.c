@@ -22,11 +22,46 @@ INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromBMP_2);
 
 INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromPIC_2);
 
-INCLUDE_ASM("asm/nonmatchings/esel", EasySelectMainMove);
+static void esel_sub_main();
+M2C_UNK load_player_face(M2C_UNK);
+extern s8 esel_mode_tbl[];
+s32 EasySelectMainMove(void);
+s32 EasySelectMainMove(void) {
+    s8 temp_v0;
+
+    temp_v0 = Sys->unk_000[3];
+    switch (temp_v0) {
+    case 0:
+        Sys->unk_000[3] += 1;
+        Sys->unk_03B[0x1A] = 0;
+        SelectWork.v_u8[3] = 0;
+        SelectWork.v_u8[2] = 0;
+        SelectWork.v_u8[1] = 0;
+        SelectWork.v_u8[0] = 0;
+        SelectWork.v_u8[5] = 0;
+        SelectWork.v_u8[4] = 0;
+        *(s32 *)((u8 *)Sys + 0x168) = *(u16 *)((u8 *)Sys + 0x168);
+        SelectWork.v_u8[0x1F] = esel_mode_tbl[Sys->unk_03B[0xB]];
+        return 0;
+    case 1:
+        esel_sub_main();
+        return 0;
+    default:
+        if (Sys->unk_000[2] == 1) {
+            Sys->unk_000[2] = 2;
+        }
+        Sys->unk_000[3] = 0;
+        if (SelectWork.v_u8[0x1F] != 4) {
+            if (Sys->unk_03B[0x1E] == 0) {
+                load_player_face(3);
+            }
+        }
+        return 1;
+    }
+}
 
 
 extern void (*easy_sel_main_jmp__66[])();
-static void esel_sub_main();
 static void esel_sub_main(void) {
     easy_sel_main_jmp__66[SelectWork.v_u8[0]]();
 }
