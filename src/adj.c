@@ -18,7 +18,46 @@ static void adj_mode_move(void *arg0) {
     adj_mode_move_jp__118[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/adj", adj_model_000);
+struct v4 { f32 a, b, c, d; };
+s32 op_dead_check();
+extern f32 adj_model_000_pos[];
+extern f32 op_argb_tbl[];
+void adj_model_000(void *arg0);
+void adj_model_000(void *arg0) {
+    u8 *w = (u8 *)arg0;
+    s8 st = *(s8 *)(w + 4);
+    struct v4 *src;
+    switch (st) {
+    case 0:
+        *(s8 *)(w + 4) = st + 1;
+        *(s8 *)(w + 2) = 1;
+        src = (struct v4 *)(op_argb_tbl + 4);
+        *(s32 *)(w + 0x28) |= 0x400;
+        *(struct v4 *)(w + 0x60) = *src;
+        *(f32 *)(w + 0x34) = adj_model_000_pos[*(s16 *)((u8 *)Sys + 0xC)];
+        *(s32 *)(w + 0x38) = 0xC46A8000;
+        *(s8 *)(w + 0x20) = *(s8 *)((u8 *)Sys + 0xC);
+    case 1:
+        if (op_dead_check(w) == 0 && *(s8 *)(w + 0x20) != *(s16 *)((u8 *)Sys + 0xC)) {
+            *(s8 *)(w + 4) = *(s8 *)(w + 4) + 1;
+            *(s16 *)(w + 0x1C) = 6;
+            *(s8 *)(w + 0x20) = *(s8 *)((u8 *)Sys + 0xC);
+        }
+        break;
+    case 2:
+        if (op_dead_check(w) == 0) {
+            *(s16 *)(w + 0x1C) = *(s16 *)(w + 0x1C) - 1;
+            if (*(s16 *)(w + 0x1C) <= 0) {
+                *(s8 *)(w + 4) = 1;
+                *(f32 *)(w + 0x34) = adj_model_000_pos[*(s16 *)((u8 *)Sys + 0xC)];
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_001);
 

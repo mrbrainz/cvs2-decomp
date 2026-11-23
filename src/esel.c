@@ -187,7 +187,46 @@ void esel_main(void) {
     GameTransSet((s32 *) draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_exit);
+extern s8 CS_Train_Work[];
+void esel_exit(void);
+void esel_exit(void) {
+    s8 v;
+    s16 i;
+    s16 j;
+    u8 *p;
+
+    CS_Train_Work[0x1B] = 0;
+    SelectWork.v_u8[0] += 1;
+    p = (u8 *)player_work;
+    for (i = 0; i < 2; i++, p += 0x5D0) {
+        if (SelectWork.v_u8[0x1C] & *(s8 *)(p + 0x4D8)) {
+            v = *(s8 *)(p + 0x51C);
+            *(s8 *)(p + 1) = v;
+            *(s8 *)(p + 0x54A) = v;
+            v = *(s8 *)(p + 0x520);
+            *(s8 *)(p + 0x25) = v;
+            *(s8 *)(p + 0x564) = v;
+            if (*(s8 *)((u8 *)Sys + 0x12B) == 1 && *(s8 *)((u8 *)Sys + 0x12A) > 1) {
+                for (j = 1; j < *(s8 *)((u8 *)Sys + 0x12A); j++) {
+                    *(s8 *)(p + 0x51C + j) = *(s8 *)(p + 0x51C);
+                    *(s8 *)(p + 0x528 + j) = *(s8 *)(p + 0x528);
+                    *(s8 *)(p + 0x520 + j) = *(s8 *)(p + 0x520);
+                }
+                *(s8 *)(p + 0x51C + j) = -1;
+                *(s8 *)(p + 0x524 + j) = -1;
+            }
+        }
+    }
+    trading_data_set();
+    *(s16 *)((u8 *)Sys + 0x10) = 0x28;
+    if (SelectWork.v_u8[0x1F] == 4) {
+        screen_fade_set(-1, *(s16 *)((u8 *)Sys + 0x10), 1);
+    } else {
+        screen_fade_set(-1, *(s16 *)((u8 *)Sys + 0x10), 6);
+    }
+    Work_move(5);
+    GameTransSet((s32 *)draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_ewait);
 

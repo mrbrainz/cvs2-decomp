@@ -311,7 +311,50 @@ s32 char_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", shell_char_move);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", ef_char_move);
+void wk_chr_tbl_sd(PLW *, u16);
+s32 ef_char_move(PLW *w);
+s32 ef_char_move(PLW *w) {
+    u8 *f;
+    u16 snd;
+    s8 t;
+
+    f = (u8 *) w->frame;
+    if ((*(s8 *) (f + 1) & 0x40) != 0x40) {
+        t = w->frm_time - 1;
+        w->frm_time = t;
+        if (t == 0) {
+            f += 8;
+            if (*(s8 *) &w->frm_flags & 0x80) {
+                f = w->cd->anim + *(s32 *) f;
+                w->frm_02 = *(s8 *) (f + 2);
+                w->frm_03 = *(s8 *) (f + 3);
+                w->frm_time = *(s8 *) (f + 0);
+                w->frm_flags = *(s8 *) (f + 1);
+                w->frm_sprite = *(s16 *) (f + 4);
+            } else if ((*(s8 *) (f + 1) & 0x40) == 0x40) {
+                w->frm_02 = *(s8 *) (f + 2);
+                w->frm_03 = *(s8 *) (f + 3);
+                w->frm_time = *(s8 *) (f + 0);
+                *(s8 *) &w->frm_flags = -1;
+                w->frm_sprite = *(s16 *) (f + 4);
+            } else {
+                w->frm_02 = *(s8 *) (f + 2);
+                w->frm_03 = *(s8 *) (f + 3);
+                w->frm_time = *(s8 *) (f + 0);
+                w->frm_flags = *(s8 *) (f + 1);
+                w->frm_sprite = *(s16 *) (f + 4);
+            }
+            w->frame = (PL_FRAME *) f;
+            snd = *(u16 *) ((u8 *) w->frame + 6);
+            if ((s16) snd != -1) {
+                wk_chr_tbl_sd(w, snd);
+            }
+        }
+    } else {
+        *(s8 *) &w->frm_flags = -1;
+    }
+    return *(s8 *) &w->frm_flags & 0x80;
+}
 
 s32 hs_char_move();
 s32 hs_char_move(PLW *arg0) {
@@ -348,7 +391,6 @@ void pl_char_set(PLW *wk, s32 a1, s32 a2) {
     char_set3((PL_FRAME *) wk, (CHAR_DATA *) wk->frame);
 }
 
-void wk_chr_tbl_sd(PLW *, u16);
 void shell_char_set(PLW *arg0, s32 *arg1, s32 arg2);
 void shell_char_set(PLW *arg0, s32 *arg1, s32 arg2) {
     u16 sound;

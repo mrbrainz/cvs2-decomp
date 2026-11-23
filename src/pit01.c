@@ -145,7 +145,76 @@ static void pit01_mv02_00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_c0);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_c1);
+extern f32 gauge_bar_pos__272[];
+extern u16 gauge_tbl__273[4];
+void pit01_mv02_c1(void *arg0);
+void pit01_mv02_c1(void *arg0) {
+    f32 temp_f0;
+    s16 temp_v1_2;
+    s32 var_t1;
+    s32 temp_a3;
+    void *temp_v1;
+    struct { s8 p[4]; s8 v; } *f4 = arg0;
+    struct { s8 p[0x20]; s8 v; } *f20 = arg0;
+    struct { s8 p[0x21]; u8 v; } *f21 = arg0;
+    struct { s8 p[0x48]; f32 v; } *f48 = arg0;
+    struct { s8 p[0x30]; f32 v; } *f30 = arg0;
+    struct { s8 p[0x1C]; s16 v; } *f1c = arg0;
+    struct { s8 p[5]; s8 v; } *f5 = arg0;
+    struct { s8 p[0x1E2]; s16 v; } *f1e2;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x14);
+    f1e2 = temp_v1;
+    if (f4->v == 0) {
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+        f4->v = 1;
+        f5->v = 0;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x4000);
+    }
+    if (f21->v != 0) {
+        var_t1 = f20->v + 0x56;
+    } else {
+        var_t1 = f20->v + 0x4C;
+    }
+    temp_f0 = (f32) (f1e2->v - gauge_tbl__273[f20->v]) / 56.0f;
+    f48->v = temp_f0;
+    if (!(temp_f0 < 1.0f)) {
+        f48->v = 1.0f;
+    } else if (temp_f0 < 0.0f) {
+        f48->v = 0.0f;
+    }
+    M2C_FIELD(arg0, s16 *, 0x88) = var_t1;
+    M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+    f30->v = gauge_bar_pos__272[f20->v];
+    if (f21->v != 0) {
+        f30->v = -f30->v;
+    }
+    temp_a3 = f5->v;
+    switch (temp_a3) {
+    case 0:
+        if ((f1e2->v - (gauge_tbl__273[f20->v] + 0x38)) >= 0) {
+            f5->v = (s8) (temp_a3 + 1);
+            f1c->v = 0;
+            M2C_FIELD(arg0, f32 *, 0x100) = 0.0f;
+            M2C_FIELD(arg0, s32 *, 0x104) = 0;
+            break;
+        }
+        break;
+    case 1:
+        if ((f1e2->v - (gauge_tbl__273[f20->v] + 0x38)) < 0) {
+            f5->v = 0;
+            M2C_FIELD(arg0, f32 *, 0x100) = 0.0f;
+            return;
+        }
+        M2C_FIELD(arg0, f32 *, 0x100) = (f32) (0.025f * (f32) f1c->v);
+        temp_v1_2 = f1c->v + 1;
+        f1c->v = temp_v1_2;
+        if ((s16) temp_v1_2 >= 0x28) {
+            f1c->v = 0;
+        }
+        break;
+    }
+}
 
 void pit01_mv02_a0(void *arg0);
 void pit01_mv02_a0(void *arg0) {
