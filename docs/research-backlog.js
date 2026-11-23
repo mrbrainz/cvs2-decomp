@@ -119,7 +119,7 @@
     "done_when": "Every cs_151DB0 function on P66's title -> first menu -> one selection path is matched (byte-identical ninja, game INCLUDE_ASM down), or the remaining blockers are listed with diffs on this ticket."
    },
    {
-    "id": "R132",
+    "id": "D15",
     "order": 118,
     "phase": "T1",
     "size": "S",
@@ -133,10 +133,10 @@
     "title": "Parked hand-fix near misses: pls2f/type05_pos_set and pl_1B4C80/rs_sel_main",
     "description": "type05_pos_set: 6 diff lines; the target computes hit+idx, stores dir, then adds frame*8. rs_sel_main: all but the final u16 SelectWork+0xA increment matches; the target recomputes lui at per access while MWCC keeps the base in a1 (struct cast gets lhu right). Revisit only when a new pattern turns up (e.g. from R131) or a permuter run covers them.",
     "done_when": "Both matched byte-identical, or closed Won't fix with the blocking MWCC behaviour documented.",
-    "note": "2026-11-03: parked after repeated hand attempts. 2026-11-03 later: rs_sel_main MATCHED (block-scope `extern SelW SelectWork;` struct view inside the function makes MWCC emit lui at per access; the file-scope u8[] decl stays). Only pls2f/type05_pos_set remains. Try the same trick (block-scope struct extern) on other near-misses with lui-at-per-access diffs. 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R132 (older notes, HISTORY and STATUS use R132). 2026-11-03: parked after repeated hand attempts. 2026-11-03 later: rs_sel_main MATCHED (block-scope `extern SelW SelectWork;` struct view inside the function makes MWCC emit lui at per access; the file-scope u8[] decl stays). Only pls2f/type05_pos_set remains. Try the same trick (block-scope struct extern) on other near-misses with lui-at-per-access diffs. 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "R199",
+    "id": "D16",
     "order": 146,
     "phase": "T1",
     "size": "L",
@@ -152,10 +152,10 @@
     "title": "Per-TU type pass on type-width hotspots (esel 33, exbs 14, sel_1BE5D0 12, bat/dm/pl_2960A0 11)",
     "description": "2026-11-20 diff-cause report: type-width (load/store width or extension changes: s8/u8/s16/u16 fields, casts) is the primary cause for 212 targets and a tag on 481; memory-access tags 447. It is the main cause in the 21-60 band (111 of 265 classified) and on 60 of the 187 model-eligible targets. Typing a TU's struct fields once lifts every function in that TU without model tokens.",
     "done_when": "For each hotspot TU in order, field types with evidence (address + xref) land in headers/PLW.txt, drafts are re-scored with diff_causes.py, and the TU's type-width count and best diffs drop (numbers in the note); byte-identical ninja after each TU.",
-    "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R199 (older notes, HISTORY and STATUS use R199). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "R204",
+    "id": "D17",
     "order": 151,
     "phase": "T1",
     "size": "M",
@@ -171,10 +171,10 @@
     "title": "Hand-fix the 29 game drafts no rule or TU-context redraft makes compile (18 in tu-compile band)",
     "description": "2026-11-21 after R203: status manual in try/reports/tu_repair/results.json. 8 get no m2c candidate even with TU context (cs_2DACE0/CS_PauseDraw03_sub, dm20_1701B0/dm20_cam_move, dm20_170F70/dm20_01_cam_move, dm21/dm21_cam_move, ef_2C2D60/ef_pguard_sp_set, search/search_move_70, st09/st09_03_move, tk_329BE0/net_time_str): find what in that TU's context m2c rejects (m2c on try/reports/tu_repair/redraft/w*/ctx.h). The other 21 have candidates but every one fails: TU callers whose argument types disagree with narrow/float parameters (memory_card00_sub, netInit_Cursor), function-pointer arguments (SysTransSet), TU variables the draft uses under another name or type (cam_w, msg_no, ReplayWork, SelectWork), s64/float conversions (cptrans_player, cptrans_sub, nwDispStr_Html).",
     "done_when": "Each target compiles in TU context (src callers changed only through a normal integration commit), stored via match_db; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate.",
-    "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R204 (older notes, HISTORY and STATUS use R204). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "R210",
+    "id": "D18",
     "order": 157,
     "phase": "T1",
     "size": "M",
@@ -190,10 +190,10 @@
     "title": "Hand-draft the last 17 game targets with no draft (mechanical rules exhausted)",
     "description": "2026-11-21 after R209: AR_set_effect_model, oder_sel_sub, CS_PauseDraw00/07/08, Set_rank_name, dm20_01_work_move_00_01, dm22_cam_move, draw_work_model_sub, esel_stg, esel_work_mov0f_00, esel_work_mov17, disp_input, sel_item01, plmemCompact, entry_move_00340410, TrainingControll. m2c drafts most of them but no candidate compiles in TU context: double dereference of non-pointer PLW fields (esel_work_mov17, entry_move_00340410), (s64) shift temps (oder_sel_sub, Set_rank_name), CS_PauseDraw sprintf varargs and SysTransSet(fn) function-pointer arguments, dm22_cam_move splice errors in other TU functions, draw_work_model_sub a TU-local V4 type used as a statement. esel_stg and TrainingControll get no m2c candidate.",
     "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate.",
-    "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R210 (older notes, HISTORY and STATUS use R210). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "R227",
+    "id": "D19",
     "order": 174,
     "phase": "T1",
     "size": "M",
@@ -208,10 +208,10 @@
     "title": "Register-shift cluster: target temps one or two registers higher (a2/a3/t0 where MWCC gives a0/a1/a2)",
     "description": "About 25 near misses from R220 and R226 end on the same difference: every argument/temp register in the target is one or two slots higher than in our build, with otherwise identical code. Examples: pls26/type0A_int, pls27/type04_int_0028A150, pls07/pls07_mov, bat/bat_200_init and bat_300_init (diff 16), bat_500/c00/d00_init, pshl13/pshl13_01_int (diff 6), pshl25/pshl25_07_int, pshl17/pshl17_00_int, pshl1c/pshl1c_01_int, pet1e/mv05_00, pet1e/mv02_01, move_2788C0/move_0001, plus the R220 pshl26/pshl0e/pshl0d set. Source rewrites, declaration order and extra unused parameters did not move it. One counter-example: op_1A4C40/op_model_002 matched only after adding a real trailing s32 parameter passed on to Push_work(arg0, arg1), and dm02/dm02_move_004 after passing the switch temp as a second argument to a K&R callee. Investigate whether the cluster is live incoming arguments (a0/a1 kept live because the function really takes more parameters or its callee does), check the callers' a1/a2 setup in asm for two of these targets, and try the trailing-parameter shape.",
     "done_when": "Cause recorded with addresses for at least two targets; any MATCH integrated with byte-identical ninja; if unsolved, the targets get a parked reason pointing here.",
-    "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R227 (older notes, HISTORY and STATUS use R227). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "R228",
+    "id": "D20",
     "order": 175,
     "phase": "T1",
     "size": "S",
@@ -226,10 +226,10 @@
     "title": "Integration-blocked tucmp MATCHes from R226: tk_32FD80 cursor drafts and cs_13B5A0/plGetColor",
     "description": "tk_32FD80/tk_cursor_mv_00 and tk_cursor_mv_01 are tucmp MATCH but ninja rejects them: splicing either changes the float-immediate load order (lui/mtc1 f12 after f13/f14) in tk_string_mv_01, the R225 effect (probe: try/scratch/swarm_r226_5/probe/probe.py; drafts try/scratch/swarm_r226_5/w2/tk_32FD80_tk_cursor_mv_00/a2.c and _01/a1.c). tk_string_mv_00 (diff 4) shows the same f13-before-f12 order, so matching it may share the cause. cs_13B5A0/plGetColor (draft try/scratch/swarm_r226_10/w4/cs_13B5A0_plGetColor/a1.c) needs the caller cast `(void *)arg1` that does not compile with the current prototype until the draft lands; integrate both in one commit.",
     "done_when": "Each target integrated with byte-identical ninja, or parked with the cause recorded.",
-    "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R228 (older notes, HISTORY and STATUS use R228). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "R234",
+    "id": "D21",
     "order": 181,
     "phase": "T1",
     "size": "M",
@@ -245,10 +245,10 @@
     "title": "Near misses left by R230 at tucmp 1-16",
     "description": "R230 left these after two visits each (best drafts and preps in try/scratch/swarm_r230_N/results.txt): serifu/SerifuDraw 1 (one extra nop before the epilogue lq after the loop), pl_266FC0/pl_type_set 4 (target keeps an lh/sh self-copy of unk_148 in switch 4 case 1 else; only a volatile self-assignment matched, rejected as a fake match), efct_28CEF0/type03_int_0028D990 4 (lw a2 vs a0), pls2c/type01_int_0028E790 4, set04/set04_type04 4 (with the motion_float_liner s32 prep), st05/st05_0E_move 14, esel/esel_color_set 14, ratio/ratio_sub_sel 16 (SelectWork prep landed), cs_151DB0/cs_main_menu03 17 (needs a mode_enable_sub() prep), fog/fog_enable_set 16, auto/auto_load03 16, plus the R226 leftovers still at diff 2 (pet1e/basho_ck, st05/st05_0B_move, dm23/dm23_move, load_140750/load_tex_dm20, key/dakuten_ck). Try a closer (Opus swarm-matcher) or the permuter from those drafts; skip any whose only fix is dead code or volatile.",
     "done_when": "Each listed target is integrated byte-identical or has a recorded cause in its results line.",
-    "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R234 (older notes, HISTORY and STATUS use R234). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "R235",
+    "id": "D22",
     "order": 182,
     "phase": "T1",
     "size": "L",
@@ -262,9 +262,9 @@
      ".claude/agents/swarm-matcher.md"
     ],
     "title": "Next swarm run: the >150 band",
-    "description": "After R230 (978 game INCLUDE_ASM) the model band 21-150 holds only dm/jd_ok_ck (too large for the 12000-char bundle cap) and the skip-listed clusters (R227 register shift, vms/bat, R220, R228). matching.py bands lists about 268 targets above diff 150 that are not sent to models by default. Run the R230 procedure on them nearest diff first, with fewer targets per worker (3-4, larger functions), and raise the bundle cap for large targets. R230 orchestrator rules apply: lessons at the top of each brief, relay only to running workers, hold prep until all workers finish, drop duplicate typedefs a sibling landed.",
+    "description": "After R230 (978 game INCLUDE_ASM) the model band 21-150 holds only dm/jd_ok_ck (too large for the 12000-char bundle cap) and the skip-listed clusters (D19 register shift, vms/bat, R220, D20). matching.py bands lists about 268 targets above diff 150 that are not sent to models by default. Run the R230 procedure on them nearest diff first, with fewer targets per worker (3-4, larger functions), and raise the bundle cap for large targets. R230 orchestrator rules apply: lessons at the top of each brief, relay only to running workers, hold prep until all workers finish, drop duplicate typedefs a sibling landed.",
     "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason.",
-    "note": "2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
+    "note": "2026-11-23: renumbered from R235 (older notes, HISTORY and STATUS use R235). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
     "id": "D13",
