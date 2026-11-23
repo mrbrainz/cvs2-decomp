@@ -504,7 +504,44 @@ void pl0a_jatck01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_jatck_set);
+void pl0a_jatck_set(PLW *wk);
+void pl0a_jatck_set(PLW *wk) {
+    wk->step = 3;
+    if (wk->unk_022 == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
+            switch (wk->unk_142) {
+            case 0: pl_atck_nml(wk, 0x12); break;
+            case 1: pl_atck_nml(wk, 0x13); break;
+            case 2: pl_atck_nml(wk, 0x14); break;
+            }
+        } else {
+            switch (wk->unk_142) {
+            case 0: pl_atck_nml(wk, 0x15); break;
+            case 1: pl_atck_nml(wk, 0x16); break;
+            case 2: pl_atck_nml(wk, 0x17); break;
+            }
+        }
+    } else if ((u8) wk->unk_1F9 == 0) {
+        switch (wk->unk_142) {
+        case 0: pl_atck_nml(wk, 0x18); break;
+        case 1:
+            wk->unk_1F8[0] = 2;
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 5;
+            wk->step = 0;
+            pl_atck_nml(wk, 0x19);
+            break;
+        case 2: pl_atck_nml(wk, 0x1A); break;
+        }
+    } else {
+        switch (wk->unk_142) {
+        case 0: pl_atck_nml(wk, 0x1B); break;
+        case 1: pl_atck_nml(wk, 0x1C); break;
+        case 2: pl_atck_nml(wk, 0x1D); break;
+        }
+    }
+}
 
 static s32 cmd_crush(s32 arg0);
 static s32 cmd_devil(s32 arg0);
