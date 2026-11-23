@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm09_dt_cube_set(PLW *wk);
 static void dm09_ko_etc_set(PLW *wk);
 static void fight_common_set(PLW *wk);
 static void dm09_ko_cube_set(PLW *wk);
@@ -545,7 +546,36 @@ static void dm09_ko_etc_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dt_cube_set);
+typedef struct { s16 a; s16 pad; V3x sc; V3x pos; s16 b; s16 pad2; V3x g; } DCT;
+extern DCT dm09_dt_cube_tbl00[];
+static void dm09_dt_cube_set(PLW *wk) {
+    s32 i = 0;
+    DCT *t = dm09_dt_cube_tbl00;
+    PLW *w;
+    for (; (u32)(s8)i < 7U; ) {
+        w = (PLW *)Pull_work(0, 6, 0);
+        if (w == 0) return;
+        w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+        w->unk_002 = 0;
+        w->unk_023 = 0;
+        w->unk_022 = 0;
+        w->unk_020 = 0xA;
+        w->vel_x = 0x14;
+        *(u8 *)&w->unk_021 = *(u8 *)&wk->unk_021;
+        w->timer = t->a;
+        w->timer2 = t->b;
+        *(V3x *)&w->unk_030 = t->pos;
+        *(V3x *)&w->unk_048 = t->sc;
+        *(V3x *)&w->unk_070 = t->g;
+        w->disp_flags = 0x11;
+        t++;
+        w->unk_088 = w->vel_x;
+        w->unk_02C = model_work + 0x60;
+        w->owner = wk;
+        w->unk_08F = 0x5A;
+        i = (s8)(i + 1);
+    }
+}
 
 static void dt_etc_set_sub(void *arg0, s32 arg1);
 static void dt_etc_set(s32 a0, u8 a1) {
