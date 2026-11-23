@@ -113,6 +113,45 @@ Repeat with `title_b.txt` and `run_b.log`, then `cmp` the two text files. They c
 
 With the original disc ELF (SHA-256 `46ab088ecadb7b4542c397bdd63747931260dbc040f08fa2fca8593e3e1dad2d`), the O1 probe built 13,233 guest bodies and 9 boundary forwarders. Two runs captured at flip 701, just before `demo_wait00`: Sys pointer `0x49D370`, Sys hash `a54133cfa98e6e4d`, Psw hash `d4657e379f640e15`, and equal snapshot SHA-256 `c0f88aebe976d70fb1df4af6a5f2ea922d2645d7cf26179f139e789eeaf8654a`. Decoded fields: `Sys[0..3]=1,5,0,0`; `Sys+0x30=0x40`; `Sys+8` (s16) = 180; `Sys+0x46=0`; `Psw[2]=Psw[12]=0`. `Sys+2`, `Sys+8`, and `Sys+0x46` are the fields touched by `demo_wait00` (`src/demo.c`); Psw is included for the surrounding title update path. No raw bytes are committed.
 
+## Boot-path coverage (P65)
+
+`make -C port/recomp OPT=1 COVERAGE=1 all` builds a second probe into
+`port/build/recomp-cov-O1`. Generated bodies are compiled with
+`-DPS2_FUNCTION_LOG_TRACKER` and force-include `port/tools/boot_coverage.h`, which
+replaces PS2Recomp's `PS_LOG_ENTRY` hook with a once-per-body record (PS2Recomp is
+not edited). The header sits outside the recomp include directories, so the normal
+build is not invalidated. Host overrides and boundary forwarders do not pass the hook
+and are not listed. Run the P70 title-entry command with
+`CVS2_BOOT_COVERAGE=<file>` and the coverage probe, then classify the bodies that ran
+before the title entry:
+
+```
+CVS2_BOOT_COVERAGE=try/scratch/p65/boot_a.log CVS2_PROBE_SECONDS=110 \
+  CVS2_PROBE_PAD=150:4000:4,700:0008:6 CVS2_PROBE_TITLE_ENTRY=try/scratch/p65/entry_a.txt \
+  CVS2_PROBE_PNG=try/scratch/p65/title_a.png PORT_HEADLESS=1 \
+  port/build/recomp-cov-O1/probe disc/SLUS_202.46 disc
+python3 tools/recomp_boot_coverage.py try/scratch/p65/boot_a.log
+```
+
+2026-11-23: two runs wrote identical coverage logs, and both title entries were
+byte-identical to `try/scratch/p70/title_a.txt` (the hook does not perturb the
+guest). Before `demo_wait00` (flip 701), 708 generated bodies ran: 174 matched game
+bodies (37 TUs), **48 game bodies still asm** (21 TUs), 486 library/SDK bodies
+(82 TUs, `candidates.LIB`), none unmapped. The asm game bodies, by first flip:
+flip 0 init (plmemRegisterAlign/plmemCompact, flpad_ram_clear, mlPADConfigSet,
+mlPADGetALL, flPADACRConf, AR_texture_work_start, AR_camera_init, AR_light_init,
+camera_init, light_set, fog_enable_set, CS_ConfDefault, net_rule_set, cpsprsyc,
+LoadBin, LoadTask, flCreateTextureFromTIM2_2, camera_set_on_cockpit_grid); flip 4-5
+loading (load_sub, nfInit, nfInit_Texture, AR_load_texture_once_memory); flip 67-83
+memory card and font (Vms_check_unit, Vms_check_block, vms_file_exist_ck,
+auto_load_disp, auto_load_window, yes_no_check, nfDisp_Sprite, nfCheck, nfSearch,
+Sjis2Jis, ExpandFont, GTrPrint, FontPut, camera_set_on_cockpit2_grid); flip 156
+draw_work_model, draw_work_sprite_sub; flip 457-458 ranking attract (load_req,
+AR_set_model, sel_item00, dm08_id03_move, draw_work_model_exec, rank_demo01,
+Set_rank_name, rank_set_sub, dm08_id04). Largest library groups: flmatmul33 38,
+convertmodelmeshamo 28, cvfscallusrerrfn 22, adxstm 22, adxf 22, adxm 19, plmatinit
+19. Logs are ignored scratch.
+
 ## Same-state native title comparison (P75)
 
 The P70 wrapper normally stops after `demo_wait00`. Set
