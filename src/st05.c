@@ -196,7 +196,62 @@ void st05_07_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_08_move);
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+extern s32 st05_s008_pos[];
+void st05_08_move(PLW *wk);
+void st05_08_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    PLW *own = wk->owner;
+    switch (step) {
+    case 0:
+        wk->unk_004++;
+        wk->unk_002 = 1;
+    case 1:
+        if (own->unk_004 >= 2) {
+            wk->unk_004++;
+            wk->timer = 0x154;
+            M2C_FIELD(wk, f32 *, 0x54) = (M2C_FIELD(wk, f32 *, 0x54) - wk->unk_030) / (f32)wk->timer;
+            M2C_FIELD(wk, f32 *, 0x58) = (M2C_FIELD(wk, f32 *, 0x58) - wk->unk_034) / (f32)wk->timer;
+            M2C_FIELD(wk, f32 *, 0x5C) = (M2C_FIELD(wk, f32 *, 0x5C) - wk->unk_038) / (f32)wk->timer;
+        }
+        break;
+    case 2:
+        wk->timer--;
+        if (wk->timer < 0) {
+            wk->unk_004++;
+            *(V3f *)((u8 *)wk + 0x54) = *(V3f *)((u8 *)wk + 0x30);
+            wk->timer = 0;
+            wk->timer2 = 0x50;
+        } else {
+            wk->unk_030 = wk->unk_030 + M2C_FIELD(wk, f32 *, 0x54);
+            wk->unk_034 = wk->unk_034 + M2C_FIELD(wk, f32 *, 0x58);
+            wk->unk_038 = wk->unk_038 + M2C_FIELD(wk, f32 *, 0x5C);
+        }
+        break;
+    case 3:
+        wk->timer2--;
+        if (wk->timer2 < 0) {
+            wk->unk_004++;
+        } else {
+            s32 tv = wk->timer + 1;
+            wk->timer = tv;
+            if ((s16)tv >= 0xC0) {
+                wk->timer = 0;
+            }
+            { f32 wave = stg_tblmove_calc(st05_s008_pos, 0xC0, wk->timer, 8);
+            wk->unk_034 = wave + M2C_FIELD(wk, f32 *, 0x58); }
+        }
+        break;
+    case 5:
+        break;
+    case 4:
+        if (!(own->unk_038 < wk->unk_050)) {
+            wk->unk_004 = step + 1;
+            wk->unk_002 = 0;
+        }
+        break;
+    }
+}
 
 extern u8 model_work[];
 void st05_09_move(PLW *wk);
@@ -349,7 +404,6 @@ static void st05_0f_model_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0F_move);
 
-f32 stg_tblmove_calc(void *, s32, s32, s32);
 static void st05_10_pull_sub(void);
 extern u8 st05_s215_pos[];
 void st05_10_move(PLW *arg0);
