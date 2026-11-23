@@ -13,7 +13,7 @@ typedef s64 M2C_UNK64;
 M2C_UNK sdStreamFadeInN();
 void CpSnd_BGM_fade_in();
 
-void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+void *tk_eff_set(s32, s16, void *);
 void tk_eff_dummy();
 extern s8 bg_set_flag;
 void tk_bg_set(void);
