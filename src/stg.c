@@ -1,6 +1,18 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct {
+    s8 pad[0x3C];
+    s8 r_no_0;  /* 0x3C */
+    s8 r_no_1;
+    s8 r_no_2;
+    s8 r_no_3;
+    s16 unk_40;
+    s16 unk_42;
+    s32 unk_44;
+    s32 unk_48;
+} ScrollWorkStg;
+extern ScrollWorkStg scroll_work;
 extern s8 stage_type;
 extern void (*stage_wk_jmp_tbl__170[])();
 void stage_wk_move();
@@ -14,18 +26,6 @@ INCLUDE_ASM("asm/nonmatchings/stg", stage_set_init);
 
 /* TU-local view of scroll_work (stores at 0x2D5410..); names UNVERIFIED.
  * Jump-table callees take &scroll_work in a0 (jalr at 0x2D5464). */
-typedef struct {
-    s8 pad[0x3C];
-    s8 r_no_0;  /* 0x3C */
-    s8 r_no_1;
-    s8 r_no_2;
-    s8 r_no_3;
-    s16 unk_40;
-    s16 unk_42;
-    s32 unk_44;
-    s32 unk_48;
-} ScrollWorkStg;
-extern ScrollWorkStg scroll_work;
 extern void (*stage_mv_jmp_tbl__58[])(ScrollWorkStg *);
 void stage_set_move(void) {
     ScrollWorkStg *sw = &scroll_work;
