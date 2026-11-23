@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-extern u8 sel_item00[];
+void sel_item00();
 extern u8 model_work[];
 s32 sel_item00_set(void);
 s32 sel_item00_set(void) {
@@ -13,7 +13,7 @@ s32 sel_item00_set(void) {
 loop_1:
     temp_v0 = (void *) (Pull_work(0, 5, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, u8 **, 0x10) = sel_item00;
+        M2C_FIELD(temp_v0, u8 **, 0x10) = (u8 *)sel_item00;
         M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
         M2C_FIELD(temp_v0, s16 *, 0x88) = var_s0;
         var_s0 -= 1;
@@ -26,7 +26,7 @@ loop_1:
 }
 
 extern u8 model_work[];
-extern u8 sel_item00[];
+void sel_item00();
 void net_item00_set();
 void net_item00_set(void) {
     PLW *temp_v0;
