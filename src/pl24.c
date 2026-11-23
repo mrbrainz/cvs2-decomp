@@ -921,7 +921,90 @@ void pl24_sp10(PLW *wk) {
     pl_fstep_sd(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp11);
+static void pl24_sp1_set0();
+static void pl24_sp1_set1();
+static void pl24_sp1_set2();
+void pl24_sp11(PLW *wk);
+void pl24_sp11(PLW *wk) {
+    PLW *temp_a2;
+    s16 temp_v0;
+    s16 temp_v0_2;
+    s8 temp_a3;
+    u16 temp_v1;
+    u32 temp_v1_2;
+
+    temp_a3 = wk->unk_549;
+    temp_a2 = wk->opp;
+    if (temp_a3 == 0) {
+        temp_v1 = wk->lever_trg;
+        if (temp_v1 & 0x10) {
+            pl24_sp1_set0(wk);
+            return;
+        }
+        if (temp_v1 & 0x20) {
+            pl24_sp1_set1(wk);
+            return;
+        }
+        if (temp_v1 & 0x40) {
+            pl24_sp1_set2(wk);
+            return;
+        }
+    } else {
+        temp_v1_2 = (u16) wk->unk_49A & 0xF;
+        switch (temp_v1_2) {
+        case 0:
+        case 1:
+            if (wk->unk_202 < 0x30) {
+                pl24_sp1_set0(wk);
+                return;
+            }
+            break;
+        case 2:
+            if (wk->unk_202 < 0x70) {
+                pl24_sp1_set1(wk);
+                return;
+            }
+            break;
+        case 3:
+            if (wk->unk_202 < 0x60) {
+                pl24_sp1_set2(wk);
+                return;
+            }
+            break;
+        case 4:
+        case 5:
+        case 6:
+            if (wk->unk_202 < 0x40) {
+                wk->unk_200 = 0xA;
+                wk->unk_1AF = 0;
+                wk->unk_022 = 1;
+                wk->step = 0;
+                *(u16 *)&wk->unk_49A -= 3;
+                return;
+            }
+            break;
+        }
+    }
+    if (temp_a3 == 0) {
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
+        if ((s16) temp_v0 == 0) {
+            pl24_sp1_set0(wk);
+            return;
+        }
+        pl_rate_add_x(wk);
+        pl_char_move(wk);
+        return;
+    }
+    temp_v0_2 = wk->timer - 1;
+    wk->timer = temp_v0_2;
+    if (((s16) temp_v0_2 == 0) || ((wk->dir == temp_a2->dir) && (wk->unk_202 >= 0x80))) {
+        pl24_sp1_set0(wk);
+    } else {
+        pl_rate_add_x(wk);
+        pl_char_move(wk);
+    }
+}
 
 void pl24_sp12();
 void pl24_sp12(PLW *wk) {
@@ -1152,7 +1235,6 @@ void pl24_sp1e(PLW *wk) {
     }
 }
 
-static void pl24_sp1_set0();
 static void pl24_sp1_set0(PLW *wk) {
     wk->step = 2;
     wk->acc_x = -0x8000;
@@ -1163,7 +1245,6 @@ static void pl24_sp1_set0(PLW *wk) {
     pl_rune_sd(wk);
 }
 
-static void pl24_sp1_set1();
 static void pl24_sp1_set1(PLW *wk) {
     wk->step = 3;
     wk->unk_196[2] = 1;
@@ -1176,7 +1257,6 @@ static void pl24_sp1_set1(PLW *wk) {
     pl_char_set(wk, 2, 0xD);
 }
 
-static void pl24_sp1_set2();
 static void pl24_sp1_set2(PLW *wk) {
     wk->step = 4;
     wk->unk_157 = 1;
