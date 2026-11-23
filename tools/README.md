@@ -15,7 +15,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 | Backlog | `backlog.mjs`, `test_backlog.mjs` |
 | Frame data | `framedata.py`, `framedata_diff.py`, `charset_calls.py` |
 | Asset tools | `afs.py`, `melt.py`, `tex.py`, `snd.py`, `clay.py`, `ss.py`, `em_dump.py`, `vudis.py`, `ee_interp.py` |
-| Runtime RE | `pcsx2dbg.py`, `pine.py`, `pcsx2-debugserver/` |
+| Runtime RE | `pcsx2dbg.py`, `pine.py`, `pcsx2_frames.py`, `pcsx2_timeline.py` (inject inputs, per-frame move timeline), `pcsx2-debugserver/` |
 | Static recomp | `recomp_*.py`, `find_files.py` |
 | Library GCC trials (not built) | `libmatch/` (ee-gcc compare tools + ADX/SCE/libgcc matched C, see its README), `test_libmatch.py` |
 | Fixtures | `flagtests/` |
