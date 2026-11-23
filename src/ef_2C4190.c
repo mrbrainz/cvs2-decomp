@@ -252,7 +252,14 @@ void ef_zanzo_int07(void *arg0) {
     ef_zanzo_int();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int08);
+void ef_zanzo_int08(void *arg0);
+void ef_zanzo_int08(void *arg0) {
+    ef_zanzo_int();
+    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x400);
+    M2C_FIELD(arg0, f32 *, 0x64) = (f32) ((u32) ((level_col_tbl[1] >> 16) & 0xFF) / 255.0f);
+    M2C_FIELD(arg0, f32 *, 0x68) = (f32) ((u32) ((level_col_tbl[1] >> 8) & 0xFF) / 255.0f);
+    M2C_FIELD(arg0, f32 *, 0x6C) = (f32) ((u32) (u8) level_col_tbl[1] / 255.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int);
 
