@@ -526,7 +526,71 @@ void dm09_result_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", judgement_etc_set_sub);
+extern u8 dm09_judgement_etc_tbl00[];
+static void judgement_etc_set_sub(s32 arg0, s32 arg1);
+static void judgement_etc_set_sub(s32 arg0, s32 arg1) {
+    PLW *w;
+
+    w = (PLW *)Pull_work(0, 6, 0);
+    if (w == 0) return;
+    w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+    w->unk_002 = 0;
+    w->unk_020 = 0xA;
+    w->vel_x = arg1;
+    w->timer = 1;
+    w->timer2 = 0x19;
+    *(V3x *)&w->unk_030 = *(V3x *)(dm09_judgement_etc_tbl00 + 0);
+    *(V3x *)((u8 *)w + 0x48) = *(V3x *)(dm09_judgement_etc_tbl00 + 0xC);
+    *(V3x *)&w->unk_070 = *(V3x *)(dm09_judgement_etc_tbl00 + 0x18);
+    w->unk_023 = 0;
+    w->unk_022 = 0;
+    w->disp_flags = 1;
+    w->unk_088 = w->vel_x;
+    w->unk_02C = model_work + 0x60;
+    w->owner = (PLW *)arg0;
+    w->unk_08F = 0x28;
+
+    w = (PLW *)Pull_work(0, 6, 0);
+    if (w == 0) return;
+    w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+    w->unk_002 = 0;
+    w->unk_020 = 5;
+    w->vel_x = arg1;
+    w->timer = 1;
+    w->timer2 = 0x19;
+    *(V3x *)&w->unk_030 = *(V3x *)(dm09_judgement_etc_tbl00 + 0x24);
+    *(V3x *)&w->unk_070 = *(V3x *)&w->unk_030;
+    w->unk_023 = 0;
+    w->unk_022 = 0;
+    M2C_FIELD(w, s32 *, 0x6C) = 0;
+    M2C_FIELD(w, s32 *, 0x68) = 0;
+    M2C_FIELD(w, s32 *, 0x64) = 0;
+    w->disp_flags = 0x401;
+    w->unk_088 = w->vel_x;
+    w->unk_02C = model_work + 0x60;
+    w->owner = (PLW *)arg0;
+    w->unk_08F = 0x28;
+
+    w = (PLW *)Pull_work(0, 6, 0);
+    if (w == 0) return;
+    w->move = (void (*)(PLW *))dm09_00_move_0016C440;
+    w->unk_002 = 0;
+    w->unk_020 = 0xD;
+    w->vel_x = arg1;
+    w->timer = 1;
+    w->timer2 = 0x14;
+    *(V3x *)&w->unk_030 = *(V3x *)(dm09_judgement_etc_tbl00 + 0x30);
+    *(V3x *)((u8 *)w + 0x48) = *(V3x *)(dm09_judgement_etc_tbl00 + 0x3C);
+    *(V3x *)&w->unk_070 = *(V3x *)(dm09_judgement_etc_tbl00 + 0x48);
+    w->unk_023 = 0;
+    w->unk_022 = 0;
+    w->disp_flags = 0x31;
+    w->unk_088 = w->vel_x;
+    w->unk_02C = model_work + 0x60;
+    M2C_FIELD(w, s32 *, 0x60) = 0x3F800000;
+    w->owner = (PLW *)arg0;
+    w->unk_08F = 0x14;
+}
 
 extern u8 model_work[];
 extern u8 dm09_ko_cube_tbl00[];
