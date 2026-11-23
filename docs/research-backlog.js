@@ -100,6 +100,23 @@
     "title": "PLW cleanup",
     "description": "M2C_FIELD -> named PLW members, 0x3C0-0x3FF per-character scratch unions. Only when matching pauses (touches src/).",
     "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit."
+   },
+   {
+    "id": "D13",
+    "order": 13,
+    "phase": "T1",
+    "size": "L",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "src/cs_151DB0.c",
+     "docs/port-backlog.js P66",
+     "docs/matching-swarm.md"
+    ],
+    "title": "Match the MainMenu input path so the native port can enter the menu (P66)",
+    "description": "P66 reaches MainMenu (Sys mode 3, main_loop_jmp__50[3] = MainMenu, src/cs_151DB0.c) natively from a host-pad Start press, but the native slice runs only matched C and MainMenu state 03 onward is still asm in cs_151DB0. Queue status 2026-11-23 (instructions, best diff): cs_main_menu03 212/29 (menu input state, reached after matched cs_main_menu00-02), cs_menu_000 44/40, cs_menu_004 76/73, cs_menu_001 180/154, mode_enable_sub 128/199, menu_model_set01 168/200, cs_main_menu31 264/206, mode_cover_set 208/257, menu_model_set00 212/342 (menu_model_set*/mode_* called from the matched cs_main_menu01/02 setup). Match whatever the first menu and one selection reach; check reached callees outside the TU (draw_dm23, Work_move(5/3) chains, CS_SoftResetCheck) at the same time. Good swarm or closer targets (TU-grouped).",
+    "done_when": "cs_main_menu00..03 and every function they reach for one menu selection are matched (byte-identical ninja), or the remaining blockers are listed with diffs; P66 can run them natively."
    }
   ],
   "completed_ids": [
