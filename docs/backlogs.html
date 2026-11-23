@@ -44,11 +44,14 @@ dialog input, dialog select, dialog textarea { font:inherit; color:var(--fg); ba
 dialog textarea { min-height:4.5em; resize:vertical; }
 dialog .actions { grid-column:span 4; display:flex; justify-content:flex-end; gap:8px; }
 #save-status { color:var(--muted); font-size:12px; }
+.back { font-size:12px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:4px; padding:3px 10px; text-decoration:none; }
+.back:hover { background:var(--col); }
 #save-status.error { color:#de350b; }
 </style>
 </head>
 <body>
 <header>
+  <a id="dashboard-link" class="back" href="/" hidden>&larr; Dashboard</a>
   <div class="tabs" id="tabs"></div>
   <h1 id="title">Matching roadmap</h1>
   <span class="meta" id="meta"></span>
@@ -339,6 +342,9 @@ board.addEventListener("drop", async e => {
   edits.push({op: "reorder", ids});
   await apply(key, edits);
 });
+
+// Served by the dashboard (Python server or the app's cvs2:// origin) at /backlog/: offer a way back.
+if (location.pathname.startsWith("/backlog/")) document.getElementById("dashboard-link").hidden = false;
 
 // Enable editing only when the dashboard server answers (it also gives each file's base hash).
 if (location.protocol.startsWith("http")) fetch("/api/backlog").then(r => r.ok ? r.json() : null).then(h => {
