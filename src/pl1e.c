@@ -657,7 +657,39 @@ s32 com_provoke_0022B620(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", em1e_special_ck);
+s32 em1e_special_ck(PLW *wk);
+s32 em1e_special_ck(PLW *wk) {
+    switch ((u16)wk->unk_200) {
+    case 0:
+        wk->unk_1AF = 0;
+    case 1:
+    case 4:
+    case 10:
+        return 1;
+    case 7:
+    case 8:
+        if (wk->unk_3C8[0] == 0) goto ret0;
+        return 1;
+    case 3:
+    case 5:
+        if (*(s8 *)&wk->unk_3C9 == 0) goto ret0;
+        if (wk->unk_1D6 != 0) goto ret0;
+        return 1;
+    case 6:
+        if (*(s8 *)&wk->unk_3C9 != 0) return 1;
+        wk->unk_1AF = 0;
+        goto ret0;
+    case 9:
+    case 11:
+        if (*(s8 *)&wk->unk_3C9 == 0) goto ret0;
+        if (wk->unk_1D6 != 0) goto ret0;
+        return em_super_ck(wk);
+    case 2:
+        return em_super3_ck(wk);
+    }
+ret0:
+    return 0;
+}
 
 void em1e_special(PLW *wk) {
     pl1e_special(wk);
