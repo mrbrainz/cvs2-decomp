@@ -49,7 +49,38 @@ void gr_sel_demo(PLW *wk) {
     GameTransSet((s32 *) draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_main);
+static void pl_select_grv_sub(PLW *wk);
+void gr_sel_main(PLW *wk);
+void gr_sel_main(PLW *wk) {
+    s32 var_s0;
+    u8 *var_s1;
+
+    if (*(s16 *)(Sys->unk_000 + 0xE) > 0) {
+        *(s16 *)(Sys->unk_000 + 0xE) -= 1;
+    }
+    switch (SelectWork.a[8]) {
+    case 0:
+    case 1:
+    case 2:
+        var_s1 = (u8 *)player_work;
+        var_s0 = 0;
+        do {
+            pl_select_grv_sub((PLW *)var_s1);
+            var_s0 += 1;
+            var_s1 += 0x5D0;
+        } while (var_s0 < 2);
+        break;
+    case 3:
+        SelectWork.f0_u8 += 1;
+        SelectWork.h0C = 0x3C;
+        Sys->unk_000[0x2E] = 1;
+        SelectWork.f1B_s8 = 1;
+        break;
+    }
+    Work_move(5);
+    SelectWork.fA_u16 += 1;
+    GameTransSet((s32 *) draw_dm00);
+}
 
 extern u8 draw_dm00[];
 void gr_sel_wait(PLW *wk);
@@ -241,7 +272,6 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_exit);
 
 extern SelectWork_W SelectWork;
 extern void (*pl_sel_grv_sub_jmp__471[])(PLW *);
-static void pl_select_grv_sub(PLW *wk);
 static void pl_select_grv_sub(PLW *wk) {
     pl_sel_grv_sub_jmp__471[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
