@@ -305,7 +305,7 @@ void dm08_id08(PLW *wk) {
             wk->unk_002 = 1;
             wk->unk_04C = 0.0f;
             wk->unk_048 = 1.0f;
-            M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+            wk->unk_050_bits = 0x3F800000;
             temp_a2_2 = (u8 *)id08_pos__411 + ((u8) wk->unk_021 * 0xC);
             { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_a2_2 + 0); }
             wk->unk_058_bits = 0x3E000000;

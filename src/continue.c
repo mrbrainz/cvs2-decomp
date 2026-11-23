@@ -439,8 +439,8 @@ void continue_fade(void) {
         temp_v0->move = (void (*)(PLW *))fade_screen;
         temp_v0->unk_002 = 1;
         temp_v0->disp_flags = 0x40421;
-        M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC1400000;
-        M2C_FIELD(temp_v0, s32 *, 0x60) = 0x3F000000;
+        temp_v0->unk_038_bits = 0xC1400000;
+        temp_v0->alpha_bits = 0x3F000000;
         temp_v0->scale_x_bits = 0;
         temp_v0->scale_y_bits = 0;
         temp_v0->scale_z_bits = 0;

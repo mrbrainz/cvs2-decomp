@@ -104,9 +104,24 @@ typedef struct PLW {
     /* 0x027 */ s8 unk_027; /* same *_int initialisers as unk_026 (efct04_int 0x17B130, efct07_int 0x17B440); UNVERIFIED */
     /* 0x028 */ s32 disp_flags; /* display flag word: continue.c sets 0x40421 on the fade_screen work; dm03/06/08 clear 0xE, set 0x4000; pls05/08 set 0x20; UNVERIFIED */
     /* 0x02C */ void *unk_02C; /* m2c void** accesses on PLW vars (4) */
-    /* 0x030 */ f32 unk_030; /* dm06_id0f_move (0x16A3C0): unk_030 += unk_054 (f32); dm09_akebono_set2 (0x170120) stores 0 as a raw word; UNVERIFIED */
-    /* 0x034 */ f32 unk_034; /* dm09_akebono_set2 (0x170120) stores 0 as a raw word next to unk_030/unk_038; f32 by the 0x30/0x38 pattern; UNVERIFIED */
-    /* 0x038 */ f32 unk_038; /* dm09_akebono_set2 (0x170120) = 0x42DC0000 (110.0f bits), continue_fade (0x151D40) = 0xC1400000 (-12.0f bits): float stored as raw word; UNVERIFIED */
+    /* 0x030 */ union {
+        f32 unk_030; /* dm06_id0f_move (0x16A3C0): unk_030 += unk_054 (f32); dm09_akebono_set2 (0x170120) stores 0 as a raw word; UNVERIFIED */
+        struct {
+            /* 0x030 */ s32 unk_030_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
+    /* 0x034 */ union {
+        f32 unk_034; /* dm09_akebono_set2 (0x170120) stores 0 as a raw word next to unk_030/unk_038; f32 by the 0x30/0x38 pattern; UNVERIFIED */
+        struct {
+            /* 0x034 */ s32 unk_034_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
+    /* 0x038 */ union {
+        f32 unk_038; /* dm09_akebono_set2 (0x170120) = 0x42DC0000 (110.0f bits), continue_fade (0x151D40) = 0xC1400000 (-12.0f bits): float stored as raw word; UNVERIFIED */
+        struct {
+            /* 0x038 */ s32 unk_038_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
     /* 0x03C */ union {
         s32 pos_fx_x; /* 16.16 fixed-point x: movers do pos_fx_x += vel_x each frame (27x), dm/pls snapshot it into acc_x; UNVERIFIED */
         struct {
@@ -122,9 +137,24 @@ typedef struct PLW {
         };
     };
     /* 0x044 */ s8 unk_044[0x4];
-    /* 0x048 */ f32 unk_048; /* f32 (19 uses on wk): -= 0.1f, *= 0.8f next to unk_04C; one s32 store of 0x3F3D70A4 (0.74f bits) stays M2C_FIELD */
-    /* 0x04C */ f32 unk_04C; /* f32 (17 uses): -= 0.1f, *= 1.2f, -= parent unk_04C / 40 */
-    /* 0x050 */ f32 unk_050; /* pls1b_move6 (0x281880): = parent unk_050 (f32); pshl26_04_int (0x2B3300) = 0x3F800000 (1.0f bits); UNVERIFIED */
+    /* 0x048 */ union {
+        f32 unk_048; /* f32 (19 uses on wk): -= 0.1f, *= 0.8f next to unk_04C; one s32 store of 0x3F3D70A4 (0.74f bits) stays M2C_FIELD */
+        struct {
+            /* 0x048 */ s32 unk_048_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
+    /* 0x04C */ union {
+        f32 unk_04C; /* f32 (17 uses): -= 0.1f, *= 1.2f, -= parent unk_04C / 40 */
+        struct {
+            /* 0x04C */ s32 unk_04C_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
+    /* 0x050 */ union {
+        f32 unk_050; /* pls1b_move6 (0x281880): = parent unk_050 (f32); pshl26_04_int (0x2B3300) = 0x3F800000 (1.0f bits); UNVERIFIED */
+        struct {
+            /* 0x050 */ s32 unk_050_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
     /* 0x054 */ union {
         f32 unk_054; /* f32: 56 f32 M2C_FIELD accesses on PLW * (D10 survey 2026-11-23); s32 stores of 0 and 0x3B800000 (1/256f bits) paired with unk_058; maybe f32 written as bits */
         struct {
@@ -138,7 +168,12 @@ typedef struct PLW {
         };
     };
     /* 0x05C */ s8 unk_05C[0x4];
-    /* 0x060 */ f32 alpha; /* fade value: pls05/08/0a subtract 1/30, 1/16, 0.1 per frame next to timer; pls1b = 0.4 * parent; UNVERIFIED */
+    /* 0x060 */ union {
+        f32 alpha; /* fade value: pls05/08/0a subtract 1/30, 1/16, 0.1 per frame next to timer; pls1b = 0.4 * parent; UNVERIFIED */
+        struct {
+            /* 0x060 */ s32 alpha_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
     /* 0x064 */ union {
         f32 scale_x; /* f32: 17 f32 M2C_FIELD accesses on PLW * (D10 survey 2026-11-23); = 0x3F800000 (1.0f bits) with 0x068/0x06C, 0 on spawn; UNVERIFIED */
         struct {
@@ -157,9 +192,24 @@ typedef struct PLW {
             /* 0x06C */ s32 scale_z_bits; /* raw-word view: integer stores of float bit patterns (0x3F800000 = 1.0f) compile as sw, keep them here */
         };
     };
-    /* 0x070 */ f32 unk_070; /* dm09_01_0002 (0x16EF40): f32 on PLW wk; UNVERIFIED */
-    /* 0x074 */ f32 unk_074; /* dm02_move_016 (0x165700), dm09_01_0002 (0x16EF40): f32; UNVERIFIED */
-    /* 0x078 */ f32 unk_078; /* dm09_01_0000 (0x16EC40), dm09_01_0002 (0x16EF40): f32; UNVERIFIED */
+    /* 0x070 */ union {
+        f32 unk_070; /* dm09_01_0002 (0x16EF40): f32 on PLW wk; UNVERIFIED */
+        struct {
+            /* 0x070 */ s32 unk_070_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
+    /* 0x074 */ union {
+        f32 unk_074; /* dm02_move_016 (0x165700), dm09_01_0002 (0x16EF40): f32; UNVERIFIED */
+        struct {
+            /* 0x074 */ s32 unk_074_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
+    /* 0x078 */ union {
+        f32 unk_078; /* dm09_01_0000 (0x16EC40), dm09_01_0002 (0x16EF40): f32; UNVERIFIED */
+        struct {
+            /* 0x078 */ s32 unk_078_bits; /* raw-word view: integer stores of float bit patterns compile as sw (D10 2026-11-23) */
+        };
+    };
     /* 0x07C */ s8 unk_07C[0xc];
     /* 0x088 */ s16 unk_088; /* m2c s16 accesses (4) */
     /* 0x08A */ s8 unk_08A[0x1];
@@ -427,8 +477,11 @@ PLW_CHECK(PLW, unk_027, 0x27);
 PLW_CHECK(PLW, disp_flags, 0x28);
 PLW_CHECK(PLW, unk_02C, 0x2c);
 PLW_CHECK(PLW, unk_030, 0x30);
+PLW_CHECK(PLW, unk_030_bits, 0x30);
 PLW_CHECK(PLW, unk_034, 0x34);
+PLW_CHECK(PLW, unk_034_bits, 0x34);
 PLW_CHECK(PLW, unk_038, 0x38);
+PLW_CHECK(PLW, unk_038_bits, 0x38);
 PLW_CHECK(PLW, pos_fx_x, 0x3c);
 PLW_CHECK(PLW, pos_x_frac, 0x3c);
 PLW_CHECK(PLW, pos_x, 0x3e);
@@ -436,13 +489,17 @@ PLW_CHECK(PLW, pos_fx_y, 0x40);
 PLW_CHECK(PLW, pos_y_frac, 0x40);
 PLW_CHECK(PLW, pos_y, 0x42);
 PLW_CHECK(PLW, unk_048, 0x48);
+PLW_CHECK(PLW, unk_048_bits, 0x48);
 PLW_CHECK(PLW, unk_04C, 0x4c);
+PLW_CHECK(PLW, unk_04C_bits, 0x4c);
 PLW_CHECK(PLW, unk_050, 0x50);
+PLW_CHECK(PLW, unk_050_bits, 0x50);
 PLW_CHECK(PLW, unk_054, 0x54);
 PLW_CHECK(PLW, unk_054_bits, 0x54);
 PLW_CHECK(PLW, unk_058, 0x58);
 PLW_CHECK(PLW, unk_058_bits, 0x58);
 PLW_CHECK(PLW, alpha, 0x60);
+PLW_CHECK(PLW, alpha_bits, 0x60);
 PLW_CHECK(PLW, scale_x, 0x64);
 PLW_CHECK(PLW, scale_x_bits, 0x64);
 PLW_CHECK(PLW, scale_y, 0x68);
@@ -450,8 +507,11 @@ PLW_CHECK(PLW, scale_y_bits, 0x68);
 PLW_CHECK(PLW, scale_z, 0x6c);
 PLW_CHECK(PLW, scale_z_bits, 0x6c);
 PLW_CHECK(PLW, unk_070, 0x70);
+PLW_CHECK(PLW, unk_070_bits, 0x70);
 PLW_CHECK(PLW, unk_074, 0x74);
+PLW_CHECK(PLW, unk_074_bits, 0x74);
 PLW_CHECK(PLW, unk_078, 0x78);
+PLW_CHECK(PLW, unk_078_bits, 0x78);
 PLW_CHECK(PLW, unk_088, 0x88);
 PLW_CHECK(PLW, unk_08B, 0x8b);
 PLW_CHECK(PLW, unk_08C, 0x8c);

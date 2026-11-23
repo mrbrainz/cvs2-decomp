@@ -243,7 +243,7 @@ void staff_mv01(PLW *wk) {
     case 0:
         wk->unk_004 = st + 1;
         wk->disp_flags = wk->disp_flags | 0x11;
-        M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+        wk->unk_050_bits = 0x3F800000;
         wk->timer = 0;
         *(V3f *)((u8 *)wk + 0x30) = pos_tbl__282[M2C_FIELD(wk, u8 *, 0x21)];
         wk->unk_088 = mdl_tbl__284[wk->unk_020];
@@ -362,18 +362,18 @@ void staff_mv0a(PLW *wk) {
         t1 = wk->unk_020 * 4;
         nt = *(u8 **)(name_tbl_ad + t1);
         wk->unk_030 = 0.1472f + *(f32 *)(*(u8 **)(pos_tbl_ad + t1) + (M2C_FIELD(wk, u8 *, 0x21) * 4));
-        M2C_FIELD(wk, s32 *, 0x34) = 0x3F183E42;
-        M2C_FIELD(wk, s32 *, 0x38) = 0x429E0000;
+        wk->unk_034_bits = 0x3F183E42;
+        wk->unk_038_bits = 0x429E0000;
         p2 = nt + M2C_FIELD(wk, u8 *, 0x21);
         v = *p2;
         r = (v % 9) & 0xFF;
         M2C_FIELD(wk, f32 *, 0x100) = 0.109375f * (f32) r;
         q = (v / 9) & 0xFF;
         M2C_FIELD(wk, f32 *, 0x104) = 0.109375f * (f32) q;
-        M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
-        M2C_FIELD(wk, s32 *, 0x4C) = 0x3E19999A;
-        M2C_FIELD(wk, s32 *, 0x48) = 0x3E19999A;
-        M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+        wk->alpha_bits = 0x3F800000;
+        wk->unk_04C_bits = 0x3E19999A;
+        wk->unk_048_bits = 0x3E19999A;
+        wk->unk_050_bits = 0x3F800000;
     }
     if (par->unk_004 == 5) {
         Push_work(wk);

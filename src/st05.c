@@ -107,9 +107,9 @@ void st05_04_move(PLW *wk) {
     case 1:
         if (owner->unk_004 > 0) {
             wk->unk_004 = step + 1;
-            M2C_FIELD(wk, s32 *, 0x70) = 0x3F19999A;
-            M2C_FIELD(wk, s32 *, 0x74) = 0x3F333333;
-            M2C_FIELD(wk, s32 *, 0x78) = 0x3F666666;
+            wk->unk_070_bits = 0x3F19999A;
+            wk->unk_074_bits = 0x3F333333;
+            wk->unk_078_bits = 0x3F666666;
         }
         break;
     case 2:
@@ -132,9 +132,9 @@ void st05_06_move(PLW *wk) {
     case 0:
         wk->unk_004 = step + 1;
         wk->unk_002 = 1;
-        M2C_FIELD(wk, s32 *, 0x70) = 0x3ECCCCCD;
-        M2C_FIELD(wk, s32 *, 0x74) = 0x3F0CCCCD;
-        M2C_FIELD(wk, s32 *, 0x78) = 0x3F400000;
+        wk->unk_070_bits = 0x3ECCCCCD;
+        wk->unk_074_bits = 0x3F0CCCCD;
+        wk->unk_078_bits = 0x3F400000;
     case 1:
         if (color_sub(owner->unk_038, M2C_FIELD(wk, f32 *, 0x5C), wk, 0x50)) {
             if ((u8)wk->unk_021 == 0) {
@@ -162,9 +162,9 @@ void st05_07_move(PLW *wk) {
     case 0:
         wk->unk_004 = step + 1;
         wk->unk_002 = 1;
-        M2C_FIELD(wk, s32 *, 0x70) = 0x3ECCCCCD;
-        M2C_FIELD(wk, s32 *, 0x74) = 0x3F0CCCCD;
-        M2C_FIELD(wk, s32 *, 0x78) = 0x3F400000;
+        wk->unk_070_bits = 0x3ECCCCCD;
+        wk->unk_074_bits = 0x3F0CCCCD;
+        wk->unk_078_bits = 0x3F400000;
     case 1:
         if (owner->unk_004 >= 3) {
             wk->unk_004 += 1;

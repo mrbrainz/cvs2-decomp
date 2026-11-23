@@ -548,7 +548,7 @@ static s32 cmd_kick_ck(s32 arg0) {
             return 1;
         }
         if (w->unk_157 != 0) {
-            if (M2C_FIELD(w, s16 *, 0x42) > w->ground_y + 0x30 && pl_sp_ok_ck2(arg0) == 1) {
+            if (w->pos_y > w->ground_y + 0x30 && pl_sp_ok_ck2(arg0) == 1) {
                 pl_special_set(w);
                 w->unk_200 = 4;
                 w->unk_1AF = 1;

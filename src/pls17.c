@@ -271,7 +271,7 @@ void pls17_int3(PLW *wk) {
     pls17_int(wk);
     wk->unk_026 = 4;
     wk->unk_027 = 1;
-    M2C_FIELD(wk, s32 *, 0x60) = 0x3F333333;
+    wk->alpha_bits = 0x3F333333;
     wk->disp_flags = (s32) (wk->disp_flags | 0x20);
 }
 

@@ -1188,7 +1188,7 @@ void pl1b_sp73(PLW *wk) {
     if (wk->unk_153 != 0) {
         wk->step += 1;
         wk->disp_flags = 0x20;
-        M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+        wk->alpha_bits = 0x3F800000;
         if (wk->unk_153 == 1) {
             wk->timer = 3;
             temp_a3->unk_157 = 0;

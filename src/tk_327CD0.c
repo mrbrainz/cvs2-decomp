@@ -155,7 +155,7 @@ static void tk_eff_mv3(PLW *wk) {
     switch (temp_a2) {
     case 0:
         wk->unk_005 = temp_a2 + 1;
-        M2C_FIELD(wk, s32 *, 0x30) = 0;
+        wk->unk_030_bits = 0;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
@@ -195,7 +195,7 @@ static void tk_eff_mv5(PLW *wk) {
     switch (temp_a1) {
     case 0:
         wk->unk_005 = temp_a1 + 1;
-        M2C_FIELD(wk, s32 *, 0x30) = 0;
+        wk->unk_030_bits = 0;
         wk->unk_002 = 0;
         netInit_Cursor(wk);
         /* fallthrough */

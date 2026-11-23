@@ -301,8 +301,8 @@ static void ef_smoke_at_move(PLW *wk) {
             break;
         }
         wk->dir = o->dir;
-        M2C_FIELD(wk, s16 *, 0x3E) = M2C_FIELD(o, s16 *, 0x3E);
-        M2C_FIELD(wk, s16 *, 0x42) = o->ground_y;
+        wk->pos_x = o->pos_x;
+        wk->pos_y = o->ground_y;
         wk->timer += 1;
         wk->timer2 -= 1;
         if (wk->timer2 <= 0) {
@@ -321,8 +321,8 @@ static void ef_smoke_at_move(PLW *wk) {
             break;
         }
         wk->dir = o->dir;
-        M2C_FIELD(wk, s16 *, 0x3E) = M2C_FIELD(o, s16 *, 0x3E);
-        M2C_FIELD(wk, s16 *, 0x42) = o->ground_y;
+        wk->pos_x = o->pos_x;
+        wk->pos_y = o->ground_y;
         wk->timer += 1;
         if (wk->timer >= 8) {
             wk->unk_004 += 1;

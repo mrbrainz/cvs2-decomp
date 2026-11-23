@@ -24,7 +24,7 @@ void type00_int_002875F0(PLW *arg0) {
     arg0->unk_022 = 0;
     ef_char_set(arg0, temp_a1, 0x1C);
     *(V3f *)((u8 *)arg0 + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);
-    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (temp_s0->ground_y + 0x58);
+    arg0->pos_y = (s16) (temp_s0->ground_y + 0x58);
     arg0->unk_024 = temp_s0->unk_024;
     arg0->unk_08B = -1;
     M2C_FIELD(arg0, s8 *, 0xA5) = 1;

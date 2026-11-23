@@ -93,7 +93,7 @@ void ty00_m00_00276500(PLW *wk) {
         wk->acc_x = 0;
         wk->vel_y = -0x2000;
         wk->acc_y = 0;
-        M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+        wk->alpha_bits = 0x3F800000;
         if (wk->dir != 0) {
             wk->vel_x = -wk->vel_x;
             wk->acc_x = -wk->acc_x;

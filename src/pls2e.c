@@ -93,7 +93,7 @@ static void pls2e_fr4_move(PLW *wk) {
     wk->disp_flags = (s32) temp_a1->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
-    M2C_FIELD(wk, s16 *, 0x3E) = (s16) scroll_work[0x3];
+    wk->pos_x = (s16) scroll_work[0x3];
     temp_a1_2 = temp_a1->ground_y + 0x51;
     wk->pos_y = temp_a1_2 + scroll_work[0x2a] / 2;
     pls2e_fr4_jmp_tbl__63[wk->unk_004](wk, temp_a1_2);

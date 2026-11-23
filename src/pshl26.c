@@ -245,7 +245,7 @@ void pshl26_01_int(PLW *wk) {
     wk->scale_y_bits = 0x3F800000;
     wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
-    M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+    wk->unk_050_bits = 0x3F800000;
     wk->unk_04C = 1.0f;
     wk->unk_048 = 1.0f;
     wk->unk_024 = temp_s0->unk_024;
@@ -620,10 +620,10 @@ void pshl26_04_int(PLW *arg0) {
     arg0->scale_z_bits = 0x3F800000;
     arg0->scale_y_bits = 0x3F800000;
     arg0->scale_x_bits = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
+    arg0->alpha_bits = 0x3F800000;
+    arg0->unk_050_bits = 0x3F800000;
+    arg0->unk_04C_bits = 0x3F800000;
+    arg0->unk_048_bits = 0x3F800000;
     arg0->unk_024 = 2;
     arg0->unk_0A5[0] = 1;
     arg0->disp_prio = (s16) temp_s0->disp_prio;

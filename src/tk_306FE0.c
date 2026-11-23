@@ -320,7 +320,7 @@ static void tk_mmenu_mv00(PLW *arg0) {
         arg0->unk_004 = (s8) (temp_v1 + 1);
         arg0->unk_030 = 0;
         arg0->unk_034 = -60.0f;
-        M2C_FIELD(arg0, s32 *, 0x38) = 0x40400000;
+        arg0->unk_038_bits = 0x40400000;
         arg0->unk_058 = 6.0f;
         arg0->unk_08C = task_init_tbl__752[((s8) arg0->unk_020 >> 1)];
         break;

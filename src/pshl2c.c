@@ -458,7 +458,7 @@ void pshl2c_02_int(PLW *wk) {
     wk->scale_y_bits = 0x3F800000;
     wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
-    M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+    wk->unk_050_bits = 0x3F800000;
     wk->unk_04C = 1.0f;
     wk->unk_048 = 1.0f;
     wk->unk_024 = temp_s0->unk_024;

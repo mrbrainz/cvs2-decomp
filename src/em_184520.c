@@ -1761,7 +1761,7 @@ void em_read616(PLW *wk) {
     value = a0_read(2);
     a0_work_calc(2);
     value += opp->ground_y;
-    if (M2C_FIELD(opp, s16 *, 0x42) <= value) {
+    if (opp->pos_y <= value) {
         next_read(wk);
         return;
     }
@@ -1776,7 +1776,7 @@ void em_read617(PLW *wk) {
     value = a0_read(2);
     a0_work_calc(2);
     value += opp->ground_y;
-    if (M2C_FIELD(opp, s16 *, 0x42) >= value) {
+    if (opp->pos_y >= value) {
         next_read(wk);
         return;
     }
@@ -2505,7 +2505,7 @@ void em_reada16(PLW *wk) {
     value = a0_read(2);
     a0_work_calc(2);
     value += wk->ground_y;
-    if (M2C_FIELD(opp, s16 *, 0x42) <= value) {
+    if (opp->pos_y <= value) {
         next_read(wk);
         return;
     }
@@ -2520,7 +2520,7 @@ void em_reada17(PLW *wk) {
     value = a0_read(2);
     a0_work_calc(2);
     value += wk->ground_y;
-    if (M2C_FIELD(opp, s16 *, 0x42) >= value) {
+    if (opp->pos_y >= value) {
         next_read(wk);
         return;
     }

@@ -156,7 +156,7 @@ void ef_tame_set(PLW *wk) {
         ef_tame_pos_set(p);
         p->dir = 0;
         p->unk_0AC = 0;
-        M2C_FIELD(p, s32 *, 0x60) = 0x3F800000;
+        p->alpha_bits = 0x3F800000;
         p->disp_flags |= 0x40;
         p->unk_026 = 4;
         p->unk_027 = 1;
@@ -274,9 +274,9 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
         M2C_FIELD(n, u8 **, 0x2C) = model_work + 0x20;
         n->pos_x = wk->pos_x + ((wk->dir != 0) ? -x : x);
         n->pos_y = wk->pos_y + y;
-        M2C_FIELD(n, s32 *, 0x48) = 0x3F800000;
-        M2C_FIELD(n, s32 *, 0x4C) = 0x3F800000;
-        M2C_FIELD(n, s32 *, 0x50) = 0x3F800000;
+        n->unk_048_bits = 0x3F800000;
+        n->unk_04C_bits = 0x3F800000;
+        n->unk_050_bits = 0x3F800000;
         n->dir = wk->dir;
         n->disp_flags = n->disp_flags | 0x400;
         n->scale_z_bits = 0x3F800000;

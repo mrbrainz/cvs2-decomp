@@ -882,7 +882,7 @@ void pl05_sp32(PLW *wk) {
     if (temp_a0 == 0) {
         wk->step += 1;
         wk->disp_flags = 0x20;
-        M2C_FIELD(wk, s32 *, 0x60) = 0;
+        wk->alpha_bits = 0;
         pl_char_set(wk, 2, 8);
         pl_rate_add_x(wk);
         if ((wk->pos_x - temp_s1->pos_x) < 0) {
