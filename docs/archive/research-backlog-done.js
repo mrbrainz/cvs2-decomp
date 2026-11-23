@@ -81,6 +81,24 @@
   "note": "2026-11-01: Disproved 64-bit/u128 arg hypothesis; MWCC PS2 uses paddub rd, rs, $zero (0x70000028) as standard 128-bit GPR move and paddub rd, zero, zero to clear registers (even in 32-bit int f(int a) { return a; }). if_read7 diff was caused by m2c incorrectly chaining a0_work_calc(1) into if_read_sub, missing incoming wk copy into v0 preserved across the static helper call (which matched in R71). Findings recorded in NOTES.md."
  },
  {
+  "id": "D06",
+  "order": 6,
+  "phase": "T2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D05"
+  ],
+  "row": "RE / Mechanics docs",
+  "read": [
+   "docs/mechanics.md latest session section"
+  ],
+  "title": "Full animation/effect lifetime",
+  "description": "From move start to recovery: anim records, effect spawns, hitstop, W+0x1A4 freeze, until the neutral state.",
+  "done_when": "Timeline per frame with field writes and addresses.",
+  "note": "2026-11-23 Done (traced PCSX2): Ryu LP hadouken per-frame timeline (14 anim records, spawn F9, pl_to_normal F42, fireball hit F53 via pshl_pl_hit -> dm_data_set -> hs_timer_set, P2 hitstop W+0x14D=12, P2 neutral F79); turbo level 5 = 5 updates per 4 frames (turbo_check -> body_main second game_move_sub); W+0x1A4 0 throughout. docs/mechanics.md D06 section."
+ },
+ {
   "id": "D05",
   "order": 11,
   "phase": "T2",

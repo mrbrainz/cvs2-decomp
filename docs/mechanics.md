@@ -1327,3 +1327,41 @@ Patched PCSX2 DebugServer/MCP, SLUS-20246, save-state slot 1: training (Sys 0x49
 - Animation 1 vs 0 for LP is picked in `pl00_nml_p00` (pl22_nml_p00 shows the pattern: W+0x142 strength and W+0x202 distance choose close/far); Ryu's threshold and whether 1 = far LP are UNVERIFIED (W+0x202 not read).
 
 **Debugger cleanup:** all D05 breakpoints/watchpoints cleared; PCSX2 left running in training. Save-state slot 1 not overwritten.
+
+## D06: Ryu LP hadouken lifetime, press to both players neutral (traced PCSX2, 2026-11-23)
+
+Same scene and injection as D05 (training, P1 Ryu W=0x481780, P2 char 0x10 W=0x481D50, Csw overwritten at sw_set 0x19F808 for 2,2,3,3,6,6+LP). Driver `python3 -I try/scratch/d06/hadou_timeline.py 100` (scratch, not committed; log try/scratch/d06/hadou_timeline.log): stops at 0x19F808 every frame (row = state after the previous frame's logic) and at event breakpoints char_set3 0x1A33C0, ef_char_set 0x1A32E0, pshl00_set 0x29B380, pl_to_normal 0x2726C0, dm_data_set 0x1472B0, hs_timer_set 0x1476F0, hit_mark_set 0x147360, shl_slow_ck 0x1475A0. **F0 = the press frame** (one `sw_set` = one frame; Sys+0x18 and flFrame 0x3F1F5C both +1 per row).
+
+**Turbo runs 5 updates per 4 frames here.** Sys+0x117 (turbo level) = 5, Sys+0x11A (period) = 4 = 9 - level (`turbo_init`/`turbo_check`, src/body.c), Sys+0x119 counter. Every 4th frame `turbo_check` sets Sys+0x118 = 1 and `body_main` (asm 0x1928F8..0x192920) clears it, sets Sys+0x116 = 1 and branches back to 0x1927F8 for a second `game_move_sub`. Seen in the log as animation timers dropping by 2 and the fireball moving 6 instead of 3 px on F5/6, F13/14, F21/22, F25/26, F29/30, F33/34, F37/38 ... So **animation durations below are logic updates; wall frames = updates x 4/5 at this setting**. This explains D05's 9-VBlank spawn (12 updates).
+
+**Ryu animation kind 2 no 6 (LP hadouken), records at 0x93E234 (anim base + `pl00_sp10` pl_char_set(wk, 2, 6 + W+0x142)), PL_FRAME 0x14 bytes:**
+
+| rec | time | notes | entered (live) |
+|---|---|---|---|
+| 0 | 2 | sprite 0x201, hurt set 1 | F0 (pl00_sp10, char_set3 ra 0x1C41A8) |
+| 1-2 | 3, 3 | 0x202, 0x203 | F1, F4 |
+| 3 | 2 | 0x204, sound 0x3018, hurt set 36 | F6 |
+| 4 | 2 | 0x205, hurt set 37 | F8 |
+| 5 | 1 | 0x205, sound 0x3028, **unk_03 = 1** (-> W+0xB0) | F9 |
+| 6-7 | 4, 4 | 0x206, 0x207 | F10, F13 |
+| 8 | 15 | 0x208 | F17 |
+| 9-12 | 4 each | 0x209..0x20C (12: hurt set 1) | F29, F32, F35, F38 |
+| 13 | -1 | **flags 0x80** (jump record; u32 0x2978 follows) | F41 |
+
+No record has an attack box (atk_idx 0) or eff_no; **ef_char_set was not called** during the move. All record changes after F0 come from `pl_char_move` 0x1A3110 (char_set3 ra 0x1A31C4).
+
+**P1 per-frame (W+4..7 = routine/sub/act/step):**
+- F0: `pl_special_set` -> 1/0/7/0, `pl00_sp10` step 0 -> 1 (D05 chain).
+- F1..F9 step 1 (`pl00_sp11`: pl_char_move, wait for W+0xB0). **F9:** record 5 sets W+0xB0 = 1 -> step 2, **`pshl00_set(P1, 0)`** (ra 0x1C4208), W+0x1D6 = 1, P1+0x3AC = shell work 0x482620.
+- F10..F41 step 2 (`pl_suki_move` 0x29A010: recovery while W+0xB3 >= 0).
+- **F42:** record 13 makes W+0xB3 = 0x80 (s8 < 0) -> **`pl_to_normal`** (ra 0x29A02C), which sets the neutral animation (char_set3 ra 0x272704, rec 0x93BD70). Row F43: W+4..7 = 1/0/0/0, then 1/0/0/1 (pl_mv000 -> pl_mv001). **Move length 42 frames = 52 animation updates.**
+- W+0x1A4 (super freeze) read 0 at every frame boundary F0..F100: a special sets no freeze (freeze is the super path, Sessions 80-82).
+
+**Fireball (shell work 0x482620, `pshl00_00_move`/`pshl00_00_int`, src/pshl00.c):** spawns at owner x +/- 87 x scale, y + 64 x scale, vel_x = `pshl00_00_spd_tbl` 0x3D0B58[strength] (0x30000/0x40000/0x50000 = 3/4/5 px per update for L/M/H), timer 0xB4 (180 updates), ends early off screen (`screen_lr_ck`). Live LP: x 0x170000 at F10, +3 per frame (+6 on turbo frames), animation loops via the jump record (flags 0x80 at shell rec 0x941234 -> back to 0x941180).
+- **F53: hit.** `pshl_pl_hit` 0x14D0A0 -> `dm_data_set(shell, P2)` (ra 0x14D0C4) -> `shl_slow_ck` (ra 0x1476B8) -> `hs_timer_set` (ra 0x1472F4) -> `shl_slow_ck` (0x147300) -> `hit_mark_set(P2)` (ra 0x147314). Row F54: shell gone (P1+0x3AC no longer a shell), **P1 W+0x1D6 = 0** (fireball gate released), P2 W+4..7 = 1/1/0/0 (damage), `dm_normal` 0x26CF30 sets P2's hit animation (char_set3 ra 0x26CF68).
+- **P2 hitstop W+0x14D = 12** at F54, decremented once per update (12, 12, 11, 10, 8, ... with turbo double steps) to 0 at F65; P1 was not frozen (its animation kept advancing on F53/F54). P2 act 0 -> 1 at F65, step 2 at F78.
+- **F79: P2 `pl_to_normal`** from `pl_move1_exit` 0x26F3F0 (ra 0x26F5CC); P2 neutral (1/0/0/0, then pl_mv000) on F80.
+
+**UNVERIFIED:** which hs_timer_tbl row gave 12; hit spark effect calls below hit_mark_set (ef_hit_set not breakpointed); turbo level 5 is this save state's setting (not checked against the options menu); timings at turbo 0 would equal the record sums (12 updates to spawn, 52 to neutral) but were not measured.
+
+**Debugger cleanup:** driver cleared all breakpoints and resumed; PCSX2 left in training.
