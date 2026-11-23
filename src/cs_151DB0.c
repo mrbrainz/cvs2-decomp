@@ -12,6 +12,10 @@ extern void (*cs_menu_move_jp__432[])();
 static void cs_menu_move();
 #include "m2c.h"
 typedef struct { f32 a, b, c, d; } V4f;
+typedef struct { f32 x, y, z; } V3f;
+extern V4f op_argb_tbl[];
+extern V3f op_p3_tbl[];
+extern V3f cs_menu_001_pos[];
 s32 joy_ok_ck_sub();
 
 void draw_dm23();
@@ -539,7 +543,6 @@ static void cs_menu_move(void *arg0) {
     cs_menu_move_jp__432[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-extern V4f op_argb_tbl[];
 void cs_menu_000(PLW *wk);
 void cs_menu_000(PLW *wk) {
     s8 temp_v1;
@@ -561,7 +564,6 @@ void cs_menu_000(PLW *wk) {
     }
 }
 
-typedef struct { f32 x, y, z; } V3f;
 extern V3f cs_menu_001_pos[];
 extern V3f cs_menu_001_pos2[];
 static void lozenge_reset();
