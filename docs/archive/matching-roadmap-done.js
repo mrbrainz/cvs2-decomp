@@ -4068,6 +4068,23 @@
   "note": "2026-11-23: Done. 10 runs of 6 swarm-matcher workers, 369 targets, 171 integrated (1,203 -> 1,032 game INCLUDE_ASM) plus 16 byte-identical TU prep commits; 148.2M cache reads / 5.26M writes / 1.91M output (0.87M reads per match). Stop reason: 5-hour window reached 70% (2 -> 70%). Runs rows and R226 notes in docs/matching-swarm.md; per-run results try/scratch/swarm_r226_N/results.txt. Follow-ups: R227 (register-shift cluster), R228 (integration-blocked drafts), R229 (tucmp relocation-symbol check), R230 (next band run)."
  },
  {
+  "id": "R229",
+  "order": 176,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/tucmp.py",
+   "tools/match_normalize.py"
+  ],
+  "title": "tucmp: flag relocation-symbol mismatches instead of scoring them MATCH",
+  "description": "R226 run 9: tk_327CD0/tk_eff_mv5 scored tucmp MATCH while reading ffcursor_pos where the target reads ffcursor_pos__173 (0x50 apart); ninja failed with 4 differing bytes at 0x228790/0x2287D4. tucmp normalizes relocation operands, so a draft using the wrong (but same-shaped) symbol passes. Compare the relocation target symbol (and addend) per instruction, or report a separate symbol-mismatch line, so workers see it before staging.",
+  "done_when": "tucmp reports the tk_eff_mv5 ffcursor_pos draft as not MATCH; test added; no change to scores of correct drafts.",
+  "note": "2026-11-23: done in tools/draft_gate.py instead of tucmp (user brief): reloc rule compares %hi/%lo/%gp_rel/jal symbols of asm/nonmatchings/TU/FN.s with the draft identifiers (anon_*/jtbl_*, local labels and soft-float helpers exempt); rejects the R226 tk_eff_mv5 ffcursor_pos draft, 0 hits over 3,193 matched src functions; stage, integrate-batch and the worker loop all run the gate (8fe6bc4d)."
+ },
+ {
   "id": "R230",
   "order": 177,
   "phase": "P2",
