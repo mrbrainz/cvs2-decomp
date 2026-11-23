@@ -76,7 +76,7 @@ INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_moji);
 
 static void tk_eff_mv4(void *arg0);
 extern s8 tmp_user_handle[];
-void tk_eff_mv3();
+static void tk_eff_mv3(PLW *wk);
 void tk_eff_mv5();
 s32 nwSetMenu_SelectHandleName(u8 *p);
 s32 nwSetMenu_SelectHandleName(u8 *p) {
@@ -145,7 +145,45 @@ s32 nwSetMenu_SelectHandleName(u8 *p) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv3);
+extern f32 cursor_pos__152[];
+static void tk_eff_mv3(PLW *wk) {
+    s8 temp_a2;
+    PLW *temp_s0;
+
+    temp_a2 = wk->unk_005;
+    temp_s0 = wk->link;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_005 = temp_a2 + 1;
+        M2C_FIELD(wk, s32 *, 0x30) = 0;
+        netInit_Cursor(wk);
+        /* fallthrough */
+    case 1:
+    case 2:
+        M2C_FIELD(wk, f32 *, 0x34) = cursor_pos__152[(u8) temp_s0->unk_008[0]];
+        if ((u8) temp_s0->unk_008[4] == 1) {
+            wk->unk_005 = 3;
+            netInit_Cursor(wk);
+        } else {
+            tk_bright_sub(wk);
+        }
+        break;
+    case 3:
+        if ((u8) temp_s0->unk_008[4] == 1) {
+            tk_kettei_sub(wk);
+        } else {
+            wk->unk_005 = temp_a2 + 1;
+        }
+        break;
+    case 4:
+        if ((u8) temp_s0->unk_008[4] != 0) {
+            tk_bright_sub(wk);
+        } else {
+            wk->unk_005 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv5);
 
