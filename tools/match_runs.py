@@ -39,11 +39,33 @@ def parse_time(value):
         return None
 
 
+SWARM_OWNER = re.compile(r'^swarm-(.+)-w(\d+)$')
+
+
+def swarm_current(tasks):
+    """R233: the target each swarm worker is on: its running claim, else its claim with the latest heartbeat
+    (first in queue order on a tie). Other claims of that owner are queued, not workers."""
+    best = {}
+    for i, t in enumerate(tasks):
+        owner = t.get('owner') or ''
+        if t.get('status') not in ('claimed', 'running') or not SWARM_OWNER.match(owner):
+            continue
+        key = (t['status'] == 'running', t.get('heartbeat') or '', -i)
+        if owner not in best or key > best[owner][0]:
+            best[owner] = (key, t['target'])
+    return {owner: target for owner, (_, target) in best.items()}
+
+
 def workers(tasks, now):
-    """One row per active queue task (the queue records one owner per claimed target)."""
+    """One row per active queue task (the queue records one owner per claimed target); R233: a swarm worker's
+    queued claims are left out (one row per swarm worker, its current target)."""
     out = []
+    current = swarm_current(tasks)
     for t in tasks:
         if t.get('status') not in ACTIVE:
+            continue
+        owner = t.get('owner') or ''
+        if SWARM_OWNER.match(owner) and t.get('status') in ('claimed', 'running') and current.get(owner) != t['target']:
             continue
         claimed = next((h.get('time') for h in reversed(t.get('history', [])) if h.get('event') == 'claimed'), None)
         started, beat = parse_time(claimed), parse_time(t.get('heartbeat'))
@@ -224,9 +246,112 @@ def permuter_runs(root, limit=10):
     return out
 
 
+def _score(value):
+    if value in (0, 'MATCH'):
+        return 0
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    m = re.fullmatch(r'diff=(\d+)', str(value))
+    return int(m.group(1)) if m else None
+
+
+def _done_result(task, recorded):
+    """Final per-target result: the run's RESULT line when recorded, else the queue task."""
+    if recorded:
+        return recorded.get('result'), recorded.get('diff')
+    if task is None:
+        return None, None
+    value = _score(task.get('result'))
+    if task.get('status') == 'blocked' and value is None:
+        return 'blocked', None
+    if value == 0:
+        return 'MATCH', 0
+    return ('diff', value) if value is not None else (None, None)
+
+
+def swarm_runs(root, tasks, rows, now, limit=10):
+    """R233: swarm runs (match_swarm.py runs rows, purpose 'swarm', plus live swarm-TAG-wN owners without a row) as
+    worker lanes: current (running / latest heartbeat), queued (other claims of the worker), done (the rest, with
+    result, attempts and scores). Scores are TU-context tucmp attempts (kind 'tucmp', R232) when recorded, else the
+    worker's `matching.py run` diffs, labelled by scores_source."""
+    import match_db
+    by_target = {t['target']: t for t in tasks}
+    current = swarm_current(tasks)
+    owned = {}
+    for t in tasks:
+        m = SWARM_OWNER.match(t.get('owner') or '')
+        if m and t.get('status') in ('claimed', 'running'):
+            owned.setdefault(m.group(1), {}).setdefault(m.group(2), []).append(t['target'])
+    records = {}
+    for r in rows:
+        owner, target = r.get('owner') or '', r.get('target')
+        if target and SWARM_OWNER.match(owner) and r.get('kind') in ('tucmp', 'summary'):
+            records.setdefault((owner, target), []).append(r)
+    runs = [dict(row, tag=(row.get('settings') or {}).get('tag') or row['run_id'].removeprefix('swarm-'))
+            for row in match_db.runs_list(Path(root) / 'try/matching', purpose='swarm', limit=limit)]
+    known = {r['tag'] for r in runs}
+    for tag in sorted(set(owned) - known):  # a live run the orchestrator did not open with match_swarm.py start
+        runs.insert(0, dict(run_id='swarm-' + tag, tag=tag, status=None, settings={}, summary=None,
+                            started_at=None, finished_at=None, stop_reason=None))
+    out = []
+    for row in runs:
+        tag, settings, summary = row['tag'], row.get('settings') or {}, row.get('summary') or {}
+        results = summary.get('results') or {}
+        lanes_in = {str(w): list(ts) for w, ts in (settings.get('groups') or {}).items()}
+        for w, ts in owned.get(tag, {}).items():
+            lane = lanes_in.setdefault(w, [])
+            lane += [t for t in ts if t not in lane]
+        lanes, live = [], False
+        for w in sorted(lanes_in, key=lambda x: (len(x), x)):
+            owner = f'swarm-{tag}-w{w}'
+            cur, beat_age, items = None, None, []
+            for target in lanes_in[w]:
+                task = by_target.get(target)
+                mine = task is not None and task.get('owner') == owner and task.get('status') in ('claimed', 'running')
+                state = ('current' if current.get(owner) == target else 'queued') if mine else 'done'
+                if state == 'current':
+                    cur = target
+                    beat = parse_time(task.get('heartbeat'))
+                    beat_age = round((now - beat).total_seconds()) if beat else None
+                recs = records.get((owner, target), [])
+                tucmp = [_score(r.get('diff_after')) for r in recs if r.get('kind') == 'tucmp']
+                run = [_score(r.get('diff_after')) for r in recs if r.get('kind') == 'summary']
+                tucmp, run = [x for x in tucmp if x is not None], [x for x in run if x is not None]
+                scores, source = (tucmp, 'tucmp') if tucmp else (run, 'run') if run else ([], None)
+                recorded = results.get(target)
+                result, diff = _done_result(task, recorded) if state == 'done' else (None, None)
+                attempts = recorded.get('attempts') if recorded and recorded.get('attempts') is not None else \
+                    len([r for r in recs if r.get('kind') == 'summary'])
+                items.append(dict(target=target, state=state, status=task.get('status') if task else None,
+                                  result=result, diff=diff, attempts=attempts, scores=scores[-40:], scores_source=source))
+            cur_state = None
+            if cur is not None:
+                cur_state = 'unknown' if beat_age is None else 'stale' if beat_age > STALE else 'active'
+                live = live or cur_state == 'active'
+            lanes.append(dict(worker='w' + w, owner=owner, current=cur, current_state=cur_state,
+                              heartbeat_age_s=beat_age, targets=items))
+        every = [i for lane in lanes for i in lane['targets']]
+        status = row.get('status')
+        state = 'active' if live else 'stopped' if status in ('completed', 'failed', 'interrupted') else 'unknown'
+        integrated = summary.get('integrated')
+        if integrated is None:
+            integrated = sum(by_target.get(i['target'], {}).get('status') == 'integrated' for i in every)
+        staged = summary.get('staged')
+        if staged is None:
+            staged = sum(i['result'] == 'MATCH' for i in every)
+        out.append(dict(run=row['run_id'], kind='swarm', tag=tag, state=state, status=status,
+                        band=settings.get('band'), model=settings.get('model'), first=row.get('started_at'),
+                        last=row.get('finished_at'), stop=row.get('stop_reason'), total=len(every),
+                        done=sum(i['state'] == 'done' for i in every), staged=staged, integrated=integrated,
+                        prep_commits=summary.get('prep_commits'), include_asm=summary.get('include_asm'),
+                        tokens=summary.get('tokens'), lanes=lanes))
+    return out
+
+
 def activity(root, tasks, rows, now=None):
     now = now or datetime.now(timezone.utc)
     w = workers(tasks, now)
     sup = supervisor_runs(root)
     return dict(state='active' if w else 'idle', workers=w, supervisor_runs=sup,
-                daemon_runs=daemon_runs(rows), permuter_runs=permuter_runs(root), parked=parked(rows), stale_after_s=STALE)
+                daemon_runs=daemon_runs(rows), permuter_runs=permuter_runs(root), swarm_runs=swarm_runs(root, tasks, rows, now),
+                parked=parked(rows), stale_after_s=STALE)

@@ -154,5 +154,55 @@ class RunActivityTests(unittest.TestCase):
         self.assertEqual((queue / 'queue.json').read_bytes(), queue_bytes)
 
 
+class SwarmLanes(unittest.TestCase):
+    """R233: swarm claims grouped into worker lanes; queued claims are not workers."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        task = lambda t, st, owner=None, beat=None, result=None: dict(target=t, status=st, owner=owner, heartbeat=beat,
+                                                                       result=result, history=[])
+        self.tasks = [task('a/cur', 'claimed', 'swarm-r9-w1', ago(30)), task('a/q', 'claimed', 'swarm-r9-w1', ago(900)),
+                      task('a/done', 'submitted', 'swarm-r9-w1', None, 'MATCH'), task('b/blk', 'blocked', None, None, 'diff=40'),
+                      task('c/live', 'running', 'swarm-x-1-w10', ago(500)), task('d/other', 'claimed', 'w2', ago(10))]
+        self.rows = [dict(target='a/cur', owner='swarm-r9-w1', kind='summary', diff_after='diff=12'),
+                     dict(target='a/cur', owner='swarm-r9-w1', kind='summary', diff_after='diff=7'),
+                     dict(target='a/done', owner='swarm-r9-w1', kind='summary', diff_after='compile'),
+                     dict(target='a/done', owner='swarm-r9-w1', kind='tucmp', diff_after=0)]
+
+    def test_workers_keep_one_current_claim_per_swarm_worker(self):
+        rows = r.workers(self.tasks, NOW)
+        self.assertEqual(sorted(w['target'] for w in rows), ['a/cur', 'c/live', 'd/other'])
+
+    def test_lanes_progress_and_score_source(self):
+        import match_db
+        match_db.runs_upsert(self.root / 'try/matching', 'swarm-r9', purpose='swarm', status='running',
+                             settings=dict(tag='r9', band='1-20', groups={'1': ['a/cur', 'a/q', 'a/done'], '2': ['b/blk']}),
+                             summary=dict(results={'b/blk': dict(result='blocked', diff=None, attempts=3)}))
+        runs = r.swarm_runs(self.root, self.tasks, self.rows, NOW)
+        self.assertEqual([x['run'] for x in runs], ['swarm-x-1', 'swarm-r9'])  # a live owner without a row comes first
+        live, r9 = runs
+        self.assertEqual((live['tag'], live['state'], [l['worker'] for l in live['lanes']]), ('x-1', 'unknown', ['w10']))
+        self.assertEqual(live['lanes'][0]['current_state'], 'stale')
+        self.assertEqual((r9['state'], r9['total'], r9['done'], r9['staged'], r9['integrated']), ('active', 4, 2, 1, 0))
+        w1, w2 = r9['lanes']
+        self.assertEqual((w1['current'], w1['current_state'], w1['heartbeat_age_s']), ('a/cur', 'active', 30))
+        states = {t['target']: t for t in w1['targets']}
+        self.assertEqual([states[k]['state'] for k in ('a/cur', 'a/q', 'a/done')], ['current', 'queued', 'done'])
+        self.assertEqual((states['a/cur']['scores'], states['a/cur']['scores_source']), ([12, 7], 'run'))
+        self.assertEqual((states['a/done']['result'], states['a/done']['scores'], states['a/done']['scores_source']),
+                         ('MATCH', [0], 'tucmp'))
+        self.assertEqual((w2['targets'][0]['result'], w2['targets'][0]['attempts']), ('blocked', 3))
+
+    def test_finished_run(self):
+        import match_db
+        match_db.runs_upsert(self.root / 'try/matching', 'swarm-old', purpose='swarm', status='completed',
+                             settings=dict(groups={'1': ['b/blk']}), summary=dict(integrated=5, staged=6))
+        old = [x for x in r.swarm_runs(self.root, self.tasks, self.rows, NOW) if x['run'] == 'swarm-old'][0]
+        self.assertEqual((old['state'], old['integrated'], old['staged'], old['tag']), ('stopped', 5, 6, 'old'))
+        self.assertEqual(old['lanes'][0]['targets'][0]['result'], 'diff')
+
+
 if __name__ == '__main__':
     unittest.main()
