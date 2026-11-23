@@ -158,7 +158,72 @@ void pshl19_01_move(PLW *wk) {
     pshl19_01_jmp_tbl__106[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_01_int);
+void pshl19_01_int(PLW *wk);
+void pshl19_01_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0_2;
+    u8 *temp_v1;
+    u8 *temp_s1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    temp_s1 = (u8 *)temp_s0 + 0x3C0;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+    wk->unk_17C[0] = 1;
+    wk->unk_144 = (s16) wk->unk_142;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 3);
+    wk->dir = temp_s0->dir;
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = 0x50000;
+        break;
+    case 1:
+        wk->vel_x = 0x60000;
+        break;
+    case 2:
+        wk->vel_x = 0x70000;
+        break;
+    }
+    wk->acc_x = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
+    if (temp_s0->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    if (temp_s0->dir == 1) {
+        var_v0_2 = fptosi((f32) temp_s0->pos_x + (104.0f * temp_s0->unk_048));
+    } else {
+        var_v0_2 = fptosi((f32) temp_s0->pos_x - (104.0f * temp_s0->unk_048));
+    }
+    wk->pos_x = (s16) var_v0_2;
+    wk->pos_y = fptosi((f32) temp_s0->pos_y + (72.0f * temp_s0->unk_04C));
+    wk->disp_flags = 0;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_002 = 1;
+    wk->timer = 0xB4;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->acc_x = 6;
+    temp_s1[2] = 0;
+    temp_s1[3] = 0;
+}
 
 void pshl19_01_mov(PLW *wk) {
     s16 temp_v1_3;
