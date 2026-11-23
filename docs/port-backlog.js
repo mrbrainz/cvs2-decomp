@@ -496,7 +496,7 @@
     "order": 56,
     "phase": "Q4",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P74"
     ],
@@ -509,7 +509,8 @@
     "title": "CPU and GPU mixed-frame coherence",
     "description": "Exercise native title frames that mix CPU framebuffer access with PortHalGpu draws. Resolve the documented alpha-above-0x80 and readback/re-upload differences, including clear and subsequent blended draws, while retaining the headless CPU reference path.",
     "done_when": "A repeatable native title-frame capture compares CPU and GPU RGBA output after mixed writes and readback; alpha clear/readback cases match, remaining pixel differences have explicit measured bounds and regression checks, and frame hashes are stable across two runs.",
-    "origin": "User 2026-11-20: add desktop-port work after P64"
+    "origin": "User 2026-11-20: add desktop-port work after P64",
+    "note": "2026-11-23, 8ebf84c0: Fixed lost CPU framebuffer writes before the first HAL draw. A new gpumixedtest failed before and passed after: two CPU writes, separated by HAL readback, survive nonoverlapping GPU draws. Clear RGB (17,34,51) matches, while HAL readback alpha remains capped at 0x80 versus CPU 0xFF; P80 documents why high-alpha storage/Ad blending is unsupported on the RGBA8 UNORM target. make -C port test, gputest and two deterministic 60-flip title CPU/HAL fixtures passed; aligned frame57 RGB counts unchanged CPU 267101, HAL 269013, CPU/HAL 164764. P69 remains in progress because alpha clear/readback and subsequent high-alpha blending do not meet done_when; see docs/port_hal_spike.md."
    }
   ],
   "completed_ids": [
