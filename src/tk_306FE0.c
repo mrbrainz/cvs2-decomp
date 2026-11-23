@@ -288,7 +288,39 @@ static void tk_mmenu_mv02(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv01);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_taskbar_disp);
+extern u8 COM_R_No_1;
+extern u8 mask_type_tbl[];
+extern s32 tk_mmenu_mv00[];
+extern s32 tk_mmenu_mv01[];
+void tk_taskbar_disp(void);
+void tk_taskbar_disp(void) {
+    void *temp_v0;
+    u8 temp_s1;
+    s32 var_s1;
+    void *temp_v0_2;
+    void *temp_v0_3;
+
+    TASK_ACT_FLAG = -1;
+    ROOM_EXIT_FLAG = 0;
+    Sound_Heart_SYSTEM(0, 0x92);
+    temp_s1 = mask_type_tbl[COM_R_No_1];
+    temp_v0 = (void *) (tk_eff_set(1, 0xB, tk_mmenu_mv00));
+    M2C_FIELD(temp_v0, u8 *, 0x20) = temp_s1;
+    M2C_FIELD(tk_eff_set(1, 0x9D, (s32 *) tk_mmenu_mv02), void **, 0x14) = temp_v0;
+    temp_v0_2 = (void *) (tk_eff_set(1, 0x1B, tk_mmenu_mv01));
+    M2C_FIELD(temp_v0_2, void **, 0x14) = temp_v0;
+    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+    var_s1 = 0;
+    do {
+        if (temp_s1 & 0xFF & (4 >> var_s1)) {
+            temp_v0_3 = (void *) (tk_eff_set(1, 0x1C, tk_mmenu_mv01));
+            M2C_FIELD(temp_v0_3, void **, 0x14) = temp_v0;
+            M2C_FIELD(temp_v0_3, s8 *, 0x20) = 1;
+            M2C_FIELD(temp_v0_3, s8 *, 0x8C) = var_s1;
+        }
+        var_s1 += 1;
+    } while (var_s1 < 3);
+}
 
 extern s8 dialog_flag;
 extern u8 tk_dialog_mv00[];
