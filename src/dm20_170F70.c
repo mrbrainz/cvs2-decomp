@@ -207,6 +207,7 @@ extern void (*dm20_01_work_move01_jp__256[2])();
 extern void (*dm20_01_work_move02_jp__285[2])();
 void dm20_01_work_move();
 extern s8 *dm20_01_set_tbl[1];
+extern s32 *dm20_01_tbl[1];
 static void dm20_01_work_set(void) {
     s32 var_s0;
     s32 var_s1;
@@ -254,7 +255,6 @@ extern u8 model_work[];
 extern u8 dm20_01_fad_tbl[];
 extern u8 dm20_01_pos_tbl[];
 extern u8 dm20_01_scl_tbl[];
-extern M2C_UNK dm20_01_tbl;
 void dm20_01_work_move_00_00(PLW *wk);
 void dm20_01_work_move_00_00(PLW *wk) {
     struct v3 { f32 x, y, z; };
