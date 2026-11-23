@@ -168,6 +168,9 @@ def tucmp_score(tu, fn, draft, root=ROOT, timeout=60, scratch=None):
 
 def prior(targets, runs_glob, root=ROOT, timeout=60, scratch=None, score=tucmp_score):
     """[(target, (score, abs draft) | None)] for every target."""
+    if scratch:
+        # tucmp's mkdtemp fails on a missing MATCH_SCRATCH, which scored every draft None (d25-3).
+        Path(scratch).mkdir(parents=True, exist_ok=True)
     out = []
     for t in targets:
         tu, fn = t.split('/')

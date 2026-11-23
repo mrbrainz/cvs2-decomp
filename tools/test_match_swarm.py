@@ -69,6 +69,12 @@ class Swarm(unittest.TestCase):
         self.assertTrue(rows[0][1][1].endswith('swarm_r2/w1/tu_a/a3.c'))
         self.assertEqual(rows[1], ('tu/b', None))
 
+    def test_prior_creates_scratch(self):
+        scratch = self.root / 'try/scratch/swarm_new/tmp'
+        ms.prior(['tu/a'], 'try/scratch/swarm_none*', root=self.root, scratch=scratch,
+                 score=lambda tu, fn, f, **kw: 0)
+        self.assertTrue(scratch.is_dir())
+
     def test_tokens_count_each_message_once(self):
         d = self.root / 'subagents'; d.mkdir()
         u = dict(cache_read_input_tokens=100, cache_creation_input_tokens=10, output_tokens=5, input_tokens=1)
