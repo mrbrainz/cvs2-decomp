@@ -295,9 +295,9 @@ void st07_0f_move(PLW *arg0) {
             break;
         }
         arg0->disp_flags = (s32) (arg0->disp_flags | 1);
-        M2C_FIELD(arg0, f32 *, 0x6C) = var_f0;
-        M2C_FIELD(arg0, f32 *, 0x68) = var_f0;
-        M2C_FIELD(arg0, f32 *, 0x64) = var_f0;
+        arg0->scale_z = var_f0;
+        arg0->scale_y = var_f0;
+        arg0->scale_x = var_f0;
     } else {
         arg0->disp_flags = 1;
     }

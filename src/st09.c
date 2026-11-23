@@ -79,9 +79,9 @@ void st09_02_move(PLW *wk) {
     }
     s = 0.9f + 0.1f * flSin((3.1415927f * (f32) (wk->timer * 4)) / 180.0f);
     wk->disp_flags = 0x400;
-    M2C_FIELD(wk, f32 *, 0x6C) = s;
-    M2C_FIELD(wk, f32 *, 0x68) = s;
-    M2C_FIELD(wk, f32 *, 0x64) = s;
+    wk->scale_z = s;
+    wk->scale_y = s;
+    wk->scale_x = s;
     wk->disp_flags |= 1;
     if ((s8)++wk->step >= 0x10) {
         wk->step = 0;

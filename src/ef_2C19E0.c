@@ -309,9 +309,9 @@ void ef_hit_move02(PLW *wk) {
         wk->unk_048 = motion_float_liner(set02_e149_scl[wk->unk_020], wk->timer, set02_alp_mot[2 + wk->unk_020]) / 16.0f;
         wk->unk_04C = motion_float_liner(set02_e149_scl[wk->unk_020], wk->timer, set02_alp_mot[2 + wk->unk_020]) / 16.0f;
         t = motion_float_liner(set02_e149_alp[wk->unk_020], wk->timer, set02_alp_mot[6 + wk->unk_020]) / 16.0f;
-        M2C_FIELD(wk, f32 *, 0x64) = t;
-        M2C_FIELD(wk, f32 *, 0x6C) = t;
-        M2C_FIELD(wk, f32 *, 0x68) = t;
+        wk->scale_x = t;
+        wk->scale_z = t;
+        wk->scale_y = t;
         a1c->v = a1c->v + 1;
         if (wk->timer > D_003F142A[wk->unk_020]) {
             wk->unk_004 = 2;

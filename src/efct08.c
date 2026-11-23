@@ -217,9 +217,9 @@ void efct08_mask_mov(PLW *wk) {
             }
         }
         wk->unk_002 = temp_s0->unk_002;
-        M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(temp_s0, f32 *, 0x64);
-        M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(temp_s0, f32 *, 0x68);
-        M2C_FIELD(wk, f32 *, 0x6C) = M2C_FIELD(temp_s0, f32 *, 0x6C);
+        wk->scale_x = temp_s0->scale_x;
+        wk->scale_y = temp_s0->scale_y;
+        wk->scale_z = temp_s0->scale_z;
     }
     mask_char_set(wk, temp_s0);
     wk->dir = temp_s0->dir;
@@ -461,9 +461,9 @@ void efct08_nail_mov(PLW *wk) {
             }
         }
         wk->unk_002 = temp_s0->unk_002;
-        M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(temp_s0, f32 *, 0x64);
-        M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(temp_s0, f32 *, 0x68);
-        M2C_FIELD(wk, f32 *, 0x6C) = M2C_FIELD(temp_s0, f32 *, 0x6C);
+        wk->scale_x = temp_s0->scale_x;
+        wk->scale_y = temp_s0->scale_y;
+        wk->scale_z = temp_s0->scale_z;
     }
     nail_char_set(wk, temp_s0);
     wk->dir = temp_s0->dir;

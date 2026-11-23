@@ -194,8 +194,8 @@ void dm08_id02_move(PLW *wk) {
     wk->unk_088 = temp_a2 + 3;
     wk->unk_02C = model_work + 0x40;
     wk->timer += 0x200;
-    M2C_FIELD(wk, f32 *, 0x100) = (f32) (M2C_FIELD(wk, f32 *, 0x54) * (16.0f * flSin((3.1415927f * (f32) wk->timer) / 180.0f)));
-    M2C_FIELD(wk, f32 *, 0x104) = (f32) (M2C_FIELD(wk, f32 *, 0x58) * (16.0f * flCos((3.1415927f * (f32) wk->timer) / 180.0f)));
+    M2C_FIELD(wk, f32 *, 0x100) = (f32) (wk->unk_054 * (16.0f * flSin((3.1415927f * (f32) wk->timer) / 180.0f)));
+    M2C_FIELD(wk, f32 *, 0x104) = (f32) (wk->unk_058 * (16.0f * flCos((3.1415927f * (f32) wk->timer) / 180.0f)));
 }
 
 void dm08_id03();
@@ -312,7 +312,7 @@ void dm08_id08(PLW *wk) {
             wk->timer = 8;
             /* fallthrough */
         case 1:
-            wk->unk_04C += M2C_FIELD(wk, f32 *, 0x58);
+            wk->unk_04C += wk->unk_058;
             temp_v1 = wk->timer - 1;
             wk->timer = temp_v1;
             if ((s16) temp_v1 < 0) {

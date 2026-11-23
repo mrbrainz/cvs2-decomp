@@ -206,9 +206,9 @@ void dm02_move_013(PLW *wk) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;
         }
-        M2C_FIELD(wk, f32 *, 0x64) = (f32) M2C_FIELD(temp_a3, f32 *, 0x64);
-        M2C_FIELD(wk, f32 *, 0x68) = (f32) M2C_FIELD(temp_a3, f32 *, 0x68);
-        M2C_FIELD(wk, f32 *, 0x6C) = (f32) M2C_FIELD(temp_a3, f32 *, 0x6C);
+        wk->scale_x = (f32) temp_a3->scale_x;
+        wk->scale_y = (f32) temp_a3->scale_y;
+        wk->scale_z = (f32) temp_a3->scale_z;
         break;
     case 2:
         Push_work();
@@ -277,7 +277,7 @@ void dm02_move_016(PLW *wk) {
             wk->unk_002 = 0;
             break;
         }
-        fa_wk_30->v = (f32) (fa_wk_30->v + M2C_FIELD(wk, f32 *, 0x54));
+        fa_wk_30->v = (f32) (fa_wk_30->v + wk->unk_054);
         fa_wk_34->v = (f32) (fa_wk_34->v + fa_wk_58->v);
         fa_wk_58->v = (f32) (fa_wk_58->v + wk->unk_074);
         break;
