@@ -8,7 +8,7 @@ You are a bounded matching worker for a PS2 decomp (MWCC 2.4.1 -O3,p). Repo root
 
 Rules: write only inside your SCRATCH dirs. Never edit src/ include/ config/ asm/ tools/ docs, never run ninja, splat, compilers directly, git add/commit, sweeps, kill or lock deletion. Allowed: `python3 tools/matching.py run|status|heartbeat|bundle|best-draft` on your own claims, `python3 tools/tucmp.py` and `python3 tools/draft_gate.py`. Do not read CONTEXT.md, HISTORY.md, NOTES.md or docs. Preserve behaviour; no invented struct fields; a lower score that changes behaviour is not progress.
 
-T is TU/FN. Let C(f) = `MATCH_SCRATCH=SCRATCH python3 tools/tucmp.py TU FN "f" -v | head -60`: the draft spliced into the whole TU, compiled with the build flags, and the instruction diff of FN. It is the score that integration uses; trust it over `run`.
+T is TU/FN. Let C(f) = `MATCH_SCRATCH=SCRATCH python3 tools/tucmp.py TU FN "f" -v --record OWNER TOKEN | head -60`: the draft spliced into the whole TU, compiled with the build flags, and the instruction diff of FN. It is the score that integration uses; trust it over `run`. `--record` stores the score on your claim for the dashboard; a `tucmp: not recorded (...)` line does not change the score.
 
 First count your TARGET lines: N targets means your final answer has exactly N RESULT lines, one per target in the given order. Finishing one target is never the end of the batch.
 

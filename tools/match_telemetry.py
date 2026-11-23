@@ -14,7 +14,7 @@ import json
 import math
 from pathlib import Path
 
-KINDS = ('call', 'cpu', 'summary', 'park', 'result')
+KINDS = ('call', 'cpu', 'summary', 'park', 'result', 'tucmp')  # R232: tucmp = TU-context score (tucmp.py --record)
 COUNTED = ('call', 'cpu')
 
 

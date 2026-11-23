@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Score a draft inside its TU without touching src/: tools/tucmp.py TU FN DRAFT.c [-v] [--base REV] [--sub "OLD=>NEW" ...]
+  [--record OWNER TOKEN]  R232: also write the result as a kind='tucmp' attempt on that claim (matching.db)
 Takes src/<TU>.c from git (HEAD, or --base), replaces INCLUDE_ASM(..., FN) with DRAFT.c via automatch._apply_one
 (the integration splice), compiles with the ninja flags, and diffs FN only (cmpfn normalization).
 Catches IPA effects (MWCC keeps regs live across calls to TU functions) that cmpfn alone cannot."""
@@ -13,9 +14,30 @@ base = "HEAD"
 if "--base" in rest: i = rest.index("--base"); base = rest[i+1]; del rest[i:i+2]
 srcfile = None
 if "--srcfile" in rest: i = rest.index("--srcfile"); srcfile = rest[i+1]; del rest[i:i+2]
+record = None
+if "--record" in rest: i = rest.index("--record"); record = rest[i+1:i+3]; del rest[i:i+3]
 subs = []
 while "--sub" in rest: i = rest.index("--sub"); subs.append(rest[i+1].split("=>")); del rest[i:i+2]
 tu, fn, draft = rest
+
+
+def recorded(result):
+    """R232: write the score to the claim; a recording failure is reported, never changes the score or exit code."""
+    if not record:
+        return
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import matching
+        matching.record_tucmp(matching.Queue(matching.default_queue()), f"{tu}/{fn}", record[0], record[1], result,
+                              open(draft).read())
+    except Exception as exc:  # noqa: BLE001
+        print(f"tucmp: not recorded ({exc})", file=sys.stderr)
+
+
+def compile_failed():
+    recorded("compile"); sys.exit(1)
+
+
 src = open(srcfile).read() if srcfile else subprocess.run(["git", "show", f"{base}:src/{tu}.c"], capture_output=True, text=True, check=True).stdout
 for x, y in subs: assert x in src, x; src = src.replace(x, y)
 pat = re.compile(r'INCLUDE_ASM\("asm/nonmatchings/[^"]+",\s*%s\);' % re.escape(fn))
@@ -26,22 +48,22 @@ os.makedirs(scratch, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import automatch as am
 src = am.splice_draft(src, tu, fn, draft)
-if src is None: print("draft has no definition of " + fn); print("compile"); sys.exit(1)
+if src is None: print("draft has no definition of " + fn); print("compile"); compile_failed()
 c = f"{scratch}/tu_{fn}.c"; o = f"{scratch}/tu_{fn}.o"
 open(c, "w").write(src)
 import mwcc_guard
 mwcc_guard.refuse_if_stuck()
 msg = mwcc_guard.precheck_message(open(draft).read(), src)
 if msg:
-    print(msg); print("compile"); sys.exit(1)
+    print(msg); print("compile"); compile_failed()
 rc, out, timed_out = mwcc_guard.run_bounded(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", 300, shell=True)
 if timed_out:
-    print("compile timeout"); sys.exit(1)
+    print("compile timeout"); compile_failed()
 r = subprocess.CompletedProcess([], rc, out, "")
 if r.returncode:
     out = r.stdout + r.stderr
     end = out.find("Errors caused tool to abort.")  # MWCC's message, not the traceback after it
-    print(out[max(0, end - 2000):end + 28] if end >= 0 else r.stdout[-2000:] + r.stderr[-1000:]); print("compile"); sys.exit(1)
+    print(out[max(0, end - 2000):end + 28] if end >= 0 else r.stdout[-2000:] + r.stderr[-1000:]); print("compile"); compile_failed()
 tgt = subprocess.run(f"grep -rl 'glabel {fn}$' asm/nonmatchings/{tu}", shell=True, capture_output=True, text=True).stdout.split()
 if not tgt:
     sys.exit(f"tucmp: no asm for {fn} under asm/nonmatchings/{tu}")
@@ -64,6 +86,8 @@ except ValueError as exc:
     sys.exit(str(exc))
 import lui_check
 lt, lc = lui_check.mismatches(open(tgt).read().splitlines(), dr.splitlines())
-print(f"{tu}/{fn}: {'MATCH' if not diff else str(sum(1 for x in diff if x[:1] in '+-')-2)+' diff lines'}")
+lines = sum(1 for x in diff if x[:1] in '+-') - 2
+print(f"{tu}/{fn}: {'MATCH' if not diff else str(lines)+' diff lines'}")
+recorded('MATCH' if not diff else f'diff={lines}')
 if lt or lc: print("LUI MISMATCH: target-only " + ",".join(f"0x{x:04X}" for x in lt) + " draft-only " + ",".join(f"0x{x:04X}" for x in lc))
 if diff and v: print("\n".join(diff[:int(os.environ.get("TUN","60"))]))

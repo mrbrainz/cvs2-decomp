@@ -58,7 +58,7 @@ Header: **Live**, **Paused** (your choice) or **Disconnected** (last data stays,
 - **Swarm** (Overview, only while a swarm run is active; every swarm run is also under Runs → Recent runs, expandable): one lane per
   worker (`swarm-TAG-wN` owners) with its current target (running claim, else the claim with the latest heartbeat), queued claims
   and done targets (result, attempts, scores), a done/total progress bar and staged/integrated counts from the run's
-  `match_swarm.py` runs row (docs/matching-swarm.md). Scores are TU-context tucmp attempts when recorded (R232), otherwise the
+  `match_swarm.py` runs row (docs/matching-swarm.md). Scores are TU-context tucmp attempts when recorded (R232: workers run `tucmp.py --record`), otherwise the
   worker's `matching.py run` diffs, labelled "run diffs (not TU context)". A swarm worker's queued claims are not listed as
   workers (Now and Runs show one row per swarm worker). A live swarm owner without a runs row still gets lanes.
 - **Pipeline**: queue landscape, the **Run pipeline** form, **Integrate matches (N)**, **Stop**, and the target grid (below).
