@@ -1234,6 +1234,23 @@
   "note": "2026-10-30 Claude Opus 5.5: ran permute_batch on 226 game near misses (latest automatch diff 1-4: 16 at 1, 96 at 2, 22 at 3, 92 at 4; libraries/lobby/SDK excluded; try/r68/list.txt), --time 300 per function, 3 parallel x 2 jobs, ~6.5 h CPU-only. Result: 0 MATCH and 0 improvements; 224 'none' (no permuter output better than the base draft) and 2 permuter errors (pshl2b_00_die0 and one other, exit 1). Summary try/r68/batch.txt; shown live on the dashboard via R73. Negative result: random permutation at 5 min/function does not close this near-miss pool; the remaining diffs are structural (R100 showed m2c control-flow/argument shapes) rather than ordering/regalloc noise. No src changes; 6316 INCLUDE_ASM."
  },
  {
+  "id": "R180",
+  "order": 65,
+  "phase": "P6",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "docs/HISTORY.md"
+  ],
+  "title": "Finish retained Terra near misses in ge, esel, and ce",
+  "description": "Use the scored drafts and manifests under try/scratch/terra_swarm_20261117 and matching.db. ge/groove_edit00 improved 32→14 but needs a 16-byte lq/sq copy plus the remaining five-iteration halfword loop; esel/esel_work_mov13_01 is diff 17 with remainder/sign-extension and arg0+4 address differences; ce/omake_sub_mess00 is diff 4 on nfDisp constant-load order and ce/omake_sub_mess02 is diff 12 on mes_window_sub scheduling. esel/esel_work_mov14_01 baseline failed m2c and is blocked with a manifest. Investigate these with bounded, evidence-led attempts and TU-compatible signatures; stage only exact candidates.",
+  "done_when": "Each retained target is either integrated through TU rescoring, byte-identical ninja and coverage --check, or has a precise compiler/tool blocker and preserved best draft; any m2c repair is verified on the blocked target.",
+  "note": "2026-11-23: esel/esel_work_mov14_01 integrated. The other four (ge/groove_edit00 14, esel/esel_work_mov13_01 2, ce/omake_sub_mess00 4, ce/omake_sub_mess02 19) moved to R230 as swarm near-miss targets; drafts stay in matching.db."
+ },
+ {
   "id": "R67",
   "order": 66,
   "phase": "P2",
@@ -1309,6 +1326,25 @@
   "description": "Cap model spend per target: at most 3 scored attempts per visit and 3 visits per target lifetime (flags). A target is revisited only if its best_diff improved since its last visit or a new --retry-reason is given; otherwise it is parked with a fingerprint and reason. Record tokens per target from attempts rows. Parse the hypotheses a worker names on its RESULT line, store them on the target, and include them in the next worker's prompt so ideas are not repeated.",
   "note": "2026-11-20 Done (c896f83a): runner-enforced attempt_limit (supervisor --attempts default 4 = preflight + 3, +1 re-score reserve); visit rule = fewer than --max-visits (3) plus lower best diff or changed inputs, or a new --retry-reason (passes the cap, unparks); matching.py visit records best after, hypotheses (last 8, sent as tried_hypotheses), token share/cost as kind=visit attempts rows, parks no-progress or capped visits with the input fingerprint; supervised band claims also take submitted near misses. Deviation: an improving target still stops at the cap unless given a retry reason.",
   "done_when": "Supervisor refuses a 4th attempt in a visit and a 4th visit without improvement or retry reason; parked targets carry reason + fingerprint; prior hypotheses appear in the next prompt; tests cover each rule."
+ },
+ {
+  "id": "R79",
+  "order": 67,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R78"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching/near-miss.md",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Three unresolved retained source and ABI near misses",
+  "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
+  "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
+  "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started. 2026-11-03 retry (Claude Sonnet 5.5, hand tucmp only, no permuter/model): restore_groove_work2 ~15 more spellings (param s8/s32, casts, temps, global u8/char/s8, order) all 4 diff lines (v0 vs v1); read012 4 spellings (wk copy, store order, chained stores) 4-6; CS_PauseMove040 with caller changed to pass arg0 (--sub) and a local byte struct: best 11 diff lines, void* + field form 14. read012 and restore_groove_work2 share one cause: target puts the stored constant in v1 in a tail-call (j) function, MWCC picks v0; nothing source-level found. Still open. 2026-11-03 bounded CPU-only permuter (permute_batch, 300 s each, par 3, user-approved): restore_groove_work2, read012, CS_PauseMove040 all none (0 MATCH, no improvement). Permuter exhausted; remaining differences needed compiler-level insight. 2026-11-06: restore_groove_work2 matched in 3fb36287; read012 matched in 2200fbee by making em_read0_sub static, full ELF and coverage passed. CS_PauseMove040 remains unresolved. 2026-11-23: all three targets integrated by later runs (cs_2DACE0/CS_PauseMove040 src/cs_2DACE0.c:794, em_184520/read012 src/em_184520.c:803, ge/restore_groove_work2 src/ge.c:616; queue status integrated)."
  },
  {
   "id": "R183",
@@ -3155,6 +3191,25 @@
   "origin": "User: free pass click showed nothing; wants error messages visible and logged"
  },
  {
+  "id": "R168",
+  "order": 139,
+  "phase": "P2",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.html",
+   "tools/dashboard-tauri/core/src/pipeline.rs",
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_db.py"
+  ],
+  "title": "Target grid: stop showing a stale queue owner as the current worker",
+  "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
+  "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases.",
+  "note": "2026-11-23: merged into R233 (the swarm panel reworks the same owner display; swarm owners are now the main case)."
+ },
+ {
   "id": "R169",
   "order": 140,
   "phase": "P6",
@@ -3192,6 +3247,24 @@
   "title": "Callee-first target order and static propagation for ELF-LOCAL functions",
   "description": "2026-11-14 (later): callee-first pass matched 38 more (1,741 -> 1,688 game INCLUDE_ASM together with a parallel session's 6). match_callee_order.py: leaves, static-safe, static-candidates (106 more LOCAL functions made static, 473dd318; duplicate per-TU LOCAL names were dropped before). Static leaf -> callers often match at once (push_stack -> 3, ef_hit_comn -> 6, get_seq_idx -> 6, atck_dist_calc -> 4, get_tbl_num_00168B70 -> 2). Remaining: queue/ladder callee-ready flag; integration auto-static (the static-candidates pass does it manually); a draft arity repair (scratch try/scratch/r178/arity.py) compiled 39/116 stale drafts but none closer than diff 9. 2026-11-14 progress: tools/match_callee_order.py reports leaves and blocked callers by address (jal word decode); count is 311 callers / 425 edges to still-asm LOCAL callees (the earlier 1,286 counted matched callees too), 12 callers wait on asm/data-referenced callees; `static-safe FN` checks LOCAL/asm-data/other-TU refs. Hand pass over the 30 smallest drafted leaves matched 3 (touroku_nando; set03/set09_char_move, made static); rescore of set09_mv/ef_guard_move3 gave diff 119/45. Remaining: queue/ladder callee-ready flag or order; integration auto-static. 2026-11-14: declaring ELF-LOCAL callees static matched pl04_sp91/sp92 and pl1e_spc1 (MWCC uses a static callee's clobber set for later callers). 1,334 functions are static (60dbdda2). Remaining: (1) 1,286 edges from game INCLUDE_ASM functions to LOCAL callees that are still asm, so the caller has no clobber set; order the queue so callees with no unmatched LOCAL callees come first. (2) When a LOCAL function becomes C, declare it static if no asm data table or other object references it, then rescore the TU's later callers. (3) LOCAL functions referenced from asm/data tables stay non-static until the table is in C; measure how many direct callers that blocks.",
   "done_when": "The queue or ladder exposes a callee-ready flag or order; integration declares newly matched ELF-LOCAL functions static when safe and rescores later callers in that TU; the count of unmatched callers blocked by an asm LOCAL callee is reported by a tool."
+ },
+ {
+  "id": "R189",
+  "order": 140,
+  "phase": "P2",
+  "size": "M",
+  "status": "Won't fix",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_ladder.py",
+   "tools/matching.py",
+   "try/scratch/phase0/ladder.log"
+  ],
+  "title": "Give the 97 no-draft targets a route out: CPU tiers t0-t3 leave them no-draft",
+  "description": "2026-11-20 Phase 0 CPU ladder (tiers 0-3, 438 targets: 97 no-draft + 341 at diff <=60): 0 MATCHes; the no-draft band stayed at 97 and the ladder gate reported no-compile 96. Band routing (R181) keeps no-draft targets away from models until CPU tiers score them, so as things stand they never enter the model band. Find out why their drafts do not compile (m2c failure, missing types, inline-asm-only bodies) and add a deterministic fix-up, or route them to a model with a draft-from-asm prompt behind an explicit flag.",
+  "done_when": "matching.py bands shows fewer no-draft targets after one CPU ladder pass, or the remaining ones carry a recorded reason (parked_reason) that says which route they need.",
+  "note": "2026-11-23: superseded: R203/R209 drafted most no-draft targets; 16 open targets have no draft (matching.db best_diff null), covered by R204 and R210."
  },
  {
   "id": "R170",
@@ -3698,6 +3771,25 @@
   "description": "2026-11-21: R200 (32 regalloc/reorder targets, 1200 s each from the matching.db best draft, TU-context scoring) gave 5 MATCH and 9 improvements, most MATCHes within 4 minutes. diff_causes lists 119 game drafts at TU diff <= 20 across all causes (other 33, type-width 30, regalloc 18, reorder 14, control-flow 11, ...). Promote the R200 runner to a tool (a script used twice) and run it over the untried ones and R200's 9 improved drafts.",
   "done_when": "tools/ runner with a test and an ownership-row entry; one bounded CPU run (no model tokens); MATCHes integrated via match_queue_integrate (R211 unparks them); MATCH/improved counts and INCLUDE_ASM in the note.",
   "note": "2026-11-21 (Claude Opus): tools/match_permute_db.py (select from diff_causes, run from the matching.db best draft with TU-context scoring; a365d1b8) over 95 targets at TU diff <= 20 (86 never permuted + R200's 9 improved), 600 s each, 4 x -j 2. Stopped early at the user's request after 67: 4 TU MATCHes, 3 integrated (load_player_face, Input_UserId, screen_in_ck: 1b0d665a, be363cf7, aef86956; R211 unparked 2 of them); load_140750/load_set matches in TU context but the full ninja build failed (not investigated). 33 improved, 8 to 2 diff lines (is_shift, pl0a_sp0b4, Ave_SifCallRpc, init_univmem, vm_left_check, win_demo03, pl1b_jatck_set, skb_on_ck). 8 drafts compile only in TU context, so the permuter cannot start. 28 targets not run. 1302 -> 1299 game INCLUDE_ASM; ninja and coverage --check OK; no model tokens. Left in R213."
+ },
+ {
+  "id": "R213",
+  "order": 160,
+  "phase": "P2",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [
+   "R212"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/reports/permute_db/results.jsonl",
+   "tools/match_permute_db.py"
+  ],
+  "title": "Finish R212: the 28 unrun targets, a second pass on the 2-diff drafts, and load_set's failed build",
+  "description": "2026-11-21 R212 was stopped after 67 of 95 targets. Left: 28 targets never run (`match_permute_db.py select --max-diff 20` minus results.jsonl) and a second permuter pass on the 33 it improved (8 are now at 2 diff lines, and R212's MATCHes came from R200's improved drafts). (2026-11-22 R217 update: load_140750/load_set was diagnosed — best-draft misgrouped cases 0x24..0x26 and omitted 0x22, shifting anon_301 .rodata by -8 bytes — fixed and integrated in R217 Batch 1.)",
+  "done_when": "One bounded match_permute_db run over those targets; MATCHes integrated via match_queue_integrate; counts and INCLUDE_ASM in the note.",
+  "note": "2026-11-23: superseded by the R226/R230 swarms working the same diff <=20 band (150 open, 66 with swarm claims); load_set done in R217; permuter ran 32 more targets on 2026-11-22. R212 target list no longer on disk, so the 28 unrun targets were not checked one by one."
  },
  {
   "id": "R214",
