@@ -18,6 +18,9 @@ text of this guide: [archive](archive/matching-dashboard-2026-11-04.md) (view-by
 **Double-click `Matching Dashboard.command`.** It opens the built app
 (`tools/dashboard-tauri/target/release/bundle/macos/*.app`), rebuilding it first when app sources are newer. It is app only
 (user, 2026-11-04): with no built app it prints how to build one and exits; it never starts Python.
+An app that is already open notices the same thing (R158): the build records a content hash of each app source and
+`docs/matching-dashboard.html` (`core/src/fingerprint.rs`), and while any differ on disk the Pipeline tab shows
+**Rebuild needed** and Run pipeline stays disabled (starts and integrations are refused) until the app is reopened through the launcher.
 Run control (the Pipeline tab's buttons) is enabled by the launcher (`--allow-local-run`). Launching again focuses the running
 window. The Python server is started directly: `python3 tools/match_dashboard.py --open-browser --allow-local-run`, plus
 `--stop`, `--status`, `--snapshot`, `--contract`, `--port N` (the launcher refuses these flags and prints that command).

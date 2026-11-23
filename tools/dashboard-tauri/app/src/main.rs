@@ -55,7 +55,9 @@ fn main() {
     if project.is_none() {
         let allow = std::env::args().any(|a| a == "--allow-local-run") || std::env::var("CVS2_ALLOW_LOCAL_RUN").map_or(false, |v| v == "1");
         let owner = arg_value("--local-row-owner").or_else(|| std::env::var("CVS2_LOCAL_ROW_OWNER").ok());
-        cvs2_dashboard_core::control::configure(&root, allow, owner).restore();
+        let control = cvs2_dashboard_core::control::configure(&root, allow, owner);
+        control.set_built_sources(include_str!(concat!(env!("OUT_DIR"), "/built_sources.txt")));  // R158
+        control.restore();
     }
     let mode = Arc::new(match project {
         Some(p) => server::Mode::Json(JsonAdapter::new(&p), root),

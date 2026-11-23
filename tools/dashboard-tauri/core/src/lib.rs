@@ -7,6 +7,7 @@ pub mod control;
 pub mod cvs2_contract;
 pub mod db;
 pub mod errlog;
+pub mod fingerprint;
 pub mod http;
 pub mod pipeline;
 pub mod progress;
