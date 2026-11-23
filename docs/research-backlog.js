@@ -168,25 +168,6 @@
     "note": "2026-11-23: renumbered from R228 (older notes, HISTORY and STATUS use R228). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "D21",
-    "order": 181,
-    "phase": "T1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R230"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-swarm.md",
-     "try/scratch/swarm_r230_5/results.txt"
-    ],
-    "title": "Near misses left by R230 at tucmp 1-16",
-    "description": "R230 left these after two visits each (best drafts and preps in try/scratch/swarm_r230_N/results.txt): serifu/SerifuDraw 1 (one extra nop before the epilogue lq after the loop), pl_266FC0/pl_type_set 4 (target keeps an lh/sh self-copy of unk_148 in switch 4 case 1 else; only a volatile self-assignment matched, rejected as a fake match), efct_28CEF0/type03_int_0028D990 4 (lw a2 vs a0), pls2c/type01_int_0028E790 4, set04/set04_type04 4 (with the motion_float_liner s32 prep), st05/st05_0E_move 14, esel/esel_color_set 14, ratio/ratio_sub_sel 16 (SelectWork prep landed), cs_151DB0/cs_main_menu03 17 (needs a mode_enable_sub() prep), fog/fog_enable_set 16, auto/auto_load03 16, plus the R226 leftovers still at diff 2 (pet1e/basho_ck, st05/st05_0B_move, dm23/dm23_move, load_140750/load_tex_dm20, key/dakuten_ck). Try a closer (Opus swarm-matcher) or the permuter from those drafts; skip any whose only fix is dead code or volatile.",
-    "done_when": "Each listed target is integrated byte-identical or has a recorded cause in its results line.",
-    "note": "2026-11-23: renumbered from R234 (older notes, HISTORY and STATUS use R234). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
-   },
-   {
     "id": "D22",
     "order": 182,
     "phase": "T1",
@@ -237,7 +218,8 @@
    "D09",
    "D11",
    "D12",
-   "D14"
+   "D14",
+   "D21"
   ]
  },
  "archive": "archive/research-backlog-done.js"
