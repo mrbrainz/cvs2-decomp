@@ -1174,6 +1174,60 @@ def reconcile_typedefs(source, fn, head, body):
 SPLICE_HOIST = re.compile(r"/\* splice: hoist (\w+) \*/")  # R201: draft marker, move a later TU declaration up
 
 
+class _Span:
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+
+    def start(self):
+        return self.a
+
+    def end(self):
+        return self.b
+
+
+def _inline_struct_decl(clean, after, name):
+    """D17: span of a file-scope `[extern] struct|union [tag] { ... } name[...];` declaration after `after`
+    (comment-blanked source), or None. Its anonymous type cannot be repeated in a draft, so it must move."""
+    for d in re.finditer(rf'\}}\s*{re.escape(name)}\s*(\[[^\]\n]*\])?\s*;[ \t]*\n', clean[after:]):
+        close = after + d.start()
+        depth, i = 0, close
+        while i >= 0:
+            depth += {'}': 1, '{': -1}.get(clean[i], 0)
+            if depth == 0:
+                break
+            i -= 1
+        start = clean.rfind('\n', 0, i) + 1
+        if (i > 0 and re.fullmatch(r'\s*(?:extern\s+|static\s+)?(?:struct|union)\b[\w \t]*', clean[start:i])
+                and clean[:start].count('{') == clean[:start].count('}')):
+            return _Span(start, after + d.end())
+    return None
+
+
+def _later_typedef_blocks(clean, slot, upto, words):
+    """Spans of the `typedef ... } W;` blocks between fn's slot and `upto` for each W in words that is not
+    already defined above the slot; None when such a W closes a block that is not a typedef."""
+    words = set(words) - {'extern', 'static', 'const', 'volatile', 'struct', 'union', 'unsigned', 'signed'}
+    blocks = []
+    for w in sorted(words):
+        if re.search(rf'\}}\s*{re.escape(w)}\s*;|typedef[^;{{}}]*\b{re.escape(w)}\s*;', clean[:slot.start()]):
+            continue  # already defined above the slot (or a builtin/common.h type: no typedef in the TU)
+        end = re.search(rf'\}}\s*{re.escape(w)}\s*;[ \t]*\n', clean[slot.end():upto])
+        if not end:
+            continue
+        close = slot.end() + end.start()
+        depth, i = 0, close
+        while i >= 0:
+            depth += {'}': 1, '{': -1}.get(clean[i], 0)
+            if depth == 0:
+                break
+            i -= 1
+        start = clean.rfind('\n', 0, i) + 1
+        if not re.match(r'\s*typedef\b', clean[start:i]):
+            return None
+        blocks.append((start, slot.end() + end.end()))
+    return sorted(blocks)
+
+
 def hoist_tu_decl(source, fn, name):
     """R201: move the TU's file-scope declaration of `name` (and the typedef blocks its type needs, when they
     are defined only after fn's slot) to just above the slot, so the draft can use the TU symbol. Declarations
@@ -1189,27 +1243,13 @@ def hoist_tu_decl(source, fn, name):
             decl = d
             break
     if decl is None:
+        decl = _inline_struct_decl(clean, slot.end(), name)  # D17: `extern struct { ... } name;`
+    if decl is None:
         return source
-    words = set(re.findall(r'\b[A-Za-z_]\w*\b', clean[decl.start():decl.end()])) - {
-        name, 'extern', 'static', 'const', 'volatile', 'struct', 'union', 'unsigned', 'signed'}
-    blocks = []
-    for w in sorted(words):
-        if re.search(rf'\}}\s*{re.escape(w)}\s*;|typedef[^;{{}}]*\b{re.escape(w)}\s*;', clean[:slot.start()]):
-            continue  # already defined above the slot (or a builtin/common.h type: no typedef in the TU)
-        end = re.search(rf'\}}\s*{re.escape(w)}\s*;[ \t]*\n', clean[slot.end():decl.start()])
-        if not end:
-            continue
-        close = slot.end() + end.start()
-        depth, i = 0, close
-        while i >= 0:
-            depth += {'}': 1, '{': -1}.get(clean[i], 0)
-            if depth == 0:
-                break
-            i -= 1
-        start = clean.rfind('\n', 0, i) + 1
-        if not re.match(r'\s*typedef\b', clean[start:i]):
-            return source
-        blocks.append((start, slot.end() + end.end()))
+    words = set(re.findall(r'\b[A-Za-z_]\w*\b', clean[decl.start():decl.end()])) - {name}
+    blocks = _later_typedef_blocks(clean, slot, decl.start(), words)
+    if blocks is None:
+        return source
     moved = [(a, b) for a, b in sorted(blocks)] + [(decl.start(), decl.end())]
     text = ''.join(source[a:b] for a, b in moved)
     for a, b in reversed(moved):
@@ -1290,6 +1330,7 @@ def hoist_callee_prototypes(source, fn, body):
         declarations.append(decl)
     to_hoist = []
     to_remove = []
+    typedefs = []
     for decl in declarations:
         ret = decl.group(1)
         name = decl.group(2)
@@ -1301,11 +1342,20 @@ def hoist_callee_prototypes(source, fn, body):
             if not is_narrow_or_float:
                 to_hoist.append(ret.rstrip() + " " + name + "();\n")
         else:
+            # D17: a parameter type the TU defines only after the slot (typedef ... } sp_v3;) moves up too
+            types = _later_typedef_blocks(clean, slot, decl.start(),
+                                          re.findall(r'\b[A-Za-z_]\w*\b', decl.group(1) + decl.group(3)))
+            if types is None:
+                continue
+            for a, b in types:
+                if (a, b) not in typedefs:
+                    typedefs.append((a, b))
             to_hoist.append(source[decl.start():decl.end()].rstrip() + "\n")
-            to_remove.append(decl)
-    for decl in reversed(to_remove):
-        source = source[:decl.start()] + source[decl.end():]
-    return source[:slot.start()] + "".join(to_hoist) + source[slot.start():]
+            to_remove.append((decl.start(), decl.end()))
+    head = "".join(source[a:b] for a, b in sorted(typedefs))
+    for a, b in sorted(to_remove + typedefs, reverse=True):
+        source = source[:a] + source[b:]
+    return source[:slot.start()] + head + "".join(to_hoist) + source[slot.start():]
 
 
 WORD_TYPES = {"s32", "u32", "int", "unsigned int", "long", "unsigned long"}
