@@ -104,6 +104,19 @@ static FILE *audio_capture;
 void sdInitN(void);
 int sdStreamStartN(int);
 void sdRequestN(int, unsigned, int, int);
+static void title_audio_import_options(void) {
+    const char *path = getenv("PORT_TITLE_OPTION_RAM");
+    FILE *f;
+    if (!path || !*path) unexpected_boundary("PORT_TITLE_OPTION_RAM is required for audio");
+    f = fopen(path, "rb");
+    if (!f || fseek(f, 0, SEEK_END) || ftell(f) != 0x2000000L ||
+        fseek(f, 0x517B50L, SEEK_SET) ||
+        fread(CS_Option_Work, 1, sizeof CS_Option_Work, f) != sizeof CS_Option_Work ||
+        fclose(f))
+        unexpected_boundary("title option RAM capture");
+    if (CS_Option_Work[0xB] != 1 || CS_Option_Work[0xC] != 1)
+        unexpected_boundary("captured title sound options");
+}
 static void title_audio_request(int code, unsigned id, int pan, int prio) {
     (void)pan; (void)prio;
     if (Sys->unk_000[0] == 3 && code == 0x11 && id >= 0x90 && id <= 0x94) {
@@ -1128,7 +1141,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     bgm_start_frame = first_menu_se_frame = -1;
     menu_se_requests = 0;
     se_count_base = port_snd_se_count();
-    CS_Option_Work[0xB] = CS_Option_Work[0xC] = 1;
+    title_audio_import_options();
     port_sd_request_hook = title_audio_request;
     sdInitN();
     audio_capture = NULL;
