@@ -432,6 +432,24 @@ static void menu_model_set(void) {
     } while (i < 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", message_disp);
+void nfSetScale(f32, f32);
+void nfDisp(f32, f32, f32, char *);
+extern u32 *menu_mes_tbl_00382540[];
+static void message_disp(void);
+static void message_disp(void) {
+    char sp20[80];
+    u32 *s0;
+    u32 w;
+
+    nfSetColor(0);
+    nfSetScale(0.8f, 0.8f);
+    s0 = menu_mes_tbl_00382540[Sys->unk_000[7]];
+    strcpy(sp20, (char *)s0[0]);
+    w = 0x140 - (((u32)strlen(sp20) >> 1) * 10);
+    nfDisp((f32)w, 372.0f, 11.91f, sp20);
+    strcpy(sp20, (char *)s0[1]);
+    w = 0x140 - (((u32)strlen(sp20) >> 1) * 10);
+    nfDisp((f32)w, 400.0f, 11.91f, sp20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", netfile_load_move);

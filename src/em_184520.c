@@ -2603,7 +2603,44 @@ void em_reada4(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_readb);
+s32 pl_nage_on(PLW *);
+M2C_UNK pl_nage_set(PLW *);
+void em_readb(PLW *wk);
+void em_readb(PLW *wk) {
+    u16 temp_a2;
+
+    temp_a2 = M2C_FIELD(wk, u16 *, 0x498);
+    if ((temp_a2 & 0xFF) > 0) {
+        *(u16 *)(em_err_w2 + (wk->unk_548 * 2)) = temp_a2;
+        error_to_taiki(wk, 0x17);
+        return;
+    }
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_1DA[2] = (s8) ((s32) (u16) wk->unk_49A >> 8);
+    wk->unk_1F8[0] = *(u8 *)&wk->unk_49A;
+    if (pl_nage_on(wk) != 0) {
+        wk->unk_3D7[0xBB] = 7;
+        wk->unk_3D7[0xBC] = 0;
+        pl_nage_set(wk);
+        return;
+    }
+    wk->unk_3D7[0xBB] = 3;
+    wk->unk_3D7[0xBC] = 0;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 5;
+    wk->step = 0;
+    cancel_time_set(wk);
+    wk->unk_1AF = 1;
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_153 = 0;
+    wk->lever_act = 8;
+    wk->unk_49C[5] = 1;
+    wk->unk_142 = 1;
+    wk->unk_1F8[1] = (s8) ((s32) (u16) wk->unk_49A >> 8);
+    wk->unk_1F8[0] = *(u8 *)&wk->unk_49A;
+}
 
 extern u8 emlib_limit_tbl[];
 extern s32 lib_ptr[2];

@@ -374,7 +374,34 @@ void dm06_id04(PLW *wk) {
     dm06_id04_jmp__244[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id04_init);
+extern u8 dm06_id04_posx__250[];
+extern u8 dm06_id04_posy__249[];
+void dm06_id04_init(PLW *wk);
+void dm06_id04_init(PLW *wk) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
+        wk->unk_002 = 1;
+        wk->unk_004 += 1;
+        if (wk->unk_020 == 0) {
+            wk->unk_030 = 3.0f;
+            wk->unk_034 = ((f32 *)dm06_id04_posy__249)[(u8)wk->unk_021];
+            wk->unk_038 = -5.0f;
+            wk->timer2 = 0x43 - wk->timer;
+            wk->timer = 0x43;
+        } else {
+            wk->unk_030 = ((f32 *)dm06_id04_posx__250)[(u8)wk->unk_021];
+            wk->unk_034 = -2.0f;
+            wk->unk_038 = -5.0f;
+            wk->timer2 = 0x41 - wk->timer;
+            wk->timer = 0x41;
+        }
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_050 = 1.0f;
+        M2C_FIELD(wk, f32 *, 0x54) = -1.0f / (f32) wk->timer2;
+        wk->unk_088 = wk->unk_020 + 0x3F;
+        wk->unk_02C = model_work + 0x40;
+    }
+}
 
 void dm06_id04_move(void *arg0, s16 arg1);
 void dm06_id04_move(void *arg0, s16 arg1) {

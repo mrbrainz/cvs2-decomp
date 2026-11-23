@@ -72,7 +72,7 @@ static void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
     }
 }
 
-extern u8 pls2d_fr5_move[];
+static void pls2d_fr5_move(PLW *wk);
 static void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
 
@@ -478,7 +478,33 @@ void pls2d_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr5_move);
+extern s16 scroll_work[];
+extern void (*pls2d_fr5_jmp_tbl__216[])();
+static void pls2d_fr5_move(PLW *wk) {
+    PLW *temp_a1;
+    s32 var_v0;
+    s32 t2;
+    s16 sv;
+
+    temp_a1 = wk->owner;
+    if (wk->unk_001 != temp_a1->unk_001) {
+        Push_work();
+        return;
+    }
+    wk->unk_024 = 7;
+    wk->unk_08B = temp_a1->unk_08B - 1;
+    wk->disp_flags = temp_a1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
+    wk->unk_048 *= 1.4f;
+    wk->unk_04C *= 1.4f;
+    wk->pos_x = scroll_work[0x3];
+    t2 = temp_a1->ground_y + 0x71;
+    sv = scroll_work[0x2a];
+    var_v0 = sv / 2;
+    wk->pos_y = t2 + var_v0;
+    pls2d_fr5_jmp_tbl__216[wk->unk_004]();
+}
 
 void pls2d_fr5_int();
 void pls2d_fr5_int(PLW *wk) {
