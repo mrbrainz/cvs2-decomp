@@ -418,7 +418,7 @@ void ef_zanzo_mov0A(s32 a0) {
 }
 
 typedef struct { f32 x, y, z; } ZV3f;
-void ef_get_pl_data(PLW *, PLW *);
+void ef_get_pl_data(PLW *);
 static void ef_zanzo_mov(arg0)
 PLW *arg0;
 {
@@ -435,7 +435,7 @@ PLW *arg0;
     arg0->unk_024 = temp_a1->unk_024;
     arg0->unk_08B = temp_a1->unk_08B + 1;
     *(ZV3f *)&arg0->unk_048 = *(ZV3f *)&temp_a1->unk_048;
-    ef_get_pl_data(arg0, temp_a1);
+    ef_get_pl_data(arg0);
 }
 
 void ef_zanzo_die();
