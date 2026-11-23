@@ -37,7 +37,7 @@ BUTTONS = {'LP': 0x100, 'MP': 0x200, 'HP': 0x400, 'LK': 0x10, 'MK': 0x20, 'HK': 
 # numpad -> (up/down bits, horizontal: +1 forward, -1 back, 0 none); raw bits 1 up, 2 down, 4/8 horizontal
 NUMPAD = {'1': (2, -1), '2': (2, 0), '3': (2, 1), '4': (0, -1), '5': (0, 0), '6': (0, 1),
           '7': (1, -1), '8': (1, 0), '9': (1, 1)}
-DEFAULT_BREAKS = ('char_set3', 'pl_to_normal', 'dm_data_set', 'hs_timer_set')
+DEFAULT_BREAKS = ('char_set3', 'pl_to_normal', 'pl_to_sit', 'dm_data_set', 'hs_timer_set')  # exits: D12
 SHELL_PTR = 0x3AC   # PLW: last shell spawned by pshl*_set (pshl00_set stores it)
 
 

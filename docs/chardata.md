@@ -55,6 +55,31 @@ Source: SuperCombo Wiki pages for Ryu, Terry and Sagat (wiki.supercombo.gg, read
 - Multi-hit moves (Ryu close HP/far HK/cl.HK, Terry cl.HP) use the first hit's strength and the first active frame, so they don't compare directly.
 - H Shoryuken has no summary. Kind 2 no 2 ends in a 0x80 jump into an airborne loop that ends on landing (code-driven, like L/M via kind 2 no 3), so the frame list alone gives no total. Not handled.
 
+### Live check in PCSX2 (D12, 2026-11-23)
+`framedata.py export --json` (2,804 moves) checked against the running game for a Ryu sample. Method: patched PCSX2 DebugServer, training save state (P1 Ryu W=0x481780, dummy far enough that nothing connected: no `dm_data_set`/`hs_timer_set` hit in any run), turbo switched off for the runs by writing Sys+0x117 = 0 (restored to 5 afterwards; turbo gives 5 updates per 4 frames, docs/mechanics.md D06). Driver `tools/pcsx2_timeline.py` (input injected at sw_set 0x19F808; scratch wrapper try/scratch/d12/live_check.py, log live_check.log, not committed).
+
+Live definitions, F0 = press frame (the move's animation is set in F0, so its first record is live in frame 1 of the export's 1-based count): **startup** = first frame whose PL_FRAME record has atk_idx != 0 (byte 9); **active** = first to last such frame; **total** = frame index after `pl_to_normal` 0x2726C0 or **`pl_to_sit` 0x272720** runs, i.e. the first frame a neutral handler (`pl_mv001` standing / `pl_mv002` crouching, both run pl_atck_ck, pl_nage_ck, escape, ...) can act.
+
+| move (kind/no) | input | live S/A/T | export S/A/T | exit |
+|---|---|---|---|---|
+| far LP (3/1) | 5+LP | 3/4/12 | 3/4/12 | pl_to_normal |
+| far MP (3/3) | 5+MP | 6/6/28 | 6/6/28 | pl_to_normal |
+| far HP (3/5) | 5+HP | 8/10/37 | 8/10/37 | pl_to_normal |
+| far LK (3/7) | 5+LK | 5/8/18 | 5/8/18 | pl_to_normal |
+| far MK (3/9) | 5+MK | 9/8/28 | 9/8/28 | pl_to_normal |
+| far HK (3/11) | 5+HK | 5/12/34 | 5/12/34 | pl_to_normal |
+| crouch LP (3/12) | 2,2+LP | 4/4/13 | 4/4/13 | pl_to_sit |
+| crouch MP (3/13) | 2,2+MP | 5/7/20 | 5/7/20 | pl_to_sit |
+| crouch HP (3/14) | 2,2+HP | 4/11/40 | 4/11/40 | pl_to_sit |
+| crouch LK (3/15) | 2,2+LK | 4/4/15 | 4/4/15 | pl_to_sit |
+| crouch MK (3/16) | 2,2+MK | 5/6/27 | 5/6/27 | pl_to_sit |
+| crouch HK (3/17) | 2,2+HK | 7/6/47 | 7/6/47 | pl_to_sit |
+| L shoryuken (2/0, code-driven arc) | 6,2,3+LP | 5/14/47 | 5/14/47 | pl_to_normal |
+
+- **All 13 match.** That includes far LK, which the wiki spot-check above listed as a recovery miss: the export is right there, and the code-driven shoryuken total (air arc + landing, `CODE_DRIVEN`) is right too.
+- **Crouch normals end crouched.** After the 0x40 hold record (crouch LP: entered F11, W+0xB3 = 0xFF at F12) `pl_to_sit` (ra 0x272768 for char_set3) puts the player in crouching neutral (W+4..7 = 1/0/0/2) and `pl_mv002` runs on the next frame (= export total). With down released it then stands up through `pl_mv01` (1/0/1/x, 8 frames) and reaches `pl_to_normal` from `pl_mv013` (ra 0x269334), so a check that waits for `pl_to_normal` reads 8 frames too many. The first run of this check did exactly that (live_check_run1.log).
+- Not covered: close normals (distance-chosen, dummy was far), advantage/hitstun (nothing connected), jump normals, other characters, turbo > 0 timings beyond the D06 ratio.
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.
