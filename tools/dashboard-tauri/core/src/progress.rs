@@ -75,8 +75,16 @@ pub fn function_symbols(path: &Path) -> anyhow::Result<Vec<(u32, Option<String>)
 fn mtime_iso(p: &Path) -> Option<String> {
     let m = std::fs::metadata(p).ok()?.modified().ok()?;
     let d = m.duration_since(std::time::UNIX_EPOCH).ok()?;
-    let micros = (d.as_nanos() + 500) / 1000;
-    let dt = Utc.timestamp_opt((micros / 1_000_000) as i64, ((micros % 1_000_000) * 1000) as u32).single()?;
+    // Same arithmetic as Python's datetime.fromtimestamp(st.st_mtime): st_mtime is the double sec + 1e-9 * nsec
+    // (about 0.24 us resolution today), then modf and round-half-even to microseconds. Rounding the exact
+    // nanoseconds instead can land 1 us away (fixture_checkout_parity flake).
+    let t = d.as_secs() as f64 + 1e-9 * d.subsec_nanos() as f64;
+    let (mut secs, mut us) = (t.trunc(), (t.fract() * 1e6).round_ties_even());
+    if us >= 1e6 {
+        us -= 1e6;
+        secs += 1.0;
+    }
+    let dt = Utc.timestamp_opt(secs as i64, us as u32 * 1000).single()?;
     Some(iso(dt))
 }
 
@@ -470,4 +478,35 @@ pub fn runs(rows: &[&Value]) -> Vec<String> {
     }
     seen.sort_by(|a, b| b.1.cmp(&a.1));
     seen.into_iter().map(|(k, _)| k).take(50).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    /// `scanned` must equal Python's datetime.fromtimestamp(st_mtime) to the microsecond for any nanosecond mtime.
+    #[test]
+    fn mtime_iso_rounds_like_python_fromtimestamp() {
+        let dir = std::env::temp_dir().join(format!("cvs2-mtime-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut paths = vec![];
+        for i in 0..500 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            let p = dir.join(format!("f{i}"));
+            let f = std::fs::File::create(&p).unwrap();
+            let t = std::time::UNIX_EPOCH + std::time::Duration::new(1_795_447_000 + (seed >> 40) % 100_000, (seed % 1_000_000_000) as u32);
+            f.set_modified(t).unwrap();
+            paths.push(p);
+        }
+        let script = "import sys, os, datetime\nfor p in sys.argv[1:]: print(datetime.datetime.fromtimestamp(os.stat(p).st_mtime, datetime.timezone.utc).isoformat())";
+        let out = std::process::Command::new("python3").arg("-c").arg(script).args(&paths).output().expect("python3");
+        let want: Vec<String> = String::from_utf8_lossy(&out.stdout).lines().map(str::to_string).collect();
+        let got: Vec<String> = paths.iter().map(|p| super::mtime_iso(p).unwrap()).collect();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(want.len(), got.len());
+        let bad: Vec<_> = want.iter().zip(&got).filter(|(w, g)| w != g).take(5).collect();
+        assert!(bad.is_empty(), "python vs rust: {bad:?}");
+    }
 }
