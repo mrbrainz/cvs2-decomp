@@ -1053,9 +1053,23 @@ def cmd_seed(q, a):
     q.add(targets); print('Seeded', len(targets), 'targets')
 
 
+BUNDLE_HEADROOM = 4000  # room for TU declarations and siblings once the required evidence fits
+
+
 def cmd_bundle(q, a):
-    from match_bundle import bundle
-    sys.stdout.write(bundle(a.target, a.draft, a.max_chars))
+    """R230: a bundle whose required asm/draft/diff exceed --max-chars is rebuilt at the size
+    it needs (+ headroom) instead of failing, so a worker never stops on the cap."""
+    from match_bundle import bundle, BundleTooLarge
+    try:
+        text = bundle(a.target, a.draft, a.max_chars)
+    except BundleTooLarge as error:
+        if not error.needed:
+            raise
+        size = error.needed + BUNDLE_HEADROOM
+        print(f'bundle: required evidence is {error.needed} chars > --max-chars {a.max_chars}; '
+              f'rebuilt with --max-chars {size}', file=sys.stderr)
+        text = bundle(a.target, a.draft, size)
+    sys.stdout.write(text)
 
 
 def cmd_query(q, a):
