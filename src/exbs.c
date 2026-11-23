@@ -407,7 +407,7 @@ void exbs_g_ending(void) {
 static void exbs_set11(void);
 static void exbs_set14(void);
 M2C_UNK exbs_set10();
-M2C_UNK exbs_set12();
+void exbs_set12(void);
 M2C_UNK exbs_set13();
 void exbs_r_ending(M2C_UNK arg3);
 void exbs_r_ending(M2C_UNK arg3) {
@@ -1212,7 +1212,50 @@ static void exbs_set11(void) {
     ending_set_sub(&exbs_set11_tbl, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set12);
+typedef struct { f32 x, y, z; } V3x;
+extern u8 end_ang_tbl[];
+extern u8 end_pos_tbl[];
+extern u8 end_scl_tbl[];
+void exbs_set12(void) {
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
+    struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x74]; s32 v; } *fa_temp_v0_74;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
+    struct { s8 p[0x7]; s8 v; } *fa_temp_v0_7;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    fa_temp_v0_7 = (void *)temp_v0;
+    fa_temp_v0_2 = (void *)temp_v0;
+    fa_temp_v0_90 = (void *)temp_v0;
+    fa_temp_v0_88 = (void *)temp_v0;
+    fa_temp_v0_74 = (void *)temp_v0;
+    fa_temp_v0_28 = (void *)temp_v0;
+    fa_temp_v0_23 = (void *)temp_v0;
+    fa_temp_v0_1E = (void *)temp_v0;
+    fa_temp_v0_1C = (void *)temp_v0;
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = exbs_set_move;
+        fa_temp_v0_2->v = 0;
+        fa_temp_v0_23->v = 0xA;
+        fa_temp_v0_7->v = 9;
+        *(V3x *)((u8 *)temp_v0 + 0x30) = *(V3x *)end_pos_tbl;
+        *(V3x *)((u8 *)temp_v0 + 0x7C) = *(V3x *)end_ang_tbl;
+        *(V3x *)((u8 *)temp_v0 + 0x48) = *(V3x *)end_scl_tbl;
+        *(V3x *)((u8 *)temp_v0 + 0x70) = *(V3x *)((u8 *)temp_v0 + 0x30);
+        fa_temp_v0_74->v = 0xC12E3D71;
+        fa_temp_v0_90->v = 0xD;
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        fa_temp_v0_1C->v = 0x78;
+        fa_temp_v0_1E->v = 0x28;
+        fa_temp_v0_28->v = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set13);
 
