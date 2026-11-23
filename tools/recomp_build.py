@@ -8,6 +8,7 @@ import concurrent.futures
 import pathlib
 import re
 import shlex
+import ast
 import subprocess
 from recomp_closure import inventory
 from recomp_resume_patch import patch as patch_resume_labels
@@ -66,7 +67,11 @@ def main():
         dirs.append(build/'_deps/sse2neon-src')
     for directory in dirs + [root/'port/recomp', root/'port/include']:
         flags += ['-I', str(directory)]
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp']]
+    try:
+        sdl_cflags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'sdl3'], text=True))
+    except Exception:
+        sdl_cflags = []
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp']]
     # P85: tools/recomp_native_bodies.py output (table for native_bodies.cpp, objects linked into the probe)
     native_dir = root/'port/build/native-bodies'
     native_objects = [l for l in (native_dir/'objects.txt').read_text().splitlines() if l] if (native_dir/'objects.txt').exists() else []
@@ -106,12 +111,21 @@ def main():
     sources.append(registration)
     # Runtime/generated headers count as dependencies of every object (newest mtime, once).
     include_dirs = [pathlib.Path(flags[i + 1]) for i, f in enumerate(flags) if f == '-I']
-    headers = max((h.stat().st_mtime for d in include_dirs if d.is_dir()
-                   for h in d.rglob('*') if h.suffix in ('.h', '.hpp', '.inl')), default=0)
-    def compile_one(source):
-        obj = output/(source.stem+'.o')
+    def newest_headers(directories):
+        return max((h.stat().st_mtime for d in directories if d.is_dir()
+                    for h in d.rglob('*') if h.suffix in ('.h', '.hpp', '.inl')), default=0)
+    # Generated bodies include runtime and generated headers; a host-only header must not
+    # invalidate the entire 13k-body closure.
+    generated_headers = newest_headers(dirs + ([generated] if args.generated else []))
+    host_headers = newest_headers(include_dirs)
+    def compile_one(source, game=False):
+        obj = output/('game.o' if game else source.stem+'.o')
         # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
-        source_flags = flags + ['-O2'] if source.name == 'gs_raster.cpp' else flags
+        source_flags = flags + (['-O2'] if source.name == 'gs_raster.cpp' else [])
+        if source.name == 'game_config.cpp':
+            source_flags += sdl_cflags
+        if game:
+            source_flags += ['-DCVS2_GAME']
         if source.name == 'native_bodies.cpp':  # P85: per-file include of the generated table only
             source_flags = source_flags + ['-I', str(native_dir)]
         if args.generated and source.parent == generated:  # P07: EE FPU rounding (port/recomp/ee_fpu.h)
@@ -126,8 +140,15 @@ def main():
             dependencies.append(native_dir/'native_bodies_table.inc')
         if args.coverage:
             dependencies.append(root/'port/tools/boot_coverage.h')
-        if (obj.exists() and stamp.exists() and stamp.read_text() == signature
-                and obj.stat().st_mtime >= max(headers, *(p.stat().st_mtime for p in dependencies))):
+        header_time = generated_headers if args.generated and source.parent == generated else host_headers
+        previous_flags = ast.literal_eval(stamp.read_text()) if stamp.exists() else []
+        compatible_flags = previous_flags == source_flags
+        if args.generated and source.parent == generated:
+            # A previous build may have added SDL's host-only include path to every
+            # generated compile command; it cannot change guest source semantics.
+            compatible_flags = compatible_flags or [f for f in previous_flags if f not in sdl_cflags] == source_flags
+        if (obj.exists() and stamp.exists() and compatible_flags
+                and obj.stat().st_mtime >= max(header_time, *(p.stat().st_mtime for p in dependencies))):
             return str(obj)
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode:
@@ -135,20 +156,24 @@ def main():
         stamp.write_text(signature)
         return str(obj)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        objects = list(pool.map(compile_one, sources))
-    executable = output/'probe'
-    rsp = output/'objects.rsp'
-    rsp.write_text(' '.join(shlex.quote(str(o)) for o in objects + native_objects))
+        tasks = [pool.submit(compile_one, source) for source in sources]
+        game_task = pool.submit(compile_one, root/'port/recomp/probe.cpp', True)
+        objects = [task.result() for task in tasks]
+        game_object = game_task.result()
     sdl_libs = []
     try:
         sdl_libs = shlex.split(subprocess.check_output(['pkg-config', '--libs', 'sdl3'], text=True))   # P62: shims use SDL3
     except Exception:
         pass
-    linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs, *sdl_libs,
-                    '-o', str(executable)], cwd=build, capture_output=True, text=True)
-    if linked.returncode:
-        raise SystemExit(linked.stderr[-6000:])
-    print(f'Built {executable}: {len(entries)} guest bodies, {len(forwarders)} boundary forwarders, '
+    for name, selected in [('probe', objects), ('cvs2', [game_object if source.name == 'probe.cpp' else obj for source, obj in zip(sources, objects)])]:
+        executable = output/name
+        rsp = output/(name+'.rsp')
+        rsp.write_text(' '.join(shlex.quote(str(o)) for o in selected + native_objects))
+        linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs, *sdl_libs,
+                        *([] if platform.system() == 'Darwin' else ['-lcrypto']), '-o', str(executable)], cwd=build, capture_output=True, text=True)
+        if linked.returncode:
+            raise SystemExit(linked.stderr[-6000:])
+    print(f'Built {output}/probe and cvs2: {len(entries)} guest bodies, {len(forwarders)} boundary forwarders, '
           f'{len(native_objects)} native bodies (P85)')
 
 

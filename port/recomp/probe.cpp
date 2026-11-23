@@ -5,6 +5,7 @@
 #include "guest_bootstrap.h"
 #include "Stubs/Pad.h"
 #include "port_gfx.h"
+#include "game_config.h"
 extern "C" {
 void port_pad_poll(void);
 unsigned port_pad_buttons(int port);
@@ -37,6 +38,12 @@ static_assert(sizeof(Elf32_Ehdr)==52 && sizeof(Elf32_Phdr)==32);
 #include <cstdio>
 #include <algorithm>
 #include <cstdlib>
+
+#ifdef CVS2_GAME
+constexpr bool game_mode = true;
+#else
+constexpr bool game_mode = false;
+#endif
 
 extern const uint32_t g_ps2RecompiledFunctionTableBase = 0x100000;
 extern const uint32_t g_ps2RecompiledFunctionTableEnd = 0x36b080;
@@ -215,6 +222,7 @@ void title_entry_demo_wait00(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
 
 void pad_on_flip(uint64_t n) {
     if (pad_live) {
+        if (game_mode && n == 701) std::cout << "[game] title reached at flip 701" << std::endl;
         port_pad_poll();
         for (int i = 0; i < 2; ++i) {
             live_pads[i].buttons = static_cast<uint16_t>(~port_pad_buttons(i) & 0xFFFFu);
@@ -585,6 +593,13 @@ namespace cvs2::recomp { int fpu_test(PS2Runtime &, uint8_t *, const char *); }
 
 int main(int argc, char **argv) {
     try {
+        cvs2::recomp::GameConfig game;
+        if (game_mode) {
+            game = cvs2::recomp::load_game_config(argc, argv);
+            if (game.help) return 0;
+            cvs2::recomp::open_game_log(game);
+            cvs2::recomp::check_game_disc(game);
+        }
         PS2Runtime rt;
         if (!rt.memory().initialize()) throw std::runtime_error("RAM initialization failed");
         // PS2Runtime::initialize() (window setup, not used here) binds GS/VU/IOP
@@ -593,14 +608,14 @@ int main(int argc, char **argv) {
         // and dropped every IOP module, thread and RPC server (s77r, lldb).
         if (!rt.syncCoreSubsystems()) throw std::runtime_error("core subsystem bind failed");
         auto ram = rt.memory().getRDRAM();
-        abi_test(rt, ram);
-        if (argc == 1) return 0;
-        if (argc > 2) {
+        if (!game_mode) abi_test(rt, ram);
+        if (!game_mode && argc == 1) return 0;
+        if (game_mode || argc > 2) {
             // Local disc tree (gitignored disc/): cdrom0:\MODULES\*.IRX resolve here.
-            auto paths = PS2Runtime::getIoPaths(); paths.cdRoot = argv[2];
+            auto paths = PS2Runtime::getIoPaths(); paths.cdRoot = game_mode ? game.disc.c_str() : argv[2];
             PS2Runtime::setIoPaths(paths);
         }
-        std::ifstream in(argv[1], std::ios::binary);
+        std::ifstream in(game_mode ? game.elf_path : argv[1], std::ios::binary);
         std::vector<uint8_t> elf((std::istreambuf_iterator<char>(in)), {});
         if (elf.size() < sizeof(Elf32_Ehdr)) throw std::runtime_error("ELF missing/truncated");
         Elf32_Ehdr h; std::memcpy(&h, elf.data(), sizeof h);
@@ -626,7 +641,7 @@ int main(int argc, char **argv) {
         }
         cvs2_register_closure(rt);
         cvs2::recomp::install(rt);
-        { int n = cvs2::recomp::install_sound(rt, argc > 2 ? argv[2] : nullptr); std::fprintf(stderr, "[probe] sound HLE: %d sd*N bindings (P05)\n", n); }
+        { int n = cvs2::recomp::install_sound(rt, game_mode ? game.disc.c_str() : argc > 2 ? argv[2] : nullptr); std::fprintf(stderr, "[probe] sound HLE: %d sd*N bindings (P05)\n", n); }
         install_native_bodies(rt);  // P85: CVS2_NATIVE_BODIES=1 / CVS2_NATIVE_CHECK=<n>, after the HLE overrides
         // P07: the EE FPU rounds toward zero (cvt.w.s truncates). PS2Recomp's ps2_f* macros model
         // denormal flush and Inf/NaN clamping but compute normal results in the host round mode, and
@@ -648,7 +663,7 @@ int main(int argc, char **argv) {
         EeScheduler &ee = rt.eeScheduler();
         ee.reset(ram, c);
         state_ee = &ee;
-        if (const char *path = std::getenv("CVS2_PROBE_TITLE_ENTRY")) {
+        if (const char *path = game_mode ? nullptr : std::getenv("CVS2_PROBE_TITLE_ENTRY")) {
             title_entry_path = path;
             if (title_entry_path.empty()) throw std::runtime_error("CVS2_PROBE_TITLE_ENTRY needs a path");
             if (!rt.hasFunction(0x002D64B0)) throw std::runtime_error("demo_wait00 missing from closure");
@@ -656,7 +671,7 @@ int main(int argc, char **argv) {
             if (!rt.replaceFunction(0x002D64B0, title_entry_demo_wait00))
                 throw std::runtime_error("demo_wait00 capture wrap rejected");
         }
-        if (const char *path = std::getenv("CVS2_PROBE_TITLE_DRAW")) {
+        if (const char *path = game_mode ? nullptr : std::getenv("CVS2_PROBE_TITLE_DRAW")) {
             if (const char *value = std::getenv("CVS2_PROBE_TITLE_DRAW_FLIP"))
                 title_draw_flip = std::strtoull(value, nullptr, 0);
             title_draw_trace = std::fopen(path, "w");
@@ -681,14 +696,14 @@ int main(int argc, char **argv) {
         // are sampled once per second so a stalled frame loop shows as a
         // flat count (s80r).
         int seconds = 20;
-        const char *pad_env = std::getenv("CVS2_PROBE_PAD");
-        pad_live = pad_env && std::string(pad_env) == "live";
+        const char *pad_env = game_mode ? "live" : std::getenv("CVS2_PROBE_PAD");
+        pad_live = game_mode || (pad_env && std::string(pad_env) == "live");
         if (pad_live) { seconds = 24 * 3600; live_ee = &ee; }  // interactive: Esc or window close ends it
-        if (const char *env = std::getenv("CVS2_PROBE_SECONDS")) seconds = std::max(1, std::atoi(env));
+        if (const char *env = game_mode ? nullptr : std::getenv("CVS2_PROBE_SECONDS")) seconds = std::max(1, std::atoi(env));
         if (pad_env) {
             if (!pad_live) parse_pad_script(pad_env);
             if (pad_live)
-                if (const char *rec = std::getenv("CVS2_PROBE_PAD_RECORD")) {
+                if (const char *rec = game_mode ? nullptr : std::getenv("CVS2_PROBE_PAD_RECORD")) {
                     if (!(pad_rec = std::fopen(rec, "w"))) throw std::runtime_error(std::string("CVS2_PROBE_PAD_RECORD not writable: ") + rec);
                     std::fprintf(stderr, "[probe] recording pad input to %s\n", rec);
                 }
@@ -699,14 +714,14 @@ int main(int argc, char **argv) {
             } else std::fprintf(stderr, "[probe] scePadRead 0x10DE30 not bound: live pad 1 mirrors pad 0\n");
             cvs2::recomp::on_flip = pad_on_flip;
         }
-        if (const char *env = std::getenv("CVS2_PROBE_PNG")) {
+        if (const char *env = game_mode ? nullptr : std::getenv("CVS2_PROBE_PNG")) {
             png_out_path = env;
         }
-        if (const char *env = std::getenv("CVS2_PROBE_PNG_FLIP")) {
+        if (const char *env = game_mode ? nullptr : std::getenv("CVS2_PROBE_PNG_FLIP")) {
             if (std::strchr(env, ',')) { for (const char *q = env; *q; ) { char *e; png_flip_list.push_back(std::strtoull(q, &e, 0)); q = *e ? e + 1 : e; } }
             else png_target_flip = std::strtoull(env, nullptr, 0);
         }
-        if (const char *path = std::getenv("CVS2_PROBE_STATE_HASH")) {
+        if (const char *path = game_mode ? nullptr : std::getenv("CVS2_PROBE_STATE_HASH")) {
             if (!(state_trace = std::fopen(path, "w"))) throw std::runtime_error("state trace not writable");
             std::fputs("flip,sys_ptr,sys_mode,fight_nodes,sys_hash,plw0_hash,plw1_hash,frame_hash\n", state_trace);
             if (const char *stop = std::getenv("CVS2_PROBE_STOP_FLIP")) {
@@ -715,12 +730,12 @@ int main(int argc, char **argv) {
                 if (!state_stop_flip || !end || *end) throw std::runtime_error("invalid CVS2_PROBE_STOP_FLIP");
             }
         }
-        cvs2::recomp::on_flip_post = trace_on_flip;
+        if (!game_mode) cvs2::recomp::on_flip_post = trace_on_flip;
         std::atomic<bool> watchdog{false};
         // Sys 0x3F2570 (pointer, gp_rel): auto_load 0x344B60 dispatches on
         // byte Sys+2 through auto_load_jmp__121; bytes 0..3 are printed with
         // each sample (unsynchronized debug read).
-        std::thread([&ee, &watchdog, seconds, ram] {
+        if (!game_mode) std::thread([&ee, &watchdog, seconds, ram] {
             uint64_t last_flips = ~0ull; int stalled = 0;
             for (int i = 1; i <= seconds; ++i) {
                 std::this_thread::sleep_for(std::chrono::seconds(1));
@@ -748,9 +763,10 @@ int main(int argc, char **argv) {
             watchdog = true; ee.requestStop();
         }).detach();
         ee.run();
-        native_bodies_report();
+        if (!game_mode) native_bodies_report();
         if (state_trace) { std::fclose(state_trace); state_trace = nullptr; }
         if (pad_rec) { for (int i = 0; i < 2; ++i) rec_emit(i, cvs2::recomp::flip_count()); std::fputc('\n', pad_rec); std::fclose(pad_rec); pad_rec = nullptr; }
+        if (game_mode) return user_quit ? 0 : 1;
         auto snap = ee.snapshot();
         std::cout << (watchdog ? "WATCHDOG STOP" : "SCHEDULER STOPPED") << ": vsync tick "
                   << ee.currentVSyncTick() << ", flips " << cvs2::recomp::flip_count() << ", running thread " << snap.runningThreadId << '\n';
@@ -765,9 +781,11 @@ int main(int argc, char **argv) {
         std::cout << (title_entry_captured ? "title entry captured\n" : "title not reached\n");
         return user_quit || state_trace_complete || title_entry_captured ? 0 : watchdog ? 4 : 2;  // explicit stop is success
     } catch (const cvs2::recomp::Unimplemented &e) {
+        if (game_mode) { cvs2::recomp::game_error(e.what()); return 1; }
         std::cout << "FIRST UNIMPLEMENTED: " << e.what() << " 0x" << std::hex << e.address << '\n';
         return 2;
     } catch (const std::exception &e) {
+        if (game_mode) { cvs2::recomp::game_error(e.what()); return 1; }
         std::cerr << e.what() << '\n'; return 1;
     }
 }

@@ -2,6 +2,7 @@
    flib's decode layer (tarPADInit/tarPADRead/PADRead_for_PS2 -> tarpad_root) is in host_paddec.c and
    reads through these scePad* calls; tarPADRead polls via port_pad_poll first. */
 #include <string.h>
+#include <stdlib.h>
 #include "port_host.h"
 #include "port_pad.h"
 #include "port_plugin.h"
@@ -76,10 +77,12 @@ static unsigned read_keys(void) {
 
 void port_pad_poll(void) {
 #ifdef PORT_HAVE_SDL
+    const char *input = getenv("PORT_INPUT");
     sdl_init();
     SDL_PumpEvents();
-    pad_buttons[0] = read_ctl(0) | read_keys() | pad_override[0];
-    pad_buttons[1] = read_ctl(1) | pad_override[1];
+    pad_buttons[0] = ((input && !strcmp(input, "keyboard")) ? 0 : read_ctl(0)) |
+                     ((input && !strcmp(input, "gamepad")) ? 0 : read_keys()) | pad_override[0];
+    pad_buttons[1] = ((input && !strcmp(input, "keyboard")) ? 0 : read_ctl(1)) | pad_override[1];
 #else
     pad_buttons[0] = pad_override[0]; pad_buttons[1] = pad_override[1];
 #endif
@@ -88,7 +91,8 @@ void port_pad_poll(void) {
 /* Window close or Escape (SDL builds, after port_pad_poll pumped events); 0 headless. For interactive runs. */
 int port_pad_quit_requested(void) {
 #ifdef PORT_HAVE_SDL
-    return SDL_HasEvent(SDL_EVENT_QUIT) || SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE];
+    return SDL_HasEvent(SDL_EVENT_QUIT) || SDL_HasEvent(SDL_EVENT_WINDOW_CLOSE_REQUESTED) ||
+           SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE];
 #else
     return 0;
 #endif
