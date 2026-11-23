@@ -351,6 +351,27 @@
     "done_when": "The first menu renders its loaded 3D models and text through the native draw path after Start; Right and Cross still select item 1 on two runs with stable menu frame hashes, and no counted menu resource/model boundaries remain.",
     "note": "2026-11-23 (Codex): read-only dependency check: menu_model_set00 iterates menu_model_set00_tbl at 0x381A18; its third five-byte row is {state 7, model 14, kind 0, id 2, pos 0}. Work_move(3) therefore reaches unmatched cs_menu_007 when the real menu work chain runs. D13 must finish before P84 can remove the counted Work_move boundary.",
     "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
+   },
+   {
+    "id": "P85",
+    "order": 57,
+    "phase": "Q6",
+    "size": "M",
+    "status": "In progress",
+    "depends": [
+     "P68"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/ABI.md",
+     "port/recomp/README.md (First fight loop (P68))",
+     "port/tools/host_headers.py",
+     "tools/recomp_build.py"
+    ],
+    "title": "Native matched bodies in the recomp fight loop (pointer-safe subset)",
+    "description": "Route step after P68 (user 2026-11-23: recomp hybrid, native matched bodies only where pointer-safe). Classify the matched game bodies the P68 fight runs (tools, from the ELF): leaf bodies with no calls, no $gp/lui global addressing, no FPU/VU arithmetic, whose loads/stores use only $sp or a register derived from an argument pointer, and that never store such a pointer. Compile their matched C natively against guest-layout headers (pointer fields as u32, PLW_CHECK proving PS2 offsets), link only those symbols into the probe (ld -r -exported_symbol + dead_strip), and bind them with replaceFunction behind an opt-in env var; pointer arguments become rdram + guest address. Add a shadow check that runs recompiled and native bodies on the same inputs for the first calls of each body and compares guest RAM and v0.",
+    "done_when": "The classifier and its test exist; with native bodies enabled, the shadow check reports no RAM or v0 difference for every bound body reached, and the P68 pad script gives 2,600 flips of state and frame hashes identical to the recompiled-only run; the bound list, rejected categories and commands are in port/recomp/README.md.",
+    "origin": "User 2026-11-23: chose native bodies in the fight as the next port work after P68"
    }
   ],
   "completed_ids": [
