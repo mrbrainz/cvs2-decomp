@@ -139,7 +139,53 @@ void esel_wait(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_main);
+static void esel_pl_main(void *arg0);
+M2C_UNK esel_sanka_ini(PLW *, M2C_UNK);
+M2C_UNK match_IO_get();
+s32 match_IO_read();
+void esel_main(void);
+void esel_main(void) {
+    s32 r;
+
+    if (Sys->unk_03B[0xB] == 5) {
+        r = match_IO_read();
+        switch (r) {
+        case 1:
+            match_IO_get();
+            break;
+        case 0:
+            GameTransSet((s32 *) draw_dm00);
+            return;
+        case -1:
+            ret_lobby_init(0);
+            return;
+        }
+    }
+    M2C_FIELD(Sys, s32 *, 0x1C) += 1;
+    if (SelectWork.v_u16[5] > 0 && SelectWork.v_u8[0x1F] == 5) {
+        SelectWork.v_u16[5] -= 1;
+    }
+    if (SelectWork.v_u8[0x1C] & 1) {
+        esel_pl_main(player_work);
+    }
+    if (SelectWork.v_u8[0x1C] & 2) {
+        esel_pl_main(&player_work[1]);
+    }
+    if (SelectWork.v_u8[0x1F] == 0) {
+        if (SelectWork.v_u8[0x1C] != Sys->unk_03B[0xC9]) {
+            if (SelectWork.v_u8[0x1C] & 1) {
+                esel_sanka_ini(&player_work[1], 1);
+                cs_snd_ok2(1);
+            } else if (SelectWork.v_u8[0x1C] & 2) {
+                esel_sanka_ini(player_work, 0);
+                cs_snd_ok2(0);
+            }
+            SelectWork.v_u8[0x1C] |= (u8) Sys->unk_03B[0xC9];
+        }
+    }
+    Work_move(5);
+    GameTransSet((s32 *) draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_exit);
 
@@ -157,7 +203,6 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_sub);
 
 extern void (*esel_type_jmp[])();
 typedef void (*EselFn)(void *, u8, s8);
-static void esel_pl_main(void *arg0);
 static void esel_pl_main(void *arg0) {
     s8 temp_a2;
     u8 temp_a1;
