@@ -107,6 +107,30 @@ coverage is not tracked in the CPU framebuffer, and the GPU target still
 caps `Ad` blend factors above `0x80`. Those P80/P69 modes remain unsupported;
 P69 stays in progress for mixed high-alpha draws and readback.
 
+### Mixed high-alpha bound (P69 follow-up, 2026-11-23)
+
+A controlled 640×448 flib frame clears to RGB `(40,80,120)`, then CPU-writes
+a 32×32 block of that colour with destination alpha `0xC0`. A flat sprite
+over the block uses source RGB `(180,40,20)`, alpha `0x80`, and `ALPHA=0x54`
+(`(Cs-Cd)*Ad/128+Cd`). The CPU path gives `(250,20,0,128)` in all 1,024
+drawn pixels and keeps `(40,80,120,255)` elsewhere. SDL3 Metal gives
+`(180,40,20,128)` in the block and `(40,80,120,128)` elsewhere. Thus the
+mixed frame has exactly 1,024 RGB-different pixels (maximum channel delta
+70) and 285,696 alpha-only differences. This confirms the remaining mode
+is the destination-alpha factor and stored-alpha cap, rather than a lost
+CPU write or a clear RGB error.
+
+`gpumixedtest` now treats those counts and maximum delta as upper bounds,
+so a future improvement can reduce them without weakening the regression.
+Two independent HAL raw captures were byte-identical (SHA-256
+`8edd6f9adfb24c2442728690b39c1a95fe2496901404c561dda59ad0b914787a`);
+the CPU raw hash was
+`b99e08dd17af002409c2adf8f4c61b571fdf561b8f0f56965bb639acaffb15a8`.
+The one-off generator and raw frames are ignored under `try/scratch/p69/`.
+The native title's two deterministic 60-flip fixtures from the clear-only
+check remain the game-driven boundary. High-alpha `Ad` blending after a
+mixed CPU write remains an explicit unsupported mode; P69 is still open.
+
 ## Native title HAL capture (P74, 2026-11-21)
 
 `PORT_TITLE_ENTRY=../try/scratch/p70/title_a.txt make -C port titlegputest` runs the
