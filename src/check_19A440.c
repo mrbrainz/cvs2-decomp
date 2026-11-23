@@ -114,7 +114,28 @@ cond:
     M2C_FIELD(np, s32 *, 0x14B0) = (s32) (M2C_FIELD(np, s32 *, 0x14B0) ^ 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfCheck);
+s32 nfCheck(s16 arg0, s32 arg1, s32 arg2);
+s32 nfCheck(s16 arg0, s32 arg1, s32 arg2) {
+    s32 var_a3;
+    s32 var_v0;
+    u8 *b = (u8 *)np;
+
+    var_v0 = 0;
+    var_a3 = 0;
+    while (var_v0 < M2C_FIELD(np, s32 *, 0x14C8)) {
+        s32 temp_a0 = *(s32 *)(b + 0x14B0);
+        u8 *q = b + temp_a0 * 0x280 + var_a3;
+        if (*(s16 *)(q + 0x800) == arg0) {
+            u8 *p = b + temp_a0 * 0x140 + var_v0;
+            if ((p[0xF80] == arg1) && (p[0x1200] == arg2)) {
+                return var_v0;
+            }
+        }
+        var_a3 += 2;
+        var_v0++;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSearch);
 

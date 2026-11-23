@@ -47,12 +47,28 @@ void mflCompact(void) {
     plmemCompact((void *)sysmemmgr);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", flpad_ram_clear);
+void flpad_ram_clear(s32 *arg0, s32 arg1);
+void flpad_ram_clear(s32 *arg0, s32 arg1) {
+    s32 i;
+    s32 rest;
+    u8 *b;
+
+    rest = arg1 & 3;
+    for (i = 0; i < arg1 / 4; i++) {
+        *arg0++ = 0;
+    }
+    if (rest != 0) {
+        b = (u8 *)arg0;
+        for (i = 0; i < rest; i++) {
+            *b++ = 0;
+        }
+    }
+}
 
 void flPADWorkClear();
 extern u8 flpad_root[];
 extern u8 flpad_conf[];
-M2C_UNK mlPADConfigSet(M2C_UNK *, s32);
+void mlPADConfigSet(s16 *arg0, s32 arg1);
 s32 tarPADInit();
 extern struct { u8 *root; u8 *conf; } flpad_adr;
 extern u8 fltpad_config_basic[];
@@ -73,7 +89,7 @@ s32 mlPADInitialize(void) {
     return temp_s0;
 }
 
-M2C_UNK flpad_ram_clear(M2C_UNK *, M2C_UNK);
+void flpad_ram_clear(s32 *arg0, s32 arg1);
 extern u8 flpad_conf[];
 extern u8 flpad_root[];
 void flPADWorkClear(void) {
@@ -81,8 +97,66 @@ void flPADWorkClear(void) {
     flpad_ram_clear((void *)flpad_conf, 0x220);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", mlPADConfigSet);
+M2C_UNK mlPADConfigSetACRtoXX(s32, s16, s16, s16);
+extern u8 flpad_config[];
+void mlPADConfigSet(s16 *arg0, s32 arg1) {
+    struct pad_pair {
+        s16 a;
+        s16 b;
+    };
+    s32 n;
+    struct pad_pair *src;
+    struct pad_pair *dst;
+    s32 off;
+    off = arg1 * 0x2C;
+    src = (struct pad_pair *)arg0;
+    dst = (struct pad_pair *)(flpad_config + off);
+    n = 0xB;
+    do {
+        n -= 1;
+        *dst = *src;
+        src++;
+        dst++;
+    } while (n > 0);
+    mlPADConfigSetACRtoXX(arg1, *(s16 *)((s32)&flpad_config[0x24] + off), *(s16 *)((s32)&flpad_config[0x26] + off), *(s16 *)((s32)&flpad_config[0x28] + off));
+}
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", mlPADGetALL);
+void tarPADRead(void);
+void flupdate_pad_button_data(s32, s32);
+void flupdate_pad_on_cnt(s32);
+M2C_UNK flPADACRConf();
+extern u8 NumOfValidPads;
+extern u8 tarpad_root[];
+void mlPADGetALL(void);
+void mlPADGetALL(void) {
+    struct V3 { f32 x, y, z; };
+    struct B16 { s8 b[16]; };
+    s16 i;
+    u8 *src;
+    s32 off;
+    tarPADRead();
+    src = tarpad_root;
+    NumOfValidPads = 0;
+    for (i = 0, off = 0; i < 4; i++, src += 0x34, off += 0x88) {
+        u8 *d;
+        *(u8 *)(flpad_adr.root + off) = src[0];
+        *(u8 *)(flpad_adr.root + off + 1) = src[1];
+        *(u16 *)(flpad_adr.root + off + 2) = *(u16 *)(src + 2);
+        *(f32 *)(flpad_adr.root + off + 4) = *(f32 *)(src + 4);
+        d = flpad_adr.root + off;
+        if (*(u16 *)(d + 2) != 0 && *(u16 *)(d + 2) != 0x8000) {
+            NumOfValidPads += 1;
+        }
+        *(struct V3 *)(d + 0x2C) = *(struct V3 *)(src + 0x1C);
+        d = flpad_adr.root + off;
+        *(struct V3 *)(d + 0x38) = *(struct V3 *)(src + 0x28);
+        *(struct B16 *)(flpad_adr.root + off + 0x1C) = *(struct B16 *)(src + 0xC);
+        flupdate_pad_button_data((s32)(flpad_adr.root + off), *(s32 *)(src + 8));
+        flupdate_pad_on_cnt((s32)(flpad_adr.root + off));
+        d = flpad_adr.root + off;
+        *(s32 *)(d + 0x44) = *(s32 *)(d + 0x10);
+    }
+    flPADACRConf();
+}
 
 INCLUDE_ASM("asm/nonmatchings/mflinit", flPADACRConf);
