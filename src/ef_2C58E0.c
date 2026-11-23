@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void ef_pgcancel2_set(u8 *arg0, s16 arg1, s16 arg2);
 
 static void ef_nagenuke_public(PLW *wk, s32 arg1, s32 arg2, s32 arg3);
 void ef_nagenuke_set();
@@ -193,12 +194,62 @@ void ef_gcancel_set(void *a0) {
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_pgcancel_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_pgcancel2_set);
+static void ef_gcancel_move(void *arg0);
+void ef_pgcancel2_set(u8 *arg0, s16 arg1, s16 arg2) {
+    s32 i;
+    s32 off;
+    u8 *e;
+
+    pl_gd_cancel_sd(arg0);
+    for (i = 0, off = 0; (s8) i < 3; i = (s8) (i + 1)) {
+        e = (u8 *)Pull_work(0, 3, 0);
+        if (e == 0) {
+            return;
+        }
+        *(u8 **)(e + 0x10) = (u8 *)ef_gcancel_move;
+        *(u8 **)(e + 0x18) = arg0;
+        *(s8 *)(e + 1) = *(s8 *)(arg0 + 1);
+        *(s8 *)(e + 0x8C) = *(s8 *)(arg0 + 0x548);
+        *(s32 *)(e + 0x28) = 0x10;
+        *(s8 *)(e + 0x20) = i;
+        *(s8 *)(e + 0x23) = i;
+        *(s16 *)(e + 0x1C) = 0;
+        *(s8 *)(e + 0x22) = off;
+        *(s8 *)(e + 0x24) = 0;
+        if (i != 0) {
+            *(s16 *)(e + 0x1E) = 0xB;
+            *(u8 *)(e + 0x21) = 0xD5;
+        } else {
+            *(s16 *)(e + 0x1E) = 0xB;
+            *(u8 *)(e + 0x21) = 0x8A;
+        }
+        *(s16 *)(e + 0x88) = *(u8 *)(e + 0x21);
+        *(u8 **)(e + 0x2C) = model_work + 0x20;
+        *(s16 *)(e + 0x3E) = arg1;
+        *(s16 *)(e + 0x42) = arg2;
+        *(s32 *)(e + 0x48) = 0x3F800000;
+        *(s32 *)(e + 0x4C) = 0x3F800000;
+        *(s32 *)(e + 0x50) = 0x3F800000;
+        *(s8 *)(e + 0xA4) = *(s8 *)(arg0 + 0xA4);
+        *(s32 *)(e + 0x28) |= 0x400;
+        *(s32 *)(e + 0x6C) = 0x3F800000;
+        *(s32 *)(e + 0x68) = 0x3F800000;
+        *(s32 *)(e + 0x64) = 0x3F800000;
+        *(s32 *)(e + 0x28) |= 0x40;
+        *(s8 *)(e + 0x26) = 4;
+        *(s8 *)(e + 0x27) = 1;
+        if ((s8) i == 2) {
+            *(s16 *)(e + 0xAC) = 0x2000;
+        } else {
+            *(s16 *)(e + 0xAC) = 0;
+        }
+        off += 2;
+    }
+}
 
 f32 motion_float_liner(s32, s32, s32);
 extern s8 set07_cnt_tbl5[8];
 extern s32 set07_mot_tbl5[];
-static void ef_gcancel_move(void *arg0);
 static void ef_gcancel_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *a1c = arg0;
     struct { s8 p[0x1e]; s16 v; } *a1e = arg0;
