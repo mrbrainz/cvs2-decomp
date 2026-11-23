@@ -2110,7 +2110,40 @@ void oshi_move(void) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/dm", pshl_pshl_check);
+extern void *Hitck_chain_top;
+void pshl_pshl_check(void) {
+    PLW *a;
+    PLW *b;
+    s32 oa;
+    s32 ob;
+    u8 ia;
+    u8 ib;
+    s32 hit_range_ck2();
+    void pshl_vs_sub();
+
+    for (a = (PLW *)Hitck_chain_top; a != 0; a = M2C_FIELD(a, PLW **, 0xC)) {
+        if (a->unk_002 == 0) continue;
+        for (b = (PLW *)Hitck_chain_top; b != 0; b = M2C_FIELD(b, PLW **, 0xC)) {
+            if (b->unk_002 == 0) continue;
+            if (a == b) continue;
+            if (a->unk_0AF == b->unk_0AF) continue;
+            if ((u8)a->unk_140 != 0 && (u8)b->unk_140 != 0) continue;
+            if (a->unk_000 != 1) continue;
+            if (b->unk_000 != 1) continue;
+            if (a->unk_004 != 1) continue;
+            if (b->unk_004 != 1) continue;
+            ia = *a->hurt_idx;
+            if (ia == 0) continue;
+            ib = *b->hurt_idx;
+            if (ib == 0) continue;
+            oa = (ia & 0xFF) * 8;
+            ob = (ib & 0xFF) * 8;
+            if (hit_range_ck2(a, b, a->hurt_tbl[0] + ia, b->hurt_tbl[0] + ib) == 1) {
+                pshl_vs_sub(a, b);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", pshl_vs_sub);
 
