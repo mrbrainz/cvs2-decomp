@@ -14,6 +14,9 @@
 #include "port_gfx.h"
 #include "port_host.h"
 #include "port_pad.h"
+#ifdef PORT_TITLE_AUDIO
+#include "port_snd.h"
+#endif
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "../recomp/stb_image_write.h"
 
@@ -21,6 +24,8 @@ SYS SystemWork;
 SYS *Sys = &SystemWork;
 u16 Psw[16];
 s32 CS_ResetStop;
+static uint64_t hash_state(uint64_t h, const void *data, size_t n);
+static void unexpected_boundary(const char *name);
 
 void MainDemo(void), demo_wait(void), demo_wait00(void), demo_wait01(void), demo_wait02(void);
 void MainMenu(void), cs_main_menu00(void), cs_main_menu01(void), cs_main_menu02(void), cs_main_menu03(void);
@@ -90,6 +95,36 @@ static u8 menu_works[24][0x140];
 static unsigned menu_work_count, menu_init_mask, menu_load_count, menu_sound_calls;
 static unsigned menu_work_moves, menu_draw_calls;
 static unsigned menu_model_boundaries;
+#ifdef PORT_TITLE_AUDIO
+static uint64_t audio_hash;
+static long audio_sample_frames;
+static size_t audio_nonzero;
+static int audio_frame_index, bgm_start_frame, first_menu_se_frame, menu_se_requests, se_count_base;
+static FILE *audio_capture;
+void sdInitN(void);
+int sdStreamStartN(int);
+void sdRequestN(int, unsigned, int, int);
+static void title_audio_request(int code, unsigned id, int pan, int prio) {
+    (void)pan; (void)prio;
+    if (Sys->unk_000[0] == 3 && code == 0x11 && id >= 0x90 && id <= 0x94) {
+        if (first_menu_se_frame < 0) first_menu_se_frame = audio_frame_index;
+        menu_se_requests++;
+    }
+}
+static void title_audio_frame(void) {
+    int16_t pcm[2 * (PORT_SND_RATE / 60)];
+    size_t i;
+    port_snd_render(pcm, PORT_SND_RATE / 60);
+    if (audio_capture && fwrite(pcm, sizeof pcm, 1, audio_capture) != 1)
+        unexpected_boundary("audio PCM capture write");
+    audio_hash = hash_state(audio_hash, pcm, sizeof pcm);
+    audio_sample_frames += PORT_SND_RATE / 60;
+    for (i = 0; i < sizeof pcm / sizeof pcm[0]; i++) audio_nonzero += pcm[i] != 0;
+    audio_frame_index++;
+}
+#else
+static void title_audio_frame(void) { }
+#endif
 static int draw_menu_callback;
 static void unexpected_boundary(const char *name) {
     fprintf(stderr, "title_slice: unexpected boundary %s\n", name);
@@ -107,9 +142,11 @@ s32 CS_SoftResetCheck(M2C_UNK arg) {
 }
 s32 Rnd(void) { random_calls++; return 0; }
 void LoadReqKill(void) { if (logo_init && !menu_init_mask) unexpected_boundary("LoadReqKill again"); }
+#ifndef PORT_TITLE_AUDIO
 void sdStreamStopN(void) { sound_calls++; }
 s32 sdAllSeOffN(void) { sound_calls++; return 0; }
 s32 sdOpenVoiceLoadN(void) { sound_calls++; return 0; }
+#endif
 static uint64_t hash_state(uint64_t h, const void *data, size_t n);
 static void init_step(const char *name, unsigned bit) {
     if (init_steps & bit) unexpected_boundary(name);
@@ -234,11 +271,25 @@ void *Pull_work(M2C_UNK parent, M2C_UNK chain, M2C_UNK child) {
     wk = menu_works[menu_work_count++];
     return wk;
 }
-void CpSnd_stream_play(s32 arg) { if (arg != 29) unexpected_boundary("menu stream track"); menu_sound_calls++; }
+void CpSnd_stream_play(s32 arg) {
+    if (arg != 29) unexpected_boundary("menu stream track");
+    menu_sound_calls++;
+#ifdef PORT_TITLE_AUDIO
+    /* The matched MIPS body forwards a0 to sdStreamStartN without reloading it.
+       Native C must pass that register value explicitly. */
+    if (CS_Option_Work[0xB]) {
+        bgm_start_frame = audio_frame_index;
+        if (sdStreamStartN(arg)) unexpected_boundary("menu BGM start");
+    }
+#endif
+}
 void CpSnd_cm_sd_Req(s32 id, s32 priority) {
     if (priority != 8 || (id != 0x90 && id != 0x92 && id != 0x93 && id != 0x94))
         unexpected_boundary("menu sound request");
     menu_sound_calls++;
+#ifdef PORT_TITLE_AUDIO
+    if (CS_Option_Work[0xC]) sdRequestN(0x11, (unsigned)id & 0xFFu, priority, 0);
+#endif
 }
 void nfSetColor(s32 arg) { if (arg) unexpected_boundary("menu text colour"); }
 void nfDisp(char *s, float x, float y, float z) {
@@ -565,6 +616,12 @@ static void title_object_move(int index) {
             work_put_float(w, 0x100, 0.0f);
             work_put_u32(w, 0x104, 0);
             title_sound_requests += 2; /* CpSnd_sl_vo_Req(4,8,0), then (1,8,0) */
+#ifdef PORT_TITLE_AUDIO
+            if (CS_Option_Work[0xC]) {
+                sdRequestN(0x33, 4, 8, 0);
+                sdRequestN(0x33, 1, 8, 0);
+            }
+#endif
         } else if (type == 2) {
             work_put_float(w, 0x60, title_alpha_keys[0].value);
             work_put_u32(w, 0x28, work_u32(w, 0x28) | 0x20);
@@ -886,7 +943,17 @@ static void title_fade_draw(void) {
         for (k = 0; k < 3; k++) p[k] = (unsigned char)((p[k] * (255 - alpha) + 255 * alpha + 127) / 255);
     }
 }
-s32 CreditSd(M2C_UNK arg) { if (arg != 1) unexpected_boundary("CreditSd argument"); sound_calls++; return 0; }
+s32 CreditSd(M2C_UNK arg) {
+    if (arg != 1) unexpected_boundary("CreditSd argument");
+    sound_calls++;
+#ifdef PORT_TITLE_AUDIO
+    if (CS_Option_Work[0xC]) {
+        sdRequestN(0x11, 0x92, 8, 0);
+        sdRequestN(0x11, 0x7D, 8, 0); /* Rnd() is fixed to zero in this slice. */
+    }
+#endif
+    return 0;
+}
 
 static uint64_t hash_state(uint64_t h, const void *data, size_t n) {
     const unsigned char *p = data;
@@ -1053,6 +1120,25 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
     work_free_count = 192; /* pre_title_701.ram, guest Work_free_ctr 0x3F2548 */
     hitck_free_count = 0;
     resource_hash = 0;
+#ifdef PORT_TITLE_AUDIO
+    audio_hash = UINT64_C(14695981039346656037);
+    audio_sample_frames = 0;
+    audio_nonzero = 0;
+    audio_frame_index = 0;
+    bgm_start_frame = first_menu_se_frame = -1;
+    menu_se_requests = 0;
+    se_count_base = port_snd_se_count();
+    CS_Option_Work[0xB] = CS_Option_Work[0xC] = 1;
+    port_sd_request_hook = title_audio_request;
+    sdInitN();
+    audio_capture = NULL;
+    { const char *pcm_path = getenv("PORT_TITLE_PCM_OUT");
+      if (emit && pcm_path && *pcm_path) {
+          audio_capture = fopen(pcm_path, "wb");
+          if (!audio_capture) unexpected_boundary("audio PCM capture open");
+      }
+    }
+#endif
     insert_timer = 21; insert_flag = 1; queued_text_count = 0;
     for (frame = 0; frame < 60; frame++) {
         int i;
@@ -1173,11 +1259,16 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         h = hash_state(h, cam_w, sizeof cam_w);
         for (i = 0; i < 8; i++) h = hash_state(h, title_objects[i].work, sizeof title_objects[i].work);
         if (fixture) h = hash_state(h, Psw, sizeof Psw);
+        title_audio_frame();
     }
     if (input_probe) {
         if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 0 || Sys->unk_000[2] != 0 ||
             Sys->unk_030 != -0x80 || screen_work[1] != 1 || screen_work[3] != 0 ||
-            rendered_frames != 60 || sound_calls != 6)
+            rendered_frames != 60 ||
+#ifndef PORT_TITLE_AUDIO
+            sound_calls != 6 ||
+#endif
+            0)
             unexpected_boundary("title to menu transition");
         printf("title_slice: Start at frame 48 reached mode %d at frame 59, fade %d/%d, sound %u\n",
                Sys->unk_000[0], screen_work[3], screen_work[4], sound_calls);
@@ -1194,6 +1285,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
               MainMenu();
               if (!scheduled_draw) unexpected_boundary("menu entry draw callback");
               draw_menu_callback = 1; scheduled_draw(); draw_menu_callback = 0; scheduled_draw = NULL;
+              title_audio_frame();
               if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 1 ||
                   M2C_FIELD(Sys, s16 *, 0x16) != 1)
                   unexpected_boundary("matched menu entry state");
@@ -1207,6 +1299,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
                     MainMenu();
                     if (!scheduled_draw) unexpected_boundary("menu init draw callback");
                     draw_menu_callback = 1; scheduled_draw(); draw_menu_callback = 0; scheduled_draw = NULL;
+                    title_audio_frame();
                     if (Sys->unk_000[1] != 2 || M2C_FIELD(Sys, s16 *, 8) != 40 ||
                         menu_init_mask != 2047u || menu_load_count != 2 || menu_work_count < 7)
                         unexpected_boundary("matched menu initializer state");
@@ -1217,6 +1310,9 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
                     { const char *select = getenv("PORT_TITLE_MENU_SELECT_PROBE");
                       if (select && *select && *select != '0') {
                           int tick;
+#ifdef PORT_TITLE_AUDIO
+                          int se_before_menu = -1;
+#endif
                           for (tick = 0; tick < 51; tick++) {
                               int raw = tick == 40 ? 0x20 : tick == 50 ? 0x4000 : 0;
                               port_pad_set_keys(0, raw);
@@ -1227,6 +1323,9 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
                               flClear(0, (unsigned)bg_color);
                               if (Sys->unk_000[1] != 2 && Sys->unk_000[1] != 3)
                                   unexpected_boundary("menu script state");
+#ifdef PORT_TITLE_AUDIO
+                              if (tick == 40) se_before_menu = port_snd_se_count();
+#endif
                               MainMenu();
                               title_fade_move();
                               if (!scheduled_draw) unexpected_boundary("menu draw callback");
@@ -1247,6 +1346,7 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
                               }
                               h = hash_state(h, &SystemWork, sizeof SystemWork);
                               h = hash_state(h, &menu_frame_hashes[tick], sizeof menu_frame_hashes[tick]);
+                              title_audio_frame();
                           }
                           port_pad_set_keys(0, 0);
                           if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 4 ||
@@ -1259,6 +1359,17 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
                                  Sys->unk_03B[0xB], Sys->unk_000[1], menu_work_count, menu_sound_calls);
                           printf("title_slice: bounded menu middleware: %u resource requests, %u work passes, %u model draw passes\n",
                                  menu_load_count, menu_work_moves, menu_model_boundaries);
+#ifdef PORT_TITLE_AUDIO
+                          if (audio_sample_frames != 113L * (PORT_SND_RATE / 60) ||
+                              audio_nonzero == 0 || bgm_start_frame != 101 ||
+                              first_menu_se_frame != 102 || menu_se_requests < 2 ||
+                              port_snd_se_count() <= se_before_menu)
+                              unexpected_boundary("native title/menu audio trace");
+                          printf("title_slice: audio %ld frames, nonzero=%zu hash=%016" PRIx64
+                                 " BGM-start=%d first-menu-SE=%d SE-voices=%d\n",
+                                 audio_sample_frames, audio_nonzero, audio_hash,
+                                 bgm_start_frame, first_menu_se_frame, port_snd_se_count() - se_count_base);
+#endif
                           h = hash_state(h, menu_works, menu_work_count * sizeof menu_works[0]);
                       }
                     }
@@ -1269,9 +1380,12 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         goto finish;
     }
     if (Sys->unk_000[1] != 5 || Sys->unk_000[2] != 1 ||
-        logo_init != 1 || fade_calls != 1 || sound_calls != 3 ||
+        logo_init != 1 || fade_calls != 1 ||
         camera_moves != 59 || work_moves != 118 || draws != 59 ||
         copyright_calls != 59 || overlay_calls != 180 || random_calls != 60 || title_sound_requests != 2 ||
+#ifndef PORT_TITLE_AUDIO
+        sound_calls != 3 ||
+#endif
         rendered_frames != 60 || draw_init_calls != 59 || model_draw_calls != 295) {
         fprintf(stderr, "title_slice: boundary/state mismatch: state=%d,%d logo=%u camera=%u work=%u draws=%u\n",
                 Sys->unk_000[1], Sys->unk_000[2], logo_init, camera_moves, work_moves, draws);
@@ -1293,6 +1407,11 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         work_float(title_objects[0].work, 0x68) >= 1.0f)
         unexpected_boundary("initializer state");
 finish:
+#ifdef PORT_TITLE_AUDIO
+    if (audio_capture && fclose(audio_capture)) unexpected_boundary("audio PCM capture close");
+    audio_capture = NULL;
+    port_sd_request_hook = NULL;
+#endif
     resource_hash = hash_state(resource_hash, screen_work, sizeof screen_work);
     resource_hash = hash_state(resource_hash, &bg_type, sizeof bg_type);
     resource_hash = hash_state(resource_hash, &bg_color, sizeof bg_color);
@@ -1331,6 +1450,12 @@ int main(int argc, char **argv) {
     uint64_t first, second;
     uint64_t first_frames[60];
     uint64_t first_menu_frames[51];
+#ifdef PORT_TITLE_AUDIO
+    uint64_t first_audio_hash;
+    size_t first_audio_nonzero;
+    long first_audio_frames;
+    int first_bgm_frame, first_se_frame, first_se_requests, first_se_voices;
+#endif
     if (argc > 2) { fputs("usage: title_slice [P70 capture]\n", stderr); return 2; }
     if (argc == 2) {
         load_fixture(argv[1], &fixture);
@@ -1340,6 +1465,15 @@ int main(int argc, char **argv) {
     first = run(entry, 1);
     memcpy(first_frames, frame_hashes, sizeof first_frames);
     memcpy(first_menu_frames, menu_frame_hashes, sizeof first_menu_frames);
+#ifdef PORT_TITLE_AUDIO
+    first_audio_hash = audio_hash;
+    first_audio_nonzero = audio_nonzero;
+    first_audio_frames = audio_sample_frames;
+    first_bgm_frame = bgm_start_frame;
+    first_se_frame = first_menu_se_frame;
+    first_se_requests = menu_se_requests;
+    first_se_voices = port_snd_se_count() - se_count_base;
+#endif
     { uint64_t first_resources = resource_hash;
       second = run(entry, 0);
       if (first_resources != resource_hash) { fputs("title_slice: nondeterministic native state hash\n", stderr); return 2; }
@@ -1347,6 +1481,15 @@ int main(int argc, char **argv) {
     if (memcmp(first_frames, frame_hashes, sizeof first_frames)) { fputs("title_slice: nondeterministic frame hashes\n", stderr); return 2; }
     if (memcmp(first_menu_frames, menu_frame_hashes, sizeof first_menu_frames)) { fputs("title_slice: nondeterministic menu frame hashes\n", stderr); return 2; }
     if (first != second) { fputs("title_slice: nondeterministic state hash\n", stderr); return 2; }
+#ifdef PORT_TITLE_AUDIO
+    if (first_audio_hash != audio_hash || first_audio_nonzero != audio_nonzero ||
+        first_audio_frames != audio_sample_frames || first_bgm_frame != bgm_start_frame ||
+        first_se_frame != first_menu_se_frame || first_se_requests != menu_se_requests ||
+        first_se_voices != port_snd_se_count() - se_count_base) {
+        fputs("title_slice: nondeterministic audio trace\n", stderr);
+        return 2;
+    }
+#endif
     { const char *select = getenv("PORT_TITLE_MENU_SELECT_PROBE");
       if (select && *select && *select != '0')
           printf("title_slice: 51 menu frames, frame-hash series %016" PRIx64 "\n",

@@ -297,6 +297,14 @@ $(BUILD)/native/title_menu_select_matched.o: $(BUILD)/native/title_menu_select_m
 $(BUILD)/title_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/native/title_menu_select_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
 	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/native/title_menu_select_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
+$(BUILD)/title_audio_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/native/title_menu_select_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
+	$(CC) $(NATIVE_CFLAGS) -DPORT_TITLE_AUDIO tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/native/title_menu_select_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# P67 offline capture: raw 48 kHz stereo signed-16 PCM, ignored under scratch.
+titleaudiotest: $(BUILD)/title_audio_slice
+	@mkdir -p ../try/scratch/p67
+	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} PORT_HEADLESS=1 PORT_TITLE_PCM_OUT=../try/scratch/p67/title_menu.pcm PORT_TITLE_START_PROBE=1 PORT_TITLE_MENU_ENTRY_PROBE=1 PORT_TITLE_MENU_INIT_PROBE=1 PORT_TITLE_MENU_SELECT_PROBE=1 ./$(BUILD)/title_audio_slice $${PORT_TITLE_ENTRY}
+
 titletest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice
 
