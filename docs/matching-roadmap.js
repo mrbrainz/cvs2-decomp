@@ -65,41 +65,6 @@
   ],
   "activities": [
    {
-    "id": "R180",
-    "order": 65,
-    "phase": "P6",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "docs/HISTORY.md"
-    ],
-    "title": "Finish retained Terra near misses in ge, esel, and ce",
-    "description": "Use the scored drafts and manifests under try/scratch/terra_swarm_20261117 and matching.db. ge/groove_edit00 improved 32→14 but needs a 16-byte lq/sq copy plus the remaining five-iteration halfword loop; esel/esel_work_mov13_01 is diff 17 with remainder/sign-extension and arg0+4 address differences; ce/omake_sub_mess00 is diff 4 on nfDisp constant-load order and ce/omake_sub_mess02 is diff 12 on mes_window_sub scheduling. esel/esel_work_mov14_01 baseline failed m2c and is blocked with a manifest. Investigate these with bounded, evidence-led attempts and TU-compatible signatures; stage only exact candidates.",
-    "done_when": "Each retained target is either integrated through TU rescoring, byte-identical ninja and coverage --check, or has a precise compiler/tool blocker and preserved best draft; any m2c repair is verified on the blocked target."
-   },
-   {
-    "id": "R79",
-    "order": 67,
-    "phase": "P6",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R78"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching/near-miss.md",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Three unresolved retained source and ABI near misses",
-    "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
-    "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
-    "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started. 2026-11-03 retry (Claude Sonnet 5.5, hand tucmp only, no permuter/model): restore_groove_work2 ~15 more spellings (param s8/s32, casts, temps, global u8/char/s8, order) all 4 diff lines (v0 vs v1); read012 4 spellings (wk copy, store order, chained stores) 4-6; CS_PauseMove040 with caller changed to pass arg0 (--sub) and a local byte struct: best 11 diff lines, void* + field form 14. read012 and restore_groove_work2 share one cause: target puts the stored constant in v1 in a tail-call (j) function, MWCC picks v0; nothing source-level found. Still open. 2026-11-03 bounded CPU-only permuter (permute_batch, 300 s each, par 3, user-approved): restore_groove_work2, read012, CS_PauseMove040 all none (0 MATCH, no improvement). Permuter exhausted; remaining differences needed compiler-level insight. 2026-11-06: restore_groove_work2 matched in 3fb36287; read012 matched in 2200fbee by making em_read0_sub static, full ELF and coverage passed. CS_PauseMove040 remains unresolved."
-   },
-   {
     "id": "R60",
     "order": 68,
     "phase": "P2",
@@ -220,7 +185,7 @@
     "order": 133,
     "phase": "P1",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [
      "R160"
     ],
@@ -238,14 +203,15 @@
     ],
     "title": "Lift R28-R33 restriction and add the interactive Function Workbench IDE view (C editor + live ASM diff)",
     "description": "Core IDE unblocker for the current Tauri app (View 3 in docs/workbench-wireframes.html). Lift the legacy R28-R33 restriction that blocked serving C source, target .s assembly and instruction diffs in the local desktop app. Add the interactive Function Workbench view with: (1) editable C draft pane loaded from matching.db attempts or src/<tu>.c, (2) side-by-side Target ASM vs Compiled ASM instruction diff powered by cmpfn.py / tucmp.py, (3) Cmd+Enter single-function compile-and-diff in under 1 second, (4) 1-click permute.py trigger for near-miss register swaps, (5) structural twin and callee signature reference tabs, and (6) 1-click Promote Match to src/ via match_queue_integrate.py.",
-    "done_when": "Clicking Open IDE on any function opens the split-pane Function Workbench in the Tauri app; editing C and pressing Cmd+Enter compiles via tucmp.py and renders the side-by-side ASM diff; promoting a 0-diff match integrates it into src/ and verifies the build; tests updated."
+    "done_when": "Clicking Open IDE on any function opens the split-pane Function Workbench in the Tauri app; editing C and pressing Cmd+Enter compiles via tucmp.py and renders the side-by-side ASM diff; promoting a 0-diff match integrates it into src/ and verifies the build; tests updated.",
+    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next."
    },
    {
     "id": "R163",
     "order": 134,
     "phase": "P1",
     "size": "S",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [
      "R160",
      "R161"
@@ -260,14 +226,15 @@
     ],
     "title": "Unified Function Catalog multi-select and single-flow Pipeline Runner drawer (t0 -> t_fix -> t1..t4)",
     "description": "Workflow cleanup quick win for the current app (View 2 in docs/workbench-wireframes.html). Merge the separate Local Pipeline Control and m2c runner forms into one slide-over Unified Pipeline Runner drawer. Add checkbox multi-select to the Function Catalog table so the user can filter by TU, state, diff score or gate blocker, check specific functions (or entire TUs), choose stages (t0, t_fix, t1-t2, t3, t4), launch a run and tail live per-worker stdout.",
-    "done_when": "Separate pipeline/m2c forms are replaced by the unified runner drawer; multi-selecting functions in the catalog and launching selected stages executes them in order and streams live progress; cargo and adapter tests pass."
+    "done_when": "Separate pipeline/m2c forms are replaced by the unified runner drawer; multi-selecting functions in the catalog and launching selected stages executes them in order and streams live progress; cargo and adapter tests pass.",
+    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next. Partly done: the Pipeline tab already has a single run form (runform); multi-select remains."
    },
    {
     "id": "R164",
     "order": 135,
     "phase": "P2",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [
      "R162"
     ],
@@ -282,14 +249,15 @@
     ],
     "title": "PCSX2 Runtime & MCP Studio in the Tauri Workbench (port 21512 DebugServer + pause guard + live PLW watch)",
     "description": "Integrate runtime reverse engineering into the Tauri Workbench (View 3 live snapshot bar & View 5 PCSX2 Runtime & MCP Studio in docs/workbench-wireframes.html). Connect the Rust backend to the patched PCSX2 v2.8.2 JSON DebugServer (127.0.0.1:21512) and PINE (28011): (1) show live connection status in the top bar with Pause, Resume, Step Insn, Step Frame (heartbeat BP 0x001359D4) and Savestate controls, (2) enforce the Pause-Before-Read safety guard (PCSX2#14589) and warn if RAM-shifting patches are active, (3) add a 1-click Break on Entry in PCSX2 button in the Function Workbench to capture live R5900 $a0-$a3 argument values and dereferenced PLW struct fields, and (4) provide a live P1 vs P2 PLW struct watch table and MCP trace citation helper.",
-    "done_when": "The Tauri app connects to 127.0.0.1:21512 when PCSX2 is running, enforces pause-before-read, sets breakpoints/watchpoints from the Function Workbench and View 5, displays live R5900 registers and PLW fields while paused, and passes unit tests with a mock DebugServer socket."
+    "done_when": "The Tauri app connects to 127.0.0.1:21512 when PCSX2 is running, enforces pause-before-read, sets breakpoints/watchpoints from the Function Workbench and View 5, displays live R5900 registers and PLW fields while paused, and passes unit tests with a mock DebugServer socket.",
+    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next."
    },
    {
     "id": "R165",
     "order": 136,
     "phase": "P2",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [
      "R162"
     ],
@@ -305,14 +273,15 @@
     ],
     "title": "Structs, Symbols & Data Workspace (PLW.txt offset editor, ASM width validator, symbol_addrs.txt renamer)",
     "description": "Add View 4 (Structs, Symbols & Data in docs/workbench-wireframes.html) to the Tauri Workbench so struct and symbol work no longer requires manual CLI scripts. Include: (1) interactive PLW.txt offset map table showing ASM access instructions (lb/lh/lw/lwc1) and highlighting width conflicts across all TUs, (2) 1-click header regeneration (gen_struct.py -> include/plw.h) and field rewrites (plw_fields.py / plw_type.py), and (3) global symbol browser and renamer synced to config/symbol_addrs.txt.",
-    "done_when": "View 4 displays the PLW offset map with ASM width-conflict diagnostics, edits PLW.txt and regenerates include/plw.h cleanly, and renames symbols across config/symbol_addrs.txt with full ninja byte-identical verification."
+    "done_when": "View 4 displays the PLW offset map with ASM width-conflict diagnostics, edits PLW.txt and regenerates include/plw.h cleanly, and renames symbols across config/symbol_addrs.txt with full ninja byte-identical verification.",
+    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next."
    },
    {
     "id": "R166",
     "order": 137,
     "phase": "P2",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [
      "R160",
      "R162",
@@ -331,49 +300,15 @@
     ],
     "title": "Multi-game decomp-project.json manifest, 6-workspace IDE shell and New PS2 Game Onboarding Wizard",
     "description": "Generalize the Workbench for Capcom vs. SNK 2 and any future PS2 game (View 1 & View 6 in docs/workbench-wireframes.html). Extract all hardcoded SLUS_202.46 constants (.text bounds, SDK boundary 0x002B8480, $gp, compiler command, PCSX2 paths, domain structs) into a root decomp-project.json manifest read by both Rust and Python tools. Complete the 6-workspace left-rail IDE shell (Overview & Interactive ROM Map, Functions & Pipeline, Function Workbench, Structs & Symbols, PCSX2 & MCP Studio, Project/GC/Backlog) and add a New PS2 Game Project Wizard that points at any PS2 ELF to run elf_syms.py + find_files.py + configure.py --split and auto-index its function catalog.",
-    "done_when": "CvS2 loads all project constants from decomp-project.json with zero hardcoded SLUS_202.46 addresses in the UI/Rust core; all 6 workspaces in docs/workbench-wireframes.html are navigable in the Tauri app; onboarding a second PS2 ELF initializes a working project manifest and catalog."
-   },
-   {
-    "id": "R168",
-    "order": 139,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.html",
-     "tools/dashboard-tauri/core/src/pipeline.rs",
-     "tools/match_dashboard_cvs2.py",
-     "tools/match_db.py"
-    ],
-    "title": "Target grid: stop showing a stale queue owner as the current worker",
-    "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
-    "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
-   },
-   {
-    "id": "R189",
-    "order": 140,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_ladder.py",
-     "tools/matching.py",
-     "try/scratch/phase0/ladder.log"
-    ],
-    "title": "Give the 97 no-draft targets a route out: CPU tiers t0-t3 leave them no-draft",
-    "description": "2026-11-20 Phase 0 CPU ladder (tiers 0-3, 438 targets: 97 no-draft + 341 at diff <=60): 0 MATCHes; the no-draft band stayed at 97 and the ladder gate reported no-compile 96. Band routing (R181) keeps no-draft targets away from models until CPU tiers score them, so as things stand they never enter the model band. Find out why their drafts do not compile (m2c failure, missing types, inline-asm-only bodies) and add a deterministic fix-up, or route them to a model with a draft-from-asm prompt behind an explicit flag.",
-    "done_when": "matching.py bands shows fewer no-draft targets after one CPU ladder pass, or the remaining ones carry a recorded reason (parked_reason) that says which route they need."
+    "done_when": "CvS2 loads all project constants from decomp-project.json with zero hardcoded SLUS_202.46 addresses in the UI/Rust core; all 6 workspaces in docs/workbench-wireframes.html are navigable in the Tauri app; onboarding a second PS2 ELF initializes a working project manifest and catalog.",
+    "note": "2026-11-23: moved Ready -> Backlog: Workbench IDE work, not next."
    },
    {
     "id": "R190",
     "order": 141,
     "phase": "P2",
     "size": "S",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [],
     "row": "Matching / automatch",
     "read": [
@@ -381,14 +316,15 @@
     ],
     "title": "Ladder run summary: report only this run's tiers and LLM spend",
     "description": "2026-11-20: `match_ladder.py run --tiers 0-3` (no --llm) printed t4 ran 165 / t5 ran 53 and llm_calls 329, llm_usd 3.97 in its summary. These come from earlier runs kept in the shared DEFAULT_STATE (--state is ignored since R144); t4 only runs when it is in --tiers. The summary reads as if this run spent model money.",
-    "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it."
+    "done_when": "A CPU-only ladder run's summary shows 0 LLM calls/USD and only tiers it ran (prior totals, if kept, are labelled as cumulative); test covers it.",
+    "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation)."
    },
    {
     "id": "R196",
     "order": 143,
     "phase": "P2",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [],
     "row": "Matching / automatch",
     "read": [
@@ -398,7 +334,8 @@
     ],
     "title": "Autopilot: wait out a five-hour rate-limit warning and resume instead of ending the run",
     "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
-    "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged."
+    "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged.",
+    "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation)."
    },
    {
     "id": "R199",
@@ -453,24 +390,6 @@
     "title": "Hand-draft the last 17 game targets with no draft (mechanical rules exhausted)",
     "description": "2026-11-21 after R209: AR_set_effect_model, oder_sel_sub, CS_PauseDraw00/07/08, Set_rank_name, dm20_01_work_move_00_01, dm22_cam_move, draw_work_model_sub, esel_stg, esel_work_mov0f_00, esel_work_mov17, disp_input, sel_item01, plmemCompact, entry_move_00340410, TrainingControll. m2c drafts most of them but no candidate compiles in TU context: double dereference of non-pointer PLW fields (esel_work_mov17, entry_move_00340410), (s64) shift temps (oder_sel_sub, Set_rank_name), CS_PauseDraw sprintf varargs and SysTransSet(fn) function-pointer arguments, dm22_cam_move splice errors in other TU functions, draw_work_model_sub a TU-local V4 type used as a statement. esel_stg and TrainingControll get no m2c candidate.",
     "done_when": "Each target has a draft that compiles in TU context (hand fix, or a new rule with a test), stored via match_db; no-draft count in the note; MATCHes integrated via match_queue_integrate."
-   },
-   {
-    "id": "R213",
-    "order": 160,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R212"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "try/reports/permute_db/results.jsonl",
-     "tools/match_permute_db.py"
-    ],
-    "title": "Finish R212: the 28 unrun targets, a second pass on the 2-diff drafts, and load_set's failed build",
-    "description": "2026-11-21 R212 was stopped after 67 of 95 targets. Left: 28 targets never run (`match_permute_db.py select --max-diff 20` minus results.jsonl) and a second permuter pass on the 33 it improved (8 are now at 2 diff lines, and R212's MATCHes came from R200's improved drafts). (2026-11-22 R217 update: load_140750/load_set was diagnosed — best-draft misgrouped cases 0x24..0x26 and omitted 0x22, shifting anon_301 .rodata by -8 bytes — fixed and integrated in R217 Batch 1.)",
-    "done_when": "One bounded match_permute_db run over those targets; MATCHes integrated via match_queue_integrate; counts and INCLUDE_ASM in the note."
    },
    {
     "id": "R219",
@@ -554,7 +473,7 @@
      "try/scratch/swarm_r226_10/results.txt"
     ],
     "title": "Next swarm run: rest of the 21-150 band after R226",
-    "description": "After R226 (2026-11-23, 1,032 game INCLUDE_ASM) about 158 targets remain at 21-150 that R226 did not claim, plus the R226 near misses at diff 2-8 listed in try/scratch/swarm_r226_*/results.txt (pet1e/basho_ck 2, st05/st05_0B_move 2, dm23/dm23_move 2, dm20_01_work_move 2, load_tex_dm20 2, ...). Same procedure as R226. Orchestrator rules learned in R226 (docs/matching-swarm.md R226 notes): group sibling families and give a family to the worker that found the recipe; defer TU prep commits until all workers of the run have finished; skip the R227 register-shift cluster and the vms/bat families unless R227 found the cause.",
+    "description": "After R226 (2026-11-23, 1,032 game INCLUDE_ASM) about 158 targets remain at 21-150 that R226 did not claim, plus the R226 near misses at diff 2-8 listed in try/scratch/swarm_r226_*/results.txt (pet1e/basho_ck 2, st05/st05_0B_move 2, dm23/dm23_move 2, dm20_01_work_move 2, load_tex_dm20 2, ...). Same procedure as R226. Orchestrator rules learned in R226 (docs/matching-swarm.md R226 notes): group sibling families and give a family to the worker that found the recipe; defer TU prep commits until all workers of the run have finished; skip the R227 register-shift cluster and the vms/bat families unless R227 found the cause. Also from R180 (Terra near misses, 2026-11-23): ge/groove_edit00 (diff 14, 16-byte lq/sq copy + halfword loop), esel/esel_work_mov13_01 (2), ce/omake_sub_mess00 (4, nfDisp constant-load order), ce/omake_sub_mess02 (19).",
     "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason."
    },
    {
@@ -625,8 +544,8 @@
      "tools/dashboard-tauri/README.md"
     ],
     "title": "Swarm panel: live worker lanes, run progress and tucmp scores",
-    "description": "During a swarm the Overview Now panel shows one card per claimed target (about 20 for 6 workers), and the 5 queued claims per worker look idle or stale (match_runs.workers treats every claimed target as a worker). Add a Swarm panel (Overview while active, history on Runs): group claims by owner prefix swarm-<run>-w<N> into worker lanes (current target = running/latest heartbeat, queued = claimed, done = submitted/blocked with best tucmp diff and attempts), a run progress bar and staged/integrated counts from the R231 runs row, and tucmp sparklines from R232 attempts (fall back to run diffs, labelled). Queued swarm claims must not count as stale workers. Implement in the Python adapter and the native app with parity tests.",
-    "done_when": "During a live swarm run both the Python server and the native app show one lane per worker with current/queued/done targets and run progress; cargo and Python dashboard tests pass."
+    "description": "During a swarm the Overview Now panel shows one card per claimed target (about 20 for 6 workers), and the 5 queued claims per worker look idle or stale (match_runs.workers treats every claimed target as a worker). Add a Swarm panel (Overview while active, history on Runs): group claims by owner prefix swarm-<run>-w<N> into worker lanes (current target = running/latest heartbeat, queued = claimed, done = submitted/blocked with best tucmp diff and attempts), a run progress bar and staged/integrated counts from the R231 runs row, and tucmp sparklines from R232 attempts (fall back to run diffs, labelled). Queued swarm claims must not count as stale workers. Implement in the Python adapter and the native app with parity tests. Also (from R168): the target grid shows targets.owner only while the row is claimed, running or integrating, so a submitted or integrated row does not show its old queue owner (432 rows carried daemon-haiku-vol2 on 2026-11-04); rows built in tools/dashboard-tauri/core/src/pipeline.rs and tools/match_dashboard_cvs2.py.",
+    "done_when": "During a live swarm run both the Python server and the native app show one lane per worker with current/queued/done targets and run progress; cargo and Python dashboard tests pass. Submitted or integrated grid rows no longer show an old queue owner (Rust and Python rows match)."
    }
   ],
   "completed_ids": [
@@ -811,6 +730,7 @@
    "R76",
    "R77",
    "R78",
+   "R79",
    "R80",
    "R81",
    "R82",
