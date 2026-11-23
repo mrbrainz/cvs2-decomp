@@ -486,7 +486,27 @@ static void cs_menu_move(void *arg0) {
     cs_menu_move_jp__432[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_000);
+extern V4f op_argb_tbl[];
+void cs_menu_000(PLW *wk);
+void cs_menu_000(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->unk_004;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_v1 + 1;
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x400);
+        /* fallthrough */
+    case 1:
+        if (M2C_FIELD(Sys, s16 *, 0x10) != 0) {
+            *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        } else {
+            *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_001);
 
