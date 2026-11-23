@@ -280,8 +280,15 @@ $(BUILD)/native/title_draw_matched.c: ../src/draw_1788B0.c tools/fn_source.py Ma
 $(BUILD)/native/title_draw_matched.o: $(BUILD)/native/title_draw_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-$(BUILD)/title_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
-	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+$(BUILD)/native/title_menu_matched.c: ../src/cs_151DB0.c tools/fn_source.py Makefile
+	@mkdir -p $(dir $@)
+	$(PY) tools/fn_source.py $@ '#include "m2c.h"\n' ../src/cs_151DB0.c:cs_main_menu00
+
+$(BUILD)/native/title_menu_matched.o: $(BUILD)/native/title_menu_matched.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/title_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o tools/title_slice.c $(NATIVE_INC)/plw_offmap.c $(BUILD)/libport_shims.a
+	$(CC) $(NATIVE_CFLAGS) tools/title_slice.c $(BUILD)/native/title_matched.o $(BUILD)/native/title_draw_matched.o $(BUILD)/native/title_menu_matched.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 titletest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice
@@ -292,6 +299,9 @@ titlefixturetest: $(BUILD)/title_slice
 # P66: one Start edge at title frame 48 through the host pad decoder into the MainMenu (mode 3) handoff.
 titlestarttest: $(BUILD)/title_slice
 	PORT_TITLE_START_PROBE=1 ./$(BUILD)/title_slice $${PORT_TITLE_ENTRY}
+
+titlemenuentrytest: $(BUILD)/title_slice
+	PORT_TITLE_START_PROBE=1 PORT_TITLE_MENU_ENTRY_PROBE=1 ./$(BUILD)/title_slice $${PORT_TITLE_ENTRY}
 
 # P74: both paths execute the same P70 title entry twice; CPU raw frames are the
 # local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.
