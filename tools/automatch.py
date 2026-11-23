@@ -1417,6 +1417,39 @@ def splice_draft(src, tu, fn, draft_path):
             OUT = old
 
 
+def split_helper_defs(head):
+    """R222: whole file-scope function definitions a draft puts ahead of the target (static/inline helpers).
+    Returns ([(name, text)], head without them); brace matching skips comments and string/char literals."""
+    out, rest, pos = [], [], 0
+    pat = re.compile(r"^(?![ \t#])[A-Za-z_][^\n;{}=#]*?\b(\w+)\s*\([^;{}]*\)\s*\{", re.M)
+    while True:
+        m = pat.search(head, pos)
+        if not m or m.group(1) in ("if", "while", "for", "switch", "return", "sizeof"):
+            break
+        i, depth = m.end(), 1
+        while i < len(head) and depth:
+            if head.startswith("/*", i):
+                i = head.find("*/", i + 2); i = len(head) if i < 0 else i + 2; continue
+            if head.startswith("//", i):
+                i = head.find("\n", i); i = len(head) if i < 0 else i; continue
+            ch = head[i]
+            if ch in "\"'":
+                j = i + 1
+                while j < len(head) and head[j] != ch:
+                    j += 2 if head[j] == "\\" else 1
+                i = j + 1; continue
+            depth += {"{": 1, "}": -1}.get(ch, 0)
+            i += 1
+        if depth:
+            break  # unbalanced: leave it to the build
+        end = head.find("\n", i); end = len(head) if end < 0 else end + 1
+        rest.append(head[pos:m.start()])
+        out.append((m.group(1), head[m.start():end].rstrip() + "\n"))
+        pos = end
+    rest.append(head[pos:])
+    return out, "".join(rest)
+
+
 def _apply_one(s, tu, fn):
     """Return new TU source with fn's draft in place of its INCLUDE_ASM (or None)."""
     c = open(f"{OUT}/{fn}.c").read().replace(HDR, "")
@@ -1428,6 +1461,17 @@ def _apply_one(s, tu, fn):
     if not m:
         return None
     body, head = c[m.start():], c[:m.start()]
+    helpers, head = split_helper_defs(head)
+    tu_defs = {n: " ".join(t.split()) for n, t in split_helper_defs(s)[0]}
+    kept = []
+    for name, text in helpers:  # R222: one definition per TU
+        if tu_defs.get(name) == " ".join(text.split()):
+            continue  # R209: the draft repeats the TU's own copy; the TU's stays
+        if name == fn or name in tu_defs or re.search(rf'INCLUDE_ASM\("[^"\n]+",\s*{re.escape(name)}\);', s):
+            raise ValueError(f"draft defines helper {name}(), which src/{tu}.c already has differently or as "
+                             f"INCLUDE_ASM; edit that copy with tucmp --srcfile instead")
+        kept.append((name, text))
+    helpers = kept
     for name in SPLICE_HOIST.findall(head):
         s = hoist_tu_decl(s, fn, name)
     s = hoist_callee_prototypes(s, fn, body)
@@ -1590,10 +1634,10 @@ def _apply_one(s, tu, fn):
         inc = list(re.finditer(r"^#include .*\n", new[:new.index(body.rstrip())], re.M))
         at = inc[-1].end() if inc else 0
         new = new[:at] + "\n".join(top) + "\n" + new[at:]
-    if keep:
+    if keep or helpers:
         # right above the draft: everything earlier in the TU (m2c typedefs etc.) is visible
         b = body.rstrip()
-        new = new.replace(b, "\n".join(keep) + "\n" + b, 1)
+        new = new.replace(b, "".join(x + "\n" for x in keep) + "".join(t + "\n" for _, t in helpers) + b, 1)
     return new
 
 

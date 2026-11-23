@@ -688,6 +688,24 @@ class SpliceParity(unittest.TestCase):
                     am.OUT = old_out
         return result
 
+    def test_r222_helper_definition_before_fn_is_kept_whole(self):
+        source = '#include "common.h"\nextern s32 g;\nINCLUDE_ASM("asm/nonmatchings/tu", f);\nvoid h(void) {}\n'
+        helper = ('static inline s32 helper(s32 x) {\n    /* } */\n    if (x > 3) {\n        return x + g + \'}\';\n'
+                  '    }\n    return 0;\n}\n')
+        out = self.splice(source, 'f', '#include "common.h"\nextern s32 g;\n\n' + helper + '\nvoid f(s32 a) {\n    g = helper(a);\n}\n')
+        self.assertIn(helper, out)
+        self.assertLess(out.index('extern s32 g;'), out.index('static inline s32 helper'))
+        self.assertLess(out.index('static inline s32 helper'), out.index('void f(s32 a) {'))
+        self.assertLess(out.index('void f(s32 a) {'), out.index('void h(void) {}'))
+        self.assertNotIn('INCLUDE_ASM', out)
+
+    def test_r222_helper_the_tu_already_has_is_refused(self):
+        draft = '#include "common.h"\nstatic s32 helper(s32 x) {\n    return x;\n}\nvoid f(s32 a) {\n    helper(a);\n}\n'
+        for source in ('#include "common.h"\nstatic s32 helper(s32 x) {\n    return x + 1;\n}\nINCLUDE_ASM("asm/nonmatchings/tu", f);\n',
+                       '#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", f);\nINCLUDE_ASM("asm/nonmatchings/tu", helper);\n'):
+            with self.assertRaisesRegex(ValueError, r'helper helper\(\), which src/tu.c already has'):
+                self.splice(source, 'f', draft)
+
     def test_pl_dm_to_clr_earlier_unprototyped_call_gets_self_prototype(self):
         source = ('#include "common.h"\nvoid caller(PLW *wk) {\n    pl_dm_to_clr(wk);\n}\n'
                   'INCLUDE_ASM("asm/nonmatchings/tu", pl_dm_to_clr);\n')
