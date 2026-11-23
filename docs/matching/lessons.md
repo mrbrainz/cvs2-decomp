@@ -8,6 +8,10 @@ Use these as hypotheses; re-score in the current TU and keep full-byte gates.
 - A size-checked union can preserve old byte accesses and a structured symbol+offset view: color_edit_work (910beb6). Requires a separate reviewed TU migration; do not invent fields in a reply.
 - Existing renamed static data must be extern, not a new local static: dtx_def_rcvcbf increments cnt_15 (fd898fb).
 - Keep TU/header declarations compatible and include common.h/plw.h. Standalone MATCH alone is insufficient (fb94d71).
+<!-- daemon prompt ends: match_daemon.py sends only the text above (LESSONS_MAX_BYTES = 1000). -->
+
+## Reference lessons (not in the daemon prompt)
+
 - Declare ELF-LOCAL functions `static`. `mipsel-linux-gnu-readelf -sW disc/SLUS_202.46` binds 8,709 functions LOCAL; MWCC uses a static callee's known clobber set for callers compiled after its definition (pl04_sp91 0x1D0F60 loads into v1, not v0, once sp6_pos_sub 0x1CF120 is static; bb646454). 1,334 such functions in 242 TUs are now static (60dbdda2, no codegen change). A LOCAL function referenced from an asm data table (asm/data/*.s) or another TU's object cannot be static yet.
 - A caller of an unmatched LOCAL callee may be unmatchable until the callee is C and static: the compiler has no clobber set for an INCLUDE_ASM stub. Match callees first (2026-11-14 count: 1,286 caller-to-unmatched-local-callee edges among game INCLUDE_ASM functions).
 - Argument load order: a pointer temp to the base object (`p = (u8 *)kb; f(buf, p[0x4D])`) loads the field before the address argument (key_backspace 0x30E0B0); a `volatile` pointer read forces a reload through the incoming a0 before the call (st00_0b_move 0x2CACF0).

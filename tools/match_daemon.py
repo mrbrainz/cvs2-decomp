@@ -62,8 +62,16 @@ LESSONS_MAX_BYTES = 1000  # conservative bound below the R12 1k-token budget
 C_BLOCK = re.compile(r'```(?:c|C)?\n(.*?)```', re.S)
 
 
+LESSONS_END = '<!-- daemon prompt ends'  # R236: lessons.md text below this marker is reference only
+
+
+def prompt_lessons(text):
+    """The curated head of lessons.md the daemon sends; the reference lessons after LESSONS_END stay out."""
+    return text.split(LESSONS_END, 1)[0].strip()
+
+
 def system_prompt():
-    lessons = LESSONS.read_text().strip() if LESSONS.is_file() else ''
+    lessons = prompt_lessons(LESSONS.read_text()) if LESSONS.is_file() else ''
     if len(lessons.encode('utf-8')) > LESSONS_MAX_BYTES:
         raise ValueError('matching lessons exceed the 1000-byte prompt budget; curate before dispatch')
     return SYSTEM + ('\n\n' + lessons if lessons else '')

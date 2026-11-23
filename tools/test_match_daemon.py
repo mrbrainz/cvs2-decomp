@@ -90,8 +90,11 @@ class StopTest(unittest.TestCase):
             return ''
         a = type('A', (), dict(row_owner=None, owner='daemon', commit=True, backend='stub', coauthor='x'))()
         outs = [{'target': t} for t in ('a/f', 'a/h', 'b/g')]
+        import automatch
+        # R236: flush_batch checks each TU for switch tables first; the fake TUs have none
         with patch.object(d, 'matching', side_effect=matching), patch.object(d, 'include_asm_count', return_value=1), \
-                patch.object(d.subprocess, 'run') as run:
+                patch.object(d.subprocess, 'run') as run, patch.object(automatch, '_fn_tables', return_value=[]), \
+                patch.object(d.Path, 'read_text', return_value=''):
             run.return_value.stdout = 'rev\n'
             self.assertEqual(d.flush_batch(a, outs), 1)
         self.assertEqual([o['status'] for o in outs], ['integrated', 'rejected', 'integrated'])
@@ -636,12 +639,20 @@ class StrongTierTest(unittest.TestCase):
 
 class LessonsTest(unittest.TestCase):
     def test_curated_lessons_fit_budget_and_are_in_stable_prefix(self):
-        lessons = d.LESSONS.read_text().strip()
+        lessons = d.prompt_lessons(d.LESSONS.read_text())
         self.assertLessEqual(len(lessons.encode('utf-8')), d.LESSONS_MAX_BYTES)
         self.assertTrue(d.system_prompt().endswith(lessons))
         self.assertEqual(d.system_prompt(), d.system_prompt())
         for commit in ('4a76c1c', '97a6807', 'd5d5691', '910beb6', 'fd898fb', 'fb94d71'):
             self.assertIn(commit, lessons)
+
+    def test_reference_lessons_after_marker_stay_out(self):
+        """R236: lessons.md grew past the budget with reference lessons; only the head is sent."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'lessons.md'
+            path.write_text('# L\n- short\n' + d.LESSONS_END + ' -->\n\n## Reference\n' + 'x' * 5000)
+            with patch.object(d, 'LESSONS', path):
+                self.assertEqual(d.system_prompt(), d.SYSTEM + '\n\n# L\n- short')
 
     def test_missing_empty_and_oversized_lessons(self):
         with tempfile.TemporaryDirectory() as tmp:
