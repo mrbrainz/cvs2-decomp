@@ -915,7 +915,39 @@ void cs_menu_003(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_004);
+void cs_menu_004(PLW *wk);
+void cs_menu_004(PLW *wk);
+void cs_menu_004(PLW *wk) {
+    s8 temp_a1;
+    PLW *temp_v1;
+    s8 mode;
+    s16 q;
+
+    temp_a1 = wk->unk_004;
+    temp_v1 = wk->owner;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        M2C_FIELD(wk, s32 *, 0x38) = 0xC295E666;
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x4010);
+        /* fallthrough */
+    case 1:
+        M2C_FIELD(wk, f32 *, 0x30) = M2C_FIELD(temp_v1, f32 *, 0x30);
+        M2C_FIELD(wk, f32 *, 0x34) = M2C_FIELD(temp_v1, f32 *, 0x34);
+        mode = Sys->unk_03B[0xB];
+        q = Sys->unk_03B[0xB] / 3;
+        M2C_FIELD(wk, f32 *, 0x100) = 85.0f * (s16)(mode % 3) / 256.0f;
+        M2C_FIELD(wk, f32 *, 0x104) = 55.0f * q / 256.0f;
+        if (temp_v1->unk_004 < 2) {
+            *(V3f *)((u8 *)wk + 0x48) = op_p3_tbl[1];
+        } else {
+            M2C_FIELD(wk, f32 *, 0x48) = M2C_FIELD(temp_v1, f32 *, 0x48);
+            M2C_FIELD(wk, f32 *, 0x4C) = M2C_FIELD(temp_v1, f32 *, 0x4C);
+        }
+        break;
+    }
+}
 
 void dm09_dist_calc();
 void dm09_sp_calc_ss();
