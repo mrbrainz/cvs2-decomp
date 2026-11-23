@@ -156,7 +156,57 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", nage_range_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_nage_range_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", ok_catch);
+typedef union { struct { f32 a; s16 b; } s; s8 c[6]; } K6;
+extern K6 keep_p1;
+extern K6 keep_p2;
+extern K6 keep_pw;
+extern s16 vital_total[2];
+s32 pl_dm_to_clr(void *);
+s32 ok_catch(PLW *wk);
+s32 ok_catch(PLW *wk) {
+    PLW *p = wk->opp;
+    s8 t;
+    p->unk_18E = 0;
+    t = p->unk_005;
+    if (t != 1 && t != 3) {
+        keep_pw.c[0] = t;
+        keep_pw.c[1] = p->unk_006;
+        keep_pw.c[2] = p->step;
+        keep_pw.c[3] = p->unk_142;
+        keep_pw.c[4] = p->frame->atk_idx;
+        keep_pw.c[5] = ((u8 *)p)[0x18E];
+    } else if (p->unk_548 == 0) {
+        keep_pw.s.a = keep_p1.s.a;
+        keep_pw.s.b = keep_p1.s.b;
+    } else {
+        keep_pw.s.a = keep_p2.s.a;
+        keep_pw.s.b = keep_p2.s.b;
+    }
+    p->hit_from = wk;
+    if ((u8)p->unk_184 == 0) {
+        vital_total[p->unk_548] = 0;
+    }
+    p->unk_19A = 0;
+    p->unk_15F = 0;
+    pl_dm_to_clr(p);
+    p->unk_004 = 1;
+    p->unk_005 = 3;
+    p->unk_006 = 0;
+    p->step = 0;
+    p->hitstop = 0;
+    wk->hitstop = 0;
+    p->unk_14E = 0;
+    wk->unk_14E = 0;
+    p->unk_15E = -1;
+    wk->unk_15E = 1;
+    p->unk_1D2 = 1;
+    ((u8 *)p)[0x192] = 1;
+    p->unk_1B7 = 0;
+    p->unk_1AF = 0;
+    wk->unk_1AF = 0;
+    ((u8 *)p)[0x197] = 0;
+    ((u8 *)wk)[0x197] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_out);
 
