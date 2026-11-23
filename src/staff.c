@@ -341,4 +341,43 @@ void staff_mv09(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv0a);
+extern u8 name_tbl_ad[];
+extern u8 pos_tbl_ad[];
+void staff_mv0a(PLW *wk);
+void staff_mv0a(PLW *wk) {
+    PLW *par = M2C_FIELD(wk, PLW **, 0x18);
+    u8 v;
+    s32 t1;
+    u8 *p2;
+    u8 *nt;
+    u32 q;
+    u32 r;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_002 = 1;
+        wk->unk_004 = wk->unk_004 + 1;
+        wk->unk_088 = 0x21;
+        M2C_FIELD(wk, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        wk->disp_flags = wk->disp_flags | 0x4031;
+        t1 = wk->unk_020 * 4;
+        nt = *(u8 **)(name_tbl_ad + t1);
+        M2C_FIELD(wk, f32 *, 0x30) = 0.1472f + *(f32 *)(*(u8 **)(pos_tbl_ad + t1) + (M2C_FIELD(wk, u8 *, 0x21) * 4));
+        M2C_FIELD(wk, s32 *, 0x34) = 0x3F183E42;
+        M2C_FIELD(wk, s32 *, 0x38) = 0x429E0000;
+        p2 = nt + M2C_FIELD(wk, u8 *, 0x21);
+        v = *p2;
+        r = (v % 9) & 0xFF;
+        M2C_FIELD(wk, f32 *, 0x100) = 0.109375f * (f32) r;
+        q = (v / 9) & 0xFF;
+        M2C_FIELD(wk, f32 *, 0x104) = 0.109375f * (f32) q;
+        M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+        M2C_FIELD(wk, s32 *, 0x4C) = 0x3E19999A;
+        M2C_FIELD(wk, s32 *, 0x48) = 0x3E19999A;
+        M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+    }
+    if (par->unk_004 == 5) {
+        Push_work(wk);
+        return;
+    }
+    M2C_FIELD(wk, f32 *, 0x60) = M2C_FIELD(par, f32 *, 0x60);
+}
