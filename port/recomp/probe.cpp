@@ -641,6 +641,21 @@ int main(int argc, char **argv) {
         }
         cvs2_register_closure(rt);
         cvs2::recomp::install(rt);
+        if (!game_mode) {
+            if (const char *value = std::getenv("CVS2_PROBE_DISPATCH_TEST")) {
+                char *end = nullptr;
+                const unsigned long address = std::strtoul(value, &end, 0);
+                if (!value[0] || !end || *end || address > 0xFFFFFFFFul)
+                    throw std::runtime_error("invalid CVS2_PROBE_DISPATCH_TEST address");
+                auto body = rt.lookupFunction(static_cast<uint32_t>(address));
+                if (!body) throw std::runtime_error("dispatch test body missing");
+                R5900Context test{};
+                body(ram, &test, &rt);
+                std::cout << "DISPATCH TEST address 0x" << std::hex << address << " pc 0x" << test.pc
+                          << std::dec << '\n';
+                return 0;
+            }
+        }
         { int n = cvs2::recomp::install_sound(rt, game_mode ? game.disc.c_str() : argc > 2 ? argv[2] : nullptr); std::fprintf(stderr, "[probe] sound HLE: %d sd*N bindings (P05)\n", n); }
         install_native_bodies(rt);  // P85: CVS2_NATIVE_BODIES=1 / CVS2_NATIVE_CHECK=<n>, after the HLE overrides
         // P07: the EE FPU rounds toward zero (cvt.w.s truncates). PS2Recomp's ps2_f* macros model

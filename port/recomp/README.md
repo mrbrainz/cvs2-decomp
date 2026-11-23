@@ -364,6 +364,27 @@ recompiles every body (about 43 min at -j8, 483% CPU); objects are reused until 
 Verified 2026-11-06: probe links (12,915 bodies, 14 forwarders) and, with scripted Cross presses, passes the memory-card
 prompt to the Groove Point ranking attract screen (flip 900).
 
+## Complete game dispatch table (P86)
+
+The build now links every generated function below the game-code end at
+`0x36B080`, excluding the nine existing HLE direct-call boundaries. Those nine
+remain lookup forwarders so direct generated calls reach the installed host
+overrides. The analyzer's 353 generated entries at or above `0x36B080` are
+data misidentified as code and stay out of the link. `tools/recomp_closure.py`
+still reports observed direct and indirect coverage; it does not select build
+inputs. The O1 link has **13,915 guest bodies plus nine HLE forwarders**
+(13,924 generated addresses below the cutoff), compared with 13,232 bodies
+and nine forwarders in the previous P85/P96 closure link. The old closure
+omitted 794 below-cutoff bodies and included 111 above-cutoff analyzer entries.
+
+On macOS arm64, adding the 794 bodies to an existing O1 object build took
+154.6 s to compile and 1.7 s each to link the probe and game. A warm rebuild
+took 2.6 s to check/compile and 1.7/1.6 s to link. The O1 probe is 53.8 MiB.
+`CVS2_PROBE_DISPATCH_TEST=0x2f6b04` calls a harmless generated NOP body outside
+the old closure; it returned with PC `0x2F6B08`. A fresh P68 2,600-flip run
+matched `try/scratch/p68/run_a` in every state and frame hash. All measurements
+use the local PS2Recomp runtime without edits.
+
 ## Frame rate (P34)
 `make -C port/recomp all OPT=1` (or `python3 tools/recomp_build.py --opt 1 --generated ...`) compiles the generated
 code at -O1 into port/build/recomp-O1 (24 min at -j8 against 43 min for -O0; probe 52 MB against 145 MB).
