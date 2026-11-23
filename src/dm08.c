@@ -126,7 +126,111 @@ static void *rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", Set_rank_name);
+typedef struct {
+    s8 unk_00[4];
+    s8 unk_04;
+    s8 unk_05;
+    s8 unk_06;
+    s8 unk_07;
+    s8 name[3];
+    s8 unk_0B;
+    s32 unk_0C;
+    s8 unk_10[0x10];
+} RANK_REC;
+typedef struct {
+    RANK_REC rec[11];
+} RANK_GRP;
+extern s8 name_uv_tbl[];
+void Set_rank_name(s32 n);
+void Set_rank_name(s32 n) {
+    RANK_REC *rec;
+    PLW *p;
+    PLW *first;
+    PLW *w;
+    s32 i;
+    s32 flag;
+
+    flag = Sys->unk_000[0x26] & 1;
+    if (flag != 0) {
+        rec = (RANK_REC *)((n - 1) * 0x20 + (s32)&((RANK_GRP *)RankingWork)[Sys->unk_03B[0x1D] + 3]);
+    } else {
+        rec = (RANK_REC *)((n - 1) * 0x20 + (s32)&((RANK_GRP *)RankingWork)[Sys->unk_03B[0x1D]]);
+    }
+    p = (PLW *)Pull_work(0, 5, 0);
+    p->move = dm08_mv;
+    p->unk_002 = 0;
+    p->step = 0x27;
+    p->unk_088 = p->step;
+    p->unk_02C = model_work + 0x40;
+    p->unk_020 = n;
+    p->unk_021 = name_uv_tbl[rec->name[0]];
+    p->unk_023 = 4;
+    p->disp_flags |= 3;
+    p->link = (PLW *)rec;
+    first = p;
+    for (i = 1; i < 3; i++) {
+        p = (PLW *)Pull_work((s32)p, 5, 2);
+        p->move = dm08_mv;
+        p->unk_002 = 0;
+        p->step = i + 0x27;
+        p->unk_088 = p->step;
+        p->unk_02C = model_work + 0x40;
+        p->unk_020 = n;
+        p->unk_021 = name_uv_tbl[rec->name[i]];
+        p->unk_023 = 5;
+        *(s8 **)p->unk_0BC = &first->unk_0BC[4];
+        p->owner = first;
+        p->disp_flags |= 0x1000;
+        p->link = first->link;
+    }
+    if (flag == 0) {
+        rank_set_sub(rec->unk_0C, 7);
+        w = rank_pull_sub(first, (s32)p, gp_buff[0], 0x2A, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[1], 0x2B, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[2], 0x2C, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[3], 0x2D, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[4], 0x2F, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[5], 0x30, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[6], 0x31, 6);
+        w = rank_pull_sub(first, (s32)w, 0, 0x2E, 7);
+        if (rec->unk_04 != 0) {
+            for (i = 0; i < 3; i++) {
+                w = rank_pull_sub(first, (s32)w, name_uv_tbl[rec->name[i]], (u16)(i + 0x32), 0xB);
+            }
+            w = rank_pull_sub(first, (s32)w, gp_buff[0], 0x35, 0xC);
+            w = rank_pull_sub(first, (s32)w, gp_buff[1], 0x36, 0xC);
+            w = rank_pull_sub(first, (s32)w, gp_buff[2], 0x37, 0xC);
+            w = rank_pull_sub(first, (s32)w, gp_buff[3], 0x38, 0xC);
+            w = rank_pull_sub(first, (s32)w, gp_buff[4], 0x3A, 0xC);
+            w = rank_pull_sub(first, (s32)w, gp_buff[5], 0x3B, 0xC);
+            w = rank_pull_sub(first, (s32)w, gp_buff[6], 0x3C, 0xC);
+            rank_pull_sub(first, (s32)w, 0, 0x39, 0xD);
+        }
+    } else {
+        rank_set_sub(rec->unk_06, 3);
+        w = rank_pull_sub(first, (s32)p, gp_buff[0], 0x2A, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[1], 0x2B, 6);
+        w = rank_pull_sub(first, (s32)w, gp_buff[2], 0x2C, 6);
+        if (rec->unk_06 > 1) {
+            w = rank_pull_sub(first, (s32)w, 0, 0x50, 7);
+        } else {
+            w = rank_pull_sub(first, (s32)w, 0, 0x3D, 7);
+        }
+        if (rec->unk_04 != 0) {
+            for (i = 0; i < 3; i++) {
+                w = rank_pull_sub(first, (s32)w, name_uv_tbl[rec->name[i]], (u16)(i + 0x32), 0xB);
+            }
+            for (i = 0; i < 3; i++) {
+                w = rank_pull_sub(first, (s32)w, gp_buff[i], (u16)(i + 0x35), 0xC);
+            }
+            if (rec->unk_06 > 1) {
+                rank_pull_sub(first, (s32)w, 0, 0x51, 0xD);
+            } else {
+                rank_pull_sub(first, (s32)w, 0, 0x3E, 0xD);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", SetGroove);
 
