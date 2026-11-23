@@ -87,7 +87,50 @@ void auto_load02(void) {
     auto_load_disp(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load03);
+void auto_load03(void);
+void auto_load03(void) {
+    s32 temp_v0;
+    s32 temp_a1;
+
+    if (Sys->unk_000[3] != 1) {
+        Sys->unk_000[3] += 1;
+        vms_routine = 0;
+    }
+    temp_v0 = bupCheckFreeData();
+    if (temp_v0 >= 0) {
+        M2C_FIELD(Sys, s32 *, 0x50) = (s32) (((s32) temp_v0 >> 4) & 3);
+        if (M2C_FIELD(Sys, s32 *, 0x50) == 0) {
+            next_auto_load(8);
+        } else {
+            switch (temp_v0 & 3) {
+            default:
+                if (temp_v0 & 2) {
+                    Sys->unk_03B[0xF] = 1;
+                }
+                if (temp_v0 & 1) {
+                    Sys->unk_03B[0xF] = 0;
+                }
+                next_auto_load(7);
+                break;
+            case 0:
+                temp_a1 = M2C_FIELD(Sys, s32 *, 0x50);
+                if (temp_a1 != 3) {
+                    if (temp_a1 & 1) {
+                        Sys->unk_03B[0xF] = 0;
+                    }
+                    if (temp_a1 & 2) {
+                        Sys->unk_03B[0xF] = 1;
+                    }
+                    next_auto_load(9);
+                } else {
+                    next_auto_load(0xD);
+                }
+                break;
+            }
+        }
+    }
+    auto_load_disp(0);
+}
 
 void auto_load04(void);
 void auto_load04(void) {
