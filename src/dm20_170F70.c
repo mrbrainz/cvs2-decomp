@@ -205,7 +205,7 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_mes_move);
 extern void (*dm20_01_work_move00_jp__228[2])();
 extern void (*dm20_01_work_move01_jp__256[2])();
 extern void (*dm20_01_work_move02_jp__285[2])();
-void dm20_01_work_move();
+static void dm20_01_work_move(PLW *wk);
 extern s8 *dm20_01_set_tbl[1];
 extern s32 *dm20_01_tbl[1];
 static void dm20_01_work_set(void) {
@@ -244,7 +244,41 @@ static void dm20_01_work_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move);
+extern void (*dm20_01_work_move_jp__213[])();
+static void dm20_01_work_move(PLW *wk) {
+    s32 *temp_a3_2;
+    s32 temp_a3;
+    s32 temp_a2;
+    s32 temp_v1;
+    void *temp_v1_2;
+    s8 *temp_a1;
+
+    if (Sys->unk_000[7] > 2) {
+        wk->unk_002 = 0;
+        dm20_01_work_die();
+        return;
+    }
+    if (wk->unk_004 != 0) {
+        temp_a3 = M2C_FIELD(Sys, s16 *, 0xE);
+        temp_a2 = wk->acc_y * 4;
+        temp_a1 = dm20_01_set_tbl[temp_a3] + temp_a2;
+        temp_a3_2 = dm20_01_tbl[temp_a3];
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
+        if ((s16) temp_v1 <= 0) {
+            wk->acc_x += 1;
+            temp_v1_2 = (void *) (temp_a3_2[temp_a1[1]] + (wk->acc_x * 8));
+            wk->timer = M2C_FIELD(temp_v1_2, s16 *, 0);
+            if (wk->timer < 0) {
+                wk->unk_002 = 0;
+                dm20_01_work_die();
+                return;
+            }
+            wk->unk_002 = M2C_FIELD(temp_v1_2, s8 *, 7);
+        }
+    }
+    dm20_01_work_move_jp__213[wk->unk_020]();
+}
 
 void dm20_01_work_move_00();
 void dm20_01_work_move_00(PLW *wk) {
