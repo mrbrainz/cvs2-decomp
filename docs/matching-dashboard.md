@@ -8,18 +8,19 @@ matching runs and integrates matches. It runs two ways from the same pages (`doc
 | Code | `tools/dashboard-tauri/` (Rust + Tauri v2) | `tools/match_dashboard.py` + `tools/match_dashboard_cvs2.py` |
 | Needs | the built `.app` (below); Python, Node, git only for runs and board publishing | Python 3.9+ |
 | Window | its own, no Terminal to keep open, one per session | your browser, Terminal stays open |
-| Status | all routes ported (R148–R152) | reference implementation; kept for `--stop/--status/--snapshot` |
+| Status | all routes ported (R148–R152) | reference implementation; started directly, kept for `--stop/--status/--snapshot` |
 
 Everything is local: loopback (HTTP mode) or an in-process `cvs2://` origin (app); nothing is sent anywhere. Pre-rewrite
 text of this guide: [archive](archive/matching-dashboard-2026-11-04.md) (view-by-view validation notes, R30–R48 acceptance).
 
 ## Start it
 
-**Double-click `Matching Dashboard.command`.** It opens the built app when
-`tools/dashboard-tauri/target/release/bundle/macos/*.app` exists, otherwise starts the Python server and your browser.
+**Double-click `Matching Dashboard.command`.** It opens the built app
+(`tools/dashboard-tauri/target/release/bundle/macos/*.app`), rebuilding it first when app sources are newer. It is app only
+(user, 2026-11-04): with no built app it prints how to build one and exits; it never starts Python.
 Run control (the Pipeline tab's buttons) is enabled by the launcher (`--allow-local-run`). Launching again focuses the running
-window. `--stop`, `--status`, `--snapshot`, `--contract`, `--open-browser`, `--port N` always use the Python server;
-`CVS2_DASHBOARD_PYTHON=1` forces it.
+window. The Python server is started directly: `python3 tools/match_dashboard.py --open-browser --allow-local-run`, plus
+`--stop`, `--status`, `--snapshot`, `--contract`, `--port N` (the launcher refuses these flags and prints that command).
 
 Build the app once (and after changing `tools/dashboard-tauri/`):
 
@@ -33,7 +34,7 @@ cargo tauri build --bundles app                           # → ../target/releas
 Run without bundling: `cargo run -p cvs2-dashboard-app` (window) or
 `cargo run -p cvs2-dashboard-core --bin cvs2-dashboard -- --port 8766` (loopback server), both from `tools/dashboard-tauri/`.
 
-**Flags** (app, `cvs2-dashboard` binary, `.command`): `--root DIR` (checkout; default: the one above the working directory or the
+**Flags** (app, `cvs2-dashboard` binary): `--root DIR` (checkout; default: the one above the working directory or the
 executable), `--project-json FILE` (a standalone Contract 1.0 project, no checkout or Python needed, read-only),
 `--allow-local-run`, `--local-row-owner NAME` (the Matching-row owner the launcher acts for). Environment equivalents:
 `CVS2_ROOT`, `CVS2_ALLOW_LOCAL_RUN=1`, `CVS2_LOCAL_ROW_OWNER`. The app keeps its first `--root` / `--project-json` until quit and
