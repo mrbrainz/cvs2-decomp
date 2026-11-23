@@ -40,7 +40,56 @@ void ratio_sub_end(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_ratio_adjust);
+s32 ratio_sel_team_check(void *arg0);
+static void ratio_ratio_adjust(PLW *arg0);
+static void ratio_ratio_adjust(PLW *arg0) {
+    s8 temp_v1;
+
+    if ((s8) ratio_sel_team_check(arg0) == 0) {
+        SelectWork.sel[arg0->unk_548] = 0;
+    }
+    if (!(Sys->unk_03B[0xC8] & M2C_FIELD(arg0, s8 *, 0x4D8)) && ((Sys->unk_03B[0xC9] & (1 << arg0->unk_548)) == 0)) {
+        switch (M2C_FIELD(arg0, s8 *, 0x52D)) {
+        case 1:
+            SelectWork.sel[arg0->unk_548] = 0;
+            break;
+        case 2:
+            switch (M2C_FIELD(arg0, s8 *, 0x528)) {
+            case 2:
+                SelectWork.sel[arg0->unk_548] = 1;
+                return;
+            case 0:
+                SelectWork.sel[arg0->unk_548] = 2;
+                return;
+            case 1:
+            default:
+                SelectWork.sel[arg0->unk_548] = 0;
+                break;
+            }
+            break;
+        case 3:
+            switch (M2C_FIELD(arg0, s8 *, 0x528)) {
+            case 0:
+                if (M2C_FIELD(arg0, s8 *, 0x529) == 1) {
+                    SelectWork.sel[arg0->unk_548] = 1;
+                    return;
+                }
+                SelectWork.sel[arg0->unk_548] = 2;
+                return;
+            case 1:
+            default:
+                SelectWork.sel[arg0->unk_548] = 0;
+                break;
+            }
+            break;
+        default:
+            ((struct { s8 p[0x52d]; s8 v; } *)arg0)->v = 1;
+            ((struct { s8 p[0x51c]; s8 v; } *)arg0)->v = 0;
+            SelectWork.sel[arg0->unk_548] = 0;
+            break;
+        }
+    }
+}
 
 s32 ratio_sel_pl_check(void *arg0);
 s32 ratio_sel_pl_check(void *arg0) {
@@ -48,7 +97,6 @@ s32 ratio_sel_pl_check(void *arg0) {
     return (M2C_FIELD(Sys, s8 *, 0x104) & player_bit) != 0;
 }
 
-s32 ratio_sel_team_check(void *arg0);
 s32 ratio_sel_team_check(void *arg0) {
     return (M2C_FIELD(arg0, s8 *, 0x52D) == 1) ^ 1;
 }
