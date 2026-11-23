@@ -22,7 +22,7 @@ Workers are owners `swarm-<TAG>-w<W>`.
 
 Run record (R231): one matching.db `runs` row per swarm run (purpose 'swarm', run_id `swarm-<id>`), for the dashboard
 and the docs/matching-swarm.md Runs table.
-  match_swarm.py start ID --band TEXT [--run-dir RUN] [--workers N] [--model M] [--window PCT]
+  match_swarm.py start ID --band TEXT [--run-dir RUN] [--tag TAG] [--workers N] [--model M] [--window PCT]
         status running; owner = the Matching / automatch row owner (or MATCH_ROW_OWNER); settings: band, workers,
         model, targets (from RUN/groups.txt), 5-hour window at start
   match_swarm.py result ID [LINE ...] [--file F] [--session S --agents A,B]
@@ -230,13 +230,17 @@ def _db(root):
     return match_db, Path(root) / STORE
 
 
-def start(ident, band, root=ROOT, run_dir=None, workers=None, model='sonnet', window=None):
+def start(ident, band, root=ROOT, run_dir=None, workers=None, model='sonnet', window=None, tag=None):
+    """tag = the owner tag `claim` used (owners swarm-TAG-wN; default: the run id); groups give the dashboard
+    its worker lanes (R233)."""
     match_db, store = _db(root)
     rid = run_id(ident)
     if match_db.run_get(store, rid):
         raise ValueError(f'{rid} already exists')
-    targets = [t for _, ts in groups(run_dir) for t in ts] if run_dir else []
-    settings = dict(run=ident.removeprefix('swarm-'), band=band, model=model,
+    grouped = groups(run_dir) if run_dir else []
+    targets = [t for _, ts in grouped for t in ts]
+    settings = dict(run=ident.removeprefix('swarm-'), tag=tag or ident.removeprefix('swarm-'),
+                    groups={w: ts for w, ts in grouped}, band=band, model=model,
                     workers=workers or (len(groups(run_dir)) if run_dir else None),
                     targets=len(targets), target_list=targets,
                     run_dir=str(Path(run_dir).resolve()) if run_dir else None, window_start=window)
@@ -370,6 +374,7 @@ def main(argv=None):
     p = sub.add_parser('start'); p.add_argument('id'); p.add_argument('--band', required=True)
     p.add_argument('--run-dir'); p.add_argument('--workers', type=int); p.add_argument('--model', default='sonnet')
     p.add_argument('--window', type=int, help='5-hour window %% at start')
+    p.add_argument('--tag', help='owner tag used by claim (swarm-TAG-wN); default: ID')
     for name in ('result', 'finish'):
         p = sub.add_parser(name); p.add_argument('id')
         p.add_argument('--session'); p.add_argument('--dir', help='subagents directory')
@@ -385,7 +390,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     agents = [x for x in getattr(a, 'agents', '').split(',') if x]
     if a.cmd == 'start':
-        print(start(a.id, a.band, run_dir=a.run_dir, workers=a.workers, model=a.model, window=a.window))
+        print(start(a.id, a.band, run_dir=a.run_dir, workers=a.workers, model=a.model, window=a.window, tag=a.tag))
         return 0
     if a.cmd == 'result':
         found = result(a.id, a.lines, a.file, agents, a.session, a.dir)
