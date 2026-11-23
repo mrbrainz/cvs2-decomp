@@ -114,7 +114,73 @@ void download_data_set(s32 arg0, s32 *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", set_net_vsconf);
+extern s32 ColPlayer[2];
+extern s32 PlayerName[];
+extern s32 SerifuWork[];
+extern u8 CS_Groove_Work[];
+void set_net_vsconf(u8 *arg0);
+void set_net_vsconf(u8 *arg0) {
+    s32 i;
+    s16 *dst;
+    s16 *src;
+    s32 i2;
+    s16 *dst2;
+    s16 *src2;
+    s32 i3;
+    s16 *dst3;
+    s16 *src3;
+    s16 t0;
+    s16 t1;
+
+    CS_net_vsconf = (s32) arg0;
+    memcpy((s32 *) arg0, SerifuWork, 0x60);
+    memcpy((s32 *) (arg0 + 0x60), PlayerName, 0x180);
+    *(s32 *) (arg0 + 0x1E0) = ColPlayer[0];
+    *(s32 *) (arg0 + 0x1E4) = ColPlayer[1];
+    *(s32 *) (arg0 + 0x1E8) = UsePlayer[0];
+    *(s32 *) (arg0 + 0x1EC) = UsePlayer[1];
+    src = (s16 *) (CS_Option_Work + 0x20);
+    dst = (s16 *) (arg0 + 0x1F0);
+    i = 4;
+    do {
+        i -= 1;
+        t0 = src[0];
+        t1 = src[1];
+        dst[0] = t0;
+        dst[1] = t1;
+        src += 2;
+        dst += 2;
+    } while (i > 0);
+    src2 = (s16 *) CS_Groove_Work;
+    dst2 = (s16 *) (arg0 + 0x200);
+    i2 = 5;
+    do {
+        i2 -= 1;
+        t0 = src2[0];
+        t1 = src2[1];
+        dst2[0] = t0;
+        dst2[1] = t1;
+        src2 += 2;
+        dst2 += 2;
+    } while (i2 > 0);
+    src3 = (s16 *) (CS_Groove_Work + 0x14);
+    dst3 = (s16 *) (arg0 + 0x214);
+    i3 = 5;
+    do {
+        i3 -= 1;
+        t0 = src3[0];
+        t1 = src3[1];
+        dst3[0] = t0;
+        dst3[1] = t1;
+        src3 += 2;
+        dst3 += 2;
+    } while (i3 > 0);
+    if (CS_Option_Work[0xA] != 0) {
+        arg0[0x202] = 2;
+        arg0[0x216] = 2;
+    }
+    arg0[0x228] = CS_Option_Work[0x1F];
+}
 
 void get_net_vsconf(s32 arg0) {
     CS_net_vsconf = arg0;
