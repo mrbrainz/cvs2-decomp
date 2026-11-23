@@ -1,16 +1,69 @@
 #!/usr/bin/env python3
 """List pl_char_set(wk, kind, no) / pl_atck_nml(wk, no) call sites with their kind/no.
 
-Scans splat asm (asm/nonmatchings/<tu>/*.s). Each argument register is resolved by walking
+Scans splat asm for every function, matched ones included: full_asm() keeps a separate splat
+split of the whole ELF in try/cache/fdasm (asm/nonmatchings loses a function's .s once it is in C). Each argument register is resolved by walking
 back through the basic block before the jal (delay slot first): constants, `paddub r,zero,zero`
 (= 0), `lbu r, 0x142(wk)` (= "str", attack strength 0/1/2 = L/M/H), `addiu r, s, K` and
 `addu r, s, t`. Anything else prints '?'.
 Usage: charset_calls.py [tu-glob]   e.g. 'pl00'  (default: all)"""
-import functools, glob, re, sys
+import functools, glob, hashlib, os, re, shutil, subprocess, sys, tempfile
 from symbol_addrs import iter_symbols
 
 INS = re.compile(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)")
 STOP = ("jal", "jalr", "jr", "j")
+
+
+FULL_ASM = "try/cache/fdasm"  # gitignored, disc-derived: splat output with no C sources
+
+
+def _splat_env():
+    site = sorted(glob.glob(".venv/lib/python3*/site-packages"))
+    if not site:
+        raise RuntimeError("full_asm: no .venv/lib/python3*/site-packages with splat64 (pip install -r requirements.txt)")
+    return dict(os.environ, PYTHONPATH=os.pathsep.join([os.path.abspath(site[-1])] + [p for p in [os.environ.get("PYTHONPATH")] if p]))
+
+
+@functools.lru_cache(None)
+def full_asm():
+    """Root of a complete asm/nonmatchings tree (one .s per function, matched or not).
+    Re-split (~20 s) when config/cvs2.yaml, config/symbol_addrs.txt or the ELF changes."""
+    root = os.path.abspath(".")
+    h = hashlib.sha1()
+    for p in ("config/cvs2.yaml", "config/symbol_addrs.txt"):
+        h.update(open(p, "rb").read())
+    st = os.stat("disc/SLUS_202.46")
+    h.update(f"{st.st_size}:{st.st_mtime_ns}".encode())
+    key, out = h.hexdigest(), os.path.join(FULL_ASM, "asm/nonmatchings")
+    try:
+        if open(os.path.join(FULL_ASM, "KEY")).read() == key:
+            return out
+    except OSError:
+        pass
+    os.makedirs("try/cache", exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="fdasm.", dir="try/cache")
+    cfg = open("config/cvs2.yaml").read()
+    for k, v in (("target_path", f"{root}/disc/SLUS_202.46"), ("base_path", "."),
+                 ("symbol_addrs_path", f"[{root}/config/symbol_addrs.txt]")):
+        cfg, n = re.subn(rf"^  {k}: .*$", lambda _: f"  {k}: {v}", cfg, count=1, flags=re.M)
+        if n != 1:
+            raise RuntimeError(f"full_asm: option {k} not found in config/cvs2.yaml")
+    with open(os.path.join(tmp, "cvs2.yaml"), "w") as f:
+        f.write(cfg)
+    r = subprocess.run([sys.executable, "-m", "splat", "split", "cvs2.yaml"], cwd=tmp, env=_splat_env(),
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    if r.returncode or not os.path.isdir(os.path.join(tmp, "asm/nonmatchings")):
+        raise RuntimeError(f"full_asm: splat failed ({r.returncode}): {r.stderr.strip()[-400:]}")
+    with open(os.path.join(tmp, "KEY"), "w") as f:
+        f.write(key)
+    shutil.rmtree(FULL_ASM, ignore_errors=True)
+    os.replace(tmp, FULL_ASM)
+    return out
+
+
+def asm_glob(pat):
+    """sorted .s paths under full_asm() for a <tu-glob>/<file-glob> pattern."""
+    return sorted(glob.glob(os.path.join(full_asm(), pat)))
 
 
 STORES = ("sb", "sh", "sw", "sd", "sq", "swc1", "sdc1")
@@ -188,7 +241,7 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
 
 
 def calls(pat):
-    for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
+    for path in asm_glob(f"{pat}/*.s"):
         seq = _seq(path)
         for i, (op, a) in enumerate(seq[:-1]):
             if op != "jal":
@@ -235,7 +288,7 @@ def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", k
     import struct
     syms = _syms()
     d = _bin(elf)
-    for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
+    for path in asm_glob(f"{pat}/*.s"):
         tbls = [t for t in _lo_refs(path) if t in syms]
         if not tbls:
             continue
@@ -311,7 +364,7 @@ def _callers(fn):
     global _CALLERS
     if _CALLERS is None:
         _CALLERS = {}
-        for path in glob.glob("asm/nonmatchings/*/*.s"):
+        for path in asm_glob("*/*.s"):
             for l in open(path):
                 if "jal " in l:
                     m = INS.match(l)
@@ -360,7 +413,7 @@ def field_values(tu, off):
     """Values stored to object field +off (sb/sh) anywhere in TU tu: constants, or arguments of
     the storing function resolved at its callers."""
     vals = set()
-    for path in glob.glob(f"asm/nonmatchings/{tu}/*.s"):
+    for path in asm_glob(f"{tu}/*.s"):
         seq = _seq(path)
         for i, (op, a) in enumerate(seq):
             args = [x.strip() for x in a.split(",")]
@@ -382,7 +435,7 @@ def field_values(tu, off):
 def list_calls(pat="*"):
     """Yields (char, tu, fn, slot, no) for projectile/effect animation calls: char from the TU
     name, slot = header byte offset (8 or 0xC), no = resolved value set (UNK if not)."""
-    for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
+    for path in asm_glob(f"{pat}/*.s"):
         tu = path.split("/")[-2]
         ch = _owner(tu)
         if ch is None:
