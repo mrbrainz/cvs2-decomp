@@ -53,6 +53,10 @@
    {
     "id": "Q8",
     "name": "Cross-platform desktop + plugins"
+   },
+   {
+    "id": "Q9",
+    "name": "Playable desktop game"
    }
   ],
   "activities": [
@@ -351,6 +355,418 @@
     "done_when": "The first menu renders its loaded 3D models and text through the native draw path after Start; Right and Cross still select item 1 on two runs with stable menu frame hashes, and no counted menu resource/model boundaries remain.",
     "note": "2026-11-23 (Codex): read-only dependency check: menu_model_set00 iterates menu_model_set00_tbl at 0x381A18; its third five-byte row is {state 7, model 14, kind 0, id 2, pos 0}. Work_move(3) therefore reaches unmatched cs_menu_007 when the real menu work chain runs. D13 must finish before P84 can remove the counted Work_move boundary.",
     "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
+   },
+   {
+    "id": "P86",
+    "order": 54,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "tools/recomp_closure.py header and INDIRECT map",
+     "port/recomp/README.md Regenerating the PS2Recomp output (P32)",
+     "port/recomp/README.md Boot-path coverage (P65)"
+    ],
+    "title": "Link every recompiled game function, not only the observed closure",
+    "description": "The probe links the curated closure of tools/recomp_closure.py (12,915 bodies), whose INDIRECT map lists only JALR targets seen in runs so far; recomp_regen.py emits 14,277 functions. Any function reached later through a pointer table and missing from the closure ends a live run (P52: pshl00_00_move after a Hadouken; P54: flUpdateSSSystem). A playable game cannot depend on every character, move, mode and stage having been observed first. Link all generated bodies below 0x36B080 (keep the skip list and HLE overrides), so the dispatcher resolves any game address; keep the closure tool as a coverage report only. Measure probe size, -O1 build time and link time.",
+    "done_when": "The O1 probe links every generated function below 0x36B080 except the documented skip list; the P68 fight loop keeps its state and frame hashes; a run that reaches a function outside the old closure no longer stops; build time and binary size recorded in port/recomp/README.md."
+   },
+   {
+    "id": "P87",
+    "order": 55,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P86"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md First fight loop (P68)",
+     "port/tools/determinism.py",
+     "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD"
+    ],
+    "title": "Stage and groove sweep: every stage and all six grooves in scripted fights",
+    "description": "P68 covers one stage (st05) and C-Groove only. Build a repeatable sweep on the existing pad recorder and determinism tool: one recorded or scripted fight per stage (count from the stage-select table, address required) and per groove (C, A, P, S, N, K), each with a super and a groove-specific mechanic (roll, dodge, parry, just defend, run, charge). Merge the coverage logs with recomp_boot_coverage.py and list any Unimplemented, STALL or visibly wrong frame as its own ticket.",
+    "done_when": "Every stage and every groove has a pad file that runs to the end of round 1 without Unimplemented or STALL, twice with identical state hashes; merged coverage and a per-stage PNG set are recorded; defects found are new tickets."
+   },
+   {
+    "id": "P88",
+    "order": 56,
+    "phase": "Q9",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P86",
+     "P87"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/chardata.md",
+     "tools/framedata.py export --json",
+     "port/recomp/README.md First fight loop (P68)"
+    ],
+    "title": "Character sweep: every selectable fighter performs its specials and supers",
+    "description": "Use the P87 harness and tools/framedata.py move lists to drive every selectable character (roster size from the character-select table, address required; hidden/EX characters included once unlocked by the save) through walk, jumps, normals, every special and every super level, as P1 and as P2. This catches missing projectile/effect handlers like P52 and sprite cache faults like P54 before players hit them. Split into Capcom side and SNK side tickets if it exceeds L.",
+    "done_when": "Each character's script runs to completion without Unimplemented or STALL with identical hashes on two runs; any wrong sprite, effect or sound is filed as a ticket with the replay attached."
+   },
+   {
+    "id": "P89",
+    "order": 57,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P86"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md Title-entry state capture (P70)",
+     "docs/mechanics.md"
+    ],
+    "title": "Game-mode sweep: arcade to ending, versus, survival, training, edit modes, options",
+    "description": "Only training and single match have been reached. Reach and complete each main-menu mode on the recomp hybrid: arcade (all stages, boss, ending, staff roll, name entry), versus (2 pads), survival, training, colour edit, groove edit, options (all pages applied and saved), and the secret/unlock screens. The online/network menu (modem, lobby; library code kept as asm) must refuse cleanly or be hidden, not hang. Mode names are taken from the game's menu tables (address required).",
+    "done_when": "A recorded run per mode reaches its exit or ending without Unimplemented or STALL; the network entry fails with the game's own error or is hidden by an override; results listed in port/recomp/README.md."
+   },
+   {
+    "id": "P90",
+    "order": 58,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md Determinism replay (P27)",
+     "port/shims/host_file.c port_save_dir",
+     "port/README.md Platform layer"
+    ],
+    "title": "Memory cards from a blank start, stored in the per-user save dir",
+    "description": "Runs today need copies of port/recomp/mc0 and mc1 in the working directory; blank cards take a different boot path (P44). A player starts with no save: the game must create its system file on a blank virtual card, save options, colour edits, records and unlocks, and load them on the next launch. Card files live under port_save_dir() (SDL pref path, PORT_SAVE_DIR and portable.txt overrides from P30), not the cwd. Work through PS2Recomp's public API or our sceMc* overrides only; if the runtime's card layer must change, stop and ask the user.",
+    "done_when": "From an empty save dir the game creates its save, an options change and an unlock survive quit and relaunch, a deliberately corrupt card shows the game's own error and does not crash, and no file is written to the cwd."
+   },
+   {
+    "id": "P91",
+    "order": 59,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/archive/port-backlog-done.js P49 note",
+     "port/FLIB.md VU1 and flExecuteClay sections",
+     "tools/vudis.py"
+    ],
+    "title": "Full speed 1: inventory the flib VU1 microprograms and a GIF-output compare harness",
+    "description": "The live fight runs 21-30 flips/s; the EE thread is saturated and about 57% of it is PS2Recomp's VU1 interpreter under sceDmaSend (P49 Won't fix: that code is never edited). The game uploads a fixed set of flib microprograms. List every microprogram the game uploads (MPG address, size, entry points, which flib paths use it) with tools/vudis.py, and add a harness in our wrapper of sceDmaSend 0x1024C8 that records each VIF1 batch's input and the GIF packets PS2Recomp's VU1 produces, so a native implementation can be compared packet by packet.",
+    "done_when": "A table of microprograms with addresses and callers is in port/FLIB.md; the harness records input and GIF output for the P68 fight loop and replays a recorded batch offline with identical output."
+   },
+   {
+    "id": "P92",
+    "order": 60,
+    "phase": "Q9",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P91"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/FLIB.md microprogram table (P91)",
+     "port/recomp/ee_fpu.h",
+     "docs/archive/port-backlog-done.js P07 note"
+    ],
+    "title": "Full speed 2: run the flib VU1 microprograms as native code in our sceDmaSend path",
+    "description": "Implement each P91 microprogram as host code in port/recomp (our code, PS2Recomp unedited), fed from our sceDmaSend wrapper and submitting the same GIF packets to our GS backend (port/recomp/gs_raster.cpp). Match VU float behaviour exactly (rounding, clamping, FMAC order), since the output packets must be bit-identical. Any batch using a program not implemented falls back to the interpreter. Recommended over native flExecuteClay drawing for now because it keeps guest state and frames identical and needs no 3D renderer parity work.",
+    "done_when": "With the native path on, the P91 harness shows 0 GIF differences over the P68 loop, P68 state and frame hashes are unchanged, and the fight's flips/s gain and the remaining VU1 share are measured."
+   },
+   {
+    "id": "P93",
+    "order": 61,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/archive/port-backlog-done.js P50 note",
+     "port/recomp/sound_hle.cpp",
+     "port/recomp/README.md Sound (P05)"
+    ],
+    "title": "Full speed 3: stop the vsync wait from stepping an idle IOP",
+    "description": "In the fight, flFlip's vsync wait spends most of its time in EeScheduler::checkpointDue stepping the IOP (P50 Won't fix: that code is never edited). Sound is HLE (P05) and the guest's ps2Tamsnd/ADX init talks to an unbound IOP RPC. Find, through PS2Recomp's public API and our overrides only, which IOP services the game still needs (pad, card, cd, sif) and whether the IOP can be idled, run less often, or skipped to the next event when no RPC is pending. If the only fix is inside PS2Recomp, stop and present the options to the user.",
+    "done_when": "Either the IOP share of the fight profile is under 5% with P68 hashes unchanged and flips/s measured, or the blocker and options are written up for the user's decision."
+   },
+   {
+    "id": "P94",
+    "order": 62,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P92",
+     "P93"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp main loop",
+     "port/recomp/README.md Frame rate (P34)"
+    ],
+    "title": "Frame pacing at the NTSC vsync rate with audio kept in sync",
+    "description": "The probe runs as fast as it can; nothing holds it at the PS2 rate. Pace guest vsync ticks to the host clock at 59.94 Hz (NTSC; field timing from the guest's display mode, address required), present with host vsync where the display allows, keep the audio stream level steady, and drop no guest frames. When the host is slower the game slows down rather than skipping logic. Option for 60.00 Hz displays (small speed-up vs frame drop/duplicate) is the user's choice.",
+    "done_when": "Menus and fights hold 59.94 +- 0.1 flips/s for 10 minutes on the reference Mac, audio buffer level stays bounded with no underruns logged, and the guest state trace for the P68 loop is unchanged."
+   },
+   {
+    "id": "P95",
+    "order": 63,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P92",
+     "P93",
+     "P94",
+     "P87"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md Frame rate (P34)"
+    ],
+    "title": "Full speed acceptance: live fights hold full rate",
+    "description": "Measure a live single match (three rounds, two pads, supers and effects) on the heaviest stage found in P87 with the native VU1 path and paced output. If the rate still drops, profile and file the remaining cost (GS worker, game draw code, present) as tickets before closing.",
+    "done_when": "The live match holds 59.94 flips/s with no frame over 2 vsyncs on the reference Mac; the profile and the measurement are in port/recomp/README.md."
+   },
+   {
+    "id": "P96",
+    "order": 64,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp",
+     "port/recomp/README.md Live input (P06)"
+    ],
+    "title": "Game executable separate from the probe",
+    "description": "Players run the debug probe today: a watchdog, CVS2_PROBE_* variables, stdout logging and an exit on any Unimplemented. Add a game target (for example port/build/recomp-O1/cvs2) that shares the runtime set-up with the probe but has no watchdog, reads a settings file in port_save_dir() (disc path, window, audio, input) with command-line overrides, logs to a file in the save dir, quits cleanly on window close, and shows SDL message boxes for missing disc data or a wrong ELF hash. The probe keeps all test hooks.",
+    "done_when": "The game target starts to the title with no environment variables, settings persist across launches, closing the window exits 0, a missing disc shows a dialog, and the probe's P68 loop is unchanged."
+   },
+   {
+    "id": "P97",
+    "order": 65,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P96"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/shims/host_file.c",
+     "port/recomp/sound_hle.cpp PORT_DISC_DIR"
+    ],
+    "title": "Read game data straight from the user's disc image",
+    "description": "PORT_DISC_DIR and PORT_ELF point at an extracted disc tree. Let the game open the user's own ISO (ISO 9660, 2048-byte sectors) for the ELF check and the AFS/ADX reads, keep the extracted-folder path, and identify the image by hash (SLUS-20246 retail; the CvS2 Pro patched AFS02 from P28 recorded as a known variant, behaviour UNVERIFIED). Nothing from the disc is copied into the repo or the app.",
+    "done_when": "The game target runs title, menus and the P68 fight from an ISO path with the same state hashes as from the extracted tree; an unknown image gets a clear dialog."
+   },
+   {
+    "id": "P98",
+    "order": 66,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P86",
+     "P96"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/recomp/README.md Regenerating the PS2Recomp output (P32)",
+     "port/README.md Build Systems"
+    ],
+    "title": "One-command build of the game from the user's own disc",
+    "description": "The generated C++ is disc-derived and can never ship, so every player builds from their own disc. Provide one documented command that takes the user's ISO, extracts the ELF, checks its hash, runs recomp_regen.py, builds the O1 game target and prints where the binary is. Re-runs reuse objects; the 24-minute -O1 build time is stated.",
+    "done_when": "From a clean checkout plus the vendor setup and an ISO, the one command produces a runnable game binary on macOS; the steps are in port/README.md."
+   },
+   {
+    "id": "P99",
+    "order": 67,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P96"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/shims/host_render.c port_gfx_present_frame",
+     "port/recomp/README.md Field weave and deinterlace (P58)"
+    ],
+    "title": "Video options: fullscreen, scaling, aspect, filtering",
+    "description": "Present the woven 640x448 frame with: windowed and borderless fullscreen (toggle key and setting), 4:3 with pillarboxing, integer scale, nearest or linear filter, host vsync on/off, HiDPI, and the window size remembered. The deinterlace mode (P58) becomes a setting. Render-scale upscaling is P104.",
+    "done_when": "Each option works live on macOS, is stored in the settings file, and the captured guest frame (PNG/RAW hooks) is unchanged by any presentation setting."
+   },
+   {
+    "id": "P100",
+    "order": 68,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P96"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/shims/host_pad.c",
+     "port/recomp/README.md Live input (P06)",
+     "docs/archive/port-backlog-done.js P38 note"
+    ],
+    "title": "Controller and keyboard input: gamepads, six-button layout, remapping, hot-plug",
+    "description": "P06/P38 verified keyboard arrows and Z and two controllers on separate ports; other keys, gamepad types and remapping are untested. Support SDL gamepads (Xbox, PlayStation, Switch Pro, arcade sticks via the SDL mapping DB) with hot-plug and port reassignment, a default six-button layout (LP/MP/HP/LK/MK/HK on face and shoulder buttons as the PS2 default does, address of the game's button config required), keyboard bindings for both players, per-player remapping stored in the settings file, and analog stick as d-pad.",
+    "done_when": "Two different gamepads and a keyboard drive P1/P2 in menus and a fight with every button verified, a remap survives relaunch, unplug/replug mid-match resumes input, and scripted pad replays are unchanged."
+   },
+   {
+    "id": "P101",
+    "order": 69,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P87"
+    ],
+    "row": "Port / Audio",
+    "read": [
+     "port/recomp/README.md Sound (P05)",
+     "port/shims/host_snd.c"
+    ],
+    "title": "Audio completeness: every BGM, voice and effect, options and device changes",
+    "description": "Sound was checked on the title, menus and a few fights (P05, P53, P67). Check BGM start, loop point and stop for every stage and menu, announcer and win quotes, the game's sound options (stereo/mono, BGM/SE volume) applied, audio device unplug/change recovery, and silence while the window is unfocused if that setting is on.",
+    "done_when": "A per-stage and per-menu BGM list is verified by log and ear, the options change output, switching the output device mid-fight keeps sound, and no [snd] error appears in the P87/P89 sweeps."
+   },
+   {
+    "id": "P102",
+    "order": 70,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P96"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp STALL and Unimplemented handling",
+     "docs/archive/port-backlog-done.js P54 note"
+    ],
+    "title": "Crash and freeze reports players can send back",
+    "description": "The pad recorder plus a memory-card snapshot made P54 reproducible. In the game target, always keep the last minutes of pad input and the starting card state; on Unimplemented, STALL or a host crash, write a report folder (pad record, card snapshot, last frame PNG, thread pc/ra, build and disc hash) to the save dir and show where it is.",
+    "done_when": "A forced Unimplemented and a forced stall each produce a report whose replay in the probe reaches the same failure deterministically."
+   },
+   {
+    "id": "P103",
+    "order": 71,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P98"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md Build Systems",
+     "docs/archive/port-backlog-done.js P24 note",
+     "port/tests/"
+    ],
+    "title": "Build and run the recomp game on Windows and Linux x86-64",
+    "description": "CI (P24) builds the shims and headless tests on three OSes, but the recomp game itself has only run on macOS arm64. Build PS2Recomp's runtime and the generated code with MSVC or clang-cl on Windows and GCC/Clang on Linux (sse2neon is arm64-only, P25), using the P98 command with the user's disc locally. Native x86-64 determinism is P63; this ticket is the playable build.",
+    "done_when": "The game target reaches a fight with sound and pad input on Windows x86-64 and Linux x86-64, and the P68 loop's state hashes match macOS on both."
+   },
+   {
+    "id": "P104",
+    "order": 72,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P95",
+     "P99"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/recomp/gs_raster.cpp",
+     "docs/port_hal_spike.md",
+     "CONTEXT.md Status (native stays 448 progressive)"
+    ],
+    "title": "GS draws through the HAL GPU for render-scale upscaling",
+    "description": "Our GS backend (port/recomp/gs_raster.cpp) rasterises on the CPU at native resolution. Route its decoded primitives to PortHalGpu (SDL3 GPU, P23/P60) with the P83 pixel rules, so frames can render at 2x-4x; draws the HAL cannot do (above-0x80 destination alpha, P69/P80) stay on the CPU path, and frame-buffer reads (feedback effects, readbacks) stay coherent. Native 1x output must stay within the P83 difference bound.",
+    "done_when": "At 1x the fight and menus match the CPU raster within the P83 bound, 2x and 4x work live with no missing layers on the P87 stage set, and the GS cost per frame is measured."
+   },
+   {
+    "id": "P105",
+    "order": 73,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P96",
+     "P97",
+     "P99",
+     "P100"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md",
+     "docs/archive/port-backlog-done.js P30 note"
+    ],
+    "title": "macOS app bundle for the locally built game",
+    "description": "Wrap the locally built game target in a .app (Info.plist, icon of our own, Game Controller usage, saves in Application Support) produced by the P98 command. The bundle contains disc-derived code, so it is for the user's own machine only and is never published or committed; the build says so.",
+    "done_when": "Double-clicking the bundle starts the game from the configured ISO with controllers working, and the bundle is gitignored and outside tracked paths."
+   },
+   {
+    "id": "P106",
+    "order": 74,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P95",
+     "P96",
+     "P102"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/archive/port-backlog-done.js P54 note"
+    ],
+    "title": "Recorded playtest sessions and bug triage",
+    "description": "Scripted sweeps miss timing-dependent bugs (P54 was found live). Hold recorded user playtests on the game target at full speed (arcade runs, versus with two pads, long sessions); every glitch becomes a ticket with its P102 report, fixes are checked by replaying the recording.",
+    "done_when": "At least three hours of recorded play are triaged, every defect found has a ticket, and no open defect blocks finishing an arcade run."
+   },
+   {
+    "id": "P107",
+    "order": 75,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P88",
+     "P89",
+     "P90",
+     "P95",
+     "P101",
+     "P103",
+     "P105",
+     "P106"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md"
+    ],
+    "title": "Playable desktop acceptance",
+    "description": "Milestone check for 'properly ported and playable on desktop': a player builds from their own disc with one command, starts the app, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, saves persist, and the same works on Windows and Linux builds.",
+    "done_when": "The user signs off the checklist on macOS, and the Windows and Linux runs from P103 pass the same checklist; results recorded in port/recomp/README.md."
    }
   ],
   "completed_ids": [
