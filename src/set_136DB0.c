@@ -191,7 +191,7 @@ typedef s64 M2C_UNK64;
 #define M2C_TAS_B(a) (0)
 void plmemRegister();
 void plmemRegister(void *a0, void *a1) {
-    plmemRegisterAlign(a0, a1, M2C_FIELD(a0, void **, 0x18));
+    plmemRegisterAlign(a0, (s32)a1, (s32)M2C_FIELD(a0, void **, 0x18));
 }
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemRegisterAlign);
