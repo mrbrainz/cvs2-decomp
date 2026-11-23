@@ -124,6 +124,7 @@ integrator gating sets of matches.
 | 2026-11-23 d22-3 | 12 D22 run 1-2 near misses (tucmp 6-31) | 4 × swarm-matcher | 12 | ≈35 | 2 integrated | 1.18M / 0.11M, 0.03M | 14 → 16% | 939 → 937 |
 | 2026-11-23 d25-1 | D25 boot path: 24 nearest (diff 4-74, TU-grouped) | 6 × swarm-matcher | 24 | ≈120 | 3 integrated | 6.69M / 0.38M, 0.13M | 17 → 22% | 937 → 934 |
 | 2026-11-23 d25-2 | D25 run 1 near misses (2-30) + 8 unsent (56-116) | 6 × swarm-matcher | 24 | ≈30 | 0 integrated | 1.36M / 0.19M, 0.04M | 24 → 25% | 934 → 934 |
+| 2026-11-23 d25-2b | D25 run 2 restart (same 24) | 6 × swarm-matcher | 24 | ≈75 | 2 integrated (+1 TU prep commit) | 4.06M / 0.30M, 0.09M | 25 → 29% | 934 → 932 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
@@ -167,3 +168,5 @@ D22 notes (3 runs, 2026-11-23): 12 integrated (949 → 937 game INCLUDE_ASM) fro
 D25 run 1 notes (2026-11-23): the cold-boot path targets (D25), 24 nearest of 48 (diff 4–74): 3 integrated (937 → 934, 9e38f3e2), 6.69M cache reads (2.2M per match). Recipes: exact float constants from the target's lui/ori (1.2870018f for 0x3FA4BC7A; an approximation gives a LUI MISMATCH); a named 32-byte struct copy or `typedef unsigned __int128` for lq/sq copies (a struct of 4 s32 copies as lwc1/swc1); a union of `f32 f[12]; s32 i[12]` for a mixed float/int parameter block; `__builtin_next_arg(fmt)` compiles and returns the va_start base. Open shapes: bottom-tested loops entered by `b` (check_19A440 nfCheck/nfSearch), a viewport struct whose address MWCC hoists into s0 (camera cockpit grid pair). Results: `try/scratch/swarm_d25_1/results.txt`.
 
 D25 run 2 notes (2026-11-23): stopped about a minute in when a wibo process (mwccps2 under mwccgap) entered state U and could not be killed; `tools/mwcc_guard.py` then refuses every MWCC start (run and tucmp) until it is gone, which needs a machine restart. 0 integrated; draw_work_model 12 → 2, dm08_id03_move 8 → 4, Sjis2Jis 9 → 5 before the stop. Results: `try/scratch/swarm_d25_2/results.txt`.
+
+D25 run 2b notes (2026-11-23): the restart of run 2 after the stuck wibo cleared. 2 integrated (934 → 932, b77474ef) plus TU prep e02489c0: `AR_light_init` with a typed struct extern for `acr_light` (float-struct members, struct assignment restores per-field lui/addiu), and `sel_item00` (typed `PLW *wk` fields; `u8 n = ((u8 *)wk)[0x8F]` for an lbu counter) once its TU declares it as a function. `match_prep.py` needs each OLD to occur once, so a declaration repeated in the TU takes `\n` context. Results: `try/scratch/swarm_d25_2b/results.txt`.
