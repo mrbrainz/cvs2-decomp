@@ -69,3 +69,12 @@ Candidates: offsets outside 0x3C0-0x3FF that no PLW.txt field covers but that M2
 
 Running total for D10: 11,754 → 10,541 (−1,213).
 
+## Drafts and parking (2026-11-23)
+
+Pass 2 retyped scale_x/y/z, unk_054 and unk_058 to `f32`, which changed the meaning of saved drafts written against the old header: `wk->scale_x = 0x3F800000` became an int-to-float conversion. The renames were also applied to the drafts of the 55 still-unmatched functions that used them:
+- 110 files in try/am (backups in try/scratch/d10/drafts_backup).
+- Their best drafts in matching.db: a new `drafts` row, `best_draft_text`/`best_draft_sha` repointed, and a `draft_renamed` event on each target.
+- Spot check with tucmp: pshl0e_000_int 4, pshl2c_00_int 8, pshl23_int 6 and pls2d_fr6_int 30 diff lines all compile. Stored best_diff values (4/8/10/28) come from isolated scoring.
+
+D10 was then parked (status Backlog): the passes improve readability and header types but do not move game INCLUDE_ASM, and each needs the src/ row.
+
