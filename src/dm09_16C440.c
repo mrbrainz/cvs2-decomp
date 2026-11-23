@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm09_ko_cube_set(PLW *wk);
 extern void (*dm09_00_move_jp__38[])();
 void dm09_00_move_0016C440();
 
@@ -345,7 +346,65 @@ void dm09_result_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", judgement_etc_set_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_ko_cube_set);
+typedef struct { f32 x, y, z; } V3x;
+extern u8 model_work[];
+extern u8 dm09_ko_cube_tbl00[];
+static void dm09_ko_cube_set(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
+    struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
+    struct { s8 p[0x21]; u8 v; } *fa_temp_v0_21;
+    struct { s8 p[0x22]; s8 v; } *fa_temp_v0_22;
+    struct { s8 p[0x23]; s8 v; } *fa_temp_v0_23;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x8f]; s8 v; } *fa_temp_v0_8F;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
+    s8 i;
+    u8 *var_s1;
+    void *temp_v0;
+
+    var_s1 = dm09_ko_cube_tbl00;
+    for (i = 0; (u32)i < 7U; i++) {
+        temp_v0 = (void *) (Pull_work(0, 6, 0));
+        fa_temp_v0_2 = (void *)temp_v0;
+        fa_temp_v0_90 = (void *)temp_v0;
+        fa_temp_v0_8F = (void *)temp_v0;
+        fa_temp_v0_88 = (void *)temp_v0;
+        fa_temp_v0_28 = (void *)temp_v0;
+        fa_temp_v0_23 = (void *)temp_v0;
+        fa_temp_v0_22 = (void *)temp_v0;
+        fa_temp_v0_21 = (void *)temp_v0;
+        fa_temp_v0_20 = (void *)temp_v0;
+        fa_temp_v0_1E = (void *)temp_v0;
+        fa_temp_v0_1C = (void *)temp_v0;
+        if (temp_v0 == 0) {
+            return;
+        }
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
+        fa_temp_v0_2->v = 0;
+        fa_temp_v0_23->v = 0;
+        fa_temp_v0_22->v = 0;
+        fa_temp_v0_20->v = 7;
+        fa_temp_v0_90->v = 0x14;
+        fa_temp_v0_21->v = *((u8 *)wk + 0x21);
+        fa_temp_v0_1C->v = *(s16 *)var_s1;
+        fa_temp_v0_1E->v = *(s16 *)(var_s1 + 0x10);
+        *(V3x *)((u8 *)temp_v0 + 0x30) = *(V3x *)(var_s1 + 4);
+        *(V3x *)((u8 *)temp_v0 + 0x70) = *(V3x *)(var_s1 + 0x14);
+        fa_temp_v0_28->v = 1;
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x60);
+        M2C_FIELD(temp_v0, PLW **, 0x18) = wk;
+        if (fa_temp_v0_21->v != 0) {
+            fa_temp_v0_8F->v = 0x46;
+        } else {
+            fa_temp_v0_8F->v = 0x6E;
+        }
+        var_s1 += 0x20;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_ko_etc_set);
 
