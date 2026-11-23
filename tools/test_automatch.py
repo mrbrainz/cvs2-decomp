@@ -768,6 +768,31 @@ class SpliceParity(unittest.TestCase):
         self.assertEqual(out.count('extern Fad fad_tbl[];'), 1)
         self.assertIn('void user(void)', out)
 
+    def test_d17_hoist_marker_moves_inline_struct_extern(self):
+        source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", sel);\n\n'
+                  'extern struct {\n    u8 pad[4];\n    u16 timer; /* UNVERIFIED */\n} SelectWork;\n'
+                  'void user(void) {\n    SelectWork.timer = 0;\n}\n')
+        draft = ('#include "common.h"\n/* splice: hoist SelectWork */\nvoid sel(void) {\n'
+                 '    SelectWork.timer++;\n}\n')
+        out = self.splice(source, 'sel', draft)
+        self.assertLess(out.index('} SelectWork;'), out.index('void sel(void) {'))
+        self.assertEqual(out.count('} SelectWork;'), 1)
+        self.assertIn('void user(void)', out)
+        import automatch as am
+        inner = 'void f(void) {\n    struct {\n        s32 a;\n    } x;\n}\nINCLUDE_ASM("asm/nonmatchings/tu", g);\n'
+        self.assertIsNone(am._inline_struct_decl(inner, 0, 'x'))  # block scope, not file scope
+
+    def test_d17_callee_prototype_brings_later_param_typedef(self):
+        source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", mov);\n\n'
+                  'typedef struct { f32 x, y, z; } sp_v3;\nvoid calc(sp_v3 *a, s16 n);\n'
+                  'void calc(sp_v3 *a, s16 n) {\n}\n')
+        draft = '#include "common.h"\nvoid mov(void) {\n    calc(0, 1);\n}\n'
+        out = self.splice(source, 'mov', draft)
+        self.assertLess(out.index('} sp_v3;'), out.index('void calc(sp_v3 *a, s16 n);'))
+        self.assertLess(out.index('void calc(sp_v3 *a, s16 n);'), out.index('void mov(void) {'))
+        self.assertEqual(out.count('} sp_v3;'), 1)
+        self.assertIn('void calc(sp_v3 *a, s16 n) {', out)
+
     def test_r208_forward_decl_of_later_tu_function_kept(self):
         source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", entry_move);\n'
                   'static void cursor5_mv(PLW *wk) {\n}\nvoid other(void) {\n}\n')
