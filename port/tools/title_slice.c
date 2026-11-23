@@ -23,6 +23,7 @@ u16 Psw[16];
 s32 CS_ResetStop;
 
 void MainDemo(void), demo_wait(void), demo_wait00(void), demo_wait01(void), demo_wait02(void);
+void cs_main_menu00(void);
 static void unexpected_state(void) { fputs("title_slice: unexpected demo state\n", stderr); exit(2); }
 void (*main_demo_jmp__38[])() = {
     unexpected_state, unexpected_state, unexpected_state, unexpected_state,
@@ -1021,6 +1022,23 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         printf("title_slice: Start at frame 48 reached mode %d at frame 59, fade %d/%d, sound %u\n",
                Sys->unk_000[0], screen_work[3], screen_work[4], sound_calls);
         port_pad_set_keys(0, 0);
+        { const char *menu_entry = getenv("PORT_TITLE_MENU_ENTRY_PROBE");
+          if (menu_entry && *menu_entry && *menu_entry != '0') {
+              /* The next scheduler tick dispatches MainMenu state 0. Keep this
+                 probe bounded before state 1 allocates menu work and assets. */
+              mlPADGetALL();
+              Psw[2] = (u16)flpad_root[0].trg;
+              Psw[12] = (u16)flpad_root[1].trg;
+              if (Psw[2] || Psw[12]) unexpected_boundary("menu entry pad release");
+              cs_main_menu00();
+              if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 1 ||
+                  M2C_FIELD(Sys, s16 *, 0x16) != 1)
+                  unexpected_boundary("matched menu entry state");
+              printf("title_slice: matched MainMenu state 0 entered state %d, Sys+0x16=%d\n",
+                     Sys->unk_000[1], M2C_FIELD(Sys, s16 *, 0x16));
+              h = hash_state(h, &SystemWork, sizeof SystemWork);
+          }
+        }
         goto finish;
     }
     if (Sys->unk_000[1] != 5 || Sys->unk_000[2] != 1 ||
