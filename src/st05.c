@@ -341,7 +341,52 @@ void st05_0A_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0B_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_0C_move);
+s64 stg_mdlmove_calc(void *, s32, s16, s32);
+extern u8 st05_s00B_chr[8];
+void st05_0C_move(PLW *wk);
+void st05_0C_move(PLW *wk) {
+    PLW *owner = wk->owner;
+    PLW *o2 = owner->owner;
+    s8 step = wk->unk_004;
+    switch (step) {
+    case 0:
+        if (o2->unk_004 >= 2) {
+            wk->unk_004 = step + 1;
+            wk->unk_002 = 1;
+            wk->timer = 0x32;
+            M2C_FIELD(wk, f32 *, 0x54) = (M2C_FIELD(wk, f32 *, 0x54) - wk->unk_030) / wk->timer;
+            M2C_FIELD(wk, f32 *, 0x58) = (M2C_FIELD(wk, f32 *, 0x58) - wk->unk_034) / wk->timer;
+            M2C_FIELD(wk, f32 *, 0x5C) = (M2C_FIELD(wk, f32 *, 0x5C) - wk->unk_038) / wk->timer;
+        }
+        break;
+    case 1:
+        color_add(M2C_FIELD(wk, f32 *, 0x70), wk->unk_030, wk, 10);
+        wk->timer -= 1;
+        if (wk->timer < 0) {
+            wk->unk_004 += 1;
+        } else {
+            wk->unk_030 = wk->unk_030 + M2C_FIELD(wk, f32 *, 0x54);
+            wk->unk_034 = wk->unk_034 + M2C_FIELD(wk, f32 *, 0x58);
+            wk->unk_038 = wk->unk_038 + M2C_FIELD(wk, f32 *, 0x5C);
+        }
+        break;
+    case 2: {
+        s16 t = wk->timer + 1;
+        wk->timer = t;
+        if (t >= 0x18) {
+            wk->unk_004 += 1;
+        } else {
+            s16 value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x18, wk->timer, 3);
+            wk->unk_088 = value + (s16)wk->vel_x;
+            wk->unk_02C = model_work;
+        }
+        break;
+    }
+    case 3:
+        M2C_FIELD(wk, f32 *, 0x7C) = M2C_FIELD(owner, f32 *, 0x7C);
+        break;
+    }
+}
 
 void st05_0D_move(void *arg0);
 void st05_0D_move(void *arg0) {
@@ -483,7 +528,6 @@ void st05_11_move(PLW *wk) {
 
 extern u8 model_work[];
 extern u8 st05_s00B_chr[8];
-s64 stg_mdlmove_calc(void *, s32, s16, s32);
 void st05_12_move(PLW *wk);
 void st05_12_move(PLW *wk) {
     PLW *owner = wk->owner;
