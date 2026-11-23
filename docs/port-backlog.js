@@ -540,22 +540,6 @@
     "done_when": "The live match holds 59.94 flips/s with no frame over 2 vsyncs on the reference Mac; the profile and the measurement are in port/recomp/README.md."
    },
    {
-    "id": "P96",
-    "order": 64,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/probe.cpp",
-     "port/recomp/README.md Live input (P06)"
-    ],
-    "title": "Game executable separate from the probe",
-    "description": "Players run the debug probe today: a watchdog, CVS2_PROBE_* variables, stdout logging and an exit on any Unimplemented. Add a game target (for example port/build/recomp-O1/cvs2) that shares the runtime set-up with the probe but has no watchdog, reads a settings file in port_save_dir() (disc path, window, audio, input) with command-line overrides, logs to a file in the save dir, quits cleanly on window close, and shows SDL message boxes for missing disc data or a wrong ELF hash. The probe keeps all test hooks.",
-    "done_when": "The game target starts to the title with no environment variables, settings persist across launches, closing the window exits 0, a missing disc shows a dialog, and the probe's P68 loop is unchanged."
-   },
-   {
     "id": "P97",
     "order": 65,
     "phase": "Q9",
@@ -834,7 +818,8 @@
    "P81",
    "P82",
    "P83",
-   "P85"
+   "P85",
+   "P96"
   ]
  },
  "archive": "archive/port-backlog-done.js"

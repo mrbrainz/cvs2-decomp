@@ -1330,5 +1330,22 @@
   "done_when": "The classifier and its test exist; with native bodies enabled, the shadow check reports no RAM or v0 difference for every bound body reached, and the P68 pad script gives 2,600 flips of state and frame hashes identical to the recompiled-only run; the bound list, rejected categories and commands are in port/recomp/README.md.",
   "origin": "User 2026-11-23: chose native bodies in the fight as the next port work after P68",
   "note": "2026-11-23 (claude-opus-5.5): DONE. tools/recomp_native_bodies.py (+test) classifies the 375 matched P68 fight bodies (asm: leaf, no $gp, no COP1/COP2, memory only through pointer parameters, no pointer escape; C: extracted definition compiles alone against guest-layout plw.h, all 262 PLW_CHECKs pass, nm -u empty) and binds 36 (590 guest instructions; blocking_ck, jd_ck, pl_atck_ck, Set_Interface_Type, oshi_set, ...). port/recomp/native_bodies.cpp: CVS2_NATIVE_BODIES=1 binds, CVS2_NATIVE_CHECK=n shadow-compares RAM and v0. The first shadow run caught pl_at_mv_x writing v0 (C declares s32, body never sets v0); v0 now follows the machine code (void-but-sets-v0 rejected). Final: shadow check 16 calls each, 36 bodies reached, 0 differences; two native-only runs and the check run match P68 run_a over 2,600 flips of state and frame hashes (about 61,000 native calls per run); fog_move always falls back (pointer argument outside RAM). Limitation: caller-saved registers other than v0 are not compared (live-arg sites covered only by whole-run hashes). Commands and lists in port/recomp/README.md."
+ },
+ {
+  "id": "P96",
+  "order": 64,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-11-23: Added cvs2 player executable with saved game.ini options, original ELF SHA-256 check, SDL error dialogs, game.log, live input and no watchdog. Headless game reached title at flip 701; window-size and close-event smoke passed; probe P68 replay matched all 2,600 state and frame hashes against run_a.",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/probe.cpp",
+   "port/recomp/README.md Live input (P06)"
+  ],
+  "title": "Game executable separate from the probe",
+  "description": "Players run the debug probe today: a watchdog, CVS2_PROBE_* variables, stdout logging and an exit on any Unimplemented. Add a game target (for example port/build/recomp-O1/cvs2) that shares the runtime set-up with the probe but has no watchdog, reads a settings file in port_save_dir() (disc path, window, audio, input) with command-line overrides, logs to a file in the save dir, quits cleanly on window close, and shows SDL message boxes for missing disc data or a wrong ELF hash. The probe keeps all test hooks.",
+  "done_when": "The game target starts to the title with no environment variables, settings persist across launches, closing the window exits 0, a missing disc shows a dialog, and the probe's P68 loop is unchanged."
  }
 ];

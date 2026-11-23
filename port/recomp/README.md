@@ -89,6 +89,22 @@ Session 74r: `make probe` passes `disc/` as the CD root (IRX/AFS lookups).
 The probe exits 3 when the guest blocks on a thread/VSync wait (sceGsSyncV at
 0x135754); the next step is running under EeScheduler.
 
+## Player executable (P96)
+
+`make -C port/recomp all OPT=1` builds both `port/build/recomp-O1/probe` and
+`port/build/recomp-O1/cvs2`. Run `port/build/recomp-O1/cvs2` from the repository
+root to use the local `disc/` tree. The player executable uses live keyboard and
+gamepad input and runs until Escape or window close. It does not use the probe
+watchdog or `CVS2_PROBE_*` capture and scripted input controls.
+
+The first launch writes `game.ini` and `game.log` under `port_save_dir()` (the
+per-user save directory, or `PORT_SAVE_DIR`/portable `save/`). Settings are
+`disc`, `window=960x720`, `audio=on|off`, and `input=both|keyboard|gamepad`.
+Command-line overrides `--disc DIR --window WxH --audio on|off --input ...`
+are saved for later launches. The disc directory must contain `SLUS_202.46`
+and `PS2/`; the original SLUS-20246 ELF SHA-256 is checked before boot. Missing
+data or a different ELF displays an SDL error dialog and is logged.
+
 ## Live input (P06)
 `CVS2_PROBE_PAD=live make -C port/recomp probe OPT=1` (about 2.5x the frame rate of the default -O0 build, P34) feeds the probe from the host keyboard and SDL game
 controllers (shims/host_pad.c: one SDL game-controller mapping for all OSes; keyboard drives pad 0: arrows,

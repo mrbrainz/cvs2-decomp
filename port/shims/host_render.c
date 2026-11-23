@@ -210,7 +210,14 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
     if (!px || w <= 0 || h <= 0 || is_headless()) return;
     if (!win) {
         if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
-        win = SDL_CreateWindow("Capcom vs. SNK 2", 960, 720, SDL_WINDOW_RESIZABLE);
+        int ww = 960, wh = 720;
+        const char *size = getenv("PORT_WINDOW_SIZE");
+        if (size) {
+            int sw = 0, sh = 0;
+            if (sscanf(size, "%dx%d", &sw, &sh) == 2 && sw >= 320 && sh >= 240 && sw <= 7680 && sh <= 4320)
+                ww = sw, wh = sh;
+        }
+        win = SDL_CreateWindow("Capcom vs. SNK 2", ww, wh, SDL_WINDOW_RESIZABLE);
         ren = win ? SDL_CreateRenderer(win, NULL) : 0;
         if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
     }
