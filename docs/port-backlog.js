@@ -376,9 +376,10 @@
     "order": 53,
     "phase": "Q5",
     "size": "M",
-    "status": "Backlog",
+    "status": "Blocked",
     "depends": [
-     "P73"
+     "P73",
+     "D13"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -389,6 +390,7 @@
     "title": "Native title input and menu transition",
     "description": "Feed a scripted Start press and menu directions through host pad decoding and the real native title/menu game path from the P64 entry state. Promote reached game and middleware behavior instead of replacing the transition with a scripted scene change.",
     "done_when": "The same input script moves from title to the first menu and selects one option on two native runs; mode changes, selected item and frame hashes are stable, and reached unexpected holes fail visibly.",
+    "note": "2026-11-23, 692694f0 (Claude, finishing Codex WIP): PORT_TITLE_START_PROBE / make titlestarttest feeds one Start edge at title frame 48 through port_pad_set_keys (raw PS2 bit 0x8; Codex had passed FLPAD_START 0x8000) -> tarPADRead/mlPADGetALL -> Psw[2]; matched demo_wait01/02 stop the title (CreditSd(1), screen_fade_set(-1,10,1)), fade to white and set Sys mode 3 (MainMenu) with Sys+0x30 = -0x80 by frame 59, sound calls 6. Two-run state/frame/resource hashes stable with no fixture and with P70 title_a/title_b; default titletest and fixture outputs byte-identical to before; make test passes. BLOCKED on D13: MainMenu state 03 (cs_main_menu03) and the menu helpers are still asm and the native slice runs only matched C, so the first menu and a selection cannot run yet.",
     "origin": "User 2026-11-20: add desktop-port work after P64"
    },
    {
