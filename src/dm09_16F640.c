@@ -152,7 +152,38 @@ static void alp_move03(alp_wk *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_akebono_set);
+struct vec3 { f32 x, y, z; };
+extern u8 model_work[];
+extern struct vec3 akebono_init_ang[];
+extern struct vec3 akebono_init_pos[];
+extern struct vec3 akebono_init_scl[];
+void dm09_akebono_set(PLW *wk);
+void dm09_akebono_set(PLW *wk) {
+    s8 i;
+    struct vec3 *p = akebono_init_pos;
+    struct vec3 *s = akebono_init_scl;
+    struct vec3 *a = akebono_init_ang;
+    for (i = 0; i < 3; i++) {
+        u8 *w = (u8 *)Pull_work(0, 5, 0);
+        if (w == 0) return;
+        *(void **)(w + 0x10) = (void *)dm09_02_move;
+        w[2] = 0;
+        *(struct vec3 *)(w + 0x30) = *p;
+        *(struct vec3 *)(w + 0x48) = *s;
+        p++; s++;
+        *(struct vec3 *)(w + 0x7C) = *a;
+        w[0x23] = i;
+        *(s32 *)(w + 0x28) = 0x11;
+        *(s32 *)(w + 0x48) = 0x3F800000;
+        *(s32 *)(w + 0x4C) = 0x3F800000;
+        *(s16 *)(w + 0x1C) = 0;
+        *(s16 *)(w + 0x1E) = 0;
+        *(s32 *)(w + 0x90) = i + 0x31;
+        a++;
+        *(s16 *)(w + 0x88) = *(s16 *)(w + 0x90);
+        *(void **)(w + 0x2C) = model_work + 0x60;
+    }
+}
 
 void dm09_akebono_set2();
 void dm09_akebono_set2(PLW *wk) {

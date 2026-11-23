@@ -247,7 +247,40 @@ void esel_cng(PLW *arg0)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_end);
+void esel_end(void *arg0);
+void esel_end(void *arg0) {
+    s8 t;
+    u8 *w = (u8 *)arg0;
+
+    switch (*(s8 *)(w + 7)) {
+    case 0:
+        *(s8 *)(w + 7) = *(s8 *)(w + 7) + 1;
+        *(s16 *)(w + 0x1C) = 0x20;
+        return;
+    case 1:
+        *(s16 *)(w + 0x1C) = *(s16 *)(w + 0x1C) - 1;
+        if (*(s16 *)(w + 0x1C) < 2) {
+            Sys->unk_000[0x2E] = 1;
+        }
+        if (*(s16 *)(w + 0x1C) <= 0) {
+            *(s16 *)(w + 0x1C) = 0;
+        default:
+            if (SelectWork.v_u8[0x1C] == 3) {
+                t = *(s8 *)(w + 0x548);
+                if ((SelectWork.v_u8[4 + t] == SelectWork.v_u8[4 + (t ^ 1)]) && (SelectWork.v_u8[0] == 2)) {
+                    SelectWork.v_u8[0] = SelectWork.v_u8[0] + 1;
+                }
+            } else {
+                SelectWork.v_u8[0] += 1;
+            }
+            *(s8 *)(w + 7) = 0;
+            if (Sys->unk_03B[0xB] == 5) {
+                com_load_set(1);
+            }
+        }
+        return;
+    }
+}
 
 static s32 esel_char_exit_ck(void *arg0);
 static s32 esel_char_exit_ck(void *arg0) {

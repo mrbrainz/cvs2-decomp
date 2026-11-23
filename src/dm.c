@@ -572,7 +572,7 @@ void hs_timer_set(PLW *atk, PLW *def) {
 void slow_time_set(PLW *wk, s8 arg1);
 void dm_calc_die(PLW *arg0);
 void dm_cnt_calc(PLW *arg0, PLW *arg1);
-M2C_UNK piyo_calc(PLW *);
+void piyo_calc(PLW *wk);
 extern void (*dm_set_jmp_jmp__537[])();
 extern void (*dm_set_nml_jmp__536[])();
 void no_guard_set(PLW *atk, PLW *def) {
@@ -1076,7 +1076,50 @@ void slow_time_set(PLW *wk, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", piyo_calc);
+void piyo_calc(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
+    s8 raw = (s8) ab->unk_0B[1];
+    PLW *opp = wk->opp;
+    u8 dmg;
+    u8 lv;
+
+    if (raw == -1) return;
+    if (wk->unk_144 < 0) return;
+    dmg = raw;
+    if (dmg == 0) {
+        lv = ab->level;
+        if (!(lv & 0x80)) {
+            switch (ab->kind) {
+            case 0:
+            case 1:
+                dmg = lv & 0x7F;
+                break;
+            case 3:
+            case 2:
+                dmg = 0;
+                break;
+            }
+        }
+    }
+    if (wk->unk_15F != 0) {
+        dmg = (dmg * 120) / 100;
+    }
+    if (opp->unk_15A == 0 && opp->unk_1EE[8] == 0 && opp->unk_1AE == 0 && wk->unk_18C[0] == 0) {
+        wk->unk_19E[0] = wk->unk_19E[0] + (s8) dmg;
+        if ((u8) wk->unk_19E[0] >= (u8) wk->unk_19E[1]) {
+            wk->unk_19A = 1;
+            (*(u8 *)&wk->unk_19E[1]) += 3;
+            if ((*(u8 *)&wk->unk_19E[1]) > 0x96) {
+                (*(u8 *)&wk->unk_19E[1]) = 0x96;
+            }
+            wk->unk_20A = 0;
+            wk->unk_19E[0] = 0;
+            wk->unk_1DE[0] = 1;
+            wk->unk_212[1] = 1;
+            wk->unk_18C[0] = 1;
+        }
+    }
+}
 
 M2C_UNK combo_nando(PLW *);
 void dm_cnt_calc(PLW *arg0, PLW *arg1) {

@@ -101,7 +101,50 @@ static void tk_eff_mv9(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv7_0032BDA0);
+extern u8 Site_info[];
+extern f32 eff7_pos[];
+extern f32 eff07_cursol_xy[];
+void han2zen(s8 *, u8 *);
+void nfDisp(u8 *, f32, f32, f32);
+void nwDispStr_Html(u8 *, f32, f32, f32);
+static void tk_eff_mv7_0032BDA0(PLW *arg0);
+static void tk_eff_mv7_0032BDA0(PLW *arg0) {
+    u8 buf[0x80];
+    s8 temp_a0;
+
+    nfSetColor(1);
+    han2zen(&SEARCH_ID, buf);
+    nfDisp(buf, eff7_pos[0], eff7_pos[1], 1245.0f);
+    nwDispStr_Html(Site_info + 7, eff7_pos[2], eff7_pos[3], 1245.0f);
+    arg0->unk_030 = eff07_cursol_xy[routine_1 * 4];
+    arg0->unk_034 = eff07_cursol_xy[routine_1 * 4 + 1];
+    M2C_FIELD(arg0, f32 *, 0x48) = eff07_cursol_xy[routine_1 * 4 + 3];
+    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
+    temp_a0 = arg0->unk_005;
+    switch (temp_a0) {
+    case 0:
+        arg0->unk_005 = (s8) (temp_a0 + 1);
+        M2C_FIELD(arg0, s32 *, 0x30) = 0xC31A0000;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x410);
+        netInit_Cursor(arg0);
+        /* fallthrough */
+    case 1:
+        if ((u8) signal != 0) {
+            arg0->unk_005 = 2;
+            netInit_Cursor(arg0);
+        } else {
+            tk_bright_sub(arg0);
+        }
+        break;
+    case 2:
+        if ((u8) signal == 0) {
+            arg0->unk_005 = 0;
+        } else {
+            tk_kettei_sub(arg0);
+        }
+        break;
+    }
+}
 
 static u8 Check_InputLever_0032DF60(s32 arg0);
 s32 Task_bar_ck(s8);

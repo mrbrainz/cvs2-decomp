@@ -32,12 +32,52 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_002);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_003);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_004);
+static void dm0204_uv_set(void *arg0, s8 arg1);
+s32 ratio_sel_pl_check();
+void dm02_move_004(PLW *wk);
+void dm02_move_004(PLW *wk) {
+    s8 t;
+    s8 r;
+
+    t = wk->unk_004;
+    switch (t) {
+    case 0:
+        if (ratio_sel_pl_check(&player_work[(u8) wk->unk_021], t) == 0 || ratio_sel_team_check(&player_work[(u8) wk->unk_021]) == 0) {
+            wk->unk_004 = 3;
+        } else {
+            wk->unk_004 += 1;
+            wk->disp_flags |= 0x4000;
+            wk->unk_001 = reader_pl_type(wk);
+            dm0204_uv_set(wk, wk->unk_001);
+        }
+    case 1:
+        if ((s32) SelectWork[5] < wk->timer) {
+            return;
+        }
+        wk->unk_004 += 1;
+    case 2:
+        r = reader_pl_type(wk);
+        if (wk->unk_001 != r) {
+            wk->unk_001 = r;
+            dm0204_uv_set(wk, wk->unk_001);
+        }
+        if (player_work[(u8) wk->unk_021].unk_518[0x15] == 2) {
+            if (((s8 *)(SelectWork + 0xB))[(u8) wk->unk_021] == 0) {
+                wk->unk_002 = 0;
+                return;
+            }
+        }
+        wk->unk_002 = 1;
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", reader_pl_type);
 
 extern u8 dm02_pl_type_uv[];
-static void dm0204_uv_set(void *arg0, s8 arg1);
 static void dm0204_uv_set(void *arg0, s8 arg1) {
     s32 temp_a1;
 
@@ -101,7 +141,6 @@ void dm02_move_007(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_008);
 
-s32 ratio_sel_pl_check();
 extern u8 uv009_tbl[];
 void dm02_move_009(PLW *wk);
 void dm02_move_009(PLW *wk) {
