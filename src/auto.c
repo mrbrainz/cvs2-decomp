@@ -44,7 +44,108 @@ static void auto_load_window(void) {
     cpBeta(u.f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load_disp);
+extern void nfSetColor(s32);
+extern void nfDisp(char *, f32, f32, f32);
+extern u32 strlen(const char *);
+extern s32 sprintf(char *, const char *, ...);
+extern s32 GTrPrint(s32, s16, s32, const char *, ...);
+extern char anon_201_003E2F20[];
+extern char anon_202_003E2F28[];
+extern char anon_203_003E2F30[];
+extern char anon_204_003E2F38[];
+extern char anon_205_003E2F40[];
+extern char anon_206_003E2F48[];
+extern char anon_207_003E2F50[];
+extern s8 auto_msg_cnt[];
+extern char **auto_msg_tbl[];
+static void auto_load_disp(s32 arg0);
+static void auto_load_disp(s32 arg0) {
+    char buf[0x20];
+    s32 i;
+    s32 cnt;
+    s32 y;
+    char *s;
+    char **p;
+    s32 w;
+    s32 col;
+    s32 row;
+    s32 col2;
+    s32 row2;
+    s32 base;
+    char **tbl;
+
+    nfSetColor(0);
+    tbl = auto_msg_tbl[arg0];
+    cnt = auto_msg_cnt[arg0];
+    base = (0x1E0 - cnt * 0x19) / 2;
+    y = base;
+
+    for (i = 0; i < cnt; i++) {
+        s = tbl[i];
+        nfDisp(s, (f32)(s32)((0x280 - strlen(s) * 10) >> 1), (f32)y, 11.91f);
+        y += 0x19;
+    }
+    nfSetColor(4);
+    switch (arg0) {
+    case 5: row = 5; col = 0xF; goto p1;
+    case 6: row = 4; col = 0xA; goto p1;
+    case 7: row = 4; col = 0xA; goto p1;
+    case 8: row = 2; col = 0xA; goto p1;
+    case 0xA: row = 0; col = 0x13; goto p1;
+    case 0x11: row = 2; col = 0xA; goto p1;
+    case 0x13: row = 0; col = 0x13; goto p1;
+    case 0x1D: row = 4; col = 0xA;
+    p1:
+        w = (0x280 - strlen(tbl[row]) * 10) >> 1;
+        sprintf(buf, anon_201_003E2F20, 0x6E);
+        nfDisp(buf, (f32)(w + col * 10), (f32)(base + row * 0x19), 11.91f);
+    }
+    switch (arg0) {
+    case 1: row2 = 2; col2 = 0x14; goto p2;
+    case 3: row2 = 3; col2 = 0x14; goto p2;
+    case 6: row2 = 2; col2 = 0x14; goto p2;
+    case 7: row2 = 2; col2 = 0xA; goto p2;
+    case 0xA: row2 = 5; col2 = 0x14; goto p2;
+    case 0xB: row2 = 3; col2 = 0x14; goto p2;
+    case 0xC: row2 = 2; col2 = 0x14; goto p2;
+    case 0x10: row2 = 2; col2 = 0x14;
+    p2:
+        w = (0x280 - strlen(tbl[row2]) * 10) >> 1;
+        sprintf(buf, anon_202_003E2F28, Sys->unk_03B[0xF] == 0 ? 0x31 : 0x32);
+        nfDisp(buf, (f32)(w + col2 * 10), (f32)(base + row2 * 0x19), 11.91f);
+        break;
+    case 0x1D:
+        w = (0x280 - strlen(tbl[2]) * 10) >> 1;
+        nfDisp(anon_203_003E2F30, (f32)(w + 0xAA), (f32)(base + 0x32), 11.91f);
+        nfDisp(anon_204_003E2F38, (f32)(w + 0x10E), (f32)(base + 0x32), 11.91f);
+        break;
+    }
+    switch (arg0) {
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 0xA:
+    case 0xF:
+    case 0x11:
+    case 0x13:
+    case 0x1D: {
+        s32 a2;
+        s32 b;
+        if (M2C_FIELD(Sys, s16 *, 0xE) == 0) {
+            a2 = 0x11;
+            b = 0x14;
+        } else {
+            a2 = 0x14;
+            b = 0x11;
+        }
+        GTrPrint(0x108, y - 0x1D, a2, anon_205_003E2F40);
+        GTrPrint(0x15C, y - 0x1D, b, anon_206_003E2F48);
+        GTrPrint(0x140, y - 0x1D, 0x10, anon_207_003E2F50);
+    }
+    }
+    auto_load_window();
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", yes_no_check);
 
@@ -63,7 +164,7 @@ void auto_load00(void) {
 
 extern s32 vms_routine;
 s32 Vms_check_unit();
-M2C_UNK auto_load_disp(M2C_UNK);
+static void auto_load_disp(s32 arg0);
 void auto_load01();
 void auto_load01(void) {
     s32 temp_v0;

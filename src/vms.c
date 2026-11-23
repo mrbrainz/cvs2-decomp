@@ -42,7 +42,7 @@ void bupCheckNetfile2(s32 arg0) {
     vms_file_exist_ck2(1, arg0);
 }
 
-M2C_UNK Vms_check_block(M2C_UNK);
+s32 Vms_check_block(s32 arg0);
 void bupCheckFreeData();
 void bupCheckFreeData(void) {
     Vms_check_block(0);
@@ -211,7 +211,64 @@ INCLUDE_ASM("asm/nonmatchings/vms", Vms_drive_check_unit2);
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_exist_check);
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_check_block);
+extern u8 mc_block_size[];
+s32 Vms_check_block(s32 arg0) {
+    s32 *slot;
+    s32 r;
+
+    switch (vms_routine) {
+    default:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        target_drive = 0;
+        vms_keep = 0;
+        vms_routine += 1;
+    case 1:
+        if (ps2McGetInfo(target_drive, 0) < 0) {
+fail:
+            if (target_drive == 0) {
+                vms_routine = 1;
+                target_drive = 1;
+                goto m1;
+            }
+            vms_routine = 0;
+            return vms_keep;
+        }
+        vms_routine += 1;
+    case 2:
+        slot = (s32 *)(Ps2_slot_work + target_drive * 0xC);
+    switch (ps2McSync(0)) {
+    case 0:
+c0:
+        if (slot[0] == 2) {
+            vms_keep |= 0x10 << target_drive;
+            if (slot[2] == 0 || slot[1] >= *(u16 *)(mc_block_size + arg0 * 2)) {
+both:
+                vms_keep |= 0x11 << target_drive;
+            }
+        }
+        goto fail;
+    case 1:
+        if (slot[0] != 2) {
+            goto fail;
+        }
+        check_out_ck(target_drive);
+        r = Ps2_card_work[2];
+        if (r == -2) {
+            goto both;
+        }
+        if (r == -1) {
+            goto c0;
+        }
+        goto fail;
+    default:
+        goto m1;
+    }
+    }
+m1:
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_check_block2);
 
