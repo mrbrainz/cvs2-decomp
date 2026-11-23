@@ -186,6 +186,25 @@
     "title": "Match the rest of the cs_151DB0 main menu TU",
     "description": "The P66 selection logic moved to D14 (Done 2026-11-23). Left in cs_151DB0: cs_menu_007 only (queue best diff 67). The third menu_model_set00_tbl row at 0x381A18 has state 7, so native Work_move(3) reaches it during menu model animation (P84).",
     "done_when": "cs_menu_007 is matched (byte-identical ninja), so cs_151DB0 has no game INCLUDE_ASM, or its blocker is listed with diffs."
+   },
+   {
+    "id": "D23",
+    "order": 184,
+    "phase": "T1",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D19"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/archive/research-backlog-done.js (D19 note)",
+     "try/scratch/d19/",
+     "try/scratch/d21/var.py"
+    ],
+    "title": "Register-shift cluster retry: find what holds a0/a1 before allocation in the 17 parked D19 targets",
+    "description": "D19 (Done, unsolved) showed that the target allocates as if two extra GPR values held a0/a1 where both are dead, with no instruction left behind (type04_int_0028A150 0x28A1A4/0x28A1A8 a3/a2, pls07_mov 0x276BA4/0x276BE4 a2, type01_int_0028E790 0x28E878 a2, type03_int_0028D990 0x28DA20 a2, bat_200_init 0x17E3F0 a2, mv05_00 0x1AFC3C t0); all 17 call fptosi. The ruled-out list is in D19's note: do not repeat it. Candidate hypotheses not yet tried: a source construct that the optimizer removes after register allocation (for example a value or copy MWCC deletes post-RA), how MWCC models a0/a1 around its own fptosi helper when the conversion feeds a s16 field, or an MWCC option/header difference visible only in these functions. Start from type03_int_0028D990 (tucmp 4) and type04_int_0028A150 (8); the 17 targets are parked in matching.db with a reason pointing at D19, so claiming one needs --retry-reason naming the hypothesis.",
+    "done_when": "A source shape that moves the shifted temps to the target registers is found on at least one target and applied across the family (each MATCH integrated with byte-identical ninja), or a further hypothesis list is recorded and the targets stay parked."
    }
   ],
   "completed_ids": [
