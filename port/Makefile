@@ -303,7 +303,7 @@ $(BUILD)/title_audio_slice: $(BUILD)/native/title_matched.o $(BUILD)/native/titl
 # P67 offline capture: raw 48 kHz stereo signed-16 PCM, ignored under scratch.
 titleaudiotest: $(BUILD)/title_audio_slice
 	@mkdir -p ../try/scratch/p67
-	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} PORT_HEADLESS=1 PORT_TITLE_PCM_OUT=../try/scratch/p67/title_menu.pcm PORT_TITLE_START_PROBE=1 PORT_TITLE_MENU_ENTRY_PROBE=1 PORT_TITLE_MENU_INIT_PROBE=1 PORT_TITLE_MENU_SELECT_PROBE=1 ./$(BUILD)/title_audio_slice $${PORT_TITLE_ENTRY}
+	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} PORT_HEADLESS=1 PORT_TITLE_OPTION_RAM=$${PORT_TITLE_OPTION_RAM:-../try/scratch/p71/pre_title_701.ram} PORT_TITLE_PCM_OUT=../try/scratch/p67/title_menu.pcm PORT_TITLE_START_PROBE=1 PORT_TITLE_MENU_ENTRY_PROBE=1 PORT_TITLE_MENU_INIT_PROBE=1 PORT_TITLE_MENU_SELECT_PROBE=1 ./$(BUILD)/title_audio_slice "$${PORT_TITLE_ENTRY:-../try/scratch/p70/title_a.txt}"
 
 titletest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice
