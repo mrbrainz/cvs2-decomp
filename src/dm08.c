@@ -7,7 +7,45 @@ void dm08_id01_move();
 void dm08_id00_move();
 void dm08_id00_init();
 
-INCLUDE_ASM("asm/nonmatchings/dm08", Dm08_set);
+typedef struct { f32 x, y, z; } V3;
+extern u8 model_work[];
+extern u8 RankingWork[];
+extern u8 dm08_ang_tbl[];
+extern u8 dm08_pos_tbl[];
+extern u8 dm08_set_tbl[];
+void Dm08_set(void);
+void Dm08_set(void) {
+    s32 i;
+    s32 s1;
+    s8 *t;
+    u8 *rw;
+    PLW *p;
+
+    s1 = Sys->unk_000[0x26] & 1;
+    if (s1 != 0) {
+        rw = RankingWork + (Sys->unk_03B[0x1D] + 3) * 0x160;
+    } else {
+        rw = RankingWork + Sys->unk_03B[0x1D] * 0x160;
+    }
+    t = (s8 *)dm08_set_tbl;
+    for (i = 0; i < 0x19; i++, t += 6) {
+        p = (PLW *) (Pull_work(0, 5, 0));
+        p->move = dm08_mv;
+        p->unk_002 = 1;
+        p->step = *(u8 *)t;
+        p->unk_088 = *(u16 *)t;
+        p->unk_02C = model_work + 0x40;
+        M2C_FIELD(p, s8 *, 0x20) = t[2];
+        M2C_FIELD(p, s8 *, 0x21) = t[3];
+        M2C_FIELD(p, s8 *, 0x23) = t[4];
+        p->disp_flags |= 0xF;
+        *(V3 *)((u8 *)p + 0x30) = *(V3 *)(dm08_pos_tbl + M2C_FIELD(p, s8 *, 0x20) * 0xC);
+        *(V3 *)((u8 *)p + 0x7C) = *(V3 *)(dm08_ang_tbl + (u8)M2C_FIELD(p, s8 *, 0x21) * 0xC);
+        M2C_FIELD(p, u8 **, 0x14) = rw;
+        p->unk_006 = s1;
+    }
+    sel_item00_set();
+}
 
 
 extern u8 gp_buff[8];
