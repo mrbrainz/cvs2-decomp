@@ -137,7 +137,55 @@ static void gauge_pull(u8 *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02);
+extern u16 groove_gauge_mdl[];
+extern u8 pit01_mv03[];
+static void pit01_mv02(u8 *arg0);
+static void pit01_mv02(u8 *arg0) {
+    s32 i;
+    u16 *p;
+    u8 *s;
+    struct { s8 p[0x1E9]; s8 v; } *g;
+    u8 *w;
+    u8 *w2;
+    s8 t;
+
+    s = *(u8 **)(arg0 + 0x14);
+    g = (void *)s;
+    t = ((s8 *)arg0)[4];
+    switch (t) {
+    case 0:
+    if (g->v == -1) return;
+    arg0[4] = t + 1;
+    arg0[2] = 0;
+    w = (u8 *)Pull_work(0, 6, 1);
+    if (w == 0) return;
+    *(u8 **)(w + 0x10) = pit01_mv03;
+    *(u8 **)(w + 0x14) = s;
+    p = groove_gauge_mdl + (((s8 *)s)[0x548] * 4 + g->v * 8);
+    for (i = 0; i < 4; i++, p++) {
+        if (*p != 0) {
+            w2 = (u8 *)Pull_work(0, 6, 1);
+            if (w2 == 0) return;
+            *(void **)(w2 + 0x10) = pit01_mv02_00;
+            w2[2] = 1;
+            w2[0x21] = arg0[0x21];
+            ((s8 *)w2)[1] = ((s8 *)arg0)[1];
+            ((s8 *)w2)[7] = ((s8 *)arg0)[7];
+            *(s32 *)(w2 + 0x14) = *(s32 *)(arg0 + 0x14);
+            *(u16 *)(w2 + 0x88) = *p;
+            *(u8 **)(w2 + 0x2C) = model_work + 0x40;
+            if (*p == 0x99) {
+                *(s32 *)(w2 + 0x28) |= 0x10;
+                *(s32 *)(w2 + 0x48) = 0x3F8147AE;
+                *(s32 *)(w2 + 0x4C) = 0x3F800000;
+                *(s32 *)(w2 + 0x50) = 0x3F800000;
+            }
+        }
+    }
+    gauge_pull(arg0, g->v);
+    break;
+    }
+}
 
 static void pit01_mv02_00(void) {
 
