@@ -85,5 +85,54 @@ class Swarm(unittest.TestCase):
         self.assertEqual(p.parts[-4:], ('projects', '-Users-x-Sites-Capcom-vs-SNK-2', 'S', 'subagents'))
 
 
+class RunRecord(unittest.TestCase):
+    """R231: start/result/finish write one runs row whose show line matches the docs Runs table."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / 'try/matching').mkdir(parents=True)
+        (self.root / 'CONTEXT.md').write_text('| Match | Matching / automatch | src/*.c | orch 2026-11-23 | claimed |\n')
+        self.run_dir = self.root / 'run'; self.run_dir.mkdir()
+        (self.run_dir / 'groups.txt').write_text('1 tu/a tu/b\n2 tu/c\n')
+        self.agents = self.root / 'subagents'; self.agents.mkdir()
+        u = dict(cache_read_input_tokens=3_000_000, cache_creation_input_tokens=100_000, output_tokens=50_000)
+        report = ('RESULT tu/a MATCH attempts_used=2 best=/x/a2.c prep: "void f();=>void f(s32);" tried: cast\n'
+                  'RESULT tu/b diff=4 attempts_used=5 best=/x/a5.c tried: order\nLESSON x')
+        rows = [dict(message=dict(id='m1', role='assistant', usage=u, content=[dict(type='text', text='RESULT tu/a diff=9')])),
+                dict(message=dict(id='m2', role='assistant', usage=u, content=[
+                    dict(type='tool_use', name='report', input=dict(text=report))]))]
+        (self.agents / 'agent-w1.jsonl').write_text('\n'.join(json.dumps(r) for r in rows) + '\n')
+
+    def test_start_result_finish_show(self):
+        import match_db
+        with mock.patch.dict('os.environ', {'MATCH_ROW_OWNER': ''}):
+            rid = ms.start('r9-1', 'diff 1–20', root=self.root, run_dir=self.run_dir, window=10)
+        self.assertEqual(rid, 'swarm-r9-1')
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            ms.start('r9-1', 'x', root=self.root)
+        row = match_db.run_get(self.root / ms.STORE, rid)
+        self.assertEqual((row['purpose'], row['owner'], row['status']), ('swarm', 'orch 2026-11-23', 'running'))
+        self.assertEqual((row['settings']['workers'], row['settings']['targets']), (2, 3))
+        found = ms.result('r9-1', ['RESULT tu/c blocked attempts_used=0 best=none tried: -'], agents=['w1'],
+                          folder=self.agents, root=self.root)
+        self.assertEqual(found['tu/a']['result'], 'MATCH')  # the later report wins over the earlier diff=9 text
+        self.assertEqual(found['tu/a']['prep'], ['void f();=>void f(s32);'])
+        self.assertEqual((found['tu/b']['diff'], found['tu/b']['attempts']), (4, 5))
+        self.assertEqual(found['tu/c']['result'], 'blocked')
+        row = ms.finish('r9-1', 1, '10 → 9', root=self.root, prep_commits=1, scored_runs='≈20', window=14,
+                        stop_reason='band used up', agents=['w1'], folder=self.agents)
+        self.assertEqual((row['status'], row['stop_reason']), ('completed', 'band used up'))
+        self.assertEqual(row['summary']['staged'], 1)
+        self.assertEqual(ms.table_row(row)[13:],
+                         'r9-1 | diff 1–20 | 2 × swarm-matcher | 3 | ≈20 | 1 integrated (+1 TU prep commit) | '
+                         '6.00M / 0.20M, 0.10M | 10 → 14% | 10 → 9 |')
+
+    def test_result_needs_start(self):
+        with self.assertRaisesRegex(ValueError, 'run `start` first'):
+            ms.result('nope', ['RESULT tu/a MATCH'], root=self.root)
+
+
 if __name__ == '__main__':
     unittest.main()

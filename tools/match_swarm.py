@@ -19,6 +19,19 @@ Workers are owners `swarm-<TAG>-w<W>`.
   match_swarm.py tokens [AGENT_ID ...] (--session ID | --dir PATH)
         worker cache read / cache write / output / input tokens, counted once per unique message id, from the
         session's subagents/agent-<id>.jsonl (all agents when no id is given)
+
+Run record (R231): one matching.db `runs` row per swarm run (purpose 'swarm', run_id `swarm-<id>`), for the dashboard
+and the docs/matching-swarm.md Runs table.
+  match_swarm.py start ID --band TEXT [--run-dir RUN] [--workers N] [--model M] [--window PCT]
+        status running; owner = the Matching / automatch row owner (or MATCH_ROW_OWNER); settings: band, workers,
+        model, targets (from RUN/groups.txt), 5-hour window at start
+  match_swarm.py result ID [LINE ...] [--file F] [--session S --agents A,B]
+        adds worker `RESULT TARGET <MATCH|diff=N|blocked> attempts_used=K best=P [prep: "OLD=>NEW"]` lines to the
+        summary (latest line per target wins); --agents reads the last RESULT report from each worker transcript
+  match_swarm.py finish ID --integrated N --include-asm "1,032 -> 1,025" [--staged N] [--prep-commits N]
+        [--scored-runs TEXT] [--window PCT] [--stop-reason TEXT] [--tokens R W OUT | --session S --agents A,B]
+        status completed; tokens from the worker transcripts when --agents is given
+  match_swarm.py show ID      the row as a docs/matching-swarm.md Runs table line
 """
 import argparse
 import ast
@@ -195,6 +208,152 @@ def tokens(folder, ids=()):
     return result
 
 
+STORE = 'try/matching'
+RESULT = re.compile(r'^RESULT\s+(\S+)\s+(MATCH|diff=\d+|blocked)\b(.*)$')
+
+
+def run_id(ident):
+    return ident if ident.startswith('swarm-') else 'swarm-' + ident
+
+
+def row_owner(root):
+    if os.environ.get('MATCH_ROW_OWNER'):
+        return os.environ['MATCH_ROW_OWNER']
+    line = next((x for x in (Path(root) / 'CONTEXT.md').read_text().splitlines()
+                 if '| Match | Matching / automatch |' in x), '')
+    cells = line.split('|')
+    return cells[-3].strip() if len(cells) > 3 and cells[-2].strip() != 'free' else None
+
+
+def _db(root):
+    import match_db
+    return match_db, Path(root) / STORE
+
+
+def start(ident, band, root=ROOT, run_dir=None, workers=None, model='sonnet', window=None):
+    match_db, store = _db(root)
+    rid = run_id(ident)
+    if match_db.run_get(store, rid):
+        raise ValueError(f'{rid} already exists')
+    targets = [t for _, ts in groups(run_dir) for t in ts] if run_dir else []
+    settings = dict(run=ident.removeprefix('swarm-'), band=band, model=model,
+                    workers=workers or (len(groups(run_dir)) if run_dir else None),
+                    targets=len(targets), target_list=targets,
+                    run_dir=str(Path(run_dir).resolve()) if run_dir else None, window_start=window)
+    match_db.runs_upsert(store, rid, purpose='swarm', owner=row_owner(root), pid=None, status='running',
+                         settings=settings, summary=dict(results={}))
+    return rid
+
+
+def parse_results(text):
+    """{target: {result, diff, attempts, best, prep}} from RESULT lines (last line per target wins)."""
+    out = {}
+    for line in text.splitlines():
+        m = RESULT.match(line.strip())
+        if not m:
+            continue
+        target, result, rest = m.groups()
+        attempts = re.search(r'attempts_used=(\d+)', rest)
+        best = re.search(r'best=(\S+)', rest)
+        out[target] = dict(result='MATCH' if result == 'MATCH' else 'blocked' if result == 'blocked' else 'diff',
+                           diff=0 if result == 'MATCH' else int(result[5:]) if result.startswith('diff=') else None,
+                           attempts=int(attempts.group(1)) if attempts else None,
+                           best=best.group(1) if best else None,
+                           prep=re.findall(r'prep:\s*"((?:[^"\\]|\\.)*)"', rest))
+    return out
+
+
+def _strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for v in node.values():
+            yield from _strings(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _strings(v)
+
+
+def transcript_report(path):
+    """The last assistant text or tool input in a worker transcript that holds RESULT lines."""
+    last = ''
+    for line in Path(path).read_text(errors='replace').splitlines():
+        try:
+            msg = json.loads(line).get('message') or {}
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(msg, dict) and msg.get('role') == 'assistant':
+            for text in _strings(msg.get('content')):
+                if RESULT.search(text) or re.search(r'(?m)^RESULT\s', text):
+                    last = text
+    return last
+
+
+def agent_folder(session=None, folder=None, root=ROOT):
+    return Path(folder) if folder else session_dir(session, root)
+
+
+def result(ident, lines=(), file=None, agents=(), session=None, folder=None, root=ROOT):
+    match_db, store = _db(root)
+    rid = run_id(ident)
+    row = match_db.run_get(store, rid)
+    if not row:
+        raise ValueError(f'{rid} does not exist; run `start` first')
+    text = '\n'.join(lines)
+    if file:
+        text += '\n' + Path(file).read_text()
+    for a in agents:
+        text += '\n' + transcript_report(agent_folder(session, folder, root) / f'agent-{a}.jsonl')
+    found = parse_results(text)
+    summary = row.get('summary') or {}
+    summary.setdefault('results', {}).update(found)
+    match_db.runs_upsert(store, rid, summary=summary)
+    return found
+
+
+def finish(ident, integrated, include_asm, root=ROOT, staged=None, prep_commits=None, scored_runs=None, window=None,
+           stop_reason=None, tokens_rwo=None, agents=(), session=None, folder=None, status='completed'):
+    match_db, store = _db(root)
+    rid = run_id(ident)
+    row = match_db.run_get(store, rid)
+    if not row:
+        raise ValueError(f'{rid} does not exist; run `start` first')
+    summary = row.get('summary') or {}
+    results = summary.get('results') or {}
+    if agents:
+        t = tokens(agent_folder(session, folder, root), agents)['total']
+        tokens_rwo = (t[1], t[2], t[3])
+        summary['worker_turns'] = t[0]
+    summary.update(integrated=integrated, include_asm=include_asm, prep_commits=prep_commits,
+                   staged=staged if staged is not None else sum(r['result'] == 'MATCH' for r in results.values()),
+                   scored_runs=scored_runs, window_end=window,
+                   tokens=dict(cache_read=tokens_rwo[0], cache_write=tokens_rwo[1], output=tokens_rwo[2])
+                   if tokens_rwo else None)
+    match_db.runs_upsert(store, rid, summary=summary, status=status, stop_reason=stop_reason,
+                         finished_at=match_db.now())
+    return match_db.run_get(store, rid)
+
+
+def _m(n):
+    return f'{n / 1e6:.2f}M'
+
+
+def table_row(row):
+    """A docs/matching-swarm.md Runs line: Date | Band | Workers | Targets | Scored runs | Matches | tokens | window | asm."""
+    st, sm = row.get('settings') or {}, row.get('summary') or {}
+    tok = sm.get('tokens')
+    tok_text = f"{_m(tok['cache_read'])} / {_m(tok['cache_write'])}, {_m(tok['output'])}" if tok else '—'
+    window = (f"{st.get('window_start')} → {sm.get('window_end')}%"
+              if st.get('window_start') is not None and sm.get('window_end') is not None else '—')
+    matches = f"{sm.get('integrated', '—')} integrated"
+    if sm.get('prep_commits'):
+        matches += f" (+{sm['prep_commits']} TU prep commit{'s' if sm['prep_commits'] != 1 else ''})"
+    date = (row.get('started_at') or '')[:10]
+    return (f"| {date} {st.get('run', '')} | {st.get('band', '')} | {st.get('workers')} × swarm-matcher | "
+            f"{st.get('targets')} | {sm.get('scored_runs') or '—'} | {matches} | {tok_text} | {window} | "
+            f"{sm.get('include_asm', '—')} |")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -208,7 +367,44 @@ def main(argv=None):
     p = sub.add_parser('tokens'); p.add_argument('ids', nargs='*')
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument('--session', help='orchestrator session id'); g.add_argument('--dir', help='subagents directory')
+    p = sub.add_parser('start'); p.add_argument('id'); p.add_argument('--band', required=True)
+    p.add_argument('--run-dir'); p.add_argument('--workers', type=int); p.add_argument('--model', default='sonnet')
+    p.add_argument('--window', type=int, help='5-hour window %% at start')
+    for name in ('result', 'finish'):
+        p = sub.add_parser(name); p.add_argument('id')
+        p.add_argument('--session'); p.add_argument('--dir', help='subagents directory')
+        p.add_argument('--agents', default='', help='comma-separated worker agent ids')
+        if name == 'result':
+            p.add_argument('lines', nargs='*'); p.add_argument('--file')
+        else:
+            p.add_argument('--integrated', type=int, required=True); p.add_argument('--include-asm', required=True)
+            p.add_argument('--staged', type=int); p.add_argument('--prep-commits', type=int)
+            p.add_argument('--scored-runs'); p.add_argument('--window', type=int, help='5-hour window %% at the end')
+            p.add_argument('--stop-reason'); p.add_argument('--tokens', nargs=3, type=int, metavar=('READ', 'WRITE', 'OUT'))
+    p = sub.add_parser('show'); p.add_argument('id'); p.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
+    agents = [x for x in getattr(a, 'agents', '').split(',') if x]
+    if a.cmd == 'start':
+        print(start(a.id, a.band, run_dir=a.run_dir, workers=a.workers, model=a.model, window=a.window))
+        return 0
+    if a.cmd == 'result':
+        found = result(a.id, a.lines, a.file, agents, a.session, a.dir)
+        print(f'{len(found)} result(s):', ', '.join(f"{t} {r['result']}" for t, r in found.items()))
+        return 0
+    if a.cmd == 'finish':
+        row = finish(a.id, a.integrated, a.include_asm, staged=a.staged, prep_commits=a.prep_commits,
+                     scored_runs=a.scored_runs, window=a.window, stop_reason=a.stop_reason, tokens_rwo=a.tokens,
+                     agents=agents, session=a.session, folder=a.dir)
+        print(table_row(row))
+        return 0
+    if a.cmd == 'show':
+        import match_db
+        row = match_db.run_get(ROOT / STORE, run_id(a.id))
+        if not row:
+            print(f'no run {run_id(a.id)}', file=sys.stderr)
+            return 1
+        print(json.dumps(row, indent=1, default=str) if a.json else table_row(row))
+        return 0
     if a.cmd == 'claim':
         for line in claim(a.run, a.tag, a.attempt_limit, a.reason):
             print(line, flush=True)
