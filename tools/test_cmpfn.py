@@ -80,6 +80,8 @@ class Normalization(unittest.TestCase):
             (('divu', '$zero, $v0, $a2'), ('divu', '$v0, $a2')),
             (('dli', '$a0, 32'), ('ori', '$a0, $zero, 0x20')),
             (('not', '$a2,$a2'), ('nor', '$a2,$a2,$zero')),
+            (('sq', '$fp, 0x80($sp)'), ('sq', '$s8, 0x80($sp)')),
+            (('paddub', '$fp, $a0, $zero'), ('paddub', '$s8, $a0, $zero')),
         ]
         for left, right in pairs:
             with self.subTest(left=left):
