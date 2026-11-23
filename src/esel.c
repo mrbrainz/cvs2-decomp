@@ -459,7 +459,50 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov06_01);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov07);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov08);
+static void esel_com_blink00_mov();
+M2C_UNK esel_com_blink00_ini(void *, s32, s32, s32);
+void esel_work_mov08(PLW *arg0);
+void esel_work_mov08(PLW *arg0) {
+    s8 idx;
+    s8 st;
+    s8 t;
+    s8 b;
+
+    t = M2C_FIELD(arg0, s8 *, 0x23);
+    idx = t / 16;
+    st = t % 16;
+    if (st == 3) {
+        arg0->unk_002 = 0;
+        if (player_work[0].vel_y != st) {
+            if (player_work[1].vel_y == st) {
+                goto set1;
+            }
+        } else {
+set1:
+            arg0->unk_002 = 1;
+        }
+    } else {
+        if (st == player_work[idx].vel_y) {
+            arg0->unk_002 = 1;
+        } else {
+            arg0->unk_002 = 0;
+        }
+        if (!(SelectWork.v_u8[0x1C] & (1 << idx))) {
+            arg0->unk_002 = 0;
+        }
+    }
+    b = arg0->unk_004;
+    if (b == 0) {
+        arg0->unk_004 = b + 1;
+        esel_com_blink00_ini(arg0, 0, 4, 0x20);
+    }
+    esel_com_blink00_mov(arg0);
+    if (SelectWork.v_u8[0x14 + idx] != 0) {
+        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) & ~0x400;
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) | 0x400;
+    }
+}
 
 extern void (*esel_work_mov09_jmp__1834[])();
 void esel_work_mov09(void *arg0);
@@ -591,8 +634,6 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14);
 typedef struct { f32 x, y, z, w; } EselFad;
 extern EselFad esel_fad_tbl[];
 
-static void esel_com_blink00_mov();
-M2C_UNK esel_com_blink00_ini(void *, s32, s32, s32);
 void esel_work_mov14_00(PLW *arg0, s32 arg1);
 void esel_work_mov14_00(PLW *arg0, s32 arg1) {
     s8 temp_a1;
