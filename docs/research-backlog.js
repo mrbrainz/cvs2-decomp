@@ -122,16 +122,17 @@
     "id": "D05",
     "order": 11,
     "phase": "T2",
-    "size": "M",
-    "status": "Ready",
+    "size": "S",
+    "status": "In progress",
     "depends": [],
     "row": "RE / Mechanics docs",
     "read": [
-     "docs/mechanics.md top (pcsx2 MCP how-to) + latest session section"
+     "docs/mechanics.md top (pcsx2 MCP how-to)",
+     "docs/mechanics.md Session 60 (pl_lever_set input path), line ~659 (+0x4F0 writer not found), Session 83 s83c/s83d (charge special traced)"
     ],
-    "title": "Natural input -> move dispatch trace",
-    "description": "Use pcsx2 MCP breakpoints on pl_lever_set -> player_move -> special check to trace a real input to a move start in a live match.",
-    "done_when": "Ordered call/field trace with addresses for one special and one normal."
+    "title": "Live pad -> PLW+0x4F0 source, plus one normal and one 236P to move start",
+    "description": "Rescoped 2026-11-23: harness traces (s60, s83c/s83d) already cover pl_lever_set and a charge special end to end; do not repeat them. In live PCSX2: (1) find what fills the pad word that PLW+0x4F0 points at (Csw 0x49D580 in the harness) from the real controller, and the chain from the pad library to it; (2) trace one normal and one motion special (Ryu 236P, cmd_236p_tbl 0x3F10E0) from pad word to move start, confirming the harness path holds without stubs.",
+    "done_when": "Writer address(es) of the +0x4F0 pad word with the call chain from the pad read; ordered call/field trace with addresses for one normal and Ryu 236P in a live match; recorded in docs/mechanics.md."
    }
   ],
   "completed_ids": [
