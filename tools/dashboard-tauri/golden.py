@@ -68,6 +68,17 @@ def build_fixture(root):
         'beta/beta_fn': dict(status='blocked', result='diff=12', history=hist(
             ('claimed', '2026-11-03T10:00:00+00:00', 'w3', None), ('blocked', '2026-11-03T10:30:00+00:00', 'w3', None))),
         'fl_lib/fl_one': dict(status='available', history=[]),
+        # R233: a swarm run (row swarm-r9) with a current, a queued (stale heartbeat) and a done target in lane w1, a
+        # blocked target in lane w2, and a live swarm owner without a run row (swarm-live-w3)
+        'alpha/sw_cur': dict(status='running', owner='swarm-r9-w1', heartbeat='2026-11-04T11:59:00+00:00', result='diff=7',
+                             history=hist(('claimed', '2026-11-04T11:00:00+00:00', 'swarm-r9-w1', None))),
+        'alpha/sw_queued': dict(status='claimed', owner='swarm-r9-w1', heartbeat='2026-11-04T11:00:00+00:00',
+                                history=hist(('claimed', '2026-11-04T11:00:00+00:00', 'swarm-r9-w1', None))),
+        'alpha/sw_done': dict(status='submitted', owner='swarm-r9-w1', result='MATCH', history=hist(
+            ('claimed', '2026-11-04T11:00:00+00:00', 'swarm-r9-w1', None), ('submitted', '2026-11-04T11:30:00+00:00', 'swarm-r9-w1', None))),
+        'beta/sw_blk': dict(status='blocked', result='diff=40', history=hist(('claimed', '2026-11-04T11:00:00+00:00', 'swarm-r9-w2', None))),
+        'beta/sw_live2': dict(status='claimed', owner='swarm-live-w3', heartbeat='2026-11-04T11:58:00+00:00',
+                              history=hist(('claimed', '2026-11-04T11:50:00+00:00', 'swarm-live-w3', None))),
     }
     (queue / 'queue.json').write_text(json.dumps(dict(version=1, tasks=tasks)))
     rid, rid2 = 'a' * 32, 'b' * 32
@@ -85,6 +96,14 @@ def build_fixture(root):
              run_id='c' * 32, owner='w3'),
         dict(time='2026-11-02T10:00:00+00:00', target='alpha/alpha_near', tier='twin-repair', outcome='model-fail', diff_after=5),
         dict(target='alpha/alpha_near', tier='x', outcome='odd'),
+        dict(time='2026-11-04T11:10:00+00:00', target='alpha/sw_cur', kind='summary', outcome='submitted', diff_after='diff=12',
+             run_id='d' * 32, owner='swarm-r9-w1'),
+        dict(time='2026-11-04T11:20:00+00:00', target='alpha/sw_cur', kind='summary', outcome='blocked', diff_after='diff=7',
+             run_id='e' * 32, owner='swarm-r9-w1'),
+        dict(time='2026-11-04T11:25:00+00:00', target='alpha/sw_done', kind='summary', outcome='blocked', diff_after='compile',
+             run_id='f' * 32, owner='swarm-r9-w1'),
+        dict(time='2026-11-04T11:26:00+00:00', target='alpha/sw_done', kind='tucmp', diff_after='diff=3', run_id='1' * 32, owner='swarm-r9-w1'),
+        dict(time='2026-11-04T11:28:00+00:00', target='alpha/sw_done', kind='tucmp', diff_after=0, run_id='2' * 32, owner='swarm-r9-w1'),
     ]
     (queue / 'attempts.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
     match_db.migrate(db=queue / 'matching.db', root=root, reconcile=False)
@@ -103,6 +122,10 @@ def build_fixture(root):
     match_db.runs_upsert(queue, 'permute-1', purpose='permuter-batch', status='completed',
                          summary=dict(results=['alpha_near none', 'beta_fn MATCH'], updated='2026-11-04T08:00:00+00:00', settings=dict(total=2, time=60)),
                          settings=dict(total=2, time=60))
+    match_db.runs_upsert(queue, 'swarm-r9', purpose='swarm', owner='orch', status='running', started_at='2026-11-04T10:55:00+00:00',
+                         settings=dict(run='r9', tag='r9', band='diff 1-20', model='sonnet', workers=2,
+                                       groups={'1': ['alpha/sw_cur', 'alpha/sw_queued', 'alpha/sw_done'], '2': ['beta/sw_blk']}),
+                         summary=dict(results={'beta/sw_blk': dict(result='blocked', diff=None, attempts=3, best=None, prep=[])}))
     # source, config, ELF
     (root / 'src').mkdir()
     (root / 'src/alpha.c').write_text('int alpha_done(void) { return 1; }\nINCLUDE_ASM("asm/nonmatchings/alpha", alpha_near);\n'

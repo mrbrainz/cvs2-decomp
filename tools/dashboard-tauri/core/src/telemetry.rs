@@ -190,11 +190,40 @@ fn hist(t: &Value) -> Vec<&Value> {
     t.get("history").and_then(Value::as_array).map(|a| a.iter().collect()).unwrap_or_default()
 }
 
+fn swarm_owner(owner: &str) -> Option<(String, String)> {
+    // match_runs.SWARM_OWNER: ^swarm-(.+)-w(\d+)$ (greedy tag)
+    let re = regex::Regex::new(r"^swarm-(.+)-w(\d+)$").unwrap();
+    re.captures(owner).map(|c| (c[1].to_string(), c[2].to_string()))
+}
+
+/// match_runs.swarm_current: owner -> current target (running first, then latest heartbeat, then queue order).
+pub fn swarm_current(tasks: &[Value]) -> BTreeMap<String, String> {
+    let mut best: BTreeMap<String, ((bool, String, i64), String)> = BTreeMap::new();
+    for (i, t) in tasks.iter().enumerate() {
+        let owner = str_of(t, "owner").unwrap_or("");
+        let status = str_of(t, "status").unwrap_or("");
+        if !matches!(status, "claimed" | "running") || swarm_owner(owner).is_none() {
+            continue;
+        }
+        let key = (status == "running", str_of(t, "heartbeat").unwrap_or("").to_string(), -(i as i64));
+        let replace = best.get(owner).map_or(true, |(k, _)| key > *k);
+        if replace {
+            best.insert(owner.to_string(), (key, t["target"].as_str().unwrap_or("").to_string()));
+        }
+    }
+    best.into_iter().map(|(o, (_, t))| (o, t)).collect()
+}
+
 pub fn workers(tasks: &[Value], now: DateTime<Utc>) -> Vec<Value> {
     let mut out = vec![];
+    let current = swarm_current(tasks);
     for t in tasks {
         let status = str_of(t, "status").unwrap_or("");
         if !ACTIVE.contains(&status) {
+            continue;
+        }
+        let owner = str_of(t, "owner").unwrap_or("");
+        if swarm_owner(owner).is_some() && matches!(status, "claimed" | "running") && current.get(owner).map(String::as_str) != t["target"].as_str() {
             continue;
         }
         let h = hist(t);
@@ -520,8 +549,145 @@ fn read_run(dir: &std::path::Path, name: &str, now: DateTime<Utc>) -> Value {
     run
 }
 
+fn swarm_score(v: Option<&Value>) -> Option<i64> {
+    // match_runs._score
+    match v? {
+        Value::String(s) if s == "MATCH" => Some(0),
+        Value::Number(n) if n.is_i64() => n.as_i64(),
+        Value::String(s) => s.strip_prefix("diff=").filter(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit())).and_then(|d| d.parse().ok()),
+        _ => None,
+    }
+}
+
+fn done_result(task: Option<&Value>, recorded: Option<&Value>) -> (Value, Value) {
+    if let Some(r) = recorded.filter(|r| truthy(r)) {
+        return (r.get("result").cloned().unwrap_or(Value::Null), r.get("diff").cloned().unwrap_or(Value::Null));
+    }
+    let Some(task) = task else { return (Value::Null, Value::Null) };
+    let value = swarm_score(task.get("result"));
+    if str_of(task, "status") == Some("blocked") && value.is_none() {
+        return (json!("blocked"), Value::Null);
+    }
+    match value {
+        Some(0) => (json!("MATCH"), json!(0)),
+        Some(v) => (json!("diff"), json!(v)),
+        None => (Value::Null, Value::Null),
+    }
+}
+
+/// match_runs.swarm_runs (R233): swarm runs as worker lanes.
+pub fn swarm_runs(store: &crate::db::Store, tasks: &[Value], rows: &[&Value], now: DateTime<Utc>, limit: i64) -> Vec<Value> {
+    let by_target: BTreeMap<&str, &Value> = tasks.iter().filter_map(|t| t["target"].as_str().map(|k| (k, t))).collect();
+    let current = swarm_current(tasks);
+    let mut owned: BTreeMap<String, BTreeMap<String, Vec<String>>> = BTreeMap::new();
+    for t in tasks {
+        if let Some((tag, w)) = swarm_owner(str_of(t, "owner").unwrap_or("")) {
+            if matches!(str_of(t, "status"), Some("claimed") | Some("running")) {
+                owned.entry(tag).or_default().entry(w).or_default().push(t["target"].as_str().unwrap_or("").to_string());
+            }
+        }
+    }
+    let mut records: BTreeMap<(String, String), Vec<&Value>> = BTreeMap::new();
+    for r in rows {
+        let owner = str_of(r, "owner").unwrap_or("");
+        if let Some(target) = str_of(r, "target").filter(|t| !t.is_empty()) {
+            if swarm_owner(owner).is_some() && matches!(str_of(r, "kind"), Some("tucmp") | Some("summary")) {
+                records.entry((owner.to_string(), target.to_string())).or_default().push(r);
+            }
+        }
+    }
+    let mut runs: Vec<Value> = crate::db::runs_list(store, Some("swarm"), limit).unwrap_or_default().into_iter().map(|mut row| {
+        let rid = row["run_id"].as_str().unwrap_or("").to_string();
+        let tag = row["settings"].get("tag").filter(|v| truthy(v)).and_then(Value::as_str).map(str::to_string)
+            .unwrap_or_else(|| rid.strip_prefix("swarm-").unwrap_or(&rid).to_string());
+        row["tag"] = json!(tag);
+        row
+    }).collect();
+    let known: BTreeSet<String> = runs.iter().filter_map(|r| r["tag"].as_str().map(str::to_string)).collect();
+    for tag in owned.keys().filter(|t| !known.contains(*t)) {
+        runs.insert(0, json!({"run_id": format!("swarm-{tag}"), "tag": tag, "status": null, "settings": {}, "summary": null,
+                              "started_at": null, "finished_at": null, "stop_reason": null}));
+    }
+    let empty = json!({});
+    let mut out = vec![];
+    for row in &runs {
+        let tag = row["tag"].as_str().unwrap_or("");
+        let settings = if truthy(&row["settings"]) { &row["settings"] } else { &empty };
+        let summary = if truthy(&row["summary"]) { &row["summary"] } else { &empty };
+        let results = summary.get("results").filter(|v| truthy(v)).unwrap_or(&empty);
+        let mut lanes_in: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        if let Some(g) = settings.get("groups").and_then(Value::as_object) {
+            for (w, ts) in g {
+                lanes_in.insert(w.clone(), ts.as_array().into_iter().flatten().filter_map(|t| t.as_str().map(str::to_string)).collect());
+            }
+        }
+        if let Some(o) = owned.get(tag) {
+            for (w, ts) in o {
+                let lane = lanes_in.entry(w.clone()).or_default();
+                for t in ts {
+                    if !lane.contains(t) {
+                        lane.push(t.clone());
+                    }
+                }
+            }
+        }
+        let mut order: Vec<&String> = lanes_in.keys().collect();
+        order.sort_by(|a, b| (a.len(), a.as_str()).cmp(&(b.len(), b.as_str())));
+        let (mut lanes, mut live) = (vec![], false);
+        for w in order {
+            let owner = format!("swarm-{tag}-w{w}");
+            let (mut cur, mut beat_age, mut items): (Option<String>, Option<i64>, Vec<Value>) = (None, None, vec![]);
+            for target in &lanes_in[w] {
+                let task = by_target.get(target.as_str()).copied();
+                let mine = task.map_or(false, |t| str_of(t, "owner") == Some(owner.as_str()) && matches!(str_of(t, "status"), Some("claimed") | Some("running")));
+                let state = if mine { if current.get(&owner) == Some(target) { "current" } else { "queued" } } else { "done" };
+                if state == "current" {
+                    cur = Some(target.clone());
+                    beat_age = parse_time(task.and_then(|t| t.get("heartbeat"))).map(|b| ((now - b).num_microseconds().unwrap_or(0) as f64 / 1e6).round() as i64);
+                }
+                let recs = records.get(&(owner.clone(), target.clone())).cloned().unwrap_or_default();
+                let pick = |k: &str| -> Vec<i64> { recs.iter().filter(|r| str_of(r, "kind") == Some(k)).filter_map(|r| swarm_score(r.get("diff_after"))).collect() };
+                let (tucmp, run) = (pick("tucmp"), pick("summary"));
+                let (scores, source) = if !tucmp.is_empty() { (tucmp, json!("tucmp")) } else if !run.is_empty() { (run, json!("run")) } else { (vec![], Value::Null) };
+                let recorded = results.get(target.as_str());
+                let (result, diff) = if state == "done" { done_result(task, recorded) } else { (Value::Null, Value::Null) };
+                let attempts = recorded.filter(|r| truthy(r)).and_then(|r| r.get("attempts")).filter(|a| !a.is_null()).cloned()
+                    .unwrap_or_else(|| json!(recs.iter().filter(|r| str_of(r, "kind") == Some("summary")).count()));
+                items.push(json!({"target": target, "state": state, "status": task.and_then(|t| t.get("status")).cloned().unwrap_or(Value::Null),
+                                  "result": result, "diff": diff, "attempts": attempts,
+                                  "scores": &scores[scores.len().saturating_sub(40)..], "scores_source": source}));
+            }
+            let cur_state = cur.as_ref().map(|_| match beat_age {
+                None => "unknown",
+                Some(a) if a as f64 > STALE => "stale",
+                Some(_) => "active",
+            });
+            live = live || cur_state == Some("active");
+            lanes.push(json!({"worker": format!("w{w}"), "owner": owner, "current": cur, "current_state": cur_state,
+                              "heartbeat_age_s": beat_age, "targets": items}));
+        }
+        let every: Vec<&Value> = lanes.iter().flat_map(|l| l["targets"].as_array().unwrap().iter()).collect();
+        let status = row.get("status").cloned().unwrap_or(Value::Null);
+        let state = if live { "active" } else if matches!(status.as_str(), Some("completed") | Some("failed") | Some("interrupted")) { "stopped" } else { "unknown" };
+        let integrated = summary.get("integrated").filter(|v| !v.is_null()).cloned().unwrap_or_else(|| {
+            json!(every.iter().filter(|i| by_target.get(i["target"].as_str().unwrap_or("")).and_then(|t| str_of(t, "status")) == Some("integrated")).count())
+        });
+        let staged = summary.get("staged").filter(|v| !v.is_null()).cloned()
+            .unwrap_or_else(|| json!(every.iter().filter(|i| i["result"] == "MATCH").count()));
+        let get = |v: &Value, k: &str| v.get(k).cloned().unwrap_or(Value::Null);
+        out.push(json!({"run": row["run_id"], "kind": "swarm", "tag": tag, "state": state, "status": status,
+                        "band": get(settings, "band"), "model": get(settings, "model"), "first": get(row, "started_at"),
+                        "last": get(row, "finished_at"), "stop": get(row, "stop_reason"), "total": every.len(),
+                        "done": every.iter().filter(|i| i["state"] == "done").count(), "staged": staged, "integrated": integrated,
+                        "prep_commits": get(summary, "prep_commits"), "include_asm": get(summary, "include_asm"),
+                        "tokens": get(summary, "tokens"), "lanes": lanes}));
+    }
+    out
+}
+
 pub fn activity(store: &crate::db::Store, root: &std::path::Path, tasks: &[Value], rows: &[&Value], now: DateTime<Utc>) -> Value {
     let w = workers(tasks, now);
     json!({"state": if w.is_empty() { "idle" } else { "active" }, "workers": w, "supervisor_runs": supervisor_runs(root, 20, now),
-           "daemon_runs": daemon_runs(rows), "permuter_runs": permuter_runs(store, 10), "parked": parked(rows), "stale_after_s": STALE})
+           "daemon_runs": daemon_runs(rows), "permuter_runs": permuter_runs(store, 10),
+           "swarm_runs": swarm_runs(store, tasks, rows, now, 10), "parked": parked(rows), "stale_after_s": STALE})
 }

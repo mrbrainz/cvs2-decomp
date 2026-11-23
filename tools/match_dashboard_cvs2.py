@@ -65,6 +65,9 @@ def text(value):
     return value if isinstance(value, str) else None
 
 
+OWNER_STATES = ('claimed', 'running', 'integrating')  # R233/R168: an old queue owner is not shown on other rows
+
+
 def clean_task(target, task):
     if not isinstance(task, dict) or not isinstance(target, str):
         raise TypeError('task is not an object')
@@ -1260,7 +1263,8 @@ class Cvs2Adapter:
             gate = ('integrated' if r['status'] == 'integrated' else 'rejected' if r['integration_failed_json'] or ladder_rejected
                     else 'ready' if best == 0 else 'waiting')
             live = rec.get('current') if rec and isinstance(rec.get('current'), str) else None
-            rows.append(dict(target=r['target'], status=r['status'], owner=r['owner'], best=best, cells=cells, notes=notes, current=live,
+            rows.append(dict(target=r['target'], status=r['status'],
+                             owner=r['owner'] if r['status'] in OWNER_STATES else None, best=best, cells=cells, notes=notes, current=live,
                              gate=gate, parked=r['parked_reason'], commit=(r['commit_sha'] or '')[:7] or None,
                              heartbeat_age=age(datetime.fromtimestamp(r['heartbeat_at'], timezone.utc).isoformat()) if r['heartbeat_at'] else None,
                              active=r['status'] in ('claimed', 'running') or live is not None))
