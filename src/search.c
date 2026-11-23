@@ -232,7 +232,64 @@ void search_move_10(void) {
     Input_UserComment(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move_20);
+M2C_UNK nwSetEff_FreeDialog(M2C_UNK, u8 *);
+M2C_UNK tk_erase_dialog(u8);
+extern u8 anser_string[];
+extern u8 dialog_no;
+void search_move_20(void);
+void search_move_20(void) {
+    switch (routine_2) {
+    case 0:
+        if (Task_bar_ck(routine_2) != 0) {
+            break;
+        }
+        if (tk_sw_OK_ck() != 0) {
+            if (id_ok != 0) {
+                routine_2 += 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                timer_0 = 0x14;
+                tk_disp_dialog(dialog_no = 0x35);
+                signal = 1;
+                Hall_search_request();
+                return;
+            }
+        } else {
+            if (tk_sw_CANCEL_ck() != 0) {
+                routine_1 = 3;
+                Sound_Heart_SYSTEM(0, 0x93);
+                return;
+            }
+            routine_1 = Check_InputLever_0032DF60(0);
+            return;
+        }
+        break;
+    case 1:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            signal = 0;
+            return;
+        }
+        break;
+    case 2:
+        if (rival_answer_wait(0) != 0) {
+            routine_2 = 3;
+            timer_0 = 0x10;
+            tk_erase_dialog(dialog_no);
+            return;
+        }
+        break;
+    case 3:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            nwSetEff_FreeDialog(0x14, anser_string);
+        }
+        break;
+    case 4:
+        return;
+    }
+}
 
 extern s16 dcon_tk_w[];
 extern u8 Hear_Come_Enable;
@@ -348,8 +405,6 @@ void message_move_10(void) {
 }
 
 extern u8 anser_string[];
-M2C_UNK nwSetEff_FreeDialog(M2C_UNK, u8 *);
-M2C_UNK tk_erase_dialog(u8);
 extern u8 dialog_no;
 void message_move_20(void);
 void message_move_20(void) {
