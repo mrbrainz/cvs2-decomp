@@ -194,4 +194,32 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_pgcancel_set);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_pgcancel2_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_gcancel_move);
+f32 motion_float_liner(s32, s32, s32);
+extern s8 set07_cnt_tbl5[8];
+extern s32 set07_mot_tbl5[];
+static void ef_gcancel_move(void *arg0);
+static void ef_gcancel_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *a1c = arg0;
+    struct { s8 p[0x1e]; s16 v; } *a1e = arg0;
+    f32 temp_f0;
+    s8 idx;
+    s32 *m;
+    s8 *c;
+
+    if (a1c->v >= a1e->v) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        Push_work();
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    idx = M2C_FIELD(arg0, s8 *, 0x22);
+    m = &set07_mot_tbl5[idx];
+    c = &set07_cnt_tbl5[idx];
+    M2C_FIELD(arg0, f32 *, 0x48) = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
+    M2C_FIELD(arg0, f32 *, 0x4C) = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
+    temp_f0 = motion_float_liner(m[1], a1c->v, c[1]) / 16.0f;
+    M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0;
+    M2C_FIELD(arg0, f32 *, 0x68) = temp_f0;
+    M2C_FIELD(arg0, f32 *, 0x64) = temp_f0;
+    a1c->v = (s16) (a1c->v + 1);
+}
