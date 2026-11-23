@@ -121,7 +121,7 @@ def reconcile_large_relocations(target_lines, objdump_lines, target, candidate):
         if op != 'addiu' or not lo or obj[i][2] != ('LO16', lo.group(3)):
             continue
         addend = int(lo.group(4), 0)
-        if addend <= 0xffff:
+        if addend < 0x8000:  # R219: low half prints the same in both; 0x8000-0xffff is signed in the object
             continue
         for j in range(i - 1, -1, -1):
             hi = re.fullmatch(r'\s*\$?(\w+)\s*,\s*%hi\((\w+)\s*\+\s*(0x[\da-fA-F]+|\d+)\)\s*', asm[j][1])

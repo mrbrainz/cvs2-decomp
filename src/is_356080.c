@@ -333,4 +333,27 @@ INCLUDE_ASM("asm/nonmatchings/is_356080", ask_sjis2jis);
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", ask_jis2sjis);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", init_univmem);
+extern s32 first_init__4;
+extern void **free_univ;
+extern u8 mem[];
+extern s32 mem_count;
+
+void init_univmem(void) {
+    u8 *new_var;
+    u8 *var_a1;
+
+    if ((first_init__4 != 0) || (mem_count != 0x7D0)) {
+        free_univ = (void **) mem;
+        var_a1 = mem;
+        if ((u32) mem < (u32) (mem + 0xBB68)) {
+            new_var = mem + 0xBB68;
+            do {
+                *((u32 *) var_a1) = (u32) (var_a1 + 0x18);
+                var_a1 = var_a1 + 0x18;
+            } while ((u32) var_a1 < (u32) new_var);
+        }
+        *((u32 *) var_a1) = 0;
+        first_init__4 = 0;
+        mem_count = 0x7D0;
+    }
+}
