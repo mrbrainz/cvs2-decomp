@@ -508,7 +508,87 @@ void cs_menu_000(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_001);
+typedef struct { f32 x, y, z; } V3f;
+extern V3f cs_menu_001_pos[];
+extern V3f cs_menu_001_pos2[];
+static void lozenge_reset();
+static void lozenge_sub();
+void cs_menu_001(PLW *wk);
+void cs_menu_001(PLW *wk) {
+    s8 step;
+    f32 d, a;
+
+    step = wk->unk_004;
+    switch (step) {
+    case 0:
+        wk->unk_004++;
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        M2C_FIELD(wk, s32 *, 0x28) |= 0x410;
+        lozenge_reset(wk);
+        /* fallthrough */
+    case 1:
+        if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+            switch (Sys->unk_03B[0xB]) {
+            case 0:
+            case 1:
+            case 2:
+                wk->unk_004++;
+                *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos2[0];
+                M2C_FIELD(wk, f32 *, 0x48) = 1.0f;
+                M2C_FIELD(wk, f32 *, 0x4C) = 0.0f;
+                M2C_FIELD(wk, s16 *, 0x1C) = 30;
+                M2C_FIELD(wk, f32 *, 0x74) = 1.0f / M2C_FIELD(wk, s16 *, 0x1C);
+                break;
+            case 4:
+            case 5:
+            case 6:
+                wk->unk_004 = 5;
+                M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
+                lozenge_reset(wk);
+                *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[Sys->unk_03B[0xB]];
+                break;
+            }
+        } else {
+            *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[Sys->unk_03B[0xB]];
+            M2C_FIELD(wk, s8 *, 0x21) = Sys->unk_03B[0xB];
+            lozenge_sub(wk);
+        }
+        break;
+    case 2:
+        M2C_FIELD(wk, s16 *, 0x1C)--;
+        if (M2C_FIELD(wk, s16 *, 0x1C) < 0) {
+            wk->unk_004++;
+            M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
+        } else {
+            a = M2C_FIELD(wk, f32 *, 0x4C); d = M2C_FIELD(wk, f32 *, 0x74); M2C_FIELD(wk, f32 *, 0x4C) = a + d;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+            wk->unk_004 = step + 1;
+            M2C_FIELD(wk, s16 *, 0x1C) = 30;
+        } else {
+            lozenge_sub(wk);
+        }
+        break;
+    case 4:
+        M2C_FIELD(wk, s16 *, 0x1C)--;
+        if (M2C_FIELD(wk, s16 *, 0x1C) < 0) {
+            wk->unk_004 = 1;
+            M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
+            lozenge_reset(wk);
+            *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[Sys->unk_03B[0xB]];
+        } else {
+            a = M2C_FIELD(wk, f32 *, 0x4C); M2C_FIELD(wk, f32 *, 0x4C) = a - M2C_FIELD(wk, f32 *, 0x74);
+        }
+        break;
+    case 5:
+        if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+            wk->unk_004 = 1;
+        }
+        break;
+    }
+}
 
 static void lozenge_reset();
 static void lozenge_reset(void *arg0) {
