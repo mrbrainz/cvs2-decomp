@@ -149,6 +149,25 @@ class Candidates(unittest.TestCase):
         self.assertTrue(mat.is_file())
         self.assertEqual(mat.read_text(), 'void f3(void){}')
 
+    def test_r230_stage_strips_identical_tu_typedef(self):
+        """sort E32: a sibling landed the typedef first; stage scores and stores the draft without the copy."""
+        self.src('tu', 'typedef s32 E32[4];\n' + self.asm('tu', 'f'))
+        with match_db.tasks_state(self.store) as data:
+            data['tasks']['tu/f'] = {'status': 'available', 'history': []}
+        draft = self.root / 'f.c'
+        draft.write_text('typedef s32 E32[4];\nvoid f(void) { E32 e; e[0] = 1; }\n')
+        seen = []
+
+        def fake_run(cmd, **kw):
+            seen.append(Path(cmd[-1]).read_text())
+            return mock.Mock(stdout='tu/f: MATCH\n', stderr='', returncode=0)
+        with mock.patch.object(qi.subprocess, 'run', side_effect=fake_run):
+            v = qi.verify_target('tu/f', draft, root=self.root)
+        self.assertEqual(v['result'], 'MATCH')
+        self.assertEqual(seen, ['void f(void) { E32 e; e[0] = 1; }\n'])
+        self.assertEqual(Path(v['draft']).read_text(), seen[0])
+        self.assertIn('typedef', draft.read_text())  # the worker's file is untouched
+
     def test_stage_parallel_and_record_match(self):
         self.src('tu', self.asm('tu', 'match_fn') + self.asm('tu', 'diff_fn') + self.asm('tu', 'bad_fn'))
         d_match = self.root / 'm.c'

@@ -8,7 +8,8 @@ A byte match can be reached with code we should not accept. Rules only, no model
   other-fn    a function definition other than the target (the draft may only replace one function)
   no-fn       the target function is not defined
   data        a top-level object definition (would add data the ELF does not have)
-  duplicate   a typedef/struct/union/enum the TU or headers already define (redeclaration; the 2026-11-20 V3f case)
+  duplicate   a typedef/struct/union/enum the TU or headers already define (redeclaration; the 2026-11-20 V3f case);
+              a typedef/extern/prototype/struct the TU has with identical text is stripped instead (R230 sort E32)
 
 Usage: draft_gate.py TU/FN DRAFT.c [--json]     exit 0 = pass, 1 = rejected (reasons printed)
 """
@@ -31,8 +32,8 @@ def strip_comments(text):
     return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', blank, text, flags=re.S)
 
 
-def top_level(text):
-    """Split code into depth-0 items: ('block', head) for `head { ... }` and ('stmt', text) for `...;`."""
+def top_level_spans(text):
+    """Depth-0 items as (kind, head_or_text, start, end); text[start:end] is the whole item incl. its ';' or '}'."""
     items, depth, start, head = [], 0, 0, ''
     i = 0
     while i < len(text):
@@ -49,17 +50,58 @@ def top_level(text):
                 rest = text[j:]
                 m = re.match(r'\s*([^;{}]*);', rest)
                 if re.search(r'\b(struct|union|enum)\b', head) and m:
-                    items.append(('block', head + '{}' + m.group(1)))
+                    items.append(('block', head + '{}' + m.group(1), start, j + m.end()))
                     i = j + m.end()
                     start = i
                     continue
-                items.append(('block', head))
+                items.append(('block', head, start, i + 1))
                 start = i + 1
         elif ch == ';' and depth == 0:
-            items.append(('stmt', text[start:i]))
+            items.append(('stmt', text[start:i], start, i + 1))
             start = i + 1
         i += 1
     return items
+
+
+def top_level(text):
+    """Split code into depth-0 items: ('block', head) for `head { ... }` and ('stmt', text) for `...;`."""
+    return [(kind, item) for kind, item, _, _ in top_level_spans(text)]
+
+
+def _norm(text):
+    return re.sub(r'\s*([*(),;{}\[\]=])\s*', r'\1', ' '.join(text.split()))
+
+
+def _decl_code(text):
+    """Comments, strings and preprocessor lines blanked; offsets unchanged."""
+    return re.sub(r'^[ \t]*#.*$', lambda m: ' ' * len(m.group(0)), strip_comments(text), flags=re.M)
+
+
+def _is_decl(kind, item):
+    """typedef, extern, prototype or struct/union/enum definition: items a sibling may already have landed."""
+    flat = ' '.join(item.split())
+    if kind == 'block':
+        return bool(re.match(r'(?:typedef\s+)?(?:struct|union|enum)\b', flat))
+    return (flat.startswith(('typedef', 'extern'))
+            or ('(' in flat and '=' not in flat and not re.search(r'\(\s*\*', flat)))
+
+
+def strip_tu_duplicates(draft, tu_source):
+    """R230 (sort E32): drop draft typedefs/externs/prototypes/struct definitions the TU has with identical text
+    (a staged sibling landed them first). Returns (draft, stripped); different text stays for the duplicate rule."""
+    tu_code = _decl_code(tu_source)
+    have = {_norm(tu_code[a:b]) for kind, item, a, b in top_level_spans(tu_code) if _is_decl(kind, item)}
+    code = _decl_code(draft)
+    out, stripped, last = [], [], 0
+    for kind, item, a, b in top_level_spans(code):
+        if _is_decl(kind, item) and _norm(code[a:b]) in have:
+            out.append(draft[last:a])
+            stripped.append(' '.join(code[a:b].split()))
+            last = b
+            if draft[last:last + 1] == '\n':
+                last += 1
+    out.append(draft[last:])
+    return ''.join(out), stripped
 
 
 def directives(text):
@@ -113,6 +155,8 @@ def check(target, draft, tu_source=None, root=ROOT):
     """Reasons the draft is rejected (empty list = pass). tu_source enables the duplicate rule."""
     tu, fn = target.split('/')
     reasons = []
+    if tu_source is not None:
+        draft, _ = strip_tu_duplicates(draft, tu_source)  # identical copies are dropped, not rejected
     code = strip_comments(draft)
     if re.search(r'\b(?:__asm__|__asm|asm)\b\s*(?:volatile\s*)?\(|\b__asm\b', code):
         reasons.append('asm: inline assembly')
