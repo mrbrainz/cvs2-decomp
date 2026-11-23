@@ -48,5 +48,13 @@ Class C showed five PLW.txt fields typed `s32` that code reads and writes as `f3
 - Then the same-type swaps were rerun across all TUs except cs_151DB0, with the objdump check per TU. 18 TUs kept, M2C_FIELD 10,992 → 10,826 (−166), full ninja byte-identical, game INCLUDE_ASM 972 → 972.
 - ge now passes in full. Its pass-1 failure came from mixing named members with raw `f32` M2C_FIELD stores at 0x54/0x58 in ge_model_020: once all of them are named, MWCC keeps the original constant-load order. Rewriting a function partly can break where rewriting it fully does not.
 - dm06, pls1e and pls22 still change codegen and stay as M2C_FIELD.
-- Not changed: 0x30-0x50 and 0x60-0x78 are already `f32` in PLW.txt. Their remaining `s32` M2C_FIELD uses (~80) are raw-bit stores. They would need `_bits` overlays the same way.
+- 0x30-0x50 and 0x60-0x78 (already `f32`) were handled in pass 3.
+
+## Pass 3: `_bits` overlays on existing f32 fields (commit 760e0ea1)
+
+- PLW.txt: unk_030/034/038/048/04C/050, alpha and unk_070/074/078 each get an `s32 <name>_bits` overlay for their raw float-bit stores. The header change alone builds byte-identical.
+- The rewriter now also targets overlay members when exactly one member at that offset has the access type. That covers the new `_bits` views and existing unions such as pos_x/pos_y/pos_x_frac.
+- 39 TUs kept, M2C_FIELD 10,826 → 10,719 (−107), full ninja byte-identical, game INCLUDE_ASM 972 → 972. dm06, pls1e and pls22 still change codegen; cs_151DB0 skipped.
+
+Running total for D10: 11,754 → 10,719 (−1,035).
 
