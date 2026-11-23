@@ -11,7 +11,92 @@ s32 Push_work();
 void dm06_id02_move();
 void dm06_id01_move();
 
-INCLUDE_ASM("asm/nonmatchings/dm06", Dm06_set);
+extern void (*dm06_id_jmp__167[])();
+static void dm06_mv();
+extern void (*dm06_id00_jmp__180[2])();
+extern void (*dm06_id01_jmp__201[2])();
+extern void (*dm06_id02_jmp__216[2])();
+extern void (*dm06_id03_jmp__231[2])();
+extern void (*dm06_id04_jmp__244[2])();
+extern void (*dm06_id05_jmp__272[2])();
+extern void (*dm06_id09_jmp__348[2])();
+extern void (*dm06_id0a_jmp__375[2])();
+extern void (*dm06_id0b_jmp__401[2])();
+extern void (*dm06_id0c_jmp__427[2])();
+extern void (*dm06_id0d_jmp__486[2])();
+extern void (*dm06_id0e_jmp__536[2])();
+extern void (*dm06_id0f_jmp__553[2])();
+extern void (*dm06_id10_jmp__570[2])();
+extern void (*dm06_id11_jmp__598[2])();
+extern u8 model_work[];
+M2C_UNK rank_set_sub(s32, M2C_UNK);
+extern u8 dm06_00_tbl[];
+extern u8 dm06_time_tbl[];
+void Dm06_set(PLW *wk);
+void Dm06_set(PLW *wk) {
+    s16 temp_a0;
+    s32 temp_v1;
+    s32 var_a0;
+    s32 var_a1;
+    s32 var_s0_2;
+    u32 var_s0;
+    u8 *var_s1;
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+
+    var_s1 = (void *)dm06_00_tbl;
+    var_s0 = 0;
+    goto cond;
+    {
+body:
+        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm06_mv;
+        M2C_FIELD(temp_v0, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0, u8 *, 7) = (u8) M2C_FIELD(var_s1, u8 *, 0);
+        var_s0 += 1;
+        M2C_FIELD(temp_v0, u16 *, 0x88) = M2C_FIELD(var_s1, u16 *, 0);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) M2C_FIELD(var_s1, s8 *, 2);
+        M2C_FIELD(temp_v0, u8 *, 0x21) = (u8) M2C_FIELD(var_s1, u8 *, 3);
+        temp_a0 = M2C_FIELD(var_s1, s16 *, 6);
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = temp_a0;
+        M2C_FIELD(temp_v0, s16 *, 0xA6) = temp_a0;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) M2C_FIELD(var_s1, s8 *, 5);
+        M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0xF);
+        temp_v1 = *(s32 *)((u8 *)dm06_time_tbl + (M2C_FIELD(var_s1, s8 *, 4) * 4));
+        var_s1 += 8;
+        M2C_FIELD(temp_v0, s32 *, 0xA0) = temp_v1;
+    }
+cond:
+    if (var_s0 < 0x37U) goto body;
+    var_s0_2 = 0;
+    do {
+        temp_v0_2 = (void *) (Pull_work(0, 5, 1));
+        M2C_FIELD(temp_v0_2, void (**)(), 0x10) = dm06_mv;
+        M2C_FIELD(temp_v0_2, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0_2, s8 *, 0x23) = 4;
+        var_a1 = var_s0_2 >> 3;
+        if (var_s0_2 < 0) {
+            var_a1 = (s32) (var_s0_2 + 7) >> 3;
+        }
+        M2C_FIELD(temp_v0_2, s8 *, 0x20) = (s8) var_a1;
+        M2C_FIELD(temp_v0_2, u8 *, 0x21) = (u8) (var_s0_2 % 8);
+        M2C_FIELD(temp_v0_2, s16 *, 0x1C) = (s16) ((var_a1 != 0) ? 0x28 : 0x2A);
+        var_s0_2 += 1;
+        M2C_FIELD(temp_v0_2, s16 *, 0x1C) += (M2C_FIELD(temp_v0_2, u8 *, 0x21) * 3);
+        M2C_FIELD(temp_v0_2, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0_2, s32 *, 0x28) | 0x11);
+    } while (var_s0_2 < 0x10);
+    temp_v0_3 = (void *) (Pull_work(0, 5, 1));
+    M2C_FIELD(temp_v0_3, void (**)(), 0x10) = dm06_mv;
+    M2C_FIELD(temp_v0_3, s8 *, 2) = 0;
+    M2C_FIELD(temp_v0_3, s8 *, 0x23) = 2;
+    M2C_FIELD(temp_v0_3, s16 *, 0x1C) = 0x58;
+    var_a0 = M2C_FIELD(&player_work[Sys->unk_03B[0xD6]], s32 *, 0x530);
+    temp_v1 = var_a0 < 0;
+    rank_set_sub(temp_v1 ? -var_a0 : var_a0, 7);
+}
 
 static void get_tbl_num_00168B70(void *arg0, s16 *arg1);
 static void get_tbl_num_00168B70(void *arg0, s16 *arg1) {
@@ -181,8 +266,6 @@ static void dm06_scl_set(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x50) = (f32) (temp_f2_3 + (temp_f1 * (M2C_FIELD(temp_v1, f32 *, 8) - temp_f2_3)));
 }
 
-extern void (*dm06_id_jmp__167[])();
-static void dm06_mv();
 static void dm06_mv(PLW *wk) {
     s16 temp_v0;
     s8 temp_v1;
@@ -200,7 +283,6 @@ static void dm06_mv(PLW *wk) {
     dm06_id_jmp__167[temp_v1]();
 }
 
-extern void (*dm06_id00_jmp__180[2])();
 void dm06_id00();
 void dm06_id00(PLW *wk) {
     dm06_id00_jmp__180[wk->unk_004]();
@@ -235,7 +317,6 @@ void dm06_id00_move(PLW *wk) {
     }
 }
 
-extern void (*dm06_id01_jmp__201[2])();
 void dm06_id01();
 void dm06_id01(PLW *wk) {
     dm06_id01_jmp__201[wk->unk_004]();
@@ -255,7 +336,6 @@ void dm06_id01_move(PLW *wk) {
 
 }
 
-extern void (*dm06_id02_jmp__216[2])();
 void dm06_id02();
 void dm06_id02(PLW *wk) {
     dm06_id02_jmp__216[wk->unk_004]();
@@ -276,7 +356,6 @@ void dm06_id02_move(PLW *wk) {
     Push_work();
 }
 
-extern void (*dm06_id03_jmp__231[2])();
 void dm06_id03();
 void dm06_id03(PLW *wk) {
     dm06_id03_jmp__231[wk->unk_004]();
@@ -290,7 +369,6 @@ void dm06_id03_move(PLW *wk) {
 
 }
 
-extern void (*dm06_id04_jmp__244[2])();
 void dm06_id04();
 void dm06_id04(PLW *wk) {
     dm06_id04_jmp__244[wk->unk_004]();
@@ -316,7 +394,6 @@ void dm06_id04_move(void *arg0, s16 arg1) {
     }
 }
 
-extern void (*dm06_id05_jmp__272[2])();
 void dm06_id05();
 void dm06_id05(PLW *wk) {
     dm06_id05_jmp__272[wk->unk_004]();
@@ -326,7 +403,6 @@ INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05_move);
 
-extern void (*dm06_id09_jmp__348[2])();
 void dm06_id09();
 void dm06_id09(PLW *wk) {
     dm06_id09_jmp__348[wk->unk_004]();
@@ -373,7 +449,6 @@ void dm06_id09_move(PLW *wk) {
     }
 }
 
-extern void (*dm06_id0a_jmp__375[2])();
 void dm06_id0a();
 void dm06_id0a(PLW *wk) {
     dm06_id0a_jmp__375[wk->unk_004]();
@@ -418,7 +493,6 @@ void dm06_id0a_move(PLW *wk) {
     }
 }
 
-extern void (*dm06_id0b_jmp__401[2])();
 void dm06_id0b();
 void dm06_id0b(PLW *wk) {
     dm06_id0b_jmp__401[wk->unk_004]();
@@ -450,7 +524,6 @@ void dm06_id0b_init(PLW *wk) {
     }
 }
 
-extern void (*dm06_id0c_jmp__427[2])();
 void dm06_id0c();
 void dm06_id0c(PLW *wk) {
     dm06_id0c_jmp__427[wk->unk_004]();
@@ -458,7 +531,6 @@ void dm06_id0c(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0c_init);
 
-extern void (*dm06_id0d_jmp__486[2])();
 void dm06_id0d();
 void dm06_id0d(PLW *wk) {
     dm06_id0d_jmp__486[wk->unk_004]();
@@ -549,7 +621,6 @@ void dm06_id0d_move(PLW *wk) {
     }
 }
 
-extern void (*dm06_id0e_jmp__536[2])();
 void dm06_id0e();
 void dm06_id0e(PLW *wk) {
     dm06_id0e_jmp__536[wk->unk_004]();
@@ -600,7 +671,6 @@ void dm06_id0e_move(void *arg0) {
     }
 }
 
-extern void (*dm06_id0f_jmp__553[2])();
 void dm06_id0f();
 void dm06_id0f(PLW *wk) {
     dm06_id0f_jmp__553[wk->unk_004]();
@@ -681,7 +751,6 @@ void dm06_id0f_move(PLW *wk) {
     M2C_FIELD(wk, f32 *, 0x30) = (f32) (M2C_FIELD(wk, f32 *, 0x30) + M2C_FIELD(wk, f32 *, 0x54));  /* keep M2C_FIELD: member form swaps operand order */
 }
 
-extern void (*dm06_id10_jmp__570[2])();
 void dm06_id10();
 void dm06_id10(PLW *wk) {
     dm06_id10_jmp__570[wk->unk_004]();
@@ -732,7 +801,6 @@ void dm06_id10_move(PLW *wk) {
     }
 }
 
-extern void (*dm06_id11_jmp__598[2])();
 void dm06_id11();
 void dm06_id11(PLW *wk) {
     dm06_id11_jmp__598[wk->unk_004]();
