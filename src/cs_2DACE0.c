@@ -147,7 +147,72 @@ static void CS_PauseDraw(void);
 static void CS_PauseDrawSaver(void);
 M2C_UNK SysTransSet();
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove);
+static void CS_PauseDraw(void);
+static void CS_PauseDrawSaver(void);
+M2C_UNK SysTransSet();
+static void CS_PauseMove00();
+M2C_UNK SysTransSet();
+static void CS_PauseMove02();
+static void CS_PauseMove04();
+static void CS_PauseMove05();
+static void CS_PauseMove06();
+static void CS_PauseMove07();
+static void CS_PauseMove08();
+static void CS_PauseMove09();
+static void CS_PauseMove10();
+static void CS_PauseMove11();
+static void CS_PauseMove12();
+void CS_PauseMove(s8 *arg0);
+void CS_PauseMove(s8 *arg0) {
+    arg0 = CS_Pause_Work;
+    if (CS_Pause_Work[0] & 4) {
+        arg0[3] = 0;
+        SysTransSet(CS_PauseDraw);
+    } else {
+        switch (arg0[0xC]) {
+        default:
+            CS_PauseMove00();
+            break;
+        case 1:
+            CS_PauseMove01();
+            break;
+        case 2:
+            CS_PauseMove02();
+            break;
+        case 3:
+            CS_PauseMove03();
+            break;
+        case 4:
+            CS_PauseMove04();
+            break;
+        case 5:
+            CS_PauseMove05();
+            break;
+        case 6:
+            CS_PauseMove06();
+            break;
+        case 7:
+            CS_PauseMove07();
+            break;
+        case 8:
+            CS_PauseMove08();
+            break;
+        case 9:
+            CS_PauseMove09();
+            break;
+        case 10:
+            CS_PauseMove10();
+            break;
+        case 11:
+            CS_PauseMove11();
+            break;
+        case 12:
+            CS_PauseMove12();
+            break;
+        }
+    }
+    SysTransSet(CS_PauseDrawSaver);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_win);
 
@@ -167,7 +232,6 @@ s32 strlen(s32);
 M2C_UNK sprintf(char *, const char *, ...);
 extern char anon_881[];
 extern char *nuke_msg;
-static void CS_PauseDraw(void);
 static void CS_PauseDraw(void) {
     char sp20[0x40];
     char sp60[0x40];
@@ -183,7 +247,6 @@ static void CS_PauseDraw(void) {
 extern u16 Psw[];
 extern s8 CS_Pause_Work[];
 M2C_UNK cpBeta(f32 *);
-static void CS_PauseDrawSaver(void);
 static void CS_PauseDrawSaver(void) {
     union {
         f32 f[12];
@@ -223,8 +286,6 @@ static void CS_PauseDrawSaver(void) {
 extern u8 CS_PauseDraw00[];
 void CS_PauseMove001(void *arg0);
 static void CS_PauseMove000();
-M2C_UNK SysTransSet();
-static void CS_PauseMove00();
 static void CS_PauseMove00(void *arg0) {
     s8 temp_v1;
 
@@ -398,7 +459,6 @@ static void CS_PauseMove022();
 extern s32 SystemSleep;
 M2C_UNK CS_PauseMove021();
 static void CS_PauseDraw02(void);
-static void CS_PauseMove02();
 static void CS_PauseMove02(void *arg0) {
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
     default:
@@ -656,7 +716,6 @@ static M2C_UNK CS_PauseMove040();
 M2C_UNK CS_PauseMove041();
 extern s32 CS_PauseDraw04[];
 static void CS_PauseMove042();
-static void CS_PauseMove04();
 static void CS_PauseMove04(void *arg0) {
     s8 temp_v1;
 
@@ -700,7 +759,6 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw04);
 static void CS_PauseMove050();
 static void CS_PauseMove051();
 static void CS_PauseMove052();
-static void CS_PauseMove05();
 static void CS_PauseMove05(void *arg0) {
     s8 temp_v1;
 
@@ -744,7 +802,6 @@ static void CS_PauseMove052(void *arg0) {
 static void CS_PauseMove060();
 static void CS_PauseMove061();
 static void CS_PauseMove062();
-static void CS_PauseMove06();
 static void CS_PauseMove06(void *arg0) {
     s8 temp_v1;
 
@@ -793,7 +850,6 @@ M2C_UNK CS_PauseMove070();
 M2C_UNK CS_PauseMove071();
 static asm void CS_PauseMove072(void);
 extern s32 CS_PauseDraw07[];
-static void CS_PauseMove07();
 static void CS_PauseMove07(void *arg0) {
     s8 temp_v1;
 
@@ -935,7 +991,6 @@ M2C_UNK CS_PauseMove080();
 M2C_UNK CS_PauseMove081();
 static asm void CS_PauseMove082(void);
 extern s32 CS_PauseDraw08[];
-static void CS_PauseMove08();
 static void CS_PauseMove08(void *arg0) {
     s8 temp_v1;
 
@@ -978,7 +1033,6 @@ M2C_UNK CS_PauseMove091();
 static void CS_PauseDraw09(void);
 static void CS_PauseMove090();
 static void CS_PauseMove092();
-static void CS_PauseMove09();
 static void CS_PauseMove09(void *arg0) {
     s8 temp_v1;
 
@@ -1048,7 +1102,6 @@ static void CS_PauseDraw09(void) {
 static void CS_PauseMove100();
 static void CS_PauseMove101();
 static void CS_PauseMove102();
-static void CS_PauseMove10();
 static void CS_PauseMove10(void *arg0) {
     s8 temp_v1;
 
@@ -1093,7 +1146,6 @@ static void CS_PauseMove102(void *arg0) {
 static void CS_PauseMove110();
 static void CS_PauseMove111();
 static void CS_PauseMove112();
-static void CS_PauseMove11();
 static void CS_PauseMove11(void *arg0) {
     s8 temp_v1;
 
@@ -1133,7 +1185,6 @@ static void CS_PauseMove112(void *arg0) {
     ToReplayResult();
 }
 
-static void CS_PauseMove12();
 static void CS_PauseMove12(void *arg0) {
     s16 temp_v1_2;
     s8 temp_v1;
