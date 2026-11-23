@@ -41,7 +41,7 @@ extern s8 result_flag;
 extern s8 cursor;
 extern s8 CS_Option_Work[];
 M2C_UNK menu_model_set00();
-M2C_UNK mode_cover_set();
+void mode_cover_set(void);
 s8 mode_enable_sub(s8 dir, s8 cur);
 extern s16 lever;
 extern s8 mode_nml_tbl[];
@@ -480,7 +480,71 @@ static s8 cs_menu_in_check(void) {
     return var_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", mode_cover_set);
+extern u8 model_work[];
+void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+void mode_cover_set(void) {
+    void *wk;
+    s8 *p;
+
+    if (CS_Option_Work[0xD] == 0) {
+        wk = Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)wk + 0x10) = cs_menu_move;
+        *(s8 *)((u8 *)wk + 2) = 0;
+        *(s32 *)((u8 *)wk + 0x90) = 2;
+        *(s16 *)((u8 *)wk + 0x88) = *(s16 *)((u8 *)wk + 0x90);
+        *(u8 **)((u8 *)wk + 0x2C) = model_work + 0x40;
+        *(s8 *)((u8 *)wk + 0x23) = 0;
+        *(s8 *)((u8 *)wk + 0x21) = 4;
+        *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[4];
+        *(s32 *)((u8 *)wk + 0x38) = 0xC295FAE1;
+        *(V3f *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+        *(V3f *)((u8 *)wk + 0x48) = op_p3_tbl[1];
+        *(s32 *)((u8 *)wk + 0x28) = 1;
+    }
+    for (p = enable_mode_tbl; *p != -1; p++) {
+        if (*p == 5) {
+            continue;
+        }
+        wk = Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)wk + 0x10) = cs_menu_move;
+        *(s8 *)((u8 *)wk + 2) = 0;
+        *(s32 *)((u8 *)wk + 0x90) = 2;
+        *(s16 *)((u8 *)wk + 0x88) = *(s16 *)((u8 *)wk + 0x90);
+        *(u8 **)((u8 *)wk + 0x2C) = model_work + 0x40;
+        *(s8 *)((u8 *)wk + 0x23) = 0;
+        *(s8 *)((u8 *)wk + 0x21) = *p;
+        *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[*p];
+        *(s32 *)((u8 *)wk + 0x38) = 0xC295FAE1;
+        *(V3f *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+        *(V3f *)((u8 *)wk + 0x48) = op_p3_tbl[1];
+        *(s32 *)((u8 *)wk + 0x28) = 1;
+    }
+    wk = Pull_work(0, 3, 0);
+    if (wk == 0) {
+        return;
+    }
+    *(void (**)())((u8 *)wk + 0x10) = cs_menu_move;
+    *(s8 *)((u8 *)wk + 2) = 0;
+    *(s32 *)((u8 *)wk + 0x90) = 0xD;
+    *(s16 *)((u8 *)wk + 0x88) = *(s16 *)((u8 *)wk + 0x90);
+    *(u8 **)((u8 *)wk + 0x2C) = model_work + 0x40;
+    *(s8 *)((u8 *)wk + 0x23) = 0;
+    *(s8 *)((u8 *)wk + 0x21) = 5;
+    *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[5];
+    *(s32 *)((u8 *)wk + 0x38) = 0xC295FAE1;
+    *(V3f *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+    *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+    *(V3f *)((u8 *)wk + 0x48) = op_p3_tbl[1];
+    *(s32 *)((u8 *)wk + 0x28) = 1;
+}
 
 s32 joy_ok_ck_sub(void) {
     return 0x10;
