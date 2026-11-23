@@ -105,7 +105,36 @@ s32 AR_load_texture_memory(s32 arg0, void *arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_once_memory);
+extern s32 (*plmalloc)(s32);
+s32 AR_load_texture_once_memory(s32 arg0, void *arg1);
+s32 AR_load_texture_once_memory(s32 arg0, void *arg1) {
+    s8 *var_s0;
+    s32 n;
+
+    var_s0 = &TexCtrlWork.v_s8[arg0];
+    if (*var_s0 != -1) {
+        return -1;
+    }
+    if (TexWorkPtr == 0x80) {
+        return -1;
+    }
+    TexWork[TexWorkPtr] = AR_load_texture_from_memory(arg1);
+    if (M2C_FIELD(arg1, s32 *, 4) & 0xF0) {
+        n = PalWorkPtr;
+        if (n == 0x40) {
+            return -1;
+        }
+        if (PalWork[n].unk0 != -1) {
+            return -1;
+        }
+        PalWork[n].unk0 = TexWork[TexWorkPtr];
+        PalWork[n].unk4 = M2C_FIELD(arg1, s32 *, 0xC) >> 0x10;
+        PalWorkPtr += 1;
+    }
+    *var_s0 = TexWorkPtr;
+    TexWorkPtr += 1;
+    return 0;
+}
 
 s32 flCreateTextureFromBMP_2(s32, M2C_UNK);
 s32 flCreateTextureFromMemory(void *, M2C_UNK);
@@ -234,7 +263,6 @@ s32 plAMOGetMaterialListNum(s32, s32);
 s64 plAMOGetModelNum(s32);
 void plCreateInitMotionSetFromAHI(void *, void *, s32, s32);
 s32 plGetInitMotionSetSizeFromAHI(s32, s32);
-extern s32 (*plmalloc)(s32);
 
 typedef struct { s32 unk0; s32 unk4; s32 unk8; u32 unkC; s32 unk10[32]; } ClayEnt;
 s32 AR_set_model(void *arg0, s32 *arg1) {
