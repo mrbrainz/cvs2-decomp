@@ -255,13 +255,13 @@ static void eye_reset(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye_ck);
 
 
-s32 eye_routine_ck();
+s32 eye_routine_ck(void *arg0);
 
 static s32 eye_dist_ck(void *arg0) {
     void *temp_s0;
 
     temp_s0 = M2C_FIELD(arg0, void **, 0x3B0);
-    if (eye_routine_ck() == 0) {
+    if (eye_routine_ck(arg0) == 0) {
         return 0;
     }
     if (M2C_FIELD(arg0, s16 *, 0x202) >= 0x30) {
