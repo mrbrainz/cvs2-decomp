@@ -338,7 +338,35 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_pl);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_end);
+M2C_UNK load_req_player_face_once(PLW *, u8);
+void pl_sel_sub_end(PLW *wk);
+void pl_sel_sub_end(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a1;
+
+    if (wk->timer == 0x1C) {
+        if (Sys->unk_03B[0x1E] != 0) {
+            load_req_player_face_once(wk, (SelectWork.a + 6)[wk->unk_548]);
+        }
+        (SelectWork.a + 6)[wk->unk_548] += 1;
+        (SelectWork.a + 0x14)[wk->unk_548] = 3;
+    }
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        temp_a1 = wk->unk_548;
+        if ((SelectWork.a + 6)[temp_a1] >= 3) {
+            (SelectWork.a + 4)[temp_a1] = 0xA;
+        } else {
+            (SelectWork.a + 4)[temp_a1] += 1;
+            if (!(SelectWork.a[9] & (1 << wk->unk_548))) {
+                sel_next_player_set(wk);
+            }
+        }
+        (SelectWork.a + 0x14)[wk->unk_548] = 2;
+        wk->timer = 4;
+    }
+}
 
 void pl_sel_sub_wait1(PLW *wk);
 void pl_sel_sub_wait1(PLW *wk) {
