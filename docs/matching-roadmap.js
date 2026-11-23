@@ -376,22 +376,39 @@
     "done_when": "tucmp reports the tk_eff_mv5 ffcursor_pos draft as not MATCH; test added; no change to scores of correct drafts."
    },
    {
-    "id": "R230",
-    "order": 177,
+    "id": "R234",
+    "order": 181,
     "phase": "P2",
-    "size": "L",
+    "size": "M",
     "status": "Ready",
     "depends": [
-     "R226"
+     "R230"
     ],
     "row": "Matching / automatch",
     "read": [
      "docs/matching-swarm.md",
-     ".claude/agents/swarm-matcher.md",
-     "try/scratch/swarm_r226_10/results.txt"
+     "try/scratch/swarm_r230_5/results.txt"
     ],
-    "title": "Next swarm run: rest of the 21-150 band after R226",
-    "description": "After R226 (2026-11-23, 1,032 game INCLUDE_ASM) about 158 targets remain at 21-150 that R226 did not claim, plus the R226 near misses at diff 2-8 listed in try/scratch/swarm_r226_*/results.txt (pet1e/basho_ck 2, st05/st05_0B_move 2, dm23/dm23_move 2, dm20_01_work_move 2, load_tex_dm20 2, ...). Same procedure as R226. Orchestrator rules learned in R226 (docs/matching-swarm.md R226 notes): group sibling families and give a family to the worker that found the recipe; defer TU prep commits until all workers of the run have finished; skip the R227 register-shift cluster and the vms/bat families unless R227 found the cause. Also from R180 (Terra near misses, 2026-11-23): ge/groove_edit00 (diff 14, 16-byte lq/sq copy + halfword loop), esel/esel_work_mov13_01 (2), ce/omake_sub_mess00 (4, nfDisp constant-load order), ce/omake_sub_mess02 (19).",
+    "title": "Near misses left by R230 at tucmp 1-16",
+    "description": "R230 left these after two visits each (best drafts and preps in try/scratch/swarm_r230_N/results.txt): serifu/SerifuDraw 1 (one extra nop before the epilogue lq after the loop), pl_266FC0/pl_type_set 4 (target keeps an lh/sh self-copy of unk_148 in switch 4 case 1 else; only a volatile self-assignment matched, rejected as a fake match), efct_28CEF0/type03_int_0028D990 4 (lw a2 vs a0), pls2c/type01_int_0028E790 4, set04/set04_type04 4 (with the motion_float_liner s32 prep), st05/st05_0E_move 14, esel/esel_color_set 14, ratio/ratio_sub_sel 16 (SelectWork prep landed), cs_151DB0/cs_main_menu03 17 (needs a mode_enable_sub() prep), fog/fog_enable_set 16, auto/auto_load03 16, plus the R226 leftovers still at diff 2 (pet1e/basho_ck, st05/st05_0B_move, dm23/dm23_move, load_140750/load_tex_dm20, key/dakuten_ck). Try a closer (Opus swarm-matcher) or the permuter from those drafts; skip any whose only fix is dead code or volatile.",
+    "done_when": "Each listed target is integrated byte-identical or has a recorded cause in its results line."
+   },
+   {
+    "id": "R235",
+    "order": 182,
+    "phase": "P2",
+    "size": "L",
+    "status": "Ready",
+    "depends": [
+     "R230"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md",
+     ".claude/agents/swarm-matcher.md"
+    ],
+    "title": "Next swarm run: the >150 band",
+    "description": "After R230 (978 game INCLUDE_ASM) the model band 21-150 holds only dm/jd_ok_ck (too large for the 12000-char bundle cap) and the skip-listed clusters (R227 register shift, vms/bat, R220, R228). matching.py bands lists about 268 targets above diff 150 that are not sent to models by default. Run the R230 procedure on them nearest diff first, with fewer targets per worker (3-4, larger functions), and raise the bundle cap for large targets. R230 orchestrator rules apply: lessons at the top of each brief, relay only to running workers, hold prep until all workers finish, drop duplicate typedefs a sibling landed.",
     "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason."
    },
    {
@@ -598,6 +615,7 @@
    "R225",
    "R226",
    "R23",
+   "R230",
    "R24",
    "R25",
    "R26",

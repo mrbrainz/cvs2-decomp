@@ -4066,5 +4066,25 @@
   "description": "After R221 (2026-11-22): 7 targets at 1-5, 20 at 6-20 and 471 at 21-150 (`matching.py bands --max-diff 150`); diffs stored before R223 may be optimistic. Run several back-to-back swarm runs of 6 swarm-matcher workers (sonnet, no closer) with 5-7 TU-grouped targets each, nearest diff first, skipping the R220 register-cluster targets (pshl26, pshl0e, pshl0d, move_2788C0 move_0800/type_0005, pls26 type06_int, pet1e mv00_01) unless a new idea is attached. After each run: stage MATCHes as they arrive, apply worker `prep:` lines as separate byte-identical TU prep commits, one integrate gate, recover every unworked claim (positional target: `matching.py recover TU/FN --expected-owner ... --reason ... --force`), record results in try/scratch/swarm_r226_N/results.txt. Check get_usage before each run and stop at the CONTEXT.md marks (5-hour or weekly >= 70%: commit + handoff; >= 85%: stop). A tucmp MATCH that ninja rejects: look for a TU-level effect in the next function (R225, try/scratch/r225/probe.py), else park with a ticket.",
   "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md (targets, matches, worker tokens, 5-hour window, game INCLUDE_ASM); note with totals and tokens per match; stop reason recorded.",
   "note": "2026-11-23: Done. 10 runs of 6 swarm-matcher workers, 369 targets, 171 integrated (1,203 -> 1,032 game INCLUDE_ASM) plus 16 byte-identical TU prep commits; 148.2M cache reads / 5.26M writes / 1.91M output (0.87M reads per match). Stop reason: 5-hour window reached 70% (2 -> 70%). Runs rows and R226 notes in docs/matching-swarm.md; per-run results try/scratch/swarm_r226_N/results.txt. Follow-ups: R227 (register-shift cluster), R228 (integration-blocked drafts), R229 (tucmp relocation-symbol check), R230 (next band run)."
+ },
+ {
+  "id": "R230",
+  "order": 177,
+  "phase": "P2",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "R226"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-swarm.md",
+   ".claude/agents/swarm-matcher.md",
+   "try/scratch/swarm_r226_10/results.txt"
+  ],
+  "title": "Next swarm run: rest of the 21-150 band after R226",
+  "description": "After R226 (2026-11-23, 1,032 game INCLUDE_ASM) about 158 targets remain at 21-150 that R226 did not claim, plus the R226 near misses at diff 2-8 listed in try/scratch/swarm_r226_*/results.txt (pet1e/basho_ck 2, st05/st05_0B_move 2, dm23/dm23_move 2, dm20_01_work_move 2, load_tex_dm20 2, ...). Same procedure as R226. Orchestrator rules learned in R226 (docs/matching-swarm.md R226 notes): group sibling families and give a family to the worker that found the recipe; defer TU prep commits until all workers of the run have finished; skip the R227 register-shift cluster and the vms/bat families unless R227 found the cause. Also from R180 (Terra near misses, 2026-11-23): ge/groove_edit00 (diff 14, 16-byte lq/sq copy + halfword loop), esel/esel_work_mov13_01 (2), ce/omake_sub_mess00 (4, nfDisp constant-load order), ce/omake_sub_mess02 (19).",
+  "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason.",
+  "note": "2026-11-23 Done (Claude R230): 5 runs, 54 integrated (1,032 -> 978 game INCLUDE_ASM), 8 TU prep commits, 67.6M cache reads (1.25M per match), 5-hour 3 -> 45%. Stopped because the 21-150 band was used up (only dm/jd_ok_ck and the skip-listed clusters remain). Leftover near misses in R234, next band in R235; details in docs/matching-swarm.md R230 notes."
  }
 ];
