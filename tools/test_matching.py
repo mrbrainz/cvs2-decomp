@@ -1090,5 +1090,33 @@ class SwitchTransactionTests(unittest.TestCase):
         self.assertEqual({p: p.read_bytes() for p in self.before}, current)
 
 
+class BundleAutoSize(unittest.TestCase):
+    """R230: dm/jd_ok_ck needed 15680 chars; the bundle is rebuilt at that size instead of failing."""
+
+    def test_rebuilds_at_needed_size(self):
+        import match_bundle
+        calls = []
+
+        def fake(target, draft, max_chars):
+            calls.append(max_chars)
+            if max_chars < 15680:
+                raise match_bundle.BundleTooLarge('too large', None, 15680)
+            return 'BUNDLE\n'
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(match_bundle, 'bundle', fake), patch('sys.stdout', out), patch('sys.stderr', err):
+            m.cmd_bundle(None, SimpleNamespace(target='dm/jd_ok_ck', draft=None, max_chars=12000))
+        self.assertEqual(calls, [12000, 15680 + m.BUNDLE_HEADROOM])
+        self.assertEqual(out.getvalue(), 'BUNDLE\n')
+        self.assertIn('15680', err.getvalue())
+
+    def test_reraises_without_size(self):
+        import match_bundle
+
+        def fake(target, draft, max_chars):
+            raise match_bundle.BundleTooLarge('too large')
+        with patch.object(match_bundle, 'bundle', fake), self.assertRaises(match_bundle.BundleTooLarge):
+            m.cmd_bundle(None, SimpleNamespace(target='a/b', draft=None, max_chars=100))
+
+
 if __name__ == '__main__':
     unittest.main()

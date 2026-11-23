@@ -26,9 +26,10 @@ PROMPT_CONTEXT = ContextVar('prompt_context', default='baseline')
 class BundleTooLarge(ValueError):
     """Required evidence cannot fit; caller must skip, never dispatch partial asm."""
 
-    def __init__(self, message, score=None):
+    def __init__(self, message, score=None, needed=None):
         super().__init__(message)
         self.score = score
+        self.needed = needed  # chars the required asm/draft/diff alone take
 
 ENCODING = re.compile(r'/\*[^*]*\*/\s*')  # "/* 226750 003266D0 F0FFBD27 */"
 
@@ -160,7 +161,7 @@ def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False, 
     report.update(mode=mode, budget_chars=max_chars, included=[], omitted=[])
     if len(text) > max_chars:
         report['ineligible'] = 'complete required asm/draft/diff exceeds budget'
-        raise BundleTooLarge(f'{target}: {report["ineligible"]} ({len(text)} > {max_chars} chars)', score)
+        raise BundleTooLarge(f'{target}: {report["ineligible"]} ({len(text)} > {max_chars} chars)', score, len(text))
     # Required asm, draft and bounded compiler feedback are never displaced by extras.
     extras = rich_evidence(target, draft.read_text() if draft else '', asm) if mode == 'rich' else []
     tu, _ = target.split('/')
