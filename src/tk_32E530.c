@@ -158,4 +158,53 @@ INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_cursor_re);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_plate_re);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", result_char_set);
+void tk_cursor_re();
+extern s16 BATTLE_CNT;
+extern u8 MAX_REBATTLE;
+extern f32 re_cursor_pos_x_tbl[];
+void result_char_set(void);
+void result_char_set(void) {
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+    void *temp_v0_4;
+    void *temp_v0_5;
+    void *temp_v0_6;
+
+    tk_bg_set();
+    tk_eff_set(2, 0xF, (s32 *)(void (*)())tk_disp_user03);
+    tk_eff_set(2, 0x10, (s32 *) tk_eff_dummy);
+    if (((s32) (u16) BATTLE_CNT >= (s32) MAX_REBATTLE) || (Play_Junle != 0)) {
+        temp_v0 = (void *) (tk_eff_set(2, 0x1C, (s32 *) tk_eff_dummy));
+        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x10);
+        M2C_FIELD(temp_v0, f32 *, 0x48) = 1.0f;
+        M2C_FIELD(temp_v0, f32 *, 0x4C) = 1.05f;
+        M2C_FIELD(temp_v0, f32 *, 0x50) = 1.0f;
+        M2C_FIELD(temp_v0, f32 *, 0x30) = (f32) re_cursor_pos_x_tbl[0];
+        M2C_FIELD(temp_v0, s32 *, 0x34) = 0xC2F00000;
+        temp_v0_2 = (void *) (tk_eff_set(2, 0x1C, (s32 *) tk_eff_dummy));
+        M2C_FIELD(temp_v0_2, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0_2, s32 *, 0x28) | 0x10);
+        M2C_FIELD(temp_v0_2, f32 *, 0x48) = 1.0f;
+        M2C_FIELD(temp_v0_2, f32 *, 0x4C) = 1.05f;
+        M2C_FIELD(temp_v0_2, f32 *, 0x50) = 1.0f;
+        M2C_FIELD(temp_v0_2, f32 *, 0x30) = (f32) re_cursor_pos_x_tbl[2];
+        M2C_FIELD(temp_v0_2, s32 *, 0x34) = 0xC2F00000;
+    }
+    tk_eff_set(2, 0xB, (s32 *)(void (*)())tk_side_vs);
+    temp_v0_3 = (void *) (tk_eff_set(2, 0, (s32 *)tk_plate_re));
+    M2C_FIELD(temp_v0_3, s8 *, 0x8C) = 0;
+    M2C_FIELD(temp_v0_3, s8 *, 0x20) = 1;
+    M2C_FIELD(temp_v0_3, s8 *, 2) = 0;
+    temp_v0_4 = (void *) (tk_eff_set(2, 0, (s32 *)tk_plate_re));
+    M2C_FIELD(temp_v0_4, s8 *, 0x8C) = 1;
+    M2C_FIELD(temp_v0_4, s8 *, 0x20) = 1;
+    M2C_FIELD(temp_v0_4, s8 *, 2) = 0;
+    re_rank_set(0);
+    re_rank_set(1);
+    temp_v0_5 = (void *) (tk_eff_set(2, 0x1B, (s32 *)tk_cursor_re));
+    M2C_FIELD(temp_v0_5, s8 *, 0x8C) = 0;
+    M2C_FIELD(temp_v0_5, s8 *, 0x20) = 0;
+    temp_v0_6 = (void *) (tk_eff_set(2, 0x1B, (s32 *)tk_cursor_re));
+    M2C_FIELD(temp_v0_6, s8 *, 0x8C) = 1;
+    M2C_FIELD(temp_v0_6, s8 *, 0x20) = 1;
+}
