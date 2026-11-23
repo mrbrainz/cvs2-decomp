@@ -217,6 +217,7 @@ void AR_free_model_all(void) {
     flCompactClay();
 }
 
+static void set_shader_status();
 INCLUDE_ASM("asm/nonmatchings/ar", AR_set_model);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_set_effect_model);
