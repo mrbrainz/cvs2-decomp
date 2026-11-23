@@ -34,9 +34,15 @@ int main(void) {
         return 1;
     }
     flClear(0, 0x00112233u);
-    if (port_framebuffer()[pos] != 0x80332211u) {
-        fputs("test_host_gpu_mixed: clear colour or known 0x80 alpha cap changed\n", stderr);
-        return 1;
+    for (int pass = 0; pass < 2; pass++) {
+        fb = port_framebuffer();
+        for (int i = 0; i < flWidth * flHeight; i++) {
+            if (fb[i] != 0xFF332211u) {
+                fprintf(stderr, "test_host_gpu_mixed: clear RGBA differs at %d, pass %d\n", i, pass);
+                return 1;
+            }
+        }
+        if (pass == 0) flFlip(0);  /* a later readback must not re-upload unchanged pixels */
     }
     puts("test_host_gpu_mixed: OK");
     return 0;
