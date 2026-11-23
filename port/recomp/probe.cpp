@@ -196,6 +196,11 @@ void title_entry_demo_wait00(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
                      static_cast<unsigned long long>(hash_bytes(ram + psw_addr, psw_size)));
         std::fputs("sys_hex=", f); hex(ram + sys, sys_size);
         std::fputs("psw_hex=", f); hex(ram + psw_addr, psw_size);
+        // P65: both player works (player_work 0x481780, 2 x 0x5D0), appended so v1 readers stop after psw_hex.
+        constexpr uint32_t plw_addr = 0x481780;
+        constexpr size_t plw_size = 0xBA0;
+        std::fprintf(f, "plw_addr=%08x\nplw_size=%zu\nplw_hash=%016llx\n", plw_addr, plw_size,
+                     static_cast<unsigned long long>(hash_bytes(ram + plw_addr, plw_size)));
         if (std::fclose(f)) throw std::runtime_error("P70 title entry capture write failed");
         title_entry_captured = true;
         std::cout << "[probe] P70 title entry at flip " << flip << " Sys=0x" << std::hex << sys

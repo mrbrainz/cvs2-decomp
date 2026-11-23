@@ -1047,7 +1047,17 @@ static void load_fixture(const char *path, TitleFixture *fixture) {
     fixture_bytes(line, fixture->sys, sizeof fixture->sys);
     fixture_line(f, "psw_hex", line, sizeof line);
     fixture_bytes(line, fixture->psw, sizeof fixture->psw);
-    if (fgetc(f) != EOF) fixture_error("trailing data");
+    {   /* P65 captures append plw_addr/plw_size/plw_hash (player_work, 0xBA0 bytes); only that tail is allowed */
+        int c = fgetc(f);
+        if (c != EOF) {
+            ungetc(c, f);
+            if (fixture_read_number(f, "plw_addr", 16, line, sizeof line) != 0x481780 ||
+                fixture_read_number(f, "plw_size", 10, line, sizeof line) != 0xBA0)
+                fixture_error("plw address or size");
+            (void)fixture_read_number(f, "plw_hash", 16, line, sizeof line);
+            if (fgetc(f) != EOF) fixture_error("trailing data");
+        }
+    }
     if (ferror(f) || fclose(f)) fixture_error("read failure");
     if (hash_state(UINT64_C(14695981039346656037), fixture->sys, sizeof fixture->sys) != sys_hash ||
         hash_state(UINT64_C(14695981039346656037), fixture->psw, sizeof fixture->psw) != psw_hash)

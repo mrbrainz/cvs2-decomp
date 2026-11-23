@@ -50,6 +50,14 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual([i['name'] for i in out['library']], ['sceGsSyncV'])
         self.assertEqual([i['name'] for i in out['unmapped']], ['weird', 'sub_400000'])
 
+    def test_override_lines(self):
+        rows = rbc.parse(['3 override:flip_0x300000'])
+        self.assertEqual(rows, [(3, 'override:flip', 0x300000)])
+        out = rbc.classify(rows, FUNCTIONS)
+        self.assertEqual(out['hle-override'], [dict(flip=3, name='flip', address='0x300000', tu='libgraph',
+                                                    replaces='sceGsSyncV')])
+        self.assertEqual(out['library'], [])
+
 
 if __name__ == '__main__':
     unittest.main()

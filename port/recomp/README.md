@@ -152,6 +152,14 @@ Set_rank_name, rank_set_sub, dm08_id04). Largest library groups: flmatmul33 38,
 convertmodelmeshamo 28, cvfscallusrerrfn 22, adxstm 22, adxf 22, adxm 19, plmatinit
 19. Logs are ignored scratch.
 
+Host HLE overrides are logged too: the `init_thunks.cpp` and `sound_hle.cpp` bindings are `CVS2_OVR` wrappers
+(`port/tools/override_log.h`) that write `<flip> override:<handler>_0x<address>` on first call; the classifier
+lists them as `hle-override`. Probe instrumentation overrides (title-entry wrapper, draw trace, live pad) are
+not logged. P70 captures now end with `plw_addr`, `plw_size` and `plw_hash` (player_work 0x481780, 0xBA0
+bytes); `title_slice` accepts that tail. P65 closeout (2026-11-23, recomp hybrid): two coverage boots wrote
+identical logs; title entry Sys a54133cfa98e6e4d, Psw d4657e379f640e15, PLW 8d037945681a3055, byte-identical
+to the normal build. Before demo_wait00: 730 = 179 matched game, 43 game asm, 486 library, 22 HLE overrides.
+
 ## Same-state native title comparison (P75)
 
 The P70 wrapper normally stops after `demo_wait00`. Set

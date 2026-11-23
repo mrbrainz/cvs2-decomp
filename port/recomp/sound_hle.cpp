@@ -3,6 +3,7 @@
 // The guest still runs its own ps2Tamsnd*/ps2Criadx*/Adx_init init (harmless, no RPC server).
 // CVS2_SOUND=0 leaves every guest body in place. PORT_HEADLESS=1 mixes without opening a device.
 #include "override_abi.h"
+#include "../tools/override_log.h"
 #include <cstdlib>
 #include <cstring>
 #include <cstdio>
@@ -91,15 +92,15 @@ void h_sdSoundServerN(uint8_t *ram, R5900Context *c, PS2Runtime *) {
 }
 struct Binding { uint32_t address; Fn fn; };
 const Binding bindings[] = {   // addresses: config/symbol_addrs.txt
-    {0x003045B0, h_sdInitN},          {0x00304640, h_sdRequestDisableN}, {0x00304650, h_sdRequestEnableN},
-    {0x00304660, h_sdRequestN},       {0x003046E0, h_sdStreamStartN},    {0x00304780, h_sdStreamPauseN},
-    {0x003047B0, h_sdAllSoundOffN},   {0x003047C0, h_sdPortSoundOffN},   {0x00304800, h_sdAllSeOffN},
-    {0x00304810, h_sdStreamStopN},    {0x00304850, h_sdVolumeSetN},      {0x003048D0, h_sdVolumeSet2N},
-    {0x00304950, h_sdStageVoiceOffN}, {0x00304980, h_sdStrVolumeSetN},   {0x00304A20, h_sdSoundModeSetN},
-    {0x00304A60, h_sdPanSetN},        {0x00304AE0, h_sdSoundServerN},    {0x00304B30, h_sdStreamFadeOutN},
-    {0x00304BB0, h_sdStreamFadeInN},  {0x00304C60, h_sdPlVoiceLoadN},    {0x00304D30, h_sdStVoiceLoadN},
-    {0x00304DC0, h_sdSelVoiceLoadN},  {0x00304E30, h_sdContVoiceLoadN},  {0x00304EA0, h_sdOpenVoiceLoadN},
-    {0x00304F10, h_sdDemoVoiceLoadN}, {0x00305AC0, h_adxf_open_ck},
+    CVS2_OVR(0x003045B0, h_sdInitN),          CVS2_OVR(0x00304640, h_sdRequestDisableN), CVS2_OVR(0x00304650, h_sdRequestEnableN),
+    CVS2_OVR(0x00304660, h_sdRequestN),       CVS2_OVR(0x003046E0, h_sdStreamStartN),    CVS2_OVR(0x00304780, h_sdStreamPauseN),
+    CVS2_OVR(0x003047B0, h_sdAllSoundOffN),   CVS2_OVR(0x003047C0, h_sdPortSoundOffN),   CVS2_OVR(0x00304800, h_sdAllSeOffN),
+    CVS2_OVR(0x00304810, h_sdStreamStopN),    CVS2_OVR(0x00304850, h_sdVolumeSetN),      CVS2_OVR(0x003048D0, h_sdVolumeSet2N),
+    CVS2_OVR(0x00304950, h_sdStageVoiceOffN), CVS2_OVR(0x00304980, h_sdStrVolumeSetN),   CVS2_OVR(0x00304A20, h_sdSoundModeSetN),
+    CVS2_OVR(0x00304A60, h_sdPanSetN),        CVS2_OVR(0x00304AE0, h_sdSoundServerN),    CVS2_OVR(0x00304B30, h_sdStreamFadeOutN),
+    CVS2_OVR(0x00304BB0, h_sdStreamFadeInN),  CVS2_OVR(0x00304C60, h_sdPlVoiceLoadN),    CVS2_OVR(0x00304D30, h_sdStVoiceLoadN),
+    CVS2_OVR(0x00304DC0, h_sdSelVoiceLoadN),  CVS2_OVR(0x00304E30, h_sdContVoiceLoadN),  CVS2_OVR(0x00304EA0, h_sdOpenVoiceLoadN),
+    CVS2_OVR(0x00304F10, h_sdDemoVoiceLoadN), CVS2_OVR(0x00305AC0, h_adxf_open_ck),
 };
 }
 // disc_root: the probe's CD root (contains PS2/AFS0x.AFS and SLUS_202.46). Returns bindings installed.

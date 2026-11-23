@@ -1,4 +1,5 @@
 #include "override_abi.h"
+#include "../tools/override_log.h"
 #include "guest_bootstrap.h"
 #include <atomic>
 #include <vector>
@@ -182,25 +183,25 @@ void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
 }
 struct Binding { uint32_t address; Fn fn; };
 const Binding bindings[] = {
-    {0x00124300, copy},
-    {0x00124340, thunk_flAllocMemory},
-    {0x00124360, thunk_flGetFrame},
+    CVS2_OVR(0x00124300, copy),
+    CVS2_OVR(0x00124340, thunk_flAllocMemory),
+    CVS2_OVR(0x00124360, thunk_flGetFrame),
     // P07: flArcTan 0x125C20, flPow 0x125C90 and flTan 0x125CF0 run as guest code (j atanf/powf/tanf, newlib
     // single precision) so results are the PS2's bit for bit and do not depend on the host libm.
-    {0x00125CC0, square_root},
-    {0x00128080, display},
-    {0x00134D00, thunk_flInitialize},
-    {0x00135708, flinit_tail_resume},             // flInitialize tail JAL return addresses
-    {0x00135710, flinit_tail_resume},
-    {0x00135718, flinit_tail_resume},
-    {0x00135720, flinit_tail_resume},
-    {0x0013572C, flinit_tail_resume},
-    {0x0013575C, flinit_resume},                  // sceGsSyncV return address
-    {0x001452A0, thunk_flMeltTransTerminate},
+    CVS2_OVR(0x00125CC0, square_root),
+    CVS2_OVR(0x00128080, display),
+    CVS2_OVR(0x00134D00, thunk_flInitialize),
+    CVS2_OVR(0x00135708, flinit_tail_resume),             // flInitialize tail JAL return addresses
+    CVS2_OVR(0x00135710, flinit_tail_resume),
+    CVS2_OVR(0x00135718, flinit_tail_resume),
+    CVS2_OVR(0x00135720, flinit_tail_resume),
+    CVS2_OVR(0x0013572C, flinit_tail_resume),
+    CVS2_OVR(0x0013575C, flinit_resume),                  // sceGsSyncV return address
+    CVS2_OVR(0x001452A0, thunk_flMeltTransTerminate),
     // 0x1452E0 flMeltTransUpdate runs as guest code (P54): it calls flUpdateSSSystem 0x121920, which ages the
     // flTransSS sprite cache; the old no-op stub never freed entries, so fighter sprites vanished once it filled.
-    {0x002E0230, thunk_flCreateTextureFromBMP_2},
-    {0x002E0390, thunk_flCreateTextureFromPIC_2},
+    CVS2_OVR(0x002E0230, thunk_flCreateTextureFromBMP_2),
+    CVS2_OVR(0x002E0390, thunk_flCreateTextureFromPIC_2),
 };
 }
 void install(PS2Runtime &runtime) {
@@ -208,20 +209,20 @@ void install(PS2Runtime &runtime) {
         guest_flMemcpy = runtime.lookupFunction(0x00124300);
         guest_interrupt = runtime.lookupFunction(0x001357C0);
         guest_flFlip = runtime.lookupFunction(0x001358F0);
-        runtime.replaceFunction(0x001357C0, vblank_interrupt);
-        runtime.replaceFunction(0x001358F0, flip);
+        { const Binding b_ = CVS2_OVR(0x001357C0, vblank_interrupt); runtime.replaceFunction(b_.address, b_.fn); }
+        { const Binding b_ = CVS2_OVR(0x001358F0, flip); runtime.replaceFunction(b_.address, b_.fn); }
     }
     if (runtime.hasFunction(0x00123290)) {
         guest_makeLoadImage = runtime.lookupFunction(0x00123290);
-        runtime.replaceFunction(0x00123290, make_load_image);
+        { const Binding b_ = CVS2_OVR(0x00123290, make_load_image); runtime.replaceFunction(b_.address, b_.fn); }
     }
     if (runtime.hasFunction(0x001024C8)) {
         guest_dmaSend = runtime.lookupFunction(0x001024C8);
-        runtime.replaceFunction(0x001024C8, dma_send);
+        { const Binding b_ = CVS2_OVR(0x001024C8, dma_send); runtime.replaceFunction(b_.address, b_.fn); }
     }
     if (runtime.hasFunction(0x00101DF8)) {
         guest_setDefDBuffDc = runtime.lookupFunction(0x00101DF8);
-        runtime.replaceFunction(0x00101DF8, set_def_dbuff_dc);
+        { const Binding b_ = CVS2_OVR(0x00101DF8, set_def_dbuff_dc); runtime.replaceFunction(b_.address, b_.fn); }
     }
     for (auto &b : bindings) {
         if (!runtime.replaceFunction(b.address, b.fn))
