@@ -229,7 +229,52 @@ void dm08_id03_init(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id03_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id04);
+extern u8 check_tbl__362[];
+extern u8 init_pos__361[];
+void dm08_id04(PLW *wk);
+void dm08_id04(PLW *wk) {
+    s8 st = wk->unk_004;
+    s8 t;
+    s16 tm;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        *(V3 *)((u8 *)wk + 0x30) = *(V3 *)init_pos__361;
+        wk->unk_07C_bits = 0xC1853333;
+        wk->unk_054_bits = 0x3E31999A;
+        wk->timer = 0x20;
+        wk->timer2 = 0;
+        if ((u8) wk->unk_021 & 0x80) {
+            wk->unk_002 = 0;
+        }
+        M2C_FIELD(wk, f32 *, 0x100) = 0.109375f * (f32) ((u8) wk->unk_021 % 9);
+        M2C_FIELD(wk, f32 *, 0x104) = 0.109375f * (f32) ((u8) wk->unk_021 / 9);
+        wk->disp_flags |= 0x4400;
+        wk->scale_x_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F48B439;
+        wk->scale_z_bits = 0;
+    case 1:
+        t = Sys->unk_000[5];
+        if (t <= 0 && (t >= 0 || wk->unk_020 >= 6)) {
+            wk->unk_07C += wk->unk_054;
+            tm = wk->timer - 1;
+            wk->timer = tm;
+            if (tm <= 0) {
+                wk->timer = 0x20;
+                wk->unk_07C = *(f32 *)(check_tbl__362 + wk->timer2 * 4);
+                wk->timer2 += 1;
+                if (wk->timer2 > 8) {
+                    wk->unk_004 = 2;
+                }
+            }
+        }
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}
 
 struct dm08_float4 { f32 a, b, c, d; };
 void dm08_id05(PLW *wk);

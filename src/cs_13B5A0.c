@@ -377,7 +377,43 @@ s32 CS_SoftReset(s32 arg0) {
     return Palette_Init();
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_ConfDefault);
+typedef struct { unsigned __int128 a; unsigned __int128 b; } OptBlk;
+extern s8 option_init_tbl[];
+extern s32 CS_Groove_Work[];
+extern s32 ColPlayer;
+extern s32 EditColor[];
+extern s32 PlayerName[];
+extern s32 SerifuWork[];
+extern s32 UsePlayer;
+extern s32 col_player_init_tbl;
+extern s32 edit_color_init_tbl[];
+extern s32 groove_edit_init_tbl[];
+extern s32 player_name_init_tbl[];
+extern s32 serifu_init_tbl[];
+extern s32 use_player_init_tbl;
+typedef unsigned __int128 V128;
+void CS_ConfDefault(void);
+void CS_ConfDefault(void) {
+
+    s32 n;
+    OptBlk *dst;
+    OptBlk *src;
+    src = (OptBlk *)option_init_tbl;
+    dst = (OptBlk *)CS_Option_Work.v_s8;
+    for (n = 4; n > 0; n--) {
+        *dst++ = *src++;
+    }
+    CS_Adjust_X = 0.0f;
+    CS_Adjust_Y = 0.0f;
+    CS_ConfigSet();
+    memcpy(CS_Groove_Work, groove_edit_init_tbl, 0x14);
+    memcpy(&CS_Groove_Work[5], groove_edit_init_tbl, 0x14);
+    memcpy(&UsePlayer, &use_player_init_tbl, 8);
+    memcpy(&ColPlayer, &col_player_init_tbl, 8);
+    memcpy(EditColor, edit_color_init_tbl, 0x600);
+    memcpy(PlayerName, player_name_init_tbl, 0x180);
+    memcpy(SerifuWork, serifu_init_tbl, 0x60);
+}
 
 M2C_UNK sdSoundModeSetN(M2C_UNK);
 void CS_SoundDefault();

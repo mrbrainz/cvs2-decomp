@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 Sjis2Jis();
 void nfLoad(PLW *arg0, s32 arg1, s32 arg2);
 s32 nfDisp_Sprite(s32, PLW *);
 extern s32 np;
@@ -51,7 +52,34 @@ s32 SJisToJisindex(PLW *arg0) {
     return (u16)((hi - 0x21) * 0x5E + (lo - 0x21));
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", Sjis2Jis);
+s32 Sjis2Jis(s32 arg0) {
+    u16 temp_v1;
+    s32 var_a0;
+    s32 var_v0;
+    s32 var_v1;
+    s32 temp_s16;
+
+    temp_v1 = ((s32)(u16)arg0 >> 8) & 0xFF;
+    var_a0 = arg0 & 0xFF;
+    if (temp_v1 < 0xA0) {
+        var_v0 = 0x71;
+    } else {
+        var_a0 = arg0 & 0xFF;
+        var_v0 = 0xB1;
+    }
+    temp_v1 -= (u16)var_v0;
+    var_v1 = (u16)((s16)temp_v1 * 2 + 1);
+    if ((u16)var_a0 > 0x7F) {
+        var_a0 = (u16)(var_a0 - 1);
+    }
+    if ((u16)var_a0 >= 0x9E) {
+        var_a0 = (u16)(var_a0 - 0x7D);
+        var_v1 = (u16)(var_v1 + 1);
+    } else {
+        var_a0 = (u16)(var_a0 - 0x1F);
+    }
+    return (u16)((((s16)var_v1) << 8) | ((s16)var_a0));
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", ExpandFont);
 

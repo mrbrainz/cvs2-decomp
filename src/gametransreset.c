@@ -22,7 +22,25 @@ void GameTransSet(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gametransreset", GTrPrint);
+s32 vsprintf(char *, char *, char *);
+extern u8 game_tr_print_buff[];
+void GTrPrint(s16 x, s16 y, s32 col, char *fmt, ...);
+void GTrPrint(s16 x, s16 y, s32 col, char *fmt, ...) {
+    char *ap;
+    u8 *e;
+    char *buf;
+    if (game_tr_print_num != 0x80) {
+        ap = (char *)__builtin_next_arg(fmt) - ((__builtin_args_info(2) >= 8) ? 0 : ((8 - __builtin_args_info(2)) << 3));
+        e = game_tr_print_buff + (game_tr_print_num << 6);
+        *(s16 *)e = x;
+        *(s16 *)(e + 2) = y;
+        *(s32 *)(e + 4) = col;
+        buf = (char *)e + 8;
+        buf += vsprintf(buf, fmt, ap);
+        *buf = 0;
+        game_tr_print_num += 1;
+    }
+}
 
 M2C_UNK FontPut(f32, void *);
 extern u8 game_tr_print_buff[];
