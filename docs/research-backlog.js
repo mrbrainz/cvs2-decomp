@@ -41,21 +41,6 @@
   ],
   "activities": [
    {
-    "id": "D09",
-    "order": 9,
-    "phase": "T3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md Kyo input_paths"
-    ],
-    "title": "Kyo input paths in the viewer",
-    "description": "Show Kyo follow-up input paths in the frame-data viewer artifact.",
-    "done_when": "Viewer republished with input paths."
-   },
-   {
     "id": "D10",
     "order": 10,
     "phase": "T4",
@@ -265,6 +250,7 @@
    "D06",
    "D07",
    "D08",
+   "D09",
    "D11",
    "D12"
   ]

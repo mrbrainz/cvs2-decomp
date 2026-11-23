@@ -181,7 +181,7 @@ Only after this second gate do spb3..5 (0x1FE490/0x1FE510/0x1FE560) perform the 
 
 ### Release-tick order and explicit Kyo paths (2026-10-25, session 40; Codex)
 
-Fresh baseline: `try/framedata_session40_baseline.json` (2,801 moves). No super timing override is added. Viewer republish remains pending for Claude.
+Fresh baseline: `try/framedata_session40_baseline.json` (2,801 moves). No super timing override is added. Viewer: the live viewer artifact (checked 2026-11-23, D09) already shows this.
 
 **Both-player order is conditional, including on the release tick.** `player_move` 0x266FC0 calls `pl_lever_set` for both players at 0x267030/0x267040, then `player_move_main` at 0x267048 (unless Sys+0x124 skips this section). `player_move_main` 0x2672B0 tests signed player bytes +0x15E. If either is nonzero, positive P1 selects P1 then P2 (0x2672E4/0x2672F0), otherwise P2 then P1 (0x267304/0x267310). If both are zero, `Rnd() & 1` at 0x267320–0x26732C selects the order: zero P1/P2 (0x267338/0x267344), one P2/P1 (0x267374/0x267380). The random path can call the first player again if its +0x15E becomes negative after the two calls (0x267350–0x267360 / 0x26738C–0x26739C). Thus no unconditional “P1 updates first” rule is valid. Counts below assume both +0x15E stay zero, one invocation per player per tick, no simultaneous super, contact, hitstop or other interruption.
 
@@ -209,7 +209,7 @@ Verification: scratch `try/session40_verify.py` interprets the original cmd_doku
 
 ### Super-freeze export representation and Yuri/Orochi Iori sims (2026-10-25, session 45; Claude)
 
-Fresh baseline: `try/framedata_session45_baseline.json` (2,801 moves, identical to the session-40 export path). Viewer republish remains pending.
+Fresh baseline: `try/framedata_session45_baseline.json` (2,801 moves, identical to the session-40 export path). Viewer: the live viewer artifact (checked 2026-11-23, D09) already shows this.
 
 **Representation (chosen before implementing).** Startup/active/recovery/total for these supers count the **attacker's own invocation-frames** (frame 1 = sp80/sp70 `pl_char_set`). This is a real elapsed tick count: own 0x1A4 lets the attacker dispatch through the whole freeze (`pl_move_2` 0x267BE8–0x267CD4, session 34). Opponent-side timing is not folded into those numbers; it goes in a separate `freeze` object per move: `set_frame` S, `release_frame` R, `opponent_hold` N = 2/4/6 (opponent 0x14D, `super_time_set` 0x298CB0), `own_throw_protect` 4/10/18 (own 0x141; not a pause), `opponent_dispatch_skipped` {48, 50} and `opponent_resume` {attacker_first_at_release: R+N, opponent_first_at_release: R+N+1} (session 40 order analysis). All adv fields (move and per-box) are **null** for these six rows: first own box frames 59 (Yuri) / 58 (Iori) can fall at or before the opponent's resume tick (Yuri M/H, Iori M/H), and hit handling against a frozen/held opponent is not traced. No single post-freeze startup is exported.
 
@@ -306,7 +306,7 @@ Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box
 | Orochi Iori M | +21 | −7 | +36 |
 | Orochi Iori H | +21 | −7 | +36 |
 
-The viewer artifact (v11) does not show these fields yet.
+Viewer: the live viewer artifact (checked 2026-11-23, D09) already shows this (knockdown details with Safe Fall / Tactical Recovery).
 
 
 ## PLW 0x3C0-0x3D7 per-character scratch (R99, 2026-11-03)
@@ -366,3 +366,8 @@ Evidence per member is the function list above plus the header comments; none of
 overlays is confirmed as the same variable across characters (UNVERIFIED), so no cross-family name
 is assigned. Open follow-up if desired: a per-family overlay in gen_struct (typed members with
 codegen rebuild checks) would be a separate ticket.
+
+## Viewer check (D09, 2026-11-23)
+The "CvS2 Frame Data" artifact (claude.ai, last published 2026-10-25) embeds 2,804 moves. Against a fresh `framedata.py export --json` (scratch try/scratch/d09/) every move matches except `label`. Kyo 2/0xF carries `input_paths` (no / one / two extensions: 55 / 57 / 103 total, events as the session-40 table), and its details panel renders them. The 6 Yuri / Orochi Iori rows carry `freeze` and `knockdown`.
+**Label drift (806 special rows):** the fresh export drops command names (`special 3 aragemi [pl10_sp31] M` → `pl10_sp31 M`). `char_labels` (tools/framedata.py:82) reads special ids from `asm/nonmatchings/plNN*/cmd_*_ck*.s` and the handler table from `plNN_special.s`. Both disappear once those functions are matched into C, so the viewer was not republished from the current export.
+
