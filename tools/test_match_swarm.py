@@ -115,6 +115,8 @@ class RunRecord(unittest.TestCase):
         row = match_db.run_get(self.root / ms.STORE, rid)
         self.assertEqual((row['purpose'], row['owner'], row['status']), ('swarm', 'orch 2026-11-23', 'running'))
         self.assertEqual((row['settings']['workers'], row['settings']['targets']), (2, 3))
+        self.assertEqual(row['settings']['groups'], {'1': ['tu/a', 'tu/b'], '2': ['tu/c']})
+        self.assertEqual(row['settings']['tag'], 'r9-1')
         found = ms.result('r9-1', ['RESULT tu/c blocked attempts_used=0 best=none tried: -'], agents=['w1'],
                           folder=self.agents, root=self.root)
         self.assertEqual(found['tu/a']['result'], 'MATCH')  # the later report wins over the earlier diff=9 text
