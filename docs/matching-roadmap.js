@@ -65,23 +65,6 @@
   ],
   "activities": [
    {
-    "id": "R158",
-    "order": 130,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "tools/dashboard-tauri/core/src/pipeline.rs",
-     "tools/dashboard-tauri/app/build.rs",
-     "docs/matching-dashboard.html"
-    ],
-    "title": "App warns Rebuild needed when its source changed after it was built",
-    "description": "R157 only helps at launch. Record a source fingerprint at build time (build.rs) and have the status payload compare it with the tools/dashboard-tauri sources, tools/dashboard-tauri/helpers and docs/matching-dashboard.html on disk; the Pipeline tab shows Rebuild needed, like the Python dashboard stale_code message, and disables Run pipeline until the app is rebuilt.",
-    "done_when": "Editing a watched file while the app is open shows the message within one poll; a fresh build clears it; cargo tests cover the comparison."
-   },
-   {
     "id": "R162",
     "order": 133,
     "phase": "P1",
@@ -237,38 +220,6 @@
     "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
     "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged.",
     "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation)."
-   },
-   {
-    "id": "R219",
-    "order": 166,
-    "phase": "P2",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching tools",
-    "read": [
-     "tools/match_normalize.py",
-     "try/scratch/hswarm_20261121/closer/is_356080__init_univmem.c"
-    ],
-    "title": "Fix match_normalize R_MIPS_LO16 signed/unsigned addend check blocking is_356080/init_univmem",
-    "description": "R217 closer found is_356080/init_univmem emits exact `lui v1, 0x1` (R_MIPS_HI16 mem) + `addiu a0, v1, -17560` (R_MIPS_LO16 mem = 0xBB68), but tucmp reports 2 diff lines (`47976` vs `-17560`) because tools/match_normalize.py line 66 skips addend <= 0xffff.",
-    "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented)."
-   },
-   {
-    "id": "R222",
-    "order": 169,
-    "phase": "P2",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching tools",
-    "read": [
-     "tools/tucmp.py",
-     "tools/automatch.py"
-    ],
-    "title": "tucmp splice garbles a draft that defines a helper before FN",
-    "description": "R218 closer: a draft that defines a static or inline helper ahead of the target function is mangled by automatch.splice_draft as used by tools/tucmp.py, so helper/inline hypotheses can only be tested with --srcfile on an edited TU copy. Make the splice keep extra helper definitions (or reject them with a clear message), with a test.",
-    "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes."
    }
   ],
   "completed_ids": [
@@ -343,6 +294,7 @@
    "R155",
    "R156",
    "R157",
+   "R158",
    "R159",
    "R16",
    "R160",
@@ -395,9 +347,11 @@
    "R216",
    "R217",
    "R218",
+   "R219",
    "R22",
    "R220",
    "R221",
+   "R222",
    "R223",
    "R224",
    "R225",

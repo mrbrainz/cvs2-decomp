@@ -2997,6 +2997,24 @@
   "note": "2026-11-04: Implemented. scratch_runs.scope puts work under /private/tmp/cvs2-work-* and deletes it on exit for daemon-target/session, ladder, ladder-permute, permuter-batch and automatch commands; matching.py run uses a temp attempt dir with a log_tail. Improved drafts are promoted into matching.db (drafts table + try/cache/drafts cache) by ladder keep(), permute_batch and run submissions; integration purges them. Run manifests are mirrored into the runs table. scratch_gc gained backfill-drafts, legacy-plan and legacy-apply (exact-plan approval); inventory reads matching.db references. Live: backfill stored 454 submitted drafts, 261 seeds, 2694 ladder drafts; legacy plan try/reports/legacy-gc-plan.json = 5,932 dirs/files, about 0.93 GiB allocated (min age 1 day) - NOT applied, awaiting user approval. Tests: 660, only the pre-existing backlog-board failure. Not run end to end against the live daemon/ladder. Dashboard local-run folders are R146."
  },
  {
+  "id": "R158",
+  "order": 130,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "tools/dashboard-tauri/core/src/pipeline.rs",
+   "tools/dashboard-tauri/app/build.rs",
+   "docs/matching-dashboard.html"
+  ],
+  "title": "App warns Rebuild needed when its source changed after it was built",
+  "description": "R157 only helps at launch. Record a source fingerprint at build time (build.rs) and have the status payload compare it with the tools/dashboard-tauri sources, tools/dashboard-tauri/helpers and docs/matching-dashboard.html on disk; the Pipeline tab shows Rebuild needed, like the Python dashboard stale_code message, and disables Run pipeline until the app is rebuilt.",
+  "done_when": "Editing a watched file while the app is open shows the message within one poll; a fresh build clears it; cargo tests cover the comparison.",
+  "note": "2026-11-23: Done (fa360581). app/build.rs writes a per-file content hash of the watched sources (core/src/fingerprint.rs: dashboard-tauri *.rs, Cargo.*, tauri.conf.json, helpers/, docs/matching-dashboard.html) and the app hands it to the controller; ladder_reason returns Rebuild needed while any differ, so the next status poll disables Run pipeline and starts/integrations get 409. A fresh build record clears it; the CLI server is unaffected. cargo tests: fingerprint unit tests and control.rs edited_app_source_shows_rebuild_needed_and_blocks_runs_until_rebuilt. live_checkout_parity failed only on git revision moving during the run (another session committing). Not checked by hand in the running app."
+ },
+ {
   "id": "R146",
   "order": 131,
   "phase": "P8",
@@ -3962,6 +3980,23 @@
   "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches and game INCLUDE_ASM."
  },
  {
+  "id": "R219",
+  "order": 166,
+  "phase": "P2",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/match_normalize.py",
+   "try/scratch/hswarm_20261121/closer/is_356080__init_univmem.c"
+  ],
+  "title": "Fix match_normalize R_MIPS_LO16 signed/unsigned addend check blocking is_356080/init_univmem",
+  "description": "R217 closer found is_356080/init_univmem emits exact `lui v1, 0x1` (R_MIPS_HI16 mem) + `addiu a0, v1, -17560` (R_MIPS_LO16 mem = 0xBB68), but tucmp reports 2 diff lines (`47976` vs `-17560`) because tools/match_normalize.py line 66 skips addend <= 0xffff.",
+  "done_when": "tools/match_normalize.py handles signed/unsigned LO16 addends cleanly with a unit test, and is_356080/init_univmem is verified and integrated (or exact remaining diff documented).",
+  "note": "2026-11-23: Done (dc0c0be5). reconcile_large_relocations skipped addends <= 0xffff, but splat's %lo(mem + 0xBB68) = 47976 is lui 0x1 + addiu -17560 in the object; the guard is now addend < 0x8000 (below that both print alike). Unit test test_signed_low_half_addend_below_0x10000 in test_cmpfn (its 3 StripData failures predate this). is_356080/init_univmem: tucmp MATCH, ninja byte-identical, integrated; 967 -> 966 game INCLUDE_ASM."
+ },
+ {
   "id": "R220",
   "order": 167,
   "phase": "P2",
@@ -3997,6 +4032,23 @@
   "description": "R218 covered the R217 near misses and 18 targets of the 21-60 band. Left: the rest of 21-60 and 61-150 in claim order (`matching.py bands --max-diff 150`), skipping the R220 register and delay-slot targets, plus R204/R210. Effect-shell recipe that matched in R218: typed PLW* locals, V3f/V4f copies for float runs, plain s16 [][2] tables, no s16 temps where the target has no dsll32/dsra32. TU prep candidates seen: body/body_main needs ReplayWork declared before it; pls26/type0C_int may need its table declared s16 [][2] (untested).",
   "done_when": "Run done and integrated with byte-identical ninja; Runs row in docs/matching-swarm.md; note with matches, tokens per match and game INCLUDE_ASM.",
   "note": "2026-11-22: 6 swarm-matcher workers, 36 targets (31 from diff 32-60 TU-grouped, 5 R204/R210 no-draft). 11 integrated (4a371ae4 and the 10 commits before it, prep 6911c9d1): ce/ce_name, ce_work_mov02_00, ce_work_mov02_01, demo/demo_play00, draw_13D3E0/draw_work_model_sub (R210), ef_2C2D60/ef_pguard_sp_set (R204), pl25/cmd_kick_ck, pshl21/pshl21_00_int, pshl2d/pshl2d_00_die0, set04/ef_comn_set, tk_327CD0/nwSetMenu_SelectHandleName. 1215 -> 1204 game INCLUDE_ASM. Worker tokens 14.1M cache reads / 0.55M writes / 0.19M output (about 1.3M reads per match); 5-hour window 29 -> 71%. tk_329BE0/nwSetMenu_LobbyTop tucmp MATCH but ninja rejected (R225). The 61-150 band was not reached; R204/R210 leftovers (entry_move_00340410, oder_sel_sub, Set_rank_name, esel_work_mov17 now compiles at diff 102) stay on those tickets."
+ },
+ {
+  "id": "R222",
+  "order": 169,
+  "phase": "P2",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/tucmp.py",
+   "tools/automatch.py"
+  ],
+  "title": "tucmp splice garbles a draft that defines a helper before FN",
+  "description": "R218 closer: a draft that defines a static or inline helper ahead of the target function is mangled by automatch.splice_draft as used by tools/tucmp.py, so helper/inline hypotheses can only be tested with --srcfile on an edited TU copy. Make the splice keep extra helper definitions (or reject them with a clear message), with a test.",
+  "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes.",
+  "note": "2026-11-23: Done (4604580b). automatch.split_helper_defs lifts whole helper definitions out of the draft head (brace matched; comments and literals skipped); _apply_one places them right above the target. A copy identical to the TU's is dropped (R209 case); a different one, or a helper the TU still has as INCLUDE_ASM, raises ValueError with a clear message (tucmp prints it as compile; matching.py already catches ValueError). SpliceParity tests; test_automatch 90 OK, test_matching 65 OK; tucmp scored a real is_356080 draft with an inline helper (60 diff lines, not compile)."
  },
  {
   "id": "R223",
