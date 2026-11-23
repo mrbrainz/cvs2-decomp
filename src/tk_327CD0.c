@@ -229,7 +229,55 @@ static void tk_eff_mv4(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwSetMenu_InputHandleName);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_mv6);
+extern f32 ffcursor_pos[];
+static void tk_eff_mv6(PLW *wk);
+static void tk_eff_mv6(PLW *wk) {
+    s8 temp_a1;
+    PLW *temp_s0;
+
+    temp_a1 = wk->unk_005;
+    temp_s0 = wk->link;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_005 = temp_a1 + 1;
+        netInit_Cursor(wk);
+        /* fallthrough */
+    case 1:
+        wk->unk_002 = 0;
+        if (wk->unk_020 == 0) {
+            if ((u8) temp_s0->unk_008[1] == 0) {
+                wk->unk_002 = 1;
+            }
+        } else {
+            if ((u8) temp_s0->unk_008[1] != 0) {
+                wk->unk_002 = 1;
+            }
+            M2C_FIELD(wk, f32 *, 0x30) = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2];
+            M2C_FIELD(wk, f32 *, 0x34) = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2 + 1];
+        }
+        if ((u8) temp_s0->unk_008[4] == 1) {
+            wk->unk_005 = 2;
+            netInit_Cursor(wk);
+        } else {
+            tk_bright_sub(wk);
+        }
+        break;
+    case 2:
+        if ((u8) temp_s0->unk_008[4] == 1) {
+            tk_kettei_sub(wk);
+        } else {
+            wk->unk_005 = 0;
+        }
+        break;
+    case 3:
+        if ((u8) temp_s0->unk_008[4] != 0) {
+            tk_bright_sub(wk);
+        } else {
+            wk->unk_005 = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rank_mark);
 
