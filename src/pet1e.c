@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+void mv0c_01();
 extern union { u8 v_u8[0xE / 1]; s8 v_s8[0xE / 1]; } foot_yure_t;
 static void pet1e_char_set(PLW *arg0, s32 arg1);
 static void efct_set_001AEBA0(PLW *wk);
@@ -657,7 +658,33 @@ void mv0c_00(void *arg0, M2C_UNK arg1) {
     mv0c_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_01);
+void mv0c_01(PLW *wk, PLW *arg1) {
+    s16 sp40[6];
+    s32 temp_v0;
+    PLW *temp_s0;
+
+    temp_s0 = *(PLW **) ((u8 *) arg1 + 0x3D8);
+    ef_char_move(wk);
+    *(V3f *) sp40 = *(V3f *) &temp_s0->pos_fx_x;
+    if (temp_s0->dir == 0) {
+        sp40[1] += (s16)(6.0f * temp_s0->unk_048);
+    } else {
+        sp40[1] -= (s16)(6.0f * temp_s0->unk_048);
+    }
+    sp40[3] += (s16)(52.0f * temp_s0->unk_04C);
+    wk->unk_022 = pl1e_get_dir(&wk->pos_fx_x, (M2C_UNK *) sp40);
+    pl1e_rate_sub(wk, 0xC8);
+    temp_v0 = basho_ck3(wk, arg1);
+    if (temp_v0 == 0) {
+        wk->dir = arg1->dir ^ 1;
+        return;
+    }
+    wk->dir = arg1->dir;
+    if (temp_v0 == 1) {
+        wk->unk_006 += 1;
+        pet1e_char_set(wk, 0xC);
+    }
+}
 
 void mv0c_02();
 void mv0c_02(void *arg0) {
