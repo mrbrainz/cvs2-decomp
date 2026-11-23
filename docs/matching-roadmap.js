@@ -271,24 +271,6 @@
     "done_when": "tucmp either scores a draft with a helper correctly or refuses it with a clear message; unit test added; test suite passes."
    },
    {
-    "id": "R232",
-    "order": 179,
-    "phase": "P9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching tools",
-    "read": [
-     ".claude/agents/swarm-matcher.md",
-     "tools/tucmp.py",
-     "tools/matching.py"
-    ],
-    "title": "Record the TU-context tucmp score as a queue attempt",
-    "description": "Swarm workers are told to trust tucmp.py (draft spliced into the TU) over matching.py run (draft compiled alone), but only run's diff reaches matching.db, so dashboard scores and sparklines can show diff 99 for a tucmp MATCH (dm06_id10_move). Record each tucmp result as an attempt (kind='tucmp', target, owner, diff_after, draft sha) inside the worker's existing per-attempt Bash call, e.g. a tucmp --record OWNER TOKEN flag or a matching.py subcommand, so it adds no worker turns. Update the swarm-matcher profile's attempt line. Do not change the profile or matching.py while a swarm run is active (docs/matching-swarm.md precondition 5).",
-    "done_when": "A swarm attempt writes a kind='tucmp' attempt row with the tucmp diff; worker turns per attempt unchanged; tests pass.",
-    "note": "2026-11-23: R233 already reads kind=tucmp attempts (owner swarm-TAG-wN, diff_after) for its sparklines. Also add tucmp to the attempt KINDS (match_telemetry.KINDS and Rust util::KINDS) or the Attempt stream shows such rows as incomplete."
-   },
-   {
     "id": "R237",
     "order": 181,
     "phase": "P9",
@@ -441,6 +423,7 @@
    "R23",
    "R230",
    "R231",
+   "R232",
    "R233",
    "R236",
    "R24",

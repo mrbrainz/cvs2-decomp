@@ -4123,6 +4123,24 @@
   "note": "2026-11-23: match_swarm.py start/result/finish/show (784e3025) on top of claim/brief/prior/tokens (9ab4d4dd). R230 run 5 recorded as runs row swarm-r230-5; show reproduces its Runs table line exactly. Orchestrator steps 1 and 8 updated."
  },
  {
+  "id": "R232",
+  "order": 179,
+  "phase": "P9",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   ".claude/agents/swarm-matcher.md",
+   "tools/tucmp.py",
+   "tools/matching.py"
+  ],
+  "title": "Record the TU-context tucmp score as a queue attempt",
+  "description": "Swarm workers are told to trust tucmp.py (draft spliced into the TU) over matching.py run (draft compiled alone), but only run's diff reaches matching.db, so dashboard scores and sparklines can show diff 99 for a tucmp MATCH (dm06_id10_move). Record each tucmp result as an attempt (kind='tucmp', target, owner, diff_after, draft sha) inside the worker's existing per-attempt Bash call, e.g. a tucmp --record OWNER TOKEN flag or a matching.py subcommand, so it adds no worker turns. Update the swarm-matcher profile's attempt line. Do not change the profile or matching.py while a swarm run is active (docs/matching-swarm.md precondition 5).",
+  "done_when": "A swarm attempt writes a kind='tucmp' attempt row with the tucmp diff; worker turns per attempt unchanged; tests pass.",
+  "note": "2026-11-23: R233 already reads kind=tucmp attempts (owner swarm-TAG-wN, diff_after) for its sparklines. Also add tucmp to the attempt KINDS (match_telemetry.KINDS and Rust util::KINDS) or the Attempt stream shows such rows as incomplete. Done 2026-11-23 (84800513): tucmp.py --record OWNER TOKEN -> matching.record_tucmp (claim-checked kind=tucmp attempt with diff_after, outcome, draft sha); tucmp in KINDS (Python + Rust); swarm-matcher C(f) passes --record, so no extra turns. Verified with the real compiler on dm/jd_ok_ck (diff=249 recorded, wrong token refused); the test attempt row (owner r232-test) is left in matching.db. Not yet seen in a live swarm run."
+ },
+ {
   "id": "R233",
   "order": 180,
   "phase": "P9",
