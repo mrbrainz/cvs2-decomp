@@ -106,7 +106,11 @@ def verify_target(target, draft_path, root=ROOT):
     src = root / 'src' / (tu + '.c')
     if src.is_file():  # R230: a sibling landed the same typedef first; stage the draft without the copy
         text = Path(draft_path).read_text(errors='replace')
-        clean, stripped = draft_gate.strip_tu_duplicates(text, src.read_text(errors='replace'))
+        tu_text = src.read_text(errors='replace')
+        # D25 run 4: only declarations the TU makes before FN's INCLUDE_ASM are visible to FN; a copy of a
+        # declaration that comes later (vms Ps2_card_work) must stay in the draft or it no longer compiles.
+        at = re.search(r'INCLUDE_ASM\("[^"]*",\s*' + re.escape(fn) + r'\);', tu_text)
+        clean, stripped = draft_gate.strip_tu_duplicates(text, tu_text[:at.start()] if at else tu_text)
         if stripped:
             import match_db
             store = root / 'try/matching'
