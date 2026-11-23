@@ -1369,7 +1369,48 @@ void *arg0;
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub2);
+typedef struct { f32 x, y, z; } EV3;
+extern u8 end_ang_tbl[];
+extern u8 end_pos_tbl[];
+extern u8 end_scl_tbl[];
+void ending_set_sub2(s8 *arg0, s32 arg1);
+void ending_set_sub2(s8 *arg0, s32 arg1) {
+    s32 i;
+    u8 *e;
+    f32 zero = 0.0f;
+
+    for (i = 0; i < arg1; i++) {
+        e = (u8 *)Pull_work(0, 5, 0);
+        if (e == 0) {
+            return;
+        }
+        *(void **)(e + 0x10) = exbs_set_move;
+        *(s8 *)(e + 2) = 0;
+        *(s8 *)(e + 0x22) = i;
+        *(s8 *)(e + 0x23) = arg0[0];
+        *(s8 *)(e + 7) = arg0[1];
+        *(EV3 *)(e + 0x30) = ((EV3 *)&end_pos_tbl)[arg0[2]];
+        *(EV3 *)(e + 0x7C) = ((EV3 *)&end_ang_tbl)[arg0[3]];
+        *(EV3 *)(e + 0x48) = ((EV3 *)&end_scl_tbl)[arg0[4]];
+        *(s32 *)(e + 0x90) = arg0[5];
+        *(s16 *)(e + 0x88) = *(s16 *)(e + 0x90);
+        *(u8 **)(e + 0x2C) = model_work + 0x40;
+        *(s16 *)(e + 0x1C) = 0;
+        *(s16 *)(e + 0x1E) = 0;
+        *(s8 *)(e + 0x8F) = 0;
+        *(s32 *)(e + 0x28) = 1;
+        arg0 += 6;
+        if (*(f32 *)(e + 0x7C) != zero) {
+            *(s32 *)(e + 0x28) |= 2;
+        }
+        if (*(f32 *)(e + 0x80) != zero) {
+            *(s32 *)(e + 0x28) |= 4;
+        }
+        if (*(f32 *)(e + 0x84) != zero) {
+            *(s32 *)(e + 0x28) |= 8;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub3);
 
