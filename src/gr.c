@@ -72,7 +72,7 @@ void cs_replay01(void) {
 s32 shot_ng_ck();
 s32 shot_ok_ck();
 static void replay_set01(s8 arg0);
-extern void gr_vm_data_set(int);
+static void gr_vm_data_set(s32 arg0);
 extern void sel_item00_set(void);
 extern void replay_set00(int);
 extern int vm_left_check(void);
@@ -310,7 +310,64 @@ void cs_replay04(void) {
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_load_func);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_vm_data_set);
+extern s8 gr_data_ix;
+extern u8 ReplayInfo[];
+extern s8 gr_data_cnt;
+extern s8 gr_data_num;
+extern s8 gr_data_ptr;
+extern s8 gr_no_data_f;
+extern s8 gr_panel_num;
+static void gr_vm_data_set(s32 arg0) {
+    s32 j;
+    s16 i;
+    u8 *p;
+    u8 *p2;
+    s16 i2;
+    u8 *p3;
+    s16 k;
+
+    p = ReplayInfo;
+    gr_data_num = 0;
+    gr_data_ptr = 0;
+    gr_data_ix = 0;
+    gr_data_cnt = 0;
+    for (i = 0; i < 10; i++, p += 0x14) {
+        if (p[9] == 1) {
+            gr_data_num += 1;
+        }
+    }
+    gr_panel_num = 10;
+    for (i2 = 9, p2 = ReplayInfo + 0xB4; i2 >= 0; i2--, p2 -= 0x14) {
+        if (p2[9] == 1) {
+            break;
+        }
+        gr_panel_num -= 1;
+    }
+    if (arg0 != 0) {
+        if (mc_w[3] == 2) {
+            gr_no_data_f = 0;
+        } else if (gr_data_num >= 10) {
+            gr_no_data_f = 0;
+        } else {
+            gr_no_data_f = 1;
+        }
+        if (gr_no_data_f != 0) {
+            p3 = ReplayInfo;
+            for (k = 0; (j = k) < 10; k++, p3 += 0x14) {
+                if (p3[9] == 0) {
+                    ReplayInfo[9 + j * 0x14] = 2;
+                    break;
+                }
+            }
+            if (j < gr_data_num) {
+                gr_no_data_f = 0;
+            }
+        }
+        gr_panel_num += gr_no_data_f;
+        return;
+    }
+    gr_no_data_f = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", vm_left_check);
 
