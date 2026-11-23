@@ -2,7 +2,9 @@
 ROOT := ../..
 # OPT=1 builds the generated code at -O1 into port/build/recomp-O1 (about 2.5x the flips/s of the default -O0, P34).
 OPT ?= 0
-PROBE := ../build/recomp$(if $(filter-out 0,$(OPT)),-O$(OPT))/probe
+# COVERAGE=1 (P65) builds into port/build/recomp-cov-O<N>; run with CVS2_BOOT_COVERAGE=<file> (port/tools/boot_coverage.h).
+COVERAGE ?= 0
+PROBE := ../build/recomp$(if $(filter 1,$(COVERAGE)),-cov-O$(OPT),$(if $(filter-out 0,$(OPT)),-O$(OPT)))/probe
 # ELF= overrides the guest image, e.g. ELF=../../disc/SLUS_202.46 (relative: abspath splits on spaces) when another
 # session is rebuilding build/ (s80r2).
 ELF ?= $(ROOT)/build/SLUS_202.46.elf
@@ -10,7 +12,7 @@ ELF ?= $(ROOT)/build/SLUS_202.46.elf
 GENERATED ?= $(wildcard $(ROOT)/port/build/recomp-gen/out2)
 .PHONY: all test probe runtime
 all:
-	cd $(ROOT) && python3 tools/recomp_build.py --opt $(OPT) $(if $(GENERATED),--generated "$(abspath $(GENERATED))",)
+	cd $(ROOT) && python3 tools/recomp_build.py --opt $(OPT) $(if $(filter 1,$(COVERAGE)),--coverage,) $(if $(GENERATED),--generated "$(abspath $(GENERATED))",)
 runtime:
 	cmake --build $(ROOT)/tools/compilers/ps2recomp/out --target ps2_runtime -j8
 test: all

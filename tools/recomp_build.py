@@ -42,11 +42,16 @@ def main():
     ap.add_argument('--opt', choices=['0', '1', '2'], default='0',
                     help='-O level for generated code; non-zero builds into port/build/recomp-O<N> (P34)')
     ap.add_argument('--jobs', type=int, default=8)
+    ap.add_argument('--coverage', action='store_true',
+                    help='P65: record the first flip each generated body runs (CVS2_BOOT_COVERAGE=<file>); '
+                         'builds into port/build/recomp-cov-O<N>')
     args = ap.parse_args()
     root = pathlib.Path(__file__).resolve().parents[1]
     upstream = root/'tools/compilers/ps2recomp'
     build = upstream/'out'
     output = root/('port/build/recomp' if args.opt == '0' else 'port/build/recomp-O' + args.opt)
+    if args.coverage:
+        output = root/('port/build/recomp-cov-O' + args.opt)
     output.mkdir(parents=True, exist_ok=True)
     commands = subprocess.check_output(['ninja', '-C', str(build), '-t', 'commands', 'ps2EntryRunner'], text=True).splitlines()
     link = shlex.split(next(c for c in commands if '-o ps2xRuntime/ps2EntryRunner ' in c))
@@ -106,10 +111,14 @@ def main():
         source_flags = flags + ['-O2'] if source.name == 'gs_raster.cpp' else flags
         if args.generated and source.parent == generated:  # P07: EE FPU rounding (port/recomp/ee_fpu.h)
             source_flags = source_flags + ['-include', str(root/'port/recomp/ee_fpu.h'), '-frounding-math', '-ffp-contract=off']
+            if args.coverage:  # P65: generated PS_LOG_ENTRY hook, see port/tools/boot_coverage.h
+                source_flags = source_flags + ['-DPS2_FUNCTION_LOG_TRACKER', '-include', str(root/'port/tools/boot_coverage.h')]
         cmd = ['c++', *source_flags, '-c', str(source), '-o', str(obj)]
         stamp = obj.with_suffix('.flags')
         signature = repr(source_flags)
         dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h', root/'port/recomp/ee_fpu.h']
+        if args.coverage:
+            dependencies.append(root/'port/tools/boot_coverage.h')
         if (obj.exists() and stamp.exists() and stamp.read_text() == signature
                 and obj.stat().st_mtime >= max(headers, *(p.stat().st_mtime for p in dependencies))):
             return str(obj)

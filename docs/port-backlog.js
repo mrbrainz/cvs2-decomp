@@ -334,7 +334,7 @@
     "order": 52,
     "phase": "Q5",
     "size": "L",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P76"
     ],
@@ -347,7 +347,8 @@
     "title": "Native cold boot to title entry",
     "description": "Initialize the native game from launch using local disc and save data, host middleware, and explicit fallback for unmatched game bodies. Reach the documented P64 title-entry state through startup code without loading its fixture. Log each reached boundary and make missing behavior fail visibly.",
     "done_when": "A fresh native launch reaches the P64 title-entry state twice with the same Sys, PLW and title-state hashes; the boot log identifies all native, shim and fallback calls and contains no unexpected holes.",
-    "origin": "User 2026-11-20: add desktop-port work after P64"
+    "origin": "User 2026-11-20: add desktop-port work after P64",
+    "note": "2026-11-23 (claude-opus-5.5): Boot-path inventory. `make -C port/recomp OPT=1 COVERAGE=1 all` + CVS2_BOOT_COVERAGE records each generated body's first flip (port/tools/boot_coverage.h, PS2Recomp unedited); tools/recomp_boot_coverage.py classifies. Two runs: identical logs, title entry byte-identical to P70. Before demo_wait00 (flip 701): 708 bodies = 174 matched game (37 TUs), 48 game asm (21 TUs; matching ticket D25), 486 library/SDK (82 TUs; largest flmatmul33 38, convertmodelmeshamo 28, cvfs 22, adxstm 22, adxf 22, adxm 19, plmatinit 19). Host overrides are not in the log. Next: native boot harness design (game main/init sequence on host types, library through shims, explicit logged fallback per asm body)."
    },
    {
     "id": "P84",
