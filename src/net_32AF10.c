@@ -4,7 +4,7 @@
 
 static void net_vs_room05_mv();
 void tk_eff_dummy();
-void net_vs_room01_mv();
+static void net_vs_room01_mv(u8 *w);
 void net_vs_room02_mv();
 void net_vs_room03_mv();
 static void tk_eff_mv_0032B0B0(void);
@@ -52,7 +52,41 @@ static void tk_eff_mv_0032B0B0(void) {
     nfSetSize(1.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room01_mv);
+extern s8 Cursor_ptr;
+extern s8 Shot_ptr;
+extern u8 floor_cursor_tbl__80[];
+static void net_vs_room01_mv(u8 *w) {
+    s8 st;
+
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        *(s32 *) (w + 0x28) |= 0x10;
+        *(s32 *) (w + 0x50) = 0x3F800000;
+        *(s32 *) (w + 0x4C) = 0x3F800000;
+        netInit_Cursor(w);
+        /* fallthrough */
+    case 1:
+        *(f32 *) (w + 0x30) = *(f32 *) (floor_cursor_tbl__80 + (Cursor_ptr * 0xC));
+        *(f32 *) (w + 0x34) = *(f32 *) ((u8 *) (floor_cursor_tbl__80 + 4) + (Cursor_ptr * 0xC));
+        *(f32 *) (w + 0x48) = *(f32 *) ((u8 *) (floor_cursor_tbl__80 + 8) + (Cursor_ptr * 0xC));
+        if (Shot_ptr != 0) {
+            w[4] = w[4] + 1;
+            netInit_Cursor(w);
+        } else {
+            tk_bright_sub(w);
+        }
+        break;
+    case 2:
+        tk_kettei_sub(w);
+        if (Shot_ptr == 0) {
+            w[4] = 0;
+            w[2] = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room02_mv);
 
