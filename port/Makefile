@@ -289,6 +289,10 @@ titletest: $(BUILD)/title_slice
 titlefixturetest: $(BUILD)/title_slice
 	./$(BUILD)/title_slice "$${PORT_TITLE_ENTRY:?set PORT_TITLE_ENTRY to the ignored P70 capture path}"
 
+# P66: one Start edge at title frame 48 through the host pad decoder into the MainMenu (mode 3) handoff.
+titlestarttest: $(BUILD)/title_slice
+	PORT_TITLE_START_PROBE=1 ./$(BUILD)/title_slice $${PORT_TITLE_ENTRY}
+
 # P74: both paths execute the same P70 title entry twice; CPU raw frames are the
 # local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.
 TITLE_GPU_OUT ?= ../try/scratch/p74
