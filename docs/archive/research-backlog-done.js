@@ -79,5 +79,22 @@
   "description": "Permuter returns none on if_read7-style targets; MWCC paddub probably from a 64-bit/u128 arg (UNVERIFIED).",
   "done_when": "Minimal C that emits paddub recorded in NOTES.md, or disproved.",
   "note": "2026-11-01: Disproved 64-bit/u128 arg hypothesis; MWCC PS2 uses paddub rd, rs, $zero (0x70000028) as standard 128-bit GPR move and paddub rd, zero, zero to clear registers (even in 32-bit int f(int a) { return a; }). if_read7 diff was caused by m2c incorrectly chaining a0_work_calc(1) into if_read_sub, missing incoming wk copy into v0 preserved across the static helper call (which matched in R71). Findings recorded in NOTES.md."
+ },
+ {
+  "id": "D05",
+  "order": 11,
+  "phase": "T2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "RE / Mechanics docs",
+  "read": [
+   "docs/mechanics.md top (pcsx2 MCP how-to)",
+   "docs/mechanics.md Session 60 (pl_lever_set input path), line ~659 (+0x4F0 writer not found), Session 83 s83c/s83d (charge special traced)"
+  ],
+  "title": "Live pad -> PLW+0x4F0 source, plus one normal and one 236P to move start",
+  "description": "Rescoped 2026-11-23: harness traces (s60, s83c/s83d) already cover pl_lever_set and a charge special end to end; do not repeat them. In live PCSX2: (1) find what fills the pad word that PLW+0x4F0 points at (Csw 0x49D580 in the harness) from the real controller, and the chain from the pad library to it; (2) trace one normal and one motion special (Ryu 236P, cmd_236p_tbl 0x3F10E0) from pad word to move start, confirming the harness path holds without stubs.",
+  "done_when": "Writer address(es) of the +0x4F0 pad word with the call chain from the pad read; ordered call/field trace with addresses for one normal and Ryu 236P in a live match; recorded in docs/mechanics.md.",
+  "note": "2026-11-23 Done (traced PCSX2): Psw written in VBlankInIrq -> CS_IORead 0x13BF84; Csw by MainGame -> sw_set -> sw_data_conv_sub 0x19F9A4; Ryu 236P via pl00_special_ck -> cmd_hadou_ck -> command_check(cmd_236p_tbl) -> pl_special_set -> pl00_sp10 same frame, fireball pshl00_set 9 VBlanks later; standing LP via pl_mv001 -> pl_atck_ck -> pl_atck_set -> pl00_nml_p00 -> pl_char_set(3,1). docs/mechanics.md D05 section."
  }
 ];
