@@ -8,7 +8,7 @@ void nfReload_Init();
 
 M2C_UNK ADXF_Close(s32);
 s32 ADXF_GetStat(s32);
-M2C_UNK LoadTask();
+void LoadTask(void);
 M2C_UNK flFlip(M2C_UNK);
 extern s32 adxf;
 static void FcloseForce();
@@ -55,7 +55,83 @@ s32 LoadReqKill(void) {
     return memset((s32) load_w.a, 0, 0x10);
 }
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", LoadTask);
+s32 ADXF_GetFsizeSct(s32);
+s32 ADXF_Open(s32, M2C_UNK);
+s32 ADXF_OpenAfs(s32, s32);
+M2C_UNK ADXF_ReadNw(s32, s32, s32);
+s32 adxf_open_ck();extern u8 RomData[];
+extern s32 load_err;
+extern s32 rsct;
+void LoadTask(void) {
+    s32 v;
+    s32 a0;
+    s32 a1;
+    s32 st;
+    s8 *w = load_w.a;
+    s32 *q;
+
+    q = (s32 *)(LoadQArea + (load_w.f0_s16 * 0x10));
+    switch (load_w.a[4]) {
+    case 0:
+        if (w[5] == 0) {
+            break;
+        }
+        FcloseForce();
+        load_err = 0;
+        w[4] = w[4] + 1;
+    case 1:
+        if (adxf_open_ck() == 0) {
+            break;
+        }
+        v = q[0];
+        a0 = (v >> 0x10) & 0xFFFF;
+        a1 = v & 0xFFFF;
+        if (a0 == 0) {
+            a0 = 2;
+        }
+        if (a0 == 0) {
+            adxf = ADXF_Open(*(s32 *)(RomData + (a1 * 4)), 0);
+        } else {
+            adxf = ADXF_OpenAfs(a0, a1);
+        }
+        if (adxf == 0) {
+            break;
+        }
+        q[2] = ADXF_GetFsizeSct(adxf);
+        q[3] = 0;
+        w[4] = w[4] + 1;
+        break;
+    case 2:
+        rsct = q[2];
+        ADXF_ReadNw(adxf, rsct, q[1] + (q[3] << 0xB));
+        w[4] = w[4] + 1;
+        break;
+    case 3:
+        st = ADXF_GetStat(adxf);
+        w[6] = st;
+        if (st == 2) {
+            break;
+        }
+        if (st == 4) {
+            ADXF_Close(adxf);
+            adxf = 0;
+            w[4] = 1;
+            break;
+        }
+        w[4] = w[4] + 1;
+        break;
+    case 4:
+        ADXF_Close(adxf);
+        adxf = 0;
+        w[4] = 0;
+        *(s16 *)&w[0] = *(s16 *)&w[0] + 1;
+        *(s16 *)&w[0] = *(s16 *)&w[0] & 0x1F;
+        if (*(s16 *)&w[0] == *(s16 *)&w[2]) {
+            w[5] = 0;
+        }
+        break;
+    }
+}
 
 typedef struct { s32 a; s32 b; s32 p; s32 c; s32 d[4]; } NfTex;
 extern s32 RAM_FREE_WORK_START;
