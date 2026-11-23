@@ -1119,7 +1119,52 @@ void pl1a_sp50(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x1B);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp51);
+s32 catch_check(PLW *, s32);
+void pl1a_sp51(PLW *wk);
+void pl1a_sp51(PLW *wk) {
+    u8 temp_v1;
+    u8 *p = &wk->unk_3C0[0];
+
+    *p = 0;
+    p[1] = 0;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        if (catch_check(wk, wk->unk_142 + 0x60) == 1) {
+            wk->step = 3;
+            super_add(wk, 4);
+            ok_catch(wk);
+            pl_catch_sd(wk);
+            temp_v1 = wk->unk_142;
+            switch (temp_v1) {                      /* irregular */
+            case 0:
+                wk->vel_x = 0x70000;
+                wk->acc_x = 0;
+                wk->vel_y = 0;
+                wk->acc_y = 0;
+                *p = 0x34;
+block_12:
+                break;
+            case 1:
+                wk->vel_x = 0x78000;
+                wk->acc_x = 0;
+                wk->vel_y = 0;
+                wk->acc_y = 0;
+                *p = 0x37;
+                goto block_12;
+            case 2:
+                wk->vel_x = 0x80000;
+                wk->acc_x = 0;
+                wk->vel_y = 0;
+                wk->acc_y = 0;
+                *p = 0x3A;
+                goto block_12;
+            }
+            pl_char_set(wk, 2, wk->unk_142 + 0x1E);
+            return;
+        }
+        wk->step += 1;
+    }
+}
 
 void pl1a_sp53(PLW *arg0);
 void pl1a_sp53(PLW *arg0) {
@@ -1218,7 +1263,6 @@ void pl1a_sp60(PLW *wk) {
     pl_char_set(wk, 2, 0x24);
 }
 
-s32 catch_check(PLW *, s32);
 void pl1a_sp61();
 void pl1a_sp61(PLW *wk) {
     pl_char_move(wk);
