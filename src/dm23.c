@@ -149,7 +149,33 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_mes_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_ini);
+extern u8 model_work[];
+extern u8 dm23_ang_tbl[];
+extern u8 dm23_fad_tbl[];
+extern u8 dm23_pos_tbl[];
+extern u8 dm23_scl_tbl[];
+extern u8 dm23_set_tbl[];
+extern u8 dm23_tbl[];
+static void dm23_work_ini(PLW *wk);
+static void dm23_work_ini(PLW *wk) {
+    struct r170_vec3 { f32 x, y, z; };
+    struct r170_vec4 { f32 x, y, z, w; };
+    s8 *temp_v1;
+    s8 *temp_a1;
+
+    wk->unk_022 = 0;
+    temp_v1 = (s8 *) ((((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)]) + (wk->vel_x * 8));
+    temp_a1 = (s8 *) ((((s32 *)dm23_tbl)[temp_v1[1]]) + (wk->unk_022 * 8));
+    *(struct r170_vec3 *)((u8 *)wk + 0x30) = *(struct r170_vec3 *)(dm23_pos_tbl + temp_a1[2] * 0xC);
+    *(struct r170_vec3 *)((u8 *)wk + 0x48) = *(struct r170_vec3 *)(dm23_scl_tbl + temp_a1[3] * 0xC);
+    *(struct r170_vec3 *)((u8 *)wk + 0x7C) = *(struct r170_vec3 *)(dm23_ang_tbl + temp_a1[4] * 0xC);
+    *(struct r170_vec4 *)((u8 *)wk + 0x60) = *(struct r170_vec4 *)(dm23_fad_tbl + temp_a1[5] * 0x10);
+    wk->disp_flags = 0x41F;
+    wk->unk_088 = (s16) temp_v1[0];
+    wk->unk_02C = model_work + 0x40;
+    wk->timer = *(s16 *)temp_a1;
+    wk->unk_002 = temp_a1[7];
+}
 
 static void dm23_work_move(PLW *wk) {
     dm23_work_move_jp__230[wk->unk_020]();

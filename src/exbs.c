@@ -949,7 +949,55 @@ void exbs_set_move0b(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0c);
+void exbs_set_move0c(PLW *wk);
+void exbs_set_move0c(PLW *wk) {
+    f32 temp_f0;
+    s8 temp_a2;
+
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+        wk->timer = 0x1E;
+        M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x14;
+        M2C_FIELD(wk, f32 *, 0x50) = 1.0f;
+        M2C_FIELD(wk, f32 *, 0x4C) = 1.0f;
+        M2C_FIELD(wk, f32 *, 0x48) = 1.0f;
+        M2C_FIELD(wk, s32 *, 0x80) = 0x42B40000;
+        M2C_FIELD(wk, s32 *, 0x38) = 0xC21C0000;
+        M2C_FIELD(wk, f32 *, 0x58) = 15.0f / (f32) wk->timer;
+    case 1:
+        wk->timer = wk->timer - 1;
+        if (wk->timer < 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->timer = 0x1E;
+            M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x20;
+            M2C_FIELD(wk, f32 *, 0x60) = 1.0f;
+            M2C_FIELD(wk, f32 *, 0x58) = 1.0f / (f32) wk->timer;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        } else {
+            temp_f0 = M2C_FIELD(wk, f32 *, 0x48) + M2C_FIELD(wk, f32 *, 0x58);
+            M2C_FIELD(wk, f32 *, 0x48) = temp_f0;
+            M2C_FIELD(wk, f32 *, 0x50) = temp_f0;
+            M2C_FIELD(wk, f32 *, 0x4C) = temp_f0;
+        }
+        break;
+    case 2:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->unk_002 = 0;
+        } else {
+            temp_f0 = M2C_FIELD(wk, f32 *, 0x60);
+            M2C_FIELD(wk, f32 *, 0x60) = temp_f0 - M2C_FIELD(wk, f32 *, 0x58);
+        }
+        break;
+    case 3:
+        Push_work(wk);
+        break;
+    }
+}
 
 void exbs_set_move0d(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
@@ -1038,7 +1086,56 @@ void exbs_set_move0e(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0f);
+void exbs_set_move0f(PLW *wk);
+void exbs_set_move0f(PLW *wk) {
+    f32 temp_f0;
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0x0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->unk_002 = 1;
+        M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x400;
+        M2C_FIELD(wk, f32 *, 0x6C) = 0.0f;
+        M2C_FIELD(wk, f32 *, 0x68) = 0.0f;
+        M2C_FIELD(wk, f32 *, 0x64) = 0.0f;
+        wk->timer = 0x3C;
+    case 0x1:
+        if (comn_dead_ck(wk) == 0) {
+            wk->timer = wk->timer - 1;
+            if (wk->timer < 0) {
+                wk->unk_004 = wk->unk_004 + 1;
+                wk->timer = 0x3C;
+                M2C_FIELD(wk, f32 *, 0x54) = 1.0f / (f32) wk->timer;
+                CpSnd_sl_vo_Req(7, 8, 0);
+            }
+        }
+        break;
+    case 0x2:
+        if (comn_dead_ck(wk) == 0) {
+            wk->timer = wk->timer - 1;
+            if (wk->timer <= 0) {
+                wk->unk_004 = wk->unk_004 + 1;
+                M2C_FIELD(wk, f32 *, 0x6C) = 1.0f;
+                M2C_FIELD(wk, f32 *, 0x68) = 1.0f;
+                M2C_FIELD(wk, f32 *, 0x64) = 1.0f;
+            } else {
+                temp_f0 = M2C_FIELD(wk, f32 *, 0x64) + M2C_FIELD(wk, f32 *, 0x54);
+                M2C_FIELD(wk, f32 *, 0x64) = temp_f0;
+                M2C_FIELD(wk, f32 *, 0x6C) = temp_f0;
+                M2C_FIELD(wk, f32 *, 0x68) = temp_f0;
+            }
+        }
+        break;
+    case 0x3:
+        comn_dead_ck(wk);
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 void exbs_set_move10(void *arg0, M2C_UNK arg2);
 void exbs_set_move10(void *arg0, M2C_UNK arg2) {

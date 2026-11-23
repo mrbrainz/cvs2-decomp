@@ -303,7 +303,86 @@ static s32 icon_disp_type1(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_kabe);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv00);
+extern s8 task_init_tbl__752[];
+extern u8 task_sel_tbl__751[];
+void tk_lever_ck4(void *, s32, s32, void *);
+static void tk_mmenu_mv00(PLW *arg0);
+static void tk_mmenu_mv00(PLW *arg0) {
+    f32 temp_f0;
+    f32 temp_f0_2;
+    s16 temp_a0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v1 = arg0->unk_004;
+    switch (temp_v1) {
+    case 0:
+        arg0->unk_004 = (s8) (temp_v1 + 1);
+        arg0->unk_030 = 0;
+        arg0->unk_034 = -60.0f;
+        M2C_FIELD(arg0, s32 *, 0x38) = 0x40400000;
+        M2C_FIELD(arg0, f32 *, 0x58) = 6.0f;
+        arg0->unk_08C = task_init_tbl__752[((s8) arg0->unk_020 >> 1)];
+        break;
+    case 1:
+        temp_v1_2 = arg0->unk_005;
+        switch (temp_v1_2) {
+        case 0:
+            arg0->unk_034 += M2C_FIELD(arg0, f32 *, 0x58);
+            temp_f0 = arg0->unk_034;
+            if (!(temp_f0 < 0.0f)) {
+                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                arg0->unk_034 = 0.0f;
+                break;
+            }
+            if ((tk_sw_on_ck(0x110) != 0) || (VS_SEARCH_FLAG != 0)) {
+                arg0->unk_005 = 3;
+                Sound_Heart_SYSTEM(0, 0x93);
+            }
+            break;
+        case 1:
+            tk_lever_ck4(&arg0->unk_08C, 2, 3, (u8 *)task_sel_tbl__751 + (((s8) arg0->unk_020 >> 1) * 3));
+            if (tk_sw_on_ck(0x20) != 0) {
+                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                arg0->timer = 0x10;
+                ROOM_EXIT_FLAG = arg0->unk_08C + 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                break;
+            }
+            if ((tk_sw_on_ck(0x110) != 0) || (VS_SEARCH_FLAG != 0)) {
+                arg0->unk_005 = 3;
+                Sound_Heart_SYSTEM(0, 0x93);
+            }
+            break;
+        case 2:
+            temp_a0 = arg0->timer;
+            arg0->timer = (s16) (temp_a0 - 1);
+            if (temp_a0 != 0) {
+                break;
+            }
+            arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+            /* fallthrough */
+        case 3:
+            arg0->unk_034 -= M2C_FIELD(arg0, f32 *, 0x58);
+            temp_f0_2 = arg0->unk_034;
+            if (temp_f0_2 <= -60.0f) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                arg0->unk_034 = -60.0f;
+                if (ROOM_EXIT_FLAG == 0) {
+                    TASK_ACT_FLAG = 0;
+                } else {
+                    TASK_ACT_FLAG = 2;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        tk_eff_release(arg0);
+        break;
+    }
+}
 
 static void tk_mmenu_mv02();
 static void tk_mmenu_mv02(void *arg0) {
@@ -322,7 +401,7 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv01);
 
 extern u8 COM_R_No_1;
 extern u8 mask_type_tbl[];
-extern s32 tk_mmenu_mv00[];
+static void tk_mmenu_mv00(PLW *arg0);
 extern s32 tk_mmenu_mv01[];
 void tk_taskbar_disp(void);
 void tk_taskbar_disp(void) {

@@ -474,7 +474,52 @@ void ce_load(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_ccng);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_exit);
+void ce_exit(void);
+void ce_exit(void) {
+    s8 old;
+    s32 s0;
+    s32 sw;
+    s8 n;
+
+    if (color_edit_work.bytes[9] == 0) {
+        Sys->unk_000[4] += 1;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[6] = 0;
+        return;
+    }
+    s0 = (u16)op_swdata();
+    mes_window(1, 1);
+    if (s0 != 0) {
+        sw = s0 & 0xFFFF;
+        old = color_edit_work.bytes[0xF];
+        if ((sw & 4) == 4) {
+            n = (old + 1) % 2;
+            color_edit_work.bytes[0xF] = n;
+        } else if ((sw & 8) == 8) {
+            n = (old + 1) % 2;
+            color_edit_work.bytes[0xF] = n;
+        }
+        if (old != color_edit_work.bytes[0xF]) {
+            cs_snd_cur2(0);
+            return;
+        }
+        if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            cs_snd_can(0);
+            Sys->unk_000[5] = 0;
+            return;
+        }
+        if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            cs_snd_ok(0);
+            if (color_edit_work.bytes[0xF] == 1) {
+                Sys->unk_000[4] += 1;
+                Sys->unk_000[5] = 0;
+                Sys->unk_000[6] = 0;
+                return;
+            }
+            Sys->unk_000[5] = 0;
+        }
+    }
+}
 
 static void cs_c_edit_plt_backup();
 extern u8 ColorRam[];
@@ -971,7 +1016,25 @@ void ce_work_mov09_00(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov09_01);
+void ce_work_mov09_01(void *arg0);
+void ce_work_mov09_01(void *arg0) {
+    struct { s8 p[0x64]; f32 v[3]; } *q = arg0;
+    u32 a, b, c;
+    u16 v;
+
+    v = ((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]];
+    a = ((s32)v >> shift_tbl[0]) & 0x1F;
+    b = ((s32)v >> shift_tbl[1]) & 0x1F;
+    c = ((s32)v >> shift_tbl[2]) & 0x1F;
+    q->v[0] = 0.032258064f * (f32)a;
+    q->v[1] = 0.032258064f * (f32)b;
+    q->v[2] = 0.032258064f * (f32)c;
+    if (Sys->unk_000[5] != 2) {
+        q->v[0] *= 0.5f;
+        q->v[1] *= 0.5f;
+        q->v[2] *= 0.5f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0a);
 

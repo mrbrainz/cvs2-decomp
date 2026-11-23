@@ -321,7 +321,54 @@ void pl_sel_sub_grv_ck(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grb);
+void pl_sel_sub_grb(PLW *wk);
+void pl_sel_sub_grb(PLW *wk) {
+    s32 temp_a0;
+    s32 temp_a1;
+    u16 *pad;
+    u8 *p;
+
+    temp_a1 = wk->unk_518[0x14];
+    pad = M2C_FIELD(wk, u16 **, 0x4EC);
+    temp_a0 = pad[2] | pad[8];
+    if (temp_a0 & 1) {
+        wk->unk_518[0x14] = temp_a1 - 1;
+    } else if (temp_a0 & 2) {
+        wk->unk_518[0x14] = temp_a1 + 1;
+    }
+    if (Sys->unk_137[2] == 0) {
+        if (wk->unk_518[0x14] < 0) {
+            wk->unk_518[0x14] += 6;
+        }
+        if (wk->unk_518[0x14] >= 6) {
+            wk->unk_518[0x14] -= 6;
+        }
+    } else {
+        if (wk->unk_518[0x14] < 0) {
+            wk->unk_518[0x14] += 8;
+        }
+        if (wk->unk_518[0x14] >= 8) {
+            wk->unk_518[0x14] -= 8;
+        }
+    }
+    if (wk->unk_518[0x14] != temp_a1) {
+        reload_flag |= wk->unk_4B3[0x25] + 4;
+        CpSnd_sl_vo_Req((wk->unk_548 * 4) & 0xFF, 8, 0);
+    }
+    if ((*(u16 **)(wk->unk_4B3 + 0x39))[2] & 0x8770) {
+        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
+        p = (u8 *)&SelectWork.f4_s8 + wk->unk_548;
+        *p += 1;
+        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 1) & 0xFF, 8, 0);
+        return;
+    }
+    if ((M2C_FIELD(Sys, s16 *, 0xE) <= 0) && (_isdip(1, 0xD) == 0)) {
+        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
+        p = (u8 *)&SelectWork.f4_s8 + wk->unk_548;
+        *p += 1;
+        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 1) & 0xFF, 8, 0);
+    }
+}
 
 void pl_sel_sub_grv_end(PLW *wk);
 void pl_sel_sub_grv_end(PLW *wk) {
@@ -334,7 +381,32 @@ static void pl_select_pl_sub(PLW *wk) {
     pl_sel_grv_sub_jmp__523[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_ck);
+void pl_sel_sub_ck(PLW *wk);
+void pl_sel_sub_ck(PLW *wk) {
+    s8 i = wk->unk_548;
+    if (Sys->unk_03B[0xC9] & (1 << i)) {
+        if (Sys->unk_03B[0x13] != 1) {
+            switch (Sys->unk_126[5]) {
+            case 0:
+                SelectWork.a[4 + i] += 1;
+                break;
+            case 1:
+                SelectWork.a[4 + i] = 7;
+                break;
+            case 2:
+                SelectWork.a[4 + i] = 4;
+                break;
+            case 3:
+                SelectWork.a[4 + i] += 1;
+                break;
+            }
+        } else {
+            SelectWork.a[4 + i] = 7;
+        }
+    } else {
+        SelectWork.a[4 + i] = 0xA;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_pl);
 

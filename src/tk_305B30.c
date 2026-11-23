@@ -322,7 +322,91 @@ dec:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_lever_ck3);
+extern u8 kbd[8];
+extern u16 wait__278[2];
+s32 tk_lever_ck3(u8 *arg0, u8 arg1, s32 arg2);
+s32 tk_lever_ck3(u8 *arg0, u8 arg1, s32 arg2) {
+    M2C_UNK var_s7;
+    u16 *var_s0;
+    M2C_UNK var_s1;
+    s32 var_s2;
+    s32 var_s3;
+    s32 temp_s4;
+
+    temp_s4 = arg2 & 0xFF;
+    if (((temp_s4 == 0) | (temp_s4 == 2)) != 0) {
+        var_s7 = 1;
+        var_s1 = 2;
+        var_s2 = 0x52;
+        var_s3 = 0x51;
+        var_s0 = &wait__278[0];
+    } else {
+        var_s7 = 4;
+        var_s1 = 8;
+        var_s2 = 0x50;
+        var_s3 = 0x4F;
+        var_s0 = &wait__278[1];
+    }
+    if (tk_sw_on_ck(var_s7) != 0 || kbd[2] == var_s2) {
+        *var_s0 = 0x14;
+        goto dec;
+    }
+    if (tk_sw_on_ck(var_s1) != 0 || kbd[2] == var_s3) {
+        *var_s0 = 0x14;
+        goto inc;
+    }
+    if (*var_s0 != 0) {
+        *var_s0 = (s16) *var_s0 - 1;
+        return 0;
+    }
+    if (tk_sw_new_ck(var_s7) != 0 || kbd[0] == var_s2) {
+        *var_s0 = 0xA;
+        goto dec;
+    }
+    if (tk_sw_new_ck(var_s1) != 0 || kbd[0] == var_s3) {
+        *var_s0 = 0xA;
+        goto inc;
+    }
+    return 0;
+inc:
+    if (temp_s4 < 2) {
+        if (*arg0 == (arg1 & 0xFF)) {
+            *arg0 = 0;
+        } else {
+            *arg0 = *arg0 + 1;
+        }
+    } else {
+        if (*arg0 == (arg1 & 0xFF)) {
+            return 0;
+        }
+        *arg0 = *arg0 + 1;
+    }
+    if (temp_s4 & 1) {
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else {
+        Sound_Heart_SYSTEM(0, 0x90);
+    }
+    return 1;
+dec:
+    if (temp_s4 < 2) {
+        if (*arg0 == 0) {
+            *arg0 = arg1;
+        } else {
+            *arg0 = *arg0 - 1;
+        }
+    } else {
+        if (*arg0 == 0) {
+            return 0;
+        }
+        *arg0 = *arg0 - 1;
+    }
+    if (temp_s4 & 1) {
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else {
+        Sound_Heart_SYSTEM(0, 0x90);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_lever_ck_tou);
 
