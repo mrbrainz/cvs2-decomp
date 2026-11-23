@@ -1176,6 +1176,28 @@
   "note": "2026-11-09 Done (2007c1db, 48f85014, 91e57cd4, a5a563fa): shims on SDL3 only (host_pad gamepad API, host_snd device audio stream, host_render SDL3 renderer, host_file/tools headers, host_gpu_sdl3 plain SDL3 calls); Makefile/CMake/recomp_build find SDL3, no SDL2 linked anywhere (otool: probe and all port binaries libSDL3 only). Also: tools/recomp_switch_labels.py (+test) rebuilds port/build/recomp/switch_resume_labels.json, which had no generator (lost after make clean wiped port/build): 463 tables, 2,091 labels; make clean now keeps the recomp tree. Verify: make -C port test, gputest OK; sndtest audio thread renders (sample); pad_smoke runs; gated replay md5 d46aef73 unchanged, fight 30 flips/s. UNVERIFIED: real gamepad buttons and rumble (no controller attached), Linux/Windows build of the shims."
  },
  {
+  "id": "P66",
+  "order": 53,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P73",
+   "D14"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/port-backlog.js P73",
+   "port/FLIB.md pad decode",
+   "port/README.md Limits"
+  ],
+  "title": "Native title input and menu transition",
+  "description": "Feed a scripted Start press and menu directions through host pad decoding and the real native title/menu game path from the P64 entry state. Promote reached game and middleware behavior instead of replacing the transition with a scripted scene change.",
+  "done_when": "The same input script moves from title to the first menu and selects one option on two native runs; mode changes, selected item and frame hashes are stable, and reached unexpected holes fail visibly.",
+  "note": "2026-11-23, 692694f0 (Claude, finishing Codex WIP): PORT_TITLE_START_PROBE / make titlestarttest feeds one Start edge at title frame 48 through port_pad_set_keys (raw PS2 bit 0x8; Codex had passed FLPAD_START 0x8000) -> tarPADRead/mlPADGetALL -> Psw[2]; matched demo_wait01/02 stop the title (CreditSd(1), screen_fade_set(-1,10,1)), fade to white and set Sys mode 3 (MainMenu) with Sys+0x30 = -0x80 by frame 59, sound calls 6. Two-run state/frame/resource hashes stable with no fixture and with P70 title_a/title_b; default titletest and fixture outputs byte-identical to before; make test passes. BLOCKED on D14 (the P66 path, split from D13 2026-11-23): MainMenu state 03 (cs_main_menu03) and the menu helpers are still asm and the native slice runs only matched C, so the first menu and a selection cannot run yet. 2026-11-23: unblocked, D14 Done (whole menu path to a mode 0-2 selection is matched C). 2026-11-23, b12a15fe (Codex): titlemenuentrytest now releases the raw Start key, reads an idle pad tick, and executes matched cs_main_menu00; two runs reach mode 3/state 1 with Sys+0x16=1 and stable state/frame hashes. titlestarttest and make test pass. Still required: run matched cs_main_menu01 and its resource/work initialization, then states 02/03 with scripted directions and confirmation; verify selected item and rendered frame hashes on two runs. No menu state or resource setup is scripted as a scene change. 2026-11-23, a4b1f02b (Codex): Done. titlemenuselecttest runs matched MainMenu states 0-3, Replay_stop, CS_ConfigSet, menu_model_set00/01, dc00_mes_disp, joy checks and draw_dm23 after a raw Start edge; one raw Right edge at menu tick 40 changes item 0 to 1, and raw Cross at tick 50 enters state 4 with item 1, 13 menu works and 3 menu sound calls. Two native runs agree on state and all 51 menu frame hashes (series 59db490255b2cb40); frame 49 has 7,006 RGB pixels different from background. Expected middleware boundaries are counted and checked: two resource requests, 106 Work_move passes, 212 model draw passes; unexpected arguments, chains, states and draw callbacks exit visibly. titletest, titlestarttest, titlemenuselecttest and make test pass; game INCLUDE_ASM 965 unchanged. P84 tracks replacing counted resource/model boundaries with rendered menu models.",
+  "origin": "User 2026-11-20: add desktop-port work after P64"
+ },
+ {
   "id": "P69",
   "order": 56,
   "phase": "Q4",

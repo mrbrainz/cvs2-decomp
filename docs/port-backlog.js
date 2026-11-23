@@ -372,26 +372,25 @@
     "origin": "User 2026-11-20: add desktop-port work after P64"
    },
    {
-    "id": "P66",
-    "order": 53,
+    "id": "P84",
+    "order": 53.5,
     "phase": "Q5",
     "size": "M",
-    "status": "In progress",
+    "status": "Backlog",
     "depends": [
-     "P73",
-     "D14"
+     "P66"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/port-backlog.js P73",
-     "port/FLIB.md pad decode",
-     "port/README.md Limits"
+     "port/tools/title_slice.c menu middleware boundaries",
+     "src/cs_151DB0.c menu_model_set00/menu_model_set01",
+     "src/draw_1788B0.c draw_dm23",
+     "port/FLIB.md render sections"
     ],
-    "title": "Native title input and menu transition",
-    "description": "Feed a scripted Start press and menu directions through host pad decoding and the real native title/menu game path from the P64 entry state. Promote reached game and middleware behavior instead of replacing the transition with a scripted scene change.",
-    "done_when": "The same input script moves from title to the first menu and selects one option on two native runs; mode changes, selected item and frame hashes are stable, and reached unexpected holes fail visibly.",
-    "note": "2026-11-23, 692694f0 (Claude, finishing Codex WIP): PORT_TITLE_START_PROBE / make titlestarttest feeds one Start edge at title frame 48 through port_pad_set_keys (raw PS2 bit 0x8; Codex had passed FLPAD_START 0x8000) -> tarPADRead/mlPADGetALL -> Psw[2]; matched demo_wait01/02 stop the title (CreditSd(1), screen_fade_set(-1,10,1)), fade to white and set Sys mode 3 (MainMenu) with Sys+0x30 = -0x80 by frame 59, sound calls 6. Two-run state/frame/resource hashes stable with no fixture and with P70 title_a/title_b; default titletest and fixture outputs byte-identical to before; make test passes. BLOCKED on D14 (the P66 path, split from D13 2026-11-23): MainMenu state 03 (cs_main_menu03) and the menu helpers are still asm and the native slice runs only matched C, so the first menu and a selection cannot run yet. 2026-11-23: unblocked, D14 Done (whole menu path to a mode 0-2 selection is matched C). 2026-11-23, b12a15fe (Codex): titlemenuentrytest now releases the raw Start key, reads an idle pad tick, and executes matched cs_main_menu00; two runs reach mode 3/state 1 with Sys+0x16=1 and stable state/frame hashes. titlestarttest and make test pass. Still required: run matched cs_main_menu01 and its resource/work initialization, then states 02/03 with scripted directions and confirmation; verify selected item and rendered frame hashes on two runs. No menu state or resource setup is scripted as a scene change.",
-    "origin": "User 2026-11-20: add desktop-port work after P64"
+    "title": "Native menu assets and model drawing",
+    "description": "Replace P66's counted menu resource requests, Work_move passes and model draw passes with native resource loading, menu work animation and CPU/HAL model drawing. Keep the matched MainMenu input and draw callbacks.",
+    "done_when": "The first menu renders its loaded 3D models and text through the native draw path after Start; Right and Cross still select item 1 on two runs with stable menu frame hashes, and no counted menu resource/model boundaries remain.",
+    "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
    },
    {
     "id": "P67",
@@ -485,6 +484,7 @@
    "P60",
    "P62",
    "P64",
+   "P66",
    "P69",
    "P70",
    "P71",
