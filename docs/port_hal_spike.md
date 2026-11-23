@@ -128,8 +128,33 @@ the CPU raw hash was
 `b99e08dd17af002409c2adf8f4c61b571fdf561b8f0f56965bb639acaffb15a8`.
 The one-off generator and raw frames are ignored under `try/scratch/p69/`.
 The native title's two deterministic 60-flip fixtures from the clear-only
-check remain the game-driven boundary. High-alpha `Ad` blending after a
-mixed CPU write remains an explicit unsupported mode; P69 is still open.
+check remain the unmodified game-driven baseline. High-alpha `Ad` blending
+after a mixed CPU write remains an explicit unsupported mode.
+
+### Native title mixed-write capture (P69, 2026-11-23)
+
+`PORT_TITLE_MIXED_ALPHA=1` opts the 60-flip title fixture into one controlled
+mixed operation after the game-driven draw at frame 57: read back the frame,
+CPU-write a 32×32 block with alpha `0xC0`, then draw the same `ALPHA=0x54`
+sprite. The option is off for normal title runs and restores the previous
+render operation afterward. Two independent CPU/HAL fixture pairs produced
+60 byte-identical raw frames per mode across runs. The frame-57 SHA-256
+hashes are CPU
+`3a15a96686c14f1db106cea913a11c697f72b5f5667f27370f658d97d4477cac`
+and HAL
+`aeaeabac170979a45aa02a5162776f238ba0748d2fd9e264c007c116e0e0848c`.
+Only frame 57 changes from the ordinary title fixtures, by exactly 1,024
+RGB pixels in each mode. Every pixel in that block has the controlled CPU
+`(250,20,0,128)` or HAL `(180,40,20,128)` value. Against each other, the
+mixed frame has 164,898 RGB-different and 35,644 alpha-different pixels;
+the ordinary frame had 164,764 and 35,751 respectively. Against displayed
+guest flip 760, RGB-different pixels are CPU 267,117 and HAL 269,013,
+versus 267,101 and 269,013 ordinarily. This is a bounded, reproducible
+unsupported `Ad>0x80` mode on the actual native title frame. The controlled
+`gpumixedtest` guards its 1,024 RGB and 285,696 alpha-only maximum boundary;
+the title fixtures guard deterministic game state and output.
+P69's mixed-frame acceptance is met with that measured unsupported mode;
+the HAL does not claim GS parity for destination alpha above `0x80`.
 
 ## Native title HAL capture (P74, 2026-11-21)
 

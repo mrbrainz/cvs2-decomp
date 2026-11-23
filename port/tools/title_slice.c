@@ -903,6 +903,24 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         if (frame < 3) memcpy(port_framebuffer(), prior, prior_size);
         else draw_title_text();
         if (frame >= 2) title_fade_draw();
+        if (frame == 57) {
+            const char *mixed = getenv("PORT_TITLE_MIXED_ALPHA");
+            if (mixed && *mixed && *mixed != '0') {
+                /* P69: controlled CPU write/readback and Ad blend over the
+                   otherwise game-driven same-state title frame. */
+                FLPSSprF spr = {0};
+                uint32_t *fbp = port_framebuffer();
+                unsigned op = flSystemRenderOperation & 0xFFu;
+                int x, y;
+                for (y = 100; y < 132; y++)
+                    for (x = 100; x < 132; x++) fbp[y * flWidth + x] = 0xC0785028u;
+                spr.x0 = 100; spr.y0 = 100; spr.x1 = 132; spr.y1 = 132;
+                spr.q0 = spr.q1 = 1; spr.col = 0xFFB42814u;
+                flSetRenderState(0x5D, 0x54);
+                flps0D00(&spr);
+                flSetRenderState(0x5D, op);
+            }
+        }
         { uint32_t *pixels = port_framebuffer();
           size_t count = (size_t)flWidth * (size_t)flHeight;
           uint32_t background = pixels[0];
