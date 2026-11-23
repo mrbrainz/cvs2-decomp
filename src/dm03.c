@@ -447,7 +447,7 @@ void dm03_id06(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm03", id06_uv_set);
 
-M2C_UNK id06_uv_set();
+void id06_uv_set(PLW *wk);
 void dm03_id06_init(PLW *arg0);
 void dm03_id06_init(PLW *arg0) {
     if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(arg0, s16 *, 0x1C)) {
@@ -461,7 +461,7 @@ void dm03_id06_init(PLW *arg0) {
         get_seq_idx(arg0, (s16 *)arg0->cd);
         dm03_pos_set(arg0);
         dm03_alp_set(arg0);
-        id06_uv_set();
+        id06_uv_set(arg0);
     }
 }
 
