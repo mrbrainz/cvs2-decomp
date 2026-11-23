@@ -3091,7 +3091,7 @@ void em_move00(PLW *wk) {
     }
 }
 
-s32 em_yoke_ck();
+static s32 em_yoke_ck();
 void em_move01();
 void em_move01(PLW *arg0) {
     if (em_yoke_ck() != 0) {
@@ -3682,7 +3682,24 @@ static void em_move_exit(PLW *wk) {
     wk->unk_493 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_yoke_ck);
+static s32 em_yoke_ck(PLW *arg0) {
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x3B0);
+    if (M2C_FIELD(arg0, u8 *, 0x4B1) != 0) {
+        return 0;
+    }
+    if ((M2C_FIELD(temp_v1, u8 *, 0x1D6) == 0) && (M2C_FIELD(temp_v1, u8 *, 0x1AF) == 0)) {
+        return 0;
+    }
+    if (M2C_FIELD(M2C_FIELD(temp_v1, void **, 0x3A4), s8 *, 3) < 0) {
+        return 0;
+    }
+    if (eye_routine_ck(arg0) != 0) {
+        return kakuritu_sub(arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0xA0), void **, 0x30));
+    }
+    return 0;
+}
 
 static void em_yoke_set(PLW *wk) {
     wk->unk_494 = 2;
