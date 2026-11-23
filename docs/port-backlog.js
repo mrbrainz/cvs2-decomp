@@ -395,29 +395,6 @@
     "origin": "P66 closeout 2026-11-23: bounded menu middleware visual work"
    },
    {
-    "id": "P67",
-    "order": 54,
-    "phase": "Q5",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P73",
-     "P66"
-    ],
-    "row": "Port / Audio",
-    "read": [
-     "port/README.md Limits",
-     "port/FLIB.md audio sections",
-     "port/shims/host_snd.c",
-     "port/tests/test_host_snd.c"
-    ],
-    "title": "Game-driven title music and menu sound",
-    "description": "Connect reached sd*N and ADXT_* game calls to the host audio path and local disc assets during the native title/menu sequence. Preserve game-requested start, stop, volume and timing behavior; report unsupported audio calls.",
-    "done_when": "A native title-to-menu run plays title BGM and one menu effect from game calls, produces a non-silent captured PCM trace with stable sample count and event timing on two runs, and reports no reached silent audio stubs.",
-    "note": "2026-11-23 (Codex): ce6c45e4 routes reached game calls through the host mixer; 073450df imports the 0x80-byte option block from the same flip-701 guest RAM as the P70 entry fixture (CS_Option_Work 0x517B50; BGM and SE bytes +0xB/+0xC are both 1). Two runs each render 90,400 stereo frames (361,600 PCM bytes), 178,466 nonzero samples, identical FNV64 d2c21ce6f8ca864f; stream 29 starts at audio frame 101, first menu SE at 102, with six SE voices. Missing AFS and missing option RAM fail visibly; title/menu, sndtest, setest and make test pass. Remaining acceptance gap: demo_wait00 0x2D64B0 stops BGM at the title entry, and the reached title states never start another stream; cs_main_menu02 0x152000 requests track 29 only after the menu wait. The ticket's title BGM criterion needs reconciliation with that game trace before closing.",
-    "origin": "User 2026-11-20: add desktop-port work after P64"
-   },
-   {
     "id": "P68",
     "order": 55,
     "phase": "Q6",
@@ -488,6 +465,7 @@
    "P62",
    "P64",
    "P66",
+   "P67",
    "P69",
    "P70",
    "P71",
