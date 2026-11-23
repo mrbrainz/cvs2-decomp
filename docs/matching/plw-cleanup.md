@@ -56,5 +56,16 @@ Class C showed five PLW.txt fields typed `s32` that code reads and writes as `f3
 - The rewriter now also targets overlay members when exactly one member at that offset has the access type. That covers the new `_bits` views and existing unions such as pos_x/pos_y/pos_x_frac.
 - 39 TUs kept, M2C_FIELD 10,826 → 10,719 (−107), full ninja byte-identical, game INCLUDE_ASM 972 → 972. dm06, pls1e and pls22 still change codegen; cs_151DB0 skipped.
 
-Running total for D10: 11,754 → 10,719 (−1,035).
+## Pass 4: new fields at unnamed offsets (commit 6dcde023)
+
+Candidates: offsets outside 0x3C0-0x3FF that no PLW.txt field covers but that M2C_FIELD reaches on a `PLW *` base. Script try/scratch/d10/gaps.py found 60. A field was added only when every access has one width. It takes the majority type, gets an `s32 _bits` overlay when an `f32` field also sees `s32` stores, and its comment cites the access counts and user functions with addresses (meaning UNVERIFIED).
+
+- **Added (17):** unk_046 (s16), unk_05C / unk_07C / unk_080 / unk_084 (f32 + `_bits`), unk_1A5 (s8), unk_20C, unk_23A (s16), unk_388 / unk_38C / unk_390 (void *, rate tables), unk_394 (s32 *), unk_546 (s16). The header change builds byte-identical.
+- Swaps in 27 TUs: M2C_FIELD 10,719 → 10,541 (−178), full ninja byte-identical. dm06, pls1e and pls22 stay raw; cs_151DB0 skipped.
+- **Skipped (43):**
+  - 0xA8 has mixed widths; 0xC2 overlaps the new 0xC0.
+  - 41 fall inside a generated filler array (`s8 unk_XXX[n]`) that src/ indexes directly, e.g. `var_s1->unk_518[0x16]`. Adding a field splits and renames the filler, so those references stop compiling.
+  - The fillers involved carry 1,826 constant-index references in 174 files, which a remap pass could rewrite to the new field or shifted filler. Another 25 use variable indexes (`unk_518[0xC + var_s1]`, `unk_558` decays), which pins the 0x518 and 0x558 fillers.
+
+Running total for D10: 11,754 → 10,541 (−1,213).
 
