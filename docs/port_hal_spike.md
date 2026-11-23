@@ -322,6 +322,26 @@ overlap); the remaining 12,461 lie outside those masks. Of 1,168
 mask. This is a measured draw-stream boundary, not yet a complete
 per-draw attribution. P83 remains in progress.
 
+### Triangle depth rounding check (2026-11-23)
+
+The GS raster backend converts interpolated triangle Z to `uint32(z + 0.5)`
+before the depth test and write. The native CPU triangle path previously used
+the unrounded float. The CPU path now rounds positive title Z to an integer
+before testing and storing it; sprite depth and HAL rendering were untouched.
+`make -C port test` passed. Two independent `titlegputest` runs each produced
+60 CPU and 60 SDL3 Metal HAL raw frames, byte-identical across runs. At the
+same-state native frame 57, the CPU raw hash changed from
+`d527f22d555a70bfe120f5a1b5e128d6d02627a512d76be7a1f62b487f805666`
+to `3cfe302bc87d99919a3ec7b464ea3f5c7f718e1b997f64c4ec68e4374215fbf9`;
+HAL remained `940a25a4522882c32f454e00810b4c752eb74d3c57d231f72ecee7d33483747c`.
+Only pixel (206,330) changed, blue 10 to 11. Against the valid base-0 GS POST,
+native CPU odd rows still have 16,411 pixels with maximum RGB delta above 8;
+full displayed-reference RGB-different counts remain CPU 267,101, HAL 269,013,
+and CPU/HAL 164,764. This confirmed CPU depth-rule difference contributes
+negligibly to the title mismatch. Native depth handling outside the positive
+title range, and the remaining draw-stream and 1–8-level pixel differences,
+remain unverified.
+
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
 ("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
