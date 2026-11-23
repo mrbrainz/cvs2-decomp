@@ -101,7 +101,7 @@ void dm02_move_007(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_008);
 
-s32 ratio_sel_pl_check(PLW *, M2C_UNK, s8);
+s32 ratio_sel_pl_check();
 extern u8 uv009_tbl[];
 void dm02_move_009(PLW *wk);
 void dm02_move_009(PLW *wk) {
