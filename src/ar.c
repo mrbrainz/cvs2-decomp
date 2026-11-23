@@ -1,12 +1,13 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { u8 v_u8[0xC00 / 1]; s8 v_s8[0xC00 / 1]; } TexCtrlWork;
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_camera_init);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_texture_work_start);
 
-extern u8 TexCtrlWork[];
+
 extern s32 TexWork[];
 extern s32 TexWorkPtr;
 void AR_free_texture_all(void);
@@ -33,7 +34,7 @@ void AR_free_texture_all(void) {
         }
     }
     TexWorkPtr = 0;
-    memset((s32) (void *)TexCtrlWork, -1, 0xC00);
+    memset((s32) (void *)TexCtrlWork.v_u8, -1, 0xC00);
     flCompact();
 }
 
@@ -60,7 +61,7 @@ s32 AR_load_texture_memory(s32 arg0, void *arg1) {
     s32 *tex;
     PalWorkEntry *pal;
 
-    var_s0 = (s8 *)TexCtrlWork + arg0;
+    var_s0 = (s8 *)TexCtrlWork.v_u8 + arg0;
     while (M2C_FIELD(arg1, s16 *, 0) > 0) {
         if (*var_s0 != -1) {
             return -1;
@@ -132,7 +133,36 @@ void AR_free_material_all(void) {
     memset((s32) &MaterialWork, 0, 0xF700);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_set_material);
+s16 plAMOGetMaterialNum(s32);
+void plAMOSetMaterialData(s32, s32, s32);
+s32 AR_set_material(void *arg0, s32 *arg1, s32 arg2);
+s32 AR_set_material(void *arg0, s32 *arg1, s32 arg2) {
+    s32 i;
+    s32 temp_s1;
+    s16 n;
+    s32 base;
+    u8 *p;
+
+    temp_s1 = *arg1;
+    n = plAMOGetMaterialNum(temp_s1);
+    base = MaterialWorkPtr;
+    if (base + n >= 0x340) {
+        return -1;
+    }
+    M2C_FIELD(arg0, s16 *, 2) = (s16) base;
+    p = MaterialWork + base * 0x4C;
+    M2C_FIELD(arg0, s16 *, 0) = n;
+    M2C_FIELD(arg0, void **, 4) = p;
+    MaterialWorkPtr += n;
+    i = 0;
+    while (i < n) {
+        plAMOSetMaterialData(temp_s1, i, (s32) p);
+        M2C_FIELD(p, s32 *, 0x44) = TexWork[TexCtrlWork.v_s8[arg2 + M2C_FIELD(p, s16 *, 0x44)]];
+        i++;
+        p += 0x4C;
+    }
+    return 0;
+}
 
 extern u8 ClayWork[0x1D400];
 extern s32 ClayWorkPtr;
