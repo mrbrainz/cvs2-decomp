@@ -56,10 +56,131 @@ void WinDemo(PLW *wk) {
     win_demo_jmp__241[Sys->unk_000[4]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/win", win_demo00);
-
 M2C_UNK GameTransSet(M2C_UNK *);
 M2C_UNK Work_move(M2C_UNK);
+extern u8 *RAM_FREE_WORK_START;
+extern u8 draw_dm00[];
+M2C_UNK Dm06_set();
+M2C_UNK load_win_message();
+M2C_UNK sdContVoiceLoadN();
+M2C_UNK set_mess_adrs(s8, s32);
+extern s8 mes_end;
+extern s16 mes_kind;
+extern s8 mes_r_no;
+void win_demo00(void);
+void win_demo00(void) {
+    PLW *var_v0_2;
+    s32 temp_a1;
+    u8 *pb;
+    s8 sa;
+    u8 *pb2;
+    u8 *pb3;
+    s32 c;
+    s32 v;
+    s8 cc;
+    s8 temp_a2;
+
+    if (LoadBusyCheck() == 0) {
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        camera_init(0);
+        bg_set(0);
+        light_set(0);
+        fog_init(0);
+        if (Sys->unk_03B[0x1E] != 0) {
+            memcpy(RAM_FREE_WORK_START + 0x300000, RAM_FREE_WORK_START, 0x18B000);
+            load_set(8);
+            load_set(7);
+            if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+                goto block_5;
+            }
+            if (Sys->unk_03B[3] == 0) {
+block_5:
+                load_set(0x16);
+                sdContVoiceLoadN();
+            } else if (Sys->unk_03B[0xC8] != 0) {
+                if (Sys->unk_033[3] != 0) {
+                    goto block_9;
+                }
+            } else {
+block_9:
+                load_set(0x16);
+                sdContVoiceLoadN();
+            }
+            if ((Sys->unk_03B[0xC8] != 0) && (Sys->unk_033[3] == 0)) {
+                load_req(6);
+                load_req(0);
+                load_req_player_face(1 << (1 - Sys->unk_03B[0xD6]));
+            } else if (Sys->unk_126[3] != 0) {
+                load_req(6);
+            }
+        } else {
+            load(8);
+            load_set(7);
+            if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+                goto block_19;
+            }
+            if (Sys->unk_03B[3] == 0) {
+block_19:
+                load(0x16);
+                sdContVoiceLoadN();
+            } else if (Sys->unk_03B[0xC8] != 0) {
+                if (Sys->unk_033[3] != 0) {
+                    goto block_23;
+                }
+            } else {
+block_23:
+                load(0x16);
+                sdContVoiceLoadN();
+            }
+            load_win_message();
+        }
+        Sys->unk_000[4] += 1;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        Sys->unk_000[0x2E] = 1;
+        if (Sys->unk_03B[0xC8] == 0 || Sys->unk_033[3] != 0) {
+            Sys->unk_03B[0xD7] = 1;
+        }
+        screen_fade_set(0, 0x20, 5);
+        Dm06_set();
+        c = Sys->unk_03B[0xC8];
+        cc = (s8)c;
+        if (c == 0 || cc == 3 || Sys->unk_03B[0xB] != 0) {
+            v = (s8)((Rnd() % 3U) + 0x12);
+        } else {
+            if (cc == 1) {
+                var_v0_2 = player_work;
+            } else {
+                var_v0_2 = &player_work[1];
+            }
+            if (var_v0_2->unk_518[0x17] == 4) {
+                v = 0x15;
+            } else {
+                v = (s8)((Rnd() % 3U) + 0x12);
+            }
+        }
+        CpSnd_stream_play(v & 0xFF);
+        mes_end = 0;
+        mes_r_no = 0;
+        temp_a1 = (u32)(Rnd() & 7) % 8U;
+        temp_a2 = Sys->unk_03B[0xD6];
+        pb = (u8 *)&player_work[temp_a2];
+        pb2 = (u8 *)((s8)pb[0x52E] + (s32)pb);
+        pb3 = (u8 *)((s8)pb2[0x524] + (s32)pb);
+        sa = (s8)pb3[0x51C];
+        mes_kind = 2;
+        set_mess_adrs(sa, temp_a1);
+        if (Sys->unk_03B[0xB] == 5) {
+            com_load_set(0);
+        }
+        nfInit(0);
+        Work_move(5);
+        GameTransSet((s32 *) draw_dm00);
+    }
+}
+
 extern u8 draw_dm00[];
 s32 Clear_demo_cut();
 M2C_UNK match_IO_get();
