@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void training_check(void);
 s32 VersusResult();
 void replay_save();
 s32 ReplayResult();
@@ -945,4 +946,74 @@ static void pl_gauge_recover(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", training_check);
+void training_check(void) {
+    s32 i;
+    PLW *var_s1;
+    s8 temp_a2;
+    s8 temp_v1;
+
+    var_s1 = player_work;
+    for (i = 0; i < 2; i++, var_s1++) {
+        temp_a2 = M2C_FIELD(&Sys->unk_000[i], s8 *, 0x130);
+        if (temp_a2 == 2) {
+            if ((M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0)) {
+                pl_gauge_recover(i);
+            } else {
+                goto block_6;
+            }
+        } else {
+block_6:
+            if (temp_a2 == 3) {
+                temp_v1 = var_s1->unk_1E9;
+                switch (temp_v1) {
+                case -1:
+                    break;
+                case 0:
+                    super_calc(var_s1, 0xA8);
+                    break;
+                case 1:
+                    if (var_s1->unk_005 == 0) {
+                        if (var_s1->unk_006 != 8) {
+                            goto block_13;
+                        }
+                    } else {
+block_13:
+                        super_calc(var_s1, 0x90);
+                        if (var_s1->unk_15A > 1) {
+                            var_s1->unk_15A = var_s1->unk_1E2;
+                            M2C_FIELD(var_s1, s16 *, 0x23A) = 3;
+                        }
+                    }
+                    break;
+                case 2:
+                    super_calc(var_s1, 0xC0);
+                    break;
+                case 3:
+                    if ((var_s1->unk_144 >= 0) && (var_s1->unk_1E2 != 0x64)) {
+                        super_calc(var_s1, 0x64);
+                        sp_gauge_up(var_s1);
+                    }
+                    break;
+                case 4:
+                    if (var_s1->unk_208 == 0) {
+                        super_calc(var_s1, 0xD8);
+                    } else if (var_s1->unk_1E2 < 0xD8) {
+                        var_s1->unk_1E2 = 0xD8;
+                        pl_gauge_max_sd((s32) var_s1);
+                        pl_n_stock_sd(var_s1);
+                    }
+                    break;
+                case 5:
+                    if ((var_s1->unk_144 >= 0) && (var_s1->unk_1E2 != 0x48)) {
+                        super_calc(var_s1, 0x48);
+                        sp_gauge_up(var_s1);
+                    }
+                    break;
+                }
+                var_s1->unk_556 = 0;
+            } else {
+                var_s1->unk_556 = 0;
+            }
+        }
+    }
+}
