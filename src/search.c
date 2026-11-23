@@ -347,7 +347,61 @@ void message_move_10(void) {
     Input_UserComment(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", message_move_20);
+extern u8 anser_string[];
+M2C_UNK nwSetEff_FreeDialog(M2C_UNK, u8 *);
+M2C_UNK tk_erase_dialog(u8);
+extern u8 dialog_no;
+void message_move_20(void);
+void message_move_20(void) {
+    switch (routine_2) {
+    case 0:
+        if (tk_sw_OK_ck() != 0) {
+            if (id_ok != 0) {
+                routine_2 += 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                tk_disp_dialog(dialog_no = 0x5C);
+                timer_0 = 0x14;
+                signal = 1;
+                Koso_message_request();
+                return;
+            }
+        } else {
+            if (tk_sw_CANCEL_ck() != 0) {
+                routine_1 = 3;
+                Sound_Heart_SYSTEM(0, 0x93);
+                return;
+            }
+            routine_1 = Check_InputLever_0032DF60(1);
+            return;
+        }
+        break;
+    case 1:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            signal = 0;
+            return;
+        }
+        break;
+    case 2:
+        if (rival_answer_wait(0) != 0) {
+            routine_2 = 3;
+            timer_0 = 0x10;
+            tk_erase_dialog(dialog_no);
+            return;
+        }
+        break;
+    case 3:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            nwSetEff_FreeDialog(0x14, anser_string);
+        }
+        break;
+    case 4:
+        return;
+    }
+}
 
 void message_move_30(void);
 void message_move_30(void)
