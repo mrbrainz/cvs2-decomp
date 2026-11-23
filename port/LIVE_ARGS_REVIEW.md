@@ -82,3 +82,47 @@ analysis. Re-audit new sites after matching sweeps.
 | pls2f.c:250 | type05_mv02 → pls2f_rate_sub | 0x00292898 | No preceding machine call; macro syntax triggered the flag. |
 | type01.c:123 | type02_mov_002A72A0 → pshl_hit_stop_ck | 0x002A72B4 | No preceding machine call; macro syntax triggered the flag. |
 | type01.c:173 | type04_mov_002A7800 → pshl_hit_stop_ck | 0x002A7814 | No preceding machine call; macro syntax triggered the flag. |
+
+## P65: K&R callees and other native-copy passes (2026-11-23)
+
+`live_args.py` now also treats K&R definitions (`s32 f(a) PLW *a; {`) as callees, so 0-arg calls to them
+get the enclosing first parameter like the prototyped ones above. That adds 22 sites (scan total 1,757 ->
+1,779). They compiled before, passing whatever the host register held. **They are not reviewed against the
+original instructions; the 12 marked `clobbered` are UNVERIFIED.**
+
+| Site | Rewrite |
+|---|---|
+| cmd.c:872 | chg_ck_init -> chg_ck_move(arg0)  clobbered |
+| lobby.c:170 | nwReq_TopRankingSuu -> Send_Req_TopRankingSuu(arg0) |
+| pl15.c:1508 | pl15_sp84 -> sp8_rate_sub(wk) |
+| pl15.c:1531 | pl15_sp85 -> sp8_rate_sub(arg0) |
+| pl24.c:288 | pl24_nml_p02 -> pl_rensya(wk)  clobbered |
+| pl_266FC0.c:810 | pl_mv001 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:880 | pl_mv002 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:953 | pl_mv011 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:1039 | pl_mv013 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:1135 | pl_mv021 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:1229 | pl_mv023 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:1456 | pl_mv032 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:1961 | pl_mv060 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:2077 | pl_mv062 -> pl_win_ck(arg0)  clobbered |
+| pl_266FC0.c:2865 | dm_ashi -> dm_down(wk) |
+| pl_266FC0.c:2882 | dm_down0 -> dm_down_init(wk) |
+| pl_266FC0.c:2960 | dm_nage -> dm_down(wk) |
+| pl_266FC0.c:3078 | dm_goro -> dm_down_init(wk) |
+| pl_266FC0.c:3083 | dm_guru -> dm_down_init(wk) |
+| pl_266FC0.c:3309 | pl_dm00 -> pl_dm01(wk) |
+| pl_266FC0.c:3910 | damage6 -> pl_win_ck(arg0) |
+| pl_2960A0.c:1076 | pl_atck_move -> pl_rensya(arg0)  clobbered |
+
+Other passes, all in the native copy only (src/ unchanged): MWCC `asm` function definitions drop out like
+INCLUDE_ASM, and `static asm` declarations become extern prototypes; a `static` function used before its
+static declaration gets that prototype hoisted above the using function; a static whose name is declared
+non-static (plw.h or earlier in the TU) is renamed `<name>__tu_static`; file-scope prototypes after the TU's
+own definition and block-scope function prototypes that conflict with a file-scope or plw.h declaration are
+dropped; MWCC's `__builtin_next_arg`/`__builtin_args_info` va_start becomes `__builtin_va_start` on the same
+`char *` (`_Static_assert` that va_list is `char *`, true on macOS arm64). A call still short of its in-scope
+declaration's parameters gets `port_live_arg("tu:line")` (port/game/live_arg.c: passes 0, logs the site once,
+`PORT_LIVE_ARG_STRICT=1` aborts). Sixteen such sites, all in TUs that did not compile before: dm06:694,
+exbs:1063/1078, lobby:2575/3226, nando:214/221/237, net_1A1A30:599, pl2f:1536/1731/1931/2124, pls2f:764,
+tk_340100:213/220. `make -C port nativeall`: 548 -> 567/570 (ge, mc, pl15 remain: TD-103).

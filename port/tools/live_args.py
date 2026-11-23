@@ -42,12 +42,15 @@ def source_files(src_dir):
 
 
 def callees(src_dir):
+    return names_in(open(os.path.join(src_dir, fn)).read() for fn in source_files(src_dir) if fn.endswith(".c"))
+
+
+def names_in(texts):
+    """Functions defined with >= 1 parameter: prototype definitions (non-static) and K&R definitions (P65)."""
     out = set()
-    for fn in source_files(src_dir):
-        if fn.endswith(".c"):
-            for m in DEF.finditer(open(os.path.join(src_dir, fn)).read()):
-                if first_param(m.group(2)):
-                    out.add(m.group(1))
+    for body in texts:
+        out |= {m.group(1) for m in DEF.finditer(body) if first_param(m.group(2))}
+        out |= {m.group(1) for m in KR_DEF.finditer(body) if not m.group(0).startswith("static")}
     return out
 
 
@@ -113,20 +116,206 @@ def trim_kr(text):
     return "".join(out)
 
 
+# P65: further MWCC-accepted constructs that clang rejects, fixed only in the native copy.
+ALLDEF = re.compile(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\(([^()]*)\)\s*\{', re.M)
+STATIC_DECL = re.compile(r'^static\s+(?!asm\b)[\w \t\*]*?\b(\w+)\(([^()]*)\)\s*[;{]', re.M)
+
+
+def drop_asm_decls(text):
+    """MWCC `asm` functions: an asm-bodied definition drops out like INCLUDE_ASM (its body is not C), and
+    `static asm` declarations become plain extern prototypes, so the slice's hole stubs can supply the name."""
+    out, last = [], 0
+    for m in re.finditer(r'^(?:static\s+)?asm\s+(?!volatile\b)[A-Za-z_][^;{}()]*\([^(){};]*\)\s*\{', text, re.M):
+        i, depth = m.end(), 1
+        while depth and i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        out.append(text[last:m.start()])
+        out.append("\n" * text.count("\n", m.start(), i))   # keep line numbers
+        last = i
+    out.append(text[last:])
+    return re.sub(r'^(?:static\s+)?asm\s+(?!volatile\b)([A-Za-z_][^;{}()]*\([^(){};]*\)\s*;)', r'\1', "".join(out), flags=re.M)
+
+
+def hoist_static(text):
+    """A static function used before its static declaration was implicitly extern: clang rejects the later
+    static. Repeat each such declaration (prototype form) just before the top-level definition holding the
+    first use, so the types it names are already declared."""
+    defs = [(m.start(), m.end()) for m in ALLDEF.finditer(text)]
+    inserts, done = {}, set()
+    for m in STATIC_DECL.finditer(text):
+        name = m.group(1)
+        if name in done:
+            continue
+        done.add(name)
+        use = re.search(r'\b%s\s*\(' % re.escape(name), text[:m.start()])
+        if not use:
+            continue
+        owner = [d for d in defs if d[0] <= use.start()]
+        if not owner:
+            continue
+        at = text.rfind("\n", 0, owner[-1][0]) + 1
+        inserts.setdefault(at, []).append(text[m.start():m.end() - 1].rstrip() + ";  /* P65 native: hoisted */\n")
+    for at in sorted(inserts, reverse=True):
+        text = text[:at] + "".join(inserts[at]) + text[at:]
+    return text
+
+
+PROTO = re.compile(r'^[ \t]*(?:extern\s+|static\s+)?[A-Za-z_][\w \t\*]*?\b(\w+)\(([^()]*)\)\s*;', re.M)
+DECL_PREFIX = re.compile(r'^\s*(?!return\b|else\b|case\b|do\b)[A-Za-z_][\w\s\*]*[\s\*]$')
+
+
+def local_counts(text):
+    """(position, count) of each declaration clang checks calls against: prototyped declarations and
+    definitions (prototype or K&R). Unprototyped `f()` declarations are not checked and are skipped."""
+    seen = {}
+    def add(name, at, params, kr=False):
+        params = params.strip()
+        if "..." in params or (not kr and not params):
+            return
+        n = len(params.split(",")) if kr else (0 if params == "void" else len(params.split(",")))
+        seen.setdefault(name, []).append((at, n))
+    for m in ALLDEF.finditer(text):
+        add(m.group(1), m.start(), m.group(2))
+    for m in KR_DEF.finditer(text):
+        add(m.group(1), m.start(), m.group(2), kr=True)
+    for m in PROTO.finditer(text):
+        add(m.group(1), m.start(), m.group(2))
+    return {k: sorted(v) for k, v in seen.items()}
+
+
+def in_scope(decls, at):
+    """Parameter count of the last checked declaration before `at` (None: clang does not check the call)."""
+    n = None
+    for pos, count in decls:
+        if pos >= at:
+            break
+        n = count
+    return n
+
+
+def pad_args(text, tu):
+    """Calls inside function bodies with fewer arguments than the in-scope declaration get the missing ones
+    as port_live_arg("tu:line"): the PS2 passed whatever the register held, the host logs the site."""
+    counts = local_counts(text)
+    out, last = [], 0
+    for m in ALLDEF.finditer(text):
+        start = m.end()
+        i, depth = start, 1
+        while depth and i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        body_end = i
+        for c in re.finditer(r'\b(\w+)\s*\(', text[start:body_end]):
+            name, at = c.group(1), start + c.start()
+            need = in_scope(counts.get(name, ()), at)
+            if not need or at < last:
+                continue
+            if DECL_PREFIX.match(text[text.rfind("\n", 0, at) + 1:at]):
+                continue   # a local declaration, not a call
+            j, depth, commas, k = start + c.end(), 1, 0, start + c.end()
+            while depth and j < body_end:
+                ch = text[j]
+                depth += {"(": 1, ")": -1}.get(ch, 0)
+                if ch == "," and depth == 1:
+                    commas += 1
+                j += 1
+            have = 0 if not text[k:j - 1].strip() else commas + 1
+            if have >= need:
+                continue
+            line = text.count("\n", 0, k) + 1
+            out.append(text[last:j - 1])
+            out.append((", " if have else "") + ", ".join('port_live_arg("%s:%d")' % (tu, line) for _ in range(need - have)))
+            last = j - 1
+    out.append(text[last:])
+    return "".join(out)
+
+
+def drop_late_protos(text):
+    """File-scope prototypes after the TU's own definition of that name (MWCC accepts a conflicting one;
+    the definition already declares it) are blanked, keeping line numbers."""
+    defined = {}
+    for m in list(ALLDEF.finditer(text)) + list(KR_DEF.finditer(text)):
+        defined.setdefault(m.group(1), m.start())
+        defined[m.group(1)] = min(defined[m.group(1)], m.start())
+    def keep(m):
+        at = defined.get(m.group(1))
+        return m.group(0) if at is None or m.start() < at or m.group(0).startswith((" ", "\t")) else ""
+    return PROTO.sub(keep, text)
+
+
+MWCC_VARARGS = re.compile(r'(\w+)\s*=\s*\(char \*\)__builtin_next_arg\((\w+)\)\s*-\s*[^;]*__builtin_args_info[^;]*;')
+
+
+def host_varargs(text):
+    """MWCC's va_start expansion -> the host builtin on the same `char *` (valid where va_list is char *)."""
+    return MWCC_VARARGS.sub(
+        r'_Static_assert(sizeof(__builtin_va_list) == sizeof(char *), "P65: MWCC varargs need a char * va_list"); '
+        r'__builtin_va_start(*(__builtin_va_list *)&\1, \2);', text)
+
+
+HOST_PLW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "hostinc", "plw.h")
+
+
+def header_functions():
+    """Function names the generated host plw.h declares (force-visible in every TU)."""
+    try:
+        return set(re.findall(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\([^()]*\)\s*;', open(HOST_PLW).read(), re.M))
+    except OSError:
+        return set()
+
+
+def rename_conflicting_statics(text, header):
+    """A static function whose name is also declared non-static (by plw.h, or earlier at file scope in this
+    TU) is renamed throughout the TU: static linkage is TU-local, so the copy behaves the same."""
+    for m in list(STATIC_DECL.finditer(text)):
+        name = m.group(1)
+        earlier = re.search(r'^(?!static\b)[A-Za-z_][\w \t\*]*?\b%s\s*\(' % re.escape(name), text[:m.start()], re.M)
+        if name in header or earlier:
+            text = re.sub(r'\b%s\b' % re.escape(name), name + "__tu_static", text)
+    return text
+
+
+BLOCK_PROTO = re.compile(r'^([ \t]+)(?:extern\s+)?[A-Za-z_][\w \t\*]*?\b(\w+)\(([^()]*)\)\s*;[ \t]*$', re.M)
+
+
+def drop_block_protos(text, header):
+    """Block-scope function prototypes only steer type checking; MWCC accepts ones that conflict with the
+    file-scope (or plw.h) declaration. Blank those whose name is declared at file scope or in plw.h."""
+    filescope = set(m.group(1) for m in PROTO.finditer(text) if not m.group(0)[:1].isspace())
+    filescope |= {m.group(1) for m in ALLDEF.finditer(text)} | {m.group(1) for m in KR_DEF.finditer(text)}
+    def keep(m):
+        if m.group(2) in ("if", "while", "for", "switch", "return", "sizeof"):
+            return m.group(0)
+        return "" if (m.group(2) in filescope or m.group(2) in header) else m.group(0)
+    return BLOCK_PROTO.sub(keep, text)
+
+
+LIVE_DECL = "long port_live_arg(const char *site);  /* P65: port/game/live_arg.c */\n"
+
+
+def native_copy(text, names, tu, path):
+    """Full native copy: declarations first, then #line so diagnostics keep src/ line numbers."""
+    header = header_functions()
+    text = drop_block_protos(rename_conflicting_statics(drop_asm_decls(text), header), header)
+    text = host_varargs(drop_late_protos(hoist_static(text)))
+    text, _ = rewrite(trim_kr(text), names)
+    text = pad_args(text, tu)
+    return (LIVE_DECL if "port_live_arg(" in text else "") + '#line 1 "%s"\n' % path + text
+
+
 def main():
     src = sys.argv[1]
     if sys.argv[2] == "--all":
         # One snapshot also prevents a matching job's temporary drafts from changing
         # the callee set halfway through a nativeall build.
         sources = {fn: open(os.path.join(src, fn)).read() for fn in source_files(src)}
-        names = {m.group(1) for body in sources.values() for m in DEF.finditer(body)
-                 if first_param(m.group(2))}
+        names = names_in(sources.values())
         dst = sys.argv[3]
         os.makedirs(dst, exist_ok=True)
         for fn, body in sources.items():
-            text, _ = rewrite(trim_kr(body), names)
             path = os.path.abspath(os.path.join(src, fn))
-            open(os.path.join(dst, fn), "w").write('#line 1 "%s"\n' % path + text)
+            open(os.path.join(dst, fn), "w").write(native_copy(body, names, fn[:-2], path))
         return
     names = callees(src)
     if sys.argv[2] == "--scan":
@@ -141,9 +330,9 @@ def main():
         print("%d sites, %d after another call" % (total, clob))
         return
     tu, dst = sys.argv[2], sys.argv[3]
-    text, _ = rewrite(trim_kr(open(tu).read()), names)
+    text = native_copy(open(tu).read(), names, os.path.basename(tu)[:-2], os.path.abspath(tu))
     os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
-    open(dst, "w").write('#line 1 "%s"\n' % os.path.abspath(tu) + text)
+    open(dst, "w").write(text)
 
 
 if __name__ == "__main__":

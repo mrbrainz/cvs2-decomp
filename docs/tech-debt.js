@@ -82,6 +82,24 @@
     "done_when": "test_match_daemon.py passes on main with no skipped cases added; the cause of each failure is named in the note.",
     "category": "Matching",
     "origin": "Found while verifying R182 (2026-11-20)"
+   },
+   {
+    "id": "TD-103",
+    "order": 103,
+    "phase": "B3",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/LIVE_ARGS_REVIEW.md (P65 section)",
+     "port/tools/live_args.py",
+     "port/tests/slice_dm.c"
+    ],
+    "title": "Native build: last 3 TUs (ge, mc, pl15) and slicetest expectations after recent dm matches",
+    "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches.",
+    "done_when": "nativeall 570/570 without guessing a type (evidence for msg_no width and pl_char_move's return recorded), and slicetest passes with its hole lists updated to the current matched dm.c call order.",
+    "origin": "2026-11-23 P65 native boot prerequisites"
    }
   ],
   "completed_ids": [
