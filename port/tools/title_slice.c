@@ -98,8 +98,8 @@ static unsigned menu_model_boundaries;
 #ifdef PORT_TITLE_AUDIO
 static uint64_t audio_hash;
 static long audio_sample_frames;
-static size_t audio_nonzero;
-static int audio_frame_index, bgm_start_frame, first_menu_se_frame, menu_se_requests, se_count_base;
+static size_t audio_nonzero, title_nonzero, pre_bgm_nonzero;
+static int audio_frame_index, bgm_start_frame, bgm_start_count, first_menu_se_frame, menu_se_requests, se_count_base;
 static FILE *audio_capture;
 void sdInitN(void);
 int sdStreamStartN(int);
@@ -292,6 +292,8 @@ void CpSnd_stream_play(s32 arg) {
        Native C must pass that register value explicitly. */
     if (CS_Option_Work[0xB]) {
         bgm_start_frame = audio_frame_index;
+        bgm_start_count++;
+        pre_bgm_nonzero = audio_nonzero;
         if (sdStreamStartN(arg)) unexpected_boundary("menu BGM start");
     }
 #endif
@@ -1136,9 +1138,10 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
 #ifdef PORT_TITLE_AUDIO
     audio_hash = UINT64_C(14695981039346656037);
     audio_sample_frames = 0;
-    audio_nonzero = 0;
+    audio_nonzero = title_nonzero = pre_bgm_nonzero = 0;
     audio_frame_index = 0;
     bgm_start_frame = first_menu_se_frame = -1;
+    bgm_start_count = 0;
     menu_se_requests = 0;
     se_count_base = port_snd_se_count();
     title_audio_import_options();
@@ -1274,6 +1277,9 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
         if (fixture) h = hash_state(h, Psw, sizeof Psw);
         title_audio_frame();
     }
+#ifdef PORT_TITLE_AUDIO
+    title_nonzero = audio_nonzero;
+#endif
     if (input_probe) {
         if (Sys->unk_000[0] != 3 || Sys->unk_000[1] != 0 || Sys->unk_000[2] != 0 ||
             Sys->unk_030 != -0x80 || screen_work[1] != 1 || screen_work[3] != 0 ||
@@ -1374,14 +1380,17 @@ static uint64_t run(const TitleFixture *fixture, int emit) {
                                  menu_load_count, menu_work_moves, menu_model_boundaries);
 #ifdef PORT_TITLE_AUDIO
                           if (audio_sample_frames != 113L * (PORT_SND_RATE / 60) ||
-                              audio_nonzero == 0 || bgm_start_frame != 101 ||
+                              title_nonzero == 0 || pre_bgm_nonzero < title_nonzero ||
+                              audio_nonzero <= pre_bgm_nonzero ||
+                              bgm_start_frame != 101 || bgm_start_count != 1 ||
                               first_menu_se_frame != 102 || menu_se_requests < 2 ||
                               port_snd_se_count() <= se_before_menu)
                               unexpected_boundary("native title/menu audio trace");
                           printf("title_slice: audio %ld frames, nonzero=%zu hash=%016" PRIx64
-                                 " BGM-start=%d first-menu-SE=%d SE-voices=%d\n",
+                                 " title-SE=%zu pre-BGM=%zu BGM-start=%d first-menu-SE=%d SE-voices=%d\n",
                                  audio_sample_frames, audio_nonzero, audio_hash,
-                                 bgm_start_frame, first_menu_se_frame, port_snd_se_count() - se_count_base);
+                                 title_nonzero, pre_bgm_nonzero, bgm_start_frame, first_menu_se_frame,
+                                 port_snd_se_count() - se_count_base);
 #endif
                           h = hash_state(h, menu_works, menu_work_count * sizeof menu_works[0]);
                       }
@@ -1465,9 +1474,9 @@ int main(int argc, char **argv) {
     uint64_t first_menu_frames[51];
 #ifdef PORT_TITLE_AUDIO
     uint64_t first_audio_hash;
-    size_t first_audio_nonzero;
+    size_t first_audio_nonzero, first_title_nonzero, first_pre_bgm_nonzero;
     long first_audio_frames;
-    int first_bgm_frame, first_se_frame, first_se_requests, first_se_voices;
+    int first_bgm_frame, first_bgm_count, first_se_frame, first_se_requests, first_se_voices;
 #endif
     if (argc > 2) { fputs("usage: title_slice [P70 capture]\n", stderr); return 2; }
     if (argc == 2) {
@@ -1481,8 +1490,11 @@ int main(int argc, char **argv) {
 #ifdef PORT_TITLE_AUDIO
     first_audio_hash = audio_hash;
     first_audio_nonzero = audio_nonzero;
+    first_title_nonzero = title_nonzero;
+    first_pre_bgm_nonzero = pre_bgm_nonzero;
     first_audio_frames = audio_sample_frames;
     first_bgm_frame = bgm_start_frame;
+    first_bgm_count = bgm_start_count;
     first_se_frame = first_menu_se_frame;
     first_se_requests = menu_se_requests;
     first_se_voices = port_snd_se_count() - se_count_base;
@@ -1496,7 +1508,9 @@ int main(int argc, char **argv) {
     if (first != second) { fputs("title_slice: nondeterministic state hash\n", stderr); return 2; }
 #ifdef PORT_TITLE_AUDIO
     if (first_audio_hash != audio_hash || first_audio_nonzero != audio_nonzero ||
+        first_title_nonzero != title_nonzero || first_pre_bgm_nonzero != pre_bgm_nonzero ||
         first_audio_frames != audio_sample_frames || first_bgm_frame != bgm_start_frame ||
+        first_bgm_count != bgm_start_count ||
         first_se_frame != first_menu_se_frame || first_se_requests != menu_se_requests ||
         first_se_voices != port_snd_se_count() - se_count_base) {
         fputs("title_slice: nondeterministic audio trace\n", stderr);
