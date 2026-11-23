@@ -1,6 +1,7 @@
 """Offline telemetry and HTTP boundary checks; never open the real queue for writing."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -230,7 +231,9 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
                 hashes = json.load(response)
             self.assertEqual(set(hashes), {'matching', 'tech-debt', 'port', 'research'})
 
-            edit = lambda b, **item: json.dumps(dict(backlog='port', base=b, op='upsert', item=dict(id='P01', **item))).encode()
+            # R237: an active ticket of the copied file, not a fixed id (P01 was archived)
+            active = re.search(r'"id": "(P\d+)"', port_file.read_text()).group(1)
+            edit = lambda b, **item: json.dumps(dict(backlog='port', base=b, op='upsert', item=dict(id=active, **item))).encode()
             before = port_file.read_bytes()
             self.assertEqual(post(edit('stale', title='x')), (409, dict(code='stale', error='port-backlog.js changed on disk; reload')))
             self.assertEqual(post(edit(hashes['port'], status='Nonsense'))[0], 400)
@@ -278,7 +281,8 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
 
         self.assertEqual(adapter.backlog_publish()[0], 400)  # nothing to commit or push
         port = self.root / 'docs/port-backlog.js'
-        port.write_text(port.read_text().replace('"status": "Ready"', '"status": "Done"', 1))
+        # R237: close whichever active ticket comes first (the live file may have no Ready ticket)
+        port.write_text(re.sub(r'"status": "(?!Done")[^"]+"', '"status": "Done"', port.read_text(), count=1))
         (self.root / 'other.txt').write_text('unrelated edit\n')
         status = adapter.backlog_status()
         self.assertEqual((status['changed'], status['ahead'], status['owner']), (['docs/port-backlog.js'], 0, None))
@@ -434,7 +438,9 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
             return subprocess.run([sys.executable, str(root / 'tools/match_dashboard.py'), *args],
                                   cwd='/', capture_output=True, text=True, timeout=10)
         def start(root, port):
-            process = subprocess.Popen([str(root / 'Matching Dashboard.command'), '--port', str(port)],
+            # R237: the launcher is app only, so the lifecycle is tested on the Python dashboard itself
+            process = subprocess.Popen([sys.executable, str(root / 'tools/match_dashboard.py'), '--open-browser',
+                                        '--allow-local-run', '--port', str(port)],
                                        cwd='/', env=dict(os.environ, BROWSER='/usr/bin/true'),  # not false: a failure falls through to the default browser
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             processes.append(process)
@@ -582,6 +588,8 @@ assert(html.includes('datetime="'+stamp+'"'));assert(html.includes('title="'+sta
             self.assertGreaterEqual((levels[1]+.05)/(levels[0]+.05), 4.5)
 
     def test_launcher(self):
+        """R237: app only (user, 2026-11-04). Without a built app the launcher says how to build it or start the
+        Python dashboard and exits 1; Python-only flags are pointed at tools/match_dashboard.py; it never starts Python."""
         root = self.root / 'Checkout with spaces'
         root.mkdir()
         launcher = root / 'Matching Dashboard.command'
@@ -589,26 +597,25 @@ assert(html.includes('datetime="'+stamp+'"'));assert(html.includes('title="'+sta
         self.assertTrue(os.access(launcher, os.X_OK))
         binaries = self.root / 'bin'
         binaries.mkdir()
-        (binaries / 'dirname').symlink_to('/usr/bin/dirname')
-        env = dict(os.environ, PATH=str(binaries))
-        def run(cwd='/'):
-            return subprocess.run([str(launcher), '--port', '0'], cwd=cwd, env=env,
-                                  text=True, capture_output=True, timeout=5, stdin=subprocess.DEVNULL)
-        missing = run()
-        self.assertNotEqual(missing.returncode, 0)
-        self.assertIn('Python 3 was not found', missing.stderr)
-        self.assertIn('python.org', missing.stderr)
-        python = binaries / 'python3'
-        python.write_text('#!/bin/sh\nexit 1\n')
+        for tool in ('dirname', 'ls', 'head'):
+            (binaries / tool).symlink_to(shutil.which(tool))
+        python = binaries / 'python3'  # must never run
+        python.write_text('#!/bin/sh\necho PYTHON-STARTED\n')
         python.chmod(0o755)
-        self.assertIn('Python 3.9 or newer is required', run().stderr)
-        python.write_text('#!/bin/sh\nif [ "$1" = "-c" ]; then exit 0; fi\nprintf "%s\\n" "$@"\n')
+        env = dict(os.environ, PATH=str(binaries))
+        def run(*args, cwd='/'):
+            return subprocess.run([str(launcher), *args], cwd=cwd, env=env,
+                                  text=True, capture_output=True, timeout=5, stdin=subprocess.DEVNULL)
         for cwd in ('/', str(self.root)):
-            result = run(cwd)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout.splitlines(),
-                             [str(root / 'tools/match_dashboard.py'),
-                              '--open-browser', '--allow-local-run', '--port', '0'])
+            plain = run(cwd=cwd)
+            self.assertEqual(plain.returncode, 1)
+            self.assertIn('No dashboard app is built', plain.stderr)
+            self.assertIn('cargo tauri build --bundles app', plain.stderr)
+            self.assertNotIn('PYTHON-STARTED', plain.stdout + plain.stderr)
+        flagged = run('--port', '0')
+        self.assertEqual(flagged.returncode, 1)
+        self.assertIn('python3 tools/match_dashboard.py --port 0', flagged.stderr)
+        self.assertNotIn('PYTHON-STARTED', flagged.stdout + flagged.stderr)
 
 
 class PlainLanguageTest(unittest.TestCase):
@@ -706,7 +713,7 @@ console.log(JSON.stringify([
         for route in ('status', 'targets'):
             self.assertIn('/api/pipeline/' + route, page)
         self.assertIn("fetch('/api/pipeline/'+path", page)
-        for route in ('plan', 'start', 'stop', 'integrate', 'seed'):
+        for route in ('plan', 'start', 'stop', 'integrate'):  # R160 removed Seed (catalog auto-indexed)
             self.assertIn(f"post('{route}'", page)
         advanced = page[page.index('<summary>Advanced</summary>'):page.index('</details></form>')]
         for field in ('ladderperm', 'laddergate', 'laddercalls', 'ladderminutes', 'laddertotal', 'localattempts', 'localuntil'):

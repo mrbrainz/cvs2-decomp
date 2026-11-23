@@ -1,19 +1,11 @@
 #!/bin/sh
-# Reopen reuses this checkout; --status reports its URL; --stop stops it safely.
+# Opens the native dashboard app (single instance; reopening focuses it). The Python dashboard is started
+# directly: python3 tools/match_dashboard.py [--status|--stop|--port N ...].
 # Finder starts .command files in Terminal with an arbitrary working directory.
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
-fail() {
-    printf '\n%s\n' "$1" >&2
-    printf 'Install Python 3.9 or newer from https://www.python.org/downloads/macos/ and retry.\n' >&2
-    if [ -t 0 ]; then
-        printf 'Press Return to close. '
-        read -r reply
-    fi
-    exit 1
-}
 # R151: prefer the native app when it has been built (cargo tauri build in tools/dashboard-tauri/app).
-# It needs no Terminal window and no Python to browse; the Python flags below keep the Python dashboard.
-# Set CVS2_DASHBOARD_PYTHON=1 to force the Python dashboard.
+# It needs no Terminal window and no Python to browse. Python-dashboard flags (and CVS2_DASHBOARD_PYTHON=1)
+# only print the tools/match_dashboard.py command to run instead.
 APP=$(ls -d "$ROOT"/tools/dashboard-tauri/target/release/bundle/macos/*.app 2>/dev/null | head -n 1)
 python_only=0
 for arg in "$@"; do
@@ -35,7 +27,18 @@ fi
 if [ -n "$APP" ] && [ "$python_only" = 0 ] && [ "${CVS2_DASHBOARD_PYTHON:-}" != 1 ]; then
     exec open -a "$APP" --args --root "$ROOT" --allow-local-run "$@"
 fi
-#command -v python3 >/dev/null 2>&1 || fail "Python 3 was not found."
-#python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null ||
-#    fail "Python 3.9 or newer is required; python3 could not run a supported runtime."
-#exec python3 "$ROOT/tools/match_dashboard.py" --open-browser --allow-local-run "$@"
+# App only (user, 2026-11-04): the launcher no longer starts the Python dashboard. Say what to do instead of
+# exiting silently (R237).
+if [ "$python_only" = 1 ] || [ "${CVS2_DASHBOARD_PYTHON:-}" = 1 ]; then
+    printf '%s\n' "The launcher opens only the dashboard app; for the Python dashboard (--stop, --status, --snapshot," \
+        "--contract, --open-browser, --port) run: python3 tools/match_dashboard.py $*" >&2
+else
+    printf '%s\n' "No dashboard app is built in tools/dashboard-tauri/target/release/bundle/macos/." \
+        "Build it: cd tools/dashboard-tauri/app && cargo tauri build --bundles app (docs/matching-dashboard.md)" \
+        "or run the Python dashboard: python3 tools/match_dashboard.py --open-browser --allow-local-run" >&2
+fi
+if [ -t 0 ]; then
+    printf 'Press Return to close. '
+    read -r reply
+fi
+exit 1
