@@ -102,8 +102,8 @@ extern void (*dm08_id01_jmp__272[2])();
 extern void (*dm08_id02_jmp__287[2])();
 extern void (*dm08_id03_jmp__319[2])();
 extern u8 model_work[];
-static void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4);
-static void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
+static void *rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4);
+static void *rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(arg1, 5, 2));
@@ -123,6 +123,7 @@ static void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
     M2C_FIELD(temp_v0, void **, 0x18) = arg0;
     M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x1000);
     M2C_FIELD(temp_v0, s32 *, 0x14) = (s32) M2C_FIELD(arg0, s32 *, 0x14);
+    return temp_v0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm08", Set_rank_name);
