@@ -227,7 +227,40 @@ void dm08_id03_init(void *arg0) {
     dm08_id03_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id03_move);
+void dm08_id03_move(wk)
+PLW *wk;
+{
+    u8 a1;
+    s32 a2;
+    s16 t;
+
+    a1 = (u8) wk->unk_021;
+    a2 = M2C_FIELD(Sys, s16 *, 0x14) + 3 + a1;
+    if (Sys->unk_000[5] == 0) {
+        wk->unk_088 = wk->step + 0x33;
+        wk->unk_02C = model_work + 0x40;
+        wk->vel_x = wk->vel_x + 0x200;
+        M2C_FIELD(wk, f32 *, 0x100) = 0.00390625f * (16.0f * flSin((3.1415927f * (f32) wk->vel_x) / 180.0f));
+        M2C_FIELD(wk, f32 *, 0x104) = 0.00390625f * (16.0f * flCos((3.1415927f * (f32) wk->vel_x) / 180.0f));
+        return;
+    }
+    wk->unk_088 = wk->step;
+    wk->unk_02C = model_work + 0x40;
+    if (a2 < 0x1F && a2 > 0) {
+        pl_face_uv(wk, (*(s8 **)((u8 *)wk + 0x14) + (a2 - 1) * 32)[M2C_FIELD(wk, s8 *, 0x20)]);
+        return;
+    }
+    t = wk->timer2 - 1;
+    wk->timer2 = t;
+    if (t < 0) {
+        wk->timer2 = 3;
+        wk->timer += 1;
+        if (wk->timer > 0x2F) {
+            wk->timer = 0;
+        }
+    }
+    pl_face_uv(wk, (s8) wk->timer);
+}
 
 extern u8 check_tbl__362[];
 extern u8 init_pos__361[];
