@@ -285,28 +285,25 @@
     ],
     "title": "Record the TU-context tucmp score as a queue attempt",
     "description": "Swarm workers are told to trust tucmp.py (draft spliced into the TU) over matching.py run (draft compiled alone), but only run's diff reaches matching.db, so dashboard scores and sparklines can show diff 99 for a tucmp MATCH (dm06_id10_move). Record each tucmp result as an attempt (kind='tucmp', target, owner, diff_after, draft sha) inside the worker's existing per-attempt Bash call, e.g. a tucmp --record OWNER TOKEN flag or a matching.py subcommand, so it adds no worker turns. Update the swarm-matcher profile's attempt line. Do not change the profile or matching.py while a swarm run is active (docs/matching-swarm.md precondition 5).",
-    "done_when": "A swarm attempt writes a kind='tucmp' attempt row with the tucmp diff; worker turns per attempt unchanged; tests pass."
+    "done_when": "A swarm attempt writes a kind='tucmp' attempt row with the tucmp diff; worker turns per attempt unchanged; tests pass.",
+    "note": "2026-11-23: R233 already reads kind=tucmp attempts (owner swarm-TAG-wN, diff_after) for its sparklines. Also add tucmp to the attempt KINDS (match_telemetry.KINDS and Rust util::KINDS) or the Attempt stream shows such rows as incomplete."
    },
    {
-    "id": "R233",
-    "order": 180,
+    "id": "R237",
+    "order": 181,
     "phase": "P9",
-    "size": "M",
+    "size": "S",
     "status": "Ready",
-    "depends": [
-     "R231",
-     "R232"
-    ],
+    "depends": [],
     "row": "Live dashboard",
     "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_runs.py",
-     "tools/match_dashboard_cvs2.py",
-     "tools/dashboard-tauri/README.md"
+     "tools/test_match_dashboard.py",
+     "tools/match_dashboard.py",
+     "docs/matching-dashboard.html"
     ],
-    "title": "Swarm panel: live worker lanes, run progress and tucmp scores",
-    "description": "During a swarm the Overview Now panel shows one card per claimed target (about 20 for 6 workers), and the 5 queued claims per worker look idle or stale (match_runs.workers treats every claimed target as a worker). Add a Swarm panel (Overview while active, history on Runs): group claims by owner prefix swarm-<run>-w<N> into worker lanes (current target = running/latest heartbeat, queued = claimed, done = submitted/blocked with best tucmp diff and attempts), a run progress bar and staged/integrated counts from the R231 runs row, and tucmp sparklines from R232 attempts (fall back to run diffs, labelled). Queued swarm claims must not count as stale workers. Implement in the Python adapter and the native app with parity tests. Also (from R168): the target grid shows targets.owner only while the row is claimed, running or integrating, so a submitted or integrated row does not show its old queue owner (432 rows carried daemon-haiku-vol2 on 2026-11-04); rows built in tools/dashboard-tauri/core/src/pipeline.rs and tools/match_dashboard_cvs2.py.",
-    "done_when": "During a live swarm run both the Python server and the native app show one lane per worker with current/queued/done targets and run progress; cargo and Python dashboard tests pass. Submitted or integrated grid rows no longer show an old queue owner (Rust and Python rows match)."
+    "title": "test_match_dashboard: 5 failures on a clean tree",
+    "description": "On 2026-11-23 (clean tree before e2b00a14) python3 tools/test_match_dashboard.py fails 5 tests: DashboardTests.test_backlog_board_routes_and_save (400 != 200), test_backlog_sync_commit_and_push (no changed backlog file reported), test_checkout_lifecycle (server did not become ready), test_launcher, and PlainLanguageTest.test_model_runs_need_the_spend_dialog (expects post('seed' in the page). Find whether each test or the code drifted (backlog file set, launcher, Pipeline seed button) and fix.",
+    "done_when": "python3 tools/test_match_dashboard.py passes on a clean tree."
    }
   ],
   "completed_ids": [
@@ -444,6 +441,7 @@
    "R23",
    "R230",
    "R231",
+   "R233",
    "R236",
    "R24",
    "R25",

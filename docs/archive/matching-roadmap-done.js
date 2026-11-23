@@ -4123,6 +4123,28 @@
   "note": "2026-11-23: match_swarm.py start/result/finish/show (784e3025) on top of claim/brief/prior/tokens (9ab4d4dd). R230 run 5 recorded as runs row swarm-r230-5; show reproduces its Runs table line exactly. Orchestrator steps 1 and 8 updated."
  },
  {
+  "id": "R233",
+  "order": 180,
+  "phase": "P9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R231",
+   "R232"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_runs.py",
+   "tools/match_dashboard_cvs2.py",
+   "tools/dashboard-tauri/README.md"
+  ],
+  "title": "Swarm panel: live worker lanes, run progress and tucmp scores",
+  "description": "During a swarm the Overview Now panel shows one card per claimed target (about 20 for 6 workers), and the 5 queued claims per worker look idle or stale (match_runs.workers treats every claimed target as a worker). Add a Swarm panel (Overview while active, history on Runs): group claims by owner prefix swarm-<run>-w<N> into worker lanes (current target = running/latest heartbeat, queued = claimed, done = submitted/blocked with best tucmp diff and attempts), a run progress bar and staged/integrated counts from the R231 runs row, and tucmp sparklines from R232 attempts (fall back to run diffs, labelled). Queued swarm claims must not count as stale workers. Implement in the Python adapter and the native app with parity tests. Also (from R168): the target grid shows targets.owner only while the row is claimed, running or integrating, so a submitted or integrated row does not show its old queue owner (432 rows carried daemon-haiku-vol2 on 2026-11-04); rows built in tools/dashboard-tauri/core/src/pipeline.rs and tools/match_dashboard_cvs2.py.",
+  "done_when": "During a live swarm run both the Python server and the native app show one lane per worker with current/queued/done targets and run progress; cargo and Python dashboard tests pass. Submitted or integrated grid rows no longer show an old queue owner (Rust and Python rows match).",
+  "note": "2026-11-23 (e2b00a14): match_runs.swarm_runs / telemetry::swarm_runs build worker lanes from the match_swarm runs row (match_swarm start now records tag + groups, b4dfd26a) and live swarm-TAG-wN claims; Overview Swarm panel while active, Runs lists every swarm run with expandable lanes; workers() keeps one row per swarm worker; grid owner only while claimed/running/integrating. Scores fall back to run diffs (labelled) until R232 records tucmp attempts. Verified in the native core server on the parity fixture (screenshots) and by cargo test incl. live parity (Rust LIB_PATTERN synced: rfu000, setresult). Not verified during a real live swarm run; rebuild the .app bundle to see it in the window. The depends on R232 was waived by the user request."
+ },
+ {
   "id": "R236",
   "order": 181,
   "phase": "P2",
