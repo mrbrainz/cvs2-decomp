@@ -374,11 +374,219 @@ static void yn_disp(void) {
     yes_no_disp_yu(gr_yn_f, 0x18A);
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", replay_save_move);
+s32 Vms_drive_check_unit2(s8);
+s32 gr_save_func(s8 *, SYS *);
+extern s8 gr_not_found;
+extern s8 read_rno;
+s32 replay_save_move(s32 arg0);
+s32 replay_save_move(s32 arg0) {
+    s32 var_s0;
+    s8 *temp_a0;
+    s8 temp_v0;
+    SYS *s;
+
+    var_s0 = 0;
+    s = Sys;
+    temp_v0 = s->unk_000[5];
+    temp_a0 = &s->unk_000[5];
+    switch (temp_v0) {
+    case 0:
+        Sys->unk_000[5] += 1;
+        gr_dec_timer = 0;
+        gr_mes_on = 0;
+        gr_mes_no = 0;
+        memory_card_move_init(temp_a0, s);
+    case 1:
+        if (memory_card_move(0x11) != 0) {
+            if (mc_w[3] < 0) {
+                Sys->unk_000[5] = 0xE;
+                M2C_FIELD(Sys, s16 *, 8) = 1;
+                gr_jump_f = 2;
+            } else {
+                Sys->unk_000[5] += 1;
+            }
+        }
+        break;
+    case 2:
+        if (LoadBusyCheck(temp_a0, Sys) != 0) {
+            return 0;
+        }
+        cs_replay00_sub();
+        Sys->unk_000[5] += 1;
+        gr_kill_w = 0;
+        gr_mes_on = 0;
+        read_rno = 0;
+        gr_not_found = 0;
+        vms_routine = 0;
+    case 3:
+        Sys->unk_000[5] += 1;
+        gr_vm_data_set(1);
+        sel_item00_set();
+        replay_set00(1);
+        gr_mes_no = 0;
+        M2C_FIELD(Sys, s16 *, 8) = 0x20;
+        screen_fade_set(-1, 0x1E, 0);
+        break;
+    case 4:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[5] += 1;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            left_check();
+            replay_set02();
+            vms_routine = 0;
+    case 5:
+            switch (Vms_drive_check_unit2(mc_w[1])) {
+            case 0:
+                Sys->unk_000[5] = 0xD;
+                gr_jump_f = 0;
+                gr_mes_no = 0;
+                break;
+            case 1:
+                Sys->unk_000[5] += 1;
+                Sys->unk_000[6] = 0;
+                gr_mes_on = 1;
+                break;
+            }
+        }
+        break;
+    case 6:
+        gr_mes_no = 1;
+        if ((vm_left_check() != 0) || (shot_ng_ck() != 0)) {
+            Sys->unk_000[5] = 0xD;
+            gr_jump_f = 0;
+            gr_mes_no = 0;
+            break;
+        }
+        if (gr_data_sel() != 0) {
+            Sys->unk_000[5] = 7;
+            M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            if (*((u8 *)(ReplayInfo + 9) + (gr_data_cnt * 0x14)) != 2) {
+                replay_set01(1);
+            }
+            gr_dec_timer = 0x14;
+        }
+        break;
+    case 7:
+        if (vm_left_check() != 0) {
+            Sys->unk_000[5] = 0xD;
+            gr_jump_f = 0;
+            gr_mes_no = 0;
+            break;
+        }
+        switch (gr_decision_sub(0)) {
+        case 0:
+            break;
+        case 1:
+            if (mc_w[3] == 2) {
+                Sys->unk_000[5] = 8;
+                M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            } else if (*((u8 *)(ReplayInfo + 9) + (gr_data_cnt * 0x14)) == 2) {
+                Sys->unk_000[5] = 9;
+                Sys->unk_000[6] = 0;
+            } else {
+                Sys->unk_000[5] = 8;
+                M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            }
+            break;
+        case -1:
+            Sys->unk_000[5] = 6;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            break;
+        }
+        break;
+    case 8:
+        if (vm_left_check() != 0) {
+            Sys->unk_000[5] = 0xD;
+            gr_jump_f = 0;
+            gr_mes_no = 0;
+            break;
+        }
+        switch (gr_decision_sub(1)) {
+        case 0:
+            break;
+        case 1:
+            Sys->unk_000[5] = 9;
+            Sys->unk_000[6] = 0;
+            break;
+        case -1:
+            Sys->unk_000[5] = 6;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            break;
+        }
+        break;
+    case 9:
+        switch (gr_save_func(temp_a0, Sys)) {
+        case 0:
+            break;
+        case 1:
+            Sys->unk_000[5] = 0xB;
+            gr_mes_no = 9;
+            break;
+        case -1:
+            Sys->unk_000[5] = 0xA;
+            Sys->unk_000[6] = 0;
+            break;
+        }
+        break;
+    case 10:
+        if ((shot_ok_ck(temp_a0, Sys) != 0) || (shot_ng_ck() != 0)) {
+            if (gr_mes_no == 0x15) {
+                gr_mes_no = 0x16;
+            } else {
+                Sys->unk_000[5] = 6;
+                M2C_FIELD(Sys, s16 *, 0xA) = 0;
+                gr_mes_no = 0;
+            }
+        }
+        break;
+    case 11:
+        if ((shot_ok_ck(temp_a0, Sys) != 0) || (shot_ng_ck() != 0)) {
+            Sys->unk_000[5] = 0xD;
+            gr_jump_f = 1;
+        }
+        break;
+    case 12:
+        Sys->unk_000[5] = 0xD;
+        gr_mes_no = 0;
+        gr_jump_f = -1;
+        break;
+    case 13:
+        Sys->unk_000[5] = 0xE;
+        M2C_FIELD(Sys, s16 *, 8) = 0x1F;
+        screen_fade_set(-1, 0x1E, 1);
+        break;
+    case 14:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) < 0) {
+            Sys->unk_000[5] = 0;
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+            M2C_FIELD(Sys, s16 *, 0x12) = 0;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            var_s0 = gr_jump_f;
+            gr_kill_w = 0;
+            gr_mes_on = 0;
+            gr_mes_no = 0;
+        }
+        break;
+    }
+    if (gr_dec_timer != 0) {
+        gr_dec_timer -= 1;
+    }
+    Work_move(5);
+    Work_move(3);
+    gr_mes_disp();
+    GameTransSet((s32 *) draw_dm23);
+    return var_s0;
+}
 
 extern s8 gr_dec_timer;
 extern s8 mc_w[4];
-s32 replay_save_move(s32);
+s32 replay_save_move(s32 arg0);
 extern s8 gr_jump_f;
 s64 replay_copy_move(void);
 s64 replay_copy_move(void) {
