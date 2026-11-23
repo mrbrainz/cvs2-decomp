@@ -1207,7 +1207,7 @@ void pl2f_sp007(PLW *wk) {
             wk->step += 1;
             cam_shake_set(0U);
             wk->unk_3D7[1] = 0;
-            M2C_FIELD(temp_s0, s16 *, 0x3C) = 0;
+            temp_s0->pos_x_frac = 0;
             land_pos_set(temp_s0);
             temp_s0->unk_1D2 = 1;
             ef_sp_gr_hit_set(temp_s0, 0, 0);
@@ -1915,7 +1915,7 @@ void pl2f_sp56(PLW *wk) {
     if (land_pos_ck((s32) wk) == 1) {
         wk->step = 7;
         wk->unk_157 = 0;
-        M2C_FIELD(wk, s16 *, 0x3C) = 0;
+        wk->pos_x_frac = 0;
         land_pos_set(wk);
         pl_land_sd(wk);
         pl_char_set(wk, 2, 0x26);
@@ -2641,7 +2641,7 @@ void pl2f_nage14(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
         wk->frm_03 = 0;
-        M2C_FIELD(temp_s0, s16 *, 0x3C) = 0;
+        temp_s0->pos_x_frac = 0;
         if (temp_s0->unk_1D2 == 0) {
             catch_out(wk, 0x28);
             return;
@@ -2658,7 +2658,7 @@ void pl2f_nage15(PLW *wk) {
     if (land_pos_ck((s32) wk) == 1) {
         wk->step += 1;
         wk->unk_157 = 0;
-        M2C_FIELD(wk, s16 *, 0x3C) = 0;
+        wk->pos_x_frac = 0;
         land_pos_set(wk);
         pl_land_sd(wk);
         wk->frm_time = 1;

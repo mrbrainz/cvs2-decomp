@@ -1304,7 +1304,7 @@ void pl29_sp33(PLW *wk) {
     if (land_pos_ck((s32) wk) == 1) {
         wk->step = 5;
         wk->disp_flags = 0;
-        M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+        wk->alpha_bits = 0x3F800000;
         wk->unk_157 = 0;
         land_pos_set(wk);
         pl_land_sd(wk);

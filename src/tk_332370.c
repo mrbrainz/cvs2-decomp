@@ -24,7 +24,7 @@ static void tk_eff_mv3_00332FE0(PLW *wk) {
         }
     } else if (M2C_FIELD(s0, u8 *, 0xD) == 1) {
         wk->unk_002 = 1;
-        M2C_FIELD(wk, s32 *, 0x48) = 0x3F800000;
+        wk->unk_048_bits = 0x3F800000;
         wk->unk_030 = eff0c_cursol_y[M2C_FIELD(s0, u8 *, 9)];
         wk->unk_034 = eff0c_cursol_y[4];
         wk->unk_04C = eff0c_cursol_y[5];

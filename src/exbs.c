@@ -965,7 +965,7 @@ void exbs_set_move0c(PLW *wk) {
         wk->unk_04C = 1.0f;
         wk->unk_048 = 1.0f;
         M2C_FIELD(wk, s32 *, 0x80) = 0x42B40000;
-        M2C_FIELD(wk, s32 *, 0x38) = 0xC21C0000;
+        wk->unk_038_bits = 0xC21C0000;
         wk->unk_058 = 15.0f / (f32) wk->timer;
     case 1:
         wk->timer = wk->timer - 1;

@@ -225,7 +225,7 @@ static void tk_eff_cursor1_mv(PLW *wk) {
     case 0:
         wk->unk_004 = temp_a1 + 1;
         wk->disp_flags |= 0x10;
-        M2C_FIELD(wk, s32 *, 0x38) = 0x3D4CCCCD;
+        wk->unk_038_bits = 0x3D4CCCCD;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
@@ -285,8 +285,8 @@ static void tk_eff_cursor5_mv(PLW *wk) {
     case 0:
         wk->unk_004 = temp_a1 + 1;
         wk->unk_002 = 1;
-        M2C_FIELD(wk, s32 *, 0x30) = 0x43160000;
-        M2C_FIELD(wk, s32 *, 0x38) = 0x3F400000;
+        wk->unk_030_bits = 0x43160000;
+        wk->unk_038_bits = 0x3F400000;
         wk->unk_048 = 0.7f;
         wk->unk_04C = 0.7f;
         wk->unk_04C = 1.0f;
@@ -294,9 +294,9 @@ static void tk_eff_cursor5_mv(PLW *wk) {
         /* fallthrough */
     case 1:
         if ((u8) temp_s0->unk_008[1] == 0) {
-            M2C_FIELD(wk, s32 *, 0x34) = 0xC2700000;
+            wk->unk_034_bits = 0xC2700000;
         } else {
-            M2C_FIELD(wk, s32 *, 0x34) = 0xC3020000;
+            wk->unk_034_bits = 0xC3020000;
         }
         if ((u8) temp_s0->unk_008[5] == 0) {
             tk_bright_sub(wk);

@@ -119,12 +119,12 @@ static void tk_eff_mv7_0032BDA0(PLW *arg0) {
     arg0->unk_030 = eff07_cursol_xy[routine_1 * 4];
     arg0->unk_034 = eff07_cursol_xy[routine_1 * 4 + 1];
     arg0->unk_048 = eff07_cursol_xy[routine_1 * 4 + 3];
-    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
+    arg0->unk_04C_bits = 0x3F800000;
     temp_a0 = arg0->unk_005;
     switch (temp_a0) {
     case 0:
         arg0->unk_005 = (s8) (temp_a0 + 1);
-        M2C_FIELD(arg0, s32 *, 0x30) = 0xC31A0000;
+        arg0->unk_030_bits = 0xC31A0000;
         arg0->disp_flags = (s32) (arg0->disp_flags | 0x410);
         netInit_Cursor(arg0);
         /* fallthrough */

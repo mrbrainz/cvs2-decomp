@@ -525,8 +525,8 @@ void pls1b_move6(PLW *wk) {
     wk->alpha = (f32) (0.4f * temp_a3->alpha);
     temp_a2 = temp_a3->disp_flags | 0x420;
     wk->disp_flags = temp_a2;
-    M2C_FIELD(wk, s32 *, 0x48) = 0x3F3D70A4;
-    M2C_FIELD(wk, s32 *, 0x4C) = 0xBD75C28F;
+    wk->unk_048_bits = 0x3F3D70A4;
+    wk->unk_04C_bits = 0xBD75C28F;
     wk->unk_050 = (f32) temp_a3->unk_050;
     wk->unk_024 = 7;
     wk->unk_08B = 1;

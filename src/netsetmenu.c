@@ -16,11 +16,11 @@ static void tk_eff_mv_00310430(PLW *wk) {
     case 0:
         wk->unk_004 = temp_a1 + 1;
         wk->unk_002 = 1;
-        M2C_FIELD(wk, s32 *, 0x30) = 0;
-        M2C_FIELD(wk, s32 *, 0x38) = 0x3D4CCCCD;
-        M2C_FIELD(wk, s32 *, 0x48) = 0x3F99999A;
-        M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
-        M2C_FIELD(wk, s32 *, 0x4C) = 0x3F800000;
+        wk->unk_030_bits = 0;
+        wk->unk_038_bits = 0x3D4CCCCD;
+        wk->unk_048_bits = 0x3F99999A;
+        wk->unk_050_bits = 0x3F800000;
+        wk->unk_04C_bits = 0x3F800000;
         wk->disp_flags |= 0x10;
         netInit_Cursor(wk);
         /* fallthrough */

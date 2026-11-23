@@ -1156,9 +1156,9 @@ void ce_work_mov0d(PLW *arg0) {
         arg0->scale_x_bits = 0x41000000;
         arg0->scale_y_bits = 0x3F800000;
         arg0->scale_z_bits = 0x41000000;
-        M2C_FIELD(arg0, s32 *, 0x48) = 0x3F333333;
-        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F266666;
-        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+        arg0->unk_048_bits = 0x3F333333;
+        arg0->unk_04C_bits = 0x3F266666;
+        arg0->unk_050_bits = 0x3F800000;
         arg0->timer = 0;
         arg0->unk_002 = 0;
     }

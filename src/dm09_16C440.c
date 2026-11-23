@@ -395,7 +395,7 @@ static void round_etc_set_sub(void *arg0, s32 arg1) {
     w->disp_flags = 0x31;
     w->unk_088 = w->vel_x;
     w->unk_02C = model_work + 0x60;
-    M2C_FIELD(w, s32 *, 0x60) = 0x3F800000;
+    w->alpha_bits = 0x3F800000;
     w->owner = (PLW *)arg0;
     w->unk_08F = 0x5A;
 }
@@ -587,7 +587,7 @@ static void judgement_etc_set_sub(s32 arg0, s32 arg1) {
     w->disp_flags = 0x31;
     w->unk_088 = w->vel_x;
     w->unk_02C = model_work + 0x60;
-    M2C_FIELD(w, s32 *, 0x60) = 0x3F800000;
+    w->alpha_bits = 0x3F800000;
     w->owner = (PLW *)arg0;
     w->unk_08F = 0x14;
 }
@@ -676,9 +676,9 @@ static void dm09_ko_etc_set(PLW *wk) {
         w->timer2 = M2C_FIELD(tbl, s16 *, 0x14);
         *(KoV3 *)&w->unk_030 = *(KoV3 *)(tbl + 8);
         *(KoV3 *)&w->unk_070 = *(KoV3 *)(tbl + 0x18);
-        M2C_FIELD(w, s32 *, 0x50) = 0x3F800000;
-        M2C_FIELD(w, s32 *, 0x4C) = 0x3F800000;
-        M2C_FIELD(w, s32 *, 0x48) = 0x3F800000;
+        w->unk_050_bits = 0x3F800000;
+        w->unk_04C_bits = 0x3F800000;
+        w->unk_048_bits = 0x3F800000;
         switch (k) {
         case 0:
             w->disp_flags = 1;

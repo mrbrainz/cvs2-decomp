@@ -193,8 +193,8 @@ void pls0d_fr4_move(PLW *wk) {
     wk->disp_flags = (s32) temp_a1->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
-    M2C_FIELD(wk, s16 *, 0x3E) = (s16) scroll_work[0x3];
-    M2C_FIELD(wk, s16 *, 0x42) = temp_a1->ground_y + 0x58 + scroll_work[0x2a] / 2;
+    wk->pos_x = (s16) scroll_work[0x3];
+    wk->pos_y = temp_a1->ground_y + 0x58 + scroll_work[0x2a] / 2;
     pls0d_fr4_jmp_tbl__105[wk->unk_004](wk);
 }
 
@@ -338,7 +338,7 @@ void pls0d_fr5_int(PLW *wk) {
     wk->scale_z_bits = 0x3F800000;
     wk->scale_y_bits = 0x3F800000;
     wk->scale_x_bits = 0x3F800000;
-    M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+    wk->alpha_bits = 0x3F800000;
 }
 
 void pls0d_fr3_int(PLW *wk);

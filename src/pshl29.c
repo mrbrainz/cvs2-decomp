@@ -109,7 +109,7 @@ void type01_int_002B7A20(PLW *wk) {
     wk->scale_y_bits = 0x3F800000;
     wk->scale_x_bits = 0x3F800000;
     wk->alpha = 1.0f;
-    M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+    wk->unk_050_bits = 0x3F800000;
     wk->unk_04C = 1.0f;
     wk->unk_048 = 1.0f;
     wk->unk_0A8[1] = 0x10;

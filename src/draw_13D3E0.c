@@ -240,7 +240,7 @@ void cptrans_player(PLW *wk) {
     f32 *temp_v1;
 
     if ((wk->unk_002 != 0) && (wk->frm_sprite != -1)) {
-        cptrans_pos_calc(wk, (s16)(M2C_FIELD(wk, s16 *, 0x3E) + M2C_FIELD(wk, s16 *, 0x20C)), M2C_FIELD(wk, s16 *, 0x42), &sp20);
+        cptrans_pos_calc(wk, (s16)(wk->pos_x + M2C_FIELD(wk, s16 *, 0x20C)), wk->pos_y, &sp20);
         if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
             sp30.x = 2.0f * wk->unk_048;
             sp30.y = 2.0f * wk->unk_04C;
@@ -266,7 +266,7 @@ void cptrans_bdogef(PLW *wk) {
     f32 *temp_v1;
 
     if ((wk->unk_002 != 0) && (wk->frm_sprite != -1)) {
-        cptrans_pos_calc(wk, M2C_FIELD(wk, s16 *, 0x3E), M2C_FIELD(wk, s16 *, 0x42), &sp20);
+        cptrans_pos_calc(wk, wk->pos_x, wk->pos_y, &sp20);
         if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
             sp30.x = 2.0f * wk->unk_048;
             sp30.y = 2.0f * wk->unk_04C;
@@ -315,7 +315,7 @@ void cptrans_effect(PLW *wk) {
     f32 sx, sy, rv;
 
     if (wk->unk_002 != 0) {
-        cptrans_pos_calc(wk, M2C_FIELD(wk, s16 *, 0x3E), M2C_FIELD(wk, s16 *, 0x42), &sp60);
+        cptrans_pos_calc(wk, wk->pos_x, wk->pos_y, &sp60);
         sx = wk->unk_048;
         sy = wk->unk_04C;
         sx *= 3.8f;

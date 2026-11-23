@@ -208,7 +208,7 @@ void dm23_work_mov03(PLW *wk) {
     case 0:
         wk->unk_004 = temp_v1 + 1;
         wk->disp_flags |= 0x10;
-        M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+        wk->unk_050_bits = 0x3F800000;
         wk->unk_04C = 1.0f;
         wk->unk_048 = 1.0f;
         break;
