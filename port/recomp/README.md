@@ -566,6 +566,18 @@ recompiles every body (about 43 min at -j8, 483% CPU); objects are reused until 
 Verified 2026-11-06: probe links (12,915 bodies, 14 forwarders) and, with scripted Cross presses, passes the memory-card
 prompt to the Groove Point ranking attract screen (flip 900).
 
+Disc ELF input (P98, 2026-11-24): `--elf disc/SLUS_202.46` regenerates from the retail ELF, which is what
+`tools/build_game.py` uses (port/README.md "Build the game from your disc"). The retail ELF keeps its linker
+relocations (`.relmain`, SHT_REL). Through them ps2_recomp turned every call to an SDK or libc name (memset 254 bodies,
+strlen 239, sprintf 124, sceGsSyncV, sceDmaSend, sceGsResetGraph ...; 541 bodies) into a direct `ps2_stubs::` call,
+which bypasses runtime dispatch and therefore our HLE overrides. The ninja-built ELF has no relocation sections, so
+there these calls dispatch through the runtime. `renamed_elf` now retypes SHT_REL/SHT_RELA headers to an unused
+LOUSER type; loaded bytes are unchanged and the ninja-ELF output is unaffected. Compared with a fresh regen from the
+ninja ELF (same day), all 13,907 functions below 0x36B080 that both routes generate are the same code once comments,
+trailing alignment nops (the ninja ELF's symbol sizes include padding) and names are ignored: local names differ
+(`Check_InputLever` against `Check_InputLever_0032DF60`), addresses do not. The ninja route has 21 more entries,
+all analyzer `sub_*` functions at alignment padding.
+
 ## Complete game dispatch table (P86)
 
 The build now links every generated function below the game-code end at

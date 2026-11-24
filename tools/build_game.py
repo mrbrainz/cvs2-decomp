@@ -14,7 +14,7 @@ Steps (each is skipped when it is already up to date):
   4. tools/recomp_regen.py --elf disc/SLUS_202.46 -> port/build/game/gen/out2 (about 11 s).
   5. make -C port build/libport_shims.a (host shims).
   6. tools/recomp_build.py --opt 1 -> port/build/game/O1/{cvs2,probe}. The first build compiles about 13,900
-     generated bodies: about 24 min at -j8 on an M-series Mac. Later builds reuse the objects (seconds).
+     generated bodies: about 25-30 min at -j8 on an M-series Mac. Later builds reuse the objects (seconds).
 Prints the path of the runnable binary. Everything written is disc-derived and stays in ignored paths
 (disc/, port/build/); never commit it. The build directory is separate from the developer builds
 (port/build/recomp-O1, generated from the ninja ELF), so this never overwrites a binary another session runs.
@@ -33,7 +33,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PS2RECOMP = ROOT / 'tools/compilers/ps2recomp'
 PS2RECOMP_COMMIT = 'e5636981a1c9'  # port/recomp/README.md
 ELF_NAME = 'SLUS_202.46'
-FIRST_BUILD = 'about 24 min at -j8 on an M-series Mac'
+FIRST_BUILD = 'about 25-30 min at -j8 on an M-series Mac'
 
 
 class BuildError(Exception):

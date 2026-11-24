@@ -80,6 +80,35 @@ Needs clang (Apple clang works) and python3.
 First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 still INCLUDE_ASM;
 2914 undefined after shims = 1141 unmatched-asm functions + 0 unshimmed lib functions + 1773 data.
 
+## Build the game from your disc (P98)
+The generated C++ comes from the disc ELF, so it can never be shipped: every player builds from their own
+Capcom vs. SNK 2 disc image (SLUS-20246, NTSC-U). One command, from the repository root:
+```bash
+python3 tools/build_game.py --iso "PATH/TO/your disc.iso"
+```
+1. Checks the vendor setup and names what to install if anything is missing: PS2Recomp cloned and built,
+   unmodified, in `tools/compilers/ps2recomp` (port/recomp/README.md "Build"), `cmake`, `ninja`, `make`, `c++`,
+   `pkg-config` with SDL3 (`brew install cmake ninja pkg-config sdl3`), and `bsdtar` (shipped with macOS).
+2. Extracts the ISO into `disc/` with bsdtar (no mount needed). Before the 200 MB of data it checks the ELF:
+   SHA-256 as the player checks it and SHA-1 from config/cvs2.yaml. Another disc or region stops here.
+3. Runs `tools/recomp_regen.py --elf disc/SLUS_202.46` into `port/build/game/gen/out2` (about 11 s), builds the
+   host shims (`make -C port build/libport_shims.a`), then `tools/recomp_build.py --opt 1` into `port/build/game/O1`.
+   **The first build takes about 25-30 minutes** at -j8 on an M-series Mac (13,898 generated bodies; 29.6 min
+   measured 2026-11-24 with other work running).
+4. Prints the binary: run `port/build/game/O1/cvs2` from the repository root (it reads `disc/`; `--disc DIR` for
+   another folder). Settings and saves: port/recomp/README.md "Player executable (P96)".
+
+Re-running the command (with or without `--iso`) keeps extracted files whose size matches, keeps the generated
+C++ (`--regen` redoes it) and recompiles only changed sources. `--jobs N` sets the compile jobs (default all cores),
+`--disc DIR` and `--out DIR` (inside the repository) move the folders. It refuses to rebuild while that `cvs2` or
+`probe` is running. `port/build/game` is separate from the developer build `port/build/recomp-O1`, which
+`make -C port/recomp OPT=1 all` generates from the ninja-built `build/SLUS_202.46.elf`.
+
+Verified 2026-11-24 (macOS arm64) from a clean worktree with only `tools/compilers/ps2recomp` linked in: the ISO
+extracted 39 files, the build linked 13,898 guest bodies and 9 forwarders, and a second run finished in 8 s. The P68
+replay with that probe (`port/tools/determinism.py record --probe port/build/game/O1/probe ...`) matched
+`try/scratch/p68/run_a` on all 2,600 state flips and frame hashes, with no Unimplemented.
+
 ## Build Systems (Makefile & CMake)
 - **Makefile**: Legacy Unix makefile for fast local iterations on macOS/Linux: `make -C port test`.
 - **CMake**: Cross-platform build configured in `port/CMakeLists.txt` for macOS, Linux, and Windows:
