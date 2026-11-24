@@ -330,7 +330,7 @@ typedef struct {
     s8 sys1[10];
 } GrooveWork;
 extern s16 ge_money[2];
-extern GrooveWork CS_Groove_Work[];
+extern GrooveWork CS_Groove_Work[2];
 extern s8 ge_yn_f;
 extern s8 mc_id;
 void mode_edit_0006(void);
@@ -454,7 +454,7 @@ static void restore_groove_work2(s8 arg0, s32 arg1);
 extern s8 mc_w[8];
 M2C_UNK copy_buff_to_buff(s8, s8);
 extern s8 ge_fire;
-extern GrooveWork gr_diff_w[];
+extern GrooveWork gr_diff_w[2];
 void mode_save(void);
 void mode_save(void) {
     switch (Sys->unk_000[4]) {
@@ -496,7 +496,7 @@ void mode_save(void) {
 
 extern s8 mc_w[8];
 extern s8 ge_fire;
-extern GrooveWork gr_diff_w[];
+extern GrooveWork gr_diff_w[2];
 void mode_load(void);
 void mode_load(void) {
     switch (Sys->unk_000[4]) {
