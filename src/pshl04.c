@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void type00_mov_0029D0F0(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 extern void (*type00_move_jmp_tbl__52_00394460[])();
 void type00_move_0029CFE0();
@@ -82,7 +83,29 @@ void type00_int_0029D000(PLW *wk) {
     type00_mov_0029D0F0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl04", type00_mov_0029D0F0);
+void type00_mov_0029D0F0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 7)) {
+        wk->unk_002 = 0;
+        wk->unk_004 += 1;
+        wk->unk_000 = 2;
+        return;
+    }
+    if (temp_s0->frm_02 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        wk->unk_000 = 2;
+        return;
+    }
+    if (temp_s0->dir == 0) {
+        wk->pos_x = temp_s0->pos_x - (s32)(75.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = temp_s0->pos_x + (s32)(75.0f * temp_s0->unk_048);
+    }
+    wk->pos_y = temp_s0->pos_y + (s32)(71.0f * temp_s0->unk_04C);
+}
 
 void pshl04_die(PLW *wk) {
     wk->unk_004 += 1;

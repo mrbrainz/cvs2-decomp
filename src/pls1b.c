@@ -11,6 +11,7 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
+static void daimon_pos_set(PLW *wk);
 static void daimon_pos_init(PLW *wk);
 static void daimon_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
@@ -880,4 +881,18 @@ static void daimon_pos_init(PLW *wk) {
     wk->pos_y += daimon_pos_tbl__496[stage_type & 0xF].y;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_pos_set);
+extern s16 scroll_work[];
+static void daimon_pos_set(PLW *wk) {
+    s16 *sw = scroll_work;
+    PLW *own = wk->owner;
+
+    if (stage_type == 1) {
+        if (own->unk_548 == 0) {
+            wk->pos_x = (s32)(M2C_FIELD(wk, f32 *, 0x54) + (((f32) sw[3] - (f32) sw[0x34 / 2]) / 3.65f));
+        } else {
+            wk->pos_x = (s32)(M2C_FIELD(wk, f32 *, 0x54) + (((f32) sw[3] - (f32) sw[0x36 / 2]) / 3.65f));
+        }
+    } else {
+        wk->pos_x = (s32)(M2C_FIELD(wk, f32 *, 0x54) + (((f32) sw[3] - (f32) sw[0x34 / 2]) / 5.81f));
+    }
+}

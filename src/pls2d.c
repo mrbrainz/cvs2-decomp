@@ -568,6 +568,51 @@ void pls2d_fr6_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr6_int);
+void pls2d_fr6_int(PLW *wk);
+void pls2d_fr6_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr6_mov);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 8);
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->disp_flags = temp_s0->disp_flags | 0x20;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    if (temp_s0->dir != 0) {
+        wk->pos_x += (s16)(4.0f * wk->unk_048);
+    }
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    (*(&wk->unk_025 + (1))) = 4;
+    (*(&wk->unk_025 + (2))) = 5;
+}
+
+void pls2d_fr6_mov(PLW *wk);
+void pls2d_fr6_mov(PLW *wk) {
+    PLW *owner;
+
+    owner = wk->owner;
+    if ((s8)wk->frm_flags < 0) {
+        wk->unk_004++;
+        wk->unk_002 = 0;
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
+    if (owner->dir) {
+        wk->pos_x += (s16)(4.0f * wk->unk_048);
+    }
+    ef_char_move(wk);
+}

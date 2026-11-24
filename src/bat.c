@@ -415,9 +415,37 @@ void bat_a00(PLW *wk) {
     bat_a00_jp__306[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_a00_init);
-
 void bat_a00_move();
+struct a0d { s16 x, y; };
+struct bv3 { f32 x, y, z; };
+extern struct a0d bat_a0_data[];
+void bat_a00_init(PLW *arg0);
+void bat_a00_init(PLW *arg0) {
+    PLW *temp_a3;
+    s32 var_v1;
+    u8 *temp_s0;
+
+    temp_a3 = arg0->owner;
+    arg0->unk_004 += 1;
+    arg0->unk_002 = 1;
+    arg0->dir = temp_a3->dir;
+    arg0->unk_0BC[0x34] = 4;
+    *(struct bv3 *)((u8 *)arg0 + 0x3C) = *(struct bv3 *)((u8 *)temp_a3 + 0x3C);
+    temp_s0 = (u8 *)arg0 + 0xC0;
+    if (arg0->unk_020 < 6) {
+        temp_s0[0x30] = 8;
+    }
+    var_v1 = bat_a0_data[arg0->unk_020].x;
+    if (arg0->dir == 0) {
+        var_v1 = (s16) -var_v1;
+    }
+    arg0->pos_x = arg0->pos_x + (s32)((f32) var_v1 * arg0->unk_048);
+    var_v1 = bat_a0_data[arg0->unk_020].y;
+    arg0->pos_y = arg0->pos_y + (s32)((f32) var_v1 * arg0->unk_04C);
+    ef_char_set(arg0, *(u8 **)(temp_s0 + 0x1C), 1);
+    bat_a00_move(arg0);
+}
+
 void bat_a00_move(PLW *wk) {
     ef_char_move();
     bat_prio_set(wk);
