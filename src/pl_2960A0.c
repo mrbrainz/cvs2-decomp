@@ -403,11 +403,120 @@ void catch_out2(PLW *wk, s32 arg1) {
     pl_char_set(temp_s0, 1, 0x1B);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_dm_calc);
+s32 catch_dm_calc(PLW *arg0, s32 arg1);
+s32 catch_dm_calc(PLW *arg0, s32 arg1) {
+    PLW *temp_s0;
+    ATKBOX *temp_s1;
+    s8 temp_a1;
+    s8 temp_v0;
+
+    temp_s0 = arg0->opp;
+    temp_s1 = &arg0->atk_tbl[arg1];
+    temp_s0->unk_18E = 0;
+    temp_v0 = temp_s1->shake;
+    if (temp_v0 >= 0) {
+        cam_shake_set(temp_v0 & 0xFF);
+    }
+    temp_s0->unk_187 = temp_s1->dm_kind;
+    temp_a1 = temp_s1->unk_0F;
+    if (temp_a1 != -1) {
+        pl_hit_tbl_sd(temp_s0, (s32) temp_a1);
+    }
+    temp_s0->hit_from = arg0;
+    temp_s0->hit_atk = temp_s1;
+    if (temp_s1->level & 0x7F) {
+        dm_cnt_calc(arg0, temp_s0);
+    }
+    damage_point_set(temp_s0);
+    calc_main(arg0, temp_s0);
+    score_set(temp_s0);
+    if (temp_s0->unk_144 < 0) {
+        temp_s0->unk_144 = -1;
+        temp_s0->unk_1D2 = 1;
+        pl_die1_sd(temp_s0);
+    }
+    if (temp_s1->level & 0x7F) {
+        gp_at_checker(arg0, temp_s0, &keep_pw);
+        temp_s0->unk_190[2] = 0;
+        if (temp_s1->kind == 2) {
+            Vib_req((s32) temp_s0->unk_548, 5);
+        }
+        if (temp_s1->kind == 1) {
+            Vib_req((s32) temp_s0->unk_548, 4);
+        }
+        if (temp_s1->kind == 3) {
+            Vib_req((s32) temp_s0->unk_548, 4);
+        }
+        if (temp_s1->kind == 0) {
+            Vib_req((s32) temp_s0->unk_548, 3);
+        }
+    }
+    if (temp_s0->unk_144 < 0) {
+        return 1;
+    }
+    if (Sys->unk_13B != 0 || Sys->unk_13E != 0 || Sys->unk_032 != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_dm_calc2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_dm_calc3);
+s32 catch_dm_calc3(PLW *arg0, s32 arg1);
+s32 catch_dm_calc3(PLW *arg0, s32 arg1) {
+    PLW *temp_s0;
+    ATKBOX *temp_s1;
+    s8 temp_a1;
+    s8 temp_v0;
+
+    temp_s0 = arg0->opp;
+    temp_s1 = &arg0->atk_tbl[arg1];
+    temp_s0->unk_18E = 0;
+    temp_v0 = temp_s1->shake;
+    if (temp_v0 >= 0) {
+        cam_shake_set(temp_v0 & 0xFF);
+    }
+    temp_s0->unk_187 = temp_s1->dm_kind;
+    temp_a1 = temp_s1->unk_0F;
+    if (temp_a1 != -1) {
+        pl_hit_tbl_sd(temp_s0, (s32) temp_a1);
+    }
+    temp_s0->hit_from = arg0;
+    temp_s0->hit_atk = temp_s1;
+    if (temp_s1->level & 0x7F) {
+        dm_cnt_calc(arg0, temp_s0);
+    }
+    calc_main(arg0, temp_s0);
+    score_set(temp_s0);
+    if (temp_s0->unk_144 < 0) {
+        temp_s0->unk_144 = -1;
+        temp_s0->unk_1D2 = 1;
+        pl_die1_sd(temp_s0);
+    }
+    if (temp_s1->level & 0x7F) {
+        gp_at_checker(arg0, temp_s0, &keep_pw);
+        temp_s0->unk_190[2] = 0;
+        if (temp_s1->kind == 2) {
+            Vib_req((s32) temp_s0->unk_548, 5);
+        }
+        if (temp_s1->kind == 1) {
+            Vib_req((s32) temp_s0->unk_548, 4);
+        }
+        if (temp_s1->kind == 3) {
+            Vib_req((s32) temp_s0->unk_548, 4);
+        }
+        if (temp_s1->kind == 0) {
+            Vib_req((s32) temp_s0->unk_548, 3);
+        }
+    }
+    if (temp_s0->unk_144 < 0) {
+        return 1;
+    }
+    if (Sys->unk_13B != 0 || Sys->unk_13E != 0 || Sys->unk_032 != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 void pl_furi_check();
 void pl_furi_check(PLW *arg0) {

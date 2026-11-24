@@ -6,7 +6,7 @@ static void net_vs_room05_mv();
 void tk_eff_dummy();
 static void net_vs_room01_mv(u8 *w);
 static void net_vs_room02_mv(u8 *w);
-void net_vs_room03_mv();
+static void net_vs_room03_mv(u8 *w);
 static void tk_eff_mv_0032B0B0(void);
 extern s8 boad_set_ok;
 void net_vs_room_set(void);
@@ -137,7 +137,62 @@ static void net_vs_room02_mv(u8 *w) {
     boad_x_pos = *(f32 *) (w + 0x30);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room03_mv);
+extern s8 Cursor_ptr1;
+extern s8 PS_shot_flag;extern u8 seaech_cursor_tbl__118[];
+static void net_vs_room03_mv(u8 *w) {
+    s8 st;
+    f32 f;
+
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        *(s32 *)(w + 0x28) |= 0x10;
+        w[2] = 0;
+        *(f32 *)(w + 0x30) = *(f32 *)(seaech_cursor_tbl__118 + (Cursor_ptr1 * 0xC));
+        *(f32 *)(w + 0x34) = *(f32 *)((u8 *)(seaech_cursor_tbl__118 + 4) + (Cursor_ptr1 * 0xC));
+        *(f32 *)(w + 0x38) = 1.7f;
+        *(f32 *)(w + 0x48) = 0.8f;
+        *(f32 *)(w + 0x4C) = 1.0f;
+        *(f32 *)(w + 0x50) = 1.0f;
+        netInit_Cursor(w);
+        /* fallthrough */
+    case 1:
+        if ((u8)boad_set_ok == 1) {
+            w[2] = 1;
+            w[4] = w[4] + 1;
+            *(f32 *)(w + 0x30) = *(f32 *)(seaech_cursor_tbl__118 + (Cursor_ptr1 * 0xC));
+        }
+        f = *(f32 *)(seaech_cursor_tbl__118 + (Cursor_ptr1 * 0xC));
+        *(f32 *)(w + 0x30) = f;
+        *(f32 *)(w + 0x30) = f + boad_x_pos;
+        break;
+    case 2:
+        if (PS_shot_flag != 0) {
+            w[4] = st + 1;
+            netInit_Cursor(w);
+        } else {
+            tk_bright_sub(w);
+            *(f32 *)(w + 0x30) = *(f32 *)(seaech_cursor_tbl__118 + (Cursor_ptr1 * 0xC));
+        }
+        f = *(f32 *)(seaech_cursor_tbl__118 + (Cursor_ptr1 * 0xC));
+        *(f32 *)(w + 0x30) = f;
+        *(f32 *)(w + 0x30) = f + boad_x_pos;
+        break;
+    case 3:
+        tk_kettei_sub(w);
+        if ((u8)boad_set_ok == 0) {
+            w[4] = 0;
+        } else {
+            w[2] = 1;
+            *(f32 *)(w + 0x30) = *(f32 *)(seaech_cursor_tbl__118 + (Cursor_ptr1 * 0xC));
+        }
+        f = *(f32 *)(seaech_cursor_tbl__118 + (Cursor_ptr1 * 0xC));
+        *(f32 *)(w + 0x30) = f;
+        *(f32 *)(w + 0x30) = f + boad_x_pos;
+        break;
+    }
+}
 
 extern s16 CHAT_LOG_VIEW;
 extern s8 Tr_matching_chat;

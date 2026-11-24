@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void scale_xy_move02(PLW *wk);
 extern void (*dm09_02_move_jp__38[])();
 void dm09_02_move();
 
@@ -115,7 +116,38 @@ void dm09_02_0002(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", scale_xy_move02);
+static void scale_xy_move02(PLW *wk) {
+    s8 t = wk->unk_005;
+    f32 f;
+
+    switch (t) {
+    case 0:
+        if (wk->timer2 < 0x28) {
+            break;
+        }
+        wk->unk_005 = t + 1;
+        f = 100.0f - wk->unk_04C;
+        wk->unk_058 = f / (f32) (0x3C - wk->timer2);
+        f = 100.0f - wk->unk_050;
+        wk->unk_05C = f / (f32) (0x3C - wk->timer2);
+        f = 225.0f - wk->unk_07C;
+        wk->unk_070 = f / (f32) (0x3C - wk->timer2);
+        f = 90.0f - wk->unk_080;
+        wk->unk_074 = f / (f32) (0x3C - wk->timer2);
+    case 1:
+        if (wk->timer2 > 0x3C) {
+            wk->unk_005 += 1;
+            break;
+        }
+        wk->unk_04C = wk->unk_04C + wk->unk_058;
+        wk->unk_050 = wk->unk_050 + wk->unk_05C;
+        wk->unk_07C = wk->unk_048 + wk->unk_070;
+        wk->unk_080 = wk->unk_04C + wk->unk_074;
+        break;
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0003);
 

@@ -70,7 +70,64 @@ static void pl_over_main(PLW *wk) {
     pl_over_jmp__102[wk->unk_4B3[0x19]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_wait);
+extern void (*pl_entry_jmp__237[2])();
+s32 GTrPrint(s64, s8, M2C_UNK, const char *);
+static void to_attend_sub();
+extern s8 CS_Pause_Work[];
+extern u16 Psw[];
+extern char anon_139_003CC6F0[];
+extern char anon_140_003CC700[];
+extern char anon_141_003CC710[];
+void pl_wait(PLW *wk);
+void pl_wait(PLW *wk) {
+    struct { s8 p[0x4d0]; s16 v; } *fa_wk_4D0;
+    struct { s8 p[0x4d2]; s16 v; } *fa_wk_4D2;
+    s64 var_v0;
+    s8 temp_a0;
+    s8 temp_v1;
+
+    fa_wk_4D2 = (void *)wk;
+    fa_wk_4D0 = (void *)wk;
+    if (Sys->unk_03B[0xCD] != 0 || Sys->unk_000[0x2E] != 0 || Sys->unk_032 != 0 || *CS_Pause_Work != 0 || Sys->unk_000[2] == 5) {
+        return;
+    }
+    temp_a0 = Sys->unk_03B[0xB];
+    if ((temp_a0 != 2) && (temp_a0 != 3)) {
+    temp_v1 = Sys->unk_03B[4];
+    if (temp_v1 != 0) {
+        if ((s8)temp_v1 > 0) {
+            if (wk->unk_548 == 1) {
+                var_v0 = 0x198;
+            } else {
+                var_v0 = 0x32;
+            }
+            if (temp_a0 == 1) {
+                GTrPrint((s16)var_v0, Sys->unk_03B[0xD8], 9, anon_139_003CC6F0);
+            } else {
+                GTrPrint((s16)var_v0, Sys->unk_03B[0xD8], 9, anon_140_003CC700);
+            }
+        }
+        return;
+    } else {
+        if (fa_wk_4D0->v == 0) {
+            fa_wk_4D0->v = 0x28;
+            fa_wk_4D2->v = (s16) (fa_wk_4D2->v + 1);
+            fa_wk_4D2->v = (s16) (fa_wk_4D2->v & 3);
+        }
+        fa_wk_4D0->v = (s16) (fa_wk_4D0->v - 1);
+        if (wk->unk_548 == 1) {
+            var_v0 = 0x175;
+        } else {
+            var_v0 = 0xF;
+        }
+        GTrPrint((s16)var_v0, Sys->unk_03B[0xD8], 9, anon_141_003CC710);
+        if (*(u16 *)((u8 *)Psw + ((wk->unk_548 & 1) * 0x14)) & 0x8000) {
+            to_game_init(wk);
+            to_attend_sub(wk);
+        }
+    }
+}
+}
 
 void pl_move(PLW *wk) {
     pl_move_jmp__149[wk->unk_4B3[0x1A]]();
@@ -92,7 +149,6 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_move02);
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_continue);
 
 extern s8 CS_Pause_Work[];
-extern void (*pl_entry_jmp__237[2])();
 void pl_entry(PLW *wk);
 void pl_entry(PLW *wk) {
     s8 mode = Sys->unk_000[2];
@@ -321,7 +377,6 @@ void pl_entry_mv02(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv03);
 
 extern u16 Psw[];
-s32 GTrPrint(s64, s8, M2C_UNK, const char *);
 extern char anon_552_003CC740[];
 void pl_over(PLW *wk);
 void pl_over(PLW *wk) {
@@ -390,7 +445,6 @@ static void to_continue_init(PLW *wk) {
     cont_nando();
 }
 
-static void to_attend_sub();
 static void to_attend_sub(PLW *wk) {
     Sys->unk_000[0x2C] |= wk->unk_4B3[0x25];
     Sys->unk_03B[0xC9] |= wk->unk_4B3[0x25];

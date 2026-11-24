@@ -239,7 +239,22 @@ void atemi_nando(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", combo_nando);
+void combo_nando(PLW *wk);
+void combo_nando(PLW *wk) {
+    PLW *em = wk->opp;
+
+    if (nando_check_ck(wk) == 0 && wk->unk_184 >= 2 && em->unk_004 == 1) {
+        switch (em->unk_005) {
+        default:
+            return;
+        case 0:
+            if (em->unk_006 == 7 && em->unk_006 == 5) {
+                nando_calc(2);
+            }
+            break;
+        }
+    }
+}
 
 void touroku_nando(PLW *arg0);
 void touroku_nando(PLW *arg0) {
