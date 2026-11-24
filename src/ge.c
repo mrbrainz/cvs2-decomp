@@ -551,7 +551,36 @@ void groove_edit05(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", copy_gr_sub);
+extern s8 ge_sys0_buff[][7];
+void copy_gr_sub(s32 arg0) {
+    s8 i;
+
+    i = arg0;
+    ge_gauge[i] = CS_Groove_Work[i].gauge;
+    ge_money[i] = CS_Groove_Work[i].money;
+    ge_sys0_buff[i][0] = CS_Groove_Work[i].sys0[0] ^ 1;
+    ge_sys0_buff[i][1] = CS_Groove_Work[i].sys0[1] ^ 1;
+    ge_sys0_buff[i][2] = CS_Groove_Work[i].sys0[2] ^ 1;
+    ge_sys0_buff[i][3] = CS_Groove_Work[i].sys0[3] ^ 1;
+    ge_sys0_buff[i][4] = CS_Groove_Work[i].sys0[4] ^ 1;
+    ge_sys0_buff[i][5] = CS_Groove_Work[i].sys0[5] ^ 1;
+    ge_sys0_buff[i][6] = CS_Groove_Work[i].gauge;
+    ge_sys1_buff[i][0] = CS_Groove_Work[i].sys1[0] ^ 1;
+    ge_sys1_buff[i][1] = CS_Groove_Work[i].sys1[1] ^ 1;
+    ge_sys1_buff[i][2] = CS_Groove_Work[i].sys1[2] ^ 1;
+    ge_sys1_buff[i][3] = CS_Groove_Work[i].sys1[3] ^ 1;
+    ge_sys1_buff[i][4] = CS_Groove_Work[i].sys1[4] ^ 1;
+    ge_sys1_buff[i][5] = CS_Groove_Work[i].sys1[5] ^ 1;
+    ge_sys1_buff[i][6] = CS_Groove_Work[i].sys1[6] ^ 1;
+    ge_sys1_buff[i][7] = CS_Groove_Work[i].sys1[7] ^ 1;
+    ge_sys1_buff[i][8] = CS_Groove_Work[i].sys1[8] ^ 1;
+    ge_sys1_buff[i][9] = CS_Groove_Work[i].sys1[9] ^ 1;
+    if (CS_Option_Work[0x4F] != 0) {
+        CS_Groove_Work[i].unk2 = 1;
+    } else {
+        CS_Groove_Work[i].unk2 = 0;
+    }
+}
 
 void copy_gr_sub(s32);
 extern s8 ge_buyable;
