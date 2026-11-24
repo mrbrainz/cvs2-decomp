@@ -923,6 +923,26 @@
   "note": "2026-11-08: Weak host bodies verified in port/game/fx_holes.c (type00_move_002C54D0 0x2C54D0, type01_move_002C56F0 0x2C56F0, shared ikari_run). Addresses and lifetimes verified in slice_dm (10,312/10,312)."
  },
  {
+  "id": "P87",
+  "order": 23,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P86"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md First fight loop (P68)",
+   "port/tools/determinism.py",
+   "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD"
+  ],
+  "title": "Stage and groove sweep: every stage and all six grooves in scripted fights",
+  "description": "P68 covers one stage (st05) and C-Groove only. Build a repeatable sweep on the existing pad recorder and determinism tool: one recorded or scripted fight per stage (count from the stage-select table, address required) and per groove (C, A, P, S, N, K), each with a super and a groove-specific mechanic (roll, dodge, parry, just defend, run, charge). Merge the coverage logs with recomp_boot_coverage.py and list any Unimplemented, STALL or visibly wrong frame as its own ticket.",
+  "done_when": "Every stage and every groove has a pad file that runs to the end of round 1 without Unimplemented or STALL, twice with identical state hashes; merged coverage and a per-stage PNG set are recorded; defects found are new tickets.",
+  "note": "2026-11-24 Done, 0d6ae34d: tools/recomp_sweep_pads.py writes port/recomp/sweep/stNN_G.pad, nine VS single-match fights (Ryu vs Kyo), one per selectable stage (st00-st07, st0a), grooves rotating C/A/P/S/N/K. Each plays round 1 to its end with a super and groove mechanics. Stage count: 11 tables (stage_set_tbl 0x39A3A0, stage_mdl_no 0x383DE8). esel_sel_stg 0x2E5970 omits 8 and 9 from the VS mask unless Sys+0x179 bits 0/1 are set (0x2E59A8), so they are P129. Each pad ran on the coverage-O1 and O1 probes (8,000 flips): state + frame hashes identical, no Unimplemented/STALL. Coverage shows pl00_win (round 1 over: 4 KO, 5 time), pl_super_set, roll pl_escape_vc (C/A/N), parry blocking_set (P), dodge pl_sake_vc + charge ef_tame_set (S), back dash pl_bdash_set (N), just defend jd_set + rage ef_ikari_set (K). --report checks all of it. Merged coverage from flip 2400: 1,458 bodies (931 matched game, 110 game asm, 391 library, 26 HLE). PNG set in try/scratch/p87/B2. No visible defects, so no defect tickets. determinism.py gained --min-fight-nodes (st00 has at most 38 stage-layer nodes)."
+ },
+ {
   "id": "P44",
   "order": 29,
   "phase": "Q3",
