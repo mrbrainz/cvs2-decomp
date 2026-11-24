@@ -940,7 +940,47 @@ void exbs_set_move05(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move06);
+void exbs_set_move06(PLW *wk);
+void exbs_set_move06(PLW *wk) {
+    s8 st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->timer = 0x258;
+        wk->unk_034 = 75.0f;
+        wk->unk_058 = -wk->unk_034 / (f32)wk->timer;
+    case 1:
+        wk->timer = wk->timer - 1;
+        if (Sys->unk_000[4] >= 0xE) {
+            wk->unk_004 = wk->unk_004 + 1;
+        } else {
+            wk->unk_034 = wk->unk_034 + wk->unk_058;
+        }
+        break;
+    case 2:
+        wk->unk_002 = 0;
+        if (Sys->unk_000[4] > (0xF - 1)) {
+            wk->unk_004 = wk->unk_004 + 1;
+        }
+        break;
+    case 3:
+        wk->unk_002 = 1;
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+        } else {
+            wk->unk_034 = wk->unk_034 + wk->unk_058;
+        }
+        break;
+    case 4:
+        comn_dead_ck();
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 void exbs_set_move07(a0, a1)
 s32 a0;

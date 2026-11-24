@@ -538,7 +538,7 @@ void tk_disp_dialog_matching(void) {
 }
 
 extern s8 dialog_signal;
-extern u8 tk_dialog_mv01[];
+static void tk_dialog_mv01(PLW *arg0);
 void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2);
 void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
@@ -599,7 +599,73 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv00);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv02);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv01);
+extern f32 dialog_pos_tbl[1];
+extern f32 new_dialog_pos_tbl[];
+static void tk_dialog_mv01(PLW *arg0) {
+    s16 temp_v1;
+    s8 temp_a1;
+    u8 *temp_a2;
+
+    temp_a1 = arg0->unk_004;
+    temp_a2 = (u8 *) arg0->link;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        arg0->unk_002 = 0;
+        arg0->disp_flags |= 0x410;
+        arg0->scale_z = 0.2f;
+        arg0->scale_y = 0.2f;
+        arg0->scale_x = 0.2f;
+        arg0->unk_030 = 0.0f;
+        if (arg0->unk_020 == 0) {
+            arg0->unk_034 = dialog_pos_tbl[*temp_a2];
+            arg0->unk_048 = 1.0f;
+            arg0->unk_04C = 0.7f;
+            arg0->unk_050 = 1.0f;
+        } else {
+            arg0->unk_034 = new_dialog_pos_tbl[*temp_a2];
+            arg0->unk_048 = 1.0f;
+            arg0->unk_04C = 0.55f;
+            arg0->unk_050 = 1.0f;
+        }
+        arg0->unk_038 = 2.6f;
+        arg0->timer = 0x20;
+        netInit_Cursor(arg0);
+        return;
+    case 1:
+        temp_v1 = arg0->timer - 1;
+        arg0->timer = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+            return;
+        }
+        return;
+    case 2:
+        if (arg0->unk_020 == 0) {
+            arg0->unk_034 = dialog_pos_tbl[*temp_a2];
+        } else {
+            arg0->unk_034 = new_dialog_pos_tbl[*temp_a2];
+        }
+        tk_bright_sub(arg0);
+        if ((u8) dialog_signal != 0) {
+            arg0->unk_004 += 1;
+            netInit_Cursor(arg0);
+        }
+        if (dialog_flag == arg0->unk_08C) {
+            tk_eff_release(arg0);
+            return;
+        }
+        break;
+    default:
+    case 3:
+        tk_kettei_sub(arg0);
+        if (dialog_flag == arg0->unk_08C) {
+            tk_eff_release(arg0);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv03);
 

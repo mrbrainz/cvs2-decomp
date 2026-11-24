@@ -55,7 +55,54 @@ void network_mode03(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode04);
+extern u8 Net_mode_state;
+extern s8 COM_RET;
+void GTrPrint(s16 x, s16 y, s32 col, char *fmt, ...);
+void GameEntrance(s32);
+void match_IO_sync();
+void modem_IO_sync_init();
+void modem_connect();
+void modem_connect_init();
+s32 modem_module_initialize();
+extern s8 SYN_RET;
+extern char anon_156_003CB990[];
+extern s8 shutdown_flag;
+void network_mode04(void);
+void network_mode04(void) {
+    switch (Sys->unk_000[4]) {
+    case 0:
+        if (modem_module_initialize() != 0) {
+            Sys->unk_000[4] += 1;
+            modem_connect_init();
+            shutdown_flag = 0;
+            Net_mode_state = 0;
+        }
+        break;
+    case 1:
+        modem_connect();
+        if (COM_RET == 3) {
+            Sys->unk_000[4] += 1;
+            modem_IO_sync_init();
+        } else if (COM_RET < 0) {
+            GTrPrint(0x8C, 0x118, 1, anon_156_003CB990, COM_RET);
+        }
+        break;
+    case 2:
+        match_IO_sync();
+        if (SYN_RET == 5) {
+            Sys->unk_000[3] = 1;
+            Sys->unk_000[4] = 0;
+            M2C_FIELD(Sys, s32 *, 0x1C) = 0;
+            M2C_FIELD(Sys, s32 *, 0x18) = 0;
+            Sys->unk_03B[4] = 1;
+            Sys->unk_033[3] = 1;
+            Sys->unk_03B[3] = 0;
+            Sys->unk_000[0x2D] = 3;
+            GameEntrance(3);
+        }
+        break;
+    }
+}
 
 extern u8 network_work[];
 s32 netfile_load_move(s8 *);
