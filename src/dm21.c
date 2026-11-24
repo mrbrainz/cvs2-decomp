@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm21_cam_move(void);
 static void dm21_mes_move(void);
 typedef struct { f32 x, y, z; } DM20Vec;
 static DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
@@ -127,7 +128,33 @@ void dm21_exit(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_cam_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_cam_move);
+extern void (*dm21_work_move_jp__156[2])();
+extern DM20Vec dm21_campos_tbl[];
+extern DM20Vec dm21_camtar_tbl[];
+extern DM20Vec cam_w[];
+static void dm21_cam_move(void) {
+    struct { s16 timer; s8 pad[4]; s8 fade; s8 voice; } *prev;
+    struct { s16 timer; s8 pad[4]; s8 fade; s8 voice; } *cur;
+    s16 i = M2C_FIELD(Sys, s16 *, 0x12);
+    s32 index;
+    s32 count;
+
+    cur = (void *)&dm21_cam_tbl[i];
+    count = cur->timer;
+    index = count - M2C_FIELD(Sys, s16 *, 0x14);
+    if (cur->pad[3] != 0) {
+        cam_w[0] = dm21_campos_tbl[cur->pad[0]];
+        cam_w[1] = dm21_camtar_tbl[cur->pad[1]];
+        return;
+    }
+    prev = (void *)&dm21_cam_tbl[i - 1];
+    if (prev->pad[0] != cur->pad[0]) {
+        cam_w[0] = dm21_calc_point3(&dm21_campos_tbl[prev->pad[0]], &dm21_campos_tbl[cur->pad[0]], count, index);
+    }
+    if (prev->pad[1] != cur->pad[1]) {
+        cam_w[1] = dm21_calc_point3(&dm21_camtar_tbl[prev->pad[1]], &dm21_camtar_tbl[cur->pad[1]], count, index);
+    }
+}
 
 extern struct dm21_entry { s16 delay; u8 code; s8 flag; } dm21_mes_tbl[];
 static void dm21_mes_init();
@@ -214,7 +241,6 @@ static void dm21_work_ini(PLW *wk) {
     wk->unk_002 = M2C_FIELD(temp_t1, s8 *, 7);
 }
 
-extern void (*dm21_work_move_jp__156[2])();
 static void dm21_work_move(PLW *wk) {
     dm21_work_move_jp__156[wk->unk_004]();
 }
