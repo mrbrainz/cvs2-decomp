@@ -154,7 +154,9 @@ void dialing_10(void) {
 M2C_UNK AvepppGetStatus(M2C_UNK *);
 extern s32 Connect_cansel_ctr;
 extern s8 reset_NG_flag;
-extern struct { u8 pad[0x10]; s16 f10; } statpara_00554840;
+extern struct { u8 pad[0x10]; s16 f10; u8 pad12[0x10]; s16 f22; } statpara_00554840;
+extern s8 PPP_ErrorStatus;
+extern u8 COM_R_No_0;
 void dialing_20(void);
 void dialing_20(void) {
     s16 temp_v1;
