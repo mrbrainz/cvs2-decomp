@@ -533,7 +533,25 @@ void dm03_id08(PLW *wk) {
     dm03_id08_jmp__391[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id08_init);
+extern u8 id08_pos_tbl__396[];
+void dm03_id08_init(PLW *wk);
+void dm03_id08_init(PLW *wk) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
+        get_tbl_num(wk, (s16 *)wk->cd);
+        wk->unk_002 = 1;
+        wk->unk_004 = (s8) (wk->unk_004 + 1);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x10);
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((u8 *)id08_pos_tbl__396 + wk->unk_020 * 0xC); }
+        get_seq_idx(wk, (s16 *)wk->cd);
+        dm03_ang_set(wk);
+        {
+            s16 s = M2C_FIELD(wk, u8 *, 0x21);
+            wk->unk_021 = 7;
+            dm03_scl_set(wk);
+            wk->unk_021 = s;
+        }
+    }
+}
 
 void dm03_id08_move(PLW *wk);
 void dm03_id08_move(PLW *wk) {
