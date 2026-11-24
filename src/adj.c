@@ -63,6 +63,7 @@ INCLUDE_ASM("asm/nonmatchings/adj", adj_model_001);
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_002);
 
+extern u8 model_work[];
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_003);
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_004);
