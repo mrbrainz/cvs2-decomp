@@ -237,7 +237,77 @@ void dialing_20(void) {
     AvepppGetStatus((void *)&statpara_00554840);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_30);
+extern u8 Net_mode_state;
+void dialing_30(void);
+void dialing_30(void) {
+    reset_NG_flag = 1;
+    PPP_ErrorStatus = -8;
+    if (statpara_00554840.f10 == 4) {
+        COM_R_No_1++;
+        return;
+    }
+    if (tk_sw_new_ck(0x8000) != 0) {
+        Connect_cansel_ctr += 1;
+    } else {
+        Connect_cansel_ctr = 0;
+    }
+    if (Connect_cansel_ctr > 0x3C) {
+        COM_R_No_0 = 5;
+        COM_R_No_1 = 0;
+        sdStreamStopN();
+        PPP_ErrorStatus = -0x13;
+        return;
+    }
+    if (statpara_00554840.f10 == 8 || statpara_00554840.f10 == 5) {
+        switch (statpara_00554840.f22) {
+        case 2:
+            PPP_ErrorStatus = -0xC;
+            break;
+        case 3:
+            if (Net_mode_state != 3) {
+                Vs_Cnt_2 = 0;
+                PPP_ErrorStatus = -0xE;
+                break;
+            }
+            Vs_Cnt_2 -= 1;
+            if (Vs_Cnt_2 == 0) {
+                Vs_Cnt_2 = 0;
+                PPP_ErrorStatus = -0xE;
+                break;
+            }
+            COM_R_No_2 = 0;
+            Connect_cansel_ctr = 0;
+            COM_R_No_1 = 7;
+            return;
+        case 6:
+            PPP_ErrorStatus = -0xD;
+            break;
+        case 1:
+            Vs_Cnt_1 -= 1;
+            if (Vs_Cnt_1 != 0) {
+                COM_R_No_2 = 0;
+                Connect_cansel_ctr = 0;
+                COM_R_No_1 = 7;
+                return;
+            }
+            Vs_Cnt_1 = 0;
+        case 0:
+        case 4:
+        case 5:
+        case 7:
+        case 8:
+        default:
+            PPP_ErrorStatus = -8;
+            break;
+        }
+        COM_R_No_0 = 5;
+        COM_R_No_1 = 0;
+        sdStreamStopN();
+        return;
+    }
+    COM_R_No_1 = 2;
+    Vs_Cnt_0 = 100;
+}
 
 void ADNS_Initialize(char *, u64, u64);
 void AvepppGetDns(u64 *, u64 *, u64 *, u64 *, u64 *, u64 *);
