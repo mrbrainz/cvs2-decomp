@@ -900,7 +900,7 @@ void ce_work_mov04(void *arg0) {
     ce_work_mov04_jmp__712[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-void ce_work_mov04_01();
+void ce_work_mov04_01(PLW *arg0);
 extern struct { f32 x, y, z; } dc09_pos_02[];
 extern struct { f32 x, y, z; } dc09_scl_02[];
 void ce_work_mov04_00(PLW *arg0);
@@ -913,7 +913,22 @@ void ce_work_mov04_00(PLW *arg0) {
     ce_work_mov04_01(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04_01);
+void ce_work_mov04_01(PLW *arg0) {
+    s8 v = color_edit_work.bytes[7];
+    u32 c;
+
+    if ((v == 1 && arg0->unk_023 == color_edit_work.bytes[6]) || v == 2) {
+        arg0->scale_z = 1.0f;
+        arg0->scale_y = 1.0f;
+        arg0->scale_x = 1.0f;
+    } else {
+        arg0->scale_z = 0.5f;
+        arg0->scale_y = 0.5f;
+        arg0->scale_x = 0.5f;
+    }
+    c = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[arg0->unk_023]) & 0x1F;
+    arg0->unk_04C = dc09_scl_02[1].y * (f32)c;
+}
 
 void ce_work_mov05();
 void ce_work_mov05(void *arg0) {
