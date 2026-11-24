@@ -59,7 +59,66 @@ static void st04_01_pull_sub(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/st04", st04_01_move);
 
-INCLUDE_ASM("asm/nonmatchings/st04", st04_02_move);
+void st04_02_move(PLW *wk);
+void st04_02_move(PLW *wk) {
+    PLW *o;
+    if (Sys->unk_03B[0xC6] != 0) {
+        wk->unk_002 = 0;
+        Push_work(wk);
+        return;
+    }
+    o = wk->owner;
+    switch (wk->unk_004) {
+    case 0:
+        if (o->unk_022 != 0 && o->unk_030 <= 0.77) {
+            wk->unk_004++;
+        }
+        break;
+    case 1:
+        if (o->unk_022 == 0) {
+            wk->unk_004++;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(wk, u8 *, 0x21) == 3) {
+            if (o->unk_022 != 0 && o->unk_030 <= 25.0f) {
+                wk->unk_004 = 6;
+            }
+        } else if (o->unk_022 != 0 && o->unk_030 <= -5.0f) {
+            wk->unk_004++;
+            wk->disp_flags |= 0x20;
+            wk->timer = 10;
+            wk->unk_070 = 1.0f / wk->timer;
+        }
+        break;
+    case 3:
+        wk->timer--;
+        if (wk->timer <= 0) {
+            wk->alpha = 0;
+            wk->unk_004++;
+            wk->timer = 10;
+            wk->unk_023 = wk->unk_021 + 13;
+            wk->unk_088 = wk->unk_023;
+            wk->unk_02C = model_work;
+        } else {
+            wk->alpha = wk->alpha - wk->unk_070;
+        }
+        break;
+    case 4:
+        wk->timer--;
+        if (wk->timer <= 0) {
+            wk->unk_004++;
+            wk->alpha = 1.0f;
+            wk->disp_flags &= ~0x20;
+        } else {
+            wk->alpha = wk->alpha + wk->unk_070;
+        }
+        break;
+    case 6:
+        wk->unk_002 = 0;
+        break;
+    }
+}
 
 void st04_03_move();
 void st04_03_move(void *arg0) {
