@@ -923,6 +923,26 @@
   "note": "2026-11-08: Weak host bodies verified in port/game/fx_holes.c (type00_move_002C54D0 0x2C54D0, type01_move_002C56F0 0x2C56F0, shared ikari_run). Addresses and lifetimes verified in slice_dm (10,312/10,312)."
  },
  {
+  "id": "P98",
+  "order": 19,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P86",
+   "P96"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/recomp/README.md Regenerating the PS2Recomp output (P32)",
+   "port/README.md Build Systems"
+  ],
+  "title": "One-command build of the game from the user's own disc",
+  "description": "The generated C++ is disc-derived and can never ship, so every player builds from their own disc. Provide one documented command that takes the user's ISO, extracts the ELF, checks its hash, runs recomp_regen.py, builds the O1 game target and prints where the binary is. Re-runs reuse objects; the 24-minute -O1 build time is stated.",
+  "done_when": "From a clean checkout plus the vendor setup and an ISO, the one command produces a runnable game binary on macOS; the steps are in port/README.md.",
+  "note": "2026-11-24 done: python3 tools/build_game.py --iso PATH (tools/test_build_game.py). bsdtar extracts the ISO into disc/ (sizes reused), the SLUS-20246 SHA-256/SHA-1 is checked before the data, recomp_regen.py --elf disc/SLUS_202.46 -> port/build/game/gen, recomp_build.py --opt 1 -> port/build/game/O1/cvs2. Found: the retail ELF's .relmain made ps2_recomp call 541 bodies' SDK/libc targets directly (bypassing HLE overrides); recomp_regen now hides REL sections. Clean worktree + PS2Recomp: 29.6 min first build, 8 s re-run, P68 2,600 flips state and frame hashes = run_a. Steps in port/README.md \"Build the game from your disc (P98)\"."
+ },
+ {
   "id": "P87",
   "order": 23,
   "phase": "Q9",
