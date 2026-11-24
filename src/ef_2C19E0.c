@@ -288,7 +288,7 @@ void ef_hit_move01(PLW *wk) {
     }
 }
 
-f32 motion_float_liner(s32, s16, s8);
+f32 motion_float_liner(s32, s32, s32);
 extern s8 D_003F142A[4];
 extern s8 set02_alp_mot[8];
 extern s32 set02_e149_alp[2];
