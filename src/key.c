@@ -138,7 +138,49 @@ s32 kb_input_sub(void) {
     return M2C_FIELD(kb, s32 *, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", skb_on_ck);
+static s32 skb_on_ck(s32 arg0);
+static s32 skb_on_ck(s32 arg0)
+{
+  s32 cur;
+  s32 edge;
+  cur = *((s32 *) (((s8 *) kb) + 0x3C));
+  edge = (~(*((s32 *) (((s8 *) kb) + 0x40)))) & cur;
+  if (edge != 0)
+  {
+    *((u8 *) (((s8 *) kb) + 0x48)) = 0;
+  }
+  if ((cur & arg0) != 0)
+  {
+    u8 *p = (u8 *) kb + 0x48;
+    if (!((*((u8 *) (((s8 *) kb) + 0x48))) & 0x80))
+    {
+      if ((edge & arg0) != 0)
+      {
+        *p = 0x9E;
+        *((s32 *) (((s8 *) kb) + 0x44)) = arg0;
+        return 1;
+      }
+    }
+    else
+      if (arg0 == (*((s32 *) (((s8 *) kb) + 0x44))))
+    {
+      s32 t = *p - 1;
+      *p = t;
+      if ((t & 0xFF) == 0x80)
+      {
+        *((u8 *) (((s8 *) kb) + 0x48)) = 0x84;
+        return 1;
+      }
+    }
+  }
+  else
+    if (arg0 == (*((s32 *) (((s8 *) kb) + 0x44))))
+  {
+    *((s32 *) (((s8 *) kb) + 0x44)) = 0;
+    *((u8 *) (((s8 *) kb) + 0x48)) = 0;
+  }
+  return 0;
+}
 
 static void key_space();
 M2C_UNK cmd_backspace();
@@ -154,7 +196,7 @@ static void kbd_kill();
 static void kbd_kill();
 extern u16 tk_dc_sw[];
 extern u8 inbuf[];
-s32 skb_on_ck(s32);
+static s32 skb_on_ck(s32 arg0);
 extern u8 csr_next[];
 static void skb_main(void) {
     s32 var_a1;
@@ -426,7 +468,34 @@ static s32 insert(char *arg0, char *arg1, s32 arg2, s32 arg3) {
     return strlen(arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", dakuten_ck);
+static s32 dakuten_ck(u8 *arg0);
+static s32 dakuten_ck(u8 *arg0) {
+    s32 i;
+    u16 key;
+    u8 n;
+    u8 *p;
+    u8 pos;
+
+    pos = M2C_FIELD(kb, u8 *, 0x4D);
+    if (pos < 2) {
+        return 0;
+    }
+    p = &inbuf[pos - 2];
+    key = (p[0] << 8) | p[1];
+    n = (u32)strlen(arg0) >> 2;
+    i = 0;
+    for (; (i & 0xFF) < n; arg0 += 4) {
+        u16 c = ((u16)(arg0[0] << 8)) | arg0[1];
+        if (c == key) {
+            p[0] = arg0[2];
+            p[1] = arg0[3];
+            M2C_FIELD(kb, u8 *, 0x4E) = 0;
+            return 1;
+        }
+        i = (i + 1) & 0xFF;
+    }
+    return 0;
+}
 
 static s32 delete_all(u8 *arg0, u32 arg1);
 static s32 delete_all(u8 *arg0, u32 arg1) {
@@ -776,7 +845,7 @@ static void cmd_komoji(void) {
     }
 }
 
-s32 dakuten_ck(s32);
+static s32 dakuten_ck(u8 *arg0);
 extern s32 ten_moji;
 static void cmd_dakuten(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
@@ -784,7 +853,7 @@ static void cmd_dakuten(void) {
             cmd_input();
             return;
         }
-        if (dakuten_ck(ten_moji) == 0) {
+        if (dakuten_ck((u8 *) ten_moji) == 0) {
             cmd_input();
             return;
         }
@@ -799,7 +868,7 @@ static void cmd_handakuten(void) {
             cmd_input();
             return;
         }
-        if (dakuten_ck(maru_moji) == 0) {
+        if (dakuten_ck((u8 *) maru_moji) == 0) {
             cmd_input();
             return;
         }

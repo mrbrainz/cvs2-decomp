@@ -468,7 +468,54 @@ void replay_resave(void) {
     ReplayResult();
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", net_wait);
+void ToSelect();
+void draw_net_mode();
+extern s8 COM_R_No_5;
+s32 rebattle_check(void);
+extern u8 CCType;
+void net_wait(void);
+void net_wait(void) {
+    switch (rebattle_check()) {
+    case 0:
+        break;
+    case 1:
+        COM_R_No_5 = 0;
+        ToSelect();
+        break;
+    case 3:
+        return;
+    case 4:
+        if (CCType != 0) {
+            COM_R_No_5 = 0;
+            Sys->unk_000[2] = 5;
+            Sys->unk_000[3] = 0;
+            Sys->unk_000[4] = 0;
+            Sys->unk_000[5] = 0;
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[7] = 0;
+            if (Sys->unk_03B[0x1E] != 0) {
+                load_req(0x16);
+            }
+        } else {
+            Sys->unk_030 = -0x80;
+            Sys->unk_000[0] = 3;
+            Sys->unk_000[1] = 7;
+            Sys->unk_000[3] = 2;
+            Sys->unk_000[4] = 2;
+            Sys->unk_000[5] = 0;
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[7] = 0;
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        }
+        break;
+    }
+    Work_move(5);
+    Work_move(3);
+    GameTransSet((s32 *) draw_net_mode);
+}
 
 void turbo_init();
 void round_work_init(void) {
@@ -701,7 +748,6 @@ block_5:;
     }
 }
 
-void ToSelect();
 void ToSelect(void) {
     Sys->unk_000[2] = 0;
     Sys->unk_000[3] = 0;
