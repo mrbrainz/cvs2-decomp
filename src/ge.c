@@ -1089,7 +1089,7 @@ void ge_model_008(s32 a0) {
     }
 }
 
-void ge_model_009_flash(PLW *);
+static void ge_model_009_flash(PLW *arg0);
 M2C_UNK ge_model_009_sub(void *);
 void ge_model_009(PLW *arg0);
 void ge_model_009(PLW *arg0) {
@@ -1144,7 +1144,30 @@ void ge_model_009(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_009_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_009_flash);
+f32 flSin(f32);
+extern s8 dec09_tbl[3];
+extern M2C_UNK ge_018_ge;
+static void ge_model_009_flash(PLW *arg0) {
+    s32 max;
+    s32 vel;
+
+    if (ge_no >= ((s8 *)&ge_018_ge)[(u8)arg0->unk_08F]) {
+        arg0->vel_y += 1;
+        if (Sys->unk_000[4] != dec09_tbl[(u8)arg0->unk_08F]) {
+            max = 0xA;
+        } else {
+            max = 0x1E;
+        }
+        vel = arg0->vel_y;
+        if (vel >= max) {
+            arg0->vel_y = 0;
+            return;
+        }
+        arg0->alpha = flSin((3.1415927f * ((180.0f / (f32)max) * (f32)vel)) / 180.0f);
+        return;
+    }
+    arg0->vel_y = 0;
+}
 
 extern f32 ge_model_010_xz[3][2];
 extern f32 ge_model_010_y[3][13];
