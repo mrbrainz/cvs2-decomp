@@ -27,11 +27,140 @@ loop_check:
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_player);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_sub);
+M2C_UNK load_player_edit();
+extern s8 stage_type;
+extern s32 RAM_FREE_WORK_START;
+extern s16 load_file_eng[];
+extern s16 stg_bin_eng[];
+void load_sub(s32 arg0);
+void load_sub(s32 arg0) {
+    s16 *temp_s0;
+    s32 *temp_s1;
+
+    temp_s0 = load_file_eng + (arg0 * 2);
+    temp_s1 = load_adrs_tbl.w + (arg0 * 2);
+    switch (arg0) {
+    case 0x0:
+        LoadBin(stg_bin_eng[stage_type * 2], (s32)((u8 *)RAM_FREE_WORK_START + 0x500000), 1);
+        LoadBin(stg_bin_eng[stage_type * 2 + 1], (s32)((u8 *)RAM_FREE_WORK_START + 0x670000), 1);
+        return;
+    case 0x3:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(temp_s0[1], RAM_FREE_WORK_START + temp_s1[1], 1);
+        LoadBin(0xE1, (s32)((u8 *)RAM_FREE_WORK_START + 0x236000), 1);
+        return;
+    case 0x4:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(temp_s0[1], RAM_FREE_WORK_START + temp_s1[1], 1);
+        LoadBin(0xE5, (s32)((u8 *)RAM_FREE_WORK_START + 0x2E9000), 1);
+        return;
+    case 0x22:
+        LoadBin(0xFD, (s32)((u8 *)RAM_FREE_WORK_START + 0x22E000), 1);
+        LoadBin(0xFE, (s32)((u8 *)RAM_FREE_WORK_START + 0x200000), 1);
+        LoadBin(0xFF, (s32)((u8 *)RAM_FREE_WORK_START + 0x2B4000), 1);
+        LoadBin(0x100, (s32)((u8 *)RAM_FREE_WORK_START + 0x254000), 1);
+        LoadBin(0x101, (s32)((u8 *)RAM_FREE_WORK_START + 0x32A000), 1);
+        LoadBin(0x102, (s32)((u8 *)RAM_FREE_WORK_START + 0x2E0000), 1);
+        LoadBin(0x103, (s32)((u8 *)RAM_FREE_WORK_START + 0x3CA000), 1);
+        LoadBin(0x104, (s32)((u8 *)RAM_FREE_WORK_START + 0x35A000), 1);
+        LoadBin(0x105, (s32)((u8 *)RAM_FREE_WORK_START + 0x456000), 1);
+        LoadBin(0x106, (s32)((u8 *)RAM_FREE_WORK_START + 0x3FC000), 1);
+        LoadBin(0x107, (s32)((u8 *)RAM_FREE_WORK_START + 0x798000), 1);
+        LoadBin(0x108, (s32)((u8 *)RAM_FREE_WORK_START + 0x742000), 1);
+        return;
+    case 0x1:
+        LoadBin(0xEE, RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(0xF0, RAM_FREE_WORK_START + temp_s1[1], 1);
+        return;
+    case 0x8:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(temp_s0[1], RAM_FREE_WORK_START + temp_s1[1], 1);
+        return;
+    case 0x16:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(temp_s0[1], RAM_FREE_WORK_START + temp_s1[1], 1);
+        return;
+    case 0x2:
+    case 0x5:
+    case 0x6:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x17:
+    case 0x18:
+    case 0x19:
+    case 0x1A:
+    case 0x1B:
+    case 0x1C:
+    case 0x1D:
+    case 0x1E:
+    case 0x1F:
+    case 0x20:
+    case 0x21:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(temp_s0[1], RAM_FREE_WORK_START + temp_s1[1], 1);
+        return;
+    case 0x23:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        return;
+    case 0x24:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3D:
+    case 0x3E:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(temp_s0[1], RAM_FREE_WORK_START + temp_s1[1], 1);
+        return;
+    case 0x2D:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        LoadBin(temp_s0[1], RAM_FREE_WORK_START + temp_s1[1], 1);
+        load_player_edit();
+        return;
+    case 0x3F:
+    case 0x40:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+        LoadBin(temp_s0[0], RAM_FREE_WORK_START + temp_s1[0], 1);
+        return;
+    default:
+loop_14:
+        goto loop_14;
+    case 0x7:
+    case 0x9:
+    case 0x15:
+        return;
+    }
+}
 
 extern s8 stage_type;
 extern s32 RAM_FREE_WORK_START;
-M2C_UNK load_player_edit();
 extern s16 load_file_eng[];
 extern s16 stg_bin_eng[];
 void load_req(s32 arg0);
