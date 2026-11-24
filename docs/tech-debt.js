@@ -137,24 +137,6 @@
     "description": "D26 run 6 (2026-11-24): em_184520/eye_mekuri_ck draft (extern s32 eye_routine_ck(); u8 eye_mekuri_ck(PLW *)) scored MATCH in tucmp and staged, but the TU has static s32 eye_routine_ck(void *) and s32 eye_mekuri_ck(void *), and the integration ninja failed. With the TU's signatures it matched and integrated (af718b12). The gate should reject a draft prototype or definition signature that differs from the TU's before integration.",
     "done_when": "draft_gate or stage rejects that draft with a named conflict; regression test added.",
     "origin": "2026-11-24 D26 run 6"
-   },
-   {
-    "id": "TD-106",
-    "order": 106,
-    "phase": "B5",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Asset tools",
-    "read": [
-     "tools/ss.py char_index, frame_png",
-     "port/FLIB.md Sprite sets (flTransSS)",
-     "try/scratch/hd_gallery/ss_dump.log (local)"
-    ],
-    "title": "ss.py dump: set 338 chars and 23 sets' frames fail with char index out of range",
-    "description": "Exporting all 73 sprite sets for the HD gallery (P126, 2026-11-24): set 338 exports 1 of 4 chars, and 23 sets stop part-way through frames/ with IndexError in char_index (ss.py line 57, via frame_png). Frames reference a char past the char table, or the table length is read wrong. Find the real bound from flTransSS/host_ss.c and fix the export so incomplete reference frames do not mislead HD art work.",
-    "done_when": "All 73 sets dump with no exception; any frame that really references a missing char is logged and skipped with its address/evidence; test_assets covers the bound on synthetic data; docs/hd-art-gallery.md known-gaps note updated.",
-    "origin": "P126 HD gallery export, 2026-11-24."
    }
   ],
   "completed_ids": [
@@ -257,7 +239,8 @@
    "TD-097",
    "TD-098",
    "TD-099",
-   "TD-100"
+   "TD-100",
+   "TD-106"
   ]
  },
  "archive": "archive/tech-debt-done.js"

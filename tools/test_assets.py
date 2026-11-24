@@ -57,6 +57,40 @@ class LzExt3(unittest.TestCase):
             ss.lz_ext3(bytes([0x80, 0x00]), 2)
 
 
+def synthetic_set(chars, frames):
+    """Minimal sprite set: header (ct 0x20), char table, chars (raw 4 header bytes + lz data), frame table."""
+    ct = 0x20; body = bytearray()
+    ctab = 4 * len(chars); offs = []
+    for c in chars:
+        offs.append(ctab + len(body)); body += c
+    ft = ct + ctab + len(body)
+    blob = b"".join(struct.pack("<I", o) for o in offs) + bytes(body)
+    ftab = 4 * len(frames); foffs = []; fb = bytearray()
+    for fr in frames:
+        foffs.append(ftab + len(fb)); fb += struct.pack("<h", len(fr)) + b"".join(struct.pack("<hhhh", *p) for p in fr)
+    size = ft + ftab + len(fb)
+    hdr = struct.pack("<6I", 0, ct, 0, ft, 0, size) + bytes(8)
+    return hdr + blob + b"".join(struct.pack("<I", o) for o in foffs) + bytes(fb) + bytes(0x200)
+
+
+class SsCharBounds(unittest.TestCase):
+    GOOD = bytes([0, 0, 1, 1]) + bytes([0x00]) + bytes(32)  # 8x8 char, 32 literal bytes
+
+    def test_valid_and_bad_keys(self):
+        empty = bytes([3, 0, 3, 0])  # 24x0: empty char
+        d = synthetic_set([self.GOOD, empty], [[(0, 0, 0, 0)], [(0, 0, 0, 7)], [(0, 0, 0, 1)]])
+        self.assertEqual(ss.counts(d), (2, 3))
+        self.assertEqual(ss.char_index(d, 0)[2:4], (8, 8))
+        with self.assertRaises(ss.BadChar):
+            ss.char_index(d, 2)   # key past table
+        with self.assertRaises(ss.BadChar):
+            ss.char_index(d, 1)   # empty header
+        pals = ss.palettes(d)
+        self.assertIsNotNone(ss.frame_png(d, 0, pals))
+        with self.assertRaises(ss.BadChar):
+            ss.frame_png(d, 1, pals)
+
+
 class Swizzle8(unittest.TestCase):
     def test_round_trip_and_permutation(self):
         rnd = random.Random(67)

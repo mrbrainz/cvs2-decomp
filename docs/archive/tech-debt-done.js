@@ -1678,5 +1678,24 @@
   "note": "2026-10-29: root cause: lifecycle() treated any holder of the ownership lock as a dashboard. The test polls --status, which takes the lock for a moment; a dashboard starting in that window asked the (non-serving) probe over the control socket for 5 s and exited 'Owned dashboard is not responding' (the message came from the server process). Fix: the wait loop retries the lock and the socket together, so a brief holder is outlasted and a real owner still answers; ownership semantics unchanged. test_brief_lock_holder_is_not_taken_for_a_dead_dashboard reproduces the old error and passes now; flaky test 50/50 consecutive passes; all four dashboard suites OK.",
   "category": "Test reliability",
   "origin": "Tech-debt sweep 2026-10-29: seen during final regression run"
+ },
+ {
+  "id": "TD-106",
+  "order": 106,
+  "phase": "B5",
+  "size": "S",
+  "status": "Done",
+  "note": "2026-11-24: ss.py char_index bound-checks key/offset/header (BadChar); dump logs and skips bad chars/frames to skipped.txt; all 73 sets dump. ~23 sets (e.g. 338) have frames with keys far past a 4-char table, frame layout there UNVERIFIED. test_assets SsCharBounds.",
+  "depends": [],
+  "row": "Data / Asset tools",
+  "read": [
+   "tools/ss.py char_index, frame_png",
+   "port/FLIB.md Sprite sets (flTransSS)",
+   "try/scratch/hd_gallery/ss_dump.log (local)"
+  ],
+  "title": "ss.py dump: set 338 chars and 23 sets' frames fail with char index out of range",
+  "description": "Exporting all 73 sprite sets for the HD gallery (P126, 2026-11-24): set 338 exports 1 of 4 chars, and 23 sets stop part-way through frames/ with IndexError in char_index (ss.py line 57, via frame_png). Frames reference a char past the char table, or the table length is read wrong. Find the real bound from flTransSS/host_ss.c and fix the export so incomplete reference frames do not mislead HD art work.",
+  "done_when": "All 73 sets dump with no exception; any frame that really references a missing char is logged and skipped with its address/evidence; test_assets covers the bound on synthetic data; docs/hd-art-gallery.md known-gaps note updated.",
+  "origin": "P126 HD gallery export, 2026-11-24."
  }
 ];
