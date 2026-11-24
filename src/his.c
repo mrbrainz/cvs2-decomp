@@ -407,7 +407,34 @@ void his_model_003(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/his", his_model_004_sub);
+extern u8 model_work[];
+static void his_model_004_sub(PLW *arg0);
+static void his_model_004_sub(PLW *arg0) {
+    s32 t;
+
+    if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
+        *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[6];
+    } else {
+        *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[8];
+    }
+    switch (arg0->unk_022) {
+    case 0:
+        t = M2C_FIELD(Sys, s16 *, 0xA);
+        arg0->unk_088 = *(s16 *)&arg0->vel_x + t;
+        arg0->unk_02C = model_work + 0x40;
+        break;
+    case 1:
+        t = op_free;
+        arg0->unk_088 = *(s16 *)&arg0->vel_x + t;
+        arg0->unk_02C = model_work + 0x40;
+        break;
+    case 2:
+        t = M2C_FIELD(Sys, s16 *, 0x10);
+        arg0->unk_088 = *(s16 *)&arg0->vel_x + t;
+        arg0->unk_02C = model_work + 0x40;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/his", his_model_004);
 
