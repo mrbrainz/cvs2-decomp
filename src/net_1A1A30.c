@@ -29,7 +29,106 @@ void CS_ConfigSet(void) {
     AdjustScreen(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", CS_GameConfigSet);
+void net_patch_init(void);
+extern s32 UsePlayer[2];
+extern u8 CS_Groove_Work[];
+extern s32 ColPlayer[2];
+extern u8 NET_NETRULE_WORK[];
+void CS_GameConfigSet(void);
+void CS_GameConfigSet(void) {
+    s32 i;
+    s8 *g;
+
+    Sys->unk_126[4] = 0;
+    if (Sys->unk_03B[0x13] == 1) {
+        Sys->unk_126[4] = 2;
+        Sys->unk_126[5] = 1;
+        M2C_FIELD(Sys, s8 *, 0x175) = 2;
+    }
+    if (Sys->unk_03B[0x13] == 2) {
+        Sys->unk_126[4] = 0;
+        Sys->unk_126[5] = 3;
+        M2C_FIELD(Sys, s8 *, 0x175) = 2;
+    }
+    Sys->unk_126[2] = CS_Option_Work[0x8];
+    Sys->unk_126[3] = CS_Option_Work[0x9];
+    Sys->unk_134[0] = 0;
+    Sys->unk_137[3] = CS_Option_Work[0x4d];
+    Sys->unk_137[0] = CS_Option_Work[0x4c];
+    Sys->unk_137[2] = CS_Option_Work[0xa];
+    Sys->unk_137[1] = 1;
+    Sys->unk_152[0] = 0;
+    Sys->unk_152[1] = 0;
+    M2C_FIELD(Sys, s8 *, 0x179) = CS_Option_Work[0x1f];
+    M2C_FIELD(Sys, s8 *, 0x163) = 0;
+    M2C_FIELD(Sys, s8 *, 0x1E1) = 0;
+    M2C_FIELD(Sys, s8 *, 0x1E2) = 0;
+    Sys->unk_03B[0x19] = Sys->unk_033[4];
+    Sys->unk_03B[0xDC] = 0;
+    if (Sys->unk_03B[2] == 1) {
+        Sys->unk_03B[0xDC] = 3;
+    }
+    if (Sys->unk_03B[2] == 2) {
+        Sys->unk_03B[0xDC] = 5;
+    }
+    if (Sys->unk_03B[2] == 3) {
+        Sys->unk_03B[0xDC] = 6;
+    }
+    if (Sys->unk_03B[2] == 4) {
+        Sys->unk_03B[0xDC] = 7;
+    }
+    Sys->unk_136 = 0;
+    for (i = 0; i < 2; i++) {
+        Sys->unk_126[6 + i] = 0;
+        Sys->unk_12E[i] = 0;
+        Sys->unk_130[i] = 0;
+        Sys->unk_132[i] = 0;
+        M2C_FIELD(&Sys->unk_000[i], s8 *, 0x182) = 0;
+        Sys->unk_158[i] = 0;
+    }
+    if (Sys->unk_03B[0xB] != 5) {
+        Sys->unk_132[0] = CS_Option_Work[0x44];
+        Sys->unk_132[1] = CS_Option_Work[0x45];
+        Sys->unk_12E[0] = CS_Option_Work[0x46];
+        Sys->unk_12E[1] = CS_Option_Work[0x47];
+        Sys->unk_130[0] = CS_Option_Work[0x48];
+        Sys->unk_130[1] = CS_Option_Work[0x49];
+        Sys->unk_158[0] = CS_Option_Work[0x4a];
+        Sys->unk_158[1] = CS_Option_Work[0x4b];
+    }
+    for (i = 0; i < 2; i++) {
+        M2C_FIELD(&Sys->unk_000[i * 4], s32 *, 0x164) = UsePlayer[i];
+        M2C_FIELD(&Sys->unk_000[i * 4], s32 *, 0x16C) = ColPlayer[i];
+    }
+    if (Sys->unk_137[2] != 0) {
+        g = (s8 *)CS_Groove_Work;
+        for (i = 0; i < 2; i++) {
+            M2C_FIELD(&Sys->unk_000[i * 2], s16 *, 0x1D4) = g[4] | (g[5] << 1) | (g[6] << 2) | (g[7] << 3) | (g[8] << 4) | (g[9] << 5) | (g[10] << 6) | (g[11] << 7) | (g[12] << 8) | (g[13] << 9) | (g[14] << 10) | (g[15] << 11) | (g[16] << 12) | (g[17] << 13) | (g[18] << 14) | (g[19] << 15);
+            M2C_FIELD(&Sys->unk_000[i], s8 *, 0x1DC) = g[3];
+            g += 0x14;
+        }
+    } else {
+        for (i = 0; i < 2; i++) {
+            M2C_FIELD(&Sys->unk_000[i * 2], s16 *, 0x1D4) = 0;
+            M2C_FIELD(&Sys->unk_000[i], s8 *, 0x1DC) = 0;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        M2C_FIELD(&Sys->unk_000[i * 2], s16 *, 0x1D8) = M2C_FIELD(&Sys->unk_000[i * 2], s16 *, 0x1D4);
+        M2C_FIELD(&Sys->unk_000[i], s8 *, 0x1DE) = M2C_FIELD(&Sys->unk_000[i], s8 *, 0x1DC);
+    }
+    if (Sys->unk_03B[0xB] == 1) {
+        Sys->unk_033[6] = 2;
+    } else if (Sys->unk_03B[0xB] == 3) {
+        Sys->unk_033[6] = 3;
+    } else {
+        Sys->unk_033[6] = CS_Option_Work[0x1];
+    }
+    net_patch_init();
+    if (Sys->unk_03B[0xB] == 5) {
+        net_rule_set(NET_NETRULE_WORK);
+    }
+}
 
 extern s32 UsePlayer[2];
 void CS_SecretOpen();
@@ -194,7 +293,6 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_start);
 
 extern u8 PATCH_AREA[];
 extern s8 GAM_PATCH_AREA[];
-void net_patch_init(void);
 void net_patch_init(void) {
     if (Sys->unk_03B[0xB] == 7) {
         memcpy(GAM_PATCH_AREA, ReplayWork.v_u8 + 0x1F4, 0x200);
