@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void super_calc(PLW *wk, s32 n);
 void pshl_vs_sub(PLW *wk, PLW *sh);
 s32 hit_range_ck2(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2);
 static void judge_mark_add();
@@ -2230,7 +2231,133 @@ s32 provoke_gauge_up(void *arg0) {
     return sp_gauge_up_sub(temp_s0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", super_calc);
+void super_calc(PLW *wk, s32 n) {
+    PLW *opp = wk->opp;
+    s32 v;
+    s16 g;
+
+    if (Sys->unk_13B == 0 && wk->unk_17C[4] == 0 && wk->unk_1F7 == 0 && opp->unk_1F7 == 0 &&
+        wk->unk_15A == 0 && Sys->unk_032 == 0) {
+    v = (s16)n;
+    if (v > 0) {
+        switch (wk->unk_1E9) {
+        case -1:
+            break;
+        case 0:
+            g = wk->unk_1E2;
+            if (g < 0xA8) {
+                if (v == 0) {
+                    n = 1;
+                }
+                if (g < 0x38 && g + (s16)n >= 0x38) {
+                    pl_gauge_max_sd(wk);
+                }
+                g = wk->unk_1E2;
+                if (g < 0x70 && g + (s16)n >= 0x70) {
+                    pl_gauge_max_sd(wk);
+                }
+                wk->unk_1E2 += n;
+                if (wk->unk_1E2 >= 0xA8) {
+                    wk->unk_1E2 = 0xA8;
+                    pl_gauge_max_sd(wk);
+                    return;
+                }
+            }
+            break;
+        case 1:
+            if (wk->unk_15A == 0) {
+                g = wk->unk_1E2;
+                if (g < 0x90) {
+                    if (v == 0) {
+                        n = 1;
+                    }
+                    if (g < 0x48 && g + (s16)n >= 0x48) {
+                        pl_gauge_max_sd(wk);
+                    }
+                    wk->unk_1E2 += n;
+                    if (wk->unk_1E2 >= 0x90) {
+                        wk->unk_1E2 = 0x90;
+                        pl_gauge_max_sd(wk);
+                    }
+                }
+            }
+            break;
+        case 2:
+            g = wk->unk_1E2;
+            if (g < 0xC0) {
+                if (v == 0) {
+                    n = 1;
+                }
+                wk->unk_1E2 = g + n;
+                if (wk->unk_1E2 >= 0xC0) {
+                    wk->unk_1E2 = 0xC0;
+                    pl_gauge_max_sd(wk);
+                }
+            }
+            break;
+        case 3:
+            g = wk->unk_1E2;
+            if (g < 0x64) {
+                if (v == 0) {
+                    n = 1;
+                }
+                wk->unk_1E2 = g + n;
+                if (wk->unk_1E2 >= 0x64) {
+                    wk->unk_1E2 = 0x64;
+                    sp_gauge_up_sub(wk);
+                    pl_gauge_max_sd(wk);
+                }
+            }
+            break;
+        case 4:
+            if (wk->unk_208 == 0) {
+                g = wk->unk_1E2;
+                if (g < 0xD8) {
+                    if (v == 0) {
+                        n = 1;
+                    }
+                    if (g < 0x48 && g + (s16)n >= 0x48) {
+                        pl_n_stock_sd(wk);
+                    }
+                    g = wk->unk_1E2;
+                    if (g < 0x90 && g + (s16)n >= 0x90) {
+                        pl_n_stock_sd(wk);
+                    }
+                    wk->unk_1E2 += n;
+                    if (wk->unk_1E2 >= 0xD8) {
+                        wk->unk_1E2 = 0xD8;
+                        pl_gauge_max_sd(wk);
+                        pl_n_stock_sd(wk);
+                    }
+                }
+            }
+            break;
+        case 5:
+            g = wk->unk_1E2;
+            if (g < 0x48) {
+                if (v == 0) {
+                    n = 1;
+                }
+                wk->unk_1E2 = g + n;
+                if (wk->unk_1E2 >= 0x48) {
+                    wk->unk_1E2 = 0x48;
+                    sp_gauge_up_sub(wk);
+                    pl_gauge_max_sd(wk);
+                }
+            }
+            break;
+        }
+    } else {
+        wk->unk_1E2 += v;
+        if (wk->unk_1E2 < 0) {
+            wk->unk_1E2 = 0;
+        }
+        if (n != 0 && Sys->unk_130[wk->unk_548] != 0) {
+            wk->unk_556 = 0x78;
+        }
+    }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", super_add);
 
