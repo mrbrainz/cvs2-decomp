@@ -227,7 +227,7 @@ static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void pause_pr(s32, s32, s32, const char *);
+void pause_pr(s32, s32, s32, const char *, ...);
 s32 strlen(s32);
 M2C_UNK sprintf(char *, const char *, ...);
 extern char anon_881[];
