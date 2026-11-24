@@ -378,6 +378,44 @@ static void ex_model_005_sub(PLW *arg0) {
     arg0->unk_030 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ex", ex_model_005);
+void ex_model_005(PLW *arg0);
+void ex_model_005(PLW *arg0) {
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->timer = 0;
+        /* fallthrough */
+    case 0x1:
+        if (op_dead_check((s32) arg0) == 0) {
+            switch (M2C_FIELD(Sys, s16 *, 0xA)) {
+            case 1:
+                if (arg0->unk_022 == 0) {
+                    arg0->timer = 6;
+                }
+                break;
+            case 2:
+                if (arg0->unk_022 != 0) {
+                    arg0->timer = 6;
+                }
+                break;
+            }
+            if (arg0->timer != 0) {
+                arg0->timer -= 1;
+                *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[6];
+            } else {
+                *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[10];
+            }
+            ex_model_005_sub(arg0);
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ex", extra_op_set00);
