@@ -182,7 +182,7 @@
     "title": "Opus closer sweep over the 150 hidden diff 1-20 near misses",
     "description": "2026-11-24: matching.py bands shows only 16 targets at diff <= 20, but matching.db holds 150 game targets at stored diff 1-20: 84 available but parked by R182 supervisor visits, 62 submitted by earlier Sonnet swarms, 4 blocked. Opus closers matched 20 of the last 29 D25 near misses. Run the swarm procedure on them nearest diff first, TU-grouped, 5-6 targets per Opus worker, scoring earlier drafts with match_swarm.py prior; the D19/D23 register-shift ones (a2/a3 where ours a0/a1) included. Pool list: sqlite3 try/matching/matching.db \"select target,status,best_diff from targets where status in ('submitted','blocked','available') and best_diff between 1 and 20 order by best_diff\".",
     "done_when": "Every pool target has had one Opus closer pass (integrated or its RESULT line and best draft recorded in the note); Runs rows in docs/matching-swarm.md.",
-    "note": "",
+    "note": "2026-11-24 runs 1-2 (d26-1, d26-2; 6 Opus closers each): diff 1-9, 65 targets, 19 integrated (902 -> 883; 42a23bd4, e300468f, df28b18e by hand with a c_data anon). Left in the pool: diff 10-20 (about 80) plus the 46 run 1-2 near misses (results in try/scratch/swarm_d26_1 and _2/raw_results.txt; about half are the D19 shift).",
     "origin": "2026-11-24 matching.db near-miss survey (D25 run 9 session)"
    }
   ],
