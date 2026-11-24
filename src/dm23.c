@@ -83,7 +83,7 @@ void dm23_init(void) {
 }
 
 typedef struct { u8 pad[7]; s8 value; } Cam;
-M2C_UNK dm23_work_set();
+static void dm23_work_set(void);
 extern Cam *dm23_cam_tbl[];
 void dm23_wait(void);
 void dm23_wait(void) {
@@ -183,7 +183,34 @@ static s32 dm23_mes_init(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_mes_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_set);
+static void dm23_work_ini(PLW *wk);
+typedef struct { u8 a[4]; } ws_tbl;
+extern ws_tbl anon_208_003F01A8;
+extern u8 dm23_set_tbl[];
+static void dm23_work_set(void) {
+    ws_tbl sp4C;
+    s8 *p;
+    s32 i;
+    PLW *wk;
+
+    sp4C = anon_208_003F01A8;
+    for (i = 0; ; i++) {
+        p = (s8 *)(((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)] + i * 8);
+        if (p[0] < 0) {
+            break;
+        }
+        if ((wk = (PLW *)Pull_work(0, sp4C.a[p[3]], 1)) == 0) {
+            break;
+        }
+        wk->vel_y = p[0];
+        wk->move = dm23_work_move;
+        wk->unk_023 = p[5];
+        wk->vel_x = i;
+        wk->unk_020 = p[4];
+        wk->unk_002 = 0;
+        dm23_work_ini(wk);
+    }
+}
 
 extern u8 model_work[];
 extern u8 dm23_ang_tbl[];
@@ -192,7 +219,6 @@ extern u8 dm23_pos_tbl[];
 extern u8 dm23_scl_tbl[];
 extern u8 dm23_set_tbl[];
 extern u8 dm23_tbl[];
-static void dm23_work_ini(PLW *wk);
 static void dm23_work_ini(PLW *wk) {
     struct r170_vec3 { f32 x, y, z; };
     struct r170_vec4 { f32 x, y, z, w; };
