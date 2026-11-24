@@ -50,7 +50,21 @@ void no2codeOne(s32 arg0, s8 *arg1) {
     M2C_FIELD(var_a1, s8 *, 1) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/no2code", SelCharcode);
+s8 SelCharcode(s32 arg0, s8 arg1);
+s8 SelCharcode(s32 arg0, s8 arg1) {
+    if (arg0 == 0) {
+        arg1 = (arg1 + 1) % 91;
+        if (arg1 == 60) {
+            arg1++;
+        }
+    } else {
+        arg1 = (arg1 + 90) % 91;
+        if (arg1 == 60) {
+            arg1--;
+        }
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/no2code", EndingNameSet);
 
