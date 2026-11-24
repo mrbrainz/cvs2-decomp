@@ -1350,6 +1350,24 @@
   "note": "2026-11-23 (claude-opus-5.5): DONE. tools/recomp_native_bodies.py (+test) classifies the 375 matched P68 fight bodies (asm: leaf, no $gp, no COP1/COP2, memory only through pointer parameters, no pointer escape; C: extracted definition compiles alone against guest-layout plw.h, all 262 PLW_CHECKs pass, nm -u empty) and binds 36 (590 guest instructions; blocking_ck, jd_ck, pl_atck_ck, Set_Interface_Type, oshi_set, ...). port/recomp/native_bodies.cpp: CVS2_NATIVE_BODIES=1 binds, CVS2_NATIVE_CHECK=n shadow-compares RAM and v0. The first shadow run caught pl_at_mv_x writing v0 (C declares s32, body never sets v0); v0 now follows the machine code (void-but-sets-v0 rejected). Final: shadow check 16 calls each, 36 bodies reached, 0 differences; two native-only runs and the check run match P68 run_a over 2,600 flips of state and frame hashes (about 61,000 native calls per run); fog_move always falls back (pointer argument outside RAM). Limitation: caller-saved registers other than v0 are not compared (live-arg sites covered only by whole-run hashes). Commands and lists in port/recomp/README.md."
  },
  {
+  "id": "P90",
+  "order": 58,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Determinism replay (P27)",
+   "port/shims/host_file.c port_save_dir",
+   "port/README.md Platform layer"
+  ],
+  "title": "Memory cards from a blank start, stored in the per-user save dir",
+  "description": "Runs today need copies of port/recomp/mc0 and mc1 in the working directory; blank cards take a different boot path (P44). A player starts with no save: the game must create its system file on a blank virtual card, save options, colour edits, records and unlocks, and load them on the next launch. Card files live under port_save_dir() (SDL pref path, PORT_SAVE_DIR and portable.txt overrides from P30), not the cwd. Work through PS2Recomp's public API or our sceMc* overrides only; if the runtime's card layer must change, stop and ask the user.",
+  "done_when": "From an empty save dir the game creates its save, an options change and an unlock survive quit and relaunch, a deliberately corrupt card shows the game's own error and does not crash, and no file is written to the cwd.",
+  "note": "2026-11-24 Codex: Configured PS2Runtime::IoPaths.mcRoot before IOP bind. Empty save dir created BASLUS-20246SYS under port_save_dir()/mc0 with no cwd card files; game-menu difficulty change and a probe-injected CS_Option_Work[0x4e] secret flag both survived save and relaunch. The injection tested unlock persistence, not how gameplay awards it. Corrupt scratch card showed the game's Load failed prompt with exit 0. P68 replay matched 2,600 state/frame hashes. make -C port/recomp all OPT=1 passed; +0 matched (903 game INCLUDE_ASM)."
+ },
+ {
   "id": "P96",
   "order": 64,
   "phase": "Q9",

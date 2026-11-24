@@ -27,6 +27,7 @@ struct Elf32_Phdr { uint32_t p_type, p_offset, p_vaddr, p_paddr,
 constexpr unsigned EM_MIPS=8, PT_LOAD=1;
 static_assert(sizeof(Elf32_Ehdr)==52 && sizeof(Elf32_Phdr)==32);
 #include <fstream>
+#include <filesystem>
 #include <iostream>
 #include <vector>
 #include <cstring>
@@ -600,6 +601,16 @@ int main(int argc, char **argv) {
             cvs2::recomp::open_game_log(game);
             cvs2::recomp::check_game_disc(game);
         }
+        if (game_mode || argc > 2) {
+            // Configure paths before binding IOP: syncCoreSubsystems initializes
+            // the card service and must never create mc0 beside the executable.
+            auto paths = PS2Runtime::getIoPaths();
+            paths.cdRoot = game_mode ? game.disc.c_str() : argv[2];
+            if (game_mode) paths.mcRoot = std::filesystem::path(game.save_dir) / "mc0";
+            else if (const char *save = std::getenv("PORT_SAVE_DIR"))
+                paths.mcRoot = std::filesystem::path(save) / "mc0";
+            PS2Runtime::setIoPaths(paths);
+        }
         PS2Runtime rt;
         if (!rt.memory().initialize()) throw std::runtime_error("RAM initialization failed");
         // PS2Runtime::initialize() (window setup, not used here) binds GS/VU/IOP
@@ -610,11 +621,6 @@ int main(int argc, char **argv) {
         auto ram = rt.memory().getRDRAM();
         if (!game_mode) abi_test(rt, ram);
         if (!game_mode && argc == 1) return 0;
-        if (game_mode || argc > 2) {
-            // Local disc tree (gitignored disc/): cdrom0:\MODULES\*.IRX resolve here.
-            auto paths = PS2Runtime::getIoPaths(); paths.cdRoot = game_mode ? game.disc.c_str() : argv[2];
-            PS2Runtime::setIoPaths(paths);
-        }
         std::ifstream in(game_mode ? game.elf_path : argv[1], std::ios::binary);
         std::vector<uint8_t> elf((std::istreambuf_iterator<char>(in)), {});
         if (elf.size() < sizeof(Elf32_Ehdr)) throw std::runtime_error("ELF missing/truncated");
