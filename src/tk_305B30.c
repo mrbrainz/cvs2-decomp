@@ -17,7 +17,36 @@ void tk_eff_dummy(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", nwSet_ModelDefaultPos);
+typedef struct { f32 x, y, z; } V3f;
+extern V3f dc20_model_pos_tbl__56[];
+extern V3f dc21_model_pos_tbl__57[];
+extern V3f dc22_model_pos_tbl__58[];
+extern V3f dc23_model_pos_tbl__59[];
+extern V3f dc25_model_pos_tbl__60[];
+extern V3f dc26_model_pos_tbl__61[];
+void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2);
+void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2) {
+    switch (arg1) {
+    case 0:
+        *(V3f *)&wk->unk_030 = dc20_model_pos_tbl__56[arg2];
+        break;
+    case 1:
+        *(V3f *)&wk->unk_030 = dc21_model_pos_tbl__57[arg2];
+        break;
+    case 2:
+        *(V3f *)&wk->unk_030 = dc22_model_pos_tbl__58[arg2];
+        break;
+    case 3:
+        *(V3f *)&wk->unk_030 = dc23_model_pos_tbl__59[arg2];
+        break;
+    case 5:
+        *(V3f *)&wk->unk_030 = dc25_model_pos_tbl__60[arg2];
+        break;
+    case 6:
+        *(V3f *)&wk->unk_030 = dc26_model_pos_tbl__61[arg2];
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_set);
 
