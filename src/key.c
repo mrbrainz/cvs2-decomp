@@ -901,7 +901,7 @@ static void cmd_handakuten(void) {
     }
 }
 
-s32 letlenU(u8 *, u8);
+s32 letlenU(u8 *, s32);
 static void cmd_delete(void) {
     u8 *var_s0;
     s32 var_s1;
