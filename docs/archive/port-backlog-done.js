@@ -1386,6 +1386,25 @@
   "note": "2026-11-24 (claude-opus-5.5, 3b0ac84c): blocker branch of done_when. Two overrides in port/recomp/init_thunks.cpp, PS2Recomp unedited: (1) the flFlip VSINT spin 0x1359D4..0x1359F8 waits through the public eeWaitVSyncTicks (a no-op Dmac event at the flPS2DmaWait 0x123EA0 return 0x135908 makes the spin checkpoint reach the 0x1359D4 slot override; it waits only with VSINT clear, no VBlank since entry and no other EE thread Ready); (2) the six sound IRX modules are stopped at flip 1 via stopIopModule while the sound HLE is bound. P68 loop: menus 43.4 -> 58.8 flips/s (vsync-paced), fight 29.3 -> 38.0; state and frame hashes match run_a; the off switches CVS2_IDLE_VSYNC=0 CVS2_IOP_SOUND=1 give 42.7/28.2 with matching hashes; the cvs2 player starts and stops the modules. IOP share of the fight main thread 30% -> 23% (798/3432 samples); with all ten modules stopped 16% (479/3042, fight 41.4): runCycles still runs at every EE checkpoint (accountCycles -> advanceIopEeCycles), so under 5% needs a PS2Recomp change (P109, user decision). Pad and card modules: P108. Details: port/recomp/README.md, Idle vsync wait and idle IOP modules (P93)."
  },
  {
+  "id": "P109",
+  "order": 61.7,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P93"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Idle vsync wait (P93) and no IOP modules (P109)",
+   "docs/archive/port-backlog-done.js P50 note"
+  ],
+  "title": "IOP stepped at every EE checkpoint: decide the library route",
+  "description": "After P93 the fight is EE-bound and PS2Recomp still calls IopEmulator::runCycles from EeScheduler::accountCycles at every EE checkpoint (8-32 EE cycles), scanning the IOP threads each time: 16-23% of the main thread even with every module stopped. Our code cannot change that call rate. Options for the user: (a) accept it and rely on P92 for the larger VU1 share; (b) allow a local PS2Recomp patch that batches IOP advancement (for example only once the accumulated cycles reach the next IOP event) or skips idle scans; (c) propose the same change upstream to ran-j/PS2Recomp; (d) replace the IOP with host HLE entirely. Blocked on the user: PS2Recomp is never edited without asking (hard rule).",
+  "done_when": "The user picks an option; the chosen route has its own ticket, or this one is closed Won't fix with the reason.",
+  "note": "2026-11-24 (claude-opus-5.5, a32dc27d): user chose option (d), replace the IOP with our own code, our code only (no PS2Recomp change). The sceSifLoadModule 0x10B930 wrapper skips eight of the ten IRX modules (fresh positive id, no image load); LIBSD and CRI_ADXI load because CRI DTX_Init 0x2F92D8 waits for the CRI_ADXI server (skipping all ten hangs boot at 0 flips) and are stopped at flip 1 with stopIopModule. IOP left with 0 modules, 0 threads, 0 RPC servers. P68 loop: fight 38.0 -> 46.9 flips/s (29.3 before P93), menus 58.8; state and frame hashes match run_a; IOP share of the fight main thread 4.7% (148/3164 samples), so the P93 target is met without a library edit. Blank-card create prompt (Left, Cross) wrote mc0/BASLUS-20246SYS and a relaunch loaded it; cvs2 player boots past flip 700. CVS2_SOUND=0 keeps the sound modules and reaches flip 2600 (its flip-623 trace error is pre-existing). Not checked: live pads by hand (P108). CVS2_IOP_MODULES=all restores the old load. Remaining main-thread cost: VU1 path under sceDmaSend about 60% (P91/P92)."
+ },
+ {
   "id": "P96",
   "order": 64,
   "phase": "Q9",
