@@ -78,6 +78,30 @@ static void net_vs_room_obj02_mv(u8 *w) {
 
 INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj03_mv);
 
-INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj04_mv);
+extern s8 RoomPageNo;
+extern u8 room_page_pos_tbl[];
+static void net_vs_room_obj04_mv(u8 *w) {
+    s8 st;
+
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        *(s32 *) (w + 0x48) = 0x3F800000;
+        *(s32 *) (w + 0x4C) = 0x3F800000;
+        *(s32 *) (w + 0x34) = 0x42480000;
+        netInit_Cursor(w);
+        /* fallthrough */
+    case 1:
+        if (COM_R_No_2 == 3) {
+            w[2] = 1;
+        } else {
+            w[2] = 0;
+        }
+        *(f32 *) (w + 0x30) = *(f32 *) (room_page_pos_tbl + (RoomPageNo * 4));
+        tk_bright_sub(w);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj05_mv);
