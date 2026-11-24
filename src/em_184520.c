@@ -127,7 +127,42 @@ void em_atack(PLW *wk) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", atck_reset);
+s32 atck_reset(arg0)
+    void *arg0;
+{
+    u8 *base = (u8 *)arg0;
+    u8 *cd;
+    u8 *idx;
+    u8 *tab;
+    u8 *s1;
+    s32 *a0p;
+    s32 *entries;
+    s32 random;
+    s32 r;
+
+    *(u8 *)(base + 0x4B1) = 0;
+    cd = *(u8 **)(base + 0xA0);
+    tab = *(u8 **)(cd + 0x24);
+    idx = tab;
+    if (*(s8 *)(base + 1) == 0x16) {
+        idx = *(u8 **)(cd + 0x38);
+    }
+    s1 = tab + *(s32 *)(idx + (*(u8 *)(base + 0x495) << 2));
+    random = Rnd() & 0x1F;
+    entries = (s32 *)(s1 + 0x60);
+    *(u8 *)(base + 0x4AD) = *(u8 *)(s1 + *(u8 *)(base + 0x4A3) + random);
+    a0p = &entries[*(u8 *)(base + 0x4AD)];
+    a0 = (s32)(*(u8 **)(*(u8 **)(base + 0xA0) + 0x24) + *a0p);
+    a0_work_clear();
+    *(s16 *)(base + 0x496) = a0_read(2);
+    a0_work_calc(2);
+    r = a0_adrs_ret();
+    *(s32 *)(base + 0x4B8) = r;
+    *(u8 *)(base + 0x4A5) = 0;
+    *(u8 *)(base + 0x4B2) = 0;
+    return r;
+}
+
 
 extern s8 em_dmm;
 
