@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- HD art gallery (P126/P127): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
+<html><head><meta charset="utf-8"><title>HD art gallery</title><style>
+:root{color-scheme:light dark;--bg:#16181c;--fg:#e8e8e8;--mute:#9aa0a6;--card:#22252b;--line:#33373e;--ok:#3fb950;--bad:#f0883e}
+@media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--fg:#1d1f23;--mute:#5f6368;--card:#fff;--line:#dadce0}}
+body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;height:100vh}
+#side{width:250px;overflow:auto;border-right:1px solid var(--line);padding:10px;flex:none}
+#main{flex:1;overflow:auto;padding:12px}
+.g{padding:5px 6px;border-radius:5px;cursor:pointer}.g:hover,.g.sel{background:var(--card)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:3px}.bar i{display:block;height:4px;background:var(--ok);border-radius:2px}
+.small{color:var(--mute);font-size:12px}
+#tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#grid{display:flex;flex-wrap:wrap;gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px;cursor:pointer}
+.c.bad{border-color:var(--bad)}.pair{display:flex;gap:6px}
+.box{display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/12px 12px}
+.box img{max-width:100%;max-height:100%}.px{image-rendering:pixelated}
+.none{color:var(--mute);font-size:12px}.iss{color:var(--bad);font-size:12px;max-width:260px}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#eee}
+#modal .pair{gap:16px}#modal .box{width:44vw;height:76vh}
+button,select,input{font:inherit}
+</style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
+<div id="main"><div id="tools">
+<select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option></select>
+<label>size <input id="size" type="range" min="64" max="384" value="160"></label>
+<button id="refresh">rescan</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
+<div id="grid"></div><div id="more"></div></div>
+<div id="modal"><div class="pair"><div><div>original</div><div class="box"><img id="mo" class="px"></div></div>
+<div><div>upscaled</div><div class="box"><img id="mh"></div></div></div><div id="mk"></div><div class="small">click to close</div></div>
+<script>
+let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
+const enc=k=>k.split("/").map(encodeURIComponent).join("/");
+async function load(refresh){const my=++gen;$("#info").textContent="scanning...";$("#grid").innerHTML="";$("#more").innerHTML="";const d=await (await fetch("/api/gallery/groups"+(refresh?"?refresh=1":""))).json();if(my!==gen)return;data=d;
+ $("#tot").textContent=`${data.done} / ${data.total} upscaled into ${data.hd_dir}, ${data.issues} with issues, ${data.orphans.length} unmatched HD files, expected ${data.scale||"any"}x`;
+ const gs=$("#groups");gs.innerHTML="";
+ const all={group:"",total:data.total,done:data.done,issues:data.issues};
+ for(const g of [all,...data.groups]){const d=document.createElement("div");d.className="g"+(g.group===group?" sel":"");
+  d.innerHTML=`<div>${g.group||"everything"}</div><div class="small">${g.done}/${g.total}${g.issues?` · ${g.issues} issues`:""}</div><div class="bar"><i style="width:${100*g.done/Math.max(1,g.total)}%"></i></div>`;
+  d.onclick=()=>{group=g.group;load(false)};gs.appendChild(d)}
+ if(data.orphans.length){const d=document.createElement("div");d.className="g";d.innerHTML=`<div>unmatched HD files</div><div class="small">${data.orphans.length}: wrong name or path</div>`;d.onclick=()=>{$("#more").innerHTML="";$("#info").textContent=`${data.orphans.length} unmatched HD files (no original at that path)`;const pre=document.createElement("pre");pre.textContent=data.orphans.slice(0,2000).join("\n");$("#grid").replaceChildren(pre)};gs.appendChild(d)}
+ offset=0;page(my)}
+async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
+ const sz=+$("#size").value;$("#info").textContent=`${r.count} shown`;
+ for(const it of r.items){const c=document.createElement("div");c.className="c"+(it.issues.length?" bad":"");
+  const hd=it.done?`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`:`<span class="none">not yet</span>`;
+  c.innerHTML=`<div class="pair"><div class="box" style="width:${sz}px;height:${sz}px"><img class="px" style="width:100%;height:100%;object-fit:contain" src="/gallery/orig/${enc(it.key)}"></div><div class="box" style="width:${sz}px;height:${sz}px">${hd}</div></div>
+  <div class="small">${it.key.split("/").pop()} · ${it.orig?it.orig.join("x"):"?"}${it.hd?" → "+it.hd.join("x")+" "+it.hd_type:""}</div>${it.issues.map(i=>`<div class="iss">${i}</div>`).join("")}`;
+  c.onclick=()=>{$("#mo").src="/gallery/orig/"+enc(it.key);$("#mh").src=it.done?"/gallery/hd/"+enc(it.key):"";$("#mk").textContent=it.key+(it.issues.length?" — "+it.issues.join("; "):"");$("#modal").style.display="flex"};
+  $("#grid").appendChild(c)}
+ offset+=r.items.length;$("#more").innerHTML=offset<r.count?`<button>load more (${r.count-offset} left)</button>`:"";
+ if(offset<r.count)$("#more button").onclick=()=>page(my)}
+$("#modal").onclick=()=>$("#modal").style.display="none";
+$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
+load(false);
+</script></body></html>

@@ -454,6 +454,27 @@
   "note": "2026-11-03: Hitck_move real in game_move_sub_serifu_real, slicetest 10,312/10,312."
  },
  {
+  "id": "P127",
+  "order": 9,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P126"
+  ],
+  "row": "Match / Live dashboard",
+  "read": [
+   "tools/dashboard-tauri/README.md",
+   "tools/dashboard-tauri/core/src/server.rs",
+   "docs/hd-art-gallery.md"
+  ],
+  "title": "HD art gallery inside the dashboard app (no local web server)",
+  "description": "Move the P126 gallery out of tools/hd_gallery.py's own HTTP server into the native dashboard app (tools/dashboard-tauri), which already serves docs/ pages in-process on the cvs2:// origin: a docs/hd-gallery.html page at /gallery/, Rust routes for the index, per-group items and the original/upscaled PNGs (path-limited to assets/ and assets/hd/pack/), and a link from the dashboard header. Remove the Python server.",
+  "done_when": "The gallery opens from the dashboard app with no separate server; side by side, progress, filters, rescan and the scale/indexed checks work as in P126; cargo tests cover the index, checks and path limits; tools/hd_gallery.py's server is gone and docs/hd-art-gallery.md describes the app route.",
+  "note": "2026-11-24: gallery is now part of the dashboard app: core/src/gallery.rs (index cached per checkout, checks, path-limited PNG routes), server.rs routes /gallery/, /api/gallery/groups|items, /gallery/orig|hd/*; page docs/hd-gallery.html (read from disk at run time); header link 'HD art gallery' on the dashboard. tools/hd_gallery.py and its test removed. cargo test all OK (new core/tests/gallery.rs 4 tests; live parity 744 s under load); app rebuilt (cargo tauri build --bundles app). Checked in the browser pane through the same router (cvs2-dashboard --port 8766): link, groups, filters, side by side and issue flags. Not checked inside the Tauri window itself. Python dashboard server has no gallery.",
+  "origin": "User 2026-11-24: use the app's existing local page framework instead of a separate web server."
+ },
+ {
   "id": "P07",
   "order": 10,
   "phase": "Q4",

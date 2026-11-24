@@ -19,7 +19,8 @@ Both take `--root DIR` / `CVS2_ROOT` (default: the checkout containing `CONTEXT.
 
 Routes (GET): `/api/status`, `/api/target`, `/api/v1/snapshot`, `/api/v1/targets`,
 `/api/pipeline/status`, `/api/pipeline/targets`, `/api/backlog`, `/api/backlog/status`, `/backlog/*`,
-`/`.
+`/api/gallery/groups`, `/api/gallery/items`, `/gallery/` (docs/hd-gallery.html), `/gallery/orig/*` and `/gallery/hd/*`
+(PNGs below `assets/` and `assets/hd/pack/` only; `core/src/gallery.rs`, P127, app only: the Python server has no gallery), `/`.
 
 Routes (POST, JSON body 1..1,000,000 bytes, same-origin): `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and
 `/api/pipeline/plan|start|stop|integrate|seed`. The legacy `/api/local-run/*` and `/api/ladder/*` aliases answer 501 (the page uses
