@@ -12,7 +12,7 @@ void tk_eff_dummy();
 extern s32 net_vs_room_obj01_mv[];
 static void net_vs_room_obj02_mv(u8 *w);
 extern s32 net_vs_room_obj03_mv[];
-extern s32 net_vs_room_obj04_mv[];
+static void net_vs_room_obj04_mv(u8 *w);
 extern s32 net_vs_room_obj05_mv[];
 void net_vs_room_obj(void);
 void net_vs_room_obj(void) {
