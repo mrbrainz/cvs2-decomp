@@ -57,6 +57,10 @@
    {
     "id": "Q9",
     "name": "Playable desktop game"
+   },
+   {
+    "id": "Q10",
+    "name": "4K presentation and HD art"
    }
   ],
   "activities": [
@@ -700,6 +704,248 @@
     "title": "Live pad check with no IOP modules loaded",
     "description": "P109 made the default run load no pad or memory-card IRX modules (PADMAN, SIO2MAN, MCMAN, MCSERV skipped). Scripted input and the card create/load path were verified (port/recomp/README.md), but nobody has played with real controllers on this build. Run the cvs2 player with two controllers and the keyboard.",
     "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison."
+   },
+   {
+    "id": "P113",
+    "order": 76,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Asset tools",
+    "read": [
+     "docs/assets.md (TIM2, texture archive, sprite sets, AMO)",
+     "port/FLIB.md Sprite sets (flTransSS)",
+     "tools/tex.py",
+     "tools/ss.py"
+    ],
+    "title": "HD art catalogue: every replaceable image with a stable key and usage class",
+    "description": "Turn the existing exports (tex.py afs 2: 1,170 TIM2s; ss.py: 73 sprite sets, 4bpp chars, 16 BGR555 palettes each) into one work list for image work. Each image gets a stable key (sprite set entry + char index; TIM2 by AFS entry, archive index and content hash), size, pixel format, palettes, and a usage class: character sprite, effect/shell sprite, HUD/font, portrait/menu art, stage texture, other. Map sprite-set entries to characters (identity is UNVERIFIED today, docs/assets.md) with evidence. Writes assets/hd/src/<class>/ originals plus assets/hd/catalogue.json; per-class counts go into docs/assets.md.",
+    "done_when": "assets/hd/catalogue.json lists every TIM2 and sprite char once with key, size, format and class; every character sprite set is named with an address or capture as evidence; docs/assets.md has the per-class counts; a tools/ test covers key stability.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P114",
+    "order": 77,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P104",
+     "P113"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/shims/host_ss.c",
+     "port/recomp/gs_raster.cpp",
+     "docs/port_hal_spike.md",
+     "assets/hd/catalogue.json (P113)"
+    ],
+    "title": "HD replacement pack loader: N x textures and sprite chars through the HAL",
+    "description": "Load assets/hd/pack/ by catalogue key and substitute an N x texture when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots); scale UVs and cache pages by N, keep the original palette/CLUT path so palette swaps stay live. Missing keys fall back to the original per image. Pack on/off is a setting; with it off, output is unchanged against the P104 1x bound. 4K output is P104 render scale (about 4.8x for 448 lines, or 5x then fit) plus P99 scaling.",
+    "done_when": "A test pack (programmatically upscaled) replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; pack off keeps P68 hashes; mixed packs (some keys missing) draw correctly; the memory and frame cost at 4K is measured.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P115",
+    "order": 78,
+    "phase": "Q10",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P113"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/catalogue.json",
+     "docs/assets.md Sprite sets",
+     "port/FLIB.md Sprite sets (flTransSS)"
+    ],
+    "title": "HD art spec and pilot character (image work)",
+    "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it) and the file rules, and write them to assets/hd/SPEC.md. Then prove it on one character: idle, walk, one special, one super and the win pose at 4x, including the effect sprites they use. Check every frame against the original composite (ss.py frames/) for part seams (frames are built from several chars with offsets and flips), silhouette and hitbox-relevant outline staying in place. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "SPEC.md exists and the user approved it; the pilot set is in assets/hd/pack/, passes a validator (size = N x original, indexed with original palette indices, index 0 only where the original is 0 at block level), and looks right in game in all 16 palettes once P114 is available.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P116",
+    "order": 79,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (character sprite class)"
+    ],
+    "title": "HD character sprites, batch A (image work)",
+    "description": "Upscale every char of the character sprite sets in catalogue batch A (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every batch A char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P117",
+    "order": 80,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (character sprite class)"
+    ],
+    "title": "HD character sprites, batch B (image work)",
+    "description": "Upscale every char of the character sprite sets in catalogue batch B (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every batch B char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P118",
+    "order": 81,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (character sprite class)"
+    ],
+    "title": "HD character sprites, batch C (image work)",
+    "description": "Upscale every char of the character sprite sets in catalogue batch C (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every batch C char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P119",
+    "order": 82,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (character sprite class)"
+    ],
+    "title": "HD character sprites, batch D (image work)",
+    "description": "Upscale every char of the character sprite sets in catalogue batch D (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every batch D char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P120",
+    "order": 83,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (effect/shell class)"
+    ],
+    "title": "HD effect and shell sprites (image work)",
+    "description": "Upscale the small sprite sets and effect textures: hit sparks, guard sparks, fireballs and other shells, super flashes, groove effects, dust. Many draw with additive or semi-transparent blending, so keep soft edges inside the original alpha/palette rules rather than adding hard outlines. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every effect key passes the validator; additive effects checked in game over a dark and a bright stage show no halo or box edges.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P121",
+    "order": 84,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (HUD/font class)"
+    ],
+    "title": "HD HUD, fonts and in-fight text (image work)",
+    "description": "Redraw at N x: life bars, groove and super gauges, timer digits, combo and damage counters, KO/round/fight banners, menu and system fonts, button icons. Glyphs must keep their cell size and baseline times N so the game's layout code places them unchanged; clean vector-style redraws are preferred to upscaling for text. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every HUD/font key passes the validator; a 4K fight and the options menu show sharp text with no clipped glyphs or shifted gauges.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P122",
+    "order": 85,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (portrait/menu class)",
+     "docs/assets.md (entry 17: face TIM2s)"
+    ],
+    "title": "HD portraits, character select and menu art (image work)",
+    "description": "Upscale or redraw character select faces, versus and win portraits, title logo, menu backgrounds and mode artwork, ending and attract stills found by the catalogue. These are mostly 8-bit indexed or direct-colour TIM2s and the biggest visible win at 4K. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every portrait/menu key passes the validator; title, mode select, character select, versus and win screens checked at 4K.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P123",
+    "order": 86,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P115"
+    ],
+    "row": "Data / HD art",
+    "read": [
+     "assets/hd/SPEC.md",
+     "assets/hd/catalogue.json (stage texture class)",
+     "docs/assets.md AMO models"
+    ],
+    "title": "HD stage textures (image work)",
+    "description": "Upscale the stage model textures and backdrops (AMO stage entries, docs/assets.md). UVs are unchanged, so each texture is exactly N x and tiling textures must stay seamless across their wrap edges; animated or palette-cycled textures keep every frame/palette. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every stage texture key passes the validator and a wrap-seam check; every stage is checked at 4K in the P87 sweep with no seams, wrong tiles or missing layers.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P124",
+    "order": 87,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P114",
+     "P116",
+     "P117",
+     "P118",
+     "P119",
+     "P120",
+     "P121",
+     "P122",
+     "P123"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "assets/hd/catalogue.json",
+     "port/recomp/README.md (P87-P89 sweeps)"
+    ],
+    "title": "4K acceptance: full HD pack in every mode",
+    "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 scripts) at 4K with the full pack, log a coverage report (catalogue keys drawn versus replaced) and every visual defect as image-work fixes against P116-P123.",
+    "done_when": "Coverage report shows every drawn key replaced; no open visual defects; 4K holds full rate on the reference Mac; pack off still matches P68.",
+    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    }
   ],
   "completed_ids": [
