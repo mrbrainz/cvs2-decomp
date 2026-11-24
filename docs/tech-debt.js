@@ -100,6 +100,25 @@
     "description": "2026-11-23 (P65): `make -C port nativeall` is 567/570 after the live_args native-copy passes. Remaining are real type conflicts MWCC accepts: ge.c op_argb_tbl declared with two function-local `struct ge_vec4` types (676/838); mc.c msg_no `extern s32` at 966 vs `extern u8` at 1000; pl15.c 1355 assigns the result of pl_char_move, which plw.h declares void (shared header, coordinator row). `make -C port slicetest` builds again but aborts at the Vib_req hole: matched dm.c calls Vib_req on paths whose allowed-hole lists in port/tests/slice_dm.c predate those matches.",
     "done_when": "nativeall 570/570 without guessing a type (evidence for msg_no width and pl_char_move's return recorded), and slicetest passes with its hole lists updated to the current matched dm.c call order.",
     "origin": "2026-11-23 P65 native boot prerequisites"
+   },
+   {
+    "id": "TD-104",
+    "order": 104,
+    "phase": "B2",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Match: Matching tools",
+    "read": [
+     "tools/draft_gate.py (strip_tu_duplicates)",
+     "tools/match_queue_integrate.py (verify_target)",
+     "tools/matching.py (recover)"
+    ],
+    "title": "Stage drops the splice marker with TU-duplicate declarations; recover cannot return ownerless blocked tasks",
+    "description": "Found in D27 (2026-11-24). (1) draft_gate.strip_tu_duplicates, called by match_queue_integrate.verify_target when a draft repeats a TU typedef, also removed the draft's leading `/* splice: unprototyped */` marker (automatch.SPLICE_UNPROTO) and include lines, so pls29/type03_pos_set (tucmp MATCH) staged as `compile` (TU declaration `type03_pos_set()` vs the PLW * definition); worked around by dropping the duplicate V3f typedef from the draft by hand. (2) matching.py recover requires --expected-owner and compares it to the task owner, so a blocked task whose owner is None (6 D27 targets after unpark) can never be recovered; match_swarm.py claim reports `owner changed`; the D27 orchestrator applied recover's state change directly with a history entry.",
+    "done_when": "strip_tu_duplicates keeps the splice marker (unit test with a marker + duplicate typedef draft that still compiles in tucmp); matching.py recover accepts an ownerless blocked task (e.g. --expected-owner none) with a unit test; match_swarm.py claim recovers such tasks.",
+    "category": "Correctness",
+    "origin": "2026-11-24 D27 closeout"
    }
   ],
   "completed_ids": [
