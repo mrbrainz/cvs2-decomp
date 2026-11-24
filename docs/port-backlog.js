@@ -971,6 +971,26 @@
     "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
     "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
     "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
+   },
+   {
+    "id": "P127",
+    "order": 75.6,
+    "phase": "Q10",
+    "size": "S",
+    "status": "In progress",
+    "depends": [
+     "P126"
+    ],
+    "row": "Match / Live dashboard",
+    "read": [
+     "tools/dashboard-tauri/README.md",
+     "tools/dashboard-tauri/core/src/server.rs",
+     "docs/hd-art-gallery.md"
+    ],
+    "title": "HD art gallery inside the dashboard app (no local web server)",
+    "description": "Move the P126 gallery out of tools/hd_gallery.py's own HTTP server into the native dashboard app (tools/dashboard-tauri), which already serves docs/ pages in-process on the cvs2:// origin: a docs/hd-gallery.html page at /gallery/, Rust routes for the index, per-group items and the original/upscaled PNGs (path-limited to assets/ and assets/hd/pack/), and a link from the dashboard header. Remove the Python server.",
+    "done_when": "The gallery opens from the dashboard app with no separate server; side by side, progress, filters, rescan and the scale/indexed checks work as in P126; cargo tests cover the index, checks and path limits; tools/hd_gallery.py's server is gone and docs/hd-art-gallery.md describes the app route.",
+    "origin": "User 2026-11-24: use the app's existing local page framework instead of a separate web server."
    }
   ],
   "completed_ids": [
