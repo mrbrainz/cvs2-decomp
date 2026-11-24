@@ -318,7 +318,44 @@ static void tk_eff_mv6(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rank_mark);
+f32 flSin(f32);
+static void tk_rank_mark(PLW *arg0);
+static void tk_rank_mark(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_002 = 1;
+        arg0->unk_004 = arg0->unk_004 + 1;
+        arg0->disp_flags = arg0->disp_flags | 0x20;
+        arg0->timer = 0;
+        M2C_FIELD(arg0, s32 *, 0x60) = 0;
+        arg0->unk_038 = 5.0f;
+        break;
+    case 1:
+        arg0->timer = arg0->timer + 1;
+        arg0->alpha = flSin(3.1415927f * (360.0f * (f32)((arg0->timer << 14) / 10) / 65536.0f) / 180.0f);
+        if (arg0->timer >= 10) {
+            arg0->unk_004 = arg0->unk_004 + 1;
+            arg0->timer = 0;
+        }
+        break;
+    case 2:
+        if (arg0->timer++ >= 30) {
+            arg0->unk_004 = arg0->unk_004 + 1;
+            arg0->timer = 20;
+        }
+        break;
+    case 3:
+        arg0->timer = arg0->timer - 1;
+        if (arg0->timer < 0) {
+            arg0->unk_002 = 0;
+            arg0->unk_004 = arg0->unk_004 + 1;
+        }
+        break;
+    case 4:
+        tk_eff_release(arg0);
+        break;
+    }
+}
 
 extern f32 rrank_pos[2];
 extern f32 test_rank[];
