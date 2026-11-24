@@ -444,7 +444,34 @@ s32 hs_char_move2(PLW *arg0) {
     return (s8) arg0->frm_flags & 0x80;
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", pl_char_move);
+s32 pl_char_move(PLW *arg0) {
+    char *p = (char *) arg0;
+    s8 temp_v0;
+    void *temp_a1;
+
+    if ((*(s8 *) (*(char **) (p + 0xB8) + 1) & 0x40) != 0x40) {
+        temp_v0 = *(s8 *) (p + 0xB2) - 1;
+        *(s8 *) (p + 0xB2) = temp_v0;
+        if (temp_v0 == 0) {
+            *(s32 *) (p + 0xB8) += 0x14;
+            if (*(s8 *) (p + 0xB3) & 0x80) {
+                *(s32 *) (p + 0xB8) = *(s32 *) (*(char **) (p + 0xA0) + 0x14) + **(s32 **) (p + 0xB8);
+                char_set3(arg0, *(void **) (p + 0xB8));
+            } else {
+                temp_a1 = *(void **) (p + 0xB8);
+                if ((*(s8 *) ((char *) temp_a1 + 1) & 0x40) == 0x40) {
+                    char_set3(arg0, temp_a1);
+                    *(s8 *) (p + 0xB3) = -1;
+                } else {
+                    char_set3(arg0, temp_a1);
+                }
+            }
+        }
+    } else {
+        *(s8 *) (p + 0xB3) = -1;
+    }
+    return *(s8 *) (p + 0xB3) & 0x80;
+}
 
 void pl_char_set(PLW *wk, s32 a1, s32 a2);
 void pl_char_set(PLW *wk, s32 a1, s32 a2) {

@@ -581,7 +581,33 @@ void tex_sel_sub_wait(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_disp);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_stage);
+extern s8 stage_type;
+void sel_stage(PLW *wk) {
+    s32 i;
+    PLW *p;
+    u16 *pad;
+    s32 sw;
+
+    p = player_work;
+    for (i = 0; i < 2; i++, p++) {
+        pad = M2C_FIELD(p, u16 **, 0x4EC);
+        sw = pad[2] | pad[8];
+        if (sw & 4) {
+            stage_type--;
+        } else if (sw & 8) {
+            stage_type++;
+        }
+    }
+    if (stage_type >= 11) {
+        stage_type = 0;
+    }
+    if (stage_type < 0) {
+        stage_type = 10;
+    }
+    if ((player_work[0].unk_4EC[2] | player_work[1].unk_4EC[2]) & 0x8770) {
+        SelectWork.a[8]++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point2id);
 
