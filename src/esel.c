@@ -616,7 +616,21 @@ void esel_work_mov00(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov01);
+void esel_work_mov01(PLW *arg0);
+void esel_work_mov01(PLW *arg0) {
+    s32 a;
+    s32 b;
+
+    a = arg0->unk_023 % 2;
+    b = arg0->unk_023 / 2;
+    arg0->unk_002 = 0;
+    if ((1 << a) & (SelectWork.v_u8[0x1C] | Sys->unk_03B[0xC8])) {
+        arg0->unk_002 = 1;
+    }
+    if (b != 0 && SelectWork.v_u8[0x1F] == 3 && !(Sys->unk_000[0x2D] & (1 << a))) {
+        arg0->unk_002 = 0;
+    }
+}
 
 extern void (*esel_work_mov02_jmp__1558[2])();
 void esel_work_mov02();
