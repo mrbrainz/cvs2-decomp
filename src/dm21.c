@@ -2,6 +2,8 @@
 #include "plw.h"
 #include "m2c.h"
 static void dm21_mes_move(void);
+typedef struct { f32 x, y, z; } DM20Vec;
+static DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
 extern struct { s16 timer; s8 pad[4]; s8 fade; s8 voice; } dm21_cam_tbl[];
 s32 Push_work();
 void dm21_work_mov01();
@@ -248,8 +250,6 @@ void dm21_work_mov01(PLW *wk) {
     Push_work();
 }
 
-typedef struct { f32 x, y, z; } DM20Vec;
-static DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
 static DM20Vec dm21_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index) {
     DM20Vec result;
     f32 divisor = count;
