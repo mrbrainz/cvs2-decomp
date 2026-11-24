@@ -472,7 +472,7 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type00);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type01);
 
-M2C_UNK add_gp_calc(PLW *);
+void add_gp_calc(PLW *);
 extern f32 num_pos_tbl__653[];
 void sign_type02(PLW *wk);
 void sign_type02(PLW *wk) {
