@@ -67,8 +67,8 @@ static s32 getbit(s16 arg0) {
     return bitpool[arg0 >> 3] & power[arg0 & 7];
 }
 
-static s32 g2jodo();
-static s32 g2jodo(s32 arg0) {
+static s32 g2jodo(u8);
+static s32 g2jodo(u8 arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0 & 0xFF;
