@@ -129,7 +129,44 @@ static s32 CpPow(s32 arg0, s32 arg1) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", str2money);
+s32 str2money(s8 *s);
+s32 str2money(s8 *s) {
+    s32 len;
+    s32 i;
+    s32 n;
+    s32 c;
+    s32 val;
+    s8 *p;
+
+    len = strlen(s);
+    p = s + len - 1;
+    i = 0;
+    val = 0;
+    n = 0;
+    for (; i < len; i++) {
+        c = *p--;
+        if (c & 0x80) {
+            goto err;
+        }
+        if (c == ',') {
+            continue;
+        }
+        if (c == ' ') {
+            c = '0';
+        } else if (c < '0' || c > '9') {
+            goto err;
+        }
+        if (n == 0) {
+            val += c - '0';
+        } else {
+            val += (c - '0') * CpPow(10, n);
+        }
+        n++;
+    }
+    return val;
+err:
+    return -1;
+}
 
 s32 check_code(u8);
 static void disp_buff_copy(u8 *dst, s8 *src, s32 len);
