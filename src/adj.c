@@ -121,11 +121,11 @@ void adj_model_007(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/adj", display_set00);
-
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];
 extern u8 op_p3_tbl[];
+
+INCLUDE_ASM("asm/nonmatchings/adj", display_set00);
 static void display_set01(void *arg0);
 static void display_set01(void *arg0) {
     s32 var_s0;
