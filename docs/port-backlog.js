@@ -720,8 +720,8 @@
      "tools/ss.py"
     ],
     "title": "HD art catalogue: every replaceable image with a stable key and usage class",
-    "description": "Turn the existing exports (tex.py afs 2: 1,170 TIM2s; ss.py: 73 sprite sets, 4bpp chars, 16 BGR555 palettes each) into one work list for image work. Each image gets a stable key (sprite set entry + char index; TIM2 by AFS entry, archive index and content hash), size, pixel format, palettes, and a usage class: character sprite, effect/shell sprite, HUD/font, portrait/menu art, stage texture, other. Map sprite-set entries to characters (identity is UNVERIFIED today, docs/assets.md) with evidence. Writes assets/hd/src/<class>/ originals plus assets/hd/catalogue.json; per-class counts go into docs/assets.md.",
-    "done_when": "assets/hd/catalogue.json lists every TIM2 and sprite char once with key, size, format and class; every character sprite set is named with an address or capture as evidence; docs/assets.md has the per-class counts; a tools/ test covers key stability.",
+    "description": "Turn the existing exports (tex.py afs 2: 1,170 TIM2s; ss.py: 73 sprite sets, 4bpp chars, 16 BGR555 palettes each) into one work list for image work. Each image gets a stable key that is the same on every copy of SLUS-20246 (sprite set entry + char index; TIM2 by AFS entry, archive index and content hash of the original pixels), size, pixel format, palettes, and a usage class: character sprite, effect/shell sprite, HUD/font, portrait/menu art, stage texture, other. These keys are the HD pack plugin keys (P114), so a pack made on one machine works with any user's disc. Map sprite-set entries to characters (identity is UNVERIFIED today, docs/assets.md) with evidence. The catalogue tool and the key scheme are tracked (no pixels); its output assets/hd/catalogue.json and assets/hd/src/<class>/ originals are disc-derived and stay gitignored. Per-class counts go into docs/assets.md.",
+    "done_when": "assets/hd/catalogue.json lists every TIM2 and sprite char once with key, size, format and class; keys are documented and shown stable across two fresh exports; every character sprite set is named with an address or capture as evidence; docs/assets.md has the per-class counts; a tools/ test covers key stability.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -739,11 +739,12 @@
      "port/shims/host_ss.c",
      "port/recomp/gs_raster.cpp",
      "docs/port_hal_spike.md",
+     "port/recomp/README.md (P90 per-user save path)",
      "assets/hd/catalogue.json (P113)"
     ],
-    "title": "HD replacement pack loader: N x textures and sprite chars through the HAL",
-    "description": "Load assets/hd/pack/ by catalogue key and substitute an N x texture when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots); scale UVs and cache pages by N, keep the original palette/CLUT path so palette swaps stay live. Missing keys fall back to the original per image. Pack on/off is a setting; with it off, output is unchanged against the P104 1x bound. 4K output is P104 render scale (about 4.8x for 448 lines, or 5x then fit) plus P99 scaling.",
-    "done_when": "A test pack (programmatically upscaled) replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; pack off keeps P68 hashes; mixed packs (some keys missing) draw correctly; the memory and frame cost at 4K is measured.",
+    "title": "HD pack plugin: separately installed pack, loader for N x textures and sprite chars",
+    "description": "HD art is a plugin, never part of the engine: the repo and any app bundle ship only the loader and a documented pack format, no art, and the game runs fully without a pack. A pack is a folder (or archive) installed by the user into a per-user plugins directory next to the P90 save path (an env var may point at a dev folder such as assets/hd/pack/), with manifest.json {format version, game SLUS-20246, scale N, kind art|recipe-built, author, list of P113 keys}. The loader validates the manifest, then substitutes an N x texture when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots); it scales UVs and cache pages by N and keeps the original palette/CLUT path so palette swaps stay live. Missing keys fall back to the original per image; a bad or wrong-game pack is refused with a message. Pack on/off and pack choice are settings; with it off, output is unchanged against the P104 1x bound. 4K output is P104 render scale (about 4.8x for 448 lines, or 5x then fit) plus P99 scaling. Generating packs locally is P125.",
+    "done_when": "The pack format is documented in the repo; a test pack (programmatically upscaled) installed in the plugins directory replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; no pack, pack off and a wrong-game pack all keep P68 hashes; mixed packs (some keys missing) draw correctly; nothing under the repo or app bundle contains pack pixels; memory and frame cost at 4K are measured.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -762,8 +763,8 @@
      "port/FLIB.md Sprite sets (flTransSS)"
     ],
     "title": "HD art spec and pilot character (image work)",
-    "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it) and the file rules, and write them to assets/hd/SPEC.md. Then prove it on one character: idle, walk, one special, one super and the win pose at 4x, including the effect sprites they use. Check every frame against the original composite (ss.py frames/) for part seams (frames are built from several chars with offsets and flips), silhouette and hitbox-relevant outline staying in place. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "SPEC.md exists and the user approved it; the pilot set is in assets/hd/pack/, passes a validator (size = N x original, indexed with original palette indices, index 0 only where the original is 0 at block level), and looks right in game in all 16 palettes once P114 is available.",
+    "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it), the file rules, and the distribution rule, and write them to assets/hd/SPEC.md: HD art is disc-derived or derivative of Capcom/SNK art, so it is never committed or bundled with the engine; it ships only as a separate P114 plugin pack, and the user decides whether any pack is shared. Each image records whether it is machine-generated (reproducible by a P125 recipe from the user's own disc) or hand-made (only as a separately installed art pack). Then prove it on one character: idle, walk, one special, one super and the win pose at 4x, including the effect sprites they use. Check every frame against the original composite (ss.py frames/) for part seams (frames are built from several chars with offsets and flips), silhouette and hitbox-relevant outline staying in place. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "SPEC.md exists and the user approved it, including the distribution rule and per-image machine/hand flag; the pilot set is a valid P114 pack (manifest + keys), passes a validator (size = N x original, indexed with original palette indices, index 0 only where the original is 0 at block level), and looks right in game in all 16 palettes once P114 is available.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -946,6 +947,28 @@
     "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 scripts) at 4K with the full pack, log a coverage report (catalogue keys drawn versus replaced) and every visual defect as image-work fixes against P116-P123.",
     "done_when": "Coverage report shows every drawn key replaced; no open visual defects; 4K holds full rate on the reference Mac; pack off still matches P68.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+   },
+   {
+    "id": "P125",
+    "order": 88,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P113",
+     "P114"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "assets/hd/SPEC.md (P115)",
+     "pack format doc (P114)",
+     "tools/tex.py",
+     "tools/ss.py"
+    ],
+    "title": "Recipe packs: build an HD pack locally from the user's own disc",
+    "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
+    "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
+    "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
    }
   ],
   "completed_ids": [
