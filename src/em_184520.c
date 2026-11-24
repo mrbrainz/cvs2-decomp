@@ -1187,7 +1187,48 @@ void em_read2(void *arg0) {
     em_read2_tbl__601[(temp_s0 & 0xFFFF)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read20);
+static void em_atck_read(PLW *arg0, u32 arg1);
+void read20(PLW *wk);
+void read20(PLW *wk) {
+    struct { s8 p[0x49c]; u16 v; } *fa_49C;
+    struct { s8 p[0x49e]; u16 v; } *fa_49E;
+    s32 temp_a0;
+
+    fa_49C = (void *)wk;
+    fa_49E = (void *)wk;
+    wk->unk_492 = 2;
+    wk->unk_493 = 0;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 3;
+    if (Rnd() & 3) {
+        wk->step = 7;
+    } else {
+        wk->step = 0xA;
+    }
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    fa_49C->v = a0_read(2);
+    a0_work_calc(2);
+    fa_49E->v = a0_read(2);
+    a0_work_calc(2);
+    em_atck_read(wk, (u16) wk->unk_49A);
+    wk->unk_49C[5] = (s32) fa_49C->v >> 8;
+    wk->unk_49C[4] = wk->unk_49C[0] & 0x7F;
+    temp_a0 = fa_49C->v & 0x7F;
+    switch (temp_a0) {
+    case 0:
+    case 1:
+    case 3:
+        break;
+    case 2:
+        wk->unk_4AA = fa_49E->v;
+        break;
+    default:
+        error_to_taiki(wk, 5);
+        break;
+    }
+}
 
 void read22(PLW *wk);
 void read22(PLW *wk) {
@@ -1247,7 +1288,6 @@ void em_read3(void *arg0) {
     em_read3_tbl__636[(temp_s0 & 0xFFFF)]();
 }
 
-static void em_atck_read(PLW *arg0, u32 arg1);
 void read30();
 void read30(void *arg0) {
     struct { s8 p[0x153]; s8 v; } *fa_arg0_153;
