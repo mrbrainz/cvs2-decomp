@@ -986,7 +986,7 @@ block_5:
     chg_ck_levr(arg0, arg1, (s32) arg2);
 }
 
-s32 chg_ck_shot(s32, s32, s32, s32);
+s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
     s8 *p = (s8 *)arg1;
     s32 temp_v1;
@@ -1024,7 +1024,36 @@ void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
     chg_ck_shot((s32) arg0, (s32) arg1, arg2, (s32) temp_a3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_shot);
+extern void (*cmd_st_check_tbl__960[])();
+extern void (*button1_check_tbl__1193[2])();
+extern void (*schg_check_tbl__1227[])();
+s32 chg_ck_shot(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u16 c;
+    s32 lev;
+    u16 var_v0;
+    s8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;
+    M2C_FIELD(arg1, s8 *, 3) = temp_v0;
+    if ((s8) temp_v0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    c = *(u16 *)(arg2 + (M2C_FIELD(arg1, s8 *, 1) * 2));
+    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
+        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x50A) & 0x770);
+    } else {
+        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x504) & 0x770);
+    }
+    lev = var_v0;
+    if (c & (u16)lev) {
+        if (lev & 0x770) {
+            return check_ok((void *)arg1, lev);
+        }
+        return 0;
+    }
+    return check_until(arg1);
+}
 
 static s32 round_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
@@ -1193,7 +1222,6 @@ void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
     check_ok(arg1, temp_v1);
 }
 
-extern void (*cmd_st_check_tbl__960[])();
 s32 command_st_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
@@ -1502,7 +1530,6 @@ void button0_ck_move(void *arg0, void *arg1, s32 arg2) {
     btn_ck_ok_ck(arg1, temp_a2);
 }
 
-extern void (*button1_check_tbl__1193[2])();
 static s32 button1_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
@@ -1555,7 +1582,6 @@ void button1_ck_move(void *arg0, void *arg1, s32 arg2) {
     check_until(arg1);
 }
 
-extern void (*schg_check_tbl__1227[])();
 static s32 shotchg_check(void *arg0, void *arg1, void *arg2) {
     u8 *p = (u8 *)arg1;
     u8 temp_a3;

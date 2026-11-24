@@ -146,7 +146,59 @@ static void pit02_mv03(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv04);
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv05);
+typedef struct { f32 x, y, z; } MV05_POS;
+extern MV05_POS mv05_pos_tbl__397[3];
+static void pit02_mv05(PLW *wk);
+static void pit02_mv05(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        if (efct_req_flag != 0) {
+            wk->unk_020 = efct_req_type;
+            wk->unk_004++;
+            wk->unk_002 = 1;
+            if (wk->unk_020 == 2) {
+                wk->unk_088 = 0x95;
+                wk->unk_02C = model_work + 0x40;
+            } else {
+                wk->unk_088 = 0xEA;
+                wk->unk_02C = model_work + 0x40;
+            }
+            if (wk->unk_020 == 0) {
+                wk->unk_048 = 1.4f;
+            } else {
+                wk->unk_048 = 1.0f;
+            }
+            wk->unk_050 = 1.0f;
+            wk->unk_04C = 1.0f;
+            *(MV05_POS *)&wk->unk_030 = mv05_pos_tbl__397[wk->unk_020];
+            if (Sys->unk_031[0] != 0) {
+                wk->unk_034 = 64.428001f;
+            }
+            wk->timer = 8;
+            wk->unk_054 = 0.05f;
+            wk->scale_x = 0.8f;
+            wk->scale_y = 0.8f;
+            wk->scale_z = 0.8f;
+            wk->disp_flags |= 0x411;
+        }
+        break;
+    case 1:
+        if (efct_req_type != wk->unk_020) {
+            wk->unk_004 = 0;
+            wk->unk_002 = 0;
+        }
+        wk->timer--;
+        if (wk->timer == 4) {
+            wk->unk_054 = -wk->unk_054;
+        }
+        wk->unk_048 += wk->unk_054;
+        if (wk->timer < 0) {
+            wk->unk_004 = 0;
+            wk->unk_002 = 0;
+        }
+        break;
+    }
+}
 
 static void pit02_mv06(void *arg0);
 static void pit02_mv06(void *arg0) {

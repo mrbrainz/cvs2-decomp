@@ -273,7 +273,31 @@ s16 stg_mdlmove_calc(s16 *a0, s32 a1, s32 a2, s32 a3) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/stg", stg_mtnmove_calc_l);
+typedef struct {
+    s16 v;
+    s16 key;
+} MtnKey;
+f32 stg_mtnmove_calc_l(MtnKey *tbl, s32 x, s32 n);
+f32 stg_mtnmove_calc_l(MtnKey *tbl, s32 x, s32 n) {
+    s32 i;
+    MtnKey *a;
+    f32 t;
+
+    for (i = 0; i < n; i++) {
+        if (tbl[i].key > x) {
+            break;
+        }
+    }
+    if (i == n) {
+        return tbl[i - 1].v;
+    }
+    if (i == 0) {
+        return tbl[i].v;
+    }
+    a = &tbl[i - 1];
+    t = (f32)(x - a->key) / (f32)(tbl[i].key - a->key);
+    return (f32)a->v + t * ((f32)tbl[i].v - (f32)a->v);
+}
 
 extern u8 *stage_set_tbl[];
 s8 stg_get_initpos(s32 arg0);

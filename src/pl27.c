@@ -1111,7 +1111,74 @@ void pl27_sp65(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp66);
+void pl27_sp66(PLW *wk);
+void pl27_sp66(PLW *wk) {
+    PLW *temp_s1;
+    s32 temp_a0;
+
+    temp_s1 = wk->opp;
+    if (wk->unk_15E != 0) {
+        catch_out(wk, 0x4C);
+    }
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->timer2 = 0;
+        pls27_set(wk, 4, 0);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (wk->unk_142 != 2) {
+            temp_a0 = Rnd() & 3;
+            switch (temp_a0) {
+            case 0:
+                wk->step = 7;
+                wk->vel_x = 0xB0000;
+                wk->acc_x = -0x10000;
+                ef_smoke_dash_set(wk, (u8) wk->dir);
+                pl_char_set(wk, 2, wk->unk_142 + 0x1B);
+                return;
+            case 1:
+                wk->step = 8;
+                wk->vel_y = 0x80000;
+                wk->acc_y = -0x6000;
+                wk->vel_x = 0x40000;
+                wk->acc_x = 0;
+                if (wk->dir == 0) {
+                    wk->vel_x = -wk->vel_x;
+                }
+                wk->unk_157 = 1;
+                pl_char_set(wk, 2, wk->unk_142 + 0x1D);
+                return;
+            case 2:
+                wk->step = 9;
+                pl_char_set(wk, 2, wk->unk_142 + 0x1F);
+                return;
+            case 3:
+                wk->step = 0xA;
+                wk->vel_x = 0x80000;
+                wk->acc_x = 0;
+                pl_char_set(wk, 2, wk->unk_142 + 0x21);
+                return;
+            }
+        } else if (temp_s1->unk_144 < 0) {
+            wk->step = 9;
+            pl_char_set(wk, 2, 0x26);
+            return;
+        } else {
+            if (dm_catch_check(wk, 0x4E) == 1) {
+                wk->step = 0xB;
+                wk->timer = 4;
+                ok_catch(wk);
+                pl_char_set(wk, 2, 0x23);
+                catch_hosei0(wk);
+                return;
+            }
+            wk->step = 9;
+            pl_char_set(wk, 2, 0x26);
+            return;
+        }
+    }
+}
 
 void pl27_sp67();
 void pl27_sp67(PLW *wk) {

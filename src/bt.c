@@ -46,7 +46,50 @@ extern V4f op_argb_tbl[];
 s32 op_dead_check(u8 *w);
 void Push_work();
 
-INCLUDE_ASM("asm/nonmatchings/bt", bt_model_000);
+typedef struct { f32 x, y, z; } BtScl;
+extern BtScl bt_model_000_scl[];
+extern f32 bt_model_000_y[];
+void bt_model_000(u8 *w);
+void bt_model_000(u8 *w) {
+    s16 t;
+    s8 st;
+
+    if ((s8)w[0x20] != 0) {
+        t = M2C_FIELD(Sys, s16 *, 0xA);
+    } else {
+        t = M2C_FIELD(Sys, s16 *, 8);
+    }
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        w[2] = 1;
+        *(V4f *)(w + 0x60) = op_argb_tbl[1];
+        *(s32 *)(w + 0x28) |= 0x10;
+        *(f32 *)(w + 0x4C) = *(f32 *)(w + 0x50) = 1.0f;
+        *(s32 *)(w + 0x38) = 0;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check(w) == 0) {
+            w[2] = 1;
+            *(BtScl *)(w + 0x48) = bt_model_000_scl[t];
+            if (t >= 10) {
+                if ((s8)w[0x20] != 0) {
+                    *(f32 *)(w + 0x30) = -51.0f;
+                } else {
+                    *(f32 *)(w + 0x30) = 51.0f;
+                }
+            } else {
+                *(f32 *)(w + 0x30) = 0.0f;
+            }
+            *(f32 *)(w + 0x34) = bt_model_000_y[t];
+        }
+        break;
+    case 0x63:
+        Push_work(w);
+        break;
+    }
+}
 
 void bt_model_001(u8 *w);
 void bt_model_001(u8 *w) {
@@ -83,10 +126,88 @@ void bt_model_001(u8 *w) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bt", bt_model_002);
+void bt_model_002(u8 *w);
+void bt_model_002(u8 *w) {
+    s16 t;
+    s8 st;
+
+    if ((s8)w[0x20] != 0) {
+        t = M2C_FIELD(Sys, s16 *, 0xA);
+    } else {
+        t = M2C_FIELD(Sys, s16 *, 8);
+    }
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        w[2] = 1;
+        *(s32 *)(w + 0x38) = 0;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check(w) == 0) {
+            if (t >= 10) {
+                *(V4f *)(w + 0x60) = op_argb_tbl[5];
+            } else {
+                *(V4f *)(w + 0x60) = op_argb_tbl[0];
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(w);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/bt", bt_model_003);
 
-INCLUDE_ASM("asm/nonmatchings/bt", bt_model_004);
+extern f32 bt_003_y[];
+void bt_model_004(u8 *w);
+void bt_model_004(u8 *w) {
+    s16 t;
+    s8 st;
+
+    if ((s8)w[0x20] != 0) {
+        t = M2C_FIELD(Sys, s16 *, 0xA);
+    } else {
+        t = M2C_FIELD(Sys, s16 *, 8);
+    }
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        *(f32 *)(w + 0x30) = (s8)w[0x20] * 0x334;
+        *(f32 *)(w + 0x34) = bt_003_y[w[0x21]];
+        *(s16 *)(w + 0x1C) = 0;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check(w) == 0) {
+            w[2] = 0;
+            if (t >= 10) {
+                *(V4f *)(w + 0x60) = op_argb_tbl[5];
+            } else if (w[0x21] == (u8)t) {
+                w[2] = 1;
+                if ((s8)w[0x22] != 0) {
+                    if (M2C_FIELD(Sys, s16 *, 0x16) & (s16)(2 << ((s8)w[0x20] * 4))) {
+                        *(s16 *)(w + 0x1C) = 6;
+                    }
+                } else if (M2C_FIELD(Sys, s16 *, 0x16) & (s16)(1 << ((s8)w[0x20] * 4))) {
+                    *(s16 *)(w + 0x1C) = 6;
+                }
+                if (*(s16 *)(w + 0x1C) != 0) {
+                    *(s16 *)(w + 0x1C) -= 1;
+                    *(V4f *)(w + 0x60) = op_argb_tbl[6];
+                } else {
+                    *(V4f *)(w + 0x60) = op_argb_tbl[10];
+                }
+            } else {
+                *(V4f *)(w + 0x60) = op_argb_tbl[5];
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(w);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/bt", button_set00);

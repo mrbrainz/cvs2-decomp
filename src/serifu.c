@@ -11,7 +11,7 @@ s32 SerifuInit(void) {
     return nfInit(1);
 }
 
-M2C_UNK serifu_move_sub(M2C_UNK);
+static void serifu_move_sub(s8 pl);
 extern s8 CS_Pause_Work[];
 void SerifuMove();
 void SerifuMove(void) {
@@ -26,7 +26,40 @@ void SerifuMove(void) {
 
 INCLUDE_ASM("asm/nonmatchings/serifu", SerifuDraw);
 
-INCLUDE_ASM("asm/nonmatchings/serifu", serifu_move_sub);
+static void serifu_move_sub(s8 pl) {
+    PLW *wk = &player_work[pl];
+    s32 sw;
+    s8 n = 0;
+
+    sw = (u16)((s16)wk->unk_4EC[2] & 0x770);
+    if (sw != 0 && (wk->unk_4EC[0] & 0x8000)) {
+        u16 t = sw;
+        if (t & 0x100) {
+            n = 1;
+        }
+        if (t & 0x200) {
+            n = 2;
+        }
+        if (t & 0x400) {
+            n = 5;
+        }
+        if (t & 0x10) {
+            n = 3;
+        }
+        if (t & 0x20) {
+            n = 4;
+        }
+        if (t & 0x40) {
+            n = 6;
+        }
+        wk->unk_542 = n;
+        wk->unk_540 = 0xB4;
+    } else if (wk->unk_540 != 0) {
+        wk->unk_540--;
+    } else {
+        wk->unk_542 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/serifu", serifu_window);
 
