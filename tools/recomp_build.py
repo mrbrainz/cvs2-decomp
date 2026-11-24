@@ -28,10 +28,11 @@ HLE_FORWARDERS = {
 import json
 import sys
 _SWITCH_LABELS = None
+_LABELS_JSON = pathlib.Path(__file__).resolve().parents[1]/"port/build/recomp/switch_resume_labels.json"
 def get_switch_labels():
     global _SWITCH_LABELS
     if _SWITCH_LABELS is None:
-        p = pathlib.Path(__file__).resolve().parents[1]/"port/build/recomp/switch_resume_labels.json"
+        p = _LABELS_JSON
         if p.exists():
             _SWITCH_LABELS = {int(k, 16): [int(x, 16) for x in v] for k, v in json.loads(p.read_text()).items()}
         else:
@@ -53,13 +54,24 @@ def main():
     ap.add_argument('--coverage', action='store_true',
                     help='P65: record the first flip each generated body runs (CVS2_BOOT_COVERAGE=<file>); '
                          'builds into port/build/recomp-cov-O<N>')
+    ap.add_argument('--out', type=pathlib.Path,
+                    help='P98: build directory (default port/build/recomp, recomp-O<N> or recomp-cov-O<N>)')
+    ap.add_argument('--labels', type=pathlib.Path,
+                    help='P98: switch resume labels JSON (default port/build/recomp/switch_resume_labels.json)')
+    ap.add_argument('--elf', type=pathlib.Path,
+                    help='P98: guest ELF for the VU1 microprogram table (default build/SLUS_202.46.elf)')
     args = ap.parse_args()
     root = pathlib.Path(__file__).resolve().parents[1]
+    global _LABELS_JSON
+    if args.labels:
+        _LABELS_JSON = args.labels.resolve()
     upstream = root/'tools/compilers/ps2recomp'
     build = upstream/'out'
     output = root/('port/build/recomp' if args.opt == '0' else 'port/build/recomp-O' + args.opt)
     if args.coverage:
         output = root/('port/build/recomp-cov-O' + args.opt)
+    if args.out:
+        output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
     commands = subprocess.check_output(['ninja', '-C', str(build), '-t', 'commands', 'ps2EntryRunner'], text=True).splitlines()
     link = shlex.split(next(c for c in commands if '-o ps2xRuntime/ps2EntryRunner ' in c))
@@ -86,16 +98,19 @@ def main():
     vu1_dir = root/'port/build/vu1-native'
     vu1_inc = vu1_dir/'vu1_programs.inc'
     vu1_tool = root/'tools/recomp_vu1_native.py'
-    if (root/'build/SLUS_202.46.elf').exists() and (not vu1_inc.exists() or vu1_inc.stat().st_mtime < vu1_tool.stat().st_mtime):
-        subprocess.run([sys.executable, str(vu1_tool), str(root/'build/SLUS_202.46.elf'), '--out', str(vu1_inc)], check=True)
+    vu1_elf = args.elf.resolve() if args.elf else root/'build/SLUS_202.46.elf'
+    if vu1_elf.exists() and (not vu1_inc.exists() or vu1_inc.stat().st_mtime < vu1_tool.stat().st_mtime):
+        subprocess.run([sys.executable, str(vu1_tool), str(vu1_elf), '--out', str(vu1_inc)], check=True)
     entries = []
     forwarders = []
     if args.generated:
         generated = args.generated.resolve()
-        labels_json = root/'port/build/recomp/switch_resume_labels.json'
+        labels_json = _LABELS_JSON
         if not labels_json.exists():  # P62: rebuilt from the ELF + generated ranges (tools/recomp_switch_labels.py)
+            labels_json.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run([sys.executable, str(root/'tools/recomp_switch_labels.py'), '--generated', str(generated),
-                            '--out', str(labels_json)], check=True)
+                            '--out', str(labels_json), *(['--elf', str(args.elf.resolve())] if args.elf else [])],
+                           check=True)
             global _SWITCH_LABELS
             _SWITCH_LABELS = None
         patch_resume_labels(generated, labels_json)  # P35, idempotent
