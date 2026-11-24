@@ -409,7 +409,40 @@ void Pull_hitck_next(void *arg0, void *arg1, s32 arg2) {
     a[3] = b;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pull", Push_hitck);
+void Push_hitck(void *p);
+void Push_hitck(void *p) {
+    WN *arg0 = (WN *)p;
+    WN *n;
+    WN *m;
+    n = arg0->prev;
+    if (n == 0) {
+        m = arg0->next;
+        ((WN **)&Hitck_chain_top)[arg0->idx & 0x7F] = m;
+        if (m == 0) {
+            ((WN **)&Hitck_chain_end)[arg0->idx & 0x7F] = 0;
+        } else {
+            m->prev = 0;
+        }
+    } else {
+        m = arg0->next;
+        if (m == 0) {
+            ((WN **)&Hitck_chain_end)[arg0->idx & 0x7F] = n;
+            n->next = 0;
+        } else {
+            n->next = m;
+            arg0->next->prev = arg0->prev;
+        }
+    }
+    (&Hitck_chain_ctr)[arg0->idx & 0x7F] -= 1;
+    if (Hitck_free_end != 0) {
+        ((WN *)Hitck_free_end)->prev = arg0;
+    } else {
+        Hitck_free_top = (void *)arg0;
+    }
+    arg0->prev = 0;
+    Hitck_free_end = arg0;
+    Hitck_free_ctr += 1;
+}
 
 extern s8 Trans_stk_ctr;
 extern void *Trans_stk_ptr[][0x80];
