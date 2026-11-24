@@ -153,6 +153,11 @@ s32 ps2McGetInfo(s32, M2C_UNK);
 s32 ps2McSync(M2C_UNK);
 extern u8 Ps2_slot_work[];
 extern s32 target_drive;
+static void file_name_set(s32 arg0);
+s32 ps2McGetDir(s32, s32, char *, s32, u8 *);
+extern char target_name[];
+extern u8 table[];
+extern u8 mc_block_size[];
 s32 Vms_check_unit(void);
 s32 Vms_check_unit(void) {
     s32 *temp_s0;
