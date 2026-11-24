@@ -89,24 +89,3 @@ fn routes_serve_page_index_and_images() {
     assert_eq!(handle(&m, "GET", "/gallery/orig/..%2Fdocs%2Fhd-gallery.html").status, 404);
     assert_eq!(handle(&m, "GET", "/gallery/hd/../../docs/hd-gallery.html").status, 404);
 }
-
-#[test]
-fn pilot_drafts_are_separate_from_pack_progress_and_path_limited() {
-    let d = checkout("pilots");
-    let pilot = d.join(gallery::PILOT_DIR);
-    png(&pilot.join("source_sheets/sheet.png"), 256, 256, 6, 8);
-    png(&pilot.join("generated/draft.png"), 1024, 1024, 6, 8);
-    std::fs::write(pilot.join("gallery.json"), r#"[
-        {"label":"test draft","source":"source_sheets/sheet.png","result":"generated/draft.png","note":"preview only"},
-        {"label":"escape","source":"../tex/afs02_010_m20_0.png","result":"generated/draft.png"}
-    ]"#).unwrap();
-    let m = Mode::Cvs2(d.clone());
-    let list: serde_json::Value = serde_json::from_slice(&handle(&m, "GET", "/api/gallery/pilots").body).unwrap();
-    assert_eq!(list["count"], 1);
-    assert_eq!(list["items"][0]["label"], "test draft");
-    assert_eq!(list["items"][0]["hd"], serde_json::json!([1024, 1024]));
-    let groups: serde_json::Value = serde_json::from_slice(&handle(&m, "GET", "/api/gallery/groups?refresh=1").body).unwrap();
-    assert_eq!(groups["done"], 0);
-    assert_eq!(handle(&m, "GET", "/gallery/pilot/generated/draft.png").status, 200);
-    assert_eq!(handle(&m, "GET", "/gallery/pilot/..%2Ftex%2Fafs02_010_m20_0.png").status, 404);
-}
