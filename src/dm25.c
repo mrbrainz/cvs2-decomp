@@ -62,7 +62,7 @@ void dm25_init(PLW *wk) {
     M2C_FIELD(Sys, s16 *, 0x14) = (s16) dm25_time_tbl[M2C_FIELD(Sys, s16 *, 0xE)].timer;
 }
 
-M2C_UNK dm25_work_set();
+static void dm25_work_set(void);
 
 void dm25_wait();
 void dm25_wait(void) {
@@ -161,7 +161,35 @@ static void dm25_mes_move(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_set);
+static void dm25_work_ini(PLW *wk);
+extern u8 dm25_set_tbl[];
+static void dm25_work_set(void) {
+    PLW *wk;
+    s32 i;
+    s8 *p;
+
+    i = 0;
+    p = (s8 *)dm25_set_tbl;
+    while (1) {
+        if (p[0] < 0) {
+            break;
+        }
+        if (p[3] != 0) {
+            if ((wk = (PLW *)Pull_work(0, 6, 0)) == 0) {
+                return;
+            }
+        } else {
+            if ((wk = (PLW *)Pull_work(0, 5, 0)) == 0) {
+                return;
+            }
+        }
+        wk->move = dm25_work_move;
+        wk->unk_023 = i;
+        dm25_work_ini(wk);
+        p += 4;
+        i++;
+    }
+}
 
 struct batch_vec3 { f32 x, y, z; };
 struct batch_vec4 { f32 x, y, z, w; };
@@ -170,7 +198,6 @@ extern u8 dm25_fad_tbl[];
 extern u8 dm25_pos_tbl[];
 extern u8 dm25_set_tbl[];
 extern u8 dm25_tbl[];
-static void dm25_work_ini(PLW *wk);
 static void dm25_work_ini(PLW *wk) {
     void *temp_a2;
     void *temp_a3;

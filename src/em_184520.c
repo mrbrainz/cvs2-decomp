@@ -3190,7 +3190,27 @@ void em_move06(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move07);
+void em_move07(PLW *wk);
+void em_move07(PLW *wk) {
+    PLW *o;
+    PLW *sh;
+    s16 d;
+
+    o = wk->opp;
+    sh = o->shell;
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        return;
+    }
+    if ((o->unk_1D6 == 0) || (sh == 0) || (sh->unk_004 == 0)) {
+        em_move_exit(wk);
+        return;
+    }
+    d = atck_dist_calc(wk, sh);
+    if (d <= (u16)wk->unk_49A) {
+        em_move_exit(wk);
+    }
+}
 
 void em_move08();
 void em_move08(PLW *wk) {

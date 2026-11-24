@@ -9,7 +9,7 @@ void net_vs_room_obj_init(void) {
 }
 
 void tk_eff_dummy();
-extern s32 net_vs_room_obj01_mv[];
+static void net_vs_room_obj01_mv(u8 *w);
 static void net_vs_room_obj02_mv(u8 *w);
 extern s32 net_vs_room_obj03_mv[];
 static void net_vs_room_obj04_mv(u8 *w);
@@ -32,7 +32,35 @@ void net_vs_room_obj(void) {
     net_time_disp();
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj01_mv);
+extern s8 Cursor_ptr;
+extern u8 COM_R_No_2;
+extern u8 RoomInfo[];
+extern f32 floor_cursor_tbl[];
+static void net_vs_room_obj01_mv(u8 *w) {
+    s8 st;
+
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        *(s32 *) (w + 0x28) |= 0x10;
+        *(s32 *) (w + 0x48) = 0x3F4CCCCD;
+        *(s32 *) (w + 0x4C) = 0x3F800000;
+        *(s32 *) (w + 0x50) = 0x3F800000;
+        *(f32 *) (w + 0x30) = floor_cursor_tbl[0];
+        *(f32 *) (w + 0x34) = floor_cursor_tbl[1];
+        netInit_Cursor(w);
+        /* fallthrough */
+    case 1:
+        if ((RoomInfo[4 + Cursor_ptr * 0x48] == 3) && (COM_R_No_2 == 3)) {
+            w[2] = 1;
+        } else {
+            w[2] = 0;
+        }
+        tk_bright_sub(w);
+        break;
+    }
+}
 
 extern u8 COM_R_No_2;
 extern s8 Cursor_ptr;

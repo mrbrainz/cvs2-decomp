@@ -225,7 +225,23 @@ void load_player_face(s32 arg0)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player_face);
+void load_req_player_face(s32 arg0);
+void load_req_player_face(s32 arg0) {
+    s32 i;
+    s32 count;
+    struct face_req {
+        s32 a;
+        u8 *b;
+    } *p;
+    struct face_req buf[6];
+
+    p = buf;
+    count = sort_player_face(arg0, p);
+    for (i = 0; i < count; i++) {
+        LoadBinReq(p->a + 0x11, p->b);
+        p++;
+    }
+}
 
 s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2);
 void load_req_player_face_once(void *arg0, s32 arg1);
