@@ -166,6 +166,24 @@
     "done_when": "Each of the 48 is matched (byte-identical ninja, integrated) or parked with its blocker recorded; the remaining boot-path asm list is in the note.",
     "note": "2026-11-23 (P65 closeout rerun): 43 game asm bodies now on the boot path (5 matched since the first count); regenerate the list with tools/recomp_boot_coverage.py. 2026-11-23 runs 3-8 (d25-3..8): 29 integrated (932 -> 903): flCreateTextureFromTIM2_2, rank_demo01, plmemRegisterAlign, dm08_id04, Vms_check_unit, vms_file_exist_ck, GTrPrint, CS_ConfDefault, cpsprsyc, draw_work_model, Sjis2Jis, dm08_id03_move (K&R, by hand), auto_load_disp, nfCheck, flpad_ram_clear, mlPADConfigSet, mlPADGetALL, Vms_check_block, LoadTask, rank_set_sub, draw_work_model_exec, AR_set_model, nfSearch, nfInit, light_set, draw_work_sprite_sub, AR_load_texture_once_memory, load_req, Set_rank_name. 14 boot-path asm left; TU-context diff and best draft per target in try/scratch/swarm_d25_8/raw_results.txt (earlier runs: swarm_d25_3..7): net_rule_set 2 (one or operand order), load_sub 6, ExpandFont 8, LoadBin 8 (one alignment nop), fog_enable_set 10 with the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\" (a 2-line form writing sp1C out of bounds was rejected), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, flPADACRConf 80, nfDisp_Sprite 86, plmemCompact 112, FontPut 142. Opus closers matched 20 of the 29. 2026-11-24 run 9 (d25-9, 5 Opus closers): load_sub integrated (903 -> 902, 76fa6125). 13 boot-path asm left, best draft per target in try/scratch/swarm_d25_9/raw_results.txt: net_rule_set 2 (or operand order, canonicalised by MWCC), ExpandFont 6, LoadBin 8 (alignment nop), fog_enable_set 10 (needs the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\"), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, nfDisp_Sprite 64, flPADACRConf 80, FontPut 90, plmemCompact 112 (prep \"void plmemCompact(void *);=>s32 plmemCompact(void *);\").",
     "origin": "2026-11-23 P65 boot coverage"
+   },
+   {
+    "id": "D26",
+    "order": 187,
+    "phase": "T1",
+    "size": "L",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md (Orchestrator steps, D25 run notes)",
+     "try/scratch/swarm_d25_9/lessons.txt"
+    ],
+    "title": "Opus closer sweep over the 150 hidden diff 1-20 near misses",
+    "description": "2026-11-24: matching.py bands shows only 16 targets at diff <= 20, but matching.db holds 150 game targets at stored diff 1-20: 84 available but parked by R182 supervisor visits, 62 submitted by earlier Sonnet swarms, 4 blocked. Opus closers matched 20 of the last 29 D25 near misses. Run the swarm procedure on them nearest diff first, TU-grouped, 5-6 targets per Opus worker, scoring earlier drafts with match_swarm.py prior; the D19/D23 register-shift ones (a2/a3 where ours a0/a1) included. Pool list: sqlite3 try/matching/matching.db \"select target,status,best_diff from targets where status in ('submitted','blocked','available') and best_diff between 1 and 20 order by best_diff\".",
+    "done_when": "Every pool target has had one Opus closer pass (integrated or its RESULT line and best draft recorded in the note); Runs rows in docs/matching-swarm.md.",
+    "note": "",
+    "origin": "2026-11-24 matching.db near-miss survey (D25 run 9 session)"
    }
   ],
   "completed_ids": [
