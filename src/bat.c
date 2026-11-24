@@ -7,7 +7,7 @@ void pl0e_bat_die();
 s32 Push_work();
 void pl0e_bat_erase();
 
-extern u8 pl0e_bat_main[];
+void pl0e_bat_main(PLW *wk);
 void pl0e_bat_set(void *arg0, s8 arg1);
 void pl0e_bat_set(void *arg0, s8 arg1) {
     u8 *temp_a0;
@@ -54,7 +54,37 @@ static void rate_add_sub(PLW *wk, void *arg1) {
     wk->pos_fx_y += fptosi(wk->unk_04C * (f32)(wk->acc_y + wk->vel_y));
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_main);
+typedef struct { f32 x, y, z; } BatV3f;
+typedef struct { f32 x, y, z, w; } BatV4f;
+extern void (*bat_kind_tbl[])(PLW *);
+void pl0e_bat_main(PLW *wk) {
+    s8 id;
+    u8 *p;
+    PLW *owner;
+    PLW *opp;
+
+    owner = wk->owner;
+    id = wk->unk_001;
+    opp = owner->opp;
+    p = (u8 *)wk + 0xC0;
+    if (id != owner->unk_001) {
+        Push_work();
+        return;
+    }
+    if (p[1] != owner->frame->unk_0B[1]) {
+        p[1] = owner->frame->unk_0B[1];
+        if (p[1] > 13) {
+            p[1] = 0;
+        }
+        wk->unk_004 = 0;
+    }
+    wk->disp_flags = owner->disp_flags;
+    *(BatV4f *)&wk->alpha = *(BatV4f *)&owner->alpha;
+    *(BatV3f *)&wk->unk_048 = *(BatV3f *)&owner->unk_048;
+    if (*((u8 *)opp + 0x1A4) == 0 && Sys->unk_13F[3] == 0) {
+        bat_kind_tbl[p[1]](wk);
+    }
+}
 
 static void bat_prio_set();
 static void bat_prio_set(PLW *wk) {
