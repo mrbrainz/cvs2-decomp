@@ -137,6 +137,24 @@
     "description": "D26 run 6 (2026-11-24): em_184520/eye_mekuri_ck draft (extern s32 eye_routine_ck(); u8 eye_mekuri_ck(PLW *)) scored MATCH in tucmp and staged, but the TU has static s32 eye_routine_ck(void *) and s32 eye_mekuri_ck(void *), and the integration ninja failed. With the TU's signatures it matched and integrated (af718b12). The gate should reject a draft prototype or definition signature that differs from the TU's before integration.",
     "done_when": "draft_gate or stage rejects that draft with a named conflict; regression test added.",
     "origin": "2026-11-24 D26 run 6"
+   },
+   {
+    "id": "TD-107",
+    "order": 107,
+    "phase": "B2",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Match: Matching tools",
+    "read": [
+     "tools/strip_c_data.py",
+     "asm/data/body.rodata.s (anon_1534 cut)"
+    ],
+    "title": "strip_c_data on already-stripped asm/data leaves .space padding relative to the previous cut",
+    "description": "2026-11-24 (body/edit_player_set, 36a1a235): adding anon_1534 to config/c_data.txt and running strip_c_data.py on asm/data that already had anon_1255 cut kept `.space (-((. - .Lafter_anon_1255) + 3981504)) & 15` inside the new .rodata.after_anon_1534 section, so the cross-section expression padded 4 bytes and the ELF grew by 0x10. Hand-fixed to `.Lafter_anon_1534 + 0x3CC104`. A fresh splat split is correct (the .align lines are converted in one pass); only incremental runs, which configure.py does not repeat, break. strip_c_data should rewrite earlier .space padding lines that fall after a new cut, or the workflow should re-split.",
+    "done_when": "An incremental strip of a second table in one asm/data file gives the same file as a one-pass strip; regression test added.",
+    "category": "Correctness",
+    "origin": "2026-11-24 D29 leftovers"
    }
   ],
   "completed_ids": [

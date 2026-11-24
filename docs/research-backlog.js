@@ -203,6 +203,25 @@
     "done_when": "Every workable pool target has had one Opus closer pass (integrated, or its RESULT line and best draft recorded in try/scratch/swarm_<id>/raw_results.txt); blocked targets checked once; Runs rows and lessons in docs/matching-swarm.md; game INCLUDE_ASM before/after in the note.",
     "note": "",
     "origin": "2026-11-24 D26 closeout (Opus 5.5 session)"
+   },
+   {
+    "id": "D30",
+    "order": 190,
+    "phase": "T1",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/scratch/d29_leftovers/both.sh",
+     "try/scratch/d29_leftovers/nbr.py",
+     "try/scratch/swarm_d29_5/raw_results.txt (LEFTOVER lines)"
+    ],
+    "title": "MWCC flips the next C function's nfDisp float-constant load order when a target is spliced (4 parked MATCHes)",
+    "description": "2026-11-24 D29 leftover pass: four drafts score MATCH (or diff 4 on the same pattern) but the next C function in the TU changes: the lui/mtc1 loads of nfDisp's three f32 arguments (f12/f13/f14) are scheduled in a different order. cs_151DB0/cs_menu_007 -> dc00_mes_disp (208.0f/9.7f call), tk_32E530/tk_dialog_mv04_0032E5A0 -> tk_disp_user03, ce/omake_window -> omake_sub_mess00 (152.0f/3.0f), and tk_329BE0/tk_eff_mv_00329FF0's own first nfDisp call. In tk_32E530 an empty C body flips it, 2 or 3 empty functions do not, and which function names come first changes the result, while 120 local declaration orders and local renames do not; MWCC_SEED=0 behaves the same. Looks like a heap-address-dependent scheduler tie-break. Fast reproduction: try/scratch/d29_leftovers/both.sh TU FN DRAFT NEIGHBOUR [SED] (tucmp of the target plus the neighbour cut back to INCLUDE_ASM, about 2 s). Find the tie-break in mwccps2.exe (as D27 did for helper_use_regs) or a source form that fixes it, then land the four.",
+    "done_when": "The ordering rule is documented in NOTES.md with addresses, and each of the four targets is integrated or has a stated reason.",
+    "note": "",
+    "origin": "2026-11-24 D29 leftovers (Opus 5.5 session)"
    }
   ],
   "completed_ids": [
