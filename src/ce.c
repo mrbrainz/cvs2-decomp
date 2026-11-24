@@ -4,6 +4,7 @@ static void cs_c_edit_plt_makage();
 extern void (*ce_work_mov08_01_jmp__808[])();
 void ce_work_mov08_01();
 #include "m2c.h"
+static void set_col_flag(void);
 extern struct { f32 x, y, z; } dc09_pos_xx[];
 static void cs_c_edit_save_name(void);
 static void ck_col_flag(void);
@@ -29,7 +30,7 @@ void ColorEditModeMain(void) {
 
 void draw_dm23();
 extern u8 draw_dm00[];
-M2C_UNK cs_c_edit_draw_name(s8);
+static M2C_UNK cs_c_edit_draw_name(s8 arg0);
 extern void (*cs_c_edit_main_jmp__46[])();
 static M2C_UNK color_edit_mode_main(s8 *arg0) {
     cs_c_edit_main_jmp__46[Sys->unk_000[4]]();
@@ -424,7 +425,7 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng_01);
 INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
 
 static s32 ce_work_set(void);
-M2C_UNK cs_c_edit_plt_editinit();
+static void cs_c_edit_plt_editinit(void);
 static void cs_c_edit_plt_makage();
 static void ce_reset_work();
 static void ce_reset_work(void) {
@@ -634,7 +635,31 @@ static void cs_c_edit_plt_save(void) {
     cs_c_edit_plt_backup();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_editinit);
+static void cs_c_edit_plt_editinit(void) {
+    s32 temp_s0;
+    s8 var_a0;
+    s8 temp_s1;
+    s8 temp_s3;
+    u8 *temp_v1;
+    u16 *var_a1;
+
+    temp_s1 = player_work[color_edit_work.bytes[0xc]].unk_001;
+    temp_v1 = ColorRam + 0x10;
+    temp_s0 = (s32)((u8 *)RAM_FREE_WORK_START + 0x700000);
+    ColorRam[8] = 1;
+    temp_s3 = player_work[color_edit_work.bytes[0xc]].unk_025;
+    cpsprpltset(temp_s0 + *(s32 *)temp_s0, 0, 2);
+    cpsprpltset((s32)((u8 *)temp_s0 + *(s32 *)temp_s0 + ((s8) temp_s3 << 6)), 0, 1);
+    memcpy((s32 *) temp_v1, (u8 *)EditColor + ((s8) temp_s1 << 5), 0x20);
+    var_a1 = (u16 *)(temp_v1 + 2);
+    var_a0 = 1;
+    while ((u32)var_a0 < 0x10U) {
+        *var_a1 |= 0x8000;
+        var_a0++;
+        var_a1++;
+    }
+    cs_c_edit_plt_backup();
+}
 
 static M2C_UNK cs_c_edit_plt_kage(void) {
     s32 i;
@@ -953,7 +978,37 @@ void ce_work_mov06_00(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_01);
+void ce_work_mov06_01(void *arg0);
+void ce_work_mov06_01(void *arg0) {
+    s8 *p = (s8 *)arg0;
+
+    if (Sys->unk_000[5] != 2) {
+        p[2] = 0;
+        return;
+    }
+    if (p[0x23] == 0) {
+        p[2] = 1;
+        *(Vec3f_ce *)(p + 0x30) = *(Vec3f_ce *)(dc09_pos_00 + color_edit_work.bytes[4] * 0xC);
+        return;
+    }
+    if (color_edit_work.bytes[8] != 0) {
+        *(Vec3f_ce *)(p + 0x30) = *(Vec3f_ce *)(dc09_pos_00 + color_edit_work.bytes[8] * 0xC);
+        ((Vec3f_ce *)(p + 0x30))->z = ((Vec3f_ce *)(p + 0x30))->z - 0.2f;
+        *(s16 *)(p + 0x1C) += 1;
+        p[2] = 1;
+        if ((*(s16 *)(p + 0x1C) / 30) % 2 != 0) {
+            *(s32 *)(p + 0x64) = 0x3F4CCCCD;
+            *(s32 *)(p + 0x68) = 0x3F4CCCCD;
+            return;
+        } else {
+            *(s32 *)(p + 0x64) = 0x3F000000;
+            *(s32 *)(p + 0x68) = 0x3F000000;
+            return;
+        }
+    }
+    *(s16 *)(p + 0x1C) = 0;
+    p[2] = 0;
+}
 
 void ce_work_mov07(void *arg0);
 void ce_work_mov07(void *arg0) {
@@ -1242,9 +1297,44 @@ static void cs_c_edit_def_name(void) {
     memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_draw_name);
+extern s32 GTrPrint(s32, s32, s32, const char *, ...);
+void no2codeOne(s32 arg0, s8 *arg1);
+extern char anon_1018[];
+static M2C_UNK cs_c_edit_draw_name(s8 arg0) {
+    s8 buf[4];
+    s32 col;
+    s16 i;
 
-INCLUDE_ASM("asm/nonmatchings/ce", set_col_flag);
+    if (Sys->unk_000[5] == 1) {
+        col = 0x10;
+    } else {
+        col = 0x13;
+    }
+    for (i = 0; i < 8; i++) {
+        no2codeOne(color_edit_work.bytes[0x10 + i], buf);
+        GTrPrint((s16)(i * 0x10 + 0x114), 0x159, col, anon_1018, buf);
+    }
+}
+
+extern M2C_UNK ColPlayer;
+static void set_col_flag(void) {
+    s8 c;
+    s8 row;
+    s8 bit;
+    s32 off;
+    void *s;
+
+    c = player_work[color_edit_work.bytes[0xc]].unk_001;
+    row = c / 32;
+    bit = c % 32;
+    if (!(((s32 *)&ColPlayer)[row] & (1 << bit))) {
+        color_edit_work.bytes[0xb] = 1;
+    }
+    ((s32 *)&ColPlayer)[row] |= 1 << bit;
+    off = row * 4;
+    s = (void *)(off + (s32)Sys);
+    M2C_FIELD(s, s32 *, 0x16C) = (s32) (M2C_FIELD(s, s32 *, 0x16C) | (1 << bit));
+}
 
 extern M2C_UNK ColPlayer;
 static void ck_col_flag(void) {

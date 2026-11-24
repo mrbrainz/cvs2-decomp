@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static s32 sv_rank_ck(void *arg0, void *arg1);
 
 static s32 ex_option_ck();
 typedef struct { f32 f[8]; } E32;
@@ -168,4 +169,16 @@ void sort_survival(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sort", sv_rank_ck);
+static s32 sv_rank_ck(void *arg0, void *arg1) {
+    s16 a;
+    s16 b;
+
+    a = *(s16 *)((u8 *)arg0 + 0x580);
+    b = *(s16 *)((u8 *)arg1 + 0x18);
+    if (a > b || (a >= b && (*(s32 *)((u8 *)arg0 + 0x578) < *(s32 *)((u8 *)arg1 + 0x10)
+                             || (*(s32 *)((u8 *)arg0 + 0x578) <= *(s32 *)((u8 *)arg1 + 0x10)
+                                 && *(s32 *)((u8 *)arg0 + 0x574) > *(s32 *)((u8 *)arg1 + 0xC))))) {
+        return 1;
+    }
+    return 0;
+}

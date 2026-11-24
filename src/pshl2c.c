@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void pshl2c_se_set(PLW *wk);
 static void pshl2c_char_set2(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 void pshl2c_201();
@@ -634,4 +635,21 @@ static void pshl2c_char_set2(PLW *wk) {
     wk->pos_y = temp_s0->pos_y;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_se_set);
+extern u8 pshl2c_se_tbl__287[8];
+static void pshl2c_se_set(PLW *wk) {
+    PLW *em;
+    s16 n;
+
+    em = wk->owner->opp;
+    n = wk->frame->unk_0F[0];
+    if (n < 9) {
+        if (n != 0) {
+            if (wk->timer2 != n) {
+                wk->timer2 = n;
+                CpSnd_cm_vo_Req(em, pshl2c_se_tbl__287[(s16)(n - 1)]);
+            }
+        } else {
+            wk->timer2 = 0;
+        }
+    }
+}

@@ -132,4 +132,27 @@ static void net_vs_room_obj04_mv(u8 *w) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj05_mv);
+extern s8 RoomPageMax;
+extern u8 room_page_pos_tbl2[];
+static void net_vs_room_obj05_mv(u8 *w) {
+    s8 st;
+
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        *(s32 *) (w + 0x48) = 0x3F800000;
+        *(s32 *) (w + 0x4C) = 0x3F800000;
+        *(f32 *) (w + 0x30) = *(f32 *) (room_page_pos_tbl2 + ((s8)w[0x8C] * 4));
+        *(s32 *) (w + 0x34) = 0x41C80000;
+        netInit_Cursor(w);
+        /* fallthrough */
+    case 1:
+        if ((s8)w[0x8C] <= RoomPageMax && COM_R_No_2 == 3) {
+            w[2] = 0;
+        } else {
+            w[2] = 1;
+        }
+        break;
+    }
+}
