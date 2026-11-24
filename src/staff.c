@@ -412,7 +412,57 @@ INCLUDE_ASM("asm/nonmatchings/staff", work_pos_calc);
 
 INCLUDE_ASM("asm/nonmatchings/staff", eplogue_mv);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv06);
+void staff_mv06(PLW *wk);
+void staff_mv06(PLW *wk) {
+    s8 st = wk->unk_004;
+    s16 t;
+
+    switch (st) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->unk_038 = 57.5f;
+        wk->unk_034 = -10.0f;
+        wk->disp_flags |= 0x20;
+        wk->alpha = 0.0f;
+        wk->timer = 0x20;
+        wk->unk_054 = 1.0f / (f32)wk->timer;
+    case 1:
+        if (!(wk->unk_034 <= -8.7f)) {
+            wk->unk_004 += 1;
+        }
+        break;
+    case 2:
+        wk->alpha += wk->unk_054;
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t <= 0) {
+            wk->alpha = 1.0f;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 3:
+        if (!(wk->unk_034 <= 7.0f)) {
+            wk->unk_004 = st + 1;
+            wk->timer = 0x20;
+        }
+        break;
+    case 4:
+        wk->alpha -= wk->unk_054;
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t <= 0) {
+            wk->alpha = 0.0f;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 5:
+        break;
+    }
+    wk->unk_034 += wk->unk_058;
+    if (!(wk->unk_034 <= 10.0f)) {
+        Push_work(wk);
+    }
+}
 
 extern u8 model_work[];
 void staff_mv07(void *arg0);
