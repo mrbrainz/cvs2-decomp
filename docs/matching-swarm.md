@@ -143,6 +143,7 @@ integrator gating sets of matches.
 | 2026-11-24 d26-7b | D26 run 7 wave 2: 13 wave 1 near misses + 23 untried seeded diff 5–29 | 6 × swarm-matcher (Opus) | 36 | 36 worked | 18 integrated (+4 TU prep commits) | 13.69M / 0.53M, 0.18M | 43 → 54% | 739 → 721 |
 | 2026-11-24 d26-7c | D26 run 7 wave 3: 36 untried seeded diff 24–36 | 6 × swarm-matcher (Opus) | 36 | 36 worked | 17 integrated + 1 by hand (+2 TU prep commits) | 20.87M / 0.59M, 0.22M | 54 → 67% | 721 → 703 |
 | 2026-11-24 d26-7d | D26 run 7 wave 4: 36 untried seeded diff 33–46 | 6 × swarm-matcher (Opus) | 36 | 36 worked | 24 integrated + 3 by hand after a PLW/plw.h header commit (+2 TU prep commits) | 17.52M / 0.57M, 0.17M | 67 → 78% | 703 → 676 |
+| 2026-11-24 d26-7f | D26 run 7 wave 5: last 33 pool targets, seeded diff 40–50 + 3 blocked | 6 × swarm-matcher (Opus) | 33 | 33 worked | 18 integrated + 1 by hand (+5 TU prep commits) | 16.76M / 0.58M, 0.19M | 80 → 90% | 676 → 657 |
 
 R216 notes: a second pass on the near misses the first run left at a0-vs-a2/a3 register choices moved none of them
 (pshl2d ×2, pls26 type04/type07, skb_on_ck, esel_work_mov13_01). The band worker that matched nothing still cut
@@ -233,3 +234,11 @@ D26 run 7 waves 2-4 additions (60 of 108 matched by Opus closers, + 4 by hand):
 - A typed array-member access stops field-address hoists where M2C_FIELD does not; a void header prototype blocks a target that returns a value.
 - A draft that reaches a field through a neighbour ((&lever_src)[-1]) is held; add the real PLW field (gen_struct) and land it by hand.
 - A local initializer whose sdata anon is followed by odd-aligned asm data cannot be cut yet (strip_c_data split alignment, pl1e_spb6).
+
+D26 run 7 wave 5 additions (19 of 33 matched):
+- A second dsll32/dsra32 sign extension of an s8 field before its second compare: hold it in an s32 local and cast with (s8) at that compare.
+- A swapped and/or operand order closes with an s32 temp holding one operand.
+- Most of the work was declarations: the TU's exact prototype (variadic, fifth arg in t0), one-line struct externs (tucmp drops multi-line ones), preps for statics declared below the target.
+- field += x for f32 accumulators fixed lwc1/add.s order; scale_y *= K fixed mul.s operand order.
+- An in-loop re-read through a register base comes from a local pointer to the global; return; -> break; in switch cases fixes duplicated instructions.
+- while ((p = call()) != 0) gives the duplicated guard/bottom call; lev = u16var instead of & 0xFFFF avoids ori/and.
