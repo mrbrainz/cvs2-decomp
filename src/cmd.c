@@ -1331,7 +1331,35 @@ void rapid_ck_init(void *arg0, signed char *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_move);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_sub);
+static s32 rapid_ck_sub(void *arg0);
+static s32 rapid_ck_sub(void *arg0) {
+    struct {
+        u16 sw;
+        u16 mask;
+        u8 reset;
+        u8 pad;
+        u16 max;
+        s8 *timer;
+        s8 *count;
+    } *r = arg0;
+
+    if (r->sw & r->mask) {
+        *r->timer = r->reset;
+        *r->count += 1;
+        if (*r->count > r->max) {
+            *r->count = r->max;
+            return 1;
+        }
+        return 0;
+    }
+    *r->timer -= 1;
+    if (*r->timer == 0) {
+        *r->timer = r->reset;
+        *r->count = 0;
+        return 0;
+    }
+    return 0;
+}
 
 static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2) {
     u8 temp_a3;
