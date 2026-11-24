@@ -168,7 +168,28 @@ static void st00_07_check_sub(void *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_07_pull_sub);
+static void st00_07_pull_sub(PLW *wk);
+static void st00_07_pull_sub(PLW *wk) {
+    s8 i;
+    PLW *p;
+
+    for (i = 0; i < 3; i++) {
+        p = (PLW *)Pull_work(wk, 7, 2);
+        if (p == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)p + 0x10) = stage_wk_move;
+        *(s8 *)((u8 *)p + 0x23) = i + 0x24;
+        *(s16 *)((u8 *)p + 0x88) = *(s8 *)((u8 *)p + 0x23);
+        *(u8 **)((u8 *)p + 0x2C) = model_work;
+        *(s8 *)((u8 *)p + 0x20) = 8;
+        *(s8 *)((u8 *)p + 0x22) = i;
+        *(s16 *)((u8 *)p + 0x1C) = 0;
+        *(s32 *)((u8 *)p + 0x28) = 1;
+        *(struct stage_v3 *)&p->unk_054 = *(struct stage_v3 *)&wk->unk_030;
+        *(struct stage_v3 *)&p->unk_030 = *(struct stage_v3 *)&p->unk_054;
+    }
+}
 
 extern s16 scroll_work[];
 extern f32 st00_s030_pos[];
