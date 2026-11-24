@@ -285,7 +285,45 @@ void get_net_vsconf(s32 arg0) {
     CS_net_vsconf = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_rule_default);
+typedef struct {
+    u8 b[0x20];
+    s32 w[4];
+} NET_RULE;
+extern NET_RULE *CS_net_rule;
+
+void net_rule_default(NET_RULE *r) {
+    NET_RULE *w;
+
+    CS_net_rule = w = (NET_RULE *)NET_NETRULE_WORK;
+    r->b[0] = 1;
+    r->b[1] = 1;
+    r->b[2] = 2;
+    r->b[3] = 2;
+    r->b[4] = 0;
+    r->b[5] = 0;
+    r->b[6] = 0;
+    r->b[7] = 0;
+    r->b[8] = 0;
+    r->b[9] = 0;
+    r->b[0xA] = 0;
+    r->b[0xB] = 0;
+    r->b[0xC] = 0;
+    r->b[0x10] = 0;
+    r->b[0x11] = 0;
+    r->b[0x12] = 0;
+    r->b[0x1A] = 0;
+    r->b[0x1B] = 0xB;
+    r->b[0x1C] = 7;
+    r->b[0x1D] = 0x10;
+    r->b[0x1E] = 0x1C;
+    r->b[0x1F] = 0x28;
+    r->w[0] = -1;
+    r->w[1] = 0x9FFF;
+    r->w[2] = -1;
+    r->w[3] = 0x9FFF;
+    *w = *r;
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_rule_set);
 
