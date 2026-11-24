@@ -1526,6 +1526,12 @@ recorded flip as one sequence on a fresh runtime. Three properties of the stock 
 - **`VU1State::cycles` is the core's running cycle total**, not an input: compare state without it.
 2026-11-24: flips 2050-2052 of the P68 fight (1,308 executions, 981 GIF packets) replayed with 0 differences in
 packets, data memory and VU1State; recording does not change the P68 state and frame hashes.
+2026-11-24 (P92): the six P68-path programs other than param_0031_0002 run as native host code
+(`tools/recomp_vu1_native.py`, port/recomp/README.md "Native VU1 microprograms (P92)"). Between executions the
+stock core has flushed everything (a stop runs `flushPipelines`, which also finishes an XGKICK), so a kick spans
+executions only when an execution exhausts the 65,536-cycle budget; recorded fight executions take at most 2,934
+cycles. Static check over all 49 descriptors: 42 translate. The 7 clippers (0007_0002, 0007_0004, 0015, 0030,
+0031, 0032, 0500) store after a mid-run XGKICK or read Q inside the RSQRT latency.
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)
