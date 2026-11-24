@@ -157,6 +157,8 @@ void st00_06_move(void *arg0) {
     M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
 }
 
+struct stage_v3 { f32 x,y,z; };
+void stage_wk_move();
 static void st00_07_check_sub();
 static void st00_07_check_sub(void *arg0, void *arg1) {
     if ((M2C_FIELD(arg1, u8 *, 0x192) != 0) && (M2C_FIELD(arg1, s8 *, 0x157) != 0)) {
@@ -261,8 +263,6 @@ void st00_08_move(PLW *arg0) {
     }
 }
 
-struct stage_v3 { f32 x,y,z; };
-void stage_wk_move();
 extern u8 st00_09_pull_type_pos[];
 extern u8 st00_09_pull_type_tbl[];
 static void *st00_09_pull_sub(s32 arg0, s32 arg1);
