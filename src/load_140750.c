@@ -25,6 +25,7 @@ loop_check:
     }
 }
 
+extern s32 RAM_FREE_WORK_START;
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_player);
 
 M2C_UNK load_player_edit();
