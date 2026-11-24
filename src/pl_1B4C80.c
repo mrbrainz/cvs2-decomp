@@ -14,7 +14,53 @@ void SelectMainMove(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_init);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_main);
+typedef struct { s16 a; s16 b; } SelSw2;
+extern u8 draw_dm00[];
+void draw_here();
+extern u8 old_sw_data[];
+extern void (*sel_main_main__157[])();
+void HereDemoMain();
+void TextSelect();
+void sel_main(void);
+void sel_main(void) {
+    s32 i;
+    SelSw2 *dst;
+    SelSw2 *src;
+    s32 j;
+    SelSw2 *d2;
+    SelSw2 *s2;
+
+    if (*(s8 *)((u8 *)Sys + 0x104) != SelectWork.a[0x1C]) {
+        HereDemoMain();
+        GameTransSet((s32 *) draw_dm00);
+        Work_move(8);
+        GameTransSet((s32 *) draw_here);
+        return;
+    }
+    if (_isdip(1, 0xD) != 0) {
+        TextSelect();
+    } else {
+        sel_main_main__157[SelectWork.f0_u8]();
+    }
+    src = (SelSw2 *)player_work[0].unk_4EC;
+    dst = (SelSw2 *)old_sw_data;
+    i = 5;
+    do {
+        i -= 1;
+        *dst = *src;
+        src++;
+        dst++;
+    } while (i > 0);
+    s2 = (SelSw2 *)player_work[1].unk_4EC;
+    d2 = (SelSw2 *)(old_sw_data + 0x14);
+    j = 5;
+    do {
+        j -= 1;
+        *d2 = *s2;
+        s2++;
+        d2++;
+    } while (j > 0);
+}
 
 extern s8 reload_flag;
 M2C_UNK sel_item01_set();
@@ -613,7 +659,48 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point2id);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point_hosei);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point_lever_ck);
+extern s32 cursor_point[][2];
+static u8 point_lever_ck(PLW *wk);
+static u8 point_lever_ck(PLW *wk) {
+    u16 lv;
+    u8 ret;
+
+    lv = *wk->unk_4EC;
+    ret = 0xFF;
+    if (!(lv & 0xF)) {
+        return 0xFF;
+    }
+    if ((lv & 5) == 5) {
+        cursor_point[wk->unk_548][0] -= 4;
+        cursor_point[wk->unk_548][1] += 4;
+        ret = 3;
+    } else if ((lv & 6) == 6) {
+        cursor_point[wk->unk_548][0] -= 4;
+        cursor_point[wk->unk_548][1] -= 4;
+        ret = 5;
+    } else if ((lv & 9) == 9) {
+        cursor_point[wk->unk_548][0] += 4;
+        cursor_point[wk->unk_548][1] += 4;
+        ret = 1;
+    } else if ((lv & 0xA) == 0xA) {
+        cursor_point[wk->unk_548][0] += 4;
+        cursor_point[wk->unk_548][1] -= 4;
+        ret = 7;
+    } else if (lv & 4) {
+        cursor_point[wk->unk_548][0] -= 4;
+        ret = 0;
+    } else if (lv & 8) {
+        cursor_point[wk->unk_548][0] += 4;
+        ret = 4;
+    } else if (lv & 1) {
+        cursor_point[wk->unk_548][1] += 4;
+        ret = 2;
+    } else if (lv & 2) {
+        cursor_point[wk->unk_548][1] -= 4;
+        ret = 6;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub);
 

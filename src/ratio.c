@@ -3,8 +3,6 @@
 #include "m2c.h"
 void ratio_sub_end();
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_select);
-
 extern struct {
     u8 pad[4];
     u8 state[6];
@@ -14,8 +12,65 @@ extern struct {
     s8 sel[3];
     u8 hold[3];
 } SelectWork;
-extern void (*ratio_sel_sub_jp__69[])();
 static void ratio_sel_sub(void *arg0);
+static void ratio_ratio_adjust(PLW *arg0);
+M2C_UNK dm02_00_set();
+M2C_UNK dm02_00_set2();
+void ratio_select(void);
+void ratio_select(void) {
+    s32 var_s0;
+    PLW *var_s1;
+
+    switch (SelectWork.pad[2]) {
+    case 0:
+        SelectWork.pad[2]++;
+        SelectWork.cnt = 0x4B0U;
+        ratio_ratio_adjust(player_work);
+        ratio_ratio_adjust(&player_work[1]);
+        sel_item00_set();
+        dm02_00_set();
+        dm02_00_set2();
+        break;
+    case 1:
+        if (SelectWork.timer > 0x78) {
+            SelectWork.cnt--;
+            if (SelectWork.cnt <= 0) {
+                SelectWork.cnt = 0U;
+            }
+        }
+        var_s1 = player_work;
+        var_s0 = 0;
+        do {
+            ratio_sel_sub(var_s1);
+            var_s0 += 1;
+            var_s1 += 1;
+        } while (var_s0 < 2);
+        if (SelectWork.sel[2] == 3) {
+            SelectWork.pad[2]++;
+            if (SelectWork.timer < 0x78) {
+                SelectWork.cnt = 0xA0 - SelectWork.timer;
+            } else {
+                SelectWork.cnt = 0x28U;
+            }
+        }
+        break;
+    case 2:
+        SelectWork.cnt--;
+        if ((s16)SelectWork.cnt <= 0) {
+            SelectWork.pad[2]++;
+            screen_fade_set(0, 0x28, 6);
+        }
+        break;
+    case 3:
+        if (screen_fade_ck() == 0) {
+            SelectWork.cnt = 0U;
+            SelectWork.sel[2] = 0x30;
+        }
+        break;
+    }
+}
+
+extern void (*ratio_sel_sub_jp__69[])();
 static void ratio_sel_sub(void *arg0) {
     s8 temp_a1;
 
@@ -105,7 +160,6 @@ void ratio_sub_end(void) {
 
 }
 
-static void ratio_ratio_adjust(PLW *arg0);
 static void ratio_ratio_adjust(PLW *arg0) {
     s8 temp_v1;
 

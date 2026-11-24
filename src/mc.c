@@ -24,7 +24,7 @@ static void op_bgm_check();
 void memory_card_move_init();
 extern void cs_option_init_sub(void);
 extern int LoadBusyCheck(void);
-extern void mc_card_set00(void);
+static void mc_card_set00(void);
 extern void screen_fade_set(int, int, int);
 extern int shot_ok_ck_no_snd(void);
 extern int shot_ng_ck_no_snd(void);
@@ -716,7 +716,42 @@ void mc_card_move_0007(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0008);
+void mc_card_move_0008(PLW *arg0);
+void mc_card_move_0008(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->unk_020 = mc_w[1];
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            if (arg0->unk_020 != mc_w[1]) {
+                arg0->unk_004 += 1;
+                arg0->timer = 6;
+                arg0->unk_020 = mc_w[1];
+            } else if ((u8)arg0->unk_021 == mc_w[1]) {
+                *(MCColor *)&arg0->alpha = op_argb_tbl[7];
+            } else if (mc_vm_f & (1 << (u8)arg0->unk_021)) {
+                *(MCColor *)&arg0->alpha = op_argb_tbl[13];
+            } else {
+                *(MCColor *)&arg0->alpha = op_argb_tbl[5];
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 void mc_card_move_0009(PLW *arg0);
 void mc_card_move_0009(PLW *arg0) {
@@ -824,7 +859,42 @@ void mc_card_move_0013(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_set00);
+extern void (*auto_save_jmp__1583[])();
+extern struct { s8 a; s8 b; u8 c; s8 d; } mc_card_set00_tbl[];
+static void mc_card_set00(void) {
+    s8 i;
+    PLW *p;
+    struct { s8 a; s8 b; u8 c; s8 d; } *t;
+
+    sel_item00_set();
+    t = (void *)mc_card_set00_tbl;
+    for (i = 0; i < 11U; i++) {
+        p = (PLW *)Pull_work(0, 3, 0);
+        if (p == 0) {
+            return;
+        }
+        p->move = (void *)mc_card_move;
+        p->disp_flags = 0x401;
+        p->unk_002 = 0;
+        p->vel_x = t->a;
+        p->unk_023 = t->b;
+        p->unk_088 = *(s16 *)&p->vel_x;
+        p->unk_02C = model_work + 0x40;
+        p->unk_021 = t->c;
+        p->unk_022 = t->d;
+        if (p->vel_x == 3) {
+            *(MCColor *)&p->alpha = op_argb_tbl[4];
+        } else {
+            *(MCColor *)&p->alpha = op_argb_tbl[0];
+        }
+        *(MCPos3 *)&p->unk_030 = op_p3_tbl[0];
+        *(MCPos3 *)&p->unk_07C = op_p3_tbl[1];
+        p->timer = 0;
+        p->timer2 = 0;
+        t++;
+    }
+    option_bg_set(0xC);
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_set01);
 
@@ -845,7 +915,6 @@ static void mc_card_yn_set(s8 arg0) {
 }
 
 static void auto_save_window(void);
-extern void (*auto_save_jmp__1583[])();
 s32 AutoSave(void);
 s32 AutoSave(void) {
     s32 temp_s0;

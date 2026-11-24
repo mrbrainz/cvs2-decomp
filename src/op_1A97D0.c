@@ -199,7 +199,36 @@ void op_sound_003(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_004_sub);
+extern s8 op_sound_buff[3];
+extern s8 CS_Option_Work[];
+void op_item_flash_sub(PLW *arg0);
+static void op_sound_004_sub(PLW *arg0);
+static void op_sound_004_sub(PLW *arg0) {
+    s8 n;
+
+    switch (arg0->unk_022) {
+    case 0:
+        n = op_sound_buff[0];
+        break;
+    case 1:
+        n = CS_Option_Work[0xB] ^ 1;
+        break;
+    case 2:
+        n = CS_Option_Work[0xC] ^ 1;
+        break;
+    }
+    if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
+        if (arg0->unk_020 == n) {
+            op_item_flash_sub(arg0);
+            return;
+        }
+        *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
+    } else if (arg0->unk_020 == n) {
+        *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[8];
+    } else {
+        *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+    }
+}
 
 void op_sound_004(PLW *arg0);
 void op_sound_004(PLW *arg0) {

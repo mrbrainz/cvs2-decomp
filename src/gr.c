@@ -80,7 +80,7 @@ static void left_check(void);
 static void replay_set02(void);
 extern int gr_data_sel(void);
 int gr_decision_sub(int arg0);
-extern int gr_load_func(void);
+s32 gr_load_func(void);
 extern int screen_fade_ck(void);
 extern void GameEntrance(int);
 extern signed char gr_dec_timer;
@@ -308,7 +308,68 @@ void cs_replay04(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_load_func);
+s32 Vms_drive_check_unit2(s8);
+s32 bupLoadReplay(s8, s8);
+extern s8 gr_data_cnt;
+s32 gr_load_func(void) {
+    s32 var_s0;
+    s8 slot;
+
+    var_s0 = 0;
+    slot = mc_w[1];
+    if (slot < 2) {
+        gr_mes_no = 0xE;
+    } else {
+        gr_mes_no = 0x13;
+    }
+    switch (Sys->unk_000[6]) {
+    default:
+        Sys->unk_000[6] += 1;
+        vms_routine = 0;
+    case 1:
+        switch (Vms_drive_check_unit2(slot)) {
+        case 0:
+            Sys->unk_000[4] = 0xD;
+            break;
+        case 1:
+            Sys->unk_000[6] += 1;
+            Sys->unk_03B[7] = 1;
+            vms_routine = 0;
+            break;
+        }
+        break;
+    case 2:
+        switch (bupLoadReplay(slot, gr_data_cnt)) {
+        case -1:
+            break;
+        case 0:
+            var_s0 = 1;
+            Sys->unk_03B[7] = 0;
+            break;
+        case -0xFF:
+            gr_jump_f = 1;
+            Sys->unk_000[3] = 4;
+            var_s0 = -1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x46;
+            Sys->unk_000[4] = 0;
+            gr_mes_no = 0;
+            Sys->unk_03B[7] = 0;
+            break;
+        case -0xBF:
+            gr_mes_no = 0x15;
+            var_s0 = -1;
+            Sys->unk_03B[7] = 0;
+            break;
+        default:
+            var_s0 = -1;
+            gr_mes_no = 0xA;
+            Sys->unk_03B[7] = 0;
+            break;
+        }
+        break;
+    }
+    return var_s0;
+}
 
 extern s8 gr_data_ix;
 extern u8 ReplayInfo[];
@@ -459,7 +520,6 @@ static void yn_disp(void) {
     yes_no_disp_yu(gr_yn_f, 0x18A);
 }
 
-s32 Vms_drive_check_unit2(s8);
 s32 gr_save_func(s8 *arg0, SYS *arg1);
 extern s8 gr_not_found;
 extern s8 read_rno;

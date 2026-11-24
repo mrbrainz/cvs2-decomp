@@ -254,7 +254,40 @@ void dm24_work_mov01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov02);
+typedef struct { f32 x, y, z; } m2_v3;
+extern m01_tbl anon_160_003F01B8;
+extern m01_tbl anon_161_003F01C0;
+extern f32 dm24_scl_tbl[];
+void dm24_work_mov02(PLW *wk);
+void dm24_work_mov02(PLW *wk) {
+    m01_tbl ofs;
+    m01_tbl tim;
+
+    ofs = anon_160_003F01B8;
+    tim = anon_161_003F01C0;
+    if (wk->unk_004 == 0) {
+        wk->unk_004++;
+        *(m2_v3 *)&wk->unk_054 = *(m2_v3 *)&wk->unk_030;
+        *(m2_v3 *)&wk->unk_070 = *(m2_v3 *)dm24_scl_tbl;
+        wk->acc_x = 0;
+        wk->timer2 = tim.a[wk->acc_x];
+    }
+    if (--wk->timer2 <= 0) {
+        wk->acc_x = (wk->acc_x + 1) % 8;
+        wk->timer2 = tim.a[wk->acc_x];
+    }
+    switch (wk->vel_x) {
+    case 0:
+    case 1:
+        dm24_work_calc(wk);
+        return;
+    case 2:
+        dm24_work_calc(wk);
+    default:
+        wk->unk_030 = wk->unk_054 + 0.001f * (f32)ofs.a[wk->acc_x];
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov03);
 

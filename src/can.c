@@ -78,6 +78,36 @@ static s32 g2jodo(u8 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/can", goku_connect);
+extern s16 cntab[][2];
+extern u8 offsetmap[];
+s32 goku_connect(u8 arg0, s32 arg1, s32 arg2);
+s32 goku_connect(u8 arg0, s32 arg1, s32 arg2) {
+    s64 off;
+    s32 c;
+    s16 *t;
+    c = arg2 & 0xFF;
+    if (c < 0x80) {
+        return 0;
+    }
+    if (arg0 < 0x2D && arg1 != 0) {
+        arg0 = g2jodo(arg0);
+        if (arg0 == 0) {
+            return 0;
+        }
+    }
+    off = (s16)offsetmap[arg0];
+    if (off == 0xFF) {
+        return 0;
+    }
+    if (c >= 0xC0) {
+        t = cntab[c - 0xC0];
+    } else {
+        t = cntab[c - 0x41];
+    }
+    if (arg0 < 0x80 || arg0 >= 0xC0) {
+        return getbit(t[0] + (s16)off);
+    }
+    return getbit((arg1 & 0xFF) + (t[1] + (s16)off) - 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/can", setu_end);
