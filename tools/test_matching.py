@@ -4,6 +4,7 @@ import concurrent.futures
 import hashlib
 import io
 import json
+import os
 import multiprocessing
 from pathlib import Path
 import subprocess
@@ -203,6 +204,32 @@ class QueueTests(unittest.TestCase):
             self.assertEqual(plan['counts']['tu-compile (repair first)'], 1)
             self.assertEqual(self.q.claim('w1', max_diff=60)['target'], 'tu/better')
             self.assertEqual(m.band_info(self.q.path)['tu/better'][0], 40)  # visit bookkeeping keeps the stored diff
+
+    def test_r199_seeded_tu_ignores_pre_seeded_cache_key(self):
+        """A TU-context score cached before the seeded build (no :seeded epoch) is stale for a seeded TU."""
+        import match_db
+        from diff_causes import sha
+        self.q.add(['tu/old', 'tu/new'])
+        self.set_bands({'tu/old': 3, 'tu/new': 3})
+        con = match_db.connect(match_db.db_path(self.q.path))
+        try:
+            with match_db.tx(con):
+                for t in ('tu/old', 'tu/new'):
+                    con.execute('UPDATE targets SET best_draft_text=? WHERE target=?', (t + ' text', t))
+        finally:
+            con.close()
+        src = Path(self.temp.name) / 'src'
+        src.mkdir()
+        (src / 'tu.c').write_text('INCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+        key = lambda t: sha(t + ' text') + ':' + sha((src / 'tu.c').read_text())  # noqa: E731
+        cache = {'tu/old': dict(primary='regalloc', diff=1, key=key('tu/old')),
+                 'tu/new': dict(primary='regalloc', diff=9, key=key('tu/new') + ':seeded')}
+        path = Path(self.temp.name) / 'cache.json'
+        path.write_text(json.dumps(cache))
+        with patch.object(m, 'TU_CAUSES', path), patch.object(m, 'TU_SRC', src), \
+                patch.dict(os.environ, {'MWCC_SEED': '1'}):
+            info = m.band_info_tu(self.q.path)
+        self.assertEqual((info['tu/old'][0], info['tu/new'][0]), (3, 9))  # old key ignored, seeded key used
 
     def test_r181_band_plan(self):
         diffs = {'a/one': 1, 'a/far': 99, 'a/none': None, 'a/mid': 30, 'a/park': 3}
