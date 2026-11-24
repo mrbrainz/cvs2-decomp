@@ -328,6 +328,61 @@ vblank_interrupt, dma_send, display, h_sdRequestN, h_sdSoundServerN, square_root
 - misc: no2code, LoadTask, Vib_req.
 `--json` prints the full list. Logs stay in ignored try/scratch/p68/.
 
+## Stage and groove sweep (P87)
+
+`port/recomp/sweep/stNN_G.pad` (written by `tools/recomp_sweep_pads.py`) are nine scripted VS MODE > SINGLE MATCH
+fights, Ryu (P1) vs Kyo (P2): one per selectable stage (st00-st07, st0a). The grooves rotate C, A, P, S, N, K so
+each groove gets at least one fight. Each plays round 1 to its end (time-out or KO) with a super, the groove's
+mechanic and P2 attacks to parry or just-defend. Menu facts and the button pairs are in the tool's docstring:
+- stage_type 0x3F2564 starts at RANDOM (11). esel_sel_stg 0x2E5970 steps it once per player whose lever moves,
+  so stage presses are P1-only.
+- Stages 8 and 9 are missing from the VS mask 0xCFF unless Sys+0x179 bits 0/1 are set (0x2E59A8..0x2E59C0), so this
+  save cannot pick them.
+- L1+R2 starts the S charge (found by holding every two-button pair in turn).
+
+```
+python3 tools/recomp_sweep_pads.py                     # rewrite port/recomp/sweep/*.pad
+for p in port/recomp/sweep/*.pad; do n=$(basename $p .pad)
+  CVS2_PACE=0 CVS2_BOOT_COVERAGE=$PWD/try/scratch/p87/A/$n.cov CVS2_BOOT_COVERAGE_FROM=2400 \
+    python3 port/tools/determinism.py record --probe port/build/recomp-cov-O1/probe --pad $p \
+    --out try/scratch/p87/A/$n --stop-flip 8000 --seconds 1500 --min-fight-nodes 1
+  CVS2_PACE=0 python3 port/tools/determinism.py record --pad $p --out try/scratch/p87/B/$n \
+    --stop-flip 8000 --seconds 1500 --min-fight-nodes 1
+done                                                   # one probe at a time
+python3 tools/recomp_sweep_pads.py --report try/scratch/p87/A try/scratch/p87/B
+```
+
+`--min-fight-nodes 1` is needed because st05 has 50+ stage-layer nodes but other stages fewer (st00 at most 38).
+`--report` checks each pad:
+- the coverage-probe and plain-probe runs match in state and frame hashes;
+- no `FIRST UNIMPLEMENTED` or `STALL`;
+- these bodies ran: `pl00_win` (round 1 over), `pl_super_set`, and the groove's markers:
+  - C/A: roll `pl_escape_vc`
+  - P: parry `blocking_set`, step `pl_fstepe_sd`
+  - S: dodge `pl_sake_vc`, charge `ef_tame_set`
+  - N: roll, back dash `pl_bdash_set`
+  - K: just defend `jd_set`, rage `ef_ikari_set`
+
+2026-11-24, macOS arm64, O1 and coverage-O1 probes (`CVS2_PACE=0`), 8,000 flips each:
+
+| pad | fight at | round 1 over | super | groove markers (first flip) |
+|---|---|---|---|---|
+| st00_C (festival) | 2520 | 7842 time | 4221 | roll 2952 |
+| st01_A (Chinese hall) | 2516 | 7838 time | 3725 | roll 2948 |
+| st02_P (desert) | 2512 | 5494 KO | 5167 | parry 4388, step 2964 |
+| st03_S (windmills) | 2508 | 5332 KO | 4179 | dodge 2994, charge 2950 |
+| st04_N (London bus) | 2504 | 7807 time | 5189 | roll 2936, back dash 3463 |
+| st05_K (glacier/ship) | 2500 | 5482 KO | 5155 | just defend 4376, rage 3831 |
+| st06_C (city dusk) | 2424 | 7746 time | 4125 | roll 2856 |
+| st07_A (Osaka stadium) | 2420 | 7742 time | 3629 | roll 2852 |
+| st0a_P (grid) | 2416 | 5398 KO | 5071 | parry 4292, step 2868 |
+
+All nine: A/B state + frame hashes identical, no Unimplemented or STALL. The PNGs at flips 2900/4400/5900/7400/7950
+show each stage, both fighters and the HUD (the game's PARRYING / JUST DEFENDED / FIRST ATTACK banners
+included), with nothing visibly wrong. Stage names are from the screens, UNVERIFIED against game data.
+Merged coverage of flips 2400 onward: 1,458 bodies (931 matched game in 76 TUs, 110 game asm in 45 TUs, 391 library,
+26 HLE overrides, 0 unmapped), against 660 for the P68 fight.
+
 ## VU1 execution trace and replay (P91)
 
 `port/recomp/vu1_trace.cpp` records every VU1 microprogram execution and replays it; findings and the

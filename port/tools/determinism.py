@@ -92,7 +92,7 @@ def record(args):
     if run.returncode:
         raise RuntimeError(f"probe exit {run.returncode}; see {log}")
     rows = read_trace(trace, args.stop_flip)
-    fight = next((int(r["flip"]) for r in rows if int(r["fight_nodes"]) >= 50), None)
+    fight = next((int(r["flip"]) for r in rows if int(r["fight_nodes"]) >= args.min_fight_nodes), None)
     if fight is None:
         raise RuntimeError(f"fight scene not reached by flip {args.stop_flip}; see {log}")
     manifest = dict(schema="cvs2-p27-v1", host=platform.system() + "/" + platform.machine(),
@@ -138,6 +138,8 @@ def main(argv=None):
     r.add_argument("--pad", default=PAD, type=Path)
     r.add_argument("--out", required=True, type=Path)
     r.add_argument("--stop-flip", default=2100, type=int)
+    r.add_argument("--min-fight-nodes", default=50, type=int,
+                   help="stage-layer nodes that mark the fight (st05 has 50+, other stages fewer; P87)")
     r.add_argument("--seconds", default=180, type=int)
     c = sub.add_parser("compare")
     c.add_argument("dirs", nargs="+", type=Path)
