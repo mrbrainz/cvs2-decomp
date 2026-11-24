@@ -1084,7 +1084,32 @@ void esel_work_mov13_02(void *arg0) {
     M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14);
+extern void (*esel_work_mov14_jmp__2222[2])();
+void esel_work_mov14(PLW *arg0);
+void esel_work_mov14(PLW *arg0) {
+    PLW *p1;
+    PLW *p2;
+    s32 f;
+    u8 sw;
+
+    p1 = &player_work[0];
+    p2 = &player_work[1];
+    sw = SelectWork.v_u8[0x1C];
+    f = 0;
+    if (sw == 3) {
+        if (p1->vel_y == 1 && p1->unk_004 != 0) {
+            f = 1;
+        }
+        if (p2->vel_y == 1 && p2->unk_004 != 0) {
+            f = 1;
+        }
+    } else if ((sw & 1) && p1->vel_y == 1) {
+        f = 1;
+    } else if ((sw & 2) && p2->vel_y == 1) {
+        f = 1;
+    }
+    esel_work_mov14_jmp__2222[arg0->unk_023](arg0, f);
+}
 
 void esel_work_mov14_00(PLW *arg0, s32 arg1);
 void esel_work_mov14_00(PLW *arg0, s32 arg1) {
