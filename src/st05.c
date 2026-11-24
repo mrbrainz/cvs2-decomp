@@ -121,7 +121,57 @@ void st05_04_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_05_move);
+extern u8 model_work[];
+void st05_05_pull_sub(PLW *wk);
+void st05_05_pull_sub2(void);
+void st05_05_move(PLW *arg0);
+void st05_05_move(PLW *arg0) {
+    PLW *temp_a2;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    temp_a2 = arg0->owner;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        arg0->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        if (temp_a2->unk_004 >= 4) {
+            arg0->unk_004 += 1;
+            arg0->unk_030 = 61.884f;
+            arg0->unk_034 = 11.804f;
+            arg0->unk_038 = -107.959f;
+            arg0->vel_x = 5;
+            arg0->unk_088 = (s16) M2C_FIELD(arg0, s32 *, 0x90);
+            arg0->unk_02C = model_work;
+            arg0->timer = 0x168;
+            arg0->unk_070 = 0.026013888f;
+            arg0->unk_074 = -0.013888889f;
+            arg0->unk_078 = 0.25666666f;
+            st05_05_pull_sub(arg0);
+            CpSnd_sw_vo_Req(arg0, 9);
+            break;
+        }
+        *(V3f *)((u8 *)arg0 + 0x30) = *(V3f *)((u8 *)temp_a2 + 0x30);
+        *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+        break;
+    case 2:
+        arg0->timer -= 1;
+        if (arg0->timer < 0) {
+            arg0->unk_004 += 1;
+            st05_05_pull_sub2();
+            CpSnd_sw_vo_Req(arg0, 0xA);
+            break;
+        }
+        M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) + arg0->unk_070);
+        M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) + arg0->unk_074);
+        M2C_FIELD(arg0, f32 *, 0x84) = (f32) (M2C_FIELD(arg0, f32 *, 0x84) + arg0->unk_078);
+        break;
+    case 3:
+        break;
+    }
+}
 
 static s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
 void st05_06_move(PLW *wk);
