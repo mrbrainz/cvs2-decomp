@@ -671,6 +671,8 @@ int main(int argc, char **argv) {
         // CVS2_FPU_NEAREST=1 keeps the host's round-to-nearest (A/B against the pre-P07 picture).
         if (!std::getenv("CVS2_FPU_NEAREST")) std::fesetround(FE_TOWARDZERO);
         if (const char *path = std::getenv("CVS2_FPU_TEST")) return cvs2::recomp::fpu_test(rt, ram, path);
+        if (const char *path = game_mode ? nullptr : std::getenv("CVS2_VU1_REPLAY")) return cvs2::recomp::vu1_replay(rt, ram, path);  // P91
+        if (!game_mode) cvs2::recomp::vu1_trace_install(rt);  // P91 CVS2_VU1_TRACE
         rt.gs().setRasterBackend(std::make_unique<cvs2::recomp::GsWorkerBackend>(std::make_unique<cvs2::recomp::GsRasterBackend>()));  // P51: own banded raster on a GS thread
         R5900Context c{};
         uint32_t sp=0x1fff000, gp=0x3f7c70;
@@ -789,6 +791,7 @@ int main(int argc, char **argv) {
         if (pad_rec) { for (int i = 0; i < 2; ++i) rec_emit(i, cvs2::recomp::flip_count()); std::fputc('\n', pad_rec); std::fclose(pad_rec); pad_rec = nullptr; }
         if (game_mode) return user_quit ? 0 : 1;
         auto snap = ee.snapshot();
+        cvs2::recomp::vu1_trace_finish();  // P91
         std::cout << (watchdog ? "WATCHDOG STOP" : "SCHEDULER STOPPED") << ": vsync tick "
                   << ee.currentVSyncTick() << ", flips " << cvs2::recomp::flip_count() << ", running thread " << snap.runningThreadId << '\n';
         for (auto &t : snap.threads)

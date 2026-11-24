@@ -1446,6 +1446,87 @@ clipper's lerp, real weighted draw/context-2 inheritance, and GS depth truncatio
   - Next candidates (UNVERIFIED): the clipper input positions come from a different stage (e.g. W*CLIPPROJ built on the EE with another W, or a z bias for decals), or the fan objects are a separate draw type (shadows/effects). Needs the qw upload of chain 0x379200 per draw (ee_interp or a same-frame savestate + GS dump).
   - Session 53c: a scale on (Z - pole) fits as well as a shift (s = 0.99: rms 0.643; scale + shift 0.991, -2: 0.642; Z range 941..30960, pole -220.2), so the GS data can't tell the two apart. The per-fan spread holds rms at ~0.64 against the 0.30 floor. tools/ee_interp.py has no VU/COP2, so it can't trace per-draw uploads. Status: PARKED. The mean error is ~0.6 of 255 F steps (~0.2% fog), host clip_draw/vu1_screen follow the microcode as traced, and the remaining question is per-draw data, not a shim change.
 
+### Microprogram inventory and VU1 execution harness (P91, 2026-11-24)
+
+Every VU1 microprogram the game runs comes from the 49 clay shader descriptors above: `tools/recomp_vu1_inventory.py`
+decodes each descriptor's chain (VIF stream = DMA tag upper half + body; MPG data 64-bit aligned) and finds 49
+distinct programs, all loaded from VU address 0 (81 to 598 instructions; 7 descriptors split theirs over
+several MPGs, 256 instructions each),
+each with three E-bit stops (an init block, then the per-batch sections that MSCNT resumes). A recorded run of the
+P68 pad script (`CVS2_VU1_TRACE`, flips 1 to 2600: boot, title, menus, character select, an st05 training fight)
+executed 7 of them; every VU1 code image seen at an execution matched a descriptor, so no other VU1 code runs on
+that path. All executions started at MSCAL/MSCALF PC 0 or resumed with MSCNT, and every one was started from
+`flPS2DmaInterrupt` 0x1238C0 (EE pc 0x123BCC): the DMA-completion interrupt starts the next queued VIF1 chain by
+writing D1_CHCR, not through sceDmaSend 0x1024C8, so a VIF1 or VU1 hook at sceDmaSend misses most of the work.
+Columns: runs/resumes = MSCAL/MSCNT executions over the whole run; TOPs = VIF TOP values seen.
+
+| descriptor | chain | MPG at+instrs | E-bit pcs | AddMatrix | mat | in | gif | runs | resumes | start pcs | TOPs | started by | first flip |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| param_0001_0002 | 0x376610 | 0x0+114 | 0x48,0x180,0x370 | flPS2AddMatrix_0000 | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0001_0004 | 0x36bb10 | 0x0+172 | 0x50,0x188,0x540 | flPS2AddMatrix_0001 | 0 | 0x8 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0001_0006 | 0x36c090 | 0x0+107 | 0x48,0x190,0x338 | flPS2AddMatrix_0000 | 1 | 0x2 | 0x1 | 0 | 0 |  |  |  |  |
+| param_0002_0002 | 0x36c400 | 0x0+113 | 0x50,0x190,0x368 | flPS2AddMatrix_000E | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0002_0006 | 0x36c7a0 | 0x0+118 | 0x60,0x1c0,0x390 | flPS2AddMatrix_000E | 1 | 0x2 | 0x1 | 0 | 0 |  |  |  |  |
+| param_0007_0002 | 0x36cb70 | 0x0+256 0x800+166 | 0x0,0x250,0xd10 | flPS2AddMatrix_0003 | 2 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0007_0004 | 0x36d920 | 0x0+256 0x800+26 | 0x0,0x1c0,0x8b0 | flPS2AddMatrix_0002 | 2 | 0x8 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0008_0002 | 0x36e270 | 0x0+106 | 0x68,0x158,0x330 | flPS2AddMatrix_0000 | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0008_0006 | 0x36e5e0 | 0x0+100 | 0x78,0x148,0x300 | flPS2AddMatrix_0000 | 4 | 0x3 | 0x1 | 0 | 0 |  |  |  |  |
+| param_0009_0002 | 0x36e920 | 0x0+116 | 0x78,0x178,0x380 | flPS2AddMatrix_000E | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0009_0006 | 0x36ece0 | 0x0+105 | 0x80,0x150,0x328 | flPS2AddMatrix_000E | 4 | 0x3 | 0x1 | 0 | 0 |  |  |  |  |
+| param_000f_0002 | 0x36f040 | 0x0+85 | 0x30,0xf0,0x288 | flPS2AddMatrix_0005 | 3 | 0x5 | 0x0 | 0 | 0 |  |  |  |  |
+| param_000f_0006 | 0x36f300 | 0x0+82 | 0x30,0x100,0x270 | flPS2AddMatrix_0005 | 4 | 0x7 | 0x1 | 0 | 0 |  |  |  |  |
+| param_0010_0002 | 0x36f5b0 | 0x0+95 | 0x30,0x148,0x2d8 | flPS2AddMatrix_0005 | 0 | 0x4 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0010_0006 | 0x36f8c0 | 0x0+91 | 0x30,0x150,0x2b8 | flPS2AddMatrix_0005 | 1 | 0x6 | 0x1 | 0 | 0 |  |  |  |  |
+| param_0011_0002 | 0x36fbb0 | 0x0+85 | 0x38,0x100,0x288 | flPS2AddMatrix_000F | 3 | 0x5 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0011_0006 | 0x36fe70 | 0x0+81 | 0x38,0x108,0x268 | flPS2AddMatrix_000F | 4 | 0x7 | 0x1 | 8595 | 17345 | 0x0 | 0xa,0x202 | flPS2DmaInterrupt | 636 |
+| param_0012_0002 | 0x370110 | 0x0+102 | 0x30,0x168,0x310 | flPS2AddMatrix_000F | 0 | 0x4 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0012_0006 | 0x370460 | 0x0+97 | 0x30,0x170,0x2e8 | flPS2AddMatrix_000F | 1 | 0x6 | 0x1 | 14603 | 29372 | 0x0 | 0xa,0x202 | flPS2DmaInterrupt | 636 |
+| param_0015_0002 | 0x37a2e0 | 0x0+256 0x800+256 0x1000+43 | 0x58,0x1c8,0x510 | flPS2AddMatrix_0018 | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0016_0002 | 0x370780 | 0x0+116 | 0x50,0x188,0x380 | flPS2AddMatrix_0006 | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0017_0002 | 0x370b40 | 0x0+120 | 0x58,0x1a0,0x3a0 | flPS2AddMatrix_0010 | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0018_0002 | 0x370f20 | 0x0+118 | 0x68,0x160,0x390 | flPS2AddMatrix_0006 | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0019_0002 | 0x3712f0 | 0x0+99 | 0x40,0x108,0x2f8 | flPS2AddMatrix_0007 | 3 | 0x5 | 0x0 | 0 | 0 |  |  |  |  |
+| param_001a_0002 | 0x371620 | 0x0+108 | 0x38,0x148,0x340 | flPS2AddMatrix_0007 | 0 | 0x4 | 0x0 | 0 | 0 |  |  |  |  |
+| param_001b_0002 | 0x3719a0 | 0x0+117 | 0x70,0x170,0x388 | flPS2AddMatrix_0010 | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_001c_0002 | 0x371d60 | 0x0+100 | 0x40,0x108,0x300 | flPS2AddMatrix_0011 | 3 | 0x5 | 0x0 | 0 | 0 |  |  |  |  |
+| param_001d_0002 | 0x3720a0 | 0x0+114 | 0x48,0x180,0x370 | flPS2AddMatrix_0011 | 0 | 0x4 | 0x0 | 0 | 0 |  |  |  |  |
+| param_001e_0002 | 0x372450 | 0x0+113 | 0x68,0x1a0,0x368 | flPS2AddMatrix_0008 | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_001f_0002 | 0x3727f0 | 0x0+120 | 0x70,0x1b0,0x3a0 | flPS2AddMatrix_0012 | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0020_0002 | 0x372bd0 | 0x0+108 | 0x90,0x150,0x340 | flPS2AddMatrix_0008 | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0021_0002 | 0x372f50 | 0x0+109 | 0x90,0x158,0x348 | flPS2AddMatrix_0012 | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0022_0002 | 0x3732d0 | 0x0+98 | 0x50,0x160,0x2f0 | flPS2AddMatrix_0009 | 0 | 0x4 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0023_0002 | 0x373600 | 0x0+102 | 0x48,0x180,0x310 | flPS2AddMatrix_0013 | 0 | 0x4 | 0x0 | 46767 | 115482 | 0x0 | 0xd,0x201 | flPS2DmaInterrupt | 568 |
+| param_0024_0002 | 0x373950 | 0x0+88 | 0x48,0x108,0x2a0 | flPS2AddMatrix_0009 | 3 | 0x5 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0025_0002 | 0x373c30 | 0x0+90 | 0x50,0x118,0x2b0 | flPS2AddMatrix_0013 | 3 | 0x5 | 0x0 | 41743 | 136414 | 0x0 | 0xd,0x201 | flPS2DmaInterrupt | 568 |
+| param_0026_0002 | 0x373f20 | 0x0+121 | 0x68,0x1a8,0x3a8 | flPS2AddMatrix_000A | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0027_0002 | 0x374300 | 0x0+127 | 0x70,0x1b8,0x3d8 | flPS2AddMatrix_0014 | 0 | 0x0 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0028_0002 | 0x374710 | 0x0+120 | 0x68,0x168,0x3a0 | flPS2AddMatrix_000A | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0029_0002 | 0x374af0 | 0x0+118 | 0x70,0x170,0x390 | flPS2AddMatrix_0014 | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_002a_0002 | 0x374ec0 | 0x0+112 | 0x50,0x168,0x360 | flPS2AddMatrix_000B | 0 | 0x4 | 0x0 | 0 | 0 |  |  |  |  |
+| param_002b_0002 | 0x375260 | 0x0+120 | 0x58,0x1a8,0x3a0 | flPS2AddMatrix_0015 | 0 | 0x4 | 0x0 | 827 | 1654 | 0x0 | 0xe,0x1f8 | flPS2DmaInterrupt | 1773 |
+| param_002c_0002 | 0x375640 | 0x0+102 | 0x50,0x118,0x310 | flPS2AddMatrix_000B | 3 | 0x5 | 0x0 | 0 | 0 |  |  |  |  |
+| param_002f_0002 | 0x3769c0 | 0x0+104 | 0x60,0x128,0x320 | flPS2AddMatrix_0015 | 3 | 0x5 | 0x0 | 8270 | 41350 | 0x0 | 0xe,0x1f8 | flPS2DmaInterrupt | 1773 |
+| param_0030_0002 | 0x379200 | 0x0+256 0x800+256 0x1000+19 | 0x70,0x158,0x478 | flPS2AddMatrix_0016 | 3 | 0x5 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0031_0002 | 0x3780b0 | 0x0+256 0x800+256 0x1000+33 | 0x88,0x170,0x488 | flPS2AddMatrix_0017 | 3 | 0x5 | 0x0 | 756 | 2268 | 0x0 | 0x12,0x1f7 | flPS2DmaInterrupt | 599 |
+| param_0032_0002 | 0x37b480 | 0x0+256 0x800+256 0x1000+86 | 0x80,0x1a0,0x588 | flPS2AddMatrix_0019 | 3 | 0x1 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0100_0006 | 0x376d20 | 0x0+150 | 0x60,0x190,0x490 | flPS2AddMatrix_000C | 0 | 0x2 | 0x0 | 0 | 0 |  |  |  |  |
+| param_0500_0004 | 0x3771f0 | 0x0+256 0x800+206 | 0x48,0x1c0,0xe50 | flPS2AddMatrix_000D | 5 | 0x9 | 0x0 | 0 | 0 |  |  |  |  |
+
+49 descriptors, 49 distinct programs; 7 executed in the trace; 0 trace images match no descriptor
+
+Harness (`port/recomp/vu1_trace.cpp`, probe only; usage in port/recomp/README.md): with `CVS2_VU1_TRACE` the probe
+replaces PS2Memory's public MSCAL/MSCNT callbacks with copies of PS2Recomp's own (ps2_runtime.cpp) that also record
+each execution: inputs (MSCAL or MSCNT, start PC, TOP, ITOP, D/T bits, code image, VU1State, 16 KB data memory) and
+outputs (GIF packets through the arbiter's process function, VU1State, data memory hash). `CVS2_VU1_REPLAY` runs a
+recorded flip as one sequence on a fresh runtime. Three properties of the stock core a native version must keep:
+- **XGKICK spans executions.** The core copies an XGKICK two cycles per qword and `finishXgkick` can run during the
+  next execution, so an execution's packets can be the previous execution's kick, read from VU memory as it is at
+  transfer time. Replay therefore runs a whole flip in order; the first execution is a warm-up.
+- **Decoded pairs are cached per code generation.** Code written without `markVU1CodeModified()` runs stale decodes.
+- **`VU1State::cycles` is the core's running cycle total**, not an input: compare state without it.
+2026-11-24: flips 2050-2052 of the P68 fight (1,308 executions, 981 GIF packets) replayed with 0 differences in
+packets, data memory and VU1State; recording does not change the P68 state and frame hashes.
+
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)
 (st09, plus cptrans_sub/cptrans_shd, draw_game, body_load, demo_play00 via flMeltTrans*). `SeqSpHandle[16]` = {data copy,

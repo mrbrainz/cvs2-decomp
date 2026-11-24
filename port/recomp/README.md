@@ -328,6 +328,23 @@ vblank_interrupt, dma_send, display, h_sdRequestN, h_sdSoundServerN, square_root
 - misc: no2code, LoadTask, Vib_req.
 `--json` prints the full list. Logs stay in ignored try/scratch/p68/.
 
+## VU1 execution trace and replay (P91)
+
+`port/recomp/vu1_trace.cpp` records every VU1 microprogram execution and replays it; findings and the
+microprogram table are in port/FLIB.md (Microprogram inventory and VU1 execution harness).
+
+```
+CVS2_VU1_TRACE=$PWD/try/scratch/p91/rec CVS2_VU1_TRACE_FLIPS=2050-2052 \
+  python3 port/tools/determinism.py record --pad port/recomp/p68_fight.pad --out try/scratch/p91/run --stop-flip 2600
+CVS2_VU1_REPLAY=$PWD/try/scratch/p91/rec PORT_HEADLESS=1 CVS2_SOUND=0 port/build/recomp-O1/probe disc/SLUS_202.46 disc
+python3 tools/recomp_vu1_inventory.py build/SLUS_202.46.elf --trace try/scratch/p91/rec --markdown
+```
+
+`CVS2_VU1_TRACE` alone writes inventory.txt and one code_<fnv>.bin per code image (about 300 KB for the P68 run);
+each recorded flip adds a run_<flip>.vu1x of about 8 MB. The replay exits 0 only if every compared execution gives
+the same GIF packets, data memory and VU1State (without `cycles`); `CVS2_VU1_REPLAY_DIFF=1` prints the differing
+VU1State bytes. Neither variable changes anything when unset; the P68 hashes match with recording on.
+
 ## Native matched bodies in the fight (P85)
 
 Route step after P68: matched C replaces recompiled bodies only where pointer-safe. `tools/recomp_native_bodies.py`
