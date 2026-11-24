@@ -213,7 +213,7 @@ M2C_UNK Replay_play_main();
 M2C_UNK Replay_record_net();
 M2C_UNK match_IO_get();
 s32 match_IO_read();
-M2C_UNK pl_hp_recover();
+static void pl_hp_recover(void);
 void body_round(void);
 void body_round(void) {
     s16 temp_v0_2;
@@ -716,7 +716,40 @@ static void next_demo_ck(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", pl_hp_recover);
+static void pl_hp_recover(void) {
+    s32 i;
+    s32 max;
+    PLW *wk;
+    s8 mode;
+
+    wk = player_work;
+    for (i = 0; i < 2; i++, wk++) {
+        mode = Sys->unk_03B[0xB];
+        if (mode == 1 && wk->unk_549 != 0) {
+            continue;
+        }
+        if (mode == 2 || mode == 7) {
+            max = *(s16 *)&wk->unk_518[0];
+        } else {
+            max = wk->unk_148;
+        }
+        if (*(s16 *)&wk->unk_518[0x26] != 0) {
+            if (wk->unk_144 != max) {
+                wk->unk_144 += 100;
+                *(s16 *)&wk->unk_518[0x26] -= 100;
+                if (Sys->unk_03B[0xB] != 5 && *(s16 *)&wk->unk_518[0x26] < 0) {
+                    *(s16 *)&wk->unk_518[0x26] = 0;
+                }
+                if (max < wk->unk_144) {
+                    wk->unk_144 = max;
+                    *(s16 *)&wk->unk_518[0x26] = 0;
+                }
+            } else {
+                *(s16 *)&wk->unk_518[0x26] = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc);
 
