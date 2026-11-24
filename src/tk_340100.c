@@ -48,7 +48,7 @@ static void tk_eff1_mv(PLW *arg0);
 static void tk_eff2_mv();
 static void tk_eff3_mv(void *arg0);
 extern s8 reguration_read_num;
-void tk_eff_cursor1_mv_003412B0(PLW *arg0);
+static void tk_eff_cursor1_mv_003412B0(PLW *arg0);
 static void tk_eff_mv_00340DD0(void *arg0);
 void *tk_eff_set(s32, s16, void *);
 void nwSetChar_RulesAndRegulation(void *arg0);
@@ -380,7 +380,76 @@ static void tk_eff2_mv(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_cursor1_mv_003412B0);
+extern f32 agree_cursor_pos[];
+extern u8 kiyaku_cursor_pos[];
+extern u8 kiyaku_cursor_pos2[];
+static void tk_eff_cursor1_mv_003412B0(PLW *arg0) {
+    s8 temp_a2;
+    u8 *temp_s0;
+
+    temp_a2 = arg0->unk_004;
+    temp_s0 = M2C_FIELD(arg0, u8 **, 0x14);
+    switch (temp_a2) {
+    case 0:
+        arg0->unk_004 = (s8) (temp_a2 + 1);
+        arg0->unk_002 = 1;
+        M2C_FIELD(arg0, s32 *, 0x30) = 0;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x10);
+        M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
+        netInit_Cursor(arg0);
+        /* fallthrough */
+    case 1:
+        if (temp_s0[0xE] == 3) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->unk_002 = 0;
+            M2C_FIELD(arg0, s32 *, 0x38) = 0x3D4CCCCD;
+            netInit_Cursor(arg0);
+            tk_eff_change(arg0, 0x1A);
+            break;
+        }
+        if (temp_s0[0xD] == 0) {
+            arg0->unk_002 = 1;
+        } else {
+            arg0->unk_002 = 0;
+        }
+        tk_bright_sub(arg0);
+        if (temp_s0[0xE] == 0) {
+            M2C_FIELD(arg0, f32 *, 0x34) = *(f32 *)(kiyaku_cursor_pos + (temp_s0[7] * 4));
+            break;
+        }
+        M2C_FIELD(arg0, f32 *, 0x34) = *(f32 *)(kiyaku_cursor_pos2 + (temp_s0[8] * 4));
+        break;
+    case 2:
+        if (temp_s0[0xE] != 3) {
+            arg0->unk_004 = 0;
+            arg0->unk_002 = 0;
+            M2C_FIELD(arg0, s32 *, 0x38) = 0xBDCCCCCD;
+            tk_eff_change(arg0, 1);
+            break;
+        }
+        if (temp_s0[0xC] == 0) {
+            arg0->unk_002 = 1;
+            tk_bright_sub(arg0);
+            M2C_FIELD(arg0, f32 *, 0x30) = agree_cursor_pos[temp_s0[9]];
+            M2C_FIELD(arg0, f32 *, 0x34) = agree_cursor_pos[2];
+            M2C_FIELD(arg0, f32 *, 0x48) = agree_cursor_pos[3];
+            break;
+        }
+        arg0->unk_004 = (s8) (temp_a2 + 1);
+        netInit_Cursor(arg0);
+        break;
+    case 3:
+        if (temp_s0[0xC] == 0) {
+            arg0->unk_004 = 2;
+            netInit_Cursor(arg0);
+            break;
+        }
+        tk_kettei_sub(arg0);
+        break;
+    }
+}
 
 static void tk_eff3_mv(void *arg0) {
     u8 temp_v1;
