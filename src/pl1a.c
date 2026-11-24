@@ -1082,7 +1082,57 @@ void pl1a_sp40(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x15);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp41);
+void pl1a_sp41(PLW *wk);
+void pl1a_sp41(PLW *wk) {
+    u8 *s0 = (u8 *)wk + 0x3C0;
+    s8 t;
+    s16 v;
+    u8 a0;
+    s32 at;
+    pl_char_move(wk);
+    t = wk->frm_02;
+    if (t != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - (s8) t;
+        } else {
+            wk->pos_x += (s8) t;
+        }
+        wk->frm_02 = 0;
+        ef_smoke_attack_set(wk, 8);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+    }
+    if (wk->frm_03 == 0) {
+        pl_rate_add(wk);
+        if (s0[4] == 0) {
+            ef_smoke_attack_set(wk, 8);
+            ef_smoke_dash_set(wk, (u8) wk->dir);
+        }
+        s0[4] = 1;
+        s0[1] += 1;
+        s0[0] -= 1;
+        if (s0[0] == 6) {
+            wk->vel_x = 0x60000;
+            wk->acc_x = -0x4000;
+            wk->vel_y = 0;
+            wk->acc_y = 0;
+            rate_x_dir(wk);
+            ef_smoke_attack_set(wk, 8);
+        }
+        if (s0[0] == 0 || (s0[1] > 5 && (u8) wk->unk_1E0 != 0) || (s0[1] > 5 && (u8) wk->unk_19B[0] != 0)) {
+            wk->step += 1;
+            wk->unk_157 = 0;
+            land_pos_set(wk);
+            pl_char_set(wk, 2, wk->unk_142 + 0x18);
+        }
+    }
+    if (s0[5] != 0 && wk->unk_153 == 1) {
+        pl_special_set(wk);
+        wk->unk_200 = 0xB;
+        wk->dir = (s8) wk->opp_dir;
+        wk->unk_1AF = 1;
+        wk->unk_142 = 1;
+    }
+}
 
 void pl1a_sp42(PLW *arg0);
 void pl1a_sp42(PLW *arg0) {
@@ -2051,7 +2101,49 @@ void pl1a_spd0(PLW *wk) {
     pl_char_set(wk, 2, 0x4F);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_spd1);
+void pl1a_spd1(PLW *wk);
+void pl1a_spd1(PLW *wk) {
+    u8 *s0 = (u8 *)wk + 0x3C0;
+    s8 t;
+    s16 v;
+    u8 a0;
+    s32 at;
+    pl_char_move(wk);
+    t = wk->frm_02;
+    if (t != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - (s8) t;
+        } else {
+            wk->pos_x += (s8) t;
+        }
+        wk->frm_02 = 0;
+        ef_smoke_attack_set(wk, 8);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+    }
+    if (wk->frm_03 == 0) {
+        pl_rate_add(wk);
+        if (s0[4] == 0) {
+            ef_smoke_attack_set(wk, 8);
+            ef_smoke_dash_set(wk, (u8) wk->dir);
+        }
+        s0[4] = 1;
+        s0[1] += 1;
+        s0[0] -= 1;
+        if (s0[0] == 6) {
+            wk->vel_x = 0x60000;
+            wk->acc_x = -0x4000;
+            wk->vel_y = 0;
+            wk->acc_y = 0;
+            rate_x_dir(wk);
+            ef_smoke_attack_set(wk, 8);
+        }
+        if (s0[0] == 0 || (s0[1] > 5 && (u8) wk->unk_1E0 != 0) || (s0[1] > 5 && (u8) wk->unk_19B[0] != 0)) {
+            wk->step += 1;
+            land_pos_set(wk);
+            pl_char_set(wk, 2, 0x50);
+        }
+    }
+}
 
 void pl1a_spd2();
 void pl1a_spd2(PLW *wk) {

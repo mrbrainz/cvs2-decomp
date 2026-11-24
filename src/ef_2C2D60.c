@@ -71,7 +71,20 @@ static void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", motion_move);
+f32 motion_float_liner(s32, s32, s32);
+extern s32 mot_data_tbl[];
+extern s8 set03_mot_cnt[];
+static void motion_move(PLW *wk);
+static void motion_move(PLW *wk) {
+    f32 t;
+
+    wk->unk_048 = motion_float_liner(mot_data_tbl[wk->unk_020], wk->timer, set03_mot_cnt[wk->unk_020]) / 16.0f;
+    wk->unk_04C = motion_float_liner(mot_data_tbl[wk->unk_020], wk->timer, set03_mot_cnt[wk->unk_020]) / 16.0f;
+    t = motion_float_liner(mot_data_tbl[6 + wk->unk_020], wk->timer, set03_mot_cnt[6 + wk->unk_020]) / 16.0f;
+    wk->scale_x = t;
+    wk->scale_z = t;
+    wk->scale_y = t;
+}
 
 M2C_UNK ef_guard_move0();
 M2C_UNK ef_guard_move3();

@@ -63,10 +63,47 @@ void st09_00_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/st09", st09_01_move);
+f32 flSin(f32);
+void st09_01_move(PLW *wk);
+void st09_01_move(PLW *wk) {
+    f32 s;
+    s16 t;
+    s32 c;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_004 += 1;
+        wk->vel_x = -1;
+    }
+    if (wk->vel_x != Sys->unk_03B[0xC6]) {
+        wk->vel_x = Sys->unk_03B[0xC6];
+        CpSnd_st_vo_Req(8);
+    }
+    t = wk->timer + 1;
+    wk->timer = t;
+    if (t >= 0x168) {
+        wk->timer = 0;
+    }
+    s = 0.75f + 0.25f * flSin((3.1415927f * (f32) (wk->timer * 4)) / 180.0f);
+    wk->disp_flags = 0x4400;
+    wk->scale_z = s;
+    wk->scale_y = s;
+    wk->scale_x = s;
+    M2C_FIELD(wk, f32 *, 0x100) = 0.0005f * (f32) wk->timer2;
+    M2C_FIELD(wk, s32 *, 0x104) = 0;
+    t = wk->timer2 + 1;
+    wk->timer2 = t;
+    if (t >= 0x3E8) {
+        wk->timer2 = 0;
+    }
+    c = ((u8 *)wk)[0x8F] + 1;
+    ((u8 *)wk)[0x8F] = c;
+    if ((c & 0xFF) >= 0x78) {
+        wk->unk_08F = 0;
+        CpSnd_st_vol_Req(wk, 8, 0x7F);
+    }
+}
 
 f32 stg_tblmove_calc(void *, s32, s32, s32);
-f32 flSin(f32);
 extern u8 st09_s030_pos[];
 extern s8 scroll_work[];
 void st09_02_move(PLW *wk);
