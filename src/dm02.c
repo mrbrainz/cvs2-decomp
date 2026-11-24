@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static s32 reader_pl_type(PLW *wk);
 extern void (*dm02_id_jmp__38[])();
 static void dm02_move();
 
@@ -75,7 +76,26 @@ void dm02_move_004(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", reader_pl_type);
+static s32 reader_pl_type(PLW *wk) {
+    PLW *p;
+
+    p = &player_work[(u8) wk->unk_021];
+    switch (p->unk_518[0x15]) {
+    case 2:
+        switch (((s8 *)(SelectWork + 0xB))[p->unk_548]) {
+        case 0:
+            return wk->unk_001;
+        case 1:
+            return p->unk_518[4];
+        case 2:
+            return p->unk_518[5];
+        }
+        break;
+    case 3:
+        return p->unk_518[4 + ((s8 *)(SelectWork + 0xB))[p->unk_548]];
+    }
+    return p->unk_518[4];
+}
 
 extern u8 dm02_pl_type_uv[];
 static void dm0204_uv_set(void *arg0, s8 arg1) {
