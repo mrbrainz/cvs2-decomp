@@ -175,7 +175,42 @@ void type_0004(PLW *wk) {
     type_0004_jp__105[wk->step](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0400);
+void move_0400(PLW *wk);
+void move_0400(PLW *wk) {
+#pragma divbyzerocheck on
+    PLW *temp_s0;
+    s32 temp_v1;
+    s16 temp_s0_2;
+    u8 *temp_v1_2;
+    f32 r;
+
+    temp_s0 = wk->owner;
+    wk->step += 1;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    r = (s16) (Rnd() & 0xF) - 8;
+    wk->pos_y += (s16)(r * wk->unk_04C);
+    wk->pos_y += (s16)(40.0f * wk->unk_04C);
+    wk->acc_y = 0;
+    wk->vel_y = 0;
+    wk->acc_x = 0;
+    *(u8 *)&wk->unk_021 &= 0xF;
+    temp_v1 = *(u8 *)&wk->unk_021 * 2;
+    wk->vel_x = (s32) temp_s0->vel_x / temp_v1;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    temp_v1_2 = temp_s0->cd->anim;
+    *(u8 **)&wk->unk_0BC[4] = &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 0xC)];
+    temp_s0_2 = (s16) ((Rnd() & 0x1F));
+    if (temp_s0_2 > 0xF) {
+        ef_char_set(wk, *(u8 **)&wk->unk_0BC[4], 2);
+    } else {
+        ef_char_set(wk, *(u8 **)&wk->unk_0BC[4], 3);
+    }
+    wk->timer = temp_s0_2;
+}
+#pragma divbyzerocheck off
 
 void move_0401();
 void move_0401(PLW *arg0) {
