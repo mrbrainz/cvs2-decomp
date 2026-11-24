@@ -1266,7 +1266,26 @@ static void edit_player(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", edit_sp_set_00);
+extern f32 anon_950;
+static u16 edit_sp_set_00(u16 arg0);
+static u16 edit_sp_set_00(u16 arg0) {
+    u8 v[4];
+    union { f32 f; u8 b[4]; } sh;
+    s16 i;
+    u16 r;
+    u16 avg;
+
+    *(f32 *)&sh = anon_950;
+    for (i = 0; i < 3; i++) {
+        v[i] = (arg0 >> sh.b[i]) & 0x1F;
+    }
+    r = 0x8000;
+    avg = (v[0] + v[1] + v[2]) / 3;
+    for (i = 0; i < 3; i++) {
+        r |= (u16)(avg << sh.b[i]);
+    }
+    return r;
+}
 
 extern f32 anon_973;
 static u16 edit_sp_set_01(u16 arg0);
