@@ -1451,6 +1451,7 @@ void pl17_sp92(PLW *wk) {
 
 s32 dm_catch_check1(PLW *, M2C_UNK);
 void pl17_sp93();
+void pl17_sp94(PLW *wk);
 void pl17_sp93(PLW *wk) {
     PLW *temp_s0;
 
@@ -1484,7 +1485,32 @@ block_7:
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp94);
+extern s16 pl17_sp94_tbl0__842[3];
+void pl17_sp94(PLW *wk) {
+    struct { s32 vx; s32 ax; } spd[3] = {
+        { 0x34000, 0 },
+        { 0x34000, 0 },
+        { 0x34000, 0 },
+    };
+
+    pl_char_move(wk);
+    pl_rate_add(wk);
+    if (((s8)wk->frm_flags < 0) || (land_pos_ck((s32)wk) == 1)) {
+        if (wk->unk_142 == 2) {
+            wk->step = 7;
+        } else {
+            wk->step = 5;
+        }
+        wk->timer = pl17_sp94_tbl0__842[wk->unk_142];
+        pl_char_set(wk, 2, wk->unk_142 + 0x2C);
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        wk->vel_x = (wk->dir != 0) ? spd[wk->unk_142].vx : -spd[wk->unk_142].vx;
+        wk->acc_x = (wk->dir != 0) ? spd[wk->unk_142].ax : -spd[wk->unk_142].ax;
+        CpSnd_pl_vo_Req(wk, 0x25);
+        CpSnd_cm_vo_Req(wk, 0x34);
+    }
+}
 
 M2C_UNK catch_dm_calc(PLW *, s32);
 void pl17_sp95();
