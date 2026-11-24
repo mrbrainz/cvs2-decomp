@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 hit_range_ck2(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2);
 static void judge_mark_add();
 
 extern u8 hs_timer_tbl[];
@@ -2374,7 +2375,31 @@ s32 hit_range_ck(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_range_ck2);
+s32 hit_range_ck2(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2) {
+    s16 x1, x2, p1, p2, d;
+    s32 q1, q2, ok;
+
+    x1 = b1->x;
+    if (wk1->dir) x1 = -x1;
+    x2 = b2->x;
+    if (wk2->dir) x2 = -x2;
+    p1 = wk1->pos_x;
+    p1 = x1 + p1;
+    p2 = wk2->pos_x;
+    p2 = x2 + p2;
+    d = p2 - p1;
+    if (d < 0) d = -d;
+    ok = (b1->w + b2->w) >= (u16)d;
+    if (ok) {
+        q1 = b1->y + wk1->pos_y;
+        q2 = b2->y + wk2->pos_y;
+        d = q2 - q1;
+        if (d < 0) d = -d;
+        ok = (b1->h + b2->h) >= (u16)d;
+        if (ok) return 1;
+    }
+    return 0;
+}
 
 static s32 at_shl_ck(PLW *wk) {
     return wk->unk_003 != 0xFF;
