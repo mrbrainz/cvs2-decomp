@@ -58,6 +58,7 @@ python3 tools/matching.py seed --limit 30            # shortest unqueued game ta
 python3 tools/matching.py index-catalog          # R160: queue every game-code INCLUDE_ASM function (the dashboard does this itself)
 python3 tools/matching.py claim --owner OWNER        # → target + token; --max-diff N = model band only (R181)
 python3 tools/matching.py bands [--max-diff 60] [--limit 20] [--json]   # R181: band counts + claim order, read-only
+python3 tools/matching.py rescore [TU/FN ...|--seeded] [--jobs 6] [--apply]   # R199: TU-context rescore of stored drafts with the current compiler; --apply stores it even when higher
 python3 tools/matching.py run TU/FN --owner OWNER --token TOKEN [--draft /abs/scratch/FN.c]
 python3 tools/matching.py heartbeat TU/FN --owner OWNER --token TOKEN
 python3 tools/matching.py recover TU/FN --expected-owner OWNER --reason 'why'   # heartbeat ≥120 s old; --force only after confirming the worker stopped

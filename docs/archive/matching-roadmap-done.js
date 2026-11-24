@@ -3563,6 +3563,25 @@
   "note": "2026-11-20: tools/match_tu_repair.py (+ test, 18 OK) compiles each diff_causes compile-class draft in TU context (tucmp) and repairs it from MWCC errors: retype (draft declares a TU symbol with another type: drop the draft decl, access through a cast to the draft type, copy the TU decl above the draft when it comes later) 113, arity (callee argument counts from the TU prototype) 75, convert (casts to TU parameter/assignment types) 41, scalar-index 4. 198 of 389 drafts now compile in TU context; stored via match_db.offer_draft (45) or the new match_db.replace_failing_draft (153, only when the stored text is the one verified not to compile; old text kept in try/reports/tu_repair/replaced/). diff_causes compile 389 -> 183 (call-signature 124 -> 55, other 94 -> 19, implicit-conversion 76 -> 41, redeclared 65 -> 36; syntax 14 -> 16, undefined identifier 14, unchanged). Bands: model-eligible 187 -> 189. No TU-context MATCH; 1,308 game INCLUDE_ASM unchanged. 99 remaining drafts need a src change (TU callers disagree with the draft signature, or a TU type defined after the slot): R201."
  },
  {
+  "id": "R199",
+  "order": 144,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match: Matching tools",
+  "read": [
+   "tools/match_db.py (offer_draft)",
+   "tools/matching.py (bands)",
+   "try/scratch/d26_seeded/sweep.py"
+  ],
+  "title": "Store seeded scores for targets whose matching.db best_diff predates the seeded build",
+  "description": "D26 run 6 (2026-11-24) rescored every stored draft in the 402 seeded TUs: 428 of 762 live targets score worse under the seeded compile than their stored best_diff, which was measured unseeded. offer_draft keeps only strictly lower diffs, so bands, claim order and the dashboard still rank these by stale numbers (gr/vm_left_check shows 1, scores 3). Each target has a seeded_rescore history event with the seeded diff. Add a way to replace best_diff with the current-compiler score (a rescore command or a compiler-epoch field) and apply it to these targets.",
+  "done_when": "matching.py bands for seeded TUs reports the seeded tucmp score; tested in tools/test_match_db.py.",
+  "origin": "2026-11-24 D26 run 6",
+  "note": "2026-11-24: match_db.rescore() (replaces best_diff even when higher, logs a rescore event), matching.py rescore [TARGETS|--seeded] [--apply] (TU-context score through diff_causes.score), and mwcc_seeded.cache_epoch() appended to diff_causes and band_info_tu cache keys so pre-seeded TU scores in seeded TUs count as stale. Applied: 428 targets took their best seeded candidate from try/scratch/d26_seeded, then rescore --seeded --apply over 745 drafts changed 6 more (52 no score). bands now reports seeded scores (gr/vm_left_check 1 -> 3). Tests: test_match_db (rescore), test_matching (seeded cache key), d2988dec."
+ },
+ {
   "id": "R174",
   "order": 145,
   "phase": "P3",
