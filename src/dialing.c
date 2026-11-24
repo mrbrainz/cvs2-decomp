@@ -468,13 +468,50 @@ s32 disconnect(void) {
     return var_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", tcp_init);
+extern s32 sock;
+s16 gethostbyname_ps2_0(u8 *);
+s32 gethostbyname_ps2_1(s16);
+s32 connect_ps2(s32, s32, s32);
+extern s16 TicketID;
+extern u8 anon_223_003DF8E0[];
+s32 tcp_init(s32 arg0);
+s32 tcp_init(s32 arg0) {
+    s32 r;
+
+    switch (COM_R_No_2) {
+    case 0:
+        TicketID = -1;
+        TicketID = gethostbyname_ps2_0(anon_223_003DF8E0);
+        if (TicketID == -1) {
+            return -1;
+        }
+        COM_R_No_2 += 1;
+        return -2;
+    case 1:
+        r = gethostbyname_ps2_1(TicketID);
+        switch (r) {
+        case -1:
+            return -1;
+        case 0:
+            return -2;
+        default:
+            r = connect_ps2(r, (arg0 != 0) ? 0x9426 : 0xE425, 0);
+            sock = r;
+            if (r < 0) {
+                return -1;
+            }
+            return 0;
+        }
+    default:
+        return -1;
+    }
+}
 
 void internet_connect_00(void) {
     dialing_proc();
 }
 
-s32 tcp_init(M2C_UNK);
+s32 tcp_init(s32 arg0);
 extern s16 DISCONNECT_FLAG;
 extern s16 isp_ping_flag;
 extern s16 isp_ping_timer;
