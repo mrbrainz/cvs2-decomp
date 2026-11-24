@@ -82,25 +82,6 @@
     "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison."
    },
    {
-    "id": "P98",
-    "order": 19,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P86",
-     "P96"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/recomp/README.md Regenerating the PS2Recomp output (P32)",
-     "port/README.md Build Systems"
-    ],
-    "title": "One-command build of the game from the user's own disc",
-    "description": "The generated C++ is disc-derived and can never ship, so every player builds from their own disc. Provide one documented command that takes the user's ISO, extracts the ELF, checks its hash, runs recomp_regen.py, builds the O1 game target and prints where the binary is. Re-runs reuse objects; the 24-minute -O1 build time is stated.",
-    "done_when": "From a clean checkout plus the vendor setup and an ISO, the one command produces a runnable game binary on macOS; the steps are in port/README.md."
-   },
-   {
     "id": "P97",
     "order": 20,
     "phase": "Q9",
@@ -1069,7 +1050,8 @@
    "P92",
    "P93",
    "P94",
-   "P96"
+   "P96",
+   "P98"
   ]
  },
  "archive": "archive/port-backlog-done.js"
