@@ -14,7 +14,30 @@ static void ef_piyo_move();
 s32 Push_work();
 void ef_piyo_ers();
 
-INCLUDE_ASM("asm/nonmatchings/ef_179D00", ef_piyo_set);
+void ef_piyo_set(PLW *wk);
+void ef_piyo_set(PLW *wk) {
+    s32 i;
+    PLW *ef;
+
+    for (i = 0; i < 4; i++) {
+        ef = (PLW *)Pull_work(0, 4, 0);
+        if (ef == 0) {
+            return;
+        }
+        ef->move = ef_piyo_move;
+        ef->owner = wk;
+        ef->unk_001 = wk->unk_001;
+        ef->unk_08C = wk->unk_08C;
+        ef->disp_flags = 0x11;
+        ef->unk_023 = i;
+        ef->dir = wk->dir;
+        ef->unk_0AC = 0;
+        ef->unk_024 = wk->unk_024;
+        ef->unk_048 = 2.0f;
+        ef->unk_04C = 2.0f;
+        ef->unk_050 = 2.0f;
+    }
+}
 
 static void ef_piyo_move(void *arg0) {
     ef_piyo_jmp_tbl__54[M2C_FIELD(arg0, s8 *, 4)]();
