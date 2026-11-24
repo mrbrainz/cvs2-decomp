@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- HD art gallery (P126/P127): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
+<!-- HD art gallery (P126/P127/P128): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
 <html><head><meta charset="utf-8"><title>HD art gallery</title><style>
 :root{color-scheme:light dark;--bg:#16181c;--fg:#e8e8e8;--mute:#9aa0a6;--card:#22252b;--line:#33373e;--ok:#3fb950;--bad:#f0883e}
 @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--fg:#1d1f23;--mute:#5f6368;--card:#fff;--line:#dadce0}}
@@ -16,17 +16,35 @@ body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--fg
 .box{display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/12px 12px}
 .box img{max-width:100%;max-height:100%}.px{image-rendering:pixelated}
 .none{color:var(--mute);font-size:12px}.iss{color:var(--bad);font-size:12px;max-width:260px}
-#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#eee}
-#modal .pair{gap:16px}#modal .box{width:44vw;height:76vh}
+#modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;color:#eee}
+#panel{display:flex;flex-direction:column;gap:8px;max-width:96vw;max-height:96vh;background:#16181c;padding:12px;border-radius:8px;box-shadow:0 8px 40px #000}
+#mbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#mbar .sp{flex:1}
+#modes button{background:#2a2d33;color:#eee;border:1px solid #444;padding:3px 10px;border-radius:4px;cursor:pointer}
+#modes button.on{background:#3d6fd9;border-color:#3d6fd9}#modes button:disabled{opacity:.4;cursor:default}
+#view{overflow:auto;max-width:94vw;max-height:72vh;display:flex;justify-content:center}
+#side2{display:flex;gap:16px}#side2 .box{width:44vw;height:70vh}
+#stage{position:relative;flex:none;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/16px 16px;cursor:ew-resize;touch-action:none}
+#stage img{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#grid2{position:absolute;inset:0;pointer-events:none;display:none}
+#divider{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffd400;box-shadow:0 0 0 1px #000a;pointer-events:none}
+.lab{position:absolute;top:4px;padding:1px 6px;background:#000a;font-size:12px;border-radius:3px;pointer-events:none}
+#score{font-size:13px;line-height:1.5}#score b.ok{color:var(--ok)}#score b.bad{color:var(--bad)}
+.badge{font-size:12px;margin-top:2px}.badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}
 button,select,input{font:inherit}
 </style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
 <div id="main"><div id="tools">
 <select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
-<button id="refresh">rescan</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
+<button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
 <div id="grid"></div><div id="more"></div></div>
-<div id="modal"><div class="pair"><div><div>original</div><div class="box"><img id="mo" class="px"></div></div>
-<div><div>upscaled</div><div class="box"><img id="mh"></div></div></div><div id="mk"></div><div class="small">click to close</div></div>
+<div id="modal"><div id="panel">
+<div id="mbar"><span id="modes"><button data-m="side">side by side</button> <button data-m="wipe">wipe</button> <button data-m="blend">blend</button> <button data-m="diff">difference</button></span>
+<label id="slab">wipe <input id="wipe" type="range" min="0" max="100" step="0.1" value="50" style="width:220px"></label>
+<label>zoom <select id="zoom"><option value="fit">fit</option><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+<label><input id="gridon" type="checkbox"> original pixel grid</label><span class="sp"></span><button id="close">close (Esc)</button></div>
+<div id="view"><div id="side2"><div><div>original</div><div class="box"><img id="mo" class="px"></div></div><div><div>upscaled</div><div class="box"><img id="mh"></div></div></div>
+<div id="stage"><img id="so" class="px" alt=""><img id="sh" alt=""><div id="grid2"></div><div id="divider"></div><span class="lab" style="left:4px">original</span><span class="lab" style="right:4px">upscaled</span></div></div>
+<div id="mk" class="small"></div><div id="score"></div></div></div>
 <script>
 let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
 const enc=k=>k.split("/").map(encodeURIComponent).join("/");
@@ -45,11 +63,84 @@ async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/item
   const hd=it.done?`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`:`<span class="none">not yet</span>`;
   c.innerHTML=`<div class="pair"><div class="box" style="width:${sz}px;height:${sz}px"><img class="px" style="width:100%;height:100%;object-fit:contain" src="/gallery/orig/${enc(it.key)}"></div><div class="box" style="width:${sz}px;height:${sz}px">${hd}</div></div>
   <div class="small">${it.key.split("/").pop()} · ${it.orig?it.orig.join("x"):"?"}${it.hd?" → "+it.hd.join("x")+" "+it.hd_type:""}</div>${it.issues.map(i=>`<div class="iss">${i}</div>`).join("")}`;
-  c.onclick=()=>{$("#mo").src="/gallery/orig/"+enc(it.key);$("#mh").src=it.done?"/gallery/hd/"+enc(it.key):"";$("#mk").textContent=it.key+(it.issues.length?" — "+it.issues.join("; "):"");$("#modal").style.display="flex"};
+  c.onclick=()=>openModal(it);c._it=it;
   $("#grid").appendChild(c)}
  offset+=r.items.length;$("#more").innerHTML=offset<r.count?`<button>load more (${r.count-offset} left)</button>`:"";
  if(offset<r.count)$("#more button").onclick=()=>page(my)}
-$("#modal").onclick=()=>$("#modal").style.display="none";
+// ---- compare view (P128) ----
+let cur=null,mode="wipe";const lastScale={w:1,h:1};
+function closeModal(){$("#modal").style.display="none";cur=null}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};$("#close").onclick=closeModal;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)closeModal()});
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
+$("#wipe").oninput=render;$("#zoom").onchange=render;$("#gridon").onchange=render;
+function stagePos(e){const r=$("#stage").getBoundingClientRect();$("#wipe").value=Math.max(0,Math.min(100,100*(e.clientX-r.left)/r.width));render()}
+$("#stage").onpointerdown=e=>{if(mode!=="wipe")return;$("#stage").setPointerCapture(e.pointerId);stagePos(e)};
+$("#stage").onpointermove=e=>{if(e.buttons&&mode==="wipe")stagePos(e)};
+async function openModal(it){cur=it;const o="/gallery/orig/"+enc(it.key),h=it.done?"/gallery/hd/"+enc(it.key)+"?t="+Date.now():"";
+ $("#mo").src=o;$("#so").src=o;$("#mh").src=h;$("#sh").src=h;
+ $("#mk").textContent=it.key+(it.issues.length?" — "+it.issues.join("; "):"");
+ if(!it.done)mode="side";else if(mode==="side")mode="wipe";
+ $("#modal").style.display="flex";render();$("#score").textContent=it.done?"measuring alignment...":"no upscale yet";
+ if(it.done){const r=await alignment(o,h);if(cur===it){$("#score").innerHTML=scoreHtml(r);render()}}}
+function render(){if(!cur)return;
+ document.querySelectorAll("#modes button").forEach(b=>{b.classList.toggle("on",b.dataset.m===mode);b.disabled=!cur.done&&b.dataset.m!=="side"});
+ const side=mode==="side";$("#side2").style.display=side?"flex":"none";$("#stage").style.display=side?"none":"block";
+ $("#slab").style.display=mode==="wipe"||mode==="blend"?"":"none";$("#slab").firstChild.textContent=mode==="blend"?"upscale opacity ":"wipe ";
+ if(side)return;
+ const hw=cur.hd?cur.hd[0]:cur.orig[0]*4,hh=cur.hd?cur.hd[1]:cur.orig[1]*4,z=$("#zoom").value;
+ const f=z==="fit"?Math.min(innerWidth*0.9/hw,innerHeight*0.68/hh):+z;const W=Math.round(hw*f),H=Math.round(hh*f);
+ const st=$("#stage");st.style.width=W+"px";st.style.height=H+"px";
+ const v=+$("#wipe").value,sh=$("#sh");
+ sh.style.clipPath=mode==="wipe"?`inset(0 0 0 ${v}%)`:"none";sh.style.opacity=mode==="blend"?v/100:1;sh.style.mixBlendMode=mode==="diff"?"difference":"normal";
+ $("#divider").style.display=mode==="wipe"?"block":"none";$("#divider").style.left=v+"%";
+ document.querySelectorAll(".lab").forEach(l=>l.style.display=mode==="wipe"?"block":"none");
+ const g=$("#grid2"),cw=W/cur.orig[0],ch=H/cur.orig[1];g.style.display=$("#gridon").checked&&cw>=3?"block":"none";
+ g.style.background=`linear-gradient(to right,#ff00ff66 1px,transparent 1px) 0 0/${cw}px ${ch}px,linear-gradient(to bottom,#ff00ff66 1px,transparent 1px) 0 0/${cw}px ${ch}px`}
+
+// Alignment: the original is scaled up nearest-neighbour to the upscale's size, both are reduced to a
+// working size of at most 256 px, and the upscale is shifted up to two original pixels in x and y to find
+// the shift with the highest correlation (luma composited over grey, so transparency counts).
+// Reports that shift in original pixels (sub-pixel by parabola), silhouette IoU at zero shift and the
+// correlation. Score = 100 x (1 - shift distance in original pixels), floor 0.
+const imgCache=new Map();
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("cannot load "+src));i.src=src})}
+function pixels(img,W,H,smooth,via){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});
+ if(via){const t=document.createElement("canvas");t.width=via[0];t.height=via[1];const tx=t.getContext("2d");tx.imageSmoothingEnabled=false;tx.drawImage(img,0,0,via[0],via[1]);img=t}
+ x.imageSmoothingEnabled=smooth;x.imageSmoothingQuality="high";x.drawImage(img,0,0,W,H);return x.getImageData(0,0,W,H).data}
+function signal(d){const n=d.length/4,v=new Float32Array(n),a=new Float32Array(n);
+ for(let i=0;i<n;i++){const al=d[4*i+3]/255;a[i]=al;v[i]=al*(0.299*d[4*i]+0.587*d[4*i+1]+0.114*d[4*i+2])/255+(1-al)*0.5}return{v,a}}
+function ncc(A,B,W,H,dx,dy){let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0;
+ for(let y=Math.max(0,-dy);y<Math.min(H,H-dy);y++){const ro=y*W,rh=(y+dy)*W;for(let x=Math.max(0,-dx);x<Math.min(W,W-dx);x++){const a=A[ro+x],b=B[rh+x+dx];n++;sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b}}
+ if(n<16)return NaN;const va=saa-sa*sa/n,vb=sbb-sb*sb/n;return va<1e-6||vb<1e-6?NaN:(sab-sa*sb/n)/Math.sqrt(va*vb)}
+function para(m,c,p){const d=m-2*c+p;return d<0?0.5*(m-p)/d:0}
+async function alignment(osrc,hsrc){try{
+ const [oi,hi]=await Promise.all([loadImg(osrc),loadImg(hsrc)]);const ow=oi.naturalWidth,oh=oi.naturalHeight,hw=hi.naturalWidth,hh=hi.naturalHeight;
+ const k=Math.min(1,256/Math.max(hw,hh)),W=Math.max(2,Math.round(hw*k)),H=Math.max(2,Math.round(hh*k)),sx=hw/ow,sy=hh/oh;
+ const O=signal(pixels(oi,W,H,true,[hw,hh])),U=signal(pixels(hi,W,H,true));
+ const Rx=Math.max(2,Math.ceil(2*sx*k)+1),Ry=Math.max(2,Math.ceil(2*sy*k)+1);let best=-2,bx=0,by=0;const tab={};
+ for(let dy=-Ry;dy<=Ry;dy++)for(let dx=-Rx;dx<=Rx;dx++){const c=ncc(O.v,U.v,W,H,dx,dy);tab[dx+","+dy]=c;if(c>best+1e-9||(Math.abs(c-best)<=1e-9&&dx*dx+dy*dy<bx*bx+by*by)){best=c;bx=dx;by=dy}}
+ const c0=tab["0,0"];if(!(best>-2)||isNaN(c0))return{err:"not enough detail to measure"};
+ const g=(x,y)=>tab[x+","+y];let fx=bx,fy=by;
+ if(Math.abs(bx)<Rx&&!isNaN(g(bx-1,by))&&!isNaN(g(bx+1,by)))fx+=para(g(bx-1,by),best,g(bx+1,by));
+ if(Math.abs(by)<Ry&&!isNaN(g(bx,by-1))&&!isNaN(g(bx,by+1)))fy+=para(g(bx,by-1),best,g(bx,by+1));
+ // working px -> original px: one original pixel is sx*k working px
+ const ox=fx/(sx*k),oy=fy/(sy*k),dist=Math.hypot(ox,oy),edge=Math.abs(bx)===Rx||Math.abs(by)===Ry;
+ let inter=0,uni=0,hasT=false,hasO=false;for(let i=0;i<O.a.length;i++){const p=O.a[i]>0.5,q=U.a[i]>0.5;if(p)hasO=true;else hasT=true;inter+=p&&q;uni+=p||q}
+ const iou=hasT&&hasO&&uni?inter/uni:null;const score=edge?0:Math.round(100*Math.max(0,1-dist));
+ return{score,ox,oy,dist,iou,c0,best,edge,ratio:[sx,sy]}}catch(e){return{err:e.message}}}
+const fmt=x=>(x>=0?"+":"")+x.toFixed(2);
+function misaligned(r){return !r.err&&(r.edge||r.dist>=0.25||(r.iou!==null&&r.iou<0.9))}
+function scoreHtml(r){if(r.err)return`alignment: ${r.err}`;const bad=misaligned(r);
+ return`alignment <b class="${bad?"bad":"ok"}">${r.score}/100</b> · best shift ${r.edge?"at the search limit (2+ original px)":`${fmt(r.ox)}, ${fmt(r.oy)} original px (${fmt(r.ox*r.ratio[0])}, ${fmt(r.oy*r.ratio[1])} upscaled px)`}`+
+  ` · silhouette IoU ${r.iou===null?"n/a (no transparency)":r.iou.toFixed(3)} · correlation ${r.c0.toFixed(3)} at 0, ${r.best.toFixed(3)} at best`+
+  `<div class="small">Score 100 = no measurable shift; each original pixel of shift costs 100. Flagged when the shift is 1/4 original pixel or more, or IoU is below 0.9.</div>`}
+$("#scoreall").onclick=async()=>{const cards=[...document.querySelectorAll("#grid .c")].filter(c=>c._it&&c._it.done);let n=0,bad=0;const my=gen;
+ for(const c of cards){if(my!==gen)return;const it=c._it;$("#info").textContent=`scoring ${++n}/${cards.length}...`;
+  const r=await alignment("/gallery/orig/"+enc(it.key),"/gallery/hd/"+enc(it.key));c.querySelector(".badge")?.remove();
+  const b=document.createElement("div");const m=misaligned(r);bad+=m;b.className="badge "+(r.err?"":m?"bad":"ok");
+  b.textContent=r.err?"align: "+r.err:`align ${r.score}/100`+(r.edge?" (shift 2+ px)":` (${fmt(r.ox)}, ${fmt(r.oy)} px)`)+(r.iou!==null?` IoU ${r.iou.toFixed(2)}`:"");c.appendChild(b)}
+ if(my===gen)$("#info").textContent=`${cards.length} scored, ${bad} misaligned`};
 $("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
 load(false);
 </script></body></html>

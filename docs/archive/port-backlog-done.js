@@ -1539,5 +1539,25 @@
   "done_when": "python3 tools/hd_gallery.py serves the gallery locally; originals and upscales are shown side by side with progress and size/format checks; docs/hd-art-gallery.md explains exporting the originals and where and how to drop upscaled files; a tools/ test covers indexing and the checks; nothing disc-derived is committed.",
   "note": "2026-11-24: tools/hd_gallery.py (serve/summary, stdlib, 127.0.0.1:8765) + tools/test_hd_gallery.py (4 tests OK); docs/hd-art-gallery.md has the export and populating instructions. Local scope measured: 178,537 images (1,171 TIM2 textures + ~177k sprite chars in 73 sets); index ~2 s. Checked in the browser pane with a demo pack (try/scratch/hd_gallery/demo_pack): side by side, progress per group, scale and indexed-PNG issues flagged. Limits: texture colour type is shown, not checked, until P113 records source formats; keys are export paths until P113 keys exist; ss.py export gaps are TD-106.",
   "origin": "User 2026-11-24: local tool to compare current and upscaled art side by side while the HD art is created."
+ },
+ {
+  "id": "P128",
+  "order": 75.7,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P127"
+  ],
+  "row": "Match / Live dashboard",
+  "read": [
+   "docs/hd-gallery.html",
+   "docs/hd-art-gallery.md"
+  ],
+  "title": "HD art gallery: overlay compare view with wipe slider and alignment score",
+  "description": "In the gallery's large view, overlay the upscaled image on the original scaled up to the same size (nearest neighbour), with a slider that wipes left to right between them, plus a toggle to flip/blend for spotting shifts. Score positional accuracy in the page (canvas, same-origin images): search small x/y offsets for the best match between the scaled original and the upscale, report the best offset in original pixels, silhouette overlap (IoU of opaque pixels) and correlation, and an overall alignment score; a button scores every loaded card and flags misaligned ones.",
+  "done_when": "The large view shows the overlay with a working wipe slider; the alignment panel reports offset, IoU and correlation, with a shifted test upscale scoring as shifted by the right amount and an exact nearest-neighbour upscale scoring 100; batch scoring flags shifted cards; docs/hd-art-gallery.md explains the view and the score.",
+  "note": "2026-11-24: docs/hd-gallery.html compare view (side by side, wipe with draggable divider, blend, difference, zoom, original pixel grid) and in-page alignment score (best shift by correlation search up to 2 original px, sub-pixel, silhouette IoU, score 100 x (1 - shift in original px)); toolbar 'score alignment' badges loaded cards. Checked in the browser pane via cvs2-dashboard --port 8766 with planted 4x nearest-neighbour shifts: 0 -> 100, (1,0) -> +1.00,+0.00, (0.5,-0.5) -> +0.50,-0.50, (2,1) on a 256 px texture -> +2.03,+1.04, smoothed resize -> 100; batch 8 scored, 3 flagged. Page only (read from disk), no app rebuild needed. Not checked inside the Tauri window. Score is position only, not quality.",
+  "origin": "User 2026-11-24: overlay with a left-right slider to check positional accuracy, ideally scored."
  }
 ];
