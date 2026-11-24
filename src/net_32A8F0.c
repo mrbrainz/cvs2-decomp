@@ -13,7 +13,7 @@ static void net_vs_room_obj01_mv(u8 *w);
 static void net_vs_room_obj02_mv(u8 *w);
 extern s32 net_vs_room_obj03_mv[];
 static void net_vs_room_obj04_mv(u8 *w);
-extern s32 net_vs_room_obj05_mv[];
+static void net_vs_room_obj05_mv(u8 *w);
 void net_vs_room_obj(void);
 void net_vs_room_obj(void) {
     s32 var_s0;
