@@ -87,11 +87,23 @@ def counts(d):
         return first // 4 if 0 < first < sz and first % 4 == 0 else 0
     return n(ct), n(ft)
 
+MIN_OPAQUE_COLOURS = 16
+
+def opaque_colours(d):
+    """Palette words after the set with bit 15 set (flCreateSSHandle: A = 0x80). Every real set (the 48
+    character sets 349..490) has 240 of 256; the 25 small false positives 303..343 have 0-1 (2026-11-24)."""
+    sz, = struct.unpack_from("<I", d, 0x14)
+    if len(d) < sz + 0x200:
+        return 0
+    return sum(1 for (v,) in struct.iter_unpack("<H", d[sz:sz + 0x200]) if v & 0x8000)
+
 def plausible(d):
     if len(d) < 0x40:
         return False
     ct, ft, sz = (struct.unpack_from("<I", d, o)[0] for o in (4, 0xC, 0x14))
     if not (0x18 <= ct < sz and 0x18 <= ft < sz and sz + 0x20 <= len(d) <= sz + 0x1000):
+        return False
+    if opaque_colours(d) < MIN_OPAQUE_COLOURS:
         return False
     nc, nf = counts(d)
     if not nc or not nf:
