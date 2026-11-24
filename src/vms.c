@@ -251,7 +251,37 @@ m1:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_drive_check_unit2);
+s32 Vms_drive_check_unit2(s32 arg0);
+s32 Vms_drive_check_unit2(s32 arg0) {
+    s32 *slot;
+
+    slot = (s32 *)(Ps2_slot_work + arg0 * 0xC);
+    switch (vms_routine) {
+    case 0:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        if (ps2McGetInfo(arg0, 0) < 0) {
+            return 0;
+        }
+        vms_routine += 1;
+    case 1:
+        switch (ps2McSync(0)) {
+        case 0:
+            if (*slot == 2) {
+                return 1;
+            }
+        case 1:
+            return 0;
+        default:
+            goto m1;
+        }
+    default:
+        return 0;
+    }
+m1:
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_exist_check);
 
