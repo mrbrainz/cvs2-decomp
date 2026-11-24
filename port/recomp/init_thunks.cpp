@@ -231,47 +231,55 @@ void vsync_spin(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     spin_resume = false;
     guest_spin(ram, c, rt);
 }
-// P93 idle IOP modules. With the sound driver HLE (P05, sound_hle.cpp) the IOP sound modules the game
-// loads at boot get no RPC traffic, but each of their threads is rescanned by the IOP scheduler at every
-// EE checkpoint (beginNextReady/nextWakeCycle, P50). sceSifLoadModule 0x10B930 is wrapped to record the
-// id the runtime returns for each path; at the first flFlip (all ten modules load before it) the sound
-// modules are stopped through the public stopIopModule, which ends their threads and RPC servers.
-// CVS2_IOP_SOUND=1 keeps them; nothing is stopped while the guest sound bodies run (CVS2_SOUND=0).
+// P109 no IOP modules. The game loads ten IRX modules through sceSifLoadModule 0x10B930 before its first
+// flip. Its pad, memory-card, disc and SIF calls are PS2Recomp host handlers (scePad*, sceMc*, sceCd*,
+// sceSif* stubs), and the sound driver is our HLE (P05), so after boot no module is used, yet the IOP
+// scheduler rescans every module thread at each EE checkpoint (P50, P93). Boot needs two of them: CRI's
+// DTX_Init 0x2F92D8 (library asm) waits for the CRI_ADXI server, which runs on LIBSD. Those two load and
+// are stopped at flip 1 with the public stopIopModule (threads and RPC servers end); every other module
+// gets a fresh positive id without loading. When the sound HLE is not bound (CVS2_SOUND=0, player
+// --audio off) the guest sound bodies use the IOP sound driver, so the sound modules load and stay.
+// CVS2_IOP_MODULES=all loads and keeps every module as before.
 Fn guest_sifLoadModule = nullptr;
-std::vector<std::pair<std::string, int32_t>> iop_modules;
 bool sound_hle_active = false;
-void sif_load_module(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
-    const uint32_t path = word(*c, 4), ret = word(*c, 31);
-    guest_sifLoadModule(ram, c, rt);
-    if (c->pc != ret || !in_ram(path)) return;
-    const char *s = reinterpret_cast<const char *>(ram + (path & 0x01FFFFFFu));
-    iop_modules.emplace_back(std::string(s, strnlen(s, 128)), static_cast<int32_t>(word(*c, 2)));
+std::vector<std::pair<std::string, int32_t>> boot_modules;
+bool path_has(const std::string &path, std::initializer_list<const char *> names) {
+    for (const char *n : names) if (path.find(n) != std::string::npos) return true;
+    return false;
 }
-void stop_idle_sound_modules(PS2Runtime *rt) {
-    const char *keep = std::getenv("CVS2_IOP_SOUND");
-    if (!sound_hle_active || (keep && std::strcmp(keep, "0"))) return;
-    // CVS2_IOP_STOP_MODULES=A.IRX,B.IRX replaces the list (diagnostic).
-    std::vector<std::string> names = {"LIBSD.IRX", "MODHSYN.IRX", "MODMIDI.IRX", "MODMSIN.IRX", "TSNDDRV.IRX", "CRI_ADXI.IRX"};
-    if (const char *list = std::getenv("CVS2_IOP_STOP_MODULES")) {
-        names.clear();
-        for (const char *p = list; *p;) {
-            const char *e = std::strchr(p, ',');
-            names.emplace_back(p, e ? size_t(e - p) : std::strlen(p));
-            p = e ? e + 1 : p + std::strlen(p);
-        }
+bool load_all_modules() {
+    static const bool all = [] { const char *v = std::getenv("CVS2_IOP_MODULES"); return v && !std::strcmp(v, "all"); }();
+    return all;
+}
+void sif_load_module(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    static int32_t next_id = 0x100;
+    const uint32_t path = word(*c, 4), ret = word(*c, 31);
+    std::string name;
+    if (in_ram(path)) {
+        const char *s = reinterpret_cast<const char *>(ram + (path & 0x01FFFFFFu));
+        name.assign(s, strnlen(s, 128));
     }
+    const bool sound = path_has(name, {"LIBSD.IRX", "MODHSYN.IRX", "MODMIDI.IRX", "MODMSIN.IRX", "TSNDDRV.IRX", "CRI_ADXI.IRX"});
+    if (load_all_modules() || name.empty() || (sound && !sound_hle_active))
+        return guest_sifLoadModule(ram, c, rt);
+    if (path_has(name, {"LIBSD.IRX", "CRI_ADXI.IRX"})) {
+        guest_sifLoadModule(ram, c, rt);
+        if (c->pc == ret) boot_modules.emplace_back(name, static_cast<int32_t>(word(*c, 2)));
+        return;
+    }
+    std::fprintf(stderr, "[iop] skipped module %s (P109, id %d)\n", name.c_str(), next_id);
+    result(*c, static_cast<uint32_t>(next_id++));
+}
+void stop_boot_modules(PS2Runtime *rt) {
     int stopped = 0;
-    for (const auto &[path, id] : iop_modules) {
-        if (id <= 0) continue;
-        for (const std::string &name : names) {
-            if (name.empty() || path.find(name) == std::string::npos) continue;
-            int32_t result = 0;
-            if (rt->stopIopModule(id, &result)) ++stopped;
-            else std::fprintf(stderr, "[iop] could not stop %s (id %d)\n", path.c_str(), id);
-        }
+    for (const auto &[name, id] : boot_modules) {
+        int32_t r = 0;
+        if (id > 0 && rt->stopIopModule(id, &r)) ++stopped;
+        else std::fprintf(stderr, "[iop] could not stop %s (id %d)\n", name.c_str(), id);
     }
+    if (boot_modules.empty()) return;
     const auto d = rt->iopDebugSnapshot();
-    std::fprintf(stderr, "[iop] stopped %d idle IOP modules (P93): %u modules, %u threads, %u rpc servers left\n",
+    std::fprintf(stderr, "[iop] stopped %d boot-only modules (P109): %u modules, %u threads, %u rpc servers left\n",
                  stopped, d.emulatorLoadedModules, d.emulatorThreads, d.emulatorRpcServers);
 }
 void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
@@ -279,7 +287,7 @@ void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     uint64_t n = flips.fetch_add(1, std::memory_order_relaxed) + 1;
     flip_tick = rt->eeScheduler().currentVSyncTick();
     spin_armed = false;
-    if (n == 1) stop_idle_sound_modules(rt);
+    if (n == 1) stop_boot_modules(rt);
     if (on_flip) on_flip(n);
     guest_flFlip(ram, c, rt);
     if (on_flip_post) on_flip_post(n, rt);
@@ -314,7 +322,7 @@ void install(PS2Runtime &runtime) {
         guest_flFlip = runtime.lookupFunction(0x001358F0);
         { const Binding b_ = CVS2_OVR(0x001357C0, vblank_interrupt); runtime.replaceFunction(b_.address, b_.fn); }
         { const Binding b_ = CVS2_OVR(0x001358F0, flip); runtime.replaceFunction(b_.address, b_.fn); }
-        if (runtime.hasFunction(0x0010B930)) {  // P93 idle IOP modules
+        if (runtime.hasFunction(0x0010B930)) {  // P109 no IOP modules
             guest_sifLoadModule = runtime.lookupFunction(0x0010B930);
             { const Binding b_ = CVS2_OVR(0x0010B930, sif_load_module); runtime.replaceFunction(b_.address, b_.fn); }
         }
