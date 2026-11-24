@@ -168,24 +168,6 @@
     "origin": "2026-11-23 P65 boot coverage"
    },
    {
-    "id": "D26",
-    "order": 187,
-    "phase": "T1",
-    "size": "L",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-swarm.md (Orchestrator steps, D25 run notes)",
-     "try/scratch/swarm_d25_9/lessons.txt"
-    ],
-    "title": "Opus closer sweep over the 150 hidden diff 1-20 near misses",
-    "description": "2026-11-24: matching.py bands shows only 16 targets at diff <= 20, but matching.db holds 150 game targets at stored diff 1-20: 84 available but parked by R182 supervisor visits, 62 submitted by earlier Sonnet swarms, 4 blocked. Opus closers matched 20 of the last 29 D25 near misses. Run the swarm procedure on them nearest diff first, TU-grouped, 5-6 targets per Opus worker, scoring earlier drafts with match_swarm.py prior; the D19/D23 register-shift ones (a2/a3 where ours a0/a1) included. Pool list: sqlite3 try/matching/matching.db \"select target,status,best_diff from targets where status in ('submitted','blocked','available') and best_diff between 1 and 20 order by best_diff\".",
-    "done_when": "Every pool target has had one Opus closer pass (integrated or its RESULT line and best draft recorded in the note); Runs rows in docs/matching-swarm.md.",
-    "note": "2026-11-24 runs 1-2 (d26-1, d26-2; 6 Opus closers each): diff 1-9, 65 targets, 19 integrated (902 -> 883; 42a23bd4, e300468f, df28b18e by hand with a c_data anon). Left in the pool: diff 10-20 (about 80) plus the 46 run 1-2 near misses (results in try/scratch/swarm_d26_1 and _2/raw_results.txt; about half are the D19 shift). 2026-11-24 runs 3-5 (d26-3..5): diff 10-24, 99 claims, 51 integrated (883 -> 832; 5 TU prep commits, copy_gr_sub by hand). Rejected as fakes: ex/ex_model_001 (invented Push_work arg1) and auto/auto_load0a (dead if (r) break;); src already has both idioms in op_model_002 and auto_load04/12. Blocked on callees still asm: replay Replay_play_main/pause (Replay_play_sub), pl_1B4C80/cursor_sub (point_lever_ck, point_hosei, point2id). sprint/__sprint_0011C640 is GCC newlib code: should be classed library. Left: about 66 untried at diff 14-30 (matching.db) and the run 1-5 near misses (raw_results.txt in try/scratch/swarm_d26_1..5; about half are the D19 shift). 2026-11-24 (D27): the 44 run 1-5 register-shift near misses (+17 from D19 = 61 unique) are traced to mwccps2.exe VA 0x5355C8 helper_use_regs[0] leaking $a0|$a1 across multi-file builds and parked on D27. 2026-11-24 (D27 Done): 60 of the 61 register-shift targets matched under the seeded build (832 -> 772); the run 1-5 near misses no longer include that cluster (only bat/bat_d00_init left, parked). Swarm run d27-1 recorded in docs/matching-swarm.md Runs. 2026-11-24 (run 6, d26-6): every stored draft of the 762 live game targets in the 402 seeded TUs rescored under the seeded compile (try/scratch/d26_seeded/, 1,072 drafts): 5 MATCH (772 -> 767; 14e5d6d3, af718b12), 62 improved and stored, 215 unchanged, 428 worse than their stored unseeded diff (R199), 52 unscored. Opus swarm d26-6 on the 35 nearest seeded residuals: 11 integrated (767 -> 756, 8aabfc6c); results try/scratch/swarm_d26_6/raw_results.txt, notes in docs/matching-swarm.md. Left: register/scheduling-only diffs (hr_work_mov03, his_model_004, esel_work_mov13_01, camera grids, op_sound_006) and two typing blockers (D28). The pool for further passes is the seeded scores, not matching.db best_diff (R199). 2026-11-24 (R199 done): matching.db best_diff now holds seeded scores. Run 7 pool: 165 live game targets at seeded diff 6-50 not in run 6 and not known fakes/blocked (7 at 6-20, 158 at 21-50; 160 available or submitted, 5 blocked), listed in try/scratch/d26_seeded/run7_pool.txt. 2026-11-24 (run 7 wave 1, d26-7): Hydrogen closer swarm (2 XHigh + 4 High) claimed 36 TU-grouped targets (worked 34 before Gemini quota stop at 8% left; plmemInit and continue_cont unstarted and recovered): 17 integrated (498673ce..4d3c5735, 756 -> 739 game INCLUDE_ASM) plus 5 TU prep commits (f023e764..a7b831e1). Left from run7_pool.txt: 131 untried (incl. plmemInit, continue_cont) + 17 Wave 1 near misses (bat_400_move 2, dm23_work_mov 2, pshl_tbl_set 4, type05_mv00 7, serifu_window 8, CpSnd_wk_vo_Req 10, CpSnd_pl_vo_Req 12, fmsInitialize 13, nage_range_ck 14); results try/scratch/swarm_d26_7/raw_results.txt, notes in docs/matching-swarm.md. 2026-11-24 (run 7 waves 2-4, d26-7b/c/d; Opus 5.5 orchestrator + 6 Opus swarm-matcher closers per wave): 108 claims (13 wave 1 near misses + plmemInit/continue_cont + 93 untried), 60 integrated by the gate plus 4 by hand (739 -> 676 game INCLUDE_ASM; 10 TU prep commits; b2810273 pl2c_appear00 local initializer moved to C data; 42871d18 PLW u16 *unk_4EC at 0x4EC and s32 pl_char_move in plw.h, which let esel_sel_stg, sel_stage and pl_char_move land without the (&lever_src)[-1] idiom). Held: pl1e/pl1e_spb6 MATCHes in tucmp but its sdata anon_924 cut leaves the after-section at an odd address, so implicit .short/.word alignment shifts it by 8 (strip_c_data limitation, R239); pl2f/hit_range_ck3 reads an uninitialised t0 (no honest source). Near misses at diff 2-6: bat_400_move 2 (xor operand order), pshl28_02_int 2, set_col_00 2, tk_lose_mv 2, ef_fire_mov 3, tournament_uv 4, tk_number_mv 4, obj03_mv 4 (prep needed), dm24_work_mov 5, copy_col_setbuffer 5, nail_char_set 6, dm20_01_work_move_06 6. Results try/scratch/swarm_d26_7b, _7c, _7d/raw_results.txt. Left untried: 33 targets in try/scratch/d26_seeded/run7_left.txt (30 at seeded diff 46-50, 3 blocked: body/Pl_color_set, kh/create_kouho, cmd/cmd_ck_shot).",
-    "origin": "2026-11-24 matching.db near-miss survey (D25 run 9 session)"
-   },
-   {
     "id": "D28",
     "order": 188,
     "phase": "T1",
@@ -223,6 +205,7 @@
    "D20",
    "D21",
    "D23",
+   "D26",
    "D27"
   ]
  },
