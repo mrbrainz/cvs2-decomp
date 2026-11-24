@@ -469,7 +469,48 @@ void WorkStackClear(void) {
     } while (i < 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pull", WorkStackSort);
+void WorkStackSort(void);
+void WorkStackSort(void) {
+    s32 i;
+    s32 j;
+    s32 k;
+    void *a;
+    void *b;
+    void **q;
+    void **p;
+    s8 *ctr;
+    void **base;
+    s8 n;
+
+    ctr = (s8 *)&Trans_stk_ctr;
+    base = Trans_stk_ptr[0];
+    i = 0;
+    do {
+        if (*ctr >= 2) {
+            j = 0;
+            p = base;
+            while (n = *ctr, j < n - 1) {
+                k = j + 1;
+                q = &base[k];
+                while (k < n) {
+                    a = *p;
+                    b = *q;
+                    if (((s8 *)a)[0x8B] < ((s8 *)b)[0x8B]) {
+                        *p = b;
+                        *q = a;
+                    }
+                    q++;
+                    k++;
+                }
+                p++;
+                j++;
+            }
+        }
+        i++;
+        ctr++;
+        base += 0x80;
+    } while (i < 8);
+}
 
 void Player_trans(void);
 void Player_trans(void) {
