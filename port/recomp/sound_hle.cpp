@@ -111,6 +111,7 @@ int install_sound(PS2Runtime &runtime, const char *disc_root) {
     if (disc_root && !std::getenv("PORT_ELF")) setenv("PORT_ELF", (std::string(disc_root) + "/SLUS_202.46").c_str(), 1);
     int n = 0;
     for (auto &b : bindings) n += runtime.replaceFunction(b.address, b.fn) ? 1 : 0;
+    set_sound_hle(n > 0);
     return n;
 }
 }

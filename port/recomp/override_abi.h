@@ -17,6 +17,8 @@ uint32_t callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &runtime,
 void install(PS2Runtime &runtime);
 // P05 sound_hle.cpp: sd*N driver entry points -> host_snd; CVS2_SOUND=0 disables. Returns bindings installed.
 int install_sound(PS2Runtime &runtime, const char *disc_root);
+// P93: install_sound reports whether the sound driver HLE is bound (the IOP sound modules then idle).
+void set_sound_hle(bool active);
 // flFlip 0x1358F0 entries since install (s80r probe frame counter).
 uint64_t flip_count();
 // Called on each flFlip entry with the new count, before the guest body (s80r2).
