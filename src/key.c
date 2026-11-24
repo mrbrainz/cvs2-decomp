@@ -1320,7 +1320,7 @@ static void key_r_cursor(void) {
 }
 
 s32 apiask_34_ShorterKouho(u8 *, u8 *);
-s32 letlenB(u8 *, u8);
+s32 letlenB(u8 *, s32);
 static void key_l_cursor(void) {
     s32 temp_v0;
 
