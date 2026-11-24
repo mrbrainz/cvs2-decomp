@@ -63,7 +63,8 @@ void dm20_init(void) {
 
 M2C_UNK CpSnd_stream_play(M2C_UNK);
 static void dm20_mes_init(void);
-M2C_UNK dm20_work_set();
+void dm20_work_set();
+static void dm20_work_move();
 M2C_UNK screen_init();
 M2C_UNK stage_set_init();
 void dm20_wait();
