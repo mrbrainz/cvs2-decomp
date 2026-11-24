@@ -8,7 +8,7 @@ static void draw_cockpit_front();
 static void draw_cockpit_back();
 extern void draw_playe_name(void);
 extern void SerifuDraw(void);
-extern void draw_work_stack(void);
+static void draw_work_stack(void);
 extern s32 flMeltTransUpdate(void *);
 extern u8 pl_mt[];
 void draw_game(void);
@@ -341,7 +341,65 @@ static void draw_work_model(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_work_model2);
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_work_stack);
+M2C_UNK camera_set_on_player_grid(M2C_UNK);
+M2C_UNK cptrans_bdogef(void *);
+M2C_UNK cptrans_effect(void *);
+M2C_UNK cptrans_player(void *);
+extern s8 Trans_stk_ctr[8];
+extern u8 Trans_stk_ptr[];
+extern s32 sys_obj_prio[];
+static void draw_work_stack(void)
+{
+  s32 var_s0;
+  s32 var_s1;
+  void **var_s2;
+  u8 *var_s3;
+  s8 *var_s4;
+  void *temp_a0;
+  flClear(0, 0);
+  flSetRenderState(0x67, 3);
+  *((s32 *) (((s8 *) Sys) + 0x28)) = 0;
+  sys_obj_prio[0] = 0xBF59999A;
+  sys_obj_prio[1] = 0xBF19999A;
+  sys_obj_prio[2] = 0xBEB33334;
+  sys_obj_prio[3] = 0xBDCCCCD0;
+  sys_obj_prio[4] = 0x3E199998;
+  sys_obj_prio[5] = 0x3ECCCCCC;
+  sys_obj_prio[6] = 0x3F266666;
+  sys_obj_prio[7] = 0x3F666666;
+  camera_set_on_player_grid(0);
+  var_s0 = 7;
+  var_s3 = Trans_stk_ptr + 0xE00;
+  var_s4 = Trans_stk_ctr + 7;
+  do
+  {
+    var_s1 = 0;
+    var_s2 = (void **) var_s3;
+    for (; var_s1 < (*var_s4); var_s1++)
+    {
+      temp_a0 = *var_s2;
+      switch (*((u8 *) (((s8 *) temp_a0) + 3)))
+      {
+        case 0xFF:
+          cptrans_player(temp_a0);
+          break;
+        case 0x3:
+        case 0x4:
+          cptrans_effect(temp_a0);
+          break;
+        default:
+          cptrans_bdogef(temp_a0);
+          break;
+      }
+      var_s2++;
+    }
+    var_s0--;
+    var_s3 -= 0x200;
+    var_s4--;
+  } while (var_s0 >= 0);
+
+  flSetRenderState(0x67, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_playe_name);
 

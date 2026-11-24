@@ -508,7 +508,24 @@ void hit_mark_sub(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", shl_slow_ck);
+void shl_slow_ck(PLW *atk, PLW *def) {
+    PLW *temp_s0;
+    ATKBOX *temp_s1;
+
+    temp_s1 = def->hit_atk;
+    temp_s0 = atk->owner;
+    if (at_shl_ck(atk) == 1) {
+        def->unk_17C[6] = 1;
+        if (temp_s1->kind == 2) {
+            temp_s0->unk_194 = 2;
+            def->unk_194 = -2;
+        } else {
+            temp_s0->unk_194 = 1;
+            def->unk_194 = -1;
+            return;
+        }
+    }
+}
 
 void hit_flag_set(PLW *atk, PLW *def) {
     ATKBOX *temp_s1;

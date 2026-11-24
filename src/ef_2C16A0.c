@@ -11,7 +11,7 @@ void ef_just_dif_set(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 extern u8 model_work[];
-extern u8 ef_just_dif_move[];
+static void ef_just_dif_move(void *arg0);
 static void ef_just_dif_public(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
@@ -113,4 +113,36 @@ static void ef_just_dif_public(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C16A0", ef_just_dif_move);
+f32 motion_float_liner(s32, s32, s32);
+extern s8 set01_cnt_tbl[8];
+extern s32 set01_mot_tbl[];
+static void ef_just_dif_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *a1c = arg0;
+    struct { s8 p[0x48]; f32 a; f32 b; } *f = arg0;
+    f32 temp_f0;
+    s8 idx;
+    s32 *m;
+    s8 *c;
+
+    if (a1c->v >= 0xD) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        Push_work();
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    idx = M2C_FIELD(arg0, s8 *, 0x22);
+    m = &set01_mot_tbl[idx];
+    c = &set01_cnt_tbl[idx];
+    f->a = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0);
+    f->b = (f32) (motion_float_liner(m[1], a1c->v, c[1]) / 16.0);
+    if (M2C_FIELD(arg0, s8 *, 0x20) != 0) {
+        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) | 0x400;
+        temp_f0 = (f32) (motion_float_liner(m[2], a1c->v, c[2]) / 16.0);
+        M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0;
+        M2C_FIELD(arg0, f32 *, 0x68) = temp_f0;
+        M2C_FIELD(arg0, f32 *, 0x64) = temp_f0;
+    }
+    a1c->v = (s16) (a1c->v + 1);
+    f->a *= 0.5f;
+    f->b *= 0.5f;
+}

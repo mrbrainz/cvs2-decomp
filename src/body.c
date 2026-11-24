@@ -317,7 +317,7 @@ block_37:
 INCLUDE_ASM("asm/nonmatchings/body", body_main);
 
 M2C_UNK ClearBonusCalc(s8);
-M2C_UNK next_demo_ck();
+static void next_demo_ck(void);
 s32 next_score_ck();
 void body_wait(void);
 void body_wait(void) {
@@ -677,7 +677,43 @@ static void game_round_end_ck(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", game_round_next);
 
-INCLUDE_ASM("asm/nonmatchings/body", next_demo_ck);
+void BossBattleCheck(void);
+static void next_demo_ck(void) {
+    s32 idx;
+    s8 *q;
+    PLW **o;
+    PLW *op;
+    s8 t;
+
+    if (Sys->unk_03B[0xCB] == 0) return;
+    if (Sys->unk_03B[0xB] == 1) {
+        if ((Sys->unk_03B[0xC5] > 0x2E) && (Sys->unk_03B[0x13] == 0) && (Sys->unk_03B[0xC8] != 0)) {
+            Sys->unk_03B[0xCD] = 1;
+        }
+        return;
+    }
+    BossBattleCheck();
+    if (Sys->unk_13F[9] != 0) return;
+    if (Sys->unk_03B[0xE3] != 0) return;
+    if ((Sys->unk_03B[0xD5] == 0) && (Sys->unk_03B[0xC8] != 0) && (Sys->unk_03B[0xC5] > 3)) {
+        Sys->unk_03B[0xCD] = 1;
+    }
+    Sys->unk_13F[0] = Sys->unk_03B[0xD6];
+    Sys->unk_03B[0xCE] = 0;
+    idx = Sys->unk_03B[0xD6] * 0x5D0;
+    q = (s8 *)&player_work->unk_54B + idx;
+    o = (PLW **)((u8 *)&player_work->opp + idx);
+    op = *o;
+    if (*q & 2) {
+        t = op->unk_518[4];
+        switch (t) {
+        case 0xD: Sys->unk_03B[0xCE] = 1; break;
+        case 0x19: Sys->unk_03B[0xCE] = 2; break;
+        case 0x2D: Sys->unk_03B[0xCE] = 3; break;
+        case 0x2E: Sys->unk_03B[0xCE] = 4; break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", pl_hp_recover);
 
