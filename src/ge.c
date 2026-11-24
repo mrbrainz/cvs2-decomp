@@ -25,9 +25,35 @@ void GrooveEditMain(void) {
     GameTransSet(draw_dm23);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_edit00);
-
+typedef struct {
+    s16 money;
+    s8 unk2;
+    s8 gauge;
+    s8 sys0[6];
+    s8 sys1[10];
+} GrooveWork;
+extern GrooveWork gr_diff_w[2];
+extern GrooveWork CS_Groove_Work[2];
 static void groove_edit00_sub();
+static void copy_groove_work(s32 arg0);
+extern s8 ge_fire;
+extern s8 mc_id;
+void groove_edit00(void);
+void groove_edit00(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[3] += 1;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[5] = 0;
+        mc_id = 0;
+        Sys->unk_000[6] = 0;
+        ge_fire = 0;
+        groove_edit00_sub();
+        copy_groove_work(2);
+        gr_diff_w[0] = CS_Groove_Work[0];
+        gr_diff_w[1] = CS_Groove_Work[1];
+    }
+}
+
 static void groove_edit00_sub(void) {
     Palette_Init();
     Texture_Init();
@@ -322,15 +348,7 @@ static void subsystem_check(void) {
     groove_money_limit_ck();
 }
 
-typedef struct {
-    s16 money;
-    s8 unk2;
-    s8 gauge;
-    s8 sys0[6];
-    s8 sys1[10];
-} GrooveWork;
 extern s16 ge_money[2];
-extern GrooveWork CS_Groove_Work[2];
 extern s8 ge_yn_f;
 extern s8 mc_id;
 void mode_edit_0006(void);
@@ -448,13 +466,11 @@ void mode_edit_0009(void) {
     }
 }
 
-static void copy_groove_work(s32 arg0);
 static void restore_groove_work(s32);
 static void restore_groove_work2(s8 arg0, s32 arg1);
 extern s8 mc_w[8];
 M2C_UNK copy_buff_to_buff(s8, s8);
 extern s8 ge_fire;
-extern GrooveWork gr_diff_w[2];
 void mode_save(void);
 void mode_save(void) {
     switch (Sys->unk_000[4]) {
