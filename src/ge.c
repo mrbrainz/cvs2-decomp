@@ -12,6 +12,17 @@ extern void (*gr_mode_move_jp__751[])();
 static void gr_edit_move();
 #include "m2c.h"
 s32 ex_usable_check();
+typedef struct {
+    float x;
+    float y;
+    float z;
+} GeWinV3;
+typedef struct {
+    float x;
+    float y;
+} GeWinV2;
+M2C_UNK spr_window_set(GeWinV3 *, GeWinV2);
+
 
 INCLUDE_ASM("asm/nonmatchings/ge", spr_window_set);
 
@@ -407,16 +418,6 @@ block_15:
     ge_warning_disp(var_a0);
 }
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-} GeWinV3;
-typedef struct {
-    float x;
-    float y;
-} GeWinV2;
-M2C_UNK spr_window_set(GeWinV3 *, GeWinV2);
 static void ge_window_set(void);
 static void ge_window_set(void) {
     GeWinV3 pos;
