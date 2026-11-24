@@ -84,7 +84,7 @@ void gameover_init(void) {
 
 static void sand_storm_set();
 static void name_entry_set(void);
-M2C_UNK gemeover_set00();
+static M2C_UNK gemeover_set00(void);
 M2C_UNK gemeover_set01();
 void gameover_move(void);
 void gameover_move(void) {
@@ -289,11 +289,47 @@ void gover_set_0001(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set00);
+void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+extern u8 model_work[];
+extern u8 gover_ang[];
+extern u8 gover_pos[];
+extern u8 gover_scl[];
+static M2C_UNK gemeover_set00(void) {
+    struct gov_v3 { f32 x, y, z; };
+    PLW *p;
+    s32 i;
+    struct gov_v3 *pos;
+    struct gov_v3 *ang;
+    struct gov_v3 *scl;
+
+    pos = (struct gov_v3 *)gover_pos;
+    ang = (struct gov_v3 *)gover_ang;
+    scl = (struct gov_v3 *)gover_scl;
+    for (i = 0; ((i << 0x18) >> 0x18) < 2; i = ((i + 1) << 0x18) >> 0x18) {
+        if ((p = (PLW *)Pull_work(0, 5, 0)) == 0) {
+            return;
+        }
+        p->move = (void (*)(PLW *))gover_set_move;
+        p->unk_002 = 0;
+        p->unk_023 = 0;
+        p->unk_020 = (s8)i;
+        *(struct gov_v3 *)&p->unk_030 = *pos;
+        *(struct gov_v3 *)&p->unk_07C = *ang;
+        *(struct gov_v3 *)&p->unk_048 = *scl;
+        p->vel_x = ((i << 0x18) >> 0x18) + 0xF8;
+        p->unk_088 = p->vel_x;
+        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+        p->timer = 0;
+        p->timer2 = 0;
+        p->disp_flags = 0x15;
+        pos += 3;
+        ang += 3;
+        scl += 3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set01);
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
 static void sand_storm(PLW *wk);
 static void sand_storm_set(void) {
     PLW *temp_v0;
