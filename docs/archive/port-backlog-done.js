@@ -1386,6 +1386,27 @@
   "note": "2026-11-24 (claude-opus-5.5, f3d71f2a): tools/recomp_vu1_inventory.py (+test) decodes the 49 flib shader descriptors: 49 distinct microprograms loaded from VU address 0 (81-598 instructions, 7 split over several MPGs), three E-bit stops each; table in port/FLIB.md, Microprogram inventory and VU1 execution harness. A CVS2_VU1_TRACE run of the P68 pad script executed 7 of them (param_0011_0006, 0012_0006, 0023_0002, 0025_0002, 002b_0002, 002f_0002, 0031_0002), every code image matched a descriptor, all starts at PC 0 (MSCAL) or MSCNT, all from flPS2DmaInterrupt 0x1238C0 (D1_CHCR writes, not sceDmaSend, so the harness hooks PS2Memory's public MSCAL/MSCNT callbacks instead of the sceDmaSend wrapper the ticket named). port/recomp/vu1_trace.cpp records each execution and replays a flip on a fresh runtime: flips 2050-2052, 1,308 executions, 981 GIF packets, 0 differences in packets, data memory and VU1State (cycles excluded: the core's running total). Findings for P92: XGKICK completes during the next execution; decode cache keyed by code generation. Default run unchanged, P68 hashes match."
  },
  {
+  "id": "P92",
+  "order": 60,
+  "phase": "Q9",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P91"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/FLIB.md Microprogram inventory and VU1 execution harness (P91)",
+   "port/recomp/vu1_trace.cpp",
+   "port/recomp/ee_fpu.h",
+   "docs/archive/port-backlog-done.js P07 note"
+  ],
+  "title": "Full speed 2: run the flib VU1 microprograms as native code at the MSCAL/MSCNT hook",
+  "description": "Implement the P91 microprograms as host code in port/recomp (our code, PS2Recomp unedited), entered from PS2Memory's MSCAL/MSCNT callbacks as vu1_trace.cpp does (VU1 work starts from flPS2DmaInterrupt D1_CHCR writes, not sceDmaSend) and submitting the same GIF packets through the memory's GIF path. Start with the 7 programs the P68 path executes, then the rest of the 49. Keep the stock core's observable behaviour: VU float results bit for bit (rounding, clamping, FMAC order), XGKICK packets read from VU memory at transfer time and finishing in the next execution when the stock core does, VI/VF/ACC/Q/P/I state at each stop. Any execution of a program not implemented falls back to the stock interpreter. Recommended over native flExecuteClay drawing for now because it keeps guest state and frames identical and needs no 3D renderer parity work.",
+  "done_when": "With the native path on, CVS2_VU1_REPLAY of recorded P68 fight flips shows 0 differences, P68 state and frame hashes are unchanged, and the fight flips/s gain and remaining VU1 share are measured.",
+  "note": "2026-11-24: Done for the six P68-path programs other than param_0031_0002 (split: P110 clippers, P111 the other 36 translated programs, P112 GS raster throughput). tools/recomp_vu1_native.py translates microprograms into port/build/vu1-native (stock-core arithmetic, fused MADD/MSUB as llvm.fmuladd, static latency checks for Q/P/flag reads, no store after XGKICK); port/recomp/vu1_native.cpp runs them from the MSCAL/MSCNT callbacks, default on, CVS2_VU1_NATIVE=0 stock. Replay of stock recordings (flips 640-642, 1780-1782, 2050-2052) 0 differences over 2,853 executions; CVS2_VU1_DIFF special-value mutation 0 differences over 9,324; P68 state+frame hashes match (462,422 native, 3,024 stock executions). Fight 47.8 -> 49.5 flips/s; VU1 share of the main thread 58% -> 4.3%; the fight now waits 55% on the GS raster worker. port/recomp/README.md Native VU1 microprograms (P92)."
+ },
+ {
   "id": "P93",
   "order": 61,
   "phase": "Q9",

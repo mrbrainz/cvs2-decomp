@@ -414,24 +414,60 @@
     "done_when": "A recorded run per mode reaches its exit or ending without Unimplemented or STALL; the network entry fails with the game's own error or is hidden by an override; results listed in port/recomp/README.md."
    },
    {
-    "id": "P92",
-    "order": 60,
+    "id": "P110",
+    "order": 60.2,
     "phase": "Q9",
-    "size": "L",
+    "size": "M",
     "status": "Backlog",
     "depends": [
-     "P91"
+     "P92"
     ],
     "row": "Port / Static recomp",
     "read": [
-     "port/FLIB.md Microprogram inventory and VU1 execution harness (P91)",
-     "port/recomp/vu1_trace.cpp",
-     "port/recomp/ee_fpu.h",
-     "docs/archive/port-backlog-done.js P07 note"
+     "port/recomp/README.md Native VU1 microprograms (P92)",
+     "tools/recomp_vu1_native.py",
+     "tools/compilers/ps2recomp/ps2xRuntime/src/lib/vu/ps2_vu1_core.cpp progressXgkick"
     ],
-    "title": "Full speed 2: run the flib VU1 microprograms as native code at the MSCAL/MSCNT hook",
-    "description": "Implement the P91 microprograms as host code in port/recomp (our code, PS2Recomp unedited), entered from PS2Memory's MSCAL/MSCNT callbacks as vu1_trace.cpp does (VU1 work starts from flPS2DmaInterrupt D1_CHCR writes, not sceDmaSend) and submitting the same GIF packets through the memory's GIF path. Start with the 7 programs the P68 path executes, then the rest of the 49. Keep the stock core's observable behaviour: VU float results bit for bit (rounding, clamping, FMAC order), XGKICK packets read from VU memory at transfer time and finishing in the next execution when the stock core does, VI/VF/ACC/Q/P/I state at each stop. Any execution of a program not implemented falls back to the stock interpreter. Recommended over native flExecuteClay drawing for now because it keeps guest state and frames identical and needs no 3D renderer parity work.",
-    "done_when": "With the native path on, CVS2_VU1_REPLAY of recorded P68 fight flips shows 0 differences, P68 state and frame hashes are unchanged, and the fight flips/s gain and remaining VU1 share are measured."
+    "title": "Native VU1 clipper programs: stores after a mid-run XGKICK and in-latency Q reads",
+    "description": "tools/recomp_vu1_native.py rejects the 7 multi-MPG clipper programs (param_0007_0002, 0007_0004, 0015_0002, 0030_0002, 0031_0002, 0032_0002, 0500_0004): six store to VU memory while an XGKICK started mid-program may still be copying (the stock core copies one qword per 2 cycles from memory as it is then), and 0007_0002 reads Q 2 pairs after an RSQRT (latency 13), so it sees the old Q unless stalls intervene. Supporting them needs the stock core's cycle count after the kick (its stall model), or a proof that the stores never overlap the packet, or a hand-over to the stock core at the kick. param_0031_0002 runs on the P68 path (756 runs, 2,268 resumes).",
+    "done_when": "The generator accepts the clipper programs it can prove; param_0031_0002 runs natively on the P68 path with CVS2_VU1_REPLAY and CVS2_VU1_DIFF of recorded flips that execute it at 0 differences and P68 hashes unchanged."
+   },
+   {
+    "id": "P111",
+    "order": 60.3,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P92"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md Native VU1 microprograms (P92)",
+     "port/FLIB.md Microprogram inventory and VU1 execution harness (P91)"
+    ],
+    "title": "Verify and enable the 36 translated VU1 programs the P68 path never runs",
+    "description": "tools/recomp_vu1_native.py --all translates 42 of 49 descriptors, but only the six on the P68 path were verified, so the default build includes only those. Record stock VU1 traces (CVS2_VU1_TRACE) of scenes that run the others (other stages, characters, modes; first find which via the trace inventory), replay them through the native path and run CVS2_VU1_DIFF, then build with every verified program.",
+    "done_when": "Each enabled program has a recorded replay and CVS2_VU1_DIFF at 0 differences; the default generator list includes them; P68 hashes unchanged."
+   },
+   {
+    "id": "P112",
+    "order": 60.4,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P92"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/recomp/README.md Native VU1 microprograms (P92)",
+     "port/recomp/gs_raster.cpp",
+     "port/recomp/gs_worker.h"
+    ],
+    "title": "Full speed 3: GS raster worker throughput in the fight",
+    "description": "With native VU1 (P92) the fight main thread waits 55% of the time in GsWorkerBackend::Sync for the banded GS raster worker (writePixel, sampleTexture, lookupClut dominate); the fight runs at 49.5 flips/s. Speed the raster up without changing its output: more bands or threads, cheaper per-pixel paths for the common texture/blend states, CLUT caching.",
+    "done_when": "Fight flips/s measured on the P68 loop rises toward 60 with the reference frame hashes and P68 state hashes unchanged; the remaining split between the main thread and the GS worker is measured."
    },
    {
     "id": "P94",
@@ -462,7 +498,8 @@
      "P92",
      "P93",
      "P94",
-     "P87"
+     "P87",
+     "P112"
     ],
     "row": "Port / Static recomp",
     "read": [
@@ -773,6 +810,7 @@
    "P86",
    "P90",
    "P91",
+   "P92",
    "P93",
    "P96"
   ]

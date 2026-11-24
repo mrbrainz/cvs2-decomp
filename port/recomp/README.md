@@ -345,6 +345,72 @@ each recorded flip adds a run_<flip>.vu1x of about 8 MB. The replay exits 0 only
 the same GIF packets, data memory and VU1State (without `cycles`); `CVS2_VU1_REPLAY_DIFF=1` prints the differing
 VU1State bytes. Neither variable changes anything when unset; the P68 hashes match with recording on.
 
+## Native VU1 microprograms (P92)
+
+`tools/recomp_vu1_native.py` translates flib shader microprograms (read from their descriptors' MPG uploads, as
+`recomp_vu1_inventory.py` does) into C++ in `port/build/vu1-native/vu1_programs.inc` (byte-derived, not committed).
+`recomp_build.py` regenerates it when it is missing or older than the generator, and compiles
+`port/recomp/vu1_native.cpp` (with `vu1_native_ops.h`) at -O2. `vu1_native_install` replaces PS2Memory's public
+MSCAL/MSCNT callbacks (probe and player). Each execution identifies the code image (once per
+`getVU1CodeGeneration()`), runs the matching program from its entry pc, and falls back to the stock
+VU1Interpreter for an unknown image or entry pc. `CVS2_VU1_NATIVE=0` keeps the stock core.
+The P91 trace records the stock core unless `CVS2_VU1_NATIVE=1`; the replay runs native unless it is `0`.
+
+How the translation stays bit-identical to the stock core (ps2xRuntime/src/lib/vu, read 2026-11-24):
+- **Arithmetic.** Every op repeats the stock code: operand normalisation, float result replaced from the long
+  double result on zero/overflow/underflow, MAC/status/sticky flags (product sticky included), FTOI via double.
+  The stock MADD/MSUB/OPMSUB compile to `llvm.fmuladd` (one rounding, `fneg` for MSUB), so the native code uses
+  `std::fma`. Both run under FE_TOWARDZERO.
+- **Timing.** The stock core stalls every VF/VI/ACC read until the producer's write lands, and stores land one
+  cycle later, so those reads see program order. It does not stall upper-slot Q reads, MFP or the flag reads
+  (FC*/FM*/FS*). The generator accepts a program only if each such read is at least the producer's latency in
+  pairs after it on every path (DIV/SQRT 7, RSQRT 13, flags 4, EFU 11-54). Pairs are a lower bound on cycles, so
+  the read always sees the committed value. A branch right after an IALU/LQI/SQI/MTIR write of its register reads
+  the old value (the core's branch backup). Lower and upper of a pair read the pre-pair state, and an upper write
+  suppresses the lower's write to the same VF register.
+- **XGKICK.** The stock core flushes its pipelines and any running kick when a program stops (`run()` ->
+  `flushPipelines`). A kick can only span executions when an execution uses the whole 65,536-cycle budget; the
+  recorded fight executions take at most 2,934 cycles. A kick with no store or second kick before the stop sends
+  the memory as it is at the kick, so the native code submits the packet there (PATH1, `submitGifPacket`).
+- **Hidden state.** After a stop, the stock core's only state outside VU1State is its working clip, which
+  `execute()` reloads and `resume()` keeps. Before a stock resume that follows a native execution or a replay
+  state write, a one-pair dummy `execute()` reloads it and VU1State is restored. `cycles` is left alone.
+
+2026-11-24, macOS arm64, O1: 6 of the 7 P68-path programs translate (0023/0025/0011_0006/0012_0006/002b/002f).
+param_0031_0002 stays stock: it stores after a mid-run XGKICK. With `--all`, 42 of 49 descriptors translate. The
+rejected 7 are the multi-MPG clippers: 0007_0004, 0015, 0030, 0031, 0032 and 0500 store after a kick, and
+0007_0002 reads Q 2 pairs after an RSQRT. The default build includes only the six programs that were verified.
+D/T bits are accepted: such a program falls back while FBRST enables D or T stops.
+
+```
+CVS2_VU1_TRACE=$PWD/try/scratch/p92/rec CVS2_VU1_TRACE_FLIPS=2050-2052 \
+  python3 port/tools/determinism.py record --pad port/recomp/p68_fight.pad --out try/scratch/p92/run --stop-flip 2600
+CVS2_VU1_REPLAY=$PWD/try/scratch/p92/rec PORT_HEADLESS=1 CVS2_SOUND=0 port/build/recomp-O1/probe disc/SLUS_202.46 disc
+CVS2_VU1_DIFF=6 CVS2_VU1_REPLAY=$PWD/try/scratch/p92/rec PORT_HEADLESS=1 CVS2_SOUND=0 port/build/recomp-O1/probe disc/SLUS_202.46 disc
+python3 tools/recomp_vu1_native.py build/SLUS_202.46.elf --all --report --out /tmp/x.inc   # verdict per program
+```
+
+`CVS2_VU1_DIFF=<rounds>` runs each recorded execution from its recorded inputs on both cores and compares them.
+Rounds after the first replace up to 24 float-looking data words (exponent 0x60-0x9F) with signed zeros,
+denormals, FLT_MIN/MAX, Inf, NaN or near-overflow values.
+
+Results (stock recordings of flips 640-642, 1780-1782 and 2050-2052; native replay):
+- **Replay:** 0 differences in packets, data memory and VU1State over 2,853 executions and 2,135 packets.
+- **Differential:** 0 differences over 9,324 executions (rec_f0 and rec_menu, 6 rounds); 2,401 of the rec_f0
+  executions changed the stock output under mutation.
+- **Full run:** P68 2,600-flip state and frame hashes match run_a with native on: 462,422 native executions,
+  3,024 stock (param_0031_0002), 0 escapes. The stock recording run matches too.
+- **Speed:** fight flips/s 47.8 stock -> 49.5 native (menus 58.8 both, vsync-bound; flips 1800-2600 from
+  probe.log, `try/scratch/p93/rate.py`).
+- **Profile** (`sample` 8 s at flip about 1,900):
+
+| core | MSCAL/MSCNT callback | GsWorkerBackend::Sync wait | main-thread samples |
+|---|---|---|---|
+| stock | 2,074 (58%) | 35 | 3,548 |
+| native | 146 (4.3%) | 1,880 (55%) | 3,432 |
+
+The fight is now bound by the GS raster worker (writePixel, sampleTexture, lookupClut).
+
 ## Native matched bodies in the fight (P85)
 
 Route step after P68: matched C replaces recompiled bodies only where pointer-safe. `tools/recomp_native_bodies.py`
