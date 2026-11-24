@@ -209,7 +209,7 @@ static void ef_power_max_move(PLW *wk) {
 }
 
 static void ef_tame_pos_set(void *arg0);
-extern u8 ef_tame_move[];
+void ef_tame_move(PLW *wk);
 void ef_tame_set(PLW *wk);
 void ef_tame_set(PLW *wk) {
     PLW *p;
