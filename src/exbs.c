@@ -1475,6 +1475,7 @@ end:
     return;
 }
 
+static void exbs_set_move13_sub(PLW *arg0);
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13);
 
 f32 flSin(f32);
