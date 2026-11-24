@@ -1005,7 +1005,21 @@ void gr_move0008(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_face_rewrite);
+extern u8 model_work[];
+static void gr_face_rewrite(PLW *wk, u8 arg1);
+static void gr_face_rewrite(PLW *wk, u8 arg1) {
+    s8 lo;
+
+    wk->unk_002 = 1;
+    wk->vel_x = (u8)wk->unk_021 * 6 + 0x28 + wk->unk_08C * 3;
+    lo = arg1 % 16;
+    wk->disp_flags |= 0x4000;
+    M2C_FIELD(wk, f32 *, 0x100) = 64.0f * (lo % 4) / 256.0f;
+    M2C_FIELD(wk, f32 *, 0x104) = 64.0f * (lo / 4) / 256.0f;
+    wk->unk_088 = wk->vel_x + (s8)(arg1 / 16);
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_001 = arg1;
+}
 
 extern u8 face_hide_x[];
 extern u8 model_work[];
