@@ -173,7 +173,24 @@ static void staff_model_set2(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", thunder_set0);
+extern u8 rnd_tbl__160[8];
+extern u8 time_tbl__159[6];
+static void thunder_set0(void);
+static void thunder_set0(void) {
+    s32 i;
+    s32 col;
+    u8 *p;
+
+    col = Rnd() & 7;
+    p = time_tbl__159;
+    i = 0;
+    do {
+        staff_model_sub(1, (s8) i, rnd_tbl__160[col], *p);
+        i += 1;
+        p += 1;
+    } while (i < 6);
+    M2C_FIELD(Sys, s16 *, 0x14) = 2;
+}
 
 extern u8 time_tbl__174;
 static void thunder_set1(void);
