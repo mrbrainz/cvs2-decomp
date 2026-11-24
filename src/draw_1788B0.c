@@ -129,7 +129,7 @@ void draw_AdDemo01(void) {
     draw_work_model(5);
 }
 
-M2C_UNK draw_work_model2(M2C_UNK);
+static void draw_work_model2(s32 arg0);
 void draw_AdDemo2();
 void draw_AdDemo2(void) {
     draw_initialize();
@@ -339,7 +339,116 @@ static void draw_work_model(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_work_model2);
+void flmatrLoad(void *, s32);
+void flvecApplyMat33(void *, void *, void *);
+static void draw_work_model2(s32 arg0) {
+    u8 *list[300];
+    f32 key[300];
+    f32 mat[16];
+    f32 v[3];
+    s32 n;
+    u8 *p;
+    u8 *a;
+    u8 *b;
+    u8 **lp;
+    f32 *kp;
+    u8 **s1;
+    s32 i;
+    s32 a2;
+    s32 a3;
+    s32 fl;
+    s32 t0;
+    f32 f0;
+    f32 f1;
+
+    n = 0;
+    flmatrLoad(mat, 0x21);
+    if ((arg0 & 0xFF) == 7) {
+        p = Work_chain_top[arg0 & 0xFF];
+        if (p != 0) {
+            do {
+                if (*(s8 *)(p + 2) != 0) {
+                    fl = *(s32 *)(p + 0x28);
+                    if (fl & 0x8000) {
+                        draw_work_sprite_sub(p);
+                    } else if (fl & 0x10000) {
+                        draw_work_board_sub(p);
+                    } else if (fl & 0x40000) {
+                        draw_work_board_sub2(p);
+                    } else if (*(s32 *)(p + 0x2C) != 0) {
+                        draw_work_model_sub(p, arg0);
+                    }
+                }
+                p = *(u8 **)(p + 0xC);
+            } while (p != 0);
+        }
+    } else {
+        p = Work_chain_top[arg0 & 0xFF];
+        if (p != 0) {
+            s1 = list;
+            kp = key;
+            lp = s1;
+            do {
+                *lp = p;
+                if (*(s32 *)(p + 0x28) & 1) {
+                    v[0] = 0.0f;
+                    v[1] = 0.0f;
+                    v[2] = *(f32 *)(p + 0x38);
+                    flvecApplyMat33(v, v, mat);
+                    *kp = v[2];
+                } else {
+                    *kp = 0.0f;
+                }
+                p = *(u8 **)(p + 0xC);
+                lp++;
+                kp++;
+                n++;
+            } while (p != 0);
+            t0 = n - 1;
+            if (t0 >= 0) {
+                do {
+                    a3 = -1;
+                    a2 = 1;
+                    if (t0 > 0) {
+                        do {
+                            a = list[a2 - 1];
+                            b = list[a2];
+                            f0 = key[a2 - 1];
+                            f1 = key[a2];
+                            if (!(f0 <= f1)) {
+                                a3 = a2 - 1;
+                                list[a3] = b;
+                                list[a2] = a;
+                                key[a3] = f1;
+                                key[a2] = f0;
+                            }
+                            a2 += 1;
+                        } while (t0 >= a2);
+                    }
+                    t0 = a3;
+                } while (a3 >= 0);
+            }
+            for (i = 0; i < n; i++) {
+                {
+                    a = *s1;
+                    if (*(s8 *)(a + 2) != 0) {
+                        fl = *(s32 *)(a + 0x28);
+                        if (fl & 0x8000) {
+                            draw_work_sprite_sub(a);
+                        } else if (fl & 0x10000) {
+                            draw_work_board_sub(a);
+                        } else if (fl & 0x40000) {
+                            draw_work_board_sub2(a);
+                        } else if (*(s32 *)(a + 0x2C) != 0) {
+                            draw_work_model_sub(a, arg0);
+                        }
+                    }
+                    s1++;
+                }
+            }
+        }
+    }
+}
 
 M2C_UNK camera_set_on_player_grid(M2C_UNK);
 M2C_UNK cptrans_bdogef(void *);
