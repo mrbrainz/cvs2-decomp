@@ -1,7 +1,9 @@
+#include "runtime/ee_scheduler.h"
 #include "override_abi.h"
 #include "../tools/override_log.h"
 #include "guest_bootstrap.h"
 #include <atomic>
+#include <string>
 #include <vector>
 #include <array>
 #include <algorithm>
@@ -174,9 +176,110 @@ void vblank_interrupt(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     rt->memory().gs().csr.fetch_or(kCsrVsint);
     guest_interrupt(ram, c, rt);
 }
+// P93 idle vsync wait. Every flFlip 0x1358F0 polls GS CSR VSINT at 0x1359D4..0x1359F8 until the VBlank
+// handler sets it (an earlier spin at 0x135940 runs only while flPs2State+0x40 0x45EE10 is set). Each pass
+// charges the EE scheduler 32 cycles and steps the IOP a few cycles, which is most of the fight's vsync
+// wait (P50). The spin has no call before it (flPs2State 0x45EDD0 is 0 in menus and fights), so the last
+// call, flPS2DmaWait 0x123EA0 (return 0x135908), posts a no-op Dmac event: the spin's first backward
+// branch checkpoint then returns to the dispatcher at 0x1359D4, as the VBlank-deadline checkpoint does
+// today (flFlip returns early and on_flip_post runs before VBlankStart is processed), and the override of
+// that slot runs. When the spin is certain (VSINT clear, no VBlank since flFlip entry, and no other EE
+// thread ready, since the spin would starve it), the thread waits for the next VBlank through the public
+// eeWaitVSyncTicks: the scheduler idles, charges the cycles up to the VBlank deadline in one step and
+// resumes at 0x1359D4, where the generated body's VSINT check then passes as after the spin.
+// CVS2_IDLE_VSYNC=0 keeps the spin; CVS2_IDLE_VSYNC_LOG=1 prints how often each condition kept it.
+Fn guest_dmaWait = nullptr, guest_spin = nullptr;
+uint64_t flip_tick = 0;
+bool spin_armed = false, spin_resume = false;
+bool idle_vsync_enabled() {
+    static const bool enabled = [] { const char *v = std::getenv("CVS2_IDLE_VSYNC"); return !v || std::strcmp(v, "0"); }();
+    return enabled;
+}
+bool other_thread_ready(EeScheduler &ee) {
+    const int self = ee.currentThreadId();
+    for (int id = EeScheduler::kMainThreadId; id <= EeScheduler::kLastThreadId; ++id) {
+        if (id == self) continue;
+        const GuestThread *t = ee.thread(id);
+        if (t && t->status == EeThreadStatus::Ready) return true;
+    }
+    return false;
+}
+void dma_wait(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    guest_dmaWait(ram, c, rt);
+    if (!idle_vsync_enabled() || c->pc != 0x00135908u) return;
+    spin_armed = true;
+    rt->postEeEvent(EeEvent{EeEventType::Dmac, 0, 0});
+}
+void vsync_spin(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    static const bool log = std::getenv("CVS2_IDLE_VSYNC_LOG") != nullptr;
+    static unsigned long seen, waits, vsint, tick, ready;
+    if (spin_armed && !spin_resume) {
+        spin_armed = false;
+        EeScheduler &ee = rt->eeScheduler();
+        if (log && ++seen % 600 == 0)
+            std::fprintf(stderr, "[idle-vsync] flips %llu waited %lu kept: vsint %lu tick %lu ready %lu\n",
+                         static_cast<unsigned long long>(flips.load()), waits, vsint, tick, ready);
+        if (rt->memory().gs().csr.load() & kCsrVsint) ++vsint;
+        else if (ee.currentVSyncTick() != flip_tick) ++tick;
+        else if (other_thread_ready(ee)) ++ready;
+        else {
+            ++waits;
+            spin_resume = true;
+            rt->eeWaitVSyncTicks(1, 0x001359D4u);
+        }
+    }
+    spin_resume = false;
+    guest_spin(ram, c, rt);
+}
+// P93 idle IOP modules. With the sound driver HLE (P05, sound_hle.cpp) the IOP sound modules the game
+// loads at boot get no RPC traffic, but each of their threads is rescanned by the IOP scheduler at every
+// EE checkpoint (beginNextReady/nextWakeCycle, P50). sceSifLoadModule 0x10B930 is wrapped to record the
+// id the runtime returns for each path; at the first flFlip (all ten modules load before it) the sound
+// modules are stopped through the public stopIopModule, which ends their threads and RPC servers.
+// CVS2_IOP_SOUND=1 keeps them; nothing is stopped while the guest sound bodies run (CVS2_SOUND=0).
+Fn guest_sifLoadModule = nullptr;
+std::vector<std::pair<std::string, int32_t>> iop_modules;
+bool sound_hle_active = false;
+void sif_load_module(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    const uint32_t path = word(*c, 4), ret = word(*c, 31);
+    guest_sifLoadModule(ram, c, rt);
+    if (c->pc != ret || !in_ram(path)) return;
+    const char *s = reinterpret_cast<const char *>(ram + (path & 0x01FFFFFFu));
+    iop_modules.emplace_back(std::string(s, strnlen(s, 128)), static_cast<int32_t>(word(*c, 2)));
+}
+void stop_idle_sound_modules(PS2Runtime *rt) {
+    const char *keep = std::getenv("CVS2_IOP_SOUND");
+    if (!sound_hle_active || (keep && std::strcmp(keep, "0"))) return;
+    // CVS2_IOP_STOP_MODULES=A.IRX,B.IRX replaces the list (diagnostic).
+    std::vector<std::string> names = {"LIBSD.IRX", "MODHSYN.IRX", "MODMIDI.IRX", "MODMSIN.IRX", "TSNDDRV.IRX", "CRI_ADXI.IRX"};
+    if (const char *list = std::getenv("CVS2_IOP_STOP_MODULES")) {
+        names.clear();
+        for (const char *p = list; *p;) {
+            const char *e = std::strchr(p, ',');
+            names.emplace_back(p, e ? size_t(e - p) : std::strlen(p));
+            p = e ? e + 1 : p + std::strlen(p);
+        }
+    }
+    int stopped = 0;
+    for (const auto &[path, id] : iop_modules) {
+        if (id <= 0) continue;
+        for (const std::string &name : names) {
+            if (name.empty() || path.find(name) == std::string::npos) continue;
+            int32_t result = 0;
+            if (rt->stopIopModule(id, &result)) ++stopped;
+            else std::fprintf(stderr, "[iop] could not stop %s (id %d)\n", path.c_str(), id);
+        }
+    }
+    const auto d = rt->iopDebugSnapshot();
+    std::fprintf(stderr, "[iop] stopped %d idle IOP modules (P93): %u modules, %u threads, %u rpc servers left\n",
+                 stopped, d.emulatorLoadedModules, d.emulatorThreads, d.emulatorRpcServers);
+}
 void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     rt->memory().gs().csr.fetch_and(~kCsrVsint);
     uint64_t n = flips.fetch_add(1, std::memory_order_relaxed) + 1;
+    flip_tick = rt->eeScheduler().currentVSyncTick();
+    spin_armed = false;
+    if (n == 1) stop_idle_sound_modules(rt);
     if (on_flip) on_flip(n);
     guest_flFlip(ram, c, rt);
     if (on_flip_post) on_flip_post(n, rt);
@@ -211,6 +314,16 @@ void install(PS2Runtime &runtime) {
         guest_flFlip = runtime.lookupFunction(0x001358F0);
         { const Binding b_ = CVS2_OVR(0x001357C0, vblank_interrupt); runtime.replaceFunction(b_.address, b_.fn); }
         { const Binding b_ = CVS2_OVR(0x001358F0, flip); runtime.replaceFunction(b_.address, b_.fn); }
+        if (runtime.hasFunction(0x0010B930)) {  // P93 idle IOP modules
+            guest_sifLoadModule = runtime.lookupFunction(0x0010B930);
+            { const Binding b_ = CVS2_OVR(0x0010B930, sif_load_module); runtime.replaceFunction(b_.address, b_.fn); }
+        }
+        if (runtime.hasFunction(0x00123EA0)) {  // P93 idle vsync wait
+            guest_dmaWait = runtime.lookupFunction(0x00123EA0);
+            guest_spin = runtime.lookupFunction(0x001359D4);
+            { const Binding b_ = CVS2_OVR(0x00123EA0, dma_wait); runtime.replaceFunction(b_.address, b_.fn); }
+            { const Binding b_ = CVS2_OVR(0x001359D4, vsync_spin); runtime.replaceFunction(b_.address, b_.fn); }
+        }
     }
     if (runtime.hasFunction(0x00123290)) {
         guest_makeLoadImage = runtime.lookupFunction(0x00123290);
@@ -230,6 +343,7 @@ void install(PS2Runtime &runtime) {
     }
 }
 void (*on_flip)(uint64_t) = nullptr;
+void set_sound_hle(bool active) { sound_hle_active = active; }
 void (*on_flip_post)(uint64_t, PS2Runtime *) = nullptr;
 uint64_t flip_count() { return flips.load(std::memory_order_relaxed); }
 }
