@@ -184,6 +184,25 @@
     "description": "Found in D26 run 6 (2026-11-24). pls26/type0C_int (seeded diff 12) reads s16 pairs at pls26_ty0C_tbl__308+0xC/+0xE, but that symbol (size 0x10) is the function table type0C_move calls, so the pair data at 0x3937CC looks folded into it by the split; check the data layout and xrefs and give the pair table its own symbol (UNVERIFIED until checked). cs_2DACE0/CS_PauseCheck (diff 5) needs lui at; lh %lo(CS_Pause_Work+8)(at), which wants a struct/union-typed CS_Pause_Work; the TU declares it s8[] four times and other functions use it as s8 *.",
     "done_when": "Both globals have evidence-backed declarations (symbol split or typed extern) with the build byte-identical, and both targets are matched or have a recorded best draft and reason in the note.",
     "origin": "2026-11-24 D26 run 6 (swarm d26-6)"
+   },
+   {
+    "id": "D29",
+    "order": 189,
+    "phase": "T1",
+    "size": "L",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md (Orchestrator steps, Runs d26-7b..d26-7f, D26 lessons)",
+     "try/scratch/swarm_d26_7f/lessons.txt",
+     ".claude/agents/swarm-matcher.md"
+    ],
+    "title": "Opus closer swarm over the seeded diff 51-150 band (282 game targets)",
+    "description": "2026-11-24, after D26: matching.db holds 282 live game targets (library TUs per candidates.LIB excluded) at seeded best_diff 51-150 in 110 TUs: 203 workable (26 available, 177 submitted by earlier swarms; 94 at 51-75, 46 at 76-100, 37 at 101-125, 26 at 126-150) and 79 blocked. D26 run 7 waves 2-5 (6 Opus swarm-matcher closers per wave, 33-36 TU-grouped targets) matched 50-75% of diff 24-50 targets at 11-13 points of a Pro 5-hour window per wave; larger functions need a rewrite from the asm with typed structs before tuning (lessons). Run the swarm procedure nearest diff first, TU-grouped, 6 targets per Opus worker, with match_swarm.py prior over try/scratch/swarm_d2* for hints and the D26 lessons file; give blocked targets one pass to check whether their blocker (asm callee, late declaration, stale m2c draft) is gone, as D26 wave 5 found for three. Pool: sqlite3 try/matching/matching.db \"select target,status,best_diff from targets where status in ('available','submitted','blocked') and best_diff between 51 and 150 order by best_diff\" (drop library TUs with candidates.LIB). Local array initializers need their anon moved to config/c_data.txt by hand (strip_c_data, then configure.py, then ninja; see R239 for odd-address cuts); reads through a neighbouring field need a real PLW field (gen_struct) instead.",
+    "done_when": "Every workable pool target has had one Opus closer pass (integrated, or its RESULT line and best draft recorded in try/scratch/swarm_<id>/raw_results.txt); blocked targets checked once; Runs rows and lessons in docs/matching-swarm.md; game INCLUDE_ASM before/after in the note.",
+    "note": "",
+    "origin": "2026-11-24 D26 closeout (Opus 5.5 session)"
    }
   ],
   "completed_ids": [
