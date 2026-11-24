@@ -12,6 +12,20 @@ Double-click `Matching Dashboard.command` and click **HD art gallery** in the he
 - **Rescan:** press it after adding files. The first open of a session scans the exports (a few seconds for about 178,000 files).
 - **Unmatched HD files:** files under the HD folder whose path matches no original.
 
+- **Compare view:** clicking a card opens it large with four modes.
+  - *Side by side*: the two images next to each other.
+  - *Wipe*: the upscale laid over the original scaled up to the same size (nearest neighbour). Drag on the image or move the slider: original on the left of the yellow line, upscale on the right.
+  - *Blend*: the slider sets the upscale's opacity.
+  - *Difference*: matching pixels go dark; a shifted upscale shows bright doubled edges.
+  - *Zoom* (fit, 1x, 2x, 4x) and *original pixel grid* draw one magenta cell per original pixel, so you can see whether edges still sit on the original pixel boundaries.
+- **Alignment score:** measured when the view opens, in the page.
+  - The original is scaled up nearest-neighbour to the upscale's size, both are reduced to at most 256 px, and the upscale is shifted up to two original pixels in each direction to find the shift that correlates best (brightness over grey, so transparency counts). Sub-pixel by parabola fit.
+  - It reports that best shift in original and upscaled pixels, the silhouette IoU (overlap of opaque pixels at zero shift; n/a for fully opaque images) and the correlation at zero and at the best shift.
+  - **Score** = 100 x (1 - shift distance in original pixels), floor 0: 100 means no measurable shift; a one-original-pixel shift scores 0. A card is flagged when the shift is 1/4 original pixel (1 upscaled pixel at 4x) or more, at the search limit, or IoU is below 0.9.
+  - Checked on 2026-11-24 with planted shifts: exact 4x nearest-neighbour 100; shifted (1, 0) measured +1.00, +0.00; (0.5, -0.5) measured +0.50, -0.50; (2, 1) on a 256 px texture measured +2.03, +1.04; a smoothed resize 100.
+  - The score measures position only, not quality: a blurry or recoloured upscale that sits in the right place still scores 100.
+- **Score alignment** (toolbar) scores every loaded upscaled card and adds a badge; the info line counts the misaligned ones.
+
 The folders are fixed: originals under `assets/`, upscales under `assets/hd/pack/`, expected scale 4x.
 
 ## 1. Export the originals (once per machine, needs `disc/`)

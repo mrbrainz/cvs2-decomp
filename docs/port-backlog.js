@@ -971,25 +971,6 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P128",
-    "order": 75.7,
-    "phase": "Q10",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "P127"
-    ],
-    "row": "Match / Live dashboard",
-    "read": [
-     "docs/hd-gallery.html",
-     "docs/hd-art-gallery.md"
-    ],
-    "title": "HD art gallery: overlay compare view with wipe slider and alignment score",
-    "description": "In the gallery's large view, overlay the upscaled image on the original scaled up to the same size (nearest neighbour), with a slider that wipes left to right between them, plus a toggle to flip/blend for spotting shifts. Score positional accuracy in the page (canvas, same-origin images): search small x/y offsets for the best match between the scaled original and the upscale, report the best offset in original pixels, silhouette overlap (IoU of opaque pixels) and correlation, and an overall alignment score; a button scores every loaded card and flags misaligned ones.",
-    "done_when": "The large view shows the overlay with a working wipe slider; the alignment panel reports offset, IoU and correlation, with a shifted test upscale scoring as shifted by the right amount and an exact nearest-neighbour upscale scoring 100; batch scoring flags shifted cards; docs/hd-art-gallery.md explains the view and the score.",
-    "origin": "User 2026-11-24: overlay with a left-right slider to check positional accuracy, ideally scored."
    }
   ],
   "completed_ids": [
@@ -1008,6 +989,7 @@
    "P12",
    "P126",
    "P127",
+   "P128",
    "P23",
    "P24",
    "P25",
