@@ -3582,6 +3582,24 @@
   "note": "2026-11-24: match_db.rescore() (replaces best_diff even when higher, logs a rescore event), matching.py rescore [TARGETS|--seeded] [--apply] (TU-context score through diff_causes.score), and mwcc_seeded.cache_epoch() appended to diff_causes and band_info_tu cache keys so pre-seeded TU scores in seeded TUs count as stale. Applied: 428 targets took their best seeded candidate from try/scratch/d26_seeded, then rescore --seeded --apply over 745 drafts changed 6 more (52 no score). bands now reports seeded scores (gr/vm_left_check 1 -> 3). Tests: test_match_db (rescore), test_matching (seeded cache key), d2988dec."
  },
  {
+  "id": "R239",
+  "order": 144,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/strip_c_data.py",
+   "configure.py (patch_ld)",
+   "try/scratch/swarm_d26_7c/w6/pl1e_pl1e_spb6/a1.c"
+  ],
+  "title": "strip_c_data: keep the after-section aligned when a cut ends at an odd address",
+  "description": "2026-11-24 (D26 run 7): pl1e/pl1e_spb6 MATCHes in tucmp with s8 tbl[3] = {2, 2, 4}, whose MWCC anon is sdata anon_924 (0x3F0C08, size 3). With anon_924 in config/c_data.txt the cut leaves .sdata.after_anon_924 starting at 0x3F0C0B; the pad D_003F0C0B (.byte, .short, .short) and the following .word tables are then aligned relative to the new section start, so pl1e_nage_tbl__995 lands at 0x3F0C13 instead of 0x3F0C10 and the ELF grows by 0x10. strip_c_data only preserves explicit .align lines.",
+  "done_when": "strip_c_data emits the after-section so the asm that follows keeps its original addresses (e.g. byte-exact .byte data for an unaligned remainder, or folding the trailing pad into the cut); test in tools/test_strip_c_data.py; pl1e_spb6 integrates byte-identical.",
+  "note": "2026-11-24 Done (5e9fa935): strip_c_data converts .short/.half/.word to .2byte/.4byte in the after-section when the cut ends at a non-4-aligned address (gas .uaword is unavailable; .float/.double there exit with an error); test added; pl1e_spb6 integrated byte-identical, 656 game INCLUDE_ASM."
+ },
+ {
   "id": "R174",
   "order": 145,
   "phase": "P3",
