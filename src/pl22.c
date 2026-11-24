@@ -1073,7 +1073,93 @@ block_11:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_sp62);
+void pl22_sp62(PLW *wk);
+void pl22_sp62(PLW *wk) {
+    PLW *em;
+    u16 lv;
+    u8 *p;
+    u8 *p2;
+    u8 *q;
+    s8 *q5;
+    s16 t;
+
+    em = wk->opp;
+    pl_char_move(wk);
+    if (wk->vel_x > 0) {
+        pl_rate_dir_x(wk);
+    } else {
+        pl_rate_clr_x(wk);
+    }
+    if (wk->unk_549 != 0) {
+        if ((u32) (Rnd() & 0x1F) < (u8) wk->unk_1DD) {
+            M2C_FIELD(wk, u16 *, 0x3C2) = 0x400;
+        } else {
+            M2C_FIELD(wk, u16 *, 0x3C2) = 0;
+        }
+    } else {
+        M2C_FIELD(wk, u16 *, 0x3C2) = (s16) wk->lever2_trg & 0x700;
+    }
+    if (em->unk_144 < 0) {
+        M2C_FIELD(wk, u16 *, 0x3C2) = 0;
+    }
+    p = wk->unk_3C0;
+    p2 = (u8 *)((u32)p + 2);
+    lv = M2C_FIELD(wk, u16 *, 0x3C2);
+    if (lv == 0) {
+        t = wk->timer;
+        wk->timer = t - 1;
+        if (t == 0) {
+            wk->step += 1;
+            switch (M2C_FIELD(wk, u16 *, 0x3C0)) {
+            case 0x100:
+                pl_char_set(wk, 2, 0x1F);
+                break;
+            case 0x200:
+                pl_char_set(wk, 2, 0x20);
+                break;
+            case 0x400:
+                pl_char_set(wk, 2, 0x21);
+                break;
+            }
+        }
+    } else if (wk->unk_3C5[0] != 0) {
+        switch (lv & 0xFFFF) {
+        case 0x100:
+            wk->timer = 0x10;
+            break;
+        case 0x200:
+            wk->timer = 0xE;
+            break;
+        case 0x400:
+            wk->timer = 0xC;
+            break;
+        }
+        wk->unk_3C4 = 1;
+        M2C_FIELD(wk, u16 *, 0x3C0) = *(u16 *)p2;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        q = wk->unk_3C0;
+        p2 = (u8 *)((u32)q + 4);
+        if (wk->unk_3C4 != 0) {
+            q5 = (s8 *)((u32)q + 5);
+            *p2 = 0;
+            if (wk->unk_3C5[0] != 0) {
+                *q5 -= 1;
+            }
+            switch (M2C_FIELD(wk, u16 *, 0x3C0)) {
+            case 0x100:
+                pl_char_set(wk, 2, 0x1C);
+                break;
+            case 0x200:
+                pl_char_set(wk, 2, 0x1D);
+                break;
+            case 0x400:
+                pl_char_set(wk, 2, 0x1E);
+                break;
+            }
+        }
+    }
+}
 
 void pl22_sp63();
 void pl22_sp63(PLW *wk) {

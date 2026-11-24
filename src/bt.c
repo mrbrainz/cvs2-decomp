@@ -43,7 +43,44 @@ static void bt_mode_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/bt", bt_model_000);
 
-INCLUDE_ASM("asm/nonmatchings/bt", bt_model_001);
+typedef struct { f32 a, b, c, d; } V4f;
+extern V4f op_argb_tbl[];
+s32 op_dead_check(u8 *w);
+void Push_work();
+void bt_model_001(u8 *w);
+void bt_model_001(u8 *w) {
+    s16 t;
+    s8 st;
+
+    if ((s8)w[0x20] != 0) {
+        t = M2C_FIELD(Sys, s16 *, 0xA);
+    } else {
+        t = M2C_FIELD(Sys, s16 *, 8);
+    }
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        *(s32 *)(w + 0x28) |= 0x400;
+        *(f32 *)(w + 0x30) = (s8)w[0x20] * 0x334;
+        *(f32 *)(w + 0x34) = w[0x21] * -90;
+        *(s32 *)(w + 0x38) = 0;
+        w[2] = 1;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check(w) == 0) {
+            if (t >= 10) {
+                *(V4f *)(w + 0x60) = op_argb_tbl[5];
+            } else {
+                *(V4f *)(w + 0x60) = op_argb_tbl[0];
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(w);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/bt", bt_model_002);
 

@@ -893,7 +893,55 @@ s32 auto_save10(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save00);
+extern s32 UsePlayer[2];
+s32 auto_save00(void);
+s32 auto_save00(void) {
+    extern s32 msg_no;
+    s32 i;
+
+    Sys->unk_03B[7] = 1;
+    if (Sys->unk_158[0x1E] != 0) {
+        Sys->unk_000[6] = 0xC;
+        M2C_FIELD(Sys, s16 *, 8) = 0x12C;
+        secret_no = 0;
+        if (Sys->unk_158[0x1E] & 1) {
+            CS_Option_Work[0xD] = 1;
+            CS_Option_Work[0x1F] |= 1;
+            CS_Option_Work[0xA] = 1;
+        }
+        if (Sys->unk_158[0x1E] & 2) {
+            UsePlayer[1] |= 1 << (Sys->unk_13F[8] - 0x20);
+            CS_Option_Work[0x1F] |= 2;
+        }
+        if (Sys->unk_158[0x1E] & 4) {
+            CS_Option_Work[0x50] = 1;
+        }
+        if (Sys->unk_158[0x1E] & 8) {
+            CS_Option_Work[0x4E] = 1;
+        }
+        if (Sys->unk_158[0x1E] & 0x10) {
+            CS_Option_Work[0x4F] = 1;
+        }
+        for (i = 0; i < 5; i++) {
+            if (Sys->unk_158[0x1E] & (1 << i)) {
+                secret_no = i;
+                Sys->unk_158[0x1E] &= ~(1 << i);
+                break;
+            }
+        }
+    } else {
+        if (CS_Option_Work[6] == 0) {
+            Sys->unk_03B[7] = 0;
+            return 0;
+        }
+        Sys->unk_000[6] = 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+        vms_routine = 0;
+    }
+    nfInit(0);
+    msg_no = 0;
+    return 1;
+}
 
 s32 Vms_exist_check(M2C_UNK, s8);
 s32 auto_save01(void);

@@ -126,7 +126,36 @@ s16 Ave_TcpStat(s16 arg0, u16 *arg1, u16 *arg2, u16 *arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpSend);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpRecv);
+void FlushCache(s32);
+void plMemcpy(s32, s32, s32);
+s32 printf(const char *, ...);
+extern char anon_180_003E1C20[];
+s16 Ave_TcpRecv(s16 arg0, s32 arg1, s16 arg2);
+s16 Ave_TcpRecv(s16 arg0, s32 arg1, s16 arg2) {
+    void *temp_v0;
+
+    if (arg2 <= 0) {
+        return 0;
+    }
+    if ((u32) arg2 > 0x3DAU) {
+        arg2 = 0x3DA;
+    }
+    temp_v0 = (void *) SifRPCBuffer;
+    M2C_FIELD(temp_v0, s16 *, 0x1C) = arg0;
+    M2C_FIELD(temp_v0, s16 *, 0x1E) = arg2;
+    temp_v0 = (u8 *) temp_v0 + 0x1C;
+    Ave_SifCallRpc(0x12, arg2 + 0x26, arg2 + 0x26);
+    FlushCache(0);
+    if (M2C_FIELD(SifRPCBuffer, s32 *, 0x18) <= arg2) {
+        arg2 = M2C_FIELD(SifRPCBuffer, s32 *, 0x18);
+    } else {
+        printf(anon_180_003E1C20);
+    }
+    if (arg2 > 0) {
+        plMemcpy(arg1, (s32) ((u8 *) temp_v0 + 4), arg2);
+    }
+    return arg2;
+}
 
 extern u8 SifRPCBuffer[];
 s16 Ave_PppInit();
@@ -175,7 +204,15 @@ s64 Ave_PppFinish(void) {
     return (s64) M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_PppStatus);
+s16 Ave_PppStatus(void *arg0);
+s16 Ave_PppStatus(void *arg0) {
+    struct AvePppStatus { s32 v[11]; };
+    struct AvePppBuf { u8 pad[0x1C]; struct AvePppStatus st; };
+
+    Ave_SifCallRpc(0x23, 0x20, 0x4C);
+    *(struct AvePppStatus *)arg0 = ((struct AvePppBuf *)SifRPCBuffer)->st;
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 s16 Ave_DnsInit(s32 arg0, s32 arg1, s32 arg2);
 s16 Ave_DnsInit(s32 arg0, s32 arg1, s32 arg2) {

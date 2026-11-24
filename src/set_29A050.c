@@ -191,14 +191,47 @@ u16 calc_col_00(PLW *wk, s32 st) {
     return status_col_tbl[st].col;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_01);
+extern u16 (*set_col_tbl[7])(u16, u16);
+extern f32 anon_162_003F1178;
+u16 calc_col_01(void);
+u16 calc_col_01(void) {
+    u16 col;
+    s32 odd;
+    s32 rem;
+    s32 i;
+    u8 *p;
+    s32 sh;
+    s32 lo;
+    s32 hi;
+    s32 v;
+    u8 tbl[4];
+
+    *(f32 *)tbl = anon_162_003F1178;
+    odd = (palette_timer / 40) % 2;
+    p = tbl;
+    rem = palette_timer % 40;
+    col = 0x8000;
+    for (i = 0; i < 3; i++) {
+        sh = *p;
+        hi = (0xF2B3 >> sh) & 0x1F;
+        lo = (0xF127 >> sh) & 0x1F;
+        v = (u32)((f32) rem * ((f32) (hi - lo) / 40.0f)) & 0xFF;
+        if (odd == 0) {
+            v = (lo + (v & 0xFF)) & 0x1F;
+        } else {
+            v = (hi - (v & 0xFF)) & 0x1F;
+        }
+        col |= (u16)((u8)v << sh);
+        p++;
+    }
+    return col;
+}
 
 u16 calc_col_02(void) {
     u16 colors[2] = {0xB184, 0x8000};
     return colors[(palette_timer / 8) % 2];
 }
 
-extern u16 (*set_col_tbl[7])(u16, u16);
 u16 calc_col_03(PLW *wk, s32 st);
 u16 calc_col_03(PLW *wk, s32 st) {
     u16 color;

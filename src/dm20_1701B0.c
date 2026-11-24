@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { u8 v_u8[0x28 / 1]; s8 v_s8[0x28 / 1]; } dm20_set_tbl;
 s32 Push_work();
 void dm20_work_mov01();
 
@@ -63,7 +64,7 @@ void dm20_init(void) {
 
 M2C_UNK CpSnd_stream_play(M2C_UNK);
 static void dm20_mes_init(void);
-void dm20_work_set();
+static void dm20_work_set(void);
 static void dm20_work_move();
 M2C_UNK screen_init();
 M2C_UNK stage_set_init();
@@ -147,17 +148,43 @@ static void dm20_mes_init(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_mes_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_set);
+static void dm20_work_move();
+extern f32 anon_154_003F012C;
+void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+void dm20_work_ini(PLW *wk);
+static void dm20_work_set(void) {
+    u8 t[4];
+    s32 i;
+    PLW *wk;
+    s8 *tbl;
+
+    *(f32 *)t = anon_154_003F012C;
+    tbl = dm20_set_tbl.v_s8;
+    i = 0;
+    for (;;) {
+        if (tbl[0] < 0) {
+            break;
+        }
+        if ((wk = Pull_work(0, t[tbl[3]], 0)) == 0) {
+            break;
+        }
+        wk->move = dm20_work_move;
+        wk->unk_023 = i;
+        wk->unk_002 = 0;
+        dm20_work_ini(wk);
+        tbl += 4;
+        i++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_ini);
 
 extern void (*dm20_work_move_jp__176[2])();
-static void dm20_work_move();
 static void dm20_work_move(PLW *wk) {
     dm20_work_move_jp__176[wk->unk_004]();
 }
 
-extern u8 dm20_set_tbl[];
+
 extern u8 dm20_tbl[];
 void dm20_work_mov00(PLW *wk);
 void dm20_work_mov00(PLW *wk) {
@@ -169,7 +196,7 @@ void dm20_work_mov00(PLW *wk) {
         wk->unk_004 += 1;
         return;
     }
-    temp_s0 = (u8 *)dm20_set_tbl + (wk->unk_023 * 4);
+    temp_s0 = (u8 *)dm20_set_tbl.v_u8 + (wk->unk_023 * 4);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 <= 0) {
