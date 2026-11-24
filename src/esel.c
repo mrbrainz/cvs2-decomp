@@ -484,12 +484,12 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_crs);
 INCLUDE_ASM("asm/nonmatchings/esel", setbit_sel_ok_player);
 
 static void cs_snd_chrcur();
-s8 esel_rnd_same_char_ck(void *, s8, s64, s8);
+s8 esel_rnd_same_char_ck(void *, s8, s64, s32);
 static void esel_char_rnd(PLW *arg0);
 static void esel_char_rnd(PLW *arg0) {
     s8 idx;
     s8 prev;
-    s8 flag;
+    s32 flag;
     u8 t;
     u8 *q;
     u8 tv;
@@ -518,7 +518,37 @@ static void esel_char_rnd(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_rnd_same_char_ck);
+
+s8 esel_rnd_same_char_ck(void *arg0, s8 arg1, s64 arg2, s32 arg3) {
+    struct { u8 pad[0x51C]; s8 ch[0x11]; s8 n; } *w = arg0;
+    s32 mask[2];
+    s8 i;
+    s8 ch;
+    s8 q;
+    s8 r;
+    s8 n;
+
+    mask[0] = M2C_FIELD(Sys, s32 *, 0x164);
+    mask[1] = M2C_FIELD(Sys, s32 *, 0x168);
+    if (arg3 == 0 && (n = w->n) != 0) {
+        for (i = 0; i < n; i++) {
+            ch = w->ch[i];
+            q = ch / 32;
+            r = ch % 32;
+            mask[q] &= ~(1 << r);
+        }
+    }
+    for (i = 0; i < 48; i++) {
+        q = arg1 / 32;
+        r = arg1 % 32;
+        if (((1 << r) & mask[q]) && (s8)arg2 != arg1) {
+            break;
+        }
+        arg1 = (arg1 + 1) % 48;
+    }
+    return arg1;
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_col);
 
