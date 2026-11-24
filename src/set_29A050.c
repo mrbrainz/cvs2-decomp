@@ -295,7 +295,27 @@ check:
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_00);
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_01);
+u16 set_col_01(u16 arg0, u16 arg1) {
+    u8 a[3];
+    u8 b[3];
+    u8 c[3];
+    u8 sh[4] = {10, 5, 0, 0};
+    s32 i;
+    u16 v0;
+    f32 avg;
+
+    for (i = 0; i < 3; i++) {
+        a[i] = (arg0 >> sh[i]) & 0x1F;
+        b[i] = (arg1 >> sh[i]) & 0x1F;
+    }
+    avg = (f32)(a[0] + a[1] + a[2]) / 3.0f;
+    v0 = 0x8000;
+    for (i = 0; i < 3; i++) {
+        c[i] = (s32)(b[i] * (avg / 31.0f)) & 0x1F;
+        v0 |= (u16)(c[i] << sh[i]);
+    }
+    return v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_02);
 
