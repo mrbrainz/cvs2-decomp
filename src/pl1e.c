@@ -1705,4 +1705,59 @@ void pl1e_rate_sub(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x3C) += b / 100;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_get_dir);
+u8 pl1e_get_dir(s32 *arg0, s32 *arg1) {
+    u8 tbl[64] = {
+        0x18, 0x19, 0x1A, 0x1B, 0x1C, 0, 0, 0,
+        0x00, 0x1F, 0x1E, 0x1D, 0x1C, 0, 0, 0,
+        0x08, 0x07, 0x06, 0x05, 0x04, 0, 0, 0,
+        0x00, 0x01, 0x02, 0x03, 0x04, 0, 0, 0,
+        0x18, 0x17, 0x16, 0x15, 0x14, 0, 0, 0,
+        0x10, 0x11, 0x12, 0x13, 0x14, 0, 0, 0,
+        0x08, 0x09, 0x0A, 0x0B, 0x0C, 0, 0, 0,
+        0x10, 0x0F, 0x0E, 0x0D, 0x0C, 0, 0, 0,
+    };
+    s32 dy;
+    s32 dx;
+    s32 big;
+    s32 dir;
+    s32 unit;
+    s32 t;
+
+    dy = arg1[1] - arg0[1];
+    dir = 0;
+    if (dy < 0) {
+        dir += 4;
+        dy = -dy;
+    }
+    dx = arg1[0] - arg0[0];
+    if (dx < 0) {
+        dx = -dx;
+    } else {
+        dir += 2;
+    }
+    big = dx;
+    if (dx < dy) {
+        big = dy;
+        dir += 1;
+        dy = dx;
+    }
+    dir *= 8;
+    t = big / 8 * 2;
+    unit = t;
+    if (t < dy) {
+        dir += 1;
+        t += unit;
+        if (t < dy) {
+            dir += 1;
+            t += unit;
+            if (t < dy) {
+                dir += 1;
+                t += unit;
+                if (t < dy) {
+                    dir += 1;
+                }
+            }
+        }
+    }
+    return tbl[dir];
+}
