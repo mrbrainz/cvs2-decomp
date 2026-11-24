@@ -451,25 +451,6 @@
     "done_when": "Each enabled program has a recorded replay and CVS2_VU1_DIFF at 0 differences; the default generator list includes them; P68 hashes unchanged."
    },
    {
-    "id": "P94",
-    "order": 62,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P92",
-     "P93"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/probe.cpp main loop",
-     "port/recomp/README.md Frame rate (P34)"
-    ],
-    "title": "Frame pacing at the NTSC vsync rate with audio kept in sync",
-    "description": "The probe runs as fast as it can; nothing holds it at the PS2 rate. Pace guest vsync ticks to the host clock at 59.94 Hz (NTSC; field timing from the guest's display mode, address required), present with host vsync where the display allows, keep the audio stream level steady, and drop no guest frames. When the host is slower the game slows down rather than skipping logic. Option for 60.00 Hz displays (small speed-up vs frame drop/duplicate) is the user's choice.",
-    "done_when": "Menus and fights hold 59.94 +- 0.1 flips/s for 10 minutes on the reference Mac, audio buffer level stays bounded with no underruns logged, and the guest state trace for the P68 loop is unchanged."
-   },
-   {
     "id": "P95",
     "order": 63,
     "phase": "Q9",
@@ -794,6 +775,7 @@
    "P91",
    "P92",
    "P93",
+   "P94",
    "P96"
   ]
  },
