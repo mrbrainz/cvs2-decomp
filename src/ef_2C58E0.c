@@ -179,11 +179,57 @@ static void ef_blocking_move(void *arg0) {
     f->b *= 0.6f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_power_max_set);
+static void ef_power_max_move(PLW *wk);
+extern u8 pms_tbl[];
+void ef_power_max_set(PLW *wk, s32 arg1, s32 arg2);
+void ef_power_max_set(PLW *wk, s32 arg1, s32 arg2) {
+    PLW *p;
+    s32 i;
+    u8 *t;
+
+    t = pms_tbl;
+    for (i = 0; ((i << 0x18) >> 0x18) < 3; i = ((i + 1) << 0x18) >> 0x18) {
+        if ((p = (PLW *)Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        M2C_FIELD(p, void **, 0x10) = (void *)ef_power_max_move;
+        M2C_FIELD(p, void **, 0x18) = wk;
+        p->unk_001 = wk->unk_001;
+        p->unk_08C = wk->unk_548;
+        p->disp_flags = 0;
+        p->unk_020 = (s8)i;
+        p->timer = 0;
+        M2C_FIELD(p, u8 *, 0x21) = t[0];
+        M2C_FIELD(p, u8 *, 0x22) = t[1];
+        M2C_FIELD(p, u8 *, 0x24) = t[2];
+        p->timer2 = 0xB;
+        p->unk_0AC = 0;
+        p->unk_088 = M2C_FIELD(p, u8 *, 0x21);
+        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
+        switch ((i << 0x18) >> 0x18) {
+        case 1:
+            p->unk_0AC = 0x4000;
+            break;
+        case 2:
+            p->alpha_bits = 0x3F800000;
+            p->disp_flags |= 0x20;
+            break;
+        }
+        p->pos_x = wk->pos_x + ((wk->dir != 0) ? -(s16)arg1 : (s16)arg1);
+        p->pos_y = wk->pos_y + (s16)arg2;
+        p->unk_048_bits = 0x3F800000;
+        p->unk_04C_bits = 0x3F800000;
+        p->unk_050_bits = 0x3F800000;
+        p->dir = wk->dir;
+        p->disp_flags |= 0x40;
+        p->unk_026 = 4;
+        p->unk_027 = 1;
+        t += 3;
+    }
+}
 
 extern s8 set07_cnt_tbl3[8];
 extern s32 set07_mot_tbl3[];
-static void ef_power_max_move(PLW *wk);
 static void ef_power_max_move(PLW *wk) {
     s8 idx;
     s32 *m;
