@@ -4,7 +4,83 @@
 
 INCLUDE_ASM("asm/nonmatchings/win", CpuHereCheck);
 
-INCLUDE_ASM("asm/nonmatchings/win", BossBattleCheck);
+void BossBattleCheck(PLW *wk);
+void BossBattleCheck(PLW *wk) {
+    PLW *p;
+    s32 n;
+    s32 t1;
+    s32 a0;
+    s8 who;
+    s8 flags;
+    s8 t2;
+    s8 sel;
+    u32 sum;
+
+    Sys->unk_13F[9] = 0;
+    if (Sys->unk_000[2] != 2) return;
+    if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) return;
+    if (Sys->unk_03B[0xB] != 0) return;
+    who = Sys->unk_03B[0xD6];
+    if (who == -1) return;
+    if (Sys->unk_03B[0xD5] != 0) return;
+    if (Sys->unk_03B[0xE3] != 0) return;
+    p = &player_work[who];
+    if (p->unk_518[2] != 0) return;
+    if (Sys->unk_03B[0xC5] != 4) return;
+    if (p->unk_549 != 0) return;
+    flags = p->unk_54B[0];
+    if ((flags & 2) != 0) return;
+    t1 = flags & 1;
+    n = 0;
+    if (t1 != 0 && (flags & 0x20)) {
+        n += 1;
+    }
+    sum = M2C_FIELD(p, s32 *, 0x530) + M2C_FIELD(p, s32 *, 0x4E4);
+    if (sum >= 0x16E360U) {
+        n += 1;
+    }
+    sel = p->unk_548;
+    t2 = Sys->unk_13F[sel + 0xD];
+    if (t2 > 0) {
+        n += 1;
+    }
+    if (n >= 2) {
+        Sys->unk_13F[9] = 2;
+    } else {
+        n = 0;
+        if (t1 != 0) {
+            n += 1;
+        }
+        if (sum >= 0xF4240U) {
+            n += 1;
+        }
+        if ((t2 + Sys->unk_13F[sel + 0xB] >= 4) || (M2C_FIELD(&Sys->unk_000[sel], s8 *, 0x17C) >= 2)) {
+            n += 1;
+        }
+        if (n < 2) return;
+        Sys->unk_13F[9] = 1;
+    }
+    p->unk_54B[0] |= 2;
+    if (M2C_FIELD(Sys, s8 *, 0x17E) < 2) {
+        a0 = (Sys->unk_13F[9] == 1) ? 0xD : 0x2D;
+    } else {
+        a0 = (Sys->unk_13F[9] == 1) ? 0x19 : 0x2E;
+    }
+    switch (a0) {
+    case 0xD:
+        Sys->unk_03B[0xE4] = 0;
+        break;
+    case 0x19:
+        Sys->unk_03B[0xE4] = 1;
+        break;
+    case 0x2D:
+        Sys->unk_03B[0xE4] = 2;
+        break;
+    case 0x2E:
+        Sys->unk_03B[0xE4] = 3;
+        break;
+    }
+}
 
 extern s8 stage_type;
 s8 Pl_color_set(s8, M2C_UNK);
