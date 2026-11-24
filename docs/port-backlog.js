@@ -450,23 +450,6 @@
     "done_when": "With the native path on, the P91 harness shows 0 GIF differences over the P68 loop, P68 state and frame hashes are unchanged, and the fight's flips/s gain and the remaining VU1 share are measured."
    },
    {
-    "id": "P93",
-    "order": 61,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "docs/archive/port-backlog-done.js P50 note",
-     "port/recomp/sound_hle.cpp",
-     "port/recomp/README.md Sound (P05)"
-    ],
-    "title": "Full speed 3: stop the vsync wait from stepping an idle IOP",
-    "description": "In the fight, flFlip's vsync wait spends most of its time in EeScheduler::checkpointDue stepping the IOP (P50 Won't fix: that code is never edited). Sound is HLE (P05) and the guest's ps2Tamsnd/ADX init talks to an unbound IOP RPC. Find, through PS2Recomp's public API and our overrides only, which IOP services the game still needs (pad, card, cd, sif) and whether the IOP can be idled, run less often, or skipped to the next event when no RPC is pending. If the only fix is inside PS2Recomp, stop and present the options to the user.",
-    "done_when": "Either the IOP share of the fight profile is under 5% with P68 hashes unchanged and flips/s measured, or the blocker and options are written up for the user's decision."
-   },
-   {
     "id": "P94",
     "order": 62,
     "phase": "Q9",
@@ -717,6 +700,42 @@
     "title": "Playable desktop acceptance",
     "description": "Milestone check for 'properly ported and playable on desktop': a player builds from their own disc with one command, starts the app, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, saves persist, and the same works on Windows and Linux builds.",
     "done_when": "The user signs off the checklist on macOS, and the Windows and Linux runs from P103 pass the same checklist; results recorded in port/recomp/README.md."
+   },
+   {
+    "id": "P108",
+    "order": 61.5,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P93"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md Idle vsync wait and idle IOP modules (P93)",
+     "port/recomp/README.md Memory cards (P90)"
+    ],
+    "title": "Stop the idle pad and memory-card IOP modules too",
+    "description": "P93 measured fight 38.0 -> 41.4 flips/s and the IOP share 23% -> 16% when PADMAN, SIO2MAN, MCMAN and MCSERV are also stopped (CVS2_IOP_STOP_MODULES), with P68 hashes unchanged including the boot card autoload. Pads and cards appear to go through PS2Recomp host code (the scePadRead wrapper, IoPaths.mcRoot), but live pad input and card saving were not checked with those modules stopped. Verify and, if clean, add them to the default list.",
+    "done_when": "With the four modules stopped: two live pads drive P1/P2 in menus and a fight, the P90 blank-card create, option save and relaunch checks pass, and P68 hashes match; the default list is extended or the failure is recorded."
+   },
+   {
+    "id": "P109",
+    "order": 61.7,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Blocked",
+    "depends": [
+     "P93"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md Idle vsync wait and idle IOP modules (P93)",
+     "docs/archive/port-backlog-done.js P50 note"
+    ],
+    "title": "IOP stepped at every EE checkpoint: decide the library route",
+    "description": "After P93 the fight is EE-bound and PS2Recomp still calls IopEmulator::runCycles from EeScheduler::accountCycles at every EE checkpoint (8-32 EE cycles), scanning the IOP threads each time: 16-23% of the main thread even with every module stopped. Our code cannot change that call rate. Options for the user: (a) accept it and rely on P92 for the larger VU1 share; (b) allow a local PS2Recomp patch that batches IOP advancement (for example only once the accumulated cycles reach the next IOP event) or skips idle scans; (c) propose the same change upstream to ran-j/PS2Recomp; (d) replace the IOP with host HLE entirely. Blocked on the user: PS2Recomp is never edited without asking (hard rule).",
+    "done_when": "The user picks an option; the chosen route has its own ticket, or this one is closed Won't fix with the reason."
    }
   ],
   "completed_ids": [
@@ -787,6 +806,7 @@
    "P85",
    "P86",
    "P90",
+   "P93",
    "P96"
   ]
  },
