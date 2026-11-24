@@ -26,7 +26,59 @@ loop_check:
 }
 
 extern s32 RAM_FREE_WORK_START;
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_player);
+typedef struct {
+    u8 *data;
+    u8 *tex;
+    u8 *pal;
+    u8 *cache;
+    s32 handle;
+} PL_MT;
+extern PL_MT pl_mt[2];
+extern u8 MeltCache[];
+void net_patch_overlay_tbl(u8 *, s32);
+void flMeltTransChangeData(PL_MT *, u8 *, u8 *);
+void load_tex_player(PLW *wk);
+void load_tex_player(PLW *wk) {
+    u8 *data;
+    CHAR_DATA *cd;
+    s32 pal;
+    u8 *base;
+    u8 *em;
+
+    data = wk->data_base;
+    cd = wk->cd;
+    net_patch_overlay_tbl(data, wk->chr_id);
+    cd->unk_00[0] = data + *(s32 *)(data + 4);
+    cd->unk_00[1] = data + *(s32 *)(data + 0xC);
+    cd->unk_00[2] = data + *(s32 *)(data + 0x14);
+    cd->unk_10 = 0;
+    cd->unk_00[3] = data + *(s32 *)(data + 0x1C);
+    pal = wk->unk_025;
+    if (pal > 7) {
+        cpsprpltset((s32)cd->unk_00[2], wk->disp_prio, 6);
+        cpsprpltset((s32)((u8 *)Sys + 0x184), wk->disp_prio, 1);
+    } else {
+        cpsprpltset((s32)(cd->unk_00[2] + pal * 0xC0), wk->disp_prio, 6);
+    }
+    base = (u8 *)RAM_FREE_WORK_START + wk->unk_548 * 0x180000 + 0x200000;
+    cd->anim = base + 0x150000;
+    cd->hit = base + 0x15A000;
+    em = base + 0x167000;
+    cd->em = em;
+    cd->unk_20[0] = em + ((s32 *)em)[0];
+    cd->unk_20[1] = em + ((s32 *)em)[1];
+    cd->unk_20[2] = em + ((s32 *)em)[2];
+    cd->unk_20[3] = em + ((s32 *)em)[3];
+    *(u8 **)&cd->unk_30[0] = em + ((s32 *)em)[4];
+    *(u8 **)&cd->unk_30[4] = em + ((s32 *)em)[5];
+    *(u8 **)&cd->unk_30[8] = em + ((s32 *)em)[6];
+    *(u8 **)&cd->unk_30[0xC] = em + ((s32 *)em)[7];
+    pl_mt[wk->unk_548].data = wk->data_base;
+    pl_mt[wk->unk_548].tex = wk->cd->unk_00[0];
+    pl_mt[wk->unk_548].pal = wk->cd->unk_00[1];
+    pl_mt[wk->unk_548].cache = MeltCache + wk->unk_548 * 0xC00;
+    flMeltTransChangeData(&pl_mt[wk->unk_548], wk->cd->unk_00[0], wk->cd->unk_00[1]);
+}
 
 M2C_UNK load_player_edit();
 extern s8 stage_type;
