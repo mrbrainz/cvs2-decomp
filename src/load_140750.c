@@ -299,7 +299,7 @@ static void load_tex_dc13(void *arg0);
 static void load_arc_texture();
 void load_arc_sprite();
 extern s32 AR_scissor_flag;
-M2C_UNK load_tex_dc09(void *);
+static M2C_UNK load_tex_dc09(void *arg0);
 static void load_tex_dm00(void *arg0);
 static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
 static void load_modface_set(s32 arg0, s32 arg1);
@@ -915,7 +915,42 @@ static void load_tex_dm30(void *arg0) {
     load_nml_texture(0x890, arg0, 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
+typedef struct {
+    s16 w;
+    s16 h;
+    s32 c;
+    s32 d;
+    s32 e;
+    s32 pad[4];
+} DC09Tex;
+extern DC09Tex anon_574;
+s32 AR_load_texture_once_memory(s32, void *);
+static M2C_UNK load_tex_dc09(void *arg0) {
+    DC09Tex t;
+    s32 i;
+    s32 base;
+    s32 e;
+    s32 off;
+
+    t = anon_574;
+    base = (s32)((u8 *)RAM_FREE_WORK_START + 0x700000);
+    Meltw((s32)((u8 *)RAM_FREE_WORK_START + 0x5A0000), base);
+    cpsprpltset(base + *(s32 *)base, 0, 4);
+    i = 0;
+    e = 0;
+    do {
+        off = ((s32 *)base)[(i & 1) + 1];
+        if (off == 0) {
+            off = ((s32 *)base)[1];
+        }
+        t.d = base + off;
+        t.e = e;
+        AR_load_texture_once_memory(i + 0x10, &t);
+        e += 0x10000;
+        i++;
+    } while (i < 4);
+    load_arc_texture(0x890, arg0, 2);
+}
 
 extern s8 dc13_tex_conv;
 static void load_tex_dc13(void *arg0) {
