@@ -408,7 +408,15 @@ void staff_mv03(void) {
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_mv04);
 
-INCLUDE_ASM("asm/nonmatchings/staff", work_pos_calc);
+static void work_pos_calc(V3f *dst, V3f *a, V3f *b, s32 total, s32 cur);
+static void work_pos_calc(V3f *dst, V3f *a, V3f *b, s32 total, s32 cur) {
+    V3f t;
+
+    t.x = a->x + (f32)cur * ((b->x - a->x) / (f32)total);
+    t.y = a->y + (f32)cur * ((b->y - a->y) / (f32)total);
+    t.z = a->z + (f32)cur * ((b->z - a->z) / (f32)total);
+    *dst = t;
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", eplogue_mv);
 
