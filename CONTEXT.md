@@ -42,7 +42,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
+| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | codex/seedvr2-index 2026-11-24 | claimed |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, docs/hd-gallery.html, docs/workbench-*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/, Matching Dashboard.command, .github/workflows/dashboard-tauri.yml | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
@@ -56,7 +56,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, tools/test_build_game.py | – | free |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/test_recomp_switch_labels.py, tools/test_recomp_boot_coverage.py, tools/test_recomp_native_bodies.py, tools/test_recomp_vu1_inventory.py, tools/test_recomp_vu1_native.py, tools/test_recomp_sweep_pads.py, tools/find_files.py, tools/test_find_files.py | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg,pcsx2_frames,pcsx2_timeline}.py, tools/test_assets.py, tools/test_pcsx2_frames.py, tools/test_pcsx2_timeline.py, tools/pcsx2-debugserver/, docs/assets.md, docs/hd-art-gallery.md | – | free |
-| Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
+| Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | codex/seedvr2-index 2026-11-24 | claimed |
 | Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
 
 Match rows: **Matching / automatch** covers changing src/ (ninja, integration); `matching.py run` refuses to score while it is claimed by someone else. **Matching tools** covers editing the matching tools. A swarm orchestrator claims Matching / automatch for its run (docs/matching-swarm.md).
