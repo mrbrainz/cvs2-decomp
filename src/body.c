@@ -1187,7 +1187,41 @@ static void suv_disp_timer(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", edit_player_set);
+extern u8 EditColor[];
+extern u8 PlayerName[];
+M2C_UNK edit_player_set(PLW *wk) {
+    u8 *name;
+    u8 *col;
+    s32 n;
+    s32 c;
+    s32 idx;
+
+    n = wk->unk_518[0xC + wk->unk_518[0x16]];
+    c = wk->unk_518[4 + n];
+    if (wk->unk_025 > 7) {
+        switch (Sys->unk_03B[0xB]) {
+        case 4:
+        case 6:
+        case 8:
+            return;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            col = EditColor + (c << 5);
+            name = PlayerName + (c * 8);
+            break;
+        case 7:
+            idx = n + wk->unk_548 * 3;
+            col = ReplayWork.v_u8 + (idx << 5) + 0x32;
+            name = ReplayWork.v_u8 + (idx * 8) + 0xF2;
+            break;
+        }
+        memcpy((u8 *)Sys + (wk->unk_548 << 5) + 0x184, col, 0x20);
+        memcpy((u8 *)Sys + (wk->unk_548 * 8) + 0x1C4, name, 8);
+    }
+}
+
 
 M2C_UNK super_calc(PLW *, M2C_UNK);
 static void pl_gauge_recover();
