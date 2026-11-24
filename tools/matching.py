@@ -429,7 +429,7 @@ def default_queue():
 def ensure_inputs():
     dirty = command(['git', 'status', '--porcelain', '--', 'src', 'include', 'config',
                      'tools/automatch.py', 'tools/automatch_variants.py',
-                     'tools/match_worker.py', 'tools/cmpfn.py',
+                     'tools/match_worker.py', 'tools/cmpfn.py', 'tools/mwcc_seeded.py',
                      'tools/tucmp.py'], capture_output=True, text=True).stdout
     if dirty:
         raise ValueError('matching inputs have uncommitted changes; wait for their owner')
