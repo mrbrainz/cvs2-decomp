@@ -487,9 +487,39 @@ void bat_b00(PLW *wk) {
     PRIO_BAT_FR00_jp__323[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_b00_init);
-
 void bat_b00_move(void *arg0);
+extern u8 BAT_b00_data[];
+void bat_b00_init(PLW *arg0);
+void bat_b00_init(PLW *arg0) {
+    struct copy3 { f32 x, y, z; };
+    PLW *temp_a2;
+    u8 *temp_v0;
+
+    temp_a2 = arg0->owner;
+    arg0->unk_004 += 1;
+    arg0->unk_0BC[0x34] = 8;
+    arg0->dir = temp_a2->dir;
+    *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_a2 + 0x3C);
+    temp_v0 = (u8 *)arg0 + 0xC0;
+    if (arg0->unk_020 >= 5) {
+        *(s8 *)(temp_v0 + 0x30) = 8;
+    }
+    arg0->vel_x = *((s32 *)&BAT_b00_data[0] + (arg0->unk_020 * 6));
+    arg0->acc_x = *((s32 *)&BAT_b00_data[8] + (arg0->unk_020 * 6));
+    *(s32 *)(temp_v0 + 0x28) = *((s32 *)&BAT_b00_data[0xC] + (arg0->unk_020 * 6));
+    arg0->vel_y = *((s32 *)&BAT_b00_data[4] + (arg0->unk_020 * 6));
+    arg0->acc_y = *((s32 *)&BAT_b00_data[0x10] + (arg0->unk_020 * 6));
+    *(s32 *)(temp_v0 + 0x2C) = *((s32 *)&BAT_b00_data[0x14] + (arg0->unk_020 * 6));
+    if (arg0->dir == 0) {
+        arg0->vel_x = -arg0->vel_x;
+        arg0->acc_x = -arg0->acc_x;
+        *(s32 *)(temp_v0 + 0x28) = -*(s32 *)(temp_v0 + 0x28);
+    }
+    arg0->timer = 0x1E;
+    ef_char_set(arg0, *(u8 **)(temp_v0 + 0x1C), 1);
+    bat_b00_move(arg0);
+}
+
 void bat_b00_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
     struct { s8 p[0x3c]; s32 v; } *fa_arg0_3C;
