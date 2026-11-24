@@ -54,7 +54,7 @@ static void hr_scr(void) {
     }
 }
 
-M2C_UNK hr_put_groove(M2C_UNK, s32, s32);
+static M2C_UNK hr_put_groove(M2C_UNK arg0, s32 arg1, s32 arg2);
 static void hr_put_name(s32 arg0, s32 arg1, s32 arg2);
 static M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2);
 M2C_UNK hr_put_gp00(M2C_UNK, s32, s32);
@@ -174,7 +174,20 @@ static void hr_put_name(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_groove);
+extern char *groove_mes00_tbl[8];
+extern s8 gr_font_tbl[8];
+extern char anon_152_003CC9B0[];
+static M2C_UNK hr_put_groove(M2C_UNK arg0, s32 arg1, s32 arg2) {
+    char buf[16];
+    s8 *p;
+
+    p = RankingWork.v_s8 + *(s16 *)((u8 *)Sys + 0x16) * 0x160;
+    p += arg2 << 5;
+    strcpy(buf, groove_mes00_tbl[p[5]]);
+    GTrPrint((s16)arg0, (s16)arg1, gr_font_tbl[p[5]], buf);
+    strcpy(buf, anon_152_003CC9B0);
+    GTrPrint((s16)(arg0 + 0x2C), (s16)arg1, gr_font_tbl[p[5]], buf);
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_gp00);
 
