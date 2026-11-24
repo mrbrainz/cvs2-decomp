@@ -125,15 +125,15 @@ void ef_mark_comn_002C5330(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     }
 }
 
-M2C_UNK type00_move_002C54D0();
-M2C_UNK type01_move_002C56F0();
+void type00_move_002C54D0(void *arg0);
+void type01_move_002C56F0(void *arg0);
 static void ef_ikari_move();
 static void ef_ikari_move(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0x20) == 0) {
-        type00_move_002C54D0();
+        type00_move_002C54D0(arg0);
         return;
     }
-    type01_move_002C56F0();
+    type01_move_002C56F0(arg0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C5250", type00_move_002C54D0);
