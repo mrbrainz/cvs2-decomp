@@ -49,13 +49,27 @@ def palettes(d):
         pals.append(p)
     return pals
 
+class BadChar(ValueError):
+    """A char key/offset that does not resolve inside the set (evidence in the message)."""
+
 def char_index(d, key):
-    """(flipw, fliph, W, H, 4bpp index rows W x H)."""
-    ct, = struct.unpack_from("<I", d, 4)
+    """(flipw, fliph, W, H, 4bpp index rows W x H). Raises BadChar when the char is not in the set:
+    key outside the char table (counts()) or its offset/header/data outside the set body (< size)."""
+    ct, sz = (struct.unpack_from("<I", d, o)[0] for o in (4, 0x14))
+    nc, _ = counts(d)
+    if not 0 <= key < nc:
+        raise BadChar(f"char {key} outside table of {nc} (char table 0x{ct:X})")
     o, = struct.unpack_from("<I", d, ct + key * 4)
-    ch = d[ct + o:]
+    if ct + o + 4 > sz:
+        raise BadChar(f"char {key}: offset 0x{ct + o:X} past set body 0x{sz:X}")
+    ch = d[ct + o:sz]
     fw, fh, w, h = ch[0] * 8, ch[1] * 8, ch[2] * 8, ch[3] * 8
-    raw = lz_ext3(ch[4:], w * h // 2)
+    if not w or not h:
+        raise BadChar(f"char {key} at 0x{ct + o:X}: empty header {w}x{h}")
+    try:
+        raw = lz_ext3(ch[4:], w * h // 2)
+    except IndexError as e:
+        raise BadChar(f"char {key} at 0x{ct + o:X} {w}x{h}: {e}") from e
     t = min(w, h); img = bytearray(w * h); s = 0
     for k in range(max(w, h) // t):
         ox, oy = (k * t, 0) if w >= h else (0, k * t)
@@ -84,7 +98,7 @@ def plausible(d):
         return False
     try:
         char_index(d, 0)
-    except (IndexError, struct.error, ZeroDivisionError):
+    except (IndexError, struct.error, ZeroDivisionError, BadChar):
         return False
     return True
 
@@ -173,17 +187,28 @@ def dump(spec, outdir):
     pals = palettes(d)
     tex.write_png(f"{outdir}/palettes.png", 16, 16, b"".join(c for p in pals for c in p))
     nc, nf = counts(d)
+    skipped = []
     for k in range(nc):
-        fw, fh, w, h, img = char_index(d, k)
+        try:
+            fw, fh, w, h, img = char_index(d, k)
+        except (BadChar, struct.error) as e:
+            skipped.append(f"char {k}: {e}")
+            continue
         tex.write_png(f"{outdir}/chars/{k:04d}_{w}x{h}.png", w, h, b"".join(pals[0][i] for i in img))
     with open(f"{outdir}/frames.txt", "w") as log:
         for f in range(nf):
-            r = frame_png(d, f, pals)
+            try:
+                r = frame_png(d, f, pals)
+            except (BadChar, struct.error) as e:
+                skipped.append(f"frame {f}: {e}")
+                continue
             if r:
                 W, H, rgba, org = r
                 tex.write_png(f"{outdir}/frames/{f:04d}.png", W, H, rgba)
                 log.write(f"{f} {W}x{H} origin {org[0]},{org[1]}\n")
-    print(f"{spec}: {nc} chars, {nf} frames -> {outdir}")
+    if skipped:
+        open(f"{outdir}/skipped.txt", "w").write("\n".join(skipped) + "\n")
+    print(f"{spec}: {nc} chars, {nf} frames -> {outdir}" + (f" ({len(skipped)} skipped, see skipped.txt)" if skipped else ""))
 
 if __name__ == "__main__":
     a = sys.argv[1:]
