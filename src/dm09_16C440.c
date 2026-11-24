@@ -208,7 +208,58 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0008);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0011);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0012);
+void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2);
+void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n);
+void dm09_00_0012(PLW *wk);
+void dm09_00_0012(PLW *wk) {
+    f32 sp30[3];
+    PLW *temp_s0;
+    s8 temp_a2;
+    f32 al;
+
+    temp_a2 = wk->unk_004;
+    temp_s0 = wk->owner;
+    switch (temp_a2) {
+    case 0:
+        if (temp_s0->timer < wk->timer) break;
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+        wk->timer = temp_s0->timer;
+        wk->disp_flags |= 0x10;
+        dm09_dist_calc(sp30, &wk->unk_048, &wk->unk_070);
+        dm09_sp_calc_us((PLW *) sp30, (f32 *)&wk->unk_054, (s32 *)&wk->unk_070, (s16)(wk->timer2 - wk->timer));
+        wk->alpha = 0.8f;
+    case 1:
+        if (temp_s0->timer >= wk->timer2) {
+            wk->unk_004 += 1;
+            M2C_FIELD(wk, f32 *, 0x54) = (2.5f - wk->unk_048) / 10.0f;
+            wk->timer = 4;
+            al = wk->alpha;
+            M2C_FIELD(wk, f32 *, 0x5C) = al / (f32) wk->timer;
+            break;
+        }
+        wk->unk_048 = wk->unk_048 + M2C_FIELD(wk, f32 *, 0x54);
+        wk->unk_04C = wk->unk_04C + M2C_FIELD(wk, f32 *, 0x58);
+        break;
+    case 2:
+        if (temp_s0->timer > 0x2D) {
+            wk->unk_004 = temp_a2 + 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_048 = wk->unk_048 + M2C_FIELD(wk, f32 *, 0x54);
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->alpha = 0.0f;
+            break;
+        }
+        wk->alpha = wk->alpha - M2C_FIELD(wk, f32 *, 0x5C);
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0013);
 
@@ -217,7 +268,6 @@ typedef struct {
     f32 y;
     f32 z;
 } Vec3f;
-void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2);
 void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2) {
     Vec3f a;
     Vec3f b;
@@ -236,7 +286,6 @@ void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2) {
 typedef struct {
     f32 v[3];
 } dm09_Vec3;
-void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n);
 void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n) {
     dm09_Vec3 sp;
     f32 temp_f1;
