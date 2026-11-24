@@ -307,7 +307,31 @@ void net_patch_init(void) {
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_overlay_tbl);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", motion_float_liner);
+typedef struct {
+    s16 v;
+    s16 t;
+} MOTION_KEY;
+f32 motion_float_liner(MOTION_KEY *k, s32 t, s32 n);
+f32 motion_float_liner(MOTION_KEY *k, s32 t, s32 n) {
+    s32 i;
+    MOTION_KEY *p;
+    f32 r;
+
+    for (i = 0; i < n; i++) {
+        if (k[i].t > t) {
+            break;
+        }
+    }
+    if (i == n) {
+        return k[i - 1].v;
+    }
+    if (i == 0) {
+        return k[0].v;
+    }
+    p = &k[i - 1];
+    r = (f32)(t - p->t) / (f32)(k[i].t - p->t);
+    return (f32)p->v + r * ((f32)k[i].v - (f32)p->v);
+}
 
 extern u8 ColorRam[];
 M2C_UNK cpSetPaletteData(s32, u16 *, s32);
