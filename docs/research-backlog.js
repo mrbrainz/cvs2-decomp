@@ -205,23 +205,26 @@
     "origin": "2026-11-24 D26 closeout (Opus 5.5 session)"
    },
    {
-    "id": "D30",
-    "order": 190,
+    "id": "D31",
+    "order": 191,
     "phase": "T1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "D30"
+    ],
     "row": "Matching / automatch",
     "read": [
-     "try/scratch/d29_leftovers/both.sh",
-     "try/scratch/d29_leftovers/nbr.py",
-     "try/scratch/swarm_d29_5/raw_results.txt (LEFTOVER lines)"
+     "NOTES.md (MWCC float-literal hascall garbage reorders call arguments)",
+     "try/scratch/d30/vsearch.py, cc.sh, objfn.sh",
+     "try/scratch/d29_leftovers/both.sh, nbr.py",
+     "try/scratch/swarm_d29_{3,5}/raw_results.txt (LEFTOVER lines)"
     ],
-    "title": "MWCC flips the next C function's nfDisp float-constant load order when a target is spliced (4 parked MATCHes)",
-    "description": "2026-11-24 D29 leftover pass: four drafts score MATCH (or diff 4 on the same pattern) but the next C function in the TU changes: the lui/mtc1 loads of nfDisp's three f32 arguments (f12/f13/f14) are scheduled in a different order. cs_151DB0/cs_menu_007 -> dc00_mes_disp (208.0f/9.7f call), tk_32E530/tk_dialog_mv04_0032E5A0 -> tk_disp_user03, ce/omake_window -> omake_sub_mess00 (152.0f/3.0f), and tk_329BE0/tk_eff_mv_00329FF0's own first nfDisp call. In tk_32E530 an empty C body flips it, 2 or 3 empty functions do not, and which function names come first changes the result, while 120 local declaration orders and local renames do not; MWCC_SEED=0 behaves the same. Looks like a heap-address-dependent scheduler tie-break. Fast reproduction: try/scratch/d29_leftovers/both.sh TU FN DRAFT NEIGHBOUR [SED] (tucmp of the target plus the neighbour cut back to INCLUDE_ASM, about 2 s). Find the tie-break in mwccps2.exe (as D27 did for helper_use_regs) or a source form that fixes it, then land the four.",
-    "done_when": "The ordering rule is documented in NOTES.md with addresses, and each of the four targets is integrated or has a stated reason.",
-    "note": "2026-11-24 (Opus 5.5): root cause found and documented in NOTES.md (MWCC float-literal hascall garbage): uncleared EFLOATCONST ENode +5 from the local heap makes FunctionCalls.c evaluate that argument first. Proven with patched scratch compiler copies. No source rule exists; landing needs an equivalent rewrite of the preceding function that leaves zero at the neighbour literals' heap offsets. 150 rewrites + 16 declaration placements for tk_dialog_mv04 found none. Next: larger structural rewrite search (temporaries, statement forms) per target with try/scratch/d30/vsearch.py, or decide to park the four.",
-    "origin": "2026-11-24 D29 leftovers (Opus 5.5 session)"
+    "title": "Land the four D30 targets despite MWCC's float-literal hascall garbage (needs a stronger model)",
+    "description": "Targets: cs_151DB0/cs_menu_007 (neighbour dc00_mes_disp, its nfDisp(..., 208.0f, 9.7f) call), tk_32E530/tk_dialog_mv04_0032E5A0 (neighbour tk_disp_user03; also needs its TU line extern s32 tk_dialog_mv04_0032E5A0[] turned into a prototype), ce/omake_window (neighbour omake_sub_mess00; prep: static void omake_sub_mess(s8, f32) and a void omake_window(void) prototype before its caller, both compile byte-identical), tk_329BE0/tk_eff_mv_00329FF0 (its own first nfDisp call, diff 4). Each draft is MATCH (or diff 4) on its own; best drafts in try/scratch/swarm_d29_{3,5}/ and try/scratch/d29_leftovers/. Findings (D30, NOTES.md): float-literal ENodes are built by FUN_00467e40 (0x467F90) from the uncleared local-heap allocator FUN_00432aa0 and never get byte +5 (hascall) written, because the hascall pass FUN_004b4990 returns early for EFLOATCONST when DAT_00572c09 == 0 (FUN_004b4270). FunctionCalls.c FUN_004a1ad0 (0x4A1BA3) evaluates hascall arguments first in list order, then the rest, so a stale non-zero byte on a float literal moves its lui/mtc1 ahead (order = flagged args then unflagged, both in argument order; the original order holds only when the flagged set is empty, all, or a prefix). The local heap (0x545712) is rewound, not cleared, by FUN_00432b90 after each top-level declaration, so the stale bytes come from the previous function's compile; Capcom's build had the same bug, so there is no source rule, only an equivalent spelling of the preceding function (or of the neighbour before its literals) whose compile leaves suitable bytes. Already tried for tk_dialog_mv04: 120 local declaration orders, 30 local renames, 150 equivalent micro-rewrites (x++/+=1, |=, != 0, literal spellings), 16 placements of the declarations between the two functions, same-type casts in the neighbour: none worked; MWCC_SEED=0 behaves the same. Ideas: work out which allocation of the previous function covers the neighbour literals' heap offsets (e.g. instrument a scratch compiler copy to log FUN_00432aa0 returns and the byte at +5, or trace under the x86 Docker/wine setup) and pick a rewrite that changes that allocation; structural rewrites (temporaries, statement splitting, if/switch forms) checked with vsearch.py-style target+neighbour scoring (about 2 s per variant). Never use a patched compiler for the build, and no dead code or unused declarations to steer the heap.",
+    "done_when": "Each of the four targets integrated with ninja byte-identical and its neighbour unchanged, or parked with the reason recorded.",
+    "note": "",
+    "origin": "2026-11-24 D30 split (user asked for a separate ticket for a stronger model)"
    }
   ],
   "completed_ids": [
@@ -244,7 +247,8 @@
    "D21",
    "D23",
    "D26",
-   "D27"
+   "D27",
+   "D30"
   ]
  },
  "archive": "archive/research-backlog-done.js"
