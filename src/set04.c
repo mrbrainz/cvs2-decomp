@@ -199,11 +199,41 @@ void set04_type02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_type03);
+s16 fptosi(f32);
+extern u8 set04_e139_ang__150[];
+extern u16 type03_ang_tbl__149[];
+void set04_type03(PLW *wk);
+void set04_type03(PLW *wk) {
+    s16 t;
+    switch (wk->unk_005) {
+    case 0:
+        wk->timer2 = 5;
+        wk->unk_002 = 0;
+        wk->unk_005++;
+        wk->unk_0AC = type03_ang_tbl__149[*(u8 *)&wk->unk_021];
+    case 1:
+        wk->timer = 0;
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t >= 0) {
+            break;
+        }
+        wk->unk_005++;
+        wk->unk_002 = 1;
+        break;
+    case 2:
+        wk->unk_0AC = (s16)type03_ang_tbl__149[*(u8 *)&wk->unk_021] + ((s16)(u16)fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)(set04_e139_ang__150 + *(u8 *)&wk->unk_021 / 3 * 4), wk->timer - 1, 2) / 16.0 * 100.0) / 360.0f) & 0xFFFF);
+        wk->unk_088 = *(u8 *)&wk->step + (wk->timer & 3);
+        wk->unk_02C = model_work + 0x20;
+        if (wk->timer > set04_time_tbl[wk->unk_020]) {
+            wk->unk_004 = 2;
+        }
+        break;
+    }
+}
 
 extern u8 set04_e138_ang__164[];
 extern s8 timer_tbl__163[8];
-s16 fptosi(f32);
 void set04_type04(PLW *wk);
 void set04_type04(PLW *wk) {
     s16 t;

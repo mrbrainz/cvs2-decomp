@@ -346,7 +346,61 @@ void staff_mv01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv02);
+void staff_mv02(PLW *wk);
+void staff_mv02(PLW *wk) {
+    s8 st = wk->unk_004;
+    s16 t;
+
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->unk_058 = 0.054545455f;
+        wk->alpha = 1.0f;
+        wk->disp_flags = wk->disp_flags | 0x25;
+        wk->unk_088 = wk->unk_020 + 10;
+        M2C_FIELD(wk, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        if (wk->unk_020 != 0) {
+            wk->unk_080 = 0.0f;
+            wk->unk_004 = 3;
+            wk->unk_038 = -3000.0f;
+            break;
+        }
+        wk->disp_flags = wk->disp_flags | 0x400;
+        wk->scale_x = wk->scale_y = wk->scale_z = 0.6f;
+        break;
+    case 1:
+        wk->unk_080 += wk->unk_058;
+        if (!(wk->unk_080 < 360.0f)) {
+            wk->unk_080 = 0.0f;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x16) != 0 && Sys->unk_03B[0xCE] >= 3) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->timer = 0xF0;
+            wk->unk_054 = -1.0f / (f32) wk->timer;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x14) != 0) {
+            wk->scale_x = wk->scale_y = wk->scale_z = 1.0f;
+            break;
+        }
+        wk->scale_x = wk->scale_y = wk->scale_z = 0.6f;
+        break;
+    case 2:
+        wk->alpha += wk->unk_054;
+        wk->unk_080 += wk->unk_058;
+        if (!(wk->unk_080 < 360.0f)) {
+            wk->unk_080 = 0.0f;
+        }
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t <= 0) {
+            Push_work(wk);
+        }
+        break;
+    case 3:
+        break;
+    }
+}
 
 void staff_mv03(void) {
 

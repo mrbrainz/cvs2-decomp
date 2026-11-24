@@ -299,7 +299,7 @@ static void load_arc_texture();
 void load_arc_sprite();
 extern s32 AR_scissor_flag;
 M2C_UNK load_tex_dc09(void *);
-void load_tex_dm00(void *);
+static void load_tex_dm00(void *arg0);
 static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
 static void load_modface_set(s32 arg0, s32 arg1);
 static void load_tex_dm01(void *arg0);
@@ -546,9 +546,39 @@ static void load_tex_effect(void *arg0) {
     AR_set_effect_model(model_work + 0x20, RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0), RAM_COM_EFCT_START, 0x10000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm00);
-
 static s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
+static void load_modface_set(s32 arg0, s32 arg1);
+extern s8 dm00_tex_conv[2];
+static void load_tex_dm00(void *arg0) {
+    s32 i;
+    s32 base;
+    s8 *conv;
+    PLW *pw;
+    s32 a1;
+    s32 off;
+    s32 m;
+
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
+    base = RAM_FREE_WORK_START;
+    conv = dm00_tex_conv;
+    pw = player_work;
+    for (i = 0; i < 2; i++) {
+        off = M2C_FIELD((base + (*conv * 0x10)), s32 *, 8);
+        a1 = 6;
+        m = Sys->unk_03B[0xC8] | Sys->unk_03B[0xC9];
+        if (m & pw->unk_4D2[6]) {
+            a1 = pw->unk_518[0x14];
+            if (a1 > 6) {
+                a1 = 6;
+            }
+        }
+        load_modface_set(RAM_FREE_WORK_START + off, a1);
+        conv++;
+        pw++;
+    }
+    load_nml_texture(0x890, arg0, 2);
+}
+
 static void load_selface_set(s32 arg0, s32 arg1);
 extern s8 dm01_tex_conv[6];
 static void load_tex_dm01(void *arg0) {
@@ -949,7 +979,6 @@ s32 arg2;
     u8 *t = (u8 *)RAM_FREE_WORK_START + arg1 * 0x15000 + 0x758000; Meltw((s32)(t + *(s32 *)(t + arg2 * 4)), arg0);
 }
 
-static void load_modface_set(s32 arg0, s32 arg1);
 static void load_modface_set(s32 arg0, s32 arg1) {
     s32 *temp_v1 = (s32 *)RAM_FREE_WORK_START + 0x8D800;
 

@@ -34,9 +34,55 @@ void *null_kouho(s32 arg0) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/kh", create_kouho);
-
 s32 kstrncpy(u8 *arg0, u8 *arg1, s32 arg2);
+M2C_UNK free_khmemlist(s32);
+s32 create_kouho(M2C_UNK *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK *arg3, M2C_UNK *arg4);
+s32 create_kouho(M2C_UNK *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK *arg3, M2C_UNK *arg4) {
+    u8 *src;
+    s32 len;
+    s32 n;
+    u8 *node;
+    u8 *next;
+    void *p;
+
+    src = (u8 *)arg0 + 5;
+    len = strlen(src);
+    p = alloc_mem();
+    node = p;
+    if (p == 0) {
+        return 0;
+    }
+    M2C_FIELD(node, s8 *, 0) = 0;
+    n = kstrncpy(node + 1, src, 4);
+    M2C_FIELD(node, s8 *, 6) = arg2;
+    src += n;
+    len -= n;
+    M2C_FIELD(node, u8 *, 7) = M2C_FIELD(arg0, u8 *, 4);
+    M2C_FIELD(node, s32 *, 8) = arg1;
+    M2C_FIELD(node, u16 *, 0xC) = M2C_FIELD(arg0, u16 *, 0);
+    M2C_FIELD(node, u16 *, 0xE) = M2C_FIELD(arg0, u16 *, 2);
+    M2C_FIELD(node, s32 *, 0x10) = 0;
+    *arg3 = (s32)node;
+    while (len > 0) {
+        p = alloc_mem();
+        next = p;
+        if (p == 0) {
+            free_khmemlist(*arg3);
+            return 0;
+        }
+        M2C_FIELD(node, u8 *, 0) |= 1;
+        M2C_FIELD(next, s8 *, 0) = 2;
+        n = kstrncpy(next + 1, src, 0xE);
+        M2C_FIELD(next, s32 *, 0x10) = 0;
+        M2C_FIELD(node, u8 **, 0x10) = next;
+        len -= n;
+        src += n;
+        node = next;
+    }
+    *arg4 = (s32)node;
+    return *arg3;
+}
+
 s32 kstrncpy(u8 *arg0, u8 *arg1, s32 arg2) {
     s32 len;
 
@@ -60,7 +106,7 @@ s32 kstrncpy(u8 *arg0, u8 *arg1, s32 arg2) {
     return len - arg2;
 }
 
-s32 create_kouho(M2C_UNK *, M2C_UNK, s32, M2C_UNK *, M2C_UNK *);
+s32 create_kouho(M2C_UNK *arg0, M2C_UNK arg1, s32 arg2, M2C_UNK *arg3, M2C_UNK *arg4);
 M2C_UNK trans_roman(void *, s32, s32, s32);
 extern u8 wdsbuf[];
 s32 raw_kouho(s32 arg0, s32 arg1, s32 arg2);
@@ -76,7 +122,6 @@ s32 raw_kouho(s32 arg0, s32 arg1, s32 arg2) {
     return create_kouho((void *)buf, 0, arg1, &sp38, &sp3C);
 }
 
-M2C_UNK free_khmemlist(s32);
 s32 raw_kouho(s32 arg0, s32 arg1, s32 arg2);
 extern s32 cur_len;
 extern s32 cur_pos;

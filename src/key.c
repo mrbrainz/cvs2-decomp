@@ -479,7 +479,30 @@ static void kanainp_clr(void) {
     M2C_FIELD(kb, u8 *, 0x4B) &= 0xF7;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", letlenB);
+static s32 letlenB(u8 *arg0, s32 arg1);
+static s32 letlenB(u8 *arg0, s32 arg1) {
+    s32 k;
+    s32 c;
+    s32 i;
+    s32 len;
+    s32 f;
+
+    k = 0;
+    len = 0;
+    while ((c = *arg0) != 0 && len < arg1) {
+        f = (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+        if (f) {
+            k = 2;
+        } else {
+            k = 1;
+        }
+        len += k;
+        for (i = 0; i < k; i++) {
+            arg0++;
+        }
+    }
+    return k;
+}
 
 s32 letlenU(u8 *arg0, s32 arg1);
 s32 letlenU(u8 *arg0, s32 arg1) {
@@ -1320,7 +1343,7 @@ static void key_r_cursor(void) {
 }
 
 s32 apiask_34_ShorterKouho(u8 *, u8 *);
-s32 letlenB(u8 *, s32);
+static s32 letlenB(u8 *arg0, s32 arg1);
 static void key_l_cursor(void) {
     s32 temp_v0;
 
