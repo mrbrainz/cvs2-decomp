@@ -5,6 +5,8 @@ void nwSetMax_ProgressBar();
 extern f32 progress_bar_ptr;
 void nwErase_ProgressBar();
 
+static void tk_bar_mv(PLW *wk);
+extern f32 progress_rate;
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwInit_ProgressBar);
 
 extern f32 progress_rate;
