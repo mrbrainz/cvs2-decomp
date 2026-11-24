@@ -6,7 +6,7 @@ void draw_ambience_set(float);
 static void draw_stage();
 static void draw_cockpit_front();
 static void draw_cockpit_back();
-extern void draw_playe_name(void);
+static void draw_playe_name(void);
 extern void SerifuDraw(void);
 static void draw_work_stack(void);
 extern s32 flMeltTransUpdate(void *);
@@ -401,7 +401,55 @@ static void draw_work_stack(void)
   flSetRenderState(0x67, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_playe_name);
+M2C_UNK FontPut(f32, void *);
+s32 no2code(void *, void *);
+s32 strlen(const char *);
+void *memcpy(void *, const void *, s32);
+extern u8 player_name_init_tbl[];
+static void draw_playe_name(void) {
+    struct {
+        s16 x;
+        s16 y;
+        s32 col;
+        char str[0x38];
+    } fp;
+    char buf[0x20];
+    s32 len;
+    void *name;
+    PLW *p;
+
+    if (Sys->unk_137[3] == 0 && Sys->unk_032 == 0) {
+        if (Sys->unk_03B[0xE0] != 4 || M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
+            cpSetTrnslMode(4, 5);
+            camera_set_on_gauge_grid();
+            p = &player_work[0];
+            if (p->unk_025 > 7) {
+                name = (u8 *)Sys + p->unk_548 * 8 + 0x1C4;
+            } else {
+                name = player_name_init_tbl + p->unk_001 * 8;
+            }
+            no2code(name, buf);
+            len = strlen(buf);
+            fp.x = 0x20;
+            fp.y = Sys->unk_03B[0xD8] + 0x3C;
+            fp.col = 0x10;
+            memcpy(fp.str, buf, len);
+            fp.str[len] = 0;
+            FontPut(100.0f, &fp);
+            p = &player_work[1];
+            if (p->unk_025 > 7) {
+                name = (u8 *)Sys + p->unk_548 * 8 + 0x1C4;
+            } else {
+                name = player_name_init_tbl + p->unk_001 * 8;
+            }
+            fp.x = (8 - no2code(name, buf)) * 14 + 0x1F0;
+            len = strlen(buf);
+            memcpy(fp.str, buf, len);
+            fp.str[len] = 0;
+            FontPut(100.0f, &fp);
+        }
+    }
+}
 
 extern s32 ScreenWork[];
 M2C_UNK draw_fade_screen(s32);
