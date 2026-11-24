@@ -119,6 +119,24 @@
     "done_when": "strip_tu_duplicates keeps the splice marker (unit test with a marker + duplicate typedef draft that still compiles in tucmp); matching.py recover accepts an ownerless blocked task (e.g. --expected-owner none) with a unit test; match_swarm.py claim recovers such tasks.",
     "category": "Correctness",
     "origin": "2026-11-24 D27 closeout"
+   },
+   {
+    "id": "TD-105",
+    "order": 105,
+    "phase": "B2",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Match: Matching tools",
+    "read": [
+     "tools/tucmp.py",
+     "tools/draft_gate.py",
+     "try/scratch/d26_seeded/cand/em_184520__eye_mekuri_ck/f677b276c2.c"
+    ],
+    "title": "tucmp and stage accept drafts whose declarations clash with the TU; ninja then fails",
+    "description": "D26 run 6 (2026-11-24): em_184520/eye_mekuri_ck draft (extern s32 eye_routine_ck(); u8 eye_mekuri_ck(PLW *)) scored MATCH in tucmp and staged, but the TU has static s32 eye_routine_ck(void *) and s32 eye_mekuri_ck(void *), and the integration ninja failed. With the TU's signatures it matched and integrated (af718b12). The gate should reject a draft prototype or definition signature that differs from the TU's before integration.",
+    "done_when": "draft_gate or stage rejects that draft with a named conflict; regression test added.",
+    "origin": "2026-11-24 D26 run 6"
    }
   ],
   "completed_ids": [
