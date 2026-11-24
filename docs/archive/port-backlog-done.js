@@ -1464,6 +1464,26 @@
   "note": "2026-11-24 (claude-opus-5.5, a32dc27d): user chose option (d), replace the IOP with our own code, our code only (no PS2Recomp change). The sceSifLoadModule 0x10B930 wrapper skips eight of the ten IRX modules (fresh positive id, no image load); LIBSD and CRI_ADXI load because CRI DTX_Init 0x2F92D8 waits for the CRI_ADXI server (skipping all ten hangs boot at 0 flips) and are stopped at flip 1 with stopIopModule. IOP left with 0 modules, 0 threads, 0 RPC servers. P68 loop: fight 38.0 -> 46.9 flips/s (29.3 before P93), menus 58.8; state and frame hashes match run_a; IOP share of the fight main thread 4.7% (148/3164 samples), so the P93 target is met without a library edit. Blank-card create prompt (Left, Cross) wrote mc0/BASLUS-20246SYS and a relaunch loaded it; cvs2 player boots past flip 700. CVS2_SOUND=0 keeps the sound modules and reaches flip 2600 (its flip-623 trace error is pre-existing). Not checked: live pads by hand (P108). CVS2_IOP_MODULES=all restores the old load. Remaining main-thread cost: VU1 path under sceDmaSend about 60% (P91/P92)."
  },
  {
+  "id": "P94",
+  "order": 62,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P92",
+   "P93"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/probe.cpp main loop",
+   "port/recomp/README.md Frame rate (P34)"
+  ],
+  "title": "Frame pacing at the NTSC vsync rate with audio kept in sync",
+  "description": "The probe runs as fast as it can; nothing holds it at the PS2 rate. Pace guest vsync ticks to the host clock at 59.94 Hz (NTSC; field timing from the guest's display mode, address required), present with host vsync where the display allows, keep the audio stream level steady, and drop no guest frames. When the host is slower the game slows down rather than skipping logic. Option for 60.00 Hz displays (small speed-up vs frame drop/duplicate) is the user's choice.",
+  "done_when": "Menus and fights hold 59.94 +- 0.1 flips/s for 10 minutes on the reference Mac, audio buffer level stays bounded with no underruns logged, and the guest state trace for the P68 loop is unchanged.",
+  "note": "2026-11-24 Done with caveat (user), 66daaf78: port/recomp/frame_pacing.cpp sleeps in the VBlank handler override 0x1357C0 to t0 + (tick - k0)/hz; rate from a sceGsResetGraph 0x1001A8 wrapper (omode 2 NTSC, interlace 1 -> 60000/1001 Hz). User decision: on a display within 0.1 Hz of the guest rate (60.00 Hz here) lock to the display (0.1% fast); CVS2_PACE=guest|<hz>|0. More than two periods late rebases t0 (slows down, no burst); every flip presented; SDL renderer vsync on (PORT_VSYNC=0). P68 state + frame hashes match run_a. Audio (PORT_SND_STATS=1): device 47,988.5 frames/s, level band about -300..+470 frames, 0 late callbacks. Caveat: the 10-minute 59.94 +- 0.1 hold is unverified. The windowed fight holds 60.000 ticks/s when the CPU is free, but it has 1-3 ms of slack per tick and dropped to 55-59.5 while other sessions loaded the Mac (load average 7 -> 14.7); vsync off was no better. No 10-minute menus-only run. Menus flip below ticks/s during loads, as before pacing."
+ },
+ {
   "id": "P96",
   "order": 64,
   "phase": "Q9",
