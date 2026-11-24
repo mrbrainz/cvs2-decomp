@@ -1368,6 +1368,24 @@
   "note": "2026-11-24 Codex: Configured PS2Runtime::IoPaths.mcRoot before IOP bind. Empty save dir created BASLUS-20246SYS under port_save_dir()/mc0 with no cwd card files; game-menu difficulty change and a probe-injected CS_Option_Work[0x4e] secret flag both survived save and relaunch. The injection tested unlock persistence, not how gameplay awards it. Corrupt scratch card showed the game's Load failed prompt with exit 0. P68 replay matched 2,600 state/frame hashes. make -C port/recomp all OPT=1 passed; +0 matched (903 game INCLUDE_ASM)."
  },
  {
+  "id": "P91",
+  "order": 59,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "docs/archive/port-backlog-done.js P49 note",
+   "port/FLIB.md VU1 and flExecuteClay sections",
+   "tools/vudis.py"
+  ],
+  "title": "Full speed 1: inventory the flib VU1 microprograms and a GIF-output compare harness",
+  "description": "The live fight runs 21-30 flips/s; the EE thread is saturated and about 57% of it is PS2Recomp's VU1 interpreter under sceDmaSend (P49 Won't fix: that code is never edited). The game uploads a fixed set of flib microprograms. List every microprogram the game uploads (MPG address, size, entry points, which flib paths use it) with tools/vudis.py, and add a harness in our wrapper of sceDmaSend 0x1024C8 that records each VIF1 batch's input and the GIF packets PS2Recomp's VU1 produces, so a native implementation can be compared packet by packet.",
+  "done_when": "A table of microprograms with addresses and callers is in port/FLIB.md; the harness records input and GIF output for the P68 fight loop and replays a recorded batch offline with identical output.",
+  "note": "2026-11-24 (claude-opus-5.5, f3d71f2a): tools/recomp_vu1_inventory.py (+test) decodes the 49 flib shader descriptors: 49 distinct microprograms loaded from VU address 0 (81-598 instructions, 7 split over several MPGs), three E-bit stops each; table in port/FLIB.md, Microprogram inventory and VU1 execution harness. A CVS2_VU1_TRACE run of the P68 pad script executed 7 of them (param_0011_0006, 0012_0006, 0023_0002, 0025_0002, 002b_0002, 002f_0002, 0031_0002), every code image matched a descriptor, all starts at PC 0 (MSCAL) or MSCNT, all from flPS2DmaInterrupt 0x1238C0 (D1_CHCR writes, not sceDmaSend, so the harness hooks PS2Memory's public MSCAL/MSCNT callbacks instead of the sceDmaSend wrapper the ticket named). port/recomp/vu1_trace.cpp records each execution and replays a flip on a fresh runtime: flips 2050-2052, 1,308 executions, 981 GIF packets, 0 differences in packets, data memory and VU1State (cycles excluded: the core's running total). Findings for P92: XGKICK completes during the next execution; decode cache keyed by code generation. Default run unchanged, P68 hashes match."
+ },
+ {
   "id": "P93",
   "order": 61,
   "phase": "Q9",

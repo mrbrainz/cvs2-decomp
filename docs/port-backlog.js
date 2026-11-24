@@ -414,23 +414,6 @@
     "done_when": "A recorded run per mode reaches its exit or ending without Unimplemented or STALL; the network entry fails with the game's own error or is hidden by an override; results listed in port/recomp/README.md."
    },
    {
-    "id": "P91",
-    "order": 59,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "docs/archive/port-backlog-done.js P49 note",
-     "port/FLIB.md VU1 and flExecuteClay sections",
-     "tools/vudis.py"
-    ],
-    "title": "Full speed 1: inventory the flib VU1 microprograms and a GIF-output compare harness",
-    "description": "The live fight runs 21-30 flips/s; the EE thread is saturated and about 57% of it is PS2Recomp's VU1 interpreter under sceDmaSend (P49 Won't fix: that code is never edited). The game uploads a fixed set of flib microprograms. List every microprogram the game uploads (MPG address, size, entry points, which flib paths use it) with tools/vudis.py, and add a harness in our wrapper of sceDmaSend 0x1024C8 that records each VIF1 batch's input and the GIF packets PS2Recomp's VU1 produces, so a native implementation can be compared packet by packet.",
-    "done_when": "A table of microprograms with addresses and callers is in port/FLIB.md; the harness records input and GIF output for the P68 fight loop and replays a recorded batch offline with identical output."
-   },
-   {
     "id": "P92",
     "order": 60,
     "phase": "Q9",
@@ -441,13 +424,14 @@
     ],
     "row": "Port / Static recomp",
     "read": [
-     "port/FLIB.md microprogram table (P91)",
+     "port/FLIB.md Microprogram inventory and VU1 execution harness (P91)",
+     "port/recomp/vu1_trace.cpp",
      "port/recomp/ee_fpu.h",
      "docs/archive/port-backlog-done.js P07 note"
     ],
-    "title": "Full speed 2: run the flib VU1 microprograms as native code in our sceDmaSend path",
-    "description": "Implement each P91 microprogram as host code in port/recomp (our code, PS2Recomp unedited), fed from our sceDmaSend wrapper and submitting the same GIF packets to our GS backend (port/recomp/gs_raster.cpp). Match VU float behaviour exactly (rounding, clamping, FMAC order), since the output packets must be bit-identical. Any batch using a program not implemented falls back to the interpreter. Recommended over native flExecuteClay drawing for now because it keeps guest state and frames identical and needs no 3D renderer parity work.",
-    "done_when": "With the native path on, the P91 harness shows 0 GIF differences over the P68 loop, P68 state and frame hashes are unchanged, and the fight's flips/s gain and the remaining VU1 share are measured."
+    "title": "Full speed 2: run the flib VU1 microprograms as native code at the MSCAL/MSCNT hook",
+    "description": "Implement the P91 microprograms as host code in port/recomp (our code, PS2Recomp unedited), entered from PS2Memory's MSCAL/MSCNT callbacks as vu1_trace.cpp does (VU1 work starts from flPS2DmaInterrupt D1_CHCR writes, not sceDmaSend) and submitting the same GIF packets through the memory's GIF path. Start with the 7 programs the P68 path executes, then the rest of the 49. Keep the stock core's observable behaviour: VU float results bit for bit (rounding, clamping, FMAC order), XGKICK packets read from VU memory at transfer time and finishing in the next execution when the stock core does, VI/VF/ACC/Q/P/I state at each stop. Any execution of a program not implemented falls back to the stock interpreter. Recommended over native flExecuteClay drawing for now because it keeps guest state and frames identical and needs no 3D renderer parity work.",
+    "done_when": "With the native path on, CVS2_VU1_REPLAY of recorded P68 fight flips shows 0 differences, P68 state and frame hashes are unchanged, and the fight flips/s gain and remaining VU1 share are measured."
    },
    {
     "id": "P94",
@@ -788,6 +772,7 @@
    "P85",
    "P86",
    "P90",
+   "P91",
    "P93",
    "P96"
   ]
