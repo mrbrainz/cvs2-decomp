@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void sp_gauge_sub(PLW *wk);
 void pl_type_set(PLW *wk);
 void pl_range_ck(PLW *wk);
 void pl_init(PLW *wk);
@@ -5543,7 +5544,38 @@ void sp_gauge_up_sub(PLW *arg0) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_sub);
+void sp_gauge_sub(PLW *wk) {
+    s32 temp_a1;
+    s8 temp_v1;
+    s8 temp_v1_2;
+    PLW *hp_opp = wk->opp;
+
+    if (Sys->unk_03B[0xCC] != 0 || (temp_a1 = wk->unk_208) == 0 || (u8)wk->unk_1A4 != 0 || (u8)hp_opp->unk_1A4 != 0) {
+        return;
+    }
+    temp_v1 = wk->unk_1E9;
+    if (temp_v1 == 3) {
+        temp_v1_2 = wk->unk_240[8] - 1;
+        wk->unk_240[8] = temp_v1_2;
+        if ((s8) temp_v1_2 == 0) {
+            wk->unk_240[8] = 0xA;
+            if (Sys->unk_130[wk->unk_548] != 3) {
+                super_calc(wk, -1);
+            }
+            if (wk->unk_1E2 == 0) {
+                wk->unk_208 = 0;
+                wk->unk_556 = 0;
+            }
+        }
+    } else if (((u32) (temp_v1 - 4) < 2U) && (temp_a1 != 0)) {
+        if (Sys->unk_130[wk->unk_548] != 3) {
+            wk->unk_208 = temp_a1 - 1;
+        }
+        if ((wk->unk_208 == 0) && (wk->unk_1E9 == 5)) {
+            wk->unk_1E2 = 0;
+        }
+    }
+}
 
 extern u8 pl_delta_tbl[];
 s32 pl_delta_ck(void *arg0) {
