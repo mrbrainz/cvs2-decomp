@@ -466,4 +466,24 @@ static void ef_get_pl_data(PLW *wk) {
     wk->dir = *(s8 *)&pl_bak_ptr[p & 0xFFFF][wk->unk_023]->d;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", init_pl_bak_data);
+void *memset(void *, s32, u32);
+extern struct { s32 n; s32 b; s32 c; } dt_tbl[];
+extern PB pl_bak_tbl[2][24];
+
+void init_pl_bak_data(u16 pl, s32 dt) {
+    PB *tbl;
+    s32 n;
+    s32 i;
+
+    tbl = pl_bak_tbl[pl];
+    memset(tbl, 0, sizeof(pl_bak_tbl[0]));
+    n = dt_tbl[dt].n;
+    for (i = 0; i < n * 2 - 1; i++) {
+        tbl[i].next = &tbl[i + 1];
+    }
+    pl_bak_tbl[pl][n * 2 - 1].next = tbl;
+    for (i = 0; i < 2; i++) {
+        pl_bak_ptr[pl][i] = &tbl[n * i];
+    }
+}
+
