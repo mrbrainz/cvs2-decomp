@@ -2089,10 +2089,61 @@ static void calc_die_set(PLW *atk, PLW *def) {
     no_guard_set(atk, def);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", sp_point_set);
+void damage_point_set(PLW *wk);
+void sp_point_set(PLW *def) {
+    PLW *atk;
+    ATKBOX *ab;
+    s32 pt;
+
+    atk = def->opp;
+    ab = def->hit_atk;
+    if (atk->unk_144 < 0 || def->unk_144 < 0) {
+        return;
+    }
+    pt = (s8)ab->unk_11;
+    if (pt == 0) {
+        switch (ab->kind) {
+        case 0:
+            if (def->unk_187 == -1) {
+                pt = 1;
+            } else if (def->unk_184 == 1) {
+                switch (atk->unk_142) {
+                case 0:
+                    pt = 2;
+                    break;
+                case 1:
+                    pt = 4;
+                    break;
+                case 2:
+                    pt = 6;
+                    break;
+                }
+            } else {
+                pt = 2;
+            }
+            break;
+        case 1:
+            if (def->unk_187 == -1) {
+                pt = 1;
+            } else if (def->unk_184 == 1) {
+                pt = 4;
+            } else {
+                pt = 2;
+            }
+            break;
+        case 2:
+        case 3:
+            pt = 0;
+            break;
+        }
+    } else if (pt == -1) {
+        pt = 0;
+    }
+    super_add(atk, pt * 2);
+    damage_point_set(def);
+}
 
 s32 sp_gauge_up_sub(PLW *);
-void damage_point_set(PLW *wk);
 void damage_point_set(PLW *wk) {
     ATKBOX *ab = wk->hit_atk;
     s32 lv;
