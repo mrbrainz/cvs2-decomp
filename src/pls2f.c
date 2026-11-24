@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void ef2f_fire_sub_ini(PLW *wk);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 static void pls2f_char_set();
@@ -906,4 +907,19 @@ void ef2f_fire_die(PLW *wk) {
     pls2f_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_sub_ini);
+static void ef2f_fire_sub_ini(PLW *wk) {
+    PLW *owner;
+    u8 *hit;
+    struct { s16 x, y; } *tbl;
+    s8 dir;
+
+    owner = wk->owner;
+    hit = owner->cd->hit;
+    hit += *(s32 *)(hit + 0x18);
+    tbl = (void *)(hit + (((u8 *)owner->frame)[0x11] * 0x10));
+    ((s8 *)wk)[0xA4] = 0;
+    dir = (wk->dir == 0) ? 1 : -1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
+    wk->pos_x += dir * tbl[wk->unk_023].x;
+    wk->pos_y += tbl[wk->unk_023].y;
+}
