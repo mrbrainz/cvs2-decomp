@@ -7,7 +7,7 @@ s32 Task_bar_ck();
 M2C_UNK tk_lever_ck4(void *, M2C_UNK, M2C_UNK, M2C_UNK *);
 extern u8 download_suu;
 extern M2C_UNK menu_sel_tbl__52;
-void tk_eff_mv3_003322A0();
+static void tk_eff_mv3_003322A0(PLW *arg0);
 s32 nwSetMenu_DataBase(void *arg0);
 s32 nwSetMenu_DataBase(void *arg0) {
     u8 *w = arg0;
@@ -65,4 +65,32 @@ block_21:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/nwsetmenu_3320A0", tk_eff_mv3_003322A0);
+extern f32 cursor_pos__115[];
+void netInit_Cursor(PLW *);
+void tk_bright_sub(PLW *);
+void tk_kettei_sub(PLW *);
+static void tk_eff_mv3_003322A0(PLW *arg0) {
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)arg0->link;
+    switch (arg0->unk_005) {
+    case 0:
+        arg0->unk_005 += 1;
+        *(s32 *)&arg0->unk_030 = 0xC0A00000;
+        netInit_Cursor(arg0);
+        /* fallthrough */
+    case 1:
+    case 2:
+        arg0->unk_034 = cursor_pos__115[temp_s0[8]];
+        if (temp_s0[0xC] != 0) {
+            arg0->unk_005 = 3;
+            netInit_Cursor(arg0);
+            return;
+        }
+        tk_bright_sub(arg0);
+        break;
+    case 3:
+        tk_kettei_sub(arg0);
+        break;
+    }
+}

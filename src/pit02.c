@@ -79,7 +79,58 @@ static void pit02_mv00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv01);
+static void pit02_mv01(PLW *wk);
+static void pit02_mv01(PLW *wk) {
+    s8 f;
+    s16 t;
+    struct { s8 p[0x100]; f32 v; } *fa = (void *)wk;
+
+    if (efct_req_flag != 0) {
+        f = 1;
+        wk->unk_005 = 1;
+        fa->v = 0.0f;
+        if (efct_req_type == 2) {
+            f = 0;
+        }
+        wk->unk_022 = f;
+    }
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_002 = 1;
+        wk->unk_004++;
+        wk->disp_flags |= 0x4000;
+        wk->unk_088 = 0x14;
+        wk->unk_02C = model_work + 0x40;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            break;
+        case 1:
+            wk->unk_005++;
+            if (wk->unk_022 == 0) {
+                wk->unk_088 = 0x14;
+                wk->unk_02C = model_work + 0x40;
+            } else {
+                wk->unk_088 = 8;
+                wk->unk_02C = model_work + 0x40;
+            }
+            wk->unk_054 = 0.046875f;
+            wk->timer = 0x10;
+            wk->unk_022 ^= 1;
+            break;
+        case 2:
+            fa->v += wk->unk_054;
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t < 0) {
+                fa->v = 0.0f;
+                wk->unk_005 = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv02);
 

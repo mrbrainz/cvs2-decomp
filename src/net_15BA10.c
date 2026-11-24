@@ -246,7 +246,54 @@ static void mdl_blink_sub(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x68) = temp_f0_2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv01);
+extern u8 mdl_no__226[4];
+extern f32 pos_tbl__227[][3];
+void net_menu_mv01(PLW *wk);
+void net_menu_mv01(PLW *wk) {
+    s8 st;
+    s16 t;
+    s32 v;
+
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->unk_088 = mdl_no__226[wk->unk_020];
+        wk->unk_02C = model_work + 0x40;
+        wk->disp_flags |= 0x411;
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)pos_tbl__227[wk->unk_020]; }
+        wk->unk_050 = 1.0f;
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 0.0f;
+        wk->timer = 0x14;
+        wk->unk_058 = 1.0f / (f32)wk->timer;
+        wk->scale_z = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_x = 1.0f;
+        break;
+    case 1:
+        wk->unk_04C += wk->unk_058;
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t <= 0) {
+            wk->unk_04C = 1.0f;
+            wk->unk_004 += 1;
+            wk->disp_flags &= ~0x10;
+            v = wk->unk_020;
+        if (v == 0 || (s8)v == 2) {
+                mdl_blink_init(wk);
+            }
+        }
+        break;
+    case 2:
+        v = wk->unk_020;
+        if (v == 0 || (s8)v == 2) {
+            mdl_blink_sub(wk);
+        }
+        break;
+    }
+}
 
 typedef struct {
     u8 pad0[2];

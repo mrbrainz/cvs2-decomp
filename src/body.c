@@ -962,9 +962,30 @@ static s32 oder_shot_ck(void *arg0) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", Pl_color_set);
-
 static s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 Pl_color_set(s32 arg0, s32 arg1);
+s32 Pl_color_set(s32 arg0, s32 arg1) {
+    s32 col;
+    s32 n;
+
+    col = player_work[arg0].unk_518[arg1 + 4];
+    if (col == -1) {
+        return 0;
+    }
+    n = 0;
+    if (pl_color_ck(arg0, arg1, col, 0) != 0) {
+        do {
+            n++;
+            if (Sys->unk_03B[0xC8] & (1 << arg0)) {
+                n %= 9;
+            } else {
+                n &= 7;
+            }
+        } while (pl_color_ck(arg0, arg1, col, n) != 0);
+    }
+    return n & 0xFF;
+}
+
 static s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 side = arg0 ^ 1;
     s32 i = 0;

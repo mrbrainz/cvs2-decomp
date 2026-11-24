@@ -30,7 +30,40 @@ void st02_01_move(void *arg0) {
     s->f34 = s->f58 - ((60.73f * (f32) s->v) / 15000.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_02_move);
+void st02_02_move(PLW *wk);
+void st02_02_move(PLW *wk) {
+    s32 lim;
+    s32 trig;
+    s32 dur;
+    s16 t;
+
+    if (wk->unk_022 == 0) {
+        lim = 0x7D0;
+        trig = 0x46C;
+        dur = 0x50;
+    } else {
+        lim = 0x708;
+        trig = 0x456;
+        dur = 0x64;
+    }
+    wk->unk_002 = 0;
+    wk->disp_flags = 0;
+    t = wk->timer + 1;
+    wk->timer = t;
+    if (t >= lim) {
+        wk->timer = 0;
+    }
+    if (wk->timer == trig) {
+        wk->timer2 = dur;
+    }
+    if (wk->timer2 != 0) {
+        wk->unk_002 = 1;
+        wk->disp_flags = 0x4000;
+        M2C_FIELD(wk, s32 *, 0x100) = 0;
+        M2C_FIELD(wk, f32 *, 0x104) = (-0.75f / (f32) dur) * (f32) (dur - wk->timer2);
+        wk->timer2 = wk->timer2 - 1;
+    }
+}
 
 extern s8 st02_car;
 extern u8 model_work[];

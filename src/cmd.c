@@ -777,7 +777,7 @@ static s32 command_check(void *arg0, void *arg1, void *arg2) {
 }
 
 static void cmd_check_next();
-void cmd_ck_shot(void *, void *, s32);
+void cmd_ck_shot(void *arg0, void *arg1, s32 arg2);
 void cmd_ck_init(void *arg0, void *arg1, u16 *arg2);
 void cmd_ck_init(void *arg0, void *arg1, u16 *arg2) {
     u16 temp_a0;
@@ -835,9 +835,65 @@ void cmd_ck_move(void *arg0, void *arg1, s32 arg2) {
     cmd_ck_shot(arg0, arg1, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_ck_shot);
-
 extern s32 (*chg_check_tbl__715[])(void *, void *, void *);
+extern s32 (*rnd_check_tbl__866[])();
+extern s32 (*rapid_check_tbl__1081[2])();
+extern s32 (*button0_check_tbl__1125[2])();
+static M2C_UNK check_ok(void *, s32);
+static M2C_UNK check_ok(void *, s32);
+void cmd_ck_shot(void *arg0, void *arg1, s32 arg2) {
+    s32 lev;
+    s32 cmd;
+    s32 t;
+    u16 c;
+    u16 var_v0;
+    s8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;
+    M2C_FIELD(arg1, s8 *, 3) = temp_v0;
+    if ((s8) temp_v0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    c = *(u16 *)(arg2 + (M2C_FIELD(arg1, s8 *, 1) * 2));
+    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
+        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x50A) & 0x770);
+    } else {
+        var_v0 = (u16) (M2C_FIELD(arg0, u16 *, 0x504) & 0x770);
+    }
+    lev = var_v0;
+    cmd = c & 0xFFFF;
+    if (cmd & 0x4000) {
+        t = (u16)lev;
+        if (((t & 0x70) >> 3) & t & 0x700) {
+            check_ok(arg1, lev);
+        } else {
+            check_until(arg1);
+        }
+        return;
+    }
+    if (cmd & 0x8000) {
+        t = (u16)lev;
+        if (cmd & t) {
+            if (((cmd & 0x700) == 0x700) && ((t & 0x700) == 0x700)) {
+                check_ok(arg1, lev);
+                return;
+            }
+            if (((cmd & 0x70) == 0x70) && ((t & 0x70) == 0x70)) {
+                check_ok(arg1, lev);
+                return;
+            }
+        }
+        check_until(arg1);
+        return;
+    }
+    if (cmd & (u16)lev) {
+        check_ok(arg1, lev);
+    } else {
+        check_until(arg1);
+    }
+}
+
 static s32 charge_check(void *arg0, void *arg1, void *arg2) {
     s8 temp_v1;
     u8 *p = (u8 *)arg1;
@@ -970,7 +1026,6 @@ void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_shot);
 
-extern s32 (*rnd_check_tbl__866[])();
 static s32 round_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;
@@ -1017,8 +1072,6 @@ void rnd_ck_init(void *arg0, void *arg1, u16 *arg2) {
     rnd_check_next(arg1);
 }
 
-extern s32 (*rapid_check_tbl__1081[2])();
-extern s32 (*button0_check_tbl__1125[2])();
 typedef struct RC { s8 f0; s8 f1; s8 f2; s8 f3; s16 f4; s16 f6; } RC;
 extern u16 rnd_check_tbl[4];
 void rnd_ck_lev0(void *arg0, RC *arg1, s32 arg2);
@@ -1116,8 +1169,6 @@ void rnd_ck_lev2(void *arg0, void *arg1, void *arg2) {
     check_until(arg1);
 }
 
-static M2C_UNK check_ok(void *, s32);
-static M2C_UNK check_ok(void *, s32);
 void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
     s32 temp_v1;
     u16 var_v0;

@@ -214,9 +214,26 @@ void CS_PauseMove(s8 *arg0) {
     SysTransSet(CS_PauseDrawSaver);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_win);
+M2C_UNK cpBeta(f32 *);
+static void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12);
+static void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12) {
+    union {
+        f32 f[12];
+        s32 i[12];
+    } u;
 
-void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12);
+    u.f[0] = a0;
+    u.f[1] = a1;
+    u.f[6] = (u32) (a0 + a2);
+    u.f[7] = (u32) (a1 + a3);
+    u.f[8] = f12;
+    u.f[2] = f12;
+    u.i[11] = t0;
+    u.i[5] = t0;
+    cpBeta(u.f);
+}
+
+static void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12);
 static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     draw_win(arg0, arg1, arg2, arg3, 0xff000000, 1.1f);
@@ -227,7 +244,7 @@ static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void pause_pr(s32, s32, s32, const char *, ...);
+static void pause_pr(s32 x, s32 y, s32 col, const char *fmt, ...);
 s32 strlen(s32);
 M2C_UNK sprintf(char *, const char *, ...);
 extern char anon_881[];
@@ -246,7 +263,6 @@ static void CS_PauseDraw(void) {
 
 extern u16 Psw[];
 extern s8 CS_Pause_Work[];
-M2C_UNK cpBeta(f32 *);
 static void CS_PauseDrawSaver(void) {
     union {
         f32 f[12];
@@ -1310,4 +1326,19 @@ static s32 pause_se(s32 arg0, s32 arg1) {
     return CpSnd_cm_sd_Req(var_a0 & 0xFF, (s32) pause_pan[arg1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", pause_pr);
+s32 vsprintf(char *, const char *, void *);
+M2C_UNK FontPut(f32, void *);
+extern struct { s16 x; s16 y; s32 col; char str[0x38]; } print;
+static void pause_pr(s32 x, s32 y, s32 col, const char *fmt, ...) {
+    char *ap;
+    char *s;
+
+    print.x = x;
+    print.y = y;
+    print.col = col;
+    ap = (char *)__builtin_next_arg(fmt) - ((__builtin_args_info(2) >= 8) ? 0 : ((8 - __builtin_args_info(2)) << 3));
+    s = print.str;
+    s += vsprintf(print.str, fmt, ap);
+    *s = 0;
+    FontPut(0.9f, &print);
+}

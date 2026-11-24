@@ -346,7 +346,19 @@ void ex_model_003(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ex", ex_model_004_sub);
+extern s8 ex004_model_no[10][5];
+extern u8 model_work[0x140];
+static void ex_model_004_sub(PLW *arg0);
+static void ex_model_004_sub(PLW *arg0) {
+    if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
+        *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[6];
+    } else {
+        *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[8];
+    }
+    arg0->vel_x = ex004_model_no[arg0->unk_022][extra_option_buff[arg0->unk_020]];
+    arg0->unk_088 = arg0->vel_x;
+    arg0->unk_02C = model_work + 0x40;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ex", ex_model_004);
 

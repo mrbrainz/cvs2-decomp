@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 Vms_check_block2(s32 arg0, s32 arg1);
 extern s32 current_drive;
 extern s32 edit_grv_type;
 extern s32 edit_pl_type;
@@ -205,7 +206,45 @@ m1:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_drive_check_unit);
+s32 Vms_drive_check_unit(s32 arg0);
+s32 Vms_drive_check_unit(s32 arg0) {
+    s32 *slot;
+
+    slot = (s32 *)(Ps2_slot_work + arg0 * 0xC);
+    switch (vms_routine) {
+    case 0:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        if (ps2McGetInfo(arg0, 0) < 0) {
+            return 0;
+        }
+        vms_routine += 1;
+    case 1:
+        switch (ps2McSync(0)) {
+        case 0:
+c0:
+            if (*slot == 2) {
+                return 1;
+            }
+        case 1:
+            if (*slot != 2) {
+                return 0;
+            }
+            check_out_ck(arg0);
+            if (Ps2_card_work[2] >= -2) {
+                goto c0;
+            }
+            return 0;
+        default:
+            goto m1;
+        }
+    default:
+        return 0;
+    }
+m1:
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_drive_check_unit2);
 
@@ -270,7 +309,61 @@ m1:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_check_block2);
+s32 Vms_check_block2(s32 arg0, s32 arg1) {
+    s32 *slot;
+    s32 r;
+
+    slot = (s32 *)(Ps2_slot_work + arg0 * 0xC);
+    switch (vms_routine) {
+    default:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        if (ps2McGetInfo(arg0, 0) < 0) {
+            vms_routine = 0;
+            return 0xFFFF0000;
+        }
+        vms_routine += 1;
+    case 1:
+        switch (ps2McSync(0)) {
+        case 0:
+c0:
+            vms_routine = 0;
+            if (slot[0] != 2) {
+ff:
+                return -0xFF;
+            }
+            if (slot[2] == 0) {
+fd:
+                return -0xFD;
+            }
+            if (slot[1] >= *(u16 *)(mc_block_size + arg1 * 2)) {
+                r = 0;
+            } else {
+                r = -0xFC;
+            }
+            return r;
+        case 1:
+            if (slot[0] != 2) {
+                goto ff;
+            }
+            check_out_ck(arg0);
+            r = Ps2_card_work[2];
+            vms_routine = 0;
+            if (r == -2) {
+                goto fd;
+            }
+            if (r == -1) {
+                goto c0;
+            }
+            goto ff;
+        default:
+            goto m1;
+        }
+    }
+m1:
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_format);
 

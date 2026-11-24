@@ -250,7 +250,63 @@ void win_demo01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/win", win_demo02);
+void win_demo02(PLW *wk);
+void win_demo02(PLW *wk) {
+    s32 temp_v0;
+    s16 t;
+
+    if (Sys->unk_03B[0xB] == 5) {
+        temp_v0 = match_IO_read();
+        switch (temp_v0) {
+        case 1:
+            match_IO_get();
+            break;
+        case 0:
+            win_message(0);
+            GameTransSet((s32 *) draw_dm00);
+            return;
+        case -1:
+            ret_lobby_init(0);
+            return;
+        }
+    }
+    if (Sys->unk_032 == 0) {
+        if ((Sys->unk_03B[0xC8] == 0) || (Sys->unk_033[3] != 0)) {
+            Sys->unk_000[0x2E] = 1;
+            Sys->unk_03B[0xD7] = 1;
+        } else {
+            Sys->unk_000[0x2E] = 0;
+        }
+        if ((mes_end != 0) && (Clear_demo_cut() != 0)) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        }
+        t = M2C_FIELD(Sys, s16 *, 0x10) - 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = t;
+        if (t < 0) {
+            if (Sys->unk_03B[0xC8] != 0) {
+                Sys->unk_000[4] += 1;
+            } else {
+                if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+                    Sys->unk_000[2] = 5;
+                    Sys->unk_000[3] = 1;
+                    Sys->unk_000[4] = 0;
+                } else {
+                    if (Sys->unk_03B[3] != 0) {
+                        Sys->unk_000[2] = 3;
+                    } else {
+                        Sys->unk_000[2] = 5;
+                    }
+                    Sys->unk_000[4] = 0;
+                    Sys->unk_000[3] = 0;
+                }
+                Sys->unk_13F[6] = 0;
+            }
+        }
+        win_message((PLW *)1);
+        Work_move(5);
+        GameTransSet((s32 *) draw_dm00);
+    }
+}
 
 void win_demo03(PLW *wk);
 void win_demo03(PLW *wk)
