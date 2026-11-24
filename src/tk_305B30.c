@@ -126,7 +126,32 @@ void netInit_Cursor(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x90) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_bright_sub);
+typedef struct {
+    s16 unk_00;
+    s8 unk_02;
+} TkBrightSub90;
+f32 flSin(f32);
+void tk_bright_sub(PLW *wk);
+void tk_bright_sub(PLW *wk) {
+    TkBrightSub90 *p = (TkBrightSub90 *)&wk->vel_x;
+    f32 v;
+
+    switch (p->unk_02) {
+    case 0:
+        p->unk_02++;
+        p->unk_00 = 0;
+        wk->disp_flags |= 0x400;
+        wk->scale_z = 0.5f;
+        wk->scale_y = 0.5f;
+        wk->scale_x = 0.5f;
+        break;
+    }
+    p->unk_00++;
+    v = 0.5f + 0.5f * flSin((3.1415927f * ((360.0f * (f32)(p->unk_00 << 11)) / 65536.0f)) / 180.0f);
+    wk->scale_z = v;
+    wk->scale_y = v;
+    wk->scale_x = v;
+}
 
 s32 tk_kettei_sub();
 s32 tk_kettei_sub(void *arg0) {
