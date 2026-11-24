@@ -466,7 +466,27 @@ void type05_mv02(PLW *wk) {
     wk->unk_004 += 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type05_pos_set);
+static void type05_pos_set(PLW *wk);
+static void type05_pos_set(PLW *wk) {
+    PLW *own;
+    PLW *opp;
+    u8 *hit;
+    s16 *box;
+    s16 x;
+
+    own = wk->owner;
+    opp = own->opp;
+    hit = own->cd->hit;
+    box = (s16 *)(hit + *(s32 *)(hit + *(s32 *)(hit + 0x10) + opp->unk_001 * 4));
+    box += own->frame->unk_0F[1] * 4;
+    wk->dir = opp->dir;
+    x = box[0] + (s16)(wk->vel_x >> 16);
+    if (wk->dir != 0) {
+        x = -x;
+    }
+    wk->pos_x = opp->pos_x + x;
+    wk->pos_y = (s16)(wk->vel_y >> 16) + (opp->pos_y + box[1]);
+}
 
 extern s32 type05_rate_tbl__254[];
 static void type05_rate_set(void *arg0);
