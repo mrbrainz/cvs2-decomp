@@ -5,12 +5,13 @@
 
 Steps (port/recomp/README.md "Run"): ps2_analyzer -> cfg.toml; ps2_recomp (pass 1, function starts only);
 recomp_cfg.py (skip >= 0x36B080, stubs from overrides.txt + mmio) -> cfg2.toml; ps2_recomp (pass 2) -> DIR/out2.
-Needs the local ELF and the built tools/compilers/ps2recomp/out. Output is disc-derived: stays in the ignored
-port/build tree, never in git. Exits non-zero unless pass 2 reports zero [error] lines. Prints the GENERATED path.
+Accepts the ninja-built ELF or the disc ELF (disc/SLUS_202.46; P98 hides its relocations). Needs the local ELF
+and the built tools/compilers/ps2recomp/out. Output is disc-derived: stays in the ignored port/build tree, never in git. Exits non-zero unless pass 2 reports zero [error] lines. Prints the GENERATED path.
 """
 import argparse
 import pathlib
 import shutil
+import struct
 import subprocess
 import sys
 
@@ -24,9 +25,34 @@ GUEST_RENAMES = {b'__ieee754_rem_pio2f': b'EEieee754_rem_pio2f', b'__kernel_sinf
                  b'__kernel_cosf': b'EEkernel_cosf'}
 
 
+# P98: the retail disc ELF keeps its linker relocations (.relmain, SHT_REL). ps2_recomp turns every relocated call to
+# an SDK/libc name (memset, sprintf, sceGsSyncV, sceDmaSend ...) into a direct ps2_stubs:: call, which bypasses the
+# runtime dispatch and so our HLE overrides (guest_bootstrap.cpp, init_thunks.cpp). The ninja-built ELF has no
+# relocations, so its generated calls dispatch through the runtime. Retyping REL/RELA sections to an unused LOUSER
+# type hides them from the analyzer and recompiler; the loaded bytes do not change.
+SHT_REL, SHT_RELA, SHT_HIDDEN = 9, 4, 0x80000000 | 9
+
+
+def hide_relocations(data):
+    """Retype every SHT_REL/SHT_RELA section header of a 32-bit LE ELF in place; returns the count."""
+    if data[:4] != b'\x7fELF' or data[4] != 1 or data[5] != 1:
+        sys.exit('renamed_elf: not a 32-bit little-endian ELF')
+    shoff, = struct.unpack_from('<I', data, 0x20)
+    shentsize, shnum = struct.unpack_from('<HH', data, 0x2E)
+    hidden = 0
+    for i in range(shnum):
+        at = shoff + i * shentsize + 4
+        if struct.unpack_from('<I', data, at)[0] in (SHT_REL, SHT_RELA):
+            struct.pack_into('<I', data, at, SHT_HIDDEN)
+            hidden += 1
+    return hidden
+
+
 def renamed_elf(src, dst):
-    """Copy src to dst with GUEST_RENAMES applied to whole NUL-terminated names in the ELF string tables."""
+    """Copy src to dst with GUEST_RENAMES applied to whole NUL-terminated names in the ELF string tables
+    and relocation sections hidden (hide_relocations)."""
     data = bytearray(src.read_bytes())
+    hide_relocations(data)
     for old, new in GUEST_RENAMES.items():
         assert len(old) == len(new)
         hits = 0
