@@ -570,7 +570,24 @@ void nwSetEff_FreeDialog(s8 arg0, s32 arg1) {
     M2C_FIELD(temp_v0, s32 *, 0x14) = arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog2);
+void nwSetEff_FreeDialog2(u8 arg0, s32 arg1, s32 arg2);
+void nwSetEff_FreeDialog2(u8 arg0, s32 arg1, s32 arg2) {
+    void *temp_v0;
+    void *temp_v0_2;
+    s8 x;
+
+    dialog_flag = -1;
+    dialog_act = 1;
+    dialog_signal = 0;
+    temp_v0 = (void *) (tk_eff_set(1, 8, (void *)tk_dialog_mv02));
+    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
+    M2C_FIELD(temp_v0, s32 *, 0x14) = arg1;
+    x = (s8)arg0;
+    temp_v0_2 = (void *) (tk_eff_set(1, 0x24, (void *)tk_dialog_mv01));
+    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = x;
+    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+    M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg2;
+}
 
 void *tk_eff_set2(M2C_UNK, M2C_UNK *);
 static void tk_dialog_mv04(void *arg0);
