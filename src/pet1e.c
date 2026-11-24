@@ -346,6 +346,7 @@ void mv04_00(PLW *wk, PLW *other) {
     mv04_01(wk, other);
 }
 
+extern s16 tomari_pos_t[];
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_01);
 
 static s32 pet1e_eye_ck();
@@ -1036,14 +1037,14 @@ static s32 basho_ck(void *a0, s32 a1, s32 a2) {
     return 0;
 }
 
-static s32 basho_ck2(void *arg0, s16 arg1, s16 arg2);
-static s32 basho_ck2(void *arg0, s16 arg1, s16 arg2) {
+static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2);
+static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
     s32 temp_v0_2;
 
-    temp_v0 = M2C_FIELD(arg0, s16 *, 0x3E) - arg1;
+    temp_v0 = M2C_FIELD(arg0, s16 *, 0x3E) - (s16) arg1;
     if ((temp_v0 < 3) && (temp_v0 > -3)) {
-        temp_v0_2 = M2C_FIELD(arg0, s16 *, 0x42) - arg2;
+        temp_v0_2 = M2C_FIELD(arg0, s16 *, 0x42) - (s16) arg2;
         if ((temp_v0_2 < 3) && (temp_v0_2 > -3)) {
             return 1;
         }
