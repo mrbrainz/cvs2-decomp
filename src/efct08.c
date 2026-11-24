@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void mask_char_set(PLW *wk, PLW *pl);
 void efct08_mask_mov(PLW *wk);
 void efct08_nail_mov(PLW *wk);
 static void efct08_char_set(PLW *wk);
@@ -227,7 +228,28 @@ void efct08_mask_mov(PLW *wk) {
     wk->pos_x += temp_s0->unk_20C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", mask_char_set);
+extern void (*mask_jmp_tbl__133[])();
+extern void (*mask_mov_jmp__150[2])();
+extern void (*efct08_nail_jmp_tbl__207[])(void *);
+extern void (*nail_jmp_tbl__247[])(PLW *);
+extern void (*nail_mov_jmp__264[2])();
+static void mask_char_set(PLW *wk, PLW *pl) {
+    PL_FRAME *fr;
+    u8 *hit;
+    u8 *anim;
+    struct { u16 a; u16 b; } *tbl;
+    u16 hi;
+    u16 idx;
+
+    fr = pl->frame;
+    hi = fr->eff_no << 8;
+    idx = (s16)hi + fr->unk_13;
+    hit = wk->cd->hit;
+    anim = pl->cd->anim;
+    tbl = (void *)(hit + *(s32 *)(hit + *(s32 *)(hit + 0x20) + 4));
+    idx = tbl[idx].b;
+    ef_char_set(wk, anim + *(s32 *)(anim + *(s32 *)(anim + 0x10) + 4), idx);
+}
 
 static void mask_remove_ck(PLW *wk) {
     PLW *temp_s0;
@@ -240,7 +262,6 @@ static void mask_remove_ck(PLW *wk) {
     }
 }
 
-extern void (*mask_jmp_tbl__133[])();
 static void mask_move(PLW *wk) {
     PLW *temp_v1;
 
@@ -297,7 +318,6 @@ void mask_int(PLW *wk) {
     mask_mov(wk, 0x20, 0x10, 0xB4);
 }
 
-extern void (*mask_mov_jmp__150[2])();
 void mask_mov(PLW *wk) {
     PLW *temp_s0;
 
@@ -398,7 +418,6 @@ typedef struct {
 typedef struct {
     f32 x, y, z;
 } NailVec3;
-extern void (*efct08_nail_jmp_tbl__207[])(void *);
 static void efct08_nail_move(void *arg0)
 {
     u8 *self = (u8 *)arg0;
@@ -495,7 +514,6 @@ static void nail_remove_ck(PLW *wk) {
     }
 }
 
-extern void (*nail_jmp_tbl__247[])(PLW *);
 static void nail_move(PLW *wk) {
     PLW *temp_v1;
 
@@ -552,7 +570,6 @@ void nail_int(PLW *wk) {
     nail_mov(wk, 0x20, 0x10, 0xB4);
 }
 
-extern void (*nail_mov_jmp__264[2])();
 void nail_mov(PLW *wk) {
     PLW *temp_s0;
 
