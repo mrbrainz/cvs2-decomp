@@ -1476,10 +1476,44 @@ end:
 }
 
 static void exbs_set_move13_sub(PLW *arg0);
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move13);
+static void exbs_set_move13_sub(PLW *arg0);
+void exbs_set_move13(void *arg0);
+void exbs_set_move13(void *arg0);
+void exbs_set_move13(void *arg0) {
+    s8 st = ((PLW *)arg0)->unk_004;
+    PLW *wk = (PLW *)arg0;
+
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->timer2 = 0;
+        wk->disp_flags = 0x407;
+        wk->scale_x = wk->scale_y = wk->scale_z = 0.0f;
+        wk->unk_058 = (wk->unk_074 - wk->unk_034) / (f32)wk->timer;
+        wk->unk_070 = (1.0f - wk->unk_048) / (f32)wk->timer;
+        wk->unk_074 = (1.0f - wk->unk_04C) / (f32)wk->timer;
+    case 1:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+        } else {
+            wk->unk_034 = wk->unk_034 + wk->unk_058;
+        }
+        exbs_set_move13_sub(wk);
+        break;
+    case 2:
+        if (comn_dead_ck() == 0) {
+            exbs_set_move13_sub(wk);
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 f32 flSin(f32);
-static void exbs_set_move13_sub(PLW *arg0);
 static void exbs_set_move13_sub(PLW *arg0) {
     u8 *p = (u8 *)arg0;
     *(f32 *)(p + 0x7C) = *(f32 *)(p + 0x7C) + *(f32 *)(p + 0x78);
