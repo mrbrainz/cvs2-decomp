@@ -1499,5 +1499,24 @@
   "title": "Game executable separate from the probe",
   "description": "Players run the debug probe today: a watchdog, CVS2_PROBE_* variables, stdout logging and an exit on any Unimplemented. Add a game target (for example port/build/recomp-O1/cvs2) that shares the runtime set-up with the probe but has no watchdog, reads a settings file in port_save_dir() (disc path, window, audio, input) with command-line overrides, logs to a file in the save dir, quits cleanly on window close, and shows SDL message boxes for missing disc data or a wrong ELF hash. The probe keeps all test hooks.",
   "done_when": "The game target starts to the title with no environment variables, settings persist across launches, closing the window exits 0, a missing disc shows a dialog, and the probe's P68 loop is unchanged."
+ },
+ {
+  "id": "P126",
+  "order": 75.5,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Asset tools",
+  "read": [
+   "tools/tex.py",
+   "tools/ss.py",
+   "docs/assets.md"
+  ],
+  "title": "HD art gallery: local side-by-side viewer of originals and upscaled art",
+  "description": "A local tool (tools/hd_gallery.py, stdlib only, serves on 127.0.0.1) that lists every image in scope for upscaling from the existing exports (assets/tex TIM2 PNGs, assets/ss/<entry>/chars sprite chars) and shows each original next to its upscaled version when one exists at the same relative path under the HD folder (default assets/hd/pack/). Groups by source, filters done/missing, shows per-group progress and checks each upscale's size ratio and PNG colour type (indexed vs RGB) against the P115 rules. Instructions for populating the HD folder go in docs/hd-art-gallery.md. When P113 lands, the gallery should read its catalogue keys and classes.",
+  "done_when": "python3 tools/hd_gallery.py serves the gallery locally; originals and upscales are shown side by side with progress and size/format checks; docs/hd-art-gallery.md explains exporting the originals and where and how to drop upscaled files; a tools/ test covers indexing and the checks; nothing disc-derived is committed.",
+  "note": "2026-11-24: tools/hd_gallery.py (serve/summary, stdlib, 127.0.0.1:8765) + tools/test_hd_gallery.py (4 tests OK); docs/hd-art-gallery.md has the export and populating instructions. Local scope measured: 178,537 images (1,171 TIM2 textures + ~177k sprite chars in 73 sets); index ~2 s. Checked in the browser pane with a demo pack (try/scratch/hd_gallery/demo_pack): side by side, progress per group, scale and indexed-PNG issues flagged. Limits: texture colour type is shown, not checked, until P113 records source formats; keys are export paths until P113 keys exist; ss.py export gaps are TD-106.",
+  "origin": "User 2026-11-24: local tool to compare current and upscaled art side by side while the HD art is created."
  }
 ];

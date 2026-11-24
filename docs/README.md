@@ -11,6 +11,7 @@
 | matching-dashboard.*, hand-matches.json | Dashboard guide, contract, fixtures; hand-match data |
 | cvs2-pro-survey.md | Survey of Capcom vs SNK 2 Pro patch: data vs code diff and plugin design |
 | mechanics.md, chardata.md, assets.md | RE findings: game mechanics, character data, asset formats |
+| hd-art-gallery.md | HD art gallery: run it, export originals, where upscaled files go (P126) |
 | title-model-p78.md | Guest title mesh and material routing, flip-760 evidence, native comparison |
 | title-fade-p79.md | Title fade timing, prior-frame fixture, legal text, and aligned comparison |
 | title-projection-p81.md | Guest title projection and draw-state evidence, native visual placement result, remaining pixel gap |
