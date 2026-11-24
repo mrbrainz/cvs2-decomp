@@ -360,10 +360,42 @@ static s32 Check_NecessaryInput(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", mail_check);
+char *strcpy(char *, const char *);
+char *strchr(const char *, int);
+extern s8 mail_check_tbl[0x60];
+static s32 mail_check(u8 *arg0);
+static s32 mail_check(u8 *arg0) {
+    s8 buf[128];
+    s8 len;
+    s8 i;
+    s32 c;
+    s8 *s;
+    char *p;
+
+    strcpy((char *)buf, (char *)arg0);
+    s = buf;
+    len = strlen(s);
+    for (i = 0; i < len; i++) {
+        c = s[i];
+        if (c < 0x20) {
+            return 1;
+        }
+        if (c > 0x7F) {
+            return 1;
+        }
+        if (mail_check_tbl[c - 0x20] < 0) {
+            return 1;
+        }
+    }
+    p = strchr((char *)buf, '@');
+    if (p == 0 || p == (char *)buf) {
+        return 1;
+    }
+    return !strchr(p, '.');
+}
 
 extern u8 user_prof[];
-s32 mail_check(u8 *);
+static s32 mail_check(u8 *arg0);
 static void Check_AttoMark();
 static void Check_AttoMark(void) {
     if (mail_check(user_prof + 0x100) != 0) {
