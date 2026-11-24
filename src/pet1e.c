@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+void mv02_01(PLW *arg0, PLW *arg1);
 void mv0c_01();
 extern union { u8 v_u8[0xE / 1]; s8 v_s8[0xE / 1]; } foot_yure_t;
 static void pet1e_char_set(PLW *arg0, s32 arg1);
@@ -239,7 +240,38 @@ void mv02_00(void *arg0, void *arg1) {
     mv02_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv02_01);
+void mv02_01(PLW *arg0, PLW *arg1) {
+    s32 sp60[4];
+    f32 temp_f20;
+    s32 temp_s3;
+    s8 *flag;
+
+    ef_char_move(arg0);
+    pet1e_pos_set(arg0, arg1, sp60, 4);
+    arg0->unk_022 = pl1e_get_dir((u8 *)arg0 + 0x3C, sp60);
+    flag = (s8 *)&arg1->unk_3C0 + 6;
+    if (*flag == 0) {
+        pl1e_rate_sub(arg0, 0x78);
+    } else {
+        pl1e_rate_sub(arg0, 0x12C);
+    }
+    if (*flag == 0) {
+        temp_f20 = arg0->unk_048;
+        temp_s3 = arg0->pos_x - arg1->pos_x;
+        if ((temp_s3 > (s16) (s32)(80.0f * temp_f20)) || (temp_s3 < (s16) (s32)(-80.0f * temp_f20))) {
+            *flag = 1;
+            pet1e_char_set(arg0, 6);
+            if ((arg0->unk_022 - 0x10) > 0) {
+                arg0->dir = 0;
+            } else {
+                arg0->dir = 1;
+            }
+        }
+    }
+    if (basho_ck(arg0, (s32) arg1, 4) != 0) {
+        action_set(arg0, 0);
+    }
+}
 
 void pet1e_mv03(PLW *wk) {
     pet1e_mv03_jmp__168[wk->unk_006]();

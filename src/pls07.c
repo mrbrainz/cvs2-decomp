@@ -95,7 +95,41 @@ void pls07_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls07", pls07_mov);
+void pls07_mov(PLW *wk);
+void pls07_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a2;
+    s32 temp_s2;
+    s32 temp_s0_2;
+
+    temp_a2 = wk->unk_020;
+    temp_s0 = wk->owner;
+    if (temp_a2 != 0x4E) {
+        if (temp_a2 != 0x48) {
+            temp_s2 = temp_s0->pos_y;
+            wk->pos_y = temp_s2 + (s32)(32.0f * wk->unk_04C);
+        }
+        if (wk->unk_020 != 0x49) {
+            temp_s0_2 = temp_s0->pos_y;
+            wk->pos_y = temp_s0_2 + (s32)(56.0f * wk->unk_04C);
+        }
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        ef_char_move(wk);
+        return;
+    }
+    *(V3f *)((u8 *)wk + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);
+    temp_s2 = (s32)(16.0f * wk->unk_04C); wk->pos_y = wk->pos_y + temp_s2;
+    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->step > 4)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move(wk);
+}
 
 void pls07_die(PLW *wk) {
     wk->unk_004 += 1;

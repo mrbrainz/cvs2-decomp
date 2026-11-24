@@ -71,9 +71,126 @@ static void pshl0e_es_move(PLW *wk) {
     pshl0e_es_jmp_tbl__58[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_000_int);
+extern void (*pshl0e_000_die_tbl__126[2])();
+extern void (*pshl0e_es_die_tbl__152[2])();
+extern u8 pshl0e_00_data[];
+void pshl0e_000_int(PLW *wk);
+void pshl0e_000_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s32 temp_s2_3;
+    s32 var_v0;
+    u8 *temp_v1_2;
+    void *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_es_int);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->dir = temp_s0->dir;
+    if (wk->dir != 0) {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 + (s32)(9.0f * temp_s0->unk_048);
+    } else {
+        temp_s2_2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2_2 - (s32)(9.0f * temp_s0->unk_048);
+    }
+    var_v0 = (s32)(54.0f * temp_s0->unk_04C);
+    var_v0 = temp_s0->pos_y + var_v0;
+    wk->pos_y = var_v0;
+    temp_v1 = (u8 *)pshl0e_00_data + (wk->unk_142 * 8);
+    wk->timer = M2C_FIELD(temp_v1, s16 *, 0);
+    wk->unk_144 = M2C_FIELD(temp_v1, s16 *, 2);
+    wk->vel_x = M2C_FIELD(temp_v1, s32 *, 4);
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    temp_s2_3 = temp_s0->pos_y;
+    wk->pos_y = temp_s2_3 + (s32)(54.0f * temp_s0->unk_04C);
+    wk->cd = temp_s0->cd;
+    wk->unk_144 = 0;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, 0);
+    wk->disp_flags = 0;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    temp_v1_2 = temp_s0->cd->anim;
+    shell_char_set(wk, (s32 *) &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], wk->unk_142 + 3);
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+    wk->timer2 = 0;
+}
+
+extern u8 pshl0e_01_data[];
+void pshl0e_es_int(PLW *wk);
+void pshl0e_es_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s32 temp_s2_3;
+    s32 var_v0;
+    u8 *temp_v1_2;
+    void *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->dir = temp_s0->dir;
+    if (wk->dir != 0) {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 + (s32)(9.0f * temp_s0->unk_048);
+    } else {
+        temp_s2_2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2_2 - (s32)(9.0f * temp_s0->unk_048);
+    }
+    var_v0 = (s32)(54.0f * temp_s0->unk_04C);
+    var_v0 = temp_s0->pos_y + var_v0;
+    wk->pos_y = var_v0;
+    temp_v1 = (u8 *)pshl0e_01_data + (wk->unk_142 * 8);
+    wk->timer = M2C_FIELD(temp_v1, s16 *, 0);
+    wk->unk_144 = M2C_FIELD(temp_v1, s16 *, 2);
+    wk->vel_x = M2C_FIELD(temp_v1, s32 *, 4);
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    temp_s2_3 = temp_s0->pos_y;
+    wk->pos_y = temp_s2_3 + (s32)(54.0f * temp_s0->unk_04C);
+    wk->cd = temp_s0->cd;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, (wk->unk_142 + 3) & 0xFF);
+    wk->disp_flags = 0;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    temp_v1_2 = temp_s0->cd->anim;
+    shell_char_set(wk, (s32 *) &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], wk->unk_142 + 0xB);
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->timer2 = 0;
+}
 
 M2C_UNK shell_char_move();
 void pshl0e_000_mov(PLW *wk);
@@ -183,7 +300,6 @@ block_11:;
     }
 }
 
-extern void (*pshl0e_000_die_tbl__126[2])();
 void pshl0e_000_die();
 void pshl0e_000_die(PLW *wk) {
     pshl0e_000_die_tbl__126[wk->unk_005]();
@@ -231,7 +347,6 @@ void pshl0e_000_die1(PLW *wk) {
     shell_char_move();
 }
 
-extern void (*pshl0e_es_die_tbl__152[2])();
 void pshl0e_es_die();
 void pshl0e_es_die(PLW *wk) {
     pshl0e_es_die_tbl__152[wk->unk_005]();

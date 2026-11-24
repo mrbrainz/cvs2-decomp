@@ -215,7 +215,7 @@ void cont_set_0001(PLW *arg0) {
     }
 }
 
-static void cont_set_0002_sub(void *);
+static void cont_set_0002_sub(void *arg0);
 static void continue_set01(void *);
 static void continue_set01(void *arg0);
 extern u8 model_work[];
@@ -370,7 +370,16 @@ static void cont_num_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_fade_move);
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0002_sub);
+static void cont_set_0002_sub(void *arg0) {
+    PLW *wk = arg0;
+    s16 n;
+
+    wk->unk_001 = cont_player_id_return(arg0);
+    n = (s16)((&player_work[wk->unk_001].unk_4D0)[1] / wk->unk_070);
+    wk->vel_y = (s16)(n % 10) + wk->vel_x;
+    wk->unk_088 = wk->vel_y;
+    wk->unk_02C = model_work + 0xA0;
+}
 
 static void fade_screen(void) {
 
