@@ -355,7 +355,29 @@ static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
     return gp_at_tbl[arg2][var_s1];
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_calc);
+extern s32 gp_guard_tbl[7][3];
+extern s8 gp_guard_timer[2];
+static s32 gp_dm_calc(PLW *wk, s32 kind);
+static s32 gp_dm_calc(PLW *wk, s32 kind) {
+    s32 var_s1;
+
+    if (wk->unk_187 == -1 && wk->unk_005 != 3 && wk->unk_144 >= 0) {
+        if (wk->unk_1A2 != 0 || wk->unk_1A1 != 0) {
+            var_s1 = 0;
+            gp_judge(wk, 2);
+        } else if (gp_guard_timer[wk->unk_548] < 9) {
+            var_s1 = 2;
+            gp_judge(wk, 0);
+        } else {
+            var_s1 = 1;
+            gp_judge(wk, var_s1);
+        }
+    } else {
+        var_s1 = 0;
+        gp_judge(wk, 2);
+    }
+    return gp_guard_tbl[kind][var_s1];
+}
 
 extern s32 fko_level_tbl[][6];
 static s32 gp_fko_calc(void *arg0, s32 arg1);
