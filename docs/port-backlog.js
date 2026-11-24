@@ -717,11 +717,13 @@
      "docs/assets.md (TIM2, texture archive, sprite sets, AMO)",
      "port/FLIB.md Sprite sets (flTransSS)",
      "tools/tex.py",
-     "tools/ss.py"
+     "tools/ss.py",
+     "tools/hd_gallery.py",
+     "docs/hd-art-gallery.md"
     ],
     "title": "HD art catalogue: every replaceable image with a stable key and usage class",
     "description": "Turn the existing exports (tex.py afs 2: 1,170 TIM2s; ss.py: 73 sprite sets, 4bpp chars, 16 BGR555 palettes each) into one work list for image work. Each image gets a stable key that is the same on every copy of SLUS-20246 (sprite set entry + char index; TIM2 by AFS entry, archive index and content hash of the original pixels), size, pixel format, palettes, and a usage class: character sprite, effect/shell sprite, HUD/font, portrait/menu art, stage texture, other. These keys are the HD pack plugin keys (P114), so a pack made on one machine works with any user's disc. Map sprite-set entries to characters (identity is UNVERIFIED today, docs/assets.md) with evidence. The catalogue tool and the key scheme are tracked (no pixels); its output assets/hd/catalogue.json and assets/hd/src/<class>/ originals are disc-derived and stay gitignored. Per-class counts go into docs/assets.md.",
-    "done_when": "assets/hd/catalogue.json lists every TIM2 and sprite char once with key, size, format and class; keys are documented and shown stable across two fresh exports; every character sprite set is named with an address or capture as evidence; docs/assets.md has the per-class counts; a tools/ test covers key stability.",
+    "done_when": "assets/hd/catalogue.json lists every TIM2 and sprite char once with key, size, format and class; keys are documented and shown stable across two fresh exports; every character sprite set is named with an address or capture as evidence; docs/assets.md has the per-class counts; a tools/ test covers key stability. tools/hd_gallery.py (P126) groups and checks by catalogue key, class and source format, and docs/hd-art-gallery.md maps export paths to keys.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -969,24 +971,6 @@
     "description": "A recipe is a small tracked-or-shareable text file with no pixels: upscaler command and version, model name, parameters, per-class and per-key settings, and the post-processing that enforces the P115 rules (re-index to the original palette, clamp index 0, exact N x size, wrap-seam fix). A tools/ command reads the user's disc (P97/P98 style), exports the originals via the P113 catalogue, runs the recipe and writes a P114 plugin pack with kind recipe-built into the plugins directory. Hand-made art cannot be a recipe and stays a separate art pack. The upscaler itself is a user-installed dependency, not bundled.",
     "done_when": "On a clean checkout plus the disc, one command builds a pack from a sample recipe that the game loads; two builds with the same recipe and upscaler version give identical pack hashes or the differences are explained; the recipe file contains no disc-derived bytes; a tools/ test covers recipe parsing and the post-processing rules.",
     "origin": "User 2026-11-24: HD textures as a separately provided plugin; generate locally so no derived art is distributed."
-   },
-   {
-    "id": "P126",
-    "order": 75.5,
-    "phase": "Q10",
-    "size": "S",
-    "status": "In progress",
-    "depends": [],
-    "row": "Data / Asset tools",
-    "read": [
-     "tools/tex.py",
-     "tools/ss.py",
-     "docs/assets.md"
-    ],
-    "title": "HD art gallery: local side-by-side viewer of originals and upscaled art",
-    "description": "A local tool (tools/hd_gallery.py, stdlib only, serves on 127.0.0.1) that lists every image in scope for upscaling from the existing exports (assets/tex TIM2 PNGs, assets/ss/<entry>/chars sprite chars) and shows each original next to its upscaled version when one exists at the same relative path under the HD folder (default assets/hd/pack/). Groups by source, filters done/missing, shows per-group progress and checks each upscale's size ratio and PNG colour type (indexed vs RGB) against the P115 rules. Instructions for populating the HD folder go in docs/hd-art-gallery.md. When P113 lands, the gallery should read its catalogue keys and classes.",
-    "done_when": "python3 tools/hd_gallery.py serves the gallery locally; originals and upscales are shown side by side with progress and size/format checks; docs/hd-art-gallery.md explains exporting the originals and where and how to drop upscaled files; a tools/ test covers indexing and the checks; nothing disc-derived is committed.",
-    "origin": "User 2026-11-24: local tool to compare current and upscaled art side by side while the HD art is created."
    }
   ],
   "completed_ids": [
@@ -1003,6 +987,7 @@
    "P11",
    "P112",
    "P12",
+   "P126",
    "P23",
    "P24",
    "P25",
