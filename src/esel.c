@@ -917,7 +917,26 @@ void esel_work_mov0b(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov0c);
+void esel_work_mov0c(PLW *arg0);
+void esel_work_mov0c(PLW *arg0) {
+    s8 st;
+
+    if (((1 << arg0->unk_023) & (SelectWork.v_u8[0x1C] | Sys->unk_03B[0xC8])) || SelectWork.v_u8[0x1F] == 3) {
+        st = arg0->unk_004;
+        if (st == 0) {
+            arg0->unk_004 = (s8)(st + 1);
+            arg0->disp_flags |= 0x400;
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[arg0->unk_023 + 1];
+            if (arg0->unk_023 != 0) {
+                arg0->disp_flags |= 8;
+                *(struct EselV3 *)&arg0->unk_07C = *(struct EselV3 *)(esel_ang_tbl + 0xC);
+            }
+            arg0->unk_002 = 1;
+        }
+    } else {
+        arg0->unk_002 = 0;
+    }
+}
 
 typedef struct {
     f32 x, y, z;
