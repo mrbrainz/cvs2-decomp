@@ -475,7 +475,72 @@ m1:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_format);
+s32 ps2McFormat(s32 arg0, s32 arg1);
+s32 Vms_format(s32 arg0);
+s32 Vms_format(s32 arg0) {
+    s32 *slot;
+    s32 r;
+
+    slot = (s32 *)(Ps2_slot_work + arg0 * 0xC);
+    switch (vms_routine) {
+    case 0:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        if (ps2McGetInfo(arg0, 0) < 0) {
+    default:
+fail:
+            vms_routine = 0;
+            return 0xFFFF0000;
+        }
+        vms_routine += 1;
+    case 1:
+        switch (ps2McSync(0)) {
+        case 0:
+            if (slot[0] != 2) {
+ff:
+                vms_routine = 0;
+                return -0xFF;
+            }
+            if (slot[2] != 0) {
+                goto fail;
+            }
+fmt:
+            if (ps2McFormat(arg0, 0) < 0) {
+                goto fail;
+            }
+            vms_routine += 1;
+            goto m1;
+        case 1:
+            if (slot[0] != 2) {
+                goto ff;
+            }
+            check_out_ck(arg0);
+            r = Ps2_card_work[2];
+            if (r == -2) {
+                goto fmt;
+            }
+            if (r == -1) {
+                goto fail;
+            }
+            goto ff;
+        default:
+            goto m1;
+        }
+    case 2:
+        switch (ps2McSync(0)) {
+        case 0:
+            vms_routine = 0;
+            return 0;
+        case 1:
+            goto fail;
+        default:
+            goto m1;
+        }
+    }
+m1:
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_save_data);
 
