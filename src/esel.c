@@ -564,7 +564,41 @@ static void esel_sel_ratio(PLW *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_handi);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_stg);
+extern s8 stage_type;
+void esel_sel_stg(PLW *arg0) {
+    u16 *p;
+    s32 sw;
+    s16 old;
+    s8 f;
+    u16 mask;
+    s32 i;
+
+    p = arg0->unk_4EC;
+    sw = (p[2] | p[8]) & 3;
+    if (sw != 0) {
+        old = stage_type;
+        f = Sys->unk_03B[0x13E];
+        mask = ((f & 1) ? 0x100 : 0) | 0xCFF | ((f & 2) ? 0x200 : 0);
+        if (sw & 1) {
+            for (i = 0; i < 3; i++) {
+                stage_type = (stage_type + 11) % 12;
+                if (mask & (1 << stage_type)) {
+                    break;
+                }
+            }
+        } else {
+            for (i = 0; i < 3; i++) {
+                stage_type = (stage_type + 1) % 12;
+                if (mask & (1 << stage_type)) {
+                    break;
+                }
+            }
+        }
+        if (old != stage_type) {
+            cs_snd_cur3(arg0->unk_548);
+        }
+    }
+}
 
 extern u8 model_work[];
 extern u8 easy_sel_tbl[];

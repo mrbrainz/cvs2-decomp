@@ -442,7 +442,8 @@ typedef struct PLW {
     /* 0x4C4 */ s32 unk_4C4; /* em script read pointer: em_read (0x185060) a0 = it, then stores the advanced pointer; next_read0 (0x1851F0) = unk_4B8; UNVERIFIED */
     /* 0x4C8 */ s8 unk_4C8[0x8];
     /* 0x4D0 */ s16 unk_4D0; /* cont_player_id_return (0x150F80), continue_move (0x150AE0): player 1 value < player 0 value picks the continue side; UNVERIFIED meaning */
-    /* 0x4D2 */ s8 unk_4D2[0x1e];
+    /* 0x4D2 */ s8 unk_4D2[0x1a];
+    /* 0x4EC */ u16 *unk_4EC; /* sel_stage (0x1B8B10), esel_sel_stg (0x2E5970): pointer to a u16 input block, [2] & 0x8770 tested; UNVERIFIED meaning */
     /* 0x4F0 */ u16 *lever_src; /* pl_lever_set: pointer to the u16 source input word read each frame; UNVERIFIED */
     /* 0x4F4 */ u16 lever; /* pl_lever_set: held input relative to own facing (L/R 0xC swapped when dir != 0); bits 1 U 2 D 4 fwd 8 back, 0x70 kicks, 0x700 punches (cmd_*_tbl, docs/mechanics.md Input words); cmd_ck_init/move use it instead of lever2 for flagged checks when unk_004 != 1 or unk_006 is 7/8 (special/super running); raw pad: bit 4 = left, bit 8 = right (inferred: pl_type_set opp_dir = unk_548 ^ 1, 1P slot 0 starts left with dir 1); UNVERIFIED */
     /* 0x4F6 */ u16 lever_old; /* pl_lever_set: previous lever; UNVERIFIED */
@@ -704,6 +705,7 @@ PLW_CHECK(PLW, unk_4BC, 0x4bc);
 PLW_CHECK(PLW, unk_4C0, 0x4c0);
 PLW_CHECK(PLW, unk_4C4, 0x4c4);
 PLW_CHECK(PLW, unk_4D0, 0x4d0);
+PLW_CHECK(PLW, unk_4EC, 0x4ec);
 PLW_CHECK(PLW, lever_src, 0x4f0);
 PLW_CHECK(PLW, lever, 0x4f4);
 PLW_CHECK(PLW, lever_old, 0x4f6);
@@ -780,7 +782,7 @@ PLW_CHECK(SYS, unk_158, 0x158);
 extern SYS *Sys; /* 0x3F2570, gp-relative */
 extern PLW player_work[2]; /* 0x481780, size 0xBA0 => sizeof(PLW) == 0x5D0 */
 
-void pl_char_move(PLW *wk);
+s32 pl_char_move(PLW *wk);
 void hit_mark_sub(PLW *wk);
 /* dm TU (hit detection). Signatures UNVERIFIED beyond what the matched callers show. */
 s32 vs_no_hit_ck(PLW *wk);
