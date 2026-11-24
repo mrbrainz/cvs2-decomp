@@ -151,7 +151,7 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_mes_move);
 static void dm20_work_move();
 extern f32 anon_154_003F012C;
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-void dm20_work_ini(PLW *wk);
+static void dm20_work_ini(PLW *wk);
 static void dm20_work_set(void) {
     u8 t[4];
     s32 i;
@@ -177,7 +177,28 @@ static void dm20_work_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_ini);
+typedef struct { f32 x, y, z; } Dm20V3;
+extern u8 model_work[];
+extern u8 dm20_tbl[];
+extern Dm20V3 dm20_pos_tbl[];
+extern Dm20V3 dm20_scl_tbl[];
+extern Dm20V3 dm20_ang_tbl[];
+static void dm20_work_ini(PLW *wk) {
+    s8 *set;
+    s8 *rec;
+
+    wk->vel_x = 0;
+    set = &dm20_set_tbl.v_s8[wk->unk_023 * 4];
+    rec = (s8 *)(((s32 *)dm20_tbl)[set[1]] + wk->vel_x * 8);
+    *(Dm20V3 *)&wk->unk_030 = dm20_pos_tbl[rec[2]];
+    *(Dm20V3 *)&wk->unk_048 = dm20_scl_tbl[rec[3]];
+    *(Dm20V3 *)&wk->unk_07C = dm20_ang_tbl[rec[4]];
+    wk->disp_flags = 0x1F;
+    wk->unk_088 = set[0];
+    wk->unk_02C = model_work + 0x40;
+    wk->timer = *(s16 *)rec;
+    wk->unk_002 = rec[7];
+}
 
 extern void (*dm20_work_move_jp__176[2])();
 static void dm20_work_move(PLW *wk) {

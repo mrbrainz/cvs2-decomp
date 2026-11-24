@@ -21,10 +21,35 @@ typedef struct {
     float x;
     float y;
 } GeWinV2;
-M2C_UNK spr_window_set(GeWinV3 *, GeWinV2);
+M2C_UNK spr_window_set(GeWinV3 *pos, GeWinV2 size);
 
 
-INCLUDE_ASM("asm/nonmatchings/ge", spr_window_set);
+M2C_UNK cpBeta(f32 *);
+M2C_UNK spr_window_set(GeWinV3 *pos, GeWinV2 size) {
+    union {
+        f32 f[12];
+        s32 i[12];
+    } u;
+    GeWinV3 p;
+    f32 y;
+
+    p = *pos;
+    u.f[0] = p.x;
+    y = p.y;
+    u.f[1] = y;
+    u.f[6] = p.x + 2.0f * (size.x - p.x);
+    u.f[7] = y + 2.0f * (size.y - y);
+    u.f[2] = u.f[8] = 0.01f + p.z;
+    u.i[5] = u.i[11] = 0xFF000000;
+    cpBeta(u.f);
+    u.f[0] = p.x - 2.0f;
+    u.f[1] = y - 2.0f;
+    u.f[6] = u.f[0] + 2.0f * (size.x - u.f[0]);
+    u.f[7] = u.f[1] + 2.0f * (size.y - u.f[1]);
+    u.f[2] = u.f[8] = 0.02f + p.z;
+    u.i[5] = u.i[11] = -1;
+    cpBeta(u.f);
+}
 
 extern s32 draw_dm23[];
 extern void (*groove_main_jp__75[])();
@@ -470,7 +495,7 @@ void mode_edit_0009(void) {
 static void restore_groove_work(s32);
 static void restore_groove_work2(s8 arg0, s32 arg1);
 extern s8 mc_w[8];
-M2C_UNK copy_buff_to_buff(s8, s8);
+static M2C_UNK copy_buff_to_buff(s8 arg0, s8 arg1);
 extern s8 ge_fire;
 void mode_save(void);
 void mode_save(void) {
@@ -664,7 +689,16 @@ static void restore_groove_work2(s8 arg0, s32 arg1) {
     restore_gr_sub(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", copy_buff_to_buff);
+static M2C_UNK copy_buff_to_buff(s8 arg0, s8 arg1) {
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        ge_sys0_buff[arg1][i] = ge_sys0_buff[arg0][i];
+    }
+    for (i = 0; i < 10; i++) {
+        ge_sys1_buff[arg1][i] = ge_sys1_buff[arg0][i];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", possibility_buy_goods);
 
@@ -1687,7 +1721,44 @@ static void ge_model_020_sub(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x6C) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_mes_disp);
+extern char **ge_mes_tbl[3][13];
+extern s16 *ge_money_adrs[3];
+extern char anon_1333[];
+static void ge_mes_disp(s8 arg0);
+static void ge_mes_disp(s8 arg0) {
+    char buf[0x80];
+    s8 i;
+
+    nfSetColor(0);
+    nfSetSize(1.0f);
+    strcpy(buf, ge_mes_tbl[arg0][ge_no][0]);
+    nfDisp(buf, (f32) (0x140 - (strlen(buf) >> 1) * 10), 368.0f, 11.91f);
+    switch (Sys->unk_000[4]) {
+    case 1:
+        if (ge_no >= 7) {
+            return;
+        }
+        i = 0;
+        break;
+    case 3:
+        if (ge_no >= 6) {
+            return;
+        }
+        i = 1;
+        break;
+    case 5:
+        if (ge_no >= 10) {
+            return;
+        }
+        i = 2;
+        break;
+    default:
+        return;
+    }
+    sprintf(buf, anon_1309, ge_money_adrs[i][ge_no]);
+    nfDisp(buf, (f32) (0x118 - (strlen(buf) >> 1) * 10), 396.0f, 11.91f);
+    nfDisp(anon_1333, (f32) (0x118 - (strlen(buf) >> 1) * 10), 396.0f, 11.91f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", gr_menu_set00);
 

@@ -41,11 +41,97 @@ static void dark_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dark", dark_int);
-
-INCLUDE_ASM("asm/nonmatchings/dark", dark_mov);
-
 static void dark_set_pos(void *arg0);
+void dark_int(PLW *wk);
+void dark_int(PLW *wk) {
+    PLW *ow;
+
+    ow = wk->owner;
+    wk->unk_004++;
+    wk->dir = ow->dir;
+    wk->cd = ow->cd;
+    wk->frame = ow->frame;
+    wk->frm_sprite = ow->frm_sprite;
+    pshl_tbl_set(wk, 1);
+    wk->unk_022 = wk->frame->atk_idx;
+    dark_set_pos(wk);
+    wk->disp_flags = 0;
+    wk->scale_z = 1.0f;
+    wk->scale_y = 1.0f;
+    wk->scale_x = 1.0f;
+    wk->alpha = 0.0f;
+    *(struct vec3 { f32 x, y, z; } *)&wk->unk_048 = *(struct vec3 *)&ow->unk_048;
+    M2C_FIELD(wk, s8 *, 0xA5) = 1;
+    wk->disp_prio = ow->disp_prio;
+    M2C_FIELD(wk, s8 *, 0xA9) = 0x10;
+    M2C_FIELD(wk, s8 *, 0xA8) = 0x10;
+    M2C_FIELD(wk, s8 *, 0xAB) = 0x10;
+    M2C_FIELD(wk, s8 *, 0xAA) = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    M2C_FIELD(wk, s8 *, 0x154) = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+}
+
+void *darkness_eff_set(void *arg0, void *arg1, s8 arg2);
+void dark_mov(PLW *wk);
+void dark_mov(PLW *wk) {
+    PLW *ow;
+    u8 *p;
+
+    ow = wk->owner;
+    wk->unk_14C = 0;
+    p = ow->unk_3C0;
+    switch (wk->unk_006) {
+    case 0:
+        wk->unk_006++;
+        wk->timer2 = 0;
+        wk->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        wk->disp_flags = 0x20;
+        wk->alpha = (f32)wk->timer2 / 40.0f;
+        wk->timer2++;
+        if (wk->timer2 >= 0x28) {
+            wk->unk_006++;
+        }
+        break;
+    case 2:
+        if (ow->frm_02 != 0) {
+            wk->unk_006++;
+            if (((s8 *)p)[0xC] == 0x1D) {
+                darkness_eff_set(wk, ow, 0);
+            } else {
+                darkness_eff_set(wk, ow, 1);
+            }
+        }
+        break;
+    case 3:
+        if (((s8 *)p)[0xD] == 0) {
+            wk->unk_006++;
+            wk->timer2 = 0x14;
+        }
+        break;
+    case 4:
+        wk->disp_flags = 0x20;
+        wk->alpha = (f32)wk->timer2 / 20.0f;
+        wk->timer2--;
+        if (wk->timer2 <= 0) {
+            wk->unk_002 = 0;
+            wk->unk_004++;
+        }
+        break;
+    }
+    wk->frame = ow->frame;
+    wk->frm_sprite = ow->frm_sprite;
+    dark_set_pos(wk);
+    if (wk->unk_022 != wk->frame->atk_idx) {
+        wk->unk_000 = 1;
+        wk->unk_022 = wk->frame->atk_idx;
+    }
+}
+
 static void dark_set_pos(void *arg0) {
     void *temp_a2;
     void *temp_a1p;
