@@ -83,6 +83,7 @@ void cmd_632163214k_check();
 void cmd_6321463214k_check();
 static s32 check_until();
 static void check_reset();
+static M2C_UNK check_ok(void *, s32);
 
 static s32 dash_check(void *arg0, void *arg1, void *arg2);
 void fdash_check();
@@ -776,7 +777,7 @@ static s32 command_check(void *arg0, void *arg1, void *arg2) {
 }
 
 static void cmd_check_next();
-M2C_UNK cmd_ck_shot(void *, void *, s32);
+void cmd_ck_shot(void *, void *, s32);
 void cmd_ck_init(void *arg0, void *arg1, u16 *arg2);
 void cmd_ck_init(void *arg0, void *arg1, u16 *arg2) {
     u16 temp_a0;
