@@ -234,8 +234,8 @@ void Set_rank_name(s32 n) {
 
 INCLUDE_ASM("asm/nonmatchings/dm08", SetGroove);
 
-static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, s8 arg3);
-static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, s8 arg3) {
+static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, u8 arg3);
+static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, u8 arg3) {
     PLW *temp_v0;
 
     temp_v0 = (PLW *) (Pull_work(0, 5, 1));
