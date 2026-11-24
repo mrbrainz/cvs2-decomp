@@ -417,7 +417,35 @@ static void pull_q(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_control);
 
-INCLUDE_ASM("asm/nonmatchings/sign", add_gp_calc);
+extern s32 bonus_gp_pts[];
+static void add_gp_calc(PLW *arg0);
+static void add_gp_calc(PLW *arg0) {
+    u8 t;
+    s32 v;
+
+    t = *(u8 *)&arg0->unk_024;
+    if (t == 3) {
+        v = *(u8 *)&arg0->unk_08E;
+        if (v > 0xF) {
+            v = 0xF;
+        }
+        arg0->vel_x += bonus_gp_pts[(u8)((v > 1) ? (u8)(v + 2) : 3)];
+        if (arg0->vel_x > 0xF423F) {
+            arg0->vel_x = 0xF423F;
+        }
+        if (arg0->vel_x < -0xF423F) {
+            arg0->vel_x = -0xF423F;
+        }
+    } else if ((t >= 4) && (t < 0x12)) {
+        arg0->vel_x += bonus_gp_pts[3];
+        if (arg0->vel_x > 0xF423F) {
+            arg0->vel_x = 0xF423F;
+        }
+        if (arg0->vel_x < -0xF423F) {
+            arg0->vel_x = -0xF423F;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type00_set);
 
@@ -472,7 +500,7 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type00);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type01);
 
-void add_gp_calc(PLW *);
+static void add_gp_calc(PLW *arg0);
 extern f32 num_pos_tbl__653[];
 void sign_type02(PLW *wk);
 void sign_type02(PLW *wk) {
