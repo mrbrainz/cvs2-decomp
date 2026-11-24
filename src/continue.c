@@ -169,7 +169,7 @@ static s8 cont_player_id_return(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0000);
 
 static void cont_num_move();
-s32 cont_fade_move();
+static s32 cont_fade_move(PLW *wk);
 static void continue_set02(s32 arg0);
 void cont_set_0001(PLW *arg0);
 void cont_set_0001(PLW *arg0) {
@@ -368,7 +368,38 @@ static void cont_num_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_fade_move);
+static s32 cont_fade_move(PLW *wk) {
+    s32 ret;
+    s8 r;
+
+    ret = 0;
+    r = wk->unk_006;
+    switch (r) {
+    case 0:
+        wk->unk_006 = r + 1;
+        wk->timer = 0x50;
+        wk->disp_flags |= 0x20;
+        wk->alpha = 1.0f;
+        wk->unk_058 = (continue_ang[7] - wk->unk_080) / (f32)wk->timer;
+        wk->unk_070 = 1.0f / (f32)wk->timer;
+        /* fallthrough */
+    case 1:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_006++;
+            ret = 1;
+            wk->alpha = 0.0f;
+            break;
+        }
+        wk->unk_080 = wk->unk_080 + wk->unk_058;
+        wk->alpha = wk->alpha - wk->unk_070;
+        break;
+    case 2:
+        ret = 1;
+        break;
+    }
+    return ret;
+}
 
 static void cont_set_0002_sub(void *arg0) {
     PLW *wk = arg0;
