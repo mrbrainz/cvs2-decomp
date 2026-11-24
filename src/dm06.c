@@ -556,7 +556,85 @@ void dm06_id0c(PLW *wk) {
     dm06_id0c_jmp__427[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0c_init);
+s8 get_gp_pts(s8 arg0);
+void dm06_id0c_init(PLW *wk);
+void dm06_id0c_init(PLW *wk) {
+    PLW *pl;
+    s8 n;
+
+    if (Sys->unk_03B[0xC8] == 0) {
+        Push_work(wk);
+        return;
+    }
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 1;
+        wk->disp_flags &= ~0xE;
+        wk->disp_flags |= 0x4000;
+        if (mes_kind == 0) {
+            wk->unk_020 += 1;
+        }
+        get_tbl_num_00168B70(wk, (s16 *)wk->cd);
+        get_seq_idx_00168BC0(wk, (s16 *)wk->cd);
+        dm06_pos_set(wk);
+        if (Sys->unk_03B[0xD5] == 0) {
+            pl = &player_work[Sys->unk_03B[0xD6]];
+            switch ((u8)wk->unk_021) {
+            case 0:
+                if (M2C_FIELD(pl, s32 *, 0x530) < 0) {
+                    M2C_FIELD(wk, f32 *, 0x104) = 0.546875f;
+                    break;
+                }
+                Push_work(wk);
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+                n = get_gp_pts((u8)wk->unk_021 - 1);
+                if (n < 0) {
+                    wk->unk_002 = 0;
+                    break;
+                }
+                M2C_FIELD(wk, f32 *, 0x104) = 0.0546875f * (f32)n;
+                break;
+            }
+        } else {
+            if (Sys->unk_03B[0xD6] == 0) {
+                pl = player_work;
+            } else {
+                pl = &player_work[1];
+            }
+            switch ((u8)wk->unk_021) {
+            case 0:
+                if (pl->unk_4D2[9] < 100) {
+                    wk->unk_002 = 0;
+                }
+                M2C_FIELD(wk, f32 *, 0x104) = 0.0546875f * (f32)(s8)(pl->unk_4D2[9] / 100);
+                break;
+            case 1:
+                if (pl->unk_4D2[9] < 10) {
+                    wk->unk_002 = 0;
+                }
+                M2C_FIELD(wk, f32 *, 0x104) = 0.0546875f * (f32)(s8)((pl->unk_4D2[9] % 100) / 10);
+                break;
+            case 2:
+                M2C_FIELD(wk, f32 *, 0x104) = 0.0546875f * (f32)(s8)(pl->unk_4D2[9] % 10);
+                break;
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+                Push_work(wk);
+                break;
+            }
+        }
+    }
+}
 
 void dm06_id0d();
 void dm06_id0d(PLW *wk) {
