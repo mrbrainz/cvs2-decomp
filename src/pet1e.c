@@ -130,7 +130,7 @@ void mv00_00(void *arg0, void *arg1) {
 void action_set();
 static s32 pet1e_ere_ck();
 void pet1e_pos_set();
-s32 basho_ck(void *, M2C_UNK, M2C_UNK);
+static s32 basho_ck(void *a0, s32 a1, s32 a2);
 s8 pl1e_get_dir(void *, M2C_UNK *);
 M2C_UNK pl1e_rate_sub(void *, M2C_UNK);
 static s32 pet1e_amube_ck();
@@ -1011,7 +1011,30 @@ s32 arg1;
     M2C_FIELD(arg0, s32 *, 0x14) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck);
+extern s16 tomari_pos_t[];
+static s32 basho_ck(void *a0, s32 a1, s32 a2) {
+    s16 px;
+    s16 py;
+    s32 a;
+    s32 b;
+    s32 dx;
+    s32 dy;
+
+    if (((PLW *) a1)->dir != 0) {
+        px = ((PLW *) a1)->pos_x - (s16) (s32)(((PLW *) a0)->unk_048 * (f32) tomari_pos_t[(u8) a2]);
+    } else {
+        px = ((PLW *) a1)->pos_x + (s16) (s32)(((PLW *) a0)->unk_048 * (f32) tomari_pos_t[(u8) a2]);
+    }
+    py = ((PLW *) a1)->pos_y + (s32)(((PLW *) a0)->unk_04C * (f32) (&tomari_pos_t[1])[(u8) a2]);
+    dx = ((PLW *) a0)->pos_x - px;
+    if (dx < 3 && dx > -3) {
+        dy = ((PLW *) a0)->pos_y - py;
+        if (dy < 3 && dy > -3) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 static s32 basho_ck2(void *arg0, s16 arg1, s16 arg2);
 static s32 basho_ck2(void *arg0, s16 arg1, s16 arg2) {

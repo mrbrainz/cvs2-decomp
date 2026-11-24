@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void type03_pos_set_002AD060(PLW *wk, PLW *mk);
 void type01_mov_002ACA00(void *arg0);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
@@ -450,7 +451,19 @@ void type03_die_002AD020(PLW *wk) {
     temp_a1->unk_1D6 -= 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type03_pos_set_002AD060);
+static void type03_pos_set_002AD060(PLW *wk, PLW *mk) {
+    s32 base;
+
+    if (wk->dir == 1) {
+        base = mk->pos_x;
+        wk->pos_x = base + (s32)(80.0f * mk->unk_048);
+    } else {
+        base = mk->pos_x;
+        wk->pos_x = base - (s32)(80.0f * mk->unk_048);
+    }
+    base = mk->pos_y;
+    wk->pos_y = base + (s32)(52.0f * mk->unk_04C);
+}
 
 extern void (*type04_jmp_tbl__189[])();
 void type04_move_002AD110();

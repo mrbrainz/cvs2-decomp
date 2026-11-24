@@ -432,7 +432,19 @@ static s32 pause_menu_type(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_cursor);
+f32 flSin(f32);
+static void draw_cursor();
+static void draw_cursor(arg0, arg1, arg2, arg3, idx)
+s16 *arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+s32 idx;
+{
+  f32 ang = (3.1415927f * ((360.0f * ((f32) ((arg0[idx + 0x10] & 0xF) << 12))) / 65536.0f)) / 180.0f;
+  s32 v = (s32) ((float) ((flSin(ang) * 127.0) + 128.0));
+  draw_win(arg1 + 4, arg3 + 6, arg2 - 8, 4, v | 0xFFFF0000, 1.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw00);
 
@@ -1126,7 +1138,7 @@ extern s8 p09_psy[7];
 extern s8 p09_top[7];
 extern s32 p09_str[];
 extern char anon_987[];
-void draw_cursor(void *, s32, s32, s32, s32);
+static void draw_cursor();
 static void CS_PauseDraw09(void);
 static void CS_PauseDraw09(void) {
     s32 i;
