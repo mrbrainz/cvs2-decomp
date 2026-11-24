@@ -50,7 +50,15 @@ void flMeltTransUpdate(void) {
     flUpdateSSSystem();
 }
 
-INCLUDE_ASM("asm/nonmatchings/st09", flMeltTrans);
+void flmatrLoad(void *, s32);
+void flTransSS(s32, s32, void *, s32, s32, s32);
+void flMeltTrans(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+void flMeltTrans(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 mtx[16];
+
+    flmatrLoad(mtx, 0);
+    flTransSS(M2C_FIELD(arg0, s32 *, 0x10), arg1, mtx, arg3, arg2, 0);
+}
 
 extern void (*st09_wk_jmp_tbl__38[])();
 void st09_wk_move();
