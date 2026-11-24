@@ -4,7 +4,7 @@
 
 struct batch_v3 { f32 x,y,z; };
 s32 fptosi(f32);
-void darkness_eff_main(PLW *wk);
+static void darkness_eff_main(PLW *wk);
 void *darkness_eff_set(void *arg0, void *arg1, s8 arg2);
 void *darkness_eff_set(void *arg0, void *arg1, s8 arg2) {
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
@@ -70,4 +70,48 @@ void *darkness_eff_set(void *arg0, void *arg1, s8 arg2) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/darkness", darkness_eff_main);
+struct darkness_v4 { f32 x, y, z, w; };
+static void darkness_eff_main(PLW *wk) {
+    PLW *lnk;
+    PLW *own;
+    s8 r;
+    u8 *anim;
+
+    own = wk->owner;
+    lnk = wk->link;
+    if (wk->unk_001 != own->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = own->unk_024;
+    wk->unk_08B = own->unk_08B - 1;
+    wk->disp_flags = own->disp_flags;
+    *(struct darkness_v4 *)&wk->alpha = *(struct darkness_v4 *)&own->alpha;
+    *(struct batch_v3 *)&wk->unk_048 = *(struct batch_v3 *)&own->unk_048;
+    if (special_req_ck(wk) != 0) {
+        return;
+    }
+    *(struct batch_v3 *)&wk->pos_fx_x = *(struct batch_v3 *)&lnk->pos_fx_x;
+    if (wk->unk_020 != 0) {
+        wk->pos_y = wk->pos_y + fptosi(128.0f * wk->unk_04C);
+    }
+    r = wk->unk_004;
+    switch (r) {
+    case 0:
+        wk->unk_004 = r + 1;
+        wk->unk_002 = 1;
+        anim = wk->cd->anim;
+        ef_char_set(wk, anim + *(s32 *)(anim + 0xC), 6);
+        break;
+    case 1:
+        ef_char_move(wk);
+        if ((s8)wk->frm_flags < 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+        }
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}
