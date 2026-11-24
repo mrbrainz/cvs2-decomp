@@ -2,6 +2,7 @@
 #include "override_abi.h"
 #include "../tools/override_log.h"
 #include "guest_bootstrap.h"
+#include "frame_pacing.h"
 #include <atomic>
 #include <string>
 #include <vector>
@@ -174,6 +175,7 @@ constexpr uint64_t kCsrVsint = 0x8;
 Fn guest_interrupt = nullptr, guest_flFlip = nullptr;
 void vblank_interrupt(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     rt->memory().gs().csr.fetch_or(kCsrVsint);
+    pace_vblank(ram, rt);  // P94: hold this VBlank to the host clock before the guest handler runs
     guest_interrupt(ram, c, rt);
 }
 // P93 idle vsync wait. Every flFlip 0x1358F0 polls GS CSR VSINT at 0x1359D4..0x1359F8 until the VBlank
@@ -345,6 +347,7 @@ void install(PS2Runtime &runtime) {
         guest_setDefDBuffDc = runtime.lookupFunction(0x00101DF8);
         { const Binding b_ = CVS2_OVR(0x00101DF8, set_def_dbuff_dc); runtime.replaceFunction(b_.address, b_.fn); }
     }
+    install_pacing(runtime);  // P94
     for (auto &b : bindings) {
         if (!runtime.replaceFunction(b.address, b.fn))
             throw std::runtime_error("override address outside function table");

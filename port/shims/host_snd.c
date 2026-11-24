@@ -158,9 +158,43 @@ void port_snd_render(int16_t *out, int frames) {
 
 #ifdef PORT_HAVE_SDL
 /* SDL3 pulls: render what the device asks for (stereo S16, 4 bytes a frame) in chunks and queue it. */
+/* P94 PORT_SND_STATS=1: every 10 s, the frames the device pulled per second of host time (its own clock, so a
+ * little off 48,000), the level band (frames pulled in the window minus elapsed time x the previous window's
+ * rate: how far the pull strays from a steady stream), the longest gap between callbacks and the late callbacks
+ * (gap longer than twice the device buffer plus 5 ms, when the device would have run dry). The mixer renders
+ * exactly what the device asks, so a bounded band and no late callbacks mean no dropouts. */
+static void snd_stats(int additional) {
+    static int on = -1, buf_frames = 1024; static Uint64 t0, last, win_t; static long long frames, win_frames;
+    static double lo = 1e9, hi = -1e9, gap_max, rate = PORT_SND_RATE; static long calls, late;
+    Uint64 now; double gap, level;
+    if (on < 0) {
+        const char *v = getenv("PORT_SND_STATS"); SDL_AudioSpec spec; int n = 0;
+        on = v && *v == '1';
+        if (on && SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, &n) && n > 0) buf_frames = n;
+    }
+    if (!on) return;
+    now = SDL_GetTicksNS();
+    if (!t0) t0 = last = win_t = now;
+    gap = (now - last) / 1e6;
+    if (gap > gap_max) gap_max = gap;
+    if (calls && gap > 2000.0 * buf_frames / PORT_SND_RATE + 5) ++late;
+    last = now; ++calls;
+    level = (double)(frames - win_frames) - (now - win_t) / 1e9 * rate;
+    if (level < lo) lo = level;
+    if (level > hi) hi = level;
+    if (now - win_t >= 10000000000ull) {
+        rate = (double)(frames - win_frames) / ((now - win_t) / 1e9);
+        fprintf(stderr, "[snd-stats] t %.0f s calls %ld device %.1f frames/s, level band %.0f..%.0f frames, max gap %.1f ms, "
+                "late %ld (buffer %d frames)\n", (now - t0) / 1e9, calls, rate, lo, hi, gap_max, late, buf_frames);
+        win_t = now; win_frames = frames; lo = 1e9; hi = -1e9; gap_max = 0;
+    }
+    frames += additional / 4;
+}
 static void sdl_cb(void *u, SDL_AudioStream *s, int additional, int total) {
     static int16_t buf[2 * 1024];
-    (void)u; (void)total;
+    (void)u;
+    (void)total;
+    snd_stats(additional);
     while (additional > 0) {
         int frames = additional / 4 > 1024 ? 1024 : additional / 4;
         if (frames <= 0) frames = 1;

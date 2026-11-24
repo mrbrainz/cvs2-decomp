@@ -200,6 +200,27 @@ static void present(void) {
 void port_gfx_present(void) {
     present();
 }
+/* P94: present with host vsync unless PORT_VSYNC=0. */
+#ifdef PORT_HAVE_SDL
+static void set_vsync(void) {
+    const char *v = getenv("PORT_VSYNC");
+    if (ren && !SDL_SetRenderVSync(ren, v && *v == '0' ? 0 : 1)) fprintf(stderr, "SDL vsync: %s\n", SDL_GetError());
+}
+#endif
+/* P94: refresh rate of the display the window is on, 0 with no window (headless) or when SDL cannot tell. */
+double port_gfx_refresh_hz(void) {
+#ifdef PORT_HAVE_SDL
+    const SDL_DisplayMode *m;
+    if (!win) return 0;
+    m = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(win));
+    if (!m) return 0;
+    if (m->refresh_rate_numerator > 0 && m->refresh_rate_denominator > 0)
+        return (double)m->refresh_rate_numerator / m->refresh_rate_denominator;
+    return m->refresh_rate;
+#else
+    return 0;
+#endif
+}
 /* Present an arbitrary RGBA8 (bytes R,G,B,A) host frame, e.g. the recomp GS output, scaled to 4:3.
  * The PS2 games here run 640x224 field modes that a TV stretches to 4:3 (P42), so the window logical size
  * is 640x480 whatever the frame height is, and the frame texture has its own size (no port_framebuffer). */
@@ -220,6 +241,7 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
         win = SDL_CreateWindow("Capcom vs. SNK 2", ww, wh, SDL_WINDOW_RESIZABLE);
         ren = win ? SDL_CreateRenderer(win, NULL) : 0;
         if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
+        set_vsync();
     }
     SDL_SetRenderLogicalPresentation(ren, 640, 480, SDL_LOGICAL_PRESENTATION_STRETCH);
     if (!ftex || ftex_w != w || ftex_h != h) {
