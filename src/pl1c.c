@@ -798,7 +798,32 @@ void pl1c_sp3(PLW *wk) {
     pl1c_sp3_tbl__506[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp30);
+void pl1c_sp30(PLW *wk);
+void pl1c_sp30(PLW *wk) {
+    u8 *p = wk->unk_3C0;
+
+    wk->step += 1;
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = (wk->dir != 0) ? 0x60000 : -0x60000;
+        wk->acc_x = (wk->dir != 0) ? 0 : 0;
+        p[0] = 0x14;
+        break;
+    case 1:
+        wk->vel_x = (wk->dir != 0) ? 0x60000 : -0x60000;
+        wk->acc_x = (wk->dir != 0) ? 0 : 0;
+        p[0] = 0x20;
+        break;
+    case 2:
+        wk->vel_x = (wk->dir != 0) ? 0x60000 : -0x60000;
+        wk->acc_x = (wk->dir != 0) ? 0 : 0;
+        p[0] = 0x2C;
+        break;
+    }
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x12);
+    ef_smoke_dash_set(wk, (u8) wk->dir);
+}
 
 M2C_UNK ef_phit_spe_set(PLW *, M2C_UNK, M2C_UNK);
 void pl1c_sp31(PLW *wk);
