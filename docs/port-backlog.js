@@ -156,23 +156,23 @@
     "done_when": "Two different gamepads and a keyboard drive P1/P2 in menus and a fight with every button verified, a remap survives relaunch, unplug/replug mid-match resumes input, and scripted pad replays are unchanged."
    },
    {
-    "id": "P87",
-    "order": 23,
+    "id": "P129",
+    "order": 55.5,
     "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
+    "size": "S",
+    "status": "Backlog",
     "depends": [
-     "P86"
+     "P87",
+     "P89"
     ],
     "row": "Port / Static recomp",
     "read": [
-     "port/recomp/README.md First fight loop (P68)",
-     "port/tools/determinism.py",
-     "port/recomp/probe.cpp CVS2_PROBE_PAD_RECORD"
+     "port/recomp/README.md Stage and groove sweep (P87)",
+     "tools/recomp_sweep_pads.py"
     ],
-    "title": "Stage and groove sweep: every stage and all six grooves in scripted fights",
-    "description": "P68 covers one stage (st05) and C-Groove only. Build a repeatable sweep on the existing pad recorder and determinism tool: one recorded or scripted fight per stage (count from the stage-select table, address required) and per groove (C, A, P, S, N, K), each with a super and a groove-specific mechanic (roll, dodge, parry, just defend, run, charge). Merge the coverage logs with recomp_boot_coverage.py and list any Unimplemented, STALL or visibly wrong frame as its own ticket.",
-    "done_when": "Every stage and every groove has a pad file that runs to the end of round 1 without Unimplemented or STALL, twice with identical state hashes; merged coverage and a per-stage PNG set are recorded; defects found are new tickets."
+    "title": "Sweep stages 8 and 9 (locked in VS)",
+    "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to the sweep.",
+    "done_when": "Stages 8 and 9 each have a sweep pad that passes tools/recomp_sweep_pads.py --report (A/B hashes identical, round 1 over, super, groove markers), with the unlock route documented."
    },
    {
     "id": "P88",
@@ -1045,6 +1045,7 @@
    "P83",
    "P85",
    "P86",
+   "P87",
    "P90",
    "P91",
    "P92",
