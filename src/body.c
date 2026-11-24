@@ -7,6 +7,7 @@ void replay_save();
 s32 ReplayResult();
 void replay_resave();
 static void easy_boss_sel();
+static s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 M2C_UNK GameTransSet(M2C_UNK *);
 M2C_UNK HereDemoMain();
