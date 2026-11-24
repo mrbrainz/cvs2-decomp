@@ -640,7 +640,26 @@ void pl_down_vc(void *a0) {
     CpSnd_pl_vo_Req(a0, (void *)0x44);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_speech);
+extern u8 Player_words[];
+s32 pl_speech(PLW *arg0, s32 arg1);
+s32 pl_speech(PLW *arg0, s32 arg1) {
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 v;
+
+    temp_s0 = arg1 * 4;
+    temp_s1 = ((s32 *)Player_words)[arg0->unk_001];
+    v = *(u16 *)(temp_s1 + temp_s0);
+    if ((s16) v == -1) {
+        return 0;
+    }
+    v = (u8) (s8) v;
+    if ((s8) v == -1) {
+        return 0;
+    }
+    CpSnd_pl_vo_Req(arg0, v);
+    return *(u16 *)(temp_s0 + temp_s1 + 2);
+}
 
 void pl_setoff_sd(void *a0) {
     CpSnd_cw_vo_Req(a0, (void *)0x2A);
