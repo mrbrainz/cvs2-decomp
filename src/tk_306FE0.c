@@ -526,7 +526,23 @@ void tk_disp_dialog(s8 arg0) {
 extern s8 dialog_signal;
 static void tk_dialog_mv01(PLW *arg0);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_disp_dialog2);
+void tk_disp_dialog2(u8 arg0, s32 arg1);
+void tk_disp_dialog2(u8 arg0, s32 arg1) {
+    void *temp_v0;
+    void *temp_v0_2;
+    s8 x;
+
+    dialog_flag = -1;
+    dialog_act = 1;
+    dialog_signal = 0;
+    temp_v0 = (void *) (tk_eff_set(1, 8, (void *)tk_dialog_mv00));
+    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
+    x = (s8)arg0;
+    temp_v0_2 = (void *) (tk_eff_set(1, 0x24, (void *)tk_dialog_mv01));
+    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = x;
+    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+    M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
+}
 
 extern s32 tk_dialog_mv03[];
 void tk_disp_dialog_matching(void);
