@@ -160,7 +160,41 @@ typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];
 extern u8 op_p3_tbl[];
 
-INCLUDE_ASM("asm/nonmatchings/adj", display_set00);
+extern u8 adjust_set00_tbl[];
+static void display_set00(void);
+static void display_set00(void) {
+    s32 i;
+    u8 *tbl;
+    void *w;
+
+    tbl = adjust_set00_tbl;
+    for (i = 0; (u32)i < 0x14; i++) {
+        w = (void *)Pull_work(0, 3, 0);
+        if (w == 0) {
+            return;
+        }
+        *(void (**)())((u8 *)w + 0x10) = adj_mode_move;
+        *(s32 *)((u8 *)w + 0x28) = 0x401;
+        *(s8 *)((u8 *)w + 2) = 0;
+        *(s32 *)((u8 *)w + 0x90) = tbl[0];
+        *(s8 *)((u8 *)w + 0x23) = *(s8 *)(tbl + 1);
+        *(s16 *)((u8 *)w + 0x88) = *(s16 *)((u8 *)w + 0x90);
+        *(u8 **)((u8 *)w + 0x2C) = model_work + 0x40;
+        *(s8 *)((u8 *)w + 0x20) = *(s8 *)(tbl + 2);
+        *(s8 *)((u8 *)w + 0x21) = *(s8 *)(tbl + 3);
+        *(Vec3 *)((u8 *)w + 0x30) = *(Vec3 *)(op_p3_tbl + 0);
+        *(Vec3 *)((u8 *)w + 0x7C) = *(Vec3 *)(op_p3_tbl + 0xC);
+        if (*(s32 *)((u8 *)w + 0x90) == 0x16) {
+            *(struct v4 *)((u8 *)w + 0x60) = *(struct v4 *)(op_argb_tbl + 28);
+        } else {
+            *(struct v4 *)((u8 *)w + 0x60) = *(struct v4 *)(op_argb_tbl + 20);
+        }
+        *(s16 *)((u8 *)w + 0x1C) = 0;
+        tbl += 4;
+        *(s16 *)((u8 *)w + 0x1E) = 0;
+    }
+    option_bg_set(0x1B);
+}
 static void display_set01(void *arg0);
 static void display_set01(void *arg0) {
     s32 var_s0;
