@@ -2,6 +2,9 @@
 """Generate build.ninja. Usage: .venv/bin/python configure.py [--split]"""
 import argparse, glob, json, os, re, subprocess, sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+import mwcc_seeded  # noqa: E402
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PY = ".venv/bin/python"
 BASENAME = "SLUS_202.46"
@@ -13,7 +16,6 @@ AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -Iinclude"
 # GNU as's default 16-byte section alignment, which would pad between objects.
 DATA_ALIGN1 = " ".join(f"--set-section-alignment {s}=1" for s in
                        (".data", ".rodata", ".sdata", ".sbss", ".bss"))
-WIBO = "wibo-macos" if sys.platform == "darwin" else "wibo-x86_64"
 
 
 def main():
@@ -35,7 +37,7 @@ def main():
     w = n.append
     w(f"""cflags = {MWCC_FLAGS} -Iinclude
 rule cc
-  command = MWCIncludes=. {PY} tools/mwccgap/mwccgap.py $in $out --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc $cflags && {PY} -I tools/fix_align.py $out config/symbol_addrs.txt && {PY} -I tools/name_c_data.py $out {TARGET} config/symbol_addrs.txt
+  command = MWCIncludes=. {PY} tools/mwccgap/mwccgap.py $in $out $mwcc --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc $cflags && {PY} -I tools/fix_align.py $out config/symbol_addrs.txt && {PY} -I tools/name_c_data.py $out {TARGET} config/symbol_addrs.txt
   description = cc $in
 rule as
   command = {CROSS}as {AS_FLAGS} -o $out $in && {CROSS}objcopy {DATA_ALIGN1} $extra_align $out
@@ -59,7 +61,9 @@ rule check
         # INCLUDE_ASM files are implicit inputs (mwccgap emits no depfile)
         stem = os.path.splitext(os.path.basename(c))[0]
         asm = sorted(glob.glob(f"asm/nonmatchings/{stem}/*.s"))
-        w(f"build {o}: cc {c} | include/common.h include/plw.h include/gap_prelude.inc tools/name_c_data.py include/macro.inc {' '.join(asm)}")
+        seed = mwcc_seeded.seeded(stem)  # D27: multi-file helper_use_regs[0] state (NOTES.md)
+        w(f"build {o}: cc {c} | include/common.h include/plw.h include/gap_prelude.inc tools/name_c_data.py include/macro.inc {' '.join(asm)}"
+          + (f" {mwcc_seeded.WRAPPER}" if seed else "") + f"\n  mwcc = {mwcc_seeded.mwccgap_args(stem)}")
     for s in sorted(glob.glob("asm/data/*.s")):
         o = f"build/{s}.o"
         objs.append(o)

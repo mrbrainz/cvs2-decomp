@@ -7,7 +7,6 @@ Catches IPA effects (MWCC keeps regs live across calls to TU functions) that cmp
 import shlex
 from match_normalize import norm, compare_instructions, reconcile_large_relocations, annotate_branches, s_branch_offsets, objdump_branch_offsets
 import re, subprocess, sys, os, tempfile
-WIBO = "wibo-macos" if sys.platform == "darwin" else "wibo-x86_64"  # as tools/mwcc.sh
 sys.argv, rest = sys.argv[:1], sys.argv[1:]
 v = "-v" in rest; rest = [x for x in rest if x != "-v"]
 base = "HEAD"
@@ -54,12 +53,12 @@ except ValueError as error:  # R222: e.g. a helper the TU already defines
 if src is None: print("draft has no definition of " + fn); print("compile"); compile_failed()
 c = f"{scratch}/tu_{fn}.c"; o = f"{scratch}/tu_{fn}.o"
 open(c, "w").write(src)
-import mwcc_guard
+import mwcc_guard, mwcc_seeded  # D27: TUs after set_136DB0 compile seeded (NOTES.md)
 mwcc_guard.refuse_if_stuck()
 msg = mwcc_guard.precheck_message(open(draft).read(), src)
 if msg:
     print(msg); print("compile"); compile_failed()
-rc, out, timed_out = mwcc_guard.run_bounded(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", 300, shell=True)
+rc, out, timed_out = mwcc_guard.run_bounded(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} {mwcc_seeded.mwccgap_args(tu)} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", 300, shell=True)
 if timed_out:
     print("compile timeout"); compile_failed()
 r = subprocess.CompletedProcess([], rc, out, "")

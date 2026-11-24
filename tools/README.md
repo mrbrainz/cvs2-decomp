@@ -4,7 +4,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 
 | Domain | Files |
 |---|---|
-| Build / gate | `setup_vendor.sh`, `check.py`, `check_commit.sh`, `coverage.py`, `coverage_baseline.json`, `mwcc.sh`, `mwcc_guard.py`, `ghidra.sh`, `candidates.py` |
+| Build / gate | `setup_vendor.sh`, `check.py`, `check_commit.sh`, `coverage.py`, `coverage_baseline.json`, `mwcc.sh`, `mwcc_guard.py`, `mwcc_seeded.py` (D27 seeded multi-file compile for TUs after set_136DB0), `ghidra.sh`, `candidates.py` |
 | Matching core | `matching.py`, `match_db.py`, `match_runs.py`, `match_results.py`, `match_baseline.py`, `match_phase.py`, `match_classify.py`, `match_family.py`, `match_route.py`, `match_setup.py`, `match_normalize.py`, `match_progress.py`, `match_callee_order.py` (callee-first leaves, R178), `hand_matches.py` |
 | Matching runners | `match_daemon.py`, `match_supervisor.py`, `match_worker.py`, `match_bundle.py`, `match_ladder*.py`, `match_queue_integrate.py`, `match_local*.py`, `match_repair.py`, `match_gate_fix.py`, `match_twin*.py`, `match_telemetry.py`, `match_mcp.py`, `match_autopilot.py` (R187), `match_digest.py` (R188), `draft_gate.py` (R186), `diff_causes.py` (CPU-only diff-cause report), `match_tu_repair.py` (R197 TU-context draft repair; `redraft` R203 m2c with TU context), `match_permute_db.py` (R212 permuter from the matching.db best draft, TU-context scoring) |
 | Matching LLM benches | `match_api_bench.py`, `match_codex_bench.py`, `match_openai_api.py`, `match_request_*.py` |

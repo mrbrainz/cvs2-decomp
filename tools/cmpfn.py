@@ -11,7 +11,6 @@ import os, tempfile
 scratch = tempfile.mkdtemp(prefix="cmpfn-", dir=os.environ.get("MATCH_SCRATCH"))
 os.makedirs(scratch, exist_ok=True)  # objects only; sources can live anywhere (e.g. try/)
 fn = os.path.splitext(os.path.basename(src))[0]
-WIBO = "wibo-macos" if sys.platform == "darwin" else "wibo-x86_64"  # as tools/mwcc.sh
 a = []
 for l in open(tgt):
     m = re.match(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)", l)
@@ -20,12 +19,12 @@ o = f"{scratch}/{fn}.o"
 # Own process group + timeout: a hung wibo is killed with its children, not orphaned (CMPFN_TIMEOUT s).
 py = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".venv/bin/python")
 py_bin = py if (os.path.isfile(py) and os.access(py, os.X_OK)) else sys.executable
-import mwcc_guard
+import mwcc_guard, mwcc_seeded  # D27: target TU after set_136DB0 -> seeded compile (NOTES.md)
 mwcc_guard.refuse_if_stuck()
 msg = mwcc_guard.precheck_message(open(src).read())
 if msg:  # fail fast: drafts with undeclared names make MWCC hang (set MWCC_PRECHECK=0 to bypass)
     print(msg); print("compile"); sys.exit(1)
-rc, out, timed_out = mwcc_guard.run_bounded(f"MWCIncludes=. {shlex.quote(py_bin)} tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", float(os.environ.get("CMPFN_TIMEOUT", "120")), shell=True)
+rc, out, timed_out = mwcc_guard.run_bounded(f"MWCIncludes=. {shlex.quote(py_bin)} tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} {mwcc_seeded.mwccgap_args(mwcc_seeded.tu_of_asm(tgt))} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", float(os.environ.get("CMPFN_TIMEOUT", "120")), shell=True)
 if timed_out:
     print("compile timeout")
     sys.exit(1)
