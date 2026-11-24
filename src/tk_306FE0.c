@@ -523,6 +523,9 @@ void tk_disp_dialog(s8 arg0) {
     M2C_FIELD(tk_eff_set(1, 8, (void *)tk_dialog_mv00), s8 *, 0x8C) = arg0;
 }
 
+extern s8 dialog_signal;
+static void tk_dialog_mv01(PLW *arg0);
+
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_disp_dialog2);
 
 extern s32 tk_dialog_mv03[];
@@ -537,8 +540,6 @@ void tk_disp_dialog_matching(void) {
     M2C_FIELD(wk, s8 *, 0x8C) = 0x10;
 }
 
-extern s8 dialog_signal;
-static void tk_dialog_mv01(PLW *arg0);
 void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2);
 void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
