@@ -81,7 +81,7 @@ void dm22_wait(void) {
 }
 
 M2C_UNK dm22_cam_move();
-M2C_UNK dm22_mes_move();
+void dm22_mes_move();
 M2C_UNK ending_sl_vo_move();
 extern struct { s16 a; s16 b; s8 c; s8 pad; s8 d; s8 pad2; } dm22_cam_tbl[];
 
