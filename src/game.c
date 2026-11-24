@@ -215,4 +215,22 @@ static void make_enemy_tbl(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game", make_enemy_tbl_sub);
 
-INCLUDE_ASM("asm/nonmatchings/game", same_em_check);
+extern s8 Enemy_seq_work[][15];
+extern s8 Enemy_seq_work2[][15];
+static s32 same_em_check(s32 em, s8 pl, s32 kind);
+static s32 same_em_check(s32 em, s8 pl, s32 kind) {
+    s32 i;
+
+    for (i = 0; i < 15; i++) {
+        if (kind == 0) {
+            if ((s8)em == Enemy_seq_work[pl][i]) {
+                return -1;
+            }
+        } else {
+            if ((s8)em == Enemy_seq_work2[pl][i]) {
+                return -1;
+            }
+        }
+    }
+    return em;
+}

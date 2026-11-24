@@ -139,7 +139,31 @@ void pshl19_00_die(PLW *wk) {
     pshl19_00_die_tbl__83[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_00_die0);
+void pshl19_00_die0(PLW *wk);
+void pshl19_00_die0(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_s0;
+    u8 *temp_a1;
+
+    temp_s0 = wk->owner;
+    temp_a2 = temp_s0->opp;
+    temp_a1 = temp_s0->cd->anim;
+    temp_a1 = &temp_a1[M2C_FIELD(temp_a1, s32 *, 8)];
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_a2->unk_1D6 -= 1;
+        if (temp_a2->shell == wk) {
+            temp_a2->shell = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        temp_s0->shell = 0;
+    }
+    shell_char_set(wk, temp_a1, 0xE);
+    if (wk == temp_s0->link) {
+        temp_s0->link = 0;
+    }
+}
 
 M2C_UNK shell_char_move();
 void pshl19_00_die1();

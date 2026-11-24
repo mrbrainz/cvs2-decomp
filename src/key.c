@@ -32,7 +32,41 @@ s32 kbd_reset_ck(void) {
     return (kbd[2] != 0x4C) ^ 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", kb_input_ck);
+s32 kb_input_ck(void);
+s32 kb_input_ck(void) {
+    u8 k;
+
+    if ((s16)tk_sw_on_ck(0x200) != 0) {
+        return 1;
+    }
+    k = kbd[2];
+    if (k < 4 || !(k < 0x3A || k > 0x48) || !(k < 0x53 || k > 0x86) || !(k < 0x8C)) {
+        return 0;
+    }
+    switch (k) {
+    case 0x29:
+    case 0x2A:
+    case 0x2B:
+    case 0x31:
+    case 0x35:
+    case 0x39:
+    case 0x49:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    case 0x4D:
+    case 0x4E:
+    case 0x4F:
+    case 0x50:
+    case 0x51:
+    case 0x52:
+    case 0x88:
+    case 0x8A:
+    case 0x8B:
+        return 0;
+    }
+    return 1;
+}
 
 M2C_UNK skb_exec();
 M2C_UNK skb_exec();
@@ -447,7 +481,33 @@ static void kanainp_clr(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", letlenB);
 
-INCLUDE_ASM("asm/nonmatchings/key", letlenU);
+s32 letlenU(u8 *arg0, s32 arg1);
+s32 letlenU(u8 *arg0, s32 arg1) {
+    u8 *p;
+    s32 i;
+    s32 c;
+    s32 k;
+    s32 step;
+
+    p = arg0;
+    if (strlen(arg0) == 0) {
+        return 0;
+    }
+    i = 0;
+    while (*p != 0 && i < arg1) {
+        c = *p;
+        k = (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+        step = k ? 2 : 1;
+        i += step;
+        p += step;
+    }
+    if (i > arg1) {
+        return -1;
+    }
+    c = arg0[arg1];
+    k = (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+    return k ? 2 : 1;
+}
 
 M2C_UNK strcat(char *, char *);
 static s32 insert(char *arg0, char *arg1, s32 arg2, s32 arg3);
@@ -901,7 +961,7 @@ static void cmd_handakuten(void) {
     }
 }
 
-s32 letlenU(u8 *, s32);
+s32 letlenU(u8 *arg0, s32 arg1);
 static void cmd_delete(void) {
     u8 *var_s0;
     s32 var_s1;

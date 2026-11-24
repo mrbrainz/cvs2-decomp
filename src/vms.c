@@ -487,7 +487,12 @@ static void file_name_set(s32 arg0) {
     sprintf(target_name, anon_1136_003E3238, anon_1130_003E3228, v, anon_1130_003E3228, v);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", icon_name_set);
+extern char *mc_icon_name[][4];
+extern char anon_1141[];
+static void icon_name_set(s32 arg0, s32 arg1);
+static void icon_name_set(s32 arg0, s32 arg1) {
+    sprintf(target_name, anon_1141, anon_1130_003E3228, mc_data_name[arg0], mc_icon_name[mc_icon_idx[arg0]][arg1]);
+}
 
 extern s8 CS_Option_Work[];
 extern s32 Ps2_card_work[];

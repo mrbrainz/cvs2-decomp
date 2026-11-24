@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void dm23_work_mov(PLW *wk);
 extern void (*dm23_work_move_jp__230[])();
 static void dm23_work_move();
 void dm23_work_mov04();
@@ -286,7 +287,34 @@ void dm23_work_mov04(PLW *wk) {
     dm23_work_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov);
+static void dm23_work_mov(PLW *wk) {
+    s8 *p;
+    s8 *e;
+
+    if (Sys->unk_000[7] != 2) {
+        wk->unk_002 = 0;
+        dm23_work_die(wk);
+        return;
+    }
+    p = (s8 *)(((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)] + (wk->vel_x * 8));
+    wk->unk_002 = ((s8 *)(((s32 *)dm23_tbl)[p[1]] + (wk->unk_022 * 8)))[7];
+    p = (s8 *)(((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)] + (wk->vel_x * 8));
+    if (--wk->timer <= 0) {
+        wk->unk_022 += 1;
+        e = (s8 *)(((s32 *)dm23_tbl)[p[1]] + (wk->unk_022 * 8));
+        wk->timer = *(s16 *)e;
+        if (wk->timer < 0) {
+            wk->unk_002 = 0;
+            dm23_work_die(wk);
+            return;
+        }
+        if (e[5] == 0) {
+            wk->disp_flags |= 0x20;
+        }
+        wk->unk_002 = e[7];
+    }
+    dm23_work_calc(wk);
+}
 
 static void dm23_work_die(PLW *wk) {
     Push_work();

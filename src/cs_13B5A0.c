@@ -7,7 +7,16 @@ extern f32 CS_Adjust_Y;
 
 void AdjustScreen();
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plReport);
+s32 vsprintf(char *, char *, void *);
+extern char plReportMessage[];
+s32 plReport(char *fmt, ...);
+s32 plReport(char *fmt, ...) {
+    char *ap;
+
+    ap = (char *)__builtin_next_arg(fmt) - ((__builtin_args_info(2) >= 8) ? 0 : ((8 - __builtin_args_info(2)) << 3));
+    vsprintf(plReportMessage, fmt, ap);
+    return 1;
+}
 
 void plMemset(s8 *arg0, s8 arg1, s32 arg2);
 void plMemset(s8 *arg0, s8 arg1, s32 arg2) {

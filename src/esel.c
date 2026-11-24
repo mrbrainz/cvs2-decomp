@@ -646,7 +646,34 @@ void esel_work_mov02_00(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov02_01);
+struct sp4_t { s8 bytes[4]; };
+extern struct sp4_t anon_1576_003F1890;
+void esel_work_mov02_01(PLW *arg0);
+void esel_work_mov02_01(PLW *arg0) {
+    struct sp4_t spC;
+    s8 temp_v1;
+    s8 sw;
+    s8 n;
+
+    spC = anon_1576_003F1890;
+    temp_v1 = arg0->unk_004;
+    if (temp_v1 == 0) {
+        arg0->unk_004 = (s8) (temp_v1 + 1);
+        sw = SelectWork.v_u8[0x1F];
+        if (sw == 1 || sw == 0 || sw == 5) {
+            n = spC.bytes[Sys->unk_126[5]];
+            if (n >= 0) {
+                arg0->unk_088 = (s16) (arg0->vel_x + n);
+                arg0->unk_02C = (u8 *) (model_work + 0x40);
+                arg0->unk_002 = 1;
+            } else {
+                arg0->unk_002 = 0;
+            }
+        } else {
+            arg0->unk_002 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov03);
 

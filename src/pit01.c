@@ -9,7 +9,7 @@ INCLUDE_ASM("asm/nonmatchings/pit01", Pit01_set);
 static void pit01_02();
 static void pit01_03(void *arg0, void *arg1);
 void pit01_00(s32, s32);
-void pit01_01(s32, s32);
+static void pit01_01(s32 arg0, s32 arg1);
 extern u8 model_work[]; M2C_UNK pit01_04(s32, s32);
 static void pit01_mv00(s32 a0);
 static void pit01_mv00(s32 a0) {
@@ -38,7 +38,41 @@ INCLUDE_ASM("asm/nonmatchings/pit01", pit01_00);
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_04);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_01);
+static void pit01_01(s32 arg0, s32 arg1) {
+    struct { s8 p[0x100]; f32 v; } *fa_arg0_100;
+    struct { s8 p[0x104]; s32 v; } *fa_arg0_104;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    struct { s8 p[0x144]; s16 min; s16 cur; s16 max; } *g;
+    s32 cur;
+    s32 v;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_104 = (void *)arg0;
+    fa_arg0_100 = (void *)arg0;
+    g = (void *)arg1;
+    if (fa_arg0_4->v == 0) {
+        fa_arg0_88->v = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 4) + 1);
+        M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+        fa_arg0_2->v = 1;
+        fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+        fa_arg0_28->v = 0x4000;
+        fa_arg0_104->v = 0;
+    }
+    fa_arg0_100->v = (f32) (0.5f * (1.0f - ((f32) g->cur / (f32) g->max)));
+    cur = g->cur;
+    v = g->min;
+    if (cur <= v) {
+        g->cur = v;
+    } else {
+        g->cur = cur - 0x32;
+    }
+}
 
 extern u8 model_work[];
 static void pit01_02(void *arg0, void *arg1) {
@@ -191,7 +225,45 @@ static void pit01_mv02_00(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_c0);
+void pit01_mv02_c0(void *arg0);
+void pit01_mv02_c0(void *arg0) {
+    struct {
+        u8 p0[2];
+        s8 f2;
+        u8 p3[0x11];
+        PLW *f14;
+        u8 p18[8];
+        s8 f20;
+        u8 f21;
+        u8 p22[0xA];
+        u8 *f2C;
+        u8 p30[0x58];
+        s16 f88;
+    } *wk = arg0;
+    PLW *p14 = wk->f14;
+    s32 n;
+    s32 t;
+
+    if (wk->f20 == 0) {
+        if (p14->unk_1E2 >= 0x38) {
+            wk->f2 = 1;
+            wk->f88 = ((wk->f21 != 0) ? 0xA : 0) + 0x50;
+            wk->f2C = model_work + 0x40;
+            return;
+        }
+        wk->f2 = 0;
+        return;
+    }
+    n = p14->unk_1E2 / 56;
+    if (n == 0) {
+        wk->f2 = 0;
+        return;
+    }
+    wk->f2 = 1;
+    n += (wk->f21 != 0) ? 0xA : 0;
+    wk->f88 = n + 0x50;
+    wk->f2C = model_work + 0x40;
+}
 
 extern f32 gauge_bar_pos__272[];
 extern u16 gauge_tbl__273[4];
@@ -472,6 +544,31 @@ INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_n1);
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_k0);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_k1);
+void pit01_mv02_k1(void *arg0);
+void pit01_mv02_k1(void *arg0) {
+    PitWk *wk = (PitWk *)arg0;
+    PLW *p14 = wk->f14;
+    f32 temp_f0;
+    s32 temp_t0;
+    wk->f2 = 1;
+    temp_t0 = (wk->f21 != 0) ? 0xA6 : 0x9A;
+    if (p14->unk_208 == 0) {
+        wk->f48 = (f32) p14->unk_1E2 / 72.0f;
+    } else {
+        wk->f48 = (f32) p14->unk_208 / 1080.0f;
+    }
+    temp_f0 = wk->f48;
+    if (!(temp_f0 < 1.0f)) {
+        wk->f48 = 1.0f;
+    } else if (temp_f0 < 0.0f) {
+        wk->f48 = 0.0f;
+    }
+    wk->f88 = temp_t0;
+    wk->f2C = model_work + 0x40;
+    wk->f30 = -1.1955f;
+    if (wk->f21 != 0) {
+        wk->f30 = -wk->f30;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv03);

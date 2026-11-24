@@ -175,8 +175,6 @@ static void scale_xy_move02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0003);
-
 typedef struct {
     s8 p0[5];
     s8 state;
@@ -188,6 +186,55 @@ typedef struct {
     f32 unk_60;
 } alp_wk;
 static void alp_move03(alp_wk *wk);
+typedef struct { f32 r, g, b; } dm09_rgb_t;
+extern dm09_rgb_t dm09_02_0003_rgb[];
+extern s16 dm09_02_0003_tm[];
+void dm09_02_0003(PLW *wk);
+void dm09_02_0003(PLW *wk) {
+    s8 temp_a1;
+    s8 a;
+    f32 n;
+
+    wk->timer2 += 1;
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->step = 0;
+        wk->unk_006 = 0;
+        wk->unk_005 = 0;
+        wk->unk_022 = 0;
+        /* fallthrough */
+    case 1:
+        alp_move03((void *)wk);
+        if (wk->timer2 >= dm09_02_0003_tm[wk->unk_022]) {
+            wk->unk_022 = wk->unk_022 + 1;
+            a = wk->unk_022;
+            if (a >= 7) {
+                wk->unk_004 += 1;
+                wk->unk_002 = 0;
+                break;
+            }
+            n = dm09_02_0003_rgb[a].r - wk->scale_x;
+            wk->unk_070 = n / (f32)(dm09_02_0003_tm[a] - wk->timer2);
+            a = wk->unk_022;
+            n = dm09_02_0003_rgb[a].g - wk->scale_y;
+            wk->unk_074 = n / (f32)(dm09_02_0003_tm[a] - wk->timer2);
+            a = wk->unk_022;
+            n = dm09_02_0003_rgb[a].b - wk->scale_z;
+            wk->unk_078 = n / (f32)(dm09_02_0003_tm[a] - wk->timer2);
+            break;
+        }
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
+        wk->scale_z = wk->scale_z + wk->unk_078;
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}
+
 static void alp_move03(alp_wk *wk) {
     switch (wk->state) {
     case 0:

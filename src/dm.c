@@ -2068,9 +2068,49 @@ static void calc_die_set(PLW *atk, PLW *def) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", sp_point_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", damage_point_set);
-
 s32 sp_gauge_up_sub(PLW *);
+void damage_point_set(PLW *wk);
+void damage_point_set(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
+    s32 lv;
+    s32 a;
+    s32 b;
+    s32 h;
+    s32 t;
+
+    if ((wk->unk_187 != -1) || (wk->unk_1E9 != 5)) {
+        if ((wk->unk_006 != 0x12) && (wk->unk_006 != 0xD)) {
+            lv = ab->level & 0x7F;
+            if (lv != 0) {
+                if (wk->unk_208 == 0) {
+                    if (wk->unk_1E9 == 5) {
+                        lv = (s16)lv;
+                        if (lv < 0x7E) {
+                            lv = (s16)((lv + 2) & 0x7F);
+                        }
+                        a = wk->unk_148;
+                        b = wk->unk_144;
+                        if (b <= a / 2) {
+                            if (b <= a / 4) {
+                                t = (s16)((s16)lv * 0x7D / 100);
+                            } else {
+                                t = (s16)((s16)lv * 0x6E / 100);
+                            }
+                            lv = (s16)(t & 0x7F);
+                        }
+                        super_calc(wk, lv);
+                    } else {
+                        super_calc(wk, 2);
+                    }
+                } else if ((wk->unk_1E9 == 4) && (wk->unk_208 == 0)) {
+                    super_calc(wk, 1);
+                }
+            }
+            sp_gauge_up_sub(wk);
+        }
+    }
+}
+
 s32 provoke_gauge_up();
 s32 provoke_gauge_up(void *arg0) {
     PLW *temp_s0;
