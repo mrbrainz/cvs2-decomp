@@ -323,7 +323,67 @@ void ef_hit_move02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", ef_hit_move03);
+extern s8 set02_cnt_tbl4[7];
+extern s32 set02_mot_tbl4[7];
+void ef_hit_move03(PLW *wk);
+void ef_hit_move03(PLW *wk) {
+    s8 idx;
+    s32 *m;
+    s8 *c;
+    s8 st;
+
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_0AC = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
+        switch (wk->unk_020) {
+        case 8:
+        case 11:
+        case 14:
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->unk_002 = 1;
+            wk->timer2 = 8;
+            wk->unk_022 = 0;
+            break;
+        case 9:
+        case 12:
+        case 15:
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->unk_002 = 1;
+            wk->timer2 = 0x13;
+            wk->unk_022 = 2;
+            break;
+        case 10:
+        case 13:
+        case 16:
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->unk_002 = 1;
+            wk->timer2 = 0xB;
+            wk->unk_022 = 4;
+            wk->disp_flags |= 0x20;
+            break;
+        }
+    case 1:
+        if (wk->timer >= wk->timer2) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        idx = wk->unk_022;
+        m = &set02_mot_tbl4[idx];
+        c = &set02_cnt_tbl4[idx];
+        wk->unk_048 = motion_float_liner(m[0], wk->timer, c[0]) / 16.0f;
+        wk->unk_04C = motion_float_liner(m[1], wk->timer, c[1]) / 16.0f;
+        if (wk->unk_022 == 4) {
+            wk->alpha = motion_float_liner(m[2], wk->timer, c[2]) / 16.0f;
+        }
+        wk->timer = wk->timer + 1;
+        return;
+    case 2:
+        Push_work(wk);
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", hit_efct_set);
 
