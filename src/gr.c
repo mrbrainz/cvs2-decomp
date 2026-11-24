@@ -389,6 +389,8 @@ static void left_check(void) {
     gr_data_ptr = (s8)(i - gr_data_ix);
 }
 
+static s32 yn_sub(void);
+void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
 INCLUDE_ASM("asm/nonmatchings/gr", gr_data_sel);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_decision_sub);
