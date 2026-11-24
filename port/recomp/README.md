@@ -592,6 +592,39 @@ Live pads with real controllers have not been checked by hand with no modules lo
 input goes through the same scePadRead wrapper.
 
 
+## Frame pacing (P94)
+
+PS2Recomp's EeScheduler holds each VBlank to a host deadline with a fixed 16,667 us period (60.00 Hz) chained
+from boot, so it cannot run at the NTSC field rate and runs missed ticks back to back after a slow stretch.
+`port/recomp/frame_pacing.cpp` (our code; the library is unedited) sleeps in the guest VBlank handler override
+0x1357C0 until `t0 + (tick - k0) / hz`. That period is never shorter than the library's, so only this deadline waits.
+
+- **Rate.** A wrapper on sceGsResetGraph 0x1001A8 records interlace (a1) and omode (a2). flInitialize calls it
+  at 0x135298/0x1352B0 with interlace 1 and omode 2 (NTSC), so the guest rate is 60000/1001 = 59.94 Hz (logged as
+  `[pace] guest display mode NTSC ...`). The PAL and progressive rates in the table are PCSX2's values, UNVERIFIED.
+- **Display lock (user decision 2026-11-24).** With a window, `CVS2_PACE=auto` (default) paces at the display's
+  refresh rate when it is within 0.1 Hz of the guest rate: on a 60.00 Hz display the game runs 0.1% fast and
+  every refresh gets a new frame. Other displays (and headless runs) pace at the guest rate. `CVS2_PACE=guest`
+  forces 59.94, `CVS2_PACE=<hz>` a fixed rate, `CVS2_PACE=0` turns pacing off (library 60.00 Hz pacing only).
+- **No skipped logic.** When a tick is more than two periods late, t0 is rebased, so the game slows down instead
+  of catching up in a burst. Every flip is presented.
+- **Host vsync.** host_render.c turns on SDL renderer vsync (`PORT_VSYNC=0` turns it off).
+- **Logs.** `CVS2_PACE_LOG=1` prints a line every 600 ticks: ticks/s, flips/s, sleeps, late ticks, rebases,
+  mean sleep (headroom) and worst lateness. `PORT_SND_STATS=1` (host_snd.c) prints every 10 s: the device pull
+  rate, the level band against the previous window's rate, the longest callback gap, and late callbacks (gap over
+  twice the device buffer plus 5 ms).
+
+2026-11-24, macOS arm64, O1 probe, P68 pad script:
+
+| Run | result |
+|---|---|
+| headless record, 2,600 flips | P68 state + frame hashes match run_a; paced at 59.94; menus 57.7, fight 60.2 flips/s (1 s samples) |
+| windowed, 60.00 Hz display, 660 s | locked to 60.0000 Hz at tick 60; 10 s windows 60.00 when the host keeps up, 55-59.5 under load (82 rebases) |
+| windowed fight, 240 s, vsync on / off | same pattern both ways; mean sleep 1-3 ms a tick (fight is near the budget); load average 8.5 -> 14.7 from other sessions |
+| audio, all live runs | device 47,988.5 frames/s, level band within about -300..+470 frames (buffer 1,024), max gap 23.9 ms, 0 late callbacks |
+
+In menus, flips run below ticks/s during loads (frames that take two vsyncs), as they did before pacing.
+
 ## Field weave and deinterlace (P58)
 `weave_fields()` in probe.cpp interleaves the latest field of each parity (224 -> 448 lines). In the fight each
 flip is one guest vsync, and the weave parity equals the vsync-tick parity on all 3,953 gated fight flips
