@@ -414,23 +414,6 @@
     "done_when": "A recorded run per mode reaches its exit or ending without Unimplemented or STALL; the network entry fails with the game's own error or is hidden by an override; results listed in port/recomp/README.md."
    },
    {
-    "id": "P90",
-    "order": 58,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Determinism replay (P27)",
-     "port/shims/host_file.c port_save_dir",
-     "port/README.md Platform layer"
-    ],
-    "title": "Memory cards from a blank start, stored in the per-user save dir",
-    "description": "Runs today need copies of port/recomp/mc0 and mc1 in the working directory; blank cards take a different boot path (P44). A player starts with no save: the game must create its system file on a blank virtual card, save options, colour edits, records and unlocks, and load them on the next launch. Card files live under port_save_dir() (SDL pref path, PORT_SAVE_DIR and portable.txt overrides from P30), not the cwd. Work through PS2Recomp's public API or our sceMc* overrides only; if the runtime's card layer must change, stop and ask the user.",
-    "done_when": "From an empty save dir the game creates its save, an options change and an unlock survive quit and relaunch, a deliberately corrupt card shows the game's own error and does not crash, and no file is written to the cwd."
-   },
-   {
     "id": "P91",
     "order": 59,
     "phase": "Q9",
@@ -803,6 +786,7 @@
    "P83",
    "P85",
    "P86",
+   "P90",
    "P96"
   ]
  },

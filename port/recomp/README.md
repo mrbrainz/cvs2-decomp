@@ -105,7 +105,27 @@ are saved for later launches. The disc directory must contain `SLUS_202.46`
 and `PS2/`; the original SLUS-20246 ELF SHA-256 is checked before boot. Missing
 data or a different ELF displays an SDL error dialog and is logged.
 
+## Memory cards (P90)
+
+The player executable configures the runtime's public `IoPaths.mcRoot` as
+`port_save_dir()/mc0` before constructing `PS2Runtime`. The runtime maps the
+second slot to the sibling `mc1` directory. `port_save_dir()` uses the SDL
+preference directory, `PORT_SAVE_DIR`, or portable `save/` as configured by P30.
+The probe keeps its cwd card fixtures unless `PORT_SAVE_DIR` is explicit; that
+override lets save tests run in isolated scratch directories.
+
+From an empty save directory, the game's YES prompt created
+`mc0/BASLUS-20246SYS/BASLUS-20246SYS`; an option difficulty change saved through
+the game's Memory Card menu and appeared after relaunch. A scratch-only probe
+injected the game's `CS_Option_Work[0x4e]` secret flag before the same in-game
+save flow; the flag was `1` again after relaunch. This verifies persistence of
+that unlock field, not the gameplay condition that grants it. A one-byte
+corruption of a scratch copy showed the game's `ERROR: Load failed!` prompt
+and exited cleanly. Fresh player and probe runs created no cwd card files.
+The P68 replay still matched all 2,600 state and frame hashes.
+
 ## Live input (P06)
+
 `CVS2_PROBE_PAD=live make -C port/recomp probe OPT=1` (about 2.5x the frame rate of the default -O0 build, P34) feeds the probe from the host keyboard and SDL game
 controllers (shims/host_pad.c: one SDL game-controller mapping for all OSes; keyboard drives pad 0: arrows,
 Z/X/C = cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start, Right Shift = Select). The 20 s
