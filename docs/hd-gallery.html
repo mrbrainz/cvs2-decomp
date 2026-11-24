@@ -35,7 +35,7 @@ button,select,input{font:inherit}
 <div id="main"><div id="tools">
 <select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
-<button id="refresh">rescan</button><button id="pilots">pilot comparisons</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
+<button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
 <div id="grid"></div><div id="more"></div></div>
 <div id="modal"><div id="panel">
 <div id="mbar"><span id="modes"><button data-m="side">side by side</button> <button data-m="wipe">wipe</button> <button data-m="blend">blend</button> <button data-m="diff">difference</button></span>
@@ -46,26 +46,17 @@ button,select,input{font:inherit}
 <div id="stage"><img id="so" class="px" alt=""><img id="sh" alt=""><div id="grid2"></div><div id="divider"></div><span class="lab" style="left:4px">original</span><span class="lab" style="right:4px">upscaled</span></div></div>
 <div id="mk" class="small"></div><div id="score"></div></div></div>
 <script>
-let group="",offset=0,data=null,gen=0,pilotMode=false;const $=s=>document.querySelector(s);
+let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
 const enc=k=>k.split("/").map(encodeURIComponent).join("/");
-const imageUrls=it=>it.pilot?["/gallery/pilot/"+enc(it.source),"/gallery/pilot/"+enc(it.result)+"?t="+Date.now()]:["/gallery/orig/"+enc(it.key),it.done?"/gallery/hd/"+enc(it.key)+"?t="+Date.now():""];
 async function load(refresh){const my=++gen;$("#info").textContent="scanning...";$("#grid").innerHTML="";$("#more").innerHTML="";const d=await (await fetch("/api/gallery/groups"+(refresh?"?refresh=1":""))).json();if(my!==gen)return;data=d;
  $("#tot").textContent=`${data.done} / ${data.total} upscaled into ${data.hd_dir}, ${data.issues} with issues, ${data.orphans.length} unmatched HD files, expected ${data.scale||"any"}x`;
  const gs=$("#groups");gs.innerHTML="";
  const all={group:"",total:data.total,done:data.done,issues:data.issues};
  for(const g of [all,...data.groups]){const d=document.createElement("div");d.className="g"+(g.group===group?" sel":"");
   d.innerHTML=`<div>${g.group||"everything"}</div><div class="small">${g.done}/${g.total}${g.issues?` · ${g.issues} issues`:""}</div><div class="bar"><i style="width:${100*g.done/Math.max(1,g.total)}%"></i></div>`;
-  d.onclick=()=>{pilotMode=false;group=g.group;load(false)};gs.appendChild(d)}
+  d.onclick=()=>{group=g.group;load(false)};gs.appendChild(d)}
  if(data.orphans.length){const d=document.createElement("div");d.className="g";d.innerHTML=`<div>unmatched HD files</div><div class="small">${data.orphans.length}: wrong name or path</div>`;d.onclick=()=>{$("#more").innerHTML="";$("#info").textContent=`${data.orphans.length} unmatched HD files (no original at that path)`;const pre=document.createElement("pre");pre.textContent=data.orphans.slice(0,2000).join("\n");$("#grid").replaceChildren(pre)};gs.appendChild(d)}
- offset=0;if(pilotMode)showPilots(my);else page(my)}
-async function showPilots(my){my=my||++gen;$("#grid").innerHTML="";$("#more").innerHTML="";
- const r=await (await fetch("/api/gallery/pilots")).json();if(my!==gen)return;
- $("#info").textContent=`${r.count} pilot comparisons · visual drafts, separate from the HD pack`;
- const sz=+$("#size").value;
- for(const it of r.items){const c=document.createElement("div");c.className="c bad";const [o,h]=imageUrls(it);
-  c.innerHTML=`<div class="pair"><div class="box" style="width:${sz}px;height:${sz}px"><img class="px" style="width:100%;height:100%;object-fit:contain" src="${o}"></div><div class="box" style="width:${sz}px;height:${sz}px"><img style="max-width:100%;max-height:100%;object-fit:contain" src="${h}"></div></div><div class="small"></div><div class="iss"></div>`;
-  c.querySelector(".small").textContent=`${it.label} · ${it.orig.join("x")} → ${it.hd.join("x")}`;
-  c.querySelector(".iss").textContent=it.issues.join("; ");c.onclick=()=>openModal(it);c._it=it;$("#grid").appendChild(c)}}
+ offset=0;page(my)}
 async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
  const sz=+$("#size").value;$("#info").textContent=`${r.count} shown`;
  for(const it of r.items){const c=document.createElement("div");c.className="c"+(it.issues.length?" bad":"");
@@ -86,7 +77,7 @@ $("#wipe").oninput=render;$("#zoom").onchange=render;$("#gridon").onchange=rende
 function stagePos(e){const r=$("#stage").getBoundingClientRect();$("#wipe").value=Math.max(0,Math.min(100,100*(e.clientX-r.left)/r.width));render()}
 $("#stage").onpointerdown=e=>{if(mode!=="wipe")return;$("#stage").setPointerCapture(e.pointerId);stagePos(e)};
 $("#stage").onpointermove=e=>{if(e.buttons&&mode==="wipe")stagePos(e)};
-async function openModal(it){cur=it;const [o,h]=imageUrls(it);
+async function openModal(it){cur=it;const o="/gallery/orig/"+enc(it.key),h=it.done?"/gallery/hd/"+enc(it.key)+"?t="+Date.now():"";
  $("#mo").src=o;$("#so").src=o;$("#mh").src=h;$("#sh").src=h;
  $("#mk").textContent=it.key+(it.issues.length?" — "+it.issues.join("; "):"");
  if(!it.done)mode="side";else if(mode==="side")mode="wipe";
@@ -146,11 +137,10 @@ function scoreHtml(r){if(r.err)return`alignment: ${r.err}`;const bad=misaligned(
   `<div class="small">Score 100 = no measurable shift; each original pixel of shift costs 100. Flagged when the shift is 1/4 original pixel or more, or IoU is below 0.9.</div>`}
 $("#scoreall").onclick=async()=>{const cards=[...document.querySelectorAll("#grid .c")].filter(c=>c._it&&c._it.done);let n=0,bad=0;const my=gen;
  for(const c of cards){if(my!==gen)return;const it=c._it;$("#info").textContent=`scoring ${++n}/${cards.length}...`;
-  const [o,h]=imageUrls(it);const r=await alignment(o,h);c.querySelector(".badge")?.remove();
+  const r=await alignment("/gallery/orig/"+enc(it.key),"/gallery/hd/"+enc(it.key));c.querySelector(".badge")?.remove();
   const b=document.createElement("div");const m=misaligned(r);bad+=m;b.className="badge "+(r.err?"":m?"bad":"ok");
   b.textContent=r.err?"align: "+r.err:`align ${r.score}/100`+(r.edge?" (shift 2+ px)":` (${fmt(r.ox)}, ${fmt(r.oy)} px)`)+(r.iou!==null?` IoU ${r.iou.toFixed(2)}`:"");c.appendChild(b)}
  if(my===gen)$("#info").textContent=`${cards.length} scored, ${bad} misaligned`};
-$("#state").onchange=()=>{pilotMode=false;load(false)};$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
-$("#pilots").onclick=()=>{pilotMode=true;load(false)};
+$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
 load(false);
 </script></body></html>

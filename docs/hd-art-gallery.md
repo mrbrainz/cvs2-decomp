@@ -11,7 +11,6 @@ Double-click `Matching Dashboard.command` and click **HD art gallery** in the he
 - **Cards:** original on the left (nearest-neighbour), upscale on the right. Click a card for a large side-by-side view.
 - **Rescan:** press it after adding files. The first open of a session scans the exports (a few seconds for about 178,000 files).
 - **Unmatched HD files:** files under the HD folder whose path matches no original.
-- **Pilot comparisons:** the button opens local source-sheet vs Imagegen-draft pairs listed in `assets/hd/pilots/gallery.json`. They use the same side-by-side, wipe, blend, difference and alignment views. Pilot files stay under `assets/hd/pilots/` and do not count as upscaled pack images.
 
 - **Compare view:** clicking a card opens it large with four modes.
   - *Side by side*: the two images next to each other.
