@@ -255,7 +255,7 @@ static void ef_power_max_move(PLW *wk) {
 }
 
 static void ef_tame_pos_set(void *arg0);
-void ef_tame_move(PLW *wk);
+static void ef_tame_move(PLW *wk);
 void ef_tame_set(PLW *wk);
 void ef_tame_set(PLW *wk) {
     PLW *p;
@@ -299,7 +299,65 @@ void ef_tame_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_move);
+static void ef_tame_move(PLW *wk) {
+    PLW *own;
+    s16 temp_a0;
+    s8 st;
+
+    st = wk->unk_004;
+    own = wk->owner;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        if (own->unk_001 != wk->unk_001) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        if (wk->unk_023 != 0) {
+            wk->unk_024 = own->unk_024;
+            wk->unk_08B = 1;
+        } else {
+            wk->unk_024 = own->unk_024;
+            wk->unk_08B = -1;
+        }
+        wk->timer = wk->timer + 1;
+        if (wk->timer >= wk->timer2) {
+            wk->timer = 0;
+        }
+        ef_tame_pos_set(wk);
+        if ((own->unk_004 == 1) && (own->unk_005 == 0) && (own->unk_006 == 0xB)) {
+            if (wk->unk_023 == 0) {
+                temp_a0 = own->unk_1E2;
+                if (temp_a0 >= 0x50) {
+                    wk->unk_04C = 4.0f;
+                } else if (temp_a0 >= 0x28) {
+                    wk->unk_04C = 2.0f;
+                } else if (temp_a0 >= 0x14) {
+                    wk->unk_04C = 1.0f;
+                } else if (temp_a0 >= 0xA) {
+                    wk->unk_04C = 0.5f;
+                } else {
+                    wk->unk_04C = 0.0f;
+                }
+                wk->unk_04C *= 1.4f;
+            }
+            wk->unk_088 = (u8) wk->unk_021 + wk->timer;
+            M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x20;
+            break;
+        }
+        wk->unk_004 = wk->unk_004 + 1;
+        wk->unk_002 = 0;
+        break;
+    case 2:
+        CpSnd_cm_vo_Req(own, 0x43);
+        Push_work(wk);
+        break;
+    }
+}
 
 extern struct { s16 x; s16 y; } pl_tame_pos_tbl[];
 static void ef_tame_pos_set(void *arg0) {
