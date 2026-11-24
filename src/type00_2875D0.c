@@ -80,4 +80,37 @@ void type01_int_00287730(PLW *arg0) {
     arg0->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/type00_2875D0", type01_mov_00287800);
+void type01_mov_00287800(PLW *arg0);
+void type01_mov_00287800(PLW *arg0) {
+    PLW *owner;
+    s32 cond;
+    u8 *temp_a1;
+    u8 *anim;
+    s32 eff_no;
+
+    owner = arg0->owner;
+    cond = (owner->unk_004 != 1);
+    anim = owner->cd->anim;
+    temp_a1 = anim + M2C_FIELD(anim, s32 *, 0xC);
+    if (cond || owner->unk_005 != 0 || owner->unk_006 != 7) {
+        arg0->unk_004++;
+        arg0->unk_005 = 0;
+        return;
+    }
+    *(V3f *)((u8 *)arg0 + 0x3C) = *(V3f *)((u8 *)owner + 0x3C);
+    if (arg0->unk_005 == 0) {
+        eff_no = owner->frame->eff_no;
+        if (eff_no >= 0x15 && eff_no < 0x1B) {
+            ef_char_move(arg0);
+            return;
+        }
+        arg0->unk_005++;
+        ef_char_set(arg0, temp_a1, 0x1E);
+        return;
+    }
+    ef_char_move(arg0);
+    if ((s8)arg0->frm_flags < 0) {
+        arg0->unk_004++;
+        arg0->unk_005 = 0;
+    }
+}
