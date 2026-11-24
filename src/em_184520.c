@@ -286,7 +286,7 @@ extern void (*em_move1_tbl__1790[])();
 extern void (*em_move3_tbl__1975[])();
 extern void (*em_read_tbl__2169[])();
 extern s32 (*em_sp_ck_jmp[])();
-s32 eye_mekuri_ck(void *);
+static s32 eye_mekuri_ck(void *arg0);
 s32 em_eye_ck(PLW *arg0);
 s32 em_eye_ck(PLW *arg0) {
     s32 temp_a1;
@@ -379,7 +379,23 @@ block_3:
     return !(v == 0x12);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", eye_mekuri_ck);
+static s32 eye_mekuri_ck(void *arg0) {
+    s8 *p;
+    u8 *q;
+
+    p = *(s8 **)((u8 *)arg0 + 0x3B0);
+    if (eye_routine_ck(arg0) == 0) {
+        return 0;
+    }
+    if (p[4] != 1 || p[5] != 1 || p[6] != 1 || p[7] != 1) {
+        return 0;
+    }
+    q = (u8 *)p;
+    if (q[0x186] != 2) {
+        return 0;
+    }
+    return q[0x1D2] != 0;
+}
 
 void em_eye_set(PLW *wk) {
     wk->unk_494 = 3;
