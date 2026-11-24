@@ -157,7 +157,7 @@ static void staff_model_set(void) {
     }
 }
 
-static void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+static void staff_model_sub(s8 arg0, s8 arg1, u8 arg2, s16 arg3);
 static void staff_model_set2(void);
 static void staff_model_set2(void) {
     u32 i;
@@ -177,7 +177,7 @@ INCLUDE_ASM("asm/nonmatchings/staff", thunder_set0);
 
 INCLUDE_ASM("asm/nonmatchings/staff", thunder_set1);
 
-static void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
+static void staff_model_sub(s8 arg0, s8 arg1, u8 arg2, s16 arg3) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 5, 0));
