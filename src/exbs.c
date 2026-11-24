@@ -1967,7 +1967,66 @@ void draw_dm_mes(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_name_set);
+extern s32 no2code2(void *, char *);
+extern void nfDisp(char *, f32, f32, f32);
+extern u8 PlayerName[];
+extern char anon_1088[];
+extern char anon_1089[];
+extern char anon_1090[];
+extern char anon_1091[];
+extern u8 pl_sex_tbl[];
+extern u8 player_name_init_tbl[];
+
+void dm_mes_name_set(char *str, s32 x, s32 y) {
+    char buf[28];
+    s8 col[2] = {6, 8};
+    s32 len;
+    s8 i;
+    s8 kind;
+    s16 k;
+    char *b;
+
+    s8 pl;
+    s32 n;
+
+
+    len = strlen(str);
+    kind = -1;
+    for (i = 0; i < len; i++) {
+        if (strncmp(str + i, anon_1088, 2) == 0) {
+            kind = 0;
+            break;
+        }
+        if (strncmp(str + i, anon_1089, 2) == 0) {
+            kind = 1;
+            break;
+        }
+        if (strncmp(str + i, anon_1090, 2) == 0) {
+            kind = 2;
+            break;
+        }
+    }
+    if (kind >= 0) {
+        k = i;
+        b = buf;
+        n = Sys->unk_03B[0xD6] * 0x5D0;
+        pl = *(kind + (&player_work->unk_518[4] + n));
+        if (*(kind + (&player_work->unk_518[8] + n)) > 7) {
+            n = no2code2(PlayerName + pl * 8, b);
+            b[n] = 0;
+        } else {
+            n = no2code2(player_name_init_tbl + pl * 8, b);
+            b[n] = 0;
+        }
+        str[k] = 0;
+        strcat(str, b);
+        strcat(str, anon_1091);
+        strlen(str);
+        nfSetColor(col[pl_sex_tbl[pl]]);
+        nfDisp(b, (f32)(x + k * 10), (f32)y, 1.0f);
+        nfSetColor(0);
+    }
+}
 
 static void dm_mes_choi_ck(s16 arg0, s16 arg1);
 static void dm_mes_choi_ck(s16 arg0, s16 arg1) {
