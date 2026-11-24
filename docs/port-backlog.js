@@ -705,37 +705,18 @@
     "id": "P108",
     "order": 61.5,
     "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
+    "size": "XS",
+    "status": "Ready",
     "depends": [
      "P93"
     ],
     "row": "Port / Static recomp",
     "read": [
-     "port/recomp/README.md Idle vsync wait and idle IOP modules (P93)",
-     "port/recomp/README.md Memory cards (P90)"
+     "port/recomp/README.md Idle vsync wait (P93) and no IOP modules (P109)"
     ],
-    "title": "Stop the idle pad and memory-card IOP modules too",
-    "description": "P93 measured fight 38.0 -> 41.4 flips/s and the IOP share 23% -> 16% when PADMAN, SIO2MAN, MCMAN and MCSERV are also stopped (CVS2_IOP_STOP_MODULES), with P68 hashes unchanged including the boot card autoload. Pads and cards appear to go through PS2Recomp host code (the scePadRead wrapper, IoPaths.mcRoot), but live pad input and card saving were not checked with those modules stopped. Verify and, if clean, add them to the default list.",
-    "done_when": "With the four modules stopped: two live pads drive P1/P2 in menus and a fight, the P90 blank-card create, option save and relaunch checks pass, and P68 hashes match; the default list is extended or the failure is recorded."
-   },
-   {
-    "id": "P109",
-    "order": 61.7,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Blocked",
-    "depends": [
-     "P93"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Idle vsync wait and idle IOP modules (P93)",
-     "docs/archive/port-backlog-done.js P50 note"
-    ],
-    "title": "IOP stepped at every EE checkpoint: decide the library route",
-    "description": "After P93 the fight is EE-bound and PS2Recomp still calls IopEmulator::runCycles from EeScheduler::accountCycles at every EE checkpoint (8-32 EE cycles), scanning the IOP threads each time: 16-23% of the main thread even with every module stopped. Our code cannot change that call rate. Options for the user: (a) accept it and rely on P92 for the larger VU1 share; (b) allow a local PS2Recomp patch that batches IOP advancement (for example only once the accumulated cycles reach the next IOP event) or skips idle scans; (c) propose the same change upstream to ran-j/PS2Recomp; (d) replace the IOP with host HLE entirely. Blocked on the user: PS2Recomp is never edited without asking (hard rule).",
-    "done_when": "The user picks an option; the chosen route has its own ticket, or this one is closed Won't fix with the reason."
+    "title": "Live pad check with no IOP modules loaded",
+    "description": "P109 made the default run load no pad or memory-card IRX modules (PADMAN, SIO2MAN, MCMAN, MCSERV skipped). Scripted input and the card create/load path were verified (port/recomp/README.md), but nobody has played with real controllers on this build. Run the cvs2 player with two controllers and the keyboard.",
+    "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison."
    }
   ],
   "completed_ids": [
@@ -748,6 +729,7 @@
    "P08",
    "P09",
    "P10",
+   "P109",
    "P11",
    "P12",
    "P23",
