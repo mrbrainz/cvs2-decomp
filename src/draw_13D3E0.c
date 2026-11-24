@@ -283,7 +283,7 @@ typedef struct { f32 x, y, z, w; } V4;
 s32 fptosi(f32);
 extern f32 sys_obj_prio[];
 static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3);
-void cptrans_sub(void *, s32, void *, void *);
+static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3);
 void cptrans_shd(void *, s32, void *, void *, s32);
 void cptrans_player(PLW *wk);
 void cptrans_player(PLW *wk) {
@@ -336,7 +336,63 @@ void cptrans_bdogef(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_sub);
+void flmatRotZ33(M16 *, f32);
+extern s32 pl_mt[];
+void flMeltTrans(void *, s32, s32, u32);
+void flmatScaleFactor33(M16 *, f32, f32, f32);
+static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
+    M16 m;
+    s32 fl;
+    u32 a;
+    u32 r;
+    u32 g;
+    u32 b;
+    s16 k;
+    u16 ang;
+
+    flmatMakeTrans(&m, ((V4 *)arg2)->x, ((V4 *)arg2)->y, ((V4 *)arg2)->z);
+    if (((PLW *)arg0)->dir != 0) {
+        flmatRotY33(&m, 3.1415927f);
+    }
+    ang = ((PLW *)arg0)->unk_0AC;
+    if (ang != 0) {
+        flmatRotZ33(&m, 6.2831855f * (f32)(s32)(u16)(-(s32)(u16)ang) / 65536.0f);
+    }
+    flmatScaleFactor33(&m, ((V4 *)arg3)->x, ((V4 *)arg3)->y, ((V4 *)arg3)->z);
+    flSetRenderState(0x19, (s32)&m);
+    fl = ((PLW *)arg0)->disp_flags;
+    if (fl & 0x20) {
+        a = fptoui(255.0f * ((PLW *)arg0)->alpha);
+        if (a > 0xFF) {
+            a = 0xFF;
+        }
+    } else {
+        a = 0xFF;
+    }
+    if (fl & 0x400) {
+        r = fptoui(255.0f * ((PLW *)arg0)->scale_x);
+        g = fptoui(255.0f * ((PLW *)arg0)->scale_y);
+        b = fptoui(255.0f * ((PLW *)arg0)->scale_z);
+        if (r > 0xFF) {
+            r = 0xFF;
+        }
+        if (g > 0xFF) {
+            g = 0xFF;
+        }
+        if (b > 0xFF) {
+            b = 0xFF;
+        }
+    } else {
+        r = 0xFF;
+        g = r;
+        b = r;
+    }
+    k = ((PLW *)arg0)->disp_prio;
+    if (k >= 8) {
+        k -= 8;
+    }
+    flMeltTrans(pl_mt + (s8)arg1 * 5, ((PLW *)arg0)->frm_sprite, k, (b & 0xFF) | (((g & 0xFF) << 8) | (((a & 0xFF) << 0x18) | ((r & 0xFF) << 0x10))));
+}
 
 static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
     M16 m;
@@ -356,7 +412,6 @@ static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
     arg3->y = (f32)fptosi(arg3->y);
 }
 
-void flmatRotZ33(M16 *, f32);
 static void draw_work_efct_model_exec(void *arg0, void *arg1, M16 *arg2);
 void cptrans_effect(PLW *wk);
 void cptrans_effect(PLW *wk) {

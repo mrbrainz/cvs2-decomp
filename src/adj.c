@@ -105,7 +105,33 @@ INCLUDE_ASM("asm/nonmatchings/adj", adj_model_004);
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_005);
 
-INCLUDE_ASM("asm/nonmatchings/adj", adj_model_006);
+struct adj_v3 { f32 x, y, z; };
+extern s8 display_adjust_buff2[8];
+void adj_model_006(void *arg0);
+void adj_model_006(void *arg0) {
+    u8 *w = (u8 *)arg0;
+    s8 st = *(s8 *)(w + 4);
+    switch (st) {
+    case 0:
+        *(s8 *)(w + 4) = st + 1;
+        *(s8 *)(w + 2) = 1;
+        *(s32 *)(w + 0x28) |= 0x400;
+        *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
+        *(s32 *)(w + 0x38) = 0xC469C000;
+        *(struct adj_v3 *)(w + 0x54) = *(struct adj_v3 *)(w + 0x30);
+    case 1:
+        if (op_dead_check(w) == 0) {
+            f32 d;
+            *(f32 *)(w + 0x30) = *(f32 *)(w + 0x54) + 2.0f * (f32)(display_adjust_buff[0] - display_adjust_buff2[0]);
+            d = 2.0f * (f32)(display_adjust_buff[1] - display_adjust_buff2[1]);
+            *(f32 *)(w + 0x34) = *(f32 *)(w + 0x58) - d;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 void adj_model_007(void *arg0);
 void adj_model_007(void *arg0) {

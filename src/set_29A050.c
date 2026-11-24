@@ -299,9 +299,52 @@ INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_01);
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_02);
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_03);
+extern f32 anon_343_003F118C;
+u16 set_col_03(u16 arg0, u16 arg1);
+u16 set_col_03(u16 arg0, u16 arg1) {
+    u8 a[3];
+    u8 b[3];
+    u8 c[3];
+    u8 sh[4];
+    s32 i;
+    u16 v0;
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_04);
+    *(f32 *)sh = anon_343_003F118C;
+    for (i = 0; i < 3; i++) {
+        a[i] = (arg0 >> sh[i]) & 0x1F;
+        b[i] = (arg1 >> sh[i]) & 0x1F;
+    }
+    v0 = 0x8000;
+    for (i = 0; i < 3; i++) {
+        c[i] = (s32)(b[i] * (a[i] / 31.0f)) & 0x1F;
+        v0 |= (u16)(c[i] << sh[i]);
+    }
+    return v0;
+}
+
+extern f32 anon_382_003F1190;
+u16 set_col_04(u16 arg0, u16 arg1);
+u16 set_col_04(u16 arg0, u16 arg1) {
+    u8 a[3];
+    u8 b[3];
+    u8 c[3];
+    u8 sh[4];
+    s32 i;
+    u16 v0;
+
+    *(f32 *)sh = anon_382_003F1190;
+    for (i = 0; i < 3; i++) {
+        a[i] = (arg0 >> sh[i]) & 0x1F;
+        b[i] = (arg1 >> sh[i]) & 0x1F;
+    }
+    v0 = 0x8000;
+    for (i = 0; i < 3; i++) {
+        c[i] = (u32)(a[i] * ((f32)(0x1F - b[i]) / 31.0f));
+        c[i] += b[i];
+        v0 |= (u16)(c[i] << sh[i]);
+    }
+    return v0;
+}
 
 extern f32 anon_419_003F1194;
 u16 set_col_05(s32 arg0);

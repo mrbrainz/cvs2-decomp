@@ -53,8 +53,8 @@ void pls10_set(void *arg0, s32 arg1) {
     }
 }
 
-void exp_fr_set(s32, s32, s32);
-void exp_bk_set(s32, s32, s32);
+static void exp_fr_set(s32 arg0, s32 arg1, s32 arg2);
+static void exp_bk_set(s32 arg0, s32 arg1, s32 arg2);
 void exp10_set();
 void exp10_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 temp_a1;
@@ -136,9 +136,54 @@ static void efct_set_00279880(void *arg0, s8 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", exp_fr_set);
+static void exp10_move(PLW *wk);
+static void exp_fr_set(s32 arg0, s32 arg1, s32 arg2) {
+    PLW *wk;
 
-INCLUDE_ASM("asm/nonmatchings/pls10", exp_bk_set);
+    if ((wk = (PLW *)Pull_work(0, 0, 0)) != 0) {
+        wk->move = exp10_move;
+        wk->owner = (PLW *)arg0;
+        wk->unk_001 = ((PLW *)arg0)->unk_001;
+        wk->unk_08C = ((PLW *)arg0)->unk_548;
+        wk->unk_08E = 0;
+        wk->unk_020 = 0;
+        wk->unk_000 = 1;
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
+        arg1 = (s16)((f32)arg1 * ((PLW *)arg0)->unk_048);
+        arg2 = (s16)((f32)arg2 * ((PLW *)arg0)->unk_04C);
+        if (((PLW *)arg0)->dir == 0) {
+            wk->pos_x += arg1;
+        } else {
+            wk->pos_x -= arg1;
+        }
+        wk->pos_y += arg2;
+        wk->unk_08F = 0;
+    }
+}
+
+static void exp_bk_set(s32 arg0, s32 arg1, s32 arg2) {
+    PLW *wk;
+
+    if ((wk = (PLW *)Pull_work(0, 0, 0)) != 0) {
+        wk->move = exp10_move;
+        wk->owner = (PLW *)arg0;
+        wk->unk_001 = ((PLW *)arg0)->unk_001;
+        wk->unk_08C = ((PLW *)arg0)->unk_548;
+        wk->unk_08E = 0;
+        wk->unk_020 = 0;
+        wk->unk_000 = 1;
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
+        arg1 = (s16)((f32)arg1 * ((PLW *)arg0)->unk_048);
+        arg2 = (s16)((f32)arg2 * ((PLW *)arg0)->unk_04C);
+        if (((PLW *)arg0)->dir == 0) {
+            wk->pos_x += arg1;
+        } else {
+            wk->pos_x -= arg1;
+        }
+        wk->pos_y += arg2;
+        wk->unk_08F = 1;
+    }
+}
 
 extern void (*pls10_jmp_tbl__95[])();
 void pls10_move(PLW *wk);
@@ -352,7 +397,6 @@ void pls10_bk_1_move(PLW *wk) {
 }
 
 extern void (*pls10_jmp_tbl__204[])();
-static void exp10_move(PLW *wk);
 static void exp10_move(PLW *wk) {
     PLW *temp_s0;
     PLW *temp_s1;

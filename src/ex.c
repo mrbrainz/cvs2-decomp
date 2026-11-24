@@ -360,7 +360,47 @@ static void ex_model_004_sub(PLW *arg0) {
     arg0->unk_02C = model_work + 0x40;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ex", ex_model_004);
+void ex_model_004(PLW *arg0);
+void ex_model_004(PLW *arg0) {
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_021 = (s8) M2C_FIELD(Sys, s8 *, 0xC);
+        arg0->unk_005 = 0;
+        arg0->unk_034 = (f32) (arg0->unk_020 * -0x50);
+        /* fallthrough */
+    case 0x1:
+        if (op_dead_check((s32) arg0) == 0) {
+            if ((u8) arg0->unk_021 != (u8) M2C_FIELD(Sys, s8 *, 0xC)) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->timer = 6;
+                arg0->unk_021 = (s8) M2C_FIELD(Sys, s8 *, 0xC);
+                break;
+            }
+            ex_model_004_sub(arg0);
+            break;
+        }
+        break;
+    case 0x2:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_005 = 0;
+                ex_model_004_sub(arg0);
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 s64 fptodp(f32);
 s32 _dpfle(s64, s64);

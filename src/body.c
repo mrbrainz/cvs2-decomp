@@ -315,7 +315,105 @@ block_37:
     GameTransSet((s32 *) draw_game);
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", body_main);
+static void suv_disp_timer(void);
+static void game_round_end_ck();
+static void turbo_check();
+M2C_UNK nando_move();
+extern s8 CS_Pause_Work[];
+extern s32 SystemSleep;
+M2C_UNK CS_PauseCheck();
+M2C_UNK CS_PauseMove();
+M2C_UNK akebono_pull();
+M2C_UNK game_round_next();
+void body_main(void);
+void body_main(void) {
+    PLW *temp_v1_3;
+    s32 temp_v0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+    u32 temp_v0_2;
+
+    if (Sys->unk_032 == 0) {
+        if (Sys->unk_03B[0xCC] == 0) {
+            CS_PauseCheck();
+        }
+        if (*CS_Pause_Work != 0) {
+            CS_PauseMove();
+            if (*CS_Pause_Work == 0) {
+                return;
+            }
+            if (SystemSleep != 0) {
+                return;
+            }
+            if (Sys->unk_03B[0xB] == 1) {
+                suv_disp_timer();
+            }
+            if ((*CS_Pause_Work != 0) || (Sys->unk_000[4] == 0)) {
+                GameTransSet((s32 *) draw_game);
+                return;
+            }
+        }
+        temp_v1 = Sys->unk_03B[0xB];
+        if (temp_v1 == 5) {
+            temp_v0 = match_IO_read();
+            switch (temp_v0) {
+            case 1:
+                match_IO_get();
+                Replay_record_net();
+                break;
+            case 0:
+                GameTransSet((s32 *) draw_game);
+                return;
+            case -1:
+                ret_lobby_init(0);
+                return;
+            }
+        } else if ((temp_v1 == 7) && (ReplayWork.v_u8[0x8] & 0x10)) {
+            Replay_play_main();
+        }
+        M2C_FIELD(Sys, s32 *, 0x1C) = (s32) (M2C_FIELD(Sys, s32 *, 0x1C) + 1);
+        temp_v0_2 = M2C_FIELD(Sys, u32 *, 0x120) + 1;
+        M2C_FIELD(Sys, u32 *, 0x120) = temp_v0_2;
+        if (temp_v0_2 > -0x10U) {
+            M2C_FIELD(Sys, u32 *, 0x120) = -0x10U;
+        }
+        turbo_check();
+        while (1) {
+            training_check();
+            game_round_end_ck();
+            if (Sys->unk_03B[0xCC] != 0) {
+                Sys->unk_000[4] += 1;
+                Sys->unk_000[5] = 0;
+                Sys->unk_000[6] = 0;
+                Sys->unk_000[7] = 0;
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x12C;
+                M2C_FIELD(Sys, s16 *, 0x12) = 0x708;
+                Sys->unk_000[0x2E] = 1;
+                Sys->unk_13E = 1;
+                Sys->unk_13F[5] = 0;
+                game_round_next();
+                dm09_result_set(Sys->unk_13F[4]);
+                temp_v1_2 = Sys->unk_03B[0xCB];
+                if (temp_v1_2 != 3) {
+                    s8 idx = (temp_v1_2 & 1) ? 0 : 1;
+                    temp_v1_3 = player_work[idx].opp;
+                    Sys->unk_13F[8] = temp_v1_3->unk_518[4 + temp_v1_3->unk_518[0xC + temp_v1_3->unk_518[0x16]]];
+                }
+            }
+            nando_move();
+            game_move_sub();
+            if ((Sys->unk_03B[0xDD] != 0) && (Sys->unk_03B[0xCC] == 0)) {
+                Sys->unk_03B[0xDD] = 0;
+                Sys->unk_03B[0xDB] = 1;
+                continue;
+            }
+            break;
+        }
+        game_sort_sub();
+        akebono_pull();
+    }
+    GameTransSet((s32 *) draw_game);
+}
 
 M2C_UNK ClearBonusCalc(s8);
 static void next_demo_ck(void);
@@ -590,7 +688,6 @@ M2C_UNK oshi_move();
 M2C_UNK player_move();
 M2C_UNK plt_move();
 M2C_UNK stage_set_move();
-static void suv_disp_timer(void);
 static void game_move_sub(void) {
     s8 temp_v0;
 
@@ -646,7 +743,6 @@ static s32 game_sort_sub(void) {
     return WorkStackSort();
 }
 
-static void game_round_end_ck();
 static void game_round_end_ck(void) {
     s16 temp_v1;
     s16 temp_v1_2;
@@ -888,7 +984,6 @@ void turbo_init(void) {
     Sys->unk_03B[0xDE] = Sys->unk_03B[0xDF];
 }
 
-static void turbo_check();
 static void turbo_check(void) {
     s8 temp_v1;
 
@@ -1046,7 +1141,6 @@ static s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0;
 }
 
-M2C_UNK nando_move();
 extern u8 draw_game[];
 void PlDemoMove();
 void PlDemoMove(void) {

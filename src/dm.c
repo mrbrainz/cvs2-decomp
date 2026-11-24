@@ -292,7 +292,7 @@ void hit_checker(PLW *p1, PLW *p2) {
 }
 
 static void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2);
-s32 gp_at_sub(PLW *, ATKBOX *, s8 *);
+static s32 gp_at_sub(PLW *wk, ATKBOX *ab, s8 *keep);
 s32 gp_dm_sub(PLW *, ATKBOX *, PLW *);
 s32 gp_fko_sub(PLW *, ATKBOX *);
 void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
@@ -318,7 +318,35 @@ void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", gp_at_sub);
+static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2);
+static s32 gp_at_sub(PLW *wk, ATKBOX *ab, s8 *keep) {
+    if (wk->unk_15A != 0) {
+        return gp_at_calc(wk, keep, 6);
+    }
+    if (ab->kind == 2) {
+        switch (wk->unk_142) {
+        default:
+            return gp_at_calc(wk, keep, 4);
+        case 1:
+            return gp_at_calc(wk, keep, 5);
+        case 2:
+            return gp_at_calc(wk, keep, 7);
+        }
+    } else if (ab->kind == 1) {
+        return gp_at_calc(wk, keep, 3);
+    } else if (ab->kind == 3) {
+        return gp_at_calc(wk, keep, 3);
+    } else {
+        switch (wk->unk_142) {
+        default:
+            return gp_at_calc(wk, keep, 0);
+        case 1:
+            return gp_at_calc(wk, keep, 1);
+        case 2:
+            return gp_at_calc(wk, keep, 2);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_sub);
 
@@ -326,7 +354,6 @@ INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_sub);
 
 M2C_UNK gp_judge(void *, s32);
 extern s32 gp_at_tbl[][3];
-static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2);
 static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
     s32 var_s1;
     u8 temp_v1;
