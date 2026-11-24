@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl_vs_sub(PLW *wk, PLW *sh);
 s32 hit_range_ck2(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2);
 static void judge_mark_add();
 
@@ -2268,9 +2269,98 @@ void pshl_pshl_check(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", pshl_vs_sub);
-
 static void pshl_damage();
+void pshl_vs_sub(PLW *wk, PLW *sh) {
+    PLW *own;
+    PLW *opp;
+    s8 a;
+
+    a = wk->unk_154[0];
+    if (a >= 0 && sh->unk_154[0] >= 0) {
+        pshl_damage(wk);
+        pshl_damage(sh);
+        pl_setoff_sd(wk);
+        return;
+    }
+    if (a < 0 && sh->unk_154[0] < 0) {
+        pshl_damage(wk);
+        pshl_damage(sh);
+        pl_setoff_sd(wk);
+        return;
+    }
+    if (a < 0) {
+        if (sh->unk_154[0] == 1) {
+            own = wk->owner;
+            opp = own->opp;
+            own->unk_1D6 += 1;
+            own->unk_251 = -1;
+            opp->unk_1D6 -= 1;
+            own->shell = sh;
+            if (opp->shell == sh) {
+                opp->shell = 0;
+            }
+            sh->unk_000 = 1;
+            sh->unk_154[0] = 0;
+            sh->unk_004 = 1;
+            sh->unk_005 = 0;
+            sh->unk_006 = 0;
+            sh->step = 0;
+            sh->vel_x = -(sh->vel_x * 15 / 10);
+            sh->acc_x = -sh->acc_x;
+            sh->unk_0AF = wk->unk_0AF;
+            sh->dir = wk->dir;
+            sh->unk_14F[2] = 1;
+            sh->unk_15A = wk->unk_15A;
+            if (own->unk_001 == 0x19) {
+                CpSnd_pl_vo_Req(own, 0x2B);
+            } else {
+                pl_setoff_sd(wk);
+            }
+            pshl_damage(wk);
+            return;
+        }
+        pshl_damage(wk);
+        pshl_damage(sh);
+        pl_setoff_sd(wk);
+        return;
+    }
+    if (sh->unk_154[0] < 0) {
+        if (a == 1) {
+            own = sh->owner;
+            opp = own->opp;
+            opp->unk_1D6 -= 1;
+            own->unk_251 = -1;
+            own->unk_1D6 += 1;
+            own->shell = wk;
+            if (opp->shell == wk) {
+                opp->shell = 0;
+            }
+            wk->unk_000 = 1;
+            wk->unk_154[0] = 0;
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->vel_x = -(wk->vel_x * 15 / 10);
+            wk->acc_x = -wk->acc_x;
+            wk->unk_0AF = sh->unk_0AF;
+            wk->dir = sh->dir;
+            wk->unk_14F[2] = 1;
+            wk->unk_15A = sh->unk_15A;
+            if (own->unk_001 == 0x19) {
+                CpSnd_pl_vo_Req(own, 0x2B);
+            } else {
+                pl_setoff_sd(sh);
+            }
+            pshl_damage(sh);
+            return;
+        }
+        pshl_damage(wk);
+        pshl_damage(sh);
+        pl_setoff_sd(wk);
+    }
+}
+
 static void pshl_damage(PLW *wk) {
     s16 temp_v1;
 
