@@ -460,7 +460,7 @@ static void yn_disp(void) {
 }
 
 s32 Vms_drive_check_unit2(s8);
-s32 gr_save_func(s8 *, SYS *);
+s32 gr_save_func(s8 *arg0, SYS *arg1);
 extern s8 gr_not_found;
 extern s8 read_rno;
 s32 replay_save_move(s32 arg0);
@@ -708,7 +708,74 @@ s64 replay_copy_move(void) {
     return var_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_save_func);
+typedef struct { s16 d[10]; } R20;
+extern R20 ReplayWork;
+s32 gr_save_func(s8 *arg0, SYS *arg1) {
+    s32 var_s0;
+    s8 slot;
+
+    var_s0 = 0;
+    slot = mc_w[1];
+    if (slot < 2) {
+        gr_mes_no = 8;
+    } else {
+        gr_mes_no = 0x14;
+    }
+    switch (Sys->unk_000[6]) {
+    default:
+        Sys->unk_000[6] += 1;
+        vms_routine = 0;
+    case 1:
+        switch (Vms_drive_check_unit2(slot)) {
+        case 0:
+            Sys->unk_000[5] = 0xC;
+            break;
+        case 1:
+            Sys->unk_000[6] += 1;
+            Sys->unk_03B[7] = 1;
+            vms_routine = 0;
+            break;
+        }
+        break;
+    case 2:
+        switch (bupSaveReplay(slot, gr_data_cnt)) {
+        case -1:
+            break;
+        case 0:
+            var_s0 = 1;
+            *(R20 *)(ReplayInfo + gr_data_cnt * 0x14) = ReplayWork;
+            Sys->unk_03B[7] = 0;
+            break;
+        case -0xFF:
+            var_s0 = -1;
+            Sys->unk_000[5] = 0;
+            Sys->unk_03B[7] = 0;
+            break;
+        case -0xBF:
+            gr_mes_no = 0x15;
+            var_s0 = -1;
+            Sys->unk_03B[7] = 0;
+            break;
+        case 1:
+            gr_mes_no = 0x17;
+            var_s0 = -1;
+            Sys->unk_03B[7] = 0;
+            break;
+        case 2:
+            gr_mes_no = 0x18;
+            var_s0 = -1;
+            Sys->unk_03B[7] = 0;
+            break;
+        default:
+            var_s0 = -1;
+            gr_mes_no = 0xC;
+            Sys->unk_03B[7] = 0;
+            break;
+        }
+        break;
+    }
+    return var_s0;
+}
 
 static void replay_work_move(void *arg0) {
     replay_work_move_jp__501[M2C_FIELD(arg0, s8 *, 0x20)]();
