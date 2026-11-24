@@ -23,7 +23,19 @@ static void ratio_sel_sub(void *arg0) {
     ratio_sel_sub_jp__69[SelectWork.state[temp_a1]](arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_init);
+void dm02_00_set4();
+s32 ratio_sel_team_check(void *arg0);
+s32 ratio_sel_pl_check(void *arg0);
+void ratio_sub_init(PLW *arg0);
+void ratio_sub_init(PLW *arg0) {
+    SelectWork.state[arg0->unk_548] += 1;
+    if (ratio_sel_pl_check(arg0) == 0 || ratio_sel_team_check(arg0) == 0) {
+        SelectWork.state[arg0->unk_548] = 3;
+        dm02_00_set4(arg0);
+        return;
+    }
+    SelectWork.sel[arg0->unk_548] = 0;
+}
 
 void ratio_sub_wait(void *arg0);
 void ratio_sub_wait(void *arg0) {
@@ -32,7 +44,6 @@ void ratio_sub_wait(void *arg0) {
     }
 }
 
-void dm02_00_set4();
 void ratio_sub_sel(PLW *arg0);
 void ratio_sub_sel(PLW *arg0) {
     s32 temp_a0;
@@ -81,7 +92,6 @@ void ratio_sub_end(void) {
 
 }
 
-s32 ratio_sel_team_check(void *arg0);
 static void ratio_ratio_adjust(PLW *arg0);
 static void ratio_ratio_adjust(PLW *arg0) {
     s8 temp_v1;
@@ -132,7 +142,6 @@ static void ratio_ratio_adjust(PLW *arg0) {
     }
 }
 
-s32 ratio_sel_pl_check(void *arg0);
 s32 ratio_sel_pl_check(void *arg0) {
     s32 player_bit = 1 << M2C_FIELD(arg0, s8 *, 0x548);
     return (M2C_FIELD(Sys, s8 *, 0x104) & player_bit) != 0;
