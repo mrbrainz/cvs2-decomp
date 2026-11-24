@@ -7,7 +7,25 @@ void nwErase_ProgressBar();
 
 static void tk_bar_mv(PLW *wk);
 extern f32 progress_rate;
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwInit_ProgressBar);
+static void tk_bar_mv(PLW *wk);
+void nwInit_ProgressBar(u32 max);
+void nwInit_ProgressBar(u32 max) {
+    u8 *p;
+
+    p = (u8 *)tk_eff_set(1, 0x29, (s32 *)tk_bar_mv);
+    *(f32 **)(p + 0x14) = &progress_bar_ptr;
+    p[0x20] = 0;
+    p = (u8 *)tk_eff_set(1, 0x28, (s32 *)tk_bar_mv);
+    *(f32 **)(p + 0x14) = &progress_bar_ptr;
+    p[0x20] = 1;
+    *(s32 *)(p + 0x28) |= 0x10;
+    *(f32 *)(p + 0x48) = 0.0f;
+    *(f32 *)(p + 0x50) = 1.0f;
+    *(f32 *)(p + 0x4C) = 1.0f;
+    *(f32 *)(p + 0x30) = -120.0f;
+    progress_rate = 100.0f / max;
+    progress_bar_ptr = 0.0f;
+}
 
 extern f32 progress_rate;
 void nwAdd_ProgressBar(void);
@@ -35,7 +53,6 @@ void nfDisp(f32, f32, f32, void *);
 extern u8 anon_89_003DFCF8[];
 extern u8 anon_90_003DFD00[];
 extern f32 bar_str_pos[];
-static void tk_bar_mv(PLW *wk);
 static void tk_bar_mv(PLW *wk) {
     char sp20[32];
     char sp40[32];
@@ -429,4 +446,71 @@ INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rankup_eff);
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", dm09_00_move);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwSetEff_RankUpDown);
+extern u8 USER_RANK;
+extern u8 Rank_Old;
+void dm09_00_move(PLW *wk);
+void tk_rankup_eff(PLW *wk);
+extern s16 rank_set_tbl[20];
+extern s16 rank_start_tbl[5];
+void nwSetEff_RankUpDown(s32 arg0);
+void nwSetEff_RankUpDown(s32 arg0) {
+    typedef struct {
+        f32 v[3];
+    } F3;
+    typedef struct {
+        s16 x;
+        s16 y;
+        F3 a;
+        F3 b;
+    } RankCube;
+    extern RankCube rank_cube_tbl[8];
+    PLW *wk;
+    PLW *up;
+    s32 i;
+    RankCube *c;
+
+    wk = (PLW *)tk_eff_set(1, rank_set_tbl[Rank_Old], (s32 *)tk_rank_mark);
+    wk->disp_prio = rank_start_tbl[0];
+    wk->unk_002 = 0;
+    wk->unk_021 = 0;
+    wk = (PLW *)tk_eff_set(1, rank_set_tbl[USER_RANK], (s32 *)tk_rank_mark2);
+    wk->disp_prio = rank_start_tbl[1];
+    wk->unk_002 = 0;
+    wk->unk_021 = 0;
+    up = (PLW *)tk_eff_set(1, (s16)((u8)arg0 + 0x6A), (s32 *)tk_rankup_eff);
+    up->disp_prio = rank_start_tbl[2];
+    up->unk_002 = 0;
+    c = rank_cube_tbl;
+    for (i = 0; i < 7; i++) {
+        wk = (PLW *)tk_eff_set(1, 9, (s32 *)dm09_00_move);
+        wk->unk_002 = 0;
+        wk->unk_023 = 0;
+        wk->unk_022 = 0;
+        wk->unk_020 = i;
+        wk->disp_flags = 0x31;
+        wk->owner = up;
+        wk->timer = c->x;
+        wk->timer2 = c->y;
+        wk->disp_prio = rank_start_tbl[3];
+        *(F3 *)&wk->unk_030 = c->a;
+        *(F3 *)&wk->unk_048 = c->b;
+        c++;
+    }
+    if (arg0 == 0) {
+        wk = (PLW *)tk_eff_set(1, 0xBA, (s32 *)dm09_00_move);
+    } else {
+        wk = (PLW *)tk_eff_set(1, 0x2A, (s32 *)dm09_00_move);
+    }
+    wk->unk_002 = 0;
+    wk->unk_023 = 0;
+    wk->unk_022 = 0;
+    wk->unk_020 = i;
+    wk->disp_flags = 0x31;
+    wk->owner = up;
+    wk->timer = rank_cube_tbl[7].x;
+    wk->timer2 = rank_cube_tbl[7].y;
+    wk->disp_prio = rank_start_tbl[3];
+    *(F3 *)&wk->unk_030 = rank_cube_tbl[7].a;
+    *(F3 *)&wk->unk_048 = rank_cube_tbl[7].b;
+    net_time_disp();
+}

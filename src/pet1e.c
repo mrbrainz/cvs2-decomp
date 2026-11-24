@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+void mv04_01(PLW *wk, PLW *other);
 void mv02_01(PLW *arg0, PLW *arg1);
 void mv0c_01();
 extern union { u8 v_u8[0xE / 1]; s8 v_s8[0xE / 1]; } foot_yure_t;
@@ -347,7 +348,30 @@ void mv04_00(PLW *wk, PLW *other) {
 }
 
 extern s16 tomari_pos_t[];
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_01);
+static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2);
+void mv04_01(PLW *wk, PLW *other) {
+    union {
+        V3f f;
+        s16 h[6];
+    } pos;
+    f32 sc;
+    s32 x;
+
+    ef_char_move();
+    pos.f = *(V3f *)&other->pos_fx_x;
+    sc = wk->unk_048;
+    x = fptosi((f32)pos.h[1] + (f32)tomari_pos_t[4] * sc);
+    if (basho_ck2(wk, x, fptosi((f32)other->ground_y + (f32)tomari_pos_t[5] * sc)) == 0) {
+        pet1e_pos_set(wk, other, &pos, 4);
+        pos.h[3] = other->ground_y + fptosi((f32)tomari_pos_t[5] * wk->unk_04C);
+        wk->unk_022 = pl1e_get_dir((u8 *)wk + 0x3C, (M2C_UNK *)&pos);
+        pl1e_rate_sub(wk, 0x17C);
+    }
+    if (other->unk_3C8[0] != 0) {
+        wk->unk_006 += 1;
+        pet1e_char_set(wk, 7);
+    }
+}
 
 static s32 pet1e_eye_ck();
 void mv04_02(void *arg0, void *arg1);
@@ -1037,7 +1061,6 @@ static s32 basho_ck(void *a0, s32 a1, s32 a2) {
     return 0;
 }
 
-static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2);
 static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_v0;
     s32 temp_v0_2;

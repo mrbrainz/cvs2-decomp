@@ -329,7 +329,29 @@ s32 meantosjis(u16 *arg0, u8 *arg1, s32 arg2) {
     return out - arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", ask_sjis2jis);
+s32 ask_sjis2jis(s32 arg0);
+s32 ask_sjis2jis(s32 arg0) {
+    u16 code = arg0;
+    u8 hi = code >> 8;
+    u8 lo = arg0;
+
+    if (lo < 0x40 || lo > 0xFC || lo == 0x7F) {
+        return 0;
+    }
+    if (hi >= 0xE0) {
+        hi -= 0x40;
+    }
+    hi = ((s8)hi - 0x81) * 2 + 0x21;
+    if (lo >= 0x9F) {
+        hi++;
+        lo -= 0x7E;
+    } else if (lo >= 0x80) {
+        lo -= 0x20;
+    } else {
+        lo -= 0x1F;
+    }
+    return (u16)((hi << 8) | lo);
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", ask_jis2sjis);
 

@@ -868,7 +868,35 @@ void pl05_sp30(PLW *wk) {
     pl_char_set(wk, 2, 7);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp31);
+void pl05_sp31(PLW *wk);
+void pl05_sp31(PLW *wk) {
+    s32 t;
+    s16 d;
+
+    pl_char_move(wk);
+    t = ((s32 *)wk->unk_3C0)[2];
+    if (t > 0) {
+        ((s32 *)wk->unk_3C0)[2] = t - 1;
+        wk->disp_flags = 0x20;
+        wk->alpha = (f32) ((s32 *)wk->unk_3C0)[2] / 10.0f;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_3C0[0] = 0x20;
+        d = wk->pos_x - ((s16 *)wk->unk_3C0)[2];
+        ((s16 *)wk->unk_3C0)[3] = d;
+        if (d < 0) {
+            ((s16 *)wk->unk_3C0)[3] = -((s16 *)wk->unk_3C0)[3];
+        }
+        if ((u8)wk->unk_1F8[1] == 0) {
+            wk->vel_x = 0x40000;
+        } else {
+            wk->vel_x = 0x80000;
+        }
+        wk->acc_x = 0;
+        rate_x_dir(wk);
+    }
+}
 
 void pl05_sp32();
 void pl05_sp32(PLW *wk) {
@@ -1076,7 +1104,36 @@ void pl05_sp70(PLW *wk) {
     pl_char_set(wk, 2, 7);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp71);
+void pl05_sp71(PLW *wk);
+void pl05_sp71(PLW *wk) {
+    s32 t;
+    s16 d;
+
+    pl_char_move(wk);
+    t = ((s32 *)wk->unk_3C0)[2];
+    if (t > 0) {
+        ((s32 *)wk->unk_3C0)[2] = t - 1;
+        wk->disp_flags = 0x20;
+        wk->alpha = (f32) ((s32 *)wk->unk_3C0)[2] / 10.0f;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_3C0[0] = 0x16;
+        d = wk->pos_x - ((s16 *)wk->unk_3C0)[2];
+        ((s16 *)wk->unk_3C0)[3] = d;
+        if (d < 0) {
+            ((s16 *)wk->unk_3C0)[3] = -((s16 *)wk->unk_3C0)[3];
+        }
+        if ((u8)wk->unk_1F8[1] == 0) {
+            wk->vel_x = -0x700000;
+        } else {
+            wk->vel_x = -0xF00000;
+        }
+        wk->acc_x = 0;
+        rate_x_dir(wk);
+        pl_rate_add_x(wk);
+    }
+}
 
 extern void (*pl05_sp8_tbl__712[])();
 void pl05_sp8();

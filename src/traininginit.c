@@ -146,7 +146,7 @@ INCLUDE_ASM("asm/nonmatchings/traininginit", cmdbuffsubput);
 INCLUDE_ASM("asm/nonmatchings/traininginit", cmd_buff_set);
 
 typedef struct { f32 x, y, w; s32 r0, r1, col; } CDSpr;
-void subsprset(void *, s32);
+static void subsprset(void *arg0, s32 arg1);
 void cpSprPut(s32, void *);
 void cpSprPut();
 static void cmddraw(s8 *str, s32 arg1, s32 arg2, s8 arg3);
@@ -176,4 +176,15 @@ static void cmddraw(s8 *str, s32 arg1, s32 arg2, s8 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", subsprset);
+static void subsprset(void *arg0, s32 arg1) {
+    s32 m;
+    s32 d;
+
+    arg1 = (s8)arg1;
+    m = arg1 % 4;
+    M2C_FIELD(arg0, f32 *, 0xC) = (f32) m / 4.0f;
+    d = arg1 / 4;
+    M2C_FIELD(arg0, f32 *, 0x10) = (f32) d / 4.0f;
+    M2C_FIELD(arg0, f32 *, 0x24) = (f32) (m + 1) / 4.0f;
+    M2C_FIELD(arg0, f32 *, 0x28) = (f32) (d + 1) / 4.0f;
+}

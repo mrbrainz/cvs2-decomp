@@ -2,12 +2,25 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/set09", ef_explosion_set);
+static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4);
+void ef_explosion_set(void *arg0, s16 arg1, s16 arg2);
+void ef_explosion_set(void *arg0, s16 arg1, s16 arg2) {
+    s8 r;
+
+    if (*(s8 *)((u8 *)arg0 + 0xA4) != 0) {
+        arg1 = *(s16 *)((u8 *)arg0 + 0x3E) - arg1;
+    } else {
+        arg1 = *(s16 *)((u8 *)arg0 + 0x3E) + arg1;
+    }
+    arg2 = arg2 + *(s16 *)((u8 *)arg0 + 0x42);
+    r = Rnd() & 0xF;
+    ef_work_comn(arg0, arg1, arg2, 0, r);
+    ef_work_comn(arg0, arg1, arg2, 1, r);
+}
 
 extern u8 model_work[];
 extern u8 set09_mdl_tbl[2];
 extern u8 set09_mv[];
-static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4);
 static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
 {
   struct 

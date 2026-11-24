@@ -87,7 +87,7 @@ static void motion_move(PLW *wk) {
 }
 
 M2C_UNK ef_guard_move0();
-M2C_UNK ef_guard_move3();
+static void ef_guard_move3(PLW *wk);
 static void ef_guard_move(void *arg0) {
     s8 temp_v1;
 
@@ -110,10 +110,32 @@ static void ef_guard_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_move0);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_move3);
+static void set03_char_set();
+static s32 set03_char_move(void *arg0);
+extern void *type05_char_tbl[11];
+extern u8 set03_time_tbl[6];
+static void ef_guard_move3(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_002 = 1;
+        wk->unk_004++;
+        wk->timer = 0;
+        set03_char_set(wk, type05_char_tbl[wk->unk_020 + 9]);
+        /* fallthrough */
+    case 1:
+        motion_move(wk);
+        wk->timer++;
+        if (wk->timer >= set03_time_tbl[wk->unk_020]) {
+            wk->timer = set03_time_tbl[wk->unk_020];
+        }
+        if ((s8)set03_char_move(wk) < 0) {
+            Push_work(wk);
+        }
+        break;
+    }
+}
 
 extern u8 model_work[];
-static void set03_char_set();
 static void set03_char_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, void **, 0xB8) = arg1;
     M2C_FIELD(arg0, s8 *, 0x90) = (s8) M2C_FIELD(arg1, s8 *, 0);
@@ -123,7 +145,6 @@ static void set03_char_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x20);
 }
 
-static s32 set03_char_move(void *arg0);
 static s32 set03_char_move(void *arg0) {
     s8 *p = M2C_FIELD(arg0, s8 **, 0xB8);
     s32 r = 0;
