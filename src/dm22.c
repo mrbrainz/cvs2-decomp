@@ -81,7 +81,7 @@ void dm22_wait(void) {
 }
 
 M2C_UNK dm22_cam_move();
-void dm22_mes_move();
+static void dm22_mes_move(void);
 M2C_UNK ending_sl_vo_move();
 extern struct { s16 a; s16 b; s8 c; s8 pad; s8 d; s8 pad2; } dm22_cam_tbl[];
 
@@ -154,7 +154,25 @@ static void dm22_mes_init(PLW *wk) {
     nfInit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_mes_move);
+M2C_UNK dm_mes_put00(s64, s64, s64);
+static void dm22_mes_move(void) {
+    struct dm22_entry { s16 delay; u8 code; s8 flag; };
+    s32 off;
+    struct dm22_entry *e;
+    s16 *p = &M2C_FIELD(Sys, s16 *, 0xC);
+
+    if (*p < 0) return;
+    if ((s16)(--*p) == 0) {
+        M2C_FIELD(Sys, s16 *, 0xE) += 1;
+        M2C_FIELD(Sys, s16 *, 0xC) = ((struct dm22_entry **)dm22_mes_tbl)[M2C_FIELD(Sys, s16 *, 0x12)][M2C_FIELD(Sys, s16 *, 0xE)].delay;
+        if (M2C_FIELD(Sys, s16 *, 0xC) < 0) return;
+    }
+    off = M2C_FIELD(Sys, s16 *, 0xE) * 4;
+    e = (struct dm22_entry *)(off + (s32)((struct dm22_entry **)dm22_mes_tbl)[M2C_FIELD(Sys, s16 *, 0x12)]);
+    if (e->flag >= 0) {
+        dm_mes_put00((s16)e->code, (s16)(e->flag & 0xF), 3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_set);
 
