@@ -1368,6 +1368,24 @@
   "note": "2026-11-24 Codex: Configured PS2Runtime::IoPaths.mcRoot before IOP bind. Empty save dir created BASLUS-20246SYS under port_save_dir()/mc0 with no cwd card files; game-menu difficulty change and a probe-injected CS_Option_Work[0x4e] secret flag both survived save and relaunch. The injection tested unlock persistence, not how gameplay awards it. Corrupt scratch card showed the game's Load failed prompt with exit 0. P68 replay matched 2,600 state/frame hashes. make -C port/recomp all OPT=1 passed; +0 matched (903 game INCLUDE_ASM)."
  },
  {
+  "id": "P93",
+  "order": 61,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "docs/archive/port-backlog-done.js P50 note",
+   "port/recomp/sound_hle.cpp",
+   "port/recomp/README.md Sound (P05)"
+  ],
+  "title": "Full speed 3: stop the vsync wait from stepping an idle IOP",
+  "description": "In the fight, flFlip's vsync wait spends most of its time in EeScheduler::checkpointDue stepping the IOP (P50 Won't fix: that code is never edited). Sound is HLE (P05) and the guest's ps2Tamsnd/ADX init talks to an unbound IOP RPC. Find, through PS2Recomp's public API and our overrides only, which IOP services the game still needs (pad, card, cd, sif) and whether the IOP can be idled, run less often, or skipped to the next event when no RPC is pending. If the only fix is inside PS2Recomp, stop and present the options to the user.",
+  "done_when": "Either the IOP share of the fight profile is under 5% with P68 hashes unchanged and flips/s measured, or the blocker and options are written up for the user's decision.",
+  "note": "2026-11-24 (claude-opus-5.5, 3b0ac84c): blocker branch of done_when. Two overrides in port/recomp/init_thunks.cpp, PS2Recomp unedited: (1) the flFlip VSINT spin 0x1359D4..0x1359F8 waits through the public eeWaitVSyncTicks (a no-op Dmac event at the flPS2DmaWait 0x123EA0 return 0x135908 makes the spin checkpoint reach the 0x1359D4 slot override; it waits only with VSINT clear, no VBlank since entry and no other EE thread Ready); (2) the six sound IRX modules are stopped at flip 1 via stopIopModule while the sound HLE is bound. P68 loop: menus 43.4 -> 58.8 flips/s (vsync-paced), fight 29.3 -> 38.0; state and frame hashes match run_a; the off switches CVS2_IDLE_VSYNC=0 CVS2_IOP_SOUND=1 give 42.7/28.2 with matching hashes; the cvs2 player starts and stops the modules. IOP share of the fight main thread 30% -> 23% (798/3432 samples); with all ten modules stopped 16% (479/3042, fight 41.4): runCycles still runs at every EE checkpoint (accountCycles -> advanceIopEeCycles), so under 5% needs a PS2Recomp change (P109, user decision). Pad and card modules: P108. Details: port/recomp/README.md, Idle vsync wait and idle IOP modules (P93)."
+ },
+ {
   "id": "P96",
   "order": 64,
   "phase": "Q9",
