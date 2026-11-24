@@ -7,6 +7,8 @@
 //  2) SubmitRun() draws a run of batches on N band threads, each owning rows with ((y >> 3) % N) == band.
 //     Every pixel is computed from its own coordinates only, so the result does not depend on N, provided
 //     the run has no hazard between its draws (see SubmitRun in gs_raster.cpp).
+//     P112: a run also carries the CLUT loads between its draws; each draw uses the CLUT snapshot taken at its
+//     place in the sequence, so model parts with their own CLUT are banded together.
 // Every other call (transfers, uploads, clears, presentation, VRAM access) is forwarded to a stock
 // GSCpuBackend that shares the same VRAM. CVS2_GS_BANDS=<n> sets the band count (1 = no banding).
 
@@ -46,15 +48,17 @@ public:
     void SnapshotVram(std::vector<uint8_t> &out) const override { m_lib.SnapshotVram(out); }
     GSTransferSnapshot GetTransferSnapshot() const override { return m_lib.GetTransferSnapshot(); }
 
-    // Draw batches[0..count) in order, as consecutive Submit calls would, under FP rounding mode `round`.
-    void SubmitRun(const GSPrimitiveBatch *const *batches, size_t count, int round);
+    // One step of a run: a draw (batch) or a CLUT load (batch == nullptr, tex0 and texclut set).
+    struct RunItem { const GSPrimitiveBatch *batch; const GSTex0Reg *tex0; const GSTexClutReg *texclut; };
+    // Do items[0..count) in order, as consecutive Submit/LoadClut calls would, under FP rounding mode `round`.
+    void SubmitRun(const RunItem *items, size_t count, int round);
     int bands() const { return m_bands; }
 
 private:
     struct Band { int index; int count; };
     struct Range { uint32_t begin, end; uint32_t key; };
 
-    void drawRange(const GSPrimitiveBatch *const *batches, size_t count, Band band);
+    void drawRange(const GSPrimitiveBatch *const *batches, const uint16_t *const *cluts, size_t count, Band band);
     // P23: CVS2_GS_CAPTURE=<path> CVS2_GS_CAPTURE_FLIP=<n> records the draws of flip n (port/include/port_gscap.h).
     void captureBatch(const GSPrimitiveBatch &batch);
     void drawPrimitive(const GSPrimitiveBatch &batch, Band band);
@@ -70,13 +74,15 @@ private:
     // Hazard tracking for SubmitRun.
     static bool overlaps(const std::vector<Range> &set, const Range &r, bool sameKeyOk);
     static uint64_t estimatePixels(const GSPrimitiveBatch &batch);
-    void runBanded(const GSPrimitiveBatch *const *batches, size_t count, int round);
+    void runBanded(const GSPrimitiveBatch *const *batches, const uint16_t *const *cluts, size_t count, int round);
     void bandLoop(int index);
 
     GSCpuBackend m_lib;
     uint8_t *m_vram = nullptr;
     std::array<uint16_t, 512> m_clut{};
     std::array<uint32_t, 2> m_clutCbp{};
+    std::vector<std::array<uint16_t, 512>> m_clutSnaps;  // P112: CLUT versions of the current piece
+    static thread_local const uint16_t *t_clut;          // CLUT of the draw this thread is drawing (null: m_clut)
 
     int m_bands = 1;
     std::vector<std::thread> m_threads;
@@ -87,6 +93,7 @@ private:
     int m_pendingBands = 0;
     bool m_poolStop = false;
     const GSPrimitiveBatch *const *m_runBatches = nullptr;
+    const uint16_t *const *m_runCluts = nullptr;
     size_t m_runCount = 0;
     int m_runRound = 0;
 };

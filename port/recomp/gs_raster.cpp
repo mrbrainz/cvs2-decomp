@@ -725,6 +725,7 @@ uint32_t GsRasterBackend::lookupClut(const GSDrawState &state, uint8_t index, ui
     const uint32_t sourceIndex = isFourBit(sourcePsm) ? (static_cast<uint32_t>(index) & 0x0Fu) : static_cast<uint32_t>(index);
 
     uint32_t clutIndex = (clutBase + sourceIndex) & (sixteenBit ? 0x1FFu : 0x0FFu);
+    const uint16_t *clut = t_clut ? t_clut : m_clut.data();  // P112: the draw's CLUT snapshot inside a run
     if (!sixteenBit && csm == 0u && isEightBit(sourcePsm))
     {
         const uint32_t block = std::min((sourceIndex & 0xF0u) + clutBase, 240u);
@@ -735,17 +736,17 @@ uint32_t GsRasterBackend::lookupClut(const GSDrawState &state, uint8_t index, ui
     {
     case GS_PSM_CT32:
     {
-        const uint32_t raw = static_cast<uint32_t>(m_clut[clutIndex]) | (static_cast<uint32_t>(m_clut[clutIndex + 256u]) << 16u);
+        const uint32_t raw = static_cast<uint32_t>(clut[clutIndex]) | (static_cast<uint32_t>(clut[clutIndex + 256u]) << 16u);
         return applyTexa(state.texa, cpsm, raw);
     }
     case GS_PSM_CT24:
     {
-        const uint32_t raw = static_cast<uint32_t>(m_clut[clutIndex]) | (static_cast<uint32_t>(m_clut[clutIndex + 256u]) << 16u);
+        const uint32_t raw = static_cast<uint32_t>(clut[clutIndex]) | (static_cast<uint32_t>(clut[clutIndex + 256u]) << 16u);
         return applyTexa(state.texa, cpsm, raw & 0x00FFFFFFu);
     }
     case GS_PSM_CT16:
     case GS_PSM_CT16S:
-        return applyTexa(state.texa, cpsm, rgba5551To8888(m_clut[clutIndex]));
+        return applyTexa(state.texa, cpsm, rgba5551To8888(clut[clutIndex]));
     default:
         break;
     }
@@ -1106,6 +1107,8 @@ void GsRasterBackend::drawLine(const GSPrimitiveBatch &batch, Band band)
 
 // ---- banded runs -------------------------------------------------------------------------------------
 
+thread_local const uint16_t *GsRasterBackend::t_clut = nullptr;
+
 namespace {
 
 constexpr uint32_t kVramBytes = 4u * 1024u * 1024u;
@@ -1163,50 +1166,114 @@ uint64_t GsRasterBackend::estimatePixels(const GSPrimitiveBatch &batch)
     return (w > 0 && h > 0) ? static_cast<uint64_t>(w * h) : 0u;
 }
 
-void GsRasterBackend::drawRange(const GSPrimitiveBatch *const *batches, size_t count, Band band)
+namespace {
+// P112 CVS2_GS_STATS=1: how SubmitRun splits the work (printed every 200 flips).
+struct RunStats { uint64_t runs, batches, banded, bandedBatches, bandedPixels, small, smallBatches, smallPixels, self, selfPixels, hazards, clutLoads; };
+RunStats g_stats{};
+uint64_t g_statsFlip = 0;
+int g_statsOn = -1;
+void reportStats()
+{
+    if (g_statsOn < 0) g_statsOn = std::getenv("CVS2_GS_STATS") ? 1 : 0;
+    if (!g_statsOn) return;
+    const uint64_t flip = flip_count();
+    if (flip / 200 == g_statsFlip / 200) return;
+    g_statsFlip = flip;
+    const RunStats &s = g_stats;
+    std::fprintf(stderr, "[gs] flip %llu: runs %llu items %llu | banded pieces %llu (%llu draws, %llu px) | small pieces %llu (%llu draws, %llu px) | self-sampling %llu (%llu px) | hazard splits %llu | CLUT loads %llu\n",
+                 (unsigned long long)flip, (unsigned long long)s.runs, (unsigned long long)s.batches, (unsigned long long)s.banded,
+                 (unsigned long long)s.bandedBatches, (unsigned long long)s.bandedPixels, (unsigned long long)s.small,
+                 (unsigned long long)s.smallBatches, (unsigned long long)s.smallPixels, (unsigned long long)s.self,
+                 (unsigned long long)s.selfPixels, (unsigned long long)s.hazards, (unsigned long long)s.clutLoads);
+    g_stats = {};
+}
+}  // namespace
+
+void GsRasterBackend::drawRange(const GSPrimitiveBatch *const *batches, const uint16_t *const *cluts, size_t count, Band band)
 {
     for (size_t i = 0; i < count; ++i)
         if (batches[i]->vertexCount != 0u)
+        {
+            t_clut = cluts ? cluts[i] : nullptr;
             drawPrimitive(*batches[i], band);
+        }
+    t_clut = nullptr;
 }
 
 // Splits the run into hazard-free pieces and draws each banded. Within a piece no draw samples (TEX0) memory
 // written earlier in the piece, none writes memory sampled earlier, and frame/Z accesses that overlap use the
 // same buffer layout (base, width, PSM), so a pixel always maps to the same band and every band sees the
 // pixels it owns in submission order. Small pieces are drawn on the calling thread.
-void GsRasterBackend::SubmitRun(const GSPrimitiveBatch *const *batches, size_t count, int round)
+// P112: CLUT loads are part of the run. Each runs at its place in the sequence and keeps a snapshot of the CLUT
+// that the following draws use (t_clut), so a load no longer ends the run; a load whose CLUT source overlaps
+// memory written earlier in the piece draws the piece first, so it reads VRAM as in serial order.
+void GsRasterBackend::SubmitRun(const RunItem *items, size_t count, int round)
 {
     if (!m_vram || count == 0)
         return;
     for (size_t i = 0; i < count; ++i)
-        captureBatch(*batches[i]);
-    if (m_bands <= 1)
-    {
-        drawRange(batches, count, {0, 1});
-        capturePostIfPending(*this);
-        return;
-    }
+        if (items[i].batch)
+            captureBatch(*items[i].batch);
     std::vector<Range> written, sampled;
-    size_t start = 0;
+    std::vector<const GSPrimitiveBatch *> pieceBatches;
+    std::vector<uint32_t> pieceClut;
+    std::vector<const uint16_t *> clutPointers;
+    std::vector<std::array<uint16_t, 512>> &snaps = m_clutSnaps;
+    snaps.assign(1, m_clut);
     uint64_t pixels = 0;
-    auto flush = [&](size_t end)
+    auto flush = [&]()
     {
-        if (end > start)
+        const size_t n = pieceBatches.size();
+        if (n)
         {
-            if (pixels >= 8192u)
-                runBanded(batches + start, end - start, round);
+            clutPointers.resize(n);
+            for (size_t k = 0; k < n; ++k)
+                clutPointers[k] = snaps[pieceClut[k]].data();
+            if (m_bands > 1 && pixels >= 8192u)
+            {
+                ++g_stats.banded; g_stats.bandedBatches += n; g_stats.bandedPixels += pixels;
+                runBanded(pieceBatches.data(), clutPointers.data(), n, round);
+            }
             else
-                drawRange(batches + start, end - start, {0, 1});
+            {
+                ++g_stats.small; g_stats.smallBatches += n; g_stats.smallPixels += pixels;
+                drawRange(pieceBatches.data(), clutPointers.data(), n, {0, 1});
+            }
         }
-        start = end;
+        pieceBatches.clear();
+        pieceClut.clear();
         pixels = 0;
         written.clear();
         sampled.clear();
+        snaps.assign(1, m_clut);
     };
 
     for (size_t i = 0; i < count; ++i)
     {
-        const GSPrimitiveBatch &batch = *batches[i];
+        if (!items[i].batch)
+        {
+            const GSTex0Reg &tex0 = *items[i].tex0;
+            const GSTexClutReg &texclut = *items[i].texclut;
+            Range source{};
+            if (tex0.csm == 0u)
+                pixelRange(tex0.cpsm, tex0.cbp, 1u, 15, 0, 15, source.begin, source.end);
+            else
+                pixelRange(tex0.cpsm, tex0.cbp, texclut.cbw ? texclut.cbw : 1u, (static_cast<int>(texclut.cou) << 4) + 255,
+                           texclut.cov, texclut.cov, source.begin, source.end);
+            if (overlaps(written, source, false))
+            {
+                ++g_stats.hazards;
+                flush();
+            }
+            LoadClut(tex0, texclut);
+            if (pieceBatches.empty())
+                snaps.assign(1, m_clut);
+            else
+                snaps.push_back(m_clut);
+            ++g_stats.clutLoads;
+            continue;
+        }
+        const GSPrimitiveBatch &batch = *items[i].batch;
         const GSDrawState &state = batch.state;
         const auto &ctx = state.context;
         const int sy0 = ctx.scissor.y0, sy1 = ctx.scissor.y1, sx1 = ctx.scissor.x1;
@@ -1230,8 +1297,6 @@ void GsRasterBackend::SubmitRun(const GSPrimitiveBatch *const *batches, size_t c
                 vmax = std::max<int>(vmax, static_cast<int>(((clamp >> 24) & 0x3FFu) | ((clamp >> 34) & 0x3FFu)));
             pixelRange(ctx.tex0.psm, ctx.tex0.tbp0, ctx.tex0.tbw, umax, 0, vmax, tex.begin, tex.end);
             tex.key = 0;
-            const bool clutPsm = isFourBit(ctx.tex0.psm) || isEightBit(ctx.tex0.psm);
-            (void)clutPsm;  // CLUT contents come from m_clut, loaded only between runs (LoadClut ends a run).
         }
 
         // Z is accessed only if tested or written; the frame always counts (conservative).
@@ -1240,39 +1305,57 @@ void GsRasterBackend::SubmitRun(const GSPrimitiveBatch *const *batches, size_t c
                       overlaps(sampled, frame, false) || (usesZ && overlaps(sampled, zbuf, false)) ||
                       (hasTex && overlaps(written, tex, false));
         if (hazard)
-            flush(i);
+        {
+            ++g_stats.hazards;
+            flush();
+        }
         // A draw sampling its own frame or Z buffer depends on pixel order within the draw: draw it alone,
         // in the library's row-major order.
         if (hasTex && (overlaps({frame}, tex, false) || (usesZ && overlaps({zbuf}, tex, false))))
         {
-            flush(i);
-            drawRange(batches + i, 1, {0, 1});
-            start = i + 1;
+            flush();
+            ++g_stats.self; g_stats.selfPixels += estimatePixels(batch);
+            const GSPrimitiveBatch *one = &batch;
+            const uint16_t *clut = m_clut.data();
+            drawRange(&one, &clut, 1, {0, 1});
             continue;
         }
-        written.push_back(frame);
+        // P112: a range already in the set adds nothing to the overlap tests; keeping the sets to distinct ranges
+        // makes the hazard check linear in the number of buffers instead of draws.
+        auto add = [](std::vector<Range> &set, const Range &r) {
+            for (const Range &o : set)
+                if (o.begin == r.begin && o.end == r.end && o.key == r.key)
+                    return;
+            set.push_back(r);
+        };
+        add(written, frame);
         if (usesZ)
-            written.push_back(zbuf);
+            add(written, zbuf);
         if (hasTex)
-            sampled.push_back(tex);
+            add(sampled, tex);
+        pieceBatches.push_back(&batch);
+        pieceClut.push_back(static_cast<uint32_t>(snaps.size() - 1));
         pixels += estimatePixels(batch);
     }
-    flush(count);
+    flush();
+    ++g_stats.runs; g_stats.batches += count;
+    reportStats();
     capturePostIfPending(*this);
 }
 
-void GsRasterBackend::runBanded(const GSPrimitiveBatch *const *batches, size_t count, int round)
+void GsRasterBackend::runBanded(const GSPrimitiveBatch *const *batches, const uint16_t *const *cluts, size_t count, int round)
 {
     {
         std::lock_guard<std::mutex> lock(m_poolMutex);
         m_runBatches = batches;
+        m_runCluts = cluts;
         m_runCount = count;
         m_runRound = round;
         m_pendingBands = m_bands - 1;
         ++m_generation;
     }
     m_poolWake.notify_all();
-    drawRange(batches, count, {0, m_bands});
+    drawRange(batches, cluts, count, {0, m_bands});
     std::unique_lock<std::mutex> lock(m_poolMutex);
     m_poolDone.wait(lock, [this] { return m_pendingBands == 0; });
 }
@@ -1284,6 +1367,7 @@ void GsRasterBackend::bandLoop(int index)
     for (;;)
     {
         const GSPrimitiveBatch *const *batches;
+        const uint16_t *const *cluts;
         size_t count;
         {
             std::unique_lock<std::mutex> lock(m_poolMutex);
@@ -1292,6 +1376,7 @@ void GsRasterBackend::bandLoop(int index)
                 return;
             seen = m_generation;
             batches = m_runBatches;
+            cluts = m_runCluts;
             count = m_runCount;
             if (m_runRound != round)
             {
@@ -1299,7 +1384,7 @@ void GsRasterBackend::bandLoop(int index)
                 std::fesetround(round);
             }
         }
-        drawRange(batches, count, {index, m_bands});
+        drawRange(batches, cluts, count, {index, m_bands});
         {
             std::lock_guard<std::mutex> lock(m_poolMutex);
             if (--m_pendingBands == 0)
