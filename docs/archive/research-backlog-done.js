@@ -352,5 +352,24 @@
   "done_when": "Build-pipeline option chosen by the user and implemented (byte-identical on all existing TUs), then the 61 parked targets rewritten with C float casts instead of explicit fptosi() calls and integrated with byte-identical ninja + coverage --check.",
   "note": "2026-11-24 (carbon): Verified on 11/11 targets in try/scratch/d19_h12/repro_0x5355c8.py with C casts + 0x5355C8=0x30: pls26/type05_int_00288A00 (4->MATCH), pshl25/pshl25_03_01 (4->MATCH), pshl26/pshl26_02_mov0 (4->MATCH), move_284F70/move_7001 (18->MATCH), tk_329BE0/net_time_move (10->MATCH), pshl0d/pshl0d_01_int (6->MATCH), bat/bat_200_init (16->MATCH), bat/bat_300_init (16->MATCH), bat/bat_500_move (4->MATCH), pshl0e_2A17F0/pshl0e_esj_int (6->MATCH), efct_28CEF0/type03_int_0028D990 (4->MATCH); also confirmed with multi-file `mwccps2.exe -O3,p -c f1.c f2.c` and 0 byte changes across all 131 existing functions in pls26, move_284F70, bat, and pls1a. All 61 targets parked in matching.db pointing here. 2026-11-24 (opus/d27): Done. Build-pipeline option implemented (user brief: seeded multi-file compile, no dead code in src): tools/mwcc_seeded.py runs `wibo mwccps2.exe FLAGS -o TMP/ __mwcc_seed.c SRC` (seed = one double addition, dpadd; its object discarded) for the 402 TUs linked after set_136DB0 in config/cvs2.yaml; configure.py, tucmp.py and cmpfn.py select it per TU; full ninja byte-identical and coverage --check OK on baseline (716e518f, 832). 60/61 targets matched with C casts instead of fptosi() calls and integrated through match_queue_integrate (ninja byte-identical + coverage --check): batch 1, 34 from the stored/d19_h12 drafts (d165bb60, 832 -> 798); batch 2, 25 from Opus swarm d27-1 + pshl26_02_mov1 by hand (d56d0ad0, 798 -> 772). Fakes cleaned before integration: pshl2c_00_int saved_reg_s1/new_var[2] -> plain local; M2C_UNK prototypes -> void. Residual: bat/bat_d00_init tucmp 24, prologue-only register choice (target a3/t0/a2/v1, ours a2/a3/v1/v0, i.e. target also keeps v0/a2 free), not the 0x30 mask; parked in matching.db with best draft try/scratch/swarm_d27_1/w1/bat_bat_d00_init/a0.c, cause UNVERIFIED.",
   "origin": "2026-11-24 D19/D26 register-shift investigation"
+ },
+ {
+  "id": "D30",
+  "order": 190,
+  "phase": "T1",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/scratch/d29_leftovers/both.sh",
+   "try/scratch/d29_leftovers/nbr.py",
+   "try/scratch/swarm_d29_5/raw_results.txt (LEFTOVER lines)"
+  ],
+  "title": "MWCC flips the next C function's nfDisp float-constant load order when a target is spliced (4 parked MATCHes)",
+  "description": "2026-11-24 D29 leftover pass: four drafts score MATCH (or diff 4 on the same pattern) but the next C function in the TU changes: the lui/mtc1 loads of nfDisp's three f32 arguments (f12/f13/f14) are scheduled in a different order. cs_151DB0/cs_menu_007 -> dc00_mes_disp (208.0f/9.7f call), tk_32E530/tk_dialog_mv04_0032E5A0 -> tk_disp_user03, ce/omake_window -> omake_sub_mess00 (152.0f/3.0f), and tk_329BE0/tk_eff_mv_00329FF0's own first nfDisp call. In tk_32E530 an empty C body flips it, 2 or 3 empty functions do not, and which function names come first changes the result, while 120 local declaration orders and local renames do not; MWCC_SEED=0 behaves the same. Looks like a heap-address-dependent scheduler tie-break. Fast reproduction: try/scratch/d29_leftovers/both.sh TU FN DRAFT NEIGHBOUR [SED] (tucmp of the target plus the neighbour cut back to INCLUDE_ASM, about 2 s). Find the tie-break in mwccps2.exe (as D27 did for helper_use_regs) or a source form that fixes it, then land the four.",
+  "done_when": "The ordering rule is documented in NOTES.md with addresses, and each of the four targets is integrated or has a stated reason.",
+  "note": "2026-11-24 (Opus 5.5): root cause found and documented in NOTES.md (MWCC float-literal hascall garbage): uncleared EFLOATCONST ENode +5 from the local heap makes FunctionCalls.c evaluate that argument first. Proven with patched scratch compiler copies. No source rule exists; landing needs an equivalent rewrite of the preceding function that leaves zero at the neighbour literals' heap offsets. 150 rewrites + 16 declaration placements for tk_dialog_mv04 found none. Landing the four targets split out to D31 (user, 2026-11-24).",
+  "origin": "2026-11-24 D29 leftovers (Opus 5.5 session)"
  }
 ];
