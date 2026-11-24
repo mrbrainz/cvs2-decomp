@@ -590,7 +590,7 @@ M2C_UNK oshi_move();
 M2C_UNK player_move();
 M2C_UNK plt_move();
 M2C_UNK stage_set_move();
-M2C_UNK suv_disp_timer();
+static void suv_disp_timer(void);
 static void game_move_sub(void) {
     s8 temp_v0;
 
@@ -1058,7 +1058,40 @@ void PlDemoMove(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", ending_set);
 
-INCLUDE_ASM("asm/nonmatchings/body", suv_disp_timer);
+extern s32 sprintf(char *, const char *, ...);
+void GTrPrint(s16 x, s16 y, s32 col, char *fmt, ...);
+s32 screen_fade_ck();
+extern char anon_1513_003CC0C0[];
+extern char anon_1514[];
+static void suv_disp_timer(void) {
+    char buf[16];
+    s32 frac;
+    s32 rem;
+    s32 t;
+    s32 min;
+    s32 sec;
+
+    if (Sys->unk_03B[0xB] != 1 || screen_fade_ck() != 0 || Sys->unk_000[4] == 7 ||
+        (Sys->unk_000[4] == 6 && Sys->unk_000[5] == 7)) {
+        return;
+    }
+    t = *(s32 *)((u8 *)Sys + 0x15C);
+    min = t / 3600;
+    rem = t - min * 3600;
+    sec = rem / 60;
+    frac = (s32)(100.0f * ((f32)(rem - sec * 60) / 60.0f));
+    if (min > 99) {
+        min = 99;
+        sec = 59;
+        frac = 99;
+    }
+    sprintf(buf, anon_1513_003CC0C0, min, sec, frac);
+    if (Sys->unk_000[0x2C] == 1) {
+        GTrPrint(0x1B8, 0x194, 9, anon_1514, buf);
+    } else {
+        GTrPrint(0x40, 0x194, 9, anon_1514, buf);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", edit_player_set);
 
