@@ -937,7 +937,29 @@ void esel_work_mov0f_01(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov0f_02);
+void esel_work_mov0f_02(PLW *arg0);
+void esel_work_mov0f_02(PLW *arg0) {
+    s8 temp_v1;
+    s16 a;
+    s16 b;
+
+    temp_v1 = arg0->unk_023;
+    a = temp_v1 % 16;
+    b = a % 3;
+    arg0->unk_038_bits = 0xC29FFD71;
+    a = a / 3;
+    if (player_work[a].vel_y == 2) {
+        arg0->unk_002 = 1;
+    } else {
+        arg0->unk_002 = 0;
+        return;
+    }
+    if (b < *(&player_work->unk_518[0x15] + a * 0x5D0)) {
+        arg0->unk_002 = 1;
+    } else {
+        arg0->unk_002 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov10);
 
