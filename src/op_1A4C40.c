@@ -485,9 +485,33 @@ void op_model_004(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_005_sub);
+void op_item_flash_sub(PLW *arg0);
+static M2C_UNK op_model_005_sub(void *arg0);
+static M2C_UNK op_model_005_sub(void *arg0) {
+    PLW *wk = arg0;
+    s16 n;
 
-M2C_UNK op_model_005_sub(void *);
+    n = M2C_FIELD(Sys, s16 *, 0xC);
+    if (wk->unk_022 == n) {
+        if (wk->unk_020 == game_option_buff[n]) {
+            op_item_flash_sub(wk);
+        } else {
+            *(struct op_argb_t *)((u8 *)wk + 0x60) = op_argb_tbl[7];
+        }
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+    } else {
+        if (wk->unk_020 == game_option_buff[wk->unk_022]) {
+            *(struct op_argb_t *)((u8 *)wk + 0x60) = op_argb_tbl[8];
+        } else {
+            *(struct op_argb_t *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        }
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+    }
+}
+
+static M2C_UNK op_model_005_sub(void *arg0);
 void op_model_005(PLW *arg0);
 void op_model_005(PLW *arg0) {
     switch (arg0->unk_004) {
@@ -658,7 +682,6 @@ void gfDisp_yu(f32 x, s32 col, f32 y, void *str) {
 }
 
 f32 flSin(f32);
-void op_item_flash_sub(PLW *arg0);
 void op_item_flash_sub(PLW *arg0) {
     s8 temp_a0;
 

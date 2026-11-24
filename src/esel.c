@@ -86,7 +86,52 @@ s32 flCreateTextureFromTIM2_2(s32 arg0, s32 arg1) {
     return h | p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromBMP_2);
+s32 plBMPGetPixelAddressFromImage(s32);
+M2C_UNK plBMPSetContextFromImage(M2C_UNK *, s32);
+s32 flCreateTextureFromBMP_2(s32 arg0, s32 arg1);
+s32 flCreateTextureFromBMP_2(s32 arg0, s32 arg1) {
+    s32 ctx[20];
+    s32 x;
+    s32 y;
+    u8 *t;
+    u8 *d;
+    u8 *s;
+    u8 r;
+    u8 g;
+    u8 b;
+    s32 h;
+
+    h = flPS2GetTextureHandle();
+    t = flTexture + (((u32)(-1) + (h & 0xFFFF)) << 6);
+    plBMPSetContextFromImage(ctx, arg0);
+    if (ctx[5] != 3) {
+        return 0;
+    }
+    flPS2GetTextureInfoFromContext(ctx, h, arg1);
+    *(s32 *)(t + 0x28) = flPS2GetSystemMemoryHandle(*(s32 *)(t + 8), 2);
+    d = (u8 *)flPS2GetSystemBuffAdrs(*(s32 *)(t + 0x28));
+    s = (u8 *)plBMPGetPixelAddressFromImage(arg0);
+    switch (ctx[5]) {
+    case 3:
+        for (y = 0; y < ctx[2]; y++) {
+            for (x = 0; x < ctx[1]; x++) {
+                b = s[0];
+                g = s[1];
+                r = s[2];
+                d[0] = r;
+                d[1] = g;
+                d[2] = b;
+                s += 3;
+                d += 3;
+            }
+        }
+        break;
+    default:
+        return 0;
+    }
+    flPS2CreateTextureHandle(h, arg1);
+    return h;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromPIC_2);
 
@@ -746,7 +791,17 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov04);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov05);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov05_sub0);
+static void esel_work_mov05_sub0(PLW *arg0);
+static void esel_work_mov05_sub0(PLW *arg0) {
+    s8 y;
+    s8 x;
+
+    arg0->disp_flags |= 0x4000;
+    y = stage_type / 2;
+    x = stage_type % 2;
+    M2C_FIELD(arg0, f32 *, 0x100) = (126.0f * x) / 256.0f;
+    M2C_FIELD(arg0, f32 *, 0x104) = (42.0f * y) / 256.0f;
+}
 
 extern void (*esel_work_mov06_jmp__1717[2])();
 void esel_work_mov06(void *arg0);
@@ -1156,7 +1211,37 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov16);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov17);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov17_posset);
+struct sp2_t { s8 bytes[2]; };
+typedef struct { f32 x, y, z; } EselV3;
+extern struct sp2_t anon_2360;
+static void esel_work_mov17_posset(PLW *arg0);
+static void esel_work_mov17_posset(PLW *arg0) {
+    struct sp2_t spC;
+    s8 t;
+    s8 a;
+    s8 b;
+    s8 c;
+    s8 v;
+    s32 i;
+
+    spC = anon_2360;
+    t = arg0->unk_023;
+    a = t / 16;
+    b = t % 16;
+    c = b % 2;
+    if (player_work[a].vel_y == 5) {
+        v = spC.bytes[0];
+    } else {
+        v = spC.bytes[1];
+    }
+    if (a == 0) {
+        i = v + c;
+    } else {
+        i = v + c + 2;
+    }
+    *(EselV3 *)&arg0->unk_030 = ((EselV3 *)&esel_pos_tbl)[i];
+    *(EselV3 *)&arg0->unk_054 = *(EselV3 *)&arg0->unk_030;
+}
 
 void esel_work_mov18(void *arg0);
 void esel_work_mov18(void *arg0) {
@@ -1169,7 +1254,65 @@ void esel_work_mov18(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov19);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov19_00);
+static void esel_work_mov19_00(PLW *arg0);
+static void esel_work_mov19_00(PLW *arg0) {
+    s8 st;
+    s8 t;
+    s16 tv;
+
+    st = arg0->unk_006;
+    t = arg0->unk_023;
+    if (st == 0) {
+        arg0->unk_006 = st + 1;
+        arg0->timer2 = 0x18;
+        arg0->unk_005 = 0;
+        *(EselFad *)&arg0->alpha = esel_fad_tbl[0];
+    }
+    switch (arg0->unk_005) {
+    case 0:
+        tv = arg0->timer2 - 1;
+        arg0->timer2 = tv;
+        if (tv <= 0) {
+            arg0->unk_005 += 1;
+            arg0->timer2 = 0xA;
+            esel_com_blink00_ini(arg0, 0, t + 0x11, arg0->timer2);
+        }
+        break;
+    case 1:
+        tv = arg0->timer2 - 1;
+        arg0->timer2 = tv;
+        if (tv <= 0) {
+            arg0->unk_005 += 1;
+            arg0->timer2 = 8;
+            esel_com_blink00_ini(arg0, t + 0x11, 5, arg0->timer2);
+        } else {
+            esel_com_blink00_mov(arg0);
+        }
+        break;
+    case 2:
+        tv = arg0->timer2 - 1;
+        arg0->timer2 = tv;
+        if (tv <= 0) {
+            arg0->unk_005 += 1;
+            arg0->timer2 = 0xC;
+            esel_com_blink00_ini(arg0, 5, 0, arg0->timer2);
+        } else {
+            esel_com_blink00_mov(arg0);
+        }
+        break;
+    case 3:
+        tv = arg0->timer2 - 1;
+        arg0->timer2 = tv;
+        if (tv <= 0) {
+            arg0->unk_005 = 0;
+            arg0->timer2 = 0x18;
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[0];
+        } else {
+            esel_com_blink00_mov(arg0);
+        }
+        break;
+    }
+}
 
 static void esel_cur_blink_ini(PLW *arg0, s32 arg1);
 static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
