@@ -630,7 +630,44 @@ void hibiki_mp_off(void) {
     bg_set(bg_type);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", akebono_pull);
+M2C_UNK dm09_akebono_set();
+M2C_UNK dm09_spko_set();
+void akebono_pull(void);
+void akebono_pull(void) {
+    s8 temp_v1;
+
+    if ((Sys->unk_03B[0xCC] != 0) && (Sys->unk_03B[0xE0] != 0) && (Sys->unk_03B[0xD6] != -1) && (M2C_FIELD(Sys, s16 *, 0x11C) <= 0)) {
+        M2C_FIELD(Sys, s16 *, 0x11C) = 0x6E;
+        temp_v1 = Sys->unk_03B[0xE0];
+        switch (temp_v1) {
+        case 0:
+        default:
+            M2C_FIELD(Sys, s16 *, 0x11C) = 0;
+            return;
+        case 1:
+            dm09_spko_set();
+            CpSnd_cm_sd_Req(0x6A, 8);
+            sdStrVolumeSetN(0);
+            return;
+        case 2:
+            dm09_akebono_set();
+            CpSnd_cm_sd_Req(0x69, 8);
+            CpSnd_cm_sd_Req(0x68, 8);
+            return;
+        case 3:
+            sdStrVolumeSetN(0);
+            CpSnd_cm_sd_Req(0x68, 8);
+            dm09_akebono_set2();
+            return;
+        case 4:
+        case 5:
+            CpSnd_cm_sd_Req(0x6C, 8);
+            CpSnd_cm_sd_Req(0x9D, 8);
+            sdStrVolumeSetN(0);
+            break;
+        }
+    }
+}
 
 void draw_here();
 s16 akebono_move();
