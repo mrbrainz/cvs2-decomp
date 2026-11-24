@@ -5,11 +5,15 @@
 // then runs on the caller's thread while the worker is idle, so the inner backend sees the same call
 // sequence as without the worker. Each command carries the caller's FP rounding mode (FPCR is per thread;
 // PS2Recomp's VU1 interpreter submits XGKICK draws under FE_TOWARDZERO). CVS2_GS_SYNC=1 disables the worker.
+// P112: CLUT loads, Flush and TextureFlush no longer end a run of draws (see workerLoop and SubmitRun), so the
+// draws of many VU1 kicks are banded together. CVS2_GS_JOIN=0 restores the P51 runs; CVS2_GS_STATS=1 logs why
+// runs end.
 
 #include "gs_raster.h"
 #include "runtime/gs/gs_backend.h"
 
 #include <cfenv>
+#include <cstdio>
 #include <condition_variable>
 #include <cstdlib>
 #include <memory>
@@ -28,6 +32,8 @@ public:
         m_raster = dynamic_cast<GsRasterBackend *>(m_inner.get());  // ours: runs of draws go to SubmitRun
         const char *env = std::getenv("CVS2_GS_SYNC");
         m_threaded = !(env && env[0] == '1');
+        if (const char *join = std::getenv("CVS2_GS_JOIN"))
+            m_joinFlushes = m_joinCluts = join[0] != '0';
         if (m_threaded)
             m_worker = std::thread([this] { workerLoop(); });
     }
@@ -124,7 +130,7 @@ private:
     void workerLoop()
     {
         std::vector<Command> work;
-        std::vector<const GSPrimitiveBatch *> run;
+        std::vector<GsRasterBackend::RunItem> run;
         int round = std::fegetround();
         for (;;)
         {
@@ -150,11 +156,38 @@ private:
                 if (m_raster && c.kind == Kind::Submit)
                 {
                     // A run of consecutive draws under one rounding mode is drawn banded (gs_raster.cpp).
+                    // P112: CLUT loads go into the run (SubmitRun keeps a CLUT snapshot per draw). Flush and
+                    // TextureFlush inside it do not end it either: GSCpuBackend::Flush is empty and
+                    // TextureFlush only invalidates the library's texture page cache, which GsRasterBackend's draws
+                    // never read (they sample VRAM directly), so running them before the run's draws changes nothing.
                     run.clear();
                     size_t j = i;
-                    for (; j < work.size() && work[j].kind == Kind::Submit && work[j].round == round; ++j)
-                        run.push_back(&work[j].batch);
+                    for (; j < work.size() && work[j].round == round; ++j)
+                    {
+                        Command &w = work[j];
+                        if (w.kind == Kind::Submit)
+                            run.push_back({&w.batch, nullptr, nullptr});
+                        else if (m_joinCluts && w.kind == Kind::LoadClut)
+                            run.push_back({nullptr, &w.tex0, &w.texclut});
+                        else if (m_joinFlushes && (w.kind == Kind::Flush || w.kind == Kind::TextureFlush))
+                            execute(w);
+                        else
+                            break;
+                    }
                     m_raster->SubmitRun(run.data(), run.size(), round);
+                    if (m_stats)
+                    {
+                        const int reason = j >= work.size() ? 7 : work[j].round != round ? 8 : static_cast<int>(work[j].kind);
+                        ++m_runEnd[reason];
+                        if (++m_runEndCount % 20000 == 0)
+                        {
+                            std::fprintf(stderr, "[gs] run ends: queue %llu round %llu draw %llu clut %llu transfer %llu upload %llu flush %llu texflush %llu vram %llu\n",
+                                         (unsigned long long)m_runEnd[7], (unsigned long long)m_runEnd[8], (unsigned long long)m_runEnd[0],
+                                         (unsigned long long)m_runEnd[1], (unsigned long long)m_runEnd[2], (unsigned long long)m_runEnd[3],
+                                         (unsigned long long)m_runEnd[4], (unsigned long long)m_runEnd[5], (unsigned long long)m_runEnd[6]);
+                            for (auto &n : m_runEnd) n = 0;
+                        }
+                    }
                     i = j;
                     continue;
                 }
@@ -173,6 +206,11 @@ private:
     std::condition_variable m_wake;
     mutable std::condition_variable m_idle;
     std::vector<Command> m_pending;
+    bool m_joinFlushes = true;
+    bool m_joinCluts = true;
+    bool m_stats = std::getenv("CVS2_GS_STATS") != nullptr;
+    uint64_t m_runEnd[9] = {};
+    uint64_t m_runEndCount = 0;
     bool m_busy = false;
     bool m_stop = false;
 };
