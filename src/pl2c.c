@@ -195,7 +195,27 @@ void pl2c_appear2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_appear00);
+void pl2c_appear00(PLW *wk) {
+    s32 tbl[3] = {0, 1, 2};
+    s16 temp_v0;
+
+    if (wk->timer2 == 0) {
+        pl_char_move(wk);
+        if (wk->frm_03 == 1) {
+            wk->timer2 += 1;
+            wk->timer = pl_speech(wk, tbl[(u32)(Sys->unk_03B[0xC6] + Rnd()) % 3]);
+        }
+    } else {
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
+        if ((s16) temp_v0 == 0) {
+            wk->step += 1;
+            pl_char_set(wk, 0, 0x50);
+            return;
+        }
+        pl_char_move(wk);
+    }
+}
 
 extern u8 pl_init_pos_tbl[];
 
