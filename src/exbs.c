@@ -573,7 +573,7 @@ void exbs_r_ending(M2C_UNK arg3) {
 }
 
 M2C_UNK bs2_set00();
-M2C_UNK ending_mes_sub2(s64);
+static void ending_mes_sub2(s8 arg0);
 s32 second_ending(void) {
     s32 var_s0;
 
@@ -2038,7 +2038,28 @@ static void ending_mes_sub(s32 arg0, M2C_UNK arg1, s64 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_mes_sub2);
+typedef struct {
+    s8 a;
+    s8 b;
+    s16 t;
+    s32 c;
+} MES_SUB2;
+extern MES_SUB2 *mes_sub2_adrs[];
+extern s8 mes_sub2_max[4];
+static void ending_mes_sub2(s8 arg0) {
+    MES_SUB2 *p;
+
+    p = mes_sub2_adrs[arg0];
+    p += ending_free;
+    ending_window = 0;
+    if (M2C_FIELD(Sys, s16 *, 8) >= p->t) {
+        ending_free += 1;
+        if (ending_free > mes_sub2_max[arg0]) {
+            ending_free = mes_sub2_max[arg0];
+        }
+    }
+    dm_mes_put00(p->a, 1, p->c);
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put);
 
