@@ -78,10 +78,16 @@ def main():
         sdl_cflags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'sdl3'], text=True))
     except Exception:
         sdl_cflags = []
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp', 'vu1_trace.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp', 'vu1_trace.cpp', 'vu1_native.cpp']]
     # P85: tools/recomp_native_bodies.py output (table for native_bodies.cpp, objects linked into the probe)
     native_dir = root/'port/build/native-bodies'
     native_objects = [l for l in (native_dir/'objects.txt').read_text().splitlines() if l] if (native_dir/'objects.txt').exists() else []
+    # P92: tools/recomp_vu1_native.py output (native VU1 microprograms, included by vu1_native.cpp)
+    vu1_dir = root/'port/build/vu1-native'
+    vu1_inc = vu1_dir/'vu1_programs.inc'
+    vu1_tool = root/'tools/recomp_vu1_native.py'
+    if (root/'build/SLUS_202.46.elf').exists() and (not vu1_inc.exists() or vu1_inc.stat().st_mtime < vu1_tool.stat().st_mtime):
+        subprocess.run([sys.executable, str(vu1_tool), str(root/'build/SLUS_202.46.elf'), '--out', str(vu1_inc)], check=True)
     entries = []
     forwarders = []
     if args.generated:
@@ -139,13 +145,15 @@ def main():
     def compile_one(source, game=False):
         obj = output/('game.o' if game else source.stem+'.o')
         # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
-        source_flags = flags + (['-O2'] if source.name == 'gs_raster.cpp' else [])
+        source_flags = flags + (['-O2'] if source.name in ('gs_raster.cpp', 'vu1_native.cpp') else [])
         if source.name == 'game_config.cpp':
             source_flags += sdl_cflags
         if game:
             source_flags += ['-DCVS2_GAME']
         if source.name == 'native_bodies.cpp':  # P85: per-file include of the generated table only
             source_flags = source_flags + ['-I', str(native_dir)]
+        if source.name == 'vu1_native.cpp':  # P92: generated programs; VU float order as the stock core (no -ffast-math)
+            source_flags = source_flags + ['-I', str(vu1_dir)]
         if args.generated and source.parent == generated:  # P07: EE FPU rounding (port/recomp/ee_fpu.h)
             source_flags = source_flags + ['-include', str(root/'port/recomp/ee_fpu.h'), '-frounding-math', '-ffp-contract=off']
             if args.coverage:  # P65: generated PS_LOG_ENTRY hook, see port/tools/boot_coverage.h
@@ -156,6 +164,8 @@ def main():
         dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h', root/'port/recomp/ee_fpu.h']
         if source.name == 'native_bodies.cpp' and (native_dir/'native_bodies_table.inc').exists():
             dependencies.append(native_dir/'native_bodies_table.inc')
+        if source.name == 'vu1_native.cpp':
+            dependencies += [root/'port/recomp/vu1_native_ops.h', root/'port/recomp/vu1_native.h'] + ([vu1_inc] if vu1_inc.exists() else [])
         if args.coverage:
             dependencies.append(root/'port/tools/boot_coverage.h')
         header_time = generated_headers if args.generated and source.parent == generated else host_headers

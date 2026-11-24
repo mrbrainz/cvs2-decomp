@@ -12,7 +12,8 @@
 //   flib shader descriptors: tools/vu1_inventory.py.
 // CVS2_VU1_TRACE_FLIPS=A-B: also run_<flip>.vu1x per flip: every execution's inputs (kind, start PC, TOP, ITOP,
 //   D/T bits, code image, VU1State, 16 KB data memory) and outputs (GIF packets, VU1State, data memory hash).
-// CVS2_VU1_REPLAY=<file or dir>: replays each flip's executions as one sequence on the probe's fresh runtime and
+// CVS2_VU1_REPLAY=<file or dir>: replays each flip's executions as one sequence on the probe's fresh runtime (through
+//   the P92 native programs, vu1_native.cpp, unless CVS2_VU1_NATIVE=0) and
 //   exits 0 only if every compared execution gives the same packets, data memory and VU1State. The stock VU1
 //   core keeps an XGKICK in flight across executions (two cycles per qword; finishXgkick can run in the next
 //   execution), so the first execution of each file is a warm-up: its inputs are restored in full and its
@@ -20,6 +21,7 @@
 //   executions (data memory, and code when the image changes) and must match.
 #include "runtime/ee_scheduler.h"
 #include "override_abi.h"
+#include "vu1_native.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -178,10 +180,7 @@ void traced_run(PS2Runtime *rt, bool resume, uint32_t pc, uint32_t top, uint32_t
         e.data_before.assign(mem.getVU1Data(), mem.getVU1Data() + PS2_VU1_DATA_SIZE);
         capture = &packets;
     }
-    if (resume)
-        vu.resume(mem.getVU1Code(), PS2_VU1_CODE_SIZE, mem.getVU1Data(), PS2_VU1_DATA_SIZE, rt->gs(), &mem, top, itop, 65536);
-    else
-        vu.execute(mem.getVU1Code(), PS2_VU1_CODE_SIZE, mem.getVU1Data(), PS2_VU1_DATA_SIZE, rt->gs(), &mem, pc, top, itop, 65536);
+    vu1_run(*rt, resume, pc, top, itop);  // P92: stock core unless CVS2_VU1_NATIVE=1 (see vu1_trace_install)
     capture = nullptr;
     ctx->vu0_vpu_stat = (ctx->vu0_vpu_stat & ~0x0600u) | (vu.state().stoppedByD ? 0x0200u : 0u) |
                         (vu.state().stoppedByT ? 0x0400u : 0u);
@@ -210,6 +209,7 @@ void vu1_trace_install(PS2Runtime &rt) {
         else if (std::sscanf(flips, "%llu", &a) == 1) rec_from = rec_to = a;
     }
     install_tap(rt);
+    if (!std::getenv("CVS2_VU1_NATIVE")) vu1_native_set_enabled(false);  // P92: record the stock core by default
     PS2Runtime *r = &rt;
     rt.memory().setVu1MscalCallback([r](uint32_t pc, uint32_t top, uint32_t itop) { traced_run(r, false, pc, top, itop); });
     rt.memory().setVu1MscntCallback([r](uint32_t top, uint32_t itop) { traced_run(r, true, 0, top, itop); });
@@ -223,6 +223,88 @@ void vu1_trace_finish() {
     if (run_file.is_open()) run_file.close();
 }
 
+// P92 CVS2_VU1_DIFF=<rounds>: instead of comparing with the recording, run every recorded execution from its
+// recorded inputs once on the stock core and once on the native programs and compare packets, data memory and
+// VU1State. Round 0 uses the inputs as recorded; each further round replaces some float-looking data words
+// (exponent 0x60..0x9F: vertices, matrices, not counts or GIF tags) with special values (signed zeros,
+// denormals, FLT_MIN/MAX, Inf, NaN, near-overflow), so the rare rounding/flag paths run too.
+namespace {
+int vu1_diff(PS2Runtime &rt, const std::vector<std::string> &files, const std::string &dir, int rounds) {
+    VU1Interpreter &vu = rt.vu1();
+    PS2Memory &mem = rt.memory();
+    static const uint32_t specials[] = {0x00000000u, 0x80000000u, 0x00000001u, 0x807FFFFFu, 0x00800000u, 0x80800000u,
+                                        0x7F7FFFFFu, 0xFF7FFFFFu, 0x7F800000u, 0xFF800000u, 0x7FC00000u, 0x7F000000u,
+                                        0xFEFFFFFFu, 0x01000000u, 0x3F800000u, 0xBF800000u};
+    uint64_t seed = 0x92;
+    auto rnd = [&seed]() { seed = seed * 6364136223846793005ull + 1442695040888963407ull; return uint32_t(seed >> 33); };
+    int compared = 0, bad = 0, native = 0;
+    for (int round = 0; round < rounds; ++round)
+        for (const std::string &f : files) {
+            std::ifstream in(f, std::ios::binary);
+            char magic[8]; in.read(magic, 8);
+            if (!in || std::memcmp(magic, kMagic, 8) || get32(in) != kVersion) { ++bad; continue; }
+            uint64_t loaded_code = 0;
+            for (uint32_t n = 0;; ++n) {
+                Exec e;
+                if (in.peek() == EOF || !read_exec(in, e)) break;
+                if (e.code != loaded_code) {
+                    char name[64]; std::snprintf(name, sizeof name, "/code_%016llx.bin", static_cast<unsigned long long>(e.code));
+                    std::ifstream c(dir + name, std::ios::binary);
+                    c.read(reinterpret_cast<char *>(mem.getVU1Code()), PS2_VU1_CODE_SIZE);
+                    mem.markVU1CodeModified();
+                    loaded_code = e.code;
+                }
+                std::vector<uint8_t> data = e.data_before;
+                data.resize(PS2_VU1_DATA_SIZE);
+                if (round) {
+                    for (int k = 0, hits = 0; k < 4096 && hits < 24; ++k) {
+                        const uint32_t at = (rnd() % (PS2_VU1_DATA_SIZE / 4)) * 4;
+                        uint32_t w; std::memcpy(&w, &data[at], 4);
+                        const uint32_t ex = (w >> 23) & 0xFFu;
+                        if (ex < 0x60u || ex > 0x9Fu) continue;
+                        const uint32_t s = specials[rnd() % (sizeof specials / sizeof *specials)];
+                        std::memcpy(&data[at], &s, 4);
+                        ++hits;
+                    }
+                }
+                std::vector<std::vector<uint8_t>> out[2];
+                std::vector<uint8_t> data_out[2];
+                VU1State state_out[2];
+                for (int side = 0; side < 2; ++side) {
+                    vu1_native_set_enabled(side == 1);
+                    std::memcpy(mem.getVU1Data(), data.data(), PS2_VU1_DATA_SIZE);
+                    std::memcpy(&vu.state(), e.state_before.data(), std::min(e.state_before.size(), sizeof(VU1State)));
+                    vu1_native_state_replaced();
+                    vu.state().dBitEnabled = e.dbit; vu.state().tBitEnabled = e.tbit;
+                    capture = &out[side];
+                    vu1_run(rt, e.kind != 0, e.pc, e.top, e.itop);
+                    capture = nullptr;
+                    data_out[side].assign(mem.getVU1Data(), mem.getVU1Data() + PS2_VU1_DATA_SIZE);
+                    state_out[side] = vu.state();
+                }
+                std::vector<uint8_t> stock_state(sizeof(VU1State));
+                std::memcpy(stock_state.data(), &state_out[0], sizeof(VU1State));
+                const bool ok = out[0] == out[1] && data_out[0] == data_out[1] && same_state(state_out[1], stock_state);
+                ++compared;
+                if (round && n && (out[0] != e.packets || !same_state(state_out[0], e.state_after))) ++native;  // mutation changed the output
+                if (!ok && ++bad <= 20) {
+                    std::printf("%s #%u round %d (%s pc %x): packets %s, data %s, state %s\n", f.c_str(), n, round,
+                                e.kind ? "resume" : "execute", e.pc, out[0] == out[1] ? "same" : "DIFFERENT",
+                                data_out[0] == data_out[1] ? "same" : "DIFFERENT",
+                                same_state(state_out[1], stock_state) ? "same" : "DIFFERENT");
+                    const uint8_t *a = reinterpret_cast<const uint8_t *>(&state_out[0]), *b = reinterpret_cast<const uint8_t *>(&state_out[1]);
+                    for (size_t k = 0; k < offsetof(VU1State, cycles); ++k)
+                        if (a[k] != b[k]) { std::printf("  first state byte %zu stock %02x native %02x\n", k, a[k], b[k]); break; }
+                }
+            }
+        }
+    vu1_native_set_enabled(true);
+    std::printf("vu1_diff: %d executions compared over %d rounds (%d mutated executions changed the stock output), %d different\n",
+                compared, rounds, native, bad);
+    return bad || !compared ? 1 : 0;
+}
+}  // namespace
+
 int vu1_replay(PS2Runtime &rt, uint8_t *, const char *path) {
     std::vector<std::string> files;
     if (std::filesystem::is_directory(path)) {
@@ -233,6 +315,7 @@ int vu1_replay(PS2Runtime &rt, uint8_t *, const char *path) {
     const std::string dir = std::filesystem::is_directory(path) ? std::string(path) : std::filesystem::path(path).parent_path().string();
     forward_to_gs = false;
     install_tap(rt);
+    if (const char *rounds = std::getenv("CVS2_VU1_DIFF")) return vu1_diff(rt, files, dir, std::max(1, std::atoi(rounds)));
     VU1Interpreter &vu = rt.vu1();
     PS2Memory &mem = rt.memory();
     int bad = 0, compared = 0, warmup = 0, drift = 0;
@@ -242,6 +325,7 @@ int vu1_replay(PS2Runtime &rt, uint8_t *, const char *path) {
         char magic[8]; in.read(magic, 8);
         if (!in || std::memcmp(magic, kMagic, 8) || get32(in) != kVersion) { std::printf("%s: unreadable\n", f.c_str()); ++bad; continue; }
         vu.reset();
+        vu1_native_state_replaced();
         uint64_t loaded_code = 0;
         for (uint32_t n = 0;; ++n) {
             Exec e;
@@ -255,7 +339,10 @@ int vu1_replay(PS2Runtime &rt, uint8_t *, const char *path) {
                 loaded_code = e.code;
             }
             std::memcpy(mem.getVU1Data(), e.data_before.data(), std::min<size_t>(e.data_before.size(), PS2_VU1_DATA_SIZE));
-            if (n == 0) std::memcpy(&vu.state(), e.state_before.data(), std::min(e.state_before.size(), sizeof(VU1State)));
+            if (n == 0) {
+                std::memcpy(&vu.state(), e.state_before.data(), std::min(e.state_before.size(), sizeof(VU1State)));
+                vu1_native_state_replaced();
+            }
             else if (!same_state(vu.state(), e.state_before)) {
                 ++drift;
                 std::printf("%s #%u: replayed VU1State differs from the recorded input\n", f.c_str(), n);
@@ -263,10 +350,7 @@ int vu1_replay(PS2Runtime &rt, uint8_t *, const char *path) {
             vu.state().dBitEnabled = e.dbit; vu.state().tBitEnabled = e.tbit;
             std::vector<std::vector<uint8_t>> out;
             capture = &out;
-            if (e.kind)
-                vu.resume(mem.getVU1Code(), PS2_VU1_CODE_SIZE, mem.getVU1Data(), PS2_VU1_DATA_SIZE, rt.gs(), &mem, e.top, e.itop, 65536);
-            else
-                vu.execute(mem.getVU1Code(), PS2_VU1_CODE_SIZE, mem.getVU1Data(), PS2_VU1_DATA_SIZE, rt.gs(), &mem, e.pc, e.top, e.itop, 65536);
+            vu1_run(rt, e.kind != 0, e.pc, e.top, e.itop);  // P92: native programs unless CVS2_VU1_NATIVE=0
             capture = nullptr;
             if (n == 0) { ++warmup; continue; }
             size_t same = 0;
@@ -290,6 +374,7 @@ int vu1_replay(PS2Runtime &rt, uint8_t *, const char *path) {
             }
         }
     }
+    vu1_native_report();
     std::printf("vu1_replay: %d executions compared (%llu packets), %d warm-up, %d different, %d state drifts\n",
                 compared, static_cast<unsigned long long>(packets_total), warmup, bad, drift);
     return bad || drift || !compared ? 1 : 0;
