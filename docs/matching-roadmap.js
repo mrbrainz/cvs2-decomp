@@ -220,6 +220,24 @@
     "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
     "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged.",
     "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation)."
+   },
+   {
+    "id": "R199",
+    "order": 144,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match: Matching tools",
+    "read": [
+     "tools/match_db.py (offer_draft)",
+     "tools/matching.py (bands)",
+     "try/scratch/d26_seeded/sweep.py"
+    ],
+    "title": "Store seeded scores for targets whose matching.db best_diff predates the seeded build",
+    "description": "D26 run 6 (2026-11-24) rescored every stored draft in the 402 seeded TUs: 428 of 762 live targets score worse under the seeded compile than their stored best_diff, which was measured unseeded. offer_draft keeps only strictly lower diffs, so bands, claim order and the dashboard still rank these by stale numbers (gr/vm_left_check shows 1, scores 3). Each target has a seeded_rescore history event with the seeded diff. Add a way to replace best_diff with the current-compiler score (a rescore command or a compiler-epoch field) and apply it to these targets.",
+    "done_when": "matching.py bands for seeded TUs reports the seeded tucmp score; tested in tools/test_match_db.py.",
+    "origin": "2026-11-24 D26 run 6"
    }
   ],
   "completed_ids": [
