@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void pls1d_pos_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*pls1d_mv0_jmp_tbl__75[])();
@@ -266,4 +267,19 @@ void pls1d_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_pos_set);
+extern struct { s16 x; s16 y; } pls1d_pos_tbl[];
+static void pls1d_pos_set(PLW *wk) {
+    PLW *mwk;
+    s16 dx;
+
+    mwk = wk->owner;
+    wk->pos_x = mwk->pos_x;
+    wk->pos_y = mwk->pos_y;
+    dx = mwk->unk_048 * pls1d_pos_tbl[(u8)wk->unk_021].x;
+    wk->pos_y += (s16)(mwk->unk_04C * pls1d_pos_tbl[(u8)wk->unk_021].y);
+    if (mwk->dir == 0) {
+        wk->pos_x += dx;
+    } else {
+        wk->pos_x -= dx;
+    }
+}
