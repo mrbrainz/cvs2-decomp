@@ -18,7 +18,7 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-M2C_UNK ending_set_sub(M2C_UNK *, M2C_UNK);
+static s32 ending_set_sub(s32 *arg0_, s32 arg1);
 extern M2C_UNK exbs_set01_tbl;
 static void exbs_set01();
 s32 StaffrollMain();
@@ -1553,7 +1553,48 @@ void *arg0;
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub);
+extern u8 end_ang_tbl[];
+extern u8 end_pos_tbl[];
+extern u8 end_scl_tbl[];
+static s32 ending_set_sub(s32 *arg0_, s32 arg1) {
+    typedef struct { f32 x, y, z; } V3x;
+
+    s32 i;
+    u8 *e;
+    f32 zero = 0.0f;
+
+    for (i = 0; i < arg1; i++) {
+        e = (u8 *)Pull_work(0, 3, 0);
+        if (e == 0) {
+            return;
+        }
+        *(void **)(e + 0x10) = exbs_set_move;
+        *(s8 *)(e + 2) = 0;
+        *(s8 *)(e + 0x22) = i;
+        *(s8 *)(e + 0x23) = ((s8 *)arg0_)[0];
+        *(s8 *)(e + 7) = ((s8 *)arg0_)[1];
+        *(V3x *)(e + 0x30) = ((V3x *)&end_pos_tbl)[((s8 *)arg0_)[2]];
+        *(V3x *)(e + 0x7C) = ((V3x *)&end_ang_tbl)[((s8 *)arg0_)[3]];
+        *(V3x *)(e + 0x48) = ((V3x *)&end_scl_tbl)[((s8 *)arg0_)[4]];
+        *(s32 *)(e + 0x90) = ((s8 *)arg0_)[5];
+        *(s16 *)(e + 0x88) = *(s16 *)(e + 0x90);
+        *(u8 **)(e + 0x2C) = model_work + 0x40;
+        *(s16 *)(e + 0x1C) = 0;
+        *(s16 *)(e + 0x1E) = 0;
+        *(s8 *)(e + 0x8F) = 0;
+        *(s32 *)(e + 0x28) = 1;
+        arg0_ = (s32 *)((s8 *)arg0_ + 6);
+        if (*(f32 *)(e + 0x7C) != zero) {
+            *(s32 *)(e + 0x28) |= 2;
+        }
+        if (*(f32 *)(e + 0x80) != zero) {
+            *(s32 *)(e + 0x28) |= 4;
+        }
+        if (*(f32 *)(e + 0x84) != zero) {
+            *(s32 *)(e + 0x28) |= 8;
+        }
+    }
+}
 
 typedef struct { f32 x, y, z; } EV3;
 extern u8 end_ang_tbl[];
@@ -1598,9 +1639,48 @@ void ending_set_sub2(s8 *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub3);
+static s32 ending_set_sub3(s32 *arg0_, s32 arg1);
+static s32 ending_set_sub3(s32 *arg0_, s32 arg1) {
+    typedef struct { f32 x, y, z; } V3x;
 
-M2C_UNK ending_set_sub3(M2C_UNK *, M2C_UNK);
+    s32 i;
+    u8 *e;
+    f32 zero = 0.0f;
+
+    for (i = 0; i < arg1; i++) {
+        e = (u8 *)Pull_work(0, 6, 0);
+        if (e == 0) {
+            return;
+        }
+        *(void **)(e + 0x10) = exbs_set_move;
+        *(s8 *)(e + 2) = 0;
+        *(s8 *)(e + 0x22) = i;
+        *(s8 *)(e + 0x23) = ((s8 *)arg0_)[0];
+        *(s8 *)(e + 7) = ((s8 *)arg0_)[1];
+        *(V3x *)(e + 0x30) = ((V3x *)&end_pos_tbl)[((s8 *)arg0_)[2]];
+        *(V3x *)(e + 0x7C) = ((V3x *)&end_ang_tbl)[((s8 *)arg0_)[3]];
+        *(V3x *)(e + 0x48) = ((V3x *)&end_scl_tbl)[((s8 *)arg0_)[4]];
+        *(s32 *)(e + 0x90) = ((s8 *)arg0_)[5];
+        *(s16 *)(e + 0x88) = *(s16 *)(e + 0x90);
+        *(u8 **)(e + 0x2C) = model_work + 0x40;
+        *(s16 *)(e + 0x1C) = 0;
+        *(s16 *)(e + 0x1E) = 0;
+        *(s8 *)(e + 0x8F) = 0;
+        *(s32 *)(e + 0x28) = 1;
+        arg0_ = (s32 *)((s8 *)arg0_ + 6);
+        if (*(f32 *)(e + 0x7C) != zero) {
+            *(s32 *)(e + 0x28) |= 2;
+        }
+        if (*(f32 *)(e + 0x80) != zero) {
+            *(s32 *)(e + 0x28) |= 4;
+        }
+        if (*(f32 *)(e + 0x84) != zero) {
+            *(s32 *)(e + 0x28) |= 8;
+        }
+    }
+}
+
+static s32 ending_set_sub3(s32 *arg0_, s32 arg1);
 extern s32 exbs_set00_tbl[];
 extern M2C_UNK exbs_set00_tbl1;
 static void exbs_set00(void) {

@@ -275,4 +275,25 @@ void nfDisp(PLW *wk) {
     nfDisp_Sprite(np, wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", han2zen);
+extern u8 *zen_tbl;
+void han2zen(u8 *src, u8 *dst);
+void han2zen(u8 *src, u8 *dst) {
+    s32 c;
+    u8 *t;
+
+    while ((c = *src) != 0) {
+        if (((c >= 0x80) && (c <= 0x9F)) || ((c >= 0xE0) && (c < 0x100))) {
+            dst[0] = c;
+            dst[1] = src[1];
+            src += 2;
+            dst += 2;
+        } else {
+            src += 1;
+            t = zen_tbl + (c * 2);
+            dst[0] = t[0];
+            dst[1] = t[1];
+            dst += 2;
+        }
+    }
+    *dst = 0;
+}

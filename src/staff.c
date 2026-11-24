@@ -251,7 +251,51 @@ static void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_name_set);
+extern u8 model_work[];
+extern f32 name_fad_tbl[];
+extern M2C_UNK name_scl_tbl;
+extern f32 wait_speed_tbl[];
+static void staff_name_set(s32 arg0, s32 arg1, s32 arg2, f32 arg3);
+static void staff_name_set(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
+    f32 *temp_t0;
+    f32 var_f0;
+    f32 var_f1;
+    s32 temp_a2;
+    s32 temp_t1;
+    u32 temp_v1;
+    u32 temp_v1_2;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = staff_mv;
+        M2C_FIELD(temp_v0, s8 *, 2) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 6;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x22) = arg2;
+        M2C_FIELD(temp_v0, f32 *, 0x30) = arg3;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x4411);
+        M2C_FIELD(temp_v0, s16 *, 0x88) = 0x21;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        temp_a2 = arg0 & 0xFF;
+        temp_v1 = (u8)(temp_a2 % 9);
+        var_f0 = (f32) (u32) temp_v1;
+        temp_v1_2 = (u8)(temp_a2 / 9);
+        M2C_FIELD(temp_v0, f32 *, 0x100) = (f32) (0.109375f * var_f0);
+        var_f1 = (f32) (u32) temp_v1_2;
+        M2C_FIELD(temp_v0, f32 *, 0x104) = (f32) (0.109375f * var_f1);
+        M2C_FIELD(temp_v0, f32 *, 0x58) = wait_speed_tbl[Sys->unk_03B[0xCE]];
+        temp_t0 = (f32 *) ((u8 *)&name_scl_tbl + ((arg2 & 0xFF) * 4));
+        temp_t1 = (arg1 & 0xFF) * 3;
+        M2C_FIELD(temp_v0, f32 *, 0x48) = (f32) *temp_t0;
+        M2C_FIELD(temp_v0, f32 *, 0x4C) = (f32) *temp_t0;
+        M2C_FIELD(temp_v0, f32 *, 0x50) = 1.0f;
+        M2C_FIELD(temp_v0, f32 *, 0x64) = name_fad_tbl[temp_t1];
+        M2C_FIELD(temp_v0, f32 *, 0x68) = name_fad_tbl[temp_t1 + 1];
+        M2C_FIELD(temp_v0, f32 *, 0x6C) = name_fad_tbl[temp_t1 + 2];
+    }
+}
 
 static void staff_mv(void *arg0) {
     staff_mv_jmp__243[M2C_FIELD(arg0, s8 *, 0x23)]();

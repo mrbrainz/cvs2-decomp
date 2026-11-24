@@ -180,6 +180,75 @@ void dm09_01_0002(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_01_0003);
+void dm09_01_0003(PLW *wk);
+void dm09_01_0003(PLW *wk) {
+    f32 *p_a0;
+    f32 t0, t1, t2;
+    s16 k;
+    s16 n;
+    s32 m;
+    s8 st;
+
+    st = wk->unk_004;
+    p_a0 = (f32 *)((u8 *)wk + 0xA0);
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->timer = 0x64;
+        wk->timer2 = 0xA0;
+        wk->disp_flags = wk->disp_flags | 0x400;
+        wk->scale_z_bits = 0;
+        wk->scale_y_bits = 0;
+        wk->scale_x_bits = 0;
+        wk->unk_070 = 0.15f / (f32)wk->timer;
+        break;
+    case 1:
+        wk->timer = wk->timer - 1;
+        wk->timer2 = wk->timer2 - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 1;
+            wk->disp_flags = wk->disp_flags | 0x20;
+            wk->scale_x = 0.15f;
+            wk->alpha = 1.0f;
+            wk->timer = 0x5A - wk->timer2;
+            n = wk->timer;
+            m = n * (n - 1);
+            k = n + (m / 2);
+            t0 = wk->unk_070;
+            t0 = (t0 - wk->unk_030) / (f32)k;
+            wk->unk_070 = t0;
+            wk->unk_054 = t0;
+            t1 = (wk->unk_074 - wk->unk_034) / (f32)k;
+            wk->unk_074 = t1;
+            wk->unk_058 = t1;
+            t2 = (wk->unk_078 - wk->unk_050) / (f32)k;
+            wk->unk_078 = t2;
+            wk->unk_05C = t2;
+            *p_a0 = 1.0f / (f32)wk->timer;
+            break;
+        }
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        break;
+    case 2:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_030 = wk->unk_030 + wk->unk_054;
+        wk->unk_054 = wk->unk_054 + wk->unk_070;
+        wk->unk_034 = wk->unk_034 + wk->unk_058;
+        wk->unk_058 = wk->unk_058 + wk->unk_074;
+        wk->unk_050 = wk->unk_050 + wk->unk_05C;
+        wk->unk_05C = wk->unk_05C + wk->unk_078;
+        wk->alpha = wk->alpha - *p_a0;
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_spko_set);

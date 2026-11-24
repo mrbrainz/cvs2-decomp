@@ -753,12 +753,38 @@ static void cmd_exit(void) {
     M2C_FIELD(kb, s32 *, 4) = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_henkan);
+static s32 kata_kouho_set(void);
+static s32 kata_kouho_set(void);
+extern char *nn_tbl[2];
+extern u8 nihongo[];
+extern u8 zenpo[];
+M2C_UNK apiask_19_Henkan(u8 *, u8 *, u8 *);
+M2C_UNK strncpy(void *, s32, M2C_UNK);
+static M2C_UNK cmd_henkan(void);
+static M2C_UNK cmd_henkan(void) {
+    u8 *p;
+    u8 c;
+    u8 d;
+
+    for (p = inbuf; *p != 0; p += 2) {
+        c = *p;
+        d = p[2];
+        if (c == 'N' || c == 'n') {
+            if (d != 'Y' && d != 'y') {
+                strncpy(p, (s32)nn_tbl[p[1] - 1], 2);
+            }
+        }
+    }
+    han2zen2(inbuf, nihongo);
+    M2C_FIELD(kb, s32 *, 0x5C) = apiask_19_Henkan(nihongo, kouho, kouzoku);
+    kata_kouho_set();
+    zenpo[0] = 0;
+    M2C_FIELD(kb, s8 *, 0x4C) = 1;
+}
 
 extern u8 kouho[];
 extern u8 kouzoku[];
 M2C_UNK apiask_38_FirstHenkanToHira(u8 *, u8 *);
-static s32 kata_kouho_set(void);
 static void cmd_muhenkan();
 static void cmd_muhenkan(void) {
     if (M2C_FIELD(kb, s32 *, 0x5C) > 1) {
@@ -771,7 +797,6 @@ static void cmd_muhenkan(void) {
     }
 }
 
-static s32 kata_kouho_set(void);
 M2C_UNK apiask_25_FirstKakutei(s32, u8 *, u8 *, u8 *, s16 *);
 s32 apiask_35_PrevBunsetu(u8 *, u8 *);
 s32 apiask_36_NextBunsetu(u8 *, u8 *);
@@ -1285,7 +1310,7 @@ static void key_kata_hira(void) {
 }
 
 s32 apiask_20_PrevKouho(M2C_UNK *, M2C_UNK *);
-M2C_UNK cmd_henkan();
+static M2C_UNK cmd_henkan(void);
 extern u8 kouho[];
 extern u8 kouzoku[];
 static void key_henkan();

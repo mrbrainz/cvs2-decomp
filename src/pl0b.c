@@ -520,7 +520,7 @@ static s32 com_otosi_ck(s32 arg0);
 static s32 com_ouka_ck(s32 arg0);
 s32 com_provoke_001E7480(s32);
 static s32 com_senpu_ck(s32 arg0);
-s32 com_senpu_ck2(s32);
+static s32 com_senpu_ck2(s32 arg0);
 static s32 com_sp_hadou_ck();
 static s32 com_sp_midare_ck(s32 arg0);
 static s32 com_sp_senpu_ck(s32 arg0);
@@ -666,7 +666,48 @@ static s32 com_senpu_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", com_senpu_ck2);
+extern void (*pl0b_sp_tbl__502[])();
+extern void (*pl0b_sp1_tbl__540[])();
+extern void (*pl0b_sp2_tbl__579[])();
+extern void (*pl0b_sp3_tbl__615[2])();
+extern void (*pl0b_sp4_tbl__624[])();
+extern void (*pl0b_sp5_tbl__658[])();
+extern void (*pl0b_sp6_tbl__686[])();
+extern void (*pl0b_sp7_tbl__755[])();
+extern void (*pl0b_sp8_tbl__799[])();
+extern void (*pl0b_sp9_tbl__829[])();
+extern void (*pl0b_spa_tbl__855[])();
+extern void (*pl0b_spb_tbl__883[])();
+extern void (*pl0b_sp1_tbl__910[])();
+extern void (*pl0b_spd_tbl__953[])();
+extern void (*pl0b_spe_tbl__988[])();
+extern void (*pl0b_nage_tbl1__1135[])();
+extern void (*pl0b_nage_tbl__1134[])();
+static s32 com_senpu_ck2(s32 arg0) {
+    void *temp_s0;
+    u16 lv;
+    u8 *p;
+    u8 *q;
+
+    temp_s0 = (void *)(arg0 + 0x318);
+    if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7) && (M2C_FIELD(arg0, u16 *, 0x200) == 2)) {
+        M2C_FIELD(temp_s0, s8 *, 4) = 1;
+        if ((cmd_214k_check((PLW *)arg0, temp_s0) == 1) && (M2C_FIELD(arg0, s8 *, 0x157) != 0)) {
+            M2C_FIELD(arg0, s8 *, 0x3C4) = 1;
+            M2C_FIELD(arg0, s8 *, 0x3C5) = 0;
+            lv = M2C_FIELD(arg0, u16 *, 0x4FE);
+            p = (u8 *)(arg0 + 0x3C0);
+            q = &p[5];
+            if (lv & 0x40) {
+                *q = 2;
+            } else if (lv & 0x20) {
+                *q = 1;
+            }
+            pl_com_clr(temp_s0);
+        }
+    }
+    return 0;
+}
 
 static s32 com_jsenpu_ck(PLW *pl) {
     s32 temp_s0;
@@ -719,7 +760,6 @@ s32 com_provoke_001E7480(s32 arg0) {
     return 0;
 }
 
-extern void (*pl0b_sp_tbl__502[])();
 void pl0b_special();
 void pl0b_special(PLW *wk) {
     pl0b_sp_tbl__502[(u16) wk->unk_200]();
@@ -778,7 +818,6 @@ void pl0b_sp02(PLW *wk) {
     }
 }
 
-extern void (*pl0b_sp1_tbl__540[])();
 void pl0b_sp1();
 void pl0b_sp1(PLW *wk) {
     pl0b_sp1_tbl__540[wk->step]();
@@ -857,7 +896,6 @@ void pl0b_sp13(PLW *wk) {
     pl_char_move(wk);
 }
 
-extern void (*pl0b_sp2_tbl__579[])();
 void pl0b_sp2();
 void pl0b_sp2(PLW *wk) {
     pl0b_sp2_tbl__579[wk->step]();
@@ -935,7 +973,6 @@ void pl0b_sp23(PLW *wk) {
     pl_char_move(wk);
 }
 
-extern void (*pl0b_sp3_tbl__615[2])();
 void pl0b_sp3();
 void pl0b_sp3(PLW *wk) {
     pl0b_sp3_tbl__615[wk->step]();
@@ -950,7 +987,6 @@ void pl0b_sp30(PLW *wk) {
     pl_char_set(wk, 2, 9);
 }
 
-extern void (*pl0b_sp4_tbl__624[])();
 void pl0b_sp4();
 void pl0b_sp4(PLW *wk) {
     pl0b_sp4_tbl__624[wk->step]();
@@ -1014,7 +1050,6 @@ void pl0b_sp41(PLW *wk) {
     pl_char_move(wk);
 }
 
-extern void (*pl0b_sp5_tbl__658[])();
 void pl0b_sp5();
 void pl0b_sp5(PLW *wk) {
     pl0b_sp5_tbl__658[wk->step]();
@@ -1062,7 +1097,6 @@ void pl0b_sp53(PLW *wk) {
     }
 }
 
-extern void (*pl0b_sp6_tbl__686[])();
 void pl0b_sp6();
 void pl0b_sp6(PLW *wk) {
     pl0b_sp6_tbl__686[wk->step]();
@@ -1189,7 +1223,6 @@ void pl0b_sp65(PLW *wk) {
     }
 }
 
-extern void (*pl0b_sp7_tbl__755[])();
 void pl0b_sp7();
 void pl0b_sp7(PLW *wk) {
     pl0b_sp7_tbl__755[wk->step]();
@@ -1263,7 +1296,6 @@ void pl0b_sp74(PLW *wk) {
     }
 }
 
-extern void (*pl0b_sp8_tbl__799[])();
 void pl0b_sp8();
 void pl0b_sp8(PLW *wk) {
     pl0b_sp8_tbl__799[wk->step]();
@@ -1338,7 +1370,6 @@ void pl0b_sp82(PLW *wk) {
     }
 }
 
-extern void (*pl0b_sp9_tbl__829[])();
 void pl0b_sp9();
 void pl0b_sp9(PLW *wk) {
     pl0b_sp9_tbl__829[wk->step]();
@@ -1386,7 +1417,6 @@ void pl0b_sp92(PLW *wk) {
     pl_rate_add_x(wk);
 }
 
-extern void (*pl0b_spa_tbl__855[])();
 void pl0b_spa();
 void pl0b_spa(PLW *wk) {
     pl0b_spa_tbl__855[wk->step]();
@@ -1431,7 +1461,6 @@ void pl0b_spa3(PLW *wk) {
     pl_char_move(wk);
 }
 
-extern void (*pl0b_spb_tbl__883[])();
 void pl0b_spb();
 void pl0b_spb(PLW *wk) {
     pl0b_spb_tbl__883[wk->step]();
@@ -1477,7 +1506,6 @@ void pl0b_spb2(PLW *wk) {
     }
 }
 
-extern void (*pl0b_sp1_tbl__910[])();
 void pl0b_spc();
 void pl0b_spc(PLW *wk) {
     pl0b_sp1_tbl__910[wk->step]();
@@ -1555,7 +1583,6 @@ void pl0b_spc3(PLW *wk) {
     pl_char_move(wk);
 }
 
-extern void (*pl0b_spd_tbl__953[])();
 void pl0b_spd();
 void pl0b_spd(PLW *wk) {
     pl0b_spd_tbl__953[wk->step]();
@@ -1626,7 +1653,6 @@ void pl0b_spd3(PLW *wk) {
     pl_char_move(wk);
 }
 
-extern void (*pl0b_spe_tbl__988[])();
 void pl0b_spe();
 void pl0b_spe(PLW *wk) {
     pl0b_spe_tbl__988[wk->step]();
@@ -1875,8 +1901,6 @@ static s32 pshl_vs_atck_ck(PLW *arg0) {
     return 0;
 }
 
-extern void (*pl0b_nage_tbl1__1135[])();
-extern void (*pl0b_nage_tbl__1134[])();
 void pl0b_nage();
 void pl0b_nage(PLW *wk) {
     if (wk->unk_1DA[2] != 0) {

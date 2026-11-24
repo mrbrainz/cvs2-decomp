@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void balrog_lever(PLW *wk);
 static void kabe_jmp_set(void *arg0, s32 arg1);
 static void pl08_sp2_to_land();
 static void pl08_sp6_to_land();
@@ -1175,7 +1176,29 @@ static void barcelona_set(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", balrog_lever);
+static void balrog_lever(PLW *wk) {
+    PLW *opp = wk->opp;
+    s32 d;
+    u16 lv;
+
+    if (wk->unk_549 != 0) {
+        d = opp->pos_x - wk->pos_x;
+        if (d > 8) {
+            wk->pos_x += 4;
+        } else if (d < 8) {
+            wk->pos_x -= 4;
+        }
+    } else {
+        lv = wk->raw_lever;
+        if (lv & 0xC) {
+            if (lv & 4) {
+                wk->pos_x -= 4;
+            } else {
+                wk->pos_x += 4;
+            }
+        }
+    }
+}
 
 extern void (*pl08_sp3_tbl__723[])();
 void pl08_sp3();
