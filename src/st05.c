@@ -609,7 +609,26 @@ static void st05_0f_model_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_0F_move);
+extern s8 st05_0f_num[4];
+void st05_0F_move(PLW *arg0);
+void st05_0F_move(PLW *arg0) {
+    s8 temp_v1;
+
+    temp_v1 = arg0->unk_004;
+    switch (temp_v1) {
+    case 0:
+        arg0->unk_004 = (s8) (temp_v1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_006 = 0;
+        arg0->timer2 = 0;
+        arg0->timer = 0;
+        arg0->step = st05_0f_num[arg0->unk_022];
+        /* fallthrough */
+    case 1:
+        st05_0f_model_move(arg0);
+        break;
+    }
+}
 
 static void st05_10_pull_sub(void);
 extern u8 st05_s215_pos[];
