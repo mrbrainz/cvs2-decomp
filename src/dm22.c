@@ -63,7 +63,7 @@ void dm22_init(PLW *wk) {
 }
 
 M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK dm22_work_set(s16);
+M2C_UNK dm22_work_set(s32);
 static s32 st08_01_set(void);
 void dm22_wait();
 void dm22_wait(void) {
@@ -174,7 +174,43 @@ static void dm22_mes_move(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_set);
+typedef struct { u8 b[2]; } dm22_u8x2;
+extern dm22_u8x2 anon_155_003F0180;
+
+extern u8 dm22_set_tbl[];
+extern void *Pull_work();
+static void dm22_work_ini(PLW *wk);
+static void dm22_work_move();
+M2C_UNK dm22_work_set(s32 arg0) {
+    s32 i;
+    s32 mask;
+    dm22_u8x2 tbl;
+    s8 *p;
+    PLW *wk;
+
+    mask = 1 << arg0;
+    tbl = anon_155_003F0180;
+    i = 0;
+    p = (s8 *)dm22_set_tbl;
+    for (;;) {
+        if (p[0] < 0) {
+            break;
+        }
+        if (mask & p[2]) {
+            if ((wk = Pull_work(0, tbl.b[p[3]], 0)) != 0) {
+                wk->move = dm22_work_move;
+                wk->unk_023 = i;
+                wk->unk_020 = arg0;
+                dm22_work_ini(wk);
+            } else {
+                break;
+            }
+        }
+        p += 4;
+        i++;
+    }
+}
+
 
 struct batch_vec3 { f32 x, y, z; };
 extern u8 model_work[];
