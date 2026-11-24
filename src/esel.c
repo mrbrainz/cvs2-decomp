@@ -304,7 +304,24 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_sanka_ini);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_set);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_crs_seek);
+extern s8 cursor_id_003D71D0[12][12];
+static s32 esel_crs_seek(s8 pl, s8 id);
+static s32 esel_crs_seek(s8 pl, s8 id) {
+    s8 i;
+    s8 j;
+
+    for (i = 0; i < 12; i++) {
+        for (j = 0; j < 12; j++) {
+            if (id == cursor_id_003D71D0[i][j]) {
+                SelectWork.v_u8[0xF + pl * 2] = i;
+                SelectWork.v_u8[0xE + pl * 2] = j;
+                SelectWork.v_u8[6 + pl] = id;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_sub);
 
