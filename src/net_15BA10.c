@@ -45,9 +45,66 @@ void network_mode00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode01);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode02);
-
 M2C_UNK demo_exit_sub();
+s32 netfile_load_move();
+s32 modem_setting(void);
+void network_mode02(void);
+void network_mode02(void) {
+    switch (Sys->unk_000[7]) {
+    case 0:
+        switch (Sys->unk_000[4]) {
+        case 0:
+            Sys->unk_000[4] += 1;
+            Sys->unk_000[6] = 0;
+            dcon_task_init();
+            break;
+        case 1:
+            if (netfile_load_move() != 0) {
+                Sys->unk_000[4] += 1;
+            }
+            break;
+        case 2:
+            switch (dcon_task()) {
+            case 0:
+                break;
+            case 1:
+                demo_exit_sub();
+                break;
+            case 2:
+                Sys->unk_000[3] = 0;
+                Sys->unk_000[4] = 0;
+                Sys->unk_000[5] = 0;
+                break;
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (modem_setting()) {
+        case 0:
+            break;
+        case 1:
+            Sys->unk_000[7] = 0;
+            Sys->unk_000[4] = 2;
+            dcon_task_init();
+            break;
+        case 2:
+            Sys->unk_000[3] = 1;
+            Sys->unk_000[4] = 0;
+            break;
+        }
+        break;
+    case 3:
+        Sys->unk_000[3] = 4;
+        Sys->unk_000[4] = 0;
+        break;
+    case 2:
+        Sys->unk_000[3] += 1;
+        screen_fade_set(-1, 0x10, 1);
+        break;
+    }
+}
+
 void network_mode03();
 void network_mode03(void) {
     if (screen_fade_ck() == 0) {
@@ -105,9 +162,7 @@ void network_mode04(void) {
 }
 
 extern u8 network_work[];
-s32 netfile_load_move();
 s32 nwSetMenu_ModemSetting(u8 *);
-s32 modem_setting(void);
 s32 modem_setting(void) {
     s32 var_v0;
     s16 temp_v1;
