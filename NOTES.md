@@ -51,6 +51,14 @@
   - As a result, the m2c draft never used incoming `wk`, omitting the entry copy `paddub $v0, $a0, $zero` (reported as `target-only paddub; similarity 0.958`, diff=1). The permuter could never bridge the gap because the underlying call graph was wrong.
   - Fully resolved in R71 (commit 52d8178) by defining `a0_work_calc` as `static` in `em_184520.c`, matching `es_read7`, `if_read7`, and `sw_read7` byte-for-byte.
 
+### MWCC PS2 `helper_use_regs[0]` leak across multi-file builds (D19 / D23 / D27 findings)
+- **Root cause of the ~61-function `a2/a3/t0` vs `a0/a1/a2` register-shift cluster:**
+  - In `mwccps2.exe` (`2.4.1.01`, `mwcps2-2.4-001213`), PS2 MIPS CodeGen records synthesized runtime-helper argument registers in static `helper_use_regs[7]` at VA `0x5355C8` (`[0]` GPR mask at `0x5355C8`, `[1]` FPR mask at `0x5355CC`).
+  - `setup_helper_arg` (`VA 0x4A2500`) ORs GPR argument bits into `0x5355C8` (`0x4A259D`, e.g. `0x30` = `$a0 | $a1` for 2-arg `double` helpers `dpadd`/`dpsub`/`dpmul`/`dpdiv`/`_dpf*`) and FPR bits into `0x5355CC` (`0x4A25F7`, `$f12` for `(s32)`/`(s16)` float casts -> `fptosi` at `VA 0x49EC40` and `(u32)` -> `fptoui`).
+  - `emit_runtime_helper_jal` (`VA 0x4A24D0`) passes `0x5355C8` to `emit_jal` (`VA 0x4A1700`), which marks every bit in `0x5355C8` as `OPERAND_USE` (`0x4A1939`), and `0x4A24EB..0x4A24F6` contains an empty `0..6` loop that never clears `0x5355C8`.
+  - In a multi-file `mwccps2.exe -O3,p -c a.c b.c ...` build (CodeWarrior IDE batch compile), once an earlier TU emits a 2-GPR-arg `double` helper (`set_136DB0` `0x136DB0` `dpadd`, `plmatinit` `0x1399E0` `dpmul`, `draw_13D3E0` `0x13D3E0` `_dpflt`), `0x5355C8` remains `0x30` (`$a0 | $a1`) for every subsequent TU in that process. Every later synthesized `fptosi`/`fptoui`/`litodp`/`_dpfle` call (from C casts/conversions, *not* explicit `fptosi()` C calls) therefore marks `$a0` and `$a1` used, making them live backward up to the preceding `jal` or function entry.
+  - Same-TU siblings without float-to-int casts (`pls26` `type08_int`/`type0D_int`) and all 159 already-matched `fptosi`/`fptoui` functions in `src/` (0 CFG counterexamples writing a non-arg `$a0`/`$a1` temp on a `jal`-free path to `fptosi`/`fptoui`) are unaffected (`0` byte changes across 131 functions in `pls26`, `move_284F70`, `bat`, `pls1a`; 11/11 tested D19/D26 targets score `MATCH` in `try/scratch/d19_h12/repro_0x5355c8.py`).
+
 ## Memory map (vram, from crt0 + symbols)
 | Range | Content | Evidence |
 |---|---|---|
