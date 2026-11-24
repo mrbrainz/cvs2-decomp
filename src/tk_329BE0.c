@@ -263,7 +263,7 @@ void nwSetEff_AutoSelectMark(s8 arg0) {
 
 extern u8 COM_R_No_0;
 extern s32 net_time_flag;
-extern u8 net_time_move[];
+static void net_time_move(void *arg0);
 void net_time_disp(void) {
     void *temp_v0;
 
@@ -279,4 +279,86 @@ void net_time_disp(void) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", net_time_str);
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", net_time_move);
+extern u16 tk_dc_sw[];
+extern void net_time_str(f32);
+extern void tk_eff_release();
+static void net_time_move(void *arg0)
+{
+    s8 *work = (s8 *)arg0;
+
+    switch (work[4]) {
+    case 0:
+        switch (work[5]) {
+        case 0:
+            work[5]++;
+            *(s16 *)(work + 0x1C) = 120;
+            break;
+        case 1:
+            if (TASK_ACT_FLAG != 0) {
+                work[5] = 0;
+            } else if (--*(s16 *)(work + 0x1C) == 0) {
+                work[4] = 1;
+                work[5] = 0;
+            } else if (tk_dc_sw[0] != 0) {
+                work[5] = 0;
+            }
+            break;
+        }
+        break;
+
+    case 1:
+        switch (work[5]) {
+        case 0:
+            work[5]++;
+            *(s16 *)(work + 0x1C) = 16;
+            work[2] = 1;
+        case 1:
+            if (--*(s16 *)(work + 0x1C) == 0) {
+                work[5]++;
+            }
+            *(f32 *)(work + 0x60) = 1.0f - 0.0625f * *(s16 *)(work + 0x1C);
+            net_time_str(*(f32 *)(work + 0x60));
+            break;
+        case 2:
+            if (TASK_ACT_FLAG != 0) {
+                work[4] = 0;
+                work[5] = 0;
+                work[2] = 0;
+                *(f32 *)(work + 0x60) = 0.0f;
+                net_time_str(0.0f);
+            } else {
+                if (tk_dc_sw[0] != 0) {
+                    work[4] = 2;
+                    work[5] = 0;
+                }
+                net_time_str(1.0f);
+            }
+            break;
+        }
+        break;
+
+    case 2:
+        switch (work[5]) {
+        case 0:
+            work[5]++;
+            *(s16 *)(work + 0x1C) = 16;
+        case 1:
+            if (--*(s16 *)(work + 0x1C) == 0) {
+                work[5]++;
+            }
+            *(f32 *)(work + 0x60) = *(s16 *)(work + 0x1C) * 0.0625;
+            net_time_str(*(f32 *)(work + 0x60));
+            break;
+        case 2:
+            work[4] = 0;
+            work[5] = 0;
+            work[2] = 0;
+            break;
+        }
+        break;
+    }
+
+    if (net_time_flag == 0) {
+        tk_eff_release(arg0);
+    }
+}

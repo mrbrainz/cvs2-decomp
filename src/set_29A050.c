@@ -198,7 +198,18 @@ u16 calc_col_02(void) {
     return colors[(palette_timer / 8) % 2];
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_03);
+extern u16 (*set_col_tbl[7])(u16, u16);
+u16 calc_col_03(PLW *wk, s32 st);
+u16 calc_col_03(PLW *wk, s32 st) {
+    u16 color;
+    s16 level;
+    if (plt_ctr_work[wk->unk_548 * 4 + 3] != 0) {
+        return 0x8000;
+    }
+    level = plt_ctr_work[wk->unk_548 * 4 + 2];
+    color = (u32)(1.9375f * (f32)(s16)(16 - level)) & 31;
+    return (color | ((color << 10) | 0x8000 | (color << 5))) & 0xFFFF;
+}
 
 extern u8 ColorRam[];
 static void nml_col_set(u16 *src, s32 idx) {
@@ -224,7 +235,6 @@ check:
     if (i < 0x10) goto body;
 }
 
-extern u16 (*set_col_tbl[7])(u16, u16);
 static void fade_col_set(u16 *src, s32 idx, s32 type, u16 arg) {
     u8 *p;
     u16 *s;

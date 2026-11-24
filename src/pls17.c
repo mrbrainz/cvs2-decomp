@@ -355,7 +355,24 @@ static void pls17_move4(void* a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_int4);
+void pls17_int4(PLW *wk);
+void pls17_int4(PLW *wk) {
+    PLW *temp_s1;
+    s16 var_a2;
+
+    temp_s1 = wk->owner;
+    pls17_int(wk);
+    wk->unk_005 = 0;
+    wk->vel_x = (temp_s1->dir != 0) ? 0x64000 : -0x64000;
+    if (temp_s1->dir != 0) {
+        var_a2 = (s32)(59.0f * temp_s1->unk_048);
+    } else {
+        var_a2 = (s32)(-59.0f * temp_s1->unk_048);
+    }
+    wk->pos_x += var_a2;
+    ((u8 *)wk)[0x26] = 4;
+    ((u8 *)wk)[0x27] = 5;
+}
 
 extern void (*pls17_jmp_mv4_tbl__181[])();
 void pls17_mov4();

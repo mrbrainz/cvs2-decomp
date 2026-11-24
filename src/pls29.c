@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void type03_pos_set();
 extern union { u8 v_u8[0x20 / 1]; f32 v_f32[0x20 / 4]; } pls2906_scale_tbl;
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
@@ -521,7 +522,20 @@ void type03_die(void *arg0) {
     fa_arg0_60->v = (f32) ((f32) fa_arg0_1C->v * (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type03_pos_set);
+extern s8 pl2903_ofs_tbl__237[8];
+static void type03_pos_set(PLW *wk) {
+    PLW *owner;
+    s16 dx;
+
+    owner = wk->owner;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
+    dx = (s16)(wk->unk_048 * (f32) pl2903_ofs_tbl__237[(u8) wk->unk_021 * 2]);
+    if (wk->dir != 0) {
+        dx = -dx;
+    }
+    wk->pos_x += dx;
+    wk->pos_y += (s16)(wk->unk_04C * (f32) pl2903_ofs_tbl__237[(u8) wk->unk_021 * 2 + 1]);
+}
 
 extern void (*type04_jmp_tbl__244[])();
 void type04_move_0028C1C0(PLW *wk);

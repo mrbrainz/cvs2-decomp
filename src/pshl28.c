@@ -52,7 +52,74 @@ void pshl28_00_move(PLW *wk) {
     pshl28_00_jmp_tbl__49[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_00_int);
+struct pshl28_v3 { f32 x, y, z; };
+extern s16 pshl28_00_pos__57[1];
+void pshl28_00_int(PLW *wk);
+void pshl28_00_int(PLW *wk) {
+    PLW *temp_s0;
+    f32 temp_f3;
+    f32 temp_f3_2;
+    f32 var_f0;
+    f32 var_f1;
+    f32 var_f1_2;
+    s16 var_v0;
+    u8 *temp_a3;
+    u8 temp_v0;
+    u8 temp_v0_2;
+    u8 temp_v0_3;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->unk_144 = 0;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, 0);
+    temp_a3 = temp_s0->cd->anim;
+    shell_char_set(wk, (s32 *) &temp_a3[M2C_FIELD(temp_a3, s32 *, 8)], (u8) wk->unk_021 + (wk->unk_142 * 3));
+    *(struct pshl28_v3 *)((u8 *)wk + 0x3C) = *(struct pshl28_v3 *)((u8 *)temp_s0 + 0x3C);
+    if (temp_s0->dir == 0) {
+        f32 tb = (f32) pshl28_00_pos__57[wk->unk_142];
+        f32 f3 = temp_s0->unk_048;
+        wk->pos_x = wk->pos_x - (s32)((16.0f * f3 * (f32) (u32) (u8) wk->unk_021) - (f3 * tb));
+    } else {
+        f32 tb = (f32) pshl28_00_pos__57[wk->unk_142];
+        f32 f3 = temp_s0->unk_048;
+        wk->pos_x = wk->pos_x + (s32)((16.0f * f3 * (f32) (u32) (u8) wk->unk_021) - (f3 * tb));
+    }
+    wk->pos_y = temp_s0->pos_y - (s32)(8.0f * temp_s0->unk_04C * (f32) (u32) (u8) wk->unk_021);
+    wk->disp_flags = 0;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    wk->unk_050 = 1.0f;
+    wk->unk_04C = 1.0f;
+    wk->unk_048 = 1.0f;
+    switch ((u8) wk->unk_021) {
+    case 0:
+        wk->unk_08B = -3;
+        break;
+    case 1:
+        wk->unk_08B = -2;
+        break;
+    case 2:
+        wk->unk_08B = -1;
+        break;
+    }
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 extern void (*pshl28_01_jmp_tbl__80[])();
 void pshl28_01_move();

@@ -53,7 +53,64 @@ void type00_move_002B77D0(PLW *wk) {
     type00_move_jmp_tbl__52_003952C0[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl29", type00_int_002B77F0);
+extern u8 reppu_rate_tbl__57[];
+void type00_int_002B77F0(PLW *wk);
+void type00_int_002B77F0(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    s32 temp_s2_2;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_146 = 0;
+    wk->unk_144 = 0;
+    pshl_tbl_set((s32) wk, 0);
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) temp_s0->unk_142);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->disp_flags = 0;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    if (wk->unk_142 == 2) {
+        wk->unk_050 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_048 = 1.0f;
+    } else {
+        wk->unk_050 = 0.7f;
+        wk->unk_04C = 0.7f;
+        wk->unk_048 = 0.7f;
+    }
+    wk->vel_x = *(s32 *)(reppu_rate_tbl__57 + (wk->unk_142 * 4));
+    wk->acc_x = 0;
+    if (wk->dir != 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    if (wk->dir == 0) {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 - (s16)(64.0f * temp_s0->unk_048);
+    } else {
+        temp_s2_2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2_2 + (s16)(64.0f * temp_s0->unk_048);
+    }
+    wk->pos_y = temp_s0->pos_y;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void type00_mov_002B79A0(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
@@ -275,7 +332,38 @@ void type03_int_002B7EB0(PLW *wk) {
     wk->timer = 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl29", type03_mov_002B8010);
+void type03_mov_002B8010(PLW *wk);
+void type03_mov_002B8010(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2_2;
+    s32 temp_s2_3;
+    u8 *temp_s2;
+
+    temp_s0 = wk->owner;
+    temp_s2 = temp_s0->unk_3C0;
+    if (pshl_hit_stop_ck() == 0) {
+        if (M2C_FIELD(temp_s2, u8 *, 5) != 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            wk->unk_000 = 2;
+        } else if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8)) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+        } else if (wk->unk_005 != 0) {
+            wk->unk_000 = 1;
+            wk->unk_144 = 0xFF;
+            wk->unk_005 = 0;
+        }
+        if (temp_s0->dir == 0) {
+            temp_s2_2 = temp_s0->pos_x;
+            wk->pos_x = temp_s2_2 - (s16)(12.0f * temp_s0->unk_048);
+        } else {
+            temp_s2_3 = temp_s0->pos_x;
+            wk->pos_x = temp_s2_3 + (s16)(12.0f * temp_s0->unk_048);
+        }
+        wk->pos_y = temp_s0->pos_y;
+    }
+}
 
 M2C_UNK ef_delshl29_set(PLW *);
 extern s8 die_type_tbl__168[4];
