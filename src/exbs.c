@@ -1814,7 +1814,33 @@ static void exbs_set05(s64 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set06);
+extern s32 exbs_set06_tbl;
+static void exbs_set06(void);
+static void exbs_set06(void) {
+    typedef struct { f32 x, y, z; } V3f;
+    PLW *wk;
+
+    ending_set_sub(&exbs_set06_tbl, 1);
+    wk = (PLW *)Pull_work(0, 5, 0);
+    if (wk != 0) {
+        wk->move = (void (*)(PLW *))exbs_set_move;
+        wk->unk_002 = 0;
+        wk->unk_023 = 0x10;
+        wk->step = 9;
+        wk->unk_030_bits = 0;
+        wk->unk_034_bits = 0;
+        wk->unk_038_bits = 0x41A00000;
+        *(V3f *)&wk->unk_07C = *(V3f *)end_ang_tbl;
+        *(V3f *)&wk->unk_048 = *(V3f *)end_scl_tbl;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->disp_flags = 0x10420;
+        wk->alpha_bits = 0;
+        wk->scale_x_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F800000;
+        wk->scale_z_bits = 0x3F800000;
+    }
+}
 
 extern s32 exbs_set07_tbl;
 static void exbs_set07(void) {
