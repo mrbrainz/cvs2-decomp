@@ -48,7 +48,65 @@ void data_init_1line(void) {
     } while (var_s0 < 0xA);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", data_set_1line);
+extern s32 (*dial_jmp_tbl__186[])(void);
+s32 CommonTextureReloadA(s32, s32, s32);
+void nwChange_Html2CmString(s32);
+void data_set_1line(void);
+void data_set_1line(void) {
+    s32 n;
+    s32 n5;
+    s32 i;
+    s32 tex;
+    s32 off;
+    s32 n8;
+    s32 n4;
+
+    if (PUB_DATA_OK == 0) {
+        n = PUB_CURRENT_NO;
+        PUB_DATA_OK |= (u8)(1 << n);
+    } else {
+        n = PUB_CURRENT_NO ^ 1;
+        PUB_DATA_OK |= (u8)(1 << n);
+    }
+    n5 = n * 5;
+    tex = n5 + 0x10;
+    off = 0x80;
+    i = 0;
+    do {
+        CommonTextureReloadA(tex, NET_PUB_PTR + off, 0);
+        i++;
+        tex++;
+        off += 0x200;
+    } while (i < 4);
+    netcpsprpltset(NET_PUB_PTR, n5, 4);
+    CommonTextureReloadA(n5 + 0x14, NET_PUB_PTR + 0x920, 0);
+    netcpsprpltset(NET_PUB_PTR + 0x900, n5 + 4, 1);
+    nwChange_Html2CmString(n);
+    n8 = n << 8;
+    memset(NET_PUB_PTR + n8 + 0x1600, 0, 0x100);
+    memcpy(NET_PUB_PTR + n8 + 0x1600, NET_PUB_PTR + 0xF00, 0x100);
+    n4 = n * 4;
+    ((u8 *)(n4 + NET_PUB_PTR))[0x1800] = 1;
+    ((u8 *)(n4 + NET_PUB_PTR))[0x1801] = 1;
+    ((u8 *)(n4 + NET_PUB_PTR))[0x1802] = 1;
+    {
+        u8 *p = (u8 *)(n8 + NET_PUB_PTR) + 0x1602;
+        if (*p == 0) {
+            *p = 0xB4;
+        }
+    }
+    {
+        u8 *b = (u8 *)(n8 + NET_PUB_PTR);
+        u8 *p = b + 0x1603;
+        if (*p == 0) {
+            if (b[0x1601] == 0) {
+                *p = 1;
+            } else {
+                *p = 0x78;
+            }
+        }
+    }
+}
 
 void change_cm_disp(void);
 void change_cm_disp(void) {
@@ -288,7 +346,6 @@ block_15:;
     }
 }
 
-extern s32 (*dial_jmp_tbl__186[])(void);
 
 static s32 dialing_proc(void) {
     return dial_jmp_tbl__186[(u8)COM_R_No_1]();
