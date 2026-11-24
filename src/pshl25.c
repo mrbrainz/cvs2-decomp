@@ -1258,7 +1258,161 @@ void pshl25_07_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov0);
+extern s8 pshl25_07_mv0_tbl0__582[];
+extern s8 pshl25_07_mv0_tbl1__583[];
+extern s8 pshl25_07_mv0_tbl2__584[];
+extern s8 pshl25_07_mv0_tbl3__585[];
+extern s8 pshl25_07_mv0_tbl4__586[];
+extern s8 pshl25_07_mv0_tbl5__587[];
+extern s8 pshl25_07_mv0_tbl6__588[];
+extern s8 pshl25_07_mv0_tbl7__589[];
+extern s8 pshl25_07_mv0_tbl8__590[];
+void pshl25_07_mov0(PLW *wk);
+void pshl25_07_mov0(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_s2;
+    s16 temp_v1_2;
+    u8 *temp_a3;
+    u8 *temp_v1;
+    u8 *temp_v1_3;
+    u8 temp_a2;
+    u8 temp_a2_2;
+    u8 temp_a3_2;
+    u8 temp_a3_7;
+
+    temp_s0 = wk->owner;
+    wk->pos_fx_x += wk->vel_x;
+    wk->pos_fx_y += wk->vel_y;
+    wk->vel_y += wk->acc_y;
+    temp_a3 = temp_s0->cd->anim;
+    temp_v1 = &temp_a3[M2C_FIELD(temp_a3, s32 *, 8)];
+    if (wk->timer2 >= 0x20) {
+        wk->timer2 = 0x1F;
+    }
+    temp_a2 = wk->unk_142;
+    switch (temp_a2) {                              /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        temp_a3_2 = (u8) wk->unk_021;
+        switch (temp_a3_2) {                        /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            if (pshl25_07_mv0_tbl0__582[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl0__582 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 1:                                     /* switch 2 */
+            if (pshl25_07_mv0_tbl3__585[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl3__585 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 2:                                     /* switch 2 */
+            if (pshl25_07_mv0_tbl5__587[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl5__587 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 3:                                     /* switch 2 */
+            if (pshl25_07_mv0_tbl8__590[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl8__590 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        }
+        break;
+    case 1:                                         /* switch 1 */
+        temp_a3_7 = (u8) wk->unk_021;
+        switch (temp_a3_7) {                        /* switch 3; irregular */
+        case 0:                                     /* switch 3 */
+            if (pshl25_07_mv0_tbl0__582[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl0__582 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 1:                                     /* switch 3 */
+            if (pshl25_07_mv0_tbl2__584[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl2__584 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 2:                                     /* switch 3 */
+            if (pshl25_07_mv0_tbl4__586[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl4__586 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 3:                                     /* switch 3 */
+            if (pshl25_07_mv0_tbl6__588[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl6__588 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 4:                                     /* switch 3 */
+            if (pshl25_07_mv0_tbl8__590[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl8__590 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        }
+        break;
+    case 2:                                         /* switch 1 */
+        temp_a2_2 = (u8) wk->unk_021;
+        switch (temp_a2_2) {                        /* switch 4 */
+        case 0:                                     /* switch 4 */
+            if (pshl25_07_mv0_tbl0__582[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl0__582 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 1:                                     /* switch 4 */
+            if (pshl25_07_mv0_tbl1__583[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl1__583 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 2:                                     /* switch 4 */
+            if (pshl25_07_mv0_tbl3__585[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl3__585 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 3:                                     /* switch 4 */
+            if (pshl25_07_mv0_tbl5__587[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl5__587 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 4:                                     /* switch 4 */
+            if (pshl25_07_mv0_tbl7__589[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl7__589 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        case 5:                                     /* switch 4 */
+            if (pshl25_07_mv0_tbl8__590[wk->timer2++] != wk->unk_022) {
+                wk->unk_022 = *((s8 *)pshl25_07_mv0_tbl8__590 + wk->timer2);
+                shell_char_set(wk, temp_v1, (s32) wk->unk_022);
+            }
+            break;
+        }
+        break;
+    }
+    temp_v1_2 = wk->timer - 1;
+    wk->timer = temp_v1_2;
+    if ((s16) temp_v1_2 == 0) {
+        wk->step += 1;
+        *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
+        wk->timer = 0xA;
+        temp_s2 = temp_s0->ground_y;
+        wk->pos_y = temp_s2 + (s32)(64.0f * temp_s0->unk_04C);
+        wk->vel_x = 0x70000;
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        temp_v1_3 = temp_s0->cd->anim;
+        shell_char_set(wk, &temp_v1_3[M2C_FIELD(temp_v1_3, s32 *, 8)], wk->unk_142 + 0x13);
+    }
+}
 
 void pshl25_07_mov1();
 void pshl25_07_mov1(PLW *wk) {
