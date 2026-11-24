@@ -79,7 +79,7 @@ extern int vm_left_check(void);
 static void left_check(void);
 static void replay_set02(void);
 extern int gr_data_sel(void);
-extern int gr_decision_sub(int);
+int gr_decision_sub(int arg0);
 extern int gr_load_func(void);
 extern int screen_fade_ck(void);
 extern void GameEntrance(int);
@@ -393,10 +393,36 @@ static s32 yn_sub(void);
 void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
 INCLUDE_ASM("asm/nonmatchings/gr", gr_data_sel);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_decision_sub);
+static s32 yn_sub(void);
+void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
+extern char **menu_dec_tbl[];
+int gr_decision_sub(int arg0) {
+    char buf[80];
+    s32 ret;
+    s8 f;
+
+    f = 1;
+    switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+    case 0:
+        M2C_FIELD(Sys, s16 *, 0xC) += 1;
+        if ((s8)arg0 == 2) {
+            f = 0;
+        }
+        gr_yn_f = f;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        gr_mes_no = 0;
+        /* fallthrough */
+    case 1:
+        ret = yn_sub();
+        break;
+    }
+    yn_disp();
+    strcpy(buf, menu_dec_tbl[(s8)arg0][0]);
+    gfDisp_yu((f32)(u32)(0x140 - ((u32)strlen(buf) >> 1) * 10), 0, 366.0f, buf);
+    return ret;
+}
 
 s32 op_swdata();
-static s32 yn_sub(void);
 static s32 yn_sub(void) {
     s32 var_s0;
     s32 temp_s1;
@@ -1059,7 +1085,6 @@ static void replay_set02(void) {
 }
 
 extern char **menu_mes_tbl_003BB980[];
-void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
 static void gr_mes_disp(void) {
     char buf[80];
     char **m;
