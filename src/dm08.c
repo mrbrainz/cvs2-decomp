@@ -232,9 +232,57 @@ void Set_rank_name(s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", SetGroove);
-
 static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, u8 arg3);
+void SetGroove(s32 arg0, s32 arg1);
+void SetGroove(s32 arg0, s32 arg1) {
+    s32 i;
+    s32 v;
+    s32 lo;
+    s32 t;
+    s32 j;
+    PLW *p;
+    s8 *q;
+    s8 *base;
+
+    base = (s8 *)arg0;
+    base -= (0xA - arg1) << 5;
+    i = 0;
+    q = base;
+    do {
+        p = (PLW *) (Pull_work(0, 5, 1));
+        p->move = dm08_mv;
+        p->unk_002 = 0;
+        p->unk_023 = 8;
+        p->unk_020 = q[5];
+        p->unk_021 = i;
+        i++;
+        q += 0x20;
+        p->unk_088 = p->unk_020 + 0x1C;
+        p->unk_02C = model_work + 0x40;
+        p->disp_flags |= 0x11;
+    } while (i < 5);
+    if (!(Sys->unk_000[0x26] & 1)) {
+        j = 0;
+        do {
+            t = base[7];
+            if (t != 0) {
+                v = (s8)t;
+                lo = v & 0x7F;
+                if (lo != 0) {
+                    set_groove_sub((s32)base, 9, lo, j);
+                    set_groove_sub((s32)base, 0xA, lo, j);
+                }
+                if (v & 0x80) {
+                    set_groove_sub((s32)base, 9, v, j);
+                    set_groove_sub((s32)base, 0xA, v, j);
+                }
+            }
+            j++;
+            base += 0x20;
+        } while (j < 5);
+    }
+}
+
 static void set_groove_sub(s32 arg0, s8 arg1, s8 arg2, u8 arg3) {
     PLW *temp_v0;
 
