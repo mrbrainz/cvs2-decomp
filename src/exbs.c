@@ -1073,7 +1073,88 @@ void exbs_set_move08(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move09);
+void exbs_set_move09(PLW *wk);
+void exbs_set_move09(PLW *wk) {
+    s16 t;
+    u8 v;
+    s8 st;
+    s32 p1;
+
+    wk->timer2 = wk->timer2 + 1;
+    t = wk->timer2;
+    if (t >= 0x12C) {
+        ending_mes_sub(0x23, 5, 1);
+    } else if (t >= 0xB4) {
+        ending_mes_sub(0x22, 3, 5);
+    } else {
+        ending_mes_sub(0x21, 5, 1);
+    }
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->timer = 0;
+        *(u8 *)&wk->unk_08F = 0x1E;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->acc_x = 8;
+        wk->acc_y = 0;
+        break;
+    case 1:
+        if (comn_dead_ck(wk) == 0) {
+            wk->timer = wk->timer + 1;
+            if (wk->timer >= (s16)*(u8 *)&wk->unk_08F) {
+                wk->timer = 0;
+                wk->acc_y = 0;
+                wk->unk_006 = 0;
+                wk->unk_005 = wk->unk_005 ^ 1;
+                v = *(u8 *)&wk->unk_08F;
+                if (v > 3) {
+                    *(u8 *)&wk->unk_08F = v - 1;
+                    if (wk->unk_005 != 0) {
+                        s32 a = wk->acc_x;
+                        if (a > 3) {
+                            wk->acc_x = a - 1;
+                        }
+                    }
+                } else {
+                    wk->unk_004 = wk->unk_004 + 1;
+                }
+            }
+            if (wk->unk_005 != 0) {
+                wk->acc_y = wk->acc_y + 1;
+                if (wk->acc_y >= wk->acc_x) {
+                    wk->acc_y = 0;
+                    wk->unk_006 = wk->unk_006 ^ 1;
+                }
+            } else {
+                wk->unk_006 = wk->unk_005;
+            }
+            p1 = wk->unk_006;
+            p1 = M2C_FIELD(wk, s16 *, 0x90) + p1;
+            wk->unk_088 = p1;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 2:
+        if (comn_dead_ck(wk) == 0) {
+            wk->timer = wk->timer + 1;
+            if (wk->timer >= (s16)*(u8 *)&wk->unk_08F) {
+                wk->timer = 0;
+                wk->unk_005 = wk->unk_005 ^ 1;
+            }
+            p1 = wk->unk_005;
+            p1 = M2C_FIELD(wk, s16 *, 0x90) + p1;
+            wk->unk_088 = p1;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 void exbs_set_move07();
 void exbs_set_move0a();
