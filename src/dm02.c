@@ -88,7 +88,35 @@ static void dm0204_uv_set(void *arg0, s8 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_005);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_006);
+extern u8 model_work[];
+void dm02_move_006(PLW *wk);
+void dm02_move_006(PLW *wk) {
+    struct dm02_v3 { f32 a, b, c; };
+    s8 t;
+    PLW *ow;
+    s32 v;
+
+    t = wk->unk_004;
+    ow = wk->owner;
+    switch (t) {
+    case 0:
+        if ((s32) SelectWork[0x5] < wk->timer) {
+            break;
+        }
+        wk->unk_004 = t + 1;
+        wk->unk_002 = 1;
+    case 1:
+        v = ow->vel_x - 0x11;
+        v += 0x15;
+        if (wk->vel_x != v) {
+            wk->vel_x = v;
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        *(struct dm02_v3 *)&wk->unk_030 = *(struct dm02_v3 *)&ow->unk_030;
+        break;
+    }
+}
 
 void dm02_move_007();
 void dm02_move_007(PLW *wk) {
