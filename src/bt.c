@@ -41,12 +41,13 @@ static void bt_mode_move(void *arg0) {
     bt_mode_move_jp__156[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bt", bt_model_000);
-
 typedef struct { f32 a, b, c, d; } V4f;
 extern V4f op_argb_tbl[];
 s32 op_dead_check(u8 *w);
 void Push_work();
+
+INCLUDE_ASM("asm/nonmatchings/bt", bt_model_000);
+
 void bt_model_001(u8 *w);
 void bt_model_001(u8 *w) {
     s16 t;
