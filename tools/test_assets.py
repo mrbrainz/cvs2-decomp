@@ -57,7 +57,7 @@ class LzExt3(unittest.TestCase):
             ss.lz_ext3(bytes([0x80, 0x00]), 2)
 
 
-def synthetic_set(chars, frames):
+def synthetic_set(chars, frames, pal=bytes(0x200)):
     """Minimal sprite set: header (ct 0x20), char table, chars (raw 4 header bytes + lz data), frame table."""
     ct = 0x20; body = bytearray()
     ctab = 4 * len(chars); offs = []
@@ -70,7 +70,23 @@ def synthetic_set(chars, frames):
         foffs.append(ftab + len(fb)); fb += struct.pack("<h", len(fr)) + b"".join(struct.pack("<hhhh", *p) for p in fr)
     size = ft + ftab + len(fb)
     hdr = struct.pack("<6I", 0, ct, 0, ft, 0, size) + bytes(8)
-    return hdr + blob + b"".join(struct.pack("<I", o) for o in foffs) + bytes(fb) + bytes(0x200)
+    return hdr + blob + b"".join(struct.pack("<I", o) for o in foffs) + bytes(fb) + pal
+
+
+def opaque_palette(n):
+    """0x200 palette bytes with n BGR555 words flagged opaque (bit 15)."""
+    return b"".join(struct.pack("<H", 0x8000 | 0x1F if i < n else 0x1F) for i in range(256))
+
+
+class SsPlausible(unittest.TestCase):
+    GOOD = bytes([0, 0, 1, 1]) + bytes([0x00]) + bytes(32)
+
+    def test_needs_opaque_palette(self):
+        frames = [[(0, 0, 0, 0)]]
+        self.assertTrue(ss.plausible(synthetic_set([self.GOOD], frames, opaque_palette(240))))
+        self.assertFalse(ss.plausible(synthetic_set([self.GOOD], frames, opaque_palette(1))))   # like 308
+        self.assertFalse(ss.plausible(synthetic_set([self.GOOD], frames, bytes(0x200))))        # like 320
+        self.assertFalse(ss.plausible(synthetic_set([self.GOOD], frames, opaque_palette(240)[:350])))  # like 303
 
 
 class SsCharBounds(unittest.TestCase):

@@ -28,13 +28,13 @@ python3 tools/ss.py scan > try/scratch/hd_gallery/ss_scan.txt
 cut -d: -f1 try/scratch/hd_gallery/ss_scan.txt | while read s; do python3 tools/ss.py dump "$s" "assets/ss/$s"; done
 ```
 
-`tex.py` writes 1,171 TIM2 PNGs to `assets/tex/` (about 30 s); `ss.py` writes 73 sprite sets to `assets/ss/<set>/` (about 3 min). As measured on 2026-11-24 that is 178,537 images in scope: 1,171 textures and about 177,000 sprite chars. Each set also has:
+`tex.py` writes 1,171 TIM2 PNGs to `assets/tex/` (about 30 s); `ss.py` writes the 48 character sprite sets (AFS02 entries 349..490) to `assets/ss/<set>/` (about 3 min). As measured on 2026-11-24 that is 178,440 images in scope: 1,171 textures and 177,269 sprite chars. Each set also has:
 
 - `chars/` is what gets replaced;
 - `frames/` holds composited animation frames for reference only (several chars, offsets and flips);
 - `palettes.png` holds 16 palettes of 16 colours, one per row.
 
-Known export gaps (ss.py, TD-106, 2026-11-24): all 73 sets dump without exception. Chars or frames that do not resolve (key outside the char table, empty 0-height header, data past the set body) are skipped and listed with evidence in `<set>/skipped.txt`. About 23 sets (e.g. 338, whose frames use keys 41/1536/3072 against a 4-char table) have frames that do not decode as {dx,dy,attr,char} parts, so their reference frames are missing; their chars are exported. Their frame layout is unverified (UNVERIFIED).
+Export notes (2026-11-24): all 48 sets dump without exception; chars or frames that do not resolve would be listed in `<set>/skipped.txt`. Exports made before the scan fix also contain 25 false sets (ss/303..ss/343, 4 chars each, blank in the gallery because their "palettes" have no opaque colours); delete or move those folders and rescan. See docs/assets.md Sprite sets.
 
 ## 2. Where upscaled files go
 
