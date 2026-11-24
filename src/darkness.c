@@ -4,7 +4,7 @@
 
 struct batch_v3 { f32 x,y,z; };
 s32 fptosi(f32);
-extern u8 darkness_eff_main[];
+void darkness_eff_main(PLW *wk);
 void *darkness_eff_set(void *arg0, void *arg1, s8 arg2);
 void *darkness_eff_set(void *arg0, void *arg1, s8 arg2) {
     struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
