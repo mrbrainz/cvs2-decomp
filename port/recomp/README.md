@@ -409,7 +409,51 @@ Results (stock recordings of flips 640-642, 1780-1782 and 2050-2052; native repl
 | stock | 2,074 (58%) | 35 | 3,548 |
 | native | 146 (4.3%) | 1,880 (55%) | 3,432 |
 
-The fight is now bound by the GS raster worker (writePixel, sampleTexture, lookupClut).
+With this change the fight became bound by the GS raster worker (writePixel, sampleTexture, lookupClut); P112 below.
+
+## GS raster runs across CLUT loads (P112)
+
+The GS worker (`gs_worker.h`) passes each run of consecutive draws to `GsRasterBackend::SubmitRun`, which splits
+it into hazard-free pieces. A piece with at least 8,192 estimated pixels is drawn on all band threads
+(`CVS2_GS_BANDS`, default cores - 3 = 7 here); a smaller one is drawn on the worker alone. Every VU1 kick in the
+fight starts with a CLUT load (TEX0 CLD), and a LoadClut ended the run. So each kick's few triangles became their
+own run, and 82% of the fight's draws were drawn on one thread. `CVS2_GS_STATS=1` counts this, per 200 fight flips:
+
+| | runs | banded draws | single-thread draws | why runs end |
+|---|---|---|---|---|
+| before | 45,600 | 73,600 | 324,000 | 98% CLUT load |
+| after | 1,100 | 382,000 | 15,000 | |
+
+Changes (output unchanged; `CVS2_GS_JOIN=0` restores the P51 runs):
+- **CLUT loads are run items.** `SubmitRun` runs each one at its place in the sequence and keeps a snapshot of the
+  512-entry CLUT, and each draw reads the snapshot in force at its position (`t_clut`). A load whose CLUT source
+  overlaps memory written earlier in the piece draws the piece first, so the load reads VRAM as in serial order.
+- **Flush and TextureFlush no longer end a run.** `GSCpuBackend::Flush` is empty, and TextureFlush only
+  invalidates the library's texture page cache, which our draws never read (they sample VRAM directly).
+- **Distinct hazard ranges only.** The written/sampled range sets keep one entry per distinct range. Previously
+  each draw appended to them, which made the hazard check quadratic in the piece length (about 950 worker samples
+  in SubmitRun itself once runs were long).
+
+A worker that waited up to 2 ms to gather larger batches was tried and dropped. It gave no gain: about 50
+flips/s with or without it before the CLUT change, and 59.1 with it against 60.9 without after.
+
+2026-11-24, macOS arm64, O1 probe, P68 pad script:
+
+| run | fight flips/s | menus | P68 state + frame hashes |
+|---|---|---|---|
+| P92 (native VU1) | 49.5 | 58.8 | match |
+| CLUT loads in runs | 59.1, 60.9 | 59.0 | match |
+| + distinct hazard ranges (default) | 60.2, 60.4 | 58.9 | match |
+
+`sample` (8 s at flip about 1,900, which slows the run) gave these main-thread waits in `GsWorkerBackend::Sync`
+(the drain before each flip's present):
+
+| run | main waits on GS | GS worker busy | band threads busy | vu1_run |
+|---|---|---|---|---|
+| before | 55% | 61% | about 21% each | |
+| after | 29% | 51% | about 46% each | 7% |
+
+At about 60 flips/s the fight runs near the NTSC rate; holding it exactly is P94.
 
 ## Native matched bodies in the fight (P85)
 

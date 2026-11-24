@@ -451,25 +451,6 @@
     "done_when": "Each enabled program has a recorded replay and CVS2_VU1_DIFF at 0 differences; the default generator list includes them; P68 hashes unchanged."
    },
    {
-    "id": "P112",
-    "order": 60.4,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P92"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/recomp/README.md Native VU1 microprograms (P92)",
-     "port/recomp/gs_raster.cpp",
-     "port/recomp/gs_worker.h"
-    ],
-    "title": "Full speed 3: GS raster worker throughput in the fight",
-    "description": "With native VU1 (P92) the fight main thread waits 55% of the time in GsWorkerBackend::Sync for the banded GS raster worker (writePixel, sampleTexture, lookupClut dominate); the fight runs at 49.5 flips/s. Speed the raster up without changing its output: more bands or threads, cheaper per-pixel paths for the common texture/blend states, CLUT caching.",
-    "done_when": "Fight flips/s measured on the P68 loop rises toward 60 with the reference frame hashes and P68 state hashes unchanged; the remaining split between the main thread and the GS worker is measured."
-   },
-   {
     "id": "P94",
     "order": 62,
     "phase": "Q9",
@@ -752,6 +733,7 @@
    "P10",
    "P109",
    "P11",
+   "P112",
    "P12",
    "P23",
    "P24",

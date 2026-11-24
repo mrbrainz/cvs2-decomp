@@ -1407,6 +1407,26 @@
   "note": "2026-11-24: Done for the six P68-path programs other than param_0031_0002 (split: P110 clippers, P111 the other 36 translated programs, P112 GS raster throughput). tools/recomp_vu1_native.py translates microprograms into port/build/vu1-native (stock-core arithmetic, fused MADD/MSUB as llvm.fmuladd, static latency checks for Q/P/flag reads, no store after XGKICK); port/recomp/vu1_native.cpp runs them from the MSCAL/MSCNT callbacks, default on, CVS2_VU1_NATIVE=0 stock. Replay of stock recordings (flips 640-642, 1780-1782, 2050-2052) 0 differences over 2,853 executions; CVS2_VU1_DIFF special-value mutation 0 differences over 9,324; P68 state+frame hashes match (462,422 native, 3,024 stock executions). Fight 47.8 -> 49.5 flips/s; VU1 share of the main thread 58% -> 4.3%; the fight now waits 55% on the GS raster worker. port/recomp/README.md Native VU1 microprograms (P92)."
  },
  {
+  "id": "P112",
+  "order": 60.4,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P92"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Native VU1 microprograms (P92)",
+   "port/recomp/gs_raster.cpp",
+   "port/recomp/gs_worker.h"
+  ],
+  "title": "Full speed 3: GS raster worker throughput in the fight",
+  "description": "With native VU1 (P92) the fight main thread waits 55% of the time in GsWorkerBackend::Sync for the banded GS raster worker (writePixel, sampleTexture, lookupClut dominate); the fight runs at 49.5 flips/s. Speed the raster up without changing its output: more bands or threads, cheaper per-pixel paths for the common texture/blend states, CLUT caching.",
+  "done_when": "Fight flips/s measured on the P68 loop rises toward 60 with the reference frame hashes and P68 state hashes unchanged; the remaining split between the main thread and the GS worker is measured.",
+  "note": "2026-11-24: Done. Each VU1 kick's CLUT load ended the GS worker's run, so 82% of fight draws were drawn on one thread. GsRasterBackend::SubmitRun now takes CLUT loads as run items with a CLUT snapshot per draw (a load whose source overlaps memory written earlier in the piece draws the piece first), Flush/TextureFlush no longer end a run, and the hazard sets keep distinct ranges only (the check was quadratic). Runs per 200 fight flips 45,600 -> 1,100, 96% of draws banded. Fight 49.5 -> 60.2/60.4 flips/s, menus 58.9; P68 state+frame hashes match. Under sample the main thread waits 29% on the GS drain (was 55%), worker busy 51%, bands 46% each. Row corrected: gs_raster.cpp and gs_worker.h are in port/recomp. port/recomp/README.md GS raster runs across CLUT loads (P112)."
+ },
+ {
   "id": "P93",
   "order": 61,
   "phase": "Q9",
