@@ -1141,7 +1141,35 @@ static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_cur_blink_mov);
+f32 flCos(f32);
+static void esel_cur_blink_mov(PLW *arg0, s32 arg1);
+static void esel_cur_blink_mov(PLW *arg0, s32 arg1) {
+    f32 f;
+    f32 t;
+
+    if (--arg0->timer <= 0) {
+        *(EselFad *)&arg0->alpha = esel_fad_tbl[arg1];
+        if (--arg0->timer2 <= 0) {
+            arg0->timer = 0xA;
+            arg0->timer2 = 0xA;
+            arg0->unk_080 = 0.0f;
+        }
+    } else {
+        t = arg0->unk_07C; t = arg0->unk_080 + t;
+        arg0->unk_080 = t;
+        f = flCos((3.1415927f * t) / 180.0f);
+        arg0->scale_z = f;
+        arg0->scale_y = f;
+        arg0->scale_x = f;
+        arg0->alpha = f;
+        if (arg0->disp_flags & 0x400) {
+            arg0->alpha = 1.0f;
+            arg0->scale_x *= esel_fad_tbl[arg1].y;
+            arg0->scale_y *= esel_fad_tbl[arg1].z;
+            arg0->scale_z *= esel_fad_tbl[arg1].w;
+        }
+    }
+}
 
 static void esel_com_blink00_ini(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[arg1];
