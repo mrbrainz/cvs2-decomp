@@ -292,7 +292,7 @@ void hit_checker(PLW *p1, PLW *p2) {
 }
 
 static void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2);
-s32 gp_at_sub(PLW *, ATKBOX *);
+s32 gp_at_sub(PLW *, ATKBOX *, s8 *);
 s32 gp_dm_sub(PLW *, ATKBOX *, PLW *);
 s32 gp_fko_sub(PLW *, ATKBOX *);
 void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
@@ -300,7 +300,7 @@ void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
 
     if (def->unk_250 == 0) {
         if (def->unk_144 >= 0) {
-            judge_mark_add(atk, gp_at_sub(atk, def->hit_atk));
+            judge_mark_add(atk, gp_at_sub(atk, def->hit_atk, keep));
         } else if (def->unk_1F7 == 1) {
             def->unk_1F7 = 2;
             fko_mark_add(atk, def->hit_atk, gp_fko_sub(atk, def->hit_atk));
