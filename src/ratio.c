@@ -86,7 +86,20 @@ void ratio_sub_sel(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_dec);
+extern s8 sel_ratio_level_tbl[3][3][3];
+void ratio_sub_dec(PLW *arg0);
+void ratio_sub_dec(PLW *arg0) {
+    s32 i;
+
+    SelectWork.state[arg0->unk_548] += 1;
+    SelectWork.sel[2] |= 1 << arg0->unk_548;
+    if (Sys->unk_03B[0xC8] & arg0->unk_4D2[6]) {
+        return;
+    }
+    for (i = 0; i < 3; i++) {
+        arg0->unk_518[0x10 + i] = sel_ratio_level_tbl[arg0->unk_518[0x15] - 1][SelectWork.sel[arg0->unk_548]][i];
+    }
+}
 
 void ratio_sub_end(void) {
 
