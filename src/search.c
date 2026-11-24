@@ -433,7 +433,72 @@ void search_move_60(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move_70);
+void search_move_70(void);
+void search_move_70(void) {
+    switch (routine_2) {
+    case 0:
+        if (Task_bar_ck() != 0) {
+            break;
+        }
+        if (tk_sw_OK_ck() != 0) {
+            if (id_ok != 0) {
+                routine_2 += 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                timer_0 = 0x3E;
+                tk_disp_dialog(dialog_no = 0x72);
+                signal = 1;
+                Request_UserSite();
+                return;
+            }
+        } else {
+            if (tk_sw_CANCEL_ck() != 0) {
+                routine_1 = 3;
+                Sound_Heart_SYSTEM(0, 0x93);
+                return;
+            }
+            routine_1 = Check_InputLever_0032DF60(0);
+            return;
+        }
+        break;
+    case 1:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            signal = 0;
+            return;
+        }
+        break;
+    case 2:
+        switch (rival_answer_wait(0)) {
+        case 0:
+            break;
+        case 1:
+            routine_2 = 3;
+            timer_0 = 0x10;
+            tk_erase_dialog(dialog_no);
+            return;
+        case 2:
+            routine_2 = 5;
+            timer_0 = 0x10;
+            tk_erase_dialog(dialog_no);
+            return;
+        }
+        break;
+    case 3:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 += 1;
+            nwSetEff_FreeDialog(0x14, anser_string);
+        }
+        break;
+    case 4:
+        return;
+    case 5:
+        routine_0 += 1;
+        routine_2 = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", SearchResult);
 
