@@ -291,7 +291,48 @@ void hr_work_mov01(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov02);
+typedef struct { f32 v[2][3]; } HrMov02Tbl;
+extern HrMov02Tbl anon_337_0038AFA0;
+void hr_work_mov02(PLW *arg0);
+void hr_work_mov02(PLW *arg0) {
+    HrMov02Tbl tbl;
+    f32 r;
+    f32 s;
+    s32 n;
+    s8 st;
+
+    tbl = anon_337_0038AFA0;
+    hr_boss_check(arg0);
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x410;
+        arg0->timer = 0;
+        arg0->unk_050 = 1.0f;
+        break;
+    default:
+        arg0->timer = (arg0->timer + 1) % 64;
+        n = arg0->timer;
+        if (n > 0x20) {
+            n = 0x40 - n;
+        }
+        r = (f32)n / 32.0f;
+        arg0->scale_x = r * tbl.v[arg0->acc_y][0];
+        arg0->scale_y = r * tbl.v[arg0->acc_y][1];
+        arg0->scale_z = r * tbl.v[arg0->acc_y][2];
+        if (arg0->acc_y != 0) {
+            r = 0.2f * r;
+            s = 1.0f + r;
+            arg0->unk_04C = s;
+            arg0->unk_048 = s;
+        } else {
+            arg0->unk_04C = 1.0f;
+            arg0->unk_048 = 1.0f;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov03);
 
