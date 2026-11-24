@@ -1,4 +1,5 @@
 #include "runtime/ee_scheduler.h"
+#include "vu1_native.h"
 #include "override_abi.h"
 #include "gs_worker.h"
 #include "runtime/gs/gs_cpu_backend.h"
@@ -671,6 +672,7 @@ int main(int argc, char **argv) {
         // CVS2_FPU_NEAREST=1 keeps the host's round-to-nearest (A/B against the pre-P07 picture).
         if (!std::getenv("CVS2_FPU_NEAREST")) std::fesetround(FE_TOWARDZERO);
         if (const char *path = std::getenv("CVS2_FPU_TEST")) return cvs2::recomp::fpu_test(rt, ram, path);
+        cvs2::recomp::vu1_native_install(rt);  // P92: native VU1 microprograms (CVS2_VU1_NATIVE=0: stock core)
         if (const char *path = game_mode ? nullptr : std::getenv("CVS2_VU1_REPLAY")) return cvs2::recomp::vu1_replay(rt, ram, path);  // P91
         if (!game_mode) cvs2::recomp::vu1_trace_install(rt);  // P91 CVS2_VU1_TRACE
         rt.gs().setRasterBackend(std::make_unique<cvs2::recomp::GsWorkerBackend>(std::make_unique<cvs2::recomp::GsRasterBackend>()));  // P51: own banded raster on a GS thread
@@ -792,6 +794,7 @@ int main(int argc, char **argv) {
         if (game_mode) return user_quit ? 0 : 1;
         auto snap = ee.snapshot();
         cvs2::recomp::vu1_trace_finish();  // P91
+        cvs2::recomp::vu1_native_report();  // P92
         std::cout << (watchdog ? "WATCHDOG STOP" : "SCHEDULER STOPPED") << ": vsync tick "
                   << ee.currentVSyncTick() << ", flips " << cvs2::recomp::flip_count() << ", running thread " << snap.runningThreadId << '\n';
         for (auto &t : snap.threads)
