@@ -147,7 +147,7 @@ static void tk_eff_mv7_0032BDA0(PLW *arg0) {
 }
 
 static u8 Check_InputLever_0032DF60(s32 arg0);
-s32 Task_bar_ck(s8);
+s32 Task_bar_ck();
 s32 tk_sw_OK_ck();
 extern s32 timer_0;
 static void Input_UserId(s32 arg0)
