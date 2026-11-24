@@ -47,6 +47,25 @@ class Transitions(Base):
         mdb.ladder_clear_current(self.root / 'try/matching')
         self.assertIsNone(mdb.ladder_load(self.root / 'try/matching')['c/three']['current'])
 
+    def test_r199_rescore_replaces_higher_diff_and_logs(self):
+        mdb.add(self.con, ['tu/a', 'tu/b'])
+        with mdb.tx(self.con):
+            self.assertTrue(mdb.offer_draft(self.con, 'tu/a', 1, 'old draft'))
+            self.assertFalse(mdb.offer_draft(self.con, 'tu/a', 3, 'seeded draft'))  # offer keeps the lower one
+            self.assertTrue(mdb.rescore(self.con, 'tu/a', 3, source='test'))       # rescore does not
+            self.assertFalse(mdb.rescore(self.con, 'tu/a', None))                  # no score: unchanged
+            self.assertFalse(mdb.rescore(self.con, 'tu/b', 5))                     # no stored draft
+        row = mdb.get(self.con, 'tu/a')
+        self.assertEqual((row['best_diff'], row['best_draft_text'], row['best_draft_sha']), (3, 'old draft', mdb.sha('old draft')))
+        ev = json.loads(row['history_json'])[-1]
+        self.assertEqual((ev['event'], ev['diff'], ev['old'], ev['source']), ('rescore', 3, 1, 'test'))
+        with mdb.tx(self.con):
+            self.assertTrue(mdb.rescore(self.con, 'tu/a', 2, 'better text'))
+        mdb.integrate(self.con, 'tu/a')
+        with mdb.tx(self.con):
+            self.assertFalse(mdb.rescore(self.con, 'tu/a', 7))                     # integrated: untouched
+        self.assertIsNone(mdb.get(self.con, 'tu/a')['best_draft_text'])
+
     def test_wal_mode(self):
         self.assertEqual(self.con.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
 

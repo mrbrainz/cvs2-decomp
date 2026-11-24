@@ -214,6 +214,24 @@ def offer_draft(con, target, diff, draft_text):
     return True
 
 
+def rescore(con, target, diff, draft_text=None, source=''):
+    """R199: replace best_diff (and the draft when given) with a score from the current compiler, even when it is
+    higher. offer_draft keeps only strictly lower diffs, so scores measured before a compiler change (the D27
+    seeded build) would otherwise stay optimistic. Caller holds a transaction. True when written."""
+    if diff is None:
+        return False
+    row = _get(con, target)
+    if row['status'] == 'integrated':
+        return False
+    text = row['best_draft_text'] if draft_text is None else draft_text
+    if text is None:
+        return False
+    con.execute('UPDATE targets SET best_diff=?, best_draft_text=?, best_draft_sha=?, updated_at=? WHERE target=?',
+                (diff, text, sha(text), now(), target))
+    _event(con, target, 'rescore', diff=diff, old=row['best_diff'], source=source)
+    return True
+
+
 def replace_failing_draft(con, target, diff, draft_text, failing_text):
     """R197: replace the stored draft with a repaired one when the stored text (`failing_text`) was verified not
     to compile in TU context, so its best_diff (isolated scoring) cannot integrate. Caller holds a transaction."""

@@ -327,6 +327,7 @@ def band_info_tu(path):
     if not info or not db.is_file() or not TU_CAUSES.is_file():
         return info
     from diff_causes import sha as short_sha
+    from mwcc_seeded import cache_epoch
     try:
         cache = json.loads(TU_CAUSES.read_text())
     except (OSError, ValueError):
@@ -347,7 +348,7 @@ def band_info_tu(path):
         if tu not in src_sha:
             f = TU_SRC / (tu + '.c')
             src_sha[tu] = short_sha(f.read_text(errors='replace')) if f.is_file() else None
-        if rec['key'] != short_sha(text) + ':' + str(src_sha[tu]):
+        if rec['key'] != short_sha(text) + ':' + str(src_sha[tu]) + cache_epoch(tu):
             continue  # stale: the draft or the TU changed since the re-score
         diff = TU_COMPILE if rec.get('primary') == 'compile' else rec.get('diff')
         out[t] = (diff, out[t][1])
@@ -1322,6 +1323,54 @@ def cmd_reopen(q, a):
     reopen(q, a)
 
 
+def rescore_targets(q, a):
+    """R199: live game targets to rescore: the given ones, or with --seeded every non-integrated one in a seeded TU
+    that still has a stored draft and an INCLUDE_ASM."""
+    import match_db
+    from diff_causes import game_targets
+    from mwcc_seeded import seeded
+    con = match_db.connect(match_db.db_path(q.path), readonly=True)
+    try:
+        rows = {r['target']: r for r in con.execute(
+            "SELECT target, status, best_diff, best_draft_text FROM targets WHERE best_draft_text IS NOT NULL")}
+    finally:
+        con.close()
+    if a.targets:
+        names = a.targets
+    else:
+        names = [t for t in game_targets() if seeded(t.split('/')[0])] if a.seeded else []
+    return [(t, rows[t]['best_diff'], rows[t]['best_draft_text']) for t in names
+            if t in rows and rows[t]['status'] != 'integrated']
+
+
+def cmd_rescore(q, a):
+    """R199: score each stored best draft in TU context with the current compiler (tools/tucmp.py through
+    diff_causes.score); with --apply, store the score in matching.db even when it is higher than the stored one."""
+    import match_db
+    from concurrent.futures import ThreadPoolExecutor
+    from diff_causes import score
+    todo = rescore_targets(q, a)
+    if not todo:
+        sys.exit('STOP: nothing to rescore (give targets or --seeded)')
+    work = Path(tempfile.mkdtemp(prefix='rescore-', dir=os.environ.get('MATCH_SCRATCH')))
+    with ThreadPoolExecutor(a.jobs) as ex:
+        scored = list(ex.map(lambda item: (item, score(item[0], item[2], work)['diff']), todo))
+    changed, written = [], 0
+    con = match_db.connect(match_db.db_path(q.path)) if a.apply else None
+    try:
+        for (t, old, text), diff in scored:
+            if diff is not None and diff != old:
+                changed.append({'target': t, 'old': old, 'new': diff})
+                if con is not None:
+                    with match_db.tx(con):
+                        written += match_db.rescore(con, t, diff, source=a.source)
+    finally:
+        if con is not None:
+            con.close()
+    print(json.dumps({'scored': len(scored), 'no_score': sum(d is None for _, d in scored),
+                      'changed': len(changed), 'written': written, 'apply': a.apply, 'changes': changed}, indent=1))
+
+
 # Subcommand -> handler (TD-020: one function per command instead of one long if/elif).
 COMMANDS = {
     'seed': cmd_seed,
@@ -1345,6 +1394,7 @@ COMMANDS = {
     'rollback': cmd_rollback,
     'recover': cmd_recover,
     'reopen': cmd_reopen,
+    'rescore': cmd_rescore,
 }
 
 
@@ -1401,6 +1451,10 @@ def main():
     p = sub.add_parser('recover'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p.add_argument('--stale-after', type=float, default=120, help='minimum heartbeat age in seconds')
     p.add_argument('--force', action='store_true', help='recover a confirmed stopped worker despite a fresh heartbeat')
+    p = sub.add_parser('rescore', help='R199: rescore stored best drafts in TU context with the current compiler (dry run unless --apply)')
+    p.add_argument('targets', nargs='*'); p.add_argument('--seeded', action='store_true', help='every live target in a seeded TU')
+    p.add_argument('--jobs', type=int, default=6); p.add_argument('--apply', action='store_true')
+    p.add_argument('--source', default='matching.py rescore')
     p = sub.add_parser('reopen', help='return a rejected task to available'); p.add_argument('target'); p.add_argument('--reason', required=True)
     p = sub.add_parser('integrate-batch', help='R20: gate several submitted MATCHes per build, bisect on failure')
     p.add_argument('targets', nargs='*'); p.add_argument('--owner', required=True)

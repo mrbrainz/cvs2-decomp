@@ -42,6 +42,7 @@ import threading
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
+from mwcc_seeded import cache_epoch  # noqa: E402  (R199)
 OUT = ROOT / 'try/reports/diff_causes'
 INCLUDE = re.compile(r'INCLUDE_ASM\("[^"\n]+",\s*(\w+)\);')
 REG = re.compile(r'\b(zero|at|v[01]|a[0-3]|t[0-9]|s[0-8]|k[01]|gp|sp|fp|ra|f[0-9]{1,2})\b')
@@ -215,7 +216,7 @@ def run(a):
         best, text = have[t]
         if a.max_diff is not None and (best is None or best > a.max_diff):
             continue
-        key = sha(text) + ':' + srcsha[tu]
+        key = sha(text) + ':' + srcsha[tu] + cache_epoch(tu)  # R199: seeded TUs invalidate pre-D27 scores
         if cache.get(t, {}).get('key') == key and not stale_compile(cache.get(t), a):
             continue
         todo.append((t, text, key, best))

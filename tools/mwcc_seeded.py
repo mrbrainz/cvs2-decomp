@@ -55,6 +55,12 @@ def seeded(tu):
     return tu in seeded_set()
 
 
+def cache_epoch(tu):
+    """R199: suffix for TU-context score cache keys (diff_causes, matching.py bands). Seeded TUs compile
+    differently from the pre-D27 build, so a score cached before the seeded build must not count as current."""
+    return ":seeded" if seeded(tu) else ""
+
+
 def mwccgap_args(tu):
     """mwccgap compiler arguments for TU (relative to the repo root, as the other tools run there)."""
     if seeded(tu):
