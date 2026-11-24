@@ -885,9 +885,39 @@ void pl_sp_kick(void *arg0, void *arg1) {
     pl_com_all_clr();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_punch);
+void combo_punch(PLW *wk, s8 *cmd);
+void combo_punch(PLW *wk, s8 *cmd) {
+    u16 temp_v1;
+    u8 v;
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_kick);
+    temp_v1 = M2C_FIELD(cmd, s16 *, 6) & 0x700;
+    if (temp_v1 & 0x400) {
+        v = 2;
+    } else if (temp_v1 & 0x200) {
+        v = 1;
+    } else {
+        v = 0;
+    }
+    combo_last_ck(wk, v);
+    pl_com_all_clr(wk);
+}
+
+void combo_kick(PLW *wk, s8 *cmd);
+void combo_kick(PLW *wk, s8 *cmd) {
+    u16 temp_v1;
+    u8 v;
+
+    temp_v1 = M2C_FIELD(cmd, s16 *, 6) & 0x70;
+    if (temp_v1 & 0x40) {
+        v = 2;
+    } else if (temp_v1 & 0x20) {
+        v = 1;
+    } else {
+        v = 0;
+    }
+    combo_last_ck(wk, v);
+    pl_com_all_clr(wk);
+}
 
 void combo_last_ck(void *arg0, u8 arg1) {
 

@@ -443,7 +443,38 @@ void pl2c_nml_p04(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_nml_p05);
+void pl2c_nml_p05(PLW *wk);
+void pl2c_nml_p05(PLW *wk) {
+    u16 temp_v1;
+    u16 var_v1;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    } else {
+        if (wk->unk_549 == 0) {
+            if (wk->unk_153 != 0) {
+                temp_v1 = wk->atck_btn;
+                if (temp_v1 != 0) {
+                    var_v1 = temp_v1 & 0xFFFF;
+                    wk->atck_btn = 0;
+                } else {
+                    var_v1 = wk->lever_trg;
+                }
+                if ((var_v1 & 0xFFFF & 0x10) && !(wk->lever & 0xF)) {
+                    wk->step += 1;
+                    wk->unk_153 = 0;
+                    pl_char_set(wk, 3, 6);
+                    return;
+                }
+            }
+            if ((wk->frm_03 < 0) && (pl_rensya(wk) == 1)) {
+                wk->step = 0;
+            }
+        }
+        return;
+    }
+}
 
 void pl2c_nml_p06();
 void pl2c_nml_p06(PLW *wk) {

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void type04_mov_0029DDB0(PLW *wk);
+void type03_mov_0029DB10(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 extern void (*type00_jmp_tbl__52[])();
 void type00_move_0029D350();
@@ -269,7 +271,65 @@ void type03_int_0029D9E0(PLW *wk) {
     type03_mov_0029DB10(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type03_mov_0029DB10);
+static void type03_pos_set_0029E480(void *arg0, void *arg1);
+void type03_mov_0029DB10(PLW *wk)
+{
+  PLW *temp_s1;
+  s16 temp_a0;
+  s8 temp_v1;
+  u8 temp_v1_2;
+  temp_s1 = wk->owner;
+  type03_pos_set_0029E480(wk, temp_s1);
+  if (pshl_hit_stop_ck(wk) == 0)
+  {
+    shell_char_move(wk);
+    if (((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0)) || (temp_s1->unk_006 != 8))
+    {
+      wk->unk_004 += 1;
+      wk->unk_000 = 2;
+      wk->unk_002 = 0;
+      return;
+    }
+    if (((u8) temp_s1->unk_190[2]) != 0)
+    {
+      wk->unk_004 += 1;
+      wk->unk_005 = 0;
+      wk->unk_000 = 2;
+      wk->timer2 = 1;
+      wk->unk_002 = 0;
+      return;
+    }
+    temp_a0 = wk->timer;
+    wk->timer = temp_a0 - 1;
+    if (temp_a0 == 0)
+    {
+      wk->unk_004 += 1;
+      wk->unk_000 = 2;
+      wk->timer2 = 1;
+      return;
+    }
+    if (wk->unk_005 != 0)
+    {
+      temp_v1 = wk->unk_006;
+      if (temp_v1 == 0)
+      {
+        wk->unk_006 = temp_v1 + 1;
+        *((&wk->unk_08F) + 0) = 8;
+        return;
+      }
+      temp_v1_2 = ((u8) (*((&wk->unk_08F) + 0))) - 1;
+      *((&wk->unk_08F) + 0) = ((u8) (*((&wk->unk_08F) + 0))) - 1;
+      if (!(temp_v1_2 & 0xFF))
+      {
+        wk->unk_000 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
+      }
+      return;
+    }
+  }
+}
 
 extern void (*type04_jmp_tbl__148[])();
 void type04_move_0029DC60();
@@ -316,7 +376,65 @@ void type04_int_0029DC80(PLW *wk) {
     type04_mov_0029DDB0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type04_mov_0029DDB0);
+static s32 type04_pos_set(void *arg0, void *arg1);
+void type04_mov_0029DDB0(PLW *wk)
+{
+  PLW *temp_s1;
+  s16 temp_a0;
+  s8 temp_v1;
+  u8 temp_v1_2;
+  temp_s1 = wk->owner;
+  type04_pos_set(wk, temp_s1);
+  if (pshl_hit_stop_ck(wk) == 0)
+  {
+    shell_char_move(wk);
+    if (((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0)) || (temp_s1->unk_006 != 8))
+    {
+      wk->unk_004 += 1;
+      wk->unk_000 = 2;
+      wk->unk_002 = 0;
+      return;
+    }
+    if (((u8) temp_s1->unk_190[2]) != 0)
+    {
+      wk->unk_004 += 1;
+      wk->unk_005 = 0;
+      wk->unk_000 = 2;
+      wk->timer2 = 1;
+      wk->unk_002 = 0;
+      return;
+    }
+    temp_a0 = wk->timer;
+    wk->timer = temp_a0 - 1;
+    if (temp_a0 == 0)
+    {
+      wk->unk_004 += 1;
+      wk->unk_000 = 2;
+      wk->timer2 = 1;
+      return;
+    }
+    if (wk->unk_005 != 0)
+    {
+      temp_v1 = wk->unk_006;
+      if (temp_v1 == 0)
+      {
+        wk->unk_006 = temp_v1 + 1;
+        *((&wk->unk_08F) + 0) = 8;
+        return;
+      }
+      temp_v1_2 = ((u8) (*((&wk->unk_08F) + 0))) - 1;
+      *((&wk->unk_08F) + 0) = ((u8) (*((&wk->unk_08F) + 0))) - 1;
+      if (!(temp_v1_2 & 0xFF))
+      {
+        wk->unk_000 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
+      }
+      return;
+    }
+  }
+}
 
 extern void (*type05_jmp_tbl__179[])();
 void type05_move_0029DF00();
@@ -534,7 +652,6 @@ static s32 type02_pos_set(void *arg0, void *arg1) {
     return temp_v0;
 }
 
-static void type03_pos_set_0029E480(void *arg0, void *arg1);
 static void type03_pos_set_0029E480(void *arg0, void *arg1) {
     s32 temp_s2;
     s32 temp_s2_2;
@@ -549,7 +666,6 @@ static void type03_pos_set_0029E480(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s16 *, 0x42) = (s16) M2C_FIELD(arg1, s16 *, 0x42);
 }
 
-static s32 type04_pos_set(void *arg0, void *arg1);
 static s32 type04_pos_set(void *arg0, void *arg1) {
     s32 temp_s2;
     s32 temp_s2_2;

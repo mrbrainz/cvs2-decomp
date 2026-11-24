@@ -1529,7 +1529,20 @@ static void omake_sub_mess(s8 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess00);
+s32 no2code2(u8 *, u8 *);
+void nfDisp(char *, f32, f32, f32);
+void omake_sub_mess00(f32 arg0);
+void omake_sub_mess00(f32 arg0) {
+    u8 sp20[16];
+    s32 idx;
+
+    idx = no2code2(player_name_init_tbl + (color_edit_work.bytes[0xF] * 8), sp20);
+    sp20[idx] = 0;
+    nfDisp((char *)sp20, 152.0f, arg0, 3.0f);
+    mes_window_sub(146.0f, arg0 - 2.0f, 5.0f, 0xFF000000, 92.0f, 24.0f);
+    { f32 y = arg0 - 4.0f;
+    mes_window_sub(144.0f, y, 5.1f, -1, 96.0f, 28.0f); }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess02);
 
