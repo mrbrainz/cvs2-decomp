@@ -119,7 +119,54 @@ void dm09_00_0002(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0003);
+static void judgement_etc_set_sub(s32 arg0, s32 arg1);
+static void dt_etc_set_sub(void *arg0, s32 arg1);
+void dm09_00_0003(PLW *wk);
+void dm09_00_0003(PLW *wk) {
+    s8 temp_v1;
+    u8 temp_a1;
+
+    temp_v1 = wk->unk_004;
+    switch (temp_v1) {
+    case 0:
+        wk->unk_004 = temp_v1 + 1;
+        wk->timer = 0;
+        wk->timer2 = 0x384;
+        temp_a1 = (u8) wk->unk_021;
+        switch (temp_a1) {
+        case 0:
+            dt_etc_set_sub(wk, 0x16);
+            dm09_dt_cube_set(wk);
+            return;
+        case 1:
+            dt_etc_set_sub(wk, 0x17);
+            dm09_dt_cube_set(wk);
+            return;
+        case 2:
+            dt_etc_set_sub(wk, 0x18);
+            dm09_dt_cube_set(wk);
+            return;
+        case 3:
+            dm09_dt_cube_set(wk);
+            dt_etc_set_sub(wk, 0x19);
+            return;
+        case 4:
+            judgement_etc_set_sub((s32) wk, 0x15);
+            return;
+        }
+        break;
+    case 1:
+        wk->timer += 1;
+        if (wk->timer >= wk->timer2) {
+            wk->unk_004 += 1;
+            return;
+        }
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 static void dt_etc_set(s32 a0, u8 a1);
 void dm09_00_0004(PLW *wk);
@@ -679,7 +726,6 @@ void dm09_result_set(PLW *wk) {
 }
 
 extern u8 dm09_judgement_etc_tbl00[];
-static void judgement_etc_set_sub(s32 arg0, s32 arg1);
 static void judgement_etc_set_sub(s32 arg0, s32 arg1) {
     PLW *w;
 
@@ -967,7 +1013,6 @@ static void dm09_dt_cube_set(PLW *wk) {
     }
 }
 
-static void dt_etc_set_sub(void *arg0, s32 arg1);
 static void dt_etc_set(s32 a0, u8 a1) {
     dt_etc_set_sub((void *) a0, a1 + 0x12);
 }
