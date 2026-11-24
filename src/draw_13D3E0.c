@@ -357,7 +357,7 @@ static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
 }
 
 void flmatRotZ33(M16 *, f32);
-void draw_work_efct_model_exec(void *, void *, M16 *);
+static void draw_work_efct_model_exec(void *arg0, void *arg1, M16 *arg2);
 void cptrans_effect(PLW *wk);
 void cptrans_effect(PLW *wk) {
     M16 sp20;
@@ -400,7 +400,63 @@ void cptrans_effect(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_efct_model_exec);
+void cpExecuteClay(u32, M16 *);
+static void draw_work_efct_model_exec(void *arg0, void *arg1, M16 *arg2) {
+    M16 spA0;
+    u8 *s0;
+    u8 *e;
+    s32 base;
+    u32 i;
+    s32 first;
+    u8 *p;
+    u8 *node;
+    M16 *m;
+    s32 idx;
+    u32 clay;
+
+    s0 = *(u8 **)((u8 *)arg0 + 0x2C);
+    node = arg1;
+    m = arg2;
+    first = 0;
+    base = *(s32 *)(s0 + 4);
+    while (1) {
+        if (first == 0) {
+            first = 1;
+            flmatCopy(&spA0, m);
+        } else {
+            flmatMul(&spA0, &((struct { u8 pad[0x60]; M16 mtx; } *)node)->mtx, m);
+        }
+        flSetRenderState(0x19, (s32)&spA0);
+        idx = *(s16 *)(node + 0x18);
+        if (idx != -1) {
+            e = *(u8 **)(s0 + 0x14) + idx * 0x90;
+            if (*(s32 *)e != -1) {
+
+                for (i = 0, p = e; i < *(u32 *)(e + 0xC); i++) {
+                    flSetRenderState(i + 0x39, base + *(s32 *)(p + 0x10) * 0x4C);
+                    p += 4;
+                }
+                draw_work_model_atrb(arg0, *(s32 *)(e + 4));
+                clay = *(u32 *)e;
+                if (clay < 0x400) {
+                    flExecuteClay(clay, 0);
+                } else {
+                    cpExecuteClay(clay, &spA0);
+                }
+            }
+        }
+        if (*(u8 **)(node + 0x14) != 0) {
+            m = &spA0;
+            node = *(u8 **)(node + 0x14);
+            continue;
+        }
+        node = *(u8 **)(node + 0x10);
+        if (node == 0) {
+            break;
+        }
+        m = arg2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpExecuteClay);
 
