@@ -64,7 +64,42 @@ INCLUDE_ASM("asm/nonmatchings/adj", adj_model_001);
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_002);
 
 extern u8 model_work[];
-INCLUDE_ASM("asm/nonmatchings/adj", adj_model_003);
+extern f32 adj_model_013_pos[2];
+void adj_model_003(void *arg0);
+void adj_model_003(void *arg0) {
+    u8 *w = (u8 *)arg0;
+    s8 st = *(s8 *)(w + 4);
+    switch (st) {
+    case 0:
+        *(s8 *)(w + 4) = st + 1;
+        *(s8 *)(w + 2) = 1;
+        *(s32 *)(w + 0x28) |= 0x400;
+        *(f32 *)(w + 0x34) = adj_model_013_pos[*(s8 *)(w + 0x20)];
+    case 1:
+        if (op_dead_check(w) == 0) {
+            if (*(s16 *)((u8 *)Sys + 0xC) == 1) {
+                *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
+            } else {
+                *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 20);
+            }
+            if (display_adjust_buff[*(s8 *)(w + 0x20)] < 0) {
+                if (*(s32 *)(w + 0x90) != 0xB) {
+                    *(s32 *)(w + 0x90) = 0xB;
+                    *(s16 *)(w + 0x88) = *(s16 *)(w + 0x90);
+                    *(u8 **)(w + 0x2C) = model_work + 0x40;
+                }
+            } else if (*(s32 *)(w + 0x90) != 0xA) {
+                *(s32 *)(w + 0x90) = 0xA;
+                *(s16 *)(w + 0x88) = *(s16 *)(w + 0x90);
+                *(u8 **)(w + 0x2C) = model_work + 0x40;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_004);
 
