@@ -416,9 +416,10 @@ Tip: the runtime logs every sceSifSetDma to stderr (PS2X_ENABLE_AGRESSIVE_LOGS=O
 `2>/dev/null` keeps the probe's own stdout lines readable. If the picture freezes the probe prints
 `[probe] STALL: flips stuck ...` with every EE thread's pc/ra after 3 s (P35).
 
-## Idle vsync wait and idle IOP modules (P93)
+## Idle vsync wait (P93) and no IOP modules (P109)
 
 Two overrides in `init_thunks.cpp`, both through PS2Recomp's public API (the library is unedited):
+
 - **Vsync wait.** Every flFlip 0x1358F0 polls GS CSR VSINT at 0x1359D4..0x1359F8. Each pass charges the EE
   scheduler 32 cycles and steps the IOP a few cycles. The flFlip override records the vsync tick on entry.
   flPS2DmaWait 0x123EA0 (return 0x135908) posts a no-op `Dmac` event, so the spin's first checkpoint
@@ -429,33 +430,39 @@ Two overrides in `init_thunks.cpp`, both through PS2Recomp's public API (the lib
   A rare earlier spin at 0x135940 (flPs2State+0x40 0x45EE10 set) is left as it is.
   `CVS2_IDLE_VSYNC=0` keeps the spin; `CVS2_IDLE_VSYNC_LOG=1` counts waits and the reason for each kept spin.
   In the P68 loop 2,399 of 2,411 counted flips waited (none kept).
-- **Idle IOP modules.** The game loads ten IRX modules before the first flip. With the sound driver HLE (P05) the
-  six sound modules (LIBSD, MODHSYN, MODMIDI, MODMSIN, TSNDDRV, CRI_ADXI) get no RPC traffic, but the IOP
-  scheduler rescans every IOP thread at each EE checkpoint. sceSifLoadModule 0x10B930 is wrapped to record
-  path and id. At flip 1 those six modules are stopped with `stopIopModule`, which ends their threads and RPC
-  servers. Module-registered interrupt or timer handlers are not removed by that call; none fired
-  differently in the P68 loop. Nothing is stopped while the guest sound bodies run (`CVS2_SOUND=0`, or the
-  player's `--audio off`). `CVS2_IOP_SOUND=1` keeps the modules; `CVS2_IOP_STOP_MODULES=A.IRX,...` replaces
-  the list (diagnostic).
+- **No IOP modules (P109).** The game loads ten IRX modules before the first flip (SIO2MAN, PADMAN, MCMAN,
+  MCSERV, LIBSD, MODHSYN, MODMIDI, MODMSIN, TSNDDRV, CRI_ADXI). Its pad, memory-card, disc and SIF calls are
+  PS2Recomp host handlers (scePad*, sceMc*, sceCd*, sceSif* stubs) and the sound driver is our HLE (P05), so
+  no module is used after boot, yet the IOP scheduler rescans every module thread at each EE checkpoint.
+  The sceSifLoadModule 0x10B930 wrapper gives eight of them a fresh positive id without loading the image.
+  Boot needs the other two: CRI's DTX_Init 0x2F92D8 (library asm) waits for the CRI_ADXI server, which runs
+  on LIBSD (with nothing loaded the boot hangs there, 0 flips). Those two load and are stopped at flip 1 with
+  `stopIopModule`, which ends their threads and RPC servers. The IOP is then left with 0 modules, 0 threads
+  and 0 RPC servers. When the sound HLE is not bound (`CVS2_SOUND=0`, player `--audio off`) the sound
+  modules load and stay. `CVS2_IOP_MODULES=all` loads and keeps every module as before.
 
 2026-11-24, macOS arm64, O1 probe, P68 pad script (flips/s from the probe's per-second log; fight = flips 1800-2600):
 
-| Run | menus | fight | P68 state + frame hashes |
-|---|---|---|---|
-| before | 43.4 | 29.3 | match |
-| idle vsync wait | 59.1 | 35.0 | match |
-| + six sound modules stopped (default) | 58.8 | 38.0 | match |
-| + PADMAN, SIO2MAN, MCMAN, MCSERV also stopped (diagnostic list) | 59.0 | 41.4 | match |
-| both off (`CVS2_IDLE_VSYNC=0 CVS2_IOP_SOUND=1`) | 42.7 | 28.2 | match |
+| Run | menus | fight | P68 state + frame hashes | IOP share of fight main thread |
+|---|---|---|---|---|
+| before | 43.4 | 29.3 | match | 30% (1,071 / 3,522 samples) |
+| idle vsync wait | 59.1 | 35.0 | match | |
+| + six sound modules stopped at flip 1 (P93 interim) | 58.8 | 38.0 | match | 23% (798 / 3,432) |
+| + all ten stopped at flip 1 (P93 diagnostic) | 59.0 | 41.4 | match | 16% (479 / 3,042), 4 threads left |
+| no IOP modules (default, P109) | 58.8 | 46.9 | match | 4.7% (148 / 3,164), 0 threads |
+| both off (`CVS2_IDLE_VSYNC=0 CVS2_IOP_MODULES=all`) | 42.7 | 28.2 | match | |
 
-Menus are now held at the 60 Hz vsync pace. Fight profile (8 s `sample` in the fight): the main thread is busy for
-the whole interval (the fight is EE-bound, so it rarely waits). The IOP (`IopEmulator::runCycles` under
-`EeScheduler::checkpointDue`) takes 1,071 of 3,522 samples before, 798 of 3,432 with the default, and 479 of 3,042 with all ten
-modules stopped. With no module left, 4 IOP threads remain and `runCycles` still runs at every EE checkpoint
-(`accountCycles` -> `advanceIopEeCycles`), so the IOP share cannot drop below about 16% from our code.
-The rest is the VU1 path under sceDmaSend (about half of the main thread, P91/P92) and guest code.
-Stopping the pad and memory-card modules is not the default: live pads and memory-card saving were not checked
-with those modules stopped (the P68 hashes include the boot autoload from the card).
+Menus are held at the 60 Hz vsync pace. In the fight the main thread is busy for the whole 8 s `sample` (EE-bound).
+What is left of the IOP is `runCycles` at every EE checkpoint with nothing to run (timer and callback service
+checks). About 60% of the main thread is now the VU1 path under sceDmaSend (P91/P92).
+
+Card and boot checks with no modules (P109): from an empty `PORT_SAVE_DIR` the probe answered the create prompt
+(pad script `700:80:4,740:4000:4`, Left then Cross) and wrote `mc0/BASLUS-20246SYS` (system file and icons);
+a relaunch with that folder skipped the prompt and was at the title attract by flip 720. The player `cvs2`
+(`--audio on`) boots past flip 700 with the same module log. `CVS2_SOUND=0` reaches flip 2600; its
+`missing or duplicate flip 623` trace error and `title not reached` also occur with both P93 and P109 off.
+Live pads with real controllers have not been checked by hand with no modules loaded (P108); scripted
+input goes through the same scePadRead wrapper.
 
 
 ## Field weave and deinterlace (P58)
