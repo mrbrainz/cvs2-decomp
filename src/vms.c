@@ -28,7 +28,7 @@ void bupCheckDatafile(void) {
     vms_file_exist_ck(0);
 }
 
-M2C_UNK vms_file_exist_ck2(M2C_UNK, s32);
+static s32 vms_file_exist_ck2(s32 arg0, s32 arg1);
 void bupCheckDatafile2();
 void bupCheckDatafile2(s32 arg0) {
     vms_file_exist_ck2(0, arg0);
@@ -627,7 +627,73 @@ block_32:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", vms_file_exist_ck2);
+static s32 vms_file_exist_ck2(s32 arg0, s32 arg1) {
+    s32 *slot;
+    s32 r;
+
+    slot = (s32 *)(Ps2_slot_work + arg1 * 0xC);
+    switch (vms_routine) {
+    case 0:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        if (ps2McGetInfo(arg1, 0) < 0) {
+    default:
+fail:
+            vms_routine = 0;
+            return 0xFFFF0000;
+        }
+        vms_routine += 1;
+    case 1:
+        switch (ps2McSync(0)) {
+        case 0:
+c0:
+            if (slot[0] != 2) {
+ff:
+                vms_routine = 0;
+                return -0xFF;
+            }
+            if (slot[2] == 0) {
+fd:
+                vms_routine = 0;
+                return -0xFD;
+            }
+            vms_routine += 1;
+            file_name_set(arg0);
+            if (ps2McGetDir(arg1, 0, target_name, 1, table) < 0) {
+                goto fail;
+            }
+            goto m1;
+        case 1:
+            if (slot[0] != 2) {
+                goto ff;
+            }
+            check_out_ck(arg1);
+            r = Ps2_card_work[2];
+            if (r == -2) {
+                goto fd;
+            }
+            if (r == -1) {
+                goto c0;
+            }
+            goto ff;
+        default:
+            goto m1;
+        }
+    case 2:
+        switch (ps2McSync(0)) {
+        case 0:
+            vms_routine = 0;
+            return !(Ps2_card_work[2] != 1);
+        case 1:
+            return 0;
+        default:
+            goto m1;
+        }
+    }
+m1:
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", anal_vms_image);
 
