@@ -15,10 +15,40 @@ static void ef_fire_move();
 s32 Push_work();
 void ef_fire_ers();
 
-INCLUDE_ASM("asm/nonmatchings/ef_179780", ef_fire_set);
-
 typedef struct { u8 pad[0x18a]; u8 first; u8 pad2[10]; u8 second; } StatusW;
 static s32 status_check(StatusW *arg0);
+void *Pull_work(s32 arg0, s32 arg1, s32 arg2);
+void ef_fire_set(PLW *wk);
+void ef_fire_set(PLW *wk) {
+    s32 i;
+    PLW *ef;
+
+    if (status_check((void *)wk) == -1) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        ef = (PLW *)Pull_work(0, 3, 0);
+        if (ef == 0) {
+            ef_fire_pl_die(wk);
+            return;
+        }
+        ef->move = (void (*)(struct PLW *))ef_fire_move;
+        ef->owner = wk;
+        ef->unk_001 = wk->unk_001;
+        ef->disp_flags = 1;
+        ef->unk_023 = i;
+        ef->unk_08D[0] = 0;
+        ef->vel_x = ((u8 *)wk)[0x18A];
+        ef->unk_020 = 0;
+        ef->timer = 0;
+        ef->timer2 = 0;
+        ef->unk_026 = 4;
+        ef->unk_027 = 1;
+        ef->unk_024 = wk->unk_024;
+        ef->unk_08B = -1;
+    }
+}
+
 static s32 status_check(StatusW *arg0) {
     u8 temp_v0;
     u8 temp_v1;
