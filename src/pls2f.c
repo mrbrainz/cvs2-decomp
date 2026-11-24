@@ -121,7 +121,39 @@ void type00_move_00291BE0(PLW *wk) {
     type00_move_jmp_tbl__68[wk->unk_004](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type00_int_00291C60);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
+static void pls2f_init_comn(s32 arg0, s32 arg1);
+extern s16 scroll_work[];
+void type00_int_00291C60(PLW *wk);
+void type00_int_00291C60(PLW *wk) {
+    PLW *owner;
+    s16 *sw;
+    s16 x;
+    s16 limit;
+
+    owner = wk->owner;
+    sw = scroll_work;
+    pls2f_init_comn((s32) wk, (s32) owner);
+    wk->unk_022 = 0;
+    pls2f_char_set(wk, 0x56);
+    if (owner->dir == 0) {
+        x = owner->pos_x - 0x40;
+        limit = sw[0x1A] - 0xA0;
+        if (x <= limit) {
+            x = limit;
+        }
+    } else {
+        x = owner->pos_x + 0x40;
+        limit = sw[0x1B] + 0xA0;
+        if (x >= limit) {
+            x = limit;
+        }
+    }
+    wk->pos_x = x;
+    wk->pos_y = owner->ground_y + 0xF0;
+}
 
 void type00_mov_00291D40();
 void type00_mov_00291D40(PLW *wk) {
@@ -158,7 +190,6 @@ void type01_move_00291DF0(PLW *wk) {
     type01_move_jmp_tbl__99[wk->unk_004](wk, temp_a1, temp_a2);
 }
 
-static void pls2f_init_comn(s32 arg0, s32 arg1);
 void type01_int_00291E70(PLW *wk);
 void type01_int_00291E70(PLW *wk) {
     pls2f_init_comn((s32) wk, (s32) wk->owner);
@@ -193,7 +224,6 @@ void type02_move_00291F00(PLW *wk) {
     }
 }
 
-static void pls2f_init_comn(s32 arg0, s32 arg1);
 void type02_int_00291FD0();
 void type02_int_00291FD0(void *arg0) {
     s32 temp_a2;
@@ -377,8 +407,6 @@ void type05_move_002924F0(PLW *wk) {
     }
 }
 
-static void pls2f_init_comn(s32 arg0, s32 arg1);
-static void pls2f_init_comn(s32 arg0, s32 arg1);
 extern s8 type05_char_tbl__201[8];
 extern u32 type05_ofs_tbl__200[];
 void type05_int_002925C0(PLW *wk);
