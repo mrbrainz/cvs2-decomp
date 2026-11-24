@@ -181,16 +181,52 @@ void prev_learn(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/select", wd_learn);
+void clear_prevwd();
+static void add_prevwd(s32 arg0, s32 arg1, void *arg2, s32 arg3);
+extern s32 im_state;
+M2C_UNK kh_learn(s32, s32, s32, s32);
+void wd_learn(s32 arg0, s32 arg1);
+void wd_learn(s32 arg0, s32 arg1) {
+    u8 *e;
+    s32 k;
+    s32 len;
+    s8 t;
+
+    while (arg0 < arg1 && (len = bunsetu_len(arg0)) != 0) {
+        e = (u8 *)&hchar[arg0];
+        if ((arg0 == cur_pos) && ((sel_job == 1) || (func_mode >= 3))) {
+            k = take_kouho(top_kh, gun_nkh);
+        } else {
+            k = take_kouho(*(s32 *)(e + 0xC), 0);
+        }
+        if ((im_state != 3) && (func_mode < 3)) {
+        block_8:
+            kh_learn(arg0, len, k, *(s32 *)(e + 8));
+            arg0 += len;
+        } else {
+            if (((t = e[0x16]) != 0) && ((s8)t != (s8)e[0x15])) {
+                add_prevwd(arg0, len, (void *)k, 1);
+                kh_learn(arg0, len, k, *(s32 *)(e + 8));
+                goto block_14;
+            }
+            if ((u8)prev_yomi[0] == 0) {
+                goto block_8;
+            }
+            add_prevwd(arg0, len, (void *)k, 0);
+            prev_learn((void *)k);
+            clear_prevwd();
+        block_14:
+            arg0 += len;
+        }
+    }
+}
 
 extern s8 prev_yomi[];
-void clear_prevwd();
 void clear_prevwd(void) {
     prev_yomi[0] = 0;
 }
 
 extern u8 kana_ustr[];
-static void add_prevwd(s32 arg0, s32 arg1, void *arg2, s32 arg3);
 static void add_prevwd(s32 arg0, s32 arg1, void *arg2, s32 arg3) {
     s8 *yomi;
     u8 *tango;
