@@ -48,7 +48,7 @@ static void tk_eff1_mv(PLW *arg0);
 static void tk_eff2_mv();
 static void tk_eff3_mv(void *arg0);
 extern s8 reguration_read_num;
-extern s32 tk_eff_cursor1_mv_003412B0[];
+void tk_eff_cursor1_mv_003412B0(PLW *arg0);
 static void tk_eff_mv_00340DD0(void *arg0);
 void *tk_eff_set(s32, s16, void *);
 void nwSetChar_RulesAndRegulation(void *arg0);
