@@ -12,7 +12,7 @@ M2C_UNK Push_hitck();
 void pshl13_ers();
 
 extern u8 adrs_13_tbl__38[];
-s32 pshl13_00_set();
+s32 pshl13_00_set(); struct V3 { f32 x, y, z; }; extern s32 pshl13_00_spd_tbl__53[]; extern s16 range13_tbl[];
 s32 pshl13_00_set(PLW *arg0, s32 arg1) {
     void *temp_v0;
 
@@ -112,7 +112,7 @@ void pshl13_01_move(PLW *wk) {
     pshl13_01_jmp_tbl__83[wk->unk_004]();
 }
 
-struct V3 { f32 x, y, z; };
+
 extern s32 pshl13_01_spd_tbl__91[];
 extern s16 range13_tbl[];
 void pshl13_01_int(PLW *wk);
