@@ -78,7 +78,7 @@ def main():
         sdl_cflags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'sdl3'], text=True))
     except Exception:
         sdl_cflags = []
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp', 'vu1_trace.cpp']]
     # P85: tools/recomp_native_bodies.py output (table for native_bodies.cpp, objects linked into the probe)
     native_dir = root/'port/build/native-bodies'
     native_objects = [l for l in (native_dir/'objects.txt').read_text().splitlines() if l] if (native_dir/'objects.txt').exists() else []

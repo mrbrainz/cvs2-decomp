@@ -19,6 +19,12 @@ void install(PS2Runtime &runtime);
 int install_sound(PS2Runtime &runtime, const char *disc_root);
 // P93: install_sound reports whether the sound driver HLE is bound (the IOP sound modules then idle).
 void set_sound_hle(bool active);
+// P91 vu1_trace.cpp: CVS2_VU1_TRACE=<dir> [CVS2_VU1_TRACE_FLIPS=A-B] records VU1 executions (MSCAL/MSCNT);
+// CVS2_VU1_REPLAY=<file|dir> replays them on a fresh runtime (exit 0 = identical output). finish writes the inventory.
+void vu1_trace_install(PS2Runtime &runtime);
+bool vu1_trace_active();
+void vu1_trace_finish();
+int vu1_replay(PS2Runtime &runtime, uint8_t *ram, const char *path);
 // flFlip 0x1358F0 entries since install (s80r probe frame counter).
 uint64_t flip_count();
 // Called on each flFlip entry with the new count, before the guest body (s80r2).
