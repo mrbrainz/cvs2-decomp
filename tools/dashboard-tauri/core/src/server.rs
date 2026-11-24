@@ -203,6 +203,7 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
         "/api/backlog/status" => Response::json(200, &crate::backlog::status(root)),
         "/api/backlog" => Response::json(200, &backlog_hashes(root)),
         "/api/gallery/groups" => Response::json(200, &crate::gallery::groups(root, q.contains_key("refresh"))),
+        "/api/gallery/pilots" => Response::json(200, &crate::gallery::pilots(root)),
         "/api/gallery/items" => {
             let num = |k: &str, d: usize| q.get(k).and_then(|v| v.parse().ok()).unwrap_or(d);
             let (g, s) = (q.get("group").map(String::as_str).unwrap_or(""), q.get("state").map(String::as_str).unwrap_or(""));
@@ -213,8 +214,10 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
             Ok(body) => Response { status: 200, content_type: "text/html; charset=utf-8", body, script_src: "'unsafe-inline'", location: None },
             Err(_) => Response::empty(404),
         },
-        p if p.starts_with("/gallery/orig/") || p.starts_with("/gallery/hd/") => {
-            let (dir, key) = if let Some(k) = p.strip_prefix("/gallery/orig/") { (crate::gallery::ORIG_DIR, k) } else { (crate::gallery::HD_DIR, &p[12..]) };
+        p if p.starts_with("/gallery/orig/") || p.starts_with("/gallery/hd/") || p.starts_with("/gallery/pilot/") => {
+            let (dir, key) = if let Some(k) = p.strip_prefix("/gallery/orig/") { (crate::gallery::ORIG_DIR, k) }
+                else if let Some(k) = p.strip_prefix("/gallery/hd/") { (crate::gallery::HD_DIR, k) }
+                else { (crate::gallery::PILOT_DIR, &p[15..]) };
             let key = decode(key);
             match crate::gallery::safe_path(&root.join(dir), &key).and_then(|f| std::fs::read(f).ok()) {
                 Some(body) => Response { status: 200, content_type: "image/png", body, script_src: "'unsafe-inline'", location: None },

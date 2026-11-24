@@ -12,6 +12,7 @@ use std::sync::Mutex;
 
 pub const ORIG_DIR: &str = "assets";
 pub const HD_DIR: &str = "assets/hd/pack";
+pub const PILOT_DIR: &str = "assets/hd/pilots";
 pub const SCALE: u32 = 4;
 
 const PNG_SIG: &[u8] = b"\x89PNG\r\n\x1a\n";
@@ -177,6 +178,24 @@ pub fn safe_path(root: &Path, key: &str) -> Option<PathBuf> {
     let base = root.canonicalize().ok()?;
     let p = root.join(key).canonicalize().ok()?;
     (p.starts_with(&base) && p.is_file()).then_some(p)
+}
+
+/// Local comparison drafts. These are separate from HD pack progress and never count as replacements.
+pub fn pilots(root: &Path) -> Value {
+    let dir = root.join(PILOT_DIR);
+    let entries: Value = std::fs::read(dir.join("gallery.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_else(|| json!([]));
+    let mut out = vec![];
+    for e in entries.as_array().into_iter().flatten() {
+        let (Some(label), Some(source), Some(result)) = (e["label"].as_str(), e["source"].as_str(), e["result"].as_str()) else { continue };
+        let (Some(orig), Some(hd)) = (safe_path(&dir, source).and_then(|p| png_info(&p)), safe_path(&dir, result).and_then(|p| png_info(&p))) else { continue };
+        out.push(json!({"key": format!("pilot/{label}"), "label": label, "source": source, "result": result,
+            "orig": [orig.w, orig.h], "hd": [hd.w, hd.h], "hd_type": color_name(hd.ctype),
+            "done": true, "pilot": true, "issues": [e["note"].as_str().unwrap_or("preview only")]}));
+    }
+    json!({"count": out.len(), "items": out})
 }
 
 static CACHE: Mutex<Option<(PathBuf, Value)>> = Mutex::new(None);
