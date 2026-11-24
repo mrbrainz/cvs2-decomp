@@ -1073,7 +1073,7 @@ void ge_model_008(s32 a0) {
     }
 }
 
-M2C_UNK ge_model_009_flash(void *);
+void ge_model_009_flash(PLW *);
 M2C_UNK ge_model_009_sub(void *);
 void ge_model_009(PLW *arg0);
 void ge_model_009(PLW *arg0) {
