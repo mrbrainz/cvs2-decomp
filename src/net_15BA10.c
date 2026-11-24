@@ -105,7 +105,7 @@ void network_mode04(void) {
 }
 
 extern u8 network_work[];
-s32 netfile_load_move(s8 *);
+s32 netfile_load_move();
 s32 nwSetMenu_ModemSetting(u8 *);
 s32 modem_setting(void);
 s32 modem_setting(void) {
