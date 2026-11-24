@@ -7,8 +7,8 @@ INCLUDE_ASM("asm/nonmatchings/set09", ef_explosion_set);
 extern u8 model_work[];
 extern u8 set09_mdl_tbl[2];
 extern u8 set09_mv[];
-static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4);
-static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4)
+static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4);
+static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
 {
   struct 
   {
