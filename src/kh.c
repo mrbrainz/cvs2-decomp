@@ -36,7 +36,29 @@ void *null_kouho(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/kh", create_kouho);
 
-INCLUDE_ASM("asm/nonmatchings/kh", kstrncpy);
+s32 kstrncpy(u8 *arg0, u8 *arg1, s32 arg2);
+s32 kstrncpy(u8 *arg0, u8 *arg1, s32 arg2) {
+    s32 len;
+
+    len = arg2;
+    while (*arg1 != 0 && arg2 > 0) {
+        if (is_kanji(*arg1) != 0) {
+            if (!(arg2 > 1)) {
+                break;
+            }
+            arg2--;
+            *arg0 = *arg1;
+            arg1++;
+            arg0++;
+        }
+        arg2--;
+        *arg0 = *arg1;
+        arg1++;
+        arg0++;
+    }
+    *arg0 = 0;
+    return len - arg2;
+}
 
 s32 create_kouho(M2C_UNK *, M2C_UNK, s32, M2C_UNK *, M2C_UNK *);
 M2C_UNK trans_roman(void *, s32, s32, s32);

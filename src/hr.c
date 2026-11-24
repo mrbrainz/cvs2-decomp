@@ -255,7 +255,7 @@ static void hr_work_move(void *arg0) {
     hr_work_move_jp__318[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-void hr_boss_check(void *);
+static void hr_boss_check(void *arg0);
 extern u8 model_work[];
 void hr_work_mov00();
 void hr_work_mov00(void *arg0) {
@@ -282,7 +282,20 @@ INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov02);
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov03);
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_boss_check);
+static void hr_boss_check(void *arg0) {
+    s8 *p;
+    s16 n;
+    s32 row = M2C_FIELD(Sys, s16 *, 0x16);
+    s32 col = M2C_FIELD(Sys, s16 *, 0x14);
+    p = (s8 *)RankingWork.v_u8 + row * 0x160;
+    p += (col + M2C_FIELD(arg0, s32 *, 0x98)) << 5;
+    if (n = p[7] & 0x7F) {
+        M2C_FIELD(arg0, s32 *, 0x9C) = n - 1;
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+    } else {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    }
+}
 
 s32 hr_scr_ok_check(s32 arg0) {
     if (arg0 != 0) {

@@ -46,7 +46,47 @@ void pshl13_00_move(PLW *wk) {
     pshl13_00_jmp_tbl__45[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_00_int);
+void pshl13_00_int(PLW *wk);
+void pshl13_00_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+    pshl_tbl_set((s32) wk, (u8) wk->unk_020);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + wk->unk_020 * 3);
+    wk->vel_x = pshl13_00_spd_tbl__53[(wk->unk_142 + wk->unk_020 * 3) * 2];
+    wk->vel_y = pshl13_00_spd_tbl__53[(wk->unk_142 + wk->unk_020 * 3) * 2 + 1];
+    if (temp_s0->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->pos_x = temp_s0->pos_x - (s32)(temp_s0->unk_048 * (f32) range13_tbl[wk->unk_020 * 2]);
+    } else {
+        wk->pos_x = temp_s0->pos_x + (s32)(temp_s0->unk_048 * (f32) range13_tbl[wk->unk_020 * 2]);
+    }
+    wk->pos_y = temp_s0->pos_y + (s32)(temp_s0->unk_04C * (f32) range13_tbl[wk->unk_020 * 2 + 1]);
+    wk->disp_flags = 0;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    *(struct V3 *)&wk->unk_048 = *(struct V3 *)&temp_s0->unk_048;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->timer = 0x64;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 M2C_UNK shell_char_move();
 void pshl13_00_mov(PLW *wk);

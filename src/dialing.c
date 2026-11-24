@@ -179,7 +179,35 @@ void dialing_20(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_30);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_40);
+void ADNS_Initialize(char *, u64, u64);
+void AvepppGetDns(u64 *, u64 *, u64 *, u64 *, u64 *, u64 *);
+extern char DnsName[];
+extern u64 PPP_DnsServer1;
+extern u64 PPP_DnsServer2;
+extern char anon_152_003DF8D8[];
+extern u64 myip;
+extern u64 hisip;
+extern u64 mydns1;
+extern u64 mydns2;
+extern u64 hisdns1;
+extern u64 hisdns2;
+void dialing_40(void);
+void dialing_40(void) {
+    u64 a;
+    u64 b;
+
+    reset_NG_flag = 1;
+    strcpy(DnsName, anon_152_003DF8D8);
+    AvepppGetDns(&myip, &hisip, &mydns1, &mydns2, &hisdns1, &hisdns2);
+    a = mydns1;
+    a = ((a & 0xFF000000) >> 24) | (((a & 0xFF0000) >> 8) | (((a & 0xFF) << 24) | ((a & 0xFF00) << 8)));
+    b = mydns2;
+    b = ((b & 0xFF000000) >> 24) | (((b & 0xFF0000) >> 8) | (((b & 0xFF) << 24) | ((b & 0xFF00) << 8)));
+    PPP_DnsServer1 = a;
+    PPP_DnsServer2 = b;
+    ADNS_Initialize(DnsName, a, b);
+    COM_R_No_1++;
+}
 
 extern s16 dcon_tk_w[];
 void dialing_50(void);

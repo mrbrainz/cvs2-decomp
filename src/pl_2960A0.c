@@ -1457,7 +1457,20 @@ void *arg0;
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pshl_tbl_set);
+void pshl_tbl_set(s32 arg0, s32 arg1);
+void pshl_tbl_set(s32 arg0, s32 arg1) {
+    s32 temp_a3;
+    s32 temp_t0;
+    s32 o;
+
+    temp_t0 = *(s32 *)(*(s32 *)(arg0 + 0xA0) + 0x18);
+    temp_a3 = temp_t0 + ((s32 *)(temp_t0 + *(s32 *)(temp_t0 + 0x1C)))[(u8)arg1];
+    *(s32 *)(arg0 + 0x174) = temp_t0 + *(s32 *)(temp_a3 + *(s16 *)(arg0 + 0x144) * 0xC);
+    o = *(s16 *)(arg0 + 0x144) * 0xC;
+    *(s32 *)(arg0 + 0x160) = *(s32 *)(*(s32 *)(arg0 + 0xA0) + 0x18) + *(s32 *)(o + temp_a3 + 4);
+    o = *(s16 *)(arg0 + 0x144) * 0xC;
+    *(s32 *)(arg0 + 0x170) = *(s32 *)(*(s32 *)(arg0 + 0xA0) + 0x18) + *(s32 *)(o + temp_a3 + 8);
+}
 
 void pshl_tbl_set2(s32 arg0, s32 arg1);
 void pshl_tbl_set2(s32 arg0, s32 arg1) {
