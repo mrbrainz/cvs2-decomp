@@ -1009,7 +1009,24 @@ s32 pl_sp_ok_ck_1(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck_2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_oricom_ok_ck);
+s32 pl_oricom_ok_ck(void *arg0) {
+    s8 temp_a1;
+
+    if ((M2C_FIELD(arg0, s8 *, 4) != 1) || (M2C_FIELD(arg0, s8 *, 5) != 0)) {
+        return 0;
+    }
+    if (M2C_FIELD(arg0, u8 *, 0x19A) != 0) {
+        return 0;
+    }
+    temp_a1 = M2C_FIELD(arg0, s8 *, 6);
+    if ((temp_a1 == 5) && (M2C_FIELD(arg0, u8 *, 0x1CD) != 0)) {
+        return 1;
+    }
+    if (((u32) (temp_a1 - 5) <= 10U) || ((u32) (temp_a1 - 0x11) <= 2U) || ((temp_a1 == 3) && (M2C_FIELD(arg0, s8 *, 7) == 3))) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_max_start_ok_ck);
 
