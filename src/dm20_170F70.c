@@ -333,7 +333,36 @@ void dm20_01_work_move_02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_02_00);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_02_01);
+extern u8 dm20_01_pos_tbl_FubukiS[];
+
+void dm20_01_work_move_02_01(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    struct v4 { f32 x, y, z, w; };
+    s8 tbl[4] = { 0x0E, 0x0F, 0x02, 0x0F };
+    s8 *a;
+    u8 *e;
+    s32 n;
+
+    n = M2C_FIELD(Sys, s16 *, 0xE);
+    a = dm20_01_set_tbl[n] + wk->acc_y * 4;
+    {
+        s32 off = wk->acc_x * 8;
+        s32 bs = dm20_01_tbl[n][a[1]];
+        e = (u8 *)(bs + off);
+    }
+    if (--wk->timer2 <= 0) {
+        wk->timer2 = *(s16 *)&wk->vel_x;
+        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiS + (s8)(wk->unk_023 % 4) * 0xC);
+        wk->unk_002 = 1;
+    }
+    wk->unk_030 = wk->unk_030 + wk->unk_054;
+    wk->unk_034 = wk->unk_034 + wk->unk_058;
+    wk->unk_038 = wk->unk_038 + wk->unk_05C;
+    *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + (s8)e[5] * 0x10);
+    (*(u8 *)&wk->unk_08F)++;
+    wk->unk_088 = tbl[(*(u8 *)&wk->unk_08F / 8) % 4];
+    wk->unk_02C = model_work + 0x40;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_03);
 
