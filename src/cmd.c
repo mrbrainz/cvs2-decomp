@@ -986,7 +986,7 @@ block_5:
     chg_ck_levr(arg0, arg1, (s32) arg2);
 }
 
-void chg_ck_shot(s32, s32, s32, s32);
+s32 chg_ck_shot(s32, s32, s32, s32);
 void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
     s8 *p = (s8 *)arg1;
     s32 temp_v1;
