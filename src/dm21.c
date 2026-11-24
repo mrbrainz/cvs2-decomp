@@ -52,7 +52,7 @@ void dm21_init(PLW *wk) {
     }
 }
 
-M2C_UNK dm21_work_set();
+static void dm21_work_set(void);
 M2C_UNK ending_sl_vo_init(M2C_UNK, M2C_UNK, M2C_UNK);
 
 void dm21_wait();
@@ -154,13 +154,46 @@ static void dm21_mes_move(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_work_set);
+static void dm21_work_ini(PLW *wk);
+static void dm21_work_move();
+extern u8 dm21_set_tbl[];
+static void dm21_work_set(void) {
+    s32 i;
+    s8 *p;
+    s8 t;
+    PLW *wk;
+
+    p = (s8 *)dm21_set_tbl;
+    i = 0;
+    while (1) {
+        t = p[0];
+        if (t < 0) {
+            break;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x10) & p[2]) {
+            if (t == 0) {
+                if ((wk = (PLW *)Pull_work(0, 6, 1)) == 0) {
+                    return;
+                }
+            } else {
+                if ((wk = (PLW *)Pull_work(0, 3, 1)) == 0) {
+                    break;
+                }
+            }
+            wk->move = dm21_work_move;
+            wk->unk_023 = i;
+            wk->unk_002 = 0;
+            dm21_work_ini(wk);
+        }
+        p += 4;
+        i++;
+    }
+}
 
 extern u8 model_work[];
 extern u8 dm21_pos_tbl[];
 extern u8 dm21_set_tbl[];
 extern u8 dm21_tbl[];
-static void dm21_work_ini(PLW *wk);
 static void dm21_work_ini(PLW *wk) {
     void *temp_a2;
     void *temp_t1;
@@ -180,7 +213,6 @@ static void dm21_work_ini(PLW *wk) {
 }
 
 extern void (*dm21_work_move_jp__156[2])();
-static void dm21_work_move();
 static void dm21_work_move(PLW *wk) {
     dm21_work_move_jp__156[wk->unk_004]();
 }
