@@ -168,7 +168,53 @@ void move_0402(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0005);
+void type_0005(PLW *wk);
+void type_0005(PLW *wk) {
+    PLW *temp_s0;
+    u16 temp_a1;
+    s8 temp_a2;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = temp_s0->unk_08B + 1;
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        *(V3f *)((u8 *)wk + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);
+        wk->pos_fx_x += (s32)(5242880.0f * wk->unk_048);
+        temp_v1 = temp_s0->cd->anim;
+        M2C_FIELD(wk, u8 **, 0xC0) = &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)];
+        ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xC0), (s32) (u8) wk->unk_021);
+        return;
+    case 1:
+        temp_a1 = temp_s0->lever_trg;
+        if (temp_a1 & 1) {
+            *((u8 *)wk + 0x21) += 1;
+            if ((s32) (u8) wk->unk_021 > 5) {
+                wk->unk_021 = 0;
+            }
+            temp_v1 = temp_s0->cd->anim;
+            M2C_FIELD(wk, u8 **, 0xC0) = &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)];
+            ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xC0), (s32) (u8) wk->unk_021);
+            return;
+        }
+        if (temp_a1 & 2) {
+            *((u8 *)wk + 0x21) -= 1;
+            if (wk->unk_021 < 0) {
+                wk->unk_021 = 4;
+            }
+            temp_v1 = temp_s0->cd->anim;
+            M2C_FIELD(wk, u8 **, 0xC0) = &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)];
+            ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xC0), (s32) (u8) wk->unk_021);
+            return;
+        }
+        if (temp_s0->lever & 0x100) {
+            ef_char_move(wk);
+        }
+    }
+}
 
 extern void (*type_0006_jp__159[2])();
 void type_0006(PLW *wk);

@@ -67,7 +67,53 @@ static void pshl23_move(PLW *wk) {
     pshl23_jmp_tbl__53[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_int);
+typedef struct { f32 x, y, z; } V3f;
+extern struct { s32 x; s32 y; } pshl23_spd_tbl[];
+void pshl23_int(PLW *wk);
+void pshl23_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_144 = 0;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, 0);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);
+    wk->vel_x = pshl23_spd_tbl[wk->unk_020].x;
+    wk->vel_y = pshl23_spd_tbl[wk->unk_020].y;
+    if (temp_s0->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 - (s16)(64.0f * temp_s0->unk_048);
+    } else {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 + (s16)(64.0f * temp_s0->unk_048);
+    }
+    wk->disp_flags = temp_s0->disp_flags;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+    *(V3f *)&wk->unk_048 = *(V3f *)&temp_s0->unk_048;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->timer = 0xB4;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+}
 
 void pshl23_mov();
 void pshl23_mov(PLW *wk) {

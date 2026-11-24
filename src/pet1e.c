@@ -114,7 +114,7 @@ void pet1e_mv00(PLW *wk) {
 }
 
 static void prio_sub(PLW *wk, s32 unused, s32 arg2);
-M2C_UNK mv00_01(void *, void *);
+void mv00_01(PLW *arg0, PLW *arg1);
 void mv00_00(void *arg0, void *arg1);
 void mv00_00(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
@@ -126,7 +126,58 @@ void mv00_00(void *arg0, void *arg1) {
     mv00_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv00_01);
+void action_set();
+static s32 pet1e_ere_ck();
+void pet1e_pos_set();
+s32 basho_ck(void *, M2C_UNK, M2C_UNK);
+s8 pl1e_get_dir(void *, M2C_UNK *);
+M2C_UNK pl1e_rate_sub(void *, M2C_UNK);
+static s32 pet1e_amube_ck();
+static s32 pet1e_etwo_ck();
+static s32 pet1e_tukamaru_ck();
+static s32 pet1e_iru_ck();
+static s32 pet1e_siri_ck();
+static s32 pet1e_win_ck();
+static s32 pet1e_win2_ck();
+static s32 pet1e_lose_ck();
+static s32 pet1e_app_ck();
+static s32 pet1e_foot_ck(PLW *wk, PLW *opp);
+void mv00_01(PLW *arg0, PLW *arg1) {
+    s32 sp50[4];
+    f32 temp_f20;
+    s32 temp_s2;
+
+    arg0->dir = (s8) arg1->dir;
+    if (arg1->unk_005 == 4) {
+        if (arg1->unk_1D9 == 3) {
+            arg0->dir = (s8) (arg1->dir ^ 1);
+        }
+    }
+    ef_char_move(arg0);
+    if (pet1e_app_ck(arg0, arg1) != 0) return;
+    if (pet1e_win_ck(arg0, arg1) != 0) return;
+    if (pet1e_win2_ck(arg0, arg1) != 0) return;
+    if (pet1e_lose_ck(arg0, arg1) != 0) return;
+    if (pet1e_ere_ck(arg0, arg1) != 0) return;
+    if (pet1e_amube_ck(arg0, arg1) != 0) return;
+    if (pet1e_etwo_ck(arg0, arg1) != 0) return;
+    if (pet1e_tukamaru_ck(arg0, arg1) != 0) return;
+    if (pet1e_iru_ck(arg0, arg1) != 0) return;
+    if (pet1e_siri_ck(arg0, arg1) != 0) return;
+    if (pet1e_foot_ck(arg0, arg1) != 0) return;
+    if (basho_ck(arg0, (s32) arg1, 4) == 0) {
+        pet1e_pos_set(arg0, arg1, sp50, 4);
+        arg0->unk_022 = pl1e_get_dir((u8 *)arg0 + 0x3C, sp50);
+        pl1e_rate_sub(arg0, 0x78);
+    }
+    temp_s2 = arg0->pos_x - arg1->pos_x;
+    temp_f20 = arg0->unk_048;
+    if ((temp_s2 <= (s16) (s32)(96.0f * temp_f20)) && (temp_s2 >= (s16) (s32)(-96.0f * temp_f20))) {
+    } else {
+        action_set(arg0, 2);
+        arg1->unk_3C9 = 0;
+    }
+}
 
 extern void (*pet1e_mv01_jmp__117[2])();
 void pet1e_mv01();
@@ -158,7 +209,6 @@ void mv01_00(PLW *arg0, PLW *arg1) {
     mv01_01(arg0, arg1);
 }
 
-void action_set();
 void mv01_01(PLW *wk, void *arg1) {
     s16 temp_a0;
 
@@ -173,7 +223,6 @@ void mv01_01(PLW *wk, void *arg1) {
     }
 }
 
-static s32 pet1e_ere_ck();
 extern void (*pet1e_mv02_jmp__137[2])();
 void pet1e_mv02();
 void pet1e_mv02(void *arg0, M2C_UNK arg1) {
@@ -298,7 +347,27 @@ void pet1e_mv05(void *arg0, void *arg1) {
     pet1e_mv05_jmp__246[M2C_FIELD(arg0, s8 *, 6)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_00);
+void mv05_01(void *, void *);
+void mv05_00(PLW *arg0, PLW *arg1);
+void mv05_00(PLW *arg0, PLW *arg1) {
+    s32 d;
+
+    arg0->unk_006 += 1;
+    prio_sub(arg0, (s32) arg1, 0);
+    arg0->dir = arg1->dir;
+    arg0->unk_025 = arg1->unk_142;
+    arg0->vel_x = 0xC0000;
+    arg0->acc_x = -0x20000;
+    arg0->vel_y = -0x48000;
+    arg0->acc_y = 0;
+    d = arg0->pos_y - (s16) (s32)((f32) M2C_FIELD(arg1, s16 *, 0x20E) + 64.0f * arg0->unk_04C);
+    arg0->vel_y = -((d / 10) << 0x10);
+    if (arg0->dir != 0) {
+        arg0->vel_x = -arg0->vel_x;
+        arg0->acc_x = -arg0->acc_x;
+    }
+    mv05_01(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_01);
 
@@ -387,10 +456,6 @@ void mv07_00(void *arg0, M2C_UNK arg1) {
     mv07_01(arg0, arg1);
 }
 
-void pet1e_pos_set();
-s32 basho_ck(void *, M2C_UNK, M2C_UNK);
-s8 pl1e_get_dir(void *, M2C_UNK *);
-M2C_UNK pl1e_rate_sub(void *, M2C_UNK);
 void mv07_01(void *arg0, M2C_UNK arg1) {
     M2C_UNK sp30[4];
 
@@ -720,7 +785,6 @@ static s32 pet1e_ere_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_amube_ck();
 static s32 pet1e_amube_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 1) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
@@ -732,7 +796,6 @@ static s32 pet1e_amube_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_etwo_ck();
 static s32 pet1e_etwo_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 2) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
@@ -744,7 +807,6 @@ static s32 pet1e_etwo_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_tukamaru_ck();
 static s32 pet1e_tukamaru_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 3) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
@@ -767,7 +829,6 @@ static s32 pet1e_eye_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_iru_ck();
 static s32 pet1e_iru_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 4) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
@@ -779,7 +840,6 @@ static s32 pet1e_iru_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_siri_ck();
 static s32 pet1e_siri_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 5) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
@@ -791,7 +851,6 @@ static s32 pet1e_siri_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_win_ck();
 static s32 pet1e_win_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 6) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
@@ -803,7 +862,6 @@ static s32 pet1e_win_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_win2_ck();
 static s32 pet1e_win2_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 0xA) {
         if (M2C_FIELD(arg1, s32 *, 0x3D8) != 0) {
@@ -819,7 +877,6 @@ static s32 pet1e_win2_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_lose_ck();
 static s32 pet1e_lose_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 4) == 1) {
         if (M2C_FIELD(arg1, s8 *, 5) == 5) {
@@ -832,7 +889,6 @@ static s32 pet1e_lose_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_app_ck();
 static s32 pet1e_app_ck(void *arg0, void *arg1) {
     if (M2C_FIELD(arg1, s8 *, 0x3C0) == 7) {
         ((struct { s8 p[0x3c0]; s8 v; } *)arg1)->v = 0;
@@ -844,7 +900,6 @@ static s32 pet1e_app_ck(void *arg0, void *arg1) {
     return 0;
 }
 
-static s32 pet1e_foot_ck(PLW *wk, PLW *opp);
 static s32 pet1e_foot_ck(PLW *wk, PLW *opp) {
     struct {
         s8 p0[4];

@@ -622,7 +622,41 @@ void pshl25_03_00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_01);
+void pshl25_03_01(PLW *wk);
+void pshl25_03_01(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    shell_char_move(wk);
+    if (wk->unk_153 != 0) {
+        temp_s1->dir = temp_s0->dir;
+        temp_s0->unk_18C[1] = 1;
+    }
+    if (wk->frame->atk_idx == 0) {
+        wk->unk_000 = 1;
+        wk->unk_14C = 0;
+    }
+    if ((wk->timer == 0) && (wk->unk_153 != 0)) {
+        temp_s1->pos_fx_x = wk->pos_fx_x;
+        wk->timer += 1;
+        if (wk->dir != 0) {
+            temp_s1->pos_x += (s16)(64.0f * temp_s0->unk_048);
+        } else {
+            temp_s1->pos_x -= (s16)(64.0f * temp_s0->unk_048);
+        }
+    }
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->vel_x = 0x10000;
+        wk->timer = 3;
+        wk->frm_03 = 0;
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+    }
+}
 
 void pshl25_03_02();
 void pshl25_03_02(PLW *wk) {

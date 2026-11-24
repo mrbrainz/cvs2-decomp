@@ -1274,7 +1274,26 @@ void pl25_sp76(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp77);
+void pl25_sp77(PLW *wk);
+void pl25_sp77(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        wk->frm_03 = 0;
+        if (wk->dir != 0) {
+            wk->vel_x = (s32)((f32) (temp_s1->pos_fx_x - wk->pos_fx_x) - (4194304.0f * wk->unk_048)) / 34;
+        } else {
+            wk->vel_x = (s32)((4194304.0f * wk->unk_048) + (f32) (temp_s1->pos_fx_x - wk->pos_fx_x)) / 34;
+        }
+        wk->acc_x = 0;
+        wk->vel_y = 0x80000;
+        wk->acc_y = -0x6000;
+    }
+}
 
 void pl25_sp78();
 void pl25_sp78(PLW *wk) {

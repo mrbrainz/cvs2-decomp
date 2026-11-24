@@ -11,7 +11,7 @@ void ef_nagenuke_set(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 extern u8 model_work[];
-extern u8 ef_nagenuke_move[];
+static void ef_nagenuke_move(PLW *wk);
 static void ef_nagenuke_public(PLW *wk, s32 arg1, s32 arg2, s32 arg3) {
     struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
@@ -108,11 +108,76 @@ static void ef_nagenuke_public(PLW *wk, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_nagenuke_move);
+f32 motion_float_liner(s32, s32, s32);
+extern s8 set07_cnt_tbl[8];
+extern s32 set07_mot_tbl[];
+static void ef_nagenuke_move(PLW *wk) {
+    f32 temp_f0;
+    s8 idx;
+    s32 *m;
+    s8 *c;
+
+    if (wk->timer >= wk->timer2) {
+        wk->unk_002 = 0;
+        Push_work();
+        return;
+    }
+    wk->unk_002 = 1;
+    idx = wk->unk_022;
+    m = &set07_mot_tbl[idx];
+    c = &set07_cnt_tbl[idx];
+    wk->unk_048 = (f32) (motion_float_liner(m[0], wk->timer, c[0]) / 16.0f);
+    wk->unk_04C = (f32) (motion_float_liner(m[1], wk->timer, c[1]) / 16.0f);
+    if (wk->unk_020 != 0) {
+        temp_f0 = motion_float_liner(m[2], wk->timer, c[2]) / 16.0f;
+        wk->alpha = temp_f0;
+        M2C_FIELD(wk, f32 *, 0x68) = temp_f0;
+        M2C_FIELD(wk, f32 *, 0x64) = temp_f0;
+        wk->unk_0AC = (s32)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[3], wk->timer, c[3]) / 16.0f))) / 360.0f));
+    }
+    wk->timer = (s16) (wk->timer + 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_blocking_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_blocking_move);
+extern s8 set07_cnt_tbl2[8];
+extern s32 set07_mot_tbl2[];
+static void ef_blocking_move(void *arg0);
+static void ef_blocking_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *a1c = arg0;
+    struct { s8 p[0x48]; f32 a; f32 b; } *f = arg0;
+    f32 var_f0;
+    s8 idx;
+    s32 *m;
+    s8 *c;
+
+    if (a1c->v >= 0x16) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        Push_work();
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    idx = M2C_FIELD(arg0, s8 *, 0x22);
+    m = &set07_mot_tbl2[idx];
+    c = &set07_cnt_tbl2[idx];
+    f->a = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
+    f->b = (f32) (motion_float_liner(m[0], a1c->v, c[0]) / 16.0f);
+    if (M2C_FIELD(arg0, s8 *, 0x20) == 1) {
+        M2C_FIELD(arg0, s16 *, 0xAC) = (s16)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[1], a1c->v, c[1]) / 16.0f))) / 360.0f));
+        var_f0 = motion_float_liner(m[2], a1c->v, c[2]) / 16.0f;
+        M2C_FIELD(arg0, f32 *, 0x6C) = var_f0;
+        M2C_FIELD(arg0, f32 *, 0x68) = var_f0;
+        M2C_FIELD(arg0, f32 *, 0x64) = var_f0;
+    } else {
+        var_f0 = motion_float_liner(m[1], a1c->v, c[1]) / 16.0f;
+        M2C_FIELD(arg0, f32 *, 0x6C) = var_f0;
+        M2C_FIELD(arg0, f32 *, 0x68) = var_f0;
+        M2C_FIELD(arg0, f32 *, 0x64) = var_f0;
+    }
+    a1c->v = (s16) (a1c->v + 1);
+    f->a *= 0.6f;
+    f->b *= 0.6f;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_power_max_set);
 
@@ -347,7 +412,6 @@ void ef_pgcancel2_set(u8 *arg0, s16 arg1, s16 arg2) {
     }
 }
 
-f32 motion_float_liner(s32, s32, s32);
 extern s8 set07_cnt_tbl5[8];
 extern s32 set07_mot_tbl5[];
 static void ef_gcancel_move(void *arg0) {

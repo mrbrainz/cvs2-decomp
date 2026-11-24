@@ -344,7 +344,36 @@ void move_7000(PLW *wk) {
     ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_7001);
+void move_7001(PLW *wk);
+void move_7001(PLW *wk) {
+    PLW *temp_a3;
+    s16 temp_s2;
+    s16 temp_s2_2;
+    s32 var_s0;
+
+    temp_a3 = wk->owner;
+    var_s0 = 0;
+    if (temp_a3->vel_x < 0) {
+        var_s0 = 1;
+    } else if (temp_a3->unk_006 != 8) {
+        var_s0 = 1;
+    } else {
+        if (temp_a3->dir != 0) {
+            temp_s2 = temp_a3->pos_x;
+            wk->pos_x = temp_s2 - (s16)(80.0f * temp_a3->unk_048);
+        } else {
+            temp_s2_2 = temp_a3->pos_x;
+            wk->pos_x = temp_s2_2 + (s16)(80.0f * temp_a3->unk_048);
+        }
+        ef_char_move(wk);
+        wk->timer += 1;
+        wk->timer &= 1;
+        wk->unk_002 = (s8) M2C_FIELD(wk, s16 *, 0x1C);
+    }
+    if (var_s0 != 0) {
+        wk->unk_004 += 1;
+    }
+}
 
 void pl20_eff_die(PLW *wk) {
     wk->unk_004 += 1;
