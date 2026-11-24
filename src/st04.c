@@ -158,4 +158,25 @@ void st04_08_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st04", st04_09_move);
+void st04_09_move(PLW *wk);
+void st04_09_move(PLW *wk) {
+    PLW *bw;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_002 = 0;
+        if (Sys->unk_03B[0xC6] != 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 1;
+            break;
+        }
+        bw = (PLW *)bus_wp;
+        if (bw != 0 && bw->unk_022 != 0 && (double)bw->unk_030 <= 0.77) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 1;
+        }
+        break;
+    case 1:
+        break;
+    }
+}

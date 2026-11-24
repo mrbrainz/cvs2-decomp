@@ -190,7 +190,36 @@ void move_2000(PLW *wk) {
     ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_2001);
+void pl_rate_dir_x();
+s32 screen_in_ck(PLW *);
+void move_2001(PLW *wk);
+void move_2001(PLW *wk) {
+    PLW *owner = wk->owner;
+    switch (wk->unk_006) {
+    case 0:
+        if (*(s8 *)((u8 *)owner + 0xB0) < 0) {
+            s32 dx = owner->pos_x - wk->pos_x;
+            if ((s16)(dx - (s16)(176.0f * owner->unk_048)) < 0x161) {
+                wk->unk_006 += 1;
+            }
+        }
+        break;
+    case 1:
+        wk->unk_006 += 1;
+        wk->vel_x = 0xC0000;
+        wk->acc_x = 0;
+        ef_char_move(wk);
+        break;
+    case 2:
+        pl_rate_dir_x();
+        if (screen_in_ck(wk) == 0) {
+            wk->unk_004 += 1;
+        } else {
+            ef_char_move(wk);
+        }
+        break;
+    }
+}
 
 extern void (*type_3000_jp__125[])();
 void type_3000();
@@ -222,7 +251,34 @@ void move_3000(PLW *wk) {
     ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_3001);
+void move_3001(PLW *wk);
+void move_3001(PLW *wk) {
+    PLW *owner = wk->owner;
+    switch (wk->unk_006) {
+    case 0:
+        if (*(s8 *)((u8 *)owner + 0xB0) < 0) {
+            s32 dx = owner->pos_x - wk->pos_x;
+            if ((s16)(dx - (s16)(112.0f * owner->unk_048)) < 0xE1) {
+                wk->unk_006 += 1;
+            }
+        }
+        ef_char_move(wk);
+        break;
+    case 1:
+        if ((s8)wk->frm_flags < 0) {
+            wk->unk_006 += 1;
+            wk->timer = 0x20;
+        }
+        ef_char_move(wk);
+        break;
+    case 2:
+        wk->timer -= 1;
+        if (wk->timer < 0) {
+            wk->unk_004 += 1;
+        }
+        break;
+    }
+}
 
 extern void (*type_4000_jp__153[])();
 void type_4000();

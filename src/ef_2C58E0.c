@@ -181,7 +181,32 @@ static void ef_blocking_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_power_max_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_power_max_move);
+extern s8 set07_cnt_tbl3[8];
+extern s32 set07_mot_tbl3[];
+static void ef_power_max_move(PLW *wk);
+static void ef_power_max_move(PLW *wk) {
+    s8 idx;
+    s32 *m;
+    s8 *c;
+
+    if (wk->timer >= wk->timer2) {
+        wk->unk_002 = 0;
+        Push_work();
+        return;
+    }
+    wk->unk_002 = 1;
+    idx = wk->unk_022;
+    m = &set07_mot_tbl3[idx];
+    c = &set07_cnt_tbl3[idx];
+    wk->unk_048 = (f32) (motion_float_liner(m[0], wk->timer, c[0]) / 16.0f);
+    wk->unk_04C = (f32) (motion_float_liner(m[1], wk->timer, c[1]) / 16.0f);
+    if (wk->unk_020 == 2) {
+        wk->alpha = (f32) (motion_float_liner(m[2], wk->timer, c[2]) / 16.0f);
+    } else {
+        wk->unk_0AC = (s32)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[2], wk->timer, c[2]) / 16.0f))) / 360.0f));
+    }
+    wk->timer = (s16) (wk->timer + 1);
+}
 
 static void ef_tame_pos_set(void *arg0);
 extern u8 ef_tame_move[];

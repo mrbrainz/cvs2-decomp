@@ -50,7 +50,7 @@ s32 ef_jmp_set(PLW *arg0) {
     return (s32) var_v0;
 }
 
-extern u8 ef_jmp_move2[];
+static void ef_jmp_move2(PLW *wk);
 static void ef_jmp_set2(PLW *arg0);
 static void ef_jmp_set2(PLW *arg0) {
     PLW *temp_t0;
@@ -132,7 +132,31 @@ static void ef_jmp_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_jmp_move2);
+static void ef_jmp_move2(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        wk->timer += 1;
+        if (wk->timer >= wk->timer2) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_030 = wk->unk_030 + wk->unk_054;
+        wk->unk_034 = wk->unk_034 + wk->unk_058;
+        wk->pos_x = (s32)wk->unk_030;
+        wk->pos_y = (s32)wk->unk_034;
+        wk->unk_088 = (u8)wk->unk_021 + wk->timer;
+        wk->unk_02C = model_work + 0x20;
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 s32 ef_smoke_dash_set(PLW *arg0, s32 arg1);
 s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {

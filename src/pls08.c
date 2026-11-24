@@ -164,10 +164,34 @@ void type01_move(PLW *wk) {
     pls08_jmp_tbl__99[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls08", type01_int);
+void type01_mov();
+typedef struct { f32 x, y, z; } Vec3;void type01_mov();
+void type01_int(PLW *wk);
+void type01_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    *(Vec3 *)((u8 *)wk + 0x3C) = *(Vec3 *)((u8 *)temp_s0 + 0x3C);
+    wk->pos_y += (s16)(144.0f * wk->unk_04C);
+    wk->vel_y = -0x10000;
+    wk->acc_y = 0;
+    wk->unk_024 = 0;
+    *(u8 *)((u8 *)wk + 0x26) = 4;
+    *(u8 *)((u8 *)wk + 0x27) = 5;
+    type01_mov(wk);
+}
 
 extern void (*type01_mov_tbl__109[2])();
-void type01_mov();
 void type01_mov(PLW *wk) {
     type01_mov_tbl__109[wk->unk_005]();
 }
