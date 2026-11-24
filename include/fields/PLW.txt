@@ -159,6 +159,7 @@
 0x1FA u8 unk_1FA            # hit_back_sub: frames to skip moving x
 0x1FB u8 unk_1FB            # damage_set: src non-zero skips the counter switch
 0x1FC s16 wait_timer        # countdown (= 0xB4 = 180, 8, or pl_speech(wk, frm_03)); pl11/pl1f set it from unk_49A & 0xF; UNVERIFIED
+0x1FE u16 unk_1FE           # player_move (0x266FC0): lhu/sh priority counter per player (+0x1FE, +0x7CE)
 0x200 s16 unk_200           # cmd_sp_upper_ck: set to 3
 0x202 s16 unk_202           # m2c s16 accesses (5)
 0x204 u16 atck_btn       # latched attack buttons: pl_atck_ck stores lever_trg when lever_trg & 0x770; pl_touroku ORs lever_trg in; cleared on landing/jatck; UNVERIFIED
