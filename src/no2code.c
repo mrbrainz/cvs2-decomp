@@ -2,7 +2,40 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/no2code", no2code);
+s32 no2code(s32 arg0, u8 *arg1);
+s32 no2code(s32 arg0, u8 *arg1) {
+    u8 sp8[8];
+    s32 var_a2;
+    s8 var_a3;
+    u8 *var_a1;
+    u8 *var_t0;
+    u8 *var_t1;
+
+    var_a1 = arg1;
+    var_t1 = sp8;
+    var_a2 = 0;
+    var_a3 = 0;
+    for (var_t0 = var_t1; var_a3 < 8; var_a3++) {
+        *var_t0 = *(s8 *)(arg0 + var_a3) + 0x20;
+        var_t0 += 1;
+    }
+    for (var_a3 = 0; var_a3 < 8; var_a3++) {
+        *var_a1 = *var_t1;
+        if (*var_t1 == 0x5E) {
+            var_a1 += 1;
+            *var_a1 = 0x59;
+        }
+        if (*(s8 *)(arg0 + var_a3) == 0) {
+            var_a2 += 1;
+        } else {
+            var_a2 = 0;
+        }
+        var_a1 += 1;
+        var_t1 += 1;
+    }
+    *var_a1 = 0;
+    return 8 - var_a2;
+}
 
 s32 no2code2(s32 arg0, u8 *arg1);
 s32 no2code2(s32 arg0, u8 *arg1) {
