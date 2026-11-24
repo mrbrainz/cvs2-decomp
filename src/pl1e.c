@@ -1440,7 +1440,25 @@ void pl1e_spb5(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spb6);
+void pl1e_spb6(PLW *wk);
+void pl1e_spb6(PLW *wk) {
+    s8 tbl[3] = {2, 2, 4};
+    PLW *em = wk->opp;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        if (wk->unk_153 < 0 || em->unk_144 < 0) {
+            pl_to_normal(wk);
+            return;
+        }
+        wk->step += 1;
+        wk->timer = tbl[wk->unk_142];
+        pl_char_set(wk, 2, wk->unk_142 + 0x34);
+        if (wk->unk_15E != 0) {
+            catch_out(wk, 0x4E);
+        }
+    }
+}
 
 void pl1e_spb7(PLW *wk);
 void pl1e_spb7(PLW *wk) {

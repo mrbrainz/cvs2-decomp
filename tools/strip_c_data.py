@@ -9,6 +9,8 @@ Usage: strip_c_data.py config/c_data.txt asm/data"""
 import glob, os, re, sys
 
 FLAGS = {"data": '"wa"', "rodata": '"a"', "sdata": '"wa"'}
+UA = {".short": ".2byte", ".half": ".2byte", ".word": ".4byte"}
+BAD = (".float", ".double", ".dword", ".quad", ".long")
 symbols = {}
 for line in open("config/symbol_addrs.txt"):
     m = re.match(r"(\w+) = 0x([0-9A-Fa-f]+);.*size:0x([0-9A-Fa-f]+)", line)
@@ -19,7 +21,17 @@ for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
     sec = os.path.basename(p).rsplit(".", 2)[1]
     lines = open(p).read().split("\n")
     out, skip, split = [], None, None
+    unaligned = False
     for l in lines:
+        if split and unaligned:
+            # The after-section starts at an address that is not 4-aligned. gas
+            # aligns .short/.word to the section start, so use the unaligned forms
+            # to keep the following asm at its original addresses.
+            m = re.match(r"(\s*(?:/\*.*?\*/\s*)?)(\.\w+)(\s.*|)$", l)
+            if m and m[2] in BAD:
+                sys.exit(f"{p}: {split}: {m[2]} after an unaligned cut is not supported")
+            if m and m[2] in UA:
+                l = m[1] + UA[m[2]] + m[3]
         if split and re.match(r"\s*\.align\s+\d+\s*$", l):
             # The split section starts at its original address, which need not
             # be aligned to later directives. Preserve their original padding
@@ -40,6 +52,7 @@ for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
                 out.append(f".section .{sec}.after_{skip}, {FLAGS[sec]}")
                 out.append(f".Lafter_{skip}:")
                 skip, split = None, skip
+                unaligned = symbols[split] % 4 != 0
             continue
         out.append(l)
     if skip is not None:
