@@ -633,7 +633,99 @@ void dm08_id09(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id0a);
+void dm08_id0a(PLW *wk);
+void dm08_id0a(PLW *wk) {
+    s8 r;
+    s8 k;
+
+    if (Sys->unk_000[5] == 0) {
+        Push_work();
+        return;
+    }
+    r = wk->unk_004;
+    switch (r) {
+    case 0:
+        wk->unk_004 = r + 1;
+        wk->unk_002 = 1;
+        wk->unk_04C = 1.0f;
+        wk->unk_048 = 1.0f;
+        wk->unk_050 = 1.0f;
+        *(V3 *)&wk->unk_030 = *(V3 *)id0a_pos__442[(u8)wk->unk_021];
+        wk->timer = 0x10;
+        wk->disp_flags |= 0x400;
+        if (wk->unk_020 == 4) {
+            *(V3 *)&wk->unk_030 = *(V3 *)id0a_pos2__443[(u8)wk->unk_021];
+        }
+        if (wk->unk_022 != 0) {
+            wk->unk_030 += -4.0f;
+        }
+        k = wk->unk_020;
+        if (k == 1) {
+            wk->scale_x = 1.0f;
+            wk->unk_070 = 1.0f;
+            wk->scale_y = 0.168f;
+            wk->unk_074 = 0.168f;
+            wk->scale_z = 0.0f;
+            wk->unk_078 = 0.0f;
+            wk->unk_07C = 0.025f;
+        } else if (k == 2) {
+            wk->scale_x = 0.0f;
+            wk->unk_070 = 0.0f;
+            wk->scale_y = 0.235f;
+            wk->unk_074 = 0.235f;
+            wk->scale_z = 1.0f;
+            wk->unk_078 = 1.0f;
+            wk->unk_07C = 0.0125f;
+        } else if (k == 4) {
+            wk->unk_004 = 3;
+            wk->scale_x = 1.0f;
+            wk->unk_070 = 1.0f;
+            wk->scale_y = 1.0f;
+            wk->unk_074 = 1.0f;
+            wk->scale_z = 1.0f;
+            wk->unk_078 = 1.0f;
+            wk->timer = 4;
+        }
+        wk->unk_054 = wk->unk_070 / 16.0f;
+        wk->unk_058 = wk->unk_074 / 16.0f;
+        wk->unk_05C = wk->unk_078 / 16.0f;
+    case 1:
+        wk->unk_048 += wk->unk_07C;
+        wk->unk_04C += wk->unk_07C;
+        wk->unk_050 += wk->unk_07C;
+        wk->scale_x += wk->unk_054;
+        wk->scale_y += wk->unk_058;
+        wk->scale_z += wk->unk_05C;
+        if (--wk->timer < 0) {
+            wk->timer = 0x10;
+            wk->unk_07C = -wk->unk_07C;
+            wk->unk_054 = -wk->unk_054;
+            wk->unk_058 = -wk->unk_058;
+            wk->unk_05C = -wk->unk_05C;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        if (wk->timer & 2) {
+            wk->unk_002 = 0;
+        } else {
+            wk->unk_002 = 1;
+        }
+        if (--wk->timer < 0) {
+            wk->unk_004 = 4;
+            wk->timer = 0x40;
+            wk->unk_002 = 0;
+        }
+        break;
+    case 4:
+        if (--wk->timer < 0) {
+            wk->unk_004 = 3;
+            wk->timer = 4;
+        }
+        break;
+    }
+}
 
 void dm08_id0b(PLW *wk);
 void dm08_id0b(PLW *wk) {
