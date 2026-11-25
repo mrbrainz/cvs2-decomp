@@ -539,6 +539,8 @@ static s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0;
 }
 
+static void tex_select_sub(PLW *wk);
+void sel_stage();
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", TextSelect);
 
 extern void (*tex_sel_sub_jmp__960[])();
