@@ -138,7 +138,48 @@ void dm02_move_001(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_002);
+extern u8 model_work[];
+void dm02_move_002(PLW *wk);
+void dm02_move_002(PLW *wk) {
+    s8 r;
+    s32 t;
+    u16 c;
+
+    r = wk->unk_004;
+    switch (r) {
+    case 0:
+        if ((s32)SelectWork.unk_0A < wk->timer) {
+            break;
+        }
+        wk->unk_004 = r + 1;
+        wk->unk_002 = 1;
+    case 1:
+        if (SelectWork.unk_18 == 0x30 || SelectWork.unk_18 == 3 || (c = SelectWork.unk_0C) == 0) {
+            wk->unk_004++;
+            break;
+        }
+        switch ((u8)wk->unk_021) {
+        case 0:
+            t = c / 6;
+            break;
+        case 1:
+            t = c / 60;
+            break;
+        case 2:
+            t = c / 600;
+            break;
+        }
+        t %= 10;
+        if (wk->vel_x != t + 3) {
+            wk->vel_x = t + 3;
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_003);
 
