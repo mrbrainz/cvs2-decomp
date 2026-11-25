@@ -10,7 +10,7 @@ static void pit01_02();
 static void pit01_03(void *arg0, void *arg1);
 void pit01_00(s32, s32);
 static void pit01_01(s32 arg0, s32 arg1);
-extern u8 model_work[]; M2C_UNK pit01_04(s32, s32);
+extern u8 model_work[]; void pit01_04();
 static void pit01_mv00(s32 a0);
 static void pit01_mv00(s32 a0) {
     s32 v = M2C_FIELD(a0, s8 *, 0x23);
