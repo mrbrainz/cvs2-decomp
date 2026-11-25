@@ -120,7 +120,52 @@ static void st06_03_pull_sub(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_03_move);
+f32 stg_mtnmove_calc_l(void *tbl, s32 x, s32 n);
+extern s8 st06_s005_cnt[8];
+extern void *st06_s005_mot[];
+void st06_03_move(PLW *wk);
+void st06_03_move(PLW *wk) {
+    s16 t;
+    f32 f;
+    void **mot;
+    s8 *cnt;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_004 += 1;
+        wk->disp_flags = 0x1F;
+        st06_03_pull_sub((s32)wk, 0);
+        st06_03_pull_sub((s32)wk, 1);
+        wk->vel_x = -1;
+    }
+    if (wk->vel_x != Sys->unk_03B[0xC6]) {
+        wk->vel_x = Sys->unk_03B[0xC6];
+        CpSnd_sw_vo_Req(wk, 8);
+        CpSnd_st_vol_Req(wk, 8, 0);
+    }
+    mot = st06_s005_mot;
+    cnt = st06_s005_cnt;
+    t = wk->timer + 1;
+    wk->timer = t;
+    if (t >= 0x640) {
+        wk->timer = 0;
+    }
+    wk->unk_07C = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[0], wk->timer, cnt[0]))) / 65536.0f;
+    wk->unk_080 = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[1], wk->timer, cnt[1]))) / 65536.0f;
+    wk->unk_084 = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[2], wk->timer, cnt[2]))) / 65536.0f;
+    wk->unk_030 = stg_mtnmove_calc_l(mot[3], wk->timer, cnt[3]) / 16.0f;
+    wk->unk_034 = stg_mtnmove_calc_l(mot[4], wk->timer, cnt[4]) / 16.0f;
+    wk->unk_038 = stg_mtnmove_calc_l(mot[5], wk->timer, cnt[5]) / 16.0f;
+    wk->unk_048 = wk->unk_04C = wk->unk_050 = stg_mtnmove_calc_l(mot[6], wk->timer, cnt[6]) / 16.0f;
+    if (!(wk->timer & 7)) {
+        f = -(130.0f + wk->unk_038);
+        f = 128.0f - f;
+        if (f < 0.0f) {
+            f = 0.0f;
+        }
+        CpSnd_st_vol_Req(wk, 8, (u32)f);
+        CpSnd_st_pan_Req(wk, 8, get_2d_pan2(wk) & 0xFFFF);
+    }
+}
 
 void st06_04_move(PLW *arg0);
 void st06_04_move(PLW *arg0) {
