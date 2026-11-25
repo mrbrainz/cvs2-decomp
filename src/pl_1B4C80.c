@@ -505,7 +505,61 @@ void pl_sel_sub_wait(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_time_over);
+void pl_sel_sub_time_over(PLW *wk);
+void pl_sel_sub_time_over(PLW *wk) {
+    s16 t;
+    u8 v;
+    s32 sel;
+
+    if (wk->timer2 == 0) {
+        if (Sys->unk_03B[0xC9] & wk->unk_4B3[0x25]) {
+            sel = SelectWork.unk_06[wk->unk_548];
+            if (sel < Sys->unk_126[5]) {
+                wk->unk_518[(u8)sel + 4] = wk->unk_001;
+                wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+                reload_flag |= wk->unk_4B3[0x25];
+                SelectWork.unk_14[wk->unk_548] = 1;
+                if (SelectWork.unk_06[wk->unk_548] >= Sys->unk_126[5] - 1) {
+                    SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+                }
+                wk->timer2 = 0x20;
+                return;
+            }
+            SelectWork.unk_08 |= (u8)(1 << wk->unk_548);
+            SelectWork.unk_04[wk->unk_548] = 0xB;
+            if (Sys->unk_03B[0xC9] & wk->unk_4B3[0x25]) {
+                v = SelectWork.unk_06[wk->unk_548];
+                if (v == 0) {
+                    wk->unk_518[0x15] = 1;
+                    return;
+                }
+                wk->unk_518[0x15] = v;
+            }
+        }
+    } else {
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t == 0x1C) {
+            if (SelectWork.unk_06[wk->unk_548] <= Sys->unk_126[5] - 1 || (Sys->unk_126[5] == 0 && SelectWork.unk_06[wk->unk_548] == 0)) {
+                if (Sys->unk_03B[0x1E] != 0) {
+                    load_req_player_face_once(wk, SelectWork.unk_06[wk->unk_548]);
+                }
+                SelectWork.unk_14[wk->unk_548] = 3;
+                SelectWork.unk_06[wk->unk_548] += 1;
+            }
+        } else if (wk->timer2 == 8) {
+            if (SelectWork.unk_06[wk->unk_548] <= Sys->unk_126[5] - 1) {
+                SelectWork.unk_14[wk->unk_548] = 2;
+                if (SelectWork.unk_06[wk->unk_548] < Sys->unk_126[5]) {
+                    sel_next_player_set(wk);
+                    return;
+                }
+            }
+        } else if (wk->timer2 == 1) {
+            SelectWork.unk_14[wk->unk_548] = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_ck2);
 
