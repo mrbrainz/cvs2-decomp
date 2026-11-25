@@ -575,7 +575,7 @@ void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
 }
 
-void tk_dialog_mv02();
+static void tk_dialog_mv02(PLW *arg0);
 void nwSetEff_FreeDialog(s8 arg0, s32 arg1);
 void nwSetEff_FreeDialog(s8 arg0, s32 arg1) {
     void *temp_v0;
@@ -631,7 +631,76 @@ void tk_erase_dialog(s8 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv00);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv02);
+f32 flCos(f32);
+void nwDispStr_Html(f32, f32, f32, void *);
+extern s16 nfc_blink;
+static void tk_dialog_mv02(PLW *arg0) {
+    s8 st;
+    s8 st2;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->unk_038 = 2.5f;
+        arg0->disp_flags |= 0x10;
+        arg0->unk_04C = 0.02f;
+        arg0->unk_048 = 0.02f;
+        arg0->unk_050 = 1.0f;
+        arg0->timer = 0x10;
+    case 1:
+        arg0->timer--;
+        arg0->unk_048 = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->timer = 0x10;
+    case 2:
+        arg0->timer--;
+        arg0->unk_04C = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->disp_flags &= ~0x10;
+        nfc_blink = 0x3F;
+        dialog_act = 2;
+    case 3:
+        if (dialog_flag == arg0->unk_08C) {
+            arg0->unk_004 = 4;
+            arg0->unk_005 = 0;
+        }
+        if (arg0->link != 0) {
+            nwDispStr_Html(104.0f, 84.0f, 2.0f, arg0->link);
+        }
+        break;
+    case 4:
+        st2 = arg0->unk_005;
+        switch (st2) {
+        case 0:
+            arg0->unk_005 = st2 + 1;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_04C = 1.0f;
+            arg0->unk_048 = 1.0f;
+            arg0->timer = 0xC;
+        case 1:
+            arg0->timer--;
+            arg0->unk_048 = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->unk_04C = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            if (arg0->timer == 0) {
+                arg0->unk_002 = 0;
+                arg0->unk_005++;
+                if (dialog_flag != -1) {
+                    dialog_act = 0;
+                }
+                tk_eff_release(arg0);
+            }
+            break;
+        }
+        break;
+    }
+}
 
 extern f32 dialog_pos_tbl[1];
 extern f32 new_dialog_pos_tbl[];
