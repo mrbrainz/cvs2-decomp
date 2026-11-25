@@ -19606,6 +19606,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type0C_int@0x00289630",
+   "function": "type0C_int",
+   "address": "0x00289630",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls26.c",
+   "note": "D28: s16 pairs are type0C_tbl__313[i - 1] (MWCC folds -4: %lo(pls26_ty0C_tbl__308+0xC) in the split); hand-integrated, draft gate rejects the reloc name, ELF byte-identical",
+   "evidence": [
+    "src/pls26.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
