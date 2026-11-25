@@ -1,0 +1,345 @@
+"""P132: HD pipeline coordinator protocol, recovery, review and recipes (stdlib), post-processing and checks (numpy +
+Pillow; skipped without them: run with the ComfyUI venv python). Synthetic data only, no disc bytes."""
+import base64, hashlib, http.server, json, os, struct, tempfile, threading, unittest, urllib.error, urllib.request, zlib
+
+import hd_coord
+from hd_coord import read_bytes, write_bytes
+import hd_recipes
+
+try:
+    import numpy as np
+    import hd_post
+except ImportError:   # plain python3: coordinator tests only
+    np = None
+
+
+def png_bytes(w, h, rgba):
+    raw = b"".join(b"\0" + rgba[y * w * 4:(y + 1) * w * 4] for y in range(h))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+CATALOGUE = {
+    "textures": [
+        {"key": "tex/afs02_017_0_0", "w": 4, "h": 4, "format": "psmt8", "alpha": "binary", "class": "portrait", "sha256": "p1"},
+        {"key": "tex/afs02_017_0_1", "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "portrait", "sha256": "p2"},
+        {"key": "tex/afs02_517_m120_0", "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "stage", "sha256": "s1"}],
+    "sprite_sets": [{"set": 433, "class": "char_sprite", "format": "psmt4", "palette_sha256": "pal", "chars": [
+        {"key": "ss/433/chars/0000_8x8", "w": 8, "h": 8, "sha256": "c0"},
+        {"key": "ss/433/chars/0001_8x8", "w": 8, "h": 8, "sha256": "c0"},     # duplicate pixels: follows 0000
+        {"key": "ss/433/chars/0002_8x8", "w": 8, "h": 8, "sha256": "c2"}]}]}
+
+PALETTE = [[0, 0, 0, 0]] + [[k * 16, 255 - k * 16, 40, 255] for k in range(1, 16)]
+
+
+class Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+def fake_source(item):
+    w, h = item["w"], item["h"]
+    png = png_bytes(w, h, bytes([200, 100, 50, 255]) * (w * h))
+    if item["class"] == "char_sprite":
+        idx = bytes(((x + y) % 3) for y in range(h) for x in range(w))
+        return png, {"indices": idx, "palette": PALETTE}
+    return png, {}
+
+
+def candidate_png(w, h):
+    return png_bytes(w, h, bytes([1, 2, 3, 255]) * (w * h))
+
+
+def meta_for(raw, post, hard=(), flags=()):
+    return {"raw_sha256": hashlib.sha256(raw).hexdigest(), "post_sha256": hashlib.sha256(post).hexdigest(),
+            "checks": {"hard": list(hard), "soft": {}, "flags": list(flags)}, "seconds": {"method": 1.5}}
+
+
+class CoordinatorCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.hd = os.path.join(self.tmp.name, "hd")
+        os.makedirs(self.hd)
+        with open(os.path.join(self.hd, "catalogue.json"), "w") as f:
+            json.dump(CATALOGUE, f)
+        self.clock = Clock()
+        self.co = hd_coord.Coordinator(hd=self.hd, assets=self.tmp.name, now=self.clock, source=fake_source)
+
+    def tearDown(self):
+        self.co.db.close()
+        self.tmp.cleanup()
+
+    def submit(self, worker, job, hard=()):
+        post = candidate_png(job["w"] * 4, job["h"] * 4)
+        return self.co.result(worker, job["id"], job["lease_gen"], post, post, meta_for(post, post, hard))
+
+
+class Protocol(CoordinatorCase):
+    def test_disjoint_claims_and_one_open_job_per_key(self):
+        self.assertEqual(self.co.enqueue([i["key"] for i in CATALOGUE["textures"]]), (3, 3))
+        a = self.co.claim("main", ["seedvr2"]); b = self.co.claim("mini", ["seedvr2"]); c = self.co.claim("main", ["seedvr2"])
+        self.assertEqual(len({a["key"], b["key"], c["key"]}), 3)
+        self.assertIsNone(self.co.claim("mini", ["seedvr2"]))
+        with self.assertRaises(Exception):
+            self.co.db.execute("INSERT INTO jobs(key, state) VALUES(?, 'queued')", (a["key"],))
+        self.assertIsNone(self.co.claim("main", ["lanczos"]))            # methods filter
+
+    def test_expired_lease_is_reclaimed_and_late_result_refused(self):
+        self.co.enqueue(["tex/afs02_017_0_0"])
+        a = self.co.claim("mini", ["seedvr2"])
+        self.clock.t += 60
+        self.co.heartbeat("mini", a["id"], a["lease_gen"])                # extends to +120 from here
+        self.clock.t += hd_coord.LEASE_TTL + 1
+        self.assertEqual(self.co.reclaim(), 1)
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.heartbeat("mini", a["id"], a["lease_gen"])
+        self.clock.t += hd_coord.BACKOFF + 1
+        b = self.co.claim("main", ["seedvr2"])
+        self.assertEqual((b["id"], b["lease_gen"]), (a["id"], a["lease_gen"] + 1))
+        with self.assertRaises(hd_coord.Conflict):
+            self.submit("mini", a)                                        # interrupted worker comes back late
+        self.assertTrue(os.listdir(os.path.join(self.hd, "pipeline", "orphans")))
+        cid, state = self.submit("main", b)
+        self.assertEqual(state, "in_review")
+        n = self.co.db.execute("SELECT count(*) FROM candidates WHERE key = ?", (a["key"],)).fetchone()[0]
+        self.assertEqual(n, 1)
+
+    def test_transient_failures_back_off_then_quarantine_and_requeue(self):
+        self.co.enqueue(["tex/afs02_017_0_0"])
+        for k in range(hd_coord.MAX_FAILURES):
+            j = self.co.claim("main", ["seedvr2"])
+            self.assertIsNotNone(j, k)
+            self.co.fail("main", j["id"], j["lease_gen"], "ComfyUI down", transient=True)
+            self.assertIsNone(self.co.claim("main", ["seedvr2"]))         # backing off
+            self.clock.t += hd_coord.BACKOFF * 2 ** k + 1
+        st = self.co.status()
+        self.assertEqual((st["items"], st["jobs"]), ({"quarantined": 1}, {"quarantined": 1}))
+        self.co.requeue("tex/afs02_017_0_0")
+        self.assertIsNotNone(self.co.claim("main", ["seedvr2"]))
+
+    def test_permanent_failure_quarantines_at_once(self):
+        self.co.enqueue(["tex/afs02_017_0_0"])
+        j = self.co.claim("main", ["seedvr2"])
+        self.co.fail("main", j["id"], j["lease_gen"], "bad workflow", transient=False)
+        self.assertEqual(self.co.status()["items"], {"quarantined": 1})
+
+    def test_bad_bytes_and_wrong_size(self):
+        self.co.enqueue(["tex/afs02_017_0_0"])
+        j = self.co.claim("main", ["seedvr2"])
+        post = candidate_png(8, 8)
+        with self.assertRaises(ValueError):
+            self.co.result("main", j["id"], j["lease_gen"], post, post, dict(meta_for(post, post), post_sha256="0"))
+        cid, state = self.co.result("main", j["id"], j["lease_gen"], post, post, meta_for(post, post))
+        self.assertEqual(state, "invalid")                                # 8x8 is 2x, coordinator re-checks size
+        nxt = self.co.claim("main", ["lanczos"])
+        self.assertEqual(nxt["recipe"]["name"], "lanczos-alpha")          # invalid -> next ladder recipe
+
+
+class Review(CoordinatorCase):
+    def test_reject_reason_skips_weak_recipes_and_approve_writes_pack(self):
+        self.co.enqueue(["tex/afs02_017_0_0"])
+        j = self.co.claim("main", ["seedvr2"])
+        cid, _ = self.submit("main", j)
+        with self.assertRaises(ValueError):
+            self.co.review(cid, "reject", "ugly")
+        self.co.review(cid, "reject", "changed_detail", "mouth changed")
+        j2 = self.co.claim("main", ["lanczos", "seedvr2"])
+        self.assertEqual(j2["recipe"]["name"], "lanczos-alpha")
+        pack = os.path.join(self.hd, "pack", "tex/afs02_017_0_0.png")
+        os.makedirs(os.path.dirname(pack)); write_bytes(pack, b"hand placed")
+        cid2, _ = self.submit("main", j2)
+        self.co.review(cid2, "approve")
+        self.assertEqual(read_bytes(pack), read_bytes(os.path.join(self.co.candidate_dir(j2["key"], cid2), "post.png")))
+        self.assertEqual(read_bytes(os.path.join(self.hd, "pack_replaced", "tex/afs02_017_0_0.png")), b"hand placed")
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.review(cid2, "approve")
+        rows = [(r["recipe"], r["state"], r["reason"]) for r in self.co.db.execute("SELECT * FROM candidates ORDER BY id")]
+        self.assertEqual(rows, [("seedvr2-lab-bleed", "rejected", "changed_detail"), ("lanczos-alpha", "approved", None)])
+
+    def test_dedup_followers_get_the_approved_file(self):
+        self.assertEqual(self.co.enqueue([c["key"] for c in CATALOGUE["sprite_sets"][0]["chars"]], dedup=True), (3, 2))
+        jobs = [self.co.claim("main", ["nearest-index"]), self.co.claim("main", ["nearest-index"])]
+        self.assertIsNone(self.co.claim("main", ["nearest-index"]))
+        j = next(x for x in jobs if x["key"].endswith("0000_8x8"))
+        self.assertEqual((len(j["indices"]), j["palette"][0]), (64, [0, 0, 0, 0]))
+        cid, _ = self.submit("main", j)
+        self.co.review(cid, "approve")
+        for k in ("0000_8x8", "0001_8x8"):
+            self.assertTrue(os.path.exists(os.path.join(self.hd, "pack", f"ss/433/chars/{k}.png")), k)
+        self.assertEqual(self.co.status()["items"].get("approved"), 2)
+
+    def test_ladder_exhausted_needs_manual_then_manual_candidate(self):
+        self.co.enqueue(["tex/afs02_517_m120_0"])                          # override ladder: wrap recipes
+        for name in ("seedvr2-lab-wrap", "lanczos-wrap"):
+            j = self.co.claim("main", ["seedvr2", "lanczos"])
+            self.assertEqual(j["recipe"]["name"], name)
+            self.assertTrue(j["recipe"]["override"]["tiles"])
+            cid, _ = self.submit("main", j)
+            self.co.review(cid, "reject", "tile_seam")
+        self.assertEqual(self.co.status()["items"], {"needs_manual": 1})
+        post = candidate_png(16, 16)
+        cid, state = self.co.manual("main", "tex/afs02_517_m120_0", post, {"post_sha256": hashlib.sha256(post).hexdigest(),
+                                                                         "checks": {"hard": [], "flags": []}})
+        self.assertEqual(state, "in_review")
+        self.co.review(cid, "approve")
+        self.assertEqual(self.co.status()["items"], {"approved": 1})
+
+    def test_report_counts(self):
+        self.co.enqueue(["tex/afs02_017_0_0", "tex/afs02_017_0_1"])
+        for _ in range(2):
+            self.submit("main", self.co.claim("main", ["seedvr2"]))
+        r = self.co.report()
+        row = r["by_class_method"]["portrait / seedvr2"]
+        self.assertEqual((row["candidates"], row["median_s"], row["per_hour"], row["failures"]), (2, 1.5, 2400.0, 0))
+
+
+class Http(CoordinatorCase):
+    def test_auth_claim_heartbeat_result_and_loopback_review(self):
+        tok = self.co.add_worker("mini")
+        self.co.enqueue(["tex/afs02_017_0_0"])
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), hd_coord.make_handler(self.co))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        def post(path, body, token=tok):
+            req = urllib.request.Request(url + path, json.dumps(body).encode(), method="POST",
+                                         headers={"Authorization": "Bearer " + token} if token else {})
+            try:
+                with urllib.request.urlopen(req) as r:
+                    d = r.read(); return r.status, (json.loads(d) if d else None)
+            except urllib.error.HTTPError as e:
+                return e.code, None
+        try:
+            self.assertEqual(post("/api/claim", {"methods": ["seedvr2"]}, "wrong")[0], 401)
+            code, job = post("/api/claim", {"methods": ["seedvr2"]})
+            self.assertEqual((code, job["key"]), (200, "tex/afs02_017_0_0"))
+            self.assertEqual(base64.b64decode(job["source_png"])[:4], b"\x89PNG")
+            self.assertEqual(post("/api/heartbeat", {"job": job["id"], "gen": job["lease_gen"] + 1})[0], 409)
+            self.assertEqual(post("/api/heartbeat", {"job": job["id"], "gen": job["lease_gen"]})[0], 200)
+            p = candidate_png(16, 16)
+            code, r = post("/api/result", {"job": job["id"], "gen": job["lease_gen"], "raw": base64.b64encode(p).decode(),
+                                           "post": base64.b64encode(p).decode(), "meta": meta_for(p, p)})
+            self.assertEqual((code, r["state"]), (200, "in_review"))
+            self.assertEqual(post("/api/claim", {"methods": ["seedvr2"]})[0], 204)
+            self.assertEqual(post("/api/review", {"candidate": r["candidate"], "decision": "approve"}, None)[0], 200)
+        finally:
+            srv.shutdown(); srv.server_close()
+
+
+class Recipes(unittest.TestCase):
+    def test_repo_recipes_validate_and_ladder(self):
+        r = hd_recipes.load()
+        self.assertEqual(hd_recipes.next_recipe(r, "tex/x", "portrait", []), "seedvr2-lab-bleed")
+        self.assertEqual(hd_recipes.next_recipe(r, "tex/x", "portrait", [("seedvr2-lab-bleed", "changed_detail")]), "lanczos-alpha")
+        self.assertIsNone(hd_recipes.next_recipe(r, "tex/x", "portrait", [("seedvr2-lab-bleed", None), ("lanczos-alpha", "blur_lacking_detail")]))
+        # a halo rejection of the first sprite recipe still allows the second; palette_error skips it
+        self.assertEqual(hd_recipes.next_recipe(r, "ss/1/chars/0000_8x8", "char_sprite", [("nearest-index", "halo")]), "seedvr2-reindex")
+        self.assertIsNone(hd_recipes.next_recipe(r, "ss/1/chars/0000_8x8", "char_sprite", [("nearest-index", "palette_error")]))
+        a, b = hd_recipes.snapshot(r, "lanczos-wrap", "tex/afs02_517_m120_0"), hd_recipes.snapshot(r, "lanczos-wrap", "tex/y")
+        self.assertTrue(a["override"]["tiles"]); self.assertNotEqual(a["sha256"], b["sha256"])
+
+    def test_validation_errors(self):
+        bad = {"schema": 1, "recipe": {"x": {"version": 1, "method": "magic"}}}
+        with self.assertRaisesRegex(hd_recipes.RecipeError, "method"):
+            hd_recipes.validate(bad)
+        bad = {"schema": 1, "recipe": {"x": {"version": 1, "method": "lanczos", "weak_to": ["meh"]}}}
+        with self.assertRaisesRegex(hd_recipes.RecipeError, "weak_to"):
+            hd_recipes.validate(bad)
+        bad = {"schema": 1, "recipe": {}, "ladder": {"portrait": ["nope"]}}
+        with self.assertRaisesRegex(hd_recipes.RecipeError, "unknown recipe"):
+            hd_recipes.validate(bad)
+
+
+@unittest.skipIf(np is None, "numpy/Pillow not available (run with the ComfyUI venv python)")
+class Post(unittest.TestCase):
+    def sprite_job(self, idx, recipe="nearest-index", post=()):
+        h, w = idx.shape
+        rgba = np.array(PALETTE, dtype=np.uint8)[idx]
+        return {"key": "ss/1/chars/0000", "class": "char_sprite", "w": w, "h": h, "alpha": "binary", "format": "psmt4",
+                "source_png": hd_post.encode_rgba(rgba), "indices": idx.tobytes(), "palette": PALETTE,
+                "recipe": {"name": recipe, "method": recipe, "scale": 4, "pre": [], "post": list(post), "override": {}}}
+
+    def texture_job(self, rgba, method="lanczos", alpha="binary", pre=(), post=(), override=None):
+        return {"key": "tex/x", "class": "portrait", "w": rgba.shape[1], "h": rgba.shape[0], "alpha": alpha, "format": "psmt8",
+                "source_png": hd_post.encode_rgba(rgba), "recipe": {"name": method, "method": method, "scale": 4,
+                "pre": list(pre), "post": list(post), "override": override or {}}}
+
+    def test_nearest_index_passes_every_gate(self):
+        idx = np.zeros((8, 16), np.uint8); idx[2:6, 3:12] = 5; idx[3, 4] = 9
+        raw, post, meta = hd_post.process(self.sprite_job(idx), {})
+        self.assertEqual(meta["checks"]["hard"], [])
+        self.assertEqual((meta["checks"]["soft"]["index_match"], meta["checks"]["soft"]["shift_src_px"]), (1.0, 0.0))
+        ch = dict(hd_post.png_chunks(post))
+        self.assertEqual(struct.unpack(">IIBB", ch[b"IHDR"][:10]), (64, 32, 4, 3))
+        self.assertEqual(ch[b"tRNS"], bytes([0] + [255] * 15))
+
+    def test_sprite_gates_catch_palette_index0_and_rgb(self):
+        idx = np.zeros((8, 8), np.uint8); idx[2:6, 2:6] = 3
+        job = self.sprite_job(idx)
+        up = hd_post.nearest(idx, 4)
+        wrong_pal = [list(c) for c in PALETTE]; wrong_pal[3] = [1, 2, 3, 255]
+        self.assertIn("PLTE", hd_post.checks(hd_post.encode_indexed(up, wrong_pal), job)["hard"][0])
+        holes = up.copy(); holes[10, 10] = 0
+        self.assertIn("index 0 differs", hd_post.checks(hd_post.encode_indexed(holes, PALETTE), job)["hard"][0])
+        rgb = hd_post.encode_rgba(np.array(PALETTE, np.uint8)[up])
+        self.assertIn("4-bit indexed", hd_post.checks(rgb, job)["hard"][0])
+        self.assertIn("size", hd_post.checks(hd_post.encode_indexed(up[:16], PALETTE), job)["hard"][0])
+
+    def test_reindex_uses_only_neighbourhood_indices_and_exact_zero_blocks(self):
+        idx = np.zeros((6, 6), np.uint8); idx[1:5, 1:5] = 2; idx[2:4, 2:4] = 7
+        pal = PALETTE
+        rgb = np.array(pal, np.uint8)[hd_post.nearest(idx, 4)][..., :3].astype(int)
+        rgb = np.clip(rgb + 9, 0, 255).astype(np.uint8)                    # model drift
+        rgb[0:4, 0:4] = (250, 250, 250)                                    # garbage in a transparent block
+        out = hd_post.reindex(rgb, idx, pal, 4)
+        self.assertTrue(np.array_equal(out == 0, hd_post.nearest(idx == 0, 4)))
+        self.assertTrue(set(np.unique(out)) <= {0, 2, 7})
+        self.assertEqual(hd_post.checks(hd_post.encode_indexed(out, pal), self.sprite_job(idx))["hard"], [])
+
+    def test_texture_alpha_gates_and_forbidden_chunks(self):
+        rgba = np.zeros((8, 8, 4), np.uint8); rgba[2:6, 2:6] = (200, 50, 50, 255)
+        job = self.texture_job(rgba)
+        rgb_only = hd_post.encode_rgba(hd_post.nearest(rgba, 4), alpha=False)
+        self.assertIn("no alpha", hd_post.checks(rgb_only, job)["hard"][0])
+        spill = hd_post.nearest(rgba, 4).copy(); spill[0, 0] = (9, 9, 9, 255)
+        self.assertIn("outside the source silhouette", hd_post.checks(hd_post.encode_rgba(spill), job)["hard"][0])
+        good = hd_post.encode_rgba(hd_post.nearest(rgba, 4))
+        gama = good[:33] + struct.pack(">I", 4) + b"gAMA" + bytes(4) + struct.pack(">I", zlib.crc32(b"gAMA" + bytes(4))) + good[33:]
+        self.assertIn("gAMA", hd_post.checks(gama, job)["hard"][0])
+        self.assertEqual(hd_post.checks(good, job)["hard"], [])
+
+    def test_lanczos_route_with_bleed_smooth_alpha_and_dematte(self):
+        rgba = np.zeros((16, 16, 4), np.uint8); rgba[3:13, 3:13] = (40, 80, 160, 255)
+        job = self.texture_job(rgba, pre=[{"op": "edge_bleed", "px": 8}],
+                               post=[{"op": "exact_scale"}, {"op": "alpha_from_source", "mode": "smooth"},
+                                     {"op": "dematte", "ring": 3}, {"op": "png_rgba"}])
+        raw, post, meta = hd_post.process(job, {})
+        self.assertEqual(meta["checks"]["hard"], [])
+        out = hd_post.decode_rgba(post)
+        self.assertTrue(set(np.unique(out[..., 3])) <= {0, 255})
+        self.assertLess(abs(meta["checks"]["soft"]["halo_delta"]), 3)      # bleed: no light matte at the edge
+        self.assertEqual(meta["checks"]["soft"]["shift_src_px"], 0.0)
+
+    def test_dematte_removes_a_white_fringe(self):
+        a = np.zeros((32, 32), bool); a[8:24, 8:24] = True
+        rgba = np.zeros((32, 32, 4), np.uint8); rgba[a] = (60, 60, 60, 255)
+        ring = a & ~hd_post.erode(a, 2); rgba[ring, :3] = 250
+        out = hd_post.dematte(rgba, 3, [])
+        self.assertLess(out[ring, :3].max(), 100)
+
+    def test_wrap_seam_metric_and_shift_flag(self):
+        tile = np.zeros((8, 8, 4), np.uint8); tile[..., 3] = 255; tile[..., 0] = np.arange(8)[None, :] * 30
+        job = self.texture_job(tile, alpha="opaque", pre=[{"op": "wrap_pad", "px": 2}],
+                               post=[{"op": "wrap_crop"}, {"op": "exact_scale"}, {"op": "png_rgba"}], override={"tiles": True})
+        _, _, meta = hd_post.process(job, {})
+        self.assertIn("tile_seam_ratio", meta["checks"]["soft"])
+        shifted = np.roll(hd_post.nearest(tile, 4), 4, axis=1)
+        self.assertGreaterEqual(hd_post.checks(hd_post.encode_rgba(shifted, alpha=False), job)["soft"]["shift_src_px"], 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
