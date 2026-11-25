@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void dm22_work_mov(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern f32 dm22_campos_tbl[4][3];

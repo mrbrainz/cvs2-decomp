@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void dm25_work_calc(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 static void dm25_mes_move(void);

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+void dm24_work_mov04(PLW *wk); /* D16: a0 accesses fit PLW */
+void dm24_work_calc(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 extern union { s8 v_s8[0x40 / 1]; u8 v_u8[0x40 / 1]; } dm24_set_tbl;
