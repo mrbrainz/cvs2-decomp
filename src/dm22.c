@@ -288,6 +288,9 @@ void dm22_work_mov01(PLW *wk) {
     Push_work();
 }
 
+typedef struct { f32 x, y, z; } DM22Vec;
+static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+static DM22Vec dm22_calc_point3(DM22Vec *a, DM22Vec *b, s32 arg3, s32 arg4);
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_mov);
 
 typedef struct {
@@ -315,14 +318,13 @@ static void dm22_work_flash(void *arg0) {
 }
 
 static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
-static void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
-    struct vec3 { f32 x, y, z; } pos;
+static DM22Vec dm22_calc_point3(DM22Vec *a, DM22Vec *b, s32 arg3, s32 arg4) {
+    DM22Vec pos;
 
-    pos.x = dm22_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
-    pos.y = dm22_calc_point(M2C_FIELD(arg1, f32 *, 4), M2C_FIELD(arg2, f32 *, 4), arg3, arg4);
-    pos.z = dm22_calc_point(M2C_FIELD(arg1, f32 *, 8), M2C_FIELD(arg2, f32 *, 8), arg3, arg4);
-    *(struct vec3 *)arg0 = pos;
+    pos.x = dm22_calc_point(a->x, b->x, arg3, arg4);
+    pos.y = dm22_calc_point(a->y, b->y, arg3, arg4);
+    pos.z = dm22_calc_point(a->z, b->z, arg3, arg4);
+    return pos;
 }
 
 static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
