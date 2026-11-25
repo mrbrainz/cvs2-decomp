@@ -487,7 +487,7 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_stg);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_netstg);
 
-void esel_sel_handi(PLW *arg0);
+static void esel_sel_handi(PLW *arg0);
 void esel_handi(PLW *arg0);
 void esel_handi(PLW *arg0) {
     s8 st;
@@ -820,7 +820,46 @@ static void esel_sel_ratio(PLW *arg0)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_handi);
+static void esel_sel_handi(PLW *arg0) {
+    u16 sw;
+    s8 slot;
+    s8 old;
+
+    sw = (arg0->unk_4EC[2] | arg0->unk_4EC[8]) & 0xC;
+    if (sw != 0) {
+        slot = arg0->unk_548;
+        if (slot == 0) {
+            if (sw & 4) {
+                sw = 8;
+            } else {
+                sw = 4;
+            }
+        }
+        old = SelectWork.unk_06[slot];
+        if ((sw & 8) && old < 8) {
+            SelectWork.unk_06[slot] += 1;
+            arg0->acc_y = 3;
+            if (SelectWork.unk_06[slot] == 8) {
+                arg0->acc_y = 2;
+                if (slot == 1) {
+                    arg0->acc_y = 1;
+                }
+            }
+        } else if ((sw & 4) && old > 0) {
+            SelectWork.unk_06[slot] -= 1;
+            arg0->acc_y = 3;
+            if (SelectWork.unk_06[slot] == 0) {
+                arg0->acc_y = 1;
+                if (slot == 1) {
+                    arg0->acc_y = 2;
+                }
+            }
+        }
+        if (old != SelectWork.unk_06[slot]) {
+            cs_snd_cur4(arg0->unk_548);
+        }
+    }
+}
 
 extern s8 stage_type;
 void esel_sel_stg(PLW *arg0) {
