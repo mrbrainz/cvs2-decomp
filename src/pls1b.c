@@ -11,6 +11,7 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
+static void raijin_pos(PLW *wk);
 extern struct { s16 x; s16 y; } pls1b_pos_tbl[];
 static void pls1b_pos_set(PLW *wk);
 static void daimon_pos_set(PLW *wk);
@@ -871,7 +872,40 @@ void pls1b_mov9(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", raijin_pos);
+extern struct { s16 x; s16 y; } raijin_pos_tbl[];
+static void raijin_pos(PLW *wk) {
+    PLW *ow;
+    s16 dx;
+    s16 dy;
+    u32 i;
+    s32 t;
+    u8 n;
+
+    ow = wk->owner;
+    n = ow->frame->unk_0B[1];
+    if (n == 0xFF) {
+        wk->unk_004 += 1;
+        wk->timer = 8;
+        return;
+    }
+    if (n == 0) {
+        wk->unk_002 = 0;
+        return;
+    }
+    i = (u8)wk->unk_021 + (n - 1);
+    dx = ow->unk_048 * raijin_pos_tbl[i].x;
+    dy = ow->unk_04C * raijin_pos_tbl[i].y;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&ow->pos_fx_x;
+    if (ow->dir != 0) {
+        t = -dx;
+    } else {
+        t = dx;
+    }
+    wk->pos_x += (s16)t;
+    wk->pos_y += dy;
+    wk->unk_08B = -1;
+    wk->unk_002 = 1;
+}
 
 void pls1b_die(PLW *wk) {
     wk->unk_004 += 1;
