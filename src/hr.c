@@ -106,7 +106,7 @@ void hr_put01(void) {
 
 static M2C_UNK hr_put_gp01(M2C_UNK arg0, s32 arg1, s32 arg2);
 static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2);
-M2C_UNK hr_put_time(M2C_UNK, s32, s32);
+static M2C_UNK hr_put_time(M2C_UNK arg0, s32 arg1, s32 arg2);
 void hr_put02(void);
 void hr_put02(void) {
     s32 temp_s2;
@@ -260,7 +260,40 @@ static M2C_UNK hr_put_gp01(M2C_UNK arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_wins);
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_time);
+extern char anon_255_003CCA30[];
+extern char anon_256_003CCA38[];
+extern char anon_257_003CCA40[];
+extern char anon_258_003CCA48[];
+static M2C_UNK hr_put_time(M2C_UNK arg0, s32 arg1, s32 arg2) {
+    char buf[16];
+    char buf2[16];
+    s8 *p;
+    s32 v;
+    s32 m;
+    s32 s;
+    s32 c;
+    s32 r;
+
+    p = (arg2 << 5) + (RankingWork.v_s8 + *(s16 *)((u8 *)Sys + 0x16) * 0x160);
+    v = *(s32 *)(p + 0x10);
+    m = v / 3600;
+    r = v - m * 3600;
+    s = r / 60;
+    c = 100.0f * ((f32)(r - s * 60) / 60.0f);
+    if (m > 99) {
+        m = 99;
+        s = 59;
+        c = 99;
+    }
+    sprintf(buf, anon_255_003CCA30);
+    sprintf(buf2, anon_256_003CCA38, m);
+    strcat(buf, buf2);
+    sprintf(buf2, anon_257_003CCA40, s);
+    strcat(buf, buf2);
+    sprintf(buf2, anon_258_003CCA48, c);
+    strcat(buf, buf2);
+    GTrPrint(arg0, arg1, 8, buf);
+}
 
 void no2code(void *, void *);
 extern u8 player_name_init_tbl[];
