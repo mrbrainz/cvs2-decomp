@@ -310,3 +310,222 @@ pub fn items_class(root: &Path, group: &str, class: &str, state: &str, offset: u
         json!({"count": hits.len(), "items": page})
     })
 }
+
+// ------------------------------------------------------------------ pipeline candidates (P134)
+// The coordinator (tools/hd_coord.py, docs/hd-pipeline.md) owns coord.db; the gallery only reads its loopback
+// GET /api/candidates and forwards decisions to its loopback POST /api/review. Candidate files are read from
+// assets/hd/candidates/<key>/<id>/{raw,post}.png. Catalogue keys there have no ".png"; gallery keys do.
+
+/// Candidate files, relative to the checkout.
+pub const CAND_DIR: &str = "assets/hd/candidates";
+/// `hd_coord.py serve` default; override with CVS2_HD_COORD=host:port (loopback only) or `off`.
+pub const COORD_DEFAULT: &str = "127.0.0.1:8765";
+
+/// The coordinator address: CVS2_HD_COORD or the default; refused unless it is a loopback address.
+pub fn coord_addr() -> Result<std::net::SocketAddr, String> {
+    let v = std::env::var("CVS2_HD_COORD").unwrap_or_else(|_| COORD_DEFAULT.into());
+    parse_coord(&v)
+}
+
+pub fn parse_coord(v: &str) -> Result<std::net::SocketAddr, String> {
+    let v = v.trim().trim_start_matches("http://").trim_end_matches('/');
+    if v.is_empty() || v == "off" {
+        return Err("coordinator disabled (CVS2_HD_COORD=off)".into());
+    }
+    let v = if v.starts_with("localhost:") { v.replacen("localhost", "127.0.0.1", 1) } else { v.to_string() };
+    let a: std::net::SocketAddr = v.parse().map_err(|_| format!("CVS2_HD_COORD {v:?} is not host:port"))?;
+    if !a.ip().is_loopback() {
+        return Err(format!("CVS2_HD_COORD {a} is not loopback (review is loopback-only)"));
+    }
+    Ok(a)
+}
+
+/// One HTTP/1.0 exchange with the coordinator: (status, JSON body or null).
+pub fn coord_call(addr: std::net::SocketAddr, method: &str, path: &str, body: Option<&[u8]>) -> Result<(u16, Value), String> {
+    use std::io::{Read, Write};
+    use std::time::Duration;
+    let err = |e: std::io::Error| format!("coordinator {addr}: {e}");
+    let mut s = std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(800)).map_err(err)?;
+    s.set_read_timeout(Some(Duration::from_secs(20))).map_err(err)?;
+    s.set_write_timeout(Some(Duration::from_secs(5))).map_err(err)?;
+    let b = body.unwrap_or(b"");
+    let mut req = format!("{method} {path} HTTP/1.0\r\nHost: {addr}\r\nConnection: close\r\n").into_bytes();
+    if body.is_some() {
+        req.extend(format!("Content-Type: application/json\r\nContent-Length: {}\r\n", b.len()).bytes());
+    }
+    req.extend(b"\r\n");
+    req.extend(b);
+    s.write_all(&req).map_err(err)?;
+    let mut buf = vec![];
+    s.take(64 << 20).read_to_end(&mut buf).map_err(err)?;
+    let split = buf.windows(4).position(|w| w == b"\r\n\r\n").ok_or_else(|| format!("coordinator {addr}: bad reply"))?;
+    let head = String::from_utf8_lossy(&buf[..split]);
+    let status = head.split_whitespace().nth(1).and_then(|c| c.parse().ok()).ok_or_else(|| format!("coordinator {addr}: bad status line"))?;
+    let rest = &buf[split + 4..];
+    Ok((status, if rest.is_empty() { Value::Null } else { serde_json::from_slice(rest).unwrap_or(Value::Null) }))
+}
+
+fn enc_query(s: &str) -> String {
+    s.bytes()
+        .map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+        .collect()
+}
+
+/// Candidates by gallery key (with ".png") for keys under `prefix` (a gallery group or ""), plus the
+/// coordinator's rejection reasons. Each candidate gets `post`/`raw` file keys under CAND_DIR.
+pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> Result<(Value, BTreeMap<String, Vec<Value>>), String> {
+    let mut q = vec![];
+    if !key.is_empty() {
+        q.push(format!("key={}", enc_query(key.strip_suffix(".png").unwrap_or(key))));
+    } else if !prefix.is_empty() {
+        q.push(format!("prefix={}", enc_query(prefix)));
+    }
+    let (st, v) = coord_call(addr, "GET", &format!("/api/candidates?{}", q.join("&")), None)?;
+    if st != 200 {
+        return Err(format!("coordinator {addr}: GET /api/candidates answered {st}"));
+    }
+    let mut by: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    for c in v["candidates"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+        let (Some(k), Some(d)) = (c["key"].as_str(), c["dir"].as_str()) else { continue };
+        let mut c = c.clone();
+        c["post"] = json!(format!("{d}/post.png"));
+        c["raw"] = json!(format!("{d}/raw.png"));
+        by.entry(format!("{k}.png")).or_default().push(c);
+    }
+    Ok((v["reasons"].clone(), by))
+}
+
+/// `items_class` with each item's pipeline candidates attached, plus states "review" (a candidate waits for
+/// review) and "candidates" (any candidate) and an exact `key`. `coord` reports reachability and reasons.
+pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, group: &str, class: &str, state: &str, key: &str,
+                    offset: usize, limit: usize) -> Value {
+    let fetched = addr.clone().and_then(|a| fetch_candidates(a, group, key));
+    let (reasons, by, coord) = match fetched {
+        Ok((r, by)) => {
+            let n: usize = by.values().map(Vec::len).sum();
+            (r, by, json!({"ok": true, "addr": addr.unwrap().to_string(), "candidates": n}))
+        }
+        Err(e) => (Value::Null, BTreeMap::new(), json!({"ok": false, "error": e})),
+    };
+    let base_state = if state == "review" || state == "candidates" { "" } else { state };
+    with_index(root, false, |ix| {
+        let all = ix["items"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+        let hits: Vec<&Value> = filter_class(all, group, class, base_state)
+            .into_iter()
+            .filter(|i| key.is_empty() || i["key"] == key)
+            .filter(|i| {
+                let cs = i["key"].as_str().and_then(|k| by.get(k));
+                match state {
+                    "review" => cs.map_or(false, |v| v.iter().any(|c| c["state"] == "in_review")),
+                    "candidates" => cs.is_some(),
+                    _ => true,
+                }
+            })
+            .collect();
+        let page: Vec<Value> = hits
+            .iter()
+            .skip(offset)
+            .take(limit.min(2000))
+            .map(|v| {
+                let mut v = (*v).clone();
+                v["candidates"] = json!(v["key"].as_str().and_then(|k| by.get(k)).cloned().unwrap_or_default());
+                v
+            })
+            .collect();
+        let waiting = by.values().flatten().filter(|c| c["state"] == "in_review").count();
+        let mut coord = coord.clone();
+        coord["in_review"] = json!(waiting);
+        coord["reasons"] = reasons.clone();
+        json!({"count": hits.len(), "items": page, "coord": coord})
+    })
+}
+
+/// Re-check the pack files of `keys` (gallery keys) in the cached index and recount totals and groups.
+pub fn refresh_keys(root: &Path, keys: &[String]) {
+    let mut c = CACHE.lock().unwrap_or_else(|e| e.into_inner());
+    let Some((r, ix)) = c.as_mut() else { return };
+    if r != root {
+        return;
+    }
+    let want: HashSet<&str> = keys.iter().map(String::as_str).collect();
+    let hd = root.join(HD_DIR);
+    let mut per: BTreeMap<String, (u64, u64)> = BTreeMap::new();
+    let (mut done, mut bad) = (0u64, 0u64);
+    for it in ix["items"].as_array_mut().into_iter().flatten() {
+        let key = it["key"].as_str().unwrap_or("").to_string();
+        if want.contains(key.as_str()) {
+            let p = hd.join(&key);
+            let has = p.is_file();
+            let h = if has { png_info(&p) } else { None };
+            let size = it["orig"].as_array().and_then(|a| Some((a.first()?.as_u64()? as u32, a.get(1)?.as_u64()? as u32)));
+            let kind = if it["kind"] == "sprite char" { "sprite char" } else { "texture" };
+            let issues = if has { check_source(kind, it["alpha"].as_str().unwrap_or(""), size, h, SCALE) } else { vec![] };
+            it["done"] = json!(has);
+            it["hd"] = json!(h.map(|i| json!([i.w, i.h])));
+            it["hd_type"] = json!(h.map(|i| color_name(i.ctype)));
+            it["issues"] = json!(issues);
+        }
+        let (d, b) = (it["done"] == true, it["issues"].as_array().map_or(false, |a| !a.is_empty()));
+        let g = per.entry(it["group"].as_str().unwrap_or("").to_string()).or_default();
+        g.0 += d as u64;
+        g.1 += b as u64;
+        done += d as u64;
+        bad += b as u64;
+    }
+    for g in ix["groups"].as_array_mut().into_iter().flatten() {
+        if let Some((d, b)) = g["group"].as_str().and_then(|k| per.get(k)) {
+            g["done"] = json!(d);
+            g["issues"] = json!(b);
+        }
+    }
+    ix["done"] = json!(done);
+    ix["issues"] = json!(bad);
+}
+
+/// POST /api/gallery/review: validate {candidate, decision, reason?, note?, seconds?}, forward it to the
+/// coordinator's /api/review and pass its answer through; approved pack files are re-checked in the index.
+pub fn review(root: &Path, addr: Result<std::net::SocketAddr, String>, body: &[u8]) -> (u16, Value) {
+    let bad = |m: &str| (400, json!({"error": m}));
+    let Ok(v) = serde_json::from_slice::<Value>(body) else { return bad("body is not JSON") };
+    let Some(cid) = v["candidate"].as_u64() else { return bad("candidate must be a candidate id") };
+    let decision = v["decision"].as_str().unwrap_or("");
+    if decision != "approve" && decision != "reject" {
+        return bad("decision is approve or reject");
+    }
+    let mut out = json!({"candidate": cid, "decision": decision});
+    if decision == "reject" {
+        match v["reason"].as_str() {
+            Some(r) if !r.is_empty() && r.len() <= 64 => out["reason"] = json!(r),
+            _ => return bad("reject needs a reason"),
+        }
+    }
+    match &v["note"] {
+        Value::Null => {}
+        Value::String(n) if n.chars().count() <= 2000 => {
+            if !n.trim().is_empty() {
+                out["note"] = json!(n.trim())
+            }
+        }
+        _ => return bad("note must be text of at most 2,000 characters"),
+    }
+    match &v["seconds"] {
+        Value::Null => {}
+        Value::Number(n) if n.as_f64().map_or(false, |s| (0.0..86400.0).contains(&s)) => out["seconds"] = json!(n),
+        _ => return bad("seconds must be 0 to 86400"),
+    }
+    let addr = match addr {
+        Ok(a) => a,
+        Err(e) => return (503, json!({"error": e})),
+    };
+    match coord_call(addr, "POST", "/api/review", Some(out.to_string().as_bytes())) {
+        Ok((200, r)) => {
+            let keys: Vec<String> = r["pack"].as_array().into_iter().flatten().filter_map(|k| k.as_str()).map(|k| format!("{k}.png")).collect();
+            if !keys.is_empty() {
+                refresh_keys(root, &keys);
+            }
+            (200, r)
+        }
+        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Err(e) => (502, json!({"error": e})),
+    }
+}

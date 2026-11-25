@@ -32,7 +32,7 @@ On each worker (the token file copied from `assets/hd/pipeline/tokens/<name>.tok
 ~/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/bin/python3 tools/hd_worker.py run --coordinator http://192.168.4.40:8765 --token-file ~/.cvs2-hd/mini.token --name mini
 ```
 
-Review on the coordinator Mac: `hd_coord.py candidates`, then `hd_coord.py review ID approve` or `hd_coord.py review ID reject REASON --note "..."`; `hd_coord.py report` for throughput, failure rate and review load; `hd_coord.py status` for queue and leases; `hd_coord.py requeue KEY` after fixing a quarantined key; `hd_worker.py import KEY FILE` turns a redraw or a file from any other tool into a candidate (method `manual`).
+Review on the coordinator Mac: in the dashboard HD gallery (section Gallery below), or from the CLI: `hd_coord.py candidates [--key K | --prefix P]`, then `hd_coord.py review ID approve` or `hd_coord.py review ID reject REASON --note "..."`; `hd_coord.py report` for throughput, failure rate and review load (counts, reasons, time per review); `hd_coord.py status` for queue and leases; `hd_coord.py requeue KEY` after fixing a quarantined key; `hd_worker.py import KEY FILE` turns a redraw or a file from any other tool into a candidate (method `manual`).
 
 ## Protocol (HTTP + JSON, coordinator port 8765)
 
@@ -44,7 +44,7 @@ Review on the coordinator Mac: `hd_coord.py candidates`, then `hd_coord.py revie
 | `POST /api/fail {job, gen, error, transient}` | worker | retry with backoff, or quarantine |
 | `POST /api/spec {key}`, `POST /api/manual {key, post, meta}` | worker | manual import |
 | `GET /api/status` | worker or loopback | counts and live leases |
-| `GET /api/report`, `POST /api/review` | loopback only | throughput; approve/reject |
+| `GET /api/report`, `GET /api/candidates?key=K\|prefix=P&state=S&limit=N`, `POST /api/review {candidate, decision, reason, note, seconds}` | loopback only | throughput and review load; candidate summaries (no pixels) and the reason list; approve/reject, answering `{state, pack: [keys written], next: recipe queued}` |
 
 A job carries: id, lease generation and TTL, key, class, size, source format and alpha, catalogue `sha256`, the full recipe snapshot (with its own sha256 and the per-key override), the export PNG, and for sprite chars the 4bpp indices and palette 0 read from the disc (so re-indexing never has to guess an index from a colour). A candidate's `meta` carries the worker, timings per stage, notes from post-processing, the check results, and versions: python, numpy, Pillow, worker code hash, ComfyUI version, and name, size and sha256 of each model file.
 
@@ -87,9 +87,12 @@ Hard gates (worker, re-checked for size by the coordinator):
 
 Soft metrics (flags shown at review): alignment (best shift in source pixels at half-pixel steps, flagged at 0.5), correlation, colour drift (mean absolute difference after box-downscaling, flagged above 12 levels), halo (edge-ring brightness against the source's, flagged above 12), sprite border index match (flagged below 90%; the 4-pixel band where neighbouring chars of a frame meet), tile seam ratio for `tiles` keys (wrap-edge difference against the source's, flagged above 1.5). Which textures tile is UNVERIFIED until P133 records the GS wrap mode; the pilot sets it by override.
 
-## Gallery (follow-up)
+## Gallery review (P134)
 
-The dashboard gallery (`tools/dashboard-tauri/core/src/gallery.rs`) today shows `assets/hd/pack/` against the originals. For review it should read the coordinator's candidates (`GET /api/report`, a candidate list route, files under `assets/hd/candidates/<key>/<id>/`): a strip of candidates per card with state, recipe, method, worker, hard failures and soft flags; compare any candidate against the original in the existing modes; approve, or reject with a reason from the list above and a note, through `POST /api/review` (loopback). Until then review runs from the CLI with the files opened directly. Ticket: P134.
+The dashboard HD gallery (`tools/dashboard-tauri/core/src/gallery.rs`, docs/hd-art-gallery.md) is the review page. It reads candidates from the coordinator's loopback `GET /api/candidates` (one call per page of cards, the sidebar group as `prefix`) and candidate files directly from `assets/hd/candidates/<key>/<id>/`; decisions go through the app to `POST /api/review`. The app never opens coord.db. Address: `CVS2_HD_COORD` (default `127.0.0.1:8765`, loopback only). `serve --host <LAN address>` also listens on `127.0.0.1` at the same port, so review works while workers use the LAN address.
+
+- **Review timing**: the page sends `seconds`, the time the candidate was on screen in the compare view (summed over visits, paused while the window is hidden). Stored as `candidates.review_s` (added to older databases on open). CLI reviews take `--seconds` or record none. `report` gives reviews, approved/rejected, reasons, median/mean/total seconds over the timed reviews, the median gap between decisions, the waiting work at the mean, and the same per class/method.
+- Checked 2026-11-25 on a scratch copy of the pilot database (`--hd` copy, never the real coord.db): 66 in-review candidates shown on their cards; a reject (`changed_detail` with a note) queued `lanczos-alpha`; an approve wrote the scratch pack file and the card showed it without a rescan; `report` showed 2 reviews with their seconds.
 
 ## LAN access and storage
 

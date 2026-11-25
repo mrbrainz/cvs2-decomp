@@ -9,12 +9,12 @@ Usage: hd_coord.py init
        hd_coord.py add-worker NAME                     print a new bearer token (stored hashed)
        hd_coord.py enqueue KEY.. | --class C [--limit N] [--dedup]
        hd_coord.py serve [--host 127.0.0.1] [--port 8765]   LAN: --host <this Mac's LAN address>
-       hd_coord.py status | report [--json] | candidates [--state in_review]
-       hd_coord.py review CANDIDATE approve | reject REASON [--note TEXT]
+       hd_coord.py status | report [--json] | candidates [--state in_review] [--key KEY] [--prefix P]
+       hd_coord.py review CANDIDATE approve | reject REASON [--note TEXT] [--seconds S]
        hd_coord.py requeue KEY                        quarantined/needs_manual -> next recipe again
        hd_coord.py reclaim                            expire leases now (also runs every 15 s in serve)"""
 import argparse, base64, hashlib, hmac, http.server, ipaddress, json, os, secrets, shutil, sqlite3, struct, sys
-import threading, time
+import threading, time, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hd_recipes
 
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, key TEXT, recipe TEXT, r
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_job ON jobs(key) WHERE state IN ('queued', 'leased');
 CREATE TABLE IF NOT EXISTS candidates(id INTEGER PRIMARY KEY, job_id INT, key TEXT, recipe TEXT, method TEXT,
   worker TEXT, lease_gen INT, state TEXT, reason TEXT, note TEXT, raw_sha TEXT, post_sha TEXT, meta TEXT,
-  created REAL, reviewed REAL);
+  created REAL, reviewed REAL, review_s REAL);
 CREATE UNIQUE INDEX IF NOT EXISTS one_result_per_lease ON candidates(job_id, lease_gen);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, t REAL, kind TEXT, key TEXT, job_id INT, worker TEXT, data TEXT);
 CREATE TABLE IF NOT EXISTS workers(name TEXT PRIMARY KEY, token_sha TEXT, created REAL, last_seen REAL);
@@ -57,6 +57,8 @@ class Coordinator:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL"); self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript(SCHEMA)
+        if "review_s" not in [r[1] for r in self.db.execute("PRAGMA table_info(candidates)")]:
+            self.db.execute("ALTER TABLE candidates ADD COLUMN review_s REAL")   # P134: databases made before review timing
         self._catalogue = None
         self.source = source or self._disc_source
         self._sets = {}
@@ -303,17 +305,48 @@ class Coordinator:
     def candidate_dir(self, key, cid):
         return os.path.join(self.hd, "candidates", key, str(cid))
 
-    def review(self, cid, decision, reason=None, note=None):
+    def candidates(self, key=None, prefix=None, state=None, limit=None):
+        """Candidate summaries (no pixels) for the review page, oldest first; files: candidates/<key>/<id>/."""
+        sql, args = "SELECT c.*, i.class FROM candidates c LEFT JOIN items i ON i.key = c.key WHERE 1", []
+        for col, op, v in (("c.key", "=", key), ("c.state", "=", state)):
+            if v:
+                sql += f" AND {col} {op} ?"; args.append(v)
+        if prefix:
+            sql += " AND substr(c.key, 1, ?) = ?"; args += [len(prefix), prefix]
+        sql += " ORDER BY c.key, c.id"
+        if limit:
+            sql += " LIMIT ?"; args.append(int(limit))
+        out = []
+        for c in self.db.execute(sql, args):
+            m = json.loads(c["meta"] or "{}"); ck = m.get("checks", {}); sec = m.get("seconds", {})
+            png = ck.get("soft", {}).get("png", {})
+            out.append({"id": c["id"], "key": c["key"], "class": c["class"], "recipe": c["recipe"], "method": c["method"],
+                        "worker": c["worker"], "state": c["state"], "reason": c["reason"], "note": c["note"],
+                        "hard": ck.get("hard", []), "flags": ck.get("flags", []), "notes": m.get("notes", []),
+                        "seconds": sec.get("total", round(sum(sec.values()), 3) if sec else None),
+                        "size": [png["w"], png["h"]] if "w" in png else None,
+                        "created": c["created"], "reviewed": c["reviewed"], "review_s": c["review_s"],
+                        "dir": f"{c['key']}/{c['id']}"})
+        return out
+
+    def review(self, cid, decision, reason=None, note=None, seconds=None):
+        """Approve (pack file for the key and its followers) or reject (next recipe queued). `seconds`: time the
+        reviewer spent on this candidate (the gallery measures it), kept for `report`. Returns what changed."""
         if decision not in ("approve", "reject"):
             raise ValueError("decision is approve or reject")
         if decision == "reject" and reason not in hd_recipes.REASONS:
             raise ValueError(f"reason must be one of {hd_recipes.REASONS}")
+        if seconds is not None:
+            seconds = float(seconds)
+            if not 0 <= seconds < 86400:
+                raise ValueError("seconds must be 0 to 86400")
         with self.tx() as db:
             c = db.execute("SELECT * FROM candidates WHERE id = ?", (cid,)).fetchone()
             if c is None or c["state"] != "in_review":
                 raise Conflict(f"candidate {cid} is not in review")
             if decision == "approve":
-                db.execute("UPDATE candidates SET state = 'approved', reviewed = ?, note = ? WHERE id = ?", (self.now(), note, cid))
+                db.execute("UPDATE candidates SET state = 'approved', reviewed = ?, note = ?, review_s = ? WHERE id = ?",
+                           (self.now(), note, seconds, cid))
                 keys = [r["key"] for r in db.execute("SELECT key FROM items WHERE rep_key = ?", (c["key"],))]
                 src = os.path.join(self.candidate_dir(c["key"], cid), "post.png")
                 for key in keys:
@@ -325,12 +358,16 @@ class Coordinator:
                         shutil.move(dst, keep)
                     shutil.copyfile(src, dst + ".tmp"); os.replace(dst + ".tmp", dst)
                     db.execute("UPDATE items SET state = 'approved', updated = ? WHERE key = ?", (self.now(), key))
-                self.event(db, "approved", c["key"], c["job_id"], candidate=cid, keys=len(keys))
-            else:
-                db.execute("UPDATE candidates SET state = 'rejected', reason = ?, note = ?, reviewed = ? WHERE id = ?",
-                           (reason, note, self.now(), cid))
-                self.event(db, "rejected", c["key"], c["job_id"], candidate=cid, reason=reason, note=note)
-                self._queue_next(db, c["key"])
+                self.event(db, "approved", c["key"], c["job_id"], candidate=cid, keys=len(keys), seconds=seconds)
+                return {"candidate": cid, "state": "approved", "pack": keys, "next": None}
+            db.execute("UPDATE candidates SET state = 'rejected', reason = ?, note = ?, reviewed = ?, review_s = ? WHERE id = ?",
+                       (reason, note, self.now(), seconds, cid))
+            self.event(db, "rejected", c["key"], c["job_id"], candidate=cid, reason=reason, note=note, seconds=seconds)
+            self._queue_next(db, c["key"])
+            it = db.execute("SELECT state FROM items WHERE key = ?", (c["key"],)).fetchone()
+            job = db.execute("SELECT recipe FROM jobs WHERE key = ? AND state = 'queued'", (c["key"],)).fetchone()
+            return {"candidate": cid, "state": "rejected", "pack": [], "next": job["recipe"] if job else None,
+                    "item": it["state"]}
 
     def _from_pipeline(self, db, key, path):
         sha = hashlib.sha256(read_bytes(path)).hexdigest()
@@ -402,10 +439,35 @@ class Coordinator:
         workers = {}
         for r in self.db.execute("SELECT worker, count(*) n, min(created) a, max(created) b FROM candidates GROUP BY worker"):
             workers[r["worker"]] = {"candidates": r["n"], "span_s": round(r["b"] - r["a"], 1)}
-        reviews = [r[0] for r in self.db.execute("SELECT reviewed FROM candidates WHERE reviewed IS NOT NULL ORDER BY reviewed")]
-        gaps = [b - a for a, b in zip(reviews, reviews[1:]) if b - a < 600]
-        return {"by_class_method": out, "workers": workers, "reviews": len(reviews),
-                "median_review_gap_s": round(sorted(gaps)[len(gaps) // 2], 1) if gaps else None, "status": self.status()}
+        return {"by_class_method": out, "workers": workers, **self.review_report(), "status": self.status()}
+
+    def review_report(self):
+        """Review workload: decisions, reasons, and time per review (gallery-measured `review_s`; reviews without it,
+        e.g. from the CLI, only count and feed the gap between consecutive decisions)."""
+        rows = self.db.execute("SELECT c.state, c.reason, c.reviewed, c.review_s, c.method, i.class FROM candidates c "
+                               "LEFT JOIN items i ON i.key = c.key WHERE c.reviewed IS NOT NULL ORDER BY c.reviewed").fetchall()
+        med = lambda v: round(sorted(v)[len(v) // 2], 1) if v else None
+        timed = [r["review_s"] for r in rows if r["review_s"] is not None]
+        reasons, per = {}, {}
+        for r in rows:
+            if r["reason"]:
+                reasons[r["reason"]] = reasons.get(r["reason"], 0) + 1
+            p = per.setdefault(f"{r['class']} / {r['method']}", {"reviews": 0, "approved": 0, "rejected": 0, "s": []})
+            p["reviews"] += 1; p[r["state"]] = p.get(r["state"], 0) + 1
+            if r["review_s"] is not None:
+                p["s"].append(r["review_s"])
+        times = [r["reviewed"] for r in rows]
+        gaps = [b - a for a, b in zip(times, times[1:]) if b - a < 600]
+        in_review = self.db.execute("SELECT count(*) FROM candidates WHERE state = 'in_review'").fetchone()[0]
+        mean = round(sum(timed) / len(timed), 1) if timed else None
+        return {"reviews": len(rows), "in_review": in_review,
+                "decisions": {s: sum(r["state"] == s for r in rows) for s in ("approved", "rejected")},
+                "reasons": dict(sorted(reasons.items())), "timed_reviews": len(timed),
+                "median_review_s": med(timed), "mean_review_s": mean,
+                "total_review_s": round(sum(timed), 1), "median_review_gap_s": med(gaps),
+                "backlog_estimate_s": round(in_review * mean, 1) if mean is not None else None,
+                "reviews_by_class_method": {k: {"reviews": v["reviews"], "approved": v["approved"], "rejected": v["rejected"],
+                                                "median_review_s": med(v["s"])} for k, v in sorted(per.items())}}
 
 
 def read_bytes(path):
@@ -458,10 +520,19 @@ def make_handler(co):
             if not self.client_ok():
                 return self.reply(403)
             local = ipaddress.ip_address(self.client_address[0]).is_loopback
-            if self.path == "/api/status" and (local or self.worker()):
+            path, _, query = self.path.partition("?")
+            if path == "/api/status" and (local or self.worker()):
                 return self.reply(200, co.status())
-            if self.path == "/api/report" and local:
+            if path == "/api/report" and local:
                 return self.reply(200, co.report())
+            if path == "/api/candidates" and local:
+                q = {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
+                try:
+                    lim = int(q["limit"]) if q.get("limit") else None
+                except ValueError:
+                    return self.reply(400, {"error": "limit must be an integer"})
+                return self.reply(200, {"reasons": list(hd_recipes.REASONS),
+                                        "candidates": co.candidates(q.get("key"), q.get("prefix"), q.get("state"), lim)})
             return self.reply(404 if local else 403)
 
         def do_POST(self):
@@ -479,8 +550,8 @@ def make_handler(co):
                 if self.path == "/api/review":
                     if not local:
                         return self.reply(403)
-                    co.review(int(body["candidate"]), body["decision"], body.get("reason"), body.get("note"))
-                    return self.reply(200, {"ok": True})
+                    r = co.review(int(body["candidate"]), body["decision"], body.get("reason"), body.get("note"), body.get("seconds"))
+                    return self.reply(200, {"ok": True, **r})
                 w = self.worker()
                 if w is None:
                     return self.reply(401)
@@ -513,6 +584,15 @@ def make_handler(co):
 
 def serve(co, host, port):
     srv = http.server.ThreadingHTTPServer((host, port), make_handler(co))
+    extra = None
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:      # a host name: bound as given
+        ip = None
+    if ip is not None and not ip.is_loopback and not ip.is_unspecified:
+        # A LAN bind also answers on 127.0.0.1, so the dashboard gallery (loopback-only review) reaches it (P134).
+        extra = http.server.ThreadingHTTPServer(("127.0.0.1", port), make_handler(co))
+        threading.Thread(target=extra.serve_forever, daemon=True).start()
     stop = threading.Event()
     def sweeper():
         while not stop.wait(15):
@@ -520,11 +600,13 @@ def serve(co, host, port):
             if n:
                 print(f"reclaimed {n} expired lease(s)", flush=True)
     threading.Thread(target=sweeper, daemon=True).start()
-    print(f"hd_coord serving on http://{host}:{port} ({co.db_path})", flush=True)
+    print(f"hd_coord serving on http://{host}:{port}" + (f" and http://127.0.0.1:{port}" if extra else "") + f" ({co.db_path})", flush=True)
     try:
         srv.serve_forever()
     finally:
         stop.set()
+        if extra:
+            extra.shutdown()
 
 
 def main(argv=None):
@@ -538,9 +620,9 @@ def main(argv=None):
     p.add_argument("--limit", type=int); p.add_argument("--dedup", action="store_true")
     p = sub.add_parser("serve"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8765)
     sub.add_parser("status"); p = sub.add_parser("report"); p.add_argument("--json", action="store_true")
-    p = sub.add_parser("candidates"); p.add_argument("--state", default="in_review")
+    p = sub.add_parser("candidates"); p.add_argument("--state", default="in_review"); p.add_argument("--key"); p.add_argument("--prefix")
     p = sub.add_parser("review"); p.add_argument("candidate", type=int); p.add_argument("decision", choices=("approve", "reject"))
-    p.add_argument("reason", nargs="?"); p.add_argument("--note")
+    p.add_argument("reason", nargs="?"); p.add_argument("--note"); p.add_argument("--seconds", type=float)
     p = sub.add_parser("requeue"); p.add_argument("key")
     sub.add_parser("reclaim")
     a = ap.parse_args(argv)
@@ -572,14 +654,21 @@ def main(argv=None):
             print("|---|---:|---|---:|---:|---:|---:|")
             for k, v in r["by_class_method"].items():
                 print(f"| {k} | {v['candidates']} | {v['states']} | {v['failures']} | {v['median_s']} | {v['per_hour']} | {v['flagged']} |")
-            print("workers:", r["workers"], "reviews:", r["reviews"], "median gap s:", r["median_review_gap_s"])
+            print("workers:", r["workers"])
+            print(f"reviews: {r['reviews']} ({r['decisions']['approved']} approved, {r['decisions']['rejected']} rejected), "
+                  f"{r['in_review']} waiting; time per review: median {r['median_review_s']} s, mean {r['mean_review_s']} s "
+                  f"over {r['timed_reviews']} timed, {r['total_review_s']} s in all; median gap {r['median_review_gap_s']} s; "
+                  f"waiting work at the mean: {r['backlog_estimate_s']} s")
+            if r["reasons"]:
+                print("rejection reasons:", r["reasons"])
+            for k, v in r["reviews_by_class_method"].items():
+                print(f"  {k}: {v['reviews']} reviews ({v['approved']} approved, {v['rejected']} rejected), median {v['median_review_s']} s")
     elif a.cmd == "candidates":
-        for c in co.db.execute("SELECT id, key, recipe, worker, state, reason, meta FROM candidates WHERE state = ? ORDER BY id", (a.state,)):
-            m = json.loads(c["meta"]); ck = m.get("checks", {})
+        for c in co.candidates(a.key, a.prefix, a.state):
             print(f"{c['id']}  {c['key']}  {c['recipe']}  {c['worker']}  {c['state']}  "
-                  f"hard={ck.get('hard', [])} flags={ck.get('flags', [])}  -> {os.path.relpath(co.candidate_dir(c['key'], c['id']), ROOT)}")
+                  f"hard={c['hard']} flags={c['flags']}  -> {os.path.relpath(co.candidate_dir(c['key'], c['id']), ROOT)}")
     elif a.cmd == "review":
-        co.review(a.candidate, a.decision, a.reason, a.note); print("ok")
+        print(json.dumps(co.review(a.candidate, a.decision, a.reason, a.note, a.seconds)))
     elif a.cmd == "requeue":
         co.requeue(a.key); print("ok")
     elif a.cmd == "reclaim":

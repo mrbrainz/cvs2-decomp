@@ -199,6 +199,47 @@ class Review(CoordinatorCase):
         self.assertEqual((row["candidates"], row["median_s"], row["per_hour"], row["failures"]), (2, 1.5, 2400.0, 0))
 
 
+    def test_review_timing_report_and_candidate_list(self):
+        self.co.enqueue(["tex/afs02_017_0_0", "tex/afs02_017_0_1", "ss/433/chars/0002_8x8"])
+        cids = [self.submit("main", self.co.claim("main", ["seedvr2", "nearest-index"]))[0] for _ in range(3)]
+        ls = self.co.candidates(prefix="tex/afs02_017_")
+        self.assertEqual([(c["key"], c["state"], c["class"], c["dir"]) for c in ls],
+                         [("tex/afs02_017_0_0", "in_review", "portrait", f"tex/afs02_017_0_0/{cids[0]}"),
+                          ("tex/afs02_017_0_1", "in_review", "portrait", f"tex/afs02_017_0_1/{cids[1]}")])
+        self.assertEqual((ls[0]["seconds"], ls[0]["hard"], ls[0]["recipe"]), (1.5, [], "seedvr2-lab-bleed"))
+        self.assertEqual([c["key"] for c in self.co.candidates(key="ss/433/chars/0002_8x8")], ["ss/433/chars/0002_8x8"])
+        with self.assertRaises(ValueError):
+            self.co.review(cids[0], "approve", seconds=-1)
+        r = self.co.review(cids[0], "approve", seconds=20)
+        self.assertEqual((r["state"], r["pack"]), ("approved", ["tex/afs02_017_0_0"]))
+        self.clock.t += 30
+        r = self.co.review(cids[1], "reject", "halo", "bright rim", seconds=40)
+        self.assertEqual((r["state"], r["next"], r["pack"]), ("rejected", "lanczos-alpha", []))
+        self.clock.t += 5
+        self.co.review(cids[2], "approve")                                  # CLI: no timing, still counted
+        self.assertEqual([c["state"] for c in self.co.candidates(state="in_review")], [])
+        rep = self.co.report()
+        self.assertEqual((rep["reviews"], rep["decisions"], rep["reasons"], rep["timed_reviews"]),
+                         (3, {"approved": 2, "rejected": 1}, {"halo": 1}, 2))
+        self.assertEqual((rep["median_review_s"], rep["mean_review_s"], rep["total_review_s"], rep["median_review_gap_s"]),
+                         (40, 30.0, 60.0, 30.0))
+        self.assertEqual(rep["reviews_by_class_method"]["portrait / seedvr2"],
+                         {"reviews": 2, "approved": 1, "rejected": 1, "median_review_s": 40})
+        self.assertEqual(rep["backlog_estimate_s"], 0.0)                    # nothing waiting
+        rows = [(r["review_s"], r["note"]) for r in self.co.db.execute("SELECT * FROM candidates ORDER BY id")]
+        self.assertEqual(rows, [(20, None), (40, "bright rim"), (None, None)])
+
+    def test_old_database_gains_review_seconds(self):
+        self.co.db.close()
+        db = __import__("sqlite3").connect(os.path.join(self.hd, "pipeline", "coord.db"))
+        db.execute("DROP TABLE candidates")
+        db.execute("CREATE TABLE candidates(id INTEGER PRIMARY KEY, job_id INT, key TEXT, recipe TEXT, method TEXT, worker TEXT, "
+                   "lease_gen INT, state TEXT, reason TEXT, note TEXT, raw_sha TEXT, post_sha TEXT, meta TEXT, created REAL, reviewed REAL)")
+        db.commit(); db.close()
+        self.co = hd_coord.Coordinator(hd=self.hd, assets=self.tmp.name, now=self.clock, source=fake_source)
+        self.assertIn("review_s", [r[1] for r in self.co.db.execute("PRAGMA table_info(candidates)")])
+
+
 class Http(CoordinatorCase):
     def test_auth_claim_heartbeat_result_and_loopback_review(self):
         tok = self.co.add_worker("mini")
@@ -226,7 +267,20 @@ class Http(CoordinatorCase):
                                            "post": base64.b64encode(p).decode(), "meta": meta_for(p, p)})
             self.assertEqual((code, r["state"]), (200, "in_review"))
             self.assertEqual(post("/api/claim", {"methods": ["seedvr2"]})[0], 204)
-            self.assertEqual(post("/api/review", {"candidate": r["candidate"], "decision": "approve"}, None)[0], 200)
+            def get(path):
+                try:
+                    with urllib.request.urlopen(url + path) as g:
+                        return g.status, json.loads(g.read())
+                except urllib.error.HTTPError as e:
+                    return e.code, None
+            code, ls = get("/api/candidates?prefix=tex%2Fafs02_017_&state=in_review")
+            self.assertEqual((code, [c["id"] for c in ls["candidates"]], ls["reasons"]), (200, [r["candidate"]], list(hd_recipes.REASONS)))
+            self.assertEqual(get("/api/candidates?limit=x")[0], 400)
+            self.assertEqual(post("/api/review", {"candidate": r["candidate"], "decision": "reject", "reason": "nope"}, None)[0], 400)
+            code, rv = post("/api/review", {"candidate": r["candidate"], "decision": "approve", "seconds": 12.5}, None)
+            self.assertEqual((code, rv["state"], rv["pack"]), (200, "approved", ["tex/afs02_017_0_0"]))
+            self.assertEqual(post("/api/review", {"candidate": r["candidate"], "decision": "approve"}, None)[0], 409)
+            self.assertEqual(self.co.report()["median_review_s"], 12.5)
         finally:
             srv.shutdown(); srv.server_close()
 
