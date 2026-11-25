@@ -1077,9 +1077,79 @@ void esel_work_mov04(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov05);
-
 static void esel_work_mov05_sub0(PLW *arg0);
+typedef struct { f32 x, y, z; } EselScl;
+extern EselScl esel_scl_tbl[4];
+void esel_work_mov05(PLW *arg0);
+void esel_work_mov05(PLW *arg0) {
+    s8 st;
+    s32 h;
+    s16 t;
+
+    if (player_work[0].vel_y != 3 && player_work[1].vel_y != 3) {
+        arg0->disp_flags &= ~0x4000;
+        arg0->unk_002 = 0;
+        return;
+    }
+    arg0->unk_002 = 1;
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x4010;
+        *(EselScl *)&arg0->unk_048 = esel_scl_tbl[2];
+        arg0->timer2 = 0x10;
+        arg0->unk_080 = 0.0625f;
+        if (arg0->unk_023 == 1) {
+            esel_work_mov05_sub0(arg0);
+            break;
+        }
+        arg0->disp_flags |= 0x400;
+        esel_com_blink00_ini(arg0, 0, 3, 0x20);
+        break;
+    case 1:
+        t = arg0->timer2 - 1;
+        arg0->timer2 = t;
+        if (t <= 0) {
+            arg0->unk_004 += 1;
+            arg0->disp_flags &= ~0x10;
+            break;
+        }
+        if (arg0->unk_023 == 0) {
+            esel_com_blink00_mov(arg0);
+        }
+        arg0->unk_04C += arg0->unk_080;
+        break;
+    case 2:
+        if (arg0->unk_023 == 1) {
+            esel_work_mov05_sub0(arg0);
+        } else {
+            esel_com_blink00_mov(arg0);
+        }
+        if (SelectWork.unk_14[0] | SelectWork.unk_14[1]) {
+            arg0->unk_004 += 1;
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[0];
+            arg0->timer2 = 0x20;
+        }
+        break;
+    case 3:
+        t = arg0->timer2 - 1;
+        arg0->timer2 = t;
+        if (t <= 0) {
+            arg0->unk_004 += 1;
+            break;
+        }
+        if (arg0->unk_023 == 0) {
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[0];
+            h = arg0->timer2 / 2;
+            if (h % 2 != 0) {
+                *(EselFad *)&arg0->alpha = esel_fad_tbl[3];
+            }
+        }
+        break;
+    }
+}
+
 static void esel_work_mov05_sub0(PLW *arg0) {
     s8 y;
     s8 x;
