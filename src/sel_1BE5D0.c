@@ -68,12 +68,104 @@ static void sel_item10(void *arg0) {
     sel_item10_jmp__51[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_00);
+void Push_work(PLW *wk);
+void sel_item10_00(PLW *wk) {
+    s16 t;
+    s32 f;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32) SelectWork.unk_0A >= 0x46) {
+            if (wk->acc_x != 0 && Sys->unk_126[5] == 0) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+                break;
+            }
+            wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+            wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+            wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+            wk->unk_07C = sel_item10_rot0[wk->unk_023][0];
+            wk->unk_080 = sel_item10_rot0[wk->unk_023][1];
+            wk->unk_084 = sel_item10_rot0[wk->unk_023][2];
+            wk->unk_048 = 0.0f;
+            wk->unk_04C = 0.0f;
+            wk->unk_050 = 0.0f;
+            wk->unk_054 = (sel_item10_pos1[wk->unk_023][0] - wk->unk_030) / 30.0f;
+            wk->unk_058 = (sel_item10_pos1[wk->unk_023][1] - wk->unk_034) / 30.0f;
+            wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 30.0f;
+            wk->unk_070 = (sel_item10_rot1[wk->unk_023][0] - wk->unk_07C) / 30.0f;
+            wk->unk_074 = (sel_item10_rot1[wk->unk_023][1] - wk->unk_080) / 30.0f;
+            wk->unk_078 = (sel_item10_rot1[wk->unk_023][2] - wk->unk_084) / 30.0f;
+            wk->disp_flags |= 0xF;
+            wk->timer = 0x1E;
+            switch ((u8) wk->unk_021) {
+            case 1:
+                if ((*(s32 *)((u8 *)Sys + 0x164) & 0x8000) && wk->acc_x == 0) {
+                    wk->unk_088 = 0x2A;
+                    wk->unk_02C = model_work + 0x40;
+                }
+                break;
+            case 2:
+                f = *(s32 *)((u8 *)Sys + 0x168);
+                if ((f & 0x2000) && (f & 0x4000)) {
+                    wk->unk_088 = 0x2E;
+                    wk->unk_02C = model_work + 0x40;
+                } else if (f & 0x2000) {
+                    wk->unk_088 = 0x2C;
+                    wk->unk_02C = model_work + 0x40;
+                } else if (f & 0x4000) {
+                    wk->unk_088 = 0x2D;
+                    wk->unk_02C = model_work + 0x40;
+                }
+                break;
+            case 3:
+                if ((*(s32 *)((u8 *)Sys + 0x164) & 0x80000000) && wk->acc_x == 0) {
+                    wk->unk_088 = 0x2B;
+                    wk->unk_02C = model_work + 0x40;
+                }
+                break;
+            }
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
+                wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
+                wk->unk_038 = sel_item10_pos1[wk->unk_023][2];
+                wk->unk_07C = sel_item10_rot1[wk->unk_023][0];
+                wk->unk_080 = sel_item10_rot1[wk->unk_023][1];
+                wk->unk_084 = sel_item10_rot1[wk->unk_023][2];
+                wk->unk_048 = 1.0f;
+                wk->unk_04C = 1.0f;
+                wk->unk_050 = 1.0f;
+                wk->disp_flags &= ~0x10;
+                wk->unk_005 += 1;
+            } else {
+                wk->unk_030 += wk->unk_054;
+                wk->unk_034 += wk->unk_058;
+                wk->unk_038 += wk->unk_05C;
+                wk->unk_07C += wk->unk_070;
+                wk->unk_080 += wk->unk_074;
+                wk->unk_084 += wk->unk_078;
+                wk->unk_048 += 0.033333335f;
+                wk->unk_04C += 0.033333335f;
+                wk->unk_050 += 0.033333335f;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_01);
 
 extern SYS SystemWork;
-void Push_work(PLW *wk);
 void sel_item10_02(PLW *wk) {
     s16 t;
 
