@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "port_iso.h"
+#include "port_os.h"
 #include "port_snd.h"
 #include "port_log.h"
 #ifdef PORT_HAVE_SDL
@@ -303,15 +305,16 @@ int ADXT_GetStat(HostAdxt *h) {
 const char *port_disc_dir(void);
 int port_elf_read(uint32_t va, void *out, long n) {
     char path[1024]; const char *e = getenv("PORT_ELF"); FILE *f; uint8_t eh[0x34], ph[0x20]; int i, ok = -1;
+    int64_t base = 0;  /* P97: the ELF's offset when it is read from a disc image ("iso:/SLUS_202.46") */
     if (e && *e) snprintf(path, sizeof path, "%s", e); else snprintf(path, sizeof path, "%s/../SLUS_202.46", port_disc_dir());
-    if (!(f = fopen(path, "rb"))) return -1;
-    if (fread(eh, 1, sizeof eh, f) == sizeof eh && !memcmp(eh, "\177ELF", 4))
+    if (!(f = port_disc_fopen(path, &base, 0))) return -1;
+    if (!port_fseek64(f, base, SEEK_SET) && fread(eh, 1, sizeof eh, f) == sizeof eh && !memcmp(eh, "\177ELF", 4))
         for (i = 0; i < (eh[0x2C] | eh[0x2D] << 8) && ok; i++) {
             uint32_t off, vaddr, fsz;
-            if (fseek(f, (long)le32(eh + 0x1C) + i * (eh[0x2A] | eh[0x2B] << 8), SEEK_SET) || fread(ph, 1, 0x20, f) != 0x20) break;
+            if (port_fseek64(f, base + le32(eh + 0x1C) + i * (eh[0x2A] | eh[0x2B] << 8), SEEK_SET) || fread(ph, 1, 0x20, f) != 0x20) break;
             off = le32(ph + 4); vaddr = le32(ph + 8); fsz = le32(ph + 16);
             if (le32(ph) == 1 && va >= vaddr && va + n <= vaddr + fsz)
-                ok = fseek(f, (long)(off + va - vaddr), SEEK_SET) || fread(out, 1, (size_t)n, f) != (size_t)n ? -1 : 0;
+                ok = port_fseek64(f, base + off + (va - vaddr), SEEK_SET) || fread(out, 1, (size_t)n, f) != (size_t)n ? -1 : 0;
         }
     fclose(f);
     return ok;

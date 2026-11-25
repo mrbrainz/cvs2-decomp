@@ -9,7 +9,7 @@ Steps (each is skipped when it is already up to date):
      (and bsdtar with --iso). Anything missing is reported with what to install.
   2. extract the ISO into disc/ with bsdtar (libarchive reads ISO9660; no mount). Files whose size already
      matches are kept. The ELF hash is checked before the 200 MB of data is extracted.
-  3. check disc/SLUS_202.46: SHA-256 as the player checks it (port/recomp/game_config.cpp) and SHA-1 from
+  3. check disc/SLUS_202.46: SHA-256 as the player checks it (port/recomp/disc_image.cpp) and SHA-1 from
      config/cvs2.yaml. Another disc or region fails here.
   4. tools/recomp_regen.py --elf disc/SLUS_202.46 -> port/build/game/gen/out2 (about 11 s).
   5. make -C port build/libport_shims.a (host shims).
@@ -46,12 +46,12 @@ def log(msg):
 
 def expected_hashes(root=ROOT):
     """(sha256, sha1) of the SLUS-20246 ELF: the player's own check and the splat config, so neither is copied."""
-    cfg = (root / 'port/recomp/game_config.cpp').read_text()
+    cfg = (root / 'port/recomp/disc_image.cpp').read_text()
     yaml = (root / 'config/cvs2.yaml').read_text()
-    m256 = re.search(r'expected_elf\[\]\s*=\s*"([0-9a-f]{64})"', cfg)
+    m256 = re.search(r'expected_elf_sha256\[\]\s*=\s*"([0-9a-f]{64})"', cfg)
     m1 = re.search(r'^\s*sha1:\s*([0-9a-f]{40})', yaml, re.M)
     if not (m256 and m1):
-        raise BuildError('cannot read the expected ELF hashes from port/recomp/game_config.cpp / config/cvs2.yaml')
+        raise BuildError('cannot read the expected ELF hashes from port/recomp/disc_image.cpp / config/cvs2.yaml')
     return m256[1], m1[1]
 
 

@@ -20,8 +20,13 @@
 #define fsync _commit
 #endif
 #include "port_plugin.h"
+#include "port_iso.h"
 
-const char *port_disc_dir(void) { const char *e = getenv("PORT_DISC_DIR"); return e && *e ? e : "disc/PS2"; }
+/* P97: with PORT_DISC_IMAGE set the default disc dir is the image's PS2 folder (port_iso.h). */
+const char *port_disc_dir(void) {
+    const char *e = getenv("PORT_DISC_DIR");
+    return e && *e ? e : port_disc_image() ? PORT_ISO_PREFIX "PS2" : "disc/PS2";
+}
 /* Save dir: PORT_SAVE_DIR wins; an existing ./save (legacy) or ./portable.txt keeps saves local; otherwise the
  * per-user dir from SDL_GetPrefPath when built with SDL (sm64ex / Zelda64Recomp pattern, P29); else ./save. */
 const char *port_save_dir(void) {
@@ -79,14 +84,13 @@ static HostAdxf *adxf_new(FILE *fp, int64_t base, int64_t size) {
 }
 
 void *ADXF_Open(const char *fname, void *atr) {
-    char path[512]; FILE *fp; int64_t size;
+    char path[512]; FILE *fp; int64_t base, size;
     const char *resolved;
     (void)atr;
     map_path(fname, path, sizeof path);
     resolved = port_plugin_dispatch_file_open(path);
-    if (!(fp = fopen(resolved, "rb"))) return 0;
-    port_fseek64(fp, 0, SEEK_END); size = port_ftell64(fp);
-    return adxf_new(fp, 0, size);
+    if (!(fp = port_disc_fopen(resolved, &base, &size))) return 0;
+    return adxf_new(fp, base, size);
 }
 
 /* Partition ptid -> AFS file. Default AFS<ptid>.AFS; ADXF_LoadPartitionNw rebinds it. */
@@ -107,14 +111,16 @@ int ADXF_GetPtStat(int ptid) { (void)ptid; return ADXF_STAT_READEND; }
 static uint32_t le32(const unsigned char *b) { return (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24; }
 
 void *ADXF_OpenAfs(int ptid, int fid) {
-    char path[512]; unsigned char h[8]; FILE *fp;
+    char path[512]; unsigned char h[8]; FILE *fp; int64_t base, size;
     const char *resolved;
     pt_path(ptid, path, sizeof path);
     resolved = port_plugin_dispatch_file_open(path);
-    if (!(fp = fopen(resolved, "rb"))) return 0;
-    if (fread(h, 1, 8, fp) != 8 || memcmp(h, "AFS", 4) || fid < 0 || (uint32_t)fid >= le32(h + 4)) goto bad;
-    if (port_fseek64(fp, 8 + 8LL * fid, SEEK_SET) || fread(h, 1, 8, fp) != 8) goto bad;
-    return adxf_new(fp, (int64_t)le32(h), (int64_t)le32(h + 4));
+    if (!(fp = port_disc_fopen(resolved, &base, &size))) return 0;  /* base: the AFS file's offset in an image */
+    (void)size;
+    if (port_fseek64(fp, base, SEEK_SET) || fread(h, 1, 8, fp) != 8 || memcmp(h, "AFS", 4) || fid < 0 ||
+        (uint32_t)fid >= le32(h + 4)) goto bad;
+    if (port_fseek64(fp, base + 8 + 8LL * fid, SEEK_SET) || fread(h, 1, 8, fp) != 8) goto bad;
+    return adxf_new(fp, base + (int64_t)le32(h), (int64_t)le32(h + 4));
 bad:
     fclose(fp);
     return 0;

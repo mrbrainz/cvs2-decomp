@@ -3,6 +3,7 @@
 // The guest still runs its own ps2Tamsnd*/ps2Criadx*/Adx_init init (harmless, no RPC server).
 // CVS2_SOUND=0 leaves every guest body in place. PORT_HEADLESS=1 mixes without opening a device.
 #include "override_abi.h"
+#include "disc_image.h"
 #include "../tools/override_log.h"
 #include <cstdlib>
 #include <cstring>
@@ -107,8 +108,10 @@ const Binding bindings[] = {   // addresses: config/symbol_addrs.txt
 int install_sound(PS2Runtime &runtime, const char *disc_root) {
     const char *e = std::getenv("CVS2_SOUND");
     if (e && *e == '0') return 0;
-    if (disc_root && !std::getenv("PORT_DISC_DIR")) setenv("PORT_DISC_DIR", (std::string(disc_root) + "/PS2").c_str(), 1);
-    if (disc_root && !std::getenv("PORT_ELF")) setenv("PORT_ELF", (std::string(disc_root) + "/SLUS_202.46").c_str(), 1);
+    // P97: from a disc image the shims default to iso:/PS2 and iso:/SLUS_202.46 (PORT_DISC_IMAGE, port_iso.h).
+    const bool image = disc_root && is_disc_image(disc_root);
+    if (disc_root && !image && !std::getenv("PORT_DISC_DIR")) setenv("PORT_DISC_DIR", (std::string(disc_root) + "/PS2").c_str(), 1);
+    if (disc_root && !image && !std::getenv("PORT_ELF")) setenv("PORT_ELF", (std::string(disc_root) + "/SLUS_202.46").c_str(), 1);
     int n = 0;
     for (auto &b : bindings) n += runtime.replaceFunction(b.address, b.fn) ? 1 : 0;
     set_sound_hle(n > 0);

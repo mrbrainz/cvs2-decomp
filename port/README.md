@@ -34,6 +34,9 @@ Needs clang (Apple clang works) and python3.
   `AFS0n.AFS` unless rebound by `ADXF_LoadPartitionNw`; synchronous reads, 2048-byte sectors);
   `sceOpen/Lseek/Write/Close` to host paths (`host0:` as-is, `cdrom0:\X;1` under the disc dir);
   `sceMc*` to `$PORT_SAVE_DIR/mc<port>/` (default `save`), async calls complete at once and report via `sceMcSync`.
+- `shims/host_iso.c` (P97): ISO 9660 lookups in the user's disc image (`port_iso_find`); with `PORT_DISC_IMAGE`
+  set the disc dir defaults to `iso:/PS2` and `port_disc_fopen` opens `iso:/` paths at the file's offset in the image.
+  Test: `tests/test_host_iso.c` (synthetic image; `PORT_REAL_ISO=IMAGE` checks the real one).
 - `shims/host_mcglue.c`: flib memcard glue (ps2McModuleInit no-op, ps2McInit, ps2McSync retry/poll over `Ps2_card_work`,
   layout in `include/port_mc.h`); the ps2Mc* per-call wrappers are game code (pshl15).
 - `shims/host_render.c`: flib render state/frame (flSet/GetRenderState globals, flClear/flFlip on a host RGBA frame
@@ -96,7 +99,7 @@ python3 tools/build_game.py --iso "PATH/TO/your disc.iso"
    **The first build takes about 25-30 minutes** at -j8 on an M-series Mac (13,898 generated bodies; 29.6 min
    measured 2026-11-24 with other work running).
 4. Prints the binary: run `port/build/game/O1/cvs2` from the repository root (it reads `disc/`; `--disc DIR` for
-   another folder). Settings and saves: port/recomp/README.md "Player executable (P96)".
+   another folder, or `--disc IMAGE.iso` to play straight from the image, P97: port/recomp/README.md "Disc image"). Settings and saves: port/recomp/README.md "Player executable (P96)".
 
 Re-running the command (with or without `--iso`) keeps extracted files whose size matches, keeps the generated
 C++ (`--regen` redoes it) and recompiles only changed sources. `--jobs N` sets the compile jobs (default all cores),
@@ -117,8 +120,8 @@ replay with that probe (`port/tools/determinism.py record --probe port/build/gam
   cmake --build port/build
   ctest --test-dir port/build --output-on-failure
   ```
-- **CI & Disc Data Scope**: GitHub Actions workflow `.github/workflows/port-ci.yml` runs test builds and executes the 11 unit tests across `macos-latest`, `ubuntu-22.04`, and `windows-latest`.
-  - **No Disc Data Required**: All 11 unit tests in `ctest` (`test_host_io`, `test_host_math`, `test_host_pad`, `test_host_gfx`, `test_host_hal`, `test_host_ss`, `test_host_motion`, `test_host_clay`, `test_host_snd`, `test_host_parse`, `test_host_asset` with generated fixtures) execute in headless mode without disc files.
+- **CI & Disc Data Scope**: GitHub Actions workflow `.github/workflows/port-ci.yml` runs test builds and executes the 12 unit tests across `macos-latest`, `ubuntu-22.04`, and `windows-latest`.
+  - **No Disc Data Required**: All 12 unit tests in `ctest` (`test_host_iso`, `test_host_io`, `test_host_math`, `test_host_pad`, `test_host_gfx`, `test_host_hal`, `test_host_ss`, `test_host_motion`, `test_host_clay`, `test_host_snd`, `test_host_parse`, `test_host_asset` with generated fixtures) execute in headless mode without disc files.
   - **Local-Only Disc Tests**: `motiontest` (AHI posing across AFS02), `PORT_REAL_DISC=../disc/PS2` in `test_host_io`, and `slicetest` (relying on local disc ELF) require a local disc rip and are documented as local-only developer tests.
 
 ## Limits
