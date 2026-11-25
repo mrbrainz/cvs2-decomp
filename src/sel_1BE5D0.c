@@ -124,7 +124,77 @@ INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_04);
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_05);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_06);
+void sel_item10_06(PLW *wk) {
+    s16 temp_v1;
+    s32 temp_a2;
+    s8 temp_a1;
+    s8 temp_a3;
+    s8 temp_a3_2;
+
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        if ((s32) SelectWork.unk_0A >= 0x6E) {
+            wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+            wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+            wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+            wk->unk_054 = (sel_item10_pos1[wk->unk_023][0] - wk->unk_030) / 15.0f;
+            wk->unk_058 = (sel_item10_pos1[wk->unk_023][1] - wk->unk_034) / 15.0f;
+            wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 15.0f;
+            wk->disp_flags |= 1;
+            wk->timer = 0xF;
+            temp_a3 = wk->unk_001;
+            temp_a2 = 1 << temp_a3;
+            if (!(SystemWork.unk_03B[0xC9] & temp_a2)) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+                break;
+            }
+            wk->pos_fx_x = (s32) player_work[temp_a3].unk_001;
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+            break;
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            temp_v1 = wk->timer - 1;
+            wk->timer = temp_v1;
+            if ((s16) temp_v1 <= 0) {
+                wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
+                wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
+                wk->unk_038 = sel_item10_pos1[wk->unk_023][2];
+                wk->unk_005 += 1;
+            } else {
+                wk->unk_030 += wk->unk_054;
+                wk->unk_034 += wk->unk_058;
+                wk->unk_038 += wk->unk_05C;
+            }
+            break;
+        }
+        temp_a3_2 = wk->unk_001;
+        if ((SelectWork.unk_14[temp_a3_2] == 0) && !(SelectWork.unk_08 & (1 << temp_a3_2))) {
+            if (wk->pos_fx_x != player_work[temp_a3_2].unk_001) {
+                wk->pos_fx_x = player_work[temp_a3_2].unk_001;
+                wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+                wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+                wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+                wk->unk_054 = (sel_item10_pos1[wk->unk_023][0] - wk->unk_030) / 8.0f;
+                wk->unk_058 = (sel_item10_pos1[wk->unk_023][1] - wk->unk_034) / 8.0f;
+                wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 8.0f;
+                wk->timer = 8;
+                wk->unk_005 = 0;
+            }
+        }
+        if (wk->pos_fx_x >= 0x30) {
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_002 = 1;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_07);
 
