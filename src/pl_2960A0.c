@@ -1036,7 +1036,61 @@ ret0:
     return pl_sp_ok_ck_1((void *) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_btn_ck2);
+s32 pl_btn_ck2(PLW *wk);
+s32 pl_btn_ck2(PLW *wk) {
+    s32 arg0 = (s32)wk;
+    s32 var_a1;
+    s8 temp_t0;
+    s8 temp_t1;
+    s8 temp_s2;
+    s8 temp_v1;
+    void *temp_a3;
+    void *temp_a2;
+    void *temp_v1x;
+
+    temp_v1x = M2C_FIELD(arg0, void **, 0xB8);
+    temp_a2 = (void *)(M2C_FIELD(arg0, s32 *, 0x170) + (M2C_FIELD(temp_v1x, u8 *, 9) << 5));
+    temp_a3 = M2C_FIELD(arg0, void **, 0x3B0);
+    var_a1 = 0;
+    if (M2C_FIELD(arg0, u8 *, 0x1A6) == 0) {
+        var_a1 = 1;
+        temp_t0 = M2C_FIELD(arg0, s8 *, 4);
+        if (temp_t0 == 1) {
+            temp_t1 = M2C_FIELD(arg0, s8 *, 5);
+            if (temp_t1 == 0) {
+                goto body;
+            }
+        }
+        return 0;
+body:
+        temp_s2 = M2C_FIELD(arg0, s8 *, 0x157);
+        if (temp_s2 == 0) {
+            return 0;
+        }
+        if (M2C_FIELD(arg0, s8 *, 0x159) == -1) {
+            return 0;
+        }
+        if ((M2C_FIELD(arg0, s8 *, 0x1F0) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) != 0) || (M2C_FIELD(arg0, s8 *, 0x194) != 0)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7)) {
+            return 1;
+        }
+        if ((M2C_FIELD(arg0, s8 *, 0x1E9) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 8) && (M2C_FIELD(arg0, u8 *, 0x142) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) == 1) || (M2C_FIELD(arg0, s8 *, 0x194) == 2)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0)) {
+            M2C_FIELD(arg0, s8 *, 0x1F4) = 1;
+            return 1;
+        }
+        if (M2C_FIELD(temp_a2, s8 *, 0x1E) == 1) {
+            return 1;
+        }
+        if (temp_s2 != 0) {
+            if ((temp_t0 != 1) || (temp_t1 != 0) || (temp_v1 = M2C_FIELD(arg0, s8 *, 6), (temp_v1 == 7)) || ((u32) (temp_v1 - 8) <= 2U) || ((u32) (temp_v1 - 0xC) <= 3U) || ((u32) (temp_v1 - 0x11) <= 2U) || (M2C_FIELD(arg0, u8 *, 0x19A) != 0)) {
+                goto ret0;
+            }
+        } else {
+ret0:
+            return 0;
+        }
+    }
+    return pl_sp_ok_ck_1((void *) arg0, var_a1);
+}
 
 void pl_sp_ok(void *arg0, s32 arg1) {
     if (arg1 == 0) {
