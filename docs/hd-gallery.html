@@ -31,6 +31,10 @@ body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--fg
 #score{font-size:13px;line-height:1.5}#score b.ok{color:var(--ok)}#score b.bad{color:var(--bad)}
 .badge{font-size:12px;margin-top:2px}.badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}
 button,select,input{font:inherit}
+/* No macOS Live Text / image lookup on the pictures (WKWebView analyses <img> under the pointer, as Preview does):
+   images never take the pointer, so clicks and drags land on their container, and nothing in the view selects. */
+img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+#view,#stage{-webkit-user-select:none;user-select:none}
 .strip{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;max-width:520px}
 .cand{border:2px solid var(--line);border-radius:4px;padding:2px;font-size:11px;line-height:1.25;width:118px;cursor:pointer;background:var(--bg)}
 .cand .box{width:112px;height:56px}.cand .hard{color:#f85149}.cand .flag{color:var(--bad)}
@@ -107,7 +111,8 @@ document.addEventListener("visibilitychange",()=>{if(!cand)return;if(document.hi
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
 $("#wipe").oninput=render;$("#zoom").onchange=render;$("#gridon").onchange=render;
 function stagePos(e){const r=$("#stage").getBoundingClientRect();$("#wipe").value=Math.max(0,Math.min(100,100*(e.clientX-r.left)/r.width));render()}
-$("#stage").onpointerdown=e=>{if(mode!=="wipe")return;$("#stage").setPointerCapture(e.pointerId);stagePos(e)};
+$("#stage").onpointerdown=e=>{e.preventDefault();if(mode!=="wipe")return;$("#stage").setPointerCapture(e.pointerId);stagePos(e)};
+$("#view").ondragstart=e=>e.preventDefault();$("#view").onselectstart=e=>e.preventDefault();
 $("#stage").onpointermove=e=>{if(e.buttons&&mode==="wipe")stagePos(e)};
 async function openModal(it,c){stopClock();cur=it;
  cand=c!==undefined?c:((it.candidates||[]).find(x=>x.state==="in_review")||(it.done?null:(it.candidates||[]).slice(-1)[0]||null));
