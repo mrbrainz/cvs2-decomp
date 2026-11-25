@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+s32 pl0f_auto_atck(PLW *wk); /* D16: a0 accesses fit PLW */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern s8 pl0f_reach_tbl__1419[40];
 #include "m2c.h"
@@ -923,7 +924,7 @@ block_6:
     return pl_sp_ok_ck_1(wk, var_s0);
 }
 
-s32 pl_sp_ok_ck_2(void *, M2C_UNK, M2C_UNK);
+s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK, M2C_UNK); /* D16: a0 accesses fit PLW */
 s32 super_ok_ck2();
 s32 super_ok_ck2(void *arg0) {
     if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 3) && (M2C_FIELD(arg0, s8 *, 7) == 2)) {
@@ -960,7 +961,7 @@ block_6:
     return pl_sp_ok_ck_1(arg0, var_s0);
 }
 
-s32 pl_sp_ok_ck_2(void *, M2C_UNK, M2C_UNK);
+s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK, M2C_UNK); /* D16: a0 accesses fit PLW */
 s32 pl_sp_ok_ck2();
 s32 pl_sp_ok_ck2(void *arg0) {
     if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 3) && (M2C_FIELD(arg0, s8 *, 7) == 2)) {
