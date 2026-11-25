@@ -1641,7 +1641,44 @@ void omake_set03(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set04);
+u16 omake_set04_sub(u16);
+void omake_set04(void);
+void omake_set04(void) {
+    u16 sw;
+    s32 i;
+    u16 *p;
+    u16 *q;
+    s32 m;
+
+    sw = (u16)((s16)op_swdata() & 0xC);
+    if (sw == 0) {
+        return;
+    }
+    {
+        if (((u16)sw & 4) && color_edit_work.bytes[0xF] > -31) {
+            color_edit_work.bytes[0xF] -= 1;
+            cs_snd_cur2(0);
+            color_edit_work.bytes[9] |= 1;
+        } else if (((u16)sw & 8) && color_edit_work.bytes[0xF] < 31) {
+            color_edit_work.bytes[0xF] += 1;
+            cs_snd_cur2(0);
+            color_edit_work.bytes[9] |= 1;
+        }
+        q = (u16 *)(ColorRam + 0x10) + 1;
+        i = 1;
+        ColorRam[8] = 1;
+        color_edit_work.bytes[0x19] = color_edit_work.bytes[0x1A] = color_edit_work.bytes[0x1B] = color_edit_work.bytes[0xF];
+        p = (u16 *)(ColorRam + 2);
+        do {
+            if (((m = color_edit_work.fields.unk1c) == 0) || (((s16)m) & (1 << i))) {
+                *q = omake_set04_sub(p[0x80]);
+            }
+            i += 1;
+            p += 1;
+            q += 1;
+        } while (i < 0x10);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set05);
 
