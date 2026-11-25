@@ -603,7 +603,45 @@ void mc_card_move_0002(PLW *arg0) {
 }
 
 void mc_card_move_0003(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0003);
+void mc_card_move_0003(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
+        if ((u8)arg0->unk_021 == M2C_FIELD(Sys, s16 *, 0xC)) {
+            *(MCColor *)&arg0->alpha = op_argb_tbl[7];
+        } else {
+            *(MCColor *)&arg0->alpha = op_argb_tbl[5];
+        }
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
+                arg0->unk_004 += 1;
+                arg0->timer = 6;
+                arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                if ((u8)arg0->unk_021 == M2C_FIELD(Sys, s16 *, 0xC)) {
+                    *(MCColor *)&arg0->alpha = op_argb_tbl[7];
+                } else {
+                    *(MCColor *)&arg0->alpha = op_argb_tbl[5];
+                }
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 extern s8 mc_as_f;
 void op_item_flash_sub();
