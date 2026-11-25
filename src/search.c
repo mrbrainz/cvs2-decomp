@@ -370,7 +370,106 @@ void search_move_30(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move_40);
+extern u8 kbd[8];
+void search_move_40(void);
+void search_move_40(void) {
+    s32 i;
+    s32 t;
+    u8 *p;
+
+    switch (routine_2) {
+    case 0:
+        if (Task_bar_ck() == 0) {
+            if (tk_sw_OK_ck() != 0) {
+                routine_2 += 1;
+                timer_0 = 0x10;
+                signal = 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                break;
+            }
+            if (tk_sw_CANCEL_ck() != 0) {
+                routine_1 = 3;
+                Sound_Heart_SYSTEM(0, 0x93);
+                break;
+            }
+            routine_1 = Check_InputLever_0032DF60(0);
+        }
+        break;
+    case 1:
+        timer_0 -= 1;
+        if (timer_0 < 0) {
+            routine_2 += 1;
+            signal = 0;
+            routine_3 = 0;
+            tk_eff_set(1, 0x3B, (void *)tk_eff_mv9);
+        }
+        break;
+    case 2:
+        if (tk_sw_OK_ck() != 0 && *((u8 *)tmp_friend_data_00555CC0 + ((routine_4 + routine_3) << 5)) != 0) {
+            routine_2 += 1;
+            signal2 = 1;
+            timer_0 = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+            break;
+        }
+        if (tk_sw_CANCEL_ck() != 0) {
+            routine_2 = 0;
+            Sound_Heart_SYSTEM(0, 0x93);
+            break;
+        }
+        if (tk_sw_on_ck(1) != 0 || kbd[2] == 0x52 || (kbd[2] == 0x2B && (kbd[3] & 0x22))) {
+            routine_3 -= 1;
+            Sound_Heart_SYSTEM(0, 0x90);
+            if (routine_3 < 0) {
+                if (routine_4 == 0) {
+                    p = (u8 *)tmp_friend_data_00555CC0;
+                    for (i = 0; i < 50; i++, p += 0x20) {
+                        if (*p == 0) break;
+                    }
+                    if (i < 3) {
+                        routine_3 = (i == 0) ? 0 : i - 1;
+                    } else {
+                        routine_4 = i - 3;
+                        routine_3 = 2;
+                    }
+                } else {
+                    routine_4 -= 1;
+                    routine_3 = 0;
+                }
+            }
+        }
+        if (tk_sw_on_ck(2) != 0 || kbd[2] == 0x51 || kbd[2] == 0x2B) {
+            routine_3 += 1;
+            Sound_Heart_SYSTEM(0, 0x90);
+            if (routine_3 > 2) {
+                t = routine_4 + routine_3;
+                if (t >= 50 || *(u8 *)&tmp_friend_data_00555CC0[t * 8] == 0) {
+                    routine_3 = 0;
+                    routine_4 = 0;
+                } else {
+                    routine_4 += 1;
+                    routine_3 = 2;
+                }
+            } else if (*((u8 *)tmp_friend_data_00555CC0 + ((routine_4 + routine_3) << 5)) == 0) {
+                routine_3 -= 1;
+            }
+        }
+        break;
+    case 3:
+        timer_0 -= 1;
+        if (timer_0 < 0) {
+            routine_2 = 0;
+            signal2 = 0;
+            strcpy(&SEARCH_ID, (u8 *)tmp_friend_data_00555CC0 + ((routine_4 + routine_3) << 5));
+            if (SEARCH_ID != 0 && strlen(&SEARCH_ID) == 6) {
+                id_ok = 1;
+            } else {
+                id_ok = 0;
+            }
+        }
+        break;
+    }
+}
 
 M2C_UNK Move_SaveDataEdit(M2C_UNK);
 void search_move_50();
