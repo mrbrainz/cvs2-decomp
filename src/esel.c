@@ -1587,7 +1587,33 @@ void esel_work_mov09_01(PLW *arg0) {
     arg0->unk_02C = model_work + 0x40;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov09_02);
+extern s8 ratio_npos_tbl[][3][3];
+extern EselV3f esel_rtnumpos_tbl[];
+void esel_work_mov09_02(PLW *arg0);
+void esel_work_mov09_02(PLW *arg0) {
+    s8 pl;
+    s8 q;
+    s8 n;
+    s8 s;
+    s8 r;
+
+    pl = arg0->unk_023 % 16;
+    n = pl % 3;
+    q = pl / 3;
+    s = SelectWork.unk_16[q];
+    r = player_work[q].unk_518[0x15] - 1;
+    n = ratio_npos_tbl[r][s][n];
+    if (n == -1) {
+        arg0->unk_002 = 0;
+    } else {
+        *(EselV3f *)&arg0->unk_030 = esel_rtnumpos_tbl[n];
+        arg0->unk_030 = arg0->unk_030 + 61.0f * (f32)q;
+        arg0->unk_002 = 1;
+    }
+    if (player_work[q].vel_y != 2) {
+        arg0->unk_002 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov0a);
 
