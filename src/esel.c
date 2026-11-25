@@ -300,7 +300,7 @@ void esel_main(void) {
     GameTransSet((s32 *) draw_dm00);
 }
 
-extern s8 CS_Train_Work[];
+extern CS_TRAIN_WORK CS_Train_Work;
 void esel_exit(void);
 void esel_exit(void) {
     s8 v;
@@ -308,7 +308,7 @@ void esel_exit(void) {
     s16 j;
     u8 *p;
 
-    CS_Train_Work[0x1B] = 0;
+    CS_Train_Work.unk_1B = 0;
     SelectWork.unk_00 += 1;
     p = (u8 *)player_work;
     for (i = 0; i < 2; i++, p += 0x5D0) {
@@ -405,7 +405,7 @@ void esel_cng(PLW *arg0)
   u8 *p;
   opp = arg0->opp;
   ((u8 *) (&SelectWork.unk_04))[arg0->unk_548] += 1;
-  CS_Train_Work[0x1B] ^= 1;
+  CS_Train_Work.unk_1B ^= 1;
   new_var = *((u8 *) (&opp->unk_4D2[6]));
   SelectWork.unk_1C |= new_var;
   p = &((u8 *) (&SelectWork.unk_04))[opp->unk_548];

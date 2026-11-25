@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-extern union { u8 v_u8[0x40 / 1]; s8 v_s8[0x40 / 1]; } CS_Train_Work;
+extern CS_TRAIN_WORK CS_Train_Work;
 static void CS_PauseMove010(void *arg0);
 typedef long long s64;
 typedef unsigned long long u64;
@@ -542,10 +542,10 @@ static void CS_PauseMove010(void *arg0) {
 
     temp_a2 = (M2C_FIELD(arg0, s8 *, 0) & 1) ? 0 : 1;
     temp_t0 = Sys->unk_03B[0xB];
-    if ((temp_t0 == 3) && (Sys->unk_03B[0xDC] != turbo_tbl[CS_Train_Work.v_s8[0x14]])) {
+    if ((temp_t0 == 3) && (Sys->unk_03B[0xDC] != turbo_tbl[CS_Train_Work.unk_10[4]])) {
         goto set6;
     }
-    if ((temp_t0 == 3) && (*(s8 *)((temp_a2 ^ 1) + (s32)Sys + 0x12C) != 3) && (CS_Train_Work.v_s8[0x2] == 3)) {
+    if ((temp_t0 == 3) && (*(s8 *)((temp_a2 ^ 1) + (s32)Sys + 0x12C) != 3) && (CS_Train_Work.unk_00[2] == 3)) {
 set6:
         M2C_FIELD(arg0, s8 *, 0xC) = 6;
         M2C_FIELD(arg0, s8 *, 0xD) = 0;
@@ -932,7 +932,7 @@ static void CS_PauseMove052(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
     sdAllSoundOffN();
     sdStreamStopN();
-    CS_Train_Work.v_u8[0x30] = 0;
+    CS_Train_Work.unk_30 = 0;
     ToSelect();
 }
 
@@ -1215,7 +1215,7 @@ static void CS_PauseDraw09(void) {
     s32 len;
     s32 s;
     s32 t;
-    s8 *w = (s8 *)CS_Train_Work.v_u8;
+    s8 *w = (s8 *)&CS_Train_Work;
 
     draw_mado(0x60, 0x82, 0x1C0, 0x20);
     t = pause_str[8];
@@ -1347,7 +1347,7 @@ static void player_set_def();
 static void train_opt_def();
 void CS_TrainInit();
 void CS_TrainInit(void) {
-    memset((s32) CS_Train_Work.v_u8, 0, 0x40);
+    memset((s32) &CS_Train_Work, 0, 0x40);
     train_def_tbl[0x14] = (s8) CS_Option_Work[0x3];
     dummy_set_def();
     player_set_def();
@@ -1355,17 +1355,17 @@ void CS_TrainInit(void) {
 }
 
 static void dummy_set_def(void) {
-    memcpy((void *)CS_Train_Work.v_u8, (void *)train_def_tbl, 8);
+    memcpy((void *)&CS_Train_Work, (void *)train_def_tbl, 8);
 }
 
 static void player_set_def();
 static void player_set_def(void) {
-    memcpy((s32 *) (CS_Train_Work.v_u8 + 8), (s32 *) (train_def_tbl + 8), 8);
+    memcpy((s32 *) CS_Train_Work.unk_08, (s32 *) (train_def_tbl + 8), 8);
 }
 
 static void train_opt_def();
 static void train_opt_def(void) {
-    memcpy((s32 *) (CS_Train_Work.v_u8 + 0x10), (s32 *) (train_def_tbl + 0x10), 8);
+    memcpy((s32 *) CS_Train_Work.unk_10, (s32 *) (train_def_tbl + 0x10), 8);
 }
 
 extern s8 pause_pan[3];
