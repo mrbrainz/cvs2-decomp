@@ -310,7 +310,30 @@ void st07_0a_move(void *arg0) {
     M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_0b_move);
+void st07_0b_move(void *arg0);
+void st07_0b_move(void *arg0) {
+    PLW *wk = arg0;
+
+    if (wk->unk_004 == 0) {
+        if (Sys->unk_03B[0xC6] < 2) {
+            wk->unk_002 = 0;
+            return;
+        }
+        if (scroll_work.f3E_s8 < 2) {
+            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * (((wk->unk_022 / 3) * 2 - 1) * 2));
+        } else {
+            wk->unk_004++;
+            wk->unk_030 = wk->unk_054;
+        }
+    }
+    if (wk->unk_005 == 0) {
+        if (wk->unk_022 % 3 < player_work[1 - wk->unk_022 / 3].unk_518[0x16] || (Sys->unk_03B[0xCB] & (1 << (wk->unk_022 / 3)))) {
+            wk->unk_005++;
+            wk->unk_088 = wk->unk_023 + 1;
+            M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
+        }
+    }
+}
 
 void stage_wk_move();
 extern u8 model_work[];
