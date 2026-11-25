@@ -107,7 +107,56 @@ void TrainingTurboSet(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", training_disp);
+void CmdBuffPut();
+extern CS_PAUSE_WORK CS_Pause_Work;
+s32 GTrPrint(s16, s16, s32, const char *, ...);
+extern char anon_266_003E21C0[];
+extern char anon_267_003E21E0[];
+extern char anon_268_003E2200[];
+extern char anon_269_003E2220[];
+extern char anon_270_003E2240[];
+extern char anon_271_003E2260[];
+extern char anon_272_003E2270[];
+static void training_disp(void);
+static void training_disp(void) {
+    s32 i;
+    s32 x;
+
+    if (CS_Pause_Work.unk_00 != 0) {
+        return;
+    }
+    if (CS_Train_Work.unk_10[0] == 0) {
+        if (Sys->unk_000[0x2D] == 1) {
+            i = 1;
+            x = 0x16E;
+        } else {
+            i = 0;
+            x = 0x16;
+        }
+        GTrPrint((u16)x, 0x60, 8, anon_266_003E21C0, (u16)CS_Train_Work.unk_20[i]);
+        GTrPrint((u16)x, 0x70, 8, anon_267_003E21E0, (u16)CS_Train_Work.unk_20[i + 2]);
+        GTrPrint((u16)x, 0x80, 8, anon_268_003E2200, CS_Train_Work.unk_20[i + 4]);
+        GTrPrint((u16)x, 0x90, 8, anon_269_003E2220, CS_Train_Work.unk_20[i + 6]);
+        GTrPrint((u16)x, 0xA0, 8, anon_270_003E2240, (u8)player_work[i].unk_19E[0], (u8)player_work[i].unk_19E[1]);
+    }
+    if (CS_Train_Work.unk_00[2] == 5) {
+        if (Sys->unk_13E != 0) {
+            return;
+        }
+        switch (CS_Train_Work.unk_18) {
+        case 0:
+        case 1:
+            GTrPrint(0xD0, 0xB0, 0x10, anon_271_003E2260, CS_Train_Work.unk_1C / 60);
+            break;
+        case 2:
+        case 3:
+            GTrPrint(0xD0, 0xB0, 0x10, anon_272_003E2270);
+            break;
+        }
+    } else {
+        CmdBuffPut();
+    }
+}
 
 void CmdBuffInit(void) {
     memset((s32) (void *)cmd_buff, 0, 0x28);
@@ -116,7 +165,6 @@ void CmdBuffInit(void) {
 extern CS_TRAIN_WORK CS_Train_Work;
 static void draw_cmdbuff();
 M2C_UNK cmd_buff_set(PLW *);
-void CmdBuffPut();
 void CmdBuffPut(void) {
     if (CS_Train_Work.unk_10[1] == 0) {
         if (Sys->unk_000[0x2D] & 1) {
