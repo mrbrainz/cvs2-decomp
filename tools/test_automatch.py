@@ -96,6 +96,19 @@ class PrototypeHoisting(unittest.TestCase):
             with patch.object(am, 'OUT', d):
                 return am._apply_one(source, 'tu', 'target')
 
+    def test_union_view_removes_every_copy_of_the_clashing_extern(self):
+        # D16: esel.c declared `extern s8 CS_Train_Work[];` twice; only the first copy was removed and the
+        # second became `extern s8 CS_Train_Work.v_s8[];`, a compile error for every draft in the TU
+        source = ('#include "common.h"\n#include "plw.h"\nextern s8 CS_Train_Work[];\n'
+                  'void a(void) { CS_Train_Work[1] = 0; }\nextern s8 CS_Train_Work[];\n'
+                  'void b(void) { CS_Train_Work[2] = 0; }\nINCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        result = self.apply(source, 'extern u8 CS_Train_Work[];\nvoid target(void) { CS_Train_Work[3] = 1; }\n')
+        self.assertNotIn('CS_Train_Work.v_s8[]', result)
+        self.assertNotIn('extern s8 CS_Train_Work[];', result)
+        self.assertIn('} CS_Train_Work;', result)
+        self.assertIn('CS_Train_Work.v_s8[2] = 0;', result)
+        self.assertIn('CS_Train_Work.v_u8[3] = 1;', result)
+
     def test_knr_definition_preserves_existing_caller_declaration(self):
         source = ('#include "common.h"\n#include "plw.h"\ns32 target();\n'
                   'void caller(void) { target(); }\n'

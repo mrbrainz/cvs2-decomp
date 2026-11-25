@@ -1637,8 +1637,9 @@ def _apply_one(s, tu, fn):
         decl = "extern union { " + " ".join(
             f"{x} {fields[x]}[0x{size:X} / {widths[x]}];" for x in (old, t)) + f" }} {n};"
         head = head.replace(f"extern {t} {n}[];", "")
-        # Exclude the declaration itself while rewriting all original uses.
-        s = s[:o.start()] + s[o.end():]
+        # Exclude the declaration itself while rewriting all original uses. D16: every copy of it (esel.c
+        # repeated `extern s8 CS_Train_Work[];`), or the rewrite below turns a repeat into `X.v_s8[]`.
+        s = re.sub(rf"^extern {re.escape(old)} {n}\[\];$\n?", "", s, flags=re.M)
         pat = rf"(?<![\w.>]){n}\b(?!\s*\()"
         s = re.sub(pat, n + "." + fields[old], s)
         body = re.sub(pat, n + "." + fields[t], body)
