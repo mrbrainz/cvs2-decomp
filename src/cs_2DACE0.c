@@ -679,7 +679,7 @@ static void CS_PauseMove03(void *arg0) {
     SysTransSet((void *)CS_PauseDraw03);
 }
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern u8 btn_w[];
 static void key_cfg_ld(void);
 static void key_cfg_ld(void) {
@@ -688,7 +688,7 @@ static void key_cfg_ld(void) {
     u8 *dst;
     s32 flags;
 
-    src = (u8 *) CS_Option_Work;
+    src = (u8 *)&CS_Option_Work;
     dst = btn_w;
     i = 0;
     do {
@@ -705,7 +705,7 @@ static void key_cfg_ld(void) {
         dst += 9;
     } while (i < 2);
 
-    flags = CS_Option_Work[7];
+    flags = CS_Option_Work.unk_00[0x7];
     btn_w[8] = (u8) (flags & 1);
     btn_w[0x11] = (u8) ((flags >> 1) & 1);
 }
@@ -716,7 +716,7 @@ static void key_cfg_st(void) {
     s8 *var_a2;
     u8 *var_a3;
 
-    var_a2 = CS_Option_Work;
+    var_a2 = (s8 *)&CS_Option_Work;
     var_a3 = btn_w;
     var_a1 = 0;
     do {
@@ -732,7 +732,7 @@ static void key_cfg_st(void) {
         var_a2 += 0x10;
         var_a3 += 9;
     } while (var_a1 < 2);
-    CS_Option_Work[7] = (s8)((s8)btn_w[8] | ((s8)btn_w[0x11] << 1));
+    CS_Option_Work.unk_00[0x7] = (s8)((s8)btn_w[8] | ((s8)btn_w[0x11] << 1));
 }
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_def);
@@ -1342,13 +1342,13 @@ static void CS_PauseMove12(void *arg0) {
     }
 }
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 static void player_set_def();
 static void train_opt_def();
 void CS_TrainInit();
 void CS_TrainInit(void) {
     memset((s32) &CS_Train_Work, 0, 0x40);
-    train_def_tbl[0x14] = (s8) CS_Option_Work[0x3];
+    train_def_tbl[0x14] = (s8) CS_Option_Work.unk_00[0x3];
     dummy_set_def();
     player_set_def();
     train_opt_def();

@@ -826,10 +826,10 @@ static void icon_name_set(s32 arg0, s32 arg1) {
     sprintf(target_name, anon_1141, anon_1130_003E3228, mc_data_name[arg0], mc_icon_name[mc_icon_idx[arg0]][arg1]);
 }
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern s32 Ps2_card_work[];
 static void check_out_ck(s32 arg0) {
-    if ((CS_Option_Work[0x6] != 0) && (Sys->unk_03B[0xF] == arg0) && (Ps2_card_work[2] == -1)) {
+    if ((CS_Option_Work.unk_00[0x6] != 0) && (Sys->unk_03B[0xF] == arg0) && (Ps2_card_work[2] == -1)) {
         Sys->unk_03B[0x10] = 1;
     }
 }

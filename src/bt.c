@@ -10,30 +10,30 @@ INCLUDE_ASM("asm/nonmatchings/bt", button_conf_input_check);
 
 INCLUDE_ASM("asm/nonmatchings/bt", button_conf_pad_check);
 
-extern union { u16 h[0x40]; s8 b[0x80]; } CS_Option_Work;
+extern CS_OPTION_WORK CS_Option_Work;
 extern union { u16 h[0x14]; s8 b[0x28]; } button_config_buff;
 static void restore_button_config(void);
 static void restore_button_config(void) {
-    CS_Option_Work.h[0x10] = button_config_buff.h[0];
-    CS_Option_Work.h[0x11] = button_config_buff.h[1];
-    CS_Option_Work.h[0x12] = button_config_buff.h[2];
-    CS_Option_Work.h[0x13] = button_config_buff.h[3];
-    CS_Option_Work.h[0x14] = button_config_buff.h[4];
-    CS_Option_Work.h[0x15] = button_config_buff.h[5];
-    CS_Option_Work.h[0x16] = button_config_buff.h[6];
-    CS_Option_Work.h[0x17] = button_config_buff.h[7];
-    CS_Option_Work.h[0x18] = button_config_buff.h[0xB];
-    CS_Option_Work.h[0x19] = button_config_buff.h[0xC];
-    CS_Option_Work.h[0x1A] = button_config_buff.h[0xD];
-    CS_Option_Work.h[0x1B] = button_config_buff.h[0xE];
-    CS_Option_Work.h[0x1C] = button_config_buff.h[0xF];
-    CS_Option_Work.h[0x1D] = button_config_buff.h[0x10];
-    CS_Option_Work.h[0x1E] = button_config_buff.h[0x11];
-    CS_Option_Work.h[0x1F] = button_config_buff.h[0x12];
+    CS_Option_Work.unk_20[0x0] = button_config_buff.h[0];
+    CS_Option_Work.unk_20[0x1] = button_config_buff.h[1];
+    CS_Option_Work.unk_20[0x2] = button_config_buff.h[2];
+    CS_Option_Work.unk_20[0x3] = button_config_buff.h[3];
+    CS_Option_Work.unk_20[0x4] = button_config_buff.h[4];
+    CS_Option_Work.unk_20[0x5] = button_config_buff.h[5];
+    CS_Option_Work.unk_20[0x6] = button_config_buff.h[6];
+    CS_Option_Work.unk_20[0x7] = button_config_buff.h[7];
+    CS_Option_Work.unk_20[0x8] = button_config_buff.h[0xB];
+    CS_Option_Work.unk_20[0x9] = button_config_buff.h[0xC];
+    CS_Option_Work.unk_20[0xA] = button_config_buff.h[0xD];
+    CS_Option_Work.unk_20[0xB] = button_config_buff.h[0xE];
+    CS_Option_Work.unk_20[0xC] = button_config_buff.h[0xF];
+    CS_Option_Work.unk_20[0xD] = button_config_buff.h[0x10];
+    CS_Option_Work.unk_20[0xE] = button_config_buff.h[0x11];
+    CS_Option_Work.unk_20[0xF] = button_config_buff.h[0x12];
     {
         s32 hi = button_config_buff.b[0x26] & 1;
         s32 lo = button_config_buff.b[0x10] & 1;
-        CS_Option_Work.b[7] = (hi << 1) | lo;
+        CS_Option_Work.unk_00[0x7] = (hi << 1) | lo;
     }
 }
 

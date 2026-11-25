@@ -39,7 +39,7 @@ extern void option_menu_return(void);
 extern signed char mc_mes_on;
 extern signed char mc_as_f;
 extern signed char bgm_work;
-extern signed char CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern signed char mc_w[8];
 void memorycard_option_move(void);
 void memorycard_option_move(void)
@@ -59,8 +59,8 @@ void memorycard_option_move(void)
         if (!LoadBusyCheck()) {
             M2C_FIELD(Sys, s8 *, 6)++;
             mc_mes_on = 0;
-            mc_as_f = CS_Option_Work[6];
-            bgm_work = CS_Option_Work[0xB];
+            mc_as_f = CS_Option_Work.unk_00[0x6];
+            bgm_work = CS_Option_Work.unk_00[0xB];
             M2C_FIELD(Sys, s16 *, 0xE) = 0;
             mc_card_set00();
             M2C_FIELD(Sys, s16 *, 8) = 20;
@@ -112,8 +112,8 @@ menu_input:
                     } else if ((sw & 0xC) && M2C_FIELD(Sys, s16 *, 0xC) == 2) {
                         M2C_FIELD(Sys, s16 *, 8) = 8;
                         cs_snd_cur2(0);
-                        CS_Option_Work[6] ^= 1;
-                        mc_as_f = CS_Option_Work[6];
+                        CS_Option_Work.unk_00[0x6] ^= 1;
+                        mc_as_f = CS_Option_Work.unk_00[0x6];
                         if (mc_as_f) {
                             M2C_FIELD(Sys, s8 *, 6) = 4;
                             M2C_FIELD(Sys, s16 *, 0xA) = 60;
@@ -169,10 +169,10 @@ menu_input:
                 op_buff_set();
                 op_bgm_check();
                 if (mc_w[3] < 0) {
-                    CS_Option_Work[6] = 0;
+                    CS_Option_Work.unk_00[0x6] = 0;
                     M2C_FIELD(Sys, s8 *, 0x4A) = 3;
                 }
-                mc_as_f = CS_Option_Work[6];
+                mc_as_f = CS_Option_Work.unk_00[0x6];
             }
             break;
         }
@@ -180,7 +180,7 @@ menu_input:
 
     case 7:
         M2C_FIELD(Sys, s8 *, 6)++;
-        CS_Option_Work[6] = mc_as_f;
+        CS_Option_Work.unk_00[0x6] = mc_as_f;
         M2C_FIELD(Sys, s16 *, 8) = 21;
         screen_fade_set(-1, 20, 1);
         break;
@@ -209,11 +209,11 @@ static void memory_card00_sub(void) {
     M2C_FIELD(Sys, s16 *, 0xE) = 0;
 }
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern s8 bgm_work;
 static void op_bgm_check(void) {
-    if (bgm_work != CS_Option_Work[0xb]) {
-        if (CS_Option_Work[0xb] != 0) {
+    if (bgm_work != CS_Option_Work.unk_00[0xB]) {
+        if (CS_Option_Work.unk_00[0xB] != 0) {
             CpSnd_stream_play(0x1D);
             return;
         }
@@ -944,7 +944,7 @@ s32 auto_save10(void) {
                 }
             }
         } else {
-            if (CS_Option_Work[6] == 0) {
+            if (CS_Option_Work.unk_00[0x6] == 0) {
                 Sys->unk_03B[7] = 0;
                 return 0;
             }
@@ -974,22 +974,22 @@ s32 auto_save00(void) {
         M2C_FIELD(Sys, s16 *, 8) = 0x12C;
         secret_no = 0;
         if (Sys->unk_158[0x1E] & 1) {
-            CS_Option_Work[0xD] = 1;
-            CS_Option_Work[0x1F] |= 1;
-            CS_Option_Work[0xA] = 1;
+            CS_Option_Work.unk_00[0xD] = 1;
+            CS_Option_Work.unk_1F |= 1;
+            CS_Option_Work.unk_00[0xA] = 1;
         }
         if (Sys->unk_158[0x1E] & 2) {
             UsePlayer[1] |= 1 << (Sys->unk_13F[8] - 0x20);
-            CS_Option_Work[0x1F] |= 2;
+            CS_Option_Work.unk_1F |= 2;
         }
         if (Sys->unk_158[0x1E] & 4) {
-            CS_Option_Work[0x50] = 1;
+            CS_Option_Work.unk_40[0x10] = 1;
         }
         if (Sys->unk_158[0x1E] & 8) {
-            CS_Option_Work[0x4E] = 1;
+            CS_Option_Work.unk_40[0xE] = 1;
         }
         if (Sys->unk_158[0x1E] & 0x10) {
-            CS_Option_Work[0x4F] = 1;
+            CS_Option_Work.unk_40[0xF] = 1;
         }
         for (i = 0; i < 5; i++) {
             if (Sys->unk_158[0x1E] & (1 << i)) {
@@ -999,7 +999,7 @@ s32 auto_save00(void) {
             }
         }
     } else {
-        if (CS_Option_Work[6] == 0) {
+        if (CS_Option_Work.unk_00[0x6] == 0) {
             Sys->unk_03B[7] = 0;
             return 0;
         }
@@ -1119,7 +1119,7 @@ s32 auto_save08(void);
 s32 auto_save08(void) {
     auto_mes_disp(msg_no);
     if ((joy_ok_ck() != 0) || (joy_cancel_ck() != 0)) {
-        CS_Option_Work[0x6] = 0;
+        CS_Option_Work.unk_00[0x6] = 0;
         Sys->unk_03B[0xF] = 3;
         Sys->unk_03B[7] = 0;
         return 0;

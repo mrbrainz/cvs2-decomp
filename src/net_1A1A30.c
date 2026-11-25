@@ -7,25 +7,25 @@ void hibiki_mp_on0();
 extern s32 CS_net_vsconf;
 void get_net_vsconf();
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 void CS_ConfigSet();
 void CS_ConfigSet(void) {
-    Sys->unk_03B[0] = CS_Option_Work[0x5];
+    Sys->unk_03B[0] = CS_Option_Work.unk_00[0x5];
     Sys->unk_03B[1] = 1;
     Sys->unk_03B[3] = 1;
-    Sys->unk_033[4] = CS_Option_Work[0x0];
+    Sys->unk_033[4] = CS_Option_Work.unk_00[0x0];
     Sys->unk_033[5] = 1;
-    Sys->unk_033[6] = CS_Option_Work[0x1];
-    Sys->unk_03A = CS_Option_Work[0x2];
+    Sys->unk_033[6] = CS_Option_Work.unk_00[0x1];
+    Sys->unk_03A = CS_Option_Work.unk_00[0x2];
     Sys->unk_03B[5] = 0;
     Sys->unk_03B[6] = 1;
-    Sys->unk_03B[2] = CS_Option_Work[0x3];
+    Sys->unk_03B[2] = CS_Option_Work.unk_00[0x3];
     Sys->unk_033[3] = 0;
     Sys->unk_03B[4] = 0;
     Sys->unk_03B[0x13] = 0;
     Sys->unk_033[2] = 0;
     Sys->unk_033[1] = 0;
-    Sys->unk_03B[0xC] = CS_Option_Work[0x1d];
+    Sys->unk_03B[0xC] = CS_Option_Work.unk_18[0x5];
     AdjustScreen(1);
 }
 
@@ -50,16 +50,16 @@ void CS_GameConfigSet(void) {
         Sys->unk_126[5] = 3;
         M2C_FIELD(Sys, s8 *, 0x175) = 2;
     }
-    Sys->unk_126[2] = CS_Option_Work[0x8];
-    Sys->unk_126[3] = CS_Option_Work[0x9];
+    Sys->unk_126[2] = CS_Option_Work.unk_00[0x8];
+    Sys->unk_126[3] = CS_Option_Work.unk_00[0x9];
     Sys->unk_134[0] = 0;
-    Sys->unk_137[3] = CS_Option_Work[0x4d];
-    Sys->unk_137[0] = CS_Option_Work[0x4c];
-    Sys->unk_137[2] = CS_Option_Work[0xa];
+    Sys->unk_137[3] = CS_Option_Work.unk_40[0xD];
+    Sys->unk_137[0] = CS_Option_Work.unk_40[0xC];
+    Sys->unk_137[2] = CS_Option_Work.unk_00[0xA];
     Sys->unk_137[1] = 1;
     Sys->unk_152[0] = 0;
     Sys->unk_152[1] = 0;
-    M2C_FIELD(Sys, s8 *, 0x179) = CS_Option_Work[0x1f];
+    M2C_FIELD(Sys, s8 *, 0x179) = CS_Option_Work.unk_1F;
     M2C_FIELD(Sys, s8 *, 0x163) = 0;
     M2C_FIELD(Sys, s8 *, 0x1E1) = 0;
     M2C_FIELD(Sys, s8 *, 0x1E2) = 0;
@@ -87,14 +87,14 @@ void CS_GameConfigSet(void) {
         Sys->unk_158[i] = 0;
     }
     if (Sys->unk_03B[0xB] != 5) {
-        Sys->unk_132[0] = CS_Option_Work[0x44];
-        Sys->unk_132[1] = CS_Option_Work[0x45];
-        Sys->unk_12E[0] = CS_Option_Work[0x46];
-        Sys->unk_12E[1] = CS_Option_Work[0x47];
-        Sys->unk_130[0] = CS_Option_Work[0x48];
-        Sys->unk_130[1] = CS_Option_Work[0x49];
-        Sys->unk_158[0] = CS_Option_Work[0x4a];
-        Sys->unk_158[1] = CS_Option_Work[0x4b];
+        Sys->unk_132[0] = CS_Option_Work.unk_40[0x4];
+        Sys->unk_132[1] = CS_Option_Work.unk_40[0x5];
+        Sys->unk_12E[0] = CS_Option_Work.unk_40[0x6];
+        Sys->unk_12E[1] = CS_Option_Work.unk_40[0x7];
+        Sys->unk_130[0] = CS_Option_Work.unk_40[0x8];
+        Sys->unk_130[1] = CS_Option_Work.unk_40[0x9];
+        Sys->unk_158[0] = CS_Option_Work.unk_40[0xA];
+        Sys->unk_158[1] = CS_Option_Work.unk_40[0xB];
     }
     for (i = 0; i < 2; i++) {
         M2C_FIELD(&Sys->unk_000[i * 4], s32 *, 0x164) = UsePlayer[i];
@@ -122,7 +122,7 @@ void CS_GameConfigSet(void) {
     } else if (Sys->unk_03B[0xB] == 3) {
         Sys->unk_033[6] = 3;
     } else {
-        Sys->unk_033[6] = CS_Option_Work[0x1];
+        Sys->unk_033[6] = CS_Option_Work.unk_00[0x1];
     }
     net_patch_init();
     if (Sys->unk_03B[0xB] == 5) {
@@ -135,11 +135,11 @@ void CS_SecretOpen();
 void CS_SecretOpen(void) {
     UsePlayer[0] = -1;
     UsePlayer[1] = 0xFFFF;
-    CS_Option_Work[0x4e] = 1;
-    CS_Option_Work[0x4f] = 1;
-    CS_Option_Work[0x50] = 1;
-    CS_Option_Work[0xd] = 3;
-    CS_Option_Work[0x1f] = 3;
+    CS_Option_Work.unk_40[0xE] = 1;
+    CS_Option_Work.unk_40[0xF] = 1;
+    CS_Option_Work.unk_40[0x10] = 1;
+    CS_Option_Work.unk_00[0xD] = 3;
+    CS_Option_Work.unk_1F = 3;
 }
 
 extern u8 NET_EDITCOL_WORK[];
@@ -238,7 +238,7 @@ void set_net_vsconf(u8 *arg0) {
     *(s32 *) (arg0 + 0x1E4) = ColPlayer[1];
     *(s32 *) (arg0 + 0x1E8) = UsePlayer[0];
     *(s32 *) (arg0 + 0x1EC) = UsePlayer[1];
-    src = (s16 *) (CS_Option_Work + 0x20);
+    src = (s16 *) CS_Option_Work.unk_20;
     dst = (s16 *) (arg0 + 0x1F0);
     i = 4;
     do {
@@ -274,11 +274,11 @@ void set_net_vsconf(u8 *arg0) {
         src3 += 2;
         dst3 += 2;
     } while (i3 > 0);
-    if (CS_Option_Work[0xA] != 0) {
+    if (CS_Option_Work.unk_00[0xA] != 0) {
         arg0[0x202] = 2;
         arg0[0x216] = 2;
     }
-    arg0[0x228] = CS_Option_Work[0x1F];
+    arg0[0x228] = CS_Option_Work.unk_1F;
 }
 
 void get_net_vsconf(s32 arg0) {

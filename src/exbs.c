@@ -32,7 +32,7 @@ void EndingMainMove(void) {
 
 static void to_staff_init();
 void draw_dm23();
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern s8 ending_window;
 extern s32 ending_mes_no;
 void ending_init(void);
@@ -44,7 +44,7 @@ void ending_init(void) {
             Sys->unk_000[3] = 2;
             Sys->unk_03B[0xCE] = 0;
             to_staff_init();
-            if (CS_Option_Work[0x4E] == 0) {
+            if (CS_Option_Work.unk_40[0xE] == 0) {
                 M2C_FIELD(Sys, s8 *, 0x176) = (s8) (M2C_FIELD(Sys, s8 *, 0x176) | 8);
             }
             return;

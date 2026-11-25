@@ -6,12 +6,12 @@ static void adj_mode_move();
 
 INCLUDE_ASM("asm/nonmatchings/adj", display_adjust_move);
 
-extern f32 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern s8 display_adjust_buff[8];
 static void restore_display_adjust();
 static void restore_display_adjust(void) {
-    CS_Option_Work[0x4] = (f32) display_adjust_buff[0];
-    CS_Option_Work[0x5] = (f32) display_adjust_buff[1];
+    CS_Option_Work.unk_10 = (f32) display_adjust_buff[0];
+    CS_Option_Work.unk_14 = (f32) display_adjust_buff[1];
 }
 
 static void adj_mode_move(void *arg0) {

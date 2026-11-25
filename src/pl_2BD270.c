@@ -46,11 +46,11 @@ void CpSnd_pause_off(PLW *wk) {
     sdStreamPauseN(0);
 }
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 M2C_UNK sdStreamStartN();
 void CpSnd_stream_play();
 void CpSnd_stream_play(s32 arg0) {
-    if (CS_Option_Work[0xb] != 0) {
+    if (CS_Option_Work.unk_00[0xB] != 0) {
         sdStreamStartN();
     }
 }
@@ -64,7 +64,7 @@ s32 arg1;
 {
     s32 temp_v0;
 
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         temp_v0 = get_2d_pan(arg0);
         sdRequestN(0x11, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, (s32) arg0->unk_548);
     }
@@ -77,7 +77,7 @@ s32 arg1;
 {
     s32 temp_v0;
 
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         temp_v0 = get_2d_pan(arg0);
         sdRequestN(0x11, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, (s32) arg0->unk_08C);
     }
@@ -89,7 +89,7 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_wk_vo_Req);
 
 void CpSnd_st_vo_Req();
 void CpSnd_st_vo_Req(PLW *wk) {
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         sdRequestN(0x22, (s32) wk & 0xFF, 0, 0);
     }
 }
@@ -99,7 +99,7 @@ void CpSnd_sw_vo_Req(PLW *wk, s32 arg1);
 void CpSnd_sw_vo_Req(PLW *wk, s32 arg1) {
     s32 temp_v0;
 
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         temp_v0 = get_2d_pan2();
         sdRequestN(0x22, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, 0);
     }
@@ -108,7 +108,7 @@ void CpSnd_sw_vo_Req(PLW *wk, s32 arg1) {
 M2C_UNK sdPanSetN(M2C_UNK, s32, s32, s32);
 void CpSnd_st_pan_Req(PLW *wk, s32 arg1, s32 arg2);
 void CpSnd_st_pan_Req(PLW *wk, s32 arg1, s32 arg2) {
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         sdPanSetN(0x22, arg1 & 0xFF, arg2, 0);
     }
 }
@@ -116,14 +116,14 @@ void CpSnd_st_pan_Req(PLW *wk, s32 arg1, s32 arg2) {
 M2C_UNK sdVolumeSet2N();
 void CpSnd_st_vol_Req(PLW *wk, s32 arg1, s32 arg2);
 void CpSnd_st_vol_Req(PLW *wk, s32 arg1, s32 arg2) {
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         sdVolumeSet2N(0x22, arg1 & 0xFF, arg2);
     }
 }
 
 void CpSnd_cm_sd_Req();
 void CpSnd_cm_sd_Req(s32 arg0, s32 arg1) {
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         sdRequestN(0x11, arg0 & 0xFF, arg1, 0);
     }
 }
@@ -135,14 +135,14 @@ void CpSnd_cm_sd_Req2(s32 arg0, M2C_UNK arg1) {
 
 void CpSnd_na_vo_Req();
 void CpSnd_na_vo_Req(s32 no, s32 kind) {
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         sdRequestN(0x11, no & 0xFF, kind, 0);
     }
 }
 
 void CpSnd_sl_vo_Req();
 void CpSnd_sl_vo_Req(s32 arg0, s32 arg1, s32 arg2) {
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         sdRequestN(0x33, arg0 & 0xFF, arg1, 0);
     }
 }
@@ -150,7 +150,7 @@ void CpSnd_sl_vo_Req(s32 arg0, s32 arg1, s32 arg2) {
 M2C_UNK sdVolumeSet2N(M2C_UNK, s32, M2C_UNK);
 void CpSnd_sl_vol_Req();
 void CpSnd_sl_vol_Req(s32 arg0, M2C_UNK arg1) {
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         sdVolumeSet2N(0x33, arg0 & 0xFF, arg1);
     }
 }
@@ -159,7 +159,7 @@ void CreditSd();
 void CreditSd(PLW *wk) {
     u32 temp_s0;
 
-    if (CS_Option_Work[0xc] != 0) {
+    if (CS_Option_Work.unk_00[0xC] != 0) {
         if (wk == 0) {
             CpSnd_cm_sd_Req(0x9F, 8);
             return;
