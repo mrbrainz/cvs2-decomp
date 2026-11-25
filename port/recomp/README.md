@@ -124,7 +124,21 @@ probe takes the image as both arguments (`probe IMAGE IMAGE`, `determinism.py re
   into `iso:/PS2`; the ADXF opens (sound HLE AFS reads) and `port_elf_read` (sound tables) open `iso:/` paths at
   the file's offset in the image. Test: `make -C port test` (test_host_iso, synthetic image;
   `PORT_REAL_ISO=IMAGE` also checks the real layout).
+- **IOP modules**: the runtime's IOP opens `cdrom0:` IRX paths as host files under the CD root, which an image does
+  not have (the first image run stalled with `failed to open IRX`). In image mode our `sceSifLoadModule` 0x10B930
+  override (init_thunks.cpp, already the P109 module filter) reads the IRX from the image into a borrowed guest
+  RAM window at 0x1800000, loads it with the public `loadIopModuleBuffer` and restores the window. Module ids are
+  the same (LIBSD 1, CRI_ADXI 2); the runtime's SIF reference table is skipped (P109 stops modules by id).
+- `port/tools/determinism.py record --elf IMAGE` records the image's SLUS_202.46 hash (via bsdtar), so image and
+  folder runs compare.
 - The extracted-folder route is unchanged.
+
+Verified 2026-11-25 (macOS arm64, O1 from the P98 clean build): the P68 pad from the Redump ISO and from the
+extracted tree each matched `try/scratch/p68/run_a` over all 2,600 flips (title, menus, fight at 1773); the
+image run's trace.csv is byte-identical to run_a (try/scratch/p97/run_iso3, run_tree). The guest saw the real
+LSNs (AFS00 0xA81 ... AFS03 0x1A596) where the folder route has 0x100002 up, with no state or frame change. The
+player ran 25 s headless from `--disc IMAGE` without errors. A zero-filled file, an ISO with another
+SLUS_202.46 and an ISO without one each stopped with their message. `make -C port test` passes.
 
 ## Memory cards (P90)
 
