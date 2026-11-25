@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 extern void (*exbs_set_move_tbl__348[])();
 static void exbs_set_move();
 #include "m2c.h"
