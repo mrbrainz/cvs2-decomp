@@ -1264,7 +1264,27 @@ void esel_work_mov09(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov09_00);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov09_01);
+typedef struct { f32 x, y, z; } EselV3f;
+extern s8 ratio_pos_tbl[][4];
+extern s8 ratio_ang_tbl[][4];
+extern s8 ratio_mdl_tbl[][4];
+extern EselV3f esel_ratiopos_tbl[];
+extern u8 esel_ang_tbl[];
+void esel_work_mov09_01(PLW *arg0);
+void esel_work_mov09_01(PLW *arg0) {
+    s8 pl;
+    s8 r;
+
+    pl = arg0->unk_023 % 16;
+    r = player_work[pl].unk_518[0x15] - 1;
+    arg0->disp_flags |= 8;
+    *(EselV3f *)&arg0->unk_030 = esel_ratiopos_tbl[(s8)(pl + ratio_pos_tbl[r][SelectWork.unk_16[pl]])];
+    arg0->unk_038_bits = 0xC28C0000;
+    *(EselV3f *)&arg0->unk_07C = ((EselV3f *)esel_ang_tbl)[ratio_ang_tbl[r][SelectWork.unk_16[pl]]];
+    arg0->vel_x = ratio_mdl_tbl[r][SelectWork.unk_16[pl]];
+    arg0->unk_088 = arg0->vel_x;
+    arg0->unk_02C = model_work + 0x40;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov09_02);
 
