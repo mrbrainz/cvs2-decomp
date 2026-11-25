@@ -713,7 +713,8 @@
     "status": "Backlog",
     "depends": [
      "P113",
-     "P114"
+     "P114",
+     "P132"
     ],
     "row": "Data / Asset tools",
     "read": [
@@ -970,6 +971,28 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P132",
+    "order": 76.5,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P113"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "assets/hd/catalogue.json (P113)",
+     "assets/hd/SPEC.md (P115)",
+     "docs/hd-art-gallery.md",
+     "tools/dashboard-tauri/core/src/gallery.rs",
+     "P125 recipe-pack ticket"
+    ],
+    "title": "Spike: distributed, reviewable local HD-art pipeline",
+    "description": "Design and prove a small local pilot for processing every P113 asset exactly once across multiple machines. A coordinator owns a durable per-key queue and candidate history; workers, including the Mac Mini, claim leased jobs over the LAN and use their own local ComfyUI/SeedVR2 installation or another registered method. Each candidate records source hash, recipe and model versions, worker, timings, raw output and post-processing. Recipes select a method by asset class and may be overridden per key: SeedVR2 with colour correction, a conservative/programmatic method, redraw/manual import, or a future processor. Post-processing enforces exact scale, source alpha, correct PNG colour settings, de-matting/edge policy, and original indexed-palette/index-0 rules for sprite chars. The gallery shows candidates beside originals, hard validation failures, alignment and heuristic outliers, method/settings, and approval/rejection state. Rejection keeps the candidate, records a reason such as halo, changed anatomy, palette error or seam, and queues a new attempt with a different recipe; only approved candidates enter the pack. The service must resume after interruption, retry bounded transient failures, quarantine repeated failures, preserve completed jobs, and measure throughput. Keep ComfyUI worker APIs LAN-scoped; do not share its database or bind it publicly.",
+    "done_when": "A design note defines the coordinator/worker protocol, job lease and recovery rules, candidate/artifact layout, recipe schema, status and rejection taxonomy, gallery changes, validation gates, LAN access/authentication and storage requirements. A two-machine proof uses the main Mac and Mac Mini to claim disjoint sample jobs and return candidates without duplicate keys; an interrupted worker lease is safely reclaimed. The pilot includes portraits, a stage texture, UI/text and a sprite char, demonstrates one non-SeedVR2 route, preserves RGBA alpha and sprite palette/index rules, and reports per-class rate, failure rate and review workload. The resulting design either becomes the implementation plan for P125 or splits it into focused follow-up tickets.",
+    "origin": "User 2026-11-25: automate all graphics processing with SeedVR2 or alternatives; gallery review/rejections; unattended operation; share the load with a Mac Mini over the local network."
    }
   ],
   "completed_ids": [
