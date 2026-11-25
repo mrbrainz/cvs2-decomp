@@ -100,24 +100,6 @@
     "done_when": "A Pro patched image is named as CvS2 Pro in the error dialog or log; the hashes are recorded with their source; no patched data is kept or committed."
    },
    {
-    "id": "P99",
-    "order": 21,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P96"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/shims/host_render.c port_gfx_present_frame",
-     "port/recomp/README.md Field weave and deinterlace (P58)"
-    ],
-    "title": "Video options: fullscreen, scaling, aspect, filtering",
-    "description": "Present the woven 640x448 frame with: windowed and borderless fullscreen (toggle key and setting), 4:3 with pillarboxing, integer scale, nearest or linear filter, host vsync on/off, HiDPI, and the window size remembered. The deinterlace mode (P58) becomes a setting. Render-scale upscaling is P104.",
-    "done_when": "Each option works live on macOS, is stored in the settings file, and the captured guest frame (PNG/RAW hooks) is unchanged by any presentation setting."
-   },
-   {
     "id": "P100",
     "order": 22,
     "phase": "Q9",
@@ -1075,7 +1057,8 @@
    "P94",
    "P96",
    "P97",
-   "P98"
+   "P98",
+   "P99"
   ]
  },
  "archive": "archive/port-backlog-done.js"

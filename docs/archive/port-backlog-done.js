@@ -962,6 +962,25 @@
   "note": "2026-11-25 done: cvs2 --disc IMAGE.iso (and probe IMAGE IMAGE) runs from the ISO 9660 image, nothing extracted. port/shims/host_iso.c (port_iso.h, test_host_iso) serves the shims' iso:/ paths (ADXF AFS reads, ELF tables); port/recomp/disc_image.cpp sets IoPaths::cdImage for the runtime's sceCdRead, replaces sceCdSearchFile 0x10C600 (real LSNs) and loads IRX modules from the image via loadIopModuleBuffer (init_thunks.cpp). Identification: retail ELF SHA-256 required; Redump image SHA-256 61d80f07... logged as retail, others with the retail ELF logged unrecognised (UNVERIFIED). Not ISO / no SLUS_202.46 / other ELF -> error dialog (three fake images checked). P68 2,600 flips from the ISO and the tree: trace.csv byte-identical to run_a. CvS2 Pro hashes not recorded (user chose to skip installing xdelta): P131."
  },
  {
+  "id": "P99",
+  "order": 21,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P96"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "port/shims/host_render.c port_gfx_present_frame",
+   "port/recomp/README.md Field weave and deinterlace (P58)"
+  ],
+  "title": "Video options: fullscreen, scaling, aspect, filtering",
+  "description": "Present the woven 640x448 frame with: windowed and borderless fullscreen (toggle key and setting), 4:3 with pillarboxing, integer scale, nearest or linear filter, host vsync on/off, HiDPI, and the window size remembered. The deinterlace mode (P58) becomes a setting. Render-scale upscaling is P104.",
+  "done_when": "Each option works live on macOS, is stored in the settings file, and the captured guest frame (PNG/RAW hooks) is unchanged by any presentation setting.",
+  "note": "2026-11-25 (opus-5.5): done with caveat. game.ini/--options fullscreen, aspect 4:3|stretch, scale fit|integer, filter, vsync, hidpi, deinterlace adaptive|weave|field; window size and fullscreen state saved on exit; port_gfx_fit_rect + test_host_gfx (0fd4712e). Found and fixed: since P96 cvs2 never hooked render_on_flip, so the player opened no window. Window captures of each option on Retina and fullscreen 3024x1964 pillarboxed, every value in game.ini; P68 headless, windowed non-default (stretch/integer/nearest/HiDPI off/vsync off) and RAW-capture runs identical to try/scratch/p68/run_a (try/scratch/p99). The F11 / Cmd+Ctrl+F live toggle was not pressed (no key injection into the bare executable): UNVERIFIED until the user tries it. port/recomp/README.md Video options (P99)."
+ },
+ {
   "id": "P87",
   "order": 23,
   "phase": "Q9",
