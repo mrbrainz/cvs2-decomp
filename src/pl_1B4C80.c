@@ -737,7 +737,30 @@ void tex_sel_sub_grb(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_pl);
+void tex_sel_sub_pl(PLW *wk);
+void tex_sel_sub_pl(PLW *wk) {
+    s32 sw;
+
+    sw = wk->unk_4EC[2] | wk->unk_4EC[8];
+    if (sw & 4) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] -= 1;
+    } else if (sw & 8) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] += 1;
+    } else if (sw & 1) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] -= 0x10;
+    } else if (sw & 2) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] += 0x10;
+    }
+    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] >= 0x30) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] -= 0x30;
+    }
+    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] < 0) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] += 0x30;
+    }
+    if (wk->unk_4EC[2] & 0x8770) {
+        SelectWork.unk_04[wk->unk_548] += 1;
+    }
+}
 
 void tex_sel_sub_col(PLW *wk);
 void tex_sel_sub_col(PLW *wk) {
