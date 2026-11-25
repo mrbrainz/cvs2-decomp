@@ -1,0 +1,152 @@
+//! P134: pipeline candidates in the HD gallery against a fake loopback coordinator (synthetic PNGs, no disc bytes).
+//! Own test binary: it sets CVS2_HD_COORD for the whole process.
+use cvs2_dashboard_core::gallery;
+use cvs2_dashboard_core::server::{handle, handle_with_body, Mode};
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+fn png(path: &Path, w: u32, h: u32, ctype: u8, depth: u8) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let mut b = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+    b.extend(w.to_be_bytes());
+    b.extend(h.to_be_bytes());
+    b.extend([depth, ctype, 0, 0, 0, 0, 0, 0, 0]);
+    std::fs::write(path, b).unwrap();
+}
+
+fn checkout() -> PathBuf {
+    let d = std::env::temp_dir().join(format!("cvs2-p134-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    png(&d.join("assets/tex/afs02_010_m20_0.png"), 16, 8, 6, 8);
+    png(&d.join("assets/tex/afs02_010_m20_1.png"), 8, 8, 6, 8);
+    png(&d.join("assets/ss/433/chars/0001_8x8.png"), 8, 8, 6, 8);
+    png(&d.join("assets/hd/candidates/tex/afs02_010_m20_0/7/post.png"), 64, 32, 6, 8);
+    png(&d.join("assets/hd/candidates/tex/afs02_010_m20_0/7/raw.png"), 64, 32, 6, 8);
+    std::fs::create_dir_all(d.join("docs")).unwrap();
+    std::fs::write(d.join("docs/hd-gallery.html"), "<!doctype html>gallery").unwrap();
+    d
+}
+
+/// Answers GET /api/candidates and POST /api/review like tools/hd_coord.py; records every request line and body.
+fn fake_coordinator(root: PathBuf) -> (String, Arc<Mutex<Vec<(String, Value)>>>) {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = l.local_addr().unwrap().to_string();
+    let log = Arc::new(Mutex::new(vec![]));
+    let seen = log.clone();
+    std::thread::spawn(move || {
+        let mut approved = false;
+        for s in l.incoming() {
+            let mut s = s.unwrap();
+            let mut r = BufReader::new(s.try_clone().unwrap());
+            let mut line = String::new();
+            r.read_line(&mut line).unwrap();
+            let mut len = 0;
+            loop {
+                let mut h = String::new();
+                r.read_line(&mut h).unwrap();
+                if h.trim().is_empty() {
+                    break;
+                }
+                if let Some(v) = h.to_ascii_lowercase().strip_prefix("content-length:") {
+                    len = v.trim().parse().unwrap();
+                }
+            }
+            let mut body = vec![0; len];
+            r.read_exact(&mut body).unwrap();
+            let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+            let target = line.split_whitespace().nth(1).unwrap().to_string();
+            seen.lock().unwrap().push((target.clone(), body.clone()));
+            let cand = |id: u64, key: &str, state: &str| json!({"id": id, "key": key, "class": "menu", "recipe": "seedvr2-lab-bleed",
+                "method": "seedvr2", "worker": "mini", "state": state, "reason": null, "note": null, "hard": [],
+                "flags": ["halo: 14.0"], "seconds": 12.0, "size": [64, 32], "dir": format!("{key}/{id}")});
+            let (code, reply) = if target.starts_with("/api/candidates") {
+                (200, json!({"reasons": ["halo", "other"], "candidates": [
+                    cand(5, "ss/433/chars/0001_8x8", "rejected"), cand(7, "tex/afs02_010_m20_0", "in_review")]}))
+            } else if target == "/api/review" && body["decision"] == "approve" && !approved {
+                approved = true;
+                png(&root.join("assets/hd/pack/tex/afs02_010_m20_0.png"), 64, 32, 6, 8); // the coordinator writes the pack
+                (200, json!({"ok": true, "candidate": 7, "state": "approved", "pack": ["tex/afs02_010_m20_0"], "next": null}))
+            } else if target == "/api/review" && body["reason"] == "halo" {
+                (200, json!({"ok": true, "candidate": 7, "state": "rejected", "pack": [], "next": "lanczos-alpha", "item": "queued"}))
+            } else {
+                (409, json!({"error": "candidate 7 is not in review"}))
+            };
+            let b = reply.to_string();
+            let _ = write!(s, "HTTP/1.0 {code} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{b}", b.len());
+        }
+    });
+    (addr, log)
+}
+
+fn get(m: &Mode, t: &str) -> Value {
+    serde_json::from_slice(&handle(m, "GET", t).body).unwrap()
+}
+
+fn post(m: &Mode, body: Value) -> (u16, Value) {
+    let r = handle_with_body(m, "POST", "/api/gallery/review", Some("application/json"), body.to_string().as_bytes());
+    (r.status, serde_json::from_slice(&r.body).unwrap_or(Value::Null))
+}
+
+#[test]
+fn candidate_index_files_and_review_call() {
+    assert!(gallery::parse_coord("192.168.4.40:8765").unwrap_err().contains("not loopback"));
+    assert!(gallery::parse_coord("off").is_err());
+    assert_eq!(gallery::parse_coord("http://localhost:8765/").unwrap().to_string(), "127.0.0.1:8765");
+
+    let d = checkout();
+    let (addr, log) = fake_coordinator(d.clone());
+    std::env::set_var("CVS2_HD_COORD", &addr);
+    let m = Mode::Cvs2(d.clone());
+    let g = get(&m, "/api/gallery/groups?refresh=1");
+    assert_eq!((g["total"].as_u64(), g["done"].as_u64()), (Some(3), Some(0)));
+
+    // index: candidates attached per key, review filter, the group goes to the coordinator as a prefix
+    let it = get(&m, "/api/gallery/items?group=tex%2Fafs02_010&state=review");
+    assert_eq!((it["count"].as_u64(), it["coord"]["ok"].clone(), it["coord"]["in_review"].as_u64()), (Some(1), json!(true), Some(1)));
+    assert_eq!(it["coord"]["reasons"], json!(["halo", "other"]));
+    let c = &it["items"][0]["candidates"][0];
+    assert_eq!((c["id"].as_u64(), c["post"].as_str(), c["worker"].as_str()), (Some(7), Some("tex/afs02_010_m20_0/7/post.png"), Some("mini")));
+    assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/candidates?prefix=tex%2Fafs02_010");
+    let all = get(&m, "/api/gallery/items?state=candidates");
+    assert_eq!(all["count"].as_u64(), Some(2));
+    let one = get(&m, "/api/gallery/items?key=tex%2Fafs02_010_m20_1.png");
+    assert_eq!((one["count"].as_u64(), one["items"][0]["candidates"].clone()), (Some(1), json!([])));
+    assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/candidates?key=tex%2Fafs02_010_m20_1");
+
+    // candidate files are served read-only from assets/hd/candidates, and stay inside it
+    let f = handle(&m, "GET", "/gallery/cand/tex/afs02_010_m20_0/7/post.png");
+    assert_eq!((f.status, f.content_type), (200, "image/png"));
+    assert_eq!(handle(&m, "GET", "/gallery/cand/../../docs/hd-gallery.html").status, 404);
+
+    // review: validated here, forwarded to the coordinator; nothing written by the gallery
+    let n = log.lock().unwrap().len();
+    assert_eq!(post(&m, json!({"candidate": 7, "decision": "reject"})).0, 400);
+    assert_eq!(post(&m, json!({"candidate": 7, "decision": "maybe"})).0, 400);
+    assert_eq!(post(&m, json!({"candidate": 7, "decision": "approve", "seconds": -3})).0, 400);
+    assert_eq!(post(&m, json!({"candidate": "7", "decision": "approve"})).0, 400);
+    assert_eq!(log.lock().unwrap().len(), n, "invalid reviews never reach the coordinator");
+    let (st, r) = post(&m, json!({"candidate": 7, "decision": "reject", "reason": "halo", "note": " rim ", "seconds": 31.5, "extra": 1}));
+    assert_eq!((st, r["next"].as_str()), (200, Some("lanczos-alpha")));
+    assert_eq!(log.lock().unwrap().last().unwrap().clone(),
+        ("/api/review".to_string(), json!({"candidate": 7, "decision": "reject", "reason": "halo", "note": "rim", "seconds": 31.5})));
+    let (st, r) = post(&m, json!({"candidate": 7, "decision": "approve", "seconds": 9}));
+    assert_eq!((st, r["pack"].clone()), (200, json!(["tex/afs02_010_m20_0"])));
+    // the approved pack file shows in the cached index without a rescan
+    let g = get(&m, "/api/gallery/groups");
+    assert_eq!(g["done"].as_u64(), Some(1));
+    let it = get(&m, "/api/gallery/items?key=tex%2Fafs02_010_m20_0.png");
+    assert_eq!((it["items"][0]["done"].clone(), it["items"][0]["hd"].clone()), (json!(true), json!([64, 32])));
+    let (st, r) = post(&m, json!({"candidate": 7, "decision": "approve"}));
+    assert_eq!((st, r["error"].as_str()), (409, Some("candidate 7 is not in review")));
+    assert!(!d.join("assets/hd/pipeline").exists(), "the gallery never creates coordinator state");
+
+    // coordinator down: the index still answers, review reports it
+    std::env::set_var("CVS2_HD_COORD", "127.0.0.1:1");
+    let it = get(&m, "/api/gallery/items");
+    assert_eq!((it["count"].as_u64(), it["coord"]["ok"].clone()), (Some(3), json!(false)));
+    assert_eq!(post(&m, json!({"candidate": 7, "decision": "approve"})).0, 502);
+    std::env::set_var("CVS2_HD_COORD", "off");
+    assert_eq!(post(&m, json!({"candidate": 7, "decision": "approve"})).0, 503);
+}

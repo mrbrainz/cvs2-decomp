@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- HD art gallery (P126/P127/P128): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
+<!-- HD art gallery (P126/P127/P128, pipeline review P134): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
 <html><head><meta charset="utf-8"><title>HD art gallery</title><style>
 :root{color-scheme:light dark;--bg:#16181c;--fg:#e8e8e8;--mute:#9aa0a6;--card:#22252b;--line:#33373e;--ok:#3fb950;--bad:#f0883e}
 @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--fg:#1d1f23;--mute:#5f6368;--card:#fff;--line:#dadce0}}
@@ -31,9 +31,19 @@ body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--fg
 #score{font-size:13px;line-height:1.5}#score b.ok{color:var(--ok)}#score b.bad{color:var(--bad)}
 .badge{font-size:12px;margin-top:2px}.badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}
 button,select,input{font:inherit}
+.strip{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;max-width:520px}
+.cand{border:2px solid var(--line);border-radius:4px;padding:2px;font-size:11px;line-height:1.25;width:118px;cursor:pointer;background:var(--bg)}
+.cand .box{width:112px;height:56px}.cand .hard{color:#f85149}.cand .flag{color:var(--bad)}
+.st-in_review{border-color:#3d6fd9}.st-approved{border-color:var(--ok)}.st-rejected{border-color:#777;opacity:.75}.st-invalid{border-color:#f85149;opacity:.75}
+.sb{font-weight:600}.sb.in_review{color:#6d9bff}.sb.approved{color:var(--ok)}.sb.invalid{color:#f85149}.sb.rejected{color:var(--mute)}
+#cands{display:flex;gap:6px;flex-wrap:wrap}#cands button{background:#2a2d33;color:#eee;border:2px solid #444;padding:2px 8px;border-radius:4px;cursor:pointer;font-size:12px}
+#cands button.on{background:#3d6fd9}#cinfo{font-size:12px;line-height:1.45}#cinfo .hard{color:#f85149}#cinfo .flag{color:#f0883e}
+#rev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}#rev input[type=text]{width:320px}
+#rev button{padding:3px 12px;border-radius:4px;border:1px solid #444;cursor:pointer;color:#fff}#rev .ap{background:#238636}#rev .rj{background:#9e3a26}
+#rev button:disabled{opacity:.4;cursor:default}#rmsg{color:#ffd400}
 </style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
 <div id="main"><div id="tools">
-<select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option></select>
+<select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option><option value="review">candidates in review</option><option value="candidates">any candidate</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
 <div id="grid"></div><div id="more"></div></div>
@@ -44,10 +54,23 @@ button,select,input{font:inherit}
 <label><input id="gridon" type="checkbox"> original pixel grid</label><span class="sp"></span><button id="close">close (Esc)</button></div>
 <div id="view"><div id="side2"><div><div>original</div><div class="box"><img id="mo" class="px"></div></div><div><div>upscaled</div><div class="box"><img id="mh"></div></div></div>
 <div id="stage"><img id="so" class="px" alt=""><img id="sh" alt=""><div id="grid2"></div><div id="divider"></div><span class="lab" style="left:4px">original</span><span class="lab" style="right:4px">upscaled</span></div></div>
-<div id="mk" class="small"></div><div id="score"></div></div></div>
+<div id="mk" class="small"></div><div id="cands"></div><div id="cinfo"></div>
+<div id="rev"><button class="ap" id="approve" title="copies post.png to assets/hd/pack (key and its followers)">approve</button>
+<select id="reason"></select><input id="note" type="text" maxlength="2000" placeholder="note (optional)"><button class="rj" id="reject" title="keeps the candidate; queues the next recipe">reject</button>
+<span id="rmsg"></span></div><div id="score"></div></div></div>
 <script>
 let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
 const enc=k=>k.split("/").map(encodeURIComponent).join("/");
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let reasons=[],coord=null;
+// ---- pipeline candidates (P134): read from the coordinator through the app; decisions go to its /api/review ----
+function candHtml(c){return`<div class="box"><img src="/gallery/cand/${enc(c.post)}"></div><div><span class="sb ${c.state}">#${c.id} ${c.state.replace("_"," ")}</span>${c.reason?" · "+esc(c.reason):""}</div>`+
+ `<div>${esc(c.recipe)} · ${esc(c.method)}</div><div class="small">${esc(c.worker)}${c.seconds!=null?` · ${(+c.seconds).toFixed(1)} s`:""}</div>`+
+ c.hard.map(h=>`<div class="hard">✗ ${esc(h)}</div>`).join("")+c.flags.map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}
+function strip(it){const s=document.createElement("div");s.className="strip";
+ for(const c of it.candidates||[]){const b=document.createElement("div");b.className="cand st-"+c.state;b.innerHTML=candHtml(c);
+  b.title=`candidate ${c.id}: ${c.state}, recipe ${c.recipe}, method ${c.method}, worker ${c.worker}`+(c.note?`\nnote: ${c.note}`:"");
+  b.onclick=e=>{e.stopPropagation();openModal(it,c)};s.appendChild(b)}return s}
 async function load(refresh){const my=++gen;$("#info").textContent="scanning...";$("#grid").innerHTML="";$("#more").innerHTML="";const d=await (await fetch("/api/gallery/groups"+(refresh?"?refresh=1":""))).json();if(my!==gen)return;data=d;
  $("#tot").textContent=`${data.done} / ${data.total} upscaled into ${data.hd_dir}, ${data.issues} with issues, ${data.orphans.length} unmatched HD files, expected ${data.scale||"any"}x`+(data.catalogue?` · catalogue: ${data.unexported} not exported, ${data.uncatalogued.length} exports not in it`:" · no catalogue (tools/hd_catalogue.py build)");
  const cs=$("#cls"),cv=cs.value;cs.replaceChildren(new Option("every class",""),...Object.entries(data.classes||{}).map(([c,n])=>new Option(`${c} (${n})`,c)));cs.value=cv;cs.hidden=!data.catalogue;
@@ -59,37 +82,80 @@ async function load(refresh){const my=++gen;$("#info").textContent="scanning..."
  if(data.orphans.length){const d=document.createElement("div");d.className="g";d.innerHTML=`<div>unmatched HD files</div><div class="small">${data.orphans.length}: wrong name or path</div>`;d.onclick=()=>{$("#more").innerHTML="";$("#info").textContent=`${data.orphans.length} unmatched HD files (no original at that path)`;const pre=document.createElement("pre");pre.textContent=data.orphans.slice(0,2000).join("\n");$("#grid").replaceChildren(pre)};gs.appendChild(d)}
  offset=0;page(my)}
 async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&class=${encodeURIComponent($("#cls").value)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
- const sz=+$("#size").value;$("#info").textContent=`${r.count} shown`;
+ const sz=+$("#size").value;coord=r.coord;if(r.coord&&r.coord.reasons)reasons=r.coord.reasons;
+ $("#info").textContent=`${r.count} shown · `+(r.coord&&r.coord.ok?`coordinator ${r.coord.addr}: ${r.coord.in_review} in review here`:`coordinator offline (${r.coord?r.coord.error:"?"}): start hd_coord.py serve to review`);
  for(const it of r.items){const c=document.createElement("div");c.className="c"+(it.issues.length?" bad":"");
   const hd=it.done?`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`:`<span class="none">not yet</span>`;
   c.innerHTML=`<div class="pair"><div class="box" style="width:${sz}px;height:${sz}px"><img class="px" style="width:100%;height:100%;object-fit:contain" src="/gallery/orig/${enc(it.key)}"></div><div class="box" style="width:${sz}px;height:${sz}px">${hd}</div></div>
   <div class="small">${it.key.split("/").pop()} · ${it.orig?it.orig.join("x"):"?"}${it.format?" "+it.format:""}${it.alpha&&it.alpha!=="opaque"?" "+it.alpha+" alpha":""}${it.hd?" → "+it.hd.join("x")+" "+it.hd_type:""}</div>${it.issues.map(i=>`<div class="iss">${i}</div>`).join("")}`;
+  if(it.candidates&&it.candidates.length)c.appendChild(strip(it));
   c.onclick=()=>openModal(it);c._it=it;
   $("#grid").appendChild(c)}
  offset+=r.items.length;$("#more").innerHTML=offset<r.count?`<button>load more (${r.count-offset} left)</button>`:"";
  if(offset<r.count)$("#more button").onclick=()=>page(my)}
 // ---- compare view (P128) ----
-let cur=null,mode="wipe";const lastScale={w:1,h:1};
-function closeModal(){$("#modal").style.display="none";cur=null}
+let cur=null,cand=null,mode="wipe",view="post",shownAt=0;const lastScale={w:1,h:1},spent={};
+// Time per review: seconds a candidate was on screen in this view (summed over visits) when the decision is sent.
+function stopClock(){if(cand&&shownAt)spent[cand.id]=(spent[cand.id]||0)+(performance.now()-shownAt)/1000;shownAt=0}
+function closeModal(){stopClock();$("#modal").style.display="none";cur=null;cand=null}
+const shownSrc=()=>cand?"/gallery/cand/"+enc(view==="raw"?cand.raw:cand.post):cur&&cur.done?"/gallery/hd/"+enc(cur.key)+"?t="+Date.now():"";
+const shownSize=()=>cand?(cand.size||[cur.orig[0]*4,cur.orig[1]*4]):cur.hd;
+const hasShown=()=>!!(cand||cur.done);
 $("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};$("#close").onclick=closeModal;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)closeModal()});
+document.addEventListener("visibilitychange",()=>{if(!cand)return;if(document.hidden)stopClock();else shownAt=performance.now()});
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
 $("#wipe").oninput=render;$("#zoom").onchange=render;$("#gridon").onchange=render;
 function stagePos(e){const r=$("#stage").getBoundingClientRect();$("#wipe").value=Math.max(0,Math.min(100,100*(e.clientX-r.left)/r.width));render()}
 $("#stage").onpointerdown=e=>{if(mode!=="wipe")return;$("#stage").setPointerCapture(e.pointerId);stagePos(e)};
 $("#stage").onpointermove=e=>{if(e.buttons&&mode==="wipe")stagePos(e)};
-async function openModal(it){cur=it;const o="/gallery/orig/"+enc(it.key),h=it.done?"/gallery/hd/"+enc(it.key)+"?t="+Date.now():"";
+async function openModal(it,c){stopClock();cur=it;
+ cand=c!==undefined?c:((it.candidates||[]).find(x=>x.state==="in_review")||(it.done?null:(it.candidates||[]).slice(-1)[0]||null));
+ if(cand)shownAt=performance.now();
+ const o="/gallery/orig/"+enc(it.key),h=shownSrc();
  $("#mo").src=o;$("#so").src=o;$("#mh").src=h;$("#sh").src=h;
- $("#mk").textContent=it.key+(it.issues.length?" — "+it.issues.join("; "):"");
- if(!it.done)mode="side";else if(mode==="side")mode="wipe";
- $("#modal").style.display="flex";render();$("#score").textContent=it.done?"measuring alignment...":"no upscale yet";
- if(it.done){const r=await alignment(o,h);if(cur===it){$("#score").innerHTML=scoreHtml(r);render()}}}
+ $("#mk").textContent=it.key+(it.issues.length?" — pack: "+it.issues.join("; "):"");
+ if(!hasShown())mode="side";else if(mode==="side")mode="wipe";
+ document.querySelectorAll(".lab")[1].textContent=cand?`candidate #${cand.id}`:"upscaled";$("#side2 > div:nth-child(2) > div").textContent=cand?`candidate #${cand.id} (${view}.png)`:"pack (upscaled)";
+ chips();revBar();$("#rmsg").textContent="";
+ $("#modal").style.display="flex";render();$("#score").textContent=hasShown()?"measuring alignment...":"no upscale yet";
+ if(hasShown()){const my=cand,r=await alignment(o,h);if(cur===it&&cand===my){$("#score").innerHTML=scoreHtml(r);render()}}}
+function chips(){const box=$("#cands");box.replaceChildren();const cs=cur.candidates||[];if(!cs.length&&!cur.done)return;
+ const add=(label,on,f,cls)=>{const b=document.createElement("button");b.textContent=label;b.className=on?"on":"";if(cls)b.style.borderColor=cls;b.onclick=f;box.appendChild(b)};
+ if(cur.done)add("pack file",!cand,()=>openModal(cur,null));
+ const col={in_review:"#3d6fd9",approved:"#3fb950",rejected:"#777",invalid:"#f85149"};
+ for(const c of cs)add(`#${c.id} ${c.recipe} · ${c.state.replace("_"," ")}`,cand&&cand.id===c.id,()=>openModal(cur,c),col[c.state]);
+ if(cand){const t=document.createElement("button");t.textContent=view==="raw"?"showing raw.png (model output)":"showing post.png (after post-processing)";
+  t.title="switch between the model's raw output and the post-processed candidate";t.onclick=()=>{view=view==="raw"?"post":"raw";openModal(cur,cand)};box.appendChild(t)}
+ $("#cinfo").innerHTML=cand?`<span class="sb ${cand.state}">#${cand.id} ${cand.state.replace("_"," ")}</span>${cand.reason?` · rejected for <b>${esc(cand.reason)}</b>`:""}${cand.note?` · note: ${esc(cand.note)}`:""} · recipe <b>${esc(cand.recipe)}</b> · method ${esc(cand.method)} · worker ${esc(cand.worker)}`+
+  `${cand.seconds!=null?` · ${(+cand.seconds).toFixed(1)} s`:""}${cand.size?` · ${cand.size.join("x")}`:""} · files assets/hd/candidates/${esc(cand.dir)}/`+
+  `<div>${cand.hard.length?cand.hard.map(h=>`<span class="hard">✗ ${esc(h)}</span>`).join(" · "):"hard checks: all passed"}</div>`+
+  `<div>${cand.flags.length?cand.flags.map(f=>`<span class="flag">⚑ ${esc(f)}</span>`).join(" · "):"soft flags: none"}</div>`+(cand.notes&&cand.notes.length?`<div class="small">post: ${cand.notes.map(esc).join("; ")}</div>`:""):""}
+function revBar(){const ok=!!(cand&&cand.state==="in_review"&&coord&&coord.ok);$("#rev").style.display=cand?"flex":"none";
+ const rs=$("#reason"),rv=rs.value;rs.replaceChildren(new Option("reject reason...",""),...reasons.map(r=>new Option(r.replace(/_/g," "),r)));rs.value=reasons.includes(rv)?rv:"";
+ for(const id of ["#approve","#reject","#reason","#note"])$(id).disabled=!ok;
+ if(cand&&!ok)$("#rmsg").textContent=cand.state!=="in_review"?`candidate is ${cand.state.replace("_"," ")}: no decision to make`:"coordinator offline: start hd_coord.py serve";}
+async function decide(decision){if(!cand)return;const reason=$("#reason").value,note=$("#note").value.trim();
+ if(decision==="reject"&&!reason){$("#rmsg").textContent="pick a reason first";return}
+ stopClock();const seconds=Math.round((spent[cand.id]||0)*10)/10,c=cand,it=cur;
+ $("#approve").disabled=$("#reject").disabled=true;$("#rmsg").textContent="sending...";
+ const body={candidate:c.id,decision,seconds};if(decision==="reject")body.reason=reason;if(note)body.note=note;
+ let r,d;try{r=await fetch("/api/gallery/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}
+ if(cur!==it)return;
+ if(r.status!==200){shownAt=performance.now();revBar();$("#rmsg").textContent=`refused (${r.status}): ${d.error||"?"}`;return}
+ delete spent[c.id];$("#note").value="";
+ const msg=d.state==="approved"?`approved #${c.id}: pack file written for ${d.pack.length} key(s)`:`rejected #${c.id} (${reason}): `+(d.next?`next recipe ${d.next} queued`:`no recipe left, key is ${d.item}`);
+ const fresh=await (await fetch(`/api/gallery/items?key=${encodeURIComponent(it.key)}`)).json();const ni=fresh.items&&fresh.items[0];
+ if(ni){Object.assign(it,ni);const card=[...document.querySelectorAll("#grid .c")].find(x=>x._it===it);if(card){const s=card.querySelector(".strip");if(s)s.remove();if(it.candidates.length)card.appendChild(strip(it));
+  card.classList.toggle("bad",it.issues.length>0);if(it.done){const bx=card.querySelectorAll(".pair .box")[1];if(bx)bx.innerHTML=`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`}}}
+ if(cur===it){openModal(it,(it.candidates||[]).find(x=>x.id===c.id)||null);$("#rmsg").textContent=msg}}
+$("#approve").onclick=()=>decide("approve");$("#reject").onclick=()=>decide("reject");
 function render(){if(!cur)return;
- document.querySelectorAll("#modes button").forEach(b=>{b.classList.toggle("on",b.dataset.m===mode);b.disabled=!cur.done&&b.dataset.m!=="side"});
+ document.querySelectorAll("#modes button").forEach(b=>{b.classList.toggle("on",b.dataset.m===mode);b.disabled=!hasShown()&&b.dataset.m!=="side"});
  const side=mode==="side";$("#side2").style.display=side?"flex":"none";$("#stage").style.display=side?"none":"block";
  $("#slab").style.display=mode==="wipe"||mode==="blend"?"":"none";$("#slab").firstChild.textContent=mode==="blend"?"upscale opacity ":"wipe ";
  if(side)return;
- const hw=cur.hd?cur.hd[0]:cur.orig[0]*4,hh=cur.hd?cur.hd[1]:cur.orig[1]*4,z=$("#zoom").value;
+ const ss=shownSize(),hw=ss?ss[0]:cur.orig[0]*4,hh=ss?ss[1]:cur.orig[1]*4,z=$("#zoom").value;
  const f=z==="fit"?Math.min(innerWidth*0.9/hw,innerHeight*0.68/hh):+z;const W=Math.round(hw*f),H=Math.round(hh*f);
  const st=$("#stage");st.style.width=W+"px";st.style.height=H+"px";
  const v=+$("#wipe").value,sh=$("#sh");

@@ -91,7 +91,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     if method == "POST" {
         const LEGACY: [&str; 7] = ["/api/local-run/start", "/api/local-run/stop", "/api/local-run/seed", "/api/local-run/plan", "/api/ladder/start", "/api/ladder/stop", "/api/ladder/loop"];
-        const KNOWN: [&str; 9] = ["/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/gatefix", "/api/ladder/integrate"];
+        const KNOWN: [&str; 10] = ["/api/gallery/review", "/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/gatefix", "/api/ladder/integrate"];
         let Mode::Cvs2(root) = mode else { return Response::empty(501) };
         if LEGACY.contains(&path) || path == "/api/ladder/integrate" {
             return legacy();
@@ -105,6 +105,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
             return Response::empty(400);
         }
         let reply = match path {
+            "/api/gallery/review" => crate::gallery::review(root, crate::gallery::coord_addr(), body),
             "/api/backlog" => crate::backlog::save(root, body),
             "/api/backlog/sync" => crate::backlog::sync(root),
             "/api/backlog/publish" => crate::backlog::publish(root),
@@ -206,15 +207,22 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
         "/api/gallery/items" => {
             let num = |k: &str, d: usize| q.get(k).and_then(|v| v.parse().ok()).unwrap_or(d);
             let arg = |k: &str| q.get(k).map(String::as_str).unwrap_or("");
-            Response::json(200, &crate::gallery::items_class(root, arg("group"), arg("class"), arg("state"), num("offset", 0), num("limit", 300)))
+            let addr = crate::gallery::coord_addr();
+            Response::json(200, &crate::gallery::items_review(root, addr, arg("group"), arg("class"), arg("state"), arg("key"), num("offset", 0), num("limit", 300)))
         }
         "/gallery" => Response { status: 308, content_type: "text/plain", body: vec![], script_src: "'unsafe-inline'", location: Some("/gallery/") },
         "/gallery/" | "/gallery/index.html" => match std::fs::read(root.join("docs/hd-gallery.html")) {
             Ok(body) => Response { status: 200, content_type: "text/html; charset=utf-8", body, script_src: "'unsafe-inline'", location: None },
             Err(_) => Response::empty(404),
         },
-        p if p.starts_with("/gallery/orig/") || p.starts_with("/gallery/hd/") => {
-            let (dir, key) = if let Some(k) = p.strip_prefix("/gallery/orig/") { (crate::gallery::ORIG_DIR, k) } else { (crate::gallery::HD_DIR, &p[12..]) };
+        p if p.starts_with("/gallery/orig/") || p.starts_with("/gallery/hd/") || p.starts_with("/gallery/cand/") => {
+            let (dir, key) = if let Some(k) = p.strip_prefix("/gallery/orig/") {
+                (crate::gallery::ORIG_DIR, k)
+            } else if let Some(k) = p.strip_prefix("/gallery/cand/") {
+                (crate::gallery::CAND_DIR, k)
+            } else {
+                (crate::gallery::HD_DIR, &p[12..])
+            };
             let key = decode(key);
             match crate::gallery::safe_path(&root.join(dir), &key).and_then(|f| std::fs::read(f).ok()) {
                 Some(body) => Response { status: 200, content_type: "image/png", body, script_src: "'unsafe-inline'", location: None },

@@ -7,7 +7,7 @@ The HD art gallery is a page in the native dashboard app (`tools/dashboard-tauri
 Double-click `Matching Dashboard.command` and click **HD art gallery** in the header (next to Backlog board). The link appears when the checkout has `docs/hd-gallery.html`. The Python dashboard server has no gallery.
 
 - **Sidebar:** progress per group, either one AFS02 texture entry or one sprite set.
-- **Filter:** all, upscaled, missing, issues; plus a card-size slider.
+- **Filter:** all, upscaled, missing, issues, candidates in review, any candidate; plus a card-size slider.
 - **Cards:** original on the left (nearest-neighbour), upscale on the right. Click a card for a large side-by-side view.
 - **Rescan:** press it after adding files. The first open of a session scans the exports (a few seconds for about 178,000 files).
 - **Unmatched HD files:** files under the HD folder whose path matches no original.
@@ -25,6 +25,11 @@ Double-click `Matching Dashboard.command` and click **HD art gallery** in the he
   - Checked on 2026-11-24 with planted shifts: exact 4x nearest-neighbour 100; shifted (1, 0) measured +1.00, +0.00; (0.5, -0.5) measured +0.50, -0.50; (2, 1) on a 256 px texture measured +2.03, +1.04; a smoothed resize 100.
   - The score measures position only, not quality: a blurry or recoloured upscale that sits in the right place still scores 100.
 - **Score alignment** (toolbar) scores every loaded upscaled card and adds a badge; the info line counts the misaligned ones.
+- **Pipeline candidates (P134):** with the HD coordinator running (`python3 tools/hd_coord.py serve`, docs/hd-pipeline.md), each card shows a strip of its candidates: number and state (in review blue, approved green, rejected grey, invalid red), recipe, method, worker, seconds, hard-check failures (✗) and soft flags (⚑). The info line says whether the coordinator answered and how many candidates wait.
+  - Click a candidate to open it in the compare view in place of the pack file (all four modes, grid and alignment score). Buttons above the details switch between the pack file and each candidate, and between `post.png` (what would go into the pack) and `raw.png` (the model's output).
+  - **Approve** copies the candidate into `assets/hd/pack/` for the key and its duplicates; **reject** needs a reason from the coordinator's list and takes an optional note, keeps the candidate and queues the next recipe. Only candidates in review can be decided; the answer line says what the coordinator did.
+  - The time the candidate was on screen goes with the decision, so `hd_coord.py report` shows time per review.
+  - The gallery never writes the coordinator database: it asks the coordinator over loopback (`CVS2_HD_COORD`, default `127.0.0.1:8765`).
 
 The folders are fixed: originals under `assets/`, upscales under `assets/hd/pack/`, expected scale 4x.
 
