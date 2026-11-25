@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+/* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
+extern f32 dm09_01_04_arrive[57];
 #include "m2c.h"
 extern void (*dm09_01_move_jp__38[])();
 void dm09_01_move();

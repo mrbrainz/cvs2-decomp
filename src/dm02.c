@@ -1,6 +1,18 @@
 #include "common.h"
 #include "plw.h"
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
+/* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
+extern f32 dm02_001_pull_pos[12];
+extern f32 dm02_010_pos_tbl[4][3];
+extern f32 dm02_ang_move_tbl[2][3];
+extern f32 dm02_pos_move_tbl[7][3];
+extern f32 dm02_pos_tbl[22][3];
+extern f32 mv05_team1_pos[2][3];
+extern f32 mv05_team2_pos[12][3];
+extern f32 mv05_team3_pos[18][3];
+extern f32 mv17_team1_pos[2][3];
+extern f32 mv17_team2_pos[36];
+extern f32 mv17_team3_pos[54];
 #include "m2c.h"
 static s32 reader_pl_type(PLW *wk);
 extern void (*dm02_id_jmp__38[])();
