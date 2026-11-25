@@ -19,7 +19,7 @@ void draw_here();
 extern u8 old_sw_data[];
 extern void (*sel_main_main__157[])();
 void HereDemoMain();
-void TextSelect();
+void TextSelect(void);
 void sel_main(void);
 void sel_main(void) {
     s32 i;
@@ -541,10 +541,63 @@ static s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 static void tex_select_sub(PLW *wk);
 void sel_stage();
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", TextSelect);
+static void tex_select_sub(PLW *wk);
+void TextSelect(void) {
+    s32 i;
+    PLW *p;
+    s32 k;
+    SelSw2 *dst;
+    SelSw2 *src;
+    s32 j;
+    SelSw2 *d2;
+    SelSw2 *s2;
+
+    switch (SelectWork.unk_08) {
+    case 0:
+    case 1:
+    case 2:
+        p = player_work;
+        for (i = 0; i < 2; i++, p++) {
+            tex_select_sub(p);
+        }
+        break;
+    case 3:
+        sel_stage();
+        break;
+    default:
+        Sys->unk_000[3] += 1;
+        load_player_face(3);
+        if (Sys->unk_03B[0x1E] != 0) {
+            load_req(6);
+            load_req(0);
+        }
+        break;
+    }
+    p = player_work;
+    for (i = 0; i < 2; i++, p++) {
+        pl_sel_disp(p);
+    }
+    src = (SelSw2 *)player_work[0].unk_4EC;
+    dst = (SelSw2 *)old_sw_data;
+    k = 5;
+    do {
+        k -= 1;
+        *dst = *src;
+        src++;
+        dst++;
+    } while (k > 0);
+    s2 = (SelSw2 *)player_work[1].unk_4EC;
+    d2 = (SelSw2 *)(old_sw_data + 0x14);
+    j = 5;
+    do {
+        j -= 1;
+        *d2 = *s2;
+        s2++;
+        d2++;
+    } while (j > 0);
+}
 
 extern void (*tex_sel_sub_jmp__960[])();
-static void tex_select_sub(PLW *wk);
 static void tex_select_sub(PLW *wk) {
     s8 temp_a1;
 
