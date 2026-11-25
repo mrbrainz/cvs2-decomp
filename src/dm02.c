@@ -42,7 +42,101 @@ void dm02_move_000(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_001);
+void dm02_move_001(PLW *wk);
+void dm02_move_001(PLW *wk) {
+    s8 r;
+    s16 t;
+    f32 f;
+
+    r = wk->unk_004;
+    switch (r) {
+    case 0:
+        if ((u8)wk->unk_021 == 0) {
+            if ((s32)SelectWork.unk_0A >= wk->timer) {
+                wk->unk_004 = r + 1;
+                wk->unk_002 = 1;
+                wk->timer = 0x28;
+            }
+        } else {
+            if ((s32)SelectWork.unk_0A >= wk->timer) {
+                wk->unk_004 = r + 1;
+                wk->disp_flags |= 0x4400;
+                M2C_FIELD(wk, s32 *, 0x100) = 0;
+                M2C_FIELD(wk, f32 *, 0x104) = 0.0f;
+                wk->scale_x = 1.0f;
+                wk->scale_y = 1.0f;
+                wk->scale_z = 1.0f;
+                wk->unk_002 = 1;
+                if ((u8)wk->unk_021 == 2) {
+                    wk->timer = 10;
+                } else {
+                    wk->timer = 20;
+                }
+                t = wk->timer;
+                f = 0.5f / (f32)(s16)(t + t * (t - 1) / 2);
+                wk->unk_070 = f;
+                wk->unk_054 = f * (f32)wk->timer;
+                wk->unk_070 = -wk->unk_070;
+            }
+        }
+        break;
+    case 1:
+        if ((u8)wk->unk_021 == 0) {
+            switch (wk->unk_005) {
+            case 0:
+                if (--wk->timer <= 0) {
+                    wk->timer = 10;
+                    wk->alpha = 1.0f;
+                    wk->disp_flags |= 0x20;
+                    wk->unk_054 = 1.0f / (f32)wk->timer;
+                    wk->unk_005++;
+                }
+                break;
+            case 1:
+                if (--wk->timer <= 0) {
+                    wk->unk_004++;
+                    wk->unk_002 = 0;
+                } else {
+                    wk->alpha = wk->alpha - wk->unk_054;
+                }
+                break;
+            }
+        } else {
+            if (!(SelectWork.unk_0A & 3)) {
+                sel_spark_set(wk);
+            }
+            switch (wk->unk_005) {
+            case 0:
+                if (--wk->timer <= 0) {
+                    wk->unk_005++;
+                    wk->timer = 30;
+                    f = 1.0f / (f32)wk->timer;
+                    wk->unk_078 = f;
+                    wk->unk_05C = f * (f32)wk->timer;
+                    wk->unk_078 = -wk->unk_078;
+                } else {
+                    M2C_FIELD(wk, f32 *, 0x104) = M2C_FIELD(wk, f32 *, 0x104) - wk->unk_054;
+                    wk->unk_054 = wk->unk_054 + wk->unk_070;
+                }
+                break;
+            case 1:
+                if (--wk->timer <= 0) {
+                    wk->unk_004++;
+                    wk->unk_002 = 0;
+                } else {
+                    wk->scale_x = wk->scale_x - wk->unk_05C;
+                    wk->unk_05C = wk->unk_05C + wk->unk_078;
+                    wk->scale_y = wk->scale_z = wk->scale_x;
+                }
+                break;
+            }
+        }
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_002);
 
