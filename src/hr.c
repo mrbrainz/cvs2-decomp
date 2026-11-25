@@ -58,7 +58,7 @@ static M2C_UNK hr_put_groove(M2C_UNK arg0, s32 arg1, s32 arg2);
 static void hr_put_name(s32 arg0, s32 arg1, s32 arg2);
 static M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2);
 static M2C_UNK hr_put_gp00(M2C_UNK arg0, s32 arg1, s32 arg2);
-M2C_UNK hr_put_plname00(M2C_UNK, s32, s32);
+static M2C_UNK hr_put_plname00(M2C_UNK arg0, s32 arg1, s32 arg2);
 void hr_put00(void);
 void hr_put00(void) {
     s32 temp_s0;
@@ -264,9 +264,43 @@ INCLUDE_ASM("asm/nonmatchings/hr", hr_put_time);
 
 void no2code(void *, void *);
 extern u8 player_name_init_tbl[];
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_plname00);
-
 void no2code(void *, void *);
+static M2C_UNK hr_put_plname00(M2C_UNK arg0, s32 arg1, s32 arg2) {
+    char buf[32];
+    s16 temp_a3;
+    s16 i;
+    s8 *p;
+
+    temp_a3 = *(s16 *)((u8 *)Sys + 0x16);
+    p = RankingWork.v_s8 + temp_a3 * 0x160;
+    p += arg2 << 5;
+    for (i = 0; i < 4; i++) {
+        if (p[i] == 0x30) {
+            break;
+        }
+    }
+    switch (i) {
+    case 1:
+        no2code(&player_name_init_tbl[p[0] * 8], buf);
+        GTrPrint((s16)arg0, (s16)(arg1 + 0x15), 8, buf);
+        break;
+    case 2:
+        no2code(&player_name_init_tbl[p[0] * 8], buf);
+        GTrPrint((s16)arg0, (s16)(arg1 + 8), 8, buf);
+        no2code(&player_name_init_tbl[p[1] * 8], buf);
+        GTrPrint((s16)arg0, (s16)(arg1 + 0x20), 8, buf);
+        break;
+    case 3:
+        no2code(&player_name_init_tbl[p[0] * 8], buf);
+        GTrPrint((s16)arg0, (s16)(arg1 + 1), 8, buf);
+        no2code(&player_name_init_tbl[p[1] * 8], buf);
+        GTrPrint((s16)arg0, (s16)(arg1 + 0x15), 8, buf);
+        no2code(&player_name_init_tbl[p[2] * 8], buf);
+        GTrPrint((s16)arg0, (s16)(arg1 + 0x29), 8, buf);
+        break;
+    }
+}
+
 
 extern u8 player_name_init_tbl[];
 static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
