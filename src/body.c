@@ -319,7 +319,7 @@ static void suv_disp_timer(void);
 static void game_round_end_ck();
 static void turbo_check();
 M2C_UNK nando_move();
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 extern s32 SystemSleep;
 M2C_UNK CS_PauseCheck();
 M2C_UNK CS_PauseMove();
@@ -337,9 +337,9 @@ void body_main(void) {
         if (Sys->unk_03B[0xCC] == 0) {
             CS_PauseCheck();
         }
-        if (*CS_Pause_Work != 0) {
+        if (CS_Pause_Work.unk_00 != 0) {
             CS_PauseMove();
-            if (*CS_Pause_Work == 0) {
+            if (CS_Pause_Work.unk_00 == 0) {
                 return;
             }
             if (SystemSleep != 0) {
@@ -348,7 +348,7 @@ void body_main(void) {
             if (Sys->unk_03B[0xB] == 1) {
                 suv_disp_timer();
             }
-            if ((*CS_Pause_Work != 0) || (Sys->unk_000[4] == 0)) {
+            if ((CS_Pause_Work.unk_00 != 0) || (Sys->unk_000[4] == 0)) {
                 GameTransSet((s32 *) draw_game);
                 return;
             }

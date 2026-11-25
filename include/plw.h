@@ -811,6 +811,41 @@ PLW_CHECK(SELECT_WORK, unk_16, 0x16);
 PLW_CHECK(SELECT_WORK, unk_1F, 0x1F);
 typedef char check_SELECT_WORK_size[(sizeof(SELECT_WORK) == 0x20) ? 1 : -1];
 
+/* Pause-menu work, global CS_Pause_Work at 0x517AD0, size 0x40 (D16, 2026-11-25).
+ * Field widths from every %lo(CS_Pause_Work + off) load/store and base-register access in
+ * asm/nonmatchings (cs_2DACE0, body, game, serifu, vib, pl_19DC50): CS_PauseInit 0x2DB3E0 stores
+ * sb 0x00-0x07/0x0C-0x0F/0x18-0x1B, sh 0x08/0x0A, sw 0x10/0x14/0x1C. Meanings UNVERIFIED. */
+typedef struct CS_PAUSE_WORK {
+    /* 0x00 */ s8 unk_00;       /* lb everywhere; nonzero = paused (body_main, game, vib), bit 4 tested in CS_PauseMove */
+    /* 0x01 */ s8 unk_01;       /* CS_PauseInit, Vib_req */
+    /* 0x02 */ u8 unk_02;       /* lbu in CS_PauseDraw00 0x2DBE84 */
+    /* 0x03 */ s8 unk_03;       /* CS_PauseMove clears it */
+    /* 0x04 */ s8 unk_04;
+    /* 0x05 */ s8 unk_05;
+    /* 0x06 */ s8 unk_06;
+    /* 0x07 */ s8 unk_07;
+    /* 0x08 */ s16 unk_08;      /* screen-saver countdown, CS_PauseDrawSaver reloads 0x4650 on input */
+    /* 0x0A */ s16 unk_0A;      /* screen-saver fade step 0..10, CS_PauseDrawSaver */
+    /* 0x0C */ s8 unk_0C;       /* CS_PauseMove switch index */
+    /* 0x0D */ s8 unk_0D;
+    /* 0x0E */ s8 unk_0E;
+    /* 0x0F */ s8 unk_0F;       /* menu cursor: indexes p09_psy in CS_PauseDraw09 */
+    /* 0x10 */ s32 unk_10;      /* sw in CS_PauseInit */
+    /* 0x14 */ s32 unk_14;      /* sw in CS_PauseInit */
+    /* 0x18 */ s8 unk_18;
+    /* 0x19 */ s8 unk_19;
+    /* 0x1A */ s8 unk_1A;
+    /* 0x1B */ s8 unk_1B;       /* lb in CS_PauseDraw04 */
+    /* 0x1C */ s32 unk_1C;      /* sw in CS_PauseInit */
+    /* 0x20 */ s16 unk_20[16];  /* lh 0x20(wk + idx*2) in draw_cursor 0x2DBD3C; sh 0x20/0x22 in CS_PauseMove010; extent UNVERIFIED */
+} CS_PAUSE_WORK;
+PLW_CHECK(CS_PAUSE_WORK, unk_08, 0x8);
+PLW_CHECK(CS_PAUSE_WORK, unk_0C, 0xC);
+PLW_CHECK(CS_PAUSE_WORK, unk_10, 0x10);
+PLW_CHECK(CS_PAUSE_WORK, unk_1C, 0x1C);
+PLW_CHECK(CS_PAUSE_WORK, unk_20, 0x20);
+typedef char check_CS_PAUSE_WORK_size[(sizeof(CS_PAUSE_WORK) == 0x40) ? 1 : -1];
+
 extern SYS *Sys; /* 0x3F2570, gp-relative */
 extern PLW player_work[2]; /* 0x481780, size 0xBA0 => sizeof(PLW) == 0x5D0 */
 

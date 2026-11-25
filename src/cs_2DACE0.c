@@ -142,7 +142,7 @@ static void CS_PauseMove09();
 static void CS_PauseMove10();
 static void CS_PauseMove11();
 static void CS_PauseMove12();
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 static void CS_PauseDraw(void);
 static void CS_PauseDrawSaver(void);
 M2C_UNK SysTransSet();
@@ -164,8 +164,8 @@ static void CS_PauseMove11();
 static void CS_PauseMove12();
 void CS_PauseMove(s8 *arg0);
 void CS_PauseMove(s8 *arg0) {
-    arg0 = CS_Pause_Work;
-    if (CS_Pause_Work[0] & 4) {
+    arg0 = (s8 *)&CS_Pause_Work;
+    if (CS_Pause_Work.unk_00 & 4) {
         arg0[3] = 0;
         SysTransSet(CS_PauseDraw);
     } else {
@@ -262,31 +262,31 @@ static void CS_PauseDraw(void) {
 }
 
 extern u16 Psw[];
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 static void CS_PauseDrawSaver(void) {
     union {
         f32 f[12];
         s32 i[12];
     } u;
-    s16 *w = (s16 *) CS_Pause_Work;
+    CS_PAUSE_WORK *w = &CS_Pause_Work;
     s16 temp_v1;
     s32 col;
 
     if ((Psw[0] | Psw[10]) != 0) {
-        w[4] = 0x4650;
+        w->unk_08 = 0x4650;
     }
-    if (w[4] > 0) {
-        temp_v1 = w[4] - 1;
-        w[4] = temp_v1;
+    if (w->unk_08 > 0) {
+        temp_v1 = w->unk_08 - 1;
+        w->unk_08 = temp_v1;
         if (temp_v1 == 0) {
-            w[5] = 0;
+            w->unk_0A = 0;
         }
         return;
     } else {
-        if (w[5] < 0xA) {
-            w[5] = (s16) (w[5] + 1);
+        if (w->unk_0A < 0xA) {
+            w->unk_0A = (s16) (w->unk_0A + 1);
         }
-        col = ((w[5] * 0xA0) / 10) << 24;
+        col = ((w->unk_0A * 0xA0) / 10) << 24;
         u.f[0] = 0.0f;
         u.f[1] = 0.0f;
         u.f[6] = 640.0f;
@@ -578,7 +578,7 @@ static void CS_PauseMove022(void *arg0) {
     }
 }
 
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 extern const char anon_1077[];
 extern const char anon_1078_003D6748[];
 extern const char anon_1079[];
@@ -590,7 +590,7 @@ static void CS_PauseDraw02(void) {
     draw_mado(0x70, 0xBC, 0x1A0, 0x65);
     pause_pr(0x80, 0xCA, 0x10, exit_msg[0]);
     pause_pr(0x100, 0xE0, 0x10, exit_msg[1]);
-    if (CS_Pause_Work[0xf] == 0) {
+    if (CS_Pause_Work.unk_0F == 0) {
         var_a2 = 0x11;
         var_s0 = 0x14;
     } else {
@@ -774,14 +774,14 @@ static void CS_PauseMove032(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
 }
 
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 void CS_PauseDraw03_sub(s32, s32, s32, s32, s32);
 extern s32 pause_str[];
 static void CS_PauseDraw03(void) {
     s32 text_len;
     s32 temp_s1;
     s32 var_s1;
-    s32 base = (s32)CS_Pause_Work;
+    s32 base = (s32)&CS_Pause_Work;
 
     draw_mado(0x20, 0x5A, 0x240, 0x20);
     temp_s1 = pause_str[2];
@@ -1168,8 +1168,8 @@ static void CS_PauseDraw09(void) {
     t = pause_str[8];
     pause_pr((u32)(0x280 - strlen(t) * 14) >> 1, 0x8A, 0x10, (const char *)t);
     draw_mado(0x60, 0xB2, 0x1C0, 0xAC);
-    y = p09_psy[CS_Pause_Work[0xF]] * 20 + 0xBA;
-    draw_cursor(CS_Pause_Work, 0x60, 0x1C0, y, 0);
+    y = p09_psy[CS_Pause_Work.unk_0F] * 20 + 0xBA;
+    draw_cursor(&CS_Pause_Work, 0x60, 0x1C0, y, 0);
     pause_pr(0x6E, y, 8, anon_987);
     for (i = 0; i < 7; i++) {
         t = p09_str[i];

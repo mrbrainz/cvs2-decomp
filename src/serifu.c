@@ -12,13 +12,13 @@ s32 SerifuInit(void) {
 }
 
 static void serifu_move_sub(s8 pl);
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 void SerifuMove();
 void SerifuMove(void) {
     s8 temp_a0;
 
     temp_a0 = Sys->unk_030;
-    if ((temp_a0 == 0x60) && (CS_Pause_Work[0] == 0) && (screen_fade_ck(temp_a0) == 0) && (Sys->unk_152[0] != 0) && (Sys->unk_03B[0xB] == 5)) {
+    if ((temp_a0 == 0x60) && (CS_Pause_Work.unk_00 == 0) && (screen_fade_ck(temp_a0) == 0) && (Sys->unk_152[0] != 0) && (Sys->unk_03B[0xB] == 5)) {
         serifu_move_sub(0);
         serifu_move_sub(1);
     }
