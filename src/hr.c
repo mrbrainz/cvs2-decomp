@@ -262,6 +262,8 @@ INCLUDE_ASM("asm/nonmatchings/hr", hr_put_wins);
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_time);
 
+void no2code(void *, void *);
+extern u8 player_name_init_tbl[];
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_plname00);
 
 void no2code(void *, void *);
