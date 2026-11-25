@@ -609,7 +609,62 @@ void pit01_mv02_s1(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_n0);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_n1);
+void pit01_mv02_n1(void *arg0);
+void pit01_mv02_n1(void *arg0) {
+    PitWk *wk = (PitWk *)arg0;
+    struct { s8 p[0x4]; s8 v; } *w4 = arg0;
+    s32 v = ((s8 *)wk)[0x20];
+    PLW *p14 = wk->f14;
+    f32 temp_f0;
+    s32 temp_t0;
+
+    if (v == 0) {
+        wk->f2 = 1;
+        temp_t0 = (wk->f21 != 0) ? 0x90 : 0x86;
+        if (p14->unk_1E2 == 0xD8) {
+            wk->f48 = 1.0f;
+        } else {
+            temp_f0 = (f32)(p14->unk_1E2 % 72) / 72.0f;
+            wk->f48 = temp_f0;
+            if (!(temp_f0 < 1.0f)) {
+                wk->f48 = 1.0f;
+            } else if (temp_f0 < 0.0f) {
+                wk->f48 = 0.0f;
+            }
+        }
+        wk->f88 = temp_t0;
+        wk->f2C = model_work + 0x40;
+        wk->f30 = -2.8491f;
+        if (wk->f21 != 0) {
+            wk->f30 = -wk->f30;
+        }
+    } else if ((s8)v == 1) {
+        wk->f2 = 0;
+        if (p14->unk_208 != 0) {
+            wk->f2 = 1;
+            wk->f88 = (wk->f21 != 0) ? 0x96 : 0x8C;
+            wk->f2C = model_work + 0x40;
+        }
+    } else if (w4->v == 0) {
+        wk->f2 = 0;
+        if (p14->unk_208 != 0) {
+            w4->v = w4->v + 1;
+            *(s16 *)((u8 *)wk + 0x1C) = p14->unk_208;
+            wk->f88 = ((wk->f21 != 0) ? 0x96 : 0x8C) + 1;
+            wk->f2C = model_work + 0x40;
+            wk->f2 = 1;
+            wk->f30 = -1.135f;
+            if (wk->f21 != 0) {
+                wk->f30 = -wk->f30;
+            }
+        }
+    } else if (p14->unk_208 != 0) {
+        wk->f2 = 1;
+        wk->f48 = (f32)p14->unk_208 / (f32)*(s16 *)((u8 *)wk + 0x1C);
+    } else {
+        w4->v = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_k0);
 
