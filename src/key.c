@@ -1150,8 +1150,8 @@ static void cmd_delete(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_backspace);
 
-M2C_UNK kbd_input_sub();
-M2C_UNK skb_input_sub();
+void kbd_input_sub(void);
+void skb_input_sub(void);
 static void cmd_input(void) {
     if (M2C_FIELD(kb, u8 *, 0x49) != 0) {
         skb_input_sub();
@@ -1160,9 +1160,157 @@ static void cmd_input(void) {
     kbd_input_sub();
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", kbd_input_sub);
+extern char *kbd_zen_dat[10];
+extern char *kbd_han_moji[];
+extern char *num_tbl;
+extern char anon_1529[];
+s32 strncmp(const char *, const char *, s32);
+char *strchr(const char *, s32);
+M2C_UNK roma_ck();
+void kbd_input_sub(void) {
+    u8 buf[3];
+    s32 m;
+    s32 mode;
+    s32 r;
+    u8 shift;
+    u8 key;
+    s32 c;
+    s32 f;
+    u8 flags;
 
-INCLUDE_ASM("asm/nonmatchings/key", skb_input_sub);
+    if (M2C_FIELD(kb, u8 *, 0x4C) != 0) {
+        cmd_kakutei_all();
+    }
+    shift = shift_key_ck() ? 1 : 0;
+    key = M2C_FIELD(kb, u8 *, 0x53);
+    if (key == 0x87) {
+        key = 0;
+    }
+    if (key == 0x89) {
+        key = 1;
+    }
+    m = mode = inp_mode_get();
+    if (zenkaku_ck() != 0) {
+        if (kanainp_ck() == 0) {
+            if (m < 2) {
+                m = 4;
+            }
+        }
+        strncpy(buf, (s32)(kbd_zen_dat[m + shift * 5] + key * 2), 2);
+        if (m == 4) {
+            f = (buf[0] >= 0x41 && buf[0] < 0x5B) || (buf[0] >= 0x61 && buf[0] < 0x7B);
+            if (f) {
+                buf[1] = mode + 1;
+            }
+        }
+        buf[2] = 0;
+        if (strncmp((char *)buf, anon_1529, 2) == 0) {
+            return;
+        }
+        r = M2C_FIELD(kb, u8 *, 0x4D); r = insert((char *)inbuf, (char *)buf, r, 0x26);
+        M2C_FIELD(kb, u8 *, 0x4D) += (u8)r;
+        if (m == 4) {
+            roma_ck(mode);
+        }
+    } else {
+        if (m < 2) {
+            return;
+        }
+        c = (u8)kbd_han_moji[m + shift * 2 - 2][key];
+        strchr(num_tbl, c);
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 4) {
+            if (c < 0x30 || c > 0x39) {
+                return;
+            }
+        }
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 8) {
+            if (!((c >= 0x30 && c <= 0x39) || c == 0x2D)) {
+                return;
+            }
+        }
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x10) {
+            if (!((c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5A))) {
+                return;
+            }
+        }
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x40) {
+            if (!((c >= 0x30 && c <= 0x39) || c == 0x2D || c == 0x2A || c == 0x23)) {
+                return;
+            }
+        }
+        buf[0] = c;
+        buf[1] = 0;
+        r = insert((char *)basebuf, (char *)buf, M2C_FIELD(kb, u8 *, 0x50), M2C_FIELD(kb, s32 *, 0x18));
+        M2C_FIELD(kb, u8 *, 0x50) += (u8)r;
+    }
+    if (r != 0) {
+        M2C_FIELD(kb, u8 *, 0x4E) = 0;
+    }
+    kmj_kill();
+}
+
+extern char *skb_zen_moji[4];
+extern char *skb_han_moji[2];
+extern u8 *ko_moji;
+void skb_input_sub(void) {
+    u8 buf[3];
+    s32 m;
+    s32 r;
+    s32 c;
+
+    if (M2C_FIELD(kb, u8 *, 0x4C) != 0) {
+        cmd_kakutei_all();
+    }
+    m = inp_mode_get();
+    if (zenkaku_ck() != 0) {
+        strncpy(buf, (s32)(skb_zen_moji[m] + (M2C_FIELD(kb, u8 *, 0x4F) - 10) * 2), 2);
+        buf[2] = 0;
+        if (strncmp((char *)buf, anon_1529, 2) == 0) {
+            goto base;
+        }
+        r = M2C_FIELD(kb, u8 *, 0x4D);
+        r = insert((char *)inbuf, (char *)buf, r, 0x26);
+        M2C_FIELD(kb, u8 *, 0x4D) += (u8)r;
+        if (M2C_FIELD(kb, u8 *, 0x51) != 0) {
+            dakuten_ck(ko_moji);
+        }
+    } else {
+        if (m < 2) {
+            return;
+        }
+        c = (u8)skb_han_moji[m - 2][M2C_FIELD(kb, u8 *, 0x4F) - 10];
+        strchr(num_tbl, c);
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 4) {
+            if (c < 0x30 || c > 0x39) {
+                return;
+            }
+        }
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 8) {
+            if (!((c >= 0x30 && c <= 0x39) || c == 0x2D)) {
+                return;
+            }
+        }
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x10) {
+            if (!((c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5A))) {
+                return;
+            }
+        }
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x40) {
+            if (!((c >= 0x30 && c <= 0x39) || c == 0x2D || c == 0x2A || c == 0x23)) {
+                return;
+            }
+        }
+        buf[0] = c;
+        buf[1] = 0;
+base:
+        r = insert((char *)basebuf, (char *)buf, M2C_FIELD(kb, u8 *, 0x50), M2C_FIELD(kb, s32 *, 0x18));
+        M2C_FIELD(kb, u8 *, 0x50) += (u8)r;
+    }
+    if (r != 0) {
+        M2C_FIELD(kb, u8 *, 0x4E) = 0;
+    }
+    kmj_kill();
+}
 
 extern u8 inbuf[];
 static void key_enter(void) {
