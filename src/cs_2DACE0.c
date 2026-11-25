@@ -1222,7 +1222,7 @@ static asm void CS_PauseMove082(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw08);
 
-void CS_PauseMove091(CS_PAUSE_WORK *wk);
+static void CS_PauseMove091(CS_PAUSE_WORK *wk);
 static void CS_PauseDraw09(void);
 static void CS_PauseMove090();
 static void CS_PauseMove092();
@@ -1250,7 +1250,76 @@ static void CS_PauseMove090(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove091);
+static void train_opt_def();
+static void train_opt_def();
+extern s8 p09_max[7];
+s32 joy_cancel_ck_each(s8);
+static void CS_PauseMove091(CS_PAUSE_WORK *wk) {
+    s8 max;
+    u16 i;
+    CS_TRAIN_WORK *tw = &CS_Train_Work;
+    u16 pad;
+    s8 old;
+    s8 v;
+    s16 cnt;
+
+    cnt = wk->unk_20[0] + 1;
+    wk->unk_20[0] = cnt;
+    if (cnt > 15) {
+        wk->unk_20[0] = 0;
+    }
+    i = (wk->unk_00 & 1) ? 0 : 1;
+    pad = Psw[2 + i * 10] | Psw[8 + i * 10];
+    max = p09_max[wk->unk_0F];
+    if (joy_ok_ck_each((s8) i) != 0) {
+        switch (wk->unk_0F) {
+        case 6:
+            wk->unk_0D++;
+            break;
+        case 5:
+            train_opt_def();
+            break;
+        default:
+            return;
+        }
+        pause_se(0x92, 0);
+    } else if (joy_cancel_ck_each((s8) i) != 0) {
+        wk->unk_0D++;
+        pause_se(0x93, 0);
+    } else if (pad & 2) {
+        if (++wk->unk_0F > 6) {
+            wk->unk_0F = 0;
+        }
+        wk->unk_20[0] = 0;
+        pause_se(0x90, 0);
+    } else if (pad & 1) {
+        if (--wk->unk_0F < 0) {
+            wk->unk_0F = 6;
+        }
+        wk->unk_20[0] = 0;
+        pause_se(0x90, 0);
+    } else if (pad & 8) {
+        old = tw->unk_10[wk->unk_0F];
+        v = old + 1;
+        if (max - 1 < v) {
+            v = 0;
+        }
+        if (old != v) {
+            tw->unk_10[wk->unk_0F] = v;
+            pause_se(0x91, 0);
+        }
+    } else if (pad & 4) {
+        old = tw->unk_10[wk->unk_0F];
+        v = old - 1;
+        if (v < 0) {
+            v = max - 1;
+        }
+        if (old != v) {
+            tw->unk_10[wk->unk_0F] = v;
+            pause_se(0x91, 0);
+        }
+    }
+}
 
 static void CS_PauseMove092();
 static void CS_PauseMove092(void *arg0) {
@@ -1400,7 +1469,6 @@ static void CS_PauseMove12(void *arg0) {
 
 extern CS_OPTION_WORK CS_Option_Work;
 static void player_set_def();
-static void train_opt_def();
 void CS_TrainInit();
 void CS_TrainInit(void) {
     memset((s32) &CS_Train_Work, 0, 0x40);
@@ -1419,7 +1487,6 @@ static void player_set_def(void) {
     memcpy((s32 *) CS_Train_Work.unk_08, (s32 *) (train_def_tbl + 8), 8);
 }
 
-static void train_opt_def();
 static void train_opt_def(void) {
     memcpy((s32 *) CS_Train_Work.unk_10, (s32 *) (train_def_tbl + 0x10), 8);
 }
