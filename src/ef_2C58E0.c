@@ -138,11 +138,89 @@ static void ef_nagenuke_move(PLW *wk) {
     wk->timer = (s16) (wk->timer + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_blocking_set);
+static void ef_blocking_move(void *arg0);
+typedef struct { s16 x, y; } BLK_POS;
+extern BLK_POS pl_blocking_pos_air[];
+extern BLK_POS pl_blocking_pos_sit[];
+extern BLK_POS pl_blocking_pos_stand[];
+void ef_blocking_set(PLW *wk);
+void ef_blocking_set(PLW *wk) {
+    PLW *p;
+    s32 i;
+    s32 j;
+    s16 x;
+    s16 y;
+
+    for (i = 0, j = 0; ((i << 0x18) >> 0x18) < 3; i = ((i + 1) << 0x18) >> 0x18, j += 2) {
+        if ((p = (PLW *)Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        M2C_FIELD(p, void **, 0x10) = (void *)ef_blocking_move;
+        M2C_FIELD(p, void **, 0x18) = wk;
+        p->unk_001 = wk->unk_001;
+        p->unk_08C = wk->unk_548;
+        p->disp_flags = 0x10;
+        p->unk_020 = (s8)i;
+        p->timer = 0;
+        p->timer2 = 0;
+        p->timer2 = 0x16;
+        p->unk_0AC = 0;
+        if (i != 0) {
+            p->unk_024 = 0;
+        } else {
+            p->unk_024 = 1;
+        }
+        p->disp_flags |= 0x400;
+        p->scale_z_bits = 0x3F800000;
+        p->scale_y_bits = 0x3F800000;
+        p->scale_x_bits = 0x3F800000;
+        switch ((i << 0x18) >> 0x18) {
+        case 0:
+            p->unk_024 = 0;
+            M2C_FIELD(p, u8 *, 0x21) = 0x7D;
+            p->unk_022 = j;
+            break;
+        case 1:
+            p->unk_024 = 1;
+            M2C_FIELD(p, u8 *, 0x21) = 0x7E;
+            p->unk_022 = j;
+            break;
+        case 2:
+            p->unk_024 = 1;
+            M2C_FIELD(p, u8 *, 0x21) = 0x8A;
+            p->unk_022 = 5;
+            break;
+        }
+        p->unk_088 = M2C_FIELD(p, u8 *, 0x21);
+        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
+        if (wk->unk_157 != 0) {
+            x = pl_blocking_pos_air[wk->unk_001].x;
+            y = pl_blocking_pos_air[wk->unk_001].y;
+        } else if (wk->unk_1B7 != 0) {
+            x = pl_blocking_pos_sit[wk->unk_001].x;
+            y = pl_blocking_pos_sit[wk->unk_001].y;
+        } else {
+            x = pl_blocking_pos_stand[wk->unk_001].x;
+            y = pl_blocking_pos_stand[wk->unk_001].y;
+        }
+        if (wk->dir != 0) {
+            p->pos_x = wk->pos_x - x;
+        } else {
+            p->pos_x = wk->pos_x + x;
+        }
+        p->pos_y = wk->pos_y + y;
+        p->unk_048_bits = 0x3F800000;
+        p->unk_04C_bits = 0x3F800000;
+        p->unk_050_bits = 0x3F800000;
+        p->dir = wk->dir;
+        p->disp_flags |= 0x40;
+        p->unk_026 = 4;
+        p->unk_027 = 1;
+    }
+}
 
 extern s8 set07_cnt_tbl2[8];
 extern s32 set07_mot_tbl2[];
-static void ef_blocking_move(void *arg0);
 static void ef_blocking_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *a1c = arg0;
     struct { s8 p[0x48]; f32 a; f32 b; } *f = arg0;
