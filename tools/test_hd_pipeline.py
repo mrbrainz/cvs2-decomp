@@ -285,6 +285,71 @@ class Http(CoordinatorCase):
             srv.shutdown(); srv.server_close()
 
 
+class Script(unittest.TestCase):
+    """tools/hd_pipeline.sh: dry runs with temporary settings, and a real run/stop of a loopback coordinator."""
+    SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hd_pipeline.sh")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.conf = os.path.join(self.tmp.name, "pipeline.env")
+        write_bytes(self.conf, b"HD_LAN_HOST=10.9.8.7\nHD_MINI_SSH=u@10.9.8.6\n")
+        self.env = dict(os.environ, HD_CONF=self.conf, HD_RUN_DIR=os.path.join(self.tmp.name, "run"),
+                        HD_HD=os.path.join(self.tmp.name, "hd"), HD_PORT="18765")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def sh(self, *args, **env):
+        import subprocess
+        r = subprocess.run(["bash", self.SH, *args], env=dict(self.env, **env), capture_output=True, text=True, timeout=60)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_syntax_help_and_unknown(self):
+        import subprocess
+        self.assertEqual(subprocess.run(["bash", "-n", self.SH]).returncode, 0)
+        code, out = self.sh("help")
+        self.assertEqual(code, 0); self.assertIn("start [all|coord|main|mini]", out)
+        self.assertEqual(self.sh("bogus")[0], 2)
+
+    def test_dry_start_and_stop(self):
+        code, out = self.sh("start", HD_DRY="1")
+        self.assertEqual(code, 0, out)
+        wins = [l for l in out.splitlines() if l.startswith("would open Terminal window")]
+        self.assertEqual([w.rsplit(" ", 2)[1:] for w in wins], [["'run'", "'coord'"], ["'run'", "'main'"], ["'run'", "'mini'"]])
+        self.assertIn("'HD_LAN_HOST=10.9.8.7'", wins[0]); self.assertIn("'HD_PORT=18765'", wins[0])   # windows get the settings
+        self.assertIn("u@10.9.8.6:~/cvs2-hd-worker/tools/", out)                                    # worker code synced first
+        code, out = self.sh("start", "--local", HD_DRY="1")
+        self.assertEqual((code, out.count("would open Terminal window")), (0, 2))                  # review: no Mini
+        code, out = self.sh("stop", HD_DRY="1")
+        self.assertEqual(code, 0)
+        self.assertIn("main: not running", out); self.assertIn("coord: not running", out)
+        write_bytes(self.conf, b"HD_LAN_HOST=10.9.8.7\n")
+        code, out = self.sh("start", HD_DRY="1")
+        self.assertIn("worker mini: skipped", out)
+        self.assertEqual(self.sh("start", "mini", HD_DRY="1")[0], 1)
+
+    def test_run_and_stop_a_loopback_coordinator(self):
+        import socket, subprocess, time as t
+        with socket.socket() as so:
+            so.bind(("127.0.0.1", 0)); port = str(so.getsockname()[1])
+        p = subprocess.Popen(["bash", self.SH, "run", "coord", "--local"], env=dict(self.env, HD_PORT=port),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            for _ in range(50):
+                if "coordinator: running" in self.sh("status", HD_PORT=port)[1]:
+                    break
+                t.sleep(0.2)
+            out = self.sh("status", HD_PORT=port)[1]
+            self.assertIn("coordinator: running", out); self.assertIn("items: none", out)
+            code, out = self.sh("stop", "coord", HD_PORT=port)
+            self.assertEqual((code, "coord: stopped" in out), (0, True), out)
+            self.assertEqual(p.wait(5), p.returncode)
+            self.assertIn("coordinator: not running", self.sh("status", HD_PORT=port)[1])
+        finally:
+            if p.poll() is None:
+                p.kill()
+
+
 class Recipes(unittest.TestCase):
     def test_repo_recipes_validate_and_ladder(self):
         r = hd_recipes.load()
