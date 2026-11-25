@@ -3,6 +3,30 @@
 extern void (*sel_item10_jmp__51[])();
 static void sel_item10();
 #include "m2c.h"
+/* D16: the handlers take the object work from Pull_work (sel_item10_set); arg0 field widths over every
+ * a0-relative access in this TU's asm match PLW (s8 0x01-0x06/0x20-0x23, s16 timer 0x1C/0x1E, s32 0x28,
+ * f32 0x30-0x84, s16 0x88). */
+void sel_item05(PLW *wk);
+void sel_item10_00(PLW *wk);
+void sel_item10_01(PLW *wk);
+void sel_item10_02(PLW *wk);
+void sel_item10_03(PLW *wk);
+void sel_item10_04(PLW *wk);
+void sel_item10_05(PLW *wk);
+void sel_item10_06(PLW *wk);
+void sel_item10_07(PLW *wk);
+void sel_item10_08(PLW *wk);
+void sel_item10_09(PLW *wk);
+void sel_item10_10(PLW *wk);
+void sel_item10_11(PLW *wk);
+void sel_item10_12(PLW *wk);
+extern SELECT_WORK SelectWork;
+/* f32 xyz rows: lwc1 at +0/+4/+8 after index * 12 (sel_item10_* asm); row counts from the symbol sizes */
+extern f32 sel_item10_pos0[31][3]; /* 0x3CE710, size 0x174 */
+extern f32 sel_item10_pos1[31][3]; /* 0x3CE890, size 0x174 */
+extern f32 sel_item10_rot0[7][3];  /* size 0x54 */
+extern f32 sel_item10_rot1[7][3];  /* size 0x54 */
+extern f32 p_col_tbl[8][3];        /* 0x3CE520, size 0x60 */
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item05);
 
