@@ -6,9 +6,10 @@ process(job, upscalers) turns one coordinator job (source PNG, catalogue facts, 
             wrap_pad (tiled textures: pad by wrapping so the model sees the neighbours across the seam)
   method    nearest-index (sprite chars), lanczos (Pillow), seedvr2 (callable from hd_worker: local ComfyUI)
   post ops  wrap_crop, exact_scale, alpha_from_source, dematte, reindex, png_rgba, png_indexed
-  checks    hard gates (a candidate failing one is not reviewable) and soft metrics/flags for review
+  checks    hard gates (a candidate failing one is not reviewable) and soft metrics/flags for review;
+            text check (P136): words macOS Vision reads in the source must read the same in the candidate
 Rules: docs/hd-pipeline.md "Validation"."""
-import hashlib, io, struct, time, zlib
+import collections, difflib, hashlib, io, json, os, re, shutil, struct, subprocess, tempfile, time, zlib
 import numpy as np
 from PIL import Image
 
@@ -190,7 +191,128 @@ def reindex(rgb, src_idx, palette, s):
 
 
 # ------------------------------------------------------------------ checks
-def checks(png, job, notes=()):
+# ------------------------------------------------------------------ text check (P136)
+OCR_SWIFT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hd_ocr.swift")
+OCR_CACHE = os.path.expanduser("~/Library/Caches/cvs2-hd/bin")
+OCR_MIN_CONF = 0.5
+WORD = re.compile(r"[A-Z0-9]{3,}")
+
+
+class OcrUnavailable(Exception):
+    pass
+
+
+def ocr_binary():
+    """The compiled tools/hd_ocr.swift for this machine (built once into the cache, keyed by the source hash)."""
+    if os.environ.get("HD_OCR") == "0":
+        raise OcrUnavailable("text check off (HD_OCR=0)")
+    try:
+        with open(OCR_SWIFT, "rb") as f:
+            sha = hashlib.sha256(f.read()).hexdigest()[:12]
+    except OSError as e:
+        raise OcrUnavailable(f"no {OCR_SWIFT}: {e}")
+    exe = os.path.join(OCR_CACHE, f"hd_ocr-{sha}")
+    if os.path.exists(exe):
+        return exe
+    swiftc = shutil.which("swiftc")
+    if not swiftc:
+        raise OcrUnavailable("swiftc not found (Xcode command line tools)")
+    os.makedirs(OCR_CACHE, exist_ok=True)
+    tmp = f"{exe}.{os.getpid()}.tmp"
+    r = subprocess.run([swiftc, "-O", OCR_SWIFT, "-o", tmp], capture_output=True, text=True, timeout=600)
+    if r.returncode:
+        raise OcrUnavailable(f"swiftc failed: {r.stderr[-300:]}")
+    os.replace(tmp, exe)
+    return exe
+
+
+def ocr(images):
+    """[[(text, confidence)] per image] for RGB uint8 arrays, read with macOS Vision (tools/hd_ocr.swift)."""
+    exe = ocr_binary()
+    with tempfile.TemporaryDirectory(prefix="hd_ocr") as d:
+        paths = []
+        for i, rgb in enumerate(images):
+            paths.append(os.path.join(d, f"{i}.png")); Image.fromarray(rgb, "RGB").save(paths[-1])
+        r = subprocess.run([exe, *paths], capture_output=True, text=True, timeout=300)
+    if r.returncode:
+        raise OcrUnavailable(f"hd_ocr exit {r.returncode}: {r.stderr[-300:]}")
+    out = [json.loads(l) for l in r.stdout.splitlines() if l.strip()]
+    if len(out) != len(images) or any("error" in o for o in out):
+        raise OcrUnavailable(f"hd_ocr: {r.stdout[-300:]}")
+    return [[(l["text"], l["conf"]) for l in o["lines"]] for o in out]
+
+
+DICT = "/usr/share/dict/words"
+_dict = None
+
+
+def dictionary():
+    """Upper-case English words by length ({} when the system word list is missing: then every change counts)."""
+    global _dict
+    if _dict is None:
+        _dict = {}
+        try:
+            with open(DICT) as f:
+                for w in f:
+                    w = w.strip().upper()
+                    _dict.setdefault(len(w), set()).add(w)
+        except OSError:
+            pass
+    return _dict
+
+
+def is_word(w):
+    return w in dictionary().get(len(w), ())
+
+
+def misspelt(w):
+    """Not a word, but within a letter or two of one (5+ letters): what a damaged word reads like."""
+    if len(w) < 5 or w.isdigit() or is_word(w):
+        return False
+    near = [x for n in (len(w) - 1, len(w), len(w) + 1) for x in dictionary().get(n, ())]
+    return bool(difflib.get_close_matches(w, near, 1, 0.8))
+
+
+def damaged(source_words, candidate_words):
+    """Source words the candidate damaged, as "SOURCE>CANDIDATE" ("-" when nothing similar was read). A source
+    word that is missing counts when it is a real word, or when its closest candidate reading is a misspelling of
+    one; a candidate reading that is a real word is an improvement (low-resolution sources often read wrong), and
+    codes or glyph rows that are neither are left alone (OCR noise)."""
+    if not dictionary():
+        return [f"{w}>?" for w in (collections.Counter(source_words) - collections.Counter(candidate_words)).elements()]
+    out = []
+    for w in (collections.Counter(source_words) - collections.Counter(candidate_words)).elements():
+        c = (difflib.get_close_matches(w, candidate_words, 1, 0.6) or [None])[0]
+        if c is not None and is_word(c):
+            continue
+        if is_word(w) or (c is not None and misspelt(c)):
+            out.append(f"{w}>{c or '-'}" if c != w else f"{w}>(one fewer)")
+    return sorted(out)
+
+
+def words(lines):
+    """Latin words of 3+ letters or digits from recognised lines (Japanese and short marks are not compared)."""
+    return [w for t, c in lines if c >= OCR_MIN_CONF for w in WORD.findall(t.upper())]
+
+
+def text_check(src, out, s, read=ocr):
+    """{"words": n, "changed": [...]}: words read in the source (Lanczos-scaled to the candidate size, both over
+    grey) that the candidate does not reproduce. None when the source has no readable Latin text."""
+    def over_grey(rgba):
+        rgba = rgba.astype(np.float64)
+        if rgba.shape[2] == 3:
+            return rgba.astype(np.uint8)
+        a = rgba[..., 3:4] / 255.0
+        return np.clip(np.rint(rgba[..., :3] * a + GREY * (1 - a)), 0, 255).astype(np.uint8)
+    ref = lanczos(over_grey(src), s)
+    lines_src, lines_out = read([ref, over_grey(out)])
+    ws = words(lines_src)
+    if not ws:
+        return None
+    return {"words": len(ws), "changed": damaged(ws, words(lines_out))}
+
+
+def checks(png, job, notes=(), read_text=ocr):
     """{"hard": [...], "soft": {...}, "flags": [...]} for a candidate PNG against its job."""
     hard, soft, flags = [], {}, []
     s = job["recipe"]["scale"]; w, h = job["w"] * s, job["h"] * s
@@ -256,6 +378,17 @@ def checks(png, job, notes=()):
         flags.append(f"halo: edge ring {soft['halo_delta']} levels brighter than the source's")
     if soft.get("tile_seam_ratio", 0) > 1.5:
         flags.append(f"tile_seam: wrap edge difference {soft['tile_seam_ratio']}x the source's")
+    if job["class"] != "char_sprite" and read_text is not None:
+        try:
+            t = text_check(src, out, s, read_text)
+        except OcrUnavailable as e:
+            soft["text"] = {"skipped": str(e)}
+        else:
+            if t is not None:
+                soft["text"] = {"words": t["words"], "changed": len(t["changed"])}
+                if t["changed"]:
+                    shown = ", ".join(t["changed"][:8]) + (" ..." if len(t["changed"]) > 8 else "")
+                    flags.append(f"text_damage: {len(t['changed'])} of {t['words']} words read in the source damaged ({shown})")
     return {"hard": hard, "soft": soft, "flags": flags}
 
 

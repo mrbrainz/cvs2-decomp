@@ -6,7 +6,8 @@
 #       Opens one Terminal window per process. all = coordinator, then the worker on this Mac and the worker on the
 #       Mini. The coordinator listens on the LAN address (and 127.0.0.1); --local = 127.0.0.1 only (review, no Mini).
 #       Before a worker starts: ComfyUI must answer on that Mac's loopback (Comfy Desktop is opened if it does not),
-#       and before the Mini starts its worker code is copied over (tools/hd_worker.py, hd_post.py, hd_recipes/).
+#       and before the Mini starts its worker code is copied over (tools/hd_worker.py, hd_post.py, hd_ocr.swift,
+#       hd_recipes/).
 #   tools/hd_pipeline.sh stop [all|coord|main|mini]
 #       Ctrl-C for each (workers first, coordinator last). Unfinished jobs return to the queue when their lease
 #       expires (about 2 minutes); finished results wait in the worker's spool and are sent on its next start.
@@ -96,7 +97,7 @@ sync_mini() {
     [ -n "$HD_MINI_SSH" ] || die "set HD_MINI_SSH=user@address in $CONF"
     act mini_ssh "mkdir -p $HD_MINI_DIR/tools"
     act rsync -a --delete --exclude __pycache__ -e "ssh -i $(q "$HD_MINI_KEY") -o IdentitiesOnly=yes -o BatchMode=yes" \
-        "$ROOT/tools/hd_worker.py" "$ROOT/tools/hd_post.py" "$ROOT/tools/hd_recipes" "$HD_MINI_SSH:$HD_MINI_DIR/tools/"
+        "$ROOT/tools/hd_worker.py" "$ROOT/tools/hd_post.py" "$ROOT/tools/hd_ocr.swift" "$ROOT/tools/hd_recipes" "$HD_MINI_SSH:$HD_MINI_DIR/tools/"
     say "worker code copied to the Mini ($HD_MINI_DIR/tools)"
 }
 
@@ -234,6 +235,6 @@ status) status ;;
 report) cd "$ROOT" && exec python3 tools/hd_coord.py --hd "$HD_HD" report ;;
 sync-mini) sync_mini ;;
 run) run_one "${args[0]:-}" "$local_only" ;;
-help|-h|--help) sed -n '2,30p' "$SELF" | sed 's/^# \{0,1\}//' ;;
+help|-h|--help) sed -n '2,28p' "$SELF" | sed 's/^# \{0,1\}//' ;;
 *) echo "hd_pipeline: unknown command $cmd (try help)" >&2; exit 2 ;;
 esac
