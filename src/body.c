@@ -484,7 +484,170 @@ void body_wait(void) {
     GameTransSet((s32 *) draw_game);
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", body_score);
+static s32 body_score_sub(void);
+void SignBoardSet(s8 arg0, s32 arg1);
+void SignBoardErase(s8 arg0);
+void body_score(void);
+void body_score(void) {
+    s32 temp_v0;
+    s8 temp_v1;
+    s8 *p5;
+    s16 t;
+    s32 i;
+    s8 m;
+
+    temp_v1 = Sys->unk_03B[0xB];
+    if (temp_v1 == 5) {
+        temp_v0 = match_IO_read();
+        switch (temp_v0) {
+        case 1:
+            match_IO_get();
+            Replay_record_net();
+            break;
+        case 0:
+            GameTransSet((s32 *) draw_game);
+            return;
+        case -1:
+            ret_lobby_init(0);
+            return;
+        }
+    } else if ((temp_v1 == 7) && (ReplayWork.v_u8[8] & 0x10)) {
+        Replay_play_main();
+    }
+    p5 = &Sys->unk_000[5];
+    switch (Sys->unk_000[5]) {
+    case 0:
+        *p5 += 1;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0xB4;
+        SignBoardSet(Sys->unk_03B[0xD6], 0);
+        if (Sys->unk_03B[0xB] == 1) {
+            for (i = 0; i < 2; i++) {
+                *(s16 *)&player_work[i].unk_518[0x1C] = player_work[i].unk_1E2;
+                if (Sys->unk_03B[0xD6] == i) {
+                    player_work[i].unk_54B[0] |= 0x10;
+                    *(s16 *)&player_work[i].unk_518[0x26] = recover_hp_calc_s(&player_work[i]);
+                    *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].unk_144 + *(s16 *)&player_work[i].unk_518[0x26];
+                    if (*(s16 *)&player_work[i].unk_518[0x1E] > player_work[i].unk_148) {
+                        *(s16 *)&player_work[i].unk_518[0x26] = player_work[i].unk_148 - player_work[i].unk_144;
+                        *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].unk_148;
+                    }
+                } else {
+                    player_work[i].unk_54B[0] &= ~0x10;
+                    *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].unk_148;
+                    *(s16 *)&player_work[i].unk_518[0x26] = 0;
+                    *(s16 *)&player_work[i].unk_518[0x1C] = 0;
+                }
+            }
+        }
+        easy_boss_sel();
+        break;
+    case 1:
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        t = M2C_FIELD(Sys, s16 *, 0x14) - 1;
+        M2C_FIELD(Sys, s16 *, 0x14) = t;
+        if (t <= 0) {
+            Sys->unk_000[5] += 1;
+        }
+        easy_boss_sel();
+        break;
+    case 2:
+        if (body_score_sub() != 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x97;
+        }
+        t = M2C_FIELD(Sys, s16 *, 0x10) - 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = t;
+        if (t == 0x96) {
+            Sys->unk_000[5] += 1;
+            SignBoardSet(Sys->unk_03B[0xD6], 1);
+        }
+        easy_boss_sel();
+        break;
+    case 3:
+        if (M2C_FIELD(Sys, s16 *, 0x10) == 0x8C) {
+            *p5 += 1;
+        }
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        easy_boss_sel();
+        break;
+    case 4:
+        if (body_score_sub() != 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x3C;
+            SignBoardErase(Sys->unk_03B[0xD6]);
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x10) == 0x3C) {
+            Sys->unk_000[5] += 1;
+        }
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        easy_boss_sel();
+        break;
+    case 5:
+        if (Sys->unk_03B[0xB] == 1) {
+            pl_hp_recover();
+        }
+        M2C_FIELD(Sys, s16 *, 0x12) -= 1;
+        if (Sys->unk_13F[1] == 3 || M2C_FIELD(Sys, s16 *, 0x12) < 0) {
+            Sys->unk_000[5] += 1;
+            if (Sys->unk_03B[0xB] == 5) {
+                com_load_set(1);
+            }
+        }
+        easy_boss_sel();
+        break;
+    case 6:
+        if (Sys->unk_03B[0xB] == 1) {
+            pl_hp_recover();
+        }
+        t = M2C_FIELD(Sys, s16 *, 0x10) - 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = t;
+        if (t < 0) {
+            Sys->unk_000[5] += 1;
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x2A;
+            if (Sys->unk_03B[0xC8] != 0 || Sys->unk_03B[0xCB] == 0 || Sys->unk_03B[0xD6] != -1 || Sys->unk_03B[0xB] == 1) {
+                if (Sys->unk_03B[0xCD] == 0 && Sys->unk_13F[9] == 0) {
+                    screen_fade_set(0, 0x20, 6);
+                } else if (Sys->unk_03B[0xCD] != 0) {
+                    if (Sys->unk_03B[0xCE] == 3) {
+                        screen_fade_set(0xFF000000, 0x10, 1);
+                    } else if (Sys->unk_03B[0xCE] == 4) {
+                        screen_fade_set(0xFFFF0000, 0x10, 1);
+                    } else {
+                        screen_fade_set(-1, 0x10, 1);
+                    }
+                } else {
+                    screen_fade_set(-1, 0x10, 1);
+                }
+            } else if (Sys->unk_03B[0xB] != 0) {
+                screen_fade_set(0, 0x20, 6);
+            }
+            if (Sys->unk_03B[0xCB] != 0) {
+                sdStreamFadeOutN(0x20);
+            }
+            sdAllSeOffN();
+        }
+        break;
+    case 7:
+        if (Sys->unk_03B[0xB] == 1) {
+            pl_hp_recover();
+        }
+        t = M2C_FIELD(Sys, s16 *, 0x10) - 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = t;
+        if (t >= 0) {
+            GameTransSet((s32 *) draw_game);
+            return;
+        }
+        m = Sys->unk_03B[0xB];
+        if (m == 2 || m == 5) {
+            Replay_record_pause();
+        } else if (m == 7) {
+            Replay_play_pause();
+        }
+        Sys->unk_000[4] += 1;
+        return;
+    }
+    game_move_sub();
+    game_sort_sub();
+    GameTransSet((s32 *) draw_game);
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", body_exit);
 
@@ -642,7 +805,6 @@ void round_work_init(void) {
     player_work[1].unk_17C[4] = 0;
 }
 
-static s32 body_score_sub(void);
 static s32 body_score_sub(void) {
     s32 var_s0;
 
