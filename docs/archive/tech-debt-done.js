@@ -1697,5 +1697,24 @@
   "description": "Exporting all 73 sprite sets for the HD gallery (P126, 2026-11-24): set 338 exports 1 of 4 chars, and 23 sets stop part-way through frames/ with IndexError in char_index (ss.py line 57, via frame_png). Frames reference a char past the char table, or the table length is read wrong. Find the real bound from flTransSS/host_ss.c and fix the export so incomplete reference frames do not mislead HD art work.",
   "done_when": "All 73 sets dump with no exception; any frame that really references a missing char is logged and skipped with its address/evidence; test_assets covers the bound on synthetic data; docs/hd-art-gallery.md known-gaps note updated.",
   "origin": "P126 HD gallery export, 2026-11-24."
+ },
+ {
+  "id": "TD-108",
+  "order": 108,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match: Matching / automatch",
+  "read": [
+   "src/dm02.c (dm02_move_004, dm02_move_013)",
+   "src/ratio.c ratio_sel_pl_check"
+  ],
+  "title": "dm02_move_004 matches only with an invented ratio_sel_pl_check argument",
+  "description": "ratio_sel_pl_check(void *) takes one argument and never reads $a1/$a2 (src/ratio.c:212). dm02_move_004 calls it as (p, t) (0a357461, 2026-11-23 swarm batch) and dm02_move_009 (listed as dm02_move_013 when opened) as (p, 1, temp_a2) (c5a6b1d2, automatch). The same pattern was the only way dm02_move_003 matched, and that one was reverted (ea764b9c). Both are byte-identical in the build but break the no-fake-matches rule. Needs the user's call: revert to INCLUDE_ASM (+2) or find a one-argument form that matches.",
+  "done_when": "Both call ratio_sel_pl_check with one argument and still match, or are reverted to asm with the user's approval; game INCLUDE_ASM before/after in the note.",
+  "note": "2026-11-25 (opus-5.5): neither call site sets $a1/$a2 before the jal, so the extra arguments only reuse values already there. dm02_move_009: one-argument form matches, landed (940e282b). dm02_move_004: without `t` the switch value is loaded into $a0 instead of $a1 (12-13 diff lines, all that register); 10 clean variants tried (switch on the field, decl order, s32/u8/s16 t, real prototype, PLW *p local, `!` conditions, default-first switch), best 12 (default: return; first). dm02_move_003 has the same $a1 symptom and stays asm (rejected). Remaining decision: revert dm02_move_004 to INCLUDE_ASM (+1) or keep it. Variants: try/scratch/td108/. 2026-11-25: user chose to revert dm02_move_004; it is INCLUDE_ASM again and rejected in matching.db (e4e45497). ratio_sel_pl_check now has its real prototype `s32 ratio_sel_pl_check(void *arg0);` in dm02.c, so a second argument no longer compiles there. Byte-identical; 522 -> 523 game INCLUDE_ASM. No matched code passes extra arguments to it any more.",
+  "category": "Correctness",
+  "origin": "2026-11-25 D16"
  }
 ];
