@@ -1646,6 +1646,21 @@ def _apply_one(s, tu, fn):
         inc = list(re.finditer(r"^#include .*\n", s, re.M))
         at = inc[-1].end() if inc else 0
         s = s[:at] + decl + "\n" + s[at:]
+    # R240: the TU types the symbol as a struct, or an array of structs/pointers, before the slot; the head filter
+    # below would drop the draft's `extern u8 X[]` and its byte arithmetic would scale by the element size. Map
+    # constant offsets to fields (keeps %lo(X+N)), divisible strides to elements, the rest a draft-typed cast.
+    import match_tu_repair as tr
+    slot_m = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', s)
+    for n, (t, form, line) in tr.draft_decls(head + signature + " {}", fn).items():
+        d = tr.tu_decl(s, n, slot_m.start() if slot_m else len(s))
+        if not d or len(d) < 4 or not slot_m or d[0] > slot_m.start() or tr.same_type(t, form, d):
+            continue
+        view = tr.view_of(s, n, d)
+        if view is None or re.search(rf"\*\)&{re.escape(n)}\)", body):
+            continue
+        brace = body.index("{")
+        body = body[:brace] + tr.view_rewrite(body[brace:], n, t, form, view, minimal=True)
+        head = head.replace(line + "\n", "", 1) if line + "\n" in head else head.replace(line, "", 1)
     s, head, body = reconcile_typedefs(s, fn, head, body)
     new = re.sub(rf'INCLUDE_ASM\("asm/nonmatchings/[^"]+", {fn}\);\n', lambda _: body.rstrip() + "\n", s)
     if new == s:
