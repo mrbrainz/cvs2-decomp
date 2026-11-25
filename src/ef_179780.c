@@ -70,7 +70,35 @@ static void ef_fire_move(void *arg0) {
     ef_fire_jmp_tbl__65[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_179780", ef_fire_int);
+typedef struct { u8 *a; u8 *b; } FireDtEnt;
+extern struct { FireDtEnt *tbl; u32 col; } dt_tbl_00387DC0[];
+extern u8 model_work[];
+void ef_fire_sub_ini(PLW *wk);
+void ef_fire_int(PLW *wk);
+void ef_fire_int(PLW *wk) {
+    PLW *ow;
+
+    ow = wk->owner;
+    wk->unk_004++;
+    wk->unk_005 = 0;
+    wk->vel_y = *dt_tbl_00387DC0[wk->vel_x].tbl[wk->unk_023].a;
+    wk->acc_x = *dt_tbl_00387DC0[wk->vel_x].tbl[wk->unk_023].b;
+    wk->dir = 0;
+    ef_fire_sub_ini(wk);
+    wk->disp_flags |= 0x400;
+    wk->scale_x = ((dt_tbl_00387DC0[wk->vel_x].col >> 16) & 0xFF) / 255.0f;
+    wk->scale_y = ((dt_tbl_00387DC0[wk->vel_x].col >> 8) & 0xFF) / 255.0f;
+    wk->scale_z = (u8)dt_tbl_00387DC0[wk->vel_x].col / 255.0f;
+    wk->disp_flags |= 0x10;
+    wk->unk_048 = 4.0f;
+    wk->unk_04C = 4.0f;
+    wk->unk_050 = 4.0f;
+    wk->unk_021 = wk->vel_y;
+    wk->unk_088 = (u8)wk->unk_021;
+    wk->unk_02C = model_work + 0x20;
+    wk->unk_024 = ow->unk_024;
+    wk->unk_002 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_179780", ef_fire_mov);
 
