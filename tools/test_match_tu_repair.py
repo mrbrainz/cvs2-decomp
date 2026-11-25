@@ -315,5 +315,87 @@ class RedraftTests(unittest.TestCase):
         self.assertEqual(R.redraft_targets(ns(target=['b/k', 'gone/x']), results, live, have), ['b/k'])
 
 
+VIEW_TU = ('#include "common.h"\n'
+           'typedef struct PW {\n    /* 0x00 */ s8 unk_00;\n    /* 0x01 */ u8 unk_01;\n    /* 0x02 */ s16 unk_02;\n'
+           '    /* 0x04 */ s32 unk_04;\n    /* 0x08 */ s16 unk_08[4];\n} PW;\n'
+           'extern PW Pw;\n'
+           'typedef struct { f32 x, y, z, w; } Fad;\n'
+           'extern Fad fad_tbl[];\n'
+           'extern void *ptr_tbl[];\n'
+           'INCLUDE_ASM("asm/nonmatchings/t", f);\n')
+
+
+class ViewTests(unittest.TestCase):
+    """R240: constant offsets into struct-typed TU globals become field accesses (%lo(X+N), not a base register)."""
+
+    def view(self, name):
+        return R.view_of(VIEW_TU, name, R.tu_decl(VIEW_TU, name, VIEW_TU.index('INCLUDE_ASM')))
+
+    def test_layout_offsets(self):
+        v = self.view('Pw')
+        self.assertEqual([(m[0], m[1], m[4]) for m in v['members']],
+                         [(0, 'unk_00', None), (1, 'unk_01', None), (2, 'unk_02', None), (4, 'unk_04', None),
+                          (8, 'unk_08', 4)])
+        self.assertEqual(v['size'], 0x10)
+        lay = R.parse_members('', 'struct', 's8 a; s32 b; s16 c[3];')  # natural alignment pads a to 4
+        self.assertEqual([m[0] for m in lay['members']], [0, 4, 8])
+        self.assertEqual(lay['size'], 16)
+        self.assertIsNone(R.parse_members('', 'struct', 'u32 a : 3;'))  # bitfield: no layout
+
+    def test_scalar_field(self):
+        got = R.view_rewrite('{\n    a = Pw[0];\n    b = M2C_FIELD(Pw, s16 *, 2);\n    c = *(s32 *)(Pw + 4);\n}',
+                             'Pw', 's8', 'array', self.view('Pw'))
+        self.assertIn('a = Pw.unk_00;', got)
+        self.assertIn('b = Pw.unk_02;', got)
+        self.assertIn('c = Pw.unk_04;', got)
+
+    def test_array_field_and_signedness(self):
+        got = R.view_rewrite('{\n    a = *(s16 *)(Pw + 0xC);\n    b = Pw[1];\n    p = &Pw[1];\n}',
+                             'Pw', 's8', 'array', self.view('Pw'))
+        self.assertIn('a = Pw.unk_08[2];', got)
+        self.assertIn('b = (*(s8 *)&Pw.unk_01);', got)  # u8 member read as the draft's s8: same width, own type
+        self.assertIn('p = &(*(s8 *)&Pw.unk_01);', got)
+
+    def test_variable_index_keeps_cast(self):
+        got = R.view_rewrite('{\n    a = Pw[i];\n    q = Pw + i;\n}', 'Pw', 's8', 'array', self.view('Pw'))
+        self.assertIn('a = ((s8 *)&Pw)[i];', got)
+        self.assertIn('q = ((s8 *)&Pw) + i;', got)
+
+    def test_struct_array_strides(self):
+        v = self.view('fad_tbl')
+        got = R.view_rewrite('{\n    a = M2C_FIELD((void *)fad_tbl, f32 *, 0x34);\n    b = *(f32 *)(fad_tbl + i * 0x10 + 8);\n'
+                             '    c = ((f32 *)(fad_tbl + 4))[i * 4];\n    d = *(f32 *)(fad_tbl + i * 8);\n'
+                             '    p = (u8 *)fad_tbl + 0x20;\n}', 'fad_tbl', 'u8', 'array', v)
+        self.assertIn('a = fad_tbl[3].y;', got)
+        self.assertIn('b = fad_tbl[i].z;', got)
+        self.assertIn('c = fad_tbl[i].y;', got)
+        self.assertIn('d = *(f32 *)(((u8 *)&fad_tbl) + i * 8);', got)  # stride 8 does not divide 0x10: byte view
+        self.assertIn('p = ((u8 *)&fad_tbl[2]);', got)
+
+    def test_pointer_array(self):
+        got = R.view_rewrite('{\n    a = *(s32 *)(ptr_tbl + i * 4);\n}', 'ptr_tbl', 'u8', 'array', self.view('ptr_tbl'))
+        self.assertIn('a = (*(s32 *)&ptr_tbl[i]);', got)
+
+    def test_builtin_tu_types_have_no_view(self):
+        self.assertIsNone(R.view_of(TU, 'later_tbl', R.tu_decl(TU, 'later_tbl', 0)))
+        self.assertIsNone(R.view_of(TU, 'rnd_tbl', R.tu_decl(TU, 'rnd_tbl', len(TU))))
+
+    def test_minimal_keeps_byte_views(self):
+        body = '{\n    a = M2C_FIELD(fad_tbl, f32 *, 4);\n    p = (u8 *)fad_tbl + 0x20;\n    b = *(f32 *)(fad_tbl + 0x24);\n}'
+        got = R.view_rewrite(body, 'fad_tbl', 'u8', 'array', self.view('fad_tbl'), minimal=True)
+        self.assertIn('a = M2C_FIELD(fad_tbl, f32 *, 4);', got)
+        self.assertIn('p = (u8 *)fad_tbl + 0x20;', got)
+        self.assertIn('b = fad_tbl[2].y;', got)  # uncasted: would scale by sizeof(Fad) once the draft extern goes
+
+    def test_retype_round_uses_fields(self):
+        draft = 'extern s8 Pw[];\nvoid f(s32 i) {\n    Pw[0] = 1;\n    y = Pw[4];\n    x = Pw[i];\n}\n'
+        new, rules, _ = R.repair_round(draft, 't', 'f', mw(9, 'x', "identifier 'Pw' redeclared"), VIEW_TU, set())
+        self.assertEqual(rules, ['retype'])
+        self.assertIn('Pw.unk_00 = 1;', new)
+        self.assertIn('y = ((s8 *)&Pw)[4];', new)  # a byte of an s32 member: no field of that width
+        self.assertIn('x = ((s8 *)&Pw)[i];', new)
+        self.assertNotIn('extern s8 Pw', new)
+
+
 if __name__ == '__main__':
     unittest.main()

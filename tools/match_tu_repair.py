@@ -186,8 +186,431 @@ def same_type(draft_typ, draft_form, tu):
     return norm(draft_typ) == tu[2] and draft_form == tu[3]
 
 
-def retype(text, fn, name, typ, form):
-    """Rewrite uses of `name` in fn's body through a cast to the draft's own type; drop the draft declaration."""
+# ---------------------------------------------------------------- R240: typed views of struct globals
+#
+# A draft that declares `extern u8 X[]` while the TU types X as a struct (CS_PAUSE_WORK) or an array of structs or
+# pointers (EselFad[], Cam *[]) reads X through byte offsets. A cast view `((u8 *)&X)[N]` is the same object but
+# MWCC loads it through a base register (lui/addiu, then N(reg)) where the game uses %lo(X+N); a field access
+# keeps the folded form. And when the splice drops the draft declaration because the TU declares X first, the
+# draft's byte arithmetic (`X + i * 0xC`) silently scales by the element size. view_rewrite maps constant offsets
+# to the field covering them (from the struct definition in the TU or include/), element indexing where a
+# variable stride divides the element size, and a cast to the draft type everywhere else.
+
+CANON = {'char': 's8', 'signed char': 's8', 'unsigned char': 'u8', 'short': 's16', 'signed short': 's16',
+         'unsigned short': 'u16', 'int': 's32', 'signed int': 's32', 'signed': 's32', 'unsigned int': 'u32',
+         'unsigned': 'u32', 'long': 's32', 'unsigned long': 'u32', 'float': 'f32', 'double': 'f64',
+         'long long': 's64', 'unsigned long long': 'u64'}
+SCALAR_SIZE = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'u64': 8, 's64': 8, 'f64': 8}
+_HEADERS = None
+
+
+def canon_type(t):
+    """'unsigned char' -> 'u8', 'struct  Foo *' -> 'struct Foo *'; qualifiers dropped."""
+    t = ' '.join(re.sub(r'\b(const|volatile|extern|static)\b', '', t).replace('*', ' * ').split())
+    stars = t.count('*')
+    base = t.replace('*', '').strip()
+    base = CANON.get(base, base)
+    return base + (' ' + '*' * stars if stars else '')
+
+
+def _headers():
+    global _HEADERS
+    if _HEADERS is None:
+        _HEADERS = '\n'.join(p.read_text(errors='replace') for p in sorted((ROOT / 'include').rglob('*.h')))
+    return _HEADERS
+
+
+def _strip_comments(s):
+    return re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', ' ', s)
+
+
+BRACED = r'\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}'
+
+
+def struct_body(src, name):
+    """('struct'|'union', member text) of a named struct/union/typedef, from the TU first then include/; or None."""
+    tag = name.split()[-1]
+    for text in (src, _headers()):
+        text = _strip_comments(text)
+        m = re.search(r'\btypedef\s+(struct|union)\s*(?:\w+\s*)?' + BRACED + rf'\s*{re.escape(tag)}\s*;', text) or \
+            re.search(rf'\b(struct|union)\s+{re.escape(tag)}\s*' + BRACED, text)
+        if m:
+            return m.group(1), m.group(2)
+        a = re.search(rf'\btypedef\s+(struct|union)\s+(\w+)\s+{re.escape(tag)}\s*;', text)  # typedef struct T T;
+        if a and a.group(2) != tag:
+            return struct_body(src, a.group(2))
+    return None
+
+
+def _dim(expr):
+    if not re.fullmatch(r'[\s0-9a-fA-FxX+*/()-]+', expr):
+        return None
+    try:
+        return int(eval(expr, {'__builtins__': {}}))  # noqa: S307 (digits and operators only)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def type_layout(src, typ, depth=0):
+    """(size, align, layout or None) of a C type: builtin, pointer, or a struct/union with a known definition."""
+    t = canon_type(typ)
+    if t.endswith('*'):
+        return 4, 4, None
+    if t in SCALAR_SIZE:
+        return SCALAR_SIZE[t], SCALAR_SIZE[t], None
+    if depth > 6:
+        return None
+    b = struct_body(src, t)
+    if b is None:
+        td = re.search(rf'\btypedef\s+([\w ]+?)\s*(\*?)\s*{re.escape(t.split()[-1])}\s*;', _strip_comments(src + _headers()))
+        if td and '{' not in td.group(0) and not td.group(1).startswith(('struct', 'union')):
+            return type_layout(src, td.group(1) + td.group(2), depth + 1)
+        return None
+    lay = parse_members(src, b[0], b[1], depth + 1)
+    return (lay['size'], lay['align'], lay) if lay else None
+
+
+def parse_members(src, kind, body, depth=0):
+    """{'kind', 'size', 'align', 'members': [(offset, name, type, elem size, count or None, sub layout)]} or None
+    when a member is not understood (bitfield, nested anonymous block, unknown type)."""
+    if '{' in body:
+        return None
+    members, off, align = [], 0, 1
+    for decl in body.split(';'):
+        decl = decl.strip()
+        if not decl:
+            continue
+        if ':' in decl:
+            return None
+        fp = re.fullmatch(r'([\w ]+?)\s*\(\s*\*\s*(\w+)\s*\)\s*\(.*\)', decl, re.S)
+        if fp:
+            parts = [('void *', fp.group(2), None)]
+        else:
+            m = re.fullmatch(r'((?:(?:unsigned|signed|struct|union|enum|const|volatile)\s+)*\w+)\s*(.+)', decl, re.S)
+            if not m:
+                return None
+            parts = []
+            for d in m.group(2).split(','):
+                dm = re.fullmatch(r'\s*(\**)\s*(\w+)\s*((?:\[[^\]]*\])*)\s*', d)
+                if not dm:
+                    return None
+                dims = re.findall(r'\[([^\]]*)\]', dm.group(3))
+                if len(dims) > 1:
+                    return None  # multi-dimensional: no flat element path
+                cnt = _dim(dims[0]) if dims else None
+                if dims and not cnt:
+                    return None
+                parts.append((m.group(1) + (' ' + dm.group(1) if dm.group(1) else ''), dm.group(2), cnt))
+        for typ, name, cnt in parts:
+            lt = type_layout(src, typ, depth)
+            if lt is None:
+                return None
+            size, al, sub = lt
+            if kind == 'struct':
+                off = (off + al - 1) // al * al
+            members.append((off if kind == 'struct' else 0, name, canon_type(typ), size, cnt, sub))
+            if kind == 'struct':
+                off += size * (cnt or 1)
+            else:
+                off = max(off, size * (cnt or 1))
+            align = max(align, al)
+    if not members:
+        return None
+    return dict(kind=kind, size=(off + align - 1) // align * align, align=align, members=members)
+
+
+def field_at(lay, off, utype, usize):
+    """Path ('.unk_08', '.unk_20[3]', '.pos.x') of the scalar member of width usize at byte offset `off`, and
+    whether its type is utype: (path, exact) or None. An exactly typed member wins over a same-width one."""
+    best = None
+    for mo, name, et, es, cnt, sub in lay['members']:
+        if not (mo <= off < mo + es * (cnt or 1)):
+            continue
+        k, r = divmod(off - mo, es)
+        p = (f'.{name}' if name else '') + (f'[{k}]' if cnt is not None else '')
+        cand = None
+        if sub:
+            got = field_at(sub, r, utype, usize)
+            if got:
+                cand = (p + got[0], got[1])
+            elif r == 0 and es == usize:
+                cand = (p, canon_type(utype) == et)  # a whole-struct copy
+        elif r == 0 and es == usize:
+            cand = (p, canon_type(utype) == et)
+        if cand and cand[1]:
+            return cand
+        best = best or cand
+    return best
+
+
+def tu_view(src, name, base, kind, decl_line=None):
+    """Layout of the TU's view of `name`: a struct/union scalar, or an array whose element is a pseudo member
+    (count None marks the unbounded index). None for builtin scalars/arrays (the splice's union handles those)."""
+    base = canon_type(base)
+    if base.startswith('anon '):
+        if not decl_line:
+            return None
+        b = re.search(BRACED, _strip_comments(decl_line))
+        lay = parse_members(src, base.split()[1], b.group(1)) if b else None
+        if lay is None:
+            return None
+        if kind == 'array':
+            return dict(kind='array', size=lay['size'], members=[(0, '', 'anon', lay['size'], 0, lay)])
+        return lay
+    if kind == 'array':
+        lt = type_layout(src, base)
+        if lt is None or (lt[2] is None and not base.endswith('*')):
+            return None  # builtin element: the splice's typed-union view handles it
+        return dict(kind='array', size=lt[0], members=[(0, '', base, lt[0], 0, lt[2])])
+    if kind == 'scalar' and not base.endswith('*'):
+        lt = type_layout(src, base)
+        return lt[2] if lt and lt[2] else None
+    return None
+
+
+def _balanced(s, i):
+    """Index just past the parenthesis group opening at s[i] == '(' (or -1)."""
+    d = 0
+    for j in range(i, len(s)):
+        d += {'(': 1, ')': -1}.get(s[j], 0)
+        if d == 0:
+            return j + 1
+    return -1
+
+
+NUM = r'(?:0[xX][0-9a-fA-F]+|\d+)'
+
+
+def _affine(terms):
+    """[(const offset in draft units, (var expr, scale) or None)] from `A + B + ...`; None if not affine."""
+    parts, d, cur = [], 0, ''
+    for ch in terms:
+        d += {'(': 1, ')': -1, '[': 1, ']': -1}.get(ch, 0)
+        if ch == '+' and d == 0:
+            parts.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    parts.append(cur)
+    const, var = 0, None
+    for p in parts:
+        p = p.strip()
+        while p.startswith('(') and _balanced(p, 0) == len(p):
+            p = p[1:-1].strip()
+        if re.fullmatch(NUM, p):
+            const += int(p, 0)
+            continue
+        if not p or re.search(r'(?<![-=!<>])-(?!>)', p) or var is not None:
+            return None
+        m = re.fullmatch(r'(.+?)\s*\*\s*(' + NUM + r')', p, re.S) or re.fullmatch(r'(' + NUM + r')\s*\*\s*(.+)', p, re.S)
+        if m:
+            e, s = (m.group(1), m.group(2)) if re.fullmatch(NUM, m.group(2)) else (m.group(2), m.group(1))
+            var = (e.strip(), int(s, 0))
+        else:
+            var = (p, 1)
+    return const, var
+
+
+def _access(name, view, off, var, utype, usize, lvalue_ok=True):
+    """Typed access expression for byte offset `off` (+ var = (expr, byte stride)) into the TU view, or None."""
+    if view['kind'] == 'array':
+        es = view['members'][0][3]
+        sub = view['members'][0][5]
+        k, r = divmod(off, es)
+        if var:
+            e, stride = var
+            if stride % es:
+                return None
+            m = stride // es
+            idx = e if m == 1 else f'{e} * {m}'
+            idx = idx if not k else f'{idx} + {k}'
+        else:
+            idx = str(k)
+        elem = f'{name}[{idx}]'
+        et = view['members'][0][2]
+        if sub:
+            got = field_at(sub, r, utype, usize)
+            if not got:
+                return None
+            path, exact = got
+        elif r == 0 and es == usize:
+            path, exact = '', canon_type(utype) == et
+        else:
+            return None
+        e = elem + path
+    else:
+        if var:
+            return None
+        got = field_at(view, off, utype, usize)
+        if not got:
+            return None
+        e = name + got[0]
+        exact = got[1]
+    return e if exact else f'(*({utype} *)&{e})'
+
+
+def _element_ptr(name, view, off, var, dtyp):
+    """Draft-typed pointer to byte offset off (+ var) where it starts an element: `((u8 *)&X[i])`, or None."""
+    if view['kind'] != 'array':
+        return None
+    es = view['members'][0][3]
+    if off % es or (var and var[1] % es):
+        return None
+    k = off // es
+    if var:
+        m = var[1] // es
+        idx = var[0] if m == 1 else f'{var[0]} * {m}'
+        idx = idx if not k else f'{idx} + {k}'
+    else:
+        idx = str(k)
+    return f'(({dtyp} *)&{name}[{idx}])'
+
+
+def view_rewrite(body, name, dtyp, dform, view, minimal=False):
+    """Rewrite a draft body's uses of `name` (declared by the draft as `dtyp name[]` or `dtyp name`) for the TU's
+    typed view: constant offsets -> fields/elements, divisible strides -> element indexing, the rest a cast.
+    minimal (the splice): leave uses that already address bytes whatever X's type is (`(T *)X`, `M2C_FIELD(X, ..)`):
+    only uncasted arithmetic and indexing change meaning when the draft declaration is dropped."""
+    if minimal:
+        keep = []
+
+        def hold(m):
+            keep.append(m.group(0))
+            return f'__R240_KEEP_{len(keep) - 1}__'
+        nm = re.escape(name)
+        body = re.sub(rf'\(\s*[\w ]+?\s*\*+\s*\)\s*(?<![\w.>]){nm}\b|(?<=M2C_FIELD\()\s*{nm}\s*(?=,)', hold, body)
+        out = view_rewrite(body, name, dtyp, dform, view)
+        return re.sub(r'__R240_KEEP_(\d+)__', lambda m: keep[int(m.group(1))], out)
+    dtyp = dtyp.rstrip()
+    dw = SCALAR_SIZE.get(canon_type(dtyp), 1 if dform == 'array' else 4)
+    nm = re.escape(name)
+    ref = rf'(?:\(\s*(?:void|u8|s8|char|unsigned char|signed char)\s*\*\s*\)\s*)?(?<![\w.>]){nm}\b(?!\s*\()'
+    unit = dw if dform == 'array' else 1  # `X + N` steps in draft elements (arrays); M2C_FIELD offsets in bytes
+
+    def ptr_offset(inner, scale_units):
+        """(byte offset, var) for `X`, `X + ...`, `(T *)X + ...` text; None when it is not that shape."""
+        m = re.fullmatch(rf'\s*\(?\s*{ref}\s*\)?\s*(?:\+(.*))?', inner, re.S)
+        if not m:
+            return None
+        cast = re.match(r'\s*\(?\s*\(\s*(void|u8|s8|char|unsigned char|signed char)\s*\*\s*\)', inner)
+        step = 1 if cast else scale_units
+        if m.group(1) is None:
+            return 0, None
+        a = _affine(m.group(1))
+        if a is None:
+            return None
+        c, v = a
+        return c * step, (v[0], v[1] * step) if v else None
+
+    out, i = [], 0
+    pat = re.compile(r'M2C_FIELD\s*\(|\*\s*\(\s*([\w ]+?)\s*\*\s*\)\s*\(|\(\s*\(\s*([\w ]+?)\s*\*\s*\)\s*\(' +
+                     rf'|\(\s*\(\s*([\w ]+?)\s*\*\s*\)\s*(?<![\w.>]){nm}\s*\)\s*\[|' + ref)
+    while True:
+        m = pat.search(body, i)
+        if not m:
+            out.append(body[i:])
+            break
+        out.append(body[i:m.start()])
+        s = m.group(0)
+        done = None
+        if s.startswith('M2C_FIELD'):
+            end = _balanced(body, m.end() - 1)
+            args = body[m.end():end - 1]
+            fm = re.fullmatch(r'(.*),\s*([\w ]+?)\s*\*\s*,\s*(.+)', args, re.S)
+            if fm and re.search(rf'(?<![\w.>]){nm}\b', fm.group(1)):
+                po = ptr_offset(fm.group(1), unit)
+                a = _affine(fm.group(3))
+                ut = canon_type(fm.group(2))
+                if po and a and ut in SCALAR_SIZE and not (po[1] and a[1]):
+                    var = po[1] or a[1]
+                    done = _access(name, view, po[0] + a[0], var, ut, SCALAR_SIZE[ut]), end
+        elif m.group(3):  # ((U *)X)[idx]
+            ut = canon_type(m.group(3))
+            jend = body.find(']', m.end())
+            idx = _affine(body[m.end():jend]) if jend > 0 else None
+            if idx and ut in SCALAR_SIZE:
+                us = SCALAR_SIZE[ut]
+                done = _access(name, view, idx[0] * us, (idx[1][0], idx[1][1] * us) if idx[1] else None, ut, us), \
+                    jend + 1
+            if not (done and done[0]):  # keep the cast, view the symbol through the draft type inside it
+                c = m.group(0)
+                k = c.index(name)
+                done = c[:k] + f'(({dtyp} *)&{name})' + c[k + len(name):], m.end()
+        elif m.group(1) or m.group(2):  # *(U *)(X + ...)  or  ((U *)(X + ...))[idx]
+            open_at = m.end() - 1
+            end = _balanced(body, open_at)
+            ut = canon_type(m.group(1) or m.group(2))
+            po = ptr_offset(body[open_at + 1:end - 1], unit) if end > 0 else None
+            if po and ut in SCALAR_SIZE:
+                if m.group(1):
+                    done = _access(name, view, po[0], po[1], ut, SCALAR_SIZE[ut]), end
+                else:
+                    close = re.match(r'\s*\)\s*\[', body[end:])
+                    if close:
+                        j = end + close.end() - 1
+                        jend = body.index(']', j) if ']' in body[j:] else -1
+                        idx = _affine(body[j + 1:jend]) if jend > 0 else None
+                        if idx and not (po[1] and idx[1]):
+                            us = SCALAR_SIZE[ut]
+                            var = po[1] or ((idx[1][0], idx[1][1] * us) if idx[1] else None)
+                            done = _access(name, view, po[0] + idx[0] * us, var, ut, us), jend + 1
+        else:  # a bare reference: X[N], X + N, X
+            after = body[m.end():]
+            casted = s.startswith('(')
+            ix = re.match(r'\s*\[', after) if not casted and dform == 'array' else None
+            if ix:
+                j = m.end() + ix.end() - 1
+                jend = body.index(']', j)
+                a = _affine(body[j + 1:jend])
+                if a and canon_type(dtyp) in SCALAR_SIZE:
+                    var = (a[1][0], a[1][1] * dw) if a[1] else None
+                    acc = _access(name, view, a[0] * dw, var, canon_type(dtyp), dw)
+                    if acc:
+                        done = acc, jend + 1
+            if done is None:
+                pl = re.match(r'\s*\+\s*(' + NUM + r')\b(?!\s*[*\[(])', after)
+                if pl:
+                    step = 1 if casted else unit
+                    p = _element_ptr(name, view, int(pl.group(1), 0) * step, None, 'u8' if casted else dtyp)
+                    if p:
+                        done = p, m.end() + pl.end()
+        if done and done[0]:
+            out.append(done[0])
+            i = done[1]
+            continue
+        if s.startswith(('M2C_FIELD', '*', '((')):  # not a view of X: keep the opener, rescan its inside
+            out.append(s)
+            i = m.end()
+            continue
+        # fallback: the draft's own typed view of the symbol (array decays to it, scalar/pointer is an lvalue)
+        base = f'(({dtyp} *)&{name})'
+        prev = ''.join(out)
+        unary = re.search(r'(^|[(,=!?:;{}~|^+\-*/%<>]|\breturn)\s*&\s*$', prev)
+        if s.startswith('('):
+            out.append(s[:s.rindex(')') + 1] + base)
+        elif dform == 'array':
+            if unary and not re.match(r'\s*\[', body[m.end():]):
+                out[-1] = out[-1][:out[-1].rindex('&')]  # `&X` is the array's address: the cast view itself
+            out.append(base)
+        elif unary:
+            out[-1] = out[-1][:out[-1].rindex('&')]
+            out.append(base)
+        else:
+            out.append(f'(*{base})')
+        i = m.end()
+    return ''.join(out)
+
+
+def view_of(src, name, d):
+    """tu_view for a tu_decl result (None when the TU declaration is missing, static or builtin-typed)."""
+    if not d or len(d) < 4:
+        return None
+    return tu_view(src, name, d[2], d[3], d[1])
+
+
+def retype(text, fn, name, typ, form, view=None):
+    """Rewrite uses of `name` in fn's body through a cast to the draft's own type; drop the draft declaration.
+    With a TU view (tu_view: struct global, struct/pointer array) constant offsets become field accesses (R240)."""
     at = definition_start(text, fn)
     if at is None or re.search(rf'\*\)&{re.escape(name)}\)', text[at:]):
         return None  # missing definition, or already retyped
@@ -195,6 +618,9 @@ def retype(text, fn, name, typ, form):
     head = re.sub(rf'^[^\n(]*?[\s*]{re.escape(name)}\s*(\[[^\]\n]*\])?\s*(=[^;\n]*)?;[ \t]*\n', '', head, flags=re.M)
     brace = body.index('{')
     sig, inner = body[:brace], body[brace:]
+    if view is not None:
+        out = head + sig + view_rewrite(inner, name, typ, form, view)
+        return out if out != text else None
     t = typ.rstrip()
     base = f'(({t} *)&{name})'  # address of the symbol, typed as the draft declares it
 
@@ -477,7 +903,7 @@ def repair_round(text, tu, fn, out, src, seen):
         if name in decls:
             typ, form, _ = decls[name]
             d = tu_decl(src, name, slot_at)
-            got = retype(new, fn, name, typ, form)
+            got = retype(new, fn, name, typ, form, view_of(src, name, d))
             if got:
                 if d and d[0] > slot_at:
                     got = hoist_or_copy(got, src, fn, name, d)
@@ -498,7 +924,7 @@ def repair_round(text, tu, fn, out, src, seen):
             d = tu_decl(src, name, slot_at)
             if d is None or same_type(typ, form, d):
                 continue
-            got = retype(new, fn, name, typ, form)
+            got = retype(new, fn, name, typ, form, view_of(src, name, d))
             if got:
                 if d[0] > slot_at:
                     got = hoist_or_copy(got, src, fn, name, d)
