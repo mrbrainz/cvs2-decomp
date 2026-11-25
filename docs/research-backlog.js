@@ -203,28 +203,6 @@
     "done_when": "Every workable pool target has had one Opus closer pass (integrated, or its RESULT line and best draft recorded in try/scratch/swarm_<id>/raw_results.txt); blocked targets checked once; Runs rows and lessons in docs/matching-swarm.md; game INCLUDE_ASM before/after in the note.",
     "note": "",
     "origin": "2026-11-24 D26 closeout (Opus 5.5 session)"
-   },
-   {
-    "id": "D31",
-    "order": 191,
-    "phase": "T1",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "D30"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "NOTES.md (MWCC float-literal hascall garbage reorders call arguments)",
-     "try/scratch/d30/vsearch.py, cc.sh, objfn.sh",
-     "try/scratch/d29_leftovers/both.sh, nbr.py",
-     "try/scratch/swarm_d29_{3,5}/raw_results.txt (LEFTOVER lines)"
-    ],
-    "title": "Land the four D30 targets despite MWCC's float-literal hascall garbage (needs a stronger model)",
-    "description": "Targets: cs_151DB0/cs_menu_007 (neighbour dc00_mes_disp, its nfDisp(..., 208.0f, 9.7f) call), tk_32E530/tk_dialog_mv04_0032E5A0 (neighbour tk_disp_user03; also needs its TU line extern s32 tk_dialog_mv04_0032E5A0[] turned into a prototype), ce/omake_window (neighbour omake_sub_mess00; prep: static void omake_sub_mess(s8, f32) and a void omake_window(void) prototype before its caller, both compile byte-identical), tk_329BE0/tk_eff_mv_00329FF0 (its own first nfDisp call, diff 4). Each draft is MATCH (or diff 4) on its own; best drafts in try/scratch/swarm_d29_{3,5}/ and try/scratch/d29_leftovers/. Findings (D30, NOTES.md): float-literal ENodes are built by FUN_00467e40 (0x467F90) from the uncleared local-heap allocator FUN_00432aa0 and never get byte +5 (hascall) written, because the hascall pass FUN_004b4990 returns early for EFLOATCONST when DAT_00572c09 == 0 (FUN_004b4270). FunctionCalls.c FUN_004a1ad0 (0x4A1BA3) evaluates hascall arguments first in list order, then the rest, so a stale non-zero byte on a float literal moves its lui/mtc1 ahead (order = flagged args then unflagged, both in argument order; the original order holds only when the flagged set is empty, all, or a prefix). The local heap (0x545712) is rewound, not cleared, by FUN_00432b90 after each top-level declaration, so the stale bytes come from the previous function's compile; Capcom's build had the same bug, so there is no source rule, only an equivalent spelling of the preceding function (or of the neighbour before its literals) whose compile leaves suitable bytes. Already tried for tk_dialog_mv04: 120 local declaration orders, 30 local renames, 150 equivalent micro-rewrites (x++/+=1, |=, != 0, literal spellings), 16 placements of the declarations between the two functions, same-type casts in the neighbour: none worked; MWCC_SEED=0 behaves the same. Ideas: work out which allocation of the previous function covers the neighbour literals' heap offsets (e.g. instrument a scratch compiler copy to log FUN_00432aa0 returns and the byte at +5, or trace under the x86 Docker/wine setup) and pick a rewrite that changes that allocation; structural rewrites (temporaries, statement splitting, if/switch forms) checked with vsearch.py-style target+neighbour scoring (about 2 s per variant). Never use a patched compiler for the build, and no dead code or unused declarations to steer the heap.",
-    "done_when": "Each of the four targets integrated with ninja byte-identical and its neighbour unchanged, or parked with the reason recorded.",
-    "note": "",
-    "origin": "2026-11-24 D30 split (user asked for a separate ticket for a stronger model)"
    }
   ],
   "completed_ids": [
@@ -248,7 +226,8 @@
    "D23",
    "D26",
    "D27",
-   "D30"
+   "D30",
+   "D31"
   ]
  },
  "archive": "archive/research-backlog-done.js"
