@@ -2,34 +2,33 @@
 #include "plw.h"
 #include "m2c.h"
 void TrainingWorkSet(void);
-typedef union { s8 a[0x1000]; struct { s8 p18_s8[0x18]; s8 f18_s8; }; struct { s8 p19_s8[0x19]; s8 f19_s8; }; struct { s8 p1A_s8[0x1A]; s8 f1A_s8; }; struct { s8 p1B_s8[0x1B]; s8 f1B_s8; }; struct { s8 p1C_s16[0x1C]; s16 f1C_s16; }; struct { s8 p1E_s16[0x1E]; s16 f1E_s16; }; struct { s8 p20_s16[0x20]; s16 f20_s16; }; struct { s8 p22_s16[0x22]; s16 f22_s16; }; struct { s8 p24_s16[0x24]; s16 f24_s16; }; struct { s8 p26_s16[0x26]; s16 f26_s16; }; struct { s8 p28_s16[0x28]; s16 f28_s16; }; struct { s8 p2A_s16[0x2A]; s16 f2A_s16; }; struct { s8 p2C_s16[0x2C]; s16 f2C_s16; }; struct { s8 p2E_s16[0x2E]; s16 f2E_s16; }; struct { s8 p30_s8[0x30]; s8 f30_s8; }; struct { s8 p31_s8[0x31]; s8 f31_s8; }; struct { s8 p32_s8[0x32]; s8 f32_s8; }; struct { s8 p33_s8[0x33]; s8 f33_s8; }; struct { s8 p34_s8[0x34]; s8 f34_s8; }; } CS_Train_Work_W;
 extern u8 cmd_buff[];
 void CmdBuffInit();
 
-extern CS_Train_Work_W CS_Train_Work;
+extern CS_TRAIN_WORK CS_Train_Work;
 M2C_UNK CS_TrainInit();
 void TrainingInit(void);
 void TrainingInit(void) {
     CS_TrainInit();
-    CS_Train_Work.f18_s8 = 0;
-    CS_Train_Work.f19_s8 = 0;
-    CS_Train_Work.f1A_s8 = 0;
-    CS_Train_Work.f30_s8 = 0;
-    CS_Train_Work.f1B_s8 = 0;
-    CS_Train_Work.f1C_s16 = 0;
-    CS_Train_Work.f1E_s16 = 0;
-    CS_Train_Work.f20_s16 = 0;
-    CS_Train_Work.f22_s16 = 0;
-    CS_Train_Work.f24_s16 = 0;
-    CS_Train_Work.f26_s16 = 0;
-    CS_Train_Work.f28_s16 = 0;
-    CS_Train_Work.f2A_s16 = 0;
-    CS_Train_Work.f2C_s16 = 0;
-    CS_Train_Work.f2E_s16 = 0;
-    CS_Train_Work.f31_s8 = 0;
-    CS_Train_Work.f32_s8 = 0;
-    CS_Train_Work.f33_s8 = 0;
-    CS_Train_Work.f34_s8 = 0;
+    CS_Train_Work.unk_18 = 0;
+    CS_Train_Work.unk_19 = 0;
+    CS_Train_Work.unk_1A = 0;
+    CS_Train_Work.unk_30 = 0;
+    CS_Train_Work.unk_1B = 0;
+    CS_Train_Work.unk_1C = 0;
+    CS_Train_Work.unk_1E = 0;
+    CS_Train_Work.unk_20[0] = 0;
+    CS_Train_Work.unk_20[1] = 0;
+    CS_Train_Work.unk_20[2] = 0;
+    CS_Train_Work.unk_20[3] = 0;
+    CS_Train_Work.unk_20[4] = 0;
+    CS_Train_Work.unk_20[5] = 0;
+    CS_Train_Work.unk_20[6] = 0;
+    CS_Train_Work.unk_20[7] = 0;
+    CS_Train_Work.unk_31 = 0;
+    CS_Train_Work.unk_32 = 0;
+    CS_Train_Work.unk_33 = 0;
+    CS_Train_Work.unk_34 = 0;
     TrainingWorkSet();
 }
 
@@ -43,53 +42,53 @@ void TrainingWorkSet(void) {
 
     if (Sys->unk_03B[0xB] == 3) {
         p = (Sys->unk_000[0x2D] & 1) ? 1 : 0;
-        if (CS_Train_Work.a[0] == 0) {
+        if (CS_Train_Work.unk_00[0] == 0) {
             Sys->unk_000[p + 0x132] = 2;
         } else if (player_work[p].unk_1E9 == 3) {
             Sys->unk_000[p + 0x132] = 1;
         } else {
-            CS_Train_Work.a[0] = 0;
+            CS_Train_Work.unk_00[0] = 0;
             Sys->unk_000[p + 0x132] = 2;
         }
-        Sys->unk_000[p + 0x130] = CS_Train_Work.a[1];
-        Sys->unk_000[p + 0x12C] = CS_Train_Work.a[2];
-        Sys->unk_000[p + 0x12E] = CS_Train_Work.a[3];
-        Sys->unk_000[p + 0x158] = CS_Train_Work.a[4];
-        Sys->unk_000[p + 0x182] = CS_Train_Work.a[6];
-        Sys->unk_000[p + 0x14E] = CS_Train_Work.a[5];
-        if (CS_Train_Work.a[8] == 0) {
+        Sys->unk_000[p + 0x130] = CS_Train_Work.unk_00[1];
+        Sys->unk_000[p + 0x12C] = CS_Train_Work.unk_00[2];
+        Sys->unk_000[p + 0x12E] = CS_Train_Work.unk_00[3];
+        Sys->unk_000[p + 0x158] = CS_Train_Work.unk_00[4];
+        Sys->unk_000[p + 0x182] = CS_Train_Work.unk_00[6];
+        Sys->unk_000[p + 0x14E] = CS_Train_Work.unk_00[5];
+        if (CS_Train_Work.unk_08[0] == 0) {
             Sys->unk_000[(p ^ 1) + 0x132] = 2;
         } else if (player_work[p ^ 1].unk_1E9 == 3) {
             Sys->unk_000[(p ^ 1) + 0x132] = 1;
         } else {
-            CS_Train_Work.a[8] = 0;
+            CS_Train_Work.unk_08[0] = 0;
             Sys->unk_000[(p ^ 1) + 0x132] = 2;
         }
-        Sys->unk_000[(p ^ 1) + 0x130] = CS_Train_Work.a[9];
-        Sys->unk_000[(p ^ 1) + 0x12C] = CS_Train_Work.a[0xA];
-        Sys->unk_000[(p ^ 1) + 0x12E] = CS_Train_Work.a[0xB];
-        Sys->unk_000[(p ^ 1) + 0x158] = CS_Train_Work.a[0xC];
+        Sys->unk_000[(p ^ 1) + 0x130] = CS_Train_Work.unk_08[1];
+        Sys->unk_000[(p ^ 1) + 0x12C] = CS_Train_Work.unk_08[2];
+        Sys->unk_000[(p ^ 1) + 0x12E] = CS_Train_Work.unk_08[3];
+        Sys->unk_000[(p ^ 1) + 0x158] = CS_Train_Work.unk_08[4];
         Sys->unk_000[(p ^ 1) + 0x182] = 0;
         Sys->unk_000[(p ^ 1) + 0x14E] = 0;
-        CS_Train_Work.f18_s8 = 0;
+        CS_Train_Work.unk_18 = 0;
         TrainingTurboSet();
-        Sys->unk_03B[0x19] = CS_Train_Work.a[0x12];
-        Sys->unk_03A = CS_Train_Work.a[0x13];
+        Sys->unk_03B[0x19] = CS_Train_Work.unk_10[2];
+        Sys->unk_03A = CS_Train_Work.unk_10[3];
         nando_init();
         CmdBuffInit();
-        if (CS_Train_Work.a[0x10] == 0) {
-            CS_Train_Work.f20_s16 = 0;
-            CS_Train_Work.f22_s16 = 0;
-            CS_Train_Work.f24_s16 = 0;
-            CS_Train_Work.f26_s16 = 0;
-            CS_Train_Work.f28_s16 = 0;
-            CS_Train_Work.f2A_s16 = 0;
-            CS_Train_Work.f2C_s16 = 0;
-            CS_Train_Work.f2E_s16 = 0;
-            CS_Train_Work.f31_s8 = 0;
-            CS_Train_Work.f32_s8 = 0;
-            CS_Train_Work.f33_s8 = 0;
-            CS_Train_Work.f34_s8 = 0;
+        if (CS_Train_Work.unk_10[0] == 0) {
+            CS_Train_Work.unk_20[0] = 0;
+            CS_Train_Work.unk_20[1] = 0;
+            CS_Train_Work.unk_20[2] = 0;
+            CS_Train_Work.unk_20[3] = 0;
+            CS_Train_Work.unk_20[4] = 0;
+            CS_Train_Work.unk_20[5] = 0;
+            CS_Train_Work.unk_20[6] = 0;
+            CS_Train_Work.unk_20[7] = 0;
+            CS_Train_Work.unk_31 = 0;
+            CS_Train_Work.unk_32 = 0;
+            CS_Train_Work.unk_33 = 0;
+            CS_Train_Work.unk_34 = 0;
             vital_buff0[0] = 0;
             vital_total[0] = 0;
             vital_buff0[1] = 0;
@@ -102,8 +101,8 @@ extern s8 turbo_tbl__237[5];
 void turbo_init(void);
 void TrainingTurboSet(void) {
     if (Sys->unk_03B[0xB] == 3) {
-        Sys->unk_03B[2] = CS_Train_Work.a[0x14];
-        Sys->unk_03B[0xDC] = turbo_tbl__237[CS_Train_Work.a[0x14]];
+        Sys->unk_03B[2] = CS_Train_Work.unk_10[4];
+        Sys->unk_03B[0xDC] = turbo_tbl__237[CS_Train_Work.unk_10[4]];
         turbo_init();
     }
 }
@@ -114,12 +113,12 @@ void CmdBuffInit(void) {
     memset((s32) (void *)cmd_buff, 0, 0x28);
 }
 
-extern CS_Train_Work_W CS_Train_Work;
+extern CS_TRAIN_WORK CS_Train_Work;
 static void draw_cmdbuff();
 M2C_UNK cmd_buff_set(PLW *);
 void CmdBuffPut();
 void CmdBuffPut(void) {
-    if (CS_Train_Work.a[0x11] == 0) {
+    if (CS_Train_Work.unk_10[1] == 0) {
         if (Sys->unk_000[0x2D] & 1) {
             cmd_buff_set(player_work);
         }
