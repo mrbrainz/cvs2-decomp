@@ -163,7 +163,75 @@ void sel_item10_00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_01);
+void sel_item10_01(PLW *wk) {
+    s16 t;
+    s32 i;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32) SelectWork.unk_0A >= 0x4B) {
+            wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+            wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+            wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+            i = wk->unk_023;
+            if (i >= 0x1D) {
+                i -= 0x18;
+            }
+            wk->unk_07C = sel_item10_rot0[i][0];
+            wk->unk_080 = sel_item10_rot0[i][1];
+            wk->unk_054 = (sel_item10_pos1[wk->unk_023][0] - wk->unk_030) / 25.0f;
+            wk->unk_058 = (sel_item10_pos1[wk->unk_023][1] - wk->unk_034) / 25.0f;
+            wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 25.0f;
+            wk->disp_flags |= 0x401;
+            wk->timer = 0x19;
+            switch ((u8) wk->unk_021) {
+            case 0:
+                wk->scale_x = 1.0f;
+                wk->scale_y = 0.168f;
+                wk->scale_z = 0.0f;
+                break;
+            case 1:
+                wk->scale_x = 0.078f;
+                wk->scale_y = 0.294f;
+                wk->scale_z = 1.0f;
+                wk->disp_flags |= 6;
+                break;
+            case 2:
+                wk->scale_x = 1.0f;
+                wk->scale_y = 1.0f;
+                wk->scale_z = 1.0f;
+                break;
+            case 3:
+                wk->scale_x = 1.0f;
+                wk->scale_y = 1.0f;
+                wk->scale_z = 1.0f;
+                wk->disp_flags |= 6;
+                break;
+            }
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
+                wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
+                wk->unk_038 = sel_item10_pos1[wk->unk_023][2];
+                wk->unk_005 += 1;
+            } else {
+                wk->unk_030 += wk->unk_054;
+                wk->unk_034 += wk->unk_058;
+                wk->unk_038 += wk->unk_05C;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 extern SYS SystemWork;
 void sel_item10_02(PLW *wk) {
