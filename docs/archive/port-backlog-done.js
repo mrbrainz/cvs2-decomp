@@ -1581,6 +1581,28 @@
   "done_when": "The game target starts to the title with no environment variables, settings persist across launches, closing the window exits 0, a missing disc shows a dialog, and the probe's P68 loop is unchanged."
  },
  {
+  "id": "P113",
+  "order": 67,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Asset tools",
+  "read": [
+   "docs/assets.md (TIM2, texture archive, sprite sets, AMO)",
+   "port/FLIB.md Sprite sets (flTransSS)",
+   "tools/tex.py",
+   "tools/ss.py",
+   "tools/dashboard-tauri/core/src/gallery.rs",
+   "docs/hd-art-gallery.md"
+  ],
+  "title": "HD art catalogue: every replaceable image with a stable key and usage class",
+  "description": "Turn the existing exports (tex.py afs 2: 1,170 TIM2s; ss.py: 48 character sprite sets 349..490, 4bpp chars, 16 BGR555 palettes each) into one work list for image work. Each image gets a stable key that is the same on every copy of SLUS-20246 (sprite set entry + char index; TIM2 by AFS entry, archive index and content hash of the original pixels), size, pixel format, palettes, and a usage class: character sprite, effect/shell sprite, HUD/font, portrait/menu art, stage texture, other. These keys are the HD pack plugin keys (P114), so a pack made on one machine works with any user's disc. Find where effect and UI sprites live (the small 303..343 scan hits were false positives, docs/assets.md). Map sprite-set entries to characters (identity is UNVERIFIED today, docs/assets.md) with evidence. The catalogue tool and the key scheme are tracked (no pixels); its output assets/hd/catalogue.json and assets/hd/src/<class>/ originals are disc-derived and stay gitignored. Per-class counts go into docs/assets.md.",
+  "done_when": "assets/hd/catalogue.json lists every TIM2 and sprite char once with key, size, format and class; keys are documented and shown stable across two fresh exports; every character sprite set is named with an address or capture as evidence; docs/assets.md has the per-class counts; a tools/ test covers key stability. The dashboard HD art gallery (tools/dashboard-tauri/core/src/gallery.rs, P127) groups and checks by catalogue key, class and source format, and docs/hd-art-gallery.md maps export paths to keys.",
+  "note": "2026-11-25 (opus-5.5): tools/hd_catalogue.py build writes assets/hd/catalogue.json from disc/ in about 18 s: 1,171 TIM2 pictures (1,170 AFS02 + FONT8_8.TM2) and 177,269 sprite chars, 178,440 keys, each with size, format, source alpha, class and sha256. Keys = export path stems (docs/hd-art-gallery.md Catalogue keys); two fresh exports plus builds gave byte-identical catalogues and export trees (212,071 PNGs). Sets named by pl_pak_tbl 0x3CC150 (349 + 3 x chr_id); the 303..343 hits are CPU AI files (em_tbl_tbl 0x3CC270). Classes from loader tables (docs/assets.md HD art catalogue): portrait 17..124 (load_player_face 0x1996F0), stage (stg_bin_eng 0x38A540), effect 297/298 (load_tex_effect 0x1414E0), hud_font (fight load ids 1/0xB/0x41), menu (load_file_eng 0x38A790), 128 images other. Shell/effect sprites draw from their owner's set and are not separated per char; that and the 18 other entries are P133. No assets/hd/src/<class>/ copy: the catalogue carries the class and the gallery reads the existing exports. Gallery catalogue mode: class labels and filter, source format and alpha check, unexported/uncatalogued totals (cargo tests pass; not yet viewed in the app). tools/test_hd_catalogue.py covers keys, hashes, classes and check/diff.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
   "id": "P126",
   "order": 75.5,
   "phase": "Q10",

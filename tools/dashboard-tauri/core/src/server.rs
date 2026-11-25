@@ -205,8 +205,8 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
         "/api/gallery/groups" => Response::json(200, &crate::gallery::groups(root, q.contains_key("refresh"))),
         "/api/gallery/items" => {
             let num = |k: &str, d: usize| q.get(k).and_then(|v| v.parse().ok()).unwrap_or(d);
-            let (g, s) = (q.get("group").map(String::as_str).unwrap_or(""), q.get("state").map(String::as_str).unwrap_or(""));
-            Response::json(200, &crate::gallery::items(root, g, s, num("offset", 0), num("limit", 300)))
+            let arg = |k: &str| q.get(k).map(String::as_str).unwrap_or("");
+            Response::json(200, &crate::gallery::items_class(root, arg("group"), arg("class"), arg("state"), num("offset", 0), num("limit", 300)))
         }
         "/gallery" => Response { status: 308, content_type: "text/plain", body: vec![], script_src: "'unsafe-inline'", location: Some("/gallery/") },
         "/gallery/" | "/gallery/index.html" => match std::fs::read(root.join("docs/hd-gallery.html")) {
