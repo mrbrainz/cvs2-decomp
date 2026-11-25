@@ -479,7 +479,70 @@ void esel_gr(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_char);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_ratio);
+static void esel_sel_ratio(PLW *arg0);
+extern s8 sel_ratio_level_tbl[3][3][3];
+void esel_ratio(PLW *arg0);
+void esel_ratio(PLW *arg0);
+void esel_ratio(PLW *arg0) {
+    s8 st;
+    s16 i;
+    s16 t;
+    u16 sw;
+    s8 v;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        if (*(s8 *)((u8 *)Sys + 0x12B) != 0) {
+            for (i = 0; i < *(s8 *)((u8 *)Sys + 0x12B); i++) {
+                v = *(s8 *)((u8 *)Sys + 0x175);
+                if (v == 0) {
+                    arg0->unk_518[0x10 + i] = 1;
+                } else {
+                    arg0->unk_518[0x10 + i] = v - 1;
+                }
+            }
+            arg0->unk_518[0x10 + i] = -1;
+            SelectWork.unk_04[arg0->unk_548] += 1;
+            break;
+        }
+        arg0->unk_004 = st + 1;
+        arg0->vel_y = 2;
+        SelectWork.unk_14[arg0->unk_548] = 0;
+    case 1:
+        sw = arg0->unk_4EC[2];
+        if (SelectWork.unk_0A == 0) {
+            sw = 0x770;
+        }
+        if (arg0->unk_518[0x15] == 1) {
+            sw = 0x770;
+        }
+        if (sw & 0x8770) {
+            cs_snd_ok2(arg0->unk_548);
+            arg0->unk_004 += 1;
+            arg0->timer = 0x20;
+            SelectWork.unk_14[arg0->unk_548] = 1;
+            break;
+        }
+        esel_sel_ratio(arg0);
+        break;
+    case 2:
+        t = arg0->timer - 1;
+        arg0->timer = t;
+        if (t <= 0) {
+            arg0->unk_004 += 1;
+        }
+        break;
+    case 3:
+        arg0->unk_004 = 0;
+        arg0->timer = 0;
+        for (i = 0; i < 3; i++) {
+            arg0->unk_518[0x10 + i] = sel_ratio_level_tbl[arg0->unk_518[0x15] - 1][SelectWork.unk_16[arg0->unk_548]][i];
+        }
+        SelectWork.unk_04[arg0->unk_548] += 1;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_tr_ratio);
 
@@ -808,7 +871,6 @@ static s32 esel_sel_gv_inick(void *arg0) {
     return var_a3 == 1;
 }
 
-static void esel_sel_ratio(PLW *arg0);
 static void esel_sel_ratio(PLW *arg0)
 {
   s32 temp_v1_2;
