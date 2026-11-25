@@ -190,9 +190,51 @@ s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", sort_player_face);
+s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2);
+typedef struct { s32 face; u8 *adrs; } FaceEnt;
+static s32 sort_player_face(s32 arg0, void *arg);
+static s32 sort_player_face(s32 arg0, void *arg) {
+    FaceEnt *q;
+    s32 i;
+    s32 n;
+    PLW *p;
+    FaceEnt *e;
+    s32 j;
+    FaceEnt tmp;
 
-s32 sort_player_face(s32, void *);
+    n = 0;
+    if (arg0 & 1) {
+        p = player_work;
+        for (i = 0, e = ((FaceEnt *)arg); i < p->unk_518[0x15]; i++) {
+            e->face = demo_face_lr_check(p->unk_518[4 + i], 0, p->unk_518[0x25]);
+            n++;
+            e->adrs = RAM_FREE_WORK_START + i * 0x15000 + 0x758000;
+            e++;
+        }
+    }
+    if (arg0 & 2) {
+        p = &player_work[1];
+        q = ((FaceEnt *)arg) + n;
+        for (i = 0; i < p->unk_518[0x15]; i++) {
+            q->face = demo_face_lr_check(p->unk_518[4 + i], 1, p->unk_518[0x25]);
+            n++;
+            q->adrs = RAM_FREE_WORK_START + (i + 3) * 0x15000 + 0x758000;
+            q++;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        for (j = i + 1; j < n; j++) {
+            if (((FaceEnt *)arg)[i].face > ((FaceEnt *)arg)[j].face) {
+                tmp = ((FaceEnt *)arg)[i];
+                ((FaceEnt *)arg)[i] = ((FaceEnt *)arg)[j];
+                ((FaceEnt *)arg)[j] = tmp;
+            }
+        }
+    }
+    return n;
+}
+
+static s32 sort_player_face(s32 arg0, void *arg);
 void load_player_face(s32 arg0);
 void load_player_face(s32 arg0)
 {
@@ -243,7 +285,6 @@ void load_req_player_face(s32 arg0) {
     }
 }
 
-s32 demo_face_lr_check(s32 arg0, s32 arg1, s32 arg2);
 void load_req_player_face_once(void *arg0, s32 arg1);
 void load_req_player_face_once(void *arg0, s32 arg1) {
     u8 *base;
