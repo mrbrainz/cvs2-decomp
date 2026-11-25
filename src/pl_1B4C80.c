@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void sel_next_player_set(PLW *wk);
 extern SELECT_WORK SelectWork;
 void tex_sel_sub_wait();
 void pl_sel_sub_wait();
@@ -497,7 +498,45 @@ void pl_sel_sub_wait1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_next_player_set);
+extern s8 cursor_id[8][16];
+extern s8 pl_rand_tbl[0x30];
+static void sel_next_player_set(PLW *wk) {
+    SYS *sys;
+    s8 slot;
+    s8 v;
+    s32 i;
+    s32 w;
+
+    cursor_ck2(wk);
+    wk->unk_001 = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2]];
+    if (wk->unk_001 == 0x30 || wk->unk_001 == 0x32) {
+        SelectWork.unk_19[wk->unk_548] = 3;
+        ((s8 *)SelectWork.unk_1D)[wk->unk_548] += 3;
+        ((s8 *)SelectWork.unk_1D)[wk->unk_548] *= 7;
+        ((s8 *)SelectWork.unk_1D)[wk->unk_548] = (u32)((s8 *)SelectWork.unk_1D)[wk->unk_548] % 48U;
+        sys = Sys;
+    loop:
+        if ((u32)++*(s8 *)&SelectWork.unk_1D[wk->unk_548] >= 0x30U) {
+            *(s8 *)&SelectWork.unk_1D[wk->unk_548] = 0;
+        }
+        slot = wk->unk_548;
+        v = pl_rand_tbl[*(s8 *)&SelectWork.unk_1D[slot]];
+        w = ((s32 *)sys)[v / 32 + 0x59];
+        if (!(w & (1 << (v % 32)))) {
+            goto loop;
+        }
+        if (sys->unk_137[0] == 0) {
+            for (i = 0; i < SelectWork.unk_06[slot]; i++) {
+                if (wk->unk_518[i + 4] == v) {
+                    goto loop;
+                }
+            }
+        }
+        wk->unk_001 = pl_rand_tbl[((s8 *)SelectWork.unk_1D)[slot]];
+    }
+    wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] = wk->unk_001;
+    reload_flag |= wk->unk_4B3[0x25];
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_end_ck);
 
