@@ -615,7 +615,29 @@ block_11:;
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_crs);
 
-INCLUDE_ASM("asm/nonmatchings/esel", setbit_sel_ok_player);
+static void setbit_sel_ok_player(PLW *wk, s32 *b);
+static void setbit_sel_ok_player(PLW *wk, s32 *b) {
+    s32 i;
+    s8 c;
+
+    b[0] = *(s32 *)((u8 *)Sys + 0x164);
+    b[1] = *(s32 *)((u8 *)Sys + 0x168);
+    if (Sys->unk_126[5] != 0 || wk->unk_518[0x15] == 0) {
+        b[1] &= ~0x10000;
+    } else {
+        b[1] |= 0x10000;
+    }
+    if (SelectWork.unk_1F != 4) {
+        b[1] |= 0x20000;
+        b[1] |= 0x40000;
+    }
+    if (Sys->unk_137[0] == 0 && wk->unk_518[0x15] != 0) {
+        for (i = 0; i < wk->unk_518[0x15]; i++) {
+            c = wk->unk_518[4 + i];
+            b[c / 32] &= ~(1 << (c % 32));
+        }
+    }
+}
 
 static void cs_snd_chrcur();
 s8 esel_rnd_same_char_ck(void *, s8, s64, s32);
