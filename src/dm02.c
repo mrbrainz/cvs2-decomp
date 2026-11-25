@@ -491,7 +491,46 @@ void dm02_move_016(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_017);
+extern s8 rank_demo_jmp__38[];
+void dm02_move_017(PLW *wk) {
+    struct dm02_v3 { f32 a, b, c; };
+    PLW *p;
+    s8 t;
+    s32 v;
+    u8 u;
+
+    t = wk->unk_004;
+    p = &player_work[(u8)wk->unk_021];
+    switch (t) {
+    case 0:
+        if ((s32)SelectWork.unk_0A < wk->timer) {
+            break;
+        }
+        wk->unk_004 = t + 1;
+        wk->unk_002 = 1;
+    case 1:
+        v = *(wk->unk_020 + (SelectWork.unk_16[p->unk_548] * 3 + (rank_demo_jmp__38 + 7 + p->unk_518[0x15] * 9)));
+        if (wk->vel_x != v + 0x65) {
+            wk->vel_x = v + 0x65;
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        switch (p->unk_518[0x15]) {
+        case 1:
+            *(struct dm02_v3 *)&wk->unk_030 = *(struct dm02_v3 *)mv17_team1_pos[(u8)wk->unk_021];
+            break;
+        case 2:
+            u = wk->unk_021;
+            *(struct dm02_v3 *)&wk->unk_030 = *(struct dm02_v3 *)(wk->unk_020 * 3 + (SelectWork.unk_16[u] * 6 + (mv17_team2_pos + u * 18)));
+            break;
+        case 3:
+            u = wk->unk_021;
+            *(struct dm02_v3 *)&wk->unk_030 = *(struct dm02_v3 *)(wk->unk_020 * 3 + (SelectWork.unk_16[u] * 9 + (mv17_team3_pos + u * 27)));
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set);
 
