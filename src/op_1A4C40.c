@@ -679,7 +679,67 @@ void op_model_007(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_008);
+extern f32 op_model_008_pos[][2];
+void op_model_008(PLW *wk);
+void op_model_008(PLW *wk) {
+    s8 st = wk->unk_004;
+    f32 f;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 6;
+        wk->unk_07C = 360.0f;
+        wk->unk_080 = 360.0f;
+        wk->timer = 10;
+        f = wk->unk_07C;
+        wk->unk_070 = f / (f32)wk->timer;
+        f = wk->unk_080;
+        wk->unk_074 = f / (f32)wk->timer;
+        wk->unk_030 = 50.0f;
+        wk->unk_034 = 30.0f;
+        wk->unk_038 = 150.0f;
+        wk->unk_054 = op_model_008_pos[*(s8 *)((u8 *)Sys + 5)][0];
+        wk->unk_058 = op_model_008_pos[*(s8 *)((u8 *)Sys + 5)][1];
+        wk->unk_05C = -880.0f;
+        wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
+        wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
+        wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+    case 1:
+        if (op_dead_check((s32)wk) == 0) {
+            wk->timer--;
+            if (wk->timer <= 0) {
+                wk->unk_004++;
+                wk->unk_080 = 0.0f;
+                wk->unk_07C = 0.0f;
+                wk->timer2 = 0;
+                wk->unk_038 = -880.0f;
+            } else {
+                wk->unk_07C = wk->unk_07C - wk->unk_070;
+                wk->unk_080 = wk->unk_080 - wk->unk_074;
+                wk->unk_030 = wk->unk_030 + wk->unk_054;
+                wk->unk_034 = wk->unk_034 + wk->unk_058;
+                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)wk) == 0) {
+            wk->timer2 += 4;
+            if (wk->timer2 > 0x168) {
+                wk->timer2 = 0;
+            }
+            wk->unk_07C = wk->timer2 * 2;
+            wk->unk_080 = wk->timer2;
+            wk->unk_030 = op_model_008_pos[*(s8 *)((u8 *)Sys + 5)][0];
+            wk->unk_034 = op_model_008_pos[*(s8 *)((u8 *)Sys + 5)][1];
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 M2C_UNK option_set_common_sub();
 M2C_UNK sel_item00_set();
