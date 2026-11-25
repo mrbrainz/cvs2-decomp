@@ -339,7 +339,7 @@ void dm02_00_set2(void) {
 
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];
-extern u8 dm02_ang_tbl[];
+extern f32 dm02_ang_tbl[5][3];
 static void dm02_00_set3(PLW *wk);
 static void dm02_00_set3(PLW *wk) {
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;

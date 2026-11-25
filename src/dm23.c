@@ -179,7 +179,7 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_shake_mov);
 
-extern u8 dm23_mes_tbl[];
+extern s32 dm23_mes_tbl[3];
 static s32 dm23_mes_init(void) {
     M2C_FIELD(Sys, s16 *, 0x12) = 0;
     M2C_FIELD(Sys, s16 *, 0x14) = (s16) *(s32 *)((((s32 *)dm23_mes_tbl)[M2C_FIELD(Sys, s16 *, 0xA)]) + (M2C_FIELD(Sys, s16 *, 0x12) * 4));
@@ -191,7 +191,7 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_mes_move);
 static void dm23_work_ini(PLW *wk);
 typedef struct { u8 a[4]; } ws_tbl;
 extern ws_tbl anon_208_003F01A8;
-extern u8 dm23_set_tbl[];
+extern s32 dm23_set_tbl[3];
 static void dm23_work_set(void) {
     ws_tbl sp4C;
     s8 *p;
@@ -218,12 +218,12 @@ static void dm23_work_set(void) {
 }
 
 extern u8 model_work[];
-extern u8 dm23_ang_tbl[];
-extern u8 dm23_fad_tbl[];
-extern u8 dm23_pos_tbl[];
-extern u8 dm23_scl_tbl[];
-extern u8 dm23_set_tbl[];
-extern u8 dm23_tbl[];
+extern f32 dm23_ang_tbl[3][3];
+extern f32 dm23_fad_tbl[7][4];
+extern f32 dm23_pos_tbl[33][3];
+extern f32 dm23_scl_tbl[3][3];
+extern s32 dm23_set_tbl[3];
+extern s32 dm23_tbl[26];
 static void dm23_work_ini(PLW *wk) {
     struct r170_vec3 { f32 x, y, z; };
     struct r170_vec4 { f32 x, y, z, w; };
@@ -233,10 +233,10 @@ static void dm23_work_ini(PLW *wk) {
     wk->unk_022 = 0;
     temp_v1 = (s8 *) ((((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)]) + (wk->vel_x * 8));
     temp_a1 = (s8 *) ((((s32 *)dm23_tbl)[temp_v1[1]]) + (wk->unk_022 * 8));
-    *(struct r170_vec3 *)((u8 *)wk + 0x30) = *(struct r170_vec3 *)(dm23_pos_tbl + temp_a1[2] * 0xC);
-    *(struct r170_vec3 *)((u8 *)wk + 0x48) = *(struct r170_vec3 *)(dm23_scl_tbl + temp_a1[3] * 0xC);
-    *(struct r170_vec3 *)((u8 *)wk + 0x7C) = *(struct r170_vec3 *)(dm23_ang_tbl + temp_a1[4] * 0xC);
-    *(struct r170_vec4 *)((u8 *)wk + 0x60) = *(struct r170_vec4 *)(dm23_fad_tbl + temp_a1[5] * 0x10);
+    *(struct r170_vec3 *)((u8 *)wk + 0x30) = *(struct r170_vec3 *)(dm23_pos_tbl[temp_a1[2]]);
+    *(struct r170_vec3 *)((u8 *)wk + 0x48) = *(struct r170_vec3 *)(dm23_scl_tbl[temp_a1[3]]);
+    *(struct r170_vec3 *)((u8 *)wk + 0x7C) = *(struct r170_vec3 *)(dm23_ang_tbl[temp_a1[4]]);
+    *(struct r170_vec4 *)((u8 *)wk + 0x60) = *(struct r170_vec4 *)(dm23_fad_tbl[temp_a1[5]]);
     wk->disp_flags = 0x41F;
     wk->unk_088 = (s16) temp_v1[0];
     wk->unk_02C = model_work + 0x40;

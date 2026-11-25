@@ -199,9 +199,9 @@ loop_1:
 
 
 extern u8 model_work[];
-extern u8 dm24_fad_tbl[];
-extern u8 dm24_pos_tbl[];
-extern u8 dm24_tbl[];
+extern f32 dm24_fad_tbl[8][4];
+extern f32 dm24_pos_tbl[26][3];
+extern s32 dm24_tbl[16];
 static void dm24_work_ini(PLW *wk) {
     struct ini_vec3 { f32 x, y, z; };
     struct r170_vec4 { f32 x, y, z, w; };

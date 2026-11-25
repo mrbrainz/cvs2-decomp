@@ -219,10 +219,10 @@ M2C_UNK dm22_work_set(s32 arg0) {
 
 struct batch_vec3 { f32 x, y, z; };
 extern u8 model_work[];
-extern u8 dm22_pos_tbl[];
-extern u8 dm22_scl_tbl[];
+extern f32 dm22_pos_tbl[8][3];
+extern f32 dm22_scl_tbl[2][3];
 extern u8 dm22_set_tbl[];
-extern u8 dm22_tbl[];
+extern s32 dm22_tbl[10];
 static void dm22_work_ini(PLW *wk);
 static void dm22_work_ini(PLW *wk) {
     void *temp_a3;
@@ -252,7 +252,7 @@ static void dm22_work_move(PLW *wk) {
 }
 
 extern u8 dm22_set_tbl[];
-extern u8 dm22_tbl[];
+extern s32 dm22_tbl[10];
 void dm22_work_mov00(PLW *wk);
 void dm22_work_mov00(PLW *wk) {
     s16 temp_v1;
