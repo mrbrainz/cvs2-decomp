@@ -31,11 +31,67 @@ void CS_Music_Pause(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheck);
+extern CS_PAUSE_WORK CS_Pause_Work;
+static void CS_ShutSetSub();
+static void CS_PauseSetSub();
+static void CS_PauseExitSub();
+extern s8 CS_PadInfo[];
+void CS_PauseCheckSub(s8 *wk, s32 pl);
+void CS_PauseCheck(void);
+void CS_PauseCheck(void) {
+    s8 *w = (s8 *)&CS_Pause_Work;
+    s8 st;
+    s8 a1;
+
+    if (CS_Pause_Work.unk_08 > 0) {
+        if (*(s16 *)(w + 0xA) > 0) {
+            *(s16 *)(w + 0xA) = (s16) (*(s16 *)(w + 0xA) - 1);
+            return;
+        }
+    }
+    CS_PauseCheckSub(w, 0);
+    CS_PauseCheckSub(w, 1);
+    if (w[0] == 0) {
+        a1 = w[6];
+        if ((a1 == 1) || (w[7] == 1)) {
+            w[0] |= 4;
+            CS_ShutSetSub(w, 0);
+        } else {
+            if (a1 == 2) {
+                w[0] = 1;
+                w[6] = 2;
+                w[7] = 0;
+                CS_PauseSetSub(w);
+            }
+            if (w[7] == 2) {
+                w[0] = 2;
+                w[6] = 0;
+                w[7] = 2;
+                CS_PauseSetSub(w);
+            }
+        }
+    } else {
+        st = w[0];
+        if (st & 4) {
+            if ((w[6] != 1) && (w[7] != 1)) {
+                w[0] &= 3;
+                CS_ShutSetSub(w, 1);
+            }
+        } else if ((w[6] == 1) || (w[7] == 1)) {
+            w[0] |= 4;
+            CS_ShutSetSub(w, 0);
+        } else {
+            if (((st == 1) && (w[6] == 0)) || ((st == 2) && (w[7] == 0))) {
+                CS_PauseExitSub(w);
+            }
+        }
+    }
+    w[4] = (CS_PadInfo[0] == 1) ? 1 : 0;
+    w[5] = (CS_PadInfo[4] == 1) ? 1 : 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheckSub);
 
-static void CS_ShutSetSub();
 static void CS_ShutSetSub(void *arg0, s32 arg1) {
     struct { s8 p[0x10]; s32 v; } *fa_arg0_10;
     struct { s8 p[0x14]; s32 v; } *fa_arg0_14;
@@ -92,7 +148,6 @@ static void CS_ShutSetSub(void *arg0, s32 arg1) {
 
 M2C_UNK Vib_stop();
 static s32 pause_se(s32 arg0, s32 arg1);
-static void CS_PauseSetSub();
 static void CS_PauseSetSub(void *arg0) {
     M2C_FIELD(arg0, s8 *, 3) = 0;
     M2C_FIELD(arg0, s8 *, 0xC) = 0;
@@ -116,7 +171,6 @@ static void CS_PauseSetSub(void *arg0) {
 }
 
 void CS_Music_Pause();
-static void CS_PauseExitSub();
 static void CS_PauseExitSub(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 6) = 0;
@@ -142,7 +196,6 @@ static void CS_PauseMove09();
 static void CS_PauseMove10();
 static void CS_PauseMove11();
 static void CS_PauseMove12();
-extern CS_PAUSE_WORK CS_Pause_Work;
 static void CS_PauseDraw(void);
 static void CS_PauseDrawSaver(void);
 M2C_UNK SysTransSet();
