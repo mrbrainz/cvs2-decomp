@@ -168,9 +168,10 @@
      "src/dm02.c (dm02_move_004, dm02_move_013)",
      "src/ratio.c ratio_sel_pl_check"
     ],
-    "title": "Two matched dm02 functions pass invented arguments to ratio_sel_pl_check",
-    "description": "ratio_sel_pl_check(void *) takes one argument and never reads $a1/$a2 (src/ratio.c:212). dm02_move_004 calls it as (p, t) (0a357461, 2026-11-23 swarm batch) and dm02_move_013 as (p, 1, temp_a2) (c5a6b1d2, automatch). The same pattern was the only way dm02_move_003 matched, and that one was reverted (ea764b9c). Both are byte-identical in the build but break the no-fake-matches rule. Needs the user's call: revert to INCLUDE_ASM (+2) or find a one-argument form that matches.",
+    "title": "dm02_move_004 matches only with an invented ratio_sel_pl_check argument",
+    "description": "ratio_sel_pl_check(void *) takes one argument and never reads $a1/$a2 (src/ratio.c:212). dm02_move_004 calls it as (p, t) (0a357461, 2026-11-23 swarm batch) and dm02_move_009 (listed as dm02_move_013 when opened) as (p, 1, temp_a2) (c5a6b1d2, automatch). The same pattern was the only way dm02_move_003 matched, and that one was reverted (ea764b9c). Both are byte-identical in the build but break the no-fake-matches rule. Needs the user's call: revert to INCLUDE_ASM (+2) or find a one-argument form that matches.",
     "done_when": "Both call ratio_sel_pl_check with one argument and still match, or are reverted to asm with the user's approval; game INCLUDE_ASM before/after in the note.",
+    "note": "2026-11-25 (opus-5.5): neither call site sets $a1/$a2 before the jal, so the extra arguments only reuse values already there. dm02_move_009: one-argument form matches, landed (940e282b). dm02_move_004: without `t` the switch value is loaded into $a0 instead of $a1 (12-13 diff lines, all that register); 10 clean variants tried (switch on the field, decl order, s32/u8/s16 t, real prototype, PLW *p local, `!` conditions, default-first switch), best 12 (default: return; first). dm02_move_003 has the same $a1 symptom and stays asm (rejected). Remaining decision: revert dm02_move_004 to INCLUDE_ASM (+1) or keep it. Variants: try/scratch/td108/.",
     "category": "Correctness",
     "origin": "2026-11-25 D16"
    },
