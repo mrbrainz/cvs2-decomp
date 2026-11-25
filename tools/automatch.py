@@ -355,7 +355,46 @@ def ee_register_names(text):
     return re.sub(r"\$(t[0-7])\b", lambda m: "$" + EE_REGS[m.group(1)], text)
 
 
+CONTEXT_ERROR = re.compile(r"Syntax error when parsing C context\.\s*\nbefore: .*? at line (\d+), column \d+")
+
+
+def drop_context_statement(text, line):
+    """D16: remove the top-level statement (declaration, typedef or struct block) that covers 1-based `line`.
+    m2c rejects a whole context on one statement it cannot parse (an extern of a TU-local typedef such as
+    esel.c `extern EselFad esel_fad_tbl[];`, a declarator pycparser does not take); dropping just that statement
+    keeps every other type. Returns None when the line is outside the text."""
+    lines = text.split("\n")
+    if not 1 <= line <= len(lines):
+        return None
+    spans, start, depth = [], 0, 0
+    for i, l in enumerate(lines):
+        code = re.sub(r'"(?:\\.|[^"\\])*"', '""', l)
+        depth += code.count("{") - code.count("}")
+        if depth <= 0 and (code.rstrip().endswith(";") or code.rstrip().endswith("}") or not code.strip()):
+            spans.append((start, i))
+            start, depth = i + 1, 0
+    spans.append((start, len(lines) - 1))
+    for a, b in spans:
+        if a <= line - 1 <= b:
+            return "\n".join(lines[:a] + lines[b + 1:])
+    return None
+
+
 def _m2c_run(asm_path, target, env=""):
+    for _ in range(25):  # D16: drop context statements m2c cannot parse, one per pass
+        out = _m2c_run_once(asm_path, target, env)
+        m = CONTEXT_ERROR.search(out)
+        if not m:
+            return out
+        ctx = Path(WORK) / "ctx.h"
+        fixed = drop_context_statement(ctx.read_text(), int(m.group(1))) if ctx.is_file() else None
+        if fixed is None:
+            return out
+        write_atomic(str(ctx), fixed)
+    return out
+
+
+def _m2c_run_once(asm_path, target, env=""):
     flags = ['-t', target, '--valid-syntax']
     cache_root = os.environ.get('MATCH_CONTEXT_CACHE_ROOT')
     if cache_root:
@@ -964,10 +1003,19 @@ def _worker_init(learn):
     _W["decl"], _W["learn"] = prototypes(), learn
 
 
+def _tu_decl(tu):
+    """D16: declarations with the target TU's own first (prototypes(tu)), cached per TU in the worker. The
+    TU-less harvest let another TU's view win (dm02.c `extern u16 SelectWork[]` over esel.c's SELECT_WORK)."""
+    cache = _W.setdefault("decl_tu", {})
+    if tu not in cache:
+        cache[tu] = prototypes(tu)
+    return cache[tu]
+
+
 def _try_job(job):
     fn, tu, asm, cnt, tu_fns = job
     try:
-        st = try_one(_W["decl"], fn, tu, asm, _W["learn"], tu_fns)
+        st = try_one(_tu_decl(tu), fn, tu, asm, _W["learn"], tu_fns)
     except Exception as e:  # one bad draft must not kill the sweep
         st = "error"
         print(f"{fn}: {e}", file=sys.stderr, flush=True)
@@ -1019,7 +1067,7 @@ def _changed_job(job):
     fn, tu, asm, cnt, tu_fns = job
     drafts = []
     try:
-        if try_one(_W["decl"], fn, tu, asm, False, tu_fns, drafts) == "asm":
+        if try_one(_tu_decl(tu), fn, tu, asm, False, tu_fns, drafts) == "asm":
             return fn, False
     except Exception as e:  # re-score: a transient error must not drop fn for good
         print(f"{fn}: {e}", file=sys.stderr, flush=True)

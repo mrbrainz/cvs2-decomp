@@ -12,6 +12,30 @@ from unittest.mock import patch
 import automatch as am
 
 
+class ContextRepair(unittest.TestCase):
+    """D16: m2c rejects a whole context on one statement; drop only that statement and retry."""
+    ctx = 'typedef struct S {\n    int a;\n    int b;\n} S;\nextern Local tbl[];\nextern S s;\n'
+
+    def test_drops_single_line_statement(self):
+        self.assertEqual(am.drop_context_statement(self.ctx, 5),
+                         'typedef struct S {\n    int a;\n    int b;\n} S;\nextern S s;\n')
+
+    def test_drops_whole_block_for_inner_line(self):
+        self.assertEqual(am.drop_context_statement(self.ctx, 2), 'extern Local tbl[];\nextern S s;\n')
+
+    def test_line_outside_text(self):
+        self.assertIsNone(am.drop_context_statement(self.ctx, 99))
+
+    def test_m2c_run_retries_after_dropping(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'WORK', d):
+            Path(d, 'ctx.h').write_text(self.ctx)
+            bad = 'Decompilation failure:\n\nSyntax error when parsing C context.\nbefore: tbl at line 5, column 14\n'
+            with patch.object(am, '_m2c_run_once', side_effect=[bad, 'void f(void) {}\n']) as run:
+                self.assertEqual(am._m2c_run('x.s', 'mipsel-gcc-c'), 'void f(void) {}\n')
+            self.assertEqual(run.call_count, 2)
+            self.assertNotIn('Local', Path(d, 'ctx.h').read_text())
+
+
 class SelfPrototype(unittest.TestCase):
     slot = 'INCLUDE_ASM("asm/nonmatchings/tu", target);\n'
 
