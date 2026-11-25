@@ -3,7 +3,7 @@
 #include "m2c.h"
 
 void tk_eff_dummy();
-extern s32 tk_dialog_mv04_0032E5A0[];
+void tk_dialog_mv04_0032E5A0(PLW *);
 void tk_disp_dialog5(s32 arg0);
 void tk_disp_dialog5(s32 arg0) {
     tk_bg_set();
@@ -12,7 +12,74 @@ void tk_disp_dialog5(s32 arg0) {
     M2C_FIELD(tk_eff_set(1, 0x1B, (s32 *) (void (*)()) tk_dialog_mv04_0032E5A0), s32 *, 0x14) = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_dialog_mv04_0032E5A0);
+void nfDisp(f32, f32, f32, void *);
+void netInit_Cursor(PLW *);
+void tk_bright_sub(PLW *);
+s32 tk_kettei_sub(PLW *);
+void tk_eff_release();
+void han2zen(u8 *src, u8 *dst);
+extern f32 dialog_pos_tbl3[4];
+extern s8 PS_shot_flag;
+extern s8 dialog_flag;
+extern s16 dcon_tk_w[];
+extern char anon_76_003E00E0[];
+void tk_dialog_mv04_0032E5A0(PLW *arg0) {
+    s8 r;
+    u8 *link;
+
+    {
+        r = arg0->unk_004;
+        link = (u8 *) arg0->link;
+    }
+    switch (r) {
+    case 0:
+        arg0->unk_004 = r + 1;
+        arg0->disp_flags |= 0x400;
+        arg0->unk_030 = dialog_pos_tbl3[*link];
+        arg0->unk_034 = -6.0f;
+        netInit_Cursor(arg0);
+    case 1:
+        arg0->unk_004 += 1;
+    case 2:
+        arg0->unk_030 = dialog_pos_tbl3[*link];
+        tk_bright_sub(arg0);
+        if (PS_shot_flag != 0) {
+            arg0->unk_004 += 1;
+            netInit_Cursor(arg0);
+        }
+        break;
+    case 3:
+        if (tk_kettei_sub(arg0) != 0) {
+            arg0->unk_004 += 1;
+        }
+        if (dialog_flag == arg0->unk_08C) {
+            tk_eff_release(arg0);
+            return;
+        }
+        break;
+    default:
+        tk_kettei_sub(arg0);
+        if (dialog_flag == arg0->unk_08C) {
+            tk_eff_release(arg0);
+            return;
+        }
+        break;
+    }
+    if (arg0->unk_08C == 0 && arg0->unk_004 < 3) {
+        u8 buf2[8];
+        u8 buf[8];
+        s16 n;
+
+        n = dcon_tk_w[4];
+        if (n < 0) {
+            n = 0;
+        }
+        nfSetColor(4);
+        sprintf(buf, anon_76_003E00E0, (u16)(n / 60));
+        han2zen(buf, buf2);
+        nfDisp(288.0f, 164.0f, 2.0f, buf2);
+    }
+}
 
 void nfDisp(f32, f32, f32, void *);
 extern char anon_81_003E00F0[];
