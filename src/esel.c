@@ -1862,7 +1862,50 @@ void esel_work_mov13(void *arg0) {
     esel_work_mov13_jmp__2178[temp_a2](arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13_00);
+void esel_work_mov13_00(PLW *arg0);
+void esel_work_mov13_00(PLW *arg0);
+void esel_work_mov13_00(PLW *arg0) {
+    s8 pl;
+    s8 st;
+    s32 h;
+
+    pl = arg0->unk_023 % 16;
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        esel_com_blink00_ini(arg0, 0, 5, 0x20);
+        arg0->unk_038_bits = 0xC28C051F;
+        arg0->unk_002 = 0;
+        return;
+    case 1:
+        if (player_work[pl].vel_y == 4) {
+            arg0->unk_004 = st + 1;
+        } else {
+            esel_com_blink00_mov(arg0);
+            return;
+        }
+    case 2:
+        if (SelectWork.unk_14[pl] != 0) {
+            arg0->unk_004 += 1;
+            arg0->timer = 0x20;
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[0];
+        } else {
+            esel_com_blink00_mov(arg0);
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 3:
+        if (--arg0->timer <= 0) {
+            arg0->unk_004 += 1;
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[5];
+        } else {
+            h = arg0->timer / 2;
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[(h % 2) * 5];
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13_01);
 
