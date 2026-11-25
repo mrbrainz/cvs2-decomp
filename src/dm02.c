@@ -16,6 +16,7 @@ extern f32 mv17_team1_pos[2][3];
 extern f32 mv17_team2_pos[36];
 extern f32 mv17_team3_pos[54];
 #include "m2c.h"
+void sel_spark_set(PLW *wk);
 static void dm02_move_009_sub(PLW *wk);
 static s32 reader_pl_type(PLW *wk);
 extern void (*dm02_id_jmp__38[])();
@@ -663,4 +664,42 @@ void dm02_00_set4(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", sel_spark_set);
+u32 Rnd(void);
+extern f32 dm02_001_pull_spx[];
+extern f32 dm02_001_pull_spy[];
+void sel_spark_set(PLW *wk) {
+    s32 i;
+    PLW *w;
+    f32 *pos;
+    f32 *spy;
+    f32 *spx;
+    struct { s8 p[0x104]; f32 v; } *fa_wk_104;
+
+    fa_wk_104 = (void *)wk;
+    pos = dm02_001_pull_pos;
+    spy = dm02_001_pull_spy;
+    spx = dm02_001_pull_spx;
+    for (i = 0; i < 4; i++) {
+        if ((w = Pull_work(0, 5, 1)) == 0) {
+            return;
+        }
+        w->move = dm02_move;
+        w->unk_002 = 0;
+        w->vel_x = Rnd() % 5 + 7;
+        w->unk_088 = w->vel_x;
+        w->unk_02C = model_work + 0x60;
+        *(Vec3 *)&w->unk_030 = *(Vec3 *)pos;
+        w->unk_030 = w->unk_030 * fa_wk_104->v;
+        w->unk_058 = *spy;
+        w->unk_054 = *spx;
+        w->unk_074 = -0.06f;
+        w->timer = 0;
+        w->timer2 = 0;
+        w->unk_023 = 0x10;
+        w->unk_022 = 0;
+        w->disp_flags = 1;
+        pos += 3;
+        spy++;
+        spx++;
+    }
+}
