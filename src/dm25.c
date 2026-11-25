@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-void dm25_work_calc(PLW *wk); /* D16: a0 accesses fit PLW */
+static void dm25_work_calc(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 static void dm25_mes_move(void);
@@ -325,9 +325,38 @@ static void dm25_work_die(PLW *wk) {
 typedef struct { f32 x, y, z; } DM25Vec;
 static f32 dm25_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
 static DM25Vec dm25_calc_point3(DM25Vec *a, DM25Vec *b, s32 arg3, s32 arg4);
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_calc);
-
 static f32 dm25_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+static void dm25_work_calc(PLW *wk) {
+    struct dm25_ent { s16 t; s8 pos; s8 b3; s8 b4; s8 fad; s8 flag; s8 b7; };
+    struct dm25_v3 { f32 x, y, z; };
+    struct dm25_v4 { f32 a, b, c, d; };
+    struct dm25_ent *base;
+    struct dm25_ent *prev;
+    s32 n;
+    struct dm25_ent *cur;
+    s32 t;
+
+    base = (struct dm25_ent *)dm25_tbl[M2C_FIELD((u8 *)dm25_set_tbl + wk->unk_023 * 4, s8 *, 1)];
+    cur = &base[wk->vel_x];
+    if (cur->flag != 0) {
+        *(struct dm25_v3 *)&wk->unk_030 = *(struct dm25_v3 *)dm25_pos_tbl[cur->pos];
+        *(struct dm25_v4 *)&wk->alpha = *(struct dm25_v4 *)dm25_fad_tbl[cur->fad];
+        return;
+    }
+    t = cur->t;
+    prev = &base[wk->vel_x - 1];
+    n = t - wk->timer;
+    if (prev->pos != cur->pos) {
+        *(DM25Vec *)&wk->unk_030 = dm25_calc_point3((DM25Vec *)dm25_pos_tbl[prev->pos], (DM25Vec *)dm25_pos_tbl[cur->pos], t, n);
+    }
+    if (prev->fad != cur->fad) {
+        wk->alpha = dm25_calc_point(dm25_fad_tbl[prev->fad][0], dm25_fad_tbl[cur->fad][0], t, n);
+        wk->scale_x = dm25_calc_point(dm25_fad_tbl[prev->fad][1], dm25_fad_tbl[cur->fad][1], t, n);
+        wk->scale_y = dm25_calc_point(dm25_fad_tbl[prev->fad][2], dm25_fad_tbl[cur->fad][2], t, n);
+        wk->scale_z = dm25_calc_point(dm25_fad_tbl[prev->fad][3], dm25_fad_tbl[cur->fad][3], t, n);
+    }
+}
+
 static DM25Vec dm25_calc_point3(DM25Vec *a, DM25Vec *b, s32 arg3, s32 arg4) {
     DM25Vec pos;
 
