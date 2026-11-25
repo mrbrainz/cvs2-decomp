@@ -205,7 +205,49 @@ void st07_07_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_08_move);
+void st07_08_move(void *arg0);
+void st07_08_move(void *arg0) {
+    PLW *wk = arg0;
+    f32 s;
+
+    if (wk->unk_004 == 0) {
+        if (Sys->unk_03B[0xC6] < 2) {
+            wk->unk_002 = 0;
+            return;
+        }
+        wk->disp_flags = 0x401;
+        s = 0.5f;
+        if (scroll_work.f3E_s8 < 2) {
+            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
+        } else {
+            wk->unk_004++;
+            wk->unk_030 = wk->unk_054;
+            wk->disp_flags = 0x400;
+        }
+    } else {
+        switch (wk->unk_005) {
+        case 0:
+            s = 0.5f;
+            if (scroll_work.f3E_s8 < 3) {
+                break;
+            }
+            wk->unk_005++;
+        case 1:
+            s = 0.5f + (0.5f * (f32)scroll_work.f42_s16) / 12.0f;
+            if (scroll_work.f3E_s8 < 4) {
+                break;
+            }
+            wk->unk_005++;
+        case 2:
+            s = 1.0f;
+            wk->disp_flags = 0;
+            break;
+        }
+    }
+    wk->scale_z = s;
+    wk->scale_y = s;
+    wk->scale_x = s;
+}
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_09_move);
 
