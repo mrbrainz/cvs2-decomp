@@ -104,6 +104,7 @@ class Protocol(CoordinatorCase):
         with self.assertRaises(hd_coord.Conflict):
             self.submit("mini", a)                                        # interrupted worker comes back late
         self.assertTrue(os.listdir(os.path.join(self.hd, "pipeline", "orphans")))
+        self.assertEqual(self.co.db.execute("SELECT count(*) FROM events WHERE kind = 'stale_result'").fetchone()[0], 1)
         cid, state = self.submit("main", b)
         self.assertEqual(state, "in_review")
         n = self.co.db.execute("SELECT count(*) FROM candidates WHERE key = ?", (a["key"],)).fetchone()[0]

@@ -155,7 +155,8 @@ class Worker:
         return h.hexdigest()[:16]
 
     def recover(self):
-        """Re-send finished results left by an interrupted run; drop jobs whose lease is gone."""
+        """Re-send finished results left by an interrupted run or an unreachable coordinator; drop unfinished jobs
+        (only called between jobs, so an unfinished directory is from a killed run and its lease is gone or going)."""
         for d in sorted(os.listdir(self.spool)):
             path = os.path.join(self.spool, d)
             if not d.startswith("job") or not os.path.isdir(path):
@@ -217,7 +218,11 @@ class Worker:
             shutil.rmtree(d, ignore_errors=True)
             return True
         stop.set()
-        code, r = self.api.post("/api/result", body)
+        try:
+            code, r = self.api.post("/api/result", body)
+        except Transient as e:
+            print(f"job {job['id']}: result kept in {d} ({e}); re-sent when the coordinator answers", flush=True)
+            return True
         print(f"job {job['id']} {job['key']} [{job['recipe']['name']}]: {code} {r} "
               f"{meta['seconds']['total']} s flags={meta['checks']['flags']} hard={meta['checks']['hard']}", flush=True)
         if code in (200, 409, 400):
@@ -230,6 +235,7 @@ class Worker:
         print(f"worker {self.name}: methods {self.methods}, spool {self.spool}", flush=True)
         while max_jobs is None or n < max_jobs:
             try:
+                self.recover()
                 did = self.run_one()
             except Transient as e:
                 print(f"{e}; retrying in {poll} s", flush=True); time.sleep(poll); continue

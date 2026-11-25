@@ -507,6 +507,7 @@
     "title": "HD art spec and pilot character (image work)",
     "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it), the file rules, and the distribution rule, and write them to assets/hd/SPEC.md: HD art is disc-derived or derivative of Capcom/SNK art, so it is never committed or bundled with the engine; it ships only as a separate P114 plugin pack, and the user decides whether any pack is shared. Each image records whether it is machine-generated (reproducible by a P125 recipe from the user's own disc) or hand-made (only as a separately installed art pack). Then prove it on one character: idle, walk, one special, one super and the win pose at 4x, including the effect sprites they use. Check every frame against the original composite (ss.py frames/) for part seams (frames are built from several chars with offsets and flips), silhouette and hitbox-relevant outline staying in place. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
     "done_when": "SPEC.md exists and the user approved it, including the distribution rule and per-image machine/hand flag; the pilot set is a valid P114 pack (manifest + keys), passes a validator (size = N x original, indexed with original palette indices, index 0 only where the original is 0 at block level), and looks right in game in all 16 palettes once P114 is available.",
+    "note": "2026-11-25 (P132 pilot): with index 0 fixed per 4x4 block, sprite silhouettes keep the original 4-pixel steps even when the interior is upscaled (SeedVR2 + reindex, set 433 frame 0); smoother sprite edges need this rule relaxed in SPEC.md, e.g. index 0 free within one source pixel of the original edge. Decide it here.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -954,26 +955,47 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P132",
-    "order": 76.5,
+    "id": "P134",
+    "order": 76.6,
     "phase": "Q10",
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P113"
+     "P132"
+    ],
+    "row": "Match / Live dashboard",
+    "read": [
+     "docs/hd-pipeline.md Gallery and Review",
+     "tools/hd_coord.py",
+     "tools/dashboard-tauri/core/src/gallery.rs",
+     "docs/hd-gallery.html"
+    ],
+    "title": "HD gallery: review pipeline candidates (strip, compare, approve/reject with reason)",
+    "description": "Today review is CLI-only (hd_coord.py candidates/review). Show the coordinator's candidates in the dashboard HD gallery: per card a strip of candidates with state, recipe, method, worker, hard failures and soft flags; compare any candidate with the original in the existing modes; approve, or reject with a reason from hd_recipes.REASONS and a note, through the coordinator's loopback POST /api/review (the gallery never writes coord.db). Candidate files are under assets/hd/candidates/<key>/<id>/; add a coordinator route that lists candidates per key/state. Record review timing so hd_coord.py report gives real review workload.",
+    "done_when": "From the gallery a reviewer can see every in-review candidate beside its original, approve one (pack file updated) and reject one with a reason (next recipe queued), the dashboard Rust tests cover the candidate index and the review call, and hd_coord.py report shows review counts and time per review.",
+    "origin": "P132 close 2026-11-25: design note gallery section."
+   },
+   {
+    "id": "P135",
+    "order": 76.7,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P132",
+     "P115"
     ],
     "row": "Data / Asset tools",
     "read": [
-     "assets/hd/catalogue.json (P113)",
+     "docs/hd-pipeline.md",
      "assets/hd/SPEC.md (P115)",
-     "docs/hd-art-gallery.md",
-     "tools/dashboard-tauri/core/src/gallery.rs",
-     "P125 recipe-pack ticket"
+     "tools/hd_coord.py",
+     "tools/hd_worker.py"
     ],
-    "title": "Spike: distributed, reviewable local HD-art pipeline",
-    "description": "Design and prove a small local pilot for processing every P113 asset exactly once across multiple machines. A coordinator owns a durable per-key queue and candidate history; workers, including the Mac Mini, claim leased jobs over the LAN and use their own local ComfyUI/SeedVR2 installation or another registered method. Each candidate records source hash, recipe and model versions, worker, timings, raw output and post-processing. Recipes select a method by asset class and may be overridden per key: SeedVR2 with colour correction, a conservative/programmatic method, redraw/manual import, or a future processor. Post-processing enforces exact scale, source alpha, correct PNG colour settings, de-matting/edge policy, and original indexed-palette/index-0 rules for sprite chars. The gallery shows candidates beside originals, hard validation failures, alignment and heuristic outliers, method/settings, and approval/rejection state. Rejection keeps the candidate, records a reason such as halo, changed anatomy, palette error or seam, and queues a new attempt with a different recipe; only approved candidates enter the pack. The service must resume after interruption, retry bounded transient failures, quarantine repeated failures, preserve completed jobs, and measure throughput. Keep ComfyUI worker APIs LAN-scoped; do not share its database or bind it publicly.",
-    "done_when": "A design note defines the coordinator/worker protocol, job lease and recovery rules, candidate/artifact layout, recipe schema, status and rejection taxonomy, gallery changes, validation gates, LAN access/authentication and storage requirements. A two-machine proof uses the main Mac and Mac Mini to claim disjoint sample jobs and return candidates without duplicate keys; an interrupted worker lease is safely reclaimed. The pilot includes portraits, a stage texture, UI/text and a sprite char, demonstrates one non-SeedVR2 route, preserves RGBA alpha and sprite palette/index rules, and reports per-class rate, failure rate and review workload. The resulting design either becomes the implementation plan for P125 or splits it into focused follow-up tickets.",
-    "origin": "User 2026-11-25: automate all graphics processing with SeedVR2 or alternatives; gallery review/rejections; unattended operation; share the load with a Mac Mini over the local network."
+    "title": "HD pipeline: unattended full-catalogue run on both Macs",
+    "description": "Run every catalogue key through the pipeline once (enqueue --dedup: 156,278 unique sprite chars, about 1,050 unique textures). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); batching sprite chars per set to cut per-job overhead; a progress view (hd_coord.py report / status or the P134 gallery).",
+    "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
+    "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
    }
   ],
   "completed_ids": [
@@ -994,6 +1016,7 @@
    "P126",
    "P127",
    "P128",
+   "P132",
    "P23",
    "P24",
    "P25",

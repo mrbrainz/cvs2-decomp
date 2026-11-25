@@ -229,15 +229,19 @@ class Coordinator:
         """Store a candidate for a held lease. Stale -> Conflict (files kept under orphans/ as evidence)."""
         if hashlib.sha256(raw).hexdigest() != meta.get("raw_sha256") or hashlib.sha256(post).hexdigest() != meta.get("post_sha256"):
             raise ValueError("candidate bytes do not match their sha256")
-        with self.tx() as db:
-            try:
-                job = self._leased(db, worker, job_id, gen)
-            except Conflict:
-                d = os.path.join(self.hd, "pipeline", "orphans", f"job{job_id}_gen{gen}_{worker}")
-                os.makedirs(d, exist_ok=True)
-                write_bytes(os.path.join(d, "post.png"), post)
+        try:
+            return self._result(worker, job_id, gen, raw, post, meta)
+        except Conflict:
+            d = os.path.join(self.hd, "pipeline", "orphans", f"job{job_id}_gen{gen}_{worker}")
+            os.makedirs(d, exist_ok=True)
+            write_bytes(os.path.join(d, "post.png"), post)
+            with self.tx() as db:   # its own transaction: the refused one rolled back
                 self.event(db, "stale_result", job_id=job_id, worker=worker, gen=gen)
-                raise
+            raise
+
+    def _result(self, worker, job_id, gen, raw, post, meta):
+        with self.tx() as db:
+            job = self._leased(db, worker, job_id, gen)
             it = db.execute("SELECT * FROM items WHERE key = ?", (job["key"],)).fetchone()
             w, h = png_size(post)
             snap = json.loads(job["recipe_json"])
@@ -376,7 +380,8 @@ class Coordinator:
             r["candidates"] += 1
             r["states"][c["state"]] = r["states"].get(c["state"], 0) + 1
             m = json.loads(c["meta"])
-            r["seconds"].append(sum(m.get("seconds", {}).values()))
+            sec = m.get("seconds", {})
+            r["seconds"].append(sec["total"] if "total" in sec else sum(sec.values()))
             r["flags"] += bool(m.get("checks", {}).get("flags"))
             if c["reviewed"]:
                 r["reviewed"].append(c["reviewed"])
@@ -400,7 +405,7 @@ class Coordinator:
         reviews = [r[0] for r in self.db.execute("SELECT reviewed FROM candidates WHERE reviewed IS NOT NULL ORDER BY reviewed")]
         gaps = [b - a for a, b in zip(reviews, reviews[1:]) if b - a < 600]
         return {"by_class_method": out, "workers": workers, "reviews": len(reviews),
-                "median_review_gap_s": round(sorted(gaps)[len(gaps) // 2], 1) if gaps else None, **self.status()}
+                "median_review_gap_s": round(sorted(gaps)[len(gaps) // 2], 1) if gaps else None, "status": self.status()}
 
 
 def read_bytes(path):
@@ -525,6 +530,7 @@ def serve(co, host, port):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--hd", default=HD, help="HD root holding catalogue.json, pipeline/, candidates/, pack/ (default assets/hd)")
+    ap.add_argument("--recipes", default=hd_recipes.RECIPES, help="recipe file (default tools/hd_recipes/recipes.toml)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
     p = sub.add_parser("add-worker"); p.add_argument("name")
@@ -538,7 +544,7 @@ def main(argv=None):
     p = sub.add_parser("requeue"); p.add_argument("key")
     sub.add_parser("reclaim")
     a = ap.parse_args(argv)
-    co = Coordinator(hd=a.hd)
+    co = Coordinator(hd=a.hd, recipes=hd_recipes.load(a.recipes))
     if a.cmd == "init":
         print(co.db_path)
     elif a.cmd == "add-worker":

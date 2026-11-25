@@ -99,4 +99,28 @@ The dashboard gallery (`tools/dashboard-tauri/core/src/gallery.rs`) today shows 
 
 ## Pilot (2026-11-25)
 
-See the HISTORY entry and P132's note for the two-machine run; numbers are filled in below once measured.
+Coordinator on the main Mac (M1 Max, 32 GB) at 192.168.4.40:8765; workers `main` (same Mac) and `mini` (Mac Mini M4, 16 GB, 192.168.4.36), each with its own ComfyUI 0.46.3 on loopback and SeedVR2 3B FP16 (same model sha256 on both). Keys: 30 chars of sprite set 433 (frames 0 and 1; 2 duplicates followed their representative), 28 portraits (AFS02 17 to 44), `tex/afs02_229_39_0` (class other), the stage texture `tex/afs02_517_m120_0` (tiles override), the CvS logo, FONT8_8, 2 HUD, 2 effect and 2 menu textures; 68 items, 66 jobs.
+
+- **Disjoint claims**: both workers drained one queue at once (27 + 17 jobs in the main run, 43 and 23 candidates overall); every job was leased once and every key has one candidate.
+- **Paused worker** (`SIGSTOP` on the Mini while it held job 45): the lease expired at +121 s, the job was re-leased to `main` as generation 2 after the 30 s backoff and finished; after `SIGCONT` the Mini's generation-1 result got 409 and went to `orphans/job45_gen1_mini/`.
+- **Killed worker** (`kill -9` on the Mini holding job 53): on restart it dropped `job53_gen1/` from its spool; the lease expired at +122 s and `main` finished the job as generation 2. ComfyUI on the Mini still finished the abandoned prompt (wasted work, no effect on the queue).
+- **Coordinator restart** with jobs 61 (main) and 62 (mini) in flight: both workers kept their finished results in the spool, retried, and delivered them after the restart; each was accepted once.
+- **Every candidate passed the hard gates**: 4x size, clean PNG chunks, sprite chars 4-bit indexed with palette 0 and exact index-0 blocks, alpha kept for transparent textures. Non-SeedVR2 route: `nearest-index` for all 28 sprite candidates (the Lanczos route is covered by the tests).
+- **SeedVR2 on sprite chars** (separate scratch coordinator with `seedvr2-reindex` first, frame 0 of set 433, 14 chars): all pass the hard gates; 1.6 s median per char; flags on 3 (two border-index matches 83 to 87%, one 8x8 char with a 2-pixel best shift). The composited frame shows no seams, but the silhouette keeps the 4-pixel steps because index 0 must match the source block by block (P115 rule); smoother sprite edges need that rule changed. Frame 0 of set 433 is an effect, not the character: shells and effects live inside the character sets (P133).
+
+| class / method | candidates | median s | per hour (one worker) | flagged for review |
+|---|---:|---:|---:|---:|
+| char_sprite / nearest-index | 28 | 0.00 | effectively unlimited | 0 |
+| char_sprite / seedvr2-reindex (scratch run) | 14 | 1.56 | 1,824 | 3 |
+| portrait / seedvr2 (128x128) | 28 | 14.3 | 227 | 12 (colour drift 12 to 16 levels, halo) |
+| menu / seedvr2 | 3 | 17.0 | 114 | 2 |
+| hud_font / seedvr2 | 3 | 14.3 | 93 | 2 |
+| effect / seedvr2 (256x256) | 2 | 91.4 | 41 | 0 |
+| stage / seedvr2-lab-wrap (256x256 + pad) | 1 | 77.8 | 46 | 0 |
+| other / seedvr2 | 1 | 17.9 | 201 | 1 |
+
+- Failure rate: 2 transient failures in 68 jobs, both the deliberate lease expiries; no quarantines.
+- Per machine: SeedVR2 median 14.2 s on the M1 Max, 16.3 s on the M4 Mini (the Mini's first job also loads the model, about 50 s).
+- Review load: 17 of 66 candidates (26%) carry a soft flag; every candidate still needs a human look, and SeedVR2 changed Ken's expression (afs02_018_0_0) with no metric flagging it, so `changed_detail` stays a human call. No reviews were made in the pilot (review decisions are the user's).
+- Projection for the whole catalogue with both Macs: about 1,050 unique non-sprite textures at 15 to 90 s, roughly 5 to 8 hours; 156,278 unique sprite chars at 1.6 s with SeedVR2, about 35 to 40 hours, or minutes with `nearest-index`. Candidate storage was 31 MB for 66 candidates.
+- **macOS Local Network privacy**: a worker started with `nohup` that outlives its SSH session gets `No route to host` for the coordinator, while `curl` inside the session works. Run the worker inside a session (Terminal, or attached to SSH as the pilot did); an unattended login service needs Local Network permission granted to its python first.
