@@ -36,7 +36,7 @@ static void CS_ShutSetSub();
 static void CS_PauseSetSub();
 static void CS_PauseExitSub();
 extern s8 CS_PadInfo[];
-void CS_PauseCheckSub(s8 *wk, s32 pl);
+void CS_PauseCheckSub(); /* arg0 = &CS_Pause_Work, arg1 = player 0/1; unprototyped until the asm body is matched */
 void CS_PauseCheck(void);
 void CS_PauseCheck(void) {
     s8 *w = (s8 *)&CS_Pause_Work;
