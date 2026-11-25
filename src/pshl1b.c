@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void pls1b_pos_set_002AA7C0(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef long long s64;
 typedef unsigned long long u64;
@@ -439,4 +440,18 @@ void pshl1b_00_ers(PLW *wk) {
     Push_hitck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1b", pls1b_pos_set_002AA7C0);
+extern struct { s16 x; s16 y; } pls1b_pos_tbl__216[];
+static void pls1b_pos_set_002AA7C0(PLW *wk) {
+    PLW *ow;
+    s32 dx;
+
+    ow = wk->owner;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&ow->pos_fx_x;
+    if (ow->dir != 0) {
+        dx = (s16)(ow->unk_048 * pls1b_pos_tbl__216[wk->unk_020].x);
+    } else {
+        dx = -(s16)(ow->unk_048 * pls1b_pos_tbl__216[wk->unk_020].x);
+    }
+    wk->pos_x += (s16)dx;
+    wk->pos_y = wk->pos_y + (s32)(ow->unk_04C * pls1b_pos_tbl__216[wk->unk_020].y);
+}
