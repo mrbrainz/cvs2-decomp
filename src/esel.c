@@ -1156,7 +1156,77 @@ void esel_work_mov02_01(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov03);
+static void esel_cur_blink_ini(PLW *arg0, s32 arg1);
+static void esel_cur_blink_mov(PLW *arg0, s32 arg1);
+typedef struct { f32 x, y, z; } EselCrsV3;
+extern f32 esel_crspos_tbl[][3];
+void esel_work_mov03(PLW *arg0);
+void esel_work_mov03(PLW *arg0);
+void esel_work_mov03(PLW *arg0) {
+    s8 pl;
+    s8 h;
+    s8 st;
+    u8 c;
+    s8 idx;
+
+    pl = arg0->unk_023 % 2;
+    h = arg0->unk_023 / 2;
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        *(EselCrsV3 *)&arg0->unk_030 = *(EselCrsV3 *)esel_crspos_tbl[(s8)SelectWork.unk_06[pl]];
+        if (arg0->unk_023 == 1) {
+            arg0->unk_038_bits = 0xC2B3FAE1;
+        } else if (h == 1) {
+            arg0->unk_038_bits = 0xC2B3F0A4;
+        } else if (h == 2) {
+            if (pl == 0) {
+                arg0->unk_038_bits = 0xC2B38000;
+            } else {
+                arg0->unk_038_bits = 0xC2B38F5C;
+            }
+        }
+        if (h == 1) {
+            esel_cur_blink_ini(arg0, pl + 6);
+        } else {
+            esel_cur_blink_ini(arg0, 0);
+        }
+        arg0->unk_002 = 0;
+        break;
+    case 1:
+        if (h == 1) {
+            esel_cur_blink_mov(arg0, pl + 6);
+        } else {
+            esel_cur_blink_mov(arg0, 0);
+        }
+        if (player_work[pl].vel_y != 1) {
+            arg0->unk_002 = 0;
+            break;
+        }
+        if (player_work[pl].unk_004 > 2) {
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 0;
+            break;
+        }
+        c = SelectWork.unk_06[pl];
+        if (c == 0x31 || c == 0x32) {
+            idx = c;
+        } else if (player_work[pl].acc_x != 0) {
+            idx = player_work[pl].acc_x;
+        } else if (c == 0x30 && *(s8 *)((u8 *)Sys + 0x12B) == 0 && player_work[pl].unk_518[0x15] != 0) {
+            idx = c;
+        } else if (player_work[pl].unk_001 == -1) {
+            idx = player_work[pl].unk_518[3 + player_work[pl].unk_518[0x15]];
+        } else {
+            idx = player_work[pl].unk_001;
+        }
+        arg0->unk_030 = esel_crspos_tbl[idx][0];
+        arg0->unk_034 = esel_crspos_tbl[idx][1];
+        arg0->unk_002 = 1;
+        break;
+    }
+}
 
 typedef struct { f32 x, y, z, w; } EselFad;
 extern EselFad esel_fad_tbl[];
@@ -1907,7 +1977,6 @@ static void esel_work_mov19_00(PLW *arg0) {
     }
 }
 
-static void esel_cur_blink_ini(PLW *arg0, s32 arg1);
 static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
     arg0->timer = 0xA;
     arg0->timer2 = 0xA;
@@ -1922,7 +1991,6 @@ static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
 }
 
 f32 flCos(f32);
-static void esel_cur_blink_mov(PLW *arg0, s32 arg1);
 static void esel_cur_blink_mov(PLW *arg0, s32 arg1) {
     f32 f;
     f32 t;
