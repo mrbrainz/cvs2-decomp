@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 static void dm23_work_mov(PLW *wk);
 extern void (*dm23_work_move_jp__230[])();

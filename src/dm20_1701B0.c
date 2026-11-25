@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 extern union { u8 v_u8[0x28 / 1]; s8 v_s8[0x28 / 1]; } dm20_set_tbl;
 s32 Push_work();
@@ -150,7 +151,6 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_mes_move);
 
 static void dm20_work_move();
 extern f32 anon_154_003F012C;
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
 static void dm20_work_ini(PLW *wk);
 static void dm20_work_set(void) {
     u8 t[4];

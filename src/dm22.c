@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
 static void dm22_work_flash(void *arg0);
 s32 Push_work();
@@ -178,7 +179,6 @@ typedef struct { u8 b[2]; } dm22_u8x2;
 extern dm22_u8x2 anon_155_003F0180;
 
 extern u8 dm22_set_tbl[];
-extern void *Pull_work();
 static void dm22_work_ini(PLW *wk);
 static void dm22_work_move();
 M2C_UNK dm22_work_set(s32 arg0) {
@@ -326,7 +326,6 @@ static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 static void st08_01_move(void *arg0);
 typedef struct { f32 x, y, z; } st08_V3f;
-extern void *Pull_work();
 extern u8 st08_pos_tbl[];
 static s32 st08_01_set(void) {
     void *temp_v0;
