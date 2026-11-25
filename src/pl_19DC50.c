@@ -174,7 +174,55 @@ void pl_move02(PLW *wk) {
     to_over_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_continue);
+extern void CpSnd_cm_sd_Req();
+static void to_continue_init();
+extern char anon_229_003CC728[];
+void pl_continue(PLW *wk);
+void pl_continue(PLW *wk) {
+    s32 x;
+
+    Sys->unk_03B[0xD0] += wk->unk_4B3[0x25];
+    if (Sys->unk_03B[0xCD] != 0) {
+        Sys->unk_03B[0xD0] -= wk->unk_4B3[0x25];
+        to_over_sub(wk);
+        return;
+    }
+    if (Sys->unk_000[0x2E] != 0 || Sys->unk_032 != 0 || CS_Pause_Work.unk_00 != 0) {
+        return;
+    }
+    if (wk->unk_548 == 1) {
+        x = 0x1AD;
+    } else {
+        x = 0x47;
+    }
+    *(s16 *)wk->unk_4D2 -= 1;
+    if (*(s16 *)wk->unk_4D2 == 0) {
+        *(s16 *)wk->unk_4D2 = 0x78;
+        wk->unk_4D0 -= 1;
+    }
+    if (wk->unk_4D0 == 0) {
+        Sys->unk_03B[0xD0] -= wk->unk_4B3[0x25];
+        to_over_sub(wk);
+        return;
+    }
+    GTrPrint((s16)x, Sys->unk_03B[0xD8], 9, anon_229_003CC728, wk->unk_4D0 - 1);
+    if (*(u16 *)((u8 *)Psw + ((wk->unk_548 & 1) * 0x14)) & 0x8000) {
+        to_continue_init(wk);
+        to_attend_sub(wk);
+        CpSnd_na_vo_Req(0x7C, 8);
+        CpSnd_cm_sd_Req(0x92, 8);
+        CpSnd_na_vo_Req((((s32)(Rnd() & 0xFFFF) % 3) + 0x7D) & 0xFF, 8);
+        CpSnd_sl_vo_Req(7, 8, 0);
+        sdStreamStopN();
+    }
+    if (wk->unk_4D0 < 9 && wk->unk_4D0 != 0 && wk->unk_4C8[4] == 2 && (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) & 0x770)) {
+        wk->unk_4D0 -= 1;
+    }
+    if (wk->unk_4D0 == 0) {
+        Sys->unk_03B[0xD0] -= wk->unk_4B3[0x25];
+        to_over_sub(wk);
+    }
+}
 
 extern CS_PAUSE_WORK CS_Pause_Work;
 void pl_entry(PLW *wk);
@@ -264,7 +312,6 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv);
 
 void pl_entry_mv02();
 extern u16 Psw[];
-extern void CpSnd_cm_sd_Req();
 static s32 name_time_limit(PLW *wk);
 static s32 name_time_limit(PLW *wk) {
     s32 var_a0;
@@ -565,7 +612,6 @@ void to_game_init(PLW *wk) {
     BossModeCk(wk);
 }
 
-static void to_continue_init();
 static void to_continue_init(PLW *wk) {
     s8 temp_v0;
 
