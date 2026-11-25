@@ -11,7 +11,7 @@ void cs_option_init_sub(void);
 void load(s32);
 s32 LoadBusyCheck(void);
 void option_set_common(void);
-void button_set00(void);
+static void button_set00(void);
 void button_conf_pad_check(s32, s16 *);
 void button_conf_input_check(s32, s16 *);
 void screen_fade_set(s32, s32, s32);
@@ -288,4 +288,58 @@ void bt_model_004(u8 *w) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bt", button_set00);
+typedef struct { s8 kind; u8 id; s8 b20; u8 b21; s8 b22; } BtSet00;
+extern BtSet00 button_set00_tbl[];
+extern u8 model_work[];
+extern BtScl op_p3_tbl[];
+void option_bg_set(s32 arg0);
+static void button_set00(void) {
+    PLW *wk;
+    s32 i;
+    BtSet00 *t;
+    s32 j;
+
+    for (i = 0; i < 2; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))bt_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = i;
+        wk->unk_020 = i;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 0;
+        *(BtScl *)&wk->unk_030 = op_p3_tbl[0];
+        *(BtScl *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[1];
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    t = button_set00_tbl;
+    for (j = 0; (u32)j < 76; j++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))bt_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = t->id;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = t->kind;
+        wk->unk_020 = t->b20;
+        wk->unk_021 = t->b21;
+        wk->unk_022 = t->b22;
+        t++;
+        *(BtScl *)&wk->unk_030 = op_p3_tbl[0];
+        *(BtScl *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    option_bg_set(0x2C);
+}
