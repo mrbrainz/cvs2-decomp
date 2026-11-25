@@ -602,6 +602,7 @@ void mc_card_move_0002(PLW *arg0) {
     }
 }
 
+void mc_card_move_0003(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0003);
 
 extern s8 mc_as_f;
@@ -689,6 +690,7 @@ void mc_card_move_0005(PLW *arg0) {
     }
 }
 
+void mc_card_move_0006(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0006);
 
 M2C_UNK yes_no_disp_yu2(s8, M2C_UNK, M2C_UNK);
@@ -786,8 +788,10 @@ void mc_card_move_0009(PLW *arg0) {
     }
 }
 
+void mc_card_move_0010(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0010);
 
+void mc_card_move_0011(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0011);
 
 typedef struct { f32 x, y, z; } MCPos3;

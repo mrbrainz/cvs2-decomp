@@ -1125,7 +1125,7 @@ void ge_model_008(s32 a0) {
 }
 
 static void ge_model_009_flash(PLW *arg0);
-M2C_UNK ge_model_009_sub(void *);
+M2C_UNK ge_model_009_sub(PLW *wk); /* D16: called with the ge_model_009 PLW *; a1-a3 written before use */
 void ge_model_009(PLW *arg0);
 void ge_model_009(PLW *arg0) {
     s32 uninit_v0;
