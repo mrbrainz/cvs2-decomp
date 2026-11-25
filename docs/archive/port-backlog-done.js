@@ -1659,5 +1659,28 @@
   "done_when": "The large view shows the overlay with a working wipe slider; the alignment panel reports offset, IoU and correlation, with a shifted test upscale scoring as shifted by the right amount and an exact nearest-neighbour upscale scoring 100; batch scoring flags shifted cards; docs/hd-art-gallery.md explains the view and the score.",
   "note": "2026-11-24: docs/hd-gallery.html compare view (side by side, wipe with draggable divider, blend, difference, zoom, original pixel grid) and in-page alignment score (best shift by correlation search up to 2 original px, sub-pixel, silhouette IoU, score 100 x (1 - shift in original px)); toolbar 'score alignment' badges loaded cards. Checked in the browser pane via cvs2-dashboard --port 8766 with planted 4x nearest-neighbour shifts: 0 -> 100, (1,0) -> +1.00,+0.00, (0.5,-0.5) -> +0.50,-0.50, (2,1) on a 256 px texture -> +2.03,+1.04, smoothed resize -> 100; batch 8 scored, 3 flagged. Page only (read from disk), no app rebuild needed. Not checked inside the Tauri window. Score is position only, not quality.",
   "origin": "User 2026-11-24: overlay with a left-right slider to check positional accuracy, ideally scored."
+ },
+ {
+  "id": "P132",
+  "order": 76.5,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P113"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "assets/hd/catalogue.json (P113)",
+   "assets/hd/SPEC.md (P115)",
+   "docs/hd-art-gallery.md",
+   "tools/dashboard-tauri/core/src/gallery.rs",
+   "P125 recipe-pack ticket"
+  ],
+  "title": "Spike: distributed, reviewable local HD-art pipeline",
+  "description": "Design and prove a small local pilot for processing every P113 asset exactly once across multiple machines. A coordinator owns a durable per-key queue and candidate history; workers, including the Mac Mini, claim leased jobs over the LAN and use their own local ComfyUI/SeedVR2 installation or another registered method. Each candidate records source hash, recipe and model versions, worker, timings, raw output and post-processing. Recipes select a method by asset class and may be overridden per key: SeedVR2 with colour correction, a conservative/programmatic method, redraw/manual import, or a future processor. Post-processing enforces exact scale, source alpha, correct PNG colour settings, de-matting/edge policy, and original indexed-palette/index-0 rules for sprite chars. The gallery shows candidates beside originals, hard validation failures, alignment and heuristic outliers, method/settings, and approval/rejection state. Rejection keeps the candidate, records a reason such as halo, changed anatomy, palette error or seam, and queues a new attempt with a different recipe; only approved candidates enter the pack. The service must resume after interruption, retry bounded transient failures, quarantine repeated failures, preserve completed jobs, and measure throughput. Keep ComfyUI worker APIs LAN-scoped; do not share its database or bind it publicly.",
+  "done_when": "A design note defines the coordinator/worker protocol, job lease and recovery rules, candidate/artifact layout, recipe schema, status and rejection taxonomy, gallery changes, validation gates, LAN access/authentication and storage requirements. A two-machine proof uses the main Mac and Mac Mini to claim disjoint sample jobs and return candidates without duplicate keys; an interrupted worker lease is safely reclaimed. The pilot includes portraits, a stage texture, UI/text and a sprite char, demonstrates one non-SeedVR2 route, preserves RGBA alpha and sprite palette/index rules, and reports per-class rate, failure rate and review workload. The resulting design either becomes the implementation plan for P125 or splits it into focused follow-up tickets.",
+  "note": "2026-11-25 (opus-5.5): tools/hd_coord.py (stdlib coordinator, SQLite WAL), hd_worker.py, hd_post.py, hd_recipes.py + tools/hd_recipes/ (recipes.toml, seedvr2_4x.json), test_hd_pipeline.py (19 tests); design note docs/hd-pipeline.md (protocol, leases/recovery, layout, recipe schema, states, rejection reasons, validation, LAN/auth, storage, gallery changes). Pilot main Mac + Mac Mini over the LAN, each on its own loopback ComfyUI: 68 items, 66 jobs, every job leased once, one candidate per key; SIGSTOP and kill -9 of the Mini mid-lease both reclaimed at +121/122 s and finished by main as generation 2, the late generation-1 result refused (409, orphans/); coordinator restart mid-flight lost nothing. All candidates pass the hard gates (4x, PNG chunks, sprite 4-bit palette 0 with exact index-0 blocks, alpha kept); nearest-index is the non-SeedVR2 route; SeedVR2+reindex on 14 sprite chars passes too (1.6 s each). SeedVR2 median 14 s per 128x128 portrait, 78-91 s at 256x256; 26% of candidates soft-flagged; no reviews made (user's call). Follow-ups: P134 gallery candidate review, P135 full-catalogue run; sprite edge smoothness vs the P115 index-0 block rule is a P115 decision.",
+  "origin": "User 2026-11-25: automate all graphics processing with SeedVR2 or alternatives; gallery review/rejections; unattended operation; share the load with a Mac Mini over the local network."
  }
 ];

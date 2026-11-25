@@ -14,7 +14,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 | Dashboard | `match_dashboard*.py`, `dashboard-tauri/` |
 | Backlog | `backlog.mjs`, `test_backlog.mjs` |
 | Frame data | `framedata.py`, `framedata_diff.py`, `charset_calls.py` |
-| Asset tools | `afs.py`, `melt.py`, `tex.py`, `snd.py`, `clay.py`, `ss.py`, `em_dump.py`, `vudis.py`, `ee_interp.py`, `hd_catalogue.py` (P113 HD art catalogue, keys and usage classes; HD art gallery: dashboard app `/gallery/`, docs/hd-art-gallery.md) |
+| Asset tools | `afs.py`, `melt.py`, `tex.py`, `snd.py`, `clay.py`, `ss.py`, `em_dump.py`, `vudis.py`, `ee_interp.py`, `hd_catalogue.py` (P113 HD art catalogue, keys and usage classes), `hd_coord.py`, `hd_worker.py`, `hd_post.py`, `hd_recipes.py` + `hd_recipes/` (P132 HD pipeline, docs/hd-pipeline.md; worker runs under the ComfyUI venv python; HD art gallery: dashboard app `/gallery/`, docs/hd-art-gallery.md) |
 | Runtime RE | `pcsx2dbg.py`, `pine.py`, `pcsx2_frames.py`, `pcsx2_timeline.py` (inject inputs, per-frame move timeline), `pcsx2-debugserver/` |
 | Static recomp | `recomp_*.py`, `find_files.py` |
 | Library GCC trials (not built) | `libmatch/` (ee-gcc compare tools + ADX/SCE/libgcc matched C, see its README), `test_libmatch.py` |
