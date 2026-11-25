@@ -814,7 +814,7 @@ s32 esel_color_set(PLW *wk, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_same_char_ck);
 
-void esel_sel_gv_sub0(s8 *buf, s8 *n, s8 slot);
+static void esel_sel_gv_sub0(s8 *buf, s8 *n, s8 slot);
 static void esel_sel_gv(PLW *arg0) {
 #pragma divbyzerocheck on
     s8 buf[15];
@@ -849,7 +849,59 @@ static void esel_sel_gv(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_gv_sub0);
+extern s8 USER_PL_ID;
+extern CS_OPTION_WORK CS_Option_Work;
+extern u8 CS_Groove_Work[];
+extern u8 *CS_net_vsconf;
+s32 ex_usable_check(void *arg0);
+static void esel_sel_gv_sub0(s8 *buf, s8 *n, s8 slot) {
+    s8 k;
+    s8 i;
+    u8 *p;
+
+    k = 0;
+    if (*(s8 *)((u8 *)Sys + 0x174) == 0) {
+        for (i = 0; i < 6; i++) {
+            buf[i] = i;
+            k++;
+        }
+    } else {
+        for (i = 0; i < 6; i++) {
+            if (*(s8 *)((u8 *)Sys + 0x174) & (1 << i)) {
+                buf[k] = i;
+                k++;
+            }
+        }
+    }
+    if (Sys->unk_03B[0xB] != 5) {
+        if (Sys->unk_137[2] != 0) {
+            for (i = 0; i < 2; i++) {
+                buf[k] = i + 6;
+                k++;
+            }
+        }
+    } else if (Sys->unk_137[2] != 0) {
+        if (USER_PL_ID == player_work[slot].unk_548) {
+            if (CS_Option_Work.unk_00[0xA] != 0) {
+                p = CS_Groove_Work;
+                for (i = 0; i < 2; i++, p += 0x14) {
+                    if (ex_usable_check(p)) {
+                        buf[k] = i + 6;
+                        k++;
+                    }
+                }
+            }
+        } else if ((s8)CS_net_vsconf[0x202] == 2) {
+            for (i = 0; i < 2; i++) {
+                if (ex_usable_check(CS_net_vsconf + 0x200 + i * 0x14)) {
+                    buf[k] = i + 6;
+                    k++;
+                }
+            }
+        }
+    }
+    *n = k;
+}
 
 static s32 esel_sel_gv_inick(void *arg0) {
     s32 var_a2;
