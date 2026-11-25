@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-void dm22_work_mov(PLW *wk); /* D16: a0 accesses fit PLW */
+static void dm22_work_mov(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern f32 dm22_campos_tbl[4][3];
@@ -291,7 +291,38 @@ void dm22_work_mov01(PLW *wk) {
 typedef struct { f32 x, y, z; } DM22Vec;
 static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
 static DM22Vec dm22_calc_point3(DM22Vec *a, DM22Vec *b, s32 arg3, s32 arg4);
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_mov);
+static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+static void dm22_work_mov(PLW *wk) {
+    struct dm22_ent { s16 t; s8 pos; s8 scl; s8 b4; s8 fad; s8 flag; s8 b7; };
+    struct dm22_v3 { f32 x, y, z; };
+    struct dm22_v4 { f32 a, b, c, d; };
+    struct dm22_ent *base;
+    struct dm22_ent *prev;
+    s32 n;
+    struct dm22_ent *cur;
+    s32 t;
+
+    base = (struct dm22_ent *)dm22_tbl[M2C_FIELD((u8 *)dm22_set_tbl + wk->unk_023 * 4, s8 *, 1)];
+    cur = &base[wk->vel_x];
+    if (cur->flag != 0) {
+        *(struct dm22_v3 *)&wk->unk_030 = *(struct dm22_v3 *)dm22_pos_tbl[cur->pos];
+        *(struct dm22_v3 *)&wk->unk_048 = *(struct dm22_v3 *)dm22_scl_tbl[cur->scl];
+        *(struct dm22_v4 *)&wk->alpha = *(struct dm22_v4 *)dm22_fad_tbl[cur->fad];
+        return;
+    }
+    t = cur->t;
+    prev = &base[wk->vel_x - 1];
+    n = t - wk->timer;
+    if (prev->pos != cur->pos) {
+        *(DM22Vec *)&wk->unk_030 = dm22_calc_point3((DM22Vec *)dm22_pos_tbl[prev->pos], (DM22Vec *)dm22_pos_tbl[cur->pos], t, n);
+    }
+    if (prev->scl != cur->scl) {
+        *(DM22Vec *)&wk->unk_048 = dm22_calc_point3((DM22Vec *)dm22_scl_tbl[prev->scl], (DM22Vec *)dm22_scl_tbl[cur->scl], t, n);
+    }
+    if (prev->fad != cur->fad) {
+        wk->alpha = dm22_calc_point(dm22_fad_tbl[prev->fad][0], dm22_fad_tbl[cur->fad][0], t, n);
+    }
+}
 
 typedef struct {
     u8 pad0[5];
@@ -317,7 +348,6 @@ static void dm22_work_flash(void *arg0) {
     w->f84 = 8.0f * (f32)(s8)(half % 2);
 }
 
-static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
 static DM22Vec dm22_calc_point3(DM22Vec *a, DM22Vec *b, s32 arg3, s32 arg4) {
     DM22Vec pos;
 
