@@ -796,8 +796,7 @@ typedef struct SELECT_WORK {
     /* 0x0A */ u16 unk_0A;      /* timer: dm02 compares against PLW.timer, esel counts it down */
     /* 0x0C */ u16 unk_0C;      /* lhu in dm02/pl_1B4C80, one lh in ratio_select */
     /* 0x0E */ u8 unk_0E[2][2]; /* per slot pair, esel_crsini_sub [slot][0] = j, [slot][1] = i */
-    /* 0x12 */ u8 unk_12;
-    /* 0x13 */ u8 unk_13;
+    /* 0x12 */ u8 unk_12[2];    /* per slot: pl_1B4C80 (SelectWork.a + 0x12)[slot], esel_gr clears it */
     /* 0x14 */ u8 unk_14[2];    /* per slot flag */
     /* 0x16 */ s8 unk_16[2];    /* per slot, read signed (dm02, esel_sel_gv_sub0) */
     /* 0x18 */ s8 unk_18;       /* lb everywhere it is read */
