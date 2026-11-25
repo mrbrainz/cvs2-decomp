@@ -846,6 +846,35 @@ PLW_CHECK(CS_PAUSE_WORK, unk_1C, 0x1C);
 PLW_CHECK(CS_PAUSE_WORK, unk_20, 0x20);
 typedef char check_CS_PAUSE_WORK_size[(sizeof(CS_PAUSE_WORK) == 0x40) ? 1 : -1];
 
+/* Training-menu work, global CS_Train_Work at 0x517B10, size 0x40 (D16, 2026-11-25).
+ * Widths from every CS_Train_Work access in asm/nonmatchings (traininginit, cs_2DACE0, esel, body):
+ * every byte is read with lb; sh at 0x1C-0x2E (TrainingInit, TrainingWorkSet); CS_TrainInit 0x2DEE60
+ * memcpy fills 0x00/0x08/0x10 in 8-byte blocks from train_def_tbl, and CS_PauseDraw09 indexes
+ * (wk + 0x10)[i] for i < 7, hence the three s8[8] option rows. Meanings UNVERIFIED. */
+typedef struct CS_TRAIN_WORK {
+    /* 0x00 */ s8 unk_00[8];    /* [2] read by stage_init, CS_PauseMove010 */
+    /* 0x08 */ s8 unk_08[8];
+    /* 0x10 */ s8 unk_10[8];    /* [4] indexes turbo_tbl (TrainingTurboSet) */
+    /* 0x18 */ s8 unk_18;
+    /* 0x19 */ s8 unk_19;
+    /* 0x1A */ s8 unk_1A;
+    /* 0x1B */ s8 unk_1B;       /* esel_init_sub clears it, esel toggles bit 0 */
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ s16 unk_1E;
+    /* 0x20 */ s16 unk_20[8];   /* TrainingInit/TrainingWorkSet clear each */
+    /* 0x30 */ s8 unk_30;
+    /* 0x31 */ s8 unk_31;
+    /* 0x32 */ s8 unk_32;
+    /* 0x33 */ s8 unk_33;
+    /* 0x34 */ s8 unk_34;
+    /* 0x35 */ u8 unk_35[0xB];  /* no access seen; CS_TrainInit memsets all 0x40 */
+} CS_TRAIN_WORK;
+PLW_CHECK(CS_TRAIN_WORK, unk_18, 0x18);
+PLW_CHECK(CS_TRAIN_WORK, unk_1C, 0x1C);
+PLW_CHECK(CS_TRAIN_WORK, unk_20, 0x20);
+PLW_CHECK(CS_TRAIN_WORK, unk_30, 0x30);
+typedef char check_CS_TRAIN_WORK_size[(sizeof(CS_TRAIN_WORK) == 0x40) ? 1 : -1];
+
 extern SYS *Sys; /* 0x3F2570, gp-relative */
 extern PLW player_work[2]; /* 0x481780, size 0xBA0 => sizeof(PLW) == 0x5D0 */
 
