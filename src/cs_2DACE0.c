@@ -889,7 +889,51 @@ static void CS_PauseMove042(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", command_draw);
+void nfSetSize(f32);
+void nfSetTrnsl(f32);
+void nfSetColor(s32);
+extern char anon_1359[];
+extern char *lv3_max_msg;
+extern s8 cmd_top[2];
+static void command_draw(s8 *arg0, s32 x, s32 y, char **msg, s32 n);
+static void command_draw(s8 *arg0, s32 x, s32 y, char **msg, s32 n) {
+    s32 top;
+    s32 px;
+    s32 py;
+    s32 ty;
+    u32 col;
+
+    if (msg[0] == 0) {
+        return;
+    }
+    top = arg0[0x1B];
+    px = x + 8;
+    py = y + n * 0x60;
+    if (*(s8 *)(msg + 4) < 0) {
+        col = 0xFF0000FF;
+    } else if (*(s8 *)(msg + 4) & 0x20) {
+        col = 0xFFCF006F;
+    } else {
+        col = 0xFFFF0000;
+    }
+    draw_win(x, py, 0x200, 0x14, col, 1.0f);
+    pause_pr(px, py + 3, 8, anon_1359, cmd_top[top] + n + 1);
+    nfSetSize(1.0f);
+    nfSetTrnsl(1.0f);
+    nfSetColor(0x20);
+    pause_pr(px + 0x2C, ty = (py * 0x1E0) / 480 + 3, 8, msg[0]);
+    if (*(s8 *)(msg + 4) > 0 && (*(s8 *)(msg + 4) & 0x20)) {
+        pause_pr(px + 0x166, ty, 8, lv3_max_msg);
+    }
+    py += 0x24;
+    if (msg[1] != 0) {
+        pause_pr(px + 4, py, 8, msg[1]);
+        py += 0x1E;
+    }
+    if (msg[2] != 0) {
+        pause_pr(px + 4, py, 8, msg[2]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw04);
 
