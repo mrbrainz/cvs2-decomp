@@ -976,6 +976,69 @@
     "origin": "HD pipeline run 2 evaluation 2026-11-25; user asked for the ticket."
    },
    {
+    "id": "P137",
+    "order": 76.66,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P136"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "docs/hd-pipeline.md Run 2, States, Validation",
+     "tools/hd_coord.py",
+     "tools/hd_recipes.py",
+     "tools/hd_recipes/recipes.toml"
+    ],
+    "title": "HD pipeline: automatic approval by calibrated thresholds, with an audit sample",
+    "description": "Human review of every candidate does not scale (178,440 keys: 177,269 sprite chars, 875 unique textures). Add a per-recipe, per-class approval policy in recipes.toml (thresholds on the soft metrics, including P136's structure check). A candidate that passes the hard gates and every threshold becomes state auto_approved: the pack file is written at once and marked automatic (policy id and version recorded). Anything else stays in_review as an outlier. Thresholds are calibrated from user decisions: hd_coord.py calibrate draws a stratified random sample per class and recipe (default 40) for review, then proposes the tightest thresholds that would have caught every rejection in the sample and reports how many sample approvals they would have held back. A policy is off until the user accepts it. After that, a random share of auto-approvals (default 2%) is queued for audit; if audited rejections for a class and recipe exceed a set rate, its policy is suspended and its new candidates go back to manual review. Run 2 showed today's colour/position metrics would have auto-approved repainted 64x64 faces and damaged text, so the policy depends on P136.",
+    "done_when": "With a policy accepted from a calibration sample, the run-2 keys are decided automatically except the cases the user rejected, which stay in review; the audit sample and the suspension rule work in tests (synthetic fixtures); hd_coord.py report shows auto versus human approvals, audit results and policy state per class and recipe; documented in docs/hd-pipeline.md.",
+    "origin": "User 2026-11-25 after run 2: cannot approve 180,000 images by hand; threshold for automatic approval, check the outliers."
+   },
+   {
+    "id": "P138",
+    "order": 76.67,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P137",
+     "P133"
+    ],
+    "row": "Match / Live dashboard",
+    "read": [
+     "docs/hd-art-gallery.md",
+     "docs/hd-gallery.html",
+     "tools/dashboard-tauri/core/src/gallery.rs",
+     "docs/assets.md Sprite sets"
+    ],
+    "title": "HD gallery: outlier and audit queues, and frame-level review of sprite sets",
+    "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. Sprite chars are reviewed as composited animation frames (original frame vs the frame rebuilt from candidate chars, from the ss frames data), and a decision applies to every char of the frame, cutting the about 156,000 unique chars to frames. Rejecting a frame names the chars or the whole frame. The gallery still never writes coord.db: a coordinator route accepts frame-level decisions.",
+    "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, approve or reject a whole sprite frame (all its chars updated by the coordinator), and the dashboard Rust tests cover the new queues and the frame call.",
+    "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
+   },
+   {
+    "id": "P139",
+    "order": 76.68,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P132"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "docs/hd-pipeline.md",
+     "tools/hd_coord.py",
+     "tools/hd_recipes.py"
+    ],
+    "title": "HD pipeline: retroactive regeneration after test builds, and a pack manifest",
+    "description": "Approved and auto-approved files are not final: test builds will show problems. (1) Pack manifest: assets/hd/pack/manifest.json (or a coord.db table exported with the pack) records, per key, candidate id, recipe and version, approved by user or by policy (with id), metrics and date, so any pack file can be traced. (2) hd_coord.py regenerate selects keys by key, group or sprite set, class, recipe, recipe version, approving policy, or a key list file from a test build (--from-file), with a reason from REASONS plus a note. Each selected key is queued again with the next recipe not weak to that reason, or with a named recipe, and keeps its current pack file until the replacement is approved (no holes in test builds). (3) Bumping a recipe's version marks everything it produced as stale, listed by report and selectable by regenerate. (4) A 'regenerate' action on approved cards and groups in the gallery, through a loopback coordinator route.",
+    "done_when": "After a synthetic approve/auto-approve run, regenerate by each selector queues exactly the intended keys, the pack keeps the old files until replacements are approved, the manifest matches the pack after every step, a recipe version bump lists stale keys; tests in tools/test_hd_pipeline.py; documented in docs/hd-pipeline.md.",
+    "origin": "User 2026-11-25 after run 2: allow retroactive regenerations after test builds."
+   },
+   {
     "id": "P135",
     "order": 76.7,
     "phase": "Q10",
@@ -984,7 +1047,9 @@
     "depends": [
      "P132",
      "P115",
-     "P136"
+     "P136",
+     "P137",
+     "P139"
     ],
     "row": "Data / Asset tools",
     "read": [
