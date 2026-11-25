@@ -134,6 +134,8 @@ void dm20_exit(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_init);
 
+typedef struct { f32 x, y, z; } DM20Vec;
+static DM20Vec dm20_calc_point3(DM20Vec *arg1, DM20Vec *arg2, s32 arg3, s32 arg4);
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_move);
 
 extern s32 *dm20_mes_tbl[2];
@@ -243,10 +245,8 @@ void dm20_work_mov01(PLW *wk) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_mov);
-
-static void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
-    struct vec3 { f32 x,y,z; } pos;
+static DM20Vec dm20_calc_point3(DM20Vec *arg1, DM20Vec *arg2, s32 arg3, s32 arg4) {
+    DM20Vec pos;
     f32 temp_f1;
     f32 temp_f2;
     f32 temp_f3;
@@ -254,12 +254,12 @@ static void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 a
     f32 temp_f3_3;
 
     temp_f2 = (f32) arg3;
-    temp_f3 = M2C_FIELD(arg1, f32 *, 0);
+    temp_f3 = arg1->x;
     temp_f1 = (f32) arg4;
-    pos.x = temp_f3 + (temp_f1 * ((M2C_FIELD(arg2, f32 *, 0) - temp_f3) / temp_f2));
-    temp_f3_2 = M2C_FIELD(arg1, f32 *, 4);
-    pos.y = temp_f3_2 + (temp_f1 * ((M2C_FIELD(arg2, f32 *, 4) - temp_f3_2) / temp_f2));
-    temp_f3_3 = M2C_FIELD(arg1, f32 *, 8);
-    pos.z = temp_f3_3 + (temp_f1 * ((M2C_FIELD(arg2, f32 *, 8) - temp_f3_3) / temp_f2));
-    *(struct vec3 *)arg0 = pos;
+    pos.x = temp_f3 + (temp_f1 * ((arg2->x - temp_f3) / temp_f2));
+    temp_f3_2 = arg1->y;
+    pos.y = temp_f3_2 + (temp_f1 * ((arg2->y - temp_f3_2) / temp_f2));
+    temp_f3_3 = arg1->z;
+    pos.z = temp_f3_3 + (temp_f1 * ((arg2->z - temp_f3_3) / temp_f2));
+    return pos;
 }
