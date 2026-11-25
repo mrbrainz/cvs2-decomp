@@ -73,7 +73,7 @@ static void pl_over_main(PLW *wk) {
 extern void (*pl_entry_jmp__237[2])();
 s32 GTrPrint(s64, s8, M2C_UNK, const char *);
 static void to_attend_sub();
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 extern u16 Psw[];
 extern char anon_139_003CC6F0[];
 extern char anon_140_003CC700[];
@@ -88,7 +88,7 @@ void pl_wait(PLW *wk) {
 
     fa_wk_4D2 = (void *)wk;
     fa_wk_4D0 = (void *)wk;
-    if (Sys->unk_03B[0xCD] != 0 || Sys->unk_000[0x2E] != 0 || Sys->unk_032 != 0 || *CS_Pause_Work != 0 || Sys->unk_000[2] == 5) {
+    if (Sys->unk_03B[0xCD] != 0 || Sys->unk_000[0x2E] != 0 || Sys->unk_032 != 0 || CS_Pause_Work.unk_00 != 0 || Sys->unk_000[2] == 5) {
         return;
     }
     temp_a0 = Sys->unk_03B[0xB];
@@ -176,14 +176,14 @@ void pl_move02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_continue);
 
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 void pl_entry(PLW *wk);
 void pl_entry(PLW *wk) {
     s8 mode = Sys->unk_000[2];
     if (mode == 5) goto call;
     if (Sys->unk_000[0x2e] == 0) {
         if (Sys->unk_032 == 0) {
-            if (*CS_Pause_Work == 0) goto call;
+            if (CS_Pause_Work.unk_00 == 0) goto call;
             return;
         }
     }

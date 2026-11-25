@@ -10,14 +10,14 @@ void ending_main();
 s32 ContinueMainMove();
 void continue_main();
 
-extern s8 CS_Pause_Work[];
+extern CS_PAUSE_WORK CS_Pause_Work;
 M2C_UNK PlOverMove();
 M2C_UNK sw_set();
 extern void (*main_game_jmp__38[2])();
 void MainGame();
 void MainGame(void) {
     PlOverMove();
-    if (*CS_Pause_Work == 0) {
+    if (CS_Pause_Work.unk_00 == 0) {
         sw_set();
     }
     if (CS_SoftResetCheck(1) == 0) {
