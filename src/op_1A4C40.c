@@ -441,7 +441,67 @@ void op_model_002(PLW *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_003);
+extern f32 op_model_003_pos[];
+void op_model_003(PLW *wk);
+void op_model_003(PLW *wk) {
+    s8 st = wk->unk_004;
+    f32 f;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 6;
+        wk->unk_07C = 360.0f;
+        wk->unk_080 = 360.0f;
+        wk->timer = 10;
+        f = wk->unk_07C;
+        wk->unk_070 = f / (f32)wk->timer;
+        f = wk->unk_080;
+        wk->unk_074 = f / (f32)wk->timer;
+        wk->unk_030 = 50.0f;
+        wk->unk_034 = 30.0f;
+        wk->unk_038 = 150.0f;
+        wk->unk_054 = -750.0f;
+        wk->unk_058 = 426.0f;
+        wk->unk_05C = -880.0f;
+        wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
+        wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
+        wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+    case 1:
+        if (op_dead_check((s32)wk) == 0) {
+            wk->timer--;
+            if (wk->timer <= 0) {
+                wk->unk_004++;
+                wk->unk_080 = 0.0f;
+                wk->unk_07C = 0.0f;
+                wk->timer2 = 0;
+                wk->unk_030 = -750.0f;
+                wk->unk_038 = -880.0f;
+            } else {
+                wk->unk_07C = wk->unk_07C - wk->unk_070;
+                wk->unk_080 = wk->unk_080 - wk->unk_074;
+                wk->unk_030 = wk->unk_030 + wk->unk_054;
+                wk->unk_034 = wk->unk_034 + wk->unk_058;
+                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)wk) == 0) {
+            wk->timer2 += 4;
+            if (wk->timer2 > 0x168) {
+                wk->timer2 = 0;
+            }
+            wk->unk_07C = wk->timer2 * 2;
+            wk->unk_080 = wk->timer2;
+            wk->unk_034 = op_model_003_pos[*(s16 *)((u8 *)Sys + 0xC)];
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 struct op_argb_t { f32 r, g, b, a; };
 extern struct op_argb_t op_argb_tbl[];
