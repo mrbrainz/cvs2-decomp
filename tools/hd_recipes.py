@@ -13,6 +13,8 @@ METHODS = ("nearest-index", "seedvr2", "lanczos", "manual")
 PRE_OPS = ("edge_bleed", "wrap_pad")
 POST_OPS = ("exact_scale", "alpha_from_source", "dematte", "reindex", "wrap_crop", "png_rgba", "png_indexed")
 CLASSES = ("char_sprite", "effect", "hud_font", "portrait", "menu", "stage", "other")
+# Per-key marks (override.KEY.marks) that ladder rules can select on (P136).
+MARKS = ("noise", "soft", "fine_text")
 # Rejection taxonomy (docs/hd-pipeline.md "Review"). A recipe lists the reasons it is weak to; after such a
 # rejection the ladder skips it for that key.
 REASONS = ("halo", "matte_fringe", "changed_detail", "shift_crop", "palette_error", "colour_drift", "sprite_seam",
@@ -63,22 +65,52 @@ def validate(r):
     for c in r.get("ladder", {}):
         if c not in CLASSES:
             raise RecipeError(f"ladder for unknown class {c!r}")
+    for i, rule in enumerate(r.get("rule", ())):
+        unknown = set(rule) - {"class", "max_side", "mark", "ladder"}
+        if unknown:
+            raise RecipeError(f"rule {i}: unknown fields {sorted(unknown)}")
+        if not rule.get("ladder") or any(n not in recipes for n in rule["ladder"]):
+            raise RecipeError(f"rule {i}: ladder must name known recipes")
+        if "class" in rule and rule["class"] not in CLASSES:
+            raise RecipeError(f"rule {i}: class {rule['class']!r}")
+        if "mark" in rule and rule["mark"] not in MARKS:
+            raise RecipeError(f"rule {i}: mark {rule['mark']!r} not in {MARKS}")
+        if "max_side" in rule and not isinstance(rule["max_side"], int):
+            raise RecipeError(f"rule {i}: max_side must be an integer")
+    for k, o in r.get("override", {}).items():
+        for m in o.get("marks", ()):
+            if m not in MARKS:
+                raise RecipeError(f"override {k}: mark {m!r} not in {MARKS}")
 
 
 def override(r, key):
     return r.get("override", {}).get(key, {})
 
 
-def ladder(r, key, cls):
-    return list(override(r, key).get("ladder") or r.get("ladder", {}).get(cls, ()))
+def ladder(r, key, cls, size=None):
+    """The key's ladder: its override ladder, else the first matching rule (class, max_side against the source's
+    larger side, mark among the key's override marks), else the class ladder. size: (w, h) or None."""
+    o = override(r, key)
+    if o.get("ladder"):
+        return list(o["ladder"])
+    marks = set(o.get("marks", ()))
+    for rule in r.get("rule", ()):
+        if "class" in rule and rule["class"] != cls:
+            continue
+        if "max_side" in rule and (size is None or max(size) > rule["max_side"]):
+            continue
+        if "mark" in rule and rule["mark"] not in marks:
+            continue
+        return list(rule["ladder"])
+    return list(r.get("ladder", {}).get(cls, ()))
 
 
-def next_recipe(r, key, cls, history):
+def next_recipe(r, key, cls, history, size=None):
     """First ladder recipe not tried for this key and not weak to any reason it was rejected for.
     history: [(recipe name, rejection reason or None)] of earlier candidates. None = nothing left (manual)."""
     tried = {name for name, _ in history}
     reasons = {why for _, why in history if why}
-    for name in ladder(r, key, cls):
+    for name in ladder(r, key, cls, size):
         if name in tried or reasons & set(r["recipe"][name].get("weak_to", ())):
             continue
         return name
@@ -101,6 +133,9 @@ def main(argv):
     r = load(argv[1] if len(argv) > 1 else RECIPES)
     for c, l in r.get("ladder", {}).items():
         print(f"{c}: {' -> '.join(l)}")
+    for rule in r.get("rule", ()):
+        cond = ", ".join(f"{k}={v}" for k, v in rule.items() if k != "ladder")
+        print(f"rule {cond}: {' -> '.join(rule['ladder'])}")
     for k, o in r.get("override", {}).items():
         print(f"override {k}: {o}")
     print(f"{len(r['recipe'])} recipes ok")

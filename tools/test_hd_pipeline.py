@@ -23,9 +23,11 @@ def png_bytes(w, h, rgba):
 
 CATALOGUE = {
     "textures": [
-        {"key": "tex/afs02_017_0_0", "w": 4, "h": 4, "format": "psmt8", "alpha": "binary", "class": "portrait", "sha256": "p1"},
-        {"key": "tex/afs02_017_0_1", "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "portrait", "sha256": "p2"},
-        {"key": "tex/afs02_517_m120_0", "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "stage", "sha256": "s1"}],
+        {"key": "tex/afs02_017_0_0", "w": 72, "h": 72, "format": "psmt8", "alpha": "binary", "class": "portrait", "sha256": "p1"},
+        {"key": "tex/afs02_017_0_1", "w": 72, "h": 72, "format": "psmt8", "alpha": "opaque", "class": "portrait", "sha256": "p2"},
+        {"key": "tex/afs02_517_m120_0", "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "stage", "sha256": "s1"},
+        {"key": "tex/afs02_105_2_0", "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "portrait", "sha256": "p3"},
+        {"key": "tex/afs02_515_m14b20_0", "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "stage", "sha256": "s2"}],
     "sprite_sets": [{"set": 433, "class": "char_sprite", "format": "psmt4", "palette_sha256": "pal", "chars": [
         {"key": "ss/433/chars/0000_8x8", "w": 8, "h": 8, "sha256": "c0"},
         {"key": "ss/433/chars/0001_8x8", "w": 8, "h": 8, "sha256": "c0"},     # duplicate pixels: follows 0000
@@ -81,7 +83,7 @@ class CoordinatorCase(unittest.TestCase):
 
 class Protocol(CoordinatorCase):
     def test_disjoint_claims_and_one_open_job_per_key(self):
-        self.assertEqual(self.co.enqueue([i["key"] for i in CATALOGUE["textures"]]), (3, 3))
+        self.assertEqual(self.co.enqueue([i["key"] for i in CATALOGUE["textures"][:3]]), (3, 3))
         a = self.co.claim("main", ["seedvr2"]); b = self.co.claim("mini", ["seedvr2"]); c = self.co.claim("main", ["seedvr2"])
         self.assertEqual(len({a["key"], b["key"], c["key"]}), 3)
         self.assertIsNone(self.co.claim("mini", ["seedvr2"]))
@@ -229,6 +231,27 @@ class Review(CoordinatorCase):
         rows = [(r["review_s"], r["note"]) for r in self.co.db.execute("SELECT * FROM candidates ORDER BY id")]
         self.assertEqual(rows, [(20, None), (40, "bright rim"), (None, None)])
 
+    def test_ladder_rules_by_size_and_mark_and_try_recipe(self):
+        self.co.enqueue(["tex/afs02_105_2_0", "tex/afs02_515_m14b20_0", "tex/afs02_017_0_1"])
+        first = {}
+        for _ in range(3):
+            j = self.co.claim("main", ["seedvr2", "lanczos"]); first[j["key"]] = j["recipe"]["name"]; self.submit("main", j)
+        self.assertEqual(first, {"tex/afs02_105_2_0": "seedvr2-smooth",        # 4x4 portrait: small-portrait rule
+                                 "tex/afs02_515_m14b20_0": "lanczos-alpha",    # marked soft (glow)
+                                 "tex/afs02_017_0_1": "seedvr2-lab-bleed"})    # 72x72 portrait: class ladder
+        self.assertEqual(self.co.try_recipe("seedvr2-smooth", ["tex/afs02_017_0_1"]), 1)
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.try_recipe("lanczos-alpha", ["tex/afs02_017_0_1"])          # a job is already open
+        with self.assertRaises(ValueError):
+            self.co.try_recipe("nearest-index", ["tex/afs02_105_2_0"])          # not a recipe for portraits
+        with self.assertRaises(KeyError):
+            self.co.try_recipe("no-such-recipe", ["tex/afs02_105_2_0"])
+        j = self.co.claim("main", ["seedvr2"])
+        self.assertEqual((j["key"], j["recipe"]["name"]), ("tex/afs02_017_0_1", "seedvr2-smooth"))
+        self.submit("main", j)
+        ls = self.co.candidates(key="tex/afs02_017_0_1")
+        self.assertEqual([(c["recipe"], c["state"]) for c in ls], [("seedvr2-lab-bleed", "in_review"), ("seedvr2-smooth", "in_review")])
+
     def test_old_database_gains_review_seconds(self):
         self.co.db.close()
         db = __import__("sqlite3").connect(os.path.join(self.hd, "pipeline", "coord.db"))
@@ -262,7 +285,7 @@ class Http(CoordinatorCase):
             self.assertEqual(base64.b64decode(job["source_png"])[:4], b"\x89PNG")
             self.assertEqual(post("/api/heartbeat", {"job": job["id"], "gen": job["lease_gen"] + 1})[0], 409)
             self.assertEqual(post("/api/heartbeat", {"job": job["id"], "gen": job["lease_gen"]})[0], 200)
-            p = candidate_png(16, 16)
+            p = candidate_png(288, 288)
             code, r = post("/api/result", {"job": job["id"], "gen": job["lease_gen"], "raw": base64.b64encode(p).decode(),
                                            "post": base64.b64encode(p).decode(), "meta": meta_for(p, p)})
             self.assertEqual((code, r["state"]), (200, "in_review"))
@@ -362,6 +385,16 @@ class Recipes(unittest.TestCase):
         a, b = hd_recipes.snapshot(r, "lanczos-wrap", "tex/afs02_517_m120_0"), hd_recipes.snapshot(r, "lanczos-wrap", "tex/y")
         self.assertTrue(a["override"]["tiles"]); self.assertNotEqual(a["sha256"], b["sha256"])
 
+    def test_rules_choose_by_class_size_and_mark(self):
+        r = hd_recipes.load()
+        self.assertEqual(hd_recipes.ladder(r, "tex/x", "portrait", (64, 64)), ["seedvr2-smooth", "lanczos-alpha"])
+        self.assertEqual(hd_recipes.ladder(r, "tex/x", "portrait", (128, 64)), ["seedvr2-lab-bleed", "lanczos-alpha"])
+        self.assertEqual(hd_recipes.ladder(r, "tex/x", "menu", (64, 64)), ["seedvr2-lab-bleed", "lanczos-alpha"])
+        self.assertEqual(hd_recipes.ladder(r, "tex/afs02_252_m4540_0", "hud_font", (128, 128)), ["lanczos-alpha"])   # noise mark
+        self.assertEqual(hd_recipes.ladder(r, "tex/afs02_517_m120_0", "stage", (4, 4)), ["seedvr2-lab-wrap", "lanczos-wrap"])  # override wins
+        self.assertEqual(hd_recipes.next_recipe(r, "tex/x", "portrait", [("seedvr2-smooth", "changed_detail")], (64, 64)), "lanczos-alpha")
+        self.assertEqual(hd_recipes.snapshot(r, "seedvr2-smooth")["params"]["workflow"], "seedvr2_4x_smooth.json")
+
     def test_validation_errors(self):
         bad = {"schema": 1, "recipe": {"x": {"version": 1, "method": "magic"}}}
         with self.assertRaisesRegex(hd_recipes.RecipeError, "method"):
@@ -372,10 +405,26 @@ class Recipes(unittest.TestCase):
         bad = {"schema": 1, "recipe": {}, "ladder": {"portrait": ["nope"]}}
         with self.assertRaisesRegex(hd_recipes.RecipeError, "unknown recipe"):
             hd_recipes.validate(bad)
+        ok = {"version": 1, "method": "lanczos"}
+        for rule, msg in (({"mark": "shiny", "ladder": ["x"]}, "mark"), ({"colour": "red", "ladder": ["x"]}, "unknown fields"),
+                          ({"class": "portrait", "ladder": ["nope"]}, "known recipes"), ({"max_side": "64", "ladder": ["x"]}, "max_side")):
+            with self.assertRaisesRegex(hd_recipes.RecipeError, msg):
+                hd_recipes.validate({"schema": 1, "recipe": {"x": ok}, "rule": [rule]})
+        with self.assertRaisesRegex(hd_recipes.RecipeError, "mark"):
+            hd_recipes.validate({"schema": 1, "recipe": {"x": ok}, "override": {"tex/y": {"marks": ["shiny"]}}})
 
 
 @unittest.skipIf(np is None, "numpy/Pillow not available (run with the ComfyUI venv python)")
 class Post(unittest.TestCase):
+    def setUp(self):
+        self._ocr = os.environ.get("HD_OCR"); os.environ["HD_OCR"] = "0"     # synthetic pictures: no text check
+
+    def tearDown(self):
+        if self._ocr is None:
+            os.environ.pop("HD_OCR", None)
+        else:
+            os.environ["HD_OCR"] = self._ocr
+
     def sprite_job(self, idx, recipe="nearest-index", post=()):
         h, w = idx.shape
         rgba = np.array(PALETTE, dtype=np.uint8)[idx]
@@ -460,6 +509,41 @@ class Post(unittest.TestCase):
         shifted = np.roll(hd_post.nearest(tile, 4), 4, axis=1)
         self.assertGreaterEqual(hd_post.checks(hd_post.encode_rgba(shifted, alpha=False), job)["soft"]["shift_src_px"], 0.5)
 
+
+    def test_text_check_flags_damaged_words_not_better_readings(self):
+        if not os.path.exists(hd_post.DICT):
+            self.skipTest("no system word list")
+        self.assertEqual(hd_post.damaged(["SPECIAL", "MOVE", "FINISH"], ["SPEGIAL", "MOVE", "FINISH"]), ["SPECIAL>SPEGIAL"])
+        self.assertEqual(hd_post.damaged(["MIKNONAIRE"], ["NOLLIONAIRE"]), ["MIKNONAIRE>NOLLIONAIRE"])   # misspelt result
+        self.assertEqual(hd_post.damaged(["MILLENNIOM"], ["MILLENNIUM"]), [])        # the candidate reads better
+        self.assertEqual(hd_post.damaged(["0123456789ABCDEF", "KDD"], ["01234567890BCDEF", "KDDI"]), [])   # codes: OCR noise
+        self.assertEqual(hd_post.damaged(["HERE", "COMES"], ["COMES"]), ["HERE>-"])
+        src = np.full((8, 8, 4), 200, np.uint8)
+        job = self.texture_job(src, alpha="opaque")
+        post = hd_post.encode_rgba(np.full((32, 32, 4), 200, np.uint8), alpha=False)
+        fake = lambda imgs: [[("SUPER SPECIAL MOVE", 0.9)], [("SUPER SPEGIAL MOVE", 0.9)]]
+        res = hd_post.checks(post, job, [], read_text=fake)
+        self.assertEqual(res["soft"]["text"], {"words": 3, "changed": 1})
+        self.assertIn("text_damage: 1 of 3 words read in the source damaged (SPECIAL>SPEGIAL)", res["flags"])
+        none = lambda imgs: [[("~~", 0.9)], []]
+        self.assertNotIn("text", hd_post.checks(post, job, [], read_text=none)["soft"])
+        os.environ["HD_OCR"] = "0"
+        self.assertEqual(hd_post.checks(post, job, [])["soft"]["text"], {"skipped": "text check off (HD_OCR=0)"})
+
+    def test_ocr_helper_reads_rendered_text(self):
+        import shutil
+        if not shutil.which("swiftc") or not os.path.exists(hd_post.DICT):
+            self.skipTest("needs swiftc (macOS Vision) and the system word list")
+        os.environ.pop("HD_OCR", None)
+        from PIL import Image, ImageDraw, ImageFont
+        def render(text):
+            im = Image.new("RGB", (520, 70), (20, 20, 20))
+            ImageDraw.Draw(im).text((10, 10), text, fill=(250, 250, 250), font=ImageFont.load_default(size=40))
+            return np.asarray(im, dtype=np.uint8)
+        good, bad = render("SPECIAL MOVE FINISH"), render("SPEGIAL MOVE FINISH")
+        lines = hd_post.ocr([good, bad])
+        self.assertEqual(hd_post.words(lines[0]), ["SPECIAL", "MOVE", "FINISH"])
+        self.assertEqual(hd_post.damaged(hd_post.words(lines[0]), hd_post.words(lines[1])), ["SPECIAL>SPEGIAL"])
 
 if __name__ == "__main__":
     unittest.main()

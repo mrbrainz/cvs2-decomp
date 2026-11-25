@@ -12,6 +12,7 @@ Usage: hd_coord.py init
        hd_coord.py status | report [--json] | candidates [--state in_review] [--key KEY] [--prefix P]
        hd_coord.py review CANDIDATE approve | reject REASON [--note TEXT] [--seconds S]
        hd_coord.py requeue KEY                        quarantined/needs_manual -> next recipe again
+       hd_coord.py try RECIPE KEY..                   one more candidate from a named recipe (comparisons; P136)
        hd_coord.py reclaim                            expire leases now (also runs every 15 s in serve)"""
 import argparse, base64, hashlib, hmac, http.server, ipaddress, json, os, secrets, shutil, sqlite3, struct, sys
 import threading, time, urllib.parse
@@ -159,7 +160,7 @@ class Coordinator:
         hist = [(r["recipe"], r["reason"]) for r in db.execute(
             "SELECT recipe, reason FROM candidates WHERE key = ? AND state IN ('rejected', 'invalid') ORDER BY id", (key,))]
         hist += [(r["recipe"], None) for r in db.execute("SELECT recipe FROM jobs WHERE key = ? AND state = 'quarantined'", (key,))]
-        name = hd_recipes.next_recipe(self.recipes, key, it["class"], hist)
+        name = hd_recipes.next_recipe(self.recipes, key, it["class"], hist, (it["w"], it["h"]))
         if name is None:
             db.execute("UPDATE items SET state = 'needs_manual', updated = ? WHERE key = ?", (self.now(), key))
             self.event(db, "needs_manual", key, history=hist)
@@ -373,6 +374,33 @@ class Coordinator:
         sha = hashlib.sha256(read_bytes(path)).hexdigest()
         rep = db.execute("SELECT rep_key FROM items WHERE key = ?", (key,)).fetchone()["rep_key"]
         return db.execute("SELECT 1 FROM candidates WHERE key = ? AND post_sha = ?", (rep, sha)).fetchone() is not None
+
+    def try_recipe(self, name, keys):
+        """Queue one job with recipe `name` for keys that already exist and have no open job, whatever the ladder
+        says (an A/B comparison). Earlier candidates stay as they are; the new one arrives in review beside them.
+        Returns the number queued."""
+        if name not in self.recipes["recipe"]:
+            raise KeyError(f"unknown recipe {name!r}")
+        classes = self.recipes["recipe"][name].get("classes", ())
+        n = 0
+        with self.tx() as db:
+            for key in keys:
+                it = db.execute("SELECT * FROM items WHERE key = ?", (key,)).fetchone()
+                if it is None:
+                    raise KeyError(f"{key}: not enqueued")
+                if classes and it["class"] not in classes:
+                    raise ValueError(f"{key}: recipe {name} is not for class {it['class']}")
+                if it["rep_key"] != key:
+                    raise ValueError(f"{key}: follows {it['rep_key']}; try the representative")
+                if db.execute("SELECT 1 FROM jobs WHERE key = ? AND state IN ('queued', 'leased')", (key,)).fetchone():
+                    raise Conflict(f"{key}: a job is already open")
+                snap = hd_recipes.snapshot(self.recipes, name, key)
+                cur = db.execute("INSERT INTO jobs(key, recipe, recipe_json, method, state, created) VALUES(?,?,?,?,?,?)",
+                                 (key, name, json.dumps(snap), snap["method"], "queued", self.now()))
+                db.execute("UPDATE items SET state = 'queued', updated = ? WHERE key = ?", (self.now(), key))
+                self.event(db, "try_queued", key, cur.lastrowid, recipe=name)
+                n += 1
+        return n
 
     def requeue(self, key):
         with self.tx() as db:
@@ -624,6 +652,7 @@ def main(argv=None):
     p = sub.add_parser("review"); p.add_argument("candidate", type=int); p.add_argument("decision", choices=("approve", "reject"))
     p.add_argument("reason", nargs="?"); p.add_argument("--note"); p.add_argument("--seconds", type=float)
     p = sub.add_parser("requeue"); p.add_argument("key")
+    p = sub.add_parser("try"); p.add_argument("recipe"); p.add_argument("keys", nargs="+")
     sub.add_parser("reclaim")
     a = ap.parse_args(argv)
     co = Coordinator(hd=a.hd, recipes=hd_recipes.load(a.recipes))
@@ -671,6 +700,8 @@ def main(argv=None):
         print(json.dumps(co.review(a.candidate, a.decision, a.reason, a.note, a.seconds)))
     elif a.cmd == "requeue":
         co.requeue(a.key); print("ok")
+    elif a.cmd == "try":
+        print(co.try_recipe(a.recipe, a.keys), "queued")
     elif a.cmd == "reclaim":
         print(co.reclaim(), "reclaimed")
     return 0

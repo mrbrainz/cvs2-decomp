@@ -149,7 +149,8 @@ class Worker:
     @staticmethod
     def code_sha():
         h = hashlib.sha256()
-        for f in ("hd_post.py", "hd_worker.py", os.path.join("hd_recipes", "seedvr2_4x.json")):
+        for f in ("hd_post.py", "hd_worker.py", "hd_ocr.swift", os.path.join("hd_recipes", "seedvr2_4x.json"),
+                  os.path.join("hd_recipes", "seedvr2_4x_smooth.json")):
             with open(os.path.join(HERE, f), "rb") as fh:
                 h.update(fh.read())
         return h.hexdigest()[:16]

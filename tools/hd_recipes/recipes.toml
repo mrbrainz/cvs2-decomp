@@ -30,6 +30,15 @@ pre = [{ op = "edge_bleed", px = 8 }]
 post = [{ op = "exact_scale" }, { op = "alpha_from_source", mode = "smooth" }, { op = "dematte", ring = 3 }, { op = "png_rgba" }]
 weak_to = ["changed_detail", "text_damage", "artifact"]
 
+[recipe.seedvr2-smooth]
+version = 1
+method = "seedvr2"                # as seedvr2-lab-bleed, but the 4x input is Lanczos-scaled, not nearest (P136):
+classes = ["portrait", "menu", "hud_font", "effect", "other", "stage"]   # keeps faces and letters closer to the source
+params = { workflow = "seedvr2_4x_smooth.json", unet = "seedvr2_3b_fp16.safetensors", vae = "seedvr2_ema_vae_fp16.safetensors", seed = 20261124, color = "lab" }
+pre = [{ op = "edge_bleed", px = 8 }]
+post = [{ op = "exact_scale" }, { op = "alpha_from_source", mode = "smooth" }, { op = "dematte", ring = 3 }, { op = "png_rgba" }]
+weak_to = ["changed_detail", "text_damage", "artifact"]
+
 [recipe.seedvr2-lab-wrap]
 version = 1
 method = "seedvr2"
@@ -65,9 +74,43 @@ effect = ["seedvr2-lab-bleed", "lanczos-alpha"]
 other = ["seedvr2-lab-bleed", "lanczos-alpha"]
 stage = ["seedvr2-lab-bleed", "lanczos-alpha"]
 
+# ------------------------------------------------------------------ ladder rules (P136): the first rule whose
+# conditions all hold replaces the class ladder (a per-key override ladder still wins). Conditions: class, max_side
+# (largest source side in pixels), mark (one of the key's override marks). Run 2 (docs/hd-pipeline.md): SeedVR2 with
+# nearest input repaints 64x64 portraits; noise-like or soft textures and illegible small text get invented detail.
+[[rule]]
+mark = "noise"                    # noise, fire, caustics: generative models invent structure
+ladder = ["lanczos-alpha"]
+
+[[rule]]
+mark = "soft"                     # glows and gradients whose faint detail (rays) a model drops
+ladder = ["lanczos-alpha"]
+
+[[rule]]
+mark = "fine_text"                # text too small to read at source size: a model invents letters
+ladder = ["lanczos-alpha"]
+
+[[rule]]
+class = "portrait"
+max_side = 64
+ladder = ["seedvr2-smooth", "lanczos-alpha"]
+
 # ------------------------------------------------------------------ per-key overrides (catalogue key -> settings)
 # tiles: the texture wraps (GS REPEAT); seam checks and the wrap recipes apply. UNVERIFIED per key until P133
 # records the wrap mode from the draw; set here by hand for the pilot.
 [override."tex/afs02_517_m120_0"]
 tiles = true
 ladder = ["seedvr2-lab-wrap", "lanczos-wrap"]
+
+# Marks (P136): set by hand from run 2, UNVERIFIED as a class until P133 classifies textures; review in the gallery.
+[override."tex/afs02_252_m4540_0"]
+marks = ["noise"]                 # fire texture (run 2 #103: invented stringy structure)
+
+[override."tex/afs02_258_m100_0"]
+marks = ["noise"]                 # noise texture (run 2 #82: smoothed into different shapes)
+
+[override."tex/afs02_515_m14b20_0"]
+marks = ["soft"]                  # glow (run 2 #90: rays lost)
+
+[override."tex/afs02_500_m1d520_0"]
+marks = ["fine_text"]             # building with an unreadable sign (run 2 #96: invented letters)
