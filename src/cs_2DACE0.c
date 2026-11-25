@@ -869,7 +869,7 @@ static void CS_PauseMove04(void *arg0) {
         CS_PauseMove042();
         break;
     }
-    SysTransSet(CS_PauseDraw04);
+    SysTransSet((s32 *) CS_PauseDraw04);
 }
 
 static M2C_UNK CS_PauseMove040(arg0)
