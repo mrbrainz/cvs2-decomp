@@ -400,7 +400,49 @@ void dm20_01_work_move_02_01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_03);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_04);
+void EndingNameSet(PLW *wk, s16 n);
+extern s8 *D_003866FC[];
+void dm20_01_work_move_04(PLW *wk);
+void dm20_01_work_move_04(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    struct v4 { f32 x, y, z, w; };
+    s8 *e;
+    s32 n;
+    s32 off;
+    s8 *a;
+    s32 bs;
+
+    off = wk->acc_x * 8;
+    a = dm20_01_set_tbl[M2C_FIELD(Sys, s16 *, 0xE)] + wk->acc_y * 4;
+    bs = dm20_01_tbl[M2C_FIELD(Sys, s16 *, 0xE)][a[1]];
+    e = (s8 *)(bs + off);
+    n = (s16)(D_003866FC[player_work[Sys->unk_03B[0xD6]].unk_518[0x15]][M2C_FIELD(Sys, s16 *, 0xC) * 4 + 3] - 1);
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->acc_x = 0;
+        wk->owner = &player_work[Sys->unk_03B[0xD6]];
+        wk->disp_flags = 0x4401;
+        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + (e[2] + wk->unk_023) * 0xC);
+        wk->timer = *(s16 *)e;
+        wk->unk_088 = wk->unk_022;
+        wk->unk_02C = model_work + 0x40;
+    case 1:
+        *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
+        wk->unk_002 = e[7];
+        if (wk->unk_002 == 0) {
+            break;
+        }
+        wk->unk_004++;
+    case 2:
+        if ((s16)n < 0) {
+            wk->unk_004++;
+        } else {
+            EndingNameSet(wk, n);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_05);
 
