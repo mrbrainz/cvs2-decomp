@@ -988,3 +988,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | esel_sel_gv_inick | 0x002E5700 | matched | R178 callee-first part 5 |
 | display_set01 | 0x001ACA30 | matched | R178 callee-first part 5 |
 | exbs_set14 | 0x001902E0 | matched | R178 callee-first part 5 |
+| type0C_int | 0x00289630 | matched | D28: s16 pairs are type0C_tbl__313[i - 1] (MWCC folds -4: %lo(pls26_ty0C_tbl__308+0xC) in the split); hand-integrated, draft gate rejects the reloc name, ELF byte-identical |

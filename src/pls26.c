@@ -25,6 +25,9 @@ extern void (*pls26_ty09_tbl__262[])();
 extern void (*pls26_ty0A_tbl__273[])();
 extern void (*pls26_ty0B_tbl__292[])();
 extern void (*pls26_ty0C_tbl__308[])();
+/* type0C_int reads s16 {x, y} pairs at %lo(pls26_ty0C_tbl__308 + 0xC) + i*4: that is type0C_tbl__313 - 4
+ * (0x3937CC is the pls26_ers entry of the function table), i.e. type0C_tbl__313[i - 1] (D28). */
+extern s16 type0C_tbl__313[][2];
 extern void (*pls26_ty0D_tbl__328[])();
 s32 pls26_set(PLW *arg0, s32 arg1, s32 arg2);
 s32 pls26_set(PLW *arg0, s32 arg1, s32 arg2) {
@@ -766,7 +769,40 @@ void type0C_move(PLW *wk) {
     pls26_ty0C_tbl__308[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type0C_int);
+void type0C_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x3A);
+    wk->unk_048 = temp_s0->unk_048;
+    wk->unk_04C = temp_s0->unk_04C;
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->disp_flags = temp_s0->disp_flags | 0x20;
+    wk->unk_024 = 2;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (temp_s0->dir == 0) {
+        wk->pos_x += type0C_tbl__313[temp_s0->frm_02 - 1][0];
+    } else {
+        wk->pos_x -= type0C_tbl__313[temp_s0->frm_02 - 1][0];
+    }
+    wk->pos_y += type0C_tbl__313[temp_s0->frm_02 - 1][1];
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void type0C_mov();
 void type0C_mov(PLW *wk) {
