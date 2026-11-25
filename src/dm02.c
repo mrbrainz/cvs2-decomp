@@ -31,10 +31,58 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_001);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_002);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_003);
+s32 ratio_sel_pl_check();
+extern u8 model_work[];
+void dm02_move_003(PLW *wk);
+void dm02_move_003(PLW *wk) {
+    s8 t;
+    s32 v;
+    s32 old;
+    u8 idx;
+
+    t = wk->unk_004;
+    switch (t) {
+    case 0:
+        if (ratio_sel_pl_check(&player_work[(u8) wk->unk_021], t) == 0 || ratio_sel_team_check(&player_work[(u8) wk->unk_021]) == 0) {
+            wk->unk_004 = 3;
+        } else {
+            wk->unk_004 += 1;
+        }
+    case 1:
+        if ((s32) SelectWork[5] < wk->timer) {
+            return;
+        }
+        wk->unk_004 += 1;
+        wk->unk_002 = 1;
+    case 2:
+        idx = wk->unk_021;
+        old = wk->vel_x;
+        v = old;
+        switch (player_work[idx].unk_518[0x15]) {
+        case 2:
+            if (((s8 *)(SelectWork + 0xB))[idx] != 0) {
+                v = 0x10;
+            } else {
+                v = 0xD;
+            }
+            break;
+        case 3:
+            v = 0x10;
+            break;
+        }
+        if (v != old) {
+            wk->vel_x = v;
+            wk->unk_088 = (s16) wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 static void dm0204_uv_set(void *arg0, s8 arg1);
-s32 ratio_sel_pl_check();
 void dm02_move_004(PLW *wk);
 void dm02_move_004(PLW *wk) {
     s8 t;
