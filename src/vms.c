@@ -697,9 +697,115 @@ m1:
 
 INCLUDE_ASM("asm/nonmatchings/vms", anal_vms_image);
 
-INCLUDE_ASM("asm/nonmatchings/vms", make_savedata);
-
 static u32 check_sum(u8 *arg0, u32 arg1);
+static u8 check_sum2(u8 *arg0, u8 *arg1);
+static void scramble_set(void);
+extern CS_OPTION_WORK CS_Option_Work;
+extern u8 *RAM_FREE_WORK_START;
+extern u8 RankingWork[];
+extern u8 EditColor[];
+extern u8 PlayerName[];
+extern u8 SerifuWork[];
+extern u8 CS_Groove_Work[];
+extern s32 UsePlayer[2];
+extern s32 ColPlayer[2];
+extern u8 ReplayWork[];
+extern u8 CS_net_Tomodachi[];
+extern u8 CS_net_BlackList[];
+extern u8 CS_net_BlackList2[];
+extern u8 CS_tone_pulse;
+extern u8 CS_outside_flag;
+extern u8 CS_outside_number[];
+void make_savedata(s32 arg0);
+void make_savedata(s32 arg0) {
+    u32 i;
+    s8 *src;
+    s8 *dst;
+    u8 *p;
+    s32 off;
+    s32 n;
+
+    switch (arg0) {
+    case 0:
+        memset(RAM_FREE_WORK_START, 0, 0x13A0);
+        dst = (s8 *)RAM_FREE_WORK_START;
+        src = (s8 *)&CS_Option_Work;
+        i = 0;
+        do {
+            i += 2;
+            dst[0] = src[0];
+            dst[1] = src[1];
+            src += 2;
+            dst += 2;
+        } while (i < 0x80U);
+        p = RankingWork;
+        for (n = 0, off = 0; n < 8; n++) {
+            memcpy(RAM_FREE_WORK_START + off + 0x80, p, 0x160);
+            p += 0x160;
+            off += 0x160;
+        }
+        for (n = 0; n < 0x30; n++) {
+            memcpy(RAM_FREE_WORK_START + n * 0x20 + 0xBB8, &EditColor[n * 0x20], 0x20);
+        }
+        for (n = 0; n < 0x30; n++) {
+            memcpy(RAM_FREE_WORK_START + n * 8 + 0x11B8, &PlayerName[n * 8], 8);
+        }
+        for (n = 0; n < 6; n++) {
+            memcpy(RAM_FREE_WORK_START + n * 0x10 + 0x1338, &SerifuWork[n * 0x10], 0x10);
+        }
+        for (n = 0; n < 2; n++) {
+            memcpy(RAM_FREE_WORK_START + n * 0x14 + 0xB80, &CS_Groove_Work[n * 0x14], 0x14);
+        }
+        *(s32 *)(RAM_FREE_WORK_START + 0xBA8) = UsePlayer[0];
+        *(s32 *)(RAM_FREE_WORK_START + 0xBAC) = UsePlayer[1];
+        *(s32 *)(RAM_FREE_WORK_START + 0xBB0) = ColPlayer[0];
+        *(s32 *)(RAM_FREE_WORK_START + 0xBB4) = ColPlayer[1];
+        *(s32 *)(RAM_FREE_WORK_START + 0x1398) = 5;
+    case 22:
+    case 24:
+        RAM_FREE_WORK_START[0x139C] = 0;
+        RAM_FREE_WORK_START[0x139D] = 0xFF;
+        RAM_FREE_WORK_START[0x139E] = 0;
+        RAM_FREE_WORK_START[0x139F] = 0xFF;
+        RAM_FREE_WORK_START[0x139C] = check_sum(RAM_FREE_WORK_START, (u32)(RAM_FREE_WORK_START + 0x139E));
+        RAM_FREE_WORK_START[0x139D] = ~(s8)RAM_FREE_WORK_START[0x139C];
+        scramble_set();
+        RAM_FREE_WORK_START[0x139E] = check_sum2(RAM_FREE_WORK_START, RAM_FREE_WORK_START + 0x139D);
+        RAM_FREE_WORK_START[0x139F] = ~(s8)RAM_FREE_WORK_START[0x139E];
+        break;
+    case 1:
+        memset(RAM_FREE_WORK_START, 0, 0xDD4);
+        memcpy(RAM_FREE_WORK_START, CS_net_Tomodachi, 0x640);
+        memcpy(RAM_FREE_WORK_START + 0x640, CS_net_BlackList, 0x3C0);
+        memcpy(RAM_FREE_WORK_START + 0xA00, CS_net_BlackList2, 0x3C0);
+        RAM_FREE_WORK_START[0xDC0] = CS_tone_pulse;
+        RAM_FREE_WORK_START[0xDC1] = CS_outside_flag;
+        memcpy(RAM_FREE_WORK_START + 0xDC2, CS_outside_number, 0x10);
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        memset(RAM_FREE_WORK_START, 0, 0x3980);
+        memcpy(RAM_FREE_WORK_START, ReplayWork, 0x3980);
+        RAM_FREE_WORK_START[0x3976] = 0;
+        RAM_FREE_WORK_START[0x3977] = 0xFF;
+        RAM_FREE_WORK_START[0x3978] = 0;
+        RAM_FREE_WORK_START[0x3979] = 0xFF;
+        RAM_FREE_WORK_START[0x3976] = check_sum(RAM_FREE_WORK_START, (u32)(RAM_FREE_WORK_START + 0x3978));
+        RAM_FREE_WORK_START[0x3977] = ~(s8)RAM_FREE_WORK_START[0x3976];
+        RAM_FREE_WORK_START[0x3978] = check_sum2(RAM_FREE_WORK_START, RAM_FREE_WORK_START + 0x3976);
+        RAM_FREE_WORK_START[0x3979] = ~(s8)RAM_FREE_WORK_START[0x3978];
+        break;
+    }
+}
+
 static u32 check_sum(u8 *arg0, u32 arg1) {
     u32 sum = 0;
 
@@ -712,7 +818,6 @@ static u32 check_sum(u8 *arg0, u32 arg1) {
     return sum;
 }
 
-static u8 check_sum2(u8 *arg0, u8 *arg1);
 static u8 check_sum2(u8 *arg0, u8 *arg1) {
     u8 sum;
     u8 *p;
@@ -736,7 +841,6 @@ static u8 check_sum2(u8 *arg0, u8 *arg1) {
 extern u8 *RAM_FREE_WORK_START;
 extern u8 xor_tbl00[];
 extern u8 xor_tbl01[];
-static void scramble_set(void);
 static void scramble_set(void) {
     u8 *var_t0;
     u32 var_a3;
