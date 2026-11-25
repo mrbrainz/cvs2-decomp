@@ -1150,7 +1150,71 @@ void PlDemoMove(void) {
     GameTransSet((void *)draw_game);
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", ending_set);
+extern CS_OPTION_WORK CS_Option_Work;
+static void ending_set(void);
+static void ending_set(void) {
+    s32 i;
+    PLW *opp;
+
+    if (Sys->unk_03B[0xB] == 1) {
+        Sys->unk_000[2] = 2;
+        Sys->unk_000[3] = 3;
+        Sys->unk_000[4] = 0;
+        Sys->unk_03B[0xD6] = !(Sys->unk_03B[0xCB] & 1) ? 1 : 0;
+        return;
+    }
+    Sys->unk_000[2] = 4;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_03B[0xD6] = !(Sys->unk_03B[0xCB] & 1) ? 1 : 0;
+    Sys->unk_03B[0xCE] = 0;
+    Sys->unk_13F[0] = Sys->unk_03B[0xD6];
+    i = Sys->unk_03B[0xD6];
+    opp = player_work[i].opp;
+    if (!(player_work[i].unk_54B[0] & 2)) {
+        return;
+    }
+    switch (opp->unk_518[4]) {
+    case 13:
+        Sys->unk_03B[0xCE] = 1;
+        if (CS_Option_Work.unk_00[0xD] == 0) {
+            M2C_FIELD(Sys, s8 *, 0x176) |= 1;
+            if (CS_Option_Work.unk_40[0xF] != 0) {
+                M2C_FIELD(Sys, s8 *, 0x176) |= 0x10;
+            }
+        }
+        break;
+    case 25:
+        Sys->unk_03B[0xCE] = 2;
+        if (CS_Option_Work.unk_00[0xD] == 0) {
+            M2C_FIELD(Sys, s8 *, 0x176) |= 1;
+            if (CS_Option_Work.unk_40[0xF] != 0) {
+                M2C_FIELD(Sys, s8 *, 0x176) |= 0x10;
+            }
+        }
+        break;
+    case 45:
+        Sys->unk_03B[0xCE] = 3;
+        if (!(M2C_FIELD(Sys, s32 *, 0x168) & 0x2000)) {
+            M2C_FIELD(Sys, s8 *, 0x176) |= 2;
+        }
+        if (CS_Option_Work.unk_40[0x10] == 0 && (M2C_FIELD(Sys, s32 *, 0x168) & 0x4000)) {
+            M2C_FIELD(Sys, s8 *, 0x176) |= 4;
+        }
+        Sys->unk_13F[8] = 0x2D;
+        break;
+    case 46:
+        Sys->unk_03B[0xCE] = 4;
+        if (!(M2C_FIELD(Sys, s32 *, 0x168) & 0x4000)) {
+            M2C_FIELD(Sys, s8 *, 0x176) |= 2;
+        }
+        if (CS_Option_Work.unk_40[0x10] == 0 && (M2C_FIELD(Sys, s32 *, 0x168) & 0x2000)) {
+            M2C_FIELD(Sys, s8 *, 0x176) |= 4;
+        }
+        Sys->unk_13F[8] = 0x2E;
+        break;
+    }
+}
 
 extern s32 sprintf(char *, const char *, ...);
 void GTrPrint(s16 x, s16 y, s32 col, char *fmt, ...);
