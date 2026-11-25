@@ -1682,5 +1682,27 @@
   "done_when": "A design note defines the coordinator/worker protocol, job lease and recovery rules, candidate/artifact layout, recipe schema, status and rejection taxonomy, gallery changes, validation gates, LAN access/authentication and storage requirements. A two-machine proof uses the main Mac and Mac Mini to claim disjoint sample jobs and return candidates without duplicate keys; an interrupted worker lease is safely reclaimed. The pilot includes portraits, a stage texture, UI/text and a sprite char, demonstrates one non-SeedVR2 route, preserves RGBA alpha and sprite palette/index rules, and reports per-class rate, failure rate and review workload. The resulting design either becomes the implementation plan for P125 or splits it into focused follow-up tickets.",
   "note": "2026-11-25 (opus-5.5): tools/hd_coord.py (stdlib coordinator, SQLite WAL), hd_worker.py, hd_post.py, hd_recipes.py + tools/hd_recipes/ (recipes.toml, seedvr2_4x.json), test_hd_pipeline.py (19 tests); design note docs/hd-pipeline.md (protocol, leases/recovery, layout, recipe schema, states, rejection reasons, validation, LAN/auth, storage, gallery changes). Pilot main Mac + Mac Mini over the LAN, each on its own loopback ComfyUI: 68 items, 66 jobs, every job leased once, one candidate per key; SIGSTOP and kill -9 of the Mini mid-lease both reclaimed at +121/122 s and finished by main as generation 2, the late generation-1 result refused (409, orphans/); coordinator restart mid-flight lost nothing. All candidates pass the hard gates (4x, PNG chunks, sprite 4-bit palette 0 with exact index-0 blocks, alpha kept); nearest-index is the non-SeedVR2 route; SeedVR2+reindex on 14 sprite chars passes too (1.6 s each). SeedVR2 median 14 s per 128x128 portrait, 78-91 s at 256x256; 26% of candidates soft-flagged; no reviews made (user's call). Follow-ups: P134 gallery candidate review, P135 full-catalogue run; sprite edge smoothness vs the P115 index-0 block rule is a P115 decision.",
   "origin": "User 2026-11-25: automate all graphics processing with SeedVR2 or alternatives; gallery review/rejections; unattended operation; share the load with a Mac Mini over the local network."
+ },
+ {
+  "id": "P134",
+  "order": 76.6,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-11-25: done (1c42cac6). hd_coord.py: loopback GET /api/candidates (key/prefix/state/limit + reasons), review returns pack keys and next recipe, review_s stored (older databases migrated), report shows reviews, decisions, reasons, median/mean/total seconds per review and per class/method; LAN serve also listens on 127.0.0.1. Gallery: candidate strip per card (state, recipe, method, worker, seconds, hard, flags), candidate (post/raw) in the four compare modes, approve / reject with reason + note through POST /api/gallery/review -> coordinator, filters 'candidates in review'/'any candidate', on-screen time sent as seconds; never opens coord.db. Tests: cargo gallery_review (fake coordinator: index, files, validation, forwarding, pack refresh, coordinator down), test_hd_pipeline 23 with python3 and the ComfyUI venv. Checked in the browser pane against the core loopback server on a scratch copy of the pilot database: 66 candidates shown, one reject queued lanczos-alpha, one approve wrote the scratch pack file; real coord.db untouched, no review decisions made on it. Not checked inside the Tauri app window itself (same router).",
+  "depends": [
+   "P132"
+  ],
+  "row": "Match / Live dashboard",
+  "read": [
+   "docs/hd-pipeline.md Gallery and Review",
+   "tools/hd_coord.py",
+   "tools/dashboard-tauri/core/src/gallery.rs",
+   "docs/hd-gallery.html"
+  ],
+  "title": "HD gallery: review pipeline candidates (strip, compare, approve/reject with reason)",
+  "description": "Today review is CLI-only (hd_coord.py candidates/review). Show the coordinator's candidates in the dashboard HD gallery: per card a strip of candidates with state, recipe, method, worker, hard failures and soft flags; compare any candidate with the original in the existing modes; approve, or reject with a reason from hd_recipes.REASONS and a note, through the coordinator's loopback POST /api/review (the gallery never writes coord.db). Candidate files are under assets/hd/candidates/<key>/<id>/; add a coordinator route that lists candidates per key/state. Record review timing so hd_coord.py report gives real review workload.",
+  "done_when": "From the gallery a reviewer can see every in-review candidate beside its original, approve one (pack file updated) and reject one with a reason (next recipe queued), the dashboard Rust tests cover the candidate index and the review call, and hd_coord.py report shows review counts and time per review.",
+  "origin": "P132 close 2026-11-25: design note gallery section."
  }
 ];

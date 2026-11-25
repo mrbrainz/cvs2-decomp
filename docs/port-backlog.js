@@ -955,27 +955,6 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P134",
-    "order": 76.6,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P132"
-    ],
-    "row": "Match / Live dashboard",
-    "read": [
-     "docs/hd-pipeline.md Gallery and Review",
-     "tools/hd_coord.py",
-     "tools/dashboard-tauri/core/src/gallery.rs",
-     "docs/hd-gallery.html"
-    ],
-    "title": "HD gallery: review pipeline candidates (strip, compare, approve/reject with reason)",
-    "description": "Today review is CLI-only (hd_coord.py candidates/review). Show the coordinator's candidates in the dashboard HD gallery: per card a strip of candidates with state, recipe, method, worker, hard failures and soft flags; compare any candidate with the original in the existing modes; approve, or reject with a reason from hd_recipes.REASONS and a note, through the coordinator's loopback POST /api/review (the gallery never writes coord.db). Candidate files are under assets/hd/candidates/<key>/<id>/; add a coordinator route that lists candidates per key/state. Record review timing so hd_coord.py report gives real review workload.",
-    "done_when": "From the gallery a reviewer can see every in-review candidate beside its original, approve one (pack file updated) and reject one with a reason (next recipe queued), the dashboard Rust tests cover the candidate index and the review call, and hd_coord.py report shows review counts and time per review.",
-    "origin": "P132 close 2026-11-25: design note gallery section."
-   },
-   {
     "id": "P135",
     "order": 76.7,
     "phase": "Q10",
@@ -1017,6 +996,7 @@
    "P127",
    "P128",
    "P132",
+   "P134",
    "P23",
    "P24",
    "P25",
