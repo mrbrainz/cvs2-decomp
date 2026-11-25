@@ -3,16 +3,94 @@
 extern void (*bt_mode_move_jp__156[])();
 static void bt_mode_move();
 #include "m2c.h"
+extern union { u16 h[0x14]; s8 b[0x28]; } button_config_buff;
 
-INCLUDE_ASM("asm/nonmatchings/bt", button_config_move);
+static void restore_button_config(void);
+extern CS_OPTION_WORK CS_Option_Work;
+void cs_option_init_sub(void);
+void load(s32);
+s32 LoadBusyCheck(void);
+void option_set_common(void);
+void button_set00(void);
+void button_conf_pad_check(s32, s16 *);
+void button_conf_input_check(s32, s16 *);
+void screen_fade_set(s32, s32, s32);
+void option_menu_return(void);
+void button_config_move(void);
+void button_config_move(void) {
+    switch (Sys->unk_000[6]) {
+    case 0:
+        Sys->unk_000[6] += 1;
+        button_config_buff.h[0] = CS_Option_Work.unk_20[0x0];
+        button_config_buff.h[1] = CS_Option_Work.unk_20[0x1];
+        button_config_buff.h[2] = CS_Option_Work.unk_20[0x2];
+        button_config_buff.h[3] = CS_Option_Work.unk_20[0x3];
+        button_config_buff.h[4] = CS_Option_Work.unk_20[0x4];
+        button_config_buff.h[5] = CS_Option_Work.unk_20[0x5];
+        button_config_buff.h[8] = CS_Option_Work.unk_00[0x7] & 1;
+        button_config_buff.h[6] = CS_Option_Work.unk_20[0x6];
+        button_config_buff.h[7] = CS_Option_Work.unk_20[0x7];
+        button_config_buff.h[0xB] = CS_Option_Work.unk_20[0x8];
+        button_config_buff.h[0xC] = CS_Option_Work.unk_20[0x9];
+        button_config_buff.h[0xD] = CS_Option_Work.unk_20[0xA];
+        button_config_buff.h[0xE] = CS_Option_Work.unk_20[0xB];
+        button_config_buff.h[0xF] = CS_Option_Work.unk_20[0xC];
+        button_config_buff.h[0x10] = CS_Option_Work.unk_20[0xD];
+        button_config_buff.h[0x13] = CS_Option_Work.unk_00[0x7] >> 1;
+        button_config_buff.h[0x11] = CS_Option_Work.unk_20[0xE];
+        button_config_buff.h[0x12] = CS_Option_Work.unk_20[0xF];
+        cs_option_init_sub();
+        load(0x25);
+        load(7);
+        break;
+    case 1:
+        if (LoadBusyCheck() == 0) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x14;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            option_set_common();
+            button_set00();
+            M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            M2C_FIELD(Sys, s16 *, 0x8) = 0;
+            M2C_FIELD(Sys, s16 *, 0x14) = 1;
+            M2C_FIELD(Sys, s16 *, 0x12) = 1;
+            M2C_FIELD(Sys, s16 *, 0x16) = 0;
+            button_conf_pad_check(0, &M2C_FIELD(Sys, s16 *, 0x8));
+            button_conf_pad_check(1, &M2C_FIELD(Sys, s16 *, 0xA));
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0x10), 0);
+        }
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 0x10) <= 0) {
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 3:
+        button_conf_input_check(0, &M2C_FIELD(Sys, s16 *, 0x8));
+        button_conf_input_check(1, &M2C_FIELD(Sys, s16 *, 0xA));
+        break;
+    case 4:
+        Sys->unk_000[6] += 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0x15;
+        restore_button_config();
+        screen_fade_set(-1, 0x14, 1);
+        break;
+    case 5:
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 0x10) <= 0) {
+            option_menu_return();
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/bt", button_conf_input_check);
 
 INCLUDE_ASM("asm/nonmatchings/bt", button_conf_pad_check);
 
 extern CS_OPTION_WORK CS_Option_Work;
-extern union { u16 h[0x14]; s8 b[0x28]; } button_config_buff;
-static void restore_button_config(void);
 static void restore_button_config(void) {
     CS_Option_Work.unk_20[0x0] = button_config_buff.h[0];
     CS_Option_Work.unk_20[0x1] = button_config_buff.h[1];
