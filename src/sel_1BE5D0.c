@@ -515,7 +515,81 @@ void sel_item10_09(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_10);
+extern u8 sel_window_status[2];
+extern u8 cursor_id_003CED50[][16];
+void sel_item10_10(PLW *wk) {
+    s16 t;
+    s8 s;
+    u8 id;
+
+    switch (wk->unk_004) {
+    case 0:
+        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+            wk->unk_002 = 0;
+            Push_work(wk);
+            break;
+        }
+        sel_window_status[wk->unk_001] = 0;
+        wk->unk_004 += 1;
+        break;
+    case 1:
+        s = wk->unk_001;
+        id = cursor_id_003CED50[(s8)SelectWork.unk_0E[s][1]][(s8)SelectWork.unk_0E[s][0]];
+        if (id == 0x31 || id == 0x33) {
+            wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+            wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+            wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+            wk->unk_048 = 1.0f;
+            wk->unk_04C = 0.0f;
+            wk->unk_050 = 1.0f;
+            wk->disp_flags |= 0x11;
+            wk->timer = 0xA;
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 2:
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                wk->unk_005 += 1;
+                wk->unk_04C = 1.0f;
+                sel_window_status[wk->unk_001] = 1;
+            } else {
+                wk->unk_04C += 0.1f;
+            }
+            break;
+        case 1:
+            if (sel_window_status[wk->unk_001] == 2) {
+                wk->unk_005 += 1;
+                wk->timer = 0xA;
+            }
+            break;
+        case 2:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                wk->unk_005 += 1;
+                wk->unk_04C = 0.0f;
+                sel_window_status[wk->unk_001] = 0;
+            } else {
+                wk->unk_04C -= 0.1f;
+            }
+            break;
+        case 3:
+            s = wk->unk_001;
+            id = cursor_id_003CED50[(s8)SelectWork.unk_0E[s][1]][(s8)SelectWork.unk_0E[s][0]];
+            if ((id == 0x31 || id == 0x33) && !(SelectWork.unk_08 & (1 << s))) {
+                wk->timer = 0xA;
+                wk->unk_005 = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_11);
 
