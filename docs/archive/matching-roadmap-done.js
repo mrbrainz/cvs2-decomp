@@ -3600,6 +3600,23 @@
   "note": "2026-11-24 Done (5e9fa935): strip_c_data converts .short/.half/.word to .2byte/.4byte in the after-section when the cut ends at a non-4-aligned address (gas .uaword is unavailable; .float/.double there exit with an error); test added; pl1e_spb6 integrated byte-identical, 656 game INCLUDE_ASM."
  },
  {
+  "id": "R240",
+  "order": 144,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching tools",
+  "read": [
+   "tools/match_tu_repair.py",
+   "include/plw.h"
+  ],
+  "title": "match_tu_repair retype: constant-index views of struct globals become field accesses",
+  "description": "2026-11-25 (D16 run 3): when a TU types a global as a struct (CS_PAUSE_WORK, CS_TRAIN_WORK, CS_OPTION_WORK, SELECT_WORK), the retype rule rewrites a draft's own `extern s8 X[]` to `((s8 *)&X)[N]`. MWCC loads that through a base register (lui/addiu, then N(reg)) while the game uses %lo(X+N), so repaired drafts lose ground: CpSnd_wk_vo_Req 10 -> 15, extra_option_move 240 -> 292, sound_option_move 294 -> 452, CS_PauseCheck needed `CS_Pause_Work.unk_08` by hand. try/scratch/d16/fieldify.py maps constant offsets to the D16 struct fields by hand and restored every one of them.",
+  "done_when": "For a struct-typed TU global, retype maps a constant index N to the field covering offset N (from the TU's struct definition, element index for array fields) and keeps the cast only for variable indices; a test covers a scalar field, an array field and a variable index; rerunning the D16 cases above gives the fieldified scores.",
+  "note": "2026-11-25 (opus-5.5): done (58c55747, b9fb397f). match_tu_repair.view_rewrite parses the TU's struct/union definition (TU, then include/) and maps constant offsets to the covering field (element index for array members, `*(T *)&X.f` when the width matches but the type does not), divisible strides into struct/pointer arrays to element indexing (`fad_tbl[i].y`), and keeps the draft-typed cast for variable indices and byte reads of wider members. retype uses it whenever tu_view finds a layout; builtin TU types keep the old cast (the splice's typed union handles them). The splice (automatch._apply_one) applies it in minimal mode when it drops a draft extern the TU types first: casted byte views and M2C_FIELD(X, ..) stay, only uncasted arithmetic/indexing (which would scale by the element size) is rewritten. Multi-dimensional draft arrays retype through their row pointer. Tests: ViewTests (scalar field, array field, signedness, variable index, struct-array strides, pointer array, minimal mode, retype round) + two splice tests. D16 cases: extra_option_move 292 -> 240, sound_option_move 452 -> 294 (the pre-cast scores); CpSnd_wk_vo_Req and CS_PauseCheck are matched, not rescorable. Over the 45 stored drafts with a struct-view clash the splice change moves only op_sound_set00 412 -> 394 (full rewrite, not minimal, moved 13 of them both ways). tu_repair run over the compile class stored 8 (esel_work_mov17 retype, sign_type06 40 -> 25)."
+ },
+ {
   "id": "R174",
   "order": 145,
   "phase": "P3",
