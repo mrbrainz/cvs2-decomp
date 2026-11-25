@@ -9,7 +9,7 @@ static void dm02_move(PLW *wk) {
     dm02_id_jmp__38[wk->unk_023]();
 }
 
-extern u16 SelectWork[];
+extern SELECT_WORK SelectWork;
 void dm02_move_000();
 void dm02_move_000(PLW *wk) {
     s8 temp_a3;
@@ -17,7 +17,7 @@ void dm02_move_000(PLW *wk) {
     temp_a3 = wk->unk_004;
     switch (temp_a3) {                              /* irregular */
     case 0:
-        if ((s32) SelectWork[0x5] >= wk->timer) {
+        if ((s32) SelectWork.unk_0A >= wk->timer) {
             wk->unk_004 = temp_a3 + 1;
             wk->unk_002 = 1;
         }
@@ -52,7 +52,7 @@ void dm02_move_004(PLW *wk) {
             dm0204_uv_set(wk, wk->unk_001);
         }
     case 1:
-        if ((s32) SelectWork[5] < wk->timer) {
+        if ((s32) SelectWork.unk_0A < wk->timer) {
             return;
         }
         wk->unk_004 += 1;
@@ -63,7 +63,7 @@ void dm02_move_004(PLW *wk) {
             dm0204_uv_set(wk, wk->unk_001);
         }
         if (player_work[(u8) wk->unk_021].unk_518[0x15] == 2) {
-            if (((s8 *)(SelectWork + 0xB))[(u8) wk->unk_021] == 0) {
+            if (SelectWork.unk_16[(u8) wk->unk_021] == 0) {
                 wk->unk_002 = 0;
                 return;
             }
@@ -82,7 +82,7 @@ static s32 reader_pl_type(PLW *wk) {
     p = &player_work[(u8) wk->unk_021];
     switch (p->unk_518[0x15]) {
     case 2:
-        switch (((s8 *)(SelectWork + 0xB))[p->unk_548]) {
+        switch (SelectWork.unk_16[p->unk_548]) {
         case 0:
             return wk->unk_001;
         case 1:
@@ -92,7 +92,7 @@ static s32 reader_pl_type(PLW *wk) {
         }
         break;
     case 3:
-        return p->unk_518[4 + ((s8 *)(SelectWork + 0xB))[p->unk_548]];
+        return p->unk_518[4 + SelectWork.unk_16[p->unk_548]];
     }
     return p->unk_518[4];
 }
@@ -120,7 +120,7 @@ void dm02_move_006(PLW *wk) {
     ow = wk->owner;
     switch (t) {
     case 0:
-        if ((s32) SelectWork[0x5] < wk->timer) {
+        if ((s32) SelectWork.unk_0A < wk->timer) {
             break;
         }
         wk->unk_004 = t + 1;
@@ -166,7 +166,7 @@ void dm02_move_007(PLW *wk) {
         fa_wk_74->v = (f32) (1.0f / (f32) fa_wk_1E->v);
         /* fallthrough */
     case 1:
-        if ((s32) SelectWork[0x5] >= wk->timer) {
+        if ((s32) SelectWork.unk_0A >= wk->timer) {
             wk->unk_004 += 1;
             wk->unk_002 = 1;
         case 2:
@@ -197,7 +197,7 @@ void dm02_move_009(PLW *wk) {
     temp_a2 = wk->unk_004;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if ((s32) SelectWork[5] >= wk->timer) {
+        if ((s32) SelectWork.unk_0A >= wk->timer) {
             wk->unk_004 = temp_a2 + 1;
             wk->unk_002 = 1;
             wk->timer = 0x1E;
@@ -211,8 +211,8 @@ void dm02_move_009(PLW *wk) {
             {
                 f32 *base0 = (f32 *)uv009_tbl;
                 f32 *base1 = (f32 *)(uv009_tbl + 4);
-                M2C_FIELD(wk, f32 *, 0x100) = *(f32 *)((u8 *)base0 + ((SelectWork[5] & 3) * 8));
-                M2C_FIELD(wk, f32 *, 0x104) = *(f32 *)((u8 *)base1 + ((SelectWork[5] & 3) * 8));
+                M2C_FIELD(wk, f32 *, 0x100) = *(f32 *)((u8 *)base0 + ((SelectWork.unk_0A & 3) * 8));
+                M2C_FIELD(wk, f32 *, 0x104) = *(f32 *)((u8 *)base1 + ((SelectWork.unk_0A & 3) * 8));
             }
             wk->timer -= 1;
             if (wk->timer <= 0) {
@@ -271,7 +271,7 @@ void dm02_move_014(PLW *wk) {
     temp_a2 = wk->unk_004;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if ((s32) SelectWork[0x5] >= 0x37) {
+        if ((s32) SelectWork.unk_0A >= 0x37) {
             wk->unk_004 = temp_a2 + 1;
             wk->timer = 0x32;
             wk->unk_002 = 1;
@@ -314,7 +314,7 @@ void dm02_move_016(PLW *wk) {
         fa_wk_1C->v = 8;
         /* fallthrough */
     case 1:
-        if (SelectWork[0x5] & 1) {
+        if (SelectWork.unk_0A & 1) {
             wk->unk_002 = 1;
         } else {
             wk->unk_002 = 0;
