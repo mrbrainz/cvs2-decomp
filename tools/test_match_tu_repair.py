@@ -58,6 +58,13 @@ class RetypeTests(unittest.TestCase):
         self.assertIn('r = &((u8 *)&PalWork)[2];', got)
         self.assertIsNone(R.retype(got, 'f', 'PalWork', 'u8', 'array'))  # never twice
 
+    def test_multidimensional_array(self):
+        t = 'extern f32 tbl[17][4];\nvoid f(s32 i) {\n    x = tbl[i][1];\n    p = &tbl[0][2] + i;\n}\n'
+        self.assertEqual(R.draft_decls(t, 'f')['tbl'][:2], ('f32 (*)[4]', 'array'))
+        got = R.retype(t, 'f', 'tbl', 'f32 (*)[4]', 'array')
+        self.assertIn('x = ((f32 (*)[4])&tbl)[i][1];', got)
+        self.assertIn('p = &((f32 (*)[4])&tbl)[0][2] + i;', got)
+
     def test_pointer_lvalue_and_binary_and(self):
         t = 'extern u8 *Sys;\nvoid f(s32 m) {\n    Sys = Sys + 4;\n    m = m & Sys[1];\n}\n'
         got = R.retype(t, 'f', 'Sys', 'u8 *', 'pointer')
