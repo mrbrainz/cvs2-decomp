@@ -59,7 +59,69 @@ void adj_model_000(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/adj", adj_model_001);
+extern f32 adj_model_011_pos[][2];
+void adj_model_001(void *arg0);
+void adj_model_001(void *arg0) {
+    PLW *wk = (PLW *)arg0;
+    s8 st = wk->unk_004;
+    f32 f;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 0x406;
+        *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(op_argb_tbl + 8);
+        wk->unk_07C = 360.0f;
+        wk->unk_080 = 360.0f;
+        wk->timer = 10;
+        f = wk->unk_07C;
+        wk->unk_070 = f / (f32)wk->timer;
+        f = wk->unk_080;
+        wk->unk_074 = f / (f32)wk->timer;
+        wk->unk_030 = 50.0f;
+        wk->unk_034 = 30.0f;
+        wk->unk_038 = 150.0f;
+        wk->unk_054 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
+        wk->unk_058 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
+        wk->unk_05C = -880.0f;
+        wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
+        wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
+        wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+    case 1:
+        if (op_dead_check(wk) == 0) {
+            wk->timer--;
+            if (wk->timer <= 0) {
+                wk->unk_004++;
+                wk->unk_080 = 0.0f;
+                wk->unk_07C = 0.0f;
+                wk->timer2 = 0;
+                wk->unk_038 = -880.0f;
+            } else {
+                wk->unk_07C = wk->unk_07C - wk->unk_070;
+                wk->unk_080 = wk->unk_080 - wk->unk_074;
+                wk->unk_030 = wk->unk_030 + wk->unk_054;
+                wk->unk_034 = wk->unk_034 + wk->unk_058;
+                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check(wk) == 0) {
+            wk->timer2 += 4;
+            if (wk->timer2 > 0x168) {
+                wk->timer2 = 0;
+            }
+            wk->unk_07C = wk->timer2 * 2;
+            wk->unk_080 = wk->timer2;
+            wk->unk_030 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
+            wk->unk_034 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_002);
 
