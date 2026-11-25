@@ -126,11 +126,13 @@ def draft_decls(text, fn):
         if '(' in s or not s.endswith(';') or s.startswith(('#', '//', '/*', 'typedef', '}')) or '{' in s:
             continue
         m = re.fullmatch(r'(?:extern\s+|static\s+)?((?:(?:const|volatile|unsigned|signed|struct|union|enum)\s+)*\w+)'
-                         r'\s*(\*+)?\s*(\w+)\s*(\[[^\]]*\])?\s*(?:=[^;]*)?;', s)
+                         r'\s*(\*+)?\s*(\w+)\s*(\[[^\]]*\])?((?:\s*\[[^\]]*\])*)\s*(?:=[^;]*)?;', s)
         if not m or m.group(3) in ('void',):
             continue
         base, stars, name, arr = m.group(1), m.group(2) or '', m.group(3), m.group(4)
         typ = base + (' ' + stars if stars else '')
+        if m.group(5):  # `f32 X[17][4]`: the array decays to a row pointer `f32 (*)[4]`
+            typ = typ + ' (*)' + ''.join(m.group(5).split())
         form = 'array' if arr else 'pointer' if stars else 'scalar'
         out[name] = (typ, form, line)
     return out
@@ -623,6 +625,8 @@ def retype(text, fn, name, typ, form, view=None):
         return out if out != text else None
     t = typ.rstrip()
     base = f'(({t} *)&{name})'  # address of the symbol, typed as the draft declares it
+    if '(*)' in t:  # a multi-dimensional draft array: its row-pointer type already is the decayed form
+        base = f'(({t})&{name})'
 
     def rep(m):
         amp = m.group(1)
