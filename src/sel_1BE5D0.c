@@ -431,7 +431,89 @@ void sel_item10_07(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_08);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_09);
+extern u8 *sel_item_grv[];
+void sel_item10_09(PLW *wk) {
+    s8 s;
+    u8 id;
+    u8 cur;
+    u8 st;
+    s8 c;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32) SelectWork.unk_0A >= 0x6E) {
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+                break;
+            }
+            wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+            wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+            wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+            wk->disp_flags |= 1;
+            s = wk->unk_001;
+            wk->unk_088 = sel_item_grv[s][player_work[s].unk_518[0x14]];
+            wk->unk_02C = model_work + 0x40;
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 1:
+        s = wk->unk_001;
+        id = wk->unk_021;
+        cur = SelectWork.unk_06[s];
+        if (id == cur) {
+            st = SelectWork.unk_14[s];
+            if (st == 0 && !(SelectWork.unk_09 & (1 << s))) {
+                if (id == cur) {
+                    c = player_work[s].unk_001;
+                    if (c == 0x31 || c == 0x33) {
+                        wk->unk_002 = 1;
+                        break;
+                    }
+                }
+                wk->unk_002 = 0;
+            } else if (st == 2 && !(SelectWork.unk_09 & (1 << s))) {
+                wk->unk_002 = 0;
+            } else if (cur >= 3) {
+                wk->unk_002 = 0;
+            } else if (st == 1) {
+                wk->unk_002 = 0;
+            } else {
+                wk->unk_002 = 1;
+            }
+        } else if (id < cur) {
+            st = SelectWork.unk_14[s];
+            if (st == 0 && !(SelectWork.unk_09 & (1 << s))) {
+                if (id == cur) {
+                    c = player_work[s].unk_001;
+                    if (c == 0x31 || c == 0x33) {
+                        wk->unk_002 = 1;
+                        break;
+                    }
+                }
+                wk->unk_002 = 0;
+            } else if (st == 2) {
+                wk->unk_002 = 0;
+            } else if (cur >= 3) {
+                wk->unk_002 = 0;
+            } else if (SelectWork.unk_09 & (1 << s)) {
+                wk->unk_002 = 0;
+            } else if (SelectWork.unk_08 & (1 << s)) {
+                wk->unk_002 = 0;
+            } else if (st == 3) {
+                wk->unk_002 = 0;
+            } else if (st == 1) {
+                wk->unk_002 = 0;
+            } else {
+                wk->unk_002 = 1;
+            }
+        } else {
+            wk->unk_002 = 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_10);
 
