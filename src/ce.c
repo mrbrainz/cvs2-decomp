@@ -1441,6 +1441,7 @@ static void omake_init(void) {
 
 static void omake_exit_set(void);
 static void omake_set();
+void omake_window(void);
 void omake_select(void);
 void omake_select(void) {
     s32 temp_a0;
@@ -1644,10 +1645,42 @@ static void omakeram_set(void) {
     memcpy(ColorRam + 0x100, ColorRam + 0x10, 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_window);
+static void omake_sub_mess(s8 arg0, f32 arg1);
+extern char *omake_menu_tbl[];
+extern char anon_1541[];
+u32 strlen(const char *);
+void nfSetColor(s32);
+void nfDisp(char *, f32, f32, f32);
+void omake_window(void) {
+    s8 i;
+    f32 y;
+    f32 y0;
+    f32 x0;
+    f32 x;
 
-static void omake_sub_mess(s8 arg0);
-static void omake_sub_mess(s8 arg0) {
+    x0 = x = 32.0f;
+    y0 = y = 80.0f;
+    for (i = 0; i < 9; i++) {
+        if (color_edit_work.bytes[0x18] == i) {
+            if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+                nfSetColor(2);
+                nfDisp(anon_1541, x, y, 6.0f);
+            }
+            nfSetColor(4);
+        } else {
+            nfSetColor(0);
+        }
+        strlen(omake_menu_tbl[i]);
+        nfDisp(omake_menu_tbl[i], x, y, 6.0f);
+        omake_sub_mess(i, y);
+        y = 20.0f + y;
+    }
+    mes_window_sub(x0 - 6.0f, y0 - 6.0f, 8.0f, 0xFF000000, 132.0f, 192.0f);
+    mes_window_sub(x0 - 8.0f, y0 - 8.0f, 8.1f, -1, 136.0f, 196.0f);
+}
+
+static void omake_sub_mess(s8 arg0, f32 arg1);
+static void omake_sub_mess(s8 arg0, f32 arg1) {
     if (color_edit_work.bytes[0x18] == arg0) {
         omake_sub_mess_jmp_tbl__1545[color_edit_work.bytes[0x18]](color_edit_work.bytes[0x18]);
     }
@@ -1655,8 +1688,8 @@ static void omake_sub_mess(s8 arg0) {
 
 s32 no2code2(u8 *, u8 *);
 void nfDisp(char *, f32, f32, f32);
-void omake_sub_mess00(f32 arg0);
-void omake_sub_mess00(f32 arg0) {
+void omake_sub_mess00(s8 no, f32 arg0);
+void omake_sub_mess00(s8 no, f32 arg0) {
     u8 sp20[16];
     s32 idx;
 
