@@ -349,7 +349,41 @@ void dm20_01_work_move_00_00(PLW *wk) {
     wk->unk_002 = M2C_FIELD(e, s8 *, 7);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00_01);
+static f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y);
+void dm20_01_work_move_00_01(PLW *wk);
+void dm20_01_work_move_00_01(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    struct v4 { f32 x, y, z, w; };
+    s8 *a;
+    s32 bs;
+    s8 *p;
+    s32 idx;
+    s8 *e;
+    s32 n;
+
+    a = (s8 *)(*(s32 *)((u8 *)&dm20_01_set_tbl + M2C_FIELD(Sys, s16 *, 0xE) * 4) + wk->acc_y * 4);
+    bs = *(s32 *)(*(s32 *)((u8 *)&dm20_01_tbl + M2C_FIELD(Sys, s16 *, 0xE) * 4) + a[1] * 4);
+    e = (s8 *)(bs + wk->acc_x * 8);
+    if (e[6] != 0) {
+        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
+        *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
+        *(struct v3 *)&wk->unk_048 = *(struct v3 *)(dm20_01_scl_tbl + e[3] * 0xC);
+        return;
+    }
+    n = *(s16 *)e;
+    p = (s8 *)(bs + (wk->acc_x - 1) * 8);
+    idx = n - wk->timer;
+    if (p[3] != e[3]) {
+        *(DM20Vec *)&wk->unk_048 = dm20_01_calc_point3((DM20Vec *)(dm20_01_scl_tbl + p[3] * 0xC), (DM20Vec *)(dm20_01_scl_tbl + e[3] * 0xC), n, idx);
+    }
+    if (p[5] != e[5]) {
+        wk->disp_flags |= 0x420;
+        wk->alpha = dm20_01_calc_point(n, idx, *(f32 *)(dm20_01_fad_tbl + p[5] * 0x10), *(f32 *)(dm20_01_fad_tbl + e[5] * 0x10));
+        wk->scale_x = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 4))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 4))[e[5] * 4]);
+        wk->scale_y = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 8))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 8))[e[5] * 4]);
+        wk->scale_z = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 0xC))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 0xC))[e[5] * 4]);
+    }
+}
 
 void dm20_01_work_move_01();
 void dm20_01_work_move_01(PLW *wk) {
@@ -462,7 +496,6 @@ static DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index)
     return result;
 }
 
-static f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y);
 static f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y) {
     return x + ((f32) b * ((y - x) / (f32) a));
 }
