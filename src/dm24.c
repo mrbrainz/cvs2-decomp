@@ -296,7 +296,50 @@ INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov03);
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov04);
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov05);
+static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+void dm24_work_mov05(PLW *wk);
+void dm24_work_mov05(PLW *wk) {
+    typedef struct { f32 a, b, c, d; } m5_v4;
+    m5_v4 c0;
+    m5_v4 c1;
+    s32 t;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_004++;
+        wk->disp_flags = 0x411;
+        *(m2_v3 *)&wk->unk_054 = *(m2_v3 *)&wk->unk_030;
+        wk->acc_x = 0;
+        wk->timer2 = 30;
+        *(m5_v4 *)&wk->alpha = *(m5_v4 *)dm24_fad_tbl[6];
+        *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[18];
+    }
+    switch (wk->vel_x) {
+    case 0:
+        *(m5_v4 *)&wk->alpha = *(m5_v4 *)dm24_fad_tbl[5];
+        return;
+    case 1:
+    case 2:
+        dm24_work_calc(wk);
+    default:
+        if (--wk->timer2 <= 0) {
+            wk->timer2 = 30;
+            wk->acc_x ^= 1;
+        }
+        if (wk->acc_x == 0) {
+            t = 30 - wk->timer2;
+            dm24_calc_argb(&c0, dm24_fad_tbl[6], dm24_fad_tbl[7], 30, t);
+            *(m5_v4 *)&wk->alpha = c0;
+        } else {
+            t = 30 - wk->timer2;
+            dm24_calc_argb(&c1, dm24_fad_tbl[7], dm24_fad_tbl[6], 30, t);
+            *(m5_v4 *)&wk->alpha = c1;
+        }
+        if (wk->vel_x > 1) {
+            wk->unk_030 = wk->unk_054 + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
+        }
+        break;
+    }
+}
 
 typedef struct { f32 x, y, z; } m6_v3;
 void dm24_work_mov06(PLW *wk);
@@ -338,7 +381,6 @@ static void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 a
     *(struct vec3 *)arg0 = pos;
 }
 
-static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec4 { f32 x, y, z, w; } pos;
     pos.x = dm24_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
