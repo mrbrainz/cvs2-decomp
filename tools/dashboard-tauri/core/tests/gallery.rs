@@ -89,3 +89,41 @@ fn routes_serve_page_index_and_images() {
     assert_eq!(handle(&m, "GET", "/gallery/orig/..%2Fdocs%2Fhd-gallery.html").status, 404);
     assert_eq!(handle(&m, "GET", "/gallery/hd/../../docs/hd-gallery.html").status, 404);
 }
+
+#[test]
+fn catalogue_sets_items_groups_class_and_alpha_checks() {
+    let d = checkout("catalogue");
+    png(&d.join("assets/tex/afs02_508_b24e_0.png"), 8, 8, 6, 8); // stale export the catalogue does not list
+    let cat = serde_json::json!({"version": 1,
+        "textures": [
+            {"key": "tex/afs02_010_m20_0", "entry": 10, "w": 64, "h": 32, "format": "psmt8", "alpha": "partial", "class": "menu"},
+            {"key": "tex/afs02_010_m20_1", "entry": 10, "w": 16, "h": 16, "format": "rgba32", "alpha": "opaque", "class": "menu"},
+            {"key": "tex/afs02_017_0_0", "entry": 17, "w": 128, "h": 128, "format": "psmt8", "alpha": "opaque", "class": "portrait",
+             "code": "RYU", "facing": "left"},
+            {"key": "tex/FONT8_8_0", "entry": null, "w": 128, "h": 64, "format": "psmt8", "alpha": "binary", "class": "hud_font"}],
+        "sprite_sets": [{"set": 433, "name": "Yuri", "class": "char_sprite", "format": "psmt4",
+            "chars": [{"key": "ss/433/chars/0000_16x8", "w": 16, "h": 8}, {"key": "ss/433/chars/0001_8x8", "w": 8, "h": 8}]}]});
+    std::fs::create_dir_all(d.join("assets/hd")).unwrap();
+    std::fs::write(d.join("assets/hd/catalogue.json"), cat.to_string()).unwrap();
+    png(&hd(&d).join("tex/afs02_010_m20_0.png"), 256, 128, 2, 8); // RGB: drops the source alpha
+    png(&hd(&d).join("tex/afs02_010_m20_1.png"), 64, 64, 2, 8); // RGB of an opaque original: fine
+    png(&hd(&d).join("ss/433/chars/0001_8x8.png"), 32, 32, 3, 4);
+    let ix = gallery::build_index(&d.join("assets"), &hd(&d), 4);
+    assert_eq!(ix["catalogue"], true);
+    assert_eq!((ix["total"].as_u64(), ix["done"].as_u64(), ix["issues"].as_u64()), (Some(6), Some(3), Some(1)));
+    assert_eq!((ix["unexported"].as_u64(), ix["uncatalogued"].clone()), (Some(2), serde_json::json!(["tex/afs02_508_b24e_0.png"])));
+    assert_eq!(ix["classes"], serde_json::json!({"char_sprite": 2, "hud_font": 1, "menu": 2, "portrait": 1}));
+    let items = ix["items"].as_array().unwrap();
+    let it = |k: &str| items.iter().find(|i| i["key"] == k).unwrap().clone();
+    assert!(it("tex/afs02_010_m20_0.png")["issues"][0].as_str().unwrap().contains("partial transparency"));
+    assert_eq!(it("tex/afs02_010_m20_1.png")["issues"], serde_json::json!([]));
+    assert_eq!((it("tex/FONT8_8_0.png")["group"].clone(), it("ss/433/chars/0000_16x8.png")["format"].clone()),
+        (serde_json::json!("tex/FONT8_8"), serde_json::json!("psmt4")));
+    let label = |g: &str| ix["groups"].as_array().unwrap().iter().find(|x| x["group"] == g).unwrap()["label"].clone();
+    assert_eq!(label("tex/afs02_017"), serde_json::json!("portrait · afs02_017 RYU left"));
+    assert_eq!(label("ss/433"), serde_json::json!("char_sprite · ss/433 Yuri"));
+    assert_eq!(gallery::filter_class(items, "", "menu", "issues").len(), 1);
+    assert_eq!(gallery::filter_class(items, "", "portrait", "").len(), 1);
+    let r = gallery::items_class(&d, "", "char_sprite", "done", 0, 10);
+    assert_eq!(r["count"].as_u64(), Some(1));
+}

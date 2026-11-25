@@ -488,25 +488,24 @@
     "done_when": "At 1x the fight and menus match the CPU raster within the P83 bound, 2x and 4x work live with no missing layers on the P87 stage set, and the GS cost per frame is measured."
    },
    {
-    "id": "P113",
-    "order": 67,
+    "id": "P133",
+    "order": 67.5,
     "phase": "Q10",
-    "size": "M",
+    "size": "S",
     "status": "Backlog",
-    "depends": [],
+    "depends": [
+     "P113"
+    ],
     "row": "Data / Asset tools",
     "read": [
-     "docs/assets.md (TIM2, texture archive, sprite sets, AMO)",
-     "port/FLIB.md Sprite sets (flTransSS)",
-     "tools/tex.py",
-     "tools/ss.py",
-     "tools/dashboard-tauri/core/src/gallery.rs",
-     "docs/hd-art-gallery.md"
+     "docs/assets.md HD art catalogue",
+     "tools/hd_catalogue.py",
+     "port/FLIB.md Sprite sets (flTransSS)"
     ],
-    "title": "HD art catalogue: every replaceable image with a stable key and usage class",
-    "description": "Turn the existing exports (tex.py afs 2: 1,170 TIM2s; ss.py: 48 character sprite sets 349..490, 4bpp chars, 16 BGR555 palettes each) into one work list for image work. Each image gets a stable key that is the same on every copy of SLUS-20246 (sprite set entry + char index; TIM2 by AFS entry, archive index and content hash of the original pixels), size, pixel format, palettes, and a usage class: character sprite, effect/shell sprite, HUD/font, portrait/menu art, stage texture, other. These keys are the HD pack plugin keys (P114), so a pack made on one machine works with any user's disc. Find where effect and UI sprites live (the small 303..343 scan hits were false positives, docs/assets.md). Map sprite-set entries to characters (identity is UNVERIFIED today, docs/assets.md) with evidence. The catalogue tool and the key scheme are tracked (no pixels); its output assets/hd/catalogue.json and assets/hd/src/<class>/ originals are disc-derived and stay gitignored. Per-class counts go into docs/assets.md.",
-    "done_when": "assets/hd/catalogue.json lists every TIM2 and sprite char once with key, size, format and class; keys are documented and shown stable across two fresh exports; every character sprite set is named with an address or capture as evidence; docs/assets.md has the per-class counts; a tools/ test covers key stability. The dashboard HD art gallery (tools/dashboard-tauri/core/src/gallery.rs, P127) groups and checks by catalogue key, class and source format, and docs/hd-art-gallery.md maps export paths to keys.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+    "title": "HD catalogue: separate shell/effect chars inside character sets and identify the unclassified entries",
+    "description": "P113 classes every sprite char as char_sprite because shells and effects draw from their owner's set (flMeltTrans 0x1452F0 with pl_mt + slot, cptrans_sub 0x13DF90). Tag the chars that only shell/effect frames use (frame -> char references from the anim and shell tables, docs/chardata.md) as effect so recipes can treat them apart. Find the loaders of the 18 AFS02 entries left as other (0, 1, 10, 200, 203, 227, 231, 234, 237, 243, 246, 275, 292, and 494, 496, 500, 502, 506 inside the stage range but not in stg_bin_eng) with an address or capture, and record whether a texture tiles (GS CLAMP/REPEAT at its draw) for the seam checks of P132.",
+    "done_when": "The catalogue has a per-char effect flag or class with evidence, every AFS02 texture entry has a class with an address or capture (or is shown unused), textures carry a wrap mode where known, tools/test_hd_catalogue.py covers the new fields, and docs/assets.md counts are updated.",
+    "origin": "P113 close 2026-11-25: parts of the catalogue left UNVERIFIED."
    },
    {
     "id": "P115",
@@ -1008,6 +1007,7 @@
    "P109",
    "P11",
    "P112",
+   "P113",
    "P12",
    "P126",
    "P127",

@@ -35,6 +35,10 @@ python3 tools/tex.py afs 2 assets/tex
 ```
 
 ```bash
+python3 tools/tex.py png disc/FONT8_8.TM2 assets/tex
+```
+
+```bash
 python3 tools/ss.py scan > try/scratch/hd_gallery/ss_scan.txt
 ```
 
@@ -42,13 +46,39 @@ python3 tools/ss.py scan > try/scratch/hd_gallery/ss_scan.txt
 cut -d: -f1 try/scratch/hd_gallery/ss_scan.txt | while read s; do python3 tools/ss.py dump "$s" "assets/ss/$s"; done
 ```
 
-`tex.py` writes 1,171 TIM2 PNGs to `assets/tex/` (about 30 s); `ss.py` writes the 48 character sprite sets (AFS02 entries 349..490) to `assets/ss/<set>/` (about 3 min). As measured on 2026-11-24 that is 178,440 images in scope: 1,171 textures and 177,269 sprite chars. Each set also has:
+`tex.py afs` writes 1,170 TIM2 PNGs to `assets/tex/` (about 30 s) and `tex.py png` adds `FONT8_8_0.png` from the disc root; `ss.py` writes the 48 character sprite sets (AFS02 entries 349..490) to `assets/ss/<set>/` (about 3 min). That is 178,440 images in scope: 1,171 textures and 177,269 sprite chars (catalogue, 2026-11-25). Exports made with tex.py before 2026-10-27 can hold `afs02_508_b24e_0.png`, a false embedded-TIM2 hit; the gallery lists it under exports not in the catalogue, delete it. Each set also has:
 
 - `chars/` is what gets replaced;
 - `frames/` holds composited animation frames for reference only (several chars, offsets and flips);
 - `palettes.png` holds 16 palettes of 16 colours, one per row.
 
 Export notes (2026-11-24): all 48 sets dump without exception; chars or frames that do not resolve would be listed in `<set>/skipped.txt`. Exports made before the scan fix also contain 25 false sets (ss/303..ss/343, 4 chars each, blank in the gallery because their "palettes" have no opaque colours); delete or move those folders and rescan. See docs/assets.md Sprite sets.
+
+Then build the catalogue (about 18 s; reads `disc/`, writes gitignored `assets/hd/catalogue.json`) and check the exports against it:
+
+```bash
+python3 tools/hd_catalogue.py build
+```
+
+```bash
+python3 tools/hd_catalogue.py check
+```
+
+With the catalogue present the gallery takes its item list, sizes, groups, usage class, source format and source alpha from it: the sidebar labels each group with its class (and the character for portraits and sprite sets), the toolbar gets a class filter, and the totals show catalogue keys with no export and exports with no key. Without it the gallery falls back to scanning the export folders.
+
+## Catalogue keys
+
+A key is the export path under `assets/` without `.png`; the HD file for it is the same path under `assets/hd/pack/` with `.png`. Keys depend only on the disc bytes (entry index, container part, embedded offset, picture or char index), so every copy of SLUS-20246 gives the same keys; `sha256` (over the TIM2 picture block, or W/8, H/8 and the 4bpp indices of a char) lets a pack check it is applied to the same source. A different release (CvS2 Pro, P131) needs its own mapping.
+
+| Export path | Key | Meaning |
+|---|---|---|
+| `assets/tex/afs02_017_0_0.png` | `tex/afs02_017_0_0` | AFS02 entry 17, offset-table part 0, TIM2 picture 0 |
+| `assets/tex/afs02_517_m120_0.png` | `tex/afs02_517_m120_0` | entry 517 has no part table: TIM2 at offset 0x120 of the Meltw-unpacked entry (`m`; no `m` = raw entry), picture 0 |
+| `assets/tex/afs02_229_39_0.png` | `tex/afs02_229_39_0` | entry 229, part 39, picture 0 (parts nest: `_i_j`) |
+| `assets/tex/FONT8_8_0.png` | `tex/FONT8_8_0` | disc root FONT8_8.TM2, picture 0 |
+| `assets/ss/433/chars/0002_64x32.png` | `ss/433/chars/0002_64x32` | sprite set in AFS02 433 (chr 28, Yuri), char 2, 64x32 |
+
+`tools/hd_catalogue.py diff A B` compares two catalogues key by key and hash by hash; two fresh exports and builds on 2026-11-25 gave identical catalogues and byte-identical export trees. Usage classes and their evidence: docs/assets.md "HD art catalogue".
 
 ## 2. Where upscaled files go
 
@@ -65,7 +95,7 @@ Keep the file name exactly, including the size suffix of the original. A file th
 
 - PNG only, exactly 4x the original in both directions. A 64x32 char becomes 256x128.
 - Sprite chars must be **indexed** PNGs (colour type 3) with at most 16 colours (4-bit). Use the set's palette 0 (row 0 of `palettes.png`) in its original order, with index 0 transparent and no new colours. The game swaps the palette at run time (colour selects, flashes), so each pixel must keep the original palette *index*. RGB output breaks every palette swap.
-- Textures keep their size class; their colour type is shown but not checked until the P113 catalogue records each source format.
+- Textures keep their size class. With the catalogue, an upscale of an original with transparency (source alpha binary or partial) must keep an alpha channel: RGB or grey output is flagged. The source format (PSMT8, RGBA32, PSMT4 for chars) is shown on each card; texture colour type rules beyond that wait for P115's SPEC.md.
 - Chars are pieces of frames. Check edges against `frames/` so neighbouring pieces still meet without seams.
 
 The full art spec (direction, distribution rule, machine- versus hand-made flag) is P115's `assets/hd/SPEC.md`; where it differs, it wins and this page should follow.

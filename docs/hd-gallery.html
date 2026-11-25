@@ -33,7 +33,7 @@ body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--fg
 button,select,input{font:inherit}
 </style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
 <div id="main"><div id="tools">
-<select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option></select>
+<select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
 <div id="grid"></div><div id="more"></div></div>
@@ -49,20 +49,21 @@ button,select,input{font:inherit}
 let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
 const enc=k=>k.split("/").map(encodeURIComponent).join("/");
 async function load(refresh){const my=++gen;$("#info").textContent="scanning...";$("#grid").innerHTML="";$("#more").innerHTML="";const d=await (await fetch("/api/gallery/groups"+(refresh?"?refresh=1":""))).json();if(my!==gen)return;data=d;
- $("#tot").textContent=`${data.done} / ${data.total} upscaled into ${data.hd_dir}, ${data.issues} with issues, ${data.orphans.length} unmatched HD files, expected ${data.scale||"any"}x`;
+ $("#tot").textContent=`${data.done} / ${data.total} upscaled into ${data.hd_dir}, ${data.issues} with issues, ${data.orphans.length} unmatched HD files, expected ${data.scale||"any"}x`+(data.catalogue?` · catalogue: ${data.unexported} not exported, ${data.uncatalogued.length} exports not in it`:" · no catalogue (tools/hd_catalogue.py build)");
+ const cs=$("#cls"),cv=cs.value;cs.replaceChildren(new Option("every class",""),...Object.entries(data.classes||{}).map(([c,n])=>new Option(`${c} (${n})`,c)));cs.value=cv;cs.hidden=!data.catalogue;
  const gs=$("#groups");gs.innerHTML="";
  const all={group:"",total:data.total,done:data.done,issues:data.issues};
- for(const g of [all,...data.groups]){const d=document.createElement("div");d.className="g"+(g.group===group?" sel":"");
-  d.innerHTML=`<div>${g.group||"everything"}</div><div class="small">${g.done}/${g.total}${g.issues?` · ${g.issues} issues`:""}</div><div class="bar"><i style="width:${100*g.done/Math.max(1,g.total)}%"></i></div>`;
+ for(const g of [all,...data.groups.filter(g=>!cs.value||g.class===cs.value)]){const d=document.createElement("div");d.className="g"+(g.group===group?" sel":"");
+  d.innerHTML=`<div>${g.label||g.group||"everything"}</div><div class="small">${g.done}/${g.total}${g.issues?` · ${g.issues} issues`:""}</div><div class="bar"><i style="width:${100*g.done/Math.max(1,g.total)}%"></i></div>`;
   d.onclick=()=>{group=g.group;load(false)};gs.appendChild(d)}
  if(data.orphans.length){const d=document.createElement("div");d.className="g";d.innerHTML=`<div>unmatched HD files</div><div class="small">${data.orphans.length}: wrong name or path</div>`;d.onclick=()=>{$("#more").innerHTML="";$("#info").textContent=`${data.orphans.length} unmatched HD files (no original at that path)`;const pre=document.createElement("pre");pre.textContent=data.orphans.slice(0,2000).join("\n");$("#grid").replaceChildren(pre)};gs.appendChild(d)}
  offset=0;page(my)}
-async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
+async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&class=${encodeURIComponent($("#cls").value)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
  const sz=+$("#size").value;$("#info").textContent=`${r.count} shown`;
  for(const it of r.items){const c=document.createElement("div");c.className="c"+(it.issues.length?" bad":"");
   const hd=it.done?`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`:`<span class="none">not yet</span>`;
   c.innerHTML=`<div class="pair"><div class="box" style="width:${sz}px;height:${sz}px"><img class="px" style="width:100%;height:100%;object-fit:contain" src="/gallery/orig/${enc(it.key)}"></div><div class="box" style="width:${sz}px;height:${sz}px">${hd}</div></div>
-  <div class="small">${it.key.split("/").pop()} · ${it.orig?it.orig.join("x"):"?"}${it.hd?" → "+it.hd.join("x")+" "+it.hd_type:""}</div>${it.issues.map(i=>`<div class="iss">${i}</div>`).join("")}`;
+  <div class="small">${it.key.split("/").pop()} · ${it.orig?it.orig.join("x"):"?"}${it.format?" "+it.format:""}${it.alpha&&it.alpha!=="opaque"?" "+it.alpha+" alpha":""}${it.hd?" → "+it.hd.join("x")+" "+it.hd_type:""}</div>${it.issues.map(i=>`<div class="iss">${i}</div>`).join("")}`;
   c.onclick=()=>openModal(it);c._it=it;
   $("#grid").appendChild(c)}
  offset+=r.items.length;$("#more").innerHTML=offset<r.count?`<button>load more (${r.count-offset} left)</button>`:"";
@@ -141,6 +142,6 @@ $("#scoreall").onclick=async()=>{const cards=[...document.querySelectorAll("#gri
   const b=document.createElement("div");const m=misaligned(r);bad+=m;b.className="badge "+(r.err?"":m?"bad":"ok");
   b.textContent=r.err?"align: "+r.err:`align ${r.score}/100`+(r.edge?" (shift 2+ px)":` (${fmt(r.ox)}, ${fmt(r.oy)} px)`)+(r.iou!==null?` IoU ${r.iou.toFixed(2)}`:"");c.appendChild(b)}
  if(my===gen)$("#info").textContent=`${cards.length} scored, ${bad} misaligned`};
-$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
+$("#cls").onchange=()=>{group="";load(false)};$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
 load(false);
 </script></body></html>
