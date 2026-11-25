@@ -2082,9 +2082,59 @@ void esel_work_mov18(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov19);
-
 static void esel_work_mov19_00(PLW *arg0);
+f32 flCos(f32);
+f32 flSin(f32);
+void esel_work_mov19(PLW *arg0);
+void esel_work_mov19(PLW *arg0);
+void esel_work_mov19(PLW *arg0) {
+    s8 st;
+    s8 pl;
+    s8 c;
+    f32 dx;
+    f32 x;
+    f32 y;
+    f32 dy;
+
+    st = arg0->unk_004;
+    pl = arg0->unk_023;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        *(EselV3f *)&arg0->unk_030 = *(EselV3f *)esel_crspos_tbl[(s8)SelectWork.unk_06[pl]];
+        if (pl == 0) {
+            arg0->unk_038_bits = 0xC2B38000;
+        } else {
+            arg0->unk_038_bits = 0xC2B38F5C;
+        }
+        esel_work_mov19_00(arg0);
+        arg0->unk_002 = 0;
+        break;
+    case 1:
+        esel_work_mov19_00(arg0);
+        if (player_work[pl].vel_y != 1) {
+            arg0->unk_002 = 0;
+            break;
+        }
+        if (player_work[pl].unk_004 > 2) {
+            arg0->unk_002 = 0;
+            arg0->unk_004 += 1;
+            break;
+        }
+        c = SelectWork.unk_06[pl];
+        arg0->unk_030 = esel_crspos_tbl[c][0];
+        arg0->unk_034 = esel_crspos_tbl[c][1];
+        x = 0.25f * (f32)(cursor_point[pl][1] - 0x18);
+        y = 0.25f * (f32)(cursor_point[pl][0] - 0x18);
+        dx = x * flCos(-0.7853982f) + y * -flSin(-0.7853982f);
+        dy = x * flSin(-0.7853982f) + y * flCos(-0.7853982f);
+        arg0->unk_030 = arg0->unk_030 + dx;
+        arg0->unk_034 = arg0->unk_034 + dy;
+        arg0->unk_002 = 1;
+        break;
+    }
+}
+
 static void esel_work_mov19_00(PLW *arg0) {
     s8 st;
     s8 t;
@@ -2157,7 +2207,6 @@ static void esel_cur_blink_ini(PLW *arg0, s32 arg1) {
     }
 }
 
-f32 flCos(f32);
 static void esel_cur_blink_mov(PLW *arg0, s32 arg1) {
     f32 f;
     f32 t;
