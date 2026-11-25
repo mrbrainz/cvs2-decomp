@@ -1947,7 +1947,53 @@ void esel_work_mov14_01(PLW *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov15);
+void esel_work_mov15(PLW *arg0);
+void esel_work_mov15(PLW *arg0);
+void esel_work_mov15(PLW *arg0) {
+    s8 st;
+    s32 t;
+    s8 sec;
+    s32 m;
+    s8 d0;
+    s8 d1;
+    s8 d2;
+
+    st = arg0->unk_004;
+    t = SelectWork.unk_0A;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        if (SelectWork.unk_1F != 5) {
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 0;
+            return;
+        }
+        arg0->unk_002 = 1;
+        arg0->disp_flags |= 0x400;
+    case 1:
+        if (t < 600) {
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[1];
+        } else {
+            *(EselFad *)&arg0->alpha = esel_fad_tbl[0];
+        }
+        sec = t / 60;
+        m = t - sec * 60;
+        d0 = sec / 10;
+        d2 = m / 6;
+        d1 = sec % 10;
+        if (arg0->unk_023 == 0) {
+            arg0->unk_088 = arg0->vel_x + d0;
+            arg0->unk_02C = model_work + 0x40;
+        } else if (arg0->unk_023 == 1) {
+            arg0->unk_088 = arg0->vel_x + d1;
+            arg0->unk_02C = model_work + 0x40;
+        } else {
+            arg0->unk_088 = arg0->vel_x + d2;
+            arg0->unk_02C = model_work + 0x40;
+        }
+        break;
+    }
+}
 
 void esel_work_mov16(PLW *arg0);
 void esel_work_mov16(PLW *arg0) {
