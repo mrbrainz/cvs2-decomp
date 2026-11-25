@@ -875,6 +875,27 @@ PLW_CHECK(CS_TRAIN_WORK, unk_20, 0x20);
 PLW_CHECK(CS_TRAIN_WORK, unk_30, 0x30);
 typedef char check_CS_TRAIN_WORK_size[(sizeof(CS_TRAIN_WORK) == 0x40) ? 1 : -1];
 
+/* Option work, global CS_Option_Work at 0x517B50, size 0x80 (D16, 2026-11-25); the memory-card option save.
+ * Widths from every CS_Option_Work access in asm/nonmatchings (16 TUs): bytes 0x00-0x0F, 0x1F and 0x40-0x50 are lb/sb
+ * only; lwc1 at 0x10/0x14 (CS_ConfDefault sets CS_Adjust_X/Y from them, adj.c stores display_adjust_buff);
+ * lhu/sh at 0x20-0x3E (bt.c copies button_config_buff halves); lq/sq 0x00/0x10 copy the block (CS_ConfDefault,
+ * op_buff_set). Matched functions without an asm file were checked through their C. No access past 0x50.
+ * Meanings UNVERIFIED unless noted. */
+typedef struct CS_OPTION_WORK {
+    /* 0x00 */ s8 unk_00[0x10]; /* game/sound options; [6] auto save (mc), [7] vibration bits per player (Vib_req) */
+    /* 0x10 */ f32 unk_10;      /* display adjust X (CS_Adjust_X) */
+    /* 0x14 */ f32 unk_14;      /* display adjust Y (CS_Adjust_Y) */
+    /* 0x18 */ s8 unk_18[7];    /* [5] (0x1D) read with lb by CS_ConfigSet (net_1A1A30, matched; no asm file) */
+    /* 0x1F */ s8 unk_1F;       /* bit flags: mc auto_save00 sets bits 0 and 1, net_1A1A30 reads it */
+    /* 0x20 */ u16 unk_20[0x10]; /* button config (bt.c button_config_buff, net_1A1A30 copies 4 qwords to the net packet) */
+    /* 0x40 */ s8 unk_40[0x40]; /* more game options (op_1A4C40 game_option_buff[2/3/8/9] -> [0..3]); mc sets [0x0E]-[0x10] */
+} CS_OPTION_WORK;
+PLW_CHECK(CS_OPTION_WORK, unk_10, 0x10);
+PLW_CHECK(CS_OPTION_WORK, unk_1F, 0x1F);
+PLW_CHECK(CS_OPTION_WORK, unk_20, 0x20);
+PLW_CHECK(CS_OPTION_WORK, unk_40, 0x40);
+typedef char check_CS_OPTION_WORK_size[(sizeof(CS_OPTION_WORK) == 0x80) ? 1 : -1];
+
 extern SYS *Sys; /* 0x3F2570, gp-relative */
 extern PLW player_work[2]; /* 0x481780, size 0xBA0 => sizeof(PLW) == 0x5D0 */
 

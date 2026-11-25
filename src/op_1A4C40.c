@@ -3,7 +3,7 @@
 extern void (*op_mode_move_jp__326[])();
 void op_mode_move();
 #include "m2c.h"
-extern union { s8 v_s8[0x80 / 1]; f32 v_f32[0x80 / 4]; } CS_Option_Work;
+extern CS_OPTION_WORK CS_Option_Work;
 
 extern void (*cs_option_main_jmp__38[])();
 extern s32 draw_dm23[];
@@ -112,13 +112,13 @@ void cs_option_01(void) {
                     cs_snd_cur(0);
                     if (temp_s0 & 1) {
                         Sys->unk_000[5] -= 1;
-                        if ((Sys->unk_000[5] == 6) && (CS_Option_Work.v_s8[0x4E] == 0)) {
+                        if ((Sys->unk_000[5] == 6) && (CS_Option_Work.unk_40[0xE] == 0)) {
                             Sys->unk_000[5] -= 1;
                         }
                     }
                     if (temp_s0 & 2) {
                         Sys->unk_000[5] += 1;
-                        if ((Sys->unk_000[5] == 6) && (CS_Option_Work.v_s8[0x4E] == 0)) {
+                        if ((Sys->unk_000[5] == 6) && (CS_Option_Work.unk_40[0xE] == 0)) {
                             Sys->unk_000[5] += 1;
                         }
                     }
@@ -164,17 +164,17 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", game_option_move);
 extern s8 game_option_buff[];
 static void restore_game_option();
 static void restore_game_option(void) {
-    CS_Option_Work.v_s8[0x0] = game_option_buff[0];
-    CS_Option_Work.v_s8[0x1] = (s8) game_option_buff[1];
-    CS_Option_Work.v_s8[0x40] = (s8) game_option_buff[2];
-    CS_Option_Work.v_s8[0x41] = (s8) game_option_buff[3];
-    CS_Option_Work.v_s8[0x2] = (s8) game_option_buff[4];
-    CS_Option_Work.v_s8[0x3] = (s8) game_option_buff[5];
-    CS_Option_Work.v_s8[0x8] = (s8) game_option_buff[6];
-    CS_Option_Work.v_s8[0x9] = (s8) game_option_buff[7];
-    CS_Option_Work.v_s8[0x42] = (s8) game_option_buff[8];
-    CS_Option_Work.v_s8[0x43] = (s8) game_option_buff[9];
-    CS_Option_Work.v_s8[0xa] = (s8) game_option_buff[10];
+    CS_Option_Work.unk_00[0x0] = game_option_buff[0];
+    CS_Option_Work.unk_00[0x1] = (s8) game_option_buff[1];
+    CS_Option_Work.unk_40[0x0] = (s8) game_option_buff[2];
+    CS_Option_Work.unk_40[0x1] = (s8) game_option_buff[3];
+    CS_Option_Work.unk_00[0x2] = (s8) game_option_buff[4];
+    CS_Option_Work.unk_00[0x3] = (s8) game_option_buff[5];
+    CS_Option_Work.unk_00[0x8] = (s8) game_option_buff[6];
+    CS_Option_Work.unk_00[0x9] = (s8) game_option_buff[7];
+    CS_Option_Work.unk_40[0x2] = (s8) game_option_buff[8];
+    CS_Option_Work.unk_40[0x3] = (s8) game_option_buff[9];
+    CS_Option_Work.unk_00[0xA] = (s8) game_option_buff[10];
 }
 
 s32 AutoSave();
@@ -669,7 +669,7 @@ extern s8 op_his_clear;
 extern u8 op_buff[];
 void op_buff_set(void) {
     struct buf128 { qword_t a[8]; };
-    *(struct buf128 *)op_buff = *(struct buf128 *)CS_Option_Work.v_f32;
+    *(struct buf128 *)op_buff = *(struct buf128 *)&CS_Option_Work;
     op_his_clear = 0;
 }
 

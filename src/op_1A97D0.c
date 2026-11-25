@@ -200,7 +200,7 @@ void op_sound_003(PLW *arg0) {
 }
 
 extern s8 op_sound_buff[3];
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 void op_item_flash_sub(PLW *arg0);
 static void op_sound_004_sub(PLW *arg0);
 static void op_sound_004_sub(PLW *arg0) {
@@ -211,10 +211,10 @@ static void op_sound_004_sub(PLW *arg0) {
         n = op_sound_buff[0];
         break;
     case 1:
-        n = CS_Option_Work[0xB] ^ 1;
+        n = CS_Option_Work.unk_00[0xB] ^ 1;
         break;
     case 2:
-        n = CS_Option_Work[0xC] ^ 1;
+        n = CS_Option_Work.unk_00[0xC] ^ 1;
         break;
     }
     if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {

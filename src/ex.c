@@ -106,22 +106,22 @@ void arrow_flash_move2(PLW *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/ex", extra_option_move);
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 static void restore_extra_option2(void);
 extern s8 D_0046A699[];
 extern s8 extra_option_buff[];
 static void restore_extra_option();
 static void restore_extra_option(void) {
-    CS_Option_Work[0x44] = (s8) extra_option_buff[0];
-    CS_Option_Work[0x45] = (s8) extra_option_buff[1];
-    CS_Option_Work[0x46] = (s8) extra_option_buff[2];
-    CS_Option_Work[0x47] = (s8) extra_option_buff[3];
-    CS_Option_Work[0x48] = (s8) extra_option_buff[4];
-    CS_Option_Work[0x49] = (s8) extra_option_buff[5];
-    CS_Option_Work[0x4a] = (s8) extra_option_buff[6];
-    CS_Option_Work[0x4b] = (s8) extra_option_buff[7];
-    CS_Option_Work[0x4c] = (s8) extra_option_buff[8];
-    CS_Option_Work[0x4d] = (s8) D_0046A699[0];
+    CS_Option_Work.unk_40[0x4] = (s8) extra_option_buff[0];
+    CS_Option_Work.unk_40[0x5] = (s8) extra_option_buff[1];
+    CS_Option_Work.unk_40[0x6] = (s8) extra_option_buff[2];
+    CS_Option_Work.unk_40[0x7] = (s8) extra_option_buff[3];
+    CS_Option_Work.unk_40[0x8] = (s8) extra_option_buff[4];
+    CS_Option_Work.unk_40[0x9] = (s8) extra_option_buff[5];
+    CS_Option_Work.unk_40[0xA] = (s8) extra_option_buff[6];
+    CS_Option_Work.unk_40[0xB] = (s8) extra_option_buff[7];
+    CS_Option_Work.unk_40[0xC] = (s8) extra_option_buff[8];
+    CS_Option_Work.unk_40[0xD] = (s8) D_0046A699[0];
     restore_extra_option2();
 }
 
@@ -129,12 +129,12 @@ extern M2C_UNK restore_ex_tbl;
 extern M2C_UNK restore_gg_tbl;
 extern M2C_UNK restore_gg_tbl2;
 static void restore_extra_option2(void) {
-    CS_Option_Work[0x46] = ((s8 *)&restore_ex_tbl)[CS_Option_Work[0x46]];
-    CS_Option_Work[0x47] = ((s8 *)&restore_ex_tbl)[CS_Option_Work[0x47]];
-    CS_Option_Work[0x44] = ((s8 *)&restore_gg_tbl)[CS_Option_Work[0x44]];
-    CS_Option_Work[0x45] = ((s8 *)&restore_gg_tbl)[CS_Option_Work[0x45]];
-    CS_Option_Work[0x4a] = ((s8 *)&restore_gg_tbl2)[CS_Option_Work[0x4a]];
-    CS_Option_Work[0x4b] = ((s8 *)&restore_gg_tbl2)[CS_Option_Work[0x4b]];
+    CS_Option_Work.unk_40[0x6] = ((s8 *)&restore_ex_tbl)[CS_Option_Work.unk_40[0x6]];
+    CS_Option_Work.unk_40[0x7] = ((s8 *)&restore_ex_tbl)[CS_Option_Work.unk_40[0x7]];
+    CS_Option_Work.unk_40[0x4] = ((s8 *)&restore_gg_tbl)[CS_Option_Work.unk_40[0x4]];
+    CS_Option_Work.unk_40[0x5] = ((s8 *)&restore_gg_tbl)[CS_Option_Work.unk_40[0x5]];
+    CS_Option_Work.unk_40[0xA] = ((s8 *)&restore_gg_tbl2)[CS_Option_Work.unk_40[0xA]];
+    CS_Option_Work.unk_40[0xB] = ((s8 *)&restore_gg_tbl2)[CS_Option_Work.unk_40[0xB]];
 }
 
 static s32 exop_gurad_sub(s8 arg0);

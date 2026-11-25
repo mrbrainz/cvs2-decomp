@@ -39,7 +39,7 @@ void cs_main_menu00(void) {
 
 extern s8 result_flag;
 extern s8 cursor;
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 void menu_model_set00(void);
 void mode_cover_set(void);
 s8 mode_enable_sub(s8 dir, s8 cur);
@@ -67,7 +67,7 @@ void cs_main_menu01(void) {
     result_flag = 0;
     lever = 0;
     cursor = 0;
-    if (CS_Option_Work[0xd] != 0) {
+    if (CS_Option_Work.unk_00[0xD] != 0) {
         modemax = 8;
         modetbl = mode_sec_tbl;
     } else {
@@ -609,7 +609,7 @@ void mode_cover_set(void) {
     void *wk;
     s8 *p;
 
-    if (CS_Option_Work[0xD] == 0) {
+    if (CS_Option_Work.unk_00[0xD] == 0) {
         wk = Pull_work(0, 3, 0);
         if (wk == 0) {
             return;

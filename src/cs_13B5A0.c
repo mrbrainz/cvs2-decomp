@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-extern union { f32 v_f32[0x80 / 4]; s8 v_s8[0x80 / 1]; } CS_Option_Work;
+extern CS_OPTION_WORK CS_Option_Work;
 extern f32 CS_Adjust_X;
 extern f32 CS_Adjust_Y;
 
@@ -408,7 +408,7 @@ void CS_ConfDefault(void) {
     OptBlk *dst;
     OptBlk *src;
     src = (OptBlk *)option_init_tbl;
-    dst = (OptBlk *)CS_Option_Work.v_s8;
+    dst = (OptBlk *)&CS_Option_Work;
     for (n = 4; n > 0; n--) {
         *dst++ = *src++;
     }
@@ -427,7 +427,7 @@ void CS_ConfDefault(void) {
 M2C_UNK sdSoundModeSetN(M2C_UNK);
 void CS_SoundDefault();
 void CS_SoundDefault(void) {
-    if (CS_Option_Work.v_s8[0x5] != 0) {
+    if (CS_Option_Work.unk_00[0x5] != 0) {
         sdSoundModeSetN(1);
         return;
     }
@@ -435,8 +435,8 @@ void CS_SoundDefault(void) {
 }
 
 void AdjustScreen(void) {
-    CS_Adjust_X = CS_Option_Work.v_f32[4];
-    CS_Adjust_Y = CS_Option_Work.v_f32[5];
+    CS_Adjust_X = CS_Option_Work.unk_10;
+    CS_Adjust_Y = CS_Option_Work.unk_14;
 }
 
 M2C_UNK LoadBin(M2C_UNK, s32, M2C_UNK);

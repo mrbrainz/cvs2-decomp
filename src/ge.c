@@ -112,7 +112,7 @@ s32 shot_ok_ck_no_snd(void);
 extern s16 ge_money[2];
 extern s8 ge_yn_f;
 extern s8 mc_id;
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern void *ge_warning_mes_tbl[];
 extern void gr_menu_set00(void);
 extern void gr_menu_set01(void);
@@ -187,7 +187,7 @@ void groove_edit01(void)
         } else if (shot_ok_ck()) {
             if (Sys->unk_000[5] == 1) {
                 if ((ge_money[0] > 4000 || ge_money[1] > 4000) &&
-                    CS_Option_Work[0x4F] == 0) {
+                    CS_Option_Work.unk_40[0xF] == 0) {
                     Sys->unk_000[4] = 5;
                 } else if (Sys->unk_000[6] != mc_id) {
                     Sys->unk_000[4] = 4;
@@ -617,7 +617,7 @@ void copy_gr_sub(s32 arg0) {
     ge_sys1_buff[i][7] = CS_Groove_Work[i].sys1[7] ^ 1;
     ge_sys1_buff[i][8] = CS_Groove_Work[i].sys1[8] ^ 1;
     ge_sys1_buff[i][9] = CS_Groove_Work[i].sys1[9] ^ 1;
-    if (CS_Option_Work[0x4F] != 0) {
+    if (CS_Option_Work.unk_40[0xF] != 0) {
         CS_Groove_Work[i].unk2 = 1;
     } else {
         CS_Groove_Work[i].unk2 = 0;
@@ -640,7 +640,7 @@ static void copy_groove_work(s32 arg0) {
     }
 }
 
-extern s8 CS_Option_Work[];
+extern CS_OPTION_WORK CS_Option_Work;
 extern s8 ge_sys0_buff[][7];
 extern s8 ge_sys1_buff[][10];
 static void restore_gr_sub(arg0, arg1) s8 arg0; s8 arg1; {
@@ -662,7 +662,7 @@ static void restore_gr_sub(arg0, arg1) s8 arg0; s8 arg1; {
     CS_Groove_Work[arg1].sys1[7] = ge_sys1_buff[arg0][7] ^ 1;
     CS_Groove_Work[arg1].sys1[8] = ge_sys1_buff[arg0][8] ^ 1;
     CS_Groove_Work[arg1].sys1[9] = ge_sys1_buff[arg0][9] ^ 1;
-    if (CS_Option_Work[0x4F] != 0) {
+    if (CS_Option_Work.unk_40[0xF] != 0) {
         CS_Groove_Work[arg1].unk2 = 1;
     } else {
         CS_Groove_Work[arg1].unk2 = 0;
