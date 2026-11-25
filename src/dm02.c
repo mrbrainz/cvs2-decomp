@@ -201,7 +201,7 @@ void dm02_move_009(PLW *wk) {
             wk->unk_004 = temp_a2 + 1;
             wk->unk_002 = 1;
             wk->timer = 0x1E;
-            if (ratio_sel_pl_check(&player_work[(u8) wk->unk_021], 1, temp_a2) == 0) {
+            if (ratio_sel_pl_check(&player_work[(u8) wk->unk_021]) == 0) {
                 wk->unk_004 = 3;
                 dm02_move_009_sub(wk);
                 return;
