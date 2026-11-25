@@ -46,13 +46,52 @@ void pshl2f0_move(PLW *wk) {
     pshl2f0_jmp_tbl__52[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_int);
+void pshl2f0_mov(PLW *wk);
+static void pshl2f_char_set();
+static void pshl2f_char_set();
+static void pshl2f_init_comn();
+extern s8 pshl2f0_chr_tbl__58[];
+extern s16 pshl2f0_pos_tbl__57[];
+extern s32 pshl2f0_rate_tbl__59[];
+void pshl2f0_int(PLW *wk);
+void pshl2f0_int(PLW *wk) {
+    PLW *ow;
+    s8 i;
+
+    ow = wk->owner;
+    pshl2f_init_comn(wk, ow, 0);
+    wk->timer = wk->vel_x >> 16;
+    wk->timer2 = wk->vel_y >> 16;
+    wk->unk_146 = 0;
+    wk->unk_144 = 0;
+    pshl_tbl_set((s32) wk, 0);
+    i = wk->unk_021 * 4;
+    pshl2f_char_set(wk, pshl2f0_chr_tbl__58[i + 1]);
+    wk->vel_x = pshl2f0_rate_tbl__59[i];
+    wk->vel_y = pshl2f0_rate_tbl__59[(s8)(i + 1)];
+    wk->acc_x = pshl2f0_rate_tbl__59[(s8)(i + 2)];
+    wk->acc_y = pshl2f0_rate_tbl__59[(s8)(i + 3)];
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&ow->pos_fx_x;
+    i = wk->unk_021 * 2;
+    if (wk->dir == 0) {
+        wk->pos_x -= pshl2f0_pos_tbl__57[i];
+        i++;
+    } else {
+        wk->pos_x += pshl2f0_pos_tbl__57[i];
+        i++;
+    }
+    wk->pos_y += pshl2f0_pos_tbl__57[i];
+    pshl2f0_mov(wk);
+}
 
 static void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
 void pshl2f0_ers();
 static s32 pshl2f_pl_atck_ck(PLW *arg0);
 void CpSnd_wk_vo_Req(PLW *wk, s32 id);
-void pshl2f0_mov(PLW *wk);
 void pshl2f0_mov(PLW *wk) {
     PLW *o;
     PLW *opp;
@@ -104,8 +143,6 @@ void pshl2f0_die(PLW *wk) {
     wk->unk_002 ^= 1;
 }
 
-static void pshl2f_char_set();
-static void pshl2f_char_set();
 void pshl2f0_die0(s32 a0);
 void pshl2f0_die0(s32 a0) {
     s8 temp_v1;
@@ -185,7 +222,6 @@ void pshl2f1_move(PLW *wk) {
 }
 
 void pshl2f1_mov();
-static void pshl2f_init_comn();
 void pshl2f1_int(PLW *wk);
 void pshl2f1_int(PLW *wk) {
     PLW *temp_s1;
