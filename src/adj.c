@@ -103,7 +103,49 @@ void adj_model_003(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_004);
 
-INCLUDE_ASM("asm/nonmatchings/adj", adj_model_005);
+void adj_model_005(void *arg0);
+void adj_model_005(void *arg0) {
+    u8 *w = (u8 *)arg0;
+    s8 st = *(s8 *)(w + 4);
+    switch (st) {
+    case 0:
+        *(s8 *)(w + 4) = st + 1;
+        *(s8 *)(w + 2) = 1;
+        *(s32 *)(w + 0x28) |= 0x400;
+        *(s8 *)(w + 0x22) = *(s8 *)((u8 *)Sys + 0xC);
+        *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 20);
+        break;
+    case 1:
+        if (op_dead_check(w) == 0 && *(s8 *)(w + 0x22) != *(s8 *)((u8 *)Sys + 0xC)) {
+            *(s8 *)(w + 4) = *(s8 *)(w + 4) + 1;
+            *(s16 *)(w + 0x1C) = 6;
+            *(s8 *)(w + 0x22) = *(s8 *)((u8 *)Sys + 0xC);
+        }
+        break;
+    case 2:
+        if (op_dead_check(w) == 0) {
+            *(s16 *)(w + 0x1C) = *(s16 *)(w + 0x1C) - 1;
+            if (*(s16 *)(w + 0x1C) <= 0) {
+                *(s8 *)(w + 4) = 1;
+                if (*(u8 *)(w + 0x21) != 0) {
+                    if (*(s8 *)((u8 *)Sys + 0xC) == *(s8 *)(w + 0x20)) {
+                        *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
+                    } else {
+                        *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 20);
+                    }
+                } else if (*(s8 *)((u8 *)Sys + 0xC) == *(s8 *)(w + 0x20)) {
+                    *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 28);
+                } else {
+                    *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 20);
+                }
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 struct adj_v3 { f32 x, y, z; };
 extern s8 display_adjust_buff2[8];
