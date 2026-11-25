@@ -426,7 +426,70 @@ static void st07_0c_pull_sub(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_0c_move);
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+extern s32 st07_s030_pos_x[];
+extern s32 st07_s030_pos_z[];
+extern s32 st07_s030_ang_x[];
+extern s32 st07_s030_ang_y[];
+extern s32 st07_s028_pos_x[];
+extern s32 st07_s028_pos_z[];
+extern s32 st07_s028_ang_x[];
+extern s32 st07_s028_ang_y[];
+void st07_0c_move(void *arg0);
+void st07_0c_move(void *arg0);
+void st07_0c_move(void *arg0) {
+    PLW *wk = arg0;
+    s8 st;
+
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        if (Sys->unk_03B[0xC6] < 2) {
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_004 = st + 1;
+        wk->disp_flags = 7;
+        st07_0c_pull_sub((s32)wk, wk->unk_022 * 2);
+        st07_0c_pull_sub((s32)wk, wk->unk_022 * 2 + 1);
+        /* fallthrough */
+    case 1:
+        if (scroll_work.f3E_s8 < 2) {
+            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
+        } else {
+            wk->unk_004++;
+            wk->unk_030 = wk->unk_054;
+        }
+        break;
+    case 2:
+        if (wk->unk_022 == 0) {
+            if (player_work[0].pos_x > -160 || player_work[1].pos_x > -160) {
+                if (wk->timer != 239) {
+                    wk->timer++;
+                }
+            } else if (wk->timer != 0) {
+                wk->timer--;
+            }
+            wk->unk_030 = stg_tblmove_calc(st07_s030_pos_x, 360, wk->timer, 3);
+            wk->unk_038 = stg_tblmove_calc(st07_s030_pos_z, 360, wk->timer, 3);
+            wk->unk_07C = stg_tblmove_calc(st07_s030_ang_x, 360, wk->timer, 3);
+            wk->unk_080 = stg_tblmove_calc(st07_s030_ang_y, 360, wk->timer, 3);
+        } else {
+            if (player_work[0].pos_x < 160 || player_work[1].pos_x < 160) {
+                if (wk->timer != 319) {
+                    wk->timer++;
+                }
+            } else if (wk->timer != 0) {
+                wk->timer--;
+            }
+            wk->unk_030 = stg_tblmove_calc(st07_s028_pos_x, 480, wk->timer, 3);
+            wk->unk_038 = stg_tblmove_calc(st07_s028_pos_z, 480, wk->timer, 3);
+            wk->unk_07C = stg_tblmove_calc(st07_s028_ang_x, 480, wk->timer, 3);
+            wk->unk_080 = stg_tblmove_calc(st07_s028_ang_y, 480, wk->timer, 3);
+        }
+        break;
+    }
+}
 
 void st07_0d_move(void) {
 
