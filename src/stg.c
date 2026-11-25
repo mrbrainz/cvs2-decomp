@@ -173,7 +173,76 @@ void st06_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/stg", st07_move);
+void st07_move(void *arg0);
+void st07_move(void *arg0) {
+    struct st07w { s8 pad[0x3C]; s8 r_no_0; s8 r_no_1; s8 r_no_2; s8 r_no_3; s16 unk_40; s16 unk_42; } *w = arg0;
+    s8 st;
+
+    switch (Sys->unk_03B[0xC6]) {
+    case 0:
+    case 1:
+        switch (w->r_no_1) {
+        case 0:
+            if (--w->unk_40 != -600) {
+                break;
+            }
+            w->r_no_1++;
+            /* fallthrough */
+        case 1:
+            if (--w->unk_40 == -800) {
+                w->r_no_1++;
+            }
+            break;
+        case 2:
+            if (--w->unk_40 == -1800) {
+                w->r_no_1++;
+            }
+            break;
+        case 3:
+            break;
+        }
+        break;
+    case 2:
+    default:
+        st = w->r_no_2;
+        switch (st) {
+        case 0:
+            w->r_no_2 = st + 1;
+            w->r_no_1 = 3;
+            w->unk_40 = 0;
+            /* fallthrough */
+        case 1:
+            if (++w->unk_40 < 50) {
+                break;
+            }
+            w->r_no_2++;
+            /* fallthrough */
+        case 2:
+            if (++w->unk_40 < 90) {
+                break;
+            }
+            w->r_no_2++;
+            w->unk_40 = 0;
+            w->unk_42 = 0;
+            break;
+        case 3:
+            if (++w->unk_40 < 4) {
+                break;
+            }
+            w->unk_40 = 0;
+            if (++w->unk_42 >= 12) {
+                w->r_no_2++;
+            }
+            if (!(w->unk_42 & 3)) {
+                CpSnd_st_vo_Req(10);
+            }
+            break;
+        case 4:
+            break;
+        }
+        break;
+    }
+}
 
 void st08_move(void *arg0);
 void st08_move(void *arg0) {
