@@ -249,7 +249,75 @@ void st07_08_move(void *arg0) {
     wk->scale_x = s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_09_move);
+extern s8 st07_s005_chr[];
+void st07_09_move(void *arg0);
+void st07_09_move(void *arg0);
+void st07_09_move(void *arg0) {
+    #pragma divbyzerocheck on
+    PLW *wk = arg0;
+    PLW *pl;
+    s32 st;
+    s32 n;
+    s32 m;
+    s32 chr;
+    s32 vit;
+    s32 max;
+    s32 r;
+
+    if (wk->unk_004 == 0) {
+        if (Sys->unk_03B[0xC6] < 2) {
+            wk->unk_002 = 0;
+        } else if (scroll_work.f3E_s8 < 2) {
+            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
+        } else {
+            wk->unk_004++;
+            wk->unk_030 = wk->unk_054;
+        }
+    } else {
+    n = wk->timer / 6;
+    m = (wk->timer / 2) % 3;
+    pl = &player_work[n];
+    st = 0;
+    if (++wk->timer2 >= 360) {
+        wk->timer2 = 0;
+    }
+    if (wk->timer2 > 180) {
+        st = 1;
+    }
+    max = pl->unk_148;
+    vit = pl->unk_144;
+    if (vit < max / 4) {
+        st = 2;
+    }
+    if (pl->opp->unk_184 >= 2) {
+        st = 3;
+    }
+    if (Sys->unk_03B[0xCC] != 0 && Sys->unk_03B[0xD6] == pl->unk_548) {
+        st = 4;
+    }
+    if (wk->timer & 1) {
+        chr = 12;
+        if (vit >= 0) {
+            r = (vit - 1) * 9 / max;
+            if (r <= 0) {
+                r = 0;
+            }
+            if (r >= (3 - m) * 3 - 2) {
+                chr = 13;
+            } else if (r >= (2 - m) * 3) {
+                chr = 14;
+            }
+        }
+        if (st == 4) {
+            wk->unk_002 = 0;
+        }
+    } else {
+        chr = *(st07_s005_chr + m + n * 15 + st * 3);
+    }
+    wk->unk_088 = chr;
+    wk->unk_02C = model_work;
+    }
+}
 
 typedef struct { f32 x, y, z; } st07_vec3;
 extern st07_vec3 st07_s036_pos[12];
