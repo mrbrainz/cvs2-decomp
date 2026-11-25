@@ -253,4 +253,116 @@ void dm09_01_0003(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_spko_set);
+PLW *Pull_work(s32 parent, s32 kind, s32 mode);
+void CpSnd_na_vo_Req(s32 no, s32 kind);
+extern u8 model_work[];
+void dm09_spko_set(void);
+void dm09_spko_set(void) {
+    typedef struct { f32 x, y, z; } V3;
+    PLW *wk;
+    s8 i;
+
+    if (Sys->unk_000[0x2F] == 0) {
+        CpSnd_na_vo_Req(0x86, 8);
+    } else {
+        CpSnd_na_vo_Req(0x85, 8);
+    }
+    wk = Pull_work(0, 5, 1);
+    if (wk == 0) {
+        return;
+    }
+    wk->move = (void (*)(struct PLW *))dm09_01_move;
+    wk->unk_002 = 0;
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_020 = 0;
+    wk->unk_023 = 0;
+    wk->unk_022 = 0;
+    wk->disp_flags = 0x11;
+    wk->unk_048 = 1.0f;
+    wk->unk_04C = 1.0f;
+    wk->unk_030 = 0.0f;
+    wk->unk_034 = 0.0f;
+    wk->unk_038 = -170.0f;
+    wk->unk_050 = 0.0f;
+    wk->unk_078 = 0.8f;
+    wk->vel_x = 0x1A;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x60;
+    for (i = 0; i < 19; i++) {
+        wk = Pull_work(0, 5, 1);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(struct PLW *))dm09_01_move;
+        wk->unk_002 = 0;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_022 = 0;
+        wk->disp_flags = 0x11;
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_050 = 1.0f;
+        wk->unk_030 = 0.0f;
+        wk->unk_034 = 0.0f;
+        wk->unk_038 = -170.0f;
+        wk->unk_023 = i;
+        wk->unk_020 = 3;
+        *(V3 *)&wk->unk_070 = ((V3 *)dm09_01_04_arrive)[i];
+        wk->vel_x = i + 0x1E;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x60;
+    }
+    for (i = 0; i < 3; i++) {
+        wk = Pull_work(0, 5, 1);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(struct PLW *))dm09_01_move;
+        wk->unk_002 = 0;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_023 = i;
+        wk->unk_022 = 0;
+        wk->disp_flags = 0x11;
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_030 = 0.0f;
+        wk->unk_034 = 0.0f;
+        switch (i) {
+        case 0:
+            wk->unk_038 = -170.0f;
+            wk->unk_050 = 0.0f;
+            wk->unk_078 = 0.8f;
+            wk->timer = 40;
+            wk->vel_x = 0x1B;
+            wk->unk_020 = 1;
+            break;
+        case 1:
+            wk->unk_038 = -1000.0f;
+            wk->disp_flags |= 2;
+            wk->unk_07C = 0.0f;
+            wk->unk_050 = 1.0f;
+            wk->unk_020 = 2;
+            wk->unk_070 = -60.0f;
+            wk->unk_074 = 0.7f;
+            wk->unk_078 = -770.0f;
+            wk->vel_x = 0x1D;
+            wk->unk_020 = 2;
+            break;
+        case 2:
+            wk->unk_038 = -1000.0f;
+            wk->disp_flags |= 2;
+            wk->unk_050 = 1.0f;
+            wk->unk_07C = 60.0f;
+            wk->unk_070 = -30.0f;
+            wk->unk_074 = 0.7f;
+            wk->unk_078 = -770.0f;
+            wk->vel_x = 0x1C;
+            wk->unk_020 = 2;
+            break;
+        }
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x60;
+    }
+}
