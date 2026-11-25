@@ -141,8 +141,9 @@ The P68 pad run is unchanged by presentation: the headless record matches try/sc
 flips (state and frame hashes); a windowed probe run with stretch, integer, nearest, HiDPI off and vsync off has a
 trace.csv byte-identical to it; a windowed default run with `CVS2_PROBE_PNG_FLIP` at the nine run_a flips and
 `CVS2_PROBE_RAW` reproduced all 18 PNG/RGBA files byte for byte (try/scratch/p99/run, run_win, run_raw).
-The F11 / Cmd+Ctrl+F toggle was not pressed in these runs (keys cannot be injected into the bare executable from
-here): UNVERIFIED live.
+The F11 / Cmd+Ctrl+F toggle was checked live by the user the same day: nine fullscreen on/off toggles logged
+(`[video] fullscreen on|off`), no SDL errors, and Escape saved `fullscreen=off`, `window=960x720`
+(try/scratch/p99/save_user).
 
 ## Disc image (P97)
 
