@@ -220,6 +220,22 @@
     "description": "2026-11-20 trial run 20261120-113610-544794 (4 Sonnet workers, --yield-window 40) stopped after 34 min on `rate limit status allowed_warning (five_hour)`: 216 visits, 7 MATCHes, $11.19. The five-hour limit, not cost or yield, is now the binding bound, so an `--until 07:00` run would end after about half an hour. The supervisor's conservative stop on allowed_warning is right (the plan limit is shared); the wrapper only restarts crashes.",
     "done_when": "match_autopilot.py, on a supervisor exit with stop_code rate-limit and the deadline not reached, sleeps until the reported reset (or a fixed back-off) and starts a new supervisor run; bounded by --until/--duration and a max-resume count; test with a fake supervisor; digest per run unchanged.",
     "note": "2026-11-23: moved Ready -> Backlog: ladder/supervisor path unused since 2026-11-20, replaced by the swarm (docs/matching-swarm.md evaluation)."
+   },
+   {
+    "id": "R240",
+    "order": 144,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching tools",
+    "read": [
+     "tools/match_tu_repair.py",
+     "include/plw.h"
+    ],
+    "title": "match_tu_repair retype: constant-index views of struct globals become field accesses",
+    "description": "2026-11-25 (D16 run 3): when a TU types a global as a struct (CS_PAUSE_WORK, CS_TRAIN_WORK, CS_OPTION_WORK, SELECT_WORK), the retype rule rewrites a draft's own `extern s8 X[]` to `((s8 *)&X)[N]`. MWCC loads that through a base register (lui/addiu, then N(reg)) while the game uses %lo(X+N), so repaired drafts lose ground: CpSnd_wk_vo_Req 10 -> 15, extra_option_move 240 -> 292, sound_option_move 294 -> 452, CS_PauseCheck needed `CS_Pause_Work.unk_08` by hand. try/scratch/d16/fieldify.py maps constant offsets to the D16 struct fields by hand and restored every one of them.",
+    "done_when": "For a struct-typed TU global, retype maps a constant index N to the field covering offset N (from the TU's struct definition, element index for array fields) and keeps the cast only for variable indices; a test covers a scalar field, an array field and a variable index; rerunning the D16 cases above gives the fieldified scores."
    }
   ],
   "completed_ids": [
