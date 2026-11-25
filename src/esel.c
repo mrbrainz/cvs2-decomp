@@ -253,7 +253,7 @@ void esel_wait(void) {
 }
 
 static void esel_pl_main(void *arg0);
-M2C_UNK esel_sanka_ini(PLW *, M2C_UNK);
+static M2C_UNK esel_sanka_ini(PLW *arg0, M2C_UNK arg1);
 M2C_UNK match_IO_get();
 s32 match_IO_read();
 void esel_main(void);
@@ -345,7 +345,46 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_ewait);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_init_sub);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sanka_ini);
+extern s32 cursor_point[][2];
+static M2C_UNK esel_sanka_ini(PLW *arg0, M2C_UNK arg1) {
+    SELECT_WORK *sw;
+    s16 i;
+
+    sw = &SelectWork;
+    esel_crsini_set(arg1);
+    SelectWork.unk_1D[arg1] = 0;
+    SelectWork.unk_16[arg1] = 0;
+    SelectWork.unk_19[arg1] = 4;
+    SelectWork.unk_14[arg1] = 0;
+    *(u8 *)(arg1 + (s32)Sys + 0x160) = 8;
+    cursor_point[arg1][1] = 0x18;
+    cursor_point[arg1][0] = 0x18;
+    arg0->unk_548 = arg1;
+    arg0->unk_4D2[6] = 1 << arg1;
+    arg0->step = 0;
+    arg0->unk_006 = 0;
+    arg0->unk_005 = 0;
+    arg0->unk_004 = 0;
+    arg0->unk_518[0x14] = 0;
+    arg0->unk_518[0x21] = 0;
+    arg0->unk_518[0x15] = 0;
+    arg0->unk_518[0x25] = 0;
+    arg0->acc_x = 0;
+    arg0->acc_y = 0;
+    arg0->vel_y = 7;
+    for (i = 0; i < 3; i++) {
+        arg0->unk_518[4 + i] = -1;
+        arg0->unk_518[0x10 + i] = 3;
+        arg0->unk_518[0x10 + i] = 1;
+        arg0->unk_518[8 + i] = -1;
+        arg0->unk_518[0xC + i] = i;
+    }
+    arg0->unk_518[4 + i] = -1;
+    arg0->unk_518[0xC + i] = -1;
+    arg0->unk_001 = arg0->unk_518[4] = sw->unk_06[arg1];
+    Sys->unk_032 = 0;
+    Sys->unk_03B[0xE9] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_set);
 
