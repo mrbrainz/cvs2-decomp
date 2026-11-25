@@ -72,7 +72,51 @@ INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_00);
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_01);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_02);
+extern SYS SystemWork;
+void Push_work(PLW *wk);
+void sel_item10_02(PLW *wk) {
+    s16 t;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32) SelectWork.unk_0A >= 0x4B) {
+            wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+            wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+            wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+            wk->unk_054 = (sel_item10_pos1[wk->unk_023][0] - wk->unk_030) / 25.0f;
+            wk->unk_058 = (sel_item10_pos1[wk->unk_023][1] - wk->unk_034) / 25.0f;
+            wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 25.0f;
+            wk->disp_flags |= 1;
+            wk->timer = 0x19;
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+            } else {
+                wk->unk_002 = 1;
+                wk->unk_004 += 1;
+            }
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
+                wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
+                wk->unk_038 = sel_item10_pos1[wk->unk_023][2];
+                wk->unk_005 += 1;
+            } else {
+                wk->unk_030 += wk->unk_054;
+                wk->unk_034 += wk->unk_058;
+                wk->unk_038 += wk->unk_05C;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_03);
 
