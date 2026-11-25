@@ -955,6 +955,27 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
+    "id": "P136",
+    "order": 76.65,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P132"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "docs/hd-pipeline.md Run 2, Recipes and Validation",
+     "tools/hd_recipes.py",
+     "tools/hd_recipes/recipes.toml",
+     "tools/hd_post.py"
+    ],
+    "title": "HD pipeline: recipe ladders for small portraits, text and noise-like textures, plus a changed-detail check",
+    "description": "Run 2 (2026-11-25, 37 textures, all seedvr2-lab-bleed) showed SeedVR2 at 4x repaints 64x64 portraits (afs02_017_2_0, 049_2_0, 068_2_0, 105_2_0: new eyes, mouths, skin; 128x128 afs02_087_0_0 less so), damages small or degraded text (afs02_010_m20_0 MILLIONAIRE -> NOLLIONAIRE, afs02_240_m105a0_0 HERE COMES A, invented sign text on afs02_500_m1d520_0) and invents structure in noise-like textures (fire afs02_252_m4540_0, noise afs02_258_m100_0, glow afs02_515_m14b20_0 loses its rays). No soft metric flagged any of these (they measure colour and position only; the glow had drift 0.49, corr 0.999). Work: (1) let a ladder depend on source size and on a per-key marker (text, noise) as well as class, since recipes.toml has only per-class ladders and per-key overrides today; (2) pick and test recipes for those cases (e.g. lanczos-alpha or a lower-strength or 2x+2x SeedVR2 for 64x64 portraits, a text-safe route for text atlases and logos, plain resize for noise-like textures); (3) add a soft check that compares structure at source resolution (edges or gradients after box-downscaling) so repainted faces, changed letters and lost detail are flagged. Retest on the run-2 keys (contact sheets via the scratch script try/scratch/hd_run2/eval.py, gitignored; candidates in coord.db ids 67-103).",
+    "done_when": "The run-2 problem keys get a recipe by size or marker and their new candidates show none of the listed failures on a side-by-side check by the user; the new structure check flags the four 64x64 portrait candidates, the glow and the text cases from run 2 while leaving most of the good run-2 candidates unflagged (counts recorded); recipes, markers and the check are documented in docs/hd-pipeline.md with tests in tools/test_hd_pipeline.py.",
+    "origin": "HD pipeline run 2 evaluation 2026-11-25; user asked for the ticket."
+   },
+   {
     "id": "P135",
     "order": 76.7,
     "phase": "Q10",
@@ -962,7 +983,8 @@
     "status": "Backlog",
     "depends": [
      "P132",
-     "P115"
+     "P115",
+     "P136"
     ],
     "row": "Data / Asset tools",
     "read": [
