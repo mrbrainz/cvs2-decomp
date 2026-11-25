@@ -11,6 +11,7 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
+extern struct { s16 x; s16 y; } pls1b_pos_tbl[];
 static void pls1b_pos_set(PLW *wk);
 static void daimon_pos_set(PLW *wk);
 static void daimon_pos_init(PLW *wk);
@@ -511,7 +512,29 @@ void pls1b_move5(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_int5);
+void pls1b_int5(PLW *wk);
+void pls1b_int5(PLW *wk) {
+    PLW *ow;
+    s16 dx;
+    s16 dy;
+    u32 i;
+    s32 t;
+
+    pls1b_int(wk);
+    i = (u8)wk->unk_021;
+    ow = wk->owner;
+    dx = ow->unk_048 * pls1b_pos_tbl[i].x;
+    dy = ow->unk_04C * pls1b_pos_tbl[i].y;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&ow->pos_fx_x;
+    if (ow->dir != 0) {
+        t = -dx;
+    } else {
+        t = dx;
+    }
+    wk->pos_x += (s16)t;
+    wk->pos_y += dy;
+    wk->unk_08B = -1;
+}
 
 extern void (*pls1b_jmp_tbl6__249[])();
 void pls1b_move6();
@@ -860,7 +883,6 @@ void pls1b_ers(PLW *wk) {
     Push_work();
 }
 
-extern struct { s16 x; s16 y; } pls1b_pos_tbl[];
 static void pls1b_pos_set(PLW *wk) {
     PLW *ow;
     s16 dx;
