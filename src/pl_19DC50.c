@@ -446,7 +446,58 @@ static void slang_check(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv00);
+void pl_entry_mv00(PLW *wk);
+void pl_entry_mv00(PLW *wk) {
+    u32 temp_a0;
+
+    if (name_time_limit(wk) != 0) {
+        return;
+    }
+    temp_a0 = *(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14));
+    if (temp_a0 & 0x770) {
+        *(s16 *)wk->unk_4D2 += 0x12C;
+        ne_flash_reset(wk);
+        if (*(s16 *)&wk->unk_4D2[2] == 0x30) {
+            wk->unk_558[wk->unk_4C8[6] + 0x18] = 0x2B;
+            wk->unk_4C8[6] -= 1;
+            if (wk->unk_4C8[6] < 0) {
+                wk->unk_4C8[6] = 0;
+                wk->unk_558[wk->unk_4C8[6] + 0x18] = 0;
+            }
+            wk->unk_550[3] ^= 1 << wk->unk_4C8[6];
+            *(s16 *)&wk->unk_4D2[2] = wk->unk_558[wk->unk_4C8[6] + 0x18];
+            CpSnd_cm_sd_Req(0x9C, 8);
+        } else if (*(s16 *)&wk->unk_4D2[2] == 0x31) {
+            CpSnd_cm_sd_Req(0x92, 8);
+            pl_entry_mv02(wk);
+        } else {
+            CpSnd_cm_sd_Req(0x9B, 8);
+            wk->unk_550[3] |= 1 << wk->unk_4C8[6];
+            wk->unk_4C8[6] += 1;
+            if (wk->unk_4C8[6] == 3) {
+                wk->unk_558[0x1B] = 0x31;
+                *(s16 *)&wk->unk_4D2[2] = 0;
+            }
+        }
+    } else {
+        if ((temp_a0 & 3) || (*(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) & 3)) {
+            ne_flash_reset(wk);
+        } else {
+            ne_flash_sub(wk);
+        }
+        if (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) == 2 || *(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) == 2) {
+            CpSnd_cm_sd_Req(0x9A, 8);
+            *(s16 *)&wk->unk_4D2[2] += 1;
+            *(s16 *)&wk->unk_4D2[2] = (*(s16 *)&wk->unk_4D2[2] + 50) % 50;
+        }
+        if (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) == 1 || *(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) == 1) {
+            CpSnd_cm_sd_Req(0x9A, 8);
+            *(s16 *)&wk->unk_4D2[2] -= 1;
+            *(s16 *)&wk->unk_4D2[2] = (*(s16 *)&wk->unk_4D2[2] + 50) % 50;
+        }
+        wk->unk_558[wk->unk_4C8[6] + 0x18] = wk->unk_4D2[2];
+    }
+}
 
 void pl_entry_mv01(PLW *wk);
 void pl_entry_mv01(PLW *wk) {
