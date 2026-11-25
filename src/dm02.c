@@ -16,6 +16,7 @@ extern f32 mv17_team1_pos[2][3];
 extern f32 mv17_team2_pos[36];
 extern f32 mv17_team3_pos[54];
 #include "m2c.h"
+static void dm02_move_009_sub(PLW *wk);
 static s32 reader_pl_type(PLW *wk);
 extern void (*dm02_id_jmp__38[])();
 static void dm02_move();
@@ -341,7 +342,50 @@ void dm02_move_009(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_009_sub);
+static void dm02_move_009_sub(PLW *wk) {
+    s32 u;
+    s8 k;
+    s32 v;
+    PLW *p;
+
+    u = (u8)wk->unk_021;
+    p = &player_work[u];
+    k = p->unk_518[0x15];
+    switch (k) {
+    case 1:
+        if (u != 0) {
+            v = 0x49;
+        } else {
+            v = 0x2D;
+        }
+        break;
+    case 2:
+        if (u != 0) {
+            v = 0x4A;
+        } else {
+            v = 0x2E;
+        }
+        v += wk->unk_020 + SelectWork.unk_16[u] * k;
+        break;
+    case 3:
+        if (u != 0) {
+            v = 0x50;
+        } else {
+            v = 0x34;
+        }
+        v += wk->unk_020 + SelectWork.unk_16[u] * k;
+        break;
+    }
+    wk->unk_030 = 0.0f;
+    wk->unk_034 = 0.0f;
+    wk->unk_038 = -34.98f;
+    wk->disp_flags |= 1;
+    if (wk->vel_x != v) {
+        wk->vel_x = v;
+        wk->unk_088 = wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_010);
 
