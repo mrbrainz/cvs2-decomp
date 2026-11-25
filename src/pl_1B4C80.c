@@ -739,7 +739,27 @@ void tex_sel_sub_grb(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_pl);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_col);
+void tex_sel_sub_col(PLW *wk);
+void tex_sel_sub_col(PLW *wk) {
+    s32 sw;
+
+    sw = wk->unk_4EC[2] | wk->unk_4EC[8];
+    if (sw & 4) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] -= 1;
+    } else if (sw & 8) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] += 1;
+    }
+    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] >= 8) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = 0;
+    }
+    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] >= 0x40) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = 7;
+    }
+    if (wk->unk_4EC[2] & 0x8770) {
+        SelectWork.unk_04[wk->unk_548] += 1;
+        SelectWork.unk_06[wk->unk_548] += 1;
+    }
+}
 
 extern SELECT_WORK SelectWork;
 void tex_sel_sub_end();
