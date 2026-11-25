@@ -1171,7 +1171,44 @@ void ce_work_mov09_01(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov0a);
+void arrow_flash_move2(PLW *, s8);
+void ce_work_mov0a(PLW *arg0);
+void ce_work_mov0a(PLW *arg0) {
+    struct pos3 { f32 x, y, z; };
+    s32 row;
+    s8 col;
+    u16 sw;
+
+    row = (s8)(arg0->unk_023 / 2);
+    col = arg0->unk_023 % 2;
+    if (arg0->unk_004 == 0) {
+        arg0->unk_004 += 1;
+        arg0->disp_flags |= 0x21;
+        arg0->unk_005 = 0;
+        arg0->unk_030 = arg0->unk_034 = arg0->unk_038 = 0.0f;
+        *(struct pos3 *)&arg0->unk_054 = *(struct pos3 *)&arg0->unk_030;
+        arg0->alpha = 1.0f;
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = 1.0f;
+        arg0->unk_002 = 0;
+    }
+    if (Sys->unk_000[5] != 3) {
+        arg0->unk_002 = 0;
+        arg0->step = 1;
+        arrow_flash_move2(arg0, col);
+        return;
+    }
+    arg0->unk_002 = 1;
+    if (row != 0) {
+        arg0->unk_038 = -0.01f;
+        sw = *player_work[color_edit_work.bytes[0xC]].unk_4EC;
+        if (((sw & 4) && col == 0) || ((sw & 8) && col == 1)) {
+            arg0->step = 0;
+        } else {
+            arg0->step = 1;
+        }
+        arrow_flash_move2(arg0, col);
+    }
+}
 
 void ce_work_mov0b(PLW *arg0);
 void ce_work_mov0b(PLW *arg0) {
