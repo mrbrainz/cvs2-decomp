@@ -105,6 +105,27 @@ are saved for later launches. The disc directory must contain `SLUS_202.46`
 and `PS2/`; the original SLUS-20246 ELF SHA-256 is checked before boot. Missing
 data or a different ELF displays an SDL error dialog and is logged.
 
+## Disc image (P97)
+
+`--disc` (and `disc=` in game.ini) also takes the disc image itself: `cvs2 --disc "PATH/your disc.iso"`. Any
+regular file that is not an ELF is read as ISO 9660 (2048-byte sectors); nothing is extracted or copied. The
+probe takes the image as both arguments (`probe IMAGE IMAGE`, `determinism.py record --elf IMAGE --disc IMAGE`).
+- **Checks** (`check_disc_image`, port/recomp/disc_image.cpp): not ISO 9660, no `SLUS_202.46`, an ELF whose
+  SHA-256 is not the retail SLUS-20246 one, or a missing `PS2/AFS00..03.AFS` stops with an error dialog naming
+  the image. The whole image is then hashed (about 0.1 s): the Redump image (CRC32 79595100, SHA-256 61d80f07...)
+  logs `SLUS-20246 retail image (Redump)`; another image with the retail ELF logs `unrecognised` and runs (data
+  may differ, behaviour UNVERIFIED). The CvS2 Pro patch also changes the ELF, so a Pro image gets the generic
+  error; its hashes are not recorded.
+- **Guest CD reads**: `IoPaths::cdImage` is the image, so the runtime's own `sceCdRead` reads the LSNs it is
+  given straight from it (PS2Recomp unchanged). `sceCdSearchFile` 0x10C600 is replaced: it looks the name up in
+  the image's directory and writes the real LSN and size, where the folder route gets the runtime's synthetic
+  LSNs (0x100000 up). The CD root is the image's folder.
+- **Host reads** (port/shims/host_iso.c, port/include/port_iso.h): `PORT_DISC_IMAGE` turns the default disc dir
+  into `iso:/PS2`; the ADXF opens (sound HLE AFS reads) and `port_elf_read` (sound tables) open `iso:/` paths at
+  the file's offset in the image. Test: `make -C port test` (test_host_iso, synthetic image;
+  `PORT_REAL_ISO=IMAGE` also checks the real layout).
+- The extracted-folder route is unchanged.
+
 ## Memory cards (P90)
 
 The player executable configures the runtime's public `IoPaths.mcRoot` as

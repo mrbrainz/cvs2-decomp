@@ -31,6 +31,18 @@ def digest(path):
     return h.hexdigest()
 
 
+def elf_digest(path):
+    """SHA-256 of the game ELF; for a disc image (P97: --elf IMAGE --disc IMAGE) the image's SLUS_202.46, so runs
+    from the image and from the extracted tree compare."""
+    with Path(path).open("rb") as f:
+        if f.read(4) == b"\x7fELF":
+            return digest(path)
+    r = subprocess.run(["bsdtar", "-xOf", str(path), "SLUS_202.46"], stdin=subprocess.DEVNULL, capture_output=True)
+    if r.returncode or not r.stdout:
+        raise RuntimeError(f"cannot read SLUS_202.46 from disc image {path}")
+    return hashlib.sha256(r.stdout).hexdigest()
+
+
 def card_digest(paths):
     h = hashlib.sha256()
     for root in paths:
@@ -96,7 +108,7 @@ def record(args):
     if fight is None:
         raise RuntimeError(f"fight scene not reached by flip {args.stop_flip}; see {log}")
     manifest = dict(schema="cvs2-p27-v1", host=platform.system() + "/" + platform.machine(),
-                    elf_sha256=digest(elf), pad_sha256=digest(pad), cards_sha256=initial_cards,
+                    elf_sha256=elf_digest(elf), pad_sha256=digest(pad), cards_sha256=initial_cards,
                     stop_flip=args.stop_flip,
                     fight_flip=fight, trace_sha256=digest(trace), frames=len(rows))
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

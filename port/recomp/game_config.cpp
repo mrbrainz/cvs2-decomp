@@ -1,15 +1,11 @@
 #include "game_config.h"
+#include "disc_image.h"
 extern "C" {
 #include "port_host.h"
 }
 #if __has_include(<SDL3/SDL.h>)
 #include <SDL3/SDL.h>
 #define CVS2_GAME_HAS_SDL 1
-#endif
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#else
-#include <openssl/sha.h>
 #endif
 #include <filesystem>
 #include <fstream>
@@ -21,30 +17,10 @@ extern "C" {
 namespace cvs2::recomp {
 namespace fs = std::filesystem;
 namespace {
-constexpr char expected_elf[] = "46ab088ecadb7b4542c397bdd63747931260dbc040f08fa2fca8593e3e1dad2d";
 std::string trim(std::string s) {
     const auto b = s.find_first_not_of(" \t\r\n");
     if (b == std::string::npos) return {};
     return s.substr(b, s.find_last_not_of(" \t\r\n") - b + 1);
-}
-std::string digest(const std::string &path) {
-    std::ifstream in(path, std::ios::binary);
-    if (!in) throw std::runtime_error("Missing game ELF: " + path);
-    unsigned char hash[32];
-    char block[65536];
-#ifdef __APPLE__
-    CC_SHA256_CTX ctx; CC_SHA256_Init(&ctx);
-    while (in.read(block, sizeof block) || in.gcount()) CC_SHA256_Update(&ctx, block, static_cast<CC_LONG>(in.gcount()));
-    CC_SHA256_Final(hash, &ctx);
-#else
-    SHA256_CTX ctx; SHA256_Init(&ctx);
-    while (in.read(block, sizeof block) || in.gcount()) SHA256_Update(&ctx, block, static_cast<size_t>(in.gcount()));
-    SHA256_Final(hash, &ctx);
-#endif
-    if (in.bad()) throw std::runtime_error("Could not read game ELF: " + path);
-    char out[65];
-    for (int i = 0; i < 32; ++i) std::snprintf(out + i * 2, 3, "%02x", hash[i]);
-    return out;
 }
 void set_value(GameConfig &c, const std::string &key, const std::string &value) {
     if (key == "disc") c.disc = value;
@@ -79,7 +55,7 @@ GameConfig load_game_config(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "--help") {
-            std::cout << "Usage: cvs2 [--disc DIR] [--window WxH] [--audio on|off] [--input both|keyboard|gamepad]\n";
+            std::cout << "Usage: cvs2 [--disc DIR|IMAGE.iso] [--window WxH] [--audio on|off] [--input both|keyboard|gamepad]\n";
             c.help = true; return c;
         }
         if (arg.size() < 3 || arg.substr(0, 2) != "--" || ++i == argc)
@@ -93,7 +69,9 @@ GameConfig load_game_config(int argc, char **argv) {
     out << "disc=" << c.disc << "\nwindow=" << c.width << 'x' << c.height
         << "\naudio=" << (c.audio ? "on" : "off") << "\ninput=" << c.input << '\n';
     if (!out) throw std::runtime_error("Cannot save settings: " + settings.string());
-    c.elf_path = (fs::path(c.disc) / "SLUS_202.46").string();
+    // P97: --disc is an extracted folder (SLUS_202.46 + PS2/) or the disc image itself (ISO 9660).
+    if (is_disc_image(c.disc)) c.image = c.elf_path = fs::absolute(c.disc).string();
+    else c.elf_path = (fs::path(c.disc) / "SLUS_202.46").string();
     setenv("PORT_WINDOW_SIZE", (std::to_string(c.width) + "x" + std::to_string(c.height)).c_str(), 1);
     setenv("PORT_INPUT", c.input.c_str(), 1);
     setenv("CVS2_SOUND", c.audio ? "1" : "0", 1);
@@ -106,9 +84,17 @@ void open_game_log(const GameConfig &c) {
     std::cout << "Starting game, disc=" << c.disc << std::endl;
 }
 void check_game_disc(const GameConfig &c) {
+    if (!c.image.empty()) {
+        std::cout << "Disc image: " << check_disc_image(c.image) << std::endl;
+        return;
+    }
+    if (!fs::exists(c.disc))
+        throw std::runtime_error("No disc found at " + c.disc + ": pass --disc with your SLUS-20246 disc image "
+                                 "(.iso) or its extracted folder");
     if (!fs::is_directory(fs::path(c.disc) / "PS2"))
         throw std::runtime_error("Missing disc data in " + c.disc + " (expected PS2 directory)");
-    if (digest(c.elf_path) != expected_elf)
+    const auto elf = read_game_elf(c.elf_path);
+    if (sha256_hex(elf.data(), elf.size()) != expected_elf_sha256)
         throw std::runtime_error("Wrong game ELF hash: " + c.elf_path + " (expected SLUS-20246)");
 }
 void game_error(const std::string &message) {

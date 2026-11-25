@@ -76,6 +76,7 @@ set(PORT_TESTS
     test_host_clay
     test_host_snd
     test_host_parse
+    test_host_iso
 )
 
 foreach(test_name ${PORT_TESTS})

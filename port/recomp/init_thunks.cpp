@@ -1,5 +1,6 @@
 #include "runtime/ee_scheduler.h"
 #include "override_abi.h"
+#include "disc_image.h"
 #include "../tools/override_log.h"
 #include "guest_bootstrap.h"
 #include "frame_pacing.h"
@@ -253,6 +254,32 @@ bool load_all_modules() {
     static const bool all = [] { const char *v = std::getenv("CVS2_IOP_MODULES"); return v && !std::strcmp(v, "all"); }();
     return all;
 }
+// P97: from a disc image the runtime cannot open cdrom0: IRX paths (its IOP reads them as host files under the
+// CD root), so the module is read from the image into a borrowed guest RAM window, loaded with the public
+// loadIopModuleBuffer, and the window is restored. sceSifLoadModule 0x10B930 is a runtime stub, so this is the
+// same load minus the runtime's SIF reference table (we stop boot modules by id, stop_boot_modules).
+constexpr uint32_t kIrxWindow = 0x01800000u, kIrxWindowSize = 0x00080000u;
+void load_module(uint8_t *ram, R5900Context *c, PS2Runtime *rt, const std::string &name) {
+    const std::string &image = disc_image_path();
+    if (image.empty() || name.empty()) return guest_sifLoadModule(ram, c, rt);
+    std::vector<uint8_t> irx;
+    try { irx = read_disc_file(image, name); } catch (const std::exception &e) {
+        std::fprintf(stderr, "[iop] %s\n", e.what());
+        return result(*c, static_cast<uint32_t>(-1));
+    }
+    if (irx.size() > kIrxWindowSize) return result(*c, static_cast<uint32_t>(-1));
+    const uint32_t argc_ = word(*c, 5), argv_ = word(*c, 6);
+    std::vector<uint8_t> args;
+    if (argc_) { const uint8_t *a = span(ram, argv_, argc_); args.assign(a, a + argc_); }
+    uint8_t *window = span(ram, kIrxWindow, kIrxWindowSize);
+    std::vector<uint8_t> saved(window, window + irx.size());
+    std::memcpy(window, irx.data(), irx.size());
+    const auto loaded = rt->loadIopModuleBuffer(kIrxWindow, args.empty() ? nullptr : args.data(),
+                                                static_cast<uint32_t>(args.size()));
+    std::memcpy(window, saved.data(), saved.size());
+    std::fprintf(stderr, "[iop] %s from the disc image: id %d\n", name.c_str(), loaded.moduleId);
+    result(*c, loaded.handled && loaded.moduleId > 0 ? static_cast<uint32_t>(loaded.moduleId) : static_cast<uint32_t>(-1));
+}
 void sif_load_module(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     static int32_t next_id = 0x100;
     const uint32_t path = word(*c, 4), ret = word(*c, 31);
@@ -263,9 +290,9 @@ void sif_load_module(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     }
     const bool sound = path_has(name, {"LIBSD.IRX", "MODHSYN.IRX", "MODMIDI.IRX", "MODMSIN.IRX", "TSNDDRV.IRX", "CRI_ADXI.IRX"});
     if (load_all_modules() || name.empty() || (sound && !sound_hle_active))
-        return guest_sifLoadModule(ram, c, rt);
+        return load_module(ram, c, rt, name);
     if (path_has(name, {"LIBSD.IRX", "CRI_ADXI.IRX"})) {
-        guest_sifLoadModule(ram, c, rt);
+        load_module(ram, c, rt, name);
         if (c->pc == ret) boot_modules.emplace_back(name, static_cast<int32_t>(word(*c, 2)));
         return;
     }

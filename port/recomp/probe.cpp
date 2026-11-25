@@ -1,6 +1,7 @@
 #include "runtime/ee_scheduler.h"
 #include "vu1_native.h"
 #include "override_abi.h"
+#include "disc_image.h"
 #include "gs_worker.h"
 #include "runtime/gs/gs_cpu_backend.h"
 #include "guest_bootstrap.h"
@@ -606,7 +607,14 @@ int main(int argc, char **argv) {
             // Configure paths before binding IOP: syncCoreSubsystems initializes
             // the card service and must never create mc0 beside the executable.
             auto paths = PS2Runtime::getIoPaths();
-            paths.cdRoot = game_mode ? game.disc.c_str() : argv[2];
+            // P97: a disc image is the runtime's cdImage (sceCdRead) and sceCdSearchFile is answered from it
+            // (disc_image.cpp); the CD root is then only the image's folder.
+            const std::string disc = game_mode ? game.disc : argv[2];
+            if (cvs2::recomp::is_disc_image(disc)) {
+                if (!game_mode) std::fprintf(stderr, "[probe] disc image: %s\n", cvs2::recomp::check_disc_image(disc).c_str());
+                paths.cdImage = std::filesystem::absolute(disc);
+                paths.cdRoot = paths.cdImage.parent_path();
+            } else paths.cdRoot = disc;
             if (game_mode) paths.mcRoot = std::filesystem::path(game.save_dir) / "mc0";
             else if (const char *save = std::getenv("PORT_SAVE_DIR"))
                 paths.mcRoot = std::filesystem::path(save) / "mc0";
@@ -622,8 +630,8 @@ int main(int argc, char **argv) {
         auto ram = rt.memory().getRDRAM();
         if (!game_mode) abi_test(rt, ram);
         if (!game_mode && argc == 1) return 0;
-        std::ifstream in(game_mode ? game.elf_path : argv[1], std::ios::binary);
-        std::vector<uint8_t> elf((std::istreambuf_iterator<char>(in)), {});
+        // P97: argv[1] / the game's ELF may be the disc image itself (SLUS_202.46 is read from it).
+        std::vector<uint8_t> elf = cvs2::recomp::read_game_elf(game_mode ? game.elf_path : argv[1]);
         if (elf.size() < sizeof(Elf32_Ehdr)) throw std::runtime_error("ELF missing/truncated");
         Elf32_Ehdr h; std::memcpy(&h, elf.data(), sizeof h);
         if (std::memcmp(h.e_ident, "\177ELF\1\1", 6) || h.e_machine != EM_MIPS ||
@@ -648,6 +656,8 @@ int main(int argc, char **argv) {
         }
         cvs2_register_closure(rt);
         cvs2::recomp::install(rt);
+        if (const char *d = game_mode ? game.disc.c_str() : argc > 2 ? argv[2] : nullptr; d && cvs2::recomp::is_disc_image(d))
+            std::fprintf(stderr, "[probe] disc image: %d sceCdSearchFile binding (P97)\n", cvs2::recomp::install_disc_image(rt, d));
         if (!game_mode) {
             if (const char *value = std::getenv("CVS2_PROBE_DISPATCH_TEST")) {
                 char *end = nullptr;
