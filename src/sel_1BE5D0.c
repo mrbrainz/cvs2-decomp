@@ -280,7 +280,80 @@ void sel_item10_02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_03);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_04);
+extern u8 sel_item10_face_no[];
+void sel_item10_04(PLW *wk) {
+    s16 t;
+    u8 n;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32) SelectWork.unk_0A >= 0x50) {
+            wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
+            wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
+            wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
+            wk->unk_054 = (sel_item10_pos1[wk->unk_023][0] - wk->unk_030) / 20.0f;
+            wk->unk_058 = (sel_item10_pos1[wk->unk_023][1] - wk->unk_034) / 20.0f;
+            wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 20.0f;
+            wk->disp_flags |= 1;
+            wk->timer = 0x14;
+            wk->unk_08F = 0;
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+            wk->pos_fx_x = SelectWork.unk_06[wk->unk_001];
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+            }
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
+                wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
+                wk->unk_038 = sel_item10_pos1[wk->unk_023][2];
+                wk->unk_005 += 1;
+            } else {
+                wk->unk_030 += wk->unk_054;
+                wk->unk_034 += wk->unk_058;
+                wk->unk_038 += wk->unk_05C;
+            }
+            break;
+        default:
+        if (wk->pos_fx_x != SelectWork.unk_06[wk->unk_001] && SelectWork.unk_14[wk->unk_001] == 2 && !(SelectWork.unk_09 & (1 << wk->unk_001))) {
+            wk->pos_fx_x = SelectWork.unk_06[wk->unk_001];
+            if (SelectWork.unk_06[wk->unk_001] < 3) {
+                wk->unk_088 = sel_item10_face_no[wk->unk_001 * 3 + wk->pos_fx_x];
+                wk->unk_02C = model_work + 0x40;
+            }
+        }
+        if (player_work[wk->unk_001].unk_001 == 0x31 || player_work[wk->unk_001].unk_001 == 0x33) {
+            wk->unk_002 = 0;
+        } else {
+            wk->unk_002 = 1;
+        }
+        n = wk->unk_08F;
+        if (n == 0) {
+            if (SelectWork.unk_14[wk->unk_001] == 1) {
+                wk->unk_08F = 0x20;
+            }
+        } else {
+            n--;
+            wk->unk_08F = n;
+            if (!(n & 4)) {
+                wk->unk_002 = 0;
+            } else {
+                wk->unk_002 = 1;
+            }
+        }
+        break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_05);
 
