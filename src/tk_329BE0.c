@@ -83,7 +83,7 @@ M2C_UNK Set_disp_tour_info();
 M2C_UNK tk_rank_set(f32, f32, s8);
 extern s8 USER_RANK;
 static void tk_eff_mv3_0032A210(PLW *arg0);
-void tk_eff_mv_00329FF0();
+void tk_eff_mv_00329FF0(PLW *);
 void tk_dcon_junle_sel(void);
 void tk_dcon_junle_sel(void) {
     u8 *temp_v0;
@@ -130,7 +130,36 @@ void tk_dcon_in_junle(void) {
     net_time_disp();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv_00329FF0);
+extern s32 USER_HANDLE[];
+extern u8 COM_R_No_1;
+extern u16 PLAZA_JOIN[];
+extern s32 sprintf(char *, const char *, ...);
+extern s32 USER_RANKING;
+extern s32 USER_RANKING_TOTAL;
+extern char anon_96_003DFDA0[];
+extern char anon_97_003DFDB0[];
+extern f32 rank_pos;
+
+void tk_eff_mv_00329FF0(PLW *wk) {
+    char buf[0x20 + 0x10];
+
+    nfSetColor(0);
+    nfDisp(322.0f, 50.0f, 1245.0f, (char *)USER_HANDLE);
+    {
+        nfSetColor(0);
+        sprintf((char *)buf, (const char *)anon_96_003DFDA0, USER_RANKING, USER_RANKING_TOTAL);
+    }
+    {
+        nfDisp(rank_pos, 78.0f, 1245.0f, (void *)buf);
+        if (COM_R_No_1 == 1) {
+            {
+                nfSetColor(0);
+                sprintf(buf, anon_97_003DFDB0, PLAZA_JOIN[0]);
+            }
+            nfDisp(479.0f, 370.0f, 1245.0f, buf);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv1);
 
