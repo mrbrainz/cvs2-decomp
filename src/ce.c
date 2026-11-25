@@ -1572,7 +1572,40 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_set00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set02);
+void omake_set02(void);
+void omake_set02(void);
+void omake_set02(void) {
+    u16 sw;
+    s32 i;
+    u16 *p;
+    s32 m;
+
+    sw = (u16)((s16)op_swdata() & 0xC);
+    if (sw != 0) {
+        if ((u16)sw & 4) {
+            color_edit_work.bytes[0xF] = (color_edit_work.bytes[0xF] + 1) % 2;
+            cs_snd_cur2(0);
+        } else {
+            color_edit_work.bytes[0xF] = (color_edit_work.bytes[0xF] + 1) % 2;
+            cs_snd_cur2(0);
+        }
+        i = 1;
+        ColorRam[8] = 1;
+        if (color_edit_work.bytes[0xF] != 0) {
+            color_edit_work.bytes[9] = color_edit_work.bytes[9] | 1;
+            p = (u16 *)(ColorRam + 2);
+            do {
+                if (((m = color_edit_work.fields.unk1c) == 0) || (((s16)m) & (1 << i))) {
+                    p[8] = edit_sp_set_00(p[8]);
+                }
+                i += 1;
+                p += 1;
+            } while (i < 0x10);
+            return;
+        }
+        memcpy((s32 *) (ColorRam + 0x10), (s32 *) (ColorRam + 0x100), 0x20);
+    }
+}
 
 void omake_set03(void);
 void omake_set03(void) {
