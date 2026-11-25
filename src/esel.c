@@ -383,7 +383,60 @@ static void esel_pl_main(void *arg0) {
     tbl[temp_a1](arg0, temp_a1, temp_a2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_gr);
+static s32 esel_sel_gv_inick(void *arg0);
+void esel_sel_gv(PLW *arg0);
+void esel_gr(PLW *arg0);
+void esel_gr(PLW *arg0) {
+    s8 st;
+    s16 t;
+    u16 sw;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->vel_y = 0;
+        SelectWork.unk_12[arg0->unk_548] = 0;
+        SelectWork.unk_14[arg0->unk_548] = 0;
+        SelectWork.unk_19[arg0->unk_548] = 4;
+        if (esel_sel_gv_inick(arg0) != 0) {
+            cs_snd_ok2(arg0->unk_548);
+            arg0->unk_004 += 1;
+            arg0->timer = 0x20;
+            SelectWork.unk_14[arg0->unk_548] = 1;
+            break;
+        }
+        SelectWork.unk_1D[arg0->unk_548] = 0;
+    case 1:
+        sw = arg0->unk_4EC[2];
+        if (SelectWork.unk_0A == 0) {
+            sw = 0x770;
+        }
+        if (sw & 0x770) {
+            cs_snd_ok2(arg0->unk_548);
+            arg0->unk_004 += 1;
+            arg0->timer = 0x20;
+            SelectWork.unk_14[arg0->unk_548] = 1;
+            break;
+        }
+        esel_sel_gv(arg0);
+        break;
+    case 2:
+        t = arg0->timer - 1;
+        arg0->timer = t;
+        if (t <= 0) {
+            arg0->unk_004 += 1;
+        }
+        break;
+    case 3:
+        arg0->unk_518[0x25] = player_face_type_check(arg0->unk_548, arg0->unk_518[0x14]);
+        SelectWork.unk_04[arg0->unk_548] += 1;
+        arg0->unk_004 = 0;
+        arg0->timer = 0;
+        SelectWork.unk_12[arg0->unk_548] = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_char);
 
@@ -598,7 +651,6 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_gv);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_gv_sub0);
 
-static s32 esel_sel_gv_inick(void *arg0);
 static s32 esel_sel_gv_inick(void *arg0) {
     s32 var_a2;
     s32 var_a3;
