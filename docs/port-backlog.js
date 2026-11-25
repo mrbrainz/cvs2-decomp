@@ -82,22 +82,22 @@
     "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison."
    },
    {
-    "id": "P97",
-    "order": 20,
+    "id": "P131",
+    "order": 21,
     "phase": "Q9",
-    "size": "M",
+    "size": "S",
     "status": "Ready",
     "depends": [
-     "P96"
+     "P97"
     ],
     "row": "Port / Static recomp",
     "read": [
-     "port/shims/host_file.c",
-     "port/recomp/sound_hle.cpp PORT_DISC_DIR"
+     "port/recomp/README.md Disc image (P97)",
+     "docs/cvs2-pro-survey.md"
     ],
-    "title": "Read game data straight from the user's disc image",
-    "description": "PORT_DISC_DIR and PORT_ELF point at an extracted disc tree. Let the game open the user's own ISO (ISO 9660, 2048-byte sectors) for the ELF check and the AFS/ADX reads, keep the extracted-folder path, and identify the image by hash (SLUS-20246 retail; the CvS2 Pro patched AFS02 from P28 recorded as a known variant, behaviour UNVERIFIED). Nothing from the disc is copied into the repo or the app.",
-    "done_when": "The game target runs title, menus and the P68 fight from an ISO path with the same state hashes as from the extracted tree; an unknown image gets a clear dialog."
+    "title": "Recognise a CvS2 Pro patched image as a known variant",
+    "description": "P97 identifies the retail Redump image by SHA-256 and refuses any other SLUS_202.46. The CvS2 Pro patch (CvS2PRO/Capcom vs SNK 2 Pro.xdelta, P28) changes both the ELF and 41 AFS02 entries, so a Pro image gets the generic 'not the retail executable' error. Apply the patch to the user's ISO in gitignored scratch (needs xdelta3: ask the user before installing), record the Pro ELF, AFS02 and image SHA-256 in port/recomp/disc_image.cpp, and give a Pro image its own message (the build runs the retail code only; behaviour of Pro data on retail code UNVERIFIED). Delete the patched image afterwards.",
+    "done_when": "A Pro patched image is named as CvS2 Pro in the error dialog or log; the hashes are recorded with their source; no patched data is kept or committed."
    },
    {
     "id": "P99",
@@ -1051,6 +1051,7 @@
    "P93",
    "P94",
    "P96",
+   "P97",
    "P98"
   ]
  },

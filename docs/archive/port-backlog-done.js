@@ -943,6 +943,25 @@
   "note": "2026-11-24 done: python3 tools/build_game.py --iso PATH (tools/test_build_game.py). bsdtar extracts the ISO into disc/ (sizes reused), the SLUS-20246 SHA-256/SHA-1 is checked before the data, recomp_regen.py --elf disc/SLUS_202.46 -> port/build/game/gen, recomp_build.py --opt 1 -> port/build/game/O1/cvs2. Found: the retail ELF's .relmain made ps2_recomp call 541 bodies' SDK/libc targets directly (bypassing HLE overrides); recomp_regen now hides REL sections. Clean worktree + PS2Recomp: 29.6 min first build, 8 s re-run, P68 2,600 flips state and frame hashes = run_a. Steps in port/README.md \"Build the game from your disc (P98)\"."
  },
  {
+  "id": "P97",
+  "order": 20,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P96"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/shims/host_file.c",
+   "port/recomp/sound_hle.cpp PORT_DISC_DIR"
+  ],
+  "title": "Read game data straight from the user's disc image",
+  "description": "PORT_DISC_DIR and PORT_ELF point at an extracted disc tree. Let the game open the user's own ISO (ISO 9660, 2048-byte sectors) for the ELF check and the AFS/ADX reads, keep the extracted-folder path, and identify the image by hash (SLUS-20246 retail; the CvS2 Pro patched AFS02 from P28 recorded as a known variant, behaviour UNVERIFIED). Nothing from the disc is copied into the repo or the app.",
+  "done_when": "The game target runs title, menus and the P68 fight from an ISO path with the same state hashes as from the extracted tree; an unknown image gets a clear dialog.",
+  "note": "2026-11-25 done: cvs2 --disc IMAGE.iso (and probe IMAGE IMAGE) runs from the ISO 9660 image, nothing extracted. port/shims/host_iso.c (port_iso.h, test_host_iso) serves the shims' iso:/ paths (ADXF AFS reads, ELF tables); port/recomp/disc_image.cpp sets IoPaths::cdImage for the runtime's sceCdRead, replaces sceCdSearchFile 0x10C600 (real LSNs) and loads IRX modules from the image via loadIopModuleBuffer (init_thunks.cpp). Identification: retail ELF SHA-256 required; Redump image SHA-256 61d80f07... logged as retail, others with the retail ELF logged unrecognised (UNVERIFIED). Not ISO / no SLUS_202.46 / other ELF -> error dialog (three fake images checked). P68 2,600 flips from the ISO and the tree: trace.csv byte-identical to run_a. CvS2 Pro hashes not recorded (user chose to skip installing xdelta): P131."
+ },
+ {
   "id": "P87",
   "order": 23,
   "phase": "Q9",
