@@ -155,6 +155,61 @@
     "done_when": "An incremental strip of a second table in one asm/data file gives the same file as a one-pass strip; regression test added.",
     "category": "Correctness",
     "origin": "2026-11-24 D29 leftovers"
+   },
+   {
+    "id": "TD-108",
+    "order": 108,
+    "phase": "B2",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Match: Matching / automatch",
+    "read": [
+     "src/dm02.c (dm02_move_004, dm02_move_013)",
+     "src/ratio.c ratio_sel_pl_check"
+    ],
+    "title": "Two matched dm02 functions pass invented arguments to ratio_sel_pl_check",
+    "description": "ratio_sel_pl_check(void *) takes one argument and never reads $a1/$a2 (src/ratio.c:212). dm02_move_004 calls it as (p, t) (0a357461, 2026-11-23 swarm batch) and dm02_move_013 as (p, 1, temp_a2) (c5a6b1d2, automatch). The same pattern was the only way dm02_move_003 matched, and that one was reverted (ea764b9c). Both are byte-identical in the build but break the no-fake-matches rule. Needs the user's call: revert to INCLUDE_ASM (+2) or find a one-argument form that matches.",
+    "done_when": "Both call ratio_sel_pl_check with one argument and still match, or are reverted to asm with the user's approval; game INCLUDE_ASM before/after in the note.",
+    "category": "Correctness",
+    "origin": "2026-11-25 D16"
+   },
+   {
+    "id": "TD-109",
+    "order": 109,
+    "phase": "B2",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Match: Matching tools",
+    "read": [
+     "tools/match_daemon.py _tier0",
+     "tools/match_ladder.py tier_t0",
+     "try/am/"
+    ],
+    "title": "Ladder tier 0 reuses try/am drafts, so automatch fixes never reach targets that already have one",
+    "description": "D16: _tier0 runs automatch only when try/am/<fn>.c is missing, then scores that file in isolation (match_bundle.diff, not tucmp). After the automatch context fixes (021205b3) the ladder still scored the Oct 31 esel drafts, and its 'improved' counts compare isolated scores with TU-context best_diff. D16 regenerated into try/scratch/d16/am_all and stored the TU-scored wins in matching.db by hand (try/scratch/d16/store_all.py); try/am still holds the old drafts.",
+    "done_when": "A tier-0 rerun regenerates a draft when the automatch pipeline or TU context changed (or on a flag), scores it in TU context and keeps the better of old and new; test added.",
+    "category": "Correctness",
+    "origin": "2026-11-25 D16"
+   },
+   {
+    "id": "TD-110",
+    "order": 110,
+    "phase": "B2",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Match: Matching tools",
+    "read": [
+     "tools/tucmp.py",
+     "tools/diff_causes.py"
+    ],
+    "title": "tucmp reports a compile failure under parallel load for a draft that compiles",
+    "description": "D16 sweep (6 jobs plus hand tucmp runs): dm09_16F640/dm09_02_0000 scored as not compiling, so the sweep overwrote its diff-10 draft with a diff-113 one; scored alone it was 10 again (restored). Scorers that replace a stored draft after a failed score (store, rescore --apply) should retry a compile failure once, alone, before trusting it.",
+    "done_when": "A failed compile is retried before a stored draft is replaced; regression test with a flaky compile stub.",
+    "category": "Correctness",
+    "origin": "2026-11-25 D16"
    }
   ],
   "completed_ids": [
