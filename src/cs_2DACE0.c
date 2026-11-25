@@ -735,7 +735,19 @@ static void key_cfg_st(void) {
     CS_Option_Work.unk_00[0x7] = (s8)((s8)btn_w[8] | ((s8)btn_w[0x11] << 1));
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_def);
+extern u8 option_init_tbl[];
+static void key_cfg_def(s32 arg0);
+static void key_cfg_def(s32 arg0) {
+    btn_w[arg0 * 9] = option_init_tbl[arg0 * 0x10 + 0x20];
+    btn_w[arg0 * 9 + 1] = option_init_tbl[arg0 * 0x10 + 0x22];
+    btn_w[arg0 * 9 + 2] = option_init_tbl[arg0 * 0x10 + 0x24];
+    btn_w[arg0 * 9 + 3] = option_init_tbl[arg0 * 0x10 + 0x26];
+    btn_w[arg0 * 9 + 4] = option_init_tbl[arg0 * 0x10 + 0x28];
+    btn_w[arg0 * 9 + 5] = option_init_tbl[arg0 * 0x10 + 0x2A];
+    btn_w[arg0 * 9 + 6] = option_init_tbl[arg0 * 0x10 + 0x2C];
+    btn_w[arg0 * 9 + 7] = option_init_tbl[arg0 * 0x10 + 0x2E];
+    btn_w[arg0 * 9 + 8] = ((s8)option_init_tbl[7] >> arg0) & 1;
+}
 
 extern s8 btn_y[8];
 extern s8 m_ctr[8];
