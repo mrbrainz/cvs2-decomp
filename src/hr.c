@@ -104,7 +104,7 @@ void hr_put01(void) {
     } while (var_s2 < 5);
 }
 
-M2C_UNK hr_put_gp01(M2C_UNK, s32, s32);
+static M2C_UNK hr_put_gp01(M2C_UNK arg0, s32 arg1, s32 arg2);
 static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2);
 M2C_UNK hr_put_time(M2C_UNK, s32, s32);
 void hr_put02(void);
@@ -216,7 +216,47 @@ static M2C_UNK hr_put_gp00(M2C_UNK arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_gp01);
+extern char anon_193_003CC9D8[];
+extern char anon_194_003CC9E8[];
+extern char anon_195_003CC9F8[];
+static M2C_UNK hr_put_gp01(M2C_UNK arg0, s32 arg1, s32 arg2) {
+    char buf[16];
+    char buf2[16];
+    s8 *p;
+    s32 a;
+    s32 v;
+    s32 hi;
+    s32 lo;
+    s32 t;
+
+    p = (arg2 << 5) + (RankingWork.v_s8 + *(s16 *)((u8 *)Sys + 0x16) * 0x160);
+    v = *(s32 *)(p + 0xC);
+    a = v;
+    if (v < 0) {
+        a = -v;
+    }
+    hi = (s16)(a / 1000);
+    lo = (s16)(a % 1000);
+    if (hi > 9999) {
+        hi = 9999;
+    }
+    if (v < 0) {
+        if ((s16)hi > 999) {
+            hi = 999;
+        }
+        t = (s16)-hi;
+        if (t == 0 && lo != 0) {
+            sprintf(buf2, anon_193_003CC9D8, (s16)lo);
+        } else {
+            sprintf(buf2, anon_194_003CC9E8, (s16)t, (s16)lo);
+        }
+    } else {
+        sprintf(buf2, anon_194_003CC9E8, (s16)hi, (s16)lo);
+    }
+    sprintf(buf, anon_195_003CC9F8);
+    strcat(buf, buf2);
+    GTrPrint(arg0, arg1, 8, buf);
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_wins);
 
