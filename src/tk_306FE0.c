@@ -575,7 +575,7 @@ void tk_erase_ID_dialog(u8 arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
 }
 
-void tk_dialog_mv02(void);
+void tk_dialog_mv02();
 void nwSetEff_FreeDialog(s8 arg0, s32 arg1);
 void nwSetEff_FreeDialog(s8 arg0, s32 arg1) {
     void *temp_v0;
