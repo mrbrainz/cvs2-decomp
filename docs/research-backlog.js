@@ -113,24 +113,6 @@
     "done_when": "cs_menu_007 is matched (byte-identical ninja), so cs_151DB0 has no game INCLUDE_ASM, or its blocker is listed with diffs."
    },
    {
-    "id": "D24",
-    "order": 185,
-    "phase": "T1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/reports/diff_causes/report.md",
-     "try/scratch/d17/cmp90.log",
-     "tools/match_tu_repair.py"
-    ],
-    "title": "Repair the 81 stored best drafts diff_causes now classes compile in TU context",
-    "description": "2026-11-23 (D17): a fresh diff_causes run classes 82 game targets compile (the cached count was 18, stale). 81 of their stored best drafts fail in TU context with the splice before and after 689e0f15 alike (try/scratch/d17/cmp90.log), so TU source and header changes since the drafts were scored broke them (examples: bt/button_conf_input_check `button_config_buff.h[..]` not a struct, bt/bt_model_003 union cast, ce/ce_pcng_01 pointer/array required). Run tools/match_tu_repair.py run on them first, then hand-fix what stays manual the D17 way.",
-    "done_when": "Each of the 81 has a TU-compiling stored draft (match_db) or a recorded cause; diff_causes compile count in the note; MATCHes integrated via match_queue_integrate.",
-    "note": "2026-11-23 (opus-5.5): match_tu_repair run on the 81: 56 compile again and are stored (lowest 6), 25 stay manual (try/reports/tu_repair/results.json: bt/button_conf_input_check, bt/button_config_move, cs_13B5A0/plCalcAddress, dm/gp_at_sub, draw_13D3E0 cptrans_shd/draw_work_efct_model_exec/draw_work_model_exec, exbs/ending_set_sub3, gr gr_decision_sub/gr_load_func/gr_save_func, his/history_op_set00, net_1A1A30/CS_GameConfigSet, op_1A4C40/op_menu_set00, op_1A97D0/op_sound_004_sub, pit01/pit01_mv03, pl_19DC50/pl_continue, pl_266FC0/player_move, pl_2BD270/CpSnd_pl_vo_Req, replay/sw_data_conv_sub, tk_306FE0 tk_dialog_mv00/tk_manager_mv, vms/vms_file_exist_ck; CS_PauseDraw04 and sel_item00 are D17s sub cases). Hand matches from the newly compiling ones: em_184520/em_eye_ck (`((u8)temp_a1 & 1)`, match_queue_integrate 3dd6bcf1) and exbs/ending_set_sub2 (compare against an f32 zero local; stage rejects it isolated, integrated by splice 758b816e); 953 -> 951 game INCLUDE_ASM. hr/hr_work_mov03 redrafted with PLW fields 18 -> 4 (constant 1 in v0, target v1). jp_nage_range_ck stays 6 (all 120 s16 declaration orders tried); ex_model_001 14 and pls29/type03_pos_set 16 are the D19/D23 register shift. 2026-11-23 second pass: pet1e/mv0c_01 c2be98c7 (`sp40[1] += (s16)(6.0f * x)` casts instead of `+= fptosi(...)` with fptosi declared s32: the call form sign-extends the result first; useful for other fptosi drafts) and em_184520/em_yoke_ck 5a68dec3 (plain early returns, PLW arg kept live across the static eye_routine_ck call, unprototyped splice); 951 -> 949 game INCLUDE_ASM. pl_oricom_ok_ck 23 -> 8 stored (one OR condition; the target's range tests use sltiu $at, ours $v0; switch forms 27-38). dm23_mes_move 22, exbs_set_move13 24, icon_title_set 31 (stack frame 144 vs 64) not tried further. 2026-11-23 fptosi-cast sweep (try/scratch/d24/fcast.py, log fcast.log): every live stored draft with fptosi() calls and diff <= 60 (84) rescored with the calls rewritten as (s16)(...) and (s32)(...) casts: no MATCH, 21 improved and stored, e.g. pls2d/pls2d_fr6_mov 10 -> 2 (left: beqz where the target has beql before ef_char_move; if/goto/local forms tried), ef_2C58E0/ef_blocking_move 24 -> 8, pshl29/type03_mov_002B8010 and pshl23/pshl23_int 10 -> 6, pls29/type03_pos_set 16 -> 12, pshl05/type00_int_0029D370 26 -> 14. With the casts the 6-8 line ones reduce to the D19/D23 register shift only (a2/a3 where ours a0/a1), so they are a cleaner test set for that cause."
-   },
-   {
     "id": "D25",
     "order": 186,
     "phase": "T1",
@@ -147,24 +129,6 @@
     "done_when": "Each of the 48 is matched (byte-identical ninja, integrated) or parked with its blocker recorded; the remaining boot-path asm list is in the note.",
     "note": "2026-11-23 (P65 closeout rerun): 43 game asm bodies now on the boot path (5 matched since the first count); regenerate the list with tools/recomp_boot_coverage.py. 2026-11-23 runs 3-8 (d25-3..8): 29 integrated (932 -> 903): flCreateTextureFromTIM2_2, rank_demo01, plmemRegisterAlign, dm08_id04, Vms_check_unit, vms_file_exist_ck, GTrPrint, CS_ConfDefault, cpsprsyc, draw_work_model, Sjis2Jis, dm08_id03_move (K&R, by hand), auto_load_disp, nfCheck, flpad_ram_clear, mlPADConfigSet, mlPADGetALL, Vms_check_block, LoadTask, rank_set_sub, draw_work_model_exec, AR_set_model, nfSearch, nfInit, light_set, draw_work_sprite_sub, AR_load_texture_once_memory, load_req, Set_rank_name. 14 boot-path asm left; TU-context diff and best draft per target in try/scratch/swarm_d25_8/raw_results.txt (earlier runs: swarm_d25_3..7): net_rule_set 2 (one or operand order), load_sub 6, ExpandFont 8, LoadBin 8 (one alignment nop), fog_enable_set 10 with the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\" (a 2-line form writing sp1C out of bounds was rejected), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, flPADACRConf 80, nfDisp_Sprite 86, plmemCompact 112, FontPut 142. Opus closers matched 20 of the 29. 2026-11-24 run 9 (d25-9, 5 Opus closers): load_sub integrated (903 -> 902, 76fa6125). 13 boot-path asm left, best draft per target in try/scratch/swarm_d25_9/raw_results.txt: net_rule_set 2 (or operand order, canonicalised by MWCC), ExpandFont 6, LoadBin 8 (alignment nop), fog_enable_set 10 (needs the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\"), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, nfDisp_Sprite 64, flPADACRConf 80, FontPut 90, plmemCompact 112 (prep \"void plmemCompact(void *);=>s32 plmemCompact(void *);\").",
     "origin": "2026-11-23 P65 boot coverage"
-   },
-   {
-    "id": "D28",
-    "order": 188,
-    "phase": "T1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/scratch/swarm_d26_6/raw_results.txt (type0C_int, CS_PauseCheck)",
-     "config/symbol_addrs.txt (pls26_ty0C_tbl__308)",
-     "docs/matching-swarm.md (D26 run 6 notes)"
-    ],
-    "title": "Fix two global typings that block pls26/type0C_int and cs_2DACE0/CS_PauseCheck",
-    "description": "Found in D26 run 6 (2026-11-24). pls26/type0C_int (seeded diff 12) reads s16 pairs at pls26_ty0C_tbl__308+0xC/+0xE, but that symbol (size 0x10) is the function table type0C_move calls, so the pair data at 0x3937CC looks folded into it by the split; check the data layout and xrefs and give the pair table its own symbol (UNVERIFIED until checked). cs_2DACE0/CS_PauseCheck (diff 5) needs lui at; lh %lo(CS_Pause_Work+8)(at), which wants a struct/union-typed CS_Pause_Work; the TU declares it s8[] four times and other functions use it as s8 *.",
-    "done_when": "Both globals have evidence-backed declarations (symbol split or typed extern) with the build byte-identical, and both targets are matched or have a recorded best draft and reason in the note.",
-    "origin": "2026-11-24 D26 run 6 (swarm d26-6)"
    },
    {
     "id": "D29",
@@ -206,8 +170,10 @@
    "D20",
    "D21",
    "D23",
+   "D24",
    "D26",
    "D27",
+   "D28",
    "D30",
    "D31"
   ]
