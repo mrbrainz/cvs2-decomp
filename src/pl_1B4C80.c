@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void pl_sel_disp(PLW *wk);
 static void sel_next_player_set(PLW *wk);
 extern SELECT_WORK SelectWork;
 void tex_sel_sub_wait();
@@ -815,7 +816,49 @@ void tex_sel_sub_wait(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_disp);
+void GTrPrint(s16 x, s16 y, s32 col, char *fmt, ...);
+extern char anon_1089_003CD010[];
+extern char anon_1090_003CD020[];
+extern char anon_1091_003CD040[];
+extern char anon_1092[];
+extern char anon_1093[];
+extern char anon_1094[];
+extern char anon_1095[];
+extern char anon_1096[];
+extern char anon_1097[];
+extern char anon_1098[];
+extern char anon_1099[];
+extern char anon_1100_003CD138[];
+extern s8 stage_type;
+static void pl_sel_disp(PLW *wk) {
+    GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x28, 9, anon_1089_003CD010, wk->unk_548 + 1);
+    if (wk->unk_518[0x14] == 0) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1090_003CD020);
+    } else if (wk->unk_518[0x14] == 1) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1091_003CD040);
+    } else if (wk->unk_518[0x14] == 2) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1092);
+    } else if (wk->unk_518[0x14] == 3) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1093);
+    } else if (wk->unk_518[0x14] == 4) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1094);
+    } else if (wk->unk_518[0x14] == 5) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1095);
+    } else if (wk->unk_518[0x14] == 6) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1096);
+    } else if (wk->unk_518[0x14] == 7) {
+        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1097);
+    }
+    if (SelectWork.unk_04[wk->unk_548] >= 2) {
+        GTrPrint(((s8)wk->unk_548 * 100 + 6) * 4, 0x68, 9, anon_1098, wk->unk_518[4]);
+    }
+    if (SelectWork.unk_04[wk->unk_548] >= 3) {
+        GTrPrint(((s8)wk->unk_548 * 100 + 6) * 4, 0x88, 9, anon_1099, wk->unk_518[8]);
+    }
+    if (wk->unk_548 == 0 && SelectWork.unk_08 >= 3) {
+        GTrPrint(0xC8, 0x108, 9, anon_1100_003CD138, stage_type);
+    }
+}
 
 extern s8 stage_type;
 void sel_stage(PLW *wk) {
