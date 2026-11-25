@@ -830,7 +830,72 @@ void mc_card_move_0010(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 ar
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0010);
 
 void mc_card_move_0011(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0011);
+void mc_card_move_0011(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        if (op_dead_check((s32)wk) == 0 && Sys->unk_000[6] == 6) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 1;
+            wk->disp_flags |= 0x406;
+            *(MCColor *)&wk->alpha = op_argb_tbl[2];
+            wk->unk_07C = 360.0f;
+            wk->unk_080 = 360.0f;
+            wk->timer = 10;
+            { f32 f = wk->unk_07C; wk->unk_070 = f / (f32)wk->timer; }
+            { f32 g = wk->unk_080; wk->unk_074 = g / (f32)wk->timer; }
+            wk->unk_030 = 50.0f;
+            wk->unk_034 = 30.0f;
+            wk->unk_038 = 150.0f;
+            wk->unk_054 = -300.0f;
+            wk->unk_058 = 90.0f;
+            wk->unk_05C = -880.0f;
+            wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
+            wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
+            wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+        } else {
+            break;
+        }
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)wk) == 0) {
+            wk->timer -= 1;
+            if (wk->timer <= 0) {
+                wk->unk_004 += 1;
+                wk->unk_080 = 0.0f;
+                wk->unk_07C = 0.0f;
+                wk->timer2 = 0;
+                wk->unk_030 = -300.0f;
+                wk->unk_034 = 90.0f;
+                wk->unk_038 = -880.0f;
+            } else {
+                wk->unk_07C = wk->unk_07C - wk->unk_070;
+                wk->unk_080 = wk->unk_080 - wk->unk_074;
+                wk->unk_030 = wk->unk_030 + wk->unk_054;
+                wk->unk_034 = wk->unk_034 + wk->unk_058;
+                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+            }
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)wk) == 0) {
+            if (M2C_FIELD(Sys, s16 *, 0xA) >= 100) {
+                wk->unk_002 = 0;
+                wk->unk_004 = 0x63;
+            } else {
+                wk->timer2 += 4;
+                if (wk->timer2 > 360) {
+                    wk->timer2 = 0;
+                }
+                wk->unk_07C = (f32)(wk->timer2 * 2);
+                wk->unk_080 = (f32)wk->timer2;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 typedef struct { f32 x, y, z; } MCPos3;
 extern MCPos3 op_p3_tbl[];
