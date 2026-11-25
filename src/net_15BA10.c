@@ -43,7 +43,75 @@ void network_mode00(void) {
     sel_item00_set();
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode01);
+static s32 menu_sw_get(void);
+static void message_disp(void);
+s32 joy_cancel_ck_each(s8 arg0);
+s32 joy_ok_ck_each(s32 arg0);
+M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, M2C_UNK);
+void network_mode01(void);
+void network_mode01(void) {
+    u16 sw;
+
+    switch (Sys->unk_000[4]) {
+    case 0:
+        Sys->unk_000[4] += 1;
+        screen_fade_set(-1, 0x10, 0);
+        break;
+    case 1:
+        if (screen_fade_ck() == 0) {
+            Sys->unk_000[4] += 1;
+        }
+        break;
+    case 2:
+        Sys->unk_000[4] += 1;
+        break;
+    case 3:
+        if (joy_cancel_ck_each((Sys->unk_000[0x2D] - 1) & 1) != 0 && Sys->unk_000[7] != 2) {
+            Sys->unk_000[7] = 2;
+            CpSnd_cm_sd_Req(0x93, 8);
+            break;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+            sw = menu_sw_get();
+            if (sw & 3) {
+                M2C_FIELD(Sys, s16 *, 0xA) = 0xA;
+                CpSnd_cm_sd_Req(0x90, 8);
+                if (sw & 1) {
+                    Sys->unk_000[7] -= 1;
+                    if (Sys->unk_000[7] < 0) {
+                        Sys->unk_000[7] = 2;
+                    }
+                }
+                if (sw & 2) {
+                    Sys->unk_000[7] += 1;
+                    if (Sys->unk_000[7] > 2) {
+                        Sys->unk_000[7] = 0;
+                    }
+                }
+            } else if (joy_ok_ck_each((s8)((Sys->unk_000[0x2D] - 1) & 1)) != 0) {
+                Sys->unk_000[4] += 1;
+                CpSnd_cm_sd_Req(0x92, 8);
+            }
+        } else {
+            M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+        }
+        message_disp();
+        break;
+    case 4:
+        Sys->unk_000[4] += 1;
+        if (Sys->unk_000[7] != 2) {
+            screen_fade_set(-1, 0x10, 1);
+        }
+        break;
+    case 5:
+        if (screen_fade_ck() == 0) {
+            Sys->unk_000[3] += 1;
+            Sys->unk_000[4] = 0;
+            Sys->unk_000[5] = 0;
+        }
+        break;
+    }
+}
 
 M2C_UNK demo_exit_sub();
 s32 netfile_load_move();
@@ -226,7 +294,6 @@ s32 modem_setting(void) {
 }
 
 extern s16 Psw[];
-static s32 menu_sw_get(void);
 static s32 menu_sw_get(void) {
     s32 var_v0 = 0;
     s8 temp_a1 = Sys->unk_000[0x2D];
@@ -584,7 +651,6 @@ static void menu_model_set(void) {
 void nfSetScale(f32, f32);
 void nfDisp(f32, f32, f32, char *);
 extern u32 *menu_mes_tbl_00382540[];
-static void message_disp(void);
 static void message_disp(void) {
     char sp20[80];
     u32 *s0;
