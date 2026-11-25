@@ -1222,7 +1222,7 @@ static asm void CS_PauseMove082(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw08);
 
-M2C_UNK CS_PauseMove091();
+void CS_PauseMove091(CS_PAUSE_WORK *wk);
 static void CS_PauseDraw09(void);
 static void CS_PauseMove090();
 static void CS_PauseMove092();
@@ -1236,7 +1236,7 @@ static void CS_PauseMove09(void *arg0) {
         CS_PauseMove090();
         break;
     case 1:
-        CS_PauseMove091();
+        CS_PauseMove091(arg0);
         break;
     case 2:
         CS_PauseMove092();
