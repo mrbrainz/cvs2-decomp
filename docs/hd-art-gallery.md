@@ -1,35 +1,93 @@
-# HD art gallery (P126, P127)
+# HD art gallery (P126, P127, P134)
 
-The HD art gallery is a page in the native dashboard app (`tools/dashboard-tauri`, docs/matching-dashboard.md). It lists every image in scope for upscaling and shows each original next to its upscaled version once that file exists. There is no separate web server: the app answers the page, its index and the images in-process (`core/src/gallery.rs`). Everything it reads is disc-derived and gitignored.
+The HD art gallery is a page inside the native dashboard app (`tools/dashboard-tauri`, docs/matching-dashboard.md). It shows every image in scope for upscaling next to its upscaled version, and it is where HD pipeline candidates are reviewed. It has no web server of its own: the app serves the page, its index and the images itself (`core/src/gallery.rs`). Everything it shows is disc-derived and gitignored.
 
-## Open it
+Two kinds of upscale appear in it:
 
-Double-click `Matching Dashboard.command` and click **HD art gallery** in the header (next to Backlog board). The link appears when the checkout has `docs/hd-gallery.html`. The Python dashboard server has no gallery.
+- **Pack files** (`assets/hd/pack/<key>.png`): the accepted upscales. They are what the game would load. They get there by approving a candidate, or by copying a file in by hand (section 4).
+- **Candidates** (`assets/hd/candidates/<key>/<id>/`): what the HD pipeline produced (docs/hd-pipeline.md). Each waits for your approve or reject. The gallery shows them only while the coordinator is running.
 
-- **Sidebar:** progress per group, either one AFS02 texture entry or one sprite set.
-- **Filter:** all, upscaled, missing, issues, candidates in review, any candidate; plus a card-size slider.
-- **Cards:** original on the left (nearest-neighbour), upscale on the right. Click a card for a large side-by-side view.
-- **Rescan:** press it after adding files. The first open of a session scans the exports (a few seconds for about 178,000 files).
-- **Unmatched HD files:** files under the HD folder whose path matches no original.
+## Everyday use
 
-- **Compare view:** clicking a card opens it large with four modes.
-  - *Side by side*: the two images next to each other.
-  - *Wipe*: the upscale laid over the original scaled up to the same size (nearest neighbour). Drag on the image or move the slider: original on the left of the yellow line, upscale on the right.
-  - *Blend*: the slider sets the upscale's opacity.
-  - *Difference*: matching pixels go dark; a shifted upscale shows bright doubled edges.
-  - *Zoom* (fit, 1x, 2x, 4x) and *original pixel grid* draw one magenta cell per original pixel, so you can see whether edges still sit on the original pixel boundaries.
-- **Alignment score:** measured when the view opens, in the page.
-  - The original is scaled up nearest-neighbour to the upscale's size, both are reduced to at most 256 px, and the upscale is shifted up to two original pixels in each direction to find the shift that correlates best (brightness over grey, so transparency counts). Sub-pixel by parabola fit.
-  - It reports that best shift in original and upscaled pixels, the silhouette IoU (overlap of opaque pixels at zero shift; n/a for fully opaque images) and the correlation at zero and at the best shift.
-  - **Score** = 100 x (1 - shift distance in original pixels), floor 0: 100 means no measurable shift; a one-original-pixel shift scores 0. A card is flagged when the shift is 1/4 original pixel (1 upscaled pixel at 4x) or more, at the search limit, or IoU is below 0.9.
-  - Checked on 2026-11-24 with planted shifts: exact 4x nearest-neighbour 100; shifted (1, 0) measured +1.00, +0.00; (0.5, -0.5) measured +0.50, -0.50; (2, 1) on a 256 px texture measured +2.03, +1.04; a smoothed resize 100.
-  - The score measures position only, not quality: a blurry or recoloured upscale that sits in the right place still scores 100.
-- **Score alignment** (toolbar) scores every loaded upscaled card and adds a badge; the info line counts the misaligned ones.
-- **Pipeline candidates (P134):** with the HD coordinator running (`python3 tools/hd_coord.py serve`, docs/hd-pipeline.md), each card shows a strip of its candidates: number and state (in review blue, approved green, rejected grey, invalid red), recipe, method, worker, seconds, hard-check failures (✗) and soft flags (⚑). The info line says whether the coordinator answered and how many candidates wait.
-  - Click a candidate to open it in the compare view in place of the pack file (all four modes, grid and alignment score). Buttons above the details switch between the pack file and each candidate, and between `post.png` (what would go into the pack) and `raw.png` (the model's output).
-  - **Approve** copies the candidate into `assets/hd/pack/` for the key and its duplicates; **reject** needs a reason from the coordinator's list and takes an optional note, keeps the candidate and queues the next recipe. Only candidates in review can be decided; the answer line says what the coordinator did.
-  - The time the candidate was on screen goes with the decision, so `hd_coord.py report` shows time per review.
-  - The gallery never writes the coordinator database: it asks the coordinator over loopback (`CVS2_HD_COORD`, default `127.0.0.1:8765`).
+1. Double-click `Matching Dashboard.command` and click **HD art gallery** in the header (next to Backlog board). The link only appears when the checkout has `docs/hd-gallery.html`. The Python dashboard has no gallery.
+2. The first open of a session scans the exports, which takes a few seconds for about 178,000 images. After you add or change files by hand, press **rescan**.
+3. Pick a group in the sidebar: one AFS02 texture entry, or one character sprite set. The bar under each group shows how much of it has a pack file.
+4. Narrow the cards with the toolbar:
+   - The **class** list (portrait, char_sprite, menu, hud_font, effect, stage, ...) comes from the catalogue.
+   - The **state** list: *all*, *upscaled* (has a pack file), *missing*, *issues* (the pack file breaks a file rule, section 3), *candidates in review*, *any candidate*.
+   - The **size** slider sets the card size.
+5. Each card shows the original on the left (pixels kept sharp) and the pack file on the right ("not yet" when there is none). Below that: name, size, source format and transparency, then any problems in orange. An orange border means the pack file breaks a rule.
+6. Click a card to open the **compare view** (below). Press Esc or **close** to go back.
+
+**Unmatched HD files** in the sidebar lists files under `assets/hd/pack/` whose path matches no original. That is usually a typo or a wrong folder.
+
+## Reviewing pipeline candidates step by step
+
+1. **Start the coordinator** on the coordinator Mac. It owns the candidate list and makes every change.
+   ```bash
+   tools/hd_pipeline.sh start coord --local
+   ```
+   That runs it on this Mac only, which is enough for review. With the workers running (`tools/hd_pipeline.sh start`), review works the same way. Check it with `tools/hd_pipeline.sh status`.
+2. **Open the gallery** and set the state filter to **candidates in review**. The line next to the buttons says `coordinator 127.0.0.1:8765: N in review here`. If it says *coordinator offline*, go back to step 1.
+3. **Read the strip** under each card. There is one tile per candidate for that image, oldest first:
+   - **#id and state.** *In review* (blue border) is waiting for you. *Approved* (green) is the one in the pack. *Rejected* (grey) shows its reason. *Invalid* (red) failed a hard check and was never offered for review.
+   - **recipe · method**: how it was made, for example `seedvr2-lab-bleed · seedvr2` or `nearest-index`.
+   - **worker** (which Mac) and the processing time.
+   - **✗ lines** are hard-check failures, such as a wrong size, a palette broken on a sprite char, or lost transparency. **⚑ lines** are soft flags worth a closer look: colour drift, halo, shift, sprite border match, tile seam. A tile without flags can still be wrong. For example, SeedVR2 changed Ken's expression on a portrait and nothing flagged it.
+4. **Open a candidate.** Click its tile. (Clicking the card itself opens the candidate waiting for review; when none waits, the pack file, or the newest candidate if there is no pack file.)
+   - The candidate takes the place of the upscale in the compare view.
+   - The buttons above the details switch between **pack file** and each candidate. The last button switches between `post.png` (the cleaned-up file that would go into the pack) and `raw.png` (the model's own output), so you can see what post-processing changed.
+   - The details line shows state, recipe, method, worker, time, size and the candidate's folder. Below it are the hard checks, the soft flags and the post-processing notes.
+5. **Compare it with the original.**
+   - Use **wipe** for edges and shape, **difference** for shifts and colour changes, and **blend** for a general look.
+   - Zoom to 2x or 4x with **original pixel grid** on, to see whether outlines still sit on the original pixels.
+   - Read the alignment score under the image. Below 100 means a shift.
+   - For a sprite char, also look at the set's `frames/` export, since chars are pieces of a frame and must still meet their neighbours.
+6. **Decide.**
+   - **Approve** copies `post.png` into `assets/hd/pack/` for this image and every duplicate that follows it. A pack file the pipeline did not write is moved to `assets/hd/pack_replaced/` first.
+   - **Reject**: pick a reason (below), optionally add a note, and press **reject**. The candidate and its files are kept. The coordinator queues the next recipe on this image's list that has not been tried and is not known to cause that problem. When none is left, the image becomes `needs_manual`.
+   - The yellow line under the buttons says what happened, for example `approved #42: pack file written for 1 key(s)` or `rejected #16 (changed_detail): next recipe lanczos-alpha queued`. The card updates in place; no rescan is needed.
+   - Only candidates in review can be decided. The buttons are greyed out for the others, and also when the coordinator is offline.
+7. **Repeat** for the next card. Close the view between cards, or click another tile.
+8. **Check the totals** with `tools/hd_pipeline.sh report`. It shows reviews, approved and rejected, reasons, time per review, and an estimate for the work still waiting. **Stop** with `tools/hd_pipeline.sh stop`.
+
+Time per review is the time the candidate was on screen in the compare view, added up over every time you opened it and paused while the window is hidden. It is sent with your decision.
+
+| Reason | Use it when |
+|---|---|
+| `halo` | a bright or dark rim around the outline that the original does not have |
+| `matte_fringe` | leftover background colour (white or black) along transparent edges |
+| `changed_detail` | the drawing changed: face, expression, hands, logo shapes, anything that is not the original art |
+| `shift_crop` | the image moved or lost a strip at an edge (the alignment score or **difference** shows it) |
+| `palette_error` | sprite char colours or indices wrong: a palette swap in the game would look broken |
+| `colour_drift` | overall colours or brightness moved away from the original |
+| `sprite_seam` | the char no longer meets its neighbours in the frame |
+| `tile_seam` | a repeating texture shows a seam where it wraps |
+| `blur_lacking_detail` | soft or smeared, no better than a plain resize |
+| `artifact` | noise, stray pixels, smudges or patterns the original does not have |
+| `text_damage` | letters or numbers misshapen or unreadable |
+| `other` | anything else; say what in the note |
+
+The gallery never writes the coordinator's database. It reads candidates from the coordinator's loopback `GET /api/candidates`, reads candidate images from their folders, and sends decisions to `POST /api/review` (`CVS2_HD_COORD`, default `127.0.0.1:8765`). Approving and rejecting is a human call. Review from the CLI is still possible: docs/hd-pipeline.md.
+
+## Compare view
+
+- **Side by side**: the original and the upscale next to each other.
+- **Wipe**: the upscale laid over the original, which is scaled up to the same size with sharp pixels. Drag on the image or move the slider: the original is left of the yellow line, the upscale right of it.
+- **Blend**: the slider sets the upscale's opacity.
+- **Difference**: matching pixels go dark. A shifted upscale shows bright doubled edges.
+- **Zoom** (fit, 1x, 2x, 4x). **Original pixel grid** draws one magenta cell per original pixel, so you can see whether edges still sit on the original pixel boundaries.
+- **Score alignment** in the toolbar scores every loaded card that has a pack file and adds a badge. The info line counts the misaligned ones.
+
+### Alignment score
+
+Measured in the page when the view opens, for the pack file or the candidate on screen.
+
+- The original is scaled up with sharp pixels to the upscale's size, and both are reduced to at most 256 px. The upscale is then shifted up to two original pixels in each direction to find the shift that correlates best (brightness over grey, so transparency counts), refined below one pixel by a parabola fit.
+- It reports that best shift in original and upscaled pixels, the silhouette IoU (overlap of opaque pixels at zero shift; n/a for fully opaque images) and the correlation at zero and at the best shift.
+- **Score** = 100 x (1 - shift distance in original pixels), floor 0. 100 means no measurable shift; a shift of one original pixel scores 0. A card is flagged when the shift is 1/4 original pixel (1 upscaled pixel at 4x) or more, at the search limit, or the IoU is below 0.9.
+- Checked on 2026-11-24 with planted shifts: exact 4x nearest-neighbour 100; shifted (1, 0) measured +1.00, +0.00; (0.5, -0.5) measured +0.50, -0.50; (2, 1) on a 256 px texture measured +2.03, +1.04; a smoothed resize 100.
+- The score measures position only, not quality: a blurry or recoloured upscale that sits in the right place still scores 100.
 
 The folders are fixed: originals under `assets/`, upscales under `assets/hd/pack/`, expected scale 4x.
 
