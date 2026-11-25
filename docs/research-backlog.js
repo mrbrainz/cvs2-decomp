@@ -75,6 +75,27 @@
     "note": "2026-11-23: renumbered from R132 (older notes, HISTORY and STATUS use R132). 2026-11-03: parked after repeated hand attempts. 2026-11-03 later: rs_sel_main MATCHED (block-scope `extern SelW SelectWork;` struct view inside the function makes MWCC emit lui at per access; the file-scope u8[] decl stays). Only pls2f/type05_pos_set remains. Try the same trick (block-scope struct extern) on other near-misses with lui-at-per-access diffs. 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
+    "id": "D32",
+    "order": 190,
+    "phase": "T1",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "D29"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md (D29 run 7 notes)",
+     "try/scratch/swarm_d29_7/all_results.txt",
+     ".claude/agents/swarm-matcher.md"
+    ],
+    "title": "D29 run 7 near misses and the 57 band targets with an older D29 pass",
+    "description": "2026-11-25, after D29 run 7: 26 targets ended diff 6-67 in TU context (best drafts in try/scratch/swarm_d29_7*/raw_results.txt), e.g. staff_roll01 6, pl2f_sp02 6, dm06_id05_init 8, pet1e/mv03_02 8, entry_mv03 9, SerifuDraw 11, pshl25_00_mov0 11, esel_tr_ratio 12, dm23_cam_shake_mov 12, cptrans_shd 14, CS_PauseCheckSub 18, bat_800_init 22 (D19-like register shift), cursor_sub2 25, esel_init_sub 25, EndingNameSet 28, plCalcAddress 28, tk_block_mv 32, ge_model_009_sub 32, option_set_common_sub 36 (float colouring), hit_back_sub 38, mes_yesno_put 41 (D30 float-literal folding), CS_PauseMove041 48, esel_crsini_sub 54, recover_hp_calc_s 60, possibility_buy_goods 67. continue/cont_set_0000 matches only through (&player_work[i].unk_4D0)[1]: add a real s16 PLW field at 0x4D2 (pl_entry_mv00 reads the same offset as *(s16 *)wk->unk_4D2) and land it by hand. 57 more 51-150 targets had one D29 pass before the R240 draft refresh; run 7 found most 'blocked' targets stale, so give them one closer pass. pl_1B4C80/pl_sel_sub_end_ck carries a stale submitted MATCH flag (claim and reopen refuse) and tk_32FD80/tk_string_mv_00 a NULL owner (TD-104).",
+    "done_when": "Every listed near miss and every one of the 57 has had one more Opus closer pass (integrated or RESULT recorded); cont_set_0000 landed or its PLW field rejected with evidence; game INCLUDE_ASM before/after in the note.",
+    "note": "",
+    "origin": "2026-11-25 D29 run 7 closeout (Opus 5.5 session)"
+   },
+   {
     "id": "D22",
     "order": 182,
     "phase": "T1",
@@ -129,25 +150,6 @@
     "done_when": "Each of the 48 is matched (byte-identical ninja, integrated) or parked with its blocker recorded; the remaining boot-path asm list is in the note.",
     "note": "2026-11-23 (P65 closeout rerun): 43 game asm bodies now on the boot path (5 matched since the first count); regenerate the list with tools/recomp_boot_coverage.py. 2026-11-23 runs 3-8 (d25-3..8): 29 integrated (932 -> 903): flCreateTextureFromTIM2_2, rank_demo01, plmemRegisterAlign, dm08_id04, Vms_check_unit, vms_file_exist_ck, GTrPrint, CS_ConfDefault, cpsprsyc, draw_work_model, Sjis2Jis, dm08_id03_move (K&R, by hand), auto_load_disp, nfCheck, flpad_ram_clear, mlPADConfigSet, mlPADGetALL, Vms_check_block, LoadTask, rank_set_sub, draw_work_model_exec, AR_set_model, nfSearch, nfInit, light_set, draw_work_sprite_sub, AR_load_texture_once_memory, load_req, Set_rank_name. 14 boot-path asm left; TU-context diff and best draft per target in try/scratch/swarm_d25_8/raw_results.txt (earlier runs: swarm_d25_3..7): net_rule_set 2 (one or operand order), load_sub 6, ExpandFont 8, LoadBin 8 (one alignment nop), fog_enable_set 10 with the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\" (a 2-line form writing sp1C out of bounds was rejected), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, flPADACRConf 80, nfDisp_Sprite 86, plmemCompact 112, FontPut 142. Opus closers matched 20 of the 29. 2026-11-24 run 9 (d25-9, 5 Opus closers): load_sub integrated (903 -> 902, 76fa6125). 13 boot-path asm left, best draft per target in try/scratch/swarm_d25_9/raw_results.txt: net_rule_set 2 (or operand order, canonicalised by MWCC), ExpandFont 6, LoadBin 8 (alignment nop), fog_enable_set 10 (needs the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\"), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, nfDisp_Sprite 64, flPADACRConf 80, FontPut 90, plmemCompact 112 (prep \"void plmemCompact(void *);=>s32 plmemCompact(void *);\").",
     "origin": "2026-11-23 P65 boot coverage"
-   },
-   {
-    "id": "D29",
-    "order": 189,
-    "phase": "T1",
-    "size": "L",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-swarm.md (Orchestrator steps, Runs d26-7b..d26-7f, D26 lessons)",
-     "try/scratch/swarm_d26_7f/lessons.txt",
-     ".claude/agents/swarm-matcher.md"
-    ],
-    "title": "Opus closer swarm over the seeded diff 51-150 band (282 game targets)",
-    "description": "2026-11-24, after D26: matching.db holds 282 live game targets (library TUs per candidates.LIB excluded) at seeded best_diff 51-150 in 110 TUs: 203 workable (26 available, 177 submitted by earlier swarms; 94 at 51-75, 46 at 76-100, 37 at 101-125, 26 at 126-150) and 79 blocked. D26 run 7 waves 2-5 (6 Opus swarm-matcher closers per wave, 33-36 TU-grouped targets) matched 50-75% of diff 24-50 targets at 11-13 points of a Pro 5-hour window per wave; larger functions need a rewrite from the asm with typed structs before tuning (lessons). Run the swarm procedure nearest diff first, TU-grouped, 6 targets per Opus worker, with match_swarm.py prior over try/scratch/swarm_d2* for hints and the D26 lessons file; give blocked targets one pass to check whether their blocker (asm callee, late declaration, stale m2c draft) is gone, as D26 wave 5 found for three. Pool: sqlite3 try/matching/matching.db \"select target,status,best_diff from targets where status in ('available','submitted','blocked') and best_diff between 51 and 150 order by best_diff\" (drop library TUs with candidates.LIB). Local array initializers need their anon moved to config/c_data.txt by hand (strip_c_data, then configure.py, then ninja; see R239 for odd-address cuts); reads through a neighbouring field need a real PLW field (gen_struct) instead.",
-    "done_when": "Every workable pool target has had one Opus closer pass (integrated, or its RESULT line and best draft recorded in try/scratch/swarm_<id>/raw_results.txt); blocked targets checked once; Runs rows and lessons in docs/matching-swarm.md; game INCLUDE_ASM before/after in the note.",
-    "note": "",
-    "origin": "2026-11-24 D26 closeout (Opus 5.5 session)"
    }
   ],
   "completed_ids": [
@@ -174,6 +176,7 @@
    "D26",
    "D27",
    "D28",
+   "D29",
    "D30",
    "D31"
   ]
