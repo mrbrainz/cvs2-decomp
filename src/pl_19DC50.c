@@ -71,7 +71,7 @@ static void pl_over_main(PLW *wk) {
 }
 
 extern void (*pl_entry_jmp__237[2])();
-s32 GTrPrint(s64, s8, M2C_UNK, const char *);
+s32 GTrPrint(s64, s8, M2C_UNK, const char *, ...);
 static void to_attend_sub();
 extern CS_PAUSE_WORK CS_Pause_Work;
 extern u16 Psw[];
