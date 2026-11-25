@@ -169,3 +169,4 @@ anon_128_00393AF0  # type01_int_0028D630 local s16 chr[7] initializer (efct_28CE
 anon_1534  # edit_player_set switch table (body.rodata, D29 leftovers)
 anon_56_003E06D0  # button_config_move switch table (bt.rodata, queue)
 anon_106_003CB970  # network_mode01 switch table (net_15BA10.rodata, queue)
+anon_2283  # super_add switch table (dm.rodata, queue)
