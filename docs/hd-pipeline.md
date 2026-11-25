@@ -12,6 +12,30 @@ Processes every P113 catalogue key across several local machines, keeps every ca
 
 ## Commands
 
+### Start and stop (`tools/hd_pipeline.sh`)
+
+Run from the coordinator Mac; the Mini is driven over SSH. Settings live outside the repo in `~/.cvs2-hd/pipeline.env` (shell syntax): `HD_LAN_HOST` (this Mac's LAN address; default its en0 address), `HD_MINI_SSH` (`user@address` of the Mini), `HD_MINI_KEY` (default `~/.ssh/cvs2_mini`); the rest is listed by `tools/hd_pipeline.sh help`.
+
+```bash
+tools/hd_pipeline.sh start
+```
+
+Opens a Terminal window each for the coordinator (LAN address, also 127.0.0.1), the worker on this Mac and the Mini's worker (an SSH session). Before a worker starts, ComfyUI must answer on that Mac's `127.0.0.1:8188`; if it does not, Comfy Desktop is opened and waited for (up to 3 minutes). Before the Mini starts, `tools/hd_worker.py`, `hd_post.py` and `hd_recipes/` are copied to `~/cvs2-hd-worker/tools/` there. Anything already running is left alone. `start coord`, `start main` or `start mini` starts one; `start --local` starts the coordinator on 127.0.0.1 only and the worker on this Mac (no Mini), e.g. for reviewing. The first `start` asks macOS for permission to control Terminal; allow it once.
+
+```bash
+tools/hd_pipeline.sh stop
+```
+
+Workers first, then the coordinator: Ctrl-C to each, SIGTERM after 10 s if one ignores it (all state is in coord.db and the worker spool). `stop mini`, `stop main`, `stop coord` stop one. Closing a window or pressing Ctrl-C in it does the same.
+
+```bash
+tools/hd_pipeline.sh status
+```
+
+What runs on both Macs, ComfyUI on both, and queue counts and live leases. `tools/hd_pipeline.sh report` prints `hd_coord.py report`. `tools/hd_pipeline.sh run coord|main|mini` runs one process in the current terminal instead of a new window. `HD_DRY=1` prints what would happen. `HD_HD` and `HD_PORT` point the coordinator at a scratch copy (checked 2026-11-25 against a scratch copy of the pilot database on port 8785: status on both Macs, worker code copied to the Mini, the Mini's worker finished one queued `lanczos-alpha` job over the LAN, `stop` ended the coordinator and both workers).
+
+### By hand
+
 On the coordinator Mac (assets/hd/catalogue.json from `python3 tools/hd_catalogue.py build`):
 
 ```bash
