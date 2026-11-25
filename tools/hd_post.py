@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""HD art pre/post-processing and validation (P132). Needs numpy and Pillow: run with the ComfyUI venv python.
+
+process(job, upscalers) turns one coordinator job (source PNG, catalogue facts, recipe snapshot) into a candidate:
+  pre ops   edge_bleed (fill transparent pixels with nearby colour so a model never sees a white matte),
+            wrap_pad (tiled textures: pad by wrapping so the model sees the neighbours across the seam)
+  method    nearest-index (sprite chars), lanczos (Pillow), seedvr2 (callable from hd_worker: local ComfyUI)
+  post ops  wrap_crop, exact_scale, alpha_from_source, dematte, reindex, png_rgba, png_indexed
+  checks    hard gates (a candidate failing one is not reviewable) and soft metrics/flags for review
+Rules: docs/hd-pipeline.md "Validation"."""
+import hashlib, io, struct, time, zlib
+import numpy as np
+from PIL import Image
+
+FORBIDDEN_CHUNKS = (b"gAMA", b"cHRM", b"iCCP", b"sRGB", b"sBIT", b"pHYs")
+GREY = 128.0
+
+
+# ------------------------------------------------------------------ PNG helpers
+def png_chunks(data):
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+    p, out = 8, []
+    while p + 8 <= len(data):
+        n, = struct.unpack(">I", data[p:p + 4]); t = data[p + 4:p + 8]
+        out.append((t, data[p + 8:p + 8 + n])); p += 12 + n
+        if t == b"IEND":
+            break
+    return out
+
+
+def decode_rgba(data):
+    return np.asarray(Image.open(io.BytesIO(data)).convert("RGBA"), dtype=np.uint8)
+
+
+def encode_rgba(rgba, alpha=True):
+    img = Image.fromarray(rgba if alpha else rgba[..., :3], "RGBA" if alpha else "RGB")
+    buf = io.BytesIO(); img.save(buf, "PNG", optimize=False, compress_level=6)
+    return buf.getvalue()
+
+
+def encode_indexed(idx, palette):
+    """4-bit colour type 3 PNG written directly: PLTE = the 16 original colours, tRNS = index 0 transparent."""
+    h, w = idx.shape
+    if idx.max(initial=0) > 15:
+        raise ValueError("index above 15")
+    rows = []
+    for y in range(h):
+        r = idx[y].astype(np.uint8)
+        if w % 2:
+            r = np.append(r, 0)
+        rows.append(b"\0" + bytes((r[0::2] << 4) | r[1::2]))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    plte = b"".join(bytes(c[:3]) for c in palette)
+    trns = bytes([0] + [255] * 15)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 4, 3, 0, 0, 0)) + chunk(b"PLTE", plte)
+            + chunk(b"tRNS", trns) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+
+
+def decode_indexed(data):
+    img = Image.open(io.BytesIO(data))
+    if img.mode != "P":
+        raise ValueError(f"mode {img.mode}, not indexed")
+    return np.asarray(img, dtype=np.uint8)
+
+
+# ------------------------------------------------------------------ array helpers
+def shift(a, dy, dx, fill=0):
+    out = np.full_like(a, fill)
+    h, w = a.shape[:2]
+    ys, yd = (slice(0, h - dy), slice(dy, h)) if dy >= 0 else (slice(-dy, h), slice(0, h + dy))
+    xs, xd = (slice(0, w - dx), slice(dx, w)) if dx >= 0 else (slice(-dx, w), slice(0, w + dx))
+    out[yd, xd] = a[ys, xs]
+    return out
+
+
+def dilate(mask, r):
+    out = mask.copy()
+    for _ in range(r):
+        out = out | shift(out, 1, 0) | shift(out, -1, 0) | shift(out, 0, 1) | shift(out, 0, -1)
+    return out
+
+
+def erode(mask, r):
+    return ~dilate(~mask, r)
+
+
+def nearest(a, s):
+    return np.repeat(np.repeat(a, s, axis=0), s, axis=1)
+
+
+def box_down(a, s):
+    h, w = a.shape[0] // s, a.shape[1] // s
+    return a[:h * s, :w * s].reshape(h, s, w, s, *a.shape[2:]).mean(axis=(1, 3))
+
+
+def lum(rgb):
+    return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+
+
+# ------------------------------------------------------------------ pre ops
+def edge_bleed(rgba, px):
+    """RGB with transparent pixels filled from opaque 4-neighbours, `px` rings out; the rest the mean colour."""
+    rgb = rgba[..., :3].astype(np.float64)
+    have = rgba[..., 3] > 0
+    if have.all():
+        return rgba[..., :3].copy()
+    if not have.any():
+        return np.full_like(rgba[..., :3], 128)
+    mean = rgb[have].mean(axis=0)
+    for _ in range(px):
+        acc = np.zeros_like(rgb); n = np.zeros(have.shape)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            m = shift(have, dy, dx, False)
+            acc += shift(rgb, dy, dx) * m[..., None]; n += m
+        new = ~have & (n > 0)
+        rgb[new] = acc[new] / n[new][:, None]
+        have = have | new
+    rgb[~have] = mean
+    return np.clip(np.rint(rgb), 0, 255).astype(np.uint8)
+
+
+# ------------------------------------------------------------------ methods
+def lanczos(rgb, s):
+    h, w = rgb.shape[:2]
+    return np.asarray(Image.fromarray(rgb, "RGB").resize((w * s, h * s), Image.LANCZOS), dtype=np.uint8)
+
+
+# ------------------------------------------------------------------ post ops
+def exact_scale(rgb, w, h, notes):
+    if rgb.shape[1] == w and rgb.shape[0] == h:
+        return rgb
+    notes.append(f"exact_scale: {rgb.shape[1]}x{rgb.shape[0]} resized to {w}x{h}")
+    return np.asarray(Image.fromarray(rgb, "RGB").resize((w, h), Image.LANCZOS), dtype=np.uint8)
+
+
+def alpha_from_source(src_alpha, kind, s, mode="nearest"):
+    """Binary sources: nearest 4x (edges stay on original pixel boundaries), or mode "smooth": Lanczos-upscaled
+    alpha thresholded at half, still binary but without 4-pixel stair steps. Partial: bilinear, zero where the
+    nearest-upscaled source is transparent and no opaque source pixel touches it."""
+    if kind != "partial" and mode == "smooth":
+        up = np.asarray(Image.fromarray(src_alpha, "L").resize((src_alpha.shape[1] * s, src_alpha.shape[0] * s),
+                                                                Image.LANCZOS), dtype=np.uint8)
+        hi = int(src_alpha.max())
+        return np.where(up.astype(int) * 2 >= hi, hi, 0).astype(np.uint8)
+    if kind == "partial":
+        up = np.asarray(Image.fromarray(src_alpha, "L").resize((src_alpha.shape[1] * s, src_alpha.shape[0] * s),
+                                                                Image.BILINEAR), dtype=np.uint8)
+        allowed = dilate(nearest(src_alpha > 0, s), s // 2)
+        return np.where(allowed, up, 0).astype(np.uint8)
+    return nearest(src_alpha, s)
+
+
+def dematte(rgba, ring, notes, threshold=24.0):
+    """Edge pixels (opaque, within `ring` of transparency) brighter than the colour just inside them by more than
+    `threshold` take that inner colour: removes the light matte a model leaves along transparent edges."""
+    a = rgba[..., 3] > 0
+    inner = erode(a, ring)
+    edge = a & ~inner
+    if not edge.any() or not inner.any():
+        return rgba
+    field = edge_bleed(np.dstack([rgba[..., :3], np.where(inner, 255, 0).astype(np.uint8)]), ring * 2 + 2)
+    hot = edge & (lum(rgba[..., :3].astype(float)) > lum(field.astype(float)) + threshold)
+    out = rgba.copy()
+    out[hot, :3] = field[hot]
+    notes.append(f"dematte: {int(hot.sum())} of {int(edge.sum())} edge pixels replaced")
+    return out
+
+
+def reindex(rgb, src_idx, palette, s):
+    """Each output pixel takes the nearest palette colour among the non-zero indices in the 3x3 source neighbourhood
+    of its source pixel (keeps palette-swap semantics: duplicate colours in palette 0 cannot swap meaning); index 0
+    exactly where the source pixel is 0 (block level)."""
+    pal = np.array([c[:3] for c in palette], dtype=np.float64)
+    out_f = rgb.astype(np.float64)
+    best = np.full(rgb.shape[:2], np.inf); pick = np.zeros(rgb.shape[:2], dtype=np.uint8)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            cand = nearest(shift(src_idx, dy, dx, 0), s)
+            d = ((out_f - pal[cand]) ** 2).sum(axis=2)
+            d[cand == 0] = np.inf
+            better = d < best
+            best[better] = d[better]; pick[better] = cand[better]
+    zero = nearest(src_idx == 0, s)
+    centre = nearest(src_idx, s)
+    pick = np.where(np.isinf(best), centre, pick)
+    pick[zero] = 0
+    return pick
+
+
+# ------------------------------------------------------------------ checks
+def checks(png, job, notes=()):
+    """{"hard": [...], "soft": {...}, "flags": [...]} for a candidate PNG against its job."""
+    hard, soft, flags = [], {}, []
+    s = job["recipe"]["scale"]; w, h = job["w"] * s, job["h"] * s
+    try:
+        chunks = png_chunks(png)
+    except ValueError as e:
+        return {"hard": [str(e)], "soft": {}, "flags": []}
+    names = [t for t, _ in chunks]
+    ihdr = dict(chunks)[b"IHDR"]
+    ow, oh, depth, ctype = struct.unpack(">IIBB", ihdr[:10])
+    soft["png"] = {"w": ow, "h": oh, "depth": depth, "ctype": ctype, "chunks": [t.decode() for t in names]}
+    if (ow, oh) != (w, h):
+        hard.append(f"size {ow}x{oh}, expected {w}x{h} ({s}x)")
+    bad = [t.decode() for t in names if t in FORBIDDEN_CHUNKS]
+    if bad:
+        hard.append(f"colour/metadata chunks {bad} (PNG must carry plain sRGB-less 8-bit or indexed data)")
+    if hard:
+        return {"hard": hard, "soft": soft, "flags": flags}
+    src = decode_rgba(job["source_png"])
+    src_rgb = src[..., :3].astype(np.float64)
+    if job["class"] == "char_sprite":
+        pal = [tuple(c) for c in job["palette"]]
+        d = dict(chunks)
+        if ctype != 3 or depth != 4:
+            hard.append(f"colour type {ctype} depth {depth}: sprite chars must be 4-bit indexed")
+        elif d.get(b"PLTE") != b"".join(bytes(c[:3]) for c in pal):
+            hard.append("PLTE is not the original 16-colour palette 0 in order")
+        elif d.get(b"tRNS", b"")[:1] != b"\0" or any(x != 255 for x in d.get(b"tRNS", b"")[1:]):
+            hard.append("tRNS must make index 0 (only) transparent")
+        if hard:
+            return {"hard": hard, "soft": soft, "flags": flags}
+        idx = decode_indexed(png)
+        src_idx = np.frombuffer(job["indices"], dtype=np.uint8).reshape(job["h"], job["w"])
+        zero_src = nearest(src_idx == 0, s)
+        if not np.array_equal(idx == 0, zero_src):
+            n1 = int(((idx == 0) & ~zero_src).sum()); n2 = int((~(idx == 0) & zero_src).sum())
+            hard.append(f"index 0 differs from the source at block level ({n1} new transparent, {n2} filled pixels)")
+        up = nearest(src_idx, s)
+        same = idx == up
+        soft["index_match"] = round(float(same.mean()), 4)
+        band = np.zeros_like(same); b = s
+        band[:b, :] = band[-b:, :] = True; band[:, :b] = band[:, -b:] = True
+        soft["border_index_match"] = round(float(same[band].mean()), 4)
+        if soft["border_index_match"] < 0.9:
+            flags.append(f"sprite_seam: border indices match the source on {soft['border_index_match']:.0%}")
+        out = np.array(pal, dtype=np.uint8)[idx]
+    else:
+        out = decode_rgba(png)
+        if job["alpha"] != "opaque":
+            if ctype not in (4, 6):
+                hard.append(f"colour type {ctype} has no alpha, the source has {job['alpha']} transparency")
+            outside = (out[..., 3] > 0) & ~dilate(nearest(src[..., 3] > 0, s), s)
+            if outside.any():
+                hard.append(f"{int(outside.sum())} opaque pixels outside the source silhouette (+1 source pixel)")
+        if hard:
+            return {"hard": hard, "soft": soft, "flags": flags}
+    soft.update(metrics(src, out, s, job))
+    if soft["shift_src_px"] >= 0.5:
+        flags.append(f"shift_crop: best alignment shift {soft['shift_src_px']} source px")
+    if soft["colour_drift"] > 12:
+        flags.append(f"colour_drift: mean {soft['colour_drift']} levels after downscale")
+    if soft.get("halo_delta", 0) > 12:
+        flags.append(f"halo: edge ring {soft['halo_delta']} levels brighter than the source's")
+    if soft.get("tile_seam_ratio", 0) > 1.5:
+        flags.append(f"tile_seam: wrap edge difference {soft['tile_seam_ratio']}x the source's")
+    return {"hard": hard, "soft": soft, "flags": flags}
+
+
+def metrics(src, out, s, job):
+    m = {}
+    a_src = src[..., 3] > 0
+    o = out.astype(np.float64)
+    a_out = o[..., 3] / 255.0 if o.shape[2] == 4 else np.ones(o.shape[:2])
+    # alignment at half-source-pixel resolution: brightness over grey so transparency counts (as the gallery)
+    def over_grey(rgb, a):
+        return lum(rgb) * a + GREY * (1 - a)
+    half = max(1, s // 2)
+    so = nearest(over_grey(src[..., :3].astype(np.float64), src[..., 3] / 255.0), 2)
+    oo = box_down(over_grey(o[..., :3], a_out), half)
+    so, oo = so[:oo.shape[0], :oo.shape[1]], oo[:so.shape[0], :so.shape[1]]
+    best = (-2.0, 0, 0)
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            a = shift(oo, dy, dx, GREY)
+            sa, sb = so - so.mean(), a - a.mean()
+            den = np.sqrt((sa * sa).sum() * (sb * sb).sum())
+            c = float((sa * sb).sum() / den) if den else 1.0
+            if c > best[0] + 1e-9 or (abs(c - best[0]) <= 1e-9 and dx * dx + dy * dy < best[1] ** 2 + best[2] ** 2):
+                best = (c, dx, dy)
+    m["shift_src_px"] = round(float(np.hypot(best[1], best[2]) / 2), 2)
+    m["corr"] = round(best[0], 4)
+    down = box_down(o[..., :3], s)
+    if a_src.any():
+        m["colour_drift"] = round(float(np.abs(down - src[..., :3])[a_src].mean()), 2)
+    else:
+        m["colour_drift"] = 0.0
+    if not a_src.all() and a_src.any() and o.shape[2] == 4:
+        def ring_delta(rgb, a, r):
+            edge = a & ~erode(a, r); inner = erode(a, r) & ~erode(a, 2 * r)
+            if not edge.any() or not inner.any():
+                return 0.0
+            l = lum(rgb)
+            return float(l[edge].mean() - l[inner].mean())
+        up = nearest(src[..., :3].astype(np.float64), s)
+        m["halo_delta"] = round(ring_delta(o[..., :3], o[..., 3] > 0, 3) - ring_delta(up, nearest(a_src, s), 3), 2)
+    if job["recipe"]["override"].get("tiles"):
+        def wrap(rgb):
+            return (np.abs(rgb[:, 0] - rgb[:, -1]).mean() + np.abs(rgb[0] - rgb[-1]).mean()) / 2
+        ref = wrap(nearest(src[..., :3].astype(np.float64), s))
+        m["tile_seam_ratio"] = round(float(wrap(o[..., :3]) / max(ref, 1.0)), 3)
+    return m
+
+
+# ------------------------------------------------------------------ the whole job
+def process(job, upscalers):
+    """Run one job. upscalers: {"seedvr2": fn(rgb uint8 HxWx3, recipe) -> rgb uint8}. Returns (raw png bytes,
+    post png bytes, meta dict). Raises on a hard processing error (the worker reports it as a failure)."""
+    rc = job["recipe"]; s = rc["scale"]; notes = []; t0 = time.monotonic(); times = {}
+    src = decode_rgba(job["source_png"])
+    if src.shape[:2] != (job["h"], job["w"]):
+        raise ValueError(f"source PNG {src.shape[1]}x{src.shape[0]}, catalogue {job['w']}x{job['h']}")
+    pad = 0
+    if rc["method"] == "nearest-index":
+        if job["class"] != "char_sprite":
+            raise ValueError("nearest-index is for sprite chars")
+        src_idx = np.frombuffer(job["indices"], dtype=np.uint8).reshape(job["h"], job["w"])
+        idx = nearest(src_idx, s)
+        raw = post = encode_indexed(idx, job["palette"])
+        times["method"] = time.monotonic() - t0
+    else:
+        work = src
+        for op in rc["pre"]:
+            if op["op"] == "wrap_pad":
+                pad = op["px"]; work = np.pad(work, ((pad, pad), (pad, pad), (0, 0)), mode="wrap")
+            elif op["op"] == "edge_bleed":
+                work = np.dstack([edge_bleed(work, op["px"]), np.full(work.shape[:2], 255, np.uint8)])
+        rgb = work[..., :3].copy()
+        times["pre"] = time.monotonic() - t0; t1 = time.monotonic()
+        if rc["method"] == "lanczos":
+            up = lanczos(rgb, s)
+        elif rc["method"] in upscalers:
+            up = upscalers[rc["method"]](rgb, rc)
+        else:
+            raise ValueError(f"no upscaler for method {rc['method']} on this worker")
+        times["method"] = time.monotonic() - t1; t2 = time.monotonic()
+        raw = encode_rgba(up, alpha=False)
+        out_rgba = None; idx = None
+        for op in rc["post"]:
+            k = op["op"]
+            if k == "wrap_crop":
+                p = pad * s; up = up[p:up.shape[0] - p, p:up.shape[1] - p]
+            elif k == "exact_scale":
+                up = exact_scale(up, job["w"] * s, job["h"] * s, notes)
+            elif k == "alpha_from_source":
+                kind = job["alpha"] if job["class"] != "char_sprite" else "binary"
+                out_rgba = np.dstack([up, alpha_from_source(src[..., 3], kind, s, op.get("mode", "nearest"))])
+            elif k == "dematte":
+                out_rgba = dematte(out_rgba if out_rgba is not None else np.dstack([up, np.full(up.shape[:2], 255, np.uint8)]),
+                                   op["ring"], notes)
+            elif k == "reindex":
+                src_idx = np.frombuffer(job["indices"], dtype=np.uint8).reshape(job["h"], job["w"])
+                idx = reindex(up, src_idx, job["palette"], s)
+            elif k == "png_indexed":
+                post = encode_indexed(idx, job["palette"])
+            elif k == "png_rgba":
+                rgba = out_rgba if out_rgba is not None else np.dstack([up, np.full(up.shape[:2], 255, np.uint8)])
+                post = encode_rgba(rgba, alpha=job["alpha"] != "opaque")
+        times["post"] = time.monotonic() - t2
+    t3 = time.monotonic()
+    result = checks(post, job, notes)
+    times["checks"] = time.monotonic() - t3
+    meta = {"notes": notes, "checks": result, "seconds": {k: round(v, 3) for k, v in times.items()},
+            "raw_sha256": hashlib.sha256(raw).hexdigest(), "post_sha256": hashlib.sha256(post).hexdigest()}
+    return raw, post, meta

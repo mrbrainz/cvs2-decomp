@@ -1,0 +1,73 @@
+# HD art recipes (P132; P125 recipe packs reuse this format). No pixels: methods, models, parameters and
+# the pre/post chain per recipe, the ladder of recipes per catalogue class, and per-key overrides.
+# Schema and rules: docs/hd-pipeline.md "Recipes". Keys are catalogue keys (tools/hd_catalogue.py).
+schema = 1
+scale = 4
+
+# ------------------------------------------------------------------ recipes
+[recipe.nearest-index]
+version = 1
+method = "nearest-index"          # sprite chars: each original palette index becomes a 4x4 block
+classes = ["char_sprite"]
+post = [{ op = "png_indexed" }]
+weak_to = ["blur_lacking_detail"] # it adds no detail by design
+
+[recipe.seedvr2-reindex]
+version = 1
+method = "seedvr2"
+classes = ["char_sprite"]
+params = { workflow = "seedvr2_4x.json", unet = "seedvr2_3b_fp16.safetensors", vae = "seedvr2_ema_vae_fp16.safetensors", seed = 20261124, color = "lab" }
+pre = [{ op = "edge_bleed", px = 8 }]
+post = [{ op = "exact_scale" }, { op = "reindex" }, { op = "png_indexed" }]
+weak_to = ["changed_detail", "palette_error", "sprite_seam"]
+
+[recipe.seedvr2-lab-bleed]
+version = 2
+method = "seedvr2"
+classes = ["portrait", "menu", "hud_font", "effect", "other", "stage"]
+params = { workflow = "seedvr2_4x.json", unet = "seedvr2_3b_fp16.safetensors", vae = "seedvr2_ema_vae_fp16.safetensors", seed = 20261124, color = "lab" }
+pre = [{ op = "edge_bleed", px = 8 }]
+post = [{ op = "exact_scale" }, { op = "alpha_from_source", mode = "smooth" }, { op = "dematte", ring = 3 }, { op = "png_rgba" }]
+weak_to = ["changed_detail", "text_damage", "artifact"]
+
+[recipe.seedvr2-lab-wrap]
+version = 1
+method = "seedvr2"
+classes = ["stage"]
+params = { workflow = "seedvr2_4x.json", unet = "seedvr2_3b_fp16.safetensors", vae = "seedvr2_ema_vae_fp16.safetensors", seed = 20261124, color = "lab" }
+pre = [{ op = "wrap_pad", px = 8 }, { op = "edge_bleed", px = 8 }]
+post = [{ op = "wrap_crop" }, { op = "exact_scale" }, { op = "alpha_from_source" }, { op = "png_rgba" }]
+weak_to = ["changed_detail", "artifact"]
+
+[recipe.lanczos-alpha]
+version = 2
+method = "lanczos"                # programmatic: Pillow Lanczos on the bled colour, alpha from the source
+classes = ["portrait", "menu", "hud_font", "effect", "other", "stage"]
+pre = [{ op = "edge_bleed", px = 8 }]
+post = [{ op = "exact_scale" }, { op = "alpha_from_source", mode = "smooth" }, { op = "png_rgba" }]
+weak_to = ["blur_lacking_detail"]
+
+[recipe.lanczos-wrap]
+version = 1
+method = "lanczos"
+classes = ["stage"]
+pre = [{ op = "wrap_pad", px = 8 }, { op = "edge_bleed", px = 8 }]
+post = [{ op = "wrap_crop" }, { op = "exact_scale" }, { op = "alpha_from_source" }, { op = "png_rgba" }]
+weak_to = ["blur_lacking_detail"]
+
+# ------------------------------------------------------------------ ladders: first recipe not yet tried and not weak to a rejection reason
+[ladder]
+char_sprite = ["nearest-index", "seedvr2-reindex"]
+portrait = ["seedvr2-lab-bleed", "lanczos-alpha"]
+menu = ["seedvr2-lab-bleed", "lanczos-alpha"]
+hud_font = ["seedvr2-lab-bleed", "lanczos-alpha"]
+effect = ["seedvr2-lab-bleed", "lanczos-alpha"]
+other = ["seedvr2-lab-bleed", "lanczos-alpha"]
+stage = ["seedvr2-lab-bleed", "lanczos-alpha"]
+
+# ------------------------------------------------------------------ per-key overrides (catalogue key -> settings)
+# tiles: the texture wraps (GS REPEAT); seam checks and the wrap recipes apply. UNVERIFIED per key until P133
+# records the wrap mode from the draw; set here by hand for the pilot.
+[override."tex/afs02_517_m120_0"]
+tiles = true
+ladder = ["seedvr2-lab-wrap", "lanczos-wrap"]
