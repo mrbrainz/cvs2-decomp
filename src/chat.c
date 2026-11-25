@@ -128,6 +128,64 @@ void chat_msg_clean(void) {
     memset(cd, 0, 0xDB8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/chat", Set_ChatMessageColor);
+extern char capcom_id_tbl[7];
+extern u8 color_tbl[8];
+extern char USER_ID[8];
+extern s8 _ctype_[];
+s32 strcmp(const char *, const char *);
+void nfSetColor(s32);
+static void Set_ChatMessageColor(s32 line, u8 type);
+static void Set_ChatMessageColor(s32 line, u8 type) {
+    s32 cap;
+    s32 c;
+
+    cap = (u8)((strcmp((char *)(cd + line * 8), capcom_id_tbl) == 0) ? 1 : 0);
+    switch (type) {
+    case 0:
+        c = *(u8 *)(line + cd + 0xD22);
+        if (c == 0 || !((_ctype_ + 1)[(u8)c] & 4)) {
+            if (cap == 0) {
+                nfSetColor(4);
+            } else {
+                nfSetColor(0x1C);
+            }
+        } else {
+            nfSetColor(color_tbl[((u8)c - 0x30) & 7]);
+        }
+        break;
+    case 1:
+        c = *(u8 *)(line + cd + 0xD54);
+        if (c == 0 || !((_ctype_ + 1)[(u8)c] & 4)) {
+            if (cap == 0) {
+                if (strcmp((char *)(cd + line * 8), USER_ID) == 0) {
+                    nfSetColor(0x1E);
+                } else {
+                    nfSetColor(0x18);
+                }
+            } else {
+                nfSetColor(0x1C);
+            }
+        } else {
+            nfSetColor(color_tbl[((u8)c - 0x30) & 7]);
+        }
+        break;
+    case 2:
+        c = *(u8 *)(line + cd + 0xD86);
+        if (c == 0 || !((_ctype_ + 1)[(u8)c] & 4)) {
+            if (cap == 0) {
+                if (CHAT_LOG_VIEW == 0) {
+                    nfSetColor(0);
+                } else {
+                    nfSetColor(3);
+                }
+            } else {
+                nfSetColor(0x1C);
+            }
+        } else {
+            nfSetColor(color_tbl[((u8)c - 0x30) & 7]);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/chat", chat_msg_disp);
