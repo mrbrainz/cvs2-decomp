@@ -798,7 +798,103 @@ void exbs_set_move01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move02);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move03);
+void exbs_set_move03(PLW *wk) {
+    f32 temp_f0;
+    f32 temp_f0_2;
+    s8 temp_a2;
+
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {                              /* irregular */
+    case 0x0:
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags = 0x417;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_z = 1.0f;
+        wk->timer = 0x258;
+        wk->timer2 = 0x12C;
+        wk->unk_054 = 180.0f / (f32) wk->timer;
+        wk->unk_058 = 5.0f / (f32) wk->timer;
+        wk->unk_05C = -0.3f / (f32) wk->timer;
+        wk->unk_070 = -0.75f / (f32) wk->timer2;
+        /* fallthrough */
+    case 0x1:
+        if (ending_free == 0) {
+            wk->unk_002 = 1;
+        } else {
+            wk->unk_002 = 0;
+        }
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            break;
+        }
+        wk->unk_07C = wk->unk_07C + wk->unk_054;
+        wk->unk_034 = wk->unk_034 + wk->unk_058;
+        temp_f0 = wk->unk_048 + wk->unk_05C;
+        wk->unk_048 = temp_f0;
+        wk->unk_050 = temp_f0;
+        wk->unk_04C = temp_f0;
+        wk->timer2 -= 1;
+        if (wk->timer2 > 0) {
+            temp_f0_2 = wk->scale_x + wk->unk_070;
+            wk->scale_x = temp_f0_2;
+            wk->scale_z = temp_f0_2;
+            wk->scale_y = temp_f0_2;
+            break;
+        }
+        break;
+    case 0x2:
+        if (ending_free == 0) {
+            wk->unk_002 = 1;
+        } else {
+            wk->unk_002 = 0;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+            wk->unk_004 += 1;
+            wk->vel_x = 2;
+            wk->unk_088 = (s16) M2C_FIELD(wk, s32 *, 0x90);
+            wk->unk_02C = model_work + 0x40;
+            break;
+        }
+        break;
+    case 0x3:
+        if (ending_free == 0) {
+            wk->unk_002 = 1;
+        } else {
+            wk->unk_002 = 0;
+        }
+        if (Sys->unk_000[4] >= 9) {
+            wk->unk_004 += 1;
+            wk->vel_x = 1;
+            wk->unk_088 = (s16) M2C_FIELD(wk, s32 *, 0x90);
+            wk->unk_02C = model_work + 0x40;
+            wk->timer = 0x5A;
+            wk->unk_070 = (1.0f - wk->scale_x) / (f32) wk->timer;
+            wk->unk_074 = (1.0f - wk->scale_y) / (f32) wk->timer;
+            wk->unk_078 = (1.0f - wk->scale_z) / (f32) wk->timer;
+            break;
+        }
+        break;
+    case 0x4:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            break;
+        }
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
+        wk->scale_z = wk->scale_z + wk->unk_078;
+        break;
+    case 0x5:
+        comn_dead_ck(wk);
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 extern f32 uv004_tbl[];
 static void uvset04(void *arg0);
