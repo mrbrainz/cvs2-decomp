@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+/* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
+extern s8 pl0f_reach_tbl__1419[40];
 #include "m2c.h"
 s32 pl_rensya();
 s32 pl_at_mv_x(PLW *arg0);
