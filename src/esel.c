@@ -397,7 +397,6 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_netstg);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_handi);
 
-extern s8 CS_Train_Work[];
 void esel_cng(PLW *arg0);
 void esel_cng(PLW *arg0)
 {
