@@ -5,6 +5,7 @@ PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at 
 extern f32 dm20_campos_tbl[2][3];
 extern f32 dm20_camtar_tbl[2][3];
 #include "m2c.h"
+static void dm20_cam_move(void);
 extern union { u8 v_u8[0x28 / 1]; s8 v_s8[0x28 / 1]; } dm20_set_tbl;
 s32 Push_work();
 void dm20_work_mov01();
@@ -136,7 +137,32 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_init);
 
 typedef struct { f32 x, y, z; } DM20Vec;
 static DM20Vec dm20_calc_point3(DM20Vec *arg1, DM20Vec *arg2, s32 arg3, s32 arg4);
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_move);
+extern void (*dm20_work_move_jp__176[2])();
+extern f32 dm20_lnsang_tbl[1];
+extern DM20Vec cam_w[];
+static void dm20_cam_move(void) {
+    struct { s16 timer; s8 pad[4]; s8 voice; } *prev;
+    s32 index;
+    struct { s16 timer; s8 pad[4]; s8 voice; } *cur;
+    s32 count;
+
+    cur = (void *)(dm20_cam_tbl + M2C_FIELD(Sys, s16 *, 0x12) * 8);
+    if (cur->pad[3] != 0) {
+        cam_w[0] = *(DM20Vec *)dm20_campos_tbl[cur->pad[0]];
+        cam_w[1] = *(DM20Vec *)dm20_camtar_tbl[cur->pad[1]];
+        cam_w[4].x = dm20_lnsang_tbl[cur->pad[2]];
+        return;
+    }
+    prev = (void *)(dm20_cam_tbl + (M2C_FIELD(Sys, s16 *, 0x12) - 1) * 8);
+    count = cur->timer;
+    index = count - M2C_FIELD(Sys, s16 *, 0x10);
+    if (prev->pad[0] != cur->pad[0]) {
+        cam_w[0] = dm20_calc_point3((DM20Vec *)dm20_campos_tbl[prev->pad[0]], (DM20Vec *)dm20_campos_tbl[cur->pad[0]], count, index);
+    }
+    if (prev->pad[1] != cur->pad[1]) {
+        cam_w[1] = dm20_calc_point3((DM20Vec *)dm20_camtar_tbl[prev->pad[1]], (DM20Vec *)dm20_camtar_tbl[cur->pad[1]], count, index);
+    }
+}
 
 extern s32 *dm20_mes_tbl[2];
 static void dm20_mes_init(void) {
@@ -205,7 +231,6 @@ static void dm20_work_ini(PLW *wk) {
     wk->unk_002 = rec[7];
 }
 
-extern void (*dm20_work_move_jp__176[2])();
 static void dm20_work_move(PLW *wk) {
     dm20_work_move_jp__176[wk->unk_004]();
 }
