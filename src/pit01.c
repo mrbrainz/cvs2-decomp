@@ -4,14 +4,84 @@
 static void pit01_mv02_00();
 static void pit01_mv01();
 
-INCLUDE_ASM("asm/nonmatchings/pit01", Pit01_set);
+static void pit01_mv00(s32 a0);
+static void pit01_mv02(u8 *arg0);
+extern float vec0[];
+extern u8 model_work[];
+void Pit01_set(PLW *arg0);
+void Pit01_set(PLW *arg0) {
+    typedef struct { f32 x, y, z; } V3;
+    u8 *w;
+    s32 i;
+    s32 n;
+    s8 t;
+
+    for (i = 0; i < 4; i++) {
+        w = (u8 *)Pull_work(0, 5, 1);
+        if (w == 0) return;
+        M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv00;
+        M2C_FIELD(w, PLW **, 0x14) = arg0;
+        M2C_FIELD(w, s32 *, 0x28) |= 0x401;
+        M2C_FIELD(w, s8 *, 0x23) = i;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, PLW **, 0x18) = arg0;
+        *(V3 *)(w + 0x48) = *(V3 *)vec0;
+    }
+    for (i = 0; i < 2; i++) {
+        w = (u8 *)Pull_work(0, 5, 1);
+        if (w == 0) return;
+        M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv00;
+        M2C_FIELD(w, PLW **, 0x14) = arg0;
+        M2C_FIELD(w, s32 *, 0x28) |= 0x401;
+        M2C_FIELD(w, s8 *, 0x23) = 4;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, s8 *, 0x21) = i;
+        M2C_FIELD(w, PLW **, 0x18) = arg0;
+        *(V3 *)(w + 0x48) = *(V3 *)vec0;
+    }
+    if (Sys->unk_03B[0x13] == 1) {
+        n = 1;
+    } else {
+        n = arg0->unk_518[0x15] - arg0->unk_518[0x16];
+    }
+    for (i = 0; i < n; i++) {
+        w = (u8 *)Pull_work(0, 5, 1);
+        if (w == 0) return;
+        M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv01;
+        M2C_FIELD(w, s32 *, 0x28) |= 1;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, s8 *, 0x23) = 0;
+        M2C_FIELD(w, s8 *, 2) = 1;
+        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->unk_548 * 6 + 0x32);
+        M2C_FIELD(w, u8 **, 0x2C) = model_work + 0x40;
+        w = (u8 *)Pull_work(0, 5, 1);
+        if (w == 0) return;
+        M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv01;
+        M2C_FIELD(w, s32 *, 0x28) |= 1;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, s8 *, 0x23) = 1;
+        M2C_FIELD(w, s8 *, 2) = 1;
+        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->unk_548 * 6 + 0x33);
+        M2C_FIELD(w, u8 **, 0x2C) = model_work + 0x40;
+    }
+    w = (u8 *)Pull_work(0, 6, 1);
+    if (w == 0) return;
+    M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv02;
+    M2C_FIELD(w, PLW **, 0x14) = arg0;
+    M2C_FIELD(w, s32 *, 0x28) |= 1;
+    M2C_FIELD(w, s8 *, 0x23) = 0;
+    t = arg0->unk_548;
+    M2C_FIELD(w, s8 *, 0x20) = t;
+    M2C_FIELD(w, s8 *, 0x21) = t;
+    M2C_FIELD(w, s8 *, 1) = arg0->unk_001;
+    M2C_FIELD(w, s8 *, 7) = arg0->unk_1E9;
+}
 
 static void pit01_02();
 static void pit01_03(void *arg0, void *arg1);
 void pit01_00(s32, s32);
 static void pit01_01(s32 arg0, s32 arg1);
 extern u8 model_work[]; void pit01_04();
-static void pit01_mv00(s32 a0);
 static void pit01_mv00(s32 a0) {
     s32 v = M2C_FIELD(a0, s8 *, 0x23);
 
@@ -173,7 +243,6 @@ static void gauge_pull(u8 *arg0, s32 arg1) {
 
 extern u16 groove_gauge_mdl[];
 extern u8 pit01_mv03[];
-static void pit01_mv02(u8 *arg0);
 static void pit01_mv02(u8 *arg0) {
     s32 i;
     u16 *p;
