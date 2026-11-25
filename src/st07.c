@@ -251,7 +251,64 @@ void st07_08_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_09_move);
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_0a_move);
+typedef struct { f32 x, y, z; } st07_vec3;
+extern st07_vec3 st07_s036_pos[12];
+extern st07_vec3 st07_s036_ang[4];
+extern s8 st07_s036_control[6][4];
+void st07_0a_move(void *arg0);
+void st07_0a_move(void *arg0) {
+    PLW *wk = arg0;
+    s8 *ctl = st07_s036_control[wk->unk_022];
+    s32 t;
+
+    if (scroll_work.f06_s16 > ctl[0]) {
+        wk->unk_024 = 1;
+        *(st07_vec3 *)&wk->unk_054 = st07_s036_pos[wk->unk_022];
+        *(st07_vec3 *)&wk->unk_030 = *(st07_vec3 *)&wk->unk_054;
+        *(st07_vec3 *)&wk->unk_070 = st07_s036_ang[ctl[1]];
+        *(st07_vec3 *)&wk->unk_07C = *(st07_vec3 *)&wk->unk_070;
+    } else {
+        wk->unk_024 = -1;
+        *(st07_vec3 *)&wk->unk_054 = st07_s036_pos[wk->unk_022 + 6];
+        *(st07_vec3 *)&wk->unk_030 = *(st07_vec3 *)&wk->unk_054;
+        *(st07_vec3 *)&wk->unk_070 = st07_s036_ang[ctl[2]];
+        *(st07_vec3 *)&wk->unk_07C = *(st07_vec3 *)&wk->unk_070;
+    }
+    if (wk->unk_004 == 0) {
+        if (Sys->unk_03B[0xC6] < 2) {
+            wk->unk_002 = 0;
+            return;
+        }
+        wk->disp_flags = 0xF;
+        if (scroll_work.f3E_s8 < 2) {
+            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * (wk->unk_024 * 2));
+            return;
+        }
+        wk->unk_004++;
+        wk->disp_flags |= 0x10;
+        wk->unk_048 = wk->unk_04C = wk->unk_050 = 1.0f;
+        wk->step = (u8)wk->unk_021 % 8;
+        return;
+    }
+    if (++wk->timer >= 0x20) {
+        wk->timer = 0;
+        wk->timer2 = 8;
+        if (++wk->step >= 8) {
+            wk->step = 0;
+        }
+    }
+    t = wk->timer2;
+    if (t != 0) {
+        if (!((s16)t & 4)) {
+            wk->unk_04C = 0.85f + 0.15f * (f32)((s16)t & 1);
+        }
+        wk->timer2--;
+    } else {
+        wk->unk_034 = wk->unk_058;
+    }
+    wk->unk_088 = wk->unk_023 + wk->step;
+    M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
+}
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_0b_move);
 
