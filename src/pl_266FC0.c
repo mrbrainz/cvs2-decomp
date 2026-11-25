@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+static void vit_rcv_sub(PLW *wk);
 void sp_gauge_sub(PLW *wk);
 void pl_type_set(PLW *wk);
 void pl_range_ck(PLW *wk);
@@ -551,7 +552,58 @@ void vit_rcv_time_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", vit_rcv_sub);
+static void vit_rcv_sub(PLW *wk) {
+    if (wk->unk_005 != 0 || special_req_ck() == 1) {
+        return;
+    }
+    switch (Sys->unk_132[wk->unk_548]) {
+    case 2:
+        break;
+    case 1:
+        if (wk->unk_144 > wk->unk_246) {
+            wk->unk_144 = wk->unk_246;
+            vit_rcv_ok[wk->unk_548] = 0;
+        } else if (vit_rcv_ok[wk->unk_548] != 0) {
+            wk->unk_144 += 200;
+            if (wk->unk_144 > wk->unk_246) {
+                wk->unk_144 = wk->unk_246;
+                vit_rcv_ok[wk->unk_548] = 0;
+            }
+        }
+        break;
+    case 0:
+        return;
+    case 3:
+        return;
+    }
+    if (vit_rcv_ok[wk->unk_548] != 0) {
+        if (Sys->unk_03B[0xB] == 2 || Sys->unk_03B[0xB] == 7) {
+            if (wk->unk_144 == *(s16 *)wk->unk_518) {
+                vit_rcv_ok[wk->unk_548] = 0;
+                return;
+            }
+            wk->unk_144 += 200;
+            if (wk->unk_144 > *(s16 *)wk->unk_518) {
+                wk->unk_144 = *(s16 *)wk->unk_518;
+            }
+        } else {
+            if (wk->unk_144 == wk->unk_148) {
+                vit_rcv_ok[wk->unk_548] = 0;
+                return;
+            }
+            wk->unk_144 += 200;
+            if (wk->unk_144 > wk->unk_148) {
+                wk->unk_144 = wk->unk_148;
+            }
+        }
+    } else if (vit_rcv_timer[wk->unk_548] != 0) {
+        if (--vit_rcv_timer[wk->unk_548] == 0) {
+            vit_rcv_ok[wk->unk_548] = 1;
+        }
+    } else {
+        vit_rcv_ok[wk->unk_548] = 1;
+    }
+}
 
 void timer_dec_sub(PLW *wk) {
     s16 temp_v1_16;
