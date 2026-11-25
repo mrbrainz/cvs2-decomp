@@ -43,7 +43,7 @@ static void ef_piyo_move(void *arg0) {
     ef_piyo_jmp_tbl__54[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-void pos_set(s32);
+static void pos_set(s32 arg0);
 extern u8 model_work[];
 extern struct { s16 x; s16 y; } piyo_pos_tbl[];
 extern struct { u8 a; u8 b; u16 c; } sdt_tbl[];
@@ -94,7 +94,43 @@ void ef_piyo_mov(s32 a0) {
     pos_set(a0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_179D00", pos_set);
+f32 flCos(f32);
+f32 flSin(f32);
+static void pos_set(s32 arg0) {
+    PLW *owner;
+    PLW *wk;
+    f32 c;
+    f32 s;
+    f32 f;
+    u16 t;
+
+    wk = (PLW *)arg0;
+    owner = wk->owner;
+    *(u16 *)&wk->unk_0AC += 0x200;
+    c = flCos(3.1415927f * (360.0f * *(u16 *)&wk->unk_0AC / 65536.0f) / 180.0f);
+    s = flSin(3.1415927f * (360.0f * *(u16 *)&wk->unk_0AC / 65536.0f) / 180.0f);
+    if (owner->dir == 0) {
+        wk->vel_y = owner->pos_x + piyo_pos_tbl[owner->unk_001].x;
+    } else {
+        wk->vel_y = owner->pos_x - piyo_pos_tbl[owner->unk_001].x;
+    }
+    wk->acc_x = owner->pos_y + piyo_pos_tbl[owner->unk_001].y;
+    wk->pos_x = (s32)(32.0f * c + (f32)wk->vel_y);
+    wk->pos_y = (s32)(6.4f * s + (f32)wk->acc_x);
+    wk->unk_024 = owner->unk_024;
+    if (!(s <= 0.0f)) {
+        wk->unk_08B = 1;
+    } else {
+        wk->unk_08B = -1;
+    }
+    t = wk->unk_0AC - 0x4000;
+    if (t >= 0x8000) {
+        f = 0x10000 - t;
+    } else {
+        f = t;
+    }
+    wk->unk_048 = wk->unk_04C = 2.0f * (0.5f + 0.5f * (f / 32768.0f));
+}
 
 void ef_piyo_die(void *arg0) {
     M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
