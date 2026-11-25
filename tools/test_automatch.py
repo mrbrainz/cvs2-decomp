@@ -736,6 +736,23 @@ class SpliceParity(unittest.TestCase):
         self.assertLess(out.index('void f(s32 a) {'), out.index('void h(void) {}'))
         self.assertNotIn('INCLUDE_ASM', out)
 
+    def test_d24_anonymous_union_declaration_is_shared(self):
+        decl = 'extern union { u16 h[0x14]; s8 b[0x28]; } buf;'
+        source = ('#include "common.h"\nvoid g(void) {\n}\n' + decl + '\nvoid h(void) {\n    buf.h[0] = 1;\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+        out = self.splice(source, 'f', '#include "common.h"\n' + decl + '\nvoid f(void) {\n    buf.b[1] = 2;\n}\n')
+        self.assertEqual(out.count(decl), 1)  # one declaration, moved above every user (distinct anonymous types)
+        self.assertLess(out.index(decl), out.index('void h(void)'))
+
+    def test_r240_struct_typed_global_keeps_byte_offsets(self):
+        source = ('#include "common.h"\ntypedef struct { f32 x, y, z, w; } Fad;\nextern Fad fad_tbl[];\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+        out = self.splice(source, 'f', '#include "common.h"\nextern u8 fad_tbl[];\nvoid f(s32 i) {\n'
+                          '    a = *(f32 *)(fad_tbl + i * 0x10 + 4);\n    p = (u8 *)fad_tbl + 0x20;\n}\n')
+        self.assertIn('a = fad_tbl[i].y;', out)  # uncasted byte arithmetic would scale by sizeof(Fad)
+        self.assertIn('p = (u8 *)fad_tbl + 0x20;', out)  # already a byte view: kept
+        self.assertNotIn('extern u8 fad_tbl', out)
+
     def test_r222_helper_the_tu_already_has_is_refused(self):
         draft = '#include "common.h"\nstatic s32 helper(s32 x) {\n    return x;\n}\nvoid f(s32 a) {\n    helper(a);\n}\n'
         for source in ('#include "common.h"\nstatic s32 helper(s32 x) {\n    return x + 1;\n}\nINCLUDE_ASM("asm/nonmatchings/tu", f);\n',

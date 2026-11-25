@@ -1595,7 +1595,8 @@ def _apply_one(s, tu, fn):
     head = keep_forward_decls(head, drop_tu_protos(head, s, fn), s, fn)
     # Anonymous structs have distinct types even when their fields are identical.
     # Move the shared declaration above every user instead of introducing another.
-    for d in re.findall(r"^extern struct \{[^{}]*\} \w+\[[^\]]*\];$", head, re.M):
+    # D24: anonymous unions and scalars too (bt `extern union { u16 h[0x14]; s8 b[0x28]; } button_config_buff;`).
+    for d in re.findall(r"^extern (?:struct|union) \{[^{}]*\} \w+(?:\[[^\]]*\])?;$", head, re.M):
         if d in s:
             s = s.replace(d + "\n", "")
             inc = list(re.finditer(r"^#include .*\n", s, re.M))
