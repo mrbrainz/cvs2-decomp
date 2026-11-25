@@ -392,4 +392,27 @@ u16 set_col_05(s32 arg0) {
     return v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_06);
+extern f32 anon_435_003F1198;
+u16 set_col_06(u16 arg0, u16 arg1);
+u16 set_col_06(u16 arg0, u16 arg1) {
+    u8 a[3];
+    u8 b[3];
+    u8 c[3];
+    u8 sh[4];
+    s32 i;
+    u16 v0;
+    f32 avg;
+
+    *(f32 *)sh = anon_435_003F1198;
+    for (i = 0; i < 3; i++) {
+        a[i] = (arg0 >> sh[i]) & 0x1F;
+        b[i] = (arg1 >> sh[i]) & 0x1F;
+    }
+    avg = (f32)(a[0] + a[1] + a[2]) / 3.0f;
+    v0 = 0x8000;
+    for (i = 0; i < 3; i++) {
+        c[i] = (u32)(avg + b[i] * ((a[i] - avg) / 31.0f));
+        v0 |= (u16)(c[i] << sh[i]);
+    }
+    return v0;
+}
