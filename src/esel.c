@@ -1464,7 +1464,48 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov10);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov11);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov12);
+extern f32 esel_crspos_tbl[][3];
+void esel_work_mov12(PLW *arg0);
+void esel_work_mov12(PLW *arg0) {
+    s16 pl;
+    s16 n;
+    s8 st;
+    s8 c;
+
+    if (Sys->unk_137[0] != 0) {
+        arg0->unk_002 = 0;
+        return;
+    }
+    pl = arg0->unk_023 / 2;
+    n = arg0->unk_023 % 2;
+    if (player_work[pl].vel_y != 1) {
+        arg0->unk_002 = 0;
+        return;
+    }
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->unk_038_bits = 0xC2B3FE77;
+        arg0->unk_002 = 0;
+        esel_com_blink00_ini(arg0, 0, 8, 0x20);
+        break;
+    case 1:
+        arg0->unk_002 = 0;
+        if (player_work[pl].unk_004 > 2) {
+            arg0->unk_004 += 1;
+            break;
+        }
+        esel_com_blink00_mov(arg0);
+        if (n < player_work[pl].unk_518[0x15]) {
+            arg0->unk_002 = 1;
+            c = player_work[pl].unk_518[4 + n];
+            arg0->unk_030 = esel_crspos_tbl[c][0];
+            arg0->unk_034 = esel_crspos_tbl[c][1];
+        }
+        break;
+    }
+}
 
 extern void (*esel_work_mov13_jmp__2178[])();
 void esel_work_mov13(void *arg0);
