@@ -196,10 +196,10 @@ static void dm25_work_set(void) {
 struct batch_vec3 { f32 x, y, z; };
 struct batch_vec4 { f32 x, y, z, w; };
 extern u8 model_work[];
-extern u8 dm25_fad_tbl[];
-extern u8 dm25_pos_tbl[];
+extern f32 dm25_fad_tbl[3][4];
+extern f32 dm25_pos_tbl[12][3];
 extern u8 dm25_set_tbl[];
-extern u8 dm25_tbl[];
+extern s32 dm25_tbl[11];
 static void dm25_work_ini(PLW *wk) {
     void *temp_a2;
     void *temp_a3;
@@ -283,7 +283,7 @@ void dm25_work_mov03(PLW *wk) {
 
 
 extern u8 dm25_set_tbl[];
-extern u8 dm25_tbl[];
+extern s32 dm25_tbl[11];
 static void dm25_work_mov(PLW *wk) {
     s16 temp_v0;
     s32 *temp_a1_2;

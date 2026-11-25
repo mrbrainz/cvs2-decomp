@@ -1672,9 +1672,9 @@ void *arg0;
     return 0;
 }
 
-extern u8 end_ang_tbl[];
-extern u8 end_pos_tbl[];
-extern u8 end_scl_tbl[];
+extern f32 end_ang_tbl[2][3];
+extern f32 end_pos_tbl[11][3];
+extern f32 end_scl_tbl[1][3];
 static s32 ending_set_sub(s32 *arg0_, s32 arg1) {
     typedef struct { f32 x, y, z; } V3x;
 
@@ -1716,9 +1716,9 @@ static s32 ending_set_sub(s32 *arg0_, s32 arg1) {
 }
 
 typedef struct { f32 x, y, z; } EV3;
-extern u8 end_ang_tbl[];
-extern u8 end_pos_tbl[];
-extern u8 end_scl_tbl[];
+extern f32 end_ang_tbl[2][3];
+extern f32 end_pos_tbl[11][3];
+extern f32 end_scl_tbl[1][3];
 void ending_set_sub2(s8 *arg0, s32 arg1);
 void ending_set_sub2(s8 *arg0, s32 arg1) {
     s32 i;
@@ -1820,9 +1820,9 @@ static void exbs_set04(void) {
     ending_set_sub((void *)exbs_set04_tbl, 2);
 }
 
-extern u8 end_ang_tbl[];
-extern u8 end_pos_tbl[];
-extern u8 end_scl_tbl[];
+extern f32 end_ang_tbl[2][3];
+extern f32 end_pos_tbl[11][3];
+extern f32 end_scl_tbl[1][3];
 static void exbs_set05(s64 arg0) {
     typedef struct { f32 x, y, z; } V3l;
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
@@ -1881,7 +1881,7 @@ static void exbs_set05(s64 arg0) {
             fa_temp_v0_22->v = (s8) arg0;
             fa_temp_v0_23->v = 5;
             fa_temp_v0_7->v = 0xD;
-            *(V3l *)((u8 *)temp_v0 + 0x30) = *(V3l *)(end_pos_tbl + 0x78);
+            *(V3l *)((u8 *)temp_v0 + 0x30) = *(V3l *)end_pos_tbl[10];
             *(V3l *)((u8 *)temp_v0 + 0x7C) = *(V3l *)end_ang_tbl;
             *(V3l *)((u8 *)temp_v0 + 0x48) = *(V3l *)end_scl_tbl;
             if (fa_temp_v0_22->v < 0) {
@@ -1941,9 +1941,9 @@ static void exbs_set11(void) {
 }
 
 typedef struct { f32 x, y, z; } V3x;
-extern u8 end_ang_tbl[];
-extern u8 end_pos_tbl[];
-extern u8 end_scl_tbl[];
+extern f32 end_ang_tbl[2][3];
+extern f32 end_pos_tbl[11][3];
+extern f32 end_scl_tbl[1][3];
 void exbs_set12(void) {
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
@@ -2058,9 +2058,9 @@ static void exbs_set13(void) {
 }
 
 typedef struct { f32 x, y, z; } Vec3;
-extern u8 end_ang_tbl[];
-extern u8 end_pos_tbl[];
-extern u8 end_scl_tbl[];
+extern f32 end_ang_tbl[2][3];
+extern f32 end_pos_tbl[11][3];
+extern f32 end_scl_tbl[1][3];
 static void exbs_set14(void) {
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
