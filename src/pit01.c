@@ -193,7 +193,7 @@ static void pit01_mv02(u8 *arg0) {
     arg0[2] = 0;
     w = (u8 *)Pull_work(0, 6, 1);
     if (w == 0) return;
-    *(u8 **)(w + 0x10) = pit01_mv03;
+    *(u8 **)(w + 0x10) = (u8 *)pit01_mv03;
     *(u8 **)(w + 0x14) = s;
     p = groove_gauge_mdl + (((s8 *)s)[0x548] * 4 + g->v * 8);
     for (i = 0; i < 4; i++, p++) {
