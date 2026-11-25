@@ -448,7 +448,50 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_stg);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_netstg);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_handi);
+void esel_sel_handi(PLW *arg0);
+void esel_handi(PLW *arg0);
+void esel_handi(PLW *arg0) {
+    s8 st;
+    s16 t;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        SelectWork.unk_06[arg0->unk_548] = 8;
+        arg0->vel_y = 5;
+        if (arg0->unk_548 == 0) {
+            arg0->acc_y = 2;
+        } else {
+            arg0->acc_y = 1;
+        }
+        SelectWork.unk_14[arg0->unk_548] = 0;
+    case 1:
+        if (arg0->unk_4EC[2] & 0x8770) {
+            cs_snd_ok2(arg0->unk_548);
+            *(u8 *)(arg0->unk_548 + (s32)Sys + 0x160) = SelectWork.unk_06[arg0->unk_548];
+            arg0->unk_004 += 1;
+            arg0->timer = 0x20;
+            SelectWork.unk_14[arg0->unk_548] = 1;
+            break;
+        }
+        esel_sel_handi(arg0);
+        break;
+    case 2:
+        t = arg0->timer - 1;
+        arg0->timer = t;
+        if (t <= 0) {
+            arg0->unk_004 += 1;
+        }
+        break;
+    case 3:
+        arg0->unk_004 = 0;
+        arg0->timer = 0;
+        arg0->acc_y = 0;
+        SelectWork.unk_04[arg0->unk_548] += 1;
+        break;
+    }
+}
 
 void esel_cng(PLW *arg0);
 void esel_cng(PLW *arg0)
