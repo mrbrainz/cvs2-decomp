@@ -1812,7 +1812,52 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess02);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess04);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess05);
+typedef struct { char *p[3]; } CeNames3;
+s32 sprintf(char *, const char *, ...);
+extern char anon_1604[];
+extern char anon_1605[];
+extern CeNames3 anon_1579;
+void omake_sub_mess05(s8 no, f32 arg0);
+void omake_sub_mess05(s8 no, f32 arg0) {
+    char buf[8];
+    CeNames3 names;
+    s8 col[3];
+    s8 i;
+    f32 y;
+    s8 *c;
+    char **n;
+
+    names = anon_1579;
+    y = arg0;
+    col[0] = color_edit_work.bytes[0x19];
+    col[1] = color_edit_work.bytes[0x1A];
+    col[2] = color_edit_work.bytes[0x1B];
+    nfSetColor(0);
+    c = col;
+    n = names.p;
+    for (i = 0; i < 3; i++) {
+        if (*c == 0) {
+            sprintf(buf, anon_1604, *n, *c);
+        } else {
+            sprintf(buf, anon_1605, *n, *c);
+        }
+        if (i == color_edit_work.bytes[6]) {
+            if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+                nfSetColor(2);
+                nfDisp(anon_1541, 152.0f, y, 3.0f);
+            }
+            nfSetColor(4);
+        }
+        nfDisp(buf, 152.0f, y, 3.0f);
+        nfSetColor(0);
+        c++;
+        y = 20.0f + y;
+        n++;
+    }
+    { f32 y1 = arg0 - 2.0f; mes_window_sub(146.0f, y1, 5.0f, 0xFF000000, 62.0f, 64.0f); }
+    { f32 y2 = arg0 - 4.0f;
+    mes_window_sub(144.0f, y2, 5.1f, -1, 66.0f, 68.0f); }
+}
 
 void omake_sub_messxx(void) {
 
