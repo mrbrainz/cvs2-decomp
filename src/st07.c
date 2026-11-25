@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-typedef union { s8 a[0x1000]; struct { s8 p3E_s8[0x3E]; s8 f3E_s8; }; struct { s8 p40_s16[0x40]; s16 f40_s16; }; } scroll_work_W;
+typedef union { s8 a[0x1000]; struct { s8 p3E_s8[0x3E]; s8 f3E_s8; }; struct { s8 p40_s16[0x40]; s16 f40_s16; }; struct { s8 p42_s16[0x42]; s16 f42_s16; }; struct { s8 p06_s16[0x6]; s16 f06_s16; }; } scroll_work_W;
 extern scroll_work_W scroll_work;
 void st07_0d_move();
 void st07_00_move();
