@@ -390,7 +390,31 @@ static void test_triangle_gouraud_truncation(void) {
 }
 
 
+/* P99: presentation rectangles (pillarbox, letterbox, stretch, integer scale, too-small output). */
+static void test_fit_rect(void) {
+    int r[4];
+    port_gfx_fit_rect(1920, 1080, 640, 448, 1, 0, r);   /* 16:9 output, 4:3 -> pillarbox 1440x1080 */
+    CHECK(r[0] == 240 && r[1] == 0 && r[2] == 1440 && r[3] == 1080);
+    port_gfx_fit_rect(1000, 1000, 640, 448, 1, 0, r);   /* square output -> letterbox 1000x750 */
+    CHECK(r[0] == 0 && r[1] == 125 && r[2] == 1000 && r[3] == 750);
+    port_gfx_fit_rect(1920, 1080, 640, 448, 0, 0, r);   /* stretch fills */
+    CHECK(r[0] == 0 && r[1] == 0 && r[2] == 1920 && r[3] == 1080);
+    port_gfx_fit_rect(1920, 1080, 640, 448, 1, 1, r);   /* integer 2x: 896 lines, 4:3 width 1195 */
+    CHECK(r[3] == 896 && r[2] == 1195 && r[0] == 362 && r[1] == 92);
+    port_gfx_fit_rect(1920, 1080, 640, 448, 0, 1, r);   /* integer 2x, own pixel aspect */
+    CHECK(r[2] == 1280 && r[3] == 896 && r[0] == 320 && r[1] == 92);
+    port_gfx_fit_rect(1200, 1800, 640, 448, 0, 1, r);   /* width limits k: 3x would be 1920 wide -> 1x */
+    CHECK(r[2] == 640 && r[3] == 448);
+    port_gfx_fit_rect(1200, 1800, 640, 448, 1, 1, r);   /* 4:3 integer: 2x = 1195 wide fits */
+    CHECK(r[2] == 1195 && r[3] == 896);
+    port_gfx_fit_rect(500, 400, 640, 448, 1, 1, r);     /* smaller than one frame -> fit 4:3 */
+    CHECK(r[2] == 500 && r[3] == 375 && r[1] == 12);
+    port_gfx_fit_rect(0, 0, 640, 448, 1, 0, r);
+    CHECK(r[2] == 0 && r[3] == 0);
+}
+
 int main(void) {
+    test_fit_rect();
     test_swizzle();
     test_sizes();
     test_handles();

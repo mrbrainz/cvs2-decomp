@@ -360,6 +360,7 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
             std::cout << "[vram] flip=" << n << " display_fbp=0x" << std::hex << dispFbp << std::dec << " nonzero=" << nz << std::endl;
         }
         port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
+        if (game_mode) return;  // P99: the player only presents; PNG/RAW/scene captures are probe tools
         bool should_save = false;
         // P04: state-synced captures. CVS2_PROBE_PNG_AFTER="a,b,c:k1,k2,..." saves <png stem>_k<k>.png at the k-th flip
         // after Sys[1..3] (Sys = *(u32 *)0x3F2570) first equals a,b,c (k = 0: that flip). PCSX2 is synced the same
@@ -765,7 +766,9 @@ int main(int argc, char **argv) {
                 if (!state_stop_flip || !end || *end) throw std::runtime_error("invalid CVS2_PROBE_STOP_FLIP");
             }
         }
-        if (!game_mode) cvs2::recomp::on_flip_post = trace_on_flip;
+        // P99: the player presents too (render_on_flip; the state trace and PNG hooks stay probe-only). P96 left
+        // this probe-only, so cvs2 opened no window.
+        cvs2::recomp::on_flip_post = trace_on_flip;
         std::atomic<bool> watchdog{false};
         // Sys 0x3F2570 (pointer, gp_rel): auto_load 0x344B60 dispatches on
         // byte Sys+2 through auto_load_jmp__121; bytes 0..3 are printed with
@@ -801,7 +804,7 @@ int main(int argc, char **argv) {
         if (!game_mode) native_bodies_report();
         if (state_trace) { std::fclose(state_trace); state_trace = nullptr; }
         if (pad_rec) { for (int i = 0; i < 2; ++i) rec_emit(i, cvs2::recomp::flip_count()); std::fputc('\n', pad_rec); std::fclose(pad_rec); pad_rec = nullptr; }
-        if (game_mode) return user_quit ? 0 : 1;
+        if (game_mode) { cvs2::recomp::save_game_config(game); return user_quit ? 0 : 1; }  // P99: window size, fullscreen
         auto snap = ee.snapshot();
         cvs2::recomp::vu1_trace_finish();  // P91
         cvs2::recomp::vu1_native_report();  // P92

@@ -221,39 +221,121 @@ double port_gfx_refresh_hz(void) {
     return 0;
 #endif
 }
-/* Present an arbitrary RGBA8 (bytes R,G,B,A) host frame, e.g. the recomp GS output, scaled to 4:3.
- * The PS2 games here run 640x224 field modes that a TV stretches to 4:3 (P42), so the window logical size
- * is 640x480 whatever the frame height is, and the frame texture has its own size (no port_framebuffer). */
+/* P99 video options. Destination rectangle (x, y, w, h in output pixels) of a fw x fh frame in an out_w x out_h
+ * output. aspect43: the frame is shown at 4:3 display aspect (the PS2 games here run field modes that a TV
+ * stretches to 4:3, P42), with black bars on the long side; otherwise it fills the output (fit) or keeps its own
+ * pixel aspect (integer). integer: the height is the largest whole multiple of fh that fits (and the width k * fw
+ * without aspect43); an output smaller than one frame falls back to fit. Presentation only: the frame is untouched. */
+void port_gfx_fit_rect(int out_w, int out_h, int fw, int fh, int aspect43, int integer, int r[4]) {
+    int w = out_w, h = out_h;
+    if (out_w <= 0 || out_h <= 0 || fw <= 0 || fh <= 0) { r[0] = r[1] = 0; r[2] = out_w > 0 ? out_w : 0; r[3] = out_h > 0 ? out_h : 0; return; }
+    if (integer) {
+        int k = out_h / fh;
+        for (; k >= 1; k--) {
+            h = k * fh;
+            w = aspect43 ? (h * 4 + 1) / 3 : k * fw;
+            if (w <= out_w) break;
+        }
+        if (k < 1) integer = 0;
+    }
+    if (!integer && aspect43) {
+        if ((long long)out_w * 3 > (long long)out_h * 4) { h = out_h; w = (out_h * 4 + 1) / 3; }   /* pillarbox */
+        else { w = out_w; h = (out_w * 3 + 2) / 4; }                                            /* letterbox */
+        if (w > out_w) w = out_w;
+        if (h > out_h) h = out_h;
+    } else if (!integer) { w = out_w; h = out_h; }                                                 /* stretch */
+    r[0] = (out_w - w) / 2; r[1] = (out_h - h) / 2; r[2] = w; r[3] = h;
+}
+static int env_is(const char *name, const char *value, int dflt) {
+    const char *e = getenv(name);
+    return e && *e ? !strcmp(e, value) : dflt;
+}
+static int vo_fs_now = -1, vo_win_w, vo_win_h;   /* fullscreen state and last windowed size (points), P99 */
+/* Window state for saving the settings: windowed size in points (the last one while fullscreen) and fullscreen
+ * flag. Returns 0 when no window was opened. */
+int port_gfx_window_state(int *w, int *h, int *fullscreen) {
+    if (vo_fs_now < 0 || vo_win_w <= 0) return 0;
+    *w = vo_win_w; *h = vo_win_h; *fullscreen = vo_fs_now;
+    return 1;
+}
+#ifdef PORT_HAVE_SDL
+/* F11 or Cmd+Ctrl+F (macOS) toggles borderless fullscreen. Only key-down events are taken from the queue; quit and
+ * close events stay for port_pad_quit_requested. Enter is Start, so Alt+Enter is not used. */
+static void video_events(void) {
+    SDL_Event ev[16];
+    int n, i;
+    while ((n = SDL_PeepEvents(ev, 16, SDL_GETEVENT, SDL_EVENT_KEY_DOWN, SDL_EVENT_KEY_DOWN)) > 0)
+        for (i = 0; i < n; i++) {
+            const SDL_KeyboardEvent *k = &ev[i].key;
+            if (k->repeat) continue;
+            if (k->key == SDLK_F11 || (k->key == SDLK_F && (k->mod & SDL_KMOD_GUI) && (k->mod & SDL_KMOD_CTRL))) {
+                if (!SDL_SetWindowFullscreen(win, !vo_fs_now)) fprintf(stderr, "SDL fullscreen: %s\n", SDL_GetError());
+                else { vo_fs_now = !vo_fs_now; SDL_SyncWindow(win); fprintf(stderr, "[video] fullscreen %s\n", vo_fs_now ? "on" : "off"); fflush(stderr); }
+            }
+        }
+    if (!(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN)) {
+        int w = 0, h = 0;
+        if (SDL_GetWindowSize(win, &w, &h) && w > 0 && h > 0) { vo_win_w = w; vo_win_h = h; }
+        vo_fs_now = 0;
+    } else vo_fs_now = 1;   /* also the green button */
+}
+#endif
+/* Present an arbitrary RGBA8 (bytes R,G,B,A) host frame, e.g. the recomp GS output (P42: own size, shown at 4:3).
+ * P99 settings, read when the window opens (the player sets them from game.ini): PORT_WINDOW_SIZE=WxH (points),
+ * PORT_FULLSCREEN=1 (borderless desktop fullscreen; F11 / Cmd+Ctrl+F toggle), PORT_ASPECT=4:3|stretch,
+ * PORT_SCALE=fit|integer, PORT_FILTER=linear|nearest, PORT_HIDPI=1|0 (draw at the display's pixel density),
+ * PORT_VSYNC=1|0. Default: 960x720 windowed, 4:3, fit, linear, HiDPI, vsync. */
 void port_gfx_present_frame(const uint32_t *px, int w, int h) {
 #ifdef PORT_HAVE_SDL
     static SDL_Texture *ftex;
-    static int ftex_w, ftex_h;
+    static int ftex_w, ftex_h, aspect43 = 1, integer, linear = 1;
+    int ow = 0, oh = 0, r[4];
     if (!px || w <= 0 || h <= 0 || is_headless()) return;
     if (!win) {
-        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
-        int ww = 960, wh = 720;
+        int ww = 960, wh = 720, fs = env_is("PORT_FULLSCREEN", "1", 0);
+        SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
         const char *size = getenv("PORT_WINDOW_SIZE");
+        SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");   /* borderless fullscreen window, no Space */
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
         if (size) {
             int sw = 0, sh = 0;
             if (sscanf(size, "%dx%d", &sw, &sh) == 2 && sw >= 320 && sh >= 240 && sw <= 7680 && sh <= 4320)
                 ww = sw, wh = sh;
         }
-        win = SDL_CreateWindow("Capcom vs. SNK 2", ww, wh, SDL_WINDOW_RESIZABLE);
+        aspect43 = !env_is("PORT_ASPECT", "stretch", 0);
+        integer = env_is("PORT_SCALE", "integer", 0);
+        linear = !env_is("PORT_FILTER", "nearest", 0);
+        if (!env_is("PORT_HIDPI", "0", 0)) flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+        if (fs) flags |= SDL_WINDOW_FULLSCREEN;
+        win = SDL_CreateWindow("Capcom vs. SNK 2", ww, wh, flags);
         ren = win ? SDL_CreateRenderer(win, NULL) : 0;
         if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
+        vo_win_w = ww; vo_win_h = wh; vo_fs_now = fs;
         set_vsync();
+        SDL_SetRenderLogicalPresentation(ren, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
+        fprintf(stderr, "[video] window %dx%d%s aspect=%s scale=%s filter=%s hidpi=%s density=%.2f\n", ww, wh,
+                fs ? " fullscreen" : "", aspect43 ? "4:3" : "stretch", integer ? "integer" : "fit",
+                linear ? "linear" : "nearest", (flags & SDL_WINDOW_HIGH_PIXEL_DENSITY) ? "on" : "off",
+                (double)SDL_GetWindowPixelDensity(win));
+        fflush(stderr);
     }
-    SDL_SetRenderLogicalPresentation(ren, 640, 480, SDL_LOGICAL_PRESENTATION_STRETCH);
+    video_events();
     if (!ftex || ftex_w != w || ftex_h != h) {
         if (ftex) SDL_DestroyTexture(ftex);
         ftex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
-        if (ftex) SDL_SetTextureScaleMode(ftex, SDL_SCALEMODE_LINEAR);  /* bilinear when stretching the frame to the window */
+        if (ftex) SDL_SetTextureScaleMode(ftex, linear ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
         ftex_w = w; ftex_h = h;
     }
     if (!ftex) return;
     SDL_UpdateTexture(ftex, 0, px, w * 4);
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
-    SDL_RenderTexture(ren, ftex, NULL, NULL);  /* null dst: whole 640x480 logical area, i.e. stretched to 4:3 */
+    if (!SDL_GetCurrentRenderOutputSize(ren, &ow, &oh)) ow = oh = 0;
+    port_gfx_fit_rect(ow, oh, w, h, aspect43, integer, r);
+    {
+        SDL_FRect d = {(float)r[0], (float)r[1], (float)r[2], (float)r[3]};
+        SDL_RenderTexture(ren, ftex, NULL, &d);
+    }
     SDL_RenderPresent(ren);
     SDL_PumpEvents();
 #else

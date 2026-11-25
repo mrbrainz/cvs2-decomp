@@ -105,6 +105,45 @@ are saved for later launches. The disc directory must contain `SLUS_202.46`
 and `PS2/`; the original SLUS-20246 ELF SHA-256 is checked before boot. Missing
 data or a different ELF displays an SDL error dialog and is logged.
 
+## Video options (P99)
+
+The player presents the woven 640x448 frame (P58) with these `game.ini` settings; each also has a command-line
+override (`--fullscreen on`, `--aspect stretch`, ...) that is saved like the others:
+
+| Setting | Values (default first) | Effect |
+|---|---|---|
+| `window` | `960x720`, any WxH in points | windowed size; the size the window has on exit is saved |
+| `fullscreen` | `off`, `on` | borderless desktop fullscreen (no macOS Space); **F11** or **Cmd+Ctrl+F** toggles it live, the state on exit is saved |
+| `aspect` | `4:3`, `stretch` | 4:3 display aspect with black pillarbox/letterbox bars, or fill the window |
+| `scale` | `fit`, `integer` | largest size that fits, or the largest whole multiple of the 448 lines (width 4:3 or k x 640); a window smaller than 448 lines falls back to fit |
+| `filter` | `linear`, `nearest` | texture filter for the scale-up |
+| `vsync` | `on`, `off` | host vsync on the renderer (P94 `PORT_VSYNC`) |
+| `hidpi` | `on`, `off` | draw at the display's pixel density (Retina) or at point size |
+| `deinterlace` | `adaptive`, `weave`, `field` | P58 motion-adaptive deinterlace, plain weave (`CVS2_DEINT=0`) or one 224-line field (`CVS2_WEAVE=0`) |
+
+The settings reach `port_gfx_present_frame` (port/shims/host_render.c) as `PORT_FULLSCREEN`, `PORT_ASPECT`,
+`PORT_SCALE`, `PORT_FILTER`, `PORT_VSYNC`, `PORT_HIDPI` and `PORT_WINDOW_SIZE`, read when the window opens; the
+destination rectangle is `port_gfx_fit_rect` (unit test in test_host_gfx). Everything except `deinterlace` is
+presentation only: the frame handed to the window, the PNG/RAW capture hooks and the state-trace frame hash come
+before it. `deinterlace` picks which woven frame the player shows; the probe does not read game.ini and keeps the
+P58 default (adaptive). Only key-down events are taken from the SDL queue, so quit/close still reach
+`port_pad_quit_requested`. Enter is Start, so Alt+Enter is not a toggle.
+
+Before P99 the player never hooked `render_on_flip` (P96 set `on_flip_post` for the probe only), so `cvs2` ran
+without a window; it now presents like the probe, with the state trace and PNG/RAW hooks still probe-only.
+
+Verified 2026-11-25 (macOS arm64, Retina density 2.0, O1 build, saves in try/scratch/p99/save_*): window captures
+of the default (960x720, 1920x1440 px), `--aspect stretch` and 4:3 pillarbox in 1280x720, `--scale integer
+--filter nearest` (macOS clamped the 1400x1000 window to 1400x859; 3x = 1344 lines, 1792 wide, centred, and
+1400x859 was saved on exit), `--hidpi off` (density 1.0, visibly softer) and `--fullscreen on` (3024x1964
+borderless, pillarboxed; window=1280x720 kept) each looked as set, and every value was written to game.ini.
+The P68 pad run is unchanged by presentation: the headless record matches try/scratch/p68/run_a on all 2,600
+flips (state and frame hashes); a windowed probe run with stretch, integer, nearest, HiDPI off and vsync off has a
+trace.csv byte-identical to it; a windowed default run with `CVS2_PROBE_PNG_FLIP` at the nine run_a flips and
+`CVS2_PROBE_RAW` reproduced all 18 PNG/RGBA files byte for byte (try/scratch/p99/run, run_win, run_raw).
+The F11 / Cmd+Ctrl+F toggle was not pressed in these runs (keys cannot be injected into the bare executable from
+here): UNVERIFIED live.
+
 ## Disc image (P97)
 
 `--disc` (and `disc=` in game.ini) also takes the disc image itself: `cvs2 --disc "PATH/your disc.iso"`. Any
