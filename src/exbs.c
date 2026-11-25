@@ -796,7 +796,78 @@ void exbs_set_move01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move02);
+static void exbs_set06(void);
+void exbs_set_move02(PLW *wk) {
+    s8 st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 0x30;
+        wk->alpha = 1.0f;
+        wk->unk_04C = 0.0f;
+        wk->timer = 6;
+        wk->unk_058 = 1.0f / (f32)wk->timer;
+        CpSnd_sl_vo_Req(4, 8, 0);
+    case 1:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            ending_camera_shake_set(0);
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x1E;
+            M2C_FIELD(Sys, s16 *, 0xA) = 1;
+            exbs_set06();
+            wk->timer = 3;
+            wk->unk_04C = 1.0f;
+            break;
+        }
+        wk->unk_04C = wk->unk_04C + wk->unk_058;
+        break;
+    case 2:
+    case 4:
+    case 6:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->timer = 3;
+            wk->unk_04C = 0.0f;
+            if (wk->unk_004 & 1) {
+                wk->vel_x = 10;
+            } else {
+                wk->vel_x = 8;
+            }
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+            break;
+        }
+        wk->unk_04C = wk->unk_04C - wk->unk_058;
+        break;
+    case 3:
+    case 5:
+    case 7:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->timer = 3;
+            wk->unk_04C = 1.0f;
+            break;
+        }
+        wk->unk_04C = wk->unk_04C + wk->unk_058;
+        break;
+    case 8:
+        wk->timer = wk->timer - 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = 0x63;
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_04C = wk->unk_04C - wk->unk_058;
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 void exbs_set_move03(PLW *wk) {
     f32 temp_f0;
@@ -1995,7 +2066,6 @@ static void exbs_set05(s64 arg0) {
 }
 
 extern s32 exbs_set06_tbl;
-static void exbs_set06(void);
 static void exbs_set06(void) {
     typedef struct { f32 x, y, z; } V3f;
     PLW *wk;
