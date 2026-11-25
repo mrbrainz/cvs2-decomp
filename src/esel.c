@@ -12,7 +12,7 @@ extern void (*esel_work_jmp__1531[])();
 static void esel_work_move();
 #include "m2c.h"
 extern union { u8 v_u8[0x33C / 1]; f32 v_f32[0x33C / 4]; } esel_pos_tbl;
-extern union { u8 v_u8[0x20 / 1]; u16 v_u16[0x20 / 2]; } SelectWork;
+extern SELECT_WORK SelectWork;
 s32 Push_work();
 static void esel_work_die();
 
@@ -147,14 +147,14 @@ s32 EasySelectMainMove(void) {
     case 0:
         Sys->unk_000[3] += 1;
         Sys->unk_03B[0x1A] = 0;
-        SelectWork.v_u8[3] = 0;
-        SelectWork.v_u8[2] = 0;
-        SelectWork.v_u8[1] = 0;
-        SelectWork.v_u8[0] = 0;
-        SelectWork.v_u8[5] = 0;
-        SelectWork.v_u8[4] = 0;
+        SelectWork.unk_03 = 0;
+        SelectWork.unk_02 = 0;
+        SelectWork.unk_01 = 0;
+        SelectWork.unk_00 = 0;
+        SelectWork.unk_04[1] = 0;
+        SelectWork.unk_04[0] = 0;
         *(s32 *)((u8 *)Sys + 0x168) = *(u16 *)((u8 *)Sys + 0x168);
-        SelectWork.v_u8[0x1F] = esel_mode_tbl[Sys->unk_03B[0xB]];
+        SelectWork.unk_1F = esel_mode_tbl[Sys->unk_03B[0xB]];
         return 0;
     case 1:
         esel_sub_main();
@@ -164,7 +164,7 @@ s32 EasySelectMainMove(void) {
             Sys->unk_000[2] = 2;
         }
         Sys->unk_000[3] = 0;
-        if (SelectWork.v_u8[0x1F] != 4) {
+        if (SelectWork.unk_1F != 4) {
             if (Sys->unk_03B[0x1E] == 0) {
                 load_player_face(3);
             }
@@ -176,7 +176,7 @@ s32 EasySelectMainMove(void) {
 
 extern void (*easy_sel_main_jmp__66[])();
 static void esel_sub_main(void) {
-    easy_sel_main_jmp__66[SelectWork.v_u8[0]]();
+    easy_sel_main_jmp__66[SelectWork.unk_00]();
 }
 
 M2C_UNK esel_init_sub();
@@ -185,8 +185,8 @@ void esel_init(void);
 void esel_init(void) {
     u32 temp_a0;
 
-    temp_a0 = SelectWork.v_u8[0x0] + 1;
-    SelectWork.v_u8[0x0] = temp_a0;
+    temp_a0 = SelectWork.unk_00 + 1;
+    SelectWork.unk_00 = temp_a0;
     Sys->unk_000[0x2E] = 1;
     Work_init_all(temp_a0);
     Palette_Init();
@@ -198,7 +198,7 @@ void esel_init(void) {
     light_set(0);
     load(0x30);
     load_set(7);
-    if (SelectWork.v_u8[0x1f] != 4) {
+    if (SelectWork.unk_1F != 4) {
         sdStreamStopN();
         sdSelVoiceLoadN();
         CpSnd_na_vo_Req(0x7B, 8);
@@ -214,15 +214,15 @@ M2C_UNK load_req_player_face(M2C_UNK);
 void esel_wait();
 void esel_wait(void) {
     if (LoadBusyCheck() == 0) {
-        SelectWork.v_u8[0x0] += 1;
-        if (SelectWork.v_u8[0x1f] == 0) {
+        SelectWork.unk_00 += 1;
+        if (SelectWork.unk_1F == 0) {
             Sys->unk_000[0x2E] = 0;
         }
         sel_item00_set();
         esel_work_set();
         M2C_FIELD(Sys, s16 *, 0x10) = 0x1E;
         screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0x10), 0);
-        if (SelectWork.v_u8[0x1f] != 4) {
+        if (SelectWork.unk_1F != 4) {
             if (M2C_FIELD(Sys, s32 *, 0x1C) & 1) {
                 CpSnd_stream_play(0xE);
             } else {
@@ -275,25 +275,25 @@ void esel_main(void) {
         }
     }
     M2C_FIELD(Sys, s32 *, 0x1C) += 1;
-    if (SelectWork.v_u16[5] > 0 && SelectWork.v_u8[0x1F] == 5) {
-        SelectWork.v_u16[5] -= 1;
+    if (SelectWork.unk_0A > 0 && SelectWork.unk_1F == 5) {
+        SelectWork.unk_0A -= 1;
     }
-    if (SelectWork.v_u8[0x1C] & 1) {
+    if (SelectWork.unk_1C & 1) {
         esel_pl_main(player_work);
     }
-    if (SelectWork.v_u8[0x1C] & 2) {
+    if (SelectWork.unk_1C & 2) {
         esel_pl_main(&player_work[1]);
     }
-    if (SelectWork.v_u8[0x1F] == 0) {
-        if (SelectWork.v_u8[0x1C] != Sys->unk_03B[0xC9]) {
-            if (SelectWork.v_u8[0x1C] & 1) {
+    if (SelectWork.unk_1F == 0) {
+        if (SelectWork.unk_1C != Sys->unk_03B[0xC9]) {
+            if (SelectWork.unk_1C & 1) {
                 esel_sanka_ini(&player_work[1], 1);
                 cs_snd_ok2(1);
-            } else if (SelectWork.v_u8[0x1C] & 2) {
+            } else if (SelectWork.unk_1C & 2) {
                 esel_sanka_ini(player_work, 0);
                 cs_snd_ok2(0);
             }
-            SelectWork.v_u8[0x1C] |= (u8) Sys->unk_03B[0xC9];
+            SelectWork.unk_1C |= (u8) Sys->unk_03B[0xC9];
         }
     }
     Work_move(5);
@@ -309,10 +309,10 @@ void esel_exit(void) {
     u8 *p;
 
     CS_Train_Work[0x1B] = 0;
-    SelectWork.v_u8[0] += 1;
+    SelectWork.unk_00 += 1;
     p = (u8 *)player_work;
     for (i = 0; i < 2; i++, p += 0x5D0) {
-        if (SelectWork.v_u8[0x1C] & *(s8 *)(p + 0x4D8)) {
+        if (SelectWork.unk_1C & *(s8 *)(p + 0x4D8)) {
             v = *(s8 *)(p + 0x51C);
             *(s8 *)(p + 1) = v;
             *(s8 *)(p + 0x54A) = v;
@@ -332,7 +332,7 @@ void esel_exit(void) {
     }
     trading_data_set();
     *(s16 *)((u8 *)Sys + 0x10) = 0x28;
-    if (SelectWork.v_u8[0x1F] == 4) {
+    if (SelectWork.unk_1F == 4) {
         screen_fade_set(-1, *(s16 *)((u8 *)Sys + 0x10), 1);
     } else {
         screen_fade_set(-1, *(s16 *)((u8 *)Sys + 0x10), 6);
@@ -358,9 +358,9 @@ static s32 esel_crs_seek(s8 pl, s8 id) {
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 12; j++) {
             if (id == cursor_id_003D71D0[i][j]) {
-                SelectWork.v_u8[0xF + pl * 2] = i;
-                SelectWork.v_u8[0xE + pl * 2] = j;
-                SelectWork.v_u8[6 + pl] = id;
+                SelectWork.unk_0E[pl][1] = i;
+                SelectWork.unk_0E[pl][0] = j;
+                SelectWork.unk_06[pl] = id;
                 return 1;
             }
         }
@@ -377,9 +377,9 @@ static void esel_pl_main(void *arg0) {
     u8 temp_a1;
     EselFn *tbl;
 
-    tbl = ((EselFn **)esel_type_jmp)[SelectWork.v_u8[0x1F]];
+    tbl = ((EselFn **)esel_type_jmp)[SelectWork.unk_1F];
     temp_a2 = *(s8 *)((u8 *)arg0 + 0x548);
-    temp_a1 = (SelectWork.v_u8 + 4)[temp_a2];
+    temp_a1 = SelectWork.unk_04[temp_a2];
     tbl[temp_a1](arg0, temp_a1, temp_a2);
 }
 
@@ -405,11 +405,11 @@ void esel_cng(PLW *arg0)
   unsigned short new_var;
   u8 *p;
   opp = arg0->opp;
-  ((u8 *) (&SelectWork.v_u16[2]))[arg0->unk_548] += 1;
+  ((u8 *) (&SelectWork.unk_04))[arg0->unk_548] += 1;
   CS_Train_Work[0x1B] ^= 1;
   new_var = *((u8 *) (&opp->unk_4D2[6]));
-  SelectWork.v_u8[0x1C] |= new_var;
-  p = &((u8 *) (&SelectWork.v_u16[2]))[opp->unk_548];
+  SelectWork.unk_1C |= new_var;
+  p = &((u8 *) (&SelectWork.unk_04))[opp->unk_548];
   if ((*p) == 0)
   {
     *p += 1;
@@ -434,13 +434,13 @@ void esel_end(void *arg0) {
         if (*(s16 *)(w + 0x1C) <= 0) {
             *(s16 *)(w + 0x1C) = 0;
         default:
-            if (SelectWork.v_u8[0x1C] == 3) {
+            if (SelectWork.unk_1C == 3) {
                 t = *(s8 *)(w + 0x548);
-                if ((SelectWork.v_u8[4 + t] == SelectWork.v_u8[4 + (t ^ 1)]) && (SelectWork.v_u8[0] == 2)) {
-                    SelectWork.v_u8[0] = SelectWork.v_u8[0] + 1;
+                if ((SelectWork.unk_04[t] == SelectWork.unk_04[(t ^ 1)]) && (SelectWork.unk_00 == 2)) {
+                    SelectWork.unk_00 = SelectWork.unk_00 + 1;
                 }
             } else {
-                SelectWork.v_u8[0] += 1;
+                SelectWork.unk_00 += 1;
             }
             *(s8 *)(w + 7) = 0;
             if (Sys->unk_03B[0xB] == 5) {
@@ -455,10 +455,10 @@ static s32 esel_char_exit_ck(void *arg0);
 static s32 esel_char_exit_ck(void *arg0) {
     s32 var_v0;
     s8 temp_a3;
-    u8 *base = SelectWork.v_u8;
+    u8 *base = (u8 *)&SelectWork;
 
     var_v0 = 0;
-    if ((s8)SelectWork.v_u8[0x18] == 0) {
+    if ((s8)SelectWork.unk_18 == 0) {
         temp_a3 = M2C_FIELD(arg0, s8 *, 0x52D);
         if (temp_a3 >= 3) {
             var_v0 = 1;
@@ -472,7 +472,7 @@ static s32 esel_char_exit_ck(void *arg0) {
             var_v0 = 1;
             goto block_11;
         }
-    } else if (M2C_FIELD(arg0, s8 *, 0x52D) == (s8)SelectWork.v_u8[0x18]) {
+    } else if (M2C_FIELD(arg0, s8 *, 0x52D) == (s8)SelectWork.unk_18) {
         var_v0 = 1;
 block_11:;
     }
@@ -496,21 +496,21 @@ static void esel_char_rnd(PLW *arg0) {
     s8 sv;
 
     idx = arg0->unk_548;
-    t = SelectWork.v_u8[6 + idx];
+    t = SelectWork.unk_06[idx];
     if (t == 0x31 || t == 0x32 || arg0->acc_x != 0) {
-        q = &SelectWork.v_u8[0x19 + idx];
-        tv = SelectWork.v_u8[0x19 + idx];
+        q = &SelectWork.unk_19[idx];
+        tv = SelectWork.unk_19[idx];
         tv -= 1;
-        SelectWork.v_u8[0x19 + idx] = tv;
+        SelectWork.unk_19[idx] = tv;
         if ((tv & 0xFF) <= 0) {
-            SelectWork.v_u8[0x19 + arg0->unk_548] = 4;
-            prev = SelectWork.v_u8[0x1D + arg0->unk_548];
+            SelectWork.unk_19[arg0->unk_548] = 4;
+            prev = SelectWork.unk_1D[arg0->unk_548];
             flag = Sys->unk_137[0];
             if (M2C_FIELD(Sys, s32 *, 0x1C) % 3 != 0) {
                 flag = 0;
             }
-            SelectWork.v_u8[0x1D + arg0->unk_548] = esel_rnd_same_char_ck(arg0, Rnd() % 48U, prev, flag);
-            sv = ((s8 *)&SelectWork.v_u8[0x1D])[arg0->unk_548];
+            SelectWork.unk_1D[arg0->unk_548] = esel_rnd_same_char_ck(arg0, Rnd() % 48U, prev, flag);
+            sv = ((s8 *)SelectWork.unk_1D)[arg0->unk_548];
             arg0->unk_001 = sv;
             idx = arg0->unk_548;
             cs_snd_chrcur(idx, idx);
@@ -569,10 +569,10 @@ s32 esel_color_set(PLW *wk, s32 arg1) {
         }
     }
     n2 = o->unk_518[0x15];
-    if (n2 != 0 && (SelectWork.v_u8[0x1C] | Sys->unk_03B[0xC8]) == 3) {
+    if (n2 != 0 && (SelectWork.unk_1C | Sys->unk_03B[0xC8]) == 3) {
         for (i = 0; i < (s8)n2; i++) {
             if (o->unk_518[4 + i] == (s8)col) {
-                if (SelectWork.v_u8[0x1F] == 5) {
+                if (SelectWork.unk_1F == 5) {
                     if (o->unk_518[8 + i] != 8) {
                         mask |= 1 << o->unk_518[8 + i];
                     }
@@ -634,7 +634,7 @@ static void esel_sel_ratio(PLW *arg0)
   temp_v1_2 = (u16) ((temp_v1[2] | temp_v1[8]) & 0xC);
   if (temp_v1_2 != 0)
   {
-    new_var = ((s8 *) ((u8 *) (&SelectWork.v_u16[11]))) + arg0->unk_548;
+    new_var = ((s8 *) ((u8 *) (&SelectWork.unk_16))) + arg0->unk_548;
     temp_a3 = new_var;
     temp_a2 = *temp_a3;
     if (temp_v1_2 & 8)
@@ -750,10 +750,10 @@ void esel_work_mov01(PLW *arg0) {
     a = arg0->unk_023 % 2;
     b = arg0->unk_023 / 2;
     arg0->unk_002 = 0;
-    if ((1 << a) & (SelectWork.v_u8[0x1C] | Sys->unk_03B[0xC8])) {
+    if ((1 << a) & (SelectWork.unk_1C | Sys->unk_03B[0xC8])) {
         arg0->unk_002 = 1;
     }
-    if (b != 0 && SelectWork.v_u8[0x1F] == 3 && !(Sys->unk_000[0x2D] & (1 << a))) {
+    if (b != 0 && SelectWork.unk_1F == 3 && !(Sys->unk_000[0x2D] & (1 << a))) {
         arg0->unk_002 = 0;
     }
 }
@@ -776,7 +776,7 @@ void esel_work_mov02_00(PLW *arg0) {
     temp_v1 = arg0->unk_004;
     if (temp_v1 == 0) {
         arg0->unk_004 = (s8) (temp_v1 + 1);
-        sw = SelectWork.v_u8[0x1F];
+        sw = SelectWork.unk_1F;
         arg0->unk_088 = (s16) sp8.bytes[sw];
         arg0->unk_02C = (u8 *) (model_work + 0x40);
         if ((((u32) sw) <= (2U - 1)) || (sw == 5)) {
@@ -799,7 +799,7 @@ void esel_work_mov02_01(PLW *arg0) {
     temp_v1 = arg0->unk_004;
     if (temp_v1 == 0) {
         arg0->unk_004 = (s8) (temp_v1 + 1);
-        sw = SelectWork.v_u8[0x1F];
+        sw = SelectWork.unk_1F;
         if (sw == 1 || sw == 0 || sw == 5) {
             n = spC.bytes[Sys->unk_126[5]];
             if (n >= 0) {
@@ -831,7 +831,7 @@ void esel_work_mov04(PLW *arg0) {
     s32 h;
 
     i = arg0->unk_023;
-    if (!(SelectWork.v_u8[0x1C] & (1 << i)) || player_work[i].vel_y != 0) {
+    if (!(SelectWork.unk_1C & (1 << i)) || player_work[i].vel_y != 0) {
         arg0->unk_002 = 0;
         return;
     }
@@ -847,7 +847,7 @@ void esel_work_mov04(PLW *arg0) {
         arg0->unk_002 = 1;
         break;
     case 1:
-        if (SelectWork.v_u8[0x14 + i] != 0) {
+        if (SelectWork.unk_14[i] != 0) {
             arg0->unk_004 = st + 1;
             arg0->timer = 0;
             *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[c + 9];
@@ -915,7 +915,7 @@ void esel_work_mov06_00(PLW *arg0) {
         arg0->disp_flags |= 0x400;
         *(EselFad *)((u8 *)arg0 + 0x60) = esel_fad_tbl[a + 1];
     }
-    if (SelectWork.v_u8[6 + a] < b + 1) {
+    if (SelectWork.unk_06[a] < b + 1) {
         arg0->unk_002 = 0;
         return;
     }
@@ -952,7 +952,7 @@ set1:
         } else {
             arg0->unk_002 = 0;
         }
-        if (!(SelectWork.v_u8[0x1C] & (1 << idx))) {
+        if (!(SelectWork.unk_1C & (1 << idx))) {
             arg0->unk_002 = 0;
         }
     }
@@ -962,7 +962,7 @@ set1:
         esel_com_blink00_ini(arg0, 0, 4, 0x20);
     }
     esel_com_blink00_mov(arg0);
-    if (SelectWork.v_u8[0x14 + idx] != 0) {
+    if (SelectWork.unk_14[idx] != 0) {
         arg0->disp_flags = arg0->disp_flags & ~0x400;
     } else {
         arg0->disp_flags = arg0->disp_flags | 0x400;
@@ -1021,7 +1021,7 @@ void esel_work_mov0b(PLW *arg0) {
         }
         break;
     case 2:
-        if (SelectWork.v_u8[0x14 + arg0->unk_023] != 0) {
+        if (SelectWork.unk_14[arg0->unk_023] != 0) {
             arg0->unk_004 = (s8)(st + 1);
             arg0->timer2 = player_work[arg0->unk_023].timer;
         } else {
@@ -1038,7 +1038,7 @@ void esel_work_mov0b(PLW *arg0) {
                 arg0->disp_flags = arg0->disp_flags & ~0x400;
                 break;
             }
-            if (SelectWork.v_u8[0x14 + t] == 0) {
+            if (SelectWork.unk_14[t] == 0) {
                 arg0->unk_004 = arg0->unk_004 - 1;
                 arg0->disp_flags = arg0->disp_flags | 0x400;
                 esel_com_blink00_ini(arg0, 0, 3, 0x20);
@@ -1055,7 +1055,7 @@ void esel_work_mov0c(PLW *arg0);
 void esel_work_mov0c(PLW *arg0) {
     s8 st;
 
-    if (((1 << arg0->unk_023) & (SelectWork.v_u8[0x1C] | Sys->unk_03B[0xC8])) || SelectWork.v_u8[0x1F] == 3) {
+    if (((1 << arg0->unk_023) & (SelectWork.unk_1C | Sys->unk_03B[0xC8])) || SelectWork.unk_1F == 3) {
         st = arg0->unk_004;
         if (st == 0) {
             arg0->unk_004 = (s8)(st + 1);
@@ -1083,7 +1083,7 @@ void esel_work_mov0d(void *arg0) {
     temp_v1 = p[4];
     if (temp_v1 == 0) {
         p[4] = (s8)(temp_v1 + 1);
-        if (SelectWork.v_u8[0x1F] == 3) {
+        if (SelectWork.unk_1F == 3) {
             p[2] = 1;
         } else {
             p[2] = 0;
@@ -1186,7 +1186,7 @@ void esel_work_mov13(void *arg0) {
     }
     temp_a2 = (s8)var_v0;
     temp_a1 = (s8)(temp_v1 % 16);
-    if (SelectWork.v_u8[0x1f] != 3) {
+    if (SelectWork.unk_1F != 3) {
         M2C_FIELD(arg0, s8 *, 2) = 0;
         esel_work_die();
         return;
@@ -1212,7 +1212,7 @@ void esel_work_mov13_02(void *arg0) {
 
     temp_a1 = M2C_FIELD(arg0, s8 *, 0x23);
     idx = temp_a1 % 16;
-    val = *((s8 *)((u8 *)&SelectWork.v_u16[11]) + idx);
+    val = *((s8 *)((u8 *)&SelectWork.unk_16) + idx);
     M2C_FIELD(arg0, s32 *, 0x38) = 0xC28BE666;
     M2C_FIELD(arg0, s16 *, 0x88) = (s16) (M2C_FIELD(arg0, s16 *, 0x90) + val);
     M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
@@ -1228,7 +1228,7 @@ void esel_work_mov14(PLW *arg0) {
 
     p1 = &player_work[0];
     p2 = &player_work[1];
-    sw = SelectWork.v_u8[0x1C];
+    sw = SelectWork.unk_1C;
     f = 0;
     if (sw == 3) {
         if (p1->vel_y == 1 && p1->unk_004 != 0) {
@@ -1298,16 +1298,16 @@ void esel_work_mov16(PLW *arg0) {
         arg0->unk_004 = (s8) (temp_a1 + 1);
         arg0->unk_002 = 0;
         *(EselFad *)&arg0->alpha = esel_fad_tbl[4];
-        if (SelectWork.v_u8[0x1f] == 4) {
+        if (SelectWork.unk_1F == 4) {
             arg0->unk_002 = 1;
             break;
         }
-        if ((arg0->unk_023 == 0x30) && ((Sys->unk_126[5] != 0) || ((u32) (SelectWork.v_u8[0x1f] - 2) < 2U))) {
+        if ((arg0->unk_023 == 0x30) && ((Sys->unk_126[5] != 0) || ((u32) (SelectWork.unk_1F - 2) < 2U))) {
             arg0->unk_002 = 1;
             break;
         }
     case 1:
-        if (SelectWork.v_u8[0x1c] == 3) {
+        if (SelectWork.unk_1C == 3) {
             if ((player_work[0].vel_y == 1) && (player_work[0].unk_004 != 0)) {
                 var_v1 = 1;
             }
@@ -1315,9 +1315,9 @@ void esel_work_mov16(PLW *arg0) {
                 var_v1 = 1;
             }
         } else {
-            if ((SelectWork.v_u8[0x1c] & 1) && (player_work[0].vel_y == 1)) {
+            if ((SelectWork.unk_1C & 1) && (player_work[0].vel_y == 1)) {
                 var_v1 = 1;
-            } else if ((SelectWork.v_u8[0x1c] & 2) && (player_work[1].vel_y == 1)) {
+            } else if ((SelectWork.unk_1C & 2) && (player_work[1].vel_y == 1)) {
                 var_v1 = 1;
             }
         }

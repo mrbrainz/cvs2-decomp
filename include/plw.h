@@ -780,6 +780,38 @@ PLW_CHECK(SYS, unk_150, 0x150);
 PLW_CHECK(SYS, unk_158, 0x158);
 /* @endchecks SYS */
 
+/* Character-select work, global SelectWork at 0x470230, size 0x20 (D16, 2026-11-25).
+ * Field widths from every %lo(SelectWork + off) load/store in esel, pl_1B4C80, ratio, dm02, sel_1B97E0 and
+ * sel_1BE5D0 plus the matched indexed accesses; [2] arrays are indexed by PLW.unk_548 (player slot).
+ * Not declared here: several TUs still use their own byte-array views. Meanings UNVERIFIED. */
+typedef struct SELECT_WORK {
+    /* 0x00 */ u8 unk_00;       /* step: index into easy_sel_main_jmp__66 (EasySelectMainMove) and sel_main_main__157 */
+    /* 0x01 */ u8 unk_01;
+    /* 0x02 */ u8 unk_02;
+    /* 0x03 */ u8 unk_03;
+    /* 0x04 */ u8 unk_04[2];    /* per slot: compared pairwise in esel_end / esel_main */
+    /* 0x06 */ u8 unk_06[2];    /* per slot: esel_crsini_sub stores the cursor id */
+    /* 0x08 */ u8 unk_08;       /* lbu in sel_1B97E0, sel_1BE5D0 */
+    /* 0x09 */ u8 unk_09;
+    /* 0x0A */ u16 unk_0A;      /* timer: dm02 compares against PLW.timer, esel counts it down */
+    /* 0x0C */ u16 unk_0C;      /* lhu in dm02/pl_1B4C80, one lh in ratio_select */
+    /* 0x0E */ u8 unk_0E[2][2]; /* per slot pair, esel_crsini_sub [slot][0] = j, [slot][1] = i */
+    /* 0x12 */ u8 unk_12;
+    /* 0x13 */ u8 unk_13;
+    /* 0x14 */ u8 unk_14[2];    /* per slot flag */
+    /* 0x16 */ s8 unk_16[2];    /* per slot, read signed (dm02, esel_sel_gv_sub0) */
+    /* 0x18 */ s8 unk_18;       /* lb everywhere it is read */
+    /* 0x19 */ u8 unk_19[2];    /* per slot */
+    /* 0x1B */ u8 unk_1B;
+    /* 0x1C */ u8 unk_1C;       /* player bits, compared with Sys byte 0x104 */
+    /* 0x1D */ u8 unk_1D[2];    /* per slot character id (esel_char_rnd) */
+    /* 0x1F */ u8 unk_1F;       /* select mode from esel_mode_tbl */
+} SELECT_WORK;
+PLW_CHECK(SELECT_WORK, unk_0A, 0xA);
+PLW_CHECK(SELECT_WORK, unk_16, 0x16);
+PLW_CHECK(SELECT_WORK, unk_1F, 0x1F);
+typedef char check_SELECT_WORK_size[(sizeof(SELECT_WORK) == 0x20) ? 1 : -1];
+
 extern SYS *Sys; /* 0x3F2570, gp-relative */
 extern PLW player_work[2]; /* 0x481780, size 0xBA0 => sizeof(PLW) == 0x5D0 */
 
