@@ -1072,7 +1072,42 @@ void cs_menu_006(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_007);
+void cs_menu_007(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->unk_004;
+    switch (temp_v1) {
+    case 0:
+        wk->unk_004 = temp_v1 + 1;
+        M2C_FIELD(wk, s8 *, 2) = 0;
+        M2C_FIELD(wk, s32 *, 0x28) = M2C_FIELD(wk, s32 *, 0x28) | 0x400;
+        *(V3f *)((u8 *)wk + 0x30) = cs_menu_001_pos[(u8) wk->unk_021];
+        M2C_FIELD(wk, f32 *, 0x38) = -74.99f;
+        /* fallthrough */
+    case 1:
+        if (M2C_FIELD(Sys, s16 *, 0x10) != 0) {
+            *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        } else {
+            *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[0];
+        }
+        if (M2C_FIELD(wk, s8 *, 0x20) != 0) {
+            if (CS_PadInfo[0] == 0) {
+                M2C_FIELD(wk, s8 *, 2) = 1;
+            } else {
+                M2C_FIELD(wk, s8 *, 2) = 0;
+            }
+        } else {
+            if (CS_PadInfo[0] == 0 || CS_PadInfo[4] == 0) {
+                M2C_FIELD(wk, s8 *, 2) = 1;
+            } else {
+                M2C_FIELD(wk, s8 *, 2) = 0;
+            }
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 typedef struct { s8 state; s8 model; s8 kind; u8 id; s8 pos; } MenuModel;
 extern MenuModel menu_model_set00_tbl[3];
