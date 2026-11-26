@@ -327,7 +327,60 @@ void mv03_01(void *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_02);
+void mv03_02(PLW *wk, PLW *other);
+void mv03_02(PLW *wk, PLW *other) {
+    union {
+        V3f f;
+        s16 h[6];
+    } pos;
+    PLW *opp;
+    s8 d;
+
+    opp = other->opp;
+    ef_char_move(wk);
+    if (wk->timer2-- == 0) {
+        wk->timer2 = 1;
+        pos.f = *(V3f *)&opp->pos_fx_x;
+        pos.h[3] += (s16)(64.0f * wk->unk_04C);
+        wk->unk_022 = pl1e_get_dir((u8 *)wk + 0x3C, (M2C_UNK *)&pos);
+        d = wk->unk_022;
+        if ((s8)(-d & 0x1F) - 0x10 < 0) {
+            wk->unk_022 = d + 1;
+        } else {
+            wk->unk_022 = d - 1;
+        }
+    }
+    pl1e_rate_sub(wk, 0x78);
+    if (pet1e_hit_ck(wk) != 0) {
+        wk->timer2 = 0x14;
+        ((s16 *)other->unk_3C0)[5] = 0x14;
+        if (wk->dir == 0) {
+            wk->unk_022 = 4;
+        } else {
+            wk->unk_022 = 0x1C;
+        }
+    }
+    switch (((s16 *)other->unk_3C0)[5]) {
+    case 0:
+        break;
+    case 1:
+        if ((u8) wk->unk_021 != 0) {
+            if (opp->unk_144 < 0) {
+                action_set(wk, 2);
+                return;
+            }
+            wk->unk_021 = (u8) wk->unk_021 - 1;
+            wk->link = pshl1e_set(wk, 1, 1);
+            CpSnd_wk_vo_Req(wk, 0x2B);
+        }
+    default:
+        ((s16 *)other->unk_3C0)[5] -= 1;
+        break;
+    }
+    if (wk->timer-- == 0) {
+        action_set(wk, 2);
+    }
+}
 
 extern void (*pet1e_mv04_jmp__217[])();
 void pet1e_mv04();
