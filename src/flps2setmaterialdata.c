@@ -2,23 +2,38 @@
 #include "plw.h"
 #include "m2c.h"
 
-extern s32 flPs2State[];
+typedef struct {
+    s32 unk_000;
+    s32 pad_004[11];
+    f32 z_scale;
+    s32 pad_034[214];
+    s32 cx;
+    s32 cy;
+} FlPs2State;
+extern FlPs2State flPs2State;
 f32 flPS2ConvScreenFX(f32 arg0);
 f32 flPS2ConvScreenFX(f32 arg0) {
-    arg0 -= (f32)flPs2State[227];
+    arg0 -= (f32)flPs2State.cx;
     return arg0;
 }
 
 f32 flPS2ConvScreenFY(f32 arg0);
 f32 flPS2ConvScreenFY(f32 arg0) {
-    arg0 -= (f32)flPs2State[228];
-    if (flPs2State[0] == 0) {
+    arg0 -= (f32)flPs2State.cy;
+    if (flPs2State.unk_000 == 0) {
         arg0 = 0.5f * arg0;
     }
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ConvScreenFZ);
+f32 flPS2ConvScreenFZ(f32 arg0);
+f32 flPS2ConvScreenFZ(f32 arg0);
+f32 flPS2ConvScreenFZ(f32 arg0) {
+    arg0 -= 1.0f;
+    arg0 = -0.5f * arg0;
+    arg0 *= flPs2State.z_scale;
+    return arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ConvColor);
 

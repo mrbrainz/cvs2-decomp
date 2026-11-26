@@ -107,7 +107,36 @@ void ad_demo_move02(void) {
     screen_fade_set(-1, 4, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_move03);
+void ad_demo_move03(void);
+void ad_demo_move03(void);
+void ad_demo_move03(void) {
+    s16 temp_v0_2;
+    s8 temp_v0;
+
+    M2C_FIELD(Sys, s16 *, 0xC) = (s16)(M2C_FIELD(Sys, s16 *, 0xC) + 1);
+    temp_v0 = Sys->unk_000[6];
+    switch (temp_v0) {
+    case 0:
+        if ((u32)ck_sec >= 0x0196A6D7U) {
+            screen_fade_set(-1, 8, 1);
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 8;
+        }
+        break;
+    case 1:
+        temp_v0_2 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v0_2;
+        if ((s16)temp_v0_2 < 0) {
+            Sys->unk_000[2] += 1;
+        }
+        break;
+    }
+    ad_cam_set(3);
+    Work_move(0);
+    Work_move(1);
+    fog_move();
+    GameTransSet((s32 *)draw_AdDemo);
+}
 
 M2C_UNK ad_demo_set20();
 M2C_UNK ad_demo_set21();
@@ -156,7 +185,38 @@ void ad_demo_move06(void) {
     screen_fade_set(-1, 4, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_move07);
+void draw_AdDemo3();
+void ad_demo_move07(void);
+void ad_demo_move07(void);
+void ad_demo_move07(void) {
+    s16 temp_v0_2;
+    s8 temp_v0;
+
+    M2C_FIELD(Sys, s16 *, 0xC) = (s16)(M2C_FIELD(Sys, s16 *, 0xC) + 1);
+    temp_v0 = Sys->unk_000[6];
+    switch (temp_v0) {
+    case 0:
+        if ((u32)ck_sec >= 0x0255C6F9U) {
+            screen_fade_set(-1, 6, 1);
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 6;
+        }
+        break;
+    case 1:
+        temp_v0_2 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v0_2;
+        if ((s16)temp_v0_2 < 0) {
+            Sys->unk_000[2] += 1;
+        }
+        break;
+    }
+    ad_cam_set(7);
+    Work_move(0);
+    Work_move(1);
+    Work_move(3);
+    fog_move();
+    GameTransSet((s32 *)draw_AdDemo3);
+}
 
 M2C_UNK ad_demo_set40();
 M2C_UNK ad_demo_set41();
@@ -179,7 +239,37 @@ void ad_demo_move08(void) {
     screen_fade_set(-1, 4, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_move09);
+void draw_AdDemo2();
+void ad_demo_move09(void);
+void ad_demo_move09(void);
+void ad_demo_move09(void) {
+    s16 temp_v0_2;
+    s8 temp_v0;
+
+    M2C_FIELD(Sys, s16 *, 0xC) = (s16)(M2C_FIELD(Sys, s16 *, 0xC) + 1);
+    temp_v0 = Sys->unk_000[6];
+    switch (temp_v0) {
+    case 0:
+        if ((u32)ck_sec >= 0x027E78F1U) {
+            screen_fade_set(-1, 6, 1);
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 6;
+        }
+        break;
+    case 1:
+        temp_v0_2 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v0_2;
+        if ((s16)temp_v0_2 < 0) {
+            Sys->unk_000[2] += 1;
+        }
+        break;
+    }
+    ad_cam_set(9);
+    Work_move(0);
+    Work_move(1);
+    fog_move();
+    GameTransSet((s32 *)draw_AdDemo2);
+}
 
 M2C_UNK ad_demo_set50();
 M2C_UNK ad_demo_set51();

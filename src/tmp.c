@@ -68,6 +68,14 @@ INCLUDE_ASM("asm/nonmatchings/tmp", getkbuflen);
 
 INCLUDE_ASM("asm/nonmatchings/tmp", getkbuf);
 
-INCLUDE_ASM("asm/nonmatchings/tmp", iskanji);
+s32 iskanji(s32 arg0);
+s32 iskanji(s32 arg0);
+s32 iskanji(s32 arg0) {
+    s32 c = arg0 & 0xFF;
+    if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC)) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tmp", api_funcent);

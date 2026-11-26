@@ -153,7 +153,18 @@ INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flReloadTexture);
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureSize);
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureBuffWidth);
+s32 flPS2GetTextureBuffWidth(s16 arg0);
+s32 flPS2GetTextureBuffWidth(s16 arg0);
+s32 flPS2GetTextureBuffWidth(s16 arg0) {
+    s32 i;
+
+    for (i = 1; i <= 10; i++) {
+        if ((1 << i) >= arg0) {
+            return i;
+        }
+    }
+    return 1;
+}
 
 static s16 flPS2GetTextureVramBlock(void *tex);
 static s16 flPS2GetTextureVramBlock(void *tex) {
