@@ -406,9 +406,116 @@ void staff_mv03(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv04);
-
 static void work_pos_calc(V3f *dst, V3f *a, V3f *b, s32 total, s32 cur);
+typedef struct { s16 time; s8 pos; s8 ang; s8 scl; s8 flag; } DM29SET;
+typedef struct { u8 mdl; s8 set; } DM29INIT;
+extern DM29INIT init_tbl[];
+extern DM29SET *set_tbl[];
+extern V3f dm29_pos_tbl[];
+extern V3f dm29_ang_tbl[];
+extern V3f dm29_scl_tbl[];
+void staff_mv04(PLW *wk);
+void staff_mv04(PLW *wk);
+void staff_mv04(PLW *wk) {
+    s8 st = wk->unk_004;
+    s16 t;
+    DM29INIT *ini;
+    DM29SET *e;
+    DM29SET *s0;
+    DM29SET *s1;
+    s32 f;
+    V3f p;
+    V3f a;
+    V3f c;
+
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->timer2 = 0xB4;
+        break;
+    case 1:
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if ((s16)t >= 0) {
+            break;
+        }
+        wk->timer2 = 0;
+        wk->unk_004 = wk->unk_004 + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags = wk->disp_flags | 0x17;
+        wk->unk_022 = 0;
+        if (wk->unk_020 <= 6 || wk->unk_020 == 11) {
+            wk->disp_flags = wk->disp_flags | 0x400;
+            if (wk->unk_020 == 0) {
+                wk->scale_x = wk->scale_y = wk->scale_z = 0.3f;
+            } else {
+                wk->scale_x = wk->scale_y = wk->scale_z = 0.8f;
+            }
+        }
+        if (wk->unk_020 >= 7 && wk->unk_020 < 11) {
+            wk->disp_flags = wk->disp_flags | 0x20;
+            wk->alpha = 0.0f;
+            wk->timer2 = 100;
+            wk->unk_054 = 1.0f / (f32)wk->timer2;
+        }
+        ini = &init_tbl[wk->unk_020];
+        e = &set_tbl[ini->set][wk->unk_022];
+        *(V3f *)((u8 *)wk + 0x30) = dm29_pos_tbl[e->pos];
+        *(V3f *)((u8 *)wk + 0x7C) = dm29_ang_tbl[e->ang];
+        *(V3f *)((u8 *)wk + 0x48) = dm29_scl_tbl[e->scl];
+        wk->unk_088 = ini->mdl;
+        M2C_FIELD(wk, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        break;
+    case 2:
+        t = wk->timer - 1;
+        wk->timer = t;
+        if ((s16)t < 0) {
+            wk->unk_022 = wk->unk_022 + 1;
+            ini = &init_tbl[wk->unk_020];
+            e = &set_tbl[ini->set][wk->unk_022];
+            t = e->time;
+            wk->timer = t;
+            if (t < 0) {
+                f = e->flag;
+                if (f == 0) {
+                    wk->unk_004 = 0;
+                } else if ((s8)f < 0) {
+                    Push_work(wk);
+                } else {
+                    wk->unk_004 = wk->unk_004 + 1;
+                }
+                return;
+            }
+        }
+        ini = &init_tbl[wk->unk_020];
+        e = set_tbl[ini->set];
+        s1 = &e[wk->unk_022];
+        if (s1->flag != 0) {
+            *(V3f *)((u8 *)wk + 0x30) = dm29_pos_tbl[s1->pos];
+            *(V3f *)((u8 *)wk + 0x7C) = dm29_ang_tbl[s1->ang];
+            *(V3f *)((u8 *)wk + 0x48) = dm29_scl_tbl[s1->scl];
+            break;
+        }
+        s0 = &e[wk->unk_022 - 1];
+        work_pos_calc(&p, &dm29_pos_tbl[s0->pos], &dm29_pos_tbl[s1->pos], s1->time, s1->time - wk->timer);
+        *(V3f *)((u8 *)wk + 0x30) = p;
+        work_pos_calc(&a, &dm29_ang_tbl[s0->ang], &dm29_ang_tbl[s1->ang], s1->time, s1->time - wk->timer);
+        *(V3f *)((u8 *)wk + 0x7C) = a;
+        work_pos_calc(&c, &dm29_scl_tbl[s0->scl], &dm29_scl_tbl[s1->scl], s1->time, s1->time - wk->timer);
+        *(V3f *)((u8 *)wk + 0x48) = c;
+        if (wk->timer2 != 0) {
+            wk->timer2 -= 1;
+            wk->alpha += wk->unk_054;
+            if (!(wk->alpha < 1.0f)) {
+                wk->alpha = 1.0f;
+            }
+        }
+        break;
+    case 3:
+        break;
+    }
+}
+
 static void work_pos_calc(V3f *dst, V3f *a, V3f *b, s32 total, s32 cur) {
     V3f t;
 
