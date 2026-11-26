@@ -583,14 +583,343 @@ void netfile_save_sub_init(void) {
     vms_routine = 0;
 }
 
-void netfile_save_common(s32, s32);
+static s32 netfile_save_common(s32 arg0, s32 arg1);
 void netfile_save_sub(s32 unused, s8 arg1);
 void netfile_save_sub(s32 unused, s8 arg1) {
     mc_w[2] = 0x41;
     netfile_save_common((s32) arg1, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_common);
+s32 bupSaveData(s32);
+extern s8 dialog_signal;
+void tk_disp_dialog(u8);
+void tk_erase_dialog(u8);
+void tk_disp_dialog2(u8, s8 *, s32);
+s32 Vms_drive_check_unit(s32);
+s32 Vms_format(s32, s32);
+s32 bupCheckDatafile2(s32);
+s32 bupCheckNetfile2(s32);
+s32 bupCheckFreeData2(s32);
+s32 bupCheckFreeNetfile2(s32);
+s32 bupSaveNetfile(s32);
+static s32 netfile_save_common(s32 arg0, s32 arg1) {
+    s32 ret;
+    s32 r;
+    u16 sw;
+
+    ret = 0;
+    switch (M2C_FIELD(Sys, s16 *, 0x10)) {
+    case 0:
+        if (arg1 != 0) {
+            r = bupCheckDatafile2(arg0);
+        } else {
+            r = bupCheckNetfile2(arg0);
+        }
+        switch (r) {
+        case -1:
+            break;
+        case 0:
+        res_zero:
+            if ((s8)arg1 == 0) {
+                mc_mes_no = 0x80;
+                tk_disp_dialog(mc_mes_no);
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x19;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0x78;
+                mc_vm_f = 1;
+                mc_r_no = 0;
+            } else {
+                M2C_FIELD(Sys, s16 *, 0x10) += 1;
+                vms_routine = 0;
+            }
+            break;
+        case 1:
+        res_one:
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x14;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0x20;
+            if (arg1 != 0) {
+                mc_mes_no = 0x22;
+            } else if (arg0 < 2) {
+                mc_mes_no = 0x31;
+            } else {
+                mc_mes_no = 0x7D;
+            }
+            tk_disp_dialog(mc_mes_no);
+            break;
+        case -255:
+        res_255:
+            if (arg1 != 0) {
+                mc_mes_no = 0x79;
+            } else {
+                mc_mes_no = 0x2C;
+            }
+            tk_disp_dialog(mc_mes_no);
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x19;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0x78;
+            mc_r_no = 0;
+            mc_vm_f = 0;
+            break;
+        case -253:
+        res_253:
+            if ((s8)arg1 != 0) {
+                M2C_FIELD(Sys, s16 *, 0x10) = 0xA;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0x20;
+                mc_mes_no = 0x74;
+                mc_yn_f = 1;
+                tk_disp_dialog2(mc_mes_no, &mc_yn_f, 0x20);
+                mc_r_no = 0;
+            } else {
+                goto res_zero;
+            }
+            break;
+        case -191:
+        res_191:
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x1E;
+            mc_mes_no = 0x77;
+            tk_disp_dialog(mc_mes_no);
+            break;
+        default:
+        res_default:
+            if (arg0 < 2) {
+                mc_mes_no = 0x23;
+            } else {
+                mc_mes_no = 0x7F;
+            }
+            tk_disp_dialog(mc_mes_no);
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x19;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0x78;
+            mc_vm_f = 1;
+            mc_r_no = 0;
+            break;
+        }
+        break;
+    case 1:
+        if (arg1 != 0) {
+            r = bupCheckFreeData2(arg0);
+        } else {
+            r = bupCheckFreeNetfile2(arg0);
+        }
+        switch (r) {
+        case -1:
+            break;
+        case 0:
+            goto res_one;
+        case -255:
+            goto res_255;
+        case -253:
+            goto res_253;
+        case -252:
+            if (arg1 != 0) {
+                mc_mes_no = 0x78;
+            } else {
+                mc_mes_no = 0x2D;
+            }
+            tk_disp_dialog(mc_mes_no);
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x19;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0x78;
+            mc_vm_f = 1;
+            mc_r_no = 0;
+            break;
+        case -191:
+            goto res_191;
+        default:
+            goto res_default;
+        }
+        break;
+    case 10:
+        if (M2C_FIELD(Sys, s16 *, 0x14) > 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+        } else if (shot_ok_ck() != 0) {
+            if (mc_yn_f != 0) {
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x29;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0x10;
+            } else {
+                M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0x10;
+            }
+            dialog_signal = 1;
+        } else {
+            sw = op_swdata();
+            if (sw & 1) {
+                mc_yn_f -= 1;
+            }
+            if (sw & 2) {
+                mc_yn_f += 1;
+            }
+            mc_yn_f &= 1;
+        }
+        break;
+    case 11:
+        if (--M2C_FIELD(Sys, s16 *, 0x14) < 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0xC;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0xC;
+            tk_erase_dialog(mc_mes_no);
+        }
+        break;
+    case 12:
+        if (--M2C_FIELD(Sys, s16 *, 0x14) < 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0xD;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0x20;
+            mc_mes_no = 0x75;
+            tk_disp_dialog(mc_mes_no);
+            vms_routine = 0;
+        }
+        break;
+    case 13:
+        if (M2C_FIELD(Sys, s16 *, 0x14) > 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+        } else {
+            switch (Vms_format(arg0, 0)) {
+            case -1:
+                break;
+            case 0:
+                M2C_FIELD(Sys, s16 *, 0x10) = 0xE;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0xC;
+                tk_erase_dialog(mc_mes_no);
+                break;
+            case -255:
+                goto res_255;
+            default:
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x15;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0xC;
+                tk_erase_dialog(mc_mes_no);
+                mc_mes_no = 0x76;
+                break;
+            }
+        }
+        break;
+    case 14:
+        if (--M2C_FIELD(Sys, s16 *, 0x14) <= 0) {
+            goto res_one;
+        }
+        break;
+    case 20:
+        if (M2C_FIELD(Sys, s16 *, 0x14) > 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+        } else {
+            if ((s8)arg1 != 0) {
+                r = bupSaveData(arg0);
+            } else {
+                r = bupSaveNetfile(arg0);
+            }
+            if (r != -1) {
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x15;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0xC;
+                tk_erase_dialog(mc_mes_no);
+                if (r == 0) {
+                    if (arg0 < 2) {
+                        mc_mes_no = 0x32;
+                    } else {
+                        mc_mes_no = 0x7E;
+                    }
+                } else if (arg0 < 2) {
+                    mc_mes_no = 0x23;
+                } else {
+                    mc_mes_no = 0x7F;
+                }
+            }
+        }
+        break;
+    case 21:
+        if (--M2C_FIELD(Sys, s16 *, 0x14) < 0) {
+            switch (mc_mes_no) {
+            case 0x32:
+            case 0x7E:
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x28;
+                M2C_FIELD(Sys, s16 *, 0x12) = 0;
+                break;
+            default:
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x19;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0x78;
+                mc_vm_f = 1;
+                mc_r_no = 0;
+                break;
+            }
+            tk_disp_dialog(mc_mes_no);
+        }
+        break;
+    case 25:
+        if (M2C_FIELD(Sys, s16 *, 0x14) > 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+        } else {
+            switch (mc_r_no) {
+            case 0:
+                mc_r_no += 1;
+                vms_routine = 0;
+                /* fallthrough */
+            case 1:
+                switch (Vms_drive_check_unit(arg0)) {
+                case 0:
+                    vms_routine = 0;
+                    if (mc_vm_f != 0) {
+                        M2C_FIELD(Sys, s16 *, 0x10) += 1;
+                        goto erase;
+                    }
+                    break;
+                case 1:
+                    vms_routine = 0;
+                    if (mc_vm_f == 0) {
+                        M2C_FIELD(Sys, s16 *, 0x10) += 1;
+                        goto erase;
+                    }
+                    break;
+                }
+                break;
+            }
+            if (shot_ok_ck() != 0) {
+                M2C_FIELD(Sys, s16 *, 0x10) = 0x2A;
+            erase:
+                M2C_FIELD(Sys, s16 *, 0x14) = 0xC;
+                tk_erase_dialog(mc_mes_no);
+            }
+        }
+        break;
+    case 26:
+        if (--M2C_FIELD(Sys, s16 *, 0x14) < 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+            vms_routine = 0;
+        }
+        break;
+    case 30:
+        if (shot_ok_ck() != 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x29;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        }
+        break;
+    case 40:
+        if (++M2C_FIELD(Sys, s16 *, 0x12) > 0x78) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x29;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        }
+        break;
+    case 41:
+        if (--M2C_FIELD(Sys, s16 *, 0x14) < 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x2A;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0xC;
+            tk_erase_dialog(mc_mes_no);
+        }
+        break;
+    case 42:
+        if (--M2C_FIELD(Sys, s16 *, 0x14) <= 0) {
+            switch (mc_mes_no) {
+            case 0x2C:
+            case 0x79:
+                ret = -1;
+                break;
+            case 0x32:
+            case 0x7E:
+                ret = 1;
+                break;
+            default:
+                ret = -2;
+                break;
+            }
+            netfile_save_sub_init();
+            Sys->unk_03B[7] = 0;
+        }
+        break;
+    }
+    return ret;
+}
 
 static void mc_card_move(void *arg0) {
     mc_card_move__1213[M2C_FIELD(arg0, s8 *, 0x23)]();
@@ -1486,7 +1815,6 @@ s32 auto_save05(void) {
     return 1;
 }
 
-s32 bupSaveData(s32);
 s32 auto_save06(void);
 s32 auto_save06(void) {
     extern s32 msg_no;
