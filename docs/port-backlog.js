@@ -202,24 +202,6 @@
     "done_when": "The live match holds 59.94 flips/s with no frame over 2 vsyncs on the reference Mac; the profile and the measurement are in port/recomp/README.md."
    },
    {
-    "id": "P101",
-    "order": 50,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P87"
-    ],
-    "row": "Port / Audio",
-    "read": [
-     "port/recomp/README.md Sound (P05)",
-     "port/shims/host_snd.c"
-    ],
-    "title": "Audio completeness: every BGM, voice and effect, options and device changes",
-    "description": "Sound was checked on the title, menus and a few fights (P05, P53, P67). Check BGM start, loop point and stop for every stage and menu, announcer and win quotes, the game's sound options (stereo/mono, BGM/SE volume) applied, audio device unplug/change recovery, and silence while the window is unfocused if that setting is on.",
-    "done_when": "A per-stage and per-menu BGM list is verified by log and ear, the options change output, switching the output device mid-fight keeps sound, and no [snd] error appears in the P87/P89 sweeps."
-   },
-   {
     "id": "P102",
     "order": 51,
     "phase": "Q9",
@@ -980,6 +962,7 @@
    "P08",
    "P09",
    "P10",
+   "P101",
    "P109",
    "P11",
    "P110",

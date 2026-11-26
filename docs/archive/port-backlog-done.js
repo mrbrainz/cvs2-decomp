@@ -1336,6 +1336,25 @@
   "note": "2026-11-09 Done (ca9db056, eab03a56, 580ee36d): PORT_GPU=1 routes sprite()/port_draw_triangle_x() (flps0F00/0D00/0600, sprite sets, clay), flClear, flFlip through PortHalGpu via port/shims/host_gpu_front.c (texture cache by content hash, coherent readback for port_framebuffer()). make -C port gputest: sprite set 433 frames 0/90/300/585 CPU vs GPU byte-identical; 586-frame windowed Metal run identical; unit tests under PORT_GPU: clay no colour diff, gfx 1 rounding step + 1 diagonal-edge pixel, rest frame alpha 0xFF read back as 0x80 (a/128 storage, documented). make -C port test, claytest, motiontest, parsetest, slicetest OK. Not run: full title loop (native slice has none), Linux/Windows for this path. Details docs/port_hal_spike.md."
  },
  {
+  "id": "P101",
+  "order": 50,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P87"
+  ],
+  "row": "Port / Audio",
+  "read": [
+   "port/recomp/README.md Sound (P05)",
+   "port/shims/host_snd.c"
+  ],
+  "title": "Audio completeness: every BGM, voice and effect, options and device changes",
+  "description": "Sound was checked on the title, menus and a few fights (P05, P53, P67). Check BGM start, loop point and stop for every stage and menu, announcer and win quotes, the game's sound options (stereo/mono, BGM/SE volume) applied, audio device unplug/change recovery, and silence while the window is unfocused if that setting is on.",
+  "done_when": "A per-stage and per-menu BGM list is verified by log and ear, the options change output, switching the output device mid-fight keeps sound, and no [snd] error appears in the P87/P89 sweeps.",
+  "note": "2026-11-26 Done (opus-5.5): sound test (29 entries) and runs cover 36 of 38 BGM ids, each starts, plays and stops (headless capture CVS2_SND_CAPTURE); 32/33 never started (scene UNVERIFIED, maybe locked stages 8/9, P129). All 38 tracks decode, 31 loop seamlessly over the whole track, 7 one-shots. Options: MONO L==R, BGM OFF no BGM, SE OFF no requests (no volume setting in the game; no unfocused-mute setting in the player). 1,325 SE/voice requests in arcade + two sweeps with 0 misses (new CVS2_SOUND_LOG miss log); no [snd] errors in 81 P87/P89/P111 logs; P68 hashes unchanged. By ear (user): windowed arcade run sounded right, including an output device switch mid-run. port/recomp/README.md Audio completeness (P101)."
+ },
+ {
   "id": "P62",
   "order": 51,
   "phase": "Q8",

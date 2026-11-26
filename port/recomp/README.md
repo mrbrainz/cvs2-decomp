@@ -963,3 +963,7 @@ probe logs; their only sound lines besides BGM/voice loads are the guest's own C
 above). P68 2,600 flips state and frame hashes match run_a with these changes.
 
 The window has no "mute when unfocused" setting (game.ini keys, P99), so there is nothing to check for it.
+
+**By ear** (2026-11-26, the user): a windowed probe run of `modes/arcade.pad` with sound (one-hit aid, menus, about
+14 fights, boss, ending, staff roll, name entry, ranking) sounded right, including after switching the output
+device mid-run (SDL3 default-device stream, `SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK`, follows the system default).
