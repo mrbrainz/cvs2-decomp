@@ -376,6 +376,9 @@ pub struct Controller {
 
 static REGISTRY: OnceLock<Mutex<Vec<(PathBuf, Arc<Controller>)>>> = OnceLock::new();
 
+/// What the app's own rebuild on launch is doing (the app shell sets it), shown after "Rebuild needed: ...".
+pub static REBUILD_NOTE: Mutex<Option<String>> = Mutex::new(None);
+
 /// Configure (or replace) the controller for a checkout. `enabled` = `--allow-local-run`.
 pub fn configure(root: &Path, enabled: bool, row_authority: Option<String>) -> Arc<Controller> {
     let c = Arc::new(Controller::new(root, enabled, row_authority));
@@ -527,15 +530,17 @@ impl Controller {
         let shown: Vec<&str> = changed.iter().take(3).map(|p| p.rsplit('/').next().unwrap_or(p)).collect();
         let more = if changed.len() > 3 { format!(" and {} more", changed.len() - 3) } else { String::new() };
         Some(format!(
-            "Rebuild needed: {}{more} changed since this app was built. Quit it and reopen with Matching Dashboard.command, which rebuilds it.",
-            shown.join(", ")
+            "Rebuild needed: {}{more} changed since this app was built. {}",
+            shown.join(", "),
+            REBUILD_NOTE.lock().unwrap_or_else(|e| e.into_inner()).clone()
+                .unwrap_or_else(|| "Quit it and open it again (it rebuilds itself when opened from its build folder), or use Matching Dashboard.command.".into())
         ))
     }
 
     /// `ladder_status` reason.
     fn ladder_reason(&self, st: &State) -> Option<String> {
         if !self.enabled {
-            return Some("Start the dashboard with Matching Dashboard.command to enable runs.".into());
+            return Some("Start the dashboard with Matching Dashboard.command to enable runs.".into()); // same text as the Python dashboard (parity)
         }
         if let Some(r) = self.rebuild_reason() {
             return Some(r);
