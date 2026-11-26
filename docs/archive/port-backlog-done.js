@@ -1704,5 +1704,26 @@
   "description": "Today review is CLI-only (hd_coord.py candidates/review). Show the coordinator's candidates in the dashboard HD gallery: per card a strip of candidates with state, recipe, method, worker, hard failures and soft flags; compare any candidate with the original in the existing modes; approve, or reject with a reason from hd_recipes.REASONS and a note, through the coordinator's loopback POST /api/review (the gallery never writes coord.db). Candidate files are under assets/hd/candidates/<key>/<id>/; add a coordinator route that lists candidates per key/state. Record review timing so hd_coord.py report gives real review workload.",
   "done_when": "From the gallery a reviewer can see every in-review candidate beside its original, approve one (pack file updated) and reject one with a reason (next recipe queued), the dashboard Rust tests cover the candidate index and the review call, and hd_coord.py report shows review counts and time per review.",
   "origin": "P132 close 2026-11-25: design note gallery section."
+ },
+ {
+  "id": "P139",
+  "order": 76.68,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P132"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "docs/hd-pipeline.md",
+   "tools/hd_coord.py",
+   "tools/hd_recipes.py"
+  ],
+  "title": "HD pipeline: retroactive regeneration after test builds, and a pack manifest",
+  "description": "Approved and auto-approved files are not final: test builds will show problems. (1) Pack manifest: assets/hd/pack/manifest.json (or a coord.db table exported with the pack) records, per key, candidate id, recipe and version, approved by user or by policy (with id), metrics and date, so any pack file can be traced. (2) hd_coord.py regenerate selects keys by key, group or sprite set, class, recipe, recipe version, approving policy, or a key list file from a test build (--from-file), with a reason from REASONS plus a note. Each selected key is queued again with the next recipe not weak to that reason, or with a named recipe, and keeps its current pack file until the replacement is approved (no holes in test builds). (3) Bumping a recipe's version marks everything it produced as stale, listed by report and selectable by regenerate. (4) A 'regenerate' action on approved cards and groups in the gallery, through a loopback coordinator route.",
+  "done_when": "After a synthetic approve/auto-approve run, regenerate by each selector queues exactly the intended keys, the pack keeps the old files until replacements are approved, the manifest matches the pack after every step, a recipe version bump lists stale keys; tests in tools/test_hd_pipeline.py; documented in docs/hd-pipeline.md.",
+  "note": "2026-11-26: done. coord.db tables pack (one row per pack key) and regens; assets/hd/pack/manifest.json rewritten on every approve (candidate, recipe, version, sha, approved_by user or policy:ID, metrics, date, previous, stale; untraced pack PNGs listed); manifest --check; older databases backfilled on open (scratch copy of the real coord.db: 13 rows, check clean, 3 untraced pre-pipeline files). hd_coord.py regenerate by key, group, set, class, made-by recipe and version, stale, approved-by, from-file, with reason and note, next recipe not weak to the reason or --recipe, dry run; pack file kept until a replacement is approved; regenerations feed the ladder history; tried-ness is version-aware so a bumped recipe is offered again. report lists stale keys. Loopback POST /api/regenerate; gallery regenerate on pack cards and per group (dry run then a second click) via /api/gallery/regenerate. Tests: 6 new in test_hd_pipeline (Regenerate) + HTTP route; Rust gallery_review covers the forwarder. Checked in the Tauri app against a scratch coordinator (key and group regenerations queued lanczos-alpha; skip shown for a key in review). Real coord.db not touched.",
+  "origin": "User 2026-11-25 after run 2: allow retroactive regenerations after test builds."
  }
 ];

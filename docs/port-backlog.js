@@ -1022,26 +1022,6 @@
     "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
    },
    {
-    "id": "P139",
-    "order": 76.68,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P132"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/hd-pipeline.md",
-     "tools/hd_coord.py",
-     "tools/hd_recipes.py"
-    ],
-    "title": "HD pipeline: retroactive regeneration after test builds, and a pack manifest",
-    "description": "Approved and auto-approved files are not final: test builds will show problems. (1) Pack manifest: assets/hd/pack/manifest.json (or a coord.db table exported with the pack) records, per key, candidate id, recipe and version, approved by user or by policy (with id), metrics and date, so any pack file can be traced. (2) hd_coord.py regenerate selects keys by key, group or sprite set, class, recipe, recipe version, approving policy, or a key list file from a test build (--from-file), with a reason from REASONS plus a note. Each selected key is queued again with the next recipe not weak to that reason, or with a named recipe, and keeps its current pack file until the replacement is approved (no holes in test builds). (3) Bumping a recipe's version marks everything it produced as stale, listed by report and selectable by regenerate. (4) A 'regenerate' action on approved cards and groups in the gallery, through a loopback coordinator route.",
-    "done_when": "After a synthetic approve/auto-approve run, regenerate by each selector queues exactly the intended keys, the pack keeps the old files until replacements are approved, the manifest matches the pack after every step, a recipe version bump lists stale keys; tests in tools/test_hd_pipeline.py; documented in docs/hd-pipeline.md.",
-    "origin": "User 2026-11-25 after run 2: allow retroactive regenerations after test builds."
-   },
-   {
     "id": "P135",
     "order": 76.7,
     "phase": "Q10",
@@ -1087,6 +1067,7 @@
    "P128",
    "P132",
    "P134",
+   "P139",
    "P23",
    "P24",
    "P25",

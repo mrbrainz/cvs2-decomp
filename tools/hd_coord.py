@@ -13,6 +13,10 @@ Usage: hd_coord.py init
        hd_coord.py review CANDIDATE approve | reject REASON [--note TEXT] [--seconds S]
        hd_coord.py requeue KEY                        quarantined/needs_manual -> next recipe again
        hd_coord.py try RECIPE KEY..                   one more candidate from a named recipe (comparisons; P136)
+       hd_coord.py regenerate [KEY..] [--group P] [--set N] [--class C] [--made-by RECIPE [--version V]] [--stale]
+                  [--approved-by WHO] [--from-file F] --reason R [--note T] [--recipe NAME] [--dry-run]
+                                                      pack keys again (P139); the pack file stays until a replacement is approved
+       hd_coord.py manifest [--check]                 rewrite assets/hd/pack/manifest.json from coord.db, or verify it
        hd_coord.py reclaim                            expire leases now (also runs every 15 s in serve)"""
 import argparse, base64, hashlib, hmac, http.server, ipaddress, json, os, secrets, shutil, sqlite3, struct, sys
 import threading, time, urllib.parse
@@ -40,7 +44,12 @@ CREATE TABLE IF NOT EXISTS candidates(id INTEGER PRIMARY KEY, job_id INT, key TE
 CREATE UNIQUE INDEX IF NOT EXISTS one_result_per_lease ON candidates(job_id, lease_gen);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, t REAL, kind TEXT, key TEXT, job_id INT, worker TEXT, data TEXT);
 CREATE TABLE IF NOT EXISTS workers(name TEXT PRIMARY KEY, token_sha TEXT, created REAL, last_seen REAL);
+CREATE TABLE IF NOT EXISTS pack(key TEXT PRIMARY KEY, rep_key TEXT, candidate_id INT, recipe TEXT, recipe_version INT,
+  recipe_sha TEXT, method TEXT, approved_by TEXT, approved REAL, post_sha TEXT, metrics TEXT, previous INT);
+CREATE TABLE IF NOT EXISTS regens(id INTEGER PRIMARY KEY, t REAL, key TEXT, candidate_id INT, recipe TEXT,
+  recipe_version INT, reason TEXT, note TEXT, job_id INT, queued_recipe TEXT);
 """
+MANIFEST = "manifest.json"   # assets/hd/pack/manifest.json, rewritten from the pack table after every approve (P139)
 
 
 class Conflict(Exception):
@@ -63,6 +72,7 @@ class Coordinator:
         self._catalogue = None
         self.source = source or self._disc_source
         self._sets = {}
+        self._backfill_pack()
 
     # ------------------------------------------------------------ helpers
     def tx(self):
@@ -155,22 +165,43 @@ class Coordinator:
                     queued += self._queue_next(db, key)
         return added, queued
 
+    def _tag(self, name, version):
+        """A history name for the ladder: the recipe name when `version` is its current version, else name@vN, so
+        a recipe whose version was bumped since counts as not yet tried (its rejection reasons still apply)."""
+        rc = self.recipes["recipe"].get(name)
+        return name if rc is None or version is None or rc["version"] == version else f"{name}@v{version}"
+
+    def _history(self, db, key):
+        """[(recipe tag, reason)]: rejected and invalid candidates, quarantined jobs, and regenerations (P139:
+        the recipe of the pack file that was sent back, with the reason it was sent back for)."""
+        ver = lambda js: json.loads(js).get("version") if js else None
+        hist = [(self._tag(r["recipe"], ver(r["recipe_json"])), r["reason"]) for r in db.execute(
+            "SELECT c.recipe, c.reason, j.recipe_json FROM candidates c LEFT JOIN jobs j ON j.id = c.job_id "
+            "WHERE c.key = ? AND c.state IN ('rejected', 'invalid') ORDER BY c.id", (key,))]
+        hist += [(self._tag(r["recipe"], ver(r["recipe_json"])), None) for r in db.execute(
+            "SELECT recipe, recipe_json FROM jobs WHERE key = ? AND state = 'quarantined'", (key,))]
+        hist += [(self._tag(r["recipe"], r["recipe_version"]), r["reason"]) for r in db.execute(
+            "SELECT recipe, recipe_version, reason FROM regens WHERE key = ? ORDER BY id", (key,))]
+        return hist
+
     def _queue_next(self, db, key):
         it = db.execute("SELECT * FROM items WHERE key = ?", (key,)).fetchone()
-        hist = [(r["recipe"], r["reason"]) for r in db.execute(
-            "SELECT recipe, reason FROM candidates WHERE key = ? AND state IN ('rejected', 'invalid') ORDER BY id", (key,))]
-        hist += [(r["recipe"], None) for r in db.execute("SELECT recipe FROM jobs WHERE key = ? AND state = 'quarantined'", (key,))]
+        hist = self._history(db, key)
         name = hd_recipes.next_recipe(self.recipes, key, it["class"], hist, (it["w"], it["h"]))
         if name is None:
             db.execute("UPDATE items SET state = 'needs_manual', updated = ? WHERE key = ?", (self.now(), key))
             self.event(db, "needs_manual", key, history=hist)
             return 0
+        self._queue_job(db, key, name, "queued")
+        return 1
+
+    def _queue_job(self, db, key, name, kind, **data):
         snap = hd_recipes.snapshot(self.recipes, name, key)
         cur = db.execute("INSERT INTO jobs(key, recipe, recipe_json, method, state, created) VALUES(?,?,?,?,?,?)",
                          (key, name, json.dumps(snap), snap["method"], "queued", self.now()))
         db.execute("UPDATE items SET state = 'queued', updated = ? WHERE key = ?", (self.now(), key))
-        self.event(db, "queued", key, cur.lastrowid, recipe=name)
-        return 1
+        self.event(db, kind, key, cur.lastrowid, recipe=name, **data)
+        return cur.lastrowid
 
     # ------------------------------------------------------------ worker protocol
     def claim(self, worker, methods):
@@ -308,7 +339,8 @@ class Coordinator:
 
     def candidates(self, key=None, prefix=None, state=None, limit=None):
         """Candidate summaries (no pixels) for the review page, oldest first; files: candidates/<key>/<id>/."""
-        sql, args = "SELECT c.*, i.class FROM candidates c LEFT JOIN items i ON i.key = c.key WHERE 1", []
+        sql, args = ("SELECT c.*, i.class, EXISTS(SELECT 1 FROM pack p WHERE p.candidate_id = c.id) in_pack "
+                     "FROM candidates c LEFT JOIN items i ON i.key = c.key WHERE 1"), []
         for col, op, v in (("c.key", "=", key), ("c.state", "=", state)):
             if v:
                 sql += f" AND {col} {op} ?"; args.append(v)
@@ -327,14 +359,18 @@ class Coordinator:
                         "seconds": sec.get("total", round(sum(sec.values()), 3) if sec else None),
                         "size": [png["w"], png["h"]] if "w" in png else None,
                         "created": c["created"], "reviewed": c["reviewed"], "review_s": c["review_s"],
+                        "in_pack": bool(c["in_pack"]),
                         "dir": f"{c['key']}/{c['id']}"})
         return out
 
-    def review(self, cid, decision, reason=None, note=None, seconds=None):
+    def review(self, cid, decision, reason=None, note=None, seconds=None, by="user"):
         """Approve (pack file for the key and its followers) or reject (next recipe queued). `seconds`: time the
-        reviewer spent on this candidate (the gallery measures it), kept for `report`. Returns what changed."""
+        reviewer spent on this candidate (the gallery measures it), kept for `report`. `by`: who approved, "user" or
+        "policy:ID" (P137), recorded in the pack manifest. Returns what changed."""
         if decision not in ("approve", "reject"):
             raise ValueError("decision is approve or reject")
+        if not (by == "user" or (by.startswith("policy:") and len(by) > 7)):
+            raise ValueError('approved_by is "user" or "policy:ID"')
         if decision == "reject" and reason not in hd_recipes.REASONS:
             raise ValueError(f"reason must be one of {hd_recipes.REASONS}")
         if seconds is not None:
@@ -359,7 +395,9 @@ class Coordinator:
                         shutil.move(dst, keep)
                     shutil.copyfile(src, dst + ".tmp"); os.replace(dst + ".tmp", dst)
                     db.execute("UPDATE items SET state = 'approved', updated = ? WHERE key = ?", (self.now(), key))
-                self.event(db, "approved", c["key"], c["job_id"], candidate=cid, keys=len(keys), seconds=seconds)
+                    self._pack_row(db, key, c, by, self.now())
+                self.event(db, "approved", c["key"], c["job_id"], candidate=cid, keys=len(keys), seconds=seconds, by=by)
+                self.write_manifest(db)
                 return {"candidate": cid, "state": "approved", "pack": keys, "next": None}
             db.execute("UPDATE candidates SET state = 'rejected', reason = ?, note = ?, reviewed = ?, review_s = ? WHERE id = ?",
                        (reason, note, self.now(), seconds, cid))
@@ -374,6 +412,177 @@ class Coordinator:
         sha = hashlib.sha256(read_bytes(path)).hexdigest()
         rep = db.execute("SELECT rep_key FROM items WHERE key = ?", (key,)).fetchone()["rep_key"]
         return db.execute("SELECT 1 FROM candidates WHERE key = ? AND post_sha = ?", (rep, sha)).fetchone() is not None
+
+    # ------------------------------------------------------------ pack manifest (P139)
+    def _pack_row(self, db, key, c, by, t):
+        """Record candidate row `c` as the pack file of `key` (the key or a follower of c's key)."""
+        job = db.execute("SELECT recipe_json FROM jobs WHERE id = ?", (c["job_id"],)).fetchone()
+        snap = json.loads(job["recipe_json"]) if job and job["recipe_json"] else {}
+        m = json.loads(c["meta"] or "{}"); ck = m.get("checks", {}); sec = m.get("seconds", {})
+        metrics = {"soft": ck.get("soft", {}), "flags": ck.get("flags", []), "worker": c["worker"],
+                   "seconds": sec.get("total", round(sum(sec.values()), 3) if sec else None)}
+        old = db.execute("SELECT candidate_id FROM pack WHERE key = ?", (key,)).fetchone()
+        prev = old["candidate_id"] if old and old["candidate_id"] != c["id"] else None
+        db.execute("INSERT OR REPLACE INTO pack VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (key, c["key"], c["id"], c["recipe"], snap.get("version"), snap.get("sha256"), c["method"], by, t,
+                    c["post_sha"], json.dumps(metrics, sort_keys=True), prev))
+
+    def _backfill_pack(self):
+        """Databases from before P139: approved candidates whose post.png is still the pack file become pack rows
+        (approved by the user: no policy existed). Runs once, while the pack table is empty."""
+        if self.db.execute("SELECT 1 FROM pack LIMIT 1").fetchone() or \
+                not self.db.execute("SELECT 1 FROM candidates WHERE state = 'approved' LIMIT 1").fetchone():
+            return
+        n = 0
+        with self.tx() as db:
+            for c in db.execute("SELECT * FROM candidates WHERE state = 'approved' ORDER BY reviewed, id").fetchall():
+                for r in db.execute("SELECT key FROM items WHERE rep_key = ?", (c["key"],)).fetchall():
+                    p = os.path.join(self.hd, "pack", r["key"] + ".png")
+                    if os.path.exists(p) and hashlib.sha256(read_bytes(p)).hexdigest() == c["post_sha"]:
+                        self._pack_row(db, r["key"], c, "user", c["reviewed"]); n += 1
+            if n:
+                self.event(db, "pack_backfilled", rows=n)
+                self.write_manifest(db)
+
+    def pack_rows(self, db=None):
+        return [dict(r) for r in (db or self.db).execute(
+            "SELECT p.*, i.class FROM pack p LEFT JOIN items i ON i.key = p.key ORDER BY p.key")]
+
+    def _pack_pngs(self):
+        root = os.path.join(self.hd, "pack"); out = set()
+        for d, _, files in os.walk(root):
+            for f in files:
+                if f.endswith(".png"):
+                    out.add(os.path.relpath(os.path.join(d, f), root)[:-4].replace(os.sep, "/"))
+        return out
+
+    def manifest(self, db=None):
+        """The pack manifest: per key the candidate, recipe and version, who approved, metrics and date; `untraced`
+        lists pack PNGs the pipeline has no record of (hand-placed or from before the pipeline)."""
+        entries = {}
+        for r in self.pack_rows(db):
+            entries[r["key"]] = {"candidate": r["candidate_id"], "rep_key": r["rep_key"], "class": r["class"],
+                                 "recipe": r["recipe"], "recipe_version": r["recipe_version"],
+                                 "recipe_sha256": r["recipe_sha"], "method": r["method"], "approved_by": r["approved_by"],
+                                 "approved": iso(r["approved"]), "approved_t": r["approved"],
+                                 "post_sha256": r["post_sha"], "metrics": json.loads(r["metrics"] or "{}"),
+                                 "previous": r["previous"], "stale": self.stale_why(r)}
+        return {"schema": 1, "written": iso(self.now()), "count": len(entries), "entries": entries,
+                "untraced": sorted(self._pack_pngs() - set(entries))}
+
+    def write_manifest(self, db=None):
+        path = os.path.join(self.hd, "pack", MANIFEST)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".tmp", "w") as f:
+            json.dump(self.manifest(db), f, indent=1, sort_keys=True)
+        os.replace(path + ".tmp", path)
+        return path
+
+    def check_manifest(self):
+        """Pack files against manifest.json: entries without a file, files whose bytes differ, PNGs not listed."""
+        path = os.path.join(self.hd, "pack", MANIFEST)
+        man = json.loads(read_bytes(path)) if os.path.exists(path) else {"entries": {}}
+        pngs = self._pack_pngs(); out = {"missing": [], "changed": [], "untraced": [], "not_in_db": []}
+        for k, e in sorted(man["entries"].items()):
+            p = os.path.join(self.hd, "pack", k + ".png")
+            if not os.path.exists(p):
+                out["missing"].append(k)
+            elif hashlib.sha256(read_bytes(p)).hexdigest() != e["post_sha256"]:
+                out["changed"].append(k)
+        out["untraced"] = sorted(pngs - set(man["entries"]))
+        out["not_in_db"] = sorted(set(man["entries"]) ^ {r["key"] for r in self.pack_rows()})
+        return out
+
+    def stale_why(self, r):
+        """Why a pack row is stale, or None: its recipe's version was bumped (or the recipe was removed)."""
+        if r["method"] == "manual" or r["recipe"] == "manual":
+            return None
+        rc = self.recipes["recipe"].get(r["recipe"])
+        if rc is None:
+            return f"recipe {r['recipe']} no longer in recipes.toml"
+        if r["recipe_version"] is not None and r["recipe_version"] < rc["version"]:
+            return f"{r['recipe']} v{r['recipe_version']} -> v{rc['version']}"
+        return None
+
+    def stale(self):
+        return [{"key": r["key"], "recipe": r["recipe"], "version": r["recipe_version"], "why": self.stale_why(r)}
+                for r in self.pack_rows() if self.stale_why(r)]
+
+    # ------------------------------------------------------------ regenerate (P139)
+    def select_pack(self, keys=None, prefix=None, cls=None, made_by=None, version=None, stale=False, approved_by=None):
+        """Pack rows matching every selector given (keys: exact keys, followers included as themselves)."""
+        if version is not None and not made_by:
+            raise ValueError("--version needs --made-by RECIPE")
+        if not any([keys, prefix, cls, made_by, stale, approved_by]):
+            raise ValueError("give at least one selector (keys, group, set, class, made-by, stale, approved-by, from-file)")
+        want = set(keys) if keys else None
+        out = []
+        for r in self.pack_rows():
+            if want is not None and r["key"] not in want:
+                continue
+            if prefix and not r["key"].startswith(prefix):
+                continue
+            if cls and r["class"] != cls:
+                continue
+            if made_by and r["recipe"] != made_by:
+                continue
+            if version is not None and r["recipe_version"] != version:
+                continue
+            if stale and not self.stale_why(r):
+                continue
+            if approved_by and not (r["approved_by"] == approved_by or
+                                    (approved_by == "policy" and (r["approved_by"] or "").startswith("policy:"))):
+                continue
+            out.append(r)
+        return out
+
+    def regenerate(self, reason, note=None, recipe=None, dry_run=False, **sel):
+        """Queue pack keys again: per representative, `recipe` or the next ladder recipe not weak to `reason` (the
+        pack file's own recipe counts as tried at its version). The pack file and its manifest entry stay until a
+        replacement is approved. Returns {queued: [{key, recipe, job}], skipped: [{key, why}], selected: N}."""
+        if reason not in hd_recipes.REASONS:
+            raise ValueError(f"reason must be one of {hd_recipes.REASONS}")
+        if recipe is not None and recipe not in self.recipes["recipe"]:
+            raise KeyError(f"unknown recipe {recipe!r}")
+        if note is not None and len(note) > 2000:
+            raise ValueError("note is at most 2,000 characters")
+        rows = self.select_pack(**sel)
+        listed = set(sel.get("keys") or ()) - {r["key"] for r in rows}
+        skipped = [{"key": k, "why": "not in the pack (or not matching the other selectors)"} for k in sorted(listed)]
+        queued, seen = [], set()
+        with self.tx() as db:
+            for r in rows:
+                rep = r["rep_key"]
+                if rep in seen:
+                    continue
+                seen.add(rep)
+                it = db.execute("SELECT * FROM items WHERE key = ?", (rep,)).fetchone()
+                if it is None:
+                    skipped.append({"key": rep, "why": "not enqueued"}); continue
+                if db.execute("SELECT 1 FROM jobs WHERE key = ? AND state IN ('queued', 'leased')", (rep,)).fetchone():
+                    skipped.append({"key": rep, "why": "a job is already open"}); continue
+                if db.execute("SELECT 1 FROM candidates WHERE key = ? AND state = 'in_review'", (rep,)).fetchone():
+                    skipped.append({"key": rep, "why": "a candidate is already in review"}); continue
+                pr = db.execute("SELECT * FROM pack WHERE key = ?", (rep,)).fetchone() or r
+                if recipe:
+                    classes = self.recipes["recipe"][recipe].get("classes", ())
+                    if classes and it["class"] not in classes:
+                        skipped.append({"key": rep, "why": f"recipe {recipe} is not for class {it['class']}"}); continue
+                    name = recipe
+                else:
+                    hist = self._history(db, rep) + [(self._tag(pr["recipe"], pr["recipe_version"]), reason)]
+                    name = hd_recipes.next_recipe(self.recipes, rep, it["class"], hist, (it["w"], it["h"]))
+                    if name is None:
+                        skipped.append({"key": rep, "why": "no ladder recipe left for this reason (use --recipe, or "
+                                                           "hd_worker.py import)"}); continue
+                if dry_run:
+                    queued.append({"key": rep, "recipe": name, "job": None}); continue
+                job = self._queue_job(db, rep, name, "regen_queued", reason=reason, note=note, pack_candidate=pr["candidate_id"])
+                db.execute("INSERT INTO regens(t, key, candidate_id, recipe, recipe_version, reason, note, job_id, "
+                           "queued_recipe) VALUES(?,?,?,?,?,?,?,?,?)", (self.now(), rep, pr["candidate_id"], pr["recipe"],
+                                                                      pr["recipe_version"], reason, note, job, name))
+                queued.append({"key": rep, "recipe": name, "job": job})
+        return {"queued": queued, "skipped": skipped, "selected": len(rows), "dry_run": bool(dry_run)}
 
     def try_recipe(self, name, keys):
         """Queue one job with recipe `name` for keys that already exist and have no open job, whatever the ladder
@@ -394,11 +603,7 @@ class Coordinator:
                     raise ValueError(f"{key}: follows {it['rep_key']}; try the representative")
                 if db.execute("SELECT 1 FROM jobs WHERE key = ? AND state IN ('queued', 'leased')", (key,)).fetchone():
                     raise Conflict(f"{key}: a job is already open")
-                snap = hd_recipes.snapshot(self.recipes, name, key)
-                cur = db.execute("INSERT INTO jobs(key, recipe, recipe_json, method, state, created) VALUES(?,?,?,?,?,?)",
-                                 (key, name, json.dumps(snap), snap["method"], "queued", self.now()))
-                db.execute("UPDATE items SET state = 'queued', updated = ? WHERE key = ?", (self.now(), key))
-                self.event(db, "try_queued", key, cur.lastrowid, recipe=name)
+                self._queue_job(db, key, name, "try_queued")
                 n += 1
         return n
 
@@ -467,7 +672,12 @@ class Coordinator:
         workers = {}
         for r in self.db.execute("SELECT worker, count(*) n, min(created) a, max(created) b FROM candidates GROUP BY worker"):
             workers[r["worker"]] = {"candidates": r["n"], "span_s": round(r["b"] - r["a"], 1)}
-        return {"by_class_method": out, "workers": workers, **self.review_report(), "status": self.status()}
+        pack = {}
+        for r in self.pack_rows():
+            pack[r["approved_by"]] = pack.get(r["approved_by"], 0) + 1
+        regens = self.db.execute("SELECT count(*) FROM regens").fetchone()[0]
+        return {"by_class_method": out, "workers": workers, **self.review_report(), "pack": pack, "stale": self.stale(),
+                "regenerations": regens, "status": self.status()}
 
     def review_report(self):
         """Review workload: decisions, reasons, and time per review (gallery-measured `review_s`; reviews without it,
@@ -496,6 +706,27 @@ class Coordinator:
                 "backlog_estimate_s": round(in_review * mean, 1) if mean is not None else None,
                 "reviews_by_class_method": {k: {"reviews": v["reviews"], "approved": v["approved"], "rejected": v["rejected"],
                                                 "median_review_s": med(v["s"])} for k, v in sorted(per.items())}}
+
+
+def iso(t):
+    return None if t is None else time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
+def read_keys(path):
+    """Keys from a test-build list: one per line, '#' comments, first token; assets/hd/pack/ or assets/ prefixes
+    and a .png suffix are dropped."""
+    out = []
+    with open(path) as f:
+        for line in f:
+            line = line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            k = line.split()[0]
+            for pre in ("assets/hd/pack/", "assets/"):
+                if k.startswith(pre):
+                    k = k[len(pre):]
+            out.append(k[:-4] if k.endswith(".png") else k)
+    return out
 
 
 def read_bytes(path):
@@ -559,7 +790,7 @@ def make_handler(co):
                     lim = int(q["limit"]) if q.get("limit") else None
                 except ValueError:
                     return self.reply(400, {"error": "limit must be an integer"})
-                return self.reply(200, {"reasons": list(hd_recipes.REASONS),
+                return self.reply(200, {"reasons": list(hd_recipes.REASONS), "recipes": sorted(co.recipes["recipe"]),
                                         "candidates": co.candidates(q.get("key"), q.get("prefix"), q.get("state"), lim)})
             return self.reply(404 if local else 403)
 
@@ -579,6 +810,17 @@ def make_handler(co):
                     if not local:
                         return self.reply(403)
                     r = co.review(int(body["candidate"]), body["decision"], body.get("reason"), body.get("note"), body.get("seconds"))
+                    return self.reply(200, {"ok": True, **r})
+                if self.path == "/api/regenerate":
+                    if not local:
+                        return self.reply(403)
+                    sel = {k: body.get(k) for k in ("keys", "prefix", "cls", "made_by", "version", "approved_by")}
+                    if sel["keys"] is not None and not (isinstance(sel["keys"], list) and all(isinstance(k, str) for k in sel["keys"])):
+                        raise ValueError("keys must be a list of keys")
+                    if sel["version"] is not None:
+                        sel["version"] = int(sel["version"])
+                    r = co.regenerate(body.get("reason"), body.get("note"), body.get("recipe"), bool(body.get("dry_run")),
+                                      stale=bool(body.get("stale")), **sel)
                     return self.reply(200, {"ok": True, **r})
                 w = self.worker()
                 if w is None:
@@ -653,6 +895,15 @@ def main(argv=None):
     p.add_argument("reason", nargs="?"); p.add_argument("--note"); p.add_argument("--seconds", type=float)
     p = sub.add_parser("requeue"); p.add_argument("key")
     p = sub.add_parser("try"); p.add_argument("recipe"); p.add_argument("keys", nargs="+")
+    p = sub.add_parser("regenerate"); p.add_argument("keys", nargs="*"); p.add_argument("--group", help="key prefix, e.g. tex/afs02_017_")
+    p.add_argument("--set", type=int, help="sprite set number (prefix ss/N/)"); p.add_argument("--class", dest="cls")
+    p.add_argument("--made-by", help="recipe that made the pack file"); p.add_argument("--version", type=int, help="with --made-by")
+    p.add_argument("--stale", action="store_true", help="pack files from an older recipe version")
+    p.add_argument("--approved-by", help='"user", "policy" (any) or "policy:ID"')
+    p.add_argument("--from-file", help="key list from a test build, one per line")
+    p.add_argument("--reason", required=True, choices=hd_recipes.REASONS); p.add_argument("--note")
+    p.add_argument("--recipe", help="queue this recipe instead of the next ladder recipe"); p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("manifest"); p.add_argument("--check", action="store_true")
     sub.add_parser("reclaim")
     a = ap.parse_args(argv)
     co = Coordinator(hd=a.hd, recipes=hd_recipes.load(a.recipes))
@@ -690,6 +941,10 @@ def main(argv=None):
                   f"waiting work at the mean: {r['backlog_estimate_s']} s")
             if r["reasons"]:
                 print("rejection reasons:", r["reasons"])
+            print(f"pack: {sum(r['pack'].values())} keys by approver {r['pack']}; {r['regenerations']} regenerations; "
+                  f"{len(r['stale'])} stale")
+            for s_ in r["stale"]:
+                print(f"  stale {s_['key']}: {s_['why']}")
             for k, v in r["reviews_by_class_method"].items():
                 print(f"  {k}: {v['reviews']} reviews ({v['approved']} approved, {v['rejected']} rejected), median {v['median_review_s']} s")
     elif a.cmd == "candidates":
@@ -702,6 +957,26 @@ def main(argv=None):
         co.requeue(a.key); print("ok")
     elif a.cmd == "try":
         print(co.try_recipe(a.recipe, a.keys), "queued")
+    elif a.cmd == "regenerate":
+        keys = list(a.keys) + (read_keys(a.from_file) if a.from_file else [])
+        if a.group and a.set is not None:
+            sys.exit("--group and --set are both key prefixes; give one")
+        prefix = f"ss/{a.set}/" if a.set is not None else a.group
+        r = co.regenerate(a.reason, a.note, a.recipe, a.dry_run, keys=keys or None, prefix=prefix, cls=a.cls,
+                          made_by=a.made_by, version=a.version, stale=a.stale, approved_by=a.approved_by)
+        for q in r["queued"]:
+            print(f"{'would queue' if a.dry_run else 'queued'} {q['recipe']:<20} {q['key']}" + (f"  (job {q['job']})" if q["job"] else ""))
+        for s_ in r["skipped"]:
+            print(f"skipped {s_['key']}: {s_['why']}")
+        print(f"{r['selected']} pack keys selected, {len(r['queued'])} {'would be ' if a.dry_run else ''}queued, {len(r['skipped'])} skipped")
+    elif a.cmd == "manifest":
+        if a.check:
+            r = co.check_manifest()
+            for k, v in r.items():
+                print(f"{k}: {len(v)}" + (f"  {v[:20]}" if v else ""))
+            return 1 if r["missing"] or r["changed"] or r["not_in_db"] else 0
+        path = co.write_manifest()
+        print(f"{os.path.relpath(path, ROOT)}: {len(co.pack_rows())} entries")
     elif a.cmd == "reclaim":
         print(co.reclaim(), "reclaimed")
     return 0

@@ -62,12 +62,16 @@ fn fake_coordinator(root: PathBuf) -> (String, Arc<Mutex<Vec<(String, Value)>>>)
                 "method": "seedvr2", "worker": "mini", "state": state, "reason": null, "note": null, "hard": [],
                 "flags": ["halo: 14.0"], "seconds": 12.0, "size": [64, 32], "dir": format!("{key}/{id}")});
             let (code, reply) = if target.starts_with("/api/candidates") {
-                (200, json!({"reasons": ["halo", "other"], "candidates": [
+                (200, json!({"reasons": ["halo", "other"], "recipes": ["lanczos-alpha", "seedvr2-lab-bleed"], "candidates": [
                     cand(5, "ss/433/chars/0001_8x8", "rejected"), cand(7, "tex/afs02_010_m20_0", "in_review")]}))
             } else if target == "/api/review" && body["decision"] == "approve" && !approved {
                 approved = true;
                 png(&root.join("assets/hd/pack/tex/afs02_010_m20_0.png"), 64, 32, 6, 8); // the coordinator writes the pack
                 (200, json!({"ok": true, "candidate": 7, "state": "approved", "pack": ["tex/afs02_010_m20_0"], "next": null}))
+            } else if target == "/api/regenerate" {
+                let key = body["keys"][0].as_str().or(body["prefix"].as_str()).unwrap_or("?").to_string();
+                (200, json!({"ok": true, "queued": [{"key": key, "recipe": "lanczos-alpha", "job": null}], "skipped": [],
+                             "selected": 1, "dry_run": body["dry_run"] == true}))
             } else if target == "/api/review" && body["reason"] == "halo" {
                 (200, json!({"ok": true, "candidate": 7, "state": "rejected", "pack": [], "next": "lanczos-alpha", "item": "queued"}))
             } else {
@@ -89,6 +93,11 @@ fn post(m: &Mode, body: Value) -> (u16, Value) {
     (r.status, serde_json::from_slice(&r.body).unwrap_or(Value::Null))
 }
 
+fn regen(m: &Mode, body: Value) -> (u16, Value) {
+    let r = handle_with_body(m, "POST", "/api/gallery/regenerate", Some("application/json"), body.to_string().as_bytes());
+    (r.status, serde_json::from_slice(&r.body).unwrap_or(Value::Null))
+}
+
 #[test]
 fn candidate_index_files_and_review_call() {
     assert!(gallery::parse_coord("192.168.4.40:8765").unwrap_err().contains("not loopback"));
@@ -106,6 +115,7 @@ fn candidate_index_files_and_review_call() {
     let it = get(&m, "/api/gallery/items?group=tex%2Fafs02_010&state=review");
     assert_eq!((it["count"].as_u64(), it["coord"]["ok"].clone(), it["coord"]["in_review"].as_u64()), (Some(1), json!(true), Some(1)));
     assert_eq!(it["coord"]["reasons"], json!(["halo", "other"]));
+    assert_eq!(it["coord"]["recipes"], json!(["lanczos-alpha", "seedvr2-lab-bleed"]));
     let c = &it["items"][0]["candidates"][0];
     assert_eq!((c["id"].as_u64(), c["post"].as_str(), c["worker"].as_str()), (Some(7), Some("tex/afs02_010_m20_0/7/post.png"), Some("mini")));
     assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/candidates?prefix=tex%2Fafs02_010");
@@ -142,6 +152,23 @@ fn candidate_index_files_and_review_call() {
     assert_eq!((st, r["error"].as_str()), (409, Some("candidate 7 is not in review")));
     assert!(!d.join("assets/hd/pipeline").exists(), "the gallery never creates coordinator state");
 
+    // regenerate (P139): validated here, forwarded as keys or prefix; the pack file is the coordinator's business
+    let n = log.lock().unwrap().len();
+    for b in [json!({"key": "tex/afs02_010_m20_0.png"}), json!({"key": "a", "group": "b", "reason": "halo"}),
+              json!({"reason": "halo"}), json!({"group": "tex/", "reason": 3}), json!({"key": "a", "reason": "halo", "dry_run": "yes"}),
+              json!({"key": "a", "reason": "halo", "note": "x".repeat(2001)})] {
+        assert_eq!(regen(&m, b.clone()).0, 400, "{b}");
+    }
+    assert_eq!(log.lock().unwrap().len(), n, "invalid regenerations never reach the coordinator");
+    let (st, r) = regen(&m, json!({"key": "tex/afs02_010_m20_0.png", "reason": "halo", "note": " rim in build ", "recipe": "lanczos-alpha"}));
+    assert_eq!((st, r["queued"][0]["key"].as_str()), (200, Some("tex/afs02_010_m20_0")));
+    assert_eq!(log.lock().unwrap().last().unwrap().clone(), ("/api/regenerate".to_string(),
+        json!({"keys": ["tex/afs02_010_m20_0"], "reason": "halo", "note": "rim in build", "recipe": "lanczos-alpha"})));
+    let (st, r) = regen(&m, json!({"group": "tex/afs02_010", "reason": "colour_drift", "dry_run": true}));
+    assert_eq!((st, r["dry_run"].clone()), (200, json!(true)));
+    assert_eq!(log.lock().unwrap().last().unwrap().1, json!({"prefix": "tex/afs02_010", "reason": "colour_drift", "dry_run": true}));
+    assert!(!d.join("assets/hd/pipeline").exists(), "the gallery never creates coordinator state");
+
     // coordinator down: the index still answers, review reports it
     std::env::set_var("CVS2_HD_COORD", "127.0.0.1:1");
     let it = get(&m, "/api/gallery/items");
@@ -149,4 +176,5 @@ fn candidate_index_files_and_review_call() {
     assert_eq!(post(&m, json!({"candidate": 7, "decision": "approve"})).0, 502);
     std::env::set_var("CVS2_HD_COORD", "off");
     assert_eq!(post(&m, json!({"candidate": 7, "decision": "approve"})).0, 503);
+    assert_eq!(regen(&m, json!({"key": "a", "reason": "halo"})).0, 503);
 }

@@ -372,8 +372,8 @@ fn enc_query(s: &str) -> String {
 }
 
 /// Candidates by gallery key (with ".png") for keys under `prefix` (a gallery group or ""), plus the
-/// coordinator's rejection reasons. Each candidate gets `post`/`raw` file keys under CAND_DIR.
-pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> Result<(Value, BTreeMap<String, Vec<Value>>), String> {
+/// coordinator's rejection reasons and recipe names. Each candidate gets `post`/`raw` file keys under CAND_DIR.
+pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> Result<(Value, Value, BTreeMap<String, Vec<Value>>), String> {
     let mut q = vec![];
     if !key.is_empty() {
         q.push(format!("key={}", enc_query(key.strip_suffix(".png").unwrap_or(key))));
@@ -392,7 +392,7 @@ pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> 
         c["raw"] = json!(format!("{d}/raw.png"));
         by.entry(format!("{k}.png")).or_default().push(c);
     }
-    Ok((v["reasons"].clone(), by))
+    Ok((v["reasons"].clone(), v["recipes"].clone(), by))
 }
 
 /// `items_class` with each item's pipeline candidates attached, plus states "review" (a candidate waits for
@@ -400,12 +400,12 @@ pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> 
 pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, group: &str, class: &str, state: &str, key: &str,
                     offset: usize, limit: usize) -> Value {
     let fetched = addr.clone().and_then(|a| fetch_candidates(a, group, key));
-    let (reasons, by, coord) = match fetched {
-        Ok((r, by)) => {
+    let (reasons, recipes, by, coord) = match fetched {
+        Ok((r, rc, by)) => {
             let n: usize = by.values().map(Vec::len).sum();
-            (r, by, json!({"ok": true, "addr": addr.unwrap().to_string(), "candidates": n}))
+            (r, rc, by, json!({"ok": true, "addr": addr.unwrap().to_string(), "candidates": n}))
         }
-        Err(e) => (Value::Null, BTreeMap::new(), json!({"ok": false, "error": e})),
+        Err(e) => (Value::Null, Value::Null, BTreeMap::new(), json!({"ok": false, "error": e})),
     };
     let base_state = if state == "review" || state == "candidates" { "" } else { state };
     with_index(root, false, |ix| {
@@ -436,6 +436,7 @@ pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, gro
         let mut coord = coord.clone();
         coord["in_review"] = json!(waiting);
         coord["reasons"] = reasons.clone();
+        coord["recipes"] = recipes.clone();
         json!({"count": hits.len(), "items": page, "coord": coord})
     })
 }
@@ -525,6 +526,53 @@ pub fn review(root: &Path, addr: Result<std::net::SocketAddr, String>, body: &[u
             }
             (200, r)
         }
+        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Err(e) => (502, json!({"error": e})),
+    }
+}
+
+/// POST /api/gallery/regenerate (P139): validate {key | group, reason, note?, recipe?, dry_run?} and forward it to
+/// the coordinator's loopback /api/regenerate as {keys: [key] | prefix: group, ...}. The coordinator queues the
+/// key(s) again and keeps the pack file until a replacement is approved; the gallery writes nothing.
+pub fn regenerate(addr: Result<std::net::SocketAddr, String>, body: &[u8]) -> (u16, Value) {
+    let bad = |m: &str| (400, json!({"error": m}));
+    let Ok(v) = serde_json::from_slice::<Value>(body) else { return bad("body is not JSON") };
+    let text = |f: &str, max: usize| match &v[f] {
+        Value::Null => Ok(None),
+        Value::String(t) if t.chars().count() <= max => Ok(Some(t.trim().to_string()).filter(|t| !t.is_empty())),
+        _ => Err(format!("{f} must be text of at most {max} characters")),
+    };
+    let (key, group) = match (text("key", 512), text("group", 512)) {
+        (Ok(k), Ok(g)) => (k, g),
+        (Err(e), _) | (_, Err(e)) => return bad(&e),
+    };
+    let mut out = match (key, group) {
+        (Some(k), None) => json!({"keys": [k.strip_suffix(".png").unwrap_or(&k)]}),
+        (None, Some(g)) => json!({"prefix": g}),
+        _ => return bad("give exactly one of key or group"),
+    };
+    match text("reason", 64) {
+        Ok(Some(r)) => out["reason"] = json!(r),
+        Ok(None) => return bad("regenerate needs a reason"),
+        Err(e) => return bad(&e),
+    }
+    for (f, max) in [("note", 2000), ("recipe", 64)] {
+        match text(f, max) {
+            Ok(Some(t)) => out[f] = json!(t),
+            Ok(None) => {}
+            Err(e) => return bad(&e),
+        }
+    }
+    match &v["dry_run"] {
+        Value::Null => {}
+        Value::Bool(b) => out["dry_run"] = json!(b),
+        _ => return bad("dry_run must be true or false"),
+    }
+    let addr = match addr {
+        Ok(a) => a,
+        Err(e) => return (503, json!({"error": e})),
+    };
+    match coord_call(addr, "POST", "/api/regenerate", Some(out.to_string().as_bytes())) {
         Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
         Err(e) => (502, json!({"error": e})),
     }
