@@ -145,7 +145,7 @@ static void avetcp_terminate(void) {
     AT_disp(0);
 }
 
-void dialing_10();
+typedef struct { u8 *unk_00; u8 *unk_04; u8 *unk_08; s32 unk_0C; s32 unk_10; u8 *unk_14; u8 *unk_18; u8 *unk_1C; u8 unk_20[8]; s64 unk_28; s64 unk_30; } AVE_OPEN_PARAM; extern AVE_OPEN_PARAM aOpenParam[1]; void dialing_10();
 extern s8 COM_R_No_3;
 extern u8 COM_R_No_2;
 extern u8 COM_R_No_1;
@@ -183,7 +183,7 @@ M2C_UNK AvepppSetDns(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
 extern s32 AveOpenHandle;
 extern s8 COMconnect;
 extern s32 Connect_cansel_ctr;
-extern u8 aOpenParam[];
+extern AVE_OPEN_PARAM aOpenParam[1];
 extern s8 reset_NG_flag;
 void dialing_10_02(void);
 void dialing_10_02(void) {
