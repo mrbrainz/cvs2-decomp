@@ -42,6 +42,9 @@ static_assert(sizeof(Elf32_Ehdr)==52 && sizeof(Elf32_Phdr)==32);
 #include <cstdio>
 #include <algorithm>
 #include <cstdlib>
+#include <csignal>
+#include <ctime>
+#include <mutex>
 
 #ifdef CVS2_GAME
 constexpr bool game_mode = true;
@@ -157,17 +160,172 @@ FILE *pad_rec = nullptr;
 uint16_t rec_held[2] = {0, 0};
 uint64_t rec_start[2] = {0, 0};
 bool rec_first = true;
+// P102: the whole session's pad input in the same script syntax, kept in memory for crash and freeze reports
+// (a replay starts at boot, so a report needs every run since flip 0, not only the last minutes: a run costs
+// about 20 bytes, an hour of play well under 1 MB). report_mu guards it and rec_held/rec_start, which the
+// stall watchdog reads from its own thread.
+std::mutex report_mu;
+std::string session_pad;
+bool session_first = true;
+bool session_rec = false;  // the player always records; the probe only with CVS2_PROBE_REPORT in live mode
+std::string pad_run(bool first, int port, uint64_t start, uint16_t held, uint64_t end) {
+    char b[80];
+    std::snprintf(b, sizeof b, "%s%llu:%x:%llu:%d", first ? "" : ",", (unsigned long long)start, held,
+                  (unsigned long long)(end - start), port);
+    return b;
+}
 void rec_emit(int port, uint64_t end) {
-    if (!pad_rec || !rec_held[port]) return;
-    std::fprintf(pad_rec, "%s%llu:%x:%llu:%d", rec_first ? "" : ",", (unsigned long long)rec_start[port],
-                 rec_held[port], (unsigned long long)(end - rec_start[port]), port);
-    rec_first = false; std::fflush(pad_rec);
+    if (!rec_held[port]) return;
+    if (pad_rec) {
+        std::fputs(pad_run(rec_first, port, rec_start[port], rec_held[port], end).c_str(), pad_rec);
+        rec_first = false; std::fflush(pad_rec);
+    }
+    if (session_rec) { session_pad += pad_run(session_first, port, rec_start[port], rec_held[port], end); session_first = false; }
 }
 void rec_step(uint64_t n) {
+    std::lock_guard<std::mutex> lock(report_mu);
     for (int i = 0; i < 2; ++i) {
         uint16_t h = static_cast<uint16_t>(~live_pads_buttons(i) & 0xFFFFu);
         if (h != rec_held[i]) { rec_emit(i, n); rec_held[i] = h; rec_start[i] = n; }
     }
+}
+
+// P102 crash and freeze reports. The player writes one to <save dir>/reports/<time>-<kind>/ on Unimplemented, a
+// stall (no flFlip for CVS2_STALL_SECONDS, default 10), an unexpected scheduler stop, an exception or a host crash
+// signal; the probe writes one to CVS2_PROBE_REPORT=<dir> on Unimplemented or its 3 s STALL. A report holds
+// report.txt (failure, flip, EE threads pc/ra, build, ELF hash, replay command), pad.txt (session pad script),
+// mc0/mc1 (the cards as they were at start), last_frame.png, settings and the end of game.log.
+std::string report_root;   // empty: no reports
+std::string report_cards;  // copy of mc0/mc1 taken at start
+std::string report_save;   // player save dir (game.ini, game.log)
+std::string report_elf_sha;
+std::string force_spec;    // CVS2_FORCE_FAIL (test aid), repeated in the replay command
+std::vector<uint8_t> last_png;
+uint32_t last_png_w = 0, last_png_h = 0;
+std::atomic<bool> report_done{false};
+std::atomic<bool> run_returned{false};  // ee.run() is back: the freeze watchdog stops
+std::string report_path;
+uint8_t *report_ram = nullptr;
+#ifndef CVS2_BUILD_REV
+#define CVS2_BUILD_REV "unknown"
+#endif
+
+void report_copy_cards(const std::filesystem::path &from_root) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::remove_all(report_cards, ec);
+    fs::create_directories(report_cards, ec);
+    for (const char *slot : {"mc0", "mc1"}) {
+        const fs::path src = from_root / slot, dst = fs::path(report_cards) / slot;
+        fs::create_directories(dst, ec);
+        if (fs::exists(src)) fs::copy(src, dst, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+        if (ec) std::cerr << "[report] card snapshot " << src.string() << ": " << ec.message() << std::endl;
+    }
+}
+
+std::string write_report(const std::string &kind, const std::string &message, uint32_t address) {
+    if (report_root.empty() || report_done.exchange(true)) return report_path;
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    std::cout.flush(); std::cerr.flush();
+    char stamp[32];
+    const std::time_t now = std::time(nullptr);
+    std::strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", std::localtime(&now));
+    const fs::path dir = fs::path(report_root) / (std::string(stamp) + "-" + kind);
+    fs::create_directories(dir, ec);
+    const uint64_t flip = cvs2::recomp::flip_count();
+    {
+        std::lock_guard<std::mutex> lock(report_mu);
+        std::string pad = session_pad;
+        bool first = session_first;
+        for (int i = 0; i < 2; ++i)  // runs still held at the failure end there (the recorder itself is untouched)
+            if (rec_held[i] && flip > rec_start[i]) { pad += pad_run(first, i, rec_start[i], rec_held[i], flip); first = false; }
+        if (FILE *f = std::fopen((dir / "pad.txt").string().c_str(), "w")) { std::fputs(pad.c_str(), f); std::fputc('\n', f); std::fclose(f); }
+        if (!last_png.empty())
+            stbi_write_png((dir / "last_frame.png").string().c_str(), int(last_png_w), int(last_png_h), 4,
+                           last_png.data(), int(last_png_w) * 4);
+    }
+    for (const char *slot : {"mc0", "mc1"}) {
+        fs::create_directories(dir / slot, ec);
+        fs::copy(fs::path(report_cards) / slot, dir / slot, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+    }
+    if (!report_save.empty()) {
+        fs::copy_file(fs::path(report_save) / "game.ini", dir / "game.ini", fs::copy_options::overwrite_existing, ec);
+        std::ifstream log(fs::path(report_save) / "game.log", std::ios::binary);
+        if (log) {  // the last 256 KiB
+            log.seekg(0, std::ios::end); const std::streamoff size = log.tellg(), keep = std::min<std::streamoff>(size, 256 * 1024);
+            log.seekg(size - keep); std::string tail(size_t(keep), '\0'); log.read(tail.data(), keep);
+            std::ofstream(dir / "game.log.tail", std::ios::binary) << tail;
+        }
+    }
+    FILE *f = std::fopen((dir / "report.txt").string().c_str(), "w");
+    if (f) {
+        std::fprintf(f, "format=cvs2-report-v1\nkind=%s\nmessage=%s\naddress=0x%08x\nflip=%llu\n", kind.c_str(),
+                     message.c_str(), address, (unsigned long long)flip);
+        if (state_ee) {
+            const auto st = state_ee->snapshot();
+            std::fprintf(f, "vsync_tick=%llu\nrunning_thread=%d\n", (unsigned long long)state_ee->currentVSyncTick(), st.runningThreadId);
+            for (auto &t : st.threads)
+                std::fprintf(f, "thread=%d pc=0x%08x ra=0x%08x status=%d wait=%d\n", t.id, t.pc, t.ra, int(t.status), int(t.waitReason));
+        }
+        if (report_ram) {  // guest state at the failure (the P68 state trace hashes); vsync_tick follows host pacing
+            uint32_t sys = 0; std::memcpy(&sys, report_ram + 0x3F2570, 4);
+            const bool ok = sys && sys <= cvs2::recomp::ram_size - 0x15A;
+            std::fprintf(f, "sys_ptr=0x%08x\nsys_hash=%016llx\nplw0_hash=%016llx\nplw1_hash=%016llx\n", sys,
+                         (unsigned long long)(ok ? hash_bytes(report_ram + sys, 0x15A) : 0),
+                         (unsigned long long)hash_bytes(report_ram + 0x481780, 0x5D0),
+                         (unsigned long long)hash_bytes(report_ram + 0x481780 + 0x5D0, 0x5D0));
+        }
+        std::fprintf(f, "build=%s %s\nelf_sha256=%s\nplayer=%s\nforce=%s\n", CVS2_BUILD_REV, __DATE__, report_elf_sha.c_str(),
+                     game_mode ? "cvs2" : "probe", force_spec.c_str());
+        std::fprintf(f, "pad=pad.txt (flip:buttons:frames:port runs since boot; analog sticks are not recorded)\n");
+        std::fprintf(f, "replay=python3 tools/recomp_report_replay.py <this folder> (in the repository; copies it, runs the "
+                        "O1 probe with pad.txt, mc0/mc1 and force, compares the failure)\n");
+        std::fclose(f);
+    }
+    report_path = dir.string();
+    std::cout << "[report] " << kind << " at flip " << flip << ": report written to " << report_path << std::endl;
+    return report_path;
+}
+
+// P102 test aid: CVS2_FORCE_FAIL=unimplemented@ADDR[:N] or stall@ADDR[:N] fails at the Nth call (default 1) of the
+// guest function ADDR, so the report and its replay can be checked. A stall waits until the report is written.
+PS2Runtime::RecompiledFunction force_orig = nullptr;
+uint32_t force_addr = 0;
+unsigned force_left = 0;
+bool force_stall = false;
+std::atomic<bool> force_release{false};
+void force_fail_body(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
+    if (force_left && --force_left == 0) {
+        std::cout << "[report] CVS2_FORCE_FAIL " << (force_stall ? "stall" : "unimplemented") << " at flip "
+                  << cvs2::recomp::flip_count() << std::endl;
+        if (!force_stall) throw cvs2::recomp::Unimplemented(force_addr, "forced by CVS2_FORCE_FAIL");
+        while (!force_release) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    force_orig(ram, ctx, rt);
+}
+void install_force_fail(PS2Runtime &rt) {
+    const char *env = std::getenv("CVS2_FORCE_FAIL");
+    if (!env || !*env) return;
+    const std::string s(env);
+    const size_t at = s.find('@');
+    if (at == std::string::npos) throw std::runtime_error("CVS2_FORCE_FAIL: expected unimplemented@ADDR[:N] or stall@ADDR[:N]");
+    const std::string what = s.substr(0, at);
+    if (what != "unimplemented" && what != "stall") throw std::runtime_error("CVS2_FORCE_FAIL: unknown kind " + what);
+    force_stall = what == "stall";
+    char *end = nullptr;
+    force_addr = uint32_t(std::strtoul(s.c_str() + at + 1, &end, 0));
+    force_left = (end && *end == ':') ? unsigned(std::strtoul(end + 1, nullptr, 0)) : 1u;
+    if (!force_left || !(force_orig = rt.lookupFunction(force_addr)) || !rt.replaceFunction(force_addr, force_fail_body))
+        throw std::runtime_error("CVS2_FORCE_FAIL: no guest body at " + s.substr(at + 1));
+    force_spec = s;
+    std::cerr << "[report] CVS2_FORCE_FAIL=" << s << std::endl;
+}
+
+void crash_signal(int sig) {
+    std::signal(sig, SIG_DFL);
+    write_report("crash", std::string("host signal ") + std::to_string(sig), 0);  // best effort: not signal-safe
+    std::raise(sig);
 }
 bool user_quit = false;  // live mode: Escape or window close
 EeScheduler *live_ee = nullptr;
@@ -232,8 +390,12 @@ void pad_on_flip(uint64_t n) {
             live_pads[i].buttons = static_cast<uint16_t>(~port_pad_buttons(i) & 0xFFFFu);
             port_pad_analog(i, live_pads[i].ax);
         }
+        // P102 test aid: CVS2_GAME_TEST_PAD=@file adds a pad script to the live input (both are recorded).
+        for (auto &p : pad_script)
+            if (n >= p.flip && n < p.flip + p.frames)
+                for (int i = 0; i < 2; ++i) if (p.port < 0 || p.port == i) live_pads[i].buttons &= static_cast<uint16_t>(~p.buttons);
         ps2_stubs::setPadOverrideState(live_pads[0].buttons, live_pads[0].ax[2], live_pads[0].ax[3], live_pads[0].ax[0], live_pads[0].ax[1]);
-        if (pad_rec) rec_step(n);
+        if (pad_rec || session_rec) rec_step(n);
         if (live_ee && port_pad_quit_requested()) { user_quit = true; live_ee->requestStop(); }
         return;
     }
@@ -361,6 +523,11 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
             std::cout << "[vram] flip=" << n << " display_fbp=0x" << std::hex << dispFbp << std::dec << " nonzero=" << nz << std::endl;
         }
         port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
+        if (!report_root.empty()) {  // P102: the last presented frame goes into a report (a swap, no copy)
+            std::lock_guard<std::mutex> lock(report_mu);
+            if (game_mode) { last_png.swap(pixels); last_png_w = w; last_png_h = h; }
+            else { last_png = pixels; last_png_w = w; last_png_h = h; }
+        }
         if (game_mode) return;  // P99: the player only presents; PNG/RAW/scene captures are probe tools
         bool should_save = false;
         // P04: state-synced captures. CVS2_PROBE_PNG_AFTER="a,b,c:k1,k2,..." saves <png stem>_k<k>.png at the k-th flip
@@ -684,6 +851,18 @@ int main(int argc, char **argv) {
                 paths.mcRoot = std::filesystem::path(save) / "mc0";
             PS2Runtime::setIoPaths(paths);
         }
+        // P102: reports (player always, probe with CVS2_PROBE_REPORT); the cards are copied before the runtime opens them.
+        if (game_mode && !std::getenv("CVS2_NO_REPORTS")) {
+            report_root = (std::filesystem::path(game.save_dir) / "reports").string();
+            report_save = game.save_dir;
+        } else if (const char *dir = game_mode ? nullptr : std::getenv("CVS2_PROBE_REPORT")) report_root = dir;
+        if (!report_root.empty()) {
+            report_cards = (std::filesystem::path(report_root) / ".session-cards").string();
+            const char *save = std::getenv("PORT_SAVE_DIR");
+            report_copy_cards(game_mode ? std::filesystem::path(game.save_dir)
+                                        : save ? std::filesystem::path(save) : std::filesystem::current_path());
+            for (int sig : {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT}) std::signal(sig, crash_signal);
+        }
         PS2Runtime rt;
         if (!rt.memory().initialize()) throw std::runtime_error("RAM initialization failed");
         // PS2Runtime::initialize() (window setup, not used here) binds GS/VU/IOP
@@ -692,11 +871,13 @@ int main(int argc, char **argv) {
         // and dropped every IOP module, thread and RPC server (s77r, lldb).
         if (!rt.syncCoreSubsystems()) throw std::runtime_error("core subsystem bind failed");
         auto ram = rt.memory().getRDRAM();
+        report_ram = ram;
         if (!game_mode) abi_test(rt, ram);
         if (!game_mode && argc == 1) return 0;
         // P97: argv[1] / the game's ELF may be the disc image itself (SLUS_202.46 is read from it).
         std::vector<uint8_t> elf = cvs2::recomp::read_game_elf(game_mode ? game.elf_path : argv[1]);
         if (elf.size() < sizeof(Elf32_Ehdr)) throw std::runtime_error("ELF missing/truncated");
+        if (!report_root.empty()) report_elf_sha = cvs2::recomp::sha256_hex(elf.data(), elf.size());
         Elf32_Ehdr h; std::memcpy(&h, elf.data(), sizeof h);
         if (std::memcmp(h.e_ident, "\177ELF\1\1", 6) || h.e_machine != EM_MIPS ||
             h.e_phentsize != sizeof(Elf32_Phdr)) throw std::runtime_error("expected ELF32 LE MIPS");
@@ -813,6 +994,9 @@ int main(int argc, char **argv) {
             } else std::fprintf(stderr, "[probe] scePadRead 0x10DE30 not bound: live pad 1 mirrors pad 0\n");
             cvs2::recomp::on_flip = pad_on_flip;
         }
+        session_rec = pad_live && !report_root.empty();
+        if (const char *test_pad = game_mode ? std::getenv("CVS2_GAME_TEST_PAD") : nullptr) parse_pad_script(test_pad);
+        install_force_fail(rt);  // P102 test aid, after every other wrap
         if (const char *env = game_mode ? nullptr : std::getenv("CVS2_PROBE_PNG")) {
             png_out_path = env;
         }
@@ -853,6 +1037,11 @@ int main(int argc, char **argv) {
                     for (auto &t : st.threads)
                         std::cout << "  thread " << t.id << " pc 0x" << std::hex << t.pc << " ra 0x" << t.ra
                                   << std::dec << " status " << int(t.status) << " wait " << int(t.waitReason) << std::endl;
+                    if (!report_root.empty()) {  // P102: report and stop (CVS2_PROBE_REPORT)
+                        write_report("stall", "no flFlip for 3 s", 0);
+                        force_release = true;
+                        break;
+                    }
                 }
                 uint32_t sys = 0; std::memcpy(&sys, ram + 0x3f2570, 4);
                 std::cout << "  t+" << i << "s flips " << cvs2::recomp::flip_count() << " Sys[0..3]";
@@ -863,11 +1052,60 @@ int main(int argc, char **argv) {
             }
             watchdog = true; ee.requestStop();
         }).detach();
-        ee.run();
+        // P102: the player's freeze watchdog. No flFlip for CVS2_STALL_SECONDS (default 10) once the first frame is
+        // out -> report, then stop. A guest stuck in a loop never returns to the scheduler, so if run() has not
+        // returned 10 s later the process exits (the report is on disk and the path is in game.log).
+        if (game_mode && !report_root.empty()) {
+            const char *env = std::getenv("CVS2_STALL_SECONDS");
+            const int limit = std::max(2, env ? std::atoi(env) : 10);
+            std::thread([&ee, limit] {
+                uint64_t last = ~0ull; int stalled = 0;
+                while (!report_done && !run_returned) {
+                    std::this_thread::sleep_for(std::chrono::seconds(1));
+                    const uint64_t now = cvs2::recomp::flip_count();
+                    stalled = (now > 0 && now == last) ? stalled + 1 : 0;
+                    last = now;
+                    if (stalled < limit || run_returned) continue;
+                    write_report("stall", "no flFlip for " + std::to_string(limit) + " s", 0);
+                    force_release = true;
+                    ee.requestStop();
+                    for (int i = 0; i < 100 && !run_returned; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                    if (!run_returned) {
+                        std::cerr << "[report] the game is stuck and does not stop; exiting. Report: " << report_path << std::endl;
+                        std::_Exit(3);
+                    }
+                    return;
+                }
+            }).detach();
+        }
+        try {
+            ee.run();
+        } catch (const cvs2::recomp::Unimplemented &e) {
+            run_returned = true;
+            write_report("unimplemented", e.what(), e.address);
+            throw;
+        } catch (const std::exception &e) {
+            run_returned = true;
+            write_report("exception", e.what(), 0);
+            throw;
+        }
+        run_returned = true;
         if (!game_mode) native_bodies_report();
         if (state_trace) { std::fclose(state_trace); state_trace = nullptr; }
         if (pad_rec) { for (int i = 0; i < 2; ++i) rec_emit(i, cvs2::recomp::flip_count()); std::fputc('\n', pad_rec); std::fclose(pad_rec); pad_rec = nullptr; }
-        if (game_mode) { cvs2::recomp::save_game_config(game); return user_quit ? 0 : 1; }  // P99: window size, fullscreen
+        if (game_mode) {
+            cvs2::recomp::save_game_config(game);  // P99: window size, fullscreen
+            if (report_done) {
+                cvs2::recomp::game_error("The game stopped responding. A report was saved to:\n" + report_path);
+                return 1;
+            }
+            if (!user_quit) {
+                const std::string where = write_report("stopped", "the game stopped without a quit request", 0);
+                cvs2::recomp::game_error("The game stopped unexpectedly." + (where.empty() ? std::string() : "\nA report was saved to:\n" + where));
+                return 1;
+            }
+            return 0;
+        }
         auto snap = ee.snapshot();
         cvs2::recomp::vu1_trace_finish();  // P91
         cvs2::recomp::vu1_native_report();  // P92
@@ -884,11 +1122,13 @@ int main(int argc, char **argv) {
         std::cout << (title_entry_captured ? "title entry captured\n" : "title not reached\n");
         return user_quit || state_trace_complete || title_entry_captured ? 0 : watchdog ? 4 : 2;  // explicit stop is success
     } catch (const cvs2::recomp::Unimplemented &e) {
-        if (game_mode) { cvs2::recomp::game_error(e.what()); return 1; }
+        const std::string where = report_done ? "\nA report was saved to:\n" + report_path : std::string();
+        if (game_mode) { cvs2::recomp::game_error(e.what() + where); return 1; }
         std::cout << "FIRST UNIMPLEMENTED: " << e.what() << " 0x" << std::hex << e.address << '\n';
         return 2;
     } catch (const std::exception &e) {
-        if (game_mode) { cvs2::recomp::game_error(e.what()); return 1; }
+        const std::string where = report_done ? "\nA report was saved to:\n" + report_path : std::string();
+        if (game_mode) { cvs2::recomp::game_error(e.what() + where); return 1; }
         std::cerr << e.what() << '\n'; return 1;
     }
 }

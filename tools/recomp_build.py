@@ -157,6 +157,11 @@ def main():
     # invalidate the entire 13k-body closure.
     generated_headers = newest_headers(dirs + ([generated] if args.generated else []))
     host_headers = newest_headers(include_dirs)
+    try:
+        build_rev = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip() or 'unknown'
+        if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', 'port'], cwd=root).returncode: build_rev += '-dirty'
+    except OSError:
+        build_rev = 'unknown'
     def compile_one(source, game=False):
         obj = output/('game.o' if game else source.stem+'.o')
         # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
@@ -165,6 +170,8 @@ def main():
             source_flags += sdl_cflags
         if game:
             source_flags += ['-DCVS2_GAME']
+        if source.name == 'probe.cpp':  # P102: crash and freeze reports name the build
+            source_flags += [f'-DCVS2_BUILD_REV="{build_rev}"']
         if source.name == 'native_bodies.cpp':  # P85: per-file include of the generated table only
             source_flags = source_flags + ['-I', str(native_dir)]
         if source.name == 'vu1_native.cpp':  # P92: generated programs; VU float order as the stock core (no -ffast-math)

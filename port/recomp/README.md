@@ -199,6 +199,43 @@ corruption of a scratch copy showed the game's `ERROR: Load failed!` prompt
 and exited cleanly. Fresh player and probe runs created no cwd card files.
 The P68 replay still matched all 2,600 state and frame hashes.
 
+## Crash and freeze reports (P102)
+
+The player keeps the whole session's pad input in memory (the `CVS2_PROBE_PAD_RECORD` run syntax
+`flip:buttons:frames:port`, about 20 bytes a run; a replay starts at boot, so it needs every run since flip 0, not
+only the last minutes) and copies `mc0`/`mc1` to `<save dir>/reports/.session-cards` before the runtime opens them.
+On an `Unimplemented`, another exception, a stall (no `flFlip` for `CVS2_STALL_SECONDS`, default 10, once the first
+frame is out), a scheduler stop without a quit, or a host crash signal (SIGSEGV/SIGBUS/SIGILL/SIGFPE/SIGABRT; best
+effort, the writer is not signal-safe) it writes `<save dir>/reports/<YYYYMMDD-HHMMSS>-<kind>/`:
+
+| file | what |
+|---|---|
+| `report.txt` | kind, message, address, flip, vsync tick, EE threads (pc, ra, status, wait), Sys/PLW hashes at the failure, build (`git rev-parse --short` at build time, `-dirty` when port/ differs), ELF sha256, test aid |
+| `pad.txt` | the session's pad script, runs still held end at the failure flip (analog sticks are not recorded) |
+| `mc0`, `mc1` | the cards as they were at start |
+| `last_frame.png` | the last presented frame |
+| `game.ini`, `game.log.tail` | settings and the last 256 KiB of game.log (it names the disc path) |
+
+The error dialog names the folder. A stalled guest that never returns to the scheduler is not stoppable: the
+report is written, and if `run()` has not returned 10 s later the player exits with code 3 (path in game.log).
+`CVS2_NO_REPORTS=1` turns reports off; `CVS2_NO_DIALOG=1` skips the dialog (scripted tests). The probe writes the
+same report to `CVS2_PROBE_REPORT=<dir>` on `Unimplemented` or its 3 s STALL (and then stops).
+
+Replay: `python3 tools/recomp_report_replay.py REPORT_DIR` copies the folder, runs the O1 probe with its pad script
+and cards (`PORT_SAVE_DIR`, `CVS2_PROBE_PAD=@pad.txt`, the report's `CVS2_FORCE_FAIL`) and compares kind, address,
+flip, threads and the Sys/PLW hashes (not `vsync_tick`, which counts wall-clock vsyncs under the player's pacing).
+
+Test aids: `CVS2_FORCE_FAIL=unimplemented@ADDR[:N]` or `stall@ADDR[:N]` fails at the Nth call of guest function ADDR
+(a stall waits in host code until the report is written); `CVS2_GAME_TEST_PAD=@file` adds a pad script to the
+player's live input (both are recorded).
+
+2026-11-26 (macOS arm64, O1): `cvs2` with `CVS2_GAME_TEST_PAD=@modes/training.pad` and the port/recomp cards.
+`unimplemented@0x151E50` (`cs_main_menu01`, reached after the 596/622 Start presses) reported at flip 635 (thread 1
+pc 0x151E50 ra 0x151DEC); `stall@0x152070` (`cs_main_menu03`) reported at flip 676 after 10 s (thread 1 pc 0x2F0F20
+ra 0x2F1460). Each replayed twice in the probe to the same kind, address, flip, threads and Sys/PLW hashes;
+vsync_tick differed (1436 player, 708 probe). A SIGSEGV sent to a running player wrote a `crash` report at flip 322.
+P68 trace: 2,600 state flips and frame hashes identical to the P104 step 3 baseline.
+
 ## Live input (P06)
 
 `CVS2_PROBE_PAD=live make -C port/recomp probe OPT=1` (about 2.5x the frame rate of the default -O0 build, P34) feeds the probe from the host keyboard and SDL game
