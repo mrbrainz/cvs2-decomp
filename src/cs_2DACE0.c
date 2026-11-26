@@ -1243,7 +1243,87 @@ static s32 tr_item_ck2(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove070);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove071);
+extern s8 p07_max[];
+M2C_UNK CS_PauseMove071(wk)
+CS_PAUSE_WORK *wk;
+{
+    u16 i;
+    s8 max;
+    CS_TRAIN_WORK *tw = &CS_Train_Work;
+    u16 pad;
+    s8 old;
+    s8 v;
+    s16 cnt;
+    s32 j;
+
+    cnt = wk->unk_20[0] + 1;
+    wk->unk_20[0] = cnt;
+    if (cnt > 15) {
+        wk->unk_20[0] = 0;
+    }
+    i = (wk->unk_00 & 1) ? 0 : 1;
+    pad = Psw[2 + i * 10] | Psw[8 + i * 10];
+    max = p07_max[wk->unk_0F];
+    if (joy_ok_ck_each((s8) i) != 0) {
+        switch (wk->unk_0F) {
+        case 8:
+            wk->unk_0D++;
+            break;
+        case 7:
+            dummy_set_def();
+            break;
+        default:
+            return;
+        }
+        pause_se(0x92, 0);
+    } else if (joy_cancel_ck_each((s8) i) != 0) {
+        wk->unk_0D++;
+        pause_se(0x93, 0);
+    } else if (pad & 2) {
+        if (++wk->unk_0F > 8) {
+            wk->unk_0F = 0;
+        }
+        wk->unk_20[0] = 0;
+        pause_se(0x90, 0);
+    } else if (pad & 1) {
+        if (--wk->unk_0F < 0) {
+            wk->unk_0F = 8;
+        }
+        wk->unk_20[0] = 0;
+        pause_se(0x90, 0);
+    } else if (pad & 8) {
+        if (tr_item_ck2(wk->unk_0F, (u16)i ^ 1) == 0) {
+            old = tw->unk_00[wk->unk_0F];
+            v = old + 1;
+            if (max - 1 < v) {
+                v = 0;
+            }
+            if (old != v) {
+                tw->unk_00[wk->unk_0F] = v;
+                pause_se(0x91, 0);
+            }
+        }
+    } else if (pad & 4) {
+        if (tr_item_ck2(wk->unk_0F, (u16)i ^ 1) == 0) {
+            old = tw->unk_00[wk->unk_0F];
+            v = old - 1;
+            if (v < 0) {
+                v = max - 1;
+            }
+            if (old != v) {
+                tw->unk_00[wk->unk_0F] = v;
+                pause_se(0x91, 0);
+            }
+        }
+    }
+    for (j = 0; j < 9; j++) {
+        if (j != wk->unk_0F) {
+            if (tr_item_ck(tw, j, tw->unk_00[j], (u16)i ^ 1) != 0) {
+                tw->unk_00[j] = ((s8 *)train_def_tbl)[j];
+            }
+        }
+    }
+}
 
 static asm void CS_PauseMove072(void) {
     addiu sp, sp, -0x10
@@ -1285,7 +1365,89 @@ static void CS_PauseMove08(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove080);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove081);
+static void player_set_def();
+static void player_set_def();
+extern s8 p08_max[6];
+M2C_UNK CS_PauseMove081(wk)
+CS_PAUSE_WORK *wk;
+{
+    s8 max;
+    u16 i;
+    CS_TRAIN_WORK *tw = &CS_Train_Work;
+    u16 pad;
+    s8 old;
+    s8 v;
+    s16 cnt;
+    s32 j;
+
+    cnt = wk->unk_20[0] + 1;
+    wk->unk_20[0] = cnt;
+    if (cnt > 15) {
+        wk->unk_20[0] = 0;
+    }
+    i = (wk->unk_00 & 1) ? 0 : 1;
+    pad = Psw[2 + i * 10] | Psw[8 + i * 10];
+    max = p08_max[wk->unk_0F];
+    if (joy_ok_ck_each((s8) i) != 0) {
+        switch (wk->unk_0F) {
+        case 5:
+            wk->unk_0D++;
+            break;
+        case 4:
+            player_set_def();
+            break;
+        default:
+            return;
+        }
+        pause_se(0x92, 0);
+    } else if (joy_cancel_ck_each((s8) i) != 0) {
+        wk->unk_0D++;
+        pause_se(0x93, 0);
+    } else if (pad & 2) {
+        if (++wk->unk_0F > 5) {
+            wk->unk_0F = 0;
+        }
+        wk->unk_20[0] = 0;
+        pause_se(0x90, 0);
+    } else if (pad & 1) {
+        if (--wk->unk_0F < 0) {
+            wk->unk_0F = 5;
+        }
+        wk->unk_20[0] = 0;
+        pause_se(0x90, 0);
+    } else if (pad & 8) {
+        if (tr_item_ck2(wk->unk_0F, (u16)i) == 0) {
+            old = tw->unk_08[wk->unk_0F];
+            v = old + 1;
+            if (max - 1 < v) {
+                v = 0;
+            }
+            if (old != v) {
+                tw->unk_08[wk->unk_0F] = v;
+                pause_se(0x91, 0);
+            }
+        }
+    } else if (pad & 4) {
+        if (tr_item_ck2(wk->unk_0F, (u16)i) == 0) {
+            old = tw->unk_08[wk->unk_0F];
+            v = old - 1;
+            if (v < 0) {
+                v = max - 1;
+            }
+            if (old != v) {
+                tw->unk_08[wk->unk_0F] = v;
+                pause_se(0x91, 0);
+            }
+        }
+    }
+    for (j = 0; j < 6; j++) {
+        if (j != wk->unk_0F) {
+            if (tr_item_ck(tw, j, tw->unk_08[j], (u16)i) != 0) {
+                tw->unk_08[j] = ((s8 *)train_def_tbl)[8 + j];
+            }
+        }
+    }
+}
 
 static asm void CS_PauseMove082(void) {
     addiu sp, sp, -0x10
@@ -1547,7 +1709,6 @@ static void CS_PauseMove12(void *arg0) {
 }
 
 extern CS_OPTION_WORK CS_Option_Work;
-static void player_set_def();
 void CS_TrainInit();
 void CS_TrainInit(void) {
     memset((s32) &CS_Train_Work, 0, 0x40);
@@ -1561,7 +1722,6 @@ static void dummy_set_def(void) {
     memcpy((void *)&CS_Train_Work, (void *)train_def_tbl, 8);
 }
 
-static void player_set_def();
 static void player_set_def(void) {
     memcpy((s32 *) CS_Train_Work.unk_08, (s32 *) (train_def_tbl + 8), 8);
 }
