@@ -871,6 +871,67 @@ from boot, so it cannot run at the NTSC field rate and runs missed ticks back to
 
 In menus, flips run below ticks/s during loads (frames that take two vsyncs), as they did before pacing.
 
+## Full speed acceptance (P95)
+
+**Flip gaps.** With `CVS2_PACE_LOG=1`, each 600-tick pace line is followed by a flip-gap line, sampled at VBlank:
+- the worst host time between new flips;
+- how many flips came more than one period after their guest time (host gap > (guest ticks + 1) periods: a host stall);
+- the worst guest ticks between flips;
+- how many flips took more than two ticks (the game's own pauses: the fight load is 29-44 ticks with no flip, as on the PS2).
+
+Each line gives the window and the totals since the first flip.
+
+**Three-round match pad.** `python3 tools/recomp_sweep_pads.py --out F.pad --match STAGE GROOVE ROUND2 ROUND3` writes one
+VS single match. Round 1 is the P87 fight input: P1 attacks, and P2 walks in and attacks in the defence cycles. In round 2
+the roles swap (ports swapped, Left/Right mirrored), so P2 takes it. Round 3 is P1 again. ROUND2/ROUND3 are the flips
+where each round's input starts. Read them from a first run: in the state trace, both PLW hashes stay frozen between
+rounds. st00 C: round 1 times out at about 7842 (frozen 7885-7981), so the pad uses 8100 and 13250.
+
+**Heaviest stage.** All nine P87 pads were run paced (`CVS2_PACE=guest CVS2_PACE_LOG=1`, headless, to flip 5500) on a
+quiet machine (load average 3.4-7.5). The mean sleep per tick in the fight windows is the pacer's headroom:
+
+| pad | headroom mean / min (ms a tick) | notes |
+|---|---|---|
+| st00_C festival | 1.80 / 1.36 | least headroom, no host stalls |
+| st01_A Chinese hall | 2.36 / 1.56 | 4 rebases, single 35-48 ms frames |
+| st04_N London bus | 2.65 / 1.79 | 5 rebases, single 34-37 ms frames |
+| st06_C | 3.02 / 2.57 | |
+| st03_S | 3.67 / 3.29 | |
+| st07_A | 3.79 / 3.29 | |
+| st05_K | 3.91 / 3.30 | |
+| st02_P | 3.94 / 3.49 | |
+| st0a_P | 5.09 / 4.67 | |
+
+An unpaced run (`CVS2_PACE=0`) cannot rank stages: PS2Recomp's own 60.00 Hz deadline still caps every run, and a
+neighbouring HD pipeline worker (load average above 20) made an earlier unpaced and paced sweep worthless. Measure only
+on a quiet machine.
+
+**Live match.** 2026-11-26, macOS arm64 (this Mac), O1 probe, windowed 960x720 with present (HiDPI, linear), host vsync on,
+`CVS2_PACE=auto`. The display rate was not within 0.1 Hz of the guest rate, so the pacer held 59.94 Hz. Pad: st00 C, three
+rounds (`port/recomp/sweep/match_st00_C.pad`), 19,500 flips, load average 5.0-5.1:
+
+- All three rounds were played: round ends at about flip 7877, 13245 and 18545, fight over at 18863. No STALL, no Unimplemented.
+- Every 10 s fight window ran at 59.94 flips/s, except two at 59.63 and 59.70. In each of those, one tick was 35-36 ms
+  late, and the pacer rebased instead of catching up (rebases 2 -> 4 over the fight).
+- Worst flip gap in play: 33.2 ms, under two vsyncs (33.37 ms). 0 host stalls in play. The only "over" counts are at the
+  round loads: one at the 43-tick load into round 2, plus 2 in the menus.
+- Mean headroom in the fight was 1.1-1.8 ms a tick. That is 89-93% of the 16.68 ms budget.
+- With the counters on, the P68 record matches run_a (2,600 state flips, frame hashes).
+
+**Profile.** `sample` of the st00 fight, 10 s, headless, paced (5,503 samples a thread):
+
+| EE main thread | share |
+|---|---|
+| waiting for the GS raster workers at the flip (`GsWorkerBackend::Sync` in `latchHostPresentationFrame`) | 36% |
+| GS present (`GsWorkerBackend::Present` / `GSCpuBackend::Present`) | 10% |
+| sceDmaSend -> VIF1 -> native VU1 (P92) | 16% (13% VU1 code) |
+| game draw code (`draw_game` stage + cockpit models, `draw_work_stack`) | about 10% |
+| IOP `runCycles` | 6% |
+
+The seven GS raster workers were each 55-63% busy: `writePixel`, `sampleTexture`, `lookupClut`, `drawTriangle`.
+The CPU GS raster is the remaining cost on the critical path. P104 (GS draws through the HAL GPU) removes it, so no
+further ticket was filed.
+
 ## Field weave and deinterlace (P58)
 `weave_fields()` in probe.cpp interleaves the latest field of each parity (224 -> 448 lines). In the fight each
 flip is one guest vsync, and the weave parity equals the vsync-tick parity on all 3,953 gated fight flips

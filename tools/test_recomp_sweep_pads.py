@@ -79,6 +79,27 @@ class SweepPads(unittest.TestCase):
             self.assertEqual(len(names), 9)
             self.assertIn("st0a_P.pad", names)
 
+    def test_match_script_swaps_roles_in_round_two(self):
+        ev = events(m.match_script(5, "K", 8000, 13000))
+        r1 = [e for e in ev if 3000 <= e[0] < 7800 and e[3] is not None]
+        r2 = [e for e in ev if 8000 <= e[0] < 12800 and e[3] is not None]
+        r3 = [e for e in ev if e[0] >= 13000 and e[3] is not None]
+        self.assertTrue(r1 and r2 and r3)
+        # P1 walks right in round 1, P2 walks left (its forward) in round 2 with the same timing.
+        walk1 = [e for e in r1 if e[1] == m.RIGHT and e[2] == 30]
+        walk2 = [e for e in r2 if e[1] == m.LEFT and e[2] == 30]
+        self.assertTrue(walk1 and all(e[3] == 0 for e in walk1))
+        self.assertTrue(walk2 and all(e[3] == 1 for e in walk2))
+        self.assertFalse([e for e in ev if 8000 - 120 <= e[0] < 8000 and e[3] is not None])
+        self.assertTrue([e for e in r3 if e[1] == m.RIGHT and e[2] == 30 and e[3] == 0])
+
+    def test_main_writes_match_pad(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "match.pad"
+            sys.argv = ["x", "--out", str(out), "--match", "05", "K", "8000", "13000"]
+            m.main()
+            self.assertTrue(events(out.read_text()))
+
 
 if __name__ == "__main__":
     unittest.main()

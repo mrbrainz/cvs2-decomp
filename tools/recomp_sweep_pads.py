@@ -97,6 +97,36 @@ def fight(groove, f):
     return ev
 
 
+def swap_roles(ev):
+    """P2 plays P1's part: ports swapped, Left and Right mirrored (P2 starts on the right, facing left)."""
+    out = []
+    for e in ev:
+        f, b, d = e[:3]
+        b = (b & ~(LEFT | RIGHT)) | (LEFT if b & RIGHT else 0) | (RIGHT if b & LEFT else 0)
+        out.append((f, b, d, 1 - e[3]) if len(e) > 3 else (f, b, d))
+    return out
+
+
+def match_script(stage, groove, round2, round3, cycles=CYCLES):
+    """P95: a three-round single match. Round 1 P1 attacks (P2 defends as in the sweep), round 2 the roles swap so
+    P2 takes it, round 3 P1 attacks again. round2/round3 are the flips the fight input of those rounds starts at
+    (after the previous round's win pose; read from a first run's state trace)."""
+    global CYCLES
+    ev, start = menu(stage, groove)
+    saved, CYCLES = CYCLES, cycles
+    try:
+        r1 = [e for e in fight(groove, start) if e[0] < round2 - 120]
+        r2 = [e for e in swap_roles(fight(groove, round2)) if e[0] < round3 - 120]
+        r3 = fight(groove, round3)
+    finally:
+        CYCLES = saved
+    lines = []
+    for e in ev + r1 + r2 + r3:
+        f, b, d = e[:3]
+        lines.append(f"{f}:{b:x}:{d}" + (f":{e[3]}" if len(e) > 3 else ""))
+    return ",".join(lines) + "\n"
+
+
 def script(stage, groove):
     lines = []
     ev, start = menu(stage, groove)
@@ -164,7 +194,14 @@ def main():
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "port/recomp/sweep")
     ap.add_argument("--report", nargs=2, type=Path, metavar=("A_DIR", "B_DIR"),
                     help="check a recorded sweep instead of writing pads")
+    ap.add_argument("--match", nargs=4, metavar=("STAGE", "GROOVE", "ROUND2", "ROUND3"),
+                    help="P95: write one three-round match pad (stage as hex, e.g. 05) to --out (a .pad file)")
     args = ap.parse_args()
+    if args.match:
+        st, g, r2, r3 = args.match
+        args.out.write_text(match_script(int(st, 16), g, int(r2), int(r3)))
+        print(args.out)
+        return
     if args.report:
         sys.exit(0 if report(*args.report) else 1)
     args.out.mkdir(parents=True, exist_ok=True)
