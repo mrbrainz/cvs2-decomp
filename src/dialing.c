@@ -158,7 +158,62 @@ void dialing_00(void) {
     dialing_10();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_00);
+extern s8 DialType;
+extern s8 outline_flag;M2C_UNK PppGetATScript(u8, s32 *);
+extern u8 aConnectionParam[];
+extern u8 aSerialParam[];
+extern u8 aTelephoneParam[];
+extern u8 login_password[];
+extern u8 login_user[];
+extern u8 modem_device_no;
+extern char outline_buff[8];
+extern u8 telephone_no[];
+extern char GAISENTelNo[5];
+void dialing_10_00(void);
+void dialing_10_00(void) {
+    s32 at[2];
+
+    aOpenParam[0].unk_00 = aSerialParam;
+    aOpenParam[0].unk_04 = aTelephoneParam;
+    aOpenParam[0].unk_08 = aConnectionParam;
+    PppGetATScript(modem_device_no, at);
+    aOpenParam[0].unk_0C = at[0];
+    aOpenParam[0].unk_10 = at[1];
+    aOpenParam[0].unk_28 = 0;
+    aOpenParam[0].unk_30 = 0;
+    *(s16 *)(aOpenParam[0].unk_00 + 0) = 7;
+    *(s16 *)(aOpenParam[0].unk_00 + 2) = 0;
+    *(s16 *)(aOpenParam[0].unk_00 + 4) = 2;
+    *(s16 *)(aOpenParam[0].unk_00 + 8) = 0;
+    *(s16 *)(aOpenParam[0].unk_00 + 6) = 0;
+    *(s64 *)(aOpenParam[0].unk_00 + 0x10) = 0;
+    *(s64 *)(aOpenParam[0].unk_00 + 0x18) = 0;
+    *(s16 *)(aOpenParam[0].unk_04 + 0) = DialType;
+    *(s16 *)(aOpenParam[0].unk_04 + 2) = outline_flag;
+    *(s16 *)(aOpenParam[0].unk_04 + 4) = 0x78;
+    *(s16 *)(aOpenParam[0].unk_04 + 6) = 0;
+    *(s16 *)(aOpenParam[0].unk_04 + 8) = 0x1E;
+    *(char **)(aOpenParam[0].unk_04 + 0xC) = outline_buff;
+    *(s64 *)(aOpenParam[0].unk_04 + 0x10) = 0;
+    *(s64 *)(aOpenParam[0].unk_04 + 0x18) = 0;
+    *(s16 *)(aOpenParam[0].unk_08 + 0x12) = 0x5DC;
+    *(s64 *)(aOpenParam[0].unk_08 + 0x18) = 0x12345678;
+    *(s16 *)(aOpenParam[0].unk_08 + 0x20) = 0;
+    *(s16 *)(aOpenParam[0].unk_08 + 0x22) = 0;
+    *(s16 *)(aOpenParam[0].unk_08 + 0x24) = 0;
+    *(s16 *)(aOpenParam[0].unk_08 + 0x10) = 4;
+    *(s64 *)(aOpenParam[0].unk_08 + 0x28) = 0;
+    *(s64 *)(aOpenParam[0].unk_08 + 0x30) = 0;
+    aOpenParam[0].unk_18 = login_user;
+    aOpenParam[0].unk_1C = login_password;
+    aOpenParam[0].unk_14 = telephone_no;
+    memset(outline_buff, 0, 8);
+    if (outline_flag != 0) {
+        strcpy(outline_buff, GAISENTelNo);
+        outline_buff[strlen(outline_buff)] = 0x2C;
+    }
+    COM_R_No_2 += 1;
+}
 
 extern u8 COM_R_No_2;
 extern s16 Vs_Cnt_0;
