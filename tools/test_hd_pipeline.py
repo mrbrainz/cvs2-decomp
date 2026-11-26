@@ -813,6 +813,34 @@ class Script(unittest.TestCase):
         self.assertIn("worker mini: skipped", out)
         self.assertEqual(self.sh("start", "mini", HD_DRY="1")[0], 1)
 
+    def test_dry_background_start(self):
+        code, out = self.sh("start", "--background", HD_DRY="1")
+        self.assertEqual(code, 0, out)
+        bg = [l for l in out.splitlines() if l.startswith("would run in the background")]
+        self.assertEqual([l.split(" (log ")[0].rsplit(" ", 2)[1:] for l in bg], [["run", "coord"], ["run", "main"], ["run", "mini"]])
+        self.assertTrue(all(l.endswith(".log)") for l in bg))
+        self.assertNotIn("Terminal", out)
+
+    def test_background_coordinator_logs_and_stops(self):
+        import socket, time as t
+        with socket.socket() as so:
+            so.bind(("127.0.0.1", 0)); port = str(so.getsockname()[1])
+        code, out = self.sh("start", "coord", "--local", "--background", HD_PORT=port)
+        try:
+            self.assertEqual(code, 0, out)
+            self.assertIn("started coord in the background", out)
+            st = json.loads(self.sh("status", "--json", HD_PORT=port)[1])
+            self.assertEqual(st["coord"]["state"], "running")
+            log = os.path.join(st["run_dir"], "coord.log")
+            for _ in range(50):
+                if "hd_coord serving" in read_bytes(log).decode():
+                    break
+                t.sleep(0.1)
+            self.assertIn("hd_coord serving on http://127.0.0.1:" + port, read_bytes(log).decode())
+        finally:
+            code, out = self.sh("stop", "coord", HD_PORT=port)
+        self.assertEqual((code, "coord: stopped" in out), (0, True), out)
+
     def test_run_and_stop_a_loopback_coordinator(self):
         import socket, subprocess, time as t
         with socket.socket() as so:

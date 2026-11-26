@@ -50,7 +50,8 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 #astrip,#pstrip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#pstrip{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 #pstrip button{padding:1px 8px;border-radius:4px;border:1px solid var(--line);cursor:pointer;background:var(--bg);color:var(--fg);font-size:12px}
 #pstrip button.go{background:#238636;color:#fff;border-color:#238636}#pstrip button.stop{background:#9e3a26;color:#fff;border-color:#9e3a26}
-#pstrip button:disabled{opacity:.45;cursor:default}.proc{display:inline-flex;gap:4px;align-items:center}#pmsg{color:#d29922;white-space:pre-wrap;font-size:12px}
+#pstrip button:disabled{opacity:.45;cursor:default}#pstrip button.lg{background:var(--bg);color:var(--fg)}#pstrip button.lg.on{background:#3d6fd9;color:#fff;border-color:#3d6fd9}
+#plog{margin:-2px 0 8px}#plogt{max-height:260px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px;margin:4px 0 0;font:11px ui-monospace,Menlo,monospace;white-space:pre-wrap}.proc{display:inline-flex;gap:4px;align-items:center}#pmsg{color:#d29922;white-space:pre-wrap;font-size:12px}
 .chip{border:1px solid var(--line);border-radius:10px;padding:1px 8px;white-space:nowrap;background:var(--bg)}
 .chip.ok{border-color:var(--ok)}.chip.warn{border-color:var(--bad);color:var(--bad)}.chip.off{opacity:.6}
 .chip.link{cursor:pointer;text-decoration:underline dotted}.chip.run{border-color:#3d6fd9}
@@ -71,7 +72,7 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
 <span id="greg" hidden><select id="greason" title="why this group's pack files go back to the pipeline"></select><input id="gnote" type="text" maxlength="2000" placeholder="note" style="width:140px"><button id="gcancel" hidden>cancel</button><button id="gregen" title="queues every approved key of this group again (dry run and confirmation first); pack files stay until replacements are approved">regenerate group</button> <span id="gmsg" class="small"></span></span>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
-<div id="auto"><div id="pstrip" class="row"><b>Processes</b> <span class="small">checking...</span></div><div id="astrip"><b>Pipeline</b> <span class="small">loading...</span></div><div id="adetail" hidden>
+<div id="auto"><div id="pstrip" class="row"><b>Processes</b> <span class="small">checking...</span></div><div id="plog" hidden><div class="small" id="plogh"></div><pre id="plogt"></pre></div><div id="astrip"><b>Pipeline</b> <span class="small">loading...</span></div><div id="adetail" hidden>
 <div class="row"><label>sample per class/recipe <input id="aper" type="number" min="1" max="1000" value="40" style="width:60px"></label>
 <button id="acal" title="hd_coord.py calibrate: mark a random sample of waiting candidates per class/recipe that a policy covers (never seedvr2 portraits); review them with the filter &quot;calibration sample to review&quot;">draw calibration sample</button>
 <button id="aprev" title="hd_coord.py autoapprove --dry-run: what the accepted policies would approve now">preview auto-approve</button>
@@ -379,7 +380,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollAuto()
 pollAuto();
 // ---------------------------------------------------------------- processes (coordinator and workers)
 // /api/gallery/processes runs tools/hd_pipeline.sh status --json (cached by the app, the Mini asked over SSH) and
-// start/stop, which open or Ctrl-C the Terminal windows the processes run in. Start/stop need --allow-local-run.
+// start/stop: started in the background by the app (no Terminal), each logging to a file the "log" button shows;
+// stop is Ctrl-C. Start/stop need run control.
 let procs=null,procTimer=null,procAct=null;
 const PNAME={coord:"coordinator",main:"worker main (this Mac)",mini:"worker mini"};
 function procState(k){const p=procs&&procs.processes;if(!p||p.error)return null;if(k==="coord")return p.coord.state;if(k==="main")return p.main.state;
@@ -396,16 +398,17 @@ function renderProcs(){const st=$("#pstrip");st.replaceChildren();const b=docume
   const pid=(k==="coord"?p.coord.pid:k==="main"?p.main.pid:p.mini.pid);
   const w=document.createElement("span");w.className="proc";
   w.append(chip(`<span class="dot ${run?"ok":s_==="unreachable"?"bad":""}"></span>${PNAME[k]}: ${esc(s_==="foreign"?"running (started elsewhere)":s_)}${esc(extra)}`,run?"ok":s_==="unreachable"?"warn":"off",
-   pid?`pid ${pid}`:k==="coord"?`port ${p.port}, LAN ${p.lan_host||"?"}`:k==="mini"&&p.mini.state==="unreachable"?"SSH to the Mini fails from the app (macOS Local Network privacy, or the Mini is off): state from the coordinator's last contact; start and stop open a Terminal window":""));
+   pid?`pid ${pid}`:k==="coord"?`port ${p.port}, LAN ${p.lan_host||"?"}`:k==="mini"&&p.mini.state==="unreachable"?"SSH to the Mini fails from the app (macOS Local Network privacy, or the Mini is off): state from the coordinator's last contact":""));
   if(k!=="mini"||p.mini.configured){const btn=document.createElement("button");btn.className=run?"stop":"go";btn.textContent=run?"stop":"start";
-   btn.disabled=busy||!en||(s_==="foreign"&&run);btn.title=!en?"start the dashboard with --allow-local-run (Matching Dashboard.command does)":k==="mini"?`hd_pipeline.sh ${run?"stop":"start"} mini, in a new Terminal window (SSH works there)`:s_==="foreign"?"answering on the port but not started by hd_pipeline.sh: stop it in its own window":run?`hd_pipeline.sh stop ${k}`:`hd_pipeline.sh start ${k} (opens a Terminal window)`;
+   btn.disabled=busy||!en||(s_==="foreign"&&run);btn.title=!en?"start the dashboard with --allow-local-run (Matching Dashboard.command does)":s_==="foreign"?"answering on the port but not started by hd_pipeline.sh: stop it in its own window":run?`hd_pipeline.sh stop ${k}`:`hd_pipeline.sh start ${k} --background (no window; see its log)`;
    btn.onclick=()=>procCall(run?"stop":"start",k);w.append(btn)}
+  const lg=document.createElement("button");lg.className="lg"+(logName===k?" on":"");lg.textContent="log";lg.title=`the end of ${k}.log`;lg.onclick=()=>toggleLog(k);w.append(lg);
   st.append(w)}
- const all=document.createElement("button");all.className="go";all.textContent="start all";all.disabled=busy||!en;all.title="coordinator, then both workers (each in a Terminal window)";all.onclick=()=>procCall("start","all");
+ const all=document.createElement("button");all.className="go";all.textContent="start all";all.disabled=busy||!en;all.title="coordinator, then both workers, in the background";all.onclick=()=>procCall("start","all");
  const stp=document.createElement("button");stp.className="stop";stp.textContent="stop all";stp.disabled=busy||!en;stp.title="workers first, coordinator last; unfinished jobs return to the queue";stp.onclick=()=>procCall("stop","all");
  const lab=document.createElement("label");lab.className="small";lab.title="coordinator on 127.0.0.1 only: review without the Mini";lab.innerHTML=`<input id="plocal" type="checkbox"${procAct&&procAct.local?" checked":""}> local only`;
  st.append(all,stp,lab);
- if(a&&a.action){const txt=a.terminal&&a.state==="done"?`${a.action} ${a.what}: opened in a Terminal window`:a.state==="running"?`${a.action} ${a.what} running (${Math.max(0,Math.round((Date.now()-Date.parse(a.started))/1000))} s)`:`${a.action} ${a.what} ${a.state==="done"?"done":"failed (exit "+a.code+")"}`;
+ if(a&&a.action){const txt=a.state==="running"?`${a.action} ${a.what} running (${Math.max(0,Math.round((Date.now()-Date.parse(a.started))/1000))} s)`:`${a.action} ${a.what} ${a.state==="done"?"done":"failed (exit "+a.code+")"}`;
   const c=chip(`<span class="dot ${a.state==="running"?"run":a.state==="done"?"ok":"bad"}"></span>${esc(txt)}`,a.state==="failed"?"warn":a.state==="running"?"run":"",a.output||"");st.append(c);
   if(a.state==="failed"&&a.output){const m=document.createElement("span");m.id="pmsg";m.textContent=a.output.split("\n").slice(-2).join(" · ");st.append(m)}}
  if(procs.refreshing)st.append(chip("checking...","off","asking hd_pipeline.sh status (the Mini over SSH)"));
@@ -416,6 +419,13 @@ async function pollProcs(){clearTimeout(procTimer);let d;try{d=await (await fetc
  procTimer=setTimeout(pollProcs,(d.action&&d.action.state==="running")||d.refreshing?1500:10000)}
 async function procCall(action,what){const local=!!($("#plocal")&&$("#plocal").checked);procAct={local};
  const[st,d]=await autoCall("/api/gallery/processes",{action,what,local});if(st!==200)$("#amsg").textContent=`${action} ${what} refused (${st}): ${d.error||"?"}`;pollProcs()}
+let logName=null,logTimer=null;
+function toggleLog(k){logName=logName===k?null:k;renderProcs();pollLog()}
+async function pollLog(){clearTimeout(logTimer);$("#plog").hidden=!logName;if(!logName)return;const k=logName;let d;
+ try{d=await (await fetch(`/api/gallery/processes/log?name=${k}&lines=300`)).json()}catch(e){d={error:e.message}}if(logName!==k)return;
+ const t=$("#plogt"),atEnd=t.scrollTop+t.clientHeight>=t.scrollHeight-8;
+ $("#plogh").textContent=d.error?d.error:d.missing?`${PNAME[k]}: no log yet (${d.path}); processes started from Terminal write to their window instead`:`${PNAME[k]} · ${d.path}`;
+ t.textContent=d.text||"";if(atEnd)t.scrollTop=t.scrollHeight;logTimer=setTimeout(pollLog,3000)}
 pollProcs();
 $("#cls").onchange=()=>{group="";load(false)};$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
 load(false);
