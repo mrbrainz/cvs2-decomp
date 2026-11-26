@@ -33,11 +33,125 @@ void gp_judge(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit02", Pit02_set);
+static void pit02_mv00(PLW *wk);
+static void pit02_mv01(PLW *wk);
+static void pit02_mv03();
+static void pit02_mv04(PLW *wk);
+static void pit02_mv04(PLW *wk);
+static void pit02_mv05(PLW *wk);
+static void pit02_mv06(void *arg0);
+static void pit02_mv07(PLW *arg0);
+static void pit02_mv08(void *arg0);
+PLW *Pull_work(s32 parent, s32 kind, s32 mode);
+void pit02_mv02(PLW *wk);
+void pit02_mv02_sub(PLW *wk);
+void Pit02_set(void);
+void Pit02_set(void) {
+    typedef struct { f32 x, y, z; } V3;
+    extern V3 pit02_pos_tbl[];
+    extern V3 gp_score_pos[];
+    extern V3 win_pos_tbl[];
+    PLW *wk;
+    PLW *par;
+    PLW *pl;
+    s32 i;
+    s32 j;
+
+    efct_req_type = 0;
+    efct_req_flag = 0;
+    if ((wk = Pull_work(0, 5, 1)) == 0) return;
+    wk->move = pit02_mv01;
+    wk->disp_flags |= 1;
+    wk->unk_023 = 0;
+    if (Sys->unk_033[6] == 3) {
+        if ((wk = Pull_work(0, 5, 1)) == 0) return;
+        wk->move = pit02_mv00;
+        wk->unk_023 = 0;
+    } else {
+        for (i = 0; i < 3; i++) {
+            if ((wk = Pull_work(0, 5, 1)) == 0) return;
+            wk->move = pit02_mv00;
+            wk->disp_flags |= 1;
+            wk->unk_023 = i;
+            *(V3 *)&wk->unk_030 = pit02_pos_tbl[i];
+        }
+    }
+    if (Sys->unk_03B[0xB] != 3 && Sys->unk_03B[0xD5] == 0) {
+        if ((wk = Pull_work(0, 5, 1)) == 0) return;
+        wk->move = pit02_mv02;
+        if (Sys->unk_03B[0xC8] & 1) {
+            wk->link = &player_work[0];
+            pl = &player_work[0];
+        } else {
+            wk->link = &player_work[1];
+            pl = &player_work[1];
+        }
+        par = wk;
+        for (i = 0; i < 12; i++) {
+            if ((wk = Pull_work((s32)wk, 5, 2)) == 0) return;
+            wk->move = pit02_mv02_sub;
+            wk->disp_flags |= 1;
+            wk->unk_023 = i;
+            *(V3 *)&wk->unk_030 = gp_score_pos[i];
+            wk->unk_002 = 1;
+            wk->owner = par;
+            wk->link = pl;
+        }
+        if ((wk = Pull_work(0, 5, 1)) == 0) return;
+        wk->move = (void *)pit02_mv06;
+        wk->unk_08C = pl->unk_548;
+        wk->link = pl;
+        if ((wk = Pull_work(0, 5, 1)) == 0) return;
+        wk->move = pit02_mv05;
+        wk->unk_08C = pl->unk_548;
+        wk->link = pl;
+        if (Sys->unk_03B[0xB] == 1) goto win;
+        goto after;
+    } else {
+        if ((wk = Pull_work(0, 5, 1)) == 0) return;
+        wk->move = (void *)pit02_mv03;
+    }
+win:
+    pl = player_work;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            if ((wk = Pull_work(0, 5, 1)) == 0) return;
+            wk->move = pit02_mv04;
+            wk->owner = pl;
+            wk->unk_020 = j;
+            *(V3 *)&wk->unk_030 = win_pos_tbl[j * 2 + i];
+            if (Sys->unk_031[0] != 0 && j * 2 + i >= 2) {
+                wk->unk_034_bits = 0x42733333;
+            }
+        }
+        pl++;
+    }
+after:
+    if (Sys->unk_03B[0xB] != 1 && Sys->unk_03B[0x13] == 1) {
+        pl = player_work;
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < Sys->unk_126[4]; j++) {
+                if ((wk = Pull_work(0, 5, 1)) == 0) return;
+                wk->move = pit02_mv07;
+                wk->owner = pl;
+                wk->unk_020 = j & 1;
+                wk->unk_021 = j;
+            }
+            pl++;
+        }
+    }
+    if ((wk = Pull_work(0, 5, 1)) == 0) return;
+    wk->move = (void *)pit02_mv08;
+    wk->link = &player_work[0];
+    wk->unk_08C = player_work[0].unk_548;
+    if ((wk = Pull_work(0, 5, 1)) == 0) return;
+    wk->move = (void *)pit02_mv08;
+    wk->link = &player_work[1];
+    wk->unk_08C = player_work[1].unk_548;
+}
 
 extern u8 model_work[];
 s16 round_timer_calc(s64, SYS *);
-static void pit02_mv00(PLW *wk);
 static void pit02_mv00(PLW *wk) {
     s32 var_v1_2;
     s64 temp_a0;
@@ -79,7 +193,6 @@ static void pit02_mv00(PLW *wk) {
     }
 }
 
-static void pit02_mv01(PLW *wk);
 static void pit02_mv01(PLW *wk) {
     s8 f;
     s16 t;
@@ -137,15 +250,12 @@ INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv02);
 INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv02_sub);
 
 extern u8 model_work[];
-static void pit02_mv03();
 static void pit02_mv03(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 1;
     M2C_FIELD(arg0, s16 *, 0x88) = 0x13;
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
 }
 
-static void pit02_mv04(PLW *wk);
-static void pit02_mv04(PLW *wk);
 static void pit02_mv04(PLW *wk) {
     s8 g;
     s16 v;
@@ -212,7 +322,6 @@ static void pit02_mv04(PLW *wk) {
 
 typedef struct { f32 x, y, z; } MV05_POS;
 extern MV05_POS mv05_pos_tbl__397[3];
-static void pit02_mv05(PLW *wk);
 static void pit02_mv05(PLW *wk) {
     switch (wk->unk_004) {
     case 0:
@@ -264,7 +373,6 @@ static void pit02_mv05(PLW *wk) {
     }
 }
 
-static void pit02_mv06(void *arg0);
 static void pit02_mv06(void *arg0) {
     s16 temp_v1_2;
     s8 temp_v1;
@@ -300,7 +408,6 @@ static void pit02_mv06(void *arg0) {
 }
 
 extern f32 mark_pos_tbl__436[];
-static void pit02_mv07(PLW *arg0);
 static void pit02_mv07(PLW *arg0) {
     PLW *temp_t1;
     s32 index;
@@ -329,7 +436,6 @@ block_5:
     }
 }
 
-static void pit02_mv08(void *arg0);
 static void pit02_mv08(void *arg0) {
     PLW *wk = arg0;
     void *parent = M2C_FIELD(arg0, void **, 0x14);
