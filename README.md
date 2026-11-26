@@ -36,7 +36,7 @@ Build 9fca758, 2026-11-26. Milestones below follow the backlog phases (tickets D
 
 | Milestone | Status | Tickets done | |
 |---|---|---:|---|
-| Matching targets | 🚧 In progress | 21 of 26 | `████████░░` |
+| Matching targets | 🚧 In progress | 22 of 27 | `████████░░` |
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
 | Mechanics follow-ups | ✅ Done | 2 of 2 | `██████████` |
 | Cleanup | ⬜ Planned | 0 of 1 | `░░░░░░░░░░` |
