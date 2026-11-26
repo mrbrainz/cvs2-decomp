@@ -745,10 +745,62 @@ static s32 backspace_all(char *buf, s32 n) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", roma_ck_sub);
-
 M2C_UNK strncpy(void *, s32, M2C_UNK);
-s32 roma_ck_sub(s32 arg0, u8 *arg1);
+s32 strncmp(const char *, const char *, s32);
+extern char anon_309_003DE7E0[];
+extern char anon_310_003DE7E8[];
+extern char *roma_tbl[0xE8][3];
+static s32 roma_ck_sub(s32 arg0, u8 *arg1);
+static s32 roma_ck_sub(s32 arg0, u8 *arg1) {
+    s32 i;
+    s32 len;
+    char **e;
+    u8 buf[8];
+    s32 c;
+    u8 *d;
+    char *val;
+    s32 n;
+    char *key;
+    s32 k;
+    u8 *s;
+
+    len = strlen(arg1);
+    if (len == 0) {
+        return 0;
+    }
+    d = buf;
+    for (s = arg1; *s != 0; s += 2) {
+        c = *s;
+        k = (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+        if (k) {
+            return 0;
+        }
+        *d = c;
+        if (*d >= 'A' && *d <= 'Z') {
+            *d = *d + 0x20;
+        }
+        d++;
+    }
+    *d = 0;
+    n = strlen(buf);
+    for (i = 0, e = roma_tbl[0]; i < 0xE8; i++, e += 3) {
+        key = *e;
+        if (n == strlen(key) && strncmp((char *)buf, key, n) == 0) {
+            inbuf[M2C_FIELD(kb, u8 *, 0x4D) - len] = 0;
+            val = roma_tbl[i][arg0 + 1];
+            strcat((char *)inbuf, val);
+            strcat((char *)inbuf, (char *)&inbuf[M2C_FIELD(kb, u8 *, 0x4D)]);
+            if (strncmp((char *)arg1, (char *)(arg1 - 2), 2) == 0) {
+                strncpy(&inbuf[M2C_FIELD(kb, u8 *, 0x4D) - len - 2], (s32)(arg0 == 0 ? anon_309_003DE7E0 : anon_310_003DE7E8), 2);
+            }
+            M2C_FIELD(kb, u8 *, 0x4D) -= (u8)(len - strlen(val));
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static s32 roma_ck_sub(s32 arg0, u8 *arg1);
 extern char *nn_tbl[2];
 static void roma_ck(s32 arg0);
 static void roma_ck(s32 arg0) {
@@ -1189,7 +1241,6 @@ extern char *kbd_zen_dat[10];
 extern char *kbd_han_moji[];
 extern char *num_tbl;
 extern char anon_1529[];
-s32 strncmp(const char *, const char *, s32);
 char *strchr(const char *, s32);
 static void roma_ck(s32 arg0);
 void kbd_input_sub(void) {
