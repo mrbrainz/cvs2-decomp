@@ -56,6 +56,19 @@ test('generate inserts one block after the summary, is idempotent, and --check p
   run(dir, '--check', '--match-json', 'm.json');
 });
 
+test('ee-gcc matches in tools/libmatch count only while still INCLUDE_ASM in src/', () => {
+  const dir = fixture();
+  fs.mkdirSync(path.join(dir, 'src')); fs.mkdirSync(path.join(dir, 'tools/libmatch'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'src/adx.c'), 'INCLUDE_ASM("asm/nonmatchings/adx", ADXA_One);\nINCLUDE_ASM("asm/nonmatchings/adx", ADXA_Two);\n');
+  fs.writeFileSync(path.join(dir, 'tools/libmatch/matched.txt'), '# header\nadx ADXA_One\nadx ADXA_Two\nsdk sceBuiltFromC\n');
+  run(dir, '--match-json', 'm.json');
+  const out = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+  assert.match(out, /\| Library \/ SDK \| 455 \| 2,638 \| 2,185 \| 17\.25% \|/);
+  assert.match(out, /\| ↳ matched with ee-gcc 2\.9, kept asm \(tools\/libmatch\) \| 2 \| \| \| 0\.08% \|/);
+  assert.match(out, /library%20code%20matched-17\.25%25-blue/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'docs/progress/stats.json'), 'utf8')).library_gcc.matched, 2);
+});
+
 test('--check fails when the match numbers change; missing build keeps stored numbers', () => {
   const dir = fixture();
   run(dir, '--match-json', 'm.json');
