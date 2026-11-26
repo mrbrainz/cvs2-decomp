@@ -1399,14 +1399,14 @@ static s32 rapid_check(void *arg0, void *arg1, void *arg2) {
 }
 
 void rapid_ck_move();
-void rapid_ck_init(void *arg0, signed char *arg1);
-void rapid_ck_init(void *arg0, signed char *arg1) {
+void rapid_ck_init(void *arg0, signed char *arg1, u16 *arg2);
+void rapid_ck_init(void *arg0, signed char *arg1, u16 *arg2) {
     arg1[0]++;
     arg1[1] = 1;
     arg1[2] = 0;
     arg1[3] = 1;
     arg1[4] = 0;
-    rapid_ck_move(arg0, arg1);
+    rapid_ck_move(arg0, arg1, arg2);
 }
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_move);
