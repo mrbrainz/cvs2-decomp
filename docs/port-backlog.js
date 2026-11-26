@@ -420,6 +420,26 @@
     "done_when": "At 1x the fight and menus match the CPU raster within the P83 bound, 2x and 4x work live with no missing layers on the P87 stage set, and the GS cost per frame is measured."
    },
    {
+    "id": "P141",
+    "order": 66.5,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P104"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/port_hal_spike.md",
+     "port/recomp/README.md Video options (P99)",
+     "P104 note"
+    ],
+    "title": "4K render plugin: upscale to 4K with the original assets (plugin 1 of 2)",
+    "description": "User aim 2026-11-26: two separately installed plugins. This one renders the game at 4K from the original disc assets, with no HD art: P104 render scale (about 4.8x for 448 lines, or 5x then fit), P99 output scaling, and texture filtering suited to upscaled 2D (none, bilinear, or a shader upscaler on textures at upload time such as xBR-style, chosen per class so palettes stay live). It installs into the per-user plugins directory next to the P90 save path, shares its plugin manifest format (game SLUS-20246, kind, version) with the P114 texture pack (plugin 2 of 2), and can run alone or under a texture pack. Without it the game renders at 1x as now. The packaging (settings bundle versus loadable module) is decided with the user when this starts.",
+    "done_when": "With the plugin installed the fight, menus and the P87 stage set run live at 4K output from the original assets with no missing layers and palettes intact; removing it returns 1x output with P68 hashes unchanged; it works together with a P114 pack; frame cost at 4K is measured.",
+    "origin": "User 2026-11-26: aim for two plugins, a 4K upscale of the current assets and a separate 4K texture pack."
+   },
+   {
     "id": "P133",
     "order": 67.5,
     "phase": "Q10",
@@ -632,7 +652,7 @@
      "port/recomp/README.md (P90 per-user save path)",
      "assets/hd/catalogue.json (P113)"
     ],
-    "title": "HD pack plugin: separately installed pack, loader for N x textures and sprite chars",
+    "title": "HD pack plugin: separately installed 4K texture pack, loader for N x textures and sprite chars (plugin 2 of 2)",
     "description": "HD art is a plugin, never part of the engine: the repo and any app bundle ship only the loader and a documented pack format, no art, and the game runs fully without a pack. A pack is a folder (or archive) installed by the user into a per-user plugins directory next to the P90 save path (an env var may point at a dev folder such as assets/hd/pack/), with manifest.json {format version, game SLUS-20246, scale N, kind art|recipe-built, author, list of P113 keys}. The loader validates the manifest, then substitutes an N x texture when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots); it scales UVs and cache pages by N and keeps the original palette/CLUT path so palette swaps stay live. Missing keys fall back to the original per image; a bad or wrong-game pack is refused with a message. Pack on/off and pack choice are settings; with it off, output is unchanged against the P104 1x bound. 4K output is P104 render scale (about 4.8x for 448 lines, or 5x then fit) plus P99 scaling. Generating packs locally is P125.",
     "done_when": "The pack format is documented in the repo; a test pack (programmatically upscaled) installed in the plugins directory replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; no pack, pack off and a wrong-game pack all keep P68 hashes; mixed packs (some keys missing) draw correctly; nothing under the repo or app bundle contains pack pixels; memory and frame cost at 4K are measured.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
