@@ -24,7 +24,140 @@ static void st07_01_check_sub(void *arg0, void *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_01_move);
+extern f32 st07_s000_fad[];
+extern u8 model_work[];
+f32 flSin(f32);
+void st07_01_move(PLW *wk);
+void st07_01_move(PLW *wk) {
+    f32 f;
+    f32 b;
+    s16 t;
+    s8 v;
+
+    f = 1.0f;
+    wk->disp_flags = 0x400;
+    v = wk->unk_005;
+    if (v == 0) {
+        wk->unk_005 = v + 1;
+        M2C_FIELD(wk, f32 *, 0x100) = st07_s000_fad[wk->unk_022];
+    }
+    switch (Sys->unk_03B[0xC6]) {
+    case 0:
+    case 1:
+        switch (wk->unk_004) {
+        case 0:
+            if (wk->unk_022 == 2) {
+                if (scroll_work.a[0x3d] <= 0) {
+                    break;
+                }
+            } else if (scroll_work.a[0x3d] < 2) {
+                break;
+            }
+            wk->unk_004++;
+            wk->timer = 0x3E8;
+        case 1:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t < 0) {
+                wk->timer = 0;
+            }
+            b = M2C_FIELD(wk, f32 *, 0x100);
+            f = 1.0f - b;
+            f = b + (f * (f32)wk->timer) / 1000.0f;
+            if (scroll_work.a[0x3d] < 3) {
+                break;
+            }
+            wk->unk_004 = wk->unk_004 + 1;
+        case 2:
+            f = M2C_FIELD(wk, f32 *, 0x100);
+            break;
+        }
+        break;
+    case 2:
+        if (wk->unk_022 >= 3) {
+            switch (wk->unk_006) {
+            case 0:
+                wk->unk_006 = wk->unk_006 + 1;
+                if (wk->unk_022 == 3) {
+                    wk->unk_088 = 0x16;
+                    wk->unk_02C = model_work;
+                }
+                if (wk->unk_022 >= 4) {
+                    wk->unk_023 = wk->unk_023 + 6;
+                    wk->unk_088 = wk->unk_023;
+                    wk->unk_02C = model_work;
+                }
+            case 1:
+                f = 0.5f;
+                if (scroll_work.f3E_s8 < 3) {
+                    break;
+                }
+                wk->unk_006 = wk->unk_006 + 1;
+            case 2:
+                b = M2C_FIELD(wk, f32 *, 0x100);
+                f = b + ((1.0f - b) * (f32)scroll_work.f42_s16) / 12.0f;
+                if (scroll_work.f3E_s8 < 4) {
+                    break;
+                }
+                wk->unk_006 = wk->unk_006 + 1;
+                break;
+            case 3:
+                break;
+            }
+        } else {
+            switch (wk->unk_006) {
+            case 0:
+                wk->unk_006 = wk->unk_006 + 1;
+            case 1:
+                f = M2C_FIELD(wk, f32 *, 0x100);
+                if (scroll_work.f3E_s8 < 3) {
+                    break;
+                }
+                wk->unk_006 = wk->unk_006 + 1;
+            case 2:
+                f = M2C_FIELD(wk, f32 *, 0x100) - 0.1f * ((f32)scroll_work.f42_s16 / 12.0f);
+                if (scroll_work.f3E_s8 < 4) {
+                    break;
+                }
+                wk->unk_006 = wk->unk_006 + 1;
+            case 3:
+                f = M2C_FIELD(wk, f32 *, 0x100) - 0.1f;
+                break;
+            }
+        }
+        break;
+    default:
+        if (wk->unk_022 < 3) {
+            f = M2C_FIELD(wk, f32 *, 0x100) - 0.1f;
+        }
+        break;
+    }
+    wk->scale_z = f;
+    wk->scale_y = f;
+    wk->scale_x = f;
+    if (wk->unk_022 == 4) {
+        if (scroll_work.f06_s16 < 0) {
+            wk->unk_030 = -wk->unk_054;
+            wk->unk_084 = -wk->unk_074;
+            wk->unk_088 = wk->unk_023;
+            wk->unk_02C = model_work;
+        } else {
+            wk->unk_030 = wk->unk_054;
+            wk->unk_084 = wk->unk_074;
+            wk->unk_088 = wk->unk_023 + 3;
+            wk->unk_02C = model_work;
+        }
+        wk->disp_flags |= 1;
+        if (wk->timer2 != 0) {
+            wk->disp_flags |= 4;
+            wk->timer2 = wk->timer2 - 1;
+            wk->unk_080 = wk->unk_084 * flSin((3.1415927f * (9.0f * (f32)wk->timer2)) / 180.0f);
+        } else {
+            st07_01_check_sub(wk, &player_work[0]);
+            st07_01_check_sub(wk, &player_work[1]);
+        }
+    }
+}
 
 void st07_02_move(PLW *arg0);
 void st07_02_move(PLW *arg0) {
