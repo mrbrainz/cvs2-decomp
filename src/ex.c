@@ -104,13 +104,142 @@ void arrow_flash_move2(PLW *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ex", extra_option_move);
+static void restore_extra_option();
+static s32 exop_gurad_sub(s8 arg0);
+static s32 exop_gc_sub(s8 arg0);
+static s32 exop_gauge_sub(s8 arg0);
+extern s8 extra_option_buff[];
+extern CS_OPTION_WORK CS_Option_Work;
+extern s8 D_0046A699[];
+extern s8 option_init_tbl[];
+void extra_op_set00(void);
+extern s8 extra_option_max[];
+u16 op_swdata(void);
+void extra_option_move(void);
+void extra_option_move(void) {
+#pragma divbyzerocheck on
+    s32 sw;
+    s8 *p;
+
+    switch (Sys->unk_000[6]) {
+    case 0:
+        Sys->unk_000[6] += 1;
+        cs_option_init_sub();
+        load(0x2B);
+        load(7);
+        return;
+    case 1:
+        if (LoadBusyCheck() == 0) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 0x10) = 0x14;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            option_set_common();
+            extra_op_set00();
+            extra_option_buff[0] = exop_gauge_sub(CS_Option_Work.unk_40[4]);
+            extra_option_buff[1] = exop_gauge_sub(CS_Option_Work.unk_40[5]);
+            extra_option_buff[2] = exop_gurad_sub(CS_Option_Work.unk_40[6]);
+            extra_option_buff[3] = exop_gurad_sub(CS_Option_Work.unk_40[7]);
+            extra_option_buff[4] = CS_Option_Work.unk_40[8];
+            extra_option_buff[5] = CS_Option_Work.unk_40[9];
+            extra_option_buff[6] = exop_gc_sub(CS_Option_Work.unk_40[0xA]);
+            extra_option_buff[7] = exop_gc_sub(CS_Option_Work.unk_40[0xB]);
+            extra_option_buff[8] = CS_Option_Work.unk_40[0xC];
+            D_0046A699[0] = CS_Option_Work.unk_40[0xD];
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0x10), 0);
+        }
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 0x10) <= 0) {
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 3:
+        if (shot_ok_ck_no_snd() != 0) {
+            if (M2C_FIELD(Sys, s16 *, 0xC) == 0xB) {
+                cs_snd_ok(0);
+                restore_extra_option();
+                Sys->unk_000[6] = 4;
+                return;
+            }
+            if (M2C_FIELD(Sys, s16 *, 0xC) == 0xA) {
+                cs_snd_ok(0);
+                extra_option_buff[0] = option_init_tbl[0x44];
+                extra_option_buff[1] = option_init_tbl[0x45];
+                extra_option_buff[2] = option_init_tbl[0x46];
+                extra_option_buff[3] = option_init_tbl[0x47];
+                extra_option_buff[4] = option_init_tbl[0x48];
+                extra_option_buff[5] = option_init_tbl[0x49];
+                extra_option_buff[6] = option_init_tbl[0x4A];
+                extra_option_buff[7] = option_init_tbl[0x4B];
+                extra_option_buff[8] = option_init_tbl[0x4C];
+                D_0046A699[0] = option_init_tbl[0x4D];
+                restore_extra_option();
+                break;
+            }
+        }
+        if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+            if (shot_ng_ck_no_snd() != 0 && M2C_FIELD(Sys, s16 *, 0xC) != 0xB) {
+                M2C_FIELD(Sys, s16 *, 8) = 8;
+                cs_snd_can(0);
+                M2C_FIELD(Sys, s16 *, 0xC) = 0xB;
+                return;
+            }
+            sw = op_swdata();
+            if (sw & 3) {
+                M2C_FIELD(Sys, s16 *, 8) = 8;
+                cs_snd_cur(0);
+                if (sw & 1) {
+                    M2C_FIELD(Sys, s16 *, 0xC) -= 1;
+                }
+                if (sw & 2) {
+                    M2C_FIELD(Sys, s16 *, 0xC) += 1;
+                }
+                M2C_FIELD(Sys, s16 *, 0xC) = (M2C_FIELD(Sys, s16 *, 0xC) + 0xC) % 12;
+                return;
+            }
+            if (M2C_FIELD(Sys, s16 *, 0xC) < 0xA) {
+                if (sw & 0xC) {
+                    cs_snd_cur2(0);
+                    if (sw & 4) {
+                        M2C_FIELD(Sys, s16 *, 0xA) = 1;
+                        extra_option_buff[M2C_FIELD(Sys, s16 *, 0xC)] -= 1;
+                    } else if (sw & 8) {
+                        M2C_FIELD(Sys, s16 *, 0xA) = 2;
+                        extra_option_buff[M2C_FIELD(Sys, s16 *, 0xC)] += 1;
+                    }
+                    p = &extra_option_buff[M2C_FIELD(Sys, s16 *, 0xC)];
+                    *p = (*p + extra_option_max[M2C_FIELD(Sys, s16 *, 0xC)]) % extra_option_max[M2C_FIELD(Sys, s16 *, 0xC)];
+                    restore_extra_option();
+                    return;
+                }
+                M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            }
+        } else {
+            M2C_FIELD(Sys, s16 *, 8) -= 1;
+        }
+        break;
+    case 4:
+        Sys->unk_000[6] += 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0x15;
+        screen_fade_set(-1, 0x14, 1);
+        restore_extra_option();
+        break;
+    case 5:
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 0x10) <= 0) {
+            option_menu_return();
+        }
+        break;
+    }
+}
+#pragma divbyzerocheck off
 
 extern CS_OPTION_WORK CS_Option_Work;
 static void restore_extra_option2(void);
 extern s8 D_0046A699[];
 extern s8 extra_option_buff[];
-static void restore_extra_option();
 static void restore_extra_option(void) {
     CS_Option_Work.unk_40[0x4] = (s8) extra_option_buff[0];
     CS_Option_Work.unk_40[0x5] = (s8) extra_option_buff[1];
@@ -137,7 +266,6 @@ static void restore_extra_option2(void) {
     CS_Option_Work.unk_40[0xB] = ((s8 *)&restore_gg_tbl2)[CS_Option_Work.unk_40[0xB]];
 }
 
-static s32 exop_gurad_sub(s8 arg0);
 static s32 exop_gurad_sub(s8 arg0) {
     s32 uninit_v0;
     s64 temp_a0;
@@ -158,7 +286,6 @@ static s32 exop_gurad_sub(s8 arg0) {
     return uninit_v0;
 }
 
-static s32 exop_gc_sub(s8 arg0);
 static s32 exop_gc_sub(s8 arg0) {
     s32 uninit_v0;
     s64 temp_a0;
@@ -178,7 +305,6 @@ static s32 exop_gc_sub(s8 arg0) {
     return uninit_v0;
 }
 
-static s32 exop_gauge_sub(s8 arg0);
 static s32 exop_gauge_sub(s8 arg0) {
     s32 uninit_v0;
     s64 temp_a0;
