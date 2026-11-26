@@ -547,7 +547,7 @@ static void sign_mv(void *arg0) {
     sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));
 }
 
-M2C_UNK sign_pit00_mv();
+static M2C_UNK sign_pit00_mv(u8 *arg0);
 static void sign_pit04_mv(u8 *arg0);
 static void sign_pit05_mv(u8 *arg0);
 static void sign_pit_mv(void *arg0) {
@@ -578,7 +578,58 @@ static void sign_pit_mv(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pit00_mv);
+extern f32 init_point__703[][2];
+extern f32 half_point__704[][2];
+extern f32 end_point__705[][2];
+static M2C_UNK sign_pit00_mv(u8 *arg0) {
+    s8 st;
+    s16 t;
+
+    st = *(s8 *)(arg0 + 4);
+    switch (st) {
+    case 0:
+        *(s8 *)(arg0 + 4) = st + 1;
+        *(s8 *)(arg0 + 2) = 1;
+        *(f32 *)(arg0 + 0x80) = 0.0f;
+        *(f32 *)(arg0 + 0x30) = init_point__703[*(s8 *)(arg0 + 0x20)][0];
+        *(f32 *)(arg0 + 0x34) = init_point__703[*(s8 *)(arg0 + 0x20)][1];
+        if (*(s8 *)(arg0 + 0x8C) != 0) {
+            *(f32 *)(arg0 + 0x30) = -*(f32 *)(arg0 + 0x30);
+            *(f32 *)(arg0 + 0x80) = 180.0f;
+        }
+        *(s16 *)(arg0 + 0x1C) = 4;
+        *(s32 *)(arg0 + 0x28) |= 0xD;
+        *(f32 *)(arg0 + 0x54) = (half_point__704[*(s8 *)(arg0 + 0x20)][0] - init_point__703[*(s8 *)(arg0 + 0x20)][0]) / 4.0f;
+        *(f32 *)(arg0 + 0x58) = (half_point__704[*(s8 *)(arg0 + 0x20)][1] - init_point__703[*(s8 *)(arg0 + 0x20)][1]) / 4.0f;
+        *(s16 *)(arg0 + 0x88) = 0xEC;
+        *(u8 **)(arg0 + 0x2C) = model_work + 0x40;
+        break;
+    case 1:
+        *(f32 *)(arg0 + 0x30) += *(f32 *)(arg0 + 0x54);
+        *(f32 *)(arg0 + 0x34) += *(f32 *)(arg0 + 0x58);
+        t = *(s16 *)(arg0 + 0x1C) - 1;
+        *(s16 *)(arg0 + 0x1C) = t;
+        if ((s16)t <= 0) {
+            *(s8 *)(arg0 + 4) += 1;
+            *(f32 *)(arg0 + 0x84) = 45.0f;
+            *(f32 *)(arg0 + 0x30) = half_point__704[*(s8 *)(arg0 + 0x20)][0];
+            *(f32 *)(arg0 + 0x34) = half_point__704[*(s8 *)(arg0 + 0x20)][1];
+            *(f32 *)(arg0 + 0x54) = (end_point__705[*(s8 *)(arg0 + 0x20)][0] - half_point__704[*(s8 *)(arg0 + 0x20)][0]) / 4.0f;
+            *(f32 *)(arg0 + 0x58) = (end_point__705[*(s8 *)(arg0 + 0x20)][1] - half_point__704[*(s8 *)(arg0 + 0x20)][1]) / 4.0f;
+            *(s16 *)(arg0 + 0x1C) = 4;
+        }
+        break;
+    case 2:
+        *(f32 *)(arg0 + 0x30) += *(f32 *)(arg0 + 0x54);
+        *(f32 *)(arg0 + 0x34) += *(f32 *)(arg0 + 0x58);
+        t = *(s16 *)(arg0 + 0x1C) - 1;
+        *(s16 *)(arg0 + 0x1C) = t;
+        if ((s16)t < 0) {
+            Push_work();
+        }
+        break;
+    }
+}
 
 static void sign_pit01_mv(void) {
 
