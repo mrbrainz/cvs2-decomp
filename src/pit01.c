@@ -666,7 +666,118 @@ void pit01_mv02_n1(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_k0);
+void pit01_mv02_k0(PLW *wk);
+void pit01_mv02_k0(PLW *wk) {
+    PLW *p = wk->link;
+    s32 off;
+
+    if (wk->unk_020 == 0) {
+        off = (*(u8 *)&wk->unk_021 != 0) ? 12 : 0;
+        switch (wk->unk_004) {
+        case 0:
+            wk->unk_002 = 1;
+            wk->disp_flags |= 0x11;
+            wk->unk_030 = 0.0f;
+            wk->unk_034 = 0.0f;
+            wk->unk_088 = off + 0x9C;
+            wk->unk_02C = model_work + 0x40;
+        case 1:
+            if (p->unk_208 == 0) {
+                break;
+            }
+            wk->unk_004++;
+            wk->unk_088 = off + 0x9D;
+            wk->unk_02C = model_work + 0x40;
+            wk->unk_030 = -7.98f;
+            if (Sys->unk_031[0] != 0) {
+                wk->unk_034 = -6.63f;
+            } else {
+                wk->unk_034 = -7.13f;
+            }
+            if (*(u8 *)&wk->unk_021 != 0) {
+                wk->unk_030 = -wk->unk_030;
+            }
+            wk->timer = 8;
+            wk->unk_054 = 0.15f / (f32)wk->timer;
+            wk->unk_048 = 0.85f;
+            wk->unk_04C = 0.85f;
+        case 2:
+            if (p->unk_208 != 0) {
+                if (wk->timer != 0) {
+                    wk->timer--;
+                    wk->unk_048 += wk->unk_054;
+                    wk->unk_04C += wk->unk_054;
+                    break;
+                }
+                wk->unk_004++;
+                wk->unk_04C = 1.0f;
+                wk->unk_048 = 1.0f;
+                wk->timer = 60;
+                wk->unk_054 = 0.15f / (f32)wk->timer;
+                break;
+            } else {
+                wk->unk_04C = 1.0f;
+                wk->unk_048 = 1.0f;
+                wk->unk_004 = 1;
+                wk->unk_088 = off + 0x9C;
+                wk->unk_02C = model_work + 0x40;
+                wk->unk_030 = 0.0f;
+                wk->unk_034 = 0.0f;
+                break;
+            }
+        case 3:
+            if (p->unk_208 != 0) {
+                wk->unk_048 += wk->unk_054;
+                wk->unk_04C += wk->unk_054;
+                if (--wk->timer <= 0) {
+                    wk->timer = 60;
+                    wk->unk_054 = -wk->unk_054;
+                }
+                break;
+            } else {
+                wk->unk_04C = 1.0f;
+                wk->unk_048 = 1.0f;
+                wk->unk_004 = 1;
+                wk->unk_088 = off + 0x9C;
+                wk->unk_02C = model_work + 0x40;
+                wk->unk_030 = 0.0f;
+                wk->unk_034 = 0.0f;
+                break;
+            }
+        }
+    } else if (wk->unk_004 == 0) {
+        wk->unk_002 = 0;
+        if (p->unk_208 != 0) {
+            wk->unk_002 = 0;
+            wk->unk_004++;
+            wk->timer = 0;
+            wk->timer2 = 0;
+            wk->unk_08F = 8;
+            wk->unk_088 = ((*(u8 *)&wk->unk_021 != 0) ? 12 : 0) + 0x9E;
+            wk->unk_02C = model_work + 0x40;
+            pl_k_stock_sd(p);
+        }
+    } else {
+        if (p->unk_208 == 0) {
+            wk->unk_004 = 0;
+            return;
+        }
+        if (*(u8 *)&wk->unk_08F == 0) {
+            wk->unk_002 = 1;
+        } else {
+            (*(u8 *)&wk->unk_08F)--;
+        }
+        wk->timer++;
+        wk->timer &= 3;
+        if (wk->timer == 0) {
+            wk->timer2++;
+            wk->timer2 %= 6;
+            off = ((*(u8 *)&wk->unk_021 != 0) ? 12 : 0) + 0x9E;
+            wk->unk_088 = off + wk->timer2;
+            wk->unk_02C = model_work + 0x40;
+        }
+    }
+}
 
 void pit01_mv02_k1(void *arg0);
 void pit01_mv02_k1(void *arg0) {
