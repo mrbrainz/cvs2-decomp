@@ -2865,4 +2865,87 @@ static s32 at_shl_ck(PLW *wk) {
     return wk->unk_003 != 0xFF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_die_ck);
+s32 dm_die_ck(PLW *wk, s32 no);
+s32 dm_die_ck(PLW *wk, s32 no) {
+    PLW *def;
+    ATKBOX *ab;
+
+    def = wk->opp;
+    ab = &wk->atk_tbl[no];
+    if (ab->level & 0x80) return 0;
+    if (Sys->unk_030 == 0x40) return 0;
+    switch (Sys->unk_132[wk->unk_548]) {
+    case 2:
+    case 3:
+    case 1:
+        return 0;
+    case 0:
+        break;
+    }
+    dm_buff = (&atck_level_tbl[wk->unk_1DD])[(ab->level & 0x7F) << 5] * 100;
+    if (ab->kind != 2 && dm_buff) {
+        if (wk->unk_15A) {
+            if (ab->kind == 0) {
+                dm_buff = dm_buff * (10 - def->unk_184) / 10;
+                if (dm_buff <= 100) dm_buff = 100;
+            } else {
+                dm_buff = dm_buff * (10 - def->unk_184) / 10;
+                if (dm_buff <= 100) dm_buff = 100;
+            }
+        } else if (def->unk_184 > 5) {
+            dm_buff = dm_buff * (24 - (def->unk_184 - 5)) / 24;
+            if (dm_buff <= 100) dm_buff = 100;
+        }
+    }
+    if (def->unk_15F) dm_buff = dm_buff * 120 / 100;
+    switch (wk->unk_1E9) {
+    case -1:
+    case 1:
+    case 2:
+        break;
+    case 0:
+        if (wk->unk_1E2 >= 56) {
+            if (wk->unk_1E2 >= 112) {
+                if (wk->unk_1E2 == 168) {
+                    dm_buff = dm_buff * 105 / 100;
+                } else {
+                    dm_buff = dm_buff * 102 / 100;
+                }
+            } else {
+                dm_buff = dm_buff * 101 / 100;
+            }
+        }
+        break;
+    case 3:
+        if (wk->unk_208) dm_buff = dm_buff * 115 / 100;
+        break;
+    case 4:
+        if (wk->unk_208) dm_buff = dm_buff * 120 / 100;
+        break;
+    case 5:
+        if (wk->unk_208) {
+            switch (ab->kind) {
+            case 0:
+                dm_buff = dm_buff * 135 / 100;
+                break;
+            case 1:
+                dm_buff = dm_buff * 130 / 100;
+                break;
+            case 2:
+                break;
+            }
+        }
+        if (ab->kind == 2) dm_buff = dm_buff * 110 / 100;
+        break;
+    }
+    if (dm_buff) {
+        if (def->unk_1E9 == 5 && def->unk_208) {
+            dm_buff -= (s16)(dm_buff / 8);
+            if (dm_buff <= 100) dm_buff = 100;
+        }
+        atck_calc(wk);
+        def_calc(def);
+        if (def->unk_187 == -1) kezuri_calc(wk, ab);
+    }
+    return def->unk_144 < dm_buff;
+}
