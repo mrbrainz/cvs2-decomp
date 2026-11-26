@@ -43,7 +43,89 @@ extern sceMcTblGetDir table[];
 s32 ps2McGetDir(s32, s32, char *, s32, sceMcTblGetDir *);
 void bupCheckDatafile();
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupGetTimestamp2);
+static void check_out_ck();
+s32 ps2McGetInfo(s32, M2C_UNK);
+s32 ps2McSync(M2C_UNK);
+static void file_name_set(s32 arg0);
+static void file_name_set(s32 arg0);
+typedef struct {
+    u16 year;
+    u8 month;
+    u8 day;
+    u8 hour;
+    u8 minute;
+    u8 second;
+    u8 week;
+} VMS_DATE;
+extern s32 Ps2_card_work[];
+extern u8 Ps2_slot_work[];
+extern char target_name[];
+s32 bupGetTimestamp2(s32 arg0, s32 arg1, VMS_DATE *date);
+s32 bupGetTimestamp2(s32 arg0, s32 arg1, VMS_DATE *date) {
+    s32 *slot;
+
+    slot = (s32 *)(Ps2_slot_work + arg1 * 0xC);
+    switch (vms_routine) {
+    case 0:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        if (ps2McGetInfo(arg1, 0) < 0) {
+    default:
+fail:
+            vms_routine = 0;
+            return 1;
+        }
+        vms_routine += 1;
+    case 1:
+        switch (ps2McSync(0)) {
+        case 0:
+c0:
+            if (slot[0] != 2) {
+                goto fail;
+            }
+            file_name_set(arg0);
+            if (ps2McGetDir(arg1, 0, target_name, 1, table) < 0) {
+                goto fail;
+            }
+            vms_routine += 1;
+            goto m1;
+        case 1:
+            if (slot[0] != 2) {
+                goto fail;
+            }
+            check_out_ck(arg1);
+            if (Ps2_card_work[2] == -1) {
+                goto c0;
+            }
+            goto fail;
+        default:
+            goto m1;
+        }
+    case 2:
+        switch (ps2McSync(0)) {
+        case 0:
+            if (Ps2_card_work[2] != 1) {
+                goto fail;
+            }
+            date->year = table[0]._Modify.Year;
+            date->month = table[0]._Modify.Month;
+            date->day = table[0]._Modify.Day;
+            date->hour = table[0]._Modify.Hour;
+            date->minute = table[0]._Modify.Min;
+            date->second = table[0]._Modify.Sec;
+            date->week = (date->day + (date->year + date->year / 4 - date->year / 100 + date->year / 400 + (date->month * 13 + 8) / 5)) % 7;
+            vms_routine = 0;
+            return 0;
+        case 1:
+            goto fail;
+        default:
+            goto m1;
+        }
+    }
+m1:
+    return -1;
+}
 
 void bupCheckDatafile(void) {
     vms_file_exist_ck(0);
@@ -167,14 +249,10 @@ void Vms_init(void) {
     current_drive = -1;
 }
 
-static void check_out_ck();
 extern s32 vms_keep;
 extern s32 Ps2_card_work[];
-s32 ps2McGetInfo(s32, M2C_UNK);
-s32 ps2McSync(M2C_UNK);
 extern u8 Ps2_slot_work[];
 extern s32 target_drive;
-static void file_name_set(s32 arg0);
 extern char target_name[];
 extern u8 mc_block_size[];
 s32 Vms_check_unit(void);
@@ -302,7 +380,6 @@ m1:
     return -1;
 }
 
-static void file_name_set(s32 arg0);
 s32 Vms_exist_check(s32 arg0, s32 arg1);
 s32 Vms_exist_check(s32 arg0, s32 arg1) {
     s32 *slot;
