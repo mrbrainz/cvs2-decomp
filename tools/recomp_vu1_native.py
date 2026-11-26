@@ -33,7 +33,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import recomp_vu1_inventory as inventory  # noqa: E402
 
 DEFAULT = ['param_0023_0002', 'param_0025_0002', 'param_0011_0006', 'param_0012_0006', 'param_002b_0002',
-           'param_002f_0002', 'param_0031_0002']
+           'param_002f_0002', 'param_0031_0002',
+           'param_001f_0002', 'param_0027_0002']  # P111: stage 04 (sweep/st04_N.pad)
 CODE_SIZE = 0x4000
 DESTS = {8: 'x', 4: 'y', 2: 'z', 1: 'w'}
 
