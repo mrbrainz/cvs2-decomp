@@ -19,6 +19,8 @@ body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--fg
 #modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;color:#eee}
 #panel{display:flex;flex-direction:column;gap:8px;max-width:96vw;max-height:96vh;background:#16181c;padding:12px;border-radius:8px;box-shadow:0 8px 40px #000}
 #mbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#mbar .sp{flex:1}
+#mbar #prevrev,#mbar #nextrev{background:#2a2d33;color:#eee;border:1px solid #444;padding:3px 10px;border-radius:4px;cursor:pointer}#mbar #nextrev{background:#3d6fd9;border-color:#3d6fd9}
+#keys{color:#9aa0a6}#keys b{color:#ddd;font-weight:600;border:1px solid #555;border-radius:3px;padding:0 3px;font-size:11px}
 #modes button{background:#2a2d33;color:#eee;border:1px solid #444;padding:3px 10px;border-radius:4px;cursor:pointer}
 #modes button.on{background:#3d6fd9;border-color:#3d6fd9}#modes button:disabled{opacity:.4;cursor:default}
 #view{overflow:auto;max-width:94vw;max-height:72vh;display:flex;justify-content:center}
@@ -84,7 +86,10 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <div id="mbar"><span id="modes"><button data-m="side">side by side</button> <button data-m="wipe">wipe</button> <button data-m="blend">blend</button> <button data-m="diff">difference</button></span>
 <label id="slab">wipe <input id="wipe" type="range" min="0" max="100" step="0.1" value="50" style="width:220px"></label>
 <label>zoom <select id="zoom"><option value="fit">fit</option><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
-<label><input id="gridon" type="checkbox"> original pixel grid</label><span class="sp"></span><button id="close">close (Esc)</button></div>
+<label><input id="gridon" type="checkbox"> original pixel grid</label><span class="sp"></span>
+<button id="prevrev" title="previous card with a candidate to decide (P or ←)">← previous</button><button id="nextrev" title="next card with a candidate to decide (N or →); loads more cards when needed">next for review →</button>
+<label title="after approve, reject or an audit verdict, open the next card that needs a decision"><input id="autonext" type="checkbox"> next after deciding</label>
+<button id="close">close (Esc)</button></div>
 <div id="view"><div id="side2"><div><div>original</div><div class="box"><img id="mo" class="px"></div></div><div><div>upscaled</div><div class="box"><img id="mh"></div></div></div>
 <div id="stage"><img id="so" class="px" alt=""><img id="sh" alt=""><div id="grid2"></div><div id="divider"></div><span class="lab" style="left:4px">original</span><span class="lab" style="right:4px">upscaled</span></div></div>
 <div id="mk" class="small"></div><div id="cands"></div><div id="cinfo"></div>
@@ -94,7 +99,7 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <button class="ap" id="reopen" title="undo the rejection: the candidate goes back to review (jobs the rejection queued and not yet started are cancelled)">reopen for review</button>
 <button class="rg" id="retry" title="queue this key again with the recipe on the left (default: the next ladder recipe its rejections allow); only when nothing is queued or waiting for review">queue again</button>
 <button class="rj" id="unapp" title="takes this file out of the pack now (kept in assets/hd/pack_removed/; a hand-placed file it replaced comes back), rejects the candidate with the reason and queues the next recipe">unapprove</button>
-<span id="rmsg"></span></div><div id="score"></div></div></div>
+<span id="rmsg"></span></div><div id="keys" class="small">keys: <b>A</b> approve · <b>1</b>–<b>9</b> <b>0</b> <b>-</b> <b>=</b> pick reason · <b>R</b> reject · <b>N</b>/<b>→</b> next for review · <b>P</b>/<b>←</b> previous · <b>S</b> <b>W</b> <b>B</b> <b>D</b> view · <b>G</b> pixel grid · <b>Z</b> zoom · <b>E</b> note · <b>Esc</b> close</div><div id="score"></div></div></div>
 <script>
 let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
 const enc=k=>k.split("/").map(encodeURIComponent).join("/");
@@ -144,7 +149,39 @@ const shownSrc=()=>cand?"/gallery/cand/"+enc(view==="raw"?cand.raw:cand.post):cu
 const shownSize=()=>cand?(cand.size||[cur.orig[0]*4,cur.orig[1]*4]):cur.hd;
 const hasShown=()=>!!(cand||cur.done);
 $("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};$("#close").onclick=closeModal;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)closeModal()});
+// Review keys while the compare view is open (not while typing in the note; Esc there leaves the field).
+const typing=t=>t&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&!["checkbox","range"].includes(t.type)));
+const usable=id=>{const b=$(id);return b&&!b.hidden&&!b.disabled&&b.offsetParent!==null};
+document.addEventListener("keydown",e=>{if(!cur)return;
+ if(e.key==="Escape"){if(typing(e.target)||e.target.tagName==="SELECT")e.target.blur();else closeModal();return}
+ if(typing(e.target)||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.target.type==="range"&&e.key.startsWith("Arrow"))return;   // the wipe slider keeps its arrow keys
+ const k=e.key.length===1?e.key.toLowerCase():e.key,ri=REASON_KEYS.indexOf(e.key);let done=true;
+ if(ri>=0&&ri<reasons.length&&usable("#reason")){$("#reason").value=reasons[ri];$("#reason").dispatchEvent(new Event("change"))}
+ else if(k==="a"&&usable("#approve"))decide("approve");
+ else if(k==="r"&&usable("#reject"))decide("reject");
+ else if(k==="n"||k==="ArrowRight")goReview(1);
+ else if(k==="p"||k==="ArrowLeft")goReview(-1);
+ else if("swbd".includes(k)&&k.length===1){const m={s:"side",w:"wipe",b:"blend",d:"diff"}[k],b=document.querySelector(`#modes button[data-m="${m}"]`);if(b&&!b.disabled){mode=m;render()}}
+ else if(k==="g"){$("#gridon").checked=!$("#gridon").checked;render()}
+ else if(k==="z"){const z=$("#zoom"),o=[...z.options].map(x=>x.value);z.value=o[(o.indexOf(z.value)+1)%o.length];render()}
+ else if(k==="e"&&usable("#note")){$("#note").focus()}
+ else done=false;
+ if(done)e.preventDefault()});
+$("#reason").addEventListener("change",e=>{if(e.isTrusted)e.target.blur()});   // keys work again after a mouse pick
+// Next/previous card that has a candidate to decide (in review, or an audit), in grid order; loads more cards at the end.
+const needsReview=it=>(it.candidates||[]).some(decidable);
+async function goReview(dir,note){
+ for(let pass=0;pass<4;pass++){const list=[...document.querySelectorAll("#grid .c")].map(c=>c._it).filter(Boolean);
+  let i=list.indexOf(cur);if(i<0)i=dir>0?-1:list.length;
+  for(let j=i+dir;j>=0&&j<list.length;j+=dir)if(needsReview(list[j])){const it=list[j];await openModal(it);
+   const card=[...document.querySelectorAll("#grid .c")].find(x=>x._it===it);if(card)card.scrollIntoView({block:"nearest"});
+   $("#rmsg").textContent=(note?note+" · ":"")+`${j+1} of ${list.length} cards loaded`;return true}
+  if(dir<0||!$("#more button"))break;
+  $("#rmsg").textContent="loading more cards...";await page(gen)}
+ $("#rmsg").textContent=(note?note+" · ":"")+(dir>0?"nothing more to review in this view":"nothing earlier to review");return false}
+$("#nextrev").onclick=()=>goReview(1);$("#prevrev").onclick=()=>goReview(-1);
+$("#autonext").checked=localStorage.getItem("hdAutoNext")!=="0";$("#autonext").onchange=()=>localStorage.setItem("hdAutoNext",$("#autonext").checked?"1":"0");
 document.addEventListener("visibilitychange",()=>{if(!cand)return;if(document.hidden)stopClock();else shownAt=performance.now()});
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
 $("#wipe").oninput=render;$("#zoom").onchange=render;$("#gridon").onchange=render;
@@ -152,7 +189,7 @@ function stagePos(e){const r=$("#stage").getBoundingClientRect();$("#wipe").valu
 $("#stage").onpointerdown=e=>{e.preventDefault();if(mode!=="wipe")return;$("#stage").setPointerCapture(e.pointerId);stagePos(e)};
 $("#view").ondragstart=e=>e.preventDefault();$("#view").onselectstart=e=>e.preventDefault();
 $("#stage").onpointermove=e=>{if(e.buttons&&mode==="wipe")stagePos(e)};
-async function openModal(it,c){stopClock();cur=it;
+async function openModal(it,c){stopClock();if(cur!==it){$("#reason").value="";$("#note").value=""}cur=it;   // a reason or note never carries over to another card
  cand=c!==undefined?c:((it.candidates||[]).find(decidable)||(it.done?null:(it.candidates||[]).slice(-1)[0]||null));
  if(cand)shownAt=performance.now();
  const o="/gallery/orig/"+enc(it.key),h=shownSrc();
@@ -176,7 +213,8 @@ function chips(){const box=$("#cands");box.replaceChildren();const cs=cur.candid
   `<div>${cand.flags.length?cand.flags.map(f=>`<span class="flag">⚑ ${esc(f)}</span>`).join(" · "):"soft flags: none"}</div>`+(cand.notes&&cand.notes.length?`<div class="small">post: ${cand.notes.map(esc).join("; ")}</div>`:""):""}
 // The candidate whose post.png is the key's pack file (P139: it can be sent back with "regenerate").
 const packCand=it=>(it.candidates||[]).find(c=>c.in_pack)||null;
-function reasonOpts(sel,first){const v=sel.value;sel.replaceChildren(new Option(first,""),...reasons.map(r=>new Option(r.replace(/_/g," "),r)));sel.value=reasons.includes(v)?v:""}
+const REASON_KEYS="1234567890-=";
+function reasonOpts(sel,first){const v=sel.value,k=sel.id==="reason";sel.replaceChildren(new Option(first,""),...reasons.map((r,i)=>new Option((k&&i<REASON_KEYS.length?REASON_KEYS[i]+"  ":"")+r.replace(/_/g," "),r)));sel.value=reasons.includes(v)?v:""}
 function revBar(){const pc=packCand(cur),dc=decidable(cand),rg=!dc&&!!(cand?cand.in_pack:pc),up=!!(coord&&coord.ok),ok=dc&&up,au=!!(cand&&cand.audit==="pending");
  $("#approve").textContent=au?"audit: pass":"approve";$("#reject").textContent=au?"audit: fail":"reject";
  $("#rev").style.display=cand||rg?"flex":"none";
@@ -255,7 +293,10 @@ async function decide(decision){if(!cand)return;const reason=$("#reason").value,
  const fresh=await (await fetch(`/api/gallery/items?key=${encodeURIComponent(it.key)}`)).json();const ni=fresh.items&&fresh.items[0];
  if(ni){Object.assign(it,ni);const card=[...document.querySelectorAll("#grid .c")].find(x=>x._it===it);if(card){const s=card.querySelector(".strip");if(s)s.remove();if(it.candidates.length)card.appendChild(strip(it));
   card.classList.toggle("bad",it.issues.length>0);if(it.done){const bx=card.querySelectorAll(".pair .box")[1];if(bx)bx.innerHTML=`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`}}}
- if(cur===it){openModal(it,(it.candidates||[]).find(x=>x.id===c.id)||null);$("#rmsg").textContent=msg}}
+ if(cur!==it)return;
+ let tail="";
+ if($("#autonext").checked&&!needsReview(it)){if(await goReview(1,msg))return;tail=" · nothing more to review in this view"}
+ await openModal(it,(it.candidates||[]).find(x=>x.id===c.id)||null);$("#rmsg").textContent=msg+tail}
 $("#approve").onclick=()=>decide("approve");$("#reject").onclick=()=>decide("reject");
 function render(){if(!cur)return;
  document.querySelectorAll("#modes button").forEach(b=>{b.classList.toggle("on",b.dataset.m===mode);b.disabled=!hasShown()&&b.dataset.m!=="side"});
