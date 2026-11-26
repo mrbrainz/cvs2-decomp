@@ -2074,7 +2074,35 @@ void omake_set07(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set04_sub);
+u16 omake_set04_sub(u16 col) {
+    u8 c[3];
+    u8 out[3];
+    u8 sft[4] = {10, 5, 0, 0};
+    s8 d[3];
+    s16 i;
+    s32 v;
+    u16 r;
+
+    for (i = 0; i < 3; i++) {
+        c[i] = (col >> sft[i]) & 0x1F;
+    }
+    d[0] = color_edit_work.bytes[0x19];
+    d[1] = color_edit_work.bytes[0x1A];
+    d[2] = color_edit_work.bytes[0x1B];
+    for (i = 0; i < 3; i++) {
+        if (d[i] > 0) {
+            out[i] = (c[i] + d[i]) < 0x1F ? (c[i] + d[i]) : 0x1F;
+        } else {
+            out[i] = (c[i] + d[i]) > 0 ? (c[i] + d[i]) : 0;
+        }
+    }
+    r = 0x8000;
+    for (i = 0; i < 3; i++) {
+        r |= (u16)(out[i] << sft[i]);
+    }
+    return r;
+}
+
 
 static void omakeram_set(void) {
     memcpy(ColorRam + 0x100, ColorRam + 0x10, 0x20);
