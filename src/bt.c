@@ -13,7 +13,7 @@ s32 LoadBusyCheck(void);
 void option_set_common(void);
 static void button_set00(void);
 s32 button_conf_pad_check(s32, s16 *);
-void button_conf_input_check(s32, s16 *);
+static void button_conf_input_check(s32 pl, s16 *cur);
 void screen_fade_set(s32, s32, s32);
 void option_menu_return(void);
 void button_config_move(void);
@@ -86,7 +86,107 @@ void button_config_move(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bt", button_conf_input_check);
+extern CS_OPTION_WORK option_init_tbl;
+extern u16 Psw[];
+static void button_conf_input_check(s32 pl, s16 *cur) {
+    s8 id;
+    u16 sw;
+    u16 *p;
+
+    if (button_conf_pad_check(pl, cur) != 0) {
+        return;
+    }
+    if (joy_ok_ck_each(pl) != 0) {
+        switch (*cur) {
+        case 10:
+            cs_snd_ok((s8)pl);
+            Sys->unk_000[6] = 4;
+            restore_button_config();
+            return;
+        case 9:
+            pl = (s8)pl;
+            cs_snd_ok(pl);
+            button_config_buff.h[pl * 11 + 0] = option_init_tbl.unk_20[pl * 8 + 0];
+            button_config_buff.h[pl * 11 + 1] = option_init_tbl.unk_20[pl * 8 + 1];
+            button_config_buff.h[pl * 11 + 2] = option_init_tbl.unk_20[pl * 8 + 2];
+            button_config_buff.h[pl * 11 + 3] = option_init_tbl.unk_20[pl * 8 + 3];
+            button_config_buff.h[pl * 11 + 4] = option_init_tbl.unk_20[pl * 8 + 4];
+            button_config_buff.h[pl * 11 + 5] = option_init_tbl.unk_20[pl * 8 + 5];
+            button_config_buff.h[pl * 11 + 8] = (option_init_tbl.unk_00[7] >> pl) & 1;
+            button_config_buff.h[pl * 11 + 6] = option_init_tbl.unk_20[pl * 8 + 6];
+            button_config_buff.h[pl * 11 + 7] = option_init_tbl.unk_20[pl * 8 + 7];
+            restore_button_config();
+            return;
+        }
+    } else if (joy_cancel_ck_each(pl) != 0) {
+        *cur = 10;
+        return;
+    }
+    if (M2C_FIELD(Sys, s16 *, 0xC) > 0) {
+        M2C_FIELD(Sys, s16 *, 0xC) -= 1;
+    } else {
+        M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    }
+    id = pl;
+    sw = Psw[id * 10 + 8] | Psw[id * 10 + 2];
+    if (sw & 3) {
+        cs_snd_cur3(id);
+        if (sw & 1) {
+            *cur -= 1;
+        }
+        if (sw & 2) {
+            *cur += 1;
+        }
+        *cur = (*cur + 11) % 11;
+        return;
+    }
+    if (sw & 0xC) {
+        if (*cur < 9) {
+            if (*cur == 8) {
+                if (M2C_FIELD(Sys, s16 *, 0xC) == 0) {
+                    if (sw & 4) {
+                        if (button_config_buff.h[id * 11 + 8] != 1) {
+                            M2C_FIELD(Sys, s16 *, 0xC) = 0x3C;
+                            button_config_buff.h[id * 11 + 8] = 1;
+                            restore_button_config();
+                            Vib_req(id, 1);
+                        }
+                    }
+                    if (sw & 8) {
+                        if (button_config_buff.h[id * 11 + 8] != 0) {
+                            M2C_FIELD(Sys, s16 *, 0xC) = 0x3C;
+                            button_config_buff.h[id * 11 + 8] = 0;
+                            restore_button_config();
+                        }
+                    }
+                }
+            } else if (sw & 4) {
+                M2C_FIELD(Sys, s16 *, 0x16) |= 1 << (id * 4);
+                p = &button_config_buff.h[id * 11];
+                p[*cur] -= 1;
+                if ((s16)p[*cur] < 0) {
+                    p[*cur] = 12;
+                }
+                restore_button_config();
+            } else if (sw & 8) {
+                M2C_FIELD(Sys, s16 *, 0x16) |= 2 << (id * 4);
+                p = &button_config_buff.h[id * 11];
+                p[*cur] += 1;
+                if (p[*cur] > 12) {
+                    p[*cur] = 0;
+                }
+                restore_button_config();
+            } else {
+                M2C_FIELD(Sys, s16 *, 0x16) &= ~(0xF << (id * 4));
+            }
+            if (*cur < 9) {
+                cs_snd_cur4(id);
+            }
+        }
+    } else {
+        M2C_FIELD(Sys, s16 *, 0x16) &= ~(0xF << (id * 4));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/bt", button_conf_pad_check);
 
