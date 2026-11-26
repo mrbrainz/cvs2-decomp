@@ -477,7 +477,116 @@ void esel_gr(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_char);
+static s32 esel_char_exit_ck(void *arg0);
+static void esel_char_rnd(PLW *arg0);
+void esel_sel_crs(PLW *);
+void esel_sel_col(PLW *, u16);
+void esel_same_char_ck(PLW *);
+void load_req_player_face_once(PLW *, s32);
+void copy_col_setbuffer(s32);
+void esel_char(PLW *arg0);
+void esel_char(PLW *arg0) {
+    s8 st;
+    s16 t;
+    s8 n;
+    SELECT_WORK *sp;
+    u16 sw;
+
+    sp = &SelectWork;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->vel_y = 1;
+        sp->unk_14[arg0->unk_548] = 0;
+        sp->unk_1D[arg0->unk_548] = 0;
+        sp->unk_19[arg0->unk_548] = 1;
+        esel_char_rnd(arg0);
+    case 1:
+        sw = ((s16 *)arg0->unk_4EC)[2] & 0x8770;
+        if (SelectWork.unk_0A == 0) {
+            if (arg0->unk_518[0x15] != 0 && *(s8 *)((u8 *)Sys + 0x12B) == 0) {
+                sp->unk_0E[arg0->unk_548][1] = 6;
+                sp->unk_0E[arg0->unk_548][0] = 5;
+                sp->unk_06[arg0->unk_548] = 0x30;
+                arg0->unk_001 = 0x30;
+            }
+            sw = 0x100;
+        } else {
+            esel_sel_crs(arg0);
+            esel_char_rnd(arg0);
+        }
+        if (!sw) {
+            break;
+        }
+        cs_snd_ok2(arg0->unk_548);
+        if (arg0->unk_001 != 0x30) {
+            arg0->unk_518[arg0->unk_518[0x15] + 4] = arg0->unk_001;
+            if (arg0->acc_x != 0) {
+                arg0->unk_518[arg0->unk_518[0x15] + 4] = ((s8 *)SelectWork.unk_1D)[arg0->unk_548];
+            }
+            arg0->unk_518[arg0->unk_518[0x15] + 5] = -1;
+            n = arg0->unk_518[0x15];
+            arg0->unk_518[n + 0xC] = n;
+            arg0->unk_518[arg0->unk_518[0x15] + 0xD] = -1;
+            esel_sel_col(arg0, sw);
+            sp->unk_19[arg0->unk_548] = 1;
+            esel_char_rnd(arg0);
+            if (arg0->unk_001 != 0x30 || *(s8 *)((u8 *)Sys + 0x12B) != 0 || arg0->unk_518[0x15] == 0) {
+                arg0->unk_518[0x15] += 1;
+            }
+        } else {
+            arg0->unk_518[arg0->unk_518[0x15] + 4] = -1;
+            arg0->unk_518[arg0->unk_518[0x15] + 5] = -1;
+            n = arg0->unk_518[0x15];
+            arg0->unk_518[n + 0xC] = n;
+            arg0->unk_518[arg0->unk_518[0x15] + 0xD] = -1;
+        }
+        if (esel_char_exit_ck(arg0) != 0) {
+            arg0->unk_004 += 2;
+            arg0->timer = 0x20;
+            sp->unk_14[arg0->unk_548] = 1;
+            arg0->unk_001 = -1;
+            if (Sys->unk_03B[0xB] != 6 && Sys->unk_03B[0x1E] != 0) {
+                load_req_player_face_once(arg0, arg0->unk_518[0x15] - 1);
+            }
+            copy_col_setbuffer(arg0->unk_548);
+            break;
+        }
+        esel_same_char_ck(arg0);
+        if (sp->unk_0A != 0) {
+            arg0->unk_004 += 1;
+            sp->unk_14[arg0->unk_548] = 1;
+            arg0->timer = 8;
+        }
+        if (Sys->unk_03B[0xB] != 6 && Sys->unk_03B[0x1E] != 0) {
+            load_req_player_face_once(arg0, arg0->unk_518[0x15] - 1);
+        }
+        break;
+    case 2:
+        t = arg0->timer - 1;
+        arg0->timer = t;
+        if (t <= 0) {
+            arg0->unk_004 -= 1;
+            arg0->timer = 0;
+            sp->unk_14[arg0->unk_548] = 0;
+        }
+        break;
+    case 3:
+        t = arg0->timer - 1;
+        arg0->timer = t;
+        if (t <= 0) {
+            arg0->unk_004 += 1;
+        }
+        break;
+    case 4:
+        arg0->unk_004 = 0;
+        arg0->timer = 0;
+        sp->unk_04[arg0->unk_548] += 1;
+        break;
+    }
+}
 
 static void esel_sel_ratio(PLW *arg0);
 extern s8 sel_ratio_level_tbl[3][3][3];
@@ -648,7 +757,6 @@ void esel_end(void *arg0) {
     }
 }
 
-static s32 esel_char_exit_ck(void *arg0);
 static s32 esel_char_exit_ck(void *arg0) {
     s32 var_v0;
     s8 temp_a3;
@@ -704,7 +812,6 @@ static void setbit_sel_ok_player(PLW *wk, s32 *b) {
 
 static void cs_snd_chrcur();
 s8 esel_rnd_same_char_ck(void *, s8, s64, s32);
-static void esel_char_rnd(PLW *arg0);
 static void esel_char_rnd(PLW *arg0) {
     s8 idx;
     s8 prev;
