@@ -12,7 +12,44 @@ s32 flMISCGetSerialID(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vib", flMISCGetDate);
+typedef struct {
+    u8 stat;
+    u8 second;
+    u8 minute;
+    u8 hour;
+    u8 pad;
+    u8 day;
+    u8 month;
+    u8 year;
+} sceCdCLOCK;
+typedef struct {
+    u16 year;
+    u8 month;
+    u8 day;
+    u8 hour;
+    u8 minute;
+    u8 second;
+    u8 week;
+} FL_DATE;
+void *memset(void *, s32, u32);
+s32 sceCdReadClock(sceCdCLOCK *);
+s32 flMISCGetDate(FL_DATE *date);
+s32 flMISCGetDate(FL_DATE *date) {
+    sceCdCLOCK clock;
+
+    memset(date, 0, 8);
+    if (sceCdReadClock(&clock) == 0) {
+        return 0;
+    }
+    date->year = (clock.year & 0xF) + ((clock.year >> 4) & 0xF) * 10 + 2000;
+    date->month = (clock.month & 0xF) + ((clock.month >> 4) & 0xF) * 10;
+    date->day = (clock.day & 0xF) + ((clock.day >> 4) & 0xF) * 10;
+    date->hour = (clock.hour & 0xF) + ((clock.hour >> 4) & 0xF) * 10;
+    date->minute = (clock.minute & 0xF) + ((clock.minute >> 4) & 0xF) * 10;
+    date->second = (clock.second & 0xF) + ((clock.second >> 4) & 0xF) * 10;
+    date->week = (date->day + (date->year + date->year / 4 - date->year / 100 + date->year / 400 + (date->month * 13 + 8) / 5)) % 7;
+    return 0;
+}
 
 s32 flMISCGetTimeOfDay();
 s32 flMISCGetTimeOfDay(void *arg0) {
