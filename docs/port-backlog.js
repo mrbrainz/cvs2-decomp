@@ -391,12 +391,56 @@
     "row": "Port / Render/draw",
     "read": [
      "port/recomp/gs_raster.cpp",
+     "port/recomp/gs_raster.h",
+     "port/shims/host_gpu_sdl3.c",
      "docs/port_hal_spike.md",
+     "port/recomp/README.md Full speed acceptance (P95)"
+    ],
+    "title": "GS GPU backend at 1x: texture cache and display target (render scale 1 of 3)",
+    "description": "Split from the old P104 (user 2026-11-26). A GS backend of our own in port/recomp (PS2Recomp's public GSRasterBackend interface, library unedited) that draws on the SDL3 GPU device; it is separate from PortHalGpu, which stays the flib front end interface with no GS registers. This step: a texture cache keyed on GS memory (TBP0/TBW/PSM/size) invalidated by uploads and local-to-local transfers, CLUT expanded per draw from the live CLUT so palette swaps stay live, sprites and triangles into one render target for the displayed frame buffer with the P83 pixel rules in shaders (Gouraud, triangle Z, bilinear, alpha test, the GS blend equation, fog), and the current CPU raster kept as the default and as a whole-frame fallback whenever a draw needs anything not yet supported (off-screen targets, frame buffer used as a texture, readback, above-0x80 destination alpha). Selected by an env var.",
+    "done_when": "With the GPU backend on, title, menus and the P68 fight at 1x match the CPU raster within the P83 bound on the frames that need no fallback, the fallback count per frame is logged, the CPU default keeps P68 hashes, and the GPU cost per frame is measured against the P95 profile.",
+    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
+   },
+   {
+    "id": "P142",
+    "order": 66.2,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P104"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "P104 note",
+     "port/recomp/gs_raster.cpp",
+     "docs/port_hal_spike.md (P69 mixed writes, P80 high-alpha)"
+    ],
+    "title": "GS GPU backend: off-screen targets, feedback, readback and depth (render scale 2 of 3)",
+    "description": "Split from the old P104. Map every GS frame buffer and Z buffer address the game draws to onto GPU targets (with PSM and width), use a target as a texture when a draw samples its memory (feedback effects), write targets back to GS memory when the CPU or a local-to-host transfer reads them, and keep CPU and GPU writes to the same memory coherent. Draws the GPU cannot do (above-0x80 destination alpha, P69/P80) run on the CPU raster for that target with sync both ways, instead of a whole-frame fallback.",
+    "done_when": "The fight on every P87 stage, the menus and every P89 mode reach the end with no whole-frame fallback at 1x and match the CPU raster within the P83 bound; feedback effects and readbacks look right; P68 hashes unchanged with the GPU backend off.",
+    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
+   },
+   {
+    "id": "P143",
+    "order": 66.4,
+    "phase": "Q9",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P142",
+     "P99"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "P142 note",
+     "port/recomp/README.md Video options (P99)",
      "CONTEXT.md Status (native stays 448 progressive)"
     ],
-    "title": "GS draws through the HAL GPU for render-scale upscaling",
-    "description": "Our GS backend (port/recomp/gs_raster.cpp) rasterises on the CPU at native resolution. Route its decoded primitives to PortHalGpu (SDL3 GPU, P23/P60) with the P83 pixel rules, so frames can render at 2x-4x; draws the HAL cannot do (above-0x80 destination alpha, P69/P80) stay on the CPU path, and frame-buffer reads (feedback effects, readbacks) stay coherent. Native 1x output must stay within the P83 difference bound.",
-    "done_when": "At 1x the fight and menus match the CPU raster within the P83 bound, 2x and 4x work live with no missing layers on the P87 stage set, and the GS cost per frame is measured."
+    "title": "GS GPU backend: render scale 2x-4x, present from the GPU, measurement (render scale 3 of 3)",
+    "description": "Split from the old P104. Render every GPU target at N x (integer 2x-5x, plus a fit step so 4K is about 4.8x of 448 lines), scale vertex and scissor coordinates, keep readbacks to GS memory at 1x (downsampled), and present straight from the GPU target through the P99 output options with no CPU frame copy. A render-scale setting in game.ini, 1x the default.",
+    "done_when": "At 1x the fight and menus match the CPU raster within the P83 bound, 2x and 4x work live with no missing layers on the P87 stage set, and the GS cost per frame is measured (live match as in P95).",
+    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
    },
    {
     "id": "P141",
@@ -405,7 +449,7 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P104"
+     "P143"
     ],
     "row": "Port / Render/draw",
     "read": [
@@ -620,21 +664,42 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P104",
-     "P113"
+     "P113",
+     "P90"
     ],
     "row": "Port / Render/draw",
     "read": [
-     "port/shims/host_ss.c",
-     "port/recomp/gs_raster.cpp",
-     "docs/port_hal_spike.md",
+     "docs/hd-pipeline.md Pack manifest and regeneration",
      "port/recomp/README.md (P90 per-user save path)",
-     "assets/hd/catalogue.json (P113)"
+     "assets/hd/catalogue.json (P113)",
+     "assets/hd/pack/manifest.json (format only, never committed)"
     ],
-    "title": "HD pack plugin: separately installed 4K texture pack, loader for N x textures and sprite chars (plugin 2 of 2)",
-    "description": "HD art is a plugin, never part of the engine: the repo and any app bundle ship only the loader and a documented pack format, no art, and the game runs fully without a pack. A pack is a folder (or archive) installed by the user into a per-user plugins directory next to the P90 save path (an env var may point at a dev folder such as assets/hd/pack/), with manifest.json {format version, game SLUS-20246, scale N, kind art|recipe-built, author, list of P113 keys}. The loader validates the manifest, then substitutes an N x texture when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots); it scales UVs and cache pages by N and keeps the original palette/CLUT path so palette swaps stay live. Missing keys fall back to the original per image; a bad or wrong-game pack is refused with a message. Pack on/off and pack choice are settings; with it off, output is unchanged against the P104 1x bound. 4K output is P104 render scale (about 4.8x for 448 lines, or 5x then fit) plus P99 scaling. Generating packs locally is P125.",
-    "done_when": "The pack format is documented in the repo; a test pack (programmatically upscaled) installed in the plugins directory replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; no pack, pack off and a wrong-game pack all keep P68 hashes; mixed packs (some keys missing) draw correctly; nothing under the repo or app bundle contains pack pixels; memory and frame cost at 4K are measured.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+    "title": "HD pack plugin loader: pack format, manifest checks, per-key lookup (texture pack 1 of 2)",
+    "description": "Split from the old P114 (user 2026-11-26). HD art is a plugin, never part of the engine: the repo and any app bundle ship only the loader and a documented pack format, no art. The pack format is the HD pipeline's: <key>.png plus manifest.json (per key: candidate, recipe, recipe_version, approved_by, post_sha256, ...; docs/hd-pipeline.md), plus pack-level fields to add if missing (format version, game SLUS-20246, scale N, kind art|recipe-built). A pack is a folder installed into a per-user plugins directory next to the P90 save path; an env var points at a dev folder such as assets/hd/pack/. The loader validates the manifest, refuses a wrong-game or bad pack with a message, checks each PNG (size N x the original, post_sha256), and answers per P113 key: HD image or none (fall back to the original). Pack on/off and pack choice are settings. No drawing changes here.",
+    "done_when": "The pack format is documented in the repo; the loader accepts assets/hd/pack/ through the env var, refuses a wrong-game pack and a bad manifest with a message, reports missing keys as fallbacks, has tests on generated (non-disc) fixture packs, and with no pack, pack off and a wrong-game pack the P68 hashes are unchanged; nothing under the repo contains pack pixels.",
+    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
+   },
+   {
+    "id": "P144",
+    "order": 76.5,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P114",
+     "P143"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "P114 note",
+     "P143 note",
+     "port/shims/host_ss.c",
+     "port/recomp/gs_raster.cpp"
+    ],
+    "title": "HD pack plugin: N x texture and sprite char substitution in the GPU backend (texture pack 2 of 2)",
+    "description": "Split from the old P114. Substitute the P114 pack image when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots): map GS uploads to P113 keys, place N x images in the GPU texture cache, scale UVs and cache pages by N, and keep the original palette/CLUT path (indexed HD images) so palette swaps stay live. Missing keys fall back to the original per image. 4K output is P143 render scale plus P99 scaling; works with or without the P141 render plugin.",
+    "done_when": "A test pack (programmatically upscaled) installed in the plugins directory replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; mixed packs (some keys missing) draw correctly; no pack, pack off and a wrong-game pack keep P68 hashes; memory and frame cost at 4K are measured.",
+    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
    },
    {
     "id": "P125",
@@ -666,7 +731,7 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P114",
+     "P144",
      "P116",
      "P117",
      "P118",
