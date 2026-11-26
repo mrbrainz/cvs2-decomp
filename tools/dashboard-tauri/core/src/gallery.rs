@@ -396,7 +396,8 @@ pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> 
 }
 
 /// `items_class` with each item's pipeline candidates attached, plus states "review" (a candidate waits for
-/// review) and "candidates" (any candidate) and an exact `key`. `coord` reports reachability and reasons.
+/// review), "candidates" (any candidate), "calibration" (a P137 calibration-sample candidate waits for review) and
+/// "audit" (an automatic approval waits for its audit), and an exact `key`. `coord` reports reachability and reasons.
 pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, group: &str, class: &str, state: &str, key: &str,
                     offset: usize, limit: usize) -> Value {
     let fetched = addr.clone().and_then(|a| fetch_candidates(a, group, key));
@@ -407,7 +408,7 @@ pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, gro
         }
         Err(e) => (Value::Null, Value::Null, BTreeMap::new(), json!({"ok": false, "error": e})),
     };
-    let base_state = if state == "review" || state == "candidates" { "" } else { state };
+    let base_state = if matches!(state, "review" | "candidates" | "calibration" | "audit") { "" } else { state };
     with_index(root, false, |ix| {
         let all = ix["items"].as_array().map(Vec::as_slice).unwrap_or(&[]);
         let hits: Vec<&Value> = filter_class(all, group, class, base_state)
@@ -418,6 +419,8 @@ pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, gro
                 match state {
                     "review" => cs.map_or(false, |v| v.iter().any(|c| c["state"] == "in_review")),
                     "candidates" => cs.is_some(),
+                    "calibration" => cs.map_or(false, |v| v.iter().any(|c| c["calib"] == true && c["state"] == "in_review")),
+                    "audit" => cs.map_or(false, |v| v.iter().any(|c| c["audit"] == "pending")),
                     _ => true,
                 }
             })

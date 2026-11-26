@@ -1,4 +1,4 @@
-# HD art pipeline: coordinator, LAN workers, review (P132)
+# HD art pipeline: coordinator, LAN workers, review, automatic approval (P132, P137)
 
 Processes every P113 catalogue key across several local machines, keeps every candidate, and lets only approved candidates into the pack. Everything it reads or writes under `assets/hd/` is disc-derived and gitignored; the tools, recipes and this note are tracked and hold no pixels.
 
@@ -56,7 +56,7 @@ On each worker (the token file copied from `assets/hd/pipeline/tokens/<name>.tok
 ~/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/bin/python3 tools/hd_worker.py run --coordinator http://192.168.4.40:8765 --token-file ~/.cvs2-hd/mini.token --name mini
 ```
 
-Review on the coordinator Mac: in the dashboard HD gallery (section Gallery below), or from the CLI: `hd_coord.py candidates [--key K | --prefix P]`, then `hd_coord.py review ID approve` or `hd_coord.py review ID reject REASON --note "..."`; `hd_coord.py report` for throughput, failure rate and review load (counts, reasons, time per review); `hd_coord.py status` for queue and leases; `hd_coord.py requeue KEY` after fixing a quarantined key; `hd_coord.py regenerate ...` sends pack files back (section Pack manifest and regeneration); `hd_worker.py import KEY FILE` turns a redraw or a file from any other tool into a candidate (method `manual`).
+Review on the coordinator Mac: in the dashboard HD gallery (section Gallery below), or from the CLI: `hd_coord.py candidates [--key K | --prefix P]`, then `hd_coord.py review ID approve` or `hd_coord.py review ID reject REASON --note "..."`; `hd_coord.py report` for throughput, failure rate and review load (counts, reasons, time per review); `hd_coord.py status` for queue and leases; `hd_coord.py requeue KEY` after fixing a quarantined key; `hd_coord.py regenerate ...` sends pack files back (section Pack manifest and regeneration); `hd_coord.py calibrate`, `policy`, `autoapprove` and `audit` decide whole classes automatically (section Automatic approval); `hd_worker.py import KEY FILE` turns a redraw or a file from any other tool into a candidate (method `manual`).
 
 ## Protocol (HTTP + JSON, coordinator port 8765)
 
@@ -68,7 +68,7 @@ Review on the coordinator Mac: in the dashboard HD gallery (section Gallery belo
 | `POST /api/fail {job, gen, error, transient}` | worker | retry with backoff, or quarantine |
 | `POST /api/spec {key}`, `POST /api/manual {key, post, meta}` | worker | manual import |
 | `GET /api/status` | worker or loopback | counts and live leases |
-| `GET /api/report`, `GET /api/candidates?key=K\|prefix=P&state=S&limit=N`, `POST /api/review {candidate, decision, reason, note, seconds}` | loopback only | throughput and review load; candidate summaries (no pixels, each with `in_pack`), the reason list and the recipe names; approve/reject, answering `{state, pack: [keys written], next: recipe queued}` |
+| `GET /api/report`, `GET /api/candidates?key=K\|prefix=P&state=S&limit=N`, `POST /api/review {candidate, decision, reason, note, seconds}` | loopback only | throughput and review load; candidate summaries (no pixels, each with `in_pack`, `approved_by`, `audit`, `calib`), the reason list and the recipe names; approve/reject, answering `{state, pack: [keys written], next: recipe queued}`; on an automatic approval waiting for audit, approve/reject is the audit verdict and the answer adds `{audit, policy, suspended}` |
 | `POST /api/regenerate {keys, prefix, cls, made_by, version, stale, approved_by, reason, note, recipe, dry_run}` | loopback only | P139: as `hd_coord.py regenerate`; answers `{queued: [{key, recipe, job}], skipped: [{key, why}], selected, dry_run}` |
 
 A job carries: id, lease generation and TTL, key, class, size, source format and alpha, catalogue `sha256`, the full recipe snapshot (with its own sha256 and the per-key override), the export PNG, and for sprite chars the 4bpp indices and palette 0 read from the disc (so re-indexing never has to guess an index from a colour). A candidate's `meta` carries the worker, timings per stage, notes from post-processing, the check results, and versions: python, numpy, Pillow, worker code hash, ComfyUI version, and name, size and sha256 of each model file.
@@ -87,7 +87,7 @@ A job carries: id, lease generation and TTL, key, class, size, source format and
 
 - Item: `pending` -> `queued` -> `running` -> `in_review` -> `approved`; an approved key that is regenerated goes back to `queued` while its pack file stays (the pack table, not the item state, says what is in the pack); back to `queued` after a rejection or an invalid candidate; `needs_manual` when the ladder is exhausted; `quarantined` after repeated failures; `follows` for duplicate sources (`enqueue --dedup`: same class, catalogue sha256 and palette), which get the representative's approved file.
 - Job: `queued`, `leased`, `done`, `quarantined`.
-- Candidate: `in_review`, `invalid` (a hard check failed; never reviewable, the next recipe is queued at once), `approved`, `rejected` (with reason and note).
+- Candidate: `in_review`, `invalid` (a hard check failed; never reviewable, the next recipe is queued at once), `approved`, `rejected` (with reason and note). P137 adds columns, not states: `approved_by` (`user`, or `policy:ID@VERSION` for an automatic approval), `audit` (`pending`, `passed`, `failed`; automatic approvals picked for audit), `calib` (1 = in the calibration sample).
 
 ## Review and rejection reasons
 
@@ -112,6 +112,25 @@ python3 tools/hd_coord.py regenerate --class portrait --reason changed_detail --
   - The pack file and its manifest entry stay until a replacement is approved; that approval overwrites them and records `previous`. A rejected replacement queues the next recipe as usual, or leaves the key `needs_manual` with its old pack file still in place.
 - **Stale**: a pack row is stale when its recipe's `version` in recipes.toml is now higher, or the recipe is gone (manual imports never are). `report` lists stale keys, `regenerate --stale` selects them, and the manifest marks them. The ladder treats a recipe tried at an older version as not tried (its rejection reasons still apply), so a bumped recipe can be offered again.
 - The gallery's regenerate action goes through the app to `POST /api/regenerate` (section Gallery review).
+
+## Automatic approval (P137)
+
+Reviewing every candidate does not scale (178,440 keys). A **policy** per class and recipe approves candidates automatically when its checks pass; everything else stays in review as an outlier. A policy can only cover what its checks see: P136 found no metric for repainted faces, so a `seedvr2` recipe on portraits cannot have a policy (recipes.toml refuses it) and those candidates are always reviewed.
+
+- **Policies**: `[policy.ID]` in recipes.toml: `version`, `class`, `recipe`, and thresholds on the soft metrics `max_colour_drift`, `min_corr`, `max_shift_src_px`, `max_halo_delta`, `max_text_changed` (default 0). A candidate passes only with no hard failure, no soft flag, a text check that ran (or found no words), and every threshold given. Audit settings: `audit_rate` (default 0.02), `suspend_rate` (0.1), `min_audits` (10). Starting policies (2026-11-26, off): `sprite-nearest` (char_sprite / nearest-index, drift ≤ 0.5, corr ≥ 0.999), and `menu-`, `other-`, `stage-`, `effect-seedvr2` (seedvr2-lab-bleed, drift ≤ 8, corr ≥ 0.95, shift ≤ 0.25) and `hud-font-seedvr2` (drift ≤ 6). On the run of 2026-11-25/26 the unflagged seedvr2-lab-bleed candidates had median drift 6 to 7 and median corr 0.975 to 0.98, so these hold back roughly the worst quarter.
+- **Calibrate**: `hd_coord.py calibrate [--per 40] [--seed N]` marks a stratified random sample of waiting candidates per class and recipe that a policy covers (`--all`: every group; seedvr2 portraits never). The gallery's state filter "calibration sample to review" shows them; review them as usual.
+- **Calibration report**: `hd_coord.py calibrate --report` gives, per group, the sample's decisions and reasons. For each policy, plus `flags-only` (no hard failure, no flag), it shows how many approvals it would make, how many approvals it would hold back, and which **rejections it would have approved** (missed).
+- **Accept**: `hd_coord.py policy accept ID` turns a policy on, recorded with the hash of its settings. It is refused unless its sample has at least 20 reviewed candidates (or all of a smaller group) and it missed no rejection. `--force` is the user overriding that, and is recorded. `policy list` shows each policy's state. Editing a policy in recipes.toml shows as `changed`, which is off until it is accepted again. `policy off ID` turns it off.
+- **Apply**: a new result that an accepted policy passes is approved at once, so the worker's answer says `approved`. `hd_coord.py autoapprove [--dry-run]` applies policies to candidates already waiting, and lists how many each check held back. Calibration-sample candidates are never approved automatically. An automatic approval writes the pack file and manifest like a review, with `approved_by` `policy:ID@VERSION`. `regenerate --approved-by policy` or `policy:ID` selects those keys. Automatic approvals are not counted as reviews in `report`.
+- **Audit**: a deterministic share (`audit_rate`, by a hash of policy and candidate) of automatic approvals is marked `audit = pending`. The gallery's "audits to review" filter shows them, with "audit: pass" / "audit: fail" in place of approve/reject (`POST /api/review` handles it). The CLI equivalent is `hd_coord.py audit ID pass|fail REASON`.
+  - A failed audit queues the key again with that reason (the pack file stays until a replacement is approved, as with `regenerate`).
+  - The policy is **suspended** when failed audits exceed `suspend_rate` × max(audited, `min_audits`): with the defaults, a second failure within the first 10 audits. Its new candidates then go to review, and accepting it again turns it back on.
+- **Report**: `report` lists each policy (state, why, automatic approvals, audits pending/passed/failed) and approvals by `user` or `policy` per class/method.
+- **Rehearsal** (2026-11-26, scratch copy of the real coord.db, reviews simulated as "approve unflagged, reject flagged"):
+  - The sample was 162 candidates: 28 sprite, 8 effect, 6 hud_font, 40 each for menu, other and stage.
+  - Every starting policy missed no rejection. Five were accepted; hud-font first needed the sample-size fix. They held back 14 of 29 menu approvals, 11 of 25 other and 9 of 33 stage.
+  - `autoapprove` approved 231 candidates and picked 4 for audit. `manifest --check` was clean, and the real coord.db was not touched.
+  - Real calibration with your own decisions will move these numbers.
 
 ## Recipes
 
@@ -154,6 +173,7 @@ The dashboard HD gallery (`tools/dashboard-tauri/core/src/gallery.rs`, docs/hd-a
 
 - **Review timing**: the page sends `seconds`, the time the candidate was on screen in the compare view (summed over visits, paused while the window is hidden). Stored as `candidates.review_s` (added to older databases on open). CLI reviews take `--seconds` or record none. `report` gives reviews, approved/rejected, reasons, median/mean/total seconds over the timed reviews, the median gap between decisions, the waiting work at the mean, and the same per class/method.
 - **Regenerate** (P139): a card whose pack file came from a candidate shows "regenerate…", which opens that candidate in the compare view. There, a reason, a note and an optional recipe (default: next ladder recipe) queue the key again through the app's `POST /api/gallery/regenerate`, which validates and forwards to the coordinator's loopback `/api/regenerate`. With a sidebar group selected, "regenerate group" first does a dry run and lists the keys and recipes. Only a second click on "queue N key(s)" sends it; the page has its own confirm step because the app's webview has no `confirm()` dialog. The app never writes coord.db or the pack. Checked 2026-11-26 in the Tauri app against a scratch copy of the real coord.db (port 8785): a card regeneration (`halo`) queued `lanczos-alpha` for `tex/afs02_012_m60_0`; a key with a candidate in review was skipped with that reason; a group dry run on `afs02_500` listed 1 key to queue and 1 to skip, and the second click queued it. The real coord.db was not touched.
+- **Calibration and audit** (P137): the state filter adds "calibration sample to review" (`calib` candidates in review) and "audits to review" (automatic approvals with `audit = pending`). Card strips tag `sample`, `auto ID@V` and `audit pending/passed/failed`. On an audit candidate the compare view's buttons read "audit: pass" / "audit: fail" (fail needs a reason). The filters are covered by the app test (`core/tests/gallery_review.rs`). In the app on 2026-11-26, the `sample` tag showed on a scratch-copy candidate; picking the new filters in the app was not checked (the background control could not drive the dropdown).
 - Checked 2026-11-25 on a scratch copy of the pilot database (`--hd` copy, never the real coord.db): 66 in-review candidates shown on their cards; a reject (`changed_detail` with a note) queued `lanczos-alpha`; an approve wrote the scratch pack file and the card showed it without a rescan; `report` showed 2 reviews with their seconds.
 
 ## LAN access and storage
