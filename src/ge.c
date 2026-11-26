@@ -433,7 +433,119 @@ void mode_edit_0002(void) {
     gr_menu_set03();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0003);
+extern s8 ge_sys0_buff[][7];
+void mode_edit_0003(void);
+void mode_edit_0003(void) {
+    s32 sw;
+
+    ge_mes_disp(1);
+    if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+        M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+        return;
+    }
+    if (shot_ng_ck_no_snd() != 0) {
+        if (ge_no != 6) {
+            ge_no = 6;
+            cs_snd_can(0);
+        }
+        return;
+    }
+    if (shot_ok_ck_no_snd() != 0) {
+        switch (ge_no) {
+        case 6:
+            cs_snd_ok(0);
+            old_ge_r_no = Sys->unk_000[4];
+            Sys->unk_000[4] = 6;
+            break;
+        case 7:
+            cs_snd_ok(0);
+            Sys->unk_000[4] = 0;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+            screen_fade_set(-1, 0x14, 1);
+            break;
+        case 8:
+            cs_snd_ok(0);
+            Sys->unk_000[4] = 4;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+            screen_fade_set(-1, 0x14, 1);
+            break;
+        default:
+            if (ge_sys0_buff[mc_id][ge_no] != 0) {
+                if ((ge_buyable = possibility_buy_goods(1, -1)) != 0) {
+                    ge_sys0_buff[mc_id][ge_no]--;
+                }
+            } else {
+                if ((ge_buyable = possibility_buy_goods(1, 1)) != 0) {
+                    ge_sys0_buff[mc_id][ge_no]++;
+                }
+            }
+            ge_sys0_buff[mc_id][ge_no] &= 1;
+            break;
+        }
+        return;
+    }
+    if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+        sw = op_swdata() & 0xFFFF;
+        if (sw & 3) {
+            if (ge_no <= 6) {
+                M2C_FIELD(Sys, s16 *, 8) = 8;
+                cs_snd_cur(0);
+                if (sw & 1) {
+                    ge_no--;
+                }
+                if (sw & 2) {
+                    ge_no++;
+                }
+                ge_no = (ge_no + 7) % 7;
+                ge_buyable = 1;
+            }
+        } else if (sw & 0xC) {
+            if (ge_no >= 6) {
+                if (sw & 4) {
+                    cs_snd_cur2(0);
+                    switch (ge_no) {
+                    case 6:
+                        ge_no = 7;
+                        break;
+                    case 7:
+                        ge_no = 8;
+                        break;
+                    case 8:
+                        ge_no = 6;
+                        break;
+                    }
+                } else if (sw & 8) {
+                    cs_snd_cur2(0);
+                    switch (ge_no) {
+                    case 6:
+                        ge_no = 8;
+                        break;
+                    case 7:
+                        ge_no = 6;
+                        break;
+                    case 8:
+                        ge_no = 7;
+                        break;
+                    }
+                }
+            } else {
+                if (sw & 4) {
+                    if ((ge_buyable = possibility_buy_goods(1, -1)) != 0) {
+                        ge_sys0_buff[mc_id][ge_no]--;
+                    }
+                }
+                if (sw & 8) {
+                    if ((ge_buyable = possibility_buy_goods(1, 1)) != 0) {
+                        ge_sys0_buff[mc_id][ge_no]++;
+                    }
+                }
+                ge_sys0_buff[mc_id][ge_no] &= 1;
+            }
+        }
+    } else {
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+    }
+}
 
 M2C_UNK gr_menu_set04();
 void mode_edit_0004();
