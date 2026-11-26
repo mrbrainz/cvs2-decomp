@@ -1654,7 +1654,31 @@ static void ck_col_flag(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", mes_window);
 
-INCLUDE_ASM("asm/nonmatchings/ce", mes_yesno_put);
+#include "common.h"
+#include "plw.h"
+#include "m2c.h"
+extern char anon_1120[];
+extern const char *ce_yesno_tbl[2];
+
+void mes_yesno_put(f32 arg0) {
+    s32 col[2] = {0x11, 0x11};
+    s32 i;
+    s32 fptosi(f32);
+    f32 x;
+    f32 y;
+
+    if (color_edit_work.bytes[0xF] == 0) {
+        col[0] = 0x14;
+    } else {
+        col[1] = 0x14;
+    }
+    GTrPrint(fptosi((x = 320.0f) - 5.0f), fptosi(arg0), 0x10, anon_1120);
+    x = (y = 320.0f) - 60.0f;
+    for (i = 0; i < 2; i++) {
+        GTrPrint(fptosi(10.0f + (x + (f32)(i * 60))), fptosi(arg0), col[i], ce_yesno_tbl[i]);
+    }
+}
+
 
 M2C_UNK cpBeta(f32 *);
 static void mes_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5);
