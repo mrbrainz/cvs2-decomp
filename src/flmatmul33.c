@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 extern void mflRelease(void);
 void flPS2ReleaseSystemMemory(void);
@@ -33,9 +34,38 @@ INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPS2GetSystemTmpBuff);
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPS2ConvertAlpha);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatInit);
+void flmatInit(void *arg0);
+void flmatInit(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 4) = 0;
+    M2C_FIELD(arg0, s32 *, 8) = 0;
+    M2C_FIELD(arg0, s32 *, 0xC) = 0;
+    M2C_FIELD(arg0, s32 *, 0x10) = 0;
+    M2C_FIELD(arg0, s32 *, 0x14) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x18) = 0;
+    M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x20) = 0;
+    M2C_FIELD(arg0, s32 *, 0x24) = 0;
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x2C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x30) = 0;
+    M2C_FIELD(arg0, s32 *, 0x34) = 0;
+    M2C_FIELD(arg0, s32 *, 0x38) = 0;
+    M2C_FIELD(arg0, s32 *, 0x3C) = 0x3F800000;
+}
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatInit33);
+void flmatInit33(void *arg0);
+void flmatInit33(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 4) = 0;
+    M2C_FIELD(arg0, s32 *, 8) = 0;
+    M2C_FIELD(arg0, s32 *, 0x10) = 0;
+    M2C_FIELD(arg0, s32 *, 0x14) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x18) = 0;
+    M2C_FIELD(arg0, s32 *, 0x20) = 0;
+    M2C_FIELD(arg0, s32 *, 0x24) = 0;
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x3F800000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatrMakeProjection);
 
@@ -104,19 +134,38 @@ float flArcTan(float x)
     return atanf(x);
 }
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flCos);
+void cosf(void);
+void flCos(f32 arg0);
+void flCos(f32 arg0) {
+    cosf();
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flSinCos);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPow);
+M2C_UNK powf();
+void flPow(void);
+void flPow(void) {
+    powf();
+}
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flRoundOff);
+f32 flRoundOff(f32 arg0);
+f32 flRoundOff(f32 arg0) {
+    return arg0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flSin);
+void sinf(void);
+void flSin(f32 arg0);
+void flSin(f32 arg0) {
+    sinf();
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flSqrt);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flTan);
+M2C_UNK tanf();
+void flTan(void);
+void flTan(void) {
+    tanf();
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flCreateInitMotionSetHandle);
 

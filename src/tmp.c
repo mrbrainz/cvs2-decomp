@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/tmp", upd_record);
 
@@ -10,7 +11,11 @@ INCLUDE_ASM("asm/nonmatchings/tmp", tmp_getsyn);
 
 INCLUDE_ASM("asm/nonmatchings/tmp", shift_temp);
 
-INCLUDE_ASM("asm/nonmatchings/tmp", update_nowtmp);
+extern u8 temp_updated;
+void update_nowtmp(void);
+void update_nowtmp(void) {
+    temp_updated = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tmp", setkbuflen);
 

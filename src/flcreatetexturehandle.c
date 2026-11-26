@@ -2,7 +2,26 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flCreateTextureHandle);
+extern u8 flTexture[];
+M2C_UNK flPS2ConvertTextureFromContext(s32 *, void *, M2C_UNK);
+M2C_UNK flPS2GetVramFreeArea(s32 *, M2C_UNK);
+s32 flCreateTextureHandle(s32 *arg0, s32 arg1);
+s32 flCreateTextureHandle(s32 *arg0, s32 arg1) {
+    s32 sp4C;
+    void *temp_s2;
+
+    sp4C = flPS2GetTextureHandle();
+    temp_s2 = flTexture + (((sp4C & 0xFFFF) - 1) << 6);
+    flPS2GetTextureInfoFromContext(arg0, sp4C, arg1);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        flPS2GetVramFreeArea(&sp4C, 1);
+        M2C_FIELD(temp_s2, s32 *, 0x28) = flPS2GetSystemMemoryHandle(M2C_FIELD(temp_s2, s32 *, 8), 2);
+    } else {
+        flPS2ConvertTextureFromContext(arg0, temp_s2, 0);
+        flPS2CreateTextureHandle(sp4C, arg1);
+    }
+    return sp4C;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureInfoFromContext);
 
@@ -10,13 +29,61 @@ INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2CreateTextureHandle);
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureHandle);
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flCreatePaletteHandle);
+s32 flPS2GetPaletteHandle(void);
+extern u8 flPalette[];
+u32 flCreatePaletteHandle(s32 *arg0, s32 arg1);
+u32 flCreatePaletteHandle(s32 *arg0, s32 arg1) {
+    s32 sp4C;
+    void *temp_s2;
+
+    sp4C = flPS2GetPaletteHandle();
+    temp_s2 = flPalette + ((((u32) (sp4C & 0xFFFF0000) >> 0x10) - 1) << 6);
+    flPS2GetPaletteInfoFromContext(arg0, sp4C, arg1);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        flPS2GetVramFreeArea(&sp4C, 1);
+        M2C_FIELD(temp_s2, s32 *, 0x28) = flPS2GetSystemMemoryHandle(M2C_FIELD(temp_s2, s32 *, 8), 2);
+    } else {
+        if (M2C_FIELD(arg0, s32 *, 4) == 0x100) {
+            flPS2ConvertTextureFromContext(arg0, temp_s2, 1);
+        } else {
+            flPS2ConvertTextureFromContext(arg0, temp_s2, 0);
+        }
+        flPS2CreatePaletteHandle(sp4C, arg1);
+    }
+    return (u32) sp4C >> 0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetPaletteInfoFromContext);
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2CreatePaletteHandle);
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetPaletteHandle);
+extern u8 flPalette[];
+M2C_UNK flLogOut(M2C_UNK *);
+extern u8 anon_148[];
+extern s32 flCTNum;
+s32 flPS2GetPaletteHandle(void) {
+    s32 var_v1;
+    u8 *var_a0;
+
+    var_a0 = flPalette;
+    var_v1 = 0;
+loop_1:
+    if (M2C_FIELD(var_a0, s16 *, 0x2C) != 0) {
+        var_v1 += 1;
+        var_a0 += 0x40;
+        if (var_v1 >= 0x100) {
+
+        } else {
+            goto loop_1;
+        }
+    }
+    if (var_v1 == 0x100) {
+        flLogOut((void *)anon_148);
+        return 0;
+    }
+    flCTNum += 1;
+    return (var_v1 + 1) << 0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flReleaseTextureHandle);
 

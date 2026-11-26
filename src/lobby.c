@@ -251,7 +251,7 @@ void nwReq_InvitationRequest(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_03);
 
-M2C_UNK Scrap_RecvData();
+s32 Scrap_RecvData(void);
 static void Send_Req_PlazaJoin(s32 arg0);
 M2C_UNK tk_dcon_junle_sel();
 extern s8 COM_R_No_4;
@@ -306,7 +306,7 @@ void lobby_act_01_00(void) {
     COM_R_No_2 += 1;
 }
 
-M2C_UNK Scrap_RecvData();
+s32 Scrap_RecvData(void);
 static void Send_Req_LobbyJoin(s32 arg0);
 static void Send_Req_PlazaJoin(s32 arg0);
 M2C_UNK tk_dcon_in_junle();
@@ -323,7 +323,7 @@ void lobby_act_01_01(void) {
     Send_Req_LobbyJoin(3);
 }
 
-M2C_UNK Scrap_RecvData();
+s32 Scrap_RecvData(void);
 void lobby_act_01_02();
 void lobby_act_01_02(void) {
     Scrap_RecvData();
@@ -1976,7 +1976,16 @@ static s32 search_data_get(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", recv_data_lost);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Scrap_RecvData);
+s32 Scrap_RecvData(void) {
+    u16 sp1E;
+    s32 var_v0;
+
+    var_v0 = Check_RecvData(&sp1E);
+    if (var_v0 != 0) {
+        var_v0 = recv_data_lost(&sp1E);
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", SetSendCommand);
 
@@ -2043,7 +2052,18 @@ static void SetSendData8(u8 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", SetSendData16);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", SetSendData32);
+void SetSendData32(u8 *arg0, s32 arg1);
+void SetSendData32(u8 *arg0, s32 arg1) {
+    u8 *temp_t0;
+
+    temp_t0 = &arg0[M2C_FIELD(arg0, u16 *, 2)];
+    M2C_FIELD(temp_t0, s8 *, 0x10) = (s8) ((u32) arg1 >> 0x18);
+    M2C_FIELD(temp_t0, s8 *, 0x11) = (s8) ((u32) arg1 >> 0x10);
+    M2C_FIELD(temp_t0, s8 *, 0x12) = (s8) ((u32) arg1 >> 8);
+    M2C_FIELD(temp_t0, s8 *, 0x13) = (s8) arg1;
+    M2C_FIELD(arg0, u16 *, 0) += 4;
+    M2C_FIELD(arg0, u16 *, 2) += 4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", SetSendStringData);
 
@@ -2201,7 +2221,7 @@ M2C_UNK SetSendData16(u8 *, s32);
 extern u8 send_work[];
 extern s16 download_split;
 extern s32 download_data_length;
-M2C_UNK SetSendData32(u8 *, s32);
+void SetSendData32(u8 *arg0, s32 arg1);
 extern s32 download_checksum;
 
 static void Send_ReplayHeader(void) {
@@ -2761,7 +2781,13 @@ static void Acc_DownLoadHeader(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadData);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadPing);
+M2C_UNK GetRecvDataString();
+extern u16 data_ping_number;
+extern s32 data_ping_str[];
+void Acc_DownLoadPing(void);
+void Acc_DownLoadPing(void) {
+    GetRecvData16(&data_ping_number, GetRecvDataString(data_ping_str, recv_work));
+}
 
 static void Send_Req_DownLoadTag();
 static void Send_Req_DownLoadTag(void) {
@@ -2885,7 +2911,12 @@ s32 arg0;
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TopRanking);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationTag);
+extern M2C_UNK invitation_page_suu;
+extern u8 invitation_tag_buffer[];
+void Acc_InvitationTag(void);
+void Acc_InvitationTag(void) {
+    GetRecvData8(&invitation_page_suu, GetRecvDataString(invitation_tag_buffer + 0x40, GetRecvDataString((void *)invitation_tag_buffer, recv_work)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationText);
 
@@ -2943,7 +2974,12 @@ static void Send_Req_InvitationButton(s32 arg0) {
     Write_Socket((s32 *) send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationHeader);
+extern M2C_UNK reguration_version_agree;
+extern M2C_UNK reguration_version_now;
+void Acc_RegurationHeader(void);
+void Acc_RegurationHeader(void) {
+    GetRecvDataString(&reguration_version_agree, GetRecvDataString(&reguration_version_now, recv_work));
+}
 
 
 #include "common.h"
@@ -2992,7 +3028,6 @@ static void Acc_PubInfomation(void) {
     GetRecvData8(&Read_pub_number, recv_work);
 }
 
-M2C_UNK GetRecvDataString();
 #include "common.h"
 #include "plw.h"
 typedef long long s64;
@@ -3089,7 +3124,11 @@ static void Acc_PubTime(void) {
     GetRecvData16((M2C_UNK *)(&Disp_pub_timer),(u8 *)(recv_work));
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphHeader);
+extern u8 NetPub[];
+void Acc_PubGraphHeader(void);
+void Acc_PubGraphHeader(void) {
+    GetRecvData32(NetPub, GetRecvData16(NetPub + 4, recv_work));
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphData);
 

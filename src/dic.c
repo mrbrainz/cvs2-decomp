@@ -1,8 +1,67 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_open);
+extern s32 dic_fd;
+extern s32 dic_rw;
+s32 dic_open(s8 *arg0);
+s32 dic_open(s8 *arg0) {
+    s32 temp_v0;
+    s32 var_v0;
+    s32 var_v0_2;
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_close);
+    if (dic_fd != -1) {
+        return -4;
+    }
+    if (*arg0 == 0) {
+        return -1;
+    }
+    set_dicname((s32) arg0);
+    temp_v0 = open_dic();
+    if (temp_v0 != 0) {
+        if (temp_v0 == -1) {
+            var_v0_2 = -7;
+        } else {
+            var_v0_2 = -8;
+        }
+        return var_v0_2;
+    }
+    if (read_head() == -1) {
+        close_dic();
+        return -2;
+    }
+    if (read_index() == -1) {
+        close_dic();
+        return -2;
+    }
+    init_page();
+    init_temp();
+    if (dic_rw == 0x8000) {
+        var_v0 = -6;
+    } else {
+        var_v0 = 3;
+    }
+    return var_v0;
+}
+
+extern s32 dic_fd;
+s32 dic_close(void);
+s32 dic_close(void) {
+    s32 var_v0;
+
+    if (dic_fd == -1) {
+        return -3;
+    }
+    flush_head();
+    flush_temp();
+    flush_pages();
+    if (close_dic() == -1) {
+        var_v0 = -2;
+    } else {
+        var_v0 = 3;
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_snssyn);
 
@@ -54,10 +113,28 @@ INCLUDE_ASM("asm/nonmatchings/dic", dic_newlearn);
 
 INCLUDE_ASM("asm/nonmatchings/dic", isnum);
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_freeentid);
+s32 dic_freeentid(s32 arg0, M2C_UNK arg1);
+s32 dic_freeentid(s32 arg0, M2C_UNK arg1) {
+    free_entid_tab(/* u64+0x0 */ arg0, /* u64+0x4 */ arg1);
+    return 3;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_getgaku);
+extern s32 gaku_mode;
+s32 dic_getgaku(void);
+s32 dic_getgaku(void) {
+    return gaku_mode;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dic", dic_get1num);
+extern s32 suji_mode;
+s32 dic_get1num(s32 arg0, s32 arg1, s32 arg2);
+s32 dic_get1num(s32 arg0, s32 arg1, s32 arg2) {
+    if (dic_fd == -1) {
+        return -3;
+    }
+    if (set_num(arg0, arg1, arg2, suji_mode) == 0) {
+        set_num(arg0, arg1, arg2, 0);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", set_num);

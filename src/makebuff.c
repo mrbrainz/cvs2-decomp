@@ -1,8 +1,20 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", wait_alarm);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrDelayThread);
+s32 GetThreadId();
+s32 SetAlarm(s32, M2C_UNK *, s32);
+s32 SleepThread();
+extern u8 wait_alarm[];
+s32 SdrDelayThread(s32 arg0);
+s32 SdrDelayThread(s32 arg0) {
+    if (SetAlarm(arg0 & 0xFFFF, (void *)wait_alarm, GetThreadId()) < 0) {
+        return -2;
+    }
+    return SleepThread();
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", sdr_initQue);
 
@@ -22,7 +34,23 @@ INCLUDE_ASM("asm/nonmatchings/makebuff", SdrDmaLoadReq);
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrPortClr);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrAllStop);
+extern u8 sndque_tbl[];
+extern s32 sque_w_idx[];
+s32 SdrAllStop(void);
+s32 SdrAllStop(void) {
+    s32 *temp_v1;
+    s32 temp_v1_2;
+
+    temp_v1 = (void *) (sndque_tbl + (sque_w_idx[0] * 8));
+    if (*temp_v1 >= 0) {
+        return -1;
+    }
+    *temp_v1 = 0x40000000;
+    temp_v1_2 = sque_w_idx[0] + 1;
+    sque_w_idx[0] = temp_v1_2;
+    sque_w_idx[0] = temp_v1_2 % 32;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrPortStop);
 
@@ -30,11 +58,35 @@ INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSetOutputMode);
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSendReq);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", cb_sifRpc);
+M2C_UNK iSignalSema();
+void cb_sifRpc(void);
+void cb_sifRpc(void) {
+    iSignalSema();
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrGetStateSend);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrGetStateReceive);
+s32 PollSema(s32);
+M2C_UNK SignalSema(s32);
+M2C_UNK WaitSema(s32);
+extern s32 SmId_get;
+extern s32 getbuff[];
+s32 SdrGetStateReceive(s32 arg0);
+s32 SdrGetStateReceive(s32 arg0) {
+    s32 temp_s0;
+
+    if (arg0 != 0) {
+        if (PollSema(SmId_get) < 0) {
+            return -1;
+        }
+        goto block_4;
+    }
+    WaitSema(SmId_get);
+block_4:
+    temp_s0 = getbuff[0];
+    SignalSema(SmId_get);
+    return temp_s0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrGetState);
 
