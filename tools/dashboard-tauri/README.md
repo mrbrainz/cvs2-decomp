@@ -28,7 +28,10 @@ Routes (POST, JSON body 1..1,000,000 bytes, same-origin): `/api/gallery/review` 
 loopback `POST /api/review`; the app never writes coord.db), `/api/gallery/regenerate` (P139: `{key | group, reason, note?,
 recipe?, dry_run?}`, validated, forwarded to the coordinator's loopback `POST /api/regenerate`), `/api/gallery/calibrate|policy|autoapprove` (P137
 automatic-approval panel: only each action's fields, checked, forwarded to the coordinator's loopback `/api/calibrate|policy|autoapprove`;
-the panel reads `GET /api/gallery/automation`, forwarded from `GET /api/automation`, 503 when the coordinator is off), `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and
+the panel reads `GET /api/gallery/automation`, forwarded from `GET /api/automation`, 503 when the coordinator is off),
+`/api/gallery/processes` (`{action: start|stop, what: all|coord|main|mini, local?}`: runs tools/hd_pipeline.sh in the background, the
+Mini through `hd_pipeline.sh terminal ...`; needs run control; `GET` gives the cached `status --json`, the coordinator's worker contacts
+and the running or last action; src/hdpipe.rs), `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and
 `/api/pipeline/plan|start|stop|integrate|seed`. The legacy `/api/local-run/*` and `/api/ladder/*` aliases answer 501 (the page uses
 `/api/pipeline/*`). Run control is off unless started with `--allow-local-run` (or `CVS2_ALLOW_LOCAL_RUN=1`; the Tauri app reads the
 environment variable); `--local-row-owner NAME` / `CVS2_LOCAL_ROW_OWNER` is the Matching row owner the launcher acts for.

@@ -593,6 +593,7 @@ pub fn automation(addr: Result<std::net::SocketAddr, String>) -> (u16, Value) {
     };
     match coord_call(addr, "GET", "/api/automation", None) {
         Ok((200, v)) => (200, v),
+        Ok((404, _)) => (502, json!({"error": "the coordinator runs code from before P137: restart it", "restart": true})),
         Ok((st, v)) => (502, json!({"error": format!("coordinator answered {st}"), "detail": v})),
         Err(e) => (503, json!({"error": e})),
     }

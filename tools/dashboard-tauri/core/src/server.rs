@@ -91,7 +91,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     if method == "POST" {
         const LEGACY: [&str; 7] = ["/api/local-run/start", "/api/local-run/stop", "/api/local-run/seed", "/api/local-run/plan", "/api/ladder/start", "/api/ladder/stop", "/api/ladder/loop"];
-        const KNOWN: [&str; 14] = ["/api/gallery/review", "/api/gallery/regenerate", "/api/gallery/calibrate", "/api/gallery/policy", "/api/gallery/autoapprove", "/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/gatefix", "/api/ladder/integrate"];
+        const KNOWN: [&str; 15] = ["/api/gallery/processes", "/api/gallery/review", "/api/gallery/regenerate", "/api/gallery/calibrate", "/api/gallery/policy", "/api/gallery/autoapprove", "/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/gatefix", "/api/ladder/integrate"];
         let Mode::Cvs2(root) = mode else { return Response::empty(501) };
         if LEGACY.contains(&path) || path == "/api/ladder/integrate" {
             return legacy();
@@ -107,6 +107,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
         let reply = match path {
             "/api/gallery/review" => crate::gallery::review(root, crate::gallery::coord_addr(), body),
             "/api/gallery/regenerate" => crate::gallery::regenerate(crate::gallery::coord_addr(), body),
+            "/api/gallery/processes" => crate::hdpipe::action(root, body),
             "/api/gallery/calibrate" | "/api/gallery/policy" | "/api/gallery/autoapprove" => {
                 crate::gallery::automation_post(crate::gallery::coord_addr(), &path[13..], body)
             }
@@ -207,6 +208,7 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
         "/api/pipeline/errors" => Response::json(200, &json!({"log": crate::errlog::FILE, "errors": crate::errlog::recent(root, 50)})),
         "/api/backlog/status" => Response::json(200, &crate::backlog::status(root)),
         "/api/backlog" => Response::json(200, &backlog_hashes(root)),
+        "/api/gallery/processes" => Response::json(200, &crate::hdpipe::status(root)),
         "/api/gallery/automation" => {
             let (st, v) = crate::gallery::automation(crate::gallery::coord_addr());
             Response::json(st, &v)

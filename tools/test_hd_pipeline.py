@@ -701,6 +701,10 @@ class Script(unittest.TestCase):
         self.assertIn("u@10.9.8.6:~/cvs2-hd-worker/tools/", out)                                    # worker code synced first
         code, out = self.sh("start", "--local", HD_DRY="1")
         self.assertEqual((code, out.count("would open Terminal window")), (0, 2))                  # review: no Mini
+        code, out = self.sh("terminal", "start", "mini", "--local", HD_DRY="1")             # the dashboard's route to the Mini
+        self.assertEqual(code, 0, out)
+        self.assertTrue(out.startswith("would open Terminal window") and out.rstrip().endswith("'start' 'mini' '--local'"), out)
+        self.assertEqual(self.sh("terminal", "run", "coord", HD_DRY="1")[0], 1)
         code, out = self.sh("stop", HD_DRY="1")
         self.assertEqual(code, 0)
         self.assertIn("main: not running", out); self.assertIn("coord: not running", out)
@@ -722,6 +726,14 @@ class Script(unittest.TestCase):
                 t.sleep(0.2)
             out = self.sh("status", HD_PORT=port)[1]
             self.assertIn("coordinator: running", out); self.assertIn("items: none", out)
+            write_bytes(self.conf, b"HD_LAN_HOST=10.9.8.7\nHD_MINI_SSH=nobody@127.0.0.1\nHD_MINI_KEY=/nonexistent\n")
+            st = json.loads(self.sh("status", "--json", HD_PORT=port)[1])          # the gallery's pipeline panel reads this
+            self.assertEqual((st["coord"]["state"], type(st["coord"]["pid"]), st["main"], st["port"], st["lan_host"]),
+                             ("running", int, {"state": "stopped", "pid": None}, int(port), "10.9.8.7"))
+            self.assertEqual((st["mini"]["configured"], st["mini"]["state"]), (True, "unreachable"))
+            write_bytes(self.conf, b"HD_LAN_HOST=10.9.8.7\n")
+            self.assertEqual(json.loads(self.sh("status", "--json", HD_PORT=port)[1])["mini"],
+                             {"configured": False, "state": None, "pid": None, "comfy": None})
             code, out = self.sh("stop", "coord", HD_PORT=port)
             self.assertEqual((code, "coord: stopped" in out), (0, True), out)
             self.assertEqual(p.wait(5), p.returncode)
