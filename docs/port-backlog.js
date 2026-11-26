@@ -47,6 +47,10 @@
     "name": "Port 3D"
    },
    {
+    "id": "Q11",
+    "name": "Native source port (target: no PS2Recomp)"
+   },
+   {
     "id": "Q7",
     "name": "PSP target (post-decomp)"
    },
@@ -722,7 +726,7 @@
    {
     "id": "P130",
     "order": 78,
-    "phase": "Q7",
+    "phase": "Q11",
     "size": "M",
     "status": "Backlog",
     "depends": [],
@@ -733,8 +737,8 @@
      "port/recomp/README.md",
      "port/README.md"
     ],
-    "title": "Exit plan: run the decompiled game without PS2Recomp",
-    "description": "User goal (2026-11-24): drop the PS2Recomp dependency once the decompilation is complete; the recomp hybrid is the interim runtime. Write the plan and prove its hardest part with a spike. (1) Pointer width. Matched C stores guest pointers in s32 and PLW/M2C_FIELD offsets assume 32-bit pointers, and macOS arm64 cannot map game data below 4 GB (P65; host-type boot_slice parked at the Work_init truncation). Compare the options and spike the best one on boot_slice: a 32-bit target (PSP P13, or an ILP32 x86 build); a low-4 GB arena where the OS allows it (Linux MAP_32BIT, Windows; macOS -pagezero_size, UNVERIFIED for arm64); a source transform turning guest pointers into arena offsets. (2) Service inventory. List every PS2Recomp facility the game uses today and map each to an existing shim/HLE or a new ticket: EE kernel syscalls and the thread scheduler, alarms/timers, interrupts and vsync, DMA/VIF/GIF, GS packet decode, VU1 (P92/P110/P111), FPU rounding (P07), IOP/SIF/RPC, pad, memory card and CD handlers, our HLE overrides. Sources: tools/recomp_boot_coverage.py logs, overrides.txt, the P87 sweep coverage. (3) Library code kept as asm by user decision (SDK, CRI ADX, network, lobby): say how each runs natively (host shim, HLE as in P05, or hidden/refused), without matching it.",
+    "title": "Native source port plan: run the decompiled game without PS2Recomp",
+    "description": "User goal (2026-11-24, restated 2026-11-26): the project target is a native source port, the decompiled C compiled for the host with our own shims and no PS2Recomp, once the decompilation is complete; the recomp hybrid is the interim runtime. Write the plan and prove its hardest part with a spike. (1) Pointer width. Matched C stores guest pointers in s32 and PLW/M2C_FIELD offsets assume 32-bit pointers, and macOS arm64 cannot map game data below 4 GB (P65; host-type boot_slice parked at the Work_init truncation). Compare the options and spike the best one on boot_slice: a 32-bit target (PSP P13, or an ILP32 x86 build); a low-4 GB arena where the OS allows it (Linux MAP_32BIT, Windows; macOS -pagezero_size, UNVERIFIED for arm64); a source transform turning guest pointers into arena offsets. (2) Service inventory. List every PS2Recomp facility the game uses today and map each to an existing shim/HLE or a new ticket: EE kernel syscalls and the thread scheduler, alarms/timers, interrupts and vsync, DMA/VIF/GIF, GS packet decode, VU1 (P92/P110/P111), FPU rounding (P07), IOP/SIF/RPC, pad, memory card and CD handlers, our HLE overrides. Sources: tools/recomp_boot_coverage.py logs, overrides.txt, the P87 sweep coverage. (3) Library code kept as asm by user decision (SDK, CRI ADX, network, lobby): say how each runs natively (host shim, HLE as in P05, or hidden/refused), without matching it.",
     "done_when": "A plan doc under docs/ names the pointer approach, backed by a boot_slice spike that runs past Work_init on the host. Every PS2Recomp service the game uses is mapped to a shim or a new ticket, as is every asm library TU. The follow-up tickets are filed with dependencies on decomp completion where needed."
    },
    {
