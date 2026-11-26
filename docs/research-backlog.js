@@ -96,23 +96,26 @@
     "origin": "2026-11-25 D29 run 7 closeout (Opus 5.5 session)"
    },
    {
-    "id": "D22",
-    "order": 182,
+    "id": "D33",
+    "order": 191,
     "phase": "T1",
-    "size": "L",
+    "size": "M",
     "status": "Ready",
     "depends": [
-     "R230"
+     "D22"
     ],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-swarm.md",
+     "docs/matching-swarm.md (D22 run 5 and run 6 notes)",
+     "try/scratch/d22_run6/all_results.txt",
+     "try/scratch/d22_run5/all_results.txt",
      ".claude/agents/swarm-matcher.md"
     ],
-    "title": "Next swarm run: the >150 band",
-    "description": "After R230 (978 game INCLUDE_ASM) the model band 21-150 holds only dm/jd_ok_ck (too large for the 12000-char bundle cap) and the skip-listed clusters (D19 register shift, vms/bat, R220, D20). matching.py bands lists about 268 targets above diff 150 that are not sent to models by default. Run the R230 procedure on them nearest diff first, with fewer targets per worker (3-4, larger functions), and raise the bundle cap for large targets. R230 orchestrator rules apply: lessons at the top of each brief, relay only to running workers, hold prep until all workers finish, drop duplicate typedefs a sibling landed.",
-    "done_when": "Each run integrated with byte-identical ninja and a Runs row in docs/matching-swarm.md; note with totals, tokens per match and stop reason.",
-    "note": "2026-11-23: renumbered from R235 (older notes, HISTORY and STATUS use R235). 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept. 2026-11-23 (opus-5.5): runs d22-1..3: 12 integrated (949 -> 937 game INCLUDE_ASM; 2563f90b, 42a009c4, 1f7c51ae; prep 523141c3), 60 claims, 22.9M worker cache reads / 1.12M writes / 0.37M out (1.9M reads per match), 5-hour 0 -> 16%; stop: batches done, yield 7/24 -> 3/24 -> 2/12. Runs rows and notes in docs/matching-swarm.md. Left in the band: about 150 targets above diff 186 (matching.py bands), plus near misses dm_mes_name_set 6, esel_ewait 10, pshl28_00_int 12, ef_2C5250 type00/type01_move 19/22 (need a `void f(void *arg0)` prototype prep and the caller passing arg0), dm09_01_0003 19. Ticket stays Ready for the next run. 2026-11-25 (opus-5.5): run 4 d22-4..4j on the refreshed drafts: 50 targets at diff 151-229 (diff_causes cache), 32 integrated (445 -> 413 game INCLUDE_ASM; gates 3fde4d1e, 1d2b36ba; preps b9bc914e, c553db16, ccdbb49c), 55.76M worker cache reads / 1.23M writes / 0.33M out (1.7M per match), 5-hour 60 -> 80%; stop: 5-hour stop mark. Held: dm20_170F70/dm20_01_work_move_01_00 (MATCH, anon_261..264 local initializers to C data by hand). 17 near misses 4-76 listed in docs/matching-swarm.md D22 run 4 notes; about 180 band targets untried. Ticket stays Ready. 2026-11-26 (opus-5.5): run 5 d22-5..5x: 24 TU-grouped batches of 5 from the 180 untried (diff 156-~330), 4 Opus workers rolling; 83 integrated (413 -> 330 game INCLUDE_ASM; gates 18a91381, 738f6890; by hand 5e6d5bae, 3a2a8e96, 82b10c75, 4c5691bc; 7 preps 6b7e864a..22dde0dc), 240.56M worker cache reads / 3.79M writes / 1.47M out (2.9M per match), 5-hour 2 -> 88%; stop: 5-hour stop mark. Held: dm20_01_work_move_01_00 landed. Not landed: mc data_save_sub2/data_load_sub (MATCH only with s8 -> s32 prototypes, which change their callers), tk_herecome_mv/tk_message_mv (MATCH alone, splicing changes tk_manager_mv). 12 batches (about 60 targets, batches.txt lines 25-36 in try/scratch/d22_run5) untried; near misses in docs/matching-swarm.md D22 run 5 notes. Ticket stays Ready."
+    "title": "D22 >150 band near misses (runs 5-6) and the two parked run 6 matches",
+    "description": "2026-11-26, after D22 run 6. Near misses with best drafts in try/scratch/d22_run6/all_results.txt: pl_sel_sub_pl 2 (addu operand order), esel_work_mov11 2, nwSetMenu_Invitation 4 (delay-slot nop after Task_bar_ck), disp_input 4 (strcpy delay slot), Replay_record_sub 4, AR_set_effect_model 6, nwSetMenu_BalloonMessage 8, scr_main 8 (movz y max), tk_status_mv 8 and tk_eff_mv_003327E0 12 (nfDisp constant order: try the block-scope float local that fixed tk_eff_moji), netSetMenu_NetworkMode 10, cmdbuffsubput 12, sel_init 16, Replay_play_sub 16 (with the u16 replay_key_timer prep, which breaks the Replay_record_sub draft's own extern), his/history_op_set00 38 (1.0f FP colouring), chat_msg_disp 46, cpExecuteClay 62, dm02_move_008 78, ReplayResult 106 (needs a ReplayWork struct), st05_05_pull_sub2 110, tk_plate_re 193, oder_sel_sub 338. From run 5 and not retried: Move_SaveDataEdit 8, esel_sel_col 16, esel_sel_col's siblings, camera_set_on_stage_grid 19, gr_menu_set00 24, gr_menu_set01 83, dm24_work_calc 24, extra_op_set00 36, option_set00 38, op_sound_set00 54, nwSetMenu_InputHandleName 45, tk_eff_mv8 52, TitleLogoDispInit 53, oshi_check 53, dm23_work_calc 58, tk_dialog_mv00 58, em_jatck_ck 75, gr_data_sel 78, plmemCompact 88, auto_mes_disp 122, sign_type00 139, body_exit 142, sign_control 338; Replay_record (diff 950) never attempted. Parked MATCHes: mc/data_save_sub (its s32 definition changes caller mc_saving_sub; same s8 -> s32 block as data_save_sub2/data_load_sub), win/VersusResult (needs anon_676 in C data, but the re-split win.rodata makes gas fail with 'Infinite loop ... .rodata.after_anon_676').",
+    "done_when": "Every listed near miss has had one more Opus closer pass (integrated or RESULT recorded); the two parked matches landed or their blocker filed as a ticket with evidence; game INCLUDE_ASM before/after in the note.",
+    "note": "",
+    "origin": "2026-11-26 D22 run 6 closeout (Opus 5.5 session)"
    },
    {
     "id": "D13",
@@ -171,6 +174,7 @@
    "D19",
    "D20",
    "D21",
+   "D22",
    "D23",
    "D24",
    "D26",
