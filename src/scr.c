@@ -37,7 +37,165 @@ void scr_init(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x3A) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/scr", scr_main);
+void scr_main(void *arg0);
+void scr_main(void *arg0) {
+    u8 *w = arg0;
+    s16 x1, x2, y1, y2;
+    s16 nx, ny, d;
+    u8 f;
+
+    if ((u8)player_work[0].unk_1B1[1] != 0 || (u8)player_work[1].unk_1B1[1] != 0) {
+        return;
+    }
+    if (player_work[0].unk_15E == 0 || player_work[1].unk_15E == 0) {
+        x1 = player_work[0].pos_x;
+        x2 = player_work[1].pos_x;
+    } else if (player_work[0].unk_15E == 1) {
+        x1 = player_work[0].pos_x;
+        x2 = x1;
+    } else {
+        x1 = player_work[1].pos_x;
+        x2 = x1;
+    }
+    if (player_work[0].unk_157 != 0 || player_work[1].unk_157 != 0) {
+        y1 = player_work[0].pos_y;
+        y2 = player_work[1].pos_y;
+    } else {
+        y1 = player_work[0].ground_y;
+        y2 = player_work[1].ground_y;
+    }
+    f = 0;
+    if (x1 < *(s16 *)(w + 6) - 0x60) {
+        f |= 1;
+    }
+    if (*(s16 *)(w + 6) + 0x60 < x1) {
+        f |= 2;
+    }
+    if (x2 < *(s16 *)(w + 6) - 0x60) {
+        f |= 4;
+    }
+    if (*(s16 *)(w + 6) + 0x60 < x2) {
+        f |= 8;
+    }
+    if (x1 < x2) {
+        d = ((x2 - x1) < 0) ? -(x2 - x1) : (x2 - x1);
+    } else {
+        d = ((x1 - x2) < 0) ? -(x1 - x2) : (x1 - x2);
+    }
+    nx = *(s16 *)(w + 6);
+    if (d <= 0xC0) {
+        switch (f) {
+        case 0:
+            break;
+        case 1:
+            nx = x1 + 0x60;
+            if (*(s16 *)(w + 0x34) >= nx) nx = -0xC0;
+            break;
+        case 2:
+            *(s16 *)(w + 4) = 0;
+            nx = x1 - 0x60;
+            if (*(s16 *)(w + 0x36) <= nx) nx = 0xC0;
+            break;
+        case 4:
+            nx = x2 + 0x60;
+            if (*(s16 *)(w + 0x34) >= nx) nx = -0xC0;
+            break;
+        case 8:
+            nx = x2 - 0x60;
+            if (*(s16 *)(w + 0x36) <= nx) nx = 0xC0;
+            break;
+        case 5:
+            if (x1 <= x2) {
+                nx = x1 + 0x60;
+            } else {
+                nx = x2 + 0x60;
+            }
+            if (*(s16 *)(w + 0x34) >= nx) nx = -0xC0;
+            break;
+        case 6:
+        case 9:
+            nx = (x1 + x2) / 2;
+            if (nx < -0xC0) {
+                nx = -0xC0;
+            } else if (nx > 0xC0) {
+                nx = 0xC0;
+            }
+            break;
+        case 10:
+            if (x1 >= x2) {
+                nx = x1 - 0x60;
+            } else {
+                nx = x2 - 0x60;
+            }
+            if (*(s16 *)(w + 0x36) <= nx) nx = 0xC0;
+            break;
+        default:
+            while (1) {
+            }
+        }
+    } else {
+        switch (f) {
+        case 0:
+            while (1) {
+            }
+        case 1:
+        case 2:
+        case 4:
+        case 6:
+        case 8:
+        case 9:
+            nx = (x1 + x2) / 2;
+            if (nx < -0xC0) {
+                nx = -0xC0;
+            } else if (nx > 0xC0) {
+                nx = 0xC0;
+            }
+            break;
+        case 10:
+        default:
+            while (1) {
+            }
+        }
+    }
+    if (y1 > y2) ny = y1; else ny = y2;
+    if (ny <= 0x58) {
+        ny = 0;
+    } else {
+        ny -= 0x58;
+    }
+    if (ny < *(s16 *)(w + 0x3A)) {
+        ny = *(s16 *)(w + 0x3A);
+    }
+    if (ny > *(s16 *)(w + 0x38)) {
+        ny = *(s16 *)(w + 0x38);
+    }
+    *(s16 *)(w + 0x12) = nx - *(s16 *)(w + 6);
+    *(s16 *)(w + 0x10) = 0;
+    if (*(s16 *)(w + 0x12) > 1) {
+        *(s32 *)(w + 0x10) = *(s32 *)(w + 0x10) / 4;
+    }
+    *(s16 *)(w + 0x16) = ny - *(s16 *)(w + 0xA);
+    if (*(s16 *)(w + 0x12) > 0) {
+        if (*(s16 *)(w + 0x12) > 8) {
+            *(s16 *)(w + 0x12) = 8;
+            *(s16 *)(w + 0x10) = 0;
+        }
+    } else if (*(s16 *)(w + 0x12) < -8) {
+        *(s16 *)(w + 0x12) = -8;
+        *(s16 *)(w + 0x10) = 0;
+    }
+    if (*(s16 *)(w + 0x16) <= 0) {
+        *(s16 *)(w + 0x16) = ny - *(s16 *)(w + 0xA);
+        *(s16 *)(w + 0x14) = 0;
+    } else if (*(s16 *)(w + 0x16) > 8) {
+        *(s16 *)(w + 0x16) = 8;
+        *(s16 *)(w + 0x14) = 0;
+    }
+    *(s32 *)(w + 4) += *(s32 *)(w + 0x10);
+    *(s32 *)(w + 8) += *(s32 *)(w + 0x14);
+    *(s16 *)(w + 0x4E) = *(s16 *)(w + 6) - 0xC0;
+    *(s16 *)(w + 0x50) = *(s16 *)(w + 6) + 0xC0;
+}
 
 void scr_exit(void) {
 
