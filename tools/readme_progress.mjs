@@ -59,7 +59,20 @@ function matchStats() {
   const inv = JSON.parse(raw).inventory;
   if (!inv?.game?.functions) return null;
   const part = s => ({ functions: s.functions, matched: s.matched, include_asm: s.include_asm });
-  return { game: part(inv.game), library: part(inv.library), total: part(inv), revision: inv.revision };
+  const gcc = gccStats();
+  return { game: part(inv.game), library: part(inv.library), ...(gcc && { library_gcc: gcc }), total: part(inv), revision: inv.revision };
+}
+
+// Library functions matched with ee-gcc 2.9 in tools/libmatch (kept asm in the build). Counted only while
+// the function is still INCLUDE_ASM in src/, so a function later built from C is not counted twice.
+function gccStats() {
+  const list = path.join(root, 'tools/libmatch/matched.txt'), src = path.join(root, 'src');
+  if (!fs.existsSync(list) || !fs.existsSync(src)) return null;
+  const asm = new Set();
+  for (const f of fs.readdirSync(src).filter(f => f.endsWith('.c')))
+    for (const m of fs.readFileSync(path.join(src, f), 'utf8').matchAll(/INCLUDE_ASM\("[^"]+",\s*(\w+)\)/g)) asm.add(m[1]);
+  const names = fs.readFileSync(list, 'utf8').split('\n').filter(l => l && !l.startsWith('#')).map(l => l.trim().split(/\s+/)[1]);
+  return { matched: names.filter(n => asm.has(n)).length };
 }
 
 const pct = (m, f) => (100 * m / f).toFixed(2);
@@ -76,22 +89,25 @@ const ICON = { done: '✅ Done', progress: '🚧 In progress', planned: '⬜ Pla
 export function render(stats, ms) {
   const g = stats.game, l = stats.library, t = stats.total;
   const gp = pct(g.matched, g.functions);
+  const lg = stats.library_gcc?.matched || 0, lAll = l.matched + lg;
   const lines = [START,
     [badge('game code matched', gp + '%', colour(+gp)),
-      // Library/SDK stays asm by decision, so a neutral colour rather than the progress scale.
-      badge('library code matched', pct(l.matched, l.functions) + '%', 'blue'),
+      // Library/SDK is not remaining game work, so a neutral colour rather than the progress scale.
+      badge('library code matched', pct(lAll, l.functions) + '%', 'blue'),
       `[![Port CI](https://github.com/${REPO}/actions/workflows/port-ci.yml/badge.svg)](https://github.com/${REPO}/actions/workflows/port-ci.yml)`,
       `[![Dashboard](https://github.com/${REPO}/actions/workflows/dashboard-tauri.yml/badge.svg)](https://github.com/${REPO}/actions/workflows/dashboard-tauri.yml)`].join(' '),
     '',
     '## Progress',
     '',
-    'Matching: functions compiled from C that build byte-identical to the original (MWCC 2.4.1.01). Library/SDK code (CRI ADX, network, Sony SDK) stays asm by decision and is not counted as remaining game work.',
+    'Matching: functions compiled from C that build byte-identical to the original (MWCC 2.4.1.01). Library/SDK code (CRI ADX, network, Sony SDK, libgcc/newlib) is not counted as remaining game work. Library functions the original built with ee-gcc 2.9 are matched one by one in tools/libmatch but stay asm in the build, so they count as both matched and still asm.',
     '',
     '| Code | Matched | Functions | Still asm | % |',
     '|---|---:|---:|---:|---:|',
     `| **Game code** | ${num(g.matched)} | ${num(g.functions)} | ${num(g.include_asm)} | **${gp}%** |`,
-    `| Library / SDK (kept asm) | ${num(l.matched)} | ${num(l.functions)} | ${num(l.include_asm)} | ${pct(l.matched, l.functions)}% |`,
-    `| Whole tree | ${num(t.matched)} | ${num(t.functions)} | ${num(t.include_asm)} | ${pct(t.matched, t.functions)}% |`,
+    `| Library / SDK | ${num(lAll)} | ${num(l.functions)} | ${num(l.include_asm)} | ${pct(lAll, l.functions)}% |`,
+    `| ↳ built from C (MWCC) | ${num(l.matched)} | | | ${pct(l.matched, l.functions)}% |`,
+    `| ↳ matched with ee-gcc 2.9, kept asm (tools/libmatch) | ${num(lg)} | | | ${pct(lg, l.functions)}% |`,
+    `| Whole tree (built from C) | ${num(t.matched)} | ${num(t.functions)} | ${num(t.include_asm)} | ${pct(t.matched, t.functions)}% |`,
     '',
     `Build ${stats.revision}, ${stats.date}. Milestones below follow the backlog phases (tickets Done vs open, docs/backlogs.html).`,
   ];
@@ -115,7 +131,7 @@ function build() {
   const fresh = matchStats();
   let stats = old;
   if (fresh) {
-    const same = old && ['game', 'library', 'total'].every(k => JSON.stringify(old[k]) === JSON.stringify(fresh[k]));
+    const same = old && ['game', 'library', 'library_gcc', 'total'].every(k => JSON.stringify(old[k]) === JSON.stringify(fresh[k]));
     stats = same ? old : { ...fresh, date: new Date().toISOString().slice(0, 10) };
   }
   if (!stats) throw Error('no match numbers: build/SLUS_202.46.elf missing and no docs/progress/stats.json');

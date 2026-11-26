@@ -9,11 +9,14 @@
   "matched": 639,
   "include_asm": 1999
  },
+ "library_gcc": {
+  "matched": 697
+ },
  "total": {
   "functions": 13909,
   "matched": 11697,
   "include_asm": 2212
  },
- "revision": "43f9e04",
+ "revision": "d977366",
  "date": "2026-11-26"
 }
