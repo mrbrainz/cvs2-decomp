@@ -78,6 +78,8 @@ export function render(stats, ms) {
   const gp = pct(g.matched, g.functions);
   const lines = [START,
     [badge('game code matched', gp + '%', colour(+gp)),
+      // Library/SDK stays asm by decision, so a neutral colour rather than the progress scale.
+      badge('library code matched', pct(l.matched, l.functions) + '%', 'blue'),
       `[![Port CI](https://github.com/${REPO}/actions/workflows/port-ci.yml/badge.svg)](https://github.com/${REPO}/actions/workflows/port-ci.yml)`,
       `[![Dashboard](https://github.com/${REPO}/actions/workflows/dashboard-tauri.yml/badge.svg)](https://github.com/${REPO}/actions/workflows/dashboard-tauri.yml)`].join(' '),
     '',
