@@ -355,6 +355,8 @@ void sel_item10_04(PLW *wk) {
     }
 }
 
+extern u8 cursor_pos[];
+extern u8 cursor_id_003CED50[][16];
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_05);
 
 void sel_item10_06(PLW *wk) {
