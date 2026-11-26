@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void pit01_04(void *arg0);
 static void pit01_mv02_00();
 static void pit01_mv01();
 
@@ -177,7 +178,52 @@ static void pit01_00(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_04);
+extern u16 frame_mdl__142[4];
+static void pit01_04(void *arg0) {
+    PLW *wk;
+    s16 t;
+    s8 st;
+
+    wk = (PLW *)arg0;
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_088 = frame_mdl__142[(wk->unk_020 << 1) + (u8)wk->unk_021];
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_002 = 1;
+        wk->unk_004 = wk->unk_004 + 1;
+        M2C_FIELD(wk, s32 *, 0x100) = 0;
+        M2C_FIELD(wk, s32 *, 0x104) = 0;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->scale_x_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F800000;
+        wk->scale_z_bits = 0x3F800000;
+        break;
+    case 1:
+        break;
+    case 2:
+        wk->unk_004 = st + 1;
+        wk->timer = 3;
+        if (!(wk->timer2 & 1)) {
+            wk->scale_x_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3E400000;
+            wk->scale_z_bits = 0;
+        } else {
+            wk->scale_x_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3F800000;
+            wk->scale_z_bits = 0x3F800000;
+        }
+    case 3:
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t < 0) {
+            wk->unk_004 = 2;
+            wk->timer2 ^= 1;
+        }
+        break;
+    }
+}
 
 static void pit01_01(s32 arg0, s32 arg1) {
     struct { s8 p[0x100]; f32 v; } *fa_arg0_100;
