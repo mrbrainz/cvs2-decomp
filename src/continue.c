@@ -166,7 +166,71 @@ static s8 cont_player_id_return(void *arg0) {
     return res;
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0000);
+static s32 cont_fade_move(PLW *wk);
+static void continue_set01(void *arg0);
+extern u8 model_work[];
+void cont_set_0000(PLW *arg0) {
+    s8 temp_a1;
+    s16 v;
+
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+        arg0->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        arg0->unk_001 = cont_player_id_return(arg0);
+        if ((&player_work[arg0->unk_001].unk_4D0)[1] == 0x78) {
+            switch (player_work[arg0->unk_001].unk_4D0) {
+            case 0:
+                CpSnd_sl_vo_Req(4, 8, 0);
+                break;
+            case 2:
+                CpSnd_sl_vo_Req(3, 8, 0);
+                break;
+            case 3:
+                CpSnd_sl_vo_Req(2, 8, 0);
+                break;
+            case 6:
+                CpSnd_sl_vo_Req(1, 8, 0);
+                break;
+            }
+        }
+        temp_a1 = Sys->unk_000[3];
+        if (temp_a1 >= 2) {
+            if (temp_a1 == 2) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            } else if (M2C_FIELD(Sys, s8 *, 0x104) - 1 == arg0->unk_001) {
+                arg0->unk_004 = 4;
+                arg0->timer = 0xA;
+                continue_set01(arg0);
+            } else {
+                arg0->unk_004 = 2;
+            }
+        }
+        v = player_work[arg0->unk_001].unk_4D0;
+        if (v <= 0) {
+            arg0->vel_y = arg0->vel_x;
+        } else {
+            arg0->vel_y = arg0->vel_x + (v - 1);
+        }
+        arg0->unk_088 = *(s16 *)&arg0->vel_y;
+        arg0->unk_02C = model_work + 0xA0;
+        break;
+    case 2:
+        if (cont_fade_move(arg0) != 0) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->unk_002 = 0;
+            break;
+        }
+        break;
+    case 3:
+        Push_work(arg0);
+    case 4:
+        break;
+    }
+}
+
 
 static void cont_num_move();
 static s32 cont_fade_move(PLW *wk);
