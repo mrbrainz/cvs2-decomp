@@ -657,7 +657,7 @@ void clear_entid_tmp(s32 arg0) {
 extern u8 temp_updated;
 void init_hash_tab(void);
 void init_node_tab(void);
-s32 read_temp();
+s32 read_temp(void);
 void reset_temp(void);
 
 void init_temp(void) {
@@ -734,7 +734,7 @@ s32 hashfunc(u8 *arg0) {
 }
 
 extern void *freelist;
-M2C_UNK page_gc();
+M2C_UNK page_gc(void);
 void *alloc_node(void);
 void *alloc_node(void) {
     void *node;
@@ -838,7 +838,36 @@ SNode **srch_node(u8 *arg0, s16 arg1, SNode **arg2) {
     return &prev->next;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", page_gc);
+M2C_UNK page_gc(void) {
+    extern char *strncpy(void *, void *, u32);
+    u8 buf[0x5C];
+    SNode *node;
+    SNode **link;
+    u8 *p;
+    s16 len;
+
+    *(u8 *)temp_top = 0;
+    temp_top = (u8 *)temp_top + 1;
+    *(u8 *)temp_top = 0;
+    temp_page = (temp_page + 1) % 8;
+    temp_top = temp_pages + (temp_page << 0xA);
+    p = temp_top;
+    temp_end = p + 0x400;
+    while ((u16)(p[0] + (p[1] << 8)) != 0) {
+        len = p[2];
+        if (len != 0) {
+            strncpy(buf, p + 3, len);
+            buf[(s16)len] = 0;
+            link = srch_node(buf, len, &node);
+            if (node->ent == p) {
+                *link = node->next;
+                free_node(node);
+            }
+        }
+        p += (u16)(p[0] + (p[1] << 8));
+    }
+    clear_entid_tmpall(temp_page);
+}
 
 extern u8 temp_pages[];
 s32 tmpoffset(s32 arg0);
@@ -860,7 +889,47 @@ void *load_temp(s32 arg0) {
     return (void *)((s32)off + ((s32)temp_pages + (page << 0xA)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_temp);
+s32 read_temp(void) {
+    extern char *strncpy(void *, void *, u32);
+    u8 buf[0x5C];
+    SNode *node;
+    SNode **link;
+    SNode *n;
+    u8 *p;
+    s32 i;
+    u8 *base;
+    s16 len;
+
+    if (seek_dic(0x1400) == -1) {
+        return -1;
+    }
+    if (d_read(dic_fd, temp_pages, 0x2000) != 0x2000) {
+        return -1;
+    }
+    base = temp_pages;
+    for (i = 0; i < 8; i++) {
+        p = base;
+        while ((u16)(p[0] + (p[1] << 8)) != 0) {
+            len = p[2];
+            if (len != 0) {
+                strncpy(buf, p + 3, len);
+                buf[(s16)len] = 0;
+                link = srch_node(buf, len, &node);
+                n = alloc_node();
+                n->ent = p;
+                n->next = node;
+                *link = n;
+            }
+            p += (u16)(p[0] + (p[1] << 8));
+        }
+        if (temp_page == i) {
+            temp_top = p;
+            temp_end = base + 0x400;
+        }
+        base += 0x400;
+    }
+    return 0;
+}
 
 M2C_UNK write_temp(void) {
     if (seek_dic(0x1400) == -1) {

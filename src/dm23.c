@@ -2,6 +2,7 @@
 #include "plw.h"
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
+static void dm23_cam_move(void);
 static void dm23_work_calc(PLW *wk);
 static void dm23_work_mov(PLW *wk);
 extern void (*dm23_work_move_jp__230[])();
@@ -173,7 +174,40 @@ void dm23_exit(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_move);
+static void dm23_cam_shake_mov(void);
+static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+typedef struct { f32 x, y, z; } DmV3;
+extern DmV3 dm23_campos_tbl[];
+extern DmV3 dm23_camtar_tbl[];
+static void dm23_cam_move(void) {
+    extern DmV3 cam_w[];
+    DmV3 tar;
+    Cam *tbl;
+    Cam *prev;
+    Cam *cur;
+    s16 time;
+    s32 cnt;
+    s16 idx;
+    DmV3 *src; DmV3 *dst;
+
+    tbl = dm23_cam_tbl[M2C_FIELD(Sys, s16 *, 0xA)];
+    idx = M2C_FIELD(Sys, s16 *, 0x10);
+    prev = &tbl[idx - 1];
+    cur = &tbl[idx];
+    time = *(s16 *)cur;
+    cnt = time - M2C_FIELD(Sys, s16 *, 0xC);
+    if ((s8)cur->pad[5] != 0) {
+        cam_w[0] = dm23_campos_tbl[(s8)cur->pad[2]];
+        cam_w[1] = dm23_camtar_tbl[(s8)cur->pad[3]];
+        return;
+    }
+    if ((s8)prev->pad[2] != (s8)cur->pad[2]) {
+        src = &dm23_campos_tbl[(s8)prev->pad[2]]; dst = &dm23_campos_tbl[(s8)cur->pad[2]]; dm23_calc_point3(cam_w, src, dst, time, cnt);
+    }
+    src = &dm23_camtar_tbl[(s8)prev->pad[3]]; dst = &dm23_camtar_tbl[(s8)cur->pad[3]]; dm23_calc_point3(&tar, src, dst, time, cnt);
+    cam_w[1] = tar;
+    dm23_cam_shake_mov();
+}
 
 static f32 dm23_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
 typedef union { s64 d; s8 b[8]; } DM23_TBL8;
@@ -181,7 +215,6 @@ extern DM23_TBL8 anon_144_003F0198;
 extern DM23_TBL8 anon_145_003F01A0;
 extern f32 cam_w[];
 f32 flSin(f32);
-static void dm23_cam_shake_mov(void);
 static void dm23_cam_shake_mov(void) {
     DM23_TBL8 a;
     DM23_TBL8 b;
@@ -295,7 +328,40 @@ void dm23_work_mov01(PLW *wk) {
     dm23_work_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov02);
+void dm23_work_mov02(PLW *wk);
+void dm23_work_mov02(PLW *wk) {
+    struct r170_vec3 { f32 x, y, z; };
+    struct r170_vec3 sp20;
+    s8 r;
+    s8 *p;
+
+    dm23_work_mov(wk);
+    r = wk->unk_004;
+    switch (r) {
+    case 0:
+        wk->unk_004 = r + 1;
+        *(struct r170_vec3 *)((u8 *)wk + 0x70) = ((struct r170_vec3 *)(dm23_pos_tbl + 0x18))[wk->unk_023 * 2];
+        *(struct r170_vec3 *)((u8 *)wk + 0x30) = *(struct r170_vec3 *)((u8 *)wk + 0x70);
+        *(struct r170_vec3 *)((u8 *)wk + 0x54) = ((struct r170_vec3 *)(dm23_pos_tbl + 0x24))[wk->unk_023 * 2];
+        p = (s8 *)(((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)] + (wk->vel_x * 8));
+        wk->acc_y = *(s16 *)(((s32 *)dm23_tbl)[p[1]] + 0x10);
+        break;
+    case 1:
+        switch (wk->unk_022) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            dm23_calc_point3(&sp20, (u8 *)wk + 0x70, (u8 *)wk + 0x54, wk->acc_y, wk->acc_y - wk->timer);
+            *(struct r170_vec3 *)((u8 *)wk + 0x30) = sp20;
+            break;
+        case 3:
+            wk->unk_004 = r + 1;
+            break;
+        }
+        break;
+    }
+}
 
 typedef struct { s32 a[4]; } m03_tbl;
 extern m03_tbl anon_260_00387540;
@@ -363,7 +429,6 @@ static void dm23_work_die(PLW *wk) {
     Push_work();
 }
 
-static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void dm23_work_calc(PLW *wk) {
     struct r170_vec3 { f32 x, y, z; };

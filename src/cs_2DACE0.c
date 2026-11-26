@@ -979,7 +979,7 @@ static void CS_PauseMove032(void *arg0) {
 }
 
 extern CS_PAUSE_WORK CS_Pause_Work;
-void CS_PauseDraw03_sub(s32, s32, s32, s32, s32);
+static void CS_PauseDraw03_sub(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s32 pause_str[];
 static void CS_PauseDraw03(void) {
     s32 text_len;
@@ -998,11 +998,55 @@ static void CS_PauseDraw03(void) {
     } while (var_s1 < 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw03_sub);
+static void draw_cursor();
+extern s32 btn_str1[];
+extern s32 btn_str2[];extern s8 p03_psy[];
+extern s8 p03_top[];
+static void CS_PauseDraw03_sub(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s8 key;
+    s32 w;
+    s8 *flag;
+    s32 x;
+    s32 str;
+    s32 y;
+    s32 i;
+    s8 type;
+    s32 col;
+    s32 top;
+
+    type = get_pad_type(arg1);
+    if (arg1 == 0) {
+        x = arg2;
+    } else {
+        x = 0x148;
+    }
+    draw_mado(x, arg3, arg4, 0xFC);
+    if (((s8 *)(arg1 + arg0))[4] != 0) {
+        draw_cursor(arg0, x, arg4, arg3 + 8 + p03_psy[btn_y[arg1]] * 0x14, arg1);
+    }
+    flag = (s8 *)(arg0 + arg1);
+    for (i = 0; i < 0xB; i++) {
+        col = flag[4] ? 0x10 : 0x13;
+        key = p03_key[i];
+        str = btn_str1[p03_key[type * 0xB + i]];
+        if (i < 9) {
+            w = arg4 / 2;
+        } else {
+            w = arg4;
+        }
+        y = arg3 + 8 + p03_psy[i] * 0x14;
+        pause_pr(x + ((u32)(w - strlen(str) * 0xE) >> 1), y, col, (const char *)str);
+        top = p03_top[i];
+        if (top >= 0) {
+            str = btn_str2[top + ((s8 *)&btn_w[arg1 * 9])[key]];
+            pause_pr(((x + arg4 / 2) + ((u32)(arg4 / 2 - strlen(str) * 0xE) >> 1)) - 8, y, col, (const char *)str);
+        }
+    }
+}
 
 static M2C_UNK CS_PauseMove040();
 M2C_UNK CS_PauseMove041();
-void CS_PauseDraw04();
+static void CS_PauseDraw04(void);
 static void CS_PauseMove042();
 static void CS_PauseMove04(void *arg0) {
     s8 temp_v1;
@@ -1086,7 +1130,41 @@ static void command_draw(s8 *arg0, s32 x, s32 y, char **msg, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw04);
+extern s8 cmd_list[2];
+extern s8 cmd_order_tbl[];
+extern char *cmdlist_tbl[];
+extern u8 player_name_init_tbl[];
+extern char anon_1378[];
+s32 no2code(void *, void *);
+static void CS_PauseDraw04(void) {
+    char buf[0x40];
+    s32 k;
+    s32 c;
+    char *p;
+    char *q;
+    s32 i;
+    s8 *base = (s8 *)&CS_Pause_Work;
+
+    k = CS_Pause_Work.unk_1B;
+    c = cmd_order_tbl[cmd_list[k]];
+    draw_mado(0x40, 0x48, 0x200, 0x20);
+    sprintf(buf, anon_1378, pause_str[3]);
+    p = buf + strlen((s32)buf);
+    no2code(player_name_init_tbl + c * 8, p);
+    while (*p != ' ' && *p != 0) {
+        p++;
+    }
+    p[0] = ')';
+    p[1] = 0;
+    pause_pr((u32)(0x280 - strlen((u32)buf) * 14) >> 1, 0x50, 0x10, buf);
+    q = cmdlist_tbl[c];
+    q += cmd_top[k] * 20;
+    draw_mado(0x40, 0x78, 0x200, 0x120);
+    for (i = 0; i < 3; i++) {
+        command_draw(base, 0x40, 0x78, (char **)q, i);
+        q += 20;
+    }
+}
 
 static void CS_PauseMove050();
 static void CS_PauseMove051();
@@ -1632,7 +1710,6 @@ extern s8 p09_psy[7];
 extern s8 p09_top[7];
 extern s32 p09_str[];
 extern char anon_987[];
-static void draw_cursor();
 static void CS_PauseDraw09(void);
 static void CS_PauseDraw09(void) {
     s32 i;

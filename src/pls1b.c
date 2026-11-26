@@ -11,6 +11,7 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
+static void pls1b_mov7_sub(PLW *wk, PLW *a1, PLW *a2);
 static void raijin_pos(PLW *wk);
 extern struct { s16 x; s16 y; } pls1b_pos_tbl[];
 static void pls1b_pos_set(PLW *wk);
@@ -730,7 +731,81 @@ void pls1b_mov7_05(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_sub);
+static s32 daimon_rl_set(PLW *wk);
+extern s16 pls1b_mov7_01_tbl__343[];
+static void pls1b_mov7_sub(PLW *wk, PLW *a1, PLW *a2) {
+    s8 t;
+
+    if (a1->unk_006 == 0) {
+        wk->unk_006 = 0;
+    }
+    t = a1->unk_005;
+    if (t == 1 && wk->unk_006 != t) {
+        wk->unk_006 = t;
+        wk->unk_020 = 2;
+        if (wk->unk_005 == 1) {
+            daimon_char_set(wk);
+        } else {
+            s_daimon_char_set(wk);
+        }
+        wk->unk_005 += 1;
+        goto end;
+    }
+    if (t == 0) {
+        t = a1->unk_006;
+        if (t == 7) {
+            if (wk->unk_006 != t && a2->unk_005 == 1) {
+                wk->unk_006 = t;
+                wk->unk_020 = 1;
+                if (wk->unk_005 == 1) {
+                    daimon_char_set(wk);
+                } else {
+                    s_daimon_char_set(wk);
+                }
+                wk->unk_005 += 1;
+                return;
+            }
+        }
+        if (t == 3 && wk->unk_006 != t) {
+            wk->unk_006 = t;
+            wk->unk_020 = 3;
+            if (wk->unk_005 == 1) {
+                daimon_char_set(wk);
+            } else {
+                s_daimon_char_set(wk);
+            }
+            wk->unk_005 += 1;
+            return;
+        }
+    }
+    if (--wk->timer <= 0) {
+        wk->timer = pls1b_mov7_01_tbl__343[Rnd() & 3];
+        if (Rnd() & 1) {
+            wk->unk_020 = 4;
+            if (wk->unk_005 == 1) {
+                daimon_char_set(wk);
+            } else {
+                s_daimon_char_set(wk);
+            }
+            wk->unk_005 += 2;
+        }
+        return;
+    } else {
+        if (--wk->timer2 <= 0) {
+            wk->timer2 = 0xF;
+            if (daimon_rl_set(wk) != 0) {
+                wk->unk_020 = 0;
+                if (wk->unk_005 == 1) {
+                    daimon_char_set(wk);
+                } else {
+                    s_daimon_char_set(wk);
+                }
+            }
+        }
+        ef_char_move(wk);
+    }
+end:;
+}
 
 extern u8 daimon_tbl__393[];
 static void daimon_char_set(PLW *wk) {
@@ -754,7 +829,6 @@ static void s_daimon_char_set(PLW *wk) {
     ef_char_set(wk, p, (s32)wk->step);
 }
 
-static s32 daimon_rl_set(PLW *wk);
 static s32 daimon_rl_set(PLW *wk) {
     s16 temp_a2;
     s16 var_v0_2;

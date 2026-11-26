@@ -389,7 +389,28 @@ s32 net_rule_set(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_start);
+void net_patch_start(void);
+void net_patch_start(void) {
+    extern u8 PATCH_AREA[];
+    u8 *pa;
+    u8 *p;
+    s32 n;
+
+    pa = (u8 *)&PATCH_AREA;
+    Sys->unk_03B[0x21] = pa[2];
+    Sys->unk_03B[0x22] = pa[3];
+    p = pa + (pa[0] << 8) + pa[1];
+    n = (p[0] << 8) + p[1];
+    if (n != 0) {
+        n -= 2;
+        while (n > 0) {
+            if (p[2] == 2) {
+                ((u8 *)((p[3] << 16) + (p[4] << 8)))[p[5]] = (u32)p[9] + (((u32)p[8] << 8) + (((u32)p[6] << 24) + ((u32)p[7] << 16)));
+            }
+            n -= 8;
+        }
+    }
+}
 
 extern u8 PATCH_AREA[];
 extern s8 GAM_PATCH_AREA[];

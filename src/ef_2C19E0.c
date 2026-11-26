@@ -5,7 +5,7 @@ static void set02_mv();
 #include "m2c.h"
 
 static void ef_hit_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s32 arg4);
-void hit_efct_set(PLW *, s16, s16);
+static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2);
 void ef_hit_set(PLW *wk);
 void ef_hit_set(PLW *wk) {
     ATKBOX *atk;
@@ -385,10 +385,64 @@ void ef_hit_move03(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", hit_efct_set);
+static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2);
+static void set02_ef_move(PLW *wk);
+static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2) {
+    extern u8 model_tbl__242[3];
+    extern f32 scale_tbl__243[];
+    extern u8 model_work[];
+    s32 i;
+    s32 j;
+    s32 n;
+    f32 *sc;
+    s32 mdl;
+    PLW *p;
+
+    mdl = M2C_FIELD(wk->hit_atk, s8 *, 0x13);
+    if (mdl == 3) {
+        mdl = 1;
+    }
+    sc = scale_tbl__243;
+    for (i = 0; i < 3; i++, sc++) {
+        n = hit_combo_check((u8 *)wk, mdl, i);
+        j = 0;
+        if (0 < n) do {
+            p = (PLW *)Pull_work(0, 3, 0);
+            if (p == 0) {
+                return;
+            }
+            M2C_FIELD(p, void **, 0x10) = (void *)set02_ef_move;
+            M2C_FIELD(p, void **, 0x18) = wk;
+            M2C_FIELD(p, s8 *, 1) = wk->unk_001;
+            M2C_FIELD(p, s8 *, 0x8C) = wk->unk_548;
+            M2C_FIELD(p, s32 *, 0x28) = 0;
+            M2C_FIELD(p, s8 *, 0x20) = i;
+            M2C_FIELD(p, s8 *, 0x21) = j;
+            M2C_FIELD(p, s16 *, 0x88) = model_tbl__242[mdl];
+            M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
+            M2C_FIELD(p, s8 *, 0x24) = 5;
+            p->vel_x = (p->pos_x = arg1);
+            p->vel_y = (p->pos_y = arg2);
+            M2C_FIELD(p, f32 *, 0x48) = *sc;
+            M2C_FIELD(p, f32 *, 0x4C) = *sc;
+            M2C_FIELD(p, s32 *, 0x50) = 0x3F800000;
+            M2C_FIELD(p, s16 *, 0xAC) = 0;
+            M2C_FIELD(p, s32 *, 0x28) |= 0x400;
+            M2C_FIELD(p, s32 *, 0x6C) = 0x3F800000;
+            M2C_FIELD(p, s32 *, 0x68) = 0x3F800000;
+            M2C_FIELD(p, s32 *, 0x64) = 0x3F800000;
+            M2C_FIELD(p, s8 *, 0x26) = 4;
+            M2C_FIELD(p, s8 *, 0x27) = 1;
+            M2C_FIELD(p, s32 *, 0x28) |= 0x40;
+            M2C_FIELD(p, s8 *, 0xAB) = 0x10;
+            M2C_FIELD(p, s8 *, 0xAA) = 0x10;
+            M2C_FIELD(p, s8 *, 0xA9) = 0x10;
+            M2C_FIELD(p, s8 *, 0xA8) = 0x10;
+        } while (++j < n);
+    }
+}
 
 extern u16 particle_num[][3];
-static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2);
 static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2) {
     s32 temp_a3;
     s32 var_v0;
@@ -406,7 +460,6 @@ static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2) {
 
 f32 flTan(f32);
 extern f32 particle_data[][3];
-static void set02_ef_move(PLW *wk);
 static void set02_ef_move(PLW *wk) {
     PLW *ow;
     s32 d;

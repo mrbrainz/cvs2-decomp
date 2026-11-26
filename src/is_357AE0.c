@@ -157,7 +157,45 @@ s32 ToUpper(s32 arg0) {
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", getrda2);
+extern u8 rmspec[];
+u8 *getrda2(u8 *arg0, u8 *arg1) {
+    s32 n = arg1 - arg0;
+    s32 ch;
+    u8 *p;
+    s32 len = n / 2;
+    u8 *s;
+    s32 i;
+    u8 c;
+    s32 a;
+
+    p = rmspec;
+    while ((c = *p) != 0) {
+        p++;
+        if (len == c) {
+            s = arg0;
+            i = len;
+            while (i > 0) {
+                a = *s;
+                ch = *p;
+                s += 2;
+                if (ch != (ToUpper(a) & 0xFF)) {
+                    break;
+                }
+                i--;
+                p++;
+            }
+            if (i == 0) {
+                return p;
+            }
+            p += i;
+        } else {
+            p += c;
+        }
+        while (*p++ != 0) {
+        }
+    }
+    return 0;
+}
 
 extern u8 prmtab[];
 extern u8 rmtab[];
