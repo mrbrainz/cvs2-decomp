@@ -288,6 +288,40 @@ class Review(CoordinatorCase):
         self.co.review(cid2, "approve")
         self.assertTrue(os.path.exists(os.path.join(self.hd, "pack", "tex/afs02_017_0_0.png")))
 
+    def test_approval_closes_alternatives_and_rejects_on_approved_keys_queue_nothing(self):
+        self.co.enqueue(["tex/afs02_017_0_1"])
+        a, _ = self.submit("main", self.co.claim("main", ["seedvr2"]))
+        self.co.try_recipe("seedvr2-smooth", ["tex/afs02_017_0_1"])           # an A/B alternative
+        b, _ = self.submit("main", self.co.claim("main", ["seedvr2"]))
+        self.co.try_recipe("lanczos-alpha", ["tex/afs02_017_0_1"])            # one more, still queued
+        r = self.co.review(a, "approve")
+        self.assertEqual((r["superseded"], len(r["cancelled"])), ([b], 1))
+        st = {c["id"]: (c["state"], c["note"]) for c in self.co.candidates(key="tex/afs02_017_0_1")}
+        self.assertEqual(st[b], ("superseded", f"superseded by #{a}"))
+        self.assertIsNone(self.co.claim("main", ["lanczos"]))                 # the queued alternative was cancelled
+        self.assertEqual(self.co.report()["in_review"], 0)
+        # reopen the alternative and reject it: the key keeps its file and nothing more is queued
+        self.assertEqual(self.co.reopen(b)["state"], "in_review")
+        r = self.co.review(b, "reject", "changed_detail")
+        self.assertEqual((r["next"], r["item"]), (None, "approved"))
+        self.assertEqual(self.co.status()["jobs"].get("queued", 0), 0)
+        # reopen and approve it instead: it replaces the pack file
+        self.co.reopen(b); self.co.review(b, "approve")
+        self.assertEqual(self.co.pack_rows()[0]["candidate_id"], b)
+
+    def test_supersede_cleans_up_older_databases(self):
+        self.co.enqueue(["tex/afs02_017_0_1"])
+        a, _ = self.submit("main", self.co.claim("main", ["seedvr2"]))
+        self.co.try_recipe("seedvr2-smooth", ["tex/afs02_017_0_1"])
+        b, _ = self.submit("main", self.co.claim("main", ["seedvr2"]))
+        self.co.review(a, "approve")
+        self.co.db.execute("UPDATE candidates SET state = 'in_review' WHERE id = ?", (b,))   # as before this change
+        self.assertEqual(self.co.supersede_open(), [{"key": "tex/afs02_017_0_1", "pack_candidate": a, "in_review": [b]}])
+        self.assertEqual(self.co.candidates(key="tex/afs02_017_0_1")[1]["state"], "in_review")   # dry run changed nothing
+        self.co.supersede_open(apply=True)
+        self.assertEqual(self.co.candidates(key="tex/afs02_017_0_1")[1]["state"], "superseded")
+        self.assertEqual(self.co.supersede_open(), [])
+
     def test_retry_a_follower_goes_to_its_representative(self):
         self.co.enqueue([c["key"] for c in CATALOGUE["sprite_sets"][0]["chars"]], dedup=True)
         while (j := self.co.claim("main", ["nearest-index"])) is not None:

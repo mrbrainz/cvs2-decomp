@@ -40,8 +40,8 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 .strip{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;max-width:520px}
 .cand{border:2px solid var(--line);border-radius:4px;padding:2px;font-size:11px;line-height:1.25;width:118px;cursor:pointer;background:var(--bg)}
 .cand .box{width:112px;height:56px}.cand .hard{color:#f85149}.cand .flag{color:var(--bad)}
-.st-in_review{border-color:#3d6fd9}.st-approved{border-color:var(--ok)}.st-rejected{border-color:#777;opacity:.75}.st-invalid{border-color:#f85149;opacity:.75}
-.sb{font-weight:600}.sb.in_review{color:#6d9bff}.sb.approved{color:var(--ok)}.sb.invalid{color:#f85149}.sb.rejected{color:var(--mute)}
+.st-in_review{border-color:#3d6fd9}.st-approved{border-color:var(--ok)}.st-rejected{border-color:#777;opacity:.75}.st-superseded{border-color:#555;opacity:.5}.st-invalid{border-color:#f85149;opacity:.75}
+.sb{font-weight:600}.sb.in_review{color:#6d9bff}.sb.approved{color:var(--ok)}.sb.invalid{color:#f85149}.sb.rejected{color:var(--mute)}.sb.superseded{color:var(--mute);font-weight:400}
 #cands{display:flex;gap:6px;flex-wrap:wrap}#cands button{background:#2a2d33;color:#eee;border:2px solid #444;padding:2px 8px;border-radius:4px;cursor:pointer;font-size:12px}
 #cands button.on{background:#3d6fd9}#cinfo{font-size:12px;line-height:1.45}#cinfo .hard{color:#f85149}#cinfo .flag{color:#f0883e}
 #rev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}#rev input[type=text]{width:320px}
@@ -203,7 +203,7 @@ async function openModal(it,c){stopClock();if(cur!==it){$("#reason").value="";$(
 function chips(){const box=$("#cands");box.replaceChildren();const cs=cur.candidates||[];if(!cs.length&&!cur.done)return;
  const add=(label,on,f,cls)=>{const b=document.createElement("button");b.textContent=label;b.className=on?"on":"";if(cls)b.style.borderColor=cls;b.onclick=f;box.appendChild(b)};
  if(cur.done)add("pack file",!cand,()=>openModal(cur,null));
- const col={in_review:"#3d6fd9",approved:"#3fb950",rejected:"#777",invalid:"#f85149"};
+ const col={in_review:"#3d6fd9",approved:"#3fb950",rejected:"#777",invalid:"#f85149",superseded:"#555"};
  for(const c of cs)add(`#${c.id} ${c.recipe} · ${c.state.replace("_"," ")}`,cand&&cand.id===c.id,()=>openModal(cur,c),col[c.state]);
  if(cand){const t=document.createElement("button");t.textContent=view==="raw"?"showing raw.png (model output)":"showing post.png (after post-processing)";
   t.title="switch between the model's raw output and the post-processed candidate";t.onclick=()=>{view=view==="raw"?"post":"raw";openModal(cur,cand)};box.appendChild(t)}
@@ -220,12 +220,12 @@ function revBar(){const pc=packCand(cur),dc=decidable(cand),rg=!dc&&!!(cand?cand
  $("#rev").style.display=cand||rg?"flex":"none";
  reasonOpts($("#reason"),rg?"regenerate reason...":"reject reason...");
  const rr=$("#rrecipe"),rv=rr.value;rr.replaceChildren(new Option("next ladder recipe",""),...recipes.map(r=>new Option(r,r)));rr.value=recipes.includes(rv)?rv:"";
- for(const id of ["#approve","#reject"])$(id).hidden=rg;const rj=!!(cand&&!dc&&!rg&&(cand.state==="rejected"||cand.state==="invalid"));
+ for(const id of ["#approve","#reject"])$(id).hidden=rg;const rj=!!(cand&&!dc&&!rg&&["rejected","invalid","superseded"].includes(cand.state));
  for(const id of ["#regen","#unapp"])$(id).hidden=!rg;$("#rrecipe").hidden=!(rg||rj);$("#unapp").disabled=!up;
- $("#reopen").hidden=!(rj&&cand.state==="rejected");$("#retry").hidden=!rj;$("#reopen").disabled=$("#retry").disabled=!up;
+ $("#reopen").hidden=!(rj&&cand.state!=="invalid");$("#retry").hidden=!rj;$("#reopen").disabled=$("#retry").disabled=!up;
  if(rj)for(const id of ["#approve","#reject","#reason"])$(id).hidden=true;else $("#reason").hidden=false;if(!uarm||!cand||uarm!==cand.id)unReset();
  for(const id of ["#approve","#reject","#reason","#note"])$(id).disabled=rg?!up:!ok;$("#regen").disabled=$("#rrecipe").disabled=!up;
- if(rj)$("#rmsg").textContent=up?`candidate #${cand.id} is ${cand.state}${cand.reason?" ("+cand.reason+")":""}: `+(cand.state==="rejected"?"reopen it to approve it after all, or ":"")+"queue the key again with a recipe":"coordinator offline: start hd_coord.py serve";
+ if(rj)$("#rmsg").textContent=up?`candidate #${cand.id} is ${cand.state}${cand.reason?" ("+cand.reason+")":""}: `+(cand.state==="superseded"?"another candidate was approved for this key; reopen this one to compare and approve it instead, or ":cand.state==="rejected"?"reopen it to approve it after all, or ":"")+"queue the key again with a recipe":"coordinator offline: start hd_coord.py serve";
  else if(rg)$("#rmsg").textContent=up?`pack file is candidate #${(cand||pc).id}: regenerate queues the key again and keeps this file until a replacement is approved`:"coordinator offline: start hd_coord.py serve";
  else if(au&&up)$("#rmsg").textContent=`automatic approval by ${cand.approved_by.slice(7)} picked for audit: pass keeps it, fail queues the key again (the pack file stays until a replacement is approved)`;
  else if(cand&&!ok)$("#rmsg").textContent=!dc?`candidate is ${cand.state.replace("_"," ")}: no decision to make`:"coordinator offline: start hd_coord.py serve";}

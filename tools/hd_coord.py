@@ -22,6 +22,7 @@ Usage: hd_coord.py init
        hd_coord.py autoapprove [--dry-run]            apply accepted policies to the candidates waiting for review
        hd_coord.py audit CANDIDATE pass | fail REASON [--note T]   verdict on an automatic approval picked for audit
        hd_coord.py reopen CANDIDATE                   undo a rejection: back to review, jobs it queued cancelled
+       hd_coord.py supersede [--apply]                close candidates still in review on keys already approved
        hd_coord.py retry KEY [--recipe R] [--note T]  queue a key with nothing open again (after rejections)
        hd_coord.py unapprove CANDIDATE REASON [--note T] [--no-requeue]
                                                       take an approved file back out of the pack; next recipe queued
@@ -424,12 +425,19 @@ class Coordinator:
                     db.execute("UPDATE items SET state = 'approved', updated = ? WHERE key = ?", (self.now(), key))
                     self._pack_row(db, key, c, by, self.now())
                 self.event(db, "approved", c["key"], c["job_id"], candidate=cid, keys=len(keys), seconds=seconds, by=by)
+                sup, gone = self._close_alternatives(db, c["key"], cid)
                 self.write_manifest(db)
-                return {"candidate": cid, "state": "approved", "pack": keys, "next": None}
+                return {"candidate": cid, "state": "approved", "pack": keys, "next": None, "superseded": sup, "cancelled": gone}
             db.execute("UPDATE candidates SET state = 'rejected', reason = ?, note = ?, reviewed = ?, review_s = ? WHERE id = ?",
                        (reason, note, self.now(), seconds, cid))
             self.event(db, "rejected", c["key"], c["job_id"], candidate=cid, reason=reason, note=note, seconds=seconds)
-            self._queue_next(db, c["key"])
+            pk = db.execute("SELECT approved FROM pack WHERE key = ?", (c["key"],)).fetchone()
+            sent_back = pk and db.execute("SELECT 1 FROM regens WHERE key = ? AND t >= ?", (c["key"], pk["approved"])).fetchone()
+            if pk and not sent_back:
+                # an alternative to an approved file: the key is done, nothing more is queued (regenerate does that)
+                db.execute("UPDATE items SET state = 'approved', updated = ? WHERE key = ?", (self.now(), c["key"]))
+            else:
+                self._queue_next(db, c["key"])
             it = db.execute("SELECT state FROM items WHERE key = ?", (c["key"],)).fetchone()
             job = db.execute("SELECT recipe FROM jobs WHERE key = ? AND state = 'queued'", (c["key"],)).fetchone()
             return {"candidate": cid, "state": "rejected", "pack": [], "next": job["recipe"] if job else None,
@@ -491,6 +499,33 @@ class Coordinator:
             suspended = self._check_suspend(c["approved_by"][7:].split("@")[0])
         return {"candidate": cid, "state": "rejected", "removed": removed, "restored": restored, "next": nxt,
                 "item": state, "suspended": suspended}
+
+    def _close_alternatives(self, db, key, cid):
+        """After candidate `cid` became the pack file of `key`: other candidates of the key still in review become
+        `superseded` (not a rejection: the ladder ignores them; `reopen` brings one back), and jobs still queued for
+        the key are cancelled. A running job finishes and its candidate arrives in review."""
+        sup = [r["id"] for r in db.execute("SELECT id FROM candidates WHERE key = ? AND state = 'in_review' AND id != ?", (key, cid))]
+        db.executemany("UPDATE candidates SET state = 'superseded', reviewed = ?, note = coalesce(note, ?) WHERE id = ?",
+                       [(self.now(), f"superseded by #{cid}", i) for i in sup])
+        gone = [r["id"] for r in db.execute("SELECT id FROM jobs WHERE key = ? AND state = 'queued'", (key,))]
+        db.executemany("UPDATE jobs SET state = 'cancelled', finished = ? WHERE id = ?", [(self.now(), j) for j in gone])
+        if sup or gone:
+            self.event(db, "superseded", key, candidate=cid, superseded=sup, cancelled=gone)
+        return sup, gone
+
+    def supersede_open(self, apply=False):
+        """One-off cleanup for databases from before approvals closed alternatives: every key with a pack file and
+        candidates still in review. Lists them; with `apply` closes them as an approval now would."""
+        out = []
+        with self.tx() as db:
+            for p in db.execute("SELECT key, candidate_id FROM pack WHERE key = rep_key ORDER BY key").fetchall():
+                ids = [r["id"] for r in db.execute("SELECT id FROM candidates WHERE key = ? AND state = 'in_review'", (p["key"],))]
+                if not ids:
+                    continue
+                out.append({"key": p["key"], "pack_candidate": p["candidate_id"], "in_review": ids})
+                if apply:
+                    self._close_alternatives(db, p["key"], p["candidate_id"])
+        return out
 
     def _from_pipeline(self, db, key, path):
         sha = hashlib.sha256(read_bytes(path)).hexdigest()
@@ -692,14 +727,14 @@ class Coordinator:
         return n
 
     def reopen(self, cid):
-        """Undo a rejection: the candidate goes back to review (reason cleared, so the ladder no longer skips recipes
+        """Undo a rejection (or a supersession): the candidate goes back to review (reason cleared, so the ladder no longer skips recipes
         for it). Jobs still queued (not leased) for the key since the rejection are cancelled; a running job is left
         to finish and its candidate arrives beside this one. Invalid candidates (a hard check failed) cannot be
         reopened."""
         with self.tx() as db:
             c = db.execute("SELECT * FROM candidates WHERE id = ?", (cid,)).fetchone()
-            if c is None or c["state"] != "rejected":
-                raise Conflict(f"candidate {cid} is not rejected")
+            if c is None or c["state"] not in ("rejected", "superseded"):
+                raise Conflict(f"candidate {cid} is not rejected or superseded")
             gone = [r["id"] for r in db.execute("SELECT id FROM jobs WHERE key = ? AND state = 'queued' AND created >= ?",
                                                 (c["key"], c["reviewed"] or 0))]
             db.executemany("UPDATE jobs SET state = 'cancelled', finished = ? WHERE id = ?", [(self.now(), j) for j in gone])
@@ -1382,6 +1417,7 @@ def main(argv=None):
     p.add_argument("--reason", required=True, choices=hd_recipes.REASONS); p.add_argument("--note")
     p.add_argument("--recipe", help="queue this recipe instead of the next ladder recipe"); p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("reopen"); p.add_argument("candidate", type=int)
+    p = sub.add_parser("supersede"); p.add_argument("--apply", action="store_true")
     p = sub.add_parser("retry"); p.add_argument("key"); p.add_argument("--recipe"); p.add_argument("--note")
     p = sub.add_parser("unapprove"); p.add_argument("candidate", type=int); p.add_argument("reason", choices=hd_recipes.REASONS)
     p.add_argument("--note"); p.add_argument("--no-requeue", action="store_true", help="leave the key needs_manual")
@@ -1466,6 +1502,11 @@ def main(argv=None):
         for s_ in r["skipped"]:
             print(f"skipped {s_['key']}: {s_['why']}")
         print(f"{r['selected']} pack keys selected, {len(r['queued'])} {'would be ' if a.dry_run else ''}queued, {len(r['skipped'])} skipped")
+    elif a.cmd == "supersede":
+        rows = co.supersede_open(a.apply)
+        for r in rows:
+            print(f"{r['key']}: pack #{r['pack_candidate']}; {'superseded' if a.apply else 'would supersede'} {r['in_review']}")
+        print(f"{len(rows)} key(s), {sum(len(r['in_review']) for r in rows)} candidate(s)" + ("" if a.apply else " (dry run: --apply to close them)"))
     elif a.cmd in ("reopen", "retry"):
         try:
             print(json.dumps(co.reopen(a.candidate) if a.cmd == "reopen" else co.retry(a.key, a.recipe, a.note)))
