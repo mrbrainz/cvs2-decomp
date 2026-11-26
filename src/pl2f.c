@@ -1069,10 +1069,70 @@ void pl2f_sp01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp02);
-
 M2C_UNK pl2f_wire_efct(PLW *, int);
 static void pl2f_sp02_miss(PLW *wk);
+s32 rolent_catch_ck(PLW *wk, s32 n, s32 arg2);
+void pl2f_sp02(PLW *wk);
+void pl2f_sp02(PLW *wk) {
+    PLW *opp;
+    s16 *sw;
+    s32 r;
+    s32 x;
+    s32 pos;
+    s16 d;
+
+    sw = scroll_work;
+    opp = wk->opp;
+    if ((u8) wk->frm_03 != 0x80) {
+        ((s32 *)wk->unk_3C0)[4] += wk->vel_x;
+        pl2f_wire_efct(wk, 0);
+        if ((s8) wk->frm_flags >= 0) {
+            pos = ((s32 *)wk->unk_3C0)[4] + wk->pos_fx_x;
+            if ((u32) (pos - (*(s32 *)(sw + 2) + 0xFF400000)) < 0x01800001U) {
+                r = rolent_catch_ck(wk, wk->unk_142 + 0x3E, pos);
+                if (r == 0) {
+                    pl_char_move(wk);
+                    return;
+                }
+                if (r < 0) {
+                    if (r == -1) {
+                        x = (s16) (((s32 *)wk->unk_3C0)[4] >> 16);
+                        if (x >= 0) {
+                            x = (s16) -x;
+                        }
+                        ef_pguard_sp_set(wk, x, 0);
+                        CpSnd_cm_vo_Req(opp, 0x2C);
+                    }
+                } else {
+                    wk->step += 1;
+                    pl2f_atck_clear(wk);
+                    wk->unk_141 = -1;
+                    opp->unk_1B1[1] = 0;
+                    wk->unk_1B1[1] = 1;
+                    d = opp->pos_x - wk->pos_x;
+                    if (d < 0) {
+                        d = -d;
+                    }
+                    d -= 0x10;
+                    d >>= 3;
+                    if ((d & 0xFFFF) >= 0x2D) {
+                        d = 0x2C;
+                    }
+                    pl_char_set(wk, 2, 0x41);
+                    wk->frame = &wk->frame[d];
+                    char_set3(wk, wk->frame);
+                    pls2f_set(wk, 0, 0);
+                    catch_hosei4(wk);
+                    return;
+                }
+            }
+        }
+        pl2f_sp02_miss(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
+
 static void pl2f_sp02_miss(PLW *wk) {
     wk->step = 4;
     pl2f_wire_efct(wk, 1);
@@ -2933,7 +2993,6 @@ s8 jd_ok_ck(PLW *wk, ATKBOX *ab);
 void jd_set(PLW *wk, PLW *atk, u8 kind, ATKBOX *ab);
 void ok_catch(PLW *wk);
 void pl_punch2_sd(PLW *wk);
-s32 rolent_catch_ck(PLW *wk, s32 n, s32 arg2);
 s32 rolent_catch_ck(PLW *wk, s32 n, s32 arg2) {
     PLW *opp = wk->opp;
     ATKBOX *ab;
