@@ -438,7 +438,51 @@ static void tk_tournament_mv(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_block_mv);
+M2C_UNK tk_eff_change(void *, M2C_UNK);
+extern f32 *tk_tor_num_tbl[];
+static void tk_block_mv(void *arg0);
+static void tk_block_mv(void *arg0) {
+    struct { s8 u0[2]; s8 disp; s8 u3[0x1D]; s8 idx; u8 mode; s8 u22[0x12]; f32 f34; } *wk = arg0;
+    s8 idx;
+    u8 lv;
+    f32 *tbl;
+    u8 *dep;
+    u8 *dep2;
+
+    if ((u8) Tr_matching_chat != 0) {
+        wk->disp = 0;
+        return;
+    }
+    switch (wk->mode) {
+    case 0:
+        tbl = tk_tor_num_tbl[change_current_tbl[CurrentBlockType]];
+        idx = wk->idx;
+        if (idx < CurrentBlockType && (dep = DispEntryPtr, lv = dep[(idx << 5) + 1]) != 0) {
+            if ((lv & 0xFF) > 0x10) {
+                wk->disp = 0;
+                return;
+            }
+            wk->f34 = tbl[idx];
+            wk->disp = 1;
+            tk_eff_change(arg0, (s16) (*(u8 *)((wk->idx << 5) + (s32)DispEntryPtr + 1) + 0x74));
+            return;
+        }
+        wk->disp = 0;
+        return;
+    case 1:
+        if (CurrentBlockType > wk->idx && (dep2 = DispEntryPtr, lv = dep2[(wk->idx << 5) + 1]) != 0) {
+            if ((lv & 0xFF) > 0x10) {
+                wk->disp = 0;
+                return;
+            }
+            wk->disp = 1;
+            tk_eff_change(arg0, (s16) (*(u8 *)((wk->idx << 5) + (s32)DispEntryPtr + 1) + 0x74));
+            return;
+        }
+        wk->disp = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_number_mv);
 
@@ -455,7 +499,6 @@ static void tk_dummy_mv(void *arg0) {
 }
 
 s32 GetMaxLevel();
-M2C_UNK tk_eff_change(void *, M2C_UNK);
 extern u8 DispBlockLevel;
 static void tk_medal_mv(void *arg0);
 static void tk_medal_mv(void *arg0) {
@@ -609,7 +652,7 @@ static void tk_tor_waku_mv(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_lose_mv);
 
 static void tk_tournament_mv(void *arg0);
-void tk_block_mv();
+static void tk_block_mv(void *arg0);
 void tk_number_mv();
 void tk_lose_mv();
 extern u8 tk_tor_ent_tbl[];
