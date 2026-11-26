@@ -394,7 +394,7 @@ static void vm_port_ck(void) {
 s32 bupGetTimestamp2(s32, s32, void *);
 extern s32 vm_date_flag;
 extern s32 vm_date_port;
-extern M2C_UNK vm_date_w;
+extern struct { u16 unk_0; u8 unk_2[6]; } vm_date_w;
 static void vm_port_ck2(void);
 static void vm_port_ck2(void) {
     s32 unit;
