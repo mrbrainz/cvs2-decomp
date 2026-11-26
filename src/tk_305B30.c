@@ -462,6 +462,162 @@ dec:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_lever_ck_tou);
+extern u16 wait__369[4];
+s32 tk_lever_ck_tou(u8 *x, u8 *y, u8 w, u8 h, s8 *tbl);
+s32 tk_lever_ck_tou(u8 *x, u8 *y, u8 w, u8 h, s8 *tbl) {
+    s32 i;
+    u8 pos;
+    u8 start;
+    s32 max;
+
+    if (kbd[2] == 0x2B && (kbd[3] & 0x22)) {
+        wait__369[0] = 0x14;
+        goto prev;
+    }
+    if (kbd[2] == 0x2B) {
+        wait__369[0] = 0x14;
+        goto next;
+    }
+    if (wait__369[0] != 0) {
+        wait__369[0] -= 1;
+    } else {
+        if (kbd[0] == 0x2B && (kbd[3] & 0x22)) {
+            wait__369[0] = 0xA;
+            goto prev;
+        }
+        if (kbd[0] == 0x2B) {
+            wait__369[0] = 0xA;
+            goto next;
+        }
+    }
+    if (tk_sw_on_ck(1) != 0 || kbd[2] == 0x52) {
+        wait__369[1] = 0x14;
+        goto ydec;
+    }
+    if (tk_sw_on_ck(2) != 0 || kbd[2] == 0x51) {
+        wait__369[1] = 0x14;
+        goto yinc;
+    }
+    if (wait__369[1] != 0) {
+        wait__369[1] -= 1;
+    } else {
+        if (tk_sw_new_ck(1) != 0 || kbd[0] == 0x52) {
+            wait__369[1] = 0xA;
+            goto ydec;
+        }
+        if (tk_sw_new_ck(2) != 0 || kbd[0] == 0x51) {
+            wait__369[1] = 0xA;
+            goto yinc;
+        }
+    }
+    if (tk_sw_on_ck(4) != 0 || kbd[2] == 0x50) {
+        wait__369[2] = 0x14;
+        goto xdec;
+    }
+    if (tk_sw_on_ck(8) != 0 || kbd[2] == 0x4F) {
+        wait__369[2] = 0x14;
+        goto xinc;
+    }
+    if (wait__369[2] != 0) {
+        wait__369[2] -= 1;
+        return 0;
+    }
+    if (tk_sw_new_ck(4) != 0 || kbd[0] == 0x50) {
+        wait__369[2] = 0xA;
+        goto xdec;
+    }
+    if (tk_sw_new_ck(8) != 0 || kbd[0] == 0x4F) {
+        wait__369[2] = 0xA;
+        goto xinc;
+    }
+    return 0;
+next:
+    pos = (s8)*x + (s8)*y * 2;
+    max = w * h - 1;
+    i = 0;
+    start = pos;
+    do {
+        if (pos >= max) {
+            pos = 0;
+        } else {
+            pos++;
+        }
+        if (tbl[pos] == 0) {
+            break;
+        }
+        i++;
+    } while (i <= max);
+    if (start == pos) {
+        return 0;
+    }
+    *x = pos & 1;
+    *y = pos / 2;
+    Sound_Heart_SYSTEM(0, 0x90);
+    return 1;
+prev:
+    pos = (s8)*x + (s8)*y * 2;
+    max = w * h - 1;
+    i = 0;
+    start = pos;
+    do {
+        if (!pos) {
+            pos = max;
+        } else {
+            pos--;
+        }
+        if (tbl[pos] == 0) {
+            break;
+        }
+        i++;
+    } while (i <= max);
+    if (start == pos) {
+        return 0;
+    }
+    *x = pos & 1;
+    *y = pos / 2;
+    Sound_Heart_SYSTEM(0, 0x90);
+    return 1;
+yinc:
+    if (*y == h - 1) {
+        *y = 0;
+    } else {
+        *y = *y + 1;
+        if (tbl[(u8)(*x + *y * 2)] != 0) {
+            *x = 0;
+        }
+    }
+    Sound_Heart_SYSTEM(0, 0x90);
+    return 1;
+ydec:
+    if (*y == 0) {
+        *y = h - 1;
+    } else {
+        *y = *y - 1;
+        if (tbl[(u8)(*x + *y * 2)] != 0) {
+            *x = 0;
+        }
+    }
+    Sound_Heart_SYSTEM(0, 0x90);
+    return 1;
+xinc:
+    if (*x == w - 1) {
+        *x = 0;
+    } else {
+        *x = *x + 1;
+        if (tbl[(u8)(*x + *y * 2)] != 0) {
+            *x = 0;
+        }
+    }
+    Sound_Heart_SYSTEM(0, 0x90);
+    return 1;
+xdec:
+    if (*x == 0) {
+        *x = w - 1;
+    } else {
+        *x = *x - 1;
+    }
+    Sound_Heart_SYSTEM(0, 0x90);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_lever_ck4);
