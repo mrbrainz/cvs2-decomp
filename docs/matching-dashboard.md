@@ -22,7 +22,16 @@ An app that is already open notices the same thing (R158): the build records a c
 `docs/matching-dashboard.html` (`core/src/fingerprint.rs`), and while any differ on disk the Pipeline tab shows
 **Rebuild needed** and Run pipeline stays disabled (starts and integrations are refused) until the app is reopened through the launcher.
 Run control (the Pipeline tab's buttons) is enabled by the launcher (`--allow-local-run`). Launching again focuses the running
-window. The Python server is started directly: `python3 tools/match_dashboard.py --open-browser --allow-local-run`, plus
+window.
+
+**Or open the app itself** (Finder, Dock, `open`): `tools/dashboard-tauri/target/release/bundle/macos/CVS2 Matching Dashboard.app`
+(drag it to the Dock to keep it there). Opened directly, the app does what the launcher does:
+- it finds the checkout above its own bundle;
+- it takes the login shell's PATH, plus `/opt/homebrew/bin`, `/usr/local/bin` and `~/.cargo/bin`, so python3, node and cargo are found (a Finder-launched app otherwise gets only the system folders);
+- run control is on, because the app is the checkout's own build;
+- when its sources changed (the same fingerprint as **Rebuild needed**), it runs `cargo tauri build --bundles app` in the background (log: `try/dashboard-build.log`) and quits and reopens itself when the build is done. A failed build keeps the running app and says so in the Pipeline tab. `CVS2_DASHBOARD_NO_BUILD=1` turns this off.
+
+A copy of the .app outside the checkout's build folder does neither: run control stays off unless `--allow-local-run`. Checked 2026-11-26: opened with `open` and no arguments, run control was on and the Pipeline tab loaded. After a source edit, a direct open rebuilt (about 10 s, incremental), quit and reopened the new build, and the new build did not rebuild again. The Python server is started directly: `python3 tools/match_dashboard.py --open-browser --allow-local-run`, plus
 `--stop`, `--status`, `--snapshot`, `--contract`, `--port N` (the launcher refuses these flags and prints that command).
 
 Build the app once (and after changing `tools/dashboard-tauri/`):
@@ -39,8 +48,9 @@ Run without bundling: `cargo run -p cvs2-dashboard-app` (window) or
 
 **Flags** (app, `cvs2-dashboard` binary): `--root DIR` (checkout; default: the one above the working directory or the
 executable), `--project-json FILE` (a standalone Contract 1.0 project, no checkout or Python needed, read-only),
-`--allow-local-run`, `--local-row-owner NAME` (the Matching-row owner the launcher acts for). Environment equivalents:
-`CVS2_ROOT`, `CVS2_ALLOW_LOCAL_RUN=1`, `CVS2_LOCAL_ROW_OWNER`. The app keeps its first `--root` / `--project-json` until quit and
+`--allow-local-run`, `--no-local-run` (run control off even for the checkout's own build), `--local-row-owner NAME` (the
+Matching-row owner the launcher acts for). Environment equivalents: `CVS2_ROOT`, `CVS2_ALLOW_LOCAL_RUN=1` (`=0` = off),
+`CVS2_LOCAL_ROW_OWNER`, `CVS2_DASHBOARD_NO_BUILD=1` (no rebuild on open). The app keeps its first `--root` / `--project-json` until quit and
 remembers window size and position.
 
 **Python server details.** Default port 8765 (a busy port falls back to a free one; the real URL is printed and opened). One
