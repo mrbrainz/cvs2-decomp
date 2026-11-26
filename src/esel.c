@@ -505,7 +505,30 @@ static s32 esel_crs_seek(s8 pl, s8 id) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_sub);
+static s32 esel_crsini_sub(s32 pl, s8 dr, s8 dc);
+static s32 esel_crsini_sub(s32 pl, s8 dr, s8 dc) {
+    s32 i;
+    s8 row;
+    s8 col;
+    s8 id;
+    row = SelectWork.unk_0E[pl][1];
+    col = SelectWork.unk_0E[pl][0];
+    for (i = 0; i < 12; i++) {
+        row += dr;
+        col += dc;
+        id = cursor_id_003D71D0[row][col];
+        if (id == 0x34) {
+            break;
+        }
+        if (((s32 *)Sys + 0x59)[id / 32] & (1 << (id % 32))) {
+            SelectWork.unk_0E[pl][1] = row;
+            SelectWork.unk_0E[pl][0] = col;
+            SelectWork.unk_06[pl] = id;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 extern void (*esel_type_jmp[])();
 typedef void (*EselFn)(void *, u8, s8);
