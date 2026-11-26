@@ -1821,7 +1821,91 @@ void omake_set04(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set05);
+void omake_set05(void);
+void omake_set05(void) {
+    s32 sw;
+    s32 a;
+    s32 flag;
+    s32 b;
+    s32 i;
+    u16 *p;
+    u16 *q;
+    s32 m;
+
+    if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0 || joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+        if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+            M2C_FIELD(Sys, s16 *, 0xA) = 1;
+        } else {
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        }
+        if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            cs_snd_ok(0);
+        } else if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            cs_snd_can(0);
+        }
+        return;
+    }
+    sw = (u16)op_swdata();
+    if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+        a = sw & 0xFFFF;
+        if ((a & 1) == 1) {
+            color_edit_work.bytes[6] = (color_edit_work.bytes[6] + 2) % 3;
+            cs_snd_cur(0);
+            color_edit_work.bytes[9] |= 1;
+        } else if ((a & 2) == 2) {
+            color_edit_work.bytes[6] = (color_edit_work.bytes[6] + 1) % 3;
+            cs_snd_cur(0);
+            color_edit_work.bytes[9] |= 1;
+        }
+    }
+    a = (u16)(sw & 0xC);
+    if (a != 0) {
+        b = a & 0xFFFF;
+        flag = 0;
+        if (b & 0xC) {
+            M2C_FIELD(Sys, s16 *, 0xA) = 1;
+        }
+        if (b & 4) {
+            if (color_edit_work.bytes[6] == 0 && color_edit_work.bytes[0x19] > -31) {
+                color_edit_work.bytes[0x19] -= 1;
+                flag = 1;
+            } else if (color_edit_work.bytes[6] == 1 && color_edit_work.bytes[0x1A] > -31) {
+                color_edit_work.bytes[0x1A] -= 1;
+                flag = 1;
+            } else if (color_edit_work.bytes[6] == 2 && color_edit_work.bytes[0x1B] > -31) {
+                color_edit_work.bytes[0x1B] -= 1;
+                flag = 1;
+            }
+        } else {
+            if (color_edit_work.bytes[6] == 0 && color_edit_work.bytes[0x19] < 31) {
+                color_edit_work.bytes[0x19] += 1;
+                flag = 1;
+            } else if (color_edit_work.bytes[6] == 1 && color_edit_work.bytes[0x1A] < 31) {
+                color_edit_work.bytes[0x1A] += 1;
+                flag = 1;
+            } else if (color_edit_work.bytes[6] == 2 && color_edit_work.bytes[0x1B] < 31) {
+                color_edit_work.bytes[0x1B] += 1;
+                flag = 1;
+            }
+        }
+        if (flag != 0) {
+            cs_snd_cur2(0);
+            q = (u16 *)(ColorRam + 0x10) + 1;
+            i = 1;
+            ColorRam[8] = 1;
+            p = (u16 *)(ColorRam + 2);
+            do {
+                if (((m = color_edit_work.fields.unk1c) == 0) || (((s16)m) & (1 << i))) {
+                    *q = omake_set04_sub(p[0x80]);
+                }
+                i += 1;
+                p += 1;
+                q += 1;
+            } while (i < 0x10);
+            return;
+        }
+    }
+}
 
 void omake_setxx(void);
 void omake_setxx(void) {
