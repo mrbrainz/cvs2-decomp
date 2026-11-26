@@ -207,17 +207,110 @@ void game_exit(void) {
     bg_set(0);
 }
 
-M2C_UNK make_enemy_tbl_sub(PLW *);
+static M2C_UNK make_enemy_tbl_sub(PLW *wk);
 static void make_enemy_tbl(void) {
     make_enemy_tbl_sub(player_work);
     make_enemy_tbl_sub(&player_work[1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game", make_enemy_tbl_sub);
+static s32 same_em_check(s32 em, s8 pl, s32 kind);
+extern s8 Enemy_seq_work[][15];
+extern s8 Enemy_seq_work2[][15];
+extern s8 enemy_seq_tbl[];
+extern s8 em_id_tbl__128[];
+extern s8 Groove_seq_work[][5];
+extern s8 Groove_seq_work2[][5];
+static M2C_UNK make_enemy_tbl_sub(PLW *wk) {
+    s32 k;
+    s8 *p;
+    s32 j;
+    s32 i;
+    s32 v;
+    s8 id;
+    s32 m;
+
+    for (i = 0; i < 15; i++) {
+        Enemy_seq_work[wk->unk_548][i] = enemy_seq_tbl[i + (u8)wk->unk_518[0x22] * 15];
+        Enemy_seq_work2[wk->unk_548][i] = enemy_seq_tbl[i + (u8)wk->unk_518[0x22] * 15];
+    }
+    if (Sys->unk_03B[0x13] == 2) {
+        for (i = 0; i < 15; i++) {
+            Enemy_seq_work2[wk->unk_548][i] = 0x40;
+        }
+        p = (s8 *)Enemy_seq_work2;
+        for (j = 0; j < 5; j++) {
+            for (k = 0; k < 3; k++) {
+                if ((p + wk->unk_548 * 15)[k] != -1) {
+                    if (k == 2) {
+                        if (j == 4) {
+                            v = ((u8)wk->unk_518[0x22] & 1) ? 0x2D : 0x2E;
+                        } else {
+                            v = em_id_tbl__128[0x28 + Rnd() % 6U];
+                        }
+                    } else {
+                        v = em_id_tbl__128[Rnd() % 40U];
+                    }
+                    (p + wk->unk_548 * 15)[k] = v;
+                }
+            }
+            p += 3;
+        }
+    } else {
+        for (i = 0; i < 15; i++) {
+            if (i % 3 != 0) {
+                Enemy_seq_work2[wk->unk_548][i] = -1;
+            } else {
+                Enemy_seq_work2[wk->unk_548][i] = 0x40;
+            }
+        }
+        Enemy_seq_work2[wk->unk_548][12] = ((u8)wk->unk_518[0x22] & 1) ? 0x2E : 0x2D;
+        for (i = 0; i < 12; i++) {
+            if (Enemy_seq_work2[wk->unk_548][i] != -1) {
+                do {
+                    id = same_em_check(em_id_tbl__128[0x28 + Rnd() % 6U], wk->unk_548, 1);
+                } while (id < 0);
+                Enemy_seq_work2[wk->unk_548][i] = id;
+            }
+        }
+    }
+    m = Sys->unk_03B[0x13];
+    if (m == 0) {
+        for (i = 0; i < 15; i++) {
+            if (Enemy_seq_work[wk->unk_548][i] != -1) {
+                Enemy_seq_work[wk->unk_548][i] = 0x40;
+            }
+        }
+    } else if ((s8)m == 1) {
+        for (i = 0; i < 15; i++) {
+            if (i % 3 != 0) {
+                Enemy_seq_work[wk->unk_548][i] = -1;
+            } else {
+                Enemy_seq_work[wk->unk_548][i] = 0x40;
+            }
+        }
+    } else {
+        for (i = 0; i < 15; i++) {
+            Enemy_seq_work[wk->unk_548][i] = 0x40;
+        }
+    }
+    for (i = 0; i < 15; i++) {
+        if (Enemy_seq_work[wk->unk_548][i] != -1) {
+            do {
+                id = same_em_check(em_id_tbl__128[Rnd() % 40U], wk->unk_548, 0);
+            } while (id < 0);
+            Enemy_seq_work[wk->unk_548][i] = id;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        Groove_seq_work[wk->unk_548][i] = Rnd() % 6U;
+    }
+    for (i = 0; i < 5; i++) {
+        Groove_seq_work2[wk->unk_548][i] = Rnd() % 6U;
+    }
+}
 
 extern s8 Enemy_seq_work[][15];
 extern s8 Enemy_seq_work2[][15];
-static s32 same_em_check(s32 em, s8 pl, s32 kind);
 static s32 same_em_check(s32 em, s8 pl, s32 kind) {
     s32 i;
 
