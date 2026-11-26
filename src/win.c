@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void win_message(PLW *wk);
 
 INCLUDE_ASM("asm/nonmatchings/win", CpuHereCheck);
 
@@ -522,7 +523,182 @@ u8 *get_mess_adrs(s8 arg0) {
     return RAM_FREE_WORK_START + mes_adrs[arg0] + 0x300000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/win", win_message);
+extern s16 mes_cnt;
+extern u8 mes_color_tbl[];
+extern s8 mes_disp_buff0[];
+extern s8 mes_disp_buff1[];
+extern s16 mes_idx[2];
+extern s16 mes_len[2];
+extern s16 mes_timer;
+extern u8 pl_sex_tbl[];
+extern s8 *r_ptr0;
+extern s8 *r_ptr1;
+extern s8 *w_ptr0;
+extern s8 *w_ptr1;
+void nfSetColor(s32);
+void nfDisp(char *, f32, f32, f32);
+static void win_message(PLW *wk) {
+#pragma divbyzerocheck on
+    char buf[80];
+    f32 y;
+    f32 z;
+    PLW *p;
+    s8 *s;
+    s32 i;
+    s32 sex;
+    s8 c;
+    s8 n;
+
+    p = &player_work[Sys->unk_03B[0xD6]];
+    sex = pl_sex_tbl[p->unk_518[p->unk_518[p->unk_518[0x16] + 0xC] + 4]];
+    if (M2C_FIELD(Sys, s16 *, 0xE) < 0x78) return;
+    switch (mes_r_no) {
+    case 0:
+        memset(mes_disp_buff0, 0, 0x50);
+        memset(mes_disp_buff1, 0, 0x50);
+        if (wk == 0) break;
+        mes_r_no += 1;
+        w_ptr0 = mes_disp_buff0;
+        w_ptr1 = mes_disp_buff1;
+        mes_idx[1] = 0;
+        mes_timer = 0;
+        mes_idx[0] = 0;
+        switch (mes_kind) {
+        case 0:
+            s = (s8 *)get_mess_adrs(0);
+            mes_len[0] = strlen(s);
+            r_ptr0 = s;
+            s = (s8 *)get_mess_adrs(1);
+            mes_len[1] = strlen(s);
+            r_ptr1 = s;
+            break;
+        case 1:
+        case 2:
+            s = (s8 *)get_mess_adrs(0);
+            mes_len[0] = strlen(s);
+            r_ptr0 = s;
+            if (mes_cnt == 2) {
+                s = (s8 *)get_mess_adrs(1);
+                mes_len[1] = strlen(s);
+                r_ptr1 = s;
+            } else {
+                mes_len[1] = 0;
+            }
+            break;
+        }
+    case 1:
+        if (wk != 0) {
+            if (Clear_demo_cut() != 0) {
+                mes_r_no = 4;
+                break;
+            }
+            mes_timer -= 1;
+        }
+        if (mes_timer > 0) break;
+        mes_timer = 2;
+        if (mes_len[0] == mes_idx[0]) {
+            mes_r_no += 1;
+            break;
+        }
+        *w_ptr0 = *r_ptr0;
+        r_ptr0++;
+        w_ptr0++;
+        mes_idx[0]++;
+        break;
+    case 2:
+        if (wk != 0) {
+            if (Clear_demo_cut() != 0) {
+                mes_r_no = 4;
+                break;
+            }
+            mes_timer -= 1;
+        }
+        if (mes_timer > 0) break;
+        mes_timer = 2;
+        if (mes_len[1] == mes_idx[1]) {
+            mes_r_no += 1;
+            break;
+        }
+        *w_ptr1 = *r_ptr1;
+        r_ptr1++;
+        w_ptr1++;
+        mes_idx[1]++;
+        break;
+    case 3:
+        mes_end = 1;
+        break;
+    case 4:
+        for (i = mes_idx[0]; i < mes_len[0]; i++) {
+            *w_ptr0 = *r_ptr0;
+            r_ptr0++;
+            w_ptr0++;
+            mes_idx[0]++;
+        }
+        for (i = mes_idx[1]; i < mes_len[1]; i++) {
+            *w_ptr1 = *r_ptr1;
+            r_ptr1++;
+            w_ptr1++;
+            mes_idx[1]++;
+        }
+        mes_end = 1;
+        break;
+    }
+    switch (mes_kind) {
+    case 0:
+        strcpy(buf, mes_disp_buff0);
+        n = p->unk_518[0x16];
+        if (p->unk_518[p->unk_518[n + 0xC] + 4] == 0x27) {
+            c = p->unk_518[p->unk_518[(n + 1) % p->unk_518[0x15] + 0xC] + 4];
+            if (c == 8 || c == 0x27) {
+                nfSetColor(0xB);
+            } else {
+                nfSetColor(sex * 2 + 6);
+            }
+        } else {
+            nfSetColor(sex * 2 + 6);
+        }
+        nfDisp(buf, 108.0f, 300.0f, 13.0f);
+        sex = pl_sex_tbl[p->unk_518[p->unk_518[(p->unk_518[0x16] + 1) % p->unk_518[0x15] + 0xC] + 4]];
+        strcpy(buf, mes_disp_buff1);
+        n = p->unk_518[0x16];
+        if (p->unk_518[p->unk_518[(n + 1) % p->unk_518[0x15] + 0xC] + 4] == 0x27) {
+            nfSetColor(mes_color_tbl[p->unk_518[p->unk_518[n + 0xC] + 4]]);
+        } else {
+            nfSetColor(sex * 2 + 7);
+        }
+        nfDisp(buf, 154.0f, 380.0f, 13.0f);
+        break;
+    case 1:
+        strcpy(buf, mes_disp_buff0);
+        nfSetColor(sex * 2 + 7);
+        if (mes_cnt == 2) {
+            nfDisp(buf, 122.0f, 352.0f, 13.0f);
+            strcpy(buf, mes_disp_buff1);
+            if (p->unk_518[p->unk_518[p->unk_518[0x16] + 0xC] + 4] == 0x27) {
+                nfSetColor(0xA);
+            }
+            nfDisp(buf, 122.0f, 386.0f, 13.0f);
+        } else {
+            nfDisp(buf, 122.0f, 372.0f, 13.0f);
+        }
+        break;
+    case 2:
+        strcpy(buf, mes_disp_buff0);
+        nfSetColor(sex * 2 + 6);
+        if (mes_cnt == 2) {
+            nfDisp(buf, 122.0f, 354.0f, 13.0f);
+            strcpy(buf, mes_disp_buff1);
+            if (p->unk_518[p->unk_518[p->unk_518[0x16] + 0xC] + 4] == 0x27) {
+                nfSetColor(0xA);
+            }
+            nfDisp(buf, 122.0f, 388.0f, 13.0f);
+        } else {
+            y = 372.0f; z = 13.0f; nfDisp(buf, 122.0f, y, z);
+        }
+        break;
+    }
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/win", VersusResult);
 
