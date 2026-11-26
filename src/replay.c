@@ -258,7 +258,86 @@ static void Replay_common_init(void) {
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_record);
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_sub);
+extern s16 NetCsw[];extern s16 replay_key_timer[4];
+static void Replay_record_sub(s32 id, s32 net);
+static void Replay_record_sub(s32 id, s32 net) {
+    u16 *p;
+    u16 sw;
+    u32 *ptr;
+    u16 t;
+    u32 n;
+    u16 key;
+    s32 v;
+    u16 *q;
+    s32 n2;
+    s32 off;
+
+    if (player_work[id].unk_549 != 0) {
+        return;
+    }
+    if (net != 0) {
+        p = (u16 *)&NetCsw[id * 10];
+    } else {
+        p = (u16 *)&Csw[id * 10];
+    }
+    sw = p[1];
+    key = 0;
+    if (sw & 1) {
+        key |= 0x8000;
+    }
+    if (sw & 2) {
+        key |= 0x4000;
+    }
+    if (sw & 4) {
+        key |= 0x1000;
+    }
+    if (sw & 8) {
+        key |= 0x2000;
+    }
+    if (sw & 0x100) {
+        key |= 0x800;
+    }
+    if (sw & 0x200) {
+        key |= 0x400;
+    }
+    if (sw & 0x400) {
+        key |= 0x200;
+    }
+    if (sw & 0x10) {
+        key |= 0x100;
+    }
+    if (sw & 0x20) {
+        key |= 0x80;
+    }
+    if (sw & 0x40) {
+        key |= 0x40;
+    }
+    if (sw & 0x8000) {
+        key |= 0x20;
+    }
+    ptr = &replay_rec_ptr[id];
+    n = *ptr;
+    off = id * 0x1AB2;
+    n2 = n * 2;
+    q = (u16 *)(n2 + ((s32)(ReplayWork.a + 0x412) + off));
+    *q = key;
+    t = replay_key_timer[id];
+    if (t != 0) {
+        v = t & 0xFFFF;
+        if (v > 15) {
+            *q |= 0x10;
+            *(u16 *)(n2 + ((s32)(ReplayWork.a + 0x414) + off)) = t;
+            *ptr += 2;
+        } else {
+            *q |= v & 0xF;
+            *ptr += 1;
+        }
+        replay_key_timer[id] = 0;
+    } else {
+        *ptr += 1;
+    }
+    (&ReplayWork.f2C_u16)[id] = *ptr;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_main);
 
