@@ -564,7 +564,87 @@ void ce_pcng_01(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
+static void cs_c_edit_plt_defcol(void);
+void ce_dcol(void);
+void ce_dcol(void) {
+    s32 swr;
+    s32 sw;
+    s16 old;
+    s8 *p;
+
+    p = &Sys->unk_000[6];
+    switch (*p) {
+    case 0:
+        *p += 1;
+        cs_c_edit_plt_backup();
+        cs_c_edit_plt_defcol();
+    case 1:
+        swr = (u16)op_swdata();
+        if (swr != 0) {
+            sw = swr & 0xFFFF;
+            old = color_edit_work.bytes[5];
+            if (sw & 4) {
+                color_edit_work.bytes[5] = ((s8)old + 7) % 8;
+            } else if (sw & 8) {
+                color_edit_work.bytes[5] = ((s8)old + 1) % 8;
+            }
+            if (old != color_edit_work.bytes[5]) {
+                cs_snd_cur2(0);
+                cs_c_edit_plt_defcol();
+            }
+            if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+                cs_snd_can(0);
+                cs_c_edit_plt_undo();
+                Sys->unk_000[6] = 0;
+                Sys->unk_000[5] = 0;
+            } else if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+                cs_snd_ok(0);
+                if (color_edit_work.bytes[9] & 1) {
+                    Sys->unk_000[6] += 1;
+                    color_edit_work.bytes[0xF] = 0;
+                } else {
+                    Sys->unk_000[6] = 0;
+                    Sys->unk_000[5] = 0;
+                    player_work[color_edit_work.bytes[0xC]].unk_025 = color_edit_work.bytes[5];
+                    cs_c_edit_plt_init();
+                }
+                return;
+            }
+        }
+        break;
+    case 2:
+        mes_window(4, 1);
+        swr = (u16)op_swdata();
+        old = color_edit_work.bytes[0xF];
+        if (swr != 0) {
+            sw = swr & 0xFFFF;
+            if (sw & 4) {
+                color_edit_work.bytes[0xF] = ((s8)old + 1) % 2;
+            } else if (sw & 8) {
+                color_edit_work.bytes[0xF] = ((s8)old + 1) % 2;
+            }
+            if (old != color_edit_work.bytes[0xF]) {
+                cs_snd_cur2(0);
+            }
+            if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+                cs_snd_can(0);
+                Sys->unk_000[6] -= 1;
+            } else if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+                cs_snd_ok(0);
+                if (color_edit_work.bytes[0xF] == 0) {
+                    Sys->unk_000[6] -= 1;
+                } else {
+                    color_edit_work.bytes[9] |= 1;
+                    Sys->unk_000[6] = 0;
+                    Sys->unk_000[5] = 0;
+                    player_work[color_edit_work.bytes[0xC]].unk_025 = color_edit_work.bytes[5];
+                    cs_c_edit_plt_init();
+                }
+            }
+        }
+        break;
+    }
+}
 
 static s32 ce_work_set(void);
 static void cs_c_edit_plt_editinit(void);
@@ -826,7 +906,6 @@ static M2C_UNK cs_c_edit_plt_kage(void) {
     } while (i < 16);
 }
 
-static void cs_c_edit_plt_defcol(void);
 static void cs_c_edit_plt_defcol(void) {
     u8 *b; ColorRam[8] = 1; b = (u8 *)RAM_FREE_WORK_START + 0x700000; cpsprpltset((s32)(b + *(s32 *)b + (color_edit_work.bytes[5] << 6)), 0, 1);
 }
