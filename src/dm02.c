@@ -431,7 +431,133 @@ static void dm02_move_009_sub(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_010);
+static void dm02_00_set3(PLW *wk);
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+extern s8 dm02_010_tbl[8];
+extern f32 dm02_ang_tbl[5][3];
+void dm02_move_010(PLW *wk);
+void dm02_move_010(PLW *wk) {
+    typedef struct { f32 x, y, z; } V3;
+    s32 id;
+    s8 t;
+    u8 n;
+    f32 f;
+
+    t = wk->unk_004;
+    switch (t) {
+    case 0:
+        if ((s32)SelectWork.unk_0A < wk->timer) {
+            break;
+        }
+        wk->unk_004 = t + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 8;
+        *(V3 *)&wk->unk_030 = *(V3 *)dm02_010_pos_tbl[(u8)wk->unk_021];
+        *(V3 *)&wk->unk_07C = *(V3 *)dm02_ang_tbl[0];
+        if (wk->unk_022 == 0) {
+            wk->disp_flags |= 0x400;
+            wk->scale_x_bits = 0;
+            wk->scale_y_bits = 0;
+            wk->scale_z_bits = 0;
+            wk->timer2 = 0;
+        }
+    case 1:
+        if (wk->unk_022 == 0) {
+            if (++wk->timer2 >= 120) {
+                wk->timer2 = 0;
+            }
+            f = stg_tblmove_calc(dm02_010_tbl, 120, wk->timer2, 2);
+            wk->scale_x = f;
+            wk->scale_z = f;
+            wk->scale_y = f;
+        }
+        n = wk->unk_021;
+        switch (player_work[n].unk_518[0x15]) {
+        case 1:
+            if (wk->unk_022 != 0) {
+                id = 0x43;
+            } else {
+                id = 0x3D;
+            }
+            break;
+        case 2:
+            switch (SelectWork.unk_16[n]) {
+            case 0:
+                *(V3 *)&wk->unk_030 = *(V3 *)dm02_010_pos_tbl[n];
+                *(V3 *)&wk->unk_07C = *(V3 *)dm02_ang_tbl[0];
+                if (wk->unk_022 != 0) {
+                    id = 0x44;
+                } else {
+                    id = 0x3E;
+                }
+                break;
+            case 1:
+                *(V3 *)&wk->unk_030 = ((V3 *)dm02_010_pos_tbl[2])[(u8)n];
+                *(V3 *)&wk->unk_07C = *(V3 *)dm02_ang_tbl[0];
+                if (wk->unk_022 != 0) {
+                    id = 0x45;
+                } else {
+                    id = 0x3F;
+                }
+                break;
+            case 2:
+                *(V3 *)&wk->unk_030 = ((V3 *)dm02_010_pos_tbl[2])[(u8)n];
+                *(V3 *)&wk->unk_07C = *(V3 *)dm02_ang_tbl[4];
+                if (wk->unk_022 != 0) {
+                    id = 0x45;
+                } else {
+                    id = 0x3F;
+                }
+                break;
+            }
+            break;
+        case 3:
+            if (wk->unk_022 != 0) {
+                id = 0x46;
+            } else {
+                id = 0x40;
+            }
+            id += SelectWork.unk_16[n];
+            break;
+        }
+        if (wk->vel_x != id) {
+            wk->vel_x = id;
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        if (SelectWork.unk_18 & (1 << (u8)wk->unk_021)) {
+            if (wk->unk_022 == 0) {
+                wk->unk_004++;
+                wk->timer = 50;
+                dm02_00_set3(wk);
+                return;
+            }
+            wk->unk_004 = 3;
+            return;
+        }
+        break;
+    case 2:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004++;
+            wk->scale_z_bits = 0;
+            wk->scale_y_bits = 0;
+            wk->scale_x_bits = 0;
+            wk->timer = 0;
+            return;
+        }
+        if (++wk->timer2 >= 8) {
+            wk->timer2 = 0;
+        }
+        f = stg_tblmove_calc(dm02_010_tbl, 8, wk->timer2, 2);
+        wk->scale_x = f;
+        wk->scale_z = f;
+        wk->scale_y = f;
+        break;
+    case 3:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_011);
 
@@ -684,7 +810,6 @@ void dm02_00_set2(void) {
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];
 extern f32 dm02_ang_tbl[5][3];
-static void dm02_00_set3(PLW *wk);
 static void dm02_00_set3(PLW *wk) {
     struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
     struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
