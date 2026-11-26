@@ -420,6 +420,9 @@ void ce_pcng_00(void) {
     }
 }
 
+static void cs_c_edit_plt_defcol(void);
+static void cs_c_edit_plt_undo(void);
+extern u8 shift_tbl[4];
 INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
