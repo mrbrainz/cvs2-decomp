@@ -1645,7 +1645,85 @@ static s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", blocking_ok_ck);
+s8 blocking_ok_ck(PLW *wk, ATKBOX *ab) {
+    s8 flg;
+    PLW *opp;
+
+    opp = wk->opp;
+    flg = ab->unk_16[0];
+    if (wk->unk_004 == 1 && wk->unk_005 == 0 && !(wk->unk_006 == 5 || wk->unk_006 == 7 || wk->unk_006 == 8 || wk->unk_006 == 9 || wk->unk_006 == 0x13
+        || wk->unk_006 == 0x10 || wk->unk_006 == 0xA || wk->unk_006 == 0xE || wk->unk_006 == 0x11
+        || wk->unk_006 == 0xB || wk->unk_006 == 0xC)) {
+    wk->unk_257 = 0;
+    if (wk->unk_1EA[1] == 1) {
+        switch (Sys->unk_12E[wk->unk_548]) {
+        case 0: case 1: case 2: case 3: case 6: case 7:
+        case 8: case 9: case 10: case 11: case 12: case 13:
+            break;
+        case 4:
+            wk->unk_248[2] = 1;
+            break;
+        case 5:
+            if (Rnd() & 1) wk->unk_248[2] = 1;
+            break;
+        }
+    }
+    if (wk->unk_15A) return 0;
+    if (Sys->unk_13E || Sys->unk_13B || wk->unk_17C[4] || wk->unk_1F7 || opp->unk_1F7 || wk->unk_15A || Sys->unk_032) return 0;
+    if (wk->unk_248[2]) {
+        if (wk->unk_157 == 0) {
+            if (wk->unk_1CF == 0 && wk->unk_1D0 == 3) {
+                if (wk->unk_1D1 == 2) {
+                    if (wk->wait_timer) return 0;
+                } else return 0;
+            }
+            if (!(flg & 1)) return 1;
+            if (!(flg & 2)) return 2;
+        } else if (wk->unk_1CF == 0 && wk->unk_1D0 == 3 && (wk->unk_1D1 == 1 || (u32)(wk->unk_1D1 - 4) < 3)) {
+            if (wk->unk_159 != -1 && !(flg & 4)) return 3;
+        } else if (wk->unk_1CF == 0 && wk->unk_1D0 == 0xD && !(flg & 4)) {
+            return 3;
+        }
+    }
+    if (wk->unk_1EA[1] == 0) return 0;
+    if (wk->unk_549) {
+        if (ab->kind != 2 && (Rnd() & 0x7F) < wk->unk_1DD) {
+            if (wk->unk_157 == 0) {
+                if (wk->unk_157 == 0) {
+                if (wk->unk_1CF == 0 && wk->unk_1D0 == 3) {
+                    if (wk->unk_1D1 == 2) {
+                        if (wk->wait_timer) return 0;
+                    } else return 0;
+                }
+                if (!(flg & 1)) return 1;
+                if (!(flg & 2)) return 2;
+                }
+            } else if (wk->unk_1CF == 0 && wk->unk_1D0 == 3 && (wk->unk_1D1 == 1 || (u32)(wk->unk_1D1 - 4) < 3)) {
+                if (wk->unk_159 != -1 && !(flg & 4)) return 3;
+            } else if (wk->unk_1CF == 0 && wk->unk_1D0 == 0xD && !(flg & 4)) {
+                return 3;
+            }
+        }
+        return 0;
+    }
+    if (wk->unk_157 == 0) {
+        if (wk->unk_1CF == 0 && wk->unk_1D0 == 3) {
+            if (wk->unk_1D1 == 2) {
+                if (wk->wait_timer) return 0;
+            } else return 0;
+        }
+        if (wk->unk_1B9[4] && !(flg & 1)) return 1;
+        if (wk->unk_1B9[5] && !(flg & 2)) return 2;
+    } else if (wk->unk_1B9[6]) {
+        if (wk->unk_1CF == 0 && wk->unk_1D0 == 3 && (wk->unk_1D1 == 1 || (u32)(wk->unk_1D1 - 4) < 3)) {
+            if (wk->unk_159 != -1 && !(flg & 4)) return 3;
+        } else if (wk->unk_1CF == 0 && wk->unk_1D0 == 0xD && !(flg & 4)) {
+            return 3;
+        }
+    }
+    }
+    return 0;
+}
 
 void ef_blocking_set(PLW *, s32, s32);
 void blocking_set(PLW *wk, PLW *atk, u8 kind) {

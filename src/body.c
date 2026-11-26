@@ -509,7 +509,7 @@ extern s32 SystemSleep;
 M2C_UNK CS_PauseCheck();
 M2C_UNK CS_PauseMove();
 M2C_UNK akebono_pull();
-M2C_UNK game_round_next();
+M2C_UNK game_round_next(void);
 void body_main(void);
 void body_main(void) {
     PLW *temp_v1_3;
@@ -1119,7 +1119,140 @@ static void game_round_end_ck(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", game_round_next);
+static void stage_clr_check(PLW *arg0, void *arg1);
+static void round_win_cnt_up(void *arg0);
+M2C_UNK game_round_next(void) {
+#pragma divbyzerocheck on
+    PLW *p1;
+    PLW *p2;
+    s32 r1;
+    s32 r2;
+    s16 v2;
+
+    p1 = &player_work[0];
+    p2 = &player_work[1];
+    r1 = player_work[0].unk_144 * 100 / player_work[0].unk_148;
+    v2 = p2->unk_144;
+    r2 = v2 * 100 / p2->unk_148;
+    if (player_work[0].unk_144 < 0) {
+        r1 = -1;
+    }
+    if (v2 < 0) {
+        r2 = -1;
+    }
+    if (p1->unk_144 < 0 && v2 < 0) {
+        p1->unk_17C[4] = -1;
+        p2->unk_17C[4] = -1;
+        Sys->unk_03B[0xD6] = -1;
+        Sys->unk_13F[4] = 1;
+    } else if (r1 == r2) {
+        p1->unk_17C[4] = -1;
+        p2->unk_17C[4] = -1;
+        Sys->unk_03B[0xD6] = -1;
+        Sys->unk_13F[4] = 2;
+    } else {
+        if (r2 < r1) {
+            p1->unk_17C[4] = 1;
+            p2->unk_17C[4] = 2;
+            Sys->unk_03B[0xD6] = 0;
+        } else {
+            p1->unk_17C[4] = 2;
+            p2->unk_17C[4] = 1;
+            Sys->unk_03B[0xD6] = 1;
+        }
+        if (Sys->unk_13B != 0) {
+            Sys->unk_13F[4] = 3;
+        } else {
+            Sys->unk_13F[4] = 0;
+        }
+    }
+    Sys->unk_13F[7] = 0;
+    if (Sys->unk_03B[0xD6] != 0) {
+        round_win_cnt_up(p2);
+        stage_clr_check(p1, p2);
+    }
+    if (Sys->unk_03B[0xD6] != 1) {
+        round_win_cnt_up(p1);
+        stage_clr_check(p2, p1);
+    }
+    switch (Sys->unk_03B[0xB]) {
+    case 0:
+        if (Sys->unk_03B[0xD5] != 0) {
+            if (Sys->unk_03B[0xC8] == 1) {
+                player_work[0].unk_4D2[9]++;
+                if (player_work[0].unk_4D2[9] > 99) {
+                    player_work[0].unk_4D2[9] = 99;
+                }
+            } else if (Sys->unk_03B[0xC8] == 2) {
+                player_work[1].unk_4D2[9]++;
+                if (player_work[1].unk_4D2[9] > 99) {
+                    player_work[1].unk_4D2[9] = 99;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(Sys, s8 *, 0x163) > 0x62) {
+            break;
+        }
+    case 5:
+        if (Sys->unk_03B[0xC8] == 1) {
+            player_work[0].unk_4D2[9]++;
+            if (player_work[0].unk_4D2[9] > 99) {
+                player_work[0].unk_4D2[9] = 99;
+            }
+        } else if (Sys->unk_03B[0xC8] == 2) {
+            player_work[1].unk_4D2[9]++;
+            if (player_work[1].unk_4D2[9] > 99) {
+                player_work[1].unk_4D2[9] = 99;
+            }
+        }
+        break;
+    case 1:
+        if (Sys->unk_03B[0xC8] == 1) {
+            player_work[0].unk_546++;
+            if (player_work[0].unk_546 > 999) {
+                player_work[0].unk_546 = 999;
+            }
+        } else if (Sys->unk_03B[0xC8] == 2) {
+            player_work[1].unk_546++;
+            if (player_work[1].unk_546 > 999) {
+                player_work[1].unk_546 = 999;
+            }
+        }
+        break;
+    }
+    if (Sys->unk_03B[0xD6] != -1) {
+        round_end_nando();
+    }
+    if (Sys->unk_03B[0xCB] == 0) {
+        if (Sys->unk_03B[0xD6] == 0) {
+            load_req_player(p2, p2->chr_id, 1);
+        } else {
+            load_req_player(p1, p1->chr_id, 1);
+        }
+    } else if (Sys->unk_03B[0x1E] != 0) {
+        switch (Sys->unk_03B[0xB]) {
+        case 0:
+        case 5:
+            load_req(8);
+            load_req(0x16);
+            load_req_win_message();
+            break;
+        case 1:
+            load_req(0x31);
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 6:
+        case 7:
+        case 8:
+            break;
+        }
+    }
+}
+#pragma divbyzerocheck off
 
 void BossBattleCheck(void);
 static void next_demo_ck(void) {
@@ -1199,7 +1332,6 @@ INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc);
 INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc_s);
 
 static void complete_check();
-static void stage_clr_check(PLW *arg0, void *arg1);
 static void stage_clr_check(PLW *arg0, void *arg1) {
     s32 temp_a2;
     s32 temp_a2_3;
@@ -1233,7 +1365,6 @@ static void stage_clr_check(PLW *arg0, void *arg1) {
     }
 }
 
-static void round_win_cnt_up(void *arg0);
 static void round_win_cnt_up(void *arg0) {
     struct { s8 p[0x53c]; s8 v; } *fa_arg0_53C;
 
