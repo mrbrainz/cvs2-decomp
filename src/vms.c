@@ -1103,7 +1103,7 @@ extern u8 CS_net_BlackList2[];
 extern u8 CS_tone_pulse;
 extern u8 CS_outside_flag;
 extern u8 CS_outside_number[];
-void make_savedata(s32 arg0);
+void make_savedata();
 void make_savedata(s32 arg0) {
     u32 i;
     s8 *src;
