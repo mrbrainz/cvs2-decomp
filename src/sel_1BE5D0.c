@@ -1155,4 +1155,91 @@ void sel_item10_11(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_12);
+extern s32 cursor_point[][2];
+void sel_item10_12(PLW *wk) {
+    s16 t;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32)SelectWork.unk_0A < 0x6E) {
+            break;
+        }
+        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+            wk->unk_002 = 0;
+            Push_work(wk);
+            break;
+        }
+        if (wk->unk_001 == 0) {
+            wk->unk_038 = -13.15f;
+        } else {
+            wk->unk_038 = -13.18f;
+        }
+        wk->disp_flags |= 0x401;
+        wk->unk_004 += 1;
+        wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 0][0];
+        wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 0][1];
+        wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 0][2];
+        wk->timer = 0;
+        wk->unk_005 = 0;
+        wk->unk_002 = 1;
+    case 1:
+        wk->unk_030 = (f32)(cursor_point[wk->unk_001][0] * 3696875 - 1119700000) / 100000000.0f;
+        wk->unk_034 = (f32)(cursor_point[wk->unk_001][1] * 3696875 - 1168700000) / 100000000.0f;
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer + 1;
+            wk->timer = t;
+            if (t >= 8) {
+                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 1][0];
+                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 1][1];
+                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 1][2];
+                wk->unk_005 += 1;
+                wk->timer = 0;
+            } else {
+                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 0][0] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 1][0] - p_col_tbl[wk->unk_001 * 4 + 0][0]) / 8.0f);
+                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 0][1] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 1][1] - p_col_tbl[wk->unk_001 * 4 + 0][1]) / 8.0f);
+                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 0][2] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 1][2] - p_col_tbl[wk->unk_001 * 4 + 0][2]) / 8.0f);
+            }
+            break;
+        case 1:
+            t = wk->timer + 1;
+            wk->timer = t;
+            if (t >= 12) {
+                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 2][0];
+                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 2][1];
+                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 2][2];
+                wk->unk_005 += 1;
+                wk->timer = 0;
+            } else {
+                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 1][0] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 2][0] - p_col_tbl[wk->unk_001 * 4 + 1][0]) / 12.0f);
+                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 1][1] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 2][1] - p_col_tbl[wk->unk_001 * 4 + 1][1]) / 12.0f);
+                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 1][2] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 2][2] - p_col_tbl[wk->unk_001 * 4 + 1][2]) / 12.0f);
+            }
+            break;
+        case 2:
+            t = wk->timer + 1;
+            wk->timer = t;
+            if (t >= 24) {
+                wk->unk_005 += 1;
+                wk->timer = 0;
+            }
+            break;
+        case 3:
+            t = wk->timer + 1;
+            wk->timer = t;
+            if (t >= 10) {
+                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 3][0];
+                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 3][1];
+                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 3][2];
+                wk->unk_005 = 0;
+                wk->timer = 0;
+            } else {
+                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 2][0] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 3][0] - p_col_tbl[wk->unk_001 * 4 + 2][0]) / 10.0f);
+                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 2][1] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 3][1] - p_col_tbl[wk->unk_001 * 4 + 2][1]) / 10.0f);
+                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 2][2] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 3][2] - p_col_tbl[wk->unk_001 * 4 + 2][2]) / 10.0f);
+            }
+            break;
+        }
+        break;
+    }
+}
