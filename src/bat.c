@@ -411,9 +411,39 @@ void bat_800(PLW *wk) {
     bat_800_jp__223[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_800_init);
-
 void bat_800_move(PLW *wk);
+void bat_800_init(PLW *arg0);
+void bat_800_init(PLW *arg0) {
+    PLW *temp_t0;
+    u8 *p;
+    s32 temp_s2;
+
+    temp_t0 = arg0->owner;
+    p = (u8 *)arg0 + 0xC0;
+    arg0->unk_004 += 1;
+    arg0->unk_002 = 1;
+    arg0->unk_0BC[0x34] = 8;
+    arg0->dir = temp_t0->dir;
+    *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_t0 + 0x3C);
+    temp_s2 = temp_t0->pos_y;
+    arg0->pos_y = temp_s2 + (s32)(56.0f * arg0->unk_04C);
+    arg0->vel_y = bat_80_data[arg0->unk_020 * 6 + 1];
+    arg0->acc_y = bat_80_data[arg0->unk_020 * 6 + 4];
+    *(s32 *)(p + 0x18) = bat_80_data[arg0->unk_020 * 6 + 5];
+    if (arg0->dir != 0) {
+        arg0->vel_x = bat_80_data[arg0->unk_020 * 6 + 0];
+        arg0->acc_x = bat_80_data[arg0->unk_020 * 6 + 2];
+        *(s32 *)(p + 0x14) = bat_80_data[arg0->unk_020 * 6 + 3];
+    } else {
+        arg0->vel_x = -bat_80_data[arg0->unk_020 * 6 + 0];
+        arg0->acc_x = -bat_80_data[arg0->unk_020 * 6 + 2];
+        *(s32 *)(p + 0x14) = -bat_80_data[arg0->unk_020 * 6 + 3];
+    }
+    arg0->timer = 0x3C;
+    ef_char_set(arg0, *(u8 **)(p + 0x1C), 1);
+    bat_800_move(arg0);
+}
+
 void bat_800_move(PLW *wk) {
     u8 *p = (u8 *)wk + 0xC0;
     s32 temp_a3;
