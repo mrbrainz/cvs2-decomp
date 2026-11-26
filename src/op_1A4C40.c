@@ -1144,7 +1144,27 @@ static s32 op_change_ck(void) {
     return op_buff[0].unk_20[15] != CS_Option_Work.unk_20[15];
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", yes_no_disp_yu);
+void yes_no_disp_yu(s32 flag, s32 y) {
+    s32 col[2] = {0x11, 0x11};
+    s32 fptosi(f32);
+    s32 GTrPrint(s32, s32, s32, const char *, ...);
+    extern char *mes_yn_tbl0;
+    extern char *mes_yn_tbl1;
+    extern char anon_750_003CCA98[];
+    f32 x;
+    f32 z;
+
+    if (flag != 0) {
+        col[0] = 0x14;
+    } else {
+        col[1] = 0x14;
+    }
+    GTrPrint(fptosi((x = 320.0f) - 5.0f), y, 0x10, anon_750_003CCA98);
+    x = (z = 320.0f) - 60.0f;
+    GTrPrint(fptosi(10.0f + x), y, col[0], mes_yn_tbl0);
+    GTrPrint(fptosi(10.0f + (60.0f + x)), y, col[1], mes_yn_tbl1);
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", yes_no_disp_yu2);
 
