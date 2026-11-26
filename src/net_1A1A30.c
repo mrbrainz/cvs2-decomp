@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 net_rule_set(void *arg0);
 extern union { s32 w[0x3980 / 4]; u8 v_u8[0x3980 / 1]; } ReplayWork;
 void gouki_mp_on();
 void hibiki_mp_on0();
@@ -325,7 +326,68 @@ void net_rule_default(NET_RULE *r) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_rule_set);
+s32 net_rule_set(void *arg0) {
+    NET_RULE *r = arg0;
+    s32 i;
+    s32 v;
+    s32 u;
+    s32 off;
+    s32 k;
+    s32 *up;
+    s8 *g;
+    s8 *b;
+    NET_RULE *w;
+
+    w = (NET_RULE *)NET_NETRULE_WORK;
+    *w = *r;
+    CS_net_rule = w;
+    b = (s8 *)r;
+    Sys->unk_03A = b[0];
+    Sys->unk_033[5] = b[1];
+    Sys->unk_033[6] = b[2];
+    Sys->unk_03B[2] = b[3];
+    Sys->unk_137[0] = b[5];
+    Sys->unk_137[1] = b[6];
+    Sys->unk_137[2] = b[7];
+    Sys->unk_152[0] = b[8];
+    Sys->unk_137[3] = 0;
+    Sys->unk_126[5] = b[9];
+    Sys->unk_126[4] = b[0xA];
+    M2C_FIELD(Sys, s8 *, 0x174) = b[0xB];
+    M2C_FIELD(Sys, s8 *, 0x175) = b[0xC];
+    M2C_FIELD(Sys, s8 *, 0x163) = b[0x10];
+    M2C_FIELD(Sys, s8 *, 0x1E1) = b[0x11];
+    M2C_FIELD(Sys, s8 *, 0x1E2) = b[0x12];
+    Sys->unk_03B[0x19] = 2;
+    Sys->unk_03B[0x13] = 0;
+    if (Sys->unk_126[5] == 1 && Sys->unk_126[4] != 0) {
+        Sys->unk_03B[0x13] = 1;
+    }
+    if (Sys->unk_126[5] != 0 && Sys->unk_126[4] == 0) {
+        Sys->unk_03B[0x13] = 2;
+    }
+    for (i = 0; i < 2; i++) {
+        Sys->unk_126[6 + i] = 0;
+        Sys->unk_12E[i] = 0;
+        Sys->unk_130[i] = b[4];
+        Sys->unk_132[i] = 0;
+        M2C_FIELD(&Sys->unk_000[i], s8 *, 0x182) = 0;
+        Sys->unk_158[i] = 0;
+    }
+    up = UsePlayer;
+    M2C_FIELD(Sys, s8 *, 0x179) = CS_Option_Work.unk_1F | ((s8 *)CS_net_vsconf)[0x228];
+    for (i = 0; i < 2; i++) {
+        v = *(s32 *)(CS_net_vsconf + i * 4 + 0x1E8);
+        u = *up++;
+        M2C_FIELD(&Sys->unk_000[i * 4], s32 *, 0x164) = r->w[i] & (r->w[i + 2] | (v | u));
+    }
+    for (i = 0, off = 0, k = 0; i < 2; i++, off += 0x14, k += 2) {
+        g = (s8 *)CS_net_vsconf + off;
+        M2C_FIELD((u8 *)Sys + (1 - USER_PL_ID) * 4 + k, s16 *, 0x1D4) = (g[0x213] << 15) | ((g[0x212] << 14) | ((g[0x211] << 13) | ((g[0x210] << 12) | ((g[0x20F] << 11) | ((g[0x20E] << 10) | ((g[0x20D] << 9) | ((g[0x20C] << 8) | ((g[0x20B] << 7) | ((g[0x20A] << 6) | ((g[0x209] << 5) | ((g[0x208] << 4) | ((g[0x207] << 3) | ((g[0x206] << 2) | (g[0x204] | (g[0x205] << 1)))))))))))))));
+        g = (s8 *)CS_net_vsconf + off;
+        M2C_FIELD((u8 *)Sys + (1 - USER_PL_ID) * 2 + i, s8 *, 0x1DC) = g[0x203];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_start);
 
