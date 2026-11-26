@@ -66,7 +66,7 @@ fn fake_coordinator(root: PathBuf) -> (String, Arc<Mutex<Vec<(String, Value)>>>)
                 let mut c5 = cand(5, "ss/433/chars/0001_8x8", "rejected"); // (audit field set only to test that filter)
                 c5["audit"] = json!("pending");
                 let mut c7 = cand(7, "tex/afs02_010_m20_0", "in_review");
-                let c8 = cand(8, "tex/afs02_010_m20_0", "rejected"); // rejected, but the key has one in review
+                let c8 = cand(8, "tex/afs02_010_m20_0", "rejected"); // rejected; the key's newer candidate waits for review
                 c7["calib"] = json!(true);
                 (200, json!({"reasons": ["halo", "other"], "recipes": ["lanczos-alpha", "seedvr2-lab-bleed"], "candidates": [c5, c7, c8]}))
             } else if target == "/api/review" && body["decision"] == "approve" && !approved {
@@ -133,8 +133,8 @@ fn candidate_index_files_and_review_call() {
     let cal = get(&m, "/api/gallery/items?state=calibration");
     assert_eq!((cal["count"].as_u64(), cal["items"][0]["key"].as_str()), (Some(1), Some("tex/afs02_010_m20_0.png")));
     let rej = get(&m, "/api/gallery/items?state=rejected");
-    assert_eq!((rej["count"].as_u64(), rej["items"][0]["key"].as_str()), (Some(1), Some("ss/433/chars/0001_8x8.png")),
-               "only keys whose candidates are all rejected (afs02_010_m20_0 has one in review)");
+    assert_eq!(rej["items"].as_array().unwrap().iter().map(|i| i["key"].as_str().unwrap()).collect::<Vec<_>>(),
+               ["tex/afs02_010_m20_0.png", "ss/433/chars/0001_8x8.png"], "rejected, none approved (one waits for review)");
     let aud = get(&m, "/api/gallery/items?state=audit");
     assert_eq!((aud["count"].as_u64(), aud["items"][0]["key"].as_str()), (Some(1), Some("ss/433/chars/0001_8x8.png")));
     let one = get(&m, "/api/gallery/items?key=tex%2Fafs02_010_m20_1.png");
