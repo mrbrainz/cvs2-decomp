@@ -19,7 +19,35 @@ void dial_select(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_initialize);
+typedef struct {
+    s32 unk_00;
+    u8 unk_04;
+    u8 unk_05;
+    u8 unk_06;
+    u8 unk_07;
+} COM_OPEN_PARAM;
+s32 ComInitialize(void);
+s32 ComOpen(void *);
+extern u8 tsgModemFound;
+void modem_initialize(void);
+void modem_initialize(void) {
+    COM_OPEN_PARAM param;
+
+    if (ComInitialize() == -2) {
+        tsgModemFound = 0;
+        return;
+    }
+    param.unk_04 = 1;
+    param.unk_05 = 0;
+    param.unk_06 = 0;
+    param.unk_07 = 6;
+    param.unk_00 = 0;
+    if ((u32)(ComOpen(&param) + 2) < 2U) {
+        tsgModemFound = 0;
+        return;
+    }
+    tsgModemFound = 1;
+}
 
 extern u8 COMconnect;
 s32 ComClose(s32);
@@ -204,7 +232,51 @@ INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", match_IO_read);
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", match_IO_get);
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", Add_BattleCount);
+extern s8 *CS_net_rule;
+extern u16 BATTLE_CNT;
+extern u16 WIN_CNT;
+extern u16 LOSE_CNT;
+extern u16 DRAW_CNT;
+extern u16 USER_BATTLE;
+extern u16 USER_WIN;
+extern u16 USER_LOSE;
+extern u16 USER_DRAW;
+extern u16 VS_USER_WIN;
+extern u16 VS_USER_LOSE;
+extern u16 VS_USER_DRAW;
+extern s8 USER_PL_ID;
+s32 win_player_ck(void);
+void Add_BattleCount(void);
+void Add_BattleCount(void) {
+    s32 w;
+
+    BATTLE_CNT++;
+    if (CS_net_rule[0x12] == 0) {
+        USER_BATTLE++;
+    }
+    w = win_player_ck();
+    if (w != -1) {
+        if (w == USER_PL_ID) {
+            WIN_CNT++;
+            if (CS_net_rule[0x12] == 0) {
+                USER_WIN++;
+                VS_USER_LOSE++;
+            }
+        } else {
+            LOSE_CNT++;
+            if (CS_net_rule[0x12] == 0) {
+                USER_LOSE++;
+                VS_USER_WIN++;
+            }
+        }
+    } else {
+        DRAW_CNT++;
+        if (CS_net_rule[0x12] == 0) {
+            USER_DRAW++;
+            VS_USER_DRAW++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", ReBattle_Rule_Check);
 
@@ -292,7 +364,20 @@ void rebattle_check03(void) {
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", tk_replay_save);
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", rebattle_check04);
+s32 tk_replay_save(void);
+extern u8 bgm_play_flag;
+void CpSnd_BGM_fade_out2(s32, s32);
+void rebattle_check04(void);
+void rebattle_check04(void) {
+    tk_sw_set();
+    if (tk_replay_save() != 0) {
+        COM_R_No_5 += 1;
+        Vs_Cnt_0 = 0x20;
+        COM_R_No_6 = 0;
+        CpSnd_BGM_fade_out2(0x1E, 0);
+        bgm_play_flag = 0;
+    }
+}
 
 extern s8 Play_Junle;
 extern u16 BATTLE_CNT;

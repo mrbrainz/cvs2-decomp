@@ -195,7 +195,25 @@ static s16 flPS2GetTextureVramBlock(void *tex) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetPaletteVramBlock);
+static s16 flPS2GetPaletteVramBlock(void *tex);
+static s16 flPS2GetPaletteVramBlock(void *tex);
+static s16 flPS2GetPaletteVramBlock(void *tex) {
+    s16 n;
+
+    if (M2C_FIELD(tex, s16 *, 0x1A) == 1) {
+        return 2;
+    }
+    switch (M2C_FIELD(tex, s32 *, 0x1C)) {
+    case 0:
+    case 1:
+        n = 4;
+        break;
+    case 2:
+        n = 4;
+        break;
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2ConvertTextureFromContext);
 

@@ -40,13 +40,41 @@ INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSeReq);
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSeChg);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrPortMasterVol);
+s32 SdrPortMasterVol(s32 arg0, s32 arg1);
+s32 SdrPortMasterVol(s32 arg0, s32 arg1) {
+    s32 *p;
+    s32 idx;
+
+    p = (void *)(sndque_tbl + sque_w_idx[0] * 8);
+    if (*p >= 0) {
+        return -1;
+    }
+    *p = ((((arg0 & 0xFF) << 16) | (arg1 & 0xFFFF)) & 0xFFFFFF) | 0x4C000000;
+    idx = sque_w_idx[0] + 1;
+    sque_w_idx[0] = idx;
+    sque_w_idx[0] = idx % 32;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", sdr_dmaadr_set);
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrDmaLoadReq);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrPortClr);
+s32 SdrPortClr(s32 arg0);
+s32 SdrPortClr(s32 arg0) {
+    s32 *p;
+    s32 idx;
+
+    p = (void *)(sndque_tbl + sque_w_idx[0] * 8);
+    if (*p >= 0) {
+        return -1;
+    }
+    *p = ((u32)((arg0 & 0xFF) << 16) & 0xFFFFFF) | 0x48000000;
+    idx = sque_w_idx[0] + 1;
+    sque_w_idx[0] = idx;
+    sque_w_idx[0] = idx % 32;
+    return 0;
+}
 
 extern u8 sndque_tbl[];
 extern s32 sque_w_idx[];
@@ -66,9 +94,37 @@ s32 SdrAllStop(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrPortStop);
+s32 SdrPortStop(s32 arg0);
+s32 SdrPortStop(s32 arg0) {
+    s32 *p;
+    s32 idx;
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSetOutputMode);
+    p = (void *)(sndque_tbl + sque_w_idx[0] * 8);
+    if (*p >= 0) {
+        return -1;
+    }
+    *p = ((u32)((arg0 & 0xFF) << 16) & 0xFFFFFF) | 0x4A000000;
+    idx = sque_w_idx[0] + 1;
+    sque_w_idx[0] = idx;
+    sque_w_idx[0] = idx % 32;
+    return 0;
+}
+
+s32 SdrSetOutputMode(s32 arg0);
+s32 SdrSetOutputMode(s32 arg0) {
+    s32 *p;
+    s32 idx;
+
+    p = (void *)(sndque_tbl + sque_w_idx[0] * 8);
+    if (*p >= 0) {
+        return -1;
+    }
+    *p = ((((arg0 != 0) ? 1 : 0) << 16) & 0xFFFFFF) | 0x42000000;
+    idx = sque_w_idx[0] + 1;
+    sque_w_idx[0] = idx;
+    sque_w_idx[0] = idx % 32;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", SdrSendReq);
 
@@ -145,6 +201,25 @@ s32 makebuff(u32 arg0, s32 arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff_ext);
+s32 makebuff_ext(u32 arg0, s32 arg1, s32 arg2);
+s32 makebuff_ext(u32 arg0, s32 arg1, s32 arg2) {
+    s32 idx;
+    s32 shift;
+
+    if (arg1 >= arg2 || arg1 > 4) {
+        return -1;
+    }
+    idx = sbuff_idx[0];
+    if (idx + arg2 >= 0x200) {
+        return -1;
+    }
+    shift = 0x18;
+    for (; arg1 > 0; arg1--) {
+        sbuff[idx++] = arg0 >> shift;
+        shift -= 8;
+    }
+    sbuff_idx[0] = idx;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", sending_req);

@@ -14,7 +14,9 @@ s64 TcpInitialize(void) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tcpinitialize", TcpOpen);
+s16 Ave_TcpOpen(s32, s32, s32);
+s64 TcpOpen(u32 *arg0);
+s64 TcpOpen(u32 *arg0) { s64 v = (s16)Ave_TcpOpen(arg0[0], ((u16*)arg0)[2], ((u16*)arg0)[3]); if (AveSifRPCResult == -2) return -2; switch (v) { case -2: case -3: case -6: case -7: v = -1; break; } return v; }
 
 s32 TcpStatus(s16 arg0, u16 *arg1);
 s32 TcpStatus(s16 arg0, u16 *arg1) {

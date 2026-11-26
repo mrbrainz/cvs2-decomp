@@ -59,13 +59,13 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_04);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_05);
 
-s32 Check_RecvData(u16 *);
+s32 Check_RecvData(u16 *arg0);
 s32 recv_data_lost(u16 *arg0);
-s32 Check_RecvData(u16 *);
+s32 Check_RecvData(u16 *arg0);
 s32 recv_data_lost(u16 *arg0);
-s32 Check_RecvData(u16 *);
+s32 Check_RecvData(u16 *arg0);
 s32 recv_data_lost(u16 *arg0);
-s32 Check_RecvData(u16 *);
+s32 Check_RecvData(u16 *arg0);
 s32 recv_data_lost(u16 *arg0);
 static void Acc_UserRegistResult(void);
 void lobby_act_00_06(void);
@@ -3124,7 +3124,15 @@ static void GetAnserString(void) {
     GetRecvDataString((void *)anser_string, (void *)recv_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Check_RecvData);
+s32 select_ps2(s32, void *, void *, s32);
+void recv_three_data(void *);
+s32 Check_RecvData(u16 *arg0) {
+    if (select_ps2(sock, recv_header, recv_work, 0x300) != 0) {
+        recv_three_data(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", recv_three_data);
 
