@@ -190,7 +190,179 @@ block_12:
     GameTransSet((s32 *) draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_init2);
+M2C_UNK sel_item10_set();
+M2C_UNK sel_item14_set();
+void pl_sel_init2(PLW *wk);
+void pl_sel_init2(PLW *wk) {
+    extern s32 cursor_point[][2];
+    extern s8 cursor_id[8][16];
+    extern s8 cursor_id_tbl[8][16];
+    extern u8 map_id[];
+    extern s8 map_id_tbl[];
+    extern u8 cursor_map[];
+    extern s8 cursor_map_tbl[];
+    SYS *s;
+    s8 *flg;
+    s32 *bits;
+    s8 *src;
+    s8 *dst;
+    s32 i;
+    s8 c;
+    s32 w;
+
+    sel_item00_set();
+    sel_item10_set();
+    sel_item14_set();
+    sel_item05_set();
+    SelectWork.unk_04[0] = 0;
+    SelectWork.unk_04[1] = 0;
+    SelectWork.unk_08 = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0x8C;
+    s = Sys;
+    flg = &s->unk_03B[0xC9];
+    if (*flg & 1) {
+        SelectWork.unk_0E[0][0] = 1;
+        SelectWork.unk_0E[0][1] = 5;
+        SelectWork.unk_06[0] = 0;
+        SelectWork.unk_12[0] = 0;
+        SelectWork.unk_19[0] = 4;
+        SelectWork.unk_1D[0] = 0;
+        SelectWork.unk_14[0] = 0xFF;
+    }
+    if (*flg & 2) {
+        SelectWork.unk_0E[1][0] = 0xE;
+        SelectWork.unk_0E[1][1] = 2;
+        SelectWork.unk_06[1] = 0;
+        SelectWork.unk_12[1] = 0;
+        SelectWork.unk_19[1] = 4;
+        SelectWork.unk_1D[1] = 0;
+        SelectWork.unk_14[1] = 0xFF;
+    }
+    player_work[0].unk_001 = player_work[0].unk_518[4];
+    player_work[1].unk_001 = player_work[1].unk_518[4];
+    cursor_point[0][0] = 0x60;
+    cursor_point[0][1] = 0xE0;
+    cursor_point[1][0] = 0x200;
+    cursor_point[1][1] = 0x180;
+    s->unk_000[0x2E] = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0xE10;
+    screen_fade_set(-1, 0xA, 0);
+    reload_flag = 3;
+    src = cursor_id_tbl[0];
+    dst = cursor_id[0];
+    for (i = 0; i < 0x80; i++) {
+        c = *src;
+        if (c >= 0 && c < 0x30) {
+            w = ((s32 *)Sys)[c / 32 + 0x59];
+            if (w & (1 << (c % 32))) {
+                *dst++ = *src++;
+            } else {
+                *dst++ = -0x80;
+                src++;
+            }
+        } else if ((Sys->unk_03B[0x13] == 1 || Sys->unk_126[5] != 0) && (c == 0x31 || c == 0x33)) {
+            *dst++ = -0x80;
+            src++;
+        } else {
+            *dst++ = *src++;
+        }
+    }
+    for (i = 0; i < 0x168; i++) {
+        map_id[i] = map_id_tbl[i];
+    }
+    for (i = 0; i < 0x168; i++) {
+        cursor_map[i] = cursor_map_tbl[i];
+    }
+    s = Sys;
+    bits = (s32 *)((u8 *)s + 0x164);
+    if (!(bits[0] & 0x8000) && !(*(s32 *)((u8 *)s + 0x168) & 0x2000)) {
+        map_id[0x52] = 0x80;
+        map_id[0x66] = 0x80;
+        map_id[0x3F] = 0x80;
+        map_id[0x53] = 0x80;
+        map_id[0x67] = 1;
+        map_id[0x40] = 0x80;
+        cursor_map[0x52] = 1;
+        cursor_map[0x66] = 1;
+        map_id[0x54] = 0x30;
+        cursor_map[0x3F] = 3;
+        cursor_map[0x53] = 3;
+        cursor_map[0x67] = 0xA;
+        cursor_map[0x40] = 3;
+        cursor_map[0x54] = 0xA;
+    } else if (!(bits[0] & 0x8000)) {
+        map_id[0x52] = 0x80;
+        map_id[0x66] = 0x80;
+        map_id[0x53] = 0x2D;
+        map_id[0x67] = 1;
+        cursor_map[0x52] = 1;
+        cursor_map[0x66] = 1;
+        cursor_map[0x53] = 9;
+        cursor_map[0x67] = 0xA;
+    } else if (!(*(s32 *)((u8 *)s + 0x168) & 0x2000)) {
+        map_id[0x3F] = 0x80;
+        map_id[0x53] = 0xF;
+        map_id[0x40] = 0x80;
+        map_id[0x54] = 0x30;
+        cursor_map[0x3F] = 3;
+        cursor_map[0x53] = 0xB;
+        cursor_map[0x40] = 3;
+        cursor_map[0x54] = 0xA;
+    }
+    if (!(bits[0] & 0x80000000) && !(*(s32 *)((u8 *)s + 0x168) & 0x4000)) {
+        map_id[0x126] = 0x32;
+        map_id[0x13A] = 0x80;
+        map_id[0x113] = 0x12;
+        map_id[0x127] = 0x80;
+        map_id[0x13B] = 0x80;
+        map_id[0x114] = 0x80;
+        map_id[0x128] = 0x80;
+        cursor_map[0x126] = 0xC;
+        cursor_map[0x13A] = 4;
+        cursor_map[0x113] = 9;
+        cursor_map[0x127] = 2;
+        cursor_map[0x13B] = 4;
+        cursor_map[0x114] = 2;
+        cursor_map[0x128] = 2;
+    } else if (!(bits[0] & 0x80000000)) {
+        map_id[0x113] = 0x12;
+        map_id[0x127] = 0x2E;
+        map_id[0x114] = 0x80;
+        map_id[0x128] = 0x80;
+        cursor_map[0x113] = 9;
+        cursor_map[0x127] = 0xC;
+        cursor_map[0x114] = 2;
+        cursor_map[0x128] = 2;
+    } else if (!(*(s32 *)((u8 *)s + 0x168) & 0x4000)) {
+        map_id[0x126] = 0x32;
+        map_id[0x13A] = 0x80;
+        map_id[0x127] = 0x1F;
+        map_id[0x13B] = 0x80;
+        cursor_map[0x126] = 0xC;
+        cursor_map[0x13A] = 4;
+        cursor_map[0x127] = 9;
+        cursor_map[0x13B] = 4;
+    }
+    if (s->unk_03B[0x13] == 1 || s->unk_126[5] != 0) {
+        map_id[0x41] = 0x80;
+        map_id[0x55] = 0x30;
+        map_id[0x42] = 0x80;
+        map_id[0x56] = 0x21;
+        cursor_map[0x41] = 3;
+        cursor_map[0x55] = 0xB;
+        cursor_map[0x42] = 3;
+        cursor_map[0x56] = 0xA;
+        map_id[0x124] = 0x22;
+        map_id[0x138] = 0x80;
+        map_id[0x125] = 0x32;
+        map_id[0x139] = 0x80;
+        cursor_map[0x124] = 0xC;
+        cursor_map[0x138] = 4;
+        cursor_map[0x125] = 9;
+        cursor_map[0x139] = 4;
+    }
+    SelectWork.unk_00++;
+}
 
 extern u8 draw_dm00[];
 void pl_sel_demo(PLW *wk);
