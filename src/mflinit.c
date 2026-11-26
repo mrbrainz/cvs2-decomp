@@ -124,7 +124,7 @@ void mlPADConfigSet(s16 *arg0, s32 arg1) {
 void tarPADRead(void);
 void flupdate_pad_button_data(s32, s32);
 void flupdate_pad_on_cnt(s32);
-M2C_UNK flPADACRConf();
+void flPADACRConf(void);
 extern u8 NumOfValidPads;
 extern u8 tarpad_root[];
 void mlPADGetALL(void);
@@ -159,4 +159,118 @@ void mlPADGetALL(void) {
     flPADACRConf();
 }
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", flPADACRConf);
+void padconf_setup_depth(u8 *, u8, s32);
+extern u8 fllever_depth_flip_data[][4];
+extern u8 fllever_flip_data[][16];extern s32 flpad_io_map[];
+void flPADACRConf(void) {
+    u8 depth[24];
+    u8 *e;
+    s32 btn;
+    s32 *io;
+    s32 off;
+    u8 *cfg;
+    u8 *bp;
+    s16 i;
+    s32 mask;
+    s16 pad;
+
+    cfg = flpad_config;
+    pad = 0;
+    off = 0;
+    for (; pad < 4; pad++) {
+        u8 *pr = flpad_adr.root + off;
+        u32 raw = *(u32 *)(pr + 8);
+        s16 j;
+        u8 c;
+        mask = raw & 0xFFF0;
+        mask |= fllever_flip_data[cfg[0x20]][raw & 0xF];
+        mask |= fllever_flip_data[cfg[0x21]][(raw >> 16) & 0xF] << 16;
+        mask |= fllever_flip_data[cfg[0x22]][(raw >> 20) & 0xF] << 20;
+        bp = depth;
+        {
+            u8 *d;
+            for (j = 0, d = bp; j < 4; j++) {
+                *d = pr[fllever_depth_flip_data[cfg[0x20]][j] + 0x1C];
+                d++;
+            }
+        }
+        for (j = 4; j < 16; j++) {
+            depth[j] = (flpad_adr.root + off)[j + 0x1C];
+        }
+        for (j = 0; j < 16; j++) {
+            (off + flpad_adr.conf)[j + 0x1C] = 0;
+        }
+        io = flpad_io_map;
+        btn = 0;
+        for (i = 0; i < 0x18; i++) {
+            if (mask & *io) {
+                btn |= flpad_io_map[cfg[i]];
+            }
+            c = cfg[i];
+            if ((s32)c < 0x10) {
+                u8 *ent = (u8 *)(off + (s32)flpad_adr.conf) + c + 0x1C;
+                if ((s32)*ent < (s32)*bp) {
+                    *ent = *bp;
+                }
+            } else if ((s32)c > 0x18) {
+                padconf_setup_depth(flpad_adr.conf + off + 0x1C, *bp, flpad_io_map[c]);
+            }
+            io++;
+            bp++;
+        }
+        flupdate_pad_button_data((s32)(flpad_adr.conf + off), btn);
+        flupdate_pad_on_cnt((s32)(flpad_adr.conf + off));
+        e = flpad_adr.conf + off;
+        *(s32 *)(e + 0x44) = *(s32 *)(e + 0x10);
+        switch (cfg[0x21]) {
+        case 1:
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[22] = -((s16 *)e)[22];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[25] = 0x21C - ((s16 *)e)[25];
+            break;
+        case 2:
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[23] = -((s16 *)e)[23];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[25] = 0x168 - ((s16 *)e)[25];
+            break;
+        case 3:
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[22] = -((s16 *)e)[22];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[23] = -((s16 *)e)[23];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[25] = ((s16 *)e)[25] + 0xB4;
+            break;
+        }
+        switch (cfg[0x22]) {
+        case 1:
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[28] = -((s16 *)e)[28];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[31] = 0x21C - ((s16 *)e)[31];
+            break;
+        case 2:
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[29] = -((s16 *)e)[29];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[31] = 0x168 - ((s16 *)e)[31];
+            break;
+        case 3:
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[28] = -((s16 *)e)[28];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[29] = -((s16 *)e)[29];
+            e = flpad_adr.conf + off;
+            ((s16 *)e)[31] = ((s16 *)e)[31] + 0xB4;
+            break;
+        }
+        *(s16 *)(flpad_adr.conf + off + 0x32) %= 360;
+        *(s16 *)(flpad_adr.conf + off + 0x3E) %= 360;
+        flupdate_pad_stick_dir(flpad_adr.conf + off + 0x2C);
+        flupdate_pad_stick_dir(flpad_adr.conf + off + 0x38);
+        off += 0x88;
+        cfg += 0x2C;
+    }
+}
