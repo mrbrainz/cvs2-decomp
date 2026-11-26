@@ -101,7 +101,7 @@ s32 netEnter_UserInfomarion(PLW *arg0) {
 block_9:
         break;
     case 1:
-        entry_move();
+        entry_move(arg0);
         goto block_9;
     case 2:
         entry_exit(arg0);
