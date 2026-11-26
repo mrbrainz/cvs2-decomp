@@ -5514,6 +5514,7 @@ s32 pl_fdash_ck(void *arg0) {
 
 #include "common.h"
 #include "plw.h"
+void pl_ism_set(PLW *wk);
 void pl_gc_roll_set(PLW *wk);
 void pl_fdash_set(PLW *wk) {
     if (wk->unk_1E4[1] == -1) {
@@ -6547,7 +6548,470 @@ void pl_type_set(PLW *wk) {
     pl_init_jmp[wk->unk_001](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_ism_set);
+void pl_ism_set(PLW *wk) {
+    s32 m;
+    u8 n;
+    s8 c;
+    s16 t;
+
+    m = (u8)wk->unk_1D7[0];
+    switch (m) {
+    case 0:
+        wk->unk_1E9 = 0;
+        break;
+    case 1:
+        wk->unk_1E9 = 1;
+        break;
+    case 2:
+        wk->unk_1E9 = 2;
+        break;
+    case 3:
+        wk->unk_1E9 = 3;
+        break;
+    case 4:
+        wk->unk_1E9 = 4;
+        break;
+    case 5:
+        wk->unk_1E9 = 5;
+        break;
+    case 6:
+    case 7:
+        c = *(s8 *)(m + ((wk->unk_548 << 1) + (s32)Sys) + 0x1D6);
+        if (c == 6) {
+            wk->unk_1E9 = -1;
+        } else {
+            wk->unk_1E9 = c;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1E4[1] = 1;
+        break;
+    case 1:
+        wk->unk_1E4[1] = 1;
+        break;
+    case 2:
+        wk->unk_1E4[1] = 1;
+        break;
+    case 3:
+        wk->unk_1E4[1] = -1;
+        break;
+    case 4:
+        wk->unk_1E4[1] = -1;
+        break;
+    case 5:
+        wk->unk_1E4[1] = -1;
+        break;
+    case 6:
+    case 7:
+        t = *(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8);
+        if (t & 0x40) {
+            wk->unk_1E4[1] = 1;
+        } else if (t & 0x80) {
+            wk->unk_1E4[1] = -1;
+        } else {
+            wk->unk_1E4[1] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1EE[0] = 0;
+        break;
+    case 1:
+        wk->unk_1EE[0] = 0;
+        break;
+    case 2:
+        wk->unk_1EE[0] = 1;
+        break;
+    case 3:
+        wk->unk_1EE[0] = 1;
+        break;
+    case 4:
+        wk->unk_1EE[0] = 1;
+        break;
+    case 5:
+        wk->unk_1EE[0] = 1;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x2000) {
+            wk->unk_1EE[0] = 1;
+        } else {
+            wk->unk_1EE[0] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1ED = 1;
+        break;
+    case 1:
+        wk->unk_1ED = 0;
+        break;
+    case 2:
+        wk->unk_1ED = 0;
+        break;
+    case 3:
+        wk->unk_1ED = 0;
+        break;
+    case 4:
+        wk->unk_1ED = 0;
+        break;
+    case 5:
+        wk->unk_1ED = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x1000) {
+            wk->unk_1ED = 1;
+        } else {
+            wk->unk_1ED = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1E4[2] = 0;
+        break;
+    case 1:
+        wk->unk_1E4[2] = 1;
+        break;
+    case 2:
+        wk->unk_1E4[2] = 0;
+        break;
+    case 3:
+        wk->unk_1E4[2] = 0;
+        break;
+    case 4:
+        wk->unk_1E4[2] = 1;
+        break;
+    case 5:
+        wk->unk_1E4[2] = 1;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x8000) {
+            wk->unk_1E4[2] = 1;
+        } else {
+            wk->unk_1E4[2] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1E4[3] = 1;
+        break;
+    case 1:
+        wk->unk_1E4[3] = 0;
+        break;
+    case 2:
+        wk->unk_1E4[3] = 1;
+        break;
+    case 3:
+        wk->unk_1E4[3] = 1;
+        break;
+    case 4:
+        wk->unk_1E4[3] = 0;
+        break;
+    case 5:
+        wk->unk_1E4[3] = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x4000) {
+            wk->unk_1E4[3] = 1;
+        } else {
+            wk->unk_1E4[3] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1E4[4] = 1;
+        break;
+    case 1:
+        wk->unk_1E4[4] = 1;
+        break;
+    case 2:
+        wk->unk_1E4[4] = 0;
+        break;
+    case 3:
+        wk->unk_1E4[4] = -1;
+        break;
+    case 4:
+        wk->unk_1E4[4] = 1;
+        break;
+    case 5:
+        wk->unk_1E4[4] = 0;
+        break;
+    case 6:
+    case 7:
+        t = *(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8);
+        if (t & 0x100) {
+            wk->unk_1E4[4] = 1;
+        } else if (t & 0x200) {
+            wk->unk_1E4[4] = -1;
+        } else {
+            wk->unk_1E4[4] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1EA[0] = 0;
+        break;
+    case 1:
+        wk->unk_1EA[0] = 0;
+        break;
+    case 2:
+        wk->unk_1EA[0] = 0;
+        break;
+    case 3:
+        wk->unk_1EA[0] = 0;
+        break;
+    case 4:
+        wk->unk_1EA[0] = 0;
+        break;
+    case 5:
+        wk->unk_1EA[0] = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x4) {
+            wk->unk_1EA[0] = 1;
+        } else {
+            wk->unk_1EA[0] = 0;
+        }
+        break;
+    }
+    if (wk->unk_001 == 0xE) {
+        switch ((u8)wk->unk_1D7[0]) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            wk->unk_1EA[0] = 1;
+            break;
+        case 6:
+        case 7:
+            break;
+        }
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1F2[1] = 0;
+        break;
+    case 1:
+        wk->unk_1F2[1] = 0;
+        break;
+    case 2:
+        wk->unk_1F2[1] = 0;
+        break;
+    case 3:
+        wk->unk_1F2[1] = 0;
+        break;
+    case 4:
+        wk->unk_1F2[1] = 0;
+        break;
+    case 5:
+        wk->unk_1F2[1] = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x8) {
+            wk->unk_1F2[1] = 1;
+        } else {
+            wk->unk_1F2[1] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1EA[1] = 0;
+        break;
+    case 1:
+        wk->unk_1EA[1] = 0;
+        break;
+    case 2:
+        wk->unk_1EA[1] = 1;
+        break;
+    case 3:
+        wk->unk_1EA[1] = 0;
+        break;
+    case 4:
+        wk->unk_1EA[1] = 0;
+        break;
+    case 5:
+        wk->unk_1EA[1] = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x1) {
+            wk->unk_1EA[1] = 1;
+        } else {
+            wk->unk_1EA[1] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1EA[2] = 0;
+        break;
+    case 1:
+        wk->unk_1EA[2] = 0;
+        break;
+    case 2:
+        wk->unk_1EA[2] = 0;
+        break;
+    case 3:
+        wk->unk_1EA[2] = 0;
+        break;
+    case 4:
+        wk->unk_1EA[2] = 0;
+        break;
+    case 5:
+        wk->unk_1EA[2] = 1;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x2) {
+            wk->unk_1EA[2] = 1;
+        } else {
+            wk->unk_1EA[2] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1EE[1] = 0;
+        break;
+    case 1:
+        wk->unk_1EE[1] = 0;
+        break;
+    case 2:
+        wk->unk_1EE[1] = 0;
+        break;
+    case 3:
+        wk->unk_1EE[1] = 0;
+        break;
+    case 4:
+        wk->unk_1EE[1] = 0;
+        break;
+    case 5:
+        wk->unk_1EE[1] = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x20) {
+            wk->unk_1EE[1] = 1;
+        } else {
+            wk->unk_1EE[1] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1EE[2] = 0;
+        break;
+    case 1:
+        wk->unk_1EE[2] = 0;
+        break;
+    case 2:
+        wk->unk_1EE[2] = 0;
+        break;
+    case 3:
+        wk->unk_1EE[2] = 0;
+        break;
+    case 4:
+        wk->unk_1EE[2] = 0;
+        break;
+    case 5:
+        wk->unk_1EE[2] = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x10) {
+            wk->unk_1EE[2] = 1;
+        } else {
+            wk->unk_1EE[2] = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1F1 = 1;
+        break;
+    case 1:
+        wk->unk_1F1 = 1;
+        break;
+    case 2:
+        wk->unk_1F1 = 0;
+        break;
+    case 3:
+        wk->unk_1F1 = 1;
+        break;
+    case 4:
+        wk->unk_1F1 = 1;
+        break;
+    case 5:
+        wk->unk_1F1 = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x400) {
+            wk->unk_1F1 = 1;
+        } else {
+            wk->unk_1F1 = 0;
+        }
+        break;
+    }
+    n = wk->unk_1D7[0];
+    switch (n) {
+    case 0:
+        wk->unk_1F2[0] = 0;
+        break;
+    case 1:
+        wk->unk_1F2[0] = 0;
+        break;
+    case 2:
+        wk->unk_1F2[0] = 0;
+        break;
+    case 3:
+        wk->unk_1F2[0] = 0;
+        break;
+    case 4:
+        wk->unk_1F2[0] = 1;
+        break;
+    case 5:
+        wk->unk_1F2[0] = 0;
+        break;
+    case 6:
+    case 7:
+        if (*(s16 *)(n * 2 + ((wk->unk_548 << 2) + (s32)Sys) + 0x1C8) & 0x800) {
+            wk->unk_1F2[0] = 1;
+        } else {
+            wk->unk_1F2[0] = 0;
+        }
+        break;
+    }
+}
 
 void pl_walk_sub(PLW *wk) {
     if (wk->unk_022 == 0) {
