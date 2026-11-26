@@ -177,25 +177,6 @@
     "done_when": "A PNG of the arcade staff roll in the cvs2 player shows DECOMP & PORT / MR BRAINZ / LLM VIBES as the first entry in the game's style, followed by the unchanged original roll; P68 parity unchanged; table and draw addresses recorded in port/recomp/README.md."
    },
    {
-    "id": "P110",
-    "order": 26,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "P92"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Native VU1 microprograms (P92)",
-     "tools/recomp_vu1_native.py",
-     "tools/compilers/ps2recomp/ps2xRuntime/src/lib/vu/ps2_vu1_core.cpp progressXgkick"
-    ],
-    "title": "Native VU1 clipper programs: stores after a mid-run XGKICK and in-latency Q reads",
-    "description": "tools/recomp_vu1_native.py rejects the 7 multi-MPG clipper programs (param_0007_0002, 0007_0004, 0015_0002, 0030_0002, 0031_0002, 0032_0002, 0500_0004): six store to VU memory while an XGKICK started mid-program may still be copying (the stock core copies one qword per 2 cycles from memory as it is then), and 0007_0002 reads Q 2 pairs after an RSQRT (latency 13), so it sees the old Q unless stalls intervene. Supporting them needs the stock core's cycle count after the kick (its stall model), or a proof that the stores never overlap the packet, or a hand-over to the stock core at the kick. param_0031_0002 runs on the P68 path (756 runs, 2,268 resumes).",
-    "done_when": "The generator accepts the clipper programs it can prove; param_0031_0002 runs natively on the P68 path with CVS2_VU1_REPLAY and CVS2_VU1_DIFF of recorded flips that execute it at 0 differences and P68 hashes unchanged."
-   },
-   {
     "id": "P111",
     "order": 27,
     "phase": "Q9",
@@ -1058,6 +1039,7 @@
    "P10",
    "P109",
    "P11",
+   "P110",
    "P112",
    "P113",
    "P12",

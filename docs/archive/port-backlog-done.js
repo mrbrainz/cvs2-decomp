@@ -1020,6 +1020,26 @@
   "note": "2026-11-26: every selectable mode reached its exit on the O1 recomp hybrid with no Unimplemented or STALL (port/recomp/README.md Game-mode sweep (P89), pads in port/recomp/modes): arcade to boss, ending, staff roll, name entry and ranking; survival 40 wins to RESULT; training pause menu EXIT to title; VS match to result, replay save to card and replay playback; color edit; all six option pages with TIME LIMIT applied in the next fight; groove edit unlocked by the arcade clear, Circle cancels, EXIT to mode select. Mode tables mode_nml_tbl 0x3CAED0 / mode_sec_tbl 0x3CAED8 (MainMenu 0x151DB0); network id 5 is in neither table, so the game hides it. Test aid CVS2_TEST_ONE_HP / --one-hp and CVS2_TEST_FULL_HP / --full-hp added (27dab4a1). Static after the staff roll UNVERIFIED against PCSX2."
  },
  {
+  "id": "P110",
+  "order": 26,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P92"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Native VU1 microprograms (P92)",
+   "tools/recomp_vu1_native.py",
+   "tools/compilers/ps2recomp/ps2xRuntime/src/lib/vu/ps2_vu1_core.cpp progressXgkick"
+  ],
+  "title": "Native VU1 clipper programs: stores after a mid-run XGKICK and in-latency Q reads",
+  "description": "tools/recomp_vu1_native.py rejects the 7 multi-MPG clipper programs (param_0007_0002, 0007_0004, 0015_0002, 0030_0002, 0031_0002, 0032_0002, 0500_0004): six store to VU memory while an XGKICK started mid-program may still be copying (the stock core copies one qword per 2 cycles from memory as it is then), and 0007_0002 reads Q 2 pairs after an RSQRT (latency 13), so it sees the old Q unless stalls intervene. Supporting them needs the stock core's cycle count after the kick (its stall model), or a proof that the stores never overlap the packet, or a hand-over to the stock core at the kick. param_0031_0002 runs on the P68 path (756 runs, 2,268 resumes).",
+  "done_when": "The generator accepts the clipper programs it can prove; param_0031_0002 runs natively on the P68 path with CVS2_VU1_REPLAY and CVS2_VU1_DIFF of recorded flips that execute it at 0 differences and P68 hashes unchanged.",
+  "note": "2026-11-26 Done (opus-5.5): run-time kick guard instead of rejecting stores after a mid-run XGKICK (vu1n::kick_hit: a store k pairs after the kick into qword j is proven after the stock copy when k > 2j; otherwise the execution is undone from a data snapshot and runs on the stock core; guarded packets are submitted when the execution ends). Generator --all 48 of 49; param_0007_0002 stays stock (Q read 2 pairs after RSQRT, no cycle model). param_0031_0002 native on the P68 path: replay of flips 599-603 0 differences (105 runs, 315 resumes), CVS2_VU1_DIFF=6 3,570 executions 0 differences, P68 2,600 flips state and frame hashes match run_a with 465,446 native / 0 stock executions, 0 aborts. port/recomp/README.md Clipper programs: kick guard (P110)."
+ },
+ {
   "id": "P44",
   "order": 29,
   "phase": "Q3",
