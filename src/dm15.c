@@ -23,7 +23,44 @@ s32 count_byte_kana_buf(s32 idx, s32 n) {
     return sum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm15", TitleLogoDispInit);
+void dm15_00_set();
+f32 flTan(f32);
+f32 flArcTan(f32);
+void TitleLogoDispInit(void);
+void TitleLogoDispInit(void) {
+    typedef struct { f32 x, y, z; } TlV3;
+    typedef struct { TlV3 eye; TlV3 tgt; f32 pad18[6]; f32 fov; s32 u34; s16 u38; s16 u3A; s16 u3C; s16 u3E; } TlCam;
+    extern TlCam cam_w[4];
+    extern TlV3 demo_wait_pos_tar[4];
+
+    screen_init();
+    bg_set(1);
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    fog_init(0);
+    load_set(0x11);
+    dm15_00_set();
+    cam_w[0].eye = demo_wait_pos_tar[0];
+    cam_w[0].tgt = demo_wait_pos_tar[1];
+    cam_w[0].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+    cam_w[0].u34 = 0;
+    cam_w[0].u38 = 0;
+    cam_w[0].eye.x *= 10.0f;
+    cam_w[0].eye.y *= 10.0f;
+    cam_w[0].eye.z *= 10.0f;
+    cam_w[0].tgt.x *= 10.0f;
+    cam_w[0].tgt.y *= 10.0f;
+    cam_w[0].tgt.z *= 10.0f;
+    cam_w[1].eye = demo_wait_pos_tar[2];
+    cam_w[1].tgt = demo_wait_pos_tar[3];
+    cam_w[1].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.785398185f))) / 3.1415927f);
+    cam_w[1].u34 = 0;
+    cam_w[1].u38 = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    cam_w[1].u3C = 0;
+}
 
 f32 flCos(f32);
 extern f32 cam_w[];
@@ -40,7 +77,6 @@ void TitleLogoCamMove(void) {
 void dm15_00_00(PLW *wk);
 extern u8 model_work[];
 extern u8 dm15_00_data[];
-void dm15_00_set();
 void dm15_00_set(PLW *wk) {
     s32 var_s0;
     u8 *var_s1;
