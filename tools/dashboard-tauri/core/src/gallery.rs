@@ -397,7 +397,7 @@ pub fn fetch_candidates(addr: std::net::SocketAddr, prefix: &str, key: &str) -> 
 
 /// `items_class` with each item's pipeline candidates attached, plus states "review" (a candidate waits for
 /// review), "candidates" (any candidate), "calibration" (a P137 calibration-sample candidate waits for review) and
-/// "audit" (an automatic approval waits for its audit), "rejected" (a rejected candidate), and an exact `key`. `coord` reports reachability and reasons.
+/// "audit" (an automatic approval waits for its audit), "rejected" (a rejected candidate and none approved or in review), and an exact `key`. `coord` reports reachability and reasons.
 pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, group: &str, class: &str, state: &str, key: &str,
                     offset: usize, limit: usize) -> Value {
     let fetched = addr.clone().and_then(|a| fetch_candidates(a, group, key));
@@ -421,7 +421,9 @@ pub fn items_review(root: &Path, addr: Result<std::net::SocketAddr, String>, gro
                     "candidates" => cs.is_some(),
                     "calibration" => cs.map_or(false, |v| v.iter().any(|c| c["calib"] == true && c["state"] == "in_review")),
                     "audit" => cs.map_or(false, |v| v.iter().any(|c| c["audit"] == "pending")),
-                    "rejected" => cs.map_or(false, |v| v.iter().any(|c| c["state"] == "rejected")),
+                    // rejected and nothing else: no approved candidate and none waiting for review
+                    "rejected" => cs.map_or(false, |v| v.iter().any(|c| c["state"] == "rejected")
+                        && !v.iter().any(|c| c["state"] == "approved" || c["state"] == "in_review")),
                     _ => true,
                 }
             })
