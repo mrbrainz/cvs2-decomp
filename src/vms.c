@@ -571,7 +571,7 @@ extern u8 *RAM_FREE_WORK_START;
 s32 ps2McOpen(s32, s32, char *, s32);
 s32 ps2McRead(s32, s32, s32);
 s32 ps2McClose(s32);
-s32 anal_vms_image(s32, s32);
+s32 anal_vms_image(s32 arg0, s32 arg1);
 s32 Vms_load_data(s32 arg0, s32 arg1, s32 arg2) {
     s32 *slot;
     s32 r;
@@ -824,10 +824,191 @@ m1:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", anal_vms_image);
-
 static u32 check_sum(u8 *arg0, u32 arg1);
 static u8 check_sum2(u8 *arg0, u8 *arg1);
+static void scramble_reset(void);
+extern CS_OPTION_WORK CS_Option_Work;
+extern u8 RankingWork[];
+extern u8 EditColor[];
+extern u8 PlayerName[];
+extern u8 SerifuWork[];
+extern u8 CS_Groove_Work[];
+extern s32 UsePlayer[2];
+extern s32 ColPlayer[2];
+extern u8 ReplayWork[];
+extern u8 CS_net_Tomodachi[];
+extern u8 CS_net_BlackList[];
+extern u8 CS_net_BlackList2[];
+extern u8 CS_tone_pulse;
+extern u8 CS_outside_flag;
+extern u8 CS_outside_number[];
+s32 anal_vms_image(s32 arg0, s32 arg1) {
+    s32 off;
+    u32 i;
+    s8 *src;
+    u8 *w;
+    s8 *dst;
+    u8 *p;
+    s32 k;
+    s32 j;
+    s8 keep;
+    s32 n;
+    s32 m;
+    s32 q;
+
+    switch (arg0) {
+    case 0:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+        if ((w = RAM_FREE_WORK_START)[0x139E] != check_sum2(w, w + 0x139D)) {
+            return -1;
+        }
+        scramble_reset();
+        if (RAM_FREE_WORK_START[0x139C] != (u8)check_sum(w, (u32)(RAM_FREE_WORK_START + 0x139E))) {
+            return -1;
+        }
+        if (*(s32 *)(RAM_FREE_WORK_START + 0x1398) != 5) {
+            return -1;
+        }
+        break;
+    }
+    switch (arg0) {
+    case 0:
+        keep = CS_Option_Work.unk_00[5];
+        src = (s8 *)RAM_FREE_WORK_START;
+        dst = (s8 *)&CS_Option_Work;
+        i = 0;
+        do {
+            i += 2;
+            dst[0] = src[0];
+            dst[1] = src[1];
+            src += 2;
+            dst += 2;
+        } while (i < 0x80U);
+        CS_Option_Work.unk_00[5] = keep;
+        p = RankingWork;
+        for (n = 0, off = 0; n < 8; n++) {
+            memcpy(p, RAM_FREE_WORK_START + off + 0x80, 0x160);
+            off += 0x160;
+            p += 0x160;
+        }
+        for (n = 0; n < 0x30; n++) {
+            memcpy(&EditColor[n * 0x20], RAM_FREE_WORK_START + n * 0x20 + 0xBB8, 0x20);
+        }
+        for (n = 0; n < 0x30; n++) {
+            memcpy(&PlayerName[n * 8], RAM_FREE_WORK_START + n * 8 + 0x11B8, 8);
+        }
+        for (n = 0; n < 6; n++) {
+            memcpy(&SerifuWork[n * 0x10], RAM_FREE_WORK_START + n * 0x10 + 0x1338, 0x10);
+        }
+        for (n = 0; n < 2; n++) {
+            memcpy(&CS_Groove_Work[n * 0x14], RAM_FREE_WORK_START + n * 0x14 + 0xB80, 0x14);
+        }
+        UsePlayer[0] = *(s32 *)(RAM_FREE_WORK_START + 0xBA8);
+        UsePlayer[1] = *(s32 *)(RAM_FREE_WORK_START + 0xBAC);
+        ColPlayer[0] = *(s32 *)(RAM_FREE_WORK_START + 0xBB0);
+        ColPlayer[1] = *(s32 *)(RAM_FREE_WORK_START + 0xBB4);
+        break;
+    case 1:
+        memcpy(CS_net_Tomodachi, RAM_FREE_WORK_START, 0x640);
+        memcpy((void *)CS_net_BlackList, RAM_FREE_WORK_START + 0x640, 0x3C0);
+        memcpy((void *)CS_net_BlackList2, RAM_FREE_WORK_START + 0xA00, 0x3C0);
+        CS_tone_pulse = RAM_FREE_WORK_START[0xDC0];
+        CS_outside_flag = RAM_FREE_WORK_START[0xDC1];
+        memcpy(CS_outside_number, RAM_FREE_WORK_START + 0xDC2, 0x10);
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        memcpy(ReplayWork, RAM_FREE_WORK_START, 0x3980);
+        break;
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+        memcpy(ReplayInfo + (arg0 - 0xC) * 0x14, RAM_FREE_WORK_START, 0x14);
+        break;
+    case 22:
+        if (edit_pl_type < 0) {
+            for (k = 0; k < 0x30; k++) {
+                memcpy(&EditColor[k * 0x20], RAM_FREE_WORK_START + k * 0x20 + 0xBB8, 0x20);
+            }
+            for (n = 0; n < 0x30; n++) {
+                memcpy(&PlayerName[n * 8], RAM_FREE_WORK_START + n * 8 + 0x11B8, 8);
+            }
+            ColPlayer[0] = *(s32 *)(RAM_FREE_WORK_START + 0xBB0);
+            ColPlayer[1] = *(s32 *)(RAM_FREE_WORK_START + 0xBB4);
+        } else {
+            memcpy(&EditColor[edit_pl_type * 0x20], RAM_FREE_WORK_START + edit_pl_type * 0x20 + 0xBB8, 0x20);
+            memcpy(&PlayerName[edit_pl_type * 8], RAM_FREE_WORK_START + edit_pl_type * 8 + 0x11B8, 8);
+            if (edit_pl_type < 0x20) {
+                ColPlayer[0] |= *(s32 *)(RAM_FREE_WORK_START + 0xBB0) & (1 << edit_pl_type);
+            } else {
+                ColPlayer[1] |= *(s32 *)(RAM_FREE_WORK_START + 0xBB4) & (1 << (edit_pl_type - 0x20));
+            }
+        }
+        break;
+    case 23:
+        if (edit_pl_type < 0) {
+            for (m = 0; m < 0x30; m++) {
+                memcpy(RAM_FREE_WORK_START + m * 0x20 + 0xBB8, &EditColor[m * 0x20], 0x20);
+            }
+            for (n = 0; n < 0x30; n++) {
+                memcpy(RAM_FREE_WORK_START + n * 8 + 0x11B8, &PlayerName[n * 8], 8);
+            }
+            *(s32 *)(RAM_FREE_WORK_START + 0xBB0) = ColPlayer[0];
+            *(s32 *)(RAM_FREE_WORK_START + 0xBB4) = ColPlayer[1];
+            *(s32 *)(RAM_FREE_WORK_START + 0x1398) = 5;
+        } else {
+            memcpy(RAM_FREE_WORK_START + edit_pl_type * 0x20 + 0xBB8, &EditColor[edit_pl_type * 0x20], 0x20);
+            memcpy(RAM_FREE_WORK_START + edit_pl_type * 8 + 0x11B8, &PlayerName[edit_pl_type * 8], 8);
+            if (edit_pl_type < 0x20) {
+                *(s32 *)(RAM_FREE_WORK_START + 0xBB0) |= 1 << edit_pl_type;
+            } else {
+                *(s32 *)(RAM_FREE_WORK_START + 0xBB4) |= 1 << (edit_pl_type - 0x20);
+            }
+            *(s32 *)(RAM_FREE_WORK_START + 0x1398) = 5;
+        }
+        break;
+    case 24:
+        if (edit_grv_type < 0) {
+            for (j = 0; j < 2; j++) {
+                memcpy(&CS_Groove_Work[j * 0x14], RAM_FREE_WORK_START + j * 0x14 + 0xB80, 0x14);
+            }
+        } else {
+            memcpy(&CS_Groove_Work[edit_grv_type * 0x14], RAM_FREE_WORK_START + edit_grv_type * 0x14 + 0xB80, 0x14);
+        }
+        break;
+    case 25:
+        if (edit_grv_type < 0) {
+            for (q = 0; q < 2; q++) {
+                memcpy(RAM_FREE_WORK_START + q * 0x14 + 0xB80, &CS_Groove_Work[q * 0x14], 0x14);
+            }
+            *(s32 *)(RAM_FREE_WORK_START + 0x1398) = 5;
+        } else {
+            memcpy(RAM_FREE_WORK_START + edit_grv_type * 0x14 + 0xB80, &CS_Groove_Work[edit_grv_type * 0x14], 0x14);
+            *(s32 *)(RAM_FREE_WORK_START + 0x1398) = 5;
+        }
+        break;
+    }
+    return 0;
+}
+
 static void scramble_set(void);
 extern CS_OPTION_WORK CS_Option_Work;
 extern u8 *RAM_FREE_WORK_START;
@@ -996,7 +1177,6 @@ static void scramble_set(void) {
     } while (var_a3 < 0x139CU);
 }
 
-static void scramble_reset(void);
 static void scramble_reset(void) {
     u8 *var_t0;
     u32 var_a3;
