@@ -78,7 +78,7 @@ void modem_connect_10(void) {
 }
 
 extern s8 COM_RET;
-extern s8 COM_R_No_6;
+extern u8 COM_R_No_6;
 extern s8 at_retry_ctr;
 void atcom_reopen_check(void);
 void atcom_reopen_check(void) {
@@ -102,7 +102,51 @@ INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_20);
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_30);
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_40);
+s32 ComCarrierCheck(s32);
+s32 ComWrite(s32, char *, s32);
+extern s8 SEL_PLAYER;
+extern char anon_356_003CC468[];
+extern s8 com_ping_ctr;
+extern u16 com_ping_timer[];
+extern s8 inputbuffer_ctr;
+extern s16 timeout_ctr;
+void modem_connect_40(void);
+void modem_connect_40(void) {
+    char buf[8];
+    u16 *p;
+    s32 i;
+
+    if (ComCarrierCheck(modemhandle) != 0) {
+        com_ping_ctr = 0;
+        COMdmconnect = 1;
+        COMconnect = 1;
+        if (SEL_PLAYER == 1) {
+            strcpy(buf, anon_356_003CC468);
+            if ((u32)(ComWrite(modemhandle, buf, strlen(buf)) + 2) < 2U) {
+                COM_RET = -0x12;
+                COM_R_No_0 = 0x15;
+                return;
+            }
+            p = com_ping_timer;
+            for (i = 0; i < 8; i++) {
+                *p++ = 0;
+            }
+            COM_R_No_0 += 1;
+        } else {
+            timeout_ctr = 0x960;
+            COM_R_No_0 += 2;
+        }
+    } else {
+        timeout_ctr -= 1;
+        if (timeout_ctr <= 0) {
+            COM_RET = -0x10;
+            COM_R_No_0 = 0x15;
+            return;
+        }
+    }
+    COM_RET = 0;
+    inputbuffer_ctr = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", modem_connect_50);
 
@@ -232,7 +276,19 @@ void rebattle_check02(void) {
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", bookmark);
 
-INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", rebattle_check03);
+void tk_sw_set(void);
+void bookmark(void);
+extern s16 Vs_Cnt_0;
+void rebattle_check03(void);
+void rebattle_check03(void) {
+    tk_sw_set();
+    bookmark();
+    if (COM_R_No_6 == 0xA) {
+        COM_R_No_6 = 2;
+        COM_R_No_5 += 1;
+        Vs_Cnt_0 = 0x20;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_19ADC0", tk_replay_save);
 

@@ -62,7 +62,35 @@ s32 flPS2CreateClay(FL_CLAY_SRC *arg0, s32 arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2GetMLCLAY);
+typedef struct {
+    u8 pad[0x14];
+    s32 unk_14;
+} MLCLAY_IN;
+typedef struct {
+    u8 pad[0x1C];
+    s32 unk_1C;
+} MLCLAY_BUF;
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    void *unk_08;
+    s32 unk_0C;
+    void *unk_10;
+} MLCLAY_OUT;
+void *flPS2GetSystemBuffAdrs(s32);
+void flPS2GetMLCLAY(MLCLAY_IN *arg0, MLCLAY_OUT *arg1);
+void flPS2GetMLCLAY(MLCLAY_IN *arg0, MLCLAY_OUT *arg1) {
+    MLCLAY_BUF *src;
+    u8 *ptr;
+
+    ptr = (u8 *)flPS2GetSystemBuffAdrs(arg0->unk_14);
+    src = (MLCLAY_BUF *)ptr;
+    ptr += 0x30;
+    flMemcpy(arg1, src, 0x24);
+    arg1->unk_08 = ptr;
+    ptr += (src->unk_1C + 0xF) & ~0xF;
+    arg1->unk_10 = ptr;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2GetClaySize);
 

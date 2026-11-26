@@ -108,6 +108,31 @@ void hchar_addchmem(s32 arg0, void *arg1) {
     *pp = (CHMEM_NODE *)arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", add_dummy_chmem);
+typedef struct {
+    s16 unk_00;
+    s8 unk_02;
+    s8 unk_03;
+    s32 unk_04;
+    u64 unk_08;
+    s16 unk_10;
+    s16 unk_12;
+    s32 unk_14;
+} CHMEM_DM;
+void *alloc_mem(void);
+void add_dummy_chmem(s32 arg0, s32 arg1, s32 arg2);
+void add_dummy_chmem(s32 arg0, s32 arg1, s32 arg2) {
+    CHMEM_DM *p;
+
+    if ((p = (CHMEM_DM *)alloc_mem()) != 0) {
+        p->unk_00 = arg1;
+        p->unk_02 = arg2;
+        p->unk_03 = 0;
+        p->unk_08 = 0xFFFFFFFFFFFFFFFFULL;
+        p->unk_10 = 0;
+        p->unk_14 = 0;
+        hchar[arg0 * 0x1C + 0x17] = arg1 + 1;
+        hchar_addchmem(arg0, p);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", bs_check);

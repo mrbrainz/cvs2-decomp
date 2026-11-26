@@ -16,7 +16,21 @@ s32 SdrDelayThread(s32 arg0) {
     return SleepThread();
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", sdr_initQue);
+extern s32 sbuff_idx[];
+extern u8 sndque_tbl[];
+extern s32 sque_r_idx[];
+extern s32 sque_w_idx[];
+void sdr_initQue(void);
+void sdr_initQue(void) {
+    s32 i;
+
+    sbuff_idx[0] = 0;
+    sque_r_idx[0] = 0;
+    sque_w_idx[0] = 0;
+    for (i = 0x1F; i >= 0; i--) {
+        *(s32 *)&sndque_tbl[i * 8] = -1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", sdr_initDev);
 

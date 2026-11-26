@@ -25,7 +25,24 @@ void flPS2VramInit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2PullVramWork);
 
-INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2PushVramWork);
+M2C_UNK flPS2PushVramWork(s32 arg0);
+M2C_UNK flPS2PushVramWork(s32 arg0) {
+    M2C_UNK *prev;
+    M2C_UNK *next;
+
+    prev = (M2C_UNK *)((M2C_UNK *)arg0)[0];
+    next = (M2C_UNK *)((M2C_UNK *)arg0)[1];
+    if (prev != 0) {
+        prev[1] = (s32)next;
+    } else {
+        flVramList = next;
+    }
+    if (next != 0) {
+        next[0] = (s32)prev;
+    }
+    plMemset((void *)arg0, 0, 0x18);
+    flVramNum -= 1;
+}
 
 extern M2C_UNK *flVramList;
 void flPS2ChainVramWork(M2C_UNK *arg0, M2C_UNK *arg1);
@@ -68,7 +85,7 @@ INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2AddVramList);
 
 INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2RewriteVramList);
 
-M2C_UNK flPS2PushVramWork(s32);
+M2C_UNK flPS2PushVramWork(s32 arg0);
 s32 flPS2SearchVramList();
 s32 flPS2DeleteVramList(void);
 s32 flPS2DeleteVramList(void) {

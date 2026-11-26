@@ -55,7 +55,14 @@ s32 ComWrite(s32 arg0, void *arg1, s32 arg2) {
     return ((s32 *)SifRPCBuffer)[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/comsifcallrpc", ComCarrierCheck);
+s32 ComCarrierCheck(s32 arg0);
+s32 ComCarrierCheck(s32 arg0) {
+    ((s32 *)SifRPCBuffer)[0] = arg0;
+    if (comSifCallRpc(6, 4, 4) == -2) {
+        return -2;
+    }
+    return ((s32 *)SifRPCBuffer)[0];
+}
 
 s32 ComClose(s32 arg0);
 s32 ComClose(s32 arg0);
