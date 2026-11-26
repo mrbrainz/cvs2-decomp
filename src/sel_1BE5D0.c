@@ -389,7 +389,141 @@ void sel_item10_02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_03);
+typedef struct { f32 x, y, z; } SelV3;
+extern u8 sel_item10_obj3[];
+void sel_item10_03(PLW *wk) {
+    s16 t;
+    s32 m;
+    s8 v;
+    s32 c;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32)SelectWork.unk_0A >= 0x4B) {
+            if ((SystemWork.unk_03B[0xC8] & (1 << wk->unk_001)) && player_work[wk->unk_001].unk_518[0x15] > (u8)wk->unk_021) {
+                if (wk->unk_001 == 0) {
+                    *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos0[9];
+                    wk->unk_054 = (sel_item10_pos1[9][0] - wk->unk_030) / 25.0f;
+                    wk->unk_058 = (sel_item10_pos1[9][1] - wk->unk_034) / 25.0f;
+                    wk->unk_05C = (sel_item10_pos1[9][2] - wk->unk_038) / 25.0f;
+                } else {
+                    *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos0[12];
+                    wk->unk_054 = (sel_item10_pos1[12][0] - wk->unk_030) / 25.0f;
+                    wk->unk_058 = (sel_item10_pos1[12][1] - wk->unk_034) / 25.0f;
+                    wk->unk_05C = (sel_item10_pos1[12][2] - wk->unk_038) / 25.0f;
+                }
+            } else {
+                *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos0[wk->unk_023];
+                wk->unk_054 = (sel_item10_pos1[wk->unk_023][0] - wk->unk_030) / 25.0f;
+                wk->unk_058 = (sel_item10_pos1[wk->unk_023][1] - wk->unk_034) / 25.0f;
+                wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 25.0f;
+            }
+            wk->disp_flags |= 1;
+            wk->timer = 0x19;
+            c = (u8)wk->unk_021;
+            if (c == 0) {
+                m = 1 << wk->unk_001;
+                if (SystemWork.unk_03B[0xC8] & m) {
+                    wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                    wk->unk_02C = model_work + 0x40;
+                } else if (!(SystemWork.unk_03B[0xC9] & m)) {
+                    wk->unk_088 = (sel_item10_obj3 + 3)[wk->unk_001 * 4];
+                    wk->unk_02C = model_work + 0x40;
+                } else {
+                    wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                    wk->unk_02C = model_work + 0x40;
+                }
+            } else {
+                m = 1 << wk->unk_001;
+                if (SystemWork.unk_03B[0xC8] & m) {
+                    if (c < player_work[wk->unk_001].unk_518[0x15]) {
+                        wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                        wk->unk_02C = model_work + 0x40;
+                    } else {
+                        wk->unk_088 = (sel_item10_obj3 + 3)[wk->unk_001 * 4];
+                        wk->unk_02C = model_work + 0x40;
+                    }
+                } else if (!(SystemWork.unk_03B[0xC9] & m)) {
+                    wk->unk_088 = (sel_item10_obj3 + 3)[wk->unk_001 * 4];
+                    wk->unk_02C = model_work + 0x40;
+                }
+            }
+            wk->unk_002 = 1;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                if ((SystemWork.unk_03B[0xC8] & (1 << wk->unk_001)) && player_work[wk->unk_001].unk_518[0x15] > (u8)wk->unk_021) {
+                    if (wk->unk_001 == 0) {
+                        *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos1[9];
+                    } else {
+                        *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos1[12];
+                    }
+                } else {
+                    *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos1[wk->unk_023];
+                }
+                wk->unk_005 += 1;
+                if ((u8)wk->unk_021 != 0) {
+                    m = 1 << wk->unk_001;
+                    if (!(SystemWork.unk_03B[0xC8] & m) && (m & (SystemWork.unk_03B[0xC8] | SystemWork.unk_03B[0xC9]))) {
+                        break;
+                    }
+                }
+                wk->unk_005 += 2;
+            } else {
+                wk->unk_030 += wk->unk_054;
+                wk->unk_034 += wk->unk_058;
+                wk->unk_038 += wk->unk_05C;
+            }
+            break;
+        case 1:
+            c = (u8)wk->unk_021;
+            if (c == SelectWork.unk_06[wk->unk_001] && SelectWork.unk_14[wk->unk_001] == 2 && !(SelectWork.unk_09 & (1 << wk->unk_001))) {
+                if (player_work[wk->unk_001].unk_001 == 0x31 || player_work[wk->unk_001].unk_001 == 0x33) {
+                    wk->unk_088 = wk->unk_001 + 0x1B;
+                    wk->unk_02C = model_work + 0x40;
+                    wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
+                    wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
+                } else {
+                    wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                    wk->unk_02C = model_work + 0x40;
+                    wk->unk_030 = 0.0f;
+                    wk->unk_034 = 0.0f;
+                }
+                wk->unk_005 += 1;
+            }
+            break;
+        case 2:
+            if (wk->unk_022 != (v = player_work[wk->unk_001].unk_518[(u8)wk->unk_021 + 4])) {
+                wk->unk_022 = v;
+                c = (u8)wk->unk_021;
+                if (c == SelectWork.unk_06[wk->unk_001]) {
+                    if (player_work[wk->unk_001].unk_001 == 0x31 || player_work[wk->unk_001].unk_001 == 0x33) {
+                        wk->unk_088 = wk->unk_001 + 0x1B;
+                        wk->unk_02C = model_work + 0x40;
+                        wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
+                        wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
+                    } else {
+                        wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                        wk->unk_02C = model_work + 0x40;
+                        wk->unk_030 = 0.0f;
+                        wk->unk_034 = 0.0f;
+                    }
+                }
+            }
+            if ((u8)wk->unk_021 != SelectWork.unk_06[wk->unk_001]) {
+                wk->unk_005 += 1;
+            }
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 sel_item10_face_no[];
 void sel_item10_04(PLW *wk) {
