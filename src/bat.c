@@ -166,7 +166,7 @@ void bat_200(PLW *wk) {
 }
 
 typedef struct { s32 a, b; u16 c, pad0; s32 d; s8 e, pad1; s16 f; } BAT20E;
-void bat_200_move(PLW *);
+void bat_200_move(PLW *wk);
 extern BAT20E bat_20_data[];
 void bat_200_init(PLW *arg0);
 void bat_200_init(PLW *arg0) {
@@ -195,7 +195,55 @@ void bat_200_init(PLW *arg0) {
     bat_200_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_200_move);
+void bat_200_move(PLW *wk) {
+    PLW *owner;
+    u8 *p;
+    s16 *d;
+
+    owner = wk->owner;
+    p = (u8 *)wk + 0xC0;
+    if (wk->unk_020 < 4) {
+        d = *(s16 **)(p + 0xC) + *(u16 *)(p + 0xA);
+        *(s32 *)(p + 0x20) = *(s16 *)(p + 6) << 16;
+        *(s32 *)(p + 0x24) = *(s16 *)(p + 8) << 16;
+        *(s32 *)(p + 0x28) = d[0] << 16;
+        *(s32 *)(p + 0x2C) = d[1] << 16;
+        if (*(s32 *)(p + 0x2C) == 0) {
+            if (100.0f * wk->unk_04C <= (f32)wk->pos_y) {
+                *(s8 *)(p + 0x11) = 1;
+            }
+            if (!(56.0f * wk->unk_04C < (f32)wk->pos_y)) {
+                *(s8 *)(p + 0x11) = 0;
+            }
+        }
+        if (*(s8 *)(p + 0x11) != 0) {
+            *(s32 *)(p + 0x2C) = -*(s32 *)(p + 0x2C);
+        }
+        if (wk->dir != 0) {
+            *(s32 *)(p + 0x20) = -*(s32 *)(p + 0x20);
+            *(s32 *)(p + 0x28) = -*(s32 *)(p + 0x28);
+        }
+        *(s32 *)(p + 0x20) += owner->pos_fx_x;
+        *(s32 *)(p + 0x20) += *(s32 *)(p + 0x28);
+        *(s32 *)(p + 0x24) += owner->pos_fx_y;
+        *(s32 *)(p + 0x24) += *(s32 *)(p + 0x2C);
+        if (wk->unk_020 >= 2) {
+            *(s32 *)(p + 0x24) = wk->pos_fx_y;
+            *(s32 *)(p + 0x24) += *(s32 *)(p + 0x2C);
+        }
+        wk->pos_fx_x = (s32)((f32)*(s32 *)(p + 0x20) * wk->unk_048);
+        wk->pos_fx_y = (s32)((f32)*(s32 *)(p + 0x24) * wk->unk_04C);
+        *(s8 *)(p + 0x30) = *(s8 *)((u8 *)d + 4);
+        if (*(s8 *)(p + 0x10) != 0) {
+            *(u16 *)(p + 0xA) -= 4;
+        } else {
+            *(u16 *)(p + 0xA) += 4;
+        }
+        *(u16 *)(p + 0xA) &= (u32)*(u16 *)(p + 0x12);
+        ef_char_move(wk);
+    }
+    bat_prio_set(wk);
+}
 
 extern void (*bat_300_jp__148[])();
 void bat_300();
