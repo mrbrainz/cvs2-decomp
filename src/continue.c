@@ -16,7 +16,7 @@ s32 ContinueMainMove(void) {
     return GameTransSet((void *)draw_dm00);
 }
 
-M2C_UNK continue_set00(s8);
+static M2C_UNK continue_set00(s8 arg0);
 void continue_init(void);
 void continue_init(void) {
     s8 temp_a0;
@@ -416,7 +416,84 @@ static void fade_screen(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_set00);
+void continue_fade();
+extern f32 cont_mul_tbl[];
+extern s32 continue_model_no[];
+static M2C_UNK continue_set00(s8 arg0) {
+    struct pos3 { f32 x, y, z; };
+    s8 i;
+    s32 t;
+    u8 *w;
+    u8 *w0;
+
+    CpSnd_sl_vo_Req(0, 8, 0);
+    if ((w0 = (u8 *) Pull_work(0, 5, 1)) == 0) {
+        return;
+    }
+    M2C_FIELD(w0, void (**)(), 0x10) = cont_set_move;
+    w0[2] = 0;
+    w0[0x23] = 1;
+    w0[0x20] = 0;
+    w0[6] = 0;
+    w0[7] = 0;
+    *(struct pos3 *)(w0 + 0x30) = *(struct pos3 *)&continue_pos[0];
+    *(struct pos3 *)(w0 + 0x7C) = *(struct pos3 *)&continue_ang[0];
+    M2C_FIELD(w0, s32 *, 0x90) = 0;
+    M2C_FIELD(w0, s32 *, 0x94) = 0;
+    M2C_FIELD(w0, s16 *, 0x88) = M2C_FIELD(w0, s16 *, 0x90);
+    M2C_FIELD(w0, u8 **, 0x2C) = model_work + 0xA0;
+    M2C_FIELD(w0, s16 *, 0x1C) = 0;
+    M2C_FIELD(w0, s16 *, 0x1E) = 0;
+    M2C_FIELD(w0, s32 *, 0x28) = 0xF;
+    w = (u8 *) Pull_work(0, 5, 1);
+    if (w == 0) {
+        return;
+    }
+    M2C_FIELD(w, void (**)(), 0x10) = cont_set_move;
+    w[2] = 0;
+    w[0x23] = 0;
+    w[0x20] = 0;
+    w[6] = 0;
+    w[7] = 0;
+    *(struct pos3 *)(w + 0x30) = *(struct pos3 *)&continue_pos[9];
+    *(struct pos3 *)(w + 0x7C) = *(struct pos3 *)&continue_ang[9];
+    M2C_FIELD(w, s32 *, 0x90) = 1;
+    M2C_FIELD(w, s32 *, 0x94) = 1;
+    M2C_FIELD(w, s16 *, 0x88) = M2C_FIELD(w, s16 *, 0x90);
+    M2C_FIELD(w, u8 **, 0x2C) = model_work + 0xA0;
+    M2C_FIELD(w, s16 *, 0x1C) = 0;
+    M2C_FIELD(w, s16 *, 0x1E) = 0;
+    M2C_FIELD(w, s32 *, 0x28) = 0x100F;
+    M2C_FIELD(w, u8 **, 0xBC) = w0 + 0xC0;
+    M2C_FIELD(w, u8 **, 0x18) = w0;
+    for (i = 0; i < 3; i++) {
+        w = (u8 *) Pull_work(0, 5, 1);
+        if (w == 0) {
+            return;
+        }
+        M2C_FIELD(w, void (**)(), 0x10) = cont_set_move;
+        w[2] = 0;
+        w[0x23] = 2;
+        w[0x20] = i;
+        M2C_FIELD(w, f32 *, 0x70) = cont_mul_tbl[i];
+        w[6] = 0;
+        w[7] = 0;
+        *(struct pos3 *)(w + 0x30) = *(struct pos3 *)&continue_pos[9];
+        *(struct pos3 *)(w + 0x7C) = *(struct pos3 *)&continue_ang[9];
+        t = continue_model_no[i];
+        M2C_FIELD(w, s32 *, 0x90) = t;
+        M2C_FIELD(w, s32 *, 0x94) = t;
+        M2C_FIELD(w, s16 *, 0x88) = M2C_FIELD(w, s16 *, 0x90);
+        M2C_FIELD(w, u8 **, 0x2C) = model_work + 0xA0;
+        M2C_FIELD(w, s32 *, 0x28) = 0x100F;
+        M2C_FIELD(w, s16 *, 0x1C) = 0;
+        M2C_FIELD(w, s16 *, 0x1E) = 0;
+        M2C_FIELD(w, u8 **, 0xBC) = w0 + 0xC0;
+        M2C_FIELD(w, u8 **, 0x18) = w0;
+    }
+    continue_fade();
+    CpSnd_stream_play(0x16);
+}
 
 typedef struct { f32 x, y, z; } Vec3;
 extern u8 model_work[];
@@ -470,7 +547,6 @@ static void continue_set02(s32 arg0) {
     }
 }
 
-void continue_fade();
 void continue_fade(void) {
     PLW *temp_v0;
 
