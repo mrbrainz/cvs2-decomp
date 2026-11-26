@@ -1,7 +1,13 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/flps2sendrenderstate", flBeginRender);
+extern s32 flPs2State[];
+s32 flBeginRender(void);
+s32 flBeginRender(void) {
+    flPs2State[245] = 1;
+    return 1;
+}
 
 extern s32 flPs2State[];
 s32 flEndRender(void);
@@ -10,7 +16,26 @@ s32 flEndRender(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2sendrenderstate", flPS2InitRenderState);
+void flInitPhaseFinished(void);
+void flInitPhaseStarted(void);
+void flPS2SendRenderState_ALPHA(s32, s32);
+void flPS2SendRenderState_SCISSOR(s32, s32, s32, s32, s32);
+extern s32 flHeight;
+extern s32 flSystemRenderOperation;
+extern s32 flSystemRenderState;
+extern s32 flWidth;
+s32 flPS2InitRenderState(void);
+s32 flPS2InitRenderState(void) {
+    flSystemRenderState = 0x102;
+    flSystemRenderOperation = 0x32;
+    flInitPhaseStarted();
+    flPS2SendRenderState_ALPHA(flSystemRenderOperation, 0);
+    flSetRenderState(0x67, 1);
+    flSetRenderState(0x61, 0);
+    flPS2SendRenderState_SCISSOR(0, 0, flWidth, flHeight, 2);
+    flInitPhaseFinished();
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2sendrenderstate", flSetRenderState);
 

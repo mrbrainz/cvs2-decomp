@@ -59,7 +59,16 @@ void *flPS2VIF1CodeAddDirectHL(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2GIFSetDma);
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2VIF1CalcLoadImageSize);
+u32 flPS2VIF1CalcLoadImageSize(u32 arg0);
+u32 flPS2VIF1CalcLoadImageSize(u32 arg0) {
+    u32 count;
+
+    count = arg0 / 0x70000;
+    if ((arg0 % 0x70000) != 0) {
+        count++;
+    }
+    return count << 7;
+}
 
 s32 flPS2VIF1CalcEndLoadImageSize(void);
 s32 flPS2VIF1CalcEndLoadImageSize(void) {
@@ -68,7 +77,16 @@ s32 flPS2VIF1CalcEndLoadImageSize(void) {
 
 INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2VIF1MakeLoadImage);
 
-INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2VIF1MakeEndLoadImage);
+void flPS2DmaAddEndTag(void *, s32, s32, s32);
+void flPS2VIF1MakeEndLoadImage(u64 *arg0, s32 arg1);
+void flPS2VIF1MakeEndLoadImage(u64 *arg0, s32 arg1) {
+    flPS2DmaAddEndTag(arg0, 3, arg1, 0);
+    flPS2VIF1CodeAddDirectHL((u8 *)arg0 + 0x10, 2);
+    arg0[4] = 0x1000000000008001UL;
+    arg0[5] = 0xE;
+    arg0[6] = 0;
+    arg0[7] = 0x3F;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flupdatesspalette", flPS2StoreImage);
 

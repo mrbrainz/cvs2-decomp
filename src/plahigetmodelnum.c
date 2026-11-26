@@ -2,9 +2,31 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", plAHIGetModelNum);
+s32 GetFileHeadAHI(s32 arg0);
+s32 plAHIGetModelNum(s32 arg0);
+s32 plAHIGetModelNum(s32 arg0) {
+    s32 *head;
+    s32 num;
 
-INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", plAHIGetTreeNum);
+    head = (s32 *)GetFileHeadAHI(arg0);
+    num = head[1];
+    if (head[0] & 0x80000000) {
+        num -= 1;
+    }
+    return num;
+}
+
+void *GetDataHeadAHI(s32, s32);
+s32 plAHIGetTreeNum(s32 arg0);
+s32 plAHIGetTreeNum(s32 arg0) {
+    void *temp_v0;
+
+    temp_v0 = GetDataHeadAHI(arg0, 0);
+    if (temp_v0 != 0) {
+        return M2C_FIELD(temp_v0, s32 *, 4);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", plAHIGetTreeRootModel);
 
@@ -26,7 +48,6 @@ s32 plAHIGetTreeModelNum2(void) {
 
 INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", GetTreeModelNum);
 
-s32 GetFileHeadAHI(s32 arg0);
 s32 GetFileHeadAHI(s32 arg0) {
     return arg0;
 }

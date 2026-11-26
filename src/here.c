@@ -4,7 +4,17 @@
 
 INCLUDE_ASM("asm/nonmatchings/here", HereDemoMain);
 
-INCLUDE_ASM("asm/nonmatchings/here", here_demo00);
+void here_display_control_set(void);
+void here_demo00(void);
+void here_demo00(void) {
+    Sys->unk_033[0] += 1;
+    Sys->unk_03B[0xE9] = 1;
+    M2C_FIELD(Sys, s16 *, 0x48) = 0x3C;
+    sdAllSoundOffN();
+    LoadReqKill();
+    CpSnd_stream_play(0x1A);
+    here_display_control_set();
+}
 
 void here_demo01(void);
 void here_demo01(void) {
@@ -87,7 +97,15 @@ s32 CpuHereMain(void) {
     return GameTransSet((s32 *) draw_here);
 }
 
-INCLUDE_ASM("asm/nonmatchings/here", cpu_here00);
+void cpu_here00(void);
+void cpu_here00(void) {
+    Sys->unk_033[0] += 1;
+    Sys->unk_03B[0xE9] = 1;
+    M2C_FIELD(Sys, s16 *, 0x48) = 0x3C;
+    sdAllSoundOffN();
+    CpSnd_stream_play(0x1B);
+    here_display_control_set();
+}
 
 void cpu_here05(void);
 void cpu_here05(void) {
@@ -120,7 +138,24 @@ INCLUDE_ASM("asm/nonmatchings/here", here_col_chg);
 
 INCLUDE_ASM("asm/nonmatchings/here", here_work_0002);
 
-INCLUDE_ASM("asm/nonmatchings/here", here_display_control_set);
+PLW *Pull_work(s32, s32, s32);
+M2C_UNK here_come_set(PLW *);
+void here_display_control_set(void) {
+    PLW *temp_v0;
+
+    if ((temp_v0 = Pull_work(0, 8, 1)) != 0) {
+        temp_v0->move = (void (*)(PLW *)) here_work_move;
+        temp_v0->unk_023 = 0;
+        temp_v0->unk_002 = 0;
+        temp_v0->disp_flags = 0x40421;
+        temp_v0->unk_038 = -2.0f;
+        temp_v0->alpha = 0.0f;
+        temp_v0->scale_x = 0.0f;
+        temp_v0->scale_y = 0.0f;
+        temp_v0->scale_z = 0.0f;
+        here_come_set(temp_v0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/here", here_come_set);
 

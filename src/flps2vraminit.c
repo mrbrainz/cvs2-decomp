@@ -46,7 +46,23 @@ void flPS2ChainVramWork(M2C_UNK *arg0, M2C_UNK *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2SearchVramList);
+s32 flPS2SearchVramList();
+s32 flPS2SearchVramList(arg0)
+s32 arg0;
+{
+    M2C_UNK *var_v0;
+
+    var_v0 = flVramList;
+    if (var_v0 != 0) {
+        do {
+            if (var_v0[2] == arg0) {
+                return (s32)var_v0;
+            }
+            var_v0 = (M2C_UNK *)var_v0[1];
+        } while (var_v0 != 0);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2AddVramList);
 

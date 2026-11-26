@@ -2,9 +2,21 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ConvScreenFX);
+extern s32 flPs2State[];
+f32 flPS2ConvScreenFX(f32 arg0);
+f32 flPS2ConvScreenFX(f32 arg0) {
+    arg0 -= (f32)flPs2State[227];
+    return arg0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ConvScreenFY);
+f32 flPS2ConvScreenFY(f32 arg0);
+f32 flPS2ConvScreenFY(f32 arg0) {
+    arg0 -= (f32)flPs2State[228];
+    if (flPs2State[0] == 0) {
+        arg0 = 0.5f * arg0;
+    }
+    return arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2ConvScreenFZ);
 
@@ -16,7 +28,24 @@ INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2SetDispalyXY);
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flCreateClayHandle);
 
-INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2CreateClay);
+typedef struct {
+    u8 pad[0x3C];
+    s32 shader;
+} FL_CLAY_SRC;
+void flPS2SetShaderParam(void *);
+void flPS2GetClaySize(s32, void *, s32);
+void flPS2ConvClayData(s32, void *);
+s32 flPS2CreateClay(FL_CLAY_SRC *arg0, s32 arg1);
+s32 flPS2CreateClay(FL_CLAY_SRC *arg0, s32 arg1) {
+    flPS2SetShaderParam(arg0);
+    if (arg0->shader != -1) {
+        flPS2GetClaySize(arg1, arg0, 0);
+        flPS2ConvClayData(arg1, arg0);
+    } else {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flps2setmaterialdata", flPS2GetMLCLAY);
 

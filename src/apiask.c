@@ -62,11 +62,41 @@ INCLUDE_ASM("asm/nonmatchings/apiask", pword_list);
 
 INCLUDE_ASM("asm/nonmatchings/apiask", not_bhead);
 
-INCLUDE_ASM("asm/nonmatchings/apiask", is_kuten);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_19_Henkan);
+s32 is_kuten(u8 arg0);
+s32 is_kuten(u8 arg0) {
+    if (arg0 >= 0xA0) {
+        return 0;
+    }
+    switch (arg0) {
+    case 0x20:
+    case 0x21:
+    case 0x2C:
+    case 0x2E:
+    case 0x3A:
+    case 0x3B:
+    case 0x3F:
+    case 0x98:
+    case 0x9B:
+    case 0x9C:
+        return 1;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 extern void api_funcent(void *);
+void apiask_19_Henkan(s32 arg0, s32 arg1, s32 arg2);
+void apiask_19_Henkan(s32 arg0, s32 arg1, s32 arg2) {
+    s32 args[4];
+
+    args[0] = 0x13;
+    args[1] = arg0;
+    args[2] = arg1;
+    args[3] = arg2;
+    api_funcent(args);
+}
+
 void apiask_20_PrevKouho(s32 arg0, s32 arg1);
 void apiask_20_PrevKouho(s32 arg0, s32 arg1)
 {
@@ -89,9 +119,27 @@ void apiask_21_NextKouho(void *arg0, void *arg1)
     api_funcent(api_args);
 }
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_24_AllKakutei);
+void apiask_24_AllKakutei(s32 arg0);
+void apiask_24_AllKakutei(s32 arg0) {
+    s32 args[2];
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_25_FirstKakutei);
+    args[0] = 0x18;
+    args[1] = arg0;
+    api_funcent(args);
+}
+
+void apiask_25_FirstKakutei(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void apiask_25_FirstKakutei(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 args[6];
+
+    args[0] = 0x19;
+    args[1] = arg0;
+    args[2] = arg1;
+    args[3] = arg2;
+    args[4] = arg3;
+    args[5] = arg4;
+    api_funcent(args);
+}
 
 void apiask_28_OpenDic(void);
 void apiask_28_OpenDic(void) {
@@ -101,17 +149,65 @@ void apiask_28_OpenDic(void) {
     api_funcent(&sp1C);
 }
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_33_LongerKouho);
+void apiask_33_LongerKouho(s32 arg0, s32 arg1);
+void apiask_33_LongerKouho(s32 arg0, s32 arg1) {
+    s32 args[3];
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_34_ShorterKouho);
+    args[0] = 0x21;
+    args[1] = arg0;
+    args[2] = arg1;
+    api_funcent(args);
+}
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_35_PrevBunsetu);
+void apiask_34_ShorterKouho(s32 arg0, s32 arg1);
+void apiask_34_ShorterKouho(s32 arg0, s32 arg1) {
+    s32 args[3];
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_36_NextBunsetu);
+    args[0] = 0x22;
+    args[1] = arg0;
+    args[2] = arg1;
+    api_funcent(args);
+}
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_37_FirstHenkanToKata);
+void apiask_35_PrevBunsetu(s32 arg0, s32 arg1);
+void apiask_35_PrevBunsetu(s32 arg0, s32 arg1) {
+    s32 args[3];
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_38_FirstHenkanToHira);
+    args[0] = 0x23;
+    args[1] = arg0;
+    args[2] = arg1;
+    api_funcent(args);
+}
+
+void apiask_36_NextBunsetu(s32 arg0, s32 arg1);
+void apiask_36_NextBunsetu(s32 arg0, s32 arg1) {
+    s32 args[3];
+
+    args[0] = 0x24;
+    args[1] = arg0;
+    args[2] = arg1;
+    api_funcent(args);
+}
+
+void apiask_37_FirstHenkanToKata(s32 arg0, s32 arg1);
+void apiask_37_FirstHenkanToKata(s32 arg0, s32 arg1) {
+    s32 args[3];
+
+    args[0] = 0x25;
+    args[1] = arg0;
+    args[2] = arg1;
+    api_funcent(args);
+}
+
+void apiask_38_FirstHenkanToHira(s32 arg0, s32 arg1);
+void apiask_38_FirstHenkanToHira(s32 arg0, s32 arg1) {
+    s32 args[3];
+
+    args[0] = 0x26;
+    args[1] = arg0;
+    args[2] = arg1;
+    api_funcent(args);
+}
 
 s32 kwin_length(void);
 s32 kwin_length(void)
@@ -124,10 +220,27 @@ s32 nwin_length(void) {
     return 0x48;
 }
 
-INCLUDE_ASM("asm/nonmatchings/apiask", init_roman);
+extern void *ekana_buf;
+extern u8 kana_buf[];
+extern void *pkana_buf;
+extern void *e_ustr;
+extern u8 kana_ustr[];
+extern void *p_ustr;
+extern void *cinpc_buf;
+extern void *einpc_buf;
+extern u8 inpc_buf[];
+extern void *pinpc_buf;
+extern void *qinpc_buf;
+void init_roman(void);
+void init_roman(void) {
+    pinpc_buf = qinpc_buf = cinpc_buf = einpc_buf = inpc_buf;
+    pkana_buf = ekana_buf = kana_buf;
+    kana_len = 0;
+    p_ustr = e_ustr = kana_ustr;
+}
 
 M2C_UNK free_hchar(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK init_roman();
+void init_roman(void);
 void init_edit0(void);
 void init_edit0(void) {
     init_roman();
@@ -137,7 +250,22 @@ void init_edit0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/apiask", trans_roman);
 
-INCLUDE_ASM("asm/nonmatchings/apiask", into_editing);
+extern s32 kana_buf_size;
+extern s32 learn_on;
+s32 dic_getgaku(void);
+void init_univmem(void);
+void init_hchar(void);
+void into_editing(s32 arg0);
+void into_editing(s32 arg0) {
+    learn_on = dic_getgaku();
+    init_univmem();
+    init_hchar();
+    init_edit0();
+    if (arg0 == 1) {
+        kana_buf_size = (nwin_length() - 1) / 2;
+        im_state = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/apiask", roman_makedisp);
 

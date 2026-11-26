@@ -81,7 +81,18 @@ INCLUDE_ASM("asm/nonmatchings/dic", dic_get1wd);
 
 INCLUDE_ASM("asm/nonmatchings/dic", get1wd);
 
-INCLUDE_ASM("asm/nonmatchings/dic", set_wds);
+void getkbuf(void *, void *);
+void set_wds(void *arg0, u8 *arg1, void *arg2, s16 arg3);
+void set_wds(void *arg0, u8 *arg1, void *arg2, s16 arg3) {
+    M2C_FIELD(arg0, s16 *, 0) = arg3;
+    M2C_FIELD(arg0, s16 *, 2) = arg1[1];
+    arg1 += 2;
+    M2C_FIELD(arg0, s8 *, 4) = 0;
+    if (arg1[0] < 0xC) {
+        arg1 += 1;
+    }
+    getkbuf((u8 *)arg0 + 5, arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_getallwd);
 
@@ -99,7 +110,15 @@ INCLUDE_ASM("asm/nonmatchings/dic", max_rtime);
 
 INCLUDE_ASM("asm/nonmatchings/dic", dic_touroku);
 
-INCLUDE_ASM("asm/nonmatchings/dic", end_page);
+u8 *end_page(u8 *arg0);
+u8 *end_page(u8 *arg0) {
+    s32 len;
+
+    while ((len = (u16)(arg0[0] + (arg0[1] << 8))) != 0) {
+        arg0 += len;
+    }
+    return arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dic", shiftpage);
 

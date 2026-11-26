@@ -17,7 +17,15 @@ INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatRotY33);
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatRotZ33);
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatRotXYZ33);
+void plmatRotX33(void *, f32);
+void plmatRotY33(void *, f32);
+void plmatRotZ33(void *, f32);
+void plmatRotXYZ33(void *mat, f32 rx, f32 ry, f32 rz);
+void plmatRotXYZ33(void *mat, f32 rx, f32 ry, f32 rz) {
+    plmatRotX33(mat, rx);
+    plmatRotY33(mat, ry);
+    plmatRotZ33(mat, rz);
+}
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatMul);
 
