@@ -786,7 +786,7 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", yes_no_disp_yu2);
 
 typedef int qword_t __attribute__((mode(TI)));
 extern s8 op_his_clear;
-extern u8 op_buff[];
+extern CS_OPTION_WORK op_buff[1];
 void op_buff_set(void) {
     struct buf128 { qword_t a[8]; };
     *(struct buf128 *)op_buff = *(struct buf128 *)&CS_Option_Work;
