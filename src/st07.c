@@ -83,7 +83,91 @@ block_7:
     M2C_FIELD(arg0, f32 *, 0x80) = (f32) ((f32) M2C_FIELD(arg0, s16 *, 0x1C) / 10.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_04_move);
+extern u8 model_work[];
+extern s8 st07_s032_chr[][4];
+void st07_04_move(PLW *wk);
+void st07_04_move(PLW *wk) {
+    s8 *e;
+    s16 c;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->unk_08F = Sys->unk_03B[0xC6];
+        wk->timer2 = 8;
+        if (Sys->unk_03B[0xD9] != 0) {
+            wk->unk_088 = 0x52;
+            wk->unk_02C = model_work;
+        } else {
+            wk->unk_088 = Sys->unk_03B[0xC6] + 0x4E;
+            wk->unk_02C = model_work;
+        }
+    case 1:
+        if (++wk->timer < 0x78) {
+            break;
+        }
+        wk->unk_004++;
+        wk->timer = 0;
+        wk->unk_088 = 0x53;
+        wk->unk_02C = model_work;
+    case 2:
+        if (++wk->timer < 6) {
+            break;
+        }
+        wk->unk_004++;
+        wk->timer = 0;
+        wk->unk_088 = 0x54;
+        wk->unk_02C = model_work;
+    case 3:
+        if (++wk->timer < 6) {
+            break;
+        }
+        wk->unk_004++;
+        wk->timer = 0;
+        wk->timer2 = 8;
+        wk->unk_088 = 0x55;
+        wk->unk_02C = model_work;
+    case 4:
+        if (++wk->timer < 0x78) {
+            break;
+        }
+        wk->unk_004++;
+        wk->timer = 0xC;
+        wk->unk_088 = 0x20;
+        wk->unk_02C = model_work;
+    case 5:
+        if (--wk->timer != 0) {
+            break;
+        }
+        if (++wk->step >= 0x10) {
+            wk->step = 0;
+        }
+        e = st07_s032_chr[wk->step];
+        c = e[0];
+        if (c == 0x4E) {
+            if (Sys->unk_03B[0xD9] != 0) {
+                c = 0x52;
+            } else {
+                c = c + Sys->unk_03B[0xC6];
+            }
+        }
+        wk->unk_088 = c;
+        wk->unk_02C = model_work;
+        wk->timer = e[1] * e[3];
+        wk->timer2 = e[2];
+        break;
+    }
+    if (Sys->unk_03B[0xC6] != (u8)wk->unk_08F) {
+        wk->unk_004 = 0;
+        wk->timer = 0;
+    }
+    if (wk->timer2 != 0) {
+        wk->unk_034 = wk->unk_058 + 10.0f * (f32)(((s16)wk->timer2 & 1) * 2 - 1);
+        wk->timer2--;
+    } else {
+        wk->unk_034 = wk->unk_058;
+    }
+}
 
 void st07_05_move(PLW *arg0);
 void st07_05_move(PLW *arg0) {

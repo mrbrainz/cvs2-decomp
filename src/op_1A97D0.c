@@ -5,7 +5,234 @@ static void op_sound_move();
 #include "m2c.h"
 void op_sound_005();
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", sound_option_move);
+static void op_sound_enable_sub(s8 arg0);
+static void sound_window_set(void);
+extern s8 op_sound_buff[3];
+extern CS_OPTION_WORK CS_Option_Work;
+extern s8 option_init_tbl[];
+extern s8 op_sound_f;
+extern u8 op_sound_no[];
+u16 op_swdata(void);
+void sound_option_move(void);
+void sound_option_move(void) {
+    s32 sw;
+
+    switch (Sys->unk_000[6]) {
+    case 0:
+        Sys->unk_000[6] += 1;
+        cs_option_init_sub();
+        load(0x27);
+        load(7);
+        return;
+    case 1:
+        if (LoadBusyCheck() == 0) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x14;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            option_set_common();
+            op_sound_set00();
+            op_sound_buff[0] = CS_Option_Work.unk_00[5] ^ 1;
+            op_sound_buff[1] = CS_Option_Work.unk_00[0xB] ^ 1;
+            op_sound_buff[2] = CS_Option_Work.unk_00[0xC] ^ 1;
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+        }
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 3:
+        if (shot_ok_ck_no_snd() != 0) {
+            if (M2C_FIELD(Sys, s16 *, 0xC) == 5) {
+                if (op_sound_buff[2] == 0) {
+                    CpSnd_cm_sd_Req2(0x92, 8);
+                }
+                Sys->unk_000[6] = 7;
+                return;
+            }
+            switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+            case 3:
+                if (CS_Option_Work.unk_00[0xB] != 0) {
+                    if (op_sound_buff[2] == 0) {
+                        CpSnd_cm_sd_Req2(0x92, 8);
+                    }
+                    Sys->unk_000[6] = 4;
+                    sound_window_set();
+                    M2C_FIELD(Sys, s16 *, 8) = 0x1E;
+                    sdStreamFadeOutN(0x1E);
+                } else if (op_sound_buff[2] == 0) {
+                    CpSnd_cm_sd_Req2(0x94, 8);
+                }
+                break;
+            case 4:
+                if (op_sound_buff[2] == 0) {
+                    CpSnd_cm_sd_Req2(0x92, 8);
+                }
+                op_sound_buff[0] = option_init_tbl[5] ^ 1;
+                CS_Option_Work.unk_00[0xC] = 1;
+                CS_Option_Work.unk_00[0xB] = 1;
+                break;
+            }
+        }
+        if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+            if (shot_ng_ck_no_snd() != 0) {
+                M2C_FIELD(Sys, s16 *, 8) = 8;
+                if (M2C_FIELD(Sys, s16 *, 0xC) != 5) {
+                    if (op_sound_buff[2] == 0) {
+                        CpSnd_cm_sd_Req2(0x93, 8);
+                    }
+                    M2C_FIELD(Sys, s16 *, 0xC) = 5;
+                    return;
+                }
+            }
+            sw = op_swdata();
+            if (sw & 3) {
+                M2C_FIELD(Sys, s16 *, 8) = 8;
+                if (op_sound_buff[2] == 0) {
+                    CpSnd_cm_sd_Req2(0x90, 8);
+                }
+                if (sw & 1) {
+                    M2C_FIELD(Sys, s16 *, 0xC) -= 1;
+                }
+                if (sw & 2) {
+                    M2C_FIELD(Sys, s16 *, 0xC) += 1;
+                }
+                M2C_FIELD(Sys, s16 *, 0xC) = (M2C_FIELD(Sys, s16 *, 0xC) + 6) % 6;
+                return;
+            }
+            if (sw & 0xC) {
+                switch (M2C_FIELD(Sys, s16 *, 0xC)) {
+                case 0:
+                    if (op_sound_buff[2] == 0) {
+                        CpSnd_cm_sd_Req2(0x91, 8);
+                    }
+                    if (sw & 4) {
+                        op_sound_buff[0] -= 1;
+                    }
+                    if (sw & 8) {
+                        op_sound_buff[0] += 1;
+                    }
+                    op_sound_buff[0] &= 1;
+                    return;
+                case 1:
+                    if (op_sound_buff[2] == 0) {
+                        CpSnd_cm_sd_Req2(0x91, 8);
+                    }
+                    if (sw & 4) {
+                        CS_Option_Work.unk_00[0xB] -= 1;
+                    }
+                    if (sw & 8) {
+                        CS_Option_Work.unk_00[0xB] += 1;
+                    }
+                    CS_Option_Work.unk_00[0xB] &= 1;
+                    return;
+                case 2:
+                    if (op_sound_buff[2] == 0) {
+                        CpSnd_cm_sd_Req2(0x91, 8);
+                    }
+                    if (sw & 4) {
+                        CS_Option_Work.unk_00[0xC] -= 1;
+                    }
+                    if (sw & 8) {
+                        CS_Option_Work.unk_00[0xC] += 1;
+                    }
+                    CS_Option_Work.unk_00[0xC] &= 1;
+                    return;
+                }
+            }
+        } else {
+            M2C_FIELD(Sys, s16 *, 8) -= 1;
+        }
+        break;
+    case 4:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) > 0) {
+            break;
+        }
+        Sys->unk_000[6] = 5;
+        op_sound_f = 0;
+        M2C_FIELD(Sys, s16 *, 8) = 0x1E;
+    case 5:
+        if (M2C_FIELD(Sys, s16 *, 8) > 0) {
+            M2C_FIELD(Sys, s16 *, 8) -= 1;
+            break;
+        }
+        if (shot_ng_ck_no_snd() != 0) {
+            if (op_sound_buff[2] == 0) {
+                CpSnd_cm_sd_Req2(0x93, 8);
+            }
+            Sys->unk_000[6] = 6;
+            M2C_FIELD(Sys, s16 *, 8) = 0x1E;
+            if (op_sound_buff[1] == 0) {
+                CpSnd_stream_play(0x1D);
+                sdStreamFadeInN(0x1E);
+            } else {
+                sdStreamStopN();
+            }
+            break;
+        }
+        if (shot_ok_ck_no_snd() != 0) {
+            if (op_sound_f != 0) {
+                op_sound_f = 0;
+                sdStreamStopN();
+                M2C_FIELD(Sys, s16 *, 8) = 0x1E;
+            } else {
+                op_sound_f = 1;
+                sdStreamStartN(op_sound_no[M2C_FIELD(Sys, s16 *, 0xA)]);
+            }
+            break;
+        }
+        sw = op_swdata();
+        if (sw & 0xC) {
+            if (op_sound_buff[2] == 0) {
+                CpSnd_cm_sd_Req2(0x90, 8);
+            }
+            if (sw & 4) {
+                op_sound_enable_sub(-1);
+            }
+            if (sw & 8) {
+                op_sound_enable_sub(1);
+            }
+            if (op_sound_f != 0) {
+                op_sound_f = 0;
+                sdStreamStopN();
+                M2C_FIELD(Sys, s16 *, 8) = 0x1E;
+            }
+        }
+        break;
+    case 6:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[6] = 3;
+        }
+        break;
+    case 7:
+        Sys->unk_000[6] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x15;
+        if (CS_Option_Work.unk_00[0xB] != (op_sound_buff[1] ^ 1)) {
+            if (CS_Option_Work.unk_00[0xB] != 0) {
+                CpSnd_stream_play(0x1D);
+            } else {
+                sdStreamStopN();
+            }
+        }
+        if (CS_Option_Work.unk_00[5] != (op_sound_buff[0] ^ 1)) {
+            CS_Option_Work.unk_00[5] = op_sound_buff[0] ^ 1;
+            CS_SoundDefault();
+        }
+        screen_fade_set(-1, 0x14, 1);
+        break;
+    case 8:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            option_menu_return();
+        }
+        break;
+    }
+}
 
 static void op_sound_add(s8 arg0);
 static void op_sound_add(s8 arg0) {
@@ -17,7 +244,6 @@ extern CS_OPTION_WORK CS_Option_Work;
 extern u8 op_sound_no[];
 extern u8 snd_ng_tbl[6];
 extern u8 snd_ng_tbl2[4];
-static void op_sound_enable_sub(s8 arg0);
 static void op_sound_enable_sub(s8 arg0) {
     s8 i;
     s8 n;
@@ -373,7 +599,6 @@ INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_set00);
 struct batch_v3 { f32 x,y,z; };
 extern u8 model_work[];
 extern u8 op_p3_tbl[];
-static void sound_window_set(void);
 static void sound_window_set(void) {
     void *temp_v0;
     f32 *tbl;

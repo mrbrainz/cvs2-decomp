@@ -175,7 +175,95 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_mess_set);
+extern u16 sign_mes_mdl[];
+extern u8 sign_pos_tbl[];
+extern u8 model_work[];
+void sign_mess_set(PLW *wk, s16 mes);
+void sign_mess_set(PLW *wk, s16 mes) {
+    typedef struct { f32 x, y, z; } V3M;
+    s32 v;
+    s32 n;
+    PLW *opp;
+
+    wk->disp_flags &= ~0x10;
+    wk->unk_002 = 1;
+    wk->timer = 0;
+    v = wk->vel_x;
+    n = ((v < 0) ? -v : v) / 100;
+    switch (wk->unk_020) {
+    case 0:
+        *(V3M *)&wk->unk_030 = ((V3M *)sign_pos_tbl)[wk->unk_08C + wk->unk_023 * 4];
+        if (Sys->unk_031[0] != 0) {
+            wk->unk_034 = wk->unk_034 - 1.0f;
+        }
+    case 1:
+        wk->unk_088 = sign_mes_mdl[(mes << 1) + wk->unk_020];
+        wk->unk_02C = model_work + 0x40;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        wk->unk_002 = 0;
+        break;
+    case 5:
+        if (v < 0) {
+            wk->unk_088 = 0xFD;
+            wk->unk_02C = model_work + 0x40;
+        } else {
+            wk->unk_088 = 0xB3;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 6:
+        if (n < 100) {
+            wk->unk_002 = 0;
+            break;
+        }
+        if (n < 1000) {
+            goto sign;
+        }
+        wk->unk_088 = n / 1000 + 0xDD;
+        wk->unk_02C = model_work + 0x40;
+        break;
+    case 7:
+        if (n < 100) {
+            goto sign;
+        }
+        wk->unk_088 = (n % 1000) / 100 + 0xDD;
+        wk->unk_02C = model_work + 0x40;
+        break;
+    case 8:
+        wk->unk_088 = (n % 100) / 10 + 0xDD;
+        wk->unk_02C = model_work + 0x40;
+        break;
+    case 9:
+        wk->unk_088 = n % 10 + 0xDD;
+        wk->unk_02C = model_work + 0x40;
+        break;
+    case 10:
+        wk->unk_088 = 0xE9;
+        wk->unk_02C = model_work + 0x40;
+        break;
+    case 11:
+        if (n < 1000) {
+            wk->unk_002 = 0;
+            break;
+        }
+    sign:
+        if (v < 0) {
+            wk->unk_088 = 0xE8;
+            wk->unk_02C = model_work + 0x40;
+        } else {
+            wk->unk_088 = 0xE7;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    }
+    opp = wk->owner->opp;
+    if (wk->unk_020 >= 5 && wk->unk_020 < 12 && opp->unk_549 != 0) {
+        wk->unk_002 = 0;
+    }
+}
 
 extern u8 sign_pos_tbl[];
 static void sign_pos_calc();
