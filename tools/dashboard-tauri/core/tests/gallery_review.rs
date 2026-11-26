@@ -72,6 +72,10 @@ fn fake_coordinator(root: PathBuf) -> (String, Arc<Mutex<Vec<(String, Value)>>>)
                 approved = true;
                 png(&root.join("assets/hd/pack/tex/afs02_010_m20_0.png"), 64, 32, 6, 8); // the coordinator writes the pack
                 (200, json!({"ok": true, "candidate": 7, "state": "approved", "pack": ["tex/afs02_010_m20_0"], "next": null}))
+            } else if target == "/api/automation" {
+                (200, json!({"waiting": {"in_review": 3, "calibration": 1, "audit": 0}, "policies": [], "activity": {"state": "idle"}}))
+            } else if matches!(target.as_str(), "/api/calibrate" | "/api/autoapprove" | "/api/policy") {
+                (200, json!({"ok": true, "echo": body}))
             } else if target == "/api/regenerate" {
                 let key = body["keys"][0].as_str().or(body["prefix"].as_str()).unwrap_or("?").to_string();
                 (200, json!({"ok": true, "queued": [{"key": key, "recipe": "lanczos-alpha", "job": null}], "skipped": [],
@@ -177,6 +181,27 @@ fn candidate_index_files_and_review_call() {
     assert_eq!(log.lock().unwrap().last().unwrap().1, json!({"prefix": "tex/afs02_010", "reason": "colour_drift", "dry_run": true}));
     assert!(!d.join("assets/hd/pipeline").exists(), "the gallery never creates coordinator state");
 
+    // P137 panel: status passes through, actions forward only their own checked fields
+    let a = get(&m, "/api/gallery/automation");
+    assert_eq!((a["waiting"]["calibration"].as_u64(), a["activity"]["state"].as_str()), (Some(1), Some("idle")));
+    let act = |path: &str, body: Value| {
+        let r = handle_with_body(&m, "POST", path, Some("application/json"), body.to_string().as_bytes());
+        (r.status, serde_json::from_slice::<Value>(&r.body).unwrap_or(Value::Null))
+    };
+    let n = log.lock().unwrap().len();
+    for (path, body) in [("/api/gallery/calibrate", json!({"per": 0})), ("/api/gallery/calibrate", json!({"per": 40, "x": 1})),
+                         ("/api/gallery/policy", json!({"id": "menu-seedvr2", "action": "delete"})),
+                         ("/api/gallery/policy", json!({"action": "accept"})), ("/api/gallery/autoapprove", json!({"dry_run": "yes"})),
+                         ("/api/gallery/autoapprove", json!([1]))] {
+        assert_eq!(act(path, body.clone()).0, 400, "{path} {body}");
+    }
+    assert_eq!(log.lock().unwrap().len(), n, "invalid actions never reach the coordinator");
+    assert_eq!(act("/api/gallery/calibrate", json!({"per": 40, "cls": "menu"})).1["echo"], json!({"per": 40, "cls": "menu"}));
+    assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/calibrate");
+    assert_eq!(act("/api/gallery/policy", json!({"id": "menu-seedvr2", "action": "accept", "force": false})).1["echo"]["action"], json!("accept"));
+    assert_eq!(act("/api/gallery/autoapprove", json!({"dry_run": true})).1["echo"], json!({"dry_run": true}));
+    assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/autoapprove");
+
     // coordinator down: the index still answers, review reports it
     std::env::set_var("CVS2_HD_COORD", "127.0.0.1:1");
     let it = get(&m, "/api/gallery/items");
@@ -185,4 +210,5 @@ fn candidate_index_files_and_review_call() {
     std::env::set_var("CVS2_HD_COORD", "off");
     assert_eq!(post(&m, json!({"candidate": 7, "decision": "approve"})).0, 503);
     assert_eq!(regen(&m, json!({"key": "a", "reason": "halo"})).0, 503);
+    assert_eq!(handle(&m, "GET", "/api/gallery/automation").status, 503);
 }

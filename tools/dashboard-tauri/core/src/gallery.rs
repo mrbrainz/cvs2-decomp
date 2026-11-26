@@ -580,3 +580,62 @@ pub fn regenerate(addr: Result<std::net::SocketAddr, String>, body: &[u8]) -> (u
         Err(e) => (502, json!({"error": e})),
     }
 }
+
+// ------------------------------------------------------------------ automatic approval controls (P137)
+// The gallery's panel reads GET /api/automation and sends calibrate, policy and autoapprove to the coordinator's
+// loopback routes; calibrate and autoapprove run there as a background activity the panel polls.
+
+/// GET /api/gallery/automation: the coordinator's panel state, or 503 with the reason when it is off.
+pub fn automation(addr: Result<std::net::SocketAddr, String>) -> (u16, Value) {
+    let addr = match addr {
+        Ok(a) => a,
+        Err(e) => return (503, json!({"error": e})),
+    };
+    match coord_call(addr, "GET", "/api/automation", None) {
+        Ok((200, v)) => (200, v),
+        Ok((st, v)) => (502, json!({"error": format!("coordinator answered {st}"), "detail": v})),
+        Err(e) => (503, json!({"error": e})),
+    }
+}
+
+/// POST /api/gallery/{calibrate,policy,autoapprove}: only the fields each action takes, checked, then forwarded.
+pub fn automation_post(addr: Result<std::net::SocketAddr, String>, action: &str, body: &[u8]) -> (u16, Value) {
+    let bad = |m: &str| (400, json!({"error": m}));
+    let Ok(Value::Object(v)) = serde_json::from_slice::<Value>(body) else { return bad("body must be a JSON object") };
+    let fields: &[(&str, &str)] = match action {
+        "calibrate" => &[("per", "int"), ("cls", "text"), ("recipe", "text"), ("all", "bool")],
+        "policy" => &[("id", "text"), ("action", "text"), ("force", "bool")],
+        "autoapprove" => &[("dry_run", "bool")],
+        _ => return bad("unknown action"),
+    };
+    let mut out = serde_json::Map::new();
+    for (k, val) in &v {
+        let Some((_, kind)) = fields.iter().find(|(f, _)| f == k) else { return bad(&format!("unknown field {k}")) };
+        let ok = match (*kind, val) {
+            ("int", Value::Number(n)) => n.as_u64().map_or(false, |n| (1..=1000).contains(&n)),
+            ("text", Value::String(t)) => t.chars().count() <= 64,
+            ("bool", Value::Bool(_)) => true,
+            (_, Value::Null) => true,
+            _ => false,
+        };
+        if !ok {
+            return bad(&format!("{k} has a wrong value"));
+        }
+        if !val.is_null() {
+            out.insert(k.clone(), val.clone());
+        }
+    }
+    if action == "policy" && !(out.get("id").map_or(false, |i| i.as_str().map_or(false, |s| !s.is_empty()))
+        && matches!(out.get("action").and_then(Value::as_str), Some("accept" | "off")))
+    {
+        return bad("policy needs id and action accept or off");
+    }
+    let addr = match addr {
+        Ok(a) => a,
+        Err(e) => return (503, json!({"error": e})),
+    };
+    match coord_call(addr, "POST", &format!("/api/{action}"), Some(Value::Object(out).to_string().as_bytes())) {
+        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Err(e) => (502, json!({"error": e})),
+    }
+}

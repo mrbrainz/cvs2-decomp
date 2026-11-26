@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- HD art gallery (P126/P127/P128, pipeline review P134, regenerate P139): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
+<!-- HD art gallery (P126/P127/P128, pipeline review P134, regenerate P139, automatic approval panel P137): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
 <html><head><meta charset="utf-8"><title>HD art gallery</title><style>
 :root{color-scheme:light dark;--bg:#16181c;--fg:#e8e8e8;--mute:#9aa0a6;--card:#22252b;--line:#33373e;--ok:#3fb950;--bad:#f0883e}
 @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--fg:#1d1f23;--mute:#5f6368;--card:#fff;--line:#dadce0}}
@@ -46,12 +46,35 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 #rev button{padding:3px 12px;border-radius:4px;border:1px solid #444;cursor:pointer;color:#fff}#rev .ap{background:#238636}#rev .rj{background:#9e3a26}
 #rev button:disabled{opacity:.4;cursor:default}#rmsg{color:#ffd400}#rev .rg,#greg button,.c .rgc{background:#8a5a00;color:#fff;border:1px solid #444;border-radius:4px;cursor:pointer}
 .c .rgc{font-size:11px;padding:1px 6px;margin-top:4px}#gmsg{color:var(--bad)}
+#auto{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:10px;font-size:13px}
+#astrip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);border-radius:10px;padding:1px 8px;white-space:nowrap;background:var(--bg)}
+.chip.ok{border-color:var(--ok)}.chip.warn{border-color:var(--bad);color:var(--bad)}.chip.off{opacity:.6}
+.chip.link{cursor:pointer;text-decoration:underline dotted}.chip.run{border-color:#3d6fd9}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.bad{background:#f85149}.dot.run{background:#3d6fd9;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+#adetail{margin-top:8px}#adetail .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#adetail button,#astrip button{padding:2px 10px;border-radius:4px;border:1px solid var(--line);cursor:pointer;background:var(--bg);color:var(--fg)}
+#adetail button.go{background:#238636;color:#fff;border-color:#238636}#adetail button.stop{background:#9e3a26;color:#fff;border-color:#9e3a26}
+#adetail button:disabled{opacity:.45;cursor:default}
+#ptab{border-collapse:collapse;width:100%;font-size:12px}#ptab th,#ptab td{border-top:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+#ptab th{color:var(--mute);font-weight:500}.st{font-weight:600}.st.on{color:var(--ok)}.st.suspended,.st.changed{color:var(--bad)}.st.off{color:var(--mute)}
+.pbar{width:80px;height:5px;background:var(--line);border-radius:3px;display:inline-block;vertical-align:middle;margin-right:4px}.pbar i{display:block;height:5px;background:#3d6fd9;border-radius:3px}
+#amsg{color:#d29922}#aevents{color:var(--mute);font-size:12px;line-height:1.45}
 </style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
 <div id="main"><div id="tools">
 <select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option><option value="review">candidates in review</option><option value="candidates">any candidate</option><option value="calibration">calibration sample to review</option><option value="audit">audits to review</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
 <span id="greg" hidden><select id="greason" title="why this group's pack files go back to the pipeline"></select><input id="gnote" type="text" maxlength="2000" placeholder="note" style="width:140px"><button id="gcancel" hidden>cancel</button><button id="gregen" title="queues every approved key of this group again (dry run and confirmation first); pack files stay until replacements are approved">regenerate group</button> <span id="gmsg" class="small"></span></span>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
+<div id="auto"><div id="astrip"><b>Pipeline</b> <span class="small">loading...</span></div><div id="adetail" hidden>
+<div class="row"><label>sample per class/recipe <input id="aper" type="number" min="1" max="1000" value="40" style="width:60px"></label>
+<button id="acal" title="hd_coord.py calibrate: mark a random sample of waiting candidates per class/recipe that a policy covers (never seedvr2 portraits); review them with the filter &quot;calibration sample to review&quot;">draw calibration sample</button>
+<button id="aprev" title="hd_coord.py autoapprove --dry-run: what the accepted policies would approve now">preview auto-approve</button>
+<button id="arun" class="go" title="hd_coord.py autoapprove: approve the waiting candidates that accepted policies pass (pack files written; a share goes to audit)">auto-approve now</button>
+<button id="acancel" hidden>cancel</button><span id="amsg"></span></div>
+<table id="ptab"></table><div id="aevents"></div></div></div>
 <div id="grid"></div><div id="more"></div></div>
 <div id="modal"><div id="panel">
 <div id="mbar"><span id="modes"><button data-m="side">side by side</button> <button data-m="wipe">wipe</button> <button data-m="blend">blend</button> <button data-m="diff">difference</button></span>
@@ -251,6 +274,69 @@ $("#scoreall").onclick=async()=>{const cards=[...document.querySelectorAll("#gri
   const b=document.createElement("div");const m=misaligned(r);bad+=m;b.className="badge "+(r.err?"":m?"bad":"ok");
   b.textContent=r.err?"align: "+r.err:`align ${r.score}/100`+(r.edge?" (shift 2+ px)":` (${fmt(r.ox)}, ${fmt(r.oy)} px)`)+(r.iou!==null?` IoU ${r.iou.toFixed(2)}`:"");c.appendChild(b)}
  if(my===gen)$("#info").textContent=`${cards.length} scored, ${bad} misaligned`};
+// ---------------------------------------------------------------- automatic approval panel (P137)
+// Reads /api/gallery/automation (the coordinator's state through the app); calibrate and autoapprove run on the
+// coordinator as a background activity this panel polls; policy accept/off answer at once. Nothing here writes files.
+let ast=null,autoTimer=null,lastAct=null,armed=null;const refused=new Set();
+const ago=t=>{if(!t)return"never";const s=Math.round((Date.now()-Date.parse(t))/1000);return s<90?s+" s ago":s<5400?Math.round(s/60)+" min ago":Math.round(s/3600)+" h ago"};
+function chip(html,cls,title,click){const c=document.createElement("span");c.className="chip "+(cls||"");c.innerHTML=html;if(title)c.title=title;if(click){c.classList.add("link");c.onclick=click}return c}
+function filterTo(st){$("#state").value=st;group="";load(false)}
+function actText(a){if(!a||a.state==="idle")return"";const r=a.result||{};
+ if(a.state==="running")return`${a.kind} running (${Math.max(0,Math.round((Date.now()-Date.parse(a.started))/1000))} s)`;
+ if(a.state==="failed")return`${a.kind} failed: ${r.error||"?"}`;
+ if(a.kind==="calibrate"){const g=r.groups||{};const n=Object.values(g).reduce((s,v)=>s+v.added,0);return`calibrate done: ${n} added, ${Object.keys(g).length} group(s), ${ago(a.finished)}`}
+ const held=r.held_candidates||0;
+ return`${a.kind} done: ${(r.approved||[]).length} ${a.kind.includes("preview")?"would be approved":"approved"}, ${(r.audit||[]).length} for audit, ${held} held for review by the checks, ${r.no_policy||0} with no policy; ${ago(a.finished)}`}
+function renderAuto(){const st=$("#astrip");st.replaceChildren();const tg=document.createElement("button");tg.textContent=$("#adetail").hidden?"automatic approval ▸":"automatic approval ▾";
+ tg.onclick=()=>{$("#adetail").hidden=!$("#adetail").hidden;renderAuto()};st.append(tg);
+ if(!ast||ast.error){st.append(chip(`<span class="dot bad"></span>coordinator offline`,"warn",ast&&ast.error||"","" ));for(const id of ["#acal","#aprev","#arun"])$(id).disabled=true;return}
+ const j=ast.jobs||{},w=ast.waiting||{},a=ast.activity||{};
+ st.append(chip(`<span class="dot ok"></span>coordinator`,"ok"));
+ st.append(chip(`jobs: ${j.queued||0} queued · ${ast.leases||0} running · ${j.done||0} done`+(j.quarantined?` · ${j.quarantined} quarantined`:""),j.quarantined?"warn":"",""));
+ for(const wk of ast.workers||[]){const fresh=wk.last_seen&&Date.now()-Date.parse(wk.last_seen)<120000;st.append(chip(`<span class="dot ${fresh?"ok":""}"></span>${esc(wk.name)} ${ago(wk.last_seen)}`,fresh?"":"off","worker last seen"))}
+ st.append(chip(`${w.in_review||0} in review`,"","show every candidate waiting for review",()=>filterTo("review")));
+ st.append(chip(`${w.calibration||0} sample to review`,w.calibration?"warn":"","calibration sample candidates still waiting: review them before accepting policies",()=>filterTo("calibration")));
+ st.append(chip(`${w.audit||0} audits`,w.audit?"warn":"","automatic approvals picked for audit",()=>filterTo("audit")));
+ const on=(ast.policies||[]).filter(p=>p.state==="on").length;st.append(chip(`${w.auto_approved||0} auto-approved · ${on}/${(ast.policies||[]).length} policies on`,on?"ok":"off"));
+ const at=actText(a);if(at)st.append(chip(`<span class="dot ${a.state==="running"?"run":a.state==="failed"?"bad":"ok"}"></span>${esc(at)}`,a.state==="running"?"run":a.state==="failed"?"warn":""));
+ const busy=a.state==="running";for(const id of ["#acal","#aprev","#arun"])$(id).disabled=busy;
+ $("#arun").textContent=armed?`approve ${armed} now`:"auto-approve now";$("#acancel").hidden=!armed;
+ renderPolicies();renderEvents()}
+function renderPolicies(){const t=$("#ptab");t.replaceChildren();if(!ast||!ast.policies)return;
+ t.insertAdjacentHTML("beforeend",`<tr><th>policy</th><th>class / recipe</th><th>thresholds</th><th>state</th><th>calibration sample</th><th>on the sample</th><th>automatic</th><th>audits</th><th></th></tr>`);
+ for(const p of ast.policies){const c=p.calibration,a=p.audits,tr=document.createElement("tr");
+  const th=Object.entries(p.thresholds).map(([k,v])=>`${k.replace(/_/g," ")} ${v}`).join(", ");
+  const pct=Math.min(100,Math.round(100*c.reviewed/Math.max(1,c.need)));
+  tr.innerHTML=`<td><b>${esc(p.id)}</b> v${p.version}</td><td>${esc(p.class)} / ${esc(p.recipe)}</td><td class="small">${esc(th)}</td>`+
+   `<td><span class="st ${p.state}">${p.state}</span>${p.why?`<div class="small">${esc(p.why)}</div>`:""}${p.accepted&&p.state==="on"?`<div class="small">since ${ago(p.accepted)}</div>`:""}</td>`+
+   `<td><span class="pbar"><i style="width:${pct}%"></i></span>${c.reviewed}/${c.need} reviewed<div class="small">${c.sample} in sample, ${c.waiting} waiting</div></td>`+
+   `<td>${c.reviewed?`would approve ${c.would_approve}, holds back ${c.held_back}<div class="${c.missed.length?"iss":"small"}">misses ${c.missed.length} rejection(s)${c.missed.length?" "+esc(c.missed.join(", ")):""}</div>`:`<span class="small">not reviewed yet</span>`}</td>`+
+   `<td>${a.approved}</td><td>${a.pending} pending · ${a.passed} passed · <span class="${a.failed?"iss":""}">${a.failed} failed</span></td><td></td>`;
+  const cell=tr.lastElementChild;
+  if(p.state==="on"){const b=document.createElement("button");b.className="stop";b.textContent="turn off";b.onclick=()=>policy(p.id,"off",false,b);cell.append(b)}
+  else{const b=document.createElement("button");b.className="go";b.textContent=p.state==="suspended"||p.state==="changed"?"accept again":"accept";
+   b.title=c.problems.length?"refused until: "+c.problems.join("; "):"turn this policy on";b.onclick=()=>policy(p.id,"accept",false,b);cell.append(b);
+   if(c.problems.length){const f=document.createElement("button");f.textContent="accept anyway";f.hidden=!refused.has(p.id);f.dataset.force=p.id;f.title="overrides the calibration check; recorded as forced";f.onclick=()=>policy(p.id,"accept",true,f);cell.append(f)}}
+  t.append(tr)}}
+function renderEvents(){const e=$("#aevents");e.innerHTML=(ast&&ast.events||[]).slice(0,6).map(v=>{const d=Object.entries(v).filter(([k,x])=>x!==null&&!["t","kind","groups"].includes(k)).map(([k,x])=>`${k} ${typeof x==="object"?JSON.stringify(x):x}`).join(", ");return`${ago(v.t)} · <b>${esc(v.kind)}</b> ${esc(d)}`}).join("<br>")}
+async function pollAuto(){clearTimeout(autoTimer);let d;try{const r=await fetch("/api/gallery/automation");d=await r.json().catch(()=>({error:"bad reply"}));if(!r.ok&&!d.error)d.error="status "+r.status}catch(e){d={error:e.message}}
+ ast=d;const a=d.activity||{},key=a.started+a.state;
+ if(lastAct&&lastAct.startsWith(a.started||"")&&lastAct!==key&&a.state!=="running"){$("#amsg").textContent=actText(a);if(a.kind==="autoapprove"||a.kind==="calibrate")load(false);
+  if(a.kind==="autoapprove preview"&&a.state==="done"){armed=(a.result.approved||[]).length||null;if(!armed)$("#amsg").textContent+=" (nothing to approve)"}}
+ lastAct=key;renderAuto();autoTimer=setTimeout(pollAuto,a.state==="running"?1500:15000)}
+async function autoCall(path,body){let r,d;try{r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}return[r.status,d]}
+async function startAct(path,body,label){$("#amsg").textContent=label+"...";const[st,d]=await autoCall(path,body);$("#amsg").textContent=st===200?label+" started":`refused (${st}): ${d.error||"?"}`;
+ if(st===200&&d.activity)lastAct=d.activity.started+"running";pollAuto()}
+async function policy(id,action,force,btn){btn.disabled=true;$("#amsg").textContent=`${action} ${id}...`;const[st,d]=await autoCall("/api/gallery/policy",{id,action,force});
+ if(st===200){refused.delete(id);$("#amsg").textContent=`${id}: ${d.state}`+(d.forced&&d.forced.length?" (forced: "+d.forced.join("; ")+")":"")+(action==="accept"?" — run preview / auto-approve to apply it to the waiting candidates":"");armed=null;pollAuto();return}
+ btn.disabled=false;$("#amsg").textContent=`${id} not ${action==="accept"?"accepted":"changed"} (${st}): ${d.error||"?"}`;
+ refused.add(id);const f=document.querySelector(`button[data-force="${CSS.escape(id)}"]`);if(f&&!force)f.hidden=false}
+$("#acal").onclick=()=>{const per=Math.max(1,Math.min(1000,parseInt($("#aper").value)||40));armed=null;startAct("/api/gallery/calibrate",{per},"calibration sample")};
+$("#aprev").onclick=()=>{armed=null;startAct("/api/gallery/autoapprove",{dry_run:true},"auto-approve preview")};
+$("#arun").onclick=()=>{if(!armed){startAct("/api/gallery/autoapprove",{dry_run:true},"auto-approve preview (confirm after it)");return}armed=null;startAct("/api/gallery/autoapprove",{},"auto-approve")};
+$("#acancel").onclick=()=>{armed=null;$("#amsg").textContent="";renderAuto()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollAuto()});
+pollAuto();
 $("#cls").onchange=()=>{group="";load(false)};$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
 load(false);
 </script></body></html>
