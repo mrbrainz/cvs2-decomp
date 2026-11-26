@@ -1,6 +1,6 @@
 # Image Generation Prompts & Visual Treatments for the PS2 Decompilation Workbench
 
-Use these prompts in **Ideogram**, **Flux.1 Pro**, **Midjourney v6.1**, **GPT-4o / Nano Banana**, or **ControlNet / img2img** (by attaching a screenshot of [docs/workbench-wireframes.html](file:///Users/mrbrainz/Sites/Capcom%20vs%20SNK%202/docs/workbench-wireframes.html) as a structure/canny reference) to generate high-resolution UI treatments.
+Use these prompts in **Ideogram**, **Flux.1 Pro**, **Midjourney v6.1**, **GPT-4o / Nano Banana**, or **ControlNet / img2img** (by attaching a screenshot of [docs/workbench-wireframes.html](../../workbench-wireframes.html) as a structure/canny reference) to generate high-resolution UI treatments.
 
 ---
 
@@ -98,6 +98,6 @@ Right card: "Scratch Hygiene (try/matching/matching.db) & Active Claims" showing
 
 ## 3. Wireframe-to-UI (`img2img` / ControlNet) Prompt
 
-If you take a screenshot of any tab in [docs/workbench-wireframes.html](file:///Users/mrbrainz/Sites/Capcom%20vs%20SNK%202/docs/workbench-wireframes.html) and feed it into an image model as an **Image Reference / ControlNet Canny / Depth input** (strength `0.65`–`0.75`), use this concise prompt:
+If you take a screenshot of any tab in [docs/workbench-wireframes.html](../../workbench-wireframes.html) and feed it into an image model as an **Image Reference / ControlNet Canny / Depth input** (strength `0.65`–`0.75`), use this concise prompt:
 
 > `Transform this wireframe layout into a polished, production-grade macOS Tauri v2 desktop IDE interface for PlayStation 2 reverse engineering. Preserve the exact panel layout, table columns, and button placement. Apply a sleek obsidian dark theme (#0B0F17 canvas, #111827 cards, subtle 1px #2D3748 borders, crisp Inter and JetBrains Mono typography, subtle glassmorphic active badges in emerald #10B981, amber #F59E0B, and cyan #38BDF8). Ultra-sharp 4K UI design render.`
