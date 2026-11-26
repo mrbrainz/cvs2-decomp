@@ -547,7 +547,7 @@ void mode_edit_0003(void) {
     }
 }
 
-M2C_UNK gr_menu_set04();
+static M2C_UNK gr_menu_set04(void);
 void mode_edit_0004();
 void mode_edit_0004(void) {
     if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
@@ -2555,4 +2555,166 @@ l3_t:
     if (k < 12) goto l3_b;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", gr_menu_set04);
+static M2C_UNK gr_menu_set04(void) {
+    struct ge_vec3 { f32 x, y, z; };
+    struct ge_menu_ent { s32 id; s8 b4; s8 b5; s8 pad[2]; };
+    extern struct ge_vec3 ge_pos_tbl[];
+    extern struct ge_menu_ent menu_set04_tbl1[];
+    extern struct ge_menu_ent menu_set04_tbl2[];
+    extern struct ge_menu_ent menu_set04_tbl3[];
+    struct ge_xy { f32 x, y; };
+    extern f32 menu_set04_y[];
+    extern struct ge_menu_ent menu_set04_tbl4[];
+    extern struct ge_xy menu_set04_xy4[];
+    struct ge_menu_ent *t2;
+    struct ge_menu_ent *t3;
+    f32 *y;
+    struct ge_menu_ent *t4;
+    struct ge_xy *xy;
+    PLW *wk;
+    u32 i;
+    u32 j;
+    u32 k;
+    u32 m;
+
+    i = 0;
+    goto l1_t;
+l1_b:
+    wk = Pull_work(0, 5, 0);
+    if (wk == 0) return;
+    wk->move = (void (*)(PLW *))gr_edit_move;
+    wk->unk_002 = 0;
+    wk->vel_x = menu_set04_tbl1[i].id;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = menu_set04_tbl1[i].b4;
+    switch (wk->vel_x) {
+    case 1:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[12];
+        break;
+    case 15:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[13];
+        break;
+    case 26:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[11];
+        break;
+    case 37:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[14];
+        break;
+    case 39:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[2];
+        break;
+    default:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+        break;
+    }
+    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[menu_set04_tbl1[i].b5];
+    wk->disp_flags |= 0x401;
+    if (wk->alpha != 1.0f) {
+        wk->disp_flags |= 0x20;
+    }
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 2;
+    wk->acc_x = 1;
+    wk->acc_y = 3;
+    i++;
+l1_t:
+    if (i < 11) goto l1_b;
+    t2 = menu_set04_tbl2;
+    j = 0;
+    goto l2_t;
+l2_b:
+    wk = Pull_work(0, 5, 0);
+    if (wk == 0) return;
+    wk->move = (void (*)(PLW *))gr_edit_move;
+    wk->disp_flags = 0x401;
+    wk->unk_002 = 0;
+    wk->vel_x = t2->id;
+    wk->unk_022 = t2->b4;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = 11;
+    *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    if (wk->unk_022 == 0) {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
+    } else {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[5];
+    }
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 2;
+    wk->acc_x = 1;
+    wk->acc_y = 3;
+    t2++;
+    j++;
+l2_t:
+    if (j < 13) goto l2_b;
+    t3 = menu_set04_tbl3;
+    y = menu_set04_y;
+    k = 0;
+    goto l3_t;
+l3_b:
+    wk = Pull_work(0, 5, 0);
+    if (wk == 0) return;
+    wk->move = (void (*)(PLW *))gr_edit_move;
+    wk->disp_flags = 0x401;
+    wk->unk_002 = 0;
+    wk->vel_x = t3->id;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_020 = t3->b4;
+    wk->unk_022 = t3->b5;
+    wk->unk_023 = 13;
+    wk->unk_030_bits = 0;
+    wk->unk_034 = *y;
+    wk->unk_038_bits = 0;
+    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    if (wk->unk_022 == 0) {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
+    } else {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[5];
+    }
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 2;
+    wk->acc_x = 1;
+    wk->acc_y = 3;
+    t3++;
+    y++;
+    k++;
+l3_t:
+    if (k < 20) goto l3_b;
+    t4 = menu_set04_tbl4;
+    xy = menu_set04_xy4;
+    m = 0;
+    goto l4_t;
+l4_b:
+    wk = Pull_work(0, 5, 0);
+    if (wk == 0) return;
+    wk->move = (void (*)(PLW *))gr_edit_move;
+    wk->disp_flags = 0x401;
+    wk->unk_002 = 0;
+    wk->vel_x = t4->id;
+    wk->unk_022 = t4->b4;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = 14;
+    wk->unk_030 = xy->x;
+    wk->unk_034 = xy->y;
+    wk->unk_038_bits = 0xC21CF5C3;
+    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[0];
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 2;
+    wk->acc_x = 1;
+    wk->acc_y = 3;
+    t4++;
+    xy++;
+    m++;
+l4_t:
+    if (m < 10) goto l4_b;
+}
