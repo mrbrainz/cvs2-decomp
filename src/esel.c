@@ -133,7 +133,105 @@ s32 flCreateTextureFromBMP_2(s32 arg0, s32 arg1) {
     return h;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromPIC_2);
+M2C_UNK plPICSetContextFromImage(M2C_UNK *, s32);
+s32 plPICGetPixelAddressFromImage(s32);
+s32 flCreateTextureFromPIC_2(s32 arg0, s32 arg1);
+s32 flCreateTextureFromPIC_2(s32 arg0, s32 arg1) {
+    s32 ctx[20];
+    s32 x;
+    u8 *d;
+    s32 y;
+    s32 n;
+    s32 h;
+    u8 *t;
+    u8 *s;
+    u8 *p;
+    u8 c;
+
+    h = flPS2GetTextureHandle();
+    t = flTexture + (((h & 0xFFFF) - 1) << 6);
+    plPICSetContextFromImage(ctx, arg0);
+    if (ctx[5] != 3 && ctx[5] != 4) {
+        return 0;
+    }
+    flPS2GetTextureInfoFromContext(ctx, h, arg1);
+    *(s32 *)(t + 0x28) = flPS2GetSystemMemoryHandle(*(s32 *)(t + 8), 2);
+    d = (u8 *)flPS2GetSystemBuffAdrs(*(s32 *)(t + 0x28));
+    s = (u8 *)plPICGetPixelAddressFromImage(arg0);
+    for (y = 0; y < ctx[2]; y++) {
+        p = d + y * ctx[3];
+        for (x = 0; x < ctx[1];) {
+            c = *s++;
+            if (c == 0x80) {
+                n = (s[0] << 8) | s[1];
+                x += n;
+                while (n--) {
+                    p[0] = s[2];
+                    p[1] = s[3];
+                    p[2] = s[4];
+                    p += ctx[5];
+                }
+                s += 5;
+            } else if (c > 0x80) {
+                n = c - 0x7F;
+                x += n;
+                while (n--) {
+                    p[0] = s[0];
+                    p[1] = s[1];
+                    p[2] = s[2];
+                    p += ctx[5];
+                }
+                s += 3;
+            } else {
+                n = c + 1;
+                x += n;
+                while (n--) {
+                    p[0] = s[0];
+                    p[1] = s[1];
+                    p[2] = s[2];
+                    s += 3;
+                    p += ctx[5];
+                }
+            }
+        }
+        if (ctx[5] != 3) {
+            p = d + y * ctx[3] + 3;
+            for (x = 0; x < ctx[1];) {
+                c = *s++;
+                if (c == 0x80) {
+                    n = (s[0] << 8) | s[1];
+                    x += n;
+                    while (n--) {
+                        *p = s[2];
+                        p += 4;
+                    }
+                    s += 3;
+                } else if (c > 0x80) {
+                    n = c - 0x7F;
+                    x += n;
+                    while (n--) {
+                        *p = s[0];
+                        p += 4;
+                    }
+                    s += 1;
+                } else {
+                    n = c + 1;
+                    x += n;
+                    while (n--) {
+                        *p = *s;
+                        s += 1;
+                        p += 4;
+                    }
+                }
+            }
+        }
+    }
+    if (ctx[5] == 4) {
+        flPS2ConvertAlpha(flPS2GetSystemBuffAdrs(*(s32 *)(t + 0x28)), *(s16 *)(t + 0x18), *(s16 *)(t + 0x1A));
+    }
+    flPS2CreateTextureHandle(h, arg1);
+    return h;
+}
 
 static void esel_sub_main();
 M2C_UNK load_player_face(M2C_UNK);
