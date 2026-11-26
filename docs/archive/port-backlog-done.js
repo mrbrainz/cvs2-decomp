@@ -1059,6 +1059,28 @@
   "note": "2026-11-26 Done (opus-5.5): inventory-only stock traces of arcade (36,000 flips), the nine P87 sweep pads, training and color edit: only nine descriptors execute, the P68 seven plus param_001f_0002 and param_0027_0002 (stage 04 only, sweep/st04_N.pad from flip 2507). Both added to DEFAULT: replay of st04 flips 2507-2510 and 4000-4002 0 differences, CVS2_VU1_DIFF=6 15,612 executions 0 different; P68 hashes match run_a; native st04 8,000 flips match the stock-core run. The other 39 translated descriptors run in none of those scenes and stay out of the default build. port/recomp/README.md Programs off the P68 path (P111)."
  },
  {
+  "id": "P95",
+  "order": 28,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P92",
+   "P93",
+   "P94",
+   "P87",
+   "P112"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Frame rate (P34)"
+  ],
+  "title": "Full speed acceptance: live fights hold full rate",
+  "description": "Measure a live single match (three rounds, two pads, supers and effects) on the heaviest stage found in P87 with the native VU1 path and paced output. If the rate still drops, profile and file the remaining cost (GS worker, game draw code, present) as tickets before closing.",
+  "done_when": "The live match holds 59.94 flips/s with no frame over 2 vsyncs on the reference Mac; the profile and the measurement are in port/recomp/README.md.",
+  "note": "2026-11-26: live windowed st00 C (least headroom of the nine P87 stages, ranked paced on a quiet machine) three-round match, 19,500 flips paced at 59.94: every fight window 59.94 except two at 59.63/59.70 (one 35 ms late tick each, rebase), worst flip gap in play 33.2 ms (under 2 vsyncs), 0 host stalls in play, headroom 1.1-1.8 ms a tick. Profile: EE main thread 36% waiting on the CPU GS raster workers at the flip + 10% present, VU1 16%, game draw about 10%; the GS raster cost is P104, no new ticket. Flip-gap counters in CVS2_PACE_LOG, tools/recomp_sweep_pads.py --match, P68 hashes unchanged. port/recomp/README.md Full speed acceptance (P95)."
+ },
+ {
   "id": "P44",
   "order": 29,
   "phase": "Q3",
