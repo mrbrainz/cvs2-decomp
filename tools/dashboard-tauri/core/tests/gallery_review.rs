@@ -223,6 +223,10 @@ fn candidate_index_files_and_review_call() {
     assert_eq!(act("/api/gallery/retry", json!({"key": "tex/afs02_010_m20_0.png", "recipe": "", "note": " again "})).1["echo"],
                json!({"key": "tex/afs02_010_m20_0", "note": "again"}));
     assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/retry");
+    let (st, r) = gallery::coord_reply(401, Value::Null);                   // a coordinator from before the route
+    assert_eq!((st, r["restart"].clone()), (502, json!(true)));
+    assert!(r["error"].as_str().unwrap().contains("restart it"));
+    assert_eq!(gallery::coord_reply(409, json!({"error": "x"})), (409, json!({"error": "x"})));
 
     // coordinator down: the index still answers, review reports it
     std::env::set_var("CVS2_HD_COORD", "127.0.0.1:1");

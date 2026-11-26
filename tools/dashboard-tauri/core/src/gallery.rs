@@ -365,6 +365,16 @@ pub fn coord_call(addr: std::net::SocketAddr, method: &str, path: &str, body: Op
     Ok((status, if rest.is_empty() { Value::Null } else { serde_json::from_slice(rest).unwrap_or(Value::Null) }))
 }
 
+/// A coordinator answer passed on to the page. The gallery calls only loopback routes, which never ask for a worker
+/// token: 401 (the worker-token fallback) or 404 means the running hd_coord.py predates the route, so say to restart it.
+pub fn coord_reply(st: u16, r: Value) -> (u16, Value) {
+    if st == 401 || st == 404 {
+        return (502, json!({"error": "the coordinator runs older code without this action: restart it (gallery Processes row: stop, then start)",
+                            "restart": true}));
+    }
+    (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r })
+}
+
 fn enc_query(s: &str) -> String {
     s.bytes()
         .map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
@@ -532,7 +542,7 @@ pub fn review(root: &Path, addr: Result<std::net::SocketAddr, String>, body: &[u
             }
             (200, r)
         }
-        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Ok((st, r)) => coord_reply(st, r),
         Err(e) => (502, json!({"error": e})),
     }
 }
@@ -579,7 +589,7 @@ pub fn regenerate(addr: Result<std::net::SocketAddr, String>, body: &[u8]) -> (u
         Err(e) => return (503, json!({"error": e})),
     };
     match coord_call(addr, "POST", "/api/regenerate", Some(out.to_string().as_bytes())) {
-        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Ok((st, r)) => coord_reply(st, r),
         Err(e) => (502, json!({"error": e})),
     }
 }
@@ -639,7 +649,7 @@ pub fn automation_post(addr: Result<std::net::SocketAddr, String>, action: &str,
         Err(e) => return (503, json!({"error": e})),
     };
     match coord_call(addr, "POST", &format!("/api/{action}"), Some(Value::Object(out).to_string().as_bytes())) {
-        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Ok((st, r)) => coord_reply(st, r),
         Err(e) => (502, json!({"error": e})),
     }
 }
@@ -686,7 +696,7 @@ pub fn unapprove(root: &Path, addr: Result<std::net::SocketAddr, String>, body: 
             }
             (200, r)
         }
-        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Ok((st, r)) => coord_reply(st, r),
         Err(e) => (502, json!({"error": e})),
     }
 }
@@ -734,7 +744,7 @@ pub fn reopen_retry(addr: Result<std::net::SocketAddr, String>, action: &str, bo
         Err(e) => return (503, json!({"error": e})),
     };
     match coord_call(addr, "POST", &format!("/api/{action}"), Some(out.to_string().as_bytes())) {
-        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Ok((st, r)) => coord_reply(st, r),
         Err(e) => (502, json!({"error": e})),
     }
 }
