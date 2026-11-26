@@ -74,7 +74,7 @@ s32 shot_ok_ck();
 static void replay_set01(s8 arg0);
 static void gr_vm_data_set(s32 arg0);
 extern void sel_item00_set(void);
-extern void replay_set00(int);
+static void replay_set00(int arg0);
 extern int vm_left_check(void);
 static void left_check(void);
 static void replay_set02(void);
@@ -1242,7 +1242,117 @@ static void gr_face_hide(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, u8 *, 0x21) * -0x15);
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", replay_set00);
+extern s8 dc11_model_tbl0[];
+extern s8 dc11_model_tbl1[];
+extern s8 dc11_model_tbl2[];
+extern f32 replay_model_pos[];
+static void replay_set00(int arg0) {
+    struct vec3 { f32 x, y, z; };
+    s32 i;
+    s32 j;
+    PLW *parent;
+    s8 *t;
+    s8 *t0;
+    s8 *t1;
+    s8 *t2;
+    s32 k;
+    PLW *wk;
+
+    t0 = dc11_model_tbl0;
+    for (i = 0; (u32)i < 10; i++) {
+        wk = (PLW *)Pull_work(0, 5, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->unk_002 = 1;
+        wk->move = (void (*)(PLW *))replay_work_move;
+        wk->unk_023 = i;
+        wk->unk_022 = arg0;
+        wk->unk_020 = t0[1];
+        wk->vel_x = (u8)t0[0];
+        wk->unk_088 = wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        *(struct vec3 *)&wk->unk_030 = ((struct vec3 *)replay_model_pos)[t0[2]];
+        wk->unk_048_bits = 0x3F800000;
+        wk->unk_04C_bits = 0x3F800000;
+        wk->unk_050_bits = 0x3F800000;
+        wk->unk_021 = t0[3];
+        wk->disp_flags = 1;
+        wk->alpha_bits = 0x3F800000;
+        wk->scale_x_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F800000;
+        t0 += 4;
+        wk->scale_z_bits = 0x3F800000;
+    }
+    t1 = dc11_model_tbl1;
+    t2 = dc11_model_tbl2;
+    for (j = 0; j < 3; j++) {
+        t = t1;
+        if ((parent = (PLW *)Pull_work(0, 5, 0)) == 0) {
+            return;
+        }
+        parent->unk_002 = 0;
+        parent->move = (void (*)(PLW *))replay_work_move;
+        parent->unk_023 = j;
+        parent->unk_022 = arg0;
+        parent->unk_020 = 2;
+        parent->unk_021 = j;
+        *((s8 *)parent + 0xA1) = -1;
+        *((s8 *)parent + 0xA2) = -1;
+        for (k = 0; k < 30; k++) {
+            wk = (PLW *)Pull_work(0, 5, 0);
+            if (wk == 0) {
+                return;
+            }
+            wk->unk_002 = 1;
+            wk->move = (void (*)(PLW *))replay_work_move;
+            wk->owner = parent;
+            wk->unk_023 = k;
+            wk->unk_022 = arg0;
+            wk->unk_020 = t[1];
+            wk->vel_x = (u8)t[0];
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+            *(struct vec3 *)&wk->unk_030 = ((struct vec3 *)replay_model_pos)[t[2]];
+            wk->unk_021 = t[3];
+            wk->disp_flags = 0x401;
+            wk->alpha_bits = 0x3F800000;
+            wk->scale_x_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3F800000;
+            t += 4;
+            wk->scale_z_bits = 0x3F800000;
+        }
+        t = t2;
+        for (k = 0; k < 6; k++) {
+            wk = (PLW *)Pull_work(0, 5, 0);
+            if (wk == 0) {
+                return;
+            }
+            wk->unk_002 = 1;
+            wk->move = (void (*)(PLW *))replay_work_move;
+            wk->owner = parent;
+            wk->unk_023 = k;
+            wk->unk_022 = arg0;
+            wk->unk_020 = t[1];
+            wk->vel_x = (u8)t[0];
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+            *((s8 *)wk + 0xA8) = t[2];
+            *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[t[2]];
+            wk->unk_021 = t[3];
+            wk->disp_flags = 0x401;
+            wk->alpha_bits = 0x3F800000;
+            wk->scale_x_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3F800000;
+            wk->scale_z_bits = 0x3F800000;
+            wk->unk_08C = k / 3;
+            wk->unk_08F = k % 3;
+            t += 4;
+        }
+        t1 += 0x78;
+        t2 += 0x18;
+    }
+}
 
 extern u8 ReplayInfo[];
 extern s8 gr_data_cnt;
