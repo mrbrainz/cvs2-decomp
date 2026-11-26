@@ -747,7 +747,33 @@ static s32 backspace_all(char *buf, s32 n) {
 
 INCLUDE_ASM("asm/nonmatchings/key", roma_ck_sub);
 
-INCLUDE_ASM("asm/nonmatchings/key", roma_ck);
+M2C_UNK strncpy(void *, s32, M2C_UNK);
+s32 roma_ck_sub(s32 arg0, u8 *arg1);
+extern char *nn_tbl[2];
+static void roma_ck(s32 arg0);
+static void roma_ck(s32 arg0) {
+    u8 buf[10];
+    s32 n;
+    s32 len;
+    u8 pos;
+
+    memset(buf, 0, 10);
+    pos = M2C_FIELD(kb, u8 *, 0x4D);
+    n = 8 - pos;
+    if (n < 0) {
+        n = 0;
+    }
+    len = 8 - n;
+    strncpy(&buf[n], (s32)&inbuf[pos - len], len);
+    if (roma_ck_sub(arg0, &buf[2]) == 0 && roma_ck_sub(arg0, &buf[4]) == 0 && roma_ck_sub(arg0, &buf[6]) == 0) {
+        if (buf[4] == 'N' || buf[4] == 'n') {
+            if (buf[6] == 'Y' || buf[6] == 'y') {
+                return;
+            }
+            strncpy(&inbuf[M2C_FIELD(kb, u8 *, 0x4D) - 4], (s32)nn_tbl[arg0], 2);
+        }
+    }
+}
 
 static void han2zen2(void *arg0, void *arg1);
 static void han2zen2(void *arg0, void *arg1) {
@@ -979,7 +1005,6 @@ extern char *nn_tbl[2];
 extern u8 nihongo[];
 extern u8 zenpo[];
 M2C_UNK apiask_19_Henkan(u8 *, u8 *, u8 *);
-M2C_UNK strncpy(void *, s32, M2C_UNK);
 static M2C_UNK cmd_henkan(void);
 static M2C_UNK cmd_henkan(void) {
     u8 *p;
@@ -1166,7 +1191,7 @@ extern char *num_tbl;
 extern char anon_1529[];
 s32 strncmp(const char *, const char *, s32);
 char *strchr(const char *, s32);
-M2C_UNK roma_ck();
+static void roma_ck(s32 arg0);
 void kbd_input_sub(void) {
     u8 buf[3];
     s32 m;
