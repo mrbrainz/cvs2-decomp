@@ -33,7 +33,124 @@ void rival_demo(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", stage_init);
+void round_work_init();
+extern CS_TRAIN_WORK CS_Train_Work;
+extern CS_OPTION_WORK CS_Option_Work;
+void stage_init(void);
+void stage_init(void) {
+    s32 i;
+    s8 v;
+    s32 t;
+
+    Sys->unk_000[3] += 1;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    Replay_stop();
+    Sys->unk_000[0x2E] = 1;
+    Sys->unk_03B[0xCA] = Sys->unk_03B[0xC8];
+    Sys->unk_03B[0xCB] = 0;
+    Sys->unk_03B[0xD5] = 0;
+    Sys->unk_03B[0xC6] = 0;
+    Sys->unk_03B[0xD9] = 0;
+    if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+        Sys->unk_03B[0x19] = Sys->unk_033[4];
+    }
+    M2C_FIELD(Sys, s8 *, 0x17F) = 0;
+    Sys->unk_13F[0xA] = 0;
+    Sys->unk_03B[0xDC] = 0;
+    if (Sys->unk_03B[2] == 1) {
+        Sys->unk_03B[0xDC] = 3;
+    }
+    if (Sys->unk_03B[2] == 2) {
+        Sys->unk_03B[0xDC] = 5;
+    }
+    if (Sys->unk_03B[2] == 3) {
+        Sys->unk_03B[0xDC] = 6;
+    }
+    if (Sys->unk_03B[2] == 4) {
+        Sys->unk_03B[0xDC] = 7;
+    }
+    Sys->unk_03B[0xD6] = -1;
+    round_work_init();
+    i = 1;
+    player_work[0].unk_549 = i;
+    player_work[1].unk_549 = i;
+    player_work[0].unk_53E = 0;
+    player_work[1].unk_53E = 0;
+    v = Sys->unk_03B[0xC8];
+    if (v == 3 || Sys->unk_033[3] != 0) {
+        Sys->unk_03B[0xD5] = 1;
+    } else if (Sys->unk_03B[0xB] == 0) {
+        i = (v == 1) ? 0 : i;
+        Sys->unk_03B[0xC5] = player_work[i].unk_518[0x17];
+        if (M2C_FIELD(Sys, s8 *, 0x15A) & 1) {
+            Sys->unk_000[3] = 7;
+            M2C_FIELD(Sys, s8 *, 0x15A) &= ~1;
+        }
+        if (player_work[i].unk_518[2] != 0) {
+            M2C_FIELD(Sys, s8 *, 0x17F) = 1;
+        }
+    } else {
+        i = (v == 1) ? 0 : i;
+        Sys->unk_03B[0xC5] = player_work[i].unk_518[0x17];
+    }
+    if (Sys->unk_03B[0xB] == 2) {
+        Sys->unk_03B[0xD5] = 1;
+        Sys->unk_03B[0xC8] = Sys->unk_000[0x2C];
+    }
+    if (Sys->unk_03B[0xB] == 3) {
+        Sys->unk_03B[0xD5] = 1;
+        if (CS_Train_Work.unk_00[2] != 3) {
+            player_work[0].unk_549 = 0;
+            player_work[1].unk_549 = 0;
+        } else {
+            Sys->unk_03B[0xC8] = Sys->unk_000[0x2C];
+        }
+    }
+    if (Sys->unk_03B[0xC8] & 1) {
+        player_work[0].unk_549 = 0;
+    }
+    if (Sys->unk_03B[0xC8] & 2) {
+        player_work[1].unk_549 = 0;
+    }
+    if (Sys->unk_03B[0xB] == 2) {
+        if (CS_Option_Work.unk_40[2] != 0) {
+            player_work[0].unk_549 = 1;
+        }
+        if (CS_Option_Work.unk_40[3] != 0) {
+            player_work[1].unk_549 = 1;
+        }
+    }
+    v = Sys->unk_03B[0xB];
+    if ((v == 0 || v == 2) && Sys->unk_03B[0x13] == 1) {
+        if (Sys->unk_03B[0xD5] == 0) {
+            Sys->unk_126[4] = CS_Option_Work.unk_40[0] + 1;
+        } else {
+            Sys->unk_126[4] = CS_Option_Work.unk_40[1] + 1;
+        }
+    }
+    t = player_work[0].unk_530 - 50000;
+    player_work[0].unk_4E8 = t;
+    if (t < -999999) {
+        player_work[0].unk_4E8 = -999999;
+    }
+    t = player_work[1].unk_530 - 50000;
+    player_work[1].unk_4E8 = t;
+    if (t < -999999) {
+        player_work[1].unk_4E8 = -999999;
+    }
+    player_work[0].unk_4E4 = 0;
+    player_work[1].unk_4E4 = 0;
+    stage_nando();
+    bg_set(0);
+    em_init_yu();
+    if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+        Sys->unk_03B[0x19] = 7;
+        nando_init();
+    }
+}
 
 M2C_UNK com_load_set(M2C_UNK);
 M2C_UNK match_IO_get();
@@ -330,7 +447,6 @@ M2C_UNK ScrollInit();
 M2C_UNK SerifuInit();
 static void round_timer_type_set(void);
 static void round_timer_set(void);
-void round_work_init();
 void body_init();
 void body_init(void) {
     Sys->unk_000[4] += 1;
