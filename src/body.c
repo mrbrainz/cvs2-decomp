@@ -950,7 +950,196 @@ void body_score(void) {
     GameTransSet((s32 *) draw_game);
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", body_exit);
+void ToSelect();
+void next_stage_set(PLW *wk);
+static void ending_set(void);
+extern s8 reload_flag;
+void body_exit(void) {
+    PLW *p1;
+    PLW *p2;
+    s32 i;
+    PLW *w;
+    s8 m;
+    s32 f;
+    s32 c;
+
+    if (LoadBusyCheck() == 0) {
+    m = Sys->unk_03B[0xB];
+    if (m == 2 || m == 5) {
+        Replay_record_continue();
+    } else if (m == 7) {
+        Replay_play_continue();
+    }
+    p1 = &player_work[0];
+    p2 = &player_work[1];
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[5] = 0;
+    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+    Sys->unk_13F[1] = 0;
+    f = Sys->unk_03B[0xCB];
+    if (f != 0) {
+        switch (Sys->unk_03B[0xB]) {
+        case 3:
+            ToSelect();
+            break;
+        case 1:
+            if (Sys->unk_03B[0xCD] != 0 || (s8)f == 3) {
+                Sys->unk_000[3] += 1;
+                Sys->unk_000[4] = 0;
+                Sys->unk_03B[0xD6] = (Sys->unk_03B[0xCB] & 1) ? 0 : 1;
+                goto end;
+            }
+            break;
+        case 2:
+            Sys->unk_000[3] = 5;
+            Sys->unk_000[4] = 0;
+            M2C_FIELD(Sys, s8 *, 0x163) += 1;
+            if (M2C_FIELD(Sys, s8 *, 0x163) > 99) {
+                M2C_FIELD(Sys, s8 *, 0x163) = 99;
+            }
+            if (Sys->unk_03B[0xCB] != 3) {
+                Sys->unk_03B[0xD6] = (Sys->unk_03B[0xCB] & 1) ? 0 : 1;
+            }
+            Replay_record_stop();
+            goto end;
+        case 5:
+            Sys->unk_152[1] = ReBattle_Rule_Check();
+            if (Sys->unk_03B[0xCB] != 3) {
+                Sys->unk_03B[0xD6] = (Sys->unk_03B[0xCB] & 1) ? 0 : 1;
+            }
+            if (Sys->unk_03B[0xD6] != -1) {
+                Sys->unk_000[3] += 1;
+                Sys->unk_000[4] = 0;
+            } else {
+                Sys->unk_000[3] = 6;
+                Sys->unk_000[4] = 0;
+                if (Sys->unk_152[1] != 0) {
+                    ToSelect();
+                }
+            }
+            Replay_record_stop();
+            goto end;
+        case 7:
+            Sys->unk_000[3] = 8;
+            Sys->unk_000[4] = 0;
+            if (Sys->unk_03B[0xCB] != 3) {
+                Sys->unk_03B[0xD6] = (Sys->unk_03B[0xCB] & 1) ? 0 : 1;
+            }
+            Replay_stop();
+            goto end;
+        case 0:
+        case 4:
+        case 6:
+        case 8:
+            break;
+        }
+        if (Sys->unk_03B[0xCD] != 0) {
+            ending_set();
+            Sys->unk_000[2] = 4;
+            Sys->unk_000[4] = 0;
+            Sys->unk_000[3] = 0;
+            Sys->unk_03B[0xD6] = (Sys->unk_03B[0xCB] & 1) ? 0 : 1;
+            goto end;
+        }
+        if (Sys->unk_03B[0xCB] == 3 || Sys->unk_033[3] != 0) {
+            if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+                Sys->unk_000[2] = 5;
+                Sys->unk_000[3] = 0;
+            } else {
+                Sys->unk_000[2] = 3;
+                Sys->unk_000[3] = 4;
+            }
+            Sys->unk_000[4] = 0;
+            Sys->unk_13F[6] = 0;
+            goto end;
+        }
+        Sys->unk_000[3] += 1;
+        Sys->unk_000[4] = 0;
+        Sys->unk_03B[0xD6] = (Sys->unk_03B[0xCB] & 1) ? 0 : 1;
+        if (Sys->unk_03B[0xE3] != 0) {
+            if (Sys->unk_03B[0xD5] == 0) {
+                if (Sys->unk_03B[0xD6] == 0) {
+                    p1->unk_54B[0] |= 0x20;
+                } else {
+                    p2->unk_54B[0] |= 0x20;
+                }
+                c = Sys->unk_03B[0xC8];
+                if (c != 0) {
+                    if ((s8)c == 1) {
+                        player_work[0].unk_54B[0] |= 0x40;
+                    } else {
+                        player_work[1].unk_54B[0] |= 0x40;
+                    }
+                }
+            }
+        } else if (Sys->unk_03B[0xD5] == 0) {
+            if (Sys->unk_03B[0xD6] == 0) {
+                p1->unk_518[0x17] += 1;
+            } else {
+                p2->unk_518[0x17] += 1;
+            }
+        }
+        if (Sys->unk_03B[0xD5] != 0 || player_work[Sys->unk_03B[0xD6]].unk_549 != 0 || Sys->unk_13F[7] == 0) {
+            Sys->unk_13F[6] = 0;
+        }
+        Sys->unk_03B[0xE3] = 0;
+        next_stage_set(&player_work[Sys->unk_03B[0xD6]]);
+        if (Sys->unk_03B[0xC8] != 0 && Sys->unk_03B[0x1E] == 0) {
+            load_player_face(1 << (1 - Sys->unk_03B[0xD6]));
+        }
+        if (Sys->unk_13F[9] != 0) {
+            Sys->unk_000[3] = 4;
+            Sys->unk_000[4] = 0;
+        }
+        goto end;
+    }
+    Sys->unk_000[4] = 1;
+    Sys->unk_03B[0xC6] += 1;
+    if (Sys->unk_03B[0x13] == 1) {
+        if ((p1->unk_518[0x24] + p2->unk_518[0x24]) == ((Sys->unk_126[4] * 2) - 2)) {
+            Sys->unk_03B[0xD9] = 1;
+            goto block_31;
+        }
+    } else if ((p1->unk_518[0x16] == (p1->unk_518[0x15] - 1)) && (p2->unk_518[0x16] == (p2->unk_518[0x15] - 1))) {
+        Sys->unk_03B[0xD9] = 1;
+block_31:;
+    }
+    w = player_work;
+    for (i = 0; i < 2; i++) {
+        if (Sys->unk_03B[0xB] != 1) {
+            *(s16 *)&w->unk_518[0x1C] = w->unk_1E2;
+            if (Sys->unk_03B[0xD6] == i) {
+                *(s16 *)&w->unk_518[0x1E] = w->unk_144;
+                *(s16 *)&w->unk_518[0x26] = recover_hp_calc();
+            } else {
+                *(s16 *)&w->unk_518[0x1E] = w->unk_148;
+                *(s16 *)&w->unk_518[0x26] = 0;
+            }
+        }
+        Player_work_init(i);
+        w++;
+    }
+    flCompact();
+    if (Sys->unk_03B[0xD6] == -1) {
+        load_cpy_player(&player_work[0]);
+        load_tex_player(&player_work[0]);
+        load_player(&player_work[1]);
+    } else if (Sys->unk_03B[0xD6] == 0) {
+        load_cpy_player(&player_work[1]);
+        load_tex_player(&player_work[1]);
+    } else {
+        load_cpy_player(&player_work[0]);
+        load_tex_player(&player_work[0]);
+    }
+    sdPlVoiceLoadN();
+    round_end_nando();
+    reload_flag = 8;
+    screen_fade_set(0, 0x20, 5);
+    }
+end:;
+}
+
 
 M2C_UNK SurvivalClearDemo();
 M2C_UNK WinDemo();
