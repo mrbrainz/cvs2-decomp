@@ -1569,7 +1569,7 @@ void ge_model_008(s32 a0) {
 }
 
 static void ge_model_009_flash(PLW *arg0);
-M2C_UNK ge_model_009_sub(PLW *wk); /* D16: called with the ge_model_009 PLW *; a1-a3 written before use */
+static M2C_UNK ge_model_009_sub(PLW *wk); /* D16: called with the ge_model_009 PLW *; a1-a3 written before use */
 void ge_model_009(PLW *arg0);
 void ge_model_009(PLW *arg0) {
     s32 uninit_v0;
@@ -1621,7 +1621,59 @@ void ge_model_009(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_009_sub);
+extern u8 model_work[];
+extern M2C_UNK ge_018_ge;
+extern f32 ge_model_009_pos[3][13][2];
+static M2C_UNK ge_model_009_sub(PLW *wk) {
+    u8 k; s8 t; s32 n;
+    k = wk->unk_08F;
+    if (ge_no >= ((s8 *)&ge_018_ge)[k]) { t = ge_no - (((s8 *)&ge_018_ge)[k] - 1); } else { t = 0; }
+    n = (s8)t;
+    if (n != 0) {
+        if (wk->vel_x != 0x11) {
+            wk->vel_x = 0x11;
+            wk->unk_088 = wk->vel_x;
+            M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x40;
+        }
+        if ((s8)n == 1) {
+            wk->unk_048_bits = 0x3F266666;
+            wk->unk_04C_bits = 0x3FC00000;
+        } else {
+            wk->unk_048_bits = 0x3F800000;
+            wk->unk_04C_bits = 0x3F800000;
+        }
+        wk->unk_038_bits = 0;
+    } else {
+        switch (k) {
+        case 0:
+        case 1:
+            if (wk->vel_x != 0x17) {
+                wk->vel_x = 0x17;
+                wk->unk_088 = wk->vel_x;
+                M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x40;
+            }
+            wk->unk_038_bits = 0xC2E2CCCD;
+            break;
+        case 2:
+            if (wk->vel_x != 0x25) {
+                wk->vel_x = 0x25;
+                wk->unk_088 = wk->vel_x;
+                M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x40;
+            }
+            wk->unk_038_bits = 0xC2E20000;
+            break;
+        }
+        wk->unk_048_bits = 0x3F800000;
+        if ((u8)wk->unk_08F == 0) {
+            wk->unk_04C_bits = 0x3F733333;
+        } else {
+            wk->unk_04C_bits = 0x3F800000;
+        }
+        wk->alpha_bits = 0x3F800000;
+    }
+    wk->unk_030 = ge_model_009_pos[(u8)wk->unk_08F][ge_no][0];
+    wk->unk_034 = ge_model_009_pos[(u8)wk->unk_08F][ge_no][1];
+}
 
 f32 flSin(f32);
 extern s8 dec09_tbl[3];
