@@ -36,7 +36,7 @@ static void CS_ShutSetSub();
 static void CS_PauseSetSub();
 static void CS_PauseExitSub();
 extern s8 CS_PadInfo[];
-void CS_PauseCheckSub(); /* arg0 = &CS_Pause_Work, arg1 = player 0/1; unprototyped until the asm body is matched */
+static void CS_PauseCheckSub(); /* arg0 = &CS_Pause_Work, arg1 = player 0/1; unprototyped until the asm body is matched */
 void CS_PauseCheck(void);
 void CS_PauseCheck(void) {
     s8 *w = (s8 *)&CS_Pause_Work;
@@ -90,7 +90,66 @@ void CS_PauseCheck(void) {
     w[5] = (CS_PadInfo[4] == 1) ? 1 : 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheckSub);
+extern u16 Psw[];
+static void CS_PauseCheckSub(s8 *w, s32 pl) {
+    s8 f;
+    s32 o;
+
+    if (Sys->unk_134[1] == 0) {
+        if (Sys->unk_03B[0xB] == 3) {
+            if (!(Sys->unk_000[0x2D] & (1 << pl)) && Sys->unk_126[pl + 6] == 4) {
+                w[1] |= 1 << pl;
+            } else {
+                w[1] = Sys->unk_000[0x2D];
+            }
+        }
+        if (w[1] & (1 << pl)) {
+            if (CS_PadInfo[pl * 4] != 0) {
+                f = w[0];
+                if (f & 4) {
+                    if (w[pl + 4] == 0) {
+                        if (f & (pl + 1)) {
+                            w[pl + 6] = 2;
+                        } else {
+                            w[pl + 6] = 0;
+                        }
+                    }
+                } else {
+                    if ((Psw[pl * 10] & 0xC000) == 0xC000) {
+                        return;
+                    }
+                    if (Psw[2 + pl * 10] & 0x8000) {
+                        if (!(f & (pl + 1))) {
+                            o = 1 - pl;
+                            if (w[o + 6] != 2) {
+                                if (Sys->unk_03B[0xB] == 3) {
+                                    if (Sys->unk_126[o + 6] == 5) {
+                                        if (*player_work[o].lever_src & 0x10) {
+                                            return;
+                                        }
+                                    } else if (*player_work[pl].lever_src & 0x10) {
+                                        return;
+                                    }
+                                } else if (*player_work[pl].lever_src & 0x10) {
+                                    return;
+                                }
+                                if (joy_ok_ck_each((s8)pl) == 0) {
+                                    w[pl + 6] = 2;
+                                    w[2] = 0;
+                                }
+                            }
+                        }
+                    } else if (Sys->unk_03B[0xB] == 7 && Replay_status() != 0 && pl == 0) {
+                        w[pl + 6] = 2;
+                        w[2] = 1;
+                    }
+                }
+            } else if (Sys->unk_03B[7] == 0) {
+                w[pl + 6] = 1;
+            }
+        }
+    }
+}
 
 static void CS_ShutSetSub(void *arg0, s32 arg1) {
     struct { s8 p[0x10]; s32 v; } *fa_arg0_10;
