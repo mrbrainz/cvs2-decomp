@@ -263,6 +263,154 @@ class Review(CoordinatorCase):
         self.assertIn("review_s", [r[1] for r in self.co.db.execute("PRAGMA table_info(candidates)")])
 
 
+class Regenerate(CoordinatorCase):
+    """P139: pack manifest, regenerate by every selector, stale recipe versions. Synthetic approve/auto-approve run."""
+    KEYS = ["tex/afs02_017_0_0", "tex/afs02_017_0_1", "tex/afs02_105_2_0", "tex/afs02_515_m14b20_0",
+            "ss/433/chars/0000_8x8", "ss/433/chars/0001_8x8", "ss/433/chars/0002_8x8"]
+
+    def approved_run(self):
+        self.co.enqueue(self.KEYS, dedup=True)
+        cids = {}
+        while True:
+            j = self.co.claim("main", ["seedvr2", "lanczos", "nearest-index"])
+            if j is None:
+                break
+            cids[j["key"]] = self.submit("main", j)[0]
+        for k, cid in cids.items():   # one auto-approval by a (P137) policy, the rest by the user
+            self.co.review(cid, "approve", by="policy:p1" if k == "tex/afs02_017_0_1" else "user")
+        self.assertManifest()
+        return cids
+
+    def pack(self, key):
+        return read_bytes(os.path.join(self.hd, "pack", key + ".png"))
+
+    def assertManifest(self):
+        man = json.loads(read_bytes(os.path.join(self.hd, "pack", "manifest.json")))
+        self.assertEqual(self.co.check_manifest(), {"missing": [], "changed": [], "untraced": [], "not_in_db": []})
+        self.assertEqual(set(man["entries"]), self.co._pack_pngs())
+        for k, e in man["entries"].items():
+            self.assertEqual(hashlib.sha256(self.pack(k)).hexdigest(), e["post_sha256"], k)
+        return man
+
+    def keys(self, r):
+        return sorted(q["key"] for q in r["queued"])
+
+    def test_manifest_records_every_pack_file(self):
+        cids = self.approved_run()
+        man = self.assertManifest()
+        self.assertEqual(man["count"], 7)
+        e = man["entries"]["ss/433/chars/0001_8x8"]                       # follower: the representative's candidate
+        self.assertEqual((e["candidate"], e["rep_key"], e["recipe"], e["recipe_version"], e["approved_by"], e["method"]),
+                         (cids["ss/433/chars/0000_8x8"], "ss/433/chars/0000_8x8", "nearest-index", 1, "user", "nearest-index"))
+        self.assertEqual(man["entries"]["tex/afs02_017_0_1"]["approved_by"], "policy:p1")
+        self.assertEqual((e["approved"], e["metrics"]["worker"], e["metrics"]["seconds"], e["stale"]), ("1970-01-01T00:16:40Z", "main", 1.5, None))
+        with self.assertRaises(ValueError):
+            self.co.review(1, "approve", by="robot")
+        write_bytes(os.path.join(self.hd, "pack", "tex/hand.png"), b"x")    # hand-placed: listed, not traced
+        self.assertEqual(self.co.manifest()["untraced"], ["tex/hand"])
+        write_bytes(os.path.join(self.hd, "pack", "tex/afs02_017_0_0.png"), b"edited")
+        self.assertEqual(self.co.check_manifest()["changed"], ["tex/afs02_017_0_0"])
+
+    def test_selectors_queue_exactly_the_intended_keys(self):
+        self.approved_run()
+        dry = lambda **kw: self.keys(self.co.regenerate("halo", dry_run=True, **kw))
+        self.assertEqual(dry(keys=["tex/afs02_017_0_0"]), ["tex/afs02_017_0_0"])
+        self.assertEqual(dry(prefix="ss/433/"), ["ss/433/chars/0000_8x8", "ss/433/chars/0002_8x8"])   # follower -> its rep, once
+        self.assertEqual(dry(keys=["ss/433/chars/0001_8x8"]), ["ss/433/chars/0000_8x8"])
+        self.assertEqual(dry(cls="portrait"), ["tex/afs02_017_0_0", "tex/afs02_017_0_1", "tex/afs02_105_2_0"])
+        self.assertEqual(dry(made_by="seedvr2-lab-bleed"), ["tex/afs02_017_0_0", "tex/afs02_017_0_1"])
+        self.assertEqual(dry(made_by="seedvr2-smooth", version=1), ["tex/afs02_105_2_0"])
+        self.assertEqual(dry(made_by="seedvr2-smooth", version=2), [])
+        self.assertEqual(dry(approved_by="policy:p1"), ["tex/afs02_017_0_1"])
+        self.assertEqual(dry(approved_by="policy"), ["tex/afs02_017_0_1"])
+        self.assertEqual(dry(cls="portrait", approved_by="user"), ["tex/afs02_017_0_0", "tex/afs02_105_2_0"])   # selectors AND
+        lst = os.path.join(self.tmp.name, "build.txt")
+        write_bytes(lst, b"# keys from a test build\nassets/hd/pack/tex/afs02_017_0_1.png  wrong colours\n\ntex/afs02_105_2_0\ntex/not_packed\n")
+        keys = hd_coord.read_keys(lst)
+        self.assertEqual(keys, ["tex/afs02_017_0_1", "tex/afs02_105_2_0", "tex/not_packed"])
+        r = self.co.regenerate("halo", dry_run=True, keys=keys)
+        self.assertEqual((self.keys(r), [s["key"] for s in r["skipped"]]), (["tex/afs02_017_0_1", "tex/afs02_105_2_0"], ["tex/not_packed"]))
+        with self.assertRaises(ValueError):
+            self.co.regenerate("halo")                                      # no selector: never everything by accident
+        with self.assertRaises(ValueError):
+            self.co.regenerate("ugly", keys=["tex/afs02_017_0_0"])
+        with self.assertRaises(ValueError):
+            self.co.regenerate("halo", version=1)
+        self.assertEqual((self.co.status()["jobs"], self.co.db.execute("SELECT count(*) FROM regens").fetchone()[0]),
+                         ({"done": 6}, 0))                                  # dry runs wrote nothing
+
+    def test_recipe_follows_the_reason_and_the_pack_keeps_its_file(self):
+        cids = self.approved_run()
+        old = self.pack("tex/afs02_017_0_0")
+        r = self.co.regenerate("halo", "rim in the test build", keys=["tex/afs02_017_0_0"])
+        self.assertEqual([(q["key"], q["recipe"]) for q in r["queued"]], [("tex/afs02_017_0_0", "lanczos-alpha")])
+        r = self.co.regenerate("halo", keys=["tex/afs02_017_0_0"])
+        self.assertEqual(r["skipped"], [{"key": "tex/afs02_017_0_0", "why": "a job is already open"}])
+        # sprite chars: halo is no weakness of seedvr2-reindex; palette_error is, and nothing is left
+        r = self.co.regenerate("halo", dry_run=True, prefix="ss/433/chars/0002")
+        self.assertEqual([q["recipe"] for q in r["queued"]], ["seedvr2-reindex"])
+        r = self.co.regenerate("palette_error", prefix="ss/433/chars/0002")
+        self.assertEqual((r["queued"], r["skipped"][0]["why"][:22]), ([], "no ladder recipe left "))
+        self.assertEqual(self.co.regenerate("other", recipe="seedvr2-reindex", dry_run=True, keys=["ss/433/chars/0002_8x8"])["queued"][0]["recipe"],
+                         "seedvr2-reindex")
+        self.assertIn("not for class", self.co.regenerate("other", recipe="nearest-index", keys=["tex/afs02_105_2_0"])["skipped"][0]["why"])
+        self.assertEqual(self.pack("tex/afs02_017_0_0"), old)               # queued: the old file stays
+        self.assertManifest()
+        j = self.co.claim("main", ["lanczos"])
+        self.assertEqual((j["key"], j["recipe"]["name"]), ("tex/afs02_017_0_0", "lanczos-alpha"))
+        post = png_bytes(288, 288, bytes([9, 9, 9, 255]) * (288 * 288))
+        cid, _ = self.co.result("main", j["id"], j["lease_gen"], post, post, meta_for(post, post))
+        self.assertEqual(self.pack("tex/afs02_017_0_0"), old)               # in review: still the old file
+        self.assertEqual(self.co.regenerate("halo", keys=["tex/afs02_017_0_0"])["skipped"][0]["why"], "a candidate is already in review")
+        self.assertManifest()
+        self.co.review(cid, "approve")
+        self.assertEqual(self.pack("tex/afs02_017_0_0"), post)
+        e = self.assertManifest()["entries"]["tex/afs02_017_0_0"]
+        self.assertEqual((e["candidate"], e["recipe"], e["previous"]), (cid, "lanczos-alpha", cids["tex/afs02_017_0_0"]))
+        self.assertFalse(os.path.exists(os.path.join(self.hd, "pack_replaced", "tex/afs02_017_0_0.png")))   # our own file: replaced
+        ls = {c["id"]: c["in_pack"] for c in self.co.candidates(key="tex/afs02_017_0_0")}
+        self.assertEqual(ls, {cids["tex/afs02_017_0_0"]: False, cid: True})
+
+    def test_rejected_replacement_never_brings_back_the_sent_back_recipe(self):
+        self.approved_run()
+        old = self.pack("tex/afs02_017_0_1")
+        self.co.regenerate("halo", keys=["tex/afs02_017_0_1"])
+        j = self.co.claim("main", ["lanczos", "seedvr2"])
+        cid, _ = self.submit("main", j)
+        r = self.co.review(cid, "reject", "blur_lacking_detail")
+        self.assertEqual((r["next"], r["item"]), (None, "needs_manual"))   # not seedvr2-lab-bleed again
+        self.assertEqual(self.pack("tex/afs02_017_0_1"), old)
+        self.assertManifest()
+
+    def test_version_bump_marks_stale_and_regenerate_takes_the_new_version(self):
+        self.approved_run()
+        self.assertEqual(self.co.stale(), [])
+        import copy
+        bumped = copy.deepcopy(self.co.recipes); bumped["recipe"]["lanczos-alpha"]["version"] += 1
+        self.co.db.close()
+        self.co = hd_coord.Coordinator(hd=self.hd, assets=self.tmp.name, now=self.clock, source=fake_source, recipes=bumped)
+        st = self.co.stale()
+        self.assertEqual([(s["key"], s["why"]) for s in st], [("tex/afs02_515_m14b20_0", "lanczos-alpha v2 -> v3")])
+        self.assertEqual(self.co.report()["stale"], st)
+        self.assertEqual(self.co.manifest()["entries"]["tex/afs02_515_m14b20_0"]["stale"], "lanczos-alpha v2 -> v3")
+        r = self.co.regenerate("other", "lanczos-alpha v3", stale=True)
+        self.assertEqual([(q["key"], q["recipe"]) for q in r["queued"]], [("tex/afs02_515_m14b20_0", "lanczos-alpha")])
+        j = self.co.claim("main", ["lanczos"])
+        self.assertEqual(j["recipe"]["version"], 3)
+        self.co.review(self.submit("main", j)[0], "approve")
+        self.assertEqual(self.co.stale(), [])
+        self.assertManifest()
+
+    def test_old_database_backfills_the_pack_table(self):
+        cids = self.approved_run()
+        self.co.db.execute("DELETE FROM pack"); self.co.db.close()
+        os.remove(os.path.join(self.hd, "pack", "manifest.json"))
+        self.co = hd_coord.Coordinator(hd=self.hd, assets=self.tmp.name, now=self.clock, source=fake_source)
+        man = self.assertManifest()
+        self.assertEqual((man["count"], man["entries"]["tex/afs02_017_0_1"]["approved_by"]), (7, "user"))   # no policy before P139
+        self.assertEqual(man["entries"]["tex/afs02_017_0_0"]["candidate"], cids["tex/afs02_017_0_0"])
+
+
 class Http(CoordinatorCase):
     def test_auth_claim_heartbeat_result_and_loopback_review(self):
         tok = self.co.add_worker("mini")
@@ -303,6 +451,16 @@ class Http(CoordinatorCase):
             code, rv = post("/api/review", {"candidate": r["candidate"], "decision": "approve", "seconds": 12.5}, None)
             self.assertEqual((code, rv["state"], rv["pack"]), (200, "approved", ["tex/afs02_017_0_0"]))
             self.assertEqual(post("/api/review", {"candidate": r["candidate"], "decision": "approve"}, None)[0], 409)
+            code, rg = post("/api/regenerate", {"keys": ["tex/afs02_017_0_0"], "reason": "halo", "dry_run": True}, None)
+            self.assertEqual((code, rg["queued"], rg["dry_run"]), (200, [{"key": "tex/afs02_017_0_0", "recipe": "lanczos-alpha", "job": None}], True))
+            self.assertEqual(post("/api/regenerate", {"keys": ["tex/afs02_017_0_0"], "reason": "ugly"}, None)[0], 400)
+            self.assertEqual(post("/api/regenerate", {"keys": "tex/afs02_017_0_0", "reason": "halo"}, None)[0], 400)
+            self.assertEqual(post("/api/regenerate", {"reason": "halo"}, None)[0], 400)            # no selector
+            code, rg = post("/api/regenerate", {"prefix": "tex/afs02_017_", "reason": "halo", "note": "rim"}, None)
+            self.assertEqual((code, [q["key"] for q in rg["queued"]]), (200, ["tex/afs02_017_0_0"]))
+            self.assertEqual(self.co.status()["jobs"], {"done": 1, "queued": 1})
+            code, ls = get("/api/candidates?key=tex%2Fafs02_017_0_0")
+            self.assertEqual((ls["candidates"][0]["in_pack"], "lanczos-alpha" in ls["recipes"]), (True, True))
             self.assertEqual(self.co.report()["median_review_s"], 12.5)
         finally:
             srv.shutdown(); srv.server_close()

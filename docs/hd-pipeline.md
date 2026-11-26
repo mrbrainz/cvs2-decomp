@@ -56,7 +56,7 @@ On each worker (the token file copied from `assets/hd/pipeline/tokens/<name>.tok
 ~/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/bin/python3 tools/hd_worker.py run --coordinator http://192.168.4.40:8765 --token-file ~/.cvs2-hd/mini.token --name mini
 ```
 
-Review on the coordinator Mac: in the dashboard HD gallery (section Gallery below), or from the CLI: `hd_coord.py candidates [--key K | --prefix P]`, then `hd_coord.py review ID approve` or `hd_coord.py review ID reject REASON --note "..."`; `hd_coord.py report` for throughput, failure rate and review load (counts, reasons, time per review); `hd_coord.py status` for queue and leases; `hd_coord.py requeue KEY` after fixing a quarantined key; `hd_worker.py import KEY FILE` turns a redraw or a file from any other tool into a candidate (method `manual`).
+Review on the coordinator Mac: in the dashboard HD gallery (section Gallery below), or from the CLI: `hd_coord.py candidates [--key K | --prefix P]`, then `hd_coord.py review ID approve` or `hd_coord.py review ID reject REASON --note "..."`; `hd_coord.py report` for throughput, failure rate and review load (counts, reasons, time per review); `hd_coord.py status` for queue and leases; `hd_coord.py requeue KEY` after fixing a quarantined key; `hd_coord.py regenerate ...` sends pack files back (section Pack manifest and regeneration); `hd_worker.py import KEY FILE` turns a redraw or a file from any other tool into a candidate (method `manual`).
 
 ## Protocol (HTTP + JSON, coordinator port 8765)
 
@@ -68,7 +68,8 @@ Review on the coordinator Mac: in the dashboard HD gallery (section Gallery belo
 | `POST /api/fail {job, gen, error, transient}` | worker | retry with backoff, or quarantine |
 | `POST /api/spec {key}`, `POST /api/manual {key, post, meta}` | worker | manual import |
 | `GET /api/status` | worker or loopback | counts and live leases |
-| `GET /api/report`, `GET /api/candidates?key=K\|prefix=P&state=S&limit=N`, `POST /api/review {candidate, decision, reason, note, seconds}` | loopback only | throughput and review load; candidate summaries (no pixels) and the reason list; approve/reject, answering `{state, pack: [keys written], next: recipe queued}` |
+| `GET /api/report`, `GET /api/candidates?key=K\|prefix=P&state=S&limit=N`, `POST /api/review {candidate, decision, reason, note, seconds}` | loopback only | throughput and review load; candidate summaries (no pixels, each with `in_pack`), the reason list and the recipe names; approve/reject, answering `{state, pack: [keys written], next: recipe queued}` |
+| `POST /api/regenerate {keys, prefix, cls, made_by, version, stale, approved_by, reason, note, recipe, dry_run}` | loopback only | P139: as `hd_coord.py regenerate`; answers `{queued: [{key, recipe, job}], skipped: [{key, why}], selected, dry_run}` |
 
 A job carries: id, lease generation and TTL, key, class, size, source format and alpha, catalogue `sha256`, the full recipe snapshot (with its own sha256 and the per-key override), the export PNG, and for sprite chars the 4bpp indices and palette 0 read from the disc (so re-indexing never has to guess an index from a colour). A candidate's `meta` carries the worker, timings per stage, notes from post-processing, the check results, and versions: python, numpy, Pillow, worker code hash, ComfyUI version, and name, size and sha256 of each model file.
 
@@ -84,13 +85,33 @@ A job carries: id, lease generation and TTL, key, class, size, source format and
 
 ## States
 
-- Item: `pending` -> `queued` -> `running` -> `in_review` -> `approved`; back to `queued` after a rejection or an invalid candidate; `needs_manual` when the ladder is exhausted; `quarantined` after repeated failures; `follows` for duplicate sources (`enqueue --dedup`: same class, catalogue sha256 and palette), which get the representative's approved file.
+- Item: `pending` -> `queued` -> `running` -> `in_review` -> `approved`; an approved key that is regenerated goes back to `queued` while its pack file stays (the pack table, not the item state, says what is in the pack); back to `queued` after a rejection or an invalid candidate; `needs_manual` when the ladder is exhausted; `quarantined` after repeated failures; `follows` for duplicate sources (`enqueue --dedup`: same class, catalogue sha256 and palette), which get the representative's approved file.
 - Job: `queued`, `leased`, `done`, `quarantined`.
 - Candidate: `in_review`, `invalid` (a hard check failed; never reviewable, the next recipe is queued at once), `approved`, `rejected` (with reason and note).
 
 ## Review and rejection reasons
 
-Rejecting keeps the candidate and its files and queues the next recipe on the key's ladder that has not been tried and is not weak to any reason the key was rejected for. Reasons: `halo`, `matte_fringe`, `changed_detail`, `shift_crop`, `palette_error`, `colour_drift`, `sprite_seam`, `tile_seam`, `blur_lacking_detail`, `artifact`, `text_damage`, `other`. Approving copies `post.png` to `assets/hd/pack/<key>.png` for the key and its followers; a pack file the pipeline did not write is moved to `assets/hd/pack_replaced/` first.
+Rejecting keeps the candidate and its files and queues the next recipe on the key's ladder that has not been tried and is not weak to any reason the key was rejected for. Reasons: `halo`, `matte_fringe`, `changed_detail`, `shift_crop`, `palette_error`, `colour_drift`, `sprite_seam`, `tile_seam`, `blur_lacking_detail`, `artifact`, `text_damage`, `other`. Approving copies `post.png` to `assets/hd/pack/<key>.png` for the key and its followers; a pack file the pipeline did not write is moved to `assets/hd/pack_replaced/` first. Each approval also records the pack row and rewrites the manifest (next section).
+
+## Pack manifest and regeneration (P139)
+
+Approved files are not final: test builds show problems, and recipes improve. So every pack file is traceable, and any set of them can go back to the pipeline without leaving holes.
+
+- **Manifest**: the `pack` table in coord.db, one row per pack key, is rewritten to `assets/hd/pack/manifest.json` after every approval. Per key: `candidate`, `rep_key` (followers carry their representative's candidate), `class`, `recipe`, `recipe_version`, `recipe_sha256`, `method`, `approved_by` (`user`, or `policy:ID` for P137 auto-approval; `review(..., by=...)`), `approved` (UTC) and `approved_t`, `post_sha256`, `metrics` (soft checks, flags, worker, seconds), `previous` (the candidate it replaced) and `stale`. `untraced` lists pack PNGs the pipeline has no record of (hand-placed, or from before the pipeline).
+- `hd_coord.py manifest` rewrites it; `manifest --check` compares it with the pack (entries without a file, files whose sha256 differs, rows not in coord.db: exit 1; untraced files are listed only).
+- **Older databases**: on open, while the pack table is empty, every approved candidate whose `post.png` is still the pack file becomes a row (approved by `user`), and the manifest is written. On a scratch copy of the real coord.db (2026-11-26): 13 rows, `--check` clean, 3 untraced pack files from before the pipeline (`ss/433/chars/0000_64x64`, `tex/afs02_229_39_0`, `tex/afs02_517_m120_0`).
+- **Regenerate**:
+
+```bash
+python3 tools/hd_coord.py regenerate --class portrait --reason changed_detail --note "faces in build 12" --dry-run
+```
+
+  - Selectors, all combined with AND (at least one is required): keys, `--group PREFIX`, `--set N` (sprite set, prefix `ss/N/`), `--class C`, `--made-by RECIPE` with optional `--version V`, `--stale`, `--approved-by user|policy|policy:ID`, `--from-file F` (a test build's key list: one per line, `#` comments, first token, `assets/hd/pack/` or `assets/` prefix and `.png` dropped). They select pack rows; a follower selects its representative, once.
+  - `--reason` is one of the rejection reasons, `--note` free text. Each representative gets `--recipe NAME`, or the next ladder recipe not weak to that reason, with the pack file's own recipe counting as tried. Later rejections of the replacement never bring that recipe back: regenerations are part of the key's ladder history (table `regens`).
+  - Skipped, with the reason given: keys not in the pack, keys with an open job or a candidate already in review, a `--recipe` not for the key's class, or no ladder recipe left (then `--recipe`, or `hd_worker.py import`).
+  - The pack file and its manifest entry stay until a replacement is approved; that approval overwrites them and records `previous`. A rejected replacement queues the next recipe as usual, or leaves the key `needs_manual` with its old pack file still in place.
+- **Stale**: a pack row is stale when its recipe's `version` in recipes.toml is now higher, or the recipe is gone (manual imports never are). `report` lists stale keys, `regenerate --stale` selects them, and the manifest marks them. The ladder treats a recipe tried at an older version as not tried (its rejection reasons still apply), so a bumped recipe can be offered again.
+- The gallery's regenerate action goes through the app to `POST /api/regenerate` (section Gallery review).
 
 ## Recipes
 
@@ -132,6 +153,7 @@ Soft metrics (flags shown at review): alignment (best shift in source pixels at 
 The dashboard HD gallery (`tools/dashboard-tauri/core/src/gallery.rs`, docs/hd-art-gallery.md) is the review page. It reads candidates from the coordinator's loopback `GET /api/candidates` (one call per page of cards, the sidebar group as `prefix`) and candidate files directly from `assets/hd/candidates/<key>/<id>/`; decisions go through the app to `POST /api/review`. The app never opens coord.db. Address: `CVS2_HD_COORD` (default `127.0.0.1:8765`, loopback only). `serve --host <LAN address>` also listens on `127.0.0.1` at the same port, so review works while workers use the LAN address.
 
 - **Review timing**: the page sends `seconds`, the time the candidate was on screen in the compare view (summed over visits, paused while the window is hidden). Stored as `candidates.review_s` (added to older databases on open). CLI reviews take `--seconds` or record none. `report` gives reviews, approved/rejected, reasons, median/mean/total seconds over the timed reviews, the median gap between decisions, the waiting work at the mean, and the same per class/method.
+- **Regenerate** (P139): a card whose pack file came from a candidate shows "regenerate…", which opens that candidate in the compare view. There, a reason, a note and an optional recipe (default: next ladder recipe) queue the key again through the app's `POST /api/gallery/regenerate`, which validates and forwards to the coordinator's loopback `/api/regenerate`. With a sidebar group selected, "regenerate group" first does a dry run and lists the keys and recipes. Only a second click on "queue N key(s)" sends it; the page has its own confirm step because the app's webview has no `confirm()` dialog. The app never writes coord.db or the pack. Checked 2026-11-26 in the Tauri app against a scratch copy of the real coord.db (port 8785): a card regeneration (`halo`) queued `lanczos-alpha` for `tex/afs02_012_m60_0`; a key with a candidate in review was skipped with that reason; a group dry run on `afs02_500` listed 1 key to queue and 1 to skip, and the second click queued it. The real coord.db was not touched.
 - Checked 2026-11-25 on a scratch copy of the pilot database (`--hd` copy, never the real coord.db): 66 in-review candidates shown on their cards; a reject (`changed_detail` with a note) queued `lanczos-alpha`; an approve wrote the scratch pack file and the card showed it without a rescan; `report` showed 2 reviews with their seconds.
 
 ## LAN access and storage

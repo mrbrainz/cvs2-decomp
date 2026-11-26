@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- HD art gallery (P126/P127/P128, pipeline review P134): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
+<!-- HD art gallery (P126/P127/P128, pipeline review P134, regenerate P139): served by the dashboard app at /gallery/ (tools/dashboard-tauri/core/src/gallery.rs). How to populate: docs/hd-art-gallery.md. -->
 <html><head><meta charset="utf-8"><title>HD art gallery</title><style>
 :root{color-scheme:light dark;--bg:#16181c;--fg:#e8e8e8;--mute:#9aa0a6;--card:#22252b;--line:#33373e;--ok:#3fb950;--bad:#f0883e}
 @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--fg:#1d1f23;--mute:#5f6368;--card:#fff;--line:#dadce0}}
@@ -44,11 +44,13 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 #cands button.on{background:#3d6fd9}#cinfo{font-size:12px;line-height:1.45}#cinfo .hard{color:#f85149}#cinfo .flag{color:#f0883e}
 #rev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}#rev input[type=text]{width:320px}
 #rev button{padding:3px 12px;border-radius:4px;border:1px solid #444;cursor:pointer;color:#fff}#rev .ap{background:#238636}#rev .rj{background:#9e3a26}
-#rev button:disabled{opacity:.4;cursor:default}#rmsg{color:#ffd400}
+#rev button:disabled{opacity:.4;cursor:default}#rmsg{color:#ffd400}#rev .rg,#greg button,.c .rgc{background:#8a5a00;color:#fff;border:1px solid #444;border-radius:4px;cursor:pointer}
+.c .rgc{font-size:11px;padding:1px 6px;margin-top:4px}#gmsg{color:var(--bad)}
 </style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
 <div id="main"><div id="tools">
 <select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option><option value="review">candidates in review</option><option value="candidates">any candidate</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
+<span id="greg" hidden><select id="greason" title="why this group's pack files go back to the pipeline"></select><input id="gnote" type="text" maxlength="2000" placeholder="note" style="width:140px"><button id="gcancel" hidden>cancel</button><button id="gregen" title="queues every approved key of this group again (dry run and confirmation first); pack files stay until replacements are approved">regenerate group</button> <span id="gmsg" class="small"></span></span>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
 <div id="grid"></div><div id="more"></div></div>
 <div id="modal"><div id="panel">
@@ -61,12 +63,13 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <div id="mk" class="small"></div><div id="cands"></div><div id="cinfo"></div>
 <div id="rev"><button class="ap" id="approve" title="copies post.png to assets/hd/pack (key and its followers)">approve</button>
 <select id="reason"></select><input id="note" type="text" maxlength="2000" placeholder="note (optional)"><button class="rj" id="reject" title="keeps the candidate; queues the next recipe">reject</button>
+<select id="rrecipe" title="recipe for the regeneration (default: next ladder recipe not weak to the reason)"></select><button class="rg" id="regen" title="queues this key again; the pack file stays until a replacement is approved">regenerate</button>
 <span id="rmsg"></span></div><div id="score"></div></div></div>
 <script>
 let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
 const enc=k=>k.split("/").map(encodeURIComponent).join("/");
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-let reasons=[],coord=null;
+let reasons=[],recipes=[],coord=null;
 // ---- pipeline candidates (P134): read from the coordinator through the app; decisions go to its /api/review ----
 function candHtml(c){return`<div class="box"><img src="/gallery/cand/${enc(c.post)}"></div><div><span class="sb ${c.state}">#${c.id} ${c.state.replace("_"," ")}</span>${c.reason?" · "+esc(c.reason):""}</div>`+
  `<div>${esc(c.recipe)} · ${esc(c.method)}</div><div class="small">${esc(c.worker)}${c.seconds!=null?` · ${(+c.seconds).toFixed(1)} s`:""}</div>`+
@@ -86,13 +89,14 @@ async function load(refresh){const my=++gen;$("#info").textContent="scanning..."
  if(data.orphans.length){const d=document.createElement("div");d.className="g";d.innerHTML=`<div>unmatched HD files</div><div class="small">${data.orphans.length}: wrong name or path</div>`;d.onclick=()=>{$("#more").innerHTML="";$("#info").textContent=`${data.orphans.length} unmatched HD files (no original at that path)`;const pre=document.createElement("pre");pre.textContent=data.orphans.slice(0,2000).join("\n");$("#grid").replaceChildren(pre)};gs.appendChild(d)}
  offset=0;page(my)}
 async function page(my){my=my||gen;const r=await (await fetch(`/api/gallery/items?group=${encodeURIComponent(group)}&class=${encodeURIComponent($("#cls").value)}&state=${$("#state").value}&offset=${offset}&limit=300`)).json();if(my!==gen)return;
- const sz=+$("#size").value;coord=r.coord;if(r.coord&&r.coord.reasons)reasons=r.coord.reasons;
+ const sz=+$("#size").value;coord=r.coord;if(r.coord&&r.coord.reasons)reasons=r.coord.reasons;if(r.coord&&r.coord.recipes)recipes=r.coord.recipes;gregBar();
  $("#info").textContent=`${r.count} shown · `+(r.coord&&r.coord.ok?`coordinator ${r.coord.addr}: ${r.coord.in_review} in review here`:`coordinator offline (${r.coord?r.coord.error:"?"}): start hd_coord.py serve to review`);
  for(const it of r.items){const c=document.createElement("div");c.className="c"+(it.issues.length?" bad":"");
   const hd=it.done?`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`:`<span class="none">not yet</span>`;
   c.innerHTML=`<div class="pair"><div class="box" style="width:${sz}px;height:${sz}px"><img class="px" style="width:100%;height:100%;object-fit:contain" src="/gallery/orig/${enc(it.key)}"></div><div class="box" style="width:${sz}px;height:${sz}px">${hd}</div></div>
   <div class="small">${it.key.split("/").pop()} · ${it.orig?it.orig.join("x"):"?"}${it.format?" "+it.format:""}${it.alpha&&it.alpha!=="opaque"?" "+it.alpha+" alpha":""}${it.hd?" → "+it.hd.join("x")+" "+it.hd_type:""}</div>${it.issues.map(i=>`<div class="iss">${i}</div>`).join("")}`;
   if(it.candidates&&it.candidates.length)c.appendChild(strip(it));
+  const pc=packCand(it);if(pc){const b=document.createElement("button");b.className="rgc";b.textContent="regenerate…";b.title=`send pack candidate #${pc.id} back to the pipeline (pick the reason in the compare view)`;b.onclick=e=>{e.stopPropagation();openModal(it,pc)};c.appendChild(b)}
   c.onclick=()=>openModal(it);c._it=it;
   $("#grid").appendChild(c)}
  offset+=r.items.length;$("#more").innerHTML=offset<r.count?`<button>load more (${r.count-offset} left)</button>`:"";
@@ -136,10 +140,38 @@ function chips(){const box=$("#cands");box.replaceChildren();const cs=cur.candid
   `${cand.seconds!=null?` · ${(+cand.seconds).toFixed(1)} s`:""}${cand.size?` · ${cand.size.join("x")}`:""} · files assets/hd/candidates/${esc(cand.dir)}/`+
   `<div>${cand.hard.length?cand.hard.map(h=>`<span class="hard">✗ ${esc(h)}</span>`).join(" · "):"hard checks: all passed"}</div>`+
   `<div>${cand.flags.length?cand.flags.map(f=>`<span class="flag">⚑ ${esc(f)}</span>`).join(" · "):"soft flags: none"}</div>`+(cand.notes&&cand.notes.length?`<div class="small">post: ${cand.notes.map(esc).join("; ")}</div>`:""):""}
-function revBar(){const ok=!!(cand&&cand.state==="in_review"&&coord&&coord.ok);$("#rev").style.display=cand?"flex":"none";
- const rs=$("#reason"),rv=rs.value;rs.replaceChildren(new Option("reject reason...",""),...reasons.map(r=>new Option(r.replace(/_/g," "),r)));rs.value=reasons.includes(rv)?rv:"";
- for(const id of ["#approve","#reject","#reason","#note"])$(id).disabled=!ok;
- if(cand&&!ok)$("#rmsg").textContent=cand.state!=="in_review"?`candidate is ${cand.state.replace("_"," ")}: no decision to make`:"coordinator offline: start hd_coord.py serve";}
+// The candidate whose post.png is the key's pack file (P139: it can be sent back with "regenerate").
+const packCand=it=>(it.candidates||[]).find(c=>c.in_pack)||null;
+function reasonOpts(sel,first){const v=sel.value;sel.replaceChildren(new Option(first,""),...reasons.map(r=>new Option(r.replace(/_/g," "),r)));sel.value=reasons.includes(v)?v:""}
+function revBar(){const pc=packCand(cur),rg=!!(cand?cand.in_pack:pc),up=!!(coord&&coord.ok),ok=!!(cand&&cand.state==="in_review"&&up);
+ $("#rev").style.display=cand||rg?"flex":"none";
+ reasonOpts($("#reason"),rg?"regenerate reason...":"reject reason...");
+ const rr=$("#rrecipe"),rv=rr.value;rr.replaceChildren(new Option("next ladder recipe",""),...recipes.map(r=>new Option(r,r)));rr.value=recipes.includes(rv)?rv:"";
+ for(const id of ["#approve","#reject"])$(id).hidden=rg;for(const id of ["#regen","#rrecipe"])$(id).hidden=!rg;
+ for(const id of ["#approve","#reject","#reason","#note"])$(id).disabled=rg?!up:!ok;$("#regen").disabled=$("#rrecipe").disabled=!up;
+ if(rg)$("#rmsg").textContent=up?`pack file is candidate #${(cand||pc).id}: regenerate queues the key again and keeps this file until a replacement is approved`:"coordinator offline: start hd_coord.py serve";
+ else if(cand&&!ok)$("#rmsg").textContent=cand.state!=="in_review"?`candidate is ${cand.state.replace("_"," ")}: no decision to make`:"coordinator offline: start hd_coord.py serve";}
+async function regenCall(body){let r,d;try{r=await fetch("/api/gallery/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}return[r.status,d]}
+const regenMsg=d=>(d.dry_run?"would queue ":"queued ")+(d.queued.length?d.queued.map(q=>`${q.key} (${q.recipe})`).slice(0,6).join(", ")+(d.queued.length>6?` and ${d.queued.length-6} more`:""):"nothing")+
+ (d.skipped.length?` · skipped ${d.skipped.length}: `+d.skipped.slice(0,3).map(s=>`${s.key}: ${s.why}`).join("; "):"");
+$("#regen").onclick=async()=>{const reason=$("#reason").value,note=$("#note").value.trim(),recipe=$("#rrecipe").value,it=cur;
+ if(!reason){$("#rmsg").textContent="pick a reason first";return}
+ const body={key:it.key,reason};if(note)body.note=note;if(recipe)body.recipe=recipe;$("#regen").disabled=true;$("#rmsg").textContent="sending...";
+ const [st,d]=await regenCall(body);if(cur!==it)return;$("#regen").disabled=false;
+ $("#rmsg").textContent=st===200?regenMsg(d)+" · the pack file stays until a replacement is approved":`refused (${st}): ${d.error||"?"}`;if(st===200)$("#note").value=""};
+function gregBar(){const show=!!(group&&coord&&coord.ok);if(!gpend||gpend.g!==group)gReset();$("#greg").hidden=!show;if(show)reasonOpts($("#greason"),"reason...")}
+// Group regenerate: a dry run lists what would be queued; a second click on "queue N keys" sends it (no window.confirm:
+// the app's webview has no dialog for it). Changing group, reason or note cancels the pending step.
+let gpend=null;const gReset=()=>{gpend=null;$("#gregen").textContent="regenerate group";$("#gcancel").hidden=true};
+$("#greason").onchange=$("#gnote").oninput=()=>{gReset();$("#gmsg").textContent=""};$("#gcancel").onclick=()=>{gReset();$("#gmsg").textContent="cancelled"};
+$("#gregen").onclick=async()=>{const reason=$("#greason").value,note=$("#gnote").value.trim(),g=group;if(!reason){$("#gmsg").textContent="pick a reason first";return}
+ const body={group:g,reason};if(note)body.note=note;$("#gregen").disabled=true;
+ if(gpend&&gpend.g===g&&gpend.reason===reason&&gpend.note===note){$("#gmsg").textContent="queueing...";const [st,d]=await regenCall(body);$("#gregen").disabled=false;gReset();
+  $("#gmsg").textContent=st===200?regenMsg(d)+" · pack files stay until replacements are approved":`refused (${st}): ${d.error||"?"}`;if(st===200)$("#gnote").value="";return}
+ $("#gmsg").textContent="dry run...";const [st,d]=await regenCall({...body,dry_run:true});$("#gregen").disabled=false;
+ if(st!==200){gReset();$("#gmsg").textContent=`refused (${st}): ${d.error||"?"}`;return}
+ if(!d.queued.length){gReset();$("#gmsg").textContent="nothing to queue · "+regenMsg(d);return}
+ gpend={g,reason,note};$("#gregen").textContent=`queue ${d.queued.length} key(s)`;$("#gcancel").hidden=false;$("#gmsg").textContent=regenMsg(d)};
 async function decide(decision){if(!cand)return;const reason=$("#reason").value,note=$("#note").value.trim();
  if(decision==="reject"&&!reason){$("#rmsg").textContent="pick a reason first";return}
  stopClock();const seconds=Math.round((spent[cand.id]||0)*10)/10,c=cand,it=cur;
