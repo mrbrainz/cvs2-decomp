@@ -7529,4 +7529,262 @@ void pl_type_changer(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_yusen_set);
+void pl_yusen_set(PLW *wk) {
+    if (wk->unk_1B9[0x13] != 0) {
+        return;
+    }
+    switch (wk->unk_005) {
+    case 0:
+        switch (wk->unk_006) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 9:
+        case 16:
+            if (wk->unk_157 == 0) {
+                if (wk->unk_1B7 == 0) {
+                    wk->unk_1FE = 0xD000;
+                } else {
+                    wk->unk_1FE = 0xC000;
+                }
+            } else {
+                wk->unk_1FE = 0xB000;
+            }
+            break;
+        case 5:
+            if (wk->unk_157 == 0) {
+                if (wk->unk_1B7 == 0) {
+                    wk->unk_1FE = 0xA000;
+                } else {
+                    wk->unk_1FE = 0x9000;
+                }
+            } else {
+                wk->unk_1FE = 0x8000;
+            }
+            break;
+        case 6:
+        case 18:
+        case 19:
+            wk->unk_1FE = 0xE000;
+            break;
+        case 13:
+            wk->unk_1FE = 0x1000;
+            break;
+        case 10:
+        case 12:
+            wk->unk_1FE = 0;
+            break;
+        case 8:
+        case 15:
+        case 17:
+            if (wk->unk_157 == 0) {
+                if (wk->unk_1B7 == 0) {
+                    wk->unk_1FE = 0x4000;
+                } else {
+                    wk->unk_1FE = 0x3000;
+                }
+            } else {
+                wk->unk_1FE = 0x2000;
+            }
+            break;
+        case 14:
+            if (wk->step != 4) {
+                wk->unk_1FE = 0xF000;
+                break;
+            }
+            if (wk->unk_157 == 0) {
+                if (wk->unk_1B7 == 0) {
+                    wk->unk_1FE = 0xA000;
+                } else {
+                    wk->unk_1FE = 0x9000;
+                }
+            } else {
+                wk->unk_1FE = 0x8000;
+            }
+            break;
+        case 7:
+        case 11:
+            if (wk->unk_157 == 0) {
+                if (wk->unk_1B7 == 0) {
+                    wk->unk_1FE = 0x7000;
+                } else {
+                    wk->unk_1FE = 0x6000;
+                }
+            } else {
+                wk->unk_1FE = 0x5000;
+            }
+            break;
+        }
+        break;
+    case 4:
+    case 7:
+        if (wk->unk_157 == 0) {
+            if (wk->unk_1B7 == 0) {
+                wk->unk_1FE = 0xD000;
+            } else {
+                wk->unk_1FE = 0xC000;
+            }
+        } else {
+            wk->unk_1FE = 0xB000;
+        }
+        break;
+    case 1:
+    case 5:
+    case 6:
+        wk->unk_1FE = 0xE000;
+        break;
+    }
+    switch (wk->unk_001) {
+    case 28:
+        wk->unk_1FE += 0x10;
+        break;
+    case 38:
+        wk->unk_1FE += 0x20;
+        break;
+    case 20:
+        wk->unk_1FE += 0x30;
+        break;
+    case 12:
+        wk->unk_1FE += 0x40;
+        break;
+    case 11:
+        wk->unk_1FE += 0x50;
+        break;
+    case 42:
+        wk->unk_1FE += 0x60;
+        break;
+    case 2:
+        wk->unk_1FE += 0x70;
+        break;
+    case 14:
+        wk->unk_1FE += 0x80;
+        break;
+    case 36:
+        wk->unk_1FE += 0x90;
+        break;
+    case 44:
+        wk->unk_1FE += 0xA0;
+        break;
+    case 33:
+        wk->unk_1FE += 0xB0;
+        break;
+    case 47:
+        wk->unk_1FE += 0xC0;
+        break;
+    case 29:
+        wk->unk_1FE += 0xD0;
+        break;
+    case 26:
+        wk->unk_1FE += 0xE0;
+        break;
+    case 31:
+        wk->unk_1FE += 0xF0;
+        break;
+    case 15:
+        wk->unk_1FE += 0x100;
+        break;
+    case 34:
+        wk->unk_1FE += 0x110;
+        break;
+    case 45:
+        wk->unk_1FE += 0x120;
+        break;
+    case 13:
+        wk->unk_1FE += 0x130;
+        break;
+    case 16:
+        wk->unk_1FE += 0x140;
+        break;
+    case 1:
+        wk->unk_1FE += 0x150;
+        break;
+    case 0:
+        wk->unk_1FE += 0x160;
+        break;
+    case 17:
+        wk->unk_1FE += 0x170;
+        break;
+    case 3:
+        wk->unk_1FE += 0x180;
+        break;
+    case 41:
+        wk->unk_1FE += 0x190;
+        break;
+    case 43:
+        wk->unk_1FE += 0x1A0;
+        break;
+    case 27:
+        wk->unk_1FE += 0x1B0;
+        break;
+    case 19:
+        wk->unk_1FE += 0x1C0;
+        break;
+    case 21:
+        wk->unk_1FE += 0x1D0;
+        break;
+    case 18:
+        wk->unk_1FE += 0x1E0;
+        break;
+    case 32:
+        wk->unk_1FE += 0x1F0;
+        break;
+    case 37:
+        wk->unk_1FE += 0x200;
+        break;
+    case 5:
+        wk->unk_1FE += 0x210;
+        break;
+    case 10:
+        wk->unk_1FE += 0x220;
+        break;
+    case 8:
+        wk->unk_1FE += 0x230;
+        break;
+    case 40:
+        wk->unk_1FE += 0x240;
+        break;
+    case 35:
+        wk->unk_1FE += 0x250;
+        break;
+    case 7:
+        wk->unk_1FE += 0x260;
+        break;
+    case 22:
+        wk->unk_1FE += 0x270;
+        break;
+    case 6:
+        wk->unk_1FE += 0x280;
+        break;
+    case 23:
+        wk->unk_1FE += 0x290;
+        break;
+    case 46:
+        wk->unk_1FE += 0x2A0;
+        break;
+    case 25:
+        wk->unk_1FE += 0x2B0;
+        break;
+    case 9:
+        wk->unk_1FE += 0x2C0;
+        break;
+    case 4:
+        wk->unk_1FE += 0x2D0;
+        break;
+    case 24:
+        wk->unk_1FE += 0x2E0;
+        break;
+    case 39:
+        wk->unk_1FE += 0x2F0;
+        break;
+    case 30:
+        break;
+    default:
+        wk->unk_1FE += 0x100;
+        break;
+    }
+    if (wk->unk_548 != 0) {
+        wk->unk_1FE += 8;
+    }
+}

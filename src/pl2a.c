@@ -555,7 +555,7 @@ s32 cmd_gc2a_ck();
 static s32 cmd_mizo_ck(s32 arg0);
 s32 cmd_provoke_ck_00250FC0(s32);
 static s32 cmd_sake_ck(s32);
-s32 cmd_sp_button();
+s32 cmd_sp_button(PLW *wk);
 static s32 cmd_sp_iai_ck(s32 arg0);
 static s32 cmd_sp_kiri(PLW *arg0);
 static s32 cmd_sp_ranbu_ck_00250A40(s32 arg0);
@@ -563,7 +563,7 @@ static s32 cmd_sp_touma(PLW *arg0);
 static s32 cmd_touma_ck(PLW *w);
 void pl2a_special_ck();
 void pl2a_special_ck(s32 arg0) {
-    if ((cmd_sp_button() == 0) && (cmd_sp_touma((PLW *) arg0) == 0) && (cmd_sp_kiri((PLW *) arg0) == 0) && (cmd_sp_iai_ck(arg0) == 0) && (cmd_sp_ranbu_ck_00250A40(arg0) == 0) && (cmd_mizo_ck(arg0) == 0) && (cmd_touma_ck((PLW *) arg0) == 0) && (cmd_chika_ck(arg0) == 0) && (cmd_atemi_ck((PLW *) arg0) == 0) && (cmd_sake_ck(arg0) == 0) && (cmd_provoke_ck_00250FC0(arg0) == 0)) {
+    if ((cmd_sp_button((PLW *) arg0) == 0) && (cmd_sp_touma((PLW *) arg0) == 0) && (cmd_sp_kiri((PLW *) arg0) == 0) && (cmd_sp_iai_ck(arg0) == 0) && (cmd_sp_ranbu_ck_00250A40(arg0) == 0) && (cmd_mizo_ck(arg0) == 0) && (cmd_touma_ck((PLW *) arg0) == 0) && (cmd_chika_ck(arg0) == 0) && (cmd_atemi_ck((PLW *) arg0) == 0) && (cmd_sake_ck(arg0) == 0) && (cmd_provoke_ck_00250FC0(arg0) == 0)) {
         cmd_gc2a_ck(arg0);
     }
 }
@@ -639,7 +639,43 @@ static s32 cmd_sp_touma(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", cmd_sp_button);
+s32 cmd_sp_button(PLW *wk) {
+    u16 tbl0[10] = { 0, 0x100, 0x200, 0x400, 0x100, 0x200, 0x400, 0x100, 0x200, 0 };
+    u16 tbl1[10] = { 0, 0x100, 0x200, 0x400, 0x10, 0x20, 0x10, 0x40, 0, 0 };
+    u16 tbl2[10] = { 0, 0x100, 0x200, 0x400, 0x100, 0x200, 0x400, 0x10, 0x20, 0 };
+
+    if (wk->unk_004 == 1 && wk->unk_005 == 0 && wk->unk_006 == 8 && wk->step == 5 &&
+        wk->unk_153 != 0 && *(u16 *)&wk->unk_200 == 7) {
+        switch (wk->timer) {
+        case 0:
+            if (wk->timer2 == 4 && (wk->lever_trg & 0x770) == 0x10) {
+                wk->step = 4;
+                wk->timer = 1;
+                return 0;
+            }
+            if (wk->timer2 == 7 && (wk->lever_trg & 0x770) == 0x10) {
+                wk->step = 4;
+                wk->timer = 2;
+                return 0;
+            }
+            if ((wk->lever_trg & 0x770) == tbl0[wk->timer2] && tbl0[wk->timer2] != 0) {
+                wk->step = 4;
+            }
+            break;
+        case 1:
+            if ((wk->lever_trg & 0x770) == tbl1[wk->timer2] && tbl1[wk->timer2] != 0) {
+                wk->step = 4;
+            }
+            break;
+        case 2:
+            if ((wk->lever_trg & 0x770) == tbl2[wk->timer2] && tbl2[wk->timer2] != 0) {
+                wk->step = 4;
+            }
+            break;
+        }
+    }
+    return 0;
+}
 
 static s32 cmd_sp_ranbu_ck_00250A40(s32 arg0) {
     s32 uninit_v0;

@@ -390,7 +390,42 @@ void dm20_01_work_move_01(PLW *wk) {
     dm20_01_work_move01_jp__256[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01_00);
+extern u8 dm20_01_pos_tbl_FubukiL[];
+void dm20_01_work_move_01_00(PLW *wk);
+void dm20_01_work_move_01_00(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    struct v4 { f32 x, y, z, w; };
+    s8 fad[12] = { 3, 5, 4, 3, 4, 5, 3, 5, 3, 4, 5, 5 };
+    s8 tm[12] = { 0, 8, 0x14, 8, 0x10, 0x2A, 0x12, 0x18, 0x24, 0, 0, 0 };
+    s8 rot[12] = { 0, 5, 0xA, 0xF, 0x14, 4, 8, 0xC, 0x10, 2, 7, 0x12 };
+    struct v3 spd = { -0.033333335f, -0.125f, -0.05f };
+    s8 *a;
+    u8 *e;
+    s32 n;
+
+    wk->unk_004 += 1;
+    wk->acc_x = 0;
+    n = M2C_FIELD(Sys, s16 *, 0xE);
+    a = dm20_01_set_tbl[n] + wk->acc_y * 4;
+    {
+        s32 off = wk->acc_x * 8;
+        s32 bs = dm20_01_tbl[n][a[1]];
+        e = (u8 *)(bs + off);
+    }
+    wk->disp_flags = 0x403;
+    *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiL + wk->unk_023 * 0xC);
+    *(struct v3 *)&wk->unk_054 = spd;
+    wk->vel_y = fad[wk->unk_023];
+    *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + wk->vel_y * 0x10);
+    wk->unk_07C = rot[wk->unk_023] * 18;
+    wk->unk_080 = 18.0f;
+    wk->unk_088 = a[0];
+    wk->unk_02C = model_work + 0x40;
+    wk->timer2 = tm[wk->unk_023];
+    wk->vel_x = 0xB4;
+    wk->timer = *(s16 *)e;
+    wk->unk_002 = ((s8 *)e)[7];
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01_01);
 
@@ -399,7 +434,51 @@ void dm20_01_work_move_02(PLW *wk) {
     dm20_01_work_move02_jp__285[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_02_00);
+extern u8 dm20_01_pos_tbl_FubukiS[];
+void dm20_01_work_move_02_00(PLW *wk);
+void dm20_01_work_move_02_00(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    struct v4 { f32 x, y, z, w; };
+    struct v3 spd = { -0.25f, -0.9375f, -0.375f };
+    s8 *a;
+    s8 *e;
+    s32 n;
+    s16 k;
+    f32 m;
+
+    wk->unk_004 += 1;
+    wk->acc_x = 0;
+    n = M2C_FIELD(Sys, s16 *, 0xE);
+    a = dm20_01_set_tbl[n] + wk->acc_y * 4;
+    {
+        s32 off = wk->acc_x * 8;
+        s32 bs = dm20_01_tbl[n][a[1]];
+        e = (s8 *)(bs + off);
+    }
+    k = wk->unk_023 % 4;
+    wk->disp_flags = 0x401;
+    *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiS + k * 0xC);
+    *(struct v3 *)&wk->unk_054 = spd;
+    wk->unk_021 = a[0];
+    *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
+    wk->unk_088 = a[0];
+    wk->unk_02C = model_work + 0x40;
+    wk->vel_x = 0x258;
+    wk->timer = *(s16 *)e;
+    wk->unk_002 = e[7];
+    if (wk->unk_023 < 4) {
+        wk->timer2 = *(s16 *)&wk->vel_x;
+    } else {
+        wk->timer2 = wk->vel_x / 2;
+        wk->unk_002 = 0;
+    }
+    wk->timer2 -= 0x118;
+    m = 280.0f;
+    wk->unk_030 += wk->unk_054 * m;
+    wk->unk_034 = wk->unk_034 + wk->unk_058 * m;
+    wk->unk_038 = wk->unk_038 + wk->unk_05C * m;
+    wk->unk_08F = wk->unk_023 * 6;
+}
 
 extern u8 dm20_01_pos_tbl_FubukiS[];
 
