@@ -1,10 +1,10 @@
 //! HD pipeline processes for the gallery panel: status, start and stop of the coordinator and both workers through
-//! tools/hd_pipeline.sh, which opens a Terminal window per process (macOS Local Network privacy blocks detached
-//! workers) and stops them with Ctrl-C. Start and stop need run control (`--allow-local-run`). Status is cached and
-//! refreshed off the request path (it asks the Mini over SSH); one start or stop runs at a time, its output kept.
-//! macOS Local Network privacy can block SSH from the app (never from Terminal), so anything that reaches the Mini
-//! (what = mini or all) runs as `hd_pipeline.sh terminal ...` in a Terminal window, and the coordinator's last contact
-//! with each worker (GET /api/status) is reported beside the script's view.
+//! tools/hd_pipeline.sh. The app starts them with `--background`: no Terminal window, each process logging to
+//! <run dir>/<name>.log (served by `log`). macOS Local Network privacy lets a process reach the LAN only through an
+//! app allowed to; processes the app starts count as the app's (its SSH to the Mini works), and they keep running
+//! after the app quits. Stop is Ctrl-C (SIGTERM after 10 s). Start and stop need run control. Status is cached and
+//! refreshed off the request path (it asks the Mini over SSH); one start or stop runs at a time, its output kept. The
+//! coordinator's last contact with each worker (GET /api/status) is reported beside the script's view.
 use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::Mutex;
@@ -126,14 +126,12 @@ pub fn action(root: &Path, body: &[u8]) -> (u16, Value) {
     };
     let root = root.to_path_buf();
     std::thread::spawn(move || {
-        let via_terminal = what == "mini" || what == "all";
-        let mut args = vec!["bash", SCRIPT];
-        if via_terminal {
-            args.push("terminal");
-        }
-        args.extend([act.as_str(), what.as_str()]);
-        if local && act == "start" {
-            args.push("--local");
+        let mut args = vec!["bash", SCRIPT, act.as_str(), what.as_str()];
+        if act == "start" {
+            args.push("--background");
+            if local {
+                args.push("--local");
+            }
         }
         let r = crate::control::run_capture(&root, &args, &[], Duration::from_secs(420));
         with(|s| {
@@ -144,7 +142,6 @@ pub fn action(root: &Path, body: &[u8]) -> (u16, Value) {
             };
             let t0 = s.action["t0"].as_i64().unwrap_or(0);
             s.action["state"] = json!(state);
-            s.action["terminal"] = json!(via_terminal);
             s.action["code"] = json!(code);
             s.action["output"] = json!(tail(&out, 12));
             s.action["seconds"] = json!(chrono::Utc::now().timestamp() - t0);
@@ -153,4 +150,25 @@ pub fn action(root: &Path, body: &[u8]) -> (u16, Value) {
         refresh(&root);
     });
     (200, json!({"ok": true, "action": started}))
+}
+
+/// GET /api/gallery/processes/log?name=coord|main|mini: the end of that process's log (<run dir>/<name>.log, the
+/// run dir from the last status), at most `lines` lines (default 200) from its last 256 KB.
+pub fn log(root: &Path, name: &str, lines: usize) -> (u16, Value) {
+    if !matches!(name, "coord" | "main" | "mini") {
+        return (400, json!({"error": "name is coord, main or mini"}));
+    }
+    let dir = with(|s| s.status["run_dir"].as_str().map(str::to_string));
+    let Some(dir) = dir else { return (503, json!({"error": "no status yet (the run folder is not known)"})) };
+    let path = root.join(&dir).join(format!("{name}.log")); // an absolute run dir replaces root
+    let Ok(mut f) = std::fs::File::open(&path) else {
+        return (200, json!({"name": name, "path": path, "text": "", "missing": true}));
+    };
+    use std::io::{Read, Seek, SeekFrom};
+    let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+    let _ = f.seek(SeekFrom::Start(len.saturating_sub(256 * 1024)));
+    let mut buf = Vec::new();
+    let _ = f.read_to_end(&mut buf);
+    let text = String::from_utf8_lossy(&buf);
+    (200, json!({"name": name, "path": path, "bytes": len, "text": tail(&text, lines.clamp(1, 2000))}))
 }

@@ -12,8 +12,8 @@ fn checkout() -> PathBuf {
     std::fs::write(d.join("tools/hd_pipeline.sh"), r#"#!/bin/bash
 echo "$*" >> "$(dirname "$0")/calls.log"
 case "$1" in
-status) echo '{"coord":{"state":"stopped","pid":null},"main":{"state":"stopped","pid":null},"comfy_local":true,"mini":{"configured":false,"state":null,"pid":null,"comfy":null},"port":8765,"lan_host":"10.0.0.2"}' ;;
-start|terminal) [ "$1" = terminal ] && shift; sleep 0.3; echo "started $2"; if [ "$2" = mini ]; then echo "hd_pipeline: set HD_MINI_SSH" >&2; exit 1; fi ;;
+status) echo "{\"coord\":{\"state\":\"stopped\",\"pid\":null},\"main\":{\"state\":\"stopped\",\"pid\":null},\"comfy_local\":true,\"mini\":{\"configured\":false,\"state\":null,\"pid\":null,\"comfy\":null},\"port\":8765,\"lan_host\":\"10.0.0.2\",\"run_dir\":\"$(dirname "$0")/run\"}" ;;
+start) sleep 0.3; echo "started $2"; if [ "$2" = mini ]; then echo "hd_pipeline: set HD_MINI_SSH" >&2; exit 1; fi ;;
 stop) echo "$2: stopped" ;;
 esac
 "#).unwrap();
@@ -64,13 +64,21 @@ fn status_start_and_stop_through_the_script() {
     assert_eq!((v["action"]["state"].as_str(), v["action"]["output"].as_str()), (Some("done"), Some("started coord")));
     post(&m, json!({"action": "start", "what": "mini"}));
     let v = until(&m, |v| v["action"]["state"] != "running" && v["action"]["what"] == "mini");
-    assert_eq!((v["action"]["state"].as_str(), v["action"]["code"].as_i64(), v["action"]["terminal"].clone()), (Some("failed"), Some(1), json!(true)));
+    assert_eq!((v["action"]["state"].as_str(), v["action"]["code"].as_i64()), (Some("failed"), Some(1)));
     assert!(v["action"]["output"].as_str().unwrap().contains("HD_MINI_SSH"));
     post(&m, json!({"action": "stop", "what": "all"}));
     until(&m, |v| v["action"]["state"] == "done" && v["action"]["what"] == "all");
     let calls = std::fs::read_to_string(d.join("tools/calls.log")).unwrap();
     let acts: Vec<&str> = calls.lines().filter(|l| !l.starts_with("status")).collect();
-    assert_eq!(acts, ["start coord --local", "terminal start mini", "terminal stop all"], "the Mini only through Terminal");
+    assert_eq!(acts, ["start coord --background --local", "start mini --background", "stop all"], "started in the background, no Terminal");
     assert!(calls.lines().any(|l| l == "status --json"));
+    // logs: the run dir from the status, only the three names, the end of the file
+    std::fs::create_dir_all(d.join("tools/run")).unwrap();
+    std::fs::write(d.join("tools/run/coord.log"), (1..=300).map(|i| format!("line {i}\n")).collect::<String>()).unwrap();
+    let log = |q: &str| { let r = handle(&m, "GET", &format!("/api/gallery/processes/log?{q}")); (r.status, serde_json::from_slice::<Value>(&r.body).unwrap()) };
+    let (st, v) = log("name=coord&lines=3");
+    assert_eq!((st, v["text"].as_str()), (200, Some("line 298\nline 299\nline 300")));
+    assert_eq!(log("name=../etc").0, 400);
+    assert_eq!(log("name=main").1["missing"], json!(true));
     let _ = std::fs::remove_dir_all(&d);
 }

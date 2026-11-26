@@ -2,8 +2,9 @@
 # HD art pipeline: start, stop and check the coordinator and the LAN workers from the coordinator Mac.
 # Protocol, recovery and what each part does: docs/hd-pipeline.md.
 #
-#   tools/hd_pipeline.sh start [all|coord|main|mini] [--local]
-#       Opens one Terminal window per process. all = coordinator, then the worker on this Mac and the worker on the
+#   tools/hd_pipeline.sh start [all|coord|main|mini] [--local] [--background]
+#       Opens one Terminal window per process, or with --background runs each as a background process logging to
+#       <run dir>/<name>.log (the dashboard app does this: it holds the Local Network permission its processes need). all = coordinator, then the worker on this Mac and the worker on the
 #       Mini. The coordinator listens on the LAN address (and 127.0.0.1); --local = 127.0.0.1 only (review, no Mini).
 #       Before a worker starts: ComfyUI must answer on that Mac's loopback (Comfy Desktop is opened if it does not),
 #       and before the Mini starts its worker code is copied over (tools/hd_worker.py, hd_post.py, hd_ocr.swift,
@@ -29,7 +30,9 @@
 #   HD_COMFY_APP  app that runs ComfyUI (Comfy Desktop)                       HD_COMFY_PORT  its loopback port (8188)
 #   HD_WORKER_ARGS  extra hd_worker.py run arguments, e.g. "--max-jobs 20"    HD_DRY=1  print actions, change nothing
 #   HD_HD         coordinator HD folder (assets/hd; a scratch copy for trials)
-# Workers run inside Terminal (or SSH) sessions on purpose: macOS Local Network privacy blocks detached processes.
+# macOS Local Network privacy: a process reaches the LAN only through an app allowed to (Terminal, or the dashboard
+# app for the processes it starts), so a plain shell's detached process may be blocked. The worker on this Mac talks
+# to the coordinator over 127.0.0.1, which the rule does not cover.
 set -u
 
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
@@ -120,7 +123,8 @@ run_one() {
         [ -f "$MAIN_TOKEN" ] || die "no worker token $MAIN_TOKEN (python3 tools/hd_coord.py add-worker main)"
         echo $$ > "$RUN/main.pid"
         # shellcheck disable=SC2086
-        exec "$HD_COMFY_PY" -u tools/hd_worker.py run --coordinator "http://$host:$HD_PORT" --token-file "$MAIN_TOKEN" --name main $HD_WORKER_ARGS ;;
+        # same Mac as the coordinator, which always listens on 127.0.0.1 too: no LAN needed
+        exec "$HD_COMFY_PY" -u tools/hd_worker.py run --coordinator "http://127.0.0.1:$HD_PORT" --token-file "$MAIN_TOKEN" --name main $HD_WORKER_ARGS ;;
     mini)
         [ -n "$HD_MINI_SSH" ] || die "set HD_MINI_SSH=user@address in $CONF"
         echo $$ > "$RUN/mini.pid"
@@ -147,6 +151,23 @@ window() {   # window TITLE ARGS...: a new Terminal window running this script w
     say "started $title in a new Terminal window"
 }
 
+background() {   # background NAME ARGS...: this script with ARGS as a detached process, output appended to <run>/NAME.log
+    local name="$1"; shift
+    mkdir -p "$RUN"
+    [ -n "$HD_DRY" ] && { echo "would run in the background: $SELF $* (log $RUN/$name.log)"; return 0; }
+    printf '=== %s start %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$RUN/$name.log"
+    # job control on: a background job of a non-interactive shell would otherwise ignore SIGINT, so stop's Ctrl-C
+    # (a clean shutdown) would not reach it and stop would wait for its SIGTERM fallback
+    set -m
+    nohup "$SELF" "$@" >> "$RUN/$name.log" 2>&1 < /dev/null &
+    set +m
+    say "started $name in the background (log $RUN/$name.log)"
+}
+
+launch() {   # launch NAME ARGS...: a Terminal window, or a background process with --background
+    if [ "$bg" = 1 ]; then background "$@"; else local n="$1"; shift; window "$n" "$@"; fi
+}
+
 start() {
     local what="${1:-all}" local_only="${2:-0}"
     case "$what" in all|coord|main|mini) ;; *) die "start all|coord|main|mini [--local]" ;; esac
@@ -154,20 +175,20 @@ start() {
         if [ -n "$(live_pid coord hd_coord.py)" ] || { [ -z "$HD_DRY" ] && coord_up; }; then
             say "coordinator: already running"
         else
-            if [ "$local_only" = 1 ]; then window coordinator run coord --local; else window coordinator run coord; fi
+            if [ "$local_only" = 1 ]; then launch coord run coord --local; else launch coord run coord; fi
             wait_for 20 "the coordinator (127.0.0.1:$HD_PORT)" coord_up
         fi
     fi
     if [ "$what" = all ] || [ "$what" = main ]; then
         if [ -n "$(live_pid main hd_worker.py)" ]; then say "worker main: already running"; else
-            ensure_comfy local && window "worker main" run main; fi
+            ensure_comfy local && launch main run main; fi
     fi
     if [ "$what" = mini ] || { [ "$what" = all ] && [ "$local_only" != 1 ]; }; then
         if [ -z "$HD_MINI_SSH" ]; then
             [ "$what" = mini ] && die "set HD_MINI_SSH=user@address in $CONF"
             say "worker mini: skipped (HD_MINI_SSH not set in $CONF)"
         elif [ -n "$(live_pid mini ssh)" ]; then say "worker mini: already running"
-        else sync_mini && ensure_comfy mini && window "worker mini" run mini; fi
+        else sync_mini && ensure_comfy mini && launch mini run mini; fi
     fi
 }
 
@@ -249,14 +270,16 @@ status_json() {
     fi
     printf '{"coord":{"state":"%s","pid":%s},"main":{"state":"%s","pid":%s},"comfy_local":%s,' \
         "$cst" "${cpid:-null}" "$mst" "${mpid:-null}" "$comfy"
-    printf '"mini":{"configured":%s,"state":%s,"pid":%s,"comfy":%s},"port":%s,"lan_host":"%s"}\n' \
-        "$mcfg" "$ms" "$mp" "$mc" "$HD_PORT" "$HD_LAN_HOST"
+    printf '"mini":{"configured":%s,"state":%s,"pid":%s,"comfy":%s},"port":%s,"lan_host":"%s","run_dir":"%s"}\n' \
+        "$mcfg" "$ms" "$mp" "$mc" "$HD_PORT" "$HD_LAN_HOST" "$RUN"
 }
 
 cmd="${1:-help}"; [ $# -gt 0 ] && shift
-local_only=0
+local_only=0 bg=0
 args=()
-for a in "$@"; do if [ "$a" = --local ]; then local_only=1; else args+=("$a"); fi; done
+for a in "$@"; do
+    case "$a" in --local) local_only=1 ;; --background) bg=1 ;; *) args+=("$a") ;; esac
+done
 case "$cmd" in
 start) start "${args[0]:-all}" "$local_only" ;;
 stop) stop "${args[0]:-all}" ;;

@@ -211,6 +211,10 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
         "/api/backlog/status" => Response::json(200, &crate::backlog::status(root)),
         "/api/backlog" => Response::json(200, &backlog_hashes(root)),
         "/api/gallery/processes" => Response::json(200, &crate::hdpipe::status(root)),
+        "/api/gallery/processes/log" => {
+            let (st, v) = crate::hdpipe::log(root, q.get("name").map(String::as_str).unwrap_or(""), q.get("lines").and_then(|v| v.parse().ok()).unwrap_or(200));
+            Response::json(st, &v)
+        }
         "/api/gallery/automation" => {
             let (st, v) = crate::gallery::automation(crate::gallery::coord_addr());
             Response::json(st, &v)
