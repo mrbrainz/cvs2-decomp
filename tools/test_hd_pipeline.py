@@ -401,6 +401,41 @@ class Regenerate(CoordinatorCase):
         self.assertEqual(self.co.stale(), [])
         self.assertManifest()
 
+    def test_unapprove_takes_the_file_out_and_queues_the_next_recipe(self):
+        hand = os.path.join(self.hd, "pack", "tex/afs02_017_0_0.png")
+        os.makedirs(os.path.dirname(hand), exist_ok=True); write_bytes(hand, b"hand placed")
+        cids = self.approved_run()                                       # the approval moved the hand file aside
+        with self.assertRaises(ValueError):
+            self.co.unapprove(cids["tex/afs02_017_0_0"], "ugly")
+        r = self.co.unapprove(cids["tex/afs02_017_0_0"], "changed_detail", "eyes")
+        self.assertEqual((r["removed"], r["restored"], r["next"], r["item"]),
+                         (["tex/afs02_017_0_0"], ["tex/afs02_017_0_0"], "lanczos-alpha", "queued"))
+        self.assertEqual(self.pack("tex/afs02_017_0_0"), b"hand placed")          # what was there before comes back
+        self.assertTrue(os.path.exists(os.path.join(self.hd, "pack_removed", "tex/afs02_017_0_0.png")))
+        c = self.co.candidates(key="tex/afs02_017_0_0")[0]
+        self.assertEqual((c["state"], c["reason"], c["note"], c["in_pack"]), ("rejected", "changed_detail", "eyes", False))
+        man = json.loads(read_bytes(os.path.join(self.hd, "pack", "manifest.json")))
+        self.assertNotIn("tex/afs02_017_0_0", man["entries"])
+        clean = {"missing": [], "changed": [], "untraced": ["tex/afs02_017_0_0"], "not_in_db": []}   # the hand file is back
+        self.assertEqual(self.co.check_manifest(), clean)
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.unapprove(cids["tex/afs02_017_0_0"], "halo")               # no longer approved
+        # a representative with a follower: both files go, the follower keeps following; nothing left -> needs_manual
+        rep = cids["ss/433/chars/0000_8x8"]
+        r = self.co.unapprove(rep, "blur_lacking_detail", requeue=True)
+        self.assertEqual(r["removed"], ["ss/433/chars/0000_8x8", "ss/433/chars/0001_8x8"])
+        self.assertEqual(r["next"], "seedvr2-reindex")
+        self.assertEqual(self.co.db.execute("SELECT state FROM items WHERE key = 'ss/433/chars/0001_8x8'").fetchone()[0], "follows")
+        self.assertFalse(os.path.exists(os.path.join(self.hd, "pack", "ss/433/chars/0001_8x8.png")))
+        r = self.co.unapprove(cids["ss/433/chars/0002_8x8"], "palette_error", requeue=False)
+        self.assertEqual((r["next"], r["item"]), (None, "needs_manual"))
+        # a key with a regeneration already queued keeps that job
+        self.co.regenerate("halo", keys=["tex/afs02_017_0_1"])
+        r = self.co.unapprove(cids["tex/afs02_017_0_1"], "halo")
+        self.assertEqual((r["next"], r["item"]), (None, "queued"))
+        self.assertEqual(self.co.db.execute("SELECT count(*) FROM jobs WHERE key = 'tex/afs02_017_0_1' AND state = 'queued'").fetchone()[0], 1)
+        self.assertEqual(self.co.check_manifest(), clean)
+
     def test_old_database_backfills_the_pack_table(self):
         cids = self.approved_run()
         self.co.db.execute("DELETE FROM pack"); self.co.db.close()
@@ -593,11 +628,27 @@ class AutoApprove(CoordinatorCase):
             a = call("/api/automation")[1]
             self.assertEqual(a["waiting"]["auto_approved"], len(real["result"]["approved"]))
             self.assertEqual([e["kind"] for e in a["events"][:3]], ["autoapprove", "policy_on", "calibrate"])
+            cid = real["result"]["approved"][0]
+            self.assertEqual(call("/api/unapprove", {"candidate": cid, "reason": "nope"})[0], 400)
+            code, r = call("/api/unapprove", {"candidate": cid, "reason": "artifact", "note": "speckles"})
+            self.assertEqual((code, r["state"], r["next"]), (200, "rejected", "lanczos-alpha"))
+            self.assertEqual(call("/api/unapprove", {"candidate": cid, "reason": "artifact"})[0], 409)
             self.assertEqual(call("/api/policy", {"id": "menu-a", "action": "off"})[1]["state"], "off")
             self.co._activity = {"kind": "calibrate", "state": "running", "t0": 0}
             self.assertEqual(call("/api/autoapprove", {})[0], 409)          # one activity at a time
         finally:
             srv.shutdown(); srv.server_close()
+
+    def test_unapproving_an_audit_pick_fails_the_audit(self):
+        self.calibrate_and_review()
+        self.co.recipes["policy"]["menu-a"].update(audit_rate=1.0)
+        self.co.accept_policy("menu-a")
+        r = self.co.auto_approve()
+        out = self.co.unapprove(r["approved"][0], "artifact")
+        self.assertEqual(out["suspended"], True)                         # 1 failed > 0.1 x max(1, min_audits 2)
+        a = self.co.audits()["menu-a"]
+        self.assertEqual((a["failed"], a["pending"]), (1, len(r["approved"]) - 1))
+        self.assertEqual(self.co.policies()[0]["state"], "suspended")
 
     def test_old_database_gains_policy_columns(self):
         self.co.db.close()

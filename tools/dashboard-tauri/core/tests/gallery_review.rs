@@ -74,7 +74,7 @@ fn fake_coordinator(root: PathBuf) -> (String, Arc<Mutex<Vec<(String, Value)>>>)
                 (200, json!({"ok": true, "candidate": 7, "state": "approved", "pack": ["tex/afs02_010_m20_0"], "next": null}))
             } else if target == "/api/automation" {
                 (200, json!({"waiting": {"in_review": 3, "calibration": 1, "audit": 0}, "policies": [], "activity": {"state": "idle"}}))
-            } else if matches!(target.as_str(), "/api/calibrate" | "/api/autoapprove" | "/api/policy") {
+            } else if matches!(target.as_str(), "/api/calibrate" | "/api/autoapprove" | "/api/policy" | "/api/unapprove") {
                 (200, json!({"ok": true, "echo": body}))
             } else if target == "/api/regenerate" {
                 let key = body["keys"][0].as_str().or(body["prefix"].as_str()).unwrap_or("?").to_string();
@@ -201,6 +201,14 @@ fn candidate_index_files_and_review_call() {
     assert_eq!(act("/api/gallery/policy", json!({"id": "menu-seedvr2", "action": "accept", "force": false})).1["echo"]["action"], json!("accept"));
     assert_eq!(act("/api/gallery/autoapprove", json!({"dry_run": true})).1["echo"], json!({"dry_run": true}));
     assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/autoapprove");
+    let n = log.lock().unwrap().len();
+    for body in [json!({"candidate": 7}), json!({"candidate": "7", "reason": "halo"}), json!({"candidate": 7, "reason": "halo", "x": 1}),
+                 json!({"candidate": 7, "reason": "halo", "requeue": "no"})] {
+        assert_eq!(act("/api/gallery/unapprove", body.clone()).0, 400, "{body}");
+    }
+    assert_eq!(log.lock().unwrap().len(), n, "invalid unapprovals never reach the coordinator");
+    let r = act("/api/gallery/unapprove", json!({"candidate": 7, "reason": "halo", "note": " rim ", "requeue": true}));
+    assert_eq!(r.1["echo"], json!({"candidate": 7, "reason": "halo", "note": "rim", "requeue": true}));
 
     // coordinator down: the index still answers, review reports it
     std::env::set_var("CVS2_HD_COORD", "127.0.0.1:1");
