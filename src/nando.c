@@ -309,9 +309,51 @@ static void em_level_sub(PLW *arg0) {
     arg0->unk_3D7[0xBE] = var_a2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", oni_tbl_set);
-
 static void oni_country();
+extern s8 em_oni_tbl[8][4][12];
+void oni_tbl_set(void);
+void oni_tbl_set(void) {
+    s8 buf[32];
+    s8 *p;
+    s8 i;
+    s8 j;
+    s8 k;
+    s32 n;
+
+    if (Sys->unk_000[0x2F] != 0) {
+        oni_country();
+        return;
+    }
+    if (Sys->unk_030 == 0x40) {
+        oni_country();
+        return;
+    }
+    n = Sys->unk_03B[0xC5];
+    if (n >= 5) {
+        n = 5;
+    }
+    p = &em_oni_tbl[Sys->unk_03B[0x19]][Sys->unk_03B[0xC6] & 3][(s8)(n * 2)];
+    for (i = 0; i < 32; i++) {
+        buf[i] = 0x40;
+    }
+    j = 0;
+    if (p[0] != 0) {
+        for (k = p[0] - 1; k >= 0; k--, j++) {
+            buf[j] = 0;
+        }
+    }
+    if (p[1] != 0) {
+        for (k = p[1] - 1; k >= 0; k--) {
+            buf[j] = 0x20;
+        }
+    }
+    if (player_work[0].unk_549 != 0) {
+        player_work[0].unk_49C[7] = buf[Rnd() & 0x1F];
+        return;
+    }
+    player_work[1].unk_49C[7] = buf[Rnd() & 0x1F];
+}
+
 static void oni_country(void) {
     if (player_work->unk_549 != 0) {
         player_work->unk_49C[7] = 0x40;
