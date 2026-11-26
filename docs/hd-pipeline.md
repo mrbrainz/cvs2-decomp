@@ -97,7 +97,13 @@ Rejecting keeps the candidate and its files and queues the next recipe on the ke
 `tools/hd_recipes/recipes.toml` (schema 1; P125 recipe packs reuse it):
 
 - `[recipe.NAME]`: `version` (bump on any change), `method` (`nearest-index`, `seedvr2`, `lanczos`, `manual`), `classes`, `params` (SeedVR2: workflow file, unet, vae, seed, colour correction), `pre` ops, `post` ops, `weak_to` (rejection reasons).
-- `[ladder]`: recipe order per catalogue class. `[override."KEY"]`: per-key `ladder` and facts such as `tiles = true`.
+- `[ladder]`: recipe order per catalogue class. `[override."KEY"]`: per-key `ladder`, facts such as `tiles = true`, and `marks` (P136: `noise`, `soft`, `fine_text`).
+- `[[rule]]` (P136): conditions `class`, `max_side` (the source's larger side in pixels), `mark` (one of the key's marks), and a `ladder`. The first rule whose conditions all hold replaces the class ladder; an override ladder still wins. The rules today:
+  - `noise`, `soft` and `fine_text` marks go to `lanczos-alpha`;
+  - portraits of 64 px or less go to `seedvr2-smooth`, then `lanczos-alpha`.
+  - The four marked keys were set by hand from run 2 (fire, noise, glow, a building with an unreadable sign). Marking is UNVERIFIED as a classification until P133.
+- `seedvr2-smooth` (P136): `seedvr2-lab-bleed` with `seedvr2_4x_smooth.json`, where the 4x input is Lanczos-scaled instead of nearest-neighbour.
+- `hd_coord.py try RECIPE KEY..` queues one job with a named recipe for keys that already exist and have no open job, whatever the ladder says. The new candidate arrives in review beside the earlier ones, so the gallery strip compares them directly. Approved pack files stay until another candidate is approved.
 - Pre ops: `edge_bleed px` (transparent pixels take the colour of their opaque neighbours, so a model never sees a white or black matte), `wrap_pad px` (tiled textures are padded by wrapping so the model sees across the seam). Post ops: `wrap_crop`, `exact_scale` (crop/resize to exactly 4x, noted when needed), `alpha_from_source mode` (`nearest`: 4x4 blocks; `smooth`: Lanczos-upscaled alpha thresholded, still binary; partial alpha: bilinear inside the source silhouette), `dematte ring` (edge pixels much brighter than the colour just inside take that colour), `reindex` (sprite chars: nearest palette colour among the non-zero indices in the 3x3 source neighbourhood, index 0 exactly where the source is 0), `png_rgba`, `png_indexed`.
 - Methods today: `nearest-index` (sprite chars, exact), `seedvr2` (local ComfyUI, `seedvr2_4x.json`), `lanczos` (Pillow), `manual` (import). A new processor is a new method name in hd_recipes.METHODS plus an upscaler callable in hd_worker.
 
@@ -108,6 +114,16 @@ Hard gates (worker, re-checked for size by the coordinator):
 - PNG decodes; exactly 4x the catalogue size; no `gAMA`, `cHRM`, `iCCP`, `sRGB`, `sBIT` or `pHYs` chunk.
 - Sprite chars: colour type 3, bit depth 4, `PLTE` = palette 0 of the set in order, `tRNS` = index 0 transparent and only index 0, and the index-0 mask equals the source's index-0 mask at 4x4 block level.
 - Textures with binary or partial source alpha: an alpha channel, and no opaque pixel outside the source silhouette grown by one source pixel.
+
+Text check (P136, soft): `tools/hd_ocr.swift` reads text with the macOS Vision framework, compiled once per worker into `~/Library/Caches/cvs2-hd/bin/` (needs `swiftc`; `HD_OCR=0` turns it off, and without `swiftc` the check is recorded as skipped).
+- The source (Lanczos 4x) and the candidate, both over grey, are read. Latin words of 3+ letters or digits are compared; Japanese is not.
+- A source word the candidate lost counts as damage when it is a dictionary word (`/usr/share/dict/words`), or when the candidate's closest reading is a misspelling of one (a non-word within about two letters of a word).
+- A candidate reading that is a real word is an improvement: low-resolution sources often read wrong ("MILLENNIOM"). Codes and glyph rows that are neither are ignored as OCR noise.
+- The flag `text_damage` lists the pairs, e.g. `SPECIAL>SPEGIAL`, `HERE>-`.
+- On the 75 non-sprite candidates of the pilot and run 2 it flagged 4: the HUD atlas (13 of 73 words), the CvS2 logo (NOLLIONAIRE), and two more logos (MILLENNIOM, MILLIONATRE). It flagged none of the glyph atlases or the Japanese menu text.
+- Run time: about 0.5 s per candidate on the M1 Max, plus a one-off compile on each worker.
+
+Pixel metrics tried and rejected for changed detail (P136, 2026-11-26, the run-2 candidates labelled by eye): SSIM at source resolution (mean and worst 2%), gradient correlation and energy ratio, box-downscaled difference (99th percentile and 3x3 clusters), and windowed structure loss or invention (5x5, correlation and contrast). None separated repainted 64x64 faces, damaged letters or the glow that lost its rays (drift 0.49, SSIM 0.995) from good painted upscales. Vision face landmarks found no face in most portraits. Changed faces remain a human call.
 
 Soft metrics (flags shown at review): alignment (best shift in source pixels at half-pixel steps, flagged at 0.5), correlation, colour drift (mean absolute difference after box-downscaling, flagged above 12 levels), halo (edge-ring brightness against the source's, flagged above 12), sprite border index match (flagged below 90%; the 4-pixel band where neighbouring chars of a frame meet), tile seam ratio for `tiles` keys (wrap-edge difference against the source's, flagged above 1.5). Which textures tile is UNVERIFIED until P133 records the GS wrap mode; the pilot sets it by override.
 
@@ -167,4 +183,15 @@ Coordinator on the main Mac (M1 Max, 32 GB) at 192.168.4.40:8765; workers `main`
   - **Invented texture**: the fire texture `afs02_252_m4540_0` gains stringy structure the original does not have. The noise texture `afs02_258_m100_0` is smoothed into different shapes. The glow `afs02_515_m14b20_0` loses its rays: colour drift 0.49 and correlation 0.999, so no metric notices.
   - **Mixed**: the embossed logo `afs02_193_m10540_0` becomes outline-like. The tree texture `afs02_498_m105e0_0` shows banding. The `afs02_275_m438e0_0` "FINAL STAGE" panel gains streaks. `afs02_045_3_0`, classed portrait, is a small pixel-art fighter on a 256 canvas, and comes out smoothed.
 - **What this says**: the soft metrics measure colour and position, not content. Changed faces, damaged text and lost or invented detail pass unflagged, so every candidate still needs a human look. SeedVR2 at 4x does well on 128 px and larger painted art, effects and photographic textures. It is unsafe on 64x64 portraits, on small or degraded text, and on noise-like textures.
+
+## Run 3: smooth input against the current recipe (P136, 2026-11-26)
+
+`hd_coord.py try seedvr2-smooth` on the 37 run-2 keys and the pilot's Ken (`afs02_018_0_0`); `try lanczos-alpha` on the four marked keys. 38 + 4 candidates from both Macs (main 26, mini 16). No failures; every candidate has the text check.
+
+- **Text**: smooth input damages fewer words. The HUD atlas has 3 of 73 against 13 of 73; `afs02_496_m61ec0_0` 1 of 9 against 2 of 9. The CvS2 logo reads MILLIONAIRE again (one word still flagged); Lanczos has none.
+- **Faces**: the 64x64 portraits and Ken keep their own expression and features with smooth input, where `seedvr2-lab-bleed` repaints them. Smooth input adds gritty line detail (stubble, wrinkles, weathering).
+- **Large painted art, stages, menus**: `seedvr2-lab-bleed` stays cleaner and still faithful. Smooth input adds grain: hatching on Morrigan's skin, sand, stone and rain textures. The four effects are practically identical either way.
+- **Marked keys on Lanczos**: the glow keeps its rays, the fire and noise textures keep their look, and the sign stays soft instead of getting invented letters.
+- **Conclusion**: the class ladders stay on `seedvr2-lab-bleed`. Small portraits get `seedvr2-smooth` and marked keys `lanczos-alpha`, per the rules above. Whether the smooth input's grain is acceptable on small portraits is the user's call in the gallery, where both candidates of each key sit in one strip.
+- The user's own decisions so far: the two NOLLIONAIRE/MILLENNIOM logos rejected for `text_damage`, and the 64x64 Ryu (`seedvr2-lab-bleed`) and Ken approved. So a clean repaint can be acceptable to the user; changed detail stays a human decision, not a threshold.
 
