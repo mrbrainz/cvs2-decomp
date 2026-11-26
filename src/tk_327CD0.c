@@ -342,10 +342,208 @@ static void tk_eff_mv4(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwSetMenu_InputHandleName);
+static void tk_eff_mv6(PLW *wk);
+extern u8 Net_mode_state;
+extern u8 user_handle_suu;extern s8 dialog_signal;
+extern char USER_HANDLE[18];
+extern u8 lever_ck_tbl__211[4];
+s32 nwSetMenu_InputHandleName(u8 *p);
+s32 nwSetMenu_InputHandleName(u8 *p) {
+    u8 t;
+    u8 *q;
+    PLW *wk;
+
+    t = p[2];
+    switch (t) {
+    case 0:
+        p[2] += 1;
+        memset(inp_user_handle, 0, 0x12);
+        strcpy(inp_user_handle, &tmp_user_handle[select_handle * 0x12]);
+        tk_bg_set();
+        wk = (PLW *) tk_eff_set(1, 0x91, (s32 *) tk_eff_moji);
+        wk->unk_020 = 1;
+        tk_eff_set(1, 0xB2, (s32 *) tk_eff_dummy);
+        wk = (PLW *) tk_eff_set(1, 0x23, (s32 *) tk_eff_mv6);
+        wk->unk_020 = 0;
+        wk->link = (PLW *) p;
+        wk = (PLW *) tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv6);
+        wk->unk_020 = 1;
+        wk->link = (PLW *) p;
+        if (Net_mode_state == 1 || user_handle_suu == 0) {
+            wk = (PLW *) tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy);
+            wk->disp_flags |= 0x10;
+            wk->unk_030 = -141.0f;
+            wk->unk_034 = -189.0f;
+            wk->unk_038 = 1.0f;
+            wk->unk_048 = 1.64f;
+            wk->unk_04C = 1.0f;
+        }
+        net_time_disp();
+        break;
+    case 1:
+        tk_lever_ck_tou(p + 8, p + 9, 2, 2, lever_ck_tbl__211);
+        if (Net_mode_state == 1 || user_handle_suu == 0) {
+            p[8] = 1;
+        }
+        if (tk_sw_OK_ck() != 0) {
+            Sound_Heart_SYSTEM(0, 0x92);
+            t = p[9];
+            if (t == 0) {
+                p[2] += 1;
+                p[0xC] = 1;
+                *(s16 *) p = 0x10;
+            } else if (p[8] == 0 && t != 0) {
+                p[2] = 4;
+                p[3] = 0;
+            } else if (inp_user_handle[0] == 0) {
+                p[2] = 5;
+                p[3] = 0;
+            } else {
+                p[2] = 6;
+                p[3] = 0;
+            }
+        } else if (tk_sw_CANCEL_ck() != 0 && Net_mode_state != 1 && user_handle_suu != 0) {
+            Sound_Heart_SYSTEM(0, 0x93);
+            return 0;
+        }
+        break;
+    case 2:
+        *(s16 *) p -= 1;
+        if (*(s16 *) p < 0) {
+            p[0xC] = 0;
+            p[2] += 1;
+            kb_input_init(0, 0, inp_user_handle, 0x10, 3);
+            kb_input_sub();
+        }
+        break;
+    case 3:
+        if (kb_input_sub() != 0) {
+            p[2] = 1;
+            Sound_Heart_SYSTEM(0, 0x92);
+            check_kinsoku((u16 *) inp_user_handle, 0x12);
+        }
+        break;
+    case 4:
+        t = p[3];
+        switch (t) {
+        case 0:
+            p[3] = t + 1;
+            p[0xC] = 1;
+            *(s16 *) p = 0x10;
+            break;
+        case 1:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                return 0;
+            }
+            break;
+        }
+        break;
+    case 5:
+        t = p[3];
+        switch (t) {
+        case 0:
+            p[3] = t + 1;
+            p[0xC] = 1;
+            *(s16 *) p = 0x10;
+            break;
+        case 1:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                p[3] += 1;
+                p[0xC] = 2;
+                *(s16 *) p = 0x98;
+                tk_disp_dialog(0x12);
+            }
+            break;
+        case 2:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                p[3] += 1;
+                *(s16 *) p = 0xC;
+                tk_erase_dialog(0x12);
+            }
+            break;
+        case 3:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                p[2] = 1;
+                p[3] = 0;
+            }
+            break;
+        }
+        break;
+    case 6:
+        switch (p[3]) {
+        case 0:
+            p[3] += 1;
+            p[0xC] = 1;
+            *(s16 *) p = 0x10;
+            break;
+        case 1:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                p[3] += 1;
+                p[0xC] = 2;
+                p[0xB] = 1;
+                *(s16 *) p = 0x20;
+                tk_disp_dialog2(0x13, p + 0xB);
+            }
+            break;
+        case 2:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                p[3] += 1;
+            }
+            break;
+        case 3:
+            tk_lever_ck3(p + 0xB, 1, 2);
+            if (tk_sw_OK_ck() != 0) {
+                dialog_signal = 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                if (p[0xB] == 0) {
+                    p[3] += 1;
+                    *(s16 *) p = 0x10;
+                } else {
+                    p[3] = 6;
+                    *(s16 *) p = 0x10;
+                }
+            } else if (tk_sw_CANCEL_ck() != 0) {
+                p[3] = 6;
+                *(s16 *) p = 0;
+                Sound_Heart_SYSTEM(0, 0x93);
+            }
+            break;
+        case 4:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                p[3] += 1;
+                *(s16 *) p = 0xC;
+                tk_erase_dialog(0x13);
+            }
+            break;
+        case 5:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                strcpy(USER_HANDLE, inp_user_handle);
+                return 1;
+            }
+            break;
+        case 6:
+            *(s16 *) p -= 1;
+            if (*(s16 *) p < 0) {
+                p[2] = 1;
+                p[3] = 0;
+                tk_erase_dialog(0x13);
+            }
+            break;
+        }
+        break;
+    }
+    return -1;
+}
 
 extern f32 ffcursor_pos[];
-static void tk_eff_mv6(PLW *wk);
 static void tk_eff_mv6(PLW *wk) {
     s8 temp_a1;
     PLW *temp_s0;

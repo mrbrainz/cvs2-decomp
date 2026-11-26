@@ -245,3 +245,5 @@ anon_114_003DF330  # netSetMenu_NetworkMode switch table (netsetmenu.rodata, que
 anon_676  # VersusResult switch table (win.rodata, D33 run d33-1)
 anon_208_003D1140  # scr_main switch table (scr.rodata, queue)
 anon_210_003D1110  # scr_main switch table (scr.rodata, queue)
+anon_297_003DFD70  # nwSetMenu_InputHandleName switch table (tk_327CD0.rodata, queue)
+anon_298_003DFD50  # nwSetMenu_InputHandleName switch table (tk_327CD0.rodata, queue)
