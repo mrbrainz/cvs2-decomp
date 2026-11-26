@@ -112,7 +112,7 @@ void sel_item02_set(void) {
 }
 
 
-extern u8 sel_item03[];
+void sel_item03(PLW *wk);
 void sel_item03_set(void);
 void sel_item03_set(void) {
     int var_s0;
@@ -322,13 +322,142 @@ INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item01);
 
 INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item02);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item03);
+void Push_work(PLW *wk);
+extern SELECT_WORK SelectWork;
+extern SYS SystemWork;
+extern f32 sel_item03_pos0[][3];
+extern f32 sel_item03_pos10[][3];
+extern f32 sel_item03_pos11[][3];
+extern f32 sel_item03_ypos0[];
+extern f32 sel_item03_ypos1[];
+extern f32 sel_item03_col[][3];
+void sel_item03(PLW *wk) {
+    u8 n;
+
+    switch (wk->unk_004) {
+    case 0:
+        if (SelectWork.unk_0A >= 0x8C) {
+            wk->unk_022 = player_work[wk->unk_020 & 1].unk_518[0x14];
+            wk->unk_030 = sel_item03_pos0[wk->unk_020][0];
+            wk->unk_038 = sel_item03_pos0[wk->unk_020][2];
+            if (Sys->unk_137[2] == 0) {
+                wk->unk_034 = sel_item03_ypos0[wk->unk_022];
+                wk->unk_054 = (sel_item03_pos10[wk->unk_020][0] - sel_item03_pos0[wk->unk_020][0]) / 10.0f;
+                wk->unk_058 = (sel_item03_ypos0[wk->unk_022] - sel_item03_ypos0[wk->unk_022]) / 10.0f;
+                wk->unk_05C = (sel_item03_pos10[wk->unk_020][2] - sel_item03_pos0[wk->unk_020][2]) / 10.0f;
+            } else {
+                wk->unk_034 = sel_item03_ypos1[wk->unk_022];
+                wk->unk_054 = (sel_item03_pos11[wk->unk_020][0] - sel_item03_pos0[wk->unk_020][0]) / 10.0f;
+                wk->unk_058 = (sel_item03_ypos1[wk->unk_022] - sel_item03_ypos1[wk->unk_022]) / 10.0f;
+                wk->unk_05C = (sel_item03_pos11[wk->unk_020][2] - sel_item03_pos0[wk->unk_020][2]) / 10.0f;
+            }
+            wk->disp_flags |= 0x407;
+            wk->unk_004++;
+            wk->scale_x = sel_item03_col[wk->unk_020][0];
+            wk->scale_y = sel_item03_col[wk->unk_020][1];
+            wk->scale_z = sel_item03_col[wk->unk_020][2];
+            wk->timer2 = 0;
+            wk->unk_07C = 0.0f;
+            wk->unk_080 = 0.0f;
+            wk->timer = 10;
+            wk->unk_002 = 1;
+            if (wk->unk_020 >= 2) {
+                wk->unk_08F = 0;
+                wk->unk_048 = 1.0f;
+                wk->unk_04C = 1.0f;
+                wk->unk_050 = 1.0f;
+                wk->disp_flags |= 0x10;
+            }
+            if (!(SystemWork.unk_03B[0xC9] & (1 << (wk->unk_020 & 1)))) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+            }
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            if (--wk->timer <= 0) {
+                if (Sys->unk_137[2] == 0) {
+                    wk->unk_030 = sel_item03_pos10[wk->unk_020][0];
+                    wk->unk_034 = sel_item03_ypos0[wk->unk_022];
+                    wk->unk_038 = sel_item03_pos10[wk->unk_020][2];
+                } else {
+                    wk->unk_030 = sel_item03_pos11[wk->unk_020][0];
+                    wk->unk_034 = sel_item03_ypos1[wk->unk_022];
+                    wk->unk_038 = sel_item03_pos11[wk->unk_020][2];
+                }
+                wk->timer = 0;
+                wk->unk_005++;
+            } else {
+                wk->unk_030 += wk->unk_054;
+                wk->unk_034 += wk->unk_058;
+                wk->unk_038 += wk->unk_05C;
+            }
+            break;
+        case 1:
+            if (wk->unk_022 != player_work[wk->unk_020 & 1].unk_518[0x14]) {
+                if (Sys->unk_137[2] == 0) {
+                    wk->unk_034 = sel_item03_ypos0[wk->unk_022];
+                } else {
+                    wk->unk_034 = sel_item03_ypos1[wk->unk_022];
+                }
+                wk->unk_022 = player_work[wk->unk_020 & 1].unk_518[0x14];
+                if (Sys->unk_137[2] == 0) {
+                    wk->unk_074 = sel_item03_ypos0[wk->unk_022];
+                } else {
+                    wk->unk_074 = sel_item03_ypos1[wk->unk_022];
+                }
+                wk->unk_058 = wk->unk_034;
+                wk->timer = 8;
+            }
+            if (wk->timer != 0) {
+                if (--wk->timer <= 0) {
+                    wk->unk_034 = wk->unk_074;
+                    wk->timer = 0;
+                } else {
+                    wk->unk_034 += ((f32)(2 << (8 - wk->timer)) / 512.0f) * (wk->unk_074 - wk->unk_058);
+                }
+            }
+            break;
+        }
+        wk->timer2 += 4;
+        if (wk->timer2 > 0x168) {
+            wk->timer2 = 0;
+        }
+        wk->unk_07C = wk->timer2 * 2;
+        wk->unk_080 = wk->timer2;
+        if (wk->unk_020 >= 2) {
+            n = ((u8 *)wk)[0x8F];
+            n++;
+            wk->unk_08F = n;
+            if (n >= 8) {
+                wk->unk_08F = 0;
+                wk->unk_048 = 1.0f;
+                wk->unk_04C = 1.0f;
+                wk->unk_050 = 1.0f;
+                wk->scale_x = sel_item03_col[wk->unk_020][0];
+                wk->scale_y = sel_item03_col[wk->unk_020][1];
+                wk->scale_z = sel_item03_col[wk->unk_020][2];
+            } else {
+                wk->unk_048 += 0.0625f;
+                wk->unk_04C += 0.0625f;
+                wk->unk_050 += 0.0625f;
+                wk->scale_x -= sel_item03_col[wk->unk_020][0] / 8.0f;
+                wk->scale_y -= sel_item03_col[wk->unk_020][1] / 8.0f;
+                wk->scale_z -= sel_item03_col[wk->unk_020][2] / 8.0f;
+            }
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 typedef struct { f32 x, y, z; } SelItem04Pos;
 extern SelItem04Pos sel_item04_pos[9];
 extern SELECT_WORK SelectWork;
 extern SYS SystemWork;
-void Push_work(PLW *wk);
 void sel_item04(PLW *wk) {
     s32 v;
 
