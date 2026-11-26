@@ -101,9 +101,15 @@ class AnalyseTest(unittest.TestCase):
         loop = [(fcand(0x3F), UNOP), (LNOP, UNOP), (LNOP, clipw(1, 2)), (ibne(0, 5, -4), UNOP), (LNOP, UNOP)]
         self.rejected(loop + stop(), 'clip read')
 
-    def test_store_after_a_kick_is_rejected(self):
-        self.accepted([(xgkick(3), UNOP | E), (LNOP, UNOP), (b(-1), UNOP), (LNOP, UNOP)])
-        self.rejected([(xgkick(3), UNOP), (sq(1, 0, 4), UNOP)] + stop(), 'XGKICK')
+    def test_store_after_a_kick_gets_the_kick_guard(self):
+        p = self.accepted([(xgkick(3), UNOP | E), (LNOP, UNOP), (b(-1), UNOP), (LNOP, UNOP)])
+        self.assertFalse(p.guard)
+        self.assertNotIn('kick_hit', '\n'.join(gen.emit_program(p, 0)))
+        p = self.accepted([(xgkick(3), UNOP), (sq(1, 0, 4), UNOP)] + stop())  # P110
+        self.assertTrue(p.guard)
+        text = '\n'.join(gen.emit_program(p, 0))
+        self.assertIn('if (vu1n::kick_hit(v, a)) return -1;', text)
+        self.assertIn('if (!vu1n::xgkick(v, v.vi[3])) return -1;', text)
 
     def test_vf0_write_is_rejected(self):
         self.rejected([(lq(0, 0, 1), UNOP)] + stop(), 'VF0')

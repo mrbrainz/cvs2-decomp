@@ -9,8 +9,11 @@ lets stores land one cycle later, so those reads see program order. It does not 
 or the MAC/status/clip flag reads. A program is accepted only if:
 - each such read is at least the producer's latency (pairs, a lower bound on cycles) after it on every path within
   one execution (executions start with flushed pipelines);
-- no store or second XGKICK follows an XGKICK before the execution stops (the stock core copies the packet from VU
-  memory as the transfer runs, so a later store could change it);
+- a program where a store or second XGKICK can follow an XGKICK before the execution stops is translated with the
+  P110 kick guard: the stock core copies the packet from VU memory as the transfer runs (one qword per 2 cycles),
+  so each such store checks at run time whether it may reach a qword the kick has not copied yet (vu1n::kick_hit,
+  proven safe when it is more than 2j pairs after the kick for qword j); if so the execution is undone and runs on
+  the stock core. Packets of a guarded execution are submitted when it ends;
 - branches, delay slots and E-bit stops have the simple shapes handled below, no writes to VF0 (D/T bits are
   accepted: the program falls back to the stock core while FBRST enables D or T stops),
   no FSSET/FCSET, no RNEXT pairs with flags (see reject()).
@@ -369,6 +372,7 @@ class Program:
 
     def check_kicks(self):
         P = self.pairs
+        self.guard = False
         for pc in self.seen:
             if lo_get(P[pc], 'kind') != 'xgkick':
                 continue
@@ -380,7 +384,8 @@ class Program:
                     continue
                 seen.add(q)
                 if q != pc and (lo_get(P[q], 'store') or lo_get(P[q], 'kind') == 'xgkick'):
-                    raise Reject(f'store or XGKICK at 0x{q:x} while the XGKICK at 0x{pc:x} may be in flight')
+                    self.guard = True  # P110: checked at run time (kick_hit)
+                    return
                 work.extend(self.succ.get(q, []))
 
     def check_misc(self):
@@ -470,11 +475,11 @@ def emit_lower(prog, p):
         if lower_vf_ok(L['ft']) and d:
             out.append(f'vu1n::lq<{d}>(v, {L["ft"]}, vu1n::addr_imm({vi(L["is_"])}, {L["imm"]}));')
     elif k == 'sq':
-        out.append(f'vu1n::sq<{d}>(v, v.vf[{L["fs"]}], vu1n::addr_imm({vi(L["it"])}, {L["imm"]}));')
+        out.append(guarded(prog, f'vu1n::addr_imm({vi(L["it"])}, {L["imm"]})', f'vu1n::sq<{d}>(v, v.vf[{L["fs"]}], a);'))
     elif k == 'ilw':
         out += setvi(L['it'], f'vu1n::ilw<{d or 1}>(v, vu1n::addr_imm({vi(L["is_"])}, {L["imm"]}))')
     elif k == 'isw':
-        out.append(f'vu1n::isw<{d}>(v, {vi(L["it"])}, vu1n::addr_imm({vi(L["is_"])}, {L["imm"]}));')
+        out.append(guarded(prog, f'vu1n::addr_imm({vi(L["is_"])}, {L["imm"]})', f'vu1n::isw<{d}>(v, {vi(L["it"])}, a);'))
     elif k == 'iaddiu':
         out += setvi(L['it'], f'{vi(L["is_"])} + {L["imm"]}')
     elif k == 'isubiu':
@@ -526,7 +531,7 @@ def emit_lower(prog, p):
         r = L['it']
         if k == 'sqd' and r:
             out.append(f'v.vi[{r}] = vu1n::s16(v.vi[{r}] - 1);')
-        out.append(f'vu1n::sq<{d}>(v, v.vf[{L["fs"]}], vu1n::addr_reg({vi(r)}));')
+        out.append(guarded(prog, f'vu1n::addr_reg({vi(r)})', f'vu1n::sq<{d}>(v, v.vf[{L["fs"]}], a);'))
         if k == 'sqi' and r:
             out.append(f'v.vi[{r}] = vu1n::s16(v.vi[{r}] + 1);')
     elif k == 'div':
@@ -544,7 +549,7 @@ def emit_lower(prog, p):
     elif k == 'ilwr':
         out += setvi(L['it'], f'vu1n::ilw<{d or 1}>(v, vu1n::addr_reg({vi(L["is_"])}))')
     elif k == 'iswr':
-        out.append(f'vu1n::isw<{d}>(v, {vi(L["it"])}, vu1n::addr_reg({vi(L["is_"])}));')
+        out.append(guarded(prog, f'vu1n::addr_reg({vi(L["is_"])})', f'vu1n::isw<{d}>(v, {vi(L["it"])}, a);'))
     elif k == 'mfp':
         if lower_vf_ok(L['ft']) and d:
             out.append(f'{{ const float t[4] = {{v.p, v.p, v.p, v.p}}; vu1n::commit<{d}>(v.vf[{L["ft"]}], t); }}')
@@ -553,10 +558,19 @@ def emit_lower(prog, p):
     elif k == 'xitop':
         out += setvi(L['it'], 'static_cast<int32_t>(v.itop & 0x3FFu)')
     elif k == 'xgkick':
-        out.append(f'vu1n::xgkick(v, {vi(L["is_"])});')
+        if getattr(prog, 'guard', False):
+            out.append(f'if (!vu1n::xgkick(v, {vi(L["is_"])})) return -1;')
+        else:
+            out.append(f'vu1n::xgkick(v, {vi(L["is_"])});')
     else:
         raise Reject(f'lower {k} not translated')
     return out, None
+
+
+def guarded(prog, addr, store):
+    """A store; in a kick-guarded program (P110) it first checks the running kick (return -1: stock core)."""
+    check = 'if (vu1n::kick_hit(v, a)) return -1; ' if getattr(prog, 'guard', False) else ''
+    return f'{{ const uint32_t a = {addr}; {check}{store} }}'
 
 
 def branch_read(p, r):
@@ -659,7 +673,7 @@ def generate(elf, names, report=False):
             for pc in prog.seen:  # translation errors count as rejections too
                 emit_upper(prog.pairs[pc]); emit_lower(prog, prog.pairs[pc])
             accepted.append(prog)
-            results.append((name, 'native', f'{len(prog.seen)} pairs'))
+            results.append((name, 'native', f'{len(prog.seen)} pairs' + (', kick guard' if prog.guard else '')))
         except Reject as e:
             results.append((name, 'stock', str(e)))
     out = ['// Generated by tools/recomp_vu1_native.py (P92) from the flib shader descriptors; do not edit or commit.',
@@ -672,9 +686,10 @@ def generate(elf, names, report=False):
                    ', '.join(f'{{0x{a:x}, {len(c)}, prog{i}_code{j}}}' for j, (a, c) in enumerate(prog.ranges)) + '};')
         out += emit_program(prog, i)
     out.append('static const Program kPrograms[] = {')
-    out += [f'    {{"{p.name}", prog{i}_ranges, {len(p.ranges)}, prog{i}}},' for i, p in enumerate(accepted)]
+    out += [f'    {{"{p.name}", prog{i}_ranges, {len(p.ranges)}, prog{i}, {"true" if p.guard else "false"}}},'
+            for i, p in enumerate(accepted)]
     if not accepted:
-        out.append('    {nullptr, nullptr, 0, nullptr},')
+        out.append('    {nullptr, nullptr, 0, nullptr, false},')
     out.append('};')
     out.append(f'static constexpr int kProgramCount = {len(accepted)};')
     return '\n'.join(out) + '\n', results

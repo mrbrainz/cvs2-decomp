@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <vector>
 
 namespace cvs2::recomp::vu1n {
 
@@ -32,6 +33,14 @@ struct Ctx {
     uint64_t pairs;         // executed instruction pairs (statistics)
     uint32_t kicks;
     bool dt_enabled;        // VU1State::dBitEnabled || tBitEnabled
+    // P110 kick guard (programs that store after an XGKICK): packets are kept until the execution succeeds, and a
+    // store the stock core might still copy into a running kick's packet aborts the execution (see kick_hit).
+    bool guard;
+    bool kick_pending;
+    uint32_t kick_src, kick_qwords;
+    uint64_t kick_pairs;
+    std::vector<uint8_t> *deferred;          // packet bytes, in kick order
+    std::vector<uint32_t> *deferred_sizes;
 };
 
 constexpr uint32_t kDataSize = 16u * 1024u;
@@ -262,16 +271,31 @@ inline void vrsqrt(Ctx &v, float s, float t) {
     set_q(v, nres(result), statusDi);
 }
 
-// XGKICK (startXgkick + progressXgkick + finishXgkick). The generator accepts a program only if no store can run
-// between the XGKICK and the end of the execution, so VU memory is the same when the stock core copies each qword.
-inline void xgkick(Ctx &v, int32_t viValue) {
+// P110: whether a store to `addr` k pairs after the running kick's pair may land before the stock core copies
+// that qword. startXgkick at cycle c0 leaves one cycle of credit, so qword j is copied when the core advances to
+// cycle c0 + 1 + 2j; a store issued at cycle cs commits when it advances to cs + 1, before that cycle's copy, so it
+// reaches qword j iff cs <= c0 + 2j. Every pair takes at least one cycle (cs >= c0 + k), so k > 2j proves the store
+// lands after the copy. Anything else is unproven (stalls are not modelled) and the execution goes to the stock core.
+inline bool kick_hit(const Ctx &v, uint32_t addr) {
+    if (!v.kick_pending) return false;
+    const uint32_t j = ((addr + kDataSize - v.kick_src) % kDataSize) / 16u;
+    if (j >= v.kick_qwords) return false;
+    return v.pairs - v.kick_pairs <= 2ull * j;
+}
+
+// XGKICK (startXgkick + progressXgkick + finishXgkick). The packet is read from VU memory as it is at the kick. That
+// is the stock result when no store reaches the packet before the core copies it: the generator proves this for
+// programs without stores after a kick, and guarded programs check every later store with kick_hit. A second kick
+// stalls in the stock core until the first has finished, so it ends the first one's window. Returns false when a
+// guarded kick is dropped (the stock core may read changed tags; the execution goes to the stock core).
+inline bool xgkick(Ctx &v, int32_t viValue) {
     static uint8_t packet[0x10000u];
     const uint32_t sourceAddress = (static_cast<uint32_t>(static_cast<uint16_t>(viValue)) * 16u) % kDataSize;
     uint32_t copied = 0, tagEnd = 0, total = 0;
     bool eop = false;
     ++v.kicks;
     for (;;) {
-        if (copied > 0x10000u - 16u) return;  // reportReservedInstruction: kick dropped
+        if (copied > 0x10000u - 16u) return !v.guard;  // reportReservedInstruction: kick dropped
         const uint32_t offset = copied;
         for (uint32_t k = 0; k < 16u; ++k) packet[copied + k] = v.data[(sourceAddress + copied + k) % kDataSize];
         copied += 16u;
@@ -285,7 +309,7 @@ inline void xgkick(Ctx &v, int32_t viValue) {
             if (format == 0u) tagBytes += static_cast<uint64_t>(nloop) * nreg * 16u;
             else if (format == 1u) tagBytes += ((static_cast<uint64_t>(nloop) * nreg + 1u) & ~1ull) * 8u;
             else tagBytes += static_cast<uint64_t>(nloop) * 16u;
-            if (tagBytes > 0x10000u - offset) return;
+            if (tagBytes > 0x10000u - offset) return !v.guard;
             tagEnd = offset + static_cast<uint32_t>(tagBytes);
             eop = ((tagLo >> 15) & 1u) != 0u;
             if (eop) total = tagEnd;
@@ -295,7 +319,17 @@ inline void xgkick(Ctx &v, int32_t viValue) {
             tagEnd = 0u;
         }
     }
+    if (v.guard) {
+        v.kick_pending = true;
+        v.kick_src = sourceAddress;
+        v.kick_qwords = total / 16u;
+        v.kick_pairs = v.pairs;
+        v.deferred->insert(v.deferred->end(), packet, packet + total);
+        v.deferred_sizes->push_back(total);
+        return true;
+    }
     if (v.memory) v.memory->submitGifPacket(GifPathId::Path1, packet, total);
+    return true;
 }
 
 }  // namespace cvs2::recomp::vu1n
