@@ -689,7 +689,7 @@ flips/s with or without it before the CLUT change, and 59.1 with it against 60.9
 
 At about 60 flips/s the fight runs near the NTSC rate; holding it exactly is P94.
 
-## GS GPU backend, step 1: 1x compare mode (P104, in progress)
+## GS GPU backend, steps 1-2: 1x compare mode (P104, in progress)
 
 `CVS2_GS_GPU=compare` (off by default) draws every frame a second time on the SDL3 GPU through the renderer HAL
 (`port_hal.h`, GS rules) and compares it with the CPU raster. The CPU raster stays the authority: VRAM, readbacks
@@ -725,13 +725,38 @@ Every frame is compared (no off-screen or feedback draws on the display target i
 Most RGB-different pixels are +1, from GPU blend rounding against the GS floor, the unsupported rule documented in P83.
 GPU frame time is 1.3-1.8 ms on average, readback included. Texture decode on the GS worker is 0.8-0.9 ms a frame in the fight.
 
-**Open (P104 not done): STQ sprite texel rounding.** The CPU raster computes an STQ sprite's texel as float steps
-(pixel centre / span, lerp, / width, * width, truncate) under the guest's round-toward-zero mode. Where the exact value
-is a whole texel, the result lands at k or just below it, depending on the operands. The logo rows at exact boundaries
-come out at 56.99... (texel 56) on the CPU and 57.0 on the GPU. The name labels land exactly on k. No constant bias
-fits both: 0.001 texel fixed the logo (6,908 -> 384) but broke the fight labels (139 -> 421). The fix is to repeat
-those steps in the shader with round-toward-zero emulated through FMA error terms, from per-sprite rectangle and UV
-values passed as vertex attributes.
+**STQ sprite texel rounding (step 2, e33c64bc).** The CPU raster computes an STQ sprite's texel as float steps under the
+guest's round-toward-zero mode; on arm64 -O2 they are `fdiv` (pixel centre / span), `fmadd` (one rounding for the lerp),
+`fdiv` (/ width, sampleTexture's argument), `fmul` (* width) and `fcvtzs`. Where the exact value is a whole texel the
+result lands at k or just below it (98% below in `test_hal_rtz`'s exact-boundary cases), so no constant bias fits. The
+HAL shader now repeats those steps for `texel_floor` sprites (shader `snap` 2): round toward zero comes from
+round-to-nearest with fma error terms (division and product by the sign of an fma residual, the lerp through a TwoSum
+chain), each intermediate XORed with a uniform zero so Metal's fast-math cannot fold the error terms away. The per-sprite
+unclipped x0, span, u0f and du (and y) are flat vertex attributes computed in `host_gpu_sdl3.c` under the hardware mode
+(`port_rtz_hw`), and the vertex s/q is rounded toward zero in `port_gscap_hal.h` (q of magnitude <= 1e-8 as 1, like
+`fabsQ`). The C copy of the algorithm (`port/include/port_hal_rtz.h`) matches the hardware mode on 15.3M cases
+(`port/tests/test_hal_rtz.c`, in `make -C port test`). The GLSL (Vulkan) copy is kept in step but is not compiled on macOS
+(no glslang here); the GL measurement backend has its own shader without `texel_floor`.
+
+2026-11-26 rerun, same pad (O1 probe, HD worker running, so GPU times are not a measurement):
+
+| frames | >8 px per frame, step 1 | step 2 |
+|---|---|---|
+| 1-300 | 1,414 | 0 (272 of 300 frames exact) |
+| CRI/ADX logo 301-600 | 5,775 (worst 6,908) | 2.7 (worst 31); flip 450 pixel-exact |
+| title flip 760 | 9 | 9 |
+| menus 900-1800 | 36-115 | 30-115 |
+| fight 2100-2600 | 185-208 | 185-208; name labels at flip 2500 still 139 |
+
+P68 frame and state hashes match the step-1 reference with the mode off and on.
+
+**Open (P104 not done): triangle rules in menus and the fight.** The remaining >8 pixels cluster on single rows at
+triangle edges (flips 1300 and 2500, `CVS2_GS_GPU_DUMP`):
+- Menu R2 bars (flip 1300, y 185): a triangle pair from y 174.4 to 185.5. Row 185's centre lies on the bottom edge;
+  the CPU raster includes edge pixels (barycentric weights >= -1e-4), the GPU's top-left rule does not.
+- Fight gauges (flip 2500, y 208): the perspective-textured gauge frame from y 208.2 covers row 208 in both, but the CPU
+  takes an opaque black texel there and the GPU one that fails the alpha test. Perspective triangle texel rounding
+  at a texel boundary is the likely cause (UNVERIFIED).
 
 ## Native matched bodies in the fight (P85)
 
