@@ -575,7 +575,7 @@ void exbs_r_ending(M2C_UNK arg3) {
     GameTransSet((s32 *) draw_dm23);
 }
 
-M2C_UNK bs2_set00();
+static M2C_UNK bs2_set00(void);
 static void ending_mes_sub2(s8 arg0);
 s32 second_ending(void) {
     s32 var_s0;
@@ -2097,7 +2097,65 @@ static void exbs_set07(void) {
     ending_set_sub(&exbs_set07_tbl, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", bs2_set00);
+extern s8 bs2_set00_tbl[6];
+extern s8 bs2_back_dead[4];
+static M2C_UNK bs2_set00(void) {
+    s8 i;
+    s8 *p;
+    s32 t2;
+    PLW *wk;
+
+    ending_set_sub3((s32 *)bs2_set00_tbl, 1);
+    p = bs2_back_dead;
+    t2 = 0x5A;
+    for (i = 0; i < 4; i++) {
+        wk = Pull_work(0, 5, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))exbs_set_move;
+        wk->unk_002 = 0;
+        wk->unk_022 = i;
+        wk->unk_023 = 0x12;
+        wk->step = *p++;
+        *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[0];
+        *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[0];
+        *(EV3 *)&wk->unk_048 = *(EV3 *)end_scl_tbl[0];
+        *(EV3 *)&wk->unk_070 = *(EV3 *)&wk->unk_030;
+        wk->unk_074_bits = 0x41C00000;
+        wk->vel_x = i + 1;
+        wk->unk_088 = wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->timer = 0x5A;
+        wk->timer2 = t2;
+        t2 += 0x1E0;
+        wk->disp_flags = 1;
+    }
+    wk = Pull_work(0, 3, 0);
+    if (wk == 0) {
+        return;
+    }
+    wk->move = (void (*)(PLW *))exbs_set_move;
+    wk->unk_002 = 0;
+    wk->unk_022 = 0;
+    wk->unk_023 = 0;
+    wk->step = 7;
+    *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[0];
+    *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[0];
+    *(EV3 *)&wk->unk_048 = *(EV3 *)end_scl_tbl[0];
+    if (Sys->unk_03B[0xCE] == 3) {
+        wk->vel_x = 5;
+    } else {
+        wk->vel_x = 6;
+    }
+    wk->unk_088 = wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 0;
+    wk->scale_x_bits = wk->scale_y_bits = wk->scale_z_bits = 0x3F19999A;
+    wk->disp_flags = 0x401;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set10);
 
