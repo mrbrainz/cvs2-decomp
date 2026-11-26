@@ -1,23 +1,76 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; s32 f4; s32 f5; s32 f6; } hchar[];
 
 INCLUDE_ASM("asm/nonmatchings/api", api_Rstrconv);
 
 INCLUDE_ASM("asm/nonmatchings/api", api_henkan);
 
-INCLUDE_ASM("asm/nonmatchings/api", get_kouhostr);
+extern s32 cur_pos;
+extern s32 cur_len;
+extern s32 kana_len;
+void get_kouhostr(s8 *arg0, s8 *arg1);
+void get_kouhostr(s8 *arg0, s8 *arg1) {
+    strcpy(arg0, select_subtostr(cur_pos, cur_len));
+    strcpy(arg1, select_subtostr(cur_pos + cur_len, (kana_len - cur_pos) - cur_len));
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", api_movekh);
 
 INCLUDE_ASM("asm/nonmatchings/api", api_moveblk);
 
-INCLUDE_ASM("asm/nonmatchings/api", api_allfix);
+M2C_UNK init_edit0();
+extern s32 func_mode;
+extern s32 kana_len;
+s32 api_allfix(s8 **arg0);
+s32 api_allfix(s8 **arg0) {
+    s8 *temp_s0;
+
+    if (func_mode != 3) {
+        return -1;
+    }
+    temp_s0 = *arg0;
+    wd_learn(0, kana_len);
+    strcpy(temp_s0, select_tostr());
+    init_edit0();
+    func_mode = 1;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", api_select);
 
-INCLUDE_ASM("asm/nonmatchings/api", api_dicopen);
+extern s32 func_mode;
+s32 dic_open(M2C_UNK *);
+M2C_UNK into_editing(M2C_UNK);
+extern u8 dic_name[];
+extern s32 lock_mode;
+s32 api_dicopen(void);
+s32 api_dicopen(void) {
+    if (lock_mode == 0) {
+        return -1;
+    }
+    if (dic_open((void *)dic_name) == -7) {
+        return 1;
+    }
+    into_editing(0);
+    func_mode = 1;
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/api", api_dicclose);
+extern s32 func_mode;
+M2C_UNK dic_close();
+extern s32 lock_mode;
+s32 api_dicclose(void);
+s32 api_dicclose(void) {
+    if (lock_mode == 0) {
+        return -1;
+    }
+    init_edit0();
+    dic_close();
+    func_mode = 0;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", api_touroku);
 
@@ -25,13 +78,55 @@ INCLUDE_ASM("asm/nonmatchings/api", syn_2to3);
 
 INCLUDE_ASM("asm/nonmatchings/api", apis_dicname);
 
-INCLUDE_ASM("asm/nonmatchings/api", api_khlong);
+M2C_UNK free_hchar(s32, s32, M2C_UNK);
+M2C_UNK henkan(s32, s32, M2C_UNK, s32);
+M2C_UNK save_fst_bslen(s32);
+s32 api_khlong(void *arg0);
+s32 api_khlong(void *arg0) {
+    s32 temp_s0;
+    s32 temp_s1;
+
+    if (func_mode != 3) {
+        return -1;
+    }
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0);
+    temp_s1 = M2C_FIELD(arg0, s32 *, 4);
+    if ((cur_pos + cur_len) >= kana_len) {
+        return 0;
+    }
+    save_fst_bslen(cur_pos);
+    free_hchar(cur_pos, kana_len, 1);
+    cur_len += 1;
+    henkan(cur_pos, kana_len, 1, cur_len);
+    init_kouho(0, 1);
+    get_kouhostr((s8 *) temp_s0, (s8 *) temp_s1);
+    return kh_count(hchar[cur_pos].f3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", api_khshort);
 
 INCLUDE_ASM("asm/nonmatchings/api", api_backbunsetu);
 
-INCLUDE_ASM("asm/nonmatchings/api", api_nextbunsetu);
+s32 api_nextbunsetu(void *arg0);
+s32 api_nextbunsetu(void *arg0) {
+    s32 temp_s0;
+    s32 temp_s1;
+
+    if (func_mode != 3) {
+        return -1;
+    }
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0);
+    temp_s1 = M2C_FIELD(arg0, s32 *, 4);
+    if ((cur_pos + cur_len) >= kana_len) {
+        return 0;
+    }
+    unify_khmem(cur_pos, 0);
+    cur_pos += cur_len;
+    cur_len = bunsetu_len(cur_pos);
+    init_kouho(0, 1);
+    get_kouhostr((s8 *) temp_s0, (s8 *) temp_s1);
+    return kh_count(hchar[cur_pos].f3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", api_khhenkan);
 

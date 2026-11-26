@@ -2,7 +2,14 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatInit);
+void plmatInit(u8 *arg0);
+void plmatInit(u8 *arg0) {
+    plMemset(arg0, 0, 0x40);
+    M2C_FIELD(arg0, s32 *, 0) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x14) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x3C) = 0x3F800000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatRotX33);
 
@@ -30,9 +37,24 @@ INCLUDE_ASM("asm/nonmatchings/plmatinit", plTIM2SetContextFromImage);
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", plTIM2SetPaletteContextFromImage);
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plTIM2GetPixelAddressFromImage);
+s32 CheckTIM2FileHeader();
+s32 GetTim2PictureData(s32, M2C_UNK, M2C_UNK);
+s32 plTIM2GetPixelAddressFromImage(s32 arg0);
+s32 plTIM2GetPixelAddressFromImage(s32 arg0) {
+    if (CheckTIM2FileHeader() == 0) {
+        return 0;
+    }
+    return GetTim2PictureData(arg0, 0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", plTIM2GetPaletteAddressFromImage);
+s32 GetTim2ClutData(s32, M2C_UNK);
+s32 plTIM2GetPaletteAddressFromImage(s32 arg0);
+s32 plTIM2GetPaletteAddressFromImage(s32 arg0) {
+    if (CheckTIM2FileHeader() == 0) {
+        return 0;
+    }
+    return GetTim2ClutData(arg0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", CheckTIM2FileHeader);
 
