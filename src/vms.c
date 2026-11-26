@@ -20,6 +20,27 @@ typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 static s32 vms_file_exist_ck(s32 arg0);
+typedef struct {
+    u8 Resv2;
+    u8 Sec;
+    u8 Min;
+    u8 Hour;
+    u8 Day;
+    u8 Month;
+    u16 Year;
+} sceMcStDateTime;
+typedef struct {
+    sceMcStDateTime _Create;
+    sceMcStDateTime _Modify;
+    u32 FileSizeByte;
+    u16 AttrFile;
+    u16 Reserve1;
+    u32 Reserve2;
+    u32 PdaAplNo;
+    u8 EntryName[32];
+} sceMcTblGetDir;
+extern sceMcTblGetDir table[];
+s32 ps2McGetDir(s32, s32, char *, s32, sceMcTblGetDir *);
 void bupCheckDatafile();
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupGetTimestamp2);
@@ -154,9 +175,7 @@ s32 ps2McSync(M2C_UNK);
 extern u8 Ps2_slot_work[];
 extern s32 target_drive;
 static void file_name_set(s32 arg0);
-s32 ps2McGetDir(s32, s32, char *, s32, u8 *);
 extern char target_name[];
-extern u8 table[];
 extern u8 mc_block_size[];
 s32 Vms_check_unit(void);
 s32 Vms_check_unit(void) {
@@ -284,7 +303,6 @@ m1:
 }
 
 static void file_name_set(s32 arg0);
-s32 ps2McGetDir(s32, s32, char *, s32, u8 *);
 s32 Vms_exist_check(s32 arg0, s32 arg1);
 s32 Vms_exist_check(s32 arg0, s32 arg1) {
     s32 *slot;
@@ -547,7 +565,6 @@ INCLUDE_ASM("asm/nonmatchings/vms", Vms_save_data);
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_load_data);
 
 extern char target_name[];
-extern u8 table[];
 static s32 vms_file_exist_ck(s32 arg0) {
     s32 r;
     s32 *slot;
