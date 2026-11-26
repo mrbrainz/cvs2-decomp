@@ -1001,6 +1001,25 @@
   "note": "2026-11-24 Done, 0d6ae34d: tools/recomp_sweep_pads.py writes port/recomp/sweep/stNN_G.pad, nine VS single-match fights (Ryu vs Kyo), one per selectable stage (st00-st07, st0a), grooves rotating C/A/P/S/N/K. Each plays round 1 to its end with a super and groove mechanics. Stage count: 11 tables (stage_set_tbl 0x39A3A0, stage_mdl_no 0x383DE8). esel_sel_stg 0x2E5970 omits 8 and 9 from the VS mask unless Sys+0x179 bits 0/1 are set (0x2E59A8), so they are P129. Each pad ran on the coverage-O1 and O1 probes (8,000 flips): state + frame hashes identical, no Unimplemented/STALL. Coverage shows pl00_win (round 1 over: 4 KO, 5 time), pl_super_set, roll pl_escape_vc (C/A/N), parry blocking_set (P), dodge pl_sake_vc + charge ef_tame_set (S), back dash pl_bdash_set (N), just defend jd_set + rage ef_ikari_set (K). --report checks all of it. Merged coverage from flip 2400: 1,458 bodies (931 matched game, 110 game asm, 391 library, 26 HLE). PNG set in try/scratch/p87/B2. No visible defects, so no defect tickets. determinism.py gained --min-fight-nodes (st00 has at most 38 stage-layer nodes)."
  },
  {
+  "id": "P89",
+  "order": 25,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P86"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Title-entry state capture (P70)",
+   "docs/mechanics.md"
+  ],
+  "title": "Game-mode sweep: arcade to ending, versus, survival, training, edit modes, options",
+  "description": "Only training and single match have been reached. Reach and complete each main-menu mode on the recomp hybrid: arcade (all stages, boss, ending, staff roll, name entry), versus (2 pads), survival, training, colour edit, groove edit, options (all pages applied and saved), and the secret/unlock screens. The online/network menu (modem, lobby; library code kept as asm) must refuse cleanly or be hidden, not hang. Mode names are taken from the game's menu tables (address required).",
+  "done_when": "A recorded run per mode reaches its exit or ending without Unimplemented or STALL; the network entry fails with the game's own error or is hidden by an override; results listed in port/recomp/README.md.",
+  "note": "2026-11-26: every selectable mode reached its exit on the O1 recomp hybrid with no Unimplemented or STALL (port/recomp/README.md Game-mode sweep (P89), pads in port/recomp/modes): arcade to boss, ending, staff roll, name entry and ranking; survival 40 wins to RESULT; training pause menu EXIT to title; VS match to result, replay save to card and replay playback; color edit; all six option pages with TIME LIMIT applied in the next fight; groove edit unlocked by the arcade clear, Circle cancels, EXIT to mode select. Mode tables mode_nml_tbl 0x3CAED0 / mode_sec_tbl 0x3CAED8 (MainMenu 0x151DB0); network id 5 is in neither table, so the game hides it. Test aid CVS2_TEST_ONE_HP / --one-hp and CVS2_TEST_FULL_HP / --full-hp added (27dab4a1). Static after the staff roll UNVERIFIED against PCSX2."
+ },
+ {
   "id": "P44",
   "order": 29,
   "phase": "Q3",

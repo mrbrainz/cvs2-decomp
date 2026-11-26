@@ -177,24 +177,6 @@
     "done_when": "A PNG of the arcade staff roll in the cvs2 player shows DECOMP & PORT / MR BRAINZ / LLM VIBES as the first entry in the game's style, followed by the unchanged original roll; P68 parity unchanged; table and draw addresses recorded in port/recomp/README.md."
    },
    {
-    "id": "P89",
-    "order": 25,
-    "phase": "Q9",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P86"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Title-entry state capture (P70)",
-     "docs/mechanics.md"
-    ],
-    "title": "Game-mode sweep: arcade to ending, versus, survival, training, edit modes, options",
-    "description": "Only training and single match have been reached. Reach and complete each main-menu mode on the recomp hybrid: arcade (all stages, boss, ending, staff roll, name entry), versus (2 pads), survival, training, colour edit, groove edit, options (all pages applied and saved), and the secret/unlock screens. The online/network menu (modem, lobby; library code kept as asm) must refuse cleanly or be hidden, not hang. Mode names are taken from the game's menu tables (address required).",
-    "done_when": "A recorded run per mode reaches its exit or ending without Unimplemented or STALL; the network entry fails with the game's own error or is hidden by an override; results listed in port/recomp/README.md."
-   },
-   {
     "id": "P110",
     "order": 26,
     "phase": "Q9",
@@ -1141,6 +1123,7 @@
    "P85",
    "P86",
    "P87",
+   "P89",
    "P90",
    "P91",
    "P92",
