@@ -28,7 +28,118 @@ extern f32 sel_item10_rot0[7][3];  /* size 0x54 */
 extern f32 sel_item10_rot1[7][3];  /* size 0x54 */
 extern f32 p_col_tbl[8][3];        /* 0x3CE520, size 0x60 */
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item05);
+void sel_spark_set(PLW *wk);
+void sel_item05(PLW *wk) {
+    s16 t;
+    s16 n;
+    f32 f;
+
+    switch (wk->unk_004) {
+    case 0:
+        switch (wk->unk_020) {
+        case 0:
+            if ((s32)SelectWork.unk_0A >= 0x14) {
+                wk->unk_004 += 1;
+                wk->unk_002 = 1;
+                wk->timer = 0x28;
+                wk->unk_030 = 0.0f;
+                wk->unk_034 = 0.0f;
+                wk->unk_038 = -8.925f;
+                wk->disp_flags |= 1;
+            }
+            break;
+        default:
+            if ((s32)SelectWork.unk_0A >= 0) {
+                wk->unk_004 += 1;
+                wk->disp_flags |= 0x4400;
+                *(s32 *)((u8 *)wk + 0x100) = 0;
+                *(f32 *)((u8 *)wk + 0x104) = 0.0f;
+                wk->scale_x = 1.0f;
+                wk->scale_y = 1.0f;
+                wk->scale_z = 1.0f;
+                wk->unk_002 = 1;
+                if (wk->unk_020 == 2) {
+                    wk->timer = 10;
+                } else {
+                    wk->timer = 20;
+                }
+                n = wk->timer;
+                f = 0.5f / (s16)(n + n * (n - 1) / 2);
+                wk->unk_070 = f;
+                wk->unk_054 = f * wk->timer;
+                wk->unk_070 = -wk->unk_070;
+                wk->unk_030 = 0.1965f;
+                wk->unk_034 = 0.2817f;
+                wk->unk_038 = -10.989f;
+                wk->disp_flags |= 1;
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (wk->unk_020) {
+        case 0:
+            switch (wk->unk_005) {
+            case 0:
+                t = wk->timer - 1;
+                wk->timer = t;
+                if (t <= 0) {
+                    wk->timer = 10;
+                    wk->alpha = 1.0f;
+                    wk->disp_flags |= 0x20;
+                    wk->unk_054 = 1.0f / wk->timer;
+                    wk->unk_005 += 1;
+                }
+                break;
+            case 1:
+                t = wk->timer - 1;
+                wk->timer = t;
+                if (t <= 0) {
+                    wk->unk_004 += 1;
+                    wk->unk_002 = 0;
+                } else {
+                    wk->alpha -= wk->unk_054;
+                }
+                break;
+            }
+            break;
+        default:
+            if (!(SelectWork.unk_0A & 3)) {
+                sel_spark_set(wk);
+            }
+            switch (wk->unk_005) {
+            case 0:
+                t = wk->timer - 1;
+                wk->timer = t;
+                if (t <= 0) {
+                    wk->timer = 20;
+                    wk->unk_054 = 1.0f / wk->timer;
+                    wk->unk_005 += 1;
+                } else {
+                    *(f32 *)((u8 *)wk + 0x104) = *(f32 *)((u8 *)wk + 0x104) - wk->unk_054;
+                    wk->unk_054 = wk->unk_054 + wk->unk_070;
+                }
+                break;
+            case 1:
+                t = wk->timer - 1;
+                wk->timer = t;
+                if (t <= 0) {
+                    wk->unk_004 += 1;
+                    wk->unk_002 = 0;
+                } else {
+                    wk->scale_x -= wk->unk_054;
+                    wk->scale_y -= wk->unk_054;
+                    wk->scale_z -= wk->unk_054;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 extern u8 model_work[];
 extern u8 sel_item10_data[];
