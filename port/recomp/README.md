@@ -625,6 +625,26 @@ guarded clippers are not in the default build because no recorded run executes t
   0 stock, 0 escapes, 0 kick-guard aborts (param_0031_0002: 756 runs, 2,268 resumes).
 - **Tests:** `python3 tools/test_recomp_vu1_native.py` (guard emitted only after a kick with a later store).
 
+### Programs off the P68 path (P111)
+
+Inventory-only traces (`CVS2_VU1_TRACE`, no flips, stock core) of the arcade run (`modes/arcade.pad`, 36,000 flips,
+`CVS2_TEST_ONE_HP=p2 CVS2_TEST_FULL_HP=p1`), the nine P87 sweep pads (8,000 flips each), training and color edit
+(6,000 flips each), mapped with `tools/recomp_vu1_inventory.py --trace`. Only nine descriptors execute in all of
+them: the seven P68-path programs plus param_001f_0002 and param_0027_0002. Both run only on stage 04
+(`sweep/st04_N.pad`, from flip 2507; 21,980 + 159,778 runs there). The other 39 translated descriptors run in none
+of these scenes and stay out of the default build. The default list adds the two stage 04 programs (nine in all).
+
+2026-11-26, macOS arm64, O1, stock recordings `try/scratch/p111/rec_st04a` (flips 2507-2510) and `rec_st04b`
+(4000-4002):
+
+| recording | executions compared | 001f runs/resumes | 0027 runs/resumes | replay differences | `CVS2_VU1_DIFF=6` |
+|---|---|---|---|---|---|
+| rec_st04a | 1,506 (1,107 packets) | 16 / 32 | 106 / 330 | 0 | 9,060 executions, 3,448 changed by mutation, 0 different |
+| rec_st04b | 1,089 (798 packets) | 12 / 24 | 93 / 276 | 0 | 6,552 executions, 2,456 changed by mutation, 0 different |
+
+- **Full runs:** P68 2,600 flips state and frame hashes match run_a (465,446 native, 0 stock). st04_N.pad with every
+  program native matches the stock-core traced run of the same pad over all 8,000 state flips and frame hashes.
+
 ## GS raster runs across CLUT loads (P112)
 
 The GS worker (`gs_worker.h`) passes each run of consecutive draws to `GsRasterBackend::SubmitRun`, which splits
