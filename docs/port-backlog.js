@@ -181,24 +181,6 @@
     "done_when": "A PNG of the arcade staff roll in the cvs2 player shows DECOMP & PORT / MR BRAINZ / LLM VIBES as the first entry in the game's style, followed by the unchanged original roll; P68 parity unchanged; table and draw addresses recorded in port/recomp/README.md."
    },
    {
-    "id": "P102",
-    "order": 51,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P96"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/probe.cpp STALL and Unimplemented handling",
-     "docs/archive/port-backlog-done.js P54 note"
-    ],
-    "title": "Crash and freeze reports players can send back",
-    "description": "The pad recorder plus a memory-card snapshot made P54 reproducible. In the game target, always keep the last minutes of pad input and the starting card state; on Unimplemented, STALL or a host crash, write a report folder (pad record, card snapshot, last frame PNG, thread pc/ra, build and disc hash) to the save dir and show where it is.",
-    "done_when": "A forced Unimplemented and a forced stall each produce a report whose replay in the probe reaches the same failure deterministically."
-   },
-   {
     "id": "P105",
     "order": 53.5,
     "phase": "Q9",
@@ -1028,6 +1010,7 @@
    "P09",
    "P10",
    "P101",
+   "P102",
    "P109",
    "P11",
    "P110",
