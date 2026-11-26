@@ -479,6 +479,18 @@ not start on: `--one-hp p2` when you play P1.
 start, the first hit KOs P2 (flip 3048, round 1) and again in round 2 (3792), against a time-out at 7842 without the
 aid (P87). P68 parity with the aid unset: 2,600 state flips and frame hashes match try/scratch/p68/run_a.
 
+## Game-mode sweep (P89, in progress)
+
+Mode select (screens from the O1 probe, 2026-11-26, try/scratch/p89/walk_modes*): a 3x3 diamond grid that wraps,
+rows ARCADE / SURVIVAL / VS, TRAINING / (Mark of the Millennium logo) / COLOR EDIT, REPLAY / OPTION / (CvS2 logo).
+The cursor skips both logo tiles (Down, Right from ARCADE lands on COLOR EDIT), so seven modes are selectable. This
+disc's mode select has no network entry. Mode names are from the screens; the menu table address is still to find.
+
+Arcade (try/scratch/p89/arcade_mash.pad: boot, ARCADE, then P1 holds Right 12 flips and taps Cross every 24 flips;
+`CVS2_TEST_ONE_HP=p2 CVS2_TEST_FULL_HP=p1 CVS2_PACE=0`, 30,000 flips, about 6 minutes): Sys[0] = 2 from flip 875,
+14 P2 KOs (first 2381), boss fight against Akuma on the rooftop stage at flip 19000 (KO 19227), ending text at 21000,
+staff roll at 29000. No Unimplemented or STALL. Name entry not reached yet (needs a longer run).
+
 ## VU1 execution trace and replay (P91)
 
 `port/recomp/vu1_trace.cpp` records every VU1 microprogram execution and replays it; findings and the
