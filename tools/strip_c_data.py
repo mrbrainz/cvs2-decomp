@@ -37,6 +37,13 @@ for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
             # be aligned to later directives. Preserve their original padding
             # without increasing the new ELF section's alignment.
             power = int(l.split()[1])
+            if symbols[split] % (1 << power) == 0:
+                # The split section starts aligned to this power, so a plain
+                # .align pads the same bytes. Keeping it avoids a chain of
+                # self-referencing .space frags, which gas rejects as an
+                # "Infinite loop" when there are many (win.rodata after anon_676).
+                out.append(l)
+                continue
             out.append(f".space (-((. - .Lafter_{split}) + {symbols[split]})) & {(1 << power) - 1}")
             continue
         if skip is None and l.startswith("nonmatching ") and l.split()[1] in names:

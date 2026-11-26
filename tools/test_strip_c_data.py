@@ -27,6 +27,25 @@ class StripDataTest(unittest.TestCase):
             subprocess.run([sys.executable, str(SCRIPT), 'names', 'asm'], cwd=root, check=True)
             self.assertEqual(asm.read_text(), before)
 
+    def test_keeps_align_when_cut_address_is_aligned(self):
+        # 0x1000 + 0x8 = 0x1008: 8-aligned, so .align 2/.align 3 stay plain and
+        # only .align 4 needs the address-relative .space form.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'config').mkdir()
+            (root / 'asm').mkdir()
+            (root / 'config/symbol_addrs.txt').write_text('table = 0x1000; // size:0x8\n')
+            (root / 'names').write_text('table\n')
+            asm = root / 'asm/test.rodata.s'
+            asm.write_text('nonmatching table\ndlabel table\n.word 1\n.word 2\nenddlabel table\n'
+                           '.asciz "A"\n.align 2\n.asciz "B"\n.align 3\n.byte 7\n.align 4\n.byte 8\n')
+            subprocess.run([sys.executable, str(SCRIPT), 'names', 'asm'], cwd=root, check=True)
+            text = asm.read_text()
+            self.assertIn('.align 2', text)
+            self.assertIn('.align 3', text)
+            self.assertNotIn('.align 4', text)
+            self.assertEqual(text.count('.space (-((. - .Lafter_table) + 4104)) & 15'), 1)
+
     def test_unaligned_cut_keeps_following_data_unaligned_directives(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
