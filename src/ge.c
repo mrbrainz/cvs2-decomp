@@ -896,7 +896,124 @@ void mode_load(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_edit03);
+void groove_edit03(void);
+void groove_edit03(void) {
+    s32 f;
+    s8 i;
+    s32 sw;
+
+    switch (Sys->unk_000[4]) {
+    case 0:
+        f = 0;
+        for (i = 0; i < 2; i++) {
+            if (ge_gauge[i] != gr_diff_w[i].gauge) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys0_buff[i][0] ^ 1) != gr_diff_w[i].sys0[0]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys0_buff[i][1] ^ 1) != gr_diff_w[i].sys0[1]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys0_buff[i][2] ^ 1) != gr_diff_w[i].sys0[2]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys0_buff[i][3] ^ 1) != gr_diff_w[i].sys0[3]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys0_buff[i][4] ^ 1) != gr_diff_w[i].sys0[4]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys0_buff[i][5] ^ 1) != gr_diff_w[i].sys0[5]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][0] ^ 1) != gr_diff_w[i].sys1[0]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][1] ^ 1) != gr_diff_w[i].sys1[1]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][2] ^ 1) != gr_diff_w[i].sys1[2]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][3] ^ 1) != gr_diff_w[i].sys1[3]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][4] ^ 1) != gr_diff_w[i].sys1[4]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][5] ^ 1) != gr_diff_w[i].sys1[5]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][6] ^ 1) != gr_diff_w[i].sys1[6]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][7] ^ 1) != gr_diff_w[i].sys1[7]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][8] ^ 1) != gr_diff_w[i].sys1[8]) {
+                f = 1;
+                break;
+            }
+            if ((ge_sys1_buff[i][9] ^ 1) != gr_diff_w[i].sys1[9]) {
+                f = 1;
+                break;
+            }
+        }
+        if (f != 0) {
+            Sys->unk_000[4] += 1;
+            ge_yn_f = 1;
+        } else {
+            Sys->unk_000[4] = 2;
+        }
+        break;
+    case 1:
+        nfSetSize(1.0f);
+        if (shot_ok_ck() != 0) {
+            if (ge_yn_f != 0) {
+                Sys->unk_000[3] = 1;
+                Sys->unk_000[4] = 2;
+                M2C_FIELD(Sys, s16 *, 8) = 0;
+            } else {
+                Sys->unk_000[4] += 1;
+            }
+        } else {
+            sw = op_swdata() & 0xFFFF;
+            if (sw & 0xC) {
+                if (sw & 4) {
+                    ge_yn_f -= 1;
+                }
+                if (sw & 8) {
+                    ge_yn_f += 1;
+                }
+                ge_yn_f &= 1;
+            }
+        }
+        yes_no_disp_yu(ge_yn_f, 0x12A);
+        ge_warning_disp((s32)ge_warning_mes_tbl[2]);
+        break;
+    case 2:
+        Sys->unk_000[3] = 4;
+        M2C_FIELD(Sys, s16 *, 8) = 0x3C;
+        Sys->unk_000[4] = 0;
+        break;
+    }
+}
 
 void groove_edit04();
 void groove_edit04(void) {

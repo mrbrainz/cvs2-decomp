@@ -207,3 +207,4 @@ anon_290_00386780  # dm20_01_work_move_02_00 local initializer (dm20_170F70.data
 anon_407_003912C0  # cmd_sp_button local initializer (pl2a.data, D22 run 5)
 anon_408_003912E0  # cmd_sp_button local initializer (pl2a.data, D22 run 5)
 anon_409_00391300  # cmd_sp_button local initializer (pl2a.data, D22 run 5)
+anon_177_003E37F0  # dm15_00_00 float literal (dm15.rodata, D22 run 5)

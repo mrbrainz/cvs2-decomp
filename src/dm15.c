@@ -37,7 +37,7 @@ void TitleLogoCamMove(void) {
     cam_w[1] *= 10.0f;
 }
 
-void dm15_00_00();
+void dm15_00_00(PLW *wk);
 extern u8 model_work[];
 extern u8 dm15_00_data[];
 void dm15_00_set(PLW *wk);
@@ -78,4 +78,209 @@ loop_1:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm15", dm15_00_00);
+typedef struct { s32 frame; f32 x, y, z; } DM15Key3;
+typedef struct { s32 frame; f32 a; } DM15Key1;
+typedef struct { f32 x, y, z; } DM15Pos;
+extern DM15Key3 dm15_00_maguma00[];
+extern DM15Key1 dm15_00_maguma01[];
+extern DM15Pos dm15_00_pos[];
+void dm15_00_00(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        switch (wk->unk_020) {
+        case 1:
+            *(DM15Pos *)&wk->unk_030 = dm15_00_pos[wk->unk_020];
+            wk->scale_x = dm15_00_maguma00[0].x;
+            wk->scale_y = dm15_00_maguma00[0].y;
+            wk->scale_z = dm15_00_maguma00[0].z;
+            wk->disp_flags |= 0x401;
+            wk->timer = 0;
+            *(f32 *)&wk->unk_0BC[0x44] = 0.0f;
+            *(s32 *)&wk->unk_0BC[0x48] = 0;
+            wk->disp_flags |= 0x4000;
+            wk->unk_048 = 10.0f;
+            wk->unk_04C = 10.0f;
+            wk->unk_050 = 10.0f;
+            wk->disp_flags |= 0x10;
+            wk->unk_030 *= 10.0f;
+            wk->unk_034 *= 10.0f;
+            wk->unk_038 *= 10.0f;
+            CpSnd_sl_vo_Req(4, 8, 0);
+            CpSnd_sl_vo_Req(1, 8, 0);
+            break;
+        case 2:
+            *(DM15Pos *)&wk->unk_030 = dm15_00_pos[wk->unk_020];
+            wk->disp_flags |= 1;
+            wk->disp_flags |= 0x20;
+            wk->alpha = dm15_00_maguma01[0].a;
+            wk->timer = 0;
+            wk->unk_048 = 10.0f;
+            wk->unk_04C = 10.0f;
+            wk->unk_050 = 10.0f;
+            wk->disp_flags |= 0x10;
+            wk->unk_030 *= 10.0f;
+            wk->unk_034 *= 10.0f;
+            wk->unk_038 *= 10.0f;
+            break;
+        case 4:
+            *(DM15Pos *)&wk->unk_030 = dm15_00_pos[wk->unk_020];
+            if (Sys->unk_000[0x2F] != 0) {
+                wk->unk_030 = 34.0f;
+                wk->unk_034 = -74.25f;
+            }
+            wk->disp_flags |= 1;
+            if (wk->acc_x != 0) {
+                wk->unk_048 = 10.0f;
+                wk->unk_04C = 10.0f;
+                wk->unk_050 = 10.0f;
+                wk->disp_flags |= 0x10;
+                wk->unk_030 *= 10.0f;
+                wk->unk_034 *= 10.0f;
+                wk->unk_038 *= 10.0f;
+            }
+            if (wk->unk_088 == 6 && Sys->unk_000[0x2F] != 0) {
+                wk->unk_088 = 7;
+                wk->unk_02C = model_work + 0x40;
+            }
+            break;
+        case 6:
+            *(DM15Pos *)&wk->unk_030 = dm15_00_pos[wk->unk_020];
+            wk->disp_flags |= 1;
+            if (wk->acc_x != 0) {
+                wk->unk_048 = 10.0f;
+                wk->unk_04C = 10.0f;
+                wk->unk_050 = 10.0f;
+                wk->disp_flags |= 0x10;
+                wk->unk_030 *= 10.0f;
+                wk->unk_034 *= 10.0f;
+                wk->unk_038 *= 10.0f;
+            }
+            if (wk->unk_088 == 4) {
+                if (Sys->unk_000[0x2F] != 0) {
+                    wk->unk_088 = 3;
+                    wk->unk_02C = model_work + 0x40;
+                }
+            }
+            wk->unk_026 = 1;
+            wk->unk_027 = 1;
+            wk->scale_x = 0.99f;
+            wk->scale_y = 0.99f;
+            wk->scale_z = 0.99f;
+            wk->disp_flags |= 0x440;
+            wk->timer = 0x30;
+            break;
+        case 7:
+            *(DM15Pos *)&wk->unk_030 = dm15_00_pos[wk->unk_020];
+            wk->disp_flags |= 1;
+            if (wk->acc_x != 0) {
+                wk->unk_048 = 10.0f;
+                wk->unk_04C = 10.0f;
+                wk->unk_050 = 10.0f;
+                wk->disp_flags |= 0x10;
+                wk->unk_030 *= 10.0f;
+                wk->unk_034 *= 10.0f;
+                wk->unk_038 *= 10.0f;
+            }
+            wk->unk_026 = 1;
+            wk->unk_027 = 1;
+            wk->scale_x = 0.99f;
+            wk->scale_y = 0.99f;
+            wk->scale_z = 0.99f;
+            wk->disp_flags |= 0x440;
+            break;
+        case 5:
+            if (Sys->unk_000[0x2F] != 0) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+                return;
+            }
+        case 0:
+        case 3:
+        default:
+            *(DM15Pos *)&wk->unk_030 = dm15_00_pos[wk->unk_020];
+            wk->disp_flags |= 1;
+            if (wk->acc_x != 0) {
+                wk->unk_048 = 10.0f;
+                wk->unk_04C = 10.0f;
+                wk->unk_050 = 10.0f;
+                wk->disp_flags |= 0x10;
+                wk->unk_030 *= 10.0f;
+                wk->unk_034 *= 10.0f;
+                wk->unk_038 *= 10.0f;
+            }
+            break;
+        }
+        if (wk->acc_x != 0) {
+            wk->unk_080 = 360.0f;
+            wk->disp_flags |= 4;
+        }
+        wk->unk_004++;
+        wk->unk_002 = 1;
+        break;
+    case 1:
+        switch (wk->unk_020) {
+        case 1:
+            if (++wk->timer >= dm15_00_maguma00[wk->step].frame) {
+                wk->step++;
+                if (dm15_00_maguma00[wk->step].frame == 9999) {
+                    wk->step = 1;
+                    wk->timer = 1;
+                }
+            }
+            wk->scale_x = dm15_00_maguma00[wk->step - 1].x + (f32)(wk->timer - dm15_00_maguma00[wk->step - 1].frame) *
+                ((dm15_00_maguma00[wk->step].x - dm15_00_maguma00[wk->step - 1].x) /
+                 (f32)(dm15_00_maguma00[wk->step].frame - dm15_00_maguma00[wk->step - 1].frame));
+            wk->scale_y = dm15_00_maguma00[wk->step - 1].y + (f32)(wk->timer - dm15_00_maguma00[wk->step - 1].frame) *
+                ((dm15_00_maguma00[wk->step].y - dm15_00_maguma00[wk->step - 1].y) /
+                 (f32)(dm15_00_maguma00[wk->step].frame - dm15_00_maguma00[wk->step - 1].frame));
+            wk->scale_z = dm15_00_maguma00[wk->step - 1].z + (f32)(wk->timer - dm15_00_maguma00[wk->step - 1].frame) *
+                ((dm15_00_maguma00[wk->step].z - dm15_00_maguma00[wk->step - 1].z) /
+                 (f32)(dm15_00_maguma00[wk->step].frame - dm15_00_maguma00[wk->step - 1].frame));
+            if ((*(f32 *)&wk->unk_0BC[0x44] += 0.001953125f) >= 1.0f) {
+                *(f32 *)&wk->unk_0BC[0x44] -= 1.0f;
+            }
+            break;
+        case 2:
+            if (++wk->timer >= dm15_00_maguma00[wk->step].frame) {
+                wk->step++;
+                if (dm15_00_maguma00[wk->step].frame == 9999) {
+                    wk->step = 1;
+                    wk->timer = 1;
+                }
+            }
+            wk->alpha = dm15_00_maguma01[wk->step - 1].a + (f32)(wk->timer - dm15_00_maguma01[wk->step - 1].frame) *
+                ((dm15_00_maguma01[wk->step].a - dm15_00_maguma01[wk->step - 1].a) /
+                 (f32)(dm15_00_maguma01[wk->step].frame - dm15_00_maguma01[wk->step - 1].frame));
+            break;
+        case 6:
+            switch (wk->unk_005) {
+            case 0:
+                if (--wk->timer <= 0) {
+                    wk->timer = 0x30;
+                    wk->unk_005++;
+                    wk->scale_x = 0.0f;
+                } else {
+                    wk->scale_x -= 0.020833334f;
+                }
+                break;
+            case 1:
+                if (--wk->timer <= 0) {
+                    wk->timer = 0x30;
+                    wk->unk_005 = 0;
+                    wk->scale_x = 0.99f;
+                } else {
+                    wk->scale_x += 0.020833334f;
+                }
+                break;
+            }
+            wk->scale_y = wk->scale_z = wk->scale_x;
+            break;
+        }
+        if (wk->acc_x != 0) {
+            if ((wk->unk_080 -= 0.6f) <= 360.0f) {
+                wk->unk_080 += 360.0f;
+            }
+        }
+        break;
+    }
+}
