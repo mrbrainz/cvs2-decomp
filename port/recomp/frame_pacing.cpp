@@ -12,7 +12,10 @@
 // 0.1% fast, every refresh gets a new frame; user decision 2026-11-24); other displays pace at the guest rate.
 // CVS2_PACE=guest always uses the guest rate, CVS2_PACE=<hz> a fixed rate, CVS2_PACE=0 turns pacing off.
 // More than two periods late: t0 is rebased, so the game slows down instead of catching up in a burst.
-// CVS2_PACE_LOG=1 prints a line every 600 ticks (ticks/s, flips/s, sleeps, late ticks, rebases).
+// CVS2_PACE_LOG=1 prints a line every 600 ticks (ticks/s, flips/s, sleeps, late ticks, rebases) and, for P95, the
+// flip gaps seen at VBlank: host time between new flips (worst, and how many were presented more than one period
+// after their guest time, i.e. host gap > (guest ticks + 1) periods: host stalls) and guest ticks between flips
+// (worst, and how many flips took more than two ticks: the game's own load pauses), per window and since the first flip.
 #include "frame_pacing.h"
 #include "override_abi.h"
 #include "runtime/ee_scheduler.h"
@@ -60,6 +63,11 @@ struct Pacer {
     uint64_t k0 = 0, win_tick = 0, win_flips = 0;
     unsigned long sleeps = 0, late = 0, rebases = 0;
     double win_sleep = 0, win_late_max = 0;  // seconds slept / worst lateness in the log window
+    // P95 flip gaps, sampled at VBlank: host seconds and guest ticks since the previous new flip.
+    uint64_t last_flip = 0, last_flip_tick = 0;
+    Clock::time_point last_flip_t;
+    double win_gap_max = 0, all_gap_max = 0;
+    uint64_t win_gap_over = 0, all_gap_over = 0, win_tick_gap_max = 0, all_tick_gap_max = 0, win_tick_over = 0, all_tick_over = 0;
     Pacer() {
         const char *v = std::getenv("CVS2_PACE");
         if (v && (!std::strcmp(v, "0") || !std::strcmp(v, "off"))) mode = Off;
@@ -112,6 +120,22 @@ void pace_vblank(const uint8_t *, PS2Runtime *rt) {
         if (now - target > 2 * period) { ++p.rebases; p.t0 = now; p.k0 = tick; }
         else if (now > target) ++p.late;
     }
+    if (p.log) {
+        const uint64_t fc = flip_count();
+        const auto t = Clock::now();
+        if (fc != p.last_flip) {
+            if (p.last_flip) {
+                const double gap = std::chrono::duration<double>(t - p.last_flip_t).count();
+                const uint64_t tg = tick - p.last_flip_tick;
+                const bool over = gap > double(tg + 1) / p.hz;  // presented more than one vsync after its guest time
+                p.win_gap_max = std::max(p.win_gap_max, gap); p.all_gap_max = std::max(p.all_gap_max, gap);
+                p.win_gap_over += over; p.all_gap_over += over;
+                p.win_tick_gap_max = std::max(p.win_tick_gap_max, tg); p.all_tick_gap_max = std::max(p.all_tick_gap_max, tg);
+                p.win_tick_over += tg > 2; p.all_tick_over += tg > 2;
+            }
+            p.last_flip = fc; p.last_flip_t = t; p.last_flip_tick = tick;
+        }
+    }
     if (p.log && tick - p.win_tick >= 600) {
         const auto t = Clock::now();
         const double s = std::chrono::duration<double>(t - p.win_t).count();
@@ -120,7 +144,13 @@ void pace_vblank(const uint8_t *, PS2Runtime *rt) {
                      "mean sleep %.2f ms, worst late %.1f ms\n",
                      static_cast<unsigned long long>(tick), double(tick - p.win_tick) / s, double(f - p.win_flips) / s,
                      p.sleeps, p.late, p.rebases, 1e3 * p.win_sleep / double(tick - p.win_tick), 1e3 * p.win_late_max);
+        std::fprintf(stderr, "[pace] tick %llu: flip gap worst %.1f ms (%llu over guest gap + 1 period), worst %llu ticks "
+                     "(%llu flips over 2 ticks); since start worst %.1f ms (%llu over), %llu ticks (%llu over)\n",
+                     static_cast<unsigned long long>(tick), 1e3 * p.win_gap_max, (unsigned long long)p.win_gap_over,
+                     (unsigned long long)p.win_tick_gap_max, (unsigned long long)p.win_tick_over, 1e3 * p.all_gap_max,
+                     (unsigned long long)p.all_gap_over, (unsigned long long)p.all_tick_gap_max, (unsigned long long)p.all_tick_over);
         p.win_t = t; p.win_tick = tick; p.win_flips = f; p.win_sleep = 0; p.win_late_max = 0;
+        p.win_gap_max = 0; p.win_gap_over = 0; p.win_tick_gap_max = 0; p.win_tick_over = 0;
     }
 }
 }
