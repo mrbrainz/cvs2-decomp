@@ -108,7 +108,7 @@ void screen_wipe_in(void) {
     SysTransSet((s32 *) draw_wipe);
 }
 
-extern u8 wipe_screen_mv[];
+static void wipe_screen_mv(PLW *wk);
 void wipe_in00(void);
 void wipe_in00(void) {
     s32 var_s0;
@@ -220,4 +220,81 @@ s32 screen_fade_ck(void) {
     return ScreenWork[3];
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", wipe_screen_mv);
+typedef struct { f32 x, y, z; } WIPE_POS;
+extern WIPE_POS wipe_pos_tbl__159[9];
+extern s16 wipe_wait_tbl__160[9];
+extern s16 wipe_wait_tbl2__161[2][9];
+extern u8 model_work[];
+static void wipe_screen_mv(PLW *wk) {
+    if (wk->unk_023 != 0) {
+        switch (wk->unk_004) {
+        case 0:
+            wk->timer = 0;
+            wk->timer2 = 0;
+            wk->unk_004++;
+            wk->unk_002 = 1;
+            wk->disp_flags |= 1;
+            wk->unk_088 = 0;
+            wk->unk_02C = model_work + 0xC0;
+            *(WIPE_POS *)&wk->unk_030 = wipe_pos_tbl__159[7];
+            if (wk->unk_020 > 6) {
+                wk->unk_004 = 3;
+                break;
+            }
+            wk->unk_054 = (wipe_pos_tbl__159[wk->unk_020].x - wk->unk_030) / 5.0f;
+            wk->timer = wipe_wait_tbl__160[wk->unk_020];
+            wk->timer2 = 5;
+            break;
+        case 1:
+            if (--wk->timer < 0) {
+                wk->unk_004++;
+            }
+            break;
+        case 2:
+            wk->unk_030 += wk->unk_054;
+            if (--wk->timer2 <= 0) {
+                wk->unk_004++;
+            }
+            break;
+        case 3:
+            break;
+        }
+    } else {
+        switch (wk->unk_004) {
+        case 0:
+            wk->timer = 0;
+            wk->timer2 = 0;
+            wk->unk_004++;
+            wk->unk_002 = 1;
+            wk->disp_flags |= 1;
+            wk->unk_088 = 0;
+            wk->unk_02C = model_work + 0xC0;
+            *(WIPE_POS *)&wk->unk_030 = wipe_pos_tbl__159[wk->unk_020];
+            if (wk->unk_020 > 6) {
+                wk->unk_004 = 3;
+                break;
+            }
+            wk->timer = wipe_wait_tbl2__161[0][wk->unk_020] * 2;
+            wk->timer2 = (0x18 - wipe_wait_tbl2__161[1][wk->unk_020] * 2) / 2;
+            if (wk->unk_020 > 3) {
+                wk->unk_054 = (wipe_pos_tbl__159[8].x - wk->unk_030) / (f32)wk->timer2;
+            } else {
+                wk->unk_054 = (wipe_pos_tbl__159[7].x - wk->unk_030) / (f32)wk->timer2;
+            }
+            break;
+        case 1:
+            if (--wk->timer < 0) {
+                wk->unk_004++;
+            }
+            break;
+        case 2:
+            wk->unk_030 += wk->unk_054;
+            if (--wk->timer2 <= 0) {
+                wk->unk_004++;
+            }
+            break;
+        case 3:
+            break;
+        }
+    }
+}
