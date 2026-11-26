@@ -6,14 +6,14 @@
  },
  "library": {
   "functions": 2638,
-  "matched": 453,
-  "include_asm": 2185
+  "matched": 589,
+  "include_asm": 2049
  },
  "total": {
   "functions": 13909,
-  "matched": 11436,
-  "include_asm": 2473
+  "matched": 11572,
+  "include_asm": 2337
  },
- "revision": "4d3d1cf",
+ "revision": "dfde10c",
  "date": "2026-11-26"
 }

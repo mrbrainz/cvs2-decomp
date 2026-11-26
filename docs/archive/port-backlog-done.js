@@ -1040,6 +1040,25 @@
   "note": "2026-11-26 Done (opus-5.5): run-time kick guard instead of rejecting stores after a mid-run XGKICK (vu1n::kick_hit: a store k pairs after the kick into qword j is proven after the stock copy when k > 2j; otherwise the execution is undone from a data snapshot and runs on the stock core; guarded packets are submitted when the execution ends). Generator --all 48 of 49; param_0007_0002 stays stock (Q read 2 pairs after RSQRT, no cycle model). param_0031_0002 native on the P68 path: replay of flips 599-603 0 differences (105 runs, 315 resumes), CVS2_VU1_DIFF=6 3,570 executions 0 differences, P68 2,600 flips state and frame hashes match run_a with 465,446 native / 0 stock executions, 0 aborts. port/recomp/README.md Clipper programs: kick guard (P110)."
  },
  {
+  "id": "P111",
+  "order": 27,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P92"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Native VU1 microprograms (P92)",
+   "port/FLIB.md Microprogram inventory and VU1 execution harness (P91)"
+  ],
+  "title": "Verify and enable the 36 translated VU1 programs the P68 path never runs",
+  "description": "tools/recomp_vu1_native.py --all translates 42 of 49 descriptors, but only the six on the P68 path were verified, so the default build includes only those. Record stock VU1 traces (CVS2_VU1_TRACE) of scenes that run the others (other stages, characters, modes; first find which via the trace inventory), replay them through the native path and run CVS2_VU1_DIFF, then build with every verified program.",
+  "done_when": "Each enabled program has a recorded replay and CVS2_VU1_DIFF at 0 differences; the default generator list includes them; P68 hashes unchanged.",
+  "note": "2026-11-26 Done (opus-5.5): inventory-only stock traces of arcade (36,000 flips), the nine P87 sweep pads, training and color edit: only nine descriptors execute, the P68 seven plus param_001f_0002 and param_0027_0002 (stage 04 only, sweep/st04_N.pad from flip 2507). Both added to DEFAULT: replay of st04 flips 2507-2510 and 4000-4002 0 differences, CVS2_VU1_DIFF=6 15,612 executions 0 different; P68 hashes match run_a; native st04 8,000 flips match the stock-core run. The other 39 translated descriptors run in none of those scenes and stay out of the default build. port/recomp/README.md Programs off the P68 path (P111)."
+ },
+ {
   "id": "P44",
   "order": 29,
   "phase": "Q3",

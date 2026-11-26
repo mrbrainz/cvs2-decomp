@@ -181,24 +181,6 @@
     "done_when": "A PNG of the arcade staff roll in the cvs2 player shows DECOMP & PORT / MR BRAINZ / LLM VIBES as the first entry in the game's style, followed by the unchanged original roll; P68 parity unchanged; table and draw addresses recorded in port/recomp/README.md."
    },
    {
-    "id": "P111",
-    "order": 27,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P92"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Native VU1 microprograms (P92)",
-     "port/FLIB.md Microprogram inventory and VU1 execution harness (P91)"
-    ],
-    "title": "Verify and enable the 36 translated VU1 programs the P68 path never runs",
-    "description": "tools/recomp_vu1_native.py --all translates 42 of 49 descriptors, but only the six on the P68 path were verified, so the default build includes only those. Record stock VU1 traces (CVS2_VU1_TRACE) of scenes that run the others (other stages, characters, modes; first find which via the trace inventory), replay them through the native path and run CVS2_VU1_DIFF, then build with every verified program.",
-    "done_when": "Each enabled program has a recorded replay and CVS2_VU1_DIFF at 0 differences; the default generator list includes them; P68 hashes unchanged."
-   },
-   {
     "id": "P95",
     "order": 28,
     "phase": "Q9",
@@ -1001,6 +983,7 @@
    "P109",
    "P11",
    "P110",
+   "P111",
    "P112",
    "P113",
    "P12",
