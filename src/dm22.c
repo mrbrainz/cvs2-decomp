@@ -7,6 +7,7 @@ extern f32 dm22_campos_tbl[4][3];
 extern f32 dm22_camtar_tbl[4][3];
 extern f32 dm22_fad_tbl[2][4];
 #include "m2c.h"
+static void dm22_cam_init(void);
 static void dm22_work_flash(void *arg0);
 s32 Push_work();
 void dm22_work_mov01();
@@ -148,7 +149,23 @@ block_7:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_init);
+static void dm22_cam_init(void) {
+    typedef struct { f32 x, y, z; } V;
+    extern struct { V pos; V tar; f32 pad[10]; } cam_w[];
+    s32 idx;
+    s32 p;
+    s32 t;
+
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    idx = M2C_FIELD(Sys, s16 *, 0x10);
+    p = dm22_cam_tbl[idx].pos;
+    cam_w[0].pos = *(V *)dm22_campos_tbl[p];
+    t = dm22_cam_tbl[idx].tar;
+    cam_w[0].tar = *(V *)dm22_camtar_tbl[t];
+    cam_w[1].pos = ((V *)&dm22_campos_tbl[1])[p];
+    cam_w[1].tar = ((V *)&dm22_camtar_tbl[1])[t];
+    M2C_FIELD(Sys, s16 *, 0x14) = dm22_cam_tbl[idx].a;
+}
 
 typedef struct { f32 x, y, z; } DM22Vec;
 static DM22Vec dm22_calc_point3(DM22Vec *a, DM22Vec *b, s32 arg3, s32 arg4);
