@@ -404,4 +404,67 @@ static s32 hit_combo_check(u8 *arg0, u8 arg1, u8 arg2) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C19E0", set02_ef_move);
+f32 flTan(f32);
+extern f32 particle_data[][3];
+static void set02_ef_move(PLW *wk);
+static void set02_ef_move(PLW *wk) {
+    PLW *ow;
+    s32 d;
+    f32 s;
+    f32 b;
+    f32 sc;
+    s32 r;
+    f32 t;
+    s8 st;
+
+    st = wk->unk_004;
+    ow = wk->owner;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->unk_054 = particle_data[wk->unk_020][0] + (f32)(Rnd() % 3U);
+        s = (b = particle_data[wk->unk_020][1]) / 10.0f;
+        t = s * (f32)(Rnd() % 6U);
+        wk->unk_070 = t + b;
+        wk->unk_0AC = ((Rnd() % 0x1800U) & 0xFFFF) - ((0x1000 - (s16)(u16)(((u8)ow->unk_18B << 8) & 0xFF00)) & 0xFFFF);
+        wk->dir = ow->opp_dir;
+        break;
+    case 1:
+        wk->timer += 1;
+        if (!((f32)wk->timer <= particle_data[wk->unk_020][2])) {
+            wk->unk_054 -= wk->unk_070;
+            if (wk->unk_054 < 1.0f) {
+                wk->timer = 0;
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                break;
+            }
+            sc = 1.0f - 1.0f / wk->unk_054;
+            wk->scale_x = sc;
+            wk->scale_z = sc;
+            wk->scale_y = sc;
+        }
+        if (wk->dir == 0) {
+            r = (s32)wk->unk_054;
+            wk->pos_x = wk->pos_x + r;
+        } else {
+            r = (s32)wk->unk_054;
+            wk->pos_x = wk->pos_x - r;
+        }
+        d = wk->vel_x - wk->pos_x;
+        if (d < 0) {
+            d = -d;
+        }
+        t = flTan(3.1415927f * (f32)(u16)wk->unk_0AC / 180.0f);
+        wk->pos_y = wk->vel_y + (s32)(t * (f32)d);
+        if (screen_in_ck(wk) == 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+        }
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}

@@ -86,7 +86,7 @@ void dm22_wait(void) {
     }
 }
 
-M2C_UNK dm22_cam_move();
+static void dm22_cam_move(void);
 static void dm22_mes_move(void);
 M2C_UNK ending_sl_vo_move();
 extern struct { s16 a; s16 b; s8 c; s8 pad; s8 d; s8 pad2; } dm22_cam_tbl[];
@@ -150,7 +150,44 @@ block_7:;
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_move);
+typedef struct { f32 x, y, z; } DM22Vec;
+static DM22Vec dm22_calc_point3(DM22Vec *a, DM22Vec *b, s32 arg3, s32 arg4);
+extern struct { DM22Vec pos; DM22Vec tar; f32 pad[10]; } cam_w[];
+static void dm22_cam_move(void) {
+    struct dm22_cent { s16 t; s8 pos; s8 tar; s8 b4; s8 flag; s8 b6; s8 b7; };
+    struct dm22_cent *prev;
+    s32 n;
+    struct dm22_cent *cur;
+    s32 t;
+    s16 idx;
+    s32 pp;
+    s32 cp;
+
+    idx = M2C_FIELD(Sys, s16 *, 0x10);
+    cur = &((struct dm22_cent *)dm22_cam_tbl)[idx];
+    if (cur->flag != 0) {
+        cam_w[0].pos = *(DM22Vec *)dm22_campos_tbl[cur->pos];
+        cam_w[0].tar = *(DM22Vec *)dm22_camtar_tbl[cur->tar];
+        cam_w[1].pos = ((DM22Vec *)&dm22_campos_tbl[1])[cur->pos];
+        cam_w[1].tar = ((DM22Vec *)&dm22_camtar_tbl[1])[cur->tar];
+        return;
+    }
+    prev = &((struct dm22_cent *)dm22_cam_tbl)[idx - 1];
+    t = cur->t;
+    n = t - M2C_FIELD(Sys, s16 *, 0x14);
+    pp = prev->pos;
+    cp = cur->pos;
+    if (pp != cp) {
+        cam_w[0].pos = dm22_calc_point3((DM22Vec *)dm22_campos_tbl[pp], (DM22Vec *)dm22_campos_tbl[cp], t, n);
+        cam_w[1].pos = dm22_calc_point3((DM22Vec *)dm22_campos_tbl[pp + 1], (DM22Vec *)dm22_campos_tbl[cp + 1], t, n);
+    }
+    pp = prev->tar;
+    cp = cur->tar;
+    if (pp != cp) {
+        cam_w[0].tar = dm22_calc_point3((DM22Vec *)dm22_camtar_tbl[pp], (DM22Vec *)dm22_camtar_tbl[cp], t, n);
+        cam_w[1].tar = dm22_calc_point3((DM22Vec *)dm22_camtar_tbl[pp + 1], (DM22Vec *)dm22_camtar_tbl[cp + 1], t, n);
+    }
+}
 
 extern u8 dm22_mes_tbl[];
 static void dm22_mes_init();
@@ -288,9 +325,7 @@ void dm22_work_mov01(PLW *wk) {
     Push_work();
 }
 
-typedef struct { f32 x, y, z; } DM22Vec;
 static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
-static DM22Vec dm22_calc_point3(DM22Vec *a, DM22Vec *b, s32 arg3, s32 arg4);
 static f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
 static void dm22_work_mov(PLW *wk) {
     struct dm22_ent { s16 t; s8 pos; s8 scl; s8 b4; s8 fad; s8 flag; s8 b7; };

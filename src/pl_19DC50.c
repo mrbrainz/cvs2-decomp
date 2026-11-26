@@ -308,7 +308,59 @@ void pl_entry_init(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0x4D4) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv);
+extern char *score_name_conv_tbl[];
+extern char *score_rank_conv_tbl[];
+extern char anon_330_003CC738[];
+extern void (*pl_entry_jp__292[])();
+void pl_entry_mv(PLW *wk);
+void pl_entry_mv(PLW *wk) {
+    s32 x;
+    s32 i;
+    s32 y;
+    s32 n;
+    u8 hi;
+    u8 lo;
+
+    if (Sys->unk_03B[0xD7] != 0) {
+        return;
+    }
+    pl_entry_jp__292[wk->unk_4C8[6]](wk);
+    if (wk->unk_548 == 1) {
+        x = 0x1AD;
+    } else {
+        x = 0x47;
+    }
+    n = wk->unk_550[0] + 1;
+    hi = n / 10;
+    lo = n - hi * 10;
+    if (hi != 0) {
+        GTrPrint((s16)x, Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_name_conv_tbl[hi + 28]);
+    } else {
+        GTrPrint((s16)x, Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_name_conv_tbl[42]);
+    }
+    GTrPrint((s16)(x + 0x10), Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_name_conv_tbl[lo + 28]);
+    if (wk->unk_550[0] < 3) {
+        GTrPrint((s16)(x + 0x20), Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_rank_conv_tbl[wk->unk_550[0]]);
+    } else {
+        GTrPrint((s16)(x + 0x20), Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_rank_conv_tbl[3]);
+    }
+    y = x + 0x40;
+    for (i = 0; i < 4; i++, y += 0x10) {
+        if (wk->unk_4C8[6] == 5) {
+            if (wk->unk_4C8[7] != 0) {
+                GTrPrint((s16)y, Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_name_conv_tbl[wk->unk_558[i + 0x18]]);
+            } else {
+                GTrPrint((s16)y, Sys->unk_03B[0xD8], 10, anon_330_003CC738, score_name_conv_tbl[wk->unk_558[i + 0x18]]);
+            }
+        } else if (i != wk->unk_4C8[6] || wk->unk_4C8[7] != 0) {
+            GTrPrint((s16)y, Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_name_conv_tbl[wk->unk_558[i + 0x18]]);
+        } else if (wk->unk_558[i + 0x18] == 0x2B) {
+            GTrPrint((s16)y, Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_name_conv_tbl[42]);
+        } else {
+            GTrPrint((s16)y, Sys->unk_03B[0xD8], 9, anon_330_003CC738, score_name_conv_tbl[43]);
+        }
+    }
+}
 
 void pl_entry_mv02();
 extern u16 Psw[];

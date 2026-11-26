@@ -191,7 +191,129 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_herecome_mv);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_message_mv);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_manager_mv);
+f32 flCos(f32);
+extern s8 HC_input_ok;
+extern s8 HC_ng_flag;
+extern s8 bgm_play_flag;
+extern char manager_handle[];
+extern char manager_message[];
+f32 flSin(f32);
+static void tk_manager_mv(PLW *arg0);
+static void tk_manager_mv(PLW *arg0) {
+    char buf[0x80];
+    s8 st;
+    PLW *w;
+    f32 f;
+    s16 t;
+    s32 i;
+    s32 len;
+    char *p;
+    s32 n;
+    char *p2;
+    s32 len2;
+    s32 i2;
+    s32 n2;
+    u8 *dw = dcon_free_w;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x418;
+        arg0->unk_048 = arg0->unk_04C = 0.02f;
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = 0.0f;
+        arg0->timer = 0x5C;
+        CpSnd_cm_sd_Req(0x69, 8);
+    case 1:
+        arg0->timer--;
+        arg0->unk_048 = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->unk_04C = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        f = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = f;
+        arg0->unk_084 = (f32)(arg0->timer * 0x1800);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->disp_flags &= ~0x418;
+        dw[9] = 1;
+        w = tk_eff_set(1, 0x1B, tk_ms_cursor);
+        w->unk_020 = 2;
+        tk_eff_set(1, 0x26, tk_eff_dummy);
+        return;
+    case 2:
+        if (HC_input_signal != 0) {
+            arg0->unk_004 = st + 1;
+            arg0->step = 1;
+            bgm_play_flag = 1;
+        }
+        n = strlen(manager_handle) & 0xFF;
+        nfSetColor(0x10);
+        nfDisp((f32)(0x140 - ((((n & 0xFF) * 0x18) / 2) / 2)), 97.0f, 1245.0f, manager_handle);
+        nfSetColor(0x10);
+        len = strlen(manager_message);
+        p = manager_message;
+        for (i = 0; i < 4; i++) {
+            memset(buf, 0, 0x80);
+            if (len <= 0) {
+                break;
+            }
+            if (len < 0x18) {
+                strncpy(buf, p, len);
+            } else {
+                strncpy(buf, p, 0x18);
+            }
+            len -= 0x18;
+            nfDisp(hc_pos[1], 168.0f + 26.0f * (f32)i, 1245.0f, buf);
+            p += 0x18;
+        }
+        break;
+    case 3:
+        n2 = strlen(manager_handle) & 0xFF;
+        nfSetColor(0x10);
+        f = (f32)(0x140 - ((((n2 & 0xFF) * 0x18) / 2) / 2));
+        nfDisp(f, 97.0f, 1245.0f, manager_handle);
+        nfSetColor(0x10);
+        len2 = strlen(manager_message);
+        p2 = manager_message;
+        for (i2 = 0; i2 < 4; i2++) {
+            memset(buf, 0, 0x80);
+            if (len2 <= 0) {
+                break;
+            }
+            if (len2 < 0x18) {
+                strncpy(buf, p2, len2);
+            } else {
+                strncpy(buf, p2, 0x18);
+            }
+            len2 -= 0x18;
+            nfDisp(hc_pos[1], 168.0f + 26.0f * (f32)i2, 1245.0f, buf);
+            p2 += 0x18;
+        }
+        if (arg0->step != 0) {
+            break;
+        }
+        t = arg0->timer - 1;
+        arg0->timer = t;
+        if (t != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->disp_flags |= 0x10;
+        arg0->unk_048 = arg0->unk_04C = arg0->unk_050 = 1.0f;
+        arg0->timer = 8;
+    case 4:
+        arg0->timer--;
+        arg0->unk_048 = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+    default:
+        tk_eff_release(arg0);
+        break;
+    }
+}
 
 extern s8 TASK_ACT_FLAG;
 extern u8 manager_message_flag;
@@ -199,7 +321,7 @@ extern s32 VS_SEARCH_FLAG;
 extern s16 ROOM_EXIT_FLAG;
 extern s8 dialog_flag;
 void tk_herecome_mv();
-void tk_manager_mv();
+static void tk_manager_mv(PLW *arg0);
 void tk_message_mv();
 s32 fight_appear(void);
 s32 fight_appear(void) {
@@ -544,7 +666,7 @@ void tk_disp_dialog2(u8 arg0, s32 arg1) {
     M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
 }
 
-extern s32 tk_dialog_mv03[];
+static void tk_dialog_mv03(PLW *arg0);
 void tk_disp_dialog_matching(void);
 void tk_disp_dialog_matching(void) {
     void *wk;
@@ -631,7 +753,6 @@ void tk_erase_dialog(s8 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv00);
 
-f32 flCos(f32);
 void nwDispStr_Html(f32, f32, f32, void *);
 extern s16 nfc_blink;
 static void tk_dialog_mv02(PLW *arg0) {
@@ -770,7 +891,99 @@ static void tk_dialog_mv01(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv03);
+typedef struct {
+    u16 col;
+    u8 pad2[2];
+    f32 x;
+    f32 y;
+    void *str;
+    u16 end;
+    u8 pad12[2];
+} DlgLine;
+extern DlgLine *dialog_table[];
+extern f32 test_size[3];
+void nfSetScale(f32, f32);
+static void tk_dialog_mv03(PLW *arg0) {
+    s8 st;
+    s8 st2;
+    DlgLine *p;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x10;
+        arg0->unk_030 = 0.0f;
+        arg0->unk_034 = (360.0f - test_size[0]) / 2.0f;
+        arg0->unk_034 += -test_size[1] - test_size[2];
+        arg0->unk_038 = 2.0f;
+        arg0->unk_048 = 0.02f;
+        arg0->unk_04C = 0.02f;
+        arg0->unk_050 = 1.0f;
+        arg0->timer = 0x10;
+    case 1:
+        arg0->timer--;
+        arg0->unk_048 = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->timer = 0x10;
+    case 2:
+        arg0->unk_04C += 0.04083333f;
+        if (arg0->unk_04C <= 0.40833333f) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->unk_04C = 0.40833333f;
+        nfc_blink = 0x3F;
+    case 3:
+        if (dialog_flag == arg0->unk_08C) {
+            arg0->unk_004 = 4;
+            arg0->unk_005 = 0;
+        }
+        nfSetScale(1.0f, 1.0f);
+        p = dialog_table[(u8)arg0->unk_08C];
+        if (nfc_blink-- == 0) {
+            nfc_blink = 0x3F;
+        }
+        if (nfc_blink & 0x20) {
+            while (p->end == 0) {
+                nfSetColor(p->col);
+                nfDisp(p->x, p->y - 6.0f, 2.0f, p->str);
+                p++;
+            }
+            nfSetColor(p->col);
+            nfDisp(p->x, p->y - 6.0f, 2.0f, p->str);
+        }
+        break;
+    case 4:
+        st2 = arg0->unk_005;
+        switch (st2) {
+        case 0:
+            arg0->unk_005 = st2 + 1;
+            arg0->disp_flags &= ~0x20;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_04C = 1.0f;
+            arg0->unk_048 = 1.0f;
+            arg0->timer = 0xC;
+        case 1:
+            arg0->timer--;
+            arg0->unk_048 = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->unk_04C = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            if (arg0->timer == 0) {
+                arg0->unk_002 = 0;
+                arg0->unk_005++;
+                if (dialog_flag != -1) {
+                    dialog_act = 0;
+                }
+                tk_eff_release(arg0);
+            }
+            break;
+        }
+        break;
+    }
+}
 
 typedef struct {
     u8 pad0[2];

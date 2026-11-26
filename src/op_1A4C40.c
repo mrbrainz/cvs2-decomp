@@ -55,8 +55,8 @@ u16 op_swdata(void);
 void cs_snd_cur();
 void cs_snd_can();
 void option_set_common();
-s32 op_change_ck();
-M2C_UNK op_menu_set00();
+static s32 op_change_ck(void);
+static void op_menu_set00(void);
 void cs_option_01(void);
 void cs_option_01(void) {
     u16 temp_s0;
@@ -776,9 +776,209 @@ void option_bg_set(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", option_set00);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_menu_set00);
+typedef struct { s32 a; s8 b; s8 c; s8 pad[2]; } OPMenuSet00Ent;
+extern OPMenuSet00Ent menu_set00_tbl1_0038B3F0[];
+extern OPMenuSet00Ent menu_set00_tbl2_0038B400[];
+static void op_menu_set00(void) {
+    PLW *wk;
+    s32 i;
+    OPMenuSet00Ent *t;
+    s32 n;
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_change_ck);
+    t = menu_set00_tbl1_0038B3F0;
+    for (i = 0; (u32)i < 2; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_mode_move;
+        wk->unk_002 = 0;
+        wk->vel_x = t->a;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = t->b;
+        *(OPPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(OPPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(struct op_argb_t *)&wk->alpha = op_argb_tbl[t->c];
+        t++;
+        wk->disp_flags |= 0x401;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_022 = 0;
+    }
+    n = 8;
+    if (CS_Option_Work.unk_40[0xE] == 0) {
+        n -= 1;
+    }
+    for (i = 0; i < n; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = menu_set00_tbl2_0038B400[i].a;
+        wk->unk_022 = menu_set00_tbl2_0038B400[i].b;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 6;
+        *(OPPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        if (wk->vel_x == 6) {
+            wk->unk_034 = -2.0f;
+        }
+        *(OPPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        if (wk->unk_022 == Sys->unk_000[5]) {
+            *(struct op_argb_t *)&wk->alpha = op_argb_tbl[7];
+        } else {
+            *(struct op_argb_t *)&wk->alpha = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    option_bg_set(0xD);
+}
+
+extern s8 op_his_clear;
+extern CS_OPTION_WORK op_buff[1];
+static s32 op_change_ck(void) {
+    if (op_buff[0].unk_00[0] != CS_Option_Work.unk_00[0]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[1] != CS_Option_Work.unk_00[1]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[2] != CS_Option_Work.unk_00[2]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[3] != CS_Option_Work.unk_00[3]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[4] != CS_Option_Work.unk_00[4]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[5] != CS_Option_Work.unk_00[5]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[6] != CS_Option_Work.unk_00[6]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[7] != CS_Option_Work.unk_00[7]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[8] != CS_Option_Work.unk_00[8]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[9] != CS_Option_Work.unk_00[9]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[10] != CS_Option_Work.unk_00[10]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[11] != CS_Option_Work.unk_00[11]) {
+        return 1;
+    }
+    if (op_buff[0].unk_00[12] != CS_Option_Work.unk_00[12]) {
+        return 1;
+    }
+    if (op_buff[0].unk_10 != CS_Option_Work.unk_10) {
+        return 1;
+    }
+    if (op_buff[0].unk_14 != CS_Option_Work.unk_14) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[0] != CS_Option_Work.unk_40[0]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[1] != CS_Option_Work.unk_40[1]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[2] != CS_Option_Work.unk_40[2]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[3] != CS_Option_Work.unk_40[3]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[4] != CS_Option_Work.unk_40[4]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[5] != CS_Option_Work.unk_40[5]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[6] != CS_Option_Work.unk_40[6]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[7] != CS_Option_Work.unk_40[7]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[8] != CS_Option_Work.unk_40[8]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[9] != CS_Option_Work.unk_40[9]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[10] != CS_Option_Work.unk_40[10]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[11] != CS_Option_Work.unk_40[11]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[12] != CS_Option_Work.unk_40[12]) {
+        return 1;
+    }
+    if (op_buff[0].unk_40[13] != CS_Option_Work.unk_40[13]) {
+        return 1;
+    }
+    if (op_his_clear != 0) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[0] != CS_Option_Work.unk_20[0]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[1] != CS_Option_Work.unk_20[1]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[2] != CS_Option_Work.unk_20[2]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[3] != CS_Option_Work.unk_20[3]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[4] != CS_Option_Work.unk_20[4]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[5] != CS_Option_Work.unk_20[5]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[6] != CS_Option_Work.unk_20[6]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[7] != CS_Option_Work.unk_20[7]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[8] != CS_Option_Work.unk_20[8]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[9] != CS_Option_Work.unk_20[9]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[10] != CS_Option_Work.unk_20[10]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[11] != CS_Option_Work.unk_20[11]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[12] != CS_Option_Work.unk_20[12]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[13] != CS_Option_Work.unk_20[13]) {
+        return 1;
+    }
+    if (op_buff[0].unk_20[14] != CS_Option_Work.unk_20[14]) {
+        return 1;
+    }
+    return op_buff[0].unk_20[15] != CS_Option_Work.unk_20[15];
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", yes_no_disp_yu);
 
