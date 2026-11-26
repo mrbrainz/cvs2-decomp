@@ -2,10 +2,158 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/netsetmenu", netSetMenu_NetworkMode);
+static void tk_eff_mv_00310430(PLW *wk);
+void tk_eff_dummy();
+void *tk_eff_set(s32, s16, void *);
+s32 tk_lever_ck(u8 *, s32, s32);
+void screen_fade_set(s32, s32, s32);
+extern s8 dialog_signal;
+void tk_disp_dialog2();
+s32 netSetMenu_NetworkMode(u8 *w);
+s32 netSetMenu_NetworkMode(u8 *w) {
+    PLW *e;
+
+    switch (w[0]) {
+    case 0:
+        if (w[1] == 0) {
+            w[1]++;
+            w[0xA] = 0;
+            w[0xB] = 0;
+            tk_bg_set();
+            tk_eff_set(0, 0x13, tk_eff_dummy);
+            e = tk_eff_set(0, 0x25, tk_eff_dummy);
+            e->unk_030_bits = 0;
+            e->unk_034_bits = 0xBFC00000;
+            e->unk_038_bits = 0x3DCCCCCD;
+            e = tk_eff_set(0, 0x1A, tk_eff_mv_00310430);
+            e->link = (PLW *)w;
+            w[4] = 0x3C;
+            screen_fade_set(-1, 0x3C, 0);
+        }
+        if (--*(s8 *)&w[4] == 0) {
+            w[0]++;
+            w[1] = 0;
+        }
+        break;
+    case 1:
+        switch (w[1]) {
+        case 0:
+            tk_lever_ck(w + 0xA, 5, 2);
+            if (tk_sw_on_ck(0x20) != 0) {
+                w[1]++;
+                w[0xB] = 1;
+                *(s16 *)(w + 8) = 0x10;
+                Sound_Heart_SYSTEM(0, 0x92);
+            } else if (tk_sw_on_ck(0x10) != 0 && w[0xA] != 5) {
+                Sound_Heart_SYSTEM(0, 0x93);
+                w[0xA] = 5;
+            }
+            break;
+        case 1:
+            *(s16 *)(w + 8) -= 1;
+            if (*(s16 *)(w + 8) < 0) {
+                switch (w[0xA]) {
+                case 0:
+                case 1:
+                case 3:
+                    w[0]++;
+                    w[1] = 0;
+                    break;
+                case 2:
+                case 4:
+                case 5:
+                    w[0] = 3;
+                    w[1] = 0;
+                    break;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (w[1]) {
+        case 0:
+            w[1]++;
+            w[0xB] = 0;
+            w[0xC] = 1;
+            *(s16 *)(w + 8) = 0x20;
+            tk_disp_dialog2(0x27, w + 0xC);
+            break;
+        case 1:
+            *(s16 *)(w + 8) -= 1;
+            if (*(s16 *)(w + 8) < 0) {
+                w[1]++;
+            }
+            break;
+        case 2:
+            tk_lever_ck(w + 0xC, 1, 2);
+            if (tk_sw_on_ck(0x20) != 0) {
+                dialog_signal = 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                if (w[0xC] == 0) {
+                    w[1] = 5;
+                    *(s16 *)(w + 8) = 0x10;
+                } else {
+                    w[1] = 3;
+                    *(s16 *)(w + 8) = 0x10;
+                }
+            } else if (tk_sw_on_ck(0x10) != 0) {
+                w[1] = 3;
+                *(s16 *)(w + 8) = 0;
+                Sound_Heart_SYSTEM(0, 0x93);
+            }
+            break;
+        case 3:
+            *(s16 *)(w + 8) -= 1;
+            if (*(s16 *)(w + 8) < 0) {
+                w[1]++;
+                *(s16 *)(w + 8) = 0x20;
+                tk_erase_dialog(0x27);
+            }
+            break;
+        case 4:
+            *(s16 *)(w + 8) -= 1;
+            if (*(s16 *)(w + 8) < 0) {
+                w[0] = 1;
+                w[1] = 0;
+            }
+            break;
+        case 5:
+            *(s16 *)(w + 8) -= 1;
+            if (*(s16 *)(w + 8) < 0) {
+                w[1]++;
+                *(s16 *)(w + 8) = 0x20;
+                tk_erase_dialog(0x27);
+            }
+            break;
+        case 6:
+            *(s16 *)(w + 8) -= 1;
+            if (*(s16 *)(w + 8) < 0) {
+                w[0]++;
+                w[1] = 0;
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (w[1]) {
+        case 0:
+            w[1]++;
+            screen_fade_set(-1, 0x28, 1);
+            w[4] = 0x28;
+            /* fallthrough */
+        case 1:
+            if (--*(s8 *)&w[4] == 0) {
+                return w[0xA];
+            }
+            break;
+        }
+        break;
+    }
+    return -1;
+}
 
 extern f32 netmenu_pos_tbl[];
-static void tk_eff_mv_00310430(PLW *wk);
 static void tk_eff_mv_00310430(PLW *wk) {
     s8 temp_a1;
     PLW *temp_s0;

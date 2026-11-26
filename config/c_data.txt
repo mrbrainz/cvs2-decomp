@@ -240,3 +240,5 @@ anon_208_003E1FF0  # entry_move_00340410 switch table (tk_340100.rodata, D22 run
 anon_209_003E1FD0  # entry_move_00340410 switch table (tk_340100.rodata, D22 run 6)
 anon_649  # sel_item02 switch table (sel_1B97E0.rodata, D22 run 6)
 anon_650  # sel_item02 switch table (sel_1B97E0.rodata, D22 run 6)
+anon_113_003DF350  # netSetMenu_NetworkMode switch table (netsetmenu.rodata, queue)
+anon_114_003DF330  # netSetMenu_NetworkMode switch table (netsetmenu.rodata, queue)
