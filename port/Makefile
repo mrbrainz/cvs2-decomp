@@ -28,7 +28,7 @@ $(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/por
 	$(CC) $(SHIM_CFLAGS) -c $< -o $@
 
 # GPU backend + submitter: C11 (the rest of the shims are C99).
-$(BUILD)/shims/host_gpu_sdl3.o $(BUILD)/shims/host_hal_batch.o: $(BUILD)/shims/%.o: shims/%.c include/port_hal.h shims/port_hal_shaders.h
+$(BUILD)/shims/host_gpu_sdl3.o $(BUILD)/shims/host_hal_batch.o: $(BUILD)/shims/%.o: shims/%.c include/port_hal.h shims/port_hal_shaders.h include/port_hal_rtz.h
 	@mkdir -p $(dir $@)
 	$(CC) -std=c11 -O1 -g -Iinclude -Ishims $(GPU_CFLAGS) -c $< -o $@
 
@@ -44,7 +44,7 @@ report: $(BUILD)/libport_shims.a
 
 # Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso
+test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_hal $(BUILD)/test_host_plugin $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse $(BUILD)/test_host_iso $(BUILD)/test_hal_rtz
 	./$(BUILD)/test_host_io
 	./$(BUILD)/test_host_math
 	./$(BUILD)/test_host_pad
@@ -57,11 +57,17 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_host_snd
 	./$(BUILD)/test_host_parse
 	./$(BUILD)/test_host_iso
+	./$(BUILD)/test_hal_rtz
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
 	./$(BUILD)/test_host_asset $(BUILD)/fixtures
 
 $(BUILD)/test_host_plugin: tests/test_host_plugin.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# P104: round-toward-zero emulation for STQ sprites (port_hal_rtz.h) against the hardware mode.
+$(BUILD)/test_hal_rtz: tests/test_hal_rtz.c include/port_hal_rtz.h
+	@mkdir -p $(dir $@)
+	$(CC) -std=c11 -O2 -frounding-math -ffp-contract=off -Iinclude $< -lm -o $@
 
 $(BUILD)/test_host_hal: tests/test_host_hal.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
@@ -176,7 +182,7 @@ HAL_FW      += $(BGFX_LIB)/libbgfxRelease.a $(BGFX_LIB)/libbimgRelease.a $(BGFX_
                -framework QuartzCore -framework Cocoa -framework IOKit -framework CoreMedia -framework VideoToolbox -framework CoreVideo
 endif
 halreplay: $(BUILD)/hal_replay
-$(BUILD)/hal/%.o: %.c include/port_hal.h include/port_gscap.h shims/port_hal_shaders.h
+$(BUILD)/hal/%.o: %.c include/port_hal.h include/port_gscap.h shims/port_hal_shaders.h include/port_hal_rtz.h include/port_gscap_hal.h
 	@mkdir -p $(dir $@)
 	$(CC) -std=c11 -O2 -Wall $(HAL_DEFS) $(SDL3_CFLAGS) -Iinclude -Ishims -c $< -o $@
 $(BUILD)/hal_bgfx/%_hal_metal.bin: shims/hal_bgfx/%_hal.sc shims/hal_bgfx/varying.def.sc

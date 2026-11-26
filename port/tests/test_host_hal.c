@@ -110,10 +110,70 @@ static void test_custom_backend_switch(void) {
     CHECK(strcmp(hal->backend_name, "software_default") == 0);
 }
 
+/* P104: port_hal_submit splits TEST.AFAIL FB_ONLY / ZB_ONLY / RGB_ONLY into the passing draw and the inverted alpha
+ * test writing only what AFAIL allows (host_hal_batch.c). A recording backend checks the draws it receives. */
+#define REC_MAX 8
+static PortHalBatch rec[REC_MAX];
+static int nrec;
+static void rec_draw(const PortHalBatch *b) { if (nrec < REC_MAX) rec[nrec] = *b; nrec++; }
+static const PortHalGpu rec_gpu = { "rec", NULL, NULL, NULL, NULL, NULL, NULL, NULL, rec_draw, NULL };
+
+static int split(uint8_t atst, uint8_t afail, uint8_t zwrite, uint32_t mask) {
+    PortHalState st;
+    memset(&st, 0, sizeof st);
+    st.atst = atst; st.aref = 0x40; st.afail = afail; st.zwrite = zwrite; st.colour_mask = mask;
+    st.blend = 1; st.ztst = PORT_HAL_Z_GEQUAL;
+    PortHalVertex v[2];
+    memset(v, 0, sizeof v);
+    nrec = 0;
+    port_hal_submit_begin(&rec_gpu);
+    port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
+    CHECK(port_hal_submit_end() == (uint32_t)nrec);
+    for (int i = 0; i < nrec && i < REC_MAX; i++) CHECK(rec[i].count == 2 && (nrec == 1 || rec[i].state.afail == 0) && rec[i].state.aref == 0x40);  /* a passing-only draw goes unchanged */
+    return nrec;
+}
+
+static void test_afail_split(void) {
+    /* KEEP, or a test that always passes: one unchanged draw */
+    CHECK(split(PORT_HAL_ATST_GEQUAL, 0, 1, 0) == 1 && rec[0].state.atst == PORT_HAL_ATST_GEQUAL && rec[0].state.zwrite == 1);
+    CHECK(split(PORT_HAL_ATST_ALWAYS, 2, 1, 0) == 1 && rec[0].state.atst == PORT_HAL_ATST_ALWAYS);
+    /* FB_ONLY: passing pixels as drawn, failing pixels colour only (no Z) */
+    CHECK(split(PORT_HAL_ATST_GEQUAL, 1, 1, 0) == 2);
+    CHECK(rec[0].state.atst == PORT_HAL_ATST_GEQUAL && rec[0].state.zwrite == 1 && rec[0].state.colour_mask == 0 && rec[0].state.blend == 1);
+    CHECK(rec[1].state.atst == PORT_HAL_ATST_LESS && rec[1].state.zwrite == 0 && rec[1].state.colour_mask == 0 && rec[1].state.blend == 1);
+    /* ZB_ONLY: failing pixels write Z only (no colour, no blend); with NEVER only that pass is drawn (the game's Z reset) */
+    CHECK(split(PORT_HAL_ATST_NEVER, 2, 1, 0x00FF00FFu) == 1);
+    CHECK(rec[0].state.atst == PORT_HAL_ATST_ALWAYS && rec[0].state.zwrite == 1 && rec[0].state.colour_mask == 0xFFFFFFFFu && rec[0].state.blend == 0);
+    CHECK(split(PORT_HAL_ATST_GREATER, 2, 1, 0) == 2 && rec[1].state.atst == PORT_HAL_ATST_LEQUAL && rec[1].state.colour_mask == 0xFFFFFFFFu);
+    /* ZB_ONLY with Z writes off writes nothing on failing pixels: no second pass */
+    CHECK(split(PORT_HAL_ATST_GEQUAL, 2, 0, 0) == 1 && rec[0].state.atst == PORT_HAL_ATST_GEQUAL);
+    /* RGB_ONLY: failing pixels keep alpha and Z */
+    CHECK(split(PORT_HAL_ATST_EQUAL, 3, 1, 0x0000FF00u) == 2);
+    CHECK(rec[1].state.atst == PORT_HAL_ATST_NOTEQUAL && rec[1].state.zwrite == 0 && rec[1].state.colour_mask == 0xFF00FF00u);
+    /* every test inverts to its complement */
+    static const uint8_t inv[8][2] = { { PORT_HAL_ATST_LESS, PORT_HAL_ATST_GEQUAL }, { PORT_HAL_ATST_LEQUAL, PORT_HAL_ATST_GREATER },
+                                       { PORT_HAL_ATST_EQUAL, PORT_HAL_ATST_NOTEQUAL }, { PORT_HAL_ATST_GEQUAL, PORT_HAL_ATST_LESS },
+                                       { PORT_HAL_ATST_GREATER, PORT_HAL_ATST_LEQUAL }, { PORT_HAL_ATST_NOTEQUAL, PORT_HAL_ATST_EQUAL } };
+    for (int i = 0; i < 6; i++) CHECK(split(inv[i][0], 1, 1, 0) == 2 && rec[1].state.atst == inv[i][1]);
+    /* the two passes differ in state, so consecutive split draws do not merge across them */
+    PortHalState st;
+    memset(&st, 0, sizeof st);
+    st.atst = PORT_HAL_ATST_GEQUAL; st.afail = 1; st.zwrite = 1;
+    PortHalVertex v[4];
+    memset(v, 0, sizeof v);
+    nrec = 0;
+    port_hal_submit_begin(&rec_gpu);
+    port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
+    port_hal_submit(PORT_HAL_SPRITES, &st, v + 2, 2);
+    CHECK(port_hal_submit_end() == 4 && nrec == 4);
+    CHECK(rec[0].state.atst == PORT_HAL_ATST_GEQUAL && rec[1].state.atst == PORT_HAL_ATST_LESS && rec[2].state.atst == PORT_HAL_ATST_GEQUAL);
+}
+
 int main(void) {
     flInitialize();
     test_default_hal();
     test_custom_backend_switch();
+    test_afail_split();
 
     if (fails == 0) {
         printf("test_host_hal: OK\n");
