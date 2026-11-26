@@ -707,16 +707,332 @@ static void mc_loading_sub(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", data_save_sub);
+#include "common.h"
+#include "plw.h"
+#include "m2c.h"
+extern s32 vms_routine;
+extern s8 mc_id;
+static void vm_port_ck();
+static s32 vm_ok_ck();
+static void mc_card_yn_set(s8 arg0);
+s32 bupSaveData(s32);
+
+M2C_UNK data_save_sub(s32 port, s32 type) {
+    s32 unit;
+    s32 ret;
+    u16 sw;
+
+    type = mc_w[2] & 0xF0;
+    switch (type) {
+    case 0x0:
+    case 0x20:
+    case 0x30:
+    case 0x60:
+        unit = 0;
+        break;
+    case 0x40:
+        unit = 1;
+        break;
+    case 0x70:
+        unit = 0x1B;
+        break;
+    }
+    switch (M2C_FIELD(Sys, s16 *, 0x16)) {
+    case 0:
+        M2C_FIELD(Sys, s16 *, 0x16) += 1;
+        mc_r_no = 0;
+        vms_routine = 0;
+        /* fallthrough */
+    case 1:
+        if (port < 2) {
+            mc_mes_no = 0x2B;
+        } else {
+            mc_mes_no = 0x36;
+        }
+        switch (Vms_exist_check(unit, port)) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(Sys, s16 *, 0x16) += 1;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            mc_yn_f = 1;
+            mc_card_yn_set(2);
+            break;
+        case -255:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3C;
+            break;
+        case -251:
+            switch (mc_w[2] & 0xF0) {
+            case 0x20:
+            case 0x30:
+            case 0x60:
+                M2C_FIELD(Sys, s16 *, 0x10) = 6;
+                mc_mes_no = 0x1F;
+                break;
+            default:
+            set_next:
+                switch (mc_w[2] & 0xF0) {
+                case 0x20:
+                case 0x30:
+                case 0x60:
+                    M2C_FIELD(Sys, s16 *, 0x16) = 0x14;
+                    break;
+                default:
+                    M2C_FIELD(Sys, s16 *, 0x16) = 0xA;
+                    break;
+                }
+                Sys->unk_03B[7] = 1;
+                break;
+            }
+            vms_routine = 0;
+            break;
+        case -252:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = (port < 2) ? 0x11 : 0x21;
+            break;
+        case -253:
+            switch (mc_w[2] & 0xF0) {
+            case 0x20:
+            case 0x30:
+            case 0x60:
+                M2C_FIELD(Sys, s16 *, 0x10) = 6;
+                mc_mes_no = 0x1F;
+                break;
+            default:
+                M2C_FIELD(Sys, s16 *, 0x16) = 3;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0;
+                mc_yn_f = 1;
+                mc_card_yn_set(2);
+                break;
+            }
+            break;
+        case -191:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x1D;
+            break;
+        default:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0xD;
+            break;
+        }
+        break;
+    case 2:
+        vm_port_ck();
+        if (mc_vm_f == 0) {
+            no_vm_err_sub();
+            break;
+        }
+        if (vm_ok_ck() == 0) {
+            to_vm_select();
+            break;
+        }
+        mc_mes_no = 0x13;
+        if (M2C_FIELD(Sys, s16 *, 0x14) != 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+            break;
+        }
+        sw = op_swdata();
+        if (shot_ok_ck() != 0) {
+            if (mc_yn_f != 0) {
+                to_vm_select();
+                break;
+            }
+            mc_yn_f = -1;
+            goto set_next;
+        }
+        if (shot_ng_ck() != 0) {
+            to_vm_select();
+            break;
+        }
+        if (sw & 0xC) {
+            M2C_FIELD(Sys, s16 *, 0x14) = 8;
+            cs_snd_cur2(0);
+            if (sw & 4) {
+                mc_yn_f -= 1;
+            }
+            if (sw & 8) {
+                mc_yn_f += 1;
+            }
+            mc_yn_f &= 1;
+        }
+        break;
+    case 3:
+        vm_port_ck();
+        if (mc_vm_f == 0) {
+            no_vm_err_sub();
+            break;
+        }
+        if (vm_ok_ck() == 0) {
+            to_vm_select();
+            break;
+        }
+        mc_mes_no = 0x27;
+        if (M2C_FIELD(Sys, s16 *, 0x14) != 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+            break;
+        }
+        sw = op_swdata();
+        if (shot_ok_ck() != 0) {
+            if (mc_yn_f != 0) {
+                to_vm_select();
+                break;
+            }
+            M2C_FIELD(Sys, s16 *, 0x16) += 1;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            mc_yn_f = -1;
+            vms_routine = 0;
+            Sys->unk_03B[7] = 1;
+            break;
+        }
+        if (shot_ng_ck() != 0) {
+            to_vm_select();
+            break;
+        }
+        if (sw & 0xC) {
+            M2C_FIELD(Sys, s16 *, 0x14) = 8;
+            cs_snd_cur2(0);
+            if (sw & 4) {
+                mc_yn_f -= 1;
+            }
+            if (sw & 8) {
+                mc_yn_f += 1;
+            }
+            mc_yn_f &= 1;
+        }
+        break;
+    case 4:
+        mc_mes_no = 0x28;
+        switch (Vms_format(port, M2C_FIELD(Sys, s16 *, 0x14))) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(Sys, s16 *, 0x16) = 0xA;
+            vms_routine = 0;
+            break;
+        case -255:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3C;
+            break;
+        default:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x29;
+            break;
+        }
+        break;
+    case 10:
+        if (port < 2) {
+            mc_mes_no = 8;
+        } else {
+            mc_mes_no = 0x38;
+        }
+        switch (type) {
+        case 0x0:
+            ret = bupSaveData(port);
+            break;
+        case 0x20:
+        case 0x30:
+            ret = bupSaveEditColor(port, mc_id);
+            break;
+        case 0x40:
+            ret = bupSaveNetfile(port);
+            break;
+        case 0x60:
+            ret = bupSaveEditGroove(port, mc_id);
+            break;
+        case 0x70:
+            ret = -100;
+            break;
+        }
+        switch (ret) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(Sys, s16 *, 0x10) = 8;
+            mc_w[3] = 1;
+            break;
+        case -255:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3C;
+            break;
+        case -252:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = (port < 2) ? 0x11 : 0x21;
+            break;
+        case -253:
+            M2C_FIELD(Sys, s16 *, 0x16) = 3;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            mc_yn_f = 1;
+            mc_card_yn_set(2);
+            break;
+        case -191:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x1D;
+            break;
+        case 1:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3A;
+            break;
+        case 2:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3B;
+            break;
+        default:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0xD;
+            break;
+        }
+        break;
+    case 20:
+        if (port < 2) {
+            mc_mes_no = 0x2B;
+        } else {
+            mc_mes_no = 0x36;
+        }
+        if (type == 0x20) {
+            ret = bupLoadEditColorBuff(port, mc_id);
+        } else {
+            ret = bupLoadEditGrooveBuff(port, mc_id);
+        }
+        switch (ret) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(Sys, s16 *, 0x16) = 0xA;
+            vms_routine = 0;
+            break;
+        case -255:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3C;
+            break;
+        case -253:
+            M2C_FIELD(Sys, s16 *, 0x16) = 3;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            mc_yn_f = 1;
+            mc_card_yn_set(2);
+            break;
+        case -191:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x1D;
+            break;
+        default:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0xD;
+            break;
+        }
+        break;
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/mc", data_save_sub2);
 
-M2C_UNK data_save_sub(s8, s32);
-M2C_UNK data_save_sub2(s8, s32);
+M2C_UNK data_save_sub(s32, s32);
+M2C_UNK data_save_sub2(s32, s32);
 static void mc_saving_sub(void);
 static void mc_saving_sub(void) {
     s32 temp_a1;
-    s8 port;
+    s32 port;
 
     temp_a1 = mc_w[2] & 0xF0;
     port = mc_w[1];
