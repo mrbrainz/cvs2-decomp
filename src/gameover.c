@@ -85,7 +85,7 @@ void gameover_init(void) {
 static void sand_storm_set();
 static void name_entry_set(void);
 static M2C_UNK gemeover_set00(void);
-M2C_UNK gemeover_set01();
+static M2C_UNK gemeover_set01(void);
 void gameover_move(void);
 void gameover_move(void) {
     s16 temp_a0;
@@ -227,7 +227,69 @@ static void gover_set_move(void *arg0) {
     gover_move_jp__136[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gover_set_0000);
+extern u8 gover_pos[];
+extern u8 gover_ang[];
+extern u8 gover_scl[];
+void gover_set_0000(void *arg0);
+void gover_set_0000(void *arg0) {
+    struct gov_tbl { f32 v[9]; };
+    u8 *w = (u8 *)arg0;
+    s8 st;
+
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        w[2] = 1;
+        *(s16 *)(w + 0x1C) = 0x3C;
+        *(f32 *)(w + 0x54) = (((struct gov_tbl *)(gover_pos + 12))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x30)) / (f32)*(s16 *)(w + 0x1C);
+        *(f32 *)(w + 0x58) = (((struct gov_tbl *)(gover_pos + 16))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x34)) / (f32)*(s16 *)(w + 0x1C);
+        *(f32 *)(w + 0x5C) = (((struct gov_tbl *)(gover_pos + 20))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x38)) / (f32)*(s16 *)(w + 0x1C);
+        *(f32 *)(w + 0x74) = (((struct gov_tbl *)(gover_ang + 16))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x80)) / (f32)*(s16 *)(w + 0x1C);
+    case 1:
+        *(s16 *)(w + 0x1C) = *(s16 *)(w + 0x1C) - 1;
+        if (*(s16 *)(w + 0x1C) < 0) {
+            w[4] = w[4] + 1;
+            *(s16 *)(w + 0x1C) = 0x3C;
+            break;
+        }
+        *(f32 *)(w + 0x30) = *(f32 *)(w + 0x30) + *(f32 *)(w + 0x54);
+        *(f32 *)(w + 0x34) = *(f32 *)(w + 0x34) + *(f32 *)(w + 0x58);
+        *(f32 *)(w + 0x38) = *(f32 *)(w + 0x38) + *(f32 *)(w + 0x5C);
+        *(f32 *)(w + 0x80) = *(f32 *)(w + 0x80) + *(f32 *)(w + 0x74);
+        break;
+    case 2:
+        *(s16 *)(w + 0x1C) = *(s16 *)(w + 0x1C) - 1;
+        if (*(s16 *)(w + 0x1C) <= 0) {
+            w[4] = w[4] + 1;
+            *(s16 *)(w + 0x1C) = 0x3C;
+            *(f32 *)(w + 0x54) = (((struct gov_tbl *)(gover_pos + 24))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x30)) / (f32)*(s16 *)(w + 0x1C);
+            *(f32 *)(w + 0x58) = (((struct gov_tbl *)(gover_pos + 28))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x34)) / (f32)*(s16 *)(w + 0x1C);
+            *(f32 *)(w + 0x5C) = (((struct gov_tbl *)(gover_pos + 32))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x38)) / (f32)*(s16 *)(w + 0x1C);
+            *(f32 *)(w + 0x70) = (((struct gov_tbl *)(gover_scl + 24))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x48)) / (f32)*(s16 *)(w + 0x1C);
+            *(f32 *)(w + 0x74) = (((struct gov_tbl *)(gover_scl + 28))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x4C)) / (f32)*(s16 *)(w + 0x1C);
+            *(f32 *)(w + 0x78) = (((struct gov_tbl *)(gover_scl + 32))[((s8 *)w)[0x20]].v[0] - *(f32 *)(w + 0x50)) / (f32)*(s16 *)(w + 0x1C);
+        }
+        break;
+    case 3:
+        *(s16 *)(w + 0x1C) = *(s16 *)(w + 0x1C) - 1;
+        if (*(s16 *)(w + 0x1C) < 0) {
+            w[4] = w[4] + 1;
+            w[2] = 0;
+            break;
+        }
+        *(f32 *)(w + 0x30) = *(f32 *)(w + 0x30) + *(f32 *)(w + 0x54);
+        *(f32 *)(w + 0x34) = *(f32 *)(w + 0x34) + *(f32 *)(w + 0x58);
+        *(f32 *)(w + 0x38) = *(f32 *)(w + 0x38) + *(f32 *)(w + 0x5C);
+        *(f32 *)(w + 0x48) = *(f32 *)(w + 0x48) + *(f32 *)(w + 0x70);
+        *(f32 *)(w + 0x4C) = *(f32 *)(w + 0x4C) + *(f32 *)(w + 0x74);
+        *(f32 *)(w + 0x50) = *(f32 *)(w + 0x50) + *(f32 *)(w + 0x78);
+        break;
+    case 4:
+        Push_work();
+        break;
+    }
+}
 
 void gover_set_0001();
 void gover_set_0001(void *arg0) {
@@ -328,7 +390,122 @@ static M2C_UNK gemeover_set00(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set01);
+extern s32 gp_model_no[];
+extern f32 gpnum_pos[];
+extern u8 gpnum_scl[];
+extern f32 gpresult_pos[];
+static M2C_UNK gemeover_set01(void) {
+#pragma divbyzerocheck on
+    struct gov_v3 { f32 x, y, z; };
+    s32 d;
+    PLW *p;
+    s32 div;
+    s32 i;
+    f32 *pos;
+    s32 gp;
+    s32 *mdl;
+    f32 *pos2;
+    struct gov_v3 *scl;
+
+    if (Sys->unk_033[3] == 0 && Sys->unk_03B[0xD5] == 0 && Sys->unk_03B[0xB] != 1) {
+    pos = gpresult_pos;
+    mdl = gp_model_no;
+    for (i = 0; i < 8; i++) {
+        if ((p = (PLW *)Pull_work(0, 5, 0)) == 0) {
+            return;
+        }
+        p->move = (void (*)(PLW *))gover_set_move;
+        p->unk_002 = 0;
+        p->unk_023 = 1;
+        p->unk_030 = *pos;
+        p->unk_034 = -3.66f;
+        p->unk_038 = -9.9f;
+        *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
+        p->unk_048 = 0.63f;
+        p->unk_04C = 0.63f;
+        p->unk_050 = 0.63f;
+        p->vel_x = *mdl;
+        p->unk_088 = p->vel_x;
+        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+        p->scale_x = 1.0f;
+        p->scale_y = 1.0f;
+        p->scale_z = 0.0f;
+        p->disp_flags = 0x411;
+        pos++;
+        mdl++;
+    }
+    gp = gover_gp;
+    if (gp < 0) {
+        if ((p = (PLW *)Pull_work(0, 5, 0)) == 0) {
+            return;
+        }
+        p->move = (void (*)(PLW *))gover_set_move;
+        p->unk_002 = 0;
+        p->unk_023 = 1;
+        p->unk_030 = -3.024f;
+        p->unk_034 = -5.0f;
+        p->unk_038 = -9.9f;
+        *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
+        *(struct gov_v3 *)&p->unk_048 = *(struct gov_v3 *)gpnum_scl;
+        gp = -gp;
+        p->disp_flags = 0x411;
+        p->scale_x = 1.0f;
+        p->scale_y = 1.0f;
+        p->scale_z = 1.0f;
+        p->vel_x = 0x9D;
+        p->unk_088 = p->vel_x;
+        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+    }
+    div = 1000000;
+    pos2 = gpnum_pos;
+    scl = (struct gov_v3 *)gpnum_scl;
+    for (i = 0; i < 7; i++) {
+        if ((p = (PLW *)Pull_work(0, 5, 0)) == 0) {
+            return;
+        }
+        p->move = (void (*)(PLW *))gover_set_move;
+        p->unk_002 = 0;
+        p->unk_023 = 1;
+        p->unk_030 = *pos2;
+        p->unk_034 = -5.0f;
+        p->unk_038 = -9.9f;
+        *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
+        *(struct gov_v3 *)&p->unk_048 = *scl;
+        p->disp_flags = 0x411;
+        p->scale_x = 1.0f;
+        p->scale_y = 1.0f;
+        p->scale_z = 1.0f;
+        d = gp / div;
+        d = d % 10;
+        gp -= d * div;
+        div /= 10;
+        p->vel_x = d + 0x6E;
+        p->unk_088 = p->vel_x;
+        M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+        pos2++;
+        scl++;
+    }
+    if ((p = (PLW *)Pull_work(0, 5, 0)) == 0) {
+        return;
+    }
+    p->move = (void (*)(PLW *))gover_set_move;
+    p->unk_002 = 0;
+    p->unk_023 = 1;
+    p->unk_030 = 3.496f;
+    p->unk_034 = -5.0f;
+    p->unk_038 = -9.9f;
+    *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
+    *(struct gov_v3 *)&p->unk_048 = *(struct gov_v3 *)gpnum_scl;
+    p->disp_flags = 0x411;
+    p->scale_x = 1.0f;
+    p->scale_y = 1.0f;
+    p->scale_z = 1.0f;
+    p->vel_x = 0x9E;
+    p->unk_088 = p->vel_x;
+    M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
+    }
+}
+#pragma divbyzerocheck off
 
 static void sand_storm(PLW *wk);
 static void sand_storm_set(void) {
@@ -510,7 +687,7 @@ static void rate_add(void *arg0) {
 }
 
 static void entry_mv00(s32 arg0, s32 unused);
-void entry_mv02(s32, s32);
+static void entry_mv02(s32 arg0, s32 unused);
 void entry_mv03(s32, s32);
 static void name_entry_move(s32 a0) {
  s8 x = M2C_FIELD(a0, s8 *, 0x23);
@@ -606,6 +783,124 @@ static void entry_mv00(s32 arg0, s32 unused) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", entry_mv02);
+extern u8 name_pos_tbl2[];
+extern u8 name_rot_tbl2[];
+extern f32 add_y_tbl__400[];
+extern f32 add_x_tbl__401[];
+extern s8 name_add_tbl__402[];
+extern u8 name_cnv_tbl[];
+static void entry_mv02(s32 arg0, s32 unused) {
+    u8 *w = (u8 *)arg0;
+    s8 *t0;
+    u16 id;
+    s8 st;
+    s8 n;
+    s16 c;
+    s32 k;
+    u8 a;
+
+    st = w[4];
+    t0 = *(s8 **)(w + 0x14);
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        w[2] = 1;
+        *(s16 *)(w + 0x1C) = 0x78;
+        *(s32 *)(w + 0x28) |= 0x43D;
+        *(f32 *)(w + 0x60) = 1.0f;
+        mdl_pos_set(w, name_pos_tbl2 + ((s8 *)w)[0x20] * 0x24);
+        mdl_rot_set(w, name_rot_tbl2);
+        *(f32 *)(w + 0x34) += add_y_tbl__400[w[0x21]];
+        if (w[0x21] == 0) {
+            *(f32 *)(w + 0x48) = 1.0f;
+            *(f32 *)(w + 0x4C) = 1.0f;
+            *(f32 *)(w + 0x50) = 1.0f;
+            *(f32 *)(w + 0x68) = 1.0f;
+            *(f32 *)(w + 0x64) = 1.0f;
+            *(f32 *)(w + 0x6C) = 0.0f;
+        } else {
+            *(f32 *)(w + 0x48) = 0.7f;
+            *(f32 *)(w + 0x4C) = 0.7f;
+            *(f32 *)(w + 0x50) = 0.7f;
+            *(f32 *)(w + 0x6C) = 0.5f;
+            *(f32 *)(w + 0x68) = 0.5f;
+            *(f32 *)(w + 0x64) = 0.5f;
+            *(f32 *)(w + 0x30) += add_x_tbl__401[w[0x21]];
+            *(f32 *)(w + 0x38) -= 0.1f;
+        }
+        break;
+    case 1:
+        rate_add(w);
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c <= 0) {
+            w[4] = w[4] + 1;
+        }
+        break;
+    case 2:
+        if (t0[0x4CE] == 5) {
+            w[4] = st + 1;
+            *(s16 *)(w + 0x1C) = 0x14;
+        }
+        break;
+    case 3:
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c <= 0) {
+            w[4] = w[4] + 1;
+            *(s16 *)(w + 0x1C) = 100;
+            *(f32 *)(w + 0x70) = -1.0f / (f32)*(s16 *)(w + 0x1C);
+            mdl_pos_set(w, name_pos_tbl2 + (((s8 *)w)[0x20] * 3 + 1) * 0xC);
+            mdl_rot_set(w, name_rot_tbl2 + 0xC);
+            *(f32 *)(w + 0x34) += add_y_tbl__400[w[0x21]];
+            a = w[0x21];
+            if (a != 0) {
+                *(f32 *)(w + 0x30) += add_x_tbl__401[a];
+                *(f32 *)(w + 0x38) -= 0.1f;
+            }
+        }
+        break;
+    case 4:
+        rate_add(w);
+        *(f32 *)(w + 0x60) += *(f32 *)(w + 0x70);
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c <= 0) {
+            Push_work();
+            return;
+        }
+        break;
+    }
+    w[2] = 1;
+    a = w[0x21];
+    switch (a) {
+    case 0:
+        id = name_cnv_tbl[t0[((s8 *)w)[0x20] + 0x570]];
+        break;
+    default:
+        k = t0[((s8 *)w)[0x20] + 0x570];
+        k += name_add_tbl__402[a];
+        if (k < 0) {
+            k += 50;
+        }
+        if (k > 49) {
+            k -= 50;
+        }
+        id = name_cnv_tbl[k];
+        break;
+    }
+    if (id == 0xFF) {
+        w[2] = 0;
+    }
+    if (w[0x21] == 0) {
+        n = t0[0x4CE];
+        if (n != 5 && n == ((s8 *)w)[0x20] && t0[0x4CF] == 0) {
+            id = 0x3C;
+            w[2] = 1;
+        }
+    }
+    *(s16 *)(w + 0x88) = (s16)id + 0x6E;
+    *(u8 **)(w + 0x2C) = model_work + 0xA0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", entry_mv03);

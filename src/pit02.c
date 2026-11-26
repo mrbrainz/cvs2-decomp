@@ -144,7 +144,71 @@ static void pit02_mv03(void *arg0) {
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv04);
+static void pit02_mv04(PLW *wk);
+static void pit02_mv04(PLW *wk);
+static void pit02_mv04(PLW *wk) {
+    s8 g;
+    s16 v;
+    PLW *pl;
+
+    g = Sys->unk_03B[0xB];
+    pl = wk->owner;
+    if (g == 7) {
+        Push_work(wk);
+        return;
+    }
+    if (g == 1) {
+        v = pl->unk_546;
+    } else {
+        v = pl->unk_4D2[9];
+    }
+    if (v == 0) {
+        wk->unk_002 = 0;
+        wk->unk_004 = 0;
+        return;
+    }
+    if (wk->unk_004 == 0) {
+        wk->unk_004++;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 1;
+        wk->timer = v;
+        switch (wk->unk_020) {
+        case 0:
+            if ((s16)v < 2) {
+                wk->unk_088 = pl->unk_548 + 0xED;
+                wk->unk_02C = model_work + 0x40;
+            } else {
+                wk->unk_088 = pl->unk_548 + 0x68;
+                wk->unk_02C = model_work + 0x40;
+            }
+            break;
+        case 1:
+            wk->unk_002 = ((s16)v < 100) ? 0 : 1;
+            wk->unk_088 = (s16)v / 100 + 0xF0;
+            wk->unk_02C = model_work + 0x40;
+            break;
+        case 2:
+            wk->unk_002 = ((s16)v < 10) ? 0 : 1;
+            wk->unk_088 = ((s16)v % 100) / 10 + 0xF0;
+            wk->unk_02C = model_work + 0x40;
+            break;
+        case 3:
+            wk->unk_088 = (s16)v % 10 + 0xF0;
+            wk->unk_02C = model_work + 0x40;
+            break;
+        }
+        if (wk->unk_020 != 0) {
+            wk->disp_flags |= 0x400;
+            wk->scale_x = 1.0f;
+            wk->scale_y = 0.78125f;
+            wk->scale_z = 0.0f;
+        }
+    }
+    if (wk->timer != (s16)v) {
+        wk->timer = v;
+        wk->unk_004 = 0;
+    }
+}
 
 typedef struct { f32 x, y, z; } MV05_POS;
 extern MV05_POS mv05_pos_tbl__397[3];

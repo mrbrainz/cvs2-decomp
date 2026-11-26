@@ -13,7 +13,96 @@ static void op_sound_add(s8 arg0) {
     M2C_FIELD(Sys, s16 *, 0xA) = (s16) ((s32) (M2C_FIELD(Sys, s16 *, 0xA) + 0x23) % 35);
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_enable_sub);
+extern CS_OPTION_WORK CS_Option_Work;
+extern u8 op_sound_no[];
+extern u8 snd_ng_tbl[6];
+extern u8 snd_ng_tbl2[4];
+static void op_sound_enable_sub(s8 arg0);
+static void op_sound_enable_sub(s8 arg0) {
+    s8 i;
+    s8 n;
+
+    switch (CS_Option_Work.unk_1F) {
+    default:
+        while (1) {
+            n = 0;
+            op_sound_add(arg0);
+            for (i = 0; i < 6; i++) {
+                if (snd_ng_tbl[i] != op_sound_no[((s16 *)Sys)[5]]) {
+                    n++;
+                }
+            }
+            if (n == 6) break;
+            }
+        break;
+    case 1:
+        if (CS_Option_Work.unk_40[0x10] != 0) {
+            while (1) {
+                n = 0;
+                op_sound_add(arg0);
+                for (i = 1; i < 3; i++) {
+                    if (snd_ng_tbl[i] != op_sound_no[((s16 *)Sys)[5]]) {
+                        n++;
+                    }
+                }
+                if (n == 2) break;
+            }
+        } else {
+            while (1) {
+                n = 0;
+                op_sound_add(arg0);
+                for (i = 1; i < 6; i++) {
+                    if (snd_ng_tbl[i] != op_sound_no[((s16 *)Sys)[5]]) {
+                        n++;
+                    }
+                }
+                if (n == 5) break;
+            }
+        }
+        break;
+    case 2:
+        if (CS_Option_Work.unk_40[0x10] != 0) {
+            while (1) {
+                n = 0;
+                op_sound_add(arg0);
+                for (i = 0; i < 1; i++) {
+                    if (snd_ng_tbl2[i] != op_sound_no[((s16 *)Sys)[5]]) {
+                        n++;
+                    }
+                }
+                if (n == 1) break;
+            }
+        } else {
+            while (1) {
+                n = 0;
+                op_sound_add(arg0);
+                for (i = 0; i < 4; i++) {
+                    if (snd_ng_tbl2[i] != op_sound_no[((s16 *)Sys)[5]]) {
+                        n++;
+                    }
+                }
+                if (n == 4) break;
+            }
+        }
+        break;
+    case 3:
+        if (CS_Option_Work.unk_40[0x10] != 0) {
+            op_sound_add(arg0);
+        } else {
+            while (1) {
+                n = 0;
+                op_sound_add(arg0);
+                for (i = 3; i < 6; i++) {
+                    if (snd_ng_tbl[i] != op_sound_no[((s16 *)Sys)[5]]) {
+                        n++;
+                    }
+                }
+                if (n == 3) break;
+            }
+        }
+        break;
+    }
+}
 
 static void op_sound_move(void *arg0) {
     op_sound_move_jp__342[M2C_FIELD(arg0, s8 *, 0x23)]();

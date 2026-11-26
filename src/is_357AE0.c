@@ -35,7 +35,114 @@ s32 is_paren(s32 arg0) {
     return *(rmtype + (arg0 & 0xFF)) & 0x20;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", to_roman);
+u8 *getrda1(u8 *arg0, u8 *arg1);
+extern s32 roman_japan;
+extern u8 rmtab[];
+u8 *getrda2(u8 *arg0, u8 *arg1);
+u16 to_zenkaku(s32 arg0);
+u16 to_zenkaku_spec(s32 arg0);
+s32 ext_jis(s32 arg0, u16 arg1);
+s32 to_roman(u16 *s, s32 len, u16 *out, s32 *outn);
+s32 to_roman(u16 *s, s32 len, u16 *out, s32 *outn) {
+    u8 c;
+    u16 *p;
+    u8 *rd;
+    u16 k;
+    s32 cnt;
+    u8 type;
+
+    cnt = 1;
+    type = (s8)rmtype[*(u8 *)s] & 0xF;
+    *outn = 1;
+    if (type < 10) {
+        if (type < 6) {
+            rd = rmtab + 1;
+            p = s;
+            goto found;
+        }
+        if (type <= 8 || roman_japan == 0) {
+            *out = to_zenkaku(s[0]);
+        } else {
+            *out = to_zenkaku_spec(s[0]);
+        }
+        return 1;
+    }
+    k = 0;
+    if (type < 13) {
+        if (type == 12) {
+            *out = ext_jis(0x73, s[0]);
+            k = 1;
+        } else {
+            *out = to_zenkaku(s[0]);
+            if (type == 10) {
+                k = 2;
+            } else {
+                k = 3;
+            }
+        }
+    }
+    if (len == 1) {
+        if (k != 0) {
+            return -1;
+        }
+        return 0;
+    }
+    c = (s8)s[1];
+    p = s + 1;
+    if (*(u8 *)s == c) {
+        if (type == 12) {
+            return 2;
+        }
+        if (type >= 13) {
+            *out = ext_jis(0x43, s[1]);
+            return 1;
+        }
+    }
+    if (k == 1 && c == 0x27) {
+        return 2;
+    }
+    type = (s8)rmtype[c] & 0xF;
+    if (type == 7 && k == 3) {
+        *out += 2;
+        return 2;
+    }
+    if (type == 6 && k >= 2) {
+        *out += 1;
+        if (*(u8 *)s == 0xB3) {
+            *out = ext_jis(0x74, *p);
+        }
+        return 2;
+    }
+    if (k > 1 || (type > 5 && type < 15 && k == 1)) {
+        return 1;
+    }
+    cnt = 2;
+    do {
+        if (type < 6) {
+            if ((rd = getrda2((u8 *)s, (u8 *)(p + 1))) == 0) {
+                if ((rd = getrda1((u8 *)s, (u8 *)p)) == 0) {
+                    return -2;
+                }
+found:
+                rd += (type - 1) * 2;
+            }
+            *out = ext_jis(*rd++, *p);
+            if (*rd != 0) {
+                out[1] = ext_jis(*rd, *p);
+                *outn = 2;
+            }
+            return cnt;
+        }
+        if (len <= cnt++) {
+            goto end;
+        }
+        p++;
+        type = (s8)rmtype[*(u8 *)p] & 0xF;
+    } while ((type < 6 || type > 12) && cnt <= 4);
+    return -2;
+end:
+    return 0;
+}
 
 s32 ToUpper();
 s32 ToUpper(s32 arg0) {
@@ -54,7 +161,6 @@ INCLUDE_ASM("asm/nonmatchings/is_357AE0", getrda2);
 
 extern u8 prmtab[];
 extern u8 rmtab[];
-u8 *getrda1(u8 *arg0, u8 *arg1);
 u8 *getrda1(u8 *arg0, u8 *arg1) {
     s32 n = arg1 - arg0;
     s32 len = n / 2;

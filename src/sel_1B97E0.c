@@ -135,7 +135,7 @@ void sel_item03_set(void) {
     }
 }
 
-extern u8 sel_item04[];
+void sel_item04(PLW *wk);
 extern u8 sel_item04_data[];
 void sel_item04_set(void);
 void sel_item04_set(void) {
@@ -324,4 +324,97 @@ INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item02);
 
 INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item03);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item04);
+typedef struct { f32 x, y, z; } SelItem04Pos;
+extern SelItem04Pos sel_item04_pos[9];
+extern SELECT_WORK SelectWork;
+extern SYS SystemWork;
+void Push_work(PLW *wk);
+void sel_item04(PLW *wk) {
+    s32 v;
+
+    switch (wk->unk_004) {
+    case 0:
+        if (SelectWork.unk_0A >= 0x82) {
+            *(SelItem04Pos *)&wk->unk_030 = sel_item04_pos[(u8)wk->unk_021];
+            wk->unk_004++;
+            wk->timer = 0x4C;
+            wk->disp_flags |= 1;
+            if (wk->unk_020 != 0) {
+                wk->timer++;
+            }
+            switch (wk->unk_020) {
+            case 1:
+                wk->timer2 = (M2C_FIELD(Sys, s16 *, 0xE) % 60) / 6;
+                wk->unk_088 = wk->timer2 + wk->unk_022;
+                wk->unk_02C = model_work + 0x40;
+                wk->scale_x = 1.0f;
+                wk->scale_y = 0.25f;
+                wk->scale_z = 0.25f;
+                wk->unk_002 = 1;
+                break;
+            case 2:
+                wk->timer2 = (M2C_FIELD(Sys, s16 *, 0xE) / 60) % 10;
+                wk->unk_088 = wk->timer2 + wk->unk_022;
+                wk->unk_02C = model_work + 0x40;
+                wk->scale_x = 1.0f;
+                wk->scale_y = 0.25f;
+                wk->scale_z = 0.25f;
+                wk->unk_002 = 1;
+                break;
+            case 3:
+                wk->timer2 = M2C_FIELD(Sys, s16 *, 0xE) / 600;
+                wk->unk_088 = wk->timer2 + wk->unk_022;
+                wk->unk_02C = model_work + 0x40;
+                wk->scale_x = 1.0f;
+                wk->scale_y = 0.25f;
+                wk->scale_z = 0.25f;
+                wk->unk_002 = 1;
+                break;
+            case 4:
+                if (SystemWork.unk_03B[0xC9] & (1 << wk->unk_001)) {
+                    wk->unk_002 = 1;
+                } else {
+                    wk->unk_002 = 0;
+                    Push_work(wk);
+                }
+                break;
+            default:
+                wk->unk_002 = 1;
+                break;
+            }
+        }
+        break;
+    case 1:
+        switch (wk->unk_020) {
+        case 1:
+            if (wk->timer2 != (v = (M2C_FIELD(Sys, s16 *, 0xE) % 60) / 6)) {
+                wk->timer2 = v;
+                wk->unk_088 = wk->timer2 + wk->unk_022;
+                wk->unk_02C = model_work + 0x40;
+            }
+            break;
+        case 2:
+            if (wk->timer2 != (v = (M2C_FIELD(Sys, s16 *, 0xE) / 60) % 10)) {
+                wk->timer2 = v;
+                wk->unk_088 = wk->timer2 + wk->unk_022;
+                wk->unk_02C = model_work + 0x40;
+            }
+            break;
+        case 3:
+            if (wk->timer2 != (v = M2C_FIELD(Sys, s16 *, 0xE) / 600)) {
+                wk->timer2 = v;
+                wk->unk_088 = wk->timer2 + wk->unk_022;
+                wk->unk_02C = model_work + 0x40;
+            }
+            break;
+        case 4:
+            break;
+        }
+        if (wk->unk_020 > 0 && wk->unk_020 < 4 && M2C_FIELD(Sys, s16 *, 0xE) < 600) {
+            wk->disp_flags |= 0x400;
+        }
+        break;
+    case 2:
+        break;
+    }
+}

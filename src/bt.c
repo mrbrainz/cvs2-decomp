@@ -236,7 +236,84 @@ void bt_model_002(u8 *w) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bt", bt_model_003);
+extern f32 bt_003_y[];
+extern u8 model_work[];
+void op_item_flash_sub(u8 *w);
+void bt_model_003(u8 *w);
+void bt_model_003(u8 *w) {
+    s16 t;
+    s8 st;
+    u16 h;
+    s32 idx;
+    s32 k;
+
+    if ((s8)w[0x20] != 0) {
+        t = M2C_FIELD(Sys, s16 *, 0xA);
+    } else {
+        t = M2C_FIELD(Sys, s16 *, 8);
+    }
+    st = w[4];
+    switch (st) {
+    case 0:
+        w[4] = st + 1;
+        w[2] = 1;
+        *(s32 *)(w + 0x38) = 0;
+        *(f32 *)(w + 0x30) = (s8)w[0x20] * 0x334;
+        *(f32 *)(w + 0x34) = bt_003_y[w[0x21]];
+        /* fallthrough */
+    case 1:
+        if (op_dead_check(w) == 0) {
+            h = *(&button_config_buff.h[(s8)w[0x20] * 11] + (idx = w[0x21]));
+            if (h == 0xB) {
+                *(s16 *)(w + 0x88) = 0x2D;
+                *(u8 **)(w + 0x2C) = model_work + 0x40;
+            } else if ((u8)idx < 8) {
+                *(s16 *)(w + 0x88) = h + 0x19;
+                *(u8 **)(w + 0x2C) = model_work + 0x40;
+            }
+            if (t >= 10) {
+                if (w[0x21] == 10) {
+                    *(V4f *)(w + 0x60) = op_argb_tbl[7];
+                } else {
+                    *(V4f *)(w + 0x60) = op_argb_tbl[5];
+                }
+            } else {
+                k = (s8)w[0x22];
+                if (k != 0) {
+                    if (w[0x21] == t) {
+                        if (button_config_buff.h[(s8)w[0x20] * 11 + 8] != 0) {
+                            if ((s8)k == 1) {
+                                op_item_flash_sub(w);
+                            } else {
+                                *(V4f *)(w + 0x60) = op_argb_tbl[7];
+                            }
+                        } else if ((s8)k == 2) {
+                            op_item_flash_sub(w);
+                        } else {
+                            *(V4f *)(w + 0x60) = op_argb_tbl[7];
+                        }
+                    } else if (button_config_buff.h[(s8)w[0x20] * 11 + 8] != 0) {
+                        if ((s8)k == 1) {
+                            *(V4f *)(w + 0x60) = op_argb_tbl[8];
+                        } else {
+                            *(V4f *)(w + 0x60) = op_argb_tbl[5];
+                        }
+                    } else if ((s8)k == 2) {
+                        *(V4f *)(w + 0x60) = op_argb_tbl[8];
+                    } else {
+                        *(V4f *)(w + 0x60) = op_argb_tbl[5];
+                    }
+                } else {
+                    *(V4f *)(w + 0x60) = op_argb_tbl[7];
+                }
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(w);
+        break;
+    }
+}
 
 extern f32 bt_003_y[];
 void bt_model_004(u8 *w);
