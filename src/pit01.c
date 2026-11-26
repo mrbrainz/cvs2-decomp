@@ -79,7 +79,7 @@ void Pit01_set(PLW *arg0) {
 
 static void pit01_02();
 static void pit01_03(void *arg0, void *arg1);
-void pit01_00(s32, s32);
+static void pit01_00(s32 arg0, s32 arg1);
 static void pit01_01(s32 arg0, s32 arg1);
 extern u8 model_work[]; void pit01_04();
 static void pit01_mv00(s32 a0) {
@@ -104,7 +104,78 @@ static void pit01_mv00(s32 a0) {
     pit01_04(a0, M2C_FIELD(a0, s32 *, 0x18));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_00);
+static void pit01_00(s32 arg0, s32 arg1) {
+    PLW *pl;
+    PLW *wk;
+    typedef struct { s8 p[0x100]; f32 f100; f32 f104; } PIT_W;
+    f32 r;
+    f32 t;
+
+    wk = (PLW *)arg0;
+    pl = (PLW *)arg1;
+
+    r = (f32)pl->unk_144 / (f32)pl->unk_148;
+    ((PIT_W *)arg0)->f104 = 0.0f;
+    t = 1.0f - r;
+    ((PIT_W *)arg0)->f100 = 0.5f * t;
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_088 = wk->unk_020 * 4;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_002 = 1;
+        wk->unk_004 = wk->unk_004 + 1;
+        wk->disp_flags = 0x4000;
+        ((PIT_W *)wk)->f104 = 0.0f;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_08F = 0;
+        return;
+    case 1:
+        if (r <= 0.75) {
+            ((PIT_W *)wk)->f104 = -0.005f;
+        }
+        if (r <= 0.5) {
+            ((PIT_W *)wk)->f104 = -0.01f;
+        }
+        if (r <= 0.25) {
+            ((PIT_W *)wk)->f104 = -0.015f;
+        }
+        if (pl->unk_1E9 != 3) {
+            return;
+        }
+        if (pl->unk_144 > pl->unk_246) {
+            return;
+        }
+        wk->unk_004 = wk->unk_004 + 1;
+    case 2:
+        if (pl->unk_144 > pl->unk_246) {
+            if (r <= 0.75) {
+                ((PIT_W *)wk)->f104 = -0.005f;
+            }
+            if (r <= 0.5) {
+                ((PIT_W *)wk)->f104 = -0.01f;
+            }
+            if (r <= 0.25) {
+                ((PIT_W *)wk)->f104 = -0.015f;
+            }
+            wk->unk_004 = 1;
+            return;
+        }
+        if (wk->timer2 & 1) {
+            if (--wk->timer < 0) {
+                wk->timer = 0;
+                wk->timer2 ^= 1;
+            }
+        } else {
+            if (++wk->timer > 6) {
+                wk->timer = 6;
+                wk->timer2 ^= 1;
+            }
+        }
+        ((PIT_W *)wk)->f104 = 0.006f - 0.003f * (f32)wk->timer;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_04);
 
