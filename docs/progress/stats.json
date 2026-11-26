@@ -6,14 +6,14 @@
  },
  "library": {
   "functions": 2638,
-  "matched": 607,
-  "include_asm": 2031
+  "matched": 628,
+  "include_asm": 2010
  },
  "total": {
   "functions": 13909,
-  "matched": 11648,
-  "include_asm": 2261
+  "matched": 11669,
+  "include_asm": 2240
  },
- "revision": "017f8ed",
+ "revision": "deb9026",
  "date": "2026-11-26"
 }

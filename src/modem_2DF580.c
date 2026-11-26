@@ -52,7 +52,35 @@ s32 modem_module_initialize_00(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_01);
+s32 sceSifBindRpc(void *, s32, s32);
+typedef struct {
+    u8 pad[0x24];
+    void *serve;
+} SifClientData_01;
+extern SifClientData_01 SearchSif;
+s32 modem_module_initialize_01(void);
+s32 modem_module_initialize_01(void) {
+    if (0 < M2C_FIELD(Sys, s16 *, 8)--) {
+        return 0;
+    }
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    if (sceSifBindRpc(&SearchSif, 0x01270010, 0) < 0) {
+        Sys->unk_000[6] = 0xD;
+        return 0;
+    }
+    if (SearchSif.serve == 0) {
+        M2C_FIELD(Sys, s16 *, 8) = 0xA;
+        if (M2C_FIELD(Sys, s16 *, 0xA)++ >= 0xC) {
+            Sys->unk_000[6] = 0xD;
+        }
+        return 0;
+    }
+    system_modules_bind_flag = 1;
+    Sys->unk_000[6] = 2;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    return 0;
+}
 
 M2C_UNK searchSifCallRpc(M2C_UNK, M2C_UNK, M2C_UNK);
 s32 modem_module_initialize_02(void);
@@ -119,9 +147,62 @@ s32 modem_module_initialize_07(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_08);
+typedef struct {
+    u8 pad[0x24];
+    void *serve;
+} SifClientData_08;
+extern SifClientData_08 ComSif;
+s32 modem_module_initialize_08(void);
+s32 modem_module_initialize_08(void) {
+    if (0 < M2C_FIELD(Sys, s16 *, 8)--) {
+        return 0;
+    }
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    if (sceSifBindRpc(&ComSif, 0x01270020, 0) < 0) {
+        Sys->unk_000[6] = 0xD;
+        return 0;
+    }
+    if (ComSif.serve == 0) {
+        M2C_FIELD(Sys, s16 *, 8) = 0xA;
+        if (M2C_FIELD(Sys, s16 *, 0xA)++ >= 0xC) {
+            Sys->unk_000[6] = 0xD;
+        }
+        return 0;
+    }
+    Sys->unk_000[6] = 9;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_09);
+typedef struct {
+    u8 pad[0x24];
+    void *serve;
+} SifClientData_09;
+extern SifClientData_09 AveWrapSif;
+s32 modem_module_initialize_09(void);
+s32 modem_module_initialize_09(void) {
+    if (0 < M2C_FIELD(Sys, s16 *, 8)--) {
+        return 0;
+    }
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    if (sceSifBindRpc(&AveWrapSif, 0x01270030, 0) < 0) {
+        Sys->unk_000[6] = 0xD;
+        return 0;
+    }
+    if (AveWrapSif.serve == 0) {
+        M2C_FIELD(Sys, s16 *, 8) = 0xA;
+        if (M2C_FIELD(Sys, s16 *, 0xA)++ >= 0xC) {
+            Sys->unk_000[6] = 0xD;
+        }
+        return 0;
+    }
+    modules_bind_flag = 1;
+    Sys->unk_000[6] = 0xA;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    return 0;
+}
 
 s32 modem_module_initialize_10(void);
 s32 modem_module_initialize_10(void) {

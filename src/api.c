@@ -105,7 +105,15 @@ s32 api_dicclose(void) {
 
 INCLUDE_ASM("asm/nonmatchings/api", api_touroku);
 
-INCLUDE_ASM("asm/nonmatchings/api", syn_2to3);
+extern u8 tab_2to3[];
+s32 syn_2to3(s32 arg0);
+s32 syn_2to3(s32 arg0) {
+    arg0 -= 1;
+    if (arg0 < 0 || arg0 >= 0x1E) {
+        return -1;
+    }
+    return tab_2to3[arg0];
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", apis_dicname);
 
