@@ -874,7 +874,45 @@ void option_set_common(void) {
     sel_item00_set();
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", option_set_common_sub);
+M2C_UNK option_set_common_sub() {
+    typedef struct { f32 x, y, z; } OPPos3;
+    typedef struct { s32 v; s8 argb; u8 pad[3]; } OPCommonEnt;
+    extern u8 model_work[];
+    extern OPPos3 op_p3_tbl[];
+    extern OPCommonEnt option_set_common_tbl[];
+    PLW *wk;
+    s32 i;
+    OPCommonEnt *p;
+    f32 one;
+
+    p = option_set_common_tbl;
+    for (i = 0; (u32)i < 3; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_mode_move;
+        wk->disp_flags = 1;
+        wk->unk_002 = 0;
+        wk->vel_x = p->v;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 0;
+        *(OPPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(OPPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(struct op_argb_t *)&wk->alpha = op_argb_tbl[p->argb];
+        if ((one = 1.0f) != wk->scale_x || one != wk->scale_y || one != wk->scale_z) {
+            wk->disp_flags |= 0x400;
+        }
+        if (wk->alpha != 1.0f) {
+            wk->disp_flags |= 0x20;
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+        p++;
+        wk->unk_022 = 0;
+    }
+}
 
 typedef struct { f32 x, y, z; } OPPos3;
 extern u8 model_work[];
