@@ -467,8 +467,47 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
         }
     }
 }
+// P89 test aid (our code): CVS2_TEST_ONE_HP=p1|p2|both keeps that side's vital (PLW +0x144, s16) at 1 so any hit
+// KOs, and CVS2_TEST_FULL_HP=p1|p2|both refills it to max (+0x148). player_work 0x481780 holds two 0x5D0-byte slots
+// (slot 0 = P1 side, slot 1 = P2 side; config/symbol_addrs.txt). It acts only while Sys[0] == 2 (fight scene, P87
+// traces) and only on a live vital (>= 0), so a KO (vital < 0, calc_main) is never undone. Changes the guest: off by
+// default and never on in determinism runs.
+int test_hp_mask(const char *name) {
+    const char *e = std::getenv(name);
+    if (!e || !*e) return 0;
+    const std::string v(e);
+    if (v == "p1") return 1;
+    if (v == "p2" || v == "1") return 2;
+    if (v == "both") return 3;
+    if (v == "off" || v == "0") return 0;
+    throw std::runtime_error(std::string(name) + " must be p1, p2, both or off");
+}
+void test_hp_on_flip(uint64_t n, uint8_t *ram) {
+    static const int one = test_hp_mask("CVS2_TEST_ONE_HP"), full = test_hp_mask("CVS2_TEST_FULL_HP");
+    static bool logged = false;
+    static bool down[2] = {false, false};
+    if (!(one | full)) return;
+    if (!logged) { std::fprintf(stderr, "[test] one-hp mask %d, full-hp mask %d (P89 test aid)\n", one, full); logged = true; }
+    uint32_t sys = 0;
+    std::memcpy(&sys, ram + 0x3F2570, 4);
+    if (!sys || sys >= cvs2::recomp::ram_size || ram[sys] != 2) return;
+    for (int slot = 0; slot < 2; ++slot) {
+        uint8_t *w = ram + 0x481780 + 0x5D0 * slot;
+        int16_t vit, max;
+        std::memcpy(&vit, w + 0x144, 2);
+        std::memcpy(&max, w + 0x148, 2);
+        if (vit < 0 && max > 0 && !down[slot]) std::fprintf(stderr, "[test] flip %llu P%d vital < 0 (KO)\n", static_cast<unsigned long long>(n), slot + 1);
+        down[slot] = vit < 0;
+        if (vit < 0 || max <= 0) continue;
+        int16_t want = vit;
+        if (one & (1 << slot)) want = vit > 1 ? 1 : vit;
+        else if ((full & (1 << slot)) && vit < max) want = max;
+        if (want != vit) std::memcpy(w + 0x144, &want, 2);
+    }
+}
 void trace_on_flip(uint64_t n, PS2Runtime *rt) {
     render_on_flip(n, rt);
+    if (rt) test_hp_on_flip(n, rt->memory().getRDRAM());
     if (!state_trace || !rt) return;
     const uint8_t *ram = rt->memory().getRDRAM();
     uint32_t sys = 0;

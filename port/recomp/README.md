@@ -458,6 +458,27 @@ included), with nothing visibly wrong. Stage names are from the screens, UNVERIF
 Merged coverage of flips 2400 onward: 1,458 bodies (931 matched game in 76 TUs, 110 game asm in 45 TUs, 391 library,
 26 HLE overrides, 0 unmapped), against 660 for the P68 fight.
 
+## Test aid: one-hit KO (P89)
+
+For playtesting and mode sweeps, the probe and the cvs2 player can keep one side at 1 vital so any hit KOs it, or
+refill a side every frame so it never loses. Our code only (`test_hp_on_flip` in probe.cpp); off by default, never
+saved to game.ini, and it changes the guest, so never use it in determinism or parity runs.
+
+| control | effect |
+|---|---|
+| `CVS2_TEST_ONE_HP=p1\|p2\|both` or `cvs2 --one-hp p2` | that side's vital (PLW +0x144, s16) is clamped to 1 each flip |
+| `CVS2_TEST_FULL_HP=p1\|p2\|both` or `cvs2 --full-hp p1` | that side's vital is refilled to its max (+0x148) each flip |
+
+`player_work` 0x481780 holds two 0x5D0-byte PLW slots (slot 0 = P1 side, slot 1 = P2 side). The hook acts only while
+`Sys[0] == 2` (the fight scene in the P87 traces) and only on a live vital (>= 0), so a KO (vital < 0, `calc_main`)
+is never undone and the game's own round and team logic runs unchanged. With either variable set, stderr (game.log
+for cvs2) gets one `[test]` line with the masks and one line per KO. In cvs2 the enemy in arcade is the side you did
+not start on: `--one-hp p2` when you play P1.
+
+2026-11-26, O1 probe, `port/recomp/sweep/st00_C.pad` with `CVS2_TEST_ONE_HP=p2`: P2's bar (RYO on the HUD; the P87 notes say Kyo) shows empty from the round
+start, the first hit KOs P2 (flip 3048, round 1) and again in round 2 (3792), against a time-out at 7842 without the
+aid (P87). P68 parity with the aid unset: 2,600 state flips and frame hashes match try/scratch/p68/run_a.
+
 ## VU1 execution trace and replay (P91)
 
 `port/recomp/vu1_trace.cpp` records every VU1 microprogram execution and replays it; findings and the

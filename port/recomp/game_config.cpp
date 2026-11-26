@@ -94,11 +94,18 @@ GameConfig load_game_config(int argc, char **argv) {
                          "            [--fullscreen on|off] [--aspect 4:3|stretch] [--scale fit|integer]\n"
                          "            [--filter linear|nearest] [--vsync on|off] [--hidpi on|off]\n"
                          "            [--deinterlace adaptive|weave|field]\n"
+                         "Testing (not saved): [--one-hp p1|p2|both] keeps that side at 1 vital,\n"
+                         "            [--full-hp p1|p2|both] refills it every frame.\n"
                          "Settings are saved in game.ini. F11 or Cmd+Ctrl+F toggles fullscreen.\n";
             c.help = true; return c;
         }
         if (arg.size() < 3 || arg.substr(0, 2) != "--" || ++i == argc)
             throw std::runtime_error("Invalid option: " + arg);
+        // P89 test aid, never saved to game.ini: --one-hp p2 (any hit KOs the enemy), --full-hp p1 (you never lose)
+        if (arg == "--one-hp" || arg == "--full-hp") {
+            setenv(arg == "--one-hp" ? "CVS2_TEST_ONE_HP" : "CVS2_TEST_FULL_HP", argv[i], 1);
+            continue;
+        }
         set_value(c, arg.substr(2), argv[i]);
     }
     write_settings(c);
