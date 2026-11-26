@@ -937,49 +937,6 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P136",
-    "order": 76.65,
-    "phase": "Q10",
-    "size": "M",
-    "status": "In progress",
-    "note": "2026-11-26 (6f006c78 and the docs commit): built with the user's agreement on 2026-11-25: (1) text check = macOS Vision OCR (tools/hd_ocr.swift) of source vs candidate with a dictionary rule; it flags the HUD atlas, NOLLIONAIRE and two more logos, and nothing else among 75 candidates; (2) ladder rules by class, max_side and per-key marks, seedvr2-smooth (Lanczos input) for portraits of 64 px or less, lanczos-alpha for noise/soft/fine_text marks (4 keys marked by hand); (3) hd_coord.py try RECIPE KEY.. for A/B. Pixel metrics (SSIM, difference, windowed structure) and Vision face landmarks were tried and rejected: they do not separate changed faces or lost detail (docs/hd-pipeline.md Validation). Run 3 A/B on both Macs (42 candidates): smooth input keeps faces and letters closer (HUD 3/73 damaged words vs 13/73) but adds grain; class ladders stay on seedvr2-lab-bleed. Open: the user's side-by-side check of the run-3 candidates in the gallery (done_when).",
-    "depends": [
-     "P132"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/hd-pipeline.md Run 2, Recipes and Validation",
-     "tools/hd_recipes.py",
-     "tools/hd_recipes/recipes.toml",
-     "tools/hd_post.py"
-    ],
-    "title": "HD pipeline: recipe ladders for small portraits, text and noise-like textures, plus a changed-detail check",
-    "description": "Run 2 (2026-11-25, 37 textures, all seedvr2-lab-bleed) showed SeedVR2 at 4x repaints 64x64 portraits (afs02_017_2_0, 049_2_0, 068_2_0, 105_2_0: new eyes, mouths, skin; 128x128 afs02_087_0_0 less so), damages small or degraded text (afs02_010_m20_0 MILLIONAIRE -> NOLLIONAIRE, afs02_240_m105a0_0 HERE COMES A, invented sign text on afs02_500_m1d520_0) and invents structure in noise-like textures (fire afs02_252_m4540_0, noise afs02_258_m100_0, glow afs02_515_m14b20_0 loses its rays). No soft metric flagged any of these (they measure colour and position only; the glow had drift 0.49, corr 0.999). Work: (1) let a ladder depend on source size and on a per-key marker (text, noise) as well as class, since recipes.toml has only per-class ladders and per-key overrides today; (2) pick and test recipes for those cases (e.g. lanczos-alpha or a lower-strength or 2x+2x SeedVR2 for 64x64 portraits, a text-safe route for text atlases and logos, plain resize for noise-like textures); (3) add a soft check that compares structure at source resolution (edges or gradients after box-downscaling) so repainted faces, changed letters and lost detail are flagged. Retest on the run-2 keys (contact sheets via the scratch script try/scratch/hd_run2/eval.py, gitignored; candidates in coord.db ids 67-103).",
-    "done_when": "The run-2 problem keys get a recipe by size or mark and the user has compared the new candidates side by side in the gallery (approve or reject); the text check flags the damaged-text cases of run 2 without flagging the glyph atlases (done, tests in tools/test_hd_pipeline.py); recipes, rules, marks, the text check and the rejected pixel metrics are documented in docs/hd-pipeline.md. Changed faces stay a human call (agreed 2026-11-25), not a metric.",
-    "origin": "HD pipeline run 2 evaluation 2026-11-25; user asked for the ticket."
-   },
-   {
-    "id": "P137",
-    "order": 76.66,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P136"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/hd-pipeline.md Run 2, States, Validation",
-     "tools/hd_coord.py",
-     "tools/hd_recipes.py",
-     "tools/hd_recipes/recipes.toml"
-    ],
-    "title": "HD pipeline: automatic approval by calibrated thresholds, with an audit sample",
-    "description": "Human review of every candidate does not scale (178,440 keys: 177,269 sprite chars, 875 unique textures). Add a per-recipe, per-class approval policy in recipes.toml (thresholds on the soft metrics plus P136's text check). A candidate that passes the hard gates and every threshold becomes state auto_approved: the pack file is written at once and marked automatic (policy id and version recorded). Anything else stays in_review as an outlier. P136 showed no pixel metric detects changed faces or lost faint detail, so a policy may only cover what its checks can see. Generative recipes (seedvr2*) on portraits, and any class where calibration finds unflagged rejections, stay human-reviewed (about 430 portrait keys, a few hours). Likely candidates for automatic approval: exact or faithful recipes (nearest-index, lanczos-alpha) and classes whose calibration sample shows no unflagged rejections. Thresholds come from user decisions: hd_coord.py calibrate draws a stratified random sample per class and recipe (default 40) for review, then reports per policy how many sample rejections its thresholds would have caught and how many approvals they would hold back. A policy is off until the user accepts it. After that, a random share of auto-approvals (default 2%) is queued for audit; if audited rejections for a class and recipe exceed a set rate, its policy is suspended and its new candidates go back to manual review.",
-    "done_when": "With policies accepted from a calibration sample, the classes and recipes they cover are decided automatically except candidates the checks flag, which stay in review, and generative portraits always go to review; the audit sample and the suspension rule work in tests (synthetic fixtures); hd_coord.py report shows auto versus human approvals, audit results and policy state per class and recipe; documented in docs/hd-pipeline.md.",
-    "origin": "User 2026-11-25 after run 2: cannot approve 180,000 images by hand; threshold for automatic approval, check the outliers."
-   },
-   {
     "id": "P138",
     "order": 76.67,
     "phase": "Q10",
@@ -1048,6 +1005,8 @@
    "P128",
    "P132",
    "P134",
+   "P136",
+   "P137",
    "P139",
    "P23",
    "P24",
