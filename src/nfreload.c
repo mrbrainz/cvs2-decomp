@@ -25,7 +25,50 @@ loop_1:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBin);
+s32 ADXF_GetFsizeSct(s32);
+s32 ADXF_Open(s32, M2C_UNK);
+s32 ADXF_OpenAfs(s32, s32);
+M2C_UNK ADXF_ReadNw(s32, s32, s32);
+M2C_UNK ADXM_WaitVsync();
+extern u8 RomData[];
+s32 LoadBin(s32 arg0, M2C_UNK arg1);
+s32 LoadBin(s32 arg0, M2C_UNK arg1) {
+    s32 h;
+    s32 size;
+    s32 stat;
+    s32 *p;
+    s32 idx;
+    s32 afs;
+
+    afs = (arg0 >> 0x10) & 0xFFFF;
+    idx = arg0 & 0xFFFF;
+    if (afs == 0) {
+        afs = 2;
+    }
+    p = (s32 *)(RomData + idx * 4);
+    do {
+retry:
+        while (adxf_open_ck() == 0) {
+            ADXM_WaitVsync();
+        }
+        if (afs == 0) {
+            h = ADXF_Open(*p, 0);
+        } else {
+            h = ADXF_OpenAfs(afs, idx);
+        }
+        while (h == 0) {
+            goto retry;
+        }
+        size = ADXF_GetFsizeSct(h);
+        ADXF_ReadNw(h, size, arg1);
+        do {
+            ADXM_WaitVsync();
+            stat = ADXF_GetStat(h);
+        } while (stat == 2);
+        ADXF_Close(h);
+    } while (stat != 3);
+    return size;
+}
 
 extern u8 LoadQArea[];
 void LoadBinReq(s32 arg0, s32 arg1);
@@ -55,10 +98,6 @@ s32 LoadReqKill(void) {
     return memset((s32) load_w.a, 0, 0x10);
 }
 
-s32 ADXF_GetFsizeSct(s32);
-s32 ADXF_Open(s32, M2C_UNK);
-s32 ADXF_OpenAfs(s32, s32);
-M2C_UNK ADXF_ReadNw(s32, s32, s32);
 s32 adxf_open_ck();extern u8 RomData[];
 extern s32 load_err;
 extern s32 rsct;
