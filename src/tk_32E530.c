@@ -221,11 +221,61 @@ static void tk_WinLose_re(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_cursor_re);
+extern s8 net_cursor[2];
+extern s8 net_push_on[2];
+extern s16 rebattle_timer;
+extern f32 re_cursor_pos_x_tbl[];
+static void tk_cursor_re(PLW *wk);
+static void tk_cursor_re(PLW *wk) {
+    u8 buf2[8];
+    u8 buf[8];
+    s16 n;
+    s8 r;
+
+    r = wk->unk_004;
+    switch (r) {
+    case 0:
+        wk->unk_004 = r + 1;
+        wk->unk_005 = 0;
+        wk->unk_034 = -121.0f;
+        wk->unk_038 = 0.0f;
+    case 1:
+        if (wk->unk_005 == 0) {
+            if (wk->unk_020 == USER_PL_ID) {
+                n = rebattle_timer;
+                if (n < 0) {
+                    n = 0;
+                }
+                nfSetColor(4);
+                sprintf(buf, anon_76_003E00E0, (u16)(n / 60));
+                han2zen(buf, buf2);
+                nfDisp(554.0f, 402.0f, 1245.0f, buf2);
+            }
+            if (net_push_on[wk->unk_020] == 0) {
+                wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+                tk_bright_sub(wk);
+                break;
+            }
+            wk->unk_005++;
+            wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+            netInit_Cursor(wk);
+            break;
+        }
+        wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+        if (tk_kettei_sub(wk) != 0) {
+            wk->unk_004++;
+        }
+        break;
+    case 2:
+        wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+        tk_kettei_sub(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_plate_re);
 
-void tk_cursor_re();
+static void tk_cursor_re(PLW *wk);
 extern s16 BATTLE_CNT;
 extern u8 MAX_REBATTLE;
 extern f32 re_cursor_pos_x_tbl[];
