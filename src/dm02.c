@@ -576,7 +576,89 @@ void dm02_move_017(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set);
+typedef struct { u16 id; s8 pos; u8 ang; s8 f4; s8 f5; s8 f6; s8 f7; s16 timer; } DM02_SET;
+extern DM02_SET dm02_00_tbl[22];
+extern DM02_SET dm02_00_tbl2[4];
+extern f32 dm02_ang_tbl[5][3];
+void dm02_00_set(PLW *wk);
+void dm02_00_set(PLW *wk) {
+    typedef struct { f32 x, y, z; } V3;
+    PLW *w;
+    PLW *w2;
+    s32 i;
+    DM02_SET *t;
+    PLW *par;
+    DM02_SET *t2;
+    s32 j;
+
+    t = dm02_00_tbl;
+    for (i = 0; i < 22U; i++) {
+        if ((w = Pull_work(0, 5, 1)) == 0) {
+            return;
+        }
+        w->move = dm02_move;
+        w->unk_002 = 0;
+        w->vel_x = t->id;
+        w->unk_088 = (s16)w->vel_x;
+        w->unk_02C = model_work + 0x40;
+        *(V3 *)&w->unk_030 = *(V3 *)dm02_pos_tbl[t->pos];
+        *(V3 *)&w->unk_07C = *(V3 *)dm02_ang_tbl[t->ang];
+        w->timer = t->timer;
+        w->unk_023 = t->f5;
+        w->unk_021 = t->f6;
+        w->unk_022 = t->f4;
+        w->timer2 = 0;
+        t++;
+        w->disp_flags = 1;
+    }
+    t2 = dm02_00_tbl2;
+    for (j = 0; j < 4U; j++, t2++) {
+        if ((par = Pull_work(0, 5, 1)) == 0) {
+            return;
+        }
+        par->move = dm02_move;
+        par->unk_002 = 0;
+        par->vel_x = t2->id;
+        par->unk_088 = (s16)par->vel_x;
+        par->unk_02C = model_work + 0x40;
+        *(V3 *)&par->unk_030 = *(V3 *)dm02_pos_tbl[t2->pos];
+        *(V3 *)&par->unk_07C = *(V3 *)dm02_ang_tbl[t2->ang];
+        par->timer = t2->timer;
+        par->unk_023 = t2->f5;
+        par->unk_021 = t2->f6;
+        par->unk_022 = t2->f4;
+        par->timer2 = 0;
+        par->disp_flags = 1;
+        w2 = Pull_work((s32)par, 5, 2);
+        if (w2 == 0) {
+            return;
+        }
+        w2->move = dm02_move;
+        w2->unk_002 = 0;
+        w2->vel_x = j + 0x61;
+        w2->unk_088 = (s16)w2->vel_x;
+        w2->unk_02C = model_work + 0x40;
+        *(V3 *)&w2->unk_030 = *(V3 *)&par->unk_030;
+        *(V3 *)&w2->unk_07C = *(V3 *)&par->unk_07C;
+        w2->timer = par->timer;
+        w2->unk_023 = 0xF;
+        w2->unk_021 = j & 1;
+        if (j >= 2) {
+            w2->unk_022 = 1;
+            w2->scale_x = 0.0f;
+            w2->scale_y = 0.2f;
+            w2->scale_z = 1.0f;
+        } else {
+            w2->unk_022 = 0;
+            w2->scale_x = 1.0f;
+            w2->scale_y = 0.16799999773f;
+            w2->scale_z = 0.0f;
+        }
+        w2->timer2 = 0;
+        w2->disp_flags = 0x401;
+        w2->owner = par;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set2_sub);
 
