@@ -122,7 +122,60 @@ static s32 chat_lever_down_ck(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/chat", chat_msg_add);
+char *strcpy(char *, const char *);
+s32 strlen(const char *);
+s32 check_code(s32 arg0);
+void chat_msg_add(char *name, char *head, char *msg, s32 c0, s32 c1, s32 c2, s32 c3);
+void chat_msg_add(char *name, char *head, char *msg, s32 c0, s32 c1, s32 c2, s32 c3) {
+    char buf[41];
+    s32 len;
+    s32 lim;
+    s32 i;
+    char *p;
+
+    strcpy((char *)cd + *(s32 *)(cd + 0xCE4) * 8, name);
+    strcpy((char *)cd + *(s32 *)(cd + 0xCE4) * 17 + 0x190, head);
+    ((u8 *)(*(s32 *)(cd + 0xCE4) + cd))[0xCF0] = c0;
+    ((u8 *)(*(s32 *)(cd + 0xCE4) + cd))[0xD22] = c1;
+    ((u8 *)(*(s32 *)(cd + 0xCE4) + cd))[0xD54] = c2;
+    ((u8 *)(*(s32 *)(cd + 0xCE4) + cd))[0xD86] = c3;
+    if (*name != 0) {
+        len = strlen(head) + 13;
+        len += strlen(msg);
+        lim = 64 - (strlen(head) + 13);
+    } else {
+        len = strlen(head) + 1;
+        len += strlen(msg);
+        lim = 64 - (strlen(head) + 1);
+    }
+    if (len > 64) {
+        i = 0;
+        do {
+            if (check_code((u8)*msg) == 0) {
+                if (i + 1 >= lim) {
+                    break;
+                }
+                buf[i] = msg[0];
+                buf[i + 1] = msg[1];
+                i += 2;
+                msg += 2;
+            } else {
+                buf[i] = *msg;
+                i++;
+                msg++;
+            }
+        } while (i < lim);
+        buf[i] = 0;
+        strcpy((char *)cd + *(s32 *)(cd + 0xCE4) * 41 + 0x4E2, buf);
+        line_up();
+        p = (char *)cd; p[*(s32 *)(p + 0xCE4) * 17 + 0x190] = 0;
+        strcpy((char *)cd + *(s32 *)(cd + 0xCE4) * 41 + 0x4E2, msg);
+        line_up();
+        return;
+    }
+    strcpy((char *)cd + *(s32 *)(cd + 0xCE4) * 41 + 0x4E2, msg);
+    line_up();
+}
 
 void chat_msg_clean(void) {
     memset(cd, 0, 0xDB8);
