@@ -689,6 +689,50 @@ flips/s with or without it before the CLUT change, and 59.1 with it against 60.9
 
 At about 60 flips/s the fight runs near the NTSC rate; holding it exactly is P94.
 
+## GS GPU backend, step 1: 1x compare mode (P104, in progress)
+
+`CVS2_GS_GPU=compare` (off by default) draws every frame a second time on the SDL3 GPU through the renderer HAL
+(`port_hal.h`, GS rules) and compares it with the CPU raster. The CPU raster stays the authority: VRAM, readbacks
+and the presented picture are unchanged, so the P68 hashes match with the mode off and on. Code: `gs_gpu.cpp/.h`, hooks in
+`gs_raster.cpp`; draw conversion shared with `hal_replay` (`port/include/port_gscap_hal.h`).
+
+- **Recording.** Each draw is recorded on the GS worker just before the CPU raster draws it (Submit, or the hazard-free
+  piece of a SubmitRun with its CLUT snapshot). Its texture is decoded with the raster's own sampler into a cache keyed
+  by TEX0/TEXA/size (+ CLUT contents for indexed formats). Transfers, VRAM writes, clears and draw targets bump a
+  generation per 8 KiB page, and a cached texture over a bumped page is decoded again.
+- **Drawing.** `Present` (EE thread, worker drained) makes every SDL call. It draws the target most draws went to:
+  first its VRAM contents at the frame's first draw, then the draws at scale 1. It reads the result back and compares RGB.
+- **Log.** Every `CVS2_GS_GPU_LOG` frames (default 300) a line reports frames compared and exact, draws, off-screen
+  draws, feedback draws, points/lines, RGB-different and >8 pixels per frame, max delta, texture decodes and GPU ms.
+  `CVS2_GS_GPU_DUMP=<prefix> CVS2_GS_GPU_DUMP_FLIPS=a,b` writes GPU, CPU and diff PNGs, the draw list and the first
+  textures. `CVS2_GS_GPU_NOCACHE=1` decodes every draw's texture (cache check).
+- **HAL fixes found by it** (`host_hal_batch.c`, `host_gpu_sdl3.c`, `port_hal.h`):
+  - TEST.AFAIL FB_ONLY/ZB_ONLY/RGB_ONLY are now two passes: the draw with failing pixels discarded, then the inverted
+    alpha test writing only what AFAIL allows. The shader used to discard ZB_ONLY pixels, so the game's Z resets
+    between layers (full-screen alpha-0 sprites) never happened, and the fighters' ice reflections covered the HUD.
+  - STQ sprites (PRIM FST 0) take texel floor(uv * size) instead of the FST 1/16 snap (`PortHalState.texel_floor`).
+
+2026-11-26, macOS arm64 (Metal), O1 probe, P68 pad (300-frame windows, 640x224 field targets of 143,360 px):
+
+| frames | >8 px per frame (worst) | notes |
+|---|---|---|
+| title flip 760 | 9 | 38,405 RGB-different, max 114: P83 replay level (6 >8) |
+| CRI/ADX logo 300-600 | 6,908 | STQ sprites minified 2:1, see below |
+| menus 900-1800 | 36-115 (worst 475) | |
+| fight 2100-2600 | 185-208 (worst 562) | was 1,000+ before the AFAIL fix |
+
+Every frame is compared (no off-screen or feedback draws on the display target in P68; one off-screen draw in 900 frames).
+Most RGB-different pixels are +1, from GPU blend rounding against the GS floor, the unsupported rule documented in P83.
+GPU frame time is 1.3-1.8 ms on average, readback included. Texture decode on the GS worker is 0.8-0.9 ms a frame in the fight.
+
+**Open (P104 not done): STQ sprite texel rounding.** The CPU raster computes an STQ sprite's texel as float steps
+(pixel centre / span, lerp, / width, * width, truncate) under the guest's round-toward-zero mode. Where the exact value
+is a whole texel, the result lands at k or just below it, depending on the operands. The logo rows at exact boundaries
+come out at 56.99... (texel 56) on the CPU and 57.0 on the GPU. The name labels land exactly on k. No constant bias
+fits both: 0.001 texel fixed the logo (6,908 -> 384) but broke the fight labels (139 -> 421). The fix is to repeat
+those steps in the shader with round-toward-zero emulated through FMA error terms, from per-sprite rectangle and UV
+values passed as vertex attributes.
+
 ## Native matched bodies in the fight (P85)
 
 Route step after P68: matched C replaces recompiled bodies only where pointer-safe. `tools/recomp_native_bodies.py`

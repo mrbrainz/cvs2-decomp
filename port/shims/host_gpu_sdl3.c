@@ -299,7 +299,7 @@ static void s_draw(const PortHalBatch *b) {
         }
     }
     if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
-    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = b->prim == PORT_HAL_SPRITES && b->state.rules == 1;
+    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
     ndq++;
     vused += need;
 }

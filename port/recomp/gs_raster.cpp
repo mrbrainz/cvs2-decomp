@@ -3,6 +3,7 @@
 // so output is bit-identical; only the texture page cache and the single-threaded loop are replaced.
 
 #include "gs_raster.h"
+#include "gs_gpu.h"
 
 #include "runtime/gs/ps2_gs_common.h"
 #include "runtime/gs/ps2_gs_memory.h"
@@ -248,6 +249,7 @@ GsRasterBackend::GsRasterBackend()
     if (const char *env = std::getenv("CVS2_GS_BANDS"))
         bands = std::atoi(env);
     m_bands = std::clamp(bands, 1, 16);
+    m_gpu = GsGpuShadow::create();
     for (int i = 1; i < m_bands; ++i)
         m_threads.emplace_back([this, i] { bandLoop(i); });
 }
@@ -421,6 +423,35 @@ static void capturePostIfPending(GsRasterBackend &backend)
     c.postWritten = true;
 }
 
+// One GS draw as a capture record (port_gscap.h), texture id left 0. Shared by the capture and the GPU backend (P104).
+void GsRasterBackend::fillCapDraw(const GSPrimitiveBatch &batch, PortGsCapDraw &d)
+{
+    const GSDrawState &st = batch.state;
+    const auto &ctx = st.context;
+    d.prim = static_cast<uint8_t>(st.prim.type);
+    d.flags = (st.prim.tme ? 1 : 0) | (st.prim.abe ? 2 : 0) | (st.prim.fst ? 4 : 0) | (st.prim.iip ? 8 : 0) |
+              (st.prim.fge ? 16 : 0) | (ctx.tex0.tcc ? 32 : 0) | (st.linearFilter ? 64 : 0);
+    d.tfx = ctx.tex0.tfx;
+    d.nvtx = batch.vertexCount;
+    d.tw = st.textureWidth;
+    d.th = st.textureHeight;
+    d.fbp = ctx.frame.fbp; d.fbw = ctx.frame.fbw; d.fpsm = ctx.frame.psm; d.fbmsk = ctx.frame.fbmsk;
+    d.zbp = ctx.zbuf.zbp; d.zpsm = ctx.zbuf.psm; d.zmsk = ctx.zbuf.zmask ? 1u : 0u;
+    d.sx0 = ctx.scissor.x0; d.sx1 = ctx.scissor.x1; d.sy0 = ctx.scissor.y0; d.sy1 = ctx.scissor.y1;
+    d.alpha = ctx.alpha; d.test = ctx.test; d.clamp = ctx.clamp;
+    d.pabe = st.pabe ? 1u : 0u; d.fba = static_cast<uint32_t>(ctx.fba);
+    const float ofx = static_cast<float>(ctx.xyoffset.ofx >> 4), ofy = static_cast<float>(ctx.xyoffset.ofy >> 4);
+    for (int i = 0; i < batch.vertexCount && i < 3; ++i)
+    {
+        const GSVertex &v = batch.vertices[i];
+        PortGsCapVtx &o = d.v[i];
+        o.x = v.x - ofx; o.y = v.y - ofy; o.z = static_cast<float>(v.z);
+        o.s = v.s; o.t = v.t; o.q = v.q;
+        o.u = v.u / 16.0f; o.v = v.v / 16.0f;
+        o.r = v.r; o.g = v.g; o.b = v.b; o.a = v.a; o.fog = v.fog;
+    }
+}
+
 // Called for every batch before it is drawn (submission order). Draws while flip_count() == flip are frame flip+1's
 // content in this runtime's numbering (flip_count increments when the game calls flFlip).
 void GsRasterBackend::captureBatch(const GSPrimitiveBatch &batch)
@@ -487,28 +518,7 @@ void GsRasterBackend::captureBatch(const GSPrimitiveBatch &batch)
         snapshot(PORT_GSCAP_BASE, c.target);
     }
     PortGsCapDraw d{};
-    d.prim = static_cast<uint8_t>(st.prim.type);
-    d.flags = (st.prim.tme ? 1 : 0) | (st.prim.abe ? 2 : 0) | (st.prim.fst ? 4 : 0) | (st.prim.iip ? 8 : 0) |
-              (st.prim.fge ? 16 : 0) | (ctx.tex0.tcc ? 32 : 0) | (st.linearFilter ? 64 : 0);
-    d.tfx = ctx.tex0.tfx;
-    d.nvtx = batch.vertexCount;
-    d.tw = st.textureWidth;
-    d.th = st.textureHeight;
-    d.fbp = ctx.frame.fbp; d.fbw = ctx.frame.fbw; d.fpsm = ctx.frame.psm; d.fbmsk = ctx.frame.fbmsk;
-    d.zbp = ctx.zbuf.zbp; d.zpsm = ctx.zbuf.psm; d.zmsk = ctx.zbuf.zmask ? 1u : 0u;
-    d.sx0 = ctx.scissor.x0; d.sx1 = ctx.scissor.x1; d.sy0 = ctx.scissor.y0; d.sy1 = ctx.scissor.y1;
-    d.alpha = ctx.alpha; d.test = ctx.test; d.clamp = ctx.clamp;
-    d.pabe = st.pabe ? 1u : 0u; d.fba = static_cast<uint32_t>(ctx.fba);
-    const float ofx = static_cast<float>(ctx.xyoffset.ofx >> 4), ofy = static_cast<float>(ctx.xyoffset.ofy >> 4);
-    for (int i = 0; i < batch.vertexCount && i < 3; ++i)
-    {
-        const GSVertex &v = batch.vertices[i];
-        PortGsCapVtx &o = d.v[i];
-        o.x = v.x - ofx; o.y = v.y - ofy; o.z = static_cast<float>(v.z);
-        o.s = v.s; o.t = v.t; o.q = v.q;
-        o.u = v.u / 16.0f; o.v = v.v / 16.0f;
-        o.r = v.r; o.g = v.g; o.b = v.b; o.a = v.a; o.fog = v.fog;
-    }
+    fillCapDraw(batch, d);
     if (st.prim.tme)
     {
         // Decode the whole texture through the same sampler the raster uses (point, fst texel centres, no clamp).
@@ -559,6 +569,8 @@ void GsRasterBackend::Submit(const GSPrimitiveBatch &batch)
     if (!m_vram || batch.vertexCount == 0u)
         return;
     captureBatch(batch);
+    if (m_gpu)
+        m_gpu->record(batch, *this, nullptr);
     drawPrimitive(batch, {0, 1});
     capturePostIfPending(*this);
 }
@@ -1229,6 +1241,9 @@ void GsRasterBackend::SubmitRun(const RunItem *items, size_t count, int round)
             clutPointers.resize(n);
             for (size_t k = 0; k < n; ++k)
                 clutPointers[k] = snaps[pieceClut[k]].data();
+            if (m_gpu)  // P104: before the piece draws, VRAM holds what its draws sample
+                for (size_t k = 0; k < n; ++k)
+                    m_gpu->record(*pieceBatches[k], *this, clutPointers[k]);
             if (m_bands > 1 && pixels >= 8192u)
             {
                 ++g_stats.banded; g_stats.bandedBatches += n; g_stats.bandedPixels += pixels;
@@ -1391,6 +1406,96 @@ void GsRasterBackend::bandLoop(int index)
                 m_poolDone.notify_one();
         }
     }
+}
+
+}  // namespace cvs2::recomp
+
+// ---- P104 GS GPU backend hooks ---------------------------------------------------------------------------------
+
+namespace cvs2::recomp {
+
+void GsRasterBackend::BeginTransfer(const GSTransferCommand &command)
+{
+    m_lib.BeginTransfer(command);
+    m_xferBegin = m_xferEnd = 0;
+    if (m_gpu && command.direction != 1u)  // host-to-local or local-to-local: the destination changes
+    {
+        const GSBitBltBuf &b = command.bitbltbuf;
+        pixelRange(b.dpsm, b.dbp, b.dbw, static_cast<int>(command.trxpos.dsax) + command.trxreg.rrw - 1,
+                   command.trxpos.dsay, static_cast<int>(command.trxpos.dsay) + command.trxreg.rrh - 1, m_xferBegin, m_xferEnd);
+        m_gpu->touch(m_xferBegin, m_xferEnd);
+    }
+}
+
+void GsRasterBackend::UploadImage(const uint8_t *data, uint32_t sizeBytes)
+{
+    m_lib.UploadImage(data, sizeBytes);
+    if (m_gpu)
+        m_gpu->touch(m_xferBegin, m_xferEnd);
+}
+
+void GsRasterBackend::WriteVram(uint32_t psm, uint32_t base, uint32_t bw, uint32_t x, uint32_t y, uint32_t value)
+{
+    m_lib.WriteVram(psm, base, bw, x, y, value);
+    if (m_gpu)
+    {
+        uint32_t b, e;
+        pixelRange(static_cast<uint8_t>(psm), base, bw, static_cast<int>(x), static_cast<int>(y), static_cast<int>(y), b, e);
+        m_gpu->touch(b, e);
+    }
+}
+
+bool GsRasterBackend::ClearFramebuffer(const GSContext &context, uint32_t rgba)
+{
+    if (m_gpu)
+    {
+        GSDrawState st;
+        st.context = context;
+        uint32_t b, e;
+        targetBytes(st, false, b, e);
+        m_gpu->touch(b, e);
+    }
+    return m_lib.ClearFramebuffer(context, rgba);
+}
+
+PresentationFrame GsRasterBackend::Present(const GSPresentationRequest &request)
+{
+    if (m_gpu)
+        m_gpu->present(*this);
+    return m_lib.Present(request);
+}
+
+void GsRasterBackend::decodeTexture(const GSDrawState &state, const uint16_t *clut, std::vector<uint32_t> &out) const
+{
+    GSDrawState ds = state;
+    ds.prim.fst = true;
+    ds.context.clamp = 0;
+    ds.linearFilter = false;
+    const int w = std::max<int>(1, state.textureWidth), h = std::max<int>(1, state.textureHeight);
+    out.resize(static_cast<size_t>(w) * h);
+    const uint16_t *saved = t_clut;
+    t_clut = clut;
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            out[static_cast<size_t>(y) * w + x] = sampleTexture(ds, 0.f, 0.f, 1.f, static_cast<uint16_t>(x * 16), static_cast<uint16_t>(y * 16));
+    t_clut = saved;
+}
+
+void GsRasterBackend::textureBytes(const GSDrawState &state, uint32_t &begin, uint32_t &end)
+{
+    const GSTex0Reg &t = state.context.tex0;
+    pixelRange(t.psm, t.tbp0, t.tbw, std::max<int>(1, state.textureWidth) - 1, 0, std::max<int>(1, state.textureHeight) - 1, begin, end);
+}
+
+void GsRasterBackend::targetBytes(const GSDrawState &state, bool z, uint32_t &begin, uint32_t &end)
+{
+    const auto &ctx = state.context;
+    const uint32_t fbw = std::max<uint32_t>(ctx.frame.fbw, 1u);
+    const int sx1 = std::min<int>(ctx.scissor.x1, static_cast<int>(fbw * 64u) - 1), sy0 = ctx.scissor.y0, sy1 = ctx.scissor.y1;
+    if (z)
+        pixelRange(ctx.zbuf.psm, framePageBaseToBlock(ctx.zbuf.zbp), fbw, sx1, sy0, sy1, begin, end);
+    else
+        pixelRange(ctx.frame.psm, framePageBaseToBlock(ctx.frame.fbp), fbw, sx1, sy0, sy1, begin, end);
 }
 
 }  // namespace cvs2::recomp

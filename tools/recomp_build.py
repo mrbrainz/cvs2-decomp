@@ -90,7 +90,7 @@ def main():
         sdl_cflags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'sdl3'], text=True))
     except Exception:
         sdl_cflags = []
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'gs_raster.cpp', 'sound_hle.cpp', 'native_bodies.cpp', 'vu1_trace.cpp', 'vu1_native.cpp', 'frame_pacing.cpp', 'disc_image.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'gs_raster.cpp', 'gs_gpu.cpp', 'sound_hle.cpp', 'native_bodies.cpp', 'vu1_trace.cpp', 'vu1_native.cpp', 'frame_pacing.cpp', 'disc_image.cpp']]
     # P85: tools/recomp_native_bodies.py output (table for native_bodies.cpp, objects linked into the probe)
     native_dir = root/'port/build/native-bodies'
     native_objects = [l for l in (native_dir/'objects.txt').read_text().splitlines() if l] if (native_dir/'objects.txt').exists() else []
@@ -160,7 +160,7 @@ def main():
     def compile_one(source, game=False):
         obj = output/('game.o' if game else source.stem+'.o')
         # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
-        source_flags = flags + (['-O2'] if source.name in ('gs_raster.cpp', 'vu1_native.cpp') else [])
+        source_flags = flags + (['-O2'] if source.name in ('gs_raster.cpp', 'gs_gpu.cpp', 'vu1_native.cpp') else [])
         if source.name == 'game_config.cpp':
             source_flags += sdl_cflags
         if game:

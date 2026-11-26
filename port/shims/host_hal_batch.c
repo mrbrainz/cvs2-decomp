@@ -54,7 +54,33 @@ void port_hal_submit_begin(const PortHalGpu *gpu) {
     s_q_nomerge = getenv("CVS2_HAL_NOMERGE") != NULL;
 }
 
+static void hal_q_add(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t count);
+
+/* P104: TEST.AFAIL other than KEEP writes part of a pixel that fails the alpha test (FB_ONLY colour, ZB_ONLY Z,
+ * RGB_ONLY colour without alpha), which a fragment shader cannot do: it either writes the whole pixel or none.
+ * Such a draw goes as two passes over disjoint pixels: the draw with failing pixels discarded, then the inverted
+ * alpha test writing only what AFAIL allows. ZB_ONLY with alpha 0 is how the game clears Z between layers. */
+static uint8_t hal_atst_invert(uint8_t a) {
+    static const uint8_t inv[8] = { PORT_HAL_ATST_ALWAYS, PORT_HAL_ATST_NEVER, PORT_HAL_ATST_GEQUAL, PORT_HAL_ATST_GREATER,
+                                    PORT_HAL_ATST_NOTEQUAL, PORT_HAL_ATST_LESS, PORT_HAL_ATST_LEQUAL, PORT_HAL_ATST_EQUAL };
+    return inv[a & 7];
+}
+
 void port_hal_submit(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t count) {
+    if (st->afail == 0 || st->atst == PORT_HAL_ATST_ALWAYS) { hal_q_add(prim, st, v, count); return; }
+    PortHalState pass = *st, fail = *st;
+    pass.afail = 0;
+    if (pass.atst != PORT_HAL_ATST_NEVER) hal_q_add(prim, &pass, v, count);
+    fail.afail = 0;
+    fail.atst = hal_atst_invert(st->atst);
+    if (st->afail == 1) fail.zwrite = 0;                                     /* FB_ONLY: colour, no Z */
+    else if (st->afail == 2) { fail.colour_mask = 0xFFFFFFFFu; fail.blend = 0; }  /* ZB_ONLY: Z, no colour */
+    else { fail.zwrite = 0; fail.colour_mask |= 0xFF000000u; }               /* RGB_ONLY: no alpha, no Z */
+    if (fail.colour_mask == 0xFFFFFFFFu && !fail.zwrite) return;
+    hal_q_add(prim, &fail, v, count);
+}
+
+static void hal_q_add(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t count) {
     /* A blend that reads the destination needs no barrier on a GPU (blending is ordered per pixel), so state
      * equality is the only merge condition. */
     if (s_q_count && (s_q_nomerge || prim != s_q_prim || memcmp(st, &s_q_state, sizeof *st) != 0 || s_q_count + count > HAL_QUEUE_MAX))

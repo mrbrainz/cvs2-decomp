@@ -642,3 +642,13 @@ docker run --rm -e SDL_VIDEO_DRIVER=offscreen -v "$PWD":/src -w /src cvs2-p23-li
 The Linux image (debian:trixie + libsdl3-dev, mesa-vulkan-drivers, glslang-tools) is local only; its Dockerfile
 is three apt lines (see port/tools/hal_linux.sh header). bgfx: `tools/bin/bgfx` (gitignored), GENie gmake
 `osx-arm64`, targets bx bimg bgfx shaderc.
+
+## GS GPU compare mode findings (P104, 2026-11-26)
+
+The recomp GS GPU compare mode (port/recomp/README.md "GS GPU backend, step 1") found two HAL rule gaps:
+- TEST.AFAIL other than KEEP: the shader discarded a pixel that failed the alpha test under ZB_ONLY, so the game's
+  Z reset between layers (full-screen sprite, alpha 0, ATST NOTEQUAL 0, AFAIL ZB_ONLY, TEST 0x3200F) did not
+  happen. `port_hal_submit` now splits such a draw into the draw with failing pixels discarded plus the inverted
+  alpha test writing only Z (ZB_ONLY), colour without Z (FB_ONLY) or RGB without alpha or Z (RGB_ONLY).
+- STQ sprites take floor(uv * size) (`PortHalState.texel_floor`); the 1/16 snap is the FST rule. Exact texel-boundary
+  rounding of STQ sprites under the GS raster's round-toward-zero float maths is still open (P104).
