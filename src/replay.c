@@ -312,7 +312,108 @@ void Replay_play_start(void) {
     replay_start_flag = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_set);
+extern s8 stage_type;
+s32 player_face_type_check(s32, s32);
+void *memset(void *, s32, u32);
+void Replay_play_set(void);
+void Replay_play_set(void) {
+    s32 i;
+    s32 j;
+    PLW *wk;
+    u8 *rw;
+    u8 *rw3;
+    u8 *src;
+    u8 *dst;
+
+    replay_ply_ptr[0] = 0;
+    replay_key_timer[0] = 0;
+    replay_prev_key[0] = 0;
+    replay_ply_ptr[1] = 0;
+    replay_key_timer[1] = 0;
+    replay_prev_key[1] = 0;
+    M2C_FIELD(Sys, s8 *, 0x4E) = ReplayWork.a[8] & 0xF;
+    M2C_FIELD(Sys, s8 *, 0x12A) = 0;
+    if (M2C_FIELD(Sys, s8 *, 0x4E) == 1) {
+        M2C_FIELD(Sys, s8 *, 0x12A) = ReplayWork.a[0x1E0];
+        M2C_FIELD(Sys, s8 *, 0x12B) = 1;
+    }
+    if (M2C_FIELD(Sys, s8 *, 0x4E) == 2) {
+        M2C_FIELD(Sys, s8 *, 0x12A) = 0;
+        M2C_FIELD(Sys, s8 *, 0x12B) = 3;
+    }
+    stage_type = ReplayWork.a[0x14] & 0x7F;
+    M2C_FIELD(Sys, s8 *, 0x103) = ReplayWork.a[0x15];
+    M2C_FIELD(Sys, s8 *, 0x39) = ReplayWork.a[0x1DF];
+    M2C_FIELD(Sys, u8 *, 0x3A) = ReplayWork.f122_u8;
+    M2C_FIELD(Sys, u8 *, 0x3D) = ReplayWork.f17_u8;
+    M2C_FIELD(Sys, s8 *, 0x13A) = ((u8)ReplayWork.a[0x14] >> 7) & 1;
+    M2C_FIELD(Sys, s8 *, 0x132) = ReplayWork.a[0x123] & 0xF;
+    M2C_FIELD(Sys, s8 *, 0x133) = (u8)ReplayWork.a[0x123] >> 4;
+    M2C_FIELD(Sys, s8 *, 0x12E) = ReplayWork.a[0x124] & 0xF;
+    M2C_FIELD(Sys, s8 *, 0x12F) = (u8)ReplayWork.a[0x124] >> 4;
+    M2C_FIELD(Sys, s8 *, 0x130) = ReplayWork.a[0x125] & 0xF;
+    M2C_FIELD(Sys, s8 *, 0x131) = (u8)ReplayWork.a[0x125] >> 4;
+    M2C_FIELD(Sys, s8 *, 0x158) = ReplayWork.a[0x126] & 0xF;
+    M2C_FIELD(Sys, s8 *, 0x159) = (u8)ReplayWork.a[0x126] >> 4;
+    M2C_FIELD(Sys, s16 *, 0x1D4) = ((u8)ReplayWork.a[0x1E2] & 0xF)
+        | (((u8)ReplayWork.a[0x1E3] & 0xF) << 1)
+        | (((u8)ReplayWork.a[0x1E4] & 0xF) << 2)
+        | (((u8)ReplayWork.a[0x1E5] & 0xF) << 3)
+        | (((u8)ReplayWork.a[0x1E6] & 0xF) << 4)
+        | (((u8)ReplayWork.a[0x1E7] & 0xF) << 5)
+        | (((u8)ReplayWork.a[0x1E8] & 0xF) << 6)
+        | (((u8)ReplayWork.a[0x1E9] & 0xF) << 7)
+        | (((u8)ReplayWork.a[0x1EA] & 0xF) << 8)
+        | (((u8)ReplayWork.a[0x1EB] & 0xF) << 9)
+        | (((u8)ReplayWork.a[0x1EC] & 0xF) << 10)
+        | (((u8)ReplayWork.a[0x1ED] & 0xF) << 11)
+        | (((u8)ReplayWork.a[0x1EE] & 0xF) << 12)
+        | (((u8)ReplayWork.a[0x1EF] & 0xF) << 13)
+        | (((u8)ReplayWork.a[0x1F0] & 0xF) << 14)
+        | (((u8)ReplayWork.a[0x1F1] & 0xF) << 15);
+    M2C_FIELD(Sys, s8 *, 0x1DC) = ReplayWork.a[0x1E1] & 0xF;
+    M2C_FIELD(Sys, s16 *, 0x1D8) = ((u8)ReplayWork.a[0x1E2] >> 4)
+        | (((u8)ReplayWork.a[0x1E3] >> 4) << 1)
+        | (((u8)ReplayWork.a[0x1E4] >> 4) << 2)
+        | (((u8)ReplayWork.a[0x1E5] >> 4) << 3)
+        | (((u8)ReplayWork.a[0x1E6] >> 4) << 4)
+        | (((u8)ReplayWork.a[0x1E7] >> 4) << 5)
+        | (((u8)ReplayWork.a[0x1E8] >> 4) << 6)
+        | (((u8)ReplayWork.a[0x1E9] >> 4) << 7)
+        | (((u8)ReplayWork.a[0x1EA] >> 4) << 8)
+        | (((u8)ReplayWork.a[0x1EB] >> 4) << 9)
+        | (((u8)ReplayWork.a[0x1EC] >> 4) << 10)
+        | (((u8)ReplayWork.a[0x1ED] >> 4) << 11)
+        | (((u8)ReplayWork.a[0x1EE] >> 4) << 12)
+        | (((u8)ReplayWork.a[0x1EF] >> 4) << 13)
+        | (((u8)ReplayWork.a[0x1F0] >> 4) << 14)
+        | (((u8)ReplayWork.a[0x1F1] >> 4) << 15);
+    M2C_FIELD(Sys, s8 *, 0x1DE) = (u8)ReplayWork.a[0x1E1] >> 4;
+    for (i = 0; i < 2; i++) {
+        ((s16 *)Sys)[i * 2 + 0xEB] = ((s16 *)Sys)[i * 2 + 0xEA];
+        ((s8 *)Sys + 0x1DD)[i * 2] = ((s8 *)Sys + 0x1DC)[i * 2];
+    }
+    wk = player_work;
+    rw = (u8 *)&ReplayWork;
+    rw3 = (u8 *)&ReplayWork;
+    for (i = 0; i < 2; i++) {
+        memset(wk, 0, 0x5D0);
+        wk->unk_518[0x15] = rw[0xA];
+        wk->unk_518[0x14] = rw[0x18];
+        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
+        wk->unk_518[0x17] = stage_type;
+        for (j = 0, src = rw3, dst = (u8 *)wk; j < 3; j++, src++, dst++) {
+            dst[0x51C] = src[0xC];
+            dst[0x520] = src[0x1A];
+            dst[0x528] = src[0x26];
+            dst[0x524] = src[0x20];
+        }
+        wk++;
+        rw++;
+        rw3 += 3;
+    }
+    M2C_FIELD(Sys, s8 *, 0x4D) = 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_sub);
 
