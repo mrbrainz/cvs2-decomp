@@ -786,9 +786,113 @@ void dm02_00_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set2_sub);
+static M2C_UNK dm02_00_set2_sub(s32 arg0, s32 arg1);
+static M2C_UNK dm02_00_set2_sub(s32 arg0, s32 arg1) {
+    typedef struct { f32 x, y, z; } V3;
+    PLW *w;
+    PLW *w2;
+    s8 i;
 
-M2C_UNK dm02_00_set2_sub(s32, s32);
+    if ((w = Pull_work(0, 5, 1)) == 0) return;
+    w->move = dm02_move;
+    w->unk_002 = 0;
+    w->vel_x = 0x11;
+    w->unk_088 = (s16)w->vel_x;
+    w->unk_02C = model_work + 0x40;
+    *(V3 *)&w->unk_030 = *(V3 *)dm02_pos_tbl[0];
+    *(V3 *)&w->unk_07C = *(V3 *)dm02_ang_tbl[0];
+    w->timer = 0x58;
+    w->unk_023 = 5;
+    w->unk_021 = arg0;
+    w->unk_020 = arg1;
+    w->unk_022 = 0;
+    w->timer2 = 0;
+    w->disp_flags = 1;
+    if ((w2 = Pull_work((s32)w, 5, 2)) == 0) return;
+    w2->move = dm02_move;
+    w2->unk_002 = 0;
+    w2->vel_x = 0x15;
+    w2->unk_088 = (s16)w2->vel_x;
+    w2->unk_02C = model_work + 0x40;
+    *(V3 *)&w2->unk_030 = *(V3 *)dm02_pos_tbl[0];
+    *(V3 *)&w2->unk_07C = *(V3 *)dm02_ang_tbl[0];
+    w2->timer = 0x58;
+    w2->unk_023 = 6;
+    w2->unk_021 = arg0;
+    w2->unk_020 = arg1;
+    w2->unk_022 = 0;
+    w2->timer2 = 0;
+    w2->disp_flags = 1;
+    w2->owner = w;
+    if ((w = Pull_work(0, 5, 1)) == 0) return;
+    w->move = dm02_move;
+    w->unk_002 = 0;
+    *(V3 *)&w->unk_07C = *(V3 *)dm02_ang_tbl[0];
+    switch (player_work[(u8)arg0].unk_518[0x15]) {
+    case 1:
+        w->vel_x = 0x59;
+        break;
+    case 2:
+        w->vel_x = (s8)arg1 + 0x5A;
+        break;
+    case 3:
+        w->vel_x = (s8)arg1 + 0x5C;
+        break;
+    }
+    w->unk_088 = (s16)w->vel_x;
+    w->unk_02C = model_work + 0x40;
+    if (arg0 != 0) {
+        *(V3 *)&w->unk_030 = *(V3 *)dm02_pos_tbl[11];
+    } else {
+        *(V3 *)&w->unk_030 = *(V3 *)dm02_pos_tbl[0];
+    }
+    w->unk_038_bits = 0xC20BEB85;
+    w->timer = 0x37;
+    w->unk_023 = 9;
+    w->unk_021 = arg0;
+    w->unk_020 = arg1;
+    w->unk_022 = 0;
+    w->timer2 = 0;
+    w->disp_flags = 1;
+    for (i = 0; i < 2; i++) {
+        if ((w = Pull_work(0, 5, 1)) == 0) return;
+        w->move = dm02_move;
+        w->unk_002 = 0;
+        if (arg0 != 0) {
+            *(V3 *)&w->unk_030 = *(V3 *)dm02_pos_tbl[11];
+        } else {
+            *(V3 *)&w->unk_030 = *(V3 *)dm02_pos_tbl[0];
+        }
+        *(V3 *)&w->unk_07C = *(V3 *)dm02_ang_tbl[0];
+        w->vel_x = 0x3D;
+        w->unk_088 = (s16)w->vel_x;
+        w->unk_02C = model_work + 0x40;
+        w->timer = 0x37;
+        w->unk_023 = 0xA;
+        w->unk_021 = arg0;
+        w->unk_020 = arg1;
+        w->unk_022 = i;
+        w->timer2 = 0;
+        w->disp_flags = 1;
+    }
+    if ((w = Pull_work(0, 5, 1)) == 0) return;
+    w->move = dm02_move;
+    w->unk_002 = 0;
+    w->vel_x = 0x65;
+    w->unk_088 = (s16)w->vel_x;
+    w->unk_02C = model_work + 0x40;
+    *(V3 *)&w->unk_030 = *(V3 *)dm02_pos_tbl[0];
+    *(V3 *)&w->unk_07C = *(V3 *)dm02_ang_tbl[0];
+    w->timer = 0x58;
+    w->unk_023 = 0x11;
+    w->unk_021 = arg0;
+    w->unk_020 = arg1;
+    w->unk_022 = 0;
+    w->timer2 = 0;
+    w->disp_flags = 1;
+}
+
+static M2C_UNK dm02_00_set2_sub(s32 arg0, s32 arg1);
 
 void dm02_00_set2(void) {
     s32 var_s2;
