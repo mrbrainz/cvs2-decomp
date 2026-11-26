@@ -1101,7 +1101,91 @@ block_21:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0006);
+static void gr_face_rewrite(PLW *wk, u8 arg1);
+static void gr_face_hide();
+extern f32 replay_face_pos[][3];
+void gr_move0006(PLW *wk);
+void gr_move0006(PLW *wk) {
+    struct vec3 { f32 x, y, z; };
+    s8 *p;
+    s8 r;
+    u8 face;
+
+    p = (s8 *)wk->owner + 0xA0;
+    r = wk->unk_004;
+    switch (r) {
+    case 0:
+        wk->unk_004 = r + 1;
+        wk->unk_002 = 1;
+        *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[*((u8 *)wk + 0xA8)];
+        break;
+    case 1:
+        if (gr_dead_check((s32)wk) != 0) {
+            break;
+        }
+        gr_col_set3(wk);
+        switch (p[0]) {
+        case 0:
+        case 2:
+            wk->unk_002 = 0;
+            break;
+        case 1:
+            face = *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3 + (u8)wk->unk_08F);
+            *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[*((u8 *)wk + 0xA8)];
+            switch (*(ReplayInfo + 8 + p[1] * 0x14) & 0xF) {
+            case 0:
+                switch (*(ReplayInfo + 0xA + p[1] * 0x14 + wk->unk_08C)) {
+                case 1:
+                    switch ((u8)wk->unk_08F) {
+                    case 0:
+                        gr_face_hide(wk, 0);
+                        break;
+                    case 1:
+                        gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3));
+                        break;
+                    case 2:
+                        gr_face_hide(wk, 1);
+                        break;
+                    }
+                    break;
+                case 2:
+                    switch ((u8)wk->unk_08F) {
+                    case 0:
+                        gr_face_hide(wk, 0);
+                        break;
+                    case 1:
+                        gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3));
+                        break;
+                    case 2:
+                        gr_face_rewrite(wk, *(ReplayInfo + 0xD + p[1] * 0x14 + wk->unk_08C * 3));
+                        break;
+                    }
+                    break;
+                case 3:
+                    gr_face_rewrite(wk, face);
+                    break;
+                }
+                break;
+            case 1:
+                if ((u8)wk->unk_08F != 1) {
+                    wk->unk_002 = 0;
+                    break;
+                }
+                *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[3];
+                gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3));
+                break;
+            case 2:
+                gr_face_rewrite(wk, face);
+                break;
+            }
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
 
 void gr_move0007(void) {
 
@@ -1133,7 +1217,6 @@ void gr_move0008(PLW *arg0) {
 }
 
 extern u8 model_work[];
-static void gr_face_rewrite(PLW *wk, u8 arg1);
 static void gr_face_rewrite(PLW *wk, u8 arg1) {
     s8 lo;
 
@@ -1150,7 +1233,6 @@ static void gr_face_rewrite(PLW *wk, u8 arg1) {
 
 extern u8 face_hide_x[];
 extern u8 model_work[];
-static void gr_face_hide();
 static void gr_face_hide(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 2) = 1;
     M2C_FIELD(arg0, s16 *, 0x88) = 0x3A;
