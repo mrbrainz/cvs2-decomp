@@ -78,7 +78,7 @@ void sel_item01_set(void) {
 }
 
 extern u8 model_work[];
-extern u8 sel_item02[];
+void sel_item02(PLW *wk);
 extern u8 sel_item02_data0[];
 extern u8 sel_item02_data1[];
 
