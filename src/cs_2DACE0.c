@@ -776,9 +776,89 @@ static s32 get_pad_type(s32 arg0) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove031_sub);
+s32 joy_cancel_ck_each(s8);
+extern s8 p03_max[];
+extern s8 p03_key[];
+static void CS_PauseMove031_sub(s32 arg0, s32 i);
+static void CS_PauseMove031_sub(s32 arg0, s32 i) {
+    s8 old;
+    s8 key;
+    s8 max;
+    u16 pad;
+    s8 v;
+    s16 c;
+    CS_PAUSE_WORK *wk = (CS_PAUSE_WORK *)arg0;
 
-void CS_PauseMove031_sub(s32, s32);
+    c = wk->unk_20[i] + 1;
+    wk->unk_20[i] = c;
+    if (c > 15) {
+        wk->unk_20[i] = 0;
+    }
+    if (m_ctr[i] > 0) {
+        m_ctr[i]--;
+        return;
+    }
+    pad = Psw[2 + i * 10] | Psw[8 + i * 10];
+    max = p03_max[btn_y[i]];
+    get_pad_type(i);
+    key = p03_key[btn_y[i]];
+    old = *(s8 *)(key + (btn_w + i * 9));
+    if (joy_ok_ck_each((s8)i) != 0) {
+        switch (btn_y[i]) {
+        case 10:
+            ((CS_PAUSE_WORK *)arg0)->unk_0D = 2;
+            break;
+        case 9:
+            key_cfg_def(i);
+            break;
+        default:
+            return;
+        }
+        pause_se(0x92, i + 1);
+    } else if (joy_cancel_ck_each((s8)i) != 0) {
+        ((CS_PAUSE_WORK *)arg0)->unk_0D++;
+        pause_se(0x93, i + 1);
+    } else if (pad & 2) {
+        if (++btn_y[i] > 10) {
+            btn_y[i] = 0;
+        }
+        wk->unk_20[i] = 0;
+        pause_se(0x90, i + 1);
+    } else if (pad & 1) {
+        if (--btn_y[i] < 0) {
+            btn_y[i] = 10;
+        }
+        wk->unk_20[i] = 0;
+        pause_se(0x90, i + 1);
+    } else if (pad & 8) {
+        if (key < 9) {
+            v = old + 1;
+            if (max - 1 < v) {
+                v = 0;
+            }
+common:
+            if (old != v) {
+                *(s8 *)(key + (btn_w + i * 9)) = v;
+                pause_se(0x91, i + 1);
+                if (key == 8 && v == 1) {
+                    CS_Option_Work.unk_00[0x7] = (s8)((s8)btn_w[8] | ((s8)btn_w[0x11] << 1));
+                    Vib_req(i, 1);
+                    m_ctr[i] = 60;
+                }
+            }
+        }
+    } else if (pad & 4) {
+        if (key < 9) {
+            v = old - 1;
+            if (v < 0) {
+                v = max - 1;
+            }
+            goto common;
+        }
+    }
+}
+
+static void CS_PauseMove031_sub(s32 arg0, s32 i);
 static void key_cfg_st(void);
 static void CS_PauseMove031();
 static void CS_PauseMove031(s32 arg0) {
@@ -1253,7 +1333,6 @@ static void CS_PauseMove090(void *arg0) {
 static void train_opt_def();
 static void train_opt_def();
 extern s8 p09_max[7];
-s32 joy_cancel_ck_each(s8);
 static void CS_PauseMove091(CS_PAUSE_WORK *wk) {
     s8 max;
     u16 i;
