@@ -152,7 +152,7 @@ void kb_input_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 extern void *kb;
-M2C_UNK disp_input();
+static void disp_input(void);
 static void kbd_main(void);
 static void skb_main(void);
 extern u8 basebuf[];
@@ -1687,7 +1687,125 @@ static void key_muhenkan(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", disp_input);
+void nfSetScale(f32, f32);
+void nfSetColor(s32);
+void nfDisp(u8 *, f32, f32, f32);
+extern u8 anon_1976[];
+static void disp_input(void) {
+    u8 buf[0x20];
+    u8 buf2[0x80];
+    void *k;
+    s32 v;
+    s32 n;
+    s32 i;
+    u32 s0;
+    extern char *strcpy(void *, void *);
+    s32 s1;
+
+    nfSetScale(1.0f, 1.0f);
+    k = kb;
+    if (M2C_FIELD(k, u8 *, 0x4C) == 0) {
+        v = M2C_FIELD(k, u8 *, 0x50) + M2C_FIELD(k, u8 *, 0x4D) - M2C_FIELD(k, s32 *, 0x1C);
+    } else {
+        v = M2C_FIELD(k, u8 *, 0x50) + strlen(zenpo) - M2C_FIELD(k, s32 *, 0x1C);
+    }
+    if (v < 2) {
+        M2C_FIELD(kb, s32 *, 0x1C) += v - 6;
+        if (M2C_FIELD(kb, s32 *, 0x1C) < 0) {
+            M2C_FIELD(kb, s32 *, 0x1C) = 0;
+        }
+    }
+    k = kb;
+    if (M2C_FIELD(k, u8 *, 0x4C) == 0) {
+        v = M2C_FIELD(k, u8 *, 0x50) + M2C_FIELD(k, u8 *, 0x4D) - M2C_FIELD(k, s32 *, 0x1C);
+    } else {
+        v = M2C_FIELD(k, u8 *, 0x50) + strlen(zenpo) + strlen(kouho) - M2C_FIELD(k, s32 *, 0x1C);
+    }
+    if (v > 0x1C) {
+        M2C_FIELD(kb, s32 *, 0x1C) += v - 0x18;
+    }
+    if ((u32)strlen(basebuf) > (u32)M2C_FIELD(kb, s32 *, 0x1C)) {
+        if (M2C_FIELD(kb, s32 *, 0x1C) > 0 && letlenU(basebuf, M2C_FIELD(kb, s32 *, 0x1C)) < 0) {
+            M2C_FIELD(kb, s32 *, 0x1C) -= 1;
+        }
+        strncpy(buf, (s32)(basebuf + M2C_FIELD(kb, s32 *, 0x1C)), 0x1E);
+        buf[0x1E] = 0;
+        if ((M2C_FIELD(kb, s32 *, 8) & ~0x80) == 2) {
+            n = strlen(buf);
+            for (i = 0; i < n; i++) {
+                buf[i] = '*';
+            }
+        }
+        if (M2C_FIELD(kb, s32 *, 8) & 0x80) {
+            nfSetColor(0);
+        } else {
+            nfSetColor(0x12);
+        }
+        if (strlen(buf) == 0x1E && letlenU(buf, 0x1D) == 2) {
+            buf[0x1D] = 0;
+        }
+        nfDisp(buf, (f32)M2C_FIELD(kb, s32 *, 0xC), (f32)M2C_FIELD(kb, s32 *, 0x10), 1235.2f);
+    }
+    M2C_FIELD(kb, u8 *, 0x4E) += 1;
+    if (inbuf[0] != 0) {
+        s1 = M2C_FIELD(kb, u8 *, 0x50) - M2C_FIELD(kb, s32 *, 0x1C);
+        if (s1 < 0) {
+            s0 = M2C_FIELD(kb, s32 *, 0x1C) - M2C_FIELD(kb, u8 *, 0x50);
+            s1 = 0;
+        } else {
+            s0 = 0;
+        }
+        if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+            han2zen2(inbuf, buf2);
+            if (s0 < (u32)strlen(buf2)) {
+                strncpy(buf, (s32)(buf2 + s0), 0x1E - s1);
+                buf[0x1E - s1] = 0;
+                nfSetColor(0x13);
+                if (letlenU(buf, 0x1D - s1) == 2) {
+                    buf[0x1D - s1] = 0;
+                }
+                nfDisp(buf, (f32)(M2C_FIELD(kb, s32 *, 0xC) + s1 * 12), (f32)M2C_FIELD(kb, s32 *, 0x10), 1235.1f);
+            }
+        } else {
+            if (s0 < (u32)strlen(zenpo)) {
+                strcpy(buf, zenpo + s0);
+                nfSetColor(0x13);
+                nfDisp(buf, (f32)(M2C_FIELD(kb, s32 *, 0xC) + s1 * 12), (f32)M2C_FIELD(kb, s32 *, 0x10), 1235.1f);
+                s1 += strlen(buf);
+                s0 = 0;
+            }
+            if (s0 < (u32)strlen(kouho)) {
+                strncpy(buf, (s32)(kouho + s0), 0x1E - s1);
+                buf[0x1E - s1] = 0;
+                nfSetColor(0x14);
+                if (letlenU(buf, 0x1D - s1) == 2) {
+                    buf[0x1D - s1] = 0;
+                }
+                nfDisp(buf, (f32)(M2C_FIELD(kb, s32 *, 0xC) + s1 * 12), (f32)M2C_FIELD(kb, s32 *, 0x10), 1235.1f);
+                s1 += strlen(buf);
+            }
+            if (s1 < 0x1E) {
+                strncpy(buf, (s32)kouzoku, 0x1E - s1);
+                buf[0x1E - s1] = 0;
+                nfSetColor(0x13);
+                if (letlenU(buf, 0x1D - s1) == 2) {
+                    buf[0x1D - s1] = 0;
+                }
+                nfDisp(buf, (f32)(M2C_FIELD(kb, s32 *, 0xC) + s1 * 12), (f32)M2C_FIELD(kb, s32 *, 0x10), 1235.1f);
+            }
+        }
+    }
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0 && !(M2C_FIELD(kb, u8 *, 0x4E) & 0x20)) {
+        if (M2C_FIELD(kb, s32 *, 8) & 0x80) {
+            nfSetColor(0);
+        } else {
+            nfSetColor(2);
+        }
+        { f32 sy = 1.0f; nfSetScale(0.2f, sy); }
+        nfDisp(anon_1976, (f32)(M2C_FIELD(kb, s32 *, 0xC) + (M2C_FIELD(kb, u8 *, 0x50) + M2C_FIELD(kb, u8 *, 0x4D) - M2C_FIELD(kb, s32 *, 0x1C)) * 12), (f32)M2C_FIELD(kb, s32 *, 0x10), 1235.0f);
+        nfSetScale(1.0f, 1.0f);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_exec);
 
