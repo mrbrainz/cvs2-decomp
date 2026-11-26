@@ -689,7 +689,7 @@ flips/s with or without it before the CLUT change, and 59.1 with it against 60.9
 
 At about 60 flips/s the fight runs near the NTSC rate; holding it exactly is P94.
 
-## GS GPU backend, steps 1-2: 1x compare mode (P104, in progress)
+## GS GPU backend, steps 1-3: 1x compare mode (P104, in progress)
 
 `CVS2_GS_GPU=compare` (off by default) draws every frame a second time on the SDL3 GPU through the renderer HAL
 (`port_hal.h`, GS rules) and compares it with the CPU raster. The CPU raster stays the authority: VRAM, readbacks
@@ -750,13 +750,38 @@ unclipped x0, span, u0f and du (and y) are flat vertex attributes computed in `h
 
 P68 frame and state hashes match the step-1 reference with the mode off and on.
 
-**Open (P104 not done): triangle rules in menus and the fight.** The remaining >8 pixels cluster on single rows at
-triangle edges (flips 1300 and 2500, `CVS2_GS_GPU_DUMP`):
-- Menu R2 bars (flip 1300, y 185): a triangle pair from y 174.4 to 185.5. Row 185's centre lies on the bottom edge;
-  the CPU raster includes edge pixels (barycentric weights >= -1e-4), the GPU's top-left rule does not.
-- Fight gauges (flip 2500, y 208): the perspective-textured gauge frame from y 208.2 covers row 208 in both, but the CPU
-  takes an opaque black texel there and the GPU one that fails the alpha test. Perspective triangle texel rounding
-  at a texel boundary is the likely cause (UNVERIFIED).
+**GS triangles and CLAMP regions (step 3, a7fa0112).** The menu and fight differences after step 2 were triangles:
+the CPU raster covers a pixel when every barycentric weight at its centre is >= -1e-4 (edge centres included, where the
+GPU's top-left rule leaves bottom and right edges out), and its texel, Gouraud colour and fog come from a chain of float
+steps under round toward zero. GS triangles (rules 1) are now drawn as their pixel bounding box, and the shader (snap 3)
+repeats `drawTriangle` per pixel (arm64 -O2: per row `B * (py - fy2)`, per pixel `fmadd`, `* winding`, `* 1/|denom|`,
+w2 = (1 - w0) - w1; s, t, q, FST u/v, colour and fog as fma(a2, w2, fma(a0, w0, a1 * w1)) or the Gouraud form, then
+truncation). The triangle setup is computed in `host_gpu_sdl3.c` under the hardware mode (`port_rtz_tri_setup`); the
+vertex values travel as flat attributes. Depth is written as z2 + (z0 - z2) w0 + (z1 - z2) w1, so a constant Z stays
+exact for GEQUAL/GREATER ties (the CPU computes Z in double and truncates). `test_hal_rtz` checks the triangle chain
+against the hardware mode on 1.28M pixels.
+
+The last fight cluster was the fighters: 16x8 STQ triangle tiles with GS CLAMP REGION_CLAMP to each tile's texel
+rows. A tile's shared edge row samples texel row 64 exactly, which the region clamps to 63 (a transparent texel, so
+the stage shows through); the HAL had approximated every region mode as clamp-to-edge. `PortHalState` now carries
+WMS/WMT and MINU/MAXU/MINV/MAXV, and the shader wraps texel coordinates like the raster's `wrapCoord` (repeat, clamp,
+region clamp, region repeat) for GS draws; rules 0 keeps the sampler.
+
+2026-11-26 rerun, same pad (O1 probe):
+
+| frames | >8 px per frame, step 1 | step 3 |
+|---|---|---|
+| 1-300 | 1,414 | 0 |
+| CRI/ADX logo 301-600 | 5,775 | 0 (max delta 7) |
+| title flip 760 | 9 | 0 (max delta 2) |
+| menus 900-1800 | 36-115 | 0-1.8 (flip 1300: 0, max delta 2) |
+| fight 2100-2600 | 185-208 | 3.4-6.3 (flip 2500: 7) |
+
+That is the P83 replay bound (about 6 px >8 a frame); the remaining RGB-different pixels are mostly +1 from GPU blend
+rounding against the GS floor, the unsupported rule documented in P83. P68 frame and state hashes match the step-1
+reference with the mode off and on. Every P68 frame is compared (no off-screen or feedback draws on the display
+target). **Not measured yet:** GPU cost per frame against the P95 profile (the HD worker was running, so the logged
+2.6-3.6 ms a frame is not a measurement).
 
 ## Native matched bodies in the fight (P85)
 
