@@ -1324,7 +1324,7 @@ s32 auto_save00(void) {
     return 1;
 }
 
-s32 Vms_exist_check(M2C_UNK, s8);
+s32 Vms_exist_check(M2C_UNK, s32);
 s32 auto_save01(void);
 s32 auto_save01(void) {
     extern s32 msg_no;
