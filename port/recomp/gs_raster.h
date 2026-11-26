@@ -16,6 +16,7 @@
 #include "runtime/gs/gs_cpu_backend.h"
 
 #include <array>
+#include <memory>
 #include <atomic>
 #include <condition_variable>
 #include <cstddef>
@@ -23,7 +24,10 @@
 #include <thread>
 #include <vector>
 
+struct PortGsCapDraw;
+
 namespace cvs2::recomp {
+class GsGpuShadow;
 
 class GsRasterBackend final : public GSRasterBackend
 {
@@ -35,16 +39,16 @@ public:
     void Reset() override;
     void Submit(const GSPrimitiveBatch &batch) override;
     void LoadClut(const GSTex0Reg &tex0, const GSTexClutReg &texclut) override;
-    void BeginTransfer(const GSTransferCommand &command) override { m_lib.BeginTransfer(command); }
-    void UploadImage(const uint8_t *data, uint32_t sizeBytes) override { m_lib.UploadImage(data, sizeBytes); }
+    void BeginTransfer(const GSTransferCommand &command) override;
+    void UploadImage(const uint8_t *data, uint32_t sizeBytes) override;
     void Flush() override { m_lib.Flush(); }
     void TextureFlush() override { m_lib.TextureFlush(); }
     void Sync(GSSyncReason reason) override { m_lib.Sync(reason); }
-    PresentationFrame Present(const GSPresentationRequest &request) override { return m_lib.Present(request); }
-    bool ClearFramebuffer(const GSContext &context, uint32_t rgba) override { return m_lib.ClearFramebuffer(context, rgba); }
+    PresentationFrame Present(const GSPresentationRequest &request) override;
+    bool ClearFramebuffer(const GSContext &context, uint32_t rgba) override;
     uint32_t ConsumeLocalToHostBytes(uint8_t *dst, uint32_t maxBytes) override { return m_lib.ConsumeLocalToHostBytes(dst, maxBytes); }
     uint32_t ReadVram(uint32_t psm, uint32_t base, uint32_t bw, uint32_t x, uint32_t y) const override { return m_lib.ReadVram(psm, base, bw, x, y); }
-    void WriteVram(uint32_t psm, uint32_t base, uint32_t bw, uint32_t x, uint32_t y, uint32_t value) override { m_lib.WriteVram(psm, base, bw, x, y, value); }
+    void WriteVram(uint32_t psm, uint32_t base, uint32_t bw, uint32_t x, uint32_t y, uint32_t value) override;
     void SnapshotVram(std::vector<uint8_t> &out) const override { m_lib.SnapshotVram(out); }
     GSTransferSnapshot GetTransferSnapshot() const override { return m_lib.GetTransferSnapshot(); }
 
@@ -53,6 +57,14 @@ public:
     // Do items[0..count) in order, as consecutive Submit/LoadClut calls would, under FP rounding mode `round`.
     void SubmitRun(const RunItem *items, size_t count, int round);
     int bands() const { return m_bands; }
+    // P104 GPU backend helpers (gs_gpu.cpp). A draw as a capture record (texture id 0).
+    static void fillCapDraw(const GSPrimitiveBatch &batch, PortGsCapDraw &d);
+    // Decode the draw's whole texture (point, texel centres, no clamp) with the given CLUT (nullptr: current CLUT).
+    void decodeTexture(const GSDrawState &state, const uint16_t *clut, std::vector<uint32_t> &out) const;
+    // Conservative VRAM byte ranges [begin, end) of a draw's texture and of its frame and Z buffers.
+    static void textureBytes(const GSDrawState &state, uint32_t &begin, uint32_t &end);
+    static void targetBytes(const GSDrawState &state, bool z, uint32_t &begin, uint32_t &end);
+    const std::array<uint16_t, 512> &clut() const { return m_clut; }
 
 private:
     struct Band { int index; int count; };
@@ -78,6 +90,8 @@ private:
     void bandLoop(int index);
 
     GSCpuBackend m_lib;
+    std::unique_ptr<GsGpuShadow> m_gpu;   // P104: CVS2_GS_GPU=compare
+    uint32_t m_xferBegin = 0, m_xferEnd = 0; // destination bytes of the current host-to-local transfer
     uint8_t *m_vram = nullptr;
     std::array<uint16_t, 512> m_clut{};
     std::array<uint32_t, 2> m_clutCbp{};
