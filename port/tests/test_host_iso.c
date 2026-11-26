@@ -8,6 +8,16 @@
 #include "port_snd.h"
 #include "port_host.h"
 
+/* setenv is POSIX; MinGW/MSVC have _putenv_s (an empty value removes the variable there,
+   which the shims treat the same as empty = unset). */
+static void set_env(const char *name, const char *value) {
+#ifdef _WIN32
+    _putenv_s(name, value);
+#else
+    setenv(name, value, 1);
+#endif
+}
+
 void *ADXF_OpenAfs(int ptid, int fid);
 void *ADXF_Open(const char *fname, void *atr);
 int ADXF_ReadNw(void *f, int nsct, void *buf);
@@ -111,8 +121,8 @@ int main(void) {
         remove(bad);
     }
 
-    setenv("PORT_DISC_IMAGE", path, 1);
-    setenv("PORT_DISC_DIR", "", 1); setenv("PORT_ELF", "", 1);  /* empty = unset */
+    set_env("PORT_DISC_IMAGE", path);
+    set_env("PORT_DISC_DIR", ""); set_env("PORT_ELF", "");  /* empty = unset */
     CHECK(port_disc_image() && !strcmp(port_disc_image(), path));
     CHECK((f = port_disc_fopen("iso:/PS2/AFS01.AFS", &base, &len)) != 0 && base == 26 * SEC && len == 16);
     if (f) { CHECK(fseek(f, (long)base, SEEK_SET) == 0 && fread(buf, 1, 16, f) == 16 && !memcmp(buf, "AFS01 contents..", 16)); fclose(f); }
@@ -136,12 +146,12 @@ int main(void) {
     /* ELF tables: default $PORT_DISC_DIR/../SLUS_202.46 = iso:/PS2/../SLUS_202.46 */
     CHECK(port_elf_read(0x100004, out, 4) == 0 && !memcmp(out, "4567", 4));
     CHECK(port_elf_read(0x10000E, out, 4) != 0);  /* past the segment */
-    setenv("PORT_ELF", "iso:/SLUS_202.46", 1);
+    set_env("PORT_ELF", "iso:/SLUS_202.46");
     CHECK(port_elf_read(0x100000, out, 2) == 0 && !memcmp(out, "01", 2));
-    setenv("PORT_ELF", "", 1);
+    set_env("PORT_ELF", "");
     remove(path);
 
-    setenv("PORT_DISC_IMAGE", "", 1);
+    set_env("PORT_DISC_IMAGE", "");
     CHECK(!strcmp(port_disc_dir(), "disc/PS2"));
     if (getenv("PORT_REAL_ISO")) real_disc(getenv("PORT_REAL_ISO"));
     if (fails) { fprintf(stderr, "test_host_iso: %d failures\n", fails); return 1; }
