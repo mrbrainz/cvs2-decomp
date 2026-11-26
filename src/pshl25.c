@@ -196,7 +196,68 @@ void pshl25_00_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov0);
+extern s8 pshl25_00_mv0_tbl0__92[];
+extern s8 pshl25_00_mv0_tbl1__93[];
+void pshl25_00_mov0(PLW *wk);
+void pshl25_00_mov0(PLW *wk) {
+    PLW *ow;
+    u8 *anim;
+    u8 *flg;
+
+    ow = wk->owner;
+    flg = ow->unk_3C0;
+    wk->pos_fx_x += wk->vel_x;
+    wk->pos_fx_y += wk->vel_y;
+    wk->vel_y += wk->acc_y;
+    if (wk->timer2 >= 0x2F) {
+        wk->timer2 = 0x2E;
+    }
+    if ((u8) wk->unk_021 == 0) {
+        if (pshl25_00_mv0_tbl0__92[wk->timer2++] != wk->unk_022) {
+            wk->unk_022 = pshl25_00_mv0_tbl0__92[wk->timer2];
+            anim = ow->cd->anim;
+            shell_char_set(wk, &anim[*(s32 *)(anim + 8)], wk->unk_022);
+        }
+    } else {
+        if (pshl25_00_mv0_tbl1__93[wk->timer2++] != wk->unk_022) {
+            wk->unk_022 = pshl25_00_mv0_tbl1__93[wk->timer2];
+            anim = ow->cd->anim;
+            shell_char_set(wk, &anim[*(s32 *)(anim + 8)], wk->unk_022);
+        }
+    }
+    if ((u8) wk->unk_021 == 0) {
+        if (wk->pos_y <= (ow->ground_y + 0x40)) {
+            wk->step += 1;
+            *(V3f *)&wk->unk_048 = *(V3f *)&ow->unk_048;
+            wk->pos_y = ow->ground_y + (s32)(64.0f * ow->unk_04C);
+            wk->vel_x = 0x70000;
+            if (wk->dir == 0) {
+                wk->vel_x = -wk->vel_x;
+            }
+            anim = ow->cd->anim;
+            shell_char_set(wk, &anim[*(s32 *)(anim + 8)], wk->unk_142);
+        }
+    } else if (wk->pos_y >= (ow->ground_y + 0x40)) {
+        if (flg[0] == 0) {
+            wk->step += 1;
+            *(V3f *)&wk->unk_048 = *(V3f *)&ow->unk_048;
+            wk->pos_y = ow->ground_y + (s32)(64.0f * ow->unk_04C);
+            wk->vel_x = 0x70000;
+            if (wk->dir == 0) {
+                wk->vel_x = -wk->vel_x;
+            }
+            anim = ow->cd->anim;
+            shell_char_set(wk, &anim[*(s32 *)(anim + 8)], wk->unk_142);
+        } else {
+            wk->unk_002 = 0;
+            wk->unk_004 = 2;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            return;
+        }
+    }
+}
 
 void pshl25_00_mov1();
 void pshl25_00_mov1(PLW *wk) {
