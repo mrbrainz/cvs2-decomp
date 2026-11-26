@@ -137,6 +137,8 @@ typedef struct PortHalState {
     uint8_t  fog_r, fog_g, fog_b;
     uint32_t colour_mask; /* FRAME FBMSK as RGBA8 bits that are NOT written (0 = write all) */
     int16_t  sx0, sy0, sx1, sy1;  /* scissor in virtual pixels, inclusive */
+    uint8_t  wrap_u, wrap_v;      /* GS CLAMP WMS/WMT: 0 repeat, 1 clamp, 2 region clamp, 3 region repeat (rules 1, P104) */
+    uint16_t umin, umax, vmin, vmax;  /* GS CLAMP MINU/MAXU/MINV/MAXV */
 } PortHalState;
 
 typedef struct PortHalBatch {

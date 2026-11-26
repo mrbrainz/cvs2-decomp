@@ -169,8 +169,20 @@ static void test_afail_split(void) {
     CHECK(rec[0].state.atst == PORT_HAL_ATST_GEQUAL && rec[1].state.atst == PORT_HAL_ATST_LESS && rec[2].state.atst == PORT_HAL_ATST_GEQUAL);
 }
 
+/* P104: GS CLAMP decodes to the sampler approximation and the exact wrap fields (the fighters' REGION_CLAMP tiles) */
+static void test_decode_clamp(void) {
+    PortHalState st;
+    memset(&st, 0, sizeof st);
+    port_hal_decode_clamp(0xfc301bc60aull, &st);   /* draw 1770 of the P68 fight at flip 2500 */
+    CHECK(st.clamp_u == 1 && st.clamp_v == 1 && st.wrap_u == 2 && st.wrap_v == 2);
+    CHECK(st.umin == 0x060 && st.umax == 0x06F && st.vmin == 0x030 && st.vmax == 0x03F);
+    port_hal_decode_clamp(0x7ull | (5ull << 4) | (9ull << 14), &st);   /* WMS region repeat, WMT clamp */
+    CHECK(st.wrap_u == 3 && st.wrap_v == 1 && st.umin == 5 && st.umax == 9 && st.clamp_u == 1);
+}
+
 int main(void) {
     flInitialize();
+    test_decode_clamp();
     test_default_hal();
     test_custom_backend_switch();
     test_afail_split();

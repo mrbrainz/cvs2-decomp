@@ -17,15 +17,19 @@
 
 #include "port_hal_shaders.h"
 #include "port_hal_rtz.h"
+#include <stddef.h>
 
 #define MAX_TEX 4096
 #define MAX_PIPE 64
-#define VBUF_BYTES (16u << 20)
+#define VBUF_BYTES (32u << 20)
 
-/* sx, sy: per-sprite STQ values for the exact texel path (shader snap 2): unclipped x0, span, u0f, du (and y). */
-typedef struct GpuVtx { float x, y, z, u, v, q; uint8_t rgba[4]; uint8_t fog[4]; float sx[4], sy[4]; } GpuVtx;
+/* sx, sy: per-sprite STQ values for the exact texel path (shader snap 2): unclipped x0, span, u0f, du (and y);
+ * for GS triangles (snap 3) the setup from port_rtz_tri_setup. ta/tb/tq: per-vertex s, t, q (FST: raw u, v in 1/16
+ * texels) with fog in w; c0..c2: vertex colours (0..255); zz: vertex z. All flat. */
+typedef struct GpuVtx { float x, y, z, u, v, q; uint8_t rgba[4]; uint8_t fog[4]; float sx[4], sy[4];
+                        float ta[4], tb[4], tq[4], c0[4], c1[4], c2[4], zz[4]; } GpuVtx;
 typedef struct FragUni { int32_t has_tex, tfx, tcc, atst, aref, afail, persp, snap; float tex_w, tex_h, linear, cbias; float fogc[4];
-                         int32_t zero; float inv_scale, p2, p3; } FragUni;
+                         int32_t zero; float inv_scale, p2, p3; int32_t wu, wv, umin, umax, vmin, vmax, wp0, wp1; } FragUni;
 typedef struct VertUni { float inv_w, inv_h, pad0, pad1; } VertUni;
 typedef struct PipeKey { uint8_t src, dst, op, mask, ztst, zwrite, valid, pad; } PipeKey;
 
@@ -213,13 +217,20 @@ static SDL_GPUGraphicsPipeline *pipe_for(const PortHalState *st) {
     if (npipes == MAX_PIPE) return pipes[0];
 
     SDL_GPUVertexBufferDescription vbd = { 0, sizeof(GpuVtx), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0 };
-    SDL_GPUVertexAttribute va[6] = {
+    SDL_GPUVertexAttribute va[13] = {
         { 0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 0 },
         { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 12 },
         { 2, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 24 },
         { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 28 },
         { 4, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 32 },
         { 5, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 48 },
+        { 6, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 64 },
+        { 7, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 80 },
+        { 8, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 96 },
+        { 9, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 112 },
+        { 10, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 128 },
+        { 11, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 144 },
+        { 12, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, 160 },
     };
     SDL_GPUColorTargetDescription ctd = {0};
     ctd.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
@@ -235,7 +246,7 @@ static SDL_GPUGraphicsPipeline *pipe_for(const PortHalState *st) {
     SDL_GPUGraphicsPipelineCreateInfo pci = {0};
     pci.vertex_shader = vs; pci.fragment_shader = fs;
     pci.vertex_input_state.vertex_buffer_descriptions = &vbd; pci.vertex_input_state.num_vertex_buffers = 1;
-    pci.vertex_input_state.vertex_attributes = va; pci.vertex_input_state.num_vertex_attributes = 6;
+    pci.vertex_input_state.vertex_attributes = va; pci.vertex_input_state.num_vertex_attributes = 13;
     pci.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     pci.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
     pci.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
@@ -279,7 +290,35 @@ static void emit(GpuVtx *o, const PortHalVertex *v, float u, float vv, const uin
     o->x = v->x; o->y = v->y; o->z = v->z; o->u = u; o->v = vv; o->q = v->q;
     memcpy(o->rgba, col, 4);
     o->fog[0] = v->fog; o->fog[1] = o->fog[2] = o->fog[3] = 0;
-    memset(o->sx, 0, sizeof o->sx); memset(o->sy, 0, sizeof o->sy);
+    memset(o->sx, 0, sizeof *o - offsetof(GpuVtx, sx));
+}
+
+/* GS triangle (rules 1): the pixel bounding box as two triangles carrying the CPU raster's setup and the vertex values
+ * (shader snap 3 tests coverage and shades every pixel like gs_raster.cpp drawTriangle). Returns 0 for a triangle the
+ * raster skips. */
+static int tri_exact(GpuVtx *o, const PortHalVertex *v, const PortHalState *st) {
+    float fx[3] = { v[0].x, v[1].x, v[2].x }, fy[3] = { v[0].y, v[1].y, v[2].y }, t[8];
+    if (!port_rtz_tri_setup(fx, fy, t)) return 0;
+    const int tw = st->texture ? tex[st->texture].w : 1, th = st->texture ? tex[st->texture].h : 1;
+    GpuVtx k;
+    memset(&k, 0, sizeof k);
+    memcpy(k.sx, t, sizeof k.sx); memcpy(k.sy, t + 4, sizeof k.sy);
+    float *a[3] = { k.ta, k.tb, k.tq }, *c[3] = { k.c0, k.c1, k.c2 };
+    for (int i = 0; i < 3; i++) {
+        if (st->perspective) { k.ta[i] = v[i].u; k.tb[i] = v[i].v; k.tq[i] = v[i].q; }
+        else { k.ta[i] = v[i].u * (float)tw * 16.0f; k.tb[i] = v[i].v * (float)th * 16.0f; }   /* FST: raw GS u, v */
+        a[i][3] = v[i].fog;
+        c[i][0] = v[i].r; c[i][1] = v[i].g; c[i][2] = v[i].b; c[i][3] = v[i].a;
+        k.zz[i] = v[i].z;
+    }
+    const float x0 = floorf(fminf(fx[0], fminf(fx[1], fx[2]))), x1 = ceilf(fmaxf(fx[0], fmaxf(fx[1], fx[2]))) + 1.0f;
+    const float y0 = floorf(fminf(fy[0], fminf(fy[1], fy[2]))), y1 = ceilf(fmaxf(fy[0], fmaxf(fy[1], fy[2]))) + 1.0f;
+    const float qx[6] = { x0, x1, x0, x1, x1, x0 }, qy[6] = { y0, y0, y1, y0, y1, y1 };
+    for (int i = 0; i < 6; i++) {
+        o[i] = k;
+        o[i].x = qx[i]; o[i].y = qy[i]; o[i].z = 0.5f; o[i].q = 1.0f;
+    }
+    return 1;
 }
 
 /* STQ sprite (texel_floor): the CPU raster's per-sprite values, each step rounded toward zero (gs_raster.cpp drawSprite):
@@ -293,7 +332,8 @@ static void stq_axis(float *o, float a, float c, float ua, float uc, float size)
 }
 
 static void s_draw(const PortHalBatch *b) {
-    uint32_t need = b->prim == PORT_HAL_SPRITES ? b->count / 2 * 6 : b->count;
+    const int tri = b->prim == PORT_HAL_TRIANGLES && b->state.rules == 1;
+    uint32_t need = b->prim == PORT_HAL_SPRITES || tri ? b->count / (tri ? 3 : 2) * 6 : b->count;
     if ((vused + need) * sizeof(GpuVtx) > VBUF_BYTES) return;
     GpuVtx *o = vmap + vused;
     const int stq = b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && b->state.texel_floor && b->state.texture &&
@@ -316,6 +356,12 @@ static void s_draw(const PortHalBatch *b) {
                 for (int k = 0; k < 6; k++) { memcpy(q0[k].sx, sx, sizeof sx); memcpy(q0[k].sy, sy, sizeof sy); }
             }
         }
+    } else if (tri) {
+        uint32_t n = 0;
+        for (uint32_t i = 0; i + 2 < b->count; i += 3)
+            if (tri_exact(o + n, &b->vertices[i], &b->state)) n += 6;
+        need = n;
+        if (!need) return;
     } else {
         for (uint32_t i = 0; i < b->count; i++) {
             const PortHalVertex *v = &b->vertices[i];
@@ -324,7 +370,7 @@ static void s_draw(const PortHalBatch *b) {
         }
     }
     if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
-    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = stq ? 2 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
+    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = tri ? 3 : stq ? 2 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
     ndq++;
     vused += need;
 }
@@ -378,7 +424,8 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
                         (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
-                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 0, 0 };
+                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 0, 0,
+                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, 0, 0 };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
     }

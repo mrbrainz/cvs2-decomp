@@ -28,6 +28,10 @@ void port_hal_decode_test(uint64_t t, PortHalState *st) {
 void port_hal_decode_clamp(uint64_t c, PortHalState *st) {
     st->clamp_u = (c & 3) ? 1 : 0;           /* REPEAT 0; CLAMP / REGION_* approximated as clamp */
     st->clamp_v = ((c >> 2) & 3) ? 1 : 0;
+    /* the GS rules (shader, rules 1) wrap texel coordinates exactly as the GS raster's wrapCoord */
+    st->wrap_u = (uint8_t)(c & 3); st->wrap_v = (uint8_t)((c >> 2) & 3);
+    st->umin = (uint16_t)((c >> 4) & 0x3FF); st->umax = (uint16_t)((c >> 14) & 0x3FF);
+    st->vmin = (uint16_t)((c >> 24) & 0x3FF); st->vmax = (uint16_t)((c >> 34) & 0x3FF);
 }
 
 #define HAL_QUEUE_MAX 8192   /* vertices per merged draw */
