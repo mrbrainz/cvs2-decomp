@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-typedef union { s8 a[0x1000]; struct { s8 p16_s8[0x16]; s8 f16_s8; }; struct { s8 p2C_u16[0x2C]; u16 f2C_u16; u16 f2E_u16; }; struct { s8 p30_u16[0x30]; u16 f30_u16; }; struct { s8 p1F2_s8[0x1F2]; s8 f1F2_s8; }; struct { s8 p1F3_s8[0x1F3]; s8 f1F3_s8; }; } ReplayWork_W;
+typedef union { s8 a[0x1000]; struct { s8 p16_s8[0x16]; s8 f16_s8; u8 f17_u8; }; struct { s8 p122_u8[0x122]; u8 f122_u8; }; struct { s8 p2C_u16[0x2C]; u16 f2C_u16; u16 f2E_u16; }; struct { s8 p30_u16[0x30]; u16 f30_u16; }; struct { s8 p1F2_s8[0x1F2]; s8 f1F2_s8; }; struct { s8 p1F3_s8[0x1F3]; s8 f1F3_s8; }; } ReplayWork_W;
 extern ReplayWork_W ReplayWork;
 extern s16 Csw[];
 static void Replay_common_init();
