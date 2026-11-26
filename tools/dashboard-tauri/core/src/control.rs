@@ -203,7 +203,7 @@ fn adopt(pid: u32, manifest: PathBuf, on_exit: Box<dyn FnOnce(Option<i32>) + Sen
 }
 
 /// Run to completion with a deadline (stdout + stderr, stripped). None = could not run / timed out.
-fn run_capture(cwd: &Path, args: &[&str], env: &[(&str, String)], timeout: Duration) -> Option<(i32, String)> {
+pub(crate) fn run_capture(cwd: &Path, args: &[&str], env: &[(&str, String)], timeout: Duration) -> Option<(i32, String)> {
     let mut cmd = std::process::Command::new(args[0]);
     cmd.args(&args[1..]).current_dir(cwd).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped());
     for (k, v) in env {

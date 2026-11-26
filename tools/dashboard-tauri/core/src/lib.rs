@@ -9,6 +9,7 @@ pub mod db;
 pub mod errlog;
 pub mod fingerprint;
 pub mod gallery;
+pub mod hdpipe;
 pub mod http;
 pub mod pipeline;
 pub mod progress;

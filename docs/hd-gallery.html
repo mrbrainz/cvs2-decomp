@@ -47,7 +47,10 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 #rev button:disabled{opacity:.4;cursor:default}#rmsg{color:#ffd400}#rev .rg,#greg button,.c .rgc{background:#8a5a00;color:#fff;border:1px solid #444;border-radius:4px;cursor:pointer}
 .c .rgc{font-size:11px;padding:1px 6px;margin-top:4px}#gmsg{color:var(--bad)}
 #auto{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:10px;font-size:13px}
-#astrip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#astrip,#pstrip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#pstrip{margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+#pstrip button{padding:1px 8px;border-radius:4px;border:1px solid var(--line);cursor:pointer;background:var(--bg);color:var(--fg);font-size:12px}
+#pstrip button.go{background:#238636;color:#fff;border-color:#238636}#pstrip button.stop{background:#9e3a26;color:#fff;border-color:#9e3a26}
+#pstrip button:disabled{opacity:.45;cursor:default}.proc{display:inline-flex;gap:4px;align-items:center}#pmsg{color:#d29922;white-space:pre-wrap;font-size:12px}
 .chip{border:1px solid var(--line);border-radius:10px;padding:1px 8px;white-space:nowrap;background:var(--bg)}
 .chip.ok{border-color:var(--ok)}.chip.warn{border-color:var(--bad);color:var(--bad)}.chip.off{opacity:.6}
 .chip.link{cursor:pointer;text-decoration:underline dotted}.chip.run{border-color:#3d6fd9}
@@ -68,7 +71,7 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
 <span id="greg" hidden><select id="greason" title="why this group's pack files go back to the pipeline"></select><input id="gnote" type="text" maxlength="2000" placeholder="note" style="width:140px"><button id="gcancel" hidden>cancel</button><button id="gregen" title="queues every approved key of this group again (dry run and confirmation first); pack files stay until replacements are approved">regenerate group</button> <span id="gmsg" class="small"></span></span>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
-<div id="auto"><div id="astrip"><b>Pipeline</b> <span class="small">loading...</span></div><div id="adetail" hidden>
+<div id="auto"><div id="pstrip" class="row"><b>Processes</b> <span class="small">checking...</span></div><div id="astrip"><b>Pipeline</b> <span class="small">loading...</span></div><div id="adetail" hidden>
 <div class="row"><label>sample per class/recipe <input id="aper" type="number" min="1" max="1000" value="40" style="width:60px"></label>
 <button id="acal" title="hd_coord.py calibrate: mark a random sample of waiting candidates per class/recipe that a policy covers (never seedvr2 portraits); review them with the filter &quot;calibration sample to review&quot;">draw calibration sample</button>
 <button id="aprev" title="hd_coord.py autoapprove --dry-run: what the accepted policies would approve now">preview auto-approve</button>
@@ -289,7 +292,7 @@ function actText(a){if(!a||a.state==="idle")return"";const r=a.result||{};
  return`${a.kind} done: ${(r.approved||[]).length} ${a.kind.includes("preview")?"would be approved":"approved"}, ${(r.audit||[]).length} for audit, ${held} held for review by the checks, ${r.no_policy||0} with no policy; ${ago(a.finished)}`}
 function renderAuto(){const st=$("#astrip");st.replaceChildren();const tg=document.createElement("button");tg.textContent=$("#adetail").hidden?"automatic approval ▸":"automatic approval ▾";
  tg.onclick=()=>{$("#adetail").hidden=!$("#adetail").hidden;renderAuto()};st.append(tg);
- if(!ast||ast.error){st.append(chip(`<span class="dot bad"></span>coordinator offline`,"warn",ast&&ast.error||"","" ));for(const id of ["#acal","#aprev","#arun"])$(id).disabled=true;return}
+ if(!ast||ast.error){st.append(chip(`<span class="dot bad"></span>${ast&&ast.restart?"coordinator runs older code: restart it (Processes above)":"coordinator offline"}`,"warn",ast&&ast.error||"","" ));for(const id of ["#acal","#aprev","#arun"])$(id).disabled=true;return}
  const j=ast.jobs||{},w=ast.waiting||{},a=ast.activity||{};
  st.append(chip(`<span class="dot ok"></span>coordinator`,"ok"));
  st.append(chip(`jobs: ${j.queued||0} queued · ${ast.leases||0} running · ${j.done||0} done`+(j.quarantined?` · ${j.quarantined} quarantined`:""),j.quarantined?"warn":"",""));
@@ -337,6 +340,46 @@ $("#arun").onclick=()=>{if(!armed){startAct("/api/gallery/autoapprove",{dry_run:
 $("#acancel").onclick=()=>{armed=null;$("#amsg").textContent="";renderAuto()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollAuto()});
 pollAuto();
+// ---------------------------------------------------------------- processes (coordinator and workers)
+// /api/gallery/processes runs tools/hd_pipeline.sh status --json (cached by the app, the Mini asked over SSH) and
+// start/stop, which open or Ctrl-C the Terminal windows the processes run in. Start/stop need --allow-local-run.
+let procs=null,procTimer=null,procAct=null;
+const PNAME={coord:"coordinator",main:"worker main (this Mac)",mini:"worker mini"};
+function procState(k){const p=procs&&procs.processes;if(!p||p.error)return null;if(k==="coord")return p.coord.state;if(k==="main")return p.main.state;
+ if(!p.mini.configured)return"not configured";const seen=procs.workers&&procs.workers.mini;
+ // SSH from the app can be blocked by macOS Local Network privacy: then the coordinator's last contact decides
+ if(p.mini.state==="unreachable"&&seen!=null)return seen<120?"active":"stopped";return p.mini.state}
+const contact=k=>{const s_=procs&&procs.workers&&procs.workers[k];return s_==null?"":` · last contact ${s_<90?s_+" s":Math.round(s_/60)+" min"} ago`};
+function renderProcs(){const st=$("#pstrip");st.replaceChildren();const b=document.createElement("b");b.textContent="Processes";st.append(b);
+ const p=procs&&procs.processes,a=procs&&procs.action,busy=!!(a&&a.state==="running"),en=!!(procs&&procs.enabled);
+ if(!procs||!p){st.append(chip("checking...","off"));return}
+ if(p.error)st.append(chip(`<span class="dot bad"></span>${esc(p.error)}`,"warn"));
+ for(const k of ["coord","main","mini"]){const s_=procState(k);if(s_===null)continue;const run=s_==="running"||s_==="foreign"||s_==="active";
+  const extra=(k==="main"?` · ComfyUI ${p.comfy_local?"up":"down"}`:k==="mini"&&p.mini.configured&&p.mini.comfy!==null?` · ComfyUI ${p.mini.comfy?"up":"down"}`:"")+(k!=="coord"?contact(k):"");
+  const pid=(k==="coord"?p.coord.pid:k==="main"?p.main.pid:p.mini.pid);
+  const w=document.createElement("span");w.className="proc";
+  w.append(chip(`<span class="dot ${run?"ok":s_==="unreachable"?"bad":""}"></span>${PNAME[k]}: ${esc(s_==="foreign"?"running (started elsewhere)":s_)}${esc(extra)}`,run?"ok":s_==="unreachable"?"warn":"off",
+   pid?`pid ${pid}`:k==="coord"?`port ${p.port}, LAN ${p.lan_host||"?"}`:k==="mini"&&p.mini.state==="unreachable"?"SSH to the Mini fails from the app (macOS Local Network privacy, or the Mini is off): state from the coordinator's last contact; start and stop open a Terminal window":""));
+  if(k!=="mini"||p.mini.configured){const btn=document.createElement("button");btn.className=run?"stop":"go";btn.textContent=run?"stop":"start";
+   btn.disabled=busy||!en||(s_==="foreign"&&run);btn.title=!en?"start the dashboard with --allow-local-run (Matching Dashboard.command does)":k==="mini"?`hd_pipeline.sh ${run?"stop":"start"} mini, in a new Terminal window (SSH works there)`:s_==="foreign"?"answering on the port but not started by hd_pipeline.sh: stop it in its own window":run?`hd_pipeline.sh stop ${k}`:`hd_pipeline.sh start ${k} (opens a Terminal window)`;
+   btn.onclick=()=>procCall(run?"stop":"start",k);w.append(btn)}
+  st.append(w)}
+ const all=document.createElement("button");all.className="go";all.textContent="start all";all.disabled=busy||!en;all.title="coordinator, then both workers (each in a Terminal window)";all.onclick=()=>procCall("start","all");
+ const stp=document.createElement("button");stp.className="stop";stp.textContent="stop all";stp.disabled=busy||!en;stp.title="workers first, coordinator last; unfinished jobs return to the queue";stp.onclick=()=>procCall("stop","all");
+ const lab=document.createElement("label");lab.className="small";lab.title="coordinator on 127.0.0.1 only: review without the Mini";lab.innerHTML=`<input id="plocal" type="checkbox"${procAct&&procAct.local?" checked":""}> local only`;
+ st.append(all,stp,lab);
+ if(a&&a.action){const txt=a.terminal&&a.state==="done"?`${a.action} ${a.what}: opened in a Terminal window`:a.state==="running"?`${a.action} ${a.what} running (${Math.max(0,Math.round((Date.now()-Date.parse(a.started))/1000))} s)`:`${a.action} ${a.what} ${a.state==="done"?"done":"failed (exit "+a.code+")"}`;
+  const c=chip(`<span class="dot ${a.state==="running"?"run":a.state==="done"?"ok":"bad"}"></span>${esc(txt)}`,a.state==="failed"?"warn":a.state==="running"?"run":"",a.output||"");st.append(c);
+  if(a.state==="failed"&&a.output){const m=document.createElement("span");m.id="pmsg";m.textContent=a.output.split("\n").slice(-2).join(" · ");st.append(m)}}
+ if(procs.refreshing)st.append(chip("checking...","off","asking hd_pipeline.sh status (the Mini over SSH)"));
+ else if(procs.age_s!=null)st.append(chip(`checked ${procs.age_s} s ago`,"off"))}
+async function pollProcs(){clearTimeout(procTimer);let d;try{d=await (await fetch("/api/gallery/processes")).json()}catch(e){d={processes:{error:e.message}}}
+ const was=procs&&procs.action&&procs.action.state;procs=d;renderProcs();
+ if(was==="running"&&d.action&&d.action.state!=="running"){pollAuto()}
+ procTimer=setTimeout(pollProcs,(d.action&&d.action.state==="running")||d.refreshing?1500:10000)}
+async function procCall(action,what){const local=!!($("#plocal")&&$("#plocal").checked);procAct={local};
+ const[st,d]=await autoCall("/api/gallery/processes",{action,what,local});if(st!==200)$("#amsg").textContent=`${action} ${what} refused (${st}): ${d.error||"?"}`;pollProcs()}
+pollProcs();
 $("#cls").onchange=()=>{group="";load(false)};$("#state").onchange=()=>load(false);$("#size").onchange=()=>load(false);$("#refresh").onclick=()=>load(true);
 load(false);
 </script></body></html>

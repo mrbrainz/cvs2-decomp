@@ -12,8 +12,12 @@
 #       Ctrl-C for each (workers first, coordinator last). Unfinished jobs return to the queue when their lease
 #       expires (about 2 minutes); finished results wait in the worker's spool and are sent on its next start.
 #   tools/hd_pipeline.sh status        processes on both Macs, ComfyUI on both, queue counts
+#   tools/hd_pipeline.sh status --json the same processes as one JSON line (the dashboard gallery reads it)
 #   tools/hd_pipeline.sh report        hd_coord.py report (throughput, review counts and time per review)
 #   tools/hd_pipeline.sh sync-mini     copy the worker code to the Mini only
+#   tools/hd_pipeline.sh terminal start|stop [all|coord|main|mini] [--local]
+#       The same start or stop, run in a new Terminal window. The dashboard uses it for anything that reaches the
+#       Mini: macOS Local Network privacy can block SSH from the app, never from Terminal.
 #   tools/hd_pipeline.sh run coord|main|mini [--local]
 #       Run one process in this terminal (what each start window runs); stop it with Ctrl-C.
 #
@@ -224,6 +228,31 @@ for l in d["leases"]: print("  lease: job %(id)s %(key)s (%(recipe)s) -> %(owner
     fi
 }
 
+# One JSON line: coord/main/mini state (running, stopped; coord also "foreign" = answering but not started here; mini
+# "unreachable" when SSH does not answer) with pids, ComfyUI on each Mac, the port and LAN address.
+status_json() {
+    local pid cst cpid mst mpid comfy r ms=null mp=null mc=null mcfg=false
+    cpid="$(live_pid coord hd_coord.py)"
+    if [ -n "$cpid" ]; then cst=running; elif coord_up; then cst=foreign; else cst=stopped; fi
+    mpid="$(live_pid main hd_worker.py)"
+    if [ -n "$mpid" ]; then mst=running; else mst=stopped; fi
+    if $comfy_probe; then comfy=true; else comfy=false; fi
+    if [ -n "$HD_MINI_SSH" ]; then
+        mcfg=true
+        r="$(mini_ssh "pid=\$(cat $HD_MINI_DIR/worker.pid 2>/dev/null); if [ -n \"\$pid\" ] && ps -p \$pid -o command= | grep -q hd_worker.py; then echo run \$pid; else echo stop; fi; if $comfy_probe; then echo comfy; else echo nocomfy; fi" 2>/dev/null)"
+        case "$r" in
+            run\ *) ms='"running"'; mp="$(printf %s "$r" | head -1 | cut -d' ' -f2 | tr -cd 0-9)"; [ -n "$mp" ] || mp=null ;;
+            stop*) ms='"stopped"' ;;
+            *) ms='"unreachable"' ;;
+        esac
+        case "$r" in *nocomfy*) mc=false ;; *comfy*) mc=true ;; esac
+    fi
+    printf '{"coord":{"state":"%s","pid":%s},"main":{"state":"%s","pid":%s},"comfy_local":%s,' \
+        "$cst" "${cpid:-null}" "$mst" "${mpid:-null}" "$comfy"
+    printf '"mini":{"configured":%s,"state":%s,"pid":%s,"comfy":%s},"port":%s,"lan_host":"%s"}\n' \
+        "$mcfg" "$ms" "$mp" "$mc" "$HD_PORT" "$HD_LAN_HOST"
+}
+
 cmd="${1:-help}"; [ $# -gt 0 ] && shift
 local_only=0
 args=()
@@ -231,10 +260,13 @@ for a in "$@"; do if [ "$a" = --local ]; then local_only=1; else args+=("$a"); f
 case "$cmd" in
 start) start "${args[0]:-all}" "$local_only" ;;
 stop) stop "${args[0]:-all}" ;;
-status) status ;;
+status) if [ "${args[0]:-}" = --json ]; then status_json; else status; fi ;;
 report) cd "$ROOT" && exec python3 tools/hd_coord.py --hd "$HD_HD" report ;;
 sync-mini) sync_mini ;;
 run) run_one "${args[0]:-}" "$local_only" ;;
+terminal)
+    case "${args[0]:-}" in start|stop) ;; *) die "terminal start|stop [all|coord|main|mini] [--local]" ;; esac
+    if [ "$local_only" = 1 ]; then window "hd_pipeline ${args[*]}" "${args[@]}" --local; else window "hd_pipeline ${args[*]}" "${args[@]}"; fi ;;
 help|-h|--help) sed -n '2,28p' "$SELF" | sed 's/^# \{0,1\}//' ;;
 *) echo "hd_pipeline: unknown command $cmd (try help)" >&2; exit 2 ;;
 esac
