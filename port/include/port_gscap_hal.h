@@ -5,6 +5,7 @@
 
 #include "port_gscap.h"
 #include "port_hal.h"
+#include "port_hal_rtz.h"
 
 #include <stdbool.h>
 #include <string.h>
@@ -47,7 +48,9 @@ static inline uint32_t port_gscap_to_hal(const PortGsCapDraw *d, uint32_t textur
             if (*prim == PORT_HAL_SPRITES) { u = (float)(int)u; vv = (float)(int)vv; }   /* GS sprite: u >> 4 */
             o->u = u / (d->tw ? d->tw : 1); o->v = vv / (d->th ? d->th : 1); o->q = 1;
         } else if (*prim == PORT_HAL_SPRITES) {
-            o->u = s->s / s->q; o->v = s->t / s->q; o->q = 1;
+            /* as the CPU raster: s / q rounded toward zero, q of magnitude <= 1e-8 taken as 1 (gs_raster.cpp fabsQ) */
+            const float q = fabsf(s->q) > 1.0e-8f ? s->q : 1.0f;
+            o->u = port_rtz_hw('/', s->s, q); o->v = port_rtz_hw('/', s->t, q); o->q = 1;
             st->texel_floor = 1;
         } else {
             o->u = s->s; o->v = s->t; o->q = s->q;
