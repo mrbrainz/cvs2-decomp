@@ -444,11 +444,63 @@ static void scale_z_move00_00329330(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rankup_eff);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", dm09_00_move);
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+} TkCube;
+extern TkCube cube_tbl[];
+static void dm09_00_move(PLW *wk);
+static void dm09_00_move(PLW *wk) {
+    PLW *o = wk->owner;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->disp_prio = wk->disp_prio - 1;
+        if (wk->disp_prio < 0) {
+            wk->timer = wk->timer - 1;
+            if (wk->timer < 0) {
+                wk->unk_004 = wk->unk_004 + 1;
+                wk->unk_002 = 1;
+                wk->alpha = 1.0f;
+            }
+        }
+        break;
+    case 1:
+        wk->timer2 = wk->timer2 - 1;
+        if (wk->timer2 < 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            break;
+        }
+        wk->unk_030 = wk->unk_030 - cube_tbl[wk->unk_020].x;
+        wk->unk_034 = wk->unk_034 - cube_tbl[wk->unk_020].y;
+        wk->unk_038 = wk->unk_038 - cube_tbl[wk->unk_020].z;
+        wk->unk_048 = wk->unk_048 - cube_tbl[wk->unk_020].sx;
+        wk->unk_04C = wk->unk_04C - cube_tbl[wk->unk_020].sy;
+        wk->unk_050 = wk->unk_050 - cube_tbl[wk->unk_020].sz;
+        break;
+    case 2:
+        if (o->unk_004 >= 3) {
+            wk->timer = 0x14;
+            wk->unk_004 = wk->unk_004 + 1;
+        }
+        break;
+    case 3:
+        wk->timer = wk->timer - 1;
+        wk->alpha = flSin(3.1415927f * (360.0f * (f32)((wk->timer << 14) / 20) / 65536.0f) / 180.0f);
+        if (wk->timer < 0) {
+            tk_eff_release(wk);
+        }
+        break;
+    }
+}
 
 extern u8 USER_RANK;
 extern u8 Rank_Old;
-void dm09_00_move(PLW *wk);
+static void dm09_00_move(PLW *wk);
 void tk_rankup_eff(PLW *wk);
 extern s16 rank_set_tbl[20];
 extern s16 rank_start_tbl[5];
