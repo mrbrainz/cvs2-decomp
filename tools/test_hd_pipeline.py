@@ -252,6 +252,49 @@ class Review(CoordinatorCase):
         ls = self.co.candidates(key="tex/afs02_017_0_1")
         self.assertEqual([(c["recipe"], c["state"]) for c in ls], [("seedvr2-lab-bleed", "in_review"), ("seedvr2-smooth", "in_review")])
 
+    def test_reopen_undoes_a_rejection_and_retry_queues_again(self):
+        self.co.enqueue(["tex/afs02_017_0_0"])
+        cid, _ = self.submit("main", self.co.claim("main", ["seedvr2"]))
+        self.co.review(cid, "reject", "changed_detail")                          # queues lanczos-alpha
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.reopen(cid + 99)
+        r = self.co.reopen(cid)
+        self.assertEqual((r["state"], len(r["cancelled"]), r["running"]), ("in_review", 1, None))
+        self.assertEqual(self.co.status()["jobs"], {"done": 1, "cancelled": 1})
+        self.assertIsNone(self.co.claim("main", ["lanczos"]))                     # the cancelled job is not claimed
+        c = self.co.candidates(key="tex/afs02_017_0_0")[0]
+        self.assertEqual((c["state"], c["reason"]), ("in_review", None))
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.retry("tex/afs02_017_0_0")                                    # a candidate waits for review
+        # reject again while the next job runs: reopening leaves the running job alone
+        self.co.review(cid, "reject", "changed_detail")
+        j = self.co.claim("main", ["lanczos"])
+        self.assertEqual(self.co.reopen(cid)["running"], "lanczos-alpha")
+        self.co.review(cid, "reject", "changed_detail")
+        cid2, _ = self.submit("main", j)
+        self.co.review(cid2, "reject", "blur_lacking_detail")                     # ladder exhausted
+        self.assertEqual(self.co.status()["items"], {"needs_manual": 1})
+        with self.assertRaisesRegex(hd_coord.Conflict, "no ladder recipe left"):
+            self.co.retry("tex/afs02_017_0_0")
+        with self.assertRaises(ValueError):
+            self.co.retry("tex/afs02_017_0_0", "nearest-index")                  # not a portrait recipe
+        r = self.co.retry("tex/afs02_017_0_0", "seedvr2-smooth", "try the smooth input")
+        self.assertEqual((r["key"], r["recipe"]), ("tex/afs02_017_0_0", "seedvr2-smooth"))
+        self.assertEqual(self.co.claim("main", ["seedvr2"])["recipe"]["name"], "seedvr2-smooth")
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.retry("tex/afs02_017_0_0", "lanczos-alpha")                   # its job is open
+        # reopen then approve: the earlier rejection no longer counts
+        self.co.reopen(cid2)
+        self.co.review(cid2, "approve")
+        self.assertTrue(os.path.exists(os.path.join(self.hd, "pack", "tex/afs02_017_0_0.png")))
+
+    def test_retry_a_follower_goes_to_its_representative(self):
+        self.co.enqueue([c["key"] for c in CATALOGUE["sprite_sets"][0]["chars"]], dedup=True)
+        while (j := self.co.claim("main", ["nearest-index"])) is not None:
+            self.co.review(self.submit("main", j)[0], "reject", "palette_error")   # seedvr2-reindex is weak to it
+        r = self.co.retry("ss/433/chars/0001_8x8", "nearest-index")
+        self.assertEqual(r["key"], "ss/433/chars/0000_8x8")
+
     def test_old_database_gains_review_seconds(self):
         self.co.db.close()
         db = __import__("sqlite3").connect(os.path.join(self.hd, "pipeline", "coord.db"))
@@ -633,6 +676,12 @@ class AutoApprove(CoordinatorCase):
             code, r = call("/api/unapprove", {"candidate": cid, "reason": "artifact", "note": "speckles"})
             self.assertEqual((code, r["state"], r["next"]), (200, "rejected", "lanczos-alpha"))
             self.assertEqual(call("/api/unapprove", {"candidate": cid, "reason": "artifact"})[0], 409)
+            code, r = call("/api/reopen", {"candidate": cid})
+            self.assertEqual((code, r["state"], len(r["cancelled"])), (200, "in_review", 1))
+            reopened = next(c["key"] for c in self.co.candidates() if c["id"] == cid)
+            self.assertEqual(call("/api/retry", {"key": reopened})[0], 409)          # it is back in review
+            self.assertEqual(call("/api/retry", {"key": 5})[0], 400)
+            self.assertEqual(call("/api/retry", {"key": "tex/nope"})[0], 400)
             self.assertEqual(call("/api/policy", {"id": "menu-a", "action": "off"})[1]["state"], "off")
             self.co._activity = {"kind": "calibrate", "state": "running", "t0": 0}
             self.assertEqual(call("/api/autoapprove", {})[0], 409)          # one activity at a time

@@ -90,6 +90,8 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <div id="rev"><button class="ap" id="approve" title="copies post.png to assets/hd/pack (key and its followers)">approve</button>
 <select id="reason"></select><input id="note" type="text" maxlength="2000" placeholder="note (optional)"><button class="rj" id="reject" title="keeps the candidate; queues the next recipe">reject</button>
 <select id="rrecipe" title="recipe for the regeneration (default: next ladder recipe not weak to the reason)"></select><button class="rg" id="regen" title="queues this key again; the pack file stays until a replacement is approved">regenerate</button>
+<button class="ap" id="reopen" title="undo the rejection: the candidate goes back to review (jobs the rejection queued and not yet started are cancelled)">reopen for review</button>
+<button class="rg" id="retry" title="queue this key again with the recipe on the left (default: the next ladder recipe its rejections allow); only when nothing is queued or waiting for review">queue again</button>
 <button class="rj" id="unapp" title="takes this file out of the pack now (kept in assets/hd/pack_removed/; a hand-placed file it replaced comes back), rejects the candidate with the reason and queues the next recipe">unapprove</button>
 <span id="rmsg"></span></div><div id="score"></div></div></div>
 <script>
@@ -179,9 +181,13 @@ function revBar(){const pc=packCand(cur),dc=decidable(cand),rg=!dc&&!!(cand?cand
  $("#rev").style.display=cand||rg?"flex":"none";
  reasonOpts($("#reason"),rg?"regenerate reason...":"reject reason...");
  const rr=$("#rrecipe"),rv=rr.value;rr.replaceChildren(new Option("next ladder recipe",""),...recipes.map(r=>new Option(r,r)));rr.value=recipes.includes(rv)?rv:"";
- for(const id of ["#approve","#reject"])$(id).hidden=rg;for(const id of ["#regen","#rrecipe","#unapp"])$(id).hidden=!rg;$("#unapp").disabled=!up;if(!uarm||!cand||uarm!==cand.id)unReset();
+ for(const id of ["#approve","#reject"])$(id).hidden=rg;const rj=!!(cand&&!dc&&!rg&&(cand.state==="rejected"||cand.state==="invalid"));
+ for(const id of ["#regen","#unapp"])$(id).hidden=!rg;$("#rrecipe").hidden=!(rg||rj);$("#unapp").disabled=!up;
+ $("#reopen").hidden=!(rj&&cand.state==="rejected");$("#retry").hidden=!rj;$("#reopen").disabled=$("#retry").disabled=!up;
+ if(rj)for(const id of ["#approve","#reject","#reason"])$(id).hidden=true;else $("#reason").hidden=false;if(!uarm||!cand||uarm!==cand.id)unReset();
  for(const id of ["#approve","#reject","#reason","#note"])$(id).disabled=rg?!up:!ok;$("#regen").disabled=$("#rrecipe").disabled=!up;
- if(rg)$("#rmsg").textContent=up?`pack file is candidate #${(cand||pc).id}: regenerate queues the key again and keeps this file until a replacement is approved`:"coordinator offline: start hd_coord.py serve";
+ if(rj)$("#rmsg").textContent=up?`candidate #${cand.id} is ${cand.state}${cand.reason?" ("+cand.reason+")":""}: `+(cand.state==="rejected"?"reopen it to approve it after all, or ":"")+"queue the key again with a recipe":"coordinator offline: start hd_coord.py serve";
+ else if(rg)$("#rmsg").textContent=up?`pack file is candidate #${(cand||pc).id}: regenerate queues the key again and keeps this file until a replacement is approved`:"coordinator offline: start hd_coord.py serve";
  else if(au&&up)$("#rmsg").textContent=`automatic approval by ${cand.approved_by.slice(7)} picked for audit: pass keeps it, fail queues the key again (the pack file stays until a replacement is approved)`;
  else if(cand&&!ok)$("#rmsg").textContent=!dc?`candidate is ${cand.state.replace("_"," ")}: no decision to make`:"coordinator offline: start hd_coord.py serve";}
 async function regenCall(body){let r,d;try{r=await fetch("/api/gallery/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}return[r.status,d]}
@@ -205,6 +211,18 @@ $("#unapp").onclick=async()=>{const reason=$("#reason").value,note=$("#note").va
   const rg=card.querySelector(".rgc");if(rg&&!packCand(it))rg.remove()}}
  if(cur===it){openModal(it,(it.candidates||[]).find(x=>x.id===c.id)||null);$("#rmsg").textContent=msg}};
 $("#reason").addEventListener("change",unReset);
+async function postJson(path,body){let r,d;try{r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}return[r.status,d]}
+async function refreshItem(it){const fresh=await (await fetch(`/api/gallery/items?key=${encodeURIComponent(it.key)}`)).json();const ni=fresh.items&&fresh.items[0];if(!ni)return;
+ Object.assign(it,ni);const card=[...document.querySelectorAll("#grid .c")].find(x=>x._it===it);if(!card)return;const s_=card.querySelector(".strip");if(s_)s_.remove();if(it.candidates.length)card.appendChild(strip(it))}
+$("#reopen").onclick=async()=>{const it=cur,c=cand;if(!c)return;$("#reopen").disabled=true;$("#rmsg").textContent="sending...";
+ const[st,d]=await postJson("/api/gallery/reopen",{candidate:c.id});if(cur!==it)return;$("#reopen").disabled=false;
+ if(st!==200){$("#rmsg").textContent=`refused (${st}): ${d.error||"?"}`;return}
+ await refreshItem(it);const msg=`reopened #${c.id}: back in review`+(d.cancelled.length?`; ${d.cancelled.length} queued job(s) cancelled`:"")+(d.running?`; a ${d.running} job is still running and will arrive beside it`:"");
+ if(cur===it){openModal(it,(it.candidates||[]).find(x=>x.id===c.id)||null);$("#rmsg").textContent=msg}};
+$("#retry").onclick=async()=>{const it=cur,recipe=$("#rrecipe").value,note=$("#note").value.trim();$("#retry").disabled=true;$("#rmsg").textContent="sending...";
+ const body={key:it.key};if(recipe)body.recipe=recipe;if(note)body.note=note;
+ const[st,d]=await postJson("/api/gallery/retry",body);if(cur!==it)return;$("#retry").disabled=false;
+ $("#rmsg").textContent=st===200?`queued ${d.recipe} for ${d.key} (job ${d.job}); the new candidate will appear on this card`:`refused (${st}): ${d.error||"?"}`;if(st===200)$("#note").value=""};
 $("#regen").onclick=async()=>{const reason=$("#reason").value,note=$("#note").value.trim(),recipe=$("#rrecipe").value,it=cur;
  if(!reason){$("#rmsg").textContent="pick a reason first";return}
  const body={key:it.key,reason};if(note)body.note=note;if(recipe)body.recipe=recipe;$("#regen").disabled=true;$("#rmsg").textContent="sending...";
