@@ -174,7 +174,48 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_shake_mov);
+static f32 dm23_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+typedef union { s64 d; s8 b[8]; } DM23_TBL8;
+extern DM23_TBL8 anon_144_003F0198;
+extern DM23_TBL8 anon_145_003F01A0;
+extern f32 cam_w[];
+f32 flSin(f32);
+static void dm23_cam_shake_mov(PLW *wk);
+static void dm23_cam_shake_mov(PLW *wk) {
+    DM23_TBL8 a;
+    DM23_TBL8 b;
+    s16 t;
+    s8 i;
+    f32 y;
+    f32 x;
+    f32 s;
+    f32 pb0;
+    f32 pb1;
+    f32 pa0;
+    f32 pa1;
+
+    a = anon_144_003F0198;
+    b = anon_145_003F01A0;
+    if ((s8)dm23_cam_tbl[M2C_FIELD(Sys, s16 *, 0xA)][M2C_FIELD(Sys, s16 *, 0x10)].pad[6] != 0) {
+        t = M2C_FIELD(Sys, s16 *, 0xC);
+        i = 8 - (s8)((t / 4) % 7 + 1);
+        y = 0.01f * a.b[i - 1];
+        pb0 = 0.01f * b.b[i - 1];
+        pb1 = 0.01f * b.b[i];
+        x = dm23_calc_point(y, 0.01f * a.b[i], 4, 4 - (s8)(t % 4));
+        y = dm23_calc_point(pb0, pb1, 4, 4 - (s8)(t % 4));
+        if ((s8)dm23_cam_tbl[M2C_FIELD(Sys, s16 *, 0xA)][M2C_FIELD(Sys, s16 *, 0x10)].pad[6] < 2) {
+            cam_w[3] += x;
+            cam_w[4] += y;
+        } else {
+            s = (3.1415927f * ((f32)M2C_FIELD(Sys, s16 *, 0xC) / 1.9444444f)) / 180.0f;
+            x *= flSin(s);
+            s = y * flSin(s);
+            cam_w[3] += x;
+            cam_w[4] += s;
+        }
+    }
+}
 
 extern u8 dm23_mes_tbl[];
 static s32 dm23_mes_init(void) {
@@ -323,7 +364,6 @@ static void dm23_work_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_calc);
 
-static f32 dm23_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
 static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec3 { f32 x, y, z; } pos;
