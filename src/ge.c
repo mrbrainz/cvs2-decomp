@@ -290,7 +290,7 @@ void mode_edit(void) {
 }
 
 extern s8 ge_no;
-M2C_UNK gr_menu_set02();
+static M2C_UNK gr_menu_set02(void);
 extern s8 ge_gauge[2];
 extern s8 mc_id;
 void mode_edit_0000(void);
@@ -2292,7 +2292,143 @@ INCLUDE_ASM("asm/nonmatchings/ge", gr_menu_set00);
 
 INCLUDE_ASM("asm/nonmatchings/ge", gr_menu_set01);
 
-INCLUDE_ASM("asm/nonmatchings/ge", gr_menu_set02);
+PLW *Pull_work(s32 parent, s32 kind, s32 mode);
+static M2C_UNK gr_menu_set02(void) {
+    struct ge_vec3 { f32 x, y, z; };
+    struct ge_menu_ent { s32 id; s8 b4; s8 b5; s8 pad[2]; };
+    extern struct ge_vec3 ge_pos_tbl[];
+    extern struct ge_menu_ent menu_set02_tbl1[];
+    extern struct ge_menu_ent menu_set02_tbl2[];
+    extern struct ge_menu_ent menu_set02_tbl3[];
+    struct ge_menu_ent *t2;
+    struct ge_menu_ent *t3;
+    PLW *wk;
+    u32 i;
+    u32 j;
+    u32 k;
+
+    i = 0;
+    goto l1_t;
+l1_b:
+    wk = Pull_work(0, 5, 0);
+    if (wk == 0) return;
+    wk->move = (void (*)(PLW *))gr_edit_move;
+    wk->unk_002 = 0;
+    wk->vel_x = menu_set02_tbl1[i].id;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = menu_set02_tbl1[i].b4;
+    switch (wk->vel_x) {
+    case 1:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[12];
+        break;
+    case 15:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[13];
+        break;
+    case 23:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[10];
+        break;
+    case 26:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[11];
+        break;
+    default:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+        break;
+    }
+    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[menu_set02_tbl1[i].b5];
+    wk->disp_flags |= 0x401;
+    if (wk->alpha != 1.0f) {
+        wk->disp_flags |= 0x20;
+    }
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 0;
+    wk->acc_x = 3;
+    wk->acc_y = 5;
+    i++;
+l1_t:
+    if (i < 10) goto l1_b;
+    t2 = menu_set02_tbl2;
+    j = 0;
+    goto l2_t;
+l2_b:
+    wk = Pull_work(0, 5, 0);
+    if (wk == 0) return;
+    wk->move = (void (*)(PLW *))gr_edit_move;
+    wk->disp_flags = 0x401;
+    wk->unk_002 = 0;
+    wk->vel_x = t2->id;
+    wk->unk_022 = t2->b4;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = 11;
+    *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    if (wk->unk_022 == ge_gauge[mc_id]) {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
+    } else {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[5];
+    }
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 0;
+    wk->acc_x = 3;
+    wk->acc_y = 5;
+    t2++;
+    j++;
+l2_t:
+    if (j < 10) goto l2_b;
+    t3 = menu_set02_tbl3;
+    k = 0;
+    goto l3_t;
+l3_b:
+    wk = Pull_work(0, 5, 0);
+    if (wk == 0) return;
+    wk->move = (void (*)(PLW *))gr_edit_move;
+    wk->disp_flags = 0x401;
+    wk->unk_002 = 0;
+    wk->vel_x = t3->id;
+    wk->unk_022 = t3->b5;
+    wk->unk_023 = t3->b4;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    switch (wk->vel_x) {
+    case 74:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[6];
+        break;
+    case 75:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[15];
+        break;
+    case 76:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[3];
+        break;
+    case 77:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[7];
+        break;
+    case 78:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[4];
+        break;
+    default:
+        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+        break;
+    }
+    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    if (wk->unk_022 == ge_gauge[mc_id]) {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
+    } else {
+        *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[5];
+    }
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_08F = 0;
+    wk->acc_x = 3;
+    wk->acc_y = 5;
+    t3++;
+    k++;
+l3_t:
+    if (k < 9) goto l3_b;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", gr_menu_set03);
 
