@@ -43,7 +43,7 @@ static void pit02_mv06(void *arg0);
 static void pit02_mv07(PLW *arg0);
 static void pit02_mv08(void *arg0);
 PLW *Pull_work(s32 parent, s32 kind, s32 mode);
-void pit02_mv02(PLW *wk);
+static void pit02_mv02(PLW *wk);
 void pit02_mv02_sub(PLW *wk);
 void Pit02_set(void);
 void Pit02_set(void) {
@@ -245,7 +245,61 @@ static void pit02_mv01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv02);
+static void pit02_mv02(PLW *wk) {
+#pragma divbyzerocheck on
+    PLW *link = wk->link;
+    struct { s8 pad[0x90]; s8 d[7]; } *w = (void *)wk;
+    s32 n;
+    s32 i;
+    s32 div;
+    s32 flag;
+    s8 *p;
+    s16 t;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_004++;
+        wk->timer = M2C_FIELD(Sys, s16 *, 0x10C);
+    }
+    n = M2C_FIELD(link, s32 *, 0x530);
+    n = n < 0 ? -n : n;
+    for (i = 0; i < 7; i++) {
+        ((s8 *)&w->d)[i] = -1;
+    }
+    p = w->d;
+    if (n == 0) {
+        w->d[3] = w->d[4] = w->d[5] = w->d[6] = 0;
+    } else {
+        if (n < 1000) {
+            w->d[3] = 0;
+            w->d[4] = w->d[5] = w->d[6] = 0;
+        }
+        div = 1;
+        for (i = 0; i < 6; i++) {
+            div *= 10;
+        }
+        flag = 0;
+        for (i = 0; i < 7; i++) {
+            if (n >= div) {
+                p[i] = n / div;
+                flag = 1;
+            } else if (flag) {
+                p[i] = 0;
+            }
+            n %= div;
+            div /= 10;
+        }
+    }
+    if (Sys->unk_033[6] != 3 && M2C_FIELD(Sys, s16 *, 0x11C) == 0 &&
+        ((u8)player_work[0].unk_1A4 | (u8)player_work[1].unk_1A4) == 0 &&
+        Sys->unk_03B[0xD5] == 0) {
+        t = M2C_FIELD(Sys, s16 *, 0x10C);
+        if (t < 0x5A && wk->timer - t > 0) {
+            wk->timer = t;
+            pl_gp_calc(link, -500, 2);
+        }
+    }
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv02_sub);
 
