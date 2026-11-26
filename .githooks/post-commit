@@ -1,0 +1,4 @@
+#!/bin/sh
+# TD-111: tidy the index after a path-limited commit that synced the README progress block.
+if command -v node >/dev/null 2>&1; then node "$(git rev-parse --show-toplevel)/tools/readme_progress.mjs" --post-commit; fi
+exit 0
