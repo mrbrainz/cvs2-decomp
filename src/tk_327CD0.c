@@ -77,7 +77,7 @@ static void tk_bar_mv(PLW *wk) {
 }
 
 void tk_eff_dummy();
-void tk_eff_moji();
+static void tk_eff_moji(PLW *wk);
 void nwSetEff_CapcomInfomation(void);
 void nwSetEff_CapcomInfomation(void) {
     u8 *p;
@@ -91,7 +91,64 @@ void nwSetEff_CapcomInfomation(void) {
     net_time_disp();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_moji);
+extern char tmp_user_id[3][8];
+extern s8 tmp_user_handle[];
+extern f32 str_pos__99[8];
+extern u8 select_handle;
+extern char anon_116_003DFD08[];
+extern char inp_user_handle[];
+extern char news_text_buffer[];
+void nwDispStr_Html(char *, f32, f32, f32);
+static void tk_eff_moji(PLW *wk) {
+    char buf[32];
+
+    switch (wk->unk_020) {
+    case 0:
+        nfSetColor(0x11);
+        han2zen(tmp_user_id[0], buf);
+        nfDisp(str_pos__99[0], str_pos__99[2], 1245.0f, buf);
+        nfSetColor(1);
+        nfDisp(str_pos__99[1], str_pos__99[3], 1245.0f, &tmp_user_handle[0]);
+        if (tmp_user_id[1][0] != 0) {
+            nfSetColor(0x11);
+            han2zen(tmp_user_id[1], buf);
+            nfDisp(str_pos__99[0], str_pos__99[4], 1245.0f, buf);
+            nfSetColor(1);
+            nfDisp(str_pos__99[1], str_pos__99[5], 1245.0f, &tmp_user_handle[0x12]);
+        } else {
+            nfSetColor(1);
+            nfDisp(str_pos__99[0], str_pos__99[4], 1245.0f, anon_116_003DFD08);
+            nfDisp(str_pos__99[1], str_pos__99[5], 1245.0f, anon_116_003DFD08);
+        }
+        if (tmp_user_id[2][0] != 0) {
+            nfSetColor(0x11);
+            han2zen(tmp_user_id[2], buf);
+            nfDisp(str_pos__99[0], str_pos__99[6], 1245.0f, buf);
+            nfSetColor(1);
+            nfDisp(str_pos__99[1], str_pos__99[7], 1245.0f, &tmp_user_handle[0x24]);
+        } else {
+            nfSetColor(1);
+            nfDisp(str_pos__99[0], str_pos__99[6], 1245.0f, anon_116_003DFD08);
+            nfDisp(str_pos__99[1], str_pos__99[7], 1245.0f, anon_116_003DFD08);
+        }
+        break;
+    case 1:
+        if (tmp_user_id[select_handle][0] != 0) {
+            nfSetColor(0x11);
+            han2zen(tmp_user_id[select_handle], buf);
+            { f32 z = 1245.0f; nfDisp(90.0f, 134.0f, z, buf); }
+        } else {
+            nfSetColor(1);
+            nfDisp(90.0f, 134.0f, 1245.0f, anon_116_003DFD08);
+        }
+        nfSetColor(1);
+        nfDisp(90.0f, 273.0f, 1245.0f, inp_user_handle);
+        break;
+    case 2:
+        nwDispStr_Html(news_text_buffer, 104.0f, 84.0f, 2.0f);
+        break;
+    }
+}
 
 static void tk_eff_mv4(void *arg0);
 extern s8 tmp_user_handle[];
