@@ -1112,7 +1112,71 @@ s32 pl_sp_ok_ck_1(void *arg0, s32 arg1) {
     pl_sp_ok(arg0,arg1); return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck_2);
+s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK arg1, M2C_UNK arg2) {
+    PLW *em = wk->opp;
+    ATKBOX *atk = &wk->atk_tbl[wk->frame->atk_idx];
+    s8 act;
+
+    if (wk->unk_004 != 1 || wk->unk_005 != 0) {
+        return 0;
+    }
+    if (wk->unk_159 == -1) {
+        return 0;
+    }
+    if (wk->unk_15A > 1 && wk->unk_240[5] == 0 && special_req_ck() == 0 && wk->alpha == 1.0f) {
+        act = wk->unk_006;
+        if (act != 9 && wk->unk_15E == 0 && em->unk_15E == 0 && act != 15) {
+            if (wk->unk_153 != 0 || wk->unk_194 != 0) {
+                return 1;
+            }
+            if (act == 5) {
+                return 1;
+            }
+        }
+    }
+    if (arg2 != 0 && wk->unk_1EE[2] == 1 && (wk->unk_153 != 0 || wk->unk_194 != 0) && wk->unk_15E == 0 &&
+        em->unk_15E == 0) {
+        act = wk->unk_006;
+        if (act != 15 && act != 8 && act == 7) {
+            wk->unk_1F2[2] = 2;
+            return 1;
+        }
+    }
+    if (wk->unk_1E9 == 0 && wk->unk_006 == 8 && wk->unk_142 == 1 && (wk->unk_153 == 1 || wk->unk_194 == 2) &&
+        wk->unk_15E == 0 && em->unk_15E == 0) {
+        wk->unk_1F2[2] = 1;
+        return 1;
+    }
+    if (wk->unk_1EE[1] == 1 && wk->unk_153 != 0 && wk->unk_15E == 0 && em->unk_15E == 0) {
+        act = wk->unk_006;
+        if (act == 5 || (act == 3 && wk->step == 3)) {
+            return 1;
+        }
+        if (act == 14 && wk->step == 4) {
+            return 1;
+        }
+    }
+    if (*(s8 *)&atk->unk_1D[1] == 1) {
+        return 1;
+    }
+    act = wk->unk_006;
+    if (act == 7 || (u32)(act - 8) <= 1 || (u32)(act - 11) <= 4 || (u32)(act - 17) <= 2) {
+        return 0;
+    }
+    if (act == 5 || act == 10 || (act == 3 && wk->step == 3)) {
+        if (wk->unk_159 == -1) {
+            return 0;
+        }
+        if (arg2 != 0) {
+            if (wk->unk_1DA[0] == 0) {
+                return 0;
+            }
+        } else if (wk->unk_1AA[1] == 0) {
+            return 0;
+        }
+    }
+    return !wk->unk_19A;
+}
 
 s32 pl_oricom_ok_ck(void *arg0) {
     s8 temp_a1;
