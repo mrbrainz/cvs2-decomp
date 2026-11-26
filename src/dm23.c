@@ -2,6 +2,7 @@
 #include "plw.h"
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
+static void dm23_work_calc(PLW *wk);
 static void dm23_work_mov(PLW *wk);
 extern void (*dm23_work_move_jp__230[])();
 static void dm23_work_move();
@@ -362,9 +363,63 @@ static void dm23_work_die(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_calc);
-
 static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void dm23_work_calc(PLW *wk) {
+    struct r170_vec3 { f32 x, y, z; };
+    struct r170_vec4 { f32 x, y, z, w; };
+    struct r170_vec4 fad;
+    struct r170_vec3 pos;
+    struct r170_vec3 scl;
+    struct r170_vec3 ang;
+    s8 *p;
+    s8 *base;
+    s8 *prev;
+    s32 n;
+    s8 *cur;
+    s32 t;
+    u8 *src;
+    u8 *dst;
+
+    p = (s8 *)(((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)] + (wk->vel_x * 8));
+    base = (s8 *)((s32 *)dm23_tbl)[p[1]];
+    cur = base + wk->unk_022 * 8;
+    if (cur[6] != 0) {
+        *(struct r170_vec3 *)((u8 *)wk + 0x30) = *(struct r170_vec3 *)(dm23_pos_tbl + cur[2] * 0xC);
+        *(struct r170_vec3 *)((u8 *)wk + 0x48) = *(struct r170_vec3 *)(dm23_scl_tbl + cur[3] * 0xC);
+        *(struct r170_vec3 *)((u8 *)wk + 0x7C) = *(struct r170_vec3 *)(dm23_ang_tbl + cur[4] * 0xC);
+        *(struct r170_vec4 *)((u8 *)wk + 0x60) = *(struct r170_vec4 *)(dm23_fad_tbl + cur[5] * 0x10);
+        return;
+    }
+    t = *(s16 *)cur;
+    prev = base + (wk->unk_022 - 1) * 8;
+    n = t - wk->timer;
+    if (prev[2] != cur[2]) {
+        src = dm23_pos_tbl + prev[2] * 0xC;
+        dst = dm23_pos_tbl + cur[2] * 0xC;
+        dm23_calc_point3(&pos, src, dst, t, n);
+        *(struct r170_vec3 *)((u8 *)wk + 0x30) = pos;
+    }
+    if (prev[3] != cur[3]) {
+        src = dm23_scl_tbl + prev[3] * 0xC;
+        dst = dm23_scl_tbl + cur[3] * 0xC;
+        dm23_calc_point3(&scl, src, dst, t, n);
+        *(struct r170_vec3 *)((u8 *)wk + 0x48) = scl;
+    }
+    if (prev[4] != cur[4]) {
+        src = dm23_ang_tbl + prev[4] * 0xC;
+        dst = dm23_ang_tbl + cur[4] * 0xC;
+        dm23_calc_point3(&ang, src, dst, t, n);
+        *(struct r170_vec3 *)((u8 *)wk + 0x7C) = ang;
+    }
+    if (prev[5] != cur[5]) {
+        src = dm23_fad_tbl + prev[5] * 0x10;
+        dst = dm23_fad_tbl + cur[5] * 0x10;
+        dm23_calc_fade(&fad, src, dst, t, n);
+        *(struct r170_vec4 *)((u8 *)wk + 0x60) = fad;
+    }
+}
+
 static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec3 { f32 x, y, z; } pos;
 
@@ -374,7 +429,6 @@ static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 a
     *(struct vec3 *)arg0 = pos;
 }
 
-static void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void dm23_calc_fade(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     struct vec4 { f32 x, y, z, w; } pos;
     pos.x = dm23_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
