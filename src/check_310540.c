@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void entry_disp_dataN(PLW *arg0);
 
 static void tk_eff0_mv(PLW *wk);
 static void tk_eff_cursor1_mv(PLW *wk);
@@ -351,7 +352,64 @@ static void tk_eff_cursor5_mv(PLW *wk) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", entry_disp_dataN);
+extern u8 user_prof[];
+extern s32 tmp_age;
+extern f32 string_x_tbl[12];
+extern f32 string_y_tbl[12];
+extern u8 dummy_d_mail_yes[];
+extern u8 dummy_d_mail_no[];
+void nfSetColor(s32);
+void nfDisp(u8 *, f32, f32, f32);
+static void entry_disp_dataN(PLW *arg0) {
+    u8 buf[256];
+
+    nfSetColor(1);
+    if (arg0 == 0) {
+        nfDisp(user_prof, string_x_tbl[0], string_y_tbl[0], 1245.0f);
+        if ((u32)strlen(user_prof + 0x180) >= 0x18) {
+            disp_buff_copy((u8 *)buf, (s8 *)(user_prof + 0x180), 0x18);
+            nfDisp(buf, string_x_tbl[1], string_y_tbl[1], 1245.0f);
+        } else {
+            nfDisp(user_prof + 0x180, string_x_tbl[1], string_y_tbl[1], 1245.0f);
+        }
+        if ((u32)strlen((u8 *)&tmp_age) > 1) {
+            nfDisp((u8 *)&tmp_age, string_x_tbl[2], string_y_tbl[2], 1245.0f);
+        } else {
+            nfDisp((u8 *)&tmp_age, 12.0f + string_x_tbl[2], string_y_tbl[2], 1245.0f);
+        }
+        strncpy(buf, user_prof + 0x200, 3);
+        buf[3] = 0;
+        nfDisp(buf, string_x_tbl[3], string_y_tbl[3], 1245.0f);
+        strncpy(buf, user_prof + 0x203, 4);
+        buf[4] = 0;
+        nfDisp(buf, 200.0f, string_y_tbl[3], 1245.0f);
+        if ((u32)strlen(user_prof + 0x20A) >= 0x2C) {
+            disp_buff_copy((u8 *)buf, (s8 *)(user_prof + 0x20A), 0x2C);
+            nfDisp(buf, string_x_tbl[4], string_y_tbl[4], 1245.0f);
+        } else {
+            nfDisp(user_prof + 0x20A, string_x_tbl[4], string_y_tbl[4], 1245.0f);
+        }
+    } else {
+        if ((u32)strlen(user_prof + 0x1C0) >= 0x10) {
+            disp_buff_copy((u8 *)buf, (s8 *)(user_prof + 0x1C0), 0x10);
+            nfDisp(buf, string_x_tbl[6], string_y_tbl[6], 1245.0f);
+        } else {
+            nfDisp(user_prof + 0x1C0, string_x_tbl[6], string_y_tbl[6], 1245.0f);
+        }
+        if ((u32)strlen(user_prof + 0x100) >= 0x1A) {
+            disp_buff_copy((u8 *)buf, (s8 *)(user_prof + 0x100), 0x1A);
+            nfDisp(buf, string_x_tbl[7], string_y_tbl[7], 1245.0f);
+        } else {
+            nfDisp(user_prof + 0x100, string_x_tbl[7], string_y_tbl[7], 1245.0f);
+        }
+        nfDisp(user_prof + 0x80, string_x_tbl[8], string_y_tbl[8], 1245.0f);
+        if ((s8)user_prof[0x28B] == 0) {
+            nfDisp(dummy_d_mail_yes, string_x_tbl[9], string_y_tbl[9], 1245.0f);
+        } else {
+            nfDisp(dummy_d_mail_no, string_x_tbl[9], string_y_tbl[9], 1245.0f);
+        }
+    }
+}
 
 M2C_UNK Sound_Heart_SYSTEM(M2C_UNK, M2C_UNK);
 extern u8 kbd[8];
