@@ -700,7 +700,161 @@ static void win_message(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/win", VersusResult);
+extern s16 Psw[];
+extern char anon_665[];
+extern char anon_666[];
+extern char anon_667[];
+extern char anon_668[];
+extern char anon_669[];
+extern char anon_670[];
+extern char anon_671[];
+extern char anon_672[];
+extern char anon_673[];
+extern char anon_674[];
+extern char anon_675[];
+extern char buff_1p[];
+extern char buff_2p[];
+s32 GTrPrint(s32, s32, s32, const char *, ...);
+
+s32 VersusResult(void) {
+    extern f32 cursor_h;
+    extern s8 sel_mode;
+    void dc15_model_set();
+    u16 sw;
+    s8 save;
+    s32 total;
+    s32 rate;
+    s32 w1;
+
+    sw = Psw[0x12] | (Psw[0xC] | (Psw[2] | Psw[8]));
+    switch (Sys->unk_000[4]) {
+    case 0:
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        camera_init(0);
+        bg_set(0);
+        fog_init(0);
+        light_set(0);
+        load(0x33);
+        load(7);
+        Sys->unk_000[4] += 1;
+        cursor_h = -5.0f;
+        sel_mode = 0;
+        screen_fade_set(0, 0, 5);
+        sel_item00_set();
+        dc15_model_set();
+        CpSnd_stream_play(0x1D);
+        break;
+    case 1:
+        if (screen_fade_ck() == 0) {
+            Sys->unk_000[4] += 1;
+        }
+        break;
+    case 2:
+        if (joy_ok_ck_each(0) != 0 || joy_ok_ck_each(1) != 0) {
+            Sys->unk_000[4] += 1;
+            screen_fade_set(-1, 0x1E, 1);
+            CpSnd_cm_sd_Req(0x92, 8);
+            if (sel_mode != 1) {
+                sdStreamFadeOutN(0x1E);
+            }
+        } else if (joy_cancel_ck_each(0) != 0 || joy_cancel_ck_each(1) != 0) {
+            if (sel_mode != 2) {
+                CpSnd_cm_sd_Req(0x93, 8);
+            }
+            sel_mode = 2;
+        } else if (sw & 1) {
+            sel_mode -= 1;
+            if (sel_mode < 0) {
+                sel_mode = 2;
+            }
+            CpSnd_cm_sd_Req(0x90, 8);
+        } else if (sw & 2) {
+            sel_mode += 1;
+            if (sel_mode > 2) {
+                sel_mode = 0;
+            }
+            CpSnd_cm_sd_Req(0x90, 8);
+        }
+        break;
+    case 3:
+        if (screen_fade_ck() == 0) {
+            Sys->unk_000[4] += 1;
+        }
+        break;
+    case 4:
+        switch (sel_mode) {
+        case 0:
+            ToSelect();
+            break;
+        case 1:
+            save = Sys->unk_000[0x2D];
+            Sys->unk_000[0x2D] = 3;
+            if (replay_save_move() != 0) {
+                Sys->unk_000[4] = 5;
+                Sys->unk_000[0x2D] = save;
+                break;
+            }
+            Sys->unk_000[0x2D] = save;
+            return;
+        case 2:
+            sdStreamStopN();
+            CS_SoftReset(1);
+            return;
+        }
+        break;
+    case 5:
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        camera_init(0);
+        load(0x33);
+        load(7);
+        Sys->unk_000[4] = 1;
+        screen_fade_set(-1, 0x1E, 0);
+        sel_item00_set();
+        dc15_model_set();
+        break;
+    }
+    GTrPrint(0x7E, 0xC0, 0x10, anon_665);
+    GTrPrint(0x17C, 0xC0, 0x10, anon_665);
+    total = M2C_FIELD(Sys, s8 *, 0x163);
+    sprintf(buff_1p, anon_666, player_work[0].unk_4D2[9], total);
+    sprintf(buff_2p, anon_666, player_work[1].unk_4D2[9], total);
+    GTrPrint(0x7E, 0xD8, 0x10, anon_667, buff_1p);
+    GTrPrint(0x17C, 0xD8, 0x10, anon_667, buff_2p);
+    GTrPrint(0x66, 0x100, 0x10, anon_668);
+    GTrPrint(0x164, 0x100, 0x10, anon_668);
+    GTrPrint(0x9E, 0x100, 0x10, anon_669);
+    GTrPrint(0x19C, 0x100, 0x10, anon_669);
+    if (player_work[0].unk_4D2[9] != 0) {
+        rate = (s32)(100.0f * ((f32)player_work[0].unk_4D2[9] / (f32)total));
+        sprintf(buff_1p, anon_670, rate);
+    } else {
+        rate = 0;
+        sprintf(buff_1p, anon_670, 0);
+    }
+    w1 = player_work[1].unk_4D2[9];
+    if (w1 != 0) {
+        if (M2C_FIELD(Sys, s8 *, 0x163) == player_work[0].unk_4D2[9] + (s8)w1) {
+            sprintf(buff_2p, anon_670, 100 - rate);
+        } else {
+            sprintf(buff_2p, anon_670, (s32)(100.0f * ((f32)w1 / (f32)total)));
+        }
+    } else {
+        sprintf(buff_2p, anon_670, 0);
+    }
+    GTrPrint(0xE6, 0x100, 0x10, anon_671, buff_1p);
+    GTrPrint(0x1E4, 0x100, 0x10, anon_671, buff_2p);
+    GTrPrint(0x10A, 0x147, 0x10, anon_672);
+    GTrPrint(0xF0, 0x167, 0x10, anon_673);
+    GTrPrint(0x158, 0x167, 0x10, anon_674);
+    GTrPrint(0x124, 0x187, 0x10, anon_675);
+    Work_move(5);
+    GameTransSet((s32 *)draw_dm00);
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/win", ReplayResult);
 
