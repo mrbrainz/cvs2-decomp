@@ -9,8 +9,8 @@ matching queue or the game INCLUDE_ASM count.
 |---|---|
 | `Dockerfile` | image `eegcc` (linux/amd64 + libc6:i386) that runs decomp.me ee-gcc builds from `$EEGCC_DIR` (default `~/.cache/eegcc`) |
 | `gcccmp.py` | compile one C file, diff one function against a splat `.s` (cmpfn-style normalisation, assembled with the compiler's own gas). Importable: `target`, `objdump_fns`, `diff_count` |
-| `adx/` | CRI ADX: 416 functions, one file each. 414 MATCH with exact relocation symbols (re-verified 2026-11-26); `ADXT_SetOutVol` and `ADXT_Stop` (2026-10 trials) match instructions but name a different callee than the asm (`ADXRNA_SetOutVol`, `ADXCRS_Unlock`) (NOTES.md, CRI ADX section) |
-| `sdk/` | Sony SCE: 106 functions MATCH with exact relocation symbols (re-verified 2026-11-26; first four trials `sceDmaGetChan`, `sceMcMkdir`, `scePadGetSlotMax`, `sceGsSetHalfOffset`, see `sdk/NOTES.md`) |
+| `adx/` | CRI ADX: 438 functions, one file each. 436 MATCH with exact relocation symbols (re-verified 2026-11-26); `ADXT_SetOutVol` and `ADXT_Stop` (2026-10 trials) match instructions but name a different callee than the asm (`ADXRNA_SetOutVol`, `ADXCRS_Unlock`) (NOTES.md, CRI ADX section) |
+| `sdk/` | Sony SCE: 119 functions MATCH with exact relocation symbols (re-verified 2026-11-26; first four trials `sceDmaGetChan`, `sceMcMkdir`, `scePadGetSlotMax`, `sceGsSetHalfOffset`, see `sdk/NOTES.md`) |
 | `libgcc/` | libgcc + newlib: **142 functions MATCH** (`matched.txt`, full table `results.txt`) |
 
 The 2026-11-26 additions (Gemini 4 Carbon) combine m2c (`mipsee-gcc-c` / `mipsel-gcc-c`) CPU sweeps (including `-O2` tentative `.sdata` `%gp_rel` globals and external tail-call `j` relocations up to 250 instructions) with bounded `lib-matcher-v2` closer waves, kept only when the instruction diff is 0 and the relocation symbol set equals the asm's; the first line of each file gives the flags when they differ from `-O2 -G0`. Re-check: compile each file in the `eegcc` image and compare with `gcccmp.diff_count` against `asm/nonmatchings/<tu>/<fn>.s`.
