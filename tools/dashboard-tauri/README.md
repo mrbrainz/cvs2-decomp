@@ -26,7 +26,9 @@ default `127.0.0.1:8765`, loopback only, `off` disables).
 
 Routes (POST, JSON body 1..1,000,000 bytes, same-origin): `/api/gallery/review` (validated, forwarded to the coordinator's
 loopback `POST /api/review`; the app never writes coord.db), `/api/gallery/regenerate` (P139: `{key | group, reason, note?,
-recipe?, dry_run?}`, validated, forwarded to the coordinator's loopback `POST /api/regenerate`), `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and
+recipe?, dry_run?}`, validated, forwarded to the coordinator's loopback `POST /api/regenerate`), `/api/gallery/calibrate|policy|autoapprove` (P137
+automatic-approval panel: only each action's fields, checked, forwarded to the coordinator's loopback `/api/calibrate|policy|autoapprove`;
+the panel reads `GET /api/gallery/automation`, forwarded from `GET /api/automation`, 503 when the coordinator is off), `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and
 `/api/pipeline/plan|start|stop|integrate|seed`. The legacy `/api/local-run/*` and `/api/ladder/*` aliases answer 501 (the page uses
 `/api/pipeline/*`). Run control is off unless started with `--allow-local-run` (or `CVS2_ALLOW_LOCAL_RUN=1`; the Tauri app reads the
 environment variable); `--local-row-owner NAME` / `CVS2_LOCAL_ROW_OWNER` is the Matching row owner the launcher acts for.

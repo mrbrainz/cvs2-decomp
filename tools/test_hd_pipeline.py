@@ -539,6 +539,66 @@ class AutoApprove(CoordinatorCase):
     def pack(self, key):
         return read_bytes(os.path.join(self.hd, "pack", key + ".png"))
 
+    def test_gallery_controls_over_http(self):
+        """The panel's loopback routes: GET /api/automation, POST /api/calibrate and /api/autoapprove (background
+        activity), POST /api/policy; refused from a worker token's LAN address is covered by client checks."""
+        self.run_all(self.MENU)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), hd_coord.make_handler(self.co))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        def call(path, body=None):
+            req = urllib.request.Request(url + path, None if body is None else json.dumps(body).encode(),
+                                         method="GET" if body is None else "POST")
+            try:
+                with urllib.request.urlopen(req) as r:
+                    return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                with e:
+                    return e.code, json.loads(e.read() or b"null")
+        def wait():
+            for _ in range(200):
+                a = call("/api/automation")[1]["activity"]
+                if a["state"] != "running":
+                    return a
+                __import__("time").sleep(0.02)
+            self.fail("activity never finished")
+        try:
+            code, a = call("/api/automation")
+            self.assertEqual((code, a["waiting"]["in_review"], a["activity"]["state"]), (200, 30, "idle"))
+            pol = a["policies"][0]
+            self.assertEqual((pol["id"], pol["state"], pol["calibration"]["need"], pol["calibration"]["reviewed"]),
+                             ("menu-a", "off", 20, 0))
+            self.assertEqual(pol["thresholds"], {"max_colour_drift": 8.0, "min_corr": 0.9, "max_text_changed": 0})
+            self.assertEqual(call("/api/calibrate", {"per": 0})[0], 400)
+            code, r = call("/api/calibrate", {"per": 20})
+            self.assertEqual((code, r["activity"]["kind"]), (200, "calibrate"))
+            done = wait()
+            self.assertEqual((done["state"], done["result"]["groups"]["menu / seedvr2-lab-bleed"]["sample"]), ("done", 20))
+            code, r = call("/api/policy", {"id": "menu-a", "action": "accept"})
+            self.assertEqual(code, 409)
+            self.assertIn("needs 20", r["error"])
+            self.assertEqual(call("/api/policy", {"id": "nope", "action": "accept"})[0], 400)
+            for c in self.co.candidates(state="in_review"):
+                if c["calib"]:
+                    n = int(c["key"][-2:]) % 10
+                    self.co.review(c["id"], "reject", "colour_drift") if n in (8, 9) else self.co.review(c["id"], "approve")
+            self.assertEqual(call("/api/policy", {"id": "menu-a", "action": "accept"})[1]["state"], "on")
+            call("/api/autoapprove", {"dry_run": True})
+            prev = wait()
+            self.assertEqual((prev["kind"], prev["state"]), ("autoapprove preview", "done"))
+            self.assertEqual(self.co.audits(), {})
+            call("/api/autoapprove", {})
+            real = wait()
+            self.assertEqual(real["result"]["approved"], prev["result"]["approved"])
+            a = call("/api/automation")[1]
+            self.assertEqual(a["waiting"]["auto_approved"], len(real["result"]["approved"]))
+            self.assertEqual([e["kind"] for e in a["events"][:3]], ["autoapprove", "policy_on", "calibrate"])
+            self.assertEqual(call("/api/policy", {"id": "menu-a", "action": "off"})[1]["state"], "off")
+            self.co._activity = {"kind": "calibrate", "state": "running", "t0": 0}
+            self.assertEqual(call("/api/autoapprove", {})[0], 409)          # one activity at a time
+        finally:
+            srv.shutdown(); srv.server_close()
+
     def test_old_database_gains_policy_columns(self):
         self.co.db.close()
         db = __import__("sqlite3").connect(os.path.join(self.hd, "pipeline", "coord.db"))
