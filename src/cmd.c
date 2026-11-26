@@ -1398,7 +1398,7 @@ static s32 rapid_check(void *arg0, void *arg1, void *arg2) {
     return rapid_check_tbl__1081[cmd->mode](arg0, arg1, arg2);
 }
 
-void rapid_ck_move();
+s32 rapid_ck_move(PLW *wk, s8 *arg1, u16 *arg2);
 void rapid_ck_init(void *arg0, signed char *arg1, u16 *arg2);
 void rapid_ck_init(void *arg0, signed char *arg1, u16 *arg2) {
     arg1[0]++;
@@ -1409,9 +1409,48 @@ void rapid_ck_init(void *arg0, signed char *arg1, u16 *arg2) {
     rapid_ck_move(arg0, arg1, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_move);
-
 static s32 rapid_ck_sub(void *arg0);
+typedef struct {
+    u16 sw;
+    u16 mask;
+    u16 reset;
+    u16 max;
+    s8 *timer;
+    s8 *count;
+} RapidSub;
+typedef struct {
+    RapidSub p;
+    RapidSub k;
+} RapidW;
+extern RapidW rapid_w[];
+s32 rapid_ck_move(PLW *wk, s8 *arg1, u16 *arg2) {
+    s32 chg = wk->lever_chg;
+
+    rapid_w[wk->unk_548].p.sw = wk->lever_trg;
+    rapid_w[wk->unk_548].p.mask = arg2[0];
+    rapid_w[wk->unk_548].p.reset = arg2[3];
+    rapid_w[wk->unk_548].p.max = arg2[4];
+    rapid_w[wk->unk_548].p.timer = arg1 + 3;
+    rapid_w[wk->unk_548].p.count = arg1 + 4;
+    if (arg2[0] & 0x440) {
+        if (rapid_ck_sub(&rapid_w[wk->unk_548].p) == 1) {
+            return check_ok(arg1, chg);
+        }
+    }
+    rapid_w[wk->unk_548].k.sw = wk->lever_trg;
+    rapid_w[wk->unk_548].k.mask = arg2[0];
+    rapid_w[wk->unk_548].k.reset = arg2[1];
+    rapid_w[wk->unk_548].k.max = arg2[2];
+    rapid_w[wk->unk_548].k.timer = arg1 + 1;
+    rapid_w[wk->unk_548].k.count = arg1 + 2;
+    if (arg2[0] & 0x110) {
+        if (rapid_ck_sub(&rapid_w[wk->unk_548].k) == 1) {
+            return check_ok(arg1, chg);
+        }
+    }
+    return 0;
+}
+
 static s32 rapid_ck_sub(void *arg0) {
     struct {
         u16 sw;
