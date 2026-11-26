@@ -62,8 +62,12 @@ fn fake_coordinator(root: PathBuf) -> (String, Arc<Mutex<Vec<(String, Value)>>>)
                 "method": "seedvr2", "worker": "mini", "state": state, "reason": null, "note": null, "hard": [],
                 "flags": ["halo: 14.0"], "seconds": 12.0, "size": [64, 32], "dir": format!("{key}/{id}")});
             let (code, reply) = if target.starts_with("/api/candidates") {
-                (200, json!({"reasons": ["halo", "other"], "recipes": ["lanczos-alpha", "seedvr2-lab-bleed"], "candidates": [
-                    cand(5, "ss/433/chars/0001_8x8", "rejected"), cand(7, "tex/afs02_010_m20_0", "in_review")]}))
+                // P137: 7 is in the calibration sample, 5 an automatic approval picked for audit
+                let mut c5 = cand(5, "ss/433/chars/0001_8x8", "approved");
+                c5["audit"] = json!("pending");
+                let mut c7 = cand(7, "tex/afs02_010_m20_0", "in_review");
+                c7["calib"] = json!(true);
+                (200, json!({"reasons": ["halo", "other"], "recipes": ["lanczos-alpha", "seedvr2-lab-bleed"], "candidates": [c5, c7]}))
             } else if target == "/api/review" && body["decision"] == "approve" && !approved {
                 approved = true;
                 png(&root.join("assets/hd/pack/tex/afs02_010_m20_0.png"), 64, 32, 6, 8); // the coordinator writes the pack
@@ -121,6 +125,10 @@ fn candidate_index_files_and_review_call() {
     assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/candidates?prefix=tex%2Fafs02_010");
     let all = get(&m, "/api/gallery/items?state=candidates");
     assert_eq!(all["count"].as_u64(), Some(2));
+    let cal = get(&m, "/api/gallery/items?state=calibration");
+    assert_eq!((cal["count"].as_u64(), cal["items"][0]["key"].as_str()), (Some(1), Some("tex/afs02_010_m20_0.png")));
+    let aud = get(&m, "/api/gallery/items?state=audit");
+    assert_eq!((aud["count"].as_u64(), aud["items"][0]["key"].as_str()), (Some(1), Some("ss/433/chars/0001_8x8.png")));
     let one = get(&m, "/api/gallery/items?key=tex%2Fafs02_010_m20_1.png");
     assert_eq!((one["count"].as_u64(), one["items"][0]["candidates"].clone()), (Some(1), json!([])));
     assert_eq!(log.lock().unwrap().last().unwrap().0, "/api/candidates?key=tex%2Fafs02_010_m20_1");

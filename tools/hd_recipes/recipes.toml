@@ -95,6 +95,63 @@ class = "portrait"
 max_side = 64
 ladder = ["seedvr2-smooth", "lanczos-alpha"]
 
+# ------------------------------------------------------------------ automatic approval policies (P137)
+# One per class and recipe. A candidate is approved automatically only when it has no hard failure and no soft flag,
+# and every threshold here holds (max_colour_drift, min_corr, max_shift_src_px, max_halo_delta, max_text_changed;
+# a threshold left out is not checked). A policy is OFF until the user accepts it from a reviewed calibration sample
+# (hd_coord.py calibrate, review the sample, calibrate --report, policy accept ID); editing a policy turns it off
+# again. audit_rate of its approvals go to an audit; it is suspended when failed audits exceed suspend_rate of
+# max(audited, min_audits). Defaults: max_text_changed 0, audit_rate 0.02, suspend_rate 0.1, min_audits 10.
+# Generative (seedvr2) portraits cannot have a policy: a person always reviews them (P136).
+# Starting thresholds (2026-11-26, run of 1,123 textures): unflagged seedvr2-lab-bleed candidates had median colour
+# drift 6-7 and median corr 0.975-0.98; these hold back roughly the worst quarter for review. Tune from calibration.
+[policy.sprite-nearest]
+version = 1
+class = "char_sprite"
+recipe = "nearest-index"          # exact by design: index blocks, drift 0, corr 1
+max_colour_drift = 0.5
+min_corr = 0.999
+
+[policy.menu-seedvr2]
+version = 1
+class = "menu"
+recipe = "seedvr2-lab-bleed"
+max_colour_drift = 8.0
+min_corr = 0.95
+max_shift_src_px = 0.25
+
+[policy.other-seedvr2]
+version = 1
+class = "other"
+recipe = "seedvr2-lab-bleed"
+max_colour_drift = 8.0
+min_corr = 0.95
+max_shift_src_px = 0.25
+
+[policy.stage-seedvr2]
+version = 1
+class = "stage"
+recipe = "seedvr2-lab-bleed"
+max_colour_drift = 8.0
+min_corr = 0.95
+max_shift_src_px = 0.25
+
+[policy.effect-seedvr2]
+version = 1
+class = "effect"
+recipe = "seedvr2-lab-bleed"
+max_colour_drift = 8.0
+min_corr = 0.95
+max_shift_src_px = 0.25
+
+[policy.hud-font-seedvr2]
+version = 1
+class = "hud_font"
+recipe = "seedvr2-lab-bleed"
+max_colour_drift = 6.0
+min_corr = 0.95
+max_shift_src_px = 0.25
+
 # ------------------------------------------------------------------ per-key overrides (catalogue key -> settings)
 # tiles: the texture wraps (GS REPEAT); seam checks and the wrap recipes apply. UNVERIFIED per key until P133
 # records the wrap mode from the draw; set here by hand for the pilot.

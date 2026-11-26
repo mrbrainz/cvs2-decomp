@@ -48,7 +48,7 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 .c .rgc{font-size:11px;padding:1px 6px;margin-top:4px}#gmsg{color:var(--bad)}
 </style></head><body><div id="side"><b>HD art gallery</b> <a class="small" href="/">dashboard</a><div id="tot" class="small"></div><div id="groups"></div></div>
 <div id="main"><div id="tools">
-<select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option><option value="review">candidates in review</option><option value="candidates">any candidate</option></select>
+<select id="cls" title="usage class (P113 catalogue)"><option value="">every class</option></select><select id="state"><option value="">all</option><option value="done">upscaled</option><option value="missing">missing</option><option value="issues">issues</option><option value="review">candidates in review</option><option value="candidates">any candidate</option><option value="calibration">calibration sample to review</option><option value="audit">audits to review</option></select>
 <label>size <input id="size" type="range" min="64" max="384" value="160"></label>
 <span id="greg" hidden><select id="greason" title="why this group's pack files go back to the pipeline"></select><input id="gnote" type="text" maxlength="2000" placeholder="note" style="width:140px"><button id="gcancel" hidden>cancel</button><button id="gregen" title="queues every approved key of this group again (dry run and confirmation first); pack files stay until replacements are approved">regenerate group</button> <span id="gmsg" class="small"></span></span>
 <button id="refresh">rescan</button><button id="scoreall" title="Measure alignment of every loaded upscaled card">score alignment</button><span id="info" class="small">scanning exports (first load can take ~15 s)...</span></div>
@@ -71,7 +71,11 @@ const enc=k=>k.split("/").map(encodeURIComponent).join("/");
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 let reasons=[],recipes=[],coord=null;
 // ---- pipeline candidates (P134): read from the coordinator through the app; decisions go to its /api/review ----
-function candHtml(c){return`<div class="box"><img src="/gallery/cand/${enc(c.post)}"></div><div><span class="sb ${c.state}">#${c.id} ${c.state.replace("_"," ")}</span>${c.reason?" · "+esc(c.reason):""}</div>`+
+const auto=c=>(c.approved_by||"").startsWith("policy:");
+const decidable=c=>!!c&&(c.state==="in_review"||c.audit==="pending");
+function tags(c){return(c.calib?` · <span class="flag">sample</span>`:"")+(auto(c)?` · <span class="small">auto ${esc(c.approved_by.slice(7))}</span>`:"")+
+ (c.audit?` · <span class="${c.audit==="failed"?"hard":"flag"}">audit ${esc(c.audit)}</span>`:"")}
+function candHtml(c){return`<div class="box"><img src="/gallery/cand/${enc(c.post)}"></div><div><span class="sb ${c.state}">#${c.id} ${c.state.replace("_"," ")}</span>${c.reason?" · "+esc(c.reason):""}${tags(c)}</div>`+
  `<div>${esc(c.recipe)} · ${esc(c.method)}</div><div class="small">${esc(c.worker)}${c.seconds!=null?` · ${(+c.seconds).toFixed(1)} s`:""}</div>`+
  c.hard.map(h=>`<div class="hard">✗ ${esc(h)}</div>`).join("")+c.flags.map(f=>`<div class="flag">⚑ ${esc(f)}</div>`).join("")}
 function strip(it){const s=document.createElement("div");s.className="strip";
@@ -119,7 +123,7 @@ $("#stage").onpointerdown=e=>{e.preventDefault();if(mode!=="wipe")return;$("#sta
 $("#view").ondragstart=e=>e.preventDefault();$("#view").onselectstart=e=>e.preventDefault();
 $("#stage").onpointermove=e=>{if(e.buttons&&mode==="wipe")stagePos(e)};
 async function openModal(it,c){stopClock();cur=it;
- cand=c!==undefined?c:((it.candidates||[]).find(x=>x.state==="in_review")||(it.done?null:(it.candidates||[]).slice(-1)[0]||null));
+ cand=c!==undefined?c:((it.candidates||[]).find(decidable)||(it.done?null:(it.candidates||[]).slice(-1)[0]||null));
  if(cand)shownAt=performance.now();
  const o="/gallery/orig/"+enc(it.key),h=shownSrc();
  $("#mo").src=o;$("#so").src=o;$("#mh").src=h;$("#sh").src=h;
@@ -143,14 +147,16 @@ function chips(){const box=$("#cands");box.replaceChildren();const cs=cur.candid
 // The candidate whose post.png is the key's pack file (P139: it can be sent back with "regenerate").
 const packCand=it=>(it.candidates||[]).find(c=>c.in_pack)||null;
 function reasonOpts(sel,first){const v=sel.value;sel.replaceChildren(new Option(first,""),...reasons.map(r=>new Option(r.replace(/_/g," "),r)));sel.value=reasons.includes(v)?v:""}
-function revBar(){const pc=packCand(cur),rg=!!(cand?cand.in_pack:pc),up=!!(coord&&coord.ok),ok=!!(cand&&cand.state==="in_review"&&up);
+function revBar(){const pc=packCand(cur),dc=decidable(cand),rg=!dc&&!!(cand?cand.in_pack:pc),up=!!(coord&&coord.ok),ok=dc&&up,au=!!(cand&&cand.audit==="pending");
+ $("#approve").textContent=au?"audit: pass":"approve";$("#reject").textContent=au?"audit: fail":"reject";
  $("#rev").style.display=cand||rg?"flex":"none";
  reasonOpts($("#reason"),rg?"regenerate reason...":"reject reason...");
  const rr=$("#rrecipe"),rv=rr.value;rr.replaceChildren(new Option("next ladder recipe",""),...recipes.map(r=>new Option(r,r)));rr.value=recipes.includes(rv)?rv:"";
  for(const id of ["#approve","#reject"])$(id).hidden=rg;for(const id of ["#regen","#rrecipe"])$(id).hidden=!rg;
  for(const id of ["#approve","#reject","#reason","#note"])$(id).disabled=rg?!up:!ok;$("#regen").disabled=$("#rrecipe").disabled=!up;
  if(rg)$("#rmsg").textContent=up?`pack file is candidate #${(cand||pc).id}: regenerate queues the key again and keeps this file until a replacement is approved`:"coordinator offline: start hd_coord.py serve";
- else if(cand&&!ok)$("#rmsg").textContent=cand.state!=="in_review"?`candidate is ${cand.state.replace("_"," ")}: no decision to make`:"coordinator offline: start hd_coord.py serve";}
+ else if(au&&up)$("#rmsg").textContent=`automatic approval by ${cand.approved_by.slice(7)} picked for audit: pass keeps it, fail queues the key again (the pack file stays until a replacement is approved)`;
+ else if(cand&&!ok)$("#rmsg").textContent=!dc?`candidate is ${cand.state.replace("_"," ")}: no decision to make`:"coordinator offline: start hd_coord.py serve";}
 async function regenCall(body){let r,d;try{r=await fetch("/api/gallery/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}return[r.status,d]}
 const regenMsg=d=>(d.dry_run?"would queue ":"queued ")+(d.queued.length?d.queued.map(q=>`${q.key} (${q.recipe})`).slice(0,6).join(", ")+(d.queued.length>6?` and ${d.queued.length-6} more`:""):"nothing")+
  (d.skipped.length?` · skipped ${d.skipped.length}: `+d.skipped.slice(0,3).map(s=>`${s.key}: ${s.why}`).join("; "):"");
@@ -181,7 +187,7 @@ async function decide(decision){if(!cand)return;const reason=$("#reason").value,
  if(cur!==it)return;
  if(r.status!==200){shownAt=performance.now();revBar();$("#rmsg").textContent=`refused (${r.status}): ${d.error||"?"}`;return}
  delete spent[c.id];$("#note").value="";
- const msg=d.state==="approved"?`approved #${c.id}: pack file written for ${d.pack.length} key(s)`:`rejected #${c.id} (${reason}): `+(d.next?`next recipe ${d.next} queued`:`no recipe left, key is ${d.item}`);
+ const msg=d.audit?`audit ${d.audit} #${c.id}`+(d.audit==="failed"?`: ${d.next?`next recipe ${d.next} queued`:"nothing queued"}`+(d.suspended?`; policy ${d.policy} suspended`:""):""):d.state==="approved"?`approved #${c.id}: pack file written for ${d.pack.length} key(s)`:`rejected #${c.id} (${reason}): `+(d.next?`next recipe ${d.next} queued`:`no recipe left, key is ${d.item}`);
  const fresh=await (await fetch(`/api/gallery/items?key=${encodeURIComponent(it.key)}`)).json();const ni=fresh.items&&fresh.items[0];
  if(ni){Object.assign(it,ni);const card=[...document.querySelectorAll("#grid .c")].find(x=>x._it===it);if(card){const s=card.querySelector(".strip");if(s)s.remove();if(it.candidates.length)card.appendChild(strip(it));
   card.classList.toggle("bad",it.issues.length>0);if(it.done){const bx=card.querySelectorAll(".pair .box")[1];if(bx)bx.innerHTML=`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`}}}

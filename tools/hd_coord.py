@@ -16,6 +16,11 @@ Usage: hd_coord.py init
        hd_coord.py regenerate [KEY..] [--group P] [--set N] [--class C] [--made-by RECIPE [--version V]] [--stale]
                   [--approved-by WHO] [--from-file F] --reason R [--note T] [--recipe NAME] [--dry-run]
                                                       pack keys again (P139); the pack file stays until a replacement is approved
+       hd_coord.py calibrate [--per 40] [--class C] [--recipe R] [--seed N] [--all] | calibrate --report
+                                                      P137: mark a review sample per class/recipe; how policies fare on it
+       hd_coord.py policy list | accept ID [--force] | off ID      automatic approval policies ([policy.ID] in recipes.toml)
+       hd_coord.py autoapprove [--dry-run]            apply accepted policies to the candidates waiting for review
+       hd_coord.py audit CANDIDATE pass | fail REASON [--note T]   verdict on an automatic approval picked for audit
        hd_coord.py manifest [--check]                 rewrite assets/hd/pack/manifest.json from coord.db, or verify it
        hd_coord.py reclaim                            expire leases now (also runs every 15 s in serve)"""
 import argparse, base64, hashlib, hmac, http.server, ipaddress, json, os, secrets, shutil, sqlite3, struct, sys
@@ -48,7 +53,16 @@ CREATE TABLE IF NOT EXISTS pack(key TEXT PRIMARY KEY, rep_key TEXT, candidate_id
   recipe_sha TEXT, method TEXT, approved_by TEXT, approved REAL, post_sha TEXT, metrics TEXT, previous INT);
 CREATE TABLE IF NOT EXISTS regens(id INTEGER PRIMARY KEY, t REAL, key TEXT, candidate_id INT, recipe TEXT,
   recipe_version INT, reason TEXT, note TEXT, job_id INT, queued_recipe TEXT);
+CREATE TABLE IF NOT EXISTS policies(id TEXT PRIMARY KEY, version INT, sha TEXT, state TEXT, accepted REAL, changed REAL,
+  why TEXT);
 """
+# Columns added after the first databases were made: (table, column, type).
+COLUMNS = (("candidates", "review_s", "REAL"),        # P134 review timing
+           ("candidates", "approved_by", "TEXT"),     # P137: "user" or "policy:ID@VERSION"
+           ("candidates", "audit", "TEXT"),           # P137: pending, passed, failed (automatic approvals only)
+           ("candidates", "audited", "REAL"),
+           ("candidates", "calib", "INT"))            # P137: 1 = in the calibration sample
+MIN_CALIBRATION = 20     # reviewed sample candidates a class/recipe needs before its policy can be accepted (P137)
 MANIFEST = "manifest.json"   # assets/hd/pack/manifest.json, rewritten from the pack table after every approve (P139)
 
 
@@ -67,8 +81,9 @@ class Coordinator:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL"); self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript(SCHEMA)
-        if "review_s" not in [r[1] for r in self.db.execute("PRAGMA table_info(candidates)")]:
-            self.db.execute("ALTER TABLE candidates ADD COLUMN review_s REAL")   # P134: databases made before review timing
+        for table, col, typ in COLUMNS:
+            if col not in [r[1] for r in self.db.execute(f"PRAGMA table_info({table})")]:
+                self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
         self._catalogue = None
         self.source = source or self._disc_source
         self._sets = {}
@@ -264,7 +279,7 @@ class Coordinator:
         if hashlib.sha256(raw).hexdigest() != meta.get("raw_sha256") or hashlib.sha256(post).hexdigest() != meta.get("post_sha256"):
             raise ValueError("candidate bytes do not match their sha256")
         try:
-            return self._result(worker, job_id, gen, raw, post, meta)
+            cid, state = self._result(worker, job_id, gen, raw, post, meta)
         except Conflict:
             d = os.path.join(self.hd, "pipeline", "orphans", f"job{job_id}_gen{gen}_{worker}")
             os.makedirs(d, exist_ok=True)
@@ -272,6 +287,9 @@ class Coordinator:
             with self.tx() as db:   # its own transaction: the refused one rolled back
                 self.event(db, "stale_result", job_id=job_id, worker=worker, gen=gen)
             raise
+        if state == "in_review" and self.auto_approve([cid])["approved"]:
+            state = "approved"
+        return cid, state
 
     def _result(self, worker, job_id, gen, raw, post, meta):
         with self.tx() as db:
@@ -359,8 +377,8 @@ class Coordinator:
                         "seconds": sec.get("total", round(sum(sec.values()), 3) if sec else None),
                         "size": [png["w"], png["h"]] if "w" in png else None,
                         "created": c["created"], "reviewed": c["reviewed"], "review_s": c["review_s"],
-                        "in_pack": bool(c["in_pack"]),
-                        "dir": f"{c['key']}/{c['id']}"})
+                        "in_pack": bool(c["in_pack"]), "approved_by": c["approved_by"], "audit": c["audit"],
+                        "calib": bool(c["calib"]), "dir": f"{c['key']}/{c['id']}"})
         return out
 
     def review(self, cid, decision, reason=None, note=None, seconds=None, by="user"):
@@ -377,13 +395,16 @@ class Coordinator:
             seconds = float(seconds)
             if not 0 <= seconds < 86400:
                 raise ValueError("seconds must be 0 to 86400")
+        c = self.db.execute("SELECT state, audit FROM candidates WHERE id = ?", (cid,)).fetchone()
+        if c is not None and c["state"] == "approved" and c["audit"] == "pending" and by == "user":
+            return self.audit(cid, "pass" if decision == "approve" else "fail", reason, note, seconds)
         with self.tx() as db:
             c = db.execute("SELECT * FROM candidates WHERE id = ?", (cid,)).fetchone()
             if c is None or c["state"] != "in_review":
                 raise Conflict(f"candidate {cid} is not in review")
             if decision == "approve":
-                db.execute("UPDATE candidates SET state = 'approved', reviewed = ?, note = ?, review_s = ? WHERE id = ?",
-                           (self.now(), note, seconds, cid))
+                db.execute("UPDATE candidates SET state = 'approved', reviewed = ?, note = ?, review_s = ?, approved_by = ? "
+                           "WHERE id = ?", (self.now(), note, seconds, by, cid))
                 keys = [r["key"] for r in db.execute("SELECT key FROM items WHERE rep_key = ?", (c["key"],))]
                 src = os.path.join(self.candidate_dir(c["key"], cid), "post.png")
                 for key in keys:
@@ -530,7 +551,7 @@ class Coordinator:
                 continue
             if stale and not self.stale_why(r):
                 continue
-            if approved_by and not (r["approved_by"] == approved_by or
+            if approved_by and not (r["approved_by"] == approved_by or (r["approved_by"] or "").startswith(approved_by + "@") or
                                     (approved_by == "policy" and (r["approved_by"] or "").startswith("policy:"))):
                 continue
             out.append(r)
@@ -632,6 +653,233 @@ class Coordinator:
         return self.result(worker, job_id, 1, post, post, dict(meta, raw_sha256=meta["post_sha256"]))
 
     # ------------------------------------------------------------ status and report
+    # ------------------------------------------------------------ automatic approval (P137)
+    def _summary(self, c):
+        """What policy_check reads from a candidate row: hard, flags and the soft metrics."""
+        ck = json.loads(c["meta"] or "{}").get("checks", {})
+        return {"hard": ck.get("hard", []), "flags": ck.get("flags", []), "soft": ck.get("soft", {})}
+
+    def policies(self):
+        """Every [policy.ID] in recipes.toml with its state: on, suspended, off, or changed (edited since it was
+        accepted: off until accepted again)."""
+        rows = {r["id"]: r for r in self.db.execute("SELECT * FROM policies")}
+        out = []
+        for pid in sorted(self.recipes.get("policy", {})):
+            p = hd_recipes.policy(self.recipes, pid)
+            r = rows.get(pid)
+            state = "off" if r is None else r["state"]
+            if r is not None and r["state"] != "off" and r["sha"] != p["sha256"]:
+                state = "changed"
+            out.append(dict(p, state=state, accepted=iso(r["accepted"]) if r else None, why=r["why"] if r else None))
+        return out
+
+    def _policy(self, pid):
+        for p in self.policies():
+            if p["id"] == pid:
+                return p
+        raise ValueError(f"no policy {pid!r} in recipes.toml")
+
+    def _active(self):
+        """(class, recipe) -> accepted policy that is on and unchanged."""
+        return {(p["class"], p["recipe"]): p for p in self.policies() if p["state"] == "on"}
+
+    @staticmethod
+    def _audit_pick(pol, cid):
+        """Deterministic share `audit_rate` of a policy's approvals, chosen by a hash of policy and candidate."""
+        h = int(hashlib.sha256(f"{pol['id']}:{cid}".encode()).hexdigest()[:8], 16)
+        return h / 2 ** 32 < pol["audit_rate"]
+
+    def auto_approve(self, cids=None, dry_run=False):
+        """Approve waiting candidates that an accepted policy covers and passes (pack file at once, approved_by
+        "policy:ID@VERSION"); a share goes to audit. Calibration-sample candidates and anything a check flags stay in
+        review. cids: only these (a new result); None = everything waiting. Returns approved ids and why others stayed."""
+        active = self._active()
+        out = {"approved": [], "audit": [], "held": {}, "no_policy": 0}
+        if not active:
+            return out
+        sql = ("SELECT c.*, i.class FROM candidates c JOIN items i ON i.key = c.key "
+               "WHERE c.state = 'in_review' AND coalesce(c.calib, 0) = 0")
+        rows = self.db.execute(sql + " ORDER BY c.id").fetchall()
+        if cids is not None:
+            rows = [r for r in rows if r["id"] in set(cids)]
+        for c in rows:
+            pol = active.get((c["class"], c["recipe"]))
+            if pol is None:
+                out["no_policy"] += 1
+                continue
+            why = hd_recipes.policy_check(pol, self._summary(c))
+            if why:
+                for w in why:
+                    k = f"{pol['id']}: {w.replace(':', ' ').split(' ')[0]}"
+                    out["held"][k] = out["held"].get(k, 0) + 1
+                continue
+            out["approved"].append(c["id"])
+            audit = self._audit_pick(pol, c["id"])
+            if audit:
+                out["audit"].append(c["id"])
+            if dry_run:
+                continue
+            try:
+                self.review(c["id"], "approve", by=f"policy:{pol['id']}@{pol['version']}")
+            except Conflict:          # decided meanwhile (the gallery)
+                out["approved"].pop()
+                if audit:
+                    out["audit"].pop()
+                continue
+            with self.tx() as db:
+                db.execute("UPDATE candidates SET audit = ? WHERE id = ?", ("pending" if audit else None, c["id"]))
+        return out
+
+    def calibrate(self, per=40, cls=None, recipe=None, seed=None, all_groups=False):
+        """Mark a stratified random sample of waiting candidates per class and recipe (up to `per` each, counting
+        those already marked) for the user to review: groups a policy in recipes.toml covers, or every group with
+        `all_groups`. Generative portraits are left out: they are always reviewed."""
+        import random
+        rng = random.Random(seed)
+        covered = {(p["class"], p["recipe"]) for p in self.policies()}
+        groups = {}
+        for c in self.db.execute("SELECT c.id, c.recipe, c.method, c.calib, c.state, i.class FROM candidates c "
+                                 "JOIN items i ON i.key = c.key ORDER BY c.id"):
+            if (cls and c["class"] != cls) or (recipe and c["recipe"] != recipe):
+                continue
+            if (c["class"] == "portrait" and c["method"] == "seedvr2") or \
+                    not (all_groups or (c["class"], c["recipe"]) in covered):
+                continue
+            g = groups.setdefault((c["class"], c["recipe"]), {"marked": 0, "pool": []})
+            if c["calib"]:
+                g["marked"] += 1
+            elif c["state"] == "in_review":
+                g["pool"].append(c["id"])
+        out = {}
+        with self.tx() as db:
+            for (k_cls, k_rec), g in sorted(groups.items()):
+                pick = rng.sample(g["pool"], max(0, min(per - g["marked"], len(g["pool"]))))
+                if not pick and not g["marked"]:
+                    continue
+                db.executemany("UPDATE candidates SET calib = 1 WHERE id = ?", [(i,) for i in pick])
+                out[f"{k_cls} / {k_rec}"] = {"added": len(pick), "sample": g["marked"] + len(pick)}
+            self.event(db, "calibrate", per=per, cls=cls, recipe=recipe, groups=out)
+        return out
+
+    def calibration(self):
+        """Per class/recipe sample: reviewed decisions, and per policy covering it (plus "flags only", the default
+        gate of no hard failure and no flag) how many sample rejections it would have approved anyway (missed) and how
+        many approvals it would have held back."""
+        groups = {}
+        for c in self.db.execute("SELECT c.*, i.class FROM candidates c JOIN items i ON i.key = c.key "
+                                 "WHERE c.calib = 1 ORDER BY c.id"):
+            g = groups.setdefault((c["class"], c["recipe"]), {"sample": 0, "approved": [], "rejected": [], "waiting": 0})
+            g["sample"] += 1
+            if c["state"] in ("approved", "rejected") and (c["approved_by"] or "user") == "user":
+                g[c["state"]].append((c["id"], self._summary(c), c["reason"]))
+            else:
+                g["waiting"] += 1
+        pols = {}
+        for p in self.policies():
+            pols.setdefault((p["class"], p["recipe"]), []).append(p)
+        out = {}
+        for (k_cls, k_rec), g in sorted(groups.items()):
+            reviewed = len(g["approved"]) + len(g["rejected"])
+            row = {"class": k_cls, "recipe": k_rec, "sample": g["sample"], "reviewed": reviewed, "waiting": g["waiting"],
+                   "approved": len(g["approved"]), "rejected": len(g["rejected"]),
+                   "rejection_reasons": {}, "policies": {}}
+            for _, _, why in g["rejected"]:
+                row["rejection_reasons"][why] = row["rejection_reasons"].get(why, 0) + 1
+            gates = [hd_recipes.policy(self.recipes, "flags-only", {"version": 0, "class": k_cls, "recipe": k_rec})]
+            gates += pols.get((k_cls, k_rec), [])
+            for p in gates:
+                missed = [cid for cid, s, _ in g["rejected"] if not hd_recipes.policy_check(p, s)]
+                held = [cid for cid, s, _ in g["approved"] if hd_recipes.policy_check(p, s)]
+                row["policies"][p["id"]] = {"missed": missed, "held_back": held,
+                                            "would_approve": len(g["approved"]) - len(held)}
+            out[f"{k_cls} / {k_rec}"] = row
+        return out
+
+    def accept_policy(self, pid, force=False):
+        """Turn a policy on. Refused unless its class/recipe calibration sample has at least MIN_CALIBRATION reviewed
+        candidates (or the whole group when it is smaller) and the policy would have approved none of its rejections;
+        `force` is the user overriding that."""
+        p = self._policy(pid)
+        cal = self.calibration().get(f"{p['class']} / {p['recipe']}")
+        total = self.db.execute("SELECT count(*) FROM candidates c JOIN items i ON i.key = c.key WHERE i.class = ? "
+                                "AND c.recipe = ? AND (c.calib = 1 OR c.state = 'in_review')",
+                                (p["class"], p["recipe"])).fetchone()[0]   # the sample and what could still join it
+        need = min(MIN_CALIBRATION, total)
+        problems = []
+        if cal is None or cal["reviewed"] < need or need == 0:
+            problems.append(f"calibration sample has {cal['reviewed'] if cal else 0} reviewed, needs {max(need, 1)} "
+                            f"(hd_coord.py calibrate, then review the sample)")
+        elif cal["policies"][pid]["missed"]:
+            problems.append(f"would have approved rejected sample candidates {cal['policies'][pid]['missed']}")
+        if problems and not force:
+            raise Conflict(f"policy {pid} not accepted: " + "; ".join(problems))
+        with self.tx() as db:
+            db.execute("INSERT OR REPLACE INTO policies VALUES(?,?,?,?,?,?,?)",
+                       (pid, p["version"], p["sha256"], "on", self.now(), self.now(),
+                        ("forced: " + "; ".join(problems)) if problems else None))
+            self.event(db, "policy_on", policy=pid, version=p["version"], forced=bool(problems))
+        return {"policy": pid, "state": "on", "forced": problems}
+
+    def set_policy_off(self, pid, why="user"):
+        p = self._policy(pid)
+        with self.tx() as db:
+            db.execute("INSERT OR REPLACE INTO policies VALUES(?,?,?,?,?,?,?)",
+                       (pid, p["version"], p["sha256"], "off", None, self.now(), why))
+            self.event(db, "policy_off", policy=pid, why=why)
+
+    def audits(self):
+        """Per policy id: automatic approvals and audit results."""
+        out = {}
+        for r in self.db.execute("SELECT approved_by, audit, count(*) n FROM candidates "
+                                 "WHERE approved_by LIKE 'policy:%' GROUP BY approved_by, audit"):
+            pid = r["approved_by"][7:].split("@")[0]
+            a = out.setdefault(pid, {"approved": 0, "pending": 0, "passed": 0, "failed": 0})
+            a["approved"] += r["n"]
+            if r["audit"]:
+                a[r["audit"]] += r["n"]
+        return out
+
+    def audit(self, cid, verdict, reason=None, note=None, seconds=None):
+        """The user's verdict on an automatically approved candidate picked for audit. fail: the key is queued again
+        with `reason` (the pack file stays until a replacement is approved) and the policy is suspended when its failed
+        audits exceed suspend_rate of max(audited, min_audits)."""
+        if verdict not in ("pass", "fail"):
+            raise ValueError("verdict is pass or fail")
+        if verdict == "fail" and reason not in hd_recipes.REASONS:
+            raise ValueError(f"reason must be one of {hd_recipes.REASONS}")
+        with self.tx() as db:
+            c = db.execute("SELECT * FROM candidates WHERE id = ?", (cid,)).fetchone()
+            if c is None or c["audit"] != "pending":
+                raise Conflict(f"candidate {cid} is not waiting for audit")
+            db.execute("UPDATE candidates SET audit = ?, audited = ?, review_s = coalesce(?, review_s), reason = ?, "
+                       "note = coalesce(?, note) WHERE id = ?",
+                       ("passed" if verdict == "pass" else "failed", self.now(), seconds,
+                        reason if verdict == "fail" else None, note, cid))
+            self.event(db, "audit", c["key"], c["job_id"], candidate=cid, verdict=verdict, reason=reason, note=note)
+        pid = c["approved_by"][7:].split("@")[0]
+        out = {"candidate": cid, "state": "approved", "audit": "passed" if verdict == "pass" else "failed",
+               "pack": [], "next": None, "policy": pid, "suspended": False}
+        if verdict == "fail":
+            r = self.regenerate(reason, f"audit of #{cid} failed" + (f": {note}" if note else ""), keys=[c["key"]])
+            out["next"] = r["queued"][0]["recipe"] if r["queued"] else None
+            out["suspended"] = self._check_suspend(pid)
+        return out
+
+    def _check_suspend(self, pid):
+        try:
+            p = self._policy(pid)
+        except ValueError:
+            return False
+        a = self.audits().get(pid, {})
+        done = a.get("passed", 0) + a.get("failed", 0)
+        if p["state"] == "on" and a.get("failed", 0) > p["suspend_rate"] * max(done, p["min_audits"]):
+            why = f"suspended: {a['failed']} of {done} audits failed (limit {p['suspend_rate']:.0%} of max(audited, {p['min_audits']}))"
+            with self.tx() as db:
+                db.execute("UPDATE policies SET state = 'suspended', changed = ?, why = ? WHERE id = ?", (self.now(), why, pid))
+                self.event(db, "policy_suspended", policy=pid, why=why)
+            return True
+        return False
+
     def status(self):
         q = lambda sql: {r[0]: r[1] for r in self.db.execute(sql)}
         return {"items": q("SELECT state, count(*) FROM items GROUP BY state"),
@@ -646,8 +894,12 @@ class Coordinator:
         rows = {}
         for c in self.db.execute("SELECT c.*, i.class FROM candidates c JOIN items i ON i.key = c.key"):
             k = f"{c['class']} / {c['method']}"
-            r = rows.setdefault(k, {"candidates": 0, "states": {}, "seconds": [], "flags": 0, "reviewed": []})
+            r = rows.setdefault(k, {"candidates": 0, "states": {}, "seconds": [], "flags": 0, "reviewed": [],
+                                    "approved_by": {}})
             r["candidates"] += 1
+            if c["state"] == "approved":
+                who = "policy" if (c["approved_by"] or "").startswith("policy:") else "user"
+                r["approved_by"][who] = r["approved_by"].get(who, 0) + 1
             r["states"][c["state"]] = r["states"].get(c["state"], 0) + 1
             m = json.loads(c["meta"])
             sec = m.get("seconds", {})
@@ -668,7 +920,8 @@ class Coordinator:
                       "failure_rate": round(fails.get(k, 0) / (n + fails.get(k, 0)), 3) if n else None,
                       "median_s": round(secs[n // 2], 2) if n else None, "total_s": round(sum(secs), 1),
                       "per_hour": round(3600 * n / sum(secs), 1) if sum(secs) else None,
-                      "flagged": r["flags"], "review_share": round(r["flags"] / n, 3) if n else None}
+                      "flagged": r["flags"], "review_share": round(r["flags"] / n, 3) if n else None,
+                      "approved_by": r["approved_by"]}
         workers = {}
         for r in self.db.execute("SELECT worker, count(*) n, min(created) a, max(created) b FROM candidates GROUP BY worker"):
             workers[r["worker"]] = {"candidates": r["n"], "span_s": round(r["b"] - r["a"], 1)}
@@ -676,14 +929,19 @@ class Coordinator:
         for r in self.pack_rows():
             pack[r["approved_by"]] = pack.get(r["approved_by"], 0) + 1
         regens = self.db.execute("SELECT count(*) FROM regens").fetchone()[0]
+        audits = self.audits()
+        pols = [{"id": p["id"], "class": p["class"], "recipe": p["recipe"], "version": p["version"], "state": p["state"],
+                 "why": p["why"], **audits.get(p["id"], {"approved": 0, "pending": 0, "passed": 0, "failed": 0})}
+                for p in self.policies()]
         return {"by_class_method": out, "workers": workers, **self.review_report(), "pack": pack, "stale": self.stale(),
-                "regenerations": regens, "status": self.status()}
+                "regenerations": regens, "policies": pols, "status": self.status()}
 
     def review_report(self):
-        """Review workload: decisions, reasons, and time per review (gallery-measured `review_s`; reviews without it,
+        """Human review workload (automatic approvals left out): decisions, reasons, and time per review (gallery-measured `review_s`; reviews without it,
         e.g. from the CLI, only count and feed the gap between consecutive decisions)."""
         rows = self.db.execute("SELECT c.state, c.reason, c.reviewed, c.review_s, c.method, i.class FROM candidates c "
-                               "LEFT JOIN items i ON i.key = c.key WHERE c.reviewed IS NOT NULL ORDER BY c.reviewed").fetchall()
+                               "LEFT JOIN items i ON i.key = c.key WHERE c.reviewed IS NOT NULL "
+                               "AND coalesce(c.approved_by, 'user') NOT LIKE 'policy:%' ORDER BY c.reviewed").fetchall()
         med = lambda v: round(sorted(v)[len(v) // 2], 1) if v else None
         timed = [r["review_s"] for r in rows if r["review_s"] is not None]
         reasons, per = {}, {}
@@ -904,6 +1162,14 @@ def main(argv=None):
     p.add_argument("--reason", required=True, choices=hd_recipes.REASONS); p.add_argument("--note")
     p.add_argument("--recipe", help="queue this recipe instead of the next ladder recipe"); p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("manifest"); p.add_argument("--check", action="store_true")
+    p = sub.add_parser("calibrate"); p.add_argument("--per", type=int, default=40); p.add_argument("--class", dest="cls")
+    p.add_argument("--recipe"); p.add_argument("--seed", type=int); p.add_argument("--report", action="store_true")
+    p.add_argument("--all", action="store_true", help="also groups no policy covers")
+    p = sub.add_parser("policy"); p.add_argument("action", choices=("list", "accept", "off")); p.add_argument("id", nargs="?")
+    p.add_argument("--force", action="store_true", help="accept without a passing calibration (recorded)")
+    p = sub.add_parser("autoapprove"); p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("audit"); p.add_argument("candidate", type=int); p.add_argument("verdict", choices=("pass", "fail"))
+    p.add_argument("reason", nargs="?"); p.add_argument("--note")
     sub.add_parser("reclaim")
     a = ap.parse_args(argv)
     co = Coordinator(hd=a.hd, recipes=hd_recipes.load(a.recipes))
@@ -945,6 +1211,13 @@ def main(argv=None):
                   f"{len(r['stale'])} stale")
             for s_ in r["stale"]:
                 print(f"  stale {s_['key']}: {s_['why']}")
+            for p_ in r["policies"]:
+                print(f"policy {p_['id']} v{p_['version']} ({p_['class']} / {p_['recipe']}): {p_['state']}; "
+                      f"{p_['approved']} automatic approvals, audits {p_['pending']} pending, {p_['passed']} passed, "
+                      f"{p_['failed']} failed" + (f"; {p_['why']}" if p_["why"] else ""))
+            for k, v in r["by_class_method"].items():
+                if v["approved_by"]:
+                    print(f"  approvals {k}: {v['approved_by']}")
             for k, v in r["reviews_by_class_method"].items():
                 print(f"  {k}: {v['reviews']} reviews ({v['approved']} approved, {v['rejected']} rejected), median {v['median_review_s']} s")
     elif a.cmd == "candidates":
@@ -977,6 +1250,42 @@ def main(argv=None):
             return 1 if r["missing"] or r["changed"] or r["not_in_db"] else 0
         path = co.write_manifest()
         print(f"{os.path.relpath(path, ROOT)}: {len(co.pack_rows())} entries")
+    elif a.cmd == "calibrate":
+        if a.report:
+            for g, r in co.calibration().items():
+                print(f"{g}: sample {r['sample']}, reviewed {r['reviewed']} ({r['approved']} approved, {r['rejected']} "
+                      f"rejected), waiting {r['waiting']}" + (f"; reasons {r['rejection_reasons']}" if r["rejection_reasons"] else ""))
+                for pid, v in r["policies"].items():
+                    print(f"  {pid}: would approve {v['would_approve']}, holds back {len(v['held_back'])} approvals, "
+                          f"misses {len(v['missed'])} rejections" + (f" {v['missed']}" if v["missed"] else ""))
+            return 0
+        for g, v in co.calibrate(a.per, a.cls, a.recipe, a.seed, a.all).items():
+            print(f"{g}: +{v['added']} -> sample {v['sample']}")
+    elif a.cmd == "policy":
+        if a.action == "list":
+            for p in co.policies():
+                print(f"{p['id']} v{p['version']}: {p['state']}  {p['class']} / {p['recipe']}" + (f"  ({p['why']})" if p["why"] else ""))
+            return 0
+        if not a.id:
+            sys.exit("give the policy ID")
+        if a.action == "accept":
+            try:
+                print(json.dumps(co.accept_policy(a.id, a.force)))
+            except Conflict as e:
+                sys.exit(str(e))
+        else:
+            co.set_policy_off(a.id); print("off")
+    elif a.cmd == "autoapprove":
+        r = co.auto_approve(dry_run=a.dry_run)
+        print(f"{'would approve' if a.dry_run else 'approved'} {len(r['approved'])} ({len(r['audit'])} picked for audit); "
+              f"{r['no_policy']} waiting with no accepted policy")
+        for k, n in sorted(r["held"].items()):
+            print(f"  held {k}: {n}")
+    elif a.cmd == "audit":
+        try:
+            print(json.dumps(co.audit(a.candidate, a.verdict, a.reason, a.note)))
+        except Conflict as e:
+            sys.exit(str(e))
     elif a.cmd == "reclaim":
         print(co.reclaim(), "reclaimed")
     return 0

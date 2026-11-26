@@ -1,4 +1,4 @@
-"""P132: HD pipeline coordinator protocol, recovery, review and recipes (stdlib), post-processing and checks (numpy +
+"""P132: HD pipeline coordinator protocol, recovery, review, recipes and automatic approval (P137) (stdlib), post-processing and checks (numpy +
 Pillow; skipped without them: run with the ComfyUI venv python). Synthetic data only, no disc bytes."""
 import base64, hashlib, http.server, json, os, struct, tempfile, threading, unittest, urllib.error, urllib.request, zlib
 
@@ -409,6 +409,146 @@ class Regenerate(CoordinatorCase):
         man = self.assertManifest()
         self.assertEqual((man["count"], man["entries"]["tex/afs02_017_0_1"]["approved_by"]), (7, "user"))   # no policy before P139
         self.assertEqual(man["entries"]["tex/afs02_017_0_0"]["candidate"], cids["tex/afs02_017_0_0"])
+
+
+class AutoApprove(CoordinatorCase):
+    """P137: policies validated, calibration sample, acceptance from the sample, automatic approval, audit and
+    suspension. Synthetic menu textures with chosen soft metrics."""
+    MENU = [f"tex/menu_{k:02d}" for k in range(30)]
+    POLICY = {"version": 1, "class": "menu", "recipe": "seedvr2-lab-bleed", "max_colour_drift": 8.0, "min_corr": 0.9,
+              "audit_rate": 0.0, "min_audits": 2, "suspend_rate": 0.1}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.hd = os.path.join(self.tmp.name, "hd")
+        os.makedirs(self.hd)
+        cat = {"textures": [{"key": k, "w": 4, "h": 4, "format": "psmt8", "alpha": "opaque", "class": "menu", "sha256": k}
+                            for k in self.MENU] + CATALOGUE["textures"][:2], "sprite_sets": []}
+        write_bytes(os.path.join(self.hd, "catalogue.json"), json.dumps(cat).encode())
+        self.clock = Clock()
+        self.recipes = hd_recipes.load()
+        self.recipes["policy"] = {"menu-a": dict(self.POLICY)}
+        hd_recipes.validate(self.recipes)
+        self.co = hd_coord.Coordinator(hd=self.hd, assets=self.tmp.name, recipes=self.recipes, now=self.clock, source=fake_source)
+
+    def metrics(self, key):
+        n = int(key[-2:]) if key.startswith("tex/menu_") else 0
+        drift = 15.0 if n % 10 == 9 else (10.0 if n % 10 == 8 else 3.0)     # 9: flagged; 8: unflagged but over 8
+        return {"colour_drift": drift, "corr": 0.97, "shift_src_px": 0.0}, (["colour_drift: mean 15"] if drift > 12 else [])
+
+    def run_all(self, keys):
+        self.co.enqueue(keys)
+        cids = {}
+        while (j := self.co.claim("main", ["seedvr2", "lanczos"])) is not None:
+            soft, flags = self.metrics(j["key"])
+            post = candidate_png(16, 16)
+            m = meta_for(post, post, flags=flags); m["checks"]["soft"] = soft
+            cids[j["key"]] = self.co.result("main", j["id"], j["lease_gen"], post, post, m)
+        return cids
+
+    def calibrate_and_review(self):
+        cids = self.run_all(self.MENU)
+        self.assertEqual(self.co.calibrate(per=20, seed=1), {"menu / seedvr2-lab-bleed": {"added": 20, "sample": 20}})
+        self.assertEqual(self.co.calibrate(per=20, seed=2)["menu / seedvr2-lab-bleed"], {"added": 0, "sample": 20})
+        sample = [r["id"] for r in self.co.db.execute("SELECT id FROM candidates WHERE calib = 1")]
+        by_id = {cid: k for k, (cid, _) in cids.items()}
+        for cid in sample:     # the user rejects drift 10 and 15 (8, 9), approves the rest
+            n = int(by_id[cid][-2:]) % 10
+            self.co.review(cid, "reject", "colour_drift") if n in (8, 9) else self.co.review(cid, "approve", seconds=5)
+        return cids, sample
+
+    def test_policy_validation(self):
+        bad = [({"class": "portrait"}, "generative portraits"), ({"recipe": "nearest-index"}, "does not serve"),
+               ({"colour": 1}, "unknown field"), ({"audit_rate": 2.0}, "shares"), ({"min_corr": "x"}, "wrong type")]
+        for change, msg in bad:
+            r = hd_recipes.load(); r["policy"] = {"p": dict(self.POLICY, **change)}
+            with self.assertRaisesRegex(hd_recipes.RecipeError, msg):
+                hd_recipes.validate(r)
+        r = hd_recipes.load(); r["policy"] = {"p": dict(self.POLICY, **{"class": "portrait", "recipe": "lanczos-alpha"})}
+        hd_recipes.validate(r)   # programmatic portraits may have a policy
+
+    def test_calibration_gates_acceptance(self):
+        with self.assertRaisesRegex(hd_coord.Conflict, "calibration sample has 0"):
+            self.co.accept_policy("menu-a")
+        self.run_all(["tex/afs02_017_0_0"])
+        self.assertEqual(self.co.calibrate(per=5), {})               # no policy covers portraits: no sample
+        self.assertNotIn("portrait / seedvr2-lab-bleed", self.co.calibrate(per=5, all_groups=True))   # never sampled
+        cids, sample = self.calibrate_and_review()
+        cal = self.co.calibration()["menu / seedvr2-lab-bleed"]
+        self.assertEqual((cal["sample"], cal["reviewed"], cal["rejection_reasons"]),
+                         (20, 20, {"colour_drift": cal["rejected"]}))
+        self.assertTrue(cal["policies"]["flags-only"]["missed"])     # drift 10 is not flagged: the default gate misses it
+        self.assertEqual(cal["policies"]["menu-a"]["missed"], [])
+        self.assertEqual(cal["policies"]["menu-a"]["held_back"], [])
+        self.co.recipes["policy"]["loose"] = dict(self.POLICY, max_colour_drift=12.0)
+        with self.assertRaisesRegex(hd_coord.Conflict, "would have approved rejected"):
+            self.co.accept_policy("loose")
+        self.assertEqual(self.co.accept_policy("loose", force=True)["state"], "on")
+        self.co.set_policy_off("loose")
+        self.assertEqual(self.co.accept_policy("menu-a"), {"policy": "menu-a", "state": "on", "forced": []})
+
+    def test_auto_approval_audit_and_suspension(self):
+        cids, sample = self.calibrate_and_review()
+        self.co.accept_policy("menu-a")
+        waiting = [c for c in self.co.candidates(state="in_review")]
+        dry = self.co.auto_approve(dry_run=True)
+        self.assertEqual(self.co.candidates(state="in_review"), waiting)
+        r = self.co.auto_approve()
+        self.assertEqual(r["approved"], dry["approved"])
+        left = self.co.candidates(state="in_review")
+        self.assertTrue(left and all(int(c["key"][-2:]) % 10 in (8, 9) for c in left))   # over threshold or flagged
+        self.assertEqual(len(r["approved"]) + len(left), 10)
+        man = json.loads(read_bytes(os.path.join(self.hd, "pack", "manifest.json")))
+        auto = [e for e in man["entries"].values() if e["approved_by"] == "policy:menu-a@1"]
+        self.assertEqual(len(auto), len(r["approved"]))
+        rep = self.co.report()
+        self.assertEqual(rep["reviews"], 20)                         # automatic approvals are not reviews
+        self.assertEqual(rep["by_class_method"]["menu / seedvr2"]["approved_by"]["policy"], len(r["approved"]))
+        self.assertEqual([(p["id"], p["state"], p["approved"]) for p in rep["policies"]], [("menu-a", "on", len(r["approved"]))])
+        self.assertEqual(len(self.co.select_pack(approved_by="policy:menu-a")), len(auto))
+        # new results: decided at once; every approval audited from here
+        self.co.recipes["policy"]["menu-a"]["audit_rate"] = 1.0
+        self.assertEqual(self.co.policies()[0]["state"], "changed")  # edited settings need accepting again
+        self.assertEqual(self.co.auto_approve()["approved"], [])
+        self.co.db.execute("UPDATE candidates SET calib = 1 WHERE state = 'in_review'")   # keep the old ones out
+        self.co.calibrate(per=0)
+        self.co.accept_policy("menu-a")
+        keys = ["tex/menu_00", "tex/menu_01", "tex/menu_02"]
+        for k in keys:
+            self.co.regenerate("other", keys=[k], recipe="seedvr2-lab-bleed")
+        new = self.run_all([])
+        self.assertEqual([new[k][1] for k in keys], ["approved"] * 3)   # (sample rejections' lanczos jobs: no policy)
+        pend = [c for c in self.co.candidates() if c["audit"] == "pending"]
+        self.assertEqual(len(pend), 3)
+        self.assertEqual(self.co.review(pend[0]["id"], "approve", seconds=4)["audit"], "passed")
+        with self.assertRaises(hd_coord.Conflict):
+            self.co.audit(pend[0]["id"], "pass")
+        out = self.co.review(pend[1]["id"], "reject", "artifact", "speckles")
+        self.assertEqual((out["audit"], out["next"], out["suspended"]), ("failed", "lanczos-alpha", True))
+        self.assertTrue(os.path.exists(os.path.join(self.hd, "pack", pend[1]["key"] + ".png")))   # stays until replaced
+        pol = self.co.policies()[0]
+        self.assertEqual(pol["state"], "suspended")
+        self.assertIn("1 of 2 audits failed", pol["why"])
+        a = self.co.audits()["menu-a"]
+        self.assertEqual((a["pending"], a["passed"], a["failed"]), (1, 1, 1))
+        self.run_all([])                                             # the failed key's lanczos job
+        self.co.regenerate("other", keys=["tex/menu_03"], recipe="seedvr2-lab-bleed")
+        new = self.run_all([])                                       # suspended: back to manual review
+        self.assertEqual(new["tex/menu_03"][1], "in_review")
+
+    def pack(self, key):
+        return read_bytes(os.path.join(self.hd, "pack", key + ".png"))
+
+    def test_old_database_gains_policy_columns(self):
+        self.co.db.close()
+        db = __import__("sqlite3").connect(os.path.join(self.hd, "pipeline", "coord.db"))
+        for col in ("approved_by", "audit", "audited", "calib"):
+            db.execute(f"ALTER TABLE candidates DROP COLUMN {col}")
+        db.execute("DROP TABLE policies"); db.commit(); db.close()
+        self.co = hd_coord.Coordinator(hd=self.hd, assets=self.tmp.name, recipes=self.recipes, now=self.clock, source=fake_source)
+        cols = [r[1] for r in self.co.db.execute("PRAGMA table_info(candidates)")]
+        self.assertTrue({"approved_by", "audit", "audited", "calib"} <= set(cols))
+        self.assertEqual(self.co.policies()[0]["state"], "off")
 
 
 class Http(CoordinatorCase):

@@ -17,6 +17,12 @@ CLASSES = ("char_sprite", "effect", "hud_font", "portrait", "menu", "stage", "ot
 MARKS = ("noise", "soft", "fine_text")
 # Rejection taxonomy (docs/hd-pipeline.md "Review"). A recipe lists the reasons it is weak to; after such a
 # rejection the ladder skips it for that key.
+# Automatic approval policies (P137): [policy.ID] in recipes.toml. Thresholds on the soft metrics hd_post.py records;
+# a candidate with any hard failure or soft flag is never approved automatically.
+POLICY_FIELDS = {"version": int, "class": str, "recipe": str, "max_colour_drift": (int, float), "min_corr": (int, float),
+                 "max_shift_src_px": (int, float), "max_halo_delta": (int, float), "max_text_changed": int,
+                 "audit_rate": (int, float), "suspend_rate": (int, float), "min_audits": int, "note": str}
+POLICY_DEFAULTS = {"max_text_changed": 0, "audit_rate": 0.02, "suspend_rate": 0.1, "min_audits": 10}
 REASONS = ("halo", "matte_fringe", "changed_detail", "shift_crop", "palette_error", "colour_drift", "sprite_seam",
            "tile_seam", "blur_lacking_detail", "artifact", "text_damage", "other")
 
@@ -81,6 +87,69 @@ def validate(r):
         for m in o.get("marks", ()):
             if m not in MARKS:
                 raise RecipeError(f"override {k}: mark {m!r} not in {MARKS}")
+
+    for pid, pol in r.get("policy", {}).items():
+        validate_policy(r, pid, pol)
+
+
+def validate_policy(r, pid, pol):
+    """A policy covers one class and one recipe. Generative portraits always go to a person (P136: no metric sees
+    a changed face), so a policy for a seedvr2 recipe on portraits is refused."""
+    for k, v in pol.items():
+        if k not in POLICY_FIELDS:
+            raise RecipeError(f"policy {pid}: unknown field {k!r}")
+        if not isinstance(v, POLICY_FIELDS[k]) or isinstance(v, bool):
+            raise RecipeError(f"policy {pid}: {k} has the wrong type")
+    for k in ("version", "class", "recipe"):
+        if k not in pol:
+            raise RecipeError(f"policy {pid}: {k} required")
+    if pol["class"] not in CLASSES:
+        raise RecipeError(f"policy {pid}: class {pol['class']!r}")
+    rc = r.get("recipe", {}).get(pol["recipe"])
+    if rc is None:
+        raise RecipeError(f"policy {pid}: unknown recipe {pol['recipe']!r}")
+    if pol["class"] not in rc.get("classes", ()):
+        raise RecipeError(f"policy {pid}: recipe {pol['recipe']} does not serve class {pol['class']}")
+    if pol["class"] == "portrait" and rc["method"] == "seedvr2":
+        raise RecipeError(f"policy {pid}: generative portraits are always reviewed by a person")
+    p = policy(r, pid, pol)
+    if not 0 <= p["audit_rate"] <= 1 or not 0 <= p["suspend_rate"] <= 1:
+        raise RecipeError(f"policy {pid}: audit_rate and suspend_rate are shares from 0 to 1")
+
+
+def policy(r, pid, pol=None):
+    """The policy with defaults filled in, plus its id and a hash of its settings (acceptance is per hash)."""
+    pol = dict(POLICY_DEFAULTS, **(pol if pol is not None else r["policy"][pid]))
+    pol["id"] = pid
+    pol["sha256"] = hashlib.sha256(json.dumps({k: v for k, v in pol.items() if k != "id"}, sort_keys=True).encode()).hexdigest()
+    return pol
+
+
+def policy_check(pol, cand):
+    """Why candidate summary `cand` (hard, flags, soft metrics) does not pass policy `pol`; [] = it passes."""
+    why = []
+    if cand.get("hard"):
+        why.append("hard check failed")
+    if cand.get("flags"):
+        why.append("flagged: " + "; ".join(f.split(":")[0] for f in cand["flags"]))
+    soft = cand.get("soft") or {}
+    for metric, key, op in (("colour_drift", "max_colour_drift", "max"), ("corr", "min_corr", "min"),
+                            ("shift_src_px", "max_shift_src_px", "max"), ("halo_delta", "max_halo_delta", "max")):
+        if key not in pol:
+            continue
+        v = soft.get(metric)
+        if v is None:
+            if metric in ("colour_drift", "corr", "shift_src_px"):   # always measured for textures; absent = unknown
+                why.append(f"{metric} not measured")
+            continue
+        if (op == "max" and v > pol[key]) or (op == "min" and v < pol[key]):
+            why.append(f"{metric} {v} {'>' if op == 'max' else '<'} {pol[key]}")
+    t = soft.get("text")
+    if isinstance(t, dict) and "skipped" in t:
+        why.append("text check skipped")
+    elif isinstance(t, dict) and "changed" in t and t["changed"] > pol["max_text_changed"]:
+        why.append(f"text: {t['changed']} words changed")
+    return why
 
 
 def override(r, key):
