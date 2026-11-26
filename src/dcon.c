@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-typedef union { s8 a[0x1000]; struct { s8 p1_u8[0x1]; u8 f1_u8; }; struct { s8 p2_s8[0x2]; s8 f2_s8; }; struct { s8 p3_s8[0x3]; s8 f3_s8; }; struct { s8 p4_s8[0x4]; s8 f4_s8; }; struct { s8 p4_u8[0x4]; u8 f4_u8; }; struct { s8 p5_s8[0x5]; s8 f5_s8; }; struct { s8 p8_s16[0x8]; s16 f8_s16; }; } dcon_tk_w_W;
+typedef union { s8 a[0x1000]; struct { s8 p1_u8[0x1]; u8 f1_u8; }; struct { s8 p2_s8[0x2]; s8 f2_s8; }; struct { s8 p3_s8[0x3]; s8 f3_s8; }; struct { s8 p4_s8[0x4]; s8 f4_s8; }; struct { s8 p4_u8[0x4]; u8 f4_u8; }; struct { s8 p5_s8[0x5]; s8 f5_s8; }; struct { s8 p5_u8[0x5]; u8 f5_u8; }; struct { s8 p8_s16[0x8]; s16 f8_s16; }; } dcon_tk_w_W;
 void dcon_dummy();
 
 void dcon_dummy(void) {
