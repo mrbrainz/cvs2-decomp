@@ -314,7 +314,109 @@ void mode_edit_0000(void) {
     gr_menu_set02();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0001);
+static void groove_money_limit_ck(void);
+static void ge_mes_disp(s8 arg0);
+extern s16 ge_money_tbl0[];
+extern s8 ge_buyable;
+extern s8 old_ge_r_no;
+void mode_edit_0001(void);
+void mode_edit_0001(void) {
+    s32 sw;
+
+    ge_mes_disp(0);
+    if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+        M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+        return;
+    }
+    if (shot_ng_ck_no_snd() != 0) {
+        if (ge_no == ge_gauge[mc_id]) {
+            cs_snd_can(0);
+            ge_money[mc_id] -= ge_money_tbl0[ge_no];
+            groove_money_limit_ck();
+            ge_gauge[mc_id] = 6;
+        } else {
+            if (ge_no == 7) {
+                return;
+            }
+            ge_no = 7;
+            cs_snd_can(0);
+        }
+        return;
+    }
+    if (shot_ok_ck() != 0) {
+        switch (ge_no) {
+        case 7:
+            old_ge_r_no = Sys->unk_000[4];
+            Sys->unk_000[4] = 6;
+            break;
+        case 8:
+            Sys->unk_000[4] = 4;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+            screen_fade_set(-1, 0x14, 1);
+            break;
+        case 9:
+            Sys->unk_000[4] = 2;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+            screen_fade_set(-1, 0x14, 1);
+            break;
+        default:
+            if ((ge_buyable = possibility_buy_goods(0, 0)) != 0) {
+                ge_gauge[mc_id] = ge_no;
+            }
+            break;
+        }
+        return;
+    }
+    if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+        sw = op_swdata() & 0xFFFF;
+        if (sw & 3) {
+            if (ge_no <= 7) {
+                M2C_FIELD(Sys, s16 *, 8) = 8;
+                cs_snd_cur(0);
+                if (sw & 1) {
+                    ge_no--;
+                }
+                if (sw & 2) {
+                    ge_no++;
+                }
+                ge_no = (ge_no + 8) % 8;
+                ge_buyable = 1;
+            }
+        } else if (sw & 4) {
+            switch (ge_no) {
+            case 7:
+                cs_snd_cur2(0);
+                ge_no = 8;
+                break;
+            case 8:
+                cs_snd_cur2(0);
+                ge_no = 9;
+                break;
+            case 9:
+                cs_snd_cur2(0);
+                ge_no = 7;
+                break;
+            }
+        } else if (sw & 8) {
+            switch (ge_no) {
+            case 7:
+                cs_snd_cur2(0);
+                ge_no = 9;
+                break;
+            case 8:
+                cs_snd_cur2(0);
+                ge_no = 7;
+                break;
+            case 9:
+                cs_snd_cur2(0);
+                ge_no = 8;
+                break;
+            }
+        }
+    } else {
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+    }
+}
 
 M2C_UNK gr_menu_set03();
 extern s8 ge_no;
@@ -350,7 +452,6 @@ void mode_edit_0004(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0005);
 
-static void groove_money_limit_ck(void);
 extern s16 ge_money_tbl2[];
 extern s8 ge_sys1_buff[][10];
 static void subsystem_check(void);
@@ -1809,7 +1910,6 @@ static void ge_model_020_sub(void *arg0) {
 extern char **ge_mes_tbl[3][13];
 extern s16 *ge_money_adrs[3];
 extern char anon_1333[];
-static void ge_mes_disp(s8 arg0);
 static void ge_mes_disp(s8 arg0) {
     char buf[0x80];
     s8 i;
