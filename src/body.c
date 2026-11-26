@@ -1162,13 +1162,126 @@ static void turbo_check(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", next_stage_set);
+s32 player_face_type_check(s32 arg0, u32 arg1);
+s32 Pl_color_set(s32 arg0, s32 arg1);
+extern s8 stage_seq_tbl[];
+extern s8 Groove_seq_work[][5];
+extern s8 Groove_seq_work2[][5];
+extern s8 Enemy_seq_work[][5][3];
+extern s8 Enemy_seq_work2[][5][3];
+extern s8 level_rnd_tbl__1155[];
+void next_stage_set(PLW *wk);
+void next_stage_set(PLW *wk) {
+    PLW *em;
+    s32 cnt;
+    u32 r;
+    s32 lv;
+    s32 i;
+    s8 *p;
+    s32 j;
+    s8 m;
+    s8 f;
+
+    m = Sys->unk_03B[0xB];
+    if (m == 1) {
+        suv_stage_set(wk);
+        return;
+    }
+    if (m == 3) {
+        stage_type = 0xA;
+        return;
+    }
+    if ((Sys->unk_000[1] != 1 || Sys->unk_000[2] != 1) && wk->unk_549 != 0) {
+        return;
+    }
+    em = wk->opp;
+    cnt = 0;
+    r = Rnd() % 3U;
+    lv = wk->unk_518[0x17];
+    CpuHereCheck(wk);
+    if (Sys->unk_03B[0xE3] != 0) {
+        return;
+    }
+    if (lv < 5) {
+    stage_type = stage_seq_tbl[lv + (u8)wk->unk_518[0x20] * 5];
+    if (wk->unk_518[2] == 0) {
+        em->unk_518[0x14] = Groove_seq_work[wk->unk_548][lv];
+    } else {
+        em->unk_518[0x14] = Groove_seq_work2[wk->unk_548][lv];
+    }
+    em->unk_518[0x25] = player_face_type_check(em->unk_548, em->unk_518[0x14]);
+    for (i = 0; i < 3; i++) {
+        if (wk->unk_518[2] == 0) {
+            em->unk_518[4 + i] = Enemy_seq_work[wk->unk_548][lv][i];
+        } else {
+            em->unk_518[4 + i] = Enemy_seq_work2[wk->unk_548][lv][i];
+        }
+        em->unk_518[0xC + i] = i;
+        em->unk_518[8 + i] = 0;
+        if (em->unk_518[4 + i] != -1) {
+            cnt++;
+        }
+    }
+    p = &level_rnd_tbl__1155[r * 3];
+    em->unk_518[0x15] = cnt;
+    for (j = 0; j < 3; j++) {
+        switch (cnt) {
+        case 3:
+            em->unk_518[0x10 + j] = p[0];
+            break;
+        case 2:
+            em->unk_518[0x10 + j] = p[9];
+            break;
+        default:
+        case 1:
+            if (j == 0) {
+                em->unk_518[0x10 + j] = 3;
+            } else {
+                em->unk_518[0x10 + j] = -1;
+            }
+            break;
+        }
+        if (Sys->unk_03B[0x13] != 0) {
+            em->unk_518[0x10 + j] = 1;
+        }
+        em->unk_518[8 + j] = Pl_color_set(em->unk_548, j);
+        p++;
+    }
+    if (wk->unk_518[2] == 0) {
+        if (lv == 4) {
+            f = wk->unk_54B[0];
+            if (!(f & 4)) {
+                if (f & 1) {
+                    if (f & 0x40) {
+                        wk->unk_54B[0] = f | 4;
+                        M2C_FIELD(Sys, s8 *, 0x15A) = 1;
+                    }
+                } else {
+                    wk->unk_54B[0] = f | 4;
+                    M2C_FIELD(Sys, s8 *, 0x15A) = 1;
+                }
+            }
+        }
+    } else if (Sys->unk_03B[0x13] == 2) {
+        if (lv == 4) {
+            stage_type = 9;
+        } else {
+            stage_type = 8;
+        }
+    } else if (em->unk_518[4] == 0x2D || em->unk_518[4] == 0x2E) {
+        stage_type = 9;
+    } else {
+        stage_type = 8;
+    }
+    } else {
+        BossBattleSet(wk);
+    }
+}
 
 static void easy_boss_sel(void) {
     Sys->unk_13F[0xA] = 0;
 }
 
-s32 player_face_type_check(s32 arg0, u32 arg1);
 s32 player_face_type_check(s32 arg0, u32 arg1) {
     s8 temp_v1;
     s32 p;
@@ -1253,7 +1366,6 @@ static s32 oder_shot_ck(void *arg0) {
 }
 
 static s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 Pl_color_set(s32 arg0, s32 arg1);
 s32 Pl_color_set(s32 arg0, s32 arg1) {
     s32 col;
     s32 n;
