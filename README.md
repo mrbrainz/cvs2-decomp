@@ -10,11 +10,11 @@ Matching: functions compiled from C that build byte-identical to the original (M
 
 | Code | Matched | Functions | Still asm | % |
 |---|---:|---:|---:|---:|
-| **Game code** | 11,054 | 11,264 | 210 | **98.14%** |
+| **Game code** | 11,055 | 11,264 | 209 | **98.14%** |
 | Library / SDK (kept asm) | 639 | 2,638 | 1,999 | 24.22% |
-| Whole tree | 11,696 | 13,909 | 2,213 | 84.09% |
+| Whole tree | 11,697 | 13,909 | 2,212 | 84.10% |
 
-Build 363ec8f, 2026-11-26. Milestones below follow the backlog phases (tickets Done vs open, docs/backlogs.html).
+Build 43f9e04, 2026-11-26. Milestones below follow the backlog phases (tickets Done vs open, docs/backlogs.html).
 
 ### Port milestones
 
