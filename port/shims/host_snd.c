@@ -488,12 +488,17 @@ static int rec_pan(const uint8_t *r, int pan) {
     return pan_tbl_ok == 0 && pan >= 0 && pan < 16 ? (int)(le32((uint8_t *)&pan_tbl[pan]) & 0x7F) : 0x40;
 }
 static int rec_group(const uint8_t *r, int prio) { return r[0xE] == 0xFF ? 0 : (r[0xE] + prio * 20) & 0x7F; }
+/* P101: why the last tmsndRequest started no track (0 = started at least one, or a track was refused by priority) */
+enum { REQ_OK, REQ_NO_PACK, REQ_NO_RECORD, REQ_NO_SEQ };
+static int req_miss;
 int tmsndRequest(int slot, int id, int pan, int prio) {
     const uint8_t *pk, *rec, *tb; long n, ts;
     slot &= 0x7F;
+    req_miss = REQ_NO_PACK;
     if (slot >= 8 || !(pk = packs[slot].d)) return 0;
     rec = pk + le32(pk + 24); n = (long)le32(pk + 28) / 16;
     tb = pk + le32(pk + 16); ts = (long)le32(pk + 20);
+    req_miss = id < 0x80 && id < n ? REQ_NO_SEQ : REQ_NO_RECORD;
     for (; id < 0x80 && id < n; id++) {
         const uint8_t *r = rec + 16 * id;
         /* P53: the IRX plays Tseq[id], not Tseq[rec[9]] (rec[9] meaning UNVERIFIED). Evidence: PCSX2 2026-11-09,
@@ -502,6 +507,7 @@ int tmsndRequest(int slot, int id, int pan, int prio) {
         int seq = id;
         if (r[0] == 1 && 16 + 4 * seq + 4 <= ts && seq < (tb[14] | tb[15] << 8) && (le32(tb + 16 + 4 * seq) & 0xFFFFFF)) {
             int t = track_alloc(slot, (int)(le32(tb + 16 + 4 * seq) >> 24), id, rec_group(r, prio), r[0xE] != 0xFF);
+            req_miss = REQ_OK;
             if (t >= 0) { trk[slot][t].pan = rec_pan(r, pan); se_seq(slot, t, seq); }
         }
         if (!r[3]) break;
@@ -591,7 +597,19 @@ static int sd_slot(int code, unsigned *id) {
 }
 /* Optional observer (tests): sees every sdRequestN call with the caller's arguments, before the remap. */
 void (*port_sd_request_hook)(int code, unsigned id, int pan, int prio) = 0;
-void sdRequestN(int code, unsigned id, int pan, int prio) { int s; if (port_sd_request_hook) port_sd_request_hook(code, id, pan, prio); s = sd_slot(code, &id); if (s >= 0) tmsndRequest(s, (int)id, pan, prio); }
+/* P101: CVS2_SOUND_LOG=1 also reports a request that finds no data: "[snd] miss code C id I slot S: no pack" (slot
+   not loaded), "no record" (id beyond the pack's records) or "no seq" (record not a playable entry / empty Tseq). */
+void sdRequestN(int code, unsigned id, int pan, int prio) {
+    static int log = -1; int s; unsigned id0 = id;
+    if (log < 0) { const char *e = getenv("CVS2_SOUND_LOG"); log = e && *e == '1'; }
+    if (port_sd_request_hook) port_sd_request_hook(code, id, pan, prio);
+    s = sd_slot(code, &id);
+    if (s < 0) return;
+    tmsndRequest(s, (int)id, pan, prio);
+    if (log && req_miss)
+        fprintf(stderr, "[snd] miss code %#x id %#x slot %d: %s\n", code, id0, s,
+                req_miss == REQ_NO_PACK ? "no pack" : req_miss == REQ_NO_RECORD ? "no record" : "no seq");
+}
 /* sdVolumeSet2N(code, id, vol) asm: tmsndVolChg(slot, id, vol & 0xFF, 0) */
 void sdVolumeSet2N(int code, unsigned id, int vol) { int s = sd_slot(code, &id); if (s >= 0) tmsndVolChg(s, (int)id, vol & 0xFF, 0); }
 /* sdPanSetN(code, id, pan, prio) asm: tmsndPanChg(slot, id, pan, prio), pan/prio passed through */
