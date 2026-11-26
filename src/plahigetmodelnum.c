@@ -28,7 +28,20 @@ s32 plAHIGetTreeNum(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/plahigetmodelnum", plAHIGetTreeRootModel);
+s32 plAHIGetTreeRootModel();
+s32 plAHIGetTreeRootModel();
+s32 plAHIGetTreeRootModel(arg0, arg1)
+    s32 arg0;
+    u32 arg1;
+{
+    u32 *head;
+
+    head = (u32 *)GetDataHeadAHI(arg0, 0);
+    if (head != 0 && arg1 < head[1]) {
+        return *(s32 *)((s32)head + 0xC + (arg1 << 2));
+    }
+    return -1;
+}
 
 s32 plAHIGetTreeModelNum2();
 s32 plAHIGetTreeRootModel();

@@ -106,7 +106,30 @@ INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff_vmix);
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff8);
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff);
+extern u8 sbuff[];
+extern s32 sbuff_idx[];
+s32 makebuff(u32 arg0, s32 arg1);
+s32 makebuff(u32 arg0, s32 arg1);
+s32 makebuff(u32 arg0, s32 arg1) {
+    s32 idx;
+    s32 shift;
+
+    if (arg1 > 4) {
+        return -1;
+    }
+    idx = sbuff_idx[0];
+    if (idx + arg1 >= 0x200) {
+        return -1;
+    }
+    shift = 0x18;
+    for (; arg1 > 0; arg1--) {
+        sbuff[idx++] = arg0 >> shift;
+        shift -= 8;
+    }
+    sbuff_idx[0] = idx;
+    sbuff[idx] = 0xFF;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff_ext);
 

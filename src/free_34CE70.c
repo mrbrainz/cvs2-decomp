@@ -94,7 +94,19 @@ INCLUDE_ASM("asm/nonmatchings/free_34CE70", ch_check);
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", make_chmem);
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", hchar_addchmem);
+typedef struct CHMEM_NODE {
+    u8 pad[0x14];
+    struct CHMEM_NODE *next;
+} CHMEM_NODE;
+void hchar_addchmem(s32 arg0, void *arg1);
+void hchar_addchmem(s32 arg0, void *arg1);
+void hchar_addchmem(s32 arg0, void *arg1) {
+    CHMEM_NODE **pp;
+
+    for (pp = (CHMEM_NODE **)(hchar + arg0 * 0x1C + 4); *pp != 0; pp = &(*pp)->next) {
+    }
+    *pp = (CHMEM_NODE *)arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", add_dummy_chmem);
 
