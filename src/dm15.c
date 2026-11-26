@@ -40,7 +40,7 @@ void TitleLogoCamMove(void) {
 void dm15_00_00(PLW *wk);
 extern u8 model_work[];
 extern u8 dm15_00_data[];
-void dm15_00_set(PLW *wk);
+void dm15_00_set();
 void dm15_00_set(PLW *wk) {
     s32 var_s0;
     u8 *var_s1;
