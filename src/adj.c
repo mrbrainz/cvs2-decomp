@@ -123,7 +123,104 @@ void adj_model_001(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/adj", adj_model_002);
+static void display_set01(void *arg0);
+extern u8 op_p3_tbl[];
+extern f32 adj_model_012_sp[][2];static void display_set01(void *arg0);
+void adj_model_002(void *arg0);
+void adj_model_002(void *arg0);
+void adj_model_002(void *arg0) {
+    typedef struct { f32 x, y, z; } V3L;
+    PLW *wk = (PLW *)arg0;
+    s8 st = wk->unk_004;
+    u16 sw;
+
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 0x420;
+        *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
+        *(V3L *)((u8 *)wk + 0x30) = *(V3L *)(op_p3_tbl + 0x24);
+        wk->timer = 0;
+        wk->unk_070 = adj_model_012_sp[wk->unk_020][0] / 30.0f;
+        wk->unk_074 = adj_model_012_sp[wk->unk_020][1] / 30.0f;
+        wk->unk_078 = 0.033333335f;
+        wk->unk_054 = adj_model_012_sp[wk->unk_020][0] / 30.0f;
+        wk->unk_058 = adj_model_012_sp[wk->unk_020][1] / 30.0f;
+        wk->unk_05C = 0.033333335f;
+    case 1:
+        if (op_dead_check(wk) == 0) {
+            if (*(s16 *)((u8 *)Sys + 0xC) == 1) {
+                *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(op_argb_tbl + 4);
+                sw = op_swdata();
+                if (sw & 1) {
+                    if (wk->unk_020 == 0) {
+                        wk->unk_004 = 2;
+                    }
+                }
+                if (sw & 2) {
+                    if (wk->unk_020 == 1) {
+                        wk->unk_004 = 2;
+                    }
+                }
+                if (sw & 4) {
+                    if (wk->unk_020 == 2) {
+                        wk->unk_004 = 2;
+                    }
+                }
+                if (sw & 8) {
+                    if (wk->unk_020 == 3) {
+                        wk->unk_004 = 2;
+                    }
+                }
+            } else {
+                wk->unk_005 = 0;
+                *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
+            }
+        }
+        break;
+    case 2:
+        wk->unk_004 = 1;
+        switch (wk->unk_020) {
+        case 0:
+            if (display_adjust_buff[1] > -10) {
+                break;
+            }
+            return;
+        case 1:
+            if (display_adjust_buff[1] < 10) {
+                break;
+            }
+            return;
+        case 2:
+            if (display_adjust_buff[0] > -10) {
+                break;
+            }
+            return;
+        case 3:
+            if (display_adjust_buff[0] <= 9) {
+                break;
+            }
+            return;
+        }
+        wk->unk_004 = 3;
+        display_set01(wk);
+    case 3:
+        wk->timer++;
+        if (wk->timer > 0x1E) {
+            wk->unk_004 = 1;
+            wk->timer = 0;
+            *(V3L *)((u8 *)wk + 0x30) = *(V3L *)(op_p3_tbl + 0x24);
+        } else {
+            wk->unk_030 = wk->unk_030 + wk->unk_054;
+            wk->unk_034 = wk->unk_034 + wk->unk_058;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 extern u8 model_work[];
 extern f32 adj_model_013_pos[2];
@@ -325,7 +422,6 @@ static void display_set00(void) {
     }
     option_bg_set(0x1B);
 }
-static void display_set01(void *arg0);
 static void display_set01(void *arg0) {
     s32 var_s0;
     s8 temp_a1;
