@@ -157,6 +157,7 @@ void check_game_disc(const GameConfig &c) {
 void game_error(const std::string &message) {
     std::cerr << message << std::endl;
 #ifdef CVS2_GAME_HAS_SDL
+    if (!std::getenv("CVS2_NO_DIALOG"))  // P102 scripted report tests: no blocking message box
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Capcom vs. SNK 2", message.c_str(), nullptr);
 #endif
 }
