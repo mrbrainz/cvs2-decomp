@@ -698,7 +698,49 @@ void dm02_move_010(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_011);
+void dm02_move_011(PLW *wk);
+void dm02_move_011(PLW *wk) {
+    s32 v;
+    PLW *p;
+    s8 t;
+    s8 m;
+
+    p = &player_work[(u8)wk->unk_021];
+    t = wk->unk_004;
+    switch (t) {
+    case 0:
+        wk->unk_004 = t + 1;
+        if (ratio_sel_pl_check(&player_work[(u8)wk->unk_021]) == 0 || ratio_sel_team_check(&player_work[(u8)wk->unk_021]) == 0) {
+            wk->unk_004 = 3;
+            break;
+        }
+    case 1:
+        if ((s32)SelectWork.unk_0A < wk->timer) {
+            break;
+        }
+        wk->unk_004++;
+        wk->unk_002 = 1;
+    case 2:
+        m = (s8)((s8)(SelectWork.unk_16[(u8)wk->unk_021] + wk->unk_022) + 3) % 3;
+        switch (p->unk_518[0x15]) {
+        case 2:
+            v = m + 0x22;
+            break;
+        case 3:
+            v = m + 0x25;
+            break;
+        }
+        if (wk->vel_x != v) {
+            wk->vel_x = v;
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 3:
+        Push_work(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_012);
 
@@ -758,7 +800,61 @@ void dm02_move_014(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_015);
+void dm02_move_015(PLW *wk);
+void dm02_move_015(PLW *wk) {
+    typedef struct { f32 x, y, z; } V3;
+    extern u16 dm02_015_tbl[2];
+    s8 temp_a2;
+    *(V3 *)&wk->unk_030 = *(V3 *)&wk->owner->unk_030;
+    switch (wk->unk_004) {
+    case 0:
+        if (ratio_sel_pl_check(&player_work[wk->unk_022]) != 0) {
+            if (ratio_sel_team_check(&player_work[wk->unk_022]) == 0) {
+block_9:
+                wk->unk_004 = 4;
+                break;
+            }
+            wk->unk_004 += 1;
+        case 1:
+            if ((s32) SelectWork.unk_0A >= wk->timer) {
+                wk->unk_004 += 1;
+                wk->unk_001 = SelectWork.unk_16[wk->unk_022];
+            case 2:
+                temp_a2 = wk->unk_022;
+                if (SelectWork.unk_18 & (1 << temp_a2)) {
+                    wk->unk_004 = 4;
+                    wk->unk_002 = 0;
+                    break;
+                }
+                if (wk->unk_001 != SelectWork.unk_16[temp_a2]) {
+                    wk->unk_001 = SelectWork.unk_16[temp_a2];
+                    if (dm02_015_tbl[(u8) wk->unk_021] & (player_work[wk->unk_022].unk_4EC[2] | player_work[wk->unk_022].unk_4EC[8])) {
+                        wk->unk_004 += 1;
+                        wk->unk_002 = 1;
+                        wk->timer = 2;
+                        break;
+                    }
+                    wk->unk_002 = 0;
+                    break;
+                }
+                wk->unk_002 = 0;
+                break;
+            }
+            break;
+        }
+        goto block_9;
+    case 3:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 = 2;
+            break;
+        }
+        break;
+    case 4:
+        Push_work(wk);
+        break;
+    }
+}
 
 void dm02_move_016();
 void dm02_move_016(PLW *wk) {

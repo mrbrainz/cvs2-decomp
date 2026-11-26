@@ -59,7 +59,7 @@ s32 Dm20_01_set(void) {
 }
 
 static void dm20_01_mes_init();
-M2C_UNK dm20_01_cam_init();
+static void dm20_01_cam_init(void);
 void dm20_01_init(void);
 void dm20_01_init(void) {
     if (M2C_FIELD(Sys, s8 *, 0x177) != 0) {
@@ -185,13 +185,33 @@ void dm20_01_exit(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_init);
-
-typedef struct { f32 x, y, z; } DM20Vec;
 extern void (*dm20_01_work_move00_jp__228[2])();
 extern void (*dm20_01_work_move01_jp__256[2])();
 extern void (*dm20_01_work_move02_jp__285[2])();
 extern void (*dm20_01_work_move_jp__213[])();
+static void dm20_01_cam_init(void) {
+    typedef struct { f32 x, y, z; } V;
+    extern V dm20_01_campos_tbl[];
+    extern V dm20_01_camtar_tbl[];
+    extern f32 dm20_01_lnsang_tbl[1];
+    extern V cam_w[];
+    struct { s16 timer; s8 pad[4]; s8 voice; } *cur;
+    s32 a;
+    s32 b;
+    s16 t;
+
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    cur = (void *)(M2C_FIELD(Sys, s16 *, 0x12) * 8 + (s32)dm20_01_cam_tbl[M2C_FIELD(Sys, s16 *, 0xE)]);
+    a = cur->pad[0];
+    b = cur->pad[1];
+    t = cur->timer;
+    cam_w[0] = dm20_01_campos_tbl[a];
+    cam_w[1] = dm20_01_camtar_tbl[b];
+    cam_w[4].x = dm20_01_lnsang_tbl[0];
+    M2C_FIELD(Sys, s16 *, 0x10) = t;
+}
+
+typedef struct { f32 x, y, z; } DM20Vec;
 static DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
 extern DM20Vec dm20_01_campos_tbl[];
 extern DM20Vec dm20_01_camtar_tbl[];
@@ -427,7 +447,40 @@ void dm20_01_work_move_01_00(PLW *wk) {
     wk->unk_002 = ((s8 *)e)[7];
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01_01);
+void dm20_01_work_move_01_01(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    struct v4 { f32 x, y, z, w; };
+    s8 *a;
+    u8 *e;
+    s32 n;
+    f32 m;
+
+    n = M2C_FIELD(Sys, s16 *, 0xE);
+    a = dm20_01_set_tbl[n] + wk->acc_y * 4;
+    {
+        s32 off = wk->acc_x * 8;
+        s32 bs = dm20_01_tbl[n][a[1]];
+        e = (u8 *)(bs + off);
+    }
+    if (--wk->timer2 <= 0) {
+        wk->timer2 = *(s16 *)&wk->vel_x;
+        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiL + wk->unk_023 * 0xC);
+    }
+    *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + ((s8 *)e)[5] * 0x10);
+    m = ((f32 *)(dm20_01_fad_tbl + 4))[wk->vel_y * 4];
+    wk->scale_x *= m;
+    m = ((f32 *)(dm20_01_fad_tbl + 8))[wk->vel_y * 4];
+    wk->scale_y *= m;
+    m = ((f32 *)(dm20_01_fad_tbl + 0xC))[wk->vel_y * 4];
+    wk->scale_z *= m;
+    wk->unk_030 = wk->unk_030 + wk->unk_054;
+    wk->unk_034 = wk->unk_034 + wk->unk_058;
+    wk->unk_038 = wk->unk_038 + wk->unk_05C;
+    wk->unk_07C += wk->unk_080;
+    if (wk->unk_07C > 360.0f) {
+        wk->unk_07C -= 360.0f;
+    }
+}
 
 void dm20_01_work_move_02();
 void dm20_01_work_move_02(PLW *wk) {

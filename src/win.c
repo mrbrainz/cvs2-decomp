@@ -3,7 +3,68 @@
 #include "m2c.h"
 static void win_message(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/win", CpuHereCheck);
+s8 Pl_color_set(s8, M2C_UNK);
+s8 player_face_type_check(s8, s8);
+void CpuHereCheck(PLW *wk);
+void CpuHereCheck(PLW *wk) {
+    extern s8 stage_type;
+    s8 *b;
+    s32 var_a1;
+    s8 flags;
+    s8 temp_s1;
+    s8 temp_v0;
+
+    Sys->unk_03B[0xE3] = 0;
+    if (M2C_FIELD(Sys, s8 *, 0x17F) != 0) {
+        return;
+    }
+    if (wk->unk_518[2] != 0) {
+        return;
+    }
+    flags = wk->unk_54B[0];
+    b = (s8 *)wk->opp;
+    if (flags & 1) {
+        if (flags & 0x40) {
+            return;
+        }
+        stage_type = M2C_FIELD(Sys, s8 *, 0x180);
+    } else if (Sys->unk_000[2] == 2 && Sys->unk_03B[0xB] == 0 && Sys->unk_03B[0xD6] != -1 && Sys->unk_03B[0xC8] != 3 && Sys->unk_13F[9] == 0 && wk->unk_518[0x17] == 4 && wk->unk_549 == 0 && !(flags & 0x40) && wk->unk_518[0x2D] == 0 && wk->unk_518[0x2B] < 6 && Sys->unk_13F[wk->unk_548 + 0x3B] < 3) {
+        temp_v0 = wk->unk_518[0x2C];
+        if (temp_v0 == 0) {
+            M2C_FIELD(Sys, s8 *, 0x17E) = Rnd() & 3;
+        } else {
+            M2C_FIELD(Sys, s8 *, 0x17E) = (temp_v0 - 1) & 3;
+        }
+        M2C_FIELD(Sys, s8 *, 0x180) = stage_type;
+    } else {
+        return;
+    }
+    {
+        SYS *sys = Sys;
+        temp_s1 = !(M2C_FIELD(sys, s8 *, 0x17E) & 1) ? 0xA : 0x16;
+        sys->unk_03B[0xE3] = 1;
+    }
+    b[0x52C] = (s8) (Rnd() % 6U);
+    b[0x53D] = player_face_type_check(b[0x548], b[0x52C]);
+    b[0x52D] = 1;
+    b[0x524] = 0;
+    b[0x51C] = temp_s1;
+    if (Sys->unk_03B[0x13] == 1) {
+        b[0x528] = 1;
+    } else {
+        b[0x528] = 3;
+    }
+    b[0x520] = Pl_color_set(b[0x548], 0);
+    var_a1 = 1;
+    do {
+        s8 *p = b + var_a1;
+        p[0x524] = -1;
+        p[0x51C] = -1;
+        p[0x528] = 0;
+        var_a1 += 1;
+        p[0x520] = 0;
+    } while (var_a1 < 4);
+}
 
 void BossBattleCheck(PLW *wk);
 void BossBattleCheck(PLW *wk) {
@@ -84,9 +145,7 @@ void BossBattleCheck(PLW *wk) {
 }
 
 extern s8 stage_type;
-s8 Pl_color_set(s8, M2C_UNK);
 M2C_UNK nando_init();
-s8 player_face_type_check(s8, s8);
 extern s8 pl_type_tbl__215[4];
 void BossBattleSet(PLW *wk);
 void BossBattleSet(PLW *wk) {

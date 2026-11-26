@@ -359,7 +359,7 @@ void CmdBuffInit(void) {
 
 extern CS_TRAIN_WORK CS_Train_Work;
 static void draw_cmdbuff();
-M2C_UNK cmd_buff_set(PLW *);
+static void cmd_buff_set(PLW *wk);
 void CmdBuffPut(void) {
     if (CS_Train_Work.unk_10[1] == 0) {
         if (Sys->unk_000[0x2D] & 1) {
@@ -385,7 +385,31 @@ static void draw_cmdbuff(void) {
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", cmdbuffsubput);
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", cmd_buff_set);
+static void cmd_buff_set(PLW *wk) {
+    typedef struct { s16 a; s16 b; } CB;
+    u16 *lv;
+    s32 i;
+    u16 sw;
+    CB *p;
+
+    lv = wk->lever_src;
+    sw = (s16)lv[0] & 0xF;
+    sw |= (u16)((s16)lv[2] & 0x8770);
+    if ((lv[1] & 0xF) && sw == (u16)cmd_buff[1]) {
+        if (cmd_buff[0] < 999) {
+            cmd_buff[0]++;
+        }
+        return;
+    }
+    if (sw) {
+        for (i = 9, p = (CB *)&cmd_buff[18]; i > 0; i--) {
+            *p = p[-1];
+            p--;
+        }
+        cmd_buff[1] = sw;
+        cmd_buff[0] = 1;
+    }
+}
 
 typedef struct { f32 x, y, w; s32 r0, r1, col; } CDSpr;
 static void subsprset(void *arg0, s32 arg1);

@@ -1082,7 +1082,7 @@ static void load_selface_set(s32 arg0, s32 arg1) {
 
 static s32 end_face_reload(void);
 static s32 mod_face_reload(s32 arg0);
-M2C_UNK pit_face_reload();
+static void pit_face_reload(void);
 static void sel_face_reload(s32 arg0);
 extern s8 reload_flag;
 void Reload_set();
@@ -1188,7 +1188,45 @@ static s32 mod_face_reload(s32 arg0) {
     return CommonTextureReloadA(temp_s1 + 0x890, temp_s0, plTIM2GetPaletteAddressFromImage(RAM_FREE_WORK_START));
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", pit_face_reload);
+static void pit_face_reload(void) {
+    s32 i;
+    s32 px2;
+    s32 t2;
+    s32 ram;
+    s8 *tc2;
+    PLW *pw2;
+    s32 px;
+    s32 j;
+    PLW *pw;
+    s32 t;
+    s8 *tc;
+
+    ram = RAM_FREE_WORK_START;
+    if (Sys->unk_03B[0xD6] != 0) {
+        i = player_work[0].unk_518[0x16];
+        pw = &player_work[0];
+        tc = &dm04_tex_conv;
+        for (; i < pw->unk_518[0x15]; i++) {
+            t = *tc;
+            load_plface_set(ram, pw->unk_518[0xC + i], 2);
+            px = plTIM2GetPixelAddressFromImage(ram);
+            CommonTextureReloadA(t + 0x890, px, plTIM2GetPaletteAddressFromImage(ram));
+            tc++;
+        }
+    }
+    if (Sys->unk_03B[0xD6] != 1) {
+        pw2 = &player_work[1];
+        j = pw2->unk_518[0x16];
+        tc2 = &dm04_tex_conv + 3;
+        for (; j < pw2->unk_518[0x15]; j++) {
+            t2 = *tc2;
+            load_plface_set(ram, pw2->unk_518[0xC + j] + 3, 2);
+            px2 = plTIM2GetPixelAddressFromImage(ram);
+            CommonTextureReloadA(t2 + 0x890, px2, plTIM2GetPaletteAddressFromImage(ram));
+            tc2++;
+        }
+    }
+}
 
 extern s8 dm20_tex_conv[8];
 static s32 end_face_reload(void) {

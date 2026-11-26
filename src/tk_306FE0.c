@@ -368,7 +368,7 @@ void disp_1line_set(s32 arg0) {
     M2C_FIELD(tk_eff_set(1, 0, (void *)cm_1line_font), s8 *, 2) = 0;
 }
 
-void font_disp_type0(s32, s32, s32);
+static void font_disp_type0(s32 a0, s32 a1, s32 a2);
 void font_disp_type1(s32, s32, s32);
 extern s32 NET_PUB_PTR;
 extern u8 PUB_CURRENT_NO;
@@ -390,9 +390,122 @@ static void cm_1line_font(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", disp_font_1line);
+static void disp_font_1line(PLW *wk, s8 *s, u8 type);
+static void disp_font_1line(PLW *wk, s8 *s, u8 type) {
+    extern u8 cm_col_tbl[];
+    s8 buf[4];
+    f32 x;
+    s32 n;
+    s32 flag;
+    u8 c;
+    s32 t;
+    s32 k;
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", font_disp_type0);
+    x = wk->unk_030;
+    switch (type) {
+    case 0:
+        while (*s != 0) {
+            nfSetColor(cm_col_tbl[(s8)*s - 1]);
+            n = 0;
+            buf[n++] = s[1];
+            s += 2;
+            flag = ((u8)buf[n - 1] >= 0x80 && (u8)buf[n - 1] < 0xA0) || ((u8)buf[n - 1] >= 0xE0 && (u8)buf[n - 1] < 0x100);
+            if (flag) {
+                buf[n++] = *s++;
+            }
+            t = wk->timer - n;
+            if (t < 0) {
+                return;
+            }
+            wk->timer = t;
+            buf[n] = 0;
+            nfDisp(x, wk->unk_034, 1244.0f, buf);
+            x += (f32)(n * 12);
+        }
+        break;
+    case 1:
+        while (*s != 0 && *s != 1) {
+            if ((k = *s++) >= 4) {
+                nfSetColor(cm_col_tbl[k]);
+                n = 0;
+                buf[n++] = *s;
+                s++;
+                flag = ((u8)buf[n - 1] >= 0x80 && (u8)buf[n - 1] < 0xA0) || ((u8)buf[n - 1] >= 0xE0 && (u8)buf[n - 1] < 0x100);
+                if (flag) {
+                    buf[n++] = *s++;
+                }
+                buf[n] = 0;
+                nfDisp(x, wk->unk_034, 1244.0f, buf);
+                x += (f32)(n * 12);
+            }
+        }
+        break;
+    }
+}
+
+static void font_disp_type0(s32 a0, s32 a1, s32 a2) {
+    s8 *s;
+    PLW *wk;
+    u8 c;
+    s8 st;
+    f32 f;
+    s32 fptosi(f32);
+
+    wk = (PLW *)a0;
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        { u8 *p = (u8 *)NET_PUB_PTR; wk->unk_054 = -(f32)(u32)p[(PUB_CURRENT_NO << 8) + 0x1603]; }
+        wk->unk_054 = -1.0f;
+        wk->link = (PLW *)(NET_PUB_PTR + PUB_CURRENT_NO * 0x300 + 0x1000);
+        wk->unk_030 = 576.0f;
+        wk->unk_034 = 390.0f;
+    case 1:
+        s = (s8 *)wk->link;
+        switch (*s) {
+        case 0:
+            wk->unk_004++;
+            break;
+        default:
+        case 1:
+        case 2:
+        case 3:
+            c = (u8)s[1];
+            if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
+                if (wk->unk_030 <= 40.0f) {
+                    s += 3;
+                    wk->unk_030 = 64.0f;
+                }
+                wk->link = (PLW *)s;
+            } else {
+                if (wk->unk_030 <= 52.0f) {
+                    s += 2;
+                    wk->unk_030 = 64.0f;
+                }
+                wk->link = (PLW *)s;
+            }
+            wk->unk_030 += wk->unk_054;
+            f = wk->unk_030;
+            wk->timer = fptosi(2.0f + (576.0f - f) / 12.0f);
+            disp_font_1line(wk, s, 0);
+            break;
+        }
+        break;
+    case 2:
+        FONT_MOVE_END = 1;
+        wk->unk_004++;
+        break;
+    case 3:
+        if ((u8)FONT_MOVE_END == 0) {
+            wk->unk_004 = 0;
+        }
+        if ((u8)FONT_MOVE_END == 0xFF) {
+            tk_eff_release(wk);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", font_disp_type1);
 

@@ -20,7 +20,7 @@ void ef_explosion_set(void *arg0, s16 arg1, s16 arg2) {
 
 extern u8 model_work[];
 extern u8 set09_mdl_tbl[2];
-extern u8 set09_mv[];
+static void set09_mv(PLW *wk);
 static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
 {
   struct 
@@ -170,10 +170,51 @@ static void ef_work_comn(void *arg0, s16 arg1, s16 arg2, s32 arg3, s8 arg4)
   }
 }
 
-INCLUDE_ASM("asm/nonmatchings/set09", set09_mv);
+static void set09_char_set();
+static s32 set09_char_move(void *arg0);
+f32 motion_float_liner(s32, s32, s32);
+extern s32 mot_data_tbl_00395FC0[2][2];
+extern void *set09_char_tbl[2];
+extern s8 set09_mot_cnt[2][2];
+extern u8 set09_time_tbl[2];
+static void set09_mv(PLW *wk) {
+    f32 f;
+    s32 n2;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_002 = 1;
+        wk->unk_004 += 1;
+        wk->timer = 0;
+        set09_char_set(wk, set09_char_tbl[wk->unk_020]);
+        /* fallthrough */
+    case 1:
+        n2 = wk->unk_020 * 2;
+        wk->unk_048 = 1.8f * (motion_float_liner((&mot_data_tbl_00395FC0[0][0])[n2], wk->timer, (&set09_mot_cnt[0][0])[n2]) / 16.0f);
+        n2 = wk->unk_020 * 2;
+        wk->unk_04C = 1.8f * (motion_float_liner((&mot_data_tbl_00395FC0[0][0])[n2], wk->timer, (&set09_mot_cnt[0][0])[n2]) / 16.0f);
+        n2 = wk->unk_020 * 2;
+        f = motion_float_liner((&mot_data_tbl_00395FC0[0][1])[n2], wk->timer, (&set09_mot_cnt[0][1])[n2]) / 16.0f;
+        wk->scale_x = f;
+        wk->scale_z = f;
+        wk->scale_y = f;
+        wk->timer += 1;
+        if (wk->timer >= set09_time_tbl[wk->unk_020]) {
+            wk->timer = set09_time_tbl[wk->unk_020];
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x11C) <= -1) {
+            wk->unk_002 = 0;
+        } else {
+            wk->unk_002 = 1;
+        }
+        if ((s8)set09_char_move(wk) < 0) {
+            Push_work(wk);
+        }
+        break;
+    }
+}
 
 extern u8 model_work[];
-static void set09_char_set();
 static void set09_char_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, void **, 0xB8) = arg1;
     M2C_FIELD(arg0, s8 *, 0x90) = (s8) M2C_FIELD(arg1, s8 *, 0);
@@ -183,7 +224,6 @@ static void set09_char_set(void *arg0, void *arg1) {
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x20);
 }
 
-static s32 set09_char_move(void *arg0);
 static s32 set09_char_move(void *arg0) {
     s8 *p = M2C_FIELD(arg0, s8 **, 0xB8);
     s32 r = 0;

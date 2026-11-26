@@ -205,7 +205,7 @@ static void exbs_set03(void);
 static void exbs_set07(void);
 static void ending_mes_sub(s32 arg0, M2C_UNK arg1, s64 arg2);
 extern s8 ending_free;
-M2C_UNK ending_camera_shake();
+static void ending_camera_shake(void);
 static void exbs_set05(s64 arg0);
 s32 second_ending(void);
 extern u8 g_mv01_tm[];
@@ -647,7 +647,37 @@ s32 second_ending(void) {
     return var_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_camera_shake);
+typedef struct {
+    s16 time;
+    s16 pad;
+    f32 pos[3];
+} ENDING_CAM_POS;
+typedef struct {
+    f32 v[3];
+} ENDING_CAM_V3;
+extern f32 cam_w[];
+extern s16 ending_cam_max[4];
+extern ENDING_CAM_POS *ending_cam_pos_adrs[4];
+static void ending_camera_shake(void) {
+    ENDING_CAM_POS *p;
+
+    if (M2C_FIELD(Sys, s16 *, 0x10) != 0) {
+        M2C_FIELD(Sys, s16 *, 0x10) -= 1;
+        M2C_FIELD(Sys, s16 *, 0x12) += 1;
+        if (M2C_FIELD(Sys, s16 *, 0x12) >= ending_cam_pos_adrs[M2C_FIELD(Sys, s16 *, 0xE)][M2C_FIELD(Sys, s16 *, 0xC)].time) {
+            M2C_FIELD(Sys, s16 *, 0x12) = 0;
+            M2C_FIELD(Sys, s16 *, 0xC) += 1;
+            if (M2C_FIELD(Sys, s16 *, 0xC) >= ending_cam_max[M2C_FIELD(Sys, s16 *, 0xE)]) {
+                M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            }
+        }
+        p = (ENDING_CAM_POS *)((s32)ending_cam_pos_adrs[M2C_FIELD(Sys, s16 *, 0xE)] + (M2C_FIELD(Sys, s16 *, 0xC) << 4));
+        *(ENDING_CAM_V3 *)&cam_w[3] = *(ENDING_CAM_V3 *)p->pos;
+        return;
+    }
+    cam_w[4] = 0;
+    cam_w[3] = 0;
+}
 
 static void ending_camera_shake_set(s16 arg0) {
     M2C_FIELD(Sys, s16 *, 0xC) = 0;

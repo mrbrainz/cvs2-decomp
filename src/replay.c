@@ -42,9 +42,9 @@ u32 Rnd(void) {
 
 extern u16 Psw[];
 s32 Replay_play_main(s8, SYS *);
-s32 Replay_record_main(s8, SYS *);
+static s32 Replay_record_main(s8 arg0, SYS *arg1);
 s32 TrainingControll(s8, SYS *);
-s32 sw_data_conv_sub(M2C_UNK);
+static s32 sw_data_conv_sub(s32 id);
 s32 sw_set(void);
 s32 sw_set(void) {
     s32 var_v0;
@@ -71,7 +71,42 @@ s32 sw_set(void) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", sw_data_conv_sub);
+static s32 sw_data_conv_sub(s32 id) {
+    extern CS_OPTION_WORK CS_Option_Work;
+    extern s16 init_key_tbl[8];
+    extern u16 key_data_buf[2][8];
+    extern u16 key_data_tbl[13];
+    s32 i;
+    u16 sw;
+    u16 key;
+    u16 *cfg;
+
+    sw = Psw[id * 10];
+    i = 0;
+    do {
+        key_data_buf[id][i] = sw & init_key_tbl[i];
+        i++;
+    } while (i < 8);
+    Psw[id * 10] = sw;
+    cfg = (u16 *)((u8 *)&CS_Option_Work + id * 16 + 0x20);
+    key = 0;
+    i = 0;
+    do {
+        if (key_data_buf[id][i]) {
+            key |= key_data_tbl[*cfg];
+        }
+        i++;
+        cfg++;
+    } while (i < 8);
+    sw = Psw[id * 10];
+    if (sw & 0x4000) {
+        key |= 0x8010;
+    }
+    Csw[id * 10 + 1] = *(u16 *)&Csw[id * 10];
+    Csw[id * 10] = (s16)key | (sw & 0x800F);
+    Csw[id * 10 + 2] = ~Csw[id * 10 + 1] & Csw[id * 10];
+    Csw[id * 10 + 3] = Csw[id * 10 + 1] & ~Csw[id * 10];
+}
 
 void Start_demo_cut(void) {
     demo_cut_sub(0x8000);
@@ -339,9 +374,59 @@ static void Replay_record_sub(s32 id, s32 net) {
     (&ReplayWork.f2C_u16)[id] = *ptr;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_main);
+static s32 Replay_record_main(s8 arg0, SYS *arg1) {
+    extern u8 replay_start_flag;
+    s32 i;
+    u32 *rp;
+    u16 *sw;
+    u16 *kt;
+    s32 t;
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_net);
+    if (Sys->unk_03B[0xB] != 5) {
+        if (replay_start_flag != 0) {
+            replay_start_flag = 0;
+        } else {
+            rp = replay_rec_ptr;
+            sw = (u16 *)Csw;
+            kt = (u16 *)replay_key_timer;
+            i = 0;
+            do {
+                if (*rp < 0xD58U) {
+                    if (sw[1] != sw[0] || (t = *kt) >= 0xFFFF) {
+                        Replay_record_sub(i, 0);
+                    } else {
+                        *kt = t + 1;
+                    }
+                }
+                i++;
+                rp++;
+                sw += 10;
+                kt++;
+            } while (i < 2);
+        }
+    }
+}
+
+extern u8 replay_start_flag;
+void Replay_record_net(void);
+void Replay_record_net(void) {
+    s32 i;
+    u32 t;
+
+    if (replay_start_flag != 0) {
+        replay_start_flag = 0;
+        return;
+    }
+    for (i = 0; i < 2; i++) {
+        if (replay_rec_ptr[i] < 0xD58U) {
+            if ((u16)NetCsw[i * 10 + 1] != (u16)NetCsw[i * 10] || (s32)(t = (u16)replay_key_timer[i]) >= 0xFFFF) {
+                Replay_record_sub(i, 1);
+            } else {
+                replay_key_timer[i] = t + 1;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_pause);
 

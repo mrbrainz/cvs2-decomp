@@ -76,7 +76,7 @@ static void pet1e_move(PLW *wk) {
 
 s32 fptosi(f32);
 static void pet1e_char_set2(PLW *arg0, s32 arg1);
-void pet1e_mov(s32, s32, s32);
+void pet1e_mov(s32 arg0, s32 arg1, s32 arg2);
 void pet1e_int(PLW *wk, PLW *arg1);
 void pet1e_int(PLW *wk, PLW *arg1) {
     s32 tmp;
@@ -107,7 +107,33 @@ void pet1e_int(PLW *wk, PLW *arg1) {
     pet1e_mov((s32) wk, (s32) arg1, (s32) py);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mov);
+extern void (*pet1e_mv_jmp__59[])();
+s32 special_req_ck();
+void pet1e_mov(s32 arg0, s32 arg1, s32 arg2) {
+    PLW *other;
+    PLW *wk;
+
+    wk = (PLW *)arg0;
+    other = (PLW *)arg1;
+    if (wk->unk_001 != other->unk_001) {
+        wk->unk_002 = 0;
+        pet1e_ers();
+        return;
+    }
+    if (wk->unk_005 != 6) {
+        if (special_req_ck() == 1) {
+            return;
+        }
+    }
+    wk->unk_002 = other->unk_002;
+    if (M2C_FIELD(other, u8 *, 0x18A) == 5) {
+        wk->unk_002 = 0;
+    }
+    wk->disp_flags = other->disp_flags;
+    *(V4f *)&wk->alpha = *(V4f *)&other->alpha;
+    wk->unk_024 = other->unk_024;
+    pet1e_mv_jmp__59[wk->unk_005](wk, other);
+}
 
 extern void (*pet1e_mv00_jmp__72[2])();
 void pet1e_mv00();
