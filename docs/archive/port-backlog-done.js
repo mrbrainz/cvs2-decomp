@@ -1396,6 +1396,25 @@
   "note": "2026-11-09 Done (2007c1db, 48f85014, 91e57cd4, a5a563fa): shims on SDL3 only (host_pad gamepad API, host_snd device audio stream, host_render SDL3 renderer, host_file/tools headers, host_gpu_sdl3 plain SDL3 calls); Makefile/CMake/recomp_build find SDL3, no SDL2 linked anywhere (otool: probe and all port binaries libSDL3 only). Also: tools/recomp_switch_labels.py (+test) rebuilds port/build/recomp/switch_resume_labels.json, which had no generator (lost after make clean wiped port/build): 463 tables, 2,091 labels; make clean now keeps the recomp tree. Verify: make -C port test, gputest OK; sndtest audio thread renders (sample); pad_smoke runs; gated replay md5 d46aef73 unchanged, fight 30 flips/s. UNVERIFIED: real gamepad buttons and rumble (no controller attached), Linux/Windows build of the shims."
  },
  {
+  "id": "P102",
+  "order": 51,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P96"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/probe.cpp STALL and Unimplemented handling",
+   "docs/archive/port-backlog-done.js P54 note"
+  ],
+  "title": "Crash and freeze reports players can send back",
+  "description": "The pad recorder plus a memory-card snapshot made P54 reproducible. In the game target, always keep the last minutes of pad input and the starting card state; on Unimplemented, STALL or a host crash, write a report folder (pad record, card snapshot, last frame PNG, thread pc/ra, build and disc hash) to the save dir and show where it is.",
+  "done_when": "A forced Unimplemented and a forced stall each produce a report whose replay in the probe reaches the same failure deterministically.",
+  "note": "2026-11-26 done (048c7bad): cvs2 keeps the whole session's pad script (replay starts at boot, so every run since flip 0, not only the last minutes) and copies mc0/mc1 at start; on Unimplemented, exception, stall (10 s without flFlip), unexpected stop or crash signal it writes <save dir>/reports/<time>-<kind>/ (report.txt: flip, EE threads pc/ra, Sys/PLW hashes, build, ELF sha256; pad.txt; mc0/mc1; last_frame.png; game.ini; game.log tail) and the dialog names the folder. Probe: CVS2_PROBE_REPORT. Test aids CVS2_FORCE_FAIL, CVS2_GAME_TEST_PAD. tools/recomp_report_replay.py replays a report in the O1 probe and compares kind, address, flip, threads and Sys/PLW hashes. Forced unimplemented@0x151E50 (flip 635) and stall@0x152070 (flip 676) each replayed twice to the same failure (vsync_tick differs: host pacing); SIGSEGV wrote a crash report; P68 trace identical. Analog sticks are not recorded (port/recomp/README.md P102)."
+ },
+ {
   "id": "P65",
   "order": 52,
   "phase": "Q5",
