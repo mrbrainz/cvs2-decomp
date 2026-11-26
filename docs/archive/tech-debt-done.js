@@ -1716,5 +1716,27 @@
   "note": "2026-11-25 (opus-5.5): neither call site sets $a1/$a2 before the jal, so the extra arguments only reuse values already there. dm02_move_009: one-argument form matches, landed (940e282b). dm02_move_004: without `t` the switch value is loaded into $a0 instead of $a1 (12-13 diff lines, all that register); 10 clean variants tried (switch on the field, decl order, s32/u8/s16 t, real prototype, PLW *p local, `!` conditions, default-first switch), best 12 (default: return; first). dm02_move_003 has the same $a1 symptom and stays asm (rejected). Remaining decision: revert dm02_move_004 to INCLUDE_ASM (+1) or keep it. Variants: try/scratch/td108/. 2026-11-25: user chose to revert dm02_move_004; it is INCLUDE_ASM again and rejected in matching.db (e4e45497). ratio_sel_pl_check now has its real prototype `s32 ratio_sel_pl_check(void *arg0);` in dm02.c, so a second argument no longer compiles there. Byte-identical; 522 -> 523 game INCLUDE_ASM. No matched code passes extra arguments to it any more.",
   "category": "Correctness",
   "origin": "2026-11-25 D16"
+ },
+ {
+  "id": "TD-111",
+  "order": 111,
+  "phase": "B3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Backlog: Board and ticket data",
+  "read": [
+   "README.md",
+   "tools/match_progress.py",
+   "tools/backlog.mjs",
+   "tools/check_commit.sh",
+   "docs/backlog-workflow.md"
+  ],
+  "title": "README progress indicators synced from match progress and the backlogs",
+  "description": "The GitHub README showed no progress. Add (1) a game-code match badge (by functions: game matched of game functions, library/SDK excluded per candidates.LIB); (2) a progress table split into game code, library/SDK (kept asm by user decision) and whole tree; (4) GitHub Actions status badges for port-ci.yml and dashboard-tauri.yml; (5) a milestone checklist built from the port and research backlog phases (Done tickets from the archives vs open tickets), so it never drifts from the board. CI cannot build (no disc or compiler), so a local generator writes the README block, and the pre-commit hook runs it whenever a commit touches backlog or src inputs. Byte-based percentage and a progress-over-time graph are out of scope.",
+  "done_when": "tools/readme_progress.mjs writes the README block and docs/progress/stats.json, --check reports drift; the pre-commit hook regenerates and stages them on commits that touch backlog or src files (including path-limited commits and the board's Commit & push); node --test tools/test_readme_progress.mjs passes; README shows the badges, table and milestones.",
+  "note": "2026-11-26 Done: tools/readme_progress.mjs + 5 tests (milestone counts, idempotent splice, --check drift, no-build fallback to stats.json, path-limited hook commit in a temp repo leaves a clean index, untouched inputs skip). Badges are static shields.io URLs carrying the number (works whether or not the repo is public), so no endpoint JSON; docs/progress/stats.json keeps the last numbers for checkouts without a build ELF. Hook: .githooks/pre-commit --hook stages README.md + stats.json; .githooks/post-commit resets the real index after `git commit -- paths` (git rewrites it from its own lock after the hook). Numbers follow the local build ELF, so they are as fresh as the last ninja. Out of scope: byte-based %, progress-over-time graph. GitHub rendering not checked until pushed.",
+  "category": "Dashboard and backlog",
+  "origin": "User request 2026-11-26: README progress indicators (options 1, 2, 4, 5)"
  }
 ];
