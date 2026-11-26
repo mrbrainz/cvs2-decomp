@@ -101,4 +101,51 @@ s8 SelCharcode(s32 arg0, s8 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/no2code", EndingNameSet);
 
-INCLUDE_ASM("asm/nonmatchings/no2code", EditNameSlangCheck);
+extern char anon_201_003E2040[];
+extern char *editname_slang_tbl[0x36];
+extern u8 player_name_init_tbl[0x30][8];
+void EditNameSlangCheck(s32 arg0, s8 arg1);
+void EditNameSlangCheck(s32 arg0, s8 arg1) {
+    char buf[0x20];
+    s32 i;
+    s32 n;
+    char *p;
+    u32 k;
+
+    buf[no2code2(arg0, (u8 *)buf)] = 0;
+    for (i = 0; buf[i] != 0; i++) {
+        if (buf[i] == ' ') {
+            for (n = i; buf[n] != 0; n++) {
+                buf[n] = buf[n + 1];
+            }
+            i--;
+        }
+    }
+    if (buf[0] == 0) {
+        memcpy((void *)arg0, player_name_init_tbl[arg1], 8);
+        return;
+    }
+    goto test;
+body:
+    for (; buf[n] != 0; n++) {
+        buf[n] = buf[n + 1];
+    }
+test:
+    n = strcspn(buf, anon_201_003E2040);
+    if (n != strlen(buf)) goto body;
+    if (buf[0] != 0) {
+        p = buf;
+        for (k = 0; k < strlen(buf); k++) {
+            if (*p >= 0x61 && *p < 0x7B) {
+                *p -= 0x20;
+            }
+            p++;
+        }
+        for (i = 0; i < 0x36; i++) {
+            if (strcmp(buf, editname_slang_tbl[i]) == 0) {
+                memcpy((void *)arg0, player_name_init_tbl[arg1], 8);
+                return;
+            }
+        }
+    }
+}
