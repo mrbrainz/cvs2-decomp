@@ -114,7 +114,7 @@ void network_mode01(void) {
 }
 
 M2C_UNK demo_exit_sub();
-s32 netfile_load_move();
+static s32 netfile_load_move();
 s32 modem_setting(void);
 void network_mode02(void);
 void network_mode02(void) {
@@ -667,4 +667,288 @@ static void message_disp(void) {
     nfDisp((f32)w, 400.0f, 11.91f, sp20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", netfile_load_move);
+extern s32 draw_dm23[];
+extern s16 dcon_tk_w[];
+extern s32 vms_routine;
+extern s16 Vs_Cnt_0;
+extern s8 mc_w[8];
+extern u8 Friend_data[];
+extern s8 DialType;
+extern s8 outline_flag;
+extern u8 CS_net_Tomodachi[];
+extern u8 CS_outside_flag;
+extern u8 CS_outside_number[];
+extern u8 CS_tone_pulse;
+extern s8 dialog_signal;
+extern s32 dl_msg_no;
+extern s8 memory_card_port;
+extern s8 memory_card_socket;
+extern s8 memory_card_use_flag;
+extern char GAISENTelNo[5];
+static s32 netfile_load_move() {
+    s32 r;
+
+    tk_sw_set();
+    switch (Sys->unk_000[6]) {
+    case 0x0:
+        Sys->unk_000[6] += 1;
+        memory_card_use_flag = 0;
+        memory_card_socket = 0;
+        memory_card_port = 0;
+        Dcon_Work_Init();
+        tk_bg_set();
+        dcon_tk_w[4] = 0x3C;
+        screen_fade_set(-1, 0x3C, 0);
+        break;
+    case 0x1:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 0x2:
+        Sys->unk_000[6] += 1;
+        dl_msg_no = 0x7C;
+        dcon_tk_w[4] = 0x3C;
+        tk_disp_dialog(0x7C);
+        break;
+    case 0x3:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+            vms_routine = 0;
+        }
+        break;
+    case 0x4:
+        r = Vms_check_unit();
+        if (r >= 0) {
+            if (r != 0) {
+                Sys->unk_000[6] += 1;
+                vms_routine = 0;
+            } else {
+                Sys->unk_000[6] = 6;
+                Vs_Cnt_0 = 0xA;
+            }
+        }
+        break;
+    case 0x5:
+        r = bupCheckNetfile();
+        if (r >= 0) {
+            Sys->unk_000[6] += 1;
+            if (r != 0) {
+                Vs_Cnt_0 = 0x14;
+            } else {
+                Vs_Cnt_0 = 0x1E;
+            }
+        }
+        break;
+    case 0x6:
+        Sys->unk_000[6] += 1;
+        dcon_tk_w[4] = 0xC;
+        tk_erase_dialog((u8)dl_msg_no);
+        break;
+    case 0x7:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] = Vs_Cnt_0;
+        }
+        break;
+    case 0xA:
+        Sys->unk_000[6] += 1;
+        dcon_tk_w[4] = 0x20;
+        dl_msg_no = 0x7A;
+        Vs_Cnt_0 = 0;
+        tk_disp_dialog2(0x7A, &Vs_Cnt_0);
+        break;
+    case 0xB:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 0xC:
+        tk_lever_ck(&Vs_Cnt_0, 1, 2);
+        if (tk_sw_on_ck(0x20) != 0) {
+            dialog_signal = 1;
+            Sys->unk_000[6] += 1;
+            dcon_tk_w[4] = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+        } else if (tk_sw_on_ck(0x10) != 0) {
+            Sound_Heart_SYSTEM(0, 0x93);
+            Sys->unk_000[6] += 1;
+            dcon_tk_w[4] = 1;
+            Vs_Cnt_0 = 1;
+        }
+        break;
+    case 0xD:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+            dcon_tk_w[4] = 0xC;
+            tk_erase_dialog((u8)dl_msg_no);
+        }
+        break;
+    case 0xE:
+        if (--dcon_tk_w[4] < 0) {
+            if (Vs_Cnt_0 == 0) {
+                Sys->unk_000[6] = 0x5A;
+            } else {
+                Sys->unk_000[6] = 2;
+                Vs_Cnt_0 = 1;
+            }
+        }
+        break;
+    case 0x14:
+        Sys->unk_000[6] += 1;
+        dcon_tk_w[4] = 0x20;
+        dl_msg_no = 0x37;
+        Vs_Cnt_0 = 0;
+        tk_disp_dialog2(0x37, &Vs_Cnt_0);
+        break;
+    case 0x15:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 0x16:
+        tk_lever_ck(&Vs_Cnt_0, 1, 2);
+        if (tk_sw_on_ck(0x20) != 0) {
+            dialog_signal = 1;
+            Sys->unk_000[6] += 1;
+            dcon_tk_w[4] = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+        } else if (tk_sw_on_ck(0x10) != 0) {
+            Sound_Heart_SYSTEM(0, 0x93);
+            Vs_Cnt_0 = 1;
+            Sys->unk_000[6] += 2;
+            dcon_tk_w[4] = 0xC;
+            tk_erase_dialog((u8)dl_msg_no);
+        }
+        break;
+    case 0x17:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+            if (Vs_Cnt_0 == 0) {
+                dcon_tk_w[4] = 0x3C;
+                screen_fade_set(-1, dcon_tk_w[4], 1);
+            } else {
+                dcon_tk_w[4] = 0xC;
+            }
+            tk_erase_dialog((u8)dl_msg_no);
+        }
+        break;
+    case 0x18:
+        if (--dcon_tk_w[4] < 0) {
+            if (Vs_Cnt_0 == 0) {
+                Sys->unk_000[6] += 1;
+                Dcon_Work_Init();
+                memory_card_move_init();
+            } else {
+                Sys->unk_000[6] = 0x5A;
+            }
+        }
+        break;
+    case 0x19:
+        if (memory_card_move(0x40) != 0) {
+            if (mc_w[3] >= 0) {
+                memory_card_use_flag = 1;
+                memory_card_socket = mc_w[0];
+                memory_card_port = mc_w[1];
+                memcpy(Friend_data, CS_net_Tomodachi, 0x640);
+                memcpy(GAISENTelNo, CS_outside_number, 5);
+                DialType = CS_tone_pulse;
+                outline_flag = CS_outside_flag;
+                Sys->unk_000[6] += 1;
+                Work_init_all();
+                return 1;
+            }
+            Sys->unk_000[6] = 0;
+            net_draw_skip = 0;
+            Dcon_Work_Init();
+            net_char_load(5);
+        } else {
+            net_draw_skip = 1;
+            GameTransSet(draw_dm23);
+        }
+        break;
+    case 0x1E:
+        Sys->unk_000[6] += 1;
+        Vs_Cnt_0 = 1;
+        dcon_tk_w[4] = 0x20;
+        dl_msg_no = 0x7B;
+        tk_disp_dialog2(0x7B, &Vs_Cnt_0);
+        break;
+    case 0x1F:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 0x20:
+        tk_lever_ck(&Vs_Cnt_0, 1, 2);
+        if (tk_sw_on_ck(0x20) != 0) {
+            dialog_signal = 1;
+            Sys->unk_000[6] += 1;
+            dcon_tk_w[4] = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+        } else if (tk_sw_on_ck(0x10) != 0) {
+            Sound_Heart_SYSTEM(0, 0x93);
+            Vs_Cnt_0 = 1;
+            Sys->unk_000[6] += 2;
+            tk_erase_dialog((u8)dl_msg_no);
+            dcon_tk_w[4] = 0xC;
+        }
+        break;
+    case 0x21:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+            if (Vs_Cnt_0 == 0) {
+                dcon_tk_w[4] = 0x3C;
+                screen_fade_set(-1, dcon_tk_w[4], 1);
+            } else {
+                dcon_tk_w[4] = 0xC;
+            }
+            tk_erase_dialog((u8)dl_msg_no);
+        }
+        break;
+    case 0x22:
+        if (--dcon_tk_w[4] < 0) {
+            if (Vs_Cnt_0 == 0) {
+                Sys->unk_000[6] += 1;
+                Dcon_Work_Init();
+                memory_card_move_init();
+            } else {
+                Sys->unk_000[6] = 0x5A;
+            }
+        }
+        break;
+    case 0x23:
+        if (memory_card_move(0x41) != 0) {
+            if (mc_w[3] >= 0) {
+                memory_card_use_flag = 1;
+                memory_card_socket = mc_w[0];
+                memory_card_port = mc_w[1];
+                memcpy(Friend_data, CS_net_Tomodachi, 0x640);
+                memcpy(GAISENTelNo, CS_outside_number, 5);
+                DialType = CS_tone_pulse;
+                outline_flag = CS_outside_flag;
+                Sys->unk_000[6] += 1;
+                Work_init_all();
+                return 1;
+            }
+            Sys->unk_000[6] = 0;
+            net_draw_skip = 0;
+            net_char_load(5);
+        } else {
+            net_draw_skip = 1;
+            GameTransSet(draw_dm23);
+        }
+        break;
+    case 0x5A:
+        Sys->unk_000[6] += 1;
+        dcon_tk_w[4] = 0x3C;
+        screen_fade_set(-1, dcon_tk_w[4], 1);
+        break;
+    case 0x5B:
+        if (--dcon_tk_w[4] < 0) {
+            Sys->unk_000[6] += 1;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
