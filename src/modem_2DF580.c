@@ -17,7 +17,7 @@ extern s32 FoundDeviceId[2];
 extern u8 anon_117_003D70B0[];
 extern u8 anon_118_003D70D0[];
 extern s8 anon_119_003D70F0[];
-extern s8 modem_device_no;
+extern u8 modem_device_no;
 extern u8 modules_bind_flag;
 extern u8 modules_load_flag;
 extern u8 system_modules_bind_flag;
@@ -63,7 +63,16 @@ s32 modem_module_initialize_02(void) {
     return 5;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_03);
+s32 modem_module_initialize_03(void);
+s32 modem_module_initialize_03(void) {
+    searchSifCallRpc(2, 0, 4);
+    if (0 < M2C_FIELD(Sys, s16 *, 8)--) {
+        return 0;
+    }
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    Sys->unk_000[6] = 4;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_04);
 
@@ -81,7 +90,34 @@ s32 modem_module_initialize_06(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_07);
+extern u8 anon_177_003D7110[];
+extern u8 anon_178_003D7130[];
+extern u8 anon_179_003D7150[];
+extern u8 anon_180_003D7170[];
+extern u8 anon_181_003D7190[];
+extern u8 anon_182_003D71B0[];
+s32 modem_module_initialize_07(void);
+s32 modem_module_initialize_07(void) {
+    switch (modem_device_no) {
+    case 2:
+        flPS2IopModuleLoad((void *)anon_177_003D7110, 0, 0, 0);
+        break;
+    case 3:
+    case 4:
+        flPS2IopModuleLoad((void *)anon_178_003D7130, 0, 0, 0);
+        break;
+    case 5:
+        flPS2IopModuleLoad((void *)anon_179_003D7150, 0, 0, 0);
+        break;
+    }
+    flPS2IopModuleLoad((void *)anon_180_003D7170, 0, 0, 0);
+    flPS2IopModuleLoad((void *)anon_181_003D7190, 0, 0, 0);
+    flPS2IopModuleLoad((void *)anon_182_003D71B0, 0, 0, 0);
+    modules_load_flag = 1;
+    Sys->unk_000[6] = 8;
+    M2C_FIELD(Sys, s16 *, 8) = 0x5A;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_08);
 
@@ -130,4 +166,10 @@ s32 modem_module_initialize_15(void) {
     return 6;
 }
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", get_optional_status);
+extern s16 is_usbkb;
+void get_optional_status(u16 *arg0, u16 *arg1, u16 *arg2);
+void get_optional_status(u16 *arg0, u16 *arg1, u16 *arg2) {
+    *arg0 = FoundDeviceId[0] & 0xFFFF;
+    *arg1 = FoundDeviceId[1] & 0xFFFF;
+    *arg2 = is_usbkb;
+}

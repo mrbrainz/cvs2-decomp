@@ -18,7 +18,38 @@ void get_kouhostr(s8 *arg0, s8 *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/api", api_movekh);
 
-INCLUDE_ASM("asm/nonmatchings/api", api_moveblk);
+extern s32 func_mode;
+extern s32 gun_num;
+s32 api_moveblk(void *arg0);
+s32 api_moveblk(void *arg0) {
+    s32 var_s0;
+    s32 temp_s1;
+    s32 temp_s2;
+
+    var_s0 = 0;
+    if (func_mode != 3) {
+        return 0;
+    }
+    temp_s1 = M2C_FIELD(arg0, s32 *, 0);
+    temp_s2 = M2C_FIELD(arg0, s32 *, 4);
+    switch (M2C_FIELD(arg0, s32 *, -4)) {
+    case 22:
+        if (back_gun(0, 0) == 0) {
+            var_s0 = 1;
+        }
+        break;
+    case 23:
+        if (next_gun(0, 0) == 0) {
+            var_s0 = 1;
+        }
+        break;
+    }
+    get_kouhostr((s8 *) temp_s1, (s8 *) temp_s2);
+    if (var_s0 != 0) {
+        return 0;
+    }
+    return gun_num;
+}
 
 M2C_UNK init_edit0();
 extern s32 func_mode;
@@ -103,7 +134,27 @@ s32 api_khlong(void *arg0) {
     return kh_count(hchar[cur_pos].f3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", api_khshort);
+s32 api_khshort(void *arg0);
+s32 api_khshort(void *arg0) {
+    s32 temp_s0;
+    s32 temp_s1;
+
+    if (func_mode != 3) {
+        return -1;
+    }
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0);
+    temp_s1 = M2C_FIELD(arg0, s32 *, 4);
+    if (cur_len < 2) {
+        return 0;
+    }
+    save_fst_bslen(cur_pos);
+    free_hchar(cur_pos, kana_len, 1);
+    cur_len -= 1;
+    henkan(cur_pos, kana_len, 1, cur_len);
+    init_kouho(0, 1);
+    get_kouhostr((s8 *) temp_s0, (s8 *) temp_s1);
+    return kh_count(hchar[cur_pos].f3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", api_backbunsetu);
 
@@ -128,7 +179,38 @@ s32 api_nextbunsetu(void *arg0) {
     return kh_count(hchar[cur_pos].f3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/api", api_khhenkan);
+s32 api_khhenkan(void *arg0);
+s32 api_khhenkan(void *arg0) {
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 temp_v1;
+    s32 mode;
+
+    if (func_mode != 3) {
+        return -1;
+    }
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0);
+    temp_s1 = M2C_FIELD(arg0, s32 *, 4);
+    temp_v1 = M2C_FIELD(arg0, s32 *, -4);
+    switch (temp_v1) {
+    case 37:
+        mode = 2;
+        break;
+    case 38:
+        mode = 1;
+        break;
+    case 39:
+        mode = 3;
+        break;
+    case 40:
+        mode = 4;
+        break;
+    }
+    khmem_raw(mode);
+    init_kouho(0, 1);
+    get_kouhostr((s8 *)temp_s0, (s8 *)temp_s1);
+    return 0;
+}
 
 s32 api_none(void);
 s32 api_none(void)

@@ -43,4 +43,22 @@ void flAllocMemoryS(s32 arg0) {
     fmsAllocMemory((void *)flFMS, arg0, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/flps2dmasend", flPS2GetSystemMemoryHandle);
+s32 mflRegister(s32);
+void flCompact(void);
+void __assert(char *, s32, char *);
+extern char anon_149[];
+extern char anon_150[];
+s32 flPS2GetSystemMemoryHandle(s32 arg0, s32 arg1);
+s32 flPS2GetSystemMemoryHandle(s32 arg0, s32 arg1) {
+    s32 handle;
+
+    handle = mflRegister(arg0);
+    if (handle == 0) {
+        flCompact();
+        handle = mflRegister(arg0);
+        if (handle == 0) {
+            __assert(anon_149, 0x167, anon_150);
+        }
+    }
+    return handle;
+}

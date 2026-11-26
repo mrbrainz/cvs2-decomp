@@ -2,11 +2,45 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/sock", gethostbyname_ps2_0);
+s64 DnsGetTicket();
+s32 gethostbyname_ps2_0(char *arg0);
+s32 gethostbyname_ps2_0(char *arg0) {
+    s16 temp_v0;
+
+    temp_v0 = DnsGetTicket(arg0);
+    switch (temp_v0) {
+    case 0xFFFC:
+        return -1;
+    default:
+        return temp_v0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sock", gethostbyname_ps2_1);
 
-INCLUDE_ASM("asm/nonmatchings/sock", connect_ps2);
+typedef struct {
+    s32 addr;
+    s16 port1;
+    s16 port2;
+} TcpOpenParam;
+s32 TcpOpen(TcpOpenParam *);
+extern s8 HeaderReadedFlag;
+extern s32 LobbyDataLength;
+extern s32 ReadedDataLength;
+s32 connect_ps2(s32 arg0, s32 arg1, s32 arg2);
+s32 connect_ps2(s32 arg0, s32 arg1, s32 arg2) {
+    TcpOpenParam param;
+    s32 ret;
+
+    param.addr = arg0;
+    param.port1 = arg1;
+    param.port2 = arg2;
+    ret = TcpOpen(&param);
+    ReadedDataLength = 0;
+    LobbyDataLength = 0;
+    HeaderReadedFlag = 0;
+    return ret;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sock", select_ps2);
 
@@ -16,9 +50,17 @@ s32 sock_close(s32 arg0) {
     return TcpClose();
 }
 
-INCLUDE_ASM("asm/nonmatchings/sock", sock_read);
+s32 TcpRead(s32, void *, s16);
+s32 sock_read(s32 arg0, void *arg1, s32 arg2);
+s32 sock_read(s32 arg0, void *arg1, s32 arg2) {
+    return TcpRead(arg0, arg1, arg2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/sock", sock_write);
+s32 TcpWrite(s32, void *, s16);
+s32 sock_write(s32 arg0, void *arg1, s32 arg2);
+s32 sock_write(s32 arg0, void *arg1, s32 arg2) {
+    return TcpWrite(arg0, arg1, arg2);
+}
 
 s64 TcpInitialize();
 s32 AT_init(s32 arg0);
@@ -59,6 +101,10 @@ INCLUDE_ASM("asm/nonmatchings/sock", AvepppGetDns);
 
 INCLUDE_ASM("asm/nonmatchings/sock", AvepppOpen);
 
-INCLUDE_ASM("asm/nonmatchings/sock", AvepppClose);
+s64 PppFinish();
+s32 AvepppClose(s16 arg0);
+s32 AvepppClose(s16 arg0) {
+    return (s16)PppFinish(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/sock", AvepppGetStatus);

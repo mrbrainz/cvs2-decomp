@@ -85,7 +85,15 @@ INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMakeScale33);
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMakeTrans);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatScaleFactor33);
+void flmatMakeScale33(f32 *, f32, f32, f32);
+void flmatMul33_2(void *, f32 *);
+void flmatScaleFactor33(void *arg0, f32 arg1, f32 arg2, f32 arg3);
+void flmatScaleFactor33(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
+    f32 sp20[16];
+
+    flmatMakeScale33(sp20, arg1, arg2, arg3);
+    flmatMul33_2(arg0, sp20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatSetTrans);
 
@@ -97,7 +105,15 @@ INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatRotZ33);
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatSetXYZ33);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatRotXYZ33);
+void flmatRotX33(void *, f32);
+void flmatRotY33(void *, f32);
+void flmatRotZ33(void *, f32);
+void flmatRotXYZ33(void *mat, f32 rx, f32 ry, f32 rz);
+void flmatRotXYZ33(void *mat, f32 rx, f32 ry, f32 rz) {
+    flmatRotX33(mat, rx);
+    flmatRotY33(mat, ry);
+    flmatRotZ33(mat, rz);
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMakeLookAt);
 
@@ -109,7 +125,13 @@ INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMul33);
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatMul33_2);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatCopy);
+typedef struct {
+    f32 m[4][4];
+} FLMAT;
+void flmatCopy(FLMAT *dst, const FLMAT *src);
+void flmatCopy(FLMAT *dst, const FLMAT *src) {
+    *dst = *src;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flvecApplyMat33);
 
@@ -134,13 +156,18 @@ float flArcTan(float x)
     return atanf(x);
 }
 
-void cosf(void);
-void flCos(f32 arg0);
-void flCos(f32 arg0) {
-    cosf();
+f32 cosf(f32);
+f32 flCos(f32 arg0);
+f32 flCos(f32 arg0) {
+    return cosf(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flSinCos);
+f32 sinf(f32);
+void flSinCos(f32 *arg0, f32 *arg1, f32 arg2);
+void flSinCos(f32 *arg0, f32 *arg1, f32 arg2) {
+    *arg0 = sinf(arg2);
+    *arg1 = cosf(arg2);
+}
 
 M2C_UNK powf();
 void flPow(void);
@@ -153,10 +180,9 @@ f32 flRoundOff(f32 arg0) {
     return arg0;
 }
 
-void sinf(void);
-void flSin(f32 arg0);
-void flSin(f32 arg0) {
-    sinf();
+f32 flSin(f32 arg0);
+f32 flSin(f32 arg0) {
+    return sinf(arg0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flSqrt);
@@ -169,7 +195,11 @@ void flTan(void) {
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flCreateInitMotionSetHandle);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flReleaseInitMotionSetHandle);
+s32 flReleaseInitMotionSetHandle(s32 arg0);
+s32 flReleaseInitMotionSetHandle(s32 arg0) {
+    flPS2ReleaseSystemMemory();
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flGetHierarchy);
 

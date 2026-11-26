@@ -4,13 +4,49 @@
 
 INCLUDE_ASM("asm/nonmatchings/ad_3675B0", AdDemoMain);
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_init);
+M2C_UNK ad_cam_set(M2C_UNK);
+extern u32 ck_sec;
+extern s32 keep_ck_sec;
+extern s32 keep_sec;
+extern s32 keep_usec;
+extern s32 now_sec;
+extern s32 now_usec;
+void ad_demo_init(void);
+void ad_demo_init(void) {
+    s32 sp18[2];
+
+    flMISCGetTimeOfDay(sp18);
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[3] = 0;
+        M2C_FIELD(Sys, s16 *, 0xC) = 0;
+        screen_init();
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        keep_sec = 0;
+        keep_usec = 0;
+        now_sec = 0;
+        now_usec = 0;
+        keep_ck_sec = 0;
+        ck_sec = 0;
+        camera_init(0);
+        ad_cam_set(0);
+        bg_set(0);
+        fog_init(0);
+        sdOpenVoiceLoadN();
+        Sys->unk_000[2] += 1;
+        M2C_FIELD(Sys, s16 *, 0xC) = 0xF0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_init_wait);
 
 INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_move00);
 
-M2C_UNK ad_cam_set(M2C_UNK);
 void draw_AdDemo();
 extern u32 ck_sec;
 void ad_demo_move01(void);
@@ -182,6 +218,19 @@ void ad_demo_exit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_cam_set);
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", cam_move_pos_tar_set);
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} VEC3F;
+void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, void *arg3, s8 arg4);
+void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, void *arg3, s8 arg4) {
+    arg0[0] = arg1[arg4].x;
+    arg0[1] = arg1[arg4].y;
+    arg0[2] = arg1[arg4].z;
+    arg0[3] = arg2[arg4].x;
+    arg0[4] = arg2[arg4].y;
+    arg0[5] = arg2[arg4].z;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ad_3675B0", cam_move_pos_tar2);

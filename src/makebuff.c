@@ -88,7 +88,17 @@ block_4:
     return temp_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/makebuff", SdrGetState);
+s32 SdrGetStateSend(s32, s32);
+s32 SdrGetState(s32 arg0, s32 arg1);
+s32 SdrGetState(s32 arg0, s32 arg1) {
+    s32 ret;
+
+    ret = SdrGetStateSend(arg0, arg1);
+    if (ret < 0) {
+        return ret;
+    }
+    return SdrGetStateReceive(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/makebuff", makebuff_tq);
 

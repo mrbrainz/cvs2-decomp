@@ -67,7 +67,21 @@ s32 usbkbdm_setting(s8 *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/usbkbdm", usbkbdm_setLEDMD);
+s32 sceUsbKbSetLEDMode(M2C_UNK, M2C_UNK);
+s32 sceUsbKbSync(M2C_UNK, s32 *);
+s32 usbkbdm_setLEDMD(s8 *arg0);
+s32 usbkbdm_setLEDMD(s8 *arg0) {
+    s32 sp2C;
+
+    sp2C = sceUsbKbSetLEDMode(0, 2);
+    if (sp2C == 0) {
+        sync_done_or_exec = sceUsbKbSync(0, &sp2C);
+        if ((sync_done_or_exec == 0) && (sp2C == 0)) {
+            *arg0 += 1;
+        }
+    }
+    return 1;
+}
 
 extern s16 is_usbkb;
 s32 usbkbdm_end(s8 *arg0);

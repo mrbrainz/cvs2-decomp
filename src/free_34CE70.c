@@ -74,7 +74,19 @@ INCLUDE_ASM("asm/nonmatchings/free_34CE70", henkan);
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", concat_bslen);
 
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", muhenkan);
+extern u8 kana_ustr[];
+s32 not_bhead(u8);
+s32 muhenkan(s32 arg0, s32 arg1);
+s32 muhenkan(s32 arg0, s32 arg1) {
+    s32 i;
+
+    for (i = arg0 + 1; i < arg1; i++) {
+        if (not_bhead(kana_ustr[i]) == 0) {
+            break;
+        }
+    }
+    return i - arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", fl_check);
 

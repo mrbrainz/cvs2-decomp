@@ -85,9 +85,57 @@ loop_1:
     return (var_v1 + 1) << 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flReleaseTextureHandle);
+void flPS2DmaTerminate(void);
+void flPS2DeleteVramList(void *);
+void flPS2ReleaseSystemMemory(s32);
+void plMemset(void *, s32, s32);
+s32 flReleaseTextureHandle(u32 arg0);
+s32 flReleaseTextureHandle(u32 arg0) {
+    u8 *p;
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flReleasePaletteHandle);
+    p = flTexture + ((arg0 - 1) << 6);
+    if (arg0 == 0) {
+        return 0;
+    }
+    if (arg0 > 0x100U) {
+        return 0;
+    }
+    if (*(s16 *)(p + 0x2C) == 0) {
+        return 0;
+    }
+    flPS2DmaTerminate();
+    flPS2DeleteVramList(p);
+    if (*(s32 *)(p + 0x28) != 0) {
+        flPS2ReleaseSystemMemory(*(s32 *)(p + 0x28));
+    }
+    plMemset(p, 0, 0x40);
+    flCTNum -= 1;
+    return 1;
+}
+
+s32 flReleasePaletteHandle(u32 arg0);
+s32 flReleasePaletteHandle(u32 arg0) {
+    u8 *p;
+
+    p = flPalette + ((arg0 - 1) << 6);
+    if (arg0 == 0) {
+        return 0;
+    }
+    if (arg0 > 0x100U) {
+        return 0;
+    }
+    if (*(s16 *)(p + 0x2C) == 0) {
+        return 0;
+    }
+    flPS2DmaTerminate();
+    flPS2DeleteVramList(p);
+    if (*(s32 *)(p + 0x28) != 0) {
+        flPS2ReleaseSystemMemory(*(s32 *)(p + 0x28));
+    }
+    plMemset(p, 0, 0x40);
+    flCTNum -= 1;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flLockTexture);
 
@@ -142,7 +190,20 @@ INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2ConvertTextureFromCon
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2ConvertContext);
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2Conv4_8_32);
+void Conv4to32(s32, s32, void *, void *);
+void Conv8to32(s32, s32, void *, void *);
+s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode);
+s32 flPS2Conv4_8_32(s32 w, s32 h, void *src, void *dst, s32 mode) {
+    switch (mode) {
+    case 0:
+        Conv4to32(w, h, src, dst);
+        return 0;
+    case 1:
+        Conv8to32(w, h, src, dst);
+        return 0;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", Conv4to32);
 
