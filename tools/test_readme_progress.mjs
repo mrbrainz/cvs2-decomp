@@ -47,6 +47,7 @@ test('generate inserts one block after the summary, is idempotent, and --check p
   assert.match(once, /^# title\nsummary line\n\n<!-- progress:start/);
   assert.match(once, /\| \*\*Game code\*\* \| 10,934 \| 11,264 \| 330 \| \*\*97\.07%\*\* \|/);
   assert.match(once, /game%20code%20matched-97\.07%25-brightgreen/);
+  assert.match(once, /game%20code%20matched-97\.07%25-brightgreen\) !\[library code matched\]\(https:\/\/img\.shields\.io\/badge\/library%20code%20matched-17\.17%25-blue\)/);
   assert.match(once, /\| Picture \| 🚧 In progress \| 1 of 2 \| `█████░░░░░` \|/);
   assert.match(once, /## Setup\nsteps\n$/);
   run(dir, '--match-json', 'm.json');
