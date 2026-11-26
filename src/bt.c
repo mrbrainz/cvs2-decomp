@@ -12,7 +12,7 @@ void load(s32);
 s32 LoadBusyCheck(void);
 void option_set_common(void);
 static void button_set00(void);
-void button_conf_pad_check(s32, s16 *);
+s32 button_conf_pad_check(s32, s16 *);
 void button_conf_input_check(s32, s16 *);
 void screen_fade_set(s32, s32, s32);
 void option_menu_return(void);
