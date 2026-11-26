@@ -942,7 +942,417 @@ void gr_move0002(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0003);
+extern u8 model_work[];
+extern s8 gr_data_ix;
+extern s8 gr_dec_timer;
+extern u8 ReplayInfo[];
+static s32 gr_dead_check(s32 a0);
+static void gr_col_set3(PLW *wk);
+static void gr_col_set33(PLW *wk);
+static void num_char_col_chk();
+void gr_move0003(PLW *wk) {
+    s8 *p;
+    s8 st;
+    u8 n;
+
+    p = (s8 *)wk->owner + 0xA0;
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        switch (wk->unk_023) {
+        case 0:
+        case 1:
+            wk->disp_flags |= 0x10;
+            wk->unk_048 = 1.5f;
+            wk->unk_04C = 1.5f;
+            wk->unk_050 = 1.0f;
+            break;
+        case 0x13:
+            wk->disp_flags |= 0x420;
+            gr_col_set33_init(wk);
+            break;
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+        break;
+    case 1:
+        if (gr_dead_check((s32)wk) != 0) {
+            break;
+        }
+        if (wk->unk_023 == 0x18 || wk->unk_023 == 0x19) {
+            gr_col_set33(wk);
+        } else {
+            gr_col_set3(wk);
+        }
+        switch (p[0]) {
+        case 0:
+            wk->unk_002 = 0;
+            break;
+        case 1:
+            wk->unk_002 = 1;
+            switch (wk->unk_023) {
+            case 0:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) / 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 1:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 2:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                break;
+            case 3:
+                wk->unk_002 = 0;
+                break;
+            case 4:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 1000);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 5:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)((u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 100) % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 6:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)((u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 10) % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 7:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 8:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[2 + p[1] * 0x14] / 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 9:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[2 + p[1] * 0x14] % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 10:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[3 + p[1] * 0x14] / 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 11:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[3 + p[1] * 0x14] % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 12:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[4 + p[1] * 0x14] / 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 13:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[4 + p[1] * 0x14] % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 14:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[5 + p[1] * 0x14] / 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 15:
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[5 + p[1] * 0x14] % 10);
+                wk->unk_02C = model_work + 0x40;
+                num_char_col_chk(wk);
+                break;
+            case 16:
+            case 20:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                num_char_col_chk(wk);
+                break;
+            case 17:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                break;
+            case 18:
+                wk->unk_088 = (u8)(2 - (ReplayInfo[8 + p[1] * 0x14] & 0xF)) + 4;
+                wk->unk_02C = model_work + 0x40;
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                num_char_col_chk(wk);
+                break;
+            case 19:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->unk_088 = (u8)(2 - (ReplayInfo[8 + p[1] * 0x14] & 0xF)) + 0x3B;
+                wk->unk_02C = model_work + 0x40;
+                break;
+            case 21:
+            case 22:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
+                    wk->unk_030 = 38.01f * (f32)(wk->unk_023 - 0x15);
+                    wk->unk_088 = 0xC;
+                    wk->unk_02C = model_work + 0x40;
+                } else {
+                    wk->unk_030 = (wk->unk_023 - 0x15) * 38;
+                    wk->unk_088 = 0xB;
+                    wk->unk_02C = model_work + 0x40;
+                }
+                break;
+            case 23:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                switch (ReplayInfo[8 + p[1] * 0x14] & 0xF0) {
+                case 0:
+                    wk->unk_088 = 0x45;
+                    wk->unk_02C = model_work + 0x40;
+                    break;
+                case 0x10:
+                    wk->unk_088 = 0x44;
+                    wk->unk_02C = model_work + 0x40;
+                    break;
+                case 0x20:
+                    wk->unk_088 = 0x43;
+                    wk->unk_02C = model_work + 0x40;
+                    break;
+                }
+                break;
+            case 24:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
+                    wk->unk_002 = 0;
+                    break;
+                }
+                wk->disp_flags |= 0x20;
+                if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
+                        wk->unk_038 = -89.995f;
+                        if ((u8)wk->unk_021 != gr_data_ix) {
+                            wk->unk_002 = 0;
+                            break;
+                        }
+                        wk->unk_088 = 0xE;
+                        wk->unk_02C = model_work + 0x40;
+                    } else {
+                        wk->unk_038 = -89.99f;
+                        wk->unk_088 = 0x47;
+                        wk->unk_02C = model_work + 0x40;
+                        if ((u8)wk->unk_021 == gr_data_ix) {
+                            if (gr_dec_timer != 0) {
+                                wk->alpha = 0.0f;
+                            } else {
+                                wk->alpha = 1.0f;
+                            }
+                        }
+                    }
+                } else {
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
+                        wk->unk_038 = -89.995f;
+                        if ((u8)wk->unk_021 != gr_data_ix) {
+                            wk->unk_002 = 0;
+                            break;
+                        }
+                        wk->unk_088 = 0xD;
+                        wk->unk_02C = model_work + 0x40;
+                    } else {
+                        wk->unk_038 = -89.99f;
+                        wk->unk_088 = 0x46;
+                        wk->unk_02C = model_work + 0x40;
+                        if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
+                            wk->alpha = 0.0f;
+                        } else {
+                            wk->alpha = 1.0f;
+                        }
+                    }
+                }
+                break;
+            case 25:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
+                    wk->unk_002 = 0;
+                    break;
+                }
+                wk->disp_flags |= 0x20;
+                if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
+                    wk->unk_030 = 38.01f;
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
+                        wk->unk_038 = -89.995f;
+                        if ((u8)wk->unk_021 != gr_data_ix) {
+                            wk->unk_002 = 0;
+                            break;
+                        }
+                        wk->unk_088 = 0xE;
+                        wk->unk_02C = model_work + 0x40;
+                    } else {
+                        wk->unk_038 = -89.99f;
+                        wk->unk_088 = 0x47;
+                        wk->unk_02C = model_work + 0x40;
+                        if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
+                            wk->alpha = 0.0f;
+                        } else {
+                            wk->alpha = 1.0f;
+                        }
+                    }
+                } else {
+                    wk->unk_030 = 38.0f;
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
+                        wk->unk_038 = -89.995f;
+                        if ((u8)wk->unk_021 != gr_data_ix) {
+                            wk->unk_002 = 0;
+                            break;
+                        }
+                        wk->unk_088 = 0xD;
+                        wk->unk_02C = model_work + 0x40;
+                    } else {
+                        wk->unk_038 = -89.99f;
+                        if (wk->unk_023 == 0x19) {
+                            wk->unk_088 = 0x46;
+                            wk->unk_02C = model_work + 0x40;
+                        }
+                        if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
+                            wk->alpha = 0.0f;
+                        } else {
+                            wk->alpha = 1.0f;
+                        }
+                    }
+                }
+                break;
+            case 26:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
+                    wk->unk_002 = 0;
+                    break;
+                }
+                if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
+                        if ((u8)wk->unk_021 == gr_data_ix) {
+                            wk->unk_002 = 0;
+                        } else {
+                            wk->disp_flags &= ~0x20;
+                        }
+                    } else {
+                        wk->disp_flags |= 0x20;
+                        if ((u8)wk->unk_021 == gr_data_ix) {
+                            if (gr_dec_timer != 0) {
+                                wk->alpha = 0.0f;
+                            } else {
+                                wk->alpha = 1.0f;
+                            }
+                        }
+                    }
+                } else {
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
+                        if ((u8)wk->unk_021 == gr_data_ix) {
+                            wk->unk_002 = 0;
+                        } else {
+                            wk->disp_flags &= ~0x20;
+                        }
+                    } else {
+                        wk->disp_flags |= 0x20;
+                        if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
+                            wk->alpha = 0.0f;
+                        } else {
+                            wk->alpha = 1.0f;
+                        }
+                    }
+                }
+                break;
+            case 27:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
+                    wk->unk_002 = 0;
+                    break;
+                }
+                if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
+                    wk->unk_030 = 38.01f;
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
+                        if ((u8)wk->unk_021 == gr_data_ix) {
+                            wk->unk_002 = 0;
+                        } else {
+                            wk->disp_flags &= ~0x20;
+                        }
+                    } else {
+                        wk->disp_flags |= 0x20;
+                        if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
+                            wk->alpha = 0.0f;
+                        } else {
+                            wk->alpha = 1.0f;
+                        }
+                    }
+                } else {
+                    wk->unk_030 = 38.0f;
+                    if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
+                        if ((u8)wk->unk_021 == gr_data_ix) {
+                            wk->unk_002 = 0;
+                        } else {
+                            wk->disp_flags &= ~0x20;
+                        }
+                    } else {
+                        wk->disp_flags |= 0x20;
+                        if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
+                            wk->alpha = 0.0f;
+                        } else {
+                            wk->alpha = 1.0f;
+                        }
+                    }
+                }
+                break;
+            case 28:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                n = ReplayInfo[0x13 + p[1] * 0x14] & 0xF;
+                if (n > 6) {
+                    n = 6;
+                }
+                wk->unk_088 = n + 0x49;
+                wk->unk_02C = model_work + 0x40;
+                break;
+            case 29:
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                n = (ReplayInfo[0x13 + p[1] * 0x14] & 0xF0) / 16;
+                if (n > 6) {
+                    n = 6;
+                }
+                if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
+                    wk->unk_030 = 38.01f;
+                } else {
+                    wk->unk_030 = 38.0f;
+                }
+                wk->unk_088 = n + 0x49;
+                wk->unk_02C = model_work + 0x40;
+                break;
+            }
+            break;
+        case 2:
+            switch (wk->unk_023) {
+            case 0:
+                wk->unk_002 = 1;
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) / 10);
+                wk->unk_02C = model_work + 0x40;
+                break;
+            case 1:
+                wk->unk_002 = 1;
+                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) % 10);
+                wk->unk_02C = model_work + 0x40;
+                break;
+            case 3:
+            case 0x14:
+                wk->unk_002 = 1;
+                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                break;
+            default:
+                wk->unk_002 = 0;
+                break;
+            }
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work(wk);
+        break;
+    }
+}
+
 
 extern s8 gr_panel_num;
 extern s8 gr_data_ptr;

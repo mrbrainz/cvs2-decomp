@@ -151,7 +151,288 @@ static M2C_UNK entry_init_00340310(arg0)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_move_00340410);
+s32 tk_sw_on_ck(s32);
+s32 tk_lever_ck(u8 *, s32, s32);
+void Sound_Heart_SYSTEM(s32, s32);
+void tk_disp_dialog2();
+void tk_erase_dialog(u8);
+extern s8 dialog_signal;
+extern s16 *sub_kiyaku_tbl[];
+static void To_Regulation_Exit();
+M2C_UNK entry_move_00340410(arg0)
+    void *arg0;
+{
+    u8 *w = (u8 *)arg0;
+    s32 n;
+
+    switch (w[3]) {
+    case 0:
+        switch (w[4]) {
+        case 0:
+            w[4]++;
+            w[0xC] = 0;
+            w[0xD] = 0;
+            w[0xE] = 0;
+            break;
+        case 1:
+            if (tk_sw_on_ck(0x20)) {
+                w[4]++;
+                *(s16 *)w = 0x10;
+                Sound_Heart_SYSTEM(0, 0x92);
+                break;
+            }
+            if (tk_sw_on_ck(0x10)) {
+                w[2] = 2;
+                w[3] = 0;
+                w[4] = 0;
+                Sound_Heart_SYSTEM(0, 0x93);
+                break;
+            }
+            if (tk_lever_ck(w + 7, (u8)reguration_read_num != 0 ? 0x10 : 0xF, 2)) {
+                w[0xC] = 1;
+            }
+            break;
+        case 2:
+            *(s16 *)w = *(s16 *)w - 1;
+            if (*(s16 *)w < 0) {
+                if (w[7] != 0x10) {
+                    w[3]++;
+                    w[4] = 0;
+                    w[0xD] = 1;
+                    w[0xE] = 1;
+                    w[8] = sub_kiyaku_tbl[w[7]][0];
+                    w[9] = 0;
+                } else {
+                    w[3] = 2;
+                    w[4] = 0;
+                    w[0xD] = 0;
+                    w[0xE] = 2;
+                }
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (w[4]) {
+        case 0:
+            w[4]++;
+            w[8] = sub_kiyaku_tbl[w[7]][0];
+            w[0xC] = 1;
+            w[9] = 0;
+            break;
+        case 1:
+            if (tk_sw_on_ck(0x10)) {
+                w[2] = 1;
+                w[3] = 0;
+                w[4] = 0;
+                Sound_Heart_SYSTEM(0, 0x93);
+                break;
+            }
+            if (tk_lever_ck(w + 9, (u8)(w[8] - 1), 2)) {
+                w[0xC] = 1;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (w[4]) {
+        case 0:
+            w[4]++;
+            w[8] = 0;
+            w[9] = 0;
+            w[0xD] = 0;
+            break;
+        case 1:
+            if (tk_sw_on_ck(0x20)) {
+                w[4]++;
+                w[0xD] = 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                break;
+            }
+            if (tk_sw_on_ck(0x10)) {
+                if (w[6] == 0) {
+                    w[2] = 1;
+                    w[3] = 0;
+                    w[4] = 0;
+                    Sound_Heart_SYSTEM(0, 0x93);
+                }
+                break;
+            }
+            if (w[6] == 0) {
+                n = (u8)(reguration_read_num - 1);
+            } else {
+                n = (u8)reguration_read_num;
+            }
+            if (tk_lever_ck(w + 8, n, 2)) {
+                if ((u8)reguration_read_num == w[8]) {
+                    w[4] = 3;
+                    w[0xE] = 3;
+                    w[9] = 1;
+                }
+            }
+            break;
+        case 2:
+            if (tk_sw_on_ck(0x10)) {
+                w[4] = 1;
+                w[0xD] = 0;
+                Sound_Heart_SYSTEM(0, 0x93);
+            }
+            break;
+        case 3:
+            if (tk_lever_ck(w + 8, (u8)reguration_read_num, 2)) {
+                if (tk_sw_on_ck(1)) {
+                    w[4] = 1;
+                    w[0xE] = 2;
+                    w[8] = reguration_read_num - 1;
+                }
+                break;
+            }
+            if (tk_sw_on_ck(0x20)) {
+                w[0xC] = 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                if (w[9] == 0) {
+                    w[4] = 4;
+                    w[5] = 0;
+                } else {
+                    w[4] = 5;
+                    w[5] = 0;
+                }
+                break;
+            }
+            if (tk_sw_on_ck(0x10)) {
+                if (w[9] == 0) {
+                    w[9] = 1;
+                    Sound_Heart_SYSTEM(0, 0x93);
+                }
+                break;
+            }
+            tk_lever_ck(w + 9, 1, 3);
+            break;
+        case 4:
+            switch (w[5]) {
+            case 0:
+                w[5]++;
+                *(s16 *)w = 0x10;
+                break;
+            case 1:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    w[5]++;
+                    w[0xC] = 0;
+                    w[0xB] = 1;
+                    *(s16 *)w = 0x20;
+                    tk_disp_dialog2(0x19, w + 0xB);
+                }
+                break;
+            case 2:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    w[5]++;
+                }
+                break;
+            case 3:
+                tk_lever_ck(w + 0xB, 1, 2);
+                if (tk_sw_on_ck(0x20)) {
+                    dialog_signal = 1;
+                    Sound_Heart_SYSTEM(0, 0x92);
+                    if (w[0xB] == 0) {
+                        w[5]++;
+                        *(s16 *)w = 0x10;
+                    } else {
+                        w[5] = 6;
+                        *(s16 *)w = 0x10;
+                    }
+                    break;
+                }
+                if (tk_sw_on_ck(0x10)) {
+                    w[5] = 6;
+                    *(s16 *)w = 0;
+                    Sound_Heart_SYSTEM(0, 0x93);
+                }
+                break;
+            case 4:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    To_Regulation_Exit(arg0, 0);
+                }
+                break;
+            case 5:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    To_Regulation_Exit(arg0, 0);
+                }
+                break;
+            case 6:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    w[4] = 3;
+                    tk_erase_dialog(0x19);
+                }
+                break;
+            }
+            break;
+        case 5:
+            switch (w[5]) {
+            case 0:
+                w[5]++;
+                *(s16 *)w = 0x10;
+                break;
+            case 1:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    w[5]++;
+                    w[0xC] = 0;
+                    w[0xB] = 1;
+                    *(s16 *)w = 0x20;
+                    tk_disp_dialog2(0x26, w + 0xB);
+                }
+                break;
+            case 2:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    w[5]++;
+                }
+                break;
+            case 3:
+                tk_lever_ck(w + 0xB, 1, 2);
+                if (tk_sw_on_ck(0x20)) {
+                    w[5]++;
+                    *(s16 *)w = 0x10;
+                    dialog_signal = 1;
+                    Sound_Heart_SYSTEM(0, 0x92);
+                    break;
+                }
+                if (tk_sw_on_ck(0x10)) {
+                    w[4] = 3;
+                    tk_erase_dialog(0x26);
+                    Sound_Heart_SYSTEM(0, 0x93);
+                }
+                break;
+            case 4:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    if (w[0xB] == 0) {
+                        w[5]++;
+                        *(s16 *)w = 0x10;
+                    } else {
+                        w[4] = 3;
+                        tk_erase_dialog(0x26);
+                    }
+                }
+                break;
+            case 5:
+                *(s16 *)w = *(s16 *)w - 1;
+                if (*(s16 *)w < 0) {
+                    To_Regulation_Exit(arg0, 1);
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    }
+}
+
 
 typedef struct { s16 f0; s8 f2; u8 f3; } EntryExitWk;
 extern u8 COM_R_No_0;

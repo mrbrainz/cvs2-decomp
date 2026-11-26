@@ -66,7 +66,321 @@ PLW *arg0;
     screen_fade_set(-1, 0x3C, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", entry_move);
+s32 str2money(s8 *s);
+static void tk_effd_mv();
+M2C_UNK Sound_Heart_SYSTEM(M2C_UNK, M2C_UNK);
+static u8 Check_InputLever(s32 arg0);
+static s32 Check_NecessaryInput(void);
+static void Check_AttoMark();
+s32 sprintf(void *, const char *, ...);
+static void tk_eff_cursor5_mv(PLW *wk);static void entry_move(PLW *wk);
+static void entry_move(PLW *wk);
+static void entry_move(PLW *wk) {
+    typedef struct {
+        s16 timer;
+        u8 mode;
+        u8 st;
+        u8 sub;
+        u8 res;
+        u8 b6;
+        u8 flag;
+        u8 cur;
+        u8 b9;
+        u8 bA;
+        u8 bB;
+        u8 bC;
+        u8 bD;
+    } ENTRY_W;
+    extern s8 user_prof[];
+    extern s32 tmp_age;
+    extern s8 dialog_signal;
+    extern char anon_184_003DF3C8[];
+    extern char anon_185_003DF3D0[];
+    ENTRY_W *ew = (ENTRY_W *)wk;
+    PLW *e;
+    s32 r;
+    s32 i;
+
+    switch (ew->st) {
+    case 0:
+        switch (ew->sub) {
+        case 0:
+            ew->sub++;
+            ew->bC = 0;
+            break;
+        case 1:
+            if (tk_sw_OK_ck()) {
+                ew->sub++;
+                ew->bC = 1;
+                ew->timer = 16;
+                Sound_Heart_SYSTEM(0, 0x92);
+            } else if (tk_sw_CANCEL_ck()) {
+                Sound_Heart_SYSTEM(0, 0x93);
+                if (ew->flag == 0) {
+                    ew->res = 1;
+                    ew->mode = 2;
+                    ew->st = 0;
+                    ew->sub = 0;
+                } else {
+                    ew->cur = 0;
+                    ew->flag = 0;
+                }
+            } else {
+                ew->cur = Check_InputLever(ew->cur);
+            }
+            break;
+        case 2:
+            ew->timer--;
+            if (ew->timer < 0) {
+                ew->st++;
+                ew->sub = 0;
+                ew->bC = 2;
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (ew->cur) {
+        case 0:
+            ew->st = 3;
+            kb_input_init(0, 0, user_prof, 0xB, 4);
+            kb_input_sub();
+            break;
+        case 1:
+            ew->st = 3;
+            kb_input_init(0, 0, user_prof + 0x180, 0x3E, 0);
+            kb_input_sub();
+            break;
+        case 2:
+            ew->st = 3;
+            r = str2money((s8 *)&tmp_age);
+            memset(&tmp_age, 0, 4);
+            if (r >= 10) {
+                sprintf(&tmp_age, anon_184_003DF3C8, r);
+            } else {
+                sprintf(&tmp_age, anon_185_003DF3D0, r);
+            }
+            kb_input_init(0, 0, &tmp_age, 2, 4);
+            kb_input_sub();
+            break;
+        case 3:
+            ew->st = 3;
+            kb_input_init(0, 0, user_prof + 0x200, 7, 4);
+            kb_input_sub();
+            break;
+        case 4:
+            ew->st = 3;
+            kb_input_init(0, 0, user_prof + 0x20A, 0x6E, 0);
+            kb_input_sub();
+            break;
+        case 5:
+            if (Check_NecessaryInput() == 1) {
+                ew->st++;
+                ew->sub = 0;
+            } else {
+                ew->st = 5;
+                ew->sub = 0;
+            }
+            break;
+        case 6:
+            ew->st = 3;
+            kb_input_init(0, 0, user_prof + 0x1C0, 0x20, 0);
+            kb_input_sub();
+            break;
+        case 7:
+            ew->st = 3;
+            kb_input_init(0, 0, user_prof + 0x100, 0x7F, 1);
+            kb_input_sub();
+            break;
+        case 8:
+            ew->st = 3;
+            kb_input_init(0, 0, user_prof + 0x80, 0xB, 4);
+            kb_input_sub();
+            break;
+        case 9:
+            ew->st = 4;
+            ew->sub = 0;
+            break;
+        case 10:
+            ew->st++;
+            ew->sub = 0;
+            break;
+        case 11:
+            ew->st = 6;
+            ew->sub = 0;
+            break;
+        }
+        break;
+    case 2:
+        ew->st = 0;
+        if (ew->flag == 0) {
+            ew->cur = 6;
+        } else {
+            ew->cur = 0;
+        }
+        ew->flag++;
+        ew->flag &= 1;
+        break;
+    case 3:
+        r = kb_input_sub();
+        if (r == 1) {
+            switch (ew->cur) {
+            case 0:
+            case 1:
+                break;
+            case 2:
+                user_prof[0x28A] = str2money((s8 *)&tmp_age);
+                memset(&tmp_age, 0, 4);
+                if (user_prof[0x28A] >= 10) {
+                    sprintf(&tmp_age, anon_184_003DF3C8, user_prof[0x28A]);
+                } else {
+                    sprintf(&tmp_age, anon_185_003DF3D0, user_prof[0x28A]);
+                }
+                break;
+            case 7:
+                Check_AttoMark();
+                break;
+            case 4:
+            case 5:
+            case 6:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+                break;
+            case 3:
+                i = (u8)strlen(user_prof + 0x200);
+                goto lt;
+            lb:
+                user_prof[0x200 + i] = 0;
+                i++;
+            lt:
+                if ((u32)i < 10) goto lb;
+                break;
+            }
+            ew->st = 0;
+            ew->sub = 0;
+        } else if (r == -1) {
+            ew->st = 0;
+            ew->sub = 0;
+        }
+        break;
+    case 4:
+        switch (ew->sub) {
+        case 0:
+            ew->sub++;
+            ew->b9 = user_prof[0x28B];
+            ew->bD = 0;
+            e = tk_eff_set(0, 0x16, tk_effd_mv);
+            e->link = (PLW *)ew;
+            e->unk_038_bits = 0x3F000000;
+            e = tk_eff_set(0, 0x23, tk_effd_mv);
+            e->link = (PLW *)ew;
+            e->unk_030_bits = 0x43160000;
+            e->unk_034_bits = 0xC2BD8000;
+            e->unk_038_bits = 0x3F4CCCCD;
+            e = tk_eff_set(0, 0x1B, tk_eff_cursor5_mv);
+            e->link = (PLW *)ew;
+            e->unk_038_bits = 0x3F400000;
+            break;
+        case 1:
+            tk_lever_ck3(&ew->b9, 1, 2);
+            if (tk_sw_OK_ck()) {
+                ew->sub++;
+                ew->bD = 1;
+                ew->timer = 16;
+                Sound_Heart_SYSTEM(0, 0x92);
+            }
+            break;
+        case 2:
+            ew->timer--;
+            if (ew->timer < 0) {
+                ew->st = 0;
+                ew->sub = 0;
+                ew->bD = 2;
+                user_prof[0x28B] = ew->b9;
+            }
+            break;
+        }
+        break;
+    case 5:
+        switch (ew->sub) {
+        case 0:
+            ew->sub++;
+            ew->timer = 0x14C;
+            tk_disp_dialog(1);
+            break;
+        case 1:
+            ew->timer--;
+            if (ew->timer < 0 || (ew->timer < 240 && tk_sw_on_ck(0x20))) {
+                ew->sub++;
+                ew->timer = 12;
+                tk_erase_dialog(1);
+            }
+            break;
+        case 2:
+            ew->timer--;
+            if (ew->timer < 0) {
+                ew->st = 0;
+                ew->sub = 0;
+            }
+            break;
+        }
+        break;
+    case 6:
+        switch (ew->sub) {
+        case 0:
+            ew->sub++;
+            ew->bB = 1;
+            ew->timer = 0x20;
+            tk_disp_dialog2(2, &ew->bB);
+            break;
+        case 1:
+            ew->timer--;
+            if (ew->timer < 0) {
+                ew->sub++;
+            }
+            break;
+        case 2:
+            tk_lever_ck3(&ew->bB, 1, 2);
+            if (tk_sw_OK_ck()) {
+                dialog_signal = 1;
+                ew->sub++;
+                ew->timer = 16;
+                Sound_Heart_SYSTEM(0, 0x92);
+            } else if (tk_sw_CANCEL_ck()) {
+                ew->st = 0;
+                ew->sub = 0;
+                tk_erase_dialog(2);
+                Sound_Heart_SYSTEM(0, 0x93);
+            }
+            break;
+        case 3:
+            ew->timer--;
+            if (ew->timer < 0) {
+                ew->sub++;
+                ew->timer = 12;
+                tk_erase_dialog(2);
+            }
+            break;
+        case 4:
+            ew->timer--;
+            if (ew->timer < 0) {
+                if (ew->bB == 0) {
+                    ew->res = 0;
+                    ew->mode = 2;
+                    ew->st = 0;
+                    ew->sub = 0;
+                } else {
+                    ew->st = 0;
+                    ew->sub = 0;
+                }
+            }
+            break;
+        }
+        break;
+    }
+}
 
 static void entry_exit();
 static void entry_exit(PLW *wk) {
@@ -130,7 +444,6 @@ static s32 CpPow(s32 arg0, s32 arg1) {
     return r;
 }
 
-s32 str2money(s8 *s);
 s32 str2money(s8 *s) {
     s32 len;
     s32 i;
@@ -292,7 +605,6 @@ static void tk_eff_cursor1_mv(PLW *wk) {
     }
 }
 
-static void tk_effd_mv();
 static void tk_effd_mv(PLW *wk) {
     s8 temp_a1;
     u8 temp_a1_2;
@@ -411,10 +723,8 @@ static void entry_disp_dataN(PLW *arg0) {
     }
 }
 
-M2C_UNK Sound_Heart_SYSTEM(M2C_UNK, M2C_UNK);
 extern u8 kbd[8];
 extern u8 cursor_number_tbl[];
-static u8 Check_InputLever(s32 arg0);
 static u8 Check_InputLever(s32 arg0) {
     u8 var_s0;
 
@@ -442,7 +752,6 @@ static u8 Check_InputLever(s32 arg0) {
 }
 
 extern u8 user_prof[];
-static s32 Check_NecessaryInput(void);
 static s32 Check_NecessaryInput(void) {
     if ((s8)user_prof[0] != 0) {
         if (((s8)user_prof[0x180] != 0) &&
@@ -491,7 +800,6 @@ static s32 mail_check(u8 *arg0) {
 
 extern u8 user_prof[];
 static s32 mail_check(u8 *arg0);
-static void Check_AttoMark();
 static void Check_AttoMark(void) {
     if (mail_check(user_prof + 0x100) != 0) {
         memset((s32) (user_prof + 0x100), 0, 0x80);
@@ -499,7 +807,6 @@ static void Check_AttoMark(void) {
     }
 }
 
-s32 sprintf(void *, const char *, ...);
 extern u8 anon_185_003DF3D0[];
 extern M2C_UNK tmp_age;
 s32 nwInit_UserProfile(void);
