@@ -21,6 +21,8 @@ Usage: hd_coord.py init
        hd_coord.py policy list | accept ID [--force] | off ID      automatic approval policies ([policy.ID] in recipes.toml)
        hd_coord.py autoapprove [--dry-run]            apply accepted policies to the candidates waiting for review
        hd_coord.py audit CANDIDATE pass | fail REASON [--note T]   verdict on an automatic approval picked for audit
+       hd_coord.py reopen CANDIDATE                   undo a rejection: back to review, jobs it queued cancelled
+       hd_coord.py retry KEY [--recipe R] [--note T]  queue a key with nothing open again (after rejections)
        hd_coord.py unapprove CANDIDATE REASON [--note T] [--no-requeue]
                                                       take an approved file back out of the pack; next recipe queued
        hd_coord.py manifest [--check]                 rewrite assets/hd/pack/manifest.json from coord.db, or verify it
@@ -202,6 +204,8 @@ class Coordinator:
         return hist
 
     def _queue_next(self, db, key):
+        if db.execute("SELECT 1 FROM jobs WHERE key = ? AND state IN ('queued', 'leased')", (key,)).fetchone():
+            return 0       # a job is already open for the key (a try or retry): its candidate comes next
         it = db.execute("SELECT * FROM items WHERE key = ?", (key,)).fetchone()
         hist = self._history(db, key)
         name = hd_recipes.next_recipe(self.recipes, key, it["class"], hist, (it["w"], it["h"]))
@@ -686,6 +690,55 @@ class Coordinator:
                 self._queue_job(db, key, name, "try_queued")
                 n += 1
         return n
+
+    def reopen(self, cid):
+        """Undo a rejection: the candidate goes back to review (reason cleared, so the ladder no longer skips recipes
+        for it). Jobs still queued (not leased) for the key since the rejection are cancelled; a running job is left
+        to finish and its candidate arrives beside this one. Invalid candidates (a hard check failed) cannot be
+        reopened."""
+        with self.tx() as db:
+            c = db.execute("SELECT * FROM candidates WHERE id = ?", (cid,)).fetchone()
+            if c is None or c["state"] != "rejected":
+                raise Conflict(f"candidate {cid} is not rejected")
+            gone = [r["id"] for r in db.execute("SELECT id FROM jobs WHERE key = ? AND state = 'queued' AND created >= ?",
+                                                (c["key"], c["reviewed"] or 0))]
+            db.executemany("UPDATE jobs SET state = 'cancelled', finished = ? WHERE id = ?", [(self.now(), j) for j in gone])
+            db.execute("UPDATE candidates SET state = 'in_review', reason = NULL, reviewed = NULL, review_s = NULL "
+                       "WHERE id = ?", (cid,))
+            db.execute("UPDATE items SET state = 'in_review', updated = ? WHERE key = ?", (self.now(), c["key"]))
+            self.event(db, "reopened", c["key"], c["job_id"], candidate=cid, was=c["reason"], cancelled=gone)
+            running = db.execute("SELECT recipe FROM jobs WHERE key = ? AND state = 'leased'", (c["key"],)).fetchone()
+        return {"candidate": cid, "state": "in_review", "cancelled": gone, "running": running["recipe"] if running else None}
+
+    def retry(self, key, recipe=None, note=None):
+        """Queue the key again when it has nothing open (no job, no candidate in review), e.g. after rejections or with
+        nothing left on its ladder: `recipe`, or the next ladder recipe its rejections allow. Pack files stay. A
+        follower is retried through its representative."""
+        if recipe is not None and recipe not in self.recipes["recipe"]:
+            raise KeyError(f"unknown recipe {recipe!r}")
+        if note is not None and len(note) > 2000:
+            raise ValueError("note is at most 2,000 characters")
+        with self.tx() as db:
+            it = db.execute("SELECT * FROM items WHERE key = ?", (key,)).fetchone()
+            if it is None:
+                raise KeyError(f"{key}: not enqueued")
+            rep_key = it["rep_key"] or key
+            it = db.execute("SELECT * FROM items WHERE key = ?", (rep_key,)).fetchone()
+            if db.execute("SELECT 1 FROM jobs WHERE key = ? AND state IN ('queued', 'leased')", (rep_key,)).fetchone():
+                raise Conflict(f"{rep_key}: a job is already open")
+            if db.execute("SELECT 1 FROM candidates WHERE key = ? AND state = 'in_review'", (rep_key,)).fetchone():
+                raise Conflict(f"{rep_key}: a candidate is waiting for review")
+            if recipe:
+                classes = self.recipes["recipe"][recipe].get("classes", ())
+                if classes and it["class"] not in classes:
+                    raise ValueError(f"recipe {recipe} is not for class {it['class']}")
+                name = recipe
+            else:
+                name = hd_recipes.next_recipe(self.recipes, rep_key, it["class"], self._history(db, rep_key), (it["w"], it["h"]))
+                if name is None:
+                    raise Conflict(f"{rep_key}: no ladder recipe left after its rejections; pick a recipe")
+            job = self._queue_job(db, rep_key, name, "retry_queued", note=note)
+        return {"key": rep_key, "recipe": name, "job": job}
 
     def requeue(self, key):
         with self.tx() as db:
@@ -1206,6 +1259,16 @@ def make_handler(co):
                     r = co.regenerate(body.get("reason"), body.get("note"), body.get("recipe"), bool(body.get("dry_run")),
                                       stale=bool(body.get("stale")), **sel)
                     return self.reply(200, {"ok": True, **r})
+                if self.path in ("/api/reopen", "/api/retry"):
+                    if not local:
+                        return self.reply(403)
+                    if self.path == "/api/reopen":
+                        r = co.reopen(int(body["candidate"]))
+                    else:
+                        if not isinstance(body.get("key"), str):
+                            raise ValueError("key must be a key")
+                        r = co.retry(body["key"], body.get("recipe") or None, body.get("note"))
+                    return self.reply(200, {"ok": True, **r})
                 if self.path == "/api/unapprove":
                     if not local:
                         return self.reply(403)
@@ -1318,6 +1381,8 @@ def main(argv=None):
     p.add_argument("--from-file", help="key list from a test build, one per line")
     p.add_argument("--reason", required=True, choices=hd_recipes.REASONS); p.add_argument("--note")
     p.add_argument("--recipe", help="queue this recipe instead of the next ladder recipe"); p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("reopen"); p.add_argument("candidate", type=int)
+    p = sub.add_parser("retry"); p.add_argument("key"); p.add_argument("--recipe"); p.add_argument("--note")
     p = sub.add_parser("unapprove"); p.add_argument("candidate", type=int); p.add_argument("reason", choices=hd_recipes.REASONS)
     p.add_argument("--note"); p.add_argument("--no-requeue", action="store_true", help="leave the key needs_manual")
     p = sub.add_parser("manifest"); p.add_argument("--check", action="store_true")
@@ -1401,6 +1466,11 @@ def main(argv=None):
         for s_ in r["skipped"]:
             print(f"skipped {s_['key']}: {s_['why']}")
         print(f"{r['selected']} pack keys selected, {len(r['queued'])} {'would be ' if a.dry_run else ''}queued, {len(r['skipped'])} skipped")
+    elif a.cmd in ("reopen", "retry"):
+        try:
+            print(json.dumps(co.reopen(a.candidate) if a.cmd == "reopen" else co.retry(a.key, a.recipe, a.note)))
+        except Conflict as e:
+            sys.exit(str(e))
     elif a.cmd == "unapprove":
         try:
             print(json.dumps(co.unapprove(a.candidate, a.reason, a.note, not a.no_requeue)))

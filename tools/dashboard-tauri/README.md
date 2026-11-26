@@ -29,7 +29,8 @@ loopback `POST /api/review`; the app never writes coord.db), `/api/gallery/regen
 recipe?, dry_run?}`, validated, forwarded to the coordinator's loopback `POST /api/regenerate`), `/api/gallery/calibrate|policy|autoapprove` (P137
 automatic-approval panel: only each action's fields, checked, forwarded to the coordinator's loopback `/api/calibrate|policy|autoapprove`;
 the panel reads `GET /api/gallery/automation`, forwarded from `GET /api/automation`, 503 when the coordinator is off),
-`/api/gallery/unapprove` (`{candidate, reason, note?, requeue?}`, checked, forwarded to the coordinator's loopback `POST /api/unapprove`;
+`/api/gallery/reopen` (`{candidate}`) and `/api/gallery/retry` (`{key, recipe?, note?}`), checked and forwarded to the coordinator's
+loopback `POST /api/reopen|retry`, `/api/gallery/unapprove` (`{candidate, reason, note?, requeue?}`, checked, forwarded to the coordinator's loopback `POST /api/unapprove`;
 the cached index re-checks the removed and restored pack files), `/api/gallery/processes` (`{action: start|stop, what: all|coord|main|mini, local?}`: runs tools/hd_pipeline.sh in the background, the
 Mini through `hd_pipeline.sh terminal ...`; needs run control; `GET` gives the cached `status --json`, the coordinator's worker contacts
 and the running or last action; src/hdpipe.rs), `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and

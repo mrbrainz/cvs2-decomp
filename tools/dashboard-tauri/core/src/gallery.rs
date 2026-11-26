@@ -687,3 +687,51 @@ pub fn unapprove(root: &Path, addr: Result<std::net::SocketAddr, String>, body: 
         Err(e) => (502, json!({"error": e})),
     }
 }
+
+/// POST /api/gallery/reopen {candidate} and /api/gallery/retry {key, recipe?, note?}: undo a rejection, or queue a
+/// key with nothing open again; checked, forwarded to the coordinator's loopback /api/reopen and /api/retry.
+pub fn reopen_retry(addr: Result<std::net::SocketAddr, String>, action: &str, body: &[u8]) -> (u16, Value) {
+    let bad = |m: &str| (400, json!({"error": m}));
+    let Ok(Value::Object(v)) = serde_json::from_slice::<Value>(body) else { return bad("body must be a JSON object") };
+    let allowed: &[&str] = if action == "reopen" { &["candidate"] } else { &["key", "recipe", "note"] };
+    if let Some(k) = v.keys().find(|k| !allowed.contains(&k.as_str())) {
+        return bad(&format!("unknown field {k}"));
+    }
+    let out = if action == "reopen" {
+        let Some(cid) = v.get("candidate").and_then(Value::as_u64) else { return bad("candidate must be a candidate id") };
+        json!({"candidate": cid})
+    } else {
+        let key = match v.get("key").and_then(Value::as_str) {
+            Some(k) if !k.is_empty() && k.len() <= 512 => k.strip_suffix(".png").unwrap_or(k),
+            _ => return bad("key must be a gallery key"),
+        };
+        let mut o = json!({"key": key});
+        match v.get("recipe") {
+            None | Some(Value::Null) => {}
+            Some(Value::String(r)) if r.len() <= 64 => {
+                if !r.is_empty() {
+                    o["recipe"] = json!(r)
+                }
+            }
+            _ => return bad("recipe must be a recipe name"),
+        }
+        match v.get("note") {
+            None | Some(Value::Null) => {}
+            Some(Value::String(n)) if n.chars().count() <= 2000 => {
+                if !n.trim().is_empty() {
+                    o["note"] = json!(n.trim())
+                }
+            }
+            _ => return bad("note must be text of at most 2000 characters"),
+        }
+        o
+    };
+    let addr = match addr {
+        Ok(a) => a,
+        Err(e) => return (503, json!({"error": e})),
+    };
+    match coord_call(addr, "POST", &format!("/api/{action}"), Some(out.to_string().as_bytes())) {
+        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Err(e) => (502, json!({"error": e})),
+    }
+}
