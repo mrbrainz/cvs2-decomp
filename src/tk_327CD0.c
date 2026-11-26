@@ -442,7 +442,75 @@ static void scale_z_move00_00329330(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_rankup_eff);
+extern struct { f32 x; f32 y; } dm09_02_0000_scl_003B9B20[5];
+extern s16 dm09_02_0000_tm_003B9B48[5];
+static void tk_rankup_eff(PLW *wk);
+static void tk_rankup_eff(PLW *wk) {
+    s32 t;
+    f32 n;
+
+    wk->timer2 = wk->timer2 + 1;
+    switch (wk->unk_004) {
+    case 0:
+        t = wk->disp_prio - 1;
+        wk->disp_prio = t;
+        if ((s16)t != 0) {
+            break;
+        }
+        wk->unk_004 = wk->unk_004 + 1;
+        wk->unk_002 = 1;
+        wk->step = 0;
+        wk->unk_006 = 0;
+        wk->unk_005 = 0;
+        wk->unk_022 = 0;
+        wk->disp_flags = 0x11;
+        wk->unk_048 = 2.5f;
+        wk->unk_04C = 2.5f;
+        wk->unk_038 = -9.0f;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        CpSnd_cm_sd_Req(0x69, 8);
+    case 1:
+        scale_z_move00_00329330(wk);
+        if (wk->timer2 >= dm09_02_0000_tm_003B9B48[wk->unk_022]) {
+            wk->unk_022 = wk->unk_022 + 1;
+            if (wk->unk_022 >= 5) {
+                wk->unk_004 = wk->unk_004 + 1;
+                wk->timer = 0x78;
+                break;
+            }
+            n = dm09_02_0000_scl_003B9B20[wk->unk_022].x - wk->unk_048;
+            wk->unk_070 = n / (f32)(dm09_02_0000_tm_003B9B48[wk->unk_022] - wk->timer2);
+            n = dm09_02_0000_scl_003B9B20[wk->unk_022].y - wk->unk_04C;
+            wk->unk_074 = n / (f32)(dm09_02_0000_tm_003B9B48[wk->unk_022] - wk->timer2);
+        }
+        wk->unk_048 = wk->unk_048 + wk->unk_070;
+        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        break;
+    case 2:
+        wk->timer = wk->timer - 1;
+        if (wk->timer < 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->timer = 0x14;
+            wk->disp_flags = wk->disp_flags | 0x20;
+            wk->alpha = 1.0f;
+        }
+        wk->unk_084 = wk->unk_084 + wk->unk_078;
+        wk->unk_048 = wk->unk_048 + wk->unk_070;
+        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        break;
+    case 3:
+        wk->unk_084 = wk->unk_084 + wk->unk_078;
+        wk->unk_048 = wk->unk_048 + wk->unk_070;
+        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        wk->timer = wk->timer - 1;
+        wk->alpha = flSin(3.1415927f * (360.0f * (f32)((wk->timer << 14) / 20) / 65536.0f) / 180.0f);
+        if (wk->timer < 0) {
+            tk_eff_release(wk);
+        }
+        break;
+    }
+}
 
 typedef struct {
     f32 x;
@@ -501,7 +569,7 @@ static void dm09_00_move(PLW *wk) {
 extern u8 USER_RANK;
 extern u8 Rank_Old;
 static void dm09_00_move(PLW *wk);
-void tk_rankup_eff(PLW *wk);
+static void tk_rankup_eff(PLW *wk);
 extern s16 rank_set_tbl[20];
 extern s16 rank_start_tbl[5];
 void nwSetEff_RankUpDown(s32 arg0);
