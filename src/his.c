@@ -4,6 +4,7 @@ extern void (*his_mode_move_jp__144[])();
 static void his_mode_move();
 static void history_op_set01(void);
 #include "m2c.h"
+static void history_op_set02(void);
 
 static void history_op_set01(void);
 extern s16 op_free;
@@ -636,4 +637,151 @@ static void history_op_set01(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/his", history_op_set02);
+extern f32 his_op02_y[];
+static void history_op_set02(void) {
+    PLW *wk;
+    s32 i;
+    s32 j;
+
+    for (j = 0; j < 2; j++) {
+        for (i = 0; i < 2; i++) {
+            wk = (PLW *)Pull_work(0, 3, 1);
+            if (wk == 0) {
+                return;
+            }
+            wk->move = (void (*)(PLW *))his_mode_move;
+            wk->disp_flags = 1;
+            wk->unk_002 = 0;
+            wk->vel_x = i + 0x18;
+            wk->unk_088 = *(s16 *)&wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+            wk->unk_023 = 7;
+            wk->unk_020 = i;
+            wk->unk_030_bits = 0x40A00000;
+            if (i & 1) {
+                wk->unk_034_bits = 0x42640000;
+            } else {
+                wk->unk_034_bits = 0x42480000;
+            }
+            wk->unk_022 = j;
+            if (wk->unk_022 != 0) {
+                wk->unk_038_bits = 0x3C23D70A;
+            } else {
+                wk->unk_038_bits = 0;
+            }
+            *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+            *(Color4f *)&wk->alpha = op_argb_tbl[0];
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))his_mode_move;
+        wk->disp_flags = 0x421;
+        wk->unk_002 = 0;
+        wk->vel_x = 0x1D;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 0;
+        wk->unk_030_bits = 0;
+        wk->unk_034 = his_op02_y[i];
+        wk->unk_038_bits = 0xC4688000;
+        *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(Color4f *)&wk->alpha = op_argb_tbl[3];
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_022 = 0;
+    }
+    wk = (PLW *)Pull_work(0, 3, 0);
+    if (wk == 0) {
+        return;
+    }
+    wk->move = (void (*)(PLW *))his_mode_move;
+    wk->disp_flags = 0x401;
+    wk->unk_002 = 0;
+    wk->vel_x = 3;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = 0;
+    *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+    *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+    *(Color4f *)&wk->alpha = op_argb_tbl[4];
+    wk = (PLW *)Pull_work(0, 3, 0);
+    if (wk == 0) {
+        return;
+    }
+    wk->move = (void (*)(PLW *))his_mode_move;
+    wk->disp_flags = 1;
+    wk->unk_002 = 0;
+    wk->vel_x = 4;
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = 0;
+    *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+    *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+    *(Color4f *)&wk->alpha = op_argb_tbl[0];
+    if (M2C_FIELD(Sys, s16 *, 0xC) == 2) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))his_mode_move;
+        wk->disp_flags = 1;
+        wk->unk_002 = 0;
+        wk->vel_x = 0x17 - M2C_FIELD(Sys, s16 *, 0x10);
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 0;
+        *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(Color4f *)&wk->alpha = op_argb_tbl[0];
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_022 = 0;
+        return;
+    }
+    wk = (PLW *)Pull_work(0, 3, 0);
+    if (wk == 0) {
+        return;
+    }
+    wk->move = (void (*)(PLW *))his_mode_move;
+    wk->disp_flags = 1;
+    wk->unk_002 = 0;
+    if (M2C_FIELD(Sys, s16 *, 0xC) == 0) {
+        wk->vel_x = 0x12;
+    } else {
+        wk->vel_x = 0x1F;
+    }
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = 0;
+    *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+    *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+    *(Color4f *)&wk->alpha = op_argb_tbl[0];
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_022 = 0;
+    wk = (PLW *)Pull_work(0, 3, 0);
+    if (wk == 0) {
+        return;
+    }
+    wk->move = (void (*)(PLW *))his_mode_move;
+    wk->disp_flags = 1;
+    wk->unk_002 = 0;
+    if (M2C_FIELD(Sys, s16 *, 0xC) == 0) {
+        wk->vel_x = M2C_FIELD(Sys, s16 *, 0xA) + 0x13;
+    } else {
+        wk->vel_x = op_free + 0x13;
+    }
+    wk->unk_088 = *(s16 *)&wk->vel_x;
+    wk->unk_02C = model_work + 0x40;
+    wk->unk_023 = 0;
+    *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+    *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+    *(Color4f *)&wk->alpha = op_argb_tbl[0];
+    wk->timer = 0;
+    wk->timer2 = 0;
+    wk->unk_022 = 0;
+}
