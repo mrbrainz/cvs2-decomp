@@ -24,7 +24,48 @@ void SerifuMove(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/serifu", SerifuDraw);
+typedef struct { s8 s[16]; } SERIFU_STR;
+extern SERIFU_STR SerifuWork[6];
+extern SERIFU_STR *CS_net_vsconf;
+extern s8 USER_PL_ID;
+static void serifu_window(s8 pl);
+void nfSetColor(s32 col);
+void nfDisp(s8 *str, f32 x, f32 y, f32 z);
+void SerifuDraw(void);
+void SerifuDraw(void) {
+    s8 n;
+    s32 i;
+    s8 *p;
+    s32 j;
+    s32 k;
+    s8 buf[17];
+
+    n = Sys->unk_030;
+    if (n != 0x60) return;
+    if (CS_Pause_Work.unk_00 != 0) return;
+    if (screen_fade_ck(n) != 0) return;
+    if (Sys->unk_03B[0xB] != 5) return;
+    if (Sys->unk_152[0] == 0) return;
+    {
+        for (i = 0; i < 2; i++) {
+            k = player_work[i].unk_542;
+            if (k != 0 && player_work[i].unk_549 == 0) {
+                if (USER_PL_ID == i) {
+                    p = SerifuWork[(s8)k - 1].s;
+                } else {
+                    p = CS_net_vsconf[(s8)k - 1].s;
+                }
+                for (j = 0; j < 16; j++) {
+                    buf[j] = p[j];
+                }
+                buf[16] = 0;
+                nfSetColor(0);
+                nfDisp(buf, (f32)(i * 0x118 + 0x64), 90.0f, 3.9f);
+                serifu_window(i);
+            }
+        }
+    }
+}
 
 static void serifu_move_sub(s8 pl) {
     PLW *wk = &player_work[pl];
