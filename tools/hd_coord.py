@@ -21,6 +21,8 @@ Usage: hd_coord.py init
        hd_coord.py policy list | accept ID [--force] | off ID      automatic approval policies ([policy.ID] in recipes.toml)
        hd_coord.py autoapprove [--dry-run]            apply accepted policies to the candidates waiting for review
        hd_coord.py audit CANDIDATE pass | fail REASON [--note T]   verdict on an automatic approval picked for audit
+       hd_coord.py unapprove CANDIDATE REASON [--note T] [--no-requeue]
+                                                      take an approved file back out of the pack; next recipe queued
        hd_coord.py manifest [--check]                 rewrite assets/hd/pack/manifest.json from coord.db, or verify it
        hd_coord.py reclaim                            expire leases now (also runs every 15 s in serve)"""
 import argparse, base64, hashlib, hmac, http.server, ipaddress, json, os, secrets, shutil, sqlite3, struct, sys
@@ -428,6 +430,63 @@ class Coordinator:
             job = db.execute("SELECT recipe FROM jobs WHERE key = ? AND state = 'queued'", (c["key"],)).fetchone()
             return {"candidate": cid, "state": "rejected", "pack": [], "next": job["recipe"] if job else None,
                     "item": it["state"]}
+
+    def unapprove(self, cid, reason, note=None, requeue=True):
+        """Take an approved candidate back out of the pack: its pack file goes (for the key and every follower that
+        got it) to pack_removed/, a hand-placed file the approval had moved to pack_replaced/ comes back, the pack rows
+        go and the manifest is rewritten. The candidate becomes rejected with `reason`, so the ladder skips recipes weak
+        to it; with `requeue` the next recipe is queued (needs_manual when none is left), unless a job or a candidate
+        in review is already open for the key. An automatic approval waiting for audit counts as a failed audit."""
+        if reason not in hd_recipes.REASONS:
+            raise ValueError(f"reason must be one of {hd_recipes.REASONS}")
+        if note is not None and len(note) > 2000:
+            raise ValueError("note is at most 2,000 characters")
+        with self.tx() as db:
+            c = db.execute("SELECT * FROM candidates WHERE id = ?", (cid,)).fetchone()
+            if c is None or c["state"] != "approved":
+                raise Conflict(f"candidate {cid} is not approved")
+            keys = [r["key"] for r in db.execute("SELECT key FROM pack WHERE candidate_id = ? ORDER BY key", (cid,))]
+            if not keys:
+                raise Conflict(f"candidate {cid} is no longer the pack file of its key (a later approval replaced it)")
+            removed, restored = [], []
+            for key in keys:
+                dst = os.path.join(self.hd, "pack", key + ".png")
+                if os.path.exists(dst):
+                    gone = os.path.join(self.hd, "pack_removed", key + ".png")
+                    os.makedirs(os.path.dirname(gone), exist_ok=True)
+                    shutil.move(dst, gone); removed.append(key)
+                keep = os.path.join(self.hd, "pack_replaced", key + ".png")
+                if os.path.exists(keep):
+                    shutil.move(keep, dst); restored.append(key)
+                db.execute("DELETE FROM pack WHERE key = ?", (key,))
+                if key != c["key"]:
+                    db.execute("UPDATE items SET state = 'follows', updated = ? WHERE key = ?", (self.now(), key))
+            audited = c["audit"] == "pending"
+            db.execute("UPDATE candidates SET state = 'rejected', reason = ?, note = coalesce(?, note), reviewed = ?, "
+                       "audit = CASE WHEN audit = 'pending' THEN 'failed' ELSE audit END, "
+                       "audited = CASE WHEN audit = 'pending' THEN ? ELSE audited END WHERE id = ?",
+                       (reason, note, self.now(), self.now(), cid))
+            self.event(db, "unapproved", c["key"], c["job_id"], candidate=cid, reason=reason, note=note, keys=keys,
+                       restored=restored)
+            rep_key, nxt = c["key"], None
+            busy = db.execute("SELECT 1 FROM jobs WHERE key = ? AND state IN ('queued', 'leased')", (rep_key,)).fetchone() or \
+                db.execute("SELECT 1 FROM candidates WHERE key = ? AND state = 'in_review'", (rep_key,)).fetchone()
+            if busy:
+                state = db.execute("SELECT state FROM items WHERE key = ?", (rep_key,)).fetchone()["state"]
+            elif requeue:
+                self._queue_next(db, rep_key)
+                job = db.execute("SELECT recipe FROM jobs WHERE key = ? AND state = 'queued'", (rep_key,)).fetchone()
+                nxt = job["recipe"] if job else None
+                state = db.execute("SELECT state FROM items WHERE key = ?", (rep_key,)).fetchone()["state"]
+            else:
+                db.execute("UPDATE items SET state = 'needs_manual', updated = ? WHERE key = ?", (self.now(), rep_key))
+                state = "needs_manual"
+            self.write_manifest(db)
+        suspended = False
+        if audited and (c["approved_by"] or "").startswith("policy:"):
+            suspended = self._check_suspend(c["approved_by"][7:].split("@")[0])
+        return {"candidate": cid, "state": "rejected", "removed": removed, "restored": restored, "next": nxt,
+                "item": state, "suspended": suspended}
 
     def _from_pipeline(self, db, key, path):
         sha = hashlib.sha256(read_bytes(path)).hexdigest()
@@ -1147,6 +1206,11 @@ def make_handler(co):
                     r = co.regenerate(body.get("reason"), body.get("note"), body.get("recipe"), bool(body.get("dry_run")),
                                       stale=bool(body.get("stale")), **sel)
                     return self.reply(200, {"ok": True, **r})
+                if self.path == "/api/unapprove":
+                    if not local:
+                        return self.reply(403)
+                    r = co.unapprove(int(body["candidate"]), body.get("reason"), body.get("note"), bool(body.get("requeue", True)))
+                    return self.reply(200, {"ok": True, **r})
                 if self.path in ("/api/calibrate", "/api/policy", "/api/autoapprove"):
                     if not local:
                         return self.reply(403)
@@ -1254,6 +1318,8 @@ def main(argv=None):
     p.add_argument("--from-file", help="key list from a test build, one per line")
     p.add_argument("--reason", required=True, choices=hd_recipes.REASONS); p.add_argument("--note")
     p.add_argument("--recipe", help="queue this recipe instead of the next ladder recipe"); p.add_argument("--dry-run", action="store_true")
+    p = sub.add_parser("unapprove"); p.add_argument("candidate", type=int); p.add_argument("reason", choices=hd_recipes.REASONS)
+    p.add_argument("--note"); p.add_argument("--no-requeue", action="store_true", help="leave the key needs_manual")
     p = sub.add_parser("manifest"); p.add_argument("--check", action="store_true")
     p = sub.add_parser("calibrate"); p.add_argument("--per", type=int, default=40); p.add_argument("--class", dest="cls")
     p.add_argument("--recipe"); p.add_argument("--seed", type=int); p.add_argument("--report", action="store_true")
@@ -1335,6 +1401,11 @@ def main(argv=None):
         for s_ in r["skipped"]:
             print(f"skipped {s_['key']}: {s_['why']}")
         print(f"{r['selected']} pack keys selected, {len(r['queued'])} {'would be ' if a.dry_run else ''}queued, {len(r['skipped'])} skipped")
+    elif a.cmd == "unapprove":
+        try:
+            print(json.dumps(co.unapprove(a.candidate, a.reason, a.note, not a.no_requeue)))
+        except Conflict as e:
+            sys.exit(str(e))
     elif a.cmd == "manifest":
         if a.check:
             r = co.check_manifest()

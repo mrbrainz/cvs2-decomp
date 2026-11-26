@@ -91,7 +91,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     if method == "POST" {
         const LEGACY: [&str; 7] = ["/api/local-run/start", "/api/local-run/stop", "/api/local-run/seed", "/api/local-run/plan", "/api/ladder/start", "/api/ladder/stop", "/api/ladder/loop"];
-        const KNOWN: [&str; 15] = ["/api/gallery/processes", "/api/gallery/review", "/api/gallery/regenerate", "/api/gallery/calibrate", "/api/gallery/policy", "/api/gallery/autoapprove", "/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/gatefix", "/api/ladder/integrate"];
+        const KNOWN: [&str; 16] = ["/api/gallery/unapprove", "/api/gallery/processes", "/api/gallery/review", "/api/gallery/regenerate", "/api/gallery/calibrate", "/api/gallery/policy", "/api/gallery/autoapprove", "/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/gatefix", "/api/ladder/integrate"];
         let Mode::Cvs2(root) = mode else { return Response::empty(501) };
         if LEGACY.contains(&path) || path == "/api/ladder/integrate" {
             return legacy();
@@ -108,6 +108,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
             "/api/gallery/review" => crate::gallery::review(root, crate::gallery::coord_addr(), body),
             "/api/gallery/regenerate" => crate::gallery::regenerate(crate::gallery::coord_addr(), body),
             "/api/gallery/processes" => crate::hdpipe::action(root, body),
+            "/api/gallery/unapprove" => crate::gallery::unapprove(root, crate::gallery::coord_addr(), body),
             "/api/gallery/calibrate" | "/api/gallery/policy" | "/api/gallery/autoapprove" => {
                 crate::gallery::automation_post(crate::gallery::coord_addr(), &path[13..], body)
             }

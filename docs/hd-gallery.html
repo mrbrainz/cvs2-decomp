@@ -90,6 +90,7 @@ img{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-d
 <div id="rev"><button class="ap" id="approve" title="copies post.png to assets/hd/pack (key and its followers)">approve</button>
 <select id="reason"></select><input id="note" type="text" maxlength="2000" placeholder="note (optional)"><button class="rj" id="reject" title="keeps the candidate; queues the next recipe">reject</button>
 <select id="rrecipe" title="recipe for the regeneration (default: next ladder recipe not weak to the reason)"></select><button class="rg" id="regen" title="queues this key again; the pack file stays until a replacement is approved">regenerate</button>
+<button class="rj" id="unapp" title="takes this file out of the pack now (kept in assets/hd/pack_removed/; a hand-placed file it replaced comes back), rejects the candidate with the reason and queues the next recipe">unapprove</button>
 <span id="rmsg"></span></div><div id="score"></div></div></div>
 <script>
 let group="",offset=0,data=null,gen=0;const $=s=>document.querySelector(s);
@@ -178,7 +179,7 @@ function revBar(){const pc=packCand(cur),dc=decidable(cand),rg=!dc&&!!(cand?cand
  $("#rev").style.display=cand||rg?"flex":"none";
  reasonOpts($("#reason"),rg?"regenerate reason...":"reject reason...");
  const rr=$("#rrecipe"),rv=rr.value;rr.replaceChildren(new Option("next ladder recipe",""),...recipes.map(r=>new Option(r,r)));rr.value=recipes.includes(rv)?rv:"";
- for(const id of ["#approve","#reject"])$(id).hidden=rg;for(const id of ["#regen","#rrecipe"])$(id).hidden=!rg;
+ for(const id of ["#approve","#reject"])$(id).hidden=rg;for(const id of ["#regen","#rrecipe","#unapp"])$(id).hidden=!rg;$("#unapp").disabled=!up;if(!uarm||!cand||uarm!==cand.id)unReset();
  for(const id of ["#approve","#reject","#reason","#note"])$(id).disabled=rg?!up:!ok;$("#regen").disabled=$("#rrecipe").disabled=!up;
  if(rg)$("#rmsg").textContent=up?`pack file is candidate #${(cand||pc).id}: regenerate queues the key again and keeps this file until a replacement is approved`:"coordinator offline: start hd_coord.py serve";
  else if(au&&up)$("#rmsg").textContent=`automatic approval by ${cand.approved_by.slice(7)} picked for audit: pass keeps it, fail queues the key again (the pack file stays until a replacement is approved)`;
@@ -186,6 +187,24 @@ function revBar(){const pc=packCand(cur),dc=decidable(cand),rg=!dc&&!!(cand?cand
 async function regenCall(body){let r,d;try{r=await fetch("/api/gallery/regenerate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}return[r.status,d]}
 const regenMsg=d=>(d.dry_run?"would queue ":"queued ")+(d.queued.length?d.queued.map(q=>`${q.key} (${q.recipe})`).slice(0,6).join(", ")+(d.queued.length>6?` and ${d.queued.length-6} more`:""):"nothing")+
  (d.skipped.length?` · skipped ${d.skipped.length}: `+d.skipped.slice(0,3).map(s=>`${s.key}: ${s.why}`).join("; "):"");
+// Unapprove: the first click arms it ("confirm unapprove"), the second sends it (no window.confirm in the app's webview).
+let uarm=null;const unReset=()=>{uarm=null;$("#unapp").textContent="unapprove"};
+$("#unapp").onclick=async()=>{const reason=$("#reason").value,note=$("#note").value.trim(),it=cur,c=cand||packCand(cur);
+ if(!c)return;if(!reason){$("#rmsg").textContent="pick a reason first";return}
+ if(uarm!==c.id){uarm=c.id;$("#unapp").textContent="confirm unapprove";$("#rmsg").textContent=`click "confirm unapprove" to take candidate #${c.id} out of the pack (${reason}); anything else cancels`;return}
+ unReset();$("#unapp").disabled=true;$("#rmsg").textContent="sending...";
+ const body={candidate:c.id,reason};if(note)body.note=note;
+ let r,d;try{r=await fetch("/api/gallery/unapprove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}
+ if(cur!==it)return;$("#unapp").disabled=false;
+ if(r.status!==200){$("#rmsg").textContent=`refused (${r.status}): ${d.error||"?"}`;return}
+ $("#note").value="";const msg=`unapproved #${c.id} (${reason}): ${d.removed.length} pack file(s) removed`+(d.restored.length?`, the earlier hand-placed file is back`:"")+
+  ` · ${d.next?`next recipe ${d.next} queued`:`key is ${d.item}`}`+(d.suspended?" · its policy is suspended":"");
+ const fresh=await (await fetch(`/api/gallery/items?key=${encodeURIComponent(it.key)}`)).json();const ni=fresh.items&&fresh.items[0];
+ if(ni){Object.assign(it,ni);const card=[...document.querySelectorAll("#grid .c")].find(x=>x._it===it);if(card){const s_=card.querySelector(".strip");if(s_)s_.remove();if(it.candidates.length)card.appendChild(strip(it));
+  const bx=card.querySelectorAll(".pair .box")[1];if(bx)bx.innerHTML=it.done?`<img src="/gallery/hd/${enc(it.key)}?t=${Date.now()}">`:`<span class="none">not yet</span>`;
+  const rg=card.querySelector(".rgc");if(rg&&!packCand(it))rg.remove()}}
+ if(cur===it){openModal(it,(it.candidates||[]).find(x=>x.id===c.id)||null);$("#rmsg").textContent=msg}};
+$("#reason").addEventListener("change",unReset);
 $("#regen").onclick=async()=>{const reason=$("#reason").value,note=$("#note").value.trim(),recipe=$("#rrecipe").value,it=cur;
  if(!reason){$("#rmsg").textContent="pick a reason first";return}
  const body={key:it.key,reason};if(note)body.note=note;if(recipe)body.recipe=recipe;$("#regen").disabled=true;$("#rmsg").textContent="sending...";
@@ -324,7 +343,7 @@ function renderPolicies(){const t=$("#ptab");t.replaceChildren();if(!ast||!ast.p
 function renderEvents(){const e=$("#aevents");e.innerHTML=(ast&&ast.events||[]).slice(0,6).map(v=>{const d=Object.entries(v).filter(([k,x])=>x!==null&&!["t","kind","groups"].includes(k)).map(([k,x])=>`${k} ${typeof x==="object"?JSON.stringify(x):x}`).join(", ");return`${ago(v.t)} · <b>${esc(v.kind)}</b> ${esc(d)}`}).join("<br>")}
 async function pollAuto(){clearTimeout(autoTimer);let d;try{const r=await fetch("/api/gallery/automation");d=await r.json().catch(()=>({error:"bad reply"}));if(!r.ok&&!d.error)d.error="status "+r.status}catch(e){d={error:e.message}}
  ast=d;const a=d.activity||{},key=a.started+a.state;
- if(lastAct&&lastAct.startsWith(a.started||"")&&lastAct!==key&&a.state!=="running"){$("#amsg").textContent=actText(a);if(a.kind==="autoapprove"||a.kind==="calibrate")load(false);
+ if(lastAct&&lastAct.startsWith(a.started||"")&&lastAct!==key&&a.state!=="running"){$("#amsg").textContent=actText(a);if(a.kind==="autoapprove")load(true);else if(a.kind==="calibrate")load(false);
   if(a.kind==="autoapprove preview"&&a.state==="done"){armed=(a.result.approved||[]).length||null;if(!armed)$("#amsg").textContent+=" (nothing to approve)"}}
  lastAct=key;renderAuto();autoTimer=setTimeout(pollAuto,a.state==="running"?1500:15000)}
 async function autoCall(path,body){let r,d;try{r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){d={error:e.message};r={status:0}}return[r.status,d]}

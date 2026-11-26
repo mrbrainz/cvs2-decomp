@@ -640,3 +640,50 @@ pub fn automation_post(addr: Result<std::net::SocketAddr, String>, action: &str,
         Err(e) => (502, json!({"error": e})),
     }
 }
+
+/// POST /api/gallery/unapprove {candidate, reason, note?, requeue?}: take an approved candidate back out of the pack
+/// (the coordinator's loopback /api/unapprove moves the file aside and queues the next recipe); checked, forwarded.
+pub fn unapprove(root: &Path, addr: Result<std::net::SocketAddr, String>, body: &[u8]) -> (u16, Value) {
+    let bad = |m: &str| (400, json!({"error": m}));
+    let Ok(Value::Object(v)) = serde_json::from_slice::<Value>(body) else { return bad("body must be a JSON object") };
+    if let Some(k) = v.keys().find(|k| !matches!(k.as_str(), "candidate" | "reason" | "note" | "requeue")) {
+        return bad(&format!("unknown field {k}"));
+    }
+    let Some(cid) = v.get("candidate").and_then(Value::as_u64) else { return bad("candidate must be a candidate id") };
+    let reason = match v.get("reason").and_then(Value::as_str) {
+        Some(r) if !r.is_empty() && r.len() <= 64 => r,
+        _ => return bad("unapprove needs a reason"),
+    };
+    let mut out = json!({"candidate": cid, "reason": reason});
+    match v.get("note") {
+        None | Some(Value::Null) => {}
+        Some(Value::String(n)) if n.chars().count() <= 2000 => {
+            if !n.trim().is_empty() {
+                out["note"] = json!(n.trim())
+            }
+        }
+        _ => return bad("note must be text of at most 2000 characters"),
+    }
+    match v.get("requeue") {
+        None | Some(Value::Null) => {}
+        Some(Value::Bool(b)) => out["requeue"] = json!(b),
+        _ => return bad("requeue must be true or false"),
+    }
+    let addr = match addr {
+        Ok(a) => a,
+        Err(e) => return (503, json!({"error": e})),
+    };
+    match coord_call(addr, "POST", "/api/unapprove", Some(out.to_string().as_bytes())) {
+        Ok((200, r)) => {
+            // the cached index re-checks the pack files that went or came back
+            let keys: Vec<String> = ["removed", "restored"].iter().flat_map(|f| r[*f].as_array().cloned().unwrap_or_default())
+                .filter_map(|k| k.as_str().map(|k| format!("{k}.png"))).collect();
+            if !keys.is_empty() {
+                refresh_keys(root, &keys);
+            }
+            (200, r)
+        }
+        Ok((st, r)) => (st, if r.is_null() { json!({"error": format!("coordinator answered {st}")}) } else { r }),
+        Err(e) => (502, json!({"error": e})),
+    }
+}
