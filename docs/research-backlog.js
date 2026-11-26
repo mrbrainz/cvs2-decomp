@@ -75,27 +75,6 @@
     "note": "2026-11-23: renumbered from R132 (older notes, HISTORY and STATUS use R132). 2026-11-03: parked after repeated hand attempts. 2026-11-03 later: rs_sel_main MATCHED (block-scope `extern SelW SelectWork;` struct view inside the function makes MWCC emit lui at per access; the file-scope u8[] decl stays). Only pls2f/type05_pos_set remains. Try the same trick (block-scope struct extern) on other near-misses with lui-at-per-access diffs. 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "D32",
-    "order": 190,
-    "phase": "T1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "D29"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-swarm.md (D29 run 7 notes)",
-     "try/scratch/swarm_d29_7/all_results.txt",
-     ".claude/agents/swarm-matcher.md"
-    ],
-    "title": "D29 run 7 near misses and the 57 band targets with an older D29 pass",
-    "description": "2026-11-25, after D29 run 7: 26 targets ended diff 6-67 in TU context (best drafts in try/scratch/swarm_d29_7*/raw_results.txt), e.g. staff_roll01 6, pl2f_sp02 6, dm06_id05_init 8, pet1e/mv03_02 8, entry_mv03 9, SerifuDraw 11, pshl25_00_mov0 11, esel_tr_ratio 12, dm23_cam_shake_mov 12, cptrans_shd 14, CS_PauseCheckSub 18, bat_800_init 22 (D19-like register shift), cursor_sub2 25, esel_init_sub 25, EndingNameSet 28, plCalcAddress 28, tk_block_mv 32, ge_model_009_sub 32, option_set_common_sub 36 (float colouring), hit_back_sub 38, mes_yesno_put 41 (D30 float-literal folding), CS_PauseMove041 48, esel_crsini_sub 54, recover_hp_calc_s 60, possibility_buy_goods 67. continue/cont_set_0000 matches only through (&player_work[i].unk_4D0)[1]: add a real s16 PLW field at 0x4D2 (pl_entry_mv00 reads the same offset as *(s16 *)wk->unk_4D2) and land it by hand. 57 more 51-150 targets had one D29 pass before the R240 draft refresh; run 7 found most 'blocked' targets stale, so give them one closer pass. pl_1B4C80/pl_sel_sub_end_ck carries a stale submitted MATCH flag (claim and reopen refuse) and tk_32FD80/tk_string_mv_00 a NULL owner (TD-104).",
-    "done_when": "Every listed near miss and every one of the 57 has had one more Opus closer pass (integrated or RESULT recorded); cont_set_0000 landed or its PLW field rejected with evidence; game INCLUDE_ASM before/after in the note.",
-    "note": "2026-11-26 run d33-1: ge_model_009_sub matched (3fb2cc09); possibility_buy_goods 67 -> 53 (case 2 s8 temp and t/price/sum colouring); cursor_sub2 claimed but not started (stop mark). The remaining D32 targets are in try/scratch/d33_run1/batches.txt (lines 5-13, after the D33 near misses); cont_set_0000 not attempted. 2026-11-26 run d33-2: the 26 run 7 near misses all had a pass (matched pl2f_sp02, mv03_02, pshl25_00_mov0, SerifuDraw, esel_tr_ratio, dm23_cam_shake_mov, CS_PauseCheckSub, bat_800_init, esel_crsini_sub, tk_block_mv, option_set_common_sub, mes_yesno_put; cursor_sub2 25 -> 7). Round 3 took 34 of the 61 band targets with only a pre-refresh D29 pass (try/scratch/d33_run1/batches3.txt lines 1-7, 28 tucmp MATCH, 26 integrated incl. preps d9734cf2, 25741ba0, 6c0bd3b3, 65aa6aea); lines 8-13 (27 targets) are untried, dm02_move_003 is in state rejected. cont_set_0000 still not attempted. Stays Ready.",
-    "origin": "2026-11-25 D29 run 7 closeout (Opus 5.5 session)"
-   },
-   {
     "id": "D34",
     "order": 192,
     "phase": "T1",
@@ -112,7 +91,7 @@
      ".claude/agents/swarm-matcher.md"
     ],
     "title": "D33 run leftovers: near misses diff 2-20 and four parked matches",
-    "description": "2026-11-26, after D33 runs d33-1/d33-2. Best drafts in try/scratch/d33_run1/results.txt. Near misses: pl_sel_sub_pl 2 (addu idx+Sys order), esel_work_mov11 2 (bne operand order), pet1e_pos_set 2 (entry copy order), nwSetMenu_Invitation 4, gr_data_sel 4 (shot_ok_ck delay slot), AR_set_effect_model 6, oshi_check 6, staff_roll01 6, ExpandFont 6, pshl22_00_int 6, cursor_sub2 7, nwSetMenu_BalloonMessage 8, dm06_id05_init 8, entry_mv03 9, dm20_01_work_move_03 10, cmdbuffsubput 12, AR_texture_work_start 12, cptrans_shd 14, dm23_cam_init 15, sel_init 16, Replay_play_sub 16, EndingNameSet 18, plmemCompact 20. Parked: camera_142AB0/camera_set_on_cockpit_grid (tucmp MATCH but 30 ELF bytes differ near 0x143808, likely a wrong symbol in a relocation; tucmp ignores symbol names); win/set_mess_adrs (MATCH with the u16 prep d9734cf2, but the C definition changes static caller win_message, 26 bytes at 0x14F534-0x14F5C9); dm02/dm02_move_012 (MATCH only with dm02_move_008 static, which needs the dm02_id_jmp__38 function table in asm/data/dm02.data.s moved to C data; diff 24 otherwise); fog/fog_enable_set (matches only with volatile stack floats, not accepted).",
+    "description": "2026-11-26, after D33 runs d33-1/d33-2. Best drafts in try/scratch/d33_run1/results.txt. Near misses: pl_sel_sub_pl 2 (addu idx+Sys order), esel_work_mov11 2 (bne operand order), pet1e_pos_set 2 (entry copy order), nwSetMenu_Invitation 4, gr_data_sel 4 (shot_ok_ck delay slot), AR_set_effect_model 6, oshi_check 6, staff_roll01 6, ExpandFont 6, pshl22_00_int 6, cursor_sub2 7, nwSetMenu_BalloonMessage 8, dm06_id05_init 8, entry_mv03 9, dm20_01_work_move_03 10, cmdbuffsubput 12, AR_texture_work_start 12, cptrans_shd 14, dm23_cam_init 15, sel_init 16, Replay_play_sub 16, EndingNameSet 18, plmemCompact 20. Parked: camera_142AB0/camera_set_on_cockpit_grid (tucmp MATCH but 30 ELF bytes differ near 0x143808, likely a wrong symbol in a relocation; tucmp ignores symbol names); win/set_mess_adrs (MATCH with the u16 prep d9734cf2, but the C definition changes static caller win_message, 26 bytes at 0x14F534-0x14F5C9); dm02/dm02_move_012 (MATCH only with dm02_move_008 static, which needs the dm02_id_jmp__38 function table in asm/data/dm02.data.s moved to C data; diff 24 otherwise); fog/fog_enable_set (matches only with volatile stack floats, not accepted). Added 2026-11-26 after run d33-3: dm20_1701B0/dm20_mes_move 2 (addu a0,v1,a0 operand order), camera_142AB0/camera_set_on_demo_grid 8 and camera_set_on_ad_demo_grid 8 (lhu + ori 0xFFFF; and, mul.s f0/f1 swap), ce/mes_window 8, pl_1B4C80/sel_exit 16 (case 1 t1/a1), tk_305B30/tk_lever_ck4 20, cs_13B5A0/plDrawPixel 32 (prep: s32 return), sign/sign_type00_set 100 (never worked, stale claim). Parked: camera_142AB0/camera_set_on_net_grid (tucmp MATCH, relocs agree, but 23 bytes of camera_set_on_cockpit_grid at 0x143808 change, the same spot as the cockpit park) and cs_2DACE0/CS_PauseInit (MATCH with anon_233_003D29A0 in C data, but 24 bytes of static draw_mado at 0x2DB810 change). Drafts in try/scratch/d33_run1/results.txt.",
     "done_when": "Every listed near miss has had one more Opus closer pass (integrated or RESULT recorded); each park landed or its blocker filed with evidence; game INCLUDE_ASM before/after in the note.",
     "note": "",
     "origin": "2026-11-26 D33 run d33-2 closeout (Opus 5.5 session)"
@@ -183,6 +162,7 @@
    "D29",
    "D30",
    "D31",
+   "D32",
    "D33"
   ]
  },

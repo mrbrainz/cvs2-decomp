@@ -467,6 +467,27 @@
   "origin": "2026-11-24 D29 leftovers (Opus 5.5 session)"
  },
  {
+  "id": "D32",
+  "order": 190,
+  "phase": "T1",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D29"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-swarm.md (D29 run 7 notes)",
+   "try/scratch/swarm_d29_7/all_results.txt",
+   ".claude/agents/swarm-matcher.md"
+  ],
+  "title": "D29 run 7 near misses and the 57 band targets with an older D29 pass",
+  "description": "2026-11-25, after D29 run 7: 26 targets ended diff 6-67 in TU context (best drafts in try/scratch/swarm_d29_7*/raw_results.txt), e.g. staff_roll01 6, pl2f_sp02 6, dm06_id05_init 8, pet1e/mv03_02 8, entry_mv03 9, SerifuDraw 11, pshl25_00_mov0 11, esel_tr_ratio 12, dm23_cam_shake_mov 12, cptrans_shd 14, CS_PauseCheckSub 18, bat_800_init 22 (D19-like register shift), cursor_sub2 25, esel_init_sub 25, EndingNameSet 28, plCalcAddress 28, tk_block_mv 32, ge_model_009_sub 32, option_set_common_sub 36 (float colouring), hit_back_sub 38, mes_yesno_put 41 (D30 float-literal folding), CS_PauseMove041 48, esel_crsini_sub 54, recover_hp_calc_s 60, possibility_buy_goods 67. continue/cont_set_0000 matches only through (&player_work[i].unk_4D0)[1]: add a real s16 PLW field at 0x4D2 (pl_entry_mv00 reads the same offset as *(s16 *)wk->unk_4D2) and land it by hand. 57 more 51-150 targets had one D29 pass before the R240 draft refresh; run 7 found most 'blocked' targets stale, so give them one closer pass. pl_1B4C80/pl_sel_sub_end_ck carries a stale submitted MATCH flag (claim and reopen refuse) and tk_32FD80/tk_string_mv_00 a NULL owner (TD-104).",
+  "done_when": "Every listed near miss and every one of the 57 has had one more Opus closer pass (integrated or RESULT recorded); cont_set_0000 landed or its PLW field rejected with evidence; game INCLUDE_ASM before/after in the note.",
+  "note": "2026-11-26 run d33-1: ge_model_009_sub matched (3fb2cc09); possibility_buy_goods 67 -> 53 (case 2 s8 temp and t/price/sum colouring); cursor_sub2 claimed but not started (stop mark). The remaining D32 targets are in try/scratch/d33_run1/batches.txt (lines 5-13, after the D33 near misses); cont_set_0000 not attempted. 2026-11-26 run d33-2: the 26 run 7 near misses all had a pass (matched pl2f_sp02, mv03_02, pshl25_00_mov0, SerifuDraw, esel_tr_ratio, dm23_cam_shake_mov, CS_PauseCheckSub, bat_800_init, esel_crsini_sub, tk_block_mv, option_set_common_sub, mes_yesno_put; cursor_sub2 25 -> 7). Round 3 took 34 of the 61 band targets with only a pre-refresh D29 pass (try/scratch/d33_run1/batches3.txt lines 1-7, 28 tucmp MATCH, 26 integrated incl. preps d9734cf2, 25741ba0, 6c0bd3b3, 65aa6aea); lines 8-13 (27 targets) are untried, dm02_move_003 is in state rejected. cont_set_0000 still not attempted. Stays Ready. 2026-11-26 run d33-3: lines 8-13 worked (25 of 27; sign_type00_set was held by a stale swarm-d29-5-w5 claim, recovered, moved to D34), 18 tucmp MATCH, 16 integrated (gate 14 + omake_set04_sub, set_col_02 by hand with local initializers to C data); camera_set_on_net_grid and CS_PauseInit reverted for changing a neighbour's bytes (D34). cont_set_0000 landed (9003b06c) through (&player_work[i].unk_4D0)[1]; the s16 PLW field at 0x4D2 is rejected: the target computes the address (addiu a0,v1,0x4D2; lh a0,0(a0)) and a field or *(s16 *) cast folds the offset into the lh (tucmp 4 diff lines). Game INCLUDE_ASM 226 -> 209. Done: every band target had its pass; leftovers in D34.",
+  "origin": "2026-11-25 D29 run 7 closeout (Opus 5.5 session)"
+ },
+ {
   "id": "D31",
   "order": 191,
   "phase": "T1",
