@@ -140,7 +140,7 @@ extern u8 draw_dm00[];
 M2C_UNK Dm06_set();
 M2C_UNK load_win_message();
 M2C_UNK sdContVoiceLoadN();
-M2C_UNK set_mess_adrs(s8, s32);
+M2C_UNK set_mess_adrs(s8, u16);
 extern s8 mes_end;
 extern s16 mes_kind;
 extern s8 mes_r_no;
