@@ -181,27 +181,6 @@
     "done_when": "A PNG of the arcade staff roll in the cvs2 player shows DECOMP & PORT / MR BRAINZ / LLM VIBES as the first entry in the game's style, followed by the unchanged original roll; P68 parity unchanged; table and draw addresses recorded in port/recomp/README.md."
    },
    {
-    "id": "P95",
-    "order": 28,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P92",
-     "P93",
-     "P94",
-     "P87",
-     "P112"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Frame rate (P34)"
-    ],
-    "title": "Full speed acceptance: live fights hold full rate",
-    "description": "Measure a live single match (three rounds, two pads, supers and effects) on the heaviest stage found in P87 with the native VU1 path and paced output. If the rate still drops, profile and file the remaining cost (GS worker, game draw code, present) as tickets before closing.",
-    "done_when": "The live match holds 59.94 flips/s with no frame over 2 vsyncs on the reference Mac; the profile and the measurement are in port/recomp/README.md."
-   },
-   {
     "id": "P102",
     "order": 51,
     "phase": "Q9",
@@ -1060,6 +1039,7 @@
    "P92",
    "P93",
    "P94",
+   "P95",
    "P96",
    "P97",
    "P98",
