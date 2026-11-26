@@ -463,7 +463,104 @@ static s32 vm_ok_ck(void) {
     return !(mc_vm_f & (1 << mc_w[1])) ? 0 : 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_mes_disp);
+extern char **menu_mes_tbl_003BA4A0[];
+extern char anon_975[];
+extern char anon_976[];
+extern char anon_977[];
+extern char anon_978[];
+extern char anon_979[];
+void gfDisp_yu(f32 x, s32 col, f32 y, char *str);
+static void mc_mes_disp(void);
+static void mc_mes_disp(void) {
+    char buf[80];
+    char **m;
+    f32 x;
+
+    if (mc_mes_on != 0) {
+        m = menu_mes_tbl_003BA4A0[mc_mes_no];
+        strcpy(buf, m[0]);
+        switch (mc_mes_no) {
+        case 0x3:
+        case 0x10:
+        case 0x16:
+        case 0x22:
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 355.0f, buf);
+            if (vm_date_flag == mc_w[1]) {
+                sprintf(buf, anon_975, vm_date_w.unk_0, vm_date_w.unk_2[0], vm_date_w.unk_2[1],
+                        vm_date_w.unk_2[2], vm_date_w.unk_2[3], vm_date_w.unk_2[4]);
+                gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 383.0f, buf);
+            }
+            break;
+        case 0x12:
+        case 0x18:
+        case 0x24:
+            x = (f32)((u32)(0x280 - strlen(buf) * 10) / 2);
+            gfDisp_yu(x, 0, 355.0f, buf);
+            switch (mc_w[2] & 0xF0) {
+            case 0x0:
+            case 0x20:
+            case 0x30:
+            case 0x50:
+            case 0x60:
+                sprintf(buf, anon_976, 0x6E);
+                break;
+            case 0x10:
+                sprintf(buf, anon_976, 0xA6);
+                break;
+            case 0x40:
+                sprintf(buf, anon_976, 0x77);
+                break;
+            case 0x70:
+                sprintf(buf, anon_976, 0x3E7);
+                break;
+            }
+            gfDisp_yu((180.0f + x) - 1.0f, 4, 355.0f, buf);
+            strcpy(buf, m[1]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 383.0f, buf);
+            break;
+        case 0x2F:
+        case 0x35:
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 300.0f, buf);
+            strcpy(buf, m[1]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 328.0f, buf);
+            strcpy(buf, m[2]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 356.0f, buf);
+            strcpy(buf, m[3]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 384.0f, buf);
+            break;
+        case 0x30:
+        case 0x31:
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 328.0f, buf);
+            strcpy(buf, m[1]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 356.0f, buf);
+            break;
+        case 0x32:
+        case 0x33:
+        case 0x34:
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 314.0f, buf);
+            strcpy(buf, m[1]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 342.0f, buf);
+            strcpy(buf, m[2]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 370.0f, buf);
+            break;
+        default:
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 355.0f, buf);
+            strcpy(buf, m[1]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2), 0, 383.0f, buf);
+            break;
+        }
+        switch (mc_mes_no) {
+        case 0x2D:
+            strcpy(buf, m[0]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2 + 0x17C), 4, 383.0f, mc_w[1] == 0 ? anon_977 : anon_978);
+            break;
+        case 0x33:
+            strcpy(buf, m[1]);
+            gfDisp_yu((f32)((u32)(0x280 - strlen(buf) * 10) / 2 + 0x10E), 4, 342.0f, anon_979);
+            break;
+        }
+    }
+}
 
 extern s32 as_mode_f;
 void memory_card_move_init(void) {
