@@ -1288,11 +1288,96 @@ void ge_model_010(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_011);
+void op_item_flash_sub(PLW *);
+void ge_model_011(PLW *arg0);
+void ge_model_011(PLW *arg0) {
+    struct ge_vec4 { f32 x,y,z,w; };
+    extern struct ge_vec4 op_argb_tbl[];
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        arg0->unk_002 = 1;
+        arg0->unk_020 = ge_no;
+        arg0->unk_005 = 0;
+        if (arg0->unk_022 == ge_no) {
+            *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+        } else {
+            *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+        }
+        switch ((u8)arg0->unk_08F) {
+        case 0:
+            if (arg0->unk_022 == 9) {
+                arg0->unk_030_bits = 0x4108A3D7;
+            }
+            break;
+        case 1:
+            if (arg0->unk_022 == 8) {
+                arg0->unk_030_bits = 0x4108A3D7;
+            }
+            break;
+        case 2:
+            if (arg0->unk_022 == 0xC) {
+                arg0->unk_030_bits = 0x4108A3D7;
+            }
+            break;
+        }
+    case 1:
+        if (edit_dead_check((s32)arg0) == 0) {
+            if (arg0->unk_020 != ge_no) {
+                arg0->unk_004++;
+                arg0->timer = 6;
+                arg0->unk_020 = ge_no;
+            } else if ((u8)arg0->unk_08F == 0) {
+                if (arg0->unk_022 == ge_no) {
+                    if (ge_gauge[mc_id] == arg0->unk_022) {
+                        op_item_flash_sub(arg0);
+                    } else {
+                        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+                    }
+                } else if (ge_gauge[mc_id] == arg0->unk_022) {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[8];
+                } else {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+                }
+            }
+        }
+        break;
+    case 2:
+        if (edit_dead_check((s32)arg0) == 0) {
+            arg0->timer--;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                if ((u8)arg0->unk_08F == 0) {
+                    if (arg0->unk_022 == ge_no) {
+                        if (ge_gauge[mc_id] == arg0->unk_022) {
+                            op_item_flash_sub(arg0);
+                        } else {
+                            *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+                        }
+                    } else if (ge_gauge[mc_id] == arg0->unk_022) {
+                        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[8];
+                    } else {
+                        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+                    }
+                } else if (arg0->unk_022 == ge_no) {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+                } else {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+                }
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 struct ge_vec4 { f32 x,y,z,w; };
 extern struct ge_vec4 op_argb_tbl[];
-void op_item_flash_sub(PLW *);
 static void ge_model_012_sub(PLW *arg0);
 static void ge_model_012_sub(PLW *arg0) {
     if (arg0->unk_022 == ge_no) {
