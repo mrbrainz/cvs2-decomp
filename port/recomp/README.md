@@ -479,17 +479,35 @@ not start on: `--one-hp p2` when you play P1.
 start, the first hit KOs P2 (flip 3048, round 1) and again in round 2 (3792), against a time-out at 7842 without the
 aid (P87). P68 parity with the aid unset: 2,600 state flips and frame hashes match try/scratch/p68/run_a.
 
-## Game-mode sweep (P89, in progress)
+## Game-mode sweep (P89)
 
-Mode select (screens from the O1 probe, 2026-11-26, try/scratch/p89/walk_modes*): a 3x3 diamond grid that wraps,
-rows ARCADE / SURVIVAL / VS, TRAINING / (Mark of the Millennium logo) / COLOR EDIT, REPLAY / OPTION / (CvS2 logo).
-The cursor skips both logo tiles (Down, Right from ARCADE lands on COLOR EDIT), so seven modes are selectable. This
-disc's mode select has no network entry. Mode names are from the screens; the menu table address is still to find.
+**Mode select** (`MainMenu` 0x151DB0, `cs_main_menu01` 0x151E50 init, `cs_main_menu03` 0x152070 confirm; src/cs_151DB0.c).
+The selected mode id is `Sys`+0x46. `cs_main_menu01` picks `mode_nml_tbl` 0x3CAED0 = {0 arcade, 1 survival, 2 VS,
+3 training, 6 color edit, 7 replay, 8 option}, or `mode_sec_tbl` 0x3CAED8 (adds 4 = groove edit) when
+`CS_Option_Work`[0xD] (0x517B5D) != 0. Help text pointers: 0x3EFD60 (two lines per id). On screen it is a 3x3 diamond grid
+that wraps: ARCADE / SURVIVAL / VS, TRAINING / (logo) / COLOR EDIT, REPLAY / OPTION / (CvS2 logo); the cursor skips both
+logo tiles. **Network:** `cs_main_menu03` still has a case for id 5 (blank help text), but neither table lists 5, so
+the network mode cannot be selected on this disc: hidden by the game itself, no override needed.
 
-Arcade (try/scratch/p89/arcade_mash.pad: boot, ARCADE, then P1 holds Right 12 flips and taps Cross every 24 flips;
-`CVS2_TEST_ONE_HP=p2 CVS2_TEST_FULL_HP=p1 CVS2_PACE=0`, 30,000 flips, about 6 minutes): Sys[0] = 2 from flip 875,
-14 P2 KOs (first 2381), boss fight against Akuma on the rooftop stage at flip 19000 (KO 19227), ending text at 21000,
-staff roll at 29000. No Unimplemented or STALL. Name entry not reached yet (needs a longer run).
+Runs (O1 probe, `CVS2_PACE=0`, one at a time; pads in port/recomp/modes/, screens in ignored try/scratch/p89/; boot presses are
+596 Start, 622 Start, mode select from about 684, cursor moves 30-40 flips apart, P1 only). "Mash" = P1 holds Right
+12 flips and taps Cross every 24 flips, which both confirms menus and attacks. Test aid: see the section above.
+
+| mode | pad (port/recomp/modes) | aid | result |
+|---|---|---|---|
+| Arcade | arcade.pad: Cross, mash | p2 one, p1 full | 14 P2 KOs from 2381; boss Akuma at 19000 (KO 19227); ending text 21000; staff roll to 33097; name entry and GroovePoint RANKING (new rank 1, 1646.700) at 34000; attract from 36000. Two runs share the first 29,000 flips byte for byte. |
+| Survival | survival.pad: Right, Cross, mash | p2 one | 48 P2 KOs; P1 vital drains between fights; RESULT 40 WINS, 3'25"00, GP 2224.003, then RANKING (Sys[0] 2 -> 1 at 54026). |
+| Training | training.pad: Down, Cross, mash, Start | none | fight with the infinite timer; 1P PAUSE MENU (CONTINUE, RESTART, DUMMY SETTING, PLAYER SETTING, TRAINING OPTION, COMMAND LIST, CONTROLLER SETTINGS, CHARACTER SELECT, WINDOW OFF, EXIT); COMMAND LIST opens; EXIT asks "OK to quit the game and return back to the title? YES / NO" (default NO); Left, Cross -> title at 4171. |
+| VS | vs.pad (P87 single-match menu path, both pads), mash | p2 one | 2-0 (KOs 3078, 3822); VS MODE result (WIN/LOSE, TOTAL WIN, WIN RATE) with CONTINUE / REPLAY SAVE / EXIT; CONTINUE -> character select. Two-pad fights: the P87 sweep. |
+| Replay save | vs_replay_save.pad: result, Down, REPLAY SAVE, SLOT 1, file R01, Left + Cross on SAVE? | p2 one | "Save successful."; card gets BASLUS-20246RD0 (R01: SINGLE MATCH, Ryu vs Ryo, host date). |
+| Replay | replay.pad, run with the cards that vs_replay_save.pad wrote (copy its mc0/mc1 into the run directory and start the probe there; determinism.py always copies the blank port/recomp cards): Down Down, Cross x8 | none | R01 loads and plays from 1485; "REPLAY DATA FINISHED. REPLAY RESULT / EXIT". With no file: "ERROR: No replay file found." A replay recorded with the aid on diverges in playback (P2 keeps its vital), as expected. |
+| Color edit | color_edit.pad | none | memory-card warning, COLOR EDIT MODE (RGB bars, palette, COLOR CHANGE, CHARACTER CHANGE, DEFAULT COLOR, SAVE, LOAD, EXIT); Triangle backs out to mode select. |
+| Option | option.pad, option_then_vs.pad | none | OPTION MODE: GAME OPTION, CONTROLLER SETTINGS, SOUND OPTION, DISPLAY ADJUST, MEMORY CARD (SAVE/LOAD: save, load, auto save), HISTORY (rankings, data clear), EXIT; every page opens and its EXIT returns; TIME LIMIT set to infinity applies to the next VS fight (timer shows infinity). Saving options to the card and reloading: P90. |
+| Groove edit | groove_edit.pad: arcade.pad to the staff roll, Start x2 to mode select, Down, Right, Cross | p2 one, p1 full | the arcade clear unlocks it in the same run (body.c 0x1638..: boss char 13 or 25 sets `Sys`+0x176 bit 0; `auto_save00` in mc.c sets `CS_Option_Work`[0xD] = 1): mode select shows GROOVE EDIT MODE in the centre tile and groove select adds EX1/EX2-GROOVE. Memory-card warning, GROOVE EDIT MODE (EDIT, SAVE, LOAD, EXIT), EDIT -> EX1/EX2 slot choice; **Circle** cancels (Triangle does not; `joy_cancel_ck_each` tests decoded `Psw` bit 0x20), Cross on EXIT -> mode select at 38600. Which boss id is Akuma: UNVERIFIED. |
+
+No run logged `Unimplemented` or `STALL`. After the staff roll the arcade run shows the CAPCOM logo over the grey landscape (32000), black (32500), then full-screen static (33000) before name entry; presumably the game's own transition, UNVERIFIED against PCSX2. The CONTROLLER SETTINGS defaults (for P100): Square LP, Triangle MP, R1 HP,
+Cross LK, Circle MK, R2 HK, L1 three punches, L2 three kicks, vibrate off. The P87 notes call P2 "Kyo"; the HUD in
+these runs shows RYO (same default cursor).
 
 ## VU1 execution trace and replay (P91)
 
