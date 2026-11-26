@@ -158,11 +158,141 @@ void option_menu_return(void) {
     M2C_FIELD(Sys, s16 *, 0xC) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", game_option_move);
+static void restore_game_option();
+void cs_snd_ok();
+s32 shot_ok_ck_no_snd(void);
+void cs_snd_cur2();
+void cs_snd_ok();
+extern s8 game_option_buff[];
+extern s8 option_init_tbl[];
+extern s8 game_option_max[];
+void option_set00();
+void game_option_move(void);
+void game_option_move(void) {
+#pragma divbyzerocheck on
+    u16 sw;
+
+    switch (Sys->unk_000[6]) {
+    case 0:
+        Sys->unk_000[6] += 1;
+        cs_option_init_sub();
+        load(0x24);
+        load(7);
+        game_option_buff[0] = CS_Option_Work.unk_00[0x0];
+        game_option_buff[1] = CS_Option_Work.unk_00[0x1];
+        game_option_buff[2] = CS_Option_Work.unk_40[0x0];
+        game_option_buff[3] = CS_Option_Work.unk_40[0x1];
+        game_option_buff[4] = CS_Option_Work.unk_00[0x2];
+        game_option_buff[5] = CS_Option_Work.unk_00[0x3];
+        game_option_buff[6] = CS_Option_Work.unk_00[0x8];
+        game_option_buff[7] = CS_Option_Work.unk_00[0x9];
+        game_option_buff[8] = CS_Option_Work.unk_40[0x2];
+        game_option_buff[9] = CS_Option_Work.unk_40[0x3];
+        game_option_buff[10] = CS_Option_Work.unk_00[0xA];
+        break;
+    case 1:
+        if (LoadBusyCheck() == 0) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 0xE) = 0;
+            option_set_common();
+            option_set00();
+            M2C_FIELD(Sys, s16 *, 8) = 0x14;
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+        }
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 0xC) = 0;
+            M2C_FIELD(Sys, s16 *, 8) = 0;
+        }
+        break;
+    case 3:
+        if (shot_ok_ck_no_snd() != 0) {
+            if (M2C_FIELD(Sys, s16 *, 0xC) == 0xC) {
+                cs_snd_ok(0);
+                restore_game_option();
+                Sys->unk_000[6] = 4;
+                break;
+            }
+            if (M2C_FIELD(Sys, s16 *, 0xC) == 0xB) {
+                cs_snd_ok(0);
+                game_option_buff[0] = option_init_tbl[0x0];
+                game_option_buff[1] = option_init_tbl[0x1];
+                game_option_buff[2] = option_init_tbl[0x40];
+                game_option_buff[3] = option_init_tbl[0x41];
+                game_option_buff[4] = option_init_tbl[0x2];
+                game_option_buff[5] = option_init_tbl[0x3];
+                game_option_buff[6] = option_init_tbl[0x8];
+                game_option_buff[7] = option_init_tbl[0x9];
+                game_option_buff[8] = option_init_tbl[0x42];
+                game_option_buff[9] = option_init_tbl[0x43];
+                game_option_buff[10] = option_init_tbl[0xA];
+                restore_game_option();
+                break;
+            }
+        }
+        if (M2C_FIELD(Sys, s16 *, 8) == 0) {
+            if (shot_ng_ck_no_snd() != 0) {
+                if (M2C_FIELD(Sys, s16 *, 0xC) != 0xC) {
+                    M2C_FIELD(Sys, s16 *, 8) = 8;
+                    M2C_FIELD(Sys, s16 *, 0xC) = 0xC;
+                    cs_snd_can(0);
+                }
+            } else {
+                sw = op_swdata();
+                if (sw & 3) {
+                    M2C_FIELD(Sys, s16 *, 8) = 8;
+                    cs_snd_cur(0);
+                    if (sw & 1) {
+                        M2C_FIELD(Sys, s16 *, 0xC) -= 1;
+                        if ((M2C_FIELD(Sys, s16 *, 0xC) == 0xA) && (CS_Option_Work.unk_00[0xD] == 0)) {
+                            M2C_FIELD(Sys, s16 *, 0xC) -= 1;
+                        }
+                    } else if (sw & 2) {
+                        M2C_FIELD(Sys, s16 *, 0xC) += 1;
+                        if ((M2C_FIELD(Sys, s16 *, 0xC) == 0xA) && (CS_Option_Work.unk_00[0xD] == 0)) {
+                            M2C_FIELD(Sys, s16 *, 0xC) += 1;
+                        }
+                    }
+                    M2C_FIELD(Sys, s16 *, 0xC) = (M2C_FIELD(Sys, s16 *, 0xC) + 0xD) % 0xD;
+                } else if (sw & 0xC) {
+                    if (M2C_FIELD(Sys, s16 *, 0xC) <= 10) {
+                        cs_snd_cur2(0);
+                    }
+                    if (sw & 4) {
+                        game_option_buff[M2C_FIELD(Sys, s16 *, 0xC)] -= 1;
+                    }
+                    if (sw & 8) {
+                        game_option_buff[M2C_FIELD(Sys, s16 *, 0xC)] += 1;
+                    }
+                    game_option_buff[M2C_FIELD(Sys, s16 *, 0xC)] = (game_option_buff[M2C_FIELD(Sys, s16 *, 0xC)] + game_option_max[M2C_FIELD(Sys, s16 *, 0xC)]) % game_option_max[M2C_FIELD(Sys, s16 *, 0xC)];
+                    restore_game_option();
+                }
+            }
+        } else {
+            M2C_FIELD(Sys, s16 *, 8) -= 1;
+        }
+        break;
+    case 4:
+        Sys->unk_000[6] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x15;
+        screen_fade_set(-1, 0x14, 1);
+        restore_game_option();
+        break;
+    case 5:
+        M2C_FIELD(Sys, s16 *, 8) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            option_menu_return();
+        }
+        break;
+    }
+}
+#pragma divbyzerocheck off
 
 
 extern s8 game_option_buff[];
-static void restore_game_option();
 static void restore_game_option(void) {
     CS_Option_Work.unk_00[0x0] = game_option_buff[0];
     CS_Option_Work.unk_00[0x1] = (s8) game_option_buff[1];
@@ -209,7 +339,6 @@ void cs_option_05(void) {
 }
 
 s32 joy_ok_ck_each(M2C_UNK);
-void cs_snd_ok();
 s32 shot_ok_ck(void) {
     s32 var_s0;
     s32 var_v0;
@@ -230,7 +359,6 @@ s32 shot_ok_ck(void) {
     return var_v0;
 }
 
-s32 shot_ok_ck_no_snd(void);
 s32 shot_ok_ck_no_snd(void) {
     s32 var_s0;
     s32 var_v0;
@@ -310,7 +438,6 @@ void cs_snd_cur(s32 arg0) {
     CpSnd_cm_sd_Req(0x90, 8);
 }
 
-void cs_snd_cur2();
 void cs_snd_cur2(s32 arg0) {
     if (arg0 != 0) {
         CpSnd_cm_sd_Req(0x96, 8);
@@ -337,7 +464,6 @@ void cs_snd_cur4(s32 arg0) {
     CpSnd_cm_sd_Req(0x91, 1);
 }
 
-void cs_snd_ok();
 void cs_snd_ok(s32 arg0) {
     if (arg0 != 0) {
         CpSnd_cm_sd_Req(0x97, 8);

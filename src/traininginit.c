@@ -32,7 +32,203 @@ void TrainingInit(void) {
     TrainingWorkSet();
 }
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", TrainingControll);
+static void training_disp(void);
+extern s16 vital_buff0[2];
+extern s16 vital_total[2];
+extern CS_PAUSE_WORK CS_Pause_Work;
+extern u16 Psw[];
+extern u16 rec_buff[];
+void TrainingControll(void);
+void TrainingControll(void) {
+    PLW *opp;
+    CS_TRAIN_WORK *tw;
+    s32 i;
+    PLW *wk;
+    s16 v;
+    u16 sw;
+    u16 out;
+    u16 t;
+
+    tw = &CS_Train_Work;
+    if (CS_Train_Work.unk_1B != 0) {
+        player_work[0].unk_4EC = &Psw[10];
+        player_work[1].unk_4EC = Psw;
+    }
+    if (Sys->unk_03B[0xB] != 3 || Sys->unk_000[0] != 2 || Sys->unk_000[1] != 1 || Sys->unk_000[2] != 2 || Sys->unk_000[3] != 2) {
+        return;
+    }
+    if (CS_Pause_Work.unk_00 != 0) {
+        return;
+    }
+    wk = player_work;
+    for (i = 0; i < 2; i++, wk++) {
+        opp = wk->opp;
+        wk->unk_549 = 0;
+        v = vital_buff0[wk->unk_548];
+        if (v != 0) {
+            tw->unk_20[wk->unk_548] = v;
+        }
+        v = vital_total[wk->unk_548];
+        if (v != 0) {
+            tw->unk_20[wk->unk_548 + 2] = v;
+        }
+        if (tw->unk_20[wk->unk_548 + 4] < vital_total[wk->unk_548]) {
+            tw->unk_20[wk->unk_548 + 4] = vital_total[wk->unk_548];
+        }
+        if (tw->unk_20[wk->unk_548 + 6] < wk->unk_184) {
+            tw->unk_20[wk->unk_548 + 6] = wk->unk_184;
+        }
+        (&tw->unk_31)[wk->unk_548] = ((u8 *)wk->unk_19E)[0];
+        (&tw->unk_33)[wk->unk_548] = ((u8 *)wk->unk_19E)[1];
+        if (Sys->unk_000[0x2D] & (1 << i)) {
+            continue;
+        }
+        switch (tw->unk_00[2]) {
+        case 0:
+            *wk->lever_src = 0;
+            break;
+        case 1:
+            *wk->lever_src = 2;
+            break;
+        case 2:
+            *wk->lever_src = 1;
+            break;
+        case 3:
+            wk->unk_549 = 1;
+            break;
+        case 4:
+            break;
+        case 5:
+            switch (tw->unk_18) {
+            case 0:
+                opp->lever_src[0] = 0;
+                opp->lever_src[1] = 0;
+                if (Sys->unk_13E == 0) {
+                    tw->unk_18++;
+                    tw->unk_1C = 600;
+                    tw->unk_1E = 0;
+                    tw->unk_19 = 1;
+                    tw->unk_30 = 1;
+                }
+                break;
+            case 1:
+                wk->lever_src[0] = opp->lever_src[0];
+                wk->lever_src[1] = opp->lever_src[1];
+                switch (tw->unk_08[2]) {
+                case 0:
+                    *opp->lever_src = 0;
+                    break;
+                case 1:
+                    *opp->lever_src = 2;
+                    break;
+                case 2:
+                    *opp->lever_src = 1;
+                    break;
+                }
+                sw = *wk->lever_src;
+                out = 0;
+                if (sw & 1) out |= 1;
+                if (sw & 2) out |= 2;
+                if (sw & 4) out |= 4;
+                if (sw & 8) out |= 8;
+                if (sw & 0x100) out |= 0x10;
+                if (sw & 0x200) out |= 0x20;
+                if (sw & 0x400) out |= 0x40;
+                if (sw & 0x10) out |= 0x80;
+                if (sw & 0x20) out |= 0x100;
+                if (sw & 0x40) out |= 0x200;
+                if (sw & 0x800) out |= 0x400;
+                if (sw & 0x80) out |= 0x800;
+                if (sw & 0x8000) out |= 0x1000;
+                if (sw & 0x4000) out |= 0x2000;
+                if ((wk->dir != 0 && wk->unk_548 != 0) || (wk->dir == 0 && wk->unk_548 == 0)) {
+                    t = out;
+                    out = out & ~0xC;
+                    if (t & 4) out |= 8;
+                    if (t & 8) out |= 4;
+                }
+                rec_buff[tw->unk_1E++] = out;
+                tw->unk_1C--;
+                if (tw->unk_1C <= 0) {
+                    rec_buff[tw->unk_1E] = 0x8000;
+                    tw->unk_19 = 0;
+                    tw->unk_18++;
+                    tw->unk_1A = 60;
+                }
+                break;
+            case 2:
+                *wk->lever_src = 0;
+                *opp->lever_src = 0;
+                if (--tw->unk_1A < 0) {
+                    tw->unk_18++;
+                    tw->unk_1A = 0;
+                    tw->unk_30 = 1;
+                }
+                break;
+            case 3:
+                *wk->lever_src = 0;
+                *opp->lever_src = 0;
+                break;
+            }
+            break;
+        case 6:
+            if (tw->unk_30 == 0) {
+                *wk->lever_src = 0;
+                break;
+            }
+            switch (tw->unk_18) {
+            case 0:
+                tw->unk_18++;
+                if (tw->unk_19 != 0) {
+                    rec_buff[tw->unk_1E] = 0x8000;
+                    tw->unk_19 = 0;
+                }
+                tw->unk_1E = 0;
+                tw->unk_1C = 0;
+                break;
+            case 1:
+                *wk->lever_src = 0;
+                sw = rec_buff[tw->unk_1E++];
+                if (sw & 0x8000) {
+                    tw->unk_1E = 0;
+                    tw->unk_1C = 30;
+                    tw->unk_18 = 2;
+                    break;
+                }
+                if ((wk->dir != 0 && wk->unk_548 != 0) || (wk->dir == 0 && wk->unk_548 == 0)) {
+                    t = sw;
+                    sw = sw & ~0xC;
+                    if (t & 4) sw |= 8;
+                    if (t & 8) sw |= 4;
+                }
+                if (sw & 1) *wk->lever_src |= 1;
+                if (sw & 2) *wk->lever_src |= 2;
+                if (sw & 4) *wk->lever_src |= 4;
+                if (sw & 8) *wk->lever_src |= 8;
+                if (sw & 0x10) *wk->lever_src |= 0x100;
+                if (sw & 0x20) *wk->lever_src |= 0x200;
+                if (sw & 0x40) *wk->lever_src |= 0x400;
+                if (sw & 0x80) *wk->lever_src |= 0x10;
+                if (sw & 0x100) *wk->lever_src |= 0x20;
+                if (sw & 0x200) *wk->lever_src |= 0x40;
+                if (sw & 0x400) *wk->lever_src |= 0x800;
+                if (sw & 0x800) *wk->lever_src |= 0x80;
+                if (sw & 0x1000) *wk->lever_src |= 0x8000;
+                if (sw & 0x2000) *wk->lever_src |= 0x4000;
+                break;
+            case 2:
+                if (--tw->unk_1C < 0) {
+                    tw->unk_1C = 0;
+                    tw->unk_18 = 1;
+                }
+                *wk->lever_src = 0;
+                break;
+            }
+            break;
+        }
+    }
+    training_disp();
+}
 
 void TrainingTurboSet(void);
 extern s16 vital_buff0[2];
@@ -117,7 +313,6 @@ extern char anon_269_003E2220[];
 extern char anon_270_003E2240[];
 extern char anon_271_003E2260[];
 extern char anon_272_003E2270[];
-static void training_disp(void);
 static void training_disp(void) {
     s32 i;
     s32 x;
