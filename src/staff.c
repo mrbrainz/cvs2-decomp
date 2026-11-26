@@ -525,7 +525,122 @@ static void work_pos_calc(V3f *dst, V3f *a, V3f *b, s32 total, s32 cur) {
     *dst = t;
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", eplogue_mv);
+void dm_mes_put(s32, s32, f32 *);
+extern f32 mes_pos_tbl__388[];
+void eplogue_mv(PLW *wk);
+void eplogue_mv(PLW *wk) {
+    PLW *pl;
+    s8 st;
+    s8 k;
+    s8 r;
+    s8 m;
+    s16 t;
+
+    pl = &player_work[Sys->unk_13F[0]];
+    st = wk->unk_004;
+
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->timer = 0x1E;
+        wk->disp_flags |= 0x11;
+        wk->unk_038 = 58.0f;
+        wk->unk_08A[0] = 1;
+        wk->unk_048 = wk->unk_04C = wk->unk_050 = 1.0f;
+        k = pl->unk_518[0x14];
+        if (k == 6 || k == 7) {
+            r = *(s8 *)(((Sys->unk_13F[0] << 1) + (s32)Sys) + k + 0x1D6);
+            if (r == 6) {
+                m = 0;
+            } else {
+                m = r;
+            }
+        } else {
+            m = k;
+        }
+        switch (m) {
+        case 0:
+        case 1:
+        case 2:
+            wk->unk_088 = 0x1F;
+            wk->unk_02C = model_work + 0x40;
+            break;
+        case 3:
+        case 4:
+        case 5:
+            wk->unk_088 = 0x20;
+            wk->unk_02C = model_work + 0x40;
+            break;
+        }
+        staff_model_sub3(8, 0, 0, 0);
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t < 0) {
+                wk->unk_005 += 1;
+                wk->timer = 0x12C;
+                wk->unk_022 = 0;
+                wk->vel_y = 0;
+                wk->vel_x = pl->unk_518[wk->vel_y + 4] * 3;
+            }
+            break;
+        case 1:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t < 0) {
+                if (wk->unk_022 == 2) {
+                    wk->timer = 0x3C;
+                } else {
+                    wk->timer = 0x1E;
+                }
+                wk->unk_005 += 1;
+            }
+            dm_mes_put(wk->vel_x + 0x30 + wk->unk_022, 0, mes_pos_tbl__388);
+            break;
+        case 2:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t < 0) {
+                if (wk->unk_022 == 2) {
+                    wk->vel_y += 1;
+                    if (wk->vel_y == pl->unk_518[0x15]) {
+                        wk->unk_004 += 1;
+                        wk->unk_005 = 0;
+                        wk->timer = 0x20;
+                        wk->unk_058 = 1.0f / (f32)wk->timer;
+                    } else {
+                        wk->unk_005 = 1;
+                        wk->timer = 0x12C;
+                        wk->unk_022 = 0;
+                        wk->vel_x = pl->unk_518[wk->vel_y + 4] * 3;
+                        staff_model_sub3(8, (s8)wk->vel_y, 0, 0);
+                    }
+                } else {
+                    wk->unk_022 += 1;
+                    wk->unk_005 = 1;
+                    wk->timer = 0x12C;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        wk->unk_04C += wk->unk_058;
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t <= 0) {
+            wk->unk_004 += 1;
+        }
+        break;
+    case 3:
+        Push_work(wk);
+        break;
+    }
+}
 
 void staff_mv06(PLW *wk);
 void staff_mv06(PLW *wk) {
