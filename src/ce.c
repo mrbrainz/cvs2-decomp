@@ -227,7 +227,48 @@ void cs_c_edit_xx(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_menu);
+extern s8 edit_menu_tbl__135[4][3];
+extern s8 emanu_xn__136[4];
+void ce_menu(void);
+void ce_menu(void) {
+#pragma divbyzerocheck on
+    s8 old;
+    s32 swr;
+    s32 sw;
+
+    swr = (u16)op_swdata();
+    if (swr != 0) {
+        sw = swr & 0xFFFF;
+        old = edit_menu_tbl__135[color_edit_work.bytes[1]][color_edit_work.bytes[0]];
+        if (sw & 4) {
+            color_edit_work.bytes[0] = (color_edit_work.bytes[0] + emanu_xn__136[color_edit_work.bytes[1]] - 1) % emanu_xn__136[color_edit_work.bytes[1]];
+        } else if (sw & 8) {
+            color_edit_work.bytes[0] = (color_edit_work.bytes[0] + 1) % emanu_xn__136[color_edit_work.bytes[1]];
+        }
+        if (sw & 1) {
+            color_edit_work.bytes[1] = (color_edit_work.bytes[1] + 3) % 4;
+        } else if (sw & 2) {
+            color_edit_work.bytes[1] = (color_edit_work.bytes[1] + 1) % 4;
+        }
+        color_edit_work.bytes[2] = edit_menu_tbl__135[color_edit_work.bytes[1]][color_edit_work.bytes[0]];
+        if (color_edit_work.bytes[2] != old) {
+            cs_snd_cur(0);
+        }
+        if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            color_edit_work.bytes[0] = 0;
+            color_edit_work.bytes[1] = 3;
+            color_edit_work.bytes[2] = edit_menu_tbl__135[color_edit_work.bytes[1]][color_edit_work.bytes[0]];
+            if (old != color_edit_work.bytes[2]) {
+                cs_snd_can(0);
+            }
+        } else if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+            cs_snd_ok(0);
+            color_edit_work.bytes[0xF] = 0;
+            Sys->unk_000[5] = color_edit_work.bytes[2];
+        }
+    }
+}
+#pragma divbyzerocheck off
 
 static void ce_name_02(void);
 static void cs_c_edit_loadinit_name(void);
