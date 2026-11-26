@@ -9,7 +9,7 @@ s32 Task_bar_ck();
 s32 tk_lever_ck(u8 *, s32, s32);
 void nwReq_TopRankingData(u16);
 void nwReq_TopRankingSuu(u8);
-void tk_eff_mv_003327E0(PLW *);
+static void tk_eff_mv_003327E0(PLW *wk);
 extern u8 top_rank_suu;
 extern u8 top_ranker_buffer[];
 extern u16 top_ranker_suu;
@@ -140,7 +140,126 @@ s32 nwSetMenu_DbRanking(u8 *w) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_332370", tk_eff_mv_003327E0);
+void nfSetColor(s32);
+void nfSetScale(f32, f32);
+void nfDisp(f32, f32, void *, f32);
+void nwDispStr_Html(f32, f32, void *, f32);
+extern u8 top_rank_now;
+extern s32 user_ranking2;
+extern s32 user_ranking_total2;
+extern char anon_152_003E0450[];
+extern char anon_153_003E0460[];
+extern char anon_154_003E0468[];
+extern char anon_155_003E0470[];
+extern char anon_156_003E0478[];
+extern char anon_157_003E0480[];
+extern char anon_158_003E0488[];
+extern char anon_159_003E0490[];
+extern char anon_160_003E0498[];
+extern char anon_161_003E04A0[];
+extern char anon_162_003E04A8[];
+extern char anon_163_003E04B0[];
+extern f32 rank_index_pos[];
+extern f32 rank_kari_pos[];
+extern f32 rank_string_pos[];extern u8 top_rank_tag_buffer[];extern u16 user_battle2;
+extern u16 user_battle_point21;
+extern u16 user_draw2;
+extern u16 user_invalid2;
+extern u16 user_lose2;
+extern u16 user_win2;
+static void tk_eff_mv_003327E0(PLW *wk) {
+    char buf30[32];
+    char buf50[32];
+    s32 i;
+    u8 *p;
+    s32 len;
+    u32 n;
+    f32 z;
+
+    switch (*((u8 *)wk->link + 0xD)) {
+    case 0:
+        z = 1245.0f;
+        nfSetColor(3);
+        nfSetScale(1.0f, 1.0f);
+        nfDisp(rank_index_pos[1], rank_index_pos[2], anon_152_003E0450, z);
+        nfSetColor(0);
+        nfSetScale(0.8f, 0.8f);
+        for (i = 0, p = top_rank_tag_buffer; i < top_rank_suu; i++) {
+            nfDisp(40.0f, 136.0f + 19.2f * (f32)i, p, z);
+            p += 0x40;
+        }
+        break;
+    case 1:
+        z = 1245.0f;
+        nfSetColor(0);
+        nfSetScale(1.0f, 1.0f);
+        len = (u8)strlen(top_rank_tag_buffer + (top_rank_now << 6));
+        nfDisp(320.0f - (f32)(len * 12 / 2), rank_string_pos[13], top_rank_tag_buffer + (top_rank_now << 6), z);
+        nwDispStr_Html(rank_string_pos[0], rank_string_pos[1], top_ranker_buffer, z);
+        nwDispStr_Html(rank_string_pos[0], rank_string_pos[3], top_ranker_buffer + 0x300, z);
+        nwDispStr_Html(rank_string_pos[0], rank_string_pos[5], top_ranker_buffer + 0x600, z);
+        nwDispStr_Html(rank_string_pos[0], rank_string_pos[7], top_ranker_buffer + 0x900, z);
+        nwDispStr_Html(rank_string_pos[0], rank_string_pos[9], top_ranker_buffer + 0xC00, z);
+        nfSetColor(0);
+        nfSetScale(0.8f, 0.8f);
+        sprintf(buf50, anon_153_003E0460, user_ranking2);
+        nfDisp(rank_kari_pos[0], rank_kari_pos[1], buf50, z);
+        nfSetColor(0);
+        nfDisp(96.0f + rank_kari_pos[0], rank_kari_pos[3], anon_154_003E0468, z);
+        sprintf(buf50, anon_153_003E0460, user_ranking_total2);
+        nfDisp(134.40001f + rank_kari_pos[0], rank_kari_pos[5], buf50, z);
+        nfDisp(230.40001f + rank_kari_pos[0], rank_kari_pos[7], anon_155_003E0470, z);
+        if (top_rank_now == 0) {
+            n = user_draw2 + (user_win2 + user_lose2);
+            if (n < 100000) {
+                sprintf(buf30, anon_156_003E0478, n);
+            } else {
+                strcpy(buf30, anon_157_003E0480);
+            }
+            nfSetColor(0);
+            nfDisp(rank_kari_pos[10], rank_kari_pos[9], buf30, z);
+            nfSetColor(4);
+            nfDisp(48.0f + rank_kari_pos[10], rank_kari_pos[9], anon_158_003E0488, z);
+            nfSetColor(0);
+            sprintf(buf30, anon_156_003E0478, user_win2);
+            nfDisp(67.200005f + rank_kari_pos[10], rank_kari_pos[9], buf30, z);
+            nfSetColor(4);
+            nfDisp(115.200005f + rank_kari_pos[10], rank_kari_pos[9], anon_159_003E0490, z);
+            n = user_lose2 + user_draw2;
+            if (n < 100000) {
+                sprintf(buf30, anon_156_003E0478, n);
+            } else {
+                strcpy(buf30, anon_157_003E0480);
+            }
+            nfSetColor(0);
+            nfDisp(134.40001f + rank_kari_pos[10], rank_kari_pos[9], buf30, z);
+            nfSetColor(4);
+            nfDisp(182.40001f + rank_kari_pos[10], rank_kari_pos[9], anon_160_003E0498, z);
+            nfSetColor(0);
+            sprintf(buf30, anon_156_003E0478, user_invalid2);
+            nfDisp(201.6f + rank_kari_pos[10], rank_kari_pos[9], buf30, z);
+            nfSetColor(4);
+            nfDisp(249.6f + rank_kari_pos[10], rank_kari_pos[9], anon_161_003E04A0, z);
+        } else {
+            nfSetColor(0);
+            sprintf(buf30, anon_156_003E0478, user_battle_point21);
+            nfDisp(67.200005f + rank_kari_pos[11], rank_kari_pos[9], buf30, z);
+            nfSetColor(4);
+            nfDisp(115.200005f + rank_kari_pos[11], rank_kari_pos[9], anon_162_003E04A8, z);
+            nfSetColor(0);
+            sprintf(buf30, anon_156_003E0478, user_battle2);
+            nfDisp(172.8f + rank_kari_pos[11], rank_kari_pos[9], buf30, z);
+            nfSetColor(4);
+            nfDisp(220.8f + rank_kari_pos[11], rank_kari_pos[9], anon_163_003E04B0, z);
+            nfSetColor(0);
+            sprintf(buf30, anon_156_003E0478, user_invalid2);
+            nfDisp(259.2f + rank_kari_pos[11], rank_kari_pos[9], buf30, z);
+            nfSetColor(4);
+            nfDisp(307.2f + rank_kari_pos[11], rank_kari_pos[9], anon_161_003E04A0, z);
+        }
+        break;
+    }
+}
 
 extern f32 eff0c_cursol_y[];
 extern f32 eff0c_index_y[];
