@@ -558,7 +558,7 @@ How the translation stays bit-identical to the stock core (ps2xRuntime/src/lib/v
   state write, a one-pair dummy `execute()` reloads it and VU1State is restored. `cycles` is left alone.
 
 2026-11-24, macOS arm64, O1: 6 of the 7 P68-path programs translate (0023/0025/0011_0006/0012_0006/002b/002f).
-param_0031_0002 stays stock: it stores after a mid-run XGKICK. With `--all`, 42 of 49 descriptors translate. The
+param_0031_0002 stayed stock: it stores after a mid-run XGKICK (translated since P110, below). With `--all`, 42 of 49 descriptors translate. The
 rejected 7 are the multi-MPG clippers: 0007_0004, 0015, 0030, 0031, 0032 and 0500 store after a kick, and
 0007_0002 reads Q 2 pairs after an RSQRT. The default build includes only the six programs that were verified.
 D/T bits are accepted: such a program falls back while FBRST enables D or T stops.
@@ -591,6 +591,39 @@ Results (stock recordings of flips 640-642, 1780-1782 and 2050-2052; native repl
 | native | 146 (4.3%) | 1,880 (55%) | 3,432 |
 
 With this change the fight became bound by the GS raster worker (writePixel, sampleTexture, lookupClut); P112 below.
+
+### Clipper programs: kick guard (P110)
+
+Six multi-MPG clippers store to VU memory after an XGKICK that may still be copying (0007_0004, 0015, 0030, 0031,
+0032, 0500). The generator now translates them with a run-time kick guard (`Program::guard`) instead of rejecting
+them:
+- The stock core starts a kick at cycle c0 with one cycle of credit (`startXgkick`), so it copies qword j when it
+  advances to c0 + 1 + 2j (`progressXgkick`). A store issued at cycle cs commits when the core advances to cs + 1,
+  before that cycle's copy (`advanceOneCycle`: commitReadyPipelines, then progressXgkick), so it reaches qword j
+  only if cs <= c0 + 2j. Every pair takes at least one cycle, so a store k pairs after the kick pair has
+  cs >= c0 + k, and k > 2j proves it lands after the copy.
+- Every SQ/SQI/SQD/ISW/ISWR in a guarded program calls `vu1n::kick_hit` first. A store into a qword of the running
+  packet with k <= 2j is not proven (stalls are not modelled): the generated code returns -1, `run_native` restores
+  the 16 KB data memory from its snapshot, and the execution runs on the stock core from the unchanged VU1State.
+  A dropped kick (oversized tag) in a guarded program does the same.
+- A second XGKICK stalls in the stock core until the first has finished, so it ends the first one's window.
+- A guarded execution keeps its packets and submits them in kick order when it ends (nothing else uses the GIF during
+  the MSCAL/MSCNT callback), so an aborted execution has sent nothing.
+
+param_0007_0002 stays stock: its upper op at 0x818 reads Q 2 pairs after the RSQRT at 0x808 (latency 13). The stock
+core does not stall that read, so the value it sees depends on the stall cycles in between; the generator has no
+cycle model to prove which Q it reads. `--all` now translates 48 of 49 descriptors; the default build adds only
+param_0031_0002 (the clipper on the P68 path, code image 50a36d2cc1c2b267, first run at flip 599). The other five
+guarded clippers are not in the default build because no recorded run executes them yet.
+
+2026-11-26, macOS arm64, O1:
+- **Replay:** stock recording of flips 599-603 (`try/scratch/p110/rec31`): 590 executions compared (105 runs and
+  315 resumes of param_0031_0002), 1,008 packets, 0 differences, 0 aborts.
+- **Differential:** `CVS2_VU1_DIFF=6`: 3,570 executions over 6 rounds, 1,636 changed the stock output under
+  mutation, 0 differences. One mutated execution stored into a running packet and went to the stock core.
+- **Full run:** P68 2,600-flip state and frame hashes match run_a. Every execution is native: 465,446 executions,
+  0 stock, 0 escapes, 0 kick-guard aborts (param_0031_0002: 756 runs, 2,268 resumes).
+- **Tests:** `python3 tools/test_recomp_vu1_native.py` (guard emitted only after a kick with a later store).
 
 ## GS raster runs across CLUT loads (P112)
 

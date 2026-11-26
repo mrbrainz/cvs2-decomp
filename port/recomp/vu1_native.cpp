@@ -22,12 +22,12 @@ namespace {
 namespace vu1n = cvs2::recomp::vu1n;
 
 struct Range { uint32_t address, size; const uint8_t *code; };
-struct Program { const char *name; const Range *ranges; int count; int (*run)(vu1n::Ctx &, uint32_t); };
+struct Program { const char *name; const Range *ranges; int count; int (*run)(vu1n::Ctx &, uint32_t); bool guard; };
 
 #if __has_include("vu1_programs.inc")
 #include "vu1_programs.inc"
 #else
-static const Program kPrograms[] = {{nullptr, nullptr, 0, nullptr}};
+static const Program kPrograms[] = {{nullptr, nullptr, 0, nullptr, false}};
 static constexpr int kProgramCount = 0;
 #endif
 
@@ -37,7 +37,10 @@ const PS2Memory *cached_memory = nullptr;
 const Program *cached_program = nullptr;
 bool stock_needs_sync = false, stock_in_flight = false;
 R5900Context fallback_context{};
-struct Stats { uint64_t native = 0, stock = 0, stock_unknown = 0, stock_entry = 0, pairs = 0, kicks = 0, escapes = 0; } stats;
+struct Stats { uint64_t native = 0, stock = 0, stock_unknown = 0, stock_entry = 0, pairs = 0, kicks = 0, escapes = 0, aborts = 0; } stats;
+std::vector<uint8_t> deferred;      // P110 kick guard: packets of the running guarded execution
+std::vector<uint32_t> deferred_sizes;
+uint8_t data_snapshot[PS2_VU1_DATA_SIZE];
 uint64_t per_program[64][2];
 
 const Program *identify(PS2Memory &mem) {
@@ -100,12 +103,32 @@ bool run_native(PS2Runtime &rt, bool resume, uint32_t pc, uint32_t top, uint32_t
     v.branchDelay = resume ? s.branchDelay : 0u;
     v.data = mem.getVU1Data(); v.memory = &mem; v.escape_pc = ~0u; v.pairs = 0; v.kicks = 0;
     v.dt_enabled = s.dBitEnabled || s.tBitEnabled;
+    v.guard = prog->guard; v.kick_pending = false; v.kick_src = v.kick_qwords = 0; v.kick_pairs = 0;
+    v.deferred = &deferred; v.deferred_sizes = &deferred_sizes;
+    if (v.guard) {
+        deferred.clear(); deferred_sizes.clear();
+        std::memcpy(data_snapshot, v.data, PS2_VU1_DATA_SIZE);
+    }
     v.vf[0][0] = v.vf[0][1] = v.vf[0][2] = 0.0f; v.vf[0][3] = 1.0f;  // execute() resets VF0; resume keeps it (always 0,0,0,1)
     const int previous = std::fegetround();
     std::fesetround(FE_TOWARDZERO);
     const int result = prog->run(v, entry);
     std::fesetround(previous);
     if (!result) { ++stats.stock_entry; return false; }  // entry pc unknown: nothing was changed
+    if (result < 0) {
+        // P110: a store may have reached a running kick's packet first. Undo the memory writes (no packet was
+        // submitted and VU1State is untouched) and let the stock core run the execution.
+        std::memcpy(v.data, data_snapshot, PS2_VU1_DATA_SIZE);
+        if (++stats.aborts <= 4) std::fprintf(stderr, "[vu1] %s: store into a running XGKICK packet, stock core runs it\n", prog->name);
+        return false;
+    }
+    if (v.guard && v.memory) {
+        size_t offset = 0;
+        for (uint32_t size : deferred_sizes) {
+            v.memory->submitGifPacket(GifPathId::Path1, deferred.data() + offset, size);
+            offset += size;
+        }
+    }
     std::memcpy(s.vf, v.vf, sizeof v.vf);
     std::memcpy(s.vi, v.vi, sizeof v.vi);
     std::memcpy(s.acc, v.acc, sizeof v.acc);
@@ -163,10 +186,10 @@ void vu1_native_install(PS2Runtime &rt) {
 
 void vu1_native_report() {
     if (!stats.native && !stats.stock) return;
-    std::fprintf(stderr, "[vu1] executions: %llu native, %llu stock (%llu unknown image, %llu unknown entry), %llu pairs, %llu kicks, %llu escapes\n",
+    std::fprintf(stderr, "[vu1] executions: %llu native, %llu stock (%llu unknown image, %llu unknown entry), %llu pairs, %llu kicks, %llu escapes, %llu kick-guard aborts\n",
                  (unsigned long long)stats.native, (unsigned long long)stats.stock, (unsigned long long)stats.stock_unknown,
                  (unsigned long long)stats.stock_entry, (unsigned long long)stats.pairs, (unsigned long long)stats.kicks,
-                 (unsigned long long)stats.escapes);
+                 (unsigned long long)stats.escapes, (unsigned long long)stats.aborts);
     for (int i = 0; i < kProgramCount && i < 64; ++i)
         if (per_program[i][0] || per_program[i][1])
             std::fprintf(stderr, "[vu1]   %s: %llu runs, %llu resumes\n", kPrograms[i].name,
