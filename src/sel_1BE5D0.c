@@ -602,7 +602,186 @@ void sel_item10_04(PLW *wk) {
 
 extern u8 cursor_pos[];
 extern u8 cursor_id_003CED50[][16];
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_05);
+f32 flSin(f32);
+f32 flCos(f32);
+void sel_item10_05(PLW *wk) {
+    s16 t;
+    f32 a;
+    u8 c;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32)SelectWork.unk_0A >= 0x6E) {
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+                wk->unk_002 = 0;
+                Push_work(wk);
+                break;
+            }
+            wk->acc_x = (s8)SelectWork.unk_0E[wk->unk_001][0];
+            wk->acc_y = (s8)SelectWork.unk_0E[wk->unk_001][1];
+            wk->unk_023 = cursor_id_003CED50[wk->acc_y][wk->acc_x];
+            wk->unk_030 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
+            wk->unk_034 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
+            wk->unk_038 = ((f32 *)(cursor_pos + 8))[wk->unk_023 * 3];
+            wk->unk_070 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
+            wk->unk_074 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
+            if (wk->unk_001 == 1) {
+                wk->unk_038 = -13.185f;
+            }
+            if ((u8)wk->unk_021 == 0) {
+                wk->disp_flags |= 0x21;
+                wk->unk_078 = 0.0f;
+                if (wk->unk_001 == 0) {
+                    a = wk->unk_078;
+                    wk->alpha = flSin(3.1415927f * a / 180.0f);
+                } else {
+                    a = wk->unk_078;
+                    wk->alpha = flCos(3.1415927f * a / 180.0f);
+                }
+            } else {
+                wk->disp_flags |= 0x401;
+                if (wk->unk_001 == 0) {
+                    wk->unk_078 = 0.0f;
+                    a = wk->unk_078;
+                    wk->scale_x = flSin(3.1415927f * a / 180.0f);
+                    a = wk->unk_078;
+                    wk->scale_y = 0.168f * flSin(3.1415927f * a / 180.0f);
+                    a = wk->unk_078;
+                    wk->scale_z = 0.0f * flSin(3.1415927f * a / 180.0f);
+                    wk->unk_006 = 0;
+                } else {
+                    wk->unk_078 = 90.0f;
+                    a = wk->unk_078;
+                    wk->scale_x = 0.0f * flCos(3.1415927f * a / 180.0f);
+                    a = wk->unk_078;
+                    wk->scale_y = 0.0f * flCos(3.1415927f * a / 180.0f);
+                    a = wk->unk_078;
+                    wk->scale_z = 0.862f * flCos(3.1415927f * a / 180.0f);
+                    wk->unk_006 = 1;
+                    wk->timer = 5;
+                }
+                wk->unk_038 -= 0.001f;
+            }
+            wk->unk_004 += 1;
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            if (wk->acc_x != (s8)SelectWork.unk_0E[wk->unk_001][0] || wk->acc_y != (s8)SelectWork.unk_0E[wk->unk_001][1]) {
+                wk->acc_x = (s8)SelectWork.unk_0E[wk->unk_001][0];
+                wk->acc_y = (s8)SelectWork.unk_0E[wk->unk_001][1];
+                wk->unk_023 = cursor_id_003CED50[wk->acc_y][wk->acc_x];
+                wk->unk_070 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
+                wk->unk_074 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
+                wk->unk_054 = wk->unk_030;
+                wk->unk_058 = wk->unk_034;
+                wk->timer2 = 1;
+                wk->unk_005 += 1;
+            }
+            if (SelectWork.unk_14[wk->unk_001] == 1) {
+                wk->unk_08F = 0;
+                wk->unk_005 = 2;
+                wk->unk_030 = wk->unk_070;
+                wk->unk_034 = wk->unk_074;
+                wk->timer2 = 0;
+            }
+            break;
+        case 1:
+            if (wk->acc_x != (s8)SelectWork.unk_0E[wk->unk_001][0] || wk->acc_y != (s8)SelectWork.unk_0E[wk->unk_001][1]) {
+                wk->unk_030 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
+                wk->unk_034 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
+                wk->acc_x = (s8)SelectWork.unk_0E[wk->unk_001][0];
+                wk->acc_y = (s8)SelectWork.unk_0E[wk->unk_001][1];
+                wk->unk_023 = cursor_id_003CED50[wk->acc_y][wk->acc_x];
+                wk->unk_070 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
+                wk->unk_074 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
+                wk->unk_054 = wk->unk_030;
+                wk->unk_058 = wk->unk_034;
+                wk->timer2 = 1;
+            } else if (wk->timer2 != 0) {
+                t = wk->timer2 - 1;
+                wk->timer2 = t;
+                if (t <= 0) {
+                    wk->unk_005 = 0;
+                    wk->unk_030 = wk->unk_070;
+                    wk->unk_034 = wk->unk_074;
+                    wk->timer2 = 0;
+                } else {
+                    wk->unk_030 += (f32)(2 << (1 - wk->timer2)) / 4.0f * (wk->unk_070 - wk->unk_054);
+                    wk->unk_034 += (f32)(2 << (1 - wk->timer2)) / 4.0f * (wk->unk_074 - wk->unk_058);
+                }
+            }
+            if (SelectWork.unk_14[wk->unk_001] == 1) {
+                wk->unk_08F = 0;
+                wk->unk_005 = 2;
+                wk->unk_030 = wk->unk_070;
+                wk->unk_034 = wk->unk_074;
+                wk->timer2 = 0;
+            }
+            break;
+        case 2:
+            if (++(*(u8 *)&wk->unk_08F) > 0x20) {
+                wk->unk_005 = 0;
+                wk->unk_002 = 1;
+            } else if (!((u8)wk->unk_08F & 4)) {
+                wk->unk_002 = 0;
+            } else {
+                wk->unk_002 = 1;
+            }
+            break;
+        }
+        switch (wk->unk_006) {
+        case 0:
+            if (wk->unk_078 >= 90.0f) {
+                wk->timer = 10;
+                wk->unk_006 += 1;
+                wk->unk_078 = 90.0f;
+            } else {
+                wk->unk_078 += 18.0f;
+            }
+            break;
+        case 1:
+            t = wk->timer - 1;
+            wk->timer = t;
+            if (t <= 0) {
+                wk->unk_006 += 1;
+            }
+            break;
+        default:
+            if (wk->unk_078 >= 180.0f) {
+                wk->unk_006 = 0;
+                wk->unk_078 = 0.0f;
+            } else {
+                wk->unk_078 += 18.0f;
+            }
+            break;
+        }
+        wk->alpha = flSin(3.1415927f * wk->unk_078 / 180.0f);
+        if (wk->unk_001 == 0) {
+            a = wk->unk_078;
+            wk->scale_x = flSin(3.1415927f * a / 180.0f);
+            a = wk->unk_078;
+            wk->scale_y = 0.168f * flSin(3.1415927f * a / 180.0f);
+            a = wk->unk_078;
+            wk->scale_z = 0.0f * flSin(3.1415927f * a / 180.0f);
+        } else {
+            a = wk->unk_078;
+            wk->scale_x = 0.0f * flSin(3.1415927f * a / 180.0f);
+            a = wk->unk_078;
+            wk->scale_y = 0.0f * flSin(3.1415927f * a / 180.0f);
+            a = wk->unk_078;
+            wk->scale_z = 0.862f * flSin(3.1415927f * a / 180.0f);
+        }
+        c = SelectWork.unk_14[wk->unk_001];
+        if (c == 0xFF) {
+            wk->unk_002 = 0;
+        } else if (c == 0) {
+            wk->unk_002 = 1;
+        }
+        break;
+    }
+}
 
 void sel_item10_06(PLW *wk) {
     s16 temp_v1;
