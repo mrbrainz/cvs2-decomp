@@ -147,9 +147,61 @@ static void auto_load_disp(s32 arg0) {
     auto_load_window();
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", yes_no_check);
-
 static void next_auto_load(s8 arg0);
+s32 Vms_check_unit();
+static void auto_load_disp(s32 arg0);
+extern s32 vms_routine;
+extern s16 Psw[];
+static s32 yes_no_check(s32 arg0);
+static s32 yes_no_check(s32 arg0) {
+    s32 temp_s2;
+    s32 temp_v0;
+    s32 var_s0;
+    s16 *tm;
+
+    var_s0 = 0;
+    switch (Sys->unk_000[3]) {
+    case 0:
+    default:
+        Sys->unk_000[3] += 1;
+        M2C_FIELD(Sys, s16 *, 0xE) = 1;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0x3C;
+        vms_routine = 0;
+        break;
+    case 1:
+        break;
+    }
+    temp_s2 = (u16)(Psw[2] | Psw[12]);
+    if (joy_ok_ck() != 0) {
+        var_s0 = M2C_FIELD(Sys, s16 *, 0xE) + 1;
+    } else if (joy_cancel_ck() != 0) {
+        var_s0 = 2;
+    } else {
+        if ((u16)temp_s2 & 0xC) {
+            M2C_FIELD(Sys, s16 *, 0xE) = (s16) (M2C_FIELD(Sys, s16 *, 0xE) ^ 1);
+        }
+        tm = (s16 *)((u8 *)Sys + 0x12);
+        if (M2C_FIELD(Sys, s16 *, 0x12) != 0) {
+            *tm = (s16) (*tm - 1);
+        } else {
+            temp_v0 = Vms_check_unit();
+            if (temp_v0 >= 0) {
+                if ((arg0 != 5) && !(temp_v0 & 3)) {
+                    M2C_FIELD(Sys, s32 *, 0x50) = 0;
+                    next_auto_load(8);
+                } else if ((temp_v0 & 3) != M2C_FIELD(Sys, s32 *, 0x50)) {
+                    next_auto_load(1);
+                } else {
+                    vms_routine = 0;
+                    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+                }
+            }
+        }
+    }
+    auto_load_disp(arg0);
+    return var_s0;
+}
+
 extern s32 msg_no_003F2860;
 void auto_load00();
 void auto_load00(void) {
@@ -163,8 +215,6 @@ void auto_load00(void) {
 }
 
 extern s32 vms_routine;
-s32 Vms_check_unit();
-static void auto_load_disp(s32 arg0);
 void auto_load01();
 void auto_load01(void) {
     s32 temp_v0;
@@ -303,7 +353,7 @@ void auto_load05(void) {
     auto_load_disp(msg_no_003F2860);
 }
 
-s32 yes_no_check(M2C_UNK);
+static s32 yes_no_check(s32 arg0);
 void auto_load06();
 void auto_load06(void) {
     s32 temp_v0;
@@ -319,7 +369,7 @@ void auto_load06(void) {
     }
 }
 
-s32 yes_no_check(M2C_UNK);
+static s32 yes_no_check(s32 arg0);
 void auto_load07();
 void auto_load07(void) {
     s32 temp_v0;
