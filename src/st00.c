@@ -313,7 +313,126 @@ static void *st00_09_pull_sub(s32 arg0, s32 arg1) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_09_move);
+extern u8 st00_s019mas_pos[];
+extern u8 st00_s019mas_ang[];
+extern u8 st00_s019trn_ang_x[];
+extern u8 st00_s019trn_ang_y[];
+f32 stg_tblrevs_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
+void st00_09_move(void *arg0);
+void st00_09_move(void *arg0) {
+    PLW *wk = (PLW *)arg0;
+    s32 s1;
+    s16 t;
+    f32 r;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_004 += 1;
+        wk->disp_flags = 7;
+        if (wk->unk_022 == 0) {
+            s1 = (s32)st00_09_pull_sub((s32)wk, 0);
+            st00_09_pull_sub((s32)st00_09_pull_sub(s1, 1), 2);
+            st00_09_pull_sub((s32)st00_09_pull_sub(s1, 3), 4);
+        } else {
+            s1 = (s32)st00_09_pull_sub((s32)wk, 5);
+            st00_09_pull_sub((s32)st00_09_pull_sub(s1, 6), 7);
+            st00_09_pull_sub(s1, 8);
+        }
+    }
+    t = wk->timer + 1;
+    wk->timer = t;
+    if (t >= 0xA0) {
+        wk->timer = 0;
+    }
+    r = stg_tblmove_calc((void *)st00_s019mas_pos, 0xA0, wk->timer, 0x10);
+    r += wk->unk_058;
+    wk->unk_034 = r;
+    wk->unk_07C = stg_tblmove_calc((void *)st00_s019mas_ang, 0xA0, wk->timer, 0x10);
+    switch (wk->unk_005) {
+    case 0:
+        wk->unk_005 += 1;
+        wk->unk_006 = 1 - wk->unk_022;
+        wk->timer2 = 0x12C;
+    case 1:
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t == 0) {
+            wk->unk_005 = (wk->unk_006 & 1) ? 5 : 2;
+            wk->unk_006 = 1 - wk->unk_006;
+        }
+        break;
+    case 2:
+        wk->unk_07C = stg_tblmove_calc((void *)st00_s019trn_ang_x, 0x168, wk->timer2, 0x12);
+        wk->unk_080 = stg_tblmove_calc((void *)st00_s019trn_ang_y, 0x168, wk->timer2, 0x12);
+        if (wk->unk_022 & 1) {
+            wk->unk_07C = -wk->unk_07C;
+            wk->unk_080 = -wk->unk_080;
+        }
+        t = wk->timer2 + 1;
+        wk->timer2 = t;
+        if (t >= 0x154) {
+            wk->unk_005 += 1;
+            wk->timer2 = 0x12C;
+        }
+        break;
+    case 3:
+        wk->unk_07C = 0.0f;
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t != 0) {
+            break;
+        }
+        wk->unk_005 += 1;
+    case 4:
+        wk->unk_07C = stg_tblrevs_calc((void *)st00_s019trn_ang_x, 0x168, wk->timer2, 0x12);
+        wk->unk_080 = stg_tblrevs_calc((void *)st00_s019trn_ang_y, 0x168, wk->timer2, 0x12);
+        if (wk->unk_022 & 1) {
+            wk->unk_07C = -wk->unk_07C;
+            wk->unk_080 = -wk->unk_080;
+        }
+        t = wk->timer2 + 1;
+        wk->timer2 = t;
+        if (t >= 0x154) {
+            wk->unk_005 = 1;
+            wk->timer2 = 0x12C;
+        }
+        break;
+    case 5:
+        if (wk->unk_022 & 1) {
+            wk->unk_030 += 0.1f;
+        } else {
+            wk->unk_030 -= 0.1f;
+        }
+        t = wk->timer2 + 1;
+        wk->timer2 = t;
+        if (t >= 0x154) {
+            wk->unk_005 += 1;
+            wk->timer2 = 0x12C;
+        }
+        break;
+    case 6:
+        wk->unk_07C = 0.0f;
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t != 0) {
+            break;
+        }
+        wk->unk_005 += 1;
+    case 7:
+        if (wk->unk_022 & 1) {
+            wk->unk_030 -= 0.1f;
+        } else {
+            wk->unk_030 += 0.1f;
+        }
+        t = wk->timer2 + 1;
+        wk->timer2 = t;
+        if (t >= 0x154) {
+            wk->unk_005 = 1;
+            wk->timer2 = 0x12C;
+            wk->unk_030 = wk->unk_054;
+        }
+        break;
+    }
+}
 
 typedef long long s64;
 typedef unsigned long long u64;

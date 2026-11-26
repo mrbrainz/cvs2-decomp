@@ -1062,7 +1062,262 @@ void sel_stage(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point2id);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point_hosei);
+void point_hosei(PLW *wk, u8 dir);
+void point_hosei(PLW *wk, u8 dir) {
+    extern s32 cursor_point[][2];
+    extern u8 cursor_map[][20];
+    s32 x, y;
+    s32 bx, by, fx, fy;
+
+    x = cursor_point[wk->unk_548][0];
+    y = cursor_point[wk->unk_548][1];
+    for (;;) {
+        bx = x & ~0x1F;
+        by = y & ~0x1F;
+        fx = x & 0x1F;
+        fy = y & 0x1F;
+        switch (cursor_map[y / 32][x / 32]) {
+        case 1:
+            y = by + fy;
+            x = bx + 0x20;
+            continue;
+        case 2:
+            y = by + fy;
+            x = bx - 1;
+            continue;
+        case 3:
+            x = bx + fx;
+            y = by + 0x20;
+            continue;
+        case 4:
+            x = bx + fx;
+            y = by - 1;
+            continue;
+        case 5:
+            switch (dir) {
+            case 1:
+            case 2:
+                bx += 0x20;
+                fx = 0;
+                break;
+            case 4:
+            case 5:
+                by -= 0x20;
+                fy = 0x1F;
+                break;
+            default:
+                if (fy < 0x1F - fx) {
+                    by -= 0x20;
+                    fy = 0x1F;
+                } else {
+                    bx += 0x20;
+                    fx = 0;
+                }
+                break;
+            }
+            x = bx + fx;
+            y = by + fy;
+            continue;
+        case 6:
+            if (fy < fx) {
+                by += 0x20;
+                fy = 0;
+            } else {
+                bx += 0x20;
+                fx = 0;
+            }
+            x = bx + fx;
+            y = by + fy;
+            continue;
+        case 7:
+            switch (dir) {
+            case 0:
+            case 1:
+                by += 0x20;
+                fy = 0;
+                break;
+            case 5:
+            case 6:
+                bx -= 0x20;
+                fx = 0x1F;
+                break;
+            default:
+                if (0x1F - fx < fy) {
+                    by += 0x20;
+                    fy = 0;
+                } else {
+                    bx -= 0x20;
+                    fx = 0x1F;
+                }
+                break;
+            }
+            x = bx + fx;
+            y = by + fy;
+            continue;
+        case 8:
+            if (fy < fx) {
+                by -= 0x20;
+                fy = 0x1F;
+            } else {
+                bx -= 0x20;
+                fx = 0x1F;
+            }
+            x = bx + fx;
+            y = by + fy;
+            continue;
+        case 9:
+            switch (dir) {
+            case 1:
+            case 2:
+                if (fx < fy) {
+                    fx = fy + 1;
+                    if (fx > 0x1F) {
+                        fx = 0x1F;
+                    }
+                }
+                break;
+            case 4:
+            case 5:
+                if (fx < fy) {
+                    fy = fx - 1;
+                    if (fy < 0) {
+                        fy = 0;
+                    }
+                }
+                break;
+            default:
+                if (fx < fy) {
+                    fx = (fx + fy) / 2 + 1;
+                    if (fx > 0x1F) {
+                        fx = 0x1F;
+                    }
+                    fy = fx - 1;
+                    if (fy < 0) {
+                        fy = 0;
+                    }
+                }
+                break;
+            }
+            x = bx + fx;
+            y = by + fy;
+            break;
+        case 10:
+            switch (dir) {
+            case 3:
+            case 4:
+                if (fx < 0x1F - fy) {
+                    fy = 0x20 - fx;
+                    if (fy > 0x1F) {
+                        fy = 0x1F;
+                    }
+                }
+                break;
+            case 6:
+            case 7:
+                if (fx < 0x1F - fy) {
+                    fx = 0x1E - fy;
+                    if (fx < 0) {
+                        fx = 0;
+                    }
+                }
+                break;
+            default:
+                if (fx < 0x1F - fy) {
+                    fx = 0x1F - ((0x1F - fx) + fy) / 2;
+                    if (fx < 0) {
+                        fx = 0;
+                    }
+                    fy = 0x20 - fx;
+                    if (fy > 0x1F) {
+                        fy = 0x1F;
+                    }
+                }
+                break;
+            }
+            x = bx + fx;
+            y = by + fy;
+            break;
+        case 11:
+            switch (dir) {
+            case 0:
+            case 1:
+                if (fy < fx) {
+                    fy = fx + 1;
+                    if (fy > 0x1F) {
+                        fy = 0x1F;
+                    }
+                }
+                break;
+            case 5:
+            case 6:
+                if (fy < fx) {
+                    fx = fy - 1;
+                    if (fx < 0) {
+                        fx = 0;
+                    }
+                }
+                break;
+            default:
+                if (fy < fx) {
+                    fx = (fx + fy) / 2;
+                    fy = fx - 1;
+                    if (fy < 0) {
+                        fy = 0;
+                    }
+                }
+                break;
+            }
+            x = bx | fx;
+            y = by | fy;
+            break;
+        case 12:
+            switch (dir) {
+            case 0:
+            case 7:
+                if (0x1F - fy < fx) {
+                    fy = 0x1E - fx;
+                    if (fy < 0) {
+                        fy = 0;
+                    }
+                }
+                break;
+            case 2:
+            case 3:
+                if (0x1F - fy < fx) {
+                    fx = 0x20 - fy;
+                    if (fx > 0x1F) {
+                        fx = 0x1F;
+                    }
+                }
+                break;
+            default:
+                if (0x1F - fy < fx) {
+                    fx = 0x1F - ((0x1F - fx) + fy) / 2;
+                    if (fx < 0) {
+                        fx = 0;
+                    }
+                    fy = 0x1E - fx;
+                    if (fy < 0) {
+                        fy = 0;
+                    }
+                }
+                break;
+            }
+            x = bx | fx;
+            y = by | fy;
+            break;
+        case 13:
+        case 14:
+            break;
+        default:
+            while (1) {
+            }
+        }
+        break;
+    }
+    cursor_point[wk->unk_548][0] = x;
+    cursor_point[wk->unk_548][1] = y;
+}
 
 extern s32 cursor_point[][2];
 static u8 point_lever_ck(PLW *wk);

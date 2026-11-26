@@ -2925,7 +2925,88 @@ static void pl2f_jlv_k1_set(PLW *wk) {
     pl_char_set(wk, 2, 0x39);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", rolent_catch_ck);
+extern s8 auto_grd_timer[2];
+s32 hit_range_ck3(PLW *wk, PLW *opp, ATKBOX *ab, HITBOX *hb, s32 arg4);
+s8 blocking_ok_ck(PLW *wk, ATKBOX *ab);
+void blocking_set(PLW *wk, PLW *atk, u8 kind);
+s8 jd_ok_ck(PLW *wk, ATKBOX *ab);
+void jd_set(PLW *wk, PLW *atk, u8 kind, ATKBOX *ab);
+void ok_catch(PLW *wk);
+void pl_punch2_sd(PLW *wk);
+s32 rolent_catch_ck(PLW *wk, s32 n, s32 arg2);
+s32 rolent_catch_ck(PLW *wk, s32 n, s32 arg2) {
+    PLW *opp = wk->opp;
+    ATKBOX *ab;
+    u8 r;
+    s8 attr;
+    u8 c;
+
+    if ((u8)opp->unk_190[0] != 0 || (u8)opp->unk_140 != 0 || opp->unk_141 || opp->unk_14F[0] || opp->unk_252[3]) return 0;
+    if (!((opp->unk_004 == 1 && opp->unk_005 == 2) || (opp->unk_004 == 1 && opp->unk_005 == 0) || opp->unk_1A2)) {
+        if (opp->unk_004 != 1 || opp->unk_005 != 1) return 0;
+        c = opp->unk_186[0];
+        if (c != 6 && c != 0 && c != 1) return 0;
+    }
+    if (Sys->unk_13E || opp->unk_157 || opp->unk_15E) return 0;
+    if (!opp->hurt_idx[0] && !opp->hurt_idx[1] && !opp->hurt_idx[2]) return 0;
+    if (!hit_range_ck3(wk, opp, &wk->atk_tbl[n], &opp->box_tbl3[opp->hurt_idx[4]], arg2)) return 0;
+    ab = &wk->atk_tbl[n];
+    r = blocking_ok_ck(opp, ab);
+    if (r) {
+        blocking_set(opp, wk, r);
+        return -2;
+    }
+    r = jd_ok_ck(opp, ab);
+    if (r) {
+        opp->hit_atk = ab;
+        jd_set(opp, wk, r, ab);
+        return -2;
+    }
+    wk->unk_257 = 0;
+    if (Sys->unk_12E[opp->unk_548] && !opp->unk_157) {
+        if ((opp->unk_005 == 0 && (opp->unk_006 == 0 || (u32)(opp->unk_006 - 1) <= 1 || opp->unk_006 == 4 || opp->unk_006 == 13 || opp->unk_006 == 6))
+            || (opp->unk_005 == 1 && opp->unk_187 == -1) || (opp->unk_005 == 1 && opp->unk_006 == 2)) {
+            switch (Sys->unk_12E[opp->unk_548]) {
+            case 0: case 1: case 2: case 4: case 5: case 6: case 7:
+                break;
+            case 3:
+                if (Rnd() & 1) break;
+            case 8: case 9: case 10: case 11: case 12:
+                auto_grd_timer[opp->unk_548] = 1;
+                break;
+            }
+        }
+    }
+    if (opp->unk_1A2 || opp->unk_1A1 || opp->unk_15A || Sys->unk_12E[opp->unk_548] == 13 || (u8)opp->unk_190[2] != 0) {
+        auto_grd_timer[opp->unk_548] = 0;
+    }
+    attr = opp->frame->unk_0D;
+    if (attr == 2) {
+        opp->hitstop = 14;
+        opp->unk_190[0] = 20;
+        return -1;
+    }
+    if (attr == 0 || attr >= 4 || !opp->unk_1B7) {
+        if (auto_grd_timer[opp->unk_0AF]) {
+            opp->unk_1B7 = 1;
+            pl_char_set(opp, 1, 15);
+            opp->dir = opp->opp_dir;
+            opp->unk_004 = 1;
+            opp->unk_005 = 0;
+            opp->unk_006 = 6;
+            opp->step = 2;
+            opp->hitstop = 14;
+            opp->unk_190[0] = 20;
+            return -1;
+        }
+        ok_catch(wk);
+        pl_punch2_sd(opp);
+        return 1;
+    }
+    opp->hitstop = 14;
+    opp->unk_190[0] = 20;
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", hit_range_ck3);
 

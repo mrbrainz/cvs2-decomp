@@ -444,7 +444,235 @@ void network_rules_and_regulation(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", network_connect);
+extern u8 shutdown_flag;
+extern s16 Vs_Cnt_0;
+extern s16 Vs_Cnt_1;
+extern s8 SYN_RET;
+extern s8 dialog_signal;
+s32 modem_connect();
+s32 match_IO_sync();
+s32 modem_finish();
+void tk_disp_dialog2(u8 arg0, s32 arg1);
+void Set_DirectModemError(s32 arg0);
+static void Set_PPPModemError(s8 arg0);
+void network_connect(void) {
+    u8 st;
+
+    switch (dcon_tk_w.f4_u8) {
+    case 0:
+        switch (dcon_tk_w.f5_u8) {
+        case 0:
+            Dcon_Work_Init();
+            dcon_tk_w.f5_u8 += 1;
+            net_char_load(1);
+            modem_connect_init();
+            shutdown_flag = 0;
+            memset((s32)(void *)dcon_free_w, 0, 0x20);
+            CpSnd_BGM_fade_out(0x1E, 0);
+            dcon_tk_w.f8_s16 = 0x20;
+            break;
+        case 1:
+            if (--dcon_tk_w.f8_s16 <= 0) {
+                bgm_play_flag = 0;
+                dcon_tk_w.f4_u8 += 1;
+                dcon_tk_w.f5_u8 = 0;
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch ((s8)modem_connect()) {
+        case 3:
+            dcon_tk_w.f4_u8 += 1;
+            modem_IO_sync_init();
+            break;
+        case -1:
+            Set_DirectModemError(0x25);
+            break;
+        case -2:
+            Set_DirectModemError(8);
+            break;
+        case -20:
+        case -3:
+            Set_DirectModemError(8);
+            break;
+        case -4:
+            Set_DirectModemError(0xA);
+            break;
+        case -5:
+            Set_DirectModemError(0x25);
+            break;
+        case -6:
+            Set_DirectModemError(8);
+            break;
+        case -18:
+        case -7:
+            Set_DirectModemError(7);
+            break;
+        case -8:
+            Set_PPPModemError(0x4B);
+            break;
+        case -9:
+            if (modem_finish() == 0) {
+                dcon_exit2();
+            }
+            break;
+        case -10:
+            Set_DirectModemError(0x44);
+            break;
+        case -16:
+            Set_DirectModemError(0x4F);
+            break;
+        case -11:
+            dcon_exit3();
+            break;
+        case -12:
+            dcon_tk_w.f8_s16 = 0;
+            dcon_tk_w.f4_u8 = 0xE;
+            dcon_tk_w.f5_u8 = 0;
+            break;
+        case -13:
+            Set_PPPModemError(0x29);
+            break;
+        case -14:
+            Set_PPPModemError(8);
+            break;
+        case -17:
+            Set_PPPModemError(0x50);
+            break;
+        case -19:
+            Set_PPPModemError(0x36);
+            break;
+        }
+        break;
+    case 2:
+        if ((s8)match_IO_sync() < 0) {
+            Set_DirectModemError(0x2B);
+        }
+        if (SYN_RET == 5) {
+            Sys->unk_000[3] = 1;
+            Sys->unk_000[4] = 0;
+            *(s32 *)&Sys->unk_000[0x1C] = 0;
+            *(s32 *)&Sys->unk_000[0x18] = 0;
+            Sys->unk_03B[4] = 1;
+            Sys->unk_033[3] = 1;
+            Sys->unk_03B[3] = 0;
+            Sys->unk_000[0x2D] = 3;
+            GameEntrance(3);
+            Work_init_all();
+            Palette_Init();
+            Texture_Init();
+        }
+        break;
+    case 3:
+        switch (dcon_tk_w.f5_u8) {
+        case 0:
+            if (modem_finish() == 0) {
+                dcon_tk_w.f5_u8 += 1;
+                dcon_tk_w.f8_s16 = 0x384;
+                screen_init();
+            }
+            break;
+        case 1:
+            if (--dcon_tk_w.f8_s16 < 0x21D) {
+                if (--dcon_tk_w.f8_s16 < 0 || tk_sw_on_ck(0x20) != 0) {
+                    dcon_tk_w.f5_u8 += 1;
+                    dcon_tk_w.f8_s16 = 0x14;
+                    screen_fade_set(-0x01000000, 0x14, 1);
+                }
+            }
+            break;
+        case 2:
+            if (--dcon_tk_w.f8_s16 <= 0) {
+                shutdown_flag = 0;
+                ret_lobby_init(0);
+            }
+            break;
+        }
+        break;
+    case 4:
+        switch (dcon_tk_w.f5_u8) {
+        case 0:
+            screen_fade_set(-0x01000000, 1, 0);
+            dcon_tk_w.f5_u8 += 1;
+            Dcon_Work_Init();
+            tk_bg_set();
+            dcon_tk_w.f8_s16 = 0;
+            tk_disp_dialog((u8)dcon_tk_w.a[0x18]);
+            break;
+        case 1:
+            dcon_tk_w.f8_s16 += 1;
+            if (dcon_tk_w.f8_s16 >= 0x1E0) {
+                dcon_tk_w.f5_u8 += 1;
+                dcon_tk_w.f8_s16 = 0x14;
+                screen_fade_set(-1, 0x14, 1);
+                break;
+            }
+            if ((dcon_tk_w.f8_s16 >= 0x3C && tk_sw_on_ck(0x10) != 0) || tk_sw_on_ck(0x20) != 0) {
+                dcon_tk_w.f5_u8 += 1;
+                dcon_tk_w.f8_s16 = 0x14;
+                screen_fade_set(-1, 0x14, 1);
+            }
+            break;
+        case 2:
+            if (--dcon_tk_w.f8_s16 <= 0) {
+                dcon_exit2();
+            }
+            break;
+        }
+        break;
+    case 14:
+        st = dcon_tk_w.f5_u8;
+        switch (st) {
+        case 0:
+            dcon_tk_w.f5_u8 = st + 1;
+            Dcon_Work_Init();
+            tk_bg_set();
+            Vs_Cnt_0 = 0;
+            Vs_Cnt_1 = 0;
+            tk_disp_dialog2(0x4E, (s32)&Vs_Cnt_1);
+            screen_fade_set(-0x01000000, 1, 0);
+            /* fallthrough */
+        case 1:
+            if (++Vs_Cnt_0 < 0x20) {
+                break;
+            }
+            dcon_tk_w.f5_u8 += 1;
+            /* fallthrough */
+        case 2:
+            tk_lever_ck(&Vs_Cnt_1, 1, 2);
+            if (tk_sw_on_ck(0x20) != 0) {
+                dialog_signal = 1;
+                Sound_Heart_SYSTEM(0, 0x92);
+                Vs_Cnt_0 = 0x10;
+                dcon_tk_w.f5_u8 += 1;
+            }
+            break;
+        case 3:
+            if (--Vs_Cnt_0 <= 0) {
+                dcon_tk_w.f5_u8 = st + 1;
+                dcon_tk_w.f8_s16 = 0x14;
+                if (Vs_Cnt_1 == 0) {
+                    screen_fade_set(-0x01000000, 0x14, 1);
+                } else {
+                    screen_fade_set(-1, 0x14, 1);
+                }
+            }
+            break;
+        case 4:
+            if (--dcon_tk_w.f8_s16 <= 0) {
+                if (Vs_Cnt_1 == 0) {
+                    ret_lobby_init(0);
+                } else {
+                    dcon_exit2();
+                }
+            }
+            break;
+        }
+        break;
+    }
+}
+
 
 extern u8 COM_R_No_0;
 extern s8 NET_FLAG;

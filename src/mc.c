@@ -221,7 +221,381 @@ static void op_bgm_check(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", memory_card_move);
+static void mc_mes_disp(void);
+#include "common.h"
+#include "plw.h"
+#include "m2c.h"
+extern s32 vms_routine;
+extern s32 mc_vm_f;
+extern s8 mc_ng_f;
+extern s32 mc_r_no;
+extern s8 mc_mes_no;
+extern s8 mc_yn_f;
+extern s32 vm_date_flag;
+static void mc_card_set01(s8 arg0);
+static void mc_card_yn_set(s8 arg0);
+static void to_vm_select(void);
+static void no_vm_err_sub();
+static void mc_loading_sub(void);
+static void mc_saving_sub(void);
+static void vm_port_ck();
+static void vm_port_ck2(void);
+static s32 vm_ok_ck();
+s32 Vms_check_unit();
+
+int memory_card_move(int arg0) {
+    s32 ret;
+    s32 vm;
+    s32 old;
+    s32 p;
+    s32 q;
+    u16 sw;
+    s8 t;
+
+    ret = 0;
+    switch (M2C_FIELD(Sys, s16 *, 0x10)) {
+    case 0:
+        M2C_FIELD(Sys, s16 *, 0x10) += 1;
+        mc_as_f = CS_Option_Work.unk_00[0x6];
+        memory_card00_sub();
+        mc_mes_on = 0;
+        if (CS_Option_Work.unk_00[0x6] != 0 && Sys->unk_03B[0xF] < 3) {
+            mc_w[1] = Sys->unk_03B[0xF];
+        } else {
+            mc_w[1] = 0;
+        }
+        mc_w[2] = arg0;
+        mc_w[3] = -1;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        if (mc_w[2] & 0xF) {
+            mc_card_set01(0);
+        } else {
+            mc_card_set01(1);
+        }
+        vms_routine = 0;
+        /* fallthrough */
+    case 1:
+        vm = Vms_check_unit();
+        if (vm >= 0) {
+            mc_vm_f = vm;
+            if (!(vm & (1 << mc_w[1]))) {
+                if (vm & 4) {
+                    mc_w[1] = 2;
+                }
+                if (vm & 2) {
+                    mc_w[1] = 1;
+                }
+                if (vm & 1) {
+                    mc_w[1] = 0;
+                }
+            }
+            M2C_FIELD(Sys, s16 *, 0x10) += 1;
+            mc_ng_f = 0;
+            M2C_FIELD(Sys, s16 *, 0x12) = 0x1E;
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0x12), 0);
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(Sys, s16 *, 0x12) != 0) {
+            M2C_FIELD(Sys, s16 *, 0x12) -= 1;
+        }
+        mc_mes_on = 1;
+        M2C_FIELD(Sys, s16 *, 0x10) += 1;
+        if (mc_vm_f == 0) {
+            no_vm_err_sub();
+            break;
+        }
+        mc_r_no = 0;
+        /* fallthrough */
+    case 3:
+        old = mc_vm_f;
+        vm_port_ck2();
+        vm = mc_vm_f;
+        if (vm == 0) {
+            no_vm_err_sub();
+            break;
+        }
+        if (!(vm & (1 << mc_w[1]))) {
+            if (vm & 4) {
+                mc_w[1] = 2;
+            }
+            if (vm & 2) {
+                mc_w[1] = 1;
+            }
+            if (vm & 1) {
+                mc_w[1] = 0;
+            }
+            if (vm != old) {
+                M2C_FIELD(Sys, s16 *, 0x14) = 8;
+            }
+            vm_date_flag = -1;
+        }
+        switch (mc_w[2] & 0xF) {
+        case 0:
+            mc_mes_no = 3;
+            break;
+        default:
+            mc_mes_no = 0x10;
+            break;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x14) != 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+            break;
+        }
+        if (shot_ok_ck() != 0) {
+            switch (mc_w[2] & 0xF0) {
+            case 0x0:
+            case 0x20:
+                M2C_FIELD(Sys, s16 *, 0x10) = 4;
+                M2C_FIELD(Sys, s16 *, 0x14) = 0;
+                mc_r_no = 0;
+                if (mc_w[2] & 0xF) {
+                    mc_yn_f = 1;
+                } else {
+                    mc_yn_f = 0;
+                }
+                mc_card_yn_set(0);
+                break;
+            case 0x60:
+                if (mc_w[2] & 0xF) {
+                    M2C_FIELD(Sys, s16 *, 0x10) = 5;
+                    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+                } else {
+                    M2C_FIELD(Sys, s16 *, 0x10) = 4;
+                    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+                    mc_r_no = 0;
+                    mc_yn_f = 0;
+                    mc_card_yn_set(0);
+                }
+                break;
+            default:
+                M2C_FIELD(Sys, s16 *, 0x10) = 5;
+                M2C_FIELD(Sys, s16 *, 0x16) = 0;
+                break;
+            }
+        } else if (shot_ng_ck() != 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+            mc_ng_f = 1;
+        } else if (mc_vm_f != 0) {
+            sw = op_swdata();
+            if (sw & 3) {
+                p = mc_w[1];
+                old = p;
+                if (sw & 2) {
+                    do {
+                        p++;
+                        if (p > 2) {
+                            p = 0;
+                        }
+                    } while (!(mc_vm_f & (1 << p)));
+                }
+                if (sw & 1) {
+                    do {
+                        p--;
+                        if (p < 0) {
+                            p = 2;
+                        }
+                    } while (!(mc_vm_f & (1 << p)));
+                }
+                if (p != old) {
+                    mc_w[1] = p;
+                    M2C_FIELD(Sys, s16 *, 0x14) = 8;
+                    cs_snd_cur(0);
+                    vm_date_flag = -1;
+                }
+            }
+        }
+        break;
+    case 4:
+        vm_port_ck();
+        if (mc_vm_f == 0) {
+            no_vm_err_sub();
+            break;
+        }
+        if (vm_ok_ck() == 0) {
+            to_vm_select();
+            break;
+        }
+        t = mc_w[2];
+        switch (t & 0xF) {
+        case 0:
+            mc_mes_no = 4;
+            break;
+        case 1:
+        case 2:
+            if ((t & 0xF0) == 0x40) {
+                mc_mes_no = 0x1B;
+            } else {
+                mc_mes_no = 7;
+            }
+            break;
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x14) != 0) {
+            M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+            break;
+        }
+        if (shot_ok_ck() != 0) {
+            if (mc_yn_f != 0) {
+                to_vm_select();
+                break;
+            }
+            M2C_FIELD(Sys, s16 *, 0x10) = 5;
+            M2C_FIELD(Sys, s16 *, 0x16) = 0;
+            mc_yn_f = -1;
+            break;
+        }
+        if (shot_ng_ck() != 0) {
+            to_vm_select();
+            break;
+        }
+        sw = op_swdata();
+        if (sw & 0xC) {
+            M2C_FIELD(Sys, s16 *, 0x14) = 8;
+            cs_snd_cur2(0);
+            if (sw & 4) {
+                mc_yn_f -= 1;
+            }
+            if (sw & 8) {
+                mc_yn_f += 1;
+            }
+            mc_yn_f &= 1;
+        }
+        break;
+    case 5:
+        mc_mes_no = 0;
+        if (mc_w[2] & 0xF) {
+            mc_saving_sub();
+        } else {
+            mc_loading_sub();
+        }
+        break;
+    case 6:
+        if (mc_mes_no == 2) {
+            vm_port_ck();
+            if (mc_vm_f != 0) {
+                to_vm_select();
+                break;
+            }
+            if (shot_ok_ck() != 0 || shot_ng_ck() != 0) {
+                switch (mc_w[2] & 0xF) {
+                case 0:
+                    M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+                    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+                    mc_ng_f = 1;
+                    break;
+                case 1:
+                case 2:
+                    M2C_FIELD(Sys, s16 *, 0x10) = 7;
+                    if ((mc_w[2] & 0xF0) == 0x40) {
+                        mc_mes_no = 0x18;
+                    } else {
+                        mc_mes_no = 0x12;
+                    }
+                    break;
+                }
+            }
+        } else if (shot_ok_ck() != 0 || shot_ng_ck() != 0) {
+            if (mc_mes_no == 0x11) {
+                if ((mc_w[2] & 0xF0) == 0x40) {
+                    mc_mes_no = 0x18;
+                } else {
+                    mc_mes_no = 0x12;
+                }
+            } else if (mc_mes_no == 0x1D) {
+                mc_mes_no = 0x1E;
+            } else {
+                to_vm_select();
+            }
+        }
+        break;
+    case 7:
+        vm_port_ck();
+        if (mc_vm_f != 0) {
+            to_vm_select();
+            break;
+        }
+        if (shot_ok_ck() != 0 || shot_ng_ck() != 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            mc_ng_f = 1;
+        }
+        break;
+    case 8:
+        t = mc_w[2];
+        switch (t & 0xF) {
+        case 0:
+            if ((t & 0xF0) == 0x40 && (mc_mes_no == 0x1C || mc_mes_no == 0x39 || mc_mes_no == 0x1A)) {
+                mc_mes_no = 0x1A;
+            } else {
+                mc_mes_no = 6;
+            }
+            break;
+        case 1:
+        case 2:
+            if ((t & 0xF0) == 0x40) {
+                mc_mes_no = 0x1A;
+            } else {
+                mc_mes_no = 9;
+            }
+            break;
+        }
+        if (shot_ok_ck() != 0 || shot_ng_ck() != 0) {
+            if (Sys->unk_03B[0xB] != 5 && !(mc_w[2] & 0xF0) && CS_Option_Work.unk_00[0x6] != 0) {
+                Sys->unk_03B[0x10] = 0;
+                if (Sys->unk_03B[0xF] != mc_w[1]) {
+                    M2C_FIELD(Sys, s16 *, 0x10) = 9;
+                } else {
+                    M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+                }
+                Sys->unk_03B[0xF] = mc_w[1];
+            } else if ((mc_w[2] & 0xF0) == 0x40 && mc_mes_no == 6) {
+                M2C_FIELD(Sys, s16 *, 0x10) = 0xA;
+            } else {
+                M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+            }
+            mc_w[3] = 1;
+        }
+        break;
+    case 9:
+        if (Sys->unk_03B[0xF] < 2) {
+            mc_mes_no = 0x2D;
+        } else {
+            mc_mes_no = 0x2E;
+        }
+        if (shot_ok_ck() != 0 || shot_ng_ck() != 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+        }
+        break;
+    case 10:
+        mc_mes_no = 0xA;
+        if (shot_ok_ck() != 0 || shot_ng_ck() != 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0xB;
+        }
+        break;
+    case 11:
+        M2C_FIELD(Sys, s16 *, 0x10) += 1;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0x3C;
+        Sys->unk_03B[7] = 0;
+        /* fallthrough */
+    case 12:
+        mc_mes_on = 0;
+        if (M2C_FIELD(Sys, s16 *, 0x12) == 0x20) {
+            screen_fade_set(-1, 0x1E, 1);
+        }
+        if (--M2C_FIELD(Sys, s16 *, 0x12) == 0) {
+            mc_yn_f = -1;
+            ret = 1;
+            M2C_FIELD(Sys, s16 *, 0x12) = 0;
+            M2C_FIELD(Sys, s16 *, 0x14) = 0;
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+            M2C_FIELD(Sys, s16 *, 0x16) = 0;
+        }
+        break;
+    }
+    mc_mes_disp();
+    return ret;
+}
+
 
 extern s32 as_mode_f;
 extern s8 mc_mes_no;
