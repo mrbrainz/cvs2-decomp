@@ -5,6 +5,7 @@ PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at 
 extern f32 dm20_campos_tbl[2][3];
 extern f32 dm20_camtar_tbl[2][3];
 #include "m2c.h"
+static void dm20_work_mov(PLW *wk);
 static void dm20_cam_move(void);
 extern union { u8 v_u8[0x28 / 1]; s8 v_s8[0x28 / 1]; } dm20_set_tbl;
 s32 Push_work();
@@ -286,7 +287,36 @@ void dm20_work_mov01(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_mov);
+static void dm20_work_mov(PLW *wk) {
+    s8 *set;
+    s8 *base;
+    s8 *prev;
+    s32 t;
+    s8 *rec;
+    s16 time;
+
+    set = &dm20_set_tbl.v_s8[wk->unk_023 * 4];
+    base = (s8 *)((s32 *)dm20_tbl)[set[1]];
+    rec = base + wk->vel_x * 8;
+    if (rec[6] != 0) {
+        *(Dm20V3 *)&wk->unk_030 = dm20_pos_tbl[rec[2]];
+        *(Dm20V3 *)&wk->unk_048 = dm20_scl_tbl[rec[3]];
+        *(Dm20V3 *)&wk->unk_07C = dm20_ang_tbl[rec[4]];
+        return;
+    }
+    time = *(s16 *)rec;
+    prev = base + (wk->vel_x - 1) * 8;
+    t = time - wk->timer;
+    if (prev[2] != rec[2]) {
+        *(DM20Vec *)&wk->unk_030 = dm20_calc_point3((DM20Vec *)&dm20_pos_tbl[prev[2]], (DM20Vec *)&dm20_pos_tbl[rec[2]], time, t);
+    }
+    if (prev[3] != rec[3]) {
+        *(DM20Vec *)&wk->unk_048 = dm20_calc_point3((DM20Vec *)&dm20_scl_tbl[prev[3]], (DM20Vec *)&dm20_scl_tbl[rec[3]], time, t);
+    }
+    if (prev[4] != rec[4]) {
+        *(DM20Vec *)&wk->unk_07C = dm20_calc_point3((DM20Vec *)&dm20_ang_tbl[prev[4]], (DM20Vec *)&dm20_ang_tbl[rec[4]], time, t);
+    }
+}
 static DM20Vec dm20_calc_point3(DM20Vec *arg1, DM20Vec *arg2, s32 arg3, s32 arg4) {
     DM20Vec pos;
     f32 temp_f1;
