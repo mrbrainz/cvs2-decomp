@@ -181,8 +181,8 @@ extern DM23_TBL8 anon_144_003F0198;
 extern DM23_TBL8 anon_145_003F01A0;
 extern f32 cam_w[];
 f32 flSin(f32);
-static void dm23_cam_shake_mov(PLW *wk);
-static void dm23_cam_shake_mov(PLW *wk) {
+static void dm23_cam_shake_mov(void);
+static void dm23_cam_shake_mov(void) {
     DM23_TBL8 a;
     DM23_TBL8 b;
     s16 t;
