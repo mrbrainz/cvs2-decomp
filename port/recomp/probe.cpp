@@ -8,6 +8,7 @@
 #include "Stubs/Pad.h"
 #include "port_gfx.h"
 #include "game_config.h"
+extern "C" void port_snd_render(int16_t *out, int frames);  // port/shims/host_snd.c (P101 capture)
 extern "C" {
 void port_pad_poll(void);
 unsigned port_pad_buttons(int port);
@@ -505,9 +506,32 @@ void test_hp_on_flip(uint64_t n, uint8_t *ram) {
         if (want != vit) std::memcpy(w + 0x144, &want, 2);
     }
 }
+// P101: CVS2_SND_CAPTURE=<file> with PORT_HEADLESS=1 (no audio device pulls the mixer) renders the mixer once per
+// flip into <file> as raw 48 kHz stereo s16le, 59.94 flips/s (800.8 frames a flip, rounded per flip so the total
+// stays exact). Deterministic: same pad, same samples. With a device open the device owns the mixer: no capture.
+void snd_capture_on_flip(uint64_t n) {
+    static FILE *f = [] {
+        const char *path = std::getenv("CVS2_SND_CAPTURE"), *h = std::getenv("PORT_HEADLESS");
+        if (!path || !*path) return static_cast<FILE *>(nullptr);
+        if (!h || *h != '1') { std::fprintf(stderr, "[snd] CVS2_SND_CAPTURE needs PORT_HEADLESS=1; no capture\n"); return static_cast<FILE *>(nullptr); }
+        FILE *out = std::fopen(path, "wb");
+        if (!out) std::fprintf(stderr, "[snd] cannot write %s\n", path);
+        else std::fprintf(stderr, "[snd] capture to %s (raw 48 kHz stereo s16le, one block a flip)\n", path);
+        return out;
+    }();
+    if (!f) return;
+    static std::vector<int16_t> buf;
+    const uint64_t from = n * 48000ull * 1001ull / 60000ull, to = (n + 1) * 48000ull * 1001ull / 60000ull;
+    const int frames = static_cast<int>(to - from);
+    buf.resize(static_cast<size_t>(frames) * 2);
+    port_snd_render(buf.data(), frames);
+    std::fwrite(buf.data(), sizeof(int16_t), buf.size(), f);
+    std::fflush(f);
+}
 void trace_on_flip(uint64_t n, PS2Runtime *rt) {
     render_on_flip(n, rt);
     if (rt) test_hp_on_flip(n, rt->memory().getRDRAM());
+    snd_capture_on_flip(n);
     if (!state_trace || !rt) return;
     const uint8_t *ram = rt->memory().getRDRAM();
     uint32_t sys = 0;

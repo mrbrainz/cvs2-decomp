@@ -889,3 +889,77 @@ are decoded from the disc AFS files and mixed to SDL audio. Guest globals the or
 PORT_ELF=<cd root>/SLUS_202.46 when unset. CVS2_SOUND=0 keeps the guest bodies (no sound); PORT_HEADLESS=1 opens no
 audio device. stderr logs `[snd]` lines for init, voice loads and BGM starts; CVS2_SOUND_LOG=1 also logs every sdRequestN (code, id, flip). The guest still runs its own
 ps2Tamsnd*/ps2Criadx* init against the unbound IOP RPC (harmless).
+
+### Audio completeness (P101)
+
+Tools:
+- `CVS2_SND_CAPTURE=<file>` with `PORT_HEADLESS=1` (as `determinism.py record` sets): the probe renders the mixer once
+  per flip into raw 48 kHz stereo s16le (800.8 frames a flip, 59.94 flips/s). The same pad gives the same bytes
+  (two runs equal over their shared 1,940 flips). With an audio device open the device owns the mixer: no capture.
+- `CVS2_SOUND_LOG=1` now also prints `[snd] miss code C id I slot S: no pack|no record|no seq` when a request
+  finds nothing to play (checked: `SE=0x70:0` on `snd_test` reports "no pack").
+- Scratch helpers (not tools): `try/scratch/p101/bgm_loop.c` (loop points of every AFS00 track with the port's
+  decoder and mixer), `try/scratch/p101/pcm_windows.py` (RMS and max |L-R| of a capture over flip windows).
+
+**Sound test** (OPTION -> SOUND OPTION -> SOUND TEST; Right steps the list, Cross plays, Cross again stops; input
+after a stop is ignored for a short time, 110 flips was enough). The list has 29 entries, each played 150 flips and
+stopped (`try/scratch/p101/st_all.pad`, capture st_all3.pcm): every entry starts its BGM, plays at RMS 2,079-9,493
+and is digitally silent after the stop.
+
+| list order | BGM id | sound test name |
+|---|---|---|
+| 1 | 12 | OPENING |
+| 2 | 13 | GROOVE SELECT |
+| 3 | 14 | PLAYER SELECT |
+| 4 | 15 | PLAYER SELECT |
+| 5 | 16 | RATIO SELECT |
+| 6 | 17 | VS. |
+| 7 | 0 | Location is Aomori |
+| 8 | 1 | Location is Shanghai |
+| 9 | 2 | Location is Nairobi |
+| 10 | 3 | Location is Kinderdijk |
+| 11 | 4 | Location is London |
+| 12 | 5 | Location is Barentsburg |
+| 13 | 6 | Location is New York |
+| 14 | 7 | Location is Osaka |
+| 15 | 11 | Theme of Training Stage |
+| 16 | 18 | WIN |
+| 17 | 19 | WIN |
+| 18 | 20 | WIN |
+| 19 | 21 | WIN |
+| 20 | 28 | WIN noise |
+| 21 | 26 | HERE COMES |
+| 22 | 27 | HERE COMES |
+| 23 | 22 | CONTINUE |
+| 24 | 23 | NAME ENTRY |
+| 25 | 24 | GAME OVER |
+| 26 | 25 | RANKING (also the title screen) |
+| 27 | 29 | MODE SELECT |
+| 28 | 34 | ENDING |
+| 29 | 36 | STAFF ROLL |
+
+Not in the sound test, started by the game in the P87/P89/P111 runs: 8 (arcade, flip 18693, before the boss),
+30 (arcade 14298), 31 (arcade 17966), 35 (arcade 19650, boss), 9, 10 and 37 (survival, flips 50524-52550).
+Never started in any recorded run: **32 and 33** (scene UNVERIFIED; stages 8/9 are locked in VS, P129). Their
+loop and decode check passes like the others.
+
+**Loops** (`bgm_loop`, all 38 AFS00 tracks, 48 kHz stereo): 31 tracks loop over the whole track (loop start 0, loop
+end = last sample + 1 from the v3 header); the join pcm[end-1] -> pcm[0] is below the track's own 99.9th-percentile
+step on every one, and the mixer output at the loop end equals sample 0. Seven are one-shots with no loop
+(the voice ends): 12 OPENING, 24 GAME OVER, 26/27 HERE COMES, 28 WIN noise, 30, 36 STAFF ROLL (189.5 s).
+
+**Options** (SOUND OPTION: AUDIO STEREO/MONO, BGM ON/OFF, SE ON/OFF; there is no volume setting), each a VS fight
+after `modes/option_then_vs.pad` with the sound page changed, against the unchanged pad:
+- MONO: L and R differ by up to 24,554 before the change and are identical (max |L-R| 0) after it, in menus and
+  in the fight (`try/scratch/p101/opt_mono.pad`).
+- BGM OFF: no BGM starts after it (the baseline starts 15 PLAYER SELECT, 17 VS. and stage 0).
+- SE OFF: the game sends no sdRequestN after it (baseline: 45 menu, 5 stage/announcer, 2 voice requests).
+- Inputs on the page need about 45 flips after it opens (Right at flip 1790 was ignored, 1810 took).
+
+**Voices and effects** (`CVS2_SOUND_LOG=1`): the arcade run (36,000 flips, every opponent, boss, ending, staff
+roll, name entry) and sweep pads st00_C and st03_S make 1,325 requests (0x11 system 773, 0x22 stage/announcer 37,
+0x33/0x34 P1 voice 267, 0x44 P2 voice 248): **0 misses**. No `[snd]` or `tmsnd` error in any of the 81 P87/P89/P111
+probe logs; their only sound lines besides BGM/voice loads are the guest's own CRI/IOP driver messages (harmless,
+above). P68 2,600 flips state and frame hashes match run_a with these changes.
+
+The window has no "mute when unfocused" setting (game.ini keys, P99), so there is nothing to check for it.
