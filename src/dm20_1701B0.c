@@ -38,7 +38,7 @@ block_8:
 }
 
 extern s8 stage_type;
-M2C_UNK dm20_cam_init();
+static void dm20_cam_init(void);
 M2C_UNK fog_set_stage();
 M2C_UNK load_demo_message();
 void dm20_wait();
@@ -133,7 +133,24 @@ void dm20_exit(PLW *wk) {
     sdStreamStopN();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_init);
+static void dm20_cam_init(void) {
+    typedef struct { f32 x, y, z; } DM20Vec;
+    extern DM20Vec cam_w[];
+    extern f32 dm20_lnsang_tbl[1];
+    s32 off;
+    s8 pi;
+    s8 ti;
+
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    off = M2C_FIELD(Sys, s16 *, 0x12) * 8;
+    pi = *(s8 *)((s8 *)&dm20_cam_tbl[2] + off);
+    ti = *(s8 *)((s8 *)&dm20_cam_tbl[3] + off);
+    cam_w[0] = *(DM20Vec *)dm20_campos_tbl[pi];
+    cam_w[1] = *(DM20Vec *)dm20_camtar_tbl[ti];
+    cam_w[4].x = dm20_lnsang_tbl[*(s8 *)((s8 *)&dm20_cam_tbl[4] + off)];
+    cam_w[4].y = 0.0f;
+    M2C_FIELD(Sys, s16 *, 0x10) = *(s16 *)(dm20_cam_tbl + off);
+}
 
 typedef struct { f32 x, y, z; } DM20Vec;
 static DM20Vec dm20_calc_point3(DM20Vec *arg1, DM20Vec *arg2, s32 arg3, s32 arg4);
