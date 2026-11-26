@@ -113,7 +113,7 @@ void bupSaveEditGroove(s32 arg0, s32 arg1) {
     Vms_save_data(0x18, arg0, 0, 0);
 }
 
-M2C_UNK Vms_load_data(M2C_UNK, s32, M2C_UNK);
+s32 Vms_load_data(s32 arg0, s32 arg1, s32 arg2);
 void bupLoadData();
 void bupLoadData(s32 arg0) {
     Vms_load_data(0, arg0, 0);
@@ -562,7 +562,119 @@ m1:
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_save_data);
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_load_data);
+extern u8 ReplayInfo[];
+extern s32 mc_data_size[];
+extern s32 target_fd;
+extern s32 target_ptr;
+extern s32 target_size;
+extern u8 *RAM_FREE_WORK_START;
+s32 ps2McOpen(s32, s32, char *, s32);
+s32 ps2McRead(s32, s32, s32);
+s32 ps2McClose(s32);
+s32 anal_vms_image(s32, s32);
+s32 Vms_load_data(s32 arg0, s32 arg1, s32 arg2) {
+    s32 *slot;
+    s32 r;
+
+    slot = (s32 *)(Ps2_slot_work + arg1 * 0xC);
+    switch (vms_routine) {
+    case 0:
+        if (ps2McSync(0) < 0) {
+            goto m1;
+        }
+        if (arg0 >= 0xC && arg0 < 0x16) {
+            memset(ReplayInfo + (arg0 - 0xC) * 0x14, 0, 0x14);
+        }
+        if (ps2McGetInfo(arg1, 0) < 0) {
+    default:
+fail:
+            vms_routine = 0;
+            return 0xFFFF0000;
+        }
+        vms_routine += 1;
+    case 1:
+        switch (ps2McSync(0)) {
+        case 0:
+c0:
+            if (slot[0] != 2) {
+ff:
+                vms_routine = 0;
+                return -0xFF;
+            }
+            if (slot[2] == 0) {
+fd:
+                vms_routine = 0;
+                return -0xFD;
+            }
+            file_name_set(arg0);
+            if (ps2McOpen(arg1, 0, target_name, 1) < 0) {
+                goto fail;
+            }
+            vms_routine += 1;
+            goto m1;
+        case 1:
+            if (slot[0] != 2) {
+                goto ff;
+            }
+            check_out_ck(arg1);
+            r = Ps2_card_work[2];
+            if (r == -2) {
+                goto fd;
+            }
+            if (r == -1) {
+                goto c0;
+            }
+            goto ff;
+        default:
+            goto m1;
+        }
+    case 2:
+        switch (ps2McSync(0)) {
+        case 0:
+            vms_routine += 1;
+            target_fd = Ps2_card_work[2];
+            target_ptr = (s32)RAM_FREE_WORK_START;
+            target_size = mc_data_size[arg0];
+            if (ps2McRead(target_fd, target_ptr, target_size) < 0) {
+                goto fail;
+            }
+            goto m1;
+        case 1:
+            vms_routine = 0;
+            return -0xFB;
+        default:
+            goto m1;
+        }
+    case 3:
+        switch (ps2McSync(0)) {
+        case 0:
+            vms_routine += 1;
+            if (ps2McClose(target_fd) < 0) {
+                goto fail;
+            }
+            goto m1;
+        case 1:
+            goto fail;
+        default:
+            goto m1;
+        }
+    case 4:
+        switch (ps2McSync(0)) {
+        case 0:
+            if (anal_vms_image(arg0, arg2) < 0) {
+                goto fail;
+            }
+            vms_routine = 0;
+            return 0;
+        case 1:
+            goto fail;
+        default:
+            goto m1;
+        }
+    }
+m1:
+    return -1;
+}
 
 extern char target_name[];
 static s32 vms_file_exist_ck(s32 arg0) {
