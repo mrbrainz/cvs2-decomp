@@ -47,13 +47,13 @@ python3 tools/hd_coord.py enqueue --class portrait --limit 20 --dedup
 ```
 
 ```bash
-python3 tools/hd_coord.py serve --host 192.168.4.40
+python3 tools/hd_coord.py serve --host <coordinator LAN address>
 ```
 
 On each worker (the token file copied from `assets/hd/pipeline/tokens/<name>.token`, mode 600):
 
 ```bash
-~/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/bin/python3 tools/hd_worker.py run --coordinator http://192.168.4.40:8765 --token-file ~/.cvs2-hd/mini.token --name mini
+~/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/bin/python3 tools/hd_worker.py run --coordinator http://<coordinator LAN address>:8765 --token-file ~/.cvs2-hd/mini.token --name mini
 ```
 
 Review on the coordinator Mac: in the dashboard HD gallery (section Gallery below), or from the CLI: `hd_coord.py candidates [--key K | --prefix P]`, then `hd_coord.py review ID approve` or `hd_coord.py review ID reject REASON --note "..."`; `hd_coord.py report` for throughput, failure rate and review load (counts, reasons, time per review); `hd_coord.py status` for queue and leases; `hd_coord.py requeue KEY` after fixing a quarantined key; `hd_coord.py regenerate ...` sends pack files back (section Pack manifest and regeneration); `hd_coord.py calibrate`, `policy`, `autoapprove` and `audit` decide whole classes automatically (section Automatic approval); `hd_worker.py import KEY FILE` turns a redraw or a file from any other tool into a candidate (method `manual`).
@@ -177,7 +177,7 @@ Text check (P136, soft): `tools/hd_ocr.swift` reads text with the macOS Vision f
 - A candidate reading that is a real word is an improvement: low-resolution sources often read wrong ("MILLENNIOM"). Codes and glyph rows that are neither are ignored as OCR noise.
 - The flag `text_damage` lists the pairs, e.g. `SPECIAL>SPEGIAL`, `HERE>-`.
 - On the 75 non-sprite candidates of the pilot and run 2 it flagged 4: the HUD atlas (13 of 73 words), the CvS2 logo (NOLLIONAIRE), and two more logos (MILLENNIOM, MILLIONATRE). It flagged none of the glyph atlases or the Japanese menu text.
-- Run time: about 0.5 s per candidate on the M1 Max, plus a one-off compile on each worker.
+- Run time: about 0.5 s per candidate on the main Mac, plus a one-off compile on each worker.
 
 Pixel metrics tried and rejected for changed detail (P136, 2026-11-26, the run-2 candidates labelled by eye): SSIM at source resolution (mean and worst 2%), gradient correlation and energy ratio, box-downscaled difference (99th percentile and 3x3 clusters), and windowed structure loss or invention (5x5, correlation and contrast). None separated repainted 64x64 faces, damaged letters or the glow that lost its rays (drift 0.49, SSIM 0.995) from good painted upscales. Vision face landmarks found no face in most portraits. Changed faces remain a human call.
 
@@ -200,7 +200,7 @@ The dashboard HD gallery (`tools/dashboard-tauri/core/src/gallery.rs`, docs/hd-a
 
 ## Pilot (2026-11-25)
 
-Coordinator on the main Mac (M1 Max, 32 GB) at 192.168.4.40:8765; workers `main` (same Mac) and `mini` (Mac Mini M4, 16 GB, 192.168.4.36), each with its own ComfyUI 0.46.3 on loopback and SeedVR2 3B FP16 (same model sha256 on both). Keys: 30 chars of sprite set 433 (frames 0 and 1; 2 duplicates followed their representative), 28 portraits (AFS02 17 to 44), `tex/afs02_229_39_0` (class other), the stage texture `tex/afs02_517_m120_0` (tiles override), the CvS logo, FONT8_8, 2 HUD, 2 effect and 2 menu textures; 68 items, 66 jobs.
+Coordinator on the main Mac at its LAN address, port 8765; workers `main` (same Mac) and `mini` (a second Mac on the LAN), each with its own ComfyUI 0.46.3 on loopback and SeedVR2 3B FP16 (same model sha256 on both). Keys: 30 chars of sprite set 433 (frames 0 and 1; 2 duplicates followed their representative), 28 portraits (AFS02 17 to 44), `tex/afs02_229_39_0` (class other), the stage texture `tex/afs02_517_m120_0` (tiles override), the CvS logo, FONT8_8, 2 HUD, 2 effect and 2 menu textures; 68 items, 66 jobs.
 
 - **Disjoint claims**: both workers drained one queue at once (27 + 17 jobs in the main run, 43 and 23 candidates overall); every job was leased once and every key has one candidate.
 - **Paused worker** (`SIGSTOP` on the Mini while it held job 45): the lease expired at +121 s, the job was re-leased to `main` as generation 2 after the 30 s backoff and finished; after `SIGCONT` the Mini's generation-1 result got 409 and went to `orphans/job45_gen1_mini/`.
@@ -221,7 +221,7 @@ Coordinator on the main Mac (M1 Max, 32 GB) at 192.168.4.40:8765; workers `main`
 | other / seedvr2 | 1 | 17.9 | 201 | 1 |
 
 - Failure rate: 2 transient failures in 68 jobs, both the deliberate lease expiries; no quarantines.
-- Per machine: SeedVR2 median 14.2 s on the M1 Max, 16.3 s on the M4 Mini (the Mini's first job also loads the model, about 50 s).
+- Per machine: SeedVR2 median 14.2 s on the main Mac, 16.3 s on the Mini (the Mini's first job also loads the model, about 50 s).
 - Review load: 17 of 66 candidates (26%) carry a soft flag; every candidate still needs a human look, and SeedVR2 changed Ken's expression (afs02_018_0_0) with no metric flagging it, so `changed_detail` stays a human call. No reviews were made in the pilot (review decisions are the user's).
 - Projection for the whole catalogue with both Macs: about 1,050 unique non-sprite textures at 15 to 90 s, roughly 5 to 8 hours; 156,278 unique sprite chars at 1.6 s with SeedVR2, about 35 to 40 hours, or minutes with `nearest-index`. Candidate storage was 31 MB for 66 candidates.
 - **macOS Local Network privacy**: a worker started with `nohup` that outlives its SSH session gets `No route to host` for the coordinator, while `curl` inside the session works. Run the worker inside a session (Terminal, or attached to SSH as the pilot did); an unattended login service needs Local Network permission granted to its python first.

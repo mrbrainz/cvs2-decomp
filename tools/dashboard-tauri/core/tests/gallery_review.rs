@@ -108,7 +108,7 @@ fn regen(m: &Mode, body: Value) -> (u16, Value) {
 
 #[test]
 fn candidate_index_files_and_review_call() {
-    assert!(gallery::parse_coord("192.168.4.40:8765").unwrap_err().contains("not loopback"));
+    assert!(gallery::parse_coord("192.0.2.10:8765").unwrap_err().contains("not loopback"));
     assert!(gallery::parse_coord("off").is_err());
     assert_eq!(gallery::parse_coord("http://localhost:8765/").unwrap().to_string(), "127.0.0.1:8765");
 
