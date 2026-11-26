@@ -301,7 +301,73 @@ static void pit02_mv02(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv02_sub);
+typedef struct { f32 x, y, z; } KIGOU_POS;
+extern KIGOU_POS kigou_pos__306[5];
+void pit02_mv02_sub(PLW *wk) {
+    PLW *owner = wk->owner;
+    PLW *parent = owner->link;
+    s32 i;
+    s32 v;
+    s8 *tbl;
+
+    switch (wk->unk_023) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        tbl = (s8 *)owner + 0x90;
+        if (tbl[wk->unk_023] < 0) {
+            wk->unk_002 = 0;
+        } else {
+            wk->unk_002 = 1;
+            v = tbl[wk->unk_023] + 0x15;
+        }
+        break;
+    case 4:
+    case 5:
+    case 6:
+        tbl = (s8 *)owner + 0x90;
+        if (tbl[wk->unk_023] < 0) {
+            wk->unk_002 = 0;
+        } else {
+            wk->unk_002 = 1;
+            v = tbl[wk->unk_023] + 0x3E;
+        }
+        break;
+    case 7:
+        v = 0x20;
+        break;
+    case 8:
+        v = 0x21;
+        break;
+    case 9:
+        v = 0x23;
+        break;
+    case 10:
+        v = 0x25;
+        break;
+    case 11:
+        if (M2C_FIELD(parent, s32 *, 0x530) < 0) {
+            wk->unk_002 = 1;
+            v = 0x1F;
+            for (i = 2; i >= 0; i--) {
+                if (((s8 *)&owner->vel_x)[i] < 0) {
+                    break;
+                }
+            }
+            if (i < 0) {
+                *(KIGOU_POS *)&wk->unk_030 = kigou_pos__306[3];
+            } else {
+                *(KIGOU_POS *)&wk->unk_030 = kigou_pos__306[i];
+            }
+        } else {
+            wk->unk_002 = 0;
+        }
+        break;
+    }
+    wk->unk_088 = v;
+    wk->unk_02C = model_work + 0x40;
+}
 
 extern u8 model_work[];
 static void pit02_mv03(void *arg0) {

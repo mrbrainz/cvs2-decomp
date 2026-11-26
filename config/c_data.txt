@@ -250,3 +250,4 @@ anon_298_003DFD50  # nwSetMenu_InputHandleName switch table (tk_327CD0.rodata, q
 anon_750  # body_exit switch table (body.rodata, D33 run d33-2)
 anon_1100  # mes_yesno_put local initializer col[2] (ce.sdata, D33 run d33-2)
 anon_738  # yes_no_disp_yu local initializer col[2] (op_1A4C40.sdata, D33 run d33-3)
+anon_343_003CCF20  # pit02_mv02_sub switch table (pit02.rodata, queue)
