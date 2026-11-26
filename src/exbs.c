@@ -409,7 +409,7 @@ void exbs_g_ending(void) {
 
 static void exbs_set11(void);
 static void exbs_set14(void);
-M2C_UNK exbs_set10();
+static M2C_UNK exbs_set10(void);
 void exbs_set12(void);
 static void exbs_set13(void);
 void exbs_r_ending(M2C_UNK arg3);
@@ -2157,7 +2157,64 @@ static M2C_UNK bs2_set00(void) {
     wk->disp_flags = 0x401;
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set10);
+extern s8 exbs_set10_tbl[];
+extern f32 exbs_set10_posy[];
+static M2C_UNK exbs_set10(void) {
+    s32 i;
+    PLW *wk;
+
+    ending_set_sub3((s32 *)exbs_set10_tbl, 1);
+    ending_set_sub2(exbs_set10_tbl + 6, 1);
+    for (i = 0; i < 4; i++) {
+        wk = Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))exbs_set_move;
+        wk->unk_002 = 0;
+        wk->unk_022 = i;
+        wk->step = 4;
+        *(EV3 *)&wk->unk_048 = *(EV3 *)end_scl_tbl[0];
+        wk->timer2 = 0;
+        switch (i) {
+        case 0:
+        case 1:
+            wk->vel_x = i + 9;
+            wk->unk_023 = 7;
+            *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[0];
+            *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[0];
+            if (i == 0) {
+                wk->unk_038_bits = 0xC0B00000;
+            } else {
+                wk->unk_038_bits = 0xC0AE6666;
+            }
+            wk->unk_078 = wk->unk_038;
+            break;
+        case 2:
+            wk->vel_x = 0x1F;
+            wk->unk_023 = 0x13;
+            *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[1];
+            *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[5];
+            wk->unk_078_bits = 0x3F800000;
+            wk->unk_08F = 0x1E;
+            break;
+        case 3:
+            wk->vel_x = 0x1F;
+            wk->unk_023 = 0x13;
+            *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[1];
+            *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[6];
+            wk->unk_078_bits = 0x3F000000;
+            wk->unk_08F = 0x3C;
+            break;
+        }
+        wk->unk_070 = wk->unk_030;
+        wk->unk_074 = exbs_set10_posy[i];
+        wk->unk_088 = wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->timer = 0xF0;
+        wk->disp_flags = 1;
+    }
+}
 
 extern s32 exbs_set11_tbl;
 static void exbs_set11(void) {
