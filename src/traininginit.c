@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 void TrainingWorkSet(void);
-extern u8 cmd_buff[];
+extern s16 cmd_buff[];
 void CmdBuffInit();
 
 extern CS_TRAIN_WORK CS_Train_Work;
