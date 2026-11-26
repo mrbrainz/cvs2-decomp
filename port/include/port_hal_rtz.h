@@ -88,6 +88,45 @@ static inline float port_rtz_hw(char op, float a, float b) {
     return r;
 }
 
+/* fma(a, b, c) with one rounding under FE_TOWARDZERO whatever the caller's mode */
+static inline float port_rtz_hw_fma(float a, float b, float c) {
+    const int mode = fegetround();
+    fesetround(FE_TOWARDZERO);
+    volatile float va = a, vb = b, vc = c, r;
+    r = fmaf(va, vb, vc);
+    fesetround(mode);
+    return r;
+}
+
+/* The CPU raster's triangle setup (gs_raster.cpp drawTriangle, arm64 -O2): with fx/fy the vertex positions minus
+ * XYOFFSET, t[0..3] = fx2, fy2, A0 = fy1 - fy2, B0 = fx2 - fx1 and t[4..7] = A1 = fy2 - fy0, B1 = fx0 - fx2, winding,
+ * 1 / |denom|, denom = fma(A0, B1, B0 * (fy0 - fy2)); every step rounded toward zero. Returns 0 for a triangle the
+ * raster skips (|denom| < 0.001). */
+static inline int port_rtz_tri_setup(const float fx[3], const float fy[3], float t[8]) {
+    t[0] = fx[2]; t[1] = fy[2];
+    t[2] = port_rtz_hw('-', fy[1], fy[2]); t[3] = port_rtz_hw('-', fx[2], fx[1]);
+    t[4] = port_rtz_hw('-', fy[2], fy[0]); t[5] = port_rtz_hw('-', fx[0], fx[2]);
+    const float denom = port_rtz_hw_fma(t[2], t[5], port_rtz_hw('*', t[3], port_rtz_hw('-', fy[0], fy[2])));
+    if (fabsf(denom) < 0.001f) return 0;
+    t[6] = denom < 0.0f ? -1.0f : 1.0f;
+    t[7] = port_rtz_hw('/', 1.0f, fabsf(denom));
+    return 1;
+}
+
+/* Per pixel (centre px, py = pixel + 0.5), round-to-nearest emulation as in the shaders:
+ * w0 = iad * (wind * fma(A0, px - fx2, B0 * (py - fy2))), w1 likewise with A1/B1, w2 = (1 - w0) - w1. */
+static inline void port_rtz_tri_weights(const float t[8], float px, float py, float w[3]) {
+    const float dx = port_rtz_sub(px, t[0]), dy = port_rtz_sub(py, t[1]);
+    w[0] = port_rtz_mul(t[7], port_rtz_mul(t[6], port_rtz_fma(t[2], dx, port_rtz_mul(t[3], dy))));
+    w[1] = port_rtz_mul(t[7], port_rtz_mul(t[6], port_rtz_fma(t[4], dx, port_rtz_mul(t[5], dy))));
+    w[2] = port_rtz_sub(port_rtz_sub(1.0f, w[0]), w[1]);
+}
+
+/* attribute a0..a2 at weights w: fma(a2, w2, fma(a0, w0, a1 * w1)) (s, t, q and FST u, v) */
+static inline float port_rtz_tri_lerp(float a0, float a1, float a2, const float w[3]) {
+    return port_rtz_fma(a2, w[2], port_rtz_fma(a0, w[0], port_rtz_mul(a1, w[1])));
+}
+
 /* The CPU raster's STQ sprite texel coordinate (before truncation) for pixel offset i = x - unclipped x0 (or y):
  * RTZ(RTZ(RTZ(fma(d, RTZ((i + 0.5) / span), c)) / size) * size), with c = u0f, d = u1f - u0f (both RTZ). */
 static inline float port_rtz_sprite_coord(int i, float span, float c, float d, float size) {

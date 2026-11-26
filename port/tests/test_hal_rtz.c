@@ -86,6 +86,45 @@ int main(void) {
             if (exact == (double)(long)exact) { boundary++; if (want < (float)exact) below++; }
         }
     }
+    /* triangles: the CPU raster's drawTriangle chain in hardware RTZ vs port_rtz_tri_* in nearest */
+    long tri_px = 0;
+    for (int k = 0; k < 20000; k++) {
+        float fx[3], fy[3], t[8];
+        const int grid = rnd() % 2;   /* half the triangles on a 1/16 grid with .5 edges, where centres hit edges */
+        for (int i = 0; i < 3; i++) {
+            fx[i] = grid ? (float)(int)(rnd() % 1024) / 16.0f + 100.0f : frand(-20, 660);
+            fy[i] = grid ? (float)(int)(rnd() % 1024) / 16.0f + 100.0f : frand(-20, 240);
+        }
+        fesetround(FE_TONEAREST);
+        if (!port_rtz_tri_setup(fx, fy, t)) continue;
+        fesetround(FE_TOWARDZERO);
+        volatile float A0 = fy[1] - fy[2], B0 = fx[2] - fx[1], A1 = fy[2] - fy[0], B1 = fx[0] - fx[2];
+        volatile float dn = fmaf(A0, B1, B0 * (fy[0] - fy[2]));
+        volatile float iad = 1.0f / fabsf(dn), wind = dn < 0.0f ? -1.0f : 1.0f;
+        fesetround(FE_TONEAREST);
+        check("tri setup", t[2], A0, fx[0], fy[0], 0); check("tri setup", t[3], B0, fx[1], fy[1], 0);
+        check("tri setup", t[4], A1, fx[2], fy[2], 0); check("tri setup", t[5], B1, fx[0], fx[1], 0);
+        check("tri setup", t[6], wind, dn, 0, 0); check("tri setup", t[7], iad, dn, 0, 0);
+        const float s0 = frand(-2, 2), s1 = frand(-2, 2), s2 = frand(-2, 2);
+        const int minx = (int)floorf(fminf(fx[0], fminf(fx[1], fx[2]))), miny = (int)floorf(fminf(fy[0], fminf(fy[1], fy[2])));
+        for (int p = 0; p < 64; p++, n++, tri_px++) {
+            const int x = minx + (int)(rnd() % 48), y = miny + (int)(rnd() % 48);
+            fesetround(FE_TOWARDZERO);
+            volatile float px = (float)x + 0.5f, py = (float)y + 0.5f;
+            volatile float dy = py - fy[2], dx = px - fx[2];
+            volatile float e0 = B0 * dy, e1 = B1 * dy;
+            volatile float w0 = iad * (wind * fmaf(A0, dx, e0)), w1 = iad * (wind * fmaf(A1, dx, e1));
+            volatile float w2 = (1.0f - w0) - w1;
+            volatile float sv = fmaf(s2, w2, fmaf(s0, w0, s1 * w1));
+            fesetround(FE_TONEAREST);
+            float w[3];
+            port_rtz_tri_weights(t, (float)x + 0.5f, (float)y + 0.5f, w);
+            check("tri w0", w[0], w0, (float)x, (float)y, 0); check("tri w1", w[1], w1, (float)x, (float)y, 0);
+            check("tri w2", w[2], w2, (float)x, (float)y, 0);
+            check("tri lerp", port_rtz_tri_lerp(s0, s1, s2, w), sv, s0, s1, s2);
+        }
+    }
+    printf("test_hal_rtz: %ld triangle pixels\n", tri_px);
     printf("test_hal_rtz: %ld cases, %ld sprite texels on an exact boundary (%ld land below it on the CPU), %d failures\n",
            n, boundary, below, fails);
     return fails ? 1 : 0;
