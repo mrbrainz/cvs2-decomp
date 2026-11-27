@@ -361,27 +361,6 @@
     "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only)."
    },
    {
-    "id": "P142",
-    "order": 66.2,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P104"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "P104 note",
-     "port/recomp/gs_raster.cpp",
-     "docs/port_hal_spike.md (P69 mixed writes, P80 high-alpha)"
-    ],
-    "title": "GS GPU backend: off-screen targets, feedback, readback and depth (render scale 2 of 3)",
-    "description": "Split from the old P104. Map every GS frame buffer and Z buffer address the game draws to onto GPU targets (with PSM and width), use a target as a texture when a draw samples its memory (feedback effects), write targets back to GS memory when the CPU or a local-to-host transfer reads them, and keep CPU and GPU writes to the same memory coherent. Draws the GPU cannot do (above-0x80 destination alpha, P69/P80) run on the CPU raster for that target with sync both ways, instead of a whole-frame fallback.",
-    "done_when": "The fight on every P87 stage, the menus and every P89 mode reach the end with no whole-frame fallback at 1x and match the CPU raster within the P83 bound; feedback effects and readbacks look right; P68 hashes unchanged with the GPU backend off.",
-    "note": "2026-11-27 from P104: at 1x the st00 C fight (P87 pad) is 10-14 px >8 a frame against the CPU raster, isolated single pixels on the stage lights and effects (flip 4500: 13 px, max delta 120); P68 fight 3.4-6.3. Start there for the every-stage bound.",
-    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
-   },
-   {
     "id": "P143",
     "order": 66.4,
     "phase": "Q9",
@@ -1004,6 +983,7 @@
    "P136",
    "P137",
    "P139",
+   "P142",
    "P23",
    "P24",
    "P25",

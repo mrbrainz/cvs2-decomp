@@ -1742,6 +1742,27 @@
   "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
  },
  {
+  "id": "P142",
+  "order": 66.2,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P104"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "P104 note",
+   "port/recomp/gs_raster.cpp",
+   "docs/port_hal_spike.md (P69 mixed writes, P80 high-alpha)"
+  ],
+  "title": "GS GPU backend: off-screen targets, feedback, readback and depth (render scale 2 of 3)",
+  "description": "Split from the old P104. Map every GS frame buffer and Z buffer address the game draws to onto GPU targets (with PSM and width), use a target as a texture when a draw samples its memory (feedback effects), write targets back to GS memory when the CPU or a local-to-host transfer reads them, and keep CPU and GPU writes to the same memory coherent. Draws the GPU cannot do (above-0x80 destination alpha, P69/P80) run on the CPU raster for that target with sync both ways, instead of a whole-frame fallback.",
+  "done_when": "The fight on every P87 stage, the menus and every P89 mode reach the end with no whole-frame fallback at 1x and match the CPU raster within the P83 bound; feedback effects and readbacks look right; P68 hashes unchanged with the GPU backend off.",
+  "note": "2026-11-27 from P104: at 1x the st00 C fight (P87 pad) is 10-14 px >8 a frame against the CPU raster, isolated single pixels on the stage lights and effects (flip 4500: 13 px, max delta 120); P68 fight 3.4-6.3. Start there for the every-stage bound. 2026-11-27 Done (a8842db2): inventory over the nine P87 stages and every P89 mode: only F0/F70 (CT32, fbw 10) and Z140 (Z32); no render to texture, no local-to-local or local-to-host transfers, so the target map, readback and coherence work has no user and was not built. Integer triangle Z (the raster rounds Z to an integer in double; GEQUAL ties at shared edges) and the raster bilinear chain in the shader. Compare: every stage and mode 0 px >8 a frame with max delta 2-7, except groove edit flips 36424/36425 (about 1,080 px, blue +11 on fogged triangles, UNVERIFIED cause; window average 3.6); P68 hashes identical off and on. port/recomp/README.md GS GPU backend at 1x: every stage and mode.",
+  "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
+ },
+ {
   "id": "P113",
   "order": 67,
   "phase": "Q10",
