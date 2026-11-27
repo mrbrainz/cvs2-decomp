@@ -934,7 +934,7 @@
     "order": 78.1,
     "phase": "Q11",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "P130"
     ],
@@ -1016,8 +1016,8 @@
      "docs/native-port.md sections 3 and 4"
     ],
     "title": "Native host main, frame loop and the game code inside library-classed TUs",
-    "description": "Host main and frame loop (guest main and CS_System_Init, VBlankInIrq, 60 Hz pacing, config, crash reports). Game logic sits in TUs that candidates.LIB classes as library (flcreatetexturefrommemory, svm, here, sceusbkbsetreadmode, the ad_* demo TUs): link their matched C and give the asm rest host bodies. Ask the user whether to reclassify and match those functions instead. Split before starting.",
-    "done_when": "The full game links from one host main; every game function in a library-classed TU has C or a host body; survival, here-come and attract demo paths run.",
+    "description": "Host main and frame loop (guest main and CS_System_Init, VBlankInIrq, 60 Hz pacing, config, crash reports). Game logic sits in TUs that candidates.LIB classes as library (flcreatetexturefrommemory, svm, here, sceusbkbsetreadmode, the ad_* demo TUs): the user decided (2026-11-27) to reclassify and match it (D37). Link their matched C; host bodies only for what is still asm. Split before starting.",
+    "done_when": "The full game links from one host main; every game function in a library-classed TU has matched C or an interim host body noted against D37; survival, here-come and attract demo paths run.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {

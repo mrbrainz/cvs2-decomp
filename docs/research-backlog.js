@@ -154,6 +154,23 @@
     "done_when": "Each of the 48 is matched (byte-identical ninja, integrated) or parked with its blocker recorded; the remaining boot-path asm list is in the note.",
     "note": "2026-11-23 (P65 closeout rerun): 43 game asm bodies now on the boot path (5 matched since the first count); regenerate the list with tools/recomp_boot_coverage.py. 2026-11-23 runs 3-8 (d25-3..8): 29 integrated (932 -> 903): flCreateTextureFromTIM2_2, rank_demo01, plmemRegisterAlign, dm08_id04, Vms_check_unit, vms_file_exist_ck, GTrPrint, CS_ConfDefault, cpsprsyc, draw_work_model, Sjis2Jis, dm08_id03_move (K&R, by hand), auto_load_disp, nfCheck, flpad_ram_clear, mlPADConfigSet, mlPADGetALL, Vms_check_block, LoadTask, rank_set_sub, draw_work_model_exec, AR_set_model, nfSearch, nfInit, light_set, draw_work_sprite_sub, AR_load_texture_once_memory, load_req, Set_rank_name. 14 boot-path asm left; TU-context diff and best draft per target in try/scratch/swarm_d25_8/raw_results.txt (earlier runs: swarm_d25_3..7): net_rule_set 2 (one or operand order), load_sub 6, ExpandFont 8, LoadBin 8 (one alignment nop), fog_enable_set 10 with the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\" (a 2-line form writing sp1C out of bounds was rejected), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, flPADACRConf 80, nfDisp_Sprite 86, plmemCompact 112, FontPut 142. Opus closers matched 20 of the 29. 2026-11-24 run 9 (d25-9, 5 Opus closers): load_sub integrated (903 -> 902, 76fa6125). 13 boot-path asm left, best draft per target in try/scratch/swarm_d25_9/raw_results.txt: net_rule_set 2 (or operand order, canonicalised by MWCC), ExpandFont 6, LoadBin 8 (alignment nop), fog_enable_set 10 (needs the prep \"s32 unk8; s32 unkC;=>s32 unk8; f32 unkC;\"), yes_no_check 11, AR_texture_work_start 12, camera_set_on_cockpit_grid 14, camera_set_on_cockpit2_grid 16, camera_init 30, nfDisp_Sprite 64, flPADACRConf 80, FontPut 90, plmemCompact 112 (prep \"void plmemCompact(void *);=>s32 plmemCompact(void *);\").",
     "origin": "2026-11-23 P65 boot coverage"
+   },
+   {
+    "id": "D37",
+    "order": 195,
+    "phase": "T1",
+    "size": "L",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match / Matching / automatch",
+    "read": [
+     "docs/native-port.md section 4",
+     "CONTEXT.md Open decisions"
+    ],
+    "title": "Reclassify the game code inside library-classed TUs as game code and match it",
+    "description": "User decision 2026-11-27 (asked by P130): game code in TUs that candidates.LIB classes as library is reclassified and matched. Known: flcreatetexturefrommemory (main, CS_System_Init, Palette_Init, Texture_Init, begin_render, end_render), svm (SurvivalDemoMain, dc13_*; the SVM_* functions are CRI and stay library), here (HereDemoMain), sceusbkbsetreadmode (sd*N; the sceUsbKb* functions stay library), ad_3591B0..ad_3675B0 (attract demos). Audit tmsndportstop (Adx_init, adxf_open_ck) and any other mixed TU. Classification is per TU today, so mixed TUs need a TU split or a per-function rule in tools/candidates.py and tools/match_progress.py (Matching tools row). The game counts change with the definition: state old and new totals in the commit. Split before matching (tooling first, then targets in S/M tickets).",
+    "done_when": "Every known game function in those TUs counts as game code, real library functions stay library, and the newly counted asm functions are matched or filed as matching tickets.",
+    "origin": "User decision on the P130 question, 2026-11-27"
    }
   ],
   "completed_ids": [
