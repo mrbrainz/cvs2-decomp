@@ -140,6 +140,7 @@ typedef struct PortHalState {
     uint8_t  wrap_u, wrap_v;      /* GS CLAMP WMS/WMT: 0 repeat, 1 clamp, 2 region clamp, 3 region repeat (rules 1, P104) */
     uint16_t umin, umax, vmin, vmax;  /* GS CLAMP MINU/MAXU/MINV/MAXV */
     uint8_t  zfmt;        /* GS Z format of a rules 1 draw: 0 Z32 (z = vertex z * 2^32), 1 Z24, 2 Z16 (P142: integer Z) */
+    uint8_t  tex_scale;   /* P141: 0/1 = texture at GS size, k = upscaled k times at upload (sampled nearest per sub-texel) */
 } PortHalState;
 
 typedef struct PortHalBatch {

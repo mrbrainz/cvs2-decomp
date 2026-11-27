@@ -50,7 +50,8 @@ private:
     GsGpuShadow() = default;
     struct Tex
     {
-        int w = 0, h = 0;
+        int w = 0, h = 0;            // GS texture size
+        int k = 1;                   // P141: px is upscaled k times (Scale2x passes), (w*k) x (h*k)
         std::vector<uint32_t> px;
         uint64_t gen = 0;            // page generation the texture was decoded at
         uint32_t firstPage = 0, lastPage = 0;
@@ -62,6 +63,7 @@ private:
         PortGsCapDraw d;
         std::shared_ptr<Tex> tex;
         uint32_t fogcol;
+        uint8_t filter = 0;          // P141 TexFilter for this draw's class
     };
     struct Target
     {
@@ -70,7 +72,7 @@ private:
         std::vector<Draw> draws;
         uint32_t feedback = 0;       // draws sampling this buffer's own memory
     };
-    std::shared_ptr<Tex> texture(const GSDrawState &st, const GsRasterBackend &raster, const uint16_t *clut);
+    std::shared_ptr<Tex> texture(const GSDrawState &st, const GsRasterBackend &raster, const uint16_t *clut, int k);
     Target &target(const GSDrawState &st, const GsRasterBackend &raster);
     bool fresh(const Tex &t) const;
     void compare(const GsRasterBackend &raster, const Target &t, uint64_t flip, int ow, int oh);
@@ -78,6 +80,11 @@ private:
     bool m_present = false;           // P143: CVS2_GS_GPU=on
     bool m_keepCpu = false;           // CVS2_GS_CPU=1: the CPU raster draws too (VRAM frames, hashes, verification)
     int m_scale = 1;                  // render scale (CVS2_GS_SCALE 1..5, 0 = fit to the main display)
+    // P141 texture filter per draw class (CVS2_GS_TEXFILTER "sprite=scale4x,poly=bilinear", present mode only):
+    // native keeps the GS TEX1 filter, nearest/bilinear force it, scale2x/scale4x upscale the decoded texture at
+    // upload (Scale2x once or twice: only existing texel values, so palette colours and alpha tests stay exact).
+    enum TexFilter : uint8_t { kNative = 0, kNearest, kBilinear, kScale2, kScale4 };
+    uint8_t m_filter[2] = {kNative, kNative};   // [0] sprites (GS PRIM 6), [1] triangles
     uint32_t m_fieldW = 0, m_fieldH = 0;   // virtual size of the last field drawn
     std::vector<uint32_t> m_slotFbp;       // frame buffer kept in each GPU store slot (port_hal_sdl3_store)
     size_t m_nextSlot = 0;
@@ -105,8 +112,8 @@ private:
     struct Stats
     {
         uint64_t frames = 0, compared = 0, skipped = 0, draws = 0, offscreenDraws = 0, feedbackDraws = 0, points = 0;
-        uint64_t diffPx = 0, bigPx = 0, worstBigPx = 0, worstDelta = 0, exactFrames = 0, texDecoded = 0;
-        double decodeMs = 0, gpuMs = 0, worstGpuMs = 0;
+        uint64_t diffPx = 0, bigPx = 0, worstBigPx = 0, worstDelta = 0, exactFrames = 0, texDecoded = 0, texUpscaled = 0;
+        double upscaleMs = 0, decodeMs = 0, gpuMs = 0, worstGpuMs = 0;
     } m_stats;
     uint64_t m_logEvery = 300;
     std::vector<uint64_t> m_dumpFlips;

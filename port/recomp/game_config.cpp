@@ -1,5 +1,6 @@
 #include "game_config.h"
 #include "disc_image.h"
+#include "plugins.h"
 extern "C" {
 #include "port_host.h"
 int port_gfx_window_state(int *w, int *h, int *fullscreen);
@@ -57,8 +58,8 @@ void set_value(GameConfig &c, const std::string &key, const std::string &value) 
             throw std::runtime_error("Deinterlace must be adaptive, weave or field");
         c.deinterlace = value;
     } else if (key == "render_scale") {
-        if (value != "fit" && (value.size() != 1 || value[0] < '1' || value[0] > '5'))
-            throw std::runtime_error("Render scale must be 1, 2, 3, 4, 5 or fit");
+        if (value != "fit" && value != "auto" && (value.size() != 1 || value[0] < '1' || value[0] > '5'))
+            throw std::runtime_error("Render scale must be auto, 1, 2, 3, 4, 5 or fit");
         c.render_scale = value;
     } else throw std::runtime_error("Unknown setting: " + key);
 }
@@ -72,16 +73,19 @@ void write_settings(const GameConfig &c) {
         << "\naudio=" << onoff(c.audio) << "\ninput=" << c.input << '\n';
     out << "# video (P99): fullscreen on|off (F11 or Cmd+Ctrl+F toggles), aspect 4:3|stretch, scale fit|integer,\n"
            "# filter linear|nearest, vsync on|off, hidpi on|off, deinterlace adaptive|weave|field,\n"
-           "# render_scale 1|2|3|4|5|fit (P143: above 1 the GS GPU backend draws the frame at that multiple)\n";
+           "# render_scale auto|1|2|3|4|5|fit (P143: above 1 the GS GPU backend draws the frame at that multiple;\n"
+           "# auto = the enabled render plugin's scale (plugins.json, written by the launcher), else 1)\n";
     out << "fullscreen=" << onoff(c.fullscreen) << "\naspect=" << c.aspect
         << "\nscale=" << (c.integer_scale ? "integer" : "fit") << "\nfilter=" << (c.linear ? "linear" : "nearest")
         << "\nvsync=" << onoff(c.vsync) << "\nhidpi=" << onoff(c.hidpi) << "\ndeinterlace=" << c.deinterlace
-        << "\nrender_scale=" << c.render_scale << '\n';
+        << "\nrender_scale=" << (c.render_scale == "1" ? "auto" : c.render_scale) << '\n';
     if (!out) throw std::runtime_error("Cannot save settings: " + settings.string());
 }
 }
 GameConfig load_game_config(int argc, char **argv) {
     GameConfig c;
+    bool list_plugins = false;
+    std::string cli_scale;
     c.save_dir = port_save_dir();
     const fs::path settings = fs::path(c.save_dir) / "game.ini";
     std::ifstream in(settings);
@@ -99,7 +103,8 @@ GameConfig load_game_config(int argc, char **argv) {
             std::cout << "Usage: cvs2 [--disc DIR|IMAGE.iso] [--window WxH] [--audio on|off] [--input both|keyboard|gamepad]\n"
                          "            [--fullscreen on|off] [--aspect 4:3|stretch] [--scale fit|integer]\n"
                          "            [--filter linear|nearest] [--vsync on|off] [--hidpi on|off]\n"
-                         "            [--deinterlace adaptive|weave|field] [--render-scale 1|2|3|4|5|fit]\n"
+                         "            [--deinterlace adaptive|weave|field] [--render-scale auto|1|2|3|4|5|fit]\n"
+                         "            [--plugins on|off|list] (off: run without plugins once; list: print them and exit)\n"
                          "Testing (not saved): [--one-hp p1|p2|both] keeps that side at 1 vital,\n"
                          "            [--full-hp p1|p2|both] refills it every frame.\n"
                          "Settings are saved in game.ini. F11 or Cmd+Ctrl+F toggles fullscreen.\n";
@@ -113,10 +118,42 @@ GameConfig load_game_config(int argc, char **argv) {
             continue;
         }
         std::string key = arg.substr(2);
-        if (key == "render-scale") key = "render_scale";
+        if (key == "plugins") {   // P141, never saved
+            const std::string v = argv[i];
+            if (v == "list") list_plugins = true;
+            else if (v == "on" || v == "off") c.plugins = v == "on";
+            else throw std::runtime_error("Plugins must be on, off or list");
+            continue;
+        }
+        if (key == "render-scale") { key = "render_scale"; cli_scale = argv[i]; }
         set_value(c, key, argv[i]);
     }
+    // P141: plugins from the save directory; a refused one is logged, never fatal
+    PluginSet plugins;
+    if (c.plugins || list_plugins) plugins = load_plugins(c.save_dir);
+    if (list_plugins) {
+        std::cout << "Plugins in " << plugins.root << ":\n";
+        if (plugins.plugins.empty()) std::cout << "  (none installed)\n";
+        for (const PluginInfo &p : plugins.plugins)
+            std::cout << "  " << p.id << "  " << p.version << "  " << p.kind << "  "
+                      << (p.enabled ? "enabled" : "disabled") << (p.error.empty() ? "" : "  REFUSED: " + p.error)
+                      << "  " << p.name << '\n';
+        for (const std::string &l : plugins.log) std::cout << "  " << l << '\n';
+        c.help = true; return c;
+    }
+    if (c.plugins) c.plugin_log = plugins.log;
+    else c.plugin_log.push_back("plugins off for this run (--plugins off)");
     write_settings(c);
+    // effective render scale: --render-scale this run, else game.ini above 1, else the render plugin's, else 1
+    std::string scale = !cli_scale.empty() ? cli_scale
+                        : (c.render_scale != "auto" && c.render_scale != "1") ? c.render_scale
+                        : c.plugins && !plugins.render_scale.empty() ? plugins.render_scale : "1";
+    if (scale == "auto") scale = c.plugins && !plugins.render_scale.empty() ? plugins.render_scale : "1";
+    c.plugin_log.push_back("render scale " + scale + " (" +
+                           (!cli_scale.empty() ? "--render-scale" : (c.render_scale != "auto" && c.render_scale != "1") ? "game.ini render_scale"
+                            : scale != "1" ? "plugin " + plugins.render_plugin : "no render plugin") + ")");
+    if (c.plugins && !plugins.texture_filter.empty() && scale != "1")
+        setenv("CVS2_GS_TEXFILTER", plugins.texture_filter.c_str(), 0);  // a dev env value wins
     // P97: --disc is an extracted folder (SLUS_202.46 + PS2/) or the disc image itself (ISO 9660).
     if (is_disc_image(c.disc)) c.image = c.elf_path = fs::absolute(c.disc).string();
     else c.elf_path = (fs::path(c.disc) / "SLUS_202.46").string();
@@ -132,9 +169,9 @@ GameConfig load_game_config(int argc, char **argv) {
     setenv("PORT_HIDPI", c.hidpi ? "1" : "0", 1);
     setenv("CVS2_WEAVE", c.deinterlace == "field" ? "0" : "1", 1);
     setenv("CVS2_DEINT", c.deinterlace == "adaptive" ? "1" : "0", 1);
-    if (c.render_scale != "1") {   // P143: the GS GPU backend draws and presents the frame
+    if (scale != "1") {   // P143: the GS GPU backend draws and presents the frame
         setenv("CVS2_GS_GPU", "on", 1);
-        setenv("CVS2_GS_SCALE", c.render_scale.c_str(), 1);
+        setenv("CVS2_GS_SCALE", scale.c_str(), 1);
     }
     return c;
 }
@@ -151,6 +188,7 @@ void open_game_log(const GameConfig &c) {
     if (!std::freopen(path.c_str(), "a", stdout) || !std::freopen(path.c_str(), "a", stderr))
         throw std::runtime_error("Cannot open game log: " + path);
     std::cout << "Starting game, disc=" << c.disc << std::endl;
+    for (const std::string &l : c.plugin_log) std::cout << l << std::endl;
 }
 void check_game_disc(const GameConfig &c) {
     if (!c.image.empty()) {
