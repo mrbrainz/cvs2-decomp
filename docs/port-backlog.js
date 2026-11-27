@@ -951,18 +951,18 @@
     "id": "P153",
     "order": 78.5,
     "phase": "Q11",
-    "size": "L",
-    "status": "Backlog",
+    "size": "S",
+    "status": "In progress",
     "depends": [
      "P149"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md sections 4 and 5"
+     "docs/native-port.md sections 3 and 4"
     ],
-    "title": "Native host main, frame loop and the game code inside library-classed TUs",
-    "description": "Host main and frame loop (guest main and CS_System_Init, VBlankInIrq, 60 Hz pacing, config, crash reports). The translated module has no sleep import and busy-waits for the tick: add one (docs/native-port.md section 3). Game logic sits in TUs that candidates.LIB classes as library (flcreatetexturefrommemory, svm, here, sceusbkbsetreadmode, the ad_* demo TUs): the user decided (2026-11-27) to reclassify and match it (D37). Link their matched C; host bodies only for what is still asm. Split before starting.",
-    "done_when": "The full game links from one host main; every game function in a library-classed TU has matched C or an interim host body noted against D37; survival, here-come and attract demo paths run.",
+    "title": "Native host main: the matched main drives the frame loop",
+    "description": "Run the matched main and CS_System_Init (flcreatetexturefrommemory TU, replacing the spike host transcriptions) as the frame loop, with host glue at flInitialize and flFlip, and a sleep import instead of the busy-wait for the 60 Hz tick. Split off: config and crash reports (P160), linking every game TU (P161), the other game code in library-classed TUs (P162), demo paths (P163).",
+    "done_when": "The native slice runs the matched main and CS_System_Init, the wait for the tick sleeps instead of polling, and boottest-native passes.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
@@ -1011,7 +1011,8 @@
     "size": "XL",
     "status": "Blocked",
     "depends": [
-     "P153"
+     "P153",
+     "P161"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -1059,6 +1060,81 @@
     "description": "Provide failing or empty entry points for the hidden groups and kernel/SIF calls, and confirm by a strict run that no offline path reaches the kana-kanji dictionary or sceSifCallRpc (UNVERIFIED).",
     "done_when": "The full link needs no object from the hidden groups and an offline mode sweep logs no refused call.",
     "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P160",
+    "order": 78.51,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P153"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 3",
+     "port/recomp/README.md Player executable (P96)"
+    ],
+    "title": "Native player config and crash reports",
+    "description": "Give the native host the player settings the recomp has where they apply without a picture (disc and save directories, game.ini, command line) and crash and freeze reports naming the build and frame (a wasm trap currently prints one line). Video options belong with P154, input and audio with P155.",
+    "done_when": "The native executable takes disc and save directories from game.ini or the command line, and a forced trap and a forced freeze each write a report naming build and frame; both tested.",
+    "origin": "Split from P153 (2026-11-27)"
+   },
+   {
+    "id": "P161",
+    "order": 78.52,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P153"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 2",
+     "port/tools/wasm_fix.py"
+    ],
+    "title": "Link every game TU into the native module",
+    "description": "The slice links 37 boot TUs. Measured 2026-11-27: 550 of 570 src TUs compile for wasm32 with the slice flags and wasm_fix.py; 20 do not (ad_3591B0 ad_35B320 ad_35F780 ad_3654C0 ad_35E570 ad_363460 adj ce dm15 dm20_1701B0 dm20_170F70 dm22 dm23 ge go mc op_1A4C40 pit01 pl_1B4C80 pls17). Fix them on build copies (source fixes are P150) and link all game TUs, with signature adapters and the list of remaining holes.",
+    "done_when": "Every game TU is linked, the holes are listed and are only INCLUDE_ASM functions and functions with no shim yet, and boottest-native passes.",
+    "origin": "Split from P153 (2026-11-27)"
+   },
+   {
+    "id": "P162",
+    "order": 78.53,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P161"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 5"
+    ],
+    "title": "Native build: the game code inside library-classed TUs",
+    "description": "Link the matched C of the game functions in library-classed TUs (svm, here, sceusbkbsetreadmode sd*N, the ad_* demo TUs; flcreatetexturefrommemory is done in P153) beside the host shims for their library functions. List every game function still asm there against D37.",
+    "done_when": "Every matched game function in those TUs runs from its C in the native build, and each one still asm is listed against D37.",
+    "origin": "Split from P153 (2026-11-27)"
+   },
+   {
+    "id": "P163",
+    "order": 78.54,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P162",
+     "D37"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 5"
+    ],
+    "title": "Survival, here-come and attract demo paths run natively",
+    "description": "Drive the native build into the survival, here-come and attract demo paths with pad scripts, once D37 has matched their game code (or noted interim host bodies against it).",
+    "done_when": "Scripted runs enter and leave the survival, here-come and attract demo paths without reaching a hole in their game code.",
+    "origin": "Split from P153 (2026-11-27)"
    }
   ],
   "completed_ids": [
