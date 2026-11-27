@@ -361,30 +361,6 @@
     "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only)."
    },
    {
-    "id": "P104",
-    "order": 66,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P95",
-     "P99"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/recomp/gs_raster.cpp",
-     "port/recomp/gs_raster.h",
-     "port/shims/host_gpu_sdl3.c",
-     "docs/port_hal_spike.md",
-     "port/recomp/README.md Full speed acceptance (P95)"
-    ],
-    "title": "GS GPU backend at 1x: texture cache and display target (render scale 1 of 3)",
-    "description": "Split from the old P104 (user 2026-11-26). A GS backend of our own in port/recomp (PS2Recomp's public GSRasterBackend interface, library unedited) that draws on the SDL3 GPU device; it is separate from PortHalGpu, which stays the flib front end interface with no GS registers. This step: a texture cache keyed on GS memory (TBP0/TBW/PSM/size) invalidated by uploads and local-to-local transfers, CLUT expanded per draw from the live CLUT so palette swaps stay live, sprites and triangles into one render target for the displayed frame buffer with the P83 pixel rules in shaders (Gouraud, triangle Z, bilinear, alpha test, the GS blend equation, fog), and the current CPU raster kept as the default and as a whole-frame fallback whenever a draw needs anything not yet supported (off-screen targets, frame buffer used as a texture, readback, above-0x80 destination alpha). Selected by an env var.",
-    "done_when": "With the GPU backend on, title, menus and the P68 fight at 1x match the CPU raster within the P83 bound on the frames that need no fallback, the fallback count per frame is logged, the CPU default keeps P68 hashes, and the GPU cost per frame is measured against the P95 profile.",
-    "note": "2026-11-26 step 1 (b4f37d7a): CVS2_GS_GPU=compare draws every frame on the SDL3 GPU through the HAL and compares it with the CPU raster (P68 hashes unchanged off and on); HAL AFAIL two-pass fix and STQ sprite texel floor. P68: title flip 760 9 px >8 (P83 level), menus 36-115, fight 185-208 px >8 a frame, CRI logo 6,908; GPU 1.3-1.8 ms a frame incl. readback. Open: exact STQ sprite texel rounding (repeat the CPU raster float steps with round-toward-zero in the shader, per-sprite attributes), then re-measure title/menus/fight against the bound. port/recomp/README.md GS GPU backend, step 1. 2026-11-26 step 2 (e33c64bc): STQ sprites repeat the CPU raster float steps in the shader with round toward zero from fma error terms (port/include/port_hal_rtz.h, test_hal_rtz 15.3M cases 0 failures; AFAIL split unit test in test_host_hal). P68: CRI logo 5,775 -> 2.7 px >8 a frame (flip 450 exact), title 9, menus 30-115, fight 185-208 unchanged, P68 hashes identical off and on; GPU times not measured (HD worker running). Open: menu/fight differences are triangle rules (bottom-edge pixel centres: CPU includes, GPU top-left excludes; perspective triangle texel rounding at boundaries, UNVERIFIED), then re-measure against the bound on a quiet machine. 2026-11-26 step 3 (a7fa0112): GS triangles drawn as pixel bounding boxes with the CPU raster coverage, texel, Gouraud and fog chain in the shader (RTZ, test_hal_rtz 1.28M triangle pixels), constant Z exact, GS CLAMP region clamp/repeat in the shader (fighter tiles). P68: title 0, menus 0-1.8, fight 3.4-6.3 px >8 a frame (P83 bound met), P68 hashes identical off and on. Open: GPU cost per frame against the P95 profile on a quiet machine (HD worker running), then Done.",
-    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
-   },
-   {
     "id": "P142",
     "order": 66.2,
     "phase": "Q9",
@@ -402,6 +378,7 @@
     "title": "GS GPU backend: off-screen targets, feedback, readback and depth (render scale 2 of 3)",
     "description": "Split from the old P104. Map every GS frame buffer and Z buffer address the game draws to onto GPU targets (with PSM and width), use a target as a texture when a draw samples its memory (feedback effects), write targets back to GS memory when the CPU or a local-to-host transfer reads them, and keep CPU and GPU writes to the same memory coherent. Draws the GPU cannot do (above-0x80 destination alpha, P69/P80) run on the CPU raster for that target with sync both ways, instead of a whole-frame fallback.",
     "done_when": "The fight on every P87 stage, the menus and every P89 mode reach the end with no whole-frame fallback at 1x and match the CPU raster within the P83 bound; feedback effects and readbacks look right; P68 hashes unchanged with the GPU backend off.",
+    "note": "2026-11-27 from P104: at 1x the st00 C fight (P87 pad) is 10-14 px >8 a frame against the CPU raster, isolated single pixels on the stage lights and effects (flip 4500: 13 px, max delta 120); P68 fight 3.4-6.3. Start there for the every-stage bound.",
     "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
    },
    {
@@ -1011,6 +988,7 @@
    "P10",
    "P101",
    "P102",
+   "P104",
    "P109",
    "P11",
    "P110",

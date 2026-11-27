@@ -1718,6 +1718,30 @@
   "done_when": "The game target starts to the title with no environment variables, settings persist across launches, closing the window exits 0, a missing disc shows a dialog, and the probe's P68 loop is unchanged."
  },
  {
+  "id": "P104",
+  "order": 66,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P95",
+   "P99"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "port/recomp/gs_raster.cpp",
+   "port/recomp/gs_raster.h",
+   "port/shims/host_gpu_sdl3.c",
+   "docs/port_hal_spike.md",
+   "port/recomp/README.md Full speed acceptance (P95)"
+  ],
+  "title": "GS GPU backend at 1x: texture cache and display target (render scale 1 of 3)",
+  "description": "Split from the old P104 (user 2026-11-26). A GS backend of our own in port/recomp (PS2Recomp's public GSRasterBackend interface, library unedited) that draws on the SDL3 GPU device; it is separate from PortHalGpu, which stays the flib front end interface with no GS registers. This step: a texture cache keyed on GS memory (TBP0/TBW/PSM/size) invalidated by uploads and local-to-local transfers, CLUT expanded per draw from the live CLUT so palette swaps stay live, sprites and triangles into one render target for the displayed frame buffer with the P83 pixel rules in shaders (Gouraud, triangle Z, bilinear, alpha test, the GS blend equation, fog), and the current CPU raster kept as the default and as a whole-frame fallback whenever a draw needs anything not yet supported (off-screen targets, frame buffer used as a texture, readback, above-0x80 destination alpha). Selected by an env var.",
+  "done_when": "With the GPU backend on, title, menus and the P68 fight at 1x match the CPU raster within the P83 bound on the frames that need no fallback, the fallback count per frame is logged, the CPU default keeps P68 hashes, and the GPU cost per frame is measured against the P95 profile.",
+  "note": "2026-11-26 step 1 (b4f37d7a): CVS2_GS_GPU=compare draws every frame on the SDL3 GPU through the HAL and compares it with the CPU raster (P68 hashes unchanged off and on); HAL AFAIL two-pass fix and STQ sprite texel floor. P68: title flip 760 9 px >8 (P83 level), menus 36-115, fight 185-208 px >8 a frame, CRI logo 6,908; GPU 1.3-1.8 ms a frame incl. readback. Open: exact STQ sprite texel rounding (repeat the CPU raster float steps with round-toward-zero in the shader, per-sprite attributes), then re-measure title/menus/fight against the bound. port/recomp/README.md GS GPU backend, step 1. 2026-11-26 step 2 (e33c64bc): STQ sprites repeat the CPU raster float steps in the shader with round toward zero from fma error terms (port/include/port_hal_rtz.h, test_hal_rtz 15.3M cases 0 failures; AFAIL split unit test in test_host_hal). P68: CRI logo 5,775 -> 2.7 px >8 a frame (flip 450 exact), title 9, menus 30-115, fight 185-208 unchanged, P68 hashes identical off and on; GPU times not measured (HD worker running). Open: menu/fight differences are triangle rules (bottom-edge pixel centres: CPU includes, GPU top-left excludes; perspective triangle texel rounding at boundaries, UNVERIFIED), then re-measure against the bound on a quiet machine. 2026-11-26 step 3 (a7fa0112): GS triangles drawn as pixel bounding boxes with the CPU raster coverage, texel, Gouraud and fog chain in the shader (RTZ, test_hal_rtz 1.28M triangle pixels), constant Z exact, GS CLAMP region clamp/repeat in the shader (fighter tiles). P68: title 0, menus 0-1.8, fight 3.4-6.3 px >8 a frame (P83 bound met), P68 hashes identical off and on. Open: GPU cost per frame against the P95 profile on a quiet machine (HD worker running), then Done. 2026-11-27 Done: GPU cost measured on a quiet machine against P95: P68 fight 3.1 ms a frame (draw + readback, texture decode 0.75-0.86 ms on the GS worker), st00 C fight 4.4-5.0 ms vs about 6 ms Sync wait + 1.7 ms present for the CPU raster; P68 bound met (title 0, menus 0-1.8, fight 3.4-6.3 px >8 a frame), hashes identical. st00 fight 10-14 px >8 a frame (isolated pixels on lights/effects) left to P142, whose done_when covers every P87 stage. port/recomp/README.md GS GPU backend at 1x.",
+  "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
+ },
+ {
   "id": "P113",
   "order": 67,
   "phase": "Q10",
