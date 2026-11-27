@@ -2730,7 +2730,73 @@ void esel_work_mov10(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov11);
+void esel_work_mov11(PLW *arg0);
+void esel_work_mov11(PLW *arg0) {
+    s8 p;
+    s8 k;
+    PLW *pw;
+    s16 chr;
+    s32 ok;
+    s8 adj;
+    s32 kp;
+    s8 n;
+    s8 m;
+
+    p = arg0->unk_023 / 3;
+    k = arg0->unk_023 % 3;
+    if (!((1 << p) & (SelectWork.unk_1C | Sys->unk_03B[0xC8]))) {
+        arg0->unk_088 = 0x13;
+        arg0->unk_02C = model_work + 0x40;
+        arg0->unk_002 = 1;
+        return;
+    }
+    pw = &player_work[p];
+    ok = 0;
+    if (*(s32 *)((u8 *)&player_work->vel_y + p * 0x5D0) == 1) {
+        n = *(&player_work->unk_518[0x15] + p * 0x5D0);
+        kp = k;
+        if (kp <= n) {
+            ok = 1;
+            if (kp == n) {
+                chr = pw->unk_001;
+                if (SelectWork.unk_14[p] != 0) {
+                    ok = 0;
+                }
+                if (SelectWork.unk_06[p] == 0x30 && Sys->unk_126[5] == 0 && n != 0) {
+                    ok = 0;
+                }
+                if (pw->acc_x != 0) {
+                    chr = (s8)SelectWork.unk_1D[p];
+                }
+            } else {
+                chr = pw->unk_518[4 + kp];
+            }
+        }
+        if (chr < 0 || chr >= 0x30) {
+            ok = 0;
+        }
+    } else if (k < *(&player_work->unk_518[0x15] + p * 0x5D0)) {
+        chr = pw->unk_518[4 + k];
+        ok = 1;
+    }
+    if (ok) {
+        adj = 0;
+        if (p == 1 && (chr == 9 || chr == 0x19 || chr == 8 || chr == 0x12 || chr == 0x23 || chr == 0x2F)) {
+            adj = -3;
+        }
+        m = chr % 16;
+        arg0->disp_flags |= 0x4000;
+        *(f32 *)&arg0->unk_0BC[0x44] = 64.0f * (f32)(m % 4) / 256.0f;
+        *(f32 *)&arg0->unk_0BC[0x48] = 64.0f * (f32)(m / 4) / 256.0f;
+        arg0->unk_088 = *(s16 *)&arg0->vel_x + (s8)(chr / 16 + adj);
+        arg0->unk_02C = model_work + 0x40;
+    } else {
+        arg0->disp_flags &= ~0x4000;
+        arg0->unk_088 = 0x13;
+        arg0->unk_02C = model_work + 0x40;
+    }
+    arg0->unk_002 = 1;
+}
 
 extern f32 esel_crspos_tbl[][3];
 void esel_work_mov12(PLW *arg0);
