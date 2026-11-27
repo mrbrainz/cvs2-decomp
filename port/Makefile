@@ -247,6 +247,7 @@ $(BUILD)/native/%.o: $(BUILD)/native/src/%.c $(NATIVE_INC)/plw_offmap.c
 # Native compile of every TU (no link): `make nativeall` lists the TUs that still fail on the host.
 nativeall: $(NATIVE_INC)/plw_offmap.c
 	$(PY) tools/live_args.py ../src --all $(BUILD)/native/all
+	$(PY) tools/wasm_fix.py --host $(BUILD)/native/all $(if $(filter Darwin,$(shell uname -s)),_)
 	@fail=0; n=0; \
 	for f in $$(git -C .. ls-files 'src/*.c' | sed 's|^|../|'); do b=$$(basename $$f .c); n=$$((n+1)); \
 	  $(CC) $(NATIVE_CFLAGS) -c $(BUILD)/native/all/$$b.c -o $(BUILD)/native/all/$$b.o 2>$(BUILD)/native/all/$$b.err \
