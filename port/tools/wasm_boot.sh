@@ -32,5 +32,6 @@ rm -f "$OUT/libport_shims.a"
 emar rcs "$OUT/libport_shims.a" "$OUT"/shims/*.o
 emcc "${GF[@]}" -c tools/boot_slice.c -o "$OUT/boot_slice.o" </dev/null
 python3 tools/ee_float_ir.py -o "$OUT/live_arg.o" game/live_arg.c -- "${GF[@]}" </dev/null
+tools/wasm_libm.sh "$OUT/libm"
 python3 tools/wasm_link.py --elf "$ELF" --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
-    --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/live_arg.o" "$OUT"/game/*.o
+    --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/live_arg.o" "$OUT"/game/*.o "$OUT"/libm/*.o

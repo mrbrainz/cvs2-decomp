@@ -372,7 +372,13 @@ NATIVE_BOOT ?= ../try/scratch/p151/$(WASM_TRANSLATOR)
 bootslice-native: bootslice-wasm
 	tools/wasm_native.sh $(WASM_BOOT)/boot_slice.wasm $(NATIVE_BOOT) $(WASM_TRANSLATOR)
 
-boottest-native: boottest-wasm bootslice-native
+# P156: recomp/fpu_cases.txt (PCSX2 values) against the wasm32 build's float code, under node and natively.
+FPU_CASES ?= recomp/fpu_cases.txt
+FPU_OUT ?= ../try/scratch/p156/fpu
+fputest:
+	tools/wasm_fpu_test.sh $(FPU_OUT) $(FPU_CASES) $(WASM_TRANSLATOR)
+
+boottest-native: boottest-wasm bootslice-native fputest
 	$(PY) tools/test_wasm_native.py
 	$(call boot_run,$(NATIVE_BOOT),"$(abspath $(NATIVE_BOOT))/boot_slice")
 	cmp $(WASM_BOOT)/dump.txt $(NATIVE_BOOT)/dump.txt

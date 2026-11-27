@@ -47,6 +47,10 @@ class Rewrite(unittest.TestCase):
                          ['  %2 = call i32 @eef_cvt_w_s(float %1)'])
         self.assertEqual(one('  %2 = uitofp i32 %1 to float')[0], ['  %2 = call float @eef_u2f(i32 %1)'])
 
+    def test_library_double_to_float(self):
+        self.assertEqual(one('  %2 = fptrunc double %1 to float', mode='lib')[0],
+                         ['  %2 = call float @eef_d2f(double %1)'])
+
     def test_sqrt(self):
         line = '  %2 = call float @sqrtf(float noundef %1)'
         self.assertEqual(one(line), ([line], 0))
