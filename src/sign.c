@@ -535,7 +535,49 @@ static void add_gp_calc(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_type00_set);
+static void add_gp_calc(PLW *arg0);
+static void sign_type00_set(PLW *wk);
+static void sign_type00_set(PLW *wk) {
+    PLW *p;
+    PLW *opp;
+    s32 i;
+
+    wk->unk_000 = 1;
+    wk->unk_002 = 1;
+    wk->timer2 = 0;
+    wk->timer = 0;
+    *(s32 *)((u8 *)wk + 0x104) = 0;
+    *(s32 *)((u8 *)wk + 0x100) = 0;
+    wk->disp_flags &= ~0x10;
+    wk->timer = 0;
+    wk->unk_025 = 0;
+    wk->unk_048 = 1.0f;
+    wk->unk_04C = 1.0f;
+    wk->unk_050 = 1.0f;
+    wk->unk_08F = 0;
+    add_gp_calc(wk);
+    sign_mess_set(wk, wk->unk_024);
+    p = wk;
+    opp = wk->owner->opp;
+    for (i = 1; i <= 0xB; i++) {
+        p = *(PLW **)((u8 *)p + 0xC);
+        p->unk_000 = wk->unk_000;
+        p->unk_004 = 0;
+        p->unk_005 = 0;
+        p->unk_024 = wk->unk_024;
+        p->unk_025 = wk->unk_025;
+        p->vel_x = wk->vel_x;
+        p->unk_08F = 0;
+        sign_mess_set(p, p->unk_024);
+        if (p->unk_020 >= 2) {
+            if ((p->unk_024 >= 4 && p->unk_024 <= 0x11) || Sys->unk_03B[0xD5] != 0 || opp->unk_549 != 0) {
+                p->unk_002 = 0;
+            } else {
+                p->unk_002 = 1;
+            }
+        }
+    }
+}
 
 typedef struct SignWork {
     /* 0x00 */ s8 unk_00;
@@ -588,7 +630,6 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type00);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type01);
 
-static void add_gp_calc(PLW *arg0);
 extern f32 num_pos_tbl__653[];
 void sign_type02(PLW *wk);
 void sign_type02(PLW *wk) {
