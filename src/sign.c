@@ -178,8 +178,8 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
 extern u16 sign_mes_mdl[];
 extern u8 sign_pos_tbl[];
 extern u8 model_work[];
-void sign_mess_set(PLW *wk, s16 mes);
-void sign_mess_set(PLW *wk, s16 mes) {
+static void sign_mess_set(PLW *wk, s16 mes);
+static void sign_mess_set(PLW *wk, s16 mes) {
     typedef struct { f32 x, y, z; } V3M;
     s32 v;
     s32 n;
