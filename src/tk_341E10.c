@@ -19,7 +19,170 @@ void nwSetChar_Invitation(s32 arg0) {
     net_time_disp();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_341E10", nwSetMenu_Invitation);
+extern u8 invitation_button_suu;
+extern u8 invitation_page_suu;
+s32 Task_bar_ck(void);
+s32 tk_sw_on_ck(s32);
+void Sound_Heart_SYSTEM(s32, s32);
+void nwReq_InvitationText(u8);
+void nwReq_InvitationRequest(u8);
+void nwSetEff_FreeDialog2(s32, u8 *, u8 *);
+void nwSetEff_FreeDialog(s32, u8 *);
+void tk_erase_dialog(s32);
+s32 tk_lever_ck(u8 *, s32, s32);
+extern u8 dialog_signal;
+extern u8 invitation_button[5];
+extern u8 invitation_certify_string[][0x300];
+extern u8 anser_string[];
+s32 nwSetMenu_Invitation(u8 *p);
+s32 nwSetMenu_Invitation(u8 *p) {
+    switch (p[2]) {
+    case 0:
+        p[2]++;
+        nwSetChar_Invitation((s32)p);
+block_1:
+        break;
+    case 1:
+        if (Task_bar_ck() == 0) {
+        if (tk_sw_on_ck(1) != 0) {
+            if (p[8] == 0) {
+                if (p[7] != 0) {
+                    Sound_Heart_SYSTEM(0, 0x90);
+                    p[2]++;
+                    p[7]--;
+                    p[9] = 0;
+                    nwReq_InvitationText(p[7]);
+                }
+            } else {
+                p[8]--;
+                Sound_Heart_SYSTEM(0, 0x90);
+            }
+        } else if (tk_sw_on_ck(2) != 0) {
+            if (p[8] >= invitation_button_suu - 1) {
+                if (p[7] < invitation_page_suu - 1) {
+                    Sound_Heart_SYSTEM(0, 0x90);
+                    p[2]++;
+                    p[7]++;
+                    p[9] = 1;
+                    nwReq_InvitationText(p[7]);
+                }
+            } else {
+                p[8]++;
+                Sound_Heart_SYSTEM(0, 0x90);
+            }
+        } else if (invitation_button_suu != 0 && tk_sw_on_ck(0x20) != 0) {
+            p[2] = 3;
+            p[3] = 0;
+            p[0xC] = 1;
+            *(s16 *)p = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+        } else if (tk_sw_on_ck(0x10) != 0) {
+            Sound_Heart_SYSTEM(0, 0x93);
+            return -2;
+        }
+        }
+        goto block_1;
+    case 2:
+        p[2] = 1;
+        p[8] = 0;
+        if (p[9] == 0 && invitation_button_suu != 0) {
+            p[8] = (s8)invitation_button_suu - 1;
+        }
+        break;
+    case 3:
+        (*(s16 *)p)--;
+        if (*(s16 *)p < 0) {
+            p[2]++;
+            p[3] = 0;
+            p[0xC] = 0;
+        }
+        break;
+    case 4:
+        switch (p[3]) {
+        case 0:
+            p[3]++;
+            p[0xB] = 1;
+            *(s16 *)p = 0x20;
+            nwSetEff_FreeDialog2(0x14, invitation_certify_string[p[8]], p + 0xB);
+            break;
+        case 1:
+            (*(s16 *)p)--;
+            if (*(s16 *)p < 0) {
+                p[3]++;
+            }
+            break;
+        case 2:
+            if (tk_sw_on_ck(0x20) != 0) {
+                dialog_signal = 1;
+                p[3]++;
+                *(s16 *)p = 0x10;
+                Sound_Heart_SYSTEM(0, 0x92);
+            } else if (tk_sw_on_ck(0x10) != 0) {
+                p[2] = 1;
+                p[3] = 0;
+                Sound_Heart_SYSTEM(0, 0x93);
+                tk_erase_dialog(0x14);
+            } else {
+                tk_lever_ck(p + 0xB, 1, 2);
+            }
+            break;
+        case 3:
+            (*(s16 *)p)--;
+            if (*(s16 *)p < 0) {
+                p[3]++;
+                *(s16 *)p = 0xC;
+                tk_erase_dialog(0x14);
+            }
+            break;
+        case 4:
+            (*(s16 *)p)--;
+            if (*(s16 *)p < 0) {
+                if (p[0xB] == 0) {
+                    p[2] = 5;
+                    p[3] = 0;
+                    nwReq_InvitationRequest(invitation_button[p[8]]);
+                } else {
+                    p[2] = 1;
+                    p[3] = 0;
+                }
+            }
+            break;
+        }
+        break;
+    case 5:
+        switch (p[3]) {
+        case 0:
+            p[3]++;
+            *(s16 *)p = 0x20;
+            nwSetEff_FreeDialog(0x14, anser_string);
+            break;
+        case 1:
+            (*(s16 *)p)--;
+            if (*(s16 *)p < 0) {
+                p[3]++;
+                *(s16 *)p = 0x78;
+            }
+            break;
+        case 2:
+            (*(s16 *)p)--;
+            if (*(s16 *)p < 0) {
+                p[3]++;
+                *(s16 *)p = 0xC;
+                tk_erase_dialog(0x14);
+            }
+            break;
+        case 3:
+            (*(s16 *)p)--;
+            if (*(s16 *)p < 0) {
+                p[2] = 1;
+                p[3] = 0;
+            }
+            break;
+        }
+        break;
+    }
+    return -1;
+}
 
 extern u8 invitation_button_suu;
 extern u8 invitation_page_suu;
@@ -31,12 +194,12 @@ extern char anon_152_003E2078[];
 extern u8 anon_153_003E2088[];
 extern u8 anon_154_003E2090[];
 extern s32 sprintf(char *, const char *, ...);
-void nwDispStr_Html(void *, f32, f32, f32);
 void nfSetColor(s32);
 void nfSetScale(f32, f32);
 void nfDisp(f32, f32, f32, void *);
 static void tk_eff_mv_003423B0(PLW *wk);
 static void tk_eff_mv_003423B0(PLW *wk) {
+    void nwDispStr_Html(void *, f32, f32, f32);
     u8 *p = (u8 *)wk->link;
     char buf[32];
     s32 i;
