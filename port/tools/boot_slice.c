@@ -7,7 +7,8 @@
  *
  * Every hole logs its first call with the frame number; PORT_BOOT_STRICT=1 aborts on the first one instead.
  * The run stops when demo_wait00 (the P70 title-entry boundary, 0x2D64B0) is first entered, or after
- * PORT_BOOT_FRAMES frames (default 800). With a P70 capture as argv[1], the SystemWork and Psw bytes at
+ * PORT_BOOT_FRAMES frames (default 800). PORT_BOOT_PAD scripts pad 0, PORT_BOOT_TRACE logs mode and pad words,
+ * PORT_BOOT_DUMP=file writes the bytes behind the hashes. With a P70 capture as argv[1], the SystemWork and Psw bytes at
  * that boundary are compared with the guest's FNV-1a hashes. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,13 +17,17 @@
 #include <signal.h>
 #ifndef __EMSCRIPTEN__
 #include <execinfo.h>
+#else
+#include <emscripten/stack.h>
 #endif
 #include <unistd.h>
 #include "common.h"
 #include "plw.h"
+#include "port_pad.h"
 
-SYS SystemWork;
-SYS *Sys = &SystemWork;
+/* The guest's size (symbol_addrs.txt), not sizeof(SYS): the struct is partial and the game writes past it. */
+unsigned char SystemWork[0x204] __attribute__((aligned(16)));
+SYS *Sys = (SYS *)SystemWork;
 u16 Psw[0x50 / 2];
 
 /* gp-relative flags and work pointers main / CS_System_Init write (asm-side data) */
@@ -30,6 +35,8 @@ extern s32 FukaFlag, RenderEndFlag, OverIntFlag;
 extern void *RAM_KEEP_WORK_START, *RAM_FREE_WORK_START, *RAM_NEC_FONT_START, *RAM_COM_EFCT_START;
 extern unsigned char acr_frame[], load_w[];
 extern const char *const port_data_unresolved[];
+extern int (*plmalloc)(int);                      /* the allocator pointers flInitialize sets */
+extern void (*plfree)(void *);
 
 int flInitialize(void);
 int flSetRenderState(int s, uintptr_t value);
@@ -50,6 +57,45 @@ extern void (*demo_wait_jmp__145[])();
 
 static unsigned frame;
 static int title_entry;
+
+/* PORT_BOOT_PAD="frame:mask:frames[:port],..." holds raw PS2 pad bits (mask in hex), the recomp probe's
+   CVS2_PROBE_PAD syntax, so one script drives both: without a port an entry drives both pads. */
+void port_pad_set_keys(int port, unsigned buttons);
+
+#ifdef __EMSCRIPTEN__
+/* wasm does not trap a NULL pointer: the first 4 KB is the unused far end of the stack, so any byte that changes
+   there is a bad write (writes of the value already there, and reads, are not seen; WASM_SAN covers address 0). */
+static int low_page_dirty(void) {
+    static unsigned char first[0x1000];
+    static int have;
+    volatile uintptr_t base = 0;
+    const volatile unsigned char *p = (const volatile unsigned char *)base;
+    unsigned i;
+    for (i = 0; i < sizeof first; i++) {
+        if (!have) first[i] = p[i];
+        else if (p[i] != first[i]) { printf("[boot] frame %u: write below 0x1000 at 0x%X\n", frame, i); return 1; }
+    }
+    have = 1;
+    return 0;
+}
+#endif
+
+static void scripted_pad(void) {
+    const char *p = getenv("PORT_BOOT_PAD");
+    unsigned held[2] = { 0, 0 }, at, mask, len, port;
+    int used, k;
+    while (p && sscanf(p, "%u:%x:%u%n", &at, &mask, &len, &used) == 3) {
+        p += used;
+        port = 2;
+        if (sscanf(p, ":%u%n", &port, &used) == 1) p += used;
+        if (frame >= at && frame < at + len)
+            for (k = 0; k < 2; k++)
+                if (port > 1 || port == (unsigned)k) held[k] |= mask;
+        if (*p == ',') p++;
+    }
+    port_pad_set_keys(0, held[0]);
+    port_pad_set_keys(1, held[1]);
+}
 
 /* ---- boundary log ---------------------------------------------------------------------------------- */
 #define MAX_HOLES 512
@@ -110,9 +156,18 @@ static void host_CS_System_Init(void) {          /* 0x144F00, call order and arg
     nwInit_WorkReset();
 }
 
+#ifdef __EMSCRIPTEN__
+/* P130/P149: the attract ranking draws 3D models; their asset parsing (plAMO*, clay) is the native picture work
+   (P154) and without it the body reads null model pointers, so the matched draw body is replaced (tools/wasm_fix.py STAND_INS) and counted as a hole. */
+void draw_work_model_sub(PLW *wk, s32 mode) {
+    (void)wk; (void)mode;
+    port_asm_hole("draw_work_model_sub[stand-in]");
+}
+#endif
+
 /* ---- title-entry boundary --------------------------------------------------------------------------- */
 static uint64_t fnv(const void *p, size_t n) {
-    const unsigned char *b = p; uint64_t h = 1469598103934665603ull; size_t i;
+    const unsigned char *b = p; uint64_t h = 14695981039346656037ull; size_t i;
     for (i = 0; i < n; i++) { h ^= b[i]; h *= 1099511628211ull; }
     return h;
 }
@@ -129,10 +184,21 @@ static int fixture_hash(const char *key, uint64_t *out) {
 }
 
 static void title_boundary(void) {
-    uint64_t sys = fnv(&SystemWork, 0x204), psw = fnv(Psw, 0x50), want_sys, want_psw;
+    uint64_t sys = fnv(SystemWork, 0x204), psw = fnv(Psw, 0x50), want_sys, want_psw;
     title_entry = 1;
     printf("[boot] frame %u title entry (demo_wait00): Sys %016llx Psw %016llx\n", frame,
            (unsigned long long)sys, (unsigned long long)psw);
+    if (getenv("PORT_BOOT_DUMP")) {               /* bytes behind the hashes, same keys as the P70 capture */
+        FILE *f = fopen(getenv("PORT_BOOT_DUMP"), "w");
+        size_t i;
+        if (!f) { perror("boot_slice: PORT_BOOT_DUMP"); exit(2); }
+        fputs("sys_hex=", f);
+        for (i = 0; i < 0x204; i++) fprintf(f, "%02x", SystemWork[i]);
+        fputs("\npsw_hex=", f);
+        for (i = 0; i < 0x50; i++) fprintf(f, "%02x", ((unsigned char *)Psw)[i]);
+        fputs("\n", f);
+        fclose(f);
+    }
     if (capture_path) {
         if (!fixture_hash("sys_hash", &want_sys) || !fixture_hash("psw_hash", &want_psw)) {
             fprintf(stderr, "boot_slice: %s has no sys_hash/psw_hash\n", capture_path); exit(2);
@@ -160,6 +226,12 @@ int main(int argc, char **argv) {
     stand_in("main");                             /* 0x1450E0 */
     while (!flInitialize()) {}                    /* guest: flInitialize(0x280, 0x1E0) until non-zero */
     flSetRenderState(0x14, 0);
+    mlPADInitialize();                            /* guest: inside flInitialize */
+    plmalloc = (int (*)(int))flAllocMemory;       /* flInitialize: plmalloc = flAllocMemory, plfree = free */
+    plfree = free;
+#ifdef __EMSCRIPTEN__
+    low_page_dirty();                             /* baseline, before any game code */
+#endif
     host_CS_System_Init();
     CS_InitLoad();
     for (frame = 0; frame < limit && !title_entry; frame++) {
@@ -178,7 +250,34 @@ int main(int argc, char **argv) {
         end_render();
         LoadTask();
         flFlip(0);
+        scripted_pad();                           /* guest: flFlip reads the pads */
+        mlPADGetALL();
+#ifdef __EMSCRIPTEN__
+        if (low_page_dirty()) return 3;
+        {   /* a frame that does not give its stack back is a bug that ends in silent corruption */
+            static uintptr_t top;
+            if (!top) top = emscripten_stack_get_current();
+            else if (top != emscripten_stack_get_current()) {
+                printf("[boot] frame %u: stack pointer moved by %ld bytes\n", frame, (long)(emscripten_stack_get_current() - top));
+                return 3;
+            }
+        }
+#endif
+        if (getenv("PORT_BOOT_TRACE")) {          /* mode, auto-load state, pad words */
+            static unsigned char last[16];
+            unsigned char now[16] = { Sys->unk_000[0], Sys->unk_000[1], Sys->unk_000[2], Sys->unk_000[3],
+                (u8)Psw[0], (u8)(Psw[0] >> 8), (u8)Psw[2], (u8)(Psw[2] >> 8), (u8)flpad_root[0].sw, (u8)(flpad_root[0].sw >> 8),
+                (u8)flpad_root[0].state };
+            if (memcmp(now, last, 16)) {
+                memcpy(last, now, 16);
+                printf("[trace] frame %u sys %02x %02x %02x %02x Psw0 %04x Psw2 %04x pad state %d sw %04x\n", frame,
+                       now[0], now[1], now[2], now[3], Psw[0], Psw[2], now[10], flpad_root[0].sw);
+            }
+        }
     }
+#ifdef __EMSCRIPTEN__
+    if (low_page_dirty()) return 3;               /* the title-entry frame leaves the loop early */
+#endif
     printf("[boot] stopped at frame %u (%s); %d holes reached:\n", frame, title_entry ? "title entry" : "frame limit", nholes);
     for (i = 0; i < nholes; i++) printf("[boot]   %-32s first frame %u, %u calls\n", holes[i].name, holes[i].first, holes[i].calls);
     return title_entry ? 0 : 1;

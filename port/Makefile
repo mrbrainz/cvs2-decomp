@@ -342,16 +342,23 @@ boottest: bootslice
 	PORT_HEADLESS=1 ./$(BUILD)/boot/boot_slice $(PORT_TITLE_ENTRY)
 
 # P130: the same slice as wasm32 (needs Emscripten + node), the ILP32 route of docs/native-port.md. No SDL:
-# headless shims. Runs up to PORT_BOOT_FRAMES frames; "stopped at ... frame limit" is the current state
-# (the title entry is not reached yet), a trap before that fails the target.
+# headless shims. Runs until the title entry (demo_wait00) or PORT_BOOT_FRAMES frames.
 WASM_BOOT ?= ../try/scratch/p130/wasm
 bootslice-wasm:
 	tools/wasm_boot.sh $(BOOT_ELF) $(WASM_BOOT)
 
+# The pad script and memory cards are the ones of the recomp P70 title-entry capture; PORT_TITLE_ENTRY=<capture>
+# compares Sys/Psw. Exit status is the slice's: 0 = title entry reached.
+BOOT_PAD ?= 150:4000:4,700:0008:6
 boottest-wasm: bootslice-wasm
 	$(PY) tools/test_wasm_boot.py
-	cd $(WASM_BOOT) && PORT_HEADLESS=1 PORT_DISC_DIR="$(CURDIR)/../disc/PS2" node boot_slice.js > run.log 2>&1; true
-	@grep -a '^\[boot\] stopped\|^\[boot\]   ' $(WASM_BOOT)/run.log
+	@mkdir -p $(WASM_BOOT)/save/mc0 $(WASM_BOOT)/save/mc1
+	cp -R recomp/mc0/. $(WASM_BOOT)/save/mc0/
+	cp -R recomp/mc1/. $(WASM_BOOT)/save/mc1/
+	$(if $(PORT_TITLE_ENTRY),cp "$(PORT_TITLE_ENTRY)" $(WASM_BOOT)/capture.txt,@true)
+	cd $(WASM_BOOT) && PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR="$(CURDIR)/../disc/PS2" PORT_BOOT_PAD=$(BOOT_PAD) \
+	  PORT_BOOT_DUMP=dump.txt node boot_slice.js $(if $(PORT_TITLE_ENTRY),capture.txt) > run.log 2>&1; rc=$$?; \
+	  grep -a '^\[boot\] stopped\|title entry\|guest P70\|^\[boot\]   ' run.log; exit $$rc
 
 # P74: both paths execute the same P70 title entry twice; CPU raw frames are the
 # local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.

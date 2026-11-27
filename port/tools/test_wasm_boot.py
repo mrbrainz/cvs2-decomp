@@ -20,6 +20,21 @@ class Fix(unittest.TestCase):
         out = wasm_fix.fix_function_decls('extern u8 cb[];\nextern u8 tbl[];\n    extern s32 cb;\n', {'cb'})
         self.assertEqual(out, 'extern void cb();\nextern u8 tbl[];\n    extern void cb();\n')
 
+    def test_wrapper_returns_the_result(self):
+        src = 'void bupA();\nvoid bupA(void) {\n    chk(0);\n}\nvoid other(void) {\n    chk(1);\n}\n'
+        out, count = wasm_fix.pass_returns(src, r'bup\w+')
+        self.assertEqual(count, 1)
+        self.assertEqual(out, 's32 bupA();\ns32 bupA(void) {\n    return chk(0);\n}\nvoid other(void) {\n    chk(1);\n}\n')
+
+    def test_static_guest_functions_are_exported(self):
+        src = 'static void demo(void);\nstatic s32 *demo(s32 a) {\nstatic s32 table[4];\nstatic void helper(void) {\n'
+        out = wasm_fix.export_statics(src, {'demo'})
+        self.assertEqual(out, 'void demo(void);\ns32 *demo(s32 a) {\nstatic s32 table[4];\nstatic void helper(void) {\n')
+
+    def test_dispatcher_passes_its_first_argument(self):
+        src = 'void mv(PLW *wk) {\n    jmp[wk->id]();\n}\nvoid top(void) {\n    jmp[Sys[1]]();\n}\n'
+        self.assertEqual(wasm_fix.pass_dispatch_args(src), src.replace('jmp[wk->id]();', 'jmp[wk->id](wk);'))
+
     def test_stale_redeclaration_fix_stops(self):
         with self.assertRaises(SystemExit):
             wasm_fix.fix_redecl('key', 'int x;\n')
