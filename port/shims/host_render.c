@@ -285,18 +285,19 @@ static void video_events(void) {
  * PORT_FULLSCREEN=1 (borderless desktop fullscreen; F11 / Cmd+Ctrl+F toggle), PORT_ASPECT=4:3|stretch,
  * PORT_SCALE=fit|integer, PORT_FILTER=linear|nearest, PORT_HIDPI=1|0 (draw at the display's pixel density),
  * PORT_VSYNC=1|0. Default: 960x720 windowed, 4:3, fit, linear, HiDPI, vsync. */
-void port_gfx_present_frame(const uint32_t *px, int w, int h) {
 #ifdef PORT_HAVE_SDL
-    static SDL_Texture *ftex;
-    static int ftex_w, ftex_h, aspect43 = 1, integer, linear = 1;
-    int ow = 0, oh = 0, r[4];
-    if (!px || w <= 0 || h <= 0 || is_headless()) return;
+static SDL_Texture *ftex;
+static int ftex_w, ftex_h, aspect43 = 1, integer, linear = 1;
+static void *ren_gpu;   /* SDL_GPUDevice the renderer was created on (P143), NULL for SDL's own */
+/* Open the P99 window once; with gpu_device, (re)create the renderer on that SDL_GPUDevice so its textures can be
+ * presented directly (P143). Returns 0 when there is no window. */
+static int open_window(void *gpu_device) {
     if (!win) {
         int ww = 960, wh = 720, fs = env_is("PORT_FULLSCREEN", "1", 0);
         SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
         const char *size = getenv("PORT_WINDOW_SIZE");
         SDL_SetHint(SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES, "0");   /* borderless fullscreen window, no Space */
-        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return 0; }
         if (size) {
             int sw = 0, sh = 0;
             if (sscanf(size, "%dx%d", &sw, &sh) == 2 && sw >= 320 && sh >= 240 && sw <= 7680 && sh <= 4320)
@@ -308,8 +309,9 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
         if (!env_is("PORT_HIDPI", "0", 0)) flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
         if (fs) flags |= SDL_WINDOW_FULLSCREEN;
         win = SDL_CreateWindow("Capcom vs. SNK 2", ww, wh, flags);
-        ren = win ? SDL_CreateRenderer(win, NULL) : 0;
-        if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
+        ren = !win ? 0 : gpu_device ? SDL_CreateGPURenderer((SDL_GPUDevice *)gpu_device, win) : SDL_CreateRenderer(win, NULL);
+        if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return 0; }
+        ren_gpu = gpu_device;
         vo_win_w = ww; vo_win_h = wh; vo_fs_now = fs;
         set_vsync();
         SDL_SetRenderLogicalPresentation(ren, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
@@ -319,7 +321,69 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
                 (double)SDL_GetWindowPixelDensity(win));
         fflush(stderr);
     }
+    if (gpu_device && ren_gpu != gpu_device) {   /* boot frames came through SDL's renderer: move to the GS GPU device */
+        if (ftex) SDL_DestroyTexture(ftex);
+        ftex = NULL;
+        SDL_DestroyRenderer(ren);
+        ren = SDL_CreateGPURenderer((SDL_GPUDevice *)gpu_device, win);
+        if (!ren) { fprintf(stderr, "SDL GPU renderer: %s\n", SDL_GetError()); headless = 1; return 0; }
+        ren_gpu = gpu_device;
+        set_vsync();
+        SDL_SetRenderLogicalPresentation(ren, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
+        fprintf(stderr, "[video] presenting from the GS GPU device\n");
+        fflush(stderr);
+    }
     video_events();
+    return 1;
+}
+
+static void present_texture(SDL_Texture *t, int w, int h) {
+    int ow = 0, oh = 0, r[4];
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+    SDL_RenderClear(ren);
+    if (!SDL_GetCurrentRenderOutputSize(ren, &ow, &oh)) ow = oh = 0;
+    port_gfx_fit_rect(ow, oh, w, h, aspect43, integer, r);
+    {
+        SDL_FRect d = {(float)r[0], (float)r[1], (float)r[2], (float)r[3]};
+        SDL_RenderTexture(ren, t, NULL, &d);
+    }
+    SDL_RenderPresent(ren);
+    SDL_PumpEvents();
+}
+#endif
+
+/* P143: present an SDL_GPUTexture (R8G8B8A8, made on gpu_device, e.g. the GS GPU backend's woven frame) with the P99
+ * options, without a CPU copy: the window's renderer runs on the same device. */
+void port_gfx_present_gpu(void *gpu_device, void *gpu_texture, int w, int h) {
+#ifdef PORT_HAVE_SDL
+    static SDL_Texture *gt;
+    static void *gt_src;
+    static int gt_w, gt_h;
+    if (!gpu_device || !gpu_texture || w <= 0 || h <= 0 || is_headless() || !open_window(gpu_device)) return;
+    if (!gt || gt_src != gpu_texture || gt_w != w || gt_h != h) {
+        if (gt) SDL_DestroyTexture(gt);
+        SDL_PropertiesID p = SDL_CreateProperties();
+        SDL_SetNumberProperty(p, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_ABGR8888);
+        SDL_SetNumberProperty(p, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_STATIC);
+        SDL_SetNumberProperty(p, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, w);
+        SDL_SetNumberProperty(p, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, h);
+        SDL_SetPointerProperty(p, SDL_PROP_TEXTURE_CREATE_GPU_TEXTURE_POINTER, gpu_texture);
+        gt = SDL_CreateTextureWithProperties(ren, p);
+        SDL_DestroyProperties(p);
+        if (!gt) { fprintf(stderr, "SDL GPU texture: %s\n", SDL_GetError()); return; }
+        SDL_SetTextureBlendMode(gt, SDL_BLENDMODE_NONE);
+        SDL_SetTextureScaleMode(gt, linear ? SDL_SCALEMODE_LINEAR : SDL_SCALEMODE_NEAREST);
+        gt_src = gpu_texture; gt_w = w; gt_h = h;
+    }
+    present_texture(gt, w, h);
+#else
+    (void)gpu_device; (void)gpu_texture; (void)w; (void)h;
+#endif
+}
+
+void port_gfx_present_frame(const uint32_t *px, int w, int h) {
+#ifdef PORT_HAVE_SDL
+    if (!px || w <= 0 || h <= 0 || is_headless() || !open_window(NULL)) return;
     if (!ftex || ftex_w != w || ftex_h != h) {
         if (ftex) SDL_DestroyTexture(ftex);
         ftex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
@@ -328,16 +392,7 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
     }
     if (!ftex) return;
     SDL_UpdateTexture(ftex, 0, px, w * 4);
-    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
-    SDL_RenderClear(ren);
-    if (!SDL_GetCurrentRenderOutputSize(ren, &ow, &oh)) ow = oh = 0;
-    port_gfx_fit_rect(ow, oh, w, h, aspect43, integer, r);
-    {
-        SDL_FRect d = {(float)r[0], (float)r[1], (float)r[2], (float)r[3]};
-        SDL_RenderTexture(ren, ftex, NULL, &d);
-    }
-    SDL_RenderPresent(ren);
-    SDL_PumpEvents();
+    present_texture(ftex, w, h);
 #else
     (void)px; (void)w; (void)h;
 #endif

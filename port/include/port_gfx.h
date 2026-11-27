@@ -101,6 +101,7 @@ void port_display_offset(int *x, int *y);
 void port_gfx_set_headless(int on);   /* no window (tests / PORT_HEADLESS=1) */
 void port_gfx_present(void);          /* present current port_framebuffer to host window */
 void port_gfx_present_frame(const uint32_t *px, int w, int h); /* present an RGBA8 frame scaled to 4:3 (P42) */
+void port_gfx_present_gpu(void *gpu_device, void *gpu_texture, int w, int h); /* P143: present an SDL_GPUTexture made on gpu_device, no CPU copy */
 /* P99: destination rect {x, y, w, h} of a fw x fh frame in an out_w x out_h output (4:3 pillarbox/letterbox or
    stretch, fit or integer scale); window state for saving settings (0 without a window). */
 void port_gfx_fit_rect(int out_w, int out_h, int fw, int fh, int aspect43, int integer, int r[4]);

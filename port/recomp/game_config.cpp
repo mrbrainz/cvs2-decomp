@@ -56,6 +56,10 @@ void set_value(GameConfig &c, const std::string &key, const std::string &value) 
         if (value != "adaptive" && value != "weave" && value != "field")
             throw std::runtime_error("Deinterlace must be adaptive, weave or field");
         c.deinterlace = value;
+    } else if (key == "render_scale") {
+        if (value != "fit" && (value.size() != 1 || value[0] < '1' || value[0] > '5'))
+            throw std::runtime_error("Render scale must be 1, 2, 3, 4, 5 or fit");
+        c.render_scale = value;
     } else throw std::runtime_error("Unknown setting: " + key);
 }
 void write_settings(const GameConfig &c) {
@@ -67,10 +71,12 @@ void write_settings(const GameConfig &c) {
     out << "disc=" << c.disc << "\nwindow=" << c.width << 'x' << c.height
         << "\naudio=" << onoff(c.audio) << "\ninput=" << c.input << '\n';
     out << "# video (P99): fullscreen on|off (F11 or Cmd+Ctrl+F toggles), aspect 4:3|stretch, scale fit|integer,\n"
-           "# filter linear|nearest, vsync on|off, hidpi on|off, deinterlace adaptive|weave|field\n";
+           "# filter linear|nearest, vsync on|off, hidpi on|off, deinterlace adaptive|weave|field,\n"
+           "# render_scale 1|2|3|4|5|fit (P143: above 1 the GS GPU backend draws the frame at that multiple)\n";
     out << "fullscreen=" << onoff(c.fullscreen) << "\naspect=" << c.aspect
         << "\nscale=" << (c.integer_scale ? "integer" : "fit") << "\nfilter=" << (c.linear ? "linear" : "nearest")
-        << "\nvsync=" << onoff(c.vsync) << "\nhidpi=" << onoff(c.hidpi) << "\ndeinterlace=" << c.deinterlace << '\n';
+        << "\nvsync=" << onoff(c.vsync) << "\nhidpi=" << onoff(c.hidpi) << "\ndeinterlace=" << c.deinterlace
+        << "\nrender_scale=" << c.render_scale << '\n';
     if (!out) throw std::runtime_error("Cannot save settings: " + settings.string());
 }
 }
@@ -93,7 +99,7 @@ GameConfig load_game_config(int argc, char **argv) {
             std::cout << "Usage: cvs2 [--disc DIR|IMAGE.iso] [--window WxH] [--audio on|off] [--input both|keyboard|gamepad]\n"
                          "            [--fullscreen on|off] [--aspect 4:3|stretch] [--scale fit|integer]\n"
                          "            [--filter linear|nearest] [--vsync on|off] [--hidpi on|off]\n"
-                         "            [--deinterlace adaptive|weave|field]\n"
+                         "            [--deinterlace adaptive|weave|field] [--render-scale 1|2|3|4|5|fit]\n"
                          "Testing (not saved): [--one-hp p1|p2|both] keeps that side at 1 vital,\n"
                          "            [--full-hp p1|p2|both] refills it every frame.\n"
                          "Settings are saved in game.ini. F11 or Cmd+Ctrl+F toggles fullscreen.\n";
@@ -106,7 +112,9 @@ GameConfig load_game_config(int argc, char **argv) {
             setenv(arg == "--one-hp" ? "CVS2_TEST_ONE_HP" : "CVS2_TEST_FULL_HP", argv[i], 1);
             continue;
         }
-        set_value(c, arg.substr(2), argv[i]);
+        std::string key = arg.substr(2);
+        if (key == "render-scale") key = "render_scale";
+        set_value(c, key, argv[i]);
     }
     write_settings(c);
     // P97: --disc is an extracted folder (SLUS_202.46 + PS2/) or the disc image itself (ISO 9660).
@@ -124,6 +132,10 @@ GameConfig load_game_config(int argc, char **argv) {
     setenv("PORT_HIDPI", c.hidpi ? "1" : "0", 1);
     setenv("CVS2_WEAVE", c.deinterlace == "field" ? "0" : "1", 1);
     setenv("CVS2_DEINT", c.deinterlace == "adaptive" ? "1" : "0", 1);
+    if (c.render_scale != "1") {   // P143: the GS GPU backend draws and presents the frame
+        setenv("CVS2_GS_GPU", "on", 1);
+        setenv("CVS2_GS_SCALE", c.render_scale.c_str(), 1);
+    }
     return c;
 }
 // P99: on exit the window's windowed size (points) and fullscreen state are saved with the other settings.

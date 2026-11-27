@@ -151,7 +151,8 @@ typedef struct PortHalBatch {
 
 typedef struct PortHalTargetDesc {
     int   width, height;  /* virtual size, e.g. 640x448 */
-    float render_scale;   /* render target = round(width * scale) x round(height * scale) */
+    float render_scale;   /* render target = round(width * scale) x round(height * scale_y) */
+    float render_scale_y; /* vertical scale; 0 = render_scale (P143: GS fields at N x 2N for a progressive frame) */
     bool  headless;       /* offscreen only, no window (tests, CI, capture replay) */
     const char *window_title;
 } PortHalTargetDesc;
@@ -184,6 +185,14 @@ uint32_t port_hal_submit_end(void);   /* flushes; returns the number of gpu->dra
 const PortHalGpu *port_hal_gpu_sdl3(void);
 const PortHalGpu *port_hal_gpu_bgfx(void);
 const PortHalGpu *port_hal_gpu_gl(void);
+
+/* SDL3 GPU backend extras (P143, host_gpu_sdl3.c; NULL when not built or not available): the SDL_GPUDevice, and the
+ * field weave of the frame just drawn at the integer render scale (fw x fh virtual field; parity 0/1; mode 0 weave,
+ * 1 motion-adaptive, 2 the field alone). Returns the SDL_GPUTexture to present and its pixel size. */
+void *port_hal_sdl3_device(void);
+int port_hal_sdl3_store(int slot, int fw, int fh);   /* keep the field just drawn in slot 0..3 */
+void *port_hal_sdl3_weave(int slot, int fw, int fh, int parity, int mode, int *ow, int *oh);
+int port_hal_sdl3_download(void *texture, int w, int h, uint32_t *out);   /* RGBA8 readback; 1 on success */
 
 /* Global HAL management */
 const PortHalRenderer *port_hal_get_renderer(void);

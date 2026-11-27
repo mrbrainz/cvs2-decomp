@@ -166,7 +166,7 @@ def main():
         obj = output/('game.o' if game else source.stem+'.o')
         # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
         source_flags = flags + (['-O2'] if source.name in ('gs_raster.cpp', 'gs_gpu.cpp', 'vu1_native.cpp') else [])
-        if source.name == 'game_config.cpp':
+        if source.name in ('game_config.cpp', 'gs_gpu.cpp'):   # gs_gpu.cpp: render scale fit reads the display (P143)
             source_flags += sdl_cflags
         if game:
             source_flags += ['-DCVS2_GAME']

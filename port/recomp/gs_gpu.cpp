@@ -5,6 +5,8 @@
 #include "runtime/gs/ps2_gs_common.h"
 #include "stb_image_write.h"
 #include "../include/port_gscap_hal.h"
+#include <SDL3/SDL.h>
+extern "C" void port_gfx_present_gpu(void *gpu_device, void *gpu_texture, int w, int h);
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -53,12 +55,20 @@ std::unique_ptr<GsGpuShadow> GsGpuShadow::create()
     const char *mode = std::getenv("CVS2_GS_GPU");
     if (!mode || !*mode || !std::strcmp(mode, "0") || !std::strcmp(mode, "off"))
         return nullptr;
-    if (std::strcmp(mode, "compare") && std::strcmp(mode, "1"))
+    const bool presentMode = !std::strcmp(mode, "on");
+    if (!presentMode && std::strcmp(mode, "compare") && std::strcmp(mode, "1"))
     {
-        std::fprintf(stderr, "[gsgpu] CVS2_GS_GPU=%s: only 'compare' exists so far (P104 step 1); GPU off\n", mode);
+        std::fprintf(stderr, "[gsgpu] CVS2_GS_GPU=%s: use 'compare' or 'on'; GPU off\n", mode);
         return nullptr;
     }
     std::unique_ptr<GsGpuShadow> g(new GsGpuShadow());
+    g->m_present = presentMode;
+    if (const char *e = std::getenv("CVS2_GS_SCALE"))
+        g->m_scale = !std::strcmp(e, "fit") ? 0 : std::clamp(std::atoi(e), 1, 5);
+    if (!presentMode)
+        g->m_scale = 1;   // the compare reads the target back at 1x
+    if (presentMode)
+        s_presenter = g.get();
     if (const char *e = std::getenv("CVS2_GS_GPU_LOG"))
         g->m_logEvery = std::max<uint64_t>(1, std::strtoull(e, nullptr, 0));
     g->m_dump = std::getenv("CVS2_GS_GPU_DUMP");
@@ -73,12 +83,54 @@ std::unique_ptr<GsGpuShadow> GsGpuShadow::create()
             g->m_dumpFlips.push_back(std::strtoull(q, &end, 0));
             q = *end ? end + 1 : end;
         }
-    std::fprintf(stderr, "[gsgpu] GS GPU backend: compare mode (CPU raster presents; GPU frames are drawn and compared)\n");
+    if (presentMode)
+        std::fprintf(stderr, "[gsgpu] GS GPU backend: present mode (GPU frame presented at %s; the CPU raster still runs)\n",
+                     g->m_scale ? (std::to_string(g->m_scale) + "x").c_str() : "fit");
+    else
+        std::fprintf(stderr, "[gsgpu] GS GPU backend: compare mode (CPU raster presents; GPU frames are drawn and compared)\n");
     return g;
+}
+
+GsGpuShadow *GsGpuShadow::s_presenter = nullptr;
+
+bool GsGpuShadow::presentGpu(uint32_t fbp, int parity, int mode)
+{
+    if (!m_ready || !m_fieldW)
+        return false;
+    const auto it = std::find(m_slotFbp.begin(), m_slotFbp.end(), fbp);
+    if (it == m_slotFbp.end())
+        return false;   // a buffer the GPU never drew (boot, image transfers): the CPU frame is presented
+    int w = 0, h = 0;
+    void *tex = port_hal_sdl3_weave(static_cast<int>(it - m_slotFbp.begin()), static_cast<int>(m_fieldW), static_cast<int>(m_fieldH),
+                                    parity, mode, &w, &h);
+    if (!tex)
+        return false;
+    port_gfx_present_gpu(port_hal_sdl3_device(), tex, w, h);
+    const uint64_t flip = flip_count();
+    if (m_dump && std::find(m_dumpFlips.begin(), m_dumpFlips.end(), flip) != m_dumpFlips.end())
+    {
+        std::vector<uint32_t> px(static_cast<size_t>(w) * h);
+        if (port_hal_sdl3_download(tex, w, h, px.data()))
+        {
+            for (auto &p : px) p |= 0xFF000000u;
+            const std::string name = std::string(m_dump) + "_" + std::to_string(flip) + "_gpu" + std::to_string(m_scale) + "x.png";
+            stbi_write_png(name.c_str(), w, h, 4, px.data(), w * 4);
+            std::fprintf(stderr, "[gsgpu] flip %llu: presented %dx%d (scale %d, parity %d, mode %d) -> %s\n",
+                         (unsigned long long)flip, w, h, m_scale, parity, mode, name.c_str());
+        }
+    }
+    return true;
+}
+
+bool gs_gpu_present(uint32_t fbp, int parity, int mode)
+{
+    return GsGpuShadow::s_presenter && GsGpuShadow::s_presenter->presentGpu(fbp, parity, mode);
 }
 
 GsGpuShadow::~GsGpuShadow()
 {
+    if (s_presenter == this)
+        s_presenter = nullptr;
     if (m_ready)
         port_hal_gpu_sdl3()->destroy();
 }
@@ -278,7 +330,17 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
     const PortHalGpu *gpu = port_hal_gpu_sdl3();
     if (!m_ready && !m_failed)
     {
-        PortHalTargetDesc desc{kMaxW, kMaxH, 1.0f, true, "CVS2 GS GPU"};
+        if (!m_scale)   // fit: the largest whole multiple of 448 lines on the main display (P143)
+        {
+            int n = 1;
+            if (SDL_InitSubSystem(SDL_INIT_VIDEO))
+                if (const SDL_DisplayMode *dm = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay()))
+                    n = static_cast<int>(dm->h * (dm->pixel_density > 0 ? dm->pixel_density : 1.0f)) / 448;
+            m_scale = std::clamp(n, 1, 5);
+            std::fprintf(stderr, "[gsgpu] render scale fit: %dx\n", m_scale);
+        }
+        // P143: from 2x the fields are drawn at N x 2N, so each covers the whole progressive frame
+        PortHalTargetDesc desc{kMaxW, kMaxH, static_cast<float>(m_scale), static_cast<float>(m_scale >= 2 ? 2 * m_scale : m_scale), true, "CVS2 GS GPU"};
         m_ready = gpu && gpu->create(&desc);
         m_failed = !m_ready;
         std::fprintf(stderr, "[gsgpu] SDL3 GPU %s (%s)\n", m_ready ? "ready" : "failed: CPU raster only",
@@ -348,15 +410,35 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
             port_hal_submit(pr, &st, v, n);
     }
     port_hal_submit_end();
-    m_out.resize(static_cast<size_t>(kMaxW) * kMaxH);
     int ow = 0, oh = 0;
-    gpu->end_frame(m_out.data(), &ow, &oh);
+    if (!m_present)
+        m_out.resize(static_cast<size_t>(kMaxW) * kMaxH);
+    gpu->end_frame(m_present ? nullptr : m_out.data(), &ow, &oh);   // P143: present mode keeps the frame on the GPU
     if (baseHandle)
         gpu->texture_destroy(baseHandle);
     const double gms = msSince(g0);
     m_stats.gpuMs += gms;
     m_stats.worstGpuMs = std::max(m_stats.worstGpuMs, gms);
+    m_fieldW = t.w;
+    m_fieldH = t.h;
+    if (m_present)   // keep this frame buffer's field on the GPU; the presenter weaves the displayed one
+    {
+        auto it = std::find(m_slotFbp.begin(), m_slotFbp.end(), t.fbp);
+        size_t slot = it != m_slotFbp.end() ? static_cast<size_t>(it - m_slotFbp.begin()) : m_slotFbp.size();
+        if (slot == m_slotFbp.size())
+        {
+            if (m_slotFbp.size() < 4) m_slotFbp.push_back(t.fbp);
+            else { slot = m_nextSlot; m_nextSlot = (m_nextSlot + 1) % 4; m_slotFbp[slot] = t.fbp; }
+        }
+        port_hal_sdl3_store(static_cast<int>(slot), static_cast<int>(t.w), static_cast<int>(t.h));
+    }
+    if (!m_present)
+        compare(raster, t, flip, ow, oh);
+    log(flip);
+}
 
+void GsGpuShadow::compare(const GsRasterBackend &raster, const Target &t, uint64_t flip, int ow, int oh)
+{
     std::vector<uint32_t> cpu;
     readTarget(raster, t.fbp, t.fbw, t.psm, t.w, t.h, cpu);
     uint64_t diff = 0, big = 0;
@@ -431,10 +513,15 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
                      (unsigned long long)flip, t.fbp, t.w, t.h, t.draws.size(), (unsigned long long)diff,
                      (unsigned long long)big, worst, pre.c_str());
     }
+}
+
+void GsGpuShadow::log(uint64_t flip)
+{
     if (m_stats.frames % m_logEvery == 0)
     {
         const Stats &s = m_stats;
         const double n = static_cast<double>(std::max<uint64_t>(s.compared, 1));
+        const double nf = static_cast<double>(std::max<uint64_t>(s.frames, 1));
         std::fprintf(stderr, "[gsgpu] flip %llu: %llu frames (%llu compared, %llu exact), draws %llu (off-screen %llu, "
                      "feedback %llu, points/lines %llu); RGB-different px/frame %.1f, >8 px/frame %.2f (worst frame %llu), "
                      "max delta %llu; textures decoded %llu (%.2f ms/frame); GPU frame %.2f ms avg, %.2f worst (incl. readback)\n",
@@ -442,7 +529,7 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
                      (unsigned long long)s.exactFrames, (unsigned long long)s.draws, (unsigned long long)s.offscreenDraws,
                      (unsigned long long)s.feedbackDraws, (unsigned long long)s.points, s.diffPx / n, s.bigPx / n,
                      (unsigned long long)s.worstBigPx, (unsigned long long)s.worstDelta, (unsigned long long)s.texDecoded,
-                     s.decodeMs / n, s.gpuMs / n, s.worstGpuMs);
+                     s.decodeMs / nf, s.gpuMs / nf, s.worstGpuMs);
         m_stats = Stats{};
         // P142 inventory for the same window
         std::string tl, rl;
