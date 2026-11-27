@@ -47,7 +47,62 @@ void pshl22_00_move(PLW *wk) {
     pshl22_00_jmp_tbl__45[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_00_int);
+static void pshl22_char_set();
+extern u32 pshl22_00_spd_tbl[];
+extern s16 pshl2200_time_tbl__53[4];
+void pshl22_00_int(PLW *wk);
+void pshl22_00_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s32 var_a1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_144 = 0;
+    pshl_tbl_set((s32) wk, 0);
+    switch (wk->unk_020) {
+    case 0:
+    case 7:
+        if (temp_s0->unk_142 != 2) {
+            var_a1 = wk->unk_142;
+            break;
+        }
+        var_a1 = 9;
+        break;
+    case 8:
+        var_a1 = wk->unk_142 + 0xB;
+        break;
+    case 9:
+        var_a1 = wk->unk_142 + 0xB;
+        break;
+    default:
+        var_a1 = 0;
+        break;
+    }
+    pshl22_char_set(wk, var_a1);
+    wk->vel_x = pshl22_00_spd_tbl[wk->unk_142];
+    wk->timer = pshl2200_time_tbl__53[wk->unk_142];
+    wk->dir = temp_s0->dir;
+    if (wk->dir == 0) {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 - (s32)(64.0f * temp_s0->unk_048);
+    } else {
+        temp_s2_2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2_2 + (s32)(64.0f * temp_s0->unk_048);
+    }
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    pshl22_init_comn(wk, temp_s0);
+    pls22_set2(wk, 0);
+    pls22_set2(wk, 2);
+}
 
 M2C_UNK shell_char_move();
 void pshl22_00_mov();
@@ -87,7 +142,6 @@ void pshl22_01_move(PLW *wk) {
     pshl22_01_jmp_tbl__81[wk->unk_004]();
 }
 
-static void pshl22_char_set();
 extern s32 fptosi(f32 x);
 void pshl22_01_int(PLW *wk);
 void pshl22_01_int(PLW *wk) {
