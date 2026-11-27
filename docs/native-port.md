@@ -11,8 +11,8 @@ no 64-bit pointer cleanup) then serves every host:
 
 | Host | How the ILP32 build runs |
 |---|---|
-| macOS arm64 | wasm32 build, translated ahead of time to native code (wasm2c or w2c2; **UNVERIFIED**, P151). Guest pointers become offsets into one linear memory; the compiler does that, not a source transform. Node runs the same module for development (spike below). |
-| Linux / Windows x86-64 | the same wasm route, or a real i686 build (`-m32`), **UNVERIFIED** (P151) |
+| macOS arm64 | wasm32 build, translated ahead of time to native code with wabt's wasm2c (P151, section 3). Guest pointers become offsets into one linear memory; the compiler does that, not a source transform. Node runs the same module for development (spike below). |
+| Linux / Windows x86-64 | the same wasm route (decided in P151, section 3); neither is built yet, **UNVERIFIED** |
 | PSP (P13) | native ILP32 MIPS |
 
 ### Options compared
@@ -22,7 +22,7 @@ no 64-bit pointer cleanup) then serves every host:
 | Native ILP32 (i686, armv7, PSP) | No source change. macOS has run no 32-bit processes since 10.15, and clang's `arm64_32` output targets watchOS only (it compiles here; macOS cannot run it). Good for PSP and x86, not for the main host. |
 | Low-4 GB arena in an LP64 build | Not available on macOS arm64: a fixed low `mmap` fails and a binary linked with `-pagezero_size` 0x1000, 0x4000 or 0x100000 is killed (exit 137), tested 2026-11-27 and in P65. An x86-64 build under Rosetta could map 0x20000000, but Apple has announced Rosetta's phase-out (UNVERIFIED here). Linux `MAP_32BIT` / Windows low allocation: UNVERIFIED. Also **not sufficient**: it fixes `s32` truncation but 8-byte pointer members still move every PS2 struct offset (`include/plw.h` asserts fail), which is why the LP64 slices need rewritten headers (`tools/host_headers.py`). |
 | Source transform, guest pointers to arena offsets (LP64) | Every cast, pointer member and pointer table in 570 TUs, kept in step with the matching source. It is what a wasm32 compiler already does mechanically. |
-| wasm32, then native | ILP32 layout and `s32` pointers work unchanged; portable; Emscripten is installed. Costs: wasm checks call signatures (below), has no rounding-mode control (P156), and address 0 is writable (NULL bugs do not trap). |
+| wasm32, then native | ILP32 layout and `s32` pointers work unchanged; portable; Emscripten is installed. Costs: wasm checks call signatures (below), the module has no rounding-mode control of its own (the translated code follows the host mode, section 3), and address 0 is writable (NULL bugs do not trap). |
 
 A later LP64 cleanup of the source is possible but is not a precondition for the port.
 
@@ -66,7 +66,81 @@ heap (it is 0x204 bytes), and `flInitialize`'s pad setup and `plmalloc`/`plfree`
 The adapters and rewrites make the program run; beyond the state compared above they are not proof the behaviour
 matches. MIPS let a callee read whatever a register held, so each such site is a place the host can differ (P158).
 
-## 3. PS2Recomp services and their native replacements
+## 3. Native executable from the module (P151, 2026-11-27)
+
+`make -C port boottest-native [PORT_TITLE_ENTRY=<P70 capture>] [WASM_TRANSLATOR=w2c2]` builds the slice, runs it
+under node, translates the same `boot_slice.wasm` to C, compiles it for the host (`port/tools/wasm_native.sh`,
+clang -O2) and runs that; it passes when the two `dump.txt` files are equal. `wasm2c` comes from wabt 1.0.42
+(`brew install wabt`); w2c2 is a clone of github.com/turbolent/w2c2 (bc3fd9a, MIT) built with cmake in gitignored
+`tools/compilers/w2c2`.
+
+### Result
+
+- Both translators reach the title entry at frame 702 with the node run's dump, log and saved memory cards.
+- The whole linear memory at exit (53,673,984 bytes, `PORT_BOOT_MEMDUMP`) differed from node's in 7 bytes of one
+  clock reading, in the same place two node runs differ. For this the guest sees only `PORT_*` variables and a
+  fixed `argv[0]` (`wasm_env.js` and `wasm_host.c` alike).
+
+### What the host supplies instead of Emscripten
+
+libc itself, `printf`, `malloc` and the function pointer cast emulation are compiled into the module, so they come
+along with the translation. Emscripten's JavaScript supplied 27 imports in the slice; `port/tools/wasm_host.c`
+implements them (and two more the test module uses) over POSIX: file open, read, write, seek, stat, directory
+listing, make and remove (guest paths are host paths, as with NODERAWFS), environment, clocks and time zone, heap
+growth with the same growth rule, exit, abort, and the start-up sequence (stack set-up and cookies, constructors,
+`argv`, exit handlers). `wasm_host_wasm2c.c` / `wasm_host_w2c2.c` bind them to each translator's names; an import
+the module gains shows up as an undefined symbol at link time. `port/tools/test_wasm_native.py` runs a synthetic
+module under node and natively.
+
+- **Shims.** The slice's headless shims are still compiled into the module. The 32/64-bit boundary is the import
+  list: host SDL3 shims have to be reached through new imports that translate guest offsets (P153-P155; none is
+  written).
+- **Waiting.** There is no sleep import: the module waits for the 60 Hz tick by polling the clock, so a core stays
+  busy (user time equals wall time), under node too. The host main needs one (P153).
+
+### FP rounding mode
+
+The host mode applies to the translated code. It is compiled with `-frounding-math -ffp-contract=off` (no fused
+multiply-add in the binary). With `WASM_FP_RZ=1` (round toward zero for the whole run) the test module's division,
+addition, square root, int to float and double to float results change to the toward-zero values; the slice reaches
+the same dump, and 105 bytes of float data differ in memory from the node run, the same under both translators.
+
+Limits for P156: the mode also reaches libm and `printf` compiled into the module; `f32.nearest`/`f64.nearest`
+would follow it too (the slice's module has none); saturation, `div.s` rounding and the EE's lack of infinities,
+NaNs and denormals are not covered by a rounding mode.
+
+### Translator choice and frame time
+
+Apple silicon macOS, 702 frames, three runs each, load average 3-4. Time is one pass of the slice's loop without
+`flFlip`, which waits for the tick (`PORT_BOOT_TIMING=1`).
+
+| Build | work, 702 frames (ms) | median ms a frame | p95 ms a frame | traps bad addresses and indirect calls |
+|---|---|---|---|---|
+| node 26.13 | 1043-1057 | 0.51 | 4.5 | yes |
+| **wasm2c** | 569-573 | 0.12 | 2.8 | yes (guard pages) |
+| w2c2, `W2C2_RUNTIME_CHECKS=1` | 1115-1129 | 0.63 | 4.8 | yes |
+| w2c2, no checks (its default) | 643-646 | 0.11-0.13 | 3.3-3.4 | no |
+
+Each run also has one frame of about 67 ms (cause UNVERIFIED). **wasm2c is the default**: fastest, with checks, and
+packaged. w2c2 stays as a second translator.
+
+**Against the recomp** (O1 probe, headless, `CVS2_PACE=guest CVS2_PACE_LOG=1`, same pad script, to the title entry
+at flip 701): mean pacer sleep over ticks 10-610 was 8.0-9.1 ms of 16.68 (six runs), so about 7.6-8.7 ms of work a
+tick; the whole process used 16.6-17.3 s of CPU in 12.9 s. This is **not like for like**: the recomp decodes GS
+packets and rasterises on the CPU, while the slice draws nothing (17 holes, headless shims). It shows that
+translated game code is a small part of the frame budget (about 0.8 ms mean), not how fast a native build with a
+picture will be (P154).
+
+### Linux and Windows
+
+**Same wasm route as macOS; no `-m32` build.** One ILP32 program with one set of semantics (the adapters, the live
+argument rewrites and the parity evidence apply unchanged), wasm2c's output and runtime are portable C, and shims
+stay ordinary 64-bit code. An i686 build would be a second target to keep in parity, where a mismatched call
+signature is silent undefined behaviour instead of an adapter or a trap, and it needs 32-bit host libraries. Not
+built or tested on either system: `wasm_host.c` is POSIX (Linux directory listing goes through `/proc`,
+UNVERIFIED), and Windows needs its file and time calls rewritten.
+
+## 4. PS2Recomp services and their native replacements
 
 Evidence: the union of 31 coverage logs (P65 boot, P68 fight, P87 stage/groove sweep; 1,349 matched game, 55
 asm game, 530 library bodies, 41 overrides ran), `port/recomp/overrides.txt`, `init_thunks.cpp`, `sound_hle.cpp`,
@@ -90,7 +164,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | `libgraph` / double buffer (`reset_graph`, `set_def_dbuff_dc`, `display`, `make_load_image`, `flip`) | host window and present | P154 |
 | VU1 interpreter and translated microprograms (P92/P110/P111) | not used: `flExecuteClay` drawn by `host_clay` / `host_motion` | P154 |
 | VU0 macro mode, MMI, `lq/sq` | no game use beyond struct copies; flib/libvu0 math is `host_math.c` | none |
-| EE FPU rounding and special values (P07, `ee_fpu.h`), game libm (`tanf`, `atanf`, `powf`) | wasm has no rounding mode: needs ahead-of-time translation with host FP mode, or explicit ops | P156 |
+| EE FPU rounding and special values (P07, `ee_fpu.h`), game libm (`tanf`, `atanf`, `powf`) | host FP mode on the translated code (section 3) or explicit ops | P156 |
 | flib init, heap and misc thunks (`flInitialize` and resume slots, `flAllocMemory`, `flGetFrame`, `copy`, `square_root`, `flMeltTransTerminate`, `BMP_2`/`PIC_2` refusals) | `host_mem.c`, shims | P154 |
 | Texture packs and render plugins (P113/P114/P144) | same data formats at the new HAL | P154 |
 | IOP, SIF, RPC, IRX loading (`sif_load_module`, P109) | none | none |
@@ -101,7 +175,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | Native matched bodies (P85) | all bodies are native | none |
 | Config, launcher data, crash and freeze reports, determinism record (P96/P99/P102/P27) | reuse in the new host main; parity harness against the recomp | P153, P158 |
 
-## 4. Library TUs kept as asm: how each runs
+## 5. Library TUs kept as asm: how each runs
 
 All 254 TUs that `candidates.LIB` classes as library (2,645 functions) fall in one group below. "Hidden" means the
 feature is not offered and the entry points return a failure; nothing is matched. Some of these TUs have matched C
@@ -123,9 +197,9 @@ already; it is compiled only where a group says so.
 | Network, modem, lobby | `comsifcallrpc modem_19ADC0 modem_2DF580 lobby sock tcpinitialize pppgetstatus` | hidden: the retail menu cannot select network mode (port/recomp/README.md, P89) | P159 |
 | Kana-kanji input dictionary | `apiask dic tmp api free_34CE70 free_356B90` | hidden with the network UI; that no offline path calls it is UNVERIFIED | P159 |
 
-## 5. Order of work
+## 6. Order of work
 
 1. P149 (done): wasm32 slice at the title entry.
-2. P150 (needs the Match row), P151 and P152.
+2. P151 (done, section 3); P150 (needs the Match row) and P152.
 3. P153 to P155: host main, picture, sound, input, saves; P156 float parity; P158 parity against the recomp.
 4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).

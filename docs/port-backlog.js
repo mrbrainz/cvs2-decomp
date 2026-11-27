@@ -948,24 +948,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P151",
-    "order": 78.3,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P149"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 1"
-    ],
-    "title": "Native executable from the ILP32 build: wasm to native on macOS arm64, i686 option elsewhere",
-    "description": "Translate the wasm module ahead of time (wasm2c or w2c2; neither is installed: ask before installing) and link it with host SDL3 shims across the 32/64-bit boundary. Measure frame time against the recomp, check the host FP rounding mode applies to translated code, and decide whether Linux/Windows use the same route or -m32.",
-    "done_when": "The title-entry slice runs as a native arm64 executable with the same hashes as under node; timing and the Linux/Windows decision are recorded.",
-    "origin": "P130 native source port plan (2026-11-27)"
-   },
-   {
     "id": "P152",
     "order": 78.4,
     "phase": "Q11",
@@ -995,10 +977,10 @@
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md sections 3 and 4"
+     "docs/native-port.md sections 4 and 5"
     ],
     "title": "Native host main, frame loop and the game code inside library-classed TUs",
-    "description": "Host main and frame loop (guest main and CS_System_Init, VBlankInIrq, 60 Hz pacing, config, crash reports). Game logic sits in TUs that candidates.LIB classes as library (flcreatetexturefrommemory, svm, here, sceusbkbsetreadmode, the ad_* demo TUs): the user decided (2026-11-27) to reclassify and match it (D37). Link their matched C; host bodies only for what is still asm. Split before starting.",
+    "description": "Host main and frame loop (guest main and CS_System_Init, VBlankInIrq, 60 Hz pacing, config, crash reports). The translated module has no sleep import and busy-waits for the tick: add one (docs/native-port.md section 3). Game logic sits in TUs that candidates.LIB classes as library (flcreatetexturefrommemory, svm, here, sceusbkbsetreadmode, the ad_* demo TUs): the user decided (2026-11-27) to reclassify and match it (D37). Link their matched C; host bodies only for what is still asm. Split before starting.",
     "done_when": "The full game links from one host main; every game function in a library-classed TU has matched C or an interim host body noted against D37; survival, here-come and attract demo paths run.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1013,12 +995,12 @@
     ],
     "row": "Port / Render/draw",
     "read": [
-     "docs/native-port.md sections 3 and 4",
+     "docs/native-port.md sections 4 and 5",
      "port/FLIB.md",
      "port/README.md"
     ],
     "title": "Native picture: the fl* and pl* graphics API on the host renderer",
-    "description": "Replace the recomp GS/DMA/VIF/VU1 path with host implementations at the API the game calls: libgraph, texture and palette handles, AMO/TIM2/PIC parsing, plVertexGetSize, 2D primitives, flExecuteClay stages and models. Decide first whether to emit GS packets and reuse gs_gpu (render scale, texture packs, plugins) or draw through port_hal. Split before starting.",
+    "description": "Replace the recomp GS/DMA/VIF/VU1 path with host implementations at the API the game calls: libgraph, texture and palette handles, AMO/TIM2/PIC parsing, plVertexGetSize, 2D primitives, flExecuteClay stages and models. Host shims are reached from the translated module through new imports that translate guest offsets (none yet). Decide first whether to emit GS packets and reuse gs_gpu (render scale, texture packs, plugins) or draw through port_hal. Split before starting.",
     "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1033,7 +1015,7 @@
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md sections 3 and 4",
+     "docs/native-port.md sections 4 and 5",
      "port/recomp/sound_hle.cpp"
     ],
     "title": "Native sound, files, pad and memory card through the existing shims",
@@ -1052,11 +1034,11 @@
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md section 3",
+     "docs/native-port.md section 4",
      "port/recomp/README.md FPU (P07)"
     ],
     "title": "Native EE float behaviour: rounding, saturation, division and the game libm",
-    "description": "The recomp chops, saturates cvt.w.s, rounds div.s to nearest and runs the game newlib tanf/atanf/powf. wasm has no rounding mode: choose host FP mode on the translated code or explicit operations, and provide libm results equal to the game newlib (a third-party source goes in a submodule).",
+    "description": "The recomp chops, saturates cvt.w.s, rounds div.s to nearest and runs the game newlib tanf/atanf/powf. The host FP mode applies to the translated code (WASM_FP_RZ, P151) and also reaches the module libm and printf: choose it or explicit operations, and provide libm results equal to the game newlib (a third-party source goes in a submodule).",
     "done_when": "port/recomp/fpu_cases.txt and the libm cases pass in the native build.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1071,7 +1053,7 @@
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md section 5",
+     "docs/native-port.md section 6",
      "CONTEXT.md Status"
     ],
     "title": "Native full game: no holes once the decompilation is complete",
@@ -1094,7 +1076,7 @@
      "port/recomp/README.md Determinism replay (P27)"
     ],
     "title": "Native parity harness against the recomp, including adapted calls and live arguments",
-    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458).",
+    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458). Also: the recomp O1 probe of 2026-11-27 writes Sys+0x4c = 1 at the title entry where the P70 capture and the slice have 0 (flip 701 both; cause UNVERIFIED).",
     "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1109,7 +1091,7 @@
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md section 4"
+     "docs/native-port.md section 5"
     ],
     "title": "Native refusals: network, modem, lobby, USB keyboard and dictionary",
     "description": "Provide failing or empty entry points for the hidden groups and kernel/SIF calls, and confirm by a strict run that no offline path reaches the kana-kanji dictionary or sceSifCallRpc (UNVERIFIED).",
@@ -1152,6 +1134,7 @@
    "P143",
    "P144",
    "P149",
+   "P151",
    "P23",
    "P24",
    "P25",

@@ -2059,5 +2059,24 @@
   "done_when": "boot_slice.js reaches demo_wait00 and reports Sys/Psw against the P70 capture (differences explained), with no write below address 0x1000.",
   "note": "2026-11-27 (sonnet-5.5): commits e44b008c, 025beb8b. make -C port boottest-wasm reaches demo_wait00 at frame 702 (recomp flip 701), two identical dumps; Psw matches P70; Sys differs at +0x18 (VBlank counter +1) and +0x54 (nwInit_WorkReset hole), the P70 hash follows from those two bytes. No change below 0x1000; SAFE_HEAP clean. make -C port test, bootslice, test_wasm_boot.py (9), test_data_init.py pass. Limits: 17 holes remain (draw_work_model_sub is a stand-in; P153/P154); the one-frame offset's cause is UNVERIFIED (P158); build-copy rewrites await source fixes (P150).",
   "origin": "P130 native source port plan (2026-11-27)"
+ },
+ {
+  "id": "P151",
+  "order": 78.3,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P149"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 1"
+  ],
+  "title": "Native executable from the ILP32 build: wasm to native on macOS arm64, i686 option elsewhere",
+  "description": "Translate the wasm module ahead of time (wasm2c or w2c2; neither is installed: ask before installing) and link it with host SDL3 shims across the 32/64-bit boundary. Measure frame time against the recomp, check the host FP rounding mode applies to translated code, and decide whether Linux/Windows use the same route or -m32.",
+  "done_when": "The title-entry slice runs as a native arm64 executable with the same hashes as under node; timing and the Linux/Windows decision are recorded.",
+  "origin": "P130 native source port plan (2026-11-27)",
+  "note": "Done 2026-11-27: make -C port boottest-native runs the slice as a native arm64 executable through wasm2c (default) or w2c2; dump, log and saves equal the node run, final memory differs only in a clock reading. Work over 702 frames 0.57 s (node 1.05 s); host FP mode applies. Linux/Windows: same wasm route, no -m32 (not built there, UNVERIFIED). Host SDL3 shims across the import boundary are not written (P153-P155). docs/native-port.md section 3."
  }
 ];

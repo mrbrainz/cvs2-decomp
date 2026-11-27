@@ -164,7 +164,7 @@
     "depends": [],
     "row": "Match / Matching / automatch",
     "read": [
-     "docs/native-port.md section 4",
+     "docs/native-port.md section 5",
      "CONTEXT.md Open decisions"
     ],
     "title": "Reclassify the game code inside library-classed TUs as game code and match it",
