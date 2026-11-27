@@ -1,6 +1,6 @@
 #include "common.h"
 #include "plw.h"
-void dm02_move_008(PLW *wk); /* D16: a0 accesses fit PLW */
+static void dm02_move_008(PLW *wk); /* D16: a0 accesses fit PLW */
 void dm02_move_017(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
@@ -19,11 +19,47 @@ extern f32 mv17_team3_pos[54];
 void sel_spark_set(PLW *wk);
 static void dm02_move_009_sub(PLW *wk);
 static s32 reader_pl_type(PLW *wk);
-extern void (*dm02_id_jmp__38[])();
+void dm02_move_000();
+void dm02_move_001();
+void dm02_move_002();
+void dm02_move_003();
+void dm02_move_004();
+void dm02_move_005();
+void dm02_move_006();
+void dm02_move_007();
+void dm02_move_009();
+void dm02_move_010();
+void dm02_move_011();
+void dm02_move_012();
+void dm02_move_013();
+void dm02_move_014();
+void dm02_move_015();
+void dm02_move_016();
+void dm02_move_017();
 static void dm02_move();
 
 static void dm02_move(PLW *wk) {
-    dm02_id_jmp__38[wk->unk_023]();
+    static void (*id_jmp[])() = {
+        dm02_move_000,
+        dm02_move_001,
+        dm02_move_002,
+        dm02_move_003,
+        dm02_move_004,
+        dm02_move_005,
+        dm02_move_006,
+        dm02_move_007,
+        dm02_move_008,
+        dm02_move_009,
+        dm02_move_010,
+        dm02_move_011,
+        dm02_move_012,
+        dm02_move_013,
+        dm02_move_014,
+        dm02_move_015,
+        dm02_move_016,
+        dm02_move_017
+    };
+    id_jmp[wk->unk_023]();
 }
 
 extern SELECT_WORK SelectWork;
@@ -344,7 +380,7 @@ void dm02_move_007(PLW *wk) {
     }
 }
 
-void dm02_move_008(PLW *wk) {
+static void dm02_move_008(PLW *wk) {
     extern u8 dm02_move_index_tbl[7][3];
     extern s16 dm02_time_move_tbl[4];
     s8 step;
@@ -742,7 +778,81 @@ void dm02_move_011(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_012);
+void dm02_move_012(PLW *wk) {
+    f32 flSin(f32);
+    PLW *p;
+    s8 team;
+    s8 save;
+    s16 t;
+    s16 t2;
+
+    if (wk->vel_x >= 0x1E) {
+        team = 1;
+    } else {
+        team = 0;
+    }
+    switch (wk->unk_004) {
+    case 0:
+        p = &player_work[team];
+        if (ratio_sel_pl_check(p) == 0 || ratio_sel_team_check(p) == 0) {
+            wk->unk_004 = 9;
+            break;
+        }
+        if (wk->unk_022 != 0) {
+            wk->disp_flags |= 0x20;
+            wk->alpha = 0.9f;
+        }
+    case 1:
+    case 2:
+        save = wk->unk_022;
+        wk->unk_022 = 1;
+        dm02_move_008(wk);
+        wk->unk_022 = save;
+        break;
+    case 3:
+        wk->unk_004 += 1;
+        wk->unk_001 = SelectWork.unk_16[team];
+        wk->unk_054 = wk->unk_030;
+        wk->step = 0;
+        wk->timer = 0;
+        wk->timer2 = 0x28;
+    case 4:
+        if (SelectWork.unk_18 & (1 << team)) {
+            wk->unk_004 = 6;
+            break;
+        }
+        wk->unk_004 += 1;
+    case 5:
+        wk->timer += 1;
+        t = wk->timer;
+        t2 = wk->timer2;
+        if (t >= t2) {
+            wk->timer = 0;
+            wk->unk_004 = 4;
+            break;
+        }
+        switch (wk->vel_x) {
+        case 0x1A:
+        case 0x1B:
+        case 0x1E:
+        case 0x1F:
+            wk->unk_030 = wk->unk_054 - 0.5f * flSin(3.1415927f * ((180.0f / (f32)t2) * (f32)t) / 180.0f);
+            break;
+        default:
+            wk->unk_030 = wk->unk_054 + 0.5f * flSin(3.1415927f * ((180.0f / (f32)t2) * (f32)t) / 180.0f);
+            break;
+        }
+        break;
+    case 6:
+    case 7:
+    case 8:
+        break;
+    case 9:
+        Push_work(wk);
+        break;
+    }
+}
+
 
 void dm02_move_013();
 void dm02_move_013(PLW *wk) {
