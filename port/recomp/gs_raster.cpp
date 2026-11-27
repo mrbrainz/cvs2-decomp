@@ -1418,6 +1418,18 @@ void GsRasterBackend::BeginTransfer(const GSTransferCommand &command)
 {
     m_lib.BeginTransfer(command);
     m_xferBegin = m_xferEnd = 0;
+    if (m_gpu)  // P142 inventory: every transfer, with the source range of local-to-host and local-to-local
+    {
+        const GSBitBltBuf &b = command.bitbltbuf;
+        uint32_t sb = 0, se = 0, db = 0, de = 0;
+        if (command.direction != 0u)
+            pixelRange(b.spsm, b.sbp, b.sbw, static_cast<int>(command.trxpos.ssax) + command.trxreg.rrw - 1,
+                       command.trxpos.ssay, static_cast<int>(command.trxpos.ssay) + command.trxreg.rrh - 1, sb, se);
+        if (command.direction != 1u)
+            pixelRange(b.dpsm, b.dbp, b.dbw, static_cast<int>(command.trxpos.dsax) + command.trxreg.rrw - 1,
+                       command.trxpos.dsay, static_cast<int>(command.trxpos.dsay) + command.trxreg.rrh - 1, db, de);
+        m_gpu->noteTransfer(command.direction, sb, se, db, de, se > sb ? se - sb : 0u);
+    }
     if (m_gpu && command.direction != 1u)  // host-to-local or local-to-local: the destination changes
     {
         const GSBitBltBuf &b = command.bitbltbuf;

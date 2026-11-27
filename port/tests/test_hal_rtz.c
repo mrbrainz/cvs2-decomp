@@ -122,6 +122,16 @@ int main(void) {
             check("tri w0", w[0], w0, (float)x, (float)y, 0); check("tri w1", w[1], w1, (float)x, (float)y, 0);
             check("tri w2", w[2], w2, (float)x, (float)y, 0);
             check("tri lerp", port_rtz_tri_lerp(s0, s1, s2, w), sv, s0, s1, s2);
+            {   /* integer Z: the raster's double chain under RTZ, + 0.5, truncate */
+                const float zz[3] = { (float)(rnd() % 16777216u), (float)(rnd() % 16777216u), (float)(rnd() % 4096u) };
+                if (p & 1) { const float zc = (float)(rnd() % 16777216u); float *zp = (float *)zz; zp[1] = zc; zp[2] = zc; }
+                fesetround(FE_TOWARDZERO);
+                volatile double d = fma((double)zz[2], (double)w2, fma((double)zz[0], (double)w0, (double)zz[1] * (double)w1));
+                volatile double dz = d + 0.5;
+                const float want = dz < 0 ? 0.0f : (float)(uint32_t)dz;
+                fesetround(FE_TONEAREST);
+                if (want < 16777216.0f) check("tri z", port_rtz_tri_zint(zz, w), want, zz[0], zz[1], zz[2]);   /* float Z range */
+            }
         }
     }
     printf("test_hal_rtz: %ld triangle pixels\n", tri_px);

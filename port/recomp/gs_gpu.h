@@ -13,7 +13,9 @@
 //   the draws, at render scale 1, read back and compared (RGB) with that buffer in VRAM. Every SDL call is made here.
 // Draws to other buffers (off-screen targets), draws whose texture overlaps the target (feedback) and points/lines
 // are counted: those are what P142 must handle on the GPU. Logs a line every CVS2_GS_GPU_LOG frames (default 300).
-// CVS2_GS_GPU_DUMP=<prefix> CVS2_GS_GPU_DUMP_FLIPS=a,b,... writes <prefix>_<flip>_{gpu,cpu,diff}.png.
+// CVS2_GS_GPU_DUMP=<prefix> CVS2_GS_GPU_DUMP_FLIPS=a,b,... writes <prefix>_<flip>_{gpu,cpu,diff}.png; CVS2_GS_GPU_DUMP_OVER=N
+// also dumps the first four frames with more than N px >8 (from flip CVS2_GS_GPU_DUMP_FROM). Each log line is followed by a P142 inventory line: targets
+// (F fbp/fbw/psm, Z zbp/psm: draws), draws sampling rendered memory, transfers by direction and readbacks.
 #include "runtime/gs/gs_types.h"
 #include "../include/port_gscap.h"
 #include <array>
@@ -32,6 +34,9 @@ public:
     ~GsGpuShadow();
     void record(const GSPrimitiveBatch &batch, const GsRasterBackend &raster, const uint16_t *clut);
     void touch(uint32_t begin, uint32_t end);
+    // P142 inventory: a GS transfer (direction 0 host-to-local, 1 local-to-host, 2 local-to-local) with the byte
+    // ranges it reads (src) and writes (dst); counted per log window with whether it reads rendered memory.
+    void noteTransfer(uint32_t direction, uint32_t srcBegin, uint32_t srcEnd, uint32_t dstBegin, uint32_t dstEnd, uint32_t bytes);
     void present(const GsRasterBackend &raster);
 
 private:
@@ -63,6 +68,15 @@ private:
     bool fresh(const Tex &t) const;
 
     std::array<uint64_t, 512> m_pageGen{};
+    // P142 inventory: which frame buffer / Z buffer last wrote each 8 KiB page (key fbp | psm << 16 | 1 << 31 for Z;
+    // 0 = not rendered or replaced by an upload)
+    std::array<uint32_t, 512> m_pageOwner{};
+    struct Inventory
+    {
+        std::unordered_map<uint32_t, uint64_t> targets;   // fbp | fbw << 10 | psm << 16 | z << 31 -> draws
+        std::unordered_map<uint32_t, uint64_t> rtt;       // owner key of the sampled memory -> textured draws
+        uint64_t xfer[3] = {0, 0, 0}, l2hBytes = 0, l2hRendered = 0, l2lRendered = 0, uploadsOverRendered = 0;
+    } m_inv;
     uint64_t m_gen = 1;
     std::unordered_map<uint64_t, std::shared_ptr<Tex>> m_cache;
     std::vector<Target> m_targets;    // this frame, in first-draw order
@@ -82,5 +96,8 @@ private:
     uint64_t m_logEvery = 300;
     std::vector<uint64_t> m_dumpFlips;
     const char *m_dump = nullptr;
+    uint64_t m_dumpOver = 0;          // CVS2_GS_GPU_DUMP_OVER=N: also dump frames with more than N px >8 (at most 4)
+    int m_dumpOverLeft = 4;
+    uint64_t m_dumpFrom = 0;          // CVS2_GS_GPU_DUMP_FROM=flip: threshold dumps only from that flip
 };
 }  // namespace cvs2::recomp
