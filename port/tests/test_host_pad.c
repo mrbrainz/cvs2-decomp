@@ -34,7 +34,7 @@ int main(void) {
 
     /* Port state machine: mode query -> pressure mode -> read (id change) -> query again -> settled. */
     for (i = 0; i < 20; i++) tarPADRead();
-    CHECK(tarpad_root[0].state == 2 && tarpad_root[0].type == 1 && tarpad_root[0].kind == 0x73);
+    CHECK(tarpad_root[0].state == 1 && tarpad_root[0].type == 1 && tarpad_root[0].kind == 0x73); /* 1 = good read */
     CHECK(tarpad_root[0].ext == 1 && tarpad_root[0].sw == 0);
     CHECK(tarpad_root[2].state == 0 && tarpad_root[2].type == 0);
 
@@ -77,10 +77,10 @@ int main(void) {
     CHECK(tarpad_root[0].state == 1 && tarpad_root[0].type == 0 && tarpad_root[0].sw == 0);
     port_pad_test_state(0, -1);
     for (i = 0; i < 20; i++) tarPADRead();
-    CHECK(tarpad_root[0].state == 2 && (tarpad_root[0].sw & FLPAD_CROSS));
-    /* scePadRead status byte 0xFF (no data) -> state 1 */
+    CHECK(tarpad_root[0].state == 1 && (tarpad_root[0].sw & FLPAD_CROSS));
+    /* scePadRead status byte 0xFF (no data) -> previous buffer, state 2 */
     { unsigned char b[32] = { 0xFF, 0x79, 0xFF, 0xFF };
-      port_pad_test_raw(0, b); tarPADRead(); CHECK(tarpad_root[0].state == 1); }
+      port_pad_test_raw(0, b); tarPADRead(); CHECK(tarpad_root[0].state == 2); }
 
     /* Real host path (no raw override): keyboard/override keys reach tarpad via scePadRead. */
     port_pad_test_raw(0, NULL);
@@ -119,7 +119,7 @@ int main(void) {
     CHECK(flpad_adr[0] == flpad_root && flpad_adr[1] == flpad_conf && flpad_config[3].map[23] == 23);
     CHECK(flpad_config[0].map_x[0] == 0x18 && ps2pad_config[2][0] == 1 && ps2pad_config[2][2] == 1);
     for (i = 0; i < 20; i++) mlPADGetALL();
-    CHECK(flpad_root[0].state == 2 && flpad_root[0].type == 1 && flpad_root[1].port == 1);
+    CHECK(flpad_root[0].state == 1 && flpad_root[0].type == 1 && flpad_root[1].port == 1);
     CHECK(NumOfValidPads == 2 && flpad_root[0].sw == 0 && flpad_conf[0].sw == 0);
     port_pad_set_keys(0, 0x4000 | 0x80); /* CROSS + LEFT */
     mlPADGetALL();
