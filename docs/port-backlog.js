@@ -948,25 +948,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P152",
-    "order": 78.4,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P149"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 2",
-     "port/tools/data_init.py"
-    ],
-    "title": "Native asm-side data: no untranslated guest addresses",
-    "description": "data_init.py copies 145 symbols of the boot slice with guest addresses inside them untranslated (125 mixed tables) and leaves literal guest addresses alone. Type those tables (or move them to C as the decompilation provides them) so every pointer resolves on the host, over the whole game and not only the boot TUs.",
-    "done_when": "The start-up unresolved list is empty for the full link, or each remaining entry is shown to be non-pointer data.",
-    "origin": "P130 native source port plan (2026-11-27)"
-   },
-   {
     "id": "P153",
     "order": 78.5,
     "phase": "Q11",
@@ -1076,7 +1057,7 @@
      "port/recomp/README.md Determinism replay (P27)"
     ],
     "title": "Native parity harness against the recomp, including adapted calls and live arguments",
-    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458). Also: the recomp O1 probe of 2026-11-27 writes Sys+0x4c = 1 at the title entry where the P70 capture and the slice have 0 (flip 701 both; cause UNVERIFIED).",
+    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458).",
     "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1135,6 +1116,7 @@
    "P144",
    "P149",
    "P151",
+   "P152",
    "P23",
    "P24",
    "P25",
