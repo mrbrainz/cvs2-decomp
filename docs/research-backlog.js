@@ -75,26 +75,26 @@
     "note": "2026-11-23: renumbered from R132 (older notes, HISTORY and STATUS use R132). 2026-11-03: parked after repeated hand attempts. 2026-11-03 later: rs_sel_main MATCHED (block-scope `extern SelW SelectWork;` struct view inside the function makes MWCC emit lui at per access; the file-scope u8[] decl stays). Only pls2f/type05_pos_set remains. Try the same trick (block-scope struct extern) on other near-misses with lui-at-per-access diffs. 2026-11-23: moved from the matching roadmap to the research backlog (user: R backlog is matching tooling only; matching targets live here), ID and order kept."
    },
    {
-    "id": "D34",
-    "order": 192,
+    "id": "D35",
+    "order": 193,
     "phase": "T1",
     "size": "M",
     "status": "Ready",
     "depends": [
-     "D33"
+     "D34"
     ],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-swarm.md (D33 run 1 and run 2 notes)",
+     "docs/matching-swarm.md (D34 run d33-4 notes)",
+     "NOTES.md (MWCC float-literal hascall, D30/D31)",
      "try/scratch/d33_run1/results.txt",
-     "try/scratch/d33_run1/lessons.txt",
-     ".claude/agents/swarm-matcher.md"
+     "try/scratch/d34_parks/"
     ],
-    "title": "D33 run leftovers: near misses diff 2-20 and four parked matches",
-    "description": "2026-11-26, after D33 runs d33-1/d33-2. Best drafts in try/scratch/d33_run1/results.txt. Near misses: pl_sel_sub_pl 2 (addu idx+Sys order), esel_work_mov11 2 (bne operand order), pet1e_pos_set 2 (entry copy order), nwSetMenu_Invitation 4, gr_data_sel 4 (shot_ok_ck delay slot), AR_set_effect_model 6, oshi_check 6, staff_roll01 6, ExpandFont 6, pshl22_00_int 6, cursor_sub2 7, nwSetMenu_BalloonMessage 8, dm06_id05_init 8, entry_mv03 9, dm20_01_work_move_03 10, cmdbuffsubput 12, AR_texture_work_start 12, cptrans_shd 14, dm23_cam_init 15, sel_init 16, Replay_play_sub 16, EndingNameSet 18, plmemCompact 20. Parked: camera_142AB0/camera_set_on_cockpit_grid (tucmp MATCH but 30 ELF bytes differ near 0x143808, likely a wrong symbol in a relocation; tucmp ignores symbol names); win/set_mess_adrs (MATCH with the u16 prep d9734cf2, but the C definition changes static caller win_message, 26 bytes at 0x14F534-0x14F5C9); dm02/dm02_move_012 (MATCH only with dm02_move_008 static, which needs the dm02_id_jmp__38 function table in asm/data/dm02.data.s moved to C data; diff 24 otherwise); fog/fog_enable_set (matches only with volatile stack floats, not accepted). Added 2026-11-26 after run d33-3: dm20_1701B0/dm20_mes_move 2 (addu a0,v1,a0 operand order), camera_142AB0/camera_set_on_demo_grid 8 and camera_set_on_ad_demo_grid 8 (lhu + ori 0xFFFF; and, mul.s f0/f1 swap), ce/mes_window 8, pl_1B4C80/sel_exit 16 (case 1 t1/a1), tk_305B30/tk_lever_ck4 20, cs_13B5A0/plDrawPixel 32 (prep: s32 return), sign/sign_type00_set 100 (never worked, stale claim). Parked: camera_142AB0/camera_set_on_net_grid (tucmp MATCH, relocs agree, but 23 bytes of camera_set_on_cockpit_grid at 0x143808 change, the same spot as the cockpit park) and cs_2DACE0/CS_PauseInit (MATCH with anon_233_003D29A0 in C data, but 24 bytes of static draw_mado at 0x2DB810 change). Drafts in try/scratch/d33_run1/results.txt.",
-    "done_when": "Every listed near miss has had one more Opus closer pass (integrated or RESULT recorded); each park landed or its blocker filed with evidence; game INCLUDE_ASM before/after in the note.",
+    "title": "D34 leftovers: hascall neighbour parks (camera, set_mess_adrs) and near misses diff 2-20",
+    "description": "2026-11-27, after run d33-4. Parks blocked by the MWCC hascall heap bug (NOTES.md D30): camera_142AB0 cockpit_grid, net_grid, demo_grid and ad_demo_grid all tucmp MATCH (drafts in results.txt; cockpit needs the Vp6/prototype block moved to the top of the TU, try/scratch/d34_parks/cam/prep_src.c) but each changes camera_set_on_cockpit2_grid at 0x143808; win/set_mess_adrs MATCH changes win_message (0x14F534-0x14F5C9). Spelling searches failed; the next step is the D31 local-heap tracer (try/scratch/d30/pmw/mwccps2_trace.exe) to find which heap offsets the neighbour literals read. Harness: try/scratch/d34_parks/nbcmp.py (splice drafts, compare named neighbours against build/). Near misses: esel_work_mov11 2 (bne operand order), pet1e_pos_set 2 (param copy order), dm20_mes_move 2 (addu operand order), AR_set_effect_model 2 (and operand order), nwSetMenu_Invitation 4, ExpandFont 6, pshl22_00_int 6, oshi_check 6, staff_roll01 6, cursor_sub2 7, cmdbuffsubput 8, nwSetMenu_BalloonMessage 8, mes_window 8, dm20_01_work_move_03 10, plmemCompact 10 (prep s32 return), AR_texture_work_start 12, cptrans_shd 14, plDrawPixel 14 (prep s32 return), dm23_cam_init 15, sel_exit 16, Replay_play_sub 16 (prep u16 replay_key_timer), tk_lever_ck4 20. fog/fog_enable_set: volatile only.",
+    "done_when": "Each hascall park landed or closed Won't fix with tracer evidence; each near miss had one more pass or was closed; game INCLUDE_ASM before/after in the note.",
     "note": "",
-    "origin": "2026-11-26 D33 run d33-2 closeout (Opus 5.5 session)"
+    "origin": "2026-11-27 D34 run d33-4 closeout (Opus 5.5 session)"
    },
    {
     "id": "D13",
@@ -163,7 +163,8 @@
    "D30",
    "D31",
    "D32",
-   "D33"
+   "D33",
+   "D34"
   ]
  },
  "archive": "archive/research-backlog-done.js"
