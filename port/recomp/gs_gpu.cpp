@@ -63,6 +63,8 @@ std::unique_ptr<GsGpuShadow> GsGpuShadow::create()
     }
     std::unique_ptr<GsGpuShadow> g(new GsGpuShadow());
     g->m_present = presentMode;
+    if (const char *e = std::getenv("CVS2_GS_CPU"))
+        g->m_keepCpu = e[0] == '1';
     if (const char *e = std::getenv("CVS2_GS_SCALE"))
         g->m_scale = !std::strcmp(e, "fit") ? 0 : std::clamp(std::atoi(e), 1, 5);
     if (!presentMode)
@@ -84,8 +86,9 @@ std::unique_ptr<GsGpuShadow> GsGpuShadow::create()
             q = *end ? end + 1 : end;
         }
     if (presentMode)
-        std::fprintf(stderr, "[gsgpu] GS GPU backend: present mode (GPU frame presented at %s; the CPU raster still runs)\n",
-                     g->m_scale ? (std::to_string(g->m_scale) + "x").c_str() : "fit");
+        std::fprintf(stderr, "[gsgpu] GS GPU backend: present mode (GPU frame presented at %s; %s)\n",
+                     g->m_scale ? (std::to_string(g->m_scale) + "x").c_str() : "fit",
+                     g->m_keepCpu ? "the CPU raster still draws (CVS2_GS_CPU=1)" : "the CPU raster does not draw");
     else
         std::fprintf(stderr, "[gsgpu] GS GPU backend: compare mode (CPU raster presents; GPU frames are drawn and compared)\n");
     return g;
@@ -120,6 +123,11 @@ bool GsGpuShadow::presentGpu(uint32_t fbp, int parity, int mode)
         }
     }
     return true;
+}
+
+bool gs_gpu_cpu_draws()
+{
+    return !GsGpuShadow::s_presenter || GsGpuShadow::s_presenter->cpuDraws();
 }
 
 bool gs_gpu_present(uint32_t fbp, int parity, int mode)
@@ -234,7 +242,8 @@ GsGpuShadow::Target &GsGpuShadow::target(const GSDrawState &st, const GsRasterBa
     t.psm = f.psm;
     t.w = std::min<uint32_t>(t.fbw * 64u, kMaxW);
     t.h = std::min<uint32_t>(static_cast<uint32_t>(st.context.scissor.y1) + 1u, kMaxH);
-    readTarget(raster, t.fbp, t.fbw, t.psm, t.w, t.h, t.base);
+    if (cpuDraws())   // P143: without CPU drawing VRAM holds no frame to start from
+        readTarget(raster, t.fbp, t.fbw, t.psm, t.w, t.h, t.base);
     m_targets.push_back(std::move(t));
     return m_targets.back();
 }
@@ -257,7 +266,7 @@ void GsGpuShadow::record(const GSPrimitiveBatch &batch, const GsRasterBackend &r
         if (static_cast<uint32_t>(st.context.scissor.y1) + 1u > t.h && t.h < static_cast<uint32_t>(kMaxH))
         {
             t.h = std::min<uint32_t>(static_cast<uint32_t>(st.context.scissor.y1) + 1u, kMaxH);
-            if (t.draws.empty())
+            if (t.draws.empty() && cpuDraws())
                 readTarget(raster, t.fbp, t.fbw, t.psm, t.w, t.h, t.base);
         }
         if (st.prim.tme)
@@ -386,19 +395,23 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
         }
     gpu->begin_frame(true, 0);
     port_hal_submit_begin(gpu);
-    uint32_t baseHandle = gpu->texture_create(static_cast<int>(t.w), static_cast<int>(t.h), t.base.data());
+    uint32_t baseHandle = 0;
+    if (cpuDraws())   // the target's VRAM content before the first draw; without CPU drawing VRAM holds no frame
     {
-        // target contents before the first draw (image transfers, the previous field): one opaque sprite
-        PortHalState st;
-        std::memset(&st, 0, sizeof st);
-        st.rules = 1; st.texture = baseHandle; st.tfx = 1; st.tcc = 1; st.clamp_u = st.clamp_v = 1;
-        st.atst = PORT_HAL_ATST_ALWAYS; st.ztst = PORT_HAL_Z_ALWAYS;
-        st.sx0 = 0; st.sy0 = 0; st.sx1 = static_cast<int16_t>(t.w - 1); st.sy1 = static_cast<int16_t>(t.h - 1);
-        PortHalVertex v[2];
-        std::memset(v, 0, sizeof v);
-        v[1].x = static_cast<float>(t.w); v[1].y = static_cast<float>(t.h); v[1].u = 1; v[1].v = 1; v[0].q = v[1].q = 1;
-        v[1].r = v[1].g = v[1].b = v[1].a = 0x80;
-        port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
+        baseHandle = gpu->texture_create(static_cast<int>(t.w), static_cast<int>(t.h), t.base.data());
+        {
+            // target contents before the first draw (image transfers, the previous field): one opaque sprite
+            PortHalState st;
+            std::memset(&st, 0, sizeof st);
+            st.rules = 1; st.texture = baseHandle; st.tfx = 1; st.tcc = 1; st.clamp_u = st.clamp_v = 1;
+            st.atst = PORT_HAL_ATST_ALWAYS; st.ztst = PORT_HAL_Z_ALWAYS;
+            st.sx0 = 0; st.sy0 = 0; st.sx1 = static_cast<int16_t>(t.w - 1); st.sy1 = static_cast<int16_t>(t.h - 1);
+            PortHalVertex v[2];
+            std::memset(v, 0, sizeof v);
+            v[1].x = static_cast<float>(t.w); v[1].y = static_cast<float>(t.h); v[1].u = 1; v[1].v = 1; v[0].q = v[1].q = 1;
+            v[1].r = v[1].g = v[1].b = v[1].a = 0x80;
+            port_hal_submit(PORT_HAL_SPRITES, &st, v, 2);
+        }
     }
     for (const Draw &d : t.draws)
     {

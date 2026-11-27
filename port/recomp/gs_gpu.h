@@ -43,6 +43,8 @@ public:
     // through the P99 window (port_gfx_present_gpu). parity 0/1, mode 0 weave, 1 adaptive, 2 field alone.
     bool presentGpu(uint32_t fbp, int parity, int mode);
     static GsGpuShadow *s_presenter;
+    // P143: whether the CPU raster still draws (compare mode, or CVS2_GS_CPU=1 with CVS2_GS_GPU=on)
+    bool cpuDraws() const { return !m_present || m_keepCpu; }
 
 private:
     GsGpuShadow() = default;
@@ -74,6 +76,7 @@ private:
     void compare(const GsRasterBackend &raster, const Target &t, uint64_t flip, int ow, int oh);
     void log(uint64_t flip);
     bool m_present = false;           // P143: CVS2_GS_GPU=on
+    bool m_keepCpu = false;           // CVS2_GS_CPU=1: the CPU raster draws too (VRAM frames, hashes, verification)
     int m_scale = 1;                  // render scale (CVS2_GS_SCALE 1..5, 0 = fit to the main display)
     uint32_t m_fieldW = 0, m_fieldH = 0;   // virtual size of the last field drawn
     std::vector<uint32_t> m_slotFbp;       // frame buffer kept in each GPU store slot (port_hal_sdl3_store)
@@ -113,5 +116,6 @@ private:
     uint64_t m_dumpFrom = 0;          // CVS2_GS_GPU_DUMP_FROM=flip: threshold dumps only from that flip
 };
 // P143: present the GPU frame when CVS2_GS_GPU=on (returns false when the CPU frame must be presented)
-bool gs_gpu_present(uint32_t fbp, int parity, int mode);   // fbp: the frame buffer being presented (8 KiB pages)
+bool gs_gpu_present(uint32_t fbp, int parity, int mode);
+bool gs_gpu_cpu_draws();   // false when CVS2_GS_GPU=on draws alone (VRAM frames are then not drawn)   // fbp: the frame buffer being presented (8 KiB pages)
 }  // namespace cvs2::recomp

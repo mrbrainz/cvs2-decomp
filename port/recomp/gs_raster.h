@@ -91,6 +91,7 @@ private:
 
     GSCpuBackend m_lib;
     std::unique_ptr<GsGpuShadow> m_gpu;   // P104: CVS2_GS_GPU=compare
+    bool m_drawCpu = true;                // P143: false when the GPU draws the frames alone (CVS2_GS_GPU=on)
     uint32_t m_xferBegin = 0, m_xferEnd = 0; // destination bytes of the current host-to-local transfer
     uint8_t *m_vram = nullptr;
     std::array<uint16_t, 512> m_clut{};

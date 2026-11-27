@@ -250,6 +250,7 @@ GsRasterBackend::GsRasterBackend()
         bands = std::atoi(env);
     m_bands = std::clamp(bands, 1, 16);
     m_gpu = GsGpuShadow::create();
+    m_drawCpu = !m_gpu || m_gpu->cpuDraws();
     for (int i = 1; i < m_bands; ++i)
         m_threads.emplace_back([this, i] { bandLoop(i); });
 }
@@ -577,6 +578,8 @@ void GsRasterBackend::Submit(const GSPrimitiveBatch &batch)
 
 void GsRasterBackend::drawPrimitive(const GSPrimitiveBatch &batch, Band band)
 {
+    if (!m_drawCpu)   // P143: the GS GPU backend draws (this game never reads rendered memory back, P142)
+        return;
     const GSDrawState &state = batch.state;
     switch (state.prim.type)
     {
