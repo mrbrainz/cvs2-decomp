@@ -372,7 +372,7 @@ void CmdBuffPut(void) {
     }
 }
 
-M2C_UNK cmdbuffsubput(PLW *);
+void cmdbuffsubput(PLW *);
 static void draw_cmdbuff();
 static void draw_cmdbuff(void) {
     if (Sys->unk_000[0x2D] & 1) {
@@ -383,7 +383,87 @@ static void draw_cmdbuff(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", cmdbuffsubput);
+static void cmddraw(s8 *str, s32 arg1, s32 arg2, s8 arg3);
+void cmdbuffsubput(PLW *wk) {
+    s16 xs[2] = {0x10, 0x250};
+    s8 str[16];
+    s8 i;
+    s8 n;
+    u16 *p;
+    s32 y;
+    u16 c;
+    s32 m;
+    u8 b;
+
+    i = 0;
+    p = (u16 *)cmd_buff;
+    y = 0x60;
+    for (; i < 10; i++) {
+        c = p[1];
+        memset(str, 0, 0x10);
+        n = 0;
+        if (c != 0) {
+            if ((c & 5) == 5) {
+                str[n] = 0xD;
+                n++;
+            } else if ((c & 9) == 9) {
+                str[n] = 0xF;
+                n++;
+            } else if ((c & 6) == 6) {
+                str[n] = 0xB;
+                n++;
+            } else if ((c & 0xA) == 0xA) {
+                str[n] = 9;
+                n++;
+            } else if ((c & 1) == 1) {
+                str[n] = 0xE;
+                n++;
+            } else if ((c & 2) == 2) {
+                str[n] = 0xA;
+                n++;
+            } else if ((c & 4) == 4) {
+                str[n] = 0xC;
+                n++;
+            } else if ((c & 8) == 8) {
+                str[n] = 8;
+                n++;
+            }
+            if ((c & 0x100) == 0x100) {
+                str[n] = 0;
+                n++;
+            }
+            if ((c & 0x200) == 0x200) {
+                str[n] = 1;
+                n++;
+            }
+            if ((c & 0x400) == 0x400) {
+                str[n] = 2;
+                n++;
+            }
+            if ((c & 0x10) == 0x10) {
+                str[n] = 4;
+                n++;
+            }
+            if ((c & 0x20) == 0x20) {
+                str[n] = 5;
+                n++;
+            }
+            if ((c & 0x40) == 0x40) {
+                str[n] = 6;
+                n++;
+            }
+            b = ((m = 0x8000) & c) == m;
+            if (b) {
+                str[n] = 3;
+                n++;
+            }
+            str[n] = -1;
+            cmddraw(str, xs[wk->unk_548], (s16)y, wk->unk_548);
+            y += 0x20;
+        }
+        p += 2;
+    }
+}
 
 static void cmd_buff_set(PLW *wk) {
     typedef struct { s16 a; s16 b; } CB;
