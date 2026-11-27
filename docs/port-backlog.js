@@ -361,26 +361,6 @@
     "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only)."
    },
    {
-    "id": "P141",
-    "order": 66.5,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P143"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/port_hal_spike.md",
-     "port/recomp/README.md Video options (P99)",
-     "P104 note"
-    ],
-    "title": "4K render plugin: upscale to 4K with the original assets (plugin 1 of 2)",
-    "description": "User aim 2026-11-26: two separately installed plugins. This one renders the game at 4K from the original disc assets, with no HD art: P104 render scale (about 4.8x for 448 lines, or 5x then fit), P99 output scaling, and texture filtering suited to upscaled 2D (none, bilinear, or a shader upscaler on textures at upload time such as xBR-style, chosen per class so palettes stay live). It installs into the per-user plugins directory next to the P90 save path, shares its plugin manifest format (game SLUS-20246, kind, version) with the P114 texture pack (plugin 2 of 2), and can run alone or under a texture pack. Without it the game renders at 1x as now. The packaging (settings bundle versus loadable module) is decided with the user when this starts.",
-    "done_when": "With the plugin installed the fight, menus and the P87 stage set run live at 4K output from the original assets with no missing layers and palettes intact; removing it returns 1x output with P68 hashes unchanged; it works together with a P114 pack; frame cost at 4K is measured.",
-    "origin": "User 2026-11-26: aim for two plugins, a 4K upscale of the current assets and a separate 4K texture pack."
-   },
-   {
     "id": "P146",
     "order": 66.7,
     "phase": "Q10",
@@ -632,7 +612,7 @@
     ],
     "title": "HD pack plugin loader: pack format, manifest checks, per-key lookup (texture pack 1 of 2)",
     "description": "Split from the old P114 (user 2026-11-26). HD art is a plugin, never part of the engine: the repo and any app bundle ship only the loader and a documented pack format, no art. The pack format is the HD pipeline's: <key>.png plus manifest.json (per key: candidate, recipe, recipe_version, approved_by, post_sha256, ...; docs/hd-pipeline.md), plus pack-level fields to add if missing (format version, game SLUS-20246, scale N, kind art|recipe-built). A pack is a folder installed into a per-user plugins directory next to the P90 save path; an env var points at a dev folder such as assets/hd/pack/. The loader validates the manifest, refuses a wrong-game or bad pack with a message, checks each PNG (size N x the original, post_sha256), and answers per P113 key: HD image or none (fall back to the original). Pack on/off and pack choice are settings. No drawing changes here.",
-    "done_when": "The pack format is documented in the repo; the loader accepts assets/hd/pack/ through the env var, refuses a wrong-game pack and a bad manifest with a message, reports missing keys as fallbacks, has tests on generated (non-disc) fixture packs, and with no pack, pack off and a wrong-game pack the P68 hashes are unchanged; nothing under the repo contains pack pixels.",
+    "done_when": "The pack format is documented in the repo; the loader accepts assets/hd/pack/ through the env var, refuses a wrong-game pack and a bad manifest with a message, reports missing keys as fallbacks, has tests on generated (non-disc) fixture packs, and with no pack, pack off and a wrong-game pack the P68 hashes are unchanged; nothing under the repo contains pack pixels. P141 (2026-11-27): with the cvs2-4k-upscale render plugin also enabled, the pack's images are used at 4x and the plugin's filters apply to the textures it does not replace.",
     "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
    },
    {
@@ -1021,6 +1001,7 @@
    "P136",
    "P137",
    "P139",
+   "P141",
    "P142",
    "P143",
    "P23",

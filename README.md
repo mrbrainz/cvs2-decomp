@@ -32,7 +32,7 @@ Build cfb28ac, 2026-11-27. Milestones below follow the backlog phases (tickets D
 | PSP target (post-decomp) | ⬜ Planned | 0 of 10 | `░░░░░░░░░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 13 | `███████░░░` |
 | Playable desktop game | 🚧 In progress | 22 of 32 | `██████░░░░` |
-| 4K presentation and HD art | 🚧 In progress | 9 of 29 | `███░░░░░░░` |
+| 4K presentation and HD art | 🚧 In progress | 10 of 29 | `███░░░░░░░` |
 
 ### Research milestones
 
