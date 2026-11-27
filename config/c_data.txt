@@ -257,3 +257,4 @@ anon_305_003F1188  # set_col_02 local u8 sh[4] initializer (set_29A050.sdata, D3
 anon_233_003D29A0  # CS_PauseInit switch table (cs_2DACE0.rodata, D34 park)
 dm02_id_jmp__38  # dm02_move id_jmp local static table (dm02.data, D34 park)
 anon_442_003CBD90  # dm02_move_012 switch table (dm02.rodata, D34 park)
+anon_129_003E2060  # nwSetMenu_Invitation switch table (tk_341E10.rodata, D36)
