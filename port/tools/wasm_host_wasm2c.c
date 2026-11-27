@@ -1,0 +1,64 @@
+/* P151: binds wasm_host.c to wasm2c's output (wabt; module name "boot"). A new import in the module shows up
+   as an undefined symbol at link time. */
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "boot.h"
+#include "wasm-rt-exceptions.h"
+#include "wasm-rt-impl.h"
+#include "wasm_host.h"
+
+static w2c_boot m;
+
+void nh_instantiate(void) { wasm2c_boot_instantiate(&m, NULL, NULL); }
+void nh_run_guarded(void (*body)(void)) {
+    wasm_rt_trap_t trap;
+    wasm_rt_init();
+    trap = wasm_rt_impl_try();
+    if (trap) {
+        fprintf(stderr, "[host] wasm trap: %s\n", wasm_rt_strerror(trap));
+        exit(134);
+    }
+    body();
+}
+uint8_t *nh_mem(void) { return m.w2c_memory.data; }
+uint64_t nh_mem_size(void) { return m.w2c_memory.size; }
+int nh_mem_grow(uint64_t pages) { return (uint32_t)wasm_rt_grow_memory(&m.w2c_memory, pages) != UINT32_MAX; }
+void nh_call_ctors(void) { w2c_boot_0x5F_wasm_call_ctors(&m); }
+uint32_t nh_call_main(uint32_t argc, uint32_t argv) { return w2c_boot_0x5F_main_argc_argv(&m, argc, argv); }
+void nh_call_funcs_on_exit(void) { w2c_boot_0x5F_funcs_on_exit(&m); }
+void nh_stack_init(void) { w2c_boot_emscripten_stack_init(&m); }
+uint32_t nh_stack_base(void) { return w2c_boot_emscripten_stack_get_base(&m); }
+uint32_t nh_stack_end(void) { return w2c_boot_emscripten_stack_get_end(&m); }
+void nh_set_stack_limits(uint32_t base, uint32_t end) { w2c_boot_0x5F_set_stack_limits(&m, base, end); }
+uint32_t nh_stack_alloc(uint32_t size) { return w2c_boot_0x5Femscripten_stack_alloc(&m, size); }
+
+void w2c_env_exit(struct w2c_env *i, u32 a0) { (void)i; nh_exit(a0); }
+void w2c_wasi__snapshot__preview1_proc_exit(struct w2c_wasi__snapshot__preview1 *i, u32 a0) { (void)i; nh_proc_exit(a0); }
+void w2c_env_0x5Fabort_js(struct w2c_env *i) { (void)i; nh_abort(); }
+u32 w2c_wasi__snapshot__preview1_clock_time_get(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u64 a1, u32 a2) { (void)i; return nh_clock_time_get(a0, a1, a2); }
+u32 w2c_wasi__snapshot__preview1_fd_close(struct w2c_wasi__snapshot__preview1 *i, u32 a0) { (void)i; return nh_fd_close(a0); }
+u32 w2c_env_0x5F_syscall_openat(struct w2c_env *i, u32 a0, u32 a1, u32 a2, u32 a3) { (void)i; return nh_openat(a0, a1, a2, a3); }
+u32 w2c_env_0x5F_syscall_fcntl64(struct w2c_env *i, u32 a0, u32 a1, u32 a2) { (void)i; return nh_fcntl(a0, a1, a2); }
+u32 w2c_env_0x5F_syscall_ioctl(struct w2c_env *i, u32 a0, u32 a1, u32 a2) { (void)i; return nh_ioctl(a0, a1, a2); }
+u32 w2c_wasi__snapshot__preview1_fd_write(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1, u32 a2, u32 a3) { (void)i; return nh_fd_write(a0, a1, a2, a3); }
+u32 w2c_wasi__snapshot__preview1_fd_read(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1, u32 a2, u32 a3) { (void)i; return nh_fd_read(a0, a1, a2, a3); }
+u32 w2c_wasi__snapshot__preview1_fd_sync(struct w2c_wasi__snapshot__preview1 *i, u32 a0) { (void)i; return nh_fd_sync(a0); }
+u32 w2c_wasi__snapshot__preview1_environ_sizes_get(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1) { (void)i; return nh_environ_sizes_get(a0, a1); }
+u32 w2c_wasi__snapshot__preview1_environ_get(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1) { (void)i; return nh_environ_get(a0, a1); }
+f64 w2c_env_emscripten_date_now(struct w2c_env *i) { (void)i; return nh_date_now(); }
+u32 w2c_wasi__snapshot__preview1_fd_fdstat_get(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1) { (void)i; return nh_fd_fdstat_get(a0, a1); }
+f64 w2c_env_emscripten_get_now(struct w2c_env *i) { (void)i; return nh_get_now(); }
+u32 w2c_wasi__snapshot__preview1_fd_seek(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u64 a1, u32 a2, u32 a3) { (void)i; return nh_fd_seek(a0, a1, a2, a3); }
+u32 w2c_env_0x5F_syscall_mkdirat(struct w2c_env *i, u32 a0, u32 a1, u32 a2) { (void)i; return nh_mkdirat(a0, a1, a2); }
+void w2c_env_0x5Ftzset_js(struct w2c_env *i, u32 a0, u32 a1, u32 a2, u32 a3) { (void)i; nh_tzset(a0, a1, a2, a3); }
+u32 w2c_env_0x5Flocaltime_js(struct w2c_env *i, u64 a0, u32 a1) { (void)i; return nh_localtime(a0, a1); }
+u32 w2c_env_0x5F_syscall_getdents64(struct w2c_env *i, u32 a0, u32 a1, u32 a2) { (void)i; return nh_getdents(a0, a1, a2); }
+u32 w2c_env_0x5F_syscall_unlinkat(struct w2c_env *i, u32 a0, u32 a1, u32 a2) { (void)i; return nh_unlinkat(a0, a1, a2); }
+u32 w2c_env_0x5F_syscall_rmdir(struct w2c_env *i, u32 a0) { (void)i; return nh_rmdir(a0); }
+u32 w2c_env_0x5F_syscall_fstat64(struct w2c_env *i, u32 a0, u32 a1) { (void)i; return nh_fstat(a0, a1); }
+u32 w2c_env_0x5F_syscall_stat64(struct w2c_env *i, u32 a0, u32 a1) { (void)i; return nh_stat(a0, a1); }
+u32 w2c_env_0x5F_syscall_newfstatat(struct w2c_env *i, u32 a0, u32 a1, u32 a2, u32 a3) { (void)i; return nh_fstatat(a0, a1, a2, a3); }
+u32 w2c_env_0x5F_syscall_lstat64(struct w2c_env *i, u32 a0, u32 a1) { (void)i; return nh_lstat(a0, a1); }
+u32 w2c_env_emscripten_resize_heap(struct w2c_env *i, u32 a0) { (void)i; return nh_resize_heap(a0); }
+void w2c_env_0x5F_handle_stack_overflow(struct w2c_env *i, u32 a0) { (void)i; nh_stack_overflow(a0); }

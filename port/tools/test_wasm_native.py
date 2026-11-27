@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Tests for the native host of the translated wasm module (wasm_host*.c, wasm_native.sh): a synthetic module is
+built with the boot slice's link flags and run under node and natively. Needs emcc and node; a translator that is
+not installed is skipped. No disc data."""
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+here = pathlib.Path(__file__).resolve().parent
+W2C2 = pathlib.Path(os.environ.get('W2C2', here.parent.parent / 'tools' / 'compilers' / 'w2c2'))
+
+GUEST = r'''
+#include <dirent.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+static void bits(const char *name, float v) { unsigned u; memcpy(&u, &v, 4); printf("fp %s %08x\n", name, u); }
+
+int main(int argc, char **argv) {
+    char buf[64], big[300];
+    struct stat s;
+    struct dirent *e;
+    FILE *f;
+    DIR *d;
+    int i, fd;
+    time_t t = 86400;
+    printf("args %d %s %s\n", argc, argv[0], argc > 1 ? argv[1] : "-");
+    printf("env %s %d\n", getenv("PORT_X"), getenv("HOME") != NULL);
+    if (argc > 1 && !strcmp(argv[1], "trap")) { void (*volatile fn)(void) = 0; fn(); }
+    if (argc > 1 && !strcmp(argv[1], "wild")) return *(volatile int *)0xf0000000u;
+    for (i = 0; i < 64; i++) { char *p = malloc(1 << 20); if (!p) return 2; p[0] = (char)i; } /* heap growth */
+    printf("grown %p\n", (void *)malloc(16));
+    printf("mkdir %d %d\n", mkdir("d", 0777), mkdir("d", 0777));
+    f = fopen("d/b", "w"); fputs("bravo", f); fclose(f);
+    f = fopen("d/a", "w"); fputs("alpha\n", f); fclose(f);
+    f = fopen("d/a", "a"); fputs("more", f); fclose(f);
+    f = fopen("d/a", "r"); i = (int)fread(buf, 1, sizeof buf, f); fseek(f, 2, SEEK_SET); printf("read %d %c\n", i, fgetc(f)); fclose(f);
+    printf("missing %d\n", fopen("d/none", "r") == NULL);
+    printf("stat %d %ld %d\n", stat("d/a", &s), (long)s.st_size, S_ISREG(s.st_mode));
+    fd = open("d/b", O_RDONLY);
+    printf("fstat %d %ld tty %d\n", fstat(fd, &s), (long)s.st_size, isatty(fd));
+    close(fd);
+    d = opendir("d");
+    while ((e = readdir(d))) printf("entry %s %d\n", e->d_name, e->d_type);
+    closedir(d);
+    printf("unlink %d %d rmdir %d\n", unlink("d/a"), unlink("d/b"), rmdir("d"));
+    strftime(big, sizeof big, "%Y-%m-%d %H:%M %Z", localtime(&t));
+    printf("time %s %d\n", big, time(NULL) > 1700000000);
+    {
+        volatile float one = 1, three = 3, five = 5, tiny = 0x1.8p-24f;
+        volatile double tenth = 0.1;
+        volatile int n = 16777219;
+        bits("div", one / three);
+        bits("add", one + tiny);
+        bits("sqrt", __builtin_sqrtf(five));
+        bits("int", (float)n);
+        bits("demote", (float)tenth);
+    }
+    puts("end");
+    return 0;
+}
+'''
+
+NEAREST = {'div': '3eaaaaab', 'add': '3f800001', 'sqrt': '400f1bbd', 'int': '4b800002', 'demote': '3dcccccd'}
+TOWARD_ZERO = {'div': '3eaaaaaa', 'add': '3f800000', 'sqrt': '400f1bbc', 'int': '4b800001', 'demote': '3dcccccc'}
+
+
+def tools():
+    found = []
+    if shutil.which('wasm2c'):
+        found.append('wasm2c')
+    if (W2C2 / 'w2c2' / 'build' / 'w2c2').exists():
+        found.append('w2c2')
+    return found
+
+
+@unittest.skipUnless(shutil.which('emcc') and shutil.which('node') and tools(), 'needs emcc, node and a translator')
+class Native(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.dir = pathlib.Path(cls.tmp.name)
+        (cls.dir / 'guest.c').write_text(GUEST)
+        subprocess.run(['emcc', '-O1', 'guest.c', '-o', 'boot_slice.js', '-sENVIRONMENT=node', '-sALLOW_MEMORY_GROWTH=1',
+                        '-sSTACK_OVERFLOW_CHECK=2', '-sNODERAWFS=1', '-sEXIT_RUNTIME=1',
+                        '--pre-js', str(here / 'wasm_env.js'), '-sEXPORTED_RUNTIME_METHODS=ENV'], cwd=cls.dir, check=True)
+        for t in tools():
+            subprocess.run([str(here / 'wasm_native.sh'), str(cls.dir / 'boot_slice.wasm'), str(cls.dir / t), t], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def run_guest(self, command, *args, **env):
+        with tempfile.TemporaryDirectory() as cwd:
+            return subprocess.run([*command, *args], cwd=cwd, capture_output=True, text=True,
+                                  env=dict(os.environ, PORT_X='seen', TZ='Asia/Kolkata', **env), stdin=subprocess.DEVNULL)
+
+    def node(self):
+        return ['node', str(self.dir / 'boot_slice.js')]
+
+    def test_same_behaviour_and_memory_as_node(self):
+        dump = self.dir / 'node.mem'
+        want = self.run_guest(self.node(), 'one', PORT_BOOT_MEMDUMP=str(dump))
+        self.assertEqual(want.returncode, 0, want.stderr)
+        self.assertIn('\nend\n', want.stdout)
+        for t in tools():
+            with self.subTest(t):
+                other = self.dir / ('%s.mem' % t)
+                # same length of path, which lives in guest memory
+                other = other.with_name(('%s.mem' % t).rjust(len(dump.name), '_')[-len(dump.name):])
+                got = self.run_guest([str(self.dir / t / 'boot_slice')], 'one', PORT_BOOT_MEMDUMP=str(other))
+                self.assertEqual((got.returncode, got.stdout), (0, want.stdout), got.stderr)
+                self.assertEqual(other.stat().st_size, dump.stat().st_size)
+
+    def test_host_rounding_mode_reaches_translated_code(self):
+        def fp(r):
+            return dict(l.split()[1:] for l in r.stdout.splitlines() if l.startswith('fp '))
+        for t in tools():
+            with self.subTest(t):
+                exe = [str(self.dir / t / 'boot_slice')]
+                self.assertEqual(fp(self.run_guest(exe)), NEAREST)
+                self.assertEqual(fp(self.run_guest(exe, WASM_FP_RZ='1')), TOWARD_ZERO)
+
+    def test_bad_indirect_call_traps(self):
+        for t in tools():
+            with self.subTest(t):
+                r = self.run_guest([str(self.dir / t / 'boot_slice')], 'trap')
+                self.assertEqual(r.returncode, 134, r.stderr)
+                self.assertIn('[host] wasm trap', r.stderr)
+
+    def test_wasm2c_traps_a_wild_read(self):
+        if 'wasm2c' not in tools():
+            self.skipTest('wasm2c not installed')
+        r = self.run_guest([str(self.dir / 'wasm2c' / 'boot_slice')], 'wild')
+        self.assertEqual(r.returncode, 134, r.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()
