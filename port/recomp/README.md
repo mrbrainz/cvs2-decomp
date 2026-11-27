@@ -932,7 +932,7 @@ docs/plugins.md). `cvs2` reads `<save dir>/plugins.json` at start (port/recomp/p
 active render plugin supplies `render_scale` (used when game.ini says `auto`; game.ini writes `auto` for 1) and the
 texture filter, passed to the GS GPU backend as `CVS2_GS_TEXFILTER`. `--plugins off` skips plugins once, `--plugins
 list` prints them; game.log names each plugin decision and where the render scale came from. The shipped plugin is
-port/plugins/cvs2-4k-upscale (`fit`, 2D `scale4x`, 3D `bilinear`). The probe never reads plugins, so the P68 run
+port/plugins/cvs2-4k-upscale (`fit`, 2D `nearest`, 3D `bilinear`; 1.0.0 had 2D `scale4x`). The probe never reads plugins, so the P68 run
 is the vanilla reference: 2,600 state flips and frame hashes match run_a after P141.
 
 - **Classes** (gs_gpu.cpp `record`): 2D = GS sprites, FST triangles and STQ triangles with one q on all three
@@ -944,6 +944,10 @@ is the vanilla reference: 2,600 state flips and frame hashes match run_a after P
   (STQ sprite setup, triangle setup) must use the GS size: the first build took the upscaled width there and the HUD
   name labels showed the whole font page.
 - **Present mode only**: compare mode (`CVS2_GS_GPU=compare`) ignores the filters, so the 1x compare stays exact.
+- **2D default (user, 2026-11-27)**: the user compared live at 3x and chose `nearest` for 2D: double Scale2x did not
+  look good, and `bilinear` smeared the fighters and opened gaps at sprite edges (the 2D sprites are 16 x 16 cells in
+  the SS cache pages, and bilinear samples across cell edges into neighbouring cells or transparent texels).
+  Plugin 1.1.0 ships 2D `nearest`, 3D `bilinear`; the other modes stay available (`CVS2_GS_TEXFILTER`).
 
 2026-11-27, macOS arm64 (Metal), O1 probe, 4x, headless paced (`CVS2_PACE=guest`), `port/recomp/sweep/st00_C.pad`
 to flip 6000, load average about 3 (user active), one probe at a time:
@@ -951,7 +955,7 @@ to flip 6000, load average about 3 (user active), one probe at a time:
 | run | fight flips/s | mean sleep a tick | late ticks (of ~6,000) | decode + upscale a frame | GPU frame avg |
 |---|---|---|---|---|---|
 | 4x, filters native | 59.94 | 4.8-5.1 ms | 47 | 0.93-0.97 ms decode | 1.0 ms |
-| 4x, plugin (2D scale4x, 3D bilinear) | 59.94 | 3.6-3.8 ms | 517 (worst 23.5 ms late) | 1.9-2.0 ms (of which upscale 1.0) | 1.7 ms |
+| 4x, plugin 1.0.0 (2D scale4x, 3D bilinear) | 59.94 | 3.6-3.8 ms | 517 (worst 23.5 ms late) | 1.9-2.0 ms (of which upscale 1.0) | 1.7 ms |
 
 The fight decodes about 4.7 new textures a frame (fighter animation pages, at most 256 x 256), each upscaled to
 1024 x 1024. 4x frames with the plugin's filters on the P68 menus (mode select, character select) and fight and on
