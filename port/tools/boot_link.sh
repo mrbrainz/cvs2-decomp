@@ -23,18 +23,23 @@ for tu in sys.argv[1:]:
     if not os.path.exists(obj):
         sys.exit('boot_link: %s missing: run make nativeall' % obj)
     clash = sorted(defs([obj]) & shim)
-    if clash:
+    guest = tu == 'flcreatetexturefrommemory'  # P153: holds the guest's main
+    if clash or guest:
         obj = os.path.join(os.environ['OUT'], tu + '.o')
-        subprocess.run('cc $NCF %s -c build/native/all/%s.c -o "%s"' % (
-            ' '.join('-D%s=%s__matched' % (n, n) for n in clash), tu, obj), shell=True, check=True)
-        print('boot_link: shim wins in %s: %s' % (tu, ' '.join(clash)), file=sys.stderr)
+        flags = ['-D%s=%s__matched' % (n, n) for n in clash]
+        if guest:
+            flags.append('-include include/port_guest_renames.h')
+        subprocess.run('cc $NCF %s -c build/native/all/%s.c -o "%s"' % (' '.join(flags), tu, obj), shell=True, check=True)
+        if clash:
+            print('boot_link: shim wins in %s: %s' % (tu, ' '.join(clash)), file=sys.stderr)
     objs.append(obj)
 print(' '.join(objs))
 PY
 )
 cc $NCF -c tools/boot_slice.c -o "$OUT/boot_slice.o"
 cc $NCF -c game/live_arg.c -o "$OUT/live_arg.o"
-EXTRA="$OUT/boot_slice.o $OUT/live_arg.o"
+cc $NCF -c game/guest_main.c -o "$OUT/guest_main.o"
+EXTRA="$OUT/boot_slice.o $OUT/live_arg.o $OUT/guest_main.o"
 python3 tools/hole_stubs.py ../config/symbol_addrs.txt "$OUT/holes0.c" $EXTRA $OBJS -L build/libport_shims.a
 DATA=$(sed -nE 's/^unsigned char ([A-Za-z0-9_]+)\[.*/\1/p' "$OUT/holes0.c")
 python3 tools/data_init.py "$ELF" ../config/symbol_addrs.txt "$OUT/boot_data.c" $DATA

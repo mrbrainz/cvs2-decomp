@@ -12,6 +12,7 @@ dm08
 draw_13D3E0
 draw_1788B0
 em_190AB0
+flcreatetexturefrommemory
 fog
 gametransreset
 init_2D78E0
