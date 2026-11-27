@@ -75,6 +75,8 @@ def main():
     units = {}
     for obj in o.objs:
         p = pathlib.Path(obj)
+        if p.parent.name == 'libm':  # tools/wasm_libm.sh: consistent signatures, never rebuilt here
+            continue
         if p.parent.name == 'game':
             units[obj] = [out / 'src' / (p.stem + '.c'), o.cflags, []]
         else:

@@ -6,7 +6,7 @@ between the host and the EE into a call, and emcc compiles the IR (the calls inl
 compares and negation stay: they mean the same on both. Anything else that computes a float stops the build.
 
   --mode game   float->int as the MWCC helpers fptosi/fptoui (matched game C)
-  --mode lib    float->int as cvt.w.s (library code the retail game built with GCC)
+  --mode lib    float->int as cvt.w.s (library code the retail game built with GCC), double NaN->float as dptofp
 In both modes a __builtin_sqrtf is sqrt.s; --sqrtf also takes calls to the C function sqrtf.
 
 Usage: ee_float_ir.py [--mode game|lib] [--sqrtf] -o OBJ SRC -- emcc-flags..."""
@@ -25,6 +25,7 @@ TAIL = r'(?P<meta>(?:, !.*)?)$'
 ARITH = re.compile(HEAD + r'(?P<op>fadd|fsub|fmul|fdiv) ' + FLAGS + r'float (?P<a>' + VALUE + r'), (?P<b>' + VALUE + r')' + TAIL)
 TO_FLOAT = re.compile(HEAD + r'(?P<op>sitofp|uitofp) ' + FLAGS + r'i(?P<n>\d+) (?P<a>' + VALUE + r') to float' + TAIL)
 TO_INT = re.compile(HEAD + r'(?P<op>fptosi|fptoui) float (?P<a>' + VALUE + r') to i(?P<n>\d+)' + TAIL)
+DEMOTE = re.compile(HEAD + r'fptrunc ' + FLAGS + r'double (?P<a>' + VALUE + r') to float' + TAIL)
 SQRT = re.compile(r'call ' + FLAGS + r'float @llvm\.sqrt\.f32\(')
 SQRTF = re.compile(r'call ' + FLAGS + r'float @sqrtf\(')
 # single-precision work this rewrite does not model (vectors, fused ops, rounding intrinsics, constant exprs)
@@ -49,6 +50,9 @@ def rewrite_line(line, mode, n):
             raise ValueError('unmodelled conversion: ' + line.strip())
         fn = 'eef_i2f' if m['op'] == 'sitofp' else 'eef_u2f'
         return ['%s%s = call float @%s(i32 %s)%s' % (m['ind'], m['res'], fn, m['a'], m['meta'])]
+    m = DEMOTE.match(line)
+    if m and mode == 'lib':
+        return ['%s%s = call float @eef_d2f(double %s)%s' % (m['ind'], m['res'], m['a'], m['meta'])]
     m = TO_INT.match(line)
     if m:
         bits, signed = int(m['n']), m['op'] == 'fptosi'

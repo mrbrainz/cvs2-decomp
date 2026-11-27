@@ -113,6 +113,10 @@ EE_OP int eef_cvt_w_s(float x) {
     return (int)x;
 }
 
+/* double->float in library code (libgcc dptofp): a double NaN made by the soft-float 0.0 / 0.0 becomes
+   0x7FB00000, as the recomp computes it in powf's error path; other NaN payloads are not modelled */
+EE_OP float eef_d2f(double d) { return d != d ? eef_float(0x7FB00000u) : (float)d; }
+
 /* MWCC helper fptosi (asm of TU fpcmp: __unpack_f, then the class and exponent tests) */
 EE_OP int eef_fptosi(float x) {
     unsigned b = eef_bits(x);
