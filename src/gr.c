@@ -78,7 +78,7 @@ static void replay_set00(int arg0);
 extern int vm_left_check(void);
 static void left_check(void);
 static void replay_set02(void);
-extern int gr_data_sel(void);
+static int gr_data_sel(void);
 int gr_decision_sub(int arg0);
 s32 gr_load_func(void);
 extern int screen_fade_ck(void);
@@ -452,7 +452,83 @@ static void left_check(void) {
 
 static s32 yn_sub(void);
 void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
-INCLUDE_ASM("asm/nonmatchings/gr", gr_data_sel);
+s32 op_swdata();
+static int gr_data_sel(void) {
+#pragma divbyzerocheck on
+    s8 i;
+    s8 cnt;
+    s8 ptr;
+    s8 n;
+    s8 ix;
+    u8 *q;
+    s8 j;
+    u16 sw;
+
+    if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+        sw = op_swdata() & 0xFFFF;
+        if (sw & 3) {
+            M2C_FIELD(Sys, s16 *, 0xA) = 8;
+            cnt = gr_data_cnt;
+            ptr = gr_data_ptr;
+            ix = gr_data_ix;
+            if (sw & 1) {
+                n = gr_panel_num;
+                for (i = 0; i < n; i++) {
+                    gr_data_ix--;
+                    gr_data_cnt--;
+                    if (n > 3) {
+                        gr_data_cnt = (gr_data_cnt + n) % n;
+                    } else if (gr_data_cnt < 0) {
+                        for (j = 0; j < 3; j++) {
+                            if (ReplayInfo[j * 0x14 + 9] != 0) {
+                                break;
+                            }
+                        }
+                        gr_data_cnt = j;
+                        gr_data_ix = j;
+                    }
+                    if (ReplayInfo[gr_data_cnt * 0x14 + 9] != 0) {
+                        break;
+                    }
+                }
+            }
+            if (gr_data_ix < 0) {
+                gr_data_ix = 0;
+                gr_data_ptr = (gr_data_cnt + gr_panel_num) % gr_panel_num;
+            }
+            if (sw & 2) {
+                n = gr_panel_num;
+                do {
+                    gr_data_ix++;
+                    gr_data_cnt++;
+                    if (n > 3) {
+                        gr_data_cnt = (gr_data_cnt + n) % n;
+                    } else if (gr_data_cnt >= n) {
+                        gr_data_cnt = n - 1;
+                        gr_data_ix = n - 1;
+                    }
+                } while (((u8 *)ReplayInfo)[gr_data_cnt * 0x14 + 9] == 0);
+            }
+            if (gr_data_ix >= 3) {
+                gr_data_ix = 2;
+                gr_data_ptr = (gr_data_cnt - 2 + gr_panel_num) % gr_panel_num;
+            }
+            if (cnt != gr_data_cnt) {
+                cs_snd_cur(0);
+            } else {
+                gr_data_cnt = cnt;
+                gr_data_ptr = ptr;
+                gr_data_ix = ix;
+            }
+        } else if (shot_ok_ck() != 0) {
+            return 1;
+        }
+    } else {
+        M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+    }
+    return 0;
+}
+#pragma divbyzerocheck off
 
 static s32 yn_sub(void);
 void gfDisp_yu(f32 x, s32 col, f32 y, void *str);
@@ -483,7 +559,6 @@ int gr_decision_sub(int arg0) {
     return ret;
 }
 
-s32 op_swdata();
 static s32 yn_sub(void) {
     s32 var_s0;
     s32 temp_s1;

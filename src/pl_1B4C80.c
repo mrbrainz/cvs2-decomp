@@ -13,7 +13,156 @@ void SelectMainMove(PLW *wk) {
     sel_main_jmp__38[Sys->unk_000[3]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_init);
+void next_stage_set(PLW *wk);
+extern s8 stage_type;
+void sel_init(PLW *wk);
+void sel_init(PLW *wk) {
+    typedef struct { s16 v[10]; } SW10;
+    extern u8 old_sw_data[];
+    s32 j;
+    s32 i;
+    s8 *pp;
+    SYS *sys;
+    PLW *pl;
+
+    Work_init_all();
+    Palette_Init();
+    Texture_Init();
+    sdStreamStopN();
+    CpSnd_na_vo_Req(0x7B, 8);
+    light_set(1);
+    camera_init(0);
+    if (_isdip(1, 0xD) == 0) {
+        bg_set(1);
+    } else {
+        bg_set(0);
+    }
+    screen_init();
+    load(3);
+    load_set(7);
+    sdSelVoiceLoadN();
+    switch (Sys->unk_03B[0xC9]) {
+    case 1:
+        SelectWork.unk_06[0] = 0;
+        pl = &player_work[0];
+        pl->unk_518[0x15] = 0;
+        pl->unk_518[0x14] = 0;
+        pl->unk_518[0x25] = 0;
+        for (i = 0; i < 3; i++) {
+            pl->unk_518[4 + i] = 0;
+            pl->unk_518[0x10 + i] = 1;
+            pl->unk_518[8 + i] = -1;
+            pl->unk_518[0xC + i] = i;
+        }
+        pl->unk_518[4 + i] = -1;
+        pl->unk_518[0xC + i] = -1;
+        pl->unk_001 = 0;
+        SelectWork.unk_16[0] = 0;
+        break;
+    case 2:
+        SelectWork.unk_06[1] = 0;
+        pl = &player_work[1];
+        pl->unk_518[0x15] = 0;
+        pl->unk_518[0x14] = 0;
+        pl->unk_518[0x25] = 0;
+        for (i = 0; i < 3; i++) {
+            pl->unk_518[4 + i] = 0;
+            pl->unk_518[0x10 + i] = 1;
+            pl->unk_518[8 + i] = -1;
+            pl->unk_518[0xC + i] = i;
+        }
+        pl->unk_518[4 + i] = -1;
+        pl->unk_518[0xC + i] = -1;
+        pl->unk_001 = pl->unk_518[4] = 0x10;
+        SelectWork.unk_16[1] = 0;
+        break;
+    case 3:
+        pl = player_work;
+        for (j = 0; j < 2; j++) {
+            SelectWork.unk_06[j] = 0;
+            pl->unk_518[0x15] = 1;
+            if (SelectWork.unk_1B != 1 || !(SelectWork.unk_1C & (1 << pl->unk_548))) {
+                pl->unk_518[0x14] = 0;
+            }
+            pl->unk_518[0x25] = 0;
+            for (i = 0; i < 3; i++) {
+                pl->unk_518[4 + i] = 0;
+                pl->unk_518[0x10 + i] = 1;
+                pl->unk_518[8 + i] = -1;
+                pl->unk_518[0xC + i] = i;
+            }
+            pl->unk_518[4 + i] = -1;
+            pl->unk_518[0xC + i] = -1;
+            pl++;
+        }
+        player_work[0].unk_001 = 0;
+        SelectWork.unk_16[0] = 0;
+        SelectWork.unk_16[1] = 0;
+        player_work[1].unk_001 = 0x10;
+        player_work[0].unk_518[4] = 0;
+        player_work[1].unk_518[4] = 0x10;
+        break;
+    default:
+        while (1) {
+        }
+    }
+    if (_isdip(1, 0xD) != 0) {
+        SelectWork.unk_06[0] = 0;
+        SelectWork.unk_06[1] = 0;
+        player_work[0].unk_518[0x15] = 1;
+        player_work[1].unk_518[0x15] = 1;
+        player_work[0].unk_518[8] = 0;
+        player_work[1].unk_518[8] = 0;
+    }
+    SelectWork.unk_08 = 0;
+    SelectWork.unk_04[0] = 0;
+    SelectWork.unk_04[1] = 0;
+    SelectWork.unk_00 = 0;
+    SelectWork.unk_0A = 0;
+    sys = Sys;
+    SelectWork.unk_09 = 0;
+    SelectWork.unk_1B = 0;
+    SelectWork.unk_1C = sys->unk_03B[0xC9];
+    pp = &sys->unk_03B[0xC9];
+    *(SW10 *)old_sw_data = *(SW10 *)player_work[0].unk_4EC;
+    *(SW10 *)(old_sw_data + 0x14) = *(SW10 *)player_work[1].unk_4EC;
+    switch (*pp | sys->unk_03B[0xC8]) {
+    case 1:
+        next_stage_set(&player_work[0]);
+        for (i = 0; i < 3; i++) {
+            player_work[1].unk_518[8 + i] = -1;
+        }
+        break;
+    case 2:
+        next_stage_set(&player_work[1]);
+        for (i = 0; i < 3; i++) {
+            player_work[0].unk_518[8 + i] = -1;
+        }
+        break;
+    default:
+        if (sys->unk_03B[0xB] == 5) {
+            stage_type = 0;
+        } else if (sys->unk_03B[0xB] == 3) {
+            stage_type = 10;
+        } else {
+            stage_type = (u32)Rnd() % 7;
+        }
+        break;
+    }
+    Sys->unk_000[3] += 1;
+    if (Sys->unk_03B[0x1E] != 0) {
+        LoadReqKill();
+        load_req(4);
+        if (Sys->unk_03B[0x13] == 0) {
+            load_req(5);
+        }
+        load_req(0);
+        load_req(2);
+        load_req(1);
+        load_req(0xB);
+        load_req_player_face(3);
+    }
+}
 
 typedef struct { s16 a; s16 b; } SelSw2;
 extern u8 draw_dm00[];
@@ -627,7 +776,136 @@ void pl_sel_sub_ck(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_pl);
+void pl_sel_sub_pl(PLW *wk);
+void pl_sel_sub_pl(PLW *wk) {
+    extern s8 cursor_id[8][16];
+    extern s8 pl_rand_tbl[0x30];
+    SYS *sys;
+    s8 x;
+    s8 y;
+    s8 c;
+    s8 v;
+    s8 slot;
+    s8 i;
+    s32 w;
+    s32 n;
+    s32 w2;
+
+    if (SelectWork.unk_14[wk->unk_548] != 0) {
+        return;
+    }
+    x = ((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2];
+    y = ((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2];
+    cursor_sub2(wk);
+    c = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2]];
+    if ((c == 0x31 || c == 0x33) && SelectWork.unk_06[wk->unk_548] == 0) {
+        ((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2] = x;
+        ((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2] = y;
+    }
+    wk->unk_001 = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2]];
+    if (wk->unk_001 == 0x30 || wk->unk_001 == 0x32) {
+        if (!((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->unk_548 * 10]) & 0x8770)) {
+            if (--SelectWork.unk_19[wk->unk_548] <= 0) {
+                SelectWork.unk_19[wk->unk_548] = 3;
+                sys = Sys;
+            loop:
+                if ((u32)++*(s8 *)&SelectWork.unk_1D[wk->unk_548] >= 0x30U) {
+                    *(s8 *)&SelectWork.unk_1D[wk->unk_548] = 0;
+                }
+                slot = wk->unk_548;
+                v = pl_rand_tbl[*(s8 *)&SelectWork.unk_1D[slot]];
+                w = ((s32 *)sys)[v / 32 + 0x59];
+                if (!(w & (1 << (v % 32)))) {
+                    goto loop;
+                }
+                if (sys->unk_137[0] == 0) {
+                    for (i = 0; i < SelectWork.unk_06[slot]; i++) {
+                        if (wk->unk_518[i + 4] == v) {
+                            goto loop;
+                        }
+                    }
+                }
+            }
+        }
+        wk->unk_001 = pl_rand_tbl[((s8 *)SelectWork.unk_1D)[wk->unk_548]];
+    }
+    if (wk->unk_001 != wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4]) {
+        if (wk->unk_001 < 0x30) {
+            reload_flag |= wk->unk_4B3[0x25];
+        }
+        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 2) & 0xFF, 8, 0);
+    }
+    wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] = wk->unk_001;
+    if ((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->unk_548 * 10]) & 0x8770) {
+        if (wk->unk_001 == 0x31 || wk->unk_001 == 0x33) {
+            SelectWork.unk_04[wk->unk_548] = 0xA;
+            SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+            CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 3) & 0xFF, 8, 0);
+            return;
+        }
+        reload_flag |= wk->unk_4B3[0x25];
+        switch ((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->unk_548 * 10]) & 0x8770) {
+        case 0x100:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+            break;
+        case 0x200:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 1);
+            break;
+        case 0x400:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 2);
+            break;
+        case 0x10:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 3);
+            break;
+        case 0x20:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 4);
+            break;
+        case 0x40:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 5);
+            break;
+        case 0x700:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 6);
+            break;
+        case 0x70:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 7);
+            break;
+        case 0x8000:
+            if ((sys = Sys)->unk_137[1] != 0 && (w2 = ((s32 *)(((wk->unk_001 / 32) << 2) + (s32)sys))[0x5B], w2 & (1 << (wk->unk_001 % 32)))) {
+                wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 8);
+            } else {
+                wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+            }
+            break;
+        default:
+            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+            break;
+        }
+        n = SelectWork.unk_06[wk->unk_548];
+        if (n <= 3) {
+            if (Sys->unk_03B[0x13] == 1) {
+                SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+            } else if (Sys->unk_126[5] == 1) {
+                SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+            } else if (Sys->unk_126[5] == 2 && n >= 2) {
+                SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+            } else {
+                wk->unk_518[(u8)n + 4] = wk->unk_001;
+            }
+        } else {
+            SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+        }
+        wk->timer = 0x20;
+        SelectWork.unk_04[wk->unk_548]++;
+        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 3) & 0xFF, 8, 0);
+        SelectWork.unk_14[wk->unk_548] = 1;
+        return;
+    }
+    if (M2C_FIELD(Sys, s16 *, 0xE) <= 0) {
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 3) & 0xFF, 8, 0);
+        SelectWork.unk_04[wk->unk_548] = 0xA;
+    }
+}
 
 M2C_UNK load_req_player_face_once(PLW *, u8);
 void pl_sel_sub_end(PLW *wk);

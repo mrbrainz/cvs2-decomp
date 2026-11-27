@@ -688,7 +688,7 @@ static void rate_add(void *arg0) {
 
 static void entry_mv00(s32 arg0, s32 unused);
 static void entry_mv02(s32 arg0, s32 unused);
-void entry_mv03(s32, s32);
+static void entry_mv03(s32 arg0, s32 unused);
 static void name_entry_move(s32 a0) {
  s8 x = M2C_FIELD(a0, s8 *, 0x23);
 switch(x) { case 0: case 1: entry_mv00(a0,x); break; case 2: entry_mv02(a0,x); break; case 3: entry_mv03(a0,x); break; }
@@ -903,4 +903,57 @@ static void entry_mv02(s32 arg0, s32 unused) {
     *(u8 **)(w + 0x2C) = model_work + 0xA0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", entry_mv03);
+typedef struct { f32 x, y, z; } GoV3;
+extern GoV3 flash_pos_tbl__449[3];
+static void entry_mv03(s32 arg0, s32 unused) {
+    u8 *w = (u8 *)arg0;
+    s32 t0;
+    s8 st;
+    u16 id;
+    s16 c;
+
+    st = w[4];
+    t0 = *(s32 *)(w + 0x14);
+    switch (st) {
+    case 0:
+        if (!(M2C_FIELD(Sys, s8 *, 0x178) & ((s8 *)w)[1])) {
+        w[4] = st + 1;
+        w[2] = 1;
+        *(s32 *)(w + 0x28) = 0x409;
+        *(f32 *)(w + 0x84) = -20.0f;
+        *(GoV3 *)(w + 0x30) = flash_pos_tbl__449[((s8 *)w)[0x20]];
+        *(f32 *)(w + 0x6C) = 0.0f;
+        *(f32 *)(w + 0x68) = 0.0f;
+        *(f32 *)(w + 0x64) = 0.0f;
+        *(s16 *)(w + 0x1C) = 10;
+        *(f32 *)(w + 0x54) = 1.0f / (f32)*(s16 *)(w + 0x1C);
+        id = name_cnv_tbl[M2C_FIELD(((s8 *)w)[0x20] + t0, s8 *, 0x570)];
+        if (id == 0xFF) {
+            w[2] = 0;
+        }
+        *(s16 *)(w + 0x88) = (s16)id + 0xB3;
+        *(u8 **)(w + 0x2C) = model_work + 0xA0;
+        } else {
+            return;
+        }
+    case 1:
+        *(f32 *)(w + 0x64) += *(f32 *)(w + 0x54);
+        *(f32 *)(w + 0x68) += *(f32 *)(w + 0x54);
+        *(f32 *)(w + 0x6C) += *(f32 *)(w + 0x54);
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c > 0) {
+            break;
+        }
+        w[4] = w[4] + 1;
+        *(s16 *)(w + 0x1C) = 10;
+        *(f32 *)(w + 0x54) = -1.0f / (f32)*(s16 *)(w + 0x1C);
+    case 2:
+        c = *(s16 *)(w + 0x1C) - 1;
+        *(s16 *)(w + 0x1C) = c;
+        if (c <= 0) {
+            Push_work();
+        }
+        break;
+    }
+}

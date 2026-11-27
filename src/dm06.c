@@ -430,7 +430,88 @@ void dm06_id05(PLW *wk) {
     dm06_id05_jmp__272[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05_init);
+extern s16 mes_kind;
+void dm06_id05_init(PLW *wk);
+void dm06_id05_init(PLW *wk) {
+    struct dm06_v3 { f32 a, b, c; };
+    PLW *p;
+    s8 k;
+    s8 n;
+    s32 add;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
+        if (Sys->unk_03B[0xD6] == 0) {
+            p = player_work;
+        } else {
+            p = &player_work[1];
+        }
+        k = p->unk_518[0x15];
+        add = 0;
+        if (k == 1 || Sys->unk_03B[0x13] == 1) {
+            if (wk->unk_023 != 5) {
+                Push_work();
+                return;
+            }
+        } else if (mes_kind != 0) {
+            n = wk->unk_023;
+            if (n == 8) {
+                Push_work();
+                return;
+            }
+            if (n != 5) {
+                if (k == 2) {
+                if (n == 7) {
+                    Push_work();
+                    return;
+                }
+                add = 2;
+                wk->unk_020++;
+            } else if (k == 3) {
+                if (n == 6) {
+                    Push_work();
+                    return;
+                }
+                add = 3;
+                wk->unk_020++;
+            }
+            } else if (wk->unk_020 != 2) {
+                Push_work();
+                return;
+            }
+        } else {
+            n = wk->unk_023;
+            if (n == 5) {
+                Push_work();
+                return;
+            }
+            if (n != 8) {
+                if (k == 2) {
+                    if (n == 7) {
+                        Push_work();
+                        return;
+                    }
+                } else if (k == 3) {
+                    if (n == 6) {
+                        Push_work();
+                        return;
+                    }
+                }
+            }
+        }
+        get_tbl_num_00168B70(wk, (s16 *)wk->cd);
+        get_seq_idx_00168BC0(wk, (s16 *)wk->cd);
+        wk->timer2 = ((s16 *)wk->cd)[(n = wk->unk_022)] - wk->timer;
+        wk->timer = 0;
+        wk->unk_002 = 1;
+        wk->unk_004++;
+        wk->disp_flags &= ~0xE;
+        wk->disp_flags |= 0x10;
+        wk->unk_088 = wk->step + add;
+        wk->unk_02C = model_work + 0x40;
+        *(struct dm06_v3 *)&wk->unk_030 = *(struct dm06_v3 *)id05_pos[wk->unk_020];
+        dm06_scl_set(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05_move);
 
