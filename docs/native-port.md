@@ -29,7 +29,7 @@ A later LP64 cleanup of the source is possible but is not a precondition for the
 ## 2. Spike: boot_slice on wasm32 (P130, title entry in P149, 2026-11-27)
 
 `make -C port boottest-wasm [PORT_TITLE_ENTRY=<P70 capture>]` (needs Emscripten and node). Same harness as the
-P65 native slice (`port/tools/boot_slice.c`, the 37 TUs of `tools/boot_tus.txt`, shims without SDL,
+P65 native slice (`port/tools/boot_slice.c`, the TUs of `tools/boot_tus.txt`, shims without SDL,
 asm-side data at its PS2 addresses (below), holes), with the pad script and the empty memory cards of the recomp
 P70 capture.
 
@@ -42,10 +42,25 @@ P70 capture.
   is a hole, so `nwInit_UserProfile` never calls `net_rule_set`, which writes it; from the source, not traced).
 - No byte below 0x1000 changes (checked every frame), and a `-sSAFE_HEAP=1` build (`WASM_SAN`) traps nothing at
   address 0. SAFE_HEAP sees only address 0, and the page check does not see reads.
-- 17 holes are on the path: `AR_texture_work_start`, `AR_light_init`, `camera_init`, `light_set`, `Palette_Init`,
-  `Texture_Init`, `CS_Network_init`, `nwInit_WorkReset`, `begin_render`, `camera_set_on_cockpit_grid`,
-  `end_render`, `nfDisp_Sprite`, `FontPut`, `camera_set_on_cockpit2_grid`, `plAMOGetMaterialNum`,
-  `plAMOGetModelNum`, and a stand-in for `draw_work_model_sub` (without model parsing it reads null pointers).
+- 13 holes are on the path (17 before P153 linked the guest main's TU): `AR_texture_work_start`, `AR_light_init`,
+  `camera_init`, `light_set`, `CS_Network_init`, `nwInit_WorkReset`, `camera_set_on_cockpit_grid`, `nfDisp_Sprite`,
+  `FontPut`, `camera_set_on_cockpit2_grid`, `plAMOGetMaterialNum`, `plAMOGetModelNum`, and a stand-in for
+  `draw_work_model_sub` (without model parsing it reads null pointers).
+
+### Host main and frame loop (P153, 2026-11-27)
+
+The program owns `main()` and calls the guest's `main` 0x1450E0 as `port_guest_main()`: the matched C of
+`flcreatetexturefrommemory`, which also holds `CS_System_Init`, `Palette_Init`, `Texture_Init` and the render
+begin and end. The spike's transcriptions of `main` and `CS_System_Init` are gone.
+
+- `include/port_guest_renames.h`, added to that TU's build copy, renames its `main`, `flInitialize` and `flFlip`.
+- `game/guest_main.c` supplies the last two: what the retail `flInitialize` sets up beyond the shim (pad init,
+  `plmalloc`/`plfree`), and the pad read inside `flFlip`.
+- The guest loop never returns. The program defines four hooks (`include/port_guest_main.h`: after init, before the
+  flip, before the pad read, end of frame) and leaves by `exit`; `boot_slice.c` is such a program.
+- The dumps are the same as before the change, with both card states.
+- `nativeall` now applies the redeclaration fixes to its copies (`wasm_fix.py --host`). The parked 64-bit slice had
+  linked only because object files older than the sources were left in the build directory.
 
 What the host compiler needed that MWCC did not (done on build copies, `src/` untouched):
 
@@ -126,8 +141,9 @@ module under node and natively.
 - **Shims.** The slice's headless shims are still compiled into the module. The 32/64-bit boundary is the import
   list: host SDL3 shims have to be reached through new imports that translate guest offsets (P153-P155; none is
   written).
-- **Waiting.** There is no sleep import: the module waits for the 60 Hz tick by polling the clock, so a core stays
-  busy (user time equals wall time), under node too. The host main needs one (P153).
+- **Waiting (P153).** The module sleeps to the 60 Hz tick through the import `port_host_sleep`
+  (`tools/wasm_sleep.js` under node, `nanosleep` in `wasm_host.c`); it polled the clock before. The 702-frame run
+  now uses 1.1 s of processor time in 11.9 s natively (it used the whole 11.9 s).
 
 ### EE float behaviour (P156, 2026-11-27)
 
@@ -187,6 +203,11 @@ Apple silicon macOS, 702 frames, three runs each, load average 3-4. Time is one 
 With the explicit float operations (P156, load average 4.5, three runs): wasm2c 600-637 ms, median 0.17 ms a
 frame, p95 3.0; node 1088-1190 ms, median 0.57-0.59.
 
+Sleeping between frames (P153) makes the same work take longer on this Mac: median 0.56-0.80 ms a frame, p95
+5.4-5.7 (701 frames, the first no longer counted), against 0.17 and 3.1-3.3 for the same translation with a
+busy wait. Raising the thread's QoS class did not change it; the likely cause is the clock rate of a mostly idle
+core (UNVERIFIED). It is within the 16.7 ms frame. The table above and the P156 figures are busy-wait figures.
+
 Each run also has one frame of about 67 ms (cause UNVERIFIED). **wasm2c is the default**: fastest, with checks, and
 packaged. w2c2 stays as a second translator.
 
@@ -221,9 +242,9 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | Service in the recomp | Native replacement | Ticket |
 |---|---|---|
 | Recompiled EE bodies, dispatch table (P86), runtime loader, crt0 | compiled `src/`; holes for the 190 asm game functions until matched | P157 |
-| Host `main`, init and frame loop (guest `main`, `CS_System_Init`, `flFlip` pacing P93/P94) | host main (spike stand-ins), 60 Hz pacing from `frame_pacing.cpp` / `host_time.c` | P153 |
+| Host `main`, init and frame loop (guest `main`, `CS_System_Init`, `flFlip` pacing P93/P94) | matched `main` under a host program, `host_time.c` pacing (section 2, done) | P153 |
 | EE threads, semaphores, interrupts, INTC/DMAC handlers, alarms (`InitAlarm`, `mcHearAlarm`, `wait_alarm`) | none: no direct game caller. Their users (ADX, pad, card, net) are replaced above | none |
-| VSync (`VSync`, `VSync2`, `vsync_spin`, `vblank_interrupt`, `vblank_e_handler`, `interrupt`) | frame loop calls the game's VBlank work (`VBlankInIrq`); `sceGsSyncV[Callback]` in `host_time.c` | P153 |
+| VSync (`VSync`, `VSync2`, `vsync_spin`, `vblank_interrupt`, `vblank_e_handler`, `interrupt`) | the guest loop calls the game's VBlank work (`VBlankInIrq`); `sceGsSyncV[Callback]` in `host_time.c` (done) | P153 |
 | `FlushCache`, `SyncDCache`, EE cache, COP0 | no-op | none |
 | DMA / VIF / GIF (`dma_send`, `dma_wait`, `flPS2DmaInterrupt`, `flTransSS`) and scratchpad | none: only flib uses them (READINESS 2); replaced at the `fl*` API | P154 |
 | GS packet decode, CPU raster, GS GPU backend (`gs_raster`, `gs_gpu`, P104/P142/P143) | `fl*` draw calls to the host HAL (`host_draw`, `host_render`, `host_hal`); whether to keep a GS-packet layer and reuse `gs_gpu` is decided in P154 | P154 |
@@ -239,7 +260,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | Memory card (`sceMc*`) | `host_mcglue` / `stubs_mc` | P155 |
 | CD and disc image (`sceCd*`, P97) | `host_file`, `host_iso` | P155 |
 | Native matched bodies (P85) | all bodies are native | none |
-| Config, launcher data, crash and freeze reports, determinism record (P96/P99/P102/P27) | reuse in the new host main; parity harness against the recomp | P153, P158 |
+| Config, launcher data, crash and freeze reports, determinism record (P96/P99/P102/P27) | reuse in the native host; parity harness against the recomp | P160, P158 |
 
 ## 5. Library TUs kept as asm: how each runs
 
@@ -258,7 +279,7 @@ already; it is compiled only where a group says so.
 | flib pad/card glue | `flinitphasestarted flupdate` | `host_padglue`; matched C where pointer-safe | P155 |
 | CRI ADX, file system and stream joints | `ps2criadxinit adxamp adxb_2EA838 adxb_2EA8A0 adxb_2EB1C8 adxb_2EBC28 adxb_2EC7F0 adxb_2ECBA0 adxcrs adx_2ED4A0 adx_2EDA88 adxerr adxf_2EE458 adxf_2EE470 adxf_2EE5E8 adxt_2F0518 adxt_2F0540 adxm adxrna adxsjd adxstm adxps2_2F33C0 adxps2_2F3558 adxt_2F36B0 adxt_2F4EF0 adxt_2F5220 adxpd cvfscallusrerrfn srd dtr dtx dvci_2F9568 dvci_2F9D60 htci_2FA770 htci_2FB1D0 lsc_2FBDE0 lsc_2FC6A0 lsc_2FC6C8 lsc_2FC750 lsc_2FC878 ps2rna rnacrs sjcrs sjmem sjrbf sjuni sj sjrmt sjx` | replaced at the ADXT/ADXF calls by `host_snd` (ADX decode) and `host_file`; internals not linked. `svm` is listed below | P155 |
 | Tamsoft sound | `ps2tamsndmoduleinit ps2tamsndinit ps2tamsndcontroll tmsndoutputmode tmsndportstop makebuff` | `host_snd` behind `sd*N`. `tmsndportstop` also holds `Adx_init`, `adxLoadPT`, `adxf_open_ck` | P155 |
-| Game code inside library-classed TUs | `flcreatetexturefrommemory` (`main`, `CS_System_Init`, `Palette_Init`, `Texture_Init`, render begin/end), `svm` (`SurvivalDemoMain`, `dc13_*`), `here` (`HereDemoMain`), `sceusbkbsetreadmode` (`sd*N`), `ad_3591B0 ad_35B320 ad_35E570 ad_35F780 ad_363460 ad_3654C0 ad_3675B0` (`AdDemoMain`) | matched C compiled; reclassify as game code and match it (user decision 2026-11-27, D37); host bodies only until then | P153 |
+| Game code inside library-classed TUs | `flcreatetexturefrommemory` (`main`, `CS_System_Init`, `Palette_Init`, `Texture_Init`, render begin/end), `svm` (`SurvivalDemoMain`, `dc13_*`), `here` (`HereDemoMain`), `sceusbkbsetreadmode` (`sd*N`), `ad_3591B0 ad_35B320 ad_35E570 ad_35F780 ad_363460 ad_3654C0 ad_3675B0` (`AdDemoMain`) | matched C compiled; reclassify as game code and match it (user decision 2026-11-27, D37); host bodies only until then. `flcreatetexturefrommemory` is done (P153) | P162, P163 |
 | USB keyboard | `sceusbkbinit setresult usbkbdm` | hidden: no keyboard connected | P159 |
 | Network, modem, lobby | `comsifcallrpc modem_19ADC0 modem_2DF580 lobby sock tcpinitialize pppgetstatus` | hidden: the retail menu cannot select network mode (port/recomp/README.md, P89) | P159 |
 | Kana-kanji input dictionary | `apiask dic tmp api free_34CE70 free_356B90` | hidden with the network UI; that no offline path calls it is UNVERIFIED | P159 |
@@ -267,5 +288,7 @@ already; it is compiled only where a group says so.
 
 1. P149 (done): wasm32 slice at the title entry.
 2. P151 and P152 (done, sections 3 and 2); P150 (needs the Match row).
-3. P153 to P155: host main, picture, sound, input, saves; P156 float parity (done); P158 parity against the recomp.
+3. P153 host main (done) and P156 float parity (done); then P161 (link every game TU: 550 of 570 compile for
+   wasm32 with the slice fixups, measured 2026-11-27), P160, P162, P163; P154 and P155 picture, sound, input, saves;
+   P158 parity against the recomp.
 4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).

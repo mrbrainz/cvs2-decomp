@@ -948,24 +948,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P153",
-    "order": 78.5,
-    "phase": "Q11",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "P149"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md sections 3 and 4"
-    ],
-    "title": "Native host main: the matched main drives the frame loop",
-    "description": "Run the matched main and CS_System_Init (flcreatetexturefrommemory TU, replacing the spike host transcriptions) as the frame loop, with host glue at flInitialize and flFlip, and a sleep import instead of the busy-wait for the 60 Hz tick. Split off: config and crash reports (P160), linking every game TU (P161), the other game code in library-classed TUs (P162), demo paths (P163).",
-    "done_when": "The native slice runs the matched main and CS_System_Init, the wait for the tick sleeps instead of polling, and boottest-native passes.",
-    "origin": "P130 native source port plan (2026-11-27)"
-   },
-   {
     "id": "P154",
     "order": 78.6,
     "phase": "Q11",
@@ -1174,6 +1156,7 @@
    "P149",
    "P151",
    "P152",
+   "P153",
    "P156",
    "P23",
    "P24",
