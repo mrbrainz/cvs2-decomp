@@ -953,6 +953,27 @@
     "description": "Run every catalogue key through the pipeline once (enqueue --dedup: 156,278 unique sprite chars, about 1,050 unique textures). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); batching sprite chars per set to cut per-job overhead; a progress view (hd_coord.py report / status or the P134 gallery).",
     "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
     "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
+   },
+   {
+    "id": "P145",
+    "order": 999,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P143"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/recomp/README.md Video options (P99)",
+     "port/recomp/README.md GS GPU backend at 1x (P104, P142)",
+     "docs/mechanics.md (camera and stage RE)"
+    ],
+    "title": "16:9 widescreen mode (wider frame, not stretch)",
+    "description": "The game draws a 4:3 frame; P99 offers 4:3 with pillarboxing or stretch, and stretch distorts. A true 16:9 option draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, our hooks or overrides (PS2Recomp unedited), and the GS GPU backend drawing a wider target (P143). Off by default; a game.ini option next to the P99 aspect setting.",
+    "done_when": "With the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, P68 hashes are unchanged.",
+    "note": "2026-11-27 filed and deprioritised by the user (order 999): do after the GS GPU render scale work, not now.",
+    "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    }
   ],
   "completed_ids": [
