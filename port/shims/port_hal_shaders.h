@@ -203,9 +203,9 @@ static const char port_hal_glsl_fs[] =
 /* P143 field weave on the GPU (probe.cpp weave_fields, P58, at render scale N): output line L (of 2 x field lines, N rows
  * each) takes the newer field (cur) where L & 1 == parity, else the older field (oth); mode 1 (adaptive) replaces an
  * older-field pixel outside the newer field's neighbouring lines by more than 24 on any channel with their rounded
- * mean. prog: the fields were drawn at N x 2N (render scale N >= 2), so each already covers every output row; it is
- * shown shifted down by its parity's half line (N rows): mode 0 still interleaves the two fields by line, the other
- * modes show the newest field alone (progressive, no combing). Full-screen triangle; alpha forced opaque. */
+ * mean. prog: the fields were drawn at N x 2N (render scale N >= 2), so each already covers every output row. The game
+ * draws the same geometry into both field buffers (no half-line offset; vertex y identical across fields, P143), so a
+ * field is shown unshifted: mode 0 still interleaves the two buffers by line, the other modes show the newest alone. Full-screen triangle; alpha forced opaque. */
 static const char port_hal_weave_msl[] =
 "#include <metal_stdlib>\n"
 "using namespace metal;\n"
@@ -217,7 +217,7 @@ static const char port_hal_weave_msl[] =
 "                         sampler s0 [[sampler(0)]], sampler s1 [[sampler(1)]]) {\n"
 "  uint2 o = uint2(i.pos.xy); uint n = uint(u.scale), line = o.y / n, sub = o.y - line * n, k = line >> 1, par = uint(u.parity);\n"
 "  if (u.prog != 0) { bool usecur = u.dmode != 0 || u.has_oth == 0 || (line & 1u) == par; uint fp = usecur ? par : par ^ 1u;\n"
-"    uint r = o.y >= fp * n ? o.y - fp * n : 0u; return float4((usecur ? cur.read(uint2(o.x, r)) : oth.read(uint2(o.x, r))).rgb, 1.0); }\n"
+"    (void)fp; return float4((usecur ? cur.read(uint2(o.x, o.y)) : oth.read(uint2(o.x, o.y))).rgb, 1.0); }\n"
 "  if ((line & 1u) == par || u.has_oth == 0) return float4(cur.read(uint2(o.x, k * n + sub)).rgb, 1.0);\n"
 "  float4 ov = oth.read(uint2(o.x, k * n + sub));\n"
 "  if (u.mode == 1) { uint last = uint(u.lines) - 1u, ka = par != 0u ? (k > 0u ? k - 1u : 0u) : k, kb = par != 0u ? k : min(k + 1u, last);\n"
@@ -235,7 +235,7 @@ static const char port_hal_weave_glsl_fs[] =
 "layout(set=3, binding=0) uniform WU { int scale, parity, mode, lines, has_oth, prog, dmode, p3; };\n"
 "void main() { uvec2 o = uvec2(gl_FragCoord.xy); uint n = uint(scale), line = o.y / n, sub = o.y - line * n, k = line >> 1, par = uint(parity);\n"
 "  if (prog != 0) { bool usecur = dmode != 0 || has_oth == 0 || (line & 1u) == par; uint fp = usecur ? par : par ^ 1u;\n"
-"    uint r = o.y >= fp * n ? o.y - fp * n : 0u; frag = vec4((usecur ? texelFetch(cur, ivec2(o.x, r), 0) : texelFetch(oth, ivec2(o.x, r), 0)).rgb, 1.0); return; }\n"
+"    frag = vec4((usecur ? texelFetch(cur, ivec2(o.x, o.y), 0) : texelFetch(oth, ivec2(o.x, o.y), 0)).rgb, 1.0); return; }\n"
 "  if ((line & 1u) == par || has_oth == 0) { frag = vec4(texelFetch(cur, ivec2(o.x, k * n + sub), 0).rgb, 1.0); return; }\n"
 "  vec4 ov = texelFetch(oth, ivec2(o.x, k * n + sub), 0);\n"
 "  if (mode == 1) { uint last = uint(lines) - 1u, ka = par != 0u ? (k > 0u ? k - 1u : 0u) : k, kb = par != 0u ? k : min(k + 1u, last);\n"
