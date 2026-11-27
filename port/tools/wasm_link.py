@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""P130: link the wasm32 boot slice (called by tools/wasm_boot.sh).
+
+  holes / data      hole_stubs.py + data_init.py, as the native boot_link.sh, with llvm-nm
+  shim wins         a TU defining a shim name is recompiled with -D<name>=<name>__matched
+  signatures        wasm traps a call whose signature differs from the definition's (MIPS did not care). Each
+                    calling object wasm-ld names is recompiled with -D<name>=<name>__as_<sig>, and a generated
+                    adapter converts to the definition: integer and float arguments are matched in their own
+                    order (the PS2 passes them in separate register files), missing ones are 0, a missing
+                    return value is 0. Adapters make the link run; they are not proof the behaviour is right
+                    (adapters.txt lists every one)."""
+import argparse, os, pathlib, re, subprocess, sys
+
+here = pathlib.Path(__file__).resolve().parent
+CTYPE = {'i32': 'int', 'i64': 'long long', 'f32': 'float', 'f64': 'double', 'void': 'void'}
+MISMATCH = re.compile(r'function signature mismatch: (\w+)\n((?:>>> defined as .*\n)+)')
+DEFINED = re.compile(r'>>> defined as \(([^)]*)\) -> (\w+) in (.+)')
+
+
+def parse_mismatches(log):
+    """[(name, [((params, result), object)])] from wasm-ld's warnings."""
+    out = []
+    for name, block in MISMATCH.findall(log):
+        sides = [((tuple(p.split(', ')) if p else ()), r, o.strip()) for p, r, o in DEFINED.findall(block)]
+        out.append((name, [((p, r), o) for p, r, o in sides]))
+    return out
+
+
+def sig_code(sig):
+    return ''.join(sig[0]) + '_' + sig[1]
+
+
+def adapter(name, new, have, want):
+    """C source of `new`, which has the caller's signature `want` and calls `name`, defined as `have`."""
+    params = ', '.join('%s a%d' % (CTYPE[t], i) for i, t in enumerate(want[0])) or 'void'
+    ints = ['a%d' % i for i, t in enumerate(want[0]) if t[0] == 'i']
+    floats = ['a%d' % i for i, t in enumerate(want[0]) if t[0] == 'f']
+    args = []
+    for t in have[0]:
+        pool = ints if t[0] == 'i' else floats
+        args.append(pool.pop(0) if pool else '0')
+    decl = '%s %s(%s);' % (CTYPE[have[1]], name, ', '.join(CTYPE[t] for t in have[0]) or 'void')
+    call = '%s(%s)' % (name, ', '.join(args))
+    if want[1] == 'void':
+        body = call + ';'
+    elif have[1] == 'void':
+        body = call + '; return 0;'
+    else:
+        body = 'return %s;' % call
+    return decl, '%s %s(%s) { %s }' % (CTYPE[want[1]], new, params, body)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    for a in ('elf', 'symbols', 'out', 'llvm', 'lib', 'cflags', 'shim-cflags'):
+        ap.add_argument('--' + a, required=True)
+    ap.add_argument('objs', nargs='+')
+    o = ap.parse_args()
+    out = pathlib.Path(o.out)
+    env = dict(os.environ, PORT_NM=o.llvm + '/llvm-nm')
+
+    def run(*c):
+        subprocess.run(list(map(str, c)), check=True, env=env, stdin=subprocess.DEVNULL)
+
+    def defs(paths):
+        r = subprocess.run([o.llvm + '/llvm-nm', '-gU', *map(str, paths)], capture_output=True, text=True, check=True)
+        return {l.split()[-1] for l in r.stdout.splitlines() if len(l.split()) == 3 and l.split()[1] in 'TDSW'}
+
+    # object -> [source, cflags, renames]
+    units = {}
+    for obj in o.objs:
+        p = pathlib.Path(obj)
+        if p.parent.name == 'game':
+            units[obj] = [out / 'src' / (p.stem + '.c'), o.cflags, []]
+        else:
+            src = here / (p.stem + '.c') if p.stem == 'boot_slice' else here.parent / 'game' / (p.stem + '.c')
+            units[obj] = [src, o.cflags, []]
+    shim_units = {s.stem: [s, o.shim_cflags, []] for s in sorted((here.parent / 'shims').glob('*.c'))}
+
+    def compile_unit(obj, unit):
+        run('emcc', *unit[1].split(), *('-D%s=%s' % r for r in unit[2]), '-c', unit[0], '-o', obj)
+
+    shim = defs([o.lib])
+    for obj, unit in units.items():
+        clash = sorted(defs([obj]) & shim)
+        if clash and pathlib.Path(obj).parent.name == 'game':
+            unit[2] += [(n, n + '__matched') for n in clash]
+            compile_unit(obj, unit)
+            print('wasm_link: shim wins in %s: %s' % (unit[0].stem, ' '.join(clash)))
+
+    run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes0.c', *o.objs, '-L', o.lib)
+    data = re.findall(r'^unsigned char (\w+)\[', (out / 'holes0.c').read_text(), re.M)
+    run('python3', here / 'data_init.py', o.elf, o.symbols, out / 'boot_data.c', *data)
+    data_unit = [out / 'boot_data.c', '-w', []]
+    units[str(out / 'boot_data.o')] = data_unit
+    compile_unit(out / 'boot_data.o', data_unit)
+    run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes.c', *o.objs, out / 'boot_data.o', '-L', o.lib)
+    holes_unit = [out / 'holes.c', '-w', []]
+    units[str(out / 'holes.o')] = holes_unit
+    compile_unit(out / 'holes.o', holes_unit)
+
+    adapters = {}
+    link = ['emcc', *o.objs, str(out / 'boot_data.o'), str(out / 'holes.o'), str(out / 'adapters.o'), o.lib,
+            # guest memory comes from the flib heap (flAllocMemory), so memory must grow; NODERAWFS reads the
+            # P70 capture; function pointer casts: jump tables call functions typed unlike the table
+            '-sENVIRONMENT=node', '-sERROR_ON_UNDEFINED_SYMBOLS=0', '-sALLOW_MEMORY_GROWTH=1',
+            '-sSTACK_SIZE=1048576', '-sEMULATE_FUNCTION_POINTER_CASTS=1', '-sNODERAWFS=1', '-sEXIT_RUNTIME=1',
+            '--profiling-funcs', '--pre-js', str(here / 'wasm_env.js'), '-sEXPORTED_RUNTIME_METHODS=ENV',
+            '-Wl,--error-limit=0', '-o', str(out / 'boot_slice.js')]
+
+    def write_adapters():
+        decls = sorted({a[0] for a in adapters.values()})
+        (out / 'adapters.c').write_text('/* GENERATED by port/tools/wasm_link.py */\n' + '\n'.join(
+            decls + [a[1] for a in adapters.values()]) + '\n')
+        run('emcc', '-w', '-fno-builtin', '-c', out / 'adapters.c', '-o', out / 'adapters.o')
+
+    write_adapters()
+    for round_ in range(8):
+        r = subprocess.run(link, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        (out / 'link.log').write_text(r.stderr)
+        if r.returncode:
+            sys.exit('wasm_link: link failed, see %s' % (out / 'link.log'))
+        found = parse_mismatches(r.stderr)
+        dirty, skipped = {}, []
+        for name, sides in found:
+            have = [s for s, obj in sides if defs_of(name, obj, defs)]
+            if len(set(have)) != 1:
+                skipped.append(name)
+                continue
+            for want, obj in sides:
+                if want == have[0]:
+                    continue
+                m = re.search(r'\((\w+)\.o\)$', obj)
+                key = obj if not m else None
+                unit = units.get(key) if key else shim_units.get(m.group(1))
+                if unit is None or any(old == name for old, _ in unit[2]):
+                    skipped.append(name)
+                    continue
+                new = '%s__as_%s' % (name, sig_code(want))
+                adapters[new] = adapter(name, new, have[0], want)
+                unit[2].append((name, new))
+                dirty[key or str(out / 'shims' / (m.group(1) + '.o'))] = unit
+        print('wasm_link: round %d: %d mismatches, %d objects to rebuild' % (round_, len(found), len(dirty)))
+        if not dirty:
+            break
+        for obj, unit in dirty.items():
+            compile_unit(obj, unit)
+        if any('shims' == pathlib.Path(k).parent.name for k in dirty):
+            os.remove(o.lib)
+            run('emar', 'rcs', o.lib, *sorted((out / 'shims').glob('*.o')))
+        write_adapters()
+    (out / 'adapters.txt').write_text(''.join('%s\n' % a[1] for a in adapters.values()))
+    left = sorted({n for n, _ in parse_mismatches((out / 'link.log').read_text())})
+    print('wasm_link: %d adapters; unresolved mismatches (these trap): %s' % (len(adapters), ' '.join(left) or 'none'))
+    return 0
+
+
+def defs_of(name, obj, defs):
+    """Whether one object of a wasm-ld message (a path, or archive.a(member.o)) defines name. A member of a
+    system library (libc) counts as the definition; a member of the shim archive is read from its .o."""
+    m = re.match(r'(.*\.a)\((.*)\)$', obj)
+    if not m:
+        return name in defs([obj])
+    if pathlib.Path(m.group(1)).name != 'libport_shims.a':
+        return True
+    return name in defs([pathlib.Path(m.group(1)).parent / 'shims' / m.group(2)])
+
+
+if __name__ == '__main__':
+    sys.exit(main())

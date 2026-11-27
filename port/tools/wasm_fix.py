@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""P130: make the boot-slice TU snapshot acceptable to a standard C compiler. Edits copies only, never src/.
+
+  MWCC asm functions      `[static] asm T f(...) { ... }` is removed and its `static asm` prototype becomes
+                          extern, so f is a hole at link time
+  clashing redeclarations a block-scope and a file-scope extern with different types (MWCC accepts them) get
+                          a second C name bound to the same symbol with an asm label
+  functions declared as data  `extern u8 f[];` used to take f's address: wasm separates function and data
+                          symbols, so the declaration becomes `extern void f();`
+Usage: wasm_fix.py SNAPSHOT_DIR SYMBOL_ADDRS"""
+import re
+import sys
+
+ASM_BODY = re.compile(r'^(?:static\s+)?asm\s+[^;{()]*\([^)]*\)\s*\{.*?^\}\n', re.M | re.S)
+ASM_PROTO = re.compile(r'^static\s+asm\s+([^;{]*\);)', re.M)
+
+
+def strip_asm(text):
+    text, bodies = ASM_BODY.subn('', text)
+    text = ASM_PROTO.sub(r'extern \1', text)
+    return text, bodies
+
+
+# tu -> [(declaration line with its indentation, replacement)]; a fix that no longer matches stops the build
+REDECL = {
+    'check_310540': [
+        ('extern u8 user_prof[];',
+         'extern u8 user_prof_u8[] __asm__("user_prof");\n#define user_prof user_prof_u8'),
+        ('extern u8 anon_185_003DF3D0[];',
+         'extern u8 anon_185_u8[] __asm__("anon_185_003DF3D0");\n#define anon_185_003DF3D0 anon_185_u8'),
+    ],
+    # block-scope strcpy declared void * while earlier calls declared it implicitly (int)
+    'key': [('    extern char *strcpy(void *, void *);', '')],
+}
+
+
+def fix_redecl(tu, text):
+    for old, new in REDECL.get(tu, []):
+        pattern = re.compile('^' + re.escape(old) + '$', re.M)
+        text, n = pattern.subn(lambda _m: new, text)
+        if not n:
+            raise SystemExit('wasm_fix: %s: %r not found (stale fix)' % (tu, old))
+    return text
+
+
+DATA_DECL = re.compile(r'\bextern\s+(?:u8|s8|u16|s16|u32|s32|char|int|M2C_UNK)\s+(\w+)\s*(?:\[\w*\])?\s*;')
+
+
+def load_functions(path):
+    return set(re.findall(r'^(\w+)\s*=\s*0x[0-9A-Fa-f]+;\s*//.*type:func', open(path).read(), re.M))
+
+
+def fix_function_decls(text, functions):
+    return DATA_DECL.sub(lambda m: 'extern void %s();' % m.group(1) if m.group(1) in functions else m.group(0), text)
+
+
+def main(argv):
+    import pathlib
+    functions = load_functions(argv[1])
+    for path in sorted(pathlib.Path(argv[0]).glob('*.c')):
+        old = path.read_text(errors='surrogateescape')
+        new, bodies = strip_asm(old)
+        new = fix_function_decls(fix_redecl(path.stem, new), functions)
+        if bodies:
+            print('wasm_fix: %s: %d asm function bodies -> holes' % (path.stem, bodies))
+        if new != old:
+            path.write_text(new, errors='surrogateescape')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

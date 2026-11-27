@@ -341,6 +341,18 @@ bootslice: $(BUILD)/libport_shims.a $(NATIVE_INC)/plw_offmap.c
 boottest: bootslice
 	PORT_HEADLESS=1 ./$(BUILD)/boot/boot_slice $(PORT_TITLE_ENTRY)
 
+# P130: the same slice as wasm32 (needs Emscripten + node), the ILP32 route of docs/native-port.md. No SDL:
+# headless shims. Runs up to PORT_BOOT_FRAMES frames; "stopped at ... frame limit" is the current state
+# (the title entry is not reached yet), a trap before that fails the target.
+WASM_BOOT ?= ../try/scratch/p130/wasm
+bootslice-wasm:
+	tools/wasm_boot.sh $(BOOT_ELF) $(WASM_BOOT)
+
+boottest-wasm: bootslice-wasm
+	$(PY) tools/test_wasm_boot.py
+	cd $(WASM_BOOT) && PORT_HEADLESS=1 PORT_DISC_DIR="$(CURDIR)/../disc/PS2" node boot_slice.js > run.log 2>&1; true
+	@grep -a '^\[boot\] stopped\|^\[boot\]   ' $(WASM_BOOT)/run.log
+
 # P74: both paths execute the same P70 title entry twice; CPU raw frames are the
 # local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.
 TITLE_GPU_OUT ?= ../try/scratch/p74

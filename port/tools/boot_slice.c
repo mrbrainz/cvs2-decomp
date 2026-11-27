@@ -14,7 +14,9 @@
 #include <string.h>
 #include <stdint.h>
 #include <signal.h>
+#ifndef __EMSCRIPTEN__
 #include <execinfo.h>
+#endif
 #include <unistd.h>
 #include "common.h"
 #include "plw.h"
@@ -65,9 +67,11 @@ int port_asm_hole(const char *name) {
 }
 
 static void crash(int sig) {          /* fail visibly: frame, last hole, host backtrace */
-    void *pcs[32]; int n = backtrace(pcs, 32);
     printf("[boot] frame %u: signal %d after %d holes (last %s)\n", frame, sig, nholes, nholes ? holes[nholes - 1].name : "-");
+#ifndef __EMSCRIPTEN__                  /* wasm traps raise no signal; node prints the stack */
+    void *pcs[32]; int n = backtrace(pcs, 32);
     backtrace_symbols_fd(pcs, n, 1);
+#endif
     _exit(3);
 }
 
