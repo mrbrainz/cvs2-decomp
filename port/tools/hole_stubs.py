@@ -6,15 +6,18 @@ gets a body in OUT.c: functions (type:func in config/symbol_addrs.txt) call port
 which aborts with the name unless the test allows it (then it counts the call and returns 0);
 data gets a zeroed, 16-aligned byte array of twice the PS2 size (host structs with pointers grow).
 Usage: hole_stubs.py SYMBOL_ADDRS OUT.c OBJ... [-L LIB.a ...]"""
-import ctypes, ctypes.util, re, subprocess, sys
+import ctypes, ctypes.util, os, re, subprocess, sys
 
 syms, out, args = sys.argv[1], sys.argv[2], sys.argv[3:]
 objs = [a for i, a in enumerate(args) if a != "-L" and (i == 0 or args[i - 1] != "-L")]
 libs = [args[i + 1] for i, a in enumerate(args) if a == "-L"]
+# PORT_NM = an nm for non-host objects (llvm-nm for wasm, whose names have no leading underscore)
+NM = os.environ.get("PORT_NM", "nm")
+UNDERSCORE = sys.platform == "darwin" and "PORT_NM" not in os.environ
 
 def nm(paths, flag):
-    r = subprocess.run(["nm", "-gj", *flag, *paths], capture_output=True, text=True, check=True)
-    return {l.strip()[1:] if sys.platform == "darwin" else l.strip() for l in r.stdout.splitlines() if l.strip() and not l.endswith(":")}
+    r = subprocess.run([NM, "-gj", *flag, *paths], capture_output=True, text=True, check=True)
+    return {l.strip()[1:] if UNDERSCORE else l.strip() for l in r.stdout.splitlines() if l.strip() and not l.endswith(":")}
 
 undef = nm(objs, ["-u"])
 defined = nm(objs + libs, ["-U"])
@@ -22,7 +25,8 @@ libc = ctypes.CDLL(ctypes.util.find_library("c"))
 def host_has(n):  # libc/libm names (strlen, sprintf, ...) come from the host runtime
     try: getattr(libc, n); return True
     except AttributeError: return False
-need = sorted(n for n in undef - defined - {"port_asm_hole"} if not host_has(n))
+LINKER = {"__indirect_function_table", "__stack_pointer", "__memory_base", "__table_base", "stderr", "stdout"}
+need = sorted(n for n in undef - defined - {"port_asm_hole"} - LINKER if not host_has(n))
 
 info = {}
 for line in open(syms):

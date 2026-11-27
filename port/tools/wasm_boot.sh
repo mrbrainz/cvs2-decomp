@@ -1,0 +1,30 @@
+#!/bin/bash
+# P130: the P65 cold-boot slice built for wasm32 (ILP32, the guest's data model) and run on the host under node.
+# Run from port/ by `make bootslice-wasm`. Matched C is ../src plus the live-argument rewrite only (no
+# host-layout rewrite: plw.h's 4-byte pointer asserts hold). Usage: tools/wasm_boot.sh ELF OUT_DIR
+set -euo pipefail
+ELF=$1
+OUT=$2
+mkdir -p "$OUT/game" "$OUT/shims"
+LLVM=$(em-config LLVM_ROOT)
+GF=(-std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch
+    -Wno-error=incompatible-function-pointer-types -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types
+    -fno-builtin -fcommon -fwrapv -O1 -g -I../include -Iinclude -include include/host_compat.h)
+python3 tools/live_args.py ../src --all "$OUT/src" >/dev/null
+python3 tools/wasm_fix.py "$OUT/src" ../config/symbol_addrs.txt
+fail=0
+for t in $(cat tools/boot_tus.txt); do
+    emcc "${GF[@]}" -c "$OUT/src/$t.c" -o "$OUT/game/$t.o" </dev/null || fail=1
+done
+SF=(-std=gnu11 -D_DEFAULT_SOURCE -O1 -g -Iinclude -Ishims -fno-builtin)
+for s in shims/*.c; do
+    emcc "${SF[@]}" -c "$s" \
+        -o "$OUT/shims/$(basename "$s" .c).o" </dev/null || fail=1
+done
+[ $fail = 0 ] || { echo "wasm_boot: compile failed"; exit 1; }
+rm -f "$OUT/libport_shims.a"
+emar rcs "$OUT/libport_shims.a" "$OUT"/shims/*.o
+emcc "${GF[@]}" -c tools/boot_slice.c -o "$OUT/boot_slice.o" </dev/null
+emcc "${GF[@]}" -c game/live_arg.c -o "$OUT/live_arg.o" </dev/null
+python3 tools/wasm_link.py --elf "$ELF" --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
+    --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/live_arg.o" "$OUT"/game/*.o
