@@ -5,6 +5,7 @@ PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at 
 extern f32 dm20_campos_tbl[2][3];
 extern f32 dm20_camtar_tbl[2][3];
 #include "m2c.h"
+static void dm20_mes_move(void);
 static void dm20_work_mov(PLW *wk);
 static void dm20_cam_move(void);
 extern union { u8 v_u8[0x28 / 1]; s8 v_s8[0x28 / 1]; } dm20_set_tbl;
@@ -196,7 +197,33 @@ static void dm20_mes_init(void) {
     dm_mes_ini();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_mes_move);
+void dm_mes_put01(s16, s8, s16);
+extern f32 anon_127_003F0128;
+extern s32 draw_dm_mes[];
+extern u8 pl_sex_tbl[];
+static void dm20_mes_move(void) {
+    s16 col[2];
+    s32 v;
+    s8 n;
+    s8 *p;
+    s8 pl;
+
+    *(f32 *)col = anon_127_003F0128;
+    if (M2C_FIELD(Sys, s16 *, 0xC) >= 0) {
+        v = (Sys->unk_03B[0xC8] == 1) ? 0 : 1;
+        n = v;
+        if (--M2C_FIELD(Sys, s16 *, 0xC) == 0) {
+            M2C_FIELD(Sys, s16 *, 0xE) += 1;
+            M2C_FIELD(Sys, s16 *, 0xC) = (s16)dm20_mes_tbl[n][M2C_FIELD(Sys, s16 *, 0xE)];
+        }
+        p = (s8 *)dm20_mes_tbl[n]; p = (s8 *)((M2C_FIELD(Sys, s16 *, 0xE) << 2) + (s32)p);
+        if (p[3] >= 0) {
+            pl = player_work[p[3]].unk_518[4];
+            dm_mes_put01(pl + 0xC0, p[2], col[pl_sex_tbl[pl]]);
+            GameTransSet(draw_dm_mes);
+        }
+    }
+}
 
 static void dm20_work_move();
 extern f32 anon_154_003F012C;
