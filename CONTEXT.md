@@ -17,9 +17,9 @@ Rules (keep it small): one bullet per area below plus one `Updated` line, each b
 - Match: byte-identical build (TUs after set_136DB0 compile seeded, tools/mwcc_seeded.py, D27). Game code **11,074 of 11,264 matched (98.31%, 190 INCLUDE_ASM)**, the count we track; library/SDK asm per candidates.LIB tracked separately (`python3 tools/match_progress.py`). Hand matches docs/hand-matches.json; swarm docs/matching-swarm.md.
 - RE: D07/D08 done; super freeze W+0x1A4, W+0x141 throw/shell invuln, opp+0x14D P1 hitstop (docs/mechanics.md). Frame data `tools/framedata.py export --json` (2,804 moves).
 - Port runtime: recomp hybrid (PS2Recomp stock + our HLE overrides) runs from the user's ISO (`cvs2 --disc`, `tools/build_game.py --iso`): every mode to its exit, all stages and grooves, live match at 59.94 Hz, audio, saves, crash reports. P68 scripted fight is the parity reference (hashes identical). port/recomp/README.md.
-- Port render: CPU GS raster (banded) is default; GS GPU backend (`CVS2_GS_GPU`, HAL + SDL3) matches it at 1x on every stage and mode (P142; groove edit outlier UNVERIFIED). Native stays 448 progressive (user decision). docs/port_hal_spike.md.
+- Port render: CPU GS raster (banded) is default; GS GPU backend (`CVS2_GS_GPU`, HAL + SDL3) matches it at 1x on every stage and mode (P142; groove edit outlier UNVERIFIED). `render_scale` 2-5/fit draws on the GPU alone and presents from it (P143): live fight 59.94 fps at 4x, 5.6 ms headroom a tick vs 1.1-1.8 CPU. Native stays 448 progressive (user decision).
 - Port native: 36 matched leaf bodies (`CVS2_NATIVE_BODIES=1`) and 9 VU1 microprograms (default) run native, 0 diffs (port/FLIB.md). Target is a native source port (Q11, P130). Port 3D: dequeue verified, insertion UNVERIFIED.
-- Updated 2026-11-27 (P142 done; D36 paused, 11 targets left).
+- Updated 2026-11-27 (P143 done; P142 done; D36 paused, 11 targets left).
 
 ## Next (to-dos live in backlogs, not here)
 Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`, then run `node tools/backlog.mjs sync`.
@@ -42,7 +42,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | opus-5.5/p143 2026-11-27 | claimed |
+| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs, tools/readme_progress.mjs, tools/test_readme_progress.mjs, README.md (generated progress block), docs/progress/, .githooks/ | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, docs/hd-gallery.html, docs/workbench-*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/, Matching Dashboard.command, .github/workflows/dashboard-tauri.yml | – | free |
 | Match | Matching / automatch | src/*.c, config/c_data.txt, `ninja`, queue integration | – | free |
