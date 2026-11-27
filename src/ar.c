@@ -359,11 +359,114 @@ s32 AR_set_model(void *arg0, s32 *arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_set_effect_model);
+static void set_shader_status();
+s32 AR_set_effect_model(void *arg0, s32 *arg1, u8 *buf);
+s32 AR_set_effect_model(void *arg0, s32 *arg1, u8 *buf) {
+    typedef struct { f32 f[9]; } CH;
+    typedef struct { s32 unk0; s32 unk4; u8 *unk8; s32 unkC; u8 *unk10; s32 unk14[4]; } CHF;
+    extern s32 plClayGetPrimitiveSize(void *);
+    extern s32 plVertexGetSize(void *);
+    extern void flMemcpy(void *, void *, s32);
+    u8 *spC0[12];
+    u8 spF0[0x10];
+    u8 sp100[8];
+    u8 sp108[8];
+    s32 ahi;
+    s32 i;
+    s32 k;
+    s16 n;
+    s16 tree;
+    ClayEnt *clay;
+    ClayEnt *e;
+    u8 *hier;
+    s32 *root;
+    s32 hn;
+    s32 m;
+    s32 base;
+    s32 idx;
+    s32 ps;
+    s32 vs;
+    CHF *h;
+    u8 *d;
+
+    m = arg1[0];
+    n = plAMOGetModelNum(m);
+    idx = ClayWorkPtr;
+    if (idx + n >= 0x340) {
+        return -1;
+    }
+    M2C_FIELD(arg0, s16 *, 0x12) = idx;
+    clay = (ClayEnt *)(ClayWork + idx * 0x90);
+    M2C_FIELD(arg0, s16 *, 0x10) = n;
+    M2C_FIELD(arg0, ClayEnt **, 0x14) = clay;
+    ClayWorkPtr += n;
+    base = M2C_FIELD(arg0, s32 *, 4);
+    for (i = 0, e = clay; i < n; i++) {
+        e->unkC = plAMOGetMaterialListNum(m, i);
+        plAMOGetMaterialList(m, i, e->unk10);
+        e++;
+    }
+    for (i = 0; i < n; i++) {
+        clay[i].unk4 = ((s32 *)arg1[2])[i];
+        clay[i].unk8 = 0;
+        set_shader_status(clay[i].unk4);
+        for (k = 0; k < clay[i].unkC; k++) {
+            flSetRenderState(k + 0x39, base + clay[i].unk10[k] * 0x4C);
+        }
+        flGetFrame(sp100);
+        if (plAMOCreateClayFromImage(spC0, m, i) != 0) {
+            clay[i].unk0 = (s32)buf;
+            h = (CHF *)buf;
+            hn = plClayGetPrimitiveSize(spC0);
+            ps = (hn + 3) & (k = ~3);
+            vs = (plVertexGetSize(&spC0[3]) + 3) & ~3;
+            buf += ps + 0x24 + vs;
+            *(CH *)h = *(CH *)spC0;
+            d = (u8 *)h + 0x24;
+            h->unk8 = d;
+            h->unk10 = d + ps;
+            flMemcpy(h->unk8, spC0[2], ps);
+            flMemcpy(h->unk10, spC0[4], vs);
+        } else {
+            clay[i].unk0 = -1;
+        }
+        flReleaseFrame(sp100);
+    }
+    ahi = M2C_FIELD(arg1, s32 *, 4);
+    n = plAHIGetModelNum(ahi);
+    idx = HierarchyWorkPtr;
+    if (idx + n >= 0x340) {
+        return -1;
+    }
+    M2C_FIELD(arg0, s16 *, 0xA) = idx;
+    hier = HierarchyWork + idx * 0x170;
+    M2C_FIELD(arg0, s16 *, 8) = (s16) n;
+    M2C_FIELD(arg0, u8 **, 0xC) = hier;
+    HierarchyWorkPtr += n;
+    tree = plAHIGetTreeNum(ahi);
+    if (RootIDWorkPtr + tree >= 0x340) {
+        return -1;
+    }
+    root = (s32 *)(RootIDWork + RootIDWorkPtr * 4);
+    M2C_FIELD(arg0, s32 *, 0x18) = tree;
+    M2C_FIELD(arg0, s32 **, 0x1C) = root;
+    RootIDWorkPtr += tree;
+    for (i = 0; i < tree; i++) {
+        flGetFrame(sp108);
+        plCreateInitMotionSetFromAHI(spF0, (void *)plmalloc(plGetInitMotionSetSizeFromAHI(ahi, i)), ahi, i);
+        hn = flCreateInitMotionSetHandle(spF0);
+        flReleaseFrame(sp108);
+        flGetHierarchy(hier, hn);
+        *root = (s32)hier;
+        root++;
+        hier += flGetHierarchyNum(hn) * 0x170;
+        flReleaseInitMotionSetHandle(hn);
+    }
+    return 0;
+}
 
 extern s32 AR_scissor_flag;
 extern s8 fog_w[];
-static void set_shader_status();
 static void set_shader_status(s32 arg0) {
     s32 temp_s0;
     s32 temp_s1;
