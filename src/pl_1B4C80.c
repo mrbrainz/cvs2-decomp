@@ -776,6 +776,7 @@ void pl_sel_sub_ck(PLW *wk) {
     }
 }
 
+void cursor_sub2(PLW *wk);
 void pl_sel_sub_pl(PLW *wk);
 void pl_sel_sub_pl(PLW *wk) {
     extern s8 cursor_id[8][16];
@@ -1655,4 +1656,48 @@ static s32 same_char_ck(PLW *arg0, s32 arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub2);
+u8 cursor_sub(PLW *wk);
+extern u8 id_cursor[52][2];
+extern s8 cursor_id[8][16];
+void cursor_sub2(PLW *wk);
+void cursor_sub2(PLW *wk) {
+    u32 r;
+    s32 c;
+    s8 v;
+    s32 w;
+    u8 col;
+    u8 row;
+
+    r = cursor_sub(wk);
+    c = r;
+    if (c == 0x31 || c == 0x33) {
+        if (SelectWork.unk_06[wk->unk_548] == 0) {
+            return;
+        }
+    }
+    v = cursor_id[id_cursor[(u8)r][1]][id_cursor[(u8)r][0]];
+    if (v == -1) {
+        return;
+    }
+    if (v == -0x80) {
+        return;
+    }
+    w = ((s32 *)((c / 32 << 2) + (s32)Sys))[0x59];
+    if (w & (1 << (c % 32))) {
+        if ((s8)same_char_ck(wk, r) != 0) {
+            col = id_cursor[(u8)r][0];
+            ((u8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2] = col;
+            row = id_cursor[(u8)r][1];
+            ((u8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2] = row;
+            if (c == cursor_id[row][col]) {
+                return;
+            }
+            for (;;) {
+            }
+        }
+    }
+    if ((u32)(c - 0x30) < 4) {
+        ((u8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2] = id_cursor[(u8)r][0];
+        ((u8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2] = id_cursor[(u8)r][1];
+    }
+}
