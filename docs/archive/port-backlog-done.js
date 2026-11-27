@@ -2040,5 +2040,24 @@
   "description": "User goal (2026-11-24, restated 2026-11-26): the project target is a native source port, the decompiled C compiled for the host with our own shims and no PS2Recomp, once the decompilation is complete; the recomp hybrid is the interim runtime. Write the plan and prove its hardest part with a spike. (1) Pointer width. Matched C stores guest pointers in s32 and PLW/M2C_FIELD offsets assume 32-bit pointers, and macOS arm64 cannot map game data below 4 GB (P65; host-type boot_slice parked at the Work_init truncation). Compare the options and spike the best one on boot_slice: a 32-bit target (PSP P13, or an ILP32 x86 build); a low-4 GB arena where the OS allows it (Linux MAP_32BIT, Windows; macOS -pagezero_size, UNVERIFIED for arm64); a source transform turning guest pointers into arena offsets. (2) Service inventory. List every PS2Recomp facility the game uses today and map each to an existing shim/HLE or a new ticket: EE kernel syscalls and the thread scheduler, alarms/timers, interrupts and vsync, DMA/VIF/GIF, GS packet decode, VU1 (P92/P110/P111), FPU rounding (P07), IOP/SIF/RPC, pad, memory card and CD handlers, our HLE overrides. Sources: tools/recomp_boot_coverage.py logs, overrides.txt, the P87 sweep coverage. (3) Library code kept as asm by user decision (SDK, CRI ADX, network, lobby): say how each runs natively (host shim, HLE as in P05, or hidden/refused), without matching it.",
   "done_when": "A plan doc under docs/ names the pointer approach, backed by a boot_slice spike that runs past Work_init on the host. Every PS2Recomp service the game uses is mapped to a shim or a new ticket, as is every asm library TU. The follow-up tickets are filed with dependencies on decomp completion where needed.",
   "note": "2026-11-27 (sonnet-5.5): plan docs/native-port.md: ILP32, wasm32 first (low-4 GB arena unavailable on macOS arm64: pagezero binaries killed, exit 137). Spike 11c38ff2: make -C port boottest-wasm runs boot_slice past Work_init to the 800-frame limit (3,000 also run); title entry not reached (P149). make -C port test, bootslice, test_wasm_boot.py (6) and test_data_init.py pass. Service map from 31 coverage logs plus an ELF jal scan; all 254 library TUs mapped (checked by script). Tickets P149-P159. Limits: adapters not behaviour-checked (P158), wasm-to-native step UNVERIFIED (P151), P89 mode paths not in the coverage union."
+ },
+ {
+  "id": "P149",
+  "order": 78.1,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P130"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 2"
+  ],
+  "title": "Native wasm32 slice reaches the title entry with the P70 hashes",
+  "description": "make -C port boottest-wasm runs to the frame limit and sits in the auto-load screen (auto_load08, yes_no_check) instead of reaching demo_wait00. Find why (memory card shim, pad, a hole such as FontPut or Texture_Init; UNVERIFIED), find the NULL write emscripten reports over address 4, and give the holes on the path host bodies or shims.",
+  "done_when": "boot_slice.js reaches demo_wait00 and reports Sys/Psw against the P70 capture (differences explained), with no write below address 0x1000.",
+  "note": "2026-11-27 (sonnet-5.5): commits e44b008c, 025beb8b. make -C port boottest-wasm reaches demo_wait00 at frame 702 (recomp flip 701), two identical dumps; Psw matches P70; Sys differs at +0x18 (VBlank counter +1) and +0x54 (nwInit_WorkReset hole), the P70 hash follows from those two bytes. No change below 0x1000; SAFE_HEAP clean. make -C port test, bootslice, test_wasm_boot.py (9), test_data_init.py pass. Limits: 17 holes remain (draw_work_model_sub is a stand-in; P153/P154); the one-frame offset's cause is UNVERIFIED (P158); build-copy rewrites await source fixes (P150).",
+  "origin": "P130 native source port plan (2026-11-27)"
  }
 ];

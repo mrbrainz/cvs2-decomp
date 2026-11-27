@@ -125,7 +125,7 @@ replay with that probe (`port/tools/determinism.py record --probe port/build/gam
   - **Local-Only Disc Tests**: `motiontest` (AHI posing across AFS02), `PORT_REAL_DISC=../disc/PS2` in `test_host_io`, and `slicetest` (relying on local disc ELF) require a local disc rip and are documented as local-only developer tests.
 
 ## Limits
-- Native source port: plan in docs/native-port.md. `make bootslice-wasm` / `boottest-wasm` build and run the cold-boot slice as wasm32 (Emscripten, node).
+- Native source port: plan in docs/native-port.md. `make bootslice-wasm` / `boottest-wasm` build and run the cold-boot slice to the title entry as wasm32 (Emscripten, node).
 - flFlip opens an SDL2 window and presents the frame buffer; the 2D flps* primitives draw into it, but their game
   callers (cpSprPut, FontPut, ...) are still asm, and models need the clay/AddMatrix pipeline (FLIB.md step 8). Sound (sd*N, ADXT_*) is still stubbed.
 - Prototypes in ps2_shims.h are unprototyped `()` so they never clash with m2c declarations;
