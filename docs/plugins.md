@@ -43,7 +43,7 @@ pack ticket.
 
 | Field | Values | Effect |
 |---|---|---|
-| `render_scale` | `1`-`5`, `fit` (default) | GS GPU backend render scale (P143); `fit` = largest whole multiple of 448 lines on the main display |
+| `render_scale` | `1`-`5`, `fit` (default) | GS GPU backend render scale (P143); `fit` = smallest whole multiple of 448 lines covering the window's display, shrunk to fit (3x on 1080 lines, 5x on 2160) |
 | `texture_filter` | object `{ "sprite": mode, "poly": mode }` | per draw class: `sprite` = 2D draws: GS sprites (PRIM 6), UV-addressed (FST) triangles and STQ triangles with one q on all three vertices (the fighters are STQ triangle strips at constant q; HUD, menus, flat backdrop layers); `poly` = perspective triangles (3D stage geometry) |
 
 Modes: `native` (the game's own GS filter, default), `nearest`, `bilinear` (GS bilinear, four samples),
