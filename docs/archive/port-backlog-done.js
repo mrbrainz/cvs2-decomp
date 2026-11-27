@@ -2078,5 +2078,25 @@
   "done_when": "The title-entry slice runs as a native arm64 executable with the same hashes as under node; timing and the Linux/Windows decision are recorded.",
   "origin": "P130 native source port plan (2026-11-27)",
   "note": "Done 2026-11-27: make -C port boottest-native runs the slice as a native arm64 executable through wasm2c (default) or w2c2; dump, log and saves equal the node run, final memory differs only in a clock reading. Work over 702 frames 0.57 s (node 1.05 s); host FP mode applies. Linux/Windows: same wasm route, no -m32 (not built there, UNVERIFIED). Host SDL3 shims across the import boundary are not written (P153-P155). docs/native-port.md section 3."
+ },
+ {
+  "id": "P152",
+  "order": 78.4,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P149"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 2",
+   "port/tools/data_init.py"
+  ],
+  "title": "Native asm-side data: no untranslated guest addresses",
+  "description": "data_init.py copies 145 symbols of the boot slice with guest addresses inside them untranslated (125 mixed tables) and leaves literal guest addresses alone. Type those tables (or move them to C as the decompilation provides them) so every pointer resolves on the host, over the whole game and not only the boot TUs.",
+  "done_when": "The start-up unresolved list is empty for the full link, or each remaining entry is shown to be non-pointer data.",
+  "origin": "P130 native source port plan (2026-11-27)",
+  "note": "Done 2026-11-27 (user chose original addresses over typed tables): the wasm32 build holds data and bss at 0x37C780-0x56B300, writes 10,208 function pointers at start-up, and port_data_unresolved is empty, also with all src and shim definitions taken as moved; 6 relocated words reviewed as non-pointers. A save on the memory card now loads as in the recomp. docs/native-port.md section 2."
  }
 ];

@@ -30,7 +30,8 @@ A later LP64 cleanup of the source is possible but is not a precondition for the
 
 `make -C port boottest-wasm [PORT_TITLE_ENTRY=<P70 capture>]` (needs Emscripten and node). Same harness as the
 P65 native slice (`port/tools/boot_slice.c`, the 37 TUs of `tools/boot_tus.txt`, shims without SDL,
-ELF-initialised data, holes), with the pad script and memory cards of the recomp P70 capture.
+asm-side data at its PS2 addresses (below), holes), with the pad script and the empty memory cards of the recomp
+P70 capture.
 
 - The P65 native build died at frame 0 in `Work_init` (host pointer cut to `s32`). The wasm32 build runs the
   whole cold boot, the memory-card auto load and the ranking attract demo to the title entry (`demo_wait00`) at
@@ -57,7 +58,7 @@ What the host compiler needed that MWCC did not (done on build copies, `src/` un
 | wrappers matched as `void f() { g(); }` whose callers read `g`'s result (15 `bup*`): the auto load looped | return the result (`vms` only; other TUs not audited) | P150 |
 | about 194 call signature mismatches: prototypes disagree between TUs, shims and holes | generated adapters (`tools/wasm_link.py`, list in `adapters.txt`): arguments matched per register file, missing ones 0 | P150, P158 |
 | indirect calls through differently typed tables | `-sEMULATE_FUNCTION_POINTER_CASTS` (slower) | P150 |
-| asm-side data: about 145 symbols whose guest addresses are not translated | bytes copied, listed at start-up | P152 |
+| asm-side data holds PS2 addresses | the data block is at its PS2 addresses (below) | done, P152 |
 
 Two harness faults found on the way: `SystemWork` sized from the partial `SYS` struct let the game overwrite the
 heap (it is 0x204 bytes), and `flInitialize`'s pad setup and `plmalloc`/`plfree` were missing. One shim fault:
@@ -65,6 +66,36 @@ heap (it is 0x204 bytes), and `flInitialize`'s pad setup and `plmalloc`/`plfree`
 
 The adapters and rewrites make the program run; beyond the state compared above they are not proof the behaviour
 matches. MIPS let a callee read whatever a register held, so each such site is a place the host can differ (P158).
+
+### Asm-side data at its PS2 addresses (P152, 2026-11-27; user decision)
+
+`port/tools/guest_image.py` puts the game's data and bss, `0x37C780`-`0x56B300` (2.0 MB), into linear memory at the
+same addresses: one block, first in the link with `-sGLOBAL_BASE` at its address (a start-up check stops if it
+moved), and an alias symbol for every asm-side data name the C uses. A data pointer, a packed number that looks
+like one and an index past the end of a symbol all mean what they meant on the PS2, so no table needs typing.
+
+Written at start-up (`port_guest_image_init`):
+
+- **Function pointers** (10,208 in the block): a host function address is a table index. A word equal to a function
+  address counts when the matching build has an `R_MIPS_32` relocation there (the build's objects relinked with
+  `--emit-relocs` into the output directory), or when its symbol holds only function addresses and zeros (static
+  functions have no relocation). Functions not in the link are holes.
+- **Data C defines** (a C or shim definition replaces the copy in the block): a relocated word equal to such a
+  symbol is pointed at the definition. None exists today.
+
+Why not relocate data pointers: splat's pointer marks have false positives (packed halfwords and strings written
+as `symbol + offset`). Six such words point into a symbol defined outside the block; each is listed with its
+reason in `guest_image.NOT_POINTERS`. With every `src/` object's and the shims' definitions taken as moved, the
+unresolved list is empty (50 global and 19 static data names); a new case appears in `port_data_unresolved[]`
+and the boot log. Static C data cannot be named from the fix-ups, so a pointer to one would be listed, not fixed.
+
+The old data copies broke the memory-card auto load: with a save on the card the slice did not find it. It now
+loads it as the recomp does (`BOOT_CARDS=recomp`: `Sys` equals today's recomp run except the two bytes below,
+including +0x4c = 1). The P70 capture was taken with empty cards, which the test now uses.
+
+Costs: the wasm build needs the matching build (`build/`) and `mipsel-linux-gnu-ld`; the module grew from 0.27 MB
+to 3.0 MB (the block with its zeros, and 8,216 hole stubs for the functions the tables name). The 64-bit P65 slice
+still uses `data_init.py`.
 
 ## 3. Native executable from the module (P151, 2026-11-27)
 
@@ -77,8 +108,8 @@ clang -O2) and runs that; it passes when the two `dump.txt` files are equal. `wa
 ### Result
 
 - Both translators reach the title entry at frame 702 with the node run's dump, log and saved memory cards.
-- The whole linear memory at exit (53,673,984 bytes, `PORT_BOOT_MEMDUMP`) differed from node's in 7 bytes of one
-  clock reading, in the same place two node runs differ. For this the guest sees only `PORT_*` variables and a
+- The whole linear memory at exit (`PORT_BOOT_MEMDUMP`, 59,375,616 bytes since P152) differed from node's only in
+  clock readings, dates and file times (29 bytes with a save loaded). For this the guest sees only `PORT_*` variables and a
   fixed `argv[0]` (`wasm_env.js` and `wasm_host.c` alike).
 
 ### What the host supplies instead of Emscripten
@@ -200,6 +231,6 @@ already; it is compiled only where a group says so.
 ## 6. Order of work
 
 1. P149 (done): wasm32 slice at the title entry.
-2. P151 (done, section 3); P150 (needs the Match row) and P152.
+2. P151 and P152 (done, sections 3 and 2); P150 (needs the Match row).
 3. P153 to P155: host main, picture, sound, input, saves; P156 float parity; P158 parity against the recomp.
 4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).
