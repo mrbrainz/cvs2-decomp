@@ -20,8 +20,8 @@ s32 StaffrollMain(void) {
 M2C_UNK Work_init_all();
 M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
 static void staff_model_set(void);
-extern s8 col_no;
-extern s8 fn_size;
+extern u8 col_no;
+extern u8 fn_size;
 extern M2C_UNK *staff_ptr;
 extern u8 staff_tbl[];
 void staff_roll00(void);
@@ -76,11 +76,76 @@ void staff_roll00(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_roll01);
-
+extern f32 set_x;
+extern f32 name_sz_tbl[2];
+extern s16 wait_time_tbl[5];
 static void staff_end();
-static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
 s32 Start_demo_cut();
+static void staff_model_set2(void);
+static void thunder_set0(void);
+static void thunder_set1(void);
+static void staff_name_set(s32 arg0, u8 arg1, u8 arg2, f32 arg3);
+void staff_roll01(void);
+void staff_roll01(void) {
+    s32 c;
+    s32 n;
+
+    if (Start_demo_cut() != 0) {
+        staff_end();
+    }
+    M2C_FIELD(Sys, s16 *, 0xA) += 1;
+    if (M2C_FIELD(Sys, s16 *, 0x14) != 0) {
+        M2C_FIELD(Sys, s16 *, 0x14) -= 1;
+    }
+    if (M2C_FIELD(Sys, s16 *, 0x16) == 0 && Sys->unk_03B[0xCE] != 0) {
+        if (--M2C_FIELD(Sys, s16 *, 0xC) < 0) {
+            M2C_FIELD(Sys, s16 *, 0xC) = 0xA0;
+            thunder_set0();
+        }
+        if (--M2C_FIELD(Sys, s16 *, 0xE) < 0) {
+            M2C_FIELD(Sys, s16 *, 0xE) = 0x168;
+            thunder_set1();
+        }
+    }
+    if (*(u8 *)staff_ptr != 0xFF) {
+        if (--M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            M2C_FIELD(Sys, s16 *, 8) = wait_time_tbl[Sys->unk_03B[0xCE]];
+            set_x = 0.0f;
+            col_no = 0;
+            while ((c = *(u8 *)staff_ptr) != 0xFE) {
+                if (c < 0x80) {
+                    if (c != 0x7F) {
+                        f32 x;
+                        staff_name_set(c, col_no, fn_size, (x = set_x));
+                    }
+                    set_x += name_sz_tbl[fn_size];
+                } else if (c < 0x90) {
+                    col_no = c & 0xF;
+                } else if (c < 0xA0) {
+                    fn_size = c & 0xF;
+                } else if (c < 0xF0) {
+                    n = c - 0xA0;
+                    if (n < 2) {
+                        set_x = 0.0f;
+                    } else {
+                        set_x = ((f32)(n - 1) * -name_sz_tbl[fn_size]) / 2.0f;
+                    }
+                } else if (c == 0xF1) {
+                    M2C_FIELD(Sys, s16 *, 0x16) = 1;
+                    staff_model_set2();
+                }
+                staff_ptr = (M2C_UNK *)((u8 *)staff_ptr + 1);
+            }
+            staff_ptr = (M2C_UNK *)((u8 *)staff_ptr + 1);
+        }
+    } else {
+        Sys->unk_000[4] += 1;
+        Sys->unk_000[5] = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    }
+}
+
+static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
 extern s16 end_time_tbl__109[];
 void staff_roll02(void);
 void staff_roll02(void) {
@@ -255,8 +320,7 @@ extern u8 model_work[];
 extern f32 name_fad_tbl[];
 extern M2C_UNK name_scl_tbl;
 extern f32 wait_speed_tbl[];
-static void staff_name_set(s32 arg0, s32 arg1, s32 arg2, f32 arg3);
-static void staff_name_set(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
+static void staff_name_set(s32 arg0, u8 arg1, u8 arg2, f32 arg3) {
     f32 *temp_t0;
     f32 var_f0;
     f32 var_f1;
