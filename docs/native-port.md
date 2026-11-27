@@ -1,0 +1,119 @@
+# Native source port plan (P130)
+
+Target (user, 2026-11-24/26): the decompiled game C compiled for the host with our own shims and **no
+PS2Recomp**, once the decompilation is complete. The recomp hybrid (port/recomp/) stays the runtime until then.
+Open work is in docs/port-backlog.js (phase Q11).
+
+## 1. Pointer width: decision
+
+**Compile the game as ILP32, with wasm32 as the first ILP32 target.** The same source rule ("ILP32-clean C",
+no 64-bit pointer cleanup) then serves every host:
+
+| Host | How the ILP32 build runs |
+|---|---|
+| macOS arm64 | wasm32 build, translated ahead of time to native code (wasm2c or w2c2; **UNVERIFIED**, P151). Guest pointers become offsets into one linear memory; the compiler does that, not a source transform. Node runs the same module for development (spike below). |
+| Linux / Windows x86-64 | the same wasm route, or a real i686 build (`-m32`), **UNVERIFIED** (P151) |
+| PSP (P13) | native ILP32 MIPS |
+
+### Options compared
+
+| Option | Result |
+|---|---|
+| Native ILP32 (i686, armv7, PSP) | No source change. macOS has run no 32-bit processes since 10.15, and clang's `arm64_32` output targets watchOS only (it compiles here; macOS cannot run it). Good for PSP and x86, not for the main host. |
+| Low-4 GB arena in an LP64 build | Not available on macOS arm64: a fixed low `mmap` fails and a binary linked with `-pagezero_size` 0x1000, 0x4000 or 0x100000 is killed (exit 137), tested 2026-11-27 and in P65. An x86-64 build under Rosetta could map 0x20000000, but Apple has announced Rosetta's phase-out (UNVERIFIED here). Linux `MAP_32BIT` / Windows low allocation: UNVERIFIED. Also **not sufficient**: it fixes `s32` truncation but 8-byte pointer members still move every PS2 struct offset (`include/plw.h` asserts fail), which is why the LP64 slices need rewritten headers (`tools/host_headers.py`). |
+| Source transform, guest pointers to arena offsets (LP64) | Every cast, pointer member and pointer table in 570 TUs, kept in step with the matching source. It is what a wasm32 compiler already does mechanically. |
+| wasm32, then native | ILP32 layout and `s32` pointers work unchanged; portable; Emscripten is installed. Costs: wasm checks call signatures (below), has no rounding-mode control (P156), and address 0 is writable (NULL bugs do not trap). |
+
+A later LP64 cleanup of the source is possible but is not a precondition for the port.
+
+## 2. Spike: boot_slice past Work_init (2026-11-27)
+
+`make -C port bootslice-wasm` / `boottest-wasm` (needs Emscripten and node). Same harness as the P65 native slice
+(`port/tools/boot_slice.c`, the 37 TUs of `tools/boot_tus.txt`, shims without SDL, ELF-initialised data, holes).
+
+- The P65 native build died at frame 0 in `Work_init` (host pointer cut to `s32`). The wasm32 build runs
+  `Work_init`, all of `CS_System_Init`, `CS_InitLoad` (reads the disc AFS files through the shims) and the main
+  loop to the frame limit: 800 and 3,000 frames, 13 holes reached (`AR_texture_work_start`, `AR_light_init`,
+  `camera_init`, `light_set`, `Palette_Init`, `Texture_Init`, `CS_Network_init`, `nwInit_WorkReset`,
+  `begin_render`, `camera_set_on_cockpit_grid`, `end_render`, `nfDisp_Sprite`, `FontPut`).
+- It does **not** reach the title entry (`demo_wait00`). A stack sample showed the auto-load screen
+  (`auto_load08`, `yes_no_check`); why it never advances is UNVERIFIED (P149). No P70 hash comparison yet.
+- In one 800-frame run, emscripten's exit check reported a write over address 4 (a NULL-pointer write the PS2
+  tolerates or a hole's zero result; cause UNVERIFIED, P149).
+
+What the host compiler needed that MWCC did not (all done on build copies, `src/` untouched):
+
+| Issue | Spike handling | Real fix |
+|---|---|---|
+| 3 of 37 TUs rejected: clashing redeclarations (`check_310540`, `key`) and MWCC `asm` functions (`cs_2DACE0`) | `tools/wasm_fix.py` | P150 |
+| functions declared as data (`extern u8 f[];` to take the address) | `wasm_fix.py` rewrites the declaration | P150 |
+| **195 call signature mismatches** (192 functions, 80 of them holes): prototypes disagree between TUs, shims and holes | generated adapters (`tools/wasm_link.py`, list in `adapters.txt`): arguments matched per register file, missing ones 0 | P150, P158 |
+| indirect calls through differently typed tables | `-sEMULATE_FUNCTION_POINTER_CASTS` (slower) | P150 |
+| asm-side data: 145 symbols whose guest addresses are not translated | bytes copied, listed at start-up | P152 |
+
+The adapters make the program link; they do not show the behaviour matches. MIPS let a callee read whatever a
+register held, so each adapted call is a place where the host can differ (P158).
+
+## 3. PS2Recomp services and their native replacements
+
+Evidence: the union of 31 coverage logs (P65 boot, P68 fight, P87 stage/groove sweep; 1,349 matched game, 55
+asm game, 530 library bodies, 41 overrides ran), `port/recomp/overrides.txt`, `init_thunks.cpp`, `sound_hle.cpp`,
+and a scan of `jal` targets in the retail ELF. The P89 mode sweep has no coverage logs, so mode-only paths are
+under-counted. The scan sees direct calls only.
+
+**Game code (non-library TUs) calls 269 library functions directly: 136 have a real shim body, 57 are matched C,
+3 are no-op stubs, 73 have neither.** Its only direct EE kernel / SIF calls are `FlushCache` and `sceSifCallRpc`.
+Threads, semaphores, alarms, interrupt handlers and DMA are used by the libraries underneath, so a source port that
+replaces the libraries at the API the game calls needs no EE scheduler.
+
+| Service in the recomp | Native replacement | Ticket |
+|---|---|---|
+| Recompiled EE bodies, dispatch table (P86), runtime loader, crt0 | compiled `src/`; holes for the 190 asm game functions until matched | P157 |
+| Host `main`, init and frame loop (guest `main`, `CS_System_Init`, `flFlip` pacing P93/P94) | host main (spike stand-ins), 60 Hz pacing from `frame_pacing.cpp` / `host_time.c` | P153 |
+| EE threads, semaphores, interrupts, INTC/DMAC handlers, alarms (`InitAlarm`, `mcHearAlarm`, `wait_alarm`) | none: no direct game caller. Their users (ADX, pad, card, net) are replaced above | none |
+| VSync (`VSync`, `VSync2`, `vsync_spin`, `vblank_interrupt`, `vblank_e_handler`, `interrupt`) | frame loop calls the game's VBlank work (`VBlankInIrq`); `sceGsSyncV[Callback]` in `host_time.c` | P153 |
+| `FlushCache`, `SyncDCache`, EE cache, COP0 | no-op | none |
+| DMA / VIF / GIF (`dma_send`, `dma_wait`, `flPS2DmaInterrupt`, `flTransSS`) and scratchpad | none: only flib uses them (READINESS 2); replaced at the `fl*` API | P154 |
+| GS packet decode, CPU raster, GS GPU backend (`gs_raster`, `gs_gpu`, P104/P142/P143) | `fl*` draw calls to the host HAL (`host_draw`, `host_render`, `host_hal`); whether to keep a GS-packet layer and reuse `gs_gpu` is decided in P154 | P154 |
+| `libgraph` / double buffer (`reset_graph`, `set_def_dbuff_dc`, `display`, `make_load_image`, `flip`) | host window and present | P154 |
+| VU1 interpreter and translated microprograms (P92/P110/P111) | not used: `flExecuteClay` drawn by `host_clay` / `host_motion` | P154 |
+| VU0 macro mode, MMI, `lq/sq` | no game use beyond struct copies; flib/libvu0 math is `host_math.c` | none |
+| EE FPU rounding and special values (P07, `ee_fpu.h`), game libm (`tanf`, `atanf`, `powf`) | wasm has no rounding mode: needs ahead-of-time translation with host FP mode, or explicit ops | P156 |
+| flib init, heap and misc thunks (`flInitialize` and resume slots, `flAllocMemory`, `flGetFrame`, `copy`, `square_root`, `flMeltTransTerminate`, `BMP_2`/`PIC_2` refusals) | `host_mem.c`, shims | P154 |
+| Texture packs and render plugins (P113/P114/P144) | same data formats at the new HAL | P154 |
+| IOP, SIF, RPC, IRX loading (`sif_load_module`, P109) | none | none |
+| Sound driver HLE (`sd*N`, `adxf_open_ck`; `sound_hle.cpp` over `host_snd.c`) | call `host_snd.c` directly | P155 |
+| Pad (`scePad*` runtime handlers, `host_pad`) | `host_pad` / `host_padglue` | P155 |
+| Memory card (`sceMc*`) | `host_mcglue` / `stubs_mc` | P155 |
+| CD and disc image (`sceCd*`, P97) | `host_file`, `host_iso` | P155 |
+| Native matched bodies (P85) | all bodies are native | none |
+| Config, launcher data, crash and freeze reports, determinism record (P96/P99/P102/P27) | reuse in the new host main; parity harness against the recomp | P153, P158 |
+
+## 4. Library TUs kept as asm: how each runs
+
+All 254 TUs that `candidates.LIB` classes as library (2,645 functions) fall in one group below. "Hidden" means the
+feature is not offered and the entry points return a failure; nothing is matched. Some of these TUs have matched C
+already; it is compiled only where a group says so.
+
+| Group | TUs | Native treatment | Ticket |
+|---|---|---|---|
+| Host C runtime: newlib stdio/string/malloc | `abort abs assert calloc close quorem errno fclose fflush cleanup fiprintf sflags fopen fputc fputs free_117340 fseek fstat sfvwrite fwalk setlocale lseek smakebuf malloc_1183D0 malloc_118408 mbtowc memchr memcmp memcpy memmove memset malloc_119208 balloc open printf read lflush sbrk init_11A580 kill sprintf sread strcasecmp strcat strchr strcmp strcpy strcspn strlen strncat strncmp strncpy strstr strupr vfiprintf vfprintf vsprintf swbuf write swsetup` | host libc; check Shift-JIS and float formatting where output matters | P155 |
+| libm and libgcc soft float / 64-bit | `ieee754_1102B0 ieee754_1105E8 ieee754_110B08 ieee754_110E10 ieee754_1116A0 ieee754_111A80 kernel_111BB8 kernel_111E08 kernel_112970 kernel_112B48 kernel_112CA0 kernel_1135F0 kernel_1136F8 atan copysign cos fabs floor isinf isnan matherr rint scalbn sin atanf copysignf cosf fabsf finitef floorf isnanf scalbnf sinf tanf atan2 sqrt powf sqrtf divdi3 fixunsdfdi floatdidf moddi3 muldi3 udivdi3 umoddi3 pack fpadd fpcmp` | compiler runtime for integer and double helpers; float libm must reproduce the game's newlib results | P156 |
+| Not needed: boot, kernel, SIF/IOP, debug (used only beneath replaced APIs) | `crt0 rfu000 sceresetttyinit scesdc disableintc topthread scedeci2open queueinit kputchar scesifsendcmd request scefs scesifinitiopheap lf scesifresetiop dintr supplement` | not linked; `FlushCache` no-op; `sceSifCallRpc` game callers belong to the hidden groups (UNVERIFIED per caller) | P159 |
+| libgraph, libdma, libvu0 | `scegsresetgraph scegsresetpath scegssetdefdispenv scegsputdispenv scegszbufaddr scegssetdefdrawenv scegssetdefclear scegsputdrawenv scegssyncv scegssyncpath scegssetdefloadimage scegssetdefstoreimage scegsexecloadimage scegsexecstoreimage scegssyncvcallback scegssethalfoffset scegssetdefdrawenv2 scegssethalfoffset2 scegssetdefdbuffdc scegsswapdbuffdc memclr scevu0applymatrix` | `stubs_graph`, `stubs_dma`, `stubs_vu0`, `host_math`, `host_time`; bodies only where the game calls them | P154 |
+| libcdvd, libpad, libmc | `scecd scecdread scecdgeterror scecdbreak scecdreadclock send scemcinit` | `host_file`/`host_iso`, `host_pad`, `host_mcglue` | P155 |
+| flib (graphics, memory, math, asset parsing) | `flupdatesspalette flps2dmasend flmatmul33 flgethierarchynum flps2sendrenderstate flps2setmaterialdata flreleaseclayhandle flps2addmatrix flcreatetexturehandle flps2vraminit plahigetmodelnum convertmodelmeshamo plbmpsetcontextfromimage plbmpgetpixeladdressfromimage plmatinit plvertexgetsize` | host shims at the `fl*`/`pl*` API; missing today: `flPS2CreateTextureHandle`, `flPS2CreatePaletteHandle`, `plAMOGetMaterialList`, `plAMOCreateClayFromImage`, `plTIM2Set*`, `plPIC*`, `plVertexGetSize` | P154 |
+| flib pad/card glue | `flinitphasestarted flupdate` | `host_padglue`; matched C where pointer-safe | P155 |
+| CRI ADX, file system and stream joints | `ps2criadxinit adxamp adxb_2EA838 adxb_2EA8A0 adxb_2EB1C8 adxb_2EBC28 adxb_2EC7F0 adxb_2ECBA0 adxcrs adx_2ED4A0 adx_2EDA88 adxerr adxf_2EE458 adxf_2EE470 adxf_2EE5E8 adxt_2F0518 adxt_2F0540 adxm adxrna adxsjd adxstm adxps2_2F33C0 adxps2_2F3558 adxt_2F36B0 adxt_2F4EF0 adxt_2F5220 adxpd cvfscallusrerrfn srd dtr dtx dvci_2F9568 dvci_2F9D60 htci_2FA770 htci_2FB1D0 lsc_2FBDE0 lsc_2FC6A0 lsc_2FC6C8 lsc_2FC750 lsc_2FC878 ps2rna rnacrs sjcrs sjmem sjrbf sjuni sj sjrmt sjx` | replaced at the ADXT/ADXF calls by `host_snd` (ADX decode) and `host_file`; internals not linked. `svm` is listed below | P155 |
+| Tamsoft sound | `ps2tamsndmoduleinit ps2tamsndinit ps2tamsndcontroll tmsndoutputmode tmsndportstop makebuff` | `host_snd` behind `sd*N`. `tmsndportstop` also holds `Adx_init`, `adxLoadPT`, `adxf_open_ck` | P155 |
+| Game code inside library-classed TUs | `flcreatetexturefrommemory` (`main`, `CS_System_Init`, `Palette_Init`, `Texture_Init`, render begin/end), `svm` (`SurvivalDemoMain`, `dc13_*`), `here` (`HereDemoMain`), `sceusbkbsetreadmode` (`sd*N`), `ad_3591B0 ad_35B320 ad_35E570 ad_35F780 ad_363460 ad_3654C0 ad_3675B0` (`AdDemoMain`) | matched C compiled; the asm rest needs host bodies or a decision to reclassify and match it | P153 |
+| USB keyboard | `sceusbkbinit setresult usbkbdm` | hidden: no keyboard connected | P159 |
+| Network, modem, lobby | `comsifcallrpc modem_19ADC0 modem_2DF580 lobby sock tcpinitialize pppgetstatus` | hidden: the retail menu cannot select network mode (port/recomp/README.md, P89) | P159 |
+| Kana-kanji input dictionary | `apiask dic tmp api free_34CE70 free_356B90` | hidden with the network UI; that no offline path calls it is UNVERIFIED | P159 |
+
+## 5. Order of work
+
+1. P149: wasm32 slice to the title entry with P70 hashes.
+2. P150 (needs the Match row) and P151 in parallel; P152 once P149 shows which tables matter.
+3. P153 to P155: host main, picture, sound, input, saves; P156 float parity; P158 parity against the recomp.
+4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).

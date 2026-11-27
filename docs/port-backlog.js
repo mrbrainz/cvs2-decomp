@@ -663,24 +663,6 @@
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
-    "id": "P130",
-    "order": 78,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "CONTEXT.md Open decisions (native pointer width, PS2Recomp end goal)",
-     "port/READINESS.md 7.4/7.5",
-     "port/recomp/README.md",
-     "port/README.md"
-    ],
-    "title": "Native source port plan: run the decompiled game without PS2Recomp",
-    "description": "User goal (2026-11-24, restated 2026-11-26): the project target is a native source port, the decompiled C compiled for the host with our own shims and no PS2Recomp, once the decompilation is complete; the recomp hybrid is the interim runtime. Write the plan and prove its hardest part with a spike. (1) Pointer width. Matched C stores guest pointers in s32 and PLW/M2C_FIELD offsets assume 32-bit pointers, and macOS arm64 cannot map game data below 4 GB (P65; host-type boot_slice parked at the Work_init truncation). Compare the options and spike the best one on boot_slice: a 32-bit target (PSP P13, or an ILP32 x86 build); a low-4 GB arena where the OS allows it (Linux MAP_32BIT, Windows; macOS -pagezero_size, UNVERIFIED for arm64); a source transform turning guest pointers into arena offsets. (2) Service inventory. List every PS2Recomp facility the game uses today and map each to an existing shim/HLE or a new ticket: EE kernel syscalls and the thread scheduler, alarms/timers, interrupts and vsync, DMA/VIF/GIF, GS packet decode, VU1 (P92/P110/P111), FPU rounding (P07), IOP/SIF/RPC, pad, memory card and CD handlers, our HLE overrides. Sources: tools/recomp_boot_coverage.py logs, overrides.txt, the P87 sweep coverage. (3) Library code kept as asm by user decision (SDK, CRI ADX, network, lobby): say how each runs natively (host shim, HLE as in P05, or hidden/refused), without matching it.",
-    "done_when": "A plan doc under docs/ names the pointer approach, backed by a boot_slice spike that runs past Work_init on the host. Every PS2Recomp service the game uses is mapped to a shim or a new ticket, as is every asm library TU. The follow-up tickets are filed with dependencies on decomp completion where needed."
-   },
-   {
     "id": "P13",
     "order": 79,
     "phase": "Q7",
@@ -946,6 +928,211 @@
     "done_when": "With the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, P68 hashes are unchanged.",
     "note": "2026-11-27 filed and deprioritised by the user (order 999): do after the GS GPU render scale work, not now.",
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
+   },
+   {
+    "id": "P149",
+    "order": 78.1,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P130"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 2"
+    ],
+    "title": "Native wasm32 slice reaches the title entry with the P70 hashes",
+    "description": "make -C port boottest-wasm runs to the frame limit and sits in the auto-load screen (auto_load08, yes_no_check) instead of reaching demo_wait00. Find why (memory card shim, pad, a hole such as FontPut or Texture_Init; UNVERIFIED), find the NULL write emscripten reports over address 4, and give the holes on the path host bodies or shims.",
+    "done_when": "boot_slice.js reaches demo_wait00 and reports Sys/Psw against the P70 capture (differences explained), with no write below address 0x1000.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P150",
+    "order": 78.2,
+    "phase": "Q11",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P130"
+    ],
+    "row": "Match / Matching / automatch",
+    "read": [
+     "docs/native-port.md section 2"
+    ],
+    "title": "ILP32-clean source: every TU compiles for wasm32 with agreeing prototypes",
+    "description": "Replace the spike fixups with source fixes that keep the build byte-identical: clashing redeclarations (check_310540, key), MWCC asm functions (cs_2DACE0 and others), functions declared as data, and the call signature mismatches (195 in the 37 boot TUs; unmeasured over all 570). Add a host compile gate over every TU. Split before starting.",
+    "done_when": "All 570 TUs compile for wasm32 without wasm_fix.py edits, the link reports no signature mismatch between game TUs, indirect calls run without EMULATE_FUNCTION_POINTER_CASTS, and ninja stays byte-identical.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P151",
+    "order": 78.3,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P149"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 1"
+    ],
+    "title": "Native executable from the ILP32 build: wasm to native on macOS arm64, i686 option elsewhere",
+    "description": "Translate the wasm module ahead of time (wasm2c or w2c2; neither is installed: ask before installing) and link it with host SDL3 shims across the 32/64-bit boundary. Measure frame time against the recomp, check the host FP rounding mode applies to translated code, and decide whether Linux/Windows use the same route or -m32.",
+    "done_when": "The title-entry slice runs as a native arm64 executable with the same hashes as under node; timing and the Linux/Windows decision are recorded.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P152",
+    "order": 78.4,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P149"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 2",
+     "port/tools/data_init.py"
+    ],
+    "title": "Native asm-side data: no untranslated guest addresses",
+    "description": "data_init.py copies 145 symbols of the boot slice with guest addresses inside them untranslated (125 mixed tables) and leaves literal guest addresses alone. Type those tables (or move them to C as the decompilation provides them) so every pointer resolves on the host, over the whole game and not only the boot TUs.",
+    "done_when": "The start-up unresolved list is empty for the full link, or each remaining entry is shown to be non-pointer data.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P153",
+    "order": 78.5,
+    "phase": "Q11",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P149"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md sections 3 and 4"
+    ],
+    "title": "Native host main, frame loop and the game code inside library-classed TUs",
+    "description": "Host main and frame loop (guest main and CS_System_Init, VBlankInIrq, 60 Hz pacing, config, crash reports). Game logic sits in TUs that candidates.LIB classes as library (flcreatetexturefrommemory, svm, here, sceusbkbsetreadmode, the ad_* demo TUs): link their matched C and give the asm rest host bodies. Ask the user whether to reclassify and match those functions instead. Split before starting.",
+    "done_when": "The full game links from one host main; every game function in a library-classed TU has C or a host body; survival, here-come and attract demo paths run.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P154",
+    "order": 78.6,
+    "phase": "Q11",
+    "size": "XL",
+    "status": "Backlog",
+    "depends": [
+     "P149"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/native-port.md sections 3 and 4",
+     "port/FLIB.md",
+     "port/README.md"
+    ],
+    "title": "Native picture: the fl* and pl* graphics API on the host renderer",
+    "description": "Replace the recomp GS/DMA/VIF/VU1 path with host implementations at the API the game calls: libgraph, texture and palette handles, AMO/TIM2/PIC parsing, plVertexGetSize, 2D primitives, flExecuteClay stages and models. Decide first whether to emit GS packets and reuse gs_gpu (render scale, texture packs, plugins) or draw through port_hal. Split before starting.",
+    "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P155",
+    "order": 78.7,
+    "phase": "Q11",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P149"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md sections 3 and 4",
+     "port/recomp/sound_hle.cpp"
+    ],
+    "title": "Native sound, files, pad and memory card through the existing shims",
+    "description": "Bind sd*N (port sound_hle.cpp glue to C), ADXT/ADXF, sceCd and the ISO reader, scePad/flupdate glue and sceMc to host_snd, host_file/host_iso, host_pad and host_mcglue; use the host C library for the newlib group and check text and float formatting. Split before starting.",
+    "done_when": "A native fight has sound from the user disc image, takes live input, and saves and loads a memory card.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P156",
+    "order": 78.8,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P151"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 3",
+     "port/recomp/README.md FPU (P07)"
+    ],
+    "title": "Native EE float behaviour: rounding, saturation, division and the game libm",
+    "description": "The recomp chops, saturates cvt.w.s, rounds div.s to nearest and runs the game newlib tanf/atanf/powf. wasm has no rounding mode: choose host FP mode on the translated code or explicit operations, and provide libm results equal to the game newlib (a third-party source goes in a submodule).",
+    "done_when": "port/recomp/fpu_cases.txt and the libm cases pass in the native build.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P157",
+    "order": 78.9,
+    "phase": "Q11",
+    "size": "XL",
+    "status": "Blocked",
+    "depends": [
+     "P153"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 5",
+     "CONTEXT.md Status"
+    ],
+    "title": "Native full game: no holes once the decompilation is complete",
+    "description": "Blocked on the research backlog matching targets: 190 game functions are still INCLUDE_ASM (2026-11-27; 55 of them ran in the P65/P68/P87 coverage). Any that stays unmatched needs a written host body checked against the recomp.",
+    "done_when": "A strict-hole native run plays every mode with no hole reached.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P158",
+    "order": 78.95,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P149"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 2",
+     "port/recomp/README.md Determinism replay (P27)"
+    ],
+    "title": "Native parity harness against the recomp, including adapted calls and live arguments",
+    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held.",
+    "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
+    "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P159",
+    "order": 78.97,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P153"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 4"
+    ],
+    "title": "Native refusals: network, modem, lobby, USB keyboard and dictionary",
+    "description": "Provide failing or empty entry points for the hidden groups and kernel/SIF calls, and confirm by a strict run that no offline path reaches the kana-kanji dictionary or sceSifCallRpc (UNVERIFIED).",
+    "done_when": "The full link needs no object from the hidden groups and an offline mode sweep logs no refused call.",
+    "origin": "P130 native source port plan (2026-11-27)"
    }
   ],
   "completed_ids": [
@@ -972,6 +1159,7 @@
    "P126",
    "P127",
    "P128",
+   "P130",
    "P132",
    "P134",
    "P136",
