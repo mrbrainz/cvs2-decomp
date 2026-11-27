@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """P130: link the wasm32 boot slice (called by tools/wasm_boot.sh).
 
-  holes / data      hole_stubs.py + data_init.py, as the native boot_link.sh, with llvm-nm
+  holes             hole_stubs.py, as the native boot_link.sh, with llvm-nm
+  data              guest_image.py: asm-side data and bss at their PS2 addresses (the block's object first, global
+                    base = its address); function pointers in it are written at start-up
   shim wins         a TU defining a shim name is recompiled with -D<name>=<name>__matched
   signatures        wasm traps a call whose signature differs from the definition's (MIPS did not care). Each
                     calling object wasm-ld names is recompiled with -D<name>=<name>__as_<sig>, and a generated
@@ -10,6 +12,8 @@
                     return value is 0. Adapters make the link run; they are not proof the behaviour is right
                     (adapters.txt lists every one)."""
 import argparse, os, pathlib, re, subprocess, sys
+
+import guest_image
 
 here = pathlib.Path(__file__).resolve().parent
 CTYPE = {'i32': 'int', 'i64': 'long long', 'f32': 'float', 'f64': 'double', 'void': 'void'}
@@ -62,9 +66,9 @@ def main():
     def run(*c):
         subprocess.run(list(map(str, c)), check=True, env=env, stdin=subprocess.DEVNULL)
 
-    def defs(paths):
-        r = subprocess.run([o.llvm + '/llvm-nm', '-gU', *map(str, paths)], capture_output=True, text=True, check=True)
-        return {l.split()[-1] for l in r.stdout.splitlines() if len(l.split()) == 3 and l.split()[1] in 'TDSW'}
+    def defs(paths, kinds='TDSW'):
+        r = subprocess.run([o.llvm + '/llvm-nm', '-U', *map(str, paths)], capture_output=True, text=True, check=True)
+        return {l.split()[-1] for l in r.stdout.splitlines() if len(l.split()) == 3 and l.split()[1] in kinds}
 
     # object -> [source, cflags, renames]
     units = {}
@@ -89,18 +93,26 @@ def main():
             print('wasm_link: shim wins in %s: %s' % (unit[0].stem, ' '.join(clash)))
 
     run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes0.c', *o.objs, '-L', o.lib)
-    data = re.findall(r'^unsigned char (\w+)\[', (out / 'holes0.c').read_text(), re.M)
-    run('python3', here / 'data_init.py', o.elf, o.symbols, out / 'boot_data.c', *data)
-    data_unit = [out / 'boot_data.c', '-w', []]
-    units[str(out / 'boot_data.o')] = data_unit
-    compile_unit(out / 'boot_data.o', data_unit)
-    run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes.c', *o.objs, out / 'boot_data.o', '-L', o.lib)
+    wanted = re.findall(r'^unsigned char (\w+)\[', (out / 'holes0.c').read_text(), re.M)
+    relocated = guest_image.relocations(here.parent.parent, out)
+    aliases, calls, moved, unresolved = guest_image.generate(
+        o.elf, o.symbols, relocated, wanted, defs([*o.objs, o.lib], 'DRSBC'),
+        defs([*o.objs, o.lib], 'drsb'), out)
+    print('wasm_link: guest image: %d data symbols, %d function pointers, %d moved, %d unresolved'
+          % (len(aliases), len(calls), len(moved), len(unresolved)))
+    run('emcc', '-c', out / 'guest_image.s', '-o', out / 'guest_image.o')
+    fixups_unit = [out / 'guest_fixups.c', '-w -fno-builtin', []]
+    units[str(out / 'guest_fixups.o')] = fixups_unit
+    compile_unit(out / 'guest_fixups.o', fixups_unit)
+    linked = [str(out / 'guest_image.o'), *o.objs, str(out / 'guest_fixups.o')]
+    run('python3', here / 'hole_stubs.py', o.symbols, out / 'holes.c', *linked, '-L', o.lib)
     holes_unit = [out / 'holes.c', '-w', []]
     units[str(out / 'holes.o')] = holes_unit
     compile_unit(out / 'holes.o', holes_unit)
 
     adapters = {}
-    link = ['emcc', *o.objs, str(out / 'boot_data.o'), str(out / 'holes.o'), str(out / 'adapters.o'), o.lib,
+    link = ['emcc', *linked, str(out / 'holes.o'), str(out / 'adapters.o'), o.lib,
+            '-sGLOBAL_BASE=%d' % guest_image.LO,
             # guest memory comes from the flib heap (flAllocMemory), so memory must grow; NODERAWFS reads the
             # P70 capture; function pointer casts: jump tables call functions typed unlike the table
             '-sENVIRONMENT=node', '-sERROR_ON_UNDEFINED_SYMBOLS=0', '-sALLOW_MEMORY_GROWTH=1',
