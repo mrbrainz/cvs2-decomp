@@ -26,33 +26,45 @@ no 64-bit pointer cleanup) then serves every host:
 
 A later LP64 cleanup of the source is possible but is not a precondition for the port.
 
-## 2. Spike: boot_slice past Work_init (2026-11-27)
+## 2. Spike: boot_slice on wasm32 (P130, title entry in P149, 2026-11-27)
 
-`make -C port bootslice-wasm` / `boottest-wasm` (needs Emscripten and node). Same harness as the P65 native slice
-(`port/tools/boot_slice.c`, the 37 TUs of `tools/boot_tus.txt`, shims without SDL, ELF-initialised data, holes).
+`make -C port boottest-wasm [PORT_TITLE_ENTRY=<P70 capture>]` (needs Emscripten and node). Same harness as the
+P65 native slice (`port/tools/boot_slice.c`, the 37 TUs of `tools/boot_tus.txt`, shims without SDL,
+ELF-initialised data, holes), with the pad script and memory cards of the recomp P70 capture.
 
-- The P65 native build died at frame 0 in `Work_init` (host pointer cut to `s32`). The wasm32 build runs
-  `Work_init`, all of `CS_System_Init`, `CS_InitLoad` (reads the disc AFS files through the shims) and the main
-  loop to the frame limit: 800 and 3,000 frames, 13 holes reached (`AR_texture_work_start`, `AR_light_init`,
-  `camera_init`, `light_set`, `Palette_Init`, `Texture_Init`, `CS_Network_init`, `nwInit_WorkReset`,
-  `begin_render`, `camera_set_on_cockpit_grid`, `end_render`, `nfDisp_Sprite`, `FontPut`).
-- It does **not** reach the title entry (`demo_wait00`). A stack sample showed the auto-load screen
-  (`auto_load08`, `yes_no_check`); why it never advances is UNVERIFIED (P149). No P70 hash comparison yet.
-- In one 800-frame run, emscripten's exit check reported a write over address 4 (a NULL-pointer write the PS2
-  tolerates or a hole's zero result; cause UNVERIFIED, P149).
+- The P65 native build died at frame 0 in `Work_init` (host pointer cut to `s32`). The wasm32 build runs the
+  whole cold boot, the memory-card auto load and the ranking attract demo to the title entry (`demo_wait00`) at
+  frame 702; the recomp gets there at flip 701. Two runs dump identical state.
+- Against the P70 capture, `Psw` matches. `Sys` differs in two bytes, and the capture hash follows from changing
+  just those: `Sys`+0x18 (VBlank counter, one more: the host is one frame later; it already is when the ranking
+  load starts, frame 458 against flip 457; why is UNVERIFIED, P158) and `Sys`+0x54 (0 for 2: `nwInit_WorkReset`
+  is a hole, so `nwInit_UserProfile` never calls `net_rule_set`, which writes it; from the source, not traced).
+- No byte below 0x1000 changes (checked every frame), and a `-sSAFE_HEAP=1` build (`WASM_SAN`) traps nothing at
+  address 0. SAFE_HEAP sees only address 0, and the page check does not see reads.
+- 17 holes are on the path: `AR_texture_work_start`, `AR_light_init`, `camera_init`, `light_set`, `Palette_Init`,
+  `Texture_Init`, `CS_Network_init`, `nwInit_WorkReset`, `begin_render`, `camera_set_on_cockpit_grid`,
+  `end_render`, `nfDisp_Sprite`, `FontPut`, `camera_set_on_cockpit2_grid`, `plAMOGetMaterialNum`,
+  `plAMOGetModelNum`, and a stand-in for `draw_work_model_sub` (without model parsing it reads null pointers).
 
-What the host compiler needed that MWCC did not (all done on build copies, `src/` untouched):
+What the host compiler needed that MWCC did not (done on build copies, `src/` untouched):
 
 | Issue | Spike handling | Real fix |
 |---|---|---|
 | 3 of 37 TUs rejected: clashing redeclarations (`check_310540`, `key`) and MWCC `asm` functions (`cs_2DACE0`) | `tools/wasm_fix.py` | P150 |
 | functions declared as data (`extern u8 f[];` to take the address) | `wasm_fix.py` rewrites the declaration | P150 |
-| **195 call signature mismatches** (192 functions, 80 of them holes): prototypes disagree between TUs, shims and holes | generated adapters (`tools/wasm_link.py`, list in `adapters.txt`): arguments matched per register file, missing ones 0 | P150, P158 |
+| `static` matched functions named by asm-side jump tables became holes (`rank_demo00`) | exported | P150 |
+| dispatchers `table[i]();` rely on `$a0` still holding `wk`: the callee got 0 | first parameter passed | P150 |
+| wrappers matched as `void f() { g(); }` whose callers read `g`'s result (15 `bup*`): the auto load looped | return the result (`vms` only; other TUs not audited) | P150 |
+| about 194 call signature mismatches: prototypes disagree between TUs, shims and holes | generated adapters (`tools/wasm_link.py`, list in `adapters.txt`): arguments matched per register file, missing ones 0 | P150, P158 |
 | indirect calls through differently typed tables | `-sEMULATE_FUNCTION_POINTER_CASTS` (slower) | P150 |
-| asm-side data: 145 symbols whose guest addresses are not translated | bytes copied, listed at start-up | P152 |
+| asm-side data: about 145 symbols whose guest addresses are not translated | bytes copied, listed at start-up | P152 |
 
-The adapters make the program link; they do not show the behaviour matches. MIPS let a callee read whatever a
-register held, so each adapted call is a place where the host can differ (P158).
+Two harness faults found on the way: `SystemWork` sized from the partial `SYS` struct let the game overwrite the
+heap (it is 0x204 bytes), and `flInitialize`'s pad setup and `plmalloc`/`plfree` were missing. One shim fault:
+`host_paddec.c` had the good-read pad state inverted, so game code ignored all input.
+
+The adapters and rewrites make the program run; beyond the state compared above they are not proof the behaviour
+matches. MIPS let a callee read whatever a register held, so each such site is a place the host can differ (P158).
 
 ## 3. PS2Recomp services and their native replacements
 
@@ -113,7 +125,7 @@ already; it is compiled only where a group says so.
 
 ## 5. Order of work
 
-1. P149: wasm32 slice to the title entry with P70 hashes.
-2. P150 (needs the Match row) and P151 in parallel; P152 once P149 shows which tables matter.
+1. P149 (done): wasm32 slice at the title entry.
+2. P150 (needs the Match row), P151 and P152.
 3. P153 to P155: host main, picture, sound, input, saves; P156 float parity; P158 parity against the recomp.
 4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).

@@ -930,24 +930,6 @@
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
-    "id": "P149",
-    "order": 78.1,
-    "phase": "Q11",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P130"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 2"
-    ],
-    "title": "Native wasm32 slice reaches the title entry with the P70 hashes",
-    "description": "make -C port boottest-wasm runs to the frame limit and sits in the auto-load screen (auto_load08, yes_no_check) instead of reaching demo_wait00. Find why (memory card shim, pad, a hole such as FontPut or Texture_Init; UNVERIFIED), find the NULL write emscripten reports over address 4, and give the holes on the path host bodies or shims.",
-    "done_when": "boot_slice.js reaches demo_wait00 and reports Sys/Psw against the P70 capture (differences explained), with no write below address 0x1000.",
-    "origin": "P130 native source port plan (2026-11-27)"
-   },
-   {
     "id": "P150",
     "order": 78.2,
     "phase": "Q11",
@@ -961,7 +943,7 @@
      "docs/native-port.md section 2"
     ],
     "title": "ILP32-clean source: every TU compiles for wasm32 with agreeing prototypes",
-    "description": "Replace the spike fixups with source fixes that keep the build byte-identical: clashing redeclarations (check_310540, key), MWCC asm functions (cs_2DACE0 and others), functions declared as data, and the call signature mismatches (195 in the 37 boot TUs; unmeasured over all 570). Add a host compile gate over every TU. Split before starting.",
+    "description": "Replace the spike fixups (port/tools/wasm_fix.py, wasm_link.py adapters) with source fixes that keep the build byte-identical: clashing redeclarations (check_310540, key), MWCC asm functions (cs_2DACE0 and others), functions declared as data, static functions named by asm jump tables, dispatchers calling table[i]() with no argument, wrappers matched void whose callers read the result (bup* in vms; other TUs not audited), and the call signature mismatches (about 194 in the 37 boot TUs; unmeasured over all 570). Add a host compile gate over every TU. Split before starting.",
     "done_when": "All 570 TUs compile for wasm32 without wasm_fix.py edits, the link reports no signature mismatch between game TUs, indirect calls run without EMULATE_FUNCTION_POINTER_CASTS, and ninja stays byte-identical.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1112,7 +1094,7 @@
      "port/recomp/README.md Determinism replay (P27)"
     ],
     "title": "Native parity harness against the recomp, including adapted calls and live arguments",
-    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held.",
+    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458).",
     "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1169,6 +1151,7 @@
    "P142",
    "P143",
    "P144",
+   "P149",
    "P23",
    "P24",
    "P25",
