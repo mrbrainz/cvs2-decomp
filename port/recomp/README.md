@@ -924,6 +924,39 @@ from the 1x CPU frame on about 5-6% of pixels by more than 32: edges and sub-pix
 each of the nine P87 stages shows stage, fighters, HUD, effects and banners complete. The SPIR-V (Vulkan) weave and
 shaders are not built on macOS; there the presenter falls back to the CPU frame.
 
+## 4K render plugin with the original assets (P141)
+
+Plugins are data folders installed and toggled by the launcher (P146), never code (format, paths and precedence in
+docs/plugins.md). `cvs2` reads `<save dir>/plugins.json` at start (port/recomp/plugins.cpp, game_config.cpp); the
+active render plugin supplies `render_scale` (used when game.ini says `auto`; game.ini writes `auto` for 1) and the
+texture filter, passed to the GS GPU backend as `CVS2_GS_TEXFILTER`. `--plugins off` skips plugins once, `--plugins
+list` prints them; game.log names each plugin decision and where the render scale came from. The shipped plugin is
+port/plugins/cvs2-4k-upscale (`fit`, 2D `scale4x`, 3D `bilinear`). The probe never reads plugins, so the P68 run
+is the vanilla reference: 2,600 state flips and frame hashes match run_a after P141.
+
+- **Classes** (gs_gpu.cpp `record`): 2D = GS sprites, FST triangles and STQ triangles with one q on all three
+  vertices; 3D = the rest. The first build split by PRIM alone and missed the fighters: they are STQ triangle strips
+  at constant q (st00 fight: about 8 GS sprite draws a frame against about 2,000 triangles).
+- **Scale2x at decode**: the decoded RGBA (already per CLUT) is upscaled once or twice (`Tex::k`), uploaded at k x
+  the GS size, and sampled nearest at `wrap(texel) + sub-texel` (`wp0 = tex_scale` in the fragment uniforms); GS
+  size, wrap modes and texel maths stay those of the GS texture. Every size the backend derives from a texture
+  (STQ sprite setup, triangle setup) must use the GS size: the first build took the upscaled width there and the HUD
+  name labels showed the whole font page.
+- **Present mode only**: compare mode (`CVS2_GS_GPU=compare`) ignores the filters, so the 1x compare stays exact.
+
+2026-11-27, macOS arm64 (Metal), O1 probe, 4x, headless paced (`CVS2_PACE=guest`), `port/recomp/sweep/st00_C.pad`
+to flip 6000, load average about 3 (user active), one probe at a time:
+
+| run | fight flips/s | mean sleep a tick | late ticks (of ~6,000) | decode + upscale a frame | GPU frame avg |
+|---|---|---|---|---|---|
+| 4x, filters native | 59.94 | 4.8-5.1 ms | 47 | 0.93-0.97 ms decode | 1.0 ms |
+| 4x, plugin (2D scale4x, 3D bilinear) | 59.94 | 3.6-3.8 ms | 517 (worst 23.5 ms late) | 1.9-2.0 ms (of which upscale 1.0) | 1.7 ms |
+
+The fight decodes about 4.7 new textures a frame (fighter animation pages, at most 256 x 256), each upscaled to
+1024 x 1024. 4x frames with the plugin's filters on the P68 menus (mode select, character select) and fight and on
+all nine P87 stages (`sweep/st*.pad`, flip 4000) show stage, fighters, HUD, effects and banners complete with the
+palettes intact (K-Groove rage tint included).
+
 ## Native matched bodies in the fight (P85)
 
 Route step after P68: matched C replaces recompiled bodies only where pointer-safe. `tools/recomp_native_bodies.py`

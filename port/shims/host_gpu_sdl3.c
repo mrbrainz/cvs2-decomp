@@ -315,10 +315,13 @@ static void emit(GpuVtx *o, const PortHalVertex *v, float u, float vv, const uin
  * raster skips. */
 static float zrange(const PortHalState *st) { return st->zfmt == 0 ? 4294967296.0f : st->zfmt == 1 ? 16777216.0f : 65536.0f; }
 
+/* P141: GS texture size of a draw's texture (an upscaled texture is tex_scale times larger on the GPU) */
+static int gs_tex_w(const PortHalState *st) { return st->texture ? tex[st->texture].w / (st->tex_scale > 1 ? st->tex_scale : 1) : 1; }
+static int gs_tex_h(const PortHalState *st) { return st->texture ? tex[st->texture].h / (st->tex_scale > 1 ? st->tex_scale : 1) : 1; }
 static int tri_exact(GpuVtx *o, const PortHalVertex *v, const PortHalState *st) {
     float fx[3] = { v[0].x, v[1].x, v[2].x }, fy[3] = { v[0].y, v[1].y, v[2].y }, t[8];
     if (!port_rtz_tri_setup(fx, fy, t)) return 0;
-    const int tw = st->texture ? tex[st->texture].w : 1, th = st->texture ? tex[st->texture].h : 1;
+    const int tw = gs_tex_w(st), th = gs_tex_h(st);
     GpuVtx k;
     memset(&k, 0, sizeof k);
     memcpy(k.sx, t, sizeof k.sx); memcpy(k.sy, t + 4, sizeof k.sy);
@@ -370,8 +373,8 @@ static void s_draw(const PortHalBatch *b) {
             emit(o++, &p[1], u1, v0, col); emit(o++, &p[3], u1, v1, col); emit(o++, &p[2], u0, v1, col);
             if (stq) {
                 float sx[4], sy[4];
-                stq_axis(sx, a->x, c->x, u0, u1, tex[b->state.texture].w);
-                stq_axis(sy, a->y, c->y, v0, v1, tex[b->state.texture].h);
+                stq_axis(sx, a->x, c->x, u0, u1, gs_tex_w(&b->state));
+                stq_axis(sy, a->y, c->y, v0, v1, gs_tex_h(&b->state));
                 for (int k = 0; k < 6; k++) { memcpy(q0[k].sx, sx, sizeof sx); memcpy(q0[k].sy, sy, sizeof sy); }
             }
         }

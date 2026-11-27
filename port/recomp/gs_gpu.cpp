@@ -349,8 +349,15 @@ void GsGpuShadow::record(const GSPrimitiveBatch &batch, const GsRasterBackend &r
                     ++m_inv.rtt[m_pageOwner[p]];
                     break;
                 }
-            d.filter = m_filter[prim == 6u ? 0 : 1];
+            // P141 class: 2D = GS sprites, UV-addressed (PRIM FST) triangles and STQ triangles with one q on all
+            // three vertices (no perspective: the fighters are STQ triangle strips at constant q); 3D = the rest
+            const int cls = prim == 6u || st.prim.fst || (d.d.v[0].q == d.d.v[1].q && d.d.v[1].q == d.d.v[2].q) ? 0 : 1;
+            d.filter = m_filter[cls];
             d.tex = texture(st, raster, clut, d.filter == kScale4 ? 4 : d.filter == kScale2 ? 2 : 1);
+            ++m_stats.classDraws[cls];
+            m_stats.classScaled[cls] += d.tex->k > 1;
+            m_stats.maxTexW = std::max<uint64_t>(m_stats.maxTexW, d.tex->w);
+            m_stats.maxTexH = std::max<uint64_t>(m_stats.maxTexH, d.tex->h);
             uint32_t tb = 0, te = 0, fb = 0, fe = 0;
             GsRasterBackend::textureBytes(st, tb, te);
             GsRasterBackend::targetBytes(st, false, fb, fe);
@@ -614,12 +621,15 @@ void GsGpuShadow::log(uint64_t flip)
         const double nf = static_cast<double>(std::max<uint64_t>(s.frames, 1));
         std::fprintf(stderr, "[gsgpu] flip %llu: %llu frames (%llu compared, %llu exact), draws %llu (off-screen %llu, "
                      "feedback %llu, points/lines %llu); RGB-different px/frame %.1f, >8 px/frame %.2f (worst frame %llu), "
-                     "max delta %llu; textures decoded %llu (%.2f ms/frame), upscaled %llu (%.2f ms/frame); GPU frame %.2f ms avg, %.2f worst (incl. readback)\n",
+                     "max delta %llu; textures decoded %llu (%.2f ms/frame), upscaled %llu (%.2f ms/frame); textured draws sprite %llu "
+                     "(%llu upscaled), poly %llu (%llu upscaled), largest %llux%llu; GPU frame %.2f ms avg, %.2f worst (incl. readback)\n",
                      (unsigned long long)flip, (unsigned long long)s.frames, (unsigned long long)s.compared,
                      (unsigned long long)s.exactFrames, (unsigned long long)s.draws, (unsigned long long)s.offscreenDraws,
                      (unsigned long long)s.feedbackDraws, (unsigned long long)s.points, s.diffPx / n, s.bigPx / n,
                      (unsigned long long)s.worstBigPx, (unsigned long long)s.worstDelta, (unsigned long long)s.texDecoded,
-                     s.decodeMs / nf, (unsigned long long)s.texUpscaled, s.upscaleMs / nf, s.gpuMs / nf, s.worstGpuMs);
+                     s.decodeMs / nf, (unsigned long long)s.texUpscaled, s.upscaleMs / nf, (unsigned long long)s.classDraws[0], (unsigned long long)s.classScaled[0],
+                     (unsigned long long)s.classDraws[1], (unsigned long long)s.classScaled[1], (unsigned long long)s.maxTexW,
+                     (unsigned long long)s.maxTexH, s.gpuMs / nf, s.worstGpuMs);
         m_stats = Stats{};
         // P142 inventory for the same window
         std::string tl, rl;
