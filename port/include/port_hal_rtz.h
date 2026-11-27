@@ -127,6 +127,18 @@ static inline float port_rtz_tri_lerp(float a0, float a1, float a2, const float 
     return port_rtz_fma(a2, w[2], port_rtz_fma(a0, w[0], port_rtz_mul(a1, w[1])));
 }
 
+/* The raster's triangle Z: (uint32)(z0 w0 + z1 w1 + z2 w2 + 0.5) in double; here floor of the exact sum + 0.5 from float
+ * products with fma error terms and TwoSum (the shaders' tzint), exact while vertex Z < 2^24. */
+static inline float port_rtz_tri_zint(const float zz[3], const float w[3]) {
+    const float p0 = port_rtz_L(zz[0] * w[0]), p1 = port_rtz_L(zz[1] * w[1]), p2 = port_rtz_L(zz[2] * w[2]);
+    float lo = fmaf(zz[0], w[0], -p0) + fmaf(zz[1], w[1], -p1) + fmaf(zz[2], w[2], -p2), e1, e2;
+    const float s = port_rtz_two_sum(port_rtz_two_sum(p1, p0, &e1), p2, &e2);
+    lo += e1 + e2;
+    const float n = floorf(s);                            /* s - n is exact */
+    const float k = floorf(port_rtz_L(port_rtz_L(s - n) - 0.5f) + lo) + 1.0f;
+    return n + k < 0.0f ? 0.0f : n + k;
+}
+
 /* The CPU raster's STQ sprite texel coordinate (before truncation) for pixel offset i = x - unclipped x0 (or y):
  * RTZ(RTZ(RTZ(fma(d, RTZ((i + 0.5) / span), c)) / size) * size), with c = u0f, d = u1f - u0f (both RTZ). */
 static inline float port_rtz_sprite_coord(int i, float span, float c, float d, float size) {

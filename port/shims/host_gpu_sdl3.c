@@ -296,6 +296,8 @@ static void emit(GpuVtx *o, const PortHalVertex *v, float u, float vv, const uin
 /* GS triangle (rules 1): the pixel bounding box as two triangles carrying the CPU raster's setup and the vertex values
  * (shader snap 3 tests coverage and shades every pixel like gs_raster.cpp drawTriangle). Returns 0 for a triangle the
  * raster skips. */
+static float zrange(const PortHalState *st) { return st->zfmt == 0 ? 4294967296.0f : st->zfmt == 1 ? 16777216.0f : 65536.0f; }
+
 static int tri_exact(GpuVtx *o, const PortHalVertex *v, const PortHalState *st) {
     float fx[3] = { v[0].x, v[1].x, v[2].x }, fy[3] = { v[0].y, v[1].y, v[2].y }, t[8];
     if (!port_rtz_tri_setup(fx, fy, t)) return 0;
@@ -309,7 +311,7 @@ static int tri_exact(GpuVtx *o, const PortHalVertex *v, const PortHalState *st) 
         else { k.ta[i] = v[i].u * (float)tw * 16.0f; k.tb[i] = v[i].v * (float)th * 16.0f; }   /* FST: raw GS u, v */
         a[i][3] = v[i].fog;
         c[i][0] = v[i].r; c[i][1] = v[i].g; c[i][2] = v[i].b; c[i][3] = v[i].a;
-        k.zz[i] = v[i].z;
+        k.zz[i] = v[i].z * zrange(st);   /* GS units (exact for Z < 2^24) */
     }
     const float x0 = floorf(fminf(fx[0], fminf(fx[1], fx[2]))), x1 = ceilf(fmaxf(fx[0], fmaxf(fx[1], fx[2]))) + 1.0f;
     const float y0 = floorf(fminf(fy[0], fminf(fy[1], fy[2]))), y1 = ceilf(fmaxf(fy[0], fmaxf(fy[1], fy[2]))) + 1.0f;
@@ -424,7 +426,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
                         (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
-                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 0, 0,
+                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 1.0f / zrange(st), 0,
                         st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, 0, 0 };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);

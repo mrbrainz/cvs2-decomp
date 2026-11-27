@@ -62,6 +62,10 @@ std::unique_ptr<GsGpuShadow> GsGpuShadow::create()
     if (const char *e = std::getenv("CVS2_GS_GPU_LOG"))
         g->m_logEvery = std::max<uint64_t>(1, std::strtoull(e, nullptr, 0));
     g->m_dump = std::getenv("CVS2_GS_GPU_DUMP");
+    if (const char *e = std::getenv("CVS2_GS_GPU_DUMP_OVER"))
+        g->m_dumpOver = std::strtoull(e, nullptr, 0);
+    if (const char *e = std::getenv("CVS2_GS_GPU_DUMP_FROM"))
+        g->m_dumpFrom = std::strtoull(e, nullptr, 0);
     if (const char *e = std::getenv("CVS2_GS_GPU_DUMP_FLIPS"))
         for (const char *q = e; *q;)
         {
@@ -77,6 +81,33 @@ GsGpuShadow::~GsGpuShadow()
 {
     if (m_ready)
         port_hal_gpu_sdl3()->destroy();
+}
+
+void GsGpuShadow::noteTransfer(uint32_t direction, uint32_t srcBegin, uint32_t srcEnd, uint32_t dstBegin, uint32_t dstEnd,
+                               uint32_t bytes)
+{
+    auto rendered = [&](uint32_t b, uint32_t e) {
+        if (e <= b) return false;
+        for (uint32_t p = b / kPageBytes; p <= std::min<uint32_t>((e - 1u) / kPageBytes, kPages - 1u); ++p)
+            if (m_pageOwner[p]) return true;
+        return false;
+    };
+    m_inv.xfer[std::min<uint32_t>(direction, 2u)]++;
+    if (direction == 1u)
+    {
+        m_inv.l2hBytes += bytes;
+        m_inv.l2hRendered += rendered(srcBegin, srcEnd);
+    }
+    else
+    {
+        if (direction == 2u)
+            m_inv.l2lRendered += rendered(srcBegin, srcEnd);
+        if (rendered(dstBegin, dstEnd))
+            ++m_inv.uploadsOverRendered;
+        if (dstEnd > dstBegin)
+            for (uint32_t p = dstBegin / kPageBytes; p <= std::min<uint32_t>((dstEnd - 1u) / kPageBytes, kPages - 1u); ++p)
+                m_pageOwner[p] = 0;
+    }
 }
 
 void GsGpuShadow::touch(uint32_t begin, uint32_t end)
@@ -179,6 +210,14 @@ void GsGpuShadow::record(const GSPrimitiveBatch &batch, const GsRasterBackend &r
         }
         if (st.prim.tme)
         {
+            uint32_t sb = 0, se = 0;
+            GsRasterBackend::textureBytes(st, sb, se);
+            for (uint32_t p = sb / kPageBytes; se > sb && p <= std::min<uint32_t>((se - 1u) / kPageBytes, kPages - 1u); ++p)
+                if (m_pageOwner[p])
+                {
+                    ++m_inv.rtt[m_pageOwner[p]];
+                    break;
+                }
             d.tex = texture(st, raster, clut);
             uint32_t tb = 0, te = 0, fb = 0, fe = 0;
             GsRasterBackend::textureBytes(st, tb, te);
@@ -189,13 +228,25 @@ void GsGpuShadow::record(const GSPrimitiveBatch &batch, const GsRasterBackend &r
         t.draws.push_back(std::move(d));
     }
     // what this draw writes: later textures over those pages must be decoded again
+    const GSFrameReg &fr = st.context.frame;
+    const bool zw = (st.context.test & 0x10000u) && !st.context.zbuf.zmask;
+    ++m_inv.targets[fr.fbp | std::min<uint32_t>(fr.fbw, 63u) << 10 | static_cast<uint32_t>(fr.psm) << 16];
+    if (zw)
+        ++m_inv.targets[st.context.zbuf.zbp | static_cast<uint32_t>(st.context.zbuf.psm) << 16 | 1u << 31];
+    auto own = [&](uint32_t b, uint32_t e, uint32_t key) {
+        for (uint32_t p = b / kPageBytes; e > b && p <= std::min<uint32_t>((e - 1u) / kPageBytes, kPages - 1u); ++p)
+            m_pageOwner[p] = key;
+    };
     uint32_t b = 0, e = 0;
     GsRasterBackend::targetBytes(st, false, b, e);
     touch(b, e);
-    if (st.context.test & 0x10000u && !st.context.zbuf.zmask)
+    if (fr.fbmsk != 0xFFFFFFFFu)
+        own(b, e, (fr.fbp | static_cast<uint32_t>(fr.psm) << 16) | 0x40000000u);
+    if (zw)
     {
         GsRasterBackend::targetBytes(st, true, b, e);
         touch(b, e);
+        own(b, e, st.context.zbuf.zbp | static_cast<uint32_t>(st.context.zbuf.psm) << 16 | 1u << 31);
     }
 }
 
@@ -311,8 +362,8 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
     uint64_t diff = 0, big = 0;
     uint32_t worst = 0;
     std::vector<uint32_t> dimg;
-    const bool dump = m_dump && std::find(m_dumpFlips.begin(), m_dumpFlips.end(), flip) != m_dumpFlips.end();
-    if (dump)
+    bool dump = m_dump && std::find(m_dumpFlips.begin(), m_dumpFlips.end(), flip) != m_dumpFlips.end();
+    if (dump || (m_dump && m_dumpOver && m_dumpOverLeft > 0))
         dimg.assign(cpu.size(), 0);
     for (uint32_t y = 0; y < t.h && static_cast<int>(y) < oh; ++y)
         for (uint32_t x = 0; x < t.w && static_cast<int>(x) < ow; ++x)
@@ -324,10 +375,15 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
             diff += dd != 0;
             big += dd > 8;
             worst = std::max(worst, dd);
-            if (dump)
+            if (!dimg.empty())
                 dimg[static_cast<size_t>(y) * t.w + x] = dd ? (0xFF000000u | (dd > 8 ? 0xFFu : 0x60u) | (dd > 8 ? 0u : 0x6000u))
                                                             : (0xFF000000u | ((c >> 2) & 0x3F3F3Fu));
         }
+    if (!dump && m_dump && m_dumpOver && m_dumpOverLeft > 0 && big > m_dumpOver && flip >= m_dumpFrom)
+    {
+        dump = true;
+        --m_dumpOverLeft;
+    }
     ++m_stats.compared;
     m_stats.diffPx += diff;
     m_stats.bigPx += big;
@@ -388,6 +444,22 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
                      (unsigned long long)s.worstBigPx, (unsigned long long)s.worstDelta, (unsigned long long)s.texDecoded,
                      s.decodeMs / n, s.gpuMs / n, s.worstGpuMs);
         m_stats = Stats{};
+        // P142 inventory for the same window
+        std::string tl, rl;
+        std::vector<std::pair<uint32_t, uint64_t>> tv(m_inv.targets.begin(), m_inv.targets.end());
+        std::sort(tv.begin(), tv.end(), [](auto &a, auto &b) { return a.second > b.second; });
+        for (auto &[k, c] : tv)
+            tl += (k >> 31 ? " Z" : " F") + std::to_string(k & 0x3FFu) + (k >> 31 ? "" : "/" + std::to_string((k >> 10) & 0x3Fu)) +
+                  "/psm" + std::to_string((k >> 16) & 0x3Fu) + ":" + std::to_string(c);
+        for (auto &[k, c] : m_inv.rtt)
+            rl += (k >> 31 ? " Z" : " F") + std::to_string(k & 0x3FFu) + "/psm" + std::to_string((k >> 16) & 0x3Fu) + ":" + std::to_string(c);
+        std::fprintf(stderr, "[gsgpu] inventory flip %llu: targets%s; render-to-texture draws%s; transfers h2l %llu, l2l %llu "
+                     "(%llu from rendered), l2h %llu (%llu bytes, %llu from rendered), uploads over rendered %llu\n",
+                     (unsigned long long)flip, tl.c_str(), rl.empty() ? " none" : rl.c_str(), (unsigned long long)m_inv.xfer[0],
+                     (unsigned long long)m_inv.xfer[2], (unsigned long long)m_inv.l2lRendered, (unsigned long long)m_inv.xfer[1],
+                     (unsigned long long)m_inv.l2hBytes, (unsigned long long)m_inv.l2hRendered, (unsigned long long)m_inv.uploadsOverRendered);
+        m_inv.targets.clear(); m_inv.rtt.clear();
+        m_inv.xfer[0] = m_inv.xfer[1] = m_inv.xfer[2] = m_inv.l2hBytes = m_inv.l2hRendered = m_inv.l2lRendered = m_inv.uploadsOverRendered = 0;
     }
 }
 }  // namespace cvs2::recomp

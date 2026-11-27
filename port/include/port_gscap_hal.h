@@ -31,6 +31,7 @@ static inline uint32_t port_gscap_to_hal(const PortGsCapDraw *d, uint32_t textur
     st->colour_mask = d->fbmsk;
     st->sx0 = (int16_t)d->sx0; st->sx1 = (int16_t)d->sx1; st->sy0 = (int16_t)d->sy0; st->sy1 = (int16_t)d->sy1;
     const double zr = port_gscap_zrange(d->zpsm);
+    st->zfmt = (uint8_t)((d->zpsm & 0xF) > 2 ? 2 : (d->zpsm & 0xF));
     int n;
     if (d->prim == 6) { *prim = PORT_HAL_SPRITES; n = 2; }
     else if (d->prim >= 3 && d->prim <= 5) { *prim = PORT_HAL_TRIANGLES; n = 3; }
