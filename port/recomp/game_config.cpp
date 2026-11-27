@@ -152,6 +152,8 @@ GameConfig load_game_config(int argc, char **argv) {
     c.plugin_log.push_back("render scale " + scale + " (" +
                            (!cli_scale.empty() ? "--render-scale" : (c.render_scale != "auto" && c.render_scale != "1") ? "game.ini render_scale"
                             : scale != "1" ? "plugin " + plugins.render_plugin : "no render plugin") + ")");
+    if (c.plugins && !plugins.texture_pack.empty())   // P114: texpack.cpp loads it at start; a dev env value wins
+        setenv("CVS2_TEXPACK", plugins.texture_pack.c_str(), 0);
     if (c.plugins && !plugins.texture_filter.empty() && scale != "1")
         setenv("CVS2_GS_TEXFILTER", plugins.texture_filter.c_str(), 0);  // a dev env value wins
     // P97: --disc is an extracted folder (SLUS_202.46 + PS2/) or the disc image itself (ISO 9660).

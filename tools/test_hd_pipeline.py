@@ -376,6 +376,15 @@ class Regenerate(CoordinatorCase):
         cids = self.approved_run()
         man = self.assertManifest()
         self.assertEqual(man["count"], 7)
+        with open(os.path.join(self.hd, "pack", "plugin.json")) as f:          # P114 pack-level fields
+            plug = json.load(f)
+        self.assertEqual((plug["game"], plug["kind"], plug["format"], plug["texture_pack"]["scale"], plug["texture_pack"]["content"]),
+                         ("SLUS-20246", "texture-pack", 1, 4, "recipe-built"))
+        plug["name"] = "renamed by hand"
+        write_bytes(os.path.join(self.hd, "pack", "plugin.json"), json.dumps(plug).encode())
+        self.co.write_manifest()
+        with open(os.path.join(self.hd, "pack", "plugin.json")) as f:
+            self.assertEqual(json.load(f)["name"], "renamed by hand")                   # hand edits kept
         e = man["entries"]["ss/433/chars/0001_8x8"]                       # follower: the representative's candidate
         self.assertEqual((e["candidate"], e["rep_key"], e["recipe"], e["recipe_version"], e["approved_by"], e["method"]),
                          (cids["ss/433/chars/0000_8x8"], "ss/433/chars/0000_8x8", "nearest-index", 1, "user", "nearest-index"))

@@ -4,11 +4,6 @@
 extern "C" {
 #include "port_iso.h"
 }
-#ifdef __APPLE__
-#include <CommonCrypto/CommonDigest.h>
-#else
-#include <openssl/sha.h>
-#endif
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -23,25 +18,6 @@ const char expected_elf_sha256[] = "46ab088ecadb7b4542c397bdd63747931260dbc040f0
 const char retail_image_sha256[] = "61d80f0729e40ac9d598fcd3d9adadd6edbbb385b7c11defb109e076b889a7b8";
 
 namespace {
-struct Sha256 {
-#ifdef __APPLE__
-    CC_SHA256_CTX ctx;
-    Sha256() { CC_SHA256_Init(&ctx); }
-    void update(const void *p, size_t n) { CC_SHA256_Update(&ctx, p, static_cast<CC_LONG>(n)); }
-    std::string hex() { unsigned char h[32]; CC_SHA256_Final(h, &ctx); return to_hex(h); }
-#else
-    SHA256_CTX ctx;
-    Sha256() { SHA256_Init(&ctx); }
-    void update(const void *p, size_t n) { SHA256_Update(&ctx, p, n); }
-    std::string hex() { unsigned char h[32]; SHA256_Final(h, &ctx); return to_hex(h); }
-#endif
-    static std::string to_hex(const unsigned char *h) {
-        char out[65];
-        for (int i = 0; i < 32; ++i) std::snprintf(out + i * 2, 3, "%02x", h[i]);
-        return out;
-    }
-};
-
 std::vector<uint8_t> read_range(const std::string &path, uint64_t offset, uint32_t size) {
     std::ifstream in(path, std::ios::binary);
     std::vector<uint8_t> data(size);
@@ -82,22 +58,6 @@ void cd_search_file(uint8_t *ram, R5900Context *c, PS2Runtime *) {
 }
 }
 
-std::string sha256_hex(const uint8_t *data, size_t size) {
-    Sha256 s;
-    s.update(data, size);
-    return s.hex();
-}
-
-std::string sha256_file(const std::string &path) {
-    std::ifstream in(path, std::ios::binary);
-    if (!in) throw std::runtime_error("Cannot open " + path);
-    std::vector<char> block(1 << 20);
-    Sha256 s;
-    while (in.read(block.data(), static_cast<std::streamsize>(block.size())) || in.gcount())
-        s.update(block.data(), static_cast<size_t>(in.gcount()));
-    if (in.bad()) throw std::runtime_error("Could not read " + path);
-    return s.hex();
-}
 
 bool is_disc_image(const std::string &path) {
     std::error_code ec;

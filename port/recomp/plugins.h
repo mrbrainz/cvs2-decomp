@@ -34,6 +34,7 @@ struct PluginSet {
     std::vector<std::string> log;      // one line per decision, for game.log
     // the active render plugin's settings ("" = none): render_scale 1-5|fit, texture filter spec for gs_gpu
     std::string render_scale, texture_filter, render_plugin;
+    std::string texture_pack;          // P114: folder of the active texture pack ("" = none)
 };
 
 // Validates one manifest; returns the refusal reason or "".
