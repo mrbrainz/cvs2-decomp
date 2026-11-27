@@ -129,16 +129,48 @@ module under node and natively.
 - **Waiting.** There is no sleep import: the module waits for the 60 Hz tick by polling the clock, so a core stays
   busy (user time equals wall time), under node too. The host main needs one (P153).
 
-### FP rounding mode
+### EE float behaviour (P156, 2026-11-27)
 
-The host mode applies to the translated code. It is compiled with `-frounding-math -ffp-contract=off` (no fused
-multiply-add in the binary). With `WASM_FP_RZ=1` (round toward zero for the whole run) the test module's division,
-addition, square root, int to float and double to float results change to the toward-zero values; the slice reaches
-the same dump, and 105 bytes of float data differ in memory from the node run, the same under both translators.
+**Explicit operations, not a host rounding mode.** wasm has no rounding mode, so a host mode would make node and
+native differ; it would also chop the libm and `printf` compiled into the module and the doubles, which are
+soft-float on the PS2 and round to nearest. P151's `WASM_FP_RZ` is removed. The module and its translation run
+with the default round-to-nearest mode and `-ffp-contract=off`.
 
-Limits for P156: the mode also reaches libm and `printf` compiled into the module; `f32.nearest`/`f64.nearest`
-would follow it too (the slice's module has none); saturation, `div.s` rounding and the EE's lack of infinities,
-NaNs and denormals are not covered by a rounding mode.
+`port/tools/ee_float_ir.py` compiles guest code in two steps: LLVM IR before any optimisation, then every `float`
+operation that differs is replaced by a call into `port/include/ee_float.h` and the IR is compiled (the calls
+inline). A float operation it does not model (vectors, fused ops, 64-bit integer conversions) stops the build.
+Rewritten: the matched TUs, `game/live_arg.c`, `shims/host_math.c` (flib math) and the libm below. Unchanged:
+double work, compares, negation, the other shims, host libc.
+
+| Operation | Behaviour (the recomp's, `port/recomp/README.md` FPU) |
+|---|---|
+| add, sub | smaller operand masked to one guard bit, result chopped |
+| mul, sqrt, int to float | chopped (`flSqrt` and `sqrt.s`) |
+| div | rounded to nearest |
+| exponent 255, denormals | PS2Recomp's: saturate / flush in the same cases. A host-range overflow of add, sub or mul stops at `0x7F7FFFFF`, as it does in the recomp |
+| float to int, game code | the MWCC helpers `fptosi`/`fptoui` (TU `fpcmp` asm): NaN 0, saturating, `fptoui` of a negative 0; the shim bodies in `host_impl.c` do the same |
+| float to int, library code | `cvt.w.s`: truncates, saturates by sign |
+| double to float, library code | the NaN of `powf`'s error path becomes `0x7FB00000` (libgcc `dptofp`) |
+
+**libm.** `tanf atanf sinf cosf powf sqrtf` and their kernels are newlib 1.9.0, a shallow submodule at
+`port/third_party/newlib` (`git submodule update --init port/third_party/newlib`), built by `tools/wasm_libm.sh`
+with `_XOPEN_MODE` (the retail `__fdlib_version` 0x3C0EB8 is 1) and linked in front of Emscripten's libm.
+
+**Evidence.**
+
+- `make -C port fputest` (part of `boottest-native`): the 13 checks of `port/recomp/fpu_cases.txt` pass under node
+  and natively with equal output. `fog_enable_set` 0x13FB10 is still asm, so the harness (`tools/fpu_test.c`)
+  carries its arithmetic; the other cases call the `fl*` functions.
+- 170,000 random `flTan`, `flSin`, `flCos`, `flArcTan`, `flPow` and `flSqrt` inputs (`flSqrt` non-negative finite
+  only) gave the same output lines from the recomp (`CVS2_FPU_TEST`), node and wasm2c. One-off run, 2026-11-27.
+- `tools/test_ee_float.py`: `ee_float.h` equals `ee_fpu.h` plus the PS2Recomp helpers bit for bit over 24 million
+  add/sub/mul/div/sqrt/conversion comparisons on edge and random patterns (needs the local PS2Recomp headers).
+- The title-entry slice dumps the same `Sys` and `Psw` as before the change, with both card states.
+
+**Not covered / UNVERIFIED.** The slice reaches little float code, and guest float data has not been compared
+with the recomp's memory. flib matrix and vector math in `host_math.c` now rounds like the EE but its operation
+order has not been compared with the VU0 code. Other shims, double-precision libm calls and double to int are
+host behaviour. Float constant expressions are folded by clang (nearest), assumed equal to MWCC's.
 
 ### Translator choice and frame time
 
@@ -151,6 +183,9 @@ Apple silicon macOS, 702 frames, three runs each, load average 3-4. Time is one 
 | **wasm2c** | 569-573 | 0.12 | 2.8 | yes (guard pages) |
 | w2c2, `W2C2_RUNTIME_CHECKS=1` | 1115-1129 | 0.63 | 4.8 | yes |
 | w2c2, no checks (its default) | 643-646 | 0.11-0.13 | 3.3-3.4 | no |
+
+With the explicit float operations (P156, load average 4.5, three runs): wasm2c 600-637 ms, median 0.17 ms a
+frame, p95 3.0; node 1088-1190 ms, median 0.57-0.59.
 
 Each run also has one frame of about 67 ms (cause UNVERIFIED). **wasm2c is the default**: fastest, with checks, and
 packaged. w2c2 stays as a second translator.
@@ -195,7 +230,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 | `libgraph` / double buffer (`reset_graph`, `set_def_dbuff_dc`, `display`, `make_load_image`, `flip`) | host window and present | P154 |
 | VU1 interpreter and translated microprograms (P92/P110/P111) | not used: `flExecuteClay` drawn by `host_clay` / `host_motion` | P154 |
 | VU0 macro mode, MMI, `lq/sq` | no game use beyond struct copies; flib/libvu0 math is `host_math.c` | none |
-| EE FPU rounding and special values (P07, `ee_fpu.h`), game libm (`tanf`, `atanf`, `powf`) | host FP mode on the translated code (section 3) or explicit ops | P156 |
+| EE FPU rounding and special values (P07, `ee_fpu.h`), game libm (`tanf`, `atanf`, `powf`) | explicit operations and newlib (section 3, done) | P156 |
 | flib init, heap and misc thunks (`flInitialize` and resume slots, `flAllocMemory`, `flGetFrame`, `copy`, `square_root`, `flMeltTransTerminate`, `BMP_2`/`PIC_2` refusals) | `host_mem.c`, shims | P154 |
 | Texture packs and render plugins (P113/P114/P144) | same data formats at the new HAL | P154 |
 | IOP, SIF, RPC, IRX loading (`sif_load_module`, P109) | none | none |
@@ -215,7 +250,7 @@ already; it is compiled only where a group says so.
 | Group | TUs | Native treatment | Ticket |
 |---|---|---|---|
 | Host C runtime: newlib stdio/string/malloc | `abort abs assert calloc close quorem errno fclose fflush cleanup fiprintf sflags fopen fputc fputs free_117340 fseek fstat sfvwrite fwalk setlocale lseek smakebuf malloc_1183D0 malloc_118408 mbtowc memchr memcmp memcpy memmove memset malloc_119208 balloc open printf read lflush sbrk init_11A580 kill sprintf sread strcasecmp strcat strchr strcmp strcpy strcspn strlen strncat strncmp strncpy strstr strupr vfiprintf vfprintf vsprintf swbuf write swsetup` | host libc; check Shift-JIS and float formatting where output matters | P155 |
-| libm and libgcc soft float / 64-bit | `ieee754_1102B0 ieee754_1105E8 ieee754_110B08 ieee754_110E10 ieee754_1116A0 ieee754_111A80 kernel_111BB8 kernel_111E08 kernel_112970 kernel_112B48 kernel_112CA0 kernel_1135F0 kernel_1136F8 atan copysign cos fabs floor isinf isnan matherr rint scalbn sin atanf copysignf cosf fabsf finitef floorf isnanf scalbnf sinf tanf atan2 sqrt powf sqrtf divdi3 fixunsdfdi floatdidf moddi3 muldi3 udivdi3 umoddi3 pack fpadd fpcmp` | compiler runtime for integer and double helpers; float libm must reproduce the game's newlib results | P156 |
+| libm and libgcc soft float / 64-bit | `ieee754_1102B0 ieee754_1105E8 ieee754_110B08 ieee754_110E10 ieee754_1116A0 ieee754_111A80 kernel_111BB8 kernel_111E08 kernel_112970 kernel_112B48 kernel_112CA0 kernel_1135F0 kernel_1136F8 atan copysign cos fabs floor isinf isnan matherr rint scalbn sin atanf copysignf cosf fabsf finitef floorf isnanf scalbnf sinf tanf atan2 sqrt powf sqrtf divdi3 fixunsdfdi floatdidf moddi3 muldi3 udivdi3 umoddi3 pack fpadd fpcmp` | compiler runtime for integer and double helpers; float libm is newlib with EE float operations (section 3) | P156 |
 | Not needed: boot, kernel, SIF/IOP, debug (used only beneath replaced APIs) | `crt0 rfu000 sceresetttyinit scesdc disableintc topthread scedeci2open queueinit kputchar scesifsendcmd request scefs scesifinitiopheap lf scesifresetiop dintr supplement` | not linked; `FlushCache` no-op; `sceSifCallRpc` game callers belong to the hidden groups (UNVERIFIED per caller) | P159 |
 | libgraph, libdma, libvu0 | `scegsresetgraph scegsresetpath scegssetdefdispenv scegsputdispenv scegszbufaddr scegssetdefdrawenv scegssetdefclear scegsputdrawenv scegssyncv scegssyncpath scegssetdefloadimage scegssetdefstoreimage scegsexecloadimage scegsexecstoreimage scegssyncvcallback scegssethalfoffset scegssetdefdrawenv2 scegssethalfoffset2 scegssetdefdbuffdc scegsswapdbuffdc memclr scevu0applymatrix` | `stubs_graph`, `stubs_dma`, `stubs_vu0`, `host_math`, `host_time`; bodies only where the game calls them | P154 |
 | libcdvd, libpad, libmc | `scecd scecdread scecdgeterror scecdbreak scecdreadclock send scemcinit` | `host_file`/`host_iso`, `host_pad`, `host_mcglue` | P155 |
@@ -232,5 +267,5 @@ already; it is compiled only where a group says so.
 
 1. P149 (done): wasm32 slice at the title entry.
 2. P151 and P152 (done, sections 3 and 2); P150 (needs the Match row).
-3. P153 to P155: host main, picture, sound, input, saves; P156 float parity; P158 parity against the recomp.
+3. P153 to P155: host main, picture, sound, input, saves; P156 float parity (done); P158 parity against the recomp.
 4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).

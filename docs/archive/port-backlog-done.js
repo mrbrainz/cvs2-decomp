@@ -2098,5 +2098,25 @@
   "done_when": "The start-up unresolved list is empty for the full link, or each remaining entry is shown to be non-pointer data.",
   "origin": "P130 native source port plan (2026-11-27)",
   "note": "Done 2026-11-27 (user chose original addresses over typed tables): the wasm32 build holds data and bss at 0x37C780-0x56B300, writes 10,208 function pointers at start-up, and port_data_unresolved is empty, also with all src and shim definitions taken as moved; 6 relocated words reviewed as non-pointers. A save on the memory card now loads as in the recomp. docs/native-port.md section 2."
+ },
+ {
+  "id": "P156",
+  "order": 78.8,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P151"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 4",
+   "port/recomp/README.md FPU (P07)"
+  ],
+  "title": "Native EE float behaviour: rounding, saturation, division and the game libm",
+  "description": "The recomp chops, saturates cvt.w.s, rounds div.s to nearest and runs the game newlib tanf/atanf/powf. The host FP mode applies to the translated code (WASM_FP_RZ, P151) and also reaches the module libm and printf: choose it or explicit operations, and provide libm results equal to the game newlib (a third-party source goes in a submodule).",
+  "done_when": "port/recomp/fpu_cases.txt and the libm cases pass in the native build.",
+  "origin": "P130 native source port plan (2026-11-27)",
+  "note": "2026-11-27: explicit EE operations (tools/ee_float_ir.py, include/ee_float.h) instead of a host rounding mode; newlib 1.9.0 submodule (user approved). make fputest: recomp fpu_cases.txt pass under node and wasm2c; 170,000 random libm inputs equal the recomp. docs/native-port.md section 3."
  }
 ];
