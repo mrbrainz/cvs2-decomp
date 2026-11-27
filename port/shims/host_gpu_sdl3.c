@@ -46,6 +46,7 @@ static int npipes;
 static struct { SDL_GPUTexture *t; int w, h; } tex[MAX_TEX];
 static int vw, vh, tw_, th_;
 static float scale = 1.0f, scale_y = 1.0f;
+static int fast_math;   /* P143: above 1x the shader's RTZ helpers use plain float maths (CVS2_GS_EXACT=1 keeps them exact) */
 static bool headless;
 static SDL_GPUCommandBuffer *cmd;
 static SDL_GPURenderPass *pass;
@@ -96,6 +97,7 @@ static bool s_create(const PortHalTargetDesc *d) {
     scale = d->render_scale > 0 ? d->render_scale : 1.0f;
     scale_y = d->render_scale_y > 0 ? d->render_scale_y : scale;
     tw_ = (int)lroundf(vw * scale); th_ = (int)lroundf(vh * scale_y);
+    { const char *e = getenv("CVS2_GS_EXACT"); fast_math = (scale > 1.0f || scale_y > 1.0f) && !(e && *e == '1'); }
     headless = d->headless;
     /* the GPU device needs video even with no window */
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return false; }
@@ -442,7 +444,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
                         (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
                         0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 1.0f / zrange(st), 1.0f / scale_y,
-                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, 0, 0 };
+                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, 0, fast_math };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
     }
@@ -463,6 +465,11 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
             bi.filter = SDL_GPU_FILTER_NEAREST;
             SDL_BlitGPUTexture(cmd, &bi);
         }
+    }
+    if (!out) {   /* P143: nothing to read back, so the CPU does not wait for the GPU */
+        SDL_SubmitGPUCommandBuffer(cmd);
+        cmd = NULL;
+        return;
     }
     SDL_GPUFence *fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
     SDL_WaitForGPUFences(dev, true, &fence, 1);

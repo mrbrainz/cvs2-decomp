@@ -526,7 +526,11 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
         {   // P143: CVS2_GS_GPU=on presents the GPU frame (render scale N) woven with the parity chosen above
             static const bool weave = [] { const char *e = std::getenv("CVS2_WEAVE"); return !(e && e[0] == '0'); }();
             static const bool adaptive = [] { const char *e = std::getenv("CVS2_DEINT"); return !(e && e[0] == '0'); }();
-            if (!cvs2::recomp::gs_gpu_present(srcFbp, g_weave.last < 0 ? 0 : g_weave.last, !weave ? 2 : adaptive ? 1 : 0))
+            // Without CPU drawing the VRAM frame is empty, so the parity is the vsync-tick parity the CPU weave
+            // matches on every fight flip (P58).
+            const int parity = !cvs2::recomp::gs_gpu_cpu_draws() && state_ee ? int(state_ee->currentVSyncTick() & 1u)
+                                                                             : (g_weave.last < 0 ? 0 : g_weave.last);
+            if (!cvs2::recomp::gs_gpu_present(srcFbp, parity, !weave ? 2 : adaptive ? 1 : 0))
                 port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
         }
         if (!report_root.empty()) {  // P102: the last presented frame goes into a report (a swap, no copy)
