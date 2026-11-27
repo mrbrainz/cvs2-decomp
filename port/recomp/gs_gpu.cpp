@@ -69,6 +69,24 @@ std::unique_ptr<GsGpuShadow> GsGpuShadow::create()
         g->m_scale = !std::strcmp(e, "fit") ? 0 : std::clamp(std::atoi(e), 1, 5);
     if (!presentMode)
         g->m_scale = 1;   // the compare reads the target back at 1x
+    if (const char *e = std::getenv("CVS2_GS_TEXFILTER"); e && presentMode)   // P141 (compare mode stays exact)
+        for (std::string item; *e; e += *e == ',')
+        {
+            const char *q = std::strchr(e, ',');
+            item.assign(e, q ? q : e + std::strlen(e));
+            e += item.size();
+            const size_t eq = item.find('=');
+            const std::string cls = item.substr(0, eq), mode = eq == std::string::npos ? "" : item.substr(eq + 1);
+            static const char *const names[] = {"native", "nearest", "bilinear", "scale2x", "scale4x"};
+            int m = -1;
+            for (int i = 0; i < 5; ++i)
+                if (mode == names[i]) m = i;
+            const int c = cls == "sprite" ? 0 : cls == "poly" ? 1 : -1;
+            if (m < 0 || c < 0)
+                std::fprintf(stderr, "[gsgpu] CVS2_GS_TEXFILTER: ignored '%s' (sprite|poly=native|nearest|bilinear|scale2x|scale4x)\n", item.c_str());
+            else
+                g->m_filter[c] = static_cast<uint8_t>(m);
+        }
     if (presentMode)
         s_presenter = g.get();
     if (const char *e = std::getenv("CVS2_GS_GPU_LOG"))
@@ -89,6 +107,11 @@ std::unique_ptr<GsGpuShadow> GsGpuShadow::create()
         std::fprintf(stderr, "[gsgpu] GS GPU backend: present mode (GPU frame presented at %s; %s)\n",
                      g->m_scale ? (std::to_string(g->m_scale) + "x").c_str() : "fit",
                      g->m_keepCpu ? "the CPU raster still draws (CVS2_GS_CPU=1)" : "the CPU raster does not draw");
+    if (presentMode && (g->m_filter[0] || g->m_filter[1]))
+    {
+        static const char *const names[] = {"native", "nearest", "bilinear", "scale2x", "scale4x"};
+        std::fprintf(stderr, "[gsgpu] texture filter: sprite %s, poly %s\n", names[g->m_filter[0]], names[g->m_filter[1]]);
+    }
     else
         std::fprintf(stderr, "[gsgpu] GS GPU backend: compare mode (CPU raster presents; GPU frames are drawn and compared)\n");
     return g;
@@ -188,14 +211,47 @@ bool GsGpuShadow::fresh(const Tex &t) const
     return true;
 }
 
+namespace
+{
+// P141: Scale2x (AdvMAME2x) of a w x h RGBA image; edges repeat the border texel. Outputs only input values.
+void scale2x(const std::vector<uint32_t> &in, int w, int h, std::vector<uint32_t> &out)
+{
+    out.resize(static_cast<size_t>(w) * h * 4);
+    const int ow = w * 2;
+    for (int y = 0; y < h; ++y)
+    {
+        const uint32_t *r = &in[static_cast<size_t>(y) * w];
+        const uint32_t *up = &in[static_cast<size_t>(y > 0 ? y - 1 : y) * w];
+        const uint32_t *dn = &in[static_cast<size_t>(y + 1 < h ? y + 1 : y) * w];
+        uint32_t *o0 = &out[static_cast<size_t>(2 * y) * ow], *o1 = o0 + ow;
+        for (int x = 0; x < w; ++x)
+        {
+            const uint32_t p = r[x], a = up[x], d = dn[x], c = r[x > 0 ? x - 1 : x], b = r[x + 1 < w ? x + 1 : x];
+            uint32_t e0 = p, e1 = p, e2 = p, e3 = p;
+            if (a != d && c != b)
+            {
+                if (c == a) e0 = a;
+                if (a == b) e1 = b;
+                if (c == d) e2 = c;
+                if (b == d) e3 = d;
+            }
+            o0[2 * x] = e0; o0[2 * x + 1] = e1; o1[2 * x] = e2; o1[2 * x + 1] = e3;
+        }
+    }
+}
+constexpr size_t kMaxUpscaledTexels = 2048u * 2048u;   // 16 MiB a texture; larger ones get fewer passes
+}
+
 std::shared_ptr<GsGpuShadow::Tex> GsGpuShadow::texture(const GSDrawState &st, const GsRasterBackend &raster,
-                                                       const uint16_t *clut)
+                                                       const uint16_t *clut, int k)
 {
     const GSTex0Reg &t0 = st.context.tex0;
     uint64_t key = 1469598103934665603ull;
     key = mix(key, t0.tbp0); key = mix(key, t0.tbw); key = mix(key, t0.psm);
     key = mix(key, st.textureWidth); key = mix(key, st.textureHeight);
     key = mix(key, st.texa.ta0 | st.texa.ta1 << 8 | (st.texa.aem ? 1u << 16 : 0u));
+    if (k > 1)
+        key = mix(key, 0x5C41E000u | static_cast<uint32_t>(k));   // P141: the upscaled copy is its own entry
     if (indexed(t0.psm))
     {
         const uint16_t *c = clut ? clut : raster.clut().data();
@@ -216,6 +272,20 @@ std::shared_ptr<GsGpuShadow::Tex> GsGpuShadow::texture(const GSDrawState &st, co
     tex->w = std::max<int>(1, st.textureWidth);
     tex->h = std::max<int>(1, st.textureHeight);
     raster.decodeTexture(st, clut, tex->px);
+    if (k > 1)
+    {
+        const auto u0 = Clock::now();
+        std::vector<uint32_t> tmp;
+        while (tex->k < k && static_cast<size_t>(tex->w * tex->k * 2) * (tex->h * tex->k * 2) <= kMaxUpscaledTexels)
+        {
+            scale2x(tex->px, tex->w * tex->k, tex->h * tex->k, tmp);
+            tex->px.swap(tmp);
+            tex->k *= 2;
+        }
+        if (tex->k > 1)
+            ++m_stats.texUpscaled;
+        m_stats.upscaleMs += msSince(u0);
+    }
     uint32_t b = 0, e = 0;
     GsRasterBackend::textureBytes(st, b, e);
     tex->firstPage = std::min(b / kPageBytes, kPages - 1u);
@@ -279,7 +349,8 @@ void GsGpuShadow::record(const GSPrimitiveBatch &batch, const GsRasterBackend &r
                     ++m_inv.rtt[m_pageOwner[p]];
                     break;
                 }
-            d.tex = texture(st, raster, clut);
+            d.filter = m_filter[prim == 6u ? 0 : 1];
+            d.tex = texture(st, raster, clut, d.filter == kScale4 ? 4 : d.filter == kScale2 ? 2 : 1);
             uint32_t tb = 0, te = 0, fb = 0, fe = 0;
             GsRasterBackend::textureBytes(st, tb, te);
             GsRasterBackend::targetBytes(st, false, fb, fe);
@@ -381,7 +452,7 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
             d.tex->lastFrame = m_frame;
             if (!d.tex->handle)
             {
-                d.tex->handle = gpu->texture_create(d.tex->w, d.tex->h, d.tex->px.data());
+                d.tex->handle = gpu->texture_create(d.tex->w * d.tex->k, d.tex->h * d.tex->k, d.tex->px.data());
                 if (d.tex->handle)
                     m_live.push_back(d.tex);
                 else
@@ -419,6 +490,12 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
         PortHalVertex v[3];
         PortHalPrim pr;
         const uint32_t n = port_gscap_to_hal(&d.d, d.tex ? d.tex->handle : 0, d.fogcol, &st, v, &pr);
+        if (d.tex && d.filter)   // P141 texture filter for this draw's class
+        {
+            if (d.filter == kNearest || d.tex->k > 1) st.linear = 0;
+            else if (d.filter == kBilinear) st.linear = 1;
+            st.tex_scale = static_cast<uint8_t>(d.tex->k);
+        }
         if (n)
             port_hal_submit(pr, &st, v, n);
     }
@@ -537,12 +614,12 @@ void GsGpuShadow::log(uint64_t flip)
         const double nf = static_cast<double>(std::max<uint64_t>(s.frames, 1));
         std::fprintf(stderr, "[gsgpu] flip %llu: %llu frames (%llu compared, %llu exact), draws %llu (off-screen %llu, "
                      "feedback %llu, points/lines %llu); RGB-different px/frame %.1f, >8 px/frame %.2f (worst frame %llu), "
-                     "max delta %llu; textures decoded %llu (%.2f ms/frame); GPU frame %.2f ms avg, %.2f worst (incl. readback)\n",
+                     "max delta %llu; textures decoded %llu (%.2f ms/frame), upscaled %llu (%.2f ms/frame); GPU frame %.2f ms avg, %.2f worst (incl. readback)\n",
                      (unsigned long long)flip, (unsigned long long)s.frames, (unsigned long long)s.compared,
                      (unsigned long long)s.exactFrames, (unsigned long long)s.draws, (unsigned long long)s.offscreenDraws,
                      (unsigned long long)s.feedbackDraws, (unsigned long long)s.points, s.diffPx / n, s.bigPx / n,
                      (unsigned long long)s.worstBigPx, (unsigned long long)s.worstDelta, (unsigned long long)s.texDecoded,
-                     s.decodeMs / nf, s.gpuMs / nf, s.worstGpuMs);
+                     s.decodeMs / nf, (unsigned long long)s.texUpscaled, s.upscaleMs / nf, s.gpuMs / nf, s.worstGpuMs);
         m_stats = Stats{};
         // P142 inventory for the same window
         std::string tl, rl;

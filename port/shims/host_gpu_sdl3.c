@@ -439,12 +439,13 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         if (sc.w <= 0 || sc.h <= 0) continue;
         SDL_SetGPUScissor(pass, &sc);
         SDL_GPUTexture *t = (st->texture && st->texture < MAX_TEX && tex[st->texture].t) ? tex[st->texture].t : dummy;
+        const int ts_ = st->tex_scale > 1 && t != dummy ? st->tex_scale : 1;   /* P141 upscaled texture */
         SDL_GPUTextureSamplerBinding tsb = { t, samp[st->linear && !st->rules ? 1 : 0][st->clamp_u][st->clamp_v] };
         SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
-                        (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
+                        (float)(t == dummy ? 1 : tex[st->texture].w / ts_), (float)(t == dummy ? 1 : tex[st->texture].h / ts_), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
                         0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 1.0f / zrange(st), 1.0f / scale_y,
-                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, 0, fast_math };
+                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, ts_, fast_math };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
     }

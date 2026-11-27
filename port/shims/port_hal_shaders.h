@@ -17,7 +17,9 @@
  * MODULATE = min(255, t * c >> 7) etc.; output alpha a / 128 (see host_gpu_sdl3.c).
  * linear = 2 replays GS draws with four point samples and GS-style channel rounding (exact RTZ chain of the raster's
  * lerpChannel for snap 2/3);
- * linear = 1 keeps the native front end's hardware linear filter. */
+ * linear = 1 keeps the native front end's hardware linear filter.
+ * wp0 > 1 (P141): the texture was upscaled wp0 times at upload (Scale2x); tex_w/tex_h stay the GS size, so the GS
+ * texel maths and wrap modes are unchanged and the sub-texel position picks the upscaled texel (nearest). */
 #ifndef PORT_HAL_SHADERS_H
 #define PORT_HAL_SHADERS_H
 
@@ -97,7 +99,7 @@ static const char port_hal_msl[] =
 "      float4 d = tx.sample(sm, (wrap2(ij + float2(1.0,1.0), sz, u) + 0.5) / sz) * 255.0;\n"
 "      t = u.snap >= 2 ? float4(rbil1(a.x, b.x, c0.x, d.x, f, z), rbil1(a.y, b.y, c0.y, d.y, f, z), rbil1(a.z, b.z, c0.z, d.z, f, z), rbil1(a.w, b.w, c0.w, d.w, f, z))\n"
 "                      : floor(mix(mix(a,b,f.x),mix(c0,d,f.x),f.y) + 0.5);\n"
-"    } else t = floor(tx.sample(sm, u.linear != 0.0 ? uv : (wrap2(tc, sz, u) + 0.5) / sz) * 255.0 + 0.5);\n"
+"    } else t = floor(tx.sample(sm, u.linear != 0.0 ? uv : (wrap2(tc, sz, u) + (u.wp0 > 1 ? clamp(ts - tc, 0.0, 0.999) : 0.5)) / sz) * 255.0 + 0.5);\n"
 "    if (u.tfx == 0) { o.rgb = min(floor(t.rgb * c.rgb / 128.0), 255.0); o.a = u.tcc != 0 ? min(floor(t.a * c.a / 128.0), 255.0) : c.a; }\n"
 "    else if (u.tfx == 1) { o.rgb = t.rgb; o.a = u.tcc != 0 ? t.a : c.a; }\n"
 "    else { o.rgb = min(floor(t.rgb * c.rgb / 128.0) + c.a, 255.0); o.a = u.tcc != 0 ? (u.tfx == 2 ? min(t.a + c.a, 255.0) : t.a) : c.a; }\n"
@@ -188,7 +190,7 @@ static const char port_hal_glsl_fs[] =
 "      vec4 d = texture(tx, (wrap2(ij + vec2(1.0,1.0), sz) + 0.5) / sz) * 255.0;\n"
 "      t = snap >= 2 ? vec4(rbil1(a.x, b.x, c0.x, d.x, f, z), rbil1(a.y, b.y, c0.y, d.y, f, z), rbil1(a.z, b.z, c0.z, d.z, f, z), rbil1(a.w, b.w, c0.w, d.w, f, z))\n"
 "                    : floor(mix(mix(a,b,f.x),mix(c0,d,f.x),f.y) + 0.5);\n"
-"    } else t = floor(texture(tx, linear != 0.0 ? uv : (wrap2(tc, sz) + 0.5) / sz) * 255.0 + 0.5);\n"
+"    } else t = floor(texture(tx, linear != 0.0 ? uv : (wrap2(tc, sz) + (wp0 > 1 ? clamp(ts - tc, 0.0, 0.999) : vec2(0.5))) / sz) * 255.0 + 0.5);\n"
 "    if (tfx == 0) { o.rgb = min(floor(t.rgb * c.rgb / 128.0), 255.0); o.a = tcc != 0 ? min(floor(t.a * c.a / 128.0), 255.0) : c.a; }\n"
 "    else if (tfx == 1) { o.rgb = t.rgb; o.a = tcc != 0 ? t.a : c.a; }\n"
 "    else { o.rgb = min(floor(t.rgb * c.rgb / 128.0) + c.a, 255.0); o.a = tcc != 0 ? (tfx == 2 ? min(t.a + c.a, 255.0) : t.a) : c.a; }\n"
