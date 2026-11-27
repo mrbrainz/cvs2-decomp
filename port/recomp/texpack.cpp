@@ -1,6 +1,8 @@
 // P114: texture pack loader (texpack.h, docs/plugins.md).
 #include "texpack.h"
 #include "sha256.h"
+#include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -103,7 +105,107 @@ std::unique_ptr<TexturePack> TexturePack::load(const std::string &dir) {
         p.m_sha[key] = sha;
         if (!fs::exists(root / (key + ".png"))) ++p.m_missingFiles;
     }
+    if (const char *mb = std::getenv("CVS2_TEXPACK_CACHE_MB")) p.m_cacheMax = static_cast<size_t>(std::max(64, std::atoi(mb))) << 20;
+    p.load_index((root / t.str("index", "index.json")).string());
     return pp;
+}
+
+void TexturePack::load_index(const std::string &file) {
+    if (!fs::exists(file)) {
+        std::fprintf(stderr, "[texpack] %s: no %s (tools/hd_pack_index.py): images cannot be found in GS memory\n",
+                     m_id.c_str(), fs::path(file).filename().string().c_str());
+        return;
+    }
+    Json j;
+    try { j = parse_json(read_text(file)); }
+    catch (const std::exception &e) { std::fprintf(stderr, "[texpack] %s: %s ignored: %s\n", m_id.c_str(), file.c_str(), e.what()); return; }
+    const Json *schema = j.get("schema"), *entries = j.get("entries");
+    if (!schema || schema->n != 1 || j.str("hash") != "fnv1a64" || !entries || entries->kind != Json::Object) {
+        std::fprintf(stderr, "[texpack] %s: %s has an unknown schema or hash: ignored\n", m_id.c_str(), file.c_str());
+        return;
+    }
+    size_t noIndex = 0;
+    for (const auto &[key, sha] : m_sha) {
+        const Json *e = entries->get(key);
+        if (!e) { ++noIndex; continue; }
+        const int w = static_cast<int>(e->get("w") ? e->get("w")->n : 0), h = static_cast<int>(e->get("h") ? e->get("h")->n : 0);
+        m_orig[key] = {w, h};
+        const bool sprite = key.rfind("ss/", 0) == 0;
+        if (const Json *tiles = e->get("tiles"); tiles && tiles->kind == Json::Array)
+            for (const Json &t : tiles->a) {
+                if (t.kind != Json::Array || t.a.size() != 5 || t.a[4].kind != Json::String) continue;
+                Tile tl{key, int(t.a[0].n), int(t.a[1].n), int(t.a[2].n), int(t.a[3].n)};
+                const uint64_t hash = std::strtoull(t.a[4].s.c_str(), nullptr, 16);
+                if (!m_tiles.emplace(hash, tl).second) { ++m_collisions; continue; }
+                if (sprite && tl.w == tl.h) {
+                    if (std::find(m_blockSizes.begin(), m_blockSizes.end(), tl.w) == m_blockSizes.end()) m_blockSizes.push_back(tl.w);
+                } else if (tl.x == 0 && tl.y == 0) {
+                    if (std::find(m_originSizes.begin(), m_originSizes.end(), std::make_pair(tl.w, tl.h)) == m_originSizes.end())
+                        m_originSizes.emplace_back(tl.w, tl.h);
+                }
+            }
+    }
+    std::sort(m_blockSizes.begin(), m_blockSizes.end());
+    std::fprintf(stderr, "[texpack] %s: index %zu tiles (%zu duplicate sources), %zu origin sizes, block sizes",
+                 m_id.c_str(), m_tiles.size(), m_collisions, m_originSizes.size());
+    for (int s : m_blockSizes) std::fprintf(stderr, " %d", s);
+    std::fprintf(stderr, "; %zu pack keys not indexed\n", noIndex);
+}
+
+uint64_t TexturePack::tile_hash(const uint8_t *idx, size_t stride, int w, int h) {
+    uint64_t v = 0xCBF29CE484222325ull;
+    auto mix = [&](uint8_t b) { v = (v ^ b) * 0x100000001B3ull; };
+    mix(static_cast<uint8_t>(w & 255)); mix(static_cast<uint8_t>(w >> 8)); mix(static_cast<uint8_t>(h & 255)); mix(static_cast<uint8_t>(h >> 8));
+    for (int y = 0; y < h; ++y) {
+        const uint8_t *r = idx + y * stride;
+        for (int x = 0; x < w; ++x) v = (v ^ r[x]) * 0x100000001B3ull;
+    }
+    return v;
+}
+
+const TexturePack::Tile *TexturePack::tile(uint64_t hash) const {
+    auto it = m_tiles.find(hash);
+    return it == m_tiles.end() ? nullptr : &it->second;
+}
+
+std::shared_ptr<const PngImage> TexturePack::image(const std::string &key) {
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        auto it = m_images.find(key);
+        if (it != m_images.end()) {
+            m_lru.splice(m_lru.begin(), m_lru, it->second);
+            return it->second->second;
+        }
+    }
+    auto o = m_orig.find(key);
+    if (o == m_orig.end()) return nullptr;
+    const TexHit hit = lookup(key, o->second.first, o->second.second);
+    if (hit.result != TexLookup::Hd) return nullptr;
+    const auto t0 = std::chrono::steady_clock::now();
+    std::shared_ptr<PngImage> img;
+    try {
+        std::ifstream in(hit.path, std::ios::binary);
+        std::vector<uint8_t> d((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        img = std::make_shared<PngImage>(read_png(d.data(), d.size()));
+    } catch (const std::exception &e) {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_logged[TexLookup::NotPng]++ < 5) std::fprintf(stderr, "[texpack] %s: %s: original used\n", key.c_str(), e.what());
+        return nullptr;
+    }
+    std::lock_guard<std::mutex> lock(m_mutex);
+    ++m_decoded;
+    m_decodeMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const size_t bytes = img->idx.size() + img->rgba.size() * 4;
+    m_lru.emplace_front(key, img);
+    m_images[key] = m_lru.begin();
+    m_cacheBytes += bytes;
+    while (m_cacheBytes > m_cacheMax && m_lru.size() > 1) {
+        const auto &back = m_lru.back();
+        m_cacheBytes -= back.second->idx.size() + back.second->rgba.size() * 4;
+        m_images.erase(back.first);
+        m_lru.pop_back();
+    }
+    return img;
 }
 
 TexHit TexturePack::lookup(const std::string &key, int orig_w, int orig_h) {

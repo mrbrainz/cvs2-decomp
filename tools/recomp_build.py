@@ -90,7 +90,7 @@ def main():
         sdl_cflags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', 'sdl3'], text=True))
     except Exception:
         sdl_cflags = []
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'plugins.cpp', 'gs_raster.cpp', 'gs_gpu.cpp', 'sound_hle.cpp', 'native_bodies.cpp', 'vu1_trace.cpp', 'vu1_native.cpp', 'frame_pacing.cpp', 'disc_image.cpp', 'sha256.cpp', 'texpack.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'game_config.cpp', 'plugins.cpp', 'gs_raster.cpp', 'gs_gpu.cpp', 'sound_hle.cpp', 'native_bodies.cpp', 'vu1_trace.cpp', 'vu1_native.cpp', 'frame_pacing.cpp', 'disc_image.cpp', 'sha256.cpp', 'texpack.cpp', 'png_read.cpp']]
     # P85: tools/recomp_native_bodies.py output (table for native_bodies.cpp, objects linked into the probe)
     native_dir = root/'port/build/native-bodies'
     native_objects = [l for l in (native_dir/'objects.txt').read_text().splitlines() if l] if (native_dir/'objects.txt').exists() else []
@@ -224,7 +224,7 @@ def main():
         rsp.write_text(' '.join(shlex.quote(str(o)) for o in selected + native_objects))
         link_start = time.monotonic()
         linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs, *sdl_libs,
-                        *([] if platform.system() == 'Darwin' else ['-lcrypto']), '-o', str(executable)], cwd=build, capture_output=True, text=True)
+                        *([] if platform.system() == 'Darwin' else ['-lcrypto']), '-lz', '-o', str(executable)], cwd=build, capture_output=True, text=True)
         if linked.returncode:
             raise SystemExit(linked.stderr[-6000:])
         link_seconds[name] = time.monotonic() - link_start

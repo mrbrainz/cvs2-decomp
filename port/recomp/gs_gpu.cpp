@@ -1,5 +1,7 @@
 // P104 GS GPU backend, step 1: 1x shadow renderer on the SDL3 GPU (see gs_gpu.h).
 #include "gs_gpu.h"
+#include "texpack.h"
+#include <sys/resource.h>
 #include "gs_raster.h"
 #include "override_abi.h"
 #include "runtime/gs/ps2_gs_common.h"
@@ -287,6 +289,8 @@ std::shared_ptr<GsGpuShadow::Tex> GsGpuShadow::texture(const GSDrawState &st, co
             ++m_stats.texUpscaled;
         m_stats.upscaleMs += msSince(u0);
     }
+    if (TexturePack *pack = m_present ? active_texture_pack() : nullptr; pack && pack->has_index())
+        applyPack(*pack, st, raster, clut, *tex);
     uint32_t b = 0, e = 0;
     GsRasterBackend::textureBytes(st, b, e);
     tex->firstPage = std::min(b / kPageBytes, kPages - 1u);
@@ -299,6 +303,115 @@ std::shared_ptr<GsGpuShadow::Tex> GsGpuShadow::texture(const GSDrawState &st, co
     ++m_stats.texDecoded;
     m_stats.decodeMs += msSince(t0time);
     return tex;
+}
+
+// P144: find the pack's tiles in this texture's palette indices (a TIM2 picture at the origin, sprite chars in square
+// slots of T4 pages) and draw their N x images over an N x copy of the texture. Indexed images take the draw's CLUT,
+// so palette swaps stay live; RGBA images convert alpha back to the GS range (exports wrote min(255, 2a)).
+void GsGpuShadow::applyPack(TexturePack &pack, const GSDrawState &st, const GsRasterBackend &raster, const uint16_t *clut, Tex &tex)
+{
+    const auto t0 = Clock::now();
+    std::vector<uint8_t> idx;
+    if (!raster.decodeIndices(st, idx))
+        return;
+    const int tw = tex.w, th = tex.h;
+    if (static const char *dbg = std::getenv("CVS2_TEXPACK_DEBUG"); dbg)   // P144: raw index pages for offline study
+    {
+        static int dumped = 0;
+        if (dumped < 400)
+        {
+            char path[1024];
+            std::snprintf(path, sizeof path, "%s/idx_%03d_psm%u_%dx%d.bin", dbg, dumped++, st.context.tex0.psm, tw, th);
+            if (FILE *f = std::fopen(path, "wb")) { std::fwrite(idx.data(), 1, idx.size(), f); std::fclose(f); }
+        }
+    }
+    struct Hit { const TexturePack::Tile *t; int dx, dy; };
+    std::vector<Hit> hits;
+    for (const auto &[w, h] : pack.origin_sizes())
+        if (w <= tw && h <= th && 2 * w > tw && 2 * h > th)
+            if (const TexturePack::Tile *t = pack.tile(TexturePack::tile_hash(idx.data(), tw, w, h)); t && t->w == w && t->h == h)
+                hits.push_back({t, 0, 0});
+    const uint8_t psm = st.context.tex0.psm;
+    if (hits.empty() && (psm == GS_PSM_T4 || psm == GS_PSM_T4HL || psm == GS_PSM_T4HH) && !pack.block_sizes().empty())
+    {
+        std::vector<uint8_t> covered(static_cast<size_t>(tw) * th, 0);
+        const auto &sizes = pack.block_sizes();
+        for (auto s = sizes.rbegin(); s != sizes.rend(); ++s)
+            for (int by = 0; by + *s <= th; by += *s)
+                for (int bx = 0; bx + *s <= tw; bx += *s)
+                {
+                    if (covered[static_cast<size_t>(by) * tw + bx])
+                        continue;
+                    const TexturePack::Tile *t = pack.tile(TexturePack::tile_hash(&idx[static_cast<size_t>(by) * tw + bx], tw, *s, *s));
+                    if (!t || t->w != *s || t->h != *s)
+                        continue;
+                    hits.push_back({t, bx, by});
+                    for (int y = by; y < by + *s; ++y)
+                        std::memset(&covered[static_cast<size_t>(y) * tw + bx], 1, static_cast<size_t>(*s));
+                }
+    }
+    if (static const char *dbg = std::getenv("CVS2_TEXPACK_DEBUG"); dbg)
+    {
+        static int lines = 0;
+        if (lines++ < 600)
+            std::fprintf(stderr, "[texpack-dbg] psm %u %dx%d tbp %u csa %u: %zu hits, k %d\n", psm, tw, th, st.context.tex0.tbp0,
+                         st.context.tex0.csa, hits.size(), tex.k);
+    }
+    if (hits.empty())
+    {
+        m_stats.packMs += msSince(t0);
+        return;
+    }
+    const int n = pack.scale();
+    // the base: the texture at n x (the class filter's Scale2x passes when it asked for them, then nearest)
+    if (tex.k < n)
+    {
+        const int f = n / tex.k, sw = tex.w * tex.k, sh = tex.h * tex.k;
+        std::vector<uint32_t> big(static_cast<size_t>(sw) * f * sh * f);
+        for (int y = 0; y < sh * f; ++y)
+            for (int x = 0; x < sw * f; ++x)
+                big[static_cast<size_t>(y) * sw * f + x] = tex.px[static_cast<size_t>(y / f) * sw + x / f];
+        tex.px.swap(big);
+        tex.k = n;
+    }
+    else if (tex.k > n)
+        return;   // a larger filter upscale than the pack: keep it (not expected: packs are 4x, Scale4x is the largest)
+    uint32_t pal[256];
+    bool palReady = false;
+    const int W = tex.w * n;
+    for (const Hit &h : hits)
+    {
+        std::shared_ptr<const PngImage> img = pack.image(h.t->key);
+        if (!img)
+        {
+            ++m_stats.packFallbacks;
+            continue;
+        }
+        if (img->indexed && !palReady)
+        {
+            for (int i = 0; i < 256; ++i)
+                pal[i] = raster.clutColour(st, clut ? clut : raster.clut().data(), static_cast<uint8_t>(i));
+            palReady = true;
+        }
+        const int sx = h.t->x * n, sy = h.t->y * n, w = std::min(h.t->w * n, img->w - sx), hh = std::min(h.t->h * n, img->h - sy);
+        for (int y = 0; y < hh && h.dy * n + y < tex.h * n; ++y)
+        {
+            uint32_t *dst = &tex.px[static_cast<size_t>(h.dy * n + y) * W + h.dx * n];
+            const size_t so = static_cast<size_t>(sy + y) * img->w + sx;
+            const int ww = std::min(w, W - h.dx * n);
+            if (img->indexed)
+                for (int x = 0; x < ww; ++x) dst[x] = pal[img->idx[so + x]];
+            else
+                for (int x = 0; x < ww; ++x)
+                {
+                    const uint32_t c = img->rgba[so + x];
+                    dst[x] = (c & 0x00FFFFFFu) | (((c >> 24) + 1u) / 2u) << 24;
+                }
+        }
+        ++m_stats.packTiles;
+    }
+    ++m_stats.packTextures;
+    m_stats.packMs += msSince(t0);
 }
 
 GsGpuShadow::Target &GsGpuShadow::target(const GSDrawState &st, const GsRasterBackend &raster)
@@ -620,14 +733,15 @@ void GsGpuShadow::log(uint64_t flip)
         std::fprintf(stderr, "[gsgpu] flip %llu: %llu frames (%llu compared, %llu exact), draws %llu (off-screen %llu, "
                      "feedback %llu, points/lines %llu); RGB-different px/frame %.1f, >8 px/frame %.2f (worst frame %llu), "
                      "max delta %llu; textures decoded %llu (%.2f ms/frame), upscaled %llu (%.2f ms/frame); textured draws sprite %llu "
-                     "(%llu upscaled), poly %llu (%llu upscaled), largest %llux%llu; GPU frame %.2f ms avg, %.2f worst (incl. readback)\n",
+                     "(%llu upscaled), poly %llu (%llu upscaled), largest %llux%llu; pack textures %llu, tiles %llu, fallbacks %llu (%.2f ms/frame); GPU frame %.2f ms avg, %.2f worst (incl. readback)\n",
                      (unsigned long long)flip, (unsigned long long)s.frames, (unsigned long long)s.compared,
                      (unsigned long long)s.exactFrames, (unsigned long long)s.draws, (unsigned long long)s.offscreenDraws,
                      (unsigned long long)s.feedbackDraws, (unsigned long long)s.points, s.diffPx / n, s.bigPx / n,
                      (unsigned long long)s.worstBigPx, (unsigned long long)s.worstDelta, (unsigned long long)s.texDecoded,
                      s.decodeMs / nf, (unsigned long long)s.texUpscaled, s.upscaleMs / nf, (unsigned long long)s.classDraws[0], (unsigned long long)s.classScaled[0],
                      (unsigned long long)s.classDraws[1], (unsigned long long)s.classScaled[1], (unsigned long long)s.maxTexW,
-                     (unsigned long long)s.maxTexH, s.gpuMs / nf, s.worstGpuMs);
+                     (unsigned long long)s.maxTexH, (unsigned long long)s.packTextures, (unsigned long long)s.packTiles,
+                     (unsigned long long)s.packFallbacks, s.packMs / nf, s.gpuMs / nf, s.worstGpuMs);
         m_stats = Stats{};
         // P142 inventory for the same window
         std::string tl, rl;
@@ -643,6 +757,19 @@ void GsGpuShadow::log(uint64_t flip)
                      (unsigned long long)flip, tl.c_str(), rl.empty() ? " none" : rl.c_str(), (unsigned long long)m_inv.xfer[0],
                      (unsigned long long)m_inv.xfer[2], (unsigned long long)m_inv.l2lRendered, (unsigned long long)m_inv.xfer[1],
                      (unsigned long long)m_inv.l2hBytes, (unsigned long long)m_inv.l2hRendered, (unsigned long long)m_inv.uploadsOverRendered);
+        if (const TexturePack *pack = m_present ? active_texture_pack() : nullptr)   // P144
+        {
+            struct rusage ru{};
+            getrusage(RUSAGE_SELF, &ru);
+#ifdef __APPLE__
+            const double rssMiB = ru.ru_maxrss / 1048576.0;   // bytes on macOS
+#else
+            const double rssMiB = ru.ru_maxrss / 1024.0;      // KiB on Linux
+#endif
+            std::fprintf(stderr, "[texpack] flip %llu: %s; %llu images decoded (%.0f ms), cache %.0f MiB, process peak %.0f MiB\n",
+                         (unsigned long long)flip, pack->summary().c_str(), (unsigned long long)pack->decode_count(), pack->decode_ms(),
+                         pack->cache_bytes() / 1048576.0, rssMiB);
+        }
         m_inv.targets.clear(); m_inv.rtt.clear();
         m_inv.xfer[0] = m_inv.xfer[1] = m_inv.xfer[2] = m_inv.l2hBytes = m_inv.l2hRendered = m_inv.l2lRendered = m_inv.uploadsOverRendered = 0;
     }

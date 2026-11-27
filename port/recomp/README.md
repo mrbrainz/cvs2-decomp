@@ -958,6 +958,32 @@ The fight decodes about 4.7 new textures a frame (fighter animation pages, at mo
 all nine P87 stages (`sweep/st*.pad`, flip 4000) show stage, fighters, HUD, effects and banners complete with the
 palettes intact (K-Groove rage tint included).
 
+## HD texture packs in the GS GPU backend (P114, P144)
+
+texpack.cpp loads the active texture pack (`CVS2_TEXPACK`, set by the player from the enabled texture-pack plugin;
+format, index and matching in docs/plugins.md). `GsGpuShadow::applyPack` (gs_gpu.cpp) runs on each texture decode in
+present mode: it finds pack tiles in the texture's palette indices and builds the scale x texture (`Tex::k`) the P141
+upscale path already draws. `GsRasterBackend::decodeIndices` / `clutColour` give the indices and the live CLUT
+colours. png_read.cpp decodes pack PNGs (zlib, no third-party decoder).
+
+2026-11-27, macOS arm64, O1 probe, 4x, `sprite=scale4x,poly=bilinear`:
+- **Matching**: the real pack (assets/hd/pack, 1,200 keys) draws HD menus, character select, portraits and the P68
+  glacier stage; 0 fallbacks. A test pack (`tools/hd_test_pack.py`, Ryu and Kyo sets, stage, HUD and effect
+  textures: 7,422 keys, 27,556 tiles) substitutes every fighter cell in the st00 fight; with the 2D filter at
+  nearest the substituted cells are smooth and the rest square. The K-Groove rage tint (st05) shows on substituted
+  Kyo cells (palettes live). A mixed pack (every third file missing) falls back per cell (48,204 tile fallbacks a
+  log window) with no holes.
+- **P68**: 2,600 state flips and frame hashes match run_a with no pack, the real pack and a wrong-game pack.
+- **Cost** (st00 C fight to flip 6000, headless paced, one probe at a time):
+
+| pack | fight flips/s | mean sleep a tick | late ticks | pack ms a frame | process peak |
+|---|---|---|---|---|---|
+| none | 59.94 | 3.4-3.8 ms | 536 | 0 | |
+| real (63 images decoded, 213 MiB cache) | 59.2-59.9 | 2.5-2.6 ms | 1,297 (worst 88 ms) | 1.3 | 660 MiB |
+| test (1,218 images, 37 MiB cache) | 59.0-60.0 | 2.3 ms | 1,401 (worst 44 ms) | 1.6-1.7 | 557 MiB |
+
+The dips are first decodes on the GS thread: a 1024 x 1024 pack PNG takes about 16 ms to decode.
+
 ## Native matched bodies in the fight (P85)
 
 Route step after P68: matched C replaces recompiled bodies only where pointer-safe. `tools/recomp_native_bodies.py`
