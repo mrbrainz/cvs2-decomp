@@ -1763,6 +1763,28 @@
   "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
  },
  {
+  "id": "P143",
+  "order": 66.4,
+  "phase": "Q9",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P142",
+   "P99"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "P142 note",
+   "port/recomp/README.md Video options (P99)",
+   "CONTEXT.md Status (native stays 448 progressive)"
+  ],
+  "title": "GS GPU backend: render scale 2x-4x, present from the GPU, measurement (render scale 3 of 3)",
+  "description": "Split from the old P104. Render every GPU target at N x (integer 2x-5x, plus a fit step so 4K is about 4.8x of 448 lines), scale vertex and scissor coordinates, keep readbacks to GS memory at 1x (downsampled), and present straight from the GPU target through the P99 output options with no CPU frame copy. A render-scale setting in game.ini, 1x the default.",
+  "done_when": "At 1x the fight and menus match the CPU raster within the P83 bound, 2x and 4x work live with no missing layers on the P87 stage set, and the GS cost per frame is measured (live match as in P95).",
+  "note": "2026-11-27 Done (34ecc3a2, 3736f685): render_scale 1-5/fit in game.ini; CVS2_GS_GPU=on draws with the GPU only and presents through the P99 window on the same SDL GPU device (SDL_CreateGPURenderer), fields kept per frame buffer, N x 2N progressive from 2x, fast shader maths above 1x. Live st00 C fight: 59.94 fps at 1x/2x/4x, headroom 5.7/2.8-4.8/5.6 ms a tick vs 1.1-1.8 for the CPU raster; 1x compare 0 px >8; nine P87 stages complete at 4x; state hashes unchanged (frame hashes differ: VRAM not drawn). fit is a whole N (4x on 2160 lines), not 4.8x. port/recomp/README.md GS GPU backend at render scale N.",
+  "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
+ },
+ {
   "id": "P113",
   "order": 67,
   "phase": "Q10",

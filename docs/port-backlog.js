@@ -361,27 +361,6 @@
     "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only)."
    },
    {
-    "id": "P143",
-    "order": 66.4,
-    "phase": "Q9",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P142",
-     "P99"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "P142 note",
-     "port/recomp/README.md Video options (P99)",
-     "CONTEXT.md Status (native stays 448 progressive)"
-    ],
-    "title": "GS GPU backend: render scale 2x-4x, present from the GPU, measurement (render scale 3 of 3)",
-    "description": "Split from the old P104. Render every GPU target at N x (integer 2x-5x, plus a fit step so 4K is about 4.8x of 448 lines), scale vertex and scissor coordinates, keep readbacks to GS memory at 1x (downsampled), and present straight from the GPU target through the P99 output options with no CPU frame copy. A render-scale setting in game.ini, 1x the default.",
-    "done_when": "At 1x the fight and menus match the CPU raster within the P83 bound, 2x and 4x work live with no missing layers on the P87 stage set, and the GS cost per frame is measured (live match as in P95).",
-    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
-   },
-   {
     "id": "P141",
     "order": 66.5,
     "phase": "Q10",
@@ -1005,6 +984,7 @@
    "P137",
    "P139",
    "P142",
+   "P143",
    "P23",
    "P24",
    "P25",
