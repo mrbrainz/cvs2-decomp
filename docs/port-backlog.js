@@ -399,6 +399,25 @@
     "origin": "User 2026-11-27: plugins include a CvS2 PRO pack."
    },
    {
+    "id": "P148",
+    "order": 66.9,
+    "phase": "Q10",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P144"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md HD texture packs in the GS GPU backend (P114, P144)",
+     "docs/plugins.md Finding pack images in GS memory (P144)"
+    ],
+    "title": "HD pack hitches: decode pack PNGs off the GS thread",
+    "description": "P144 decodes each pack PNG on the GS worker the first time a matched tile needs it (TexturePack::image, png_read.cpp): about 12-16 ms for a 1024 x 1024 image. In the st00 4x fight that dropped some windows to 59.0-59.2 fps with ticks up to 40-88 ms late, and the user's live run decoded 112 images in 1.36 s, felt as hitches when new screens load. Decode on a background thread instead: on a miss, queue the key and draw the original (or the class filter) for that tile; when the image is ready, drop the texture cache entries that fell back for it so the next draw composes the HD tile. Keep the 768 MiB image cache cap and its LRU; consider prefetching all tiles of a texture together so a screen does not fill in piecemeal.",
+    "done_when": "With the real pack at 4x the st00 fight and the P68 menus show no tick late by more than one frame period from pack decodes (paced headless runs, one probe at a time, compared with the P144 table); HD images still appear (a frame or two later at most) with palettes live; no pack, pack off and a wrong-game pack keep the P68 hashes; tests cover the pending/ready path.",
+    "origin": "User 2026-11-27: create a ticket for the HD pack hitches found in P144."
+   },
+   {
     "id": "P133",
     "order": 67.5,
     "phase": "Q10",
