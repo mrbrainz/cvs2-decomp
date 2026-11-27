@@ -836,6 +836,44 @@ including a readback that a GPU-only backend does not need. One 99.9 ms worst fr
 unexplained (single frame). The st00 fight is above the P83 bound: isolated single pixels over the stage's lights and
 effects (flip 4500: 13 px, max delta 120). That stage set is P142's done_when.
 
+## GS GPU backend at 1x: every stage and mode (P142, done 2026-11-27)
+
+**Inventory.** Each compare-mode log line is followed by an inventory line for the same window: the targets drawn
+(`F fbp/fbw/psm` and `Z zbp/psm` with draw counts), draws whose texture covers memory a draw rendered (render to
+texture, by source buffer), transfers by direction (host-to-local, local-to-local, local-to-host with bytes) and how many
+read rendered memory. Over the nine P87 stage pads (to flip 5500) and the P89 mode pads (arcade to 35,400, survival to
+54,000, groove edit to 38,400, training, VS, replay save, replay, colour edit, option, option then VS) the game draws only
+the two field buffers F0 and F70 (CT32, FBW 10, 640 wide) and the Z buffer Z140 (Z32), plus 3 boot draws with ZBP 0.
+There is no render to texture, no local-to-local and no local-to-host transfer, and no upload over rendered memory. The
+off-screen draws compare mode counts (0-6 a run) are draws across a field switch. So the target map, readback and
+CPU/GPU coherence work described in P142 has no user in this game; nothing was built for it.
+
+**Integer Z.** The remaining differences after P104 were Z ties: the CPU raster's triangle Z is
+`(uint32_t)(z0 w0 + z1 w1 + z2 w2 + 0.5)` in double, and GEQUAL/GREATER compare those integers. At shared edges a
+triangle lands at 717.985, stored as 718, and passes against 718 on the CPU but not with a float depth (st07 row 150,
+the st05 map, scattered st00 pixels). The shader now writes floor of the exact sum + 0.5 (products split with fma error
+terms, TwoSum), times 1 / Z range (`PortHalState.zfmt`); exact while vertex Z is below 2^24 (the largest seen is
+9,227,350). Bilinear in the exact modes repeats the raster's `lerpChannel` chain. `test_hal_rtz` checks the integer Z
+against the raster's double chain under round toward zero.
+
+2026-11-27, O1 probe, compare mode, every frame compared, no Unimplemented:
+
+| run | frames | >8 px a frame (worst 600-frame window) | max delta |
+|---|---|---|---|
+| P68 | 2,600 | 0 | 5 |
+| P87 st00, st01, st02, st03, st04, st05, st06, st07, st0a (to 5500) | 5,400 each | 0 | 5 |
+| arcade | 35,400 | 0 | 6 |
+| survival | 54,000 | 0 | 7 |
+| groove edit | 38,400 | 3.6 (flips 36001-36600) | 12 |
+| training, VS, replay save, replay, colour edit, option, option then VS | 3,600-57,000 | 0 | 2-5 |
+
+The groove edit window has two frames (36424/36425, the groove-point screen after the arcade clear) with about 1,080
+px >8: fogged triangles whose blue channel is 11 higher on the GPU (cause UNVERIFIED; a FOGCOL or palette change between
+the two frames is the guess). The other RGB-different pixels are the +1 GPU blend rounding documented in P83. P68 frame
+and state hashes match with the mode off and on. `CVS2_GS_GPU_DUMP_OVER=N` (with `CVS2_GS_GPU_DUMP_FROM=flip`) dumps the
+first four frames with more than N px >8. Replay mode needs the replay-save run's cards (`f_vs_replay_save/mc0`, `mc1`)
+copied into the run directory and the probe started there.
+
 ## Native matched bodies in the fight (P85)
 
 Route step after P68: matched C replaces recompiled bodies only where pointer-safe. `tools/recomp_native_bodies.py`
