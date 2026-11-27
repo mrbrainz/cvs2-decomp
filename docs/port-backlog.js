@@ -594,28 +594,6 @@
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
-    "id": "P144",
-    "order": 76.5,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P114",
-     "P143"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "P114 note",
-     "P143 note",
-     "port/shims/host_ss.c",
-     "port/recomp/gs_raster.cpp"
-    ],
-    "title": "HD pack plugin: N x texture and sprite char substitution in the GPU backend (texture pack 2 of 2)",
-    "description": "Split from the old P114. Substitute the P114 pack image when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots): map GS uploads to P113 keys, place N x images in the GPU texture cache, scale UVs and cache pages by N, and keep the original palette/CLUT path (indexed HD images) so palette swaps stay live. Missing keys fall back to the original per image. 4K output is P143 render scale plus P99 scaling; works with or without the P141 render plugin.",
-    "done_when": "A test pack (programmatically upscaled) installed in the plugins directory replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; mixed packs (some keys missing) draw correctly; no pack, pack off and a wrong-game pack keep P68 hashes; memory and frame cost at 4K are measured.",
-    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
-   },
-   {
     "id": "P125",
     "order": 77,
     "phase": "Q10",
@@ -983,6 +961,7 @@
    "P141",
    "P142",
    "P143",
+   "P144",
    "P23",
    "P24",
    "P25",

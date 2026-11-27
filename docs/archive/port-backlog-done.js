@@ -1913,6 +1913,29 @@
   "origin": "User 2026-11-25: automate all graphics processing with SeedVR2 or alternatives; gallery review/rejections; unattended operation; share the load with a Mac Mini over the local network."
  },
  {
+  "id": "P144",
+  "order": 76.5,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P114",
+   "P143"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "P114 note",
+   "P143 note",
+   "port/shims/host_ss.c",
+   "port/recomp/gs_raster.cpp"
+  ],
+  "title": "HD pack plugin: N x texture and sprite char substitution in the GPU backend (texture pack 2 of 2)",
+  "description": "Split from the old P114. Substitute the P114 pack image when the game uploads the original TIM2 or a sprite char enters the SS texture cache (48 T4 128x128 pages, 16/32/64 slots): map GS uploads to P113 keys, place N x images in the GPU texture cache, scale UVs and cache pages by N, and keep the original palette/CLUT path (indexed HD images) so palette swaps stay live. Missing keys fall back to the original per image. 4K output is P143 render scale plus P99 scaling; works with or without the P141 render plugin.",
+  "note": "2026-11-27: Done (196d9863). tools/hd_pack_index.py writes the pack's index.json from the disc (FNV-1a 64 of palette indices: TIM2 pictures whole at the texture origin; sprite chars per 16x16 cell, since the SS cache stores chars as size-aligned cells in T4 128x128 pages). gs_gpu applyPack (present mode) hashes each T4/T8 texture's indices (GsRasterBackend::decodeIndices), draws matched tiles at 4x over a 4x copy (Tex::k, P141 path); indexed PNGs through the draw's CLUT (palettes live), RGBA alpha (a+1)/2; misses keep the original. png_read.cpp (zlib) decodes pack PNGs; image cache CVS2_TEXPACK_CACHE_MB. Checks at 4x: real pack menus/portraits/stage HD, 0 fallbacks; test pack (tools/hd_test_pack.py, Ryu+Kyo+stage/HUD/effect, 7,422 keys) substitutes every fighter cell; K-Groove tint live; mixed pack falls back per cell; P68 hashes match with no pack, real pack, wrong-game pack. Cost st00 4x: +1.3-1.7 ms a frame, dips to 59.0-59.2 fps from first PNG decodes (~12-16 ms each, GS thread), peak 660-870 MiB. User ran it live with the pack installed (plugins/cvs2-hd-pack link) and confirmed the textures appear as created; user found the P141 2D Scale2x sprite look poor (follow-up).",
+  "done_when": "A test pack (programmatically upscaled) installed in the plugins directory replaces sprites, HUD and stage textures live at 4x with correct palettes and no seams; mixed packs (some keys missing) draw correctly; no pack, pack off and a wrong-game pack keep P68 hashes; memory and frame cost at 4K are measured.",
+  "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
+ },
+ {
   "id": "P134",
   "order": 76.6,
   "phase": "Q10",
