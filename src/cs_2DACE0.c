@@ -241,7 +241,80 @@ static void CS_PauseExitSub(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseInit);
+void CS_PauseInit(void) {
+    extern s8 cmd_list[2];
+    extern s8 cmd_top[2];
+    extern s8 cmd_cur[2];
+    extern s8 cmd_order_tbl[];
+    CS_PAUSE_WORK *w;
+    s32 i;
+    s32 j;
+
+    CS_Pause_Work.unk_00 = 0;
+    CS_Pause_Work.unk_01 = 0;
+    CS_Pause_Work.unk_02 = 0;
+    CS_Pause_Work.unk_03 = 0;
+    CS_Pause_Work.unk_0C = 0;
+    CS_Pause_Work.unk_0D = 0;
+    CS_Pause_Work.unk_0F = 0;
+    CS_Pause_Work.unk_0E = 0;
+    CS_Pause_Work.unk_18 = 0;
+    CS_Pause_Work.unk_19 = 0;
+    CS_Pause_Work.unk_1A = 0;
+    CS_Pause_Work.unk_1B = 0;
+    CS_Pause_Work.unk_1C = 0;
+    w = &CS_Pause_Work;
+    CS_Music_Pause(0);
+    CS_Pause_Work.unk_08 = 0x4650;
+    CS_Pause_Work.unk_0A = 0xA;
+    CS_Pause_Work.unk_10 = 0x42C40000;
+    CS_Pause_Work.unk_14 = 0x42A00000;
+    CS_Pause_Work.unk_04 = 0;
+    CS_Pause_Work.unk_05 = 0;
+    CS_Pause_Work.unk_06 = 0;
+    CS_Pause_Work.unk_07 = 0;
+    if (Sys->unk_030 == 0x60) {
+        switch (Sys->unk_03B[0xB]) {
+        case 0:
+        case 1:
+        case 2:
+            w->unk_01 = Sys->unk_03B[0xC8];
+            break;
+        case 7:
+            w->unk_01 = Sys->unk_000[0x2D];
+            break;
+        case 3:
+            w->unk_01 = Sys->unk_000[0x2D];
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 8:
+            w->unk_01 = 0;
+            break;
+        }
+        if (w->unk_01 & 1) {
+            w->unk_04 = 1;
+        }
+        if (w->unk_01 & 2) {
+            w->unk_05 = 1;
+        }
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < 0x30; j++) {
+                if (cmd_order_tbl[j] == player_work[i].unk_001) {
+                    break;
+                }
+            }
+            if (j >= 0x30) {
+                j = 0;
+            }
+            cmd_list[i] = j;
+            cmd_top[i] = 0;
+            cmd_cur[i] = 0;
+        }
+    }
+}
+
 static void CS_PauseMove00();
 static void CS_PauseMove01();
 static void CS_PauseMove02();
@@ -347,12 +420,14 @@ static void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12) {
 
 static void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12);
 static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+/* D34: the (s32) cast and double 1.0 literals keep draw_mado's float-argument load order once CS_PauseInit is C
+   (MWCC hascall heap garbage, NOTES.md D30); codegen is otherwise identical to 1.0f. */
 static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    draw_win(arg0, arg1, arg2, arg3, 0xff000000, 1.1f);
-    draw_win(arg0 - 2, arg1, 2, arg3, 0xffffffff, 1.0f);
-    draw_win(arg0 + arg2, arg1, 2, arg3, 0xffffffff, 1.0f);
-    draw_win(arg0 - 1, arg1 - 2, arg2 + 2, 2, 0xffffffff, 1.0f);
-    draw_win(arg0 - 1, arg1 + arg3, arg2 + 2, 2, 0xffffffff, 1.0f);
+    draw_win((s32)arg0, arg1, arg2, arg3, 0xff000000, 1.1f);
+    draw_win(arg0 - 2, arg1, 2, arg3, 0xffffffff, 1.0);
+    draw_win(arg0 + arg2, arg1, 2, arg3, 0xffffffff, 1.0);
+    draw_win(arg0 - 1, arg1 - 2, arg2 + 2, 2, 0xffffffff, 1.0);
+    draw_win(arg0 - 1, arg1 + arg3, arg2 + 2, 2, 0xffffffff, 1.0);
 }
 
 static void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
