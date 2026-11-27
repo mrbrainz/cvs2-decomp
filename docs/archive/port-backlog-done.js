@@ -2100,6 +2100,25 @@
   "note": "Done 2026-11-27 (user chose original addresses over typed tables): the wasm32 build holds data and bss at 0x37C780-0x56B300, writes 10,208 function pointers at start-up, and port_data_unresolved is empty, also with all src and shim definitions taken as moved; 6 relocated words reviewed as non-pointers. A save on the memory card now loads as in the recomp. docs/native-port.md section 2."
  },
  {
+  "id": "P153",
+  "order": 78.5,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P149"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md sections 3 and 4"
+  ],
+  "title": "Native host main: the matched main drives the frame loop",
+  "description": "Run the matched main and CS_System_Init (flcreatetexturefrommemory TU, replacing the spike host transcriptions) as the frame loop, with host glue at flInitialize and flFlip, and a sleep import instead of the busy-wait for the 60 Hz tick. Split off: config and crash reports (P160), linking every game TU (P161), the other game code in library-classed TUs (P162), demo paths (P163).",
+  "done_when": "The native slice runs the matched main and CS_System_Init, the wait for the tick sleeps instead of polling, and boottest-native passes.",
+  "origin": "P130 native source port plan (2026-11-27)",
+  "note": "2026-11-27: b1f3ee6d, 34234c31. The matched main and CS_System_Init drive the loop (port/game/guest_main.c); port_host_sleep import replaces the busy-wait (1.1 s CPU in an 11.9 s run). boottest-native passes both card states and w2c2, dumps unchanged, 17 -> 13 holes. Frame work wall time is higher when sleeping (docs/native-port.md section 3). Config and crash reports are P160."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
