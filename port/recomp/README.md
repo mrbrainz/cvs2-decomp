@@ -120,6 +120,7 @@ override (`--fullscreen on`, `--aspect stretch`, ...) that is saved like the oth
 | `vsync` | `on`, `off` | host vsync on the renderer (P94 `PORT_VSYNC`) |
 | `hidpi` | `on`, `off` | draw at the display's pixel density (Retina) or at point size |
 | `deinterlace` | `adaptive`, `weave`, `field` | P58 motion-adaptive deinterlace, plain weave (`CVS2_DEINT=0`) or one 224-line field (`CVS2_WEAVE=0`) |
+| `render_scale` | `1`, `2`-`5`, `fit` | P143: above 1 the GS GPU backend draws and presents the frame at that multiple (`fit`: the largest that fits the main display); see GS GPU backend at render scale N |
 
 The settings reach `port_gfx_present_frame` (port/shims/host_render.c) as `PORT_FULLSCREEN`, `PORT_ASPECT`,
 `PORT_SCALE`, `PORT_FILTER`, `PORT_VSYNC`, `PORT_HIDPI` and `PORT_WINDOW_SIZE`, read when the window opens; the
@@ -873,6 +874,52 @@ the two frames is the guess). The other RGB-different pixels are the +1 GPU blen
 and state hashes match with the mode off and on. `CVS2_GS_GPU_DUMP_OVER=N` (with `CVS2_GS_GPU_DUMP_FROM=flip`) dumps the
 first four frames with more than N px >8. Replay mode needs the replay-save run's cards (`f_vs_replay_save/mc0`, `mc1`)
 copied into the run directory and the probe started there.
+
+## GS GPU backend at render scale N: present from the GPU (P143, done 2026-11-27)
+
+`render_scale` in game.ini (`--render-scale`, default 1) above 1 sets `CVS2_GS_GPU=on CVS2_GS_SCALE=N`: the GS GPU
+backend draws every frame on the SDL3 GPU (Metal) and presents it; at 1 the CPU raster presents as before. The probe
+takes the same variables (`CVS2_GS_GPU=on` also works at 1x).
+- **No CPU drawing.** With `CVS2_GS_GPU=on` the CPU raster skips its draws (`GsRasterBackend::drawPrimitive`); uploads
+  and CLUT loads still reach VRAM, which the GPU path decodes textures from. P142 showed the game never reads rendered
+  memory back. `CVS2_GS_CPU=1` keeps the CPU drawing too (VRAM frames, frame hashes, verification). Without it the
+  state hashes are unchanged (2,600 P68 flips) and the frame hashes differ, since VRAM holds no frame.
+- **Fields.** Each drawn field is kept on the GPU per frame buffer (`port_hal_sdl3_store`); the presenter weaves the
+  buffer the runtime latched (`srcFbp`), as the CPU weave does. At 1x the P58 weave/adaptive/field modes run as a shader
+  (`port_hal_weave_msl`). From 2x the fields are drawn at N x 2N (`PortHalTargetDesc.render_scale_y`), so each covers
+  the whole 448N-line frame; the newest is shown shifted down by its parity's half line (N rows), with no combing.
+  `deinterlace=weave` still interleaves the two. Weaving N x N fields instead compressed each field vertically and
+  doubled thin edges. Parity without CPU drawing is the vsync-tick parity (P58); with the CPU drawing, the CPU weave's.
+- **Present.** host_render creates the window's renderer on the GS GPU device (`SDL_CreateGPURenderer`, SDL 3.4) and
+  wraps the presented `SDL_GPUTexture` as an `SDL_Texture` (`port_gfx_present_gpu`), so the P99 fit/aspect/filter/vsync
+  options apply with no CPU frame copy. Boot frames before the first GS GPU frame come through SDL's own renderer; the
+  window then moves to the GPU device. No fence wait when nothing is read back.
+- **Shading above 1x.** The exact paths sample at sub-pixel centres (`pos / scale` per axis); at 1x that is the
+  raster's pixel centre, so compare mode is unchanged (P68 0 px >8, max delta 2-5). Above 1x the round-toward-zero
+  helpers take plain float maths (`CVS2_GS_EXACT=1` keeps them), while the integer triangle Z stays exact because Z ties
+  decide layers.
+- **fit** picks the largest whole N (1-5) with 448N lines on the main display; the presenter's filter covers the rest
+  (a 2160-line display gets 4x, 1,792 lines), not the 4.8x the ticket floated.
+
+2026-11-27, macOS arm64 (Metal), O1 probe, P95 st00 C fight pad, paced (`CVS2_PACE=auto` windowed 960x720 at density
+2.0 with host vsync; `CVS2_PACE=guest` headless), load average 2-4:
+
+| run | fight flips/s | headroom a tick (mean sleep) | notes |
+|---|---|---|---|
+| CPU raster (render_scale 1), headless | 59.94 (one 59.23 window) | 1.0-1.7 ms | P95 live: 1.1-1.8 ms |
+| GPU + CPU both drawing (first P143 build), headless | 42 / 38 / 28 at 1x / 2x / 4x | 0 | the GPU frame was added to the CPU raster |
+| GPU only, headless | 59.94 at 1x, 2x and 4x | 5.0-5.3 ms | EE thread 1.0 ms a frame on the GPU path |
+| GPU only, live window, 1x | 59.94 | 5.7 ms | |
+| GPU only, live window, 2x | 59.7-60 (dips to 55-58) | 2.8-4.8 ms | exact shading at 2x |
+| GPU only, live window, 4x, exact shading | about 30 in the heavy part | 0 | GPU-bound: 32x the 1x pixels with the RTZ emulation |
+| GPU only, live window, 4x, fast shading | 59.94 | 5.6-5.7 ms | worst flip gap in play 18.6 ms, 0 host stalls |
+
+Frames: at 1x the GPU frame equals the CPU frame (P68 flip 1300 byte-identical, others within 94 px from the adaptive
+weave on float values); GPU-only 1x and 4x frames are byte-identical to the CPU-drawing runs at the title and fight flips
+(menus pair fields by tick parity instead, a half-line difference on still menus). Box-downsampled, a 4x frame differs
+from the 1x CPU frame on about 5-6% of pixels by more than 32: edges and sub-pixel texel choices. A 4x fight frame on
+each of the nine P87 stages shows stage, fighters, HUD, effects and banners complete. The SPIR-V (Vulkan) weave and
+shaders are not built on macOS; there the presenter falls back to the CPU frame.
 
 ## Native matched bodies in the fight (P85)
 
