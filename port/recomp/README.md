@@ -726,7 +726,7 @@ flips/s with or without it before the CLUT change, and 59.1 with it against 60.9
 
 At about 60 flips/s the fight runs near the NTSC rate; holding it exactly is P94.
 
-## GS GPU backend, steps 1-3: 1x compare mode (P104, in progress)
+## GS GPU backend at 1x: compare mode (P104, done 2026-11-27)
 
 `CVS2_GS_GPU=compare` (off by default) draws every frame a second time on the SDL3 GPU through the renderer HAL
 (`port_hal.h`, GS rules) and compares it with the CPU raster. The CPU raster stays the authority: VRAM, readbacks
@@ -817,8 +817,24 @@ region clamp, region repeat) for GS draws; rules 0 keeps the sampler.
 That is the P83 replay bound (about 6 px >8 a frame); the remaining RGB-different pixels are mostly +1 from GPU blend
 rounding against the GS floor, the unsupported rule documented in P83. P68 frame and state hashes match the step-1
 reference with the mode off and on. Every P68 frame is compared (no off-screen or feedback draws on the display
-target). **Not measured yet:** GPU cost per frame against the P95 profile (the HD worker was running, so the logged
-2.6-3.6 ms a frame is not a measurement).
+target).
+
+**GPU cost (2026-11-27, quiet machine, load average 2-4, O1 probe, headless).** Compare mode's GPU frame time is
+the whole HAL frame on the EE thread at Present: vertex upload, draws, target readback and the fence wait. Texture decode
+runs on the GS worker beside the CPU raster.
+
+| run | GPU ms a frame (avg / worst window) | texture decode ms a frame | >8 px a frame |
+|---|---|---|---|
+| P68 title/logo 1-600 | 1.4-1.6 | 0.07-0.21 | 0 |
+| P68 menus 900-1800 | 2.5-2.6 | 0.00-0.15 | 0-1.8 |
+| P68 fight 2100-2600 | 3.1 | 0.75-0.86 | 3.4-6.3 |
+| P87 st00 C fight 2700-5500 (heaviest stage in P95) | 4.4-5.0 | 0.9 | 10-14 |
+
+Against the P95 profile of the st00 fight, where the EE main thread waits about 6 ms a tick (36% of 16.68 ms) for the
+CPU raster workers at Sync and spends about 1.7 ms (10%) in GS present, the GPU draws the same frame in 4.4-5.0 ms
+including a readback that a GPU-only backend does not need. One 99.9 ms worst frame in the st00 window 4501-4800 is
+unexplained (single frame). The st00 fight is above the P83 bound: isolated single pixels over the stage's lights and
+effects (flip 4500: 13 px, max delta 120). That stage set is P142's done_when.
 
 ## Native matched bodies in the fight (P85)
 
