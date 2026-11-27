@@ -1164,7 +1164,16 @@ static void prio_sub(PLW *wk, s32 unused, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_pos_set);
+void pet1e_pos_set(PLW *wk, PLW *other, s16 *pos, s32 ix) {
+    *(V3f *)pos = *(V3f *)&other->pos_fx_x;
+    if (other->dir == 0) {
+        pos[1] = pos[1] + (s32)(wk->unk_048 * (f32)tomari_pos_t[ix]);
+    } else {
+        pos[1] = pos[1] - (s32)(wk->unk_048 * (f32)tomari_pos_t[ix]);
+    }
+    ix++;
+    pos[3] = pos[3] + (s32)(wk->unk_04C * (f32)tomari_pos_t[ix]);
+}
 
 static s32 pet1e_hit_stop_ck(void *arg0) {
     void *temp_a2;
