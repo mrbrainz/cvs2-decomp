@@ -1005,25 +1005,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P156",
-    "order": 78.8,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P151"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 4",
-     "port/recomp/README.md FPU (P07)"
-    ],
-    "title": "Native EE float behaviour: rounding, saturation, division and the game libm",
-    "description": "The recomp chops, saturates cvt.w.s, rounds div.s to nearest and runs the game newlib tanf/atanf/powf. The host FP mode applies to the translated code (WASM_FP_RZ, P151) and also reaches the module libm and printf: choose it or explicit operations, and provide libm results equal to the game newlib (a third-party source goes in a submodule).",
-    "done_when": "port/recomp/fpu_cases.txt and the libm cases pass in the native build.",
-    "origin": "P130 native source port plan (2026-11-27)"
-   },
-   {
     "id": "P157",
     "order": 78.9,
     "phase": "Q11",
@@ -1057,7 +1038,7 @@
      "port/recomp/README.md Determinism replay (P27)"
     ],
     "title": "Native parity harness against the recomp, including adapted calls and live arguments",
-    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458).",
+    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458). Also compare guest float data: P156 checked the float operations and libm, not the state; flib math order in host_math.c (against the VU0 code) and float work in other shims are unreviewed.",
     "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1117,6 +1098,7 @@
    "P149",
    "P151",
    "P152",
+   "P156",
    "P23",
    "P24",
    "P25",
