@@ -1,9 +1,9 @@
 /* P65: native cold boot toward the title entry.
  *
- * Runs the game from its entry on host types: main and CS_System_Init are host stand-ins transcribed from
- * their asm (both live in the library-classed flcreatetexturefrommemory TU: main 0x1450E0, CS_System_Init
- * 0x144F00); everything they call is matched game C (linked from the native TU objects), a port shim, or an
- * INCLUDE_ASM hole. Asm-side data comes from port/tools/data_init.py (initialised from the ELF).
+ * Runs the game from its entry on host types: the guest's own main 0x1450E0 and CS_System_Init 0x144F00 (matched C
+ * of the flcreatetexturefrommemory TU, P153) drive the frames through game/guest_main.c; everything they call is
+ * matched game C, a port shim, or an INCLUDE_ASM hole. Asm-side data comes from port/tools/guest_image.py (wasm32)
+ * or data_init.py (64-bit), both initialised from the ELF.
  *
  * Every hole logs its first call with the frame number; PORT_BOOT_STRICT=1 aborts on the first one instead.
  * The run stops when demo_wait00 (the P70 title-entry boundary, 0x2D64B0) is first entered, or after
@@ -25,41 +25,21 @@
 #include "common.h"
 #include "plw.h"
 #include "port_pad.h"
+#include "port_guest_main.h"
 
 /* The guest's size (symbol_addrs.txt), not sizeof(SYS): the struct is partial and the game writes past it. */
 unsigned char SystemWork[0x204] __attribute__((aligned(16)));
 SYS *Sys = (SYS *)SystemWork;
 u16 Psw[0x50 / 2];
 
-/* gp-relative flags and work pointers main / CS_System_Init write (asm-side data) */
-extern s32 FukaFlag, RenderEndFlag, OverIntFlag;
-extern void *RAM_KEEP_WORK_START, *RAM_FREE_WORK_START, *RAM_NEC_FONT_START, *RAM_COM_EFCT_START;
-extern unsigned char acr_frame[], load_w[];
 extern const char *const port_data_unresolved[];
 #ifdef __EMSCRIPTEN__
 void port_guest_image_init(void);
 #endif
-extern int (*plmalloc)(int);                      /* the allocator pointers flInitialize sets */
-extern void (*plfree)(void *);
-
-int flInitialize(void);
-int flSetRenderState(int s, uintptr_t value);
-int flClear(int mode, unsigned argb);
-int flFlip(int mode);
-void *flAllocMemory(int size);
-int flGetFrame(void *frame);
-void mlPADFixedAnalogSelectSwitch(int on);
-int Adx_init(void);
-void sdInitN(void), sdSoundServerN(void);
-void AR_texture_work_start(void), AR_material_work_start(void), AR_model_work_start(void);
-void AR_camera_init(void), AR_light_init(void), System_Init(void), CS_ConfDefault(void), CS_TrainInit(void);
-void CS_ConfigSet(void), Vib_init(void), Palette_Init(void), Texture_Init(void), Vms_init(void);
-void CS_Network_init(void), nwInit_WorkReset(void), CS_InitLoad(void), VBlankInIrq(void), SysTransReset(void);
-void Main_Loop(void), begin_render(void), GameTrans(void), SysTrans(void), Reload_set(void), end_render(void);
-void LoadTask(void), demo_wait00(void);
+void demo_wait00(void);
 extern void (*demo_wait_jmp__145[])();
 
-static unsigned frame;
+static unsigned frame, frame_limit;
 static int title_entry;
 
 /* PORT_BOOT_PAD="frame:mask:frames[:port],..." holds raw PS2 pad bits (mask in hex), the recomp probe's
@@ -125,41 +105,6 @@ static void crash(int sig) {          /* fail visibly: frame, last hole, host ba
     _exit(3);
 }
 
-static void stand_in(const char *name) { printf("[boot] frame %u stand-in %s\n", frame, name); }
-
-/* ---- host stand-ins for the library-classed asm glue -------------------------------------------------- */
-static void host_CS_System_Init(void) {          /* 0x144F00, call order and arguments from the asm */
-    stand_in("CS_System_Init");
-    flGetFrame(acr_frame);
-    RAM_KEEP_WORK_START = flAllocMemory(0x80000);
-    RAM_FREE_WORK_START = flAllocMemory(0x800000);
-    RAM_NEC_FONT_START = flAllocMemory(0xF0000);
-    RAM_COM_EFCT_START = flAllocMemory(0x10000);
-    flSetRenderState(0x67, 1);
-    AR_texture_work_start();
-    AR_material_work_start();
-    AR_model_work_start();
-    AR_camera_init();
-    AR_light_init();
-    mlPADFixedAnalogSelectSwitch(1);
-    System_Init();
-    memset(load_w, 0, 0x10);
-    CS_ConfDefault();
-    CS_TrainInit();
-    Sys->unk_000[0x2F] = 1;
-    Sys->unk_000[0x27] = 6;
-    Sys->unk_031[0] = 1;
-    CS_ConfigSet();
-    Vib_init();
-    Palette_Init();
-    Texture_Init();
-    Adx_init();
-    sdInitN();
-    Vms_init();
-    CS_Network_init();
-    nwInit_WorkReset();
-}
-
 #ifdef __EMSCRIPTEN__
 /* P130/P149: the attract ranking draws 3D models; their asset parsing (plAMO*, clay) is the native picture work
    (P154) and without it the body reads null model pointers, so the matched draw body is replaced (tools/wasm_fix.py STAND_INS) and counted as a hole. */
@@ -213,10 +158,11 @@ static void title_boundary(void) {
     }
 }
 
-static void title_entry_wrapper(void) { title_boundary(); }
-
-/* PORT_BOOT_TIMING: how long each frame of the loop worked, without flFlip (host monotonic clock) */
-static double frame_ms[1024];
+/* PORT_BOOT_TIMING: how long each frame of the loop worked, without flFlip (host monotonic clock); the first
+   frame is not counted (it starts inside the guest's initialisation) */
+static double frame_ms[1024], work_began;
+static unsigned timed;
+static int timing;
 static double now_ms(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
@@ -236,12 +182,76 @@ static void report_timing(unsigned n) {
            frame_ms[n / 2], frame_ms[n * 95 / 100], frame_ms[n * 99 / 100], frame_ms[n - 1]);
 }
 
+/* The run ends at the title entry or the frame limit, from inside the guest's loop. */
+static void finish(void) {
+    int i;
+#ifdef __EMSCRIPTEN__
+    if (low_page_dirty()) exit(3);                /* the title-entry frame does not reach the flip */
+#endif
+    printf("[boot] stopped at frame %u (%s); %d holes reached:\n", frame, title_entry ? "title entry" : "frame limit", nholes);
+    for (i = 0; i < nholes; i++) printf("[boot]   %-32s first frame %u, %u calls\n", holes[i].name, holes[i].first, holes[i].calls);
+    if (timing) report_timing(timed);
+    exit(title_entry ? 0 : 1);
+}
+
+static void title_entry_wrapper(void) {
+    title_boundary();
+    finish();
+}
+
+void port_on_guest_init(void) {
+#ifdef __EMSCRIPTEN__
+    low_page_dirty();                             /* baseline, before any game code */
+#endif
+    if (!frame_limit) finish();
+}
+
+/* flFlip waits for the next 60 Hz tick: not counted */
+void port_on_flip(void) {
+    if (timing && frame && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
+}
+
+void port_on_input(void) {
+    if (timing) work_began = now_ms();
+    scripted_pad();
+}
+
+void port_on_frame(void) {
+    if (timing) {                                 /* the pad read belongs to the frame that just ended */
+        double t = now_ms();
+        if (frame && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed++] += t - work_began;
+        work_began = t;
+    }
+#ifdef __EMSCRIPTEN__
+    if (low_page_dirty()) exit(3);
+    {   /* a frame that does not give its stack back is a bug that ends in silent corruption */
+        static uintptr_t top;
+        if (!top) top = emscripten_stack_get_current();
+        else if (top != emscripten_stack_get_current()) {
+            printf("[boot] frame %u: stack pointer moved by %ld bytes\n", frame, (long)(emscripten_stack_get_current() - top));
+            exit(3);
+        }
+    }
+#endif
+    if (getenv("PORT_BOOT_TRACE")) {              /* mode, auto-load state, pad words */
+        static unsigned char last[16];
+        unsigned char now[16] = { Sys->unk_000[0], Sys->unk_000[1], Sys->unk_000[2], Sys->unk_000[3],
+            (u8)Psw[0], (u8)(Psw[0] >> 8), (u8)Psw[2], (u8)(Psw[2] >> 8), (u8)flpad_root[0].sw, (u8)(flpad_root[0].sw >> 8),
+            (u8)flpad_root[0].state };
+        if (memcmp(now, last, 16)) {
+            memcpy(last, now, 16);
+            printf("[trace] frame %u sys %02x %02x %02x %02x Psw0 %04x Psw2 %04x pad state %d sw %04x\n", frame,
+                   now[0], now[1], now[2], now[3], Psw[0], Psw[2], now[10], flpad_root[0].sw);
+        }
+    }
+    if (++frame >= frame_limit) finish();
+}
+
 int main(int argc, char **argv) {
-    unsigned limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)atoi(getenv("PORT_BOOT_FRAMES")) : 800;
     const char *const *u;
-    int i, timing = getenv("PORT_BOOT_TIMING") != NULL;
-    unsigned timed = 0;
     if (argc > 2) { fputs("usage: boot_slice [P70 capture]\n", stderr); return 2; }
+    frame_limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)atoi(getenv("PORT_BOOT_FRAMES")) : 800;
+    timing = getenv("PORT_BOOT_TIMING") != NULL;
     setvbuf(stdout, NULL, _IONBF, 0);
     signal(SIGSEGV, crash); signal(SIGBUS, crash);
     capture_path = argc == 2 ? argv[1] : NULL;
@@ -251,68 +261,6 @@ int main(int argc, char **argv) {
     for (u = port_data_unresolved; *u; u++) printf("[boot] data unresolved %s\n", *u);
     /* demo_wait's first state is the P70 boundary: stop before its body runs */
     demo_wait_jmp__145[0] = title_entry_wrapper;
-
-    stand_in("main");                             /* 0x1450E0 */
-    while (!flInitialize()) {}                    /* guest: flInitialize(0x280, 0x1E0) until non-zero */
-    flSetRenderState(0x14, 0);
-    mlPADInitialize();                            /* guest: inside flInitialize */
-    plmalloc = (int (*)(int))flAllocMemory;       /* flInitialize: plmalloc = flAllocMemory, plfree = free */
-    plfree = free;
-#ifdef __EMSCRIPTEN__
-    low_page_dirty();                             /* baseline, before any game code */
-#endif
-    host_CS_System_Init();
-    CS_InitLoad();
-    for (frame = 0; frame < limit && !title_entry; frame++) {
-        double began = timing ? now_ms() : 0;
-        VBlankInIrq();
-        SysTransReset();
-        FukaFlag = 0; RenderEndFlag = 0; OverIntFlag = 0;
-        Main_Loop();
-        if (title_entry) break;
-        sdSoundServerN();
-        begin_render();
-        GameTrans();
-        FukaFlag = 1;
-        flClear(0, 0);
-        SysTrans();
-        Reload_set();
-        end_render();
-        LoadTask();
-        if (timing) began -= now_ms();            /* flFlip waits for the next 60 Hz tick: not counted */
-        flFlip(0);
-        if (timing) began += now_ms();
-        scripted_pad();                           /* guest: flFlip reads the pads */
-        mlPADGetALL();
-        if (timing && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed++] = now_ms() - began;
-#ifdef __EMSCRIPTEN__
-        if (low_page_dirty()) return 3;
-        {   /* a frame that does not give its stack back is a bug that ends in silent corruption */
-            static uintptr_t top;
-            if (!top) top = emscripten_stack_get_current();
-            else if (top != emscripten_stack_get_current()) {
-                printf("[boot] frame %u: stack pointer moved by %ld bytes\n", frame, (long)(emscripten_stack_get_current() - top));
-                return 3;
-            }
-        }
-#endif
-        if (getenv("PORT_BOOT_TRACE")) {          /* mode, auto-load state, pad words */
-            static unsigned char last[16];
-            unsigned char now[16] = { Sys->unk_000[0], Sys->unk_000[1], Sys->unk_000[2], Sys->unk_000[3],
-                (u8)Psw[0], (u8)(Psw[0] >> 8), (u8)Psw[2], (u8)(Psw[2] >> 8), (u8)flpad_root[0].sw, (u8)(flpad_root[0].sw >> 8),
-                (u8)flpad_root[0].state };
-            if (memcmp(now, last, 16)) {
-                memcpy(last, now, 16);
-                printf("[trace] frame %u sys %02x %02x %02x %02x Psw0 %04x Psw2 %04x pad state %d sw %04x\n", frame,
-                       now[0], now[1], now[2], now[3], Psw[0], Psw[2], now[10], flpad_root[0].sw);
-            }
-        }
-    }
-#ifdef __EMSCRIPTEN__
-    if (low_page_dirty()) return 3;               /* the title-entry frame leaves the loop early */
-#endif
-    printf("[boot] stopped at frame %u (%s); %d holes reached:\n", frame, title_entry ? "title entry" : "frame limit", nholes);
-    for (i = 0; i < nholes; i++) printf("[boot]   %-32s first frame %u, %u calls\n", holes[i].name, holes[i].first, holes[i].calls);
-    if (timing) report_timing(timed);
-    return title_entry ? 0 : 1;
+    port_guest_main();
+    return 1;                                     /* the guest's loop does not return */
 }

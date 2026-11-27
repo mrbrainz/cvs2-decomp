@@ -29,6 +29,7 @@ uint32_t nh_environ_sizes_get(uint32_t count, uint32_t bytes);
 uint32_t nh_environ_get(uint32_t env, uint32_t buf);
 uint32_t nh_clock_time_get(uint32_t clock, uint64_t precision, uint32_t out);
 double nh_get_now(void);
+void nh_sleep_ms(double ms);
 double nh_date_now(void);
 uint32_t nh_fd_fdstat_get(uint32_t fd, uint32_t out);
 uint32_t nh_localtime(uint64_t time, uint32_t tm);

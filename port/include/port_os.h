@@ -15,6 +15,18 @@
 #define port_ftell64(f) ((int64_t)_ftelli64(f))
 #define port_localtime(t, tm) (localtime_s((tm), (t)) == 0)
 #define port_sleep_ns(ns) Sleep((DWORD)(((ns) + 999999) / 1000000))
+#elif defined(__EMSCRIPTEN__)
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <unistd.h>
+#define port_mkdir(p) mkdir((p), 0755)
+#define port_fseek64(f, o, w) fseeko((f), (off_t)(o), (w))
+#define port_ftell64(f) ((int64_t)ftello(f))
+#define port_localtime(t, tm) (localtime_r((t), (tm)) != 0)
+/* the module's own sleep would poll the clock: the host sleeps (tools/wasm_sleep.js under node,
+   tools/wasm_host.c natively) */
+void port_host_sleep(double ms);
+static inline void port_sleep_ns(int64_t ns) { port_host_sleep((double)ns / 1e6); }
 #else
 #include <sys/stat.h>
 #include <sys/types.h>

@@ -39,6 +39,7 @@ U32 i22_wasiX5FsnapshotX5Fpreview17_fdX5Fread(wasmModuleInstance *i, U32 a0, U32
 U32 i22_wasiX5FsnapshotX5Fpreview17_fdX5Fsync(wasmModuleInstance *i, U32 a0) { (void)i; return nh_fd_sync(a0); }
 U32 i22_wasiX5FsnapshotX5Fpreview117_environX5FsizesX5Fget(wasmModuleInstance *i, U32 a0, U32 a1) { (void)i; return nh_environ_sizes_get(a0, a1); }
 U32 i22_wasiX5FsnapshotX5Fpreview111_environX5Fget(wasmModuleInstance *i, U32 a0, U32 a1) { (void)i; return nh_environ_get(a0, a1); }
+void i3_env15_portX5FhostX5Fsleep(wasmModuleInstance *i, F64 a0) { (void)i; nh_sleep_ms(a0); }
 F64 i3_env19_emscriptenX5FdateX5Fnow(wasmModuleInstance *i) { (void)i; return nh_date_now(); }
 U32 i22_wasiX5FsnapshotX5Fpreview113_fdX5FfdstatX5Fget(wasmModuleInstance *i, U32 a0, U32 a1) { (void)i; return nh_fd_fdstat_get(a0, a1); }
 F64 i3_env18_emscriptenX5FgetX5Fnow(wasmModuleInstance *i) { (void)i; return nh_get_now(); }

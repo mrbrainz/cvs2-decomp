@@ -22,6 +22,7 @@ GUEST = r'''
 #include <time.h>
 #include <unistd.h>
 
+void port_host_sleep(double ms); /* include/port_os.h */
 static void bits(const char *name, float v) { unsigned u; memcpy(&u, &v, 4); printf("fp %s %08x\n", name, u); }
 
 int main(int argc, char **argv) {
@@ -64,6 +65,13 @@ int main(int argc, char **argv) {
         bits("int", (float)n);
         bits("demote", (float)tenth);
     }
+    {
+        struct timespec a, b;
+        clock_gettime(CLOCK_MONOTONIC, &a);
+        port_host_sleep(200);
+        clock_gettime(CLOCK_MONOTONIC, &b);
+        printf("slept %d\n", (b.tv_sec - a.tv_sec) * 1000 + (b.tv_nsec - a.tv_nsec) / 1000000 >= 199);
+    }
     puts("end");
     return 0;
 }
@@ -90,7 +98,8 @@ class Native(unittest.TestCase):
         (cls.dir / 'guest.c').write_text(GUEST)
         subprocess.run(['emcc', '-O1', 'guest.c', '-o', 'boot_slice.js', '-sENVIRONMENT=node', '-sALLOW_MEMORY_GROWTH=1',
                         '-sSTACK_OVERFLOW_CHECK=2', '-sNODERAWFS=1', '-sEXIT_RUNTIME=1',
-                        '--pre-js', str(here / 'wasm_env.js'), '-sEXPORTED_RUNTIME_METHODS=ENV'], cwd=cls.dir, check=True)
+                        '--pre-js', str(here / 'wasm_env.js'),
+                        '--js-library', str(here / 'wasm_sleep.js'), '-sEXPORTED_RUNTIME_METHODS=ENV'], cwd=cls.dir, check=True)
         for t in tools():
             subprocess.run([str(here / 'wasm_native.sh'), str(cls.dir / 'boot_slice.wasm'), str(cls.dir / t), t], check=True)
 
@@ -127,6 +136,18 @@ class Native(unittest.TestCase):
             with self.subTest(t):
                 exe = [str(self.dir / t / 'boot_slice')]
                 self.assertEqual(fp(self.run_guest(exe)), NEAREST)
+
+    def test_sleep_blocks_without_using_the_processor(self):
+        import resource
+        for command in [self.node(), *([str(self.dir / t / 'boot_slice')] for t in tools())]:
+            with self.subTest(command[0]):
+                r = self.run_guest(command, 'one')
+                self.assertIn('slept 1\n', r.stdout)
+        for t in tools():  # natively the 200 ms sleep must not show up as processor time
+            before = resource.getrusage(resource.RUSAGE_CHILDREN)
+            self.run_guest([str(self.dir / t / 'boot_slice')], 'one')
+            after = resource.getrusage(resource.RUSAGE_CHILDREN)
+            self.assertLess(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 0.15)
 
     def test_bad_indirect_call_traps(self):
         for t in tools():

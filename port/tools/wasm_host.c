@@ -150,6 +150,14 @@ uint32_t nh_clock_time_get(uint32_t clock, uint64_t precision, uint32_t out) {
     put64(out, (uint64_t)t.tv_sec * 1000000000u + (uint64_t)t.tv_nsec);
     return 0;
 }
+/* the guest's wait for its frame tick (tools/wasm_sleep.js under node) */
+void nh_sleep_ms(double ms) {
+    struct timespec t;
+    if (!(ms > 0)) return;
+    t.tv_sec = (time_t)(ms / 1e3);
+    t.tv_nsec = (long)((ms - (double)t.tv_sec * 1e3) * 1e6);
+    while (nanosleep(&t, &t) && errno == EINTR) {}
+}
 double nh_get_now(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);

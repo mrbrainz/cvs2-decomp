@@ -93,6 +93,8 @@ def pass_dispatch_args(text):
 
 # tu -> matched definitions replaced by a boot_slice.c stand-in
 STAND_INS = {'draw_13D3E0': ['draw_work_model_sub']}
+# P153: the TU with the guest's main; include/port_guest_renames.h lets the host program own main()
+GUEST_MAIN_TU = 'flcreatetexturefrommemory'
 
 
 def rename_definition(text, name):
@@ -114,6 +116,8 @@ def main(argv):
         new, bodies = strip_asm(old)
         new = export_statics(fix_function_decls(fix_redecl(path.stem, new), functions), functions)
         new = pass_dispatch_args(new)
+        if path.stem == GUEST_MAIN_TU:
+            new = '#include "port_guest_renames.h"\n' + new
         for name in STAND_INS.get(path.stem, []):
             new = rename_definition(new, name)
         if path.stem in PASSTHROUGH:

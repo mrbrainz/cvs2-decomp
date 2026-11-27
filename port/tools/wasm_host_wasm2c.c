@@ -46,6 +46,7 @@ u32 w2c_wasi__snapshot__preview1_fd_read(struct w2c_wasi__snapshot__preview1 *i,
 u32 w2c_wasi__snapshot__preview1_fd_sync(struct w2c_wasi__snapshot__preview1 *i, u32 a0) { (void)i; return nh_fd_sync(a0); }
 u32 w2c_wasi__snapshot__preview1_environ_sizes_get(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1) { (void)i; return nh_environ_sizes_get(a0, a1); }
 u32 w2c_wasi__snapshot__preview1_environ_get(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1) { (void)i; return nh_environ_get(a0, a1); }
+void w2c_env_port_host_sleep(struct w2c_env *i, f64 a0) { (void)i; nh_sleep_ms(a0); }
 f64 w2c_env_emscripten_date_now(struct w2c_env *i) { (void)i; return nh_date_now(); }
 u32 w2c_wasi__snapshot__preview1_fd_fdstat_get(struct w2c_wasi__snapshot__preview1 *i, u32 a0, u32 a1) { (void)i; return nh_fd_fdstat_get(a0, a1); }
 f64 w2c_env_emscripten_get_now(struct w2c_env *i) { (void)i; return nh_get_now(); }
