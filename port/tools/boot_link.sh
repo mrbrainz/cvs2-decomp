@@ -23,15 +23,11 @@ for tu in sys.argv[1:]:
     if not os.path.exists(obj):
         sys.exit('boot_link: %s missing: run make nativeall' % obj)
     clash = sorted(defs([obj]) & shim)
-    guest = tu == 'flcreatetexturefrommemory'  # P153: holds the guest's main
-    if clash or guest:
+    if clash:
         obj = os.path.join(os.environ['OUT'], tu + '.o')
-        flags = ['-D%s=%s__matched' % (n, n) for n in clash]
-        if guest:
-            flags.append('-include include/port_guest_renames.h')
-        subprocess.run('cc $NCF %s -c build/native/all/%s.c -o "%s"' % (' '.join(flags), tu, obj), shell=True, check=True)
-        if clash:
-            print('boot_link: shim wins in %s: %s' % (tu, ' '.join(clash)), file=sys.stderr)
+        subprocess.run('cc $NCF %s -c build/native/all/%s.c -o "%s"' % (
+            ' '.join('-D%s=%s__matched' % (n, n) for n in clash), tu, obj), shell=True, check=True)
+        print('boot_link: shim wins in %s: %s' % (tu, ' '.join(clash)), file=sys.stderr)
     objs.append(obj)
 print(' '.join(objs))
 PY

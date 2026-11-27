@@ -44,8 +44,10 @@ REDECL = {
 }
 
 
-def fix_redecl(tu, text):
+def fix_redecl(tu, text, prefix=''):
+    """prefix is the host's C symbol prefix inside __asm__ names ('_' for Mach-O, none for wasm and ELF)."""
     for old, new in REDECL.get(tu, []):
+        new = new.replace('__asm__("', '__asm__("' + prefix)
         pattern = re.compile('^' + re.escape(old) + '$', re.M)
         text, n = pattern.subn(lambda _m: new, text)
         if not n:
@@ -108,8 +110,23 @@ def fix_function_decls(text, functions):
     return DATA_DECL.sub(lambda m: 'extern void %s();' % m.group(1) if m.group(1) in functions else m.group(0), text)
 
 
+def host_main(directory, prefix):
+    """--host DIR PREFIX: only what the 64-bit slice's copies need, the redeclaration fixes and the guest main."""
+    import pathlib
+    for path in sorted(pathlib.Path(directory).glob('*.c')):
+        old = path.read_text(errors='surrogateescape')
+        new = fix_redecl(path.stem, old, prefix)
+        if path.stem == GUEST_MAIN_TU:
+            new = '#include "port_guest_renames.h"\n' + new
+        if new != old:
+            path.write_text(new, errors='surrogateescape')
+    return 0
+
+
 def main(argv):
     import pathlib
+    if argv[0] == '--host':
+        return host_main(argv[1], argv[2] if len(argv) > 2 else '')
     functions = load_functions(argv[1])
     for path in sorted(pathlib.Path(argv[0]).glob('*.c')):
         old = path.read_text(errors='surrogateescape')
