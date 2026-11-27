@@ -221,6 +221,20 @@ double port_gfx_refresh_hz(void) {
     return 0;
 #endif
 }
+/* P141: pixel height of the display the window is on (the main display before the window opens), 0 when SDL cannot
+ * tell. The GS GPU backend's render scale fit rounds this up to whole multiples of 448 lines. */
+int port_gfx_display_lines(void) {
+#ifdef PORT_HAVE_SDL
+    SDL_DisplayID d = win ? SDL_GetDisplayForWindow(win) : 0;
+    const SDL_DisplayMode *m;
+    if (!d && SDL_InitSubSystem(SDL_INIT_VIDEO)) d = SDL_GetPrimaryDisplay();
+    m = d ? SDL_GetDesktopDisplayMode(d) : NULL;
+    if (!m) return 0;
+    return (int)(m->h * (m->pixel_density > 0 ? m->pixel_density : 1.0f) + 0.5f);
+#else
+    return 0;
+#endif
+}
 /* P99 video options. Destination rectangle (x, y, w, h in output pixels) of a fw x fh frame in an out_w x out_h
  * output. aspect43: the frame is shown at 4:3 display aspect (the PS2 games here run field modes that a TV
  * stretches to 4:3, P42), with black bars on the long side; otherwise it fills the output (fit) or keeps its own

@@ -106,6 +106,7 @@ void port_gfx_present_gpu(void *gpu_device, void *gpu_texture, int w, int h); /*
    stretch, fit or integer scale); window state for saving settings (0 without a window). */
 void port_gfx_fit_rect(int out_w, int out_h, int fw, int fh, int aspect43, int integer, int r[4]);
 int port_gfx_window_state(int *w, int *h, int *fullscreen);
+int port_gfx_display_lines(void);   /* P141: pixel lines of the display the window is on (main display before), 0 = unknown */
 
 /* 2D draw path (host_draw.c): flps* argument blocks keep the PS2 offsets. Corners/vertices are x, y, z, q;
    colours 0xAARRGGBB (textured: 0x80 = 1.0 after flPS2ConvColor halving); ST normalised (0..1). */

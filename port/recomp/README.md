@@ -120,7 +120,7 @@ override (`--fullscreen on`, `--aspect stretch`, ...) that is saved like the oth
 | `vsync` | `on`, `off` | host vsync on the renderer (P94 `PORT_VSYNC`) |
 | `hidpi` | `on`, `off` | draw at the display's pixel density (Retina) or at point size |
 | `deinterlace` | `adaptive`, `weave`, `field` | P58 motion-adaptive deinterlace, plain weave (`CVS2_DEINT=0`) or one 224-line field (`CVS2_WEAVE=0`) |
-| `render_scale` | `1`, `2`-`5`, `fit` | P143: above 1 the GS GPU backend draws and presents the frame at that multiple (`fit`: the largest that fits the main display); see GS GPU backend at render scale N |
+| `render_scale` | `auto`, `1`, `2`-`5`, `fit` | P143: above 1 the GS GPU backend draws and presents the frame at that multiple (`fit`: the smallest whole multiple of 448 lines covering the window's display, shrunk to fit, P141); `auto` takes the render plugin's (P141); see GS GPU backend at render scale N |
 
 The settings reach `port_gfx_present_frame` (port/shims/host_render.c) as `PORT_FULLSCREEN`, `PORT_ASPECT`,
 `PORT_SCALE`, `PORT_FILTER`, `PORT_VSYNC`, `PORT_HIDPI` and `PORT_WINDOW_SIZE`, read when the window opens; the
@@ -901,8 +901,9 @@ takes the same variables (`CVS2_GS_GPU=on` also works at 1x).
   raster's pixel centre, so compare mode is unchanged (P68 0 px >8, max delta 2-5). Above 1x the round-toward-zero
   helpers take plain float maths (`CVS2_GS_EXACT=1` keeps them), while the integer triangle Z stays exact because Z ties
   decide layers.
-- **fit** picks the largest whole N (1-5) with 448N lines on the main display; the presenter's filter covers the rest
-  (a 2160-line display gets 4x, 1,792 lines), not the 4.8x the ticket floated.
+- **fit** (P141, user 2026-11-27) picks the smallest whole N (1-5) whose 448N lines cover the display the window is on
+  (`port_gfx_display_lines`; the main display before the window opens) and the presenter shrinks it to fit: 3x on
+  1080 lines, 5x on 2160. P143 took the largest N that fits (2x on 1080, 4x on 2160); fractional scales are not built.
 
 2026-11-27, macOS arm64 (Metal), O1 probe, P95 st00 C fight pad, paced (`CVS2_PACE=auto` windowed 960x720 at density
 2.0 with host vsync; `CVS2_PACE=guest` headless), load average 2-4:

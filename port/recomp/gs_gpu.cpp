@@ -7,6 +7,7 @@
 #include "../include/port_gscap_hal.h"
 #include <SDL3/SDL.h>
 extern "C" void port_gfx_present_gpu(void *gpu_device, void *gpu_texture, int w, int h);
+extern "C" int port_gfx_display_lines(void);   // P141: pixel lines of the window's display (host_render.c)
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -417,14 +418,11 @@ void GsGpuShadow::present(const GsRasterBackend &raster)
     const PortHalGpu *gpu = port_hal_gpu_sdl3();
     if (!m_ready && !m_failed)
     {
-        if (!m_scale)   // fit: the largest whole multiple of 448 lines on the main display (P143)
-        {
-            int n = 1;
-            if (SDL_InitSubSystem(SDL_INIT_VIDEO))
-                if (const SDL_DisplayMode *dm = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay()))
-                    n = static_cast<int>(dm->h * (dm->pixel_density > 0 ? dm->pixel_density : 1.0f)) / 448;
-            m_scale = std::clamp(n, 1, 5);
-            std::fprintf(stderr, "[gsgpu] render scale fit: %dx\n", m_scale);
+        if (!m_scale)   // fit (P141, user): the smallest whole multiple of 448 lines covering the window's display,
+        {               // shown shrunk to fit (3x on 1080 lines, 5x on 2160); P143 took the largest that fits
+            const int lines = port_gfx_display_lines();
+            m_scale = std::clamp(lines > 0 ? (lines + 447) / 448 : 1, 1, 5);
+            std::fprintf(stderr, "[gsgpu] render scale fit: %dx (display %d lines)\n", m_scale, lines);
         }
         // P143: from 2x the fields are drawn at N x 2N, so each covers the whole progressive frame
         PortHalTargetDesc desc{kMaxW, kMaxH, static_cast<float>(m_scale), static_cast<float>(m_scale >= 2 ? 2 * m_scale : m_scale), true, "CVS2 GS GPU"};
