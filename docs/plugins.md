@@ -50,7 +50,8 @@ Modes: `native` (the game's own GS filter, default), `nearest`, `bilinear` (GS b
 `scale2x` / `scale4x` (the decoded texture is upscaled with Scale2x once or twice when it is decoded, then sampled
 nearest per sub-texel). Textures are decoded per CLUT (the cache key includes the palette contents), so palette
 swaps stay live, and Scale2x only copies existing texel values, so palette colours and alpha tests are exact.
-Upscaled textures are capped at 2048 x 2048 texels (16 MiB); larger ones get fewer passes.
+Upscaled textures are capped at 2048 x 2048 texels (16 MiB); larger ones get fewer passes. The shipped 4K plugin uses 2D `nearest` (user choice: `bilinear` smears sprites and leaves gaps at the edges of
+the 16 x 16 sprite cells), 3D `bilinear`.
 
 ## Texture packs (P114)
 
