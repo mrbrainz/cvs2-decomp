@@ -1785,6 +1785,27 @@
   "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
  },
  {
+  "id": "P141",
+  "order": 66.5,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P143"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/port_hal_spike.md",
+   "port/recomp/README.md Video options (P99)",
+   "P104 note"
+  ],
+  "title": "4K render plugin: upscale to 4K with the original assets (plugin 1 of 2)",
+  "description": "User aim 2026-11-26: two separately installed plugins. This one renders the game at 4K from the original disc assets, with no HD art: P104 render scale (about 4.8x for 448 lines, or 5x then fit), P99 output scaling, and texture filtering suited to upscaled 2D (none, bilinear, or a shader upscaler on textures at upload time such as xBR-style, chosen per class so palettes stay live). It installs into the per-user plugins directory next to the P90 save path, shares its plugin manifest format (game SLUS-20246, kind, version) with the P114 texture pack (plugin 2 of 2), and can run alone or under a texture pack. Without it the game renders at 1x as now. The packaging (settings bundle versus loadable module) is decided with the user when this starts.",
+  "note": "2026-11-27: Done (88c68b62, 9e69f6e8). Packaging (user): data-only plugins managed by a cross-platform Tauri launcher (P146), installed in <save dir>/plugins/<id>/plugin.json, enabled in <save dir>/plugins.json; format in docs/plugins.md, shared with P114 and P147. Shipped port/plugins/cvs2-4k-upscale: render_scale fit, 2D scale4x (Scale2x twice at decode, per CLUT so palettes stay live), 3D bilinear. 2D class = GS sprites, FST triangles and constant-q STQ triangles (fighters are STQ strips). 4x dumps of the P68 menus and fight and all nine P87 stages complete with palettes intact; st00 fight at 4x 59.94 fps, headroom 3.6-3.8 ms a tick vs 4.8-5.1 without filters, upscale ~1 ms a frame. No plugin: P68 2,600 state and frame hashes match run_a; --plugins off gives 1x. User ran it live and approved (main display 1080p, so fit chose 2x). Fractional fit not built (fit stays whole multiples); 'works with a P114 pack' moved to P114's done_when.",
+  "done_when": "With the plugin installed the fight, menus and the P87 stage set run live at 4K output from the original assets with no missing layers and palettes intact; removing it returns 1x output with P68 hashes unchanged; it works together with a P114 pack; frame cost at 4K is measured.",
+  "origin": "User 2026-11-26: aim for two plugins, a 4K upscale of the current assets and a separate 4K texture pack."
+ },
+ {
   "id": "P113",
   "order": 67,
   "phase": "Q10",
