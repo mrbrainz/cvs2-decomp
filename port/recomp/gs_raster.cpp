@@ -1496,6 +1496,38 @@ void GsRasterBackend::decodeTexture(const GSDrawState &state, const uint16_t *cl
     t_clut = saved;
 }
 
+bool GsRasterBackend::decodeIndices(const GSDrawState &state, std::vector<uint8_t> &out) const
+{
+    const uint8_t psm = state.context.tex0.psm;
+    if (!isFourBit(psm) && !isEightBit(psm))
+        return false;
+    // identity CLUT read as CT32, CSM1, CSA 0: the sampled colour is the index itself
+    static const std::array<uint16_t, 512> identity = [] {
+        std::array<uint16_t, 512> a{};
+        for (int i = 0; i < 256; ++i) a[i] = static_cast<uint16_t>(i);
+        return a;
+    }();
+    GSDrawState ds = state;
+    ds.context.tex0.cpsm = GS_PSM_CT32;
+    ds.context.tex0.csm = 1;
+    ds.context.tex0.csa = 0;
+    std::vector<uint32_t> px;
+    decodeTexture(ds, identity.data(), px);
+    out.resize(px.size());
+    for (size_t i = 0; i < px.size(); ++i) out[i] = static_cast<uint8_t>(px[i]);
+    return true;
+}
+
+uint32_t GsRasterBackend::clutColour(const GSDrawState &state, const uint16_t *clut, uint8_t index) const
+{
+    const GSTex0Reg &t = state.context.tex0;
+    const uint16_t *saved = t_clut;
+    t_clut = clut;
+    const uint32_t c = lookupClut(state, index, t.cpsm, t.csm, t.csa, t.psm);
+    t_clut = saved;
+    return c;
+}
+
 void GsRasterBackend::textureBytes(const GSDrawState &state, uint32_t &begin, uint32_t &end)
 {
     const GSTex0Reg &t = state.context.tex0;

@@ -78,6 +78,27 @@ hashing each PNG on its first lookup: `hd` (path and size), or a fallback to the
 missing`, `sha256 differs from the manifest`, `not a PNG`, `wrong size` (not scale x the original). The first five
 fallbacks of each kind are logged. Drawing the HD images is P144.
 
+### Finding pack images in GS memory (P144)
+
+The game uploads raw palette indices, so the pack carries `index.json` (written by `tools/hd_pack_index.py` from the
+disc; run it after approvals change the pack). Per key it lists tiles `[x, y, w, h, hash]`: hash = FNV-1a 64 over the
+tile's indices, one byte a texel, after `w & 255, w >> 8, h & 255, h >> 8`; one-index (blank) tiles are left out.
+- `tex/...` TIM2 pictures: one tile, the whole picture, found at the texture's origin (TEX0 points at the picture).
+- `ss/...` sprite chars: one tile per 16 x 16 cell (8 x 8 when the char is not a multiple of 16). The sprite cache
+  stores chars as cells in its T4 128 x 128 pages, each aligned to its size (st00 fight: 8 x 8 cells of the Ryu and
+  Kyo chars covered every non-blank block of 60 dumped pages; whole 32/64 chars only about half).
+
+In present mode (`CVS2_GS_GPU=on`) the GS GPU backend decodes each T4/T8 texture's indices (identity CLUT), hashes
+the origin regions (sizes w, h with w <= TW < 2w, likewise h) and, for T4, every aligned 16 and then 8 block, and on
+a hit draws the pack image's tile at scale x over a scale x copy of the texture (the class filter's Scale2x, then
+nearest). Indexed pack PNGs take the draw's CLUT, so palette swaps stay live; RGBA PNGs get alpha `(a + 1) / 2` back
+in the GS range (exports wrote `min(255, 2a)`). Tiles whose key falls back keep the original texels. Decoded images
+are cached (`CVS2_TEXPACK_CACHE_MB`, default 768). `CVS2_TEXPACK_DEBUG=<dir>` dumps the first 400 decoded index pages
+and logs hits per texture. Compare mode and the CPU raster never use the pack.
+
+`tools/hd_test_pack.py --out DIR --sets 349,397 --classes stage,hud_font,effect [--drop-every N]` builds a test
+pack from the disc (Scale2x twice on the indices, indexed PNGs) for checking substitution without AI art.
+
 At most one texture pack is active (first enabled by id). The player passes its folder as `CVS2_TEXPACK`; setting
 `CVS2_TEXPACK=assets/hd/pack` directly (player or probe) loads a dev folder, which needs the same `plugin.json`.
 

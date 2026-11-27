@@ -61,6 +61,10 @@ public:
     static void fillCapDraw(const GSPrimitiveBatch &batch, PortGsCapDraw &d);
     // Decode the draw's whole texture (point, texel centres, no clamp) with the given CLUT (nullptr: current CLUT).
     void decodeTexture(const GSDrawState &state, const uint16_t *clut, std::vector<uint32_t> &out) const;
+    // P144: palette indices of a T4/T8 texture (one byte a texel, same layout as decodeTexture); false for other formats.
+    bool decodeIndices(const GSDrawState &state, std::vector<uint8_t> &out) const;
+    // P144: the colour the draw's CLUT gives index i (as decodeTexture would sample it), clut nullptr: current CLUT.
+    uint32_t clutColour(const GSDrawState &state, const uint16_t *clut, uint8_t index) const;
     // Conservative VRAM byte ranges [begin, end) of a draw's texture and of its frame and Z buffers.
     static void textureBytes(const GSDrawState &state, uint32_t &begin, uint32_t &end);
     static void targetBytes(const GSDrawState &state, bool z, uint32_t &begin, uint32_t &end);
