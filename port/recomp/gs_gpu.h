@@ -113,6 +113,7 @@ private:
     {
         uint64_t frames = 0, compared = 0, skipped = 0, draws = 0, offscreenDraws = 0, feedbackDraws = 0, points = 0;
         uint64_t diffPx = 0, bigPx = 0, worstBigPx = 0, worstDelta = 0, exactFrames = 0, texDecoded = 0, texUpscaled = 0;
+        uint64_t classDraws[2] = {0, 0}, classScaled[2] = {0, 0}, maxTexW = 0, maxTexH = 0;   // P141: textured draws per class
         double upscaleMs = 0, decodeMs = 0, gpuMs = 0, worstGpuMs = 0;
     } m_stats;
     uint64_t m_logEvery = 300;
