@@ -187,7 +187,7 @@ static long utc_offset_minutes(int month) { /* east of UTC, on the 1st of the mo
 }
 static void zone_name(uint32_t out, long east) {
     long a = labs(east);
-    snprintf((char *)guest(out, 17), 17, "UTC%c%02ld%02ld", east >= 0 ? '+' : '-', a / 60, a % 60);
+    snprintf((char *)guest(out, 17), 17, "UTC%c%02ld%02ld", east > 0 ? '+' : '-', a / 60, a % 60); /* 0 is "-" */
 }
 void nh_tzset(uint32_t timezone_, uint32_t daylight_, uint32_t std_name, uint32_t dst_name) {
     long winter = utc_offset_minutes(0), summer = utc_offset_minutes(6);
