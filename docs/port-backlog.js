@@ -381,6 +381,44 @@
     "origin": "User 2026-11-26: aim for two plugins, a 4K upscale of the current assets and a separate 4K texture pack."
    },
    {
+    "id": "P146",
+    "order": 66.7,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P141"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/plugins.md",
+     "port/recomp/README.md Video options (P99)",
+     "docs/matching-dashboard.md (Tauri build)"
+    ],
+    "title": "Launcher app (Tauri, cross-platform): install, remove, enable and disable plugins, then launch",
+    "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons (cvs2 --plugins list), installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active render plugin; manifest conflicts list), and launches cvs2 --disc. The player stays the only reader of game.ini settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
+    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs the shipped port/plugins/cvs2-4k-upscale from a zip, enables it, launches the game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
+    "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
+   },
+   {
+    "id": "P147",
+    "order": 66.8,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P141"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/plugins.md"
+    ],
+    "title": "Gameplay plugins (kind gameplay): loader for the CvS2 PRO pack",
+    "description": "User 2026-11-27 named a CvS2 PRO pack as a third plugin. The loader already validates and lists kind gameplay manifests but applies nothing. Define with the user what the PRO pack changes (rules, balance, frame data, unlocks, UI), then the patch format it needs (guest data patches by address, file overlays ahead of the disc, HLE overrides of named functions) and load it in the player. Plugins need not keep P68 parity (user 2026-11-27); the vanilla port with no plugins keeps it.",
+    "done_when": "The PRO pack's contents are agreed with the user and recorded; a gameplay plugin of that format loads from <save dir>/plugins and its change is visible in play; with it off the P68 hashes are unchanged.",
+    "origin": "User 2026-11-27: plugins include a CvS2 PRO pack."
+   },
+   {
     "id": "P133",
     "order": 67.5,
     "phase": "Q10",
