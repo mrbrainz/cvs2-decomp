@@ -7,6 +7,7 @@
 #include <sys/time.h>
 #include "port_log.h"
 #include "port_plugin.h"
+#include "ee_float.h"
 
 void port_stub_hit(const char *name, int *seen) {
     static int trace = -1;
@@ -44,8 +45,8 @@ void __assert(const char *file, int line, const char *expr) {
 }
 
 /* libgcc softfloat helpers (MIPS EE has no double FPU; game asm calls these by name) */
-int fptosi(float a) { return (int)a; }
-unsigned fptoui(float a) { return (unsigned)a; }
+int fptosi(float a) { return eef_fptosi(a); }
+unsigned fptoui(float a) { return eef_fptoui(a); }
 double fptodp(float a) { return a; }
 float dptofp(double a) { return (float)a; }
 double dpmul(double a, double b) { return a * b; }

@@ -13,6 +13,7 @@
                     (adapters.txt lists every one)."""
 import argparse, os, pathlib, re, subprocess, sys
 
+import ee_float_ir
 import guest_image
 
 here = pathlib.Path(__file__).resolve().parent
@@ -82,7 +83,14 @@ def main():
     shim_units = {s.stem: [s, o.shim_cflags, []] for s in sorted((here.parent / 'shims').glob('*.c'))}
 
     def compile_unit(obj, unit):
-        run('emcc', *unit[1].split(), *('-D%s=%s' % r for r in unit[2]), '-c', unit[0], '-o', obj)
+        flags = [*unit[1].split(), *('-D%s=%s' % r for r in unit[2])]
+        stem = pathlib.Path(unit[0]).stem
+        if pathlib.Path(obj).parent.name == 'game' or stem == 'live_arg':
+            ee_float_ir.compile_ee(flags, unit[0], obj)  # guest code: EE float behaviour (P156)
+        elif stem == 'host_math':
+            ee_float_ir.compile_ee(flags, unit[0], obj, sqrtf=True)
+        else:
+            run('emcc', *flags, '-c', unit[0], '-o', obj)
 
     shim = defs([o.lib])
     for obj, unit in units.items():
