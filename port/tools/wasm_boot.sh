@@ -1,5 +1,6 @@
 #!/bin/bash
 # P130: the P65 cold-boot slice built for wasm32 (ILP32, the guest's data model) and run on the host under node.
+# WASM_SAN=-fsanitize=address (compile and link) finds the bad memory accesses wasm itself does not trap.
 # Run from port/ by `make bootslice-wasm`. Matched C is ../src plus the live-argument rewrite only (no
 # host-layout rewrite: plw.h's 4-byte pointer asserts hold). Usage: tools/wasm_boot.sh ELF OUT_DIR
 set -euo pipefail
@@ -9,14 +10,14 @@ mkdir -p "$OUT/game" "$OUT/shims"
 LLVM=$(em-config LLVM_ROOT)
 GF=(-std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch
     -Wno-error=incompatible-function-pointer-types -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types
-    -fno-builtin -fcommon -fwrapv -O1 -g -I../include -Iinclude -include include/host_compat.h)
+    -fno-builtin -fcommon -fwrapv -O1 -g -I../include -Iinclude -include include/host_compat.h ${WASM_SAN:-})
 python3 tools/live_args.py ../src --all "$OUT/src" >/dev/null
 python3 tools/wasm_fix.py "$OUT/src" ../config/symbol_addrs.txt
 fail=0
 for t in $(cat tools/boot_tus.txt); do
     emcc "${GF[@]}" -c "$OUT/src/$t.c" -o "$OUT/game/$t.o" </dev/null || fail=1
 done
-SF=(-std=gnu11 -D_DEFAULT_SOURCE -O1 -g -Iinclude -Ishims -fno-builtin)
+SF=(-std=gnu11 -D_DEFAULT_SOURCE -O1 -g -Iinclude -Ishims -fno-builtin ${WASM_SAN:-})
 for s in shims/*.c; do
     emcc "${SF[@]}" -c "$s" \
         -o "$OUT/shims/$(basename "$s" .c).o" </dev/null || fail=1

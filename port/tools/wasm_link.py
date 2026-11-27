@@ -104,9 +104,9 @@ def main():
             # guest memory comes from the flib heap (flAllocMemory), so memory must grow; NODERAWFS reads the
             # P70 capture; function pointer casts: jump tables call functions typed unlike the table
             '-sENVIRONMENT=node', '-sERROR_ON_UNDEFINED_SYMBOLS=0', '-sALLOW_MEMORY_GROWTH=1',
-            '-sSTACK_SIZE=1048576', '-sEMULATE_FUNCTION_POINTER_CASTS=1', '-sNODERAWFS=1', '-sEXIT_RUNTIME=1',
+            '-sSTACK_SIZE=1048576', '-sSTACK_OVERFLOW_CHECK=2', '-sEMULATE_FUNCTION_POINTER_CASTS=1', '-sNODERAWFS=1', '-sEXIT_RUNTIME=1',
             '--profiling-funcs', '--pre-js', str(here / 'wasm_env.js'), '-sEXPORTED_RUNTIME_METHODS=ENV',
-            '-Wl,--error-limit=0', '-o', str(out / 'boot_slice.js')]
+            '-Wl,--error-limit=0', *os.environ.get('WASM_SAN', '').split(), '-o', str(out / 'boot_slice.js')]
 
     def write_adapters():
         decls = sorted({a[0] for a in adapters.values()})
