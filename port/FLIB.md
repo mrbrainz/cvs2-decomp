@@ -93,8 +93,8 @@ Flow per frame: `mlPADGetALL` -> `tarPADRead` -> `PADRead_for_PS2(n)` x4 -> sceP
 each TARPAD into `flpad_root` (via `flpad_adr`) and runs flupdate_pad_button_data/on_cnt; flPADACRConf builds the
 second set (flpad_adr+4) with padconf_setup_depth/flupdate_pad_stick_dir. Structs in `port/include/port_pad.h`.
 
-**TARPAD** (0x34, `tarpad_root` 0xD0 = 4 pads): +0 u8 state (ps2slot.state: 0 not opened, 1 disconnected/no data,
-2 connected), +1 u8 kind (0x01 face-button pressure, 0x02 L/R pressure, 0x10 d-pad pressure, 0x20 left stick,
+**TARPAD** (0x34, `tarpad_root` 0xD0 = 4 pads): +0 u8 state (ps2slot.state: 0 not opened, 1 good data,
+2 stable but not read yet or the read failed), +1 u8 kind (0x01 face-button pressure, 0x02 L/R pressure, 0x10 d-pad pressure, 0x20 left stick,
 0x40 right stick), +2 u16 type (0 none, 1 DualShock/digital, 0x8000 other; from Set_Interface_Type: id 0x79 -> 1/0x73,
 0x73 -> 1/0x60, 0x41 -> 1/0, 0x63 -> 8 -> 0x8000, 0 -> 0, else 0x8000), +4 u8 port, +5 u8 slot, +6 u8 ext (CurExID != 0),
 +8 u32 sw, +0xC u8 depth[16] (per soft bit: 0x7F when pressed; for pressure buttons pressure/2, 0 when below
@@ -119,7 +119,8 @@ centre 4x2 block neutral). Bits 24+ are unused.
 slot 0 (MtapPort = -1), pads 2/3 stay state 0 and PADRead_for_PS2 returns 0 for them. Phase machine: 0x0A
 InfoMode(CurID, CurExID; ext overrides) -> 4: 0x28 (analog lock if flPadFixedAnalogSelectSwitch: 0x29 SetMainMode(1),
 0x2A wait ReqState), 7: 0x46 InfoPressMode -> 0x4C EnterPressMode -> 0x4D wait -> 0x5A; else 0x5A reads. A change of
-rdata[1] goes back to 0x0A (so a fresh pad takes ~11 frames to settle), status byte 0xFF -> state 1, GetState 0 ->
+rdata[1] goes back to 0x0A (so a fresh pad takes ~11 frames to settle), a good read -> state 1, a failed read or status
+byte 0xFF -> the previous buffer (state 2), GetState 0 ->
 state 1 and the cleared buffer, GetState 7 -> state 2, re-query. Changing flPadFixedAnalogSelectSwitch vs flPadFASS
 also re-queries. The host scePadInfoMode returns 7 for both CurID and CurExID, so pads enter pressure mode (0x79).
 `ps2pad_config[4][4]` s16: threshold, L dead zone, R dead zone (default {1,1,1,0}; mlPADConfigSetACRtoXX).

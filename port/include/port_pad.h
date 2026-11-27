@@ -18,7 +18,7 @@ typedef struct {        /* 0x0C */
 } TARSTICK;
 
 typedef struct {        /* 0x34, tarpad_root[4] (0xD0) */
-    unsigned char state;    /* 0x00: ps2slot.state: 0 not opened, 1 disconnected, 2 connected */
+    unsigned char state;    /* 0x00: ps2slot.state: 0 not opened, 1 good data, 2 not read / read failed */
     unsigned char kind;     /* 0x01: 0x01 btn pressure, 0x02 L/R pressure, 0x10 dpad pressure, 0x20 L stick, 0x40 R stick */
     unsigned short type;    /* 0x02: 0 none, 1 DualShock/digital, 0x8000 unknown */
     unsigned char port, slot; /* 0x04 */

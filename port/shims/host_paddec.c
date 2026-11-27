@@ -173,8 +173,8 @@ int PADRead_for_PS2(int n) {
             if (gs == 2 || gs == 6) {
                 r = scePadRead(port, slot, st);
                 if (s->id != st[1]) { s->phase = 0xA; s->id = st[1]; }
-                else if (r == 0) memcpy(st, ps2pad_backup[n], 32);
-                else if (st[0] == 0xFF) s->state = 1;
+                else if (r == 0 || st[0] == 0xFF) memcpy(st, ps2pad_backup[n], 32);
+                else s->state = 1; /* a good read: the only state CS_IORead (0x13BCD0) accepts */
             } else memcpy(st, ps2pad_backup[n], 32);
             break;
         }
