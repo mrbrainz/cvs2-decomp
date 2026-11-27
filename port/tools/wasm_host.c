@@ -4,8 +4,6 @@
 
    Host environment:
      PORT_*             passed to the guest, as port/tools/wasm_env.js does
-     WASM_FP_RZ=1       run the guest with the host FP rounding mode set toward zero (the EE's); not passed
-                        to the guest, whose memory it must not move
      PORT_BOOT_MEMDUMP  write the whole linear memory here at exit
    POSIX only (a Windows host needs the file calls rewritten; docs/native-port.md). */
 #include "wasm_host.h"
@@ -13,7 +11,6 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <fenv.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,7 +77,6 @@ static uint32_t get32(uint32_t a) { uint32_t v; memcpy(&v, guest(a, 4), 4); retu
 
 void nh_proc_exit(uint32_t code) {
     const char *dump = getenv("PORT_BOOT_MEMDUMP");
-    fesetround(FE_TONEAREST);
     if (dump) {
         FILE *f = fopen(dump, "wb");
         if (!f || fwrite(nh_mem(), 1, nh_mem_size(), f) != nh_mem_size() || fclose(f)) {
@@ -421,10 +417,6 @@ static void start(void) {
     for (i = 0; i < (uint32_t)host_argc; i++)
         put32(argv + 4 * i, push_string(i ? host_argv[i] : "./this.program"));
     put32(argv + 4 * i, 0);
-    if (getenv("WASM_FP_RZ") && strcmp(getenv("WASM_FP_RZ"), "0") && fesetround(FE_TOWARDZERO)) {
-        fputs("[host] cannot set the rounding mode\n", stderr);
-        exit(134);
-    }
     nh_exit(nh_call_main((uint32_t)host_argc, argv));
 }
 

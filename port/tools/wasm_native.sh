@@ -9,9 +9,9 @@ TOOL=${3:-wasm2c}
 here=$(cd "$(dirname "$0")" && pwd)
 W2C2=${W2C2:-$here/../../tools/compilers/w2c2}
 CC=${NATIVE_CC:-clang}
-# The translated code must keep the wasm float semantics under any host rounding mode (PORT_FP_RZ): no
-# constant folding or moving across fesetround, no fused multiply-add.
-CF=(${NATIVE_OPT:--O2} -g -frounding-math -ffp-contract=off -fno-strict-aliasing -w -I"$here")
+# The translated code must keep the wasm float semantics (round to nearest, no fused multiply-add); the EE's
+# behaviour is explicit in the module (P156).
+CF=(${NATIVE_OPT:--O2} -g -ffp-contract=off -fno-strict-aliasing -w -I"$here")
 mkdir -p "$OUT"
 cp "$WASM" "$OUT/boot_slice.wasm"
 case $TOOL in

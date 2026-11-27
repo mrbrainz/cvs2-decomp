@@ -362,6 +362,7 @@ boot_run = rm -rf $(1)/save && mkdir -p $(1)/save/mc0 $(1)/save/mc1 && \
 boottest-wasm: bootslice-wasm
 	$(PY) tools/test_wasm_boot.py
 	$(PY) tools/test_guest_image.py
+	$(PY) tools/test_ee_float.py
 	$(call boot_run,$(WASM_BOOT),node boot_slice.js)
 
 # P151: the same module translated to C ahead of time and built for this host (tools/wasm_native.sh;

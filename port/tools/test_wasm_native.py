@@ -70,7 +70,6 @@ int main(int argc, char **argv) {
 '''
 
 NEAREST = {'div': '3eaaaaab', 'add': '3f800001', 'sqrt': '400f1bbd', 'int': '4b800002', 'demote': '3dcccccd'}
-TOWARD_ZERO = {'div': '3eaaaaaa', 'add': '3f800000', 'sqrt': '400f1bbc', 'int': '4b800001', 'demote': '3dcccccc'}
 
 
 def tools():
@@ -121,14 +120,13 @@ class Native(unittest.TestCase):
                 self.assertEqual((got.returncode, got.stdout), (0, want.stdout), got.stderr)
                 self.assertEqual(other.stat().st_size, dump.stat().st_size)
 
-    def test_host_rounding_mode_reaches_translated_code(self):
+    def test_translated_float_operations_round_to_nearest(self):
         def fp(r):
             return dict(l.split()[1:] for l in r.stdout.splitlines() if l.startswith('fp '))
         for t in tools():
             with self.subTest(t):
                 exe = [str(self.dir / t / 'boot_slice')]
                 self.assertEqual(fp(self.run_guest(exe)), NEAREST)
-                self.assertEqual(fp(self.run_guest(exe, WASM_FP_RZ='1')), TOWARD_ZERO)
 
     def test_bad_indirect_call_traps(self):
         for t in tools():
