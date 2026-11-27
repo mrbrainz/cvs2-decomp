@@ -12,6 +12,7 @@
  * that boundary are compared with the guest's FNV-1a hashes. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <string.h>
 #include <stdint.h>
 #include <signal.h>
@@ -211,10 +212,32 @@ static void title_boundary(void) {
 
 static void title_entry_wrapper(void) { title_boundary(); }
 
+/* PORT_BOOT_TIMING: how long each frame of the loop worked, without flFlip (host monotonic clock) */
+static double frame_ms[1024];
+static double now_ms(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
+}
+static int by_value(const void *a, const void *b) {
+    double d = *(const double *)a - *(const double *)b;
+    return d < 0 ? -1 : d > 0;
+}
+static void report_timing(unsigned n) {
+    double total = 0;
+    unsigned k;
+    if (!n) return;
+    for (k = 0; k < n; k++) total += frame_ms[k];
+    qsort(frame_ms, n, sizeof *frame_ms, by_value);
+    printf("[boot] timing: %u frames, %.2f ms total, ms of work a frame median %.4f p95 %.4f p99 %.4f max %.3f\n", n, total,
+           frame_ms[n / 2], frame_ms[n * 95 / 100], frame_ms[n * 99 / 100], frame_ms[n - 1]);
+}
+
 int main(int argc, char **argv) {
     unsigned limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)atoi(getenv("PORT_BOOT_FRAMES")) : 800;
     const char *const *u;
-    int i;
+    int i, timing = getenv("PORT_BOOT_TIMING") != NULL;
+    unsigned timed = 0;
     if (argc > 2) { fputs("usage: boot_slice [P70 capture]\n", stderr); return 2; }
     setvbuf(stdout, NULL, _IONBF, 0);
     signal(SIGSEGV, crash); signal(SIGBUS, crash);
@@ -235,6 +258,7 @@ int main(int argc, char **argv) {
     host_CS_System_Init();
     CS_InitLoad();
     for (frame = 0; frame < limit && !title_entry; frame++) {
+        double began = timing ? now_ms() : 0;
         VBlankInIrq();
         SysTransReset();
         FukaFlag = 0; RenderEndFlag = 0; OverIntFlag = 0;
@@ -249,9 +273,12 @@ int main(int argc, char **argv) {
         Reload_set();
         end_render();
         LoadTask();
+        if (timing) began -= now_ms();            /* flFlip waits for the next 60 Hz tick: not counted */
         flFlip(0);
+        if (timing) began += now_ms();
         scripted_pad();                           /* guest: flFlip reads the pads */
         mlPADGetALL();
+        if (timing && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed++] = now_ms() - began;
 #ifdef __EMSCRIPTEN__
         if (low_page_dirty()) return 3;
         {   /* a frame that does not give its stack back is a bug that ends in silent corruption */
@@ -280,5 +307,6 @@ int main(int argc, char **argv) {
 #endif
     printf("[boot] stopped at frame %u (%s); %d holes reached:\n", frame, title_entry ? "title entry" : "frame limit", nholes);
     for (i = 0; i < nholes; i++) printf("[boot]   %-32s first frame %u, %u calls\n", holes[i].name, holes[i].first, holes[i].calls);
+    if (timing) report_timing(timed);
     return title_entry ? 0 : 1;
 }

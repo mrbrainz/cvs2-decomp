@@ -350,15 +350,30 @@ bootslice-wasm:
 # The pad script and memory cards are the ones of the recomp P70 title-entry capture; PORT_TITLE_ENTRY=<capture>
 # compares Sys/Psw. Exit status is the slice's: 0 = title entry reached.
 BOOT_PAD ?= 150:4000:4,700:0008:6
+# $(call boot_run,DIR,COMMAND): the slice in DIR with fresh copies of the recomp's memory cards
+boot_run = rm -rf $(1)/save && mkdir -p $(1)/save/mc0 $(1)/save/mc1 && \
+	cp -R recomp/mc0/. $(1)/save/mc0/ && cp -R recomp/mc1/. $(1)/save/mc1/ && \
+	$(if $(PORT_TITLE_ENTRY),cp "$(PORT_TITLE_ENTRY)" $(1)/capture.txt &&) \
+	{ ( cd $(1) && PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR="$(CURDIR)/../disc/PS2" PORT_BOOT_PAD=$(BOOT_PAD) \
+	  PORT_BOOT_DUMP=dump.txt $(2) $(if $(PORT_TITLE_ENTRY),capture.txt) > run.log 2>&1 ); rc=$$?; \
+	  grep -a '^\[boot\] stopped\|title entry\|guest P70\|^\[boot\]   \|^\[boot\] timing\|^\[host\]' $(1)/run.log; test $$rc = 0; }
+
 boottest-wasm: bootslice-wasm
 	$(PY) tools/test_wasm_boot.py
-	@mkdir -p $(WASM_BOOT)/save/mc0 $(WASM_BOOT)/save/mc1
-	cp -R recomp/mc0/. $(WASM_BOOT)/save/mc0/
-	cp -R recomp/mc1/. $(WASM_BOOT)/save/mc1/
-	$(if $(PORT_TITLE_ENTRY),cp "$(PORT_TITLE_ENTRY)" $(WASM_BOOT)/capture.txt,@true)
-	cd $(WASM_BOOT) && PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR="$(CURDIR)/../disc/PS2" PORT_BOOT_PAD=$(BOOT_PAD) \
-	  PORT_BOOT_DUMP=dump.txt node boot_slice.js $(if $(PORT_TITLE_ENTRY),capture.txt) > run.log 2>&1; rc=$$?; \
-	  grep -a '^\[boot\] stopped\|title entry\|guest P70\|^\[boot\]   ' run.log; exit $$rc
+	$(call boot_run,$(WASM_BOOT),node boot_slice.js)
+
+# P151: the same module translated to C ahead of time and built for this host (tools/wasm_native.sh;
+# WASM_TRANSLATOR=wasm2c from wabt, or w2c2). Passes when the dumped state equals the node run's.
+WASM_TRANSLATOR ?= wasm2c
+NATIVE_BOOT ?= ../try/scratch/p151/$(WASM_TRANSLATOR)
+bootslice-native: bootslice-wasm
+	tools/wasm_native.sh $(WASM_BOOT)/boot_slice.wasm $(NATIVE_BOOT) $(WASM_TRANSLATOR)
+
+boottest-native: boottest-wasm bootslice-native
+	$(PY) tools/test_wasm_native.py
+	$(call boot_run,$(NATIVE_BOOT),"$(abspath $(NATIVE_BOOT))/boot_slice")
+	cmp $(WASM_BOOT)/dump.txt $(NATIVE_BOOT)/dump.txt
+	@echo 'boottest-native: dumped state equals the node run'
 
 # P74: both paths execute the same P70 title entry twice; CPU raw frames are the
 # local comparison baseline. All PNG/RGBA outputs stay under ignored scratch.
