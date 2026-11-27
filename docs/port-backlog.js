@@ -594,28 +594,6 @@
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
-    "id": "P114",
-    "order": 76,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P113",
-     "P90"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/hd-pipeline.md Pack manifest and regeneration",
-     "port/recomp/README.md (P90 per-user save path)",
-     "assets/hd/catalogue.json (P113)",
-     "assets/hd/pack/manifest.json (format only, never committed)"
-    ],
-    "title": "HD pack plugin loader: pack format, manifest checks, per-key lookup (texture pack 1 of 2)",
-    "description": "Split from the old P114 (user 2026-11-26). HD art is a plugin, never part of the engine: the repo and any app bundle ship only the loader and a documented pack format, no art. The pack format is the HD pipeline's: <key>.png plus manifest.json (per key: candidate, recipe, recipe_version, approved_by, post_sha256, ...; docs/hd-pipeline.md), plus pack-level fields to add if missing (format version, game SLUS-20246, scale N, kind art|recipe-built). A pack is a folder installed into a per-user plugins directory next to the P90 save path; an env var points at a dev folder such as assets/hd/pack/. The loader validates the manifest, refuses a wrong-game or bad pack with a message, checks each PNG (size N x the original, post_sha256), and answers per P113 key: HD image or none (fall back to the original). Pack on/off and pack choice are settings. No drawing changes here.",
-    "done_when": "The pack format is documented in the repo; the loader accepts assets/hd/pack/ through the env var, refuses a wrong-game pack and a bad manifest with a message, reports missing keys as fallbacks, has tests on generated (non-disc) fixture packs, and with no pack, pack off and a wrong-game pack the P68 hashes are unchanged; nothing under the repo contains pack pixels. P141 (2026-11-27): with the cvs2-4k-upscale render plugin also enabled, the pack's images are used at 4x and the plugin's filters apply to the textures it does not replace.",
-    "origin": "User 2026-11-26: split P104 (GS GPU backend in port/recomp, separate from the PortHalGpu flib interface) and P114 (loader, then substitution)."
-   },
-   {
     "id": "P144",
     "order": 76.5,
     "phase": "Q10",
@@ -992,6 +970,7 @@
    "P111",
    "P112",
    "P113",
+   "P114",
    "P12",
    "P126",
    "P127",
