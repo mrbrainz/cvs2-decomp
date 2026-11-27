@@ -101,6 +101,10 @@ uint32_t port_hal_submit_end(void) {
 
 #ifndef PORT_HAVE_SDL3_GPU
 const PortHalGpu *port_hal_gpu_sdl3(void) { return NULL; }
+void *port_hal_sdl3_device(void) { return NULL; }
+int port_hal_sdl3_store(int slot, int fw, int fh) { (void)slot; (void)fw; (void)fh; return 0; }
+void *port_hal_sdl3_weave(int slot, int fw, int fh, int parity, int mode, int *ow, int *oh) { (void)slot; (void)fw; (void)fh; (void)parity; (void)mode; (void)ow; (void)oh; return NULL; }
+int port_hal_sdl3_download(void *texture, int w, int h, uint32_t *out) { (void)texture; (void)w; (void)h; (void)out; return 0; }
 #endif
 #ifndef PORT_HAVE_BGFX
 const PortHalGpu *port_hal_gpu_bgfx(void) { return NULL; }

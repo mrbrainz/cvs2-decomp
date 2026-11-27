@@ -1,3 +1,4 @@
+#include "gs_gpu.h"
 #include "runtime/ee_scheduler.h"
 #include "vu1_native.h"
 #include "override_abi.h"
@@ -522,7 +523,12 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
             rt->gs().unlockDisplaySnapshot();
             std::cout << "[vram] flip=" << n << " display_fbp=0x" << std::hex << dispFbp << std::dec << " nonzero=" << nz << std::endl;
         }
-        port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
+        {   // P143: CVS2_GS_GPU=on presents the GPU frame (render scale N) woven with the parity chosen above
+            static const bool weave = [] { const char *e = std::getenv("CVS2_WEAVE"); return !(e && e[0] == '0'); }();
+            static const bool adaptive = [] { const char *e = std::getenv("CVS2_DEINT"); return !(e && e[0] == '0'); }();
+            if (!cvs2::recomp::gs_gpu_present(srcFbp, g_weave.last < 0 ? 0 : g_weave.last, !weave ? 2 : adaptive ? 1 : 0))
+                port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
+        }
         if (!report_root.empty()) {  // P102: the last presented frame goes into a report (a swap, no copy)
             std::lock_guard<std::mutex> lock(report_mu);
             if (game_mode) { last_png.swap(pixels); last_png_w = w; last_png_h = h; }

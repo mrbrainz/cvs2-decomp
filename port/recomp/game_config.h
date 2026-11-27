@@ -11,6 +11,7 @@ struct GameConfig {
     // P99 video options (presentation only, except deinterlace, which picks the woven frame the player shows)
     bool fullscreen = false, integer_scale = false, linear = true, vsync = true, hidpi = true;
     std::string aspect = "4:3", deinterlace = "adaptive";
+    std::string render_scale = "1";   // P143: 1 (CPU raster frame), 2-5 or fit (GS GPU backend frame)
 };
 GameConfig load_game_config(int argc, char **argv);
 void save_game_config(GameConfig &);  // P99: on exit, with the window size and fullscreen state

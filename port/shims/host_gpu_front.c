@@ -63,7 +63,7 @@ int port_gpu_enable(int on) {
     s_scale = sc ? (float)atof(sc) : 1.0f;
     if (s_scale <= 0) s_scale = 1.0f;
     s_readback = (headless || (rb && *rb && *rb != '0')) && s_scale == 1.0f;
-    PortHalTargetDesc d = { flWidth ? flWidth : 640, flHeight ? flHeight : 448, s_scale, headless != 0, "Capcom vs. SNK 2 (GPU)" };
+    PortHalTargetDesc d = { flWidth ? flWidth : 640, flHeight ? flHeight : 448, s_scale, 0, headless != 0, "Capcom vs. SNK 2 (GPU)" };
     if (!s_gpu->create(&d)) { fprintf(stderr, "[gpu] backend create failed; CPU path\n"); s_state = 0; return 0; }
     fprintf(stderr, "[gpu] %s (%s) %dx%d scale %.2f%s\n", s_gpu->name, s_gpu->driver(), d.width, d.height, s_scale,
             s_readback ? " readback" : "");

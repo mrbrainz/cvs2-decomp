@@ -122,7 +122,7 @@ int main(int argc, char **argv) {
 
     const PortHalGpu *gpu = !strcmp(backend, "sdl3") ? port_hal_gpu_sdl3() : !strcmp(backend, "bgfx") ? port_hal_gpu_bgfx() : port_hal_gpu_gl();
     if (!gpu) { fprintf(stderr, "backend %s not built in\n", backend); return 1; }
-    PortHalTargetDesc desc = { 640, 448, scale, !window, "CVS2 HAL replay" };
+    PortHalTargetDesc desc = { 640, 448, scale, 0, !window, "CVS2 HAL replay" };
     /* height of the target: GS frame rows the draws cover (field mode targets are 224 high) */
     int maxy = 0;
     for (size_t i = 0; i < ndraw; i++) if ((long)draws[i].fbp == fbp && draws[i].sy1 + 1 > maxy) maxy = draws[i].sy1 + 1;

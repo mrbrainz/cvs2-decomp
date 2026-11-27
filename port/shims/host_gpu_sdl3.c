@@ -45,13 +45,19 @@ static PipeKey keys[MAX_PIPE];
 static int npipes;
 static struct { SDL_GPUTexture *t; int w, h; } tex[MAX_TEX];
 static int vw, vh, tw_, th_;
-static float scale = 1.0f;
+static float scale = 1.0f, scale_y = 1.0f;
 static bool headless;
 static SDL_GPUCommandBuffer *cmd;
 static SDL_GPURenderPass *pass;
 static GpuVtx *vmap;
 static uint32_t vused;   /* vertices written this frame */
 static SDL_GPUBufferRegion pending[1];
+/* P143 field weave state (port_hal_sdl3_weave) */
+static SDL_GPUTexture *fieldtex[2], *wout, *store[4];
+static int field_ok[2], fpw, fph, store_ok[4];
+static SDL_GPUShader *wvs, *wfs;
+static SDL_GPUGraphicsPipeline *wpipe;
+static SDL_GPUSampler *wsamp;
 
 static const char *drv_name(void) { return dev ? SDL_GetGPUDeviceDriver(dev) : "none"; }
 
@@ -88,7 +94,8 @@ static SDL_GPUShader *mk_shader(SDL_GPUShaderStage stage, int samplers, int unif
 static bool s_create(const PortHalTargetDesc *d) {
     vw = d->width; vh = d->height;
     scale = d->render_scale > 0 ? d->render_scale : 1.0f;
-    tw_ = (int)lroundf(vw * scale); th_ = (int)lroundf(vh * scale);
+    scale_y = d->render_scale_y > 0 ? d->render_scale_y : scale;
+    tw_ = (int)lroundf(vw * scale); th_ = (int)lroundf(vh * scale_y);
     headless = d->headless;
     /* the GPU device needs video even with no window */
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return false; }
@@ -138,6 +145,14 @@ static void s_destroy(void) {
     SDL_ReleaseGPUTexture(dev, rt); SDL_ReleaseGPUTexture(dev, depth); SDL_ReleaseGPUTexture(dev, dummy);
     for (int l = 0; l < 8; l++) SDL_ReleaseGPUSampler(dev, (&samp[0][0][0])[l]);
     SDL_ReleaseGPUShader(dev, vs); SDL_ReleaseGPUShader(dev, fs);
+    for (int i = 0; i < 2; i++) if (fieldtex[i]) SDL_ReleaseGPUTexture(dev, fieldtex[i]);
+    if (wout) SDL_ReleaseGPUTexture(dev, wout);
+    if (wpipe) SDL_ReleaseGPUGraphicsPipeline(dev, wpipe);
+    if (wvs) SDL_ReleaseGPUShader(dev, wvs);
+    if (wfs) SDL_ReleaseGPUShader(dev, wfs);
+    if (wsamp) SDL_ReleaseGPUSampler(dev, wsamp);
+    for (int i = 0; i < 4; i++) { if (store[i]) SDL_ReleaseGPUTexture(dev, store[i]); store[i] = NULL; store_ok[i] = 0; }
+    fieldtex[0] = fieldtex[1] = wout = NULL; wpipe = NULL; wvs = wfs = NULL; wsamp = NULL; fpw = fph = 0; field_ok[0] = field_ok[1] = 0;
     SDL_ReleaseGPUBuffer(dev, vbuf); SDL_ReleaseGPUTransferBuffer(dev, vup); SDL_ReleaseGPUTransferBuffer(dev, rdback);
     if (win) { SDL_ReleaseWindowFromGPUDevice(dev, win); SDL_DestroyWindow(win); win = NULL; }
     SDL_DestroyGPUDevice(dev); dev = NULL;
@@ -413,8 +428,8 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
             SDL_FColor bc = { f, f, f, f };
             SDL_SetGPUBlendConstants(pass, bc);
         }
-        SDL_Rect sc = { (int)floorf(st->sx0 * scale), (int)floorf(st->sy0 * scale),
-                        (int)ceilf((st->sx1 - st->sx0 + 1) * scale), (int)ceilf((st->sy1 - st->sy0 + 1) * scale) };
+        SDL_Rect sc = { (int)floorf(st->sx0 * scale), (int)floorf(st->sy0 * scale_y),
+                        (int)ceilf((st->sx1 - st->sx0 + 1) * scale), (int)ceilf((st->sy1 - st->sy0 + 1) * scale_y) };
         if (sc.x < 0) { sc.w += sc.x; sc.x = 0; }
         if (sc.y < 0) { sc.h += sc.y; sc.y = 0; }
         if (sc.x + sc.w > tw_) sc.w = tw_ - sc.x;
@@ -426,7 +441,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
                         (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
-                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 1.0f / zrange(st), 0,
+                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 1.0f / zrange(st), 1.0f / scale_y,
                         st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, 0, 0 };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
@@ -463,6 +478,120 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         if (ow) *ow = tw_;
         if (oh) *oh = th_;
     }
+}
+
+/* P143: the GPU field weave and the device for presenting. port_hal_sdl3_store keeps a drawn field (the render
+ * target's top-left fw x fh virtual pixels at the integer render scale) per frame buffer; port_hal_sdl3_weave copies
+ * the displayed one into the slot of its parity; mode 0 weaves it with the other parity, 1 is the P58 motion-adaptive
+ * weave, 2 returns the field alone. The result stays on the GPU. */
+
+void *port_hal_sdl3_device(void) { return dev; }
+
+static int weave_init(void) {
+    if (wpipe) return 1;
+    if (!(SDL_GetGPUShaderFormats(dev) & SDL_GPU_SHADERFORMAT_MSL)) return 0;   /* no SPIR-V weave built (P143) */
+    SDL_GPUShaderCreateInfo ci = {0};
+    ci.format = SDL_GPU_SHADERFORMAT_MSL; ci.code = (const Uint8 *)port_hal_weave_msl; ci.code_size = strlen(port_hal_weave_msl);
+    ci.stage = SDL_GPU_SHADERSTAGE_VERTEX; ci.entrypoint = "weave_vs";
+    wvs = SDL_CreateGPUShader(dev, &ci);
+    ci.stage = SDL_GPU_SHADERSTAGE_FRAGMENT; ci.entrypoint = "weave_fs"; ci.num_samplers = 2; ci.num_uniform_buffers = 1;
+    wfs = SDL_CreateGPUShader(dev, &ci);
+    if (!wvs || !wfs) { fprintf(stderr, "[hal-sdl3] weave shader: %s\n", SDL_GetError()); return 0; }
+    SDL_GPUColorTargetDescription ctd = {0};
+    ctd.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    SDL_GPUGraphicsPipelineCreateInfo pci = {0};
+    pci.vertex_shader = wvs; pci.fragment_shader = wfs;
+    pci.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    pci.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL; pci.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
+    pci.target_info.color_target_descriptions = &ctd; pci.target_info.num_color_targets = 1;
+    wpipe = SDL_CreateGPUGraphicsPipeline(dev, &pci);
+    SDL_GPUSamplerCreateInfo sci = {0};
+    sci.address_mode_u = sci.address_mode_v = sci.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    wsamp = SDL_CreateGPUSampler(dev, &sci);
+    if (!wpipe || !wsamp) { fprintf(stderr, "[hal-sdl3] weave pipeline: %s\n", SDL_GetError()); return 0; }
+    return 1;
+}
+
+/* (Re)create the field textures for a pw x ph field; 0 on failure. */
+static int field_textures(int pw, int ph) {
+    if (pw == fpw && ph == fph) return 1;
+    {
+        for (int i = 0; i < 2; i++) { if (fieldtex[i]) SDL_ReleaseGPUTexture(dev, fieldtex[i]); fieldtex[i] = NULL; field_ok[i] = 0; }
+        for (int i = 0; i < 4; i++) { if (store[i]) SDL_ReleaseGPUTexture(dev, store[i]); store[i] = NULL; store_ok[i] = 0; }
+        if (wout) SDL_ReleaseGPUTexture(dev, wout);
+        wout = NULL;
+        SDL_GPUTextureCreateInfo tci = {0};
+        tci.type = SDL_GPU_TEXTURETYPE_2D; tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM; tci.layer_count_or_depth = 1; tci.num_levels = 1;
+        tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER; tci.width = (Uint32)pw; tci.height = (Uint32)ph;
+        fieldtex[0] = SDL_CreateGPUTexture(dev, &tci); fieldtex[1] = SDL_CreateGPUTexture(dev, &tci);
+        for (int i = 0; i < 4; i++) store[i] = SDL_CreateGPUTexture(dev, &tci);
+        tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET; tci.height = (Uint32)ph * (scale_y > scale * 1.5f ? 1 : 2);
+        wout = SDL_CreateGPUTexture(dev, &tci);
+        if (!fieldtex[0] || !fieldtex[1] || !wout || !store[3]) { fprintf(stderr, "[hal-sdl3] field textures: %s\n", SDL_GetError()); fpw = fph = 0; return 0; }
+        fpw = pw; fph = ph;
+    }
+    return 1;
+}
+
+/* Keep the frame just drawn (the render target's top-left field) in store slot 0..3, e.g. per frame buffer. */
+int port_hal_sdl3_store(int slot, int fw, int fh) {
+    const int pw = (int)lroundf(fw * scale), ph = (int)lroundf(fh * scale_y);
+    if (!dev || slot < 0 || slot > 3 || fw <= 0 || fh <= 0 || pw > tw_ || ph > th_ || !field_textures(pw, ph)) return 0;
+    SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(dev);
+    SDL_GPUCopyPass *cp = SDL_BeginGPUCopyPass(c);
+    SDL_GPUTextureLocation src = { rt, 0, 0, 0, 0, 0 }, dst = { store[slot], 0, 0, 0, 0, 0 };
+    SDL_CopyGPUTextureToTexture(cp, &src, &dst, (Uint32)pw, (Uint32)ph, 1, false);
+    SDL_EndGPUCopyPass(cp);
+    SDL_SubmitGPUCommandBuffer(c);
+    store_ok[slot] = 1;
+    return 1;
+}
+
+void *port_hal_sdl3_weave(int slot, int fw, int fh, int parity, int mode, int *ow, int *oh) {
+    const int n = (int)lroundf(scale), pw = (int)lroundf(fw * scale), ph = (int)lroundf(fh * scale_y), prog = scale_y > scale * 1.5f;
+    parity &= 1;
+    if (!dev || slot < 0 || slot > 3 || pw != fpw || ph != fph || !store_ok[slot] || (mode != 2 && !weave_init())) return NULL;
+    SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(dev);
+    SDL_GPUCopyPass *cp = SDL_BeginGPUCopyPass(c);
+    SDL_GPUTextureLocation src = { store[slot], 0, 0, 0, 0, 0 }, dst = { fieldtex[parity], 0, 0, 0, 0, 0 };
+    SDL_CopyGPUTextureToTexture(cp, &src, &dst, (Uint32)pw, (Uint32)ph, 1, false);
+    SDL_EndGPUCopyPass(cp);
+    field_ok[parity] = 1;
+    if (mode == 2) { SDL_SubmitGPUCommandBuffer(c); *ow = pw; *oh = ph; return fieldtex[parity]; }
+    SDL_GPUColorTargetInfo cti = {0};
+    cti.texture = wout; cti.load_op = SDL_GPU_LOADOP_DONT_CARE; cti.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPURenderPass *rp = SDL_BeginGPURenderPass(c, &cti, 1, NULL);
+    SDL_BindGPUGraphicsPipeline(rp, wpipe);
+    SDL_GPUTextureSamplerBinding tsb[2] = { { fieldtex[parity], wsamp }, { field_ok[parity ^ 1] ? fieldtex[parity ^ 1] : fieldtex[parity], wsamp } };
+    SDL_BindGPUFragmentSamplers(rp, 0, tsb, 2);
+    const int32_t wu[8] = { n, parity, mode == 1, fh, field_ok[parity ^ 1], prog, mode, 0 };
+    SDL_PushGPUFragmentUniformData(c, 0, wu, sizeof wu);
+    SDL_DrawGPUPrimitives(rp, 3, 1, 0, 0);
+    SDL_EndGPURenderPass(rp);
+    SDL_SubmitGPUCommandBuffer(c);
+    *ow = pw; *oh = prog ? ph : ph * 2;
+    return wout;
+}
+
+/* P143: read an R8G8B8A8 GPU texture back (dumps and tests; waits for the GPU). */
+int port_hal_sdl3_download(void *texture, int w, int h, uint32_t *out) {
+    if (!dev || !texture || w <= 0 || h <= 0 || !out) return 0;
+    SDL_GPUTransferBufferCreateInfo ci = { SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, (Uint32)(w * h * 4), 0 };
+    SDL_GPUTransferBuffer *tb = SDL_CreateGPUTransferBuffer(dev, &ci);
+    if (!tb) return 0;
+    SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(dev);
+    SDL_GPUCopyPass *cp = SDL_BeginGPUCopyPass(c);
+    SDL_GPUTextureRegion r = { (SDL_GPUTexture *)texture, 0, 0, 0, 0, 0, (Uint32)w, (Uint32)h, 1 };
+    SDL_GPUTextureTransferInfo ti = { tb, 0, (Uint32)w, (Uint32)h };
+    SDL_DownloadFromGPUTexture(cp, &r, &ti);
+    SDL_EndGPUCopyPass(cp);
+    SDL_GPUFence *f = SDL_SubmitGPUCommandBufferAndAcquireFence(c);
+    SDL_WaitForGPUFences(dev, true, &f, 1);
+    SDL_ReleaseGPUFence(dev, f);
+    memcpy(out, SDL_MapGPUTransferBuffer(dev, tb, false), (size_t)w * h * 4);
+    SDL_UnmapGPUTransferBuffer(dev, tb);
+    SDL_ReleaseGPUTransferBuffer(dev, tb);
+    return 1;
 }
 
 static const PortHalGpu sdl3_gpu = {

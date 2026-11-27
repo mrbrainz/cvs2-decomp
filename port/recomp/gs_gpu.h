@@ -1,5 +1,6 @@
 #pragma once
-// P104: GS GPU backend, step 1 (1x, shadow). CVS2_GS_GPU=compare draws every frame a second time on the SDL3 GPU
+// P104/P142/P143: GS GPU backend. CVS2_GS_GPU=on (P143) presents the GPU frame at render scale CVS2_GS_SCALE (1-5 or
+// fit) and keeps the CPU raster running for VRAM, hashes and the weave parity. CVS2_GS_GPU=compare draws every frame a second time on the SDL3 GPU
 // through the renderer HAL (port_hal.h, GS rules, P83) and compares it with the CPU raster (gs_raster.cpp), which
 // stays the authority: VRAM, readbacks and presentation are unchanged, so P68 hashes do not move.
 //
@@ -38,6 +39,10 @@ public:
     // ranges it reads (src) and writes (dst); counted per log window with whether it reads rendered memory.
     void noteTransfer(uint32_t direction, uint32_t srcBegin, uint32_t srcEnd, uint32_t dstBegin, uint32_t dstEnd, uint32_t bytes);
     void present(const GsRasterBackend &raster);
+    // P143 present mode (CVS2_GS_GPU=on): weave the GPU field of frame buffer fbp with the other parity and present it
+    // through the P99 window (port_gfx_present_gpu). parity 0/1, mode 0 weave, 1 adaptive, 2 field alone.
+    bool presentGpu(uint32_t fbp, int parity, int mode);
+    static GsGpuShadow *s_presenter;
 
 private:
     GsGpuShadow() = default;
@@ -66,6 +71,13 @@ private:
     std::shared_ptr<Tex> texture(const GSDrawState &st, const GsRasterBackend &raster, const uint16_t *clut);
     Target &target(const GSDrawState &st, const GsRasterBackend &raster);
     bool fresh(const Tex &t) const;
+    void compare(const GsRasterBackend &raster, const Target &t, uint64_t flip, int ow, int oh);
+    void log(uint64_t flip);
+    bool m_present = false;           // P143: CVS2_GS_GPU=on
+    int m_scale = 1;                  // render scale (CVS2_GS_SCALE 1..5, 0 = fit to the main display)
+    uint32_t m_fieldW = 0, m_fieldH = 0;   // virtual size of the last field drawn
+    std::vector<uint32_t> m_slotFbp;       // frame buffer kept in each GPU store slot (port_hal_sdl3_store)
+    size_t m_nextSlot = 0;
 
     std::array<uint64_t, 512> m_pageGen{};
     // P142 inventory: which frame buffer / Z buffer last wrote each 8 KiB page (key fbp | psm << 16 | 1 << 31 for Z;
@@ -100,4 +112,6 @@ private:
     int m_dumpOverLeft = 4;
     uint64_t m_dumpFrom = 0;          // CVS2_GS_GPU_DUMP_FROM=flip: threshold dumps only from that flip
 };
+// P143: present the GPU frame when CVS2_GS_GPU=on (returns false when the CPU frame must be presented)
+bool gs_gpu_present(uint32_t fbp, int parity, int mode);   // fbp: the frame buffer being presented (8 KiB pages)
 }  // namespace cvs2::recomp
