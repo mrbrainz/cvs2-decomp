@@ -52,7 +52,36 @@ nearest per sub-texel). Textures are decoded per CLUT (the cache key includes th
 swaps stay live, and Scale2x only copies existing texel values, so palette colours and alpha tests are exact.
 Upscaled textures are capped at 2048 x 2048 texels (16 MiB); larger ones get fewer passes.
 
-## Precedence
+## Texture packs (P114)
+
+A texture pack is a plugin folder with `kind: "texture-pack"`, the HD pipeline's `manifest.json` and one
+`<key>.png` per P113 key (catalogue keys: `tex/afs02_000_0`, `ss/349/chars/0000_64x64`). The pipeline writes the
+pack's `plugin.json` with every manifest rewrite (`hd_coord.py manifest`, docs/hd-pipeline.md), keeping fields
+edited by hand. Pack pixels are disc-derived: a pack is never committed.
+
+`texture_pack` object:
+
+| Field | Values | Meaning |
+|---|---|---|
+| `scale` | whole number 2-8 | every PNG is scale x its original's size |
+| `content` | `recipe-built` (default from the pipeline), `art` | `art` when any file is a manual import |
+| `manifest` | file name, default `manifest.json` | the per-key manifest in the pack folder |
+
+`manifest.json` (schema 1, docs/hd-pipeline.md "Pack manifest"): `entries` maps each key to its record; the player
+reads `post_sha256` (sha256 of the PNG file) and ignores the other fields. Keys are relative paths of
+`[A-Za-z0-9_.-/]` with no `..`.
+
+The loader (port/recomp/texpack.cpp) refuses the whole pack, with a message in game.log, when `plugin.json` is
+missing or invalid, the game is not SLUS-20246, the kind is not texture-pack, the manifest is missing, not JSON, of
+a newer schema, without `entries`, or has a bad key or `post_sha256`. Otherwise it answers per key, reading and
+hashing each PNG on its first lookup: `hd` (path and size), or a fallback to the original: `not in pack`, `file
+missing`, `sha256 differs from the manifest`, `not a PNG`, `wrong size` (not scale x the original). The first five
+fallbacks of each kind are logged. Drawing the HD images is P144.
+
+At most one texture pack is active (first enabled by id). The player passes its folder as `CVS2_TEXPACK`; setting
+`CVS2_TEXPACK=assets/hd/pack` directly (player or probe) loads a dev folder, which needs the same `plugin.json`.
+
+
 
 The effective render scale is `--render-scale` for this run, else game.ini `render_scale` above 1, else the active
 render plugin's, else 1. game.ini writes `auto` for 1. `--plugins off` runs once without plugins; `--plugins list`

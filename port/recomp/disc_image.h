@@ -1,4 +1,5 @@
 #pragma once
+#include "sha256.h"
 // P97: run from the user's own ISO 9660 disc image as well as from an extracted folder. Host code only (not
 // included by generated bodies, so changing it never rebuilds them).
 #include <cstddef>
@@ -15,8 +16,6 @@ extern const char expected_elf_sha256[];
 // as unrecognised (data may differ, behaviour UNVERIFIED) and still run.
 extern const char retail_image_sha256[];
 
-std::string sha256_hex(const uint8_t *data, size_t size);
-std::string sha256_file(const std::string &path);  // throws if unreadable
 // A regular file that is not an ELF: treated as a disc image.
 bool is_disc_image(const std::string &path);
 // SLUS_202.46 from an ELF file, or from a disc image's root. Throws a message fit for the error dialog.

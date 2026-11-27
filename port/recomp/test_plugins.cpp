@@ -55,13 +55,15 @@ int main(int argc, char **argv) {
     write(dir / "future" / "plugin.json", "{\"format\": 2, \"game\": \"SLUS-20246\"}");
     write(dir / "bad-filter" / "plugin.json", manifest("bad-filter",
           "\"kind\": \"render\", \"render\": {\"texture_filter\": {\"sprite\": \"xbr9\"}}"));
-    write(dir / "hd-pack" / "plugin.json", manifest("hd-pack", "\"kind\": \"texture-pack\""));
+    write(dir / "hd-pack" / "plugin.json", manifest("hd-pack", "\"kind\": \"texture-pack\", \"texture_pack\": {\"scale\": 4}"));
+    write(dir / "pack-noscale" / "plugin.json", manifest("pack-noscale", "\"kind\": \"texture-pack\", \"texture_pack\": {\"scale\": 1}"));
     write(dir / "pro" / "plugin.json", manifest("pro", "\"kind\": \"gameplay\""));
     write(dir / "second-4k" / "plugin.json", manifest("second-4k", "\"kind\": \"render\", \"render\": {\"render_scale\": \"2\"}"));
 
     // installed but none enabled: still 1x
     PluginSet off = load_plugins(root.string());
-    CHECK(off.plugins.size() == 9);
+    CHECK(off.plugins.size() == 10);
+    CHECK(find(off, "pack-noscale")->error.find("scale") != std::string::npos);
     CHECK(off.render_scale.empty());
     CHECK(find(off, "cvs2-4k") && find(off, "cvs2-4k")->error.empty());
     CHECK(find(off, "other-game")->error.find("SLUS-20246") != std::string::npos);
@@ -83,7 +85,9 @@ int main(int argc, char **argv) {
     };
     CHECK(logged("other-game refused"));
     CHECK(logged("second-4k not used"));
-    CHECK(logged("hd-pack 1.0.0 (texture-pack)"));
+    CHECK(logged("hd-pack 1.0.0 (texture-pack, x4)"));
+    CHECK(on.texture_pack == (dir / "hd-pack").string());
+    CHECK(logged("pro 1.0.0 (gameplay)"));
     CHECK(logged("gone is enabled but not installed"));
 
     // a refused render plugin alone gives 1x

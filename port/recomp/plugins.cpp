@@ -173,7 +173,18 @@ std::string check_plugin_manifest(const Json &m, const std::string &folder_id) {
         if (const Json *f = r->get("texture_filter")) {
             try { texture_filter_spec(*f); } catch (const std::exception &e) { return e.what(); }
         }
-    } else if (kind != "texture-pack" && kind != "gameplay")
+    } else if (kind == "texture-pack") {   // P114
+        const Json *t = m.get("texture_pack");
+        if (!t || t->kind != Json::Object) return "texture pack without a texture_pack object";
+        const Json *scale = t->get("scale");
+        if (!scale || scale->kind != Json::Number || scale->n != static_cast<int>(scale->n) || scale->n < 2 || scale->n > 8)
+            return "texture_pack.scale must be a whole number 2-8";
+        const std::string content = t->str("content", "art");
+        if (content != "art" && content != "recipe-built") return "texture_pack.content must be art or recipe-built";
+        const std::string man = t->str("manifest", "manifest.json");
+        if (man.empty() || man.find('/') != std::string::npos || man.find('\\') != std::string::npos || man[0] == '.')
+            return "texture_pack.manifest must be a file name in the pack folder";
+    } else if (kind != "gameplay")
         return "unknown kind \"" + kind + "\" (render, texture-pack, gameplay)";
     return {};
 }
@@ -237,8 +248,18 @@ PluginSet load_plugins(const std::string &save_dir, const std::string &root_in) 
             if (const Json *f = r.get("texture_filter")) set.texture_filter = texture_filter_spec(*f);
             set.log.push_back("plugin " + p.id + " " + p.version + " (render): render_scale " + set.render_scale +
                               (set.texture_filter.empty() ? "" : ", texture filter " + set.texture_filter));
+        } else if (p.kind == "texture-pack") {
+            if (!set.texture_pack.empty()) {
+                set.log.push_back("plugin " + p.id + " not used: texture pack " + fs::path(set.texture_pack).filename().string() +
+                                  " is already active");
+                continue;
+            }
+            set.texture_pack = p.dir;
+            set.log.push_back("plugin " + p.id + " " + p.version + " (texture-pack, x" +
+                              std::to_string(static_cast<int>(p.manifest.get("texture_pack")->get("scale")->n)) +
+                              "): loaded at start (texpack)");
         } else
-            // texture packs load with P114, gameplay packs with their own ticket; listed here, not applied yet
+            // gameplay packs load with P147; listed here, not applied yet
             set.log.push_back("plugin " + p.id + " " + p.version + " (" + p.kind + "): installed, this game does not load " +
                               p.kind + " plugins yet");
     }

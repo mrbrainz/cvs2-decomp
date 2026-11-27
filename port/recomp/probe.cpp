@@ -3,6 +3,7 @@
 #include "vu1_native.h"
 #include "override_abi.h"
 #include "disc_image.h"
+#include "texpack.h"
 #include "gs_worker.h"
 #include "runtime/gs/gs_cpu_backend.h"
 #include "guest_bootstrap.h"
@@ -844,6 +845,7 @@ int main(int argc, char **argv) {
             cvs2::recomp::open_game_log(game);
             cvs2::recomp::check_game_disc(game);
         }
+        cvs2::recomp::init_texture_pack();   // P114: CVS2_TEXPACK (the player sets it from the enabled texture pack)
         if (game_mode || argc > 2) {
             // Configure paths before binding IOP: syncCoreSubsystems initializes
             // the card service and must never create mc0 beside the executable.

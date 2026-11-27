@@ -69,6 +69,7 @@ COLUMNS = (("candidates", "review_s", "REAL"),        # P134 review timing
            ("candidates", "calib", "INT"))            # P137: 1 = in the calibration sample
 MIN_CALIBRATION = 20     # reviewed sample candidates a class/recipe needs before its policy can be accepted (P137)
 MANIFEST = "manifest.json"   # assets/hd/pack/manifest.json, rewritten from the pack table after every approve (P139)
+PACK_PLUGIN = "plugin.json"  # P114: assets/hd/pack/plugin.json, pack-level fields for the player (docs/plugins.md)
 
 
 class Conflict(Exception):
@@ -592,8 +593,34 @@ class Coordinator:
     def write_manifest(self, db=None):
         path = os.path.join(self.hd, "pack", MANIFEST)
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        man = self.manifest(db)
         with open(path + ".tmp", "w") as f:
-            json.dump(self.manifest(db), f, indent=1, sort_keys=True)
+            json.dump(man, f, indent=1, sort_keys=True)
+        os.replace(path + ".tmp", path)
+        self.write_pack_plugin(man)
+        return path
+
+    def write_pack_plugin(self, man):
+        """P114: the pack's plugin.json (docs/plugins.md): pack-level fields the player checks. Fields already in the
+        file are kept (name, version, id can be edited by hand); missing ones are added. content is recipe-built unless
+        a pack file came from a manual import (then art)."""
+        path = os.path.join(self.hd, "pack", PACK_PLUGIN)
+        try:
+            with open(path) as f:
+                plug = json.load(f)
+        except (OSError, ValueError):
+            plug = {}
+        manual = any(e.get("method") == "manual" for e in man["entries"].values())
+        tp = plug.get("texture_pack") if isinstance(plug.get("texture_pack"), dict) else {}
+        tp.setdefault("scale", int(self.recipes.get("scale", 4)))
+        tp.setdefault("manifest", MANIFEST)
+        tp["content"] = "art" if manual else "recipe-built"
+        for k, v in (("format", 1), ("game", "SLUS-20246"), ("id", "cvs2-hd-pack"), ("name", "CvS2 HD textures and sprites"),
+                     ("kind", "texture-pack"), ("version", "0.1.0"), ("min_engine", 1)):
+            plug.setdefault(k, v)
+        plug["texture_pack"] = tp
+        with open(path + ".tmp", "w") as f:
+            json.dump(plug, f, indent=1, sort_keys=True)
         os.replace(path + ".tmp", path)
         return path
 
