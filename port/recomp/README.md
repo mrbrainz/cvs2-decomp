@@ -887,9 +887,12 @@ takes the same variables (`CVS2_GS_GPU=on` also works at 1x).
 - **Fields.** Each drawn field is kept on the GPU per frame buffer (`port_hal_sdl3_store`); the presenter weaves the
   buffer the runtime latched (`srcFbp`), as the CPU weave does. At 1x the P58 weave/adaptive/field modes run as a shader
   (`port_hal_weave_msl`). From 2x the fields are drawn at N x 2N (`PortHalTargetDesc.render_scale_y`), so each covers
-  the whole 448N-line frame; the newest is shown shifted down by its parity's half line (N rows), with no combing.
-  `deinterlace=weave` still interleaves the two. Weaving N x N fields instead compressed each field vertically and
-  doubled thin edges. Parity without CPU drawing is the vsync-tick parity (P58); with the CPU drawing, the CPU weave's.
+  the whole 448N-line frame, and the newest is shown as it is, with no combing. The game draws the same geometry into
+  both field buffers (XYOFFSET and vertex y identical across consecutive fields on the logo, menus and fight), so there
+  is no half-line offset to restore: the first build shifted every other frame down by half a line and the user saw
+  the ADX logo flicker (consecutive 4x logo frames now byte-identical). `deinterlace=weave` still interleaves the two
+  buffers by line. Weaving N x N fields instead compressed each field vertically and doubled thin edges. The 1x weave
+  parity without CPU drawing is the vsync-tick parity (P58); with the CPU drawing, the CPU weave's.
 - **Present.** host_render creates the window's renderer on the GS GPU device (`SDL_CreateGPURenderer`, SDL 3.4) and
   wraps the presented `SDL_GPUTexture` as an `SDL_Texture` (`port_gfx_present_gpu`), so the P99 fit/aspect/filter/vsync
   options apply with no CPU frame copy. Boot frames before the first GS GPU frame come through SDL's own renderer; the
