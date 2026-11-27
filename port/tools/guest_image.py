@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""P152: the asm-side data of the wasm32 build at its PS2 addresses.
+
+The game's data and bss become one block of wasm linear memory that starts at the same address as on the PS2
+(wasm-ld --global-base = LO, the block's object first on the link line). Every asm-side data symbol is an alias
+into it, so a pointer to data, packed numbers that look like one, and offsets past the end of a symbol all mean
+what they meant on the PS2: nothing is classified or rewritten. Two kinds of word cannot stay as they are and
+are written at start-up (port_guest_image_init, generated C):
+
+  function pointers   a function's address is a table index on the host. Which words are function addresses comes
+                      from the matching build's relocations (build/, relinked with --emit-relocs), plus tables
+                      whose words are all 0 or a function address (static functions have no relocation)
+  moved data          a pointer to a symbol that C or a shim defines must reach that definition, not the stale
+                      copy in the block: a word equal to such a symbol's address is rewritten when relocated
+
+port_data_unresolved[] lists what is left, apart from the words of NOT_POINTERS: marked words into the middle of
+a moved symbol (only a relocation says so, and packed numbers get relocations too) and words equal to the address
+of a symbol that is static in C or a shim, which cannot be named from here. Both are left as they are.
+
+Usage (imported by wasm_link.py): relocations(), generate()"""
+import bisect
+import os
+import re
+import struct
+import subprocess
+
+import data_init
+
+LO = 0x37C780       # first asm-side data symbol of SLUS-20246; checked against the symbol table
+HI = 0x56B300       # end of the loaded segment's bss
+
+# Marked words reviewed as data (SLUS-20246): address -> why it is not a pointer.
+NOT_POINTERS = {
+    0x38A5F0: 'load_adrs_tbl: one of a run of 0x2000 multiples, some past the end of memory (sizes)',
+    0x3965DC: 'two halfwords (19, 56)',
+    0x3CC860: 'the string "JOE"',
+    0x3DA650: 'two halfwords (55, 56) in a Keycode table',
+    0x3DB290: 'two halfwords (96, 56) in a Keycode table',
+    0x3E35D0: 'the string "DIE"',
+}
+
+
+def relocation_addresses(elf):
+    """Addresses of the R_MIPS_32 words of an ELF32 LE linked with --emit-relocs."""
+    shoff, = struct.unpack_from('<I', elf, 0x20)
+    count, = struct.unpack_from('<H', elf, 0x30)
+    out = set()
+    for i in range(count):
+        section = struct.unpack_from('<10I', elf, shoff + i * 40)
+        if section[1] != 9:     # SHT_REL
+            continue
+        offset, size = section[4], section[5]
+        for k in range(size // 8):
+            address, info = struct.unpack_from('<II', elf, offset + k * 8)
+            if info & 255 == 2:  # R_MIPS_32
+                out.add(address)
+    return out
+
+
+def relocations(root, out, ld='mipsel-linux-gnu-ld'):
+    """Relink the matching build's objects with relocations kept (into out/; build/ is only read)."""
+    script = os.path.join(root, 'build', 'SLUS_202.46.ld')
+    if not os.path.exists(script):
+        raise SystemExit('guest_image: %s missing: run the matching build (ninja) first' % script)
+    target = os.path.abspath(os.path.join(out, 'relocs.elf'))
+    subprocess.run([ld, '-EL', '-T', 'config/undefined_syms_auto.txt', '-T', 'config/undefined_funcs_auto.txt',
+                    '-T', script, '--no-check-sections', '--emit-relocs', '-o', target],
+                   cwd=root, check=True, stdin=subprocess.DEVNULL)
+    with open(target, 'rb') as f:
+        return relocation_addresses(f.read())
+
+
+def pointer_words(blob, symbols, relocated, moved, static=(), lo=LO, reviewed=NOT_POINTERS):
+    """blob = the block's bytes from lo. Returns ({address: function}, {address: moved symbol}, [unresolved])."""
+    functions = {a: n for n, (a, f, _) in symbols.items() if f}
+    data = sorted((a, s, n) for n, (a, f, s) in symbols.items() if not f and s and a >= lo)
+    starts = [a for a, _, _ in data]
+    # sized symbols made of function pointers only
+    tables = set()
+    for a, s, _ in data:
+        if a % 4 or s % 4 or a - lo + s > len(blob):
+            continue
+        words = struct.unpack_from('<%dI' % (s // 4), blob, a - lo)
+        if any(words) and all(w == 0 or w in functions for w in words):
+            tables.update(range(a, a + s, 4))
+    moved_at = {symbols[n][0]: n for n in sorted(moved) if n in symbols and not symbols[n][1]}
+    static = set(static) - set(moved)
+    static_at = {symbols[n][0]: n for n in static if n in symbols and not symbols[n][1]}
+    calls, redirect, unresolved = {}, {}, []
+    for offset in range((-lo) % 4, len(blob) - 3, 4):
+        address = lo + offset
+        word, = struct.unpack_from('<I', blob, offset)
+        marked = address in relocated
+        if word in functions:
+            if marked or address in tables:
+                calls[address] = functions[word]
+        elif marked and address not in reviewed:
+            if word in static_at:
+                unresolved.append('0x%06X: 0x%06X is %s, static outside the block' % (address, word, static_at[word]))
+                continue
+            if word in moved_at:
+                redirect[address] = moved_at[word]
+                continue
+            i = bisect.bisect_right(starts, word) - 1
+            if i >= 0 and word < data[i][0] + data[i][1] and (data[i][2] in moved or data[i][2] in static):
+                unresolved.append('0x%06X: 0x%06X is inside %s+0x%X, defined outside the block'
+                                  % (address, word, data[i][2], word - data[i][0]))
+    return calls, redirect, unresolved
+
+
+def block(elf, segs, lo=LO, hi=HI):
+    blob = data_init.read(elf, segs, lo, hi - lo)
+    if blob is None:
+        raise SystemExit('guest_image: 0x%X-0x%X is not in a loaded segment' % (lo, hi))
+    return blob
+
+
+def assembly(path, symbols, aliases, size, lo=LO):
+    """wasm assembly: the block, then one alias per name in aliases."""
+    lines = ['\t.section\t.rodata.port_guest_image,"",@', '\t.globl\tport_guest_image', '\t.p2align\t4',
+             'port_guest_image:', '\t.incbin\t"%s"' % path, '\t.size\tport_guest_image, %d' % size]
+    for name in sorted(aliases):
+        address, _, length = symbols[name]
+        length = min(length or 4, lo + size - address)
+        lines += ['\t.globl\t%s' % name, '\t.set\t%s, port_guest_image+%d' % (name, address - lo),
+                  '\t.size\t%s, %d' % (name, length)]
+    return '\n'.join(lines) + '\n'
+
+
+def fixups(calls, redirect, unresolved, lo=LO):
+    """C source of port_guest_image_init() and port_data_unresolved[]."""
+    out = ['/* GENERATED by port/tools/guest_image.py from the PS2 ELF and the matching build. */',
+           '#include <stdio.h>', '#include <stdlib.h>', '#include <stdint.h>', 'extern unsigned char port_guest_image[];']
+    out += ['extern void %s();' % n for n in sorted(set(calls.values()))]
+    out += ['extern unsigned char %s[];' % n for n in sorted(set(redirect.values()))]
+    out.append('static const struct { uint32_t at; void (*to)(); } calls[] = {')
+    out += ['    {0x%X, %s},' % item for item in sorted(calls.items())]
+    out.append('    {0, 0}};')
+    out.append('static const struct { uint32_t at; unsigned char *to; } moved[] = {')
+    out += ['    {0x%X, %s},' % item for item in sorted(redirect.items())]
+    out.append('    {0, 0}};')
+    out.append('const char *const port_data_unresolved[] = {%s0};' % ''.join('"%s", ' % u for u in unresolved))
+    out.append('''void port_guest_image_init(void) {
+    unsigned i;
+    if ((uintptr_t)port_guest_image != 0x%Xu) {
+        printf("guest image at %%p, not at its PS2 address: link order or --global-base\\n", (void *)port_guest_image);
+        exit(3);
+    }
+    for (i = 0; calls[i].at; i++) *(void (**)())(uintptr_t)calls[i].at = calls[i].to;
+    for (i = 0; moved[i].at; i++) *(unsigned char **)(uintptr_t)moved[i].at = moved[i].to;
+}''' % lo)
+    return '\n'.join(out) + '\n'
+
+
+def generate(elf_path, symbol_path, relocated, wanted, defined, static, out):
+    """Writes out/guest_image.{bin,s} and out/guest_fixups.c. wanted = data names the link still needs;
+    defined / static = names the compiled C and the shims define, globally / as statics. Returns (aliases, calls, redirect, unresolved)."""
+    elf, segs = data_init.load_elf(elf_path)
+    symbols = data_init.load_symbols(symbol_path)
+    below = [n for n in wanted if n in symbols and not symbols[n][1] and symbols[n][0] < LO]
+    if below:
+        raise SystemExit('guest_image: data below the block: %s' % ' '.join(sorted(below)))
+    aliases = {n for n in wanted if n in symbols and not symbols[n][1] and LO <= symbols[n][0] < HI}
+    blob = block(elf, segs)
+    calls, redirect, unresolved = pointer_words(blob, symbols, relocated, set(defined), set(static))
+    image = os.path.abspath(os.path.join(out, 'guest_image.bin'))
+    with open(image, 'wb') as f:
+        f.write(blob)
+    with open(os.path.join(out, 'guest_image.s'), 'w') as f:
+        f.write(assembly(image, symbols, aliases, len(blob)))
+    with open(os.path.join(out, 'guest_fixups.c'), 'w') as f:
+        f.write(fixups(calls, redirect, unresolved))
+    return aliases, calls, redirect, unresolved

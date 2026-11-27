@@ -347,12 +347,13 @@ WASM_BOOT ?= ../try/scratch/p130/wasm
 bootslice-wasm:
 	tools/wasm_boot.sh $(BOOT_ELF) $(WASM_BOOT)
 
-# The pad script and memory cards are the ones of the recomp P70 title-entry capture; PORT_TITLE_ENTRY=<capture>
-# compares Sys/Psw. Exit status is the slice's: 0 = title entry reached.
+# The pad script and the empty memory cards are the ones of the recomp P70 title-entry capture;
+# PORT_TITLE_ENTRY=<capture> compares Sys/Psw. BOOT_CARDS=recomp starts from the saves in recomp/mc0 and mc1. Exit status is the slice's: 0 = title entry reached.
 BOOT_PAD ?= 150:4000:4,700:0008:6
-# $(call boot_run,DIR,COMMAND): the slice in DIR with fresh copies of the recomp's memory cards
+BOOT_CARDS ?=
+# $(call boot_run,DIR,COMMAND): the slice in DIR with fresh memory cards (empty, or copies of $(BOOT_CARDS)/mc0,1)
 boot_run = rm -rf $(1)/save && mkdir -p $(1)/save/mc0 $(1)/save/mc1 && \
-	cp -R recomp/mc0/. $(1)/save/mc0/ && cp -R recomp/mc1/. $(1)/save/mc1/ && \
+	$(if $(BOOT_CARDS),cp -R $(BOOT_CARDS)/mc0/. $(1)/save/mc0/ && cp -R $(BOOT_CARDS)/mc1/. $(1)/save/mc1/ &&) \
 	$(if $(PORT_TITLE_ENTRY),cp "$(PORT_TITLE_ENTRY)" $(1)/capture.txt &&) \
 	{ ( cd $(1) && PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR="$(CURDIR)/../disc/PS2" PORT_BOOT_PAD=$(BOOT_PAD) \
 	  PORT_BOOT_DUMP=dump.txt $(2) $(if $(PORT_TITLE_ENTRY),capture.txt) > run.log 2>&1 ); rc=$$?; \
@@ -360,6 +361,7 @@ boot_run = rm -rf $(1)/save && mkdir -p $(1)/save/mc0 $(1)/save/mc1 && \
 
 boottest-wasm: bootslice-wasm
 	$(PY) tools/test_wasm_boot.py
+	$(PY) tools/test_guest_image.py
 	$(call boot_run,$(WASM_BOOT),node boot_slice.js)
 
 # P151: the same module translated to C ahead of time and built for this host (tools/wasm_native.sh;

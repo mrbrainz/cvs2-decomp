@@ -36,6 +36,9 @@ extern s32 FukaFlag, RenderEndFlag, OverIntFlag;
 extern void *RAM_KEEP_WORK_START, *RAM_FREE_WORK_START, *RAM_NEC_FONT_START, *RAM_COM_EFCT_START;
 extern unsigned char acr_frame[], load_w[];
 extern const char *const port_data_unresolved[];
+#ifdef __EMSCRIPTEN__
+void port_guest_image_init(void);
+#endif
 extern int (*plmalloc)(int);                      /* the allocator pointers flInitialize sets */
 extern void (*plfree)(void *);
 
@@ -242,6 +245,9 @@ int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IONBF, 0);
     signal(SIGSEGV, crash); signal(SIGBUS, crash);
     capture_path = argc == 2 ? argv[1] : NULL;
+#ifdef __EMSCRIPTEN__
+    port_guest_image_init();                      /* function pointers in the asm-side data (guest_image.py) */
+#endif
     for (u = port_data_unresolved; *u; u++) printf("[boot] data unresolved %s\n", *u);
     /* demo_wait's first state is the P70 boundary: stop before its body runs */
     demo_wait_jmp__145[0] = title_entry_wrapper;
