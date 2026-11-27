@@ -131,7 +131,7 @@ void cs_c_edit_03(void) {
     cedit_main_jmp__84[Sys->unk_000[5]]();
 }
 
-M2C_UNK mes_window(M2C_UNK, M2C_UNK);
+void mes_window(s8 arg0, s32 arg1);
 M2C_UNK screen_fade_set(M2C_UNK, s16, M2C_UNK);
 void cs_c_edit_04(void);
 void cs_c_edit_04(void) {
@@ -1652,7 +1652,45 @@ static void ck_col_flag(void) {
     memcpy((u8 *)EditColor + (color_edit_work.bytes[0xd] << 5), (s32 *) (ColorRam + 0x100), 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", mes_window);
+static void mes_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5);
+void nfSetColor(s32);
+extern s8 ce_mes_num_tbl[8];
+extern char **ce_mes_tbl[];
+
+void mes_window(s8 arg0, s32 arg1) {
+    void mes_yesno_put(f32);
+    void nfDisp(f32, f32, f32, char *);
+    f32 y;
+    s8 i;
+    s8 n;
+    f32 h;
+    f32 x0;
+    f32 x;
+    f32 y0;
+
+    n = ce_mes_num_tbl[arg0];
+    x0 = x = 120.0f;
+    y0 = y = 200.0f;
+    nfSetColor(0);
+    for (i = 0; i < n; i++) {
+        nfDisp(x, y, 2.0f, ce_mes_tbl[arg0][i]);
+        if (arg0 == 3) {
+            if (i == 2) {
+                nfSetColor(5);
+                nfDisp(x, y, 2.0f, ce_mes_tbl[arg0][n]);
+                nfSetColor(0);
+            }
+        }
+        y = 20.0f + y;
+    }
+    h = 20.0f * n;
+    if (arg1 != 0) {
+        mes_yesno_put(20.0f + y);
+        h = 40.0f + h;
+    }
+    mes_window_sub(x0 - 6.0f, y0 - 6.0f, 11.0f, 0xFF000000, 412.0f, 12.0f + h);
+    mes_window_sub(x0 - 8.0f, y0 - 8.0f, 11.1f, -1, 416.0f, 16.0f + h);
+}
 
 #include "common.h"
 #include "plw.h"
