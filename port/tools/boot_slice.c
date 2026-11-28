@@ -73,7 +73,7 @@ static void scripted_pad(void) {
         p += used;
         port = 2;
         if (sscanf(p, ":%u%n", &port, &used) == 1) p += used;
-        if (frame >= at && frame < at + len)
+        if (frame + 1 >= at && frame + 1 < at + len)   /* numbered by flip (from 1), as the probe's pad_on_flip */
             for (k = 0; k < 2; k++)
                 if (port > 1 || port == (unsigned)k) held[k] |= mask;
         if (*p == ',') p++;
@@ -225,8 +225,114 @@ static void screenshot(void) {
     }
 }
 
+/* ---- P158 parity with the recomp probe ------------------------------------------------------------------
+   PORT_BOOT_STATE_HASH=file: the columns of the probe's CVS2_PROBE_STATE_HASH trace (port/recomp/probe.cpp
+   trace_on_flip), one row before each flip, numbered from 1 like the probe's flips; sys_ptr is the guest address of
+   SystemWork, frame_hash is "-". PORT_BOOT_RAMDUMP=prefix with PORT_BOOT_RAMDUMP_FRAMES=n1,n2,... writes
+   prefix_<n>.ram at those rows: the data block 0x37C780-0x56B300 laid out at its PS2 addresses, with the live copy
+   of each symbol C or a shim defines (guest_image.py port_guest_shadows) at its own, so port/tools/parity.py can diff it with the probe's CVS2_PROBE_RAMDUMP at
+   the same flip. prefix_init.ram is the block after start-up (function table indices, for that diff). */
+#define BLOCK_LO 0x37C780u
+#define BLOCK_HI 0x56B300u
+extern unsigned char Work_chain_top[];
+#ifdef __EMSCRIPTEN__
+extern const struct port_guest_shadow { uint32_t at, size; const unsigned char *live; } port_guest_shadows[];
+#endif
+void stage_wk_move(void);
+static FILE *state_trace;
+
+static void ram_dump(const char *tag) {
+    char path[512];
+    FILE *f;
+    snprintf(path, sizeof path, "%s_%s.ram", getenv("PORT_BOOT_RAMDUMP"), tag);
+    if (!(f = fopen(path, "wb"))) { perror(path); exit(2); }
+#ifdef __EMSCRIPTEN__
+    {
+        static unsigned char image[BLOCK_HI - BLOCK_LO];
+        const struct port_guest_shadow *sh;
+        memcpy(image, (const void *)(uintptr_t)BLOCK_LO, sizeof image);
+        for (sh = port_guest_shadows; sh->at; sh++)     /* the live copies of data C or a shim defines */
+            if (sh->at + sh->size <= BLOCK_HI) memcpy(image + (sh->at - BLOCK_LO), sh->live, sh->size);
+        fwrite(image, 1, sizeof image, f);
+    }
+#endif
+    fclose(f);
+}
+
+static int listed(const char *list, unsigned n) {
+    for (; list && *list; list += strcspn(list, ","), list += *list == ',')
+        if ((unsigned)atoi(list) == n) return 1;
+    return 0;
+}
+
+static void parity_on_flip(void) {
+    unsigned n = frame + 1;
+    if (getenv("PORT_BOOT_RAMDUMP") && listed(getenv("PORT_BOOT_RAMDUMP_FRAMES"), n)) {
+        char tag[16];
+        snprintf(tag, sizeof tag, "%u", n);
+        ram_dump(tag);
+    }
+    if (!state_trace) return;
+    {
+        const unsigned char *s = SystemWork;
+        unsigned mode = s[0] | s[1] << 8 | s[2] << 16 | (unsigned)s[3] << 24, nodes = 0;
+        int handlers = 1;
+        uint32_t node;
+        node = 0;
+#ifdef __EMSCRIPTEN__                  /* ILP32: guest pointers are linear-memory addresses */
+        memcpy(&node, Work_chain_top + 4 * 7, 4);
+#endif
+        /* the probe's fight test: layer 7 nodes (next +0xC) whose handler (+0x10) is stage_wk_move */
+        while (node && nodes < 300) {
+            uint32_t next, fn;
+            memcpy(&fn, (const void *)(uintptr_t)(node + 0x10), 4);
+            memcpy(&next, (const void *)(uintptr_t)(node + 0xC), 4);
+            if (fn != (uint32_t)(uintptr_t)stage_wk_move) handlers = 0;
+            nodes++;
+            node = next;
+        }
+        if (!handlers) nodes = 0;
+        fprintf(state_trace, "%u,%08x,%08x,%u,%016llx,%016llx,%016llx,-\n", n, 0x49D370u, mode, nodes,
+                (unsigned long long)fnv(SystemWork, 0x15A), (unsigned long long)fnv(player_work, 0x5D0),
+                (unsigned long long)fnv(&player_work[1], 0x5D0));
+    }
+}
+
+/* PORT_BOOT_ADAPTERS=file: "frame name" for the first call of each generated signature adapter (wasm_link.py) */
+static FILE *adapter_log;
+void port_adapter_used(const char *name) {
+    if (adapter_log) fprintf(adapter_log, "%u %s\n", frame, name);
+}
+
+static void parity_init(void) {
+    if (getenv("PORT_BOOT_ADAPTERS") && !(adapter_log = fopen(getenv("PORT_BOOT_ADAPTERS"), "w"))) {
+        perror("PORT_BOOT_ADAPTERS"); exit(2);
+    }
+    const char *p = getenv("PORT_BOOT_STATE_HASH");
+    if (p) {
+        if (!(state_trace = fopen(p, "w"))) { perror(p); exit(2); }
+        fputs("flip,sys_ptr,sys_mode,fight_nodes,sys_hash,plw0_hash,plw1_hash,frame_hash\n", state_trace);
+    }
+    if (getenv("PORT_BOOT_RAMDUMP")) {
+        ram_dump("init");
+#ifdef __EMSCRIPTEN__
+        {   /* where the host keeps the block symbols it defines: parity.py --shadows */
+            char path[512];
+            const struct port_guest_shadow *sh;
+            FILE *f;
+            snprintf(path, sizeof path, "%s_shadows.txt", getenv("PORT_BOOT_RAMDUMP"));
+            if (!(f = fopen(path, "w"))) { perror(path); exit(2); }
+            for (sh = port_guest_shadows; sh->at; sh++)
+                fprintf(f, "%x %x %x\n", sh->at, sh->size, (unsigned)(uintptr_t)sh->live);
+            fclose(f);
+        }
+#endif
+    }
+}
+
 /* flFlip waits for the next 60 Hz tick: not counted */
 void port_on_flip(void) {
+    parity_on_flip();
     screenshot();
     if (timing && frame && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
 }
@@ -279,6 +385,7 @@ int main(int argc, char **argv) {
     port_guest_image_init();                      /* function pointers in the asm-side data (guest_image.py) */
 #endif
     for (u = port_data_unresolved; *u; u++) printf("[boot] data unresolved %s\n", *u);
+    parity_init();
     /* demo_wait's first state is the P70 boundary: stop before its body runs */
     if (!getenv("PORT_BOOT_PAST_TITLE")) demo_wait_jmp__145[0] = title_entry_wrapper;
     port_guest_main();
