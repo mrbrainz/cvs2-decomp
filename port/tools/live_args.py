@@ -281,6 +281,9 @@ def rename_conflicting_statics(text, header):
 BLOCK_PROTO = re.compile(r'^([ \t]+)(?:extern\s+)?[A-Za-z_][\w \t\*]*?\b(\w+)\(([^()]*)\)\s*;[ \t]*$', re.M)
 
 
+STATEMENT_WORDS = ("return", "else", "do", "goto", "case", "default")
+
+
 def drop_block_protos(text, header):
     """Block-scope function prototypes only steer type checking; MWCC accepts ones that conflict with the
     file-scope (or plw.h) declaration. Blank those whose name is declared at file scope or in plw.h."""
@@ -288,6 +291,9 @@ def drop_block_protos(text, header):
     filescope |= {m.group(1) for m in ALLDEF.finditer(text)} | {m.group(1) for m in KR_DEF.finditer(text)}
     def keep(m):
         if m.group(2) in ("if", "while", "for", "switch", "return", "sizeof"):
+            return m.group(0)
+        # P164: `return f(a, b);` (or `else f(a);`) is a statement, not a prototype whose type is `return`
+        if m.group(0).split()[0] in STATEMENT_WORDS:
             return m.group(0)
         return "" if (m.group(2) in filescope or m.group(2) in header) else m.group(0)
     return BLOCK_PROTO.sub(keep, text)

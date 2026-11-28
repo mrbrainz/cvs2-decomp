@@ -67,6 +67,10 @@ class Fix(unittest.TestCase):
         out, sites = live_args.rewrite(src, {'g'})
         self.assertEqual(out, src.replace('    g();\n}', '    g(wk);\n}'))
 
+    def test_return_of_a_call_is_not_a_block_prototype(self):
+        src = 's32 g(s32 a, s32 b);\ns32 f(s32 x) {\n    extern s32 g(s32, s32);\n    if (x)\n        return g(x, 4);\n    return 0;\n}\n'
+        self.assertEqual(live_args.drop_block_protos(src, set()), src.replace('    extern s32 g(s32, s32);\n', '\n'))
+
     def test_data_named_like_a_libc_function_gets_its_address_name(self):
         out = wasm_fix.rename_libc_clashes('extern s8 signal;\nextern u8 signal2;\nvoid f(void) { signal = 0; }\n')
         self.assertEqual(out, 'extern s8 signal __asm__("D_003F27D8");\nextern u8 signal2;\nvoid f(void) { signal = 0; }\n')
