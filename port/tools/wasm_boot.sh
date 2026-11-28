@@ -1,5 +1,5 @@
 #!/bin/bash
-# P130: the P65 cold-boot slice built for wasm32 (ILP32, the guest's data model) and run on the host under node.
+# P130: the P65 cold-boot slice (every game TU since P161) built for wasm32 (ILP32, the guest's data model) and run on the host under node.
 # WASM_SAN=-fsanitize=address (compile and link) finds the bad memory accesses wasm itself does not trap.
 # Run from port/ by `make bootslice-wasm`. Matched C is ../src plus the live-argument rewrite only (no
 # host-layout rewrite: plw.h's 4-byte pointer asserts hold). Guest code gets the EE's float behaviour
@@ -15,9 +15,11 @@ GF=(-std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch
 python3 tools/live_args.py ../src --all "$OUT/src" >/dev/null
 python3 tools/wasm_fix.py "$OUT/src" ../config/symbol_addrs.txt
 fail=0
-for t in $(cat tools/boot_tus.txt); do
-    python3 tools/ee_float_ir.py -o "$OUT/game/$t.o" "$OUT/src/$t.c" -- "${GF[@]}" </dev/null || fail=1
-done
+# P161: every game TU (tools/game_tus.py); boot_tus.txt is the 64-bit slice's list
+rm -f "$OUT"/game/*.o
+python3 tools/game_tus.py > "$OUT/game_tus.txt"
+xargs -P "$(getconf _NPROCESSORS_ONLN)" -I TU sh -c 'o=$1; t=$2; shift 2; python3 tools/ee_float_ir.py -o "$o/game/$t.o" "$o/src/$t.c" -- "$@" </dev/null' \
+    sh "$OUT" TU "${GF[@]}" < "$OUT/game_tus.txt" || fail=1
 SF=(-std=gnu11 -D_DEFAULT_SOURCE -O1 -g -Iinclude -Ishims -fno-builtin ${WASM_SAN:-})
 for s in shims/*.c; do
     o="$OUT/shims/$(basename "$s" .c).o"
@@ -36,3 +38,4 @@ emcc "${GF[@]}" -c game/guest_main.c -o "$OUT/guest_main.o" </dev/null
 tools/wasm_libm.sh "$OUT/libm"
 python3 tools/wasm_link.py --elf "$ELF" --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
     --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/live_arg.o" "$OUT/guest_main.o" "$OUT"/game/*.o "$OUT"/libm/*.o
+python3 tools/hole_report.py ../src ../config/symbol_addrs.txt ../build/SLUS_202.46.map "$OUT" "$LLVM"

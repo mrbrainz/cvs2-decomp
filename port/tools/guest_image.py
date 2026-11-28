@@ -29,6 +29,8 @@ import data_init
 LO = 0x37C780       # first asm-side data symbol of SLUS-20246; checked against the symbol table
 HI = 0x56B300       # end of the loaded segment's bss
 
+AUTO_DATA = re.compile(r'D_([0-9A-F]{8})$')
+
 # Marked words reviewed as data (SLUS-20246): address -> why it is not a pointer.
 NOT_POINTERS = {
     0x38A5F0: 'load_adrs_tbl: one of a run of 0x2000 multiples, some past the end of memory (sizes)',
@@ -152,11 +154,26 @@ def fixups(calls, redirect, unresolved, lo=LO):
     return '\n'.join(out) + '\n'
 
 
+def auto_address(name):
+    """The address in a splat data name (D_003866FC), which config/symbol_addrs.txt does not list; else None."""
+    m = AUTO_DATA.match(name)
+    return int(m.group(1), 16) if m else None
+
+
+def add_auto_data(symbols, names):
+    """P161: symbols plus an entry (address, data, size unknown) for each unlisted splat data name."""
+    out = dict(symbols)
+    for name in names:
+        if name not in out and auto_address(name) is not None:
+            out[name] = (auto_address(name), False, 0)
+    return out
+
+
 def generate(elf_path, symbol_path, relocated, wanted, defined, static, out):
     """Writes out/guest_image.{bin,s} and out/guest_fixups.c. wanted = data names the link still needs;
     defined / static = names the compiled C and the shims define, globally / as statics. Returns (aliases, calls, redirect, unresolved)."""
     elf, segs = data_init.load_elf(elf_path)
-    symbols = data_init.load_symbols(symbol_path)
+    symbols = add_auto_data(data_init.load_symbols(symbol_path), wanted)
     below = [n for n in wanted if n in symbols and not symbols[n][1] and symbols[n][0] < LO]
     if below:
         raise SystemExit('guest_image: data below the block: %s' % ' '.join(sorted(below)))

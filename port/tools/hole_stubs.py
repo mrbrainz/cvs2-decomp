@@ -41,7 +41,8 @@ with open(out, "w") as fp:
     fp.write("int port_asm_hole(const char *name);\n\n")
     nf = nd = 0
     for n in need:
-        func, size = info.get(n, (True, 4))
+        # an unlisted splat data name (D_003866FC) is data
+        func, size = info.get(n, (not re.match(r"D_[0-9A-F]{8}$", n), 4))
         if func:
             fp.write(f'int {n}() {{ return port_asm_hole("{n}"); }}\n'); nf += 1
         else:

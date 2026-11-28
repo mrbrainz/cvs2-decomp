@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """Tests for the wasm32 boot-slice tools (wasm_fix.py, wasm_link.py); synthetic inputs, no disc data."""
 import os
+import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_tus
+import hole_report
+import live_args
 import wasm_fix
 import wasm_link
+import wasm_sig
 
 
 class Fix(unittest.TestCase):
@@ -35,6 +42,35 @@ class Fix(unittest.TestCase):
         src = 'void mv(PLW *wk) {\n    jmp[wk->id]();\n}\nvoid top(void) {\n    jmp[Sys[1]]();\n}\n'
         self.assertEqual(wasm_fix.pass_dispatch_args(src), src.replace('jmp[wk->id]();', 'jmp[wk->id](wk);'))
 
+    def test_later_externs_get_their_own_name(self):
+        src = ('void a(void) {\n    extern V t[];\n    t[0] = v;\n}\n'
+               'void b(void) {\n    extern W t[];\n    t[1] = w;\n}\nvoid c(void) { p->t = 0; }\n')
+        out = wasm_fix.alias_externs('x', src, 't', '_')
+        self.assertIn('extern W t__d2[] __asm__("_t");\n    t__d2[1] = w;', out)
+        self.assertIn('extern V t[];\n    t[0] = v;', out)
+        self.assertIn('p->t = 0;', out)
+
+    def test_stale_alias_stops(self):
+        with self.assertRaises(SystemExit):
+            wasm_fix.alias_externs('x', 'extern int t;\n', 't')
+
+    def test_static_after_another_declaration_is_exported(self):
+        self.assertEqual(wasm_fix.export_statics('extern int a[];static void f(void *p);\n', {'f'}),
+                         'extern int a[];void f(void *p);\n')
+
+    def test_void_dispatch_table_gets_no_argument(self):
+        src = 'extern void (*jmp[])(void);\nvoid f(PLW *wk) {\n    jmp[0]();\n}\n'
+        self.assertEqual(wasm_fix.pass_dispatch_args(src), src)
+
+    def test_block_declaration_is_not_a_call(self):
+        src = 'void f(PLW *wk) {\n    extern s32 g();\n    g();\n}\n'
+        out, sites = live_args.rewrite(src, {'g'})
+        self.assertEqual(out, src.replace('    g();\n}', '    g(wk);\n}'))
+
+    def test_data_named_like_a_libc_function_gets_its_address_name(self):
+        out = wasm_fix.rename_libc_clashes('extern s8 signal;\nextern u8 signal2;\nvoid f(void) { signal = 0; }\n')
+        self.assertEqual(out, 'extern s8 signal __asm__("D_003F27D8");\nextern u8 signal2;\nvoid f(void) { signal = 0; }\n')
+
     def test_stale_redeclaration_fix_stops(self):
         with self.assertRaises(SystemExit):
             wasm_fix.fix_redecl('key', 'int x;\n')
@@ -55,6 +91,42 @@ class Link(unittest.TestCase):
     def test_adapter_drops_extra_arguments(self):
         _, body = wasm_link.adapter('f', 'g', ((), 'i32'), (('i32',), 'void'))
         self.assertEqual(body, 'void g(int a0) { f(); }')
+
+
+class GameTus(unittest.TestCase):
+    def test_library_classed_tus_are_left_out_unless_listed(self):
+        self.assertEqual(game_tus.game_tus(['pl00', 'sjmem', 'flcreatetexturefrommemory', 'here']),
+                         ['flcreatetexturefrommemory', 'pl00'])
+
+
+class HoleReport(unittest.TestCase):
+    def test_every_kind(self):
+        sources = {'game': 'INCLUDE_ASM("a/game", g_asm);\nstatic asm void g_body(void) {\n}\nvoid g_lost(void) {\n}\n',
+                   'lib': 'INCLUDE_ASM("a/lib", l_asm);\nvoid l_c(void) {\n}\n'}
+        ranges = hole_report.text_ranges(' .text          0x00100000       0x30 build/src/game.c.o\n'
+                                         ' .text          0x00100030       0x10 build/src/lib.c.o\n')
+        addresses = {'g_body': 0x100010, 'g_lost': 0x100020, 'l_c': 0x100030, 'nowhere': 0x200000}
+        rows = hole_report.classify(['g_asm', 'g_body', 'g_lost', 'l_asm', 'l_c', 'nowhere'], sources, {'game'},
+                                    ranges, addresses)
+        self.assertEqual([(n, k) for n, k, _ in rows],
+                         [('g_asm', 'asm'), ('g_body', 'asm'), ('g_lost', 'ERROR'), ('l_asm', 'asm-lib'),
+                          ('l_c', 'lib-c'), ('nowhere', 'ERROR')])
+
+
+class Signatures(unittest.TestCase):
+    def test_only_direct_calls_and_definitions_clash(self):
+        with tempfile.TemporaryDirectory() as d:
+            found = {}
+            for name, src in (('def', 'int f(int a) { return a; }\nint g(int a) { return a; }\n'),
+                              ('use', 'void f(); void g(); void (*p)();\nvoid h(void) { p = g; f(1, 2); }\n')):
+                path = pathlib.Path(d) / (name + '.c')
+                path.write_text(src)
+                obj = path.with_suffix('.o')
+                subprocess.run(['emcc', '-std=gnu89', '-w', '-O1', '-c', str(path), '-o', str(obj)], check=True,
+                               stdin=subprocess.DEVNULL)
+                found[name] = wasm_sig.functions(obj.read_bytes())
+        self.assertEqual(wasm_sig.clashes(found),
+                         [('f', (('i32',), 'i32'), (('i32', 'i32'), 'void'), 'use')])
 
 
 if __name__ == '__main__':

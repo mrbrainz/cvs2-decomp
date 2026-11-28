@@ -6,15 +6,16 @@
                     base = its address); function pointers in it are written at start-up
   shim wins         a TU defining a shim name is recompiled with -D<name>=<name>__matched
   signatures        wasm traps a call whose signature differs from the definition's (MIPS did not care). Each
-                    calling object wasm-ld names is recompiled with -D<name>=<name>__as_<sig>, and a generated
+                    calling object (found by wasm_sig.py, then by wasm-ld's warnings) is recompiled with -D<name>=<name>__as_<sig>, and a generated
                     adapter converts to the definition: integer and float arguments are matched in their own
                     order (the PS2 passes them in separate register files), missing ones are 0, a missing
                     return value is 0. Adapters make the link run; they are not proof the behaviour is right
                     (adapters.txt lists every one)."""
-import argparse, os, pathlib, re, subprocess, sys
+import argparse, concurrent.futures, os, pathlib, re, subprocess, sys
 
 import ee_float_ir
 import guest_image
+import wasm_sig
 
 here = pathlib.Path(__file__).resolve().parent
 CTYPE = {'i32': 'int', 'i64': 'long long', 'f32': 'float', 'f64': 'double', 'void': 'void'}
@@ -138,6 +139,44 @@ def main():
         run('emcc', '-w', '-fno-builtin', '-c', out / 'adapters.c', '-o', out / 'adapters.o')
 
     write_adapters()
+    pool = concurrent.futures.ThreadPoolExecutor(os.cpu_count())
+
+    def shim_object(member):
+        return str(out / 'shims' / (member + '.o'))
+
+    def adapt(name, have, want, unit, dirty, key):
+        """Point unit (the object `key`) at an adapter for name; False if it already is."""
+        if any(old == name for old, _ in unit[2]):
+            return False
+        new = '%s__as_%s' % (name, sig_code(want))
+        adapters[new] = adapter(name, new, have, want)
+        unit[2].append((name, new))
+        dirty[key] = unit
+        return True
+
+    def rebuild(dirty):
+        list(pool.map(compile_unit, dirty.keys(), dirty.values()))
+        if any('shims' == pathlib.Path(k).parent.name for k in dirty):
+            os.remove(o.lib)
+            run('emar', 'rcs', o.lib, *sorted((out / 'shims').glob('*.o')))
+        write_adapters()
+
+    # every clash between our objects at once, from their own symbol tables
+    own = {str(k): u for k, u in units.items()}
+    own.update((shim_object(m), u) for m, u in shim_units.items())
+    objects = {}
+    for path in [*linked, str(out / 'holes.o'), *map(str, sorted((out / 'shims').glob('*.o')))]:
+        if path.endswith('.o') and path != str(out / 'guest_image.o'):
+            objects[path] = wasm_sig.functions(pathlib.Path(path).read_bytes())
+    dirty = {}
+    found = wasm_sig.clashes(objects)
+    for name, have, want, path in found:
+        if path in own:
+            adapt(name, have, want, own[path], dirty, path)
+    print('wasm_link: %d signature clashes, %d objects to rebuild' % (len(found), len(dirty)))
+    rebuild(dirty)
+
+    # what is left only the linker sees (definitions in system libraries)
     for round_ in range(8):
         r = subprocess.run(link, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         (out / 'link.log').write_text(r.stderr)
@@ -154,24 +193,13 @@ def main():
                 if want == have[0]:
                     continue
                 m = re.search(r'\((\w+)\.o\)$', obj)
-                key = obj if not m else None
-                unit = units.get(key) if key else shim_units.get(m.group(1))
-                if unit is None or any(old == name for old, _ in unit[2]):
+                key = shim_object(m.group(1)) if m else obj
+                if key not in own or not adapt(name, have[0], want, own[key], dirty, key):
                     skipped.append(name)
-                    continue
-                new = '%s__as_%s' % (name, sig_code(want))
-                adapters[new] = adapter(name, new, have[0], want)
-                unit[2].append((name, new))
-                dirty[key or str(out / 'shims' / (m.group(1) + '.o'))] = unit
         print('wasm_link: round %d: %d mismatches, %d objects to rebuild' % (round_, len(found), len(dirty)))
         if not dirty:
             break
-        for obj, unit in dirty.items():
-            compile_unit(obj, unit)
-        if any('shims' == pathlib.Path(k).parent.name for k in dirty):
-            os.remove(o.lib)
-            run('emar', 'rcs', o.lib, *sorted((out / 'shims').glob('*.o')))
-        write_adapters()
+        rebuild(dirty)
     (out / 'adapters.txt').write_text(''.join('%s\n' % a[1] for a in adapters.values()))
     left = sorted({n for n, _ in parse_mismatches((out / 'link.log').read_text())})
     print('wasm_link: %d adapters; unresolved mismatches (these trap): %s' % (len(adapters), ' '.join(left) or 'none'))
