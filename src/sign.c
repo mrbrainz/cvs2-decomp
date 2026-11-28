@@ -628,7 +628,27 @@ static void sign_type00_end(SignWork *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type00);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_type01);
+void sign_type01(PLW *wk);
+void sign_type01(PLW *wk) {
+    PLW *p;
+
+    if (wk->unk_000 != 0) {
+        wk->unk_000 = *M2C_FIELD(wk, s8 **, 8);
+        p = wk->link;
+        if (wk->unk_020 == 0xB) {
+            *(s32 *)((u8 *)wk + 0x90) = *(s32 *)((u8 *)p + 0x90);
+            sign_mess_set(wk, wk->unk_024);
+        }
+        sign_pos_calc_cw(wk, p);
+        if (wk->unk_020 == 1 && wk->unk_024 == 3) {
+            if (((u8 *)p)[0x8E] < 10) {
+                wk->unk_030 += -0.7f;
+            } else if (((u8 *)p)[0x8E] < 100) {
+                wk->unk_030 += -0.35f;
+            }
+        }
+    }
+}
 
 extern f32 num_pos_tbl__653[];
 void sign_type02(PLW *wk);
@@ -670,7 +690,20 @@ void sign_type02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_type06);
+void sign_type06(PLW *wk, PLW *pl);
+void sign_type06(PLW *wk, PLW *pl) {
+    PLW *p;
+
+    if (wk->unk_000 != 0) {
+        wk->unk_000 = *M2C_FIELD(wk, s8 **, 8);
+        p = wk->link;
+        if ((wk->unk_024 < 4 || wk->unk_024 > 0x11) && Sys->unk_03B[0xD5] == 0 && pl->opp->unk_549 == 0) {
+            *(s32 *)((u8 *)wk + 0x90) = *(s32 *)((u8 *)p + 0x90);
+            sign_mess_set(wk, wk->unk_024);
+        }
+        sign_pos_calc_cw(wk, p);
+    }
+}
 
 static void sign_mv(void *arg0) {
     sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));

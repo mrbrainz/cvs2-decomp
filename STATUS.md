@@ -992,3 +992,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | camera_set_on_cockpit_grid | 0x1436A0 | matched | D38: queue MATCH draft a2e8b71e (never integrated: Vp6 redefined once cockpit2 landed); cockpit2 rewritten in the same l2,l3,l0,l1 locals so both match |
 | camera_set_on_gauge_grid | 0x001435C0 | matched | D38: cockpit_grid form (Vp6 struct copy, l0..l3 locals assigned before flmatrMakeProjection) |
 | esel_stg | 0x002E22D0 | matched | D38: clean fallthrough switch; every exit a return (break left delay slots unfilled); table anon_531 moved to C |
+| sign_type01 | 0x002C9680 | matched | D38 hand match (PLW fields, link/opp) |
+| sign_type06 | 0x002C9900 | matched | D38 hand match (PLW fields, link/opp) |
