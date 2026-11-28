@@ -19686,6 +19686,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "sign_type01@0x002C9680",
+   "function": "sign_type01",
+   "address": "0x002C9680",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "sign",
+   "note": "D38 hand match (PLW fields, link/opp)",
+   "evidence": [
+    "sign"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "sign_type06@0x002C9900",
+   "function": "sign_type06",
+   "address": "0x002C9900",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "sign",
+   "note": "D38 hand match (PLW fields, link/opp)",
+   "evidence": [
+    "sign"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
