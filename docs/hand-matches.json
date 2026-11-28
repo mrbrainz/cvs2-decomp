@@ -19766,6 +19766,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pit01_mv03@0x001B3950",
+   "function": "pit01_mv03",
+   "address": "0x001B3950",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pit01",
+   "note": "D38: p->unk_1D7[0] member (casts made MWCC hoist the address); (k-6)*2 temp; (m << 1) index",
+   "evidence": [
+    "pit01"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
