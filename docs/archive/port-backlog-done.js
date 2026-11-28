@@ -2216,6 +2216,26 @@
   "origin": "P166 frame comparison (2026-11-28)"
  },
  {
+  "id": "P171",
+  "order": 78.61,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P165"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/native-port.md Native 2D text",
+   "port/shims/host_draw.c put"
+  ],
+  "title": "GS GPU blend rounds partial alpha differently from the CPU raster",
+  "description": "With the P166 text, native frames 67-150 differ between CPU and PORT_GPU=1 on 2,103 pixels, each by 1 in a channel, all on anti-aliased glyph edges (partial texel alpha). The CPU put() does ((A - B) * C >> 7) + D in integers; the GPU blend rounds in floats. P165 frames had no partial alpha and were byte-equal.",
+  "done_when": "CPU and GPU native frames are byte-equal at frames 67-150 again, or the difference is documented as accepted by the user.",
+  "note": "2026-11-28 (Opus 5.5, 8c0776e2): the off-by-ones were the bilinear filter, not blending. Native linear sprites (texel_floor 2) carry host_draw.c sprite()'s own x/y/u/v; at 1x the SDL3 shader (snap 4) repeats sprite() + sample() exactly. At the user's choice, partial-alpha native sprite blends at 1x are also done in the shader from a target copy per run of non-overlapping sprites (gpumixedtest: 0 vs 4,678 values off; no sampled frame changed; frames 0-150 median 24.6 ms with and without). CPU = PORT_GPU=1 byte for byte at all 12 sampled frames 1-701; dump.txt unchanged. GLSL copy not compiled here.",
+  "origin": "P166 frame comparison (2026-11-28)"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",

@@ -1157,25 +1157,6 @@
     "description": "Drive the native build into the survival, here-come and attract demo paths with pad scripts, once D37 has matched their game code (or noted interim host bodies against it).",
     "done_when": "Scripted runs enter and leave the survival, here-come and attract demo paths without reaching a hole in their game code.",
     "origin": "Split from P153 (2026-11-27)"
-   },
-   {
-    "id": "P171",
-    "order": 78.61,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P165"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/native-port.md Native 2D text",
-     "port/shims/host_draw.c put"
-    ],
-    "title": "GS GPU blend rounds partial alpha differently from the CPU raster",
-    "description": "With the P166 text, native frames 67-150 differ between CPU and PORT_GPU=1 on 2,103 pixels, each by 1 in a channel, all on anti-aliased glyph edges (partial texel alpha). The CPU put() does ((A - B) * C >> 7) + D in integers; the GPU blend rounds in floats. P165 frames had no partial alpha and were byte-equal.",
-    "done_when": "CPU and GPU native frames are byte-equal at frames 67-150 again, or the difference is documented as accepted by the user.",
-    "origin": "P166 frame comparison (2026-11-28)"
    }
   ],
   "completed_ids": [
@@ -1222,6 +1203,7 @@
    "P165",
    "P168",
    "P170",
+   "P171",
    "P23",
    "P24",
    "P25",
