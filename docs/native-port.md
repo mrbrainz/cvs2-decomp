@@ -247,8 +247,8 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   stays 448 progressive). Frame 100's dialog box now equals the recomp outside the text block (0 pixels off by more
   than 8; P165: 98,224, P168). Cause: `nfDisp_Sprite` first calls `camera_set_on_cockpit2_grid` (matched C), which
   sets the camera the box is projected through. A build whose `nfDisp_Sprite` only made that call gave the same box.
-  CPU and `PORT_GPU=1` differ by 1 in a channel on 2,103
-  anti-aliased glyph-edge pixels (P171). The title backdrop is the model path (P167).
+  CPU and `PORT_GPU=1` differed by 1 in a channel on 2,103 glyph-edge pixels (fixed by P171, below). The title
+  backdrop is the model path (P167).
 - **CLUT entry order (P170).** The YES / NO cells drew opaque backgrounds: SysFont index 0x8E read CLUT entry 0x8E
   (opaque orange). `flPS2Set_TEX0_CLAMP_Register` (0x127EE0) never sets TEX0.CSM, so the GS reads entry i of an 8-bit
   texture's 16x16 CLUT at i with bits 3 and 4 swapped (recomp `gs_raster.cpp` `swizzleClutIndexCSM1`): 0x96, alpha 0.
@@ -256,6 +256,16 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   so `host_draw.c` `texel()` now swaps the T8 index (CPU raster and GPU upload). Against the recomp: frame 100's
   YES / NO region 1,271 -> 846 pixels off by more than 8 (the 224-field look), CRI logo frames 12,420 -> 7,650,
   and PRESS START BUTTON loses its orange cell bars. `dump.txt` unchanged.
+- **GPU equal to the CPU raster (P171).** The 2,103 pixels were the bilinear filter, not blending: scaled glyphs
+  (TEX1 linear) used the GPU's hardware filter on rasterizer-interpolated uv. `gpu_sprite()` now marks native bilinear
+  sprites (`texel_floor` 2, `rules` 0) and passes `sprite()`'s own x/y and u/v; at 1x the SDL3 backend gives them flat
+  sx/sy and the shader (snap 4) repeats `sprite()` + `sample()` step by step (`rl()` against fusing, `precise::divide`).
+  Above 1x the old half-pixel shift is applied. Also, at the user's choice, native sprite batches that blend at 1x
+  (not FIX 0 / 0x80) blend in the shader, `((A - B) * C >> 7) + D` from a copy of the target taken before each run
+  of non-overlapping sprites (`PORT_HAL_XBLEND_STATS=1` counts the runs). It changed no pixel of the sampled frames;
+  `gpumixedtest` checks it (half-alpha sprite over a gradient: 0 of 12,288 values off, 4,678 with fixed function).
+  Frames 0-150 headless: median 24.6 ms a frame with and without it. Result: CPU = `PORT_GPU=1` byte for byte at
+  all 12 sampled frames 1-701; `dump.txt` unchanged. The GLSL (Vulkan) copy is kept in step but not compiled here.
 - **Not covered.** The boot slice stops at the title entry, so the 2D draws reached on menus and in a fight are not
   listed yet (P166 stays open for that).
 
