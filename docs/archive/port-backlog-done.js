@@ -2178,6 +2178,25 @@
   "note": "2026-11-28 done (416c7bdd, a7051d70): host_gpu_import.c (module) + tools/wasm_host_hal.c (wasm2c/w2c2 host, SDL3 GPU) carry port_hal across the import boundary. Fixed host flClear mode 0 (Z only, TEST 0x3200F) and flInitialize depth range (flPs2State+0x30), which had hidden every 2D layer. The CRI ADX logo (textured, frames ~150-450) shows in a Metal window and the readback equals the CPU frame at 10 sampled frames (wasm2c and w2c2). docs/native-port.md Native frames on the host renderer."
  },
  {
+  "id": "P168",
+  "order": 78.58,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P165"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/native-port.md Native frames on the host renderer"
+  ],
+  "title": "Native memory-card dialog box draws solid white",
+  "description": "At frame 100 (memory-card warning) the native frame is a white 516x356 panel where the recomp draws a black box with a white border: a 2D layer (fill, mask or Z order) is lost. Trace the batches (PORT_HAL_TRACE_ALL) against the recomp's GS draws for that frame.",
+  "done_when": "The native frame-100 box matches the recomp's outside the FontPut text (P166).",
+  "note": "2026-11-28 (Opus 5.5): fixed by P166, no shim change. nfDisp_Sprite calls camera_set_on_cockpit2_grid (matched C) before its glyph loop; that sets the camera the dialog box is projected through. With the hole it never ran. A build whose nfDisp_Sprite only calls that function and returns already gives the black box with the white border. Native frame 100 vs recomp r_100, outside the text block (120,115)-(520,320): 0 pixels differ by more than 8 (P165: 98,224).",
+  "origin": "P165 frame comparison (2026-11-28)"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
