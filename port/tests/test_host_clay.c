@@ -203,13 +203,13 @@ static void test_draw(void) {
     h = flCreateClayHandle(&ml, 0);
     CHECK(h == 1 && (c = port_clay(h)) != 0);
     CHECK(c->shader == 12 && c->nmat == 1 && c->ntri == 2 && c->nidx == 4 && c->mem != 0);
-    flClear(0, 0);
+    flClear(1, 0);
     flMATRIXFLAG = 3;
     CHECK(flExecuteClay(h) == 1 && flMATRIXFLAG == 0);
     CHECK((px(150, 50) & 0xFFFFFF) == 0xFF && (px(110, 90) & 0xFFFFFF) == 0xFF && px(250, 50) == 0xFF000000u);
     /* a render state without a shader: the re-create fails, nothing is drawn */
     flSetRenderState(2, 1);
-    flClear(0, 0);
+    flClear(1, 0);
     CHECK(flExecuteClay(h) == 0 && px(150, 50) == 0xFF000000u);
     flSetRenderState(2, 0);
     CHECK(flCreateClayHandle(&ml, 0) == 2 && flReleaseClayHandle(2) == 1);
@@ -220,19 +220,19 @@ static void test_draw(void) {
     strip2[0] = 0x8000 | 3; strip2[1] = 0; strip2[2] = 1; strip2[3] = 2;
     ml.prims = strip2; ml.pbytes = 8;
     h2 = flCreateClayHandle(&ml, 0);
-    flClear(0, 0); flExecuteClay(h2);
+    flClear(1, 0); flExecuteClay(h2);
     CHECK(px(120, 80) != 0xFF000000u);
     flReleaseClayHandle(h2);
     strip2[2] = 2; strip2[3] = 1;
     h2 = flCreateClayHandle(&ml, 0);
-    flClear(0, 0); flExecuteClay(h2);
+    flClear(1, 0); flExecuteClay(h2);
     CHECK(px(120, 80) != 0xFF000000u);
     flReleaseClayHandle(h2);
     /* clip reject: vertex 3 outside the clip box drops both triangles that use it, not the first */
     v25[3].p[0] = 3;
     ml.prims = strip; ml.pbytes = 10;
     h2 = flCreateClayHandle(&ml, 0);
-    flClear(0, 0); flExecuteClay(h2);
+    flClear(1, 0); flExecuteClay(h2);
     CHECK(px(110, 90) != 0xFF000000u && px(190, 10) == 0xFF000000u);
     flReleaseClayHandle(h2);
     v25[3].p[0] = 1;
@@ -246,7 +246,7 @@ static void test_draw(void) {
     h2 = flCreateClayHandle(&ml, 4);
     c = port_clay(h2);
     CHECK(c && c->shader == 14 && c->nmat == 2 && c->mat[0] == 2 && c->mat[1] == 5 && c->nmatchg == 2);
-    flClear(0, 0); flExecuteClay(h2);
+    flClear(1, 0); flExecuteClay(h2);
     /* Constant vertex colour: v2 + edge gradients keeps 0xFF exact (a three-term sum truncated to 0xFE). */
     CHECK((px(110, 90) & 0xFFFFFF) == 0xFFFFFF && (px(190, 10) & 0xFFFFFF) == 0xFF00);
     flReleaseClayHandle(h2);
@@ -272,7 +272,7 @@ static void test_draw(void) {
     h = flCreateClayHandle(&ml, 2);
     c = port_clay(h);
     CHECK(h == 1 && c->shader == 11 && c->ntex == 1 && c->tex[0] == th);
-    flClear(0, 0); flExecuteClay(h);
+    flClear(1, 0); flExecuteClay(h);
     CHECK(((px(150, 50) >> 8) & 0xFF) >= 0xFC && (px(150, 50) & 0xFF00FF) == 0);
     flReleaseClayHandle(h);
     flReleaseTextureHandle(th);
@@ -382,7 +382,7 @@ static void test_clipper(void) {
     flSetRenderState(1, 0); flSetRenderState(2, 0); flSetRenderState(0x15, 0); flSetRenderState(0x12, 0);
     flSetRenderState(0xC, 0);
     h = flCreateClayHandle(&ml, 0);
-    flClear(0, 0); flExecuteClay(h);
+    flClear(1, 0); flExecuteClay(h);
     CHECK(px(110, 95) == 0xFF000000u);           /* plain shader: the triangle touching the outside vertex is dropped */
     flReleaseClayHandle(h);
     flSetRenderState(0xC, 1);                    /* state 0x40: key 0x40 alone has no shader */
@@ -394,11 +394,11 @@ static void test_clipper(void) {
         vu1_matrices(&u, VU_CLIP); vu1_material(&u, mat);
         for (i = 0; i < 3; i++) t[i] = vu1_vertex(&u, (unsigned char *)&v[i], 0x25);
         CHECK(t[1].clip == 1 && !t[0].clip && !t[2].clip);
-        flClear(0, 0); clip_draw(&u, t, 0);
+        flClear(1, 0); clip_draw(&u, t, 0);
         CHECK(px(110, 95) != 0xFF000000u && px(195, 99) != 0xFF000000u && px(205, 99) == 0xFF000000u);
         v[0].p[0] = v[2].p[0] = 2;                /* all three outside x <= w: dropped */
         for (i = 0; i < 3; i++) t[i] = vu1_vertex(&u, (unsigned char *)&v[i], 0x25);
-        flClear(0, 0); clip_draw(&u, t, 0);
+        flClear(1, 0); clip_draw(&u, t, 0);
         CHECK(px(250, 95) == 0xFF000000u && px(110, 95) == 0xFF000000u);
     }
     flSetRenderState(0xC, 0);
@@ -420,16 +420,16 @@ static void test_fog_spec(void) {
     for (i = 0; i < 3; i++) { v[i].q = 1; v[i].c[0] = 200; v[i].c[1] = 100; v[i].c[2] = 0; v[i].c[3] = 0x80; }
     flFogColor = 0x0010FF40;   /* FOGCOL R 0x10, G 0xFF, B 0x40 */
     f[0] = f[1] = f[2] = 255;   /* GS raster fog (F * C >> 8): F = 255 still drops C by one level */
-    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
+    flClear(1, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
     CHECK(o[0] == 199 && o[1] == 99 && o[2] == 0);
     f[0] = f[1] = f[2] = 0;     /* full fog */
-    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
+    flClear(1, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
     CHECK(o[0] == 0x0F && o[1] == 0xFE && o[2] == 0x3F && o[3] == 0x80);   /* (255 * FOGCOL) >> 8 */
     f[0] = f[1] = f[2] = 128;
-    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
+    flClear(1, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
     CHECK(o[0] == ((128 * 200) >> 8) + ((127 * 0x10) >> 8) && o[1] == ((128 * 100) >> 8) + ((127 * 255) >> 8) && o[2] == (127 * 0x40) >> 8);
     f[0] = 0; f[1] = f[2] = 255;   /* F interpolated: near vertex 0 mostly fogged */
-    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(1, 1, o);
+    flClear(1, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(1, 1, o);
     CHECK(o[1] > 240);
     /* specular: pass 1 then pass 2 additive (ALPHA_2 0x80_00000029, TEST_2 0x5000F: Z GEQUAL, so same Z passes) */
     memset(&u, 0, sizeof u);
@@ -441,10 +441,10 @@ static void test_fog_spec(void) {
     }
     port_gs_test = 0;
     flSystemRenderOperation = 0x01;   /* ALPHA F|0xA8: (0 - 0) * FIX + Cs */
-    flClear(0, 0); tri_draw(&u, t, 0); pxb(20, 20, o);
+    flClear(1, 0); tri_draw(&u, t, 0); pxb(20, 20, o);
     CHECK(o[0] == 200 && o[1] == 70 && o[2] == 30);
     t[0].spec[0] = t[1].spec[0] = t[2].spec[0] = 200;   /* clamps at 255 */
-    flClear(0, 0); tri_draw(&u, t, 0); pxb(20, 20, o);
+    flClear(1, 0); tri_draw(&u, t, 0); pxb(20, 20, o);
     CHECK(o[0] == 255);
     flSystemRenderOperation = 0;
 }
@@ -559,7 +559,7 @@ static void test_weighted(void) {
     flSetRenderState(0x39, (uintptr_t)mat);
     flSystemRenderState = 0x102; flSystemRenderOperation = 1; port_gs_test = 0;
     h = flCreateClayHandle(&ml, 0); CHECK(h && port_clay(h)->shader == 1);
-    flMATRIXFLAG = 2; flClear(0, 0); CHECK(flExecuteClay(h) && flMATRIXFLAG == 0);
+    flMATRIXFLAG = 2; flClear(1, 0); CHECK(flExecuteClay(h) && flMATRIXFLAG == 0);
     CHECK(px(155, 95) != 0xFF000000u && px(105, 95) == 0xFF000000u);
     flReleaseClayHandle(h);
     flSystemRenderState = 0;
@@ -587,7 +587,7 @@ static void test_ctx2_order(void) {
     memcpy(w, v, sizeof w);
     for (i = 0; i < 3; i++) { w[i].c[0] = 50; w[i].c[1] = 50; w[i].c[2] = 50; }
     /* after a flip (toon inherits): same Z fails GREATER, nearer Z passes */
-    flClear(0, 0); port_zbuffer_clear();
+    flClear(1, 0); port_zbuffer_clear();
     port_draw_triangle_x(v, 0, 0, &base); port_draw_triangle_x(w, 0, 0, &port_ctx2); pxb(20, 20, o);
     CHECK(o[0] == 100 && o[1] == 20 && o[2] == 0);
     for (i = 0; i < 3; i++) w[i].z = 1001;
@@ -600,7 +600,7 @@ static void test_ctx2_order(void) {
     for (i = 0; i < 3; i++) { t[i].v = v[i]; t[i].spec[3] = 0x80; }
     port_gs_test = 0;
     flSystemRenderOperation = 0x01;   /* pass 1 plain write */
-    flClear(0, 0); port_zbuffer_clear();
+    flClear(1, 0); port_zbuffer_clear();
     tri_draw(&u, t, 0);
     flSystemRenderOperation = 0;
     CHECK(port_ctx2.test == 0x5000F && port_ctx2.alpha == add && port_ctx2_tex1 == 0x60);
@@ -618,7 +618,7 @@ static void test_mixed_scene_depth(void) {
     int i;
 
     flInitialize();
-    flClear(0, 0);
+    flClear(1, 0);
     port_zbuffer_clear();
     flSystemRenderOperation = 0x01; /* ALPHA F|0xA8: (0 - 0) * FIX + Cs */
 

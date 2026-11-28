@@ -170,10 +170,14 @@ static void fill(unsigned argb) {
 /* mode 0: colour + Z, 1: colour only (GS TEST 0x3200F / 0x30003); other modes do nothing. Returns 0. */
 void port_gpu_clear(int mode, unsigned argb);
 void port_gpu_flip(unsigned clear_argb);
+/* P165: flClear queues one full-screen sprite (flClear_prim__213 0x380800, recomp RAM): RGBAQ alpha 0, Z 0, under
+   TEST_1 0x3200F for mode 0 (alpha test NOTEQUAL 0 fails, AFAIL ZB_ONLY: Z only, colour kept) or 0x30003 for mode 1
+   (test ALWAYS: colour and Z; ZBUF ZMSK not checked, UNVERIFIED). The host filled colour in mode 0, which wiped the
+   2D layers drawn before it (the CRI logo at frames ~150-450). */
 int flClear(int mode, unsigned argb) {
     if (port_gpu_active()) { port_gpu_clear(mode, argb); return 0; }   /* P60 */
-    if (mode == 0 || mode == 1) fill(argb);
-    if (mode == 0) port_zbuffer_clear();
+    if (mode == 1) fill(argb);
+    if (mode == 0 || mode == 1) port_zbuffer_clear();
     return 0;
 }
 static void present(void) {
@@ -429,6 +433,10 @@ int flFlip(int mode) {
    frame buffer and render globals (flWidth/flHeight keep 640x448; flPs2State+0 is left to the caller). */
 int flInitialize(void) {
     port_mem_init(0x1700000);
+    /* P165: depth range 16777000.0f (0x4B7FFF28), stored by both branches of the asm (flps2vraminit/flInitialize.s;
+       recomp RAM 0x45EDD0+0x30 at flip 600). flPS2ConvScreenFZ and the projection scale by it; left 0, every Z
+       was 0 and the Z test could not order the 2D layers. */
+    st_set(0x30, 0x4B7FFF28);
     flPS2SystemTmpBuffInit();
     st_set(0x3D8, 0);
     port_tmpbuff_select(0);

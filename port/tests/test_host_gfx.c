@@ -186,8 +186,9 @@ static void test_frame(void) {
     CHECK(flInitialize() == 1 && flFrame == 0 && flCTNum == 0);
     fb = port_framebuffer();
     CHECK(fb && flWidth == 640 && flHeight == 448 && fb[0] == 0xFF000000u);
-    CHECK(flClear(0, 0x00112233) == 0);
+    CHECK(flClear(1, 0x00112233) == 0);   /* P165: mode 1 colour and Z */
     CHECK(fb[0] == 0xFF332211u && fb[640 * 448 - 1] == 0xFF332211u);
+    CHECK(flClear(0, 0x00445566) == 0 && fb[0] == 0xFF332211u);   /* mode 0: Z only (TEST AFAIL ZB_ONLY) */
     CHECK(flClear(5, 0) == 0 && fb[0] == 0xFF332211u);
     flPS2SetClearColor(0);
     f0 = flFrame;

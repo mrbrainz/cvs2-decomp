@@ -12,7 +12,7 @@ static int high_alpha_bound(void) {
     uint32_t *fb;
     int rgbdiff = 0, alphadiff = 0, maxdelta = 0;
     int rgb_outside = 0, alpha_inside = 0;
-    flClear(0, 0x00285078u);
+    flClear(1, 0x00285078u);
     fb = port_framebuffer();
     for (int y = 100; y < 132; y++)
         for (int x = 100; x < 132; x++)
@@ -68,7 +68,7 @@ int main(void) {
         fputs("test_host_gpu_mixed: CPU write lost after HAL readback\n", stderr);
         return 1;
     }
-    flClear(0, 0x00112233u);
+    flClear(1, 0x00112233u);
     for (int pass = 0; pass < 2; pass++) {
         fb = port_framebuffer();
         for (int i = 0; i < flWidth * flHeight; i++) {
