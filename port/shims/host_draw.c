@@ -297,6 +297,11 @@ static void gpu_sprite(float x0, float y0, float x1, float y1, float z, float u0
             v[i].v = (v[i].v * tex->h - ry) / rh;
         }
     }
+    if (tex && st.linear && !tex->rgn) {   /* P171: the backend repeats sprite() + sample() from the CPU's own values */
+        st.texel_floor = 2;
+        v[0].x = x0; v[0].y = y0; v[1].x = x1; v[1].y = y1;
+        v[0].u = u0; v[0].v = v0; v[1].u = u1; v[1].v = v1;
+    }
     v[0].z = v[1].z = z / zs; v[0].q = v[1].q = 1; v[0].fog = v[1].fog = 255;
     v[1].r = col[0]; v[1].g = col[1]; v[1].b = col[2]; v[1].a = col[3];
     port_gpu_submit(PORT_HAL_SPRITES, &st, v, 2);

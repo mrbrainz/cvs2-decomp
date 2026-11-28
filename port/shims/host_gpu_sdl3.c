@@ -29,13 +29,15 @@
 typedef struct GpuVtx { float x, y, z, u, v, q; uint8_t rgba[4]; uint8_t fog[4]; float sx[4], sy[4];
                         float ta[4], tb[4], tq[4], c0[4], c1[4], c2[4], zz[4]; } GpuVtx;
 typedef struct FragUni { int32_t has_tex, tfx, tcc, atst, aref, afail, persp, snap; float tex_w, tex_h, linear, cbias; float fogc[4];
-                         int32_t zero; float inv_scale, p2, p3; int32_t wu, wv, umin, umax, vmin, vmax, wp0, wp1; } FragUni;
+                         int32_t zero; float inv_scale, p2, p3; int32_t wu, wv, umin, umax, vmin, vmax, wp0, wp1;
+                         int32_t xblend, xa, xb, xc, xd, xfix, xp0, xp1; } FragUni;
 typedef struct VertUni { float inv_w, inv_h, pad0, pad1; } VertUni;
-typedef struct PipeKey { uint8_t src, dst, op, mask, ztst, zwrite, valid, pad; } PipeKey;
+typedef struct PipeKey { uint8_t src, dst, op, mask, ztst, zwrite, valid, xblend; } PipeKey;
 
 static SDL_GPUDevice *dev;
 static SDL_Window *win;
-static SDL_GPUTexture *rt, *depth, *dummy;
+static SDL_GPUTexture *rt, *rtc, *depth, *dummy;
+static unsigned long xruns;   /* P171: shader-blended runs (pass breaks), PORT_HAL_XBLEND_STATS */
 static SDL_GPUSampler *samp[2][2][2];   /* [linear][clamp_u][clamp_v] */
 static SDL_GPUShader *vs, *fs;
 static SDL_GPUBuffer *vbuf;
@@ -126,8 +128,10 @@ static bool s_create(const PortHalTargetDesc *d) {
         samp[l][cu][cv] = SDL_CreateGPUSampler(dev, &sci);
     }
     vs = mk_shader(SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
-    fs = mk_shader(SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
-    if (!rt || !depth || !vs || !fs) return false;
+    fs = mk_shader(SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1);
+    tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER; tci.width = (Uint32)tw_; tci.height = (Uint32)th_;
+    rtc = SDL_CreateGPUTexture(dev, &tci);   /* P171: the target as it was before a shader-blended run */
+    if (!rt || !rtc || !depth || !vs || !fs) return false;
     SDL_GPUBufferCreateInfo bci = { SDL_GPU_BUFFERUSAGE_VERTEX, VBUF_BYTES, 0 };
     vbuf = SDL_CreateGPUBuffer(dev, &bci);
     SDL_GPUTransferBufferCreateInfo up = { SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, VBUF_BYTES, 0 };
@@ -144,7 +148,7 @@ static void s_destroy(void) {
     for (int i = 0; i < MAX_TEX; i++) if (tex[i].t) SDL_ReleaseGPUTexture(dev, tex[i].t);
     memset(tex, 0, sizeof tex);
     npipes = 0;
-    SDL_ReleaseGPUTexture(dev, rt); SDL_ReleaseGPUTexture(dev, depth); SDL_ReleaseGPUTexture(dev, dummy);
+    SDL_ReleaseGPUTexture(dev, rt); SDL_ReleaseGPUTexture(dev, rtc); rtc = NULL; SDL_ReleaseGPUTexture(dev, depth); SDL_ReleaseGPUTexture(dev, dummy);
     for (int l = 0; l < 8; l++) SDL_ReleaseGPUSampler(dev, (&samp[0][0][0])[l]);
     SDL_ReleaseGPUShader(dev, vs); SDL_ReleaseGPUShader(dev, fs);
     for (int i = 0; i < 2; i++) if (fieldtex[i]) SDL_ReleaseGPUTexture(dev, fieldtex[i]);
@@ -213,10 +217,12 @@ static SDL_GPUBlendFactor factor(int c, int k, int csel) {
     return k ? IC : C;                                      /* -C: caller flips the op */
 }
 
-static SDL_GPUGraphicsPipeline *pipe_for(const PortHalState *st) {
+static SDL_GPUGraphicsPipeline *pipe_for(const PortHalState *st, int xblend) {
     PipeKey key = {0};
     key.valid = 1;
-    if (st->blend) {
+    if (st->blend && xblend) {   /* P171: the shader writes the blended colour */
+        key.xblend = 1; key.src = SDL_GPU_BLENDFACTOR_ONE; key.dst = SDL_GPU_BLENDFACTOR_ZERO; key.op = SDL_GPU_BLENDOP_ADD;
+    } else if (st->blend) {
         int cs, ks, cd, kd;
         coef(st, PORT_HAL_SEL_SRC, &cs, &ks);
         coef(st, PORT_HAL_SEL_DST, &cd, &kd);
@@ -297,7 +303,7 @@ static void s_begin(bool clear, uint32_t rgba) {
     (void)cti; (void)dti;
 }
 
-typedef struct Deferred { SDL_GPUGraphicsPipeline *p; PortHalState st; uint32_t first, count; int sprite; } Deferred;
+typedef struct Deferred { SDL_GPUGraphicsPipeline *p; PortHalState st; uint32_t first, count; int sprite, xblend; } Deferred;
 static Deferred *dq; static uint32_t ndq, capdq;
 static bool s_clear; static uint32_t s_clear_rgba; static bool s_depth_valid;
 
@@ -353,6 +359,27 @@ static void stq_axis(float *o, float a, float c, float ua, float uc, float size)
     o[3] = port_rtz_hw('-', port_rtz_hw('*', uc, size), o[2]);
 }
 
+static void push_dq(const PortHalState *st, uint32_t first, uint32_t count, int sprite, int xblend) {
+    if (!count) return;
+    if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
+    dq[ndq].p = pipe_for(st, xblend); dq[ndq].st = *st; dq[ndq].first = first; dq[ndq].count = count;
+    dq[ndq].sprite = sprite; dq[ndq].xblend = xblend;
+    ndq++;
+}
+
+/* P171: native (rules 0) sprite batches that blend at 1x blend in the shader, from a copy of the target taken before
+ * each run (s_end_frame), so the result floors like the CPU raster's put(). A run holds sprites whose pixel boxes do
+ * not overlap (the copy cannot see a sprite of its own run). FIX 0 / 0x80 blends are exact in fixed function. */
+static int needs_xblend(const PortHalBatch *b) {
+    const PortHalState *st = &b->state;
+    if (b->prim != PORT_HAL_SPRITES || st->rules != 0 || !st->blend || fast_math || scale != 1.0f || scale_y != 1.0f) return 0;
+    return !(st->blend_c == 2 && (st->blend_fix == 0 || st->blend_fix == 0x80));
+}
+typedef struct { float x0, y0, x1, y1; } XRect;
+static int xr_overlap(const XRect *a, const XRect *b) {
+    return floorf(a->x0) < ceilf(b->x1) && floorf(b->x0) < ceilf(a->x1) && floorf(a->y0) < ceilf(b->y1) && floorf(b->y0) < ceilf(a->y1);
+}
+
 static void s_draw(const PortHalBatch *b) {
     const int tri = b->prim == PORT_HAL_TRIANGLES && b->state.rules == 1;
     uint32_t need = b->prim == PORT_HAL_SPRITES || tri ? b->count / (tri ? 3 : 2) * 6 : b->count;
@@ -360,17 +387,45 @@ static void s_draw(const PortHalBatch *b) {
     GpuVtx *o = vmap + vused;
     const int stq = b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && b->state.texel_floor && b->state.texture &&
                     b->state.texture < MAX_TEX && tex[b->state.texture].t;
+    const int xb = needs_xblend(b);
+    /* P171: native bilinear sprite (texel_floor 2): at 1x the shader repeats sprite() + sample() (snap 4) from the
+       flat sx = (x0, x1, u0, u1), sy = (y0, y1, v0, v1); otherwise the half-pixel shift gpu_sprite() used to apply */
+    const int nat = b->prim == PORT_HAL_SPRITES && b->state.rules == 0 && b->state.texel_floor == 2;
+    const int nat_exact = nat && !fast_math && scale == 1.0f && scale_y == 1.0f;
+    static XRect *run; static uint32_t caprun;
+    uint32_t nrun = 0, run_first = vused;
     if (b->prim == PORT_HAL_SPRITES) {
         for (uint32_t i = 0; i + 1 < b->count; i += 2) {
             const PortHalVertex *a = &b->vertices[i], *c = &b->vertices[i + 1];
+            if (xb) {
+                XRect r = { fminf(a->x, c->x), fminf(a->y, c->y), fmaxf(a->x, c->x), fmaxf(a->y, c->y) };
+                for (uint32_t k = 0; k < nrun; k++)
+                    if (xr_overlap(&r, &run[k])) {
+                        uint32_t at = vused + (uint32_t)(o - (vmap + vused));
+                        push_dq(&b->state, run_first, at - run_first, nat_exact ? 4 : 0, 1);
+                        run_first = at; nrun = 0;
+                        break;
+                    }
+                if (nrun == caprun) { caprun = caprun ? caprun * 2 : 256; run = realloc(run, caprun * sizeof *run); }
+                run[nrun++] = r;
+            }
             const uint8_t col[4] = { c->r, c->g, c->b, c->a };   /* sprite colour and Z come from the second vertex */
             PortHalVertex p[4] = { *a, *c, *a, *c };
             p[0].z = p[1].z = p[2].z = p[3].z = c->z;
             p[1].x = c->x; p[1].y = a->y; p[2].x = a->x; p[2].y = c->y;
             float u0 = a->u, v0 = a->v, u1 = c->u, v1 = c->v;
             GpuVtx *q0 = o;
+            if (nat) {
+                float du = (c->u - a->u) * 0.5f / (c->x - a->x), dv = (c->v - a->v) * 0.5f / (c->y - a->y);
+                for (int k = 0; k < 4; k++) { p[k].x += 0.5f; p[k].y += 0.5f; }
+                u0 += du; v0 += dv; u1 += du; v1 += dv;
+            }
             emit(o++, &p[0], u0, v0, col); emit(o++, &p[1], u1, v0, col); emit(o++, &p[2], u0, v1, col);
             emit(o++, &p[1], u1, v0, col); emit(o++, &p[3], u1, v1, col); emit(o++, &p[2], u0, v1, col);
+            if (nat_exact) {
+                const float sx[4] = { a->x, c->x, a->u, c->u }, sy[4] = { a->y, c->y, a->v, c->v };
+                for (int k = 0; k < 6; k++) { memcpy(q0[k].sx, sx, sizeof sx); memcpy(q0[k].sy, sy, sizeof sy); }
+            }
             if (stq) {
                 float sx[4], sy[4];
                 stq_axis(sx, a->x, c->x, u0, u1, gs_tex_w(&b->state));
@@ -391,9 +446,9 @@ static void s_draw(const PortHalBatch *b) {
             emit(o++, v, v->u, v->v, col);
         }
     }
-    if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
-    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = tri ? 3 : stq ? 2 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
-    ndq++;
+    const int snap = tri ? 3 : stq ? 2 : nat_exact ? 4 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
+    if (xb) push_dq(&b->state, run_first, vused + need - run_first, snap, 1);
+    else push_dq(&b->state, vused, need, snap, 0);
     vused += need;
 }
 
@@ -427,6 +482,19 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         const Deferred *d = &dq[i];
         const PortHalState *st = &d->st;
         if (!d->p) continue;
+        if (d->xblend) {   /* P171: the target so far, for the shader's Cd / Ad */
+            SDL_EndGPURenderPass(pass);
+            SDL_GPUCopyPass *xc = SDL_BeginGPUCopyPass(cmd);
+            SDL_GPUTextureLocation xs = { rt, 0, 0, 0, 0, 0 }, xd = { rtc, 0, 0, 0, 0, 0 };
+            SDL_CopyGPUTextureToTexture(xc, &xs, &xd, (Uint32)tw_, (Uint32)th_, 1, false);
+            SDL_EndGPUCopyPass(xc);
+            cti.load_op = SDL_GPU_LOADOP_LOAD; dti.load_op = SDL_GPU_LOADOP_LOAD;
+            pass = SDL_BeginGPURenderPass(cmd, &cti, 1, &dti);
+            SDL_BindGPUVertexBuffers(pass, 0, &vb, 1);
+            SDL_PushGPUVertexUniformData(cmd, 0, &vu, sizeof vu);
+            bound = NULL;
+            xruns++;
+        }
         if (d->p != bound) { SDL_BindGPUGraphicsPipeline(pass, d->p); bound = d->p; }
         if (st->blend && st->blend_c == 2) {
             float f = fminf(1.0f, st->blend_fix / 128.0f);
@@ -443,16 +511,21 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         SDL_SetGPUScissor(pass, &sc);
         SDL_GPUTexture *t = (st->texture && st->texture < MAX_TEX && tex[st->texture].t) ? tex[st->texture].t : dummy;
         const int ts_ = st->tex_scale > 1 && t != dummy ? st->tex_scale : 1;   /* P141 upscaled texture */
-        SDL_GPUTextureSamplerBinding tsb = { t, samp[st->linear && !st->rules ? 1 : 0][st->clamp_u][st->clamp_v] };
-        SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
+        SDL_GPUTextureSamplerBinding tsb[2] = { { t, samp[st->linear && !st->rules ? 1 : 0][st->clamp_u][st->clamp_v] },
+                                                { d->xblend ? rtc : dummy, samp[0][1][1] } };
+        if (d->sprite == 4) tsb[0].sampler = samp[0][st->clamp_u][st->clamp_v];   /* snap 4 takes its own four taps */
+        SDL_BindGPUFragmentSamplers(pass, 0, tsb, 2);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
                         (float)(t == dummy ? 1 : tex[st->texture].w / ts_), (float)(t == dummy ? 1 : tex[st->texture].h / ts_), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
                         0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 1.0f / zrange(st), 1.0f / scale_y,
-                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, ts_, fast_math };
+                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, ts_, fast_math,
+                        d->xblend, st->blend_a, st->blend_b, st->blend_c, st->blend_d, st->blend_fix, 0, 0 };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
     }
     SDL_EndGPURenderPass(pass);
+    { static int st_ = -1; if (st_ < 0) st_ = getenv("PORT_HAL_XBLEND_STATS") != NULL;
+      if (st_ && xruns) fprintf(stderr, "[hal-sdl3] shader-blended runs this frame: %lu\n", xruns); xruns = 0; }
     if (out) {
         SDL_GPUCopyPass *rp = SDL_BeginGPUCopyPass(cmd);
         SDL_GPUTextureRegion r = { rt, 0, 0, 0, 0, 0, (Uint32)tw_, (Uint32)th_, 1 };

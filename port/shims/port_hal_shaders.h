@@ -15,9 +15,13 @@
  * texel floor(uv * size), colour also truncated. Fog after the texture function as the GS raster's
  * (F * C >> 8) + ((255 - F) * FOGCOL >> 8) (F = 255 still drops C by one level), then
  * MODULATE = min(255, t * c >> 7) etc.; output alpha a / 128 (see host_gpu_sdl3.c).
+ * xblend (P171): the GS blend ((A - B) * C >> 7) + D in the shader, Cd/Ad read from a copy of the target (texture 1),
+ * for native sprite draws at 1x; fixed-function blending rounds to nearest where the GS floors.
  * linear = 2 replays GS draws with four point samples and GS-style channel rounding (exact RTZ chain of the raster's
  * lerpChannel for snap 2/3);
- * linear = 1 keeps the native front end's hardware linear filter.
+ * linear = 1 keeps the native front end's hardware linear filter; snap 4 (P171, native bilinear sprites at 1x) repeats
+ * host_draw.c sprite() + sample() instead: per-pixel u = u0 + (u1 - u0) * ((px + 0.5 - x0) / (x1 - x0)) from the flat
+ * sx/sy, four point taps, lerp rounded like the CPU (each step laundered through rl() so nothing fuses).
  * wp0 > 1 (P141): the texture was upscaled wp0 times at upload (Scale2x); tex_w/tex_h stay the GS size, so the GS
  * texel maths and wrap modes are unchanged and the sub-texel position picks the upscaled texel (nearest). */
 #ifndef PORT_HAL_SHADERS_H
@@ -34,10 +38,11 @@ static const char port_hal_msl[] =
 "struct FOut { float4 col [[color(0)]]; float depth [[depth(any)]]; };\n"
 "struct VU { float inv_w, inv_h, p0, p1; };\n"
 "struct FU { int has_tex, tfx, tcc, atst, aref, afail, persp, snap; float tex_w, tex_h, linear, cbias; float4 fogc; int zero; float inv_scale, p2, inv_scale_y;\n"
-"  int wu, wv, umin, umax, vmin, vmax, wp0, wp1; };\n"
+"  int wu, wv, umin, umax, vmin, vmax, wp0, wp1; int xblend, xa, xb, xc, xd, xfix, xp0, xp1; };\n"
 "float wrapc(float c, float size, int mode, int mn, int mx) { int i = int(c);\n"
 "  if (mode == 0) return float(uint(i) & uint(size - 1.0)); if (mode == 1) return float(clamp(i, 0, int(size) - 1));\n"
 "  if (mode == 2) return float(min(max(i, mn), mx)); if (mode == 3) return float((uint(i) & uint(mn)) | uint(mx)); return c; }\n"
+"float3 xsel(int k, float3 s, float3 d) { return k == 0 ? s : k == 1 ? d : float3(0.0); }\n"
 "float2 wrap2(float2 c, float2 sz, constant FU &u) { return float2(wrapc(c.x, sz.x, u.wu, u.umin, u.umax), wrapc(c.y, sz.y, u.wv, u.vmin, u.vmax)); }\n"
 "float rl(float x, uint z) { return as_type<float>(as_type<uint>(x) ^ (z & 0x7FFFFFFFu)); }\n"
 "float rstep(float x, int d) { return as_type<float>(uint(int(as_type<uint>(x)) + d)); }\n"
@@ -62,11 +67,22 @@ static const char port_hal_msl[] =
 "  lo += e1 + e2; float n = floor(s); float k = floor(rl(rl(s - n, z) - 0.5, z) + lo) + 1.0; return max(n + k, 0.0); }\n"
 "float rbil1(float a, float b, float c, float d, float2 f, uint z) { float top = rfma(b - a, f.x, a, z), bot = rfma(d - c, f.x, c, z);\n"
 "  return clamp(floor(rfma(rsub(bot, top, z), f.y, top, z) + 0.5), 0.0, 255.0); }\n"
+"float4 rl4(float4 x, uint z) { return as_type<float4>(as_type<uint4>(x) ^ (z & 0x7FFFFFFFu)); }\n"
+"float4 nbil(float2 pc, float4 sx, float4 sy, float2 sz, texture2d<float> tx, sampler sm, uint z) {\n"
+"  float ru = rl(precise::divide(rl(pc.x - sx.x, z), rl(sx.y - sx.x, z)), z), rv = rl(precise::divide(rl(pc.y - sy.x, z), rl(sy.y - sy.x, z)), z);\n"
+"  float uu = rl(sx.z + rl(rl(sx.w - sx.z, z) * ru, z), z), vv = rl(sy.z + rl(rl(sy.w - sy.z, z) * rv, z), z);\n"
+"  float fu = rl(rl(uu * sz.x, z) - 0.5, z), fv = rl(rl(vv * sz.y, z) - 0.5, z); float2 ij = floor(float2(fu, fv));\n"
+"  float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
+"  float4 a = floor(tx.sample(sm, (ij + 0.5) / sz) * 255.0 + 0.5), b = floor(tx.sample(sm, (ij + float2(1.5, 0.5)) / sz) * 255.0 + 0.5);\n"
+"  float4 c = floor(tx.sample(sm, (ij + float2(0.5, 1.5)) / sz) * 255.0 + 0.5), d = floor(tx.sample(sm, (ij + 1.5) / sz) * 255.0 + 0.5);\n"
+"  float4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c + rl4((d - c) * ax, z), z);\n"
+"  return floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
 "vertex VOut hal_vs(VIn v [[stage_in]], constant VU &u [[buffer(0)]]) {\n"
 "  VOut o; o.pos = float4(v.pos.x * 2.0 * u.inv_w - 1.0, 1.0 - v.pos.y * 2.0 * u.inv_h, v.pos.z, 1.0);\n"
 "  o.uvq = v.uvq; o.col = v.col; o.fog = v.fog.x; o.sx = v.sx; o.sy = v.sy;\n"
 "  o.ta = v.ta; o.tb = v.tb; o.tq = v.tq; o.c0 = v.c0; o.c1 = v.c1; o.c2 = v.c2; o.zz = v.zz; return o; }\n"
-"fragment FOut hal_fs(VOut i [[stage_in]], constant FU &u [[buffer(0)]], texture2d<float> tx [[texture(0)]], sampler sm [[sampler(0)]]) {\n"
+"fragment FOut hal_fs(VOut i [[stage_in]], constant FU &u [[buffer(0)]], texture2d<float> tx [[texture(0)]], sampler sm [[sampler(0)]],\n"
+"  texture2d<float> dtx [[texture(1)]], sampler dsm [[sampler(1)]]) {\n"
 "  float4 c = floor(i.col * 255.0 + u.cbias); float fogv = floor(i.fog * 255.0 + 0.5); float depth = i.pos.z; float3 w = 0.0;\n"
 "  if (u.snap == 3) { uint z = uint(u.zero) | (u.wp1 != 0 ? 0x80000000u : 0u); float2 p = i.pos.xy * float2(u.inv_scale, u.inv_scale_y);\n"
 "    float dx = rsub(p.x, i.sx.x, z), dy = rsub(p.y, i.sx.y, z);\n"
@@ -90,7 +106,8 @@ static const char port_hal_msl[] =
 "      ts = float2(rcoord(px.x - i.sx.x, i.sx, u.tex_w, z), rcoord(px.y - i.sy.x, i.sy, u.tex_h, z)); }\n"
 "    float2 tc = u.snap == 1 ? floor(floor(ts * 16.0 + 0.5) / 16.0) : u.snap >= 2 ? trunc(ts) : floor(ts);\n"
 "    float4 t;\n"
-"    if (u.linear > 1.5) {\n"
+"    if (u.snap == 4) t = nbil(i.pos.xy, i.sx, i.sy, sz, tx, sm, uint(u.zero));\n"
+"    else if (u.linear > 1.5) {\n"
 "      uint z = uint(u.zero) | (u.wp1 != 0 ? 0x80000000u : 0u); float2 p = u.snap >= 2 ? float2(rsub(ts.x, 0.5, z), rsub(ts.y, 0.5, z)) : ts - 0.5, ij = floor(p);\n"
 "      float2 f = u.snap >= 2 ? float2(rsub(p.x, ij.x, z), rsub(p.y, ij.y, z)) : p - ij;\n"
 "      float4 a = tx.sample(sm, (wrap2(ij, sz, u) + 0.5) / sz) * 255.0;\n"
@@ -109,6 +126,9 @@ static const char port_hal_msl[] =
 "  switch (u.atst) { case 0: pass = false; break; case 2: pass = a < r; break; case 3: pass = a <= r; break;\n"
 "    case 4: pass = a == r; break; case 5: pass = a >= r; break; case 6: pass = a > r; break; case 7: pass = a != r; break; default: break; }\n"
 "  if (!pass && (u.afail == 0 || u.afail == 2)) discard_fragment();\n"
+"  if (u.xblend != 0) { float4 dc = dtx.read(uint2(i.pos.xy)); float3 cd = floor(dc.rgb * 255.0 + 0.5); float ad = floor(dc.a * 128.0 + 0.5);\n"
+"    float cv = u.xc == 0 ? o.a : u.xc == 1 ? ad : float(u.xfix);\n"
+"    o.rgb = clamp(floor((xsel(u.xa, o.rgb, cd) - xsel(u.xb, o.rgb, cd)) * cv / 128.0) + xsel(u.xd, o.rgb, cd), 0.0, 255.0); }\n"
 "  FOut fo; fo.col = float4(o.rgb / 255.0, min(o.a / 128.0, 1.0)); fo.depth = depth; return fo; }\n";
 
 /* GLSL 450 for Vulkan (SDL3 GPU: vertex uniforms set 1, fragment samplers set 2, fragment uniforms set 3). */
@@ -128,12 +148,13 @@ static const char port_hal_glsl_fs[] =
 "layout(location=0) in vec3 i_uvq; layout(location=1) in vec4 i_col; layout(location=2) in float i_fog; layout(location=0) out vec4 frag;\n"
 "layout(location=3) flat in vec4 i_sx; layout(location=4) flat in vec4 i_sy; layout(location=5) flat in vec4 i_ta; layout(location=6) flat in vec4 i_tb;\n"
 "layout(location=7) flat in vec4 i_tq; layout(location=8) flat in vec4 i_c0; layout(location=9) flat in vec4 i_c1; layout(location=10) flat in vec4 i_c2; layout(location=11) flat in vec4 i_zz;\n"
-"layout(set=2, binding=0) uniform sampler2D tx;\n"
+"layout(set=2, binding=0) uniform sampler2D tx; layout(set=2, binding=1) uniform sampler2D dtx;\n"
 "layout(set=3, binding=0) uniform FU { int has_tex, tfx, tcc, atst, aref, afail, persp, snap; float tex_w, tex_h, linear, cbias; vec4 fogc; int zero; float inv_scale, p2, inv_scale_y;\n"
-"  int wu, wv, umin, umax, vmin, vmax, wp0, wp1; };\n"
+"  int wu, wv, umin, umax, vmin, vmax, wp0, wp1; int xblend, xa, xb, xc, xd, xfix, xp0, xp1; };\n"
 "float wrapc(float c, float size, int mode, int mn, int mx) { int i = int(c);\n"
 "  if (mode == 0) return float(uint(i) & uint(size - 1.0)); if (mode == 1) return float(clamp(i, 0, int(size) - 1));\n"
 "  if (mode == 2) return float(min(max(i, mn), mx)); if (mode == 3) return float((uint(i) & uint(mn)) | uint(mx)); return c; }\n"
+"vec3 xsel(int k, vec3 s, vec3 d) { return k == 0 ? s : k == 1 ? d : vec3(0.0); }\n"
 "vec2 wrap2(vec2 c, vec2 sz) { return vec2(wrapc(c.x, sz.x, wu, umin, umax), wrapc(c.y, sz.y, wv, vmin, vmax)); }\n"
 "float rl(float x, uint z) { return uintBitsToFloat(floatBitsToUint(x) ^ (z & 0x7FFFFFFFu)); }\n"
 "float rstep(float x, int d) { return uintBitsToFloat(uint(int(floatBitsToUint(x)) + d)); }\n"
@@ -158,6 +179,16 @@ static const char port_hal_glsl_fs[] =
 "  lo += e1 + e2; float n = floor(s); float k = floor(rl(rl(s - n, z) - 0.5, z) + lo) + 1.0; return max(n + k, 0.0); }\n"
 "float rbil1(float a, float b, float c, float d, vec2 f, uint z) { float top = rfma(b - a, f.x, a, z), bot = rfma(d - c, f.x, c, z);\n"
 "  return clamp(floor(rfma(rsub(bot, top, z), f.y, top, z) + 0.5), 0.0, 255.0); }\n"
+"vec4 rl4(vec4 x, uint z) { return uintBitsToFloat(floatBitsToUint(x) ^ uvec4(z & 0x7FFFFFFFu)); }\n"
+"vec4 nbil(vec2 pc, vec4 sx, vec4 sy, vec2 sz, uint z) {\n"
+"  float ru = rl(rl(pc.x - sx.x, z) / rl(sx.y - sx.x, z), z), rv = rl(rl(pc.y - sy.x, z) / rl(sy.y - sy.x, z), z);\n"
+"  float uu = rl(sx.z + rl(rl(sx.w - sx.z, z) * ru, z), z), vv = rl(sy.z + rl(rl(sy.w - sy.z, z) * rv, z), z);\n"
+"  float fu = rl(rl(uu * sz.x, z) - 0.5, z), fv = rl(rl(vv * sz.y, z) - 0.5, z); vec2 ij = floor(vec2(fu, fv));\n"
+"  float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
+"  vec4 a = floor(texture(tx, (ij + 0.5) / sz) * 255.0 + 0.5), b = floor(texture(tx, (ij + vec2(1.5, 0.5)) / sz) * 255.0 + 0.5);\n"
+"  vec4 c = floor(texture(tx, (ij + vec2(0.5, 1.5)) / sz) * 255.0 + 0.5), d = floor(texture(tx, (ij + 1.5) / sz) * 255.0 + 0.5);\n"
+"  vec4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c + rl4((d - c) * ax, z), z);\n"
+"  return floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
 "void main() {\n"
 "  vec4 c = floor(i_col * 255.0 + cbias); float fogv = floor(i_fog * 255.0 + 0.5); float depth = gl_FragCoord.z; vec3 w = vec3(0.0);\n"
 "  if (snap == 3) { uint z = uint(zero) | (wp1 != 0 ? 0x80000000u : 0u); vec2 p = gl_FragCoord.xy * vec2(inv_scale, inv_scale_y);\n"
@@ -181,7 +212,8 @@ static const char port_hal_glsl_fs[] =
 "      ts = vec2(rcoord(px.x - i_sx.x, i_sx, tex_w, z), rcoord(px.y - i_sy.x, i_sy, tex_h, z)); }\n"
 "    vec2 tc = snap == 1 ? floor(floor(ts * 16.0 + 0.5) / 16.0) : snap >= 2 ? trunc(ts) : floor(ts);\n"
 "    vec4 t;\n"
-"    if (linear > 1.5) {\n"
+"    if (snap == 4) t = nbil(gl_FragCoord.xy, i_sx, i_sy, sz, uint(zero));\n"
+"    else if (linear > 1.5) {\n"
 "      uint z = uint(zero) | (wp1 != 0 ? 0x80000000u : 0u); vec2 p = snap >= 2 ? vec2(rsub(ts.x, 0.5, z), rsub(ts.y, 0.5, z)) : ts - 0.5; vec2 ij = floor(p);\n"
 "      vec2 f = snap >= 2 ? vec2(rsub(p.x, ij.x, z), rsub(p.y, ij.y, z)) : p - ij;\n"
 "      vec4 a = texture(tx, (wrap2(ij, sz) + 0.5) / sz) * 255.0;\n"
@@ -200,6 +232,9 @@ static const char port_hal_glsl_fs[] =
 "  if (atst == 0) pass = false; else if (atst == 2) pass = a < r; else if (atst == 3) pass = a <= r;\n"
 "  else if (atst == 4) pass = a == r; else if (atst == 5) pass = a >= r; else if (atst == 6) pass = a > r; else if (atst == 7) pass = a != r;\n"
 "  if (!pass && (afail == 0 || afail == 2)) discard;\n"
+"  if (xblend != 0) { vec4 dc = texelFetch(dtx, ivec2(gl_FragCoord.xy), 0); vec3 cd = floor(dc.rgb * 255.0 + 0.5); float ad = floor(dc.a * 128.0 + 0.5);\n"
+"    float cv = xc == 0 ? o.a : xc == 1 ? ad : float(xfix);\n"
+"    o.rgb = clamp(floor((xsel(xa, o.rgb, cd) - xsel(xb, o.rgb, cd)) * cv / 128.0) + xsel(xd, o.rgb, cd), 0.0, 255.0); }\n"
 "  frag = vec4(o.rgb / 255.0, min(o.a / 128.0, 1.0)); gl_FragDepth = depth; }\n";
 
 /* P143 field weave on the GPU (probe.cpp weave_fields, P58, at render scale N): output line L (of 2 x field lines, N rows
