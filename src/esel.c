@@ -439,7 +439,55 @@ void esel_exit(void) {
     GameTransSet((s32 *)draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_ewait);
+s32 Pl_color_set(s32 arg0, s32 arg1);
+void esel_ewait(void);
+void esel_ewait(void) {
+    s16 i;
+    s32 t;
+    s16 pl;
+    s16 k;
+    s16 j;
+    PLW *wk;
+
+    if (SelectWork.unk_1F != 4) {
+        if (--M2C_FIELD(Sys, s16 *, 0x10) == 0) {
+            M2C_FIELD(Sys, s16 *, 0x10) = 0;
+            sdStreamStopN();
+        }
+    }
+    if (screen_fade_ck()) {
+        Work_move(5);
+        GameTransSet((s32 *)draw_dm00);
+        return;
+    }
+    Sys->unk_000[3]++;
+    SelectWork.unk_00 = 0;
+    SelectWork.unk_1C = 0;
+    Sys->unk_03B[0xC8] |= Sys->unk_03B[0xC9];
+    Sys->unk_03B[0xC9] = 0;
+    if (Sys->unk_03B[0xC8] != 3 && Sys->unk_03B[0xB] != 3) {
+        pl = (t = (Sys->unk_03B[0xC8] & 1) ? 1 : 0);
+        for (i = 0; i < 3; i++) {
+            player_work[pl].unk_518[8 + i] = Pl_color_set(pl, i);
+        }
+    }
+    for (k = 0, wk = player_work; k < 2; k++, wk++) {
+        wk->step = 0;
+        wk->unk_006 = 0;
+        wk->unk_005 = 0;
+        wk->unk_004 = 0;
+        wk->vel_y = 0;
+        wk->acc_x = 0;
+        wk->acc_y = 0;
+        for (j = 0; j < 3; j++) {
+            wk->unk_518[0xC + j] = j;
+        }
+        wk->unk_518[0xC + j] = -1;
+        wk->unk_518[0x16] = 0;
+        SelectWork.unk_16[wk->unk_548] = 0;
+    }
+    Work_chain_init(5);
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_init_sub);
 

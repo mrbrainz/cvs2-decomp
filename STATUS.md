@@ -994,3 +994,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | esel_stg | 0x002E22D0 | matched | D38: clean fallthrough switch; every exit a return (break left delay slots unfilled); table anon_531 moved to C |
 | sign_type01 | 0x002C9680 | matched | D38 hand match (PLW fields, link/opp) |
 | sign_type06 | 0x002C9900 | matched | D38 hand match (PLW fields, link/opp) |
+| esel_ewait | 0x002E0DD0 | matched | D38: separate loop counter k; pl = (t = (C8 & 1) ? 1 : 0) through an s32 temp (found by permuter) |

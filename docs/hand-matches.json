@@ -19726,6 +19726,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "esel_ewait@0x002E0DD0",
+   "function": "esel_ewait",
+   "address": "0x002E0DD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "esel",
+   "note": "D38: separate loop counter k; pl = (t = (C8 & 1) ? 1 : 0) through an s32 temp (found by permuter)",
+   "evidence": [
+    "esel"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
