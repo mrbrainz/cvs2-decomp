@@ -19786,6 +19786,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "camera_set_on_stage_grid@0x00142C30",
+   "function": "camera_set_on_stage_grid",
+   "address": "0x00142C30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "camera_142AB0",
+   "note": "D38: cam_w as a struct (u16 at 0x38, & 0xFFFF kept), fov via f32 temp; second flTan needs (b = tbl[..][1]) with b otherwise unused (write-only temp, flagged)",
+   "evidence": [
+    "camera_142AB0"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
