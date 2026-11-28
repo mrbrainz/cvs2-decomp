@@ -52,6 +52,13 @@ REDECL = {
         ('                nfDisp(x, y, 2.0f, ce_mes_tbl[arg0][n]);',
          '                nfDisp(ce_mes_tbl[arg0][n], x, y, 2.0f);'),
     ],
+    # P166: nfDisp leaves x, y, z in $f12-$f14 for nfDisp_Sprite (game/draw2d_holes.c); the host names them
+    'check_19A440': [
+        ('s32 nfDisp_Sprite(s32, PLW *);', 's32 nfDisp_Sprite(s32, PLW *, f32, f32, f32);'),
+        ('void nfDisp();', 'void nfDisp(PLW *, f32, f32, f32);'),
+        ('void nfDisp(PLW *wk) {', 'void nfDisp(PLW *wk, f32 x, f32 y, f32 z) {'),
+        ('    nfDisp_Sprite(np, wk);', '    nfDisp_Sprite(np, wk, x, y, z);'),
+    ],
     # P161: pit01_04 takes one argument; the second was left in $a1
     'pit01': [('    pit01_04(a0, M2C_FIELD(a0, s32 *, 0x18));', '    pit01_04(a0);')],
 }
