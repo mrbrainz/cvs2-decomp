@@ -277,6 +277,38 @@ unsigned flCreatePaletteHandle(PLContext *c, unsigned flags) {
     if (flPS2GetPaletteInfoFromContext(c, h, flags)) fill_from_context(pal_at(h >> 16), c);
     return h >> 16;
 }
+/* P164: the last step of the matched flCreateTextureFrom*_2 (src/esel.c), after the caller filled the entry and
+ * its pixel buffer. The PS2 (flcreatetexturehandle asm) queues a VRAM load for flags other than 1 and 4 and
+ * returns 1; the host has no VRAM, so it marks the entry for the renderer's upload.
+ * PORT_TEX_DUMP=<prefix> writes each such entry's pixels to <prefix>_{t,p}<index>.bin and a line to <prefix>.txt
+ * (kind, handle, flags, width, height, psm, bytes) for checks against the recomp. */
+static void dump_entry(char kind, unsigned h, const FLTexture *t) {
+    static const char *pre;
+    static int once;
+    char path[512];
+    FILE *f;
+    if (!once) { once = 1; pre = getenv("PORT_TEX_DUMP"); }
+    if (!pre || !t->mem) return;
+    snprintf(path, sizeof path, "%s.txt", pre);
+    if ((f = fopen(path, "a"))) {
+        fprintf(f, "%c %u flags %u %dx%d psm 0x%x size %d\n", kind, h, t->flags, t->width, t->height, t->psm, t->size);
+        fclose(f);
+    }
+    snprintf(path, sizeof path, "%s_%c%u.bin", pre, kind, h);
+    if ((f = fopen(path, "wb"))) { fwrite(flPS2GetSystemBuffAdrs(t->mem), 1, (size_t)t->size, f); fclose(f); }
+}
+int flPS2CreateTextureHandle(unsigned h, unsigned flags) {
+    FLTexture *t = tex_at(h & 0xFFFF);
+    (void)flags;
+    if (t && t->used) { t->dirty = 1; dump_entry('t', h & 0xFFFF, t); }
+    return 1;
+}
+int flPS2CreatePaletteHandle(unsigned h, unsigned flags) {
+    FLTexture *p = pal_at(h >> 16);
+    (void)flags;
+    if (p && p->used) { p->dirty = 1; dump_entry('p', h >> 16, p); }
+    return 1;
+}
 /* Returns palette handle << 16 | texture handle (palette part 0 for direct-colour images). */
 unsigned flCreateTextureFromMemory(const FLThd *thd, unsigned flags) {
     PLContext c;

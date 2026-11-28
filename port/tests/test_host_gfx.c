@@ -413,7 +413,41 @@ static void test_fit_rect(void) {
     CHECK(r[2] == 0 && r[3] == 0);
 }
 
+/* P164: host_image.c parsers on a synthetic TIM2 shaped like SysFont (128-byte aligned, 8-bit, 256-colour CT32
+   CLUT) and a minimal 24-bit BMP. */
+int plTIM2SetContextFromImage(PLContext *c, const unsigned char *f);
+int plTIM2SetPaletteContextFromImage(PLContext *c, const unsigned char *f);
+const unsigned char *plTIM2GetPixelAddressFromImage(const unsigned char *f);
+const unsigned char *plTIM2GetPaletteAddressFromImage(const unsigned char *f);
+int plBMPSetContextFromImage(PLContext *c, const unsigned char *f);
+const unsigned char *plBMPGetPixelAddressFromImage(const unsigned char *f);
+static void test_image_parsers(void) {
+    static unsigned char f[0x80 + 0x80 + 64 * 32 + 0x400];
+    unsigned char *h = f + 0x80, bmp[0x36 + 12] = {0};
+    PLContext c;
+    memcpy(f, "TIM2\x04\x01\x01\x00", 8);
+    h[0xC] = 0x80;              /* header bytes: 0x30 aligned to 128 already covers them */
+    h[0xE] = 0; h[0xF] = 1;     /* 256 colours */
+    h[4] = 0; h[5] = 4;         /* CLUT bytes 0x400 */
+    h[8] = 0; h[9] = 8;         /* image bytes 0x800 */
+    h[0x11] = 1; h[0x12] = 3; h[0x13] = 5;
+    h[0x14] = 64; h[0x16] = 32;
+    memset(&c, 0xEE, sizeof c);
+    CHECK(plTIM2SetContextFromImage(&c, f) == 1);
+    CHECK(c.desc == 4 && c.width == 64 && c.height == 32 && c.bpp == 1 && c.pitch == 64 && c.ch[0][0] == 0);
+    CHECK(plTIM2GetPixelAddressFromImage(f) == h + 0x80);
+    CHECK(plTIM2GetPaletteAddressFromImage(f) == h + 0x80 + 0x800);
+    CHECK(plTIM2SetPaletteContextFromImage(&c, f) == 1);
+    CHECK(c.desc == 0 && c.width == 0x100 && c.height == 1 && c.bpp == 4 && c.pitch == 0x400 && c.ch[3][1] == 24);
+    f[6] = 2;                   /* two pictures: refused, as the asm */
+    CHECK(plTIM2SetContextFromImage(&c, f) == 0 && plTIM2GetPixelAddressFromImage(f) == 0);
+    bmp[0] = 'B'; bmp[1] = 'M'; bmp[0xA] = 0x36; bmp[0x12] = 2; bmp[0x16] = 2; bmp[0x1C] = 24;
+    CHECK(plBMPSetContextFromImage(&c, bmp) == 1 && c.width == 2 && c.height == 2 && c.bpp == 3 && c.ch[0][1] == 16);
+    CHECK(plBMPGetPixelAddressFromImage(bmp) == bmp + 0x36);
+}
+
 int main(void) {
+    test_image_parsers();
     test_fit_rect();
     test_swizzle();
     test_sizes();

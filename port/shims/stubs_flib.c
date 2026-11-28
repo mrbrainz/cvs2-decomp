@@ -2,13 +2,5 @@
 #include "port_log.h"
 
 int flPS2IopModuleLoad() { PORT_STUB("flPS2IopModuleLoad"); return 0; }
-int flCreateTextureFromTIM2_2() { PORT_STUB("flCreateTextureFromTIM2_2"); return 0; }
-int flMeltTrans() { PORT_STUB("flMeltTrans"); return 0; }
-int flMeltTransUpdate() { PORT_STUB("flMeltTransUpdate"); return 0; }
-int flMeltTransInitialize() { PORT_STUB("flMeltTransInitialize"); return 0; }
-int flMeltTransChangeData() { PORT_STUB("flMeltTransChangeData"); return 0; }
-int flCreateTextureFromPIC_2() { PORT_STUB("flCreateTextureFromPIC_2"); return 0; }
-int flCreateTextureFromBMP_2() { PORT_STUB("flCreateTextureFromBMP_2"); return 0; }
-int flMeltTransTerminate() { PORT_STUB("flMeltTransTerminate"); return 0; }
 int flMISCGetSerialID() { PORT_STUB("flMISCGetSerialID"); return 0; }
 void flPS2SendRenderState_SCISSOR() { PORT_STUB("flPS2SendRenderState_SCISSOR");  }
