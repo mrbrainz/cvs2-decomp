@@ -599,8 +599,10 @@ typedef struct SignWork {
     /* 0x8F */ s8 unk_8F;
     /* 0x90 */ s32 unk_90;
 } SignWork;
-static void sign_type00_end(SignWork *arg0);
-static void sign_type00_end(SignWork *arg0) {
+static void sign_type00_end();
+static void sign_type00_end(arg0)
+    SignWork *arg0;
+{
     SignWork *p;
     s32 i;
 
@@ -626,7 +628,141 @@ static void sign_type00_end(SignWork *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_type00);
+extern u16 sign_mes_time[];
+void sign_type00(PLW *wk, PLW *pl);
+void sign_type00(PLW *wk, PLW *pl) {
+    PLW *p;
+    PLW *e;
+    s32 n;
+    s32 st;
+
+loop:
+    st = wk->unk_004;
+    if (st == 0) {
+        p = wk->link;
+        if (((u8 *)p)[0xFC] == ((u8 *)p)[0xFD]) {
+            return;
+        }
+        wk->unk_004 = st + 1;
+        wk->unk_005 = 0;
+        wk->vel_y = 0;
+        pull_q(p, wk);
+        wk->unk_08E = 0;
+        sign_type00_set(wk);
+    } else {
+        if ((s8)st == 2) {
+            if (wk->unk_000 != 0) {
+                sign_type00_end(wk, pl);
+                gp_point_set(wk, pl);
+                goto loop;
+            }
+        } else if ((s8)st == 3) {
+            gp_point_set(wk, pl);
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->vel_y = 0;
+            wk->unk_08E = 0;
+            wk->vel_x = wk->acc_x;
+            sign_type00_set(wk);
+        }
+    }
+    p = wk->link;
+    if (wk->unk_024 == 3) {
+        if (((u8 *)wk)[0x8E] < 10) {
+            wk->unk_088 = 0xB1;
+            wk->unk_02C = model_work + 0x40;
+        } else {
+            wk->unk_088 = 0xB0;
+            wk->unk_02C = model_work + 0x40;
+        }
+    }
+    switch (wk->unk_005) {
+    case 0:
+        wk->timer++;
+        sign_pos_calc(wk);
+        if (p->unk_025 != 0 || wk->unk_025 != 0) {
+            if (Sys->unk_13F[1] == 3 && Sys->unk_03B[0xCC] != 0) {
+                goto set0;
+            }
+        } else {
+set0:
+            wk->unk_025 = 1;
+        }
+        if (wk->unk_025 == 0) {
+            wk->unk_08E = ((u8 *)p)[0x8E];
+        }
+        if (wk->timer > 6) {
+            wk->timer = 0;
+            wk->unk_005++;
+        }
+        return;
+    case 1:
+        if (p->unk_025 != 0 || wk->unk_025 != 0) {
+            if (Sys->unk_13F[1] == 3 && Sys->unk_03B[0xCC] != 0) {
+                goto set1;
+            }
+        } else {
+set1:
+            wk->unk_025 = 1;
+        }
+        if (wk->unk_025 == 0) {
+            wk->unk_08E = ((u8 *)p)[0x8E];
+        }
+        wk->timer++;
+        if (wk->timer > sign_mes_time[wk->unk_024]) {
+            if (wk->unk_024 != 3 || p->unk_025 == 0 || wk->unk_025 != 0) {
+                wk->unk_005++;
+                wk->timer = 0;
+                wk->disp_flags |= 0x10;
+                wk->unk_048 = 1.0f;
+                wk->unk_04C = 1.0f;
+                wk->unk_050 = 1.0f;
+                wk->unk_054 = -0.16666667f;
+                gp_point_set(wk, pl);
+            }
+        }
+        return;
+    case 2:
+        wk->timer++;
+        wk->unk_04C += wk->unk_054;
+        if (wk->unk_04C < 0.0f) {
+            wk->unk_04C = 0.0f;
+        }
+        if (wk->timer == 5) {
+            e = (PLW *)Pull_work(0, 6, 0);
+            if (e == 0) {
+                return;
+            }
+            e->move = (void (*)(PLW *))sign_pit_mv;
+            e->unk_002 = 1;
+            e->unk_023 = 4;
+            e->disp_flags |= 0x19;
+            *(V3W *)&e->unk_030 = *(V3W *)&wk->unk_030;
+            e->unk_04C = 0.0f;
+            e->unk_048 = 0.0f;
+            e->unk_050 = 1.0f;
+        }
+        if (wk->timer > 6) {
+            wk->unk_005++;
+            wk->unk_04C = 0.0f;
+            wk->timer = 0;
+        }
+        return;
+    case 3:
+        if (wk->unk_024 == 3) {
+            n = ((u8 *)wk)[0x8E] + 2;
+            if (n >= 0xD) {
+                n = 0xD;
+            }
+            wk->unk_024 = n;
+            wk->unk_005 = 0;
+            sign_type00_set(wk);
+        } else {
+            sign_type00_end(wk, pl);
+        }
+        return;
+    }
+}
 
 void sign_type01(PLW *wk);
 void sign_type01(PLW *wk) {
