@@ -132,7 +132,9 @@ typedef struct PortHalState {
     uint8_t  rules;       /* rounding rules: 0 = native front end (Gouraud colour rounded, texel = floor(uv * size)),
                            * 1 = GS (colour truncated, sprite texels snapped to 1/16 + 0.5 first), see host_draw.c */
     uint8_t  texel_floor; /* rules 1 sprites with STQ coordinates (PRIM FST 0): texel = floor(uv * size), no 1/16 snap
-                           * (the GS raster truncates the interpolated texel coordinate; P104) */
+                           * (the GS raster truncates the interpolated texel coordinate; P104). Rules 0, value 2 (P171):
+                           * a native bilinear sprite whose vertices carry host_draw.c sprite()'s own x/y and normalised
+                           * u/v (no half-pixel shift); the SDL3 backend repeats sprite() + sample() per pixel at 1x */
     uint8_t  fog;         /* 1: C = (F * C >> 8) + ((255 - F) * fog_rgb >> 8) after the texture function (GS raster) */
     uint8_t  fog_r, fog_g, fog_b;
     uint32_t colour_mask; /* FRAME FBMSK as RGBA8 bits that are NOT written (0 = write all) */

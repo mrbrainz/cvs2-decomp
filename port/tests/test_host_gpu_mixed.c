@@ -42,6 +42,33 @@ static int high_alpha_bound(void) {
     return rgbdiff <= 1024 && alphadiff <= 285696 && maxdelta <= 70 && !rgb_outside && !alpha_inside;
 }
 
+/* P171: a partial-alpha blend floors like the GS ((Cs - Cd) * As >> 7) + Cd on every pixel (shader blend at 1x). */
+static int partial_alpha_exact(void) {
+    FLPSSprF s = {0};
+    uint32_t *fb, argb = flPS2ConvColor(0x80B42814u, 1);
+    int as = (int)(argb >> 24), src[3] = { (int)(argb >> 16) & 255, (int)(argb >> 8) & 255, (int)argb & 255 }, bad = 0;
+    flClear(1, 0);
+    fb = port_framebuffer();
+    for (int y = 200; y < 264; y++)
+        for (int x = 200; x < 264; x++)
+            fb[y * flWidth + x] = 0x80000000u | (uint32_t)((x * 7) & 255) | (uint32_t)((y * 5) & 255) << 8 | (uint32_t)((x + y) & 255) << 16;
+    flSetRenderState(0x5D, 0x32);   /* begin_render: Cs * As + Cd * (1 - As) */
+    s.x0 = 200; s.y0 = 200; s.x1 = 264; s.y1 = 264;
+    s.q0 = s.q1 = 1; s.col = 0x80B42814u;
+    if (flps0D00(&s) != 1) return 0;
+    fb = port_framebuffer();
+    for (int y = 200; y < 264; y++)
+        for (int x = 200; x < 264; x++) {
+            int d[3] = { (x * 7) & 255, (y * 5) & 255, (x + y) & 255 };
+            for (int ch = 0; ch < 3; ch++) {
+                int want = ((src[ch] - d[ch]) * as >> 7) + d[ch];
+                bad += (int)((fb[y * flWidth + x] >> (ch * 8)) & 255) != want;
+            }
+        }
+    printf("test_host_gpu_mixed: partial alpha As 0x%02X, %d channel values off\n", as, bad);
+    return bad == 0 && as != 0 && as != 0x80;
+}
+
 int main(void) {
     FLPSSprF s = {0};
     uint32_t *fb;
@@ -81,6 +108,10 @@ int main(void) {
     }
     if (!high_alpha_bound()) {
         fputs("test_host_gpu_mixed: high-alpha error exceeded measured bound\n", stderr);
+        return 1;
+    }
+    if (!partial_alpha_exact()) {
+        fputs("test_host_gpu_mixed: partial-alpha blend not exact\n", stderr);
         return 1;
     }
     puts("test_host_gpu_mixed: OK");
