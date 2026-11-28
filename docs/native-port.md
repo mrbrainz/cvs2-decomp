@@ -31,7 +31,8 @@ A later LP64 cleanup of the source is possible but is not a precondition for the
 `make -C port boottest-wasm [PORT_TITLE_ENTRY=<P70 capture>]` (needs Emscripten and node). Same harness as the
 P65 native slice (`port/tools/boot_slice.c`, the TUs of `tools/boot_tus.txt`, shims without SDL,
 asm-side data at its PS2 addresses (below), holes), with the pad script and the empty memory cards of the recomp
-P70 capture.
+P70 capture. Since P161 the build links every game TU (below), not the TUs of `boot_tus.txt`, which is now only the
+64-bit slice's list.
 
 - The P65 native build died at frame 0 in `Work_init` (host pointer cut to `s32`). The wasm32 build runs the
   whole cold boot, the memory-card auto load and the ranking attract demo to the title entry (`demo_wait00`) at
@@ -42,10 +43,51 @@ P70 capture.
   is a hole, so `nwInit_UserProfile` never calls `net_rule_set`, which writes it; from the source, not traced).
 - No byte below 0x1000 changes (checked every frame), and a `-sSAFE_HEAP=1` build (`WASM_SAN`) traps nothing at
   address 0. SAFE_HEAP sees only address 0, and the page check does not see reads.
-- 13 holes are on the path (17 before P153 linked the guest main's TU): `AR_texture_work_start`, `AR_light_init`,
-  `camera_init`, `light_set`, `CS_Network_init`, `nwInit_WorkReset`, `camera_set_on_cockpit_grid`, `nfDisp_Sprite`,
-  `FontPut`, `camera_set_on_cockpit2_grid`, `plAMOGetMaterialNum`, `plAMOGetModelNum`, and a stand-in for
-  `draw_work_model_sub` (without model parsing it reads null pointers).
+- 10 holes are on the path (13 before P161, 17 before P153): `AR_texture_work_start`, `camera_init`,
+  `camera_set_on_cockpit_grid`, `nfDisp_Sprite`, `FontPut` (INCLUDE_ASM), `CS_Network_init`, `nwInit_WorkReset`
+  (library TU `lobby`), `plAMOGetMaterialNum`, `plAMOGetModelNum` (library TU `convertmodelmeshamo`), and a stand-in
+  for `draw_work_model_sub` (without model parsing it reads null pointers).
+
+### Every game TU (P161, 2026-11-28)
+
+`tools/game_tus.py` lists the TUs of the build: the 316 tracked TUs that `tools/candidates.py` `LIB` does not class
+as library, plus `flcreatetexturefrommemory`. All of them compile and link; all 570 `src/` TUs also compile for the
+64-bit slice (`make nativeall`; 558 before). The title entry is still frame 702 and `dump.txt` is byte-identical to
+the 37-TU build, with empty cards and with `BOOT_CARDS=recomp`, under node, wasm2c and w2c2 (w2c2: empty cards).
+
+Fixes on build copies that the other 279 TUs needed (source fixes are P150):
+
+| Issue | Handling |
+|---|---|
+| externs of one name with different types (`dm15 dm20_1701B0 dm20_170F70 dm22 dm23 ge mc op_1A4C40 pl_1B4C80`) | each extern after the first gets its own C name bound to the symbol (`wasm_fix.ALIASES`) |
+| block prototypes of `nfDisp` in a different argument order (`ce`; its calls are reordered), a call with one argument more than the definition (`pit01`) | `wasm_fix.REDECL` |
+| `static` after another declaration on one line stayed unexported (`adj`) | exported |
+| `live_args.py` added an argument to block declarations `extern s32 f();` (`go`) | declarations skipped |
+| an argument added to a call through a `(void)` table (`pls17`) | table left alone |
+| the game's data symbol `signal` (`search`) met libc's function: `wasm-ld` crashed (SIGSEGV) instead of reporting it | bound to `D_003F27D8` (`wasm_fix.LIBC_CLASHES`) |
+| splat data names `D_XXXXXXXX`, not in `symbol_addrs.txt`, got function stubs | placed in the data block by the address in the name |
+
+**Signature adapters.** `tools/wasm_sig.py` reads every object's function symbols (definitions and direct calls), so
+all clashes are found before the first link; one more round settles what only `wasm-ld` sees. Waiting for its
+warnings, one clash per symbol and link, had not converged after 64 rounds. 854 adapters, none unresolved: 155 stand
+in front of a hole, 39 in front of a definition fill at least one argument with 0, and in 585 the only certain
+difference counted is a result the definition does not return (0 is returned). The rest convert or drop arguments.
+Counted from `adapters.txt`, not reviewed (P158).
+
+**Shim wins.** Where a game TU and a shim define one name, outside callers reach the shim; calls inside the TU still
+reach the matched body (`d`: soft-float compares; `esel`: `flCreateTextureFrom*_2`; `mflinit`: pad functions;
+`set_136DB0`: pad conversion; `st09`: `flMeltTrans*`; `vib`: `flMISCGet*`). Not compared (P158).
+
+**Holes.** `tools/hole_report.py` classifies every function stub into `hole_report.txt` and stops the build if one
+is anything else, such as matched C of a linked TU. A stub exists only for a name the link references.
+
+| Kind | Functions | Where |
+|---|---|---|
+| INCLUDE_ASM in a linked TU | 177 | 87 TUs with the next row |
+| MWCC `asm` body in a linked TU (`CS_PauseMove072`, `CS_PauseMove082`) | 2 | `cs_2DACE0` (P150) |
+| INCLUDE_ASM in a library TU | 267 | 35 TUs, mostly `lobby`, `flps2addmatrix`, the CRI TUs, `svm`, `ad_*`, the modem TUs |
+| matched C in a library TU that is not linked (no shim) | 220 | 21 TUs: `lobby` 114, modem/socket/network 43, dictionary 24, game code in `ad_* here svm sceusbkbsetreadmode` 17 (P162), the rest USB keyboard and model/bitmap parsing |
+| guest names the module's libc defines | 24 | the host C runtime group of section 5; not holes |
 
 ### Host main and frame loop (P153, 2026-11-27)
 
@@ -66,12 +108,12 @@ What the host compiler needed that MWCC did not (done on build copies, `src/` un
 
 | Issue | Spike handling | Real fix |
 |---|---|---|
-| 3 of 37 TUs rejected: clashing redeclarations (`check_310540`, `key`) and MWCC `asm` functions (`cs_2DACE0`) | `tools/wasm_fix.py` | P150 |
+| 3 of the first 37 TUs rejected: clashing redeclarations (`check_310540`, `key`) and MWCC `asm` functions (`cs_2DACE0`) | `tools/wasm_fix.py` | P150 |
 | functions declared as data (`extern u8 f[];` to take the address) | `wasm_fix.py` rewrites the declaration | P150 |
 | `static` matched functions named by asm-side jump tables became holes (`rank_demo00`) | exported | P150 |
 | dispatchers `table[i]();` rely on `$a0` still holding `wk`: the callee got 0 | first parameter passed | P150 |
 | wrappers matched as `void f() { g(); }` whose callers read `g`'s result (15 `bup*`): the auto load looped | return the result (`vms` only; other TUs not audited) | P150 |
-| about 194 call signature mismatches: prototypes disagree between TUs, shims and holes | generated adapters (`tools/wasm_link.py`, list in `adapters.txt`): arguments matched per register file, missing ones 0 | P150, P158 |
+| call signature mismatches (854 adapters over all game TUs, P161): prototypes disagree between TUs, shims and holes | generated adapters (`tools/wasm_link.py`, list in `adapters.txt`): arguments matched per register file, missing ones 0 | P150, P158 |
 | indirect calls through differently typed tables | `-sEMULATE_FUNCTION_POINTER_CASTS` (slower) | P150 |
 | asm-side data holds PS2 addresses | the data block is at its PS2 addresses (below) | done, P152 |
 
@@ -109,7 +151,8 @@ loads it as the recomp does (`BOOT_CARDS=recomp`: `Sys` equals today's recomp ru
 including +0x4c = 1). The P70 capture was taken with empty cards, which the test now uses.
 
 Costs: the wasm build needs the matching build (`build/`) and `mipsel-linux-gnu-ld`; the module grew from 0.27 MB
-to 3.0 MB (the block with its zeros, and 8,216 hole stubs for the functions the tables name). The 64-bit P65 slice
+to 3.0 MB (the block with its zeros, and 8,216 hole stubs for the functions the tables name). With every game TU
+linked (P161) it is 5.4 MB and 666 stubs. The 64-bit P65 slice
 still uses `data_init.py`.
 
 ## 3. Native executable from the module (P151, 2026-11-27)
@@ -189,6 +232,8 @@ order has not been compared with the VU0 code. Other shims, double-precision lib
 host behaviour. Float constant expressions are folded by clang (nearest), assumed equal to MWCC's.
 
 ### Translator choice and frame time
+
+Measured on the 37-TU build; not repeated since P161.
 
 Apple silicon macOS, 702 frames, three runs each, load average 3-4. Time is one pass of the slice's loop without
 `flFlip`, which waits for the tick (`PORT_BOOT_TIMING=1`).
@@ -288,7 +333,6 @@ already; it is compiled only where a group says so.
 
 1. P149 (done): wasm32 slice at the title entry.
 2. P151 and P152 (done, sections 3 and 2); P150 (needs the Match row).
-3. P153 host main (done) and P156 float parity (done); then P161 (link every game TU: 550 of 570 compile for
-   wasm32 with the slice fixups, measured 2026-11-27), P160, P162, P163; P154 and P155 picture, sound, input, saves;
+3. P153 host main (done), P156 float parity (done) and P161 every game TU linked (done); then P160, P162, P163; P154 and P155 picture, sound, input, saves;
    P158 parity against the recomp.
 4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).
