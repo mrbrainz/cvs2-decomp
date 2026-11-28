@@ -266,8 +266,31 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   `gpumixedtest` checks it (half-alpha sprite over a gradient: 0 of 12,288 values off, 4,678 with fixed function).
   Frames 0-150 headless: median 24.6 ms a frame with and without it. Result: CPU = `PORT_GPU=1` byte for byte at
   all 12 sampled frames 1-701; `dump.txt` unchanged. The GLSL (Vulkan) copy is kept in step but not compiled here.
-- **Not covered.** The boot slice stops at the title entry, so the 2D draws reached on menus and in a fight are not
-  listed yet (P166 stays open for that).
+- **Past the title (2026-11-28).** `port/recomp/p68_fight.pad` with the `port/recomp/mc0`/`mc1` cards
+  (`BOOT_CARDS`) and `PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_TRACE=1` drives the native slice
+  (wasm2c, 44 s) through the same Sys mode changes as the recomp's P68 `trace.csv`, one frame earlier each
+  (native frame N = recomp flip N+1), to character select (Sys 02 01 01 01, frame 793). Pad words arrive there
+  (sw 0x0001 up, 0x0010 for the 0x4000 presses), but native stays in character select to frame 2600, where the
+  recomp leaves at flip 1377 for the versus screen and fights from 1773. Holes reached: 13, the title's 8 plus
+  `esel_init_sub`, `esel_work_mov13_01`, `esel_work_mov0e` (794-795), `camera_set_on_ad_demo_grid` (599) and
+  `camera_set_on_demo_grid` (635), which the empty-card title run does not reach. The exit is `esel_ewait` (recomp flip 1335), asm and called from asm, so the
+  native run never reaches it.
+- **Asm reached on menus and in the fight** (recomp P68 coverage log `try/scratch/p68/cov_a.log`,
+  `tools/recomp_boot_coverage.py --from-flip 702 --to-flip 2600`, classified against today's INCLUDE_ASM; bodies
+  first reached before frame 702 are in the title list): 35 game asm. tucmp diff lines of the queue's best draft
+  in brackets (`try/scratch/p166/drafts`); "c" = does not compile; none scored = no draft under 100.
+  - Character select / order: esel_init_sub, esel_crsini_set, esel_work_mov13_01 [2, operand order of one
+    `addu` only], esel_work_mov0e, esel_stg [33], esel_sel_col, esel_ewait, copy_col_setbuffer [33],
+    dm03_id05_init [18], oder_sel_sub.
+  - 2D HUD and messages: sign_control, sign_type00, sign_type01 [18], sign_type06 [c], push_q [41], pit01_mv03
+    [29]; FontPut (done).
+  - Cameras for the 2D grids: camera_set_on_stage_grid, camera_set_on_gauge_grid [c], camera_set_on_player_grid,
+    camera_set_on_cockpit_grid (queue: submitted, no draft text).
+  - Texture and pixel: plCalcAddress [43], plDrawPixel, net_patch_overlay_tbl [48].
+  - 3D (P167): plClayGetPrimitiveSize, cptrans_shd, cpExecuteClay.
+  - Fight logic, not draws: oshi_check, dm09_00_0005, dm09_00_0008, Vib_req [26], CpSnd_pl_vo_Req [41],
+    gp_dm_sub [38], hit_back_sub, ef_back_dust_set [23].
+  Only esel_work_mov13_01 is scored as register/order-only so far; the other scored drafts' diffs are not read yet.
 
 ## 3. Native executable from the module (P151, 2026-11-27)
 
