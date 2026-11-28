@@ -973,25 +973,6 @@
     "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
    },
    {
-    "id": "P165",
-    "order": 78.55,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "P161"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/native-port.md Native picture",
-     "port/include/port_hal.h"
-    ],
-    "title": "Native frames reach the host renderer",
-    "description": "Draw through port_hal (user decision 2026-11-28), with the host import boundary at PortHalGpu texture and batch calls: no guest structs cross. Today the shims' software frame buffer stays inside the module. HD texture packs and render plugins have to reach the HAL later.",
-    "done_when": "A textured quad drawn by game code is presented in a host window by the wasm2c executable, and equals the module's software frame.",
-    "origin": "Split from P154 (2026-11-28)"
-   },
-   {
     "id": "P166",
     "order": 78.56,
     "phase": "Q11",
@@ -1027,6 +1008,40 @@
     "description": "Replace the draw_work_model_sub stand-in: host plAMO* parsing, plVertexGetSize, clay creation and flExecuteClay on stages and characters. Split before starting.",
     "done_when": "A fight draws its stage and fighters natively with no stand-in, stub or hole on the model path.",
     "origin": "Split from P154 (2026-11-28)"
+   },
+   {
+    "id": "P168",
+    "order": 78.58,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "P165"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/native-port.md Native frames on the host renderer"
+    ],
+    "title": "Native memory-card dialog box draws solid white",
+    "description": "At frame 100 (memory-card warning) the native frame is a white 516x356 panel where the recomp draws a black box with a white border: a 2D layer (fill, mask or Z order) is lost. Trace the batches (PORT_HAL_TRACE_ALL) against the recomp's GS draws for that frame.",
+    "done_when": "The native frame-100 box matches the recomp's outside the FontPut text (P166).",
+    "origin": "P165 frame comparison (2026-11-28)"
+   },
+   {
+    "id": "P169",
+    "order": 78.59,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/Makefile titlegputest"
+    ],
+    "title": "titlegputest no longer builds: title_menu_matched.c member errors",
+    "description": "make -C port titlegputest fails compiling build/native/title_menu_matched.c (8 errors, member reference on s8[]): the P74 title slice's extracted source no longer fits current src/. Found 2026-11-28, before and after the P165 changes.",
+    "done_when": "make -C port titlegputest PORT_TITLE_ENTRY=<P70 capture> builds and passes.",
+    "origin": "P165 regression check (2026-11-28)"
    },
    {
     "id": "P155",
@@ -1202,6 +1217,7 @@
    "P156",
    "P161",
    "P164",
+   "P165",
    "P23",
    "P24",
    "P25",

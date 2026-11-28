@@ -2158,6 +2158,26 @@
   "note": "2026-11-28 done (ae46d4d1, 7813595a): stubs dropped, matched esel/st09 C runs; host_image.c parsers, flPS2Create*Handle, weak AR_texture_work_start; live_args.py had blanked 149 return f(...) statements (AR fell through to TIM2). SysFont and all 9 textures + 9 CLUTs at recomp flip 600 byte-identical. Title entry frame 702, dump unchanged, holes 10 -> 10 (fog_enable_set new). docs/native-port.md Native textures."
  },
  {
+  "id": "P165",
+  "order": 78.55,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P161"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/native-port.md Native picture",
+   "port/include/port_hal.h"
+  ],
+  "title": "Native frames reach the host renderer",
+  "description": "Draw through port_hal (user decision 2026-11-28), with the host import boundary at PortHalGpu texture and batch calls: no guest structs cross. Today the shims' software frame buffer stays inside the module. HD texture packs and render plugins have to reach the HAL later.",
+  "done_when": "A textured quad drawn by game code is presented in a host window by the wasm2c executable, and equals the module's software frame.",
+  "origin": "Split from P154 (2026-11-28)",
+  "note": "2026-11-28 done (416c7bdd, a7051d70): host_gpu_import.c (module) + tools/wasm_host_hal.c (wasm2c/w2c2 host, SDL3 GPU) carry port_hal across the import boundary. Fixed host flClear mode 0 (Z only, TEST 0x3200F) and flInitialize depth range (flPs2State+0x30), which had hidden every 2D layer. The CRI ADX logo (textured, frames ~150-450) shows in a Metal window and the readback equals the CPU frame at 10 sampled frames (wasm2c and w2c2). docs/native-port.md Native frames on the host renderer."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
