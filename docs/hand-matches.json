@@ -19626,6 +19626,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "camera_set_on_cockpit_grid@0x1436A0",
+   "function": "camera_set_on_cockpit_grid",
+   "address": "0x1436A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "camera_142AB0",
+   "note": "D38: queue MATCH draft a2e8b71e (never integrated: Vp6 redefined once cockpit2 landed); cockpit2 rewritten in the same l2,l3,l0,l1 locals so both match",
+   "evidence": [
+    "camera_142AB0"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
