@@ -74,6 +74,8 @@ def rewrite(text, names):
             continue
         body = text[start:end]
         for m in call0.finditer(body):
+            if DECL_PREFIX.match(body[body.rfind("\n", 0, m.start()) + 1:m.start()]):
+                continue   # P161: a block-scope declaration `extern s32 f();`, not a call
             clobbered = bool(anycall.search(body, 0, m.start()))
             line = text.count("\n", 0, start + m.start()) + 1
             sites.append((line, fname, m.group(1), p0, clobbered))

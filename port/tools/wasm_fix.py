@@ -5,6 +5,8 @@
                           extern, so f is a hole at link time
   clashing redeclarations a block-scope and a file-scope extern with different types (MWCC accepts them) get
                           a second C name bound to the same symbol with an asm label
+  differing redeclarations  externs of one name with different types (block against file scope; MWCC accepts
+                          them): every extern after the first gets its own C name bound to the same symbol
   dropped return values       a wrapper matched as `void f() { g(); }` whose callers read g's result from $v0
                           (the bup* memory-card wrappers) returns it
   static functions        a guest function that is `static` in its TU is exported: asm-side jump tables name it, and
@@ -41,6 +43,24 @@ REDECL = {
     ],
     # block-scope strcpy declared void * while earlier calls declared it implicitly (int)
     'key': [('    extern char *strcpy(void *, void *);', '')],
+    # P161: mes_window passes nfDisp's string last; the PS2 takes it in $a0 and the floats in $f12-$f14 either
+    # way. live_args.py blanks the two block prototypes, so they are restated at file scope
+    'ce': [
+        ('void mes_window(s8 arg0, s32 arg1) {',
+         'void mes_yesno_put(f32);\nvoid nfDisp(char *, f32, f32, f32);\nvoid mes_window(s8 arg0, s32 arg1) {'),
+        ('        nfDisp(x, y, 2.0f, ce_mes_tbl[arg0][i]);', '        nfDisp(ce_mes_tbl[arg0][i], x, y, 2.0f);'),
+        ('                nfDisp(x, y, 2.0f, ce_mes_tbl[arg0][n]);',
+         '                nfDisp(ce_mes_tbl[arg0][n], x, y, 2.0f);'),
+    ],
+    # P161: pit01_04 takes one argument; the second was left in $a1
+    'pit01': [('    pit01_04(a0, M2C_FIELD(a0, s32 *, 0x18));', '    pit01_04(a0);')],
+}
+
+# P161: tu -> names whose extern declarations differ in type
+ALIASES = {
+    'dm15': ['cam_w'], 'dm22': ['cam_w'], 'dm23': ['cam_w'], 'dm20_1701B0': ['cam_w'],
+    'dm20_170F70': ['cam_w', 'dm20_01_campos_tbl', 'dm20_01_camtar_tbl'],
+    'ge': ['op_argb_tbl', 'ge_pos_tbl'], 'mc': ['msg_no'], 'op_1A4C40': ['op_p3_tbl'], 'pl_1B4C80': ['cursor_map'],
 }
 
 
@@ -52,6 +72,47 @@ def fix_redecl(tu, text, prefix=''):
         text, n = pattern.subn(lambda _m: new, text)
         if not n:
             raise SystemExit('wasm_fix: %s: %r not found (stale fix)' % (tu, old))
+    for name in ALIASES.get(tu, []):
+        text = alias_externs(tu, text, name, prefix)
+    return text
+
+
+def scope_end(text, at):
+    """End of the block that holds position `at` (the end of the file at file scope)."""
+    depth = 0
+    for m in re.finditer(r'[{}]', text[at:]):
+        depth += 1 if m.group(0) == '{' else -1
+        if depth < 0:
+            return at + m.start()
+    return len(text)
+
+
+def alias_externs(tu, text, name, prefix=''):
+    """Each extern declaration of name after the first, and the uses in its scope, get their own C name."""
+    decl = re.compile(r'^[ \t]*extern\b[^\n]*?[ *}](%s)((?:[ \t]*\[[^\]\n]*\])*)[ \t]*;' % re.escape(name), re.M)
+    later = list(decl.finditer(text))[1:]
+    if not later:
+        raise SystemExit('wasm_fix: %s: %s is not declared twice (stale alias)' % (tu, name))
+    # last first: positions before a rewritten declaration stay valid
+    for n, m in reversed(list(enumerate(later, 2))):
+        alias = '%s__d%d' % (name, n)
+        block = text[m.start()] in ' \t'
+        end = scope_end(text, m.end()) if block else len(text)
+        head = text[m.start():m.start(1)] + alias + m.group(2) + ' __asm__("%s%s");' % (prefix, name)
+        rest = re.sub(r'(?<![\w.>"])%s\b' % re.escape(name), alias, text[m.end():end])
+        text = text[:m.start()] + head + rest + text[end:]
+    return text
+
+
+# P161: guest data names that the module's libc defines as functions -> the splat data name of the same address,
+# which guest_image.py places like any other (wasm-ld crashes or fails on the data / function clash)
+LIBC_CLASHES = {'signal': 'D_003F27D8'}
+
+
+def rename_libc_clashes(text):
+    for name, to in LIBC_CLASHES.items():
+        decl = re.compile(r'^([ \t]*extern\b[^;()\n]*[ *]%s(?:[ \t]*\[[^\]\n]*\])*)[ \t]*;' % name, re.M)
+        text = decl.sub(r'\1 __asm__("%s");' % to, text)
     return text
 
 
@@ -75,21 +136,31 @@ def load_functions(path):
     return set(re.findall(r'^(\w+)\s*=\s*0x[0-9A-Fa-f]+;\s*//.*type:func', open(path).read(), re.M))
 
 
-STATIC_FN = re.compile(r'^static[ \t]+(?=[^=;{}()\n]*?\b(\w+)[ \t]*\()', re.M)
+STATIC_FN = re.compile(r'(^|;[ \t]*)static[ \t]+(?=[^=;{}()\n]*?\b(\w+)[ \t]*\()', re.M)
 
 
 def export_statics(text, functions):
-    return STATIC_FN.sub(lambda m: '' if m.group(1) in functions else m.group(0), text)
+    return STATIC_FN.sub(lambda m: m.group(1) if m.group(2) in functions else m.group(0), text)
 
 
 FUNCTION = re.compile(r'^(?!typedef\b|extern\b)[A-Za-z_][\w \t*]*?\b\w+\(([^;{}()]*)\)[ \t]*\{\n.*?^\}', re.M | re.S)
 DISPATCH = re.compile(r'^([ \t]*\w+\[[^;\n]*\])\(\);', re.M)
 
 
+VOID_TABLE = re.compile(r'\(\s*\*\s*(\w+)\s*(?:\[[^\]\n]*\])+\s*\)\s*\(\s*void\s*\)')
+
+
 def pass_dispatch_args(text):
+    no_args = set(VOID_TABLE.findall(text))   # a (void) table takes nothing
+
     def body(m):
         first = live_args.first_param(m.group(1))
-        return m.group(0) if not first else DISPATCH.sub(lambda c: '%s(%s);' % (c.group(1), first), m.group(0))
+
+        def call(c):
+            if c.group(1).split('[')[0].strip() in no_args:
+                return c.group(0)
+            return '%s(%s);' % (c.group(1), first)
+        return m.group(0) if not first else DISPATCH.sub(call, m.group(0))
     return FUNCTION.sub(body, text)
 
 
@@ -132,7 +203,7 @@ def main(argv):
         old = path.read_text(errors='surrogateescape')
         new, bodies = strip_asm(old)
         new = export_statics(fix_function_decls(fix_redecl(path.stem, new), functions), functions)
-        new = pass_dispatch_args(new)
+        new = rename_libc_clashes(pass_dispatch_args(new))
         if path.stem == GUEST_MAIN_TU:
             new = '#include "port_guest_renames.h"\n' + new
         for name in STAND_INS.get(path.stem, []):
