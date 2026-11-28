@@ -202,6 +202,33 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   `plAMOGetModelNum` runs twice instead of once. Both come from code behind the restored `return` statements. Frames
   with `PORT_BOOT_SHOTS` past the title are still black: the 2D draws are the `nfDisp_Sprite` / `FontPut` holes (P166).
 
+### Native frames on the host renderer (P165, 2026-11-28)
+
+- **Boundary.** In the wasm module `port_gpu_enable()` falls back to `port_hal_gpu_import()`
+  (`port/shims/host_gpu_import.c`), a `PortHalGpu` whose eight calls are `env` imports `port_hal_host_*`. Only sizes,
+  handles, RGBA8 texel arrays, `PortHalState` / `PortHalVertex` arrays (fixed-width fields, no pointers: 52 and 32
+  bytes under ILP32 and LP64, asserted on both sides) and the readback buffer cross, as 32-bit offsets into the
+  module memory. The host side is `port/tools/wasm_host_hal.c`, bound for wasm2c and w2c2, served by the SDL3 GPU
+  backend (`host_gpu_sdl3.c`, linked by `wasm_native.sh` when `pkg-config` finds sdl3; `NATIVE_HAL=0` leaves it out).
+  Under node the imports report no GPU (`tools/wasm_sleep.js`), so the module keeps its CPU raster.
+  `PORT_HAL_TRACE=N` (with `PORT_HAL_TRACE_ALL` for untextured batches and frame markers) traces batches on the host.
+- **Use.** `PORT_GPU=1` on the native executable: headless it reads every frame back into the module's frame buffer
+  (the shots and dumps see the GPU result); with a display it opens a Metal window, and `PORT_GPU_READBACK=1` also
+  reads back.
+- **Two shim bugs had hidden every 2D layer.** The host `flClear` filled colour in mode 0. The PS2 packet
+  (`flClear_prim__213` `0x380800`, recomp RAM) is one full-screen sprite with RGBAQ alpha 0 and Z 0 under TEST_1
+  `0x3200F` (alpha test NOTEQUAL 0 fails, AFAIL ZB_ONLY), so mode 0 clears Z only; mode 1 (`0x30003`) writes
+  colour and Z. The game clears after drawing its 2D layers, so the CRI logo was painted over. And the host
+  `flInitialize` never stored the depth range at `flPs2State+0x30` (`0x4B7FFF28` = 16777000.0 on both branches of
+  `flps2vraminit/flInitialize.s`), so `flPS2ConvScreenFZ` gave every vertex Z 0.
+- **Result.** Frames 200-400 show the CRI ADX logo and copyright (two textured sprite batches, 256x256 textures
+  through the module's texture cache), as the recomp's frame 300. The windowed wasm2c run and the headless wasm2c
+  and w2c2 runs equal the CPU frames byte for byte at frames 1, 100, 150, 200, 300, 400, 450, 500, 600 and 701, with
+  the same `dump.txt` (title entry frame 702, unchanged since P164). Against the recomp frames: 12,420 pixels differ
+  by more than 8 on the logo frames (detail, P154); frame 100's memory-card box is solid white where the recomp's is
+  black with a white border (P168), and its text is the `FontPut` hole (P166). Frames from 450 on are black where
+  the recomp shows the title.
+
 ## 3. Native executable from the module (P151, 2026-11-27)
 
 `make -C port boottest-native [PORT_TITLE_ENTRY=<P70 capture>] [WASM_TRANSLATOR=w2c2]` builds the slice, runs it
