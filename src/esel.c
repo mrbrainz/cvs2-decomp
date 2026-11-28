@@ -822,7 +822,81 @@ void esel_tr_ratio(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_stg);
+extern s8 stage_type;
+void esel_sel_stg(PLW *arg0);
+void esel_stg(PLW *wk);
+void esel_stg(PLW *wk) {
+    PLW *opp;
+    u16 lever;
+    s8 t;
+
+    opp = wk->opp;
+    switch (wk->unk_004) {
+    case 0:
+        if (SelectWork.unk_04[wk->unk_548] != SelectWork.unk_04[wk->unk_548 ^ 1]) {
+            return;
+        }
+        wk->unk_004++;
+    case 1:
+        wk->unk_004++;
+        wk->timer = 0x10;
+        wk->vel_y = 3;
+        stage_type = 0xB;
+        if (SelectWork.unk_1F == 3) {
+            stage_type = 0xA;
+        }
+    case 2:
+        if (--wk->timer > 0) {
+            return;
+        }
+        wk->unk_004++;
+        SelectWork.unk_14[wk->unk_548] = 0;
+    case 3:
+        if (opp->unk_004 > wk->unk_004) {
+            wk->unk_004++;
+            wk->timer = 0x20;
+            SelectWork.unk_14[wk->unk_548] = 1;
+            return;
+        }
+        lever = wk->unk_4EC[2];
+        if (SelectWork.unk_0A == 0) {
+            lever = 0x770;
+        }
+        if (lever & 0x8770) {
+            cs_snd_ok2(wk->unk_548);
+            wk->unk_004++;
+            wk->timer = 0x20;
+            SelectWork.unk_14[wk->unk_548] = 1;
+            if (stage_type == 0xB) {
+                stage_type = Rnd() % 11U;
+                t = M2C_FIELD(Sys, s8 *, 0x179);
+                if (!((1 << stage_type) & (((t & 1) ? 0x100 : 0) | 0xCFF | ((t & 2) ? 0x200 : 0)))) {
+                    stage_type = (stage_type + 2) % 11;
+                }
+            }
+            if (Sys->unk_03B[0x1E] != 0) {
+                load_req(0);
+                return;
+            }
+        } else {
+            esel_sel_stg(wk);
+        }
+        return;
+    case 4:
+        if (--wk->timer <= 0) {
+            wk->unk_004++;
+        }
+        return;
+    case 5:
+        wk->unk_004 = 0;
+        wk->timer = 0;
+        SelectWork.unk_04[wk->unk_548]++;
+        if (SelectWork.unk_1F == 5) {
+            SelectWork.unk_0A = 0xBB8;
+        }
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_netstg);
 
