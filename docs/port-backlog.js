@@ -951,10 +951,14 @@
     "id": "P154",
     "order": 78.6,
     "phase": "Q11",
-    "size": "XL",
+    "size": "M",
     "status": "Backlog",
     "depends": [
-     "P149"
+     "P149",
+     "P164",
+     "P165",
+     "P166",
+     "P167"
     ],
     "row": "Port / Render/draw",
     "read": [
@@ -962,10 +966,85 @@
      "port/FLIB.md",
      "port/README.md"
     ],
-    "title": "Native picture: the fl* and pl* graphics API on the host renderer",
-    "description": "Replace the recomp GS/DMA/VIF/VU1 path with host implementations at the API the game calls: libgraph, texture and palette handles, AMO/TIM2/PIC parsing, plVertexGetSize, 2D primitives, flExecuteClay stages and models. Host shims are reached from the translated module through new imports that translate guest offsets (none yet). Decide first whether to emit GS packets and reuse gs_gpu (render scale, texture packs, plugins) or draw through port_hal. Split before starting.",
+    "title": "Native picture acceptance: title, menus and a fight against recomp frames",
+    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls.",
     "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole.",
-    "origin": "P130 native source port plan (2026-11-27)"
+    "origin": "P130 native source port plan (2026-11-27)",
+    "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
+   },
+   {
+    "id": "P164",
+    "order": 78.54,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "P161"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md Native picture"
+    ],
+    "title": "Native textures load: no stub or hole on the texture path",
+    "description": "port/shims/stubs_flib.c stubs shadow matched C (flCreateTextureFromTIM2_2/PIC_2/BMP_2 in esel, flMeltTrans* in st09; wasm_link shim wins). Let the matched bodies win and give host bodies to what they need: plTIM2*/plPIC*/plBMP* parsing, flPS2CreateTextureHandle and flPS2CreatePaletteHandle.",
+    "done_when": "The boot path to the title entry creates its textures through no stub or hole, with decoded pixels checked against the recomp for at least one TIM2.",
+    "origin": "Split from P154 (2026-11-28)"
+   },
+   {
+    "id": "P165",
+    "order": 78.55,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Blocked",
+    "depends": [
+     "P161"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/native-port.md Native picture",
+     "port/include/port_hal.h"
+    ],
+    "title": "Native frames reach the host renderer",
+    "description": "Needs the user's route decision (recommended: draw through port_hal, with the host import boundary at PortHalGpu texture and batch calls; the other route is GS packets into the recomp's gs_gpu). Today the shims' software frame buffer stays inside the module.",
+    "done_when": "A textured quad drawn by game code is presented in a host window by the wasm2c executable, and equals the module's software frame.",
+    "origin": "Split from P154 (2026-11-28)"
+   },
+   {
+    "id": "P166",
+    "order": 78.56,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Blocked",
+    "depends": [
+     "P164"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md Native picture"
+    ],
+    "title": "Native 2D draws that are still asm (nfDisp_Sprite, FontPut and the rest on the menu path)",
+    "description": "These game functions are INCLUDE_ASM, so the title path draws nothing through them. Needs the user's choice per function: wait for the match (research backlog) or write a host body in port/game checked against the recomp. List every asm draw function reached on title, menus and a fight first.",
+    "done_when": "Every 2D draw function reached on title, menus and a fight runs from matched C or a checked host body.",
+    "origin": "Split from P154 (2026-11-28)"
+   },
+   {
+    "id": "P167",
+    "order": 78.57,
+    "phase": "Q11",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P164"
+    ],
+    "row": "Port / 3D",
+    "read": [
+     "docs/native-port.md Native picture",
+     "port/FLIB.md Clay pipeline"
+    ],
+    "title": "Native models and stages: AMO parsing and flExecuteClay",
+    "description": "Replace the draw_work_model_sub stand-in: host plAMO* parsing, plVertexGetSize, clay creation and flExecuteClay on stages and characters. Split before starting.",
+    "done_when": "A fight draws its stage and fighters natively with no stand-in, stub or hole on the model path.",
+    "origin": "Split from P154 (2026-11-28)"
    },
    {
     "id": "P155",

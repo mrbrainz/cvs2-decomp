@@ -155,6 +155,29 @@ to 3.0 MB (the block with its zeros, and 8,216 hole stubs for the functions the 
 linked (P161) it is 5.4 MB and 666 stubs. The 64-bit P65 slice
 still uses `data_init.py`.
 
+### Native picture: first measurement (P154, 2026-11-28)
+
+`PORT_BOOT_SHOTS=f1,f2,...` writes the shims' software frame buffer before those flips as `shot_NNNN.ppm`;
+`PORT_BOOT_PAST_TITLE=1` runs on past the title entry (1500 frames ran to the frame limit).
+
+- Every sampled frame is black: frames 1, 4, ... 1498 (500 shots), same pad script as `boottest-wasm`.
+- Of 17 probed draw, texture and state functions, over 1000 frames only `flps0D00`, `flCreateTextureFromTIM2_2`,
+  `flClear`, `flSetRenderState` and `flBeginRender` ran (temporary probes counting in steps of 100, not committed).
+  No `flps0F00`, `flTransSS` or clay call. What the `flps0D00` quads contain is UNVERIFIED.
+- `flCreateTextureFromTIM2_2` is the `stubs_flib.c` stub, which shadows the matched C in `esel` (P164).
+- `nfDisp_Sprite` and `FontPut` are asm holes, and `draw_work_model_sub` is a stand-in (P166, P167).
+
+Calls made directly by linked game TUs to `fl*`, `pl*`, `ml*` and `sce{Gs,Dma,Vu}*` names (object symbol tables,
+2026-11-28): shims with a body serve most of math, memory, textures handles, sprite sets, motion, clay and render
+state; 8 reach `stubs_flib.c` stubs (`flCreateTextureFrom*_2`, `flMeltTrans*`); holes are the TIM2/PIC/BMP parsers,
+`flPS2CreateTextureHandle`, `flPS2CreatePaletteHandle`, the AMO parsers, `plVertexGetSize`,
+`plClayGetPrimitiveSize`, `plCalcAddress` and `plDrawPixel`.
+
+**Render route (recommended, not yet decided): `port_hal`.** The shims already turn `fl*` calls into HAL batches of
+plain screen-space vertices (`port_hal.h`), so the module needs only a few imports for textures and batches, with no
+guest structs crossing. Emitting GS packets for the recomp's `gs_gpu` would reuse render scale, texture packs and
+plugins as they are, but means writing flib's packet builders, which the shims replace.
+
 ## 3. Native executable from the module (P151, 2026-11-27)
 
 `make -C port boottest-native [PORT_TITLE_ENTRY=<P70 capture>] [WASM_TRANSLATOR=w2c2]` builds the slice, runs it
