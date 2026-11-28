@@ -977,9 +977,10 @@
     "order": 78.56,
     "phase": "Q11",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [
-     "P164"
+     "P164",
+     "D38"
     ],
     "row": "Port / Game slice / build",
     "read": [
@@ -988,7 +989,7 @@
     "title": "Native 2D draws that are still asm (nfDisp_Sprite, FontPut and the rest on the menu path)",
     "description": "These game functions are INCLUDE_ASM, so the title path draws nothing through them. Needs the user's choice per function: wait for the match (research backlog) or write a host body in port/game checked against the recomp. List every asm draw function reached on title, menus and a fight first.",
     "done_when": "Every 2D draw function reached on title, menus and a fight runs from matched C or a checked host body.",
-    "note": "2026-11-28 (Opus 5.5, 90d7718b): title path done. Weak host bodies in port/game/draw2d_holes.c for FontPut, nfDisp_Sprite and ExpandFont, from the queue's best drafts (diff 38, 54, 6; tucmp: register names and independent-instruction order only); wasm_fix.py gives check_19A440's nfDisp the x, y, z it leaves in $f12-$f14. Holes reached on the title path 10 -> 8, dump.txt unchanged, node = wasm2c. Frame-100 text and the title's PRESS START BUTTON draw on CPU and GPU (docs/native-port.md Native 2D text). Left: list the asm 2D draws reached on menus and a fight; the boot slice stops at the title entry and has no pad script past it. Found on the way: P170, P171. 2026-11-28 (Opus 5.5): menus and fight listed. p68_fight.pad + port/recomp cards drive the native slice through the recomp's mode changes to character select (frame 793), where it stays: the character-select code is asm (esel_init_sub, esel_work_mov0e holes; esel_ewait exit never reached). Recomp P68 coverage, flips 702-2600: 35 game asm, grouped with tucmp scores of the best drafts in docs/native-port.md Native 2D text. Only esel_work_mov13_01 is register/order-only so far; most have no near-miss draft: user choice per function pending (host body from asm vs wait for the match).",
+    "note": "2026-11-28 (Opus 5.5, 90d7718b): title path done. Weak host bodies in port/game/draw2d_holes.c for FontPut, nfDisp_Sprite and ExpandFont, from the queue's best drafts (diff 38, 54, 6; tucmp: register names and independent-instruction order only); wasm_fix.py gives check_19A440's nfDisp the x, y, z it leaves in $f12-$f14. Holes reached on the title path 10 -> 8, dump.txt unchanged, node = wasm2c. Frame-100 text and the title's PRESS START BUTTON draw on CPU and GPU (docs/native-port.md Native 2D text). Left: list the asm 2D draws reached on menus and a fight; the boot slice stops at the title entry and has no pad script past it. Found on the way: P170, P171. 2026-11-28 (Opus 5.5): menus and fight listed. p68_fight.pad + port/recomp cards drive the native slice through the recomp's mode changes to character select (frame 793), where it stays: the character-select code is asm (esel_init_sub, esel_work_mov0e holes; esel_ewait exit never reached). Recomp P68 coverage, flips 702-2600: 35 game asm, grouped with tucmp scores of the best drafts in docs/native-port.md Native 2D text. Only esel_work_mov13_01 is register/order-only so far; most have no near-miss draft: user decision 2026-11-28: wait for the matches, ticket D38; P166 depends on it.",
     "origin": "Split from P154 (2026-11-28)"
    },
    {

@@ -156,6 +156,22 @@
     "origin": "2026-11-23 P65 boot coverage"
    },
    {
+    "id": "D38",
+    "order": 196,
+    "phase": "T1",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match / Matching / automatch",
+    "read": [
+     "docs/native-port.md Native 2D text (P166), the menus-and-fight list"
+    ],
+    "title": "Match the asm game bodies the native port reaches on character select, the HUD and the fight (P166 set)",
+    "description": "User decision 2026-11-28 (asked by P166): these wait for the match, no host bodies. The native slice stops in character select because esel is asm. Set (recomp P68 coverage, flips 702-2600, best-draft tucmp lines in brackets): esel_init_sub, esel_crsini_set, esel_work_mov13_01 [2], esel_work_mov0e, esel_stg [33], esel_sel_col, esel_ewait, copy_col_setbuffer [33], dm03_id05_init [18], oder_sel_sub; sign_control, sign_type00, sign_type01 [18], sign_type06 [no compile], push_q [41], pit01_mv03 [29]; camera_set_on_stage_grid, camera_set_on_gauge_grid [no compile], camera_set_on_player_grid, camera_set_on_cockpit_grid; plCalcAddress [43], plDrawPixel, net_patch_overlay_tbl [48]. Character select first (esel_*, it gates everything after). The 3D (P167) and fight-logic functions in that list are not part of this ticket.",
+    "done_when": "Every function above is matched C in src/ (or filed as its own park with the reason), and the native slice with p68_fight.pad leaves character select.",
+    "origin": "User decision on the P166 question, 2026-11-28"
+   },
+   {
     "id": "D37",
     "order": 195,
     "phase": "T1",
