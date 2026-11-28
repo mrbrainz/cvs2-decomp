@@ -25,6 +25,7 @@
 #include "common.h"
 #include "plw.h"
 #include "port_pad.h"
+#include "port_gfx.h"
 #include "port_guest_main.h"
 
 /* The guest's size (symbol_addrs.txt), not sizeof(SYS): the struct is partial and the game writes past it. */
@@ -206,8 +207,27 @@ void port_on_guest_init(void) {
     if (!frame_limit) finish();
 }
 
+/* PORT_BOOT_SHOTS=f1,f2,...: the software frame buffer of those frames, before the flip, as shot_NNNN.ppm */
+static void screenshot(void) {
+    const char *p = getenv("PORT_BOOT_SHOTS");
+    for (; p && *p; p += strcspn(p, ","), p += *p == ',') {
+        char path[32];
+        const unsigned char *px;
+        FILE *f;
+        int i;
+        if ((unsigned)atoi(p) != frame) continue;
+        px = (const unsigned char *)port_framebuffer();      /* bytes R, G, B, A */
+        snprintf(path, sizeof path, "shot_%04u.ppm", frame);
+        if (!(f = fopen(path, "wb"))) { perror(path); exit(2); }
+        fprintf(f, "P6\n%d %d\n255\n", flWidth, flHeight);
+        for (i = 0; i < flWidth * flHeight; i++) fwrite(px + 4 * i, 1, 3, f);
+        fclose(f);
+    }
+}
+
 /* flFlip waits for the next 60 Hz tick: not counted */
 void port_on_flip(void) {
+    screenshot();
     if (timing && frame && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
 }
 
@@ -260,7 +280,7 @@ int main(int argc, char **argv) {
 #endif
     for (u = port_data_unresolved; *u; u++) printf("[boot] data unresolved %s\n", *u);
     /* demo_wait's first state is the P70 boundary: stop before its body runs */
-    demo_wait_jmp__145[0] = title_entry_wrapper;
+    if (!getenv("PORT_BOOT_PAST_TITLE")) demo_wait_jmp__145[0] = title_entry_wrapper;
     port_guest_main();
     return 1;                                     /* the guest's loop does not return */
 }
