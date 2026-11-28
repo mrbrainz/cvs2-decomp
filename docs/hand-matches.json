@@ -19746,6 +19746,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "sign_type00@0x002C92A0",
+   "function": "sign_type00",
+   "address": "0x002C92A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "sign",
+   "note": "D38: sign_type00_end made K&R and called with (wk, pl) as the target's a1 shows; state 0 / else-if on (s8)st; switch exits are returns",
+   "evidence": [
+    "sign"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
