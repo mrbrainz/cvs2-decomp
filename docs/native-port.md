@@ -229,6 +229,29 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   black with a white border (P168), and its text is the `FontPut` hole (P166). Frames from 450 on are black where
   the recomp shows the title.
 
+### Native 2D text (P166, 2026-11-28)
+
+- **Host bodies.** `port/game/draw2d_holes.c` defines `FontPut` (0x13FC80), `nfDisp_Sprite` (0x13CC00) and
+  `ExpandFont` (0x19A800, reached on a glyph-cache miss) as weak functions, from the matching queue's best drafts
+  (`try/matching/matching.db`, best_diff 38, 54 and 6). `tools/tucmp.py` in their TUs: every remaining difference is
+  a register name or the order of two independent instructions. They are not matched C; the matched definition wins
+  once it exists. Built through `ee_float_ir.py` like the game TUs.
+- **Float arguments through nfDisp.** The matched `nfDisp(PLW *wk)` (check_19A440) calls `nfDisp_Sprite(np, wk)`
+  and leaves x, y, z in `$f12-$f14`; on the host they were lost (callers' adapters dropped them). `wasm_fix.py`
+  names them in that TU (`nfDisp(PLW *, f32, f32, f32)`), and `nfDisp_Sprite` takes (nf, str, x, y, z).
+  `hole_report.py` now counts `*_holes.o` as ours (it had flagged a host-bodied name as an unexplained libc import).
+- **Dumps.** Title entry still at frame 702, `dump.txt` unchanged since P164, node = wasm2c. Holes reached 10 -> 8
+  (`nfDisp_Sprite`, `FontPut` gone; no new ones).
+- **Frames** (wasm2c, `PORT_BOOT_SHOTS`, against the P165 recomp frames). Frames 67-150 draw the memory-card warning
+  text and 500-701 draw PRESS START BUTTON, where they were black. The recomp's text has the 224-field look (native
+  stays 448 progressive). Frame 100's dialog box now equals the recomp outside the text block (0 pixels off by more
+  than 8; P165: 98,224, P168). Cause: `nfDisp_Sprite` first calls `camera_set_on_cockpit2_grid` (matched C), which
+  sets the camera the box is projected through. A build whose `nfDisp_Sprite` only made that call gave the same box.
+  The YES / NO cells draw opaque backgrounds (P170). CPU and `PORT_GPU=1` differ by 1 in a channel on 2,103
+  anti-aliased glyph-edge pixels (P171). The title backdrop is the model path (P167).
+- **Not covered.** The boot slice stops at the title entry, so the 2D draws reached on menus and in a fight are not
+  listed yet (P166 stays open for that).
+
 ## 3. Native executable from the module (P151, 2026-11-27)
 
 `make -C port boottest-native [PORT_TITLE_ENTRY=<P70 capture>] [WASM_TRANSLATOR=w2c2]` builds the slice, runs it

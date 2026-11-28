@@ -977,7 +977,7 @@
     "order": 78.56,
     "phase": "Q11",
     "size": "M",
-    "status": "Blocked",
+    "status": "Ready",
     "depends": [
      "P164"
     ],
@@ -988,6 +988,7 @@
     "title": "Native 2D draws that are still asm (nfDisp_Sprite, FontPut and the rest on the menu path)",
     "description": "These game functions are INCLUDE_ASM, so the title path draws nothing through them. Needs the user's choice per function: wait for the match (research backlog) or write a host body in port/game checked against the recomp. List every asm draw function reached on title, menus and a fight first.",
     "done_when": "Every 2D draw function reached on title, menus and a fight runs from matched C or a checked host body.",
+    "note": "2026-11-28 (Opus 5.5, 90d7718b): title path done. Weak host bodies in port/game/draw2d_holes.c for FontPut, nfDisp_Sprite and ExpandFont, from the queue's best drafts (diff 38, 54, 6; tucmp: register names and independent-instruction order only); wasm_fix.py gives check_19A440's nfDisp the x, y, z it leaves in $f12-$f14. Holes reached on the title path 10 -> 8, dump.txt unchanged, node = wasm2c. Frame-100 text and the title's PRESS START BUTTON draw on CPU and GPU (docs/native-port.md Native 2D text). Left: list the asm 2D draws reached on menus and a fight; the boot slice stops at the title entry and has no pad script past it. Found on the way: P170, P171.",
     "origin": "Split from P154 (2026-11-28)"
    },
    {
@@ -1008,24 +1009,6 @@
     "description": "Replace the draw_work_model_sub stand-in: host plAMO* parsing, plVertexGetSize, clay creation and flExecuteClay on stages and characters. Split before starting.",
     "done_when": "A fight draws its stage and fighters natively with no stand-in, stub or hole on the model path.",
     "origin": "Split from P154 (2026-11-28)"
-   },
-   {
-    "id": "P168",
-    "order": 78.58,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P165"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/native-port.md Native frames on the host renderer"
-    ],
-    "title": "Native memory-card dialog box draws solid white",
-    "description": "At frame 100 (memory-card warning) the native frame is a white 516x356 panel where the recomp draws a black box with a white border: a 2D layer (fill, mask or Z order) is lost. Trace the batches (PORT_HAL_TRACE_ALL) against the recomp's GS draws for that frame.",
-    "done_when": "The native frame-100 box matches the recomp's outside the FontPut text (P166).",
-    "origin": "P165 frame comparison (2026-11-28)"
    },
    {
     "id": "P169",
@@ -1174,6 +1157,43 @@
     "description": "Drive the native build into the survival, here-come and attract demo paths with pad scripts, once D37 has matched their game code (or noted interim host bodies against it).",
     "done_when": "Scripted runs enter and leave the survival, here-come and attract demo paths without reaching a hole in their game code.",
     "origin": "Split from P153 (2026-11-27)"
+   },
+   {
+    "id": "P170",
+    "order": 78.6,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "P166"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/native-port.md Native 2D text"
+    ],
+    "title": "Native YES / NO glyphs draw their cell backgrounds",
+    "description": "At frame 100 the YES / NO prompt (one batch of 6 SysFont sprites, texture 51, vertex colour 0x40404080, blend 0101, z 1.11) draws each 16x16 cell with an opaque background (brown, grey, yellow) on CPU and GPU, where the recomp shows only the letters. SysFont texels and CLUT equal the recomp's (P164), so the cause is in how the sprite is drawn (alpha test, TEXA, blend or the caller's state). Find the drawing function and compare its GS state with the recomp's.",
+    "done_when": "The native frame-100 YES / NO region matches the recomp's (apart from the 224-field look).",
+    "origin": "P166 frame comparison (2026-11-28)"
+   },
+   {
+    "id": "P171",
+    "order": 78.61,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "P165"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/native-port.md Native 2D text",
+     "port/shims/host_draw.c put"
+    ],
+    "title": "GS GPU blend rounds partial alpha differently from the CPU raster",
+    "description": "With the P166 text, native frames 67-150 differ between CPU and PORT_GPU=1 on 2,103 pixels, each by 1 in a channel, all on anti-aliased glyph edges (partial texel alpha). The CPU put() does ((A - B) * C >> 7) + D in integers; the GPU blend rounds in floats. P165 frames had no partial alpha and were byte-equal.",
+    "done_when": "CPU and GPU native frames are byte-equal at frames 67-150 again, or the difference is documented as accepted by the user.",
+    "origin": "P166 frame comparison (2026-11-28)"
    }
   ],
   "completed_ids": [
@@ -1218,6 +1238,7 @@
    "P161",
    "P164",
    "P165",
+   "P168",
    "P23",
    "P24",
    "P25",
