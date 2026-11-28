@@ -19646,6 +19646,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "camera_set_on_gauge_grid@0x001435C0",
+   "function": "camera_set_on_gauge_grid",
+   "address": "0x001435C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "camera_142AB0",
+   "note": "D38: cockpit_grid form (Vp6 struct copy, l0..l3 locals assigned before flmatrMakeProjection)",
+   "evidence": [
+    "camera_142AB0"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
