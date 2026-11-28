@@ -41,8 +41,18 @@ def source_files(src_dir):
     return sorted(fn for fn in os.listdir(src_dir) if fn.endswith(".c"))
 
 
+SHIMS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shims")
+
+
+def shim_texts():
+    """The port shims: a host body that takes arguments stands for a PS2 function that read them, so a 0-arg call
+    to it passes the live $a0 too (P158: CpSnd_stream_play -> sdStreamStartN, the stream number)."""
+    return [open(os.path.join(SHIMS, fn)).read() for fn in sorted(os.listdir(SHIMS)) if fn.endswith(".c")]
+
+
 def callees(src_dir):
-    return names_in(open(os.path.join(src_dir, fn)).read() for fn in source_files(src_dir) if fn.endswith(".c"))
+    return names_in([open(os.path.join(src_dir, fn)).read() for fn in source_files(src_dir) if fn.endswith(".c")]
+                    + shim_texts())
 
 
 def names_in(texts):
@@ -318,7 +328,7 @@ def main():
         # One snapshot also prevents a matching job's temporary drafts from changing
         # the callee set halfway through a nativeall build.
         sources = {fn: open(os.path.join(src, fn)).read() for fn in source_files(src)}
-        names = names_in(sources.values())
+        names = names_in(list(sources.values()) + shim_texts())
         dst = sys.argv[3]
         os.makedirs(dst, exist_ok=True)
         for fn, body in sources.items():

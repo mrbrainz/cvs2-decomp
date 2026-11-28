@@ -67,6 +67,12 @@ class Fix(unittest.TestCase):
         out, sites = live_args.rewrite(src, {'g'})
         self.assertEqual(out, src.replace('    g();\n}', '    g(wk);\n}'))
 
+    def test_shim_bodies_with_arguments_take_the_live_argument(self):
+        # P158: CpSnd_stream_play(arg0) calls sdStreamStartN() with arg0 still in $a0; the shim reads it
+        self.assertIn('sdStreamStartN', live_args.names_in(live_args.shim_texts()))
+        out, _ = live_args.rewrite('void CpSnd_stream_play(s32 arg0) {\n    sdStreamStartN();\n}\n', {'sdStreamStartN'})
+        self.assertIn('sdStreamStartN(arg0);', out)
+
     def test_return_of_a_call_is_not_a_block_prototype(self):
         src = 's32 g(s32 a, s32 b);\ns32 f(s32 x) {\n    extern s32 g(s32, s32);\n    if (x)\n        return g(x, 4);\n    return 0;\n}\n'
         self.assertEqual(live_args.drop_block_protos(src, set()), src.replace('    extern s32 g(s32, s32);\n', '\n'))
