@@ -990,3 +990,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | exbs_set14 | 0x001902E0 | matched | R178 callee-first part 5 |
 | type0C_int | 0x00289630 | matched | D28: s16 pairs are type0C_tbl__313[i - 1] (MWCC folds -4: %lo(pls26_ty0C_tbl__308+0xC) in the split); hand-integrated, draft gate rejects the reloc name, ELF byte-identical |
 | camera_set_on_cockpit_grid | 0x1436A0 | matched | D38: queue MATCH draft a2e8b71e (never integrated: Vp6 redefined once cockpit2 landed); cockpit2 rewritten in the same l2,l3,l0,l1 locals so both match |
+| camera_set_on_gauge_grid | 0x001435C0 | matched | D38: cockpit_grid form (Vp6 struct copy, l0..l3 locals assigned before flmatrMakeProjection) |
