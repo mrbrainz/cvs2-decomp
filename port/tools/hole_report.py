@@ -81,6 +81,7 @@ def main(argv):
     objects = [os.path.join(out, d, f) for d in ('game', 'libm') for f in os.listdir(os.path.join(out, d))
                if f.endswith('.o')]
     objects += [os.path.join(out, f) for f in ('boot_slice.o', 'live_arg.o', 'guest_main.o', 'guest_fixups.o')]
+    objects += [os.path.join(out, f) for f in sorted(os.listdir(out)) if f.endswith('_holes.o')]  # P164/P166 host bodies
     ours = symbols(llvm, '-U', [*objects, os.path.join(out, 'libport_shims.a'), os.path.join(out, 'holes.o')])
     libc = sorted((symbols(llvm, '-u', objects) - ours) & set(addresses))
     for name in libc:
