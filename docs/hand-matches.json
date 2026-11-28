@@ -19666,6 +19666,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "esel_stg@0x002E22D0",
+   "function": "esel_stg",
+   "address": "0x002E22D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "esel",
+   "note": "D38: clean fallthrough switch; every exit a return (break left delay slots unfilled); table anon_531 moved to C",
+   "evidence": [
+    "esel"
+   ],
+   "date": "2026-11-28",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
