@@ -18,7 +18,58 @@ void PaletteConvertRECtoNATIVE(s32 arg0, M2C_UNK arg1, void *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_stage_grid);
+struct Vp6 { s32 a, b, c, d, e, f; };
+void flmatMakeLookAt(f32 *, f32 *, f32 *, f32 *);
+void flmatrMakeProjection(f32, f32, f32, f32, s32);
+extern struct Vp6 acr_viewport;
+
+typedef struct { f32 x, y, z; } CgV3;
+typedef struct { CgV3 eye; CgV3 tgt; f32 pad18[6]; f32 fov; s32 u34; u16 u38; s16 u3A; s16 u3C; s16 u3E; } CgCam;
+extern CgCam cam_w[];
+extern s8 stage_type;
+extern f32 stage_angle_tbl__38[][2];
+f32 flSqrt(f32);
+f32 flTan(f32);
+f32 flSin(f32);
+f32 flCos(f32);
+void camera_set_on_stage_grid(s32 arg0);
+void camera_set_on_stage_grid(s32 arg0) {
+    f32 mtx[16];
+    struct Vp6 vp;
+    f32 eye[4];
+    f32 tgt[4];
+    f32 up[4];
+    CgCam *c;
+    f32 d;
+    f32 a;
+    f32 b;
+    f32 dx;
+    f32 dz;
+
+    c = &cam_w[arg0];
+    eye[0] = c->eye.x;
+    eye[1] = c->eye.y;
+    eye[2] = c->eye.z;
+    tgt[0] = c->tgt.x;
+    tgt[1] = c->tgt.y;
+    tgt[2] = c->tgt.z;
+    if (arg0 == 0) {
+        dx = tgt[0] - eye[0];
+        dz = tgt[2] - eye[2];
+        d = flSqrt(dx * dx + dz * dz);
+        tgt[1] += d * flTan(3.1415927f * stage_angle_tbl__38[stage_type][0] / 180.0f);
+        eye[1] += d * flTan(3.1415927f * (b = stage_angle_tbl__38[stage_type][1]) / 180.0f);
+    }
+    up[0] = flSin(6.2831855f * (f32)(c->u38 & 0xFFFF) / 65536.0f);
+    up[1] = flCos(6.2831855f * (f32)(c->u38 & 0xFFFF) / 65536.0f);
+    up[2] = 0.0f;
+    vp = acr_viewport;
+    a = c->fov;
+    flmatrMakeProjection(120000.0f, 1.0f, 3.1415927f * a / 180.0f, 1.0f, 0x20);
+    flSetRenderState(0x18, (s32)&vp);
+    flmatMakeLookAt(mtx, eye, tgt, up);
+    flSetRenderState(0x16, (s32)mtx);
+}
 
 INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_player_grid);
 
@@ -27,11 +78,6 @@ INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_demo_grid);
 INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_ad_demo_grid);
 
 INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_net_grid);
-
-struct Vp6 { s32 a, b, c, d, e, f; };
-void flmatMakeLookAt(f32 *, f32 *, f32 *, f32 *);
-void flmatrMakeProjection(f32, f32, f32, f32, s32);
-extern struct Vp6 acr_viewport;
 
 void camera_set_on_gauge_grid(void);
 void camera_set_on_gauge_grid(void) {
