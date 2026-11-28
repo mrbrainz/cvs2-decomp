@@ -2197,6 +2197,25 @@
   "origin": "P165 frame comparison (2026-11-28)"
  },
  {
+  "id": "P170",
+  "order": 78.6,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P166"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/native-port.md Native 2D text"
+  ],
+  "title": "Native YES / NO glyphs draw their cell backgrounds",
+  "description": "At frame 100 the YES / NO prompt (one batch of 6 SysFont sprites, texture 51, vertex colour 0x40404080, blend 0101, z 1.11) draws each 16x16 cell with an opaque background (brown, grey, yellow) on CPU and GPU, where the recomp shows only the letters. SysFont texels and CLUT equal the recomp's (P164), so the cause is in how the sprite is drawn (alpha test, TEXA, blend or the caller's state). Find the drawing function and compare its GS state with the recomp's.",
+  "done_when": "The native frame-100 YES / NO region matches the recomp's (apart from the 224-field look).",
+  "note": "2026-11-28 (Opus 5.5, 75057b1a): CLUT entry order. flPS2Set_TEX0_CLAMP_Register never sets TEX0.CSM, so the GS reads an 8-bit texture's CLUT with index bits 3 and 4 swapped; host_draw.c texel() read file order (SysFont index 0x8E -> opaque orange instead of entry 0x96, alpha 0). Fixed in texel() for CPU and GPU; test_host_gfx case. Frame 100 YES/NO region vs recomp 1271 -> 846 px off by more than 8, the rest is the 224-field look; CRI logo frames 12420 -> 7650; dump.txt unchanged.",
+  "origin": "P166 frame comparison (2026-11-28)"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
