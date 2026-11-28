@@ -178,6 +178,30 @@ plain screen-space vertices (`port_hal.h`), so the module needs only a few impor
 guest structs crossing. Emitting GS packets for the recomp's `gs_gpu` would reuse render scale, texture packs and
 plugins as they are, but means writing flib's packet builders, which the shims replace.
 
+### Native textures (P164, 2026-11-28)
+
+- `stubs_flib.c` no longer defines `flCreateTextureFrom{TIM2,PIC,BMP}_2` or `flMeltTrans*` (`port/tools/symbols.txt`),
+  so the matched C in `src/esel.c` and `src/st09.c` runs. Its callees from library TUs, which are not linked, have
+  host bodies: `port/shims/host_image.c` (TIM2 header/picture/CLUT walk, `plTIM2*`, `plPIC*`, `plBMP*`, from
+  `asm/nonmatchings/plmatinit` and the matched `src/plmatinit.c`, `src/plbmp*.c`) and `flPS2CreateTextureHandle` /
+  `flPS2CreatePaletteHandle` in `host_tex.c` (the PS2 queues a VRAM load for flags other than 1 and 4; the host
+  marks the entry dirty). `AR_texture_work_start` (asm in `ar`) has a weak host body, `port/game/ar_holes.c`.
+- **`live_args.py` bug.** `drop_block_protos` read any indented `return f(a, b);` (no nested parentheses, `f`
+  declared at file scope) as a block prototype of type `return` and blanked it: 149 statements in 68 TUs of the
+  wasm and 64-bit builds. `AR_load_texture_from_memory` lost `case 0`'s `return flCreateTextureFromMemory(...)` and
+  fell through to the TIM2 case, so `nfInit_Texture`'s ten 256x256 CT16 textures were parsed as TIM2 from 0xFF.
+- **Check against the recomp.** `PORT_TEX_DUMP=<prefix>` writes each entry created by the two calls above. Recomp
+  probe RAM at flip 100 (`CVS2_PROBE_PNG_FLIP=100,600`, `CVS2_PROBE_RAMDUMP`): SysFont `0x3F25A8` = `0x10001`, a
+  256x256 8-bit TIM2 (128-byte aligned) loaded by `CS_InitLoad` to `RAM_KEEP_WORK_START`, with a 256-colour CT32 CLUT.
+  Its pixels (system-memory handle 7, buffer found through `sysmemmgr` `0x54A8E0` as `plmemRetrieve` does) and its
+  CLUT after `flPS2ConvertAlpha` (handle 8) are byte-identical to the native ones. At flip 600 all 9 used textures
+  and 9 CLUTs (256x256 PSMT8 + 16x16 CT32) equal the native entries of the same handle numbers. The PS2 entries have
+  +0x20 (VRAM state) 0, so the game copies the pixels linearly there too.
+- **Dumps.** Title entry still at frame 702; `dump.txt` (Sys/Psw) is unchanged and node equals wasm2c. Holes reached
+  10 -> 10: `AR_texture_work_start` is gone; `fog_enable_set` (3 calls at frame 0) is newly reached and
+  `plAMOGetModelNum` runs twice instead of once. Both come from code behind the restored `return` statements. Frames
+  with `PORT_BOOT_SHOTS` past the title are still black: the 2D draws are the `nfDisp_Sprite` / `FontPut` holes (P166).
+
 ## 3. Native executable from the module (P151, 2026-11-27)
 
 `make -C port boottest-native [PORT_TITLE_ENTRY=<P70 capture>] [WASM_TRANSLATOR=w2c2]` builds the slice, runs it
