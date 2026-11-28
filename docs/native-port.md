@@ -173,7 +173,7 @@ state; 8 reach `stubs_flib.c` stubs (`flCreateTextureFrom*_2`, `flMeltTrans*`); 
 `flPS2CreateTextureHandle`, `flPS2CreatePaletteHandle`, the AMO parsers, `plVertexGetSize`,
 `plClayGetPrimitiveSize`, `plCalcAddress` and `plDrawPixel`.
 
-**Render route (recommended, not yet decided): `port_hal`.** The shims already turn `fl*` calls into HAL batches of
+**Render route (user decision 2026-11-28): `port_hal`.** The shims already turn `fl*` calls into HAL batches of
 plain screen-space vertices (`port_hal.h`), so the module needs only a few imports for textures and batches, with no
 guest structs crossing. Emitting GS packets for the recomp's `gs_gpu` would reuse render scale, texture packs and
 plugins as they are, but means writing flib's packet builders, which the shims replace.
