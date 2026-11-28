@@ -2119,6 +2119,26 @@
   "note": "2026-11-27: b1f3ee6d, 34234c31. The matched main and CS_System_Init drive the loop (port/game/guest_main.c); port_host_sleep import replaces the busy-wait (1.1 s CPU in an 11.9 s run). boottest-native passes both card states and w2c2, dumps unchanged, 17 -> 13 holes. Frame work wall time is higher when sleeping (docs/native-port.md section 3). Config and crash reports are P160."
  },
  {
+  "id": "P161",
+  "order": 78.52,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P153"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 2",
+   "port/tools/wasm_fix.py"
+  ],
+  "note": "2026-11-28: all 316 game TUs plus flcreatetexturefrommemory compile and link for wasm32 (all 570 compile in nativeall); signature clashes read from the objects (tools/wasm_sig.py), 854 adapters, none unresolved (not reviewed, P158); holes classified by tools/hole_report.py: 179 asm in linked TUs, 267 INCLUDE_ASM and 220 unlinked matched C in library TUs, 0 unexplained. boottest-native passes (wasm2c; w2c2; BOOT_CARDS=recomp), dumps byte-identical to the 37-TU build, 10 path holes (13 before). Source fixes stay P150. docs/native-port.md section 2.",
+  "title": "Link every game TU into the native module",
+  "description": "The slice links 37 boot TUs. Measured 2026-11-27: 550 of 570 src TUs compile for wasm32 with the slice flags and wasm_fix.py; 20 do not (ad_3591B0 ad_35B320 ad_35F780 ad_3654C0 ad_35E570 ad_363460 adj ce dm15 dm20_1701B0 dm20_170F70 dm22 dm23 ge go mc op_1A4C40 pit01 pl_1B4C80 pls17). Fix them on build copies (source fixes are P150) and link all game TUs, with signature adapters and the list of remaining holes.",
+  "done_when": "Every game TU is linked, the holes are listed and are only INCLUDE_ASM functions and functions with no shim yet, and boottest-native passes.",
+  "origin": "Split from P153 (2026-11-27)"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",

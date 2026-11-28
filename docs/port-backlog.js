@@ -1063,25 +1063,6 @@
     "origin": "Split from P153 (2026-11-27)"
    },
    {
-    "id": "P161",
-    "order": 78.52,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P153"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 2",
-     "port/tools/wasm_fix.py"
-    ],
-    "title": "Link every game TU into the native module",
-    "description": "The slice links 37 boot TUs. Measured 2026-11-27: 550 of 570 src TUs compile for wasm32 with the slice flags and wasm_fix.py; 20 do not (ad_3591B0 ad_35B320 ad_35F780 ad_3654C0 ad_35E570 ad_363460 adj ce dm15 dm20_1701B0 dm20_170F70 dm22 dm23 ge go mc op_1A4C40 pit01 pl_1B4C80 pls17). Fix them on build copies (source fixes are P150) and link all game TUs, with signature adapters and the list of remaining holes.",
-    "done_when": "Every game TU is linked, the holes are listed and are only INCLUDE_ASM functions and functions with no shim yet, and boottest-native passes.",
-    "origin": "Split from P153 (2026-11-27)"
-   },
-   {
     "id": "P162",
     "order": 78.53,
     "phase": "Q11",
@@ -1158,6 +1139,7 @@
    "P152",
    "P153",
    "P156",
+   "P161",
    "P23",
    "P24",
    "P25",
