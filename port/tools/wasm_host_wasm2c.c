@@ -63,3 +63,12 @@ u32 w2c_env_0x5F_syscall_newfstatat(struct w2c_env *i, u32 a0, u32 a1, u32 a2, u
 u32 w2c_env_0x5F_syscall_lstat64(struct w2c_env *i, u32 a0, u32 a1) { (void)i; return nh_lstat(a0, a1); }
 u32 w2c_env_emscripten_resize_heap(struct w2c_env *i, u32 a0) { (void)i; return nh_resize_heap(a0); }
 void w2c_env_0x5F_handle_stack_overflow(struct w2c_env *i, u32 a0) { (void)i; nh_stack_overflow(a0); }
+/* P165: renderer HAL imports */
+u32 w2c_env_port_hal_host_create(struct w2c_env *i, u32 w, u32 h, f32 s, f32 sy, u32 hl) { (void)i; return nh_hal_create((int32_t)w, (int32_t)h, s, sy, (int32_t)hl); }
+void w2c_env_port_hal_host_destroy(struct w2c_env *i) { (void)i; nh_hal_destroy(); }
+u32 w2c_env_port_hal_host_texture_create(struct w2c_env *i, u32 w, u32 h, u32 p) { (void)i; return nh_hal_texture_create((int32_t)w, (int32_t)h, p); }
+void w2c_env_port_hal_host_texture_update(struct w2c_env *i, u32 t, u32 p) { (void)i; nh_hal_texture_update(t, p); }
+void w2c_env_port_hal_host_texture_destroy(struct w2c_env *i, u32 t) { (void)i; nh_hal_texture_destroy(t); }
+void w2c_env_port_hal_host_begin_frame(struct w2c_env *i, u32 c, u32 r) { (void)i; nh_hal_begin_frame((int32_t)c, r); }
+void w2c_env_port_hal_host_draw(struct w2c_env *i, u32 pr, u32 st, u32 v, u32 n) { (void)i; nh_hal_draw((int32_t)pr, st, v, n); }
+void w2c_env_port_hal_host_end_frame(struct w2c_env *i, u32 o, u32 w, u32 h) { (void)i; nh_hal_end_frame(o, w, h); }

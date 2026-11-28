@@ -50,4 +50,15 @@ uint32_t nh_stat(uint32_t path, uint32_t buf);
 uint32_t nh_lstat(uint32_t path, uint32_t buf);
 uint32_t nh_fstat(uint32_t fd, uint32_t buf);
 uint32_t nh_fstatat(uint32_t dirfd, uint32_t path, uint32_t buf, uint32_t flags);
+
+/* P165: renderer HAL imports (wasm_host_hal.c) */
+uint32_t nh_hal_create(int32_t, int32_t, float, float, int32_t);
+void nh_hal_destroy(void);
+uint32_t nh_hal_texture_create(int32_t, int32_t, uint32_t);
+void nh_hal_texture_update(uint32_t, uint32_t);
+void nh_hal_texture_destroy(uint32_t);
+void nh_hal_begin_frame(int32_t, uint32_t);
+void nh_hal_draw(int32_t, uint32_t, uint32_t, uint32_t);
+void nh_hal_end_frame(uint32_t, uint32_t, uint32_t);
+
 #endif

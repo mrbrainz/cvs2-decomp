@@ -13,6 +13,16 @@ CC=${NATIVE_CC:-clang}
 # behaviour is explicit in the module (P156).
 CF=(${NATIVE_OPT:--O2} -g -ffp-contract=off -fno-strict-aliasing -w -I"$here")
 mkdir -p "$OUT"
+# P165: the module's renderer HAL imports (wasm_host_hal.c), served by the SDL3 GPU backend when SDL3 is installed
+# (pkg-config sdl3; NATIVE_HAL=0 leaves it out: create then fails and the module draws on its CPU path).
+HAL=("$here/wasm_host_hal.c" "$here/../shims/host_hal_batch.c")
+HALF=(-I"$here/../include" -I"$here/../shims")
+HALL=()
+if [ "${NATIVE_HAL:-1}" != 0 ] && pkg-config --exists sdl3 2>/dev/null; then
+    HAL+=("$here/../shims/host_gpu_sdl3.c")
+    HALF+=(-DPORT_HAVE_SDL3_GPU $(pkg-config --cflags sdl3))
+    HALL=($(pkg-config --libs sdl3))
+fi
 cp "$WASM" "$OUT/boot_slice.wasm"
 case $TOOL in
 wasm2c)
@@ -23,13 +33,13 @@ wasm2c)
     inc=$rt/../../../include
     wasm2c "$OUT/boot_slice.wasm" --module-name=boot -o "$OUT/boot.c"
     "$CC" "${CF[@]}" -I"$OUT" -I"$inc" -I"$rt" "$OUT/boot.c" "$rt/wasm-rt-impl.c" "$rt/wasm-rt-mem-impl.c" "$rt/wasm-rt-exceptions-impl.c" \
-        "$here/wasm_host.c" "$here/wasm_host_wasm2c.c" -lm -o "$OUT/boot_slice" </dev/null
+        "$here/wasm_host.c" "$here/wasm_host_wasm2c.c" "${HALF[@]}" "${HAL[@]}" "${HALL[@]}" -lm -o "$OUT/boot_slice" </dev/null
     ;;
 w2c2)
     [ -x "$W2C2/w2c2/build/w2c2" ] || { echo "wasm_native: build w2c2 in $W2C2/w2c2 first"; exit 1; }
     "$W2C2/w2c2/build/w2c2" "$OUT/boot_slice.wasm" "$OUT/boot.c" >/dev/null 2>&1
     # w2c2 checks nothing by default (a bad indirect call or wild address segfaults or corrupts)
-    "$CC" "${CF[@]}" -DW2C2_RUNTIME_CHECKS=${W2C2_CHECKS:-1} -I"$OUT" -I"$W2C2/w2c2" "$OUT/boot.c" "$here/wasm_host.c" "$here/wasm_host_w2c2.c" -lm \
+    "$CC" "${CF[@]}" -DW2C2_RUNTIME_CHECKS=${W2C2_CHECKS:-1} -I"$OUT" -I"$W2C2/w2c2" "$OUT/boot.c" "$here/wasm_host.c" "$here/wasm_host_w2c2.c" "${HALF[@]}" "${HAL[@]}" "${HALL[@]}" -lm \
         -o "$OUT/boot_slice" </dev/null
     ;;
 *) echo "wasm_native: unknown translator $TOOL"; exit 2 ;;
