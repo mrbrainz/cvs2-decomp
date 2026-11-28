@@ -38,6 +38,7 @@ static uint32_t s_frame;
 
 static uint64_t s_stat_hits, s_stat_miss;
 static uint64_t fnv(uint64_t h, const void *p, size_t n);
+const PortHalGpu *port_hal_gpu_import(void);   /* host_gpu_import.c */
 
 static uint64_t frame_hash(const uint32_t *fbp) {
     return fnv(1469598103934665603ull, fbp, (size_t)flWidth * flHeight * 4);
@@ -57,6 +58,7 @@ static void readback_complete(void) {
 int port_gpu_enable(int on) {
     if (!on) { s_state = 0; return 1; }
     s_gpu = port_hal_gpu_sdl3();
+    if (!s_gpu) s_gpu = port_hal_gpu_import();   /* P165: wasm module, the host serves the HAL */
     if (!s_gpu) { fprintf(stderr, "[gpu] SDL3 GPU backend not built in; CPU path\n"); s_state = 0; return 0; }
     const char *h = getenv("PORT_HEADLESS"), *rb = getenv("PORT_GPU_READBACK"), *sc = getenv("PORT_GPU_SCALE");
     int headless = h && *h && *h != '0';
@@ -147,10 +149,11 @@ void port_gpu_sync(void) {
     readback_complete();
 }
 
-/* flClear: mode 0 colour + Z, 1 colour only. */
+/* flClear (host_render.c): mode 0 Z only, 1 colour and Z. */
 void port_gpu_clear(int mode, unsigned argb) {
     ensure_frame();
-    if (mode == 0 || mode == 1) { full_sprite(clear_rgba(argb), 1, mode == 0); s_clear_only = 1; }
+    if (mode == 0) full_sprite(clear_rgba(argb), 0, 1);
+    else if (mode == 1) { full_sprite(clear_rgba(argb), 1, 1); s_clear_only = 1; }
 }
 
 /* flFlip: finish and show (or read back) the frame; clear_argb != 0 clears the next frame (colour + Z). */

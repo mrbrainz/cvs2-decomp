@@ -1,6 +1,16 @@
 // P153: the wasm module's sleep (include/port_os.h): block the thread, without polling the clock. The native
 // host provides the same import in tools/wasm_host.c.
 addToLibrary({
+    // P165: the renderer HAL imports (shims/host_gpu_import.c). node has no GPU: create fails, so the module keeps
+    // its CPU path; the native host serves them in tools/wasm_host_hal.c.
+    port_hal_host_create: (w, h, scale, scaleY, headless) => 0,
+    port_hal_host_destroy: () => {},
+    port_hal_host_texture_create: (w, h, rgba) => 0,
+    port_hal_host_texture_update: (handle, rgba) => {},
+    port_hal_host_texture_destroy: (handle) => {},
+    port_hal_host_begin_frame: (clear, rgba) => {},
+    port_hal_host_draw: (prim, st, v, count) => {},
+    port_hal_host_end_frame: (out, w, h) => {},
     port_host_sleep: (ms) => {
         if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
     },

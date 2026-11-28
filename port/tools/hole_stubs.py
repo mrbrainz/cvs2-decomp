@@ -27,7 +27,8 @@ def host_has(n):  # libc/libm names (strlen, sprintf, ...) come from the host ru
     except AttributeError: return False
 LINKER = {"port_host_sleep", "__indirect_function_table", "__stack_pointer", "__memory_base", "__table_base", "__dso_handle", "stderr", "stdout"}
 need = sorted(n for n in undef - defined - {"port_asm_hole"} - LINKER if not host_has(n)
-              and not n.startswith(("__asan_", "__ubsan_", "__sanitizer_", "__lsan_", "emscripten_")))
+              and not n.startswith(("__asan_", "__ubsan_", "__sanitizer_", "__lsan_", "emscripten_",
+                                    "port_hal_host_")))   # P165: HAL imports, served by the host
 
 info = {}
 for line in open(syms):

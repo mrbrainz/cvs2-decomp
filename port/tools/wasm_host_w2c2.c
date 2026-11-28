@@ -56,3 +56,12 @@ U32 i3_env20_X5FX5FsyscallX5Fnewfstatat(wasmModuleInstance *i, U32 a0, U32 a1, U
 U32 i3_env17_X5FX5FsyscallX5Flstat64(wasmModuleInstance *i, U32 a0, U32 a1) { (void)i; return nh_lstat(a0, a1); }
 U32 i3_env22_emscriptenX5FresizeX5Fheap(wasmModuleInstance *i, U32 a0) { (void)i; return nh_resize_heap(a0); }
 void i3_env23_X5FX5FhandleX5FstackX5Foverflow(wasmModuleInstance *i, U32 a0) { (void)i; nh_stack_overflow(a0); }
+/* P165: renderer HAL imports */
+U32 i3_env20_portX5FhalX5FhostX5Fcreate(wasmModuleInstance *i, U32 w, U32 h, F32 s, F32 sy, U32 hl) { (void)i; return nh_hal_create((int32_t)w, (int32_t)h, s, sy, (int32_t)hl); }
+void i3_env21_portX5FhalX5FhostX5Fdestroy(wasmModuleInstance *i) { (void)i; nh_hal_destroy(); }
+U32 i3_env28_portX5FhalX5FhostX5FtextureX5Fcreate(wasmModuleInstance *i, U32 w, U32 h, U32 p) { (void)i; return nh_hal_texture_create((int32_t)w, (int32_t)h, p); }
+void i3_env28_portX5FhalX5FhostX5FtextureX5Fupdate(wasmModuleInstance *i, U32 t, U32 p) { (void)i; nh_hal_texture_update(t, p); }
+void i3_env29_portX5FhalX5FhostX5FtextureX5Fdestroy(wasmModuleInstance *i, U32 t) { (void)i; nh_hal_texture_destroy(t); }
+void i3_env25_portX5FhalX5FhostX5FbeginX5Fframe(wasmModuleInstance *i, U32 c, U32 r) { (void)i; nh_hal_begin_frame((int32_t)c, r); }
+void i3_env18_portX5FhalX5FhostX5Fdraw(wasmModuleInstance *i, U32 pr, U32 st, U32 v, U32 n) { (void)i; nh_hal_draw((int32_t)pr, st, v, n); }
+void i3_env23_portX5FhalX5FhostX5FendX5Fframe(wasmModuleInstance *i, U32 o, U32 w, U32 h) { (void)i; nh_hal_end_frame(o, w, h); }
