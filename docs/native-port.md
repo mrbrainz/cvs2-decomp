@@ -36,11 +36,11 @@ P70 capture. Since P161 the build links every game TU (below), not the TUs of `b
 
 - The P65 native build died at frame 0 in `Work_init` (host pointer cut to `s32`). The wasm32 build runs the
   whole cold boot, the memory-card auto load and the ranking attract demo to the title entry (`demo_wait00`) at
-  frame 702; the recomp gets there at flip 701. Two runs dump identical state.
-- Against the P70 capture, `Psw` matches. `Sys` differs in two bytes, and the capture hash follows from changing
-  just those: `Sys`+0x18 (VBlank counter, one more: the host is one frame later; it already is when the ranking
-  load starts, frame 458 against flip 457; why is UNVERIFIED, P158) and `Sys`+0x54 (0 for 2: `nwInit_WorkReset`
-  is a hole, so `nwInit_UserProfile` never calls `net_rule_set`, which writes it; from the source, not traced).
+  frame 701, the recomp's flip 701 (frame 702 until P158 found the slice's pad script one frame late). Two runs
+  dump identical state.
+- Against the P70 capture, `Psw` matches. `Sys` differs in one byte, `Sys`+0x54 (0 for 2: `nwInit_WorkReset` is a
+  hole, so `nwInit_UserProfile` never calls `net_rule_set`, which writes it; from the source, not traced). Until
+  P158, `Sys`+0x18 (VBlank counter) was one more too; per-flip comparison: below, "Parity with the recomp".
 - No byte below 0x1000 changes (checked every frame), and a `-sSAFE_HEAP=1` build (`WASM_SAN`) traps nothing at
   address 0. SAFE_HEAP sees only address 0, and the page check does not see reads.
 - 10 holes are on the path (13 before P161, 17 before P153): `AR_texture_work_start`, `camera_init`,
@@ -72,11 +72,12 @@ all clashes are found before the first link; one more round settles what only `w
 warnings, one clash per symbol and link, had not converged after 64 rounds. 854 adapters, none unresolved: 155 stand
 in front of a hole, 39 in front of a definition fill at least one argument with 0, and in 585 the only certain
 difference counted is a result the definition does not return (0 is returned). The rest convert or drop arguments.
-Counted from `adapters.txt`, not reviewed (P158).
+Counted from `adapters.txt`; the ones the title path calls are reviewed in "Parity with the recomp" (P158).
 
 **Shim wins.** Where a game TU and a shim define one name, outside callers reach the shim; calls inside the TU still
 reach the matched body (`d`: soft-float compares; `esel`: `flCreateTextureFrom*_2`; `mflinit`: pad functions;
-`set_136DB0`: pad conversion; `st09`: `flMeltTrans*`; `vib`: `flMISCGet*`). Not compared (P158).
+`set_136DB0`: pad conversion; `st09`: `flMeltTrans*`; `vib`: `flMISCGet*`). On the title path their results are
+compared only through the game data they write (P158, below).
 
 **Holes.** `tools/hole_report.py` classifies every function stub into `hole_report.txt` and stops the build if one
 is anything else, such as matched C of a linked TU. A stub exists only for a name the link references.
@@ -97,9 +98,10 @@ begin and end. The spike's transcriptions of `main` and `CS_System_Init` are gon
 
 - `include/port_guest_renames.h`, added to that TU's build copy, renames its `main`, `flInitialize` and `flFlip`.
 - `game/guest_main.c` supplies the last two: what the retail `flInitialize` sets up beyond the shim (pad init,
-  `plmalloc`/`plfree`), and the pad read inside `flFlip`.
+  `plmalloc`/`plfree`). It also read the pads after `flFlip`; the retail `flFlip` (0x1358F8) reads none, the game
+  reads them once a frame in `CS_IORead`, and the second read hid every new press (`trg`): removed in P158.
 - The guest loop never returns. The program defines four hooks (`include/port_guest_main.h`: after init, before the
-  flip, before the pad read, end of frame) and leaves by `exit`; `boot_slice.c` is such a program.
+  flip, after the flip (input), end of frame) and leaves by `exit`; `boot_slice.c` is such a program.
 - The dumps are the same as before the change, with both card states.
 - `nativeall` now applies the redeclaration fixes to its copies (`wasm_fix.py --host`). The parked 64-bit slice had
   linked only because object files older than the sources were left in the build directory.
@@ -291,6 +293,83 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   - Fight logic, not draws: oshi_check, dm09_00_0005, dm09_00_0008, Vib_req [26], CpSnd_pl_vo_Req [41],
     gp_dm_sub [38], hit_back_sub, ef_back_dust_set [23].
   Only esel_work_mov13_01 is scored as register/order-only so far; the other scored drafts' diffs are not read yet.
+
+### Parity with the recomp (P158, 2026-11-28)
+
+The slice records what the probe records, so one pad script run on both can be compared flip by flip.
+
+- **Trace.** `PORT_BOOT_STATE_HASH=trace.csv` writes the probe's `CVS2_PROBE_STATE_HASH` columns (Sys mode, fight
+  nodes, FNV-1a of Sys 0x15A bytes and of each PLW) before each flip, numbered from 1 like the probe's flips. A word
+  that points into a symbol the host defines (SystemWork, Psw, ...) hashes as the PS2 address it stands for.
+- **Dumps.** `PORT_BOOT_RAMDUMP=prefix PORT_BOOT_RAMDUMP_FRAMES=n,...` writes the data block 0x37C780-0x56B300 at
+  its PS2 addresses with the live copy of each host-defined symbol at its own (`port_guest_shadows`, generated by
+  `guest_image.py`), for the probe's `CVS2_PROBE_RAMDUMP` of the same flips.
+- **Adapters.** `PORT_BOOT_ADAPTERS=file` logs the first call of each generated adapter (`wasm_link.py`).
+- `port/tools/parity.py trace|ram|adapters` compares them. `ram` lists differing words by symbol and TU: a native
+  table index equal to the recomp's function address, or a host address equal to the recomp's address of the same
+  symbol, counts as equal; two pointers outside the block (allocators differ) are not compared; data of library TUs
+  and unowned splat data is shim-owned state and only counted. `adapters --objs` disassembles the build's objects
+  to see whether a caller uses a result an adapter fills with 0 (following callers that return it).
+- `make -C port paritytest PARITY_RECOMP=<dir>` runs the title comparison. The recomp side, from the repository
+  root (empty cards, as P70):
+
+```
+mkdir -p try/scratch/p158/recomp_title && cd try/scratch/p158/recomp_title && \
+  CVS2_PROBE_SECONDS=110 CVS2_PROBE_PAD=150:4000:4,700:0008:6 CVS2_PROBE_TITLE_ENTRY=entry.txt \
+  CVS2_PROBE_STATE_HASH=trace.csv CVS2_PROBE_PNG=title.png CVS2_PROBE_PNG_FLIP=60,156,300,457,458,600,700,701 \
+  CVS2_PROBE_RAMDUMP=ram PORT_HEADLESS=1 ../../../../port/build/recomp-O1/probe ../../../../disc/SLUS_202.46 ../../../../disc
+```
+
+Its `entry.txt` starts with the P70 capture's bytes (the newer capture adds the PLW tail).
+
+**Title path (cold boot to `demo_wait00`, 701 flips).** Found and fixed on the way:
+
+| Difference | Cause | Fix |
+|---|---|---|
+| every Sys mode change after the first press one frame late; title entry at frame 702, `Sys`+0x18 one more | the slice's `PORT_BOOT_PAD` counted from frame 0, the probe's `pad_on_flip` from flip 1 | count by flip (`boot_slice.c`) |
+| `flpad_root` `old` already set on the frame a press is new, `trg` never seen | `port_flFlip` read the pads after the flip; the game reads them again in `CS_IORead` | read removed (`guest_main.c`) |
+| `CpSnd_stream_play(arg0)` started stream 0 | it calls `sdStreamStartN()` with `arg0` still in `$a0` (`build/src/pl_2BD270.c.o`: no write to a0 before the jal); `live_args.py` knew only `src/` arities | `live_args.py` also reads shim definitions (4 sites, 1 linked) |
+
+After the fixes, Sys mode, fight nodes and both PLW hashes are equal on all 701 flips and the title entry is at
+701. Every game-TU data difference in the dumps (flips 60, 156, 300, 457, 458, 600, 700, 701) has a cause:
+
+| Data | Cause | Ticket |
+|---|---|---|
+| `Sys`+0x54, `tmp_age` | `nwInit_WorkReset` hole: `nwInit_UserProfile` (check_310540.c:813) never runs | P172 |
+| `CS_net_vsconf`, `CS_net_rule` | `CS_Network_init` hole | P172 |
+| `cam_w`, `scroll_work`+0x4C | `camera_init` hole (asm 0x145AC0, 0x145B34 write them) | D25 |
+| `flpad_root`/`flpad_conf` `kind` 0x73 against 0x60 | `host_paddec.c` answers pad id 0x79 (pressure), PS2Recomp's pad 0x73 | P173 |
+| `sysmemblock`, `sysmemmgr` | `mfl*` handles are host `malloc` blocks (host_mem.c), by design | - |
+| `demo_wait_jmp__145` | the slice's title-entry hook | - |
+| from flip 458: `Global_work` model matrices, `ClayWork`, `MaterialWork`, `model_work`, `*WorkPtr` | ranking models: `plAMO*` holes, `draw_work_model_sub` stand-in | P167 |
+
+Library and splat data (CRI ADX, Tamsoft sound, flps2, lsc, makebuff, dtx; none unowned) is the shims' own state.
+
+Adapters on the path: 92 of 845 called (91 of 844 once the `sdStreamStartN` adapter went). 74 return 0 for a result the definition does not give; in 69 the caller
+drops it. Of the 5 others, the value is forwarded to a jump-table dispatcher that drops it (`main_loop_jmp__50[]()`,
+main.c:74) or reaches users only through callers off the title path (`Work_init_all` adapters of the `ad_*` demos,
+`fight_appear`, `cs_replay00_sub`, `dm23_mes_init`). `adapters.o` is built at -O0, so its own calls look used.
+Of the 2 that pass 0 for an argument, `nfStartUp` never reads `wk` and `sdStreamStartN` is the live-argument site
+above (its adapter is gone). The 3 widened results (`plAMOGetModelNum`, `plAHIGetModelNum`, `plAHIGetTreeNum`) are
+sign-extended as on the EE, the 1 reordered call (`flmatrMakeProjection`) matches per register file, and the 17
+that drop arguments or results are what MIPS did. Off the title path: P150.
+
+**P68 fight script (`port/recomp/p68_fight.pad`, cards from `port/recomp/mc0,1`, 2,600 flips;** recomp side
+`port/tools/determinism.py record --pad port/recomp/p68_fight.pad --stop-flip 2600` with `CVS2_PROBE_PNG_FLIP` and
+`CVS2_PROBE_RAMDUMP` for dumps; native `PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600`). Sys mode, fight nodes and
+both PLW hashes are equal through flip 793; Sys bytes are equal from 790 to 1334 (the game resets `Sys`+0x54 by
+then). The first difference is at 794, the first frame of the `esel_work_mov13_01` / `esel_work_mov0e` holes after
+`esel_init_sub` (793): character-select fields of both PLWs (+0x94, +0x51C-0x528, +0x538) stay 0. From 1377 the
+native run stays in character select (Sys mode 01010102, the recomp 02010102) and never reaches the fight (fight
+nodes 0 from 1770). The esel functions wait for their match (D38, user decision), then models (P167). New causes
+in the dumps at 790-795, besides the title-path ones:
+
+| Data | Cause |
+|---|---|
+| `cam_w` | `camera_set_on_demo_grid`, `camera_set_on_ad_demo_grid` holes (attract demo) |
+| `vms` `table`, `target_fd` | memory-card directory dates (0x07EA = 2026) and file handle from the host card files |
+| `LoadQArea` entry sizes, `nfreload` `rsct` | host file reads finish before the recomp's asynchronous ADXF reads; requests are the same and Sys/PLW stay equal, so the latency is not game-visible here |
+| PLW +0x4EC | `&Psw[...]`: a host address natively; equal once normalised |
 
 ## 3. Native executable from the module (P151, 2026-11-27)
 

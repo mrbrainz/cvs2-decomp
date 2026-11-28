@@ -967,7 +967,7 @@
      "port/README.md"
     ],
     "title": "Native picture acceptance: title, menus and a fight against recomp frames",
-    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls.",
+    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls. Then rerun the P158 parity on the P68 script (docs/native-port.md Parity with the recomp): the first difference should move past character select into the fight, where fight float state (host_math.c op order against the VU0 code, unreviewed) gets compared.",
     "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole.",
     "origin": "P130 native source port plan (2026-11-27)",
     "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
@@ -1067,23 +1067,38 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P158",
-    "order": 78.95,
+    "id": "P172",
+    "order": 78.955,
     "phase": "Q11",
-    "size": "M",
+    "size": "S",
     "status": "Backlog",
-    "depends": [
-     "P149"
-    ],
+    "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md section 2",
-     "port/recomp/README.md Determinism replay (P27)"
+     "docs/native-port.md Parity with the recomp (P158)",
+     "src/check_310540.c nwInit_UserProfile"
     ],
-    "title": "Native parity harness against the recomp, including adapted calls and live arguments",
-    "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458). Also compare guest float data: P156 checked the float operations and libm, not the state; flib math order in host_math.c (against the VU0 code) and float work in other shims are unreviewed.",
-    "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
-    "origin": "P130 native source port plan (2026-11-27)"
+    "title": "Native network-init state: CS_Network_init and nwInit_WorkReset holes leave Sys+0x54, tmp_age and CS_net_* unset",
+    "description": "P158 parity: the only title-path game data the native build gets wrong apart from the camera and model holes. nwInit_WorkReset (library TU lobby, asm) is a hole, so nwInit_UserProfile (check_310540.c:813, matched) never runs: Sys+0x54 stays 0 (recomp 2, from net_rule_set) and tmp_age stays 0 (recomp \"0\"). CS_Network_init (hole) never sets the CS_net_vsconf and CS_net_rule pointers. Libraries stay asm (user decision), so this needs host bodies for the offline part of the two functions (what they set when no network is present), with P159's refusals for the rest. The P68 run re-initialises Sys by flip 790, so the effect after the title is UNVERIFIED.",
+    "done_when": "make -C port paritytest shows no Sys+0x54, tmp_age, CS_net_vsconf or CS_net_rule difference at any dumped flip, and the per-flip sys_hash equals the recomp's on the title path.",
+    "origin": "P158 parity harness (2026-11-28)"
+   },
+   {
+    "id": "P173",
+    "order": 78.956,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md Parity with the recomp (P158)",
+     "port/shims/host_paddec.c Set_Interface_Type"
+    ],
+    "title": "Pad model: host pad answers DualShock 2 pressure mode (id 0x79, kind 0x73), the recomp's pad 0x73 (kind 0x60)",
+    "description": "P158 parity: flpad_root/flpad_conf kind differs on every flip (native 0x73, recomp 0x60), the only pad-state difference left. host_paddec.c reports pad id 0x79 (pressure buttons), PS2Recomp's pad id 0x73 (analog, no pressure). Which one the game sees on hardware with a DualShock 2, and whether it reads the pressure values anywhere (kind bits 0x01/0x02/0x10), is UNVERIFIED: check in PCSX2 (pcsx2 MCP: ps2slot id and flpad_root+0x01 after boot) and pick the host default from that.",
+    "done_when": "The PS2 value is recorded with its address and source, the host shim answers it by default, and the title-path parity dumps show no flpad kind difference (or the reason it must differ is written down).",
+    "origin": "P158 parity harness (2026-11-28)"
    },
    {
     "id": "P159",
@@ -1199,6 +1214,7 @@
    "P152",
    "P153",
    "P156",
+   "P158",
    "P161",
    "P164",
    "P165",

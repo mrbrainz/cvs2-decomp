@@ -367,6 +367,22 @@ boottest-wasm: bootslice-wasm
 	$(PY) tools/test_ee_float.py
 	$(call boot_run,$(WASM_BOOT),node boot_slice.js)
 
+# P158: the slice against a recomp probe run of the same pad script to the title entry (tools/parity.py; recording
+# command in docs/native-port.md "Parity with the recomp"). PARITY_RECOMP = that run's directory: trace.csv
+# (CVS2_PROBE_STATE_HASH) and ram_<flip>.ram (CVS2_PROBE_RAMDUMP with CVS2_PROBE_PNG_FLIP=$(PARITY_FLIPS)).
+PARITY_FLIPS ?= 60,156,300,457,458,600,700,701
+comma := ,
+PARITY_RECOMP ?= ../try/scratch/p158/recomp_title
+paritytest: bootslice-wasm
+	$(PY) tools/test_parity.py
+	$(call boot_run,$(WASM_BOOT),PORT_BOOT_STATE_HASH=trace.csv PORT_BOOT_ADAPTERS=adapters_used.txt PORT_BOOT_RAMDUMP=ram PORT_BOOT_RAMDUMP_FRAMES=$(PARITY_FLIPS) node boot_slice.js)
+	$(PY) tools/parity.py trace $(WASM_BOOT)/trace.csv $(PARITY_RECOMP)/trace.csv
+	$(PY) tools/parity.py adapters $(WASM_BOOT)/adapters_used.txt $(WASM_BOOT)/adapters.txt --objs $(WASM_BOOT) \
+	  --objdump "$$(em-config LLVM_ROOT)/llvm-objdump"
+	for f in $(subst $(comma), ,$(PARITY_FLIPS)); do $(PY) tools/parity.py ram $(WASM_BOOT)/ram_$$f.ram \
+	  $(PARITY_RECOMP)/ram_$$f.ram --wasm $(WASM_BOOT)/boot_slice.wasm --shadows $(WASM_BOOT)/ram_shadows.txt \
+	  --map ../build/SLUS_202.46.map || exit 1; done
+
 # P151: the same module translated to C ahead of time and built for this host (tools/wasm_native.sh;
 # WASM_TRANSLATOR=wasm2c from wabt, or w2c2). Passes when the dumped state equals the node run's.
 WASM_TRANSLATOR ?= wasm2c
