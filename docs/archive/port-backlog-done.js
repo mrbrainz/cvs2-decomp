@@ -2254,5 +2254,25 @@
   "done_when": "port/recomp/fpu_cases.txt and the libm cases pass in the native build.",
   "origin": "P130 native source port plan (2026-11-27)",
   "note": "2026-11-27: explicit EE operations (tools/ee_float_ir.py, include/ee_float.h) instead of a host rounding mode; newlib 1.9.0 submodule (user approved). make fputest: recomp fpu_cases.txt pass under node and wasm2c; 170,000 random libm inputs equal the recomp. docs/native-port.md section 3."
+ },
+ {
+  "id": "P158",
+  "order": 78.95,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P149"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 2",
+   "port/recomp/README.md Determinism replay (P27)"
+  ],
+  "title": "Native parity harness against the recomp, including adapted calls and live arguments",
+  "description": "Compare guest-layout state hashes frame by frame with recomp runs (P70 title entry, then the P68 fight). Use it to review each generated signature adapter and live_args site, where the PS2 passed whatever a register held. Includes the one-frame offset at the title entry found by P149 (host frame 702 against flip 701, already present at the ranking load, frame 458). Also compare guest float data: P156 checked the float operations and libm, not the state; flib math order in host_math.c (against the VU0 code) and float work in other shims are unreviewed.",
+  "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
+  "origin": "P130 native source port plan (2026-11-27)",
+  "note": "2026-11-28 (opus-5.5): port/tools/parity.py + boot_slice PORT_BOOT_STATE_HASH / PORT_BOOT_RAMDUMP / PORT_BOOT_ADAPTERS, make -C port paritytest (docs/native-port.md Parity with the recomp). Title path: Sys mode, fight nodes and both PLW hashes equal on all 701 flips, title entry at 701; every game-TU data difference in 8 dumps has a cause (network-init holes P172, camera_init D25, pad kind P173, mfl handles by design, ranking models P167). Fixed: the P149 one-frame offset and Sys+0x18 were the slice's pad script counted from frame 0 (probe counts flips from 1); port_flFlip read the pads a second time so the game never saw trg; live_args now passes $a0 to shims with arguments (CpSnd_stream_play -> sdStreamStartN). Adapters: 92 of 845 called on the title path, all reviewed (74 result-0: 69 dropped, 5 forwarded to droppers or off-path callers; 2 arg-0; 3 widened; 1 reordered). P68 script: equal through flip 793; first difference at 794 = esel holes (D38), native stays in character select, never fights. Limits: shim-win bodies compared only through the game data they write; host_math.c op order against VU0 not reviewed beyond state equality (no fight reached; P154). Also fixed wasm_sig.py on COMMON data symbols. Commits c39166c2 and the P158 close commit."
  }
 ];

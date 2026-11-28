@@ -228,10 +228,12 @@ static void screenshot(void) {
 /* ---- P158 parity with the recomp probe ------------------------------------------------------------------
    PORT_BOOT_STATE_HASH=file: the columns of the probe's CVS2_PROBE_STATE_HASH trace (port/recomp/probe.cpp
    trace_on_flip), one row before each flip, numbered from 1 like the probe's flips; sys_ptr is the guest address of
-   SystemWork, frame_hash is "-". PORT_BOOT_RAMDUMP=prefix with PORT_BOOT_RAMDUMP_FRAMES=n1,n2,... writes
-   prefix_<n>.ram at those rows: the data block 0x37C780-0x56B300 laid out at its PS2 addresses, with the live copy
-   of each symbol C or a shim defines (guest_image.py port_guest_shadows) at its own, so port/tools/parity.py can diff it with the probe's CVS2_PROBE_RAMDUMP at
-   the same flip. prefix_init.ram is the block after start-up (function table indices, for that diff). */
+   SystemWork, frame_hash is "-", and a pointer to a host-defined block symbol hashes as its PS2 address
+   (guest_fnv). PORT_BOOT_RAMDUMP=prefix with PORT_BOOT_RAMDUMP_FRAMES=n1,n2,... writes prefix_<n>.ram at those
+   rows: the data block 0x37C780-0x56B300 laid out at its PS2 addresses, with the live copy of each symbol C or a
+   shim defines (guest_image.py port_guest_shadows) at its own, so port/tools/parity.py can diff it with the probe's
+   CVS2_PROBE_RAMDUMP at the same flip. prefix_init.ram is the block after start-up, prefix_shadows.txt where the
+   host keeps those symbols (parity.py --shadows). PORT_BOOT_ADAPTERS: below. */
 #define BLOCK_LO 0x37C780u
 #define BLOCK_HI 0x56B300u
 extern unsigned char Work_chain_top[];
@@ -257,6 +259,31 @@ static void ram_dump(const char *tag) {
     }
 #endif
     fclose(f);
+}
+
+/* FNV-1a of n bytes at p with each aligned word that points into a host-defined block symbol taken as the PS2
+   address it stands for (PLW+0x4EC holds &Psw[...]): the hashes then mean what the probe's mean */
+static uint64_t guest_fnv(const void *p, size_t n) {
+    static unsigned char copy[0x5D0];
+    size_t i;
+    if (n > sizeof copy) n = sizeof copy;
+    memcpy(copy, p, n);
+#ifdef __EMSCRIPTEN__
+    for (i = 0; i + 4 <= n; i += 4) {
+        const struct port_guest_shadow *sh;
+        uint32_t w;
+        memcpy(&w, copy + i, 4);
+        for (sh = port_guest_shadows; sh->at; sh++)
+            if (w >= (uint32_t)(uintptr_t)sh->live && w < (uint32_t)(uintptr_t)sh->live + sh->size) {
+                w = sh->at + (w - (uint32_t)(uintptr_t)sh->live);
+                memcpy(copy + i, &w, 4);
+                break;
+            }
+    }
+#else
+    (void)i;
+#endif
+    return fnv(copy, n);
 }
 
 static int listed(const char *list, unsigned n) {
@@ -293,8 +320,8 @@ static void parity_on_flip(void) {
         }
         if (!handlers) nodes = 0;
         fprintf(state_trace, "%u,%08x,%08x,%u,%016llx,%016llx,%016llx,-\n", n, 0x49D370u, mode, nodes,
-                (unsigned long long)fnv(SystemWork, 0x15A), (unsigned long long)fnv(player_work, 0x5D0),
-                (unsigned long long)fnv(&player_work[1], 0x5D0));
+                (unsigned long long)guest_fnv(SystemWork, 0x15A), (unsigned long long)guest_fnv(player_work, 0x5D0),
+                (unsigned long long)guest_fnv(&player_work[1], 0x5D0));
     }
 }
 

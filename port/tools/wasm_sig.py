@@ -120,7 +120,10 @@ def functions(data):
                             symbols.append((flags, index, name))
                     elif what == 1:             # data
                         sub.name()
-                        if not undefined:
+                        if flags & 3 == 3:      # common (-fcommon tentative definition): size, alignment
+                            sub.uint()
+                            sub.uint()
+                        elif not undefined:     # segment, offset, size
                             sub.uint()
                             sub.uint()
                             sub.uint()
