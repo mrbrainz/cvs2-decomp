@@ -7,7 +7,8 @@
  * Handles: flTexture/flPalette are 256 x 0x40 entries (include/port_gfx.h). Creation follows the asm
  * (GetXxxHandle -> GetXxxInfoFromContext -> pixels into a system-memory handle at +0x28), but the host keeps
  * the pixels linear in their source format: no VRAM list, no swizzle, no DMA upload. Palettes stay in the
- * file's (REC) entry order; PaletteConvertRECtoNATIVE's CLUT shuffle is a GS detail the renderer doesn't need.
+ * file's entry order, as on the PS2 (PaletteConvertRECtoNATIVE, src/camera_142AB0.c, is flMemcpy + flPS2ConvertAlpha);
+ * the GS's CSM1 entry order for 8-bit textures is applied when sampling (host_draw.c texel, P170).
  * Lock hands out the buffer itself (the PS2 copies into a temporary and converts per lock mode; modes 1-3
  * are logged and treated as 0). Unlock/flReloadTexture set +0x2E dirty for the renderer. */
 #include <stdio.h>

@@ -124,11 +124,15 @@ static void texel(const Sampler *s, int x, int y, unsigned char o[4]) {
         y = wrap(y, s->h, s->repeat);
     }
     switch (s->psm) {
-    case 0x13: idx = s->pix[y * s->w + x]; break;
+    case 0x13:   /* CSM1 (flPS2Set_TEX0_CLAMP_Register 0x127EE0 never sets TEX0.CSM): entry i of the 16x16 CLUT
+                    image is read at i with bits 3 and 4 swapped (gs_raster.cpp swizzleClutIndexCSM1) */
+        idx = s->pix[y * s->w + x];
+        idx = (idx & 0xE7u) | ((idx & 0x08u) << 1) | ((idx & 0x10u) >> 1);
+        break;
     case 0x14: idx = (s->pix[(y * s->w + x) >> 1] >> ((x & 1) * 4)) & 0xF; break;   /* low nibble first */
     default: unpack(s->psm, s->pix + (size_t)(y * s->w + x) * (size_t)bytes_of(s->psm), o); return;
     }
-    unpack(s->cpsm, s->clut + (size_t)idx * (size_t)bytes_of(s->cpsm), o);   /* CLUT in file order, alpha as stored */
+    unpack(s->cpsm, s->clut + (size_t)idx * (size_t)bytes_of(s->cpsm), o);   /* CLUT bytes as loaded (T8 index swapped above), alpha as stored */
 }
 /* TEX1 (flPS2SendRenderState_TEX1): operation bit 0x10000 -> MMAG/MMIN = LINEAR (0x60), else NEAREST (0).
    Linear = GS bilinear over the 2x2 texels around (u*w - 0.5, v*h - 0.5), CLAMP/REPEAT per texel. */

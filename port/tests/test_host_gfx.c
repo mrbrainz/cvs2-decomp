@@ -286,6 +286,18 @@ static void test_draw(void) {
     s.x0 = 0; s.y0 = 100; s.x1 = 32; s.y1 = 132;
     CHECK(flps0F00(&s) == 1);
     CHECK(px(0, 100) == 0x800000FFu && px(31, 100) == 0x8000FF00u && px(0, 131) == 0x80FF0000u && px(31, 131) == 0x80FFFFFFu);
+    /* P170: CSM1 swaps index bits 3 and 4: index 8 reads entry 0x10 (blue), index 0x10 reads entry 8 (green) */
+    for (y = 0; y < 32; y++)
+        for (x = 0; x < 32; x++) idx8[y * 32 + x] = (unsigned char)(x < 16 ? 0x08 : 0x10);
+    memset(idx8 + 32 * 32, 0, 256 * 4);
+    memcpy(idx8 + 32 * 32 + 0x08 * 4, quad[1], 4); idx8[32 * 32 + 0x08 * 4 + 3] = 0x80;
+    memcpy(idx8 + 32 * 32 + 0x10 * 4, quad[2], 4); idx8[32 * 32 + 0x10 * 4 + 3] = 0x80;
+    h = make_tex(0x24, 32, 32, idx8);
+    flSetRenderState(4, h);
+    s.x0 = 0; s.y0 = 140; s.x1 = 32; s.y1 = 172;
+    CHECK(flps0F00(&s) == 1);
+    CHECK(px(0, 140) == 0x80FF0000u && px(31, 140) == 0x8000FF00u);
+    s.y0 = 100; s.y1 = 132;
     /* T4 (low nibble = even pixel) with a 16-bit CLUT: 1 = red, 2 = green (5:5:5:1) */
     for (i = 0; i < 32 * 32 / 2; i++) idx4[i] = 0x21;
     memset(idx4 + 32 * 32 / 2, 0, 16 * 4);
