@@ -995,7 +995,7 @@
     "order": 78.55,
     "phase": "Q11",
     "size": "M",
-    "status": "Blocked",
+    "status": "Ready",
     "depends": [
      "P161"
     ],
@@ -1005,7 +1005,7 @@
      "port/include/port_hal.h"
     ],
     "title": "Native frames reach the host renderer",
-    "description": "Needs the user's route decision (recommended: draw through port_hal, with the host import boundary at PortHalGpu texture and batch calls; the other route is GS packets into the recomp's gs_gpu). Today the shims' software frame buffer stays inside the module.",
+    "description": "Draw through port_hal (user decision 2026-11-28), with the host import boundary at PortHalGpu texture and batch calls: no guest structs cross. Today the shims' software frame buffer stays inside the module. HD texture packs and render plugins have to reach the HAL later.",
     "done_when": "A textured quad drawn by game code is presented in a host window by the wasm2c executable, and equals the module's software frame.",
     "origin": "Split from P154 (2026-11-28)"
    },
