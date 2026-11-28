@@ -2139,6 +2139,25 @@
   "origin": "Split from P153 (2026-11-27)"
  },
  {
+  "id": "P164",
+  "order": 78.54,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P161"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Native picture"
+  ],
+  "title": "Native textures load: no stub or hole on the texture path",
+  "description": "port/shims/stubs_flib.c stubs shadow matched C (flCreateTextureFromTIM2_2/PIC_2/BMP_2 in esel, flMeltTrans* in st09; wasm_link shim wins). Let the matched bodies win and give host bodies to what they need: plTIM2*/plPIC*/plBMP* parsing, flPS2CreateTextureHandle and flPS2CreatePaletteHandle.",
+  "done_when": "The boot path to the title entry creates its textures through no stub or hole, with decoded pixels checked against the recomp for at least one TIM2.",
+  "origin": "Split from P154 (2026-11-28)",
+  "note": "2026-11-28 done (ae46d4d1, 7813595a): stubs dropped, matched esel/st09 C runs; host_image.c parsers, flPS2Create*Handle, weak AR_texture_work_start; live_args.py had blanked 149 return f(...) statements (AR fell through to TIM2). SysFont and all 9 textures + 9 CLUTs at recomp flip 600 byte-identical. Title entry frame 702, dump unchanged, holes 10 -> 10 (fog_enable_set new). docs/native-port.md Native textures."
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",

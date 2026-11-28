@@ -973,24 +973,6 @@
     "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
    },
    {
-    "id": "P164",
-    "order": 78.54,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "P161"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md Native picture"
-    ],
-    "title": "Native textures load: no stub or hole on the texture path",
-    "description": "port/shims/stubs_flib.c stubs shadow matched C (flCreateTextureFromTIM2_2/PIC_2/BMP_2 in esel, flMeltTrans* in st09; wasm_link shim wins). Let the matched bodies win and give host bodies to what they need: plTIM2*/plPIC*/plBMP* parsing, flPS2CreateTextureHandle and flPS2CreatePaletteHandle.",
-    "done_when": "The boot path to the title entry creates its textures through no stub or hole, with decoded pixels checked against the recomp for at least one TIM2.",
-    "origin": "Split from P154 (2026-11-28)"
-   },
-   {
     "id": "P165",
     "order": 78.55,
     "phase": "Q11",
@@ -1219,6 +1201,7 @@
    "P153",
    "P156",
    "P161",
+   "P164",
    "P23",
    "P24",
    "P25",
