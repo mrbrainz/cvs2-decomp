@@ -247,8 +247,15 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   stays 448 progressive). Frame 100's dialog box now equals the recomp outside the text block (0 pixels off by more
   than 8; P165: 98,224, P168). Cause: `nfDisp_Sprite` first calls `camera_set_on_cockpit2_grid` (matched C), which
   sets the camera the box is projected through. A build whose `nfDisp_Sprite` only made that call gave the same box.
-  The YES / NO cells draw opaque backgrounds (P170). CPU and `PORT_GPU=1` differ by 1 in a channel on 2,103
+  CPU and `PORT_GPU=1` differ by 1 in a channel on 2,103
   anti-aliased glyph-edge pixels (P171). The title backdrop is the model path (P167).
+- **CLUT entry order (P170).** The YES / NO cells drew opaque backgrounds: SysFont index 0x8E read CLUT entry 0x8E
+  (opaque orange). `flPS2Set_TEX0_CLAMP_Register` (0x127EE0) never sets TEX0.CSM, so the GS reads entry i of an 8-bit
+  texture's 16x16 CLUT at i with bits 3 and 4 swapped (recomp `gs_raster.cpp` `swizzleClutIndexCSM1`): 0x96, alpha 0.
+  The palette bytes are in file order on both sides (`PaletteConvertRECtoNATIVE` is `flMemcpy` + `flPS2ConvertAlpha`),
+  so `host_draw.c` `texel()` now swaps the T8 index (CPU raster and GPU upload). Against the recomp: frame 100's
+  YES / NO region 1,271 -> 846 pixels off by more than 8 (the 224-field look), CRI logo frames 12,420 -> 7,650,
+  and PRESS START BUTTON loses its orange cell bars. `dump.txt` unchanged.
 - **Not covered.** The boot slice stops at the title entry, so the 2D draws reached on menus and in a fight are not
   listed yet (P166 stays open for that).
 
