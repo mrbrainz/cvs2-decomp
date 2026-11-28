@@ -359,7 +359,7 @@ static void gauge_pull(u8 *arg0, s32 arg1) {
 }
 
 extern u16 groove_gauge_mdl[];
-extern u8 pit01_mv03[];
+void pit01_mv03(PLW *wk);
 static void pit01_mv02(u8 *arg0) {
     s32 i;
     u16 *p;
@@ -1052,4 +1052,35 @@ void pit01_mv02_k1(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv03);
+extern u8 model_work[];
+extern u16 mdl_tbl__608[];
+extern f32 pos_x_tbl__609[];
+void pit01_mv03(PLW *wk);
+void pit01_mv03(PLW *wk) {
+    PLW *p;
+    s8 m;
+    u8 k;
+    s32 v;
+
+    p = wk->link;
+    if (wk->unk_004 == 0) {
+        wk->unk_004++;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 1;
+        m = p->unk_1E9;
+        if (m == -1) {
+            Push_work(wk);
+            return;
+        }
+        k = (u8)p->unk_1D7[0];
+        if (k == 6 || k == 7) {
+            v = (k - 6) * 2;
+            wk->unk_030 = pos_x_tbl__609[v + p->unk_548];
+            wk->unk_088 = (u8)p->unk_1D7[0] + 0x5B;
+            wk->unk_02C = model_work + 0x40;
+        } else {
+            wk->unk_088 = mdl_tbl__608[(m << 1) + p->unk_548];
+            wk->unk_02C = model_work + 0x40;
+        }
+    }
+}
