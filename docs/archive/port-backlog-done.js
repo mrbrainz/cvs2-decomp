@@ -2197,6 +2197,23 @@
   "origin": "P165 frame comparison (2026-11-28)"
  },
  {
+  "id": "P169",
+  "order": 78.59,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/Makefile titlegputest"
+  ],
+  "title": "titlegputest no longer builds: title_menu_matched.c member errors",
+  "description": "make -C port titlegputest fails compiling build/native/title_menu_matched.c (8 errors, member reference on s8[]): the P74 title slice's extracted source no longer fits current src/. Found 2026-11-28, before and after the P165 changes.",
+  "done_when": "make -C port titlegputest PORT_TITLE_ENTRY=<P70 capture> builds and passes.",
+  "origin": "P165 regression check (2026-11-28)",
+  "note": "2026-11-29: done. D16 made CS_Option_Work a CS_OPTION_WORK struct in src/ (cs_151DB0.c, net_1A1A30.c); the title_menu_matched.c glue in port/Makefile still declared it s8[], so the extracted .unk_00/.unk_18 accesses failed. The glue now declares extern CS_OPTION_WORK CS_Option_Work (title_slice.c keeps its 0x80-byte s8 definition, same size). titlegputest passes on title_a and title_b (HAL started, 60 frames each); frame-58 CPU/HAL RGB diff 148,108/286,720, in the known P80/P83 residual range. paritytest output identical to P158."
+ },
+ {
   "id": "P170",
   "order": 78.6,
   "phase": "Q11",

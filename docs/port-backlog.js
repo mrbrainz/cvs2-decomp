@@ -1012,22 +1012,6 @@
     "origin": "Split from P154 (2026-11-28)"
    },
    {
-    "id": "P169",
-    "order": 78.59,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/Makefile titlegputest"
-    ],
-    "title": "titlegputest no longer builds: title_menu_matched.c member errors",
-    "description": "make -C port titlegputest fails compiling build/native/title_menu_matched.c (8 errors, member reference on s8[]): the P74 title slice's extracted source no longer fits current src/. Found 2026-11-28, before and after the P165 changes.",
-    "done_when": "make -C port titlegputest PORT_TITLE_ENTRY=<P70 capture> builds and passes.",
-    "origin": "P165 regression check (2026-11-28)"
-   },
-   {
     "id": "P155",
     "order": 78.7,
     "phase": "Q11",
@@ -1219,6 +1203,7 @@
    "P164",
    "P165",
    "P168",
+   "P169",
    "P170",
    "P171",
    "P23",
