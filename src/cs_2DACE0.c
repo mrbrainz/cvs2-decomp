@@ -1188,7 +1188,7 @@ static void CS_PauseDraw03_sub(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 }
 
 static M2C_UNK CS_PauseMove040();
-M2C_UNK CS_PauseMove041();
+static M2C_UNK CS_PauseMove041(CS_PAUSE_WORK *wk);
 static void CS_PauseDraw04(void);
 static void CS_PauseMove042();
 static void CS_PauseMove04(void *arg0) {
@@ -1218,7 +1218,41 @@ void *arg0;
     M2C_FIELD(arg0, s8 *, 0x1B) = b;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove041);
+static M2C_UNK CS_PauseMove041(CS_PAUSE_WORK *wk) {
+    extern s8 cmd_list[2];
+    extern s8 cmd_top[2];
+    extern s8 cmd_order_tbl[];
+    extern char *cmdlist_tbl[];
+    u16 k;
+    u16 pad;
+    char **q;
+    u16 n;
+
+    k = wk->unk_1B;
+    pad = Psw[2 + k * 10] | Psw[8 + k * 10];
+    for (n = 0, q = (char **)cmdlist_tbl[cmd_order_tbl[cmd_list[k]]]; n < 0x80; n++) {
+        if (q[0] == 0) {
+            break;
+        }
+        q += 5;
+    }
+    if (joy_ok_ck_each((s8) k) != 0 || joy_cancel_ck_each((s8) k) != 0) {
+        wk->unk_0D++;
+        pause_se(0x93, 0);
+        return;
+    }
+    if (pad & 2) {
+        if (n > cmd_top[k] + 3) {
+            cmd_top[k]++;
+            pause_se(0x91, 0);
+        }
+    } else if (pad & 1) {
+        if (cmd_top[k] > 0) {
+            cmd_top[k]--;
+            pause_se(0x91, 0);
+        }
+    }
+}
 
 static void CS_PauseMove042();
 static void CS_PauseMove042(void *arg0) {
