@@ -506,7 +506,7 @@ static void disp_buff_copy(u8 *dst, s8 *src, s32 len) {
     dst[i] = 0;
 }
 
-M2C_UNK check_kinsi(s32);
+void check_kinsi(s32 arg0);
 void check_kinsoku(u16 *arg0, s32 arg1);
 void check_kinsoku(u16 *arg0, s32 arg1) {
     if (*arg0 == 0x4081) {
@@ -540,7 +540,62 @@ s32 check_chat_kinsoku(u8 *arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", check_kinsi);
+u8 *strstr(s32, u8 *);
+extern u8 kigou_zen_dat[];
+extern u8 *kinsoku_tbl[];
+void check_kinsi(s32 arg0) {
+    u8 *s0;
+    u8 *s1;
+    u8 *a1;
+    s32 i;
+    s32 n;
+    s32 k;
+    s32 l;
+    s32 j;
+    u8 *b;
+
+    s0 = kinsoku_tbl[0];
+    i = 0;
+    while (*s0 != 0) {
+        while ((s1 = strstr(arg0, s0)) != 0) {
+            k = 0;
+            if (s1 == (u8 *)arg0) {
+                k = 2;
+            } else {
+                for (a1 = kigou_zen_dat; *a1 != 0; a1 += 2) {
+                    if (s1[-2] == a1[0] && s1[-1] == a1[1]) {
+                        k = 1;
+                        break;
+                    }
+                }
+            }
+            if (k == 0) break;
+            n = strlen(s0);
+            l = strlen((u8 *)arg0);
+            if (k != 2) {
+                u8 *p = s1 + n;
+                k = 0;
+                if (p == (u8 *)arg0 + l) {
+                    k = 1;
+                } else {
+                    for (b = kigou_zen_dat; *b != 0; b += 2) {
+                        if (b[0] == p[0] && b[1] == p[1]) {
+                            k = 1;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (k == 0) break;
+            for (j = 0; j < n / 2; j++) {
+                s1[0] = 0x81;
+                s1[1] = 0x96;
+                s1 += 2;
+            }
+        }
+        s0 = kinsoku_tbl[++i];
+    }
+}
 
 static void tk_eff0_mv(PLW *wk) {
     PLW *temp_a2;

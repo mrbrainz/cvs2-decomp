@@ -268,7 +268,143 @@ void nfReload_Texture(s32 arg0, void *arg1) {
     flUnlockTexture(temp_s0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", nfDisp_Sprite);
+M2C_UNK flReloadTexture(s32, void *);
+typedef struct {
+    u8 pad0[0x800];
+    u16 code[2][0x140];
+    u8 flag[2][0x140];
+    u8 kind[2][0x140];
+    u8 col[2][0x140];
+    u8 pad1480[0xC];
+    s32 h;
+    u8 pad1490[4];
+    s32 w;
+    u8 pad1498[0x18];
+    s32 bank;
+    u8 pad14B4[4];
+    f32 sx;
+    f32 sy;
+    f32 alpha;
+    s32 color;
+} NFW;
+M2C_UNK ExpandFont(s16, void *, u8, u8);
+s32 SJisToJisindex(s32);
+M2C_UNK flmatInit(void *);
+void flps0F00(void *);
+M2C_UNK flvecrRotTransPers(f32 *, f32 *);
+s32 nfCheck(s16, s32, s32);
+s32 nfSearch(void);
+s32 check_code(s32);
+s32 check_ascii(s32);
+void nfDisp_Sprite(NFW *nf, f32 x, f32 y, f32 z, u8 *str);
+void nfDisp_Sprite(NFW *nf, f32 x, f32 y, f32 z, u8 *str) {
+    struct {
+        f32 x0, y0, z0; s32 w0;
+        f32 x1, y1, z1; s32 w1;
+        s32 c;
+        f32 u0, v0, u1, v1;
+    } v;
+    s32 mat[16];
+    f32 rt[4];
+    struct { f32 x, y, z; } in;
+    M2C_UNK flReloadTexture(s32, s32 *);
+    s32 tex;
+    s32 len;
+    s32 i;
+    s32 dbl;
+    s32 idx;
+    s16 hi;
+    s16 lo;
+    s16 code;
+    u8 ch;
+    f32 hh;
+    f32 k;
+    f32 two;
+    s16 jis;
+
+    camera_set_on_cockpit2_grid();
+    flmatInit(mat);
+    flSetRenderState(0x19, (s32)mat);
+    in.x = 0.0f;
+    in.y = 0.0f;
+    in.z = -z;
+    flvecrRotTransPers(rt, &in.x);
+    if (Sys->unk_03B[0xB] != 5) {
+        y -= 1.0f;
+    } else {
+        y += 1.0f;
+    }
+    y += -16.0f;
+    *(f32 *)&v.y0 = y;
+    v.y1 = v.y0 + nf->sy * (f32)nf->h;
+    v.z0 = v.z1 = rt[2];
+    v.w1 = 0x3F800000;
+    v.w0 = 0x3F800000;
+    v.c = -1;
+    v.c = (((u32)(255.0f * nf->alpha) & 0xFF) << 0x18) + 0xFFFFFF;
+    if (nf->sx == 1.0f && nf->sy == 1.0f) {
+        draw_bilinear_set(0);
+    } else {
+        draw_bilinear_set(1);
+    }
+    len = strlen((s32 *)str);
+    for (i = 0; i < len; i++) {
+        ch = *str++;
+        if (check_code(ch) != 0) {
+            hi = 0;
+            lo = check_ascii(ch);
+            dbl = 0;
+            v.u1 = 1.0f + (f32)(nf->w * 4) / 2.0f;
+        } else {
+            dbl = 1;
+            i++;
+            hi = (s16)((ch & 0xFF) << 8);
+            lo = *str;
+            v.u1 = (f32)(nf->w * 4);
+            str++;
+        }
+        code = hi | lo;
+        v.v1 = (f32)nf->h;
+        idx = nfCheck(code, 1, nf->color);
+        if (idx < 0) {
+            idx = nfSearch();
+            if (idx < 0) {
+                return;
+            }
+            nf->code[nf->bank][idx] = code;
+            nf->flag[nf->bank][idx] |= 2;
+            nf->flag[nf->bank][idx] &= 0xFB;
+            nf->kind[nf->bank][idx] = 1;
+            nf->col[nf->bank][idx] = *(u8 *)&nf->color;
+            jis = SJisToJisindex(nf->code[nf->bank][idx]);
+            ExpandFont(jis, nf,
+                       nf->kind[nf->bank][idx], nf->col[nf->bank][idx]);
+            nfReload_Texture(idx + nf->bank * 0x140, nf);
+        }
+        v.u0 = (f32)(((idx & 7) << 5) + 1);
+        v.v0 = (f32)((((idx & 0x3F) / 8) << 5) + 1);
+        v.u1 += v.u0;
+        v.v1 += v.v0;
+        v.u0 /= (k = 256.0f);
+        v.v0 /= k;
+        v.u1 /= k;
+        v.v1 /= k;
+        nf->flag[nf->bank][idx] |= 1;
+        hh = 4.0f * (f32)nf->w;
+        v.x0 = x;
+        if (dbl == 0) {
+            v.x1 = x + nf->sx * hh / (two = 2.0f);
+            x += nf->sx * hh / two;
+        } else {
+            v.x1 = x + nf->sx * hh;
+            x += nf->sx * hh;
+        }
+        tex = ((s32 *)TexWork)[((s8 *)TexCtrlWork)[(idx + nf->bank * 0x140) / 64 + 0x930]];
+        flReloadTexture(1, &tex);
+        flSetRenderState(4, tex);
+        flps0F00(&v);
+    }
+}
 
 static void cpChangePaletteFromMemory(s32 arg0);
 extern s32 pl_mt[];
@@ -317,7 +453,6 @@ extern u8 ColorRam[];
 M2C_UNK PaletteConvertRECtoNATIVE(void *, s32, void *);
 static M2C_UNK cpConvertPaletteNative(void *arg0, void *arg1);
 M2C_UNK flLockPalette(s32, u32, void *, s32);
-M2C_UNK flReloadTexture(s32, void *);
 M2C_UNK flUnlockPalette(u32);
 extern u8 ColorRam1[];
 extern PalEnt PalWork[];
