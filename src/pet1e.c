@@ -484,7 +484,7 @@ void pet1e_mv05(void *arg0, void *arg1) {
     pet1e_mv05_jmp__246[M2C_FIELD(arg0, s8 *, 6)]();
 }
 
-void mv05_01(void *, void *);
+void mv05_01(PLW *arg0, PLW *arg1);
 void mv05_00(PLW *arg0, PLW *arg1);
 void mv05_00(PLW *arg0, PLW *arg1) {
     s32 d;
@@ -506,7 +506,34 @@ void mv05_00(PLW *arg0, PLW *arg1) {
     mv05_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_01);
+extern s32 mv05_01_rate_t[];
+extern s16 mv05_01_time_t[3];
+void mv05_01(PLW *arg0, PLW *arg1) {
+    f32 temp_f2;
+    f32 lim;
+    s32 temp_s2;
+
+    ef_char_move(arg0);
+    pl_rate_add(arg0);
+    temp_s2 = arg1->ground_y;
+    temp_f2 = arg0->unk_04C;
+    lim = temp_s2;
+    lim += 64.0f * temp_f2;
+    if ((f32) arg0->pos_y <= lim) {
+        arg0->pos_y = temp_s2 + fptosi(48.0f * temp_f2);
+        arg0->unk_006 += 1;
+        pet1e_char_set(arg0, 0xF);
+        pl_rate_clr(arg1);
+        arg0->vel_x = mv05_01_rate_t[arg0->unk_025];
+        if (arg0->dir != 0) {
+            arg0->vel_x = -arg0->vel_x;
+        }
+        arg0->timer = mv05_01_time_t[arg0->unk_025];
+        arg0->link = pshl1e_set(arg0, 2, 0);
+        CpSnd_wk_vo_Req(arg0, 0x29);
+        arg0->unk_08F = 0;
+    }
+}
 
 void mv05_02(PLW *wk, s32 arg1) {
     u8 temp_v1;
