@@ -293,7 +293,32 @@ check:
     if (i < 0x10) goto body;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_00);
+struct sc00 { f32 f; };
+extern struct sc00 anon_237_003F1180;
+u16 set_col_00(u16 dst, u16 src);
+u16 set_col_00(u16 dst, u16 src) {
+    u8 d[4];
+    u8 s[4];
+    u8 o[4];
+    u8 sh[4];
+    f32 avg;
+    s32 i;
+    u16 col;
+
+    *(struct sc00 *)sh = anon_237_003F1180;
+    for (i = 0; i < 3; i++) {
+        d[i] = (dst >> sh[i]) & 0x1F;
+        s[i] = (src >> sh[i]) & 0x1F;
+    }
+    avg = (f32)(d[0] + d[1] + d[2]) / 3.0f;
+    col = 0x8000;
+    for (i = 0; i < 3; i++) {
+        o[i] = avg * ((f32)(0x1F - s[i]) / 31.0f);
+        o[i] += s[i];
+        col |= o[i] << sh[i];
+    }
+    return col;
+}
 
 u16 set_col_01(u16 arg0, u16 arg1) {
     u8 a[3];
