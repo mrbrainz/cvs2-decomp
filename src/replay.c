@@ -41,7 +41,7 @@ u32 Rnd(void) {
 }
 
 extern u16 Psw[];
-s32 Replay_play_main(s8, SYS *);
+s32 Replay_play_main(s8 arg0, SYS *arg1);
 static s32 Replay_record_main(s8 arg0, SYS *arg1);
 s32 TrainingControll(s8, SYS *);
 static s32 sw_data_conv_sub(s32 id);
@@ -890,9 +890,23 @@ static void Replay_play_sub(s32 id) {
     ((u16 *)&Csw[3])[id * 10] = ((u16 *)&replay_Psw[4])[id * 6];
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_main);
+s32 Replay_play_main(s8 arg0, SYS *arg1) {
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_pause);
+    for (i = 0; i < 2; i++) {
+        Replay_play_sub(i);
+    }
+}
+
+void Replay_play_pause(void);
+void Replay_play_pause(void) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        Replay_play_sub(i);
+    }
+    Sys->unk_03B[0x12] = 3;
+}
 
 void Replay_play_continue(void) {
     Sys->unk_03B[0x12] = 1;
