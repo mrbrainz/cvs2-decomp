@@ -1274,10 +1274,10 @@ void netfile_save_sub_init(void) {
 }
 
 static s32 netfile_save_common(s32 arg0, s32 arg1);
-void netfile_save_sub(s32 unused, s8 arg1);
-void netfile_save_sub(s32 unused, s8 arg1) {
+s32 netfile_save_sub(s32 unused, s8 arg1);
+s32 netfile_save_sub(s32 unused, s8 arg1) {
     mc_w[2] = 0x41;
-    netfile_save_common((s32) arg1, 0);
+    return netfile_save_common((s32) arg1, 0);
 }
 
 s32 bupSaveData(s32);

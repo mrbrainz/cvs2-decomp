@@ -15,7 +15,7 @@ void rate_run();
 void cancel_time_set();
 void pl_rate_clr_y();
 void pl_rate_clr_x();
-void em_super3_ck();
+s32 em_super3_ck();
 
 s32 jp_catch_ck0(PLW *arg0, PLW *arg1, void *arg2);
 s32 jp_catch_check(PLW *arg0, s32 arg1);
@@ -51,9 +51,9 @@ s32 jp_catch_check3(PLW *arg0, s32 arg1) {
     return jp_catch_ck0((PLW *)((s32) arg0), (PLW *)((s32) temp_a1), (void *) arg1);
 }
 
-void jp_catch_check4(s32 a0, s32 arg1);
-void jp_catch_check4(s32 a0, s32 arg1) {
-    jp_catch_ck0((PLW *) a0, (PLW *)(M2C_FIELD(a0, s32 *, 0x3B0)), (void *) arg1);
+s32 jp_catch_check4(s32 a0, s32 arg1);
+s32 jp_catch_check4(s32 a0, s32 arg1) {
+    return jp_catch_ck0((PLW *) a0, (PLW *)(M2C_FIELD(a0, s32 *, 0x3B0)), (void *) arg1);
 }
 
 s32 catch_ck_1(PLW *wk, void *arg1, void *arg2);
@@ -698,8 +698,8 @@ s32 super3_ck(PLW *arg0) {
     return 0;
 }
 
-void em_super3_ck(PLW *wk) {
-    super3_ck(wk);
+s32 em_super3_ck(PLW *wk) {
+    return super3_ck(wk);
 }
 
 s32 super_ck(PLW *arg0);

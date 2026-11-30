@@ -9,9 +9,9 @@ extern s32 vms_busy_control;
 extern s32 vms_busy_flag;
 extern s32 vms_routine;
 void Vms_init();
-void bupCheckNetfile();
+s32 bupCheckNetfile();
 void bupCheckFreeReplay2();
-void bupCheckFreeNetfile2();
+s32 bupCheckFreeNetfile2();
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -41,7 +41,7 @@ typedef struct {
 } sceMcTblGetDir;
 extern sceMcTblGetDir table[];
 s32 ps2McGetDir(s32, s32, char *, s32, sceMcTblGetDir *);
-void bupCheckDatafile();
+s32 bupCheckDatafile();
 
 static void check_out_ck();
 s32 ps2McGetInfo(s32, M2C_UNK);
@@ -127,40 +127,40 @@ m1:
     return -1;
 }
 
-void bupCheckDatafile(void) {
-    vms_file_exist_ck(0);
+s32 bupCheckDatafile(void) {
+    return vms_file_exist_ck(0);
 }
 
 static s32 vms_file_exist_ck2(s32 arg0, s32 arg1);
-void bupCheckDatafile2();
-void bupCheckDatafile2(s32 arg0) {
-    vms_file_exist_ck2(0, arg0);
+s32 bupCheckDatafile2();
+s32 bupCheckDatafile2(s32 arg0) {
+    return vms_file_exist_ck2(0, arg0);
 }
 
-void bupCheckNetfile(void) {
-    vms_file_exist_ck(1);
+s32 bupCheckNetfile(void) {
+    return vms_file_exist_ck(1);
 }
 
-void bupCheckNetfile2();
-void bupCheckNetfile2(s32 arg0) {
-    vms_file_exist_ck2(1, arg0);
+s32 bupCheckNetfile2();
+s32 bupCheckNetfile2(s32 arg0) {
+    return vms_file_exist_ck2(1, arg0);
 }
 
 s32 Vms_check_block(s32 arg0);
-void bupCheckFreeData();
-void bupCheckFreeData(void) {
-    Vms_check_block(0);
+s32 bupCheckFreeData();
+s32 bupCheckFreeData(void) {
+    return Vms_check_block(0);
 }
 
  Vms_check_block2();
 #include "common.h"
 #include "plw.h"
-void bupCheckFreeData2(s32 a0) {
-    Vms_check_block2(a0, 0);
+s32 bupCheckFreeData2(s32 a0) {
+    return Vms_check_block2(a0, 0);
 }
 
-void bupCheckFreeNetfile2(void *a0) {
-    Vms_check_block2(a0, (void *)1);
+s32 bupCheckFreeNetfile2(void *a0) {
+    return Vms_check_block2(a0, (void *)1);
 }
 
 void bupCheckFreeReplay2(void *a0) {
@@ -168,37 +168,37 @@ void bupCheckFreeReplay2(void *a0) {
 }
 
 s32 Vms_save_data(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void bupSaveData();
-void bupSaveData(s32 arg0) {
-    Vms_save_data(0, arg0, 0, 0);
+s32 bupSaveData();
+s32 bupSaveData(s32 arg0) {
+    return Vms_save_data(0, arg0, 0, 0);
 }
 
-void bupSaveNetfile();
-void bupSaveNetfile(s32 arg0) {
-    Vms_save_data(1, arg0, 0, 0);
+s32 bupSaveNetfile();
+s32 bupSaveNetfile(s32 arg0) {
+    return Vms_save_data(1, arg0, 0, 0);
 }
 
-void bupSaveReplay();
-void bupSaveReplay(s32 arg0, s32 arg1) {
-    Vms_save_data(arg1 + 2, arg0, 0, 0);
+s32 bupSaveReplay();
+s32 bupSaveReplay(s32 arg0, s32 arg1) {
+    return Vms_save_data(arg1 + 2, arg0, 0, 0);
 }
 
-void bupSaveEditColor();
-void bupSaveEditColor(s32 arg0, s32 arg1) {
+s32 bupSaveEditColor();
+s32 bupSaveEditColor(s32 arg0, s32 arg1) {
     edit_pl_type = arg1;
-    Vms_save_data(0x16, arg0, 0, 0);
+    return Vms_save_data(0x16, arg0, 0, 0);
 }
 
-void bupSaveEditGroove();
-void bupSaveEditGroove(s32 arg0, s32 arg1) {
+s32 bupSaveEditGroove();
+s32 bupSaveEditGroove(s32 arg0, s32 arg1) {
     edit_grv_type = arg1;
-    Vms_save_data(0x18, arg0, 0, 0);
+    return Vms_save_data(0x18, arg0, 0, 0);
 }
 
 s32 Vms_load_data(s32 arg0, s32 arg1, s32 arg2);
-void bupLoadData();
-void bupLoadData(s32 arg0) {
-    Vms_load_data(0, arg0, 0);
+s32 bupLoadData();
+s32 bupLoadData(s32 arg0) {
+    return Vms_load_data(0, arg0, 0);
 }
 
 void bupLoadNetfile();
@@ -206,14 +206,14 @@ void bupLoadNetfile(s32 arg0) {
     Vms_load_data(1, arg0, 0);
 }
 
-void bupLoadReplay();
-void bupLoadReplay(s32 arg0, s32 arg1) {
-    Vms_load_data(arg1 + 2, arg0, 0);
+s32 bupLoadReplay();
+s32 bupLoadReplay(s32 arg0, s32 arg1) {
+    return Vms_load_data(arg1 + 2, arg0, 0);
 }
 
-void bupLoadReplayInfo();
-void bupLoadReplayInfo(s32 arg0, s32 arg1) {
-    Vms_load_data(arg1 + 0xC, arg0, 0);
+s32 bupLoadReplayInfo();
+s32 bupLoadReplayInfo(s32 arg0, s32 arg1) {
+    return Vms_load_data(arg1 + 0xC, arg0, 0);
 }
 
 void bupLoadEditColor();
@@ -222,10 +222,10 @@ void bupLoadEditColor(s32 arg0, s32 arg1) {
     Vms_load_data(0x16, arg0, 0);
 }
 
-void bupLoadEditColorBuff();
-void bupLoadEditColorBuff(s32 arg0, s32 arg1) {
+s32 bupLoadEditColorBuff();
+s32 bupLoadEditColorBuff(s32 arg0, s32 arg1) {
     edit_pl_type = arg1;
-    Vms_load_data(0x17, arg0, 0);
+    return Vms_load_data(0x17, arg0, 0);
 }
 
 void bupLoadEditGroove();
@@ -234,10 +234,10 @@ void bupLoadEditGroove(s32 arg0, s32 arg1) {
     Vms_load_data(0x18, arg0, 0);
 }
 
-void bupLoadEditGrooveBuff();
-void bupLoadEditGrooveBuff(s32 arg0, s32 arg1) {
+s32 bupLoadEditGrooveBuff();
+s32 bupLoadEditGrooveBuff(s32 arg0, s32 arg1) {
     edit_grv_type = arg1;
-    Vms_load_data(0x19, arg0, 0);
+    return Vms_load_data(0x19, arg0, 0);
 }
 
 void Vms_init(void) {

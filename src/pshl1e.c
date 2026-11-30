@@ -22,8 +22,8 @@ M2C_UNK Push_hitck();
 void pshl1e_ers();
 
 static void pshl1e_move();
-void pshl1e_set(void *arg0, s8 arg1, s8 arg2);
-void pshl1e_set(void *arg0, s8 arg1, s8 arg2) {
+void *pshl1e_set(void *arg0, s8 arg1, s8 arg2);
+void *pshl1e_set(void *arg0, s8 arg1, s8 arg2) {
     void *temp_s0;
     void *temp_v0;
 
@@ -48,6 +48,7 @@ void pshl1e_set(void *arg0, s8 arg1, s8 arg2) {
         M2C_FIELD(temp_s0, u8 *, 0x1D6) += 1;
     }
     M2C_FIELD(temp_s0, void **, 0x3AC) = temp_v0;
+    return temp_v0;
 }
 
 static void pshl1e_move();
