@@ -736,7 +736,7 @@ static void CS_PauseMove02(void *arg0) {
         CS_PauseMove020();
         break;
     case 1:
-        CS_PauseMove021();
+        CS_PauseMove021(arg0);
         break;
     case 2:
         CS_PauseMove022();
