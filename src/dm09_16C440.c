@@ -258,12 +258,87 @@ typedef struct {
 typedef struct { f32 x, y, z; } sp_v3;
 void dm09_sp_calc_ss(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3);
 void dm09_sp_calc_as(sp_v3 *arg0, sp_v3 *arg1, sp_v3 *arg2, s16 arg3);
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0005);
+void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2);
+void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n);
+void dm09_pos_add();
+void dm09_00_0005(PLW *wk);
+void dm09_00_0005(PLW *wk) {
+    f32 sp30[4];
+    f32 sp40[4];
+    f32 sp50[4];
+    PLW *temp_s0;
+    s8 temp_a2;
+    f32 al;
+
+    temp_a2 = wk->unk_004;
+    temp_s0 = wk->owner;
+    switch (temp_a2) {
+    case 0:
+        if (temp_s0->timer < wk->timer) break;
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+        wk->timer = temp_s0->timer;
+        switch (wk->unk_020) {
+        case 5:
+            dm09_dist_calc(sp30, &wk->unk_030, &wk->unk_070);
+            dm09_sp_calc_us((PLW *) sp30, (f32 *)&wk->unk_054, (s32 *)&wk->unk_070, (s16)(wk->timer2 - wk->timer));
+            break;
+        case 6:
+            dm09_dist_calc(sp40, &wk->unk_030, &wk->unk_070);
+            dm09_sp_calc_as((sp_v3 *)sp40, (sp_v3 *)&wk->unk_054, (sp_v3 *)&wk->unk_070, (s16)(wk->timer2 - wk->timer));
+            break;
+        case 7:
+            dm09_dist_calc(sp50, &wk->unk_030, &wk->unk_070);
+            dm09_sp_calc_ss((Vec3f *)sp50, (Vec3f *)&wk->unk_054, (Vec3f *)&wk->unk_070, (s16)(wk->timer2 - wk->timer));
+            break;
+        }
+    case 1:
+        if (temp_s0->timer >= wk->timer2) {
+            wk->unk_004 += 1;
+            break;
+        }
+        dm09_pos_add(&wk->unk_030, &wk->unk_054, &wk->unk_070);
+        break;
+    case 2:
+        if (temp_s0->timer < (s16)(u8)wk->unk_08F) break;
+        wk->timer = 5;
+        wk->unk_004 += 1;
+        if (wk->unk_022 != 0) {
+            al = wk->scale_x;
+            wk->unk_054 = al / wk->timer;
+            al = wk->scale_y;
+            wk->unk_058 = al / wk->timer;
+            al = wk->scale_z;
+            wk->unk_05C = al / wk->timer;
+        } else {
+            wk->disp_flags |= 0x20;
+            wk->alpha = 1.0f;
+            al = wk->alpha;
+            wk->unk_054 = al / wk->timer;
+        }
+    case 3:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        if (wk->unk_022 != 0) {
+            wk->scale_x = wk->scale_x - wk->unk_054;
+            wk->scale_y = wk->scale_y - wk->unk_058;
+            wk->scale_z = wk->scale_z - wk->unk_05C;
+            break;
+        }
+        wk->alpha = wk->alpha - wk->unk_054;
+        break;
+    case 4:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0008);
 
-void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2);
-void dm09_sp_calc_us(PLW *wk, f32 *out, s32 *iv, s32 n);
 void dm09_00_0011(PLW *wk);
 void dm09_00_0011(PLW *wk) {
     f32 sp30[3];
@@ -480,7 +555,6 @@ void dm09_sp_calc_as(sp_v3 *arg0, sp_v3 *arg1, sp_v3 *arg2, s16 arg3) {
   arg1->z = (arg2->z = sp.z / ((f32) ((s16) sum)));
 }
 
-void dm09_pos_add();
 void dm09_pos_add(void *arg0, void *arg1, void *arg2) {
     struct { s8 p[0x4]; f32 v; } *fa_arg0_4;
     struct { s8 p[0x8]; f32 v; } *fa_arg0_8;
