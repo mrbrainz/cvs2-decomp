@@ -164,23 +164,6 @@
     "done_when": "Each character's script runs to completion without Unimplemented or STALL with identical hashes on two runs; any wrong sprite, effect or sound is filed as a ticket with the replay attached."
    },
    {
-    "id": "P140",
-    "order": 25.5,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P89"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Game-mode sweep (P89, in progress)"
-    ],
-    "title": "Port credit as the first entry of the staff roll: Decomp & Port - Mr Brainz and LLM Vibes",
-    "description": "User request 2026-11-26: the ending staff roll (reached at about flip 29000 of the P89 arcade run, try/scratch/p89/arcade_mash.pad with the one-hit test aid) should open with a heading DECOMP & PORT and the names MR BRAINZ and LLM VIBES, before the game's first entry. Find how the staff roll stores and draws its entries (table address and draw function required), then add the entry from our code at runtime (an override or a host-side insert); the disc image and its data stay untouched and nothing byte-derived from the disc is committed. The existing entries keep their order and timing after the new one; the roll grows by one entry rather than overlapping. Uses the game's own staff-roll font and colours (red heading, white names).",
-    "done_when": "A PNG of the arcade staff roll in the cvs2 player shows DECOMP & PORT / MR BRAINZ / LLM VIBES as the first entry in the game's style, followed by the unchanged original roll; P68 parity unchanged; table and draw addresses recorded in port/recomp/README.md."
-   },
-   {
     "id": "P105",
     "order": 53.5,
     "phase": "Q9",
@@ -1189,6 +1172,7 @@
    "P136",
    "P137",
    "P139",
+   "P140",
    "P141",
    "P142",
    "P143",

@@ -1020,6 +1020,24 @@
   "note": "2026-11-26: every selectable mode reached its exit on the O1 recomp hybrid with no Unimplemented or STALL (port/recomp/README.md Game-mode sweep (P89), pads in port/recomp/modes): arcade to boss, ending, staff roll, name entry and ranking; survival 40 wins to RESULT; training pause menu EXIT to title; VS match to result, replay save to card and replay playback; color edit; all six option pages with TIME LIMIT applied in the next fight; groove edit unlocked by the arcade clear, Circle cancels, EXIT to mode select. Mode tables mode_nml_tbl 0x3CAED0 / mode_sec_tbl 0x3CAED8 (MainMenu 0x151DB0); network id 5 is in neither table, so the game hides it. Test aid CVS2_TEST_ONE_HP / --one-hp and CVS2_TEST_FULL_HP / --full-hp added (27dab4a1). Static after the staff roll UNVERIFIED against PCSX2."
  },
  {
+  "id": "P140",
+  "order": 25.5,
+  "phase": "Q9",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P89"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md Game-mode sweep (P89, in progress)"
+  ],
+  "title": "Port credit as the first entry of the staff roll: Decomp & Port - Mr Brainz & LLM Vibes",
+  "description": "User request 2026-11-26: the ending staff roll (reached at about flip 29000 of the P89 arcade run, try/scratch/p89/arcade_mash.pad with the one-hit test aid) should open with a heading DECOMP & PORT and the names MR BRAINZ & LLM VIBES, before the game's first entry. Find how the staff roll stores and draws its entries (table address and draw function required), then add the entry from our code at runtime (an override or a host-side insert); the disc image and its data stay untouched and nothing byte-derived from the disc is committed. The existing entries keep their order and timing after the new one; the roll grows by one entry rather than overlapping. Uses the game's own staff-roll font and colours (red heading, white names).",
+  "done_when": "A PNG of the arcade staff roll in the cvs2 player shows DECOMP & PORT / MR BRAINZ / LLM VIBES as the first entry in the game's style, followed by the unchanged original roll; P68 parity unchanged; table and draw addresses recorded in port/recomp/README.md.",
+  "note": "2026-11-30: done. staff_roll01 0x2D3040 wrapped in probe.cpp (probe and cvs2): on the roll start it copies our 7 lines plus staff_tbl 0x398B90 (from guest RAM) to 0xC0000 and repoints staff_ptr 0x3F25FC; & is glyph 0x48. Arcade run (arcade_mash.pad, one-hit p2): credit at flip 21500 in the game style above CAPCOM VS. SNK 2, game entries 280 flips later, roll end 32754 vs 32474; P68 parity unchanged. PNG from the O1 probe (same hook as cvs2), not a cvs2 window capture. Music fit against the longer roll UNVERIFIED. port/recomp/README.md Port credit in the staff roll (P140)."
+ },
+ {
   "id": "P110",
   "order": 26,
   "phase": "Q9",
