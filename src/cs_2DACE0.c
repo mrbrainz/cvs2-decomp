@@ -767,7 +767,7 @@ static void CS_PauseMove012(void *arg0) {
 static void CS_PauseMove020();
 static void CS_PauseMove022();
 extern s32 SystemSleep;
-M2C_UNK CS_PauseMove021();
+static M2C_UNK CS_PauseMove021(CS_PAUSE_WORK *wk);
 static void CS_PauseDraw02(void);
 static void CS_PauseMove02(void *arg0) {
     switch (M2C_FIELD(arg0, s8 *, 0xD)) {
@@ -791,7 +791,38 @@ static void CS_PauseMove020(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xF) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove021);
+s32 joy_cancel_ck_each(s8);
+M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
+static M2C_UNK CS_PauseMove021(CS_PAUSE_WORK *wk) {
+    s32 i;
+    u16 pad;
+
+    i = (wk->unk_00 & 1) ? 0 : 1;
+    pad = Psw[2 + i * 10] | Psw[8 + i * 10];
+    if (joy_ok_ck_each((s8) i) != 0) {
+        if (wk->unk_0F == 0) {
+            wk->unk_0D++;
+            wk->unk_20[0] = 0x5A;
+            pause_se(0x92, 0);
+            screen_fade_set(0, 0x3C, 1);
+            Sys->unk_134[1] = 1;
+            return;
+        }
+        goto cancel;
+    }
+    if (joy_cancel_ck_each((s8) i) != 0) {
+cancel:
+        wk->unk_0C = 0;
+        wk->unk_0D = 0;
+        wk->unk_18 = 0;
+        pause_se(0x93, 0);
+        return;
+    }
+    if (pad & 0xC) {
+        wk->unk_0F ^= 1;
+        pause_se(0x91, 0);
+    }
+}
 
 M2C_UNK CS_SoftReset(M2C_UNK);
 static void CS_PauseMove022(void *arg0) {
@@ -949,7 +980,6 @@ static s32 get_pad_type(s32 arg0) {
     return r;
 }
 
-s32 joy_cancel_ck_each(s8);
 extern s8 p03_max[];
 extern s8 p03_key[];
 static void CS_PauseMove031_sub(s32 arg0, s32 i);
@@ -1293,7 +1323,6 @@ static void CS_PauseMove05(void *arg0) {
     SysTransSet((s32 *) CS_PauseDraw00);
 }
 
-M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
 static void CS_PauseMove050(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
     M2C_FIELD(arg0, s16 *, 0x20) = 0;
