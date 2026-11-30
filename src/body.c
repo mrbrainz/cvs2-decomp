@@ -1933,7 +1933,17 @@ s32 player_face_type_check(s32 arg0, u32 arg1) {
     return 0;
 }
 
-void oder_sel_sub(s32);
+/* order-select state at PLW+0x490 (oder_sel_sub 0x195370) */
+typedef struct {
+    s8 step;
+    s8 wait;
+    s8 sel[4];
+    s8 ord[4];
+    s8 n;
+    s8 max;
+    s16 time;
+} OderWork;
+void oder_sel_sub(PLW *);
 static void oder_select(void) {
     s32 uninit_a1;
     s16 temp_v1;
@@ -1943,8 +1953,8 @@ static void oder_select(void) {
     temp_a0 = Sys->unk_000[5];
     switch (temp_a0) {                              /* irregular */
     case 0:
-        oder_sel_sub((s32) player_work);
-        oder_sel_sub((s32) &player_work[1]);
+        oder_sel_sub(player_work);
+        oder_sel_sub(&player_work[1]);
         if (Sys->unk_000[6] == 3) {
             M2C_FIELD(Sys, s16 *, 0x12) = 0x3C;
             Sys->unk_000[5] += 1;
@@ -1961,7 +1971,130 @@ static void oder_select(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", oder_sel_sub);
+void oder_sel_sub(PLW *wk) {
+    s8 r;
+    s8 i;
+    s8 j;
+    s32 bit;
+    s8 st;
+
+    st = ((OderWork *)&wk->unk_490)->step;
+    switch (st) {
+    case 0:
+        if (Sys->unk_03B[0xB] == 7) {
+            if (Sys->unk_03B[0x1E] != 0) {
+                load_req_player(wk, wk->unk_518[4 + wk->unk_518[0xC]], 0);
+            }
+            Sys->unk_000[6] |= 1 << wk->unk_548;
+            ((OderWork *)&wk->unk_490)->step = 3;
+            goto finish;
+        }
+        ((OderWork *)&wk->unk_490)->step = st + 1;
+        ((OderWork *)&wk->unk_490)->time = 0xB4;
+        wk->unk_518[0xC] = 0;
+        ((OderWork *)&wk->unk_490)->sel[0] = 0;
+        wk->unk_518[0xD] = 1;
+        ((OderWork *)&wk->unk_490)->sel[1] = 1;
+        wk->unk_518[0xE] = 2;
+        ((OderWork *)&wk->unk_490)->sel[2] = 2;
+        ((OderWork *)&wk->unk_490)->n = 0;
+        ((OderWork *)&wk->unk_490)->max = wk->unk_518[0x15];
+        if ((Sys->unk_03B[0xB] == 0 && Sys->unk_03B[0x13] == 1) || (Sys->unk_03B[0xB] == 2 && Sys->unk_03B[0x13] == 1) || Sys->unk_03B[0xB] == 3) {
+            if (Sys->unk_03B[0x1E] != 0) {
+                load_req_player(wk, wk->unk_518[4], 0);
+            }
+            goto finish;
+        }
+        bit = 1 << wk->unk_548;
+        if ((Sys->unk_03B[0xC8] & bit) && wk->unk_518[0x15] != 1) {
+            if (Sys->unk_03B[0xB] != 2) {
+                break;
+            }
+            if (wk->unk_549 == 0) {
+                break;
+            }
+        }
+        M2C_FIELD(Sys, s16 *, 0x16) |= bit;
+        Dm03_set10(wk);
+        CpSnd_cm_sd_Req((u8)(wk->unk_548 + 0x78), 8);
+        if (Sys->unk_03B[0x1E] != 0) {
+            load_req_player(wk, wk->unk_518[4], 0);
+        }
+        goto finish;
+    case 1:
+        if (wk->unk_4EC[2] & 0x8000) {
+            M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->unk_548;
+            Dm03_set10(wk);
+            CpSnd_cm_sd_Req((u8)(wk->unk_548 + 0x78), 8);
+            if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->n == 0) {
+                load_req_player(wk, wk->unk_518[4], 0);
+            }
+            goto finish;
+        }
+        if (--((OderWork *)&wk->unk_490)->time >= 0 && ((OderWork *)&wk->unk_490)->n != ((OderWork *)&wk->unk_490)->max) {
+            r = oder_shot_ck(wk);
+            if (r < 0) {
+                break;
+            }
+            if (((OderWork *)&wk->unk_490)->sel[(s8)r] < 0) {
+                break;
+            }
+            CpSnd_cm_sd_Req((u8)(wk->unk_548 + 0x78), 8);
+            Dm03_set10(wk);
+            ((OderWork *)&wk->unk_490)->step++;
+            ((OderWork *)&wk->unk_490)->wait = 0x10;
+            M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->unk_548;
+            if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->n == 0) {
+                load_req_player(wk, wk->unk_518[4 + (s8)r], 0);
+            }
+            ((OderWork *)&wk->unk_490)->ord[((OderWork *)&wk->unk_490)->n] = r;
+            ((OderWork *)&wk->unk_490)->sel[(s8)r] = -1;
+            ((OderWork *)&wk->unk_490)->n++;
+            if (((OderWork *)&wk->unk_490)->n + 1 != ((OderWork *)&wk->unk_490)->max) {
+                break;
+            }
+            for (j = 0, i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
+                if (((OderWork *)&wk->unk_490)->sel[i] >= 0) {
+                    ((OderWork *)&wk->unk_490)->ord[((OderWork *)&wk->unk_490)->n + j] = ((OderWork *)&wk->unk_490)->sel[i];
+                    j++;
+                }
+            }
+            for (i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
+                wk->unk_518[0xC + i] = ((OderWork *)&wk->unk_490)->ord[i];
+            }
+            Sys->unk_000[6] |= 1 << wk->unk_548;
+            ((OderWork *)&wk->unk_490)->step = 3;
+            break;
+        }
+        if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->time < 0 && ((OderWork *)&wk->unk_490)->n == 0) {
+            load_req_player(wk, wk->unk_518[4], 0);
+        }
+    finish:
+        for (j = 0, i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
+            if (((OderWork *)&wk->unk_490)->sel[i] >= 0) {
+                ((OderWork *)&wk->unk_490)->ord[((OderWork *)&wk->unk_490)->n + j] = ((OderWork *)&wk->unk_490)->sel[i];
+                j++;
+            }
+        }
+        for (i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
+            wk->unk_518[0xC + i] = ((OderWork *)&wk->unk_490)->ord[i];
+        }
+        Sys->unk_000[6] |= 1 << wk->unk_548;
+        ((OderWork *)&wk->unk_490)->step = 3;
+        if (Sys->unk_03B[0xB] == 5) {
+            com_load_set(1);
+        }
+        break;
+    case 2:
+        if (--((OderWork *)&wk->unk_490)->wait < 0) {
+            ((OderWork *)&wk->unk_490)->step = 1;
+            ((OderWork *)&wk->unk_490)->wait = 0;
+        }
+        break;
+    case 3:
+        break;
+    }
+}
 
 static s32 oder_shot_ck();
 static s32 oder_shot_ck(void *arg0) {
