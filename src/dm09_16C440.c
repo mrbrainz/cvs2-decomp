@@ -250,6 +250,14 @@ void dm09_00_0004(PLW *wk) {
     }
 }
 
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+typedef struct { f32 x, y, z; } sp_v3;
+void dm09_sp_calc_ss(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3);
+void dm09_sp_calc_as(sp_v3 *arg0, sp_v3 *arg1, sp_v3 *arg2, s16 arg3);
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0005);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0008);
@@ -413,11 +421,6 @@ void dm09_00_0013(PLW *wk) {
     }
 }
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2) {
     Vec3f a;
     Vec3f b;
@@ -469,8 +472,6 @@ void dm09_sp_calc_ss(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
 }
 
 
-typedef struct { f32 x, y, z; } sp_v3;
-void dm09_sp_calc_as(sp_v3 *arg0, sp_v3 *arg1, sp_v3 *arg2, s16 arg3);
 void dm09_sp_calc_as(sp_v3 *arg0, sp_v3 *arg1, sp_v3 *arg2, s16 arg3) {
   sp_v3 sp = *arg0;
   s32 sum = arg3 + ((arg3 * (arg3 - 1)) / 2);
