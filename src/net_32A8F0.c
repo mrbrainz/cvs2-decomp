@@ -11,7 +11,7 @@ void net_vs_room_obj_init(void) {
 void tk_eff_dummy();
 static void net_vs_room_obj01_mv(u8 *w);
 static void net_vs_room_obj02_mv(u8 *w);
-extern s32 net_vs_room_obj03_mv[];
+static void net_vs_room_obj03_mv(u8 *w);
 static void net_vs_room_obj04_mv(u8 *w);
 static void net_vs_room_obj05_mv(u8 *w);
 void net_vs_room_obj(void);
@@ -104,7 +104,44 @@ static void net_vs_room_obj02_mv(u8 *w) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj03_mv);
+static void net_vs_room_obj03_mv(u8 *w) {
+    extern s8 RoomDispCount;
+    extern char anon_136_003DFE60[];
+    extern char *marubatsu_tbl[2];
+    extern char *sonota_tbl;
+    void nfSetScale(f32, f32);
+    void nfSetColor(s32);
+    void nfDisp(f32, f32, f32, char *);
+    s32 sprintf(char *, const char *, ...);
+    char buf[0x10];
+    u32 i;
+    s32 cnt;
+    s32 v;
+    u8 *p;
+    f32 y;
+
+    v = (RoomDispCount >= 0xA) ? 0xA : RoomDispCount;
+    cnt = (s8)v;
+    nfSetScale(1.0f, 1.0f);
+    p = RoomInfo;
+    for (i = 0; (s32)(i & 0xFF) < (s8)cnt; i = (i + 1) & 0xFF) {
+        nfSetColor(0);
+        nfDisp(35.0f, y = 96.0f + 31.5f * (f32)i, 1245.0f, (char *)(p + 8));
+        nfSetColor(0x17);
+        sprintf(buf, anon_136_003DFE60, *(u16 *)(p + 2));
+        nfDisp(278.0f, y, 1245.0f, buf);
+        nfSetColor(0);
+        nfDisp(315.0f, y, 1245.0f, sonota_tbl);
+        if (p[4] == 3) {
+            nfSetColor(0x16);
+            nfDisp(340.0f, y, 1245.0f, marubatsu_tbl[0]);
+        } else {
+            nfSetColor(5);
+            nfDisp(340.0f, y, 1245.0f, marubatsu_tbl[1]);
+        }
+        p += 0x48;
+    }
+}
 
 extern s8 RoomPageNo;
 extern u8 room_page_pos_tbl[];
