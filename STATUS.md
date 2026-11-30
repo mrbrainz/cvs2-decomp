@@ -1005,3 +1005,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | push_q | 0x002C88E0 | matched | D38: count-down pointer loop |
 | esel_crsini_set | 0x002E1420 | matched | D38: cursor_sub2's Sys+0x164 form, chained dr = dc |
 | esel_sel_col | 0x002E41A0 | matched | D38: (u16)((u32)sw & 0x8770) mask, SelectWork.unk_06[pl = wk->unk_548], s32 sy assigned in the case-0x8000 test and in the CS_net_vsconf sum (index-first addu), extern s32 ColPlayer[2] |
+| esel_init_sub | 0x2E1030 | matched | D38: mode held in a u32 local ((m = sw->unk_1F) == 5, then d = m - 2; d < 3) so the subtract needs no andi; explicit return; closing the innermost tail arm makes MWCC move (not copy) successor instructions into branch slots, which removes the duplicated subtract and puts the a0 move in the beq slot before jal next_stage_set |

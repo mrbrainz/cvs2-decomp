@@ -277,7 +277,7 @@ static void esel_sub_main(void) {
     easy_sel_main_jmp__66[SelectWork.unk_00]();
 }
 
-M2C_UNK esel_init_sub();
+void esel_init_sub(void);
 M2C_UNK sdSelVoiceLoadN();
 void esel_init(void);
 void esel_init(void) {
@@ -490,7 +490,64 @@ void esel_ewait(void) {
     Work_chain_init(5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_init_sub);
+extern s8 stage_type;
+extern s16 Psw[];
+void next_stage_set(PLW *wk);
+void esel_init_sub(void);
+void esel_init_sub(void) {
+    SELECT_WORK *sw;
+    s32 i;
+    PLW *wk;
+    s32 n;
+    s8 t;
+    u32 m;
+
+    sw = &SelectWork;
+    SelectWork.unk_18 = Sys->unk_126[5];
+    SelectWork.unk_1C = 0;
+    CS_Train_Work.unk_1B = 0;
+    if (SelectWork.unk_1F == 1 || (m = sw->unk_1F) == 5) {
+        Sys->unk_03B[0xC9] = 3;
+    } else if ((u32)(m - 2) < 3) {
+        Sys->unk_03B[0xC9] = Sys->unk_000[0x2D];
+        sw->unk_18 = 1;
+    }
+    sw->unk_1C |= (u8)Sys->unk_03B[0xC9];
+    player_work[0].opp = &player_work[1];
+    player_work[1].opp = &player_work[0];
+    player_work[0].unk_4D2[6] = 1;
+    player_work[1].unk_4D2[6] = 2;
+    player_work[0].unk_548 = 0;
+    player_work[1].unk_548 = 1;
+    stage_type = 0;
+    if (SelectWork.unk_1F == 4) {
+        player_work[0].unk_4EC = (u16 *)Psw;
+        player_work[1].unk_4EC = (u16 *)(Psw + 0xA);
+    }
+    sw->unk_0A = 0xFFFF;
+    if (SelectWork.unk_1F == 5) {
+        sw->unk_0A = 0x258;
+    }
+    for (wk = player_work, i = 0; i < 2; i++, wk++) {
+        if ((Sys->unk_03B[0xC9] & wk->unk_4D2[6]) || sw->unk_1F == 3) {
+            esel_sanka_ini(wk, i);
+            if ((sw->unk_1C | Sys->unk_03B[0xC8]) != 3 && sw->unk_1F != 3) {
+                next_stage_set(wk);
+            }
+        }
+    }
+    if (sw->unk_1F == 0) {
+        t = Sys->unk_03B[0xC8];
+        if (t != 0) {
+            n = (((s8)t & 1) == 0) ? 1 : 0;
+            player_work[n].vel_y = 6;
+            player_work[n].unk_004 = 0;
+            sw->unk_04[n] = 3;
+            stage_type = Rnd() % 7U;
+            return;
+        }
+    }
+}
 
 extern s32 cursor_point[][2];
 static M2C_UNK esel_sanka_ini(PLW *arg0, M2C_UNK arg1) {

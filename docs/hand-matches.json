@@ -19946,6 +19946,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "esel_init_sub@0x2E1030",
+   "function": "esel_init_sub",
+   "address": "0x2E1030",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/esel.c",
+   "note": "D38: mode held in a u32 local ((m = sw->unk_1F) == 5, then d = m - 2; d < 3) so the subtract needs no andi; explicit return; closing the innermost tail arm makes MWCC move (not copy) successor instructions into branch slots, which removes the duplicated subtract and puts the a0 move in the beq slot before jal next_stage_set",
+   "evidence": [
+    "src/esel.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
