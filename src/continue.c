@@ -139,7 +139,86 @@ void continue_exit(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_cont);
+s8 Pl_color_set(s32, s32);
+M2C_UNK next_stage_set(PLW *);
+void continue_cont(void);
+void continue_cont(void) {
+    s32 var_a0;
+    s32 temp_v1;
+    s32 temp_s0;
+    s32 var_s3;
+    s8 temp_a0;
+
+    cont_cnt -= 1;
+    if (cont_cnt <= 0) {
+        if (Sys->unk_126[3] == 0) {
+            Sys->unk_000[2] = 0;
+            Sys->unk_000[3] = 0;
+            Sys->unk_000[4] = 0;
+            Sys->unk_000[3] = 0;
+            Sys->unk_000[5] = 0;
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[7] = 0;
+            Sys->unk_03B[0xD7] = 0;
+            return;
+        }
+        if (!(Sys->unk_03B[0xCA] & Sys->unk_03B[0xC9])) {
+            Sys->unk_000[2] = 0;
+            Sys->unk_000[3] = 0;
+            Sys->unk_000[4] = 0;
+            Sys->unk_000[3] = 0;
+            Sys->unk_000[5] = 0;
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[7] = 0;
+            Sys->unk_03B[0xD7] = 0;
+            return;
+        }
+        Sys->unk_000[2] = 2;
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[7] = 0;
+        Sys->unk_03B[0xD7] = 0;
+        Sys->unk_03B[0xE9] = 0;
+        M2C_FIELD(Sys, s16 *, 0x11C) = 0;
+        Sys->unk_032 = 0;
+        Sys->unk_033[0] = 0;
+        M2C_FIELD(Sys, s32 *, 0x15C) = 0;
+        Sys->unk_03B[0xE3] = 0;
+        M2C_FIELD(Sys, s8 *, 0x17F) = 0;
+        player_work->unk_518[0xC] = 0;
+        player_work->unk_518[0xD] = 1;
+        player_work->unk_518[0xE] = 2;
+        player_work[1].unk_518[0xC] = 0;
+        player_work[1].unk_518[0xD] = 1;
+        player_work[1].unk_518[0xE] = 2;
+        player_work->unk_518[0x16] = 0;
+        player_work[1].unk_518[0x16] = 0;
+        Sys->unk_03B[0xC8] |= Sys->unk_03B[0xC9];
+        Sys->unk_03B[0xC9] = 0;
+        Sys->unk_032 = 0;
+        if (Sys->unk_03B[0xB] == 0) {
+            Sys->unk_03B[0x19] = Sys->unk_033[4];
+        }
+        temp_a0 = Sys->unk_03B[0xC8];
+        if (temp_a0 != 3) {
+            temp_s0 = !(temp_a0 & 1) ? 0 : 1;
+            temp_v1 = 1 - temp_s0;
+            next_stage_set(&player_work[temp_v1]);
+            for (var_a0 = 0; var_a0 < 3; var_a0++) {
+                player_work[temp_s0].unk_518[8 + var_a0] = -1;
+            }
+            for (var_s3 = 0; var_s3 < 3; var_s3++) {
+                player_work[temp_s0].unk_518[8 + var_s3] = Pl_color_set(temp_s0, var_s3);
+            }
+            if ((Sys->unk_03B[0xE3] != 0) || (player_work[temp_v1].unk_518[0x17] >= 5)) {
+                load_req_player_face(3 - Sys->unk_03B[0xC8]);
+            }
+        }
+    }
+}
 
 static void cont_set_move(void *arg0) {
     cont_move_jp__150[M2C_FIELD(arg0, s8 *, 0x23)]();
