@@ -81,7 +81,7 @@ void hr_put00(void) {
     } while (var_s2 < 5);
 }
 
-M2C_UNK hr_put_wins(M2C_UNK, s32, s32);
+static M2C_UNK hr_put_wins(M2C_UNK arg0, s32 arg1, s32 arg2);
 void hr_put01(void);
 void hr_put01(void) {
     s32 temp_s0;
@@ -258,7 +258,60 @@ static M2C_UNK hr_put_gp01(M2C_UNK arg0, s32 arg1, s32 arg2) {
     GTrPrint(arg0, arg1, 8, buf);
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_wins);
+extern char anon_243_003CCA00[];
+extern char anon_244_003CCA10[];
+extern char anon_245_003CCA18[];
+extern char anon_246_003CCA20[];
+extern char anon_247_003CCA28[];
+static M2C_UNK hr_put_wins(M2C_UNK arg0, s32 arg1, s32 arg2) {
+    char buf[16];
+    s8 *p;
+    s16 m;
+    s32 i;
+    char *q;
+    s32 n;
+    s32 x;
+
+    m = *(s16 *)((u8 *)Sys + 0x16);
+    p = RankingWork.v_s8 + m * 0x160;
+    if ((u32)(m - 6) < 2U) {
+        n = *(s16 *)((s8 *)((arg2 << 5) + (s32)p) + 0x18);
+        if (n >= 999) {
+            n = 999;
+        }
+    } else {
+        n = (p + (arg2 << 5))[6];
+        if (n >= 99) {
+            n = 99;
+        }
+    }
+    if (m == 6 && n >= 0x30) {
+        strcpy(buf, anon_243_003CCA00);
+        x = arg0 - 0x28;
+        for (i = 0, q = buf; i < 16; i++, q++, x += 0x16) {
+            if (*q == 0) break;
+            GTrPrint(x, arg1, 0xD, anon_173_003CC9D0, *q);
+        }
+    } else {
+        if (m == 7) {
+            sprintf(buf, anon_244_003CCA10, n);
+            x = arg0 + 0x18;
+        } else {
+            sprintf(buf, anon_245_003CCA18, n);
+            x = arg0;
+        }
+        q = buf;
+        for (i = 0; i < 16; i++, q++, arg0 += 0x18) {
+            if (*q == 0) break;
+            GTrPrint(arg0, arg1, 0xD, anon_173_003CC9D0, *q);
+        }
+        if (n < 2) {
+            GTrPrint(x + 0x40, arg1 + 8, 8, anon_246_003CCA20);
+        } else {
+            GTrPrint(x + 0x40, arg1 + 8, 8, anon_247_003CCA28);
+        }
+    }
+}
 
 extern char anon_255_003CCA30[];
 extern char anon_256_003CCA38[];

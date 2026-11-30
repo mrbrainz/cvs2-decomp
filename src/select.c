@@ -146,7 +146,54 @@ loop_check:
     return (M2C_UNK *)outbuf;
 }
 
-INCLUDE_ASM("asm/nonmatchings/select", kh_learn);
+M2C_UNK *raw_newwd(s32 arg0, s32 arg1, M2C_UNK arg2);
+typedef struct KN { s32 f0; struct KN *w; s32 pad; struct KN *next; } KN;
+typedef struct { s32 p0; s32 p1; s64 *p; u16 h; } KS;
+M2C_UNK dic_learn(s64, u16, void *, s32);
+M2C_UNK dic_newlearn(void *, void *, s32);
+extern s64 wdsbuf[];
+void kh_learn(s32 a0, s32 a1, KS *a2, KN *a3);
+void kh_learn(s32 a0, s32 a1, KS *a2, KN *a3) {
+    s64 *s0;
+    u64 prev;
+    u64 v;
+    s32 n;
+    s64 *w;
+    s64 *t0;
+
+    if (a2->h == -1U) {
+        t0 = 0;
+    } else {
+        t0 = a2->p;
+        if (t0 == 0) return;
+    }
+    s0 = wdsbuf;
+    if (a3 == 0 || a3 == (KN *)-1) {
+        if (t0 != 0) {
+            *s0 = t0[1];
+            s0 += 1;
+        }
+    } else {
+        prev = 0xFFFFFFFFFFFFFFFFLL;
+        do {
+            w = *(s64 **)((u8 *)a3 + 4);
+            if (w != 0) {
+                v = w[1];
+                if (v != -1 && v != prev) {
+                    *s0 = v;
+                    s0++;
+                    prev = v;
+                }
+            }
+            a3 = *(KN **)((u8 *)a3 + 0xC);
+        } while (a3 != 0);
+    }
+    if (t0 == 0) {
+        dic_newlearn(raw_newwd(a0, a1, (M2C_UNK)a2), wdsbuf, s0 - wdsbuf);
+    } else {
+        dic_learn(t0[1], a2->h, wdsbuf, s0 - wdsbuf);
+    }
+}
 
 typedef struct {
     s8 *yomi;
@@ -184,7 +231,7 @@ void prev_learn(void *arg0) {
 void clear_prevwd();
 static void add_prevwd(s32 arg0, s32 arg1, void *arg2, s32 arg3);
 extern s32 im_state;
-M2C_UNK kh_learn(s32, s32, s32, s32);
+void kh_learn(s32 a0, s32 a1, KS *a2, KN *a3);
 void wd_learn(s32 arg0, s32 arg1);
 void wd_learn(s32 arg0, s32 arg1) {
     u8 *e;
@@ -201,12 +248,12 @@ void wd_learn(s32 arg0, s32 arg1) {
         }
         if ((im_state != 3) && (func_mode < 3)) {
         block_8:
-            kh_learn(arg0, len, k, *(s32 *)(e + 8));
+            kh_learn(arg0, len, (KS *) k, (KN *)(*(s32 *)(e + 8)));
             arg0 += len;
         } else {
             if (((t = e[0x16]) != 0) && ((s8)t != (s8)e[0x15])) {
                 add_prevwd(arg0, len, (void *)k, 1);
-                kh_learn(arg0, len, k, *(s32 *)(e + 8));
+                kh_learn(arg0, len, (KS *) k, (KN *)(*(s32 *)(e + 8)));
                 goto block_14;
             }
             if ((u8)prev_yomi[0] == 0) {
@@ -251,7 +298,6 @@ extern u8 kana_ustr[];
 extern struct { u8 *yomi; s16 len; s8 f6; u8 f7; u8 f8; u8 pad9[3]; void *tango; } newwd__154;
 extern u8 tango_buf[];
 extern u8 yomi_buf[];
-M2C_UNK *raw_newwd(s32 arg0, s32 arg1, M2C_UNK arg2);
 M2C_UNK *raw_newwd(s32 arg0, s32 arg1, M2C_UNK arg2)
 {
   u8 *tb;
