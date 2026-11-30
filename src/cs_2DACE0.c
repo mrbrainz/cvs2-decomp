@@ -1342,7 +1342,7 @@ static void CS_PauseMove07(void *arg0) {
     switch (temp_v1) {
     case 0:
     default:
-        CS_PauseMove070();
+        CS_PauseMove070(arg0);
         break;
     case 1:
         CS_PauseMove071();
