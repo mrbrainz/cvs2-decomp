@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { u8 v_u8[0x88 / 1]; u16 v_u16[0x88 / 2]; } Site_info;
 void search_move_00();
 extern s8 SearchErrorNo;
 static s8 rival_answer_wait();
@@ -101,7 +102,6 @@ static void tk_eff_mv9(void *arg0) {
     }
 }
 
-extern u8 Site_info[];
 extern f32 eff7_pos[];
 extern f32 eff07_cursol_xy[];
 void han2zen(s8 *, u8 *);
@@ -115,7 +115,7 @@ static void tk_eff_mv7_0032BDA0(PLW *arg0) {
     nfSetColor(1);
     han2zen(&SEARCH_ID, buf);
     nfDisp(buf, eff7_pos[0], eff7_pos[1], 1245.0f);
-    nwDispStr_Html(Site_info + 7, eff7_pos[2], eff7_pos[3], 1245.0f);
+    nwDispStr_Html(Site_info.v_u8 + 7, eff7_pos[2], eff7_pos[3], 1245.0f);
     arg0->unk_030 = eff07_cursol_xy[routine_1 * 4];
     arg0->unk_034 = eff07_cursol_xy[routine_1 * 4 + 1];
     arg0->unk_048 = eff07_cursol_xy[routine_1 * 4 + 3];
@@ -599,13 +599,108 @@ void search_move_70(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", SearchResult);
-
 void tk_eff_dummy();
+void SearchResult(void);
+void SearchResult(void) {
+    s8 temp_a1;
+    void *temp_v0;
+
+    temp_a1 = routine_2;
+    switch (temp_a1) {
+    case 0:
+        routine_1 = 0;
+        signal = 0;
+        routine_2 += 1;
+        Dcon_Work_Init();
+        tk_bg_set();
+        tk_eff_set(1, 0x1B, (s32 *) tk_eff_mv7_0032BDA0);
+        tk_eff_set(1, 0x27, (s32 *) tk_eff_dummy);
+        tk_eff_set(1, 0xA8, (s32 *) tk_eff_dummy);
+        net_time_disp();
+        if ((Site_info.v_u16[0x0] != 1) || (Site_info.v_u16[0x1] != 1) || (Site_info.v_u16[0x2] == 0)) {
+            temp_v0 = (void *) (tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy));
+            M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x10);
+            M2C_FIELD(temp_v0, s32 *, 0x48) = 0x3F19999A;
+            M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x3F99999A;
+            M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
+            M2C_FIELD(temp_v0, s32 *, 0x30) = 0xC3170000;
+            M2C_FIELD(temp_v0, s32 *, 0x34) = 0xC3200000;
+            M2C_FIELD(temp_v0, s32 *, 0x38) = 0x4049999A;
+            routine_1 = 1;
+        }
+        return;
+    case 1:
+        if (routine_1 == 0) {
+            if (tk_sw_on_ck(8) == 0) {
+                if (kbd[2] == 0x4F) {
+                    goto block_10;
+                }
+            } else {
+block_10:
+                routine_1 = 1;
+                Sound_Heart_SYSTEM(0, 0x90);
+            }
+        } else if ((Site_info.v_u16[0x0] == 1) && (Site_info.v_u16[0x1] == 1) && (Site_info.v_u16[0x2] != 0) && ((tk_sw_on_ck(4) != 0) || (kbd[2] == 0x50))) {
+            routine_1 = 0;
+            Sound_Heart_SYSTEM(0, 0x90);
+        }
+        if (tk_sw_OK_ck() != 0) {
+            Sound_Heart_SYSTEM(0, 0x92);
+            if (routine_1 == 0) {
+                timer_0 = 0x3E;
+                routine_2 += 1;
+                tk_disp_dialog(dialog_no = 0x34);
+                signal = 1;
+                Reqest_SiteMovement();
+                return;
+            }
+            signal = 1;
+            routine_2 = 6;
+            timer_0 = 0x10;
+            return;
+        }
+        if (tk_sw_CANCEL_ck() != 0) {
+            routine_1 = 1;
+            Sound_Heart_SYSTEM(0, 0x93);
+            return;
+        }
+        break;
+    case 2:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 = temp_a1 + 1;
+            return;
+        }
+        break;
+    case 3:
+        if (rival_answer_wait(0) != 0) {
+            routine_2 = 4;
+            timer_0 = 0x10;
+            tk_erase_dialog((s32) dialog_no);
+            return;
+        }
+        break;
+    case 4:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            routine_2 = temp_a1 + 1;
+            nwSetEff_FreeDialog(0x14, anser_string);
+            return;
+        }
+        break;
+    case 6:
+        timer_0 -= 1;
+        if (timer_0 <= 0) {
+            Return_BattleApplyMode();
+        }
+        break;
+    }
+}
+
 void tk_eff_mv8();
 extern u8 Hear_Come_Enable;
 M2C_UNK Hall_search_return();
-M2C_UNK SearchResult();
+void SearchResult(void);
 extern s8 routine_0;
 extern s8 routine_1;
 void search_move(void);
