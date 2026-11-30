@@ -240,7 +240,133 @@ static void st02_04_pull_sub3(s32 arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_04_move);
+void CpSnd_sw_vo_Req(PLW *wk, u8 arg1);
+void CpSnd_st_pan_Req(PLW *wk, u8 arg1, s32 arg2);
+void CpSnd_st_vol_Req(PLW *wk, u8 arg1, s32 arg2);
+extern f32 cam_w[];
+f32 stg_mtnmove_calc_l(void *tbl, s32 x, s32 n);
+extern s16 *smoke_tbl_adrs[2];
+extern s16 smoke_num_tbl[2];
+extern s8 st02_pan_tbl[2][17];
+extern s8 st02_s005_cnt[5];
+extern void *st02_s005_mot[5];
+extern s8 st02_s006_cnt[5];
+extern void *st02_s006_mot[5];
+void st02_04_move(PLW *wk);
+void st02_04_move(PLW *wk) {
+    void **mot;
+    s8 *cnt;
+    s32 i;
+    s32 hit;
+    s16 *tbl;
+    s32 end;
+    s32 len;
+    u8 ch;
+    s32 half;
+    s32 ch2;
+    s8 st;
+    s16 t;
+    f32 f;
+
+    st = wk->unk_004;
+    if (st == 0) {
+        wk->unk_004 = st + 1;
+        st02_car = 0;
+        wk->disp_flags = 0x1F;
+        st02_04_pull_sub2((s32)wk);
+        st02_04_pull_sub((s32)wk, 0);
+        st02_04_pull_sub((s32)wk, 1);
+        wk->unk_08F = 0;
+        wk->step = 0;
+    }
+    if (wk->unk_022 == 0) {
+        mot = st02_s005_mot;
+        cnt = st02_s005_cnt;
+        end = 0x640;
+        len = 0x7D0;
+    } else {
+        mot = st02_s006_mot;
+        cnt = st02_s006_cnt;
+        end = 0x640;
+        len = 0x708;
+    }
+    t = wk->timer + 1;
+    wk->timer = t;
+    if (t >= len) {
+        wk->timer = 0;
+    }
+    if (wk->timer >= end) {
+        wk->unk_002 = 0;
+        return;
+    }
+    hit = 0;
+    tbl = smoke_tbl_adrs[wk->unk_022];
+    for (i = 0; (s8)i < smoke_num_tbl[wk->unk_022]; i = (s8)(i + 1), tbl++) {
+        if (wk->timer == *tbl) {
+            st02_04_pull_sub3((s32)wk, (s8)i);
+            if ((u32)((s8)i - 7) < 2U) {
+                hit = 1;
+                st02_car |= 1 << wk->unk_022;
+            }
+        }
+    }
+    if (hit == 0) {
+        st02_car &= ~(1 << wk->unk_022);
+    }
+    f = 0.28f + (f32)wk->timer / (f32)len;
+    wk->unk_048 = wk->unk_04C = wk->unk_050 = f;
+    wk->unk_07C = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[0], wk->timer, cnt[0])) / 65536.0f;
+    wk->unk_080 = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[1], wk->timer, cnt[1])) / 65536.0f;
+    wk->unk_084 = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[2], wk->timer, cnt[2])) / 65536.0f;
+    wk->unk_034 = stg_mtnmove_calc_l(mot[3], wk->timer, cnt[3]) / 16.0f;
+    wk->unk_038 = stg_mtnmove_calc_l(mot[4], wk->timer, cnt[4]) / 16.0f;
+    ch = (u8)((wk->unk_022 != 0) ? 9 : 8);
+    if (wk->timer == (half = end / 2)) {
+        CpSnd_sw_vo_Req(wk, ch);
+        CpSnd_st_vol_Req(wk, ch, 0);
+        wk->unk_08F = 0;
+        wk->step = (320.0f + cam_w[0]) / 40.0f;
+        if (wk->step > 15) {
+            wk->step = 15;
+        }
+        CpSnd_st_pan_Req(wk, ch, st02_pan_tbl[wk->unk_022][wk->step] & 0xF);
+    }
+    if (wk->timer == 0x44C) {
+        ch2 = ch + 2;
+        CpSnd_sw_vo_Req(wk, ch2);
+        wk->step = (320.0f + cam_w[0]) / 40.0f;
+        if (wk->step > 15) {
+            wk->step = 15;
+        }
+        CpSnd_st_pan_Req(wk, ch2, st02_pan_tbl[wk->unk_022][wk->step] & 0xF);
+    }
+    if (wk->timer > half) {
+        if (!(wk->timer & 0xF)) {
+            wk->step = (320.0f + cam_w[0]) / 40.0f;
+            if (wk->step > 15) {
+                wk->step = 15;
+            }
+            CpSnd_st_pan_Req(wk, ch, st02_pan_tbl[wk->unk_022][wk->step] & 0xF);
+        }
+        if (!(wk->timer & 7)) {
+            if (wk->timer < 0x44C) {
+                *(u8 *)&wk->unk_08F += 4;
+                if (*(u8 *)&wk->unk_08F >= 0x7F) {
+                    *(u8 *)&wk->unk_08F = 0x7F;
+                }
+            } else if (*(u8 *)&wk->unk_08F <= 8) {
+                *(u8 *)&wk->unk_08F = 0;
+            } else {
+                *(u8 *)&wk->unk_08F -= 8;
+            }
+            if (st02_pan_tbl[wk->unk_022][wk->step] < 0) {
+                CpSnd_st_vol_Req(wk, ch, (u8)(*(u8 *)&wk->unk_08F / 4 * 3));
+            } else {
+                CpSnd_st_vol_Req(wk, ch, *(u8 *)&wk->unk_08F);
+            }
+        }
+    }
+}
 
 void st02_05_move(PLW *wk);
 void st02_05_move(PLW *wk) {

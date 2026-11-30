@@ -12,7 +12,7 @@ void load(s32);
 s32 LoadBusyCheck(void);
 void option_set_common(void);
 static void button_set00(void);
-s32 button_conf_pad_check(s32, s16 *);
+static s32 button_conf_pad_check(s32 pl, s16 *timer);
 static void button_conf_input_check(s32 pl, s16 *cur);
 void screen_fade_set(s32, s32, s32);
 void option_menu_return(void);
@@ -188,7 +188,30 @@ static void button_conf_input_check(s32 pl, s16 *cur) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bt", button_conf_pad_check);
+extern s8 CS_PadInfo[];
+static s32 button_conf_pad_check(s32 pl, s16 *timer) {
+    s16 *st;
+    s8 id;
+
+    if (pl != 0) {
+        st = (s16 *)&Sys->unk_000[0x14];
+    } else {
+        st = (s16 *)&Sys->unk_000[0x12];
+    }
+    id = pl;
+    if (*st != CS_PadInfo[id * 4]) {
+        *st = (s32)CS_PadInfo[id * 4];
+        if (CS_PadInfo[id * 4] != 0) {
+            *timer = 0;
+        } else {
+            *timer = 10;
+            return 1;
+        }
+    } else if (CS_PadInfo[id * 4] == 0) {
+        return 1;
+    }
+    return 0;
+}
 
 extern CS_OPTION_WORK CS_Option_Work;
 static void restore_button_config(void) {

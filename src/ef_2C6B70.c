@@ -361,4 +361,35 @@ static void ef_smoke_at_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_back_dust_set);
+extern struct { s16 x; s16 y; s16 pad[2]; } pos_dt01_tbl[];
+void ef_back_dust_set(PLW *arg0);
+void ef_back_dust_set(PLW *arg0) {
+    PLW *wk;
+    u8 i;
+
+    if ((wk = (PLW *)Pull_work(0, 3, 0)) == 0) {
+        return;
+    }
+    wk->move = (void (*)(PLW *))ef_smoke_dash_move;
+    wk->owner = arg0;
+    wk->unk_001 = arg0->unk_001;
+    wk->unk_08C = arg0->unk_08C;
+    wk->disp_flags = 0x11;
+    wk->dir = arg0->dir;
+    wk->unk_024 = arg0->unk_024;
+    wk->unk_08B = -1;
+    wk->timer = 0;
+    wk->timer2 = 0x10;
+    wk->unk_048_bits = 0x40400000;
+    M2C_FIELD(wk, s32 *, 0x4C) = 0x40400000;
+    M2C_FIELD(wk, s32 *, 0x50) = 0x40400000;
+    wk->pos_x = arg0->pos_x;
+    wk->pos_y = arg0->ground_y;
+    i = Rnd() & 7;
+    wk->pos_x = wk->pos_x + pos_dt01_tbl[i].x;
+    wk->pos_y += (s32)pos_dt01_tbl[i].y;
+    wk->unk_021 = 0x20U;
+    wk->unk_088 = (u8)wk->unk_021;
+    wk->unk_02C = model_work + 0x20;
+    wk->unk_0AC = 0;
+}
