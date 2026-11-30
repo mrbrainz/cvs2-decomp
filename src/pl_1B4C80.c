@@ -1717,7 +1717,16 @@ static u8 point_lever_ck(PLW *wk) {
     return ret;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub);
+u8 cursor_sub(PLW *wk);
+u8 cursor_sub(PLW *wk) {
+    u8 dir;
+
+    dir = point_lever_ck(wk);
+    if (dir != 0xFF) {
+        point_hosei(wk, dir);
+    }
+    return point2id(wk);
+}
 
 static s32 same_char_ck(PLW *arg0, s32 arg1);
 static s32 same_char_ck(PLW *arg0, s32 arg1) {
