@@ -4,6 +4,7 @@ extern void (*his_mode_move_jp__144[])();
 static void his_mode_move();
 static void history_op_set01(void);
 #include "m2c.h"
+static void history_op_set00(void);
 static void history_op_set02(void);
 
 static void history_op_set01(void);
@@ -611,7 +612,120 @@ void his_model_007(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/his", history_op_set00);
+typedef struct { s32 id; s8 b; s8 c; } HisSet00Ent;
+extern HisSet00Ent history_set00_tbl[2];
+extern HisSet00Ent history_set00_tbl2[5];
+extern HisSet00Ent history_set00_tbl3[3];
+static void history_op_set00(void) {
+    typedef struct { f32 x, y, z; } HisPos3;
+    extern HisPos3 op_p3_tbl[];
+    PLW *wk;
+    s32 i;
+    HisSet00Ent *p;
+    s32 j;
+    s32 y;
+    s32 k;
+    f32 one;
+
+    p = history_set00_tbl;
+    for (i = 0; i < sizeof(history_set00_tbl) / sizeof(HisSet00Ent); p++, i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))his_mode_move;
+        wk->disp_flags = 1;
+        wk->unk_002 = 0;
+        wk->vel_x = p->id;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = p->b;
+        *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(Color4f *)&wk->alpha = op_argb_tbl[p->c];
+        if ((one = 1.0f) != wk->scale_x || one != wk->scale_y || one != wk->scale_z) {
+            wk->disp_flags |= 0x400;
+        }
+        if (!(1.0f == wk->alpha)) {
+            wk->disp_flags |= 0x20;
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_022 = 0;
+    }
+    p = history_set00_tbl2;
+    for (i = 0; i < sizeof(history_set00_tbl2) / sizeof(HisSet00Ent); p++, i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))his_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = p->id;
+        wk->unk_022 = p->b;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 3;
+        *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        if (wk->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
+            *(Color4f *)&wk->alpha = op_argb_tbl[7];
+        } else {
+            *(Color4f *)&wk->alpha = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    p = history_set00_tbl3;
+    for (i = 0; i < sizeof(history_set00_tbl3) / sizeof(HisSet00Ent); p++, i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))his_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = p->id;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_022 = p->b;
+        wk->unk_023 = 4;
+        wk->unk_020 = i;
+        *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        if (wk->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
+            *(Color4f *)&wk->alpha = op_argb_tbl[7];
+        } else {
+            *(Color4f *)&wk->alpha = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    for (j = 0, y = 0; j < 3; j++) {
+        for (k = 0; k < 2; k++) {
+            wk = (PLW *)Pull_work(0, 3, 0);
+            if (wk == 0) {
+                return;
+            }
+            wk->move = (void (*)(PLW *))his_mode_move;
+            wk->disp_flags = 0x401;
+            wk->unk_002 = 0;
+            wk->vel_x = k + 0x10;
+            wk->unk_088 = *(s16 *)&wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+            wk->unk_023 = 5;
+            wk->unk_020 = j;
+            wk->unk_022 = k;
+            *(HisPos3 *)&wk->unk_030 = op_p3_tbl[0];
+            wk->unk_034 = y;
+            *(HisPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+            *(Color4f *)&wk->alpha = op_argb_tbl[7];
+        }
+        y -= 0x82;
+    }
+    option_bg_set(0xC);
+}
 
 typedef struct { f32 x, y, z; } HisPos3;
 extern u8 model_work[];

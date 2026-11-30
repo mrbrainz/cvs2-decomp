@@ -166,7 +166,7 @@ void cs_snd_ok();
 extern s8 game_option_buff[];
 extern s8 option_init_tbl[];
 extern s8 game_option_max[];
-void option_set00();
+static void option_set00(void);
 void game_option_move(void);
 void game_option_move(void) {
 #pragma divbyzerocheck on
@@ -972,7 +972,101 @@ void option_bg_set(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", option_set00);
+typedef struct { s32 a; s8 b; s8 c; s8 pad[2]; } OPSet00Ent;
+extern OPSet00Ent option_set00_tbl[2];
+extern OPSet00Ent option_set00_tbl2[19];
+extern OPSet00Ent option_set00_tbl3[37];
+static void option_set00(void) {
+    PLW *wk;
+    f32 one;
+    s32 i;
+    OPSet00Ent *t;
+    s32 n;
+
+    t = option_set00_tbl;
+    for (i = 0; (u32)i < 2; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_mode_move;
+        wk->disp_flags = 1;
+        wk->unk_002 = 0;
+        wk->vel_x = t->a;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = t->b;
+        *(OPPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(OPPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(struct op_argb_t *)&wk->alpha = op_argb_tbl[t->c];
+        if ((one = 1.0f) != wk->scale_x || one != wk->scale_y || one != wk->scale_z) {
+            wk->disp_flags |= 0x400;
+        }
+        if (!(1.0f == wk->alpha)) {
+            wk->disp_flags |= 0x20;
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+        t++;
+        wk->unk_022 = 0;
+    }
+    n = 0x13;
+    if (CS_Option_Work.unk_00[0xD] == 0) {
+        n -= 1;
+    }
+    for (i = 0; i < n; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = option_set00_tbl2[i].a;
+        wk->unk_022 = option_set00_tbl2[i].b;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 4;
+        *(OPPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(OPPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        if (wk->unk_022 == 0) {
+            *(struct op_argb_t *)&wk->alpha = op_argb_tbl[7];
+        } else {
+            *(struct op_argb_t *)&wk->alpha = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    n = 0x25;
+    if (CS_Option_Work.unk_00[0xD] == 0) {
+        n -= 2;
+    }
+    for (i = 0; i < n; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = option_set00_tbl3[i].a;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_020 = option_set00_tbl3[i].b;
+        wk->unk_022 = option_set00_tbl3[i].c;
+        wk->unk_023 = 5;
+        *(OPPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(OPPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        if (wk->unk_022 == 0) {
+            *(struct op_argb_t *)&wk->alpha = op_argb_tbl[7];
+        } else {
+            *(struct op_argb_t *)&wk->alpha = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    option_bg_set(0x3D);
+}
 
 typedef struct { s32 a; s8 b; s8 c; s8 pad[2]; } OPMenuSet00Ent;
 extern OPMenuSet00Ent menu_set00_tbl1_0038B3F0[];
