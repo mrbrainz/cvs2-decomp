@@ -1200,7 +1200,23 @@ void yes_no_disp_yu(s32 flag, s32 y) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", yes_no_disp_yu2);
+void yes_no_disp_yu2(s32 arg0, s32 arg1, s32 arg2);
+void yes_no_disp_yu2(s32 arg0, s32 arg1, s32 arg2) {
+    s32 col[2] = { 17, 17 };
+    s32 GTrPrint(s32, s32, s32, const char *, ...);
+    extern char *mes_yn_tbl0;
+    extern char *mes_yn_tbl1;
+    extern char anon_750_003CCA98[];
+
+    if (arg0 != 0) {
+        col[0] = 0x14;
+    } else {
+        col[1] = 0x14;
+    }
+    GTrPrint(arg1, arg2, col[0], mes_yn_tbl0);
+    GTrPrint((s16)((s16)arg1 + 0x28), arg2, 0x10, anon_750_003CCA98);
+    GTrPrint((s16)((s16)arg1 + 0x3C), arg2, col[1], mes_yn_tbl1);
+}
 
 typedef int qword_t __attribute__((mode(TI)));
 extern s8 op_his_clear;
