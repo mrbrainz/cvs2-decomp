@@ -28,7 +28,7 @@ Build c9451ce, 2026-11-30. Milestones below follow the backlog phases (tickets D
 | Accuracy | ✅ Done | 3 of 3 | `██████████` |
 | Native slice | 🚧 In progress | 20 of 21 | `█████████░` |
 | Port 3D | ✅ Done | 4 of 4 | `██████████` |
-| Native source port (target: no PS2Recomp) | 🚧 In progress | 14 of 27 | `█████░░░░░` |
+| Native source port (target: no PS2Recomp) | 🚧 In progress | 14 of 26 | `█████░░░░░` |
 | PSP target (post-decomp) | ⬜ Planned | 0 of 10 | `░░░░░░░░░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 13 | `███████░░░` |
 | Playable desktop game | 🚧 In progress | 23 of 32 | `███████░░░` |
@@ -38,7 +38,7 @@ Build c9451ce, 2026-11-30. Milestones below follow the backlog phases (tickets D
 
 | Milestone | Status | Tickets done | |
 |---|---|---:|---|
-| Matching targets | 🚧 In progress | 24 of 31 | `███████░░░` |
+| Matching targets | 🚧 In progress | 24 of 32 | `███████░░░` |
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
 | Mechanics follow-ups | ✅ Done | 2 of 2 | `██████████` |
 | Cleanup | ⬜ Planned | 0 of 1 | `░░░░░░░░░░` |
