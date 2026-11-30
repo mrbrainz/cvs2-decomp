@@ -101,7 +101,17 @@ block_6:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plCalcAddress);
+void *plCalcAddress(s32 arg0, s32 arg1, s32 *arg2);
+void *plCalcAddress(s32 arg0, s32 arg1, s32 *arg2) {
+    u8 *row; u8 *q; void *r;
+    if (arg0 < 0 || arg1 < 0 || arg0 >= arg2[1] || arg1 >= arg2[2]) {
+        return 0;
+    }
+    if (arg2[5] == 0) {
+ if (arg2[0] & 0x40) { row = ((u8 **)arg2)[4]; q = row + arg2[3] * arg1; r = q + arg0; } else { row = ((u8 **)arg2)[4]; q = row + arg2[3] * arg1; r = q + arg0 / 2; }
+ return r; }
+ row = ((u8 **)arg2)[4]; q = row + arg2[3] * arg1; return q + arg0 * arg2[5];
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plDrawPixel);
 
@@ -115,7 +125,7 @@ void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     plDrawPixel(arg0, &pixel);
 }
 
-void *plCalcAddress();
+void *plCalcAddress(s32 arg0, s32 arg1, s32 *arg2);
 u32 plGetColor(s32 arg0, s32 arg1, void *arg2);
 u32 plGetColor(s32 arg0, s32 arg1, void *arg2) {
     u32 var_s0;

@@ -513,7 +513,36 @@ void dm06_id05_init(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05_move);
+void dm06_id05_move(PLW *wk) {
+    s16 *cd;
+    s32 t;
+    s16 u;
+
+    if (wk->unk_005 != 0) {
+        return;
+    }
+    wk->timer++;
+    get_seq_idx_00168BC0(wk, (s16 *)wk->cd);
+    dm06_scl_set(wk);
+    if (wk->timer < wk->timer2) {
+        return;
+    }
+    wk->unk_022++;
+    wk->timer = 0;
+    cd = (s16 *)wk->cd;
+    wk->timer2 = cd[wk->unk_022];
+    t = wk->timer2;
+    if (t == 0) {
+        wk->unk_005++;
+        return;
+    }
+    u = t;
+    if (u < 0) {
+        Push_work(wk);
+        return;
+    }
+    wk->timer2 = u - cd[wk->unk_022 - 1];
+}
 
 void dm06_id09();
 void dm06_id09(PLW *wk) {

@@ -42,7 +42,7 @@ s32 Dm23_set(void) {
     return 0;
 }
 
-M2C_UNK dm23_cam_init();
+static M2C_UNK dm23_cam_init(void);
 static s32 dm23_mes_init();
 M2C_UNK load_demo_message();
 M2C_UNK sdDemoVoiceLoadN(M2C_UNK);
@@ -172,11 +172,29 @@ void dm23_exit(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_init);
+typedef struct { f32 x, y, z; } DmV3;
+extern DmV3 dm23_campos_tbl[];
+extern DmV3 dm23_camtar_tbl[];
+static M2C_UNK dm23_cam_init(void) {
+    extern f32 cam_w[];
+    s32 tar;
+    s16 t;
+    s32 pos;
+    SYS *s;
+    Cam *c;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    s = (SYS *)Sys;
+    c = dm23_cam_tbl[M2C_FIELD(s, s16 *, 0xA)]; c = (Cam *)((M2C_FIELD(s, s16 *, 0x10) << 3) + (s32)c);
+    tar = (s8)c->pad[3];
+    t = *(s16 *)c;
+    pos = (s8)c->pad[2];
+    *(DmV3 *)&cam_w[0] = dm23_campos_tbl[pos];
+    *(DmV3 *)&cam_w[3] = dm23_camtar_tbl[tar];
+    M2C_FIELD(s, s16 *, 0xC) = t;
+}
 
 static void dm23_cam_shake_mov(void);
 static void dm23_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-typedef struct { f32 x, y, z; } DmV3;
 extern DmV3 dm23_campos_tbl[];
 extern DmV3 dm23_camtar_tbl[];
 static void dm23_cam_move(void) {
