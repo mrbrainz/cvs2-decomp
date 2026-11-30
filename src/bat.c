@@ -288,7 +288,7 @@ void bat_400(PLW *wk) {
     bat_400_jp__163[wk->unk_004]();
 }
 
-M2C_UNK bat_400_move(PLW *);
+M2C_UNK bat_400_move(PLW *wk);
 void bat_400_init(PLW *arg0);
 void bat_400_init(PLW *arg0) {
     PLW *owner;
@@ -308,7 +308,36 @@ void bat_400_init(PLW *arg0) {
     bat_400_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_400_move);
+typedef struct {
+    s16 x;
+    s16 y;
+    s8 dir;
+    s8 pad5;
+    s8 unk6;
+    s8 pad7;
+} Bat40Data;
+extern Bat40Data bat_40_data[][4];
+M2C_UNK bat_400_move(PLW *wk) {
+    PLW *owner = wk->owner;
+    u8 *p = (u8 *)wk + 0xC0;
+
+    if (wk->unk_020 < 4) {
+        Bat40Data *d = &bat_40_data[owner->frame->eff_no][wk->unk_020];
+        s16 x = d->x;
+
+        if (wk->dir != 0) {
+            wk->pos_x = owner->pos_x + (s32)((f32)x * wk->unk_048);
+        } else {
+            wk->pos_x = owner->pos_x - (s32)((f32)x * wk->unk_048);
+        }
+        wk->pos_y = owner->pos_y + (s32)((f32)d->y * wk->unk_04C);
+        wk->dir = owner->dir;
+        { s32 e = d->dir; wk->dir ^= e; }
+        *(s8 *)(p + 0x30) = d->unk6;
+        ef_char_move(wk);
+    }
+    bat_prio_set(wk);
+}
 
 extern void (*bat_500_jp__185[])();
 void bat_500();
