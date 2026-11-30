@@ -4,6 +4,7 @@ void dm24_work_mov04(PLW *wk); /* D16: a0 accesses fit PLW */
 void dm24_work_calc(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
+static void dm24_work_mov(PLW *wk);
 extern union { s8 v_s8[0x40 / 1]; u8 v_u8[0x40 / 1]; } dm24_set_tbl;
 static void dm24_work_ini(PLW *wk);
 static void dm24_mes_move(void);
@@ -443,7 +444,31 @@ void dm24_work_mov06(PLW *wk) {
     wk->timer2 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov);
+static void dm24_work_mov(PLW *wk) {
+    s16 timer;
+    u8 *set;
+    u8 *ent;
+
+    if (Sys->unk_000[7] == 0) {
+        wk->unk_002 = 0;
+        dm24_work_die(wk);
+        return;
+    }
+    set = dm24_set_tbl.v_u8 + wk->vel_y * 4;
+    timer = wk->timer - 1;
+    wk->timer = timer;
+    if (timer <= 0) {
+        wk->vel_x += 1;
+        ent = (u8 *)(((s32 *)dm24_tbl)[((s8 *)set)[1]] + wk->vel_x * 8);
+        wk->timer = *(s16 *)ent;
+        wk->unk_002 = ((s8 *)ent)[7];
+        if (wk->timer < 0) {
+            wk->unk_002 = 0;
+            dm24_work_die(wk);
+            return;
+        }
+    }
+}
 
 static void dm24_work_die(PLW *wk) {
     Push_work();
