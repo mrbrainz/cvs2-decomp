@@ -484,7 +484,57 @@ static void tk_block_mv(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_number_mv);
+static void tk_number_mv(void *arg0);
+static void tk_number_mv(void *arg0) {
+    struct { s8 p[2]; s8 disp; s8 q[0x1D]; s8 idx; u8 type; s8 r[0x12]; f32 y; } *w = arg0;
+    f32 *tbl;
+    u8 v;
+
+    if (Tr_matching_chat != 0) {
+        w->disp = 0;
+        return;
+    }
+    switch (w->type) {
+    case 0:
+        tbl = tk_tor_num_tbl[change_current_tbl[CurrentBlockType]];
+        if (w->idx < CurrentBlockType) {
+            {
+                u8 (*p)[0x20] = DispEntryPtr;
+                v = p[w->idx][2];
+            }
+            if (v != 0) {
+                if ((v & 0xFF) > 8) {
+                    w->disp = 0;
+                    return;
+                }
+                w->disp = 1;
+                w->y = tbl[w->idx];
+                tk_eff_change(arg0, (s16) (*(u8 *)((w->idx << 5) + (s32)DispEntryPtr + 2) + 0x6B));
+                return;
+            }
+        }
+        w->disp = 0;
+        return;
+    case 1:
+        if (CurrentBlockType > w->idx) {
+            {
+                u8 (*p)[0x20] = DispEntryPtr;
+                v = p[w->idx][2];
+            }
+            if (v != 0) {
+                if ((v & 0xFF) > 8) {
+                    w->disp = 0;
+                    return;
+                }
+                w->disp = 1;
+                tk_eff_change(arg0, (s16) (*(u8 *)((w->idx << 5) + (s32)DispEntryPtr + 2) + 0x6B));
+                return;
+            }
+        }
+        w->disp = 0;
+        return;
+    }
+}
 
 extern u8 Tr_matching_chat;
 extern u8 CurrentBlockType;
@@ -668,7 +718,7 @@ static void tk_lose_mv(void *arg0) {
 
 static void tk_tournament_mv(void *arg0);
 static void tk_block_mv(void *arg0);
-void tk_number_mv();
+static void tk_number_mv(void *arg0);
 static void tk_lose_mv(void *arg0);
 extern u8 tk_tor_ent_tbl[];
 extern u8 tournament_char_tbl[8];
