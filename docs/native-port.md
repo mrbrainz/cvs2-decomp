@@ -364,7 +364,7 @@ native run stays in character select (Sys mode 01010102, the recomp 02010102) an
 nodes 0 from 1770). The esel functions wait for their match (D38, user decision), then models (P167). 2026-11-30, with
 `esel_init_sub` matched: Sys mode is equal to flip 1768 and both PLW hashes and fight nodes to 1554; the native run
 leaves character select at frame 1376-1378 and then stays in order select at the `oder_sel_sub` hole (first frame
-1554; native 01020102, recomp 02020102 from 1769). The figures above are the run before that match. New causes
+1554; native 01020102, recomp 02020102 from 1769). 2026-11-30, with `oder_sel_sub` matched (try/scratch/d38f/fight): order select completes (both order steps 3 at frame 1556); Sys mode equal to 1768, PLW hashes to 1554, Sys hash differs from 1726; native reaches the fight mode 02020102 at frame 2213 (recomp 1769, cause of the 444-frame delay not traced) and stops at 2217 on a write to address 0x2 after the fight holes `oshi_check`, `sign_control`, `camera_set_on_player_grid`, `cptrans_shd` (`dm03_id06_move` at 1941). The figures above are the runs before those matches. New causes
 in the dumps at 790-795, besides the title-path ones:
 
 | Data | Cause |
