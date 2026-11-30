@@ -209,7 +209,71 @@ void pshl28_02_move(PLW *wk) {
     pshl28_02_jmp_tbl__102[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_02_int);
+struct V3 { f32 x, y, z; };
+extern s16 pshl28_02_posx__110[1];
+extern s16 pshl28_02_posy__111[1];
+void pshl28_02_int(PLW *wk);
+void pshl28_02_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_a3;
+    s32 var_s1;
+    s32 i;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->unk_144 = 0;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, 0);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0xC);
+    i = wk->unk_142;
+    var_a3 = pshl28_02_posx__110[i];
+    var_s1 = pshl28_02_posy__111[i];
+    switch ((u8) wk->unk_021) {
+    case 0:
+        break;
+    case 1:
+        var_a3 = (s16)(var_a3 + 0x10);
+        var_s1 = (s16)(var_s1 - 8);
+        break;
+    case 2:
+        var_a3 = (s16)(var_a3 + 0x20);
+        var_s1 = (s16)(var_s1 - 0x10);
+        break;
+    }
+    *(struct V3 *)&wk->pos_fx_x = *(struct V3 *)&temp_s0->pos_fx_x;
+    if (temp_s0->dir == 0) {
+        wk->pos_x = wk->pos_x - (s16)((f32) var_a3 * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + (s16)((f32) var_a3 * temp_s0->unk_048);
+    }
+    wk->pos_y += (s16)((f32) var_s1 * temp_s0->unk_04C);
+    wk->disp_flags = 0;
+    wk->scale_z_bits = 0x3F800000;
+    wk->scale_y_bits = 0x3F800000;
+    wk->scale_x_bits = 0x3F800000;
+    wk->alpha = 1.0f;
+    wk->unk_050 = 1.0f;
+    wk->unk_04C = 1.0f;
+    wk->unk_048 = 1.0f;
+    wk->unk_08B = -1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->frm_time += (s8) wk->unk_021;
+}
 
 M2C_UNK shell_char_move();
 void pshl28_00_mov(PLW *wk);
