@@ -649,12 +649,27 @@ static void tk_tor_waku_mv(void *arg0) {
     *((s8 *)arg0 + 2) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_lose_mv);
+static void tk_lose_mv(void *arg0);
+static void tk_lose_mv(void *arg0) {
+    struct { s8 p[2]; s8 disp; s8 q[0x1D]; s8 idx; u8 type; s8 r[0x12]; f32 y; } *w = arg0;
+    u8 (*p)[0x20];
+
+    if (Tr_matching_chat != 0) {
+        w->disp = 0;
+        return;
+    }
+    if (CurrentBlockType > w->idx && (p = DispEntryPtr, p[w->idx][5] != 0)) {
+        w->disp = 1;
+        w->y = tk_tor_num_tbl[change_current_tbl[CurrentBlockType]][w->idx];
+        return;
+    }
+    w->disp = 0;
+}
 
 static void tk_tournament_mv(void *arg0);
 static void tk_block_mv(void *arg0);
 void tk_number_mv();
-void tk_lose_mv();
+static void tk_lose_mv(void *arg0);
 extern u8 tk_tor_ent_tbl[];
 extern u8 tournament_char_tbl[8];
 void set_tournament(void);
