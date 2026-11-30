@@ -648,7 +648,36 @@ void dm20_01_work_move_04(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_05);
+void dm20_01_work_move_05(PLW *wk) {
+    struct v3 { f32 x, y, z; };
+    s8 *e;
+    s32 off;
+    s8 *a;
+    s32 bs;
+
+    off = wk->acc_x * 8;
+    a = dm20_01_set_tbl[M2C_FIELD(Sys, s16 *, 0xE)] + wk->acc_y * 4;
+    bs = dm20_01_tbl[M2C_FIELD(Sys, s16 *, 0xE)][a[1]];
+    e = (s8 *)(bs + off);
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->acc_x = 0;
+        wk->disp_flags = 1;
+        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
+        wk->timer = *(s16 *)e;
+        wk->timer2 = 0;
+        wk->unk_088 = wk->unk_022;
+        wk->unk_02C = model_work + 0x40;
+    case 1:
+        wk->unk_002 = e[7];
+        if (wk->unk_002 != 0) {
+            wk->timer2++;
+            wk->unk_034 = ((wk->timer2 / 2) % 2) * 2;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_06);
 
