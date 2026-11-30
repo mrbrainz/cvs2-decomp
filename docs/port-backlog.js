@@ -995,23 +995,6 @@
     "origin": "Split from P154 (2026-11-28)"
    },
    {
-    "id": "P174",
-    "order": 78.58,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Match / Matching / automatch",
-    "read": [
-     "docs/native-port.md section 2 (wrappers matched void, P150)",
-     "src/replay.c Game_demo_cut (fixed example, a4d6f588)"
-    ],
-    "title": "Matched void wrappers whose callers read the result: return the callee's value",
-    "description": "Matched C like `void cmd_214k_check(void *a0, void *a1) { command_check(a0, a1, &cmd_214k_tbl); }` relies on MIPS leaving the callee's result in v0; callers test it (`cmd_214k_check(...) == 1` in pl00.c). On the native slice the result is 0, so the behaviour differs: Game_demo_cut's never-firing skip delayed the P68 fight by 444 frames (D38, fixed in a4d6f588; vms bup* fixed in P150). A regex scan of src/ (void definitions used in ==, !=, =, if, return, && or ||) on 2026-11-30 lists about 140 names, mostly fight input checks in cmd.c (cmd_*_check, chg_*_check, schg_*, round*/rapid_*, fdash/bdash/sjump_check) and em_super3_ck, jp_catch_check4, pl_jump_sub, plus calc_die_set, kezuri_calc, sp_gauge_up_sub, GameTransSet, WorkStackSort and others; the scan has false positives (e.g. flTan, flAllocMemory, bup* already fixed). Read each hit, change real wrappers to `return callee(...)` with the s32 type, ninja after each TU.",
-    "done_when": "Every matched function defined void whose result a caller reads returns that value or is shown not to be read; ninja byte-identical; game INCLUDE_ASM unchanged; boottest-native passes.",
-    "origin": "D38 p68 trace (opus-5.5, 2026-11-30)"
-   },
-   {
     "id": "P155",
     "order": 78.7,
     "phase": "Q11",
