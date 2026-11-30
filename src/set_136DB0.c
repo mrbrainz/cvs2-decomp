@@ -155,7 +155,26 @@ s32 plmemGetFreeSpace(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x10) - (M2C_FIELD(arg0, s32 *, 0x14) - M2C_FIELD(arg0, s32 *, 4));
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemInit);
+M2C_UNK plMemset(s32, M2C_UNK, s32);
+void plmemInit(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void plmemInit(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    u32 n;
+    M2C_FIELD(arg0, s32 *, 0) = arg2;
+    M2C_FIELD(arg0, s32 *, 8) = arg1;
+    n = arg2;
+    plMemset(arg1, 0, n * 0x10);
+    M2C_FIELD(arg0, s32 *, 4) = (s32) (arg4 - n * 2);
+    M2C_FIELD(arg0, s32 *, 0xC) = arg6;
+    M2C_FIELD(arg0, s32 *, 0x18) = arg5;
+    if (arg6 != 0) {
+        M2C_FIELD(arg0, s32 *, 0x14) = (s32) (~(arg5 - 1) & ((arg5 + (arg3 + n * 2)) - 1));
+        M2C_FIELD(arg0, s32 *, 0x10) = M2C_FIELD(arg0, s32 *, 0x14);
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x14) = (s32) (~(arg5 - 1) & ((arg3 + arg4) - n * 2));
+        M2C_FIELD(arg0, s32 *, 0x10) = M2C_FIELD(arg0, s32 *, 0x14);
+    }
+    M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+}
 
 typedef long long s64;
 typedef unsigned long long u64;
