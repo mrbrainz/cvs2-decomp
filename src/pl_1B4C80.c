@@ -1417,8 +1417,8 @@ u8 point2id(PLW *wk) {
     }
 }
 
-void point_hosei(PLW *wk, u8 dir);
-void point_hosei(PLW *wk, u8 dir) {
+static void point_hosei(PLW *wk, u8 dir);
+static void point_hosei(PLW *wk, u8 dir) {
     extern s32 cursor_point[][2];
     extern u8 cursor_map[][20];
     s32 x, y;
