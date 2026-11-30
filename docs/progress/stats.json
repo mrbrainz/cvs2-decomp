@@ -1,8 +1,8 @@
 {
  "game": {
   "functions": 11264,
-  "matched": 11113,
-  "include_asm": 151
+  "matched": 11114,
+  "include_asm": 150
  },
  "library": {
   "functions": 2638,
@@ -14,9 +14,9 @@
  },
  "total": {
   "functions": 13909,
-  "matched": 11755,
-  "include_asm": 2154
+  "matched": 11756,
+  "include_asm": 2153
  },
- "revision": "0ef81e2",
+ "revision": "8020f2d",
  "date": "2026-11-30"
 }
