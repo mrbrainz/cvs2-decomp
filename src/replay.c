@@ -427,14 +427,28 @@ void Replay_record_net(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_pause);
+void Replay_record_pause(void);
+void Replay_record_pause(void) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (replay_rec_ptr[i] < 0xD58U) {
+            if (Sys->unk_03B[0xB] == 5) {
+                Replay_record_sub(i, 1);
+            } else {
+                Replay_record_sub(i, 0);
+            }
+        }
+    }
+    Sys->unk_03B[0x12] = 3;
+}
 
 void Replay_record_continue(void) {
     Sys->unk_03B[0x12] = 2;
 }
 
 extern ReplayWork_W ReplayWork;
-M2C_UNK Replay_record_pause();
+void Replay_record_pause(void);
 void Replay_record_stop();
 void Replay_record_stop(void) {
     if (Sys->unk_03B[0x12] != 0) {
