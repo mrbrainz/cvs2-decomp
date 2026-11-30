@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void nail_char_set(PLW *wk, PLW *pl);
 static void mask_char_set(PLW *wk, PLW *pl);
 void efct08_mask_mov(PLW *wk);
 void efct08_nail_mov(PLW *wk);
@@ -490,7 +491,22 @@ void efct08_nail_mov(PLW *wk) {
     wk->pos_y = temp_s0->pos_y;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_char_set);
+void nail_char_set(PLW *wk, PLW *pl) {
+    PL_FRAME *fr;
+    u8 *hit;
+    u8 *anim;
+    struct { u16 a; u16 b; } *tbl;
+    u16 hi;
+    u16 idx;
+    fr = pl->frame;
+    hi = fr->eff_no << 8;
+    idx = (s16)hi + fr->unk_13;
+    hit = wk->cd->hit;
+    tbl = (void *)(hit + *(s32 *)(pl->cd->hit + *(s32 *)(hit + 0x20) + 4));
+    idx = tbl[idx].a;
+    anim = pl->cd->anim;
+    ef_char_set(wk, anim + *(s32 *)(anim + *(s32 *)(anim + 0x10)), idx);
+}
 
 static void nail_remove_ck(PLW *wk) {
     PLW *temp_s0;
