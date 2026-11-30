@@ -19866,6 +19866,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "net_patch_overlay_tbl@0x001A2960",
+   "function": "net_patch_overlay_tbl",
+   "address": "0x001A2960",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "net_1A1A30",
+   "note": "D38: id local inside an n > 0 guard",
+   "evidence": [
+    "net_1A1A30"
+   ],
+   "date": null,
+   "commit": "4c66ddd4",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
