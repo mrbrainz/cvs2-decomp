@@ -432,7 +432,7 @@ void ClearBonusCalc(s8 arg0) {
     }
 }
 
-void push_q(void *arg0, s32 arg1, s32 arg2);
+static void push_q(void *arg0, s32 arg1, s32 arg2);
 extern s32 clr_bonus_wk[];
 void SignBoardSet(s8 arg0, s32 arg1);
 void SignBoardSet(s8 arg0, s32 arg1) {
@@ -488,7 +488,7 @@ void SignBoardErase(s8 arg0) {
     }
 }
 
-void push_q(void *arg0, s32 arg1, s32 arg2) {
+static void push_q(void *arg0, s32 arg1, s32 arg2) {
     u8 *q;
     PLW *p;
     s32 i;
