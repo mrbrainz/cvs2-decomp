@@ -177,7 +177,7 @@
     "order": 197,
     "phase": "T1",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Match / Matching / automatch",
     "read": [
@@ -187,7 +187,7 @@
     "title": "Matched void wrappers whose callers read the result: return the callee's value",
     "description": "Matched C like `void cmd_214k_check(void *a0, void *a1) { command_check(a0, a1, &cmd_214k_tbl); }` relies on MIPS leaving the callee's result in v0; callers test it (`cmd_214k_check(...) == 1` in pl00.c). On the native slice the result is 0, so the behaviour differs: Game_demo_cut's never-firing skip delayed the P68 fight by 444 frames (D38, fixed in a4d6f588; vms bup* fixed in P150). A regex scan of src/ (void definitions used in ==, !=, =, if, return, && or ||) on 2026-11-30 lists about 140 names, mostly fight input checks in cmd.c (cmd_*_check, chg_*_check, schg_*, round*/rapid_*, fdash/bdash/sjump_check) and em_super3_ck, jp_catch_check4, pl_jump_sub, plus calc_die_set, kezuri_calc, sp_gauge_up_sub, GameTransSet, WorkStackSort and others; the scan has false positives (e.g. flTan, flAllocMemory, bup* already fixed). Read each hit, change real wrappers to `return callee(...)` with the s32 type, ninja after each TU.",
     "done_when": "Every matched function defined void whose result a caller reads returns that value or is shown not to be read; ninja byte-identical; game INCLUDE_ASM unchanged; boottest-native passes.",
-    "note": "2026-11-30: filed as P174 in the port backlog, moved here by the user (matching work on matched C).",
+    "note": "2026-11-30: filed as P174 in the port backlog, moved here by the user (matching work on matched C). 2026-11-30 (opus-5.5): db14e4b2, byte-identical, 172 game INCLUDE_ASM unchanged, coverage OK, boottest-native passes. Scan (try/scratch/d39/scan.py, scan.txt): 123 void definitions whose name a caller uses in an expression. Fixed: 93 tail wrappers whose callee is defined s32 (all cmd_*/chg_*/shotchg/round/rapid/dash/button/command_st checks in cmd.c, bup* in vms.c, em_super3_ck, jp_catch_check4, pl_jump_sub, ef_sp_gr_hit_set, mflRetrieve, plAHIGetTreeModelNum, tmsndAllStop and others), every void prototype of those names changed with them; by hand: flTan and flPow as f32 (result in f0, like flArcTan), flAllocMemory, plmemRegister + mflRegister, the 7 apiask_* (api_funcent declared s32), pshl1e_set (returns the new shell, void *), modem_module_initialize (s32 table). Not changed: pl_rate_add / pl_rate_add_x (only in comma expressions, result unused); land_pos_set, pl_down3_sd (regex noise); chat_msg_add (its v0 is whatever line_up left; read only by lobby.c, library); 13 pass-throughs `return f(...)` in s32 functions where f is a void body that is not a wrapper (GameTransSet, GTrPrint, Palette_Init, CpSnd_cm_sd_Req, TrainingControll, Vib_execute, WorkStackClear, WorkStackSort, Work_chain_init, ef_zanzo_set, load_set, nfInit, sp_gauge_up_sub): those functions return a leftover v0 on the PS2 too; whether any caller reads them is UNVERIFIED (left for this ticket). port/tools/wasm_fix.py PASSTHROUGH for vms bup* is now a no-op (no void bup* left). p68 rerun (try/scratch/d39/fight) unchanged: Sys mode and fight nodes equal to 1771, stops at 1772 on fight holes, so the input checks are not exercised yet.",
     "origin": "D38 p68 trace (opus-5.5, 2026-11-30)"
    },
    {
