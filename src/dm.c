@@ -294,7 +294,7 @@ void hit_checker(PLW *p1, PLW *p2) {
 
 static void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2);
 static s32 gp_at_sub(PLW *wk, ATKBOX *ab, s8 *keep);
-s32 gp_dm_sub(PLW *, ATKBOX *, PLW *);
+static s32 gp_dm_sub(PLW *wk, ATKBOX *ab, PLW *def);
 s32 gp_fko_sub(PLW *, ATKBOX *);
 void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
     s8 temp_a0;
@@ -349,7 +349,44 @@ static s32 gp_at_sub(PLW *wk, ATKBOX *ab, s8 *keep) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_sub);
+static s32 gp_dm_calc(PLW *wk, s32 kind);
+static s32 gp_dm_sub(PLW *wk, ATKBOX *ab, PLW *def) {
+    s32 r;
+
+    if (wk->unk_15A != 0) {
+        return gp_dm_calc(def, 5);
+    }
+    if (ab->kind == 2) {
+        switch (wk->unk_142) {
+        default:
+            r = gp_dm_calc(def, 4);
+            break;
+        case 1:
+            r = gp_dm_calc(def, 5);
+            break;
+        case 2:
+            r = gp_dm_calc(def, 6);
+            break;
+        }
+    } else if (ab->kind == 1) {
+        r = gp_dm_calc(def, 3);
+    } else if (ab->kind == 3) {
+        r = gp_dm_calc(def, 3);
+    } else {
+        switch (wk->unk_142) {
+        default:
+            r = gp_dm_calc(def, 0);
+            break;
+        case 1:
+            r = gp_dm_calc(def, 1);
+            break;
+        case 2:
+            r = gp_dm_calc(def, 2);
+            break;
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_sub);
 
@@ -387,7 +424,6 @@ static s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
 
 extern s32 gp_guard_tbl[7][3];
 extern s8 gp_guard_timer[2];
-static s32 gp_dm_calc(PLW *wk, s32 kind);
 static s32 gp_dm_calc(PLW *wk, s32 kind) {
     s32 var_s1;
 
