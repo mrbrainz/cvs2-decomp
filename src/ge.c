@@ -11,6 +11,7 @@ static void ge_model_020_sub();
 extern void (*gr_mode_move_jp__751[])();
 static void gr_edit_move();
 #include "m2c.h"
+s32 possibility_buy_goods(s32 arg0, s32 arg1);
 s32 ex_usable_check();
 typedef struct {
     float x;
@@ -1144,7 +1145,56 @@ static M2C_UNK copy_buff_to_buff(s8 arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", possibility_buy_goods);
+extern s16 *ge_money_adrs[];
+s32 possibility_buy_goods(s32 arg0, s32 arg1) {
+    s8 mode = arg0;
+    s8 flag;
+    s16 total;
+    s32 ret = 0;
+    s16 *p = ge_money_adrs[mode] + ge_no;
+    switch (mode) {
+    case 0:
+        flag = ge_no;
+        break;
+    case 1:
+        flag = arg1 + ge_sys0_buff[mc_id][ge_no];
+        flag &= 1;
+        break;
+    case 2:
+        flag = arg1 + ge_sys1_buff[mc_id][ge_no];
+        flag &= 1;
+        break;
+    }
+    total = ge_money[mc_id];
+    total += *p;
+    if (arg0 == 0) {
+        if (ge_no == ge_gauge[mc_id]) {
+            ge_money[mc_id] -= ge_money_tbl0[ge_gauge[mc_id]];
+            ge_gauge[mc_id] = 6;
+        } else {
+            ge_money[mc_id] = total;
+            if (ge_gauge[mc_id] >= 0) {
+                ge_money[mc_id] -= ge_money_tbl0[ge_gauge[mc_id]];
+            }
+            ret = 1;
+        }
+    } else if (!flag) {
+        ret = 1;
+        ge_money[mc_id] = total;
+    } else {
+        ret = 1;
+        ge_money[mc_id] -= *p;
+    }
+    if (ret != 0) {
+        if (arg0 != 0) {
+            cs_snd_cur2(0);
+        } else {
+            cs_snd_ok(0);
+        }
+    }
+    groove_money_limit_ck();
+    return ret;
+}
 
 extern s8 mc_id;
 static void groove_money_limit_ck(void) {
