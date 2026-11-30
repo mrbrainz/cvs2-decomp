@@ -585,7 +585,26 @@ void dm03_id06_init(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id06_move);
+void dm03_id06_move(PLW *wk);
+void dm03_id06_move(PLW *wk) {
+    s16 *t;
+    s16 sv;
+    get_seq_idx(wk, M2C_FIELD(wk, s16 **, 0xA0));
+    dm03_pos_set(wk);
+    dm03_alp_set(wk);
+    id06_uv_set(wk);
+    sv = *(u8 *)&wk->unk_021;
+    wk->unk_021 = 11;
+    dm03_scl_set(wk);
+    wk->unk_021 = sv;
+    wk->unk_002 = 1;
+    if (wk->timer == wk->timer2) {
+        t = (s16 *)wk->cd;
+        if (t[wk->unk_022 + 1] < 0) {
+            Push_work(wk);
+        }
+    }
+}
 
 void dm03_id07();
 void dm03_id07(PLW *wk) {
