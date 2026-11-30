@@ -197,7 +197,64 @@ void cont_nando(void *arg0) {
     nando_cut();
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", round_end_nando);
+void round_end_nando(void);
+void round_end_nando(void) {
+    s32 var_a0;
+    s8 prev;
+    s32 var_a0_2;
+    s32 var_a0_3;
+    s16 temp_v0;
+    s16 temp_v1;
+    s8 temp_a1;
+    PLW *em;
+
+    if (training_nando_check() != 0) {
+        temp_v1 = M2C_FIELD(Sys, s16 *, 0x10C);
+        var_a0 = 0x10;
+        if (temp_v1 < 0x50) {
+            var_a0 = prev = 6;
+            if (temp_v1 < 0x3C) {
+                var_a0 = 4;
+                if (temp_v1 < 0x28) {
+                    var_a0 = prev;
+                    if (temp_v1 < 0x14) {
+                        var_a0 = 0xA;
+                    }
+                }
+            }
+        }
+        nando_calc(var_a0);
+        temp_a1 = Sys->unk_03B[0xD6];
+        if (player_work[temp_a1].unk_549 == 0) {
+            em = &player_work[(temp_a1 ^ 1) & 1];
+            temp_v0 = em->unk_144;
+            var_a0_2 = 0x10;
+            if (temp_v0 < 0x2BC0) {
+                var_a0_2 = 0xA;
+                if (temp_v0 < 0x1F40) {
+                    var_a0_2 = 8;
+                    if (temp_v0 < 0x12C0) {
+                        var_a0_2 = 0;
+                        if (temp_v0 < 0x640) {
+                            var_a0_2 = -8;
+                        }
+                    }
+                }
+            }
+            nando_calc(var_a0_2);
+        }
+        if (Sys->unk_13B != 0) {
+            var_a0_3 = 2;
+            if (player_work[Sys->unk_03B[0xD6]].unk_549 != 0) {
+                var_a0_3 = -8;
+            }
+            nando_calc(var_a0_3);
+        }
+        clr_nando();
+        nando_cut();
+        point_change();
+    }
+}
 
 static s32 nando_check_ck();
 static s32 nando_check_ck(arg0)
