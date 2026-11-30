@@ -1432,7 +1432,7 @@ static void CS_PauseMove062(void *arg0) {
     stage_set_init();
 }
 
-M2C_UNK CS_PauseMove070();
+static M2C_UNK CS_PauseMove070(CS_PAUSE_WORK *wk);
 M2C_UNK CS_PauseMove071();
 static asm void CS_PauseMove072(void);
 extern s32 CS_PauseDraw07[];
@@ -1554,7 +1554,19 @@ static s32 tr_item_ck2(s32 arg0, s32 arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove070);
+static M2C_UNK CS_PauseMove070(CS_PAUSE_WORK *wk) {
+    s32 i;
+    CS_TRAIN_WORK *tw = &CS_Train_Work;
+    s32 j;
+
+    wk->unk_0D++;
+    i = (wk->unk_00 & 1) ? 0 : 1;
+    for (j = 0; j < 9; j++) {
+        if (tr_item_ck(tw, j, tw->unk_00[j], i ^ 1) != 0) {
+            tw->unk_00[j] = ((s8 *)train_def_tbl)[j];
+        }
+    }
+}
 
 extern s8 p07_max[];
 M2C_UNK CS_PauseMove071(wk)
