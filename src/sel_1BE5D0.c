@@ -928,7 +928,67 @@ void sel_item10_07(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_08);
+void sel_item10_08(PLW *wk) {
+    s32 s;
+    s32 c;
+    s32 m;
+    f32 a;
+
+    switch (wk->unk_004) {
+    case 0:
+        if ((s32)SelectWork.unk_0A >= 0x6E) {
+            s = wk->unk_001;
+            c = (u8)wk->unk_021;
+            if (c < SelectWork.unk_06[s]) {
+                m = 1 << s;
+                if ((SelectWork.unk_08 & m) || SelectWork.unk_14[s] == 0) {
+                    if (!(m & (Sys->unk_03B[0xC8] | Sys->unk_03B[0xC9]))) {
+                        wk->unk_002 = 0;
+                        Push_work(wk);
+                        break;
+                    }
+                    wk->unk_023 = player_work[s].unk_518[(u8)c + 4];
+                    wk->unk_030 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
+                    wk->unk_034 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
+                    if (wk->unk_001 == 0) {
+                        wk->unk_038_bits = 0xC1532F1B;
+                    } else {
+                        wk->unk_038_bits = 0xC1533333;
+                    }
+                    wk->disp_flags |= 0x21;
+                    wk->unk_070 = 0.0f;
+                    if (wk->unk_001 == 0) {
+                        a = wk->unk_070;
+                        wk->alpha = flSin(3.1415927f * a / 180.0f);
+                    } else {
+                        a = wk->unk_070;
+                        wk->alpha = flCos(3.1415927f * a / 180.0f);
+                    }
+                    wk->unk_002 = 1;
+                    wk->unk_004 += 1;
+                }
+            }
+        }
+        break;
+    case 1:
+        switch (wk->unk_005) {
+        case 0:
+            wk->unk_070 += 4.0f;
+            if (!(wk->unk_070 < 360.0f)) {
+                wk->unk_070 -= 360.0f;
+            }
+            if (wk->unk_001 == 0) {
+                a = wk->unk_070;
+                wk->alpha = flSin(3.1415927f * a / 180.0f);
+            } else {
+                a = wk->unk_070;
+                wk->alpha = flCos(3.1415927f * a / 180.0f);
+            }
+            break;
+        }
+        break;
+    }
+}
 
 extern u8 *sel_item_grv[];
 void sel_item10_09(PLW *wk) {
