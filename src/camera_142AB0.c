@@ -4,7 +4,7 @@
 
 INCLUDE_ASM("asm/nonmatchings/camera_142AB0", CommonTextureReloadA);
 
-M2C_UNK flMemcpy(M2C_UNK, s32, s32, s32);
+M2C_UNK flMemcpy();
 M2C_UNK flPS2ConvertAlpha(M2C_UNK, s32, s32);
 void PaletteConvertRECtoNATIVE(s32 arg0, M2C_UNK arg1, void *arg2);
 void PaletteConvertRECtoNATIVE(s32 arg0, M2C_UNK arg1, void *arg2) {
