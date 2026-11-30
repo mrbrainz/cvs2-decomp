@@ -441,7 +441,43 @@ void type05_mov_00292690(PLW *wk) {
     type05_mv_jmp__209[wk->unk_005](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mv00);
+static void type05_pos_set(PLW *wk);
+static void type05_rate_set(void *arg0);
+void type05_mv00(PLW *wk);
+void type05_mv00(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_s0;
+    s32 x;
+    u32 Rnd();
+
+    temp_a1 = wk->owner;
+    temp_s0 = temp_a1->opp;
+    if (--wk->timer < 0) {
+        wk->unk_005 += 1;
+        if (temp_s0->unk_1D2 == 0) {
+            wk->unk_005 += 1;
+            wk->timer = 0x18;
+            type05_rate_set(wk);
+            return;
+        }
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        x = (s16)((Rnd() & 0x3F) - 0x20);
+        ef_bomb_set(wk, x, (s16)((Rnd() & 0x3F) - 0x20));
+        if ((u8)wk->unk_021 == 0) {
+            pl_explose_sd(temp_s0);
+        }
+    } else {
+        if (temp_a1->unk_005 == 3) {
+            wk->unk_005 = 2;
+            wk->timer = 0x18;
+            type05_rate_set(wk);
+            return;
+        }
+        type05_pos_set(wk);
+        ef_char_move(wk);
+    }
+}
 
 void type05_mv01();
 void type05_mv01(PLW *wk) {
@@ -466,7 +502,6 @@ void type05_mv02(PLW *wk) {
     wk->unk_004 += 1;
 }
 
-static void type05_pos_set(PLW *wk);
 static void type05_pos_set(PLW *wk) {
     PLW *own;
     PLW *opp;
@@ -489,7 +524,6 @@ static void type05_pos_set(PLW *wk) {
 }
 
 extern s32 type05_rate_tbl__254[];
-static void type05_rate_set(void *arg0);
 static void type05_rate_set(void *arg0) {
     s8 idx;
     s32 off;
