@@ -369,7 +369,7 @@ void disp_1line_set(s32 arg0) {
 }
 
 static void font_disp_type0(s32 a0, s32 a1, s32 a2);
-void font_disp_type1(s32, s32, s32);
+static void font_disp_type1(s32 arg0, s32 arg1, s32 arg2);
 extern s32 NET_PUB_PTR;
 extern u8 PUB_CURRENT_NO;
 extern u8 PUB_DATA_OK;
@@ -507,7 +507,59 @@ static void font_disp_type0(s32 a0, s32 a1, s32 a2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", font_disp_type1);
+static void font_disp_type1(s32 arg0, s32 arg1, s32 arg2) {
+    PLW *w = (PLW *)arg0;
+    s8 *p;
+    u8 ch;
+    s32 lead;
+    s16 tm;
+    s32 q;
+
+    switch (w->unk_004) {
+    case 0:
+        M2C_FIELD(arg0, s32 *, 0x54) = 0;
+        w->unk_004 = (s8) (w->unk_004 + 1);
+        w->link = (PLW *) (NET_PUB_PTR + (PUB_CURRENT_NO * 0x300) + 0x1000);
+        w->unk_030 = 96.0f;
+        w->unk_034 = 390.0f;
+        w->timer = (s16) ((u8 *)((PUB_CURRENT_NO << 8) + (q = NET_PUB_PTR)))[0x1603];
+    case 1:
+        p = (s8 *)w->link;
+        tm = w->timer - 1;
+        w->timer = tm;
+        if (tm < 0) {
+            while (*p != 0 && *p != 1) {
+                p += 1;
+                ch = *p;
+                lead = (ch >= 0x80 && ch < 0xA0) || (ch >= 0xE0 && ch < 0x100);
+                if (lead != 0) {
+                    p += 1;
+                }
+                p += 1;
+            }
+            if (*p++ == 0) {
+                w->unk_004 = (s8) (w->unk_004 + 1);
+                break;
+            }
+            w->timer = (s16) ((u8 *)((PUB_CURRENT_NO << 8) + (q = NET_PUB_PTR)))[0x1603];
+            w->link = (PLW *)p;
+        }
+        disp_font_1line((PLW *) arg0, p, 1);
+        break;
+    case 2:
+        FONT_MOVE_END = 1;
+        w->unk_004 = (s8) (w->unk_004 + 1);
+        break;
+    case 3:
+        if ((u8) FONT_MOVE_END == 0) {
+            w->unk_004 = 0;
+        }
+        if ((u8) FONT_MOVE_END == 0xFF) {
+            tk_eff_release(arg0);
+        }
+        break;
+    }
+}
 
 static s32 icon_disp_type1(void *arg0);
 typedef struct { f32 x, y, z, u, v; s32 col; } IconSpr;
