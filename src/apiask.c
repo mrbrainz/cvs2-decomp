@@ -85,51 +85,51 @@ s32 is_kuten(u8 arg0) {
     return 0;
 }
 
-extern void api_funcent(void *);
-void apiask_19_Henkan(s32 arg0, s32 arg1, s32 arg2);
-void apiask_19_Henkan(s32 arg0, s32 arg1, s32 arg2) {
+extern s32 api_funcent(void *);
+s32 apiask_19_Henkan(s32 arg0, s32 arg1, s32 arg2);
+s32 apiask_19_Henkan(s32 arg0, s32 arg1, s32 arg2) {
     s32 args[4];
 
     args[0] = 0x13;
     args[1] = arg0;
     args[2] = arg1;
     args[3] = arg2;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_20_PrevKouho(s32 arg0, s32 arg1);
-void apiask_20_PrevKouho(s32 arg0, s32 arg1)
+s32 apiask_20_PrevKouho(s32 arg0, s32 arg1);
+s32 apiask_20_PrevKouho(s32 arg0, s32 arg1)
 {
     s32 args[3];
 
     args[0] = 0x14;
     args[1] = arg0;
     args[2] = arg1;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_21_NextKouho(void *arg0, void *arg1);
-void apiask_21_NextKouho(void *arg0, void *arg1)
+s32 apiask_21_NextKouho(void *arg0, void *arg1);
+s32 apiask_21_NextKouho(void *arg0, void *arg1)
 {
     u32 api_args[3];
 
     api_args[0] = 0x15;
     api_args[1] = (u32)arg0;
     api_args[2] = (u32)arg1;
-    api_funcent(api_args);
+    return api_funcent(api_args);
 }
 
-void apiask_24_AllKakutei(s32 arg0);
-void apiask_24_AllKakutei(s32 arg0) {
+s32 apiask_24_AllKakutei(s32 arg0);
+s32 apiask_24_AllKakutei(s32 arg0) {
     s32 args[2];
 
     args[0] = 0x18;
     args[1] = arg0;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_25_FirstKakutei(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void apiask_25_FirstKakutei(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 apiask_25_FirstKakutei(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 apiask_25_FirstKakutei(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 args[6];
 
     args[0] = 0x19;
@@ -138,75 +138,75 @@ void apiask_25_FirstKakutei(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     args[3] = arg2;
     args[4] = arg3;
     args[5] = arg4;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_28_OpenDic(void);
-void apiask_28_OpenDic(void) {
+s32 apiask_28_OpenDic(void);
+s32 apiask_28_OpenDic(void) {
     s32 sp1C;
 
     sp1C = 0x1C;
-    api_funcent(&sp1C);
+    return api_funcent(&sp1C);
 }
 
-void apiask_33_LongerKouho(s32 arg0, s32 arg1);
-void apiask_33_LongerKouho(s32 arg0, s32 arg1) {
+s32 apiask_33_LongerKouho(s32 arg0, s32 arg1);
+s32 apiask_33_LongerKouho(s32 arg0, s32 arg1) {
     s32 args[3];
 
     args[0] = 0x21;
     args[1] = arg0;
     args[2] = arg1;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_34_ShorterKouho(s32 arg0, s32 arg1);
-void apiask_34_ShorterKouho(s32 arg0, s32 arg1) {
+s32 apiask_34_ShorterKouho(s32 arg0, s32 arg1);
+s32 apiask_34_ShorterKouho(s32 arg0, s32 arg1) {
     s32 args[3];
 
     args[0] = 0x22;
     args[1] = arg0;
     args[2] = arg1;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_35_PrevBunsetu(s32 arg0, s32 arg1);
-void apiask_35_PrevBunsetu(s32 arg0, s32 arg1) {
+s32 apiask_35_PrevBunsetu(s32 arg0, s32 arg1);
+s32 apiask_35_PrevBunsetu(s32 arg0, s32 arg1) {
     s32 args[3];
 
     args[0] = 0x23;
     args[1] = arg0;
     args[2] = arg1;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_36_NextBunsetu(s32 arg0, s32 arg1);
-void apiask_36_NextBunsetu(s32 arg0, s32 arg1) {
+s32 apiask_36_NextBunsetu(s32 arg0, s32 arg1);
+s32 apiask_36_NextBunsetu(s32 arg0, s32 arg1) {
     s32 args[3];
 
     args[0] = 0x24;
     args[1] = arg0;
     args[2] = arg1;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_37_FirstHenkanToKata(s32 arg0, s32 arg1);
-void apiask_37_FirstHenkanToKata(s32 arg0, s32 arg1) {
+s32 apiask_37_FirstHenkanToKata(s32 arg0, s32 arg1);
+s32 apiask_37_FirstHenkanToKata(s32 arg0, s32 arg1) {
     s32 args[3];
 
     args[0] = 0x25;
     args[1] = arg0;
     args[2] = arg1;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
-void apiask_38_FirstHenkanToHira(s32 arg0, s32 arg1);
-void apiask_38_FirstHenkanToHira(s32 arg0, s32 arg1) {
+s32 apiask_38_FirstHenkanToHira(s32 arg0, s32 arg1);
+s32 apiask_38_FirstHenkanToHira(s32 arg0, s32 arg1) {
     s32 args[3];
 
     args[0] = 0x26;
     args[1] = arg0;
     args[2] = arg1;
-    api_funcent(args);
+    return api_funcent(args);
 }
 
 s32 kwin_length(void);

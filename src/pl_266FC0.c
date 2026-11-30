@@ -1463,14 +1463,14 @@ void pl_mv030(PLW *wk) {
     pl_char_move(wk);
 }
 
-void pl_jump_sub();
-void pl_jump_sub();
-void pl_jump_sub();
-void pl_jump_sub();
-void pl_jump_sub();
+s32 pl_jump_sub();
+s32 pl_jump_sub();
+s32 pl_jump_sub();
+s32 pl_jump_sub();
+s32 pl_jump_sub();
 s32 pl_delta_ck(void *arg0);
 void pl_delta_set();
-void pl_jump_sub();
+s32 pl_jump_sub();
 s32 em_delta_ck(PLW *);
 s32 em_jatck_ck(PLW *);
 void pl_mv031(PLW *arg0);
@@ -7025,9 +7025,9 @@ void pl_walk_sub(PLW *wk) {
 }
 
 M2C_UNK pl_rate_add();
-void pl_jump_sub(PLW *wk) {
+s32 pl_jump_sub(PLW *wk) {
     pl_rate_add();
-    land_pos_ck(wk);
+    return land_pos_ck(wk);
 }
 
 s32 oricom_ck();

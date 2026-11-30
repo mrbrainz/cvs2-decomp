@@ -169,10 +169,10 @@ void flSinCos(f32 *arg0, f32 *arg1, f32 arg2) {
     *arg1 = cosf(arg2);
 }
 
-M2C_UNK powf();
-void flPow(void);
-void flPow(void) {
-    powf();
+f32 powf(f32, f32);
+f32 flPow(f32 x, f32 y);
+f32 flPow(f32 x, f32 y) {
+    return powf(x, y);
 }
 
 f32 flRoundOff(f32 arg0);
@@ -187,10 +187,10 @@ f32 flSin(f32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flSqrt);
 
-M2C_UNK tanf();
-void flTan(void);
-void flTan(void) {
-    tanf();
+f32 tanf(f32);
+f32 flTan(f32 x);
+f32 flTan(f32 x) {
+    return tanf(x);
 }
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flCreateInitMotionSetHandle);

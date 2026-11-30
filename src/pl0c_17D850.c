@@ -5,7 +5,7 @@ void pl0c_eff_die();
 s32 Push_work();
 void pl0c_eff_erase();
 
-void pl_jump_sub(s32, s32);
+s32 pl_jump_sub(s32, s32);
 void type_0000(PLW *arg0);
 void type_0000(PLW *arg0) {
     PLW *temp_s0;

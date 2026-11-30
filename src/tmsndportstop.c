@@ -9,9 +9,9 @@ void tmsndPortStop(s32 arg0) {
 }
 
 M2C_UNK SdrAllStop();
-void tmsndAllStop(void);
-void tmsndAllStop(void) {
-    SdrAllStop();
+s32 tmsndAllStop(void);
+s32 tmsndAllStop(void) {
+    return SdrAllStop();
 }
 
 M2C_UNK SdrPortMasterVol(s32, s32);

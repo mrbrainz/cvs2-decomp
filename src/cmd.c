@@ -9,59 +9,59 @@ static s32 button1_check(void *arg0, void *arg1, void *arg2);
 static s32 rapid_check(void *arg0, void *arg1, void *arg2);
 static s32 command_check(void *arg0, void *arg1, void *arg2);
 extern u8 rapid_p_tbl[];
-void rapid_p_check();
+s32 rapid_p_check();
 extern u8 rapid_k_tbl[];
-void rapid_k_check();
+s32 rapid_k_check();
 extern u8 cmd_641236p_tbl[];
-void cmd_641236p_check();
+s32 cmd_641236p_check();
 extern u8 cmd_63214p_tbl[];
-void cmd_63214p_check();
+s32 cmd_63214p_check();
 extern u8 cmd_63214k_tbl[];
-void cmd_63214k_check();
+s32 cmd_63214k_check();
 extern u8 cmd_632146p_tbl[];
-void cmd_632146p_check();
+s32 cmd_632146p_check();
 extern u8 cmd_632146k_tbl[];
-void cmd_632146k_check();
+s32 cmd_632146k_check();
 extern u8 cmd_41236p_tbl[];
-void cmd_41236p_check();
+s32 cmd_41236p_check();
 extern u8 cmd_41236k_tbl[];
-void cmd_41236k_check();
+s32 cmd_41236k_check();
 extern u8 cmd_2363214p_tbl[];
-void cmd_2363214p_check();
+s32 cmd_2363214p_check();
 extern u8 cmd_2363214k_tbl[];
-void cmd_2363214k_check();
+s32 cmd_2363214k_check();
 extern u8 cmd_23623p_tbl[];
-void cmd_23623p_check();
+s32 cmd_23623p_check();
 extern u8 cmd_23623k_tbl[];
-void cmd_23623k_check();
+s32 cmd_23623k_check();
 extern u8 cmd_236236s_tbl[];
-void cmd_236236s_check();
+s32 cmd_236236s_check();
 extern u8 cmd_236236k_tbl[];
-void cmd_236236k_check();
+s32 cmd_236236k_check();
 extern u8 cmd_22p_tbl[];
-void cmd_22p_check();
+s32 cmd_22p_check();
 extern u8 cmd_22k_tbl[];
-void cmd_22k_check();
+s32 cmd_22k_check();
 extern u8 cmd_214214p_tbl[];
-void cmd_214214p_check();
+s32 cmd_214214p_check();
 extern u8 cmd_214214k_tbl[];
-void cmd_214214k_check();
+s32 cmd_214214k_check();
 extern u8 cmd_21416p_tbl[];
-void cmd_21416p_check();
+s32 cmd_21416p_check();
 extern u8 cmd_21416k_tbl[];
-void cmd_21416k_check();
+s32 cmd_21416k_check();
 extern u8 cmd_2141236p_tbl[];
-void cmd_2141236p_check();
+s32 cmd_2141236p_check();
 extern u8 cmd_2141236k_tbl[];
-void cmd_2141236k_check();
+s32 cmd_2141236k_check();
 extern u8 cmd_1632143p_tbl[];
-void cmd_1632143p_check();
+s32 cmd_1632143p_check();
 extern u8 cmd_1239p_tbl[];
-void cmd_1239p_check();
+s32 cmd_1239p_check();
 extern u8 chg_4646p_tbl[];
-void chg_4646p_check();
+s32 chg_4646p_check();
 extern u8 chg_4646k_tbl[];
-void chg_4646k_check();
+s32 chg_4646k_check();
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -70,42 +70,42 @@ typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 extern M2C_UNK chg_16k_tbl;
-void chg_16k_check();
+s32 chg_16k_check();
 extern u8 chg_1318p_tbl[];
-void chg_1318p_check();
+s32 chg_1318p_check();
 extern u8 chg_1318k_tbl[];
-void chg_1318k_check();
+s32 chg_1318k_check();
 extern u8 btn_aa6cd_tbl[];
-void btn_aa6cd_check();
-void cmd_632163214p_check();
-void cmd_6321463214p_check();
-void cmd_632163214k_check();
-void cmd_6321463214k_check();
+s32 btn_aa6cd_check();
+s32 cmd_632163214p_check();
+s32 cmd_6321463214p_check();
+s32 cmd_632163214k_check();
+s32 cmd_6321463214k_check();
 static s32 check_until();
 static void check_reset();
 static M2C_UNK check_ok(void *, s32);
 
 static s32 dash_check(void *arg0, void *arg1, void *arg2);
-void fdash_check();
-void fdash_check(s32 a0) {
-    dash_check((void *) a0, (void *)(a0 + 0x258), (void *) 4);
+s32 fdash_check();
+s32 fdash_check(s32 a0) {
+    return dash_check((void *) a0, (void *)(a0 + 0x258), (void *) 4);
 }
 
 static s32 dash_check(void *arg0, void *arg1, void *arg2);
-void bdash_check();
-void bdash_check(s32 a0) {
-    dash_check((void *) a0, (void *)(a0 + 0x260), (void *) 8);
+s32 bdash_check();
+s32 bdash_check(s32 a0) {
+    return dash_check((void *) a0, (void *)(a0 + 0x260), (void *) 8);
 }
 
 static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2);
 extern M2C_UNK btn_28_tbl;
-void sjump_check();
-void sjump_check(s32 a0) {
-    button0_check((PLW *) a0, (u8 *)(a0 + 0x268), (s32) &btn_28_tbl);
+s32 sjump_check();
+s32 sjump_check(s32 a0) {
+    return button0_check((PLW *) a0, (u8 *)(a0 + 0x268), (s32) &btn_28_tbl);
 }
 
-void btn_aa6cd_check(void *a0, void *a1) {
-    button1_check(a0, a1, (void *)btn_aa6cd_tbl);
+s32 btn_aa6cd_check(void *a0, void *a1) {
+    return button1_check(a0, a1, (void *)btn_aa6cd_tbl);
 }
 
 s32 cmd_PP_check();
@@ -407,155 +407,155 @@ s32 cmd_gc_r_check(PLW *wk) {
 }
 
 extern M2C_UNK cmd_16k_tbl;
-void cmd_16k_check();
-void cmd_16k_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_16k_tbl);
+s32 cmd_16k_check();
+s32 cmd_16k_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_16k_tbl);
 }
 
 extern M2C_UNK cmd_28k_tbl;
-void cmd_28k_check();
-void cmd_28k_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_28k_tbl);
+s32 cmd_28k_check();
+s32 cmd_28k_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_28k_tbl);
 }
 
-void cmd_22p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_22p_tbl);
+s32 cmd_22p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_22p_tbl);
 }
 
-void cmd_22k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_22k_tbl);
+s32 cmd_22k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_22k_tbl);
 }
 
 extern M2C_UNK cmd_646p_tbl;
-void cmd_646p_check();
-void cmd_646p_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_646p_tbl);
+s32 cmd_646p_check();
+s32 cmd_646p_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_646p_tbl);
 }
 
 extern M2C_UNK cmd_236p_tbl;
-void cmd_236p_check();
-void cmd_236p_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_236p_tbl);
+s32 cmd_236p_check();
+s32 cmd_236p_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_236p_tbl);
 }
 
 extern M2C_UNK cmd_236k_tbl;
-void cmd_236k_check();
-void cmd_236k_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_236k_tbl);
+s32 cmd_236k_check();
+s32 cmd_236k_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_236k_tbl);
 }
 
-void cmd_63214k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_63214k_tbl);
+s32 cmd_63214k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_63214k_tbl);
 }
 
-void cmd_632146p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_632146p_tbl);
+s32 cmd_632146p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_632146p_tbl);
 }
 
-void cmd_632146k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_632146k_tbl);
+s32 cmd_632146k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_632146k_tbl);
 }
 
-void cmd_1632143p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_1632143p_tbl);
+s32 cmd_1632143p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_1632143p_tbl);
 }
 
-void cmd_2363214p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_2363214p_tbl);
+s32 cmd_2363214p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_2363214p_tbl);
 }
 
-void cmd_2363214k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_2363214k_tbl);
+s32 cmd_2363214k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_2363214k_tbl);
 }
 
-void cmd_2141236p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_2141236p_tbl);
+s32 cmd_2141236p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_2141236p_tbl);
 }
 
-void cmd_21416p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_21416p_tbl);
+s32 cmd_21416p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_21416p_tbl);
 }
 
-void cmd_2141236k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_2141236k_tbl);
+s32 cmd_2141236k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_2141236k_tbl);
 }
 
-void cmd_41236p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_41236p_tbl);
+s32 cmd_41236p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_41236p_tbl);
 }
 
-void cmd_41236k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_41236k_tbl);
+s32 cmd_41236k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_41236k_tbl);
 }
 
-void cmd_641236p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_641236p_tbl);
+s32 cmd_641236p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_641236p_tbl);
 }
 
-void cmd_1239p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_1239p_tbl);
+s32 cmd_1239p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_1239p_tbl);
 }
 
-void cmd_63214p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_63214p_tbl);
+s32 cmd_63214p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_63214p_tbl);
 }
 
 extern M2C_UNK cmd_623p_tbl;
-void cmd_623p_check();
-void cmd_623p_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_623p_tbl);
+s32 cmd_623p_check();
+s32 cmd_623p_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_623p_tbl);
 }
 
 extern M2C_UNK cmd_623k_tbl;
-void cmd_623k_check();
-void cmd_623k_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_623k_tbl);
+s32 cmd_623k_check();
+s32 cmd_623k_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_623k_tbl);
 }
 
 extern M2C_UNK cmd_421p_tbl;
-void cmd_421p_check();
-void cmd_421p_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_421p_tbl);
+s32 cmd_421p_check();
+s32 cmd_421p_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_421p_tbl);
 }
 
 extern M2C_UNK cmd_421k_tbl;
-void cmd_421k_check();
-void cmd_421k_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_421k_tbl);
+s32 cmd_421k_check();
+s32 cmd_421k_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_421k_tbl);
 }
 
 extern M2C_UNK cmd_214p_tbl;
-void cmd_214p_check();
-void cmd_214p_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_214p_tbl);
+s32 cmd_214p_check();
+s32 cmd_214p_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_214p_tbl);
 }
 
 extern M2C_UNK cmd_214k_tbl;
-void cmd_214k_check();
-void cmd_214k_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_214k_tbl);
+s32 cmd_214k_check();
+s32 cmd_214k_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_214k_tbl);
 }
 
 extern M2C_UNK cmd_412p_tbl;
-void cmd_412p_check();
-void cmd_412p_check(void *a0, void *a1) {
-    command_check(a0, a1, &cmd_412p_tbl);
+s32 cmd_412p_check();
+s32 cmd_412p_check(void *a0, void *a1) {
+    return command_check(a0, a1, &cmd_412p_tbl);
 }
 
-void cmd_214214p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_214214p_tbl);
+s32 cmd_214214p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_214214p_tbl);
 }
 
-void cmd_214214k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_214214k_tbl);
+s32 cmd_214214k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_214214k_tbl);
 }
 
-void cmd_21416k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_21416k_tbl);
+s32 cmd_21416k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_21416k_tbl);
 }
 
-void cmd_23623k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_23623k_tbl);
+s32 cmd_23623k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_23623k_tbl);
 }
 
 extern u8 cmd_236236p_tbl[];
@@ -564,154 +564,154 @@ s32 cmd_236236p_check(PLW *wk, s8 *cmd) {
     return command_check(wk, cmd, (void *)cmd_236236p_tbl);
 }
 
-void cmd_236236k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_236236k_tbl);
+s32 cmd_236236k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_236236k_tbl);
 }
 
-void cmd_23623p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_23623p_tbl);
+s32 cmd_23623p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_23623p_tbl);
 }
 
-void cmd_6321463214p_check(void) {
-    cmd_632163214p_check();
+s32 cmd_6321463214p_check(void) {
+    return cmd_632163214p_check();
 }
 
-void cmd_6321463214k_check(void) {
-    cmd_632163214k_check();
+s32 cmd_6321463214k_check(void) {
+    return cmd_632163214k_check();
 }
 
 extern u8 cmd_632163214p_tbl[];
-void cmd_632163214p_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_632163214p_tbl);
+s32 cmd_632163214p_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_632163214p_tbl);
 }
 
 extern u8 cmd_632163214k_tbl[];
-void cmd_632163214k_check(void *a0, void *a1) {
-    command_check(a0, a1, (void *)cmd_632163214k_tbl);
+s32 cmd_632163214k_check(void *a0, void *a1) {
+    return command_check(a0, a1, (void *)cmd_632163214k_tbl);
 }
 
 extern M2C_UNK round1_p_tbl;
-void round1_p_check();
-void round1_p_check(void *a0, void *a1) {
-    round_check(a0, a1, &round1_p_tbl);
+s32 round1_p_check();
+s32 round1_p_check(void *a0, void *a1) {
+    return round_check(a0, a1, &round1_p_tbl);
 }
 
 extern M2C_UNK round2_p_tbl;
-void round2_p_check();
-void round2_p_check(void *a0, void *a1) {
-    round_check(a0, a1, &round2_p_tbl);
+s32 round2_p_check();
+s32 round2_p_check(void *a0, void *a1) {
+    return round_check(a0, a1, &round2_p_tbl);
 }
 
 extern M2C_UNK round2_k_tbl;
-void round2_k_check();
-void round2_k_check(void *a0, void *a1) {
-    round_check(a0, a1, &round2_k_tbl);
+s32 round2_k_check();
+s32 round2_k_check(void *a0, void *a1) {
+    return round_check(a0, a1, &round2_k_tbl);
 }
 
 extern M2C_UNK round1_k_tbl;
-void round1_k_check();
-void round1_k_check(void *a0, void *a1) {
-    round_check(a0, a1, &round1_k_tbl);
+s32 round1_k_check();
+s32 round1_k_check(void *a0, void *a1) {
+    return round_check(a0, a1, &round1_k_tbl);
 }
 
 extern M2C_UNK chg_46p_tbl;
-void chg_46p_check();
-void chg_46p_check(void *a0, void *a1) {
-    charge_check(a0, a1, &chg_46p_tbl);
+s32 chg_46p_check();
+s32 chg_46p_check(void *a0, void *a1) {
+    return charge_check(a0, a1, &chg_46p_tbl);
 }
 
 extern M2C_UNK chg_43p_tbl;
-void chg_43p_check();
-void chg_43p_check(void *a0, void *a1) {
-    charge_check(a0, a1, &chg_43p_tbl);
+s32 chg_43p_check();
+s32 chg_43p_check(void *a0, void *a1) {
+    return charge_check(a0, a1, &chg_43p_tbl);
 }
 
 extern M2C_UNK chg_46k_tbl;
-void chg_46k_check();
-void chg_46k_check(void *a0, void *a1) {
-    charge_check(a0, a1, &chg_46k_tbl);
+s32 chg_46k_check();
+s32 chg_46k_check(void *a0, void *a1) {
+    return charge_check(a0, a1, &chg_46k_tbl);
 }
 
-void chg_16k_check(void *a0, void *a1) {
-    charge_check(a0, a1, &chg_16k_tbl);
+s32 chg_16k_check(void *a0, void *a1) {
+    return charge_check(a0, a1, &chg_16k_tbl);
 }
 
 extern M2C_UNK chg_43k_tbl;
-void chg_43k_check();
-void chg_43k_check(void *a0, void *a1) {
-    charge_check(a0, a1, &chg_43k_tbl);
+s32 chg_43k_check();
+s32 chg_43k_check(void *a0, void *a1) {
+    return charge_check(a0, a1, &chg_43k_tbl);
 }
 
 extern M2C_UNK chg_28p_tbl;
-void chg_28p_check();
-void chg_28p_check(void *a0, void *a1) {
-    charge_check(a0, a1, &chg_28p_tbl);
+s32 chg_28p_check();
+s32 chg_28p_check(void *a0, void *a1) {
+    return charge_check(a0, a1, &chg_28p_tbl);
 }
 
 extern M2C_UNK chg_28k_tbl;
-void chg_28k_check();
-void chg_28k_check(void *a0, void *a1) {
-    charge_check(a0, a1, &chg_28k_tbl);
+s32 chg_28k_check();
+s32 chg_28k_check(void *a0, void *a1) {
+    return charge_check(a0, a1, &chg_28k_tbl);
 }
 
-void chg_4646p_check(void *a0, void *a1) {
-    charge_check(a0, a1, (void *)chg_4646p_tbl);
+s32 chg_4646p_check(void *a0, void *a1) {
+    return charge_check(a0, a1, (void *)chg_4646p_tbl);
 }
 
-void chg_4646k_check(void *a0, void *a1) {
-    charge_check(a0, a1, (void *)chg_4646k_tbl);
+s32 chg_4646k_check(void *a0, void *a1) {
+    return charge_check(a0, a1, (void *)chg_4646k_tbl);
 }
 
-void chg_1318k_check(void *a0, void *a1) {
-    charge_check(a0, a1, (void *)chg_1318k_tbl);
+s32 chg_1318k_check(void *a0, void *a1) {
+    return charge_check(a0, a1, (void *)chg_1318k_tbl);
 }
 
-void chg_1318p_check(void *a0, void *a1) {
-    charge_check(a0, a1, (void *)chg_1318p_tbl);
+s32 chg_1318p_check(void *a0, void *a1) {
+    return charge_check(a0, a1, (void *)chg_1318p_tbl);
 }
 
-void rapid_p_check(void *a0, void *a1) {
-    rapid_check(a0, a1, (void *)rapid_p_tbl);
+s32 rapid_p_check(void *a0, void *a1) {
+    return rapid_check(a0, a1, (void *)rapid_p_tbl);
 }
 
-void rapid_k_check(void *a0, void *a1) {
-    rapid_check(a0, a1, (void *)rapid_k_tbl);
+s32 rapid_k_check(void *a0, void *a1) {
+    return rapid_check(a0, a1, (void *)rapid_k_tbl);
 }
 
 extern M2C_UNK schg_LMP_tbl;
-void schg_LMP_check();
-void schg_LMP_check(void *a0, void *a1) {
-    shotchg_check(a0, a1, &schg_LMP_tbl);
+s32 schg_LMP_check();
+s32 schg_LMP_check(void *a0, void *a1) {
+    return shotchg_check(a0, a1, &schg_LMP_tbl);
 }
 
 extern M2C_UNK schg_LHP_tbl;
-void schg_LHP_check();
-void schg_LHP_check(void *a0, void *a1) {
-    shotchg_check(a0, a1, &schg_LHP_tbl);
+s32 schg_LHP_check();
+s32 schg_LHP_check(void *a0, void *a1) {
+    return shotchg_check(a0, a1, &schg_LHP_tbl);
 }
 
 extern M2C_UNK schg_MHP_tbl;
-void schg_MHP_check();
-void schg_MHP_check(void *a0, void *a1) {
-    shotchg_check(a0, a1, &schg_MHP_tbl);
+s32 schg_MHP_check();
+s32 schg_MHP_check(void *a0, void *a1) {
+    return shotchg_check(a0, a1, &schg_MHP_tbl);
 }
 
 extern M2C_UNK schg_LMK_tbl;
-void schg_LMK_check();
-void schg_LMK_check(void *a0, void *a1) {
-    shotchg_check(a0, a1, &schg_LMK_tbl);
+s32 schg_LMK_check();
+s32 schg_LMK_check(void *a0, void *a1) {
+    return shotchg_check(a0, a1, &schg_LMK_tbl);
 }
 
 extern M2C_UNK schg_LHK_tbl;
-void schg_LHK_check();
-void schg_LHK_check(void *a0, void *a1) {
-    shotchg_check(a0, a1, &schg_LHK_tbl);
+s32 schg_LHK_check();
+s32 schg_LHK_check(void *a0, void *a1) {
+    return shotchg_check(a0, a1, &schg_LHK_tbl);
 }
 
 extern M2C_UNK schg_MHK_tbl;
-void schg_MHK_check();
-void schg_MHK_check(void *a0, void *a1) {
-    shotchg_check(a0, a1, &schg_MHK_tbl);
+s32 schg_MHK_check();
+s32 schg_MHK_check(void *a0, void *a1) {
+    return shotchg_check(a0, a1, &schg_MHK_tbl);
 }
 
 s32 cmd_start_check();
@@ -740,20 +740,20 @@ s32 cmd_start_check(void *arg0) {
     return 0;
 }
 
-void cmd_236236s_check(void *a0, void *a1) {
-    command_st_check(a0, a1, (void *)cmd_236236s_tbl);
+s32 cmd_236236s_check(void *a0, void *a1) {
+    return command_st_check(a0, a1, (void *)cmd_236236s_tbl);
 }
 
 extern M2C_UNK cmd_236s_tbl;
-void cmd_236s_check();
-void cmd_236s_check(void *a0, void *a1) {
-    command_st_check(a0, a1, &cmd_236s_tbl);
+s32 cmd_236s_check();
+s32 cmd_236s_check(void *a0, void *a1) {
+    return command_st_check(a0, a1, &cmd_236s_tbl);
 }
 
 extern M2C_UNK cmd_214s_tbl;
-void cmd_214s_check();
-void cmd_214s_check(void *a0, void *a1) {
-    command_st_check(a0, a1, &cmd_214s_tbl);
+s32 cmd_214s_check();
+s32 cmd_214s_check(void *a0, void *a1) {
+    return command_st_check(a0, a1, &cmd_214s_tbl);
 }
 
 extern s32 (*cmd_check_tbl__616[])();

@@ -20,9 +20,9 @@ INCLUDE_ASM("asm/nonmatchings/flps2dmasend", flMemcpy);
 
 M2C_UNK fmsAllocMemory(M2C_UNK *, s32, M2C_UNK);
 extern u8 flFMS[];
-void flAllocMemory(s32 arg0);
-void flAllocMemory(s32 arg0) {
-    fmsAllocMemory((void *)flFMS, arg0, 0);
+s32 flAllocMemory(s32 arg0);
+s32 flAllocMemory(s32 arg0) {
+    return fmsAllocMemory((void *)flFMS, arg0, 0);
 }
 
 M2C_UNK fmsGetFrame(M2C_UNK *, M2C_UNK, void *);

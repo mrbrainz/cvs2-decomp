@@ -190,9 +190,9 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void plmemRegister();
-void plmemRegister(void *a0, void *a1) {
-    plmemRegisterAlign(a0, (s32)a1, (s32)M2C_FIELD(a0, void **, 0x18));
+s32 plmemRegister();
+s32 plmemRegister(void *a0, void *a1) {
+    return plmemRegisterAlign(a0, (s32)a1, (s32)M2C_FIELD(a0, void **, 0x18));
 }
 
 typedef struct { s32 addr; s32 size; s32 unk8; s32 xc; } PMEnt;

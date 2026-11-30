@@ -46,8 +46,8 @@ s32 plAHIGetTreeRootModel(arg0, arg1)
 s32 plAHIGetTreeModelNum2();
 s32 plAHIGetTreeRootModel();
 
-void plAHIGetTreeModelNum(s32 arg0) {
-    plAHIGetTreeModelNum2(arg0, plAHIGetTreeRootModel());
+s32 plAHIGetTreeModelNum(s32 arg0) {
+    return plAHIGetTreeModelNum2(arg0, plAHIGetTreeRootModel());
 }
 
 M2C_UNK GetTreeModelNum();

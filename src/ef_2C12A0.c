@@ -13,10 +13,10 @@ void ef_gr_hit_set(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
 
  ef_gr_hit_public();
 
-void ef_sp_gr_hit_set(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
+s32 ef_sp_gr_hit_set(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
     Vib_req((s32) M2C_FIELD(arg0, s8 *, 0x548), 4);
     ef_gr_hit_public(arg0, arg1, arg2, 1);
-    ef_gr_hit_public(arg0, arg1, arg2, 0);
+    return ef_gr_hit_public(arg0, arg1, arg2, 0);
 }
 
 void ef_gr_set(void *a0, void *a1, void *a2) {

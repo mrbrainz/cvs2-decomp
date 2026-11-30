@@ -6,10 +6,10 @@ INCLUDE_ASM("asm/nonmatchings/modem_2DF580", searchSifCallRpc);
 
 INCLUDE_ASM("asm/nonmatchings/modem_2DF580", setModemDeviceNo);
 
-extern void (*modem_module_initialize_jmp[])(void);
-void modem_module_initialize(void);
-void modem_module_initialize(void) {
-    modem_module_initialize_jmp[Sys->unk_000[0x6]]();
+extern s32 (*modem_module_initialize_jmp[])(void);
+s32 modem_module_initialize(void);
+s32 modem_module_initialize(void) {
+    return modem_module_initialize_jmp[Sys->unk_000[0x6]]();
 }
 
 M2C_UNK flPS2IopModuleLoad(M2C_UNK *, s32, s8 *, M2C_UNK);

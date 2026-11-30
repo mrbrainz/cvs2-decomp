@@ -20,9 +20,9 @@ void mflInit(s32 arg0, M2C_UNK arg1, M2C_UNK arg2) {
 }
 
 M2C_UNK plmemRegister(M2C_UNK *, s32);
-void mflRegister();
-void mflRegister(s32 arg0) {
-    plmemRegister((void *)sysmemmgr, arg0);
+s32 mflRegister();
+s32 mflRegister(s32 arg0) {
+    return plmemRegister((void *)sysmemmgr, arg0);
 }
 
 M2C_UNK plmemTemporaryUse(M2C_UNK *, s32);
@@ -32,9 +32,9 @@ void mflTemporaryUse(s32 arg0) {
 }
 
 M2C_UNK plmemRetrieve(M2C_UNK *, s32);
-void mflRetrieve();
-void mflRetrieve(s32 arg0) {
-    plmemRetrieve((void *)sysmemmgr, arg0);
+s32 mflRetrieve();
+s32 mflRetrieve(s32 arg0) {
+    return plmemRetrieve((void *)sysmemmgr, arg0);
 }
 
 M2C_UNK plmemRelease(M2C_UNK *, s32);
