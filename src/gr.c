@@ -75,7 +75,7 @@ static void replay_set01(s8 arg0);
 static void gr_vm_data_set(s32 arg0);
 extern void sel_item00_set(void);
 static void replay_set00(int arg0);
-extern int vm_left_check(void);
+static s32 vm_left_check(void);
 static void left_check(void);
 static void replay_set02(void);
 static int gr_data_sel(void);
@@ -430,7 +430,26 @@ static void gr_vm_data_set(s32 arg0) {
     gr_no_data_f = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", vm_left_check);
+static s32 vm_left_check(void) {
+    s8 slot = mc_w[1];
+
+    switch (Sys->unk_000[6]) {
+    case 0:
+    default:
+        Sys->unk_000[6] = 1;
+        vms_routine = 0;
+    case 1:
+        switch (Vms_drive_check_unit2(slot)) {
+        case 0:
+            return 1;
+        case 1:
+            vms_routine = 0;
+            break;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern s8 gr_data_ix;
 extern u8 ReplayInfo[];
