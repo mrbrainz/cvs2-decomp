@@ -138,7 +138,57 @@ void st09_02_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st09", st09_03_move);
+void st09_03_move(PLW *wk);
+void st09_03_move(PLW *wk) {
+#pragma divbyzerocheck on
+    typedef struct { f32 x, y, z; } V3f;
+    extern V3f st09_s018_scl[];
+    extern u8 model_work[];
+    extern s16 scroll_work[];
+    void CpSnd_st_vol_Req(PLW *, s32, u8);
+    s32 v;
+    s16 t;
+    s32 c;
+    u8 vol;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_004 += 1;
+        wk->vel_x = -1;
+    }
+    if (wk->vel_x != Sys->unk_03B[0xC6]) {
+        if (wk->unk_022 == 4) {
+            wk->vel_x = Sys->unk_03B[0xC6];
+            CpSnd_st_vo_Req(9);
+            vol = (0x180 - (scroll_work[3] + 0xC0)) / 48 * 8 + 0x40;
+            if (vol & 0x80) {
+                vol = 0x7F;
+            }
+            CpSnd_st_vol_Req(wk, 9, vol);
+        }
+    }
+    wk->disp_flags = 0x11;
+    v = stg_get_initpos(M2C_FIELD(wk, u8 *, 0x21));
+    *(V3f *)((u8 *)wk + 0x48) = st09_s018_scl[v];
+    t = wk->timer + 1;
+    wk->timer = t;
+    if (t >= wk->unk_022 * 16) {
+        wk->timer = 0;
+    }
+    wk->unk_088 = wk->unk_023 + wk->timer / wk->unk_022;
+    wk->unk_02C = model_work;
+    if (wk->unk_022 == 4) {
+        c = ((u8 *)wk)[0x8F] + 1;
+        ((u8 *)wk)[0x8F] = c;
+        if ((c & 0xFF) >= 0x78) {
+            wk->unk_08F = 0;
+            vol = (0x180 - (scroll_work[3] + 0xC0)) / 48 * 8 + 0x40;
+            if (vol & 0x80) {
+                vol = 0x7F;
+            }
+            CpSnd_st_vol_Req(wk, 9, vol);
+        }
+    }
+}
 
 typedef struct { f32 x, y, z; } V3f;
 extern V3f st09_s018_scl[];
