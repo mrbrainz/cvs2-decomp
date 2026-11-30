@@ -306,10 +306,41 @@ void net_time_disp(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", net_time_str);
+extern s32 isp_connect_timer;
+extern char anon_202_003DFE38[];void nfSetTrnsl(f32);
+static void net_time_str(f32 x);
+static void net_time_str(f32 x) {
+#pragma divbyzerocheck on
+    char buf[0x20];
+    s32 h;
+    s32 rem;
+    s32 n;
+    s32 m;
+
+    h = isp_connect_timer / 216000;
+    if (h > 9999) {
+        h = 9999;
+    }
+    rem = isp_connect_timer % 216000;
+    m = rem / 3600;
+    rem %= 3600;
+    sprintf(buf, anon_202_003DFE38, h, m, rem / 60);
+    for (n = 1; n < 4; n++) {
+        h /= 10;
+        if (h <= 0) {
+            break;
+        }
+    }
+    nfSetScale(1.0f, 1.0f);
+    nfSetColor(0);
+    nfSetTrnsl(x);
+    nfDisp(46.0f - (12.0f * (f32)(10 - (n + 6))) / 2.0f, 434.0f, 1139.0f, buf);
+    nfSetTrnsl(1.0f);
+}
+#pragma divbyzerocheck off
 
 extern u16 tk_dc_sw[];
-extern void net_time_str(f32);
+static void net_time_str(f32 x);
 extern void tk_eff_release();
 static void net_time_move(void *arg0)
 {
