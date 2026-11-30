@@ -915,7 +915,168 @@ s32 VersusResult(void) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/win", ReplayResult);
+static void dc15_model_set2(PLW *wk);
+extern char anon_757[];
+extern char anon_758[];
+extern char anon_759[];
+extern char anon_760[];
+extern char anon_761[];
+extern char anon_762[];extern u8 player_name_init_tbl[];
+s32 ReplayResult(void);
+s32 ReplayResult(void) {
+    extern f32 cursor_h;
+    extern s8 sel_mode;
+    void dc15_model_set2();
+    extern union { s8 a[0x1F4]; struct { s8 pA_u8[0xA]; u8 fA_u8; u8 fB_u8; }; struct { s8 p15_s8[0x15]; s8 f15_s8; }; struct { s8 p1F2_s8[0x1F2]; s8 f1F2_s8; s8 f1F3_s8; }; } ReplayWork;
+    u16 flags;
+    u16 sw;
+    s32 p1;
+    s32 p2;
+    s32 i;
+    u8 *rp;
+    s32 y;
+    u8 *rp2;
+    s32 y2;
+    s32 j;
+
+    flags = Sys->unk_000[0x2D];
+    sw = 0;
+    p1 = flags & 1;
+    if (p1) {
+        sw |= (u16)(Psw[2] | Psw[8]);
+    }
+    p2 = flags & 2;
+    if (p2) {
+        sw |= (u16)(Psw[0xC] | Psw[0x12]);
+    }
+    switch (Sys->unk_000[4]) {
+    case 0:
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        camera_init(0);
+        bg_set(0);
+        fog_init(0);
+        light_set(0);
+        load(0x33);
+        load(7);
+        Sys->unk_000[4] += 1;
+        cursor_h = -3.8f;
+        sel_mode = 0;
+        screen_fade_set(0, 0, 5);
+        sel_item00_set();
+        dc15_model_set2();
+        CpSnd_stream_play(0x1D);
+        break;
+    case 1:
+        if (screen_fade_ck() == 0) {
+            Sys->unk_000[4] += 1;
+        }
+        break;
+    case 2:
+        if ((p1 && joy_ok_ck_each(0) != 0) || (p2 && joy_ok_ck_each(1) != 0)) {
+            Sys->unk_000[4] += 1;
+            screen_fade_set(-1, 0x1E, 1);
+            CpSnd_cm_sd_Req(0x92, 8);
+            if (sel_mode != 1 && sel_mode != 2) {
+                sdStreamFadeOutN(0x1E);
+            }
+        } else if ((p1 && joy_cancel_ck_each(0) != 0) || (p2 && joy_cancel_ck_each(1) != 0)) {
+            if (sel_mode != 3) {
+                CpSnd_cm_sd_Req(0x93, 8);
+            }
+            sel_mode = 3;
+        } else if (sw & 1) {
+            sel_mode -= 1;
+            if (sel_mode < 0) {
+                sel_mode = 3;
+            }
+            CpSnd_cm_sd_Req(0x90, 8);
+        } else if (sw & 2) {
+            sel_mode += 1;
+            if (sel_mode > 3) {
+                sel_mode = 0;
+            }
+            CpSnd_cm_sd_Req(0x90, 8);
+        }
+        break;
+    case 3:
+        if (screen_fade_ck() == 0) {
+            Sys->unk_000[4] += 1;
+        }
+        break;
+    case 4:
+        switch (sel_mode) {
+        case 0:
+            sdStreamStopN();
+            ToSelect();
+            break;
+        case 1:
+            if (replay_copy_move() != 0) {
+                Sys->unk_000[4] = 5;
+                break;
+            }
+            return;
+        case 2:
+            ToFileSelect2();
+            break;
+        case 3:
+            sdStreamStopN();
+            CS_SoftReset(1);
+            return;
+        }
+        break;
+    case 5:
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        camera_init(0);
+        load(0x33);
+        load(7);
+        Sys->unk_000[4] = 1;
+        screen_fade_set(-1, 0x1E, 0);
+        sel_item00_set();
+        dc15_model_set2();
+        break;
+    }
+    if (ReplayWork.f15_s8 & 1) {
+        GTrPrint(0x76, 0xB8, 0x10, anon_757);
+    } else {
+        GTrPrint(0x76, 0xB8, 0x10, anon_758);
+    }
+    rp = (u8 *)&ReplayWork;
+    y = 0xD0;
+    for (i = 0; i < ReplayWork.fA_u8; i++) {
+        no2code(&player_name_init_tbl[rp[0xC] * 8], buff_1p);
+        GTrPrint(0x76, (s16)y, 0x10, anon_667, buff_1p);
+        rp++;
+        y += 0x10;
+    }
+    sprintf(buff_1p, anon_759, ReplayWork.f1F2_s8 - 8);
+    GTrPrint(0x76, 0x108, 0x10, anon_667, buff_1p);
+    if (ReplayWork.f15_s8 & 2) {
+        GTrPrint(0x174, 0xB8, 0x10, anon_757);
+    } else {
+        GTrPrint(0x174, 0xB8, 0x10, anon_758);
+    }
+    rp2 = (u8 *)&ReplayWork;
+    y2 = 0xD0;
+    for (j = 0; j < ReplayWork.fB_u8; j++) {
+        no2code(&player_name_init_tbl[rp2[0xF] * 8], buff_2p);
+        GTrPrint(0x174, (s16)y2, 0x10, anon_667, buff_2p);
+        rp2++;
+        y2 += 0x10;
+    }
+    sprintf(buff_2p, anon_759, ReplayWork.f1F3_s8 - 8);
+    GTrPrint(0x174, 0x108, 0x10, anon_667, buff_2p);
+    GTrPrint(0x110, 0x147, 0x10, anon_760);
+    GTrPrint(0xE0, 0x15F, 0x10, anon_673);
+    GTrPrint(0x148, 0x15F, 0x10, anon_761);
+    GTrPrint(0xF0, 0x177, 0x10, anon_762);
+    GTrPrint(0x124, 0x18F, 0x10, anon_675);
+    Work_move(5);
+    GameTransSet((s32 *)draw_dm00);
+}
 
 static void dc15_mv(PLW *wk);
 static void dc15_model_set(PLW *wk);
@@ -974,7 +1135,6 @@ static void dc15_model_set(PLW *wk) {
 }
 
 extern struct { s8 p[0x12]; s8 unk_12; } ReplayWork;
-static void dc15_model_set2(PLW *wk);
 static void dc15_model_set2(PLW *wk) {
     s8 temp_a0;
     s32 var_s0;
