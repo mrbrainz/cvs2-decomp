@@ -4,6 +4,7 @@ s32 pl0f_auto_atck(PLW *wk); /* D16: a0 accesses fit PLW */
 /* D16: data tables typed from asm load widths (try/scratch/d16/census2.py) and row strides; sizes from symbol_addrs */
 extern s8 pl0f_reach_tbl__1419[40];
 #include "m2c.h"
+static s32 jp_nage_range_ck(PLW *wk1, PLW *wk2, void *idx, void *arg3);
 s32 pl_rensya();
 s32 pl_at_mv_x(PLW *arg0);
 void rate_escape1(PLW *wk);
@@ -181,7 +182,29 @@ s32 catch_ck_1(PLW *wk, void *arg1, void *arg2)
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", nage_range_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_nage_range_ck);
+static s32 jp_nage_range_ck(PLW *wk1, PLW *wk2, void *idx, void *arg3) {
+    HITBOX *b1;
+    HITBOX *b2 = arg3;
+    s16 x1, x2, p1, p2, d, w;
+
+    b1 = &wk1->atk_tbl[(s32)idx].box;
+    x1 = b1->x;
+    x2 = b2->x;
+    if (wk1->dir) x1 = -x1;
+    if (wk2->dir) x2 = -x2;
+    p1 = x1 + wk1->pos_x;
+    p2 = x2 + wk2->pos_x;
+    d = p2 - p1;
+    if (d < 0) d = -d;
+    w = b1->w + b2->w;
+    if ((u16)w < (u16)d) return 0;
+    p1 = b1->y + wk1->pos_y;
+    p2 = b2->y + wk2->pos_y;
+    p2 -= p1;
+    if (p2 < 0) p2 = -p2;
+    w = b1->h + b2->h;
+    return ((u16)w < (u16)p2) ? 0 : 1;
+}
 
 typedef union { struct { f32 a; s16 b; } s; s8 c[6]; } K6;
 extern K6 keep_p1;
