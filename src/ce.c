@@ -761,7 +761,40 @@ void ce_load(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_ccng);
+void ce_ccng(void);
+void ce_ccng(void) {
+    s32 s0;
+    s32 sw;
+    if (color_edit_work.bytes[9] == 0) {
+        Sys->unk_000[4] = 7;
+    } else {
+        mes_window(0, 1);
+        s0 = (u16)op_swdata();
+        if (s0 != 0) {
+            sw = s0 & 0xFFFF;
+            if ((sw & 4) == 4) {
+                color_edit_work.bytes[0xF] = (color_edit_work.bytes[0xF] + 1) % 2;
+                cs_snd_cur2(0);
+                return;
+            } else if ((sw & 8) == 8) {
+                color_edit_work.bytes[0xF] = (color_edit_work.bytes[0xF] + 1) % 2;
+                cs_snd_cur2(0);
+            } else if (joy_ok_ck_each(color_edit_work.bytes[0xC]) != 0) {
+                cs_snd_ok(0);
+                if (color_edit_work.bytes[0xF] == 1) {
+                    Sys->unk_000[4] = 7;
+                } else {
+                    Sys->unk_000[5] = 0;
+                }
+                return;
+            } else if (joy_cancel_ck_each(color_edit_work.bytes[0xC]) != 0) {
+                cs_snd_can(0);
+                Sys->unk_000[5] = 0;
+                return;
+            }
+        }
+    }
+}
 
 void ce_exit(void);
 void ce_exit(void) {
