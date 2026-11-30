@@ -488,7 +488,30 @@ void SignBoardErase(s8 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", push_q);
+void push_q(void *arg0, s32 arg1, s32 arg2) {
+    u8 *q;
+    PLW *p;
+    s32 i;
+    PLW **pp;
+    u8 k;
+
+    for (i = 2, pp = (PLW **)((s32)arg0 + 0xA0); i != 0; i--, pp++) {
+        p = *pp;
+        if (p->unk_000 != 0 && p->unk_024 == (u8)arg1) {
+            if ((u32)(p->unk_024 - 0x14) <= 2U || p->unk_024 == 3) {
+                p->unk_004 = 3;
+                p->acc_x = arg2;
+                return;
+            }
+        }
+    }
+    q = (u8 *)arg0 + 0xA0;
+    M2C_FIELD((q + M2C_FIELD(arg0, u8 *, 0xFD)), s8 *, 0xC) = arg1;
+    k = M2C_FIELD(arg0, u8 *, 0xFD);
+    M2C_FIELD(arg0, u8 *, 0xFD) = (u8)(k + 1);
+    M2C_FIELD((q + (k * 4)), s32 *, 0x1C) = arg2;
+    M2C_FIELD(arg0, u8 *, 0xFD) &= 0xF;
+}
 
 static void pull_q(void *arg0, void *arg1);
 static void pull_q(void *arg0, void *arg1) {
