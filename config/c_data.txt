@@ -262,3 +262,4 @@ anon_298_003F1E28  # cmdbuffsubput local s16 xs[2] initializer (traininginit.sda
 anon_531_003D7260  # esel_stg switch table (esel.rodata, D38)
 anon_1155  # point2id switch table (pl_1B4C80.rodata, queue)
 anon_487_003D1710  # staff_mv08 switch table (staff.rodata, queue)
+anon_574_003D7280  # esel_netstg switch table (esel.rodata, queue)
