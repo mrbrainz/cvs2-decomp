@@ -3702,7 +3702,7 @@ void em_move30(PLW *wk) {
     }
 }
 
-s32 em_supercom_ck(void *);
+static s32 em_supercom_ck(void *arg0);
 void em_move31();
 void em_move31(void *arg0) {
     struct { s8 p[0x4ae]; u8 v; } *fa_arg0_4AE;
@@ -3785,7 +3785,32 @@ void em_move7(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_supercom_ck);
+static s32 em_supercom_ck(void *arg0) {
+    PLW *wk = arg0;
+    u16 v;
+
+    if (wk->opp->unk_144 < 0) {
+        return 0;
+    }
+    a0 = wk->unk_4C4;
+    a0_work_clear();
+    v = *(u16 *)a0;
+    switch ((u16)((u32)v >> 8)) {
+    case 3:
+        return 1;
+    case 4:
+        if (wk->unk_1D6 != 0) {
+            return 0;
+        }
+        if (wk->shell != 0) {
+            return 0;
+        }
+        return 1;
+    case 5:
+        return super_ck(arg0);
+    }
+    return 0;
+}
 
 static void em_move_exit(PLW *wk) {
     wk->unk_491 = 0;
