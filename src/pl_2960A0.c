@@ -1965,7 +1965,38 @@ s32 special_req_ck(void) {
     return !(((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl0f_auto_atck);
+extern u8 auto_atck_tbl__1418[];
+s32 pl0f_auto_atck(PLW *wk) {
+    s32 var_v0;
+    s32 temp_v1;
+    s32 temp_a1;
+    s8 temp_v0;
+    void *temp_a1_2;
+
+    var_v0 = wk->pos_y - wk->opp->pos_y;
+    temp_a1 = wk->unk_202;
+    if (var_v0 < 0) {
+        var_v0 = -var_v0;
+    }
+    temp_a1 += 0x10;
+    temp_v1 = (s16) var_v0;
+    if ((s16) temp_a1 > 0x100) {
+        return 0;
+    }
+    if ((s16) temp_v1 >= 0x80) {
+        return 0;
+    }
+    temp_v0 = *((u8 *)pl0f_reach_tbl__1419 + (s16) (((temp_v1 >> 4) << 2) + (temp_a1 >> 5)));
+    if (temp_v0 < 0) {
+        return 0;
+    }
+    temp_a1_2 = (u8 *)auto_atck_tbl__1418 + (s16) (temp_v0 * 4);
+    wk->unk_1F8[0] = (u8) M2C_FIELD(temp_a1_2, u8 *, 0);
+    wk->unk_1F9 = (u8) M2C_FIELD(temp_a1_2, u8 *, 1);
+    wk->unk_142 = (u8) M2C_FIELD(temp_a1_2, u8 *, 2);
+    wk->lever_act = (s16) (M2C_FIELD(temp_a1_2, u8 *, 3) << 8);
+    return 1;
+}
 
 static void auto_atck_ck();
 s32 auto_atck_set(void *arg0);
