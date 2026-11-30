@@ -351,6 +351,7 @@ void esel_wait(void) {
 }
 
 static void esel_pl_main(void *arg0);
+void esel_crsini_set(s32 pl);
 static M2C_UNK esel_sanka_ini(PLW *arg0, M2C_UNK arg1);
 M2C_UNK match_IO_get();
 s32 match_IO_read();
@@ -532,7 +533,63 @@ static M2C_UNK esel_sanka_ini(PLW *arg0, M2C_UNK arg1) {
     Sys->unk_03B[0xE9] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_set);
+extern s8 cursor_id_003D71D0[12][12];
+typedef struct { s8 v[2][2]; } EselCrsIni;
+extern EselCrsIni anon_256_003F1878;
+static s32 esel_crs_seek(s8 pl, s8 id);
+static s32 esel_crsini_sub(s32 pl, s8 dr, s8 dc);
+void esel_crsini_set(s32 pl);
+void esel_crsini_set(s32 pl) {
+    s32 mask[2];
+    EselCrsIni tbl;
+    s32 i;
+    s8 id;
+    s8 dr;
+    s8 dc;
+    s32 w;
+
+    tbl = anon_256_003F1878;
+    if (*(s8 *)(pl + (s32)Sys + 0x56) >= 0) {
+        esel_crs_seek(pl, *(s8 *)(pl + (s32)Sys + 0x56));
+        return;
+    }
+    SelectWork.unk_0E[pl][1] = tbl.v[pl][0];
+    SelectWork.unk_0E[pl][0] = tbl.v[pl][1];
+    id = cursor_id_003D71D0[tbl.v[pl][0]][tbl.v[pl][1]];
+    SelectWork.unk_06[pl] = id;
+    w = ((s32 *)((id / 32 << 2) + (s32)Sys))[0x59];
+    if (w & (1 << (id % 32))) {
+        return;
+    }
+    dr = dc = (pl == 0) ? 1 : -1;
+    if (esel_crsini_sub(pl, dr, dc)) {
+        return;
+    }
+    if (esel_crsini_sub(pl, 1, -1)) {
+        return;
+    }
+    if (pl == 0) {
+        mask[0] = *(u16 *)((u8 *)Sys + 0x164);
+        mask[1] = *(s32 *)((u8 *)Sys + 0x168) & 0xB03B;
+    } else {
+        mask[0] = *(s32 *)((u8 *)Sys + 0x164) & 0xFFFF0000;
+        mask[1] = *(s32 *)((u8 *)Sys + 0x168) & 0x4FC4;
+    }
+    for (i = 0; i < 48; i++) {
+        if ((1 << (i % 32)) & mask[i / 32]) {
+            if (esel_crs_seek(pl, i)) {
+                return;
+            }
+        }
+    }
+    for (i = 0; i < 48; i++) {
+        if ((((s32 *)Sys) + 0x59)[i / 32] & (1 << (i % 32))) {
+            if (esel_crs_seek(pl, i)) {
+                return;
+            }
+        }
+    }
+}
 
 extern s8 cursor_id_003D71D0[12][12];
 static s32 esel_crs_seek(s8 pl, s8 id);
