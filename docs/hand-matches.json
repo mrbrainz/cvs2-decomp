@@ -19806,6 +19806,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "copy_col_setbuffer@0x001A20C0",
+   "function": "copy_col_setbuffer",
+   "address": "0x001A20C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "net_1A1A30",
+   "note": "D38: two early returns",
+   "evidence": [
+    "net_1A1A30"
+   ],
+   "date": null,
+   "commit": "912a0a3b",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id05_init@0x001672F0",
+   "function": "dm03_id05_init",
+   "address": "0x001672F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm03",
+   "note": "D38: step read before the 0x38 store",
+   "evidence": [
+    "dm03"
+   ],
+   "date": null,
+   "commit": "c4534a19",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

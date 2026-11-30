@@ -998,3 +998,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | sign_type00 | 0x002C92A0 | matched | D38: sign_type00_end made K&R and called with (wk, pl) as the target's a1 shows; state 0 / else-if on (s8)st; switch exits are returns |
 | pit01_mv03 | 0x001B3950 | matched | D38: p->unk_1D7[0] member (casts made MWCC hoist the address); (k-6)*2 temp; (m << 1) index |
 | camera_set_on_stage_grid | 0x00142C30 | matched | D38: cam_w as a struct (u16 at 0x38, & 0xFFFF kept), fov via f32 temp; second flTan needs (b = tbl[..][1]) with b otherwise unused (write-only temp, flagged) |
+| copy_col_setbuffer | 0x001A20C0 | matched | D38: two early returns |
+| dm03_id05_init | 0x001672F0 | matched | D38: step read before the 0x38 store |
