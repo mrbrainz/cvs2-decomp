@@ -361,7 +361,10 @@ both PLW hashes are equal through flip 793; Sys bytes are equal from 790 to 1334
 then). The first difference is at 794, the first frame of the `esel_work_mov13_01` / `esel_work_mov0e` holes after
 `esel_init_sub` (793): character-select fields of both PLWs (+0x94, +0x51C-0x528, +0x538) stay 0. From 1377 the
 native run stays in character select (Sys mode 01010102, the recomp 02010102) and never reaches the fight (fight
-nodes 0 from 1770). The esel functions wait for their match (D38, user decision), then models (P167). New causes
+nodes 0 from 1770). The esel functions wait for their match (D38, user decision), then models (P167). 2026-11-30, with
+`esel_init_sub` matched: Sys mode is equal to flip 1768 and both PLW hashes and fight nodes to 1554; the native run
+leaves character select at frame 1376-1378 and then stays in order select at the `oder_sel_sub` hole (first frame
+1554; native 01020102, recomp 02020102 from 1769). The figures above are the run before that match. New causes
 in the dumps at 790-795, besides the title-path ones:
 
 | Data | Cause |
