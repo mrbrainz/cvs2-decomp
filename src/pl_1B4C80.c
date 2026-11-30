@@ -1380,7 +1380,42 @@ void sel_stage(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point2id);
+u8 point2id(PLW *wk);
+u8 point2id(PLW *wk) {
+    extern s32 cursor_point[][2];
+    extern u8 cursor_map[][20];
+    extern u8 map_id[][20];
+    extern u8 D_0046A80F[][20];
+    s32 x, y;
+    s32 fx, fy;
+
+    x = cursor_point[wk->unk_548][0];
+    y = cursor_point[wk->unk_548][1];
+    fx = x & 0x1F;
+    fy = y & 0x1F;
+    switch (cursor_map[y / 32][x / 32]) {
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+        return map_id[y / 32][x / 32];
+    case 14:
+        if (0x1F - fy < fx) {
+            return map_id[y / 32][x / 32];
+        } else {
+            return D_0046A80F[y / 32][x / 32];
+        }
+    case 13:
+        if (fy < fx) {
+            return map_id[y / 32][x / 32];
+        } else {
+            return D_0046A80F[y / 32][x / 32];
+        }
+    default:
+        while (1) {
+        }
+    }
+}
 
 void point_hosei(PLW *wk, u8 dir);
 void point_hosei(PLW *wk, u8 dir) {
