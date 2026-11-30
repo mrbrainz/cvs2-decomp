@@ -19966,6 +19966,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "oder_sel_sub@0x195370",
+   "function": "oder_sel_sub",
+   "address": "0x195370",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/body.c",
+   "note": "D38: parameter typed PLW * (callers pass player_work); order state read through ((OderWork *)&wk->unk_490) so indexed accesses keep wk+0x490 as a separate base; every exit a break (returns make MWCC move instead of copy delay-slot fills); i/j roles swapped in the finish copy; r = oder_shot_ck(wk) keeps a0 live",
+   "evidence": [
+    "src/body.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
