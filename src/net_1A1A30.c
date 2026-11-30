@@ -458,7 +458,30 @@ void net_patch_init(void) {
     M2C_FIELD(Sys, s8 *, 0x1E5) = (s8) (*(u8 *)&Sys->unk_03B[0x22]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_overlay_tbl);
+void net_patch_overlay_tbl(u8 *base, s32 id);
+void net_patch_overlay_tbl(u8 *base, s32 id) {
+    u8 *p;
+    s32 k;
+    s32 n;
+
+    p = (u8 *)GAM_PATCH_AREA;
+    n = (p[0] << 8) + p[1];
+    if (n == 0) {
+        return;
+    }
+    n -= 4;
+    p += 4;
+    if (n > 0) {
+        k = (s8)id;
+        do {
+            if (p[0] == 1 && p[1] == k) {
+                *(base + (p[3] << 16) + (p[4] << 8) + p[5]) = p[2];
+            }
+            n -= 6;
+            p += 6;
+        } while (n > 0);
+    }
+}
 
 typedef struct {
     s16 v;
