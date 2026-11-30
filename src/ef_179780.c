@@ -100,7 +100,52 @@ void ef_fire_int(PLW *wk) {
     wk->unk_002 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_179780", ef_fire_mov);
+void ef_fire_mov(PLW *wk);
+void ef_fire_mov(PLW *wk) {
+    PLW *pl;
+    s8 st;
+    u8 v;
+
+    pl = wk->owner;
+    st = pl->unk_005;
+    if (st == 4 || (u32)(st - 5) < 2U) {
+        ((u8 *)pl)[0x18A] = 0;
+        ef_fire_pl_die(pl);
+        wk->unk_002 = 0;
+        wk->unk_004 += 1;
+        return;
+    }
+    v = pl->unk_195;
+    if (v == 0) {
+        if (wk->vel_x != v) {
+            ((u8 *)pl)[0x18A] = v;
+            wk->vel_x = ((u8 *)pl)[0x18A];
+            ef_fire_pl_die(pl);
+        }
+        ef_fire_sub_ini(wk);
+        wk->unk_088 = ((u8 *)wk)[0x98] + wk->timer2;
+        wk->unk_02C = model_work + 0x20;
+        wk->timer2 += 1;
+        if (wk->timer2 >= 8) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+        }
+        return;
+    }
+    if (((u8 *)pl)[0x18A] != wk->vel_x) {
+        wk->unk_002 = 0;
+        wk->unk_004 += 1;
+        return;
+    }
+    wk->timer += 1;
+    if (wk->timer >= 8) {
+        wk->timer = 0;
+    }
+    wk->unk_024 = pl->unk_024;
+    ef_fire_sub_ini(wk);
+    wk->unk_088 = ((u8 *)wk)[0x94] + wk->timer;
+    wk->unk_02C = model_work + 0x20;
+}
 
 static void ef_fire_pl_die(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
