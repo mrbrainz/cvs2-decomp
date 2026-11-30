@@ -177,7 +177,39 @@ void send_col_setbuffer(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", copy_col_setbuffer);
+void copy_col_setbuffer(s32 arg0);
+void copy_col_setbuffer(s32 arg0) {
+    u16 *s;
+    u16 *dst;
+    s32 i;
+    u16 *src;
+
+    if (Sys->unk_03B[0xB] != 5) {
+        return;
+    }
+    if (Sys->unk_03B[0x13] != 1) {
+        return;
+    }
+    dst = (u16 *)(NET_EDITCOL_WORK + ((1 + arg0 * 3) << 5));
+    src = (u16 *)(NET_EDITCOL_WORK + arg0 * 0x60);
+    s = src;
+    i = 0;
+    do {
+        i += 2;
+        dst[0] = s[0];
+        dst[1] = s[1];
+        s += 2;
+        dst += 2;
+    } while (i < 0x10);
+    i = 0;
+    do {
+        i += 2;
+        dst[0] = src[0];
+        dst[1] = src[1];
+        src += 2;
+        dst += 2;
+    } while (i < 0x10);
+}
 
 extern u8 NET_EDITCOL_WORK[];
 extern s8 USER_PL_ID;
