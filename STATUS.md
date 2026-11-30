@@ -1004,3 +1004,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | net_patch_overlay_tbl | 0x001A2960 | matched | D38: id local inside an n > 0 guard |
 | push_q | 0x002C88E0 | matched | D38: count-down pointer loop |
 | esel_crsini_set | 0x002E1420 | matched | D38: cursor_sub2's Sys+0x164 form, chained dr = dc |
+| esel_sel_col | 0x002E41A0 | matched | D38: (u16)((u32)sw & 0x8770) mask, SelectWork.unk_06[pl = wk->unk_548], s32 sy assigned in the case-0x8000 test and in the CS_net_vsconf sum (index-first addu), extern s32 ColPlayer[2] |

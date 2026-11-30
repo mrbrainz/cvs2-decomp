@@ -1503,7 +1503,78 @@ s8 esel_rnd_same_char_ck(void *arg0, s8 arg1, s64 arg2, s32 arg3) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_col);
+s32 esel_color_set(PLW *wk, s32 arg1);
+extern s8 USER_PL_ID;
+extern u8 *CS_net_vsconf;
+extern s32 ColPlayer[2];
+void send_col_setbuffer(s32 arg0, s32 arg1, s32 arg2);
+void esel_sel_col(PLW *wk, u16 sw) {
+    s8 a;
+    s32 mask;
+    s8 b;
+    s32 sy;
+    s32 pl;
+
+    sw = (u16)((u32)sw & 0x8770);
+    if (sw == 0) {
+        return;
+    }
+    if (SelectWork.unk_06[pl = wk->unk_548] == 0x30 && Sys->unk_126[5] == 0 && wk->unk_518[0x15] != 0) {
+        wk->unk_518[(s8)wk->unk_518[0x15] + 4] = -1;
+        wk->unk_001 = -1;
+        return;
+    }
+    switch ((u16)sw) {
+    case 0x100:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 0);
+        break;
+    case 0x200:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 1);
+        break;
+    case 0x400:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 2);
+        break;
+    case 0x10:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 3);
+        break;
+    case 0x20:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 4);
+        break;
+    case 0x40:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 5);
+        break;
+    case 0x700:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 6);
+        break;
+    case 0x70:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 7);
+        break;
+    case 0x8000:
+        if ((sy = (s32)Sys), ((SYS *)sy)->unk_03B[0xFD] != 0) {
+            a = wk->unk_001 / 32;
+            b = wk->unk_001 % 32;
+            if (((SYS *)sy)->unk_03B[0xB] != 5) {
+                mask = ((s32 *)((a << 2) + sy))[0x5B];
+            } else if (USER_PL_ID == pl) {
+                mask = ColPlayer[a];
+            } else {
+                mask = ((s32 *)((a << 2) + (sy = (s32)CS_net_vsconf)))[0x78];
+            }
+            if (mask & (1 << b)) {
+                wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 8);
+            } else {
+                wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 0);
+            }
+        } else {
+            wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 0);
+        }
+        break;
+    default:
+        wk->unk_518[8 + wk->unk_518[0x15]] = esel_color_set(wk, 0);
+        break;
+    }
+    send_col_setbuffer(wk->unk_548, wk->unk_518[0x15], wk->unk_518[8 + wk->unk_518[0x15]]);
+}
 
 s32 esel_color_set(PLW *wk, s32 arg1);
 s32 esel_color_set(PLW *wk, s32 arg1) {

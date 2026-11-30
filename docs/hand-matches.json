@@ -19926,6 +19926,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "esel_sel_col@0x002E41A0",
+   "function": "esel_sel_col",
+   "address": "0x002E41A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/esel.c",
+   "note": "D38: (u16)((u32)sw & 0x8770) mask, SelectWork.unk_06[pl = wk->unk_548], s32 sy assigned in the case-0x8000 test and in the CS_net_vsconf sum (index-first addu), extern s32 ColPlayer[2]",
+   "evidence": [
+    "src/esel.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
