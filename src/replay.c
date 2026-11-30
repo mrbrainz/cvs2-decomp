@@ -290,7 +290,236 @@ static void Replay_common_init(void) {
     Csw[10] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_record);
+void *memset(void *, s32, u32);
+extern s16 replay_key_timer[4];
+extern s8 stage_type;
+extern u8 replay_start_flag;
+extern CS_OPTION_WORK CS_Option_Work;
+extern u8 NET_EDITCOL_WORK[];
+extern s8 USER_PL_ID;
+extern u8 PlayerName[];
+extern u8 *CS_net_vsconf;
+extern u8 EditColor[];
+extern u8 GAM_PATCH_AREA[];
+extern char VS_USER_HANDLE[];
+extern char USER_HANDLE[];
+extern char VS_USER_ID[8];
+extern char USER_ID[8];
+extern u16 VS_USER_RANK;
+extern u8 USER_RANK;
+extern u8 CS_Groove_Work[];
+extern char anon_557[];
+extern char anon_558[];
+extern char anon_559[];
+extern char anon_560[];
+extern char anon_561[];
+extern s8 rankstr__327[];
+extern u8 serial_id[];
+extern char *up_name[];
+void flMISCGetDate(void *);
+void flMISCGetSerialID(void *);
+void Replay_record(void);
+void Replay_record(void) {
+    s32 i;
+    s32 j;
+    s32 c;
+    u8 *g0;
+    u8 *g1;
+    s8 mode;
+    u8 v;
+    s32 pl;
+    SYS *sys;
+    s8 *mp;
+
+    flMISCGetDate(&ReplayWork);
+    sys = Sys;
+    replay_rec_ptr[0] = 0;
+    replay_key_timer[0] = 0;
+    replay_rec_ptr[1] = 0;
+    replay_key_timer[1] = 0;
+    ReplayWork.a[8] = sys->unk_03B[0x13];
+    ReplayWork.a[0x15] = 0;
+    mp = &sys->unk_03B[0xB];
+    if (*mp == 5) {
+        ReplayWork.a[0x15] = sys->unk_03B[0xC8];
+    } else {
+        if (CS_Option_Work.unk_40[2] == 0) {
+            ReplayWork.a[0x15] |= 1;
+        }
+        if (CS_Option_Work.unk_40[3] == 0) {
+            ReplayWork.a[0x15] |= 2;
+        }
+    }
+    ReplayWork.f30_u16 = (Krnd1 << 8) | Krnd0;
+    ReplayWork.a[0x16] = sys->unk_03B[0x19];
+    ReplayWork.a[0x1F2] = M2C_FIELD(sys, s8 *, 0x160);
+    ReplayWork.a[0x1F3] = M2C_FIELD(sys, s8 *, 0x161);
+    if (ReplayWork.a[0x15] != 3) {
+        ReplayWork.b[8] |= 0x20;
+        ReplayWork.a[0x1E0] = CS_Option_Work.unk_40[1] + 1;
+    } else if (*mp == 5) {
+        ReplayWork.b[8] |= 0x10;
+        ReplayWork.a[0x1E0] = sys->unk_126[4];
+    } else {
+        ReplayWork.a[0x1E0] = CS_Option_Work.unk_40[1] + 1;
+    }
+    ReplayWork.a[0x14] = stage_type;
+    ReplayWork.f2C_u16 = 0;
+    ReplayWork.f2E_u16 = 0;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 3; j++) {
+            ReplayWork.a[0xC + i * 3 + j] = player_work[i].unk_518[4 + j];
+            ReplayWork.a[0x1A + i * 3 + j] = player_work[i].unk_518[8 + j];
+            ReplayWork.a[0x26 + i * 3 + j] = player_work[i].unk_518[0x10 + j];
+            ReplayWork.a[0x20 + i * 3 + j] = player_work[i].unk_518[0xC + j];
+            if (Sys->unk_03B[0xB] == 5) {
+                memcpy(ReplayWork.a + (i * 3 + j) * 0x20 + 0x32, NET_EDITCOL_WORK + (i * 3 + j) * 0x20, 0x20);
+                if (i == USER_PL_ID) {
+                    memcpy(ReplayWork.a + (i * 3 + j) * 8 + 0xF2, &PlayerName[player_work[i].unk_518[4 + j] * 8], 8);
+                } else {
+                    memcpy(ReplayWork.a + (i * 3 + j) * 8 + 0xF2, CS_net_vsconf + player_work[i].unk_518[4 + j] * 8 + 0x60, 8);
+                }
+            } else {
+                memcpy(ReplayWork.a + (i * 3 + j) * 0x20 + 0x32, &EditColor[player_work[i].unk_518[4 + j] * 0x20], 0x20);
+                memcpy(ReplayWork.a + (i * 3 + j) * 8 + 0xF2, &PlayerName[player_work[i].unk_518[4 + j] * 8], 8);
+            }
+        }
+        ReplayWork.a[0xA + i] = player_work[i].unk_518[0x15];
+        ReplayWork.a[0x18 + i] = player_work[i].unk_518[0x14];
+    }
+    ReplayWork.a[0x13] = ReplayWork.b[0x18] > 5 ? 6 : ReplayWork.b[0x18];
+    ReplayWork.b[0x13] |= (u8)(ReplayWork.b[0x19] > 5 ? 0x60 : ReplayWork.b[0x19] << 4);
+    ReplayWork.a[0x122] = Sys->unk_033[7];
+    ReplayWork.a[0x17] = Sys->unk_033[10];
+    ReplayWork.a[0x1DF] = Sys->unk_033[6];
+    ReplayWork.a[0x123] = (M2C_FIELD(Sys, s8 *, 0x133) << 4) | M2C_FIELD(Sys, s8 *, 0x132);
+    ReplayWork.a[0x124] = (M2C_FIELD(Sys, s8 *, 0x12F) << 4) | M2C_FIELD(Sys, s8 *, 0x12E);
+    ReplayWork.a[0x125] = (M2C_FIELD(Sys, s8 *, 0x131) << 4) | M2C_FIELD(Sys, s8 *, 0x130);
+    ReplayWork.a[0x126] = (M2C_FIELD(Sys, s8 *, 0x159) << 4) | M2C_FIELD(Sys, s8 *, 0x158);
+    if (M2C_FIELD(Sys, s8 *, 0x13A) != 0) {
+        ReplayWork.b[0x14] |= 0x80;
+    }
+    memcpy(&ReplayWork.a[0x1F4], GAM_PATCH_AREA, 0x200);
+    mode = Sys->unk_03B[0xB];
+    if (mode == 5 && USER_PL_ID != 0) {
+        g0 = CS_net_vsconf + 0x200;
+        if (player_work[0].unk_518[0x14] == 7) {
+            g0 = CS_net_vsconf + 0x214;
+        }
+    } else {
+        g0 = CS_Groove_Work;
+        if (player_work[0].unk_518[0x14] == 7) {
+            g0 = CS_Groove_Work + 0x14;
+        }
+    }
+    if (mode == 5 && USER_PL_ID != 1) {
+        g1 = CS_net_vsconf + 0x200;
+        if (player_work[1].unk_518[0x14] == 7) {
+            g1 = CS_net_vsconf + 0x214;
+        }
+    } else {
+        g1 = CS_Groove_Work;
+        if (player_work[1].unk_518[0x14] == 7) {
+            g1 = CS_Groove_Work + 0x14;
+        }
+    }
+    ReplayWork.a[0x1E1] = ((s8)g1[3] << 4) | (s8)g0[3];
+    ReplayWork.a[0x1E2] = ((s8)g1[4] << 4) | (s8)g0[4];
+    ReplayWork.a[0x1E4] = ((s8)g1[6] << 4) | (s8)g0[6];
+    ReplayWork.a[0x1E3] = ((s8)g1[5] << 4) | (s8)g0[5];
+    ReplayWork.a[0x1E5] = ((s8)g1[7] << 4) | (s8)g0[7];
+    ReplayWork.a[0x1E6] = ((s8)g1[8] << 4) | (s8)g0[8];
+    ReplayWork.a[0x1E7] = ((s8)g1[9] << 4) | (s8)g0[9];
+    ReplayWork.a[0x1E8] = ((s8)g1[10] << 4) | (s8)g0[10];
+    ReplayWork.a[0x1E9] = ((s8)g1[11] << 4) | (s8)g0[11];
+    ReplayWork.a[0x1EA] = ((s8)g1[12] << 4) | (s8)g0[12];
+    ReplayWork.a[0x1EB] = ((s8)g1[13] << 4) | (s8)g0[13];
+    ReplayWork.a[0x1EC] = ((s8)g1[14] << 4) | (s8)g0[14];
+    ReplayWork.a[0x1ED] = ((s8)g1[15] << 4) | (s8)g0[15];
+    ReplayWork.a[0x1EE] = ((s8)g1[16] << 4) | (s8)g0[16];
+    ReplayWork.a[0x1EF] = ((s8)g1[17] << 4) | (s8)g0[17];
+    ReplayWork.a[0x1F0] = ((s8)g1[18] << 4) | (s8)g0[18];
+    ReplayWork.a[0x1F1] = ((s8)g1[19] << 4) | (s8)g0[19];
+    memset(&ReplayWork.a[0x412], 0, 0x3564);
+    ReplayWork.a[9] = 1;
+    ReplayWork.w[0x397C / 4] = 0;
+    Replay_common_init();
+    replay_start_flag = 1;
+    strcpy(&ReplayWork.a[0x127], anon_557);
+    v = ReplayWork.b[8];
+    pl = ((v >> 4) & 1) ? USER_PL_ID : 0;
+    sprintf(&ReplayWork.a[0x12B], anon_558, (v & 0xF) + 0x30, (v >> 4) + 0x30, 0x30, pl + 0x30);
+    sprintf(&ReplayWork.a[0x12F], anon_559, ReplayWork.h[0], ReplayWork.b[2], ReplayWork.b[3], ReplayWork.b[4], ReplayWork.b[5], ReplayWork.b[6]);
+    sprintf(&ReplayWork.a[0x13D], anon_561, up_name[ReplayWork.b[0xC]],
+            ((s8)ReplayWork.b[0xD] != -1) ? up_name[ReplayWork.b[0xD]] : anon_560,
+            ((s8)ReplayWork.b[0xE] != -1) ? up_name[ReplayWork.b[0xE]] : anon_560,
+            ReplayWork.b[0x18] + 0x30,
+            (ReplayWork.b[0x26] > 3) ? 0x58 : ReplayWork.b[0x26] + 0x30,
+            (ReplayWork.b[0x27] > 3) ? 0x58 : ReplayWork.b[0x27] + 0x30,
+            (ReplayWork.b[0x28] > 3) ? 0x58 : ReplayWork.b[0x28] + 0x30);
+    memset(&ReplayWork.a[0x14A], 0, 0x18);
+    if (Sys->unk_03B[0xB] == 5) {
+        for (j = 0; j < 3; j++) {
+            c = player_work[0].unk_518[4 + j];
+            if (c >= 0) {
+                if (USER_PL_ID == 0) {
+                    memcpy(&ReplayWork.a[0x127] + (j * 8 + 0x23), &PlayerName[c * 8], 8);
+                } else {
+                    memcpy(&ReplayWork.a[0x127] + (j * 8 + 0x23), CS_net_vsconf + c * 8 + 0x60, 8);
+                }
+            }
+        }
+    } else {
+        for (j = 0; j < 3; j++) {
+            c = player_work[0].unk_518[4 + j];
+            if (c >= 0) {
+                memcpy(&ReplayWork.a[0x127] + (j * 8 + 0x23), &PlayerName[c * 8], 8);
+            }
+        }
+    }
+    { s32 k; for (k = 0; k < 0x18; k++) {
+        ReplayWork.a[0x14A + k] += 0x20;
+    } }
+    strncpy(&ReplayWork.a[0x162], USER_PL_ID ? VS_USER_HANDLE : USER_HANDLE, 0x12);
+    strncpy(&ReplayWork.a[0x174], USER_PL_ID ? VS_USER_ID : USER_ID, 8);
+    ReplayWork.a[0x17C] = USER_PL_ID ? rankstr__327[VS_USER_RANK] : rankstr__327[USER_RANK];
+    sprintf(&ReplayWork.a[0x17D], anon_561, up_name[ReplayWork.b[0xF]],
+            ((s8)ReplayWork.b[0x10] != -1) ? up_name[ReplayWork.b[0x10]] : anon_560,
+            ((s8)ReplayWork.b[0x11] != -1) ? up_name[ReplayWork.b[0x11]] : anon_560,
+            ReplayWork.b[0x19] + 0x30,
+            (ReplayWork.b[0x29] > 3) ? 0x58 : ReplayWork.b[0x29] + 0x30,
+            (ReplayWork.b[0x2A] > 3) ? 0x58 : ReplayWork.b[0x2A] + 0x30,
+            (ReplayWork.b[0x2B] > 3) ? 0x58 : ReplayWork.b[0x2B] + 0x30);
+    memset(&ReplayWork.a[0x18A], 0, 0x18);
+    if (Sys->unk_03B[0xB] == 5) {
+        for (j = 0; j < 3; j++) {
+            c = player_work[1].unk_518[4 + j];
+            if (c >= 0) {
+                if (USER_PL_ID == 1) {
+                    memcpy(&ReplayWork.a[0x127] + (j * 8 + 0x63), &PlayerName[c * 8], 8);
+                } else {
+                    memcpy(&ReplayWork.a[0x127] + (j * 8 + 0x63), CS_net_vsconf + c * 8 + 0x60, 8);
+                }
+            }
+        }
+    } else {
+        for (j = 0; j < 3; j++) {
+            c = player_work[1].unk_518[4 + j];
+            if (c >= 0) {
+                memcpy(&ReplayWork.a[0x127] + (j * 8 + 0x63), &PlayerName[c * 8], 8);
+            }
+        }
+    }
+    { s32 k; for (k = 0; k < 0x18; k++) {
+        ReplayWork.a[0x18A + k] += 0x20;
+    } }
+    strncpy(&ReplayWork.a[0x1A2], USER_PL_ID ? USER_HANDLE : VS_USER_HANDLE, 0x12);
+    strncpy(&ReplayWork.a[0x1B4], USER_PL_ID ? USER_ID : VS_USER_ID, 8);
+    ReplayWork.a[0x1BC] = USER_PL_ID ? rankstr__327[USER_RANK] : rankstr__327[VS_USER_RANK];
+    flMISCGetSerialID(serial_id);
+    memcpy(&ReplayWork.a[0x1D7], serial_id, 8);
+    Sys->unk_03B[0x12] = 2;
+}
 
 extern s16 NetCsw[];extern s16 replay_key_timer[4];
 static void Replay_record_sub(s32 id, s32 net);
@@ -491,7 +720,6 @@ void Replay_play_start(void) {
 
 extern s8 stage_type;
 s32 player_face_type_check(s32, s32);
-void *memset(void *, s32, u32);
 void Replay_play_set(void);
 void Replay_play_set(void) {
     s32 i;
