@@ -112,7 +112,7 @@ extern s8 extra_option_buff[];
 extern CS_OPTION_WORK CS_Option_Work;
 extern s8 D_0046A699[];
 extern s8 option_init_tbl[];
-void extra_op_set00(void);
+static void extra_op_set00(void);
 extern s8 extra_option_max[];
 u16 op_swdata(void);
 void extra_option_move(void);
@@ -619,4 +619,111 @@ void ex_model_005(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ex", extra_op_set00);
+typedef struct { f32 x, y, z; } ExPos3;
+typedef struct { s32 no; s8 a; s8 b; s8 pad[2]; } ExSet00Tbl;
+extern ExPos3 op_p3_tbl[];
+extern ExSet00Tbl extra_set00_tbl[];
+extern ExSet00Tbl extra_set00_tbl2[];
+extern ExSet00Tbl extra_set00_tbl3[];
+static void extra_op_set00(void) {
+    PLW *wk;
+    f32 one;
+    PLW *bg;
+    s32 i;
+    ExSet00Tbl *tbl;
+    s32 k;
+
+    tbl = extra_set00_tbl;
+    for (i = 0; (u32)i < 2; i++) {
+        if ((bg = (PLW *)Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        bg->move = (void (*)(PLW *))ex_mode_move;
+        bg->disp_flags = 1;
+        bg->unk_002 = 0;
+        bg->vel_x = tbl->no;
+        bg->unk_088 = bg->vel_x;
+        bg->unk_02C = model_work + 0x40;
+        bg->unk_023 = tbl->a;
+        *(ExPos3 *)&bg->unk_030 = op_p3_tbl[0];
+        *(ExPos3 *)((u8 *)bg + 0x7C) = op_p3_tbl[1];
+        *(Color4f *)((u8 *)bg + 0x60) = op_argb_tbl[tbl->b];
+        if ((one = 1.0f) != bg->scale_x || one != bg->scale_y || one != bg->scale_z) {
+            bg->disp_flags |= 0x400;
+        }
+        if (bg->alpha != 1.0f) {
+            bg->disp_flags |= 0x20;
+        }
+        bg->timer = 0;
+        bg->timer2 = 0;
+        tbl++;
+        bg->unk_022 = 0;
+    }
+    tbl = extra_set00_tbl2;
+    for (i = 0; (u32)i < 0xC; i++) {
+        if ((wk = (PLW *)Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))ex_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = tbl->no;
+        wk->unk_022 = tbl->a;
+        wk->unk_088 = wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 3;
+        *(ExPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(ExPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        if (wk->unk_022 == 0) {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[7];
+        } else {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        tbl++;
+        wk->timer2 = 0;
+    }
+    tbl = extra_set00_tbl3;
+    for (i = 0; (u32)i < 0xA; i++) {
+        if ((wk = (PLW *)Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))ex_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = tbl->no;
+        wk->unk_088 = wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_022 = tbl->a;
+        wk->unk_023 = 4;
+        wk->unk_020 = i;
+        *(ExPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(ExPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        if (wk->unk_022 == 0) {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[7];
+        } else {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        tbl++;
+        wk->timer2 = 0;
+    }
+    for (k = 0; k < 2; k++) {
+        if ((wk = (PLW *)Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))ex_mode_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = k + 0x19;
+        wk->unk_088 = wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 5;
+        wk->unk_022 = k;
+        *(ExPos3 *)&wk->unk_030 = op_p3_tbl[0];
+        *(ExPos3 *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
+        *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[7];
+        wk->owner = bg;
+    }
+    option_bg_set(0x1B);
+}
