@@ -724,7 +724,40 @@ void bat_d00(PLW *wk) {
     bat_d00_jp__366[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_init);
+typedef struct { s32 a[6]; } BATD0E;
+typedef struct { s16 a, b; } BATD0P;
+extern BATD0E bat_d0_data[];
+extern BATD0P bat_d0_pos[];
+void bat_d00_init(PLW *arg0);
+void bat_d00_init(PLW *arg0) {
+    struct copy3 { f32 x, y, z; };
+    PLW *temp_t0;
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0xC0;
+    temp_t0 = arg0->owner;
+    arg0->unk_004 += 1;
+    arg0->unk_002 = 1;
+    arg0->unk_0BC[0x34] = 4;
+    arg0->dir = temp_t0->dir;
+    *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_t0 + 0x3C);
+    M2C_FIELD(arg0, s16 *, 0xC2) = bat_d0_pos[arg0->unk_020].a;
+    M2C_FIELD(arg0, s16 *, 0xC4) = bat_d0_pos[arg0->unk_020].b;
+    arg0->pos_y = arg0->pos_y + (s32)((f32) M2C_FIELD(arg0, s16 *, 0xC4) * arg0->unk_048);
+    arg0->vel_x = bat_d0_data[arg0->unk_020].a[0];
+    arg0->acc_x = bat_d0_data[arg0->unk_020].a[2];
+    *(s32 *)(temp_s0 + 0x28) = bat_d0_data[arg0->unk_020].a[3];
+    arg0->vel_y = bat_d0_data[arg0->unk_020].a[1];
+    arg0->acc_y = bat_d0_data[arg0->unk_020].a[4];
+    *(s32 *)(temp_s0 + 0x2C) = bat_d0_data[arg0->unk_020].a[5];
+    if (arg0->dir == 0) {
+        arg0->vel_x = -arg0->vel_x;
+        arg0->acc_x = -arg0->acc_x;
+        *(s32 *)(temp_s0 + 0x28) = -*(s32 *)(temp_s0 + 0x28);
+    }
+    arg0->timer = 0x3C;
+    ef_char_set(arg0, *(u8 **)(temp_s0 + 0x1C), 1);
+}
 
 void bat_d00_move(PLW *wk) {
     u8 *p;
