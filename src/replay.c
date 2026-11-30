@@ -6,7 +6,7 @@ extern ReplayWork_W ReplayWork;
 extern s16 Csw[];
 static void Replay_common_init();
 void pl_screen_ck();
-void Start_demo_cut();
+s32 Start_demo_cut();
 void Replay_stop();
 void Replay_record_continue();
 void Replay_play_continue();
@@ -18,7 +18,7 @@ typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
 static s32 demo_cut_sub(s32 arg0);
-void Game_demo_cut();
+s32 Game_demo_cut();
 
 extern u8 Krnd0;
 extern u8 Krnd1;
@@ -108,12 +108,12 @@ static s32 sw_data_conv_sub(s32 id) {
     Csw[id * 10 + 3] = Csw[id * 10 + 1] & ~Csw[id * 10];
 }
 
-void Start_demo_cut(void) {
-    demo_cut_sub(0x8000);
+s32 Start_demo_cut(void) {
+    return demo_cut_sub(0x8000);
 }
 
-void Game_demo_cut(void) {
-    demo_cut_sub(0x8770);
+s32 Game_demo_cut(void) {
+    return demo_cut_sub(0x8770);
 }
 
 s32 Clear_demo_cut(void);
@@ -123,8 +123,7 @@ s32 Clear_demo_cut(void) {
 
     var_v0 = 0;
     if (Sys->unk_03B[0xC8] != 0) {
-        Game_demo_cut();
-        return;
+        return Game_demo_cut();
     }
     temp_a0 = Sys->unk_000[0x2C];
     if ((temp_a0 & 1) && (M2C_FIELD(*(&player_work[0].lever_src - 1), u16 *, 4) & 0x8770)) {
