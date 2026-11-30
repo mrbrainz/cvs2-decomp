@@ -396,14 +396,22 @@ static void tk_mask_mv_00(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tournament_uv);
+typedef struct { u8 p[0x100]; f32 u; s32 v; } TUV;
+void tournament_uv(TUV *w, f32 u, u8 c);
+void tournament_uv(TUV *w, f32 u, u8 c) {
+    u = (u < 0.0) ? -u : u;
+    w->u = u;
+    if (u >= 1.0) {
+        w->u -= 1.0f;
+    }
+    w->v = 0;
+}
 
 extern u8 CurrentBlockType;
 extern u8 change_current_tbl[];
 extern void *DispEntryPtr;
 extern f32 *win_tex_u_tbl[];
 extern u8 tournament_char_tbl[8];
-void tournament_uv(f32, void *, u8);
 static void tk_tournament_mv(void *arg0);
 static void tk_tournament_mv(void *arg0) {
     struct { s8 u0[2]; s8 disp; s8 u3; s8 state; s8 u5[0x17]; s16 lv; s8 u1e[2]; s8 idx; u8 kind; s8 u22[6]; s32 f28; } *wk = arg0;
@@ -432,7 +440,7 @@ static void tk_tournament_mv(void *arg0) {
             if (v > 3) {
                 v = 3;
             }
-            tournament_uv(tbl[v], arg0, idx + tournament_char_tbl[kind * 2]);
+            tournament_uv(arg0, tbl[v], idx + tournament_char_tbl[kind * 2]);
         }
         break;
     }
