@@ -95,7 +95,24 @@ u8 lever_analog_to_digital(s16 arg0, s16 arg1) {
     return *(var_v0 + (ps2lever_analog_to_digital + (var_v0_2 * 8)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", fmsInitialize);
+s32 fmsInitialize(void *arg0, s32 arg1, u32 arg2, s32 arg3);
+s32 fmsInitialize(void *arg0, s32 arg1, u32 arg2, s32 arg3) {
+    s32 temp_a3;
+    s32 temp_t0;
+    s32 tmp;
+
+    tmp = arg2 + arg3 - 1;
+    arg2 = ~(arg3 - 1) & tmp;
+    M2C_FIELD(arg0, s32 *, 0) = arg1;
+    M2C_FIELD(arg0, s32 *, 0x14) = arg3;
+    temp_t0 = M2C_FIELD(arg0, s32 *, 0x14);
+    M2C_FIELD(arg0, s32 *, 4) = (s32) (~(temp_t0 - 1) & ((M2C_FIELD(arg0, s32 *, 0) + temp_t0) - 1));
+    temp_a3 = M2C_FIELD(arg0, s32 *, 0x14);
+    M2C_FIELD(arg0, s32 *, 8) = (s32) (~(temp_a3 - 1) & ((temp_a3 + (M2C_FIELD(arg0, s32 *, 0) + arg2)) - 1));
+    M2C_FIELD(arg0, s32 *, 0xC) = (s32) M2C_FIELD(arg0, s32 *, 4);
+    M2C_FIELD(arg0, s32 *, 0x10) = (s32) M2C_FIELD(arg0, s32 *, 8);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", fmsAllocMemory);
 
