@@ -19886,6 +19886,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "push_q@0x002C88E0",
+   "function": "push_q",
+   "address": "0x002C88E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "sign",
+   "note": "D38: count-down pointer loop",
+   "evidence": [
+    "sign"
+   ],
+   "date": null,
+   "commit": "f8eefe68",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
