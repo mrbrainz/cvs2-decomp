@@ -16,7 +16,7 @@ void bonus_gp_calc(void *arg0, s32 arg1) {
 
 static s32 pull_sign_sub(void *arg0, M2C_UNK arg1, M2C_UNK arg2);
 extern void *ctrl_work;
-extern u8 sign_control[];
+void sign_control(PLW *wk);
 void PullSign(void);
 void PullSign(void) {
     s32 temp_v0_2;
@@ -526,7 +526,160 @@ static void pull_q(void *arg0, void *arg1) {
     M2C_FIELD(arg0, u8 *, 0xFC) &= 0xF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_control);
+extern s32 bonus_gp_pts[];
+void sign_control(PLW *wk) {
+    PLW *pl;
+    PLW *em;
+    u8 *b;
+    s32 i;
+    u8 *q;
+    s32 v;
+
+    pl = wk->owner;
+    em = pl->opp;
+    if (wk->unk_004 == 0) {
+        wk->unk_004 = wk->unk_004 + 1;
+        q = (u8 *)wk + 0xA0;
+        for (i = 0, b = q; i < 16; i++) {
+            *(s8 *)(b + i + 0xC) = 0;
+            *(s32 *)(q + 0x1C) = 0;
+            q += 4;
+        }
+        ((u8 *)wk)[0xFD] = 0;
+        ((u8 *)wk)[0xFC] = 0;
+    }
+    if (wk->unk_022 == 0 && ((s8 *)Sys)[0x115] == pl->unk_548 + 1) {
+        wk->unk_022 = 1;
+        push_q(wk, 0, bonus_gp_pts[0]);
+    }
+    if (pl->unk_252[0] != 0) {
+        pl->unk_252[0] = 0;
+        push_q(wk, 1, bonus_gp_pts[1]);
+    }
+    if (*(u8 *)&em->unk_1D4[1] != 0) {
+        *(u8 *)&em->unk_1D4[1] = 0;
+        if (em->unk_006 == 0x13) {
+            if (em->unk_022 >= 0) {
+                push_q(wk, 0x13, 500);
+            } else {
+                push_q(wk, 0x13, -1000);
+            }
+        } else {
+            push_q(wk, 0x13, bonus_gp_pts[19]);
+        }
+    } else if (em->unk_549 == 0 && *(u8 *)&em->unk_1A5 != 0) {
+        push_q(wk, 2, bonus_gp_pts[2]);
+    }
+    if (em->unk_1D7[1] > 0) {
+        em->unk_1D7[1] = 0;
+        if (Sys->unk_000[0x2F] == 0) {
+            push_q(wk, 0x14, bonus_gp_pts[20]);
+        } else {
+            push_q(wk, 0x15, bonus_gp_pts[20]);
+        }
+        if (em->unk_549 != 0) {
+            pl_gp_calc(em->opp, -50, 2);
+        }
+    }
+    if (em->unk_1D7[1] < 0) {
+        em->unk_1D7[1] = 0;
+        push_q(wk, 0x16, bonus_gp_pts[22]);
+        if (em->unk_549 != 0) {
+            pl_gp_calc(em->opp, -50, 2);
+        }
+    }
+    if (*(u8 *)&em->unk_17C[5] > 0) {
+        *(u8 *)&em->unk_17C[5] = 0;
+        push_q(wk, 0x12, bonus_gp_pts[18]);
+    }
+    if (em->unk_251 > 0) {
+        em->unk_251 = 0;
+        push_q(wk, 0x12, 5000);
+    }
+    if (em->unk_251 < 0) {
+        em->unk_251 = 0;
+        push_q(wk, 0x12, 3000);
+    }
+    if (pl->unk_1A1 != 0) {
+        push_q(wk, 0x17, bonus_gp_pts[23]);
+    }
+    if (em->unk_1A1 != 0) {
+        push_q(wk, 0x18, bonus_gp_pts[24]);
+    }
+    if (pl->unk_184 > *(u8 *)&wk->unk_08F) {
+        wk->unk_08F = pl->unk_184;
+        if (pl->unk_184 >= 2 && wk->unk_025 == 0) {
+            push_q(wk, 3, 0);
+            wk->unk_025 = 1;
+            wk->unk_08E = wk->unk_08F = pl->unk_184;
+        }
+    } else if (pl->unk_184 < *(u8 *)&wk->unk_08F) {
+        wk->unk_025 = 0;
+        wk->unk_08F = 0;
+    }
+    if (wk->unk_025 != 0) {
+        u8 c = wk->unk_08F;
+        if (c > *(u8 *)&wk->unk_08E) {
+            wk->unk_08E = c;
+        }
+    }
+    v = em->unk_518[0x23];
+    if (v != -1) {
+        if (v == 2) {
+            switch (em->unk_1E9) {
+            case -1:
+            case 0:
+            case 1:
+            case 2:
+                break;
+            case 3:
+            case 4:
+            case 5:
+                v += 1;
+                break;
+            }
+        }
+        if (v == 5) {
+            if (((s8 *)Sys)[0x110] == 0) {
+                if (em->unk_549 == 0) {
+                    ((s8 *)(em->unk_548 + (s32)Sys))[0x14C]++;
+                    { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x14C] > 99) { p[em->unk_548 + 0x14C] = 99; } }
+                    if (em->unk_1E9 == 5) {
+                        { s8 *p = (s8 *)Sys; p[em->unk_548 + 0x17C]++; }
+                        { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x17C] > 99) { p[em->unk_548 + 0x17C] = 99; } }
+                    }
+                } else {
+                    ((s8 *)(pl->unk_548 + (s32)Sys))[0x17A]++;
+                    { s8 *p = (s8 *)Sys; if (p[pl->unk_548 + 0x17A] > 99) { p[pl->unk_548 + 0x17A] = 99; } }
+                }
+            }
+            if (((s8 *)Sys)[0x46] == 1) {
+                ((s8 *)Sys)[0x1E0] = 3;
+            }
+        } else if (v >= 2) {
+            if (((s8 *)Sys)[0x110] == 0) {
+                if (em->unk_549 == 0) {
+                    ((s8 *)(em->unk_548 + (s32)Sys))[0x14A]++;
+                    { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x14A] > 99) { p[em->unk_548 + 0x14A] = 99; } }
+                    if (em->unk_1E9 == 5) {
+                        { s8 *p = (s8 *)Sys; p[em->unk_548 + 0x17C]++; }
+                        { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x17C] > 99) { p[em->unk_548 + 0x17C] = 99; } }
+                    }
+                } else {
+                    ((s8 *)(pl->unk_548 + (s32)Sys))[0x17A]++;
+                    { s8 *p = (s8 *)Sys; if (p[pl->unk_548 + 0x17A] > 99) { p[pl->unk_548 + 0x17A] = 99; } }
+                }
+            }
+            if (((s8 *)Sys)[0x46] == 1) {
+                ((s8 *)Sys)[0x1E0] = 2;
+            }
+        } else if (v == 1) {
+            ((s8 *)Sys)[0x1E0] = 1;
+        }
+        push_q(wk, (u8)(v + 0x25), bonus_gp[5]);
+        em->unk_518[0x23] = -1;
+    }
+}
 
 extern s32 bonus_gp_pts[];
 static void add_gp_calc(PLW *arg0);
