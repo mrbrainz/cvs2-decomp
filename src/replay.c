@@ -820,7 +820,75 @@ void Replay_play_set(void) {
     M2C_FIELD(Sys, s8 *, 0x4D) = 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_sub);
+static void Replay_play_sub(s32 id);
+static void Replay_play_sub(s32 id) {
+    u32 n;
+    u16 v;
+    u32 key;
+
+    if (player_work[id].unk_549 != 0) {
+        return;
+    }
+    ((u16 *)&replay_Psw[1])[id * 6] = ((u16 *)replay_Psw)[id * 6];
+    n = replay_ply_ptr[id];
+    if ((&ReplayWork.f2C_u16)[id] < n) {
+        ((u16 *)replay_Psw)[id * 6] = 0;
+    } else if (((u16 *)replay_key_timer)[id] == 0) {
+        key = 0;
+        v = *(u16 *)(n * 2 + ((s32)(ReplayWork.a + 0x412) + id * 0x1AB2));
+        if (v & 0x8000) {
+            key |= 1;
+        }
+        if (v & 0x4000) {
+            key |= 2;
+        }
+        if (v & 0x1000) {
+            key |= 4;
+        }
+        if (v & 0x2000) {
+            key |= 8;
+        }
+        if (v & 0x800) {
+            key |= 0x100;
+        }
+        if (v & 0x400) {
+            key |= 0x200;
+        }
+        if (v & 0x200) {
+            key |= 0x400;
+        }
+        if (v & 0x100) {
+            key |= 0x10;
+        }
+        if (v & 0x80) {
+            key |= 0x20;
+        }
+        if (v & 0x40) {
+            key |= 0x40;
+        }
+        if (v & 0x20) {
+            key |= 0x8000;
+        }
+        replay_prev_key[id] = key;
+        ((u16 *)replay_Psw)[id * 6] = key;
+        if (v & 0x10) {
+            { s32 q = (s32)(ReplayWork.a + 0x414) + id * 0x1AB2; ((u16 *)replay_key_timer)[id] = *(u16 *)((u8 *)(n * 2) + q); }
+            replay_ply_ptr[id] += 2;
+        } else {
+            ((u16 *)replay_key_timer)[id] = v & 0xF;
+            replay_ply_ptr[id] += 1;
+        }
+    } else {
+        ((u16 *)replay_key_timer)[id] -= 1;
+        ((u16 *)replay_Psw)[id * 6] = ((u16 *)replay_prev_key)[id];
+    }
+    ((s16 *)&replay_Psw[2])[id * 6] = ~((s16 *)&replay_Psw[1])[id * 6] & ((s16 *)replay_Psw)[id * 6];
+    ((s16 *)&replay_Psw[4])[id * 6] = ((s16 *)&replay_Psw[1])[id * 6] & ~((s16 *)replay_Psw)[id * 6];
+    ((u16 *)Csw)[id * 10] = ((u16 *)replay_Psw)[id * 6];
+    ((u16 *)&Csw[1])[id * 10] = ((u16 *)&replay_Psw[1])[id * 6];
+    ((u16 *)&Csw[2])[id * 10] = ((u16 *)&replay_Psw[2])[id * 6];
+    ((u16 *)&Csw[3])[id * 10] = ((u16 *)&replay_Psw[4])[id * 6];
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_main);
 
