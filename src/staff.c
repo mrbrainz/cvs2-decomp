@@ -365,7 +365,60 @@ static void staff_mv(void *arg0) {
     staff_mv_jmp__243[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv00);
+extern u8 mdl_tbl__248[4];
+extern f32 pos_tbl__249[];
+void staff_mv00(PLW *wk);
+void staff_mv00(PLW *wk) {
+    s32 st = wk->unk_004;
+    s8 c;
+    s16 t16;
+
+    if (st == 0) {
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        wk->unk_088 = mdl_tbl__248[wk->unk_020];
+        M2C_FIELD(wk, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        wk->disp_flags = wk->disp_flags | 0x401;
+        wk->unk_038 = pos_tbl__249[wk->unk_020];
+        wk->scale_z = 0.5f;
+        wk->scale_y = 0.5f;
+        wk->scale_x = 0.5f;
+        return;
+    }
+    c = st;
+    if (c == 1) {
+        if ((M2C_FIELD(Sys, s16 *, 0x16) != 0) && (Sys->unk_03B[0xCE] >= 3)) {
+            wk->unk_004 = st + 1;
+            M2C_FIELD(wk, s16 *, 0x1C) = 0xFA;
+            M2C_FIELD(wk, f32 *, 0x54) = 0.5f / (f32) M2C_FIELD(wk, s16 *, 0x1C);
+        }
+        if (M2C_FIELD(Sys, s16 *, 0x14) != 0) {
+            wk->scale_z = 1.0f;
+            wk->scale_y = 1.0f;
+            wk->scale_x = 1.0f;
+            return;
+        }
+        wk->scale_z = 0.5f;
+        wk->scale_y = 0.5f;
+        wk->scale_x = 0.5f;
+        return;
+    }
+    if (c == 2) {
+        f32 f;
+        M2C_FIELD(wk, f32 *, 0x64) += M2C_FIELD(wk, f32 *, 0x54);
+        f = M2C_FIELD(wk, f32 *, 0x64);
+        M2C_FIELD(wk, f32 *, 0x6C) = f;
+        M2C_FIELD(wk, f32 *, 0x68) = f;
+        t16 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = t16;
+        if ((s16)t16 <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->scale_z = 1.0f;
+            wk->scale_y = 1.0f;
+            wk->scale_x = 1.0f;
+        }
+    }
+}
 
 extern u8 model_work[];
 f32 motion_float_liner(s32, s32, s32);
