@@ -337,7 +337,86 @@ void dm09_00_0005(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0008);
+void dm09_00_0008(PLW *wk);
+void dm09_00_0008(PLW *wk) {
+    f32 sp30[4];
+    f32 sp40[4];
+    f32 sp50[4];
+    PLW *temp_s0;
+    s8 temp_a2;
+    f32 al;
+
+    temp_a2 = wk->unk_004;
+    temp_s0 = wk->owner;
+    switch (temp_a2) {
+    case 0:
+        if (temp_s0->timer < wk->timer) break;
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+        wk->timer = temp_s0->timer;
+        wk->disp_flags |= 0x10;
+        switch (wk->unk_020) {
+        case 8:
+            dm09_dist_calc(sp30, &wk->unk_048, &wk->unk_070);
+            dm09_sp_calc_us((PLW *) sp30, (f32 *)&wk->unk_054, (s32 *)&wk->unk_070, (s16)(wk->timer2 - wk->timer));
+            break;
+        case 9:
+            dm09_dist_calc(sp40, &wk->unk_048, &wk->unk_070);
+            dm09_sp_calc_as((sp_v3 *)sp40, (sp_v3 *)&wk->unk_054, (sp_v3 *)&wk->unk_070, (s16)(wk->timer2 - wk->timer));
+            break;
+        case 10:
+            dm09_dist_calc(sp50, &wk->unk_048, &wk->unk_070);
+            dm09_sp_calc_ss((Vec3f *)sp50, (Vec3f *)&wk->unk_054, (Vec3f *)&wk->unk_070, (s16)(wk->timer2 - wk->timer));
+            break;
+        }
+    case 1:
+        if (temp_s0->timer >= wk->timer2) {
+            wk->unk_004 += 1;
+            break;
+        }
+        dm09_pos_add(&wk->unk_048, &wk->unk_054, &wk->unk_070);
+        break;
+    case 2:
+        if (temp_s0->timer < (s16)(u8)wk->unk_08F) break;
+        wk->unk_004 = temp_a2 + 1;
+        if (wk->vel_x == 0xE) {
+            wk->timer = 0x14;
+        } else {
+            wk->timer = 5;
+        }
+        if (wk->unk_022 != 0) {
+            al = wk->scale_x;
+            wk->unk_054 = al / wk->timer;
+            al = wk->scale_y;
+            wk->unk_058 = al / wk->timer;
+            al = wk->scale_z;
+            wk->unk_05C = al / wk->timer;
+        } else {
+            wk->disp_flags |= 0x20;
+            wk->alpha = 1.0f;
+            al = wk->alpha;
+            wk->unk_054 = al / wk->timer;
+        }
+    case 3:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        if (wk->unk_022 != 0) {
+            wk->scale_x = wk->scale_x - wk->unk_054;
+            wk->scale_y = wk->scale_y - wk->unk_058;
+            wk->scale_z = wk->scale_z - wk->unk_05C;
+            break;
+        }
+        wk->alpha = wk->alpha - wk->unk_054;
+        break;
+    case 4:
+        Push_work();
+        break;
+    }
+}
 
 void dm09_00_0011(PLW *wk);
 void dm09_00_0011(PLW *wk) {
