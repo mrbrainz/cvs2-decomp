@@ -113,9 +113,9 @@ void st09_01_move(PLW *wk) {
 
 f32 stg_tblmove_calc(void *, s32, s32, s32);
 extern u8 st09_s030_pos[];
-extern s8 scroll_work[];
 void st09_02_move(PLW *wk);
 void st09_02_move(PLW *wk) {
+    extern s8 scroll_work[];
     f32 s;
 
     wk->timer += wk->unk_022;
