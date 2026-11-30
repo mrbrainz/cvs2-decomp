@@ -668,7 +668,93 @@ void rs_sel_end(PLW *wk) {
     GameTransSet((s32 *) draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_exit);
+s8 Pl_color_set(s32, s32);
+void sel_exit(PLW *wk);
+void sel_exit(PLW *wk) {
+    s32 i;
+    s32 j;
+    s32 k;
+    u8 *p;
+    u8 *q;
+    SYS *sy;
+    s32 s0;
+    s8 a;
+
+    p = (u8 *)player_work;
+    i = 0;
+    do {
+        p[0x524] = i;
+        p[0xAF4] = i;
+        i += 1;
+        p += 1;
+    } while (i < 3);
+    player_work->unk_518[0xF] = -1;
+    player_work[1].unk_518[0xF] = -1;
+    player_work->unk_518[0x16] = 0;
+    player_work[1].unk_518[0x16] = 0;
+    Sys->unk_000[2] = 2;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    Sys->unk_03B[0xC8] |= Sys->unk_03B[0xC9];
+    Sys->unk_03B[0xC9] = 0;
+    Sys->unk_032 = 0;
+    a = Sys->unk_03B[0xC8];
+    if (a != 3) {
+        s0 = !(a & 1) ? 0 : 1;
+        {
+            s32 ii;
+            u8 *pp = (u8 *)&player_work[s0];
+            for (ii = 0; ii < 3; ii++) {
+                pp[0x520] = Pl_color_set(s0, ii);
+                pp += 1;
+            }
+        }
+    }
+    if ((Sys->unk_126[5] != 0) && (Sys->unk_03B[0x1E] == 0)) {
+        load_player_face(3);
+    }
+    switch (Sys->unk_126[5]) {
+    case 0:
+        break;
+    case 1:
+        if (Sys->unk_126[4] == 0) {
+            player_work->unk_518[0x10] = 1;
+            player_work[1].unk_518[0x10] = 1;
+        } else {
+            p = (u8 *)player_work;
+            for (j = 0; j < 2; j++) {
+                sy = Sys;
+                for (k = 0, q = p; k < sy->unk_126[4]; k++) {
+                    q[0x51C] = ((s8 *)p)[0x51C];
+                    q[0x520] = ((s8 *)p)[0x520];
+                    q[0x528] = 1;
+                    q += 1;
+                }
+                p += 0x5D0;
+            }
+        }
+        break;
+    case 2:
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < player_work[i].unk_518[0x15]; j++) {
+                player_work[i].unk_518[0x10 + j] = 1;
+                if (player_work[i].unk_518[4 + j] == 0xFF) break;
+            }
+        }
+        break;
+    case 3:
+        for (i = 0; i < 2; i++) {
+            for (j = 0; j < player_work[i].unk_518[0x15]; j++) {
+                player_work[i].unk_518[0x10 + j] = 1;
+                if (player_work[i].unk_518[4 + j] == 0xFF) break;
+            }
+        }
+        break;
+    }
+}
 
 extern SELECT_WORK SelectWork;
 extern void (*pl_sel_grv_sub_jmp__471[])(PLW *);
