@@ -139,7 +139,7 @@ void khmem_raw(s32 arg0) {
 }
 
 void *kh_endof();
-M2C_UNK kh_append(s32, s32 *, void **, s32);
+static void kh_append(s32 arg0, s32 *arg1, void **arg2, s32 arg3);
 M2C_UNK kh_append_init(s32, s32);
 static s32 kh_merge_getone(M2C_UNK arg0);
 void kh_mergesort(s32 arg0, M2C_UNK arg1);
@@ -215,11 +215,40 @@ static s32 kh_merge_getone(M2C_UNK arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/kh", kh_append_init);
 
-INCLUDE_ASM("asm/nonmatchings/kh", kh_append);
+static s32 exist_kouho(s32 arg0, s32 arg1);
+s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, s32 arg3);
+extern u32 e_khstr;
+extern u8 meanbuf[];
+extern u8 mem[];
+extern u8 outbuf[];
+s32 meantosjis(u8 *arg0, void *arg1, s32 arg2);
+static void kh_append(s32 arg0, s32 *arg1, void **arg2, s32 arg3) {
+    s32 len;
+    s32 n;
+
+    n = kouho_makedisp(arg0, cur_len, (void *)arg3, (s32)meanbuf);
+    len = meantosjis(meanbuf, outbuf, n);
+    if (exist_kouho((s32)outbuf, len) != 0) {
+        free_khmemlist(arg3);
+        return;
+    }
+    if (e_khstr + len + 1 <= (u32)mem) {
+        *(u8 *)e_khstr = len;
+        e_khstr += 1;
+        strncpy((void *)e_khstr, outbuf, len);
+        e_khstr += len;
+    }
+    if (*arg1 == 0) {
+        *arg2 = (void *)arg3;
+        *arg1 = arg3;
+    } else {
+        M2C_FIELD(*arg2, s32 *, 0x10) = arg3;
+    }
+    *arg2 = kh_endof(arg3);
+}
 
 s32 ask_strncmp(void *, s32, s32);
 extern u32 e_khstr;
-static s32 exist_kouho(s32 arg0, s32 arg1);
 static s32 exist_kouho(s32 arg0, s32 arg1) {
     u8 *var_s0;
     s32 temp_s1;
@@ -325,7 +354,6 @@ s32 take_kouho(s32 arg0, s32 arg1) {
 }
 
 static void kouho_set_num(s32 arg0, void *arg1);
-s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, s32 arg3);
 extern s32 top_kh;
 extern s32 gun_nkh;
 extern s32 gun_num;
