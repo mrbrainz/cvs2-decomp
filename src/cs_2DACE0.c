@@ -486,7 +486,7 @@ static void CS_PauseDrawSaver(void) {
     }
 }
 
-extern u8 CS_PauseDraw00[];
+void CS_PauseDraw00(void);
 static void CS_PauseMove001(void *arg0);
 static void CS_PauseMove000();
 static void CS_PauseMove00(void *arg0) {
@@ -692,7 +692,7 @@ set6:
     SysTransSet((s32 *) CS_PauseDraw00);
 }
 
-extern u8 CS_PauseDraw00[];
+void CS_PauseDraw00(void);
 static void CS_PauseMove011();
 static void CS_PauseMove011(void *arg0) {
     s16 temp_v0;
