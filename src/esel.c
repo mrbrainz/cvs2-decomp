@@ -3036,7 +3036,19 @@ void esel_work_mov13_00(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13_01);
+void esel_work_mov13_01(PLW *arg0) {
+    s16 idx;
+    s32 m;
+
+    m = arg0->unk_023;
+    idx = m % 16;
+    if (arg0->unk_004 == 0) {
+        arg0->unk_004++;
+        arg0->unk_038_bits = 0xC28C0000;
+    }
+    arg0->unk_088 = arg0->vel_x + SelectWork.unk_16[idx];
+    arg0->unk_02C = model_work + 0x40;
+}
 
 extern u8 model_work[];
 void esel_work_mov13_02(void *arg0);
