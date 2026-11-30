@@ -3363,6 +3363,7 @@ void dm_sleep(PLW *wk) {
 
 #include "common.h"
 #include "plw.h"
+static void catch_range(PLW *wk);
 void pl_atck_sub(PLW *arg0);
 void pl_ukemi_set(PLW *wk);
 void pl_move1_move(PLW *wk);
@@ -7519,7 +7520,39 @@ void pl_range_ck(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", catch_range);
+static void catch_range(PLW *wk) {
+    s16 d;
+    PLW *em;
+    s32 lim;
+    PLW *rw;
+    PLW *lw;
+
+    em = wk->opp;
+    if (wk->pos_x < em->pos_x) {
+        lw = wk;
+        rw = em;
+    } else {
+        lw = em;
+        rw = wk;
+    }
+    if ((u8)wk->unk_1B1[0] == 0) {
+        lw->unk_1E0 = 0;
+        rw->unk_1E0 = 0;
+        if (lw->pos_x <= scroll_work[3] - 0xA0) {
+            d = lw->pos_x - (scroll_work[3] - 0xA0);
+            wk->pos_x -= d;
+            em->pos_x -= d;
+            lw->unk_1E0 = 1;
+        }
+        lim = scroll_work[3] + 0xA0;
+        if (!(rw->pos_x < lim)) {
+            d = rw->pos_x - lim;
+            wk->pos_x -= d;
+            em->pos_x -= d;
+            rw->unk_1E0 = 2;
+        }
+    }
+}
 
 void yoke_checker(PLW *wk) {
 
