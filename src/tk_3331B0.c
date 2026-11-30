@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 s32 Calc_DownloadChecksum(u8 *arg0);
 void draw_dm23();
@@ -12,7 +13,7 @@ extern u8 net_move_skip;
 extern u8 anon_149_003E04D8[];
 extern s8 dialog_signal;
 extern u8 download_suu;
-void Set_DownLoadChar(u8 *);
+static void Set_DownLoadChar(s32 arg0);
 s32 Task_bar_ck();
 void nwReq_DownLoadData(u8);
 s32 strstr(void *, void *);
@@ -23,7 +24,7 @@ s32 nwSetMenu_DbDownLoad(u8 *wk) {
     switch (wk[2]) {
     case 0:
         wk[2] += 1;
-        Set_DownLoadChar(wk);
+        Set_DownLoadChar((s32) wk);
         break;
     case 1:
         Hear_Come_Enable = 1;
@@ -221,7 +222,7 @@ s32 nwSetMenu_DbDownLoad(u8 *wk) {
                 if (memory_card_move(1) != 0) {
                     wk[3] += 1;
                     nwReload_LobbyChar(1);
-                    Set_DownLoadChar(wk);
+                    Set_DownLoadChar((s32) wk);
                     *(s16 *)wk = 0x14;
                     screen_fade_set(-1, 0x14, 0);
                 } else {
@@ -235,7 +236,7 @@ s32 nwSetMenu_DbDownLoad(u8 *wk) {
                 if (replay_save_move() != 0) {
                     wk[3] += 1;
                     nwReload_LobbyChar(1);
-                    Set_DownLoadChar(wk);
+                    Set_DownLoadChar((s32) wk);
                     *(s16 *)wk = 0x14;
                     screen_fade_set(-1, 0x14, 0);
                 }
@@ -255,7 +256,41 @@ s32 nwSetMenu_DbDownLoad(u8 *wk) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_3331B0", Set_DownLoadChar);
+static void tk_eff_mv_00333AF0(void);
+static void tk_eff_mv3_00333B80(u8 *arg0);
+void tk_eff_dummy();
+extern f32 mask_pos__154[];
+static void Set_DownLoadChar(s32 arg0) {
+    s32 var_s0;
+    f32 *var_s1;
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+
+    tk_bg_set();
+    tk_eff_set(1, 0x99, (s32 *) tk_eff_mv_00333AF0);
+    tk_eff_set(1, 0xB7, (s32 *) tk_eff_dummy);
+    temp_v0 = (void *) (tk_eff_set(1, 0x98, (s32 *) tk_eff_mv3_00333B80));
+    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+    M2C_FIELD(temp_v0, s32 *, 0x14) = arg0;
+    temp_v0_2 = (void *) (tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv3_00333B80));
+    M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+    M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg0;
+    for (var_s0 = 0; var_s0 < 3; var_s0++) {
+        if (download_suu > var_s0) {
+            continue;
+        }
+        temp_v0_3 = (void *) (tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy));
+        M2C_FIELD(temp_v0_3, s8 *, 2) = 1;
+        M2C_FIELD(temp_v0_3, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0_3, s32 *, 0x28) | 0x10);
+        M2C_FIELD(temp_v0_3, s32 *, 0x30) = 0;
+        M2C_FIELD(temp_v0_3, f32 *, 0x34) = mask_pos__154[var_s0];
+        M2C_FIELD(temp_v0_3, f32 *, 0x38) = 1.5f;
+        M2C_FIELD(temp_v0_3, f32 *, 0x48) = 1.8f;
+        M2C_FIELD(temp_v0_3, f32 *, 0x4C) = 1.0f;
+    }
+    net_time_disp();
+}
 
 extern u8 *download_ptr;
 extern s32 download_data_length;
@@ -275,7 +310,6 @@ s32 Calc_DownloadChecksum(u8 *arg0) {
 void nwDispStr_Html(f32, f32, f32, void *);
 extern u8 download_tag_buffer[];
 extern f32 download_pos[];
-static void tk_eff_mv_00333AF0(void);
 static void tk_eff_mv_00333AF0(void) {
     nwDispStr_Html(download_pos[0], download_pos[1], 1245.0f, download_tag_buffer);
     nwDispStr_Html(download_pos[2], download_pos[3], 1245.0f, download_tag_buffer + 0x300);
@@ -284,7 +318,6 @@ static void tk_eff_mv_00333AF0(void) {
 
 extern f32 dcursor_pos[];
 extern u8 download_suu;
-static void tk_eff_mv3_00333B80(u8 *arg0);
 static void tk_eff_mv3_00333B80(u8 *arg0) {
     s8 temp_a1;
     u8 *temp_s0;
