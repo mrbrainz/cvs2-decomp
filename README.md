@@ -38,7 +38,7 @@ Build 152d37b, 2026-11-30. Milestones below follow the backlog phases (tickets D
 
 | Milestone | Status | Tickets done | |
 |---|---|---:|---|
-| Matching targets | 🚧 In progress | 25 of 32 | `███████░░░` |
+| Matching targets | 🚧 In progress | 25 of 33 | `███████░░░` |
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
 | Mechanics follow-ups | ✅ Done | 2 of 2 | `██████████` |
 | Cleanup | ⬜ Planned | 0 of 1 | `░░░░░░░░░░` |

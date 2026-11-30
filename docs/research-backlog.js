@@ -188,6 +188,26 @@
     "description": "User decision 2026-11-27 (asked by P130): game code in TUs that candidates.LIB classes as library is reclassified and matched. Known: flcreatetexturefrommemory (main, CS_System_Init, Palette_Init, Texture_Init, begin_render, end_render), svm (SurvivalDemoMain, dc13_*; the SVM_* functions are CRI and stay library), here (HereDemoMain), sceusbkbsetreadmode (sd*N; the sceUsbKb* functions stay library), ad_3591B0..ad_3675B0 (attract demos). Audit tmsndportstop (Adx_init, adxf_open_ck) and any other mixed TU. Classification is per TU today, so mixed TUs need a TU split or a per-function rule in tools/candidates.py and tools/match_progress.py (Matching tools row). The game counts change with the definition: state old and new totals in the commit. Split before matching (tooling first, then targets in S/M tickets).",
     "done_when": "Every known game function in those TUs counts as game code, real library functions stay library, and the newly counted asm functions are matched or filed as matching tickets.",
     "origin": "User decision on the P130 question, 2026-11-27"
+   },
+   {
+    "id": "D40",
+    "order": 197,
+    "phase": "T1",
+    "size": "L",
+    "status": "In progress",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-swarm.md (D40 run 1 notes)",
+     "try/scratch/swarm_d40/targets.tsv",
+     "try/scratch/swarm_d40/prior_rest.txt",
+     "try/scratch/swarm_d40/pending_notes.txt"
+    ],
+    "title": "Swarm the remaining game functions to 100%",
+    "description": "User request 2026-11-30. Plan over the 172 game functions left at the start (TU-context re-score, tools/diff_causes.py): near misses 1-20 (46), mid band 21-60 (54), structural >60 (43), no compiling draft (29). Order: near misses, then repairs, then mid band TU groups, then large rewrites one TU group per worker, then permuter/hand work for the residue; the hascall neighbour parks stay in D35. Method per docs/matching-swarm.md D40 notes: rolling TU-grouped batches of 6-8, each from the best earlier TU-context draft (match_swarm.py prior over try/scratch/swarm_*), multi-variant bare tucmp scoring. Model mix is the user's call (Fable about 1.1M cache reads a match, Opus about 2.9M, but Fable costs more of the plan window).",
+    "done_when": "Every game function is matched and integrated (byte-identical ninja) or parked in a ticket with its blocker; game INCLUDE_ASM before/after in the note.",
+    "origin": "User request 2026-11-30",
+    "note": "2026-11-30 run d40-1 (fable-5.2): 52 integrated, 172 -> 120 game INCLUDE_ASM. Open, with drafts: (1) tucmp MATCH but ninja fails in the integrate gate, land by hand (likely data anon or a hascall neighbour): ce/ce_work_mov03_01 (try/scratch/swarm_d40_4/w7/ce_ce_work_mov03_01/a1.c), ce/omake_sub_mess02 (swarm_d40_9/w12/.../a3.c; changes omake_sub_mess04's codegen, re-score mess04 after), op_1A4C40/yes_no_disp_yu2 (swarm_d40_4/w7/.../a1.c). (2) Held for a user decision on source form: dm20_170F70/dm20_01_work_move_06 matches only with `if (wk->unk_002 != 0) { return; } break;` (swarm_d40_10/w13/.../a1.c); auto/auto_load0a only with `case -1: if (r) break; break;` (swarm_d40_5/w8/auto_auto_load0a/alt_redundant_branch.c), the idiom already in auto_load04; gr/vm_left_check landed with a redundant `case 0:` label beside `default:`. (3) vms/icon_title_set: draft swarm_d40_1/w1/vms_icon_title_set/a2.c differs only in which symbol splat names (rep_ttl-8 = mc_icon_size+0x18); needs a ninja check and a gate exception. (4) Chain: replay/Replay_play_main and Replay_play_pause match once Replay_play_sub is static C (swarm_d40_8/w11; sub at 2 lines, addu order, with the replay_key_timer u16 prep). (5) Earlier drafts that score tucmp 0 and never integrated: mc/data_load_sub, mc/data_save_sub2, sel_1BE5D0/sel_item10_08, tk_306FE0/tk_herecome_mv, tk_306FE0/tk_message_mv (paths in prior_rest.txt). (6) Near misses from this run (lines): hr_work_mov03 4, omake_sub_mess04 4, ask_jis2sjis 4, op_sound_006 4, type01_mov_002A6ED0 4, ExpandFont 6, bat_100_init 6, bat_900_init 6, type05_mv00 7, tk_eff_mv_03 8, serifu_window 8, Ave_TcpSend 10, dm09_02_0000 10, gp_fko_sub 11 (K&R prep), AR_texture_work_start 12, type02_target_set 12, auto_load0a 15, pl16_sp75 15, sel_exit 16, dm20_01_mes_move 16, CS_PauseDraw07/08 18 (preps), fmsAllocMemory 20, tk_eff_set 20, tk_lever_ck4 20, sel_color_set 22, recover_hp_calc 24, tk_string_mv_02 24, staff_model_sub3 24, kh_append_init 31, recover_hp_calc_s 39; best drafts under try/scratch/swarm_d40_*/w*/. A batch of 8 was briefed but not run (try/scratch/swarm_d40_12: oshi_check, ef_guard_move0, Move_SaveDataEdit, SearchResult, nwSetMenu_BalloonMessage, plmemCompact, em_supercom_ck, alloc_record); about 60 targets have had no D40 pass."
    }
   ],
   "completed_ids": [
