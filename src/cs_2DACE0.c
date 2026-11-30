@@ -1665,7 +1665,7 @@ static asm void CS_PauseMove072(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw07);
 
-M2C_UNK CS_PauseMove080();
+static M2C_UNK CS_PauseMove080(CS_PAUSE_WORK *wk);
 M2C_UNK CS_PauseMove081();
 static asm void CS_PauseMove082(void);
 extern s32 CS_PauseDraw08[];
@@ -1688,7 +1688,19 @@ static void CS_PauseMove08(void *arg0) {
     SysTransSet(CS_PauseDraw08);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove080);
+static M2C_UNK CS_PauseMove080(CS_PAUSE_WORK *wk) {
+    s32 i;
+    CS_TRAIN_WORK *tw = &CS_Train_Work;
+    s32 j;
+
+    wk->unk_0D++;
+    i = (wk->unk_00 & 1) ? 0 : 1;
+    for (j = 0; j < 6; j++) {
+        if (tr_item_ck(tw, j, tw->unk_08[j], i) != 0) {
+            tw->unk_08[j] = ((s8 *)train_def_tbl)[8 + j];
+        }
+    }
+}
 
 static void player_set_def();
 static void player_set_def();
