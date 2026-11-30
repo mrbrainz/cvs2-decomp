@@ -528,7 +528,41 @@ void op_model_000(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_model_001);
+extern u8 model_work[];
+s16 stg_mdlmove_calc(s16 *, s32, s32, s32);
+extern s16 op_model_001_chr[];
+void op_model_001(PLW *arg0);
+void op_model_001(PLW *arg0) {
+    s16 temp;
+
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->timer2 = (u8)arg0->unk_021 * arg0->unk_020;
+        arg0->timer = 0;
+        /* fallthrough */
+    case 1:
+        if (op_dead_check((s32)arg0) == 0) {
+            if (++arg0->timer >= arg0->timer2) {
+                arg0->timer = 0;
+            }
+            temp = stg_mdlmove_calc(op_model_001_chr, arg0->timer2, arg0->timer, arg0->unk_020);
+            temp += M2C_FIELD(arg0, s16 *, 0x90);
+            if (arg0->unk_022 != 0) {
+                arg0->unk_088 = temp;
+                arg0->unk_02C = model_work + 0x60;
+            } else {
+                arg0->unk_088 = temp;
+                arg0->unk_02C = model_work + 0x40;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 s32 dpmul(s64, s32);
 f32 dptofp(s32);
