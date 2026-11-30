@@ -658,7 +658,37 @@ void catch_hosei0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_hosei1);
+void catch_hosei1(PLW *wk);
+void catch_hosei1(PLW *wk) {
+    u8 *temp_a3;
+    s16 var_a2;
+    u8 *temp_t1;
+    PLW *temp_v1;
+    s16 dy;
+
+    temp_v1 = wk->opp;
+    temp_t1 = M2C_FIELD(wk->cd, u8 **, 0x18);
+    temp_a3 = temp_t1 + *(s32 *)(temp_t1 + M2C_FIELD(temp_t1, s32 *, 0x10) + (temp_v1->unk_001 * 4));
+    temp_a3 += M2C_FIELD(wk->frame, u8 *, 0x10) * 8;
+    var_a2 = -M2C_FIELD(temp_a3, s16 *, 0);
+    dy = -M2C_FIELD(temp_a3, s16 *, 2);
+    if (wk->unk_15E != 0) {
+        if (wk->dir != 0) {
+            var_a2 = (s16) -var_a2;
+        }
+        wk->pos_x = (s16) (var_a2 + temp_v1->pos_x);
+        wk->pos_y = (s16) (dy + temp_v1->pos_y);
+        temp_v1->dir = (s8) (wk->dir ^ M2C_FIELD(temp_a3, s8 *, 4));
+        M2C_FIELD(temp_v1, s16 *, 0x380) = (s16) (M2C_FIELD(temp_a3, s8 *, 7) << 8);
+        temp_v1->unk_0AC = (s16) (M2C_FIELD(temp_v1, s16 *, 0x380) & 0x8000);
+        if (M2C_FIELD(temp_a3, s8 *, 5) == 0) {
+            M2C_FIELD(temp_v1, s8 *, 0x152) = 0;
+        } else {
+            M2C_FIELD(temp_v1, s8 *, 0x152) = 1;
+        }
+        catch_char_set(temp_v1, M2C_FIELD(temp_a3, u8 *, 6));
+    }
+}
 
 s32 super3_ck(PLW *arg0);
 s32 super3_ck(PLW *arg0) {
