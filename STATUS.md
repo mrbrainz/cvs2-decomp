@@ -1001,3 +1001,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | copy_col_setbuffer | 0x001A20C0 | matched | D38: two early returns |
 | dm03_id05_init | 0x001672F0 | matched | D38: step read before the 0x38 store |
 | esel_work_mov13_01 | 0x002E8CD0 | matched | D38: s32 vel_x + unk_16[idx] |
+| net_patch_overlay_tbl | 0x001A2960 | matched | D38: id local inside an n > 0 guard |
