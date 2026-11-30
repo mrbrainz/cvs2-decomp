@@ -843,7 +843,70 @@ void staff_mv07(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv08);
+extern f32 pos_z_tbl__470[];
+void staff_mv08(PLW *wk);
+void staff_mv08(PLW *wk) {
+    s16 t;
+    s32 n;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->unk_002 = 1;
+        wk->disp_flags = wk->disp_flags | 0x1;
+        n = wk->unk_020 * 3 + 0x2C;
+        n = M2C_FIELD(wk, u8 *, 0x21) + n;
+        wk->unk_088 = n;
+        M2C_FIELD(wk, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        wk->timer = 0x1E;
+        M2C_FIELD(wk, f32 *, 0x58) = 1.0f / (f32) wk->timer;
+        wk->disp_flags = wk->disp_flags | 0x21;
+        wk->unk_030_bits = 0xBFD7559B;
+        wk->unk_034_bits = 0x3F950481;
+        wk->unk_038 = wk->unk_038 + pos_z_tbl__470[M2C_FIELD(wk, u8 *, 0x21)];
+        wk->alpha = 0;
+        break;
+    case 1:
+        t = wk->timer - 1;
+        wk->timer = t;
+        if ((s16)t <= 0) {
+            wk->unk_004++;
+            wk->timer = 0x1E;
+        }
+        break;
+    case 2:
+        wk->alpha += M2C_FIELD(wk, f32 *, 0x58);
+        t = wk->timer - 1;
+        wk->timer = t;
+        if ((s16)t <= 0) {
+            wk->alpha = 1.0f;
+            wk->timer = 0x366;
+            wk->unk_004++;
+        }
+        break;
+    case 3:
+        t = wk->timer - 1;
+        wk->timer = t;
+        if ((s16)t < 0) {
+            wk->timer = 0x1E;
+            M2C_FIELD(wk, f32 *, 0x58) = -1.0f / (f32) wk->timer;
+            wk->unk_004++;
+        }
+        break;
+    case 4:
+        wk->alpha += M2C_FIELD(wk, f32 *, 0x58);
+        t = wk->timer - 1;
+        wk->timer = t;
+        if ((s16)t < 0) {
+            wk->alpha = 0;
+            wk->unk_004++;
+        }
+        break;
+    case 5:
+        Push_work(wk);
+        break;
+    }
+}
 
 extern u8 model_work[];
 void staff_mv09(PLW *wk);
