@@ -1146,7 +1146,63 @@ void ce_work_mov03_00(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_01);
+void ce_work_mov03_01(PLW *arg0);
+void ce_work_mov03_01(PLW *arg0) {
+    struct col4 { f32 r, g, b, a; };
+    struct pos3 { f32 x, y, z; };
+    struct col4 col = { 1.0f, 1.0f, 0.19f, 0.0f };
+    s32 idx;
+    s8 st;
+
+    idx = arg0->unk_023 % 16;
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x421;
+        *(struct col4 *)&arg0->alpha = col;
+        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_xx[2];
+        arg0->timer = 16;
+        arg0->unk_070 = 1.0f / -arg0->timer;
+        /* fallthrough */
+    case 1:
+        if (Sys->unk_000[5] == idx) {
+            arg0->unk_004++;
+            arg0->alpha = 1.0f;
+            arg0->timer = 16;
+            arg0->timer2 = 16;
+            arg0->unk_070 = 1.0f / -arg0->timer;
+        } else {
+            if (--arg0->timer <= 0) {
+                arg0->timer = 16;
+                arg0->unk_070 = -1.0f * (f32)arg0->unk_070;
+            }
+            arg0->alpha = arg0->alpha + arg0->unk_070;
+            if (color_edit_work.bytes[2] == idx) {
+                arg0->unk_002 = 1;
+            } else {
+                arg0->unk_002 = 0;
+            }
+        }
+        break;
+    case 2:
+        if (--arg0->timer2 <= 0) {
+            arg0->unk_004++;
+            arg0->unk_002 = 1;
+        } else if (Sys->unk_000[5] != idx) {
+            arg0->unk_004--;
+            arg0->unk_002 = 1;
+        } else {
+            arg0->unk_002 = (arg0->timer2 / 2) % 2;
+        }
+        break;
+    case 3:
+        if (Sys->unk_000[5] != idx) {
+            arg0->unk_004 = 1;
+        }
+        break;
+    }
+}
 
 void ce_work_mov04();
 void ce_work_mov04(void *arg0) {
