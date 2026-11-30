@@ -2986,7 +2986,7 @@ static void pl2f_jlv_k1_set(PLW *wk) {
 }
 
 extern s8 auto_grd_timer[2];
-s32 hit_range_ck3(PLW *wk, PLW *opp, ATKBOX *ab, HITBOX *hb, s32 arg4);
+s32 hit_range_ck3(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
 s8 blocking_ok_ck(PLW *wk, ATKBOX *ab);
 void blocking_set(PLW *wk, PLW *atk, u8 kind);
 s8 jd_ok_ck(PLW *wk, ATKBOX *ab);
@@ -3067,7 +3067,38 @@ s32 rolent_catch_ck(PLW *wk, s32 n, s32 arg2) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", hit_range_ck3);
+s32 hit_range_ck3(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4) {
+    s16 x1;
+    s16 d;
+    s16 y0;
+
+    if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+        arg4 = (s16) (M2C_FIELD(arg2, s16 *, 0) + (s16) (arg4 >> 16));
+    } else {
+        arg4 = (s16) ((s16) (arg4 >> 16) - M2C_FIELD(arg2, s16 *, 0));
+    }
+    if (M2C_FIELD(arg1, s8 *, 0xA4) == 0) {
+        x1 = M2C_FIELD(arg3, s16 *, 0);
+        x1 += M2C_FIELD(arg1, s16 *, 0x3E);
+    } else {
+        x1 = M2C_FIELD(arg1, s16 *, 0x3E) - M2C_FIELD(arg3, s16 *, 0);
+    }
+    d = x1 - (s16) arg4;
+    if (d < 0) {
+        d = -d;
+    }
+    if ((u16) (s16) (M2C_FIELD(arg2, s16 *, 4) + M2C_FIELD(arg3, s16 *, 4)) >= (u16) d) {
+        y0 = M2C_FIELD(arg3, s16 *, 2) + M2C_FIELD(arg1, s16 *, 0x42);
+        y0 -= M2C_FIELD(arg2, s16 *, 2) + M2C_FIELD(arg0, s16 *, 0x42);
+        if (y0 < 0) {
+            y0 = -y0;
+        }
+        if ((u16) (s16) (M2C_FIELD(arg2, s16 *, 6) + M2C_FIELD(arg3, s16 *, 6)) >= (u16) y0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 M2C_UNK catch_char_set(PLW *, u8, void *, u8 *);
 void catch_hosei4(PLW *wk) {
