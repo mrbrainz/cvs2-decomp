@@ -90,7 +90,21 @@ s8 LoadBusyCheck(void) {
     return load_w.a[5];
 }
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBusyCheckOnce);
+s32 LoadBusyCheckOnce(s32 arg0);
+s32 LoadBusyCheckOnce(s32 arg0) {
+    s16 *w = (s16 *)load_w.a;
+    s32 *p;
+    s32 i;
+
+    p = (s32 *)(LoadQArea + load_w.f0_s16 * 0x10);
+    for (i = load_w.f0_s16; i <= load_w.f2_s16; i++) {
+        if (*p == arg0) {
+            return 1;
+        }
+        p = (s32 *)(LoadQArea + ((w[0] + i) & 0x1F) * 0x10);
+    }
+    return 0;
+}
 
 s32 LoadReqKill();
 s32 LoadReqKill(void) {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void nwSetEff_ChatExplain(s8 arg0);
 
 static void net_vs_room05_mv();
 void tk_eff_dummy();
@@ -26,7 +27,30 @@ void net_vs_room_set(void) {
     boad_set_ok = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_32AF10", nwSetEff_ChatExplain);
+void net_vs_room04_mv(PLW *arg0);
+extern s16 CHAT_LOG_VIEW;
+void nwSetEff_ChatExplain(s8 arg0) {
+    PLW *wk;
+    s32 type;
+
+    wk = (PLW *) tk_eff_set(1, (s16)(0x44 - ((CHAT_LOG_VIEW != 0) ? 1 : 0)), (s32 *) net_vs_room04_mv);
+    wk->unk_08C = (s8) CHAT_LOG_VIEW;
+    type = arg0;
+    wk->unk_020 = arg0;
+    wk->unk_022 = 0;
+    if (arg0) {
+        wk->unk_002 = 0;
+        wk->unk_034_bits = 0xC2200000;
+    }
+    wk = (PLW *) tk_eff_set(1, (s16)(0xB0 - ((CHAT_LOG_VIEW != 0) ? 1 : 0)), (s32 *) net_vs_room04_mv);
+    wk->unk_08C = (s8) CHAT_LOG_VIEW;
+    wk->unk_020 = type;
+    wk->unk_022 = 1;
+    if (arg0) {
+        wk->unk_002 = 0;
+        wk->unk_034_bits = 0xC2200000;
+    }
+}
 
 typedef struct { f32 v[9]; } F9;
 void nfSetSize(f32);
@@ -197,7 +221,6 @@ static void net_vs_room03_mv(u8 *w) {
 extern s16 CHAT_LOG_VIEW;
 extern s8 Tr_matching_chat;
 void tk_eff_change(PLW *, s16);
-void net_vs_room04_mv(PLW *arg0);
 void net_vs_room04_mv(PLW *arg0) {
     s16 temp_a3;
     s32 temp_a2;

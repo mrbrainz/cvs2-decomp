@@ -3,7 +3,80 @@
 #include "m2c.h"
 void fog_move();
 
-INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_jatck_ck);
+s32 em_special_set(PLW *);
+s32 em_jatck_ck(PLW *wk);
+s32 em_jatck_ck(PLW *wk) {
+    s16 a;
+    s16 d;
+    s32 m;
+
+    if (*(u8 *)&wk->unk_4AF[1] != 0 && wk->pos_y + wk->ground_y < 0x20) {
+        return 0;
+    }
+    if ((u16)wk->unk_49A & 0x1800) {
+        switch (*(u16 *)&wk->unk_49C[0] & 3) {
+        case 0:
+        case 1:
+            if (wk->unk_202 <= *(u16 *)&wk->unk_49C[2] && em_special_set(wk) != 0) {
+                return 1;
+            }
+            break;
+        case 2:
+            wk->unk_4AA -= 1;
+            if (wk->unk_4AA <= 0) {
+                wk->unk_4AA = 0;
+                if (em_special_set(wk) != 0) {
+                    return 1;
+                }
+            }
+            break;
+        case 3:
+            if (wk->unk_202 <= (*(u16 *)&wk->unk_49C[2] >> 8)) {
+                a = *(u16 *)&wk->unk_49C[2] & 0xFF;
+                d = wk->pos_y - wk->opp->pos_y;
+                d += a;
+                a += a;
+                m = abs(a);
+                if (m >= abs(d) && em_special_set(wk) != 0) {
+                    return 1;
+                }
+            }
+            break;
+        }
+    } else {
+        switch (*(u16 *)&wk->unk_49C[0] & 3) {
+        case 0:
+        case 1:
+            if (wk->unk_202 <= *(u16 *)&wk->unk_49C[2]) {
+                pl_jatck_set(wk);
+                return 1;
+            }
+            return 0;
+        case 2:
+            if (wk->unk_4AA == 0) {
+                pl_jatck_set(wk);
+                return 1;
+            }
+            wk->unk_4AA = wk->unk_4AA - 1;
+            return 0;
+        case 3:
+            if (!(wk->unk_202 <= (*(u16 *)&wk->unk_49C[2] >> 8))) {
+                return 0;
+            }
+            a = *(u16 *)&wk->unk_49C[2] & 0xFF;
+            d = wk->pos_y - wk->opp->pos_y;
+            d += a;
+            a += a;
+            m = abs(a);
+            if (m < abs(d)) {
+                return 0;
+            }
+            pl_jatck_set(wk);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 extern void *Hitck_chain_top;
 s32 em_guard_sub(void *arg0);
