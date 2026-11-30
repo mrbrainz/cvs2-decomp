@@ -357,7 +357,7 @@ u8 herecome_open(void) { return ((u8 *)dcon_free_w)[9]; }
 extern s8 FONT_MOVE_END;
 static void cm_1line_font(s32);
 static void cm_1line_icon(PLW *w);
-extern u8 cm_1line_kabe[];
+static void cm_1line_kabe(PLW *w);
 void disp_1line_set();
 void disp_1line_set(s32 arg0) {
     if (!(arg0 & 0xFF)) {
@@ -582,7 +582,52 @@ static s32 icon_disp_type1(void *arg0) {
     return M2C_FIELD(arg0, s8 *, 0x20) * 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_kabe);
+static void cm_1line_kabe(PLW *w) {
+    IconSpr spr[2];
+    f32 scale;
+    f32 x;
+    f32 y;
+    s32 i;
+    s32 q;
+    double ds;
+
+    if (((u8 *)((PUB_CURRENT_NO << 2) + (q = NET_PUB_PTR)))[0x1801] == 0 || PUB_DATA_OK == 0) {
+        return;
+    }
+    switch (w->unk_004) {
+    case 0:
+        w->unk_004 = w->unk_004 + 1;
+        break;
+    case 1:
+        if ((u8)FONT_MOVE_END == 0xFF) {
+            tk_eff_release(w);
+            return;
+        }
+        break;
+    }
+    scale = 1.0f;
+    ds = scale;
+    x = 320.0 - (640.0 * ds) / 2.0;
+    y = 240.0 - (480.0 * scale) / 2.0;
+    spr[0].y = 386.0f + y;
+    x = 32.0f + x;
+    spr[1].y = 32.0f + spr[0].y;
+    spr[0].col = spr[1].col = -1;
+    spr[0].u = 0.0f;
+    spr[0].v = 0.0f;
+    spr[1].u = 1.0f;
+    spr[1].v = 1.0f;
+    for (i = 0; i < 18; i++) {
+        spr[0].x = x + 32.0f * i;
+        spr[1].x = 32.0f + spr[0].x;
+        if (i == 17 || (u32)i < 2) {
+            spr[0].z = spr[1].z = 1243.0f;
+        } else {
+            spr[0].z = spr[1].z = 1245.0f;
+        }
+        cpSprPut(PUB_CURRENT_NO * 5 + 0x14, spr);
+    }
+}
 
 extern s8 task_init_tbl__752[];
 extern u8 task_sel_tbl__751[];
