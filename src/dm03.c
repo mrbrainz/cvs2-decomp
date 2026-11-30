@@ -500,7 +500,25 @@ void dm03_id05(PLW *wk) {
     dm03_id05_jmp__322[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id05_init);
+extern s8 stage_type;
+void dm03_id05_init(PLW *wk) {
+    s32 i;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
+        get_tbl_num(wk, (s16 *)wk->cd);
+        wk->unk_002 = 1;
+        wk->unk_004 = (s8) (wk->unk_004 + 1);
+        wk->disp_flags = (s32) (wk->disp_flags & ~0xE);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x20);
+        *(s16 *)wk->unk_0A8 = (u8)wk->unk_021;
+        i = (u16)(wk->step - 0x4E);
+        wk->unk_038_bits = 0xC1700419;
+        wk->unk_088 = stage_mdl_tbl__327[i * 0xB + stage_type];
+        wk->unk_02C = model_work + 0x40;
+        get_seq_idx(wk, (s16 *)wk->cd);
+        dm03_alp_set(wk);
+    }
+}
 
 void dm03_id05_move(PLW *wk);
 void dm03_id05_move(PLW *wk) {
