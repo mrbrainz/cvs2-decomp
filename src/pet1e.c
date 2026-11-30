@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+static s32 basho_ck3(PLW *arg0, void *arg1);
 void mv04_01(PLW *wk, PLW *other);
 void mv02_01(PLW *arg0, PLW *arg1);
 void mv0c_01();
@@ -1154,7 +1155,35 @@ static s32 basho_ck2(void *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck3);
+static s32 basho_ck3(PLW *arg0, void *arg1) {
+    PLW *t;
+    s16 px;
+    s16 py;
+    s32 dx;
+    s32 dy;
+
+    t = M2C_FIELD(arg1, PLW **, 0x3D8);
+    if (t->dir == 0) {
+        px = t->pos_x + (s16) (6.0f * t->unk_048);
+    } else {
+        px = t->pos_x - (s16) (6.0f * t->unk_048);
+    }
+    py = t->pos_y + (s32)(52.0f * t->unk_04C);
+    dx = arg0->pos_x - px;
+    if (dx < 3 && dx > -3) {
+        dy = arg0->pos_y - py;
+        if (dy < 3 && dy > -3) {
+            return 1;
+        }
+    }
+    if (dx < 0x10 && dx > -0x10) {
+        dy = arg0->pos_y - py;
+        if (dy < 0x10 && dy > -0x10) {
+            return 2;
+        }
+    }
+    return 0;
+}
 
 static void prio_sub(PLW *wk, s32 unused, s32 arg2) {
     if (arg2 == 0) {
