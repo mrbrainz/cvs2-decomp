@@ -547,6 +547,43 @@ No run logged `Unimplemented` or `STALL`. After the staff roll the arcade run sh
 Cross LK, Circle MK, R2 HK, L1 three punches, L2 three kicks, vibrate off. The P87 notes call P2 "Kyo"; the HUD in
 these runs shows RYO (same default cursor).
 
+## Port credit in the staff roll (P140)
+
+The ending staff roll opens with our entry, DECOMP & PORT (red heading) over MR BRAINZ and LLM VIBES (white names),
+drawn by the game itself, then the game's own roll from CAPCOM VS. SNK 2 / STAFF on. Probe and cvs2 player alike
+(probe.cpp, `install_staff_credit`); `CVS2_STAFF_CREDIT=0` turns it off. The disc and its data are untouched.
+
+**How the roll works** (src/staff.c). `StaffrollMain` 0x2D2E40 runs `staff_roll_jmp__38` 0x3998F0[`Sys`[4]].
+`staff_roll00` 0x2D2EA0 sets `staff_ptr` 0x3F25FC to `staff_tbl` 0x398B90 (0x834 bytes). `staff_roll01` 0x2D3040
+emits one line each `wait_time_tbl` 0x398B60[`Sys`+0xCE] ticks (40 in this run) and draws each glyph as a work
+object through `staff_name_set` 0x2D39A0 (atlas cell = code % 9, code / 9; `name_fad_tbl` 0x3993D0 colours,
+`name_scl_tbl` 0x3F1668 sizes). Table codes:
+
+| code | meaning |
+|---|---|
+| 0x00-0x19 | A-Z; 0x1A-0x33 a-z; 0x34-0x3D 0-9 |
+| 0x3F-0x50 | `. , ' : ; ! ? ( ) & / _ — + ō @ ★ ♥` (0x48 = &; read off the rendered atlas, 2026-11-30); 0x3E a small mark, UNVERIFIED |
+| 0x7F | space (advances the pen, draws nothing) |
+| 0x80-0x8F | colour n for the rest of the line (each line starts at 0; 2 = red heading) |
+| 0x90-0x9F | size n, kept across lines (0 names, 1 headings) |
+| 0xA0-0xEF | centre the next n glyphs |
+| 0xF1 | start the closing models (`staff_model_set2`) |
+| 0xFE / 0xFF | end of line / end of roll (`staff_roll02` then waits `end_time_tbl__109`) |
+
+**Insert.** We wrap `staff_roll01` (replaceFunction). On the first call of a roll (`staff_ptr` still at the table
+start) the wrap copies our 44 bytes (7 lines: the opening blank, heading, blank, two names, two blanks) plus the
+game's table, read from guest RAM at run time, to 0xC0000 (EE kernel area: below the ELF, above the runtime's
+syscall mirror at 0x80000; the wrap checks the window is zero first and logs `[staff]` either way) and points
+`staff_ptr` there. Nothing from the disc is stored in the repository.
+
+2026-11-30, O1 probe, `try/scratch/p89/arcade_mash.pad` with `CVS2_TEST_ONE_HP=p2`, the same build with and without
+the credit: the roll starts at flip 21127 in both; `[staff] flip 21128: ... credit added (44 + 2100 bytes at
+0xC0000)`; the credit shows at 21500 above the game's title line; the game's entries come 280 flips (7 lines x 40)
+later and the roll ends at 32754 against 32474; Sys and PLW state hashes are equal until flip 31929. P68 parity unchanged (2,600
+state flips and frame hashes match try/scratch/p68/run_a). The roll's music is a fixed stream (36 STAFF ROLL); whether
+its end still sits right against the 4.7 s longer roll was not listened to: UNVERIFIED. Screens: try/scratch/p140/
+(ignored).
+
 ## VU1 execution trace and replay (P91)
 
 `port/recomp/vu1_trace.cpp` records every VU1 microprogram execution and replays it; findings and the

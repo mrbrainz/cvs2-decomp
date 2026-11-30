@@ -684,6 +684,75 @@ void test_hp_on_flip(uint64_t n, uint8_t *ram) {
         if (want != vit) std::memcpy(w + 0x144, &want, 2);
     }
 }
+// P140: port credit as the first entry of the ending staff roll. staff_roll00 0x2D2EA0 sets staff_ptr 0x3F25FC to
+// staff_tbl 0x398B90 (0x834 bytes, a byte script); staff_roll01 0x2D3040 emits one line every wait_time_tbl 0x398B60
+// ticks through staff_name_set 0x2D39A0 (src/staff.c). Script codes: < 0x80 glyph (0x00-0x19 A-Z, 0x48 &, 0x7F space),
+// 0x8n colour n, 0x9n size n, 0xA0+n centre n glyphs, 0xF1 start the end models, 0xFE end of line, 0xFF end of roll.
+// We wrap staff_roll01 (replaceFunction; it is reached through staff_roll_jmp__38 0x3998F0): while staff_ptr still
+// points at the table start (the roll was just set up), we copy our lines plus the game's own table (read from guest
+// RAM at run time, never committed) into an unused kernel-area window and point staff_ptr there, so the roll grows
+// by our entry and the game's entries follow unchanged. CVS2_STAFF_CREDIT=0 turns it off (port/recomp/README.md).
+namespace {
+constexpr uint32_t kStaffPtr = 0x3F25FC, kStaffTbl = 0x398B90, kStaffTblSize = 0x834;
+constexpr uint32_t kStaffCopy = 0x000C0000;  // EE kernel area: below the ELF (0x100000), above the runtime's syscall mirror (0x80000)
+std::vector<uint8_t> staff_credit_lines() {
+    auto line = [](std::vector<uint8_t> &o, std::initializer_list<uint8_t> codes, const char *text) {
+        o.insert(o.end(), codes);
+        o.push_back(uint8_t(0xA0 + std::strlen(text)));
+        for (const char *c = text; *c; ++c)
+            o.push_back(*c == ' ' ? 0x7F : *c == '&' ? 0x48 : uint8_t(*c - 'A'));
+        o.push_back(0xFE);
+    };
+    std::vector<uint8_t> o{0xFE};                   // the opening blank line, as the game's own table starts
+    line(o, {0x91, 0x82}, "DECOMP & PORT");         // size 1, colour 2: the game's section heading style
+    o.push_back(0xFE);
+    line(o, {0x90}, "MR BRAINZ");                   // size 0, colour 0: the game's name style
+    line(o, {}, "LLM VIBES");
+    o.insert(o.end(), {0xFE, 0xFE});                // with the table's own opening blank: 3 blanks between sections
+    return o;
+}
+}  // namespace
+PS2Runtime::RecompiledFunction guest_staff_roll01 = nullptr;
+void staff_credit_insert(uint8_t *ram) {
+    const unsigned long long n = cvs2::recomp::flip_count();
+    uint32_t ptr = 0;
+    std::memcpy(&ptr, ram + kStaffPtr, 4);
+    if (ptr != kStaffTbl) return;
+    const uint8_t *tbl = ram + kStaffTbl;
+    const uint8_t *end = static_cast<const uint8_t *>(std::memchr(tbl, 0xFF, kStaffTblSize));
+    if (!end || tbl[0] != 0xFE) {
+        std::fprintf(stderr, "[staff] flip %llu: staff_tbl does not look like the roll script; credit not added\n", n);
+        return;
+    }
+    std::vector<uint8_t> roll = staff_credit_lines();
+    roll.insert(roll.end(), tbl, end + 1);
+    // The window must hold zeros or our own earlier copy (a second arcade clear in the same run).
+    static std::vector<uint8_t> written;
+    uint8_t *dst = ram + kStaffCopy;
+    for (size_t i = 0; i < roll.size(); ++i)
+        if (dst[i] != (i < written.size() ? written[i] : 0)) {
+            std::fprintf(stderr, "[staff] flip %llu: window 0x%X not free; credit not added\n", n, kStaffCopy);
+            return;
+        }
+    std::memcpy(dst, roll.data(), roll.size());
+    written = roll;
+    const uint32_t to = kStaffCopy;
+    std::memcpy(ram + kStaffPtr, &to, 4);
+    std::fprintf(stderr, "[staff] flip %llu: staff roll starts; credit added (%zu + %zu bytes at 0x%X)\n", n,
+                 roll.size() - size_t(end + 1 - tbl), size_t(end + 1 - tbl), kStaffCopy);
+}
+void staff_roll01_credit(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
+    staff_credit_insert(ram);
+    guest_staff_roll01(ram, ctx, rt);
+}
+void install_staff_credit(PS2Runtime &rt) {
+    const char *e = std::getenv("CVS2_STAFF_CREDIT");
+    if (e && e[0] == '0') return;
+    constexpr uint32_t kStaffRoll01 = 0x2D3040;
+    if (!rt.hasFunction(kStaffRoll01) || !(guest_staff_roll01 = rt.lookupFunction(kStaffRoll01)) ||
+        !rt.replaceFunction(kStaffRoll01, staff_roll01_credit))
+        std::fprintf(stderr, "[staff] staff_roll01 0x2D3040 not bound: no port credit in the staff roll\n");
+}
 // P101: CVS2_SND_CAPTURE=<file> with PORT_HEADLESS=1 (no audio device pulls the mixer) renders the mixer once per
 // flip into <file> as raw 48 kHz stereo s16le, 59.94 flips/s (800.8 frames a flip, rounded per flip so the total
 // stays exact). Deterministic: same pad, same samples. With a device open the device owns the mixer: no capture.
@@ -1008,6 +1077,7 @@ int main(int argc, char **argv) {
         }
         session_rec = pad_live && !report_root.empty();
         if (const char *test_pad = game_mode ? std::getenv("CVS2_GAME_TEST_PAD") : nullptr) parse_pad_script(test_pad);
+        install_staff_credit(rt);
         install_force_fail(rt);  // P102 test aid, after every other wrap
         if (const char *env = game_mode ? nullptr : std::getenv("CVS2_PROBE_PNG")) {
             png_out_path = env;
