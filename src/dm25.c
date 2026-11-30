@@ -229,7 +229,45 @@ void dm25_work_mov00(PLW *wk) {
     dm25_work_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov01);
+void dm25_work_mov01(PLW *wk);
+void dm25_work_mov01(PLW *wk) {
+    f32 f;
+
+    dm25_work_mov(wk);
+    if (wk->unk_005 == 0) {
+        wk->unk_005 = wk->unk_005 + 1;
+        wk->disp_flags = wk->disp_flags | 0x10;
+        wk->unk_048 = 0.0f;
+        wk->unk_04C = 0.0f;
+        wk->unk_050 = 1.0f;
+        wk->unk_070 = wk->unk_074 = 0.125f;
+    }
+    switch (wk->vel_x) {
+    case 0:
+    case 1:
+    case 2:
+        break;
+    case 3:
+        wk->unk_048 = wk->unk_048 + wk->unk_070;
+        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        if (wk->timer < 2) {
+            wk->scale_z = 0.0f;
+        }
+        break;
+    default:
+        wk->scale_z = 0.0f;
+        if (wk->timer % 2 != 0) {
+            wk->scale_x = wk->scale_y = 1.0f;
+            f = wk->scale_y;
+            wk->scale_y = 0.18f * f;
+        } else {
+            wk->scale_x = wk->scale_y = 0.9f;
+            f = wk->scale_y;
+            wk->scale_y = 0.18f * f;
+        }
+        break;
+    }
+}
 
 extern u8 model_work[];
 void dm25_work_mov02();
