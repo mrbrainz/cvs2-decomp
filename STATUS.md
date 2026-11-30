@@ -1000,3 +1000,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | camera_set_on_stage_grid | 0x00142C30 | matched | D38: cam_w as a struct (u16 at 0x38, & 0xFFFF kept), fov via f32 temp; second flTan needs (b = tbl[..][1]) with b otherwise unused (write-only temp, flagged) |
 | copy_col_setbuffer | 0x001A20C0 | matched | D38: two early returns |
 | dm03_id05_init | 0x001672F0 | matched | D38: step read before the 0x38 store |
+| esel_work_mov13_01 | 0x002E8CD0 | matched | D38: s32 vel_x + unk_16[idx] |
