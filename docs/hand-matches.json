@@ -19846,6 +19846,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "esel_work_mov13_01@0x002E8CD0",
+   "function": "esel_work_mov13_01",
+   "address": "0x002E8CD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "esel",
+   "note": "D38: s32 vel_x + unk_16[idx]",
+   "evidence": [
+    "esel"
+   ],
+   "date": null,
+   "commit": "4225daf2",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
