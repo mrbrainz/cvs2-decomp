@@ -2,11 +2,39 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/camera_142AB0", CommonTextureReloadA);
-
 M2C_UNK flMemcpy();
-M2C_UNK flPS2ConvertAlpha(M2C_UNK, s32, s32);
 void PaletteConvertRECtoNATIVE(s32 arg0, M2C_UNK arg1, void *arg2);
+M2C_UNK flLockTexture(M2C_UNK, s32, M2C_UNK *, M2C_UNK);
+M2C_UNK flLockPalette(s32, u32, void *, s32);
+M2C_UNK flReloadTexture(s32, s32 *);
+M2C_UNK flUnlockPalette(u32);
+M2C_UNK flUnlockTexture(s32);
+extern u8 TexCtrlWork[];
+extern u8 TexWork[];
+void CommonTextureReloadA(s32 arg0, s32 arg1, s32 arg2);
+void CommonTextureReloadA(s32 arg0, s32 arg1, s32 arg2) {
+    struct { s32 w[0x14]; } tex;
+    struct { s32 w[0x13]; } pal;
+    s32 id;
+    s32 m = 0xFFFF;
+
+    id = ((s32 *)TexWork)[*(s8 *)(arg0 + TexCtrlWork)];
+    if (id != -1) {
+        flLockTexture(0, id & m, (M2C_UNK *)&tex, 3);
+        flMemcpy(tex.w[4], arg1, tex.w[3] * tex.w[2]);
+        flUnlockTexture(id & m);
+        if (arg2 != 0) {
+            if (tex.w[5] == 0 || tex.w[5] == 1) {
+                flLockPalette(0, (u32)(id & 0xFFFF0000) >> 0x10, &pal, 3);
+                PaletteConvertRECtoNATIVE(arg2, pal.w[4], &pal);
+                flUnlockPalette((u32)(id & 0xFFFF0000) >> 0x10);
+            }
+        }
+        flReloadTexture(1, &id);
+    }
+}
+
+M2C_UNK flPS2ConvertAlpha(M2C_UNK, s32, s32);
 void PaletteConvertRECtoNATIVE(s32 arg0, M2C_UNK arg1, void *arg2) {
     s32 *p = (s32 *)arg2;
     s32 temp_a3;

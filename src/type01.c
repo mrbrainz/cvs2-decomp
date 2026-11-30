@@ -182,7 +182,44 @@ void type01_int_002A6D30(PLW *arg0) {
     arg0->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/type01", type01_mov_002A6ED0);
+M2C_UNK shell_char_move();
+extern u8 pl_init_pos_tbl[];
+void type01_mov_002A6ED0(PLW *arg0);
+void type01_mov_002A6ED0(PLW *arg0) {
+    PLW *temp_s0;
+    PLW *temp_s2;
+    u8 var_a3;
+
+    temp_s0 = arg0->owner;
+    temp_s2 = temp_s0->opp;
+    if (pshl_hit_stop_ck() == 0) {
+        pl_rate_add_x(arg0);
+        shell_char_move(arg0);
+        if (screen_lr_ck(arg0) == 0) {
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 0;
+            arg0->unk_000 = 2;
+            return;
+        }
+        if ((u8) arg0->unk_021 == 1) {
+            var_a3 = 0;
+            if (temp_s0->unk_548 == 0) {
+                if (*(s32 *)(pl_init_pos_tbl + (temp_s2->unk_548 * 0xC)) < arg0->pos_fx_x) {
+                    var_a3 = 1;
+                }
+            } else {
+                if (*(s32 *)(pl_init_pos_tbl + (temp_s2->unk_548 * 0xC)) > arg0->pos_fx_x) {
+                    var_a3 = 1;
+                }
+            }
+            if (var_a3) {
+                arg0->unk_004 += 1;
+                cam_shake_set(3U);
+                temp_s0->timer2 = 1;
+            }
+        }
+    }
+}
 
 extern void (*type01_die_tbl__113[2])();
 void type01_die_002A7000();
@@ -220,7 +257,6 @@ void type01_die0(PLW *arg0) {
 }
 
 
-M2C_UNK shell_char_move();
 void type01_die1();
 void type01_die1(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {

@@ -592,7 +592,51 @@ void op_sound_005(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_006);
+extern u8 snd_mes_tbl[];
+void nfSetColor(s32);
+void nfDisp(char *, f32, f32, f32);
+char *strcpy(char *, const char *);
+u32 strlen(const char *);
+void op_sound_006(void *arg0);
+void op_sound_006(void *arg0) {
+    char buf[0x50];
+    u8 *w = (u8 *)arg0;
+    s8 st = *(s8 *)(w + 4);
+    s8 col;
+    u32 x;
+    char **s0;
+    f32 z;
+    switch (st) {
+    case 0:
+        *(s8 *)(w + 4) = st + 1;
+        *(s8 *)(w + 2) = 1;
+    case 1:
+        col = Sys->unk_000[6];
+        if (col != 5 && col != 4) {
+            *(s8 *)(w + 4) = 0x63;
+            *(s8 *)(w + 2) = 0;
+            return;
+        }
+        nfSetColor(0);
+        z = 11.91f;
+        s0 = *(char ***)(snd_mes_tbl + *(s16 *)((u8 *)Sys + 0xA) * 4);
+        strcpy(buf, s0[0]);
+        x = 0x1CE - (strlen(buf) >> 1) * 10;
+        nfDisp(buf, (f32)x, 310.0f, z);
+        strcpy(buf, s0[1]);
+        x = 0x1CE - (strlen(buf) >> 1) * 10;
+        nfDisp(buf, (f32)x, 338.0f, z);
+        if (*(s16 *)((u8 *)Sys + 0xA) == 0x17 || *(s16 *)((u8 *)Sys + 0xA) == 0x18) {
+            strcpy(buf, s0[2]);
+            x = 0x1CE - (strlen(buf) >> 1) * 10;
+            nfDisp(buf, (f32)x, 366.0f, z);
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_set00);
 
