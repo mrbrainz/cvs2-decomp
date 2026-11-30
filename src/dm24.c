@@ -293,10 +293,80 @@ void dm24_work_mov02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_mov03);
-
 static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+void dm24_work_mov03(PLW *wk);
+void dm24_work_mov03(PLW *wk) {
+    typedef struct { f32 a, b, c, d; } m3_v4;
+    m3_v4 c0;
+    m3_v4 c1;
+    m2_v3 p;
+    s32 t;
+
+    if (wk->unk_004 == 0) {
+        wk->unk_004++;
+        wk->disp_flags = 0x451;
+        wk->unk_026 = 4;
+        wk->unk_027 = 1;
+        *(m3_v4 *)&wk->alpha = *(m3_v4 *)dm24_fad_tbl[3];
+        *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
+        wk->timer2 = 60;
+        wk->acc_x = 20;
+        wk->acc_y = wk->unk_023 * 30;
+    }
+    switch (wk->vel_x) {
+    case 0:
+    case 1:
+        break;
+    case 2:
+        dm24_work_calc(wk);
+    default:
+        if (--wk->acc_y > 0) {
+            break;
+        }
+        wk->acc_y = 0;
+        if (--wk->timer2 <= 0) {
+            wk->timer2 = 60;
+            *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
+        } else {
+            t = 60 - wk->timer2;
+            dm24_calc_point3(&p, &dm24_scl_tbl[6], &dm24_scl_tbl[9], 60, t);
+            *(m2_v3 *)&wk->unk_048 = p;
+        }
+        switch (wk->unk_005) {
+        case 0:
+            if (--wk->acc_x <= 0) {
+                wk->unk_005++;
+                wk->acc_x = 10;
+                *(m3_v4 *)&wk->alpha = *(m3_v4 *)dm24_fad_tbl[0];
+            } else {
+                t = 20 - wk->acc_x;
+                dm24_calc_argb(&c0, dm24_fad_tbl[3], dm24_fad_tbl[0], 20, t);
+                *(m3_v4 *)&wk->alpha = c0;
+            }
+            break;
+        case 1:
+            if (--wk->acc_x <= 0) {
+                wk->unk_005++;
+                wk->acc_x = 30;
+            }
+            break;
+        case 2:
+            if (--wk->acc_x <= 0) {
+                wk->unk_005 = 0;
+                wk->acc_x = 20;
+                *(m3_v4 *)&wk->alpha = *(m3_v4 *)dm24_fad_tbl[3];
+            } else {
+                t = 30 - wk->acc_x;
+                dm24_calc_argb(&c1, dm24_fad_tbl[0], dm24_fad_tbl[3], 30, t);
+                *(m3_v4 *)&wk->alpha = c1;
+            }
+            break;
+        }
+        break;
+    }
+}
+
 void dm24_work_mov04(PLW *wk) {
     typedef struct { f32 a, b, c, d; } m4_v4;
     m4_v4 c0;
