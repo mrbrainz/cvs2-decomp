@@ -261,7 +261,31 @@ void ef_zanzo_int08(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x6C) = (f32) ((u32) (u8) level_col_tbl[1] / 255.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int);
+void init_pl_bak_data(u16 pl, s32 dt);
+s32 ef_zanzo_int(arg0)
+    PLW *arg0;
+{
+    extern struct { s32 n; s32 b; s32 c; } dt_tbl[];
+    struct zv3 { f32 x; f32 y; f32 z; };
+    PLW *own;
+
+    own = arg0->owner;
+    arg0->unk_004++;
+    arg0->unk_005 = 0;
+    arg0->cd = own->cd;
+    arg0->frame = own->frame;
+    arg0->frm_sprite = own->frm_sprite;
+    M2C_FIELD(arg0, struct zv3 *, 0x3C) = M2C_FIELD(own, struct zv3 *, 0x3C);
+    arg0->disp_flags = 0x20;
+    arg0->alpha = *(f32 *)(arg0->unk_023 * 4 + (s32)((f32 *)&dt_tbl->b + arg0->unk_020 * 3));
+    M2C_FIELD(arg0, struct zv3 *, 0x48) = M2C_FIELD(own, struct zv3 *, 0x48);
+    M2C_FIELD(arg0, s8 *, 0xA5) = 1;
+    arg0->disp_prio = own->disp_prio;
+    arg0->dir = own->dir;
+    arg0->frm_time = (2 - arg0->unk_023) * dt_tbl[arg0->unk_020].n;
+    arg0->unk_002 = 0;
+    init_pl_bak_data(own->unk_548, arg0->unk_020);
+}
 
 static void ef_zanzo_mov();
 void ef_zanzo_mov00(s32 a0) {
