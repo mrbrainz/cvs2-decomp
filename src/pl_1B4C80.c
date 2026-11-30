@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 sel_color_set(s32 arg0, s32 arg1, s32 arg2);
 static void cursor_ck2(PLW *wk);
 static void pl_sel_disp(PLW *wk);
 static void sel_next_player_set(PLW *wk);
@@ -1095,9 +1096,27 @@ loop:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_color_set);
-
 static s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 sel_color_set(s32 arg0, s32 arg1, s32 arg2) {
+    s32 c;
+
+    c = player_work[arg0].unk_518[arg1 + 4];
+    if (c == -1) {
+        return 0;
+    }
+    if (pl_color_ck_001B7FF0(arg0, arg1, c, arg2) != 0) {
+        do {
+            arg2 = arg2 + 1;
+            if ((Sys->unk_137[1] != 0) && (((struct { s8 p[0x16C]; s32 f[2]; } *)Sys)->f[c / 32] & (1 << (c % 32)))) {
+                arg2 = arg2 % 9;
+            } else {
+                arg2 = arg2 % 8;
+            }
+        } while (pl_color_ck_001B7FF0(arg0, arg1, c, arg2) != 0);
+    }
+    return arg2 & 0xFF;
+}
+
 static s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 side = arg0 ^ 1;
     s32 i = 0;

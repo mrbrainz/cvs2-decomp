@@ -114,7 +114,27 @@ s32 fmsInitialize(void *arg0, s32 arg1, u32 arg2, s32 arg3) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", fmsAllocMemory);
+typedef struct { u32 x0, x4, x8, xc, x10, x14; } FMS_HEAP;
+u32 fmsAllocMemory(FMS_HEAP *heap, s32 size, s32 top);
+u32 fmsAllocMemory(FMS_HEAP *heap, s32 size, s32 top) {
+    s32 align;
+    u32 cur;
+    u32 next;
+
+    align = heap->x14;
+    cur = heap->xc;
+    size = ~(align - 1) & (size + align - 1);
+    next = cur + size;
+    if (heap->x10 < next) {
+        return 0;
+    }
+    if (top != 0) {
+        heap->x10 -= size;
+        return heap->x10;
+    }
+    heap->xc = next;
+    return cur;
+}
 
 typedef struct { s32 pad[3]; s32 frame[1]; } FMS_UNK;
 s32 fmsGetFrame(FMS_UNK *arg0, s32 arg1, s32 *arg2);
