@@ -486,7 +486,7 @@ static void CS_PauseDrawSaver(void) {
     }
 }
 
-void CS_PauseDraw00(void);
+static void CS_PauseDraw00(void);
 static void CS_PauseMove001(void *arg0);
 static void CS_PauseMove000();
 static void CS_PauseMove00(void *arg0) {
@@ -649,7 +649,46 @@ s32 idx;
   draw_win(arg1 + 4, arg3 + 6, arg2 - 8, 4, v | 0xFFFF0000, 1.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw00);
+static void draw_cursor();
+static void CS_PauseDraw00(void) {
+    extern s32 pause_str[];
+    extern char anon_985[];
+    extern char anon_986[];
+    extern char anon_987[];
+    char buf[0x40];
+    s32 n;
+    s32 tbl;
+    s32 y;
+    CS_PAUSE_WORK *w = &CS_Pause_Work;
+    s32 pl;
+    s32 x;
+    s32 h;
+    s32 cy;
+    s32 i;
+
+    if (CS_Pause_Work.unk_03 != 0) {
+        return;
+    }
+    tbl = (s32)pause_tbl + pause_menu_type(w) * 0xB;
+    n = *(s8 *)tbl;
+    pl = (w->unk_00 & 1) ? 0 : 1;
+    x = (w->unk_02 == 0) ? 0xA0 : 0xA0;
+    y = (0x1E0 - ((h = n * 20) + 0x2C)) / 2;
+    draw_mado(x, y, 0x280 - x * 2, 0x20);
+    if (w->unk_02 == 0) {
+        sprintf(buf, anon_985, pl + 0x31);
+    } else {
+        sprintf(buf, anon_986);
+    }
+    pause_pr((u32)(0x280 - strlen((s32)buf) * 14) >> 1, y + 8, 0x10, buf);
+    draw_mado(x, y + 0x30, 0x280 - x * 2, h + 0xC);
+    cy = y + 0x38 + w->unk_0E * 20;
+    draw_cursor(w, x, 0x280 - x * 2, cy, 0);
+    pause_pr(0xAD, cy, 8, anon_987);
+    for (i = 0; i < n; i++) {
+        pause_pr(0xBB, y + 0x38 + i * 20, 0x10, (char *)pause_str[*(s8 *)(i + tbl + 1)]);
+    }
+}
 
 static void CS_PauseMove011(void *arg0);
 static void CS_PauseMove012(void *arg0);
@@ -692,7 +731,7 @@ set6:
     SysTransSet((s32 *) CS_PauseDraw00);
 }
 
-void CS_PauseDraw00(void);
+static void CS_PauseDraw00(void);
 static void CS_PauseMove011();
 static void CS_PauseMove011(void *arg0) {
     s16 temp_v0;
@@ -1073,7 +1112,6 @@ static void CS_PauseDraw03(void) {
     } while (var_s1 < 2);
 }
 
-static void draw_cursor();
 extern s32 btn_str1[];
 extern s32 btn_str2[];extern s8 p03_psy[];
 extern s8 p03_top[];
