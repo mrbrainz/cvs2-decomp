@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static void cursor_ck2(PLW *wk);
 static void pl_sel_disp(PLW *wk);
 static void sel_next_player_set(PLW *wk);
 extern SELECT_WORK SelectWork;
@@ -1052,7 +1053,47 @@ void pl_sel_sub_time_over(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_ck2);
+extern s8 cursor_ck_tbl[];
+static void cursor_ck2(PLW *wk) {
+    SYS *sys;
+    s8 c;
+    s8 col;
+    s8 i;
+    u8 n;
+
+    sys = Sys;
+    if (sys->unk_137[0] != 0) {
+        return;
+    }
+    c = cursor_id[(s8)SelectWork.unk_0E[wk->unk_548][1]][(s8)SelectWork.unk_0E[wk->unk_548][0]];
+    if (c == 0x30 || c == 0x32) {
+        return;
+    }
+    col = SelectWork.unk_0E[wk->unk_548][0];
+loop:
+    if (col < cursor_ck_tbl[(s8)SelectWork.unk_0E[wk->unk_548][1]]) {
+        SelectWork.unk_0E[wk->unk_548][0] = (s8)SelectWork.unk_0E[wk->unk_548][0] + 1;
+        if ((s8)SelectWork.unk_0E[wk->unk_548][0] >= 16) {
+            SelectWork.unk_0E[wk->unk_548][0] -= 16;
+        }
+    } else {
+        SelectWork.unk_0E[wk->unk_548][0] = (s8)SelectWork.unk_0E[wk->unk_548][0] - 1;
+        if ((s8)SelectWork.unk_0E[wk->unk_548][0] < 0) {
+            SelectWork.unk_0E[wk->unk_548][0] += 16;
+        }
+    }
+    if (cursor_id[(s8)SelectWork.unk_0E[wk->unk_548][1]][(s8)SelectWork.unk_0E[wk->unk_548][0]] < 0) {
+        goto loop;
+    }
+    if (sys->unk_137[0] == 0) {
+    n = SelectWork.unk_06[wk->unk_548];
+    for (i = 0; i < n; i++) {
+        if (wk->unk_518[4 + i] == cursor_id[(s8)SelectWork.unk_0E[wk->unk_548][1]][(s8)SelectWork.unk_0E[wk->unk_548][0]]) {
+            goto loop;
+        }
+    }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_color_set);
 
