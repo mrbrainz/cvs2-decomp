@@ -352,7 +352,42 @@ void ex_model_000(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ex", ex_model_001);
+s64 dpmul(s64, s64);
+f32 dptofp(s64);
+s64 litodp(s16);
+void ex_model_001(PLW *arg0, s32 arg1);
+void ex_model_001(PLW *arg0, s32 arg1) {
+    s8 temp_a2;
+
+    temp_a2 = arg0->unk_004;
+    switch (temp_a2) {
+    case 0:
+        arg0->unk_004 = (s8) (temp_a2 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_020 = Sys->unk_000[0xC];
+        arg0->unk_034 = dptofp(dpmul(0xC0540CCCCCCCCCCDLL, litodp(M2C_FIELD(Sys, s16 *, 0xC))));
+        /* fallthrough */
+    case 1:
+        if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+            arg0->unk_004 += 1;
+            arg0->timer = 6;
+            arg0->unk_020 = Sys->unk_000[0xC];
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer -= 1;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_034 = dptofp(dpmul(0xC0540CCCCCCCCCCDLL, litodp(M2C_FIELD(Sys, s16 *, 0xC))));
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0, arg1);
+        break;
+    }
+}
 
 extern u8 ex_model_002_pos[];
 void ex_model_002(PLW *arg0);
