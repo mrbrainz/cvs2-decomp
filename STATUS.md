@@ -1003,3 +1003,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | esel_work_mov13_01 | 0x002E8CD0 | matched | D38: s32 vel_x + unk_16[idx] |
 | net_patch_overlay_tbl | 0x001A2960 | matched | D38: id local inside an n > 0 guard |
 | push_q | 0x002C88E0 | matched | D38: count-down pointer loop |
+| esel_crsini_set | 0x002E1420 | matched | D38: cursor_sub2's Sys+0x164 form, chained dr = dc |
