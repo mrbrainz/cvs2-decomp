@@ -797,7 +797,19 @@ void free_node(void *arg0) {
     freelist = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", alloc_record);
+void *alloc_record(s32 arg0);
+void *alloc_record(s32 arg0) {
+    u8 *p;
+
+    if ((u8 *)temp_top > (u8 *)temp_end - arg0 - 2) {
+        page_gc();
+    }
+    p = temp_top;
+    temp_top = p + arg0;
+    ((u8 *)temp_top)[0] = 0;
+    ((u8 *)temp_top)[1] = 0;
+    return p;
+}
 
 typedef struct SNode {
     u8 *ent;

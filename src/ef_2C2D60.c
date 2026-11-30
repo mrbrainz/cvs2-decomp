@@ -86,7 +86,7 @@ static void motion_move(PLW *wk) {
     wk->scale_y = t;
 }
 
-M2C_UNK ef_guard_move0();
+static M2C_UNK ef_guard_move0(PLW *wk);
 static void ef_guard_move3(PLW *wk);
 static void ef_guard_move(void *arg0) {
     s8 temp_v1;
@@ -108,7 +108,56 @@ static void ef_guard_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_move0);
+f32 flCos(f32);
+f32 flSin(f32);
+extern u8 set03_time_tbl[6];
+static M2C_UNK ef_guard_move0(PLW *wk) {
+    f32 f;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->unk_002 = 0;
+        wk->timer2 = 0;
+        if (wk->unk_020 == 1) {
+            wk->timer2 = (u8)wk->unk_021 * 8;
+        } else if (wk->unk_020 == 2) {
+            wk->unk_08F = 12;
+            f = (u8)wk->unk_021 * 45;
+            wk->unk_054 = f;
+            wk->unk_058 = f;
+        }
+        /* fallthrough */
+    case 1:
+        wk->timer = 0;
+        if (wk->unk_020 != 2) {
+            if (--wk->timer2 >= 0) {
+                break;
+            }
+            wk->timer2 = 0;
+        }
+        wk->unk_002 = 1;
+        wk->unk_004++;
+        /* fallthrough */
+    case 2:
+        motion_move(wk);
+        wk->timer++;
+        if (wk->unk_020 == 2) {
+            wk->pos_x = wk->pos_x + (s32)((f32)(u8)wk->unk_08F * flCos(3.1415927f * wk->unk_054 / 180.0f));
+            f = wk->unk_058;
+ wk->pos_y = wk->pos_y + (s32)((f32)(u8)wk->unk_08F * flSin(3.1415927f * f / 180.0f));
+            wk->unk_058 -= 0.25f;
+            (*(u8 *)&wk->unk_08F)--;
+        }
+        if (wk->timer > set03_time_tbl[wk->unk_020]) {
+            wk->unk_004 = 3;
+        }
+        break;
+    case 3:
+        Push_work(wk);
+        break;
+    }
+}
 
 static void set03_char_set();
 static s32 set03_char_move(void *arg0);
