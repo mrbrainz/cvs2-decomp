@@ -83,7 +83,33 @@ s32 arg1;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_pl_vo_Req);
+void CpSnd_pl_vo_Req();
+void CpSnd_pl_vo_Req();
+void CpSnd_pl_vo_Req(wk, arg1)
+PLW *wk;
+u8 arg1;
+{
+    s32 pan;
+    s32 ch;
+    s32 st;
+
+    if (CS_Option_Work.unk_00[0xC] != 0) {
+        st = wk->unk_548;
+        ch = (st != 0 && player_work->unk_001 == wk->unk_001) ? 3 : (s8)st + 3;
+        pan = get_2d_pan(wk);
+        pan = (pan & 0xFFFF) / 24;
+        if (wk->unk_001 == 9 && (arg1 & 0x3F) == 0x1E) {
+            arg1 = 10;
+        }
+        if (wk->unk_001 == 0x19 && (arg1 & 0x3F) == 0x1A) {
+            arg1 = 10;
+        }
+        if (wk->unk_001 == 0x2E && (arg1 & 0x3F) == 0x1A) {
+            arg1 = 10;
+        }
+        sdRequestN(wk->unk_548 + 3 + ch * 0x10, arg1 & 0xFF, pan & 0xF, wk->unk_548);
+    }
+}
 
 void CpSnd_wk_vo_Req(PLW *wk, s32 arg1);
 void CpSnd_wk_vo_Req(PLW *wk, s32 arg1) {
