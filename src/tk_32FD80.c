@@ -174,7 +174,7 @@ void tk_eff_mv_02(TKEFF_UNK *wk) {
     case 0:
         wk->r0 = 1;
         wk->disp = 1;
-        wk->f28 |= 0x10;
+        wk->f28 = wk->f28 | 0x10;
         wk->f48 = 0x3F800000;
         wk->f4c = 0x3F800000;
         wk->f50 = 0x3F800000;
@@ -192,7 +192,77 @@ void tk_eff_mv_02(TKEFF_UNK *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_03);
+void nfSetScale(f32, f32);
+extern s32 sprintf(char *, const char *, ...);
+void nfSetColor(s32);
+void nfDisp(f32, f32, f32, void *);
+typedef struct { u8 u0[2]; u8 num; u8 u3[0xB]; char name[0x12]; } TK_ENTRY_INFO;
+extern u8 Tour_start_flag;
+extern u8 Tournament_status;
+extern u8 ENTRY_MAX;
+extern u8 ENTRY_SUU;
+extern TK_ENTRY_INFO EntryInfo[];
+extern char *string_tbl[];
+extern char anon_206_003E01F8[];
+extern char anon_207_003E0208[];
+extern char anon_208_003E0210[];
+void tk_eff_release();
+void nfSetSize(f32);
+void tk_eff_mv_03(PLW *wk);
+void tk_eff_mv_03(PLW *wk) {
+    char buf[48];
+    f32 y;
+    u8 col;
+    s32 n;
+    s32 i;
+    TK_ENTRY_INFO *e;
+
+    wk->unk_002 = 0;
+    if (Tour_start_flag != 0) {
+        tk_eff_release();
+        return;
+    }
+    nfSetSize(0.95f);
+    if (Tournament_status != 0) {
+        if (Tr_matching_chat != 0) {
+            y = 38.0f;
+        } else {
+            y = 287.5f;
+        }
+        if (ENTRY_SUU > ENTRY_MAX / 2) {
+            col = 0x11;
+        } else {
+            col = 0x10;
+        }
+        nfSetColor(0x11);
+        sprintf(buf, anon_206_003E01F8, ENTRY_MAX);
+        nfDisp(500.0f, y, 1245.0f, buf);
+        nfSetColor(col);
+        sprintf(buf, anon_207_003E0208, ENTRY_SUU);
+        nfDisp(500.0f, y, 1245.0f, buf);
+        if (Tr_matching_chat == 0) {
+            nfSetScale(1.0f, 1.0f);
+            nfSetColor(1);
+            e = EntryInfo;
+            for (i = 0; i < 8; i++, e++) {
+                n = e->num;
+                if (n != 0) {
+                    sprintf(buf, anon_208_003E0210, (u8)n, e->name);
+                    nfDisp(370.0f, 84.0f + 25.5f * i, 1245.0f, buf);
+                }
+            }
+        }
+    } else {
+        nfSetColor(1);
+        nfSetScale(1.0f, 1.0f);
+        y = 135.0f;
+        nfDisp(428.0f, y, 1245.0f, string_tbl[1]);
+        y = 165.0f;
+        nfDisp(440.0f, y, 1245.0f, string_tbl[2]);
+        y = 195.0f;
+        nfDisp(405.0f, y, 1245.0f, string_tbl[3]);
+    }
+}
 
 extern s8 Tour_exit_flag;
 void tk_eff_mv_04(PLW *arg0);
@@ -342,11 +412,7 @@ static void tk_string_mv(void *arg0) {
     tk_string_mv_jmp__286[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
-void nfSetScale(f32, f32);
 void nwDispStr_Html(f32, f32, void *, f32);
-extern s32 sprintf(char *, const char *, ...);
-void nfSetColor(s32);
-void nfDisp(f32, f32, f32, void *);
 extern u8 TOURNAMENT_INFOMATION[];
 extern u16 PLAZA_JOIN[];
 extern u8 ENTRY_SUU;
