@@ -1045,7 +1045,7 @@ void tk_taskbar_disp(void) {
 }
 
 extern s8 dialog_flag;
-extern u8 tk_dialog_mv00[];
+static void tk_dialog_mv00(PLW *arg0);
 void tk_disp_dialog(s8 arg0);
 void tk_disp_dialog(s8 arg0) {
     dialog_flag = -1;
@@ -1159,9 +1159,327 @@ void tk_erase_dialog(s8 arg0) {
     dialog_flag = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv00);
-
 void nwDispStr_Html(f32, f32, f32, void *);
+void nfSetScale(f32, f32);
+typedef struct {
+    u16 col;
+    u8 pad2[2];
+    f32 x;
+    f32 y;
+    void *str;
+    u16 end;
+    u8 pad12[2];
+} DlgLine;
+extern DlgLine *dialog_table[];
+extern s16 nfc_blink;
+void han2zen(u8 *src, u8 *dst);
+extern u8 USER_ID[8];
+extern u8 SEARCH_ID[8];
+extern u8 VS_USER_ID[8];
+extern u8 Site_info[];
+extern u8 TOURNAMENT_TITLE[];
+extern u8 WinnersInfo[];
+extern u8 BlockInfo[][8][0x20];
+extern char *memory_card_str__896[2];
+extern u8 memory_card_port;
+s32 sprintf(char *, const char *, ...);
+extern char anon_1068[];
+extern char anon_1069[];
+extern char anon_1070[];
+extern char anon_1071[];
+extern char anon_1072[];
+extern char anon_1073[];
+extern char anon_82_003DB6F8[];
+extern char anon_83_003DB700[];
+static void tk_dialog_mv00(PLW *arg0) {
+    u8 buf[0x50];
+    u8 buf2[0x30];
+    s8 st;
+    s8 st2;
+    DlgLine *p;
+    u8 *b;
+    s32 n;
+    s32 m;
+    f32 z;
+    f32 fy;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->unk_038 = 2.5f;
+        arg0->disp_flags |= 0x10;
+        arg0->unk_04C = 0.02f;
+        arg0->unk_048 = 0.02f;
+        arg0->unk_050 = 1.0f;
+        arg0->timer = 0x10;
+    case 1:
+        arg0->timer--;
+        arg0->unk_048 = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->timer = 0x10;
+    case 2:
+        arg0->timer--;
+        arg0->unk_04C = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->disp_flags &= ~0x10;
+        nfc_blink = 0x3F;
+        dialog_act = 2;
+        if (arg0->unk_08C == 0x18 || arg0->unk_08C == 0x51) {
+            nwSetEff_ConnectChar(arg0->unk_08C);
+        }
+    case 3:
+        if (dialog_flag == arg0->unk_08C) {
+            arg0->unk_004 = 4;
+            arg0->unk_005 = 0;
+        }
+        nfSetScale(1.0f, 1.0f);
+        p = dialog_table[(u8)arg0->unk_08C];
+        if (arg0->unk_08C != 0x18 && arg0->unk_08C != 0x51) {
+            while (p->end == 0) {
+                nfSetColor(p->col);
+                nfDisp(p->x, p->y, 2.0f, p->str);
+                p++;
+            }
+            nfSetColor(p->col);
+            nfDisp(p->x, p->y, 2.0f, p->str);
+        }
+        z = 2.0f;
+        fy = 156.0f;
+        switch ((u8)arg0->unk_08C) {
+        case 0x17:
+            han2zen((u8 *)USER_ID, buf);
+            nfSetColor(p[1].col);
+            nfDisp(p[1].x, p[1].y, 2.0f, buf);
+            break;
+        case 0x1A:
+        case 0x59:
+        case 0x43:
+        case 0x5B:
+            han2zen(SEARCH_ID, buf);
+            nfSetColor(4);
+            { f32 bx = 248.0f; f32 by = fy; nfDisp(bx, by, 2.0f, buf); }
+            break;
+        case 0x3C: {
+            u8 *q = (u8 *)arg0->link;
+            han2zen(q, buf);
+            nfSetColor(p[1].col);
+            nfDisp(72.0f + p[1].x, p[1].y, z, buf);
+            n = strlen(q + 8) & 0xFF;
+            nfSetColor(4);
+            m = n & 0xFF;
+            n = m;
+            m = ((m * 0x18) / 2) / 2;
+            nfDisp((f32)(0x128 - m), 180.0f, z, q + 8);
+            nfSetColor(0);
+            nfDisp((f32)(0x140 - m + (n / 2 - 1) * 0x18), 180.0f, z, anon_1068);
+            break;
+        }
+        case 0x20:
+        case 0x16:
+            han2zen(VS_USER_ID, buf);
+            nfSetColor(p[1].col);
+            nfDisp(72.0f + p[1].x, p[1].y, 2.0f, buf);
+            n = strlen(VS_USER_HANDLE) & 0xFF;
+            nfSetColor(4);
+            m = (((n & 0xFF) * 0x18) / 2) / 2;
+            nfDisp((f32)(0x128 - m), 180.0f, z, VS_USER_HANDLE);
+            nfSetColor(0);
+            nfDisp((f32)(0x140 - m + ((n & 0xFF) / 2 - 1) * 0x18), 180.0f, z, anon_1068);
+            break;
+        case 0x15:
+            han2zen(VS_USER_ID, buf);
+            nfSetColor(p[1].col);
+            nfDisp(72.0f + p[1].x, p[1].y, z, buf);
+            n = strlen(VS_USER_HANDLE) & 0xFF;
+            nfSetColor(4);
+            m = (((n & 0xFF) * 0x18) / 2) / 2;
+            nfDisp((f32)(0x128 - m), 72.0f + p[1].y, z, VS_USER_HANDLE);
+            nfSetColor(0);
+            nfDisp((f32)(0x140 - m + ((n & 0xFF) / 2 - 1) * 0x18), 72.0f + p[1].y, z, anon_1068);
+            break;
+        case 0x5D:
+        case 0x60:
+            han2zen((u8 *)VS_USER_ID, buf);
+            nfSetColor(p[1].col);
+            { f32 bx = 72.0f + p[1].x; nfDisp(bx, p[1].y, 2.0f, buf); }
+            n = strlen(VS_USER_HANDLE) & 0xFF;
+            nfSetColor(4);
+            m = (((n & 0xFF) * 0x18) / 2) / 2;
+            nfDisp((f32)(0x128 - m), 48.0f + p[1].y, 2.0f, VS_USER_HANDLE);
+            nfSetColor(0);
+            nfDisp((f32)(0x140 - m + ((n & 0xFF) / 2 - 1) * 0x18), 48.0f + p[1].y, 2.0f, anon_1068);
+            break;
+        case 0x5E:
+        case 0x61:
+            han2zen(VS_USER_ID, buf);
+            nfSetColor(p[1].col);
+            nfDisp(72.0f + p[1].x, p[1].y, z, buf);
+            n = strlen(VS_USER_HANDLE) & 0xFF;
+            nfSetColor(4);
+            m = (((n & 0xFF) * 0x18) / 2) / 2;
+            nfDisp((f32)(0x128 - m), 72.0f + p[1].y, z, VS_USER_HANDLE);
+            nfSetColor(0);
+            nfDisp((f32)(0x140 - m + ((n & 0xFF) / 2 - 1) * 0x18), 72.0f + p[1].y, z, anon_1068);
+            break;
+        case 0x46:
+            nfSetColor(4);
+            switch (((u8 *)arg0->unk_0A8)[0]) {
+            case 0:
+                nfDisp(416.0f, 204.0f, 2.0f, anon_1069);
+                break;
+            default:
+                { f32 bx = 416.0f; nfDisp(bx, 204.0f, 2.0f, anon_82_003DB6F8); }
+                break;
+            }
+            switch (((u8 *)arg0->unk_0A8)[1]) {
+            case 0:
+                nfDisp(416.0f, 228.0f, 2.0f, anon_82_003DB6F8);
+                break;
+            default:
+                nfDisp(416.0f, 228.0f, z, anon_83_003DB700);
+                break;
+            }
+            break;
+        case 0x2C:
+        case 0x80:
+            p++;
+            nfSetColor(p->col);
+            nfDisp(240.0f + p->x, p->y, 2.0f, memory_card_str__896[memory_card_port]);
+        case 0x31:
+        case 0x32:
+        case 0x2D:
+        case 0x23:
+        case 0x74:
+        case 0x75:
+        case 0x78:
+        case 0x79:
+            nfSetColor(p[1].col);
+            nfDisp(240.0f + p[1].x, p[1].y, z, memory_card_str__896[memory_card_port]);
+            break;
+        case 0x1C:
+            nfc_blink--;
+            if (nfc_blink & 2) {
+                nfSetColor(2);
+            } else {
+                nfSetColor(4);
+            }
+            { f32 bx = 140.0f; f32 by = 94.0f; nfDisp(bx, by, 2.0f, anon_1070); }
+            nwDispStr_Html(152.0f, 138.0f, z, TOURNAMENT_TITLE);
+            nfSetScale(1.0f, 1.0f);
+            nfSetColor(0x19);
+            nfDisp(300.8f, 178.0f, z, anon_1071);
+            nfSetScale(0.8f, 0.8f);
+            nfSetColor(3);
+            nfDisp(291.2f, 310.0f, z, anon_1072);
+            nfSetColor(0);
+            if (WinnersInfo[1] != 0 && WinnersInfo[2] != 0) {
+                b = BlockInfo[WinnersInfo[1] - 1][WinnersInfo[2] - 1];
+                nfSetScale(2.0f, 2.0f);
+                strcpy(buf, b + 0xE);
+                nfDisp(320.0f - 48.0f * (f32)(u32)strlen(buf) / 2.0f / 2.0f, 208.0f, 2.0f, buf);
+                nfSetScale(1.5f, 1.5f);
+                memcpy(buf, b + 6, 6);
+                buf[6] = 0;
+                han2zen(buf, buf2);
+                sprintf((char *)buf, anon_1073, (char *)buf2);
+                nfDisp(176.0f, 258.0f, 2.0f, buf);
+            }
+            if (WinnersInfo[0x21] != 0 && WinnersInfo[0x22] != 0) {
+                b = BlockInfo[WinnersInfo[0x21] - 1][WinnersInfo[0x22] - 1];
+                nfSetScale(1.2f, 1.2f);
+                strcpy(buf, b + 0xE);
+                nfDisp(320.0f - 28.800001f * (f32)(u32)strlen(buf) / 2.0f / 2.0f, 335.0f, z, buf);
+                nfSetScale(0.8f, 0.8f);
+                memcpy(buf, b + 6, 6);
+                buf[6] = 0;
+                han2zen(buf, buf2);
+                sprintf((char *)buf, anon_1073, (char *)buf2);
+                { f32 by = 365.0f; nfDisp(243.2f, by, 2.0f, buf); }
+            }
+            nfSetScale(1.0f, 1.0f);
+            break;
+        case 0x73:
+            han2zen(SEARCH_ID, buf);
+            nfSetColor(4);
+            nfDisp(236.0f, fy, 2.0f, buf);
+            n = strlen(Site_info + 7) & 0xFF;
+            nfSetColor(4);
+            nfDisp((f32)(0x140 - ((((n & 0xFF) * 0x18) / 2) / 2)), 252.0f, z, Site_info + 7);
+            break;
+        case 0x51:
+            if (nfc_blink-- == 0) {
+                nfc_blink = 0x3F;
+            }
+            if (nfc_blink & 0x20) {
+                while (p->end == 0) {
+                    nfSetColor(p->col);
+                    nfDisp(p->x, p->y, 2.0f, p->str);
+                    p++;
+                }
+                nfSetColor(p->col);
+                nfDisp(p->x, p->y, z, p->str);
+            }
+            break;
+        case 0x18:
+            if (nfc_blink-- == 0) {
+                nfc_blink = 0x3F;
+            }
+            if (nfc_blink & 0x20) {
+                while (p->end == 0) {
+                    nfSetColor(p->col);
+                    nfDisp(p->x, p->y, z, p->str);
+                    p++;
+                }
+                nfSetColor(p->col);
+                nfDisp(p->x, p->y, z, p->str);
+                p++;
+            } else {
+                p += 2;
+            }
+            while (p->end == 0) {
+                nfSetColor(p->col);
+                nfDisp(p->x, p->y, 2.0f, p->str);
+                p++;
+            }
+            nfSetColor(p->col);
+            nfDisp(p->x, p->y, z, p->str);
+            break;
+        }
+        break;
+    case 4:
+        st2 = arg0->unk_005;
+        switch (st2) {
+        case 0:
+            arg0->unk_005 = st2 + 1;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_04C = 1.0f;
+            arg0->unk_048 = 1.0f;
+            arg0->timer = 0xC;
+        case 1:
+            arg0->timer--;
+            arg0->unk_048 = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->unk_04C = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            if (arg0->timer == 0) {
+                arg0->unk_002 = 0;
+                arg0->unk_005++;
+                if (dialog_flag != -1) {
+                    dialog_act = 0;
+                }
+                tk_eff_release(arg0);
+            }
+            break;
+        }
+        break;
+    }
+}
+
 extern s16 nfc_blink;
 static void tk_dialog_mv02(PLW *arg0) {
     s8 st;
@@ -1299,18 +1617,8 @@ static void tk_dialog_mv01(PLW *arg0) {
     }
 }
 
-typedef struct {
-    u16 col;
-    u8 pad2[2];
-    f32 x;
-    f32 y;
-    void *str;
-    u16 end;
-    u8 pad12[2];
-} DlgLine;
 extern DlgLine *dialog_table[];
 extern f32 test_size[3];
-void nfSetScale(f32, f32);
 static void tk_dialog_mv03(PLW *arg0) {
     s8 st;
     s8 st2;
