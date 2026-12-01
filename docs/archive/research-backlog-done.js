@@ -743,5 +743,25 @@
   "done_when": "Each of the five is matched byte-identical and integrated, or its note records what the tracer and declaration check showed and why it is left; game INCLUDE_ASM before/after in the note.",
   "note": "2026-12-01 closed (fable-5.2): all matched and integrated, 4 -> 0 game INCLUDE_ASM (11,262 of 11,262), ninja byte-identical after each, coverage --check OK, boottest-native passes. dm/oshi_check 605bbc51 (`xa += a->pos_x`, `xb += b->pos_x`, side set in if/else); body/recover_hp_calc f3b62859 (s32 t with the s16 cast in the arm; t * 100 spelled `r = t * 4; r += t; (r + r * 4) * 4`, form to review in D42); pl_266FC0/hit_back_sub 46e22f28 (table lookup as one expression, hb_step read in place, no step local, `(u8 *)` base for the last add); tk_312150/nwSetMenu_BalloonMessage 7ac9b303 (kb_input_init has five parameters and the draft passed four: the missing 3 was the constant in t0; table named mess_in_ok_tbl__52 as a sized extern). Method and lessons: docs/matching-swarm.md (D41 notes); trace wrapper try/scratch/d41h/rt.sh. Limitation: the trace build compiles unseeded, so its colours are a guide and tucmp/ninja decide. Earlier note: 2026-12-01 (fable-5.2, after a Gemini Carbon session that ended without a handoff): fog/fog_enable_set matched and integrated (704c8544; 5 -> 4 game INCLUDE_ASM, ninja byte-identical). The draft is Gemini's try/scratch/d41/_fog_real_col.c: the two render-state words in a local union of f32[2] and two s32, written as two separate 1e7f stores in the else arm, plus a third local in the frame (an s32 for the 0xF value; Gemini's variants with a different extra local (an f32 for the exponent, the 16.0f or the 1e7f) also match; without the extra local, or without the `f32 two` local, it stays at 6 lines). Gemini also built a register-allocation trace build of MWCC: try/scratch/d41/make_regtrace.py writes mwccps2_regtrace.exe, which dumps the GPR pcode, interference graph, select order and assigned colours per function; read it with inspect_regtrace.py (sample: oshi_trace.txt). Its variants for oshi_check (best 6) and recover_hp_calc (best 12) did not improve; nothing recorded for nwSetMenu_BalloonMessage or hit_back_sub beyond trace dumps (rt_balloon.bin, rt_hbs.bin). Left: oshi_check 6, recover_hp_calc 8, nwSetMenu_BalloonMessage 8, hit_back_sub 24; item (4) of the description is done.",
   "origin": "User request 2026-12-01: new tickets for the remaining scope, old ones closed"
+ },
+ {
+  "id": "D44",
+  "order": 201,
+  "phase": "T1",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D37"
+  ],
+  "row": "Match / Matching / automatch",
+  "read": [
+   "CONTEXT.md",
+   "docs/HISTORY.md"
+  ],
+  "title": "Match the remaining 8 reclassified game functions (svm, ad_3654C0, ad_3675B0)",
+  "description": "Finish the remaining 8 game functions from D37 (drafts in `try/scratch/d37/<fn>.c`). Targets: `svm/dc13_mv08_mdl` (88 insns, 27 diff: `var_a3 % 16` regalloc + `0.25f` scheduling), `svm/dc13_mv08` (188 insns: already `MATCH`es once `dc13_mv08_mdl` is `static` C above it), `svm/suv_stage_set` (220 insns, 18 diff: `s1`/`s2` swap), `svm/Dc13_result_set` (280 insns, 32 diff: `a2`/`a3` vs `a0`/`a1` in `time / 3600` & `time / 60`), `svm/dc13_mv04` (256 insns, 45 diff: `a3/a2/a1` vs `a2/a1/v1` regalloc), `svm/dc13_mv02` (204 insns, 61 diff: regalloc/`mul.s` in `Sys->unk_03B[0x13] == 0`), `ad_3654C0/ad_item50_01` (300 insns, 124 diff: `dsll32` scheduling + integer regalloc in `case 1`), `ad_3675B0/ad_cam_set` (1968 insns: drops to 81 diff with `u32 *arg3` on `cam_move_pos_tar_set`/`cam_move_pos_tar2` + `MWCC_SEED=0`).",
+  "done_when": "All 8 functions matched and integrated with `ninja` byte-identical (`0` game `INCLUDE_ASM`) and `tools/coverage.py --check` passing.",
+  "note": "2026-12-01 done (12b2c8ba, f2cc860c, cb48d42e, e6bc542a, f4c1cbd5): all 8 matched, game INCLUDE_ASM 8 -> 0 (11,424/11,424), ninja byte-identical, coverage --check OK. Fixes: Dc13_result_set and ad_cam_set write float->int as explicit fptosi() calls (the cast form picks up the seeded a0/a1 helper mask); ad_cam_set also needs u32 *arg3 on cam_move_pos_tar_set, &cam_w[n].eye.x in the do-while calls and case 5 `tmp = (u16)fptosi(..) & 0xFFFF; u38 = (u16)tmp & 0xFFFF` (keeps andi + li/and); suv_stage_set assigns `var_s2 = unk_52F % 10` before the test (permuter); ad_item50_01 indexes the table as ((T **)ad_item50_data_tbl)[i]; dc13_mv02 takes `% 16` through an inline s8 helper (permuter); dc13_mv08_mdl/dc13_mv04 write `u = (mod = v % 16) % 4` so mod colours before the 0.25f constant; dc13_mv08 matched as drafted once mdl was C. Jump tables anon_438_003ED8E0 and anon_482_003DA460 moved to C. Scratch try/scratch/d44/.",
+  "origin": "D37 /goal handoff, 2026-12-01"
  }
 ];
