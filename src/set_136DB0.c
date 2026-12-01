@@ -152,7 +152,7 @@ void fmsReleaseFrame(FMS_REL_UNK *arg0, s32 *arg1) {
 
 s32 plmemGetFreeSpace();
 typedef struct { u32 x0, x4, x8, xc, x10, x14, x18; } Pool;
-void plmemCompact(void *);
+s32 plmemCompact(void *arg0);
 void *plmemTemporaryUse(Pool *pool, u32 size);
 void *plmemTemporaryUse(Pool *pool, u32 size) {
     u32 align = pool->x18;
@@ -320,7 +320,102 @@ s32 plmemRelease(s32 *arg0, s32 arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemCompact);
+void plMemmove(u32 arg0, u32 arg1, s32 arg2);
+s32 plmemCompact(void *arg0) {
+    typedef struct { u32 addr; u32 size; u32 unk8; u32 xc; } PMEntU;
+    typedef struct { s32 n; s32 x4; PMEntU *ent; s32 dir; s32 cur; s32 x14; s32 x18; s32 tot; } PMPoolU;
+    PMPoolU *p = arg0;
+    u16 b;
+    s32 addr;
+    PMEntU *prev;
+    s32 k;
+    s32 n;
+    u16 a;
+    u16 *idx;
+    s32 i;
+    PMEntU *e;
+    s32 cnt;
+
+    if (p->dir != 0) {
+        idx = (u16 *)(p->x14 - p->n * 2);
+    } else {
+        idx = (u16 *)p->x14;
+    }
+    n = 0;
+    for (i = 0; i < p->n; i++) {
+        if (p->ent[i].size != 0) {
+            idx[n] = i;
+            n++;
+        }
+    }
+    if (n == 0) {
+        p->cur = p->x14;
+        return p->cur;
+    }
+    cnt = n;
+    if (p->dir != 0) {
+        for (k = 0; k < cnt; k++, n--) {
+            for (i = 0; i < n - 1; i++) {
+                if (p->ent[idx[i]].addr > p->ent[idx[i + 1]].addr) {
+                    a = idx[i + 1];
+                    idx[i + 1] = idx[i];
+                    idx[i] = a;
+                }
+            }
+        }
+        { s32 base; e = (PMEntU *)((idx[0] << 4) + (base = (s32)p->ent)); }
+        { s32 tmp = p->x14 + e->unk8 - 1; addr = tmp & ~(e->unk8 - 1); }
+        if (addr != e->addr) {
+            plMemmove(addr, e->addr, e->size);
+            p->ent[idx[0]].addr = addr;
+        }
+        if (cnt < 2) {
+            p->cur = p->ent[idx[0]].addr + p->ent[idx[0]].size;
+        } else {
+            for (k = 1; k < cnt; k++) {
+                e = &p->ent[idx[k]];
+                prev = &p->ent[idx[k - 1]];
+                addr = ~(e->unk8 - 1) & (s32)(e->unk8 + (prev->addr + prev->size) - 1);
+                if (addr != e->addr) {
+                    plMemmove(addr, e->addr, e->size);
+                    p->ent[idx[k]].addr = addr;
+                }
+            }
+            p->cur = p->ent[idx[k - 1]].addr + p->ent[idx[k - 1]].size;
+        }
+    } else {
+        for (k = 0; k < cnt; k++, n--) {
+            for (i = 0; i < n - 1; i++) {
+                if (p->ent[idx[i]].addr < p->ent[idx[i + 1]].addr) {
+                    a = idx[i + 1];
+                    idx[i + 1] = idx[i];
+                    idx[i] = a;
+                }
+            }
+        }
+        { s32 base; e = (PMEntU *)((idx[0] << 4) + (base = (s32)p->ent)); }
+        { s32 tmp = p->x14 - e->size; addr = tmp & ~(e->unk8 - 1); }
+        if (addr != e->addr) {
+            plMemmove(addr, e->addr, e->size);
+            p->ent[idx[0]].addr = addr;
+        }
+        if (cnt < 2) {
+            p->cur = p->ent[idx[0]].addr;
+        } else {
+            for (k = 1; k < cnt; k++) {
+                addr = p->ent[idx[k - 1]].addr;
+                e = &p->ent[idx[k]];
+                { s32 tmp = addr - e->size; addr = tmp & ~(e->unk8 - 1); }
+                if (addr != e->addr) {
+                    plMemmove(addr, e->addr, e->size);
+                    p->ent[idx[k]].addr = addr;
+                }
+            }
+            p->cur = p->ent[idx[k - 1]].addr;
+        }
+    }
+    return p->cur;
+}
 
 extern u8 anon_12[];
 extern u8 anon_13[];
