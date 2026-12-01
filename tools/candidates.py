@@ -13,7 +13,7 @@ LIB = re.compile(r"^(adx|adxb|adxf|adxt|adxps2|adxsjd|adxstm|adxcrs|adxerr|adxm|
                  r"atan|cos|sin|tan|sqrt|pow|floor|fabs|copysign|scalbn|rint|isinf|isnan|finitef|matherr|errno|"
                  r"setlocale|mbtowc|quorem|smakebuf|swbuf|swsetup|sread|lflush|makebuff|balloc|tcp|sock|ppp|modem|"
                  r"comsif|tm|tmsnd|usbkb|fl|pl[abmv]|flps2|convert|queueinit|topthread|dintr|disableintc|crt0|assert|"
-                 r"cleanup|here|dic|api|svm|lobby|send|request|lf|srd|dtr|dtx|supplement|init_11A580|pack|sprintf|kputchar)")
+                 r"cleanup|here|dic|api|svm|lobby|send|request|lf|srd|dtr|dtx|supplement|init_11A580|pack|sprintf|kputchar|sprint)")
 
 
 def instrs(path):
