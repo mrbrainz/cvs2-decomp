@@ -12,7 +12,17 @@ extern s32 RAM_FREE_WORK_START;
 void _sdWorkInit(void);
 void LoadBin(s32, s32, s32);
 s8 tmsndPackLoad(s32, s32);
-extern s8 spw[];
+typedef struct {
+    s32 unk_00;
+    s32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
+    u8 unk_10;
+    u8 unk_11;
+    s8 unk_12;
+    u8 unk_13;
+} SpwEntry;
+extern SpwEntry spw[];
 void sdInitN(void);
 void sdInitN(void) {
     s32 temp_s0;
@@ -20,9 +30,9 @@ void sdInitN(void) {
     _sdStreamInit();
     temp_s0 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
     LoadBin(0x10000, temp_s0, 1);
-    spw[0x26] = tmsndPackLoad(temp_s0, 1);
+    spw[1].unk_12 = tmsndPackLoad(temp_s0, 1);
     LoadBin(0x10001, temp_s0, 1);
-    spw[0x76] = tmsndPackLoad(temp_s0, 5);
+    spw[5].unk_12 = tmsndPackLoad(temp_s0, 5);
     _sdWorkInit();
     sdRequestEnableN();
 }
@@ -125,13 +135,12 @@ void sdVolumeSet2N(s32 arg0, u32 arg1, s32 arg2) {
 }
 
 s32 sdVolumeSetN(M2C_UNK, M2C_UNK, M2C_UNK);
-extern s8 spw[];
 s32 sdStageVoiceOffN(void);
 s32 sdStageVoiceOffN(void) {
     s32 temp_v0;
 
     temp_v0 = sdVolumeSetN(2, 0, 2);
-    spw[56] = 0;
+    spw[2].unk_10 = 0;
     return temp_v0;
 }
 
@@ -193,22 +202,112 @@ INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdStreamFadeInN);
 
 INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdPlVoiceLoadN);
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdStVoiceLoadN);
+extern s8 stage_type;
+extern s32 Load_stage_tbl[];
+M2C_UNK tmsndPackFree(M2C_UNK);
+void sdStVoiceLoadN(void);
+void sdStVoiceLoadN(void) {
+    s32 temp_a0;
+    s32 temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdSelVoiceLoadN);
+    tmsndPackFree(4);
+    tmsndPackFree(3);
+    tmsndPackFree(2);
+    temp_s0 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
+    temp_a0 = Load_stage_tbl[stage_type];
+    spw[2].unk_04 = temp_a0;
+    LoadBin(temp_a0, temp_s0, 1);
+    spw[2].unk_12 = tmsndPackLoad(temp_s0, 2);
+    disable_request = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdContVoiceLoadN);
+void sdSelVoiceLoadN(void);
+void sdSelVoiceLoadN(void) {
+    s32 temp_s0;
+    s32 temp_a0;
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdOpenVoiceLoadN);
+    tmsndPackFree(4);
+    tmsndPackFree(3);
+    temp_s0 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
+    temp_a0 = Load_stage_tbl[12];
+    spw[3].unk_04 = temp_a0;
+    LoadBin(temp_a0, temp_s0, 1);
+    spw[3].unk_12 = tmsndPackLoad(temp_s0, 3);
+    disable_request = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdDemoVoiceLoadN);
+void sdContVoiceLoadN(void);
+void sdContVoiceLoadN(void) {
+    s32 temp_s0;
+    s32 temp_a0;
+
+    tmsndPackFree(4);
+    tmsndPackFree(3);
+    temp_s0 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
+    temp_a0 = Load_stage_tbl[13];
+    spw[3].unk_04 = temp_a0;
+    LoadBin(temp_a0, temp_s0, 1);
+    spw[3].unk_12 = tmsndPackLoad(temp_s0, 3);
+    disable_request = 0;
+}
+
+void sdOpenVoiceLoadN(void);
+void sdOpenVoiceLoadN(void) {
+    s32 temp_s0;
+    s32 temp_a0;
+
+    tmsndPackFree(4);
+    tmsndPackFree(3);
+    temp_s0 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
+    temp_a0 = Load_stage_tbl[14];
+    spw[3].unk_04 = temp_a0;
+    LoadBin(temp_a0, temp_s0, 1);
+    spw[3].unk_12 = tmsndPackLoad(temp_s0, 3);
+    disable_request = 0;
+}
+
+void sdDemoVoiceLoadN(s32 arg0);
+void sdDemoVoiceLoadN(s32 arg0) {
+    s32 temp_s0;
+    s32 temp_a0;
+
+    tmsndPackFree(4);
+    tmsndPackFree(3);
+    temp_s0 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
+    temp_a0 = Load_stage_tbl[15 + (s8) arg0];
+    spw[3].unk_04 = temp_a0;
+    LoadBin(temp_a0, temp_s0, 1);
+    spw[3].unk_12 = tmsndPackLoad(temp_s0, 3);
+    disable_request = 0;
+}
 
 s32 sdStreamErrorCk(void);
 s32 sdStreamErrorCk(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", _sdWorkInit);
+extern f32 str_seq_fade[];
+extern u8 str_seq_max_vol[8];
+extern s8 str_seq_vol[8];
+extern f32 str_seq_volf[];
+
+void _sdWorkInit(void) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        spw[i].unk_04 = 0;
+        spw[i].unk_0C = 127.0f;
+        spw[i].unk_08 = 0.0f;
+        spw[i].unk_11 = 0x7F;
+        spw[i].unk_10 = 0x7F;
+    }
+    for (i = 0; i < 4; i++) {
+        str_seq_max_vol[i] = 0x7F;
+        str_seq_vol[i] = 0x7F;
+        str_seq_volf[i] = 0.0f;
+        str_seq_fade[i] = 0.0f;
+    }
+}
 
 void _sdStreamInit(void) {
 
