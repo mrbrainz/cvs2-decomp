@@ -11,6 +11,7 @@ pub mod fingerprint;
 pub mod gallery;
 pub mod hdpipe;
 pub mod http;
+pub mod library;
 pub mod pipeline;
 pub mod progress;
 pub mod server;

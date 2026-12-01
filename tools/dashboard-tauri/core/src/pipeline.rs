@@ -132,10 +132,6 @@ pub fn ladder_current(store: &Store) -> (HashSet<String>, Value) {
 
 // ---- match_ladder_integrate: which best_score-0 drafts still need integrating (read-only) ----
 
-fn sdk_fn_re() -> regex::Regex {
-    regex::Regex::new(r"^(SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_])").unwrap()
-}
-
 fn target_parts(target: &str) -> Option<(&str, &str)> {
     let (tu, fn_) = target.split_once('/')?;
     let word = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || c == '_');
@@ -164,7 +160,7 @@ pub fn fingerprint(root: &std::path::Path, target: &str, draft: &Value) -> Strin
 
 /// `candidates`: drafts integration could take (count), and rejected ones in `needs_fix` ({target: reason}).
 pub fn candidates(root: &std::path::Path, state: &[(String, Value)], only: Option<&HashSet<String>>, mut needs_fix: Option<&mut BTreeMap<String, Value>>) -> usize {
-    let (lib, sdk) = (crate::progress::lib_re(), sdk_fn_re());
+    let lib = crate::library::Library::load(root);
     let mut found: HashSet<&str> = HashSet::new();
     for (target, rec) in state {
         if only.map_or(false, |o| !o.contains(target)) {
@@ -174,7 +170,7 @@ pub fn candidates(root: &std::path::Path, state: &[(String, Value)], only: Optio
             continue;
         }
         let (tu, fn_) = target.split_once('/').unwrap();
-        if lib.is_match(tu) || sdk.is_match(fn_) {
+        if lib.target(tu, fn_) {
             continue;
         }
         let failed = rec.get("integration_failed").filter(|f| f.is_object());
@@ -192,8 +188,6 @@ pub fn candidates(root: &std::path::Path, state: &[(String, Value)], only: Optio
     found.len()
 }
 
-const SDK_TUS: [&str; 10] = ["srd", "dtr", "dtx", "lf", "request", "supplement", "init_11A580", "pack", "sprintf", "kputchar"];
-
 /// match_queue_integrate.candidates (R153): queue tasks left `submitted` with result MATCH (daemon, supervisor),
 /// still INCLUDE_ASM in game code. The Integrate button covers these as well as ladder matches.
 pub fn queue_candidates(root: &std::path::Path, store: &Store) -> usize {
@@ -209,8 +203,7 @@ pub fn queue_candidates(root: &std::path::Path, store: &Store) -> usize {
     };
     let found: Vec<(String, Option<String>, Option<String>)> =
         st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map(|rows| rows.flatten().collect()).unwrap_or_default();
-    let (lib, sdk) = (crate::progress::lib_re(), sdk_fn_re());
-    let sce = regex::Regex::new(r"^_?sce").unwrap();
+    let lib = crate::library::Library::load(root);
     found
         .iter()
         .filter(|(t, sha, failed)| {
@@ -219,7 +212,7 @@ pub fn queue_candidates(root: &std::path::Path, store: &Store) -> usize {
             let refused = failed.as_deref().and_then(|f| serde_json::from_str::<Value>(f).ok()).map_or(false, |f| {
                 f.get("key").and_then(Value::as_str) == Some(fingerprint(root, t, &sha.as_ref().map_or(Value::Null, |s| json!(s))).as_str())
             });
-            !refused && !lib.is_match(tu) && !SDK_TUS.contains(&tu) && !sdk.is_match(fn_) && !sce.is_match(fn_) && unmatched(root, t)
+            !refused && !lib.target(tu, fn_) && unmatched(root, t)
         })
         .count()
 }

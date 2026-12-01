@@ -1033,6 +1033,34 @@ class ReconcileTests(unittest.TestCase):
                 s['tasks']['a/f'] = {'status': 'submitted', 'history': []}
             self.assertEqual(m.reconcile(q, lambda tu: 'void f(void) {\n}\n', lambda tu, fn: None, apply=True), [])
 
+    def test_kr_definitions_count_and_library_rows_are_left_alone(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            q = m.Queue(Path(folder) / 'queue')
+            with q.state() as s:
+                for t in ('a/kr', 'a/kr_untyped', 'a/proto_only', 'sprint/__sprint'):
+                    s['tasks'][t] = {'status': 'blocked', 'history': []}
+            sources = {'a': 'void proto_only();\nvoid kr(wk, n)\n    PLW *wk;\n    s32 n;\n{\n}\n'
+                            'M2C_UNK kr_untyped(arg0)\n{\n}\n',
+                       'sprint': 'int __sprint(int x) {\n}\n'}
+            found = m.reconcile(q, lambda tu: sources.get(tu, ''), lambda tu, fn: 'abc1234')
+            self.assertEqual([t for t, _, _ in found], ['a/kr', 'a/kr_untyped'])
+
+    def test_sync_with_source_integrates_game_rows_then_excludes_library_rows(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder:
+            q = m.Queue(Path(folder) / 'queue')
+            with q.state() as s:
+                s['tasks'].update({'a/done': {'status': 'blocked', 'history': []},
+                                   'sprint/__sprint': {'status': 'available', 'history': []}})
+            with mock.patch.object(m, 'head_source', lambda: (lambda tu: 'void done(void) {\n}\n' if tu == 'a' else '')), \
+                    mock.patch.object(m, 'commit_for', lambda tu, fn: 'abc1234'):
+                self.assertEqual(m.sync_with_source(q), dict(excluded=1, integrated=['a/done']))
+            with q.state() as s:
+                self.assertEqual(s['tasks']['a/done']['status'], 'integrated')
+                self.assertEqual(s['tasks']['sprint/__sprint']['status'], 'excluded')
+
 class SwitchTransactionTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

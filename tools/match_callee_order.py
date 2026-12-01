@@ -248,7 +248,7 @@ def callers_in_tu(fn, tu, src_texts, root=ROOT):
 
 
 def load(root=ROOT):
-    from candidates import LIB
+    from library import is_library_tu
     src = {p.stem: p.read_text(errors='replace') for p in sorted((root / 'src').glob('*.c'))}
     unmatched = parse_unmatched(src)
     entry, calls, sizes = {}, {}, {}
@@ -260,7 +260,7 @@ def load(root=ROOT):
             sizes[fn] = asm_size(text)
             if e is not None:
                 entry[fn] = e
-    return src, unmatched, entry, calls, sizes, lambda t: bool(LIB.match(t))
+    return src, unmatched, entry, calls, sizes, is_library_tu
 
 
 def main(argv=None):

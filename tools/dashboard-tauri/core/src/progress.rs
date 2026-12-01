@@ -14,12 +14,6 @@ pub const ELF: &str = "build/SLUS_202.46.elf";
 pub const YAML: &str = "config/cvs2.yaml";
 pub const TEXT: (u32, u32) = (0x100000, 0x36B080);
 
-pub const LIB_PATTERN: &str = r"^(adx|adxb|adxf|adxt|adxps2|adxsjd|adxstm|adxcrs|adxerr|adxm|adxpd|adxrna|adxamp|sj|sjcrs|sjmem|sjrbf|sjrmt|sjuni|sjx|sce|ps2|rna|rnacrs|lsc|htci|dvci|cvfs|ad_|ieee754|kernel|rfu000|setresult|divdi3|moddi3|muldi3|udivdi3|umoddi3|fixunsdfdi|floatdidf|fp|str|mem|malloc|free_1|free_3|calloc|printf|vf|vs|fi|sf|sw|fclose|fflush|fopen|fputc|fputs|fseek|fstat|fwalk|lseek|open|read|write|close|sbrk|kill|abort|abs|atan|cos|sin|tan|sqrt|pow|floor|fabs|copysign|scalbn|rint|isinf|isnan|finitef|matherr|errno|setlocale|mbtowc|quorem|smakebuf|swbuf|swsetup|sread|lflush|makebuff|balloc|tcp|sock|ppp|modem|comsif|tm|tmsnd|usbkb|fl|pl[abmv]|flps2|convert|queueinit|topthread|dintr|disableintc|crt0|assert|cleanup|here|dic|api|svm|lobby|send|request|lf|srd|dtr|dtx|supplement|init_11A580|pack|sprintf|kputchar)";
-
-pub fn lib_re() -> Regex {
-    Regex::new(LIB_PATTERN).unwrap()
-}
-
 fn rd32(d: &[u8], o: usize) -> Option<u32> {
     d.get(o..o + 4).map(|b| u32::from_le_bytes(b.try_into().unwrap()))
 }
@@ -146,7 +140,7 @@ pub fn head(root: &Path) -> Option<String> {
 
 /// match_progress.inventory
 pub fn inventory(root: &Path) -> Value {
-    let lib = lib_re();
+    let lib = crate::library::Library::load(root);
     let src = scan_sources(root);
     let remaining: i64 = src.asm_counts.values().sum();
     let per_tu = yaml_counts(root);
@@ -167,7 +161,7 @@ pub fn inventory(root: &Path) -> Value {
         "include_asm": remaining, "tus": src.names.len(), "functions": total, "source": source,
         "revision": head(root), "scanned": null, "matched": null, "percent": null, "game": null, "library": null,
         "uncounted_tus": uncounted,
-        "split_source": if per_tu.is_empty() { Value::Null } else { json!(format!("{YAML} per-TU counts; library = tools/candidates.py LIB")) },
+        "split_source": if per_tu.is_empty() { Value::Null } else { json!(format!("{YAML} per-TU counts; library = config/library_tus.txt")) },
     });
     if let Some(p) = stamp_of {
         out["scanned"] = mtime_iso(&p).map(Value::String).unwrap_or(Value::Null);
@@ -177,12 +171,12 @@ pub fn inventory(root: &Path) -> Value {
         out["percent"] = rounded_percent(t - remaining, t);
     }
     if !per_tu.is_empty() {
-        let (game, library): (BTreeMap<_, _>, BTreeMap<_, _>) = per_tu.iter().map(|(k, v)| (k.clone(), *v)).partition(|(k, _)| !lib.is_match(k));
+        let (game, library): (BTreeMap<_, _>, BTreeMap<_, _>) = per_tu.iter().map(|(k, v)| (k.clone(), *v)).partition(|(k, _)| !lib.tu(k));
         out["game"] = scope(&game, &src.asm_counts);
         out["library"] = scope(&library, &src.asm_counts);
         let (mut g, mut l) = (0, 0);
         for (t, n) in src.asm_counts.iter().filter(|(t, _)| !per_tu.contains_key(*t)) {
-            if lib.is_match(t) {
+            if lib.tu(t) {
                 l += n
             } else {
                 g += n
@@ -195,7 +189,7 @@ pub fn inventory(root: &Path) -> Value {
 
 /// match_progress.function_map
 pub fn function_map(tasks: &[Value], root: &Path, now: DateTime<Utc>) -> Value {
-    let lib = lib_re();
+    let lib = crate::library::Library::load(root);
     let src = scan_sources(root);
     let mut functions: Vec<Value> = vec![];
     let mut error = Value::Null;
@@ -219,7 +213,7 @@ pub fn function_map(tasks: &[Value], root: &Path, now: DateTime<Utc>) -> Value {
                 functions.push(json!({
                     "address": address, "name": name, "tu": tu,
                     "target": match (&tu, &name) { (Some(t), Some(n)) => json!(format!("{t}/{n}")), _ => Value::Null },
-                    "library": tu.as_ref().map_or(false, |t| lib.is_match(t)), "state": state,
+                    "library": tu.as_ref().map_or(false, |t| lib.tu(t)), "state": state,
                 }));
             }
         }
@@ -315,7 +309,7 @@ pub fn commit_series(root: &Path) -> Vec<Value> {
 
 /// Recent first-parent committed INCLUDE_ASM reductions; None when git is unavailable.
 pub fn match_changes(root: &Path, now: DateTime<Utc>) -> Option<Vec<Value>> {
-    let lib = lib_re();
+    let lib = crate::library::Library::load(root);
     let since = format!("--since={}", iso(now - Duration::days(3)));
     let out = git(
         root,
@@ -332,7 +326,7 @@ pub fn match_changes(root: &Path, now: DateTime<Utc>) -> Option<Vec<Value>> {
         } else if line.starts_with("diff --git ") {
             let path = line.rsplit(" b/").next().unwrap_or("");
             let stem = Path::new(path).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-            game = path.starts_with("src/") && !lib.is_match(&stem);
+            game = path.starts_with("src/") && !lib.tu(&stem);
         } else if let Some(cur) = changes.last_mut() {
             if line.starts_with("-INCLUDE_ASM(") || line.starts_with("+INCLUDE_ASM(") {
                 let delta = if line.starts_with('-') { 1 } else { -1 };

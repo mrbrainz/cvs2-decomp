@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Diff-cause report: why do the remaining game near misses differ? (CPU only, no model tokens.)
 
-For every game function still INCLUDE_ASM (library TUs per candidates.LIB excluded) that has a retained
+For every game function still INCLUDE_ASM (library TUs per config/library_tus.txt excluded) that has a retained
 best draft in try/matching/matching.db, re-score the draft in TU context with tools/tucmp.py -v (the same
 splice and normalisation integration uses) and classify the instruction diff:
 
@@ -56,10 +56,10 @@ ORDER = ('regalloc', 'reorder', 'offsets', 'stack-layout', 'moves', 'type-width'
 
 
 def game_targets(root=ROOT):
-    from candidates import LIB
+    from library import is_library_tu
     out = []
     for src in sorted((root / 'src').glob('*.c')):
-        if LIB.match(src.stem):
+        if is_library_tu(src.stem):
             continue
         out += [src.stem + '/' + fn for fn in INCLUDE.findall(src.read_text(errors='replace'))]
     return out

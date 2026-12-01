@@ -81,8 +81,8 @@ Header: **Live**, **Paused** (your choice) or **Disconnected** (last data stays,
 - **Notes**: hand matches, data sources, caveats.
 
 What the numbers mean:
-- *Game code* = functions matched out of game INCLUDE_ASM + C (library/SDK TUs per `tools/candidates.py` `LIB` and the queue's
-  SDK lists stay asm and are tracked separately); the whole-ELF figure comes from `build/SLUS_202.46.elf`. Today = Europe/London day.
+- *Game code* = functions matched out of game INCLUDE_ASM + C (library TUs and function names per `config/library_tus.txt`, the one
+  list Python and the native core both read, stay asm and are tracked separately); the whole-ELF figure comes from `build/SLUS_202.46.elf`. Today = Europe/London day.
 - Pace and daily change count `INCLUDE_ASM(` lines removed minus added in committed `src/*.c` first-parent history, never guessed
   from commit titles. Spend counts only timed call/cpu records; unknown cost stays unknown.
 - A queue **MATCH** is a candidate; it counts only after the integration gates (full build, byte-identical ELF, coverage) pass.

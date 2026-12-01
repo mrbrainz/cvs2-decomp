@@ -150,10 +150,10 @@ def stamp():
 
 
 def include_asm_count():
-    """Game-code INCLUDE_ASM only (library/SDK TUs per candidates.LIB stay asm and are not counted)."""
-    from candidates import LIB
+    """Game-code INCLUDE_ASM only (library/SDK TUs per config/library_tus.txt stay asm and are not counted)."""
+    from library import is_library_tu
     return sum(p.read_text(errors='replace').count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c')
-               if not LIB.match(p.stem))
+               if not is_library_tu(p.stem))
 
 
 def hhmm(text):

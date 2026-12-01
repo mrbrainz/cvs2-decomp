@@ -238,7 +238,7 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
 
 def candidates(root=ROOT, include_sdk=()):
     """Submitted MATCH targets still INCLUDE_ASM in game code (library and SDK code stays asm)."""
-    from candidates import LIB
+    from library import is_library
     import matching
     import match_ladder_integrate as integration
     db = Path(root) / 'try/matching/matching.db'
@@ -254,7 +254,7 @@ def candidates(root=ROOT, include_sdk=()):
         if not re.fullmatch(r'\w+/\w+', target):
             continue
         tu, fn = target.split('/')
-        if (LIB.match(tu) or tu in matching.SDK_TUS or matching.SDK_FN.match(fn) or re.match(r'_?sce', fn)) and target not in include_sdk:
+        if is_library(tu, fn) and target not in include_sdk:
             continue
         if failed:  # a draft integration already rejected is retried only once it or its TU source changes
             try:

@@ -46,11 +46,11 @@ class Candidates(unittest.TestCase):
 
     def test_only_submitted_match_game_asm_counts(self):
         self.src('pl01', ''.join(self.asm('pl01', f) for f in ('good', 'wrong_status', 'near', 'parked', 'sceFoo')) + 'void done_c(void) {}\n')
-        self.src('fl', self.asm('fl', 'lib_fn'))      # fl = library TU
+        self.src('flupdate', self.asm('flupdate', 'lib_fn'))  # flupdate = library TU
         self.src('srd', self.asm('srd', 'sdk_tu'))    # queue SDK TU
         self.add({
             'pl01/good': task(), 'pl01/wrong_status': task('available'), 'pl01/near': task(result='diff=3'),
-            'pl01/parked': task(), 'pl01/done_c': task(), 'fl/lib_fn': task(), 'pl01/sceFoo': task(), 'srd/sdk_tu': task(),
+            'pl01/parked': task(), 'pl01/done_c': task(), 'flupdate/lib_fn': task(), 'pl01/sceFoo': task(), 'srd/sdk_tu': task(),
         })
         con = sqlite3.connect(self.store / 'matching.db')
         con.execute("UPDATE targets SET parked_reason='parked: x' WHERE target='pl01/parked'")

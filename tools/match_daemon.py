@@ -966,9 +966,9 @@ def matching(*args, env=None):
 
 
 def include_asm_count():
-    """Game-code INCLUDE_ASM only; library/SDK TUs (candidates.LIB) stay asm and are not counted."""
-    from candidates import LIB
-    return sum(p.read_text().count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c') if not LIB.match(p.stem))
+    """Game-code INCLUDE_ASM only; library/SDK TUs (config/library_tus.txt) stay asm and are not counted."""
+    from library import is_library_tu
+    return sum(p.read_text().count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c') if not is_library_tu(p.stem))
 
 
 # Context is installed separately in each pool worker; totals belong to one run.

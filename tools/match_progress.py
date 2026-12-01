@@ -69,7 +69,8 @@ def function_symbols(path):
 def function_map(tasks, root=None, now=None):
     """Mtime-cached ROM-order inventory; cheap queue overlays remain live."""
     from bisect import bisect_right
-    from candidates import LIB
+    from library import tus as library_tus
+    lib = library_tus(root)
     root = root or ROOT
     now = now or datetime.now(timezone.utc)
     paths = [root / ELF, root / YAML, *sorted((root / 'src').glob('*.c'))]
@@ -89,7 +90,7 @@ def function_map(tasks, root=None, now=None):
                 name = f['name']
                 state = ('asm' if name in asm[tu] else 'matched') if tu in asm and name else 'unknown'
                 functions.append(dict(**f, tu=tu, target=f'{tu}/{name}' if tu and name else None,
-                                      library=bool(tu and LIB.match(tu)), state=state))
+                                      library=bool(tu and tu in lib), state=state))
             return dict(functions=functions, error=None)
         except (OSError, ValueError, IndexError, struct.error) as e:
             return dict(functions=[], error='Function mapping unavailable: local ELF symbols or TU ranges unreadable.')
@@ -135,8 +136,9 @@ def scope(per_tu, asm):
 
 def inventory(root=None):
     """Game-code progress is the headline; libraries and the whole ELF are context.
-    Game vs library uses candidates.LIB (the `candidates.py --game` rule)."""
-    from candidates import LIB
+    Game vs library uses config/library_tus.txt (tools/library.py)."""
+    from library import tus as library_tus
+    lib = library_tus(root)
     root = root or ROOT
     sources = sorted((root / 'src').glob('*.c'))
     stamp = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in sources)
@@ -160,19 +162,19 @@ def inventory(root=None):
     out = dict(include_asm=remaining, tus=len(sources), functions=total, source=source,
                revision=head(root), scanned=None, matched=None, percent=None, game=None, library=None,
                uncounted_tus=sorted(set(asm) - set(per_tu)),
-               split_source=f'{YAML} per-TU counts; library = tools/candidates.py LIB' if per_tu else None)
+               split_source=f'{YAML} per-TU counts; library = config/library_tus.txt' if per_tu else None)
     if stamp_of is not None:
         out['scanned'] = datetime.fromtimestamp(stamp_of.stat().st_mtime, timezone.utc).isoformat()
     if total:
         out.update(matched=total - remaining, percent=round(100 * (total - remaining) / total, 2))
     if per_tu:
-        out['game'] = scope({t: n for t, n in per_tu.items() if not LIB.match(t)}, asm)
-        out['library'] = scope({t: n for t, n in per_tu.items() if LIB.match(t)}, asm)
+        out['game'] = scope({t: n for t, n in per_tu.items() if t not in lib}, asm)
+        out['library'] = scope({t: n for t, n in per_tu.items() if t in lib}, asm)
         # INCLUDE_ASM in TUs without a function count (e.g. crt0): in neither scope above, so
         # game + library + these = whole tree
         extra = {t: n for t, n in asm.items() if t not in per_tu}
-        out['uncounted_asm'] = dict(game=sum(n for t, n in extra.items() if not LIB.match(t)),
-                                    library=sum(n for t, n in extra.items() if LIB.match(t)))
+        out['uncounted_asm'] = dict(game=sum(n for t, n in extra.items() if t not in lib),
+                                    library=sum(n for t, n in extra.items() if t in lib))
     return out
 
 
@@ -258,7 +260,8 @@ def session(rows, tasks, series, range_='all', run=None, now=None):
 
 def match_changes(root=None, now=None):
     """Recent first-parent committed INCLUDE_ASM reductions; no patch text is served."""
-    from candidates import LIB
+    from library import tus as library_tus
+    lib = library_tus(root)
     root = root or ROOT
     now = now or datetime.now(timezone.utc)
     def compute():
@@ -281,7 +284,7 @@ def match_changes(root=None, now=None):
                 game = False
             elif line.startswith('diff --git '):
                 path = line.rsplit(' b/', 1)[-1]
-                game = path.startswith('src/') and not LIB.match(Path(path).stem)
+                game = path.startswith('src/') and Path(path).stem not in lib
             elif current is not None and line.startswith(('-INCLUDE_ASM(', '+INCLUDE_ASM(')):
                 delta = 1 if line[0] == '-' else -1
                 current['total_delta'] += delta
