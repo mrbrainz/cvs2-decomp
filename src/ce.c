@@ -2291,7 +2291,19 @@ void omake_sub_mess00(s8 no, f32 arg0) {
     mes_window_sub(144.0f, y, 5.1f, -1, 96.0f, 28.0f); }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess02);
+extern char anon_1561[];
+void omake_sub_mess02(f32 arg0);
+void omake_sub_mess02(f32 arg0);
+void omake_sub_mess02(f32 arg0) {
+    extern char anon_1562[];
+    if (color_edit_work.bytes[0xF]) {
+        nfDisp(anon_1561, 152.0f, arg0, 3.0f);
+    } else {
+        nfDisp(anon_1562, 152.0f, arg0, 3.0f);
+    }
+    { f32 y = arg0 - 2.0f; mes_window_sub(146.0f, y, 5.0f, 0xFF000000, 42.0f, 24.0f); }
+    mes_window_sub(144.0f, arg0 - 4.0f, 5.1f, -1, 46.0f, 28.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess04);
 
@@ -2337,9 +2349,8 @@ void omake_sub_mess05(s8 no, f32 arg0) {
         y = 20.0f + y;
         n++;
     }
-    { f32 y1 = arg0 - 2.0f; mes_window_sub(146.0f, y1, 5.0f, 0xFF000000, 62.0f, 64.0f); }
-    { f32 y2 = arg0 - 4.0f;
-    mes_window_sub(144.0f, y2, 5.1f, -1, 66.0f, 68.0f); }
+    { f32 y1 = arg0 - 2.0f; f32 w1 = 62.0f; mes_window_sub(146.0f, y1, 5.0f, 0xFF000000, w1, 64.0f); }
+    { f32 x2 = 144.0f; mes_window_sub(x2, arg0 - 4.0f, 5.1f, -1, 66.0f, 68.0f); }
 }
 
 void omake_sub_messxx(void) {
