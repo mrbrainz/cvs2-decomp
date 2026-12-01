@@ -1419,7 +1419,36 @@ void pl16_sp74(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp75);
+extern u8 dead_chr_t[8];
+void pl16_sp75(PLW *wk);
+void pl16_sp75(PLW *wk) {
+    pl_rate_add_x();
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if ((wk->unk_549 != 0) && (wk->frm_02 == 2)) {
+        if (((u16 *)dead_sw_t)[wk->unk_3C0[1]] != 0) {
+            wk->unk_3C2[1] = 1;
+        } else {
+            wk->step = 0;
+            wk->unk_200 = 8;
+            return;
+        }
+    }
+    {
+        u8 *p = wk->unk_3C0;
+        u8 *q = p + 3;
+        if ((u8) wk->unk_3C2[1] != 0) {
+            u8 *r;
+            *q = 0;
+            r = p + 1;
+            pl_char_set(wk, 2, dead_chr_t[wk->unk_3C0[1]]);
+            *r = *r + 1U;
+        }
+    }
+}
 
 extern void (*pl16_sp8_tbl__769[2])();
 void pl16_sp8();
