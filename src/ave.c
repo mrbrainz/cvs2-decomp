@@ -124,10 +124,30 @@ s16 Ave_TcpStat(s16 arg0, u16 *arg1, u16 *arg2, u16 *arg3) {
     return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpSend);
+void plMemcpy(s32, s32, s32);
+s16 Ave_TcpSend(s16 arg0, s32 arg1, s16 arg2);
+s16 Ave_TcpSend(s16 arg0, s32 arg1, s16 arg2) {
+    u8 *b;
+    u8 *p;
+    s32 len;
+
+    b = (u8 *) SifRPCBuffer;
+    M2C_FIELD(b, s16 *, 0x1C) = arg0;
+    M2C_FIELD(b, s16 *, 0x1E) = arg2;
+    p = b + 0x1C;
+    len = arg2;
+    if (len <= 0) {
+        return 0;
+    }
+    if ((u32) len > 0x3CAU) {
+        arg2 = 0x3CA;
+    }
+    plMemcpy((s32) (p + 4), arg1, arg2);
+    Ave_SifCallRpc(0xF, arg2 + 0x26, arg2 + 0x26);
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 void FlushCache(s32);
-void plMemcpy(s32, s32, s32);
 s32 printf(const char *, ...);
 extern char anon_180_003E1C20[];
 s16 Ave_TcpRecv(s16 arg0, s32 arg1, s16 arg2);
