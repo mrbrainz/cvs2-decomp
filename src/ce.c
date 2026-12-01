@@ -1939,9 +1939,116 @@ static void omake_set(void) {
     omake_jmp_tbl__1194[color_edit_work.bytes[0x18]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set00);
+void omake_set00(void);
+void omake_set00(void) {
+    u16 sw;
+    s32 c;
+    s32 old;
+    u8 *flags;
+    s32 idx;
+    u8 *p;
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set01);
+    sw = (u16)((s16)op_swdata() & 0xC);
+    if (sw != 0) {
+        old = color_edit_work.bytes[0xF];
+        c = old;
+        if ((u16)sw & 4) {
+            color_edit_work.bytes[0xF] = ((s8)c + 0x2F) % 48;
+            flags = (u8 *)Sys + 0x164;
+            c = color_edit_work.bytes[0xF];
+            idx = c / 32;
+            p = flags + idx * 4;
+            if (!(*(s32 *)p & (1 << (c % 32)))) {
+                color_edit_work.bytes[0xF] = (c + 0x2F) % 48;
+                c = color_edit_work.bytes[0xF];
+                idx = c / 32;
+                p = flags + idx * 4;
+                if (!(*(s32 *)p & (1 << (c % 32)))) {
+                    color_edit_work.bytes[0xF] = (c + 0x2F) % 48;
+                }
+            }
+            cs_snd_cur2(0);
+        } else {
+            color_edit_work.bytes[0xF] = ((s8)c + 1) % 48;
+            flags = (u8 *)Sys + 0x164;
+            c = color_edit_work.bytes[0xF];
+            idx = c / 32;
+            p = flags + idx * 4;
+            if (!(*(s32 *)p & (1 << (c % 32)))) {
+                color_edit_work.bytes[0xF] = (c + 1) % 48;
+                c = color_edit_work.bytes[0xF];
+                idx = c / 32;
+                p = flags + idx * 4;
+                if (!(*(s32 *)p & (1 << (c % 32)))) {
+                    color_edit_work.bytes[0xF] = (c + 1) % 48;
+                }
+            }
+            cs_snd_cur2(0);
+        }
+        if ((s8)old != color_edit_work.bytes[0xF]) {
+            memcpy((void *)&color_edit_work.bytes[0x10], &PlayerName[color_edit_work.bytes[0xF] * 8], 8);
+            color_edit_work.bytes[9] = color_edit_work.bytes[9] | 2;
+        }
+    }
+}
+
+void omake_set01(void);
+void omake_set01(void) {
+    u16 sw;
+    s32 c;
+    s32 old;
+    u8 *flags;
+    s32 idx;
+    u8 *p;
+
+    sw = (u16)((s16)op_swdata() & 0xC);
+    if (sw != 0) {
+        old = color_edit_work.bytes[0xF];
+        c = old;
+        if ((u16)sw & 4) {
+            color_edit_work.bytes[0xF] = ((s8)c + 0x2F) % 48;
+            flags = (u8 *)Sys + 0x164;
+            c = color_edit_work.bytes[0xF];
+            idx = c / 32;
+            p = flags + idx * 4;
+            if (!(*(s32 *)p & (1 << (c % 32)))) {
+                color_edit_work.bytes[0xF] = (c + 0x2F) % 48;
+                c = color_edit_work.bytes[0xF];
+                idx = c / 32;
+                p = flags + idx * 4;
+                if (!(*(s32 *)p & (1 << (c % 32)))) {
+                    color_edit_work.bytes[0xF] = (c + 0x2F) % 48;
+                }
+            }
+            cs_snd_cur2(0);
+        } else {
+            color_edit_work.bytes[0xF] = ((s8)c + 1) % 48;
+            flags = (u8 *)Sys + 0x164;
+            c = color_edit_work.bytes[0xF];
+            idx = c / 32;
+            p = flags + idx * 4;
+            if (!(*(s32 *)p & (1 << (c % 32)))) {
+                color_edit_work.bytes[0xF] = (c + 1) % 48;
+                c = color_edit_work.bytes[0xF];
+                idx = c / 32;
+                p = flags + idx * 4;
+                if (!(*(s32 *)p & (1 << (c % 32)))) {
+                    color_edit_work.bytes[0xF] = (c + 1) % 48;
+                }
+            }
+            cs_snd_cur2(0);
+        }
+        if ((s8)old != color_edit_work.bytes[0xF]) {
+            ColorRam[8] = 1;
+            if (color_edit_work.bytes[0xD] == color_edit_work.bytes[0xF]) {
+                memcpy((s32 *) (ColorRam + 0x10), (s32 *) (ColorRam + 0x100), 0x20);
+                return;
+            }
+            memcpy((s32 *) (ColorRam + 0x10), &EditColor[color_edit_work.bytes[0xF] << 5], 0x20);
+            color_edit_work.bytes[9] = color_edit_work.bytes[9] | 1;
+        }
+    }
+}
 
 void omake_set02(void);
 void omake_set02(void);
