@@ -1435,7 +1435,7 @@ static void CS_PauseMove062(void *arg0) {
 static M2C_UNK CS_PauseMove070(CS_PAUSE_WORK *wk);
 M2C_UNK CS_PauseMove071();
 static asm void CS_PauseMove072(void);
-extern s32 CS_PauseDraw07[];
+void CS_PauseDraw07(void);
 static void CS_PauseMove07(void *arg0) {
     s8 temp_v1;
 
@@ -1452,7 +1452,7 @@ static void CS_PauseMove07(void *arg0) {
         CS_PauseMove072();
         break;
     }
-    SysTransSet(CS_PauseDraw07);
+    SysTransSet((s32 *)CS_PauseDraw07);
 }
 
 extern s8 CS_PadInfo[];
@@ -1663,7 +1663,44 @@ static asm void CS_PauseMove072(void) {
     addiu sp, sp, 0x10
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw07);
+void CS_PauseDraw07(void) {
+    extern s8 p07_psy[];
+    extern s8 p07_top[];
+    extern s32 p07_str[];
+    extern char anon_987[];
+    s32 i;
+    s32 y;
+    s32 len;
+    s32 s;
+    s32 t;
+    s32 pl;
+    CS_PAUSE_WORK *pw = &CS_Pause_Work;
+    s8 *w = (s8 *)&CS_Train_Work;
+
+    pl = (CS_Pause_Work.unk_00 & 1) ? 0 : 1;
+    draw_mado(0x20, 0x6E, 0x240, 0x20);
+    t = pause_str[6];
+    pause_pr((u32)(0x280 - strlen(t) * 14) >> 1, 0x76, 0x10, (const char *)t);
+    draw_mado(0x20, 0x9E, 0x240, 0xD4);
+    y = p07_psy[pw->unk_0F] * 20 + 0xA6;
+    draw_cursor(pw, 0x20, 0x240, y, 0);
+    pause_pr(0x2E, y, 8, anon_987);
+    for (i = 0; i < 9; i++) {
+        t = p07_str[i];
+        y = p07_psy[i] * 20 + 0xA6;
+        pause_pr(0x3C, y, 0x10, (const char *)t);
+        if (p07_top[i] >= 0) {
+            t = p07_str[p07_top[i] + w[i]];
+            if (tr_item_ck(w, i, w[i], pl ^ 1) == 0) {
+                s = 0x10;
+            } else {
+                s = 0x13;
+            }
+            len = strlen(t);
+            pause_pr(0x244 - ((len * 8 - len) * 2), y, s, (const char *)t);
+        }
+    }
+}
 
 static M2C_UNK CS_PauseMove080(CS_PAUSE_WORK *wk);
 M2C_UNK CS_PauseMove081();
