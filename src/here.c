@@ -143,7 +143,37 @@ INCLUDE_ASM("asm/nonmatchings/here", here_work_0001);
 
 INCLUDE_ASM("asm/nonmatchings/here", here_col_chg);
 
-INCLUDE_ASM("asm/nonmatchings/here", here_work_0002);
+void here_work_0002(PLW *arg0);
+void here_work_0002(PLW *arg0) {
+    PLW *temp_a3;
+
+    temp_a3 = arg0->owner;
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->disp_flags |= 0x20;
+        arg0->alpha = 0.0f;
+        arg0->timer = 2;
+        arg0->unk_070 = 1.0f / (f32) arg0->timer;
+        break;
+    case 1:
+        arg0->timer -= 1;
+        if (arg0->timer <= 0) {
+            arg0->unk_004 += 1;
+            arg0->alpha = 1.0f;
+        } else {
+            f32 tmp = arg0->alpha;
+            arg0->alpha = tmp + arg0->unk_070;
+        }
+        arg0->unk_038 = temp_a3->unk_038;
+        break;
+    case 2:
+        arg0->unk_038 = temp_a3->unk_038;
+        arg0->unk_002 = temp_a3->unk_002;
+        break;
+    }
+}
 
 PLW *Pull_work(s32, s32, s32);
 M2C_UNK here_come_set(PLW *);
@@ -166,4 +196,32 @@ void here_display_control_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/here", here_come_set);
 
-INCLUDE_ASM("asm/nonmatchings/here", here_flash_set);
+void here_work_move();
+extern u8 model_work[];
+typedef struct {
+    f32 r, g, b, a;
+} Color4f_here;
+extern Color4f_here here_rgb_tbl;
+
+void here_flash_set(PLW *arg0);
+void here_flash_set(PLW *arg0) {
+    PLW *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 8, 1));
+    if (temp_v0 != 0) {
+        temp_v0->move = (void (*)(PLW *)) here_work_move;
+        temp_v0->unk_002 = 0;
+        temp_v0->unk_020 = 0;
+        temp_v0->unk_023 = 2;
+        temp_v0->unk_022 = 0;
+        temp_v0->disp_flags = 0x401;
+        temp_v0->vel_x = 7;
+        temp_v0->unk_088 = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
+        temp_v0->unk_02C = model_work + 0x80;
+        temp_v0->unk_030 = 0.0f;
+        temp_v0->unk_034 = 0.0f;
+        temp_v0->unk_038 = 0.0f;
+        *(Color4f_here *)&temp_v0->alpha = here_rgb_tbl;
+        temp_v0->owner = arg0;
+    }
+}
