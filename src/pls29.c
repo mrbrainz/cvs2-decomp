@@ -266,7 +266,7 @@ void type02_move_0028B900(PLW *wk) {
 }
 
 s32 fptosi(f32);
-M2C_UNK type02_target_set(PLW *, PLW *, M2C_UNK);
+static M2C_UNK type02_target_set(PLW *wk, PLW *pl, M2C_UNK n);
 void type02_int_0028B980(PLW *arg0);
 void type02_int_0028B980(PLW *arg0) {
     PLW *temp_s0;
@@ -332,7 +332,17 @@ void type02_int_0028B980(PLW *arg0) {
     type02_mov_0028BCC0(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type02_target_set);
+extern s8 pls2902_offset[][2];
+static M2C_UNK type02_target_set(PLW *wk, PLW *pl, M2C_UNK n) {
+    s32 k = n;
+
+    n = (s16)fptosi(pl->unk_048 * pls2902_offset[pl->unk_001 + k][0]);
+    if (pl->dir != 0) {
+        n = (s16)-n;
+    }
+    wk->timer = pl->pos_x + n;
+    wk->timer2 = pl->pos_y + fptosi(pl->unk_04C * pls2902_offset[pl->unk_001 + k][1]);
+}
 
 void type02_mov_0028BCC0(PLW *wk) {
     type02_mov_tbl__177[wk->unk_005]();

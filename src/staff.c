@@ -301,7 +301,41 @@ static void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_model_sub3);
+extern u8 pos_tbl_num[];
+static void staff_model_sub3(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+static void staff_model_sub3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 i;
+    void *wk;
+    void *p;
+    u8 n;
+
+    for (i = 2; i >= 0; i--) {
+        if ((wk = (void *) Pull_work(0, 3, 0)) == 0) {
+            return;
+        }
+        M2C_FIELD(wk, void (**)(), 0x10) = staff_mv;
+        M2C_FIELD(wk, s8 *, 0x23) = arg0;
+        M2C_FIELD(wk, s8 *, 0x20) = arg1;
+        M2C_FIELD(wk, s8 *, 0x21) = i;
+    }
+    arg1 = player_work[Sys->unk_13F[0]].unk_518[4 + (s8)arg1];
+    n = pos_tbl_num[(u32)(arg1 + 0x30)];
+    arg0 = 0;
+    if (0 < n) {
+        do {
+            p = (void *) Pull_work((s32) wk, 3, 2);
+            if (p == 0) {
+                return;
+            }
+            M2C_FIELD(p, void (**)(), 0x10) = staff_mv;
+            M2C_FIELD(p, s8 *, 0x23) = 10;
+            M2C_FIELD(p, s8 *, 0x20) = arg1 + 0x30;
+            M2C_FIELD(p, s8 *, 0x21) = arg0;
+            arg0++;
+            M2C_FIELD(p, void **, 0x18) = wk;
+        } while (arg0 < n);
+    }
+}
 
 static void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     void *temp_v0;
