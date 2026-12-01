@@ -3003,9 +3003,61 @@ block_15:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", oshi_check);
-
 void kabe_oshi_set();
+void oshi_set(PLW *wk, PLW *wk2, s16 arg2, u8 arg3);
+void oshi_check(PLW *a, PLW *b) {
+    u8 ia;
+    u8 ib;
+    HITBOX ba;
+    HITBOX bb;
+    s16 dy;
+    s16 xb;
+    s16 xa;
+    s32 push;
+    u8 side;
+
+    ia = a->hurt_idx[3];
+    ib = b->hurt_idx[3];
+    ba = a->box_tbl3[ia];
+    bb = b->box_tbl3[ib];
+    if (ia == 0 || ib == 0 || a->unk_15E || b->unk_15E) return;
+    if ((a->unk_004 == 1 && a->unk_005 == 2 && a->unk_006 == 3) || (b->unk_004 == 1 && b->unk_005 == 2 && b->unk_006 == 3)) return;
+    dy = (b->pos_y + bb.y);
+    dy -= (a->pos_y + ba.y);
+    if (dy < 0) dy = -dy;
+    dy = dy - (ba.h + bb.h);
+    if (dy >= 0) return;
+    xa = ba.x;
+    if (a->dir) xa = -xa;
+    xa += a->pos_x;
+    xb = bb.x;
+    if (b->dir) xb = -xb;
+    xb += b->pos_x;
+    xb -= xa;
+    if (xb < 0) {
+        xb = -xb;
+        side = 1;
+    } else {
+        side = 0;
+    }
+    xb -= (ba.w + bb.w);
+    if (xb > 0) return;
+    push = (s16)-xb;
+    a->unk_19B[0] = 1;
+    b->unk_19B[0] = 1;
+    if (*(u8 *)&a->unk_1E0) {
+        if (!*(u8 *)&b->unk_1E0) {
+            kabe_oshi_set(a, b, push);
+        } else {
+            kabe_oshi_set(b, a, push);
+        }
+    } else if (*(u8 *)&b->unk_1E0) {
+        kabe_oshi_set(b, a, push);
+    } else {
+        oshi_set(a, b, -xb, side);
+    }
+}
+
 void kabe_oshi_set(void *arg0, void *arg1, s32 arg2) {
 
     if (M2C_FIELD(arg0, u8 *, 0x1E0) == 1) {
@@ -3015,7 +3067,6 @@ void kabe_oshi_set(void *arg0, void *arg1, s32 arg2) {
     }
 }
 
-void oshi_set(PLW *wk, PLW *wk2, s16 arg2, u8 arg3);
 void oshi_set(PLW *wk, PLW *wk2, s16 arg2, u8 arg3) {
     s32 b;
     s32 a2;
