@@ -956,25 +956,23 @@
     "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
    },
    {
-    "id": "P167",
-    "order": 78.59,
+    "id": "P176",
+    "order": 78.6,
     "phase": "Q11",
     "size": "M",
     "status": "Ready",
     "depends": [
-     "P174",
-     "P175"
+     "P167"
     ],
-    "row": "Port / 3D",
+    "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md Native picture",
-     "port/FLIB.md Clay pipeline"
+     "docs/native-port.md Native fight (P167)",
+     "docs/native-port.md Parity with the recomp (P158, 2026-11-28)"
     ],
-    "title": "Native models and stages: flExecuteClay and cpExecuteClay in a fight",
-    "description": "Verify and fix any remaining flExecuteClay / cpExecuteClay / clay shader or render-state gaps when drawing stages and fighters in a fight (P68 script).",
-    "done_when": "A fight draws its stage and fighters natively with no stand-in, stub or hole on the model path, and the fight frame time with the P175 triangle shader blend is measured against PORT_HAL_TRI_XBLEND=0 (keep it on by default only if the fight keeps its 59.94 Hz headroom).",
-    "origin": "Split from P154 (2026-11-28)",
-    "note": "2026-12-01: split into P174 (host plAMO* + plVertexGetSize), P175 (remove draw_work_model_sub stand-in + title-path 3D), and P167 (fight stage/fighter clay verification)."
+    "title": "Native P68 parity: both PLW hashes differ from flip 1555 (order select)",
+    "description": "In the native P68 run (wasm2c) Sys mode, fight nodes and the Sys hash equal the recomp on every flip to 2589, but both PLW hashes differ from flip 1555 (order select completes at 1556) through the fight; hit-effect timing and the FIRST ATTACK sign differ in the pictures. Dump both PLWs at 1554-1556 (PORT_BOOT_RAMDUMP against the recomp's CVS2_PROBE_RAMDUMP), find the first differing fields and their writer, and fix the native cause (live arguments, adapters, host shims).",
+    "done_when": "Both PLW hashes equal the recomp on every flip of the P68 script to 2600, or each remaining difference is explained with its address and cause in docs/native-port.md.",
+    "origin": "P167 (2026-12-01)"
    },
    {
     "id": "P155",
@@ -1135,6 +1133,7 @@
    "P164",
    "P165",
    "P166",
+   "P167",
    "P168",
    "P169",
    "P170",

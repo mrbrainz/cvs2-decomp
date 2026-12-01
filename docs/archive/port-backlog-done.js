@@ -2292,6 +2292,27 @@
   "note": "2026-11-29: done. D16 made CS_Option_Work a CS_OPTION_WORK struct in src/ (cs_151DB0.c, net_1A1A30.c); the title_menu_matched.c glue in port/Makefile still declared it s8[], so the extracted .unk_00/.unk_18 accesses failed. The glue now declares extern CS_OPTION_WORK CS_Option_Work (title_slice.c keeps its 0x80-byte s8 definition, same size). titlegputest passes on title_a and title_b (HAL started, 60 frames each); frame-58 CPU/HAL RGB diff 148,108/286,720, in the known P80/P83 residual range. paritytest output identical to P158."
  },
  {
+  "id": "P167",
+  "order": 78.59,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P174",
+   "P175"
+  ],
+  "row": "Port / 3D",
+  "read": [
+   "docs/native-port.md Native picture",
+   "port/FLIB.md Clay pipeline"
+  ],
+  "title": "Native models and stages: flExecuteClay and cpExecuteClay in a fight",
+  "description": "Verify and fix any remaining flExecuteClay / cpExecuteClay / clay shader or render-state gaps when drawing stages and fighters in a fight (P68 script).",
+  "done_when": "A fight draws its stage and fighters natively with no stand-in, stub or hole on the model path, and the fight frame time with the P175 triangle shader blend is measured against PORT_HAL_TRI_XBLEND=0 (keep it on by default only if the fight keeps its 59.94 Hz headroom).",
+  "origin": "Split from P154 (2026-11-28)",
+  "note": "2026-12-01: split into P174 (host plAMO* + plVertexGetSize), P175 (remove draw_work_model_sub stand-in + title-path 3D), and P167 (fight stage/fighter clay verification). 2026-12-01 Done (5e0338e8): P68 runs natively to frame 2600 with 0 holes (0x3000 memory handles; live first argument through dispatch tables, parameterless dispatchers and static functions); stage clay (flExecuteClay, cpExecuteClay) and fighters draw, CPU = PORT_GPU=1 on 26 P68 and 11 title frames (region and point textures on the exact shader paths); fight CPU 5.2-5.5 ms a frame with the triangle shader blend vs 4.2-5.0 without, about 11 ms headroom, blend kept on. PLW divergence from flip 1555 filed as P176. docs/native-port.md Native fight (P167)."
+ },
+ {
   "id": "P170",
   "order": 78.6,
   "phase": "Q11",
