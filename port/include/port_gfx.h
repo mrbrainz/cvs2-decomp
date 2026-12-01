@@ -163,7 +163,7 @@ typedef struct {
 #define FL_CLAY_MAX 0x400
 /* flPS2Clay entry (0x170 on the PS2; PS2 offsets in the comments). */
 typedef struct {
-    uint32_t flags;     /* +00 create flags: 2 materials built once, 4 use the caller's MLCLAY in place */
+    uint32_t flags;     /* +00 create flags: 2 materials built once, 4 never re-created (host copies the MLCLAY for every value) */
     uint32_t type;      /* +04 MLCLAY type (0 = free) */
     uint32_t kind;      /* +08 MLCLAY kind */
     uint32_t state;     /* +0C flSystemRenderState at create / last execute */

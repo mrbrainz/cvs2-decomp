@@ -187,7 +187,7 @@ def pass_dispatch_args(text):
 
 
 # tu -> matched definitions replaced by a boot_slice.c stand-in
-STAND_INS = {'draw_13D3E0': ['draw_work_model_sub']}
+STAND_INS = {}   # P175: draw_work_model_sub runs its matched C (host_amo.c parses the models)
 # P153: the TU with the guest's main; include/port_guest_renames.h lets the host program own main()
 GUEST_MAIN_TU = 'flcreatetexturefrommemory'
 

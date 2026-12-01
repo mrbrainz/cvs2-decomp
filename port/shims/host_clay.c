@@ -107,7 +107,10 @@ static void clay_materials(FLClay *c) {
    handle (0x24 header at +0, strips at +0x30, vertices after the strips 16-aligned; +0x10 size, +0x14 handle) and
    later read back through flPS2GetMLCLAY; with flags & 4 the caller's buffers are used in place. Then flPS2CreateClay
    (shader select + sizes + VU packets: 0 -> release, return 0), material packets, texture list; returns index+1.
-   Host: no VU packets; the shader id is kept for flExecuteClay's family choice (clay_draw). */
+   Host: no VU packets; the shader id is kept for flExecuteClay's family choice (clay_draw). flPS2ConvClayData copies
+   the strips and vertices into the clay's packet handle (+0x1C) at create, so the PS2 never reads the caller's buffers
+   again; the host draws from the MLCLAY itself, so it copies them for every flags value (P175: ar.c creates with
+   flags 6 from frame memory that flReleaseFrame frees right after). */
 unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags) {
     FLClay *c;
     int i;
@@ -122,7 +125,7 @@ unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags) {
     c->kind = ml->kind;
     c->state = flSystemRenderState;
     c->ml = *ml;
-    if (!(flags & 4)) {
+    {   /* PS2: the +0x14 MLCLAY copy (flags without 4) or the +0x1C VU packets (always); host: one copy */
         int pb = (ml->pbytes + 15) & ~15, vb = (ml->vbytes + 15) & ~15;
         unsigned char *p;
         c->size = 0x30 + pb + vb;
