@@ -956,25 +956,6 @@
     "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
    },
    {
-    "id": "P176",
-    "order": 78.6,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "P167"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md Native fight (P167)",
-     "docs/native-port.md Parity with the recomp (P158, 2026-11-28)"
-    ],
-    "title": "Native P68 parity: both PLW hashes differ from flip 1555 (order select)",
-    "description": "In the native P68 run (wasm2c) Sys mode, fight nodes and the Sys hash equal the recomp on every flip to 2589, but both PLW hashes differ from flip 1555 (order select completes at 1556) through the fight; hit-effect timing and the FIRST ATTACK sign differ in the pictures. Dump both PLWs at 1554-1556 (PORT_BOOT_RAMDUMP against the recomp's CVS2_PROBE_RAMDUMP), find the first differing fields and their writer, and fix the native cause (live arguments, adapters, host shims).",
-    "done_when": "Both PLW hashes equal the recomp on every flip of the P68 script to 2600, or each remaining difference is explained with its address and cause in docs/native-port.md.",
-    "origin": "P167 (2026-12-01)"
-   },
-   {
     "id": "P155",
     "order": 78.7,
     "phase": "Q11",
@@ -998,7 +979,7 @@
     "order": 78.9,
     "phase": "Q11",
     "size": "XL",
-    "status": "Blocked",
+    "status": "Ready",
     "depends": [
      "P153",
      "P161"
@@ -1009,7 +990,8 @@
      "CONTEXT.md Status"
     ],
     "title": "Native full game: no holes once the decompilation is complete",
-    "description": "Blocked on the research backlog matching targets: 190 game functions are still INCLUDE_ASM (2026-11-27; 55 of them ran in the P65/P68/P87 coverage). Any that stays unmatched needs a written host body checked against the recomp.",
+    "description": "Game code is 100% matched (D44, 0 game INCLUDE_ASM). Two game functions are still holes in the wasm build: CS_PauseMove072 and CS_PauseMove082 (src/cs_2DACE0.c, pause menu) are matched as MWCC inline asm bodies and need written host bodies checked against the recomp; library asm runs through shims (docs/native-port.md section 5). Then a strict-hole run of every mode.",
+    "note": "2026-12-01: Blocked -> Ready after D44 (P176 check); build hole report: asm 2 (the two above), asm-lib 198, lib-c 192, libc 24.",
     "done_when": "A strict-hole native run plays every mode with no hole reached.",
     "origin": "P130 native source port plan (2026-11-27)"
    },
@@ -1142,6 +1124,7 @@
    "P173",
    "P174",
    "P175",
+   "P176",
    "P23",
    "P24",
    "P25",

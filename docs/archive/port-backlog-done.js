@@ -2332,6 +2332,26 @@
   "origin": "P166 frame comparison (2026-11-28)"
  },
  {
+  "id": "P176",
+  "order": 78.6,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P167"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Native fight (P167)",
+   "docs/native-port.md Parity with the recomp (P158, 2026-11-28)"
+  ],
+  "title": "Native P68 parity: both PLW hashes differ from flip 1555 (order select)",
+  "description": "In the native P68 run (wasm2c) Sys mode, fight nodes and the Sys hash equal the recomp on every flip to 2589, but both PLW hashes differ from flip 1555 (order select completes at 1556) through the fight; hit-effect timing and the FIRST ATTACK sign differ in the pictures. Dump both PLWs at 1554-1556 (PORT_BOOT_RAMDUMP against the recomp's CVS2_PROBE_RAMDUMP), find the first differing fields and their writer, and fix the native cause (live arguments, adapters, host shims).",
+  "done_when": "Both PLW hashes equal the recomp on every flip of the P68 script to 2600, or each remaining difference is explained with its address and cause in docs/native-port.md.",
+  "origin": "P167 (2026-12-01)",
+  "note": "2026-12-01 Done: the PLWs were equal; only frame-heap pointers differed (PLW+0x54C data_base first, at 1555 by load_player), by 0x680 plus the host heap base. The retail ps2CriadxInit takes 0x668 bytes (dv_fcprm+0x8) the host shim never took: port_flInitialize now takes them, and the slice's PLW hash maps heap pointers at PLW pointer fields to the PS2 heap (0x800000). Sys mode, fight nodes, Sys and both PLW hashes equal on every flip to 2589; title paritytest equal. Picture: native shot N = recomp PNG N+3 (capture point). docs/native-port.md Native fight."
+ },
+ {
   "id": "P171",
   "order": 78.61,
   "phase": "Q11",
