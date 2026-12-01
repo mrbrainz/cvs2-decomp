@@ -325,11 +325,52 @@ plugins as they are, but means writing flib's packet builders, which the shims r
 - **Cost** (wasm2c, headless with readback every frame, so GPU time is serialised; frames 0-701, 3 runs each):
   24.2-24.4 s with `PORT_HAL_TRI_XBLEND=0` (fixed-function triangle blending; snap 5 still on) against 24.9-25.2 s
   exact: +0.6-1.0 s over the 243 3D frames, about 3 ms a frame at most, from 9,013 against 3,443 target copies.
-  Snap 5 alone costs about 0.25 s; a first stamp that ran the exact test on every pixel cost 2.8 s. A fight is not
-  reachable natively yet (P167), so the fight cost is not measured; `PORT_HAL_TRI_XBLEND=0` turns the triangle
-  shader blend off for that measurement.
+  Snap 5 alone costs about 0.25 s; a first stamp that ran the exact test on every pixel cost 2.8 s. The fight cost is in
+  "Native fight (P167)"; `PORT_HAL_TRI_XBLEND=0` turns the triangle shader blend off.
 - **Makefile.** `port_hal.h` was a prerequisite of only two shim objects; `host_draw.o` and `host_gpu_front.o` kept
   the old 52-byte struct after the change. It is now a prerequisite of every shim object.
+
+### Native fight (P167, 2026-12-01)
+
+- **Reaches and finishes the P68 fight.** The native slice (wasm2c) runs the whole P68 script to frame 2600 with 0
+  holes: Sys mode, fight nodes and the Sys hash equal the recomp's `trace.csv` on every flip (2,589 flips compared);
+  both PLW hashes still differ from flip 1555 (order select, not traced; P176). Four causes stopped it before:
+  - **System memory handles.** `host_mem.c` had 512; `mflInit` gives `plmemInit` 0x3000 (`src/mflinit.c`). The fight
+    holds 686 at once (host clay copies every MLCLAY into one, P175). Now 0x3000; `PORT_BOOT_TRACE` prints the peak.
+  - **Dispatch through a parameterless function.** `stage_wk_move(void) { stage_wk_jmp_tbl__170[stage_type](); }`
+    leaves `Work_move`'s work in `$a0` for `st05_00_move(wk)`; natively it passed 0 and wrote address 2 (frame 1772).
+    `live_args.py rewrite_indirect` gives such a function (first call a zero-argument table call, 68 in `src/`) a K&R
+    parameter `port_a0` that it passes on.
+  - **Calls through tables and pointers.** Every zero-argument `tbl[i]()` / `(*p)()` inside a function with an integer
+    or pointer first parameter now passes it (1,569 sites; a float first parameter is in `$f12`, skipped), including
+    `if (...)`/`return` forms and `(void)`-declared tables (unprototyped in the native copy). This replaces
+    `wasm_fix.pass_dispatch_args`, which saw only statement calls and skipped `(void)` tables.
+  - **Static functions.** The direct-call rule skipped `static` callers and callees: cmd.c `btn_check_next(arg0)` ->
+    `check_until()` got `port_live_arg` 0 and wrote address 1 (frame 1856). Static definitions now take part per TU
+    (2,237 direct sites, was 1,934), and a TU prototype `f(void);` of a rewritten callee becomes `f();`
+    (`ad_35E570` `Push_work`).
+- **Picture.** Frames 1780-2598 draw the ice stage (st05 clay: 90,618 `flExecuteClay` calls over frames 1772-2600;
+  effect models through `cpExecuteClay`, 777 calls, 1,890 `flps0600` triangles; neither runs before the fight), both
+  fighters (flTransSS tiles), the HUD and effects; against the recomp's frame 2000 the scene matches but hit-effect timing and the FIRST ATTACK sign
+  differ (the PLW divergence above).
+- **CPU = `PORT_GPU=1` in the fight.** Region-clamped and point-sampled textures had stayed on the interpolated GPU
+  path: 232-741 pixels a fight frame differed on the fighters. Native sprites (snap 4) now repeat `sample()` for
+  point sampling too, and region-clamped sprites and triangles (snap 4 and 5) send u, v as texels of the whole
+  texture (u * w is exact for power-of-two sizes, so the shader's u0 + (u1 - u0) * r is the CPU's u * w bit for bit)
+  with the region as `wrap_u`/`wrap_v` 2 and `umin..vmax`; each tap is clamped to the region and read from the
+  region-only upload. 26 sampled P68 frames (800-2598, select, versus and fight) and 11 title frames: 0 pixels differ.
+- **Frame time.** Each textured triangle hashed its whole texture byte by byte (`port_gpu_texture`): 145 ms of CPU
+  work a fight frame. Lookups are now memoised until a texture call (`port_tex_epoch`, host_tex.c: create, lock,
+  unlock, reload, release) and the hash takes 8-byte words: 4.2-5.5 ms. `PORT_BOOT_TIMING_FROM=1772` times the fight
+  only (wasm2c, headless, readback every frame, 827 frames, 3 runs each): triangle shader blend on 5.2-5.5 ms median,
+  p99 6.9-7.1; `PORT_HAL_TRI_XBLEND=0` 4.2-5.0 ms, p99 5.9-6.7; wall time 16.66-17.10 ms a frame in both (paced to the
+  59.94 Hz tick). The blend keeps about 11 ms of headroom, so it stays on by default.
+- **Run.** From `port/`, after `make bootslice-native`: a directory with `save/mc0`, `save/mc1` copied from
+  `recomp/mc0`, `recomp/mc1`, then `PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR=<disc/PS2>
+  PORT_BOOT_PAD="$(cat recomp/p68_fight.pad)" PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv
+  <wasm2c>/boot_slice` (add `PORT_GPU=1`, `PORT_BOOT_SHOTS=...`, `PORT_BOOT_TIMING=1 PORT_BOOT_TIMING_FROM=1772`), and
+  `tools/parity.py trace` against the recomp P68 `trace.csv`. `WASM_SRC=<dir>` builds from a copy of `src/` when another
+  session is editing it.
 
 ### Parity with the recomp (P158, 2026-11-28)
 
@@ -401,7 +442,7 @@ native run stays in character select (Sys mode 01010102, the recomp 02010102) an
 nodes 0 from 1770). The esel functions wait for their match (D38, user decision), then models (P167). 2026-11-30, with
 `esel_init_sub` matched: Sys mode is equal to flip 1768 and both PLW hashes and fight nodes to 1554; the native run
 leaves character select at frame 1376-1378 and then stays in order select at the `oder_sel_sub` hole (first frame
-1554; native 01020102, recomp 02020102 from 1769). 2026-11-30, with `oder_sel_sub` matched (try/scratch/d38f/fight): order select completes (both order steps 3 at frame 1556); Sys mode equal to 1768, PLW hashes to 1554, Sys hash differs from 1726; native reaches the fight mode 02020102 at frame 2213 (recomp 1769, cause of the 444-frame delay not traced) and stops at 2217 on a write to address 0x2 after the fight holes `oshi_check`, `sign_control`, `camera_set_on_player_grid`, `cptrans_shd` (`dm03_id06_move` at 1941). The delay was `Game_demo_cut`, matched `void` so its result (the versus-screen skip) read 0 natively; with the demo_cut wrappers returning their value (a4d6f588; class D39) Sys mode and fight nodes are equal on every flip to 1771 and the run stops at 1772 on the same write. The figures above are the runs before those changes. New causes
+1554; native 01020102, recomp 02020102 from 1769). 2026-11-30, with `oder_sel_sub` matched (try/scratch/d38f/fight): order select completes (both order steps 3 at frame 1556); Sys mode equal to 1768, PLW hashes to 1554, Sys hash differs from 1726; native reaches the fight mode 02020102 at frame 2213 (recomp 1769, cause of the 444-frame delay not traced) and stops at 2217 on a write to address 0x2 after the fight holes `oshi_check`, `sign_control`, `camera_set_on_player_grid`, `cptrans_shd` (`dm03_id06_move` at 1941). The delay was `Game_demo_cut`, matched `void` so its result (the versus-screen skip) read 0 natively; with the demo_cut wrappers returning their value (a4d6f588; class D39) Sys mode and fight nodes are equal on every flip to 1771 and the run stops at 1772 on the same write. 2026-12-01 (P167): the run goes on to frame 2600 with Sys mode, fight nodes and the Sys hash equal on every flip ("Native fight (P167)"). The figures above are the runs before those changes. New causes
 in the dumps at 790-795, besides the title-path ones:
 
 | Data | Cause |
