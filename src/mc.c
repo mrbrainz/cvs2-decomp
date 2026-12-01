@@ -624,12 +624,147 @@ static void no_vm_err_sub(void) {
     mc_r_no = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", data_load_sub);
+s32 Vms_exist_check(M2C_UNK, s32);
+extern s8 mc_id;
+M2C_UNK data_load_sub(s32 type, s32 port);
+M2C_UNK data_load_sub(s32 type, s32 port) {
+    s32 r;
+    s16 *st;
+    s32 kind;
+
+    port = type;
+    kind = mc_w[2] & 0xF0;
+    switch (kind) {
+    case 0x0:
+    case 0x20:
+    case 0x30:
+    case 0x60:
+        type = 0;
+        break;
+    case 0x40:
+        type = 1;
+        break;
+    case 0x70:
+        type = 0x1B;
+        break;
+    }
+    st = (s16 *)((u8 *)Sys + 0x16);
+    switch (*st) {
+    case 0:
+        *st += 1;
+        vms_routine = 0;
+        /* fallthrough */
+    case 1:
+        if (port < 2) {
+            mc_mes_no = 0x2B;
+        } else {
+            mc_mes_no = 0x36;
+        }
+        switch (Vms_exist_check(type, port)) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(Sys, s16 *, 0x16) += 1;
+            vms_routine = 0;
+            break;
+        case -255:
+        e255:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x3C;
+            break;
+        case -253:
+        e253:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x2A;
+            break;
+        case -251:
+        case -252:
+        e251:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            switch (mc_w[2] & 0xF0) {
+            case 0x0:
+                mc_mes_no = 0xF;
+                break;
+            case 0x20:
+            case 0x30:
+                mc_mes_no = 0x15;
+                break;
+            case 0x40:
+                mc_mes_no = 0x17;
+                break;
+            case 0x60:
+                mc_mes_no = 0x20;
+                break;
+            case 0x70:
+                mc_mes_no = 0x26;
+                break;
+            }
+            break;
+        case -191:
+        e191:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0x1D;
+            break;
+        default:
+        edef:
+            M2C_FIELD(Sys, s16 *, 0x10) = 6;
+            mc_mes_no = 0xB;
+            break;
+        }
+        break;
+    case 2:
+        if (port < 2) {
+            mc_mes_no = 5;
+        } else {
+            mc_mes_no = 0x37;
+        }
+        switch (kind) {
+        case 0x0:
+            r = bupLoadData(port);
+            break;
+        case 0x20:
+        case 0x30:
+            r = bupLoadEditColor(port, mc_id);
+            break;
+        case 0x40:
+            r = bupLoadNetfile(port);
+            break;
+        case 0x60:
+            r = bupLoadEditGroove(port, mc_id);
+            break;
+        case 0x70:
+            r = -100;
+            break;
+        }
+        switch (r) {
+        case -1:
+            break;
+        case 0:
+            M2C_FIELD(Sys, s16 *, 0x10) = 8;
+            mc_w[3] = 1;
+            if (!(mc_w[2] & 0xF0)) {
+                CS_ConfigSet();
+            }
+            break;
+        case -255:
+            goto e255;
+        case -253:
+            goto e253;
+        case -251:
+            goto e251;
+        case -191:
+            goto e191;
+        default:
+            goto edef;
+        }
+        break;
+    }
+}
 
 extern s32 vms_routine;
 s32 bupLoadReplayInfo(s32, s32);
-static void data_load_sub2(s8 unused0, s32 unused1);
-static void data_load_sub2(s8 unused0, s32 unused1) {
+static void data_load_sub2(s32 unused0, s32 unused1);
+static void data_load_sub2(s32 unused0, s32 unused1) {
     s32 port = mc_w[1];
     switch (M2C_FIELD(Sys, s16 *, 0x16)) {
     case 0:
@@ -683,12 +818,12 @@ static void data_load_sub2(s8 unused0, s32 unused1) {
 }
 
 extern s8 mc_w[8];
-M2C_UNK data_load_sub(s8, s32);
-static void data_load_sub2(s8 unused0, s32 unused1);
+M2C_UNK data_load_sub(s32 type, s32 port);
+static void data_load_sub2(s32 unused0, s32 unused1);
 static void mc_loading_sub(void);
 static void mc_loading_sub(void) {
     s32 temp_a1;
-    s8 port;
+    s32 port;
 
     temp_a1 = mc_w[2] & 0xF0;
     port = mc_w[1];
@@ -2581,7 +2716,6 @@ s32 auto_save00(void) {
     return 1;
 }
 
-s32 Vms_exist_check(M2C_UNK, s32);
 s32 auto_save01(void);
 s32 auto_save01(void) {
     extern s32 msg_no;
