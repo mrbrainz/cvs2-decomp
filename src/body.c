@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 recover_hp_calc(void);
 static s32 recover_hp_calc_s(PLW *wk);
 void training_check(void);
 s32 VersusResult();
@@ -1633,7 +1634,20 @@ static void pl_hp_recover(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc);
+s32 recover_hp_calc(void) {
+#pragma divbyzerocheck on
+    SYS *s = Sys;
+    s32 t;
+    s32 r;
+    if (s->unk_033[6] == 3) {
+        return 1600;
+    }
+    if (*(s16 *)((u8 *)s + 0x10C) >= 0) { t = (s16)((*(s16 *)((u8 *)s + 0x10C) + 1) * 300 / (*(s16 *)((u8 *)&round_timer_type_tbl + s->unk_033[6] * 2) + 1) / 10); } else { t = 0; }
+    r = t * 4;
+    r += t;
+    return (s16)((r + r * 4) * 4);
+}
+#pragma divbyzerocheck off
 
 extern s16 bonus_pts_tbl__1051[4];
 static s32 recover_hp_calc_s(PLW *wk) {
