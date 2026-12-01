@@ -100,7 +100,48 @@ INCLUDE_ASM("asm/nonmatchings/svm", SurvivalClearDemo);
 
 INCLUDE_ASM("asm/nonmatchings/svm", suv_stage_set);
 
-INCLUDE_ASM("asm/nonmatchings/svm", Dc13_model_set);
+void dc13_mv();
+extern u8 model_work[];
+typedef struct {
+    u8 u0, u1, u2, u3, u4, u5, u6, u7;
+} Dc13SetData;
+extern Dc13SetData set_data_tbl[];
+extern Dc13SetData set_data_tbl2[];
+
+void Dc13_model_set(void);
+void Dc13_model_set(void) {
+    s32 var_s0;
+    s32 var_s1;
+    Dc13SetData *var_s2;
+    PLW *temp_v0;
+
+    sel_item00_set();
+    if (Sys->unk_03B[0x13] == 0) {
+        var_s2 = set_data_tbl;
+        var_s1 = 0x40;
+    } else {
+        var_s2 = set_data_tbl2;
+        var_s1 = 0x26;
+    }
+    for (var_s0 = 0; var_s0 < var_s1; var_s0++, var_s2++) {
+        temp_v0 = (void *) (Pull_work(0, 5, 0));
+        if (temp_v0 == 0) {
+            break;
+        }
+        temp_v0->move = (void (*)(PLW *)) dc13_mv;
+        temp_v0->unk_002 = 1;
+        temp_v0->step = var_s2->u0;
+        temp_v0->unk_088 = temp_v0->step;
+        temp_v0->unk_02C = model_work + 0x40;
+        temp_v0->unk_023 = var_s2->u1;
+        temp_v0->unk_020 = var_s2->u2;
+        temp_v0->unk_021 = var_s2->u3;
+        M2C_FIELD(temp_v0, s32 *, 0x90) = var_s2->u4;
+        M2C_FIELD(temp_v0, s32 *, 0x94) = var_s2->u5;
+        M2C_FIELD(temp_v0, s32 *, 0x98) = var_s2->u6;
+        temp_v0->link = (Sys->unk_03B[0xC8] == 1) ? player_work : &player_work[1];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/svm", Dc13_result_set);
 
@@ -126,7 +167,54 @@ INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv08);
 
 INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv09);
 
-INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0a);
+void dc13_mv0a(PLW *arg0);
+void dc13_mv0a(PLW *arg0) {
+    f32 var_f0;
+    s16 temp_v1_2;
+    s8 temp_a2;
+    s8 temp_v1;
+    PLW *temp_a1;
+
+    temp_a2 = Sys->unk_03B[0x13];
+    temp_a1 = arg0->link;
+    if (((temp_a2 == 0) && (Sys->unk_03B[0xCD] == 0)) || ((temp_a2 != 0) && (M2C_FIELD(temp_a1, s16 *, 0x546) < 0x64))) {
+        Push_work();
+        return;
+    }
+    temp_v1 = arg0->unk_004;
+    switch (temp_v1) {
+    case 0:
+        arg0->unk_004 = temp_v1 + 1;
+        arg0->unk_002 = 0;
+        arg0->disp_flags |= 1;
+        arg0->timer = 0xA;
+        if (arg0->unk_020 != 0) {
+            var_f0 = -8.0f;
+        } else {
+            var_f0 = 8.0f;
+        }
+        arg0->unk_034 = var_f0;
+        arg0->unk_038 = -8.85f;
+        arg0->unk_058 = -8.0f / (f32) arg0->timer;
+        if (arg0->unk_020 != 0) {
+            arg0->unk_058 = -arg0->unk_058;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(Sys, s16 *, 0x14) == 2) {
+            arg0->unk_002 = 1;
+            arg0->unk_034 += arg0->unk_058;
+            temp_v1_2 = arg0->timer - 1;
+            arg0->timer = temp_v1_2;
+            if (temp_v1_2 <= 0) {
+                arg0->unk_004 += 1;
+            }
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0b);
 
