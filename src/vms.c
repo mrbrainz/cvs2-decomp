@@ -653,7 +653,7 @@ extern u16 mc_icon_size[][4];
 s32 ps2McWrite(s32, s32, u32);
 s32 ps2McMkdir(s32, s32, char *);
 s32 LoadBusyCheck(void);
-void icon_title_set(s32);
+void icon_title_set(u32 arg0);
 s32 Vms_save_data(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 *slot;
     s32 r;
@@ -1501,9 +1501,62 @@ void icon_load_req(s32 arg0) {
     LoadBinReq((vms_keep + (*(mc_icon_idx + arg0) * 4)) | 0x30000, target_ptr);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", icon_title_set);
-
 extern int sprintf(char *, const char *, ...);
+extern char *strcpy(char *, const char *);
+extern char *rep_ttl[];
+extern char anon_1121[];
+extern char anon_1122[];
+extern char anon_1123[];
+extern char anon_1124[];
+extern u8 bgcolor[];
+extern u8 lightdir[];
+extern u8 lightcol[];
+extern u8 ambient[];
+void icon_title_set(u32 arg0) {
+    char title[0x30];
+    char name[0x30];
+    u8 *p;
+
+    p = (u8 *)target_ptr;
+    strcpy(title, anon_1121);
+    *(s16 *)(p + 6) = 0x20;
+    switch (arg0) {
+    default:
+        strcpy(name, anon_1122);
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        sprintf(name, anon_1123, rep_ttl[arg0 - 2]);
+        break;
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+        sprintf(name, anon_1123, rep_ttl[arg0 - 12]);
+        break;
+    }
+    sprintf((char *)(p + 0xC0), anon_1124, title, name);
+    *(s32 *)(p + 0xC) = 0x40;
+    memcpy(p + 0x10, bgcolor, 0x40);
+    memcpy(p + 0x50, lightdir, 0x30);
+    memcpy(p + 0x80, lightcol, 0x30);
+    memcpy(p + 0xB0, ambient, 0x10);
+}
+
 extern char anon_1124[];
 extern char anon_1130_003E3228[];
 extern char *mc_data_name[];
