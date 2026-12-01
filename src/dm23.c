@@ -2,6 +2,7 @@
 #include "plw.h"
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
+void dm23_mes_move(void);
 static void dm23_cam_move(void);
 static void dm23_work_calc(PLW *wk);
 static void dm23_work_mov(PLW *wk);
@@ -276,7 +277,35 @@ static s32 dm23_mes_init(void) {
     return nfInit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_mes_move);
+M2C_UNK dm_mes_put00(s32, s32, s32);
+void dm23_mes_move(void) {
+    struct dm23_entry { s16 delay; u8 code; s8 flag; };
+    s32 off;
+    struct dm23_entry *e;
+    s16 *p = &M2C_FIELD(Sys, s16 *, 0x14);
+    s8 flag;
+    s16 code;
+    s16 win;
+
+    if (*p < 0) return;
+    if ((s16)(--*p) == 0) {
+        M2C_FIELD(Sys, s16 *, 0x12) += 1;
+        M2C_FIELD(Sys, s16 *, 0x14) = ((struct dm23_entry **)dm23_mes_tbl)[M2C_FIELD(Sys, s16 *, 0xA)][M2C_FIELD(Sys, s16 *, 0x12)].delay;
+        if (M2C_FIELD(Sys, s16 *, 0x14) < 0) return;
+    }
+    off = M2C_FIELD(Sys, s16 *, 0x12) * 4;
+    e = (struct dm23_entry *)(off + (s32)((struct dm23_entry **)dm23_mes_tbl)[M2C_FIELD(Sys, s16 *, 0xA)]);
+    if (e->flag >= 0) {
+        flag = e->flag;
+        code = e->code;
+        if (flag == 1) {
+            win = 0;
+        } else {
+            win = 3;
+        }
+        dm_mes_put00(code, flag, win);
+    }
+}
 
 static void dm23_work_ini(PLW *wk);
 typedef struct { u8 a[4]; } ws_tbl;
