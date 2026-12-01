@@ -73,7 +73,7 @@ static void ef_fire_move(void *arg0) {
 typedef struct { u8 *a; u8 *b; } FireDtEnt;
 extern struct { FireDtEnt *tbl; u32 col; } dt_tbl_00387DC0[];
 extern u8 model_work[];
-void ef_fire_sub_ini(PLW *wk);
+static void ef_fire_sub_ini(PLW *wk);
 void ef_fire_int(PLW *wk);
 void ef_fire_int(PLW *wk) {
     PLW *ow;
@@ -162,4 +162,22 @@ void ef_fire_ers(void) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_179780", ef_fire_sub_ini);
+static void ef_fire_sub_ini(PLW *wk) {
+    typedef struct { f32 x, y, z; } FireV3;
+    s32 sign;
+    s32 p;
+    PLW *ow;
+    u8 *hit;
+
+    ow = wk->owner;
+    hit = ow->cd->hit;
+    p = *(s32 *)(hit + 0x18);
+    p = (s32)hit + p;
+    p += ow->frame->unk_0F[2] * 16;
+    wk->dir = 0;
+    sign = ow->dir;
+    sign = (s8)((sign == 0) ? 1 : -1);
+    *(FireV3 *)&wk->pos_fx_x = *(FireV3 *)&ow->pos_fx_x;
+    wk->pos_x += sign * *(s16 *)(p + wk->unk_023 * 4);
+    wk->pos_y += *(s16 *)((wk->unk_023 << 2) + p + 2);
+}

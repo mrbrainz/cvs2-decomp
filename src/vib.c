@@ -105,7 +105,33 @@ void Vib_init(void) {
     } while (var_s0 < 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vib", Vib_req);
+void Vib_req(s32 no, s32 kind);
+void Vib_req(s32 no, s32 kind) {
+    extern CS_PAUSE_WORK CS_Pause_Work;
+    extern CS_TRAIN_WORK CS_Train_Work;
+    extern CS_OPTION_WORK CS_Option_Work;
+    extern s8 USER_PL_ID;
+    s8 mode;
+
+    mode = Sys->unk_03B[0xB];
+if (mode != 7) {
+if (CS_Pause_Work.unk_00 != 0 || mode != 3 || (CS_Pause_Work.unk_01 & (1 << no)) || CS_Train_Work.unk_00[2] == 4) {
+if (mode == 5) {
+if (USER_PL_ID != no) {
+return;
+}
+no = 0;
+}
+if (((s32 (*)[2])Vib_work)[no][0] == 0 || ((s32 *)(Vib_work + 4))[no * 2] >= kind) {
+if (CS_Option_Work.unk_00[7] & (1 << no)) {
+((s32 (*)[2])Vib_work)[no][0] = -1;
+((s32 *)(Vib_work + 4))[no * 2] = kind;
+return;
+}
+}
+}
+}
+}
 
 s32 scePadSetActDirect(s32, s32, u8 *);
 void Vib_stop(void);
