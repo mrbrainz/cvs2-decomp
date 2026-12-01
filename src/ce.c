@@ -2305,10 +2305,23 @@ void omake_sub_mess02(f32 arg0) {
     mes_window_sub(144.0f, arg0 - 4.0f, 5.1f, -1, 46.0f, 28.0f);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess04);
+s32 sprintf(char *, const char *, ...);
+extern char anon_1571[];
+extern char anon_1572[];
+void omake_sub_mess04(f32 arg0);
+void omake_sub_mess04(f32 arg0) {
+    u8 buf[8];
+    if (color_edit_work.bytes[0xF] == 0) {
+        sprintf((char *)buf, anon_1571, color_edit_work.bytes[0xF]);
+    } else {
+        sprintf((char *)buf, anon_1572, color_edit_work.bytes[0xF]);
+    }
+    nfDisp((char *)buf, 152.0f, arg0, 3.0f);
+    { f32 w = 42.0f; mes_window_sub(146.0f, arg0 - 2.0f, 5.0f, 0xFF000000, w, 24.0f); }
+    mes_window_sub(144.0f, arg0 - 4.0f, 5.1f, -1, 46.0f, 28.0f);
+}
 
 typedef struct { char *p[3]; } CeNames3;
-s32 sprintf(char *, const char *, ...);
 extern char anon_1604[];
 extern char anon_1605[];
 extern CeNames3 anon_1579;
@@ -2350,7 +2363,7 @@ void omake_sub_mess05(s8 no, f32 arg0) {
         n++;
     }
     { f32 y1 = arg0 - 2.0f; f32 w1 = 62.0f; mes_window_sub(146.0f, y1, 5.0f, 0xFF000000, w1, 64.0f); }
-    { f32 x2 = 144.0f; mes_window_sub(x2, arg0 - 4.0f, 5.1f, -1, 66.0f, 68.0f); }
+    { f32 x2 = 144.0f; f32 y2 = arg0 - 4.0f; f32 z2 = 5.1f; mes_window_sub(x2, y2, z2, -1, 66.0f, 68.0f); }
 }
 
 void omake_sub_messxx(void) {
