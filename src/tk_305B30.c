@@ -640,4 +640,133 @@ xdec:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_lever_ck4);
+extern u16 wait__477;
+s32 tk_lever_ck4(u8 *arg0, u8 arg1, s32 arg2, s8 *arg3);
+s32 tk_lever_ck4(u8 *arg0, u8 arg1, s32 arg2, s8 *arg3) {
+    s32 cnt;
+    u8 v;
+    u8 old;
+    M2C_UNK var_s4;
+    M2C_UNK var_s5;
+    s32 temp_s0;
+
+    old = arg2;
+    temp_s0 = old & 0xFF;
+    if (((temp_s0 == 0) | (temp_s0 == 2)) != 0) {
+        var_s4 = 1;
+        var_s5 = 2;
+    } else {
+        var_s4 = 4;
+        var_s5 = 8;
+    }
+    if (tk_sw_on_ck(var_s4) != 0) {
+        wait__477 = 0x14;
+        goto dec;
+    }
+    if (tk_sw_on_ck(var_s5) != 0) {
+        wait__477 = 0x14;
+        goto inc;
+    }
+    if (wait__477 != 0) {
+        wait__477 -= 1;
+        return 0;
+    }
+    if (tk_sw_new_ck(var_s4) != 0) {
+        wait__477 = 0xA;
+        goto dec;
+    }
+    if (tk_sw_new_ck(var_s5) != 0) {
+        wait__477 = 0xA;
+        goto inc;
+    }
+    return 0;
+inc:
+    old = *arg0;
+    cnt = 0;
+    v = old;
+    if (temp_s0 < 2) {
+        while (1) {
+            if (v == arg1) {
+                v = 0;
+            } else {
+                v++;
+            }
+            if (arg3[v] == 0) {
+                break;
+            }
+            cnt++;
+            if (cnt > arg1) {
+                break;
+            }
+        }
+    } else {
+        while (1) {
+            if (v == arg1) {
+                v = arg1;
+            } else {
+                v++;
+            }
+            if (arg3[v] == 0) {
+                break;
+            }
+            cnt++;
+            if (cnt > arg1) {
+                break;
+            }
+        }
+    }
+    if (old == v) {
+        return 0;
+    }
+    *arg0 = v;
+    if (temp_s0 & 1) {
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else {
+        Sound_Heart_SYSTEM(0, 0x90);
+    }
+    return 1;
+dec:
+    old = *arg0;
+    cnt = 0;
+    v = old;
+    if (temp_s0 < 2) {
+        while (1) {
+            if (!v) {
+                v = arg1;
+            } else {
+                v--;
+            }
+            if (arg3[v] == 0) {
+                break;
+            }
+            cnt++;
+            if (cnt > arg1) {
+                break;
+            }
+        }
+    } else {
+        while (1) {
+            if (!v) {
+                return 0;
+            }
+            v--;
+            if (arg3[v] == 0) {
+                break;
+            }
+            cnt++;
+            if (cnt > arg1) {
+                break;
+            }
+        }
+    }
+    if (old == v) {
+        return 0;
+    }
+    *arg0 = v;
+    if (temp_s0 & 1) {
+        Sound_Heart_SYSTEM(0, 0x90);
+    } else {
+        Sound_Heart_SYSTEM(0, 0x90);
+    }
+    return 1;
+}
