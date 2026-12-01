@@ -17,7 +17,32 @@ void AR_camera_init(void) {
     flSetRenderState(0x18, (s32) (void *)acr_viewport);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_texture_work_start);
+extern s32 (*plmalloc)(s32);
+typedef struct { s32 unk0; s32 unk4; } PalWorkEntry;
+extern PalWorkEntry PalWork[];
+extern s32 PalWorkPtr;
+extern s32 TexWork[];
+extern s32 TexWorkPtr;
+void AR_texture_work_start(void);
+void AR_texture_work_start(void) {
+    PalWorkEntry *p;
+    s32 i;
+    s32 *t;
+    s32 m;
+    t = TexWork;
+    for (i = 0; i < 0x80; i++) {
+        *t++ = m = -1;
+    }
+    p = PalWork;
+    for (i = 0; i < 0x40; i++) {
+        p->unk0 = m;
+        p->unk4 = 0;
+        p++;
+    }
+    TexWorkPtr = 0;
+    PalWorkPtr = 0;
+    memset((s32) (void *)TexCtrlWork.v_u8, m, 0xC00);
+}
 
 
 extern s32 TexWork[];
@@ -50,7 +75,6 @@ void AR_free_texture_all(void) {
     flCompact();
 }
 
-typedef struct { s32 unk0; s32 unk4; } PalWorkEntry;
 extern PalWorkEntry PalWork[];
 extern s32 PalWorkPtr;
 void AR_free_palette_all(void) {
@@ -105,7 +129,6 @@ s32 AR_load_texture_memory(s32 arg0, void *arg1) {
     return 0;
 }
 
-extern s32 (*plmalloc)(s32);
 s32 AR_load_texture_once_memory(s32 arg0, void *arg1);
 s32 AR_load_texture_once_memory(s32 arg0, void *arg1) {
     s8 *var_s0;
