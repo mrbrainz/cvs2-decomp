@@ -202,7 +202,121 @@ void pls1a_mov1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1a", pls1a_int);
+void pls1a_int(PLW *wk);
+void pls1a_int(PLW *wk) {
+    PLW *ow;
+    u8 *ch;
+    PLW *opp;
+    s32 ofs;
+    u8 *anim;
+    s16 dx;
+
+    ow = wk->owner;
+    opp = ow->opp;
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    ofs = 0;
+    wk->cd = ow->cd;
+    wk->unk_054_bits = 0;
+    wk->unk_058_bits = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&ow->pos_fx_x;
+    wk->alpha = 1.0f;
+    wk->disp_flags = ow->disp_flags;
+    wk->disp_flags |= 0x20;
+    *(V3f *)&wk->unk_048 = *(V3f *)&ow->unk_048;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = ow->disp_prio;
+    wk->dir = ow->dir;
+    anim = ow->cd->anim;
+    ch = &anim[M2C_FIELD(anim, s32 *, 0xC)];
+    switch (wk->unk_020) {
+    case 0:
+        ofs = 0x10;
+        ef_char_set(wk, ch, ow->unk_142 + 0x28);
+        wk->vel_x = 0x1E;
+        break;
+    case 1:
+        ofs = 0x10;
+        ef_char_set(wk, ch, 0x20);
+        wk->vel_x = 0x58;
+        wk->unk_048 *= 1.5f;
+        wk->unk_04C *= 1.5f;
+        break;
+    case 2:
+        ofs = 0x10;
+        if (ow->unk_142 == 1) {
+            ef_char_set(wk, ch, 0x20);
+        } else {
+            ef_char_set(wk, ch, 0x24);
+        }
+        wk->vel_x = 0x62;
+        wk->unk_048 *= 1.5f;
+        wk->unk_04C *= 1.5f;
+        break;
+    case 3:
+        ofs = 0x28;
+        wk->pos_y = wk->pos_y + fptosi(16.0f * ow->unk_04C);
+        ef_char_set(wk, ch, 0x29);
+        wk->vel_x = 0x1E;
+        break;
+    case 4:
+        ofs = -0x24;
+        wk->pos_y = wk->pos_y - fptosi(16.0f * ow->unk_04C);
+        ef_char_set(wk, ch, ow->unk_142 + 0x28);
+        wk->vel_x = 0x1E;
+        break;
+    case 5:
+        dx = (s32)(-58.0f * ow->unk_048);
+        wk->vel_x = 0x70000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x58000;
+        wk->acc_y = -0x4000;
+        wk->unk_024 = 2;
+        wk->unk_027 = 5;
+        if (ow->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            dx = -dx;
+        }
+        wk->pos_x = wk->pos_x + dx;
+        ef_char_set(wk, ch, 0x36);
+        return;
+    case 6:
+        ofs = -0x24;
+        wk->pos_y = wk->pos_y - fptosi(16.0f * ow->unk_04C);
+        ef_char_set(wk, ch, 0x29);
+        wk->vel_x = 0x1E;
+        break;
+    case 7:
+        ofs = 0x10;
+        ef_char_set(wk, ch, 0x20);
+        wk->vel_x = 0x58;
+        wk->unk_048 *= 1.2f;
+        wk->unk_04C *= 1.2f;
+        break;
+    case 8:
+        ofs = 0x10;
+        if (ow->unk_142 == 1) {
+            ef_char_set(wk, ch, 0x20);
+        } else {
+            ef_char_set(wk, ch, 0x24);
+        }
+        wk->vel_x = 0x62;
+        wk->unk_048 *= 1.2f;
+        wk->unk_04C *= 1.2f;
+        break;
+    }
+    if (wk->dir == 0) {
+        wk->pos_x = (s32)((f32)opp->pos_x - (f32)ofs * ow->unk_048);
+    } else {
+        wk->pos_x = (s32)((f32)opp->pos_x + (f32)ofs * ow->unk_048);
+    }
+}
 
 void pls1a_die(PLW *wk) {
     wk->unk_004 += 1;
