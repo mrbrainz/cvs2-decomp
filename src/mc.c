@@ -2630,7 +2630,7 @@ s32 AutoSave(void) {
     return temp_s0;
 }
 
-M2C_UNK auto_mes_disp(M2C_UNK);
+M2C_UNK auto_mes_disp(M2C_UNK arg0);
 extern s8 secret_no;
 s32 auto_save10(void);
 s32 auto_save10(void) {
@@ -2852,7 +2852,123 @@ s32 auto_save0b(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_mes_disp);
+void nfDisp(char *, f32, f32, f32);
+extern char **auto_mes_tbl[];
+extern s8 auto_mes_cnt[];
+extern char anon_1818[];
+extern char anon_1819[];
+extern char anon_1820[];
+extern char anon_1821[];
+extern char anon_1822[];
+extern char anon_1823[];
+extern char anon_1824[];
+extern char anon_1825[];
+M2C_UNK auto_mes_disp(M2C_UNK arg0) {
+    char buf[32];
+    char **tbl;
+    s32 i;
+    s32 cnt;
+    s32 y;
+    s32 y0;
+    u32 x;
+    u8 n;
+    char *s;
+
+    nfSetColor(0);
+    switch ((u8)arg0) {
+    case 0:
+    case 2:
+    case 7:
+    case 9:
+    case 12:
+        if (Sys->unk_03B[0xF] == 2) {
+            arg0 = (u8)(arg0 + 1);
+        }
+        break;
+    }
+    tbl = auto_mes_tbl[(u8)arg0];
+    cnt = auto_mes_cnt[(u8)arg0];
+    y0 = (0x1E0 - cnt * 25) / 2;
+    y = y0;
+    for (i = 0; i < cnt; i++) {
+        s = tbl[i];
+        nfDisp(s, (s32)((u32)(0x280 - strlen(s) * 10) / 2), y, 11.91f);
+        y += 25;
+    }
+    nfSetColor(4);
+    n = arg0;
+    switch (n) {
+    case 2:
+        y = 4;
+        x = 10;
+        goto disp1;
+    case 3:
+        y = 3;
+        x = 10;
+        goto disp1;
+    case 9:
+        y = 5;
+        x = 15;
+    disp1:
+        i = (u32)(0x280 - strlen(tbl[y]) * 10) / 2;
+        sprintf(buf, anon_1818, 0x6E);
+        nfDisp(buf, (s32)(i + x * 10), y0 + y * 25, 11.91f);
+        break;
+    }
+    switch (n) {
+    case 0:
+        y = 2;
+        x = 20;
+        goto disp2;
+    case 2:
+        y = 2;
+        x = 20;
+        goto disp2;
+    case 4:
+        y = 2;
+        x = 20;
+        goto disp2;
+    case 5:
+        y = 2;
+        x = 10;
+        goto disp2;
+    case 7:
+        y = 2;
+        x = 20;
+        goto disp2;
+    case 9:
+        y = 2;
+        x = 10;
+        goto disp2;
+    case 12:
+        y = 3;
+        x = 20;
+    disp2:
+        i = (u32)(0x280 - strlen(tbl[y]) * 10) / 2;
+        sprintf(buf, anon_1819, Sys->unk_03B[0xF] == 0 ? 0x31 : 0x32);
+        nfDisp(buf, (s32)(i + x * 10), y0 + y * 25, 11.91f);
+        break;
+    }
+    nfSetColor(2);
+    switch (n) {
+    case 14:
+        nfDisp(anon_1820, (s32)((u32)(0x280 - strlen(tbl[i = 0]) * 10) / 2), y0, 11.91f);
+        nfDisp(anon_1821, (s32)((u32)(0x280 - strlen(tbl[i = 2]) * 10) / 2 + 190), y0 + 50, 11.91f);
+        break;
+    case 15:
+        nfDisp(Sys->unk_13F[8] == 0x2D ? anon_1822 : anon_1823, (s32)((u32)(0x280 - strlen(tbl[i = 0]) * 10) / 2), y0, 11.91f);
+        break;
+    case 16:
+        nfDisp(anon_1824, (s32)((u32)(0x280 - strlen(tbl[i = 0]) * 10) / 2), y0, 11.91f);
+        break;
+    case 17:
+        nfDisp(anon_1825, (s32)((u32)(0x280 - strlen(tbl[i = 0]) * 10) / 2), y0, 11.91f);
+        break;
+    case 18:
+        nfDisp(anon_1820, (s32)((u32)(0x280 - strlen(tbl[i = 1]) * 10) / 2 + 200), y0 + 25, 11.91f);
+        break;
+    }
+}
 
 M2C_UNK cpBeta(f32 *);
 static void auto_save_window(void) {
