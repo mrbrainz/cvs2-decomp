@@ -267,7 +267,83 @@ void tk_herecome_mv(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_message_mv);
+void tk_message_mv(PLW *arg0);
+void tk_message_mv(PLW *arg0) {
+    s8 st;
+    PLW *w;
+    f32 f;
+    s16 t;
+    u8 *dw = dcon_free_w;
+
+    st = arg0->unk_004;
+    switch (st) {
+    case 0:
+        arg0->unk_004 = st + 1;
+        arg0->disp_flags |= 0x418;
+        arg0->unk_048 = arg0->unk_04C = 0.02f;
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = 0.0f;
+        arg0->timer = 0x5C;
+        CpSnd_cm_sd_Req(0x69, 8);
+    case 1:
+        arg0->timer--;
+        arg0->unk_048 = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->unk_04C = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        f = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = f;
+        arg0->unk_084 = (f32)(arg0->timer * 0x1800);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->disp_flags &= ~0x418;
+        dw[9] = 1;
+        w = tk_eff_set(1, 0x1B, tk_ms_cursor);
+        w->unk_020 = 1;
+        tk_eff_set(1, 0xAD, tk_eff_dummy);
+        return;
+    case 2:
+        if (tk_sw_on_ck(0x20) != 0 && HC_input_ok != 0) {
+            if (HC_cursor == 1) {
+                arg0->unk_004++;
+                arg0->step = 1;
+            } else {
+                arg0->unk_004++;
+                arg0->step = 0;
+                arg0->timer = 0x10;
+            }
+        } else if (HC_ng_flag != 0) {
+            arg0->unk_004++;
+            arg0->step = 0;
+            arg0->timer = 0x10;
+        }
+        Disp_HerecomeString();
+        break;
+    case 3:
+        Disp_HerecomeString();
+        if (arg0->step != 0) {
+            break;
+        }
+        t = arg0->timer - 1;
+        arg0->timer = t;
+        if (t != 0) {
+            break;
+        }
+        arg0->unk_004++;
+        arg0->disp_flags |= 0x10;
+        arg0->unk_048 = arg0->unk_04C = arg0->unk_050 = 1.0f;
+        arg0->timer = 8;
+    case 4:
+        arg0->timer--;
+        arg0->unk_048 = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
+        if (arg0->timer != 0) {
+            break;
+        }
+        arg0->unk_004++;
+    default:
+        tk_eff_release(arg0);
+        break;
+    }
+}
 
 extern s8 HC_input_ok;
 extern s8 HC_ng_flag;
@@ -347,7 +423,7 @@ static void tk_manager_mv(PLW *arg0) {
     case 3:
         n2 = strlen(manager_handle) & 0xFF;
         nfSetColor(0x10);
-        { f32 x = (f32)(0x140 - ((((n2 & 0xFF) * 0x18) / 2) / 2));
+        { void nfDisp(f32, f32, f32, void *); f32 x = (f32)(0x140 - ((((n2 & 0xFF) * 0x18) / 2) / 2));
         nfDisp(x, 97.0f, 1245.0f, manager_handle); }
         nfSetColor(0x10);
         len2 = strlen(manager_message);
@@ -398,7 +474,7 @@ extern s16 ROOM_EXIT_FLAG;
 extern s8 dialog_flag;
 void tk_herecome_mv(PLW *arg0);
 static void tk_manager_mv(PLW *arg0);
-void tk_message_mv();
+void tk_message_mv(PLW *arg0);
 s32 fight_appear(void);
 s32 fight_appear(void) {
     s32 temp_v0;
