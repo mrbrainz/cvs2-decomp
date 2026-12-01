@@ -2329,5 +2329,23 @@
   "done_when": "Title entry and the P68 loop state hashes match, or each difference has a cause and a ticket; no adapter on those paths is unreviewed.",
   "origin": "P130 native source port plan (2026-11-27)",
   "note": "2026-11-28 (opus-5.5): port/tools/parity.py + boot_slice PORT_BOOT_STATE_HASH / PORT_BOOT_RAMDUMP / PORT_BOOT_ADAPTERS, make -C port paritytest (docs/native-port.md Parity with the recomp). Title path: Sys mode, fight nodes and both PLW hashes equal on all 701 flips, title entry at 701; every game-TU data difference in 8 dumps has a cause (network-init holes P172, camera_init D25, pad kind P173, mfl handles by design, ranking models P167). Fixed: the P149 one-frame offset and Sys+0x18 were the slice's pad script counted from frame 0 (probe counts flips from 1); port_flFlip read the pads a second time so the game never saw trg; live_args now passes $a0 to shims with arguments (CpSnd_stream_play -> sdStreamStartN). Adapters: 92 of 845 called on the title path, all reviewed (74 result-0: 69 dropped, 5 forwarded to droppers or off-path callers; 2 arg-0; 3 widened; 1 reordered). P68 script: equal through flip 793; first difference at 794 = esel holes (D38), native stays in character select, never fights. Limits: shim-win bodies compared only through the game data they write; host_math.c op order against VU0 not reviewed beyond state equality (no fight reached; P154). Also fixed wasm_sig.py on COMMON data symbols. Commits c39166c2 and the P158 close commit."
+ },
+ {
+  "id": "P172",
+  "order": 78.955,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Parity with the recomp (P158)",
+   "src/check_310540.c nwInit_UserProfile"
+  ],
+  "title": "Native network-init state: CS_Network_init and nwInit_WorkReset holes leave Sys+0x54, tmp_age and CS_net_* unset",
+  "description": "P158 parity: the only title-path game data the native build gets wrong apart from the camera and model holes. nwInit_WorkReset (library TU lobby, asm) is a hole, so nwInit_UserProfile (check_310540.c:813, matched) never runs: Sys+0x54 stays 0 (recomp 2, from net_rule_set) and tmp_age stays 0 (recomp \"0\"). CS_Network_init (hole) never sets the CS_net_vsconf and CS_net_rule pointers. Libraries stay asm (user decision), so this needs host bodies for the offline part of the two functions (what they set when no network is present), with P159's refusals for the rest. The P68 run re-initialises Sys by flip 790, so the effect after the title is UNVERIFIED.",
+  "done_when": "make -C port paritytest shows no Sys+0x54, tmp_age, CS_net_vsconf or CS_net_rule difference at any dumped flip, and the per-flip sys_hash equals the recomp's on the title path.",
+  "origin": "P158 parity harness (2026-11-28)",
+  "note": "2026-12-01 (Gemini 4 Hydrogen, 61c3aaa6): closed Done. CS_Network_init and nwInit_WorkReset were already matched in library-classed src/lobby.c (calling matched get_net_vsconf, net_rule_set and nwInit_UserProfile); added weak host bodies in port/game/net_holes.c and wired into port/tools/wasm_boot.sh. make -C port paritytest PARITY_RECOMP=../try/scratch/p158/recomp_title passes: sys_hash equal on every flip, 0 Sys+0x54/tmp_age/CS_net_vsconf/CS_net_rule diffs across all 8 RAM dumps (60, 156, 300, 457, 458, 600, 700, 701). make -C port boottest-native passes (title entry Sys a54133cfa98e6e4d, 4 holes reached, node = wasm2c)."
  }
 ];
