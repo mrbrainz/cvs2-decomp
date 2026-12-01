@@ -15,8 +15,14 @@ s8 tmsndPackLoad(s32, s32);
 typedef struct {
     s32 unk_00;
     s32 unk_04;
-    f32 unk_08;
-    f32 unk_0C;
+    union {
+        f32 unk_08;
+        s32 unk_08_bits;
+    };
+    union {
+        f32 unk_0C;
+        s32 unk_0C_bits;
+    };
     u8 unk_10;
     u8 unk_11;
     s8 unk_12;
@@ -110,7 +116,15 @@ void sdStreamStopN(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdVolumeSetN);
+void tmsndPortVol(s32, s32);
+s32 sdVolumeSetN(s32 arg0, s32 arg1, s32 arg2);
+s32 sdVolumeSetN(s32 arg0, s32 arg1, s32 arg2) {
+    tmsndPortVol(arg0, arg1 & 0xFF);
+    spw[arg2].unk_10 = 0x7F;
+    spw[arg2].unk_0C_bits = 0x42FE0000;
+    spw[arg2].unk_11 = 0x7F;
+    spw[arg2].unk_08_bits = 0;
+}
 
 M2C_UNK tmsndVolChg(s32, u32, s32, M2C_UNK);
 void sdVolumeSet2N(s32 arg0, u32 arg1, s32 arg2);
@@ -196,9 +210,41 @@ void sdSoundServerN(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdStreamFadeOutN);
+extern f32 str_seq_fade[];
+extern f32 str_seq_volf[];
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdStreamFadeInN);
+void sdStreamFadeOutN(u32 arg0);
+void sdStreamFadeOutN(u32 arg0) {
+    f32 temp_f1;
+    f32 new_var;
+    f32 var_f0;
+
+    temp_f1 = str_seq_volf[2] / (f32) arg0;
+    new_var = -1.0f;
+    if (temp_f1) {
+        var_f0 = -temp_f1;
+    } else {
+        var_f0 = new_var;
+    }
+    str_seq_fade[2] = var_f0;
+}
+
+extern u8 str_seq_max_vol[8];
+
+void sdStreamFadeInN(u32 arg0);
+void sdStreamFadeInN(u32 arg0) {
+    f32 var_f1_2;
+    f32 one = 1.0f;
+    f32 var_f0;
+
+    var_f1_2 = ((f32) (u32) str_seq_max_vol[2] - str_seq_volf[2]) / (f32) arg0;
+    if (var_f1_2) {
+        var_f0 = var_f1_2;
+    } else {
+        var_f0 = one;
+    }
+    str_seq_fade[2] = var_f0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdPlVoiceLoadN);
 
