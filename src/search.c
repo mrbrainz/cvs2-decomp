@@ -42,10 +42,101 @@ s32 search_init(void) {
     { void *dest = tmp_friend_data_00555CC0.w; void *src = Friend_data; return memcpy(dest, src, 0x640); }
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv8);
-
 M2C_UNK tk_bright_sub(void *);
 s32 tk_kettei_sub(void *);
+void han2zen(s8 *, u8 *);
+void nfDisp(f32, f32, f32, u8 *);
+extern f32 net04_pos[2];
+extern u8 USER_COMMENT[];
+extern f32 eff01_cursol_xy[][8][4];
+extern char anon_129_003DFFF0[];
+void tk_eff_mv8(PLW *arg0);
+void tk_eff_mv8(PLW *arg0) {
+    u8 buf[0x80];
+    u8 *q;
+    s32 k;
+    s32 n;
+    s32 j;
+    u8 *p;
+    s32 i;
+    s8 temp_a0;
+    f32 dy;
+    f32 y;
+    f32 yb = 185.0f;
+    f32 dd = 26.0f;
+
+    if (arg0->unk_08C == 0) {
+        nfSetColor(1);
+        han2zen(&SEARCH_ID, buf);
+        nfDisp(net04_pos[0], 161.0f, 1245.0f, buf);
+        nfSetColor(1);
+        n = strlen(USER_COMMENT);
+        p = USER_COMMENT;
+        for (k = 0; k < 4; k++, p += 0x18) {
+            memset(buf, 0, 0x80);
+            if (n <= 0) {
+                break;
+            }
+            if (n < 0x18) {
+                strncpy(buf, p, n);
+            } else {
+                strncpy(buf, p, 0x18);
+            }
+            i = n - 0x18;
+            n = i;
+            nfDisp(net04_pos[1], 250.0f + dd * (f32)k, 1245.0f, buf);
+        }
+        nfSetColor(1);
+        for (j = 0; j < 3; j++) {
+            nfDisp(372.0f, y = 161.0f + (dy = 59.0f * (f32)j), 1245.0f, Friend_data + ((routine_4 + j) << 5));
+            nfDisp(404.0f, yb + dy, 1245.0f, Friend_data + ((routine_4 + j) << 5) + 8);
+            q = Friend_data + ((routine_4 + j) << 5);
+            if (*q != 0) {
+                sprintf(buf, anon_129_003DFFF0, *(s32 *)(q + 0x1C));
+                nfDisp(500.0f, y, 1245.0f, buf);
+            }
+        }
+    }
+    arg0->unk_002 = ((f32)arg0->unk_08C != eff01_cursol_xy[arg0->unk_020][routine_1][2]) ? 0 : 1;
+    arg0->unk_048 = eff01_cursol_xy[arg0->unk_020][routine_1][3];
+    arg0->unk_04C_bits = 0x3F800000;
+    arg0->unk_030 = eff01_cursol_xy[arg0->unk_020][routine_1][0];
+    arg0->unk_034 = eff01_cursol_xy[arg0->unk_020][routine_1][1];
+    temp_a0 = arg0->unk_005;
+    switch (temp_a0) {
+    case 0:
+        arg0->unk_005 = (s8)(temp_a0 + 1);
+        arg0->unk_030_bits = 0xC31A0000;
+        arg0->disp_flags = (s32)(arg0->disp_flags | 0x410);
+        netInit_Cursor(arg0);
+        /* fallthrough */
+    case 1:
+        if ((u8)signal != 0) {
+            arg0->unk_005 = 2;
+            netInit_Cursor(arg0);
+        } else {
+            tk_bright_sub(arg0);
+        }
+        break;
+    case 2:
+        if ((u8)signal == 0) {
+            arg0->unk_005 = 1;
+            netInit_Cursor(arg0);
+        } else if (tk_kettei_sub(arg0) != 0) {
+            arg0->unk_005 += 1;
+        }
+        break;
+    case 3:
+        if ((u8)signal == 0) {
+            arg0->unk_005 = 1;
+            netInit_Cursor(arg0);
+        } else {
+            tk_bright_sub(arg0);
+        }
+        break;
+    }
+}
+
 extern s8 routine_2;
 extern s8 routine_3;
 extern u8 signal2;
@@ -104,8 +195,6 @@ static void tk_eff_mv9(void *arg0) {
 
 extern f32 eff7_pos[];
 extern f32 eff07_cursol_xy[];
-void han2zen(s8 *, u8 *);
-void nfDisp(u8 *, f32, f32, f32);
 void nwDispStr_Html(u8 *, f32, f32, f32);
 static void tk_eff_mv7_0032BDA0(PLW *arg0);
 static void tk_eff_mv7_0032BDA0(PLW *arg0) {
@@ -114,7 +203,7 @@ static void tk_eff_mv7_0032BDA0(PLW *arg0) {
 
     nfSetColor(1);
     han2zen(&SEARCH_ID, buf);
-    nfDisp(buf, eff7_pos[0], eff7_pos[1], 1245.0f);
+    nfDisp(eff7_pos[0], eff7_pos[1], 1245.0f, buf);
     nwDispStr_Html(Site_info.v_u8 + 7, eff7_pos[2], eff7_pos[3], 1245.0f);
     arg0->unk_030 = eff07_cursol_xy[routine_1 * 4];
     arg0->unk_034 = eff07_cursol_xy[routine_1 * 4 + 1];
@@ -887,7 +976,7 @@ block_10:
     }
 }
 
-void tk_eff_mv8();
+void tk_eff_mv8(PLW *arg0);
 extern u8 Hear_Come_Enable;
 M2C_UNK Hall_search_return();
 void SearchResult(void);
