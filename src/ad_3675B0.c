@@ -357,7 +357,73 @@ void ad_demo_move0a(void) {
     screen_fade_set(-1, 8, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_move0b);
+void draw_AdDemo();
+void battle_type_disp();
+M2C_UNK ad_cam_set(M2C_UNK);
+
+void ad_demo_move0b(void);
+void ad_demo_move0b(void) {
+    s16 temp_v0;
+    s16 temp_v0_3;
+    s16 temp_v0_4;
+    s8 temp_v0_2;
+
+    temp_v0 = M2C_FIELD(Sys, s16 *, 0xC) + 1;
+    M2C_FIELD(Sys, s16 *, 0xC) = temp_v0;
+    if ((s16) temp_v0 > 0x3C) {
+        copyright_disp();
+        GameTransSet((s32 *) battle_type_disp);
+        demo_insert_disp();
+        demo_credit_disp();
+    }
+    temp_v0_2 = Sys->unk_000[6];
+    switch (temp_v0_2) {
+    case 0:
+        if ((u32) ck_sec >= 0x02887FA0U) {
+            CpSnd_sl_vo_Req(4, 8, 0);
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 1:
+        if ((u32) ck_sec >= 0x02BE299BU) {
+            CpSnd_sl_vo_Req(1, 8, 0);
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 2:
+        if ((u32) ck_sec >= 0x02F34F60U) {
+            if (Sys->unk_000[0x2F] == 0) {
+                CpSnd_sl_vo_Req(2, 8, 0);
+            } else {
+                CpSnd_sl_vo_Req(3, 8, 0);
+            }
+            Sys->unk_000[6] += 1;
+        }
+        break;
+    case 3:
+        temp_v0_3 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v0_3;
+        if ((s16) temp_v0_3 < 0) {
+            screen_fade_set(-1, 8, 1);
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 8;
+        }
+        break;
+    case 4:
+        temp_v0_4 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v0_4;
+        if ((s16) temp_v0_4 < 0) {
+            Sys->unk_000[2] += 1;
+        }
+        break;
+    }
+    ad_cam_set(0xB);
+    Work_move(0);
+    Work_move(1);
+    Work_move(5);
+    fog_move();
+    GameTransSet((s32 *) draw_AdDemo);
+}
 
 void ad_demo_exit(void);
 void ad_demo_exit(void) {
