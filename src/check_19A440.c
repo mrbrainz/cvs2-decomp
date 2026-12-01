@@ -123,7 +123,57 @@ s32 Sjis2Jis(s32 arg0) {
     return (u16)((((s16)var_v1) << 8) | ((s16)var_a0));
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", ExpandFont);
+extern u16 font_color_tbl[];
+void ExpandFont(s16 arg0, u16 *arg1, s32 arg2, s32 arg3);
+void ExpandFont(s16 arg0, u16 *arg1, s32 arg2, s32 arg3) {
+    s32 y;
+    u16 c0, c1, c2, c3;
+    u16 *dst;
+    u16 *row;
+    u8 *src;
+    s32 x, k, mask, sh, v;
+    s32 off = arg3 * 8;
+    s32 i4;
+
+    c0 = *(u16 *)((u8 *)&font_color_tbl[0] + off);
+    c1 = *(u16 *)((u8 *)&font_color_tbl[1] + off);
+    c2 = *(u16 *)((u8 *)&font_color_tbl[2] + off);
+    c3 = *(u16 *)((u8 *)&font_color_tbl[3] + off);
+    dst = arg1;
+    for (k = 0; k < 0x400; k += 2) {
+        dst[0] = c0;
+        dst[1] = c0;
+        dst += 2;
+    }
+    row = arg1;
+    row = row + 0x21;
+    i4 = arg2 * 4;
+    { s32 a = arg0; u8 *q = (u8 *)i4 + np; src = (u8 *)(*(s32 *)(q + 0x14A0) + *(s32 *)(q + 0x1498) * a); }
+    for (y = 0; y < *(s32 *)((u8 *)i4 + np + 0x1488); y++) {
+        dst = row;
+        for (x = 0; x < *(s32 *)((u8 *)i4 + np + 0x1490); x++) {
+            u8 b = *src++;
+            mask = 0xC0;
+            sh = 6;
+            for (k = 0; k < 4; k++) {
+                v = (b & mask) >> sh;
+                if (v-- == 0) {
+                    *dst = c0;
+                } else if (v-- == 0) {
+                    *dst = c1;
+                } else if (v == 0) {
+                    *dst = c2;
+                } else {
+                    *dst = c3;
+                }
+                dst++;
+                sh -= 2;
+                mask >>= 2;
+            }
+        }
+        row += 0x20;
+    }
+}
 
 void nfReload(void);
 void nfReload(void) {
