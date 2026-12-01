@@ -140,7 +140,7 @@ void khmem_raw(s32 arg0) {
 
 void *kh_endof();
 static void kh_append(s32 arg0, s32 *arg1, void **arg2, s32 arg3);
-M2C_UNK kh_append_init(s32, s32);
+M2C_UNK kh_append_init(s32 arg0, s32 arg1);
 static s32 kh_merge_getone(M2C_UNK arg0);
 void kh_mergesort(s32 arg0, M2C_UNK arg1);
 void kh_mergesort(s32 arg0, M2C_UNK arg1) {
@@ -213,20 +213,36 @@ static s32 kh_merge_getone(M2C_UNK arg0) {
     return (s32)temp_s1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/kh", kh_append_init);
+s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, u8 *arg3);
+s32 meantosjis(u8 *arg0, void *arg1, s32 arg2);
+s32 kh_followed(s32 arg0);
+s32 kh_followed(s32 arg0);
+extern u32 e_khstr;
+extern u8 meanbuf[];
+M2C_UNK kh_append_init(s32 arg0, s32 arg1) {
+    s32 n;
+
+    e_khstr = (u32)wdsbuf;
+    while (arg1 != 0) {
+        n = kouho_makedisp(arg0, cur_len, (void *)arg1, meanbuf);
+        n = meantosjis(meanbuf, (u8 *)e_khstr + 1, n);
+        *(u8 *)e_khstr = n;
+        e_khstr += 1;
+        e_khstr += n;
+        arg1 = kh_followed(arg1);
+    }
+}
 
 static s32 exist_kouho(s32 arg0, s32 arg1);
-s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, s32 arg3);
 extern u32 e_khstr;
 extern u8 meanbuf[];
 extern u8 mem[];
 extern u8 outbuf[];
-s32 meantosjis(u8 *arg0, void *arg1, s32 arg2);
 static void kh_append(s32 arg0, s32 *arg1, void **arg2, s32 arg3) {
     s32 len;
     s32 n;
 
-    n = kouho_makedisp(arg0, cur_len, (void *)arg3, (s32)meanbuf);
+    n = kouho_makedisp(arg0, cur_len, (void *)arg3, meanbuf);
     len = meantosjis(meanbuf, outbuf, n);
     if (exist_kouho((s32)outbuf, len) != 0) {
         free_khmemlist(arg3);
@@ -279,7 +295,6 @@ void *kh_skip(void *arg0) {
     return temp_v0;
 }
 
-s32 kh_followed(s32 arg0);
 s32 kh_followed(s32 arg0) {
     while (M2C_FIELD(arg0, u8 *, 0) & 1) {
         arg0 = M2C_FIELD(arg0, s32 *, 0x10);
@@ -304,7 +319,6 @@ loop_2:
     return var_a0;
 }
 
-s32 kh_followed(s32 arg0);
 s32 kh_count();
 s32 kh_count(s32 arg0) {
     s32 var_a0;
@@ -380,7 +394,7 @@ void disp_kouho(void) {
         kouho_head[2] = i + '1';
         len += sstrtom(meanbuf + len * 2, kouho_head, 0);
         p = meanbuf + len * 2;
-        n = kouho_makedisp(cur_pos, cur_len, (void *)kh, (s32)p);
+        n = kouho_makedisp(cur_pos, cur_len, (void *)kh, p);
         if (i == gun_nkh) {
             change_kind((s16 *)p, n, 7);
         } else {
@@ -428,16 +442,16 @@ static void kouho_set_num(s32 arg0, void *arg1) {
 
 s32 jiritu_makedisp(void *, s32);
 s32 roman_makedisp(s32, s32, s32, M2C_UNK);
-s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, s32 arg3) {
+s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, u8 *arg3) {
     s32 temp_v0;
     u8 temp_v1;
 
     if ((arg2 == 0) || (M2C_FIELD(arg2, u8 *, 0) & 0x80)) {
-        return roman_makedisp(arg0, arg1, arg3, 0);
+        return roman_makedisp(arg0, arg1, (s32)arg3, 0);
     }
-    temp_v0 = jiritu_makedisp(arg2, arg3);
+    temp_v0 = jiritu_makedisp(arg2, (s32)arg3);
     temp_v1 = M2C_FIELD(arg2, u8 *, 6);
     arg3 += temp_v0 * 2;
-    temp_v0 += roman_makedisp(arg0 + temp_v1, arg1 - temp_v1, arg3, 0);
+    temp_v0 += roman_makedisp(arg0 + temp_v1, arg1 - temp_v1, (s32)arg3, 0);
     return temp_v0;
 }
