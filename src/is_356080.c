@@ -8,7 +8,7 @@ typedef struct JirituNode {
     u8 str[15];
     struct JirituNode *next;
 } JirituNode;
-s32 sstrtom(s32 arg0, u8 *arg1, M2C_UNK arg2);
+s32 sstrtom(s32 arg0, u8 *arg1, u16 arg2);
 s32 jiritu_makedisp(JirituNode *arg0, s32 arg1);
 s32 jiritu_makedisp(JirituNode *arg0, s32 arg1) {
     s32 var_s0 = 0;
@@ -114,8 +114,8 @@ out:
     return 1;
 }
 
-s32 is_jis(s32 arg0);
-s32 is_jis(s32 arg0) {
+s32 is_jis(u16 arg0);
+s32 is_jis(u16 arg0) {
     u8 hi = ((u16)arg0 >> 8);
     u8 lo = arg0;
     s32 ret = 0;
@@ -165,7 +165,31 @@ ok:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", setmean);
+s32 shiftlen(u16 arg0);
+s32 shiftlen(u16 arg0);
+s32 setmean(s32 arg0, u16 arg1, u16 arg2);
+s32 setmean(s32 arg0, u16 arg1, u16 arg2) {
+    u16 k = arg2 << 12;
+
+    if (is_shift(arg1)) {
+        if (shiftlen(arg1) == 1) {
+            k |= 0x300;
+        } else {
+            k |= 0x700;
+        }
+    } else if (is_jis(arg1)) {
+        k |= 0x500;
+        if ((u16)arg1 == 0x2474) {
+            arg1 = 0x2574;
+        }
+    } else {
+        ((s16 *)arg0)[0] = (s16)k | ((s16)arg1 & 0xFF);
+        return 1;
+    }
+    ((s16 *)arg0)[0] = k | ((u16)arg1 >> 8);
+    ((s16 *)arg0)[1] = (k + 0x100) | (u8)arg1;
+    return 2;
+}
 
 void change_kind(s16 *p, s32 n, u16 kind);
 void change_kind(s16 *p, s32 n, u16 kind) {
@@ -173,8 +197,7 @@ u16 k = kind << 12;
 while (n--) { *p = (*p & 0xfff) | k; p++; }
 }
 
-s32 shiftlen();
-s32 shiftlen(s32 arg0) {
+s32 shiftlen(u16 arg0) {
     s32 temp_a0;
     s32 temp_v1;
 
@@ -194,8 +217,8 @@ s32 shiftlen(s32 arg0) {
     }
 }
 
-s32 setmean(s32, u16, M2C_UNK);
-s32 sstrtom(s32 arg0, u8 *arg1, M2C_UNK arg2) {
+s32 setmean(s32 arg0, u16 arg1, u16 arg2);
+s32 sstrtom(s32 arg0, u8 *arg1, u16 arg2) {
     s32 temp_v1;
     s32 temp_v1_2;
     s32 var_s0;
@@ -315,7 +338,7 @@ s32 meantosjis(u16 *arg0, u8 *arg1, s32 arg2) {
                     w = a | (c2 & 0xFF);
                     arg0 += 1;
                     n += 1;
-                    if (is_jis(w) != 0) {
+                    if (is_jis((s32)w) != 0) {
                         w = ask_jis2sjis(w);
                     }
                     out[0] = w >> 8;
