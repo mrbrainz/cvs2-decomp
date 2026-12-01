@@ -20,13 +20,16 @@
  * for native sprite draws at 1x; fixed-function blending rounds to nearest where the GS floors.
  * linear = 2 replays GS draws with four point samples and GS-style channel rounding (exact RTZ chain of the raster's
  * lerpChannel for snap 2/3);
- * linear = 1 keeps the native front end's hardware linear filter; snap 4 (P171, native bilinear sprites at 1x) repeats
+ * linear = 1 keeps the native front end's hardware linear filter; snap 4 (P171, native textured sprites at 1x) repeats
  * host_draw.c sprite() + sample() instead: per-pixel u = u0 + (u1 - u0) * ((px + 0.5 - x0) / (x1 - x0)) from the flat
- * sx/sy, four point taps, lerp rounded like the CPU (each step laundered through rl() so nothing fuses).
+ * sx/sy, then one point tap (linear 0, P167) or four taps with the lerp rounded like the CPU (each step laundered
+ * through rl() so nothing fuses). wu 2 (P167, region-clamped sprites): u, v are texels of the whole texture, each tap
+ * is clamped to umin..umax / vmin..vmax and read from the region-only upload at its offset.
  * snap 5 (P175, native triangles at 1x): repeats host_draw.c port_draw_triangle_x per pixel from the CPU raster's own
  * values (flat sx = x0 y0 x1 y1, sy = x2 y2, ta/tb/tq = raw s, t, q + fog in w, c0-c2 colours, zz raw GS z): edge weights
  * and tie rule at the pixel centre, w2 = 1 - w0 - w1, truncated Gouraud colour and fog, (w * s) * q sums divided by q,
  * sample() point or bilinear, Z = floor(z + 0.5) / zscale (p2). Every step goes through rl() so nothing fuses.
+ * wu 2 as snap 4 (P167): region-clamped s, t arrive as texels, so the sums are already u * w.
  * wp0 > 1 (P141): the texture was upscaled wp0 times at upload (Scale2x); tex_w/tex_h stay the GS size, so the GS
  * texel maths and wrap modes are unchanged and the sub-texel position picks the upscaled texel (nearest). */
 #ifndef PORT_HAL_SHADERS_H
@@ -73,13 +76,18 @@ static const char port_hal_msl[] =
 "float rbil1(float a, float b, float c, float d, float2 f, uint z) { float top = rfma(b - a, f.x, a, z), bot = rfma(d - c, f.x, c, z);\n"
 "  return clamp(floor(rfma(rsub(bot, top, z), f.y, top, z) + 0.5), 0.0, 255.0); }\n"
 "float4 rl4(float4 x, uint z) { return as_type<float4>(as_type<uint4>(x) ^ (z & 0x7FFFFFFFu)); }\n"
-"float4 nbil(float2 pc, float4 sx, float4 sy, float2 sz, texture2d<float> tx, sampler sm, uint z) {\n"
+"float4 ntexr(texture2d<float> tx, sampler sm, float2 ij, float2 sz, constant FU &u) {\n"
+"  if (u.wu == 2) ij = clamp(ij, float2(u.umin, u.vmin), float2(u.umax, u.vmax)) - float2(u.umin, u.vmin);\n"
+"  return floor(tx.sample(sm, (ij + 0.5) / sz) * 255.0 + 0.5); }\n"
+"float4 nbil(float2 pc, float4 sx, float4 sy, float2 sz, texture2d<float> tx, sampler sm, uint z, constant FU &u) {\n"
 "  float ru = rl(precise::divide(rl(pc.x - sx.x, z), rl(sx.y - sx.x, z)), z), rv = rl(precise::divide(rl(pc.y - sy.x, z), rl(sy.y - sy.x, z)), z);\n"
 "  float uu = rl(sx.z + rl(rl(sx.w - sx.z, z) * ru, z), z), vv = rl(sy.z + rl(rl(sy.w - sy.z, z) * rv, z), z);\n"
-"  float fu = rl(rl(uu * sz.x, z) - 0.5, z), fv = rl(rl(vv * sz.y, z) - 0.5, z); float2 ij = floor(float2(fu, fv));\n"
+"  float2 us = u.wu == 2 ? float2(1.0) : sz; float fu = rl(uu * us.x, z), fv = rl(vv * us.y, z);\n"
+"  if (u.linear == 0.0) return ntexr(tx, sm, floor(float2(fu, fv)), sz, u);\n"
+"  fu = rl(fu - 0.5, z); fv = rl(fv - 0.5, z); float2 ij = floor(float2(fu, fv));\n"
 "  float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
-"  float4 a = floor(tx.sample(sm, (ij + 0.5) / sz) * 255.0 + 0.5), b = floor(tx.sample(sm, (ij + float2(1.5, 0.5)) / sz) * 255.0 + 0.5);\n"
-"  float4 c = floor(tx.sample(sm, (ij + float2(0.5, 1.5)) / sz) * 255.0 + 0.5), d = floor(tx.sample(sm, (ij + 1.5) / sz) * 255.0 + 0.5);\n"
+"  float4 a = ntexr(tx, sm, ij, sz, u), b = ntexr(tx, sm, ij + float2(1.0, 0.0), sz, u);\n"
+"  float4 c = ntexr(tx, sm, ij + float2(0.0, 1.0), sz, u), d = ntexr(tx, sm, ij + 1.0, sz, u);\n"
 "  float4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c + rl4((d - c) * ax, z), z);\n"
 "  return floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
 "float nedge(float ax, float ay, float bx, float by, float px, float py, uint z) {\n"
@@ -133,13 +141,13 @@ static const char port_hal_msl[] =
 "    if (u.snap == 5) { uint z = uint(u.zero); float3 one = float3(1.0);\n"
 "      float q = nsum(w, one, i.tq.xyz, z), su = nsum(w, i.ta.xyz, i.tq.xyz, z), tv = nsum(w, i.tb.xyz, i.tq.xyz, z);\n"
 "      if (q != 0.0) { su = rl(precise::divide(su, q), z); tv = rl(precise::divide(tv, q), z); }\n"
-"      float fu = rl(su * sz.x, z), fv = rl(tv * sz.y, z);\n"
+"      float2 us = u.wu == 2 ? float2(1.0) : sz; float fu = rl(su * us.x, z), fv = rl(tv * us.y, z);\n"
 "      if (u.linear != 0.0) { fu = rl(fu - 0.5, z); fv = rl(fv - 0.5, z); float2 ij = floor(float2(fu, fv)); float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
-"        float4 a = ntex(tx, sm, ij, sz), b = ntex(tx, sm, ij + float2(1.0, 0.0), sz), c0 = ntex(tx, sm, ij + float2(0.0, 1.0), sz), d = ntex(tx, sm, ij + 1.0, sz);\n"
+"        float4 a = ntexr(tx, sm, ij, sz, u), b = ntexr(tx, sm, ij + float2(1.0, 0.0), sz, u), c0 = ntexr(tx, sm, ij + float2(0.0, 1.0), sz, u), d = ntexr(tx, sm, ij + 1.0, sz, u);\n"
 "        float4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c0 + rl4((d - c0) * ax, z), z);\n"
 "        t = floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
-"      else t = ntex(tx, sm, floor(float2(fu, fv)), sz); }\n"
-"    else if (u.snap == 4) t = nbil(i.pos.xy, i.sx, i.sy, sz, tx, sm, uint(u.zero));\n"
+"      else t = ntexr(tx, sm, floor(float2(fu, fv)), sz, u); }\n"
+"    else if (u.snap == 4) t = nbil(i.pos.xy, i.sx, i.sy, sz, tx, sm, uint(u.zero), u);\n"
 "    else if (u.linear > 1.5) {\n"
 "      uint z = uint(u.zero) | (u.wp1 != 0 ? 0x80000000u : 0u); float2 p = u.snap >= 2 ? float2(rsub(ts.x, 0.5, z), rsub(ts.y, 0.5, z)) : ts - 0.5, ij = floor(p);\n"
 "      float2 f = u.snap >= 2 ? float2(rsub(p.x, ij.x, z), rsub(p.y, ij.y, z)) : p - ij;\n"
@@ -214,13 +222,18 @@ static const char port_hal_glsl_fs[] =
 "float rbil1(float a, float b, float c, float d, vec2 f, uint z) { float top = rfma(b - a, f.x, a, z), bot = rfma(d - c, f.x, c, z);\n"
 "  return clamp(floor(rfma(rsub(bot, top, z), f.y, top, z) + 0.5), 0.0, 255.0); }\n"
 "vec4 rl4(vec4 x, uint z) { return uintBitsToFloat(floatBitsToUint(x) ^ uvec4(z & 0x7FFFFFFFu)); }\n"
+"vec4 ntexr(vec2 ij, vec2 sz) {\n"
+"  if (wu == 2) ij = clamp(ij, vec2(umin, vmin), vec2(umax, vmax)) - vec2(umin, vmin);\n"
+"  return floor(texture(tx, (ij + 0.5) / sz) * 255.0 + 0.5); }\n"
 "vec4 nbil(vec2 pc, vec4 sx, vec4 sy, vec2 sz, uint z) {\n"
 "  float ru = rl(rl(pc.x - sx.x, z) / rl(sx.y - sx.x, z), z), rv = rl(rl(pc.y - sy.x, z) / rl(sy.y - sy.x, z), z);\n"
 "  float uu = rl(sx.z + rl(rl(sx.w - sx.z, z) * ru, z), z), vv = rl(sy.z + rl(rl(sy.w - sy.z, z) * rv, z), z);\n"
-"  float fu = rl(rl(uu * sz.x, z) - 0.5, z), fv = rl(rl(vv * sz.y, z) - 0.5, z); vec2 ij = floor(vec2(fu, fv));\n"
+"  vec2 us = wu == 2 ? vec2(1.0) : sz; float fu = rl(uu * us.x, z), fv = rl(vv * us.y, z);\n"
+"  if (linear == 0.0) return ntexr(floor(vec2(fu, fv)), sz);\n"
+"  fu = rl(fu - 0.5, z); fv = rl(fv - 0.5, z); vec2 ij = floor(vec2(fu, fv));\n"
 "  float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
-"  vec4 a = floor(texture(tx, (ij + 0.5) / sz) * 255.0 + 0.5), b = floor(texture(tx, (ij + vec2(1.5, 0.5)) / sz) * 255.0 + 0.5);\n"
-"  vec4 c = floor(texture(tx, (ij + vec2(0.5, 1.5)) / sz) * 255.0 + 0.5), d = floor(texture(tx, (ij + 1.5) / sz) * 255.0 + 0.5);\n"
+"  vec4 a = ntexr(ij, sz), b = ntexr(ij + vec2(1.0, 0.0), sz);\n"
+"  vec4 c = ntexr(ij + vec2(0.0, 1.0), sz), d = ntexr(ij + 1.0, sz);\n"
 "  vec4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c + rl4((d - c) * ax, z), z);\n"
 "  return floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
 "float nedge(float ax, float ay, float bx, float by, float px, float py, uint z) {\n"
@@ -267,12 +280,12 @@ static const char port_hal_glsl_fs[] =
 "    if (snap == 5) { uint z = uint(zero); vec3 one = vec3(1.0);\n"
 "      float q = nsum(w, one, i_tq.xyz, z), su = nsum(w, i_ta.xyz, i_tq.xyz, z), tv = nsum(w, i_tb.xyz, i_tq.xyz, z);\n"
 "      if (q != 0.0) { su = rl(su / q, z); tv = rl(tv / q, z); }\n"
-"      float fu = rl(su * sz.x, z), fv = rl(tv * sz.y, z);\n"
+"      vec2 us = wu == 2 ? vec2(1.0) : sz; float fu = rl(su * us.x, z), fv = rl(tv * us.y, z);\n"
 "      if (linear != 0.0) { fu = rl(fu - 0.5, z); fv = rl(fv - 0.5, z); vec2 ij = floor(vec2(fu, fv)); float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
-"        vec4 a = ntex(ij, sz), b = ntex(ij + vec2(1.0, 0.0), sz), c0 = ntex(ij + vec2(0.0, 1.0), sz), d = ntex(ij + 1.0, sz);\n"
+"        vec4 a = ntexr(ij, sz), b = ntexr(ij + vec2(1.0, 0.0), sz), c0 = ntexr(ij + vec2(0.0, 1.0), sz), d = ntexr(ij + 1.0, sz);\n"
 "        vec4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c0 + rl4((d - c0) * ax, z), z);\n"
 "        t = floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
-"      else t = ntex(floor(vec2(fu, fv)), sz); }\n"
+"      else t = ntexr(floor(vec2(fu, fv)), sz); }\n"
 "    else if (snap == 4) t = nbil(gl_FragCoord.xy, i_sx, i_sy, sz, uint(zero));\n"
 "    else if (linear > 1.5) {\n"
 "      uint z = uint(zero) | (wp1 != 0 ? 0x80000000u : 0u); vec2 p = snap >= 2 ? vec2(rsub(ts.x, 0.5, z), rsub(ts.y, 0.5, z)) : ts - 0.5; vec2 ij = floor(p);\n"

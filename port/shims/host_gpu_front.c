@@ -171,24 +171,51 @@ void port_gpu_flip(unsigned clear_argb) {
                 (unsigned long long)s_stat_hits, (unsigned long long)s_stat_miss);
 }
 
+/* FNV-style over 8-byte words (P167: byte steps were most of a fight frame's texture lookups), bytes for the tail */
 static uint64_t fnv(uint64_t h, const void *p, size_t n) {
     const unsigned char *b = p;
-    for (size_t i = 0; i < n; i++) h = (h ^ b[i]) * 1099511628211ull;
+    size_t i = 0;
+    for (; i + 8 <= n; i += 8) {
+        uint64_t w;
+        memcpy(&w, b + i, 8);
+        h = (h ^ w) * 1099511628211ull;
+        h ^= h >> 29;
+    }
+    for (; i < n; i++) h = (h ^ b[i]) * 1099511628211ull;
     return h;
 }
 
 /* Texture handle for a source image. src_bytes/clut_bytes: sizes to hash; expand(ctx, out) fills rw*rh RGBA8
  * (GS alpha) on a miss. Returns 0 on failure. */
+/* P167: the stage's clay binds the same texture for every triangle, and hashing it each time cost about 130 ms a
+ * fight frame. A lookup with the same source, rectangle and formats as a recent one, and no texture call since
+ * (port_tex_epoch, host_tex.c), reuses that one's hash. */
+extern unsigned port_tex_epoch;
+typedef struct { const void *pix, *clut; size_t sb, cb; int key[8]; unsigned epoch; uint64_t hash; } TexMemo;
+static TexMemo s_memo[8];
+static int s_memo_next;
 uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, size_t clut_bytes, int w, int h, int psm,
                           int cpsm, int rx, int ry, int rw, int rh, void (*expand)(const void *ctx, uint32_t *out),
                           const void *ctx) {
     uint64_t hash;
     int i;
+    const int key[8] = { w, h, psm, cpsm, rx, ry, rw, rh };
+    for (i = 0; i < 8; i++) {
+        const TexMemo *m = &s_memo[i];
+        if (m->pix == pix && m->sb == src_bytes && m->clut == clut && m->cb == clut_bytes && m->epoch == port_tex_epoch &&
+            !memcmp(m->key, key, sizeof key)) {
+            for (int k = 0; k < s_ncache; k++)
+                if (s_cache[k].hash == m->hash) { s_cache[k].last_frame = s_frame; s_stat_hits++; return s_cache[k].handle; }
+            break;   /* evicted: hash again */
+        }
+    }
     {
-        int key[8] = { w, h, psm, cpsm, rx, ry, rw, rh };
+        TexMemo *m = &s_memo[s_memo_next++ & 7];
         hash = fnv(1469598103934665603ull, key, sizeof key);
         hash = fnv(hash, pix, src_bytes);
         if (clut) hash = fnv(hash, clut, clut_bytes);
+        m->pix = pix; m->sb = src_bytes; m->clut = clut; m->cb = clut_bytes; memcpy(m->key, key, sizeof key);
+        m->epoch = port_tex_epoch; m->hash = hash;
     }
     for (i = 0; i < s_ncache; i++)
         if (s_cache[i].hash == hash) { s_cache[i].last_frame = s_frame; s_stat_hits++; return s_cache[i].handle; }

@@ -165,25 +165,7 @@ def export_statics(text, functions):
     return STATIC_FN.sub(lambda m: m.group(1) if m.group(2) in functions else m.group(0), text)
 
 
-FUNCTION = re.compile(r'^(?!typedef\b|extern\b)[A-Za-z_][\w \t*]*?\b\w+\(([^;{}()]*)\)[ \t]*\{\n.*?^\}', re.M | re.S)
-DISPATCH = re.compile(r'^([ \t]*\w+\[[^;\n]*\])\(\);', re.M)
-
-
-VOID_TABLE = re.compile(r'\(\s*\*\s*(\w+)\s*(?:\[[^\]\n]*\])+\s*\)\s*\(\s*void\s*\)')
-
-
-def pass_dispatch_args(text):
-    no_args = set(VOID_TABLE.findall(text))   # a (void) table takes nothing
-
-    def body(m):
-        first = live_args.first_param(m.group(1))
-
-        def call(c):
-            if c.group(1).split('[')[0].strip() in no_args:
-                return c.group(0)
-            return '%s(%s);' % (c.group(1), first)
-        return m.group(0) if not first else DISPATCH.sub(call, m.group(0))
-    return FUNCTION.sub(body, text)
+# Calls through dispatch tables (`jmp[wk->id]()`) get the caller's live $a0 in live_args.rewrite_indirect (P167).
 
 
 # tu -> matched definitions replaced by a boot_slice.c stand-in
@@ -225,7 +207,7 @@ def main(argv):
         old = path.read_text(errors='surrogateescape')
         new, bodies = strip_asm(old)
         new = export_statics(fix_function_decls(fix_redecl(path.stem, new), functions), functions)
-        new = rename_libc_clashes(pass_dispatch_args(new))
+        new = rename_libc_clashes(new)
         if path.stem == GUEST_MAIN_TU:
             new = '#include "port_guest_renames.h"\n' + new
         for name in STAND_INS.get(path.stem, []):

@@ -12,7 +12,7 @@ LLVM=$(em-config LLVM_ROOT)
 GF=(-std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch
     -Wno-error=incompatible-function-pointer-types -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types
     -fno-builtin -fcommon -fwrapv -O1 -g -I../include -Iinclude -include include/host_compat.h ${WASM_SAN:-})
-python3 tools/live_args.py ../src --all "$OUT/src" >/dev/null
+python3 tools/live_args.py "${WASM_SRC:-../src}" --all "$OUT/src" >/dev/null   # WASM_SRC: a snapshot of src/ (another session editing it)
 python3 tools/wasm_fix.py "$OUT/src" ../config/symbol_addrs.txt
 fail=0
 # P161: every game TU (tools/game_tus.py); boot_tus.txt is the 64-bit slice's list
@@ -41,4 +41,4 @@ python3 tools/ee_float_ir.py -o "$OUT/draw2d_holes.o" game/draw2d_holes.c -- "${
 tools/wasm_libm.sh "$OUT/libm"
 python3 tools/wasm_link.py --elf "$ELF" --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
     --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/live_arg.o" "$OUT/guest_main.o" "$OUT/ar_holes.o" "$OUT/net_holes.o" "$OUT/draw2d_holes.o" "$OUT"/game/*.o "$OUT"/libm/*.o
-python3 tools/hole_report.py ../src ../config/symbol_addrs.txt ../build/SLUS_202.46.map "$OUT" "$LLVM"
+python3 tools/hole_report.py "${WASM_SRC:-../src}" ../config/symbol_addrs.txt ../build/SLUS_202.46.map "$OUT" "$LLVM"

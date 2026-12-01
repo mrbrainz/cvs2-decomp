@@ -133,8 +133,11 @@ typedef struct PortHalState {
                            * 1 = GS (colour truncated, sprite texels snapped to 1/16 + 0.5 first), see host_draw.c */
     uint8_t  texel_floor; /* rules 1 sprites with STQ coordinates (PRIM FST 0): texel = floor(uv * size), no 1/16 snap
                            * (the GS raster truncates the interpolated texel coordinate; P104). Rules 0, value 2 (P171):
-                           * a native bilinear sprite whose vertices carry host_draw.c sprite()'s own x/y and normalised
-                           * u/v (no half-pixel shift); the SDL3 backend repeats sprite() + sample() per pixel at 1x.
+                           * a native textured sprite (bilinear or, P167, point) whose vertices carry host_draw.c
+                           * sprite()'s own x/y and normalised u/v (no half-pixel shift); the SDL3 backend repeats
+                           * sprite() + sample() per pixel at 1x. Rules 0, values 2 and 3 with wrap_u/v 2 (P167): a
+                           * region-clamped texture (only the region uploaded); u/v (s/t) are texels of the whole
+                           * texture and umin..vmax the region, so the backend clamps each tap and reads it at its offset.
                            * Rules 0 triangles, value 3 (P175): the vertices carry host_draw.c port_draw_triangle_x's
                            * own values (x, y, raw GS z, normalised s, t and q, not s * q); the SDL3 backend repeats
                            * it per pixel at 1x (shader snap 5) and converts to s * q, z / zscale otherwise */
@@ -142,7 +145,8 @@ typedef struct PortHalState {
     uint8_t  fog_r, fog_g, fog_b;
     uint32_t colour_mask; /* FRAME FBMSK as RGBA8 bits that are NOT written (0 = write all) */
     int16_t  sx0, sy0, sx1, sy1;  /* scissor in virtual pixels, inclusive */
-    uint8_t  wrap_u, wrap_v;      /* GS CLAMP WMS/WMT: 0 repeat, 1 clamp, 2 region clamp, 3 region repeat (rules 1, P104) */
+    uint8_t  wrap_u, wrap_v;      /* GS CLAMP WMS/WMT: 0 repeat, 1 clamp, 2 region clamp, 3 region repeat (rules 1, P104;
+                                   * rules 0 region sprites and triangles, P167: see texel_floor) */
     uint16_t umin, umax, vmin, vmax;  /* GS CLAMP MINU/MAXU/MINV/MAXV */
     uint8_t  zfmt;        /* GS Z format of a rules 1 draw: 0 Z32 (z = vertex z * 2^32), 1 Z24, 2 Z16 (P142: integer Z) */
     uint8_t  tex_scale;   /* P141: 0/1 = texture at GS size, k = upscaled k times at upload (sampled nearest per sub-texel) */

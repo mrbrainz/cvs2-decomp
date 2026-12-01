@@ -52,9 +52,12 @@ void *flAllocMemoryS(int size) { return fms_alloc(size, 1); }
 int flGetFrame(FMSFrame *f) { fms_check(); f->ptr = flFMS.bottom; f->index = 0; return 1; }
 void flReleaseFrame(FMSFrame *f) { if (f->index == 0) flFMS.bottom = f->ptr; else flFMS.top = f->ptr; }
 
-/* system memory handles (mflRegister/Retrieve/Release) */
-#define MAX_HANDLES 512
+/* system memory handles (mflRegister/Retrieve/Release). mflInit gives plmemInit 0x3000 handles
+   (src/mflinit.c); the fight holds more than 512 at once. */
+#define MAX_HANDLES 0x3000
 static void *handles[MAX_HANDLES];
+static int handles_live, handles_peak;
+int port_mem_handles_peak(void) { return handles_peak; }
 
 int flPS2GetSystemMemoryHandle(int size, int type) {
     int i;
@@ -62,6 +65,7 @@ int flPS2GetSystemMemoryHandle(int size, int type) {
     for (i = 1; i < MAX_HANDLES; i++)
         if (!handles[i]) {
             if (!(handles[i] = calloc(1, size > 0 ? (size_t)size : 1))) break;
+            if (++handles_live > handles_peak) handles_peak = handles_live;
             return i;
         }
     fprintf(stderr, "flPS2GetSystemMemoryHandle: out of handles/memory (size %d)\n", size);
@@ -70,7 +74,7 @@ int flPS2GetSystemMemoryHandle(int size, int type) {
 void *flPS2GetSystemBuffAdrs(int h) { return (h > 0 && h < MAX_HANDLES) ? handles[h] : 0; }
 int flPS2ReleaseSystemMemory(int h) {
     if (h <= 0 || h >= MAX_HANDLES || !handles[h]) return 0;
-    free(handles[h]); handles[h] = 0;
+    free(handles[h]); handles[h] = 0; handles_live--;
     return 1;
 }
 void flCompact(void) {}

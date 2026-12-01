@@ -156,6 +156,8 @@ static void title_boundary(void) {
 static double frame_ms[1024], work_began;
 static unsigned timed;
 static int timing;
+static unsigned timing_from;
+static double timing_wall0;    /* wall clock at the first timed frame: the flip and the GPU readback count too */   /* PORT_BOOT_TIMING_FROM=N: time frames N on only (P167: the fight from 1772) */
 static double now_ms(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
@@ -173,9 +175,12 @@ static void report_timing(unsigned n) {
     qsort(frame_ms, n, sizeof *frame_ms, by_value);
     printf("[boot] timing: %u frames, %.2f ms total, ms of work a frame median %.4f p95 %.4f p99 %.4f max %.3f\n", n, total,
            frame_ms[n / 2], frame_ms[n * 95 / 100], frame_ms[n * 99 / 100], frame_ms[n - 1]);
+    if (timing_wall0 > 0) printf("[boot] timing: wall %.2f ms from frame %u (%.3f ms a frame, flip included)\n",
+                                 now_ms() - timing_wall0, timing_from, (now_ms() - timing_wall0) / n);
 }
 
 /* The run ends at the title entry or the frame limit, from inside the guest's loop. */
+int port_mem_handles_peak(void);
 static void finish(void) {
     int i;
 #ifdef __EMSCRIPTEN__
@@ -184,6 +189,7 @@ static void finish(void) {
     printf("[boot] stopped at frame %u (%s); %d holes reached:\n", frame, title_entry ? "title entry" : "frame limit", nholes);
     for (i = 0; i < nholes; i++) printf("[boot]   %-32s first frame %u, %u calls\n", holes[i].name, holes[i].first, holes[i].calls);
     if (timing) report_timing(timed);
+    if (getenv("PORT_BOOT_TRACE")) printf("[boot] system memory handles: peak %d live\n", port_mem_handles_peak());
     exit(title_entry ? 0 : 1);
 }
 
@@ -353,7 +359,7 @@ static void parity_init(void) {
 void port_on_flip(void) {
     parity_on_flip();
     screenshot();
-    if (timing && frame && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
+    if (timing && frame > timing_from && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
 }
 
 void port_on_input(void) {
@@ -364,7 +370,8 @@ void port_on_input(void) {
 void port_on_frame(void) {
     if (timing) {                                 /* the pad read belongs to the frame that just ended */
         double t = now_ms();
-        if (frame && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed++] += t - work_began;
+        if (frame > timing_from && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed++] += t - work_began;
+        if (frame == timing_from) timing_wall0 = t;
         work_began = t;
     }
 #ifdef __EMSCRIPTEN__
@@ -397,6 +404,7 @@ int main(int argc, char **argv) {
     if (argc > 2) { fputs("usage: boot_slice [P70 capture]\n", stderr); return 2; }
     frame_limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)atoi(getenv("PORT_BOOT_FRAMES")) : 800;
     timing = getenv("PORT_BOOT_TIMING") != NULL;
+    timing_from = getenv("PORT_BOOT_TIMING_FROM") ? (unsigned)atoi(getenv("PORT_BOOT_TIMING_FROM")) : 0;
     setvbuf(stdout, NULL, _IONBF, 0);
     signal(SIGSEGV, crash); signal(SIGBUS, crash);
     capture_path = argc == 2 ? argv[1] : NULL;

@@ -20,6 +20,14 @@ import os, re, sys, subprocess
 DEF = re.compile(r'^(?!static\b|extern\b|typedef\b)[A-Za-z_][\w \t\*]*?\b(\w+)\(([^()]*)\)\s*\{', re.M)
 
 
+def first_param_type(params):
+    """Type text of the first parameter ('' if none)."""
+    p = params.strip()
+    if not p or p == "void":
+        return ""
+    return re.sub(r'\w+\s*(\[[^\]]*\])?$', "", p.split(",")[0].strip()).strip()
+
+
 def first_param(params):
     p = params.strip()
     if not p or p == "void":
@@ -65,8 +73,8 @@ def names_in(texts):
 
 
 def bodies(text):
-    """Yield (body_start, body_end, first_param) for each top-level function definition."""
-    for m in DEF.finditer(text):
+    """Yield (body_start, body_end, first_param) for each top-level function definition (static ones too, P167)."""
+    for m in ALLDEF.finditer(text):
         p0 = first_param(m.group(2))
         i, depth = m.end(), 1
         while depth and i < len(text):
@@ -75,7 +83,16 @@ def bodies(text):
         yield m.end(), i, p0, m.group(1)
 
 
+def tu_names(text, names):
+    """P167: the TU's own static functions with parameters join the callee set (cmd.c btn_check_next ->
+    check_until(): `static` is still the EE's $a0), and a name this TU defines without parameters leaves it."""
+    own = {m.group(1): bool(first_param(m.group(2))) for m in ALLDEF.finditer(text)}
+    own.update({m.group(1): True for m in KR_DEF.finditer(text)})
+    return (set(names) | {n for n, has in own.items() if has}) - {n for n, has in own.items() if not has}
+
+
 def rewrite(text, names):
+    names = tu_names(text, names)
     sites, out, last = [], [], 0
     call0 = re.compile(r'\b(%s)\(\s*\)' % "|".join(sorted(names, key=len, reverse=True)))
     anycall = re.compile(r'\b(?!if\b|while\b|for\b|switch\b|return\b|sizeof\b)\w+\s*\(')
@@ -93,7 +110,91 @@ def rewrite(text, names):
             out.append("%s(%s)" % (m.group(1), p0))
             last = start + m.end()
     out.append(text[last:])
-    return "".join(out), sites
+    text = "".join(out)
+    for name in {s[2] for s in sites}:   # P167: a TU prototype `f(void);` (ad_35E570 Push_work) would reject the argument
+        text = re.sub(r'\b(%s)\s*\(\s*void\s*\)(\s*;)' % re.escape(name), r'\1()\2', text)
+    return text, sites
+
+
+FLOAT_TYPE = re.compile(r'^(?:const\s+)?(?:f32|f64|float|double)$')
+
+
+INDIRECT0 = re.compile(r'\w+\s*\[[^;]*\]\s*\(\s*\)')
+FIRST_CALL = re.compile(r'\b(?!if\b|while\b|for\b|switch\b|return\b|sizeof\b)\w+\s*[\[(]')
+
+
+def rewrite_indirect(text, header=frozenset()):
+    """P167: 0-arg calls through a function-pointer table or pointer, `tbl[i]()` / `(*p)()`, inside a function whose
+    first parameter is an integer or pointer: the EE callee finds the caller's $a0 (st05_wk_move ->
+    st05_wk_jmp_tbl__38[...]() -> st05_00_move(wk) writes wk+2); natively fpcast-emu passed 0. Pass the first
+    parameter, as rewrite() does for direct calls. A float first parameter arrives in $f12, not $a0: skipped.
+    A function without parameters whose first call is such a table call passes its own live $a0 on
+    (stage_wk_move(void) { stage_wk_jmp_tbl__170[stage_type](); }, called by Work_move with the work): it gets a
+    K&R parameter `port_a0` (old-style, so argless callers still compile) unless the host plw.h declares it."""
+    # tables declared `(*tbl[])(void)` (ad_item00_jmp__90): the EE callee still sees $a0; unprototype them
+    text = re.sub(r'(\(\s*\*\s*\w+\s*\[[^\]]*\]\s*\))\s*\(\s*void\s*\)', r'\1()', text)
+    sites, out, last, passthrough = [], [], 0, []
+    for m in ALLDEF.finditer(text):   # static callers too: same EE register
+        p0 = first_param(m.group(2))
+        if p0 and FLOAT_TYPE.match(first_param_type(m.group(2))):
+            continue
+        start = m.end()
+        i, depth = start, 1
+        while depth and i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        end = i
+        if not p0:
+            first = FIRST_CALL.search(text, start, end)
+            if (not first or not INDIRECT0.match(text, first.start()) or m.group(1) in header
+                    or m.start() < last or text[m.start(2) - 1] != "("):
+                continue
+            p0 = "port_a0"
+            passthrough.append(m.group(1))
+            out.append(text[last:m.start(2) - 1])
+            out.append("(port_a0) s32 port_a0;")
+            last = m.end(2) + 1
+        for c in re.finditer(r'([\])])\s*\(\s*\)', text[start:end]):
+            close = start + c.start(1)
+            pair = {"]": "[", ")": "("}[text[close]]
+            j, d = close, 0
+            while j >= start:
+                ch = text[j]
+                if ch in ")]":
+                    d += 1
+                elif ch in "([":
+                    d -= 1
+                    if d == 0:
+                        break
+                j -= 1
+            if j < start or text[j] != pair:
+                continue
+            inner = text[j + 1:close].strip()
+            if pair == "[":
+                k = j
+                while k > start and (text[k - 1].isalnum() or text[k - 1] == "_"):
+                    k -= 1
+                if k == j or not inner:
+                    continue   # not ident[...], or a declaration `tbl[]`
+                head = k
+            else:
+                if not inner.startswith("*") or not inner.replace("*", "").strip():
+                    continue   # f(x)() or the `(*)` / `(**)` of a cast type
+                head = j
+            if DECL_PREFIX.match(text[text.rfind("\n", 0, head) + 1:head]):
+                continue   # a block-scope declaration `void (*p)();`
+            at = start + c.end() - 1   # the closing ')' of the empty argument list
+            if at < last:
+                continue
+            sites.append((text.count("\n", 0, at) + 1, m.group(1), text[head:close + 1], p0))
+            out.append(text[last:at])
+            out.append(p0)
+            last = at
+    out.append(text[last:])
+    text = "".join(out)
+    for name in passthrough:   # same-TU prototypes `f(void);` would conflict with the K&R definition
+        text = re.sub(r'\b(%s)\s*\(\s*void\s*\)(\s*;)' % re.escape(name), r'\1()\2', text)
+    return text, sites
 
 
 # Calls with more arguments than a definition in the same TU (K&R `s32 f(a) PLW *a; {` or prototyped, e.g.
@@ -318,6 +419,7 @@ def native_copy(text, names, tu, path):
     text = drop_block_protos(rename_conflicting_statics(drop_asm_decls(text), header), header)
     text = host_varargs(drop_late_protos(hoist_static(text)))
     text, _ = rewrite(trim_kr(text), names)
+    text, _ = rewrite_indirect(text, header)
     text = pad_args(text, tu)
     return (LIVE_DECL if "port_live_arg(" in text else "") + '#line 1 "%s"\n' % path + text
 
@@ -346,6 +448,14 @@ def main():
                 total += len(sites)
                 clob += sum(s[4] for s in sites)
         print("%d sites, %d after another call" % (total, clob))
+        ind = 0
+        for fn in source_files(src):
+            if fn.endswith(".c"):
+                _, sites = rewrite_indirect(open(os.path.join(src, fn)).read())
+                for line, f, callee, p0 in sites:
+                    print("%s:%d %s -> %s(%s)  indirect" % (fn, line, f, callee, p0))
+                ind += len(sites)
+        print("%d indirect sites" % ind)
         return
     tu, dst = sys.argv[2], sys.argv[3]
     text = native_copy(open(tu).read(), names, os.path.basename(tu)[:-2], os.path.abspath(tu))
