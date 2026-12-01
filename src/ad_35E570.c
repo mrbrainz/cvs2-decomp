@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 void ad_item20();
 extern u8 model_work[];
@@ -102,10 +103,243 @@ void ad_item20_00(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_35E570", ad_item20_01);
+void Push_work(void);
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} AdItemPos;
+extern u32 *ad_item20_time_tbl[];
+extern AdItemPos *ad_item20_pos_tbl[];
+extern u32 ck_sec;
+void ad_item20_01(PLW *arg0);
+void ad_item20_01(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (ck_sec >= ad_item20_time_tbl[(u8)arg0->unk_021][0]) {
+            *(AdItemPos *)&arg0->unk_030 = *ad_item20_pos_tbl[arg0->unk_023];
+            arg0->disp_flags |= 1;
+            if (arg0->vel_x == 1) {
+                arg0->unk_07C_bits = 0x42B40000;
+                arg0->disp_flags |= 2;
+            } else if (arg0->vel_x == 2) {
+                arg0->unk_07C_bits = 0xC2B40000;
+                arg0->disp_flags |= 2;
+            }
+            arg0->unk_048_bits = 0x41200000;
+            arg0->unk_04C_bits = 0x41200000;
+            arg0->unk_050_bits = 0x41200000;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (ck_sec >= ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step]) {
+            arg0->step += 1;
+            if (ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step] == 0x3B9AC9FF) {
+                arg0->unk_002 = 0;
+                Push_work();
+                return;
+            }
+        }
+        arg0->unk_030 = ad_item20_pos_tbl[arg0->unk_023][arg0->step - 1].x +
+            ((f32)(u32)(ck_sec - ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step - 1]) *
+             ((ad_item20_pos_tbl[arg0->unk_023][arg0->step].x - ad_item20_pos_tbl[arg0->unk_023][arg0->step - 1].x) /
+              (f32)(u32)(ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step] - ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step - 1])));
+        arg0->unk_034 = ad_item20_pos_tbl[arg0->unk_023][arg0->step - 1].y +
+            ((f32)(u32)(ck_sec - ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step - 1]) *
+             ((ad_item20_pos_tbl[arg0->unk_023][arg0->step].y - ad_item20_pos_tbl[arg0->unk_023][arg0->step - 1].y) /
+              (f32)(u32)(ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step] - ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step - 1])));
+        arg0->unk_038 = ad_item20_pos_tbl[arg0->unk_023][arg0->step - 1].z +
+            ((f32)(u32)(ck_sec - ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step - 1]) *
+             ((ad_item20_pos_tbl[arg0->unk_023][arg0->step].z - ad_item20_pos_tbl[arg0->unk_023][arg0->step - 1].z) /
+              (f32)(u32)(ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step] - ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step - 1])));
+        arg0->unk_030 *= 10.0f;
+        arg0->unk_034 *= 10.0f;
+        arg0->unk_038 *= 10.0f;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_35E570", ad_item20_02);
+extern u32 *ad_item20_time_tbl[];
+extern AdItemPos *ad_item20_pos_tbl[];
+extern u32 ck_sec;
+void ad_item20_02(PLW *arg0);
+void ad_item20_02(PLW *arg0) {
+    s8 step;
 
-INCLUDE_ASM("asm/nonmatchings/ad_35E570", ad_item20_03);
+    switch (arg0->unk_004) {
+    case 0:
+        if (ck_sec >= ad_item20_time_tbl[(u8)arg0->unk_021][0]) {
+            *(AdItemPos *)&arg0->unk_030 = *ad_item20_pos_tbl[arg0->unk_023];
+            arg0->unk_004 += 1;
+            arg0->disp_flags |= 1;
+            arg0->unk_002 = 1;
+            arg0->unk_048 = 10.0f;
+            arg0->unk_04C = 10.0f;
+            arg0->unk_050 = 10.0f;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->disp_flags |= 0x10;
+        }
+        break;
+    case 1:
+        if (ck_sec >= ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step]) {
+            arg0->step = arg0->step + 1;
+            if (ad_item20_time_tbl[(u8)arg0->unk_021][arg0->step] == 0x3B9AC9FF) {
+                arg0->unk_002 = 0;
+                Push_work();
+            }
+        }
+        return;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_35E570", ad_item20_04);
+typedef struct {
+    u32 time;
+    f32 u;
+    f32 v;
+} AdUvKey;
+typedef struct {
+    u8 pad[0x100];
+    f32 u;
+    f32 v;
+} AdUvWork;
+extern AdUvKey *ad_item20_uv_tbl[];
+extern AdItemPos ad_item20_uv_pos[];
+void ad_item20_03(PLW *arg0);
+void ad_item20_03(PLW *arg0) {
+    AdUvWork *uv = (AdUvWork *)arg0;
+
+    switch (arg0->unk_004) {
+    case 0:
+        if (ck_sec >= ad_item20_uv_tbl[(u8)arg0->unk_021][0].time) {
+            *(AdItemPos *)&arg0->unk_030 = ad_item20_uv_pos[(u8)arg0->unk_021];
+            arg0->disp_flags |= 1;
+            if (arg0->acc_x == 0) {
+                M2C_FIELD(arg0, f32 *, 0x100) = ad_item20_uv_tbl[(u8)arg0->unk_021][0].u;
+                M2C_FIELD(arg0, f32 *, 0x104) = ad_item20_uv_tbl[(u8)arg0->unk_021][0].v;
+                arg0->disp_flags |= 0x4000;
+            }
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (ck_sec >= ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].time) {
+            if (arg0->acc_x == 0) {
+                M2C_FIELD(arg0, f32 *, 0x100) = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].u;
+                M2C_FIELD(arg0, f32 *, 0x104) = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v;
+            }
+            arg0->step += 1;
+            if (ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].time == 0x3B9AC9FF) {
+                arg0->unk_002 = 0;
+                Push_work();
+            }
+        } else if (arg0->acc_x == 0) {
+            M2C_FIELD(arg0, f32 *, 0x100) = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].u;
+            M2C_FIELD(arg0, f32 *, 0x104) = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v +
+                ((f32)(u32)(ck_sec - ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+                 ((ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v - ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) /
+                  (f32)(u32)(ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].time)));
+            if (ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v > ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) {
+                if (uv->v > ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v;
+                } else if (uv->v < ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v;
+                }
+            } else {
+                if (uv->v < ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v;
+                } else if (uv->v > ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v;
+                }
+            }
+        }
+        break;
+    }
+}
+
+typedef struct {
+    u32 time;
+    AdItemPos pos;
+} AdPostKey;
+extern AdPostKey *ad_item20_post_tbl[];
+void ad_item20_04(PLW *arg0);
+void ad_item20_04(PLW *arg0) {
+    AdUvWork *uv = (AdUvWork *)arg0;
+
+    switch (arg0->unk_004) {
+    case 0:
+        if (ck_sec >= ad_item20_uv_tbl[(u8)arg0->unk_021][0].time) {
+            *(AdItemPos *)&arg0->unk_030 = ad_item20_post_tbl[arg0->unk_023][0].pos;
+            arg0->disp_flags |= 1;
+            if (arg0->acc_x == 0) {
+                uv->u = ad_item20_uv_tbl[(u8)arg0->unk_021][0].u;
+                uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][0].v;
+                arg0->disp_flags |= 0x4000;
+            }
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (ck_sec >= ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].time) {
+            if (arg0->acc_x == 0) {
+                uv->u = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].u;
+                uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v;
+            }
+            arg0->step += 1;
+            if (ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].time == 0x3B9AC9FF) {
+                arg0->unk_002 = 0;
+                Push_work();
+                return;
+            }
+        } else if (arg0->acc_x == 0) {
+            uv->u = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].u;
+            uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v +
+                ((f32)(u32)(ck_sec - ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+                 ((ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v - ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) /
+                  (f32)(u32)(ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].time)));
+            if (ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v > ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) {
+                if (uv->v > ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v;
+                } else if (uv->v < ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v;
+                }
+            } else {
+                if (uv->v < ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step].v;
+                } else if (uv->v > ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v) {
+                    uv->v = ad_item20_uv_tbl[(u8)arg0->unk_021][arg0->step - 1].v;
+                }
+            }
+        }
+        if (ck_sec >= ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].time) {
+            arg0->unk_006 += 1;
+            if (ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].time == 0x3B9AC9FF) {
+                arg0->unk_002 = 0;
+                Push_work();
+                return;
+            }
+        }
+        arg0->unk_030 = ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].pos.x +
+            ((f32)(u32)(ck_sec - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].time) *
+             ((ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].pos.x - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].pos.x) /
+              (f32)(u32)(ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].time - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].time)));
+        arg0->unk_034 = ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].pos.y +
+            ((f32)(u32)(ck_sec - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].time) *
+             ((ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].pos.y - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].pos.y) /
+              (f32)(u32)(ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].time - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].time)));
+        arg0->unk_038 = ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].pos.z +
+            ((f32)(u32)(ck_sec - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].time) *
+             ((ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].pos.z - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].pos.z) /
+              (f32)(u32)(ad_item20_post_tbl[arg0->unk_023][arg0->unk_006].time - ad_item20_post_tbl[arg0->unk_023][arg0->unk_006 - 1].time)));
+        break;
+    }
+}

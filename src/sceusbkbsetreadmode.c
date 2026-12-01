@@ -75,9 +75,23 @@ void sdRequestN(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdStreamStartN);
-
 M2C_UNK ADXT_Pause(s32, s32);
+M2C_UNK ADXT_Stop(s32);
+s32 sdStrVolumeSetN(s32 arg0);
+M2C_UNK ADXT_StartAfs(s32, M2C_UNK, s32);
+extern u8 adx_tbl[];
+extern s32 adxt[];
+extern u8 str_seq_max_vol[8];
+void sdStreamStartN(s32 arg0);
+void sdStreamStartN(s32 arg0) {
+    if ((Sys->unk_000[0x22] == 0) && (disable_request == 0) && (adxt[0] != 0)) {
+        ADXT_Pause(adxt[0], 0);
+        ADXT_Stop(adxt[0]);
+        ADXT_StartAfs(adxt[0], 0, (((s32 *)adx_tbl)[(arg0 & 0xFF)]));
+        sdStrVolumeSetN(str_seq_max_vol[2] = 0x7F);
+    }
+}
+
 extern s32 adxt[];
 void sdStreamPauseN(s32 arg0);
 void sdStreamPauseN(s32 arg0) {
@@ -107,7 +121,6 @@ s32 sdAllSeOffN(void) {
     return tmsndAllStop();
 }
 
-M2C_UNK ADXT_Stop(s32);
 void sdStreamStopN(void);
 void sdStreamStopN(void) {
     if (adxt[0] != 0) {
@@ -158,7 +171,28 @@ s32 sdStageVoiceOffN(void) {
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdStrVolumeSetN);
+s32 ADXT_SetOutVol(s32, s32);
+extern u8 ADX_VolumeTbl[];
+extern s32 adxt[];
+extern f32 str_seq_fade[];
+extern u8 str_seq_max_vol[8];
+extern s8 str_seq_vol[8];
+extern f32 str_seq_volf[];
+
+s32 sdStrVolumeSetN(s32 arg0) {
+    s32 temp_v0;
+    u32 var_s0;
+
+    var_s0 = arg0;
+    if ((arg0 & 0xFF) > str_seq_max_vol[2]) {
+        var_s0 = str_seq_max_vol[2];
+    }
+    temp_v0 = ADXT_SetOutVol(adxt[0], ((s32 *)ADX_VolumeTbl)[(u8) var_s0 & 0x7F]);
+    str_seq_vol[2] = var_s0;
+    str_seq_volf[2] = (f32) var_s0;
+    str_seq_fade[2] = 0;
+    return temp_v0;
+}
 
 s32 ADXT_SetOutputMono(s32);
 M2C_UNK tmsndOutputMode(u8);
@@ -197,8 +231,8 @@ void sdPanSetN(s32 arg0, s32 arg1) {
 }
 
 extern CS_PAUSE_WORK CS_Pause_Work;
-M2C_UNK _sdFadeCtrl(M2C_UNK);
-M2C_UNK _sdStreamFadeCtrl();
+void _sdFadeCtrl(s32);
+void _sdStreamFadeCtrl(void);
 void sdSoundServerN(void);
 void sdSoundServerN(void) {
     if (CS_Pause_Work.unk_00 == 0) {
@@ -246,7 +280,27 @@ void sdStreamFadeInN(u32 arg0) {
     str_seq_fade[2] = var_f0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", sdPlVoiceLoadN);
+void sdPlVoiceLoadN(void);
+void sdPlVoiceLoadN(void) {
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 temp_a0;
+
+    tmsndPackFree(4);
+    tmsndPackFree(3);
+    temp_s1 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
+    temp_s0 = player_work[0].unk_001 + 0x10002;
+    spw[3].unk_04 = temp_s0;
+    LoadBin(temp_s0, temp_s1, 1);
+    spw[3].unk_12 = tmsndPackLoad(temp_s1, 3);
+    temp_a0 = player_work[1].unk_001 + 0x10002;
+    spw[4].unk_04 = temp_a0;
+    if (temp_s0 != temp_a0) {
+        LoadBin(temp_a0, temp_s1, 1);
+    }
+    spw[4].unk_12 = tmsndPackLoad(temp_s1, 4);
+    disable_request = 0;
+}
 
 extern s8 stage_type;
 extern s32 Load_stage_tbl[];
@@ -359,6 +413,45 @@ void _sdStreamInit(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", _sdStreamFadeCtrl);
+u32 fptoui(f32);
+void _sdStreamFadeCtrl(void) {
+    f32 var_f20;
+    u8 temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/sceusbkbsetreadmode", _sdFadeCtrl);
+    var_f20 = str_seq_volf[2] + str_seq_fade[2];
+    if (var_f20 < 0.0f) {
+        var_f20 = 0.0f;
+        str_seq_fade[2] = 0.0f;
+    }
+    temp_s0 = str_seq_max_vol[2];
+    if ((s32) temp_s0 < (s32)((u32) var_f20 & 0xFF)) {
+        var_f20 = (f32) temp_s0;
+        str_seq_fade[2] = 0.0f;
+    }
+    if (((u32) var_f20 & 0xFF) != (u8) str_seq_vol[2]) {
+        ADXT_SetOutVol(adxt[0], ((s32 *)ADX_VolumeTbl)[(s32) var_f20]);
+    }
+    str_seq_vol[2] = fptoui(var_f20);
+    str_seq_volf[2] = var_f20;
+}
+
+void _sdFadeCtrl(s32 arg0) {
+    f32 var_f20;
+    u8 temp_s4;
+
+    var_f20 = spw[arg0].unk_0C + spw[arg0].unk_08;
+    if (var_f20 < 0.0f) {
+        var_f20 = 0.0f;
+        spw[arg0].unk_08 = 0.0f;
+    }
+    temp_s4 = spw[arg0].unk_11;
+    if ((s32) temp_s4 < (s32) ((u32) var_f20 & 0xFF)) {
+        var_f20 = (f32) temp_s4;
+        spw[arg0].unk_08 = 0.0f;
+    }
+    if (((u32) var_f20 & 0xFF) != spw[arg0].unk_10) {
+        tmsndPortVol(arg0, (s32) var_f20);
+    }
+    spw[arg0].unk_10 = fptoui(var_f20);
+    spw[arg0].unk_0C = var_f20;
+}
