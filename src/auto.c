@@ -415,7 +415,32 @@ void auto_load09(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load0a);
+void auto_load0a(void);
+void auto_load0a(void) {
+    s32 r;
+    if (Sys->unk_000[3] != 1) {
+        Sys->unk_000[3] += 1;
+        vms_routine = 0;
+    }
+    r = bupSaveData(Sys->unk_03B[0xF]);
+    switch (r) {
+    case -1:
+        if (r) break;
+        break;
+    case 0:
+        M2C_FIELD(Sys, s16 *, 8) = 0xB4;
+        msg_no_003F2860 = 0xB;
+        next_auto_load(0xB);
+        break;
+    case -0xFD:
+        next_auto_load(0x11);
+        break;
+    default:
+        next_auto_load(0xC);
+        break;
+    }
+    auto_load_disp(0xC);
+}
 
 void auto_load0b(void);
 void auto_load0b(void) {
