@@ -2255,6 +2255,26 @@
   "origin": "P165 frame comparison (2026-11-28)"
  },
  {
+  "id": "P175",
+  "order": 78.58,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P174"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Native picture",
+   "docs/native-port.md Parity with the recomp"
+  ],
+  "title": "Remove draw_work_model_sub stand-in and verify title-path 3D",
+  "description": "Remove the draw_work_model_sub stand-in from port/tools/wasm_fix.py and port/tools/boot_slice.c, link the host AMO/vertex shims into the wasm32 slice, and verify boottest-wasm and paritytest (title ranking models from flip 458, CPU vs PORT_GPU=1).",
+  "done_when": "make -C port boottest-wasm and make -C port paritytest pass with no draw_work_model_sub stand-in and no AMO/clay holes on the title path, and CPU matches PORT_GPU=1 on title-path 3D frames.",
+  "origin": "Split from P167 (2026-12-01)",
+  "note": "2026-12-01 Done (4d4150cd, 236e53cf): stand-in removed; host flCreateClayHandle copies the MLCLAY for every flags value (ar.c creates with flags 6 from frame memory freed right after; the PS2 converts it into VU packets at create). boottest-wasm 0 holes, paritytest 3505/3505 fields on 701 flips, model work equal from flip 458. CPU = PORT_GPU=1 byte for byte on 20 title frames 1-700: native triangles use the shader blend (coverage-span run splits) and shader snap 5 (exact port_draw_triangle_x). Cost about 3 ms a 3D frame at most, headless readback; fight cost is measured in P167. docs/native-port.md Native 3D on the title (P175)."
+ },
+ {
   "id": "P169",
   "order": 78.59,
   "phase": "Q11",
