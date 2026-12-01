@@ -729,7 +729,65 @@ void dc13_mv01(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv02);
+typedef struct {
+    u8 pad0[0x100];
+    f32 unk_100;
+    f32 unk_104;
+    u8 pad1[0x52F - 0x108];
+    s8 unk_52F;
+    u8 pad2[0x53A - 0x530];
+    u8 unk_53A;
+} PlwEx_02;
+extern s8 Name_uv_tbl_0039F040[];
+extern s16 move_time_tbl__388[];
+extern s16 wait_time_tbl__387[];
+void dc13_mv02(PLW *arg0);
+inline s32 dc13_mod(s8 a, s32 b) {
+    return a % b;
+}
+
+void dc13_mv02(PLW *arg0) {
+    s8 temp_a3;
+    PlwEx_02 *temp_a1;
+
+    temp_a3 = arg0->unk_004;
+    temp_a1 = (PlwEx_02 *) arg0->link;
+    switch (temp_a3) {
+    case 0:
+        arg0->unk_004 = temp_a3 + 1;
+        *(Vec3f_dc13 *)&arg0->unk_030 = dc13_pos00[M2C_FIELD(arg0, s32 *, 0x90)];
+        arg0->timer = move_time_tbl__388[arg0->unk_020];
+        arg0->unk_054 = -arg0->unk_030 / (f32) arg0->timer;
+        arg0->timer2 = wait_time_tbl__387[arg0->unk_020];
+        arg0->disp_flags |= 1;
+        if (arg0->unk_020 == 2) {
+            arg0->disp_flags |= 0x4000;
+            if (Sys->unk_03B[0x13] == 0) {
+                ((PlwEx_02 *) arg0)->unk_104 = (f32) dc13_mod(Name_uv_tbl_0039F040[survival_em_tbl[(temp_a1->unk_53A & 3) * 0x30 + temp_a1->unk_52F]], 16) * 0.0625f;
+                ((PlwEx_02 *) arg0)->unk_100 = 0.33203125f * (f32) (Name_uv_tbl_0039F040[survival_em_tbl[(temp_a1->unk_53A & 3) * 0x30 + temp_a1->unk_52F]] / 16);
+            } else {
+                ((PlwEx_02 *) arg0)->unk_104 = (f32) dc13_mod(Name_uv_tbl_0039F040[next_pl_work[temp_a1->unk_52F % 10]], 16) * 0.0625f;
+                ((PlwEx_02 *) arg0)->unk_100 = 0.33203125f * (f32) (Name_uv_tbl_0039F040[next_pl_work[temp_a1->unk_52F % 10]] / 16);
+            }
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(Sys, s16 *, 0x16) == 0) {
+            if (--arg0->timer2 < 0) {
+                arg0->unk_004 += 1;
+            }
+        }
+        break;
+    case 2:
+        arg0->unk_030 += arg0->unk_054;
+        if (--arg0->timer <= 0) {
+            arg0->unk_004 += 1;
+        }
+        break;
+    case 3:
+        break;
+    }
+}
 
 void dc13_mv03(PLW *arg0);
 void dc13_mv03(PLW *arg0) {
