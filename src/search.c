@@ -23,7 +23,7 @@ extern s8 routine_0;
 extern s8 routine_1;
 extern s8 routine_4;
 extern s8 signal;
-extern s32 tmp_friend_data_00555CC0[];
+extern union { s32 w[0x190]; u8 b[0x640]; } tmp_friend_data_00555CC0;
 extern s8 SEARCH_ID;
 s32 search_init(void);
 s32 search_init(void) {
@@ -39,7 +39,7 @@ s32 search_init(void) {
     } else {
         id_ok = 0;
     }
-    { void *dest = tmp_friend_data_00555CC0; void *src = Friend_data; return memcpy(dest, src, 0x640); }
+    { void *dest = tmp_friend_data_00555CC0.w; void *src = Friend_data; return memcpy(dest, src, 0x640); }
 }
 
 INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv8);
@@ -263,7 +263,198 @@ static void Input_UserComment(s32 arg0)
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", Move_SaveDataEdit);
+M2C_UNK tk_erase_dialog(u8);
+extern u8 kbd[8];
+extern s16 dcon_tk_w[];
+extern u8 Hear_Come_Enable;
+extern u8 dialog_no;
+extern s8 dialog_signal;
+extern u8 CS_net_Tomodachi[];
+extern s8 memory_card_port;
+extern s8 memory_card_socket;
+extern u8 memory_card_use_flag;
+M2C_UNK Move_SaveDataEdit(M2C_UNK arg0);
+M2C_UNK Move_SaveDataEdit(M2C_UNK arg0) {
+    s16 t;
+    s32 r;
+    s32 i;
+    s32 n;
+    u8 *p;
+
+    switch (routine_2) {
+    case 0:
+        if (Task_bar_ck() != 0) {
+            break;
+        }
+        if (tk_sw_OK_ck() != 0) {
+            routine_2 += 1;
+            timer_0 = 0x10;
+            signal = 1;
+            Sound_Heart_SYSTEM(0, 0x92);
+            return;
+        }
+        if (tk_sw_CANCEL_ck() != 0) {
+            routine_1 = 3;
+            Sound_Heart_SYSTEM(0, 0x93);
+            break;
+        }
+        routine_1 = Check_InputLever_0032DF60(arg0);
+        break;
+    case 1:
+        timer_0 -= 1;
+        if (timer_0 < 0) {
+            routine_2 += 1;
+            signal = 0;
+            routine_3 = 0;
+            tk_eff_set(1, 0x3B, (void *)tk_eff_mv9);
+        }
+        break;
+    case 2:
+        if (tk_sw_OK_ck() != 0 && *((u8 *)tmp_friend_data_00555CC0.w + ((routine_4 + routine_3) << 5)) != 0) {
+            routine_2 += 1;
+            signal2 = 1;
+            timer_0 = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+            Hear_Come_Enable = 0;
+            break;
+        }
+        if (tk_sw_CANCEL_ck() != 0) {
+            routine_2 = 0;
+            Sound_Heart_SYSTEM(0, 0x93);
+            break;
+        }
+        if (tk_sw_on_ck(1) != 0 || kbd[2] == 0x52 || (kbd[2] == 0x2B && (kbd[3] & 0x22))) {
+            routine_3 -= 1;
+            Sound_Heart_SYSTEM(0, 0x90);
+            if (routine_3 < 0) {
+                if (routine_4 == 0) {
+                    p = (u8 *)tmp_friend_data_00555CC0.w;
+                    for (i = 0; i < 0x32; i++, p += 0x20) {
+                        if (*p == 0) {
+                            break;
+                        }
+                    }
+                    if (i < 3) {
+                        routine_3 = (i == 0) ? 0 : i - 1;
+                    } else {
+                        routine_4 = i - 3;
+                        routine_3 = 2;
+                    }
+                } else {
+                    routine_4 -= 1;
+                    routine_3 = 0;
+                }
+            }
+        }
+        if (tk_sw_on_ck(2) != 0 || kbd[2] == 0x51 || kbd[2] == 0x2B) {
+            routine_3 += 1;
+            Sound_Heart_SYSTEM(0, 0x90);
+            if (routine_3 > 2) {
+                n = routine_4 + routine_3;
+                if (n >= 0x32 || *(u8 *)&tmp_friend_data_00555CC0.w[n * 8] == 0) {
+                    routine_3 = 0;
+                    routine_4 = 0;
+                } else {
+                    routine_4 += 1;
+                    routine_3 = 2;
+                }
+            } else if (*((u8 *)tmp_friend_data_00555CC0.w + ((routine_4 + routine_3) << 5)) == 0) {
+                routine_3 -= 1;
+            }
+        }
+        break;
+    case 3:
+        timer_0 -= 1;
+        if (timer_0 < 0) {
+            routine_2 += 1;
+            dialog_no = 1;
+            dcon_tk_w[4] = 0x20;
+            signal2 = 0;
+            tk_erase_ID_dialog(0x3C, (s32)&dialog_no, (s32)((u8 *)tmp_friend_data_00555CC0.w + ((routine_4 + routine_3) << 5)));
+        }
+        break;
+    case 4:
+        t = dcon_tk_w[4] - 1;
+        dcon_tk_w[4] = t;
+        if (t <= 0) {
+            routine_2 += 1;
+        }
+        break;
+    case 5:
+        if (tk_sw_CANCEL_ck() != 0) {
+            Sound_Heart_SYSTEM(0, 0x93);
+            Hear_Come_Enable = 1;
+            routine_2 = 7;
+            dcon_tk_w[4] = 0xC;
+            tk_erase_dialog(0x3C);
+            break;
+        }
+        if (tk_sw_OK_ck() != 0) {
+            routine_2 += 1;
+            dialog_signal = 1;
+            dcon_tk_w[4] = 0x10;
+            Sound_Heart_SYSTEM(0, 0x92);
+            break;
+        }
+        tk_lever_ck3(&dialog_no, 1, 0);
+        break;
+    case 6:
+        dcon_tk_w[4] -= 1;
+        if (dcon_tk_w[4] < 0) {
+            if ((s8)dialog_no == 0) {
+                routine_2 = 8;
+                dcon_tk_w[4] = 0xC;
+                tk_erase_dialog(0x3C);
+            } else {
+                routine_2 += 1;
+                Hear_Come_Enable = 1;
+                dcon_tk_w[4] = 0xC;
+                tk_erase_dialog(0x3C);
+            }
+        }
+        break;
+    case 7:
+        t = dcon_tk_w[4] - 1;
+        dcon_tk_w[4] = t;
+        if (t <= 0) {
+            routine_2 = 0;
+        }
+        break;
+    case 8:
+        t = dcon_tk_w[4] - 1;
+        dcon_tk_w[4] = t;
+        if (t <= 0) {
+            memcpy(&tmp_friend_data_00555CC0.w[(routine_4 + routine_3) * 8], &tmp_friend_data_00555CC0.w[(routine_4 + routine_3 + 1) * 8], (0x32 - (routine_4 + routine_3 + 1)) * 0x20);
+            tmp_friend_data_00555CC0.b[0x620] = 0;
+            tmp_friend_data_00555CC0.b[0x628] = 0;
+            tmp_friend_data_00555CC0.w[0x63C / 4] = 0;
+            if (memory_card_use_flag == 0) {
+                Hear_Come_Enable = 1;
+                routine_2 = 0;
+                memcpy(Friend_data, tmp_friend_data_00555CC0.w, 0x640);
+            } else {
+                Hear_Come_Enable = 0;
+                routine_2 += 1;
+                netfile_save_sub_init();
+                memcpy(CS_net_Tomodachi, tmp_friend_data_00555CC0.w, 0x640);
+            }
+        }
+        break;
+    case 9:
+        r = netfile_save_sub(memory_card_socket, memory_card_port);
+        if (r != 0) {
+            routine_2 = 0;
+            Hear_Come_Enable = 1;
+            if (r < 0) {
+                memcpy(tmp_friend_data_00555CC0.w, Friend_data, 0x640);
+                memcpy(CS_net_Tomodachi, Friend_data, 0x640);
+            } else {
+                memcpy(Friend_data, CS_net_Tomodachi, 0x640);
+            }
+        }
+        break;
+    }
+}
 
 void search_move_00(void) {
     Input_UserId(0);
@@ -276,7 +467,6 @@ void search_move_10(void) {
 }
 
 M2C_UNK nwSetEff_FreeDialog(M2C_UNK, u8 *);
-M2C_UNK tk_erase_dialog(u8);
 extern u8 anser_string[];
 extern u8 dialog_no;
 void search_move_20(void);
@@ -348,7 +538,7 @@ void search_move_30(void) {
                 dcon_tk_w[0x4] = 0x10;
                 Sound_Heart_SYSTEM(0, 0x92);
                 Hear_Come_Enable = 0;
-                memcpy((s32 *) Friend_data, tmp_friend_data_00555CC0, 0x640);
+                memcpy((s32 *) Friend_data, tmp_friend_data_00555CC0.w, 0x640);
                 signal = 1;
                 break;
             }
@@ -405,7 +595,7 @@ void search_move_40(void) {
         }
         break;
     case 2:
-        if (tk_sw_OK_ck() != 0 && *((u8 *)tmp_friend_data_00555CC0 + ((routine_4 + routine_3) << 5)) != 0) {
+        if (tk_sw_OK_ck() != 0 && *((u8 *)tmp_friend_data_00555CC0.w + ((routine_4 + routine_3) << 5)) != 0) {
             routine_2 += 1;
             signal2 = 1;
             timer_0 = 0x10;
@@ -422,7 +612,7 @@ void search_move_40(void) {
             Sound_Heart_SYSTEM(0, 0x90);
             if (routine_3 < 0) {
                 if (routine_4 == 0) {
-                    p = (u8 *)tmp_friend_data_00555CC0;
+                    p = (u8 *)tmp_friend_data_00555CC0.w;
                     for (i = 0; i < 50; i++, p += 0x20) {
                         if (*p == 0) break;
                     }
@@ -443,14 +633,14 @@ void search_move_40(void) {
             Sound_Heart_SYSTEM(0, 0x90);
             if (routine_3 > 2) {
                 t = routine_4 + routine_3;
-                if (t >= 50 || *(u8 *)&tmp_friend_data_00555CC0[t * 8] == 0) {
+                if (t >= 50 || *(u8 *)&tmp_friend_data_00555CC0.w[t * 8] == 0) {
                     routine_3 = 0;
                     routine_4 = 0;
                 } else {
                     routine_4 += 1;
                     routine_3 = 2;
                 }
-            } else if (*((u8 *)tmp_friend_data_00555CC0 + ((routine_4 + routine_3) << 5)) == 0) {
+            } else if (*((u8 *)tmp_friend_data_00555CC0.w + ((routine_4 + routine_3) << 5)) == 0) {
                 routine_3 -= 1;
             }
         }
@@ -460,7 +650,7 @@ void search_move_40(void) {
         if (timer_0 < 0) {
             routine_2 = 0;
             signal2 = 0;
-            strcpy(&SEARCH_ID, (u8 *)tmp_friend_data_00555CC0 + ((routine_4 + routine_3) << 5));
+            strcpy(&SEARCH_ID, (u8 *)tmp_friend_data_00555CC0.w + ((routine_4 + routine_3) << 5));
             if (SEARCH_ID != 0 && strlen(&SEARCH_ID) == 6) {
                 id_ok = 1;
             } else {
@@ -471,7 +661,7 @@ void search_move_40(void) {
     }
 }
 
-M2C_UNK Move_SaveDataEdit(M2C_UNK);
+M2C_UNK Move_SaveDataEdit(M2C_UNK arg0);
 void search_move_50();
 void search_move_50(void) {
     Move_SaveDataEdit(0);
@@ -827,7 +1017,7 @@ void message_move_30(void)
       dcon_tk_w[0x4] = 0x10;
       Sound_Heart_SYSTEM(0, 0x92);
       Hear_Come_Enable = 0;
-      memcpy((s32 *) Friend_data, tmp_friend_data_00555CC0, 0x640);
+      memcpy((s32 *) Friend_data, tmp_friend_data_00555CC0.w, 0x640);
       break;
     }
       routine_1 = Check_InputLever_0032DF60(1);
@@ -851,7 +1041,7 @@ void message_move_30(void)
 
 }
 
-M2C_UNK Move_SaveDataEdit(M2C_UNK);
+M2C_UNK Move_SaveDataEdit(M2C_UNK arg0);
 void message_move_50();
 void message_move_50(void) {
     Move_SaveDataEdit(1);
@@ -877,7 +1067,7 @@ void message_move_40(void) {
     switch (routine_2) {
     case 0:
         if (tk_sw_OK_ck() != 0) {
-            p = (u8 *)tmp_friend_data_00555CC0;
+            p = (u8 *)tmp_friend_data_00555CC0.w;
             found = 0;
             for (i = 0; i < 0x32; i++, p += 0x20) {
                 if (strcmp(p, VS_USER_ID) == 0 && strcmp(p + 8, VS_USER_HANDLE) == 0) {
@@ -947,20 +1137,20 @@ void message_move_40(void) {
         dcon_tk_w[4] = t;
         if (t <= 0) {
             routine_2 += 1;
-            p = (u8 *)tmp_friend_data_00555CC0;
+            p = (u8 *)tmp_friend_data_00555CC0.w;
             found = 0;
             for (i = 0; i < 0x32; i++, p += 0x20) {
                 if (strcmp(p, VS_USER_ID) == 0) {
-                    strcpy((u8 *)&tmp_friend_data_00555CC0[i * 8] + 8, VS_USER_HANDLE);
+                    strcpy((u8 *)&tmp_friend_data_00555CC0.w[i * 8] + 8, VS_USER_HANDLE);
                     found = 1;
                     Hear_Come_Enable = 0;
                     break;
                 }
                 if (*p == 0) {
-                    q = (u8 *)&tmp_friend_data_00555CC0[i * 8];
+                    q = (u8 *)&tmp_friend_data_00555CC0.w[i * 8];
                     strcpy(q, VS_USER_ID);
                     strcpy(q + 8, VS_USER_HANDLE);
-                    tmp_friend_data_00555CC0[i * 8 + 7] = 0;
+                    tmp_friend_data_00555CC0.w[i * 8 + 7] = 0;
                     found = 1;
                     Hear_Come_Enable = 0;
                     break;
@@ -974,11 +1164,11 @@ void message_move_40(void) {
         }
         break;
     case 6:
-        memcpy(CS_net_Tomodachi, tmp_friend_data_00555CC0, 0x640);
+        memcpy(CS_net_Tomodachi, tmp_friend_data_00555CC0.w, 0x640);
         if (memory_card_use_flag == 0) {
             Hear_Come_Enable = 1;
             routine_2 = 0;
-            memcpy(Friend_data, tmp_friend_data_00555CC0, 0x640);
+            memcpy(Friend_data, tmp_friend_data_00555CC0.w, 0x640);
         } else {
             Hear_Come_Enable = 0;
             routine_2 += 1;
@@ -991,7 +1181,7 @@ void message_move_40(void) {
             routine_2 = 0;
             Hear_Come_Enable = 1;
             if (r < 0) {
-                memcpy(tmp_friend_data_00555CC0, Friend_data, 0x640);
+                memcpy(tmp_friend_data_00555CC0.w, Friend_data, 0x640);
                 memcpy(CS_net_Tomodachi, Friend_data, 0x640);
             } else {
                 memcpy(Friend_data, CS_net_Tomodachi, 0x640);
