@@ -359,7 +359,33 @@ void tk_string_mv_01(void *arg0) {
     nfSetScale(scale, scale);
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_02);
+extern s32 sprintf(char *, const char *, ...);
+void nfSetColor(s32);
+void nfDisp(f32, f32, f32, void *);
+extern void *DispEntryPtr;
+extern u8 Tour_start_flag;
+extern char anon_338_003E0310[];
+void tk_string_mv_02(void *arg0);
+void tk_string_mv_02(void *arg0) {
+    void nwDispStr_Html(f32, f32, u8 *, f32);
+    char buf[0x30];
+    u8 i;
+    s32 off;
+
+    M2C_FIELD(arg0, s8 *, 2) = 0;
+    nwDispStr_Html(22.0f, 37.0f, TOURNAMENT_TITLE, 1245.0f);
+    if (Tour_start_flag != 0 && Tr_matching_chat == 0) {
+        for (i = 0, off = 0; i < 8; i++, off += 0x20) {
+            if (*(u8 *)((s32)DispEntryPtr + off + 5) != 0) {
+                nfSetColor(0x10);
+            } else {
+                nfSetColor(1);
+            }
+            sprintf(buf, anon_338_003E0310, (u8 *)DispEntryPtr + off + 0xE);
+            nfDisp(414.0f, 84.0f + 25.5f * i, 1245.0f, buf);
+        }
+    }
+}
 
 void Set_disp_tour_info();
 void Set_disp_tour_info(void) {
@@ -847,10 +873,7 @@ extern u16 rest_entry_time;
 extern s8 kbd_act_flag;
 extern char anon_713_003E0340[];
 extern char anon_714_003E0360[];
-extern s32 sprintf(char *, const char *, ...);
 extern s32 strlen(const char *);
-void nfSetColor(s32);
-void nfDisp(f32, f32, f32, void *);
 static void rest_time_move(PLW *wk);
 static void rest_time_move(PLW *wk) {
     char buf[32];

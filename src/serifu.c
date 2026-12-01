@@ -28,7 +28,7 @@ typedef struct { s8 s[16]; } SERIFU_STR;
 extern SERIFU_STR SerifuWork[6];
 extern SERIFU_STR *CS_net_vsconf;
 extern s8 USER_PL_ID;
-static void serifu_window(s8 pl);
+void serifu_window(s8 arg0);
 void nfSetColor(s32 col);
 void nfDisp(s8 *str, f32 x, f32 y, f32 z);
 void SerifuDraw(void);
@@ -102,9 +102,25 @@ static void serifu_move_sub(s8 pl) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/serifu", serifu_window);
-
 static void serifu_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5);
+void serifu_window(s8 arg0) {
+    extern void serifu_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5);
+    s32 temp_s0;
+    f32 y;
+    f32 h;
+    f32 z;
+    f32 w;
+
+    temp_s0 = arg0 * 0x118;
+    z = 4.0f;
+    y = 84.0f;
+    serifu_window_sub((f32) (temp_s0 + 0x60), y, z, 0xFF000000, 168.0f, 32.0f);
+    y = 82.0f;
+    w = 172.0f;
+    h = 36.0f;
+    serifu_window_sub((f32) (temp_s0 + 0x5E), y, 4.1f, -1, w, h);
+}
+
 static void serifu_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5) {
     union {
         f32 f[12];

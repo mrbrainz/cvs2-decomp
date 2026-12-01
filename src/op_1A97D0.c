@@ -3,6 +3,7 @@
 extern void (*op_sound_move_jp__342[])();
 static void op_sound_move();
 #include "m2c.h"
+static void op_sound_set00(void);
 void op_sound_005();
 
 static void op_sound_enable_sub(s8 arg0);
@@ -638,7 +639,98 @@ void op_sound_006(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_set00);
+typedef struct { s32 id; s8 b4; s8 b5; s8 pad[2]; } SndSet00;
+typedef struct { f32 x, y, z; } SndV3;
+extern u8 model_work[];
+extern u8 op_p3_tbl[];
+void option_bg_set(s32 arg0);
+extern SndSet00 sound_set00_tbl[2];
+extern SndSet00 sound_set00_tbl3[6];
+static void op_sound_set00(void) {
+    PLW *wk;
+    s32 i;
+    SndSet00 *t;
+    s32 k;
+    f32 one;
+
+    t = sound_set00_tbl;
+    for (i = 0; (u32)i < 2; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_sound_move;
+        wk->disp_flags = 1;
+        wk->unk_002 = 0;
+        wk->vel_x = t->id;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = t->b4;
+        *(SndV3 *)((u8 *)wk + 0x30) = *(SndV3 *)op_p3_tbl;
+        *(SndV3 *)((u8 *)wk + 0x7C) = *(SndV3 *)(op_p3_tbl + 0xC);
+        *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[t->b5];
+        if ((one = 1.0f) != wk->scale_x || one != wk->scale_y || one != wk->scale_z) {
+            wk->disp_flags |= 0x400;
+        }
+        if (wk->alpha != 1.0f) {
+            wk->disp_flags |= 0x20;
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+        wk->unk_022 = 0;
+        t++;
+    }
+    for (k = 0; k < 6; k++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_sound_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = k + 5;
+        wk->unk_022 = k;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_023 = 3;
+        *(SndV3 *)((u8 *)wk + 0x30) = *(SndV3 *)op_p3_tbl;
+        *(SndV3 *)((u8 *)wk + 0x7C) = *(SndV3 *)(op_p3_tbl + 0xC);
+        if (wk->unk_022 == 0) {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[7];
+        } else {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+    }
+    t = sound_set00_tbl3;
+    for (i = 0; (u32)i < 6; i++) {
+        wk = (PLW *)Pull_work(0, 3, 0);
+        if (wk == 0) {
+            return;
+        }
+        wk->move = (void (*)(PLW *))op_sound_move;
+        wk->disp_flags = 0x401;
+        wk->unk_002 = 0;
+        wk->vel_x = t->id;
+        wk->unk_088 = *(s16 *)&wk->vel_x;
+        wk->unk_02C = model_work + 0x40;
+        wk->unk_020 = t->b4;
+        wk->unk_022 = t->b5;
+        wk->unk_023 = 4;
+        *(SndV3 *)((u8 *)wk + 0x30) = *(SndV3 *)op_p3_tbl;
+        *(SndV3 *)((u8 *)wk + 0x7C) = *(SndV3 *)(op_p3_tbl + 0xC);
+        if (wk->unk_022 == 0) {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[7];
+        } else {
+            *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
+        }
+        wk->timer = 0;
+        wk->timer2 = 0;
+        t++;
+    }
+    option_bg_set(0x1E);
+}
 
 struct batch_v3 { f32 x,y,z; };
 extern u8 model_work[];
