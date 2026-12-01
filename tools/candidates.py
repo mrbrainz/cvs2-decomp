@@ -6,14 +6,17 @@ Usage: candidates.py [--max N] [--tu GLOB] [--game]
 Output: <instrs> <tu> <function>"""
 import argparse, fnmatch, glob, re, os
 
-LIB = re.compile(r"^(adx|adxb|adxf|adxt|adxps2|adxsjd|adxstm|adxcrs|adxerr|adxm|adxpd|adxrna|adxamp|sj|sjcrs|sjmem|"
-                 r"sjrbf|sjrmt|sjuni|sjx|sce|ps2|rna|rnacrs|lsc|htci|dvci|cvfs|ad_|ieee754|kernel|rfu000|setresult|divdi3|moddi3|muldi3|"
-                 r"udivdi3|umoddi3|fixunsdfdi|floatdidf|fp|str|mem|malloc|free_1|free_3|calloc|printf|vf|vs|fi|sf|sw|"
-                 r"fclose|fflush|fopen|fputc|fputs|fseek|fstat|fwalk|lseek|open|read|write|close|sbrk|kill|abort|abs|"
-                 r"atan|cos|sin|tan|sqrt|pow|floor|fabs|copysign|scalbn|rint|isinf|isnan|finitef|matherr|errno|"
-                 r"setlocale|mbtowc|quorem|smakebuf|swbuf|swsetup|sread|lflush|makebuff|balloc|tcp|sock|ppp|modem|"
-                 r"comsif|tm|tmsnd|usbkb|fl|pl[abmv]|flps2|convert|queueinit|topthread|dintr|disableintc|crt0|assert|"
-                 r"cleanup|here|dic|api|svm|lobby|send|request|lf|srd|dtr|dtx|supplement|init_11A580|pack|sprintf|kputchar|sprint)")
+from library import is_library_tu  # noqa: E402
+
+
+class _Lib:
+    """Alias kept for port/tools/game_tus.py (Port row): same answer as library.is_library_tu."""
+    @staticmethod
+    def match(tu):
+        return is_library_tu(tu)
+
+
+LIB = _Lib()
 
 
 def instrs(path):
@@ -29,7 +32,7 @@ def main():
     rows = []
     for src in glob.glob("src/*.c"):
         tu = os.path.basename(src)[:-2]
-        if not fnmatch.fnmatch(tu, a.tu) or (a.game and LIB.match(tu)):
+        if not fnmatch.fnmatch(tu, a.tu) or (a.game and is_library_tu(tu)):
             continue
         for m in re.finditer(r'INCLUDE_ASM\("asm/nonmatchings/([^"]+)", (\w+)\);', open(src).read()):
             s = f"asm/nonmatchings/{m.group(1)}/{m.group(2)}.s"

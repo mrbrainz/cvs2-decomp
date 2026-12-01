@@ -70,7 +70,7 @@ def seed_draft(task, root=None):
 
 def smart_plan(root, data, candidates):
     """Read-only selection; filter before limiting and never reopen failed/foreign work."""
-    from candidates import LIB
+    from library import is_library
     import match_daemon as daemon
     import matching
     root = Path(root)
@@ -93,7 +93,7 @@ def smart_plan(root, data, candidates):
             source = root / 'src' / (tu + '.c')
             asm = root / 'asm/nonmatchings' / (target + '.s')
             task = tasks.get(target)
-            if LIB.match(tu) or tu == 'lobby' or tu in matching.SDK_TUS or matching.SDK_FN.match(fn):
+            if is_library(tu, fn):
                 reason = 'library excluded'
             elif not source.is_file() or not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source.read_text()):
                 reason = 'not remaining game asm'

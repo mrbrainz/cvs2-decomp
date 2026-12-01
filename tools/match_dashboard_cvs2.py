@@ -398,12 +398,9 @@ class RestoredLocalChild:
 
 
 def library_target(target):
-    """Library code stays assembly: candidates.LIB files, plus the queue's own SDK files and
-    function names (matching.SDK_TUS / SDK_FN, e.g. srd, dtr, sce*)."""
-    from candidates import LIB
-    from matching import SDK_FN, SDK_TUS
-    tu, _, fn = target.partition('/')
-    return bool(LIB.match(tu)) or tu in SDK_TUS or bool(SDK_FN.match(fn)) or bool(re.match(r'_?sce', fn))
+    """Library code stays assembly: TUs and function names in config/library_tus.txt."""
+    from library import is_library_target
+    return is_library_target(target)
 
 
 def asm_targets(root, targets):

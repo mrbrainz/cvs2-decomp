@@ -139,6 +139,7 @@ def build_fixture(root):
     (root / 'config').mkdir()
     (root / 'config/cvs2.yaml').write_text(
         'segments:\n  - [0x100, c, alpha]  # 3 funcs\n  - [0x200, c, beta]  # 1 funcs\n  - [0x300, c, fl_lib]  # 1 funcs\n  - [0x400, bin, tail]\n')
+    (root / 'config/library_tus.txt').write_text('# fixture library TUs\nfl_lib\ncrt0\nfn _?sce[A-Z_]\n')
     (root / 'config/symbol_addrs.txt').write_text('alpha_done = 0x100080;\nbeta_fn = 0x100999;\n')
     funcs = [(0x100080, 'alpha_done'), (0x100090, 'alpha_near'), (0x1000A0, 'alpha_live'), (0x100180, 'beta_fn'), (0x100280, 'fl_one'),
              (0x2FFFFF + 0x100000, 'out_of_range')]

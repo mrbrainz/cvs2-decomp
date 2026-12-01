@@ -70,7 +70,7 @@ python3 tools/matching.py reconcile [--apply]                # tasks whose funct
 
 - `run` re-checks compiler/decompiler smoke, keeps all evidence, and leaves a scored draft `submitted` (even `diff=N` is
   provisional); smoke failures become `blocked`. A changed draft needs another `run`. Claims never expire or move silently.
-- `seed`/`claim` mark handwritten asm, SDK/library code (`SDK_TUS`/`SDK_FN`, `candidates.LIB`) `excluded`: libraries stay asm.
+- `seed`/`claim` mark handwritten asm, SDK/library code (`config/library_tus.txt`: TU names and `fn` name patterns) `excluded`: libraries stay asm. `index-catalog` (run by both dashboards at start) also syncs the queue to source: rows whose function left INCLUDE_ASM in HEAD become integrated (`reconcile`, K&R definitions included), open library rows excluded.
 - `integrate-batch` re-scores each candidate, gates all MATCHes in one build, bisects only on failure; accepted targets end
   `verified` together: commit their TUs in one commit, then `finish` each. `integrate` is a batch of one.
 - Workers get TARGET, OWNER, TOKEN, an absolute scratch path and an attempt limit, and follow [matching-worker.md](matching-worker.md).

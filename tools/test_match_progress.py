@@ -38,6 +38,7 @@ class ProgressTests(unittest.TestCase):
         self.root = Path(tmp.name)
         for d in ('src', 'build', 'config', 'try/matching'):
             (self.root / d).mkdir(parents=True)
+        (self.root / 'config/library_tus.txt').write_text('# fixture\nscecd\n')
         (self.root / 'src/a.c').write_text('INCLUDE_ASM("asm/nonmatchings/a", f1);\nvoid f2(void) {}\n')
         (self.root / 'src/b.c').write_text('INCLUDE_ASM("asm/nonmatchings/b", g1);\nINCLUDE_ASM("asm/nonmatchings/b", g2);\n'
                                           '// INCLUDE_ASM in a comment is not counted\n')
@@ -49,13 +50,13 @@ class ProgressTests(unittest.TestCase):
         inv = p.inventory(self.root)
         self.assertEqual((inv['functions'], inv['include_asm'], inv['matched']), (5, 3, 2))
         self.assertIn('cvs2.yaml', inv['source'])
-        (self.root / 'config/cvs2.yaml').write_text('      - [0x80, c, a]  # 2 funcs\n      - [0x90, c, sceb]  # 3 funcs\n')
-        (self.root / 'src/sceb.c').write_text('INCLUDE_ASM("asm/nonmatchings/sceb", s1);\n')
+        (self.root / 'config/cvs2.yaml').write_text('      - [0x80, c, a]  # 2 funcs\n      - [0x90, c, scecd]  # 3 funcs\n')
+        (self.root / 'src/scecd.c').write_text('INCLUDE_ASM("asm/nonmatchings/scecd", s1);\n')
         inv = p.inventory(self.root)
         self.assertEqual(inv['game'], dict(tus=1, functions=2, include_asm=1, matched=1, percent=50.0))
         self.assertEqual((inv['library']['functions'], inv['library']['include_asm']), (3, 1))
         self.assertEqual(inv['uncounted_tus'], ['b'])  # b.c has no per-TU count: disclosed
-        (self.root / 'src/sceb.c').unlink()
+        (self.root / 'src/scecd.c').unlink()
         (self.root / 'config/cvs2.yaml').write_text('      - [0x80, c, a]  # 2 funcs\n      - [0x90, c, b]  # 3 funcs\n')
         tiny_elf(self.root / p.ELF, [0x100000, 0x100100, 0x36B07C, 0x36B080, 0xFFFFF])
         with patch.object(p, 'elf_functions', wraps=p.elf_functions) as scan:
@@ -69,8 +70,8 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(p.inventory(self.root)['include_asm'], 2)
 
     def test_function_map_states_cache_and_unavailable(self):
-        (self.root / 'config/cvs2.yaml').write_text('  - [0x80, c, a]  # 2 funcs\n  - [0x180, c, sceb]  # 1 funcs\n')
-        (self.root / 'src/sceb.c').write_text('INCLUDE_ASM("asm/nonmatchings/sceb", lib);\n')
+        (self.root / 'config/cvs2.yaml').write_text('  - [0x80, c, a]  # 2 funcs\n  - [0x180, c, scecd]  # 1 funcs\n')
+        (self.root / 'src/scecd.c').write_text('INCLUDE_ASM("asm/nonmatchings/scecd", lib);\n')
         symbols = [dict(address=0x100000, name='f1'), dict(address=0x100080, name='f2'),
                    dict(address=0x100100, name='lib')]
         tasks = [dict(target='a/f1', status='available', history=[]),
@@ -121,7 +122,7 @@ class ProgressTests(unittest.TestCase):
         from types import SimpleNamespace
         output = ('CHANGE:abc\t2026-10-28T11:00:00+00:00\n'
                   'diff --git a/src/a.c b/src/a.c\n-INCLUDE_ASM("a", f);\n'
-                  'diff --git a/src/scefoo.c b/src/scefoo.c\n-INCLUDE_ASM("s", g);\n'
+                  'diff --git a/src/scecd.c b/src/scecd.c\n-INCLUDE_ASM("s", g);\n'
                   'CHANGE:def\t2026-10-28T10:00:00+00:00\n'
                   'diff --git a/src/b.c b/src/b.c\n+INCLUDE_ASM("b", h);\n')
         with patch.object(p.subprocess, 'run', return_value=SimpleNamespace(returncode=0, stdout=output)) as run:

@@ -414,8 +414,8 @@ def repair(target, draft=None, base='HEAD', todo=None, twins=None, out=None, onl
 
 
 def is_game(tu):
-    from candidates import LIB
-    return not LIB.match(tu) and not tu.startswith('lobby')
+    from library import is_library_tu
+    return not is_library_tu(tu)
 
 
 def main():

@@ -13,7 +13,7 @@ import sys
 import uuid
 
 from atomic_write import write_atomic
-from candidates import LIB
+from library import is_library
 import matching
 
 MATCH = '| Match | Matching / automatch |'
@@ -152,7 +152,7 @@ def candidates(root, paths, needs_fix=None, only=None):
             if not isinstance(rec, dict) or rec.get('best_score') != 0 or not unmatched(root, target):
                 continue
             tu, fn = target.split('/')
-            if LIB.match(tu) or matching.SDK_FN.match(fn):
+            if is_library(tu, fn):
                 continue
             if rejected(root, target, rec):
                 if needs_fix is not None and target not in found:

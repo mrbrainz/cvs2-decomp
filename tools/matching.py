@@ -21,15 +21,11 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = re.compile(r'\w+/\w+\Z')
-# Library code candidates.py --game misses: CRI ADX/SVM/SRD/DTR/DTX, Sony SIF, newlib/libgcc.
-# Mixed TUs (svm.c holds game dc13_mv*, adns.c) are filtered by name only.
-SDK_TUS = {'srd', 'dtr', 'dtx', 'lf', 'request', 'supplement', 'init_11A580', 'pack', 'sprintf', 'kputchar'}
-SDK_FN = re.compile(r'(SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_])')
 
 
 def unmatchable(target):
     """Reason a target can't be queued, or None. Missing files mean unknown, not excluded."""
-    from candidates import LIB
+    from library import is_library
     tu, fn = target.split('/')
     asm = ROOT / 'asm/nonmatchings' / (target + '.s')
     if asm.is_file():
@@ -38,7 +34,7 @@ def unmatchable(target):
                 r'^\s*/\*[^\n]*?\*/\s*(?:syscall|ei|di|sync|break|mtc0|mfc0)\b[^\n]*'
                 r'/\* handwritten instruction \*/', text, re.M):
             return 'handwritten asm'
-    if tu in SDK_TUS or LIB.match(tu) or SDK_FN.match(fn):
+    if is_library(tu, fn):
         return 'SDK/library code (stays asm, CONTEXT open decision)'
     src = ROOT / 'src' / (tu + '.c')
     if src.is_file() and not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', src.read_text()):
@@ -1034,9 +1030,9 @@ def index_game_catalog(q, force=False):
     A fingerprint of the target list (meta `catalog_fp`) makes the call free when nothing changed. Returns the newly added."""
     import hashlib
     import match_db
-    from candidates import LIB
+    from library import is_library_tu
     from match_classify import remaining
-    targets = sorted(t for t in remaining() if not LIB.match(t.split('/')[0]) and t.split('/')[0] != 'lobby')
+    targets = sorted(t for t in remaining() if not is_library_tu(t.split('/')[0]))
     fp = hashlib.sha1('\n'.join(targets).encode()).hexdigest()
     if not force and match_db.meta_get(q.path, 'catalog_fp') == fp:
         return []
@@ -1046,8 +1042,9 @@ def index_game_catalog(q, force=False):
 
 
 def cmd_index_catalog(q, a):
+    synced = sync_with_source(q)
     added = index_game_catalog(q, a.force)
-    print(json.dumps(dict(added=len(added))))
+    print(json.dumps(dict(added=len(added), **synced)))
 
 
 def cmd_seed(q, a):
@@ -1242,23 +1239,27 @@ def cmd_mark_integrated(q, a):
 
 
 STALE_STATES = ('submitted', 'available', 'blocked', 'rejected')
+# After the name: the parameter list, K&R parameter declarations if any (`f(wk) PLW *wk; {`), then the body.
+DEFINITION_TAIL = r'\s*\([^;{)]*\)\s*(?:[^;{}()]*;\s*)*\{'
 
 
 def reconcile(q, source_at, commit_for, apply=False):
     """Queue entries lag src/: a task still submitted/available/blocked/rejected whose function is
     no longer INCLUDE_ASM (and has a C definition) in HEAD was integrated outside the queue.
     source_at(tu) -> HEAD text of src/<tu>.c ('' if absent); commit_for(tu, fn) -> hash or None.
-    Returns [(target, old status, commit)]; with apply, marks them hand-integrated."""
+    Library rows are left to Queue.exclude. Returns [(target, old status, commit)]; with apply, marks them
+    hand-integrated."""
+    from library import is_library_target
     found = []
     with q.state() as s:
         for target, task in sorted(s['tasks'].items()):
-            if task['status'] not in STALE_STATES or not re.fullmatch(r'\w+/\w+', target):
+            if task['status'] not in STALE_STATES or not re.fullmatch(r'\w+/\w+', target) or is_library_target(target):
                 continue
             tu, fn = target.split('/')
             text = source_at(tu)
             if not text or re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', text):
                 continue
-            if not re.search(r'(?m)^[\w *]+\b' + re.escape(fn) + r'\s*\([^;{)]*\)\s*\{', text):
+            if not re.search(r'(?m)^[\w *]+\b' + re.escape(fn) + DEFINITION_TAIL, text):
                 continue
             commit = commit_for(tu, fn)
             if not commit:
@@ -1271,19 +1272,47 @@ def reconcile(q, source_at, commit_for, apply=False):
     return found
 
 
-def cmd_reconcile(q, a):
-    def source_at(tu):
-        r = subprocess.run(['git', 'show', f'HEAD:src/{tu}.c'], cwd=ROOT, capture_output=True, text=True,
-                           stdin=subprocess.DEVNULL)
-        return r.stdout if r.returncode == 0 else ''
+def head_source():
+    """source_at for reconcile: HEAD text of src/<tu>.c ('' if absent), one git call per TU."""
+    cache = {}
 
-    def commit_for(tu, fn):
-        r = subprocess.run(['git', 'log', '-1', '--format=%h', f'-SINCLUDE_ASM("asm/nonmatchings/{tu}", {fn});', '--', f'src/{tu}.c'],
-                           cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        return r.stdout.strip() or None
+    def source_at(tu):
+        if tu not in cache:
+            r = subprocess.run(['git', 'show', f'HEAD:src/{tu}.c'], cwd=ROOT, capture_output=True, text=True,
+                               stdin=subprocess.DEVNULL)
+            cache[tu] = r.stdout if r.returncode == 0 else ''
+        return cache[tu]
+    return source_at
+
+
+def commit_for(tu, fn):
+    """commit_for for reconcile: the commit that removed fn's INCLUDE_ASM line, or None."""
+    r = subprocess.run(['git', 'log', '-1', '--format=%h', f'-SINCLUDE_ASM("asm/nonmatchings/{tu}", {fn});', '--', f'src/{tu}.c'],
+                       cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    return r.stdout.strip() or None
+
+
+def cmd_reconcile(q, a):
     with q.integration():
-        for target, old, commit in reconcile(q, source_at, commit_for, a.apply):
+        for target, old, commit in reconcile(q, head_source(), commit_for, a.apply):
             print(f"{target}: {old} -> integrated ({commit}){'' if a.apply else ' [dry run]'}")
+
+
+def sync_with_source(q):
+    """The queue follows the sources of truth: game rows whose function already left INCLUDE_ASM in HEAD become
+    integrated (reconcile; skipped while an integration holds the lock), then open rows that cannot be queued
+    (library code per config/library_tus.txt, handwritten asm) become excluded. Run by index-catalog, which both
+    dashboards call at start. Returns what changed."""
+    try:
+        with q.integration():
+            integrated = reconcile(q, head_source(), commit_for, apply=True)
+    except ValueError:  # integration lock busy: the next index-catalog catches up
+        integrated = None
+    with q.state() as s:
+        before = sum(t['status'] == 'excluded' for t in s['tasks'].values())
+        q.exclude(s)
+        excluded = sum(t['status'] == 'excluded' for t in s['tasks'].values()) - before
+    return dict(excluded=excluded, integrated=None if integrated is None else [t for t, _, _ in integrated])
 
 
 def cmd_rollback(q, a):

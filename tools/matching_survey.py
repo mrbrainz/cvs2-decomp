@@ -6,7 +6,7 @@ not verified function semantics. Requires local extracted assembly.
 """
 from pathlib import Path
 import re,glob,os,collections,sys
-from candidates import LIB
+from library import is_library_tu
 
 
 def main():
@@ -14,7 +14,7 @@ def main():
     rows=[]
     for src in glob.glob("src/*.c"):
         tu=os.path.basename(src)[:-2]
-        if LIB.match(tu): continue
+        if is_library_tu(tu): continue
         for m in re.finditer(r'INCLUDE_ASM\("asm/nonmatchings/([^"]+)", (\w+)\);',open(src).read()):
             s=f"asm/nonmatchings/{m.group(1)}/{m.group(2)}.s"
             if not os.path.exists(s): continue
