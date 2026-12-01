@@ -199,7 +199,7 @@ extern u8 draw_dm00[];
 M2C_UNK Dm06_set();
 M2C_UNK load_win_message();
 M2C_UNK sdContVoiceLoadN();
-M2C_UNK set_mess_adrs(s8, u16);
+M2C_UNK set_mess_adrs(s8 arg0, u16 arg1);
 extern s8 mes_end;
 extern s16 mes_kind;
 extern s8 mes_r_no;
@@ -573,7 +573,14 @@ void win_demo06(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/win", set_mess_adrs);
+extern u32 *mes_adrs;
+extern s16 mes_cnt;
+M2C_UNK set_mess_adrs(s8 arg0, u16 arg1) {
+    u16 idx = arg1;
+
+    mes_adrs = (u32 *)(RAM_FREE_WORK_START + ((s32 *)(RAM_FREE_WORK_START + ((s32 *)(RAM_FREE_WORK_START + *(s32 *)(RAM_FREE_WORK_START + 0x300000) + 0x300000))[arg0] + 0x300000))[idx] + 0x300000);
+    mes_cnt = ((s8 *)(RAM_FREE_WORK_START + ((s32 *)(RAM_FREE_WORK_START + *(s32 *)(RAM_FREE_WORK_START + 0x300004) + 0x300000))[arg0] + 0x300000))[idx];
+}
 
 extern u8 *RAM_FREE_WORK_START;
 extern u32 *mes_adrs;
@@ -745,12 +752,12 @@ static void win_message(PLW *wk) {
         strcpy(buf, mes_disp_buff0);
         nfSetColor(sex * 2 + 6);
         if (mes_cnt == 2) {
-            nfDisp(buf, 122.0f, 354.0f, 13.0f);
+            { f32 y1 = 354.0f; f32 z1 = 13.0f; nfDisp(buf, 122.0f, y1, z1); }
             strcpy(buf, mes_disp_buff1);
             if (p->unk_518[p->unk_518[p->unk_518[0x16] + 0xC] + 4] == 0x27) {
                 nfSetColor(0xA);
             }
-            nfDisp(buf, 122.0f, 388.0f, 13.0f);
+            { f32 y2 = 388.0f; f32 z2 = 13.0f; nfDisp(buf, 122.0f, y2, z2); }
         } else {
             y = 372.0f; z = 13.0f; nfDisp(buf, 122.0f, y, z);
         }
