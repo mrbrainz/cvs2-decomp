@@ -21,7 +21,7 @@ void AdDemoMain(void) {
     ad_demo_jmp__39[Sys->unk_000[2]]();
 }
 
-M2C_UNK ad_cam_set(M2C_UNK);
+void ad_cam_set(u32 arg0);
 extern u32 ck_sec;
 extern s32 keep_ck_sec;
 extern s32 keep_sec;
@@ -225,7 +225,7 @@ void ad_demo_move04(void) {
     screen_fade_set(-1, 4, 0);
 }
 
-M2C_UNK ad_cam_set(M2C_UNK);
+void ad_cam_set(u32 arg0);
 void draw_AdDemo00(void);
 void draw_AdDemo01(void);
 void ad_demo_move05(void);
@@ -538,15 +538,415 @@ void ad_demo_exit(void) {
     screen_init();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_cam_set);
-
 typedef struct {
     f32 x;
     f32 y;
     f32 z;
 } VEC3F;
-void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, void *arg3, s8 arg4);
-void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, void *arg3, s8 arg4) {
+void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4);
+void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4);
+void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4);
+typedef struct {
+    VEC3F eye;    /* 0x00 */
+    VEC3F tgt;    /* 0x0C */
+    f32 unk18[4]; /* 0x18 */
+    f32 rol;      /* 0x28 */
+    f32 unk2C;    /* 0x2C */
+    f32 fov;      /* 0x30 */
+    s32 u34;      /* 0x34 */
+    u16 u38;      /* 0x38 */
+    s16 u3A;      /* 0x3A */
+    s16 u3C;      /* 0x3C */
+    s16 u3E;      /* 0x3E */
+} TlCam;
+s32 fptosi(f32);
+f32 flArcTan(f32);
+f32 flCos(f32);
+f32 flTan(f32);
+extern VEC3F ad_cam_pos[];
+extern VEC3F ad_cam_tar[];
+extern u32 ad_demo_cam_time[];
+extern VEC3F ad_cam_pos2[];
+extern VEC3F ad_cam_tar2[];
+extern u32 ad_demo_cam_time2[];
+extern VEC3F ad_cam_pos3[];
+extern VEC3F ad_cam_tar3[];
+extern u32 ad_demo_cam_time3[];
+extern VEC3F ad_cam_pos10[];
+extern VEC3F ad_cam_tar10[];
+extern f32 ad_cam_rol10[];
+extern u32 ad_demo_cam_time10[];
+extern VEC3F ad_cam_pos11[];
+extern VEC3F ad_cam_tar11[];
+extern u32 ad_demo_cam_time11[];
+extern VEC3F ad_cam_pos20[];
+extern VEC3F ad_cam_tar20[];
+extern f32 ad_cam_rol20[];
+extern u32 ad_demo_cam_time20[];
+extern VEC3F ad_cam_pos21[];
+extern VEC3F ad_cam_tar21[];
+extern f32 ad_cam_rol21[];
+extern u32 ad_demo_cam_time21[];
+extern VEC3F ad_cam_pos30[];
+extern VEC3F ad_cam_tar30[];
+extern u32 ad_demo_cam_time30[];
+extern VEC3F ad_cam_pos31[];
+extern VEC3F ad_cam_tar31[];
+extern f32 ad_cam_rol31[];
+extern u32 ad_demo_cam_time31[];
+extern VEC3F ad_cam_pos32[];
+extern VEC3F ad_cam_tar32[];
+extern u32 ad_demo_cam_time32[];
+extern VEC3F ad_cam_pos40[];
+extern VEC3F ad_cam_tar40[];
+extern f32 ad_cam_rol40[];
+extern u32 ad_demo_cam_time40[];
+extern VEC3F ad_cam_pos50[];
+extern VEC3F ad_cam_tar50[];
+extern s32 ad_demo_cam_time50[];
+extern VEC3F ad_cam_shake_pos50[];
+extern s32 ad_demo_cam_shake_time50[];
+extern TlCam cam_w[4];
+void ad_cam_set(u32 arg0) {
+    TlCam *cw1;
+    TlCam *cw2;
+    s8 idx;
+    s32 tmp;
+
+    switch (arg0) {
+    case 0:
+        cam_w[0].eye = ad_cam_pos[0];
+        cam_w[0].tgt = ad_cam_tar[0];
+        cam_w[0].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.52359879f))) / 3.1415927f);
+        cam_w[0].u34 = 0;
+
+        cw1 = &cam_w[1];
+        cw1->eye = ad_cam_pos[0];
+        cw1->tgt = ad_cam_tar[0];
+        cw1->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.52359879f))) / 3.1415927f);
+        cw1->u34 = 0;
+
+        cw2 = &cam_w[2];
+        cw2->eye = ad_cam_pos3[0];
+        cw2->tgt = ad_cam_tar3[0];
+        cw2->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.52359879f))) / 3.1415927f);
+        cw2->u34 = 0;
+
+        cw1 = &cam_w[3];
+        cw1->eye = ad_cam_pos2[0];
+        cw1->tgt = ad_cam_tar2[0];
+        cw1->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cw1->u34 = 0;
+
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[5] = 0;
+        break;
+
+    case 1:
+        if ((u32)ck_sec >= ad_demo_cam_time[Sys->unk_000[3]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[0], ad_cam_pos, ad_cam_tar, ad_demo_cam_time, Sys->unk_000[3]);
+            Sys->unk_000[3] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[0], ad_cam_pos, ad_cam_tar, ad_demo_cam_time, Sys->unk_000[3]);
+        }
+        cam_w[0].eye.x *= 10.0f;
+        cam_w[0].eye.y *= 10.0f;
+        cam_w[0].eye.z *= 10.0f;
+        cam_w[0].tgt.x *= 10.0f;
+        cam_w[0].tgt.y *= 10.0f;
+        cam_w[0].tgt.z *= 10.0f;
+        cam_w[1].eye = cam_w[0].eye;
+        cam_w[1].tgt = cam_w[0].tgt;
+
+        if ((u32)ck_sec >= ad_demo_cam_time2[Sys->unk_000[4]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[3], ad_cam_pos2, ad_cam_tar2, ad_demo_cam_time2, Sys->unk_000[4]);
+            Sys->unk_000[4] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[3], ad_cam_pos2, ad_cam_tar2, ad_demo_cam_time2, Sys->unk_000[4]);
+        }
+
+        if ((u32)ck_sec >= ad_demo_cam_time3[Sys->unk_000[5]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[2], ad_cam_pos3, ad_cam_tar3, ad_demo_cam_time3, Sys->unk_000[5]);
+            Sys->unk_000[5] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[2], ad_cam_pos3, ad_cam_tar3, ad_demo_cam_time3, Sys->unk_000[5]);
+        }
+        cam_w[2].eye.x *= 10.0f;
+        cam_w[2].eye.y *= 10.0f;
+        cam_w[2].eye.z *= 10.0f;
+        cam_w[2].tgt.x *= 10.0f;
+        cam_w[2].tgt.y *= 10.0f;
+        cam_w[2].tgt.z *= 10.0f;
+        break;
+
+    case 2:
+        cam_w[0].eye = ad_cam_pos10[0];
+        cam_w[0].tgt = ad_cam_tar10[0];
+        cam_w[0].rol = ad_cam_rol10[0];
+        cam_w[0].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cam_w[0].u34 = 0;
+
+        cw1 = &cam_w[1];
+        cw1->eye = ad_cam_pos11[0];
+        cw1->tgt = ad_cam_tar11[0];
+        cw1->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(1.22173059f))) / 3.1415927f);
+        cw1->u34 = 0;
+        cw1->u38 = 0x71C;
+
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[4] = 0;
+        break;
+
+    case 3:
+        if ((u32)ck_sec >= ad_demo_cam_time10[Sys->unk_000[3]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[0], ad_cam_pos10, ad_cam_tar10, ad_demo_cam_time10, Sys->unk_000[3]);
+            cam_w[0].rol = ad_cam_rol10[Sys->unk_000[3]];
+            Sys->unk_000[3] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[0], ad_cam_pos10, ad_cam_tar10, ad_demo_cam_time10, Sys->unk_000[3]);
+            idx = Sys->unk_000[3];
+            cam_w[0].rol = ad_cam_rol10[idx - 1] + ((f32)(ck_sec - ad_demo_cam_time10[idx - 1]) * ((ad_cam_rol10[idx] - ad_cam_rol10[idx - 1]) / (f32)(ad_demo_cam_time10[idx] - ad_demo_cam_time10[idx - 1])));
+        }
+        cam_w[0].u38 = (s16)fptosi(0.5f + ((65536.0f * cam_w[0].rol) / 360.0f));
+        cam_w[0].eye.x *= 10.0f;
+        cam_w[0].eye.y *= 10.0f;
+        cam_w[0].eye.z *= 10.0f;
+        cam_w[0].tgt.x *= 10.0f;
+        cam_w[0].tgt.y *= 10.0f;
+        cam_w[0].tgt.z *= 10.0f;
+
+        if ((u32)ck_sec >= ad_demo_cam_time11[Sys->unk_000[4]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[1], ad_cam_pos11, ad_cam_tar11, ad_demo_cam_time11, Sys->unk_000[4]);
+            Sys->unk_000[4] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[1], ad_cam_pos11, ad_cam_tar11, ad_demo_cam_time11, Sys->unk_000[4]);
+        }
+        break;
+
+    case 4:
+        cam_w[0].eye = ad_cam_pos20[0];
+        cam_w[0].tgt = ad_cam_tar20[0];
+        cam_w[0].rol = ad_cam_rol20[0];
+        cam_w[0].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cam_w[0].u34 = 0;
+
+        cw1 = &cam_w[1];
+        cw1->eye = ad_cam_pos21[0];
+        cw1->tgt = ad_cam_tar21[0];
+        cw1->rol = ad_cam_rol21[0];
+        cw1->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cw1->u34 = 0;
+
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[4] = 0;
+        break;
+
+    case 5:
+        if ((u32)ck_sec >= ad_demo_cam_time20[Sys->unk_000[3]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[0], ad_cam_pos20, ad_cam_tar20, ad_demo_cam_time20, Sys->unk_000[3]);
+            cam_w[0].rol = ad_cam_rol20[Sys->unk_000[3]];
+            Sys->unk_000[3] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[0], ad_cam_pos20, ad_cam_tar20, ad_demo_cam_time20, Sys->unk_000[3]);
+            idx = Sys->unk_000[3];
+            cam_w[0].rol = ad_cam_rol20[idx - 1] + ((f32)(ck_sec - ad_demo_cam_time20[idx - 1]) * ((ad_cam_rol20[idx] - ad_cam_rol20[idx - 1]) / (f32)(ad_demo_cam_time20[idx] - ad_demo_cam_time20[idx - 1])));
+        }
+        tmp = (u16)fptosi(0.5f + ((65536.0f * cam_w[0].rol) / 360.0f)) & 0xFFFF;
+        cam_w[0].u38 = (u16)tmp & 0xFFFF;
+        cam_w[0].eye.x *= 10.0f;
+        cam_w[0].eye.y *= 10.0f;
+        cam_w[0].eye.z *= 10.0f;
+        cam_w[0].tgt.x *= 10.0f;
+        cam_w[0].tgt.y *= 10.0f;
+        cam_w[0].tgt.z *= 10.0f;
+
+        if ((u32)ck_sec >= ad_demo_cam_time21[Sys->unk_000[4]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[1], ad_cam_pos21, ad_cam_tar21, ad_demo_cam_time21, Sys->unk_000[4]);
+            cam_w[1].rol = ad_cam_rol21[Sys->unk_000[4]];
+            Sys->unk_000[4] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[1], ad_cam_pos21, ad_cam_tar21, ad_demo_cam_time21, Sys->unk_000[4]);
+            idx = Sys->unk_000[4];
+            cam_w[1].rol = ad_cam_rol21[idx - 1] + ((f32)(ck_sec - ad_demo_cam_time21[idx - 1]) * ((ad_cam_rol21[idx] - ad_cam_rol21[idx - 1]) / (f32)(ad_demo_cam_time21[idx] - ad_demo_cam_time21[idx - 1])));
+        }
+        cam_w[1].u38 = (s16)fptosi(0.5f + ((65536.0f * cam_w[1].rol) / 360.0f));
+        break;
+
+    case 6:
+        cam_w[0].eye = ad_cam_pos30[0];
+        cam_w[0].tgt = ad_cam_tar30[0];
+        cam_w[0].eye.x *= 10.0f;
+        cam_w[0].eye.y *= 10.0f;
+        cam_w[0].eye.z *= 10.0f;
+        cam_w[0].tgt.x *= 10.0f;
+        cam_w[0].tgt.y *= 10.0f;
+        cam_w[0].tgt.z *= 10.0f;
+        cam_w[0].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cam_w[0].u34 = 0;
+
+        cw2 = &cam_w[1];
+        cw2->eye = ad_cam_pos31[0];
+        cw2->tgt = ad_cam_tar31[0];
+        cw2->rol = ad_cam_rol31[0];
+        cw2->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cw2->u34 = 0;
+
+        cw1 = &cam_w[2];
+        cw1->eye = ad_cam_pos32[0];
+        cw1->tgt = ad_cam_tar32[0];
+        cw1->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cw1->u34 = 0;
+
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[5] = 0;
+        break;
+
+    case 7:
+        if ((u32)ck_sec >= ad_demo_cam_time30[Sys->unk_000[3]]) {
+            do {
+                cam_move_pos_tar_set(&cam_w[0].eye.x, ad_cam_pos30, ad_cam_tar30, ad_demo_cam_time30, Sys->unk_000[3]);
+                Sys->unk_000[3] += 1;
+            } while ((u32)ck_sec >= ad_demo_cam_time30[Sys->unk_000[3]]);
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[0], ad_cam_pos30, ad_cam_tar30, ad_demo_cam_time30, Sys->unk_000[3]);
+        }
+        cam_w[0].eye.x *= 10.0f;
+        cam_w[0].eye.y *= 10.0f;
+        cam_w[0].eye.z *= 10.0f;
+        cam_w[0].tgt.x *= 10.0f;
+        cam_w[0].tgt.y *= 10.0f;
+        cam_w[0].tgt.z *= 10.0f;
+
+        if ((u32)ck_sec >= ad_demo_cam_time31[Sys->unk_000[4]]) {
+            do {
+                cam_move_pos_tar_set(&cam_w[1].eye.x, ad_cam_pos31, ad_cam_tar31, ad_demo_cam_time31, Sys->unk_000[4]);
+                cam_w[1].rol = ad_cam_rol31[Sys->unk_000[4]];
+                Sys->unk_000[4] += 1;
+            } while ((u32)ck_sec >= ad_demo_cam_time31[Sys->unk_000[4]]);
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[1], ad_cam_pos31, ad_cam_tar31, ad_demo_cam_time31, Sys->unk_000[4]);
+            idx = Sys->unk_000[4];
+            cam_w[1].rol = ad_cam_rol31[idx - 1] + ((f32)(ck_sec - ad_demo_cam_time31[idx - 1]) * ((ad_cam_rol31[idx] - ad_cam_rol31[idx - 1]) / (f32)(ad_demo_cam_time31[idx] - ad_demo_cam_time31[idx - 1])));
+        }
+        cam_w[1].u38 = (s16)fptosi(0.5f + ((65536.0f * cam_w[1].rol) / 360.0f));
+
+        if ((u32)ck_sec >= ad_demo_cam_time32[Sys->unk_000[5]]) {
+            do {
+                cam_move_pos_tar_set(&cam_w[2].eye.x, ad_cam_pos32, ad_cam_tar32, ad_demo_cam_time32, Sys->unk_000[5]);
+                Sys->unk_000[5] += 1;
+            } while ((u32)ck_sec >= ad_demo_cam_time32[Sys->unk_000[5]]);
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[2], ad_cam_pos32, ad_cam_tar32, ad_demo_cam_time32, Sys->unk_000[5]);
+        }
+        break;
+
+    case 8:
+        cam_w[0].eye = ad_cam_pos40[0];
+        cam_w[0].tgt = ad_cam_tar40[0];
+        cam_w[0].rol = ad_cam_rol20[0];
+        cam_w[0].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cam_w[0].u34 = 0;
+
+        cw1 = &cam_w[1];
+        cw1->eye = ad_cam_pos40[0];
+        cw1->tgt = ad_cam_tar40[0];
+        cw1->rol = ad_cam_rol20[0];
+        cw1->fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cw1->u34 = 0;
+
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[4] = 0;
+        break;
+
+    case 9:
+        if ((u32)ck_sec >= ad_demo_cam_time40[Sys->unk_000[3]]) {
+            cam_move_pos_tar_set((f32 *)&cam_w[0], ad_cam_pos40, ad_cam_tar40, ad_demo_cam_time40, Sys->unk_000[3]);
+            cam_w[0].rol = ad_cam_rol40[Sys->unk_000[3]];
+            Sys->unk_000[3] += 1;
+        } else {
+            cam_move_pos_tar2((f32 *)&cam_w[0], ad_cam_pos40, ad_cam_tar40, ad_demo_cam_time40, Sys->unk_000[3]);
+            idx = Sys->unk_000[3];
+            cam_w[0].rol = ad_cam_rol40[idx - 1] + ((f32)(ck_sec - ad_demo_cam_time40[idx - 1]) * ((ad_cam_rol40[idx] - ad_cam_rol40[idx - 1]) / (f32)(ad_demo_cam_time40[idx] - ad_demo_cam_time40[idx - 1])));
+        }
+        cam_w[0].u38 = (s16)fptosi(0.5f + ((65536.0f * cam_w[0].rol) / 360.0f));
+        cam_w[0].eye.x *= 10.0f;
+        cam_w[0].eye.y *= 10.0f;
+        cam_w[0].eye.z *= 10.0f;
+        cam_w[0].tgt.x *= 10.0f;
+        cam_w[0].tgt.y *= 10.0f;
+        cam_w[0].tgt.z *= 10.0f;
+        cam_w[1].eye.x = cam_w[0].eye.x;
+        cam_w[1].eye.y = cam_w[0].eye.y;
+        cam_w[1].eye.z = cam_w[0].eye.z;
+        cam_w[1].tgt.x = cam_w[0].tgt.x;
+        cam_w[1].tgt.y = cam_w[0].tgt.y;
+        cam_w[1].tgt.z = cam_w[0].tgt.z;
+        cam_w[1].u38 = (u16)cam_w[0].u38;
+        break;
+
+    case 10:
+        cam_w[0].eye = ad_cam_pos50[0];
+        cam_w[0].tgt = ad_cam_tar50[0];
+        cam_w[0].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.479965538f))) / 3.1415927f);
+        cam_w[0].u34 = 0;
+
+        cam_w[1].eye.x = 0.0f;
+        cam_w[1].eye.y = 0.0f;
+        cam_w[1].eye.z = 1.0f;
+        cam_w[1].tgt.x = 0.0f;
+        cam_w[1].tgt.y = 0.0f;
+        cam_w[1].tgt.z = 0.0f;
+        cam_w[1].unk18[1] = ad_cam_shake_pos50[0].y;
+        cam_w[1].fov = 2.0f * ((180.0f * flArcTan(0.75f * flTan(0.785398185f))) / 3.1415927f);
+        cam_w[1].u34 = 0;
+
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[4] = 0;
+        cam_w[0].u3C = 0;
+        cam_w[0].eye.x *= 10.0f;
+        cam_w[0].eye.y *= 10.0f;
+        cam_w[0].eye.z *= 10.0f;
+        cam_w[0].tgt.x *= 10.0f;
+        cam_w[0].tgt.y *= 10.0f;
+        cam_w[0].tgt.z *= 10.0f;
+        break;
+
+    case 11:
+        cam_w[0].unk18[0] += 0.6f;
+        if (cam_w[0].unk18[0] >= 360.0f) {
+            cam_w[0].unk18[0] -= 360.0f;
+        }
+        cam_w[0].eye.y = 860.0f + (250.0f * flCos((3.1415927f * cam_w[0].unk18[0]) / 180.0f));
+        cam_w[0].eye.y *= 10.0f;
+
+        {
+            s16 tmp_u3C = cam_w[0].u3C + 1;
+            cam_w[0].u3C = tmp_u3C;
+            if (tmp_u3C >= ad_demo_cam_time50[Sys->unk_000[3]]) {
+                Sys->unk_000[3] += 1;
+                if (ad_demo_cam_time50[Sys->unk_000[3]] == 0x270F) {
+                    cam_w[0].u3C = 1;
+                    Sys->unk_000[3] = 1;
+                }
+            }
+        }
+        tmp = ad_demo_cam_shake_time50[Sys->unk_000[4]];
+        if (tmp != 0x270F) {
+            if (cam_w[0].u3C >= tmp) {
+                Sys->unk_000[4] += 1;
+            }
+            idx = Sys->unk_000[4];
+            cam_w[1].unk18[1] = ad_cam_shake_pos50[idx - 1].y + ((f32)(cam_w[0].u3C - ad_demo_cam_shake_time50[idx - 1]) * ((ad_cam_shake_pos50[idx].y - ad_cam_shake_pos50[idx - 1].y) / (f32)(ad_demo_cam_shake_time50[idx] - ad_demo_cam_shake_time50[idx - 1])));
+            cam_w[1].eye.y += cam_w[1].unk18[1];
+            cam_w[1].tgt.y += cam_w[1].unk18[1];
+        }
+        break;
+    }
+}
+
+void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4) {
     arg0[0] = arg1[arg4].x;
     arg0[1] = arg1[arg4].y;
     arg0[2] = arg1[arg4].z;
@@ -555,8 +955,6 @@ void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, void *arg3, s8 ar
     arg0[5] = arg2[arg4].z;
 }
 
-void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4);
-void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4);
 void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4) {
     arg0[0] = arg1[arg4 - 1].x + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg1[arg4].x - arg1[arg4 - 1].x)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
     arg0[1] = arg1[arg4 - 1].y + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg1[arg4].y - arg1[arg4 - 1].y)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
