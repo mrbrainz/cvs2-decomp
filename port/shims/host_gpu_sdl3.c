@@ -504,8 +504,13 @@ static void s_draw(const PortHalBatch *b) {
             p[1].x = c->x; p[1].y = a->y; p[2].x = a->x; p[2].y = c->y;
             float u0 = a->u, v0 = a->v, u1 = c->u, v1 = c->v;
             GpuVtx *q0 = o;
+            if (nat && !nat_exact && b->state.wrap_u == 2) {   /* P167 region sprite: texels -> the uploaded region */
+                float rw = (float)(b->state.umax - b->state.umin + 1), rh = (float)(b->state.vmax - b->state.vmin + 1);
+                u0 = (u0 - b->state.umin) / rw; u1 = (u1 - b->state.umin) / rw;
+                v0 = (v0 - b->state.vmin) / rh; v1 = (v1 - b->state.vmin) / rh;
+            }
             if (nat) {
-                float du = (c->u - a->u) * 0.5f / (c->x - a->x), dv = (c->v - a->v) * 0.5f / (c->y - a->y);
+                float du = (u1 - u0) * 0.5f / (c->x - a->x), dv = (v1 - v0) * 0.5f / (c->y - a->y);
                 for (int k = 0; k < 4; k++) { p[k].x += 0.5f; p[k].y += 0.5f; }
                 u0 += du; v0 += dv; u1 += du; v1 += dv;
             }
@@ -554,6 +559,10 @@ static void s_draw(const PortHalBatch *b) {
             PortHalVertex pv = *v;
             if (ntri) {   /* P175 fallback (scaled or fast maths): s * q, t * q interpolated, z / zscale */
                 pv.u = v->u * v->q; pv.v = v->v * v->q;
+                if (b->state.wrap_u == 2) {   /* P167 region: texels of the whole texture -> the uploaded region */
+                    pv.u = (v->u - b->state.umin) / (float)(b->state.umax - b->state.umin + 1) * v->q;
+                    pv.v = (v->v - b->state.vmin) / (float)(b->state.vmax - b->state.vmin + 1) * v->q;
+                }
                 pv.z = b->state.zscale > 0 ? v->z / b->state.zscale : v->z;
             }
             const uint8_t col[4] = { v->r, v->g, v->b, v->a };
@@ -635,7 +644,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
                         (float)(t == dummy ? 1 : tex[st->texture].w / ts_), (float)(t == dummy ? 1 : tex[st->texture].h / ts_), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
                         0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale,
                         d->sprite == 5 ? st->zscale : 1.0f / zrange(st), 1.0f / scale_y,
-                        st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, ts_, fast_math,
+                        st->rules || d->sprite == 4 || d->sprite == 5 ? st->wrap_u : -1, st->rules || d->sprite == 4 || d->sprite == 5 ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, ts_, fast_math,
                         d->xblend, st->blend_a, st->blend_b, st->blend_c, st->blend_d, st->blend_fix, 0, 0 };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);

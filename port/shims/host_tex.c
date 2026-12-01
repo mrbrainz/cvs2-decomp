@@ -15,6 +15,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port_gfx.h"
+/* P167: bumped by every call that can change texture or palette memory (create, lock/unlock, reload, release): on the
+   PS2 the GS sees new texels only after such a call. host_gpu_front.c memoises texture lookups while it is unchanged. */
+unsigned port_tex_epoch;
 
 int flPS2GetSystemMemoryHandle(int size, int type);
 void *flPS2GetSystemBuffAdrs(int h);
@@ -264,7 +267,7 @@ int plMEMSetPaletteContextFromThd(PLContext *c, const FLThd *thd) {
 static void fill_from_context(FLTexture *t, const PLContext *c) {
     t->mem = flPS2GetSystemMemoryHandle(t->size, 2);
     if (c->ptr && t->mem) memcpy(flPS2GetSystemBuffAdrs(t->mem), c->ptr, (size_t)t->size);
-    t->dirty = 1;
+    t->dirty = 1; port_tex_epoch++;
 }
 unsigned flCreateTextureHandle(PLContext *c, unsigned flags) {
     unsigned h = flPS2GetTextureHandle();
@@ -301,13 +304,13 @@ static void dump_entry(char kind, unsigned h, const FLTexture *t) {
 int flPS2CreateTextureHandle(unsigned h, unsigned flags) {
     FLTexture *t = tex_at(h & 0xFFFF);
     (void)flags;
-    if (t && t->used) { t->dirty = 1; dump_entry('t', h & 0xFFFF, t); }
+    if (t && t->used) { t->dirty = 1; port_tex_epoch++; dump_entry('t', h & 0xFFFF, t); }
     return 1;
 }
 int flPS2CreatePaletteHandle(unsigned h, unsigned flags) {
     FLTexture *p = pal_at(h >> 16);
     (void)flags;
-    if (p && p->used) { p->dirty = 1; dump_entry('p', h >> 16, p); }
+    if (p && p->used) { p->dirty = 1; port_tex_epoch++; dump_entry('p', h >> 16, p); }
     return 1;
 }
 /* Returns palette handle << 16 | texture handle (palette part 0 for direct-colour images). */
@@ -341,17 +344,18 @@ unsigned flCreateTextureFromMemory(const FLThd *thd, unsigned flags) {
         if (p) {
             p->mem = flPS2GetSystemMemoryHandle(p->size, 2);
             memcpy(flPS2GetSystemBuffAdrs(p->mem), pc.ptr, (size_t)p->size);
-            p->dirty = 1;
+            p->dirty = 1; port_tex_epoch++;
         }
         break;
     }
     }
-    t->dirty = 1;
+    t->dirty = 1; port_tex_epoch++;
     return ph | th;
 }
 
 static int release(FLTexture *t) {
     if (!t || !t->used) return 0;
+    port_tex_epoch++;
     if (t->mem) flPS2ReleaseSystemMemory(t->mem);
     memset(t, 0, sizeof *t);
     flCTNum--;
@@ -362,6 +366,7 @@ int flReleasePaletteHandle(unsigned h) { return release(pal_at(h)); }
 
 static int lock(FLTexture *t, PLContext *out, int mode) {
     if (!t || !t->used) return 0;
+    port_tex_epoch++;
     if (mode & 3) fprintf(stderr, "flLockTexture: mode %d treated as 0 on the host\n", mode & 3);
     t->lockmode = mode;
     out->desc = t->desc | 2;
@@ -387,7 +392,7 @@ int flLockPalette(void *rect, unsigned h, PLContext *out, int mode) {
 static int unlock(FLTexture *t) {
     if (!t || !t->used) return 0;
     t->lockptr = 0;
-    t->dirty = 1;
+    t->dirty = 1; port_tex_epoch++;
     return 1;
 }
 int flUnlockTexture(unsigned h) { return unlock(tex_at(h)); }
@@ -397,8 +402,8 @@ int flReloadTexture(int n, unsigned *handles) {
     int i;
     for (i = 0; i < n; i++) {
         FLTexture *t = tex_at(handles[i] & 0xFFFF), *p = pal_at(handles[i] >> 16);
-        if (t && t->used) t->dirty = 1;
-        if (p && p->used) p->dirty = 1;
+        if (t && t->used) { t->dirty = 1; port_tex_epoch++; }
+        if (p && p->used) { p->dirty = 1; port_tex_epoch++; }
     }
     return 1;
 }

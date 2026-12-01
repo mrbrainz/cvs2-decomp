@@ -297,10 +297,21 @@ static void gpu_sprite(float x0, float y0, float x1, float y1, float z, float u0
             v[i].v = (v[i].v * tex->h - ry) / rh;
         }
     }
-    if (tex && st.linear && !tex->rgn) {   /* P171: the backend repeats sprite() + sample() from the CPU's own values */
+    /* P171/P167: the backend repeats sprite() + sample() from the CPU's own values, bilinear or point. A region-
+       clamped sampler (flTransSS tiles) uploads only its region: u, v go as texels of the whole texture (u * w is
+       exact for a power-of-two size, so the backend's u0 + (u1 - u0) * r gives the CPU's u * w bit for bit) and the
+       region as wrap 2 with umin..vmax; other sizes keep the interpolated path. */
+    if (tex && (!tex->rgn || (!(tex->w & (tex->w - 1)) && !(tex->h & (tex->h - 1))))) {
         st.texel_floor = 2;
         v[0].x = x0; v[0].y = y0; v[1].x = x1; v[1].y = y1;
         v[0].u = u0; v[0].v = v0; v[1].u = u1; v[1].v = v1;
+        if (tex->rgn) {
+            v[0].u = u0 * (float)tex->w; v[1].u = u1 * (float)tex->w;
+            v[0].v = v0 * (float)tex->h; v[1].v = v1 * (float)tex->h;
+            st.wrap_u = st.wrap_v = 2;
+            st.umin = (uint16_t)tex->u0; st.umax = (uint16_t)tex->u1;
+            st.vmin = (uint16_t)tex->v0; st.vmax = (uint16_t)tex->v1;
+        }
     }
     v[0].z = v[1].z = z / zs; v[0].q = v[1].q = 1; v[0].fog = v[1].fog = 255;
     v[1].r = col[0]; v[1].g = col[1]; v[1].b = col[2]; v[1].a = col[3];
@@ -317,11 +328,20 @@ static void gpu_triangle(const PortVtx p[3], const Sampler *tex, const unsigned 
     if (fog) { st.fog = 1; st.fog_r = (uint8_t)(flFogColor >> 16); st.fog_g = (uint8_t)(flFogColor >> 8); st.fog_b = (uint8_t)flFogColor; }
     st.perspective = 1;
     memset(v, 0, sizeof v);
-    if (!tex || !tex->rgn) {   /* P175: the CPU raster's own values; the backend repeats port_draw_triangle_x */
+    /* P175: the CPU raster's own values; the backend repeats port_draw_triangle_x. P167: a region-clamped sampler
+       (flTransSS tiles) sends s, t as texels of the whole texture (exact for power-of-two sizes, as gpu_sprite) and
+       the region as wrap 2; other sizes keep the interpolated path. */
+    if (!tex || !tex->rgn || (!(tex->w & (tex->w - 1)) && !(tex->h & (tex->h - 1)))) {
+        const float ks = tex && tex->rgn ? (float)tex->w : 1.0f, kt = tex && tex->rgn ? (float)tex->h : 1.0f;
         st.texel_floor = 3; st.zscale = zs;
+        if (tex && tex->rgn) {
+            st.wrap_u = st.wrap_v = 2;
+            st.umin = (uint16_t)tex->u0; st.umax = (uint16_t)tex->u1;
+            st.vmin = (uint16_t)tex->v0; st.vmax = (uint16_t)tex->v1;
+        }
         for (i = 0; i < 3; i++) {
             v[i].x = p[i].x; v[i].y = p[i].y; v[i].z = p[i].z;
-            v[i].u = p[i].s; v[i].v = p[i].t; v[i].q = p[i].q;
+            v[i].u = p[i].s * ks; v[i].v = p[i].t * kt; v[i].q = p[i].q;
             v[i].r = p[i].c[0]; v[i].g = p[i].c[1]; v[i].b = p[i].c[2]; v[i].a = p[i].c[3];
             v[i].fog = fog ? fog[i] : 255;
         }

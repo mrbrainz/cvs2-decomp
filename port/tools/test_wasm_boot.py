@@ -39,8 +39,38 @@ class Fix(unittest.TestCase):
         self.assertEqual(out, 'void demo(void);\ns32 *demo(s32 a) {\nstatic s32 table[4];\nstatic void helper(void) {\n')
 
     def test_dispatcher_passes_its_first_argument(self):
-        src = 'void mv(PLW *wk) {\n    jmp[wk->id]();\n}\nvoid top(void) {\n    jmp[Sys[1]]();\n}\n'
-        self.assertEqual(wasm_fix.pass_dispatch_args(src), src.replace('jmp[wk->id]();', 'jmp[wk->id](wk);'))
+        src = 'void mv(PLW *wk) {\n    jmp[wk->id]();\n    if (ck[wk->id]() == 1) return;\n}\n'
+        out, sites = live_args.rewrite_indirect(src)
+        self.assertEqual(out, src.replace('jmp[wk->id]();', 'jmp[wk->id](wk);').replace('ck[wk->id]()', 'ck[wk->id](wk)'))
+        self.assertEqual(len(sites), 2)
+
+    def test_parameterless_dispatcher_passes_its_live_argument_on(self):
+        # P167: stage_wk_move(void) { stage_wk_jmp_tbl__170[stage_type](); } keeps Work_move's work in $a0
+        src = 'void top(void);\nvoid top(void) {\n    jmp[Sys[1]]();\n}\n'
+        out, _ = live_args.rewrite_indirect(src)
+        self.assertEqual(out, 'void top();\nvoid top(port_a0) s32 port_a0; {\n    jmp[Sys[1]](port_a0);\n}\n')
+
+    def test_void_table_takes_the_live_argument(self):
+        src = 'extern void (*jmp[])(void);\nvoid f(PLW *wk) {\n    jmp[0]();\n}\n'
+        out, _ = live_args.rewrite_indirect(src)
+        self.assertEqual(out, 'extern void (*jmp[])();\nvoid f(PLW *wk) {\n    jmp[0](wk);\n}\n')
+
+    def test_casts_and_float_callers_are_not_dispatches(self):
+        src = ('void f(void *p) {\n    *(void (**)())((u8 *)p + 0x10) = g;\n}\n'
+               'void h(f32 x) {\n    jmp[0]();\n}\n')
+        self.assertEqual(live_args.rewrite_indirect(src), (src, []))
+
+    def test_static_helpers_pass_their_live_argument(self):
+        # P167: cmd.c btn_check_next(arg0) -> check_until(), both static
+        src = ('static s32 check_until();\nstatic void next(void *arg0) {\n    check_until();\n}\n'
+               'static s32 check_until(void *arg0) {\n    return 0;\n}\n')
+        out, _ = live_args.rewrite(src, set())
+        self.assertIn('    check_until(arg0);\n', out)
+
+    def test_void_prototype_of_a_live_argument_callee_is_relaxed(self):
+        src = 'void Push_work(void);\nstatic void f(PLW *wk) {\n    Push_work();\n}\n'
+        out, _ = live_args.rewrite(src, {'Push_work'})
+        self.assertEqual(out, 'void Push_work();\nstatic void f(PLW *wk) {\n    Push_work(wk);\n}\n')
 
     def test_later_externs_get_their_own_name(self):
         src = ('void a(void) {\n    extern V t[];\n    t[0] = v;\n}\n'
@@ -57,10 +87,6 @@ class Fix(unittest.TestCase):
     def test_static_after_another_declaration_is_exported(self):
         self.assertEqual(wasm_fix.export_statics('extern int a[];static void f(void *p);\n', {'f'}),
                          'extern int a[];void f(void *p);\n')
-
-    def test_void_dispatch_table_gets_no_argument(self):
-        src = 'extern void (*jmp[])(void);\nvoid f(PLW *wk) {\n    jmp[0]();\n}\n'
-        self.assertEqual(wasm_fix.pass_dispatch_args(src), src)
 
     def test_block_declaration_is_not_a_call(self):
         src = 'void f(PLW *wk) {\n    extern s32 g();\n    g();\n}\n'
@@ -105,7 +131,7 @@ class Link(unittest.TestCase):
 
 class GameTus(unittest.TestCase):
     def test_library_classed_tus_are_left_out_unless_listed(self):
-        self.assertEqual(game_tus.game_tus(['pl00', 'sjmem', 'flcreatetexturefrommemory', 'here']),
+        self.assertEqual(game_tus.game_tus(['pl00', 'sjmem', 'flcreatetexturefrommemory', 'lobby']),
                          ['flcreatetexturefrommemory', 'pl00'])
 
 
