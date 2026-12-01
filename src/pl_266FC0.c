@@ -2914,7 +2914,7 @@ void pl_mv12(PLW *wk) {
     pl_mv12_tbl__2175[wk->step]();
 }
 
-s32 hit_back_sub(PLW *, M2C_UNK);
+s32 hit_back_sub(PLW *wk, s32 arg1);
 s32 pl_guard_ck2(PLW *wk);
 extern void (*pl_move0_tbl[])();
 void pl_mv120(PLW *arg0);
@@ -4440,7 +4440,45 @@ void sleep_param_set(PLW *wk) {
     wk->unk_1D4[0] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", hit_back_sub);
+void ef_back_dust_set(PLW *wk);
+extern s8 hit_back_kind[];
+extern s16 *hit_back_tbl[];
+s32 hit_back_sub(PLW *wk, s32 arg1) {
+    ATKBOX *hk;
+    PLW *em;
+    s8 a;
+    s16 x;
+
+    a = arg1;
+    em = wk->opp;
+    hk = hit_keeper[wk->unk_548];
+
+    wk->unk_1D3 = 0;
+    x = *(s16 *)((u8 *)hit_back_tbl[hit_back_kind[(s8)(a + wk->unk_188 * 2)]] + wk->hb_step * 2);
+    if (em->unk_15A != 0 && em->unk_157 == 0 && hk->kind == 0 && x >= 0) {
+        x = x / 2;
+    }
+    if (x >= 0) {
+        if (x != 0 && !(wk->hb_step & 3) && wk->unk_157 == 0) {
+            ef_back_dust_set(wk);
+        }
+        wk->hb_step++;
+        wk->unk_1D3 = 1;
+        if (wk->unk_185 == 0) {
+            x = -x;
+        }
+        if (wk->unk_144 < 0) {
+            x = x * 2;
+        }
+        if (wk->unk_1FA == 0) {
+            wk->pos_x += x;
+        } else {
+            wk->unk_1FA--;
+        }
+        return 0;
+    }
+    return 1;
+}
 
 void pl_dm_to_clr(PLW *wk) {
     if (wk->unk_15A != 0) {
