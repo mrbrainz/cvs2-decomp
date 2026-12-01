@@ -241,4 +241,114 @@ static void Set_ChatMessageColor(s32 line, u8 type) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/chat", chat_msg_disp);
+extern s8 Play_Junle;
+extern s8 TASK_ACT_FLAG;
+extern char anon_303_003DF878[];
+void nfSetScale(f32, f32);
+void nfDisp(f32, f32, void *, f32);
+void han2zen(void *, void *);
+void chat_msg_disp(void);
+void chat_msg_disp(void) {
+    char buf[128];
+    f32 fs;
+    f32 x;
+    f32 base;
+    f32 lh;
+    s32 idx;
+    s32 i;
+    s32 lines;
+    s32 c;
+    s32 d;
+    s32 up;
+    s32 j;
+
+    nfSetScale(0.75f, 0.75f);
+    lh = fs = 18.0f;
+    fs -= 0.2f;
+    lh += 0.2f;
+    if (Play_Junle == 0) {
+        base = 103.0f;
+        lines = 10;
+    } else {
+        lines = 13;
+        base = 91.0f;
+    }
+    if (CHAT_LOG_VIEW != 0) {
+        if (TASK_ACT_FLAG == 0) {
+            up = (s16)chat_lever_up_ck();
+            if (up != 0) {
+                j = 0;
+                if (j < up) do {
+                    if ((u8)(M2C_FIELD(cd, s32 *, 0xCEC) != M2C_FIELD(cd, s32 *, 0xCE8))) {
+                        c = M2C_FIELD(cd, s32 *, 0xCE8) - 1;
+                        if (c < 0) {
+                            c += 0x32;
+                        }
+                        M2C_FIELD(cd, s32 *, 0xCE8) = c;
+                    }
+                    j++;
+                } while (j < up);
+            } else {
+                up = (s16)chat_lever_down_ck();
+                if (up != 0) {
+                    j = 0;
+                    if (j < up) do {
+                        d = M2C_FIELD(cd, s32 *, 0xCE4) - M2C_FIELD(cd, s32 *, 0xCE8);
+                        if (d < 0) {
+                            d += 0x32;
+                        }
+                        if (lines < d) {
+                            M2C_FIELD(cd, s32 *, 0xCE8)++;
+                            if (M2C_FIELD(cd, s32 *, 0xCE8) == 0x32) {
+                                M2C_FIELD(cd, s32 *, 0xCE8) = 0;
+                            }
+                        }
+                        j++;
+                    } while (j < up);
+                }
+            }
+        }
+        idx = M2C_FIELD(cd, s32 *, 0xCE8);
+        i = 0;
+    } else {
+        d = M2C_FIELD(cd, s32 *, 0xCE4) - M2C_FIELD(cd, s32 *, 0xCEC);
+        if (d < 0) {
+            d += 0x32;
+        }
+        if (d < lines) {
+            M2C_FIELD(cd, s32 *, 0xCE8) = M2C_FIELD(cd, s32 *, 0xCEC);
+        } else {
+            d = M2C_FIELD(cd, s32 *, 0xCE4) - lines;
+            if (d < 0) {
+                d += 0x32;
+            }
+            M2C_FIELD(cd, s32 *, 0xCE8) = d;
+        }
+        i = 0;
+        idx = M2C_FIELD(cd, s32 *, 0xCE8);
+    }
+    while (i < lines) {
+        x = 40.0f;
+        if (*(s8 *)(cd + idx * 17 + 0x190) != 0 && *(s8 *)(cd + idx * 8) != 0) {
+            Set_ChatMessageColor(idx, 0);
+            han2zen((void *)(cd + idx * 8), buf);
+            nfDisp(x, base + lh * (f32)i, buf, 1243.0f);
+            x += (f32)(6.0 * fs);
+            Set_ChatMessageColor(idx, 1);
+            nfDisp(x, base + lh * (f32)i, (void *)(cd + idx * 17 + 0x190), 1243.0f);
+            { f32 l = (f32)(u32)strlen((char *)(cd + idx * 17 + 0x190)); x += (f32)(l / 2.0 * fs); }
+        }
+        nfSetColor(0);
+        nfDisp(x, base + lh * (f32)i, anon_303_003DF878, 1243.0f);
+        x += (f32)(fs / 2.0);
+        *(s8 *)(cd + idx * 41 + 0x50A) = 0;
+        Set_ChatMessageColor(idx, 2);
+        nfDisp(x, base + lh * (f32)i, (void *)(cd + idx * 41 + 0x4E2), 1243.0f);
+        idx++;
+        if (idx >= 0x32) {
+            idx = 0;
+        }
+        i++;
+    }
+    nfSetScale(1.0f, 1.0f);
+}
