@@ -24,8 +24,8 @@ extern V3f dc22_model_pos_tbl__58[];
 extern V3f dc23_model_pos_tbl__59[];
 extern V3f dc25_model_pos_tbl__60[];
 extern V3f dc26_model_pos_tbl__61[];
-void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2);
-void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2) {
+static void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2);
+static void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2) {
     switch (arg1) {
     case 0:
         *(V3f *)&wk->unk_030 = dc20_model_pos_tbl__56[arg2];
@@ -48,7 +48,27 @@ void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_set);
+extern u8 model_work[];
+void *tk_eff_set(s8 arg0, s16 arg1, void *arg2);
+void *tk_eff_set(s8 arg0, s16 arg1, void *arg2) {
+    PLW *wk;
+    void *r;
+
+    wk = r = (void *)Pull_work(0, 3, 1);
+    if (r == 0) {
+        return 0;
+    }
+    M2C_FIELD(wk, s8 *, 2) = 1;
+    M2C_FIELD(wk, void **, 0x10) = arg2;
+    M2C_FIELD(wk, s32 *, 0x28) = 1;
+    M2C_FIELD(wk, s32 *, 0x64) = 0x3F800000;
+    M2C_FIELD(wk, s32 *, 0x68) = 0x3F800000;
+    M2C_FIELD(wk, s32 *, 0x6C) = 0x3F800000;
+    M2C_FIELD(wk, s16 *, 0x88) = arg1;
+    M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
+    nwSet_ModelDefaultPos(wk, arg0, arg1);
+    return r;
+}
 
 extern u8 model_work[];
 void *tk_eff_set2(s16 arg0, s32 arg1);
@@ -88,7 +108,7 @@ void tk_eff_release(void) {
 }
 
 extern s16 rank_set_tbl[];
-void *tk_eff_set(s32, s32, void *);
+void *tk_eff_set(s8 arg0, s16 arg1, void *arg2);
 void tk_rank_set(s8 rank, f32 x, f32 y);
 void tk_rank_set(s8 rank, f32 x, f32 y) {
     void *eff;
