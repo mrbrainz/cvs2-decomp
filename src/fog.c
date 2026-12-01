@@ -4,7 +4,7 @@
 void FontPutSysExit();
 void FontPutSys();
 
-typedef struct { s32 unk0; s32 count; s32 unk8; s32 unkC; f32 tbl[0x81]; } FogW;
+typedef struct { s32 unk0; s32 count; s32 unk8; f32 unkC; f32 tbl[0x81]; } FogW;
 extern FogW fog_w;
 void fog_table_set(void);
 void fog_table_set(void) {
@@ -20,7 +20,28 @@ void fog_table_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/fog", fog_enable_set);
+typedef union { f32 f[2]; struct { s32 a, b; } i; } FogSp;
+f32 flPow(f32, f32);
+void fog_enable_set(void);
+void fog_enable_set(void) {
+    FogSp sp;
+    s32 col;
+    if ((s8)fog_w.unk0 != 0) {
+        f32 two = 2.0f;
+        sp.f[0] = fog_w.unkC / (((f32)((fog_w.count & 0xF) + 0x10) * flPow(two, (f32)(fog_w.count >> 4))) / 16.0f);
+        sp.f[1] = fog_w.unkC;
+        col = fog_w.unk8 | (((fog_w.count * 2) & 0xFF) << 0x18);
+        flSetRenderState(0xF, col);
+        flSetRenderState(0x10, *(s32 *)&sp.i.a);
+        flSetRenderState(0x11, *(s32 *)&sp.i.b);
+        return;
+    }
+    sp.f[0] = 1e7f;
+    sp.f[1] = 1e7f;
+    flSetRenderState(0xF, 0);
+    flSetRenderState(0x10, *(s32 *)&sp.i.a);
+    flSetRenderState(0x11, *(s32 *)&sp.i.b);
+}
 
 void FontPutSys(void) {
 
