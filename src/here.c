@@ -2,7 +2,14 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/here", HereDemoMain);
+extern s8 reload_flag;
+extern void (*here_demo_jmp__38[])();
+
+void HereDemoMain(void);
+void HereDemoMain(void) {
+    reload_flag = 0;
+    here_demo_jmp__38[Sys->unk_033[0]]();
+}
 
 void here_display_control_set(void);
 void here_demo00(void);

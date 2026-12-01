@@ -2,7 +2,24 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", AdDemoMain);
+extern void (*ad_demo_jmp__39[])();
+extern u32 ck_sec;
+extern u32 keep_msec;
+
+void AdDemoMain(void);
+void AdDemoMain(void) {
+    s32 var_v0;
+
+    if (Sys->unk_000[2] >= 3) {
+        ck_sec = flMISCGetMicroSecond();
+        var_v0 = ck_sec - keep_msec;
+        if (var_v0 < 0) {
+            var_v0 = -var_v0;
+        }
+        ck_sec = var_v0;
+    }
+    ad_demo_jmp__39[Sys->unk_000[2]]();
+}
 
 M2C_UNK ad_cam_set(M2C_UNK);
 extern u32 ck_sec;
@@ -43,9 +60,57 @@ void ad_demo_init(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_init_wait);
+void ad_demo_init_wait(void);
+void ad_demo_init_wait(void) {
+    s32 sp18[2];
+    s16 temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_move00);
+    flMISCGetTimeOfDay(sp18);
+    if (M2C_FIELD(Sys, s16 *, 0xC) == 0xF0) {
+        load_set(0xC);
+    }
+    if (M2C_FIELD(Sys, s16 *, 0xC) == 0xEF) {
+        CpSnd_stream_play(0xC);
+        CpSnd_pause_on();
+    }
+    temp_v1 = M2C_FIELD(Sys, s16 *, 0xC) - 1;
+    M2C_FIELD(Sys, s16 *, 0xC) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        M2C_FIELD(Sys, s16 *, 0xC) = 0;
+        Sys->unk_000[2] += 1;
+    }
+}
+
+M2C_UNK ad_demo_set00();
+M2C_UNK ad_demo_set01();
+M2C_UNK ad_demo_set02();
+M2C_UNK ad_demo_set03();
+extern s32 keep_ck_sec;
+extern s32 keep_sec;
+extern s32 keep_usec;
+extern s32 now_sec;
+extern s32 now_usec;
+
+void ad_demo_move00(void);
+void ad_demo_move00(void) {
+    s32 sp18[2];
+
+    flMISCGetTimeOfDay(sp18);
+    ad_demo_set00();
+    ad_demo_set01();
+    ad_demo_set02();
+    ad_demo_set03();
+    M2C_FIELD(Sys, s16 *, 8) = 0x578;
+    CpSnd_pause_off();
+    flMISCGetTimeOfDay(sp18);
+    keep_sec = sp18[0];
+    keep_usec = sp18[1];
+    keep_ck_sec = sp18[1] + (sp18[0] * 0xF4240);
+    keep_msec = flMISCGetMicroSecond();
+    now_sec = 0;
+    now_usec = 0;
+    Sys->unk_000[2] += 1;
+}
 
 void draw_AdDemo();
 extern u32 ck_sec;

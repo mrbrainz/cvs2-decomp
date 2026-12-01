@@ -6,7 +6,7 @@ Usage: candidates.py [--max N] [--tu GLOB] [--game]
 Output: <instrs> <tu> <function>"""
 import argparse, fnmatch, glob, re, os
 
-from library import is_library_tu  # noqa: E402
+from library import is_library, is_library_tu  # noqa: E402
 
 
 class _Lib:
@@ -32,9 +32,11 @@ def main():
     rows = []
     for src in glob.glob("src/*.c"):
         tu = os.path.basename(src)[:-2]
-        if not fnmatch.fnmatch(tu, a.tu) or (a.game and is_library_tu(tu)):
+        if not fnmatch.fnmatch(tu, a.tu):
             continue
         for m in re.finditer(r'INCLUDE_ASM\("asm/nonmatchings/([^"]+)", (\w+)\);', open(src).read()):
+            if a.game and is_library(tu, m.group(2)):
+                continue
             s = f"asm/nonmatchings/{m.group(1)}/{m.group(2)}.s"
             if os.path.exists(s):
                 n = instrs(s)
