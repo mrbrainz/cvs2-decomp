@@ -63,7 +63,7 @@ ps2criadxinit
 ps2rna
 sceusbkbinit
 setresult
-sceusbkbsetreadmode
+# Mixed TU sceusbkbsetreadmode (sceUsbKb* stay library via fn regex; sd*N game code)
 usbkbdm
 
 # CRI ADX / Sofdec middleware (adx, sj, rna, lsc, svm, srd, dtr, dtx, ...)
@@ -114,17 +114,9 @@ sjuni
 sj
 sjrmt
 sjx
-svm
+# Mixed TU svm (SVM_* stay library via fn regex; SurvivalDemoMain/dc13_* game code)
 tmsndoutputmode
-tmsndportstop
 tmp
-ad_3591B0
-ad_35B320
-ad_35E570
-ad_35F780
-ad_363460
-ad_3654C0
-ad_3675B0
 
 # libgcc (ee-gcc runtime)
 fputc
@@ -270,12 +262,9 @@ plahigetmodelnum
 plbmpsetcontextfromimage
 plbmpgetpixeladdressfromimage
 plmatinit
-flcreatetexturefrommemory
+# Mixed TU flcreatetexturefrommemory (flCreateTextureFromMemory/plMEM* stay library via fn regex; main/CS_System_Init game code)
 flupdate
 plvertexgetsize
 
-# Other library TUs
-here
-
-# Library function names inside otherwise game TUs (CRI SVM/SRD/DTR/DTX, ADNS, Sony sce*)
-fn SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_]
+# Library function names inside otherwise game TUs (CRI SVM/SRD/DTR/DTX, ADNS, Sony sce*, fl/pl/tmsnd in mixed TUs)
+fn SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_]|flCreateTextureFromMemory|plMEMSetContextFromThd|plMEMSetPaletteContextFromThd|tmsnd|_adxError

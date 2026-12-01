@@ -69,8 +69,8 @@ def function_symbols(path):
 def function_map(tasks, root=None, now=None):
     """Mtime-cached ROM-order inventory; cheap queue overlays remain live."""
     from bisect import bisect_right
-    from library import tus as library_tus
-    lib = library_tus(root)
+    from library import load as load_library
+    lib_tus, lib_fn = load_library(root or ROOT)
     root = root or ROOT
     now = now or datetime.now(timezone.utc)
     paths = [root / ELF, root / YAML, *sorted((root / 'src').glob('*.c'))]
@@ -89,8 +89,9 @@ def function_map(tasks, root=None, now=None):
                 tu = ranges[index][1] if index >= 0 else None
                 name = f['name']
                 state = ('asm' if name in asm[tu] else 'matched') if tu in asm and name else 'unknown'
+                is_lib = bool((tu and tu in lib_tus) or (lib_fn and name and lib_fn.match(name)))
                 functions.append(dict(**f, tu=tu, target=f'{tu}/{name}' if tu and name else None,
-                                      library=bool(tu and tu in lib), state=state))
+                                      library=is_lib, state=state))
             return dict(functions=functions, error=None)
         except (OSError, ValueError, IndexError, struct.error) as e:
             return dict(functions=[], error='Function mapping unavailable: local ELF symbols or TU ranges unreadable.')
@@ -137,8 +138,9 @@ def scope(per_tu, asm):
 def inventory(root=None):
     """Game-code progress is the headline; libraries and the whole ELF are context.
     Game vs library uses config/library_tus.txt (tools/library.py)."""
-    from library import tus as library_tus
-    lib = library_tus(root)
+    from library import load as load_library
+    lib_tus, lib_fn = load_library(root or ROOT)
+    lib = lib_tus
     root = root or ROOT
     sources = sorted((root / 'src').glob('*.c'))
     stamp = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in sources)
@@ -168,13 +170,48 @@ def inventory(root=None):
     if total:
         out.update(matched=total - remaining, percent=round(100 * (total - remaining) / total, 2))
     if per_tu:
-        out['game'] = scope({t: n for t, n in per_tu.items() if t not in lib}, asm)
-        out['library'] = scope({t: n for t, n in per_tu.items() if t in lib}, asm)
-        # INCLUDE_ASM in TUs without a function count (e.g. crt0): in neither scope above, so
-        # game + library + these = whole tree
-        extra = {t: n for t, n in asm.items() if t not in per_tu}
-        out['uncounted_asm'] = dict(game=sum(n for t, n in extra.items() if t not in lib),
-                                    library=sum(n for t, n in extra.items() if t in lib))
+        if lib_fn and source == f'{ELF} STT_FUNC symbols in .text':
+            from bisect import bisect_right
+            ranges = [(int(m[1], 16)+0x100000-0x80, m[2]) for m in re.finditer(
+                r'\[0x([0-9A-Fa-f]+), c, (\w+)\]', yaml.read_text())]
+            starts = [a for a, _ in ranges]
+            asm_names = {p.stem: set(re.findall(r'^INCLUDE_ASM\([^\n]*,\s*(\w+)\s*\);', p.read_text(), re.M))
+                         for p in sources}
+            uncounted = set(out['uncounted_tus'])
+            g_tus, l_tus = set(), set()
+            g_fn = g_asm = l_fn = l_asm = ug_asm = ul_asm = 0
+            for f in cached(('elf_syms', root), elf.stat().st_mtime_ns, lambda: function_symbols(elf)):
+                idx = bisect_right(starts, f['address']) - 1
+                tu = ranges[idx][1] if idx >= 0 else None
+                name = f['name']
+                is_lib = bool((tu and tu in lib_tus) or (lib_fn and name and lib_fn.match(name)))
+                is_asm = bool(tu in asm_names and name in asm_names[tu])
+                if tu in uncounted:
+                    if is_asm:
+                        if is_lib: ul_asm += 1
+                        else: ug_asm += 1
+                    continue
+                if is_lib:
+                    if tu: l_tus.add(tu)
+                    l_fn += 1
+                    if is_asm: l_asm += 1
+                else:
+                    if tu: g_tus.add(tu)
+                    g_fn += 1
+                    if is_asm: g_asm += 1
+            out['game'] = dict(tus=len(g_tus), functions=g_fn, include_asm=g_asm, matched=g_fn - g_asm,
+                               percent=round(100 * (g_fn - g_asm) / g_fn, 2) if g_fn else None)
+            out['library'] = dict(tus=len(l_tus), functions=l_fn, include_asm=l_asm, matched=l_fn - l_asm,
+                                  percent=round(100 * (l_fn - l_asm) / l_fn, 2) if l_fn else None)
+            out['uncounted_asm'] = dict(game=ug_asm, library=ul_asm)
+        else:
+            out['game'] = scope({t: n for t, n in per_tu.items() if t not in lib}, asm)
+            out['library'] = scope({t: n for t, n in per_tu.items() if t in lib}, asm)
+            # INCLUDE_ASM in TUs without a function count (e.g. crt0): in neither scope above, so
+            # game + library + these = whole tree
+            extra = {t: n for t, n in asm.items() if t not in per_tu}
+            out['uncounted_asm'] = dict(game=sum(n for t, n in extra.items() if t not in lib),
+                                        library=sum(n for t, n in extra.items() if t in lib))
     return out
 
 
@@ -260,8 +297,9 @@ def session(rows, tasks, series, range_='all', run=None, now=None):
 
 def match_changes(root=None, now=None):
     """Recent first-parent committed INCLUDE_ASM reductions; no patch text is served."""
-    from library import tus as library_tus
-    lib = library_tus(root)
+    from library import load as load_library
+    lib_tus, lib_fn = load_library(root or ROOT)
+    lib = lib_tus
     root = root or ROOT
     now = now or datetime.now(timezone.utc)
     def compute():
