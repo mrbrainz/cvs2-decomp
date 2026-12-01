@@ -52,22 +52,37 @@ REDECL = {
         ('                nfDisp(x, y, 2.0f, ce_mes_tbl[arg0][n]);',
          '                nfDisp(ce_mes_tbl[arg0][n], x, y, 2.0f);'),
     ],
-    # P166: nfDisp leaves x, y, z in $f12-$f14 for nfDisp_Sprite (game/draw2d_holes.c); the host names them
+    # P166: nfDisp leaves x, y, z in $f12-$f14 for nfDisp_Sprite (matched in src/nfreload.c as (nf, x, y, z, str))
     'check_19A440': [
-        ('s32 nfDisp_Sprite(s32, PLW *);', 's32 nfDisp_Sprite(s32, PLW *, f32, f32, f32);'),
+        ('s32 nfDisp_Sprite(s32, PLW *);', 'void nfDisp_Sprite(s32, f32, f32, f32, PLW *);'),
         ('void nfDisp();', 'void nfDisp(PLW *, f32, f32, f32);'),
         ('void nfDisp(PLW *wk) {', 'void nfDisp(PLW *wk, f32 x, f32 y, f32 z) {'),
-        ('    nfDisp_Sprite(np, wk);', '    nfDisp_Sprite(np, wk, x, y, z);'),
+        ('    nfDisp_Sprite(np, wk);', '    nfDisp_Sprite(np, x, y, z, wk);'),
     ],
     # P161: pit01_04 takes one argument; the second was left in $a1
     'pit01': [('    pit01_04(a0, M2C_FIELD(a0, s32 *, 0x18));', '    pit01_04(a0);')],
+    # P166: st09 CpSnd_st_vol_Req implicitly declared before its block prototype
+    'st09': [('    void CpSnd_st_vol_Req(PLW *, s32, u8);', '')],
+    # P166: esel_work_die forwards $a0 to Push_work; both callers pass arg0 in $a0
+    'esel': [
+        ('static void esel_work_die();', 'static void esel_work_die(void *arg0);'),
+        ('static void esel_work_die(void) {', 'static void esel_work_die(void *arg0) {'),
+        ('    Push_work();', '    Push_work(arg0);'),
+        ('            esel_work_die();', '            esel_work_die(arg0);'),
+        ('        esel_work_die();', '        esel_work_die(arg0);'),
+    ],
 }
 
 # P161: tu -> names whose extern declarations differ in type
 ALIASES = {
-    'dm15': ['cam_w'], 'dm22': ['cam_w'], 'dm23': ['cam_w'], 'dm20_1701B0': ['cam_w'],
+    'dm15': ['cam_w'], 'dm21': ['cam_w'], 'dm22': ['cam_w'], 'dm23': ['cam_w'], 'dm20_1701B0': ['cam_w'],
     'dm20_170F70': ['cam_w', 'dm20_01_campos_tbl', 'dm20_01_camtar_tbl'],
-    'ge': ['op_argb_tbl', 'ge_pos_tbl'], 'mc': ['msg_no'], 'op_1A4C40': ['op_p3_tbl'], 'pl_1B4C80': ['cursor_map'],
+    'ef_2C4190': ['dt_tbl'],
+    'ge': ['op_argb_tbl', 'ge_pos_tbl'], 'his': ['op_p3_tbl'], 'mc': ['msg_no'], 'op_1A4C40': ['op_p3_tbl'],
+    'pl_1B4C80': ['cursor_map', 'map_id'],
+    'pshl1c': ['pshl1c_00_spd_tbl', 'range1c_tbl'],
+    'st09': ['scroll_work', 'st09_s018_scl'],
+    'win': ['ReplayWork'],
 }
 
 
