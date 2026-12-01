@@ -128,7 +128,100 @@ void ad_item50_00(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_01);
+typedef struct {
+    s32 time;
+    f32 sx;
+    f32 sy;
+    f32 sz;
+} AdItem50Data16;
+typedef struct {
+    s32 time;
+    f32 alpha;
+} AdItem50Data8;
+extern void *ad_item50_data_tbl[];
+#define T16 (((AdItem50Data16 **)ad_item50_data_tbl)[(u8)arg0->unk_021])
+#define T8 (((AdItem50Data8 **)ad_item50_data_tbl)[(u8)arg0->unk_021])
+void ad_item50_01(PLW *arg0);
+void ad_item50_01(PLW *arg0);
+void ad_item50_01(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if ((u8)arg0->unk_021 == 0) {
+            arg0->scale_x = T16[0].sx;
+            arg0->scale_y = T16[0].sy;
+            arg0->scale_z = T16[0].sz;
+            arg0->disp_flags |= 0x400;
+            *(s32 *)&arg0->unk_0BC[0x44] = 0;
+            *(s32 *)&arg0->unk_0BC[0x48] = 0;
+            arg0->unk_030 = 0.0f;
+            arg0->unk_034_bits = 0xC25C0000;
+            arg0->unk_038 = 0.0f;
+            arg0->disp_flags |= 0x4001;
+        } else {
+            arg0->alpha = T8[0].alpha;
+            arg0->unk_030 = 0.0f;
+            arg0->unk_034_bits = 0x3F800000;
+            arg0->unk_038 = 0.0f;
+            arg0->disp_flags |= 0x21;
+        }
+        arg0->unk_048_bits = 0x41200000;
+        arg0->unk_04C_bits = 0x41200000;
+        arg0->unk_050_bits = 0x41200000;
+        arg0->unk_030 *= 10.0f;
+        arg0->unk_034 *= 10.0f;
+        arg0->unk_038 *= 10.0f;
+        arg0->disp_flags |= 0x10;
+        arg0->unk_080_bits = 0x42100000;
+        arg0->disp_flags |= 4;
+        arg0->timer = 0;
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        break;
+    case 1:
+        if ((u8)arg0->unk_021 == 0) {
+            if (++arg0->timer >= T16[arg0->step].time) {
+                arg0->step += 1;
+                if (T16[arg0->step].time == -1) {
+                    arg0->timer = 1;
+                    arg0->step = 1;
+                }
+            }
+            arg0->scale_x = T16[arg0->step - 1].sx +
+                (f32)(arg0->timer - T16[arg0->step - 1].time) *
+                ((T16[arg0->step].sx - T16[arg0->step - 1].sx) /
+                 (f32)(T16[arg0->step].time - T16[arg0->step - 1].time));
+            arg0->scale_y = T16[arg0->step - 1].sy +
+                (f32)(arg0->timer - T16[arg0->step - 1].time) *
+                ((T16[arg0->step].sy - T16[arg0->step - 1].sy) /
+                 (f32)(T16[arg0->step].time - T16[arg0->step - 1].time));
+            arg0->scale_z = T16[arg0->step - 1].sz +
+                (f32)(arg0->timer - T16[arg0->step - 1].time) *
+                ((T16[arg0->step].sz - T16[arg0->step - 1].sz) /
+                 (f32)(T16[arg0->step].time - T16[arg0->step - 1].time));
+            *(f32 *)&arg0->unk_0BC[0x44] += 0.001953125f;
+            if (*(f32 *)&arg0->unk_0BC[0x44] >= 1.0f) {
+                *(f32 *)&arg0->unk_0BC[0x44] -= 1.0f;
+            }
+        } else {
+            if (++arg0->timer >= T8[arg0->step].time) {
+                arg0->step += 1;
+                if (T8[arg0->step].time == -1) {
+                    arg0->timer = 1;
+                    arg0->step = 1;
+                }
+            }
+            arg0->alpha = T8[arg0->step - 1].alpha +
+                (f32)(arg0->timer - T8[arg0->step - 1].time) *
+                ((T8[arg0->step].alpha - T8[arg0->step - 1].alpha) /
+                 (f32)(T8[arg0->step].time - T8[arg0->step - 1].time));
+        }
+        arg0->unk_080 -= 0.6f;
+        if (arg0->unk_080 <= 360.0f) {
+            arg0->unk_080 += 360.0f;
+        }
+        break;
+    }
+}
 
 typedef struct {
     s32 time;
