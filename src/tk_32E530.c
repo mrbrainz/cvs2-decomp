@@ -183,7 +183,7 @@ void re_rank_set(s64 arg0) {
 }
 
 extern s8 Play_Junle;
-void tk_plate_re();
+void tk_plate_re(PLW *wk);
 void vs_char_set(void);
 void vs_char_set(void) {
     void *temp_v0;
@@ -273,7 +273,133 @@ static void tk_cursor_re(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_plate_re);
+extern char USER_ID[8];
+extern char VS_USER_ID[8];
+extern char USER_HANDLE[];
+extern char VS_USER_HANDLE[];
+extern u16 USER_WIN;
+extern u16 USER_LOSE;
+extern u16 USER_DRAW;
+extern u16 VS_USER_WIN;
+extern u16 VS_USER_LOSE;
+extern u16 VS_USER_DRAW;
+extern u16 WIN_CNT;
+extern u16 LOSE_CNT;
+extern u16 DRAW_CNT;
+extern f32 vs_plate_pos_tbl[][2];
+extern f32 re_xy_tbl[][10];
+extern char anon_240_003E0130[];
+extern char anon_241_003E0140[];
+s32 win_player_ck();
+void nfSetScale(f32, f32);
+void tk_plate_re(PLW *wk) {
+    char buf[40];
+    char *id[2];
+    char *name[2];
+    u16 win[4];
+    u16 lose[4];
+    u16 total[4];
+    s8 i;
+    s16 n;
+    u16 len;
+    PLW *e;
+
+    if (USER_PL_ID == 0) {
+        id[0] = USER_ID;
+        id[1] = VS_USER_ID;
+        name[0] = USER_HANDLE;
+        win[0] = USER_WIN;
+        win[1] = VS_USER_WIN;
+        name[1] = VS_USER_HANDLE;
+        win[2] = WIN_CNT;
+        win[3] = LOSE_CNT;
+        if ((u32)(USER_LOSE + USER_DRAW) < 10000U) {
+            lose[0] = (s16)USER_LOSE + USER_DRAW;
+        } else {
+            lose[0] = 9999;
+        }
+        if ((u32)(VS_USER_LOSE + VS_USER_DRAW) < 10000U) {
+            lose[1] = (s16)VS_USER_LOSE + VS_USER_DRAW;
+        } else {
+            lose[1] = 9999;
+        }
+        lose[2] = (u16)LOSE_CNT + DRAW_CNT;
+        lose[3] = (s16)WIN_CNT + DRAW_CNT;
+    } else {
+        id[1] = USER_ID;
+        id[0] = VS_USER_ID;
+        name[1] = USER_HANDLE;
+        win[1] = USER_WIN;
+        win[0] = VS_USER_WIN;
+        name[0] = VS_USER_HANDLE;
+        win[3] = WIN_CNT;
+        win[2] = LOSE_CNT;
+        if ((u32)(USER_LOSE + USER_DRAW) < 10000U) {
+            lose[1] = (s16)USER_LOSE + USER_DRAW;
+        } else {
+            lose[1] = 9999;
+        }
+        if ((u32)(VS_USER_LOSE + VS_USER_DRAW) < 10000U) {
+            lose[0] = (s16)VS_USER_LOSE + VS_USER_DRAW;
+        } else {
+            lose[0] = 9999;
+        }
+        lose[3] = (u16)LOSE_CNT + DRAW_CNT;
+        lose[2] = (s16)WIN_CNT + DRAW_CNT;
+    }
+    for (i = 0; i < 4; i++) {
+        if ((u32)(win[i] + lose[i]) < 10000U) {
+            total[i] = win[i] + lose[i];
+        } else {
+            total[i] = 9999;
+        }
+        if (win[i] > 9999) {
+            win[i] = 9999;
+        }
+        if (lose[i] > 9999) {
+            lose[i] = 9999;
+        }
+    }
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->unk_030 = vs_plate_pos_tbl[wk->unk_08C][0];
+        wk->unk_034 = vs_plate_pos_tbl[wk->unk_08C][1];
+        if (wk->unk_020 != 0) {
+            { s32 w = win_player_ck(); n = (wk->unk_08C == w) ? 0xD : 0xE; }
+            e = (PLW *)tk_eff_set(2, n, (s32 *)tk_WinLose_re);
+            e->unk_08C = wk->unk_08C;
+            e->unk_020 = n;
+        }
+    case 1:
+        switch (wk->unk_08C) {
+        case 0:
+        case 1:
+            nfSetScale(1.0f, 1.0f);
+            nfSetColor(3);
+            nfDisp(re_xy_tbl[wk->unk_08C][8], re_xy_tbl[wk->unk_08C][9], 1245.0f, id[wk->unk_08C]);
+            nfSetColor(4);
+            len = (u32)strlen(name[wk->unk_08C]) >> 1;
+            nfDisp(re_xy_tbl[wk->unk_08C][0] + (f32)(((8 - len) * 24) / 2), re_xy_tbl[wk->unk_08C][1], 1245.0f, name[wk->unk_08C]);
+            if (Play_Junle == 0 && wk->unk_020 != 0) {
+                nfSetColor(0);
+                sprintf(buf, anon_240_003E0130, total[wk->unk_08C + 2], win[wk->unk_08C + 2], lose[wk->unk_08C + 2]);
+                nfDisp(re_xy_tbl[wk->unk_08C][2], re_xy_tbl[wk->unk_08C][3], 1245.0f, buf);
+            }
+            nfSetColor(0);
+            nfDisp(re_xy_tbl[wk->unk_08C][4], re_xy_tbl[wk->unk_08C][5], 1245.0f, anon_241_003E0140);
+            if (Play_Junle != 0) {
+                sprintf(buf, anon_240_003E0130, total[wk->unk_08C] - total[wk->unk_08C + 2], win[wk->unk_08C] - win[wk->unk_08C + 2], lose[wk->unk_08C] - lose[wk->unk_08C + 2]);
+                nfDisp(re_xy_tbl[wk->unk_08C][6], re_xy_tbl[wk->unk_08C][7], 1245.0f, buf);
+            } else {
+                sprintf(buf, anon_240_003E0130, total[wk->unk_08C], win[wk->unk_08C], lose[wk->unk_08C]);
+                nfDisp(re_xy_tbl[wk->unk_08C][6], re_xy_tbl[wk->unk_08C][7], 1245.0f, buf);
+            }
+            break;
+        }
+        break;
+    }
+}
 
 static void tk_cursor_re(PLW *wk);
 extern s16 BATTLE_CNT;
