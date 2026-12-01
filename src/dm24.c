@@ -294,7 +294,7 @@ void dm24_work_mov02(PLW *wk) {
 }
 
 static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static m2_v3 dm24_calc_point3(f32 *arg1, f32 *arg2, s32 arg3, s32 arg4);
 void dm24_work_mov03(PLW *wk);
 void dm24_work_mov03(PLW *wk) {
     typedef struct { f32 a, b, c, d; } m3_v4;
@@ -330,7 +330,7 @@ void dm24_work_mov03(PLW *wk) {
             *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
         } else {
             t = 60 - wk->timer2;
-            dm24_calc_point3(&p, &dm24_scl_tbl[6], &dm24_scl_tbl[9], 60, t);
+            p = dm24_calc_point3(&dm24_scl_tbl[6], &dm24_scl_tbl[9], 60, t);
             *(m2_v3 *)&wk->unk_048 = p;
         }
         switch (wk->unk_005) {
@@ -412,7 +412,7 @@ void dm24_work_mov04(PLW *wk) {
             *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
         } else {
             t = e - wk->timer2;
-            dm24_calc_point3(&p, &dm24_scl_tbl[6], &dm24_scl_tbl[12], e, t);
+            p = dm24_calc_point3(&dm24_scl_tbl[6], &dm24_scl_tbl[12], e, t);
             *(m2_v3 *)&wk->unk_048 = p;
         }
         switch (wk->unk_006) {
@@ -544,16 +544,48 @@ static void dm24_work_die(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_calc);
-
 static f32 dm24_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
-static void dm24_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
-    struct vec3 { f32 x, y, z; } pos;
+void dm24_work_calc(PLW *wk) {
+    typedef struct { f32 a, b, c, d; } c_v4;
+    typedef struct { s16 t; s8 pos; s8 scl; s8 u4; s8 fad; s8 flag; s8 u7; } c_rec;
+    c_rec *base;
+    c_rec *prev;
+    s16 t;
+    s32 d;
+    c_rec *cur;
+
+    base = (c_rec *)dm24_tbl[M2C_FIELD((u8 *)dm24_set_tbl.v_u8 + (wk->vel_y * 4), s8 *, 1)];
+    cur = &base[wk->vel_x];
+    if (cur->flag != 0) {
+        *(m2_v3 *)&wk->unk_030 = *(m2_v3 *)dm24_pos_tbl[cur->pos];
+        *(c_v4 *)&wk->alpha = *(c_v4 *)dm24_fad_tbl[cur->fad];
+        *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[cur->scl * 3];
+        return;
+    }
+    prev = &base[wk->vel_x - 1];
+    t = cur->t;
+    d = t - wk->timer;
+    if (prev->pos != cur->pos) {
+        *(m2_v3 *)&wk->unk_030 = dm24_calc_point3(dm24_pos_tbl[prev->pos], dm24_pos_tbl[cur->pos], t, d);
+    }
+    if (prev->fad != cur->fad) {
+        wk->alpha = dm24_calc_point(dm24_fad_tbl[prev->fad][0], dm24_fad_tbl[cur->fad][0], t, d);
+        wk->scale_x = dm24_calc_point(dm24_fad_tbl[prev->fad][1], dm24_fad_tbl[cur->fad][1], t, d);
+        wk->scale_y = dm24_calc_point(dm24_fad_tbl[prev->fad][2], dm24_fad_tbl[cur->fad][2], t, d);
+        wk->scale_z = dm24_calc_point(dm24_fad_tbl[prev->fad][3], dm24_fad_tbl[cur->fad][3], t, d);
+    }
+    if (prev->scl != cur->scl) {
+        *(m2_v3 *)&wk->unk_048 = dm24_calc_point3(&dm24_scl_tbl[prev->scl * 3], &dm24_scl_tbl[cur->scl * 3], t, d);
+    }
+}
+
+static m2_v3 dm24_calc_point3(f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
+    m2_v3 pos;
 
     pos.x = dm24_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
     pos.y = dm24_calc_point(M2C_FIELD(arg1, f32 *, 4), M2C_FIELD(arg2, f32 *, 4), arg3, arg4);
     pos.z = dm24_calc_point(M2C_FIELD(arg1, f32 *, 8), M2C_FIELD(arg2, f32 *, 8), arg3, arg4);
-    *(struct vec3 *)arg0 = pos;
+    return pos;
 }
 
 static void dm24_calc_argb(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
