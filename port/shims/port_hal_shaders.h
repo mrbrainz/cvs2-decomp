@@ -15,13 +15,18 @@
  * texel floor(uv * size), colour also truncated. Fog after the texture function as the GS raster's
  * (F * C >> 8) + ((255 - F) * FOGCOL >> 8) (F = 255 still drops C by one level), then
  * MODULATE = min(255, t * c >> 7) etc.; output alpha a / 128 (see host_gpu_sdl3.c).
- * xblend (P171): the GS blend ((A - B) * C >> 7) + D in the shader, Cd/Ad read from a copy of the target (texture 1),
+ * xblend (P171): the GS blend ((A - B) * C >> 7) + D in the shader (integer maths, P175), Cd/Ad read from a copy of the
+ * target (texture 1),
  * for native sprite draws at 1x; fixed-function blending rounds to nearest where the GS floors.
  * linear = 2 replays GS draws with four point samples and GS-style channel rounding (exact RTZ chain of the raster's
  * lerpChannel for snap 2/3);
  * linear = 1 keeps the native front end's hardware linear filter; snap 4 (P171, native bilinear sprites at 1x) repeats
  * host_draw.c sprite() + sample() instead: per-pixel u = u0 + (u1 - u0) * ((px + 0.5 - x0) / (x1 - x0)) from the flat
  * sx/sy, four point taps, lerp rounded like the CPU (each step laundered through rl() so nothing fuses).
+ * snap 5 (P175, native triangles at 1x): repeats host_draw.c port_draw_triangle_x per pixel from the CPU raster's own
+ * values (flat sx = x0 y0 x1 y1, sy = x2 y2, ta/tb/tq = raw s, t, q + fog in w, c0-c2 colours, zz raw GS z): edge weights
+ * and tie rule at the pixel centre, w2 = 1 - w0 - w1, truncated Gouraud colour and fog, (w * s) * q sums divided by q,
+ * sample() point or bilinear, Z = floor(z + 0.5) / zscale (p2). Every step goes through rl() so nothing fuses.
  * wp0 > 1 (P141): the texture was upscaled wp0 times at upload (Scale2x); tex_w/tex_h stay the GS size, so the GS
  * texel maths and wrap modes are unchanged and the sub-texel position picks the upscaled texel (nearest). */
 #ifndef PORT_HAL_SHADERS_H
@@ -77,6 +82,15 @@ static const char port_hal_msl[] =
 "  float4 c = floor(tx.sample(sm, (ij + float2(0.5, 1.5)) / sz) * 255.0 + 0.5), d = floor(tx.sample(sm, (ij + 1.5) / sz) * 255.0 + 0.5);\n"
 "  float4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c + rl4((d - c) * ax, z), z);\n"
 "  return floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
+"float nedge(float ax, float ay, float bx, float by, float px, float py, uint z) {\n"
+"  return rl(rl(rl(bx - ax, z) * rl(py - ay, z), z) - rl(rl(by - ay, z) * rl(px - ax, z), z), z); }\n"
+"bool nout(float w, float ax, float ay, float bx, float by, float area) {\n"
+"  return w < 0.0 || (w == 0.0 && !(ay == by ? (area > 0.0) == (bx < ax) : (area > 0.0) == (by > ay))); }\n"
+"float ngour(float a0, float a1, float a2, float3 w, uint z) {\n"
+"  return clamp(trunc(rl(rl(a2 + rl((a0 - a2) * w.x, z), z) + rl((a1 - a2) * w.y, z), z)), 0.0, 255.0); }\n"
+"float nsum(float3 w, float3 a, float3 q, uint z) {\n"
+"  return rl(rl(rl(rl(w.x * a.x, z) * q.x, z) + rl(rl(w.y * a.y, z) * q.y, z), z) + rl(rl(w.z * a.z, z) * q.z, z), z); }\n"
+"float4 ntex(texture2d<float> tx, sampler sm, float2 ij, float2 sz) { return floor(tx.sample(sm, (ij + 0.5) / sz) * 255.0 + 0.5); }\n"
 "vertex VOut hal_vs(VIn v [[stage_in]], constant VU &u [[buffer(0)]]) {\n"
 "  VOut o; o.pos = float4(v.pos.x * 2.0 * u.inv_w - 1.0, 1.0 - v.pos.y * 2.0 * u.inv_h, v.pos.z, 1.0);\n"
 "  o.uvq = v.uvq; o.col = v.col; o.fog = v.fog.x; o.sx = v.sx; o.sy = v.sy;\n"
@@ -93,6 +107,16 @@ static const char port_hal_msl[] =
 "    c = float4(rgour(i.c0.x, i.c1.x, i.c2.x, w, z), rgour(i.c0.y, i.c1.y, i.c2.y, w, z), rgour(i.c0.z, i.c1.z, i.c2.z, w, z), rgour(i.c0.w, i.c1.w, i.c2.w, w, z));\n"
 "    fogv = rgour(i.ta.w, i.tb.w, i.tq.w, w, z);\n"
 "    depth = clamp(tzint(i.zz.xyz, w, z) * u.p2, 0.0, 1.0); }\n"
+"  if (u.snap == 5) { uint z = uint(u.zero); float2 p = i.pos.xy;\n"
+"    float x0 = i.sx.x, y0 = i.sx.y, x1 = i.sx.z, y1 = i.sx.w, x2 = i.sy.x, y2 = i.sy.y, area = nedge(x0, y0, x1, y1, x2, y2, z);\n"
+"    w = float3(rl(precise::divide(nedge(x1, y1, x2, y2, p.x, p.y, z), area), z), rl(precise::divide(nedge(x2, y2, x0, y0, p.x, p.y, z), area), z),\n"
+"               rl(precise::divide(nedge(x0, y0, x1, y1, p.x, p.y, z), area), z));\n"
+"    if (nout(w.x, x1, y1, x2, y2, area) || nout(w.y, x2, y2, x0, y0, area) || nout(w.z, x0, y0, x1, y1, area)) discard_fragment();\n"
+"    w.z = rl(rl(1.0 - w.x, z) - w.y, z);\n"
+"    c = float4(ngour(i.c0.x, i.c1.x, i.c2.x, w, z), ngour(i.c0.y, i.c1.y, i.c2.y, w, z), ngour(i.c0.z, i.c1.z, i.c2.z, w, z), ngour(i.c0.w, i.c1.w, i.c2.w, w, z));\n"
+"    fogv = ngour(i.ta.w, i.tb.w, i.tq.w, w, z);\n"
+"    float zi = rl(rl(rl(w.x * i.zz.x, z) + rl(w.y * i.zz.y, z), z) + rl(w.z * i.zz.z, z), z);\n"
+"    depth = clamp(rl(precise::divide(floor(rl(zi + 0.5, z)), u.p2), z), 0.0, 1.0); }\n"
 "  float4 o = c;\n"
 "  if (u.has_tex != 0) {\n"
 "    float2 uv = u.persp != 0 ? i.uvq.xy / i.uvq.z : i.uvq.xy;\n"
@@ -106,7 +130,16 @@ static const char port_hal_msl[] =
 "      ts = float2(rcoord(px.x - i.sx.x, i.sx, u.tex_w, z), rcoord(px.y - i.sy.x, i.sy, u.tex_h, z)); }\n"
 "    float2 tc = u.snap == 1 ? floor(floor(ts * 16.0 + 0.5) / 16.0) : u.snap >= 2 ? trunc(ts) : floor(ts);\n"
 "    float4 t;\n"
-"    if (u.snap == 4) t = nbil(i.pos.xy, i.sx, i.sy, sz, tx, sm, uint(u.zero));\n"
+"    if (u.snap == 5) { uint z = uint(u.zero); float3 one = float3(1.0);\n"
+"      float q = nsum(w, one, i.tq.xyz, z), su = nsum(w, i.ta.xyz, i.tq.xyz, z), tv = nsum(w, i.tb.xyz, i.tq.xyz, z);\n"
+"      if (q != 0.0) { su = rl(precise::divide(su, q), z); tv = rl(precise::divide(tv, q), z); }\n"
+"      float fu = rl(su * sz.x, z), fv = rl(tv * sz.y, z);\n"
+"      if (u.linear != 0.0) { fu = rl(fu - 0.5, z); fv = rl(fv - 0.5, z); float2 ij = floor(float2(fu, fv)); float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
+"        float4 a = ntex(tx, sm, ij, sz), b = ntex(tx, sm, ij + float2(1.0, 0.0), sz), c0 = ntex(tx, sm, ij + float2(0.0, 1.0), sz), d = ntex(tx, sm, ij + 1.0, sz);\n"
+"        float4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c0 + rl4((d - c0) * ax, z), z);\n"
+"        t = floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
+"      else t = ntex(tx, sm, floor(float2(fu, fv)), sz); }\n"
+"    else if (u.snap == 4) t = nbil(i.pos.xy, i.sx, i.sy, sz, tx, sm, uint(u.zero));\n"
 "    else if (u.linear > 1.5) {\n"
 "      uint z = uint(u.zero) | (u.wp1 != 0 ? 0x80000000u : 0u); float2 p = u.snap >= 2 ? float2(rsub(ts.x, 0.5, z), rsub(ts.y, 0.5, z)) : ts - 0.5, ij = floor(p);\n"
 "      float2 f = u.snap >= 2 ? float2(rsub(p.x, ij.x, z), rsub(p.y, ij.y, z)) : p - ij;\n"
@@ -127,8 +160,9 @@ static const char port_hal_msl[] =
 "    case 4: pass = a == r; break; case 5: pass = a >= r; break; case 6: pass = a > r; break; case 7: pass = a != r; break; default: break; }\n"
 "  if (!pass && (u.afail == 0 || u.afail == 2)) discard_fragment();\n"
 "  if (u.xblend != 0) { float4 dc = dtx.read(uint2(i.pos.xy)); float3 cd = floor(dc.rgb * 255.0 + 0.5); float ad = floor(dc.a * 128.0 + 0.5);\n"
-"    float cv = u.xc == 0 ? o.a : u.xc == 1 ? ad : float(u.xfix);\n"
-"    o.rgb = clamp(floor((xsel(u.xa, o.rgb, cd) - xsel(u.xb, o.rgb, cd)) * cv / 128.0) + xsel(u.xd, o.rgb, cd), 0.0, 255.0); }\n"
+"    int cv = u.xc == 0 ? int(o.a) : u.xc == 1 ? int(ad) : u.xfix;   /* integer, as put(): no float rounding to depend on */\n"
+"    int3 xa = int3(xsel(u.xa, o.rgb, cd)), xb = int3(xsel(u.xb, o.rgb, cd)), xd = int3(xsel(u.xd, o.rgb, cd));\n"
+"    o.rgb = float3(clamp(((xa - xb) * cv >> 7) + xd, 0, 255)); }\n"
 "  FOut fo; fo.col = float4(o.rgb / 255.0, min(o.a / 128.0, 1.0)); fo.depth = depth; return fo; }\n";
 
 /* GLSL 450 for Vulkan (SDL3 GPU: vertex uniforms set 1, fragment samplers set 2, fragment uniforms set 3). */
@@ -189,6 +223,15 @@ static const char port_hal_glsl_fs[] =
 "  vec4 c = floor(texture(tx, (ij + vec2(0.5, 1.5)) / sz) * 255.0 + 0.5), d = floor(texture(tx, (ij + 1.5) / sz) * 255.0 + 0.5);\n"
 "  vec4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c + rl4((d - c) * ax, z), z);\n"
 "  return floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
+"float nedge(float ax, float ay, float bx, float by, float px, float py, uint z) {\n"
+"  return rl(rl(rl(bx - ax, z) * rl(py - ay, z), z) - rl(rl(by - ay, z) * rl(px - ax, z), z), z); }\n"
+"bool nout(float w, float ax, float ay, float bx, float by, float area) {\n"
+"  return w < 0.0 || (w == 0.0 && !(ay == by ? (area > 0.0) == (bx < ax) : (area > 0.0) == (by > ay))); }\n"
+"float ngour(float a0, float a1, float a2, vec3 w, uint z) {\n"
+"  return clamp(trunc(rl(rl(a2 + rl((a0 - a2) * w.x, z), z) + rl((a1 - a2) * w.y, z), z)), 0.0, 255.0); }\n"
+"float nsum(vec3 w, vec3 a, vec3 q, uint z) {\n"
+"  return rl(rl(rl(rl(w.x * a.x, z) * q.x, z) + rl(rl(w.y * a.y, z) * q.y, z), z) + rl(rl(w.z * a.z, z) * q.z, z), z); }\n"
+"vec4 ntex(vec2 ij, vec2 sz) { return floor(texture(tx, (ij + 0.5) / sz) * 255.0 + 0.5); }\n"
 "void main() {\n"
 "  vec4 c = floor(i_col * 255.0 + cbias); float fogv = floor(i_fog * 255.0 + 0.5); float depth = gl_FragCoord.z; vec3 w = vec3(0.0);\n"
 "  if (snap == 3) { uint z = uint(zero) | (wp1 != 0 ? 0x80000000u : 0u); vec2 p = gl_FragCoord.xy * vec2(inv_scale, inv_scale_y);\n"
@@ -200,6 +243,15 @@ static const char port_hal_glsl_fs[] =
 "    c = vec4(rgour(i_c0.x, i_c1.x, i_c2.x, w, z), rgour(i_c0.y, i_c1.y, i_c2.y, w, z), rgour(i_c0.z, i_c1.z, i_c2.z, w, z), rgour(i_c0.w, i_c1.w, i_c2.w, w, z));\n"
 "    fogv = rgour(i_ta.w, i_tb.w, i_tq.w, w, z);\n"
 "    depth = clamp(tzint(i_zz.xyz, w, z) * p2, 0.0, 1.0); }\n"
+"  if (snap == 5) { uint z = uint(zero); vec2 p = gl_FragCoord.xy;\n"
+"    float x0 = i_sx.x, y0 = i_sx.y, x1 = i_sx.z, y1 = i_sx.w, x2 = i_sy.x, y2 = i_sy.y, area = nedge(x0, y0, x1, y1, x2, y2, z);\n"
+"    w = vec3(rl(nedge(x1, y1, x2, y2, p.x, p.y, z) / area, z), rl(nedge(x2, y2, x0, y0, p.x, p.y, z) / area, z), rl(nedge(x0, y0, x1, y1, p.x, p.y, z) / area, z));\n"
+"    if (nout(w.x, x1, y1, x2, y2, area) || nout(w.y, x2, y2, x0, y0, area) || nout(w.z, x0, y0, x1, y1, area)) discard;\n"
+"    w.z = rl(rl(1.0 - w.x, z) - w.y, z);\n"
+"    c = vec4(ngour(i_c0.x, i_c1.x, i_c2.x, w, z), ngour(i_c0.y, i_c1.y, i_c2.y, w, z), ngour(i_c0.z, i_c1.z, i_c2.z, w, z), ngour(i_c0.w, i_c1.w, i_c2.w, w, z));\n"
+"    fogv = ngour(i_ta.w, i_tb.w, i_tq.w, w, z);\n"
+"    float zi = rl(rl(rl(w.x * i_zz.x, z) + rl(w.y * i_zz.y, z), z) + rl(w.z * i_zz.z, z), z);\n"
+"    depth = clamp(rl(floor(rl(zi + 0.5, z)) / p2, z), 0.0, 1.0); }\n"
 "  vec4 o = c;\n"
 "  if (has_tex != 0) {\n"
 "    vec2 uv = persp != 0 ? i_uvq.xy / i_uvq.z : i_uvq.xy; vec2 sz = vec2(tex_w, tex_h);\n"
@@ -212,7 +264,16 @@ static const char port_hal_glsl_fs[] =
 "      ts = vec2(rcoord(px.x - i_sx.x, i_sx, tex_w, z), rcoord(px.y - i_sy.x, i_sy, tex_h, z)); }\n"
 "    vec2 tc = snap == 1 ? floor(floor(ts * 16.0 + 0.5) / 16.0) : snap >= 2 ? trunc(ts) : floor(ts);\n"
 "    vec4 t;\n"
-"    if (snap == 4) t = nbil(gl_FragCoord.xy, i_sx, i_sy, sz, uint(zero));\n"
+"    if (snap == 5) { uint z = uint(zero); vec3 one = vec3(1.0);\n"
+"      float q = nsum(w, one, i_tq.xyz, z), su = nsum(w, i_ta.xyz, i_tq.xyz, z), tv = nsum(w, i_tb.xyz, i_tq.xyz, z);\n"
+"      if (q != 0.0) { su = rl(su / q, z); tv = rl(tv / q, z); }\n"
+"      float fu = rl(su * sz.x, z), fv = rl(tv * sz.y, z);\n"
+"      if (linear != 0.0) { fu = rl(fu - 0.5, z); fv = rl(fv - 0.5, z); vec2 ij = floor(vec2(fu, fv)); float ax = rl(fu - ij.x, z), ay = rl(fv - ij.y, z);\n"
+"        vec4 a = ntex(ij, sz), b = ntex(ij + vec2(1.0, 0.0), sz), c0 = ntex(ij + vec2(0.0, 1.0), sz), d = ntex(ij + 1.0, sz);\n"
+"        vec4 top = rl4(a + rl4((b - a) * ax, z), z), bot = rl4(c0 + rl4((d - c0) * ax, z), z);\n"
+"        t = floor(rl4(rl4(top + rl4((bot - top) * ay, z), z) + 0.5, z)); }\n"
+"      else t = ntex(floor(vec2(fu, fv)), sz); }\n"
+"    else if (snap == 4) t = nbil(gl_FragCoord.xy, i_sx, i_sy, sz, uint(zero));\n"
 "    else if (linear > 1.5) {\n"
 "      uint z = uint(zero) | (wp1 != 0 ? 0x80000000u : 0u); vec2 p = snap >= 2 ? vec2(rsub(ts.x, 0.5, z), rsub(ts.y, 0.5, z)) : ts - 0.5; vec2 ij = floor(p);\n"
 "      vec2 f = snap >= 2 ? vec2(rsub(p.x, ij.x, z), rsub(p.y, ij.y, z)) : p - ij;\n"
@@ -233,8 +294,9 @@ static const char port_hal_glsl_fs[] =
 "  else if (atst == 4) pass = a == r; else if (atst == 5) pass = a >= r; else if (atst == 6) pass = a > r; else if (atst == 7) pass = a != r;\n"
 "  if (!pass && (afail == 0 || afail == 2)) discard;\n"
 "  if (xblend != 0) { vec4 dc = texelFetch(dtx, ivec2(gl_FragCoord.xy), 0); vec3 cd = floor(dc.rgb * 255.0 + 0.5); float ad = floor(dc.a * 128.0 + 0.5);\n"
-"    float cv = xc == 0 ? o.a : xc == 1 ? ad : float(xfix);\n"
-"    o.rgb = clamp(floor((xsel(xa, o.rgb, cd) - xsel(xb, o.rgb, cd)) * cv / 128.0) + xsel(xd, o.rgb, cd), 0.0, 255.0); }\n"
+"    int cv = xc == 0 ? int(o.a) : xc == 1 ? int(ad) : xfix;   /* integer, as put() */\n"
+"    ivec3 ia = ivec3(xsel(xa, o.rgb, cd)), ib = ivec3(xsel(xb, o.rgb, cd)), id = ivec3(xsel(xd, o.rgb, cd));\n"
+"    o.rgb = vec3(clamp(((ia - ib) * cv >> 7) + id, 0, 255)); }\n"
 "  frag = vec4(o.rgb / 255.0, min(o.a / 128.0, 1.0)); gl_FragDepth = depth; }\n";
 
 /* P143 field weave on the GPU (probe.cpp weave_fields, P58, at render scale N): output line L (of 2 x field lines, N rows

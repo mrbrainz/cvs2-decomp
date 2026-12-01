@@ -13,7 +13,8 @@
 #include "port_hal.h"
 
 _Static_assert(sizeof(PortHalVertex) == 32, "PortHalVertex layout crosses the module boundary");
-_Static_assert(sizeof(PortHalState) == 52 && offsetof(PortHalState, umin) == 42 && offsetof(PortHalState, tex_scale) == 51,
+_Static_assert(sizeof(PortHalState) == 56 && offsetof(PortHalState, umin) == 42 && offsetof(PortHalState, tex_scale) == 51 &&
+               offsetof(PortHalState, zscale) == 52,
                "PortHalState layout crosses the module boundary");
 
 #ifdef PORT_HAVE_SDL3_GPU

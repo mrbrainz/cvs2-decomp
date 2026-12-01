@@ -317,6 +317,17 @@ static void gpu_triangle(const PortVtx p[3], const Sampler *tex, const unsigned 
     if (fog) { st.fog = 1; st.fog_r = (uint8_t)(flFogColor >> 16); st.fog_g = (uint8_t)(flFogColor >> 8); st.fog_b = (uint8_t)flFogColor; }
     st.perspective = 1;
     memset(v, 0, sizeof v);
+    if (!tex || !tex->rgn) {   /* P175: the CPU raster's own values; the backend repeats port_draw_triangle_x */
+        st.texel_floor = 3; st.zscale = zs;
+        for (i = 0; i < 3; i++) {
+            v[i].x = p[i].x; v[i].y = p[i].y; v[i].z = p[i].z;
+            v[i].u = p[i].s; v[i].v = p[i].t; v[i].q = p[i].q;
+            v[i].r = p[i].c[0]; v[i].g = p[i].c[1]; v[i].b = p[i].c[2]; v[i].a = p[i].c[3];
+            v[i].fog = fog ? fog[i] : 255;
+        }
+        port_gpu_submit(PORT_HAL_TRIANGLES, &st, v, 3);
+        return;
+    }
     for (i = 0; i < 3; i++) {
         float s = p[i].s, t = p[i].t;
         if (tex) { s = (s * tex->w - rx) / rw; t = (t * tex->h - ry) / rh; }

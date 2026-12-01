@@ -294,6 +294,43 @@ plugins as they are, but means writing flib's packet builders, which the shims r
     gp_dm_sub [38], hit_back_sub, ef_back_dust_set [23].
   Only esel_work_mov13_01 is scored as register/order-only so far; the other scored drafts' diffs are not read yet.
 
+### Native 3D on the title (P175, 2026-12-01)
+
+- **Stand-in gone.** `wasm_fix.py` `STAND_INS` is empty and `boot_slice.c` no longer defines `draw_work_model_sub`:
+  the matched C runs, with `host_amo.c` (P174) parsing the models. `boottest-wasm`: title entry at 701, 0 holes.
+- **Clay create bug.** `ar.c` (`plAMOCreateClayFromImage` then `flCreateClayHandle(ml, 6)`) builds the ranking
+  clays inside `flGetFrame` / `flReleaseFrame`. With flags & 4 the PS2 skips the MLCLAY copy, but `flPS2CreateClay`
+  (`flPS2ConvClayData`, 0x1282E0) converts strips and vertices into the clay's own VU packet handle (+0x1C) at create,
+  so the freed frame is never read again. The host draws from the MLCLAY itself and kept pointers into the freed
+  frame: every vertex projected to the screen centre. `host_clay.c` now copies the MLCLAY for every flags value.
+- **Parity.** `paritytest`: 3,505 of 3,505 trace fields equal on all 701 flips; the model work no longer differs from
+  flip 458 (only `sysmemblock`, `sysmemmgr`, `flpad_root` `kind` and the title-entry hook, as before).
+- **Picture.** Frames 458-700 draw the Groove Point ranking (diamond panels, logo, flames, scores) where they were
+  text on black. Against the recomp's `title_458/600/700.png`, 117,399-228,644 of 286,720 pixels differ by more than 8
+  (panel scroll phase and the 224-field look, not traced; P154).
+- **CPU = `PORT_GPU=1` on 3D frames.** Two differences, both closed (20 sampled frames 1-700, byte for byte):
+  - Blended triangles used fixed-function blending: 40-86k values off by 1 a frame in the translucent bars. Native
+    (rules 0) triangle batches that blend at 1x now use the P171 shader blend. Runs split where a triangle meets a
+    pixel of its own run: a per-row span of the CPU coverage stamps a run id (span from the edge crossings with a
+    1/64-pixel margin; centres within the margin take port_draw_triangle_x's exact test, so shared strip edges with
+    centres on them do not split). Consecutive triangle-blend batches continue the open run. The shader blend is
+    now integer maths (`((A - B) * C >> 7) + D`), as `put()`.
+  - 17-74 pixels a frame at triangle edges, and small texel differences: coverage and interpolation. `gpu_triangle`
+    now sends the CPU raster's own values (`texel_floor` 3: x, y, raw GS z, normalised s, t, q; `PortHalState.zscale`,
+    struct 52 -> 56 bytes, asserted on both sides of the module boundary) and the SDL3 backend at 1x draws the pixel
+    bounding box with shader snap 5, which repeats port_draw_triangle_x step by step (edge weights by division and its
+    tie rule, w2 = 1 - w0 - w1, truncated Gouraud colour and fog, (w * s) * q sums divided by q, sample() point or
+    bilinear, Z = floor(z + 0.5) / zscale), each step through `rl()`. Scaled or fast-maths draws convert back to
+    s * q and z / zscale. A region-clamped texture keeps the old path (none on the title).
+- **Cost** (wasm2c, headless with readback every frame, so GPU time is serialised; frames 0-701, 3 runs each):
+  24.2-24.4 s with `PORT_HAL_TRI_XBLEND=0` (fixed-function triangle blending; snap 5 still on) against 24.9-25.2 s
+  exact: +0.6-1.0 s over the 243 3D frames, about 3 ms a frame at most, from 9,013 against 3,443 target copies.
+  Snap 5 alone costs about 0.25 s; a first stamp that ran the exact test on every pixel cost 2.8 s. A fight is not
+  reachable natively yet (P167), so the fight cost is not measured; `PORT_HAL_TRI_XBLEND=0` turns the triangle
+  shader blend off for that measurement.
+- **Makefile.** `port_hal.h` was a prerequisite of only two shim objects; `host_draw.o` and `host_gpu_front.o` kept
+  the old 52-byte struct after the change. It is now a prerequisite of every shim object.
+
 ### Parity with the recomp (P158, 2026-11-28)
 
 The slice records what the probe records, so one pad script run on both can be compared flip by flip.
@@ -341,7 +378,7 @@ After the fixes, Sys mode, fight nodes and both PLW hashes are equal on all 701 
 | `flpad_root`/`flpad_conf` `kind` 0x73 against 0x60 | `host_paddec.c` / `host_pad.c` answer pad id `0x79` (`kind` `0x73`), which matches DualShock 2 hardware/PCSX2 (`ps2slot` `0x0045F260` `id=0x79`, `tarpad_root` `0x0045F6E0` `kind=0x73`, `flpad_root` `0x0054ABD0` `kind=0x73`, traced in PCSX2 2026-12-01); PS2Recomp's pad HLE returns `0x73` (analog, no pressure -> `kind=0x60`) | P173 (Done) |
 | `sysmemblock`, `sysmemmgr` | `mfl*` handles are host `malloc` blocks (host_mem.c), by design | - |
 | `demo_wait_jmp__145` | the slice's title-entry hook | - |
-| from flip 458: `Global_work` model matrices, `ClayWork`, `MaterialWork`, `model_work`, `*WorkPtr` | ranking models: `plAMO*` holes, `draw_work_model_sub` stand-in | P167 |
+| from flip 458: `Global_work` model matrices, `ClayWork`, `MaterialWork`, `model_work`, `*WorkPtr` | ranking models: `plAMO*` holes, `draw_work_model_sub` stand-in; equal since P175 (host AMO parsing, P174) | P175 (Done) |
 
 Library and splat data (CRI ADX, Tamsoft sound, flps2, lsc, makebuff, dtx; none unowned) is the shims' own state.
 

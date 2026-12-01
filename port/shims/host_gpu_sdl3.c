@@ -349,6 +349,28 @@ static int tri_exact(GpuVtx *o, const PortHalVertex *v, const PortHalState *st) 
     return 1;
 }
 
+/* P175: native triangle (rules 0, texel_floor 3) at 1x: the pixel bounding box as two triangles carrying
+ * port_draw_triangle_x's inputs flat (sx = x0 y0 x1 y1, sy = x2 y2, ta/tb/tq = s, t, q of the three vertices with the
+ * fog bytes in w, c0-c2 colours, zz raw GS z); shader snap 5 tests coverage and shades every pixel as the CPU raster. */
+static void tri_native(GpuVtx *o, const PortHalVertex *v) {
+    GpuVtx k;
+    memset(&k, 0, sizeof k);
+    k.sx[0] = v[0].x; k.sx[1] = v[0].y; k.sx[2] = v[1].x; k.sx[3] = v[1].y; k.sy[0] = v[2].x; k.sy[1] = v[2].y;
+    float *c[3] = { k.c0, k.c1, k.c2 };
+    for (int i = 0; i < 3; i++) {
+        k.ta[i] = v[i].u; k.tb[i] = v[i].v; k.tq[i] = v[i].q; k.zz[i] = v[i].z;
+        c[i][0] = v[i].r; c[i][1] = v[i].g; c[i][2] = v[i].b; c[i][3] = v[i].a;
+    }
+    k.ta[3] = v[0].fog; k.tb[3] = v[1].fog; k.tq[3] = v[2].fog;
+    const float x0 = floorf(fminf(v[0].x, fminf(v[1].x, v[2].x))), x1 = ceilf(fmaxf(v[0].x, fmaxf(v[1].x, v[2].x))) + 1.0f;
+    const float y0 = floorf(fminf(v[0].y, fminf(v[1].y, v[2].y))), y1 = ceilf(fmaxf(v[0].y, fmaxf(v[1].y, v[2].y))) + 1.0f;
+    const float qx[6] = { x0, x1, x0, x1, x1, x0 }, qy[6] = { y0, y0, y1, y0, y1, y1 };
+    for (int i = 0; i < 6; i++) {
+        o[i] = k;
+        o[i].x = qx[i]; o[i].y = qy[i]; o[i].z = 0.5f; o[i].q = 1.0f;
+    }
+}
+
 /* STQ sprite (texel_floor): the CPU raster's per-sprite values, each step rounded toward zero (gs_raster.cpp drawSprite):
  * x0 = min x, span = max(1, |x1 - x0|), u0f = u(first vertex) * size, du = u1f - u0f; the vertex u is already
  * RTZ(s / q) (port_gscap_hal.h). */
@@ -359,8 +381,10 @@ static void stq_axis(float *o, float a, float c, float ua, float uc, float size)
     o[3] = port_rtz_hw('-', port_rtz_hw('*', uc, size), o[2]);
 }
 
+static int xtri_open;   /* P175: the last queued draw is a triangle shader-blend run that later batches may continue */
 static void push_dq(const PortHalState *st, uint32_t first, uint32_t count, int sprite, int xblend) {
     if (!count) return;
+    xtri_open = 0;
     if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
     dq[ndq].p = pipe_for(st, xblend); dq[ndq].st = *st; dq[ndq].first = first; dq[ndq].count = count;
     dq[ndq].sprite = sprite; dq[ndq].xblend = xblend;
@@ -372,7 +396,11 @@ static void push_dq(const PortHalState *st, uint32_t first, uint32_t count, int 
  * not overlap (the copy cannot see a sprite of its own run). FIX 0 / 0x80 blends are exact in fixed function. */
 static int needs_xblend(const PortHalBatch *b) {
     const PortHalState *st = &b->state;
-    if (b->prim != PORT_HAL_SPRITES || st->rules != 0 || !st->blend || fast_math || scale != 1.0f || scale_y != 1.0f) return 0;
+    static int tri_off = -1;   /* P175: PORT_HAL_TRI_XBLEND=0 keeps fixed-function blending for triangles (cost checks) */
+    if (tri_off < 0) { const char *e = getenv("PORT_HAL_TRI_XBLEND"); tri_off = e && *e == '0'; }
+    if (b->prim == PORT_HAL_TRIANGLES && tri_off) return 0;
+    if ((b->prim != PORT_HAL_SPRITES && b->prim != PORT_HAL_TRIANGLES) || st->rules != 0 || !st->blend || fast_math ||
+        scale != 1.0f || scale_y != 1.0f) return 0;
     return !(st->blend_c == 2 && (st->blend_fix == 0 || st->blend_fix == 0x80));
 }
 typedef struct { float x0, y0, x1, y1; } XRect;
@@ -380,9 +408,69 @@ static int xr_overlap(const XRect *a, const XRect *b) {
     return floorf(a->x0) < ceilf(b->x1) && floorf(b->x0) < ceilf(a->x1) && floorf(a->y0) < ceilf(b->y1) && floorf(b->y0) < ceilf(a->y1);
 }
 
+/* P175: native (rules 0) triangles that blend at 1x go through the same shader blend. Triangles of a strip share
+ * edges, so runs are split on pixel overlap, not boxes: each triangle's rows are stamped with the run id over a span
+ * that holds every pixel centre host_draw.c port_draw_triangle_x covers (edge crossings widened by 1/64 pixel, well
+ * above the crossing's rounding error: a superset,
+ * so a missed overlap cannot happen, only an extra split), and a triangle that meets a pixel of its own run starts a
+ * new one (it is stamped again with the new id). */
+static uint32_t *xstamp, xrun = 1;
+static int xstamp_w, xstamp_h;
+#define XMARGIN 0.015625f
+/* port_draw_triangle_x's own test of one pixel centre (weights by division, its tie rule) */
+static int xtri_in(const PortHalVertex *v, float area, float cx, float cy) {
+    for (int k = 0; k < 3; k++) {
+        const PortHalVertex *a = &v[(k + 1) % 3], *b = &v[(k + 2) % 3];
+        float w = ((b->x - a->x) * (cy - a->y) - (b->y - a->y) * (cx - a->x)) / area;
+        if (w < 0 || (w == 0 && !(a->y == b->y ? (area > 0) == (b->x < a->x) : (area > 0) == (b->y > a->y)))) return 0;
+    }
+    return 1;
+}
+/* Row span of centres that may be inside; *exact = 1 when a horizontal edge lies within the margin of the row centre
+ * (every pixel of the row then takes the exact test) */
+static int xtri_span(const PortHalVertex *v, float cy, float area, float *lo, float *hi, int *exact) {
+    for (int k = 0; k < 3; k++) {
+        const PortHalVertex *a = &v[(k + 1) % 3], *b = &v[(k + 2) % 3];
+        float dy = b->y - a->y, dx = b->x - a->x;
+        if (dy == 0.0f) {   /* horizontal edge: the whole row is on one side */
+            if (fabsf(cy - a->y) < XMARGIN) { *exact = 1; continue; }
+            if ((area > 0) != (dx * (cy - a->y) > 0)) return 0;
+            continue;
+        }
+        float x = a->x + dx * (cy - a->y) / dy;   /* inside: (area > 0) == (dy < 0) keeps x >= crossing */
+        if ((area > 0) == (dy < 0)) *lo = fmaxf(*lo, x - XMARGIN); else *hi = fminf(*hi, x + XMARGIN);
+    }
+    return *lo <= *hi;
+}
+static int xtri_stamp(const PortHalVertex *v) {   /* 1 if the triangle met a pixel of the current run */
+    float area = (v[1].x - v[0].x) * (v[2].y - v[0].y) - (v[1].y - v[0].y) * (v[2].x - v[0].x);
+    float miny = fminf(v[0].y, fminf(v[1].y, v[2].y)), maxy = fmaxf(v[0].y, fmaxf(v[1].y, v[2].y));
+    float minx = fminf(v[0].x, fminf(v[1].x, v[2].x)), maxx = fmaxf(v[0].x, fmaxf(v[1].x, v[2].x));
+    int hit = 0, y0 = (int)fmaxf(0.0f, floorf(miny) - 1.0f), y1 = (int)fminf((float)xstamp_h, ceilf(maxy) + 1.0f);
+    if (area == 0) return 0;
+    for (int py = y0; py < y1; py++) {
+        float lo = minx - XMARGIN, hi = maxx + XMARGIN, cy = (float)py + 0.5f;
+        int exact = 0;
+        if (!xtri_span(v, cy, area, &lo, &hi, &exact)) continue;
+        int x0 = (int)fmaxf(0.0f, ceilf(lo - 0.5f)), x1 = (int)fminf((float)xstamp_w, floorf(hi - 0.5f) + 1.0f);   /* centres in [lo, hi] */
+        uint32_t *row = xstamp + (size_t)py * xstamp_w;
+        for (int px = x0; px < x1; px++) {
+            float cx = (float)px + 0.5f;
+            if ((exact || cx - lo < 2 * XMARGIN || hi - cx < 2 * XMARGIN) && !xtri_in(v, area, cx, cy)) continue;
+            hit |= row[px] == xrun; row[px] = xrun;
+        }
+    }
+    return hit;
+}
+static void xrun_next(void) {
+    if (++xrun == 0) { memset(xstamp, 0, (size_t)xstamp_w * xstamp_h * sizeof *xstamp); xrun = 1; }
+}
+
 static void s_draw(const PortHalBatch *b) {
     const int tri = b->prim == PORT_HAL_TRIANGLES && b->state.rules == 1;
-    uint32_t need = b->prim == PORT_HAL_SPRITES || tri ? b->count / (tri ? 3 : 2) * 6 : b->count;
+    const int ntri = b->prim == PORT_HAL_TRIANGLES && b->state.rules == 0 && b->state.texel_floor == 3;
+    const int nex = ntri && !fast_math && scale == 1.0f && scale_y == 1.0f;   /* P175: snap 5 */
+    uint32_t need = b->prim == PORT_HAL_SPRITES || tri || nex ? b->count / (tri || nex ? 3 : 2) * 6 : b->count;
     if ((vused + need) * sizeof(GpuVtx) > VBUF_BYTES) return;
     GpuVtx *o = vmap + vused;
     const int stq = b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && b->state.texel_floor && b->state.texture &&
@@ -394,6 +482,7 @@ static void s_draw(const PortHalBatch *b) {
     const int nat_exact = nat && !fast_math && scale == 1.0f && scale_y == 1.0f;
     static XRect *run; static uint32_t caprun;
     uint32_t nrun = 0, run_first = vused;
+    int xcont = 1;
     if (b->prim == PORT_HAL_SPRITES) {
         for (uint32_t i = 0; i + 1 < b->count; i += 2) {
             const PortHalVertex *a = &b->vertices[i], *c = &b->vertices[i + 1];
@@ -440,15 +529,42 @@ static void s_draw(const PortHalBatch *b) {
         need = n;
         if (!need) return;
     } else {
+        const int xt = xb && b->prim == PORT_HAL_TRIANGLES;
+        if (xt && (xstamp_w != tw_ || xstamp_h != th_)) {
+            free(xstamp); xstamp_w = tw_; xstamp_h = th_;
+            xstamp = calloc((size_t)tw_ * th_, sizeof *xstamp); xrun = 1;
+        }
+        /* xblend 1 = copy the target first; 2 = continue the open run (P175: the previous queued draw is a triangle run
+           whose stamps are kept, so this batch splits only where it meets that run's pixels) */
+        if (xt) { if (xtri_open && ndq) xcont = 2; else xrun_next(); }
         for (uint32_t i = 0; i < b->count; i++) {
             const PortHalVertex *v = &b->vertices[i];
+            if (xt && i % 3 == 0 && i + 2 < b->count && xtri_stamp(v)) {
+                uint32_t at = vused + (uint32_t)(o - (vmap + vused));
+                push_dq(&b->state, run_first, at - run_first, nex ? 5 : 0, xcont);
+                xcont = 1;
+                run_first = at;
+                xrun_next();
+                xtri_stamp(v);
+            }
+            if (nex) {
+                if (i % 3 == 0 && i + 2 < b->count) { tri_native(o, v); o += 6; }
+                continue;
+            }
+            PortHalVertex pv = *v;
+            if (ntri) {   /* P175 fallback (scaled or fast maths): s * q, t * q interpolated, z / zscale */
+                pv.u = v->u * v->q; pv.v = v->v * v->q;
+                pv.z = b->state.zscale > 0 ? v->z / b->state.zscale : v->z;
+            }
             const uint8_t col[4] = { v->r, v->g, v->b, v->a };
-            emit(o++, v, v->u, v->v, col);
+            emit(o++, &pv, pv.u, pv.v, col);
         }
     }
-    const int snap = tri ? 3 : stq ? 2 : nat_exact ? 4 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
-    if (xb) push_dq(&b->state, run_first, vused + need - run_first, snap, 1);
-    else push_dq(&b->state, vused, need, snap, 0);
+    const int snap = tri ? 3 : nex ? 5 : stq ? 2 : nat_exact ? 4 : b->prim == PORT_HAL_SPRITES && b->state.rules == 1 && !b->state.texel_floor;
+    if (xb) {
+        push_dq(&b->state, run_first, vused + need - run_first, snap, xcont);
+        if (b->prim == PORT_HAL_TRIANGLES) xtri_open = 1;
+    } else push_dq(&b->state, vused, need, snap, 0);
     vused += need;
 }
 
@@ -482,7 +598,7 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         const Deferred *d = &dq[i];
         const PortHalState *st = &d->st;
         if (!d->p) continue;
-        if (d->xblend) {   /* P171: the target so far, for the shader's Cd / Ad */
+        if (d->xblend == 1) {   /* P171: the target so far, for the shader's Cd / Ad */
             SDL_EndGPURenderPass(pass);
             SDL_GPUCopyPass *xc = SDL_BeginGPUCopyPass(cmd);
             SDL_GPUTextureLocation xs = { rt, 0, 0, 0, 0, 0 }, xd = { rtc, 0, 0, 0, 0, 0 };
@@ -513,11 +629,12 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         const int ts_ = st->tex_scale > 1 && t != dummy ? st->tex_scale : 1;   /* P141 upscaled texture */
         SDL_GPUTextureSamplerBinding tsb[2] = { { t, samp[st->linear && !st->rules ? 1 : 0][st->clamp_u][st->clamp_v] },
                                                 { d->xblend ? rtc : dummy, samp[0][1][1] } };
-        if (d->sprite == 4) tsb[0].sampler = samp[0][st->clamp_u][st->clamp_v];   /* snap 4 takes its own four taps */
+        if (d->sprite == 4 || d->sprite == 5) tsb[0].sampler = samp[0][st->clamp_u][st->clamp_v];   /* snap 4/5 take their own taps */
         SDL_BindGPUFragmentSamplers(pass, 0, tsb, 2);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
                         (float)(t == dummy ? 1 : tex[st->texture].w / ts_), (float)(t == dummy ? 1 : tex[st->texture].h / ts_), st->linear ? (st->rules ? 2.f : 1.f) : 0.f,
-                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale, 1.0f / zrange(st), 1.0f / scale_y,
+                        0.01f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f }, 0, 1.0f / scale,
+                        d->sprite == 5 ? st->zscale : 1.0f / zrange(st), 1.0f / scale_y,
                         st->rules ? st->wrap_u : -1, st->rules ? st->wrap_v : -1, st->umin, st->umax, st->vmin, st->vmax, ts_, fast_math,
                         d->xblend, st->blend_a, st->blend_b, st->blend_c, st->blend_d, st->blend_fix, 0, 0 };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);

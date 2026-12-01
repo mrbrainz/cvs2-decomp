@@ -11,7 +11,8 @@
 #include <stddef.h>
 
 _Static_assert(sizeof(PortHalVertex) == 32, "PortHalVertex layout crosses the module boundary");
-_Static_assert(sizeof(PortHalState) == 52 && offsetof(PortHalState, umin) == 42 && offsetof(PortHalState, tex_scale) == 51,
+_Static_assert(sizeof(PortHalState) == 56 && offsetof(PortHalState, umin) == 42 && offsetof(PortHalState, tex_scale) == 51 &&
+               offsetof(PortHalState, zscale) == 52,
                "PortHalState layout crosses the module boundary");
 
 #define IMPORT(ret, name, args) __attribute__((import_module("env"), import_name(#name))) ret name args

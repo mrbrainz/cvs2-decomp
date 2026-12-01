@@ -134,7 +134,10 @@ typedef struct PortHalState {
     uint8_t  texel_floor; /* rules 1 sprites with STQ coordinates (PRIM FST 0): texel = floor(uv * size), no 1/16 snap
                            * (the GS raster truncates the interpolated texel coordinate; P104). Rules 0, value 2 (P171):
                            * a native bilinear sprite whose vertices carry host_draw.c sprite()'s own x/y and normalised
-                           * u/v (no half-pixel shift); the SDL3 backend repeats sprite() + sample() per pixel at 1x */
+                           * u/v (no half-pixel shift); the SDL3 backend repeats sprite() + sample() per pixel at 1x.
+                           * Rules 0 triangles, value 3 (P175): the vertices carry host_draw.c port_draw_triangle_x's
+                           * own values (x, y, raw GS z, normalised s, t and q, not s * q); the SDL3 backend repeats
+                           * it per pixel at 1x (shader snap 5) and converts to s * q, z / zscale otherwise */
     uint8_t  fog;         /* 1: C = (F * C >> 8) + ((255 - F) * fog_rgb >> 8) after the texture function (GS raster) */
     uint8_t  fog_r, fog_g, fog_b;
     uint32_t colour_mask; /* FRAME FBMSK as RGBA8 bits that are NOT written (0 = write all) */
@@ -143,6 +146,7 @@ typedef struct PortHalState {
     uint16_t umin, umax, vmin, vmax;  /* GS CLAMP MINU/MAXU/MINV/MAXV */
     uint8_t  zfmt;        /* GS Z format of a rules 1 draw: 0 Z32 (z = vertex z * 2^32), 1 Z24, 2 Z16 (P142: integer Z) */
     uint8_t  tex_scale;   /* P141: 0/1 = texture at GS size, k = upscaled k times at upload (sampled nearest per sub-texel) */
+    float    zscale;      /* P175: rules 0 texel_floor 3 triangles: the native Z scale (flPs2State+0x30); depth = z / zscale */
 } PortHalState;
 
 typedef struct PortHalBatch {
