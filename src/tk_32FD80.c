@@ -342,12 +342,43 @@ static void tk_string_mv(void *arg0) {
     tk_string_mv_jmp__286[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_00);
+void nfSetScale(f32, f32);
+void nwDispStr_Html(f32, f32, void *, f32);
+extern s32 sprintf(char *, const char *, ...);
+void nfSetColor(s32);
+void nfDisp(f32, f32, f32, void *);
+extern u8 TOURNAMENT_INFOMATION[];
+extern u16 PLAZA_JOIN[];
+extern u8 ENTRY_SUU;
+extern u8 ENTRY_MAX;
+extern u8 anon_298_003E0280[];
+extern u8 anon_299_003E0290[];
+extern u8 anon_300_003E02C0[];
+extern u8 anon_301_003E02C8[];
+extern u8 anon_302_003E02E0[];
+extern u8 anon_303_003E0308[];
+void tk_string_mv_00(void *arg0);
+void tk_string_mv_00(void *arg0) {
+    void nwDispStr_Html(f32, f32, u8 *, f32);
+    char buf[0x70];
+    f32 x = 44.0f;
+    f32 y = 254.0f;
+
+    M2C_FIELD(arg0, s8 *, 2) = 0;
+    nfSetScale(1.0f, 1.0f);
+    nfSetColor(0);
+    nwDispStr_Html(x, y, TOURNAMENT_INFOMATION, 1245.0f);
+    nfSetScale(1.0f, 1.0f);
+    nfSetColor(0);
+    sprintf(buf, (char *)anon_298_003E0280, anon_299_003E0290, PLAZA_JOIN[0], anon_300_003E02C0);
+    nfDisp(x, 327.0f, 1245.0f, buf);
+    sprintf(buf, (char *)anon_301_003E02C8, anon_302_003E02E0, ENTRY_SUU, anon_303_003E0308, ENTRY_MAX, anon_300_003E02C0);
+    nfDisp(x, 355.0f, 1245.0f, buf);
+    nfSetScale(1.0f, 1.0f);
+}
 
 extern u8 TOURNAMENT_TITLE[];
 extern u8 TOURNAMENT_GAME_RULE[];
-void nfSetScale(f32, f32);
-void nwDispStr_Html(f32, f32, void *, f32);
 void tk_string_mv_01(void *arg0);
 void tk_string_mv_01(void *arg0) {
     f32 x = 48.0f;
@@ -359,9 +390,6 @@ void tk_string_mv_01(void *arg0) {
     nfSetScale(scale, scale);
 }
 
-extern s32 sprintf(char *, const char *, ...);
-void nfSetColor(s32);
-void nfDisp(f32, f32, f32, void *);
 extern void *DispEntryPtr;
 extern u8 Tour_start_flag;
 extern char anon_338_003E0310[];
