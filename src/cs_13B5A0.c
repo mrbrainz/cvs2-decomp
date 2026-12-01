@@ -113,9 +113,75 @@ void *plCalcAddress(s32 arg0, s32 arg1, s32 *arg2) {
  row = ((u8 **)arg2)[4]; q = row + arg2[3] * arg1; return q + arg0 * arg2[5];
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plDrawPixel);
+void *plCalcAddress(s32 arg0, s32 arg1, s32 *arg2);
+s32 plDrawPixel(s32 arg0, void *arg1);
+s32 plDrawPixel(s32 arg0, void *arg1) {
+    typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; s32 x1C; s32 x20; s32 x24; s32 x28; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; s32 x40; s32 x44; } PF;
+    PF *f = (PF *)arg0;
+    u8 *p;
+    s32 flags;
+    u32 col;
+    s32 k8;
+    u32 val;
+    s32 lo;
+    s32 c;
 
-extern void plDrawPixel(s32, void *);
+    p = plCalcAddress(M2C_FIELD(arg1, s16 *, 0), M2C_FIELD(arg1, s16 *, 2), (s32 *)arg0);
+    if (p == 0) {
+        return 0;
+    }
+    flags = M2C_FIELD(arg0, s32 *, 0);
+    if (flags & 4) {
+        switch (M2C_FIELD(arg0, s32 *, 0x14)) {
+        case 4:
+            *(u32 *)p = M2C_FIELD(arg1, u32 *, 4);
+            break;
+        case 2:
+            *(u16 *)p = M2C_FIELD(arg1, u32 *, 4);
+            break;
+        case 1:
+            *p = M2C_FIELD(arg1, u32 *, 4);
+            break;
+        case 0:
+            if (flags & 0x40) {
+                *p = M2C_FIELD(arg1, u32 *, 4);
+            } else {
+                col = M2C_FIELD(arg1, u32 *, 4);
+                c = *p;
+                if (((M2C_FIELD(arg1, s16 *, 0) & 1) ^ (flags & 0x10)) != 0) {
+                    lo = c & 0xF0;
+                    col = col & 0xF;
+                } else {
+                    lo = c & 0xF;
+                    col = (col & 0xF) << 4;
+                }
+                *p = (lo & 0xFF) | col;
+            }
+            break;
+        }
+    } else {
+        col = M2C_FIELD(arg1, u32 *, 4);
+        k8 = 8;
+        flags = (s32)((col >> 16) & 0xFF);
+        val = ((f->x44 & ((s32)((col >> 24) & 0xFF) >> (8 - f->x3C))) << f->x40) | (((f->x38 & ((s32)(col & 0xFF) >> (8 - f->x30))) << f->x34) | (((f->x2C & ((s32)((col >> k8) & 0xFF) >> (k8 - f->x24))) << f->x28) | ((f->x20 & (flags >> (8 - f->x18))) << f->x1C)));
+        switch (M2C_FIELD(arg0, s32 *, 0x14)) {
+        case 2:
+            *(u16 *)p = val;
+            break;
+        case 3:
+            p[0] = val;
+            p[1] = val >> 8;
+            p[2] = val >> 16;
+            break;
+        case 4:
+            *(u32 *)p = val;
+            break;
+        }
+    }
+    return 1;
+}
+
+s32 plDrawPixel(s32 arg0, void *arg1);
 void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     struct { s16 x; s16 y; s32 color; } pixel;
@@ -125,7 +191,6 @@ void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     plDrawPixel(arg0, &pixel);
 }
 
-void *plCalcAddress(s32 arg0, s32 arg1, s32 *arg2);
 u32 plGetColor(s32 arg0, s32 arg1, void *arg2);
 u32 plGetColor(s32 arg0, s32 arg1, void *arg2) {
     u32 var_s0;
