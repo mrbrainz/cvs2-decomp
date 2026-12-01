@@ -2,6 +2,7 @@
 #include "plw.h"
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
+static void dm21_cam_init();
 static void dm21_cam_move(void);
 static void dm21_mes_move(void);
 typedef struct { f32 x, y, z; } DM20Vec;
@@ -127,7 +128,22 @@ void dm21_exit(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_cam_init);
+static void dm21_cam_init() {
+    extern DM20Vec dm21_campos_tbl[];
+    extern DM20Vec dm21_camtar_tbl[];
+    extern f32 cam_w[];
+    s32 tar;
+    s32 pos;
+    SYS *s;
+    s16 i;
+    s = (SYS *)Sys;
+    i = M2C_FIELD(s, s16 *, 0x12);
+    tar = dm21_cam_tbl[i].pad[1];
+    pos = dm21_cam_tbl[i].pad[0];
+    *(DM20Vec *)&cam_w[0] = dm21_campos_tbl[pos];
+    *(DM20Vec *)&cam_w[3] = dm21_camtar_tbl[tar];
+    M2C_FIELD(s, s16 *, 0x14) = dm21_cam_tbl[i].timer;
+}
 
 extern void (*dm21_work_move_jp__156[2])();
 extern DM20Vec dm21_campos_tbl[];
