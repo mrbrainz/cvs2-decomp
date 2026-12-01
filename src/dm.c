@@ -295,7 +295,7 @@ void hit_checker(PLW *p1, PLW *p2) {
 static void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2);
 static s32 gp_at_sub(PLW *wk, ATKBOX *ab, s8 *keep);
 static s32 gp_dm_sub(PLW *wk, ATKBOX *ab, PLW *def);
-s32 gp_fko_sub(PLW *, ATKBOX *);
+s32 gp_fko_sub();
 void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
     s8 temp_a0;
 
@@ -388,7 +388,39 @@ static s32 gp_dm_sub(PLW *wk, ATKBOX *ab, PLW *def) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_sub);
+static s32 gp_fko_calc(void *arg0, s32 arg1);
+s32 gp_fko_sub(wk, ab, def)
+    PLW *wk;
+    ATKBOX *ab;
+    void *def;
+{
+    s32 r;
+
+    if (wk->unk_15A != 0) {
+        return gp_fko_calc(def, 4);
+    }
+    if (ab->kind == 2) {
+        switch (wk->unk_142) {
+        case 0:
+        default:
+            r = gp_fko_calc(def, 2);
+            break;
+        case 1:
+            r = gp_fko_calc(def, 3);
+            break;
+        case 2:
+            r = gp_fko_calc(def, 5);
+            break;
+        }
+    } else if (ab->kind == 1) {
+        r = gp_fko_calc(def, 1);
+    } else if (ab->kind == 3) {
+        r = gp_fko_calc(def, 1);
+    } else {
+        r = gp_fko_calc(def, 0);
+    }
+    return r;
+}
 
 M2C_UNK gp_judge(void *, s32);
 extern s32 gp_at_tbl[][3];
@@ -446,7 +478,6 @@ static s32 gp_dm_calc(PLW *wk, s32 kind) {
 }
 
 extern s32 fko_level_tbl[][6];
-static s32 gp_fko_calc(void *arg0, s32 arg1);
 static s32 gp_fko_calc(void *arg0, s32 arg1) {
     u8 *p = (u8 *)arg0;
     u8 t = p[1];
