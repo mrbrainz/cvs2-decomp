@@ -282,9 +282,9 @@ static void draw_work_model_atrb(void *arg0, s32 arg1) {
 typedef struct { f32 x, y, z, w; } V4;
 s32 fptosi(f32);
 extern f32 sys_obj_prio[];
-static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3);
+static void cptrans_pos_calc(PLW *arg0, s16 arg1, s16 arg2, V4 *arg3);
 static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3);
-void cptrans_shd(void *, s32, void *, void *, s32);
+void cptrans_shd(void *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4);
 void cptrans_player(PLW *wk);
 void cptrans_player(PLW *wk) {
     V4 sp20;
@@ -338,7 +338,7 @@ void cptrans_bdogef(PLW *wk) {
 
 void flmatRotZ33(M16 *, f32);
 extern s32 pl_mt[];
-void flMeltTrans(void *, s32, s32, u32);
+void flMeltTrans(void *, s16, s32, u32);
 void flmatScaleFactor33(M16 *, f32, f32, f32);
 static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
     M16 m;
@@ -394,7 +394,7 @@ static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
     flMeltTrans(pl_mt + (s8)arg1 * 5, ((PLW *)arg0)->frm_sprite, k, (b & 0xFF) | (((g & 0xFF) << 8) | (((a & 0xFF) << 0x18) | ((r & 0xFF) << 0x10))));
 }
 
-static void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
+static void cptrans_pos_calc(PLW *arg0, s16 arg1, s16 arg2, V4 *arg3) {
     M16 m;
     V4 out;
     V4 in;
@@ -636,7 +636,32 @@ void draw_reverse_screen(void) {
     cpSetTrnslMode(4, 5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_shd);
+void cptrans_shd(void *arg0, s32 arg1, void *arg2, void *arg3, s32 arg4) {
+    M16 m;
+    V4 pos;
+    V4 sc;
+    s16 gy;
+    u32 r;
+    u32 g;
+    u32 b;
+    u32 a;
+
+    gy = arg4;
+    cptrans_pos_calc((PLW *)arg0, ((PLW *)arg0)->pos_x, (s16)(gy - (((PLW *)arg0)->pos_y - gy) / 3), &pos);
+    pos.x = ((V4 *)arg2)->x;
+    *(DwV3 *)&sc = *(DwV3 *)arg3;
+    sc.y = 0.7f;
+    flmatMakeTrans(&m, pos.x, pos.y, pos.z);
+    if (((PLW *)arg0)->dir == 0) {
+        flmatRotY33(&m, 3.1415927f);
+    }
+    flmatRotZ33(&m, 3.1415927f);
+    flmatScaleFactor33(&m, sc.x, sc.y, sc.z);
+    flSetRenderState(0x19, (s32)&m);
+    r = g = b = 0;
+    a = 0x40;
+    flMeltTrans(pl_mt + (s8)arg1 * 5, ((PLW *)arg0)->frm_sprite, ((PLW *)arg0)->disp_prio, (u8)b | (((u8)g << 8) | (((a & 0xFF) << 0x18) | ((u8)r << 0x10))));
+}
 
 void draw_fade_screen(s32 arg0);
 void draw_fade_screen(s32 arg0) {
