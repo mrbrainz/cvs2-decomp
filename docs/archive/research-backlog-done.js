@@ -653,6 +653,24 @@
   "origin": "2026-11-27 user request after D34 (Opus 5.5 session): a ticket to throw a different model at the hardest functions"
  },
  {
+  "id": "D37",
+  "order": 195,
+  "phase": "T1",
+  "size": "L",
+  "status": "Done",
+  "depends": [],
+  "row": "Match / Matching / automatch",
+  "read": [
+   "docs/native-port.md section 5",
+   "CONTEXT.md Open decisions"
+  ],
+  "title": "Reclassify the game code inside library-classed TUs as game code and match it",
+  "description": "User decision 2026-11-27 (asked by P130): game code in TUs that candidates.LIB classes as library is reclassified and matched. Known: flcreatetexturefrommemory (main, CS_System_Init, Palette_Init, Texture_Init, begin_render, end_render), svm (SurvivalDemoMain, dc13_*; the SVM_* functions are CRI and stay library), here (HereDemoMain), sceusbkbsetreadmode (sd*N; the sceUsbKb* functions stay library), ad_3591B0..ad_3675B0 (attract demos). Audit tmsndportstop (Adx_init, adxf_open_ck) and any other mixed TU. Classification is per TU today, so mixed TUs need a TU split or a per-function rule in tools/candidates.py and tools/match_progress.py (Matching tools row). The game counts change with the definition: state old and new totals in the commit. Split before matching (tooling first, then targets in S/M tickets).",
+  "done_when": "Every known game function in those TUs counts as game code, real library functions stay library, and the newly counted asm functions are matched or filed as matching tickets.",
+  "origin": "User decision on the P130 question, 2026-11-27",
+  "note": "2026-12-01 (eed10269, 8060b2d3, 19a5d407, 0033261a, 6e799a43): Reclassified all 12 mixed/demo TUs (`flcreatetexturefrommemory`, `svm`, `here`, `sceusbkbsetreadmode`, `ad_3591B0..ad_3675B0`, `tmsndportstop`) in `config/library_tus.txt` while keeping real library functions (`flCreateTextureFromMemory`, `plMEMSet*`, `tmsnd*`, `_adxError`, `SVM_*`, `sceUsbKb*`) library via `fn` regexes; updated `tools/candidates.py` and `tools/match_progress.py` for per-function classification (+106 game `INCLUDE_ASM`). Matched and integrated 98 of 106 functions (clearing `tmsndportstop`, `here`, `sceusbkbsetreadmode`, `ad_3591B0`, `ad_35B320`, `ad_35E570`, `ad_35F780`, `ad_363460` to 0 game `INCLUDE_ASM`). Remaining 8 functions filed in D44 (`svm` 6, `ad_3654C0` 1, `ad_3675B0` 1)."
+ },
+ {
   "id": "D38",
   "order": 196,
   "phase": "T1",

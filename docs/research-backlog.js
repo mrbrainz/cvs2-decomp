@@ -58,21 +58,23 @@
     "note": "2026-11-23: pass 1 done (b3be6640): same-type M2C_FIELD -> wk->name on PLW * bases in 127 TUs, occurrences 11,754 -> 10,992, byte-identical, game INCLUDE_ASM 972 -> 972; dm06/ge/pls1e/pls22 kept (codegen changes), cs_151DB0 skipped (D14). Left (docs/matching/plw-cleanup.md): class B signedness 164, C float/int typing 256 (PLW.txt 0x54/0x58/0x64-0x6C), D widths 60, F unnamed offsets 388, 3,688 void*/s32 bases in plNN (697 functions, arg0 retype). 0x3C0-0x3FF unions conflict with the R99 keep-raw decision: ask before doing them. 2026-11-23 pass 2 (13d8b1bc, 673efe64): unk_054/unk_058/scale_x/y/z retyped f32 with s32 *_bits overlays (440 integer uses renamed), then f32 swaps in 18 TUs: M2C_FIELD 10,992 -> 10,826, byte-identical; ge now passes, dm06/pls1e/pls22 still raw. 2026-11-23 pass 3 (760e0ea1): s32 *_bits overlays on 10 f32 fields, overlay-aware swaps in 39 TUs: M2C_FIELD 10,826 -> 10,719 (total 11,754 -> 10,719), byte-identical. 2026-11-23 pass 4 (6dcde023): 17 new PLW fields at unnamed offsets, swaps in 27 TUs: M2C_FIELD 10,719 -> 10,541 (total -1,213), byte-identical. 41 more candidate fields blocked by src/ indexing generated filler arrays (1,826 constant-index refs in 174 files to remap; 25 variable-index refs pin 0x518/0x558). 2026-11-23: parked by the user (back to Backlog) after passes 1-4; total M2C_FIELD 11,754 -> 10,541. Value is readability and header types, not INCLUDE_ASM; resume only when matching pauses. Pass 2 renames were also applied to drafts: 110 try/am files and 55 open targets' best drafts in matching.db now use *_bits (draft_renamed events), so drafts written before 13d8b1bc keep their meaning. Drafts written against the old header must use *_bits for raw float-bit stores."
    },
    {
-    "id": "D37",
-    "order": 195,
+    "id": "D44",
+    "order": 201,
     "phase": "T1",
-    "size": "L",
+    "size": "M",
     "status": "Ready",
-    "depends": [],
+    "depends": [
+     "D37"
+    ],
     "row": "Match / Matching / automatch",
     "read": [
-     "docs/native-port.md section 5",
-     "CONTEXT.md Open decisions"
+     "CONTEXT.md",
+     "docs/HISTORY.md"
     ],
-    "title": "Reclassify the game code inside library-classed TUs as game code and match it",
-    "description": "User decision 2026-11-27 (asked by P130): game code in TUs that candidates.LIB classes as library is reclassified and matched. Known: flcreatetexturefrommemory (main, CS_System_Init, Palette_Init, Texture_Init, begin_render, end_render), svm (SurvivalDemoMain, dc13_*; the SVM_* functions are CRI and stay library), here (HereDemoMain), sceusbkbsetreadmode (sd*N; the sceUsbKb* functions stay library), ad_3591B0..ad_3675B0 (attract demos). Audit tmsndportstop (Adx_init, adxf_open_ck) and any other mixed TU. Classification is per TU today, so mixed TUs need a TU split or a per-function rule in tools/candidates.py and tools/match_progress.py (Matching tools row). The game counts change with the definition: state old and new totals in the commit. Split before matching (tooling first, then targets in S/M tickets).",
-    "done_when": "Every known game function in those TUs counts as game code, real library functions stay library, and the newly counted asm functions are matched or filed as matching tickets.",
-    "origin": "User decision on the P130 question, 2026-11-27"
+    "title": "Match the remaining 8 reclassified game functions (svm, ad_3654C0, ad_3675B0)",
+    "description": "Finish the remaining 8 game functions from D37 (drafts in `try/scratch/d37/<fn>.c`). Targets: `svm/dc13_mv08_mdl` (88 insns, 27 diff: `var_a3 % 16` regalloc + `0.25f` scheduling), `svm/dc13_mv08` (188 insns: already `MATCH`es once `dc13_mv08_mdl` is `static` C above it), `svm/suv_stage_set` (220 insns, 18 diff: `s1`/`s2` swap), `svm/Dc13_result_set` (280 insns, 32 diff: `a2`/`a3` vs `a0`/`a1` in `time / 3600` & `time / 60`), `svm/dc13_mv04` (256 insns, 45 diff: `a3/a2/a1` vs `a2/a1/v1` regalloc), `svm/dc13_mv02` (204 insns, 61 diff: regalloc/`mul.s` in `Sys->unk_03B[0x13] == 0`), `ad_3654C0/ad_item50_01` (300 insns, 124 diff: `dsll32` scheduling + integer regalloc in `case 1`), `ad_3675B0/ad_cam_set` (1968 insns: drops to 81 diff with `u32 *arg3` on `cam_move_pos_tar_set`/`cam_move_pos_tar2` + `MWCC_SEED=0`).",
+    "done_when": "All 8 functions matched and integrated with `ninja` byte-identical (`0` game `INCLUDE_ASM`) and `tools/coverage.py --check` passing.",
+    "origin": "D37 /goal handoff, 2026-12-01"
    },
    {
     "id": "D42",
@@ -145,6 +147,7 @@
    "D34",
    "D35",
    "D36",
+   "D37",
    "D38",
    "D39",
    "D40",
