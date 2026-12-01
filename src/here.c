@@ -12,6 +12,7 @@ void HereDemoMain(void) {
 }
 
 void here_display_control_set(void);
+void here_come_set(PLW *);
 void here_demo00(void);
 void here_demo00(void) {
     Sys->unk_033[0] += 1;
@@ -137,11 +138,173 @@ static void here_work_move(void *item) {
     here_work_move_jp__86[*(signed char *)((char *)item + 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/here", here_work_0000);
+typedef struct {
+    f32 r, g, b, a;
+} Color4f_here;
+extern Color4f_here here_rgb_tbl;
+void here_flash_set(PLW *arg0);
 
-INCLUDE_ASM("asm/nonmatchings/here", here_work_0001);
+void here_work_0000(PLW *arg0);
+void here_work_0000(PLW *arg0) {
+    f32 temp_f0;
 
-INCLUDE_ASM("asm/nonmatchings/here", here_col_chg);
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->timer = 0x3C;
+        M2C_FIELD(arg0, f32 *, 0x54) = 0.99f / (f32) arg0->timer;
+        /* fallthrough */
+    case 1:
+        arg0->timer -= 1;
+        if (arg0->timer <= 0) {
+            arg0->unk_004 += 1;
+            arg0->alpha = 0.99f;
+            arg0->unk_002 = 1;
+            arg0->disp_flags = 0x10400;
+            arg0->alpha = 1.0f;
+            break;
+        }
+        arg0->alpha = arg0->alpha + M2C_FIELD(arg0, f32 *, 0x54);
+        break;
+    case 2:
+        if (Sys->unk_033[0] >= 3) {
+            arg0->unk_004 += 1;
+            arg0->timer = 0;
+            arg0->timer2 = 2;
+        }
+        break;
+    case 3:
+        if (Sys->unk_033[0] != 3) {
+            arg0->unk_004 += 1;
+            arg0->scale_x = 0.0f;
+            arg0->scale_y = 0.0f;
+            arg0->scale_z = 0.0f;
+            break;
+        }
+        arg0->timer += 1;
+        if (arg0->timer >= arg0->timer2) {
+            arg0->timer = 0;
+            arg0->scale_x -= 1.0f;
+            if (arg0->scale_x < 0.0f) {
+                arg0->scale_x = 1.0f;
+            }
+            temp_f0 = arg0->scale_x;
+            arg0->scale_z = temp_f0;
+            arg0->scale_y = temp_f0;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+void here_col_chg(PLW *arg0);
+extern f32 here_move_tbl_l[];
+extern f32 here_move_tbl_r[];
+extern s16 here_timer_tbl[];
+
+void here_work_0001(PLW *arg0);
+void here_work_0001(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (Sys->unk_033[0] >= 2) {
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+            arg0->timer2 = 0;
+            arg0->timer = 0;
+            arg0->unk_022 = 0;
+            arg0->unk_005 = 0;
+        } else {
+            break;
+        }
+        /* fallthrough */
+    case 1:
+        arg0->timer2 += 1;
+        here_col_chg(arg0);
+        if (arg0->timer2 >= here_timer_tbl[arg0->unk_022]) {
+            arg0->unk_022 += 1;
+            if (arg0->unk_020 >= 3) {
+                M2C_FIELD(arg0, f32 *, 0x74) = (here_move_tbl_r[arg0->unk_022] - M2C_FIELD(arg0, f32 *, 0x80)) / (f32) (here_timer_tbl[arg0->unk_022] - arg0->timer2);
+            } else {
+                M2C_FIELD(arg0, f32 *, 0x74) = (here_move_tbl_l[arg0->unk_022] - M2C_FIELD(arg0, f32 *, 0x80)) / (f32) (here_timer_tbl[arg0->unk_022] - arg0->timer2);
+            }
+        }
+        if (arg0->timer2 > 0xB3) {
+            arg0->unk_004 += 1;
+            M2C_FIELD(arg0, f32 *, 0x78) = 0.0f;
+        } else {
+            f32 tmp = M2C_FIELD(arg0, f32 *, 0x80);
+            M2C_FIELD(arg0, f32 *, 0x80) = tmp + M2C_FIELD(arg0, f32 *, 0x74);
+        }
+        break;
+    case 2:
+        arg0->timer2 += 1;
+        here_col_chg(arg0);
+        if (arg0->timer2 >= here_timer_tbl[arg0->unk_022]) {
+            s8 idx;
+            arg0->unk_022 += 1;
+            idx = arg0->unk_022;
+            if (idx >= 0xA) {
+                arg0->unk_004 += 1;
+                arg0->unk_002 = 0;
+                break;
+            }
+            if (arg0->unk_020 >= 3) {
+                f32 num = here_move_tbl_r[idx] - arg0->unk_038;
+                M2C_FIELD(arg0, f32 *, 0x78) = num / (f32) (here_timer_tbl[idx] - arg0->timer2);
+            } else {
+                f32 num = here_move_tbl_l[idx] - arg0->unk_038;
+                M2C_FIELD(arg0, f32 *, 0x78) = num / (f32) (here_timer_tbl[idx] - arg0->timer2);
+            }
+        }
+        arg0->unk_038 = arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x78);
+        break;
+    case 3:
+        break;
+    }
+}
+
+void here_col_chg(PLW *arg0) {
+    switch (arg0->unk_005) {
+    case 0:
+        if (arg0->timer2 >= 0x3C) {
+            arg0->unk_005 += 1;
+            if (arg0->unk_020 == 0) {
+                here_flash_set(arg0);
+            }
+            M2C_FIELD(arg0, f32 *, 0x54) = ((&here_rgb_tbl)[1].g - arg0->scale_x) / (f32) (0x3D - arg0->timer2);
+            M2C_FIELD(arg0, f32 *, 0x58) = ((&here_rgb_tbl)[1].b - arg0->scale_y) / (f32) (0x3D - arg0->timer2);
+            M2C_FIELD(arg0, f32 *, 0x5C) = ((&here_rgb_tbl)[1].a - arg0->scale_z) / (f32) (0x3D - arg0->timer2);
+        } else {
+            break;
+        }
+        /* fallthrough */
+    case 1:
+        if (arg0->timer2 >= 0x3D) {
+            arg0->unk_005 += 1;
+            M2C_FIELD(arg0, f32 *, 0x54) = ((&here_rgb_tbl)[2].g - arg0->scale_x) / (f32) (0x3E - arg0->timer2);
+            M2C_FIELD(arg0, f32 *, 0x58) = ((&here_rgb_tbl)[2].b - arg0->scale_y) / (f32) (0x3E - arg0->timer2);
+            M2C_FIELD(arg0, f32 *, 0x5C) = ((&here_rgb_tbl)[2].a - arg0->scale_z) / (f32) (0x3E - arg0->timer2);
+            break;
+        }
+        arg0->scale_x = arg0->scale_x + M2C_FIELD(arg0, f32 *, 0x54);
+        arg0->scale_y = arg0->scale_y + M2C_FIELD(arg0, f32 *, 0x58);
+        arg0->scale_z = arg0->scale_z + M2C_FIELD(arg0, f32 *, 0x5C);
+        break;
+    case 2:
+        if (arg0->timer2 > 0x3E) {
+            arg0->unk_005 += 1;
+        } else {
+            arg0->scale_x = arg0->scale_x + M2C_FIELD(arg0, f32 *, 0x54);
+            arg0->scale_y = arg0->scale_y + M2C_FIELD(arg0, f32 *, 0x58);
+            arg0->scale_z = arg0->scale_z + M2C_FIELD(arg0, f32 *, 0x5C);
+        }
+        break;
+    case 3:
+        break;
+    }
+}
 
 void here_work_0002(PLW *arg0);
 void here_work_0002(PLW *arg0) {
@@ -176,7 +339,6 @@ void here_work_0002(PLW *arg0) {
 }
 
 PLW *Pull_work(s32, s32, s32);
-M2C_UNK here_come_set(PLW *);
 void here_display_control_set(void) {
     PLW *temp_v0;
 
@@ -194,16 +356,44 @@ void here_display_control_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/here", here_come_set);
-
 void here_work_move();
 extern u8 model_work[];
-typedef struct {
-    f32 r, g, b, a;
-} Color4f_here;
-extern Color4f_here here_rgb_tbl;
 
-void here_flash_set(PLW *arg0);
+void here_come_set(PLW *arg0);
+void here_come_set(PLW *arg0) {
+    PLW *temp_v0;
+    s8 var_s0;
+    f32 *var_s1;
+    extern f32 here_come_pos[];
+
+    var_s1 = here_come_pos;
+    for (var_s0 = 0; var_s0 < 7; var_s0++) {
+        temp_v0 = (void *)Pull_work(0, 8, 1);
+        if (temp_v0 == 0) {
+            return;
+        }
+        temp_v0->move = (void (*)(PLW *)) here_work_move;
+        temp_v0->unk_002 = 0;
+        temp_v0->unk_020 = 0;
+        temp_v0->unk_023 = 1;
+        temp_v0->unk_022 = 0;
+        temp_v0->disp_flags = 0x405;
+        temp_v0->vel_x = var_s0;
+        temp_v0->unk_088 = temp_v0->vel_x;
+        temp_v0->unk_02C = model_work + 0x80;
+        temp_v0->unk_020 = var_s0;
+        temp_v0->unk_030 = 0.0f;
+        temp_v0->unk_034 = 0.0f;
+        temp_v0->unk_038 = 0.0f;
+        temp_v0->unk_07C = 0.0f;
+        temp_v0->unk_080 = *var_s1++;
+        temp_v0->unk_058 = 0.0f;
+        temp_v0->unk_084 = 0.0f;
+        *(Color4f_here *)&temp_v0->alpha = here_rgb_tbl;
+        temp_v0->owner = arg0;
+    }
+}
+
 void here_flash_set(PLW *arg0) {
     PLW *temp_v0;
 

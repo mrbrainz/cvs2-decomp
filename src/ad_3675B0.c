@@ -225,7 +225,109 @@ void ad_demo_move04(void) {
     screen_fade_set(-1, 4, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", ad_demo_move05);
+M2C_UNK ad_cam_set(M2C_UNK);
+void draw_AdDemo00(void);
+void draw_AdDemo01(void);
+void ad_demo_move05(void);
+void ad_demo_move05(void) {
+    s16 temp_v0_2;
+    s8 temp_v0;
+
+    M2C_FIELD(Sys, s16 *, 0xC) = (s16)(M2C_FIELD(Sys, s16 *, 0xC) + 1);
+    temp_v0 = Sys->unk_000[6];
+    switch (temp_v0) {
+    case 0:
+        if ((u32)ck_sec >= 0x0210B88FU) {
+            screen_fade_set(-1, 6, 1);
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 6;
+        }
+        break;
+    case 1:
+        temp_v0_2 = M2C_FIELD(Sys, s16 *, 8) - 1;
+        M2C_FIELD(Sys, s16 *, 8) = temp_v0_2;
+        if ((s16)temp_v0_2 < 0) {
+            Sys->unk_000[2] += 1;
+        }
+        break;
+    }
+    ad_cam_set(5);
+    Work_move(0);
+    Work_move(1);
+    Work_move(4);
+    fog_move();
+    switch (Sys->unk_000[7]) {
+    case 0:
+        if ((u32)ck_sec >= 0x01A68E1CU) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo00);
+        break;
+    case 1:
+        if ((u32)ck_sec >= 0x01AD3C38U) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo01);
+        break;
+    case 2:
+        if ((u32)ck_sec >= 0x01BA9872U) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo00);
+        break;
+    case 3:
+        if ((u32)ck_sec >= 0x01C1468EU) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo01);
+        break;
+    case 4:
+        if ((u32)ck_sec >= 0x01C7F4AAU) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo00);
+        break;
+    case 5:
+        if ((u32)ck_sec >= 0x01CEA2C6U) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo01);
+        break;
+    case 6:
+        if ((u32)ck_sec >= 0x01DC5C8AU) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo00);
+        break;
+    case 7:
+        if ((u32)ck_sec >= 0x01E3396BU) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo01);
+        break;
+    case 8:
+        if ((u32)ck_sec >= 0x01EA164CU) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo00);
+        break;
+    case 9:
+        if ((u32)ck_sec >= 0x01F0F32DU) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo01);
+        break;
+    case 10:
+        if ((u32)ck_sec >= 0x01FEACF1U) {
+            Sys->unk_000[7] += 1;
+        }
+        GameTransSet((s32 *)draw_AdDemo00);
+        break;
+    case 11:
+        GameTransSet((s32 *)draw_AdDemo01);
+        break;
+    }
+}
 
 M2C_UNK ad_demo_set30();
 M2C_UNK ad_demo_set31();
@@ -359,7 +461,6 @@ void ad_demo_move0a(void) {
 
 void draw_AdDemo();
 void battle_type_disp();
-M2C_UNK ad_cam_set(M2C_UNK);
 
 void ad_demo_move0b(void);
 void ad_demo_move0b(void) {
@@ -454,4 +555,13 @@ void cam_move_pos_tar_set(f32 *arg0, VEC3F *arg1, VEC3F *arg2, void *arg3, s8 ar
     arg0[5] = arg2[arg4].z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3675B0", cam_move_pos_tar2);
+void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4);
+void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4);
+void cam_move_pos_tar2(f32 *arg0, VEC3F *arg1, VEC3F *arg2, u32 *arg3, s8 arg4) {
+    arg0[0] = arg1[arg4 - 1].x + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg1[arg4].x - arg1[arg4 - 1].x)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
+    arg0[1] = arg1[arg4 - 1].y + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg1[arg4].y - arg1[arg4 - 1].y)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
+    arg0[2] = arg1[arg4 - 1].z + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg1[arg4].z - arg1[arg4 - 1].z)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
+    arg0[3] = arg2[arg4 - 1].x + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg2[arg4].x - arg2[arg4 - 1].x)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
+    arg0[4] = arg2[arg4 - 1].y + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg2[arg4].y - arg2[arg4 - 1].y)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
+    arg0[5] = arg2[arg4 - 1].z + (((f32)(ck_sec - arg3[arg4 - 1]) * (arg2[arg4].z - arg2[arg4 - 1].z)) / (f32)(arg3[arg4] - arg3[arg4 - 1]));
+}

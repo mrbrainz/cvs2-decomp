@@ -79,22 +79,525 @@ void ad_item50(void *item) {
     ad_item50_jmp__64[*(signed char *)((char *)item + 0x20)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_00);
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} AdItemPos;
+typedef struct {
+    s32 time;
+    AdItemPos pos;
+} AdItem50Start;
+extern AdItem50Start ad_item50_start_tbl[];
+void ad_item50_00(PLW *arg0);
+void ad_item50_00(PLW *arg0);
+void ad_item50_00(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_start_tbl[(u8)arg0->unk_021].time) {
+            *(AdItemPos *)&arg0->unk_030 = ad_item50_start_tbl[(u8)arg0->unk_021].pos;
+            arg0->disp_flags |= 1;
+            if (arg0->unk_088 == 0) {
+                arg0->unk_080 = 36.0f;
+                arg0->disp_flags |= 4;
+            }
+            if ((u8)arg0->unk_021 == 2 && Sys->unk_000[0x2F] != 0) {
+                arg0->unk_002 = 0;
+                Push_work(arg0);
+                return;
+            }
+            arg0->unk_048_bits = 0x41200000;
+            arg0->unk_04C_bits = 0x41200000;
+            arg0->unk_050_bits = 0x41200000;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (arg0->unk_088 == 0) {
+            arg0->unk_080 -= 0.6f;
+            if (arg0->unk_080 <= 360.0f) {
+                arg0->unk_080 += 360.0f;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_01);
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_02);
+typedef struct {
+    s32 time;
+    f32 scale;
+    AdItemPos pos;
+} AdItem50Data0_ad_item50_02;
+extern AdItem50Data0_ad_item50_02 *ad_item50_data0_tbl[];
+void ad_item50_02(PLW *arg0);
+void ad_item50_02(PLW *arg0);
+void ad_item50_02(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data0_tbl[(u8)arg0->unk_021][0].time) {
+            arg0->alpha = ad_item50_data0_tbl[(u8)arg0->unk_021][0].scale;
+            *(AdItemPos *)&arg0->unk_030 = ad_item50_data0_tbl[(u8)arg0->unk_021][0].pos;
+            arg0->disp_flags |= 0x21;
+            arg0->unk_048 = 10.0f;
+            arg0->unk_04C = 10.0f;
+            arg0->unk_050 = 10.0f;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].time) {
+            arg0->step += 1;
+            if (ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].time == -1) {
+                arg0->unk_002 = 0;
+                Push_work(arg0);
+                break;
+            }
+        }
+        arg0->alpha = ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].scale +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].scale - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].scale) /
+             (f32)(ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_030 = ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.x +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].pos.x - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.x) /
+             (f32)(ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_034 = ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.y +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].pos.y - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.y) /
+             (f32)(ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_038 = ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.z +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].pos.z - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.z) /
+             (f32)(ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data0_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_030 *= 10.0f;
+        arg0->unk_034 *= 10.0f;
+        arg0->unk_038 *= 10.0f;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_03);
+typedef struct {
+    s32 time;
+    f32 alpha;
+    f32 scale;
+    f32 x;
+    f32 y;
+    f32 z;
+} AdItem50Data4;
+extern AdItem50Data4 *ad_item50_data4_tbl[];
+void ad_item50_03(PLW *arg0);
+void ad_item50_03(PLW *arg0);
+void ad_item50_03(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data4_tbl[(u8)arg0->unk_021][0].time) {
+            arg0->alpha = ad_item50_data4_tbl[(u8)arg0->unk_021][0].alpha;
+            arg0->scale_x = ad_item50_data4_tbl[(u8)arg0->unk_021][0].scale;
+            arg0->scale_y = arg0->scale_x;
+            arg0->scale_z = arg0->scale_x;
+            arg0->disp_flags |= 0x421;
+            arg0->unk_048_bits = 0x41200000;
+            arg0->unk_04C_bits = 0x41200000;
+            arg0->unk_050_bits = 0x41200000;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].time) {
+            arg0->step += 1;
+            if (ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].time == -1) {
+                arg0->unk_002 = 0;
+                Push_work(arg0);
+                break;
+            }
+        }
+        arg0->alpha = ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].alpha +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].alpha - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].alpha) /
+             (f32)(ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->scale_x = ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].scale +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].scale - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].scale) /
+             (f32)(ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->scale_y = arg0->scale_x;
+        arg0->scale_z = arg0->scale_x;
+        arg0->unk_030 = ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].x +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].x - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].x) /
+             (f32)(ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_034 = ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].y +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].y - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].y) /
+             (f32)(ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_038 = ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].z +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].z - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].z) /
+             (f32)(ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data4_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_030 *= 10.0f;
+        arg0->unk_034 *= 10.0f;
+        arg0->unk_038 *= 10.0f;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_04);
+typedef struct {
+    s32 time;
+    f32 alpha;
+    f32 rx;
+    f32 ry;
+    f32 rz;
+    AdItemPos pos;
+} AdItem50Data3;
+extern AdItem50Data3 *ad_item50_data3_tbl[];
+void ad_item50_04(PLW *arg0);
+void ad_item50_04(PLW *arg0);
+void ad_item50_04(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data3_tbl[(u8)arg0->unk_021][0].time) {
+            if (arg0->acc_x != 0 && *(s8 *)((u8 *)Sys + 0x2F) != 0) {
+                arg0->unk_088 = 7;
+                arg0->unk_02C = model_work + 0x40;
+                *(u8 *)&arg0->unk_021 += 6;
+            }
+            arg0->alpha = ad_item50_data3_tbl[(u8)arg0->unk_021][0].alpha;
+            *(AdItemPos *)&arg0->unk_030 = ad_item50_data3_tbl[(u8)arg0->unk_021][0].pos;
+            arg0->unk_048 = ad_item50_data3_tbl[(u8)arg0->unk_021][0].rx;
+            arg0->unk_04C = ad_item50_data3_tbl[(u8)arg0->unk_021][0].ry;
+            arg0->unk_050 = ad_item50_data3_tbl[(u8)arg0->unk_021][0].rz;
+            arg0->disp_flags |= 0x31;
+            arg0->unk_048 *= 10.0f;
+            arg0->unk_04C *= 10.0f;
+            arg0->unk_050 *= 10.0f;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time) {
+            arg0->step += 1;
+            if (ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time == -1) {
+                arg0->unk_002 = 0;
+                Push_work(arg0);
+                break;
+            }
+        }
+        arg0->alpha = ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].alpha +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].alpha - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].alpha) /
+             (f32)(ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_048 = ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].rx +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].rx - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].rx) /
+             (f32)(ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_04C = ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].ry +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].ry - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].ry) /
+             (f32)(ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_050 = ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].rz +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].rz - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].rz) /
+             (f32)(ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_030 = ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.x +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].pos.x - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.x) /
+             (f32)(ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_034 = ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.y +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].pos.y - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.y) /
+             (f32)(ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_038 = ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.z +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time) *
+            ((ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].pos.z - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].pos.z) /
+             (f32)(ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step].time - ad_item50_data3_tbl[(u8)arg0->unk_021][arg0->step - 1].time));
+        arg0->unk_048 *= 10.0f;
+        arg0->unk_04C *= 10.0f;
+        arg0->unk_050 *= 10.0f;
+        arg0->unk_030 *= 10.0f;
+        arg0->unk_034 *= 10.0f;
+        arg0->unk_038 *= 10.0f;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_05);
+typedef struct {
+    s32 time;
+    f32 alpha;
+} AdItem50Alpha;
+extern AdItem50Alpha ad_item50_d021_00[];
+extern AdItem50Alpha ad_item50_d021_00[];
+void ad_item50_05(PLW *arg0);
+void ad_item50_05(PLW *arg0);
+void ad_item50_05(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        arg0->alpha = ad_item50_d021_00[0].alpha;
+        arg0->unk_030_bits = 0;
+        arg0->unk_034_bits = 0;
+        arg0->unk_038_bits = 0xC38BA000;
+        arg0->disp_flags |= 1;
+        arg0->disp_flags |= 0x20;
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 1;
+        arg0->unk_038 *= 10.0f;
+        arg0->unk_048_bits = 0x41200000;
+        arg0->unk_04C_bits = 0x41200000;
+        arg0->unk_050_bits = 0x41200000;
+        arg0->disp_flags |= 0x10;
+        break;
+    case 1:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_d021_00[arg0->step].time) {
+            arg0->step += 1;
+            if (ad_item50_d021_00[arg0->step].time == -1) {
+                arg0->unk_002 = 0;
+                Push_work(arg0);
+                return;
+            }
+        }
+        /* ad_item50_d021_00[arg0->step - 1] resolves to ad_item50_d010_00 + 0x58 in the target TU */
+        arg0->alpha = ad_item50_d021_00[arg0->step - 1].alpha +
+            ((f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_d021_00[arg0->step - 1].time) *
+             ((ad_item50_d021_00[arg0->step].alpha - ad_item50_d021_00[arg0->step - 1].alpha) /
+              (f32)(ad_item50_d021_00[arg0->step].time - ad_item50_d021_00[arg0->step - 1].time)));
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_06);
+typedef struct {
+    s32 time;
+    f32 x;
+    f32 y;
+    f32 z;
+} AdItem50D010;
+#define ad_item50_d010_00_06 ((AdItem50D010 *)ad_item50_d010_00)
+extern AdItem50D010 ad_item50_d010_00[];
+void ad_item50_06(PLW *arg0);
+void ad_item50_06(PLW *arg0);
+void ad_item50_06(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_d010_00[0].time) {
+            arg0->unk_030 = 0.0f;
+            arg0->unk_034 = 0.0f;
+            arg0->unk_038 = -170.0f;
+            arg0->unk_048 = ad_item50_d010_00[0].x;
+            arg0->unk_04C = ad_item50_d010_00[0].y;
+            arg0->unk_050 = ad_item50_d010_00[0].z;
+            arg0->unk_07C = -90.0f;
+            arg0->disp_flags |= 0x13;
+            arg0->unk_048 *= 10.0f;
+            arg0->unk_04C *= 10.0f;
+            arg0->unk_050 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_d010_00[arg0->step].time) {
+            arg0->step += 1;
+            if (ad_item50_d010_00[arg0->step].time == -1) {
+                arg0->unk_002 = 0;
+                Push_work(arg0);
+                break;
+            }
+        }
+        arg0->unk_048 = ad_item50_d010_00[arg0->step - 1].x +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_d010_00[arg0->step - 1].time) *
+            ((ad_item50_d010_00[arg0->step].x - ad_item50_d010_00[arg0->step - 1].x) /
+             (f32)(ad_item50_d010_00[arg0->step].time - ad_item50_d010_00[arg0->step - 1].time));
+        arg0->unk_04C = ad_item50_d010_00[arg0->step - 1].y +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_d010_00[arg0->step - 1].time) *
+            ((ad_item50_d010_00[arg0->step].y - ad_item50_d010_00[arg0->step - 1].y) /
+             (f32)(ad_item50_d010_00[arg0->step].time - ad_item50_d010_00[arg0->step - 1].time));
+        arg0->unk_050 = ad_item50_d010_00[arg0->step - 1].z +
+            (f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_d010_00[arg0->step - 1].time) *
+            ((ad_item50_d010_00[arg0->step].z - ad_item50_d010_00[arg0->step - 1].z) /
+             (f32)(ad_item50_d010_00[arg0->step].time - ad_item50_d010_00[arg0->step - 1].time));
+        arg0->unk_048 *= 10.0f;
+        arg0->unk_04C *= 10.0f;
+        arg0->unk_050 *= 10.0f;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_07);
+void ad_item50_07(PLW *arg0);
+void ad_item50_07(PLW *arg0);
+void ad_item50_07(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_start_tbl[(u8)arg0->unk_021].time) {
+            *(AdItemPos *)&arg0->unk_030 = ad_item50_start_tbl[(u8)arg0->unk_021].pos;
+            arg0->disp_flags |= 1;
+            if (arg0->unk_088 == 4 && Sys->unk_000[0x2F] != 0) {
+                arg0->unk_088 = 3;
+                arg0->unk_02C = model_work + 0x40;
+            }
+            arg0->unk_026 = 4;
+            arg0->unk_027 = 1;
+            arg0->scale_x_bits = 0x3F666666;
+            arg0->scale_y_bits = 0x3F666666;
+            arg0->scale_z_bits = 0x3F666666;
+            arg0->disp_flags |= 0x440;
+            arg0->timer = 0x3C;
+            arg0->unk_048_bits = 0x41200000;
+            arg0->unk_04C_bits = 0x41200000;
+            arg0->unk_050_bits = 0x41200000;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        switch (arg0->unk_005) {
+        case 0:
+            if (--arg0->timer <= 0) {
+                arg0->timer = 0x3C;
+                arg0->unk_005 += 1;
+                arg0->scale_x_bits = 0;
+            } else {
+                arg0->scale_x -= 1.0f / 60.0f;
+            }
+            break;
+        case 1:
+            if (--arg0->timer <= 0) {
+                arg0->timer = 0x3C;
+                arg0->unk_005 = 0;
+                arg0->scale_x_bits = 0x3F7D70A4;
+            } else {
+                arg0->scale_x += 1.0f / 60.0f;
+            }
+            break;
+        }
+        arg0->scale_y = arg0->scale_z = arg0->scale_x;
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_08);
+void ad_item50_08(PLW *arg0);
+void ad_item50_08(PLW *arg0);
+void ad_item50_08(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_start_tbl[(u8)arg0->unk_021].time) {
+            *(AdItemPos *)&arg0->unk_030 = ad_item50_start_tbl[(u8)arg0->unk_021].pos;
+            arg0->disp_flags |= 1;
+            arg0->unk_026 = 4;
+            arg0->unk_027 = 1;
+            arg0->scale_z_bits = arg0->scale_y_bits = arg0->scale_x_bits = 0x3F666666;
+            arg0->disp_flags |= 0x440;
+            arg0->unk_054_bits = 0x40400000;
+            arg0->unk_048 = 10.0f * arg0->unk_054;
+            arg0->unk_04C = 10.0f * arg0->unk_054;
+            arg0->unk_050 = 10.0f * arg0->unk_054;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+            arg0->timer = 8;
+        }
+        break;
+    case 1:
+        switch (arg0->unk_005) {
+        case 0:
+            if (--arg0->timer <= 0) {
+                arg0->unk_054_bits = 0x3F4CCCCD;
+                arg0->timer = 8;
+                arg0->unk_005 += 1;
+                return;
+            }
+            arg0->unk_054 -= 0.1375f;
+            return;
+        case 1:
+            if (--arg0->timer <= 0) {
+                arg0->unk_005 += 1;
+                arg0->unk_054_bits = 0x3F800000;
+            } else {
+                arg0->unk_054 += 0.025f;
+            }
+            arg0->unk_048 = 10.0f * arg0->unk_054;
+            arg0->unk_04C = 10.0f * arg0->unk_054;
+            arg0->unk_050 = 10.0f * arg0->unk_054;
+            break;
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ad_3654C0", ad_item50_09);
+typedef struct {
+    s32 time;
+    s32 unk_04;
+    AdItemPos pos;
+} AdItem50Data0;
+#define ad_item50_data0_tbl_09 ((AdItem50Data0 **)ad_item50_data0_tbl)
+void ad_item50_09(PLW *arg0);
+void ad_item50_09(PLW *arg0);
+void ad_item50_09(PLW *arg0) {
+    switch (arg0->unk_004) {
+    case 0:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data0_tbl_09[(u8)arg0->unk_021][0].time) {
+            *(AdItemPos *)&arg0->unk_030 = ad_item50_data0_tbl_09[(u8)arg0->unk_021][0].pos;
+            arg0->disp_flags |= 1;
+            arg0->unk_048 = 10.0f;
+            arg0->unk_04C = 10.0f;
+            arg0->unk_050 = 10.0f;
+            arg0->disp_flags |= 0x10;
+            arg0->unk_030 *= 10.0f;
+            arg0->unk_034 *= 10.0f;
+            arg0->unk_038 *= 10.0f;
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 1;
+        }
+        break;
+    case 1:
+        if (*(s16 *)((u8 *)Sys + 0xC) >= ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].time) {
+            arg0->step += 1;
+            if (ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].time == -1) {
+                arg0->unk_002 = 0;
+                Push_work(arg0);
+                return;
+            }
+        }
+        arg0->unk_030 = ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].pos.x +
+            ((f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].time) *
+             ((ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].pos.x - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].pos.x) /
+              (f32)(ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].time - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].time)));
+        arg0->unk_034 = ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].pos.y +
+            ((f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].time) *
+             ((ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].pos.y - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].pos.y) /
+              (f32)(ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].time - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].time)));
+        arg0->unk_038 = ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].pos.z +
+            ((f32)(*(s16 *)((u8 *)Sys + 0xC) - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].time) *
+             ((ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].pos.z - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].pos.z) /
+              (f32)(ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step].time - ad_item50_data0_tbl_09[(u8)arg0->unk_021][arg0->step - 1].time)));
+        arg0->unk_030 *= 10.0f;
+        arg0->unk_034 *= 10.0f;
+        arg0->unk_038 *= 10.0f;
+        break;
+    }
+}
