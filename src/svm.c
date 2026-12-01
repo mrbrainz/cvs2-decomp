@@ -351,7 +351,99 @@ void SurvivalClearDemo(void) {
     GameTransSet(draw_dm23);
 }
 
-INCLUDE_ASM("asm/nonmatchings/svm", suv_stage_set);
+u32 Rnd(void);
+s8 Pl_color_set(s8, s32);
+s8 player_face_type_check(s8, s8);
+extern s8 em_id_tbl[];
+extern s8 next_pl_work[];
+extern s8 old_pl_work[];
+extern s8 stage_type;
+extern s8 survival_em_tbl[];
+void suv_stage_set(PLW *arg0);
+void suv_stage_set(PLW *arg0) {
+    PLW *temp_s0;
+    s8 temp_s1;
+    s32 flag;
+    s32 var_v1;
+    s32 id;
+    s32 var_a1;
+    s32 var_s2;
+    s32 i;
+
+    temp_s0 = arg0->opp;
+    if (Sys->unk_03B[0x13] == 0) {
+        temp_s1 = stage_type;
+        do {
+            stage_type = Rnd() % 7U;
+        } while (stage_type == temp_s1);
+        var_s2 = survival_em_tbl[((u8) arg0->unk_518[0x22] & 3) * 0x30 + arg0->unk_518[0x17]];
+    } else {
+        flag = 0;
+        if (arg0->unk_518[0x17] == 0x32) {
+            flag = 1;
+            arg0->unk_518[0x17] = 0;
+        }
+        var_s2 = arg0->unk_518[0x17] % 10;
+        if (var_s2 == 0) {
+            if ((flag != 0) || (arg0->unk_518[0x17] != 0)) {
+                for (i = 0; i < 10; i++) {
+                    old_pl_work[i] = next_pl_work[i];
+                }
+            }
+            for (i = 0; i < 9; i++) {
+                id = em_id_tbl[Rnd() % 40U];
+                while (1) {
+                    var_a1 = 0;
+                    for (var_v1 = 0; var_v1 < i; var_v1++) {
+                        if (next_pl_work[var_v1] == id) {
+                            var_a1 = 1;
+                        }
+                    }
+                    if (var_a1 == 0) {
+                        break;
+                    }
+                    id = em_id_tbl[Rnd() % 40U];
+                }
+                next_pl_work[i] = id;
+            }
+            if (arg0->unk_518[0x17] == 0x28) {
+                next_pl_work[9] = !(Rnd() & 1) ? 0x2E : 0x2D;
+            } else {
+                next_pl_work[9] = em_id_tbl[0x28 + (Rnd() % 6U)];
+            }
+        }
+        temp_s1 = stage_type;
+        var_s2 = next_pl_work[arg0->unk_518[0x17] % 10];
+        do {
+            stage_type = Rnd() % 7U;
+        } while (stage_type == temp_s1);
+    }
+
+    switch (var_s2) {
+    case 15:
+    case 31:
+        stage_type = 8;
+        break;
+    case 0x2D:
+    case 0x2E:
+        stage_type = 9;
+        break;
+    }
+
+    temp_s0->unk_518[0x15] = 1;
+    temp_s0->unk_518[0x14] = Rnd() % 6U;
+    temp_s0->unk_518[0x25] = player_face_type_check(temp_s0->unk_548, temp_s0->unk_518[0x14]);
+    temp_s0->unk_518[4] = var_s2;
+    temp_s0->unk_518[12] = 0;
+    temp_s0->unk_518[8] = Pl_color_set(temp_s0->unk_548, 0);
+    temp_s0->unk_518[16] = 1;
+    for (i = 1; i < 3; i++) {
+        temp_s0->unk_518[4 + i] = -1;
+        temp_s0->unk_518[12 + i] = -1;
+        temp_s0->unk_518[8 + i] = -1;
+        temp_s0->unk_518[16 + i] = -1;
+    }
+}
 
 void dc13_mv();
 extern u8 model_work[];
@@ -395,7 +487,145 @@ void Dc13_model_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/svm", Dc13_result_set);
+s32 fptosi(f32);
+void memset(void *, s32, s32);
+void sprintf(s8 *, const char *, ...);
+extern const char anon_329_003DA440[];
+extern const char anon_330_003DA450[];
+extern Dc13SetData set_data_tbl3[];
+extern s8 time_buff[];
+void Dc13_result_set(void) {
+    s32 temp_a0;
+    s32 temp_a1;
+    Dc13SetData *var_s0_4;
+    PLW *var_s1;
+    s32 temp_v0;
+    s32 var_s0;
+    s32 var_s0_3;
+    s32 var_s2;
+    s32 var_s2_4;
+    s8 *var_s2_2;
+    s8 *var_s2_3;
+    s32 var_s0_2;
+    s32 var_s3;
+    s32 cs;
+    PLW *temp_v0_2;
+    PLW *temp_v0_3;
+    PLW *temp_v0_4;
+    PLW *temp_v0_5;
+
+    if (Sys->unk_000[0x2C] == 1) {
+        var_s1 = &player_work[0];
+    } else {
+        var_s1 = &player_work[1];
+    }
+    M2C_FIELD(Sys, s16 *, 0x10) = var_s1->unk_546;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    sel_item00_set();
+    temp_a1 = M2C_FIELD(Sys, s32 *, 0x15C);
+    var_s0 = temp_a1 / 3600;
+    temp_a0 = temp_a1 - (var_s0 * 3600);
+    var_s2 = temp_a0 / 60;
+    cs = fptosi(100.0f * ((f32)(temp_a0 - (var_s2 * 60)) / 60.0f));
+    if (var_s0 > 0x63) {
+        var_s0 = 0x63;
+        var_s2 = 0x3B;
+        cs = 0x63;
+    }
+    sprintf(time_buff, anon_329_003DA440, var_s0, var_s2, cs);
+    for (temp_v0 = 0, var_s2_2 = time_buff; temp_v0 < 9; temp_v0++, var_s2_2++) {
+        temp_v0_2 = (PLW *)Pull_work(0, 5, 0);
+        if (temp_v0_2 == 0) {
+            return;
+        }
+        temp_v0_2->move = (void (*)(PLW *))dc13_mv;
+        temp_v0_2->unk_002 = 1;
+        temp_v0_2->unk_023 = 0;
+        temp_v0_2->unk_020 = temp_v0;
+        temp_v0_2->disp_flags |= 1;
+        temp_v0_2->unk_038_bits = 0xC113851F;
+        temp_v0_2->unk_088 = temp_v0 + 0x35;
+        temp_v0_2->unk_02C = model_work + 0x40;
+        if (temp_v0 < 7) {
+            temp_v0_2->disp_flags |= 0x4000;
+            M2C_FIELD(temp_v0_2, f32 *, 0x100) = 0.09375f * (f32)(*var_s2_2 - 0x30);
+        }
+    }
+    memset(time_buff, 0, 0x10);
+    sprintf(time_buff, anon_330_003DA450, var_s1->unk_530);
+    var_s2_3 = time_buff;
+    var_s0_3 = 0;
+    for (var_s3 = 0; var_s3 < 9; var_s3++, var_s2_3++) {
+        temp_v0_3 = (PLW *)Pull_work(0, 5, 0);
+        if (temp_v0_3 == 0) {
+            return;
+        }
+        temp_v0_3->move = (void (*)(PLW *))dc13_mv;
+        temp_v0_3->unk_002 = 1;
+        temp_v0_3->unk_023 = 0;
+        temp_v0_3->unk_020 = var_s3;
+        temp_v0_3->disp_flags |= 1;
+        temp_v0_3->unk_038_bits = 0xC114CCCD;
+        temp_v0_3->unk_088 = var_s3 + 0x3E;
+        temp_v0_3->unk_02C = model_work + 0x40;
+        switch (var_s3) {
+        case 0:
+            if (time_buff[0] != '-') {
+                temp_v0_3->unk_002 = 0;
+            }
+            break;
+        case 8:
+            break;
+        default:
+            temp_v0_3->disp_flags |= 0x4000;
+            if (var_s0_3 == 0) {
+                if ((*var_s2_3 - 0x30) != 0) {
+                    var_s0_3 = 1;
+                } else {
+                    temp_v0_3->unk_002 = 0;
+                }
+            }
+            M2C_FIELD(temp_v0_3, f32 *, 0x100) = 0.0546875f * (f32)(*var_s2_3 - 0x30);
+            break;
+        }
+    }
+    var_s0_4 = set_data_tbl3;
+    for (var_s2_4 = 0; var_s2_4 < 0x13; var_s2_4++, var_s0_4++) {
+        temp_v0_4 = (PLW *)Pull_work(0, 5, 1);
+        if (temp_v0_4 == 0) {
+            return;
+        }
+        temp_v0_4->move = (void (*)(PLW *))dc13_mv;
+        temp_v0_4->unk_002 = 1;
+        temp_v0_4->step = var_s0_4->u0;
+        temp_v0_4->unk_023 = var_s0_4->u1;
+        temp_v0_4->unk_020 = var_s0_4->u2;
+        temp_v0_4->unk_021 = var_s0_4->u3;
+        temp_v0_4->vel_x = var_s0_4->u4;
+        temp_v0_4->vel_y = var_s0_4->u5;
+        temp_v0_4->acc_x = var_s0_4->u6;
+        if (temp_v0_4->unk_023 != 0xD) {
+            temp_v0_4->unk_088 = temp_v0_4->step;
+            temp_v0_4->unk_02C = model_work + 0x40;
+        } else {
+            temp_v0_4->unk_002 = 0;
+        }
+        temp_v0_4->link = var_s1;
+    }
+    temp_v0_5 = (PLW *)Pull_work(0, 5, 1);
+    if (temp_v0_5 != 0) {
+        temp_v0_5->move = (void (*)(PLW *))dc13_mv;
+        temp_v0_5->unk_002 = 1;
+        temp_v0_5->unk_023 = 0xD;
+        temp_v0_5->disp_flags = 0x40421;
+        temp_v0_5->unk_038_bits = 0xC10E6666;
+        temp_v0_5->alpha_bits = 0x3F000000;
+        temp_v0_5->scale_x_bits = 0;
+        temp_v0_5->scale_y_bits = 0;
+        temp_v0_5->scale_z_bits = 0;
+    }
+}
 
 static void dc13_mv(void *arg0) {
     dc13_jmp_tbl__338[M2C_FIELD(arg0, s8 *, 0x23)]();
