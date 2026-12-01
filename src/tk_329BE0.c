@@ -7,7 +7,7 @@ void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 void net_time_disp();
 void tk_eff_dummy();
-void tk_eff_mv1();
+void tk_eff_mv1(void);
 static void tk_eff_mv2(PLW *arg0);
 extern s8 lobby_cursor[8];
 s32 Task_bar_ck();
@@ -161,7 +161,22 @@ void tk_eff_mv_00329FF0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv1);
+extern s8 anon_108_003DFDB8[];
+extern u32 USER_MONEY;
+void tk_eff_mv1(void) {
+    char buf[32];
+    u32 n;
+    u8 o;
+
+    nfSetColor(0);
+    n = USER_MONEY;
+    o = n > 0x05F5E0FF;
+    if (o) {
+        n = 0x05F5E0FF;
+    }
+    sprintf((char *)buf, (const char *) anon_108_003DFDB8, n);
+    nfDisp(430.0f, 405.0f, 1245.0f, buf);
+}
 
 extern f32 cursor_pos__116[];
 void netInit_Cursor(PLW *);
