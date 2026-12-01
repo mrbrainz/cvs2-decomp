@@ -1,13 +1,13 @@
 {
  "game": {
-  "functions": 11264,
+  "functions": 11262,
   "matched": 11252,
-  "include_asm": 12
+  "include_asm": 10
  },
  "library": {
-  "functions": 2638,
+  "functions": 2640,
   "matched": 639,
-  "include_asm": 1999
+  "include_asm": 2001
  },
  "library_gcc": {
   "matched": 697
@@ -17,6 +17,6 @@
   "matched": 11894,
   "include_asm": 2015
  },
- "revision": "4aa2e29",
+ "revision": "619edc0",
  "date": "2026-12-01"
 }

@@ -13,6 +13,7 @@ matching queue or the game INCLUDE_ASM count.
 | `sdk/` | Sony SCE: 119 functions MATCH with exact relocation symbols (re-verified 2026-11-26; first four trials `sceDmaGetChan`, `sceMcMkdir`, `scePadGetSlotMax`, `sceGsSetHalfOffset`, see `sdk/NOTES.md`) |
 | `matched.txt` | the 697 matched functions (`TRACK NAME`: 436 adx, 119 sdk, 142 libgcc); `tools/readme_progress.mjs` counts the ones still INCLUDE_ASM into the README library row. Update it when a match is added or dropped |
 | `libgcc/` | libgcc + newlib: **142 functions MATCH** (`matched.txt`, full table `results.txt`) |
+| `libgcc/sprint/` | `__sprint` / `__sbprintf` (TU `sprint`, classed library 2026-12-01): C written from the asm, unmatched, kept for an ee-gcc pass (`libgcc/sprint/README.md`) |
 
 The 2026-11-26 additions (Gemini 4 Carbon) combine m2c (`mipsee-gcc-c` / `mipsel-gcc-c`) CPU sweeps (including `-O2` tentative `.sdata` `%gp_rel` globals and external tail-call `j` relocations up to 250 instructions) with bounded `lib-matcher-v2` closer waves, kept only when the instruction diff is 0 and the relocation symbol set equals the asm's; the first line of each file gives the flags when they differ from `-O2 -G0`. Re-check: compile each file in the `eegcc` image and compare with `gcccmp.diff_count` against `asm/nonmatchings/<tu>/<fn>.s`.
 
