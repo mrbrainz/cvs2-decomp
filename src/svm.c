@@ -130,7 +130,19 @@ INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0a);
 
 INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0b);
 
-INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0c);
+typedef struct {
+    f32 x, y, z;
+} Vec3f_dc13;
+extern Vec3f_dc13 dc13_pos00[];
+
+void dc13_mv0c(PLW *arg0);
+void dc13_mv0c(PLW *arg0) {
+    if (arg0->unk_004 == 0) {
+        arg0->unk_004 += 1;
+        arg0->disp_flags |= 1;
+        *(Vec3f_dc13 *)&arg0->unk_030 = dc13_pos00[M2C_FIELD(arg0, s32 *, 0x90)];
+    }
+}
 
 extern s8 req_flag;
 void dc13_mv0d();
