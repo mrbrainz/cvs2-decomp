@@ -1078,7 +1078,37 @@ static void sel_next_player_set(PLW *wk) {
     reload_flag |= wk->unk_4B3[0x25];
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_end_ck);
+void pl_sel_sub_end_ck(PLW *wk);
+void pl_sel_sub_end_ck(PLW *wk) {
+    u8 n;
+
+    if (Sys->unk_126[5] != 0) {
+        if (M2C_FIELD(Sys, s16 *, 0xE) <= 0) {
+            SelectWork.unk_04[wk->unk_548] = 0xC;
+            wk->timer2 = 0;
+            return;
+        }
+    } else if (M2C_FIELD(Sys, s16 *, 0xE) <= 0 && SelectWork.unk_06[wk->unk_548] == 0) {
+        SelectWork.unk_04[wk->unk_548] = 0xC;
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] = wk->unk_001;
+        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+        SelectWork.unk_14[wk->unk_548] = 1;
+        reload_flag |= M2C_FIELD(wk, s8 *, 0x4D8);
+        SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+        wk->timer2 = 0x20;
+        return;
+    }
+    SelectWork.unk_08 |= (u8)(1 << wk->unk_548);
+    SelectWork.unk_04[wk->unk_548]++;
+    if (Sys->unk_03B[0xC9] & M2C_FIELD(wk, s8 *, 0x4D8)) {
+        n = SelectWork.unk_06[wk->unk_548];
+        if (n == 0) {
+            M2C_FIELD(wk, u8 *, 0x52D) = 1;
+            return;
+        }
+        M2C_FIELD(wk, u8 *, 0x52D) = n;
+    }
+}
 
 void pl_sel_sub_wait(PLW *wk) {
 

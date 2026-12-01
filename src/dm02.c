@@ -22,8 +22,8 @@ static s32 reader_pl_type(PLW *wk);
 void dm02_move_000();
 void dm02_move_001();
 void dm02_move_002();
-void dm02_move_003();
-void dm02_move_004();
+static void dm02_move_003(PLW *wk);
+static void dm02_move_004(PLW *wk);
 void dm02_move_005();
 void dm02_move_006();
 void dm02_move_007();
@@ -219,12 +219,92 @@ void dm02_move_002(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_003);
+s32 ratio_sel_pl_check(void *arg0);
+static void dm02_move_003(PLW *wk) {
+    s32 v;
+    s32 old;
+    u8 n;
+
+    switch (wk->unk_004) {
+    case 0:
+        if (ratio_sel_pl_check(&player_work[(u8)wk->unk_021]) == 0 || ratio_sel_team_check(&player_work[(u8)wk->unk_021]) == 0) {
+            wk->unk_004 = 3;
+        } else {
+            wk->unk_004++;
+        }
+    case 1:
+        if ((s32)SelectWork.unk_0A < wk->timer) {
+            break;
+        }
+        wk->unk_004++;
+        wk->unk_002 = 1;
+    case 2:
+        n = wk->unk_021;
+        old = wk->vel_x;
+        v = old;
+        switch (player_work[n].unk_518[0x15]) {
+        case 2:
+            if (SelectWork.unk_16[n] != 0) {
+                v = 0x10;
+            } else {
+                v = 0xD;
+            }
+            break;
+        case 3:
+            v = 0x10;
+            break;
+        }
+        if (v != old) {
+            wk->vel_x = v;
+            wk->unk_088 = wk->vel_x;
+            wk->unk_02C = model_work + 0x40;
+        }
+        break;
+    case 3:
+        Push_work(wk);
+        break;
+    }
+}
 
 static void dm0204_uv_set(void *arg0, s8 arg1);
-s32 ratio_sel_pl_check(void *arg0);
-void dm02_move_004(PLW *wk);
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_004);
+static void dm02_move_004(PLW *wk);
+static void dm02_move_004(PLW *wk) {
+    s8 t;
+    u8 n;
+
+    switch (wk->unk_004) {
+    case 0:
+        if (ratio_sel_pl_check(&player_work[(u8)wk->unk_021]) == 0 || ratio_sel_team_check(&player_work[(u8)wk->unk_021]) == 0) {
+            wk->unk_004 = 3;
+        } else {
+            wk->unk_004++;
+            wk->disp_flags |= 0x4000;
+            wk->unk_001 = reader_pl_type(wk);
+            dm0204_uv_set(wk, wk->unk_001);
+        }
+    case 1:
+        if ((s32)SelectWork.unk_0A < wk->timer) {
+            break;
+        }
+        wk->unk_004++;
+    case 2:
+        t = reader_pl_type(wk);
+        if (wk->unk_001 != t) {
+            wk->unk_001 = t;
+            dm0204_uv_set(wk, wk->unk_001);
+        }
+        n = wk->unk_021;
+        if (player_work[n].unk_518[0x15] == 2 && SelectWork.unk_16[n] == 0) {
+            wk->unk_002 = 0;
+        } else {
+            wk->unk_002 = 1;
+        }
+        break;
+    case 3:
+        Push_work(wk);
+        break;
+    }
+}
 
 static s32 reader_pl_type(PLW *wk) {
     PLW *p;
