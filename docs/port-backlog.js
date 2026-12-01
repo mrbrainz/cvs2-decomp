@@ -956,30 +956,11 @@
     "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
    },
    {
-    "id": "P175",
-    "order": 78.58,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "P174"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md Native picture",
-     "docs/native-port.md Parity with the recomp"
-    ],
-    "title": "Remove draw_work_model_sub stand-in and verify title-path 3D",
-    "description": "Remove the draw_work_model_sub stand-in from port/tools/wasm_fix.py and port/tools/boot_slice.c, link the host AMO/vertex shims into the wasm32 slice, and verify boottest-wasm and paritytest (title ranking models from flip 458, CPU vs PORT_GPU=1).",
-    "done_when": "make -C port boottest-wasm and make -C port paritytest pass with no draw_work_model_sub stand-in and no AMO/clay holes on the title path, and CPU matches PORT_GPU=1 on title-path 3D frames.",
-    "origin": "Split from P167 (2026-12-01)"
-   },
-   {
     "id": "P167",
     "order": 78.59,
     "phase": "Q11",
     "size": "M",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "P174",
      "P175"
@@ -991,7 +972,7 @@
     ],
     "title": "Native models and stages: flExecuteClay and cpExecuteClay in a fight",
     "description": "Verify and fix any remaining flExecuteClay / cpExecuteClay / clay shader or render-state gaps when drawing stages and fighters in a fight (P68 script).",
-    "done_when": "A fight draws its stage and fighters natively with no stand-in, stub or hole on the model path.",
+    "done_when": "A fight draws its stage and fighters natively with no stand-in, stub or hole on the model path, and the fight frame time with the P175 triangle shader blend is measured against PORT_HAL_TRI_XBLEND=0 (keep it on by default only if the fight keeps its 59.94 Hz headroom).",
     "origin": "Split from P154 (2026-11-28)",
     "note": "2026-12-01: split into P174 (host plAMO* + plVertexGetSize), P175 (remove draw_work_model_sub stand-in + title-path 3D), and P167 (fight stage/fighter clay verification)."
    },
@@ -1161,6 +1142,7 @@
    "P172",
    "P173",
    "P174",
+   "P175",
    "P23",
    "P24",
    "P25",
