@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 ask_jis2sjis(s32 arg0);
 s32 is_jisknj();
 
 typedef struct JirituNode {
@@ -376,7 +377,30 @@ s32 ask_sjis2jis(s32 arg0) {
     return (u16)((hi << 8) | lo);
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", ask_jis2sjis);
+s32 ask_jis2sjis(s32 arg0) {
+    u16 code = arg0;
+    u32 hi = (code >> 8) & 0xFF;
+    u8 lo = arg0;
+    u8 h;
+
+    if (code < 0x2121 || code > 0x7E7E) {
+        return 0;
+    }
+    if (lo < 0x21 || lo >= 0x7F) {
+        return 0;
+    }
+    lo += 0x1F;
+    if ((u8)hi & 1) { h = hi >> 1; } else { code = hi >> 1; h = code; h--; lo += 0x5E; }
+    if (lo >= 0x7F) {
+        lo++;
+    }
+    if (h < 0x2F) {
+        h += 0x71;
+    } else {
+        h += 0xB1;
+    }
+    return (u16)((h << 8) | lo);
+}
 
 extern s32 first_init__4;
 extern void **free_univ;
