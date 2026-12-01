@@ -2216,6 +2216,26 @@
   "origin": "Split from P154 (2026-11-28)"
  },
  {
+  "id": "P174",
+  "order": 78.57,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P164"
+  ],
+  "row": "Port / 3D",
+  "read": [
+   "docs/native-port.md Native picture",
+   "port/FLIB.md Clay pipeline"
+  ],
+  "title": "Host plAMO* parsing and plVertexGetSize",
+  "description": "Implement the missing convertmodelmeshamo (plAMO* and ConvertModelMeshAMO*) and plVertexGetSize functions in port/shims/ from asm/nonmatchings/, with unit tests in port/tests/.",
+  "done_when": "make -C port test passes with unit tests covering AMO parsing, MLCLAY conversion (NormalModel, NormalModel2, WeightModel), and plVertexGetSize.",
+  "origin": "Split from P167 (2026-12-01)",
+  "note": "2026-12-01: added port/shims/host_amo.c (plAMO*, ConvertModelMeshAMO_NormalModel/2/WeightModel, plVertexGetSize) and unit tests in port/tests/test_host_clay.c; make -C port claytest and make -C port test pass."
+ },
+ {
   "id": "P168",
   "order": 78.58,
   "phase": "Q11",
