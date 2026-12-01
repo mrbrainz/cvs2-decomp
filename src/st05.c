@@ -210,7 +210,7 @@ void st05_04_move(PLW *wk) {
 }
 
 extern u8 model_work[];
-void st05_05_pull_sub(PLW *wk);
+static void st05_05_pull_sub(PLW *wk);
 void st05_05_pull_sub2(void);
 void st05_05_move(PLW *arg0);
 void st05_05_move(PLW *arg0) {
@@ -1219,7 +1219,73 @@ loop_1:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_05_pull_sub);
+extern struct { struct stage_v3 a, b; } st05_05_tbl6[];
+extern struct { struct stage_v3 a, b; } st05_05_tbl6_1[];
+extern struct { struct stage_v3 a, b, c; } st05_05_tbl6_2[];
+static void st05_05_pull_sub(PLW *wk) {
+    PLW *w;
+    PLW *c;
+    s32 i;
+    s32 j;
+    f32 k;
+    f32 k2;
+
+    for (j = 0; j < 2; j++) {
+        w = (PLW *)Pull_work((s32)wk, 7, 2);
+        if (w == 0) {
+            return;
+        }
+        w->move = (void (*)(PLW *))stage_wk_move;
+        w->vel_x = j + 0x34;
+        w->unk_088 = (s16)w->vel_x;
+        w->unk_02C = model_work;
+        w->timer = 0;
+        w->disp_flags = 1;
+        w->unk_020 = 9;
+        *(struct stage_v3 *)&w->unk_030 = st05_05_tbl6[j].a;
+        *(struct stage_v3 *)&w->unk_054_bits = st05_05_tbl6[j].b;
+        w->owner = wk;
+        w->unk_054 = (w->unk_054 - w->unk_030) / (k = 360.0f);
+        w->unk_058 = (w->unk_058 - w->unk_034) / k;
+        w->unk_05C = (w->unk_05C - w->unk_038) / k;
+    }
+    for (i = 0; i < 2; i++) {
+        if ((w = (PLW *)Pull_work((s32)wk, 7, 2)) == 0) {
+            return;
+        }
+        w->move = (void (*)(PLW *))stage_wk_move;
+        w->vel_x = i + 0x38;
+        w->unk_088 = (s16)w->vel_x;
+        w->unk_02C = model_work;
+        w->timer = 0;
+        w->disp_flags = 1;
+        w->unk_020 = 9;
+        *(struct stage_v3 *)&w->unk_030 = st05_05_tbl6_1[i].a;
+        *(struct stage_v3 *)&w->unk_054_bits = st05_05_tbl6_1[i].b;
+        w->owner = wk;
+        w->timer = 0x167;
+        w->unk_054 = (w->unk_054 - w->unk_030) / (k2 = 359.0f);
+        w->unk_058 = (w->unk_058 - w->unk_034) / k2;
+        w->unk_05C = (w->unk_05C - w->unk_038) / k2;
+        for (j = 0; j < 2; j++) {
+            c = (PLW *)Pull_work((s32)w, 7, 2);
+            if (c == 0) {
+                return;
+            }
+            c->move = (void (*)(PLW *))stage_wk_move;
+            c->vel_x = i + 0x3A + j * 2;
+            c->unk_088 = (s16)c->vel_x;
+            c->unk_02C = model_work;
+            c->timer = 0;
+            c->disp_flags = 1;
+            c->unk_020 = 0xA;
+            *(struct stage_v3 *)&c->unk_070 = st05_05_tbl6_2[i * 2 + j].a;
+            *(struct stage_v3 *)&c->unk_030 = st05_05_tbl6_2[i * 2 + j].b;
+            *(struct stage_v3 *)&c->unk_054_bits = st05_05_tbl6_2[i * 2 + j].c;
+            c->owner = w;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_05_pull_sub2);
 

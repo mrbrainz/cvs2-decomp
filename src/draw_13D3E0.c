@@ -455,7 +455,7 @@ void cptrans_effect(PLW *wk) {
     }
 }
 
-void cpExecuteClay(u32, M16 *);
+static void cpExecuteClay(u32 arg0, M16 *arg1);
 static void draw_work_efct_model_exec(void *arg0, void *arg1, M16 *arg2) {
     M16 spA0;
     u8 *s0;
@@ -513,7 +513,104 @@ static void draw_work_efct_model_exec(void *arg0, void *arg1, M16 *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpExecuteClay);
+void flReloadTexture(s32, s32 *);
+void flGetFrame(void *);
+void flReleaseFrame(void *);
+void *flAllocMemory(s32);
+void flmatrLoad(void *, s32);
+void flvecApplyMat(void *, void *, void *);
+void *flGetRenderState(s32);
+void flps0600(void *);extern u32 flFadeColor;
+static void cpExecuteClay(u32 arg0, M16 *arg1) {
+    typedef struct { f32 u, v; } CUV;
+    typedef struct { V4 p; u32 c; CUV uv; } CVTX;
+    typedef struct { V4 p[3]; u32 col; CUV uv[3]; } CTRI;
+    V4 in;
+    V4 out;
+    M16 mat;
+    CTRI tri;
+    u8 frame[8];
+    u8 *c;
+    s32 k;
+    s32 i;
+    u16 *p;
+    f32 *src;
+    CVTX *v;
+    s32 n;
+    s32 j;
+    CVTX *vtx;
+    u32 col;
+    CVTX *dst;
+    f32 *rs;
+    f32 fr;
+    f32 fg;
+    f32 fb;
+    f32 fa;
+
+    c = (u8 *)arg0;
+    if (arg0 != 0) {
+        flGetFrame(frame);
+        vtx = flAllocMemory(*(s32 *)(c + 0x14) * 0x1C);
+        flmatrLoad(&mat, 1);
+        src = *(f32 **)(c + 0x10);
+        dst = vtx;
+        for (k = 0; k < *(s32 *)(c + 0x14); k++) {
+            in.x = src[0];
+            in.y = -src[1];
+            in.z = src[2];
+            in.w = 1.0f;
+            flvecApplyMat(dst, &in, arg1);
+            dst->p.z = arg1->m[14];
+            in.x = src[7];
+            in.y = src[8];
+            in.z = 0.0f;
+            in.w = 1.0f;
+            flvecApplyMat(&out, &in, &mat);
+            src += 9;
+            dst->uv.u = out.x;
+            dst->uv.v = out.y;
+            dst++;
+        }
+        fr = (f32)((flFadeColor >> 16) & 0xFF) / 255.0f;
+        fg = (f32)((flFadeColor >> 8) & 0xFF) / 255.0f;
+        fb = (f32)(flFadeColor & 0xFF) / 255.0f;
+        fa = (f32)((flFadeColor >> 24) & 0xFF) / 255.0f;
+        rs = flGetRenderState(0x39);
+        col = fptoui(255.0f * (rs[3] * fb)) | ((fptoui(255.0f * (rs[2] * fg)) << 8) | ((fptoui(255.0f * (rs[4] * fa)) << 24) | (fptoui(255.0f * (rs[1] * fr)) << 16)));
+        flSetRenderState(4, *(s32 *)&rs[0x11]);
+        flReloadTexture(1, (s32 *)&rs[0x11]);
+        p = *(u16 **)(c + 8);
+        for (j = 0; j < *(s32 *)(c + 4); j++) {
+            n = *p++ & 0x3FFF;
+            if (*(s32 *)c & 0x400000) {
+                rs = flGetRenderState(*p++ + 0x39);
+                col = fptoui(255.0f * (rs[3] * fb)) | ((fptoui(255.0f * (rs[2] * fg)) << 8) | ((fptoui(255.0f * (rs[4] * fa)) << 24) | (fptoui(255.0f * (rs[1] * fr)) << 16)));
+                flSetRenderState(4, *(s32 *)&rs[0x11]);
+                flReloadTexture(1, (s32 *)&rs[0x11]);
+            }
+            for (i = 2; i < n; i++) {
+                f32 lo;
+                v = &vtx[p[i - 2]];
+                tri.p[0] = v->p;
+                tri.uv[0] = v->uv;
+                v = &vtx[p[i - 1]];
+                tri.p[1] = v->p;
+                tri.uv[1] = v->uv;
+                v = &vtx[p[i]];
+                tri.p[2] = v->p;
+                tri.uv[2] = v->uv;
+                tri.col = col;
+                if ((tri.p[0].x > (lo = -200.0f) && tri.p[0].x < 840.0f && tri.p[0].y > lo && tri.p[0].y < 680.0f) ||
+                    (tri.p[1].x > lo && tri.p[1].x < 840.0f && tri.p[1].y > lo && tri.p[1].y < 680.0f) ||
+                    (tri.p[2].x > lo && tri.p[2].x < 840.0f && tri.p[2].y > lo && tri.p[2].y < 680.0f)) {
+                    flps0600(&tri);
+                }
+            }
+            p += n;
+        }
+        flReleaseFrame(frame);
+    }
+}
 
 static f32 calc_2d_zpos(f32 arg0);
 void flps0D00(void *);
@@ -725,7 +822,6 @@ void draw_work_board_sub2(PLW *wk) {
 
 extern s8 TexCtrlWork[];
 extern s32 TexWork[];
-void flReloadTexture(s32, s32 *);
 void flps0F00(void *);
 void cpSprPut(s32 arg0, void *arg1) {
     struct {
