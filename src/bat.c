@@ -135,9 +135,45 @@ void bat_100(PLW *wk) {
     bat_100_jp__84[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_100_init);
-
 void bat_100_move(PLW *wk);
+void bat_100_init(PLW *wk);
+void bat_100_init(PLW *wk) {
+    PLW *owner;
+    s16 *p;
+    s16 i;
+    s16 r;
+
+    owner = wk->owner;
+    p = (s16 *)((u8 *)wk + 0xC0);
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->dir = owner->dir;
+    wk->acc_x = 0;
+    wk->vel_x = 0;
+    i = Rnd() & 3;
+    wk->vel_y = bat_10_rate[i * 2];
+    wk->acc_y = bat_10_rate[i * 2 + 1];
+    *(BatV3f *)&wk->pos_fx_x = *(BatV3f *)&owner->pos_fx_x;
+    r = Rnd();
+    if (r & 1) {
+        *((s8 *)p + 0x30) = 8;
+        ef_char_set(wk, *(u8 **)((u8 *)p + 0x1C), 3);
+    } else {
+        *((s8 *)p + 0x30) = 4;
+        ef_char_set(wk, *(u8 **)((u8 *)p + 0x1C), 2);
+    }
+    wk->timer = (r & 0x1F) + 0x50;
+    i = Rnd() & 0x1F;
+    p[1] = bat_10_pos[i * 2];
+    p[2] = bat_10_pos[i * 2 + 1] - 0x10;
+    if (wk->dir != 0) {
+        p[1] = -p[1];
+    }
+    wk->pos_x = wk->pos_x + (s32)((f32)p[1] * wk->unk_048);
+    wk->pos_y = wk->pos_y + (s32)((f32)p[2] * wk->unk_04C);
+    bat_100_move(wk);
+}
+
 void bat_100_move(PLW *wk) {
     PLW *temp_s1;
     s16 *p;
@@ -549,7 +585,42 @@ void bat_900(PLW *wk) {
     bat_900_jp__284[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_900_init);
+void bat_900_init(PLW *wk);
+void bat_900_init(PLW *wk) {
+    PLW *owner;
+    s16 *p;
+    s16 i;
+    s16 r;
+
+    owner = wk->owner;
+    p = (s16 *)((u8 *)wk + 0xC0);
+    wk->unk_004 += 1;
+    wk->unk_002 = 1;
+    wk->dir = owner->dir;
+    wk->acc_x = 0;
+    wk->vel_x = 0;
+    i = Rnd() & 3;
+    wk->vel_y = bat_10_rate[i * 2];
+    wk->acc_y = bat_10_rate[i * 2 + 1];
+    *(BatV3f *)&wk->pos_fx_x = *(BatV3f *)&owner->pos_fx_x;
+    r = Rnd();
+    if (r & 1) {
+        *((s8 *)p + 0x30) = 8;
+    } else {
+        *((s8 *)p + 0x30) = 4;
+    }
+    ef_char_set(wk, *(u8 **)((u8 *)p + 0x1C), 3);
+    wk->timer = (r & 0x1F) + 0x50;
+    i = Rnd() & 0x1F;
+    p[1] = bat_10_pos[i * 2];
+    p[2] = bat_10_pos[i * 2 + 1] - 0x10;
+    if (wk->dir != 0) {
+        p[1] = -p[1];
+    }
+    wk->pos_x = wk->pos_x + (s32)((f32)p[1] * wk->unk_048);
+    wk->pos_y = wk->pos_y + (s32)((f32)p[2] * wk->unk_04C);
+    bat_100_move(wk);
+}
 
 extern void (*bat_a00_jp__306[])();
 void bat_a00();
