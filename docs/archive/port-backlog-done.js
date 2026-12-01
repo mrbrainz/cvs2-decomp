@@ -2347,5 +2347,23 @@
   "done_when": "make -C port paritytest shows no Sys+0x54, tmp_age, CS_net_vsconf or CS_net_rule difference at any dumped flip, and the per-flip sys_hash equals the recomp's on the title path.",
   "origin": "P158 parity harness (2026-11-28)",
   "note": "2026-12-01 (Gemini 4 Hydrogen, 61c3aaa6): closed Done. CS_Network_init and nwInit_WorkReset were already matched in library-classed src/lobby.c (calling matched get_net_vsconf, net_rule_set and nwInit_UserProfile); added weak host bodies in port/game/net_holes.c and wired into port/tools/wasm_boot.sh. make -C port paritytest PARITY_RECOMP=../try/scratch/p158/recomp_title passes: sys_hash equal on every flip, 0 Sys+0x54/tmp_age/CS_net_vsconf/CS_net_rule diffs across all 8 RAM dumps (60, 156, 300, 457, 458, 600, 700, 701). make -C port boottest-native passes (title entry Sys a54133cfa98e6e4d, 4 holes reached, node = wasm2c)."
+ },
+ {
+  "id": "P173",
+  "order": 78.956,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Parity with the recomp (P158)",
+   "port/shims/host_paddec.c Set_Interface_Type"
+  ],
+  "title": "Pad model: host pad answers DualShock 2 pressure mode (id 0x79, kind 0x73), the recomp's pad 0x73 (kind 0x60)",
+  "description": "P158 parity: flpad_root/flpad_conf kind differs on every flip (native 0x73, recomp 0x60), the only pad-state difference left. host_paddec.c reports pad id 0x79 (pressure buttons), PS2Recomp's pad id 0x73 (analog, no pressure). Which one the game sees on hardware with a DualShock 2, and whether it reads the pressure values anywhere (kind bits 0x01/0x02/0x10), is UNVERIFIED: check in PCSX2 (pcsx2 MCP: ps2slot id and flpad_root+0x01 after boot) and pick the host default from that.",
+  "done_when": "The PS2 value is recorded with its address and source, the host shim answers it by default, and the title-path parity dumps show no flpad kind difference (or the reason it must differ is written down).",
+  "origin": "P158 parity harness (2026-11-28)",
+  "note": "2026-12-01 (Gemini 4 Hydrogen): closed Done. Traced in PCSX2 (2026-12-01, pcsx2dbg.py): ps2slot[0] (0x0045F260) has state=0x01, phase=0x5A, id=0x79, ext=0x01; tarpad_root[0] (0x0045F6E0) has state=0x01, kind=0x73, type=0x0001; flpad_root[0] (0x0054ABD0) has state=0x01, kind=0x73, type=0x0001. Host shim (port/shims/host_pad.c:146, host_paddec.c:45) already answers id=0x79 / kind=0x73 by default, matching real PS2/PCSX2; parity dumps differ only because PS2Recomp's pad HLE returns id=0x73 (analog, no pressure -> kind=0x60). Recorded in docs/native-port.md."
  }
 ];

@@ -338,7 +338,7 @@ After the fixes, Sys mode, fight nodes and both PLW hashes are equal on all 701 
 | `Sys`+0x54, `tmp_age` | `nwInit_WorkReset` hole: `nwInit_UserProfile` (check_310540.c:813) never runs | P172 |
 | `CS_net_vsconf`, `CS_net_rule` | `CS_Network_init` hole | P172 |
 | `cam_w`, `scroll_work`+0x4C | `camera_init` hole (asm 0x145AC0, 0x145B34 write them) | D25 |
-| `flpad_root`/`flpad_conf` `kind` 0x73 against 0x60 | `host_paddec.c` answers pad id 0x79 (pressure), PS2Recomp's pad 0x73 | P173 |
+| `flpad_root`/`flpad_conf` `kind` 0x73 against 0x60 | `host_paddec.c` / `host_pad.c` answer pad id `0x79` (`kind` `0x73`), which matches DualShock 2 hardware/PCSX2 (`ps2slot` `0x0045F260` `id=0x79`, `tarpad_root` `0x0045F6E0` `kind=0x73`, `flpad_root` `0x0054ABD0` `kind=0x73`, traced in PCSX2 2026-12-01); PS2Recomp's pad HLE returns `0x73` (analog, no pressure -> `kind=0x60`) | P173 (Done) |
 | `sysmemblock`, `sysmemmgr` | `mfl*` handles are host `malloc` blocks (host_mem.c), by design | - |
 | `demo_wait_jmp__145` | the slice's title-entry hook | - |
 | from flip 458: `Global_work` model matrices, `ClayWork`, `MaterialWork`, `model_work`, `*WorkPtr` | ranking models: `plAMO*` holes, `draw_work_model_sub` stand-in | P167 |

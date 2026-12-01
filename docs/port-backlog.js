@@ -1014,23 +1014,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P173",
-    "order": 78.956,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md Parity with the recomp (P158)",
-     "port/shims/host_paddec.c Set_Interface_Type"
-    ],
-    "title": "Pad model: host pad answers DualShock 2 pressure mode (id 0x79, kind 0x73), the recomp's pad 0x73 (kind 0x60)",
-    "description": "P158 parity: flpad_root/flpad_conf kind differs on every flip (native 0x73, recomp 0x60), the only pad-state difference left. host_paddec.c reports pad id 0x79 (pressure buttons), PS2Recomp's pad id 0x73 (analog, no pressure). Which one the game sees on hardware with a DualShock 2, and whether it reads the pressure values anywhere (kind bits 0x01/0x02/0x10), is UNVERIFIED: check in PCSX2 (pcsx2 MCP: ps2slot id and flpad_root+0x01 after boot) and pick the host default from that.",
-    "done_when": "The PS2 value is recorded with its address and source, the host shim answers it by default, and the title-path parity dumps show no flpad kind difference (or the reason it must differ is written down).",
-    "origin": "P158 parity harness (2026-11-28)"
-   },
-   {
     "id": "P159",
     "order": 78.97,
     "phase": "Q11",
@@ -1155,6 +1138,7 @@
    "P170",
    "P171",
    "P172",
+   "P173",
    "P23",
    "P24",
    "P25",
