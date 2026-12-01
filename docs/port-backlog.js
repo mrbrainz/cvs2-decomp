@@ -956,25 +956,6 @@
     "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
    },
    {
-    "id": "P174",
-    "order": 78.57,
-    "phase": "Q11",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P164"
-    ],
-    "row": "Port / 3D",
-    "read": [
-     "docs/native-port.md Native picture",
-     "port/FLIB.md Clay pipeline"
-    ],
-    "title": "Host plAMO* parsing and plVertexGetSize",
-    "description": "Implement the missing convertmodelmeshamo (plAMO* and ConvertModelMeshAMO*) and plVertexGetSize functions in port/shims/ from asm/nonmatchings/, with unit tests in port/tests/.",
-    "done_when": "make -C port test passes with unit tests covering AMO parsing, MLCLAY conversion (NormalModel, NormalModel2, WeightModel), and plVertexGetSize.",
-    "origin": "Split from P167 (2026-12-01)"
-   },
-   {
     "id": "P175",
     "order": 78.58,
     "phase": "Q11",
@@ -1179,6 +1160,7 @@
    "P171",
    "P172",
    "P173",
+   "P174",
    "P23",
    "P24",
    "P25",

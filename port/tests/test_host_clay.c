@@ -711,6 +711,238 @@ static void test_primitive_bounds(void) {
     CHECK(flCreateClayHandle(&c.ml, 0) == 0);
 }
 
+int plAMOGetModelNum(const void *amo);
+int plAMOGetMaterialNum(const void *amo);
+int plAMOSetMaterialData(const void *amo, int idx, void *dst);
+int plAMOGetMaterialListNum(const void *amo, int idx);
+int plAMOGetMaterialList(const void *amo, int idx, void *out);
+int plAMOCreateClayFromImage(FLMLClay *ml, const void *amo, int idx);
+int ConvertModelMeshAMO(FLMLClay *ml, const void *mesh);
+int plVertexGetSize(const void *kind_ptr);
+void flGetFrame(void *);
+void flReleaseFrame(void *);
+
+typedef struct {
+    unsigned char buf[4096];
+    int pos;
+} AmoBuf;
+
+static int amo_u32(AmoBuf *b, uint32_t v) {
+    int p = b->pos;
+    memcpy(b->buf + p, &v, 4);
+    b->pos += 4;
+    return p;
+}
+
+static int amo_f32(AmoBuf *b, float v) {
+    int p = b->pos;
+    memcpy(b->buf + p, &v, 4);
+    b->pos += 4;
+    return p;
+}
+
+static void amo_patch(AmoBuf *b, int off, uint32_t v) {
+    memcpy(b->buf + off, &v, 4);
+}
+
+static void test_amo_and_vertex_size(void) {
+    uint32_t kv[3];
+    AmoBuf a;
+    int off_model_sec, off_m0, off_m1, off_mat_sec, off_mat0, off_mat1, off_tex_sec, off_t0;
+    int off_attr, mat_list[2];
+    unsigned char mat_dst[0x4C];
+    FLMLClay ml;
+    unsigned char frame[8];
+    unsigned h;
+    float f;
+    uint32_t col_u32;
+
+    /* plVertexGetSize */
+    kv[0] = 0x35; kv[1] = 0; kv[2] = 3;
+    CHECK(plVertexGetSize(kv) == 3 * 0x24);
+    kv[0] = 0x25; kv[2] = 4;
+    CHECK(plVertexGetSize(kv) == 4 * 0x1C);
+    kv[0] = 0x235; kv[2] = 2;
+    CHECK(plVertexGetSize(kv) == 2 * 0x28);
+    kv[0] = 0x81; kv[2] = 2;
+    CHECK(plVertexGetSize(kv) == 2 * (12 + 16));
+    kv[0] = 0x8; kv[2] = 2;
+    CHECK(plVertexGetSize(kv) == 0);
+
+    /* Synthetic AMO container: model section (2 meshes), material section (2), texture section (1) */
+    memset(&a, 0, sizeof a);
+    amo_u32(&a, 1 | 2 | 4); amo_u32(&a, 3); amo_u32(&a, 0xC);
+
+    /* Section 1: models (2) */
+    off_model_sec = a.pos;
+    amo_u32(&a, 1); amo_u32(&a, 2); amo_u32(&a, 0);
+
+    /* Model 0: NormalModel (0xDF00), 2 strips (mat 0 culled, mat 1 two-sided), 3 verts */
+    off_m0 = a.pos;
+    amo_u32(&a, 0xDF02); amo_u32(&a, 7); amo_u32(&a, 0);
+    off_attr = a.pos; amo_u32(&a, 0x100); amo_u32(&a, 2); amo_u32(&a, 0); /* prims */
+    amo_u32(&a, 0x80000003u); amo_u32(&a, 0); amo_u32(&a, 1); amo_u32(&a, 2);
+    amo_u32(&a, 3u);          amo_u32(&a, 2); amo_u32(&a, 1); amo_u32(&a, 0);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+
+    off_attr = a.pos; amo_u32(&a, 0x200); amo_u32(&a, 2); amo_u32(&a, 0); /* matlist */
+    amo_u32(&a, 0); amo_u32(&a, 1);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+
+    off_attr = a.pos; amo_u32(&a, 0x400); amo_u32(&a, 2); amo_u32(&a, 0); /* matidx */
+    amo_u32(&a, 0); amo_u32(&a, 1);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+
+    off_attr = a.pos; amo_u32(&a, 0x800); amo_u32(&a, 3); amo_u32(&a, 0); /* pos */
+    amo_f32(&a, 1.0f); amo_f32(&a, 2.0f); amo_f32(&a, 3.0f);
+    amo_f32(&a, 4.0f); amo_f32(&a, 5.0f); amo_f32(&a, 6.0f);
+    amo_f32(&a, 7.0f); amo_f32(&a, 8.0f); amo_f32(&a, 9.0f);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+
+    off_attr = a.pos; amo_u32(&a, 0x1000); amo_u32(&a, 3); amo_u32(&a, 0); /* normal */
+    amo_f32(&a, 0.0f); amo_f32(&a, 0.0f); amo_f32(&a, 1.0f);
+    amo_f32(&a, 0.0f); amo_f32(&a, 1.0f); amo_f32(&a, 0.0f);
+    amo_f32(&a, 1.0f); amo_f32(&a, 0.0f); amo_f32(&a, 0.0f);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+
+    off_attr = a.pos; amo_u32(&a, 0x4000); amo_u32(&a, 3); amo_u32(&a, 0); /* st */
+    amo_f32(&a, 0.25f); amo_f32(&a, 0.5f);
+    amo_f32(&a, 0.75f); amo_f32(&a, 0.5f);
+    amo_f32(&a, 0.5f);  amo_f32(&a, 1.0f);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+
+    off_attr = a.pos; amo_u32(&a, 0x8000); amo_u32(&a, 3); amo_u32(&a, 0); /* color */
+    amo_f32(&a, 255.0f); amo_f32(&a, 128.0f); amo_f32(&a, 64.0f); amo_f32(&a, 32.0f);
+    amo_f32(&a, 10.0f);  amo_f32(&a, 20.0f);  amo_f32(&a, 30.0f); amo_f32(&a, 40.0f);
+    amo_f32(&a, 1.0f);   amo_f32(&a, 2.0f);   amo_f32(&a, 3.0f);  amo_f32(&a, 4.0f);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    amo_patch(&a, off_m0 + 8, (uint32_t)(a.pos - off_m0));
+
+    /* Model 1: NormalModel2 (0x9F00, no ST, single material) */
+    off_m1 = a.pos;
+    amo_u32(&a, 0x9F02); amo_u32(&a, 6); amo_u32(&a, 0);
+    off_attr = a.pos; amo_u32(&a, 0x100); amo_u32(&a, 1); amo_u32(&a, 0);
+    amo_u32(&a, 3u); amo_u32(&a, 0); amo_u32(&a, 1); amo_u32(&a, 2);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x200); amo_u32(&a, 1); amo_u32(&a, 0);
+    amo_u32(&a, 0);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x400); amo_u32(&a, 1); amo_u32(&a, 0);
+    amo_u32(&a, 0);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x800); amo_u32(&a, 3); amo_u32(&a, 0);
+    a.pos += 3 * 12;
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x1000); amo_u32(&a, 3); amo_u32(&a, 0);
+    a.pos += 3 * 12;
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x8000); amo_u32(&a, 3); amo_u32(&a, 0);
+    a.pos += 3 * 16;
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    amo_patch(&a, off_m1 + 8, (uint32_t)(a.pos - off_m1));
+    amo_patch(&a, off_model_sec + 8, (uint32_t)(a.pos - off_model_sec));
+
+    /* Section 2: materials (2) */
+    off_mat_sec = a.pos;
+    amo_u32(&a, 2); amo_u32(&a, 2); amo_u32(&a, 0);
+    off_mat0 = a.pos;
+    amo_u32(&a, 0); amo_u32(&a, 0); amo_u32(&a, 0);
+    a.pos += 0x104;
+    setf(a.buf, off_mat0 + 0xC + 0x00, 0.1f, 0.2f, 0.3f, 1.0f); /* specular */
+    setf(a.buf, off_mat0 + 0xC + 0x10, 0.5f, 0.6f, 0.7f, 0.8f); /* diffuse */
+    setf(a.buf, off_mat0 + 0xC + 0x20, 0.2f, 0.2f, 0.2f, 1.0f); /* ambient */
+    f = 16.0f; memcpy(a.buf + off_mat0 + 0xC + 0x30, &f, 4);
+    amo_patch(&a, off_mat0 + 0xC + 0x34, 1); /* has_tex */
+    amo_patch(&a, off_mat0 + 0xC + 0x100, 0); /* tex_idx */
+    amo_patch(&a, off_mat0 + 8, (uint32_t)(a.pos - off_mat0));
+
+    off_mat1 = a.pos;
+    amo_u32(&a, 0); amo_u32(&a, 0); amo_u32(&a, 0);
+    a.pos += 0x104;
+    amo_patch(&a, off_mat1 + 0xC + 0x34, 0); /* has_tex = 0 */
+    amo_patch(&a, off_mat1 + 8, (uint32_t)(a.pos - off_mat1));
+    amo_patch(&a, off_mat_sec + 8, (uint32_t)(a.pos - off_mat_sec));
+
+    /* Section 4: textures (1) */
+    off_tex_sec = a.pos;
+    amo_u32(&a, 4); amo_u32(&a, 1); amo_u32(&a, 0);
+    off_t0 = a.pos;
+    amo_u32(&a, 0); amo_u32(&a, 0); amo_u32(&a, 0x10);
+    amo_u32(&a, 0x12345u);
+    amo_patch(&a, off_tex_sec + 8, (uint32_t)(a.pos - off_tex_sec));
+
+    CHECK(plAMOGetModelNum(a.buf) == 2);
+    CHECK(plAMOGetMaterialNum(a.buf) == 2);
+    CHECK(plAMOGetMaterialListNum(a.buf, 0) == 2);
+    CHECK(plAMOGetMaterialList(a.buf, 0, mat_list) == 1 && mat_list[0] == 0 && mat_list[1] == 1);
+    CHECK(plAMOSetMaterialData(a.buf, 0, mat_dst) == 1);
+    CHECK(*(int32_t *)(mat_dst + 0x44) == 0x12345 && *(int32_t *)(mat_dst + 0x48) == 16);
+    CHECK(NEAR(rdf(mat_dst, 0x04), 0.5f, 1e-6f) && NEAR(rdf(mat_dst, 0x24), 0.1f, 1e-6f));
+    CHECK(plAMOSetMaterialData(a.buf, 1, mat_dst) == 1 && *(int32_t *)(mat_dst + 0x44) == 0);
+
+    flInitialize();
+    flGetFrame(frame);
+    memset(&ml, 0, sizeof ml);
+    CHECK(plAMOCreateClayFromImage(&ml, a.buf, 0) == 1);
+    CHECK(ml.type == (0x21000u | 0x400000u) && ml.kind == 0x35u && ml.nprim == 2 && ml.nvert == 3 && ml.nmatlist == 2);
+    CHECK(ml.vbytes == 3 * 0x24 && ml.pbytes == (2 + 6 + 2) * 2);
+    CHECK(((const uint16_t *)ml.prims)[0] == 0x8003u && ((const uint16_t *)ml.prims)[1] == 0);
+    CHECK(((const uint16_t *)ml.prims)[5] == 0x4003u && ((const uint16_t *)ml.prims)[6] == 1);
+    memcpy(&col_u32, (const unsigned char *)ml.verts + 0x18, 4);
+    CHECK(col_u32 == 0x20FF8040u);
+    flSystemRenderState = 0x102;
+    h = flCreateClayHandle(&ml, 6);
+    CHECK(h != 0 && port_clay(h)->nmat == 2 && port_clay(h)->ntri == 2);
+    flReleaseClayHandle(h);
+
+    memset(&ml, 0, sizeof ml);
+    CHECK(plAMOCreateClayFromImage(&ml, a.buf, 1) == 1);
+    CHECK(ml.type == 0x21000u && ml.kind == 0x25u && ml.nprim == 1 && ml.nvert == 3 && ml.vbytes == 3 * 0x1C);
+    flReleaseFrame(frame);
+
+    /* WeightModel (0x3DF00) */
+    memset(&a, 0, sizeof a);
+    off_m0 = a.pos;
+    amo_u32(&a, 0x3DF02); amo_u32(&a, 8); amo_u32(&a, 0);
+    off_attr = a.pos; amo_u32(&a, 0x100); amo_u32(&a, 1); amo_u32(&a, 0);
+    amo_u32(&a, 3u); amo_u32(&a, 0); amo_u32(&a, 1); amo_u32(&a, 2);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x400); amo_u32(&a, 1); amo_u32(&a, 0);
+    amo_u32(&a, 0);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x800); amo_u32(&a, 3); amo_u32(&a, 0);
+    a.pos += 3 * 12;
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x1000); amo_u32(&a, 3); amo_u32(&a, 0);
+    a.pos += 3 * 12;
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x4000); amo_u32(&a, 3); amo_u32(&a, 0);
+    a.pos += 3 * 8;
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x8000); amo_u32(&a, 3); amo_u32(&a, 0);
+    a.pos += 3 * 16;
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x10000); amo_u32(&a, 3); amo_u32(&a, 0); /* weights */
+    amo_u32(&a, 2); amo_u32(&a, 0); amo_f32(&a, 50.0f); amo_u32(&a, 1); amo_f32(&a, 50.0f);
+    amo_u32(&a, 1); amo_u32(&a, 2); amo_f32(&a, 100.0f);
+    amo_u32(&a, 0);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+    off_attr = a.pos; amo_u32(&a, 0x20000); amo_u32(&a, 1); amo_u32(&a, 0); /* matrix indices */
+    amo_u32(&a, 3); amo_u32(&a, 5); amo_u32(&a, 7); amo_u32(&a, 9);
+    amo_patch(&a, off_attr + 8, (uint32_t)(a.pos - off_attr));
+
+    flGetFrame(frame);
+    memset(&ml, 0, sizeof ml);
+    CHECK(ConvertModelMeshAMO(&ml, a.buf) == 1);
+    CHECK(ml.type == (0x21000u | 0x100000u) && ml.kind == 0x235u && ml.vbytes == 3 * 0x28);
+    CHECK(((const uint16_t *)ml.prims)[1] == 0x0507u && ((const uint16_t *)ml.prims)[2] == 0x0900u);
+    memcpy(&col_u32, (const unsigned char *)ml.verts + 0x24, 4);
+    CHECK(col_u32 == 0x7F7F0000u);
+    memcpy(&col_u32, (const unsigned char *)ml.verts + 0x28 + 0x24, 4);
+    CHECK(col_u32 == 0x0000FF00u);
+    flReleaseFrame(frame);
+}
+
 int main(void) {
     test_shader_select();
     test_vertex();
@@ -723,6 +955,7 @@ int main(void) {
     test_ctx2_order();
     test_mixed_scene_depth();
     test_primitive_bounds();
+    test_amo_and_vertex_size();
     if (fails) { fprintf(stderr, "test_host_clay: %d failures\n", fails); return 1; }
     printf("test_host_clay: OK\n");
     return 0;
