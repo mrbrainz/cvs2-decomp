@@ -106,14 +106,6 @@ static void crash(int sig) {          /* fail visibly: frame, last hole, host ba
     _exit(3);
 }
 
-#ifdef __EMSCRIPTEN__
-/* P130/P149: the attract ranking draws 3D models; their asset parsing (plAMO*, clay) is the native picture work
-   (P154) and without it the body reads null model pointers, so the matched draw body is replaced (tools/wasm_fix.py STAND_INS) and counted as a hole. */
-void draw_work_model_sub(PLW *wk, s32 mode) {
-    (void)wk; (void)mode;
-    port_asm_hole("draw_work_model_sub[stand-in]");
-}
-#endif
 
 /* ---- title-entry boundary --------------------------------------------------------------------------- */
 static uint64_t fnv(const void *p, size_t n) {
