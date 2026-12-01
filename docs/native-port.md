@@ -333,8 +333,8 @@ plugins as they are, but means writing flib's packet builders, which the shims r
 ### Native fight (P167, 2026-12-01)
 
 - **Reaches and finishes the P68 fight.** The native slice (wasm2c) runs the whole P68 script to frame 2600 with 0
-  holes: Sys mode, fight nodes and the Sys hash equal the recomp's `trace.csv` on every flip (2,589 flips compared);
-  both PLW hashes still differ from flip 1555 (order select, not traced; P176). Four causes stopped it before:
+  holes: Sys mode, fight nodes, the Sys hash and both PLW hashes equal the recomp's `trace.csv` on every flip (2,589
+  flips compared; the PLW hashes since P176, below). Four causes stopped it before:
   - **System memory handles.** `host_mem.c` had 512; `mflInit` gives `plmemInit` 0x3000 (`src/mflinit.c`). The fight
     holds 686 at once (host clay copies every MLCLAY into one, P175). Now 0x3000; `PORT_BOOT_TRACE` prints the peak.
   - **Dispatch through a parameterless function.** `stage_wk_move(void) { stage_wk_jmp_tbl__170[stage_type](); }`
@@ -349,10 +349,26 @@ plugins as they are, but means writing flib's packet builders, which the shims r
     `check_until()` got `port_live_arg` 0 and wrote address 1 (frame 1856). Static definitions now take part per TU
     (2,237 direct sites, was 1,934), and a TU prototype `f(void);` of a rewritten callee becomes `f();`
     (`ad_35E570` `Push_work`).
+- **PLW parity (P176).** The PLWs were never different in content: dumps at flips 1553-1557, 1600, 1780 and 2000
+  (`PORT_BOOT_RAMDUMP` against `CVS2_PROBE_RAMDUMP`) differ only in frame-heap pointers, first PLW+0x54C `data_base`
+  (`load_player`, `RAM_FREE_WORK_START` + slot * 0x180000 + 0x200000) at 1555, later +0xB8 `frame`, +0x160-0x178 box
+  tables, +0x3A0-0x3A8, +0x4B4-0x4C0 (em_read 0x185060 script pointers), always native = recomp + 0x3BB8C0. Two causes:
+  - **0x680 bytes missing from the frame heap.** The retail `ps2CriadxInit` (called by `flInitialize` at 0x135718)
+    takes `flAllocMemory((0x20 + 1) * 40 + 0x140)` = 0x668 bytes (0x680 aligned) for the ADX file cache
+    (`dv_fcprm`+0x8); the host shim (host_snd.c) never did, so everything after sat 0x680 lower (recomp
+    `RAM_KEEP_WORK_START` 0x800680, `adxw` 0x1180680). `port_flInitialize` (guest_main.c) now takes the block.
+  - **Host heap base.** The PS2 frame heap is 0x1700000 bytes from 0x800000 (recomp `flFMS` 0x45F1F0: mem 0x800000,
+    top 0x1F00000); the native one is a host `malloc` block. `port_mem_guest_addr` (host_mem.c) maps a heap pointer
+    to its PS2 address, and the slice's PLW hash applies it at the PLW pointer fields (PLW.txt types with `*`, plus
+    +0x4B4-0x4C0). Only there: packed bytes such as Sys mode 0x01020102 or PLW+0x520 0x00FFFF03 fall in the host
+    heap's range too, and mapping every word broke the Sys hash from flip 1. `parity.py ram` still leaves heap
+    pointers uncompared.
 - **Picture.** Frames 1780-2598 draw the ice stage (st05 clay: 90,618 `flExecuteClay` calls over frames 1772-2600;
   effect models through `cpExecuteClay`, 777 calls, 1,890 `flps0600` triangles; neither runs before the fight), both
-  fighters (flTransSS tiles), the HUD and effects; against the recomp's frame 2000 the scene matches but hit-effect timing and the FIRST ATTACK sign
-  differ (the PLW divergence above).
+  fighters (flTransSS tiles), the HUD and effects; the hit effects and the FIRST ATTACK sign are the recomp's three frames later: native `shot_N` (taken
+  before flip N+1) shows what the probe's PNG of flip N+3 shows (native 1997 = recomp 2000: sign entering, spark and
+  Ryu's pose; native 1776-1778 closest to recomp 1780). The game state is equal flip by flip, so this is where each
+  side captures its picture, not a state difference (P176).
 - **CPU = `PORT_GPU=1` in the fight.** Region-clamped and point-sampled textures had stayed on the interpolated GPU
   path: 232-741 pixels a fight frame differed on the fighters. Native sprites (snap 4) now repeat `sample()` for
   point sampling too, and region-clamped sprites and triangles (snap 4 and 5) send u, v as texels of the whole
@@ -378,7 +394,8 @@ The slice records what the probe records, so one pad script run on both can be c
 
 - **Trace.** `PORT_BOOT_STATE_HASH=trace.csv` writes the probe's `CVS2_PROBE_STATE_HASH` columns (Sys mode, fight
   nodes, FNV-1a of Sys 0x15A bytes and of each PLW) before each flip, numbered from 1 like the probe's flips. A word
-  that points into a symbol the host defines (SystemWork, Psw, ...) hashes as the PS2 address it stands for.
+  that points into a symbol the host defines (SystemWork, Psw, ...) hashes as the PS2 address it stands for, and a
+  PLW pointer field that points into the frame heap as its PS2 heap address (P176, "Native fight").
 - **Dumps.** `PORT_BOOT_RAMDUMP=prefix PORT_BOOT_RAMDUMP_FRAMES=n,...` writes the data block 0x37C780-0x56B300 at
   its PS2 addresses with the live copy of each host-defined symbol at its own (`port_guest_shadows`, generated by
   `guest_image.py`), for the probe's `CVS2_PROBE_RAMDUMP` of the same flips.
@@ -442,7 +459,7 @@ native run stays in character select (Sys mode 01010102, the recomp 02010102) an
 nodes 0 from 1770). The esel functions wait for their match (D38, user decision), then models (P167). 2026-11-30, with
 `esel_init_sub` matched: Sys mode is equal to flip 1768 and both PLW hashes and fight nodes to 1554; the native run
 leaves character select at frame 1376-1378 and then stays in order select at the `oder_sel_sub` hole (first frame
-1554; native 01020102, recomp 02020102 from 1769). 2026-11-30, with `oder_sel_sub` matched (try/scratch/d38f/fight): order select completes (both order steps 3 at frame 1556); Sys mode equal to 1768, PLW hashes to 1554, Sys hash differs from 1726; native reaches the fight mode 02020102 at frame 2213 (recomp 1769, cause of the 444-frame delay not traced) and stops at 2217 on a write to address 0x2 after the fight holes `oshi_check`, `sign_control`, `camera_set_on_player_grid`, `cptrans_shd` (`dm03_id06_move` at 1941). The delay was `Game_demo_cut`, matched `void` so its result (the versus-screen skip) read 0 natively; with the demo_cut wrappers returning their value (a4d6f588; class D39) Sys mode and fight nodes are equal on every flip to 1771 and the run stops at 1772 on the same write. 2026-12-01 (P167): the run goes on to frame 2600 with Sys mode, fight nodes and the Sys hash equal on every flip ("Native fight (P167)"). The figures above are the runs before those changes. New causes
+1554; native 01020102, recomp 02020102 from 1769). 2026-11-30, with `oder_sel_sub` matched (try/scratch/d38f/fight): order select completes (both order steps 3 at frame 1556); Sys mode equal to 1768, PLW hashes to 1554, Sys hash differs from 1726; native reaches the fight mode 02020102 at frame 2213 (recomp 1769, cause of the 444-frame delay not traced) and stops at 2217 on a write to address 0x2 after the fight holes `oshi_check`, `sign_control`, `camera_set_on_player_grid`, `cptrans_shd` (`dm03_id06_move` at 1941). The delay was `Game_demo_cut`, matched `void` so its result (the versus-screen skip) read 0 natively; with the demo_cut wrappers returning their value (a4d6f588; class D39) Sys mode and fight nodes are equal on every flip to 1771 and the run stops at 1772 on the same write. 2026-12-01 (P167): the run goes on to frame 2600 with Sys mode, fight nodes and the Sys hash equal on every flip ("Native fight (P167)"); 2026-12-01 (P176): both PLW hashes too. The figures above are the runs before those changes. New causes
 in the dumps at 790-795, besides the title-path ones:
 
 | Data | Cause |

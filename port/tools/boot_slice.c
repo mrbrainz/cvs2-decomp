@@ -239,6 +239,7 @@ extern unsigned char Work_chain_top[];
 extern const struct port_guest_shadow { uint32_t at, size; const unsigned char *live; } port_guest_shadows[];
 #endif
 void stage_wk_move(void);
+uintptr_t port_mem_guest_addr(uintptr_t p);   /* host_mem.c */
 static FILE *state_trace;
 
 static void ram_dump(const char *tag) {
@@ -260,8 +261,20 @@ static void ram_dump(const char *tag) {
 }
 
 /* FNV-1a of n bytes at p with each aligned word that points into a host-defined block symbol taken as the PS2
-   address it stands for (PLW+0x4EC holds &Psw[...]): the hashes then mean what the probe's mean */
-static uint64_t guest_fnv(const void *p, size_t n) {
+   address it stands for (PLW+0x4EC holds &Psw[...]), and each word that points into the frame heap
+   (flAllocMemory: PLW+0x54C data_base and the frame, box and script pointers into it) taken as its PS2 heap
+   address (port_mem_guest_addr, P176): the hashes then mean what the probe's mean. Heap words are translated only
+   at heap_ptrs offsets: packed bytes such as Sys mode 0x01020102 or PLW+0x520 0x00FFFF03 fall inside the host heap's
+   address range too. plw_ptrs = the pointer fields of include/fields/PLW.txt (types with '*', function pointers
+   left out: those are table indices) and the em_read script pointers +0x4B4-0x4C0 (0x185060), 0-terminated. */
+static const uint16_t plw_ptrs[] = {
+    0x014, 0x018, 0x02C, 0x0A0, 0x0B8, 0x160, 0x164, 0x168, 0x16C, 0x170, 0x174, 0x178, 0x384, 0x388, 0x38C, 0x390,
+    0x394, 0x398, 0x39C, 0x3A0, 0x3A4, 0x3A8, 0x3AC, 0x3B0, 0x4B4, 0x4B8, 0x4BC, 0x4C0, 0x4EC, 0x4F0, 0x54C, 0};
+static int heap_ptr_at(const uint16_t *list, size_t off) {
+    for (; *list; list++) if (*list == off) return 1;
+    return 0;
+}
+static uint64_t guest_fnv(const void *p, size_t n, const uint16_t *heap_ptrs) {
     static unsigned char copy[0x5D0];
     size_t i;
     if (n > sizeof copy) n = sizeof copy;
@@ -277,9 +290,11 @@ static uint64_t guest_fnv(const void *p, size_t n) {
                 memcpy(copy + i, &w, 4);
                 break;
             }
+        if (!sh->at && heap_ptrs && heap_ptr_at(heap_ptrs, i) && (w = (uint32_t)port_mem_guest_addr(w)) != 0)
+            memcpy(copy + i, &w, 4);                                     /* frame heap (P176) */
     }
 #else
-    (void)i;
+    (void)i; (void)heap_ptrs; (void)heap_ptr_at;
 #endif
     return fnv(copy, n);
 }
@@ -318,8 +333,8 @@ static void parity_on_flip(void) {
         }
         if (!handlers) nodes = 0;
         fprintf(state_trace, "%u,%08x,%08x,%u,%016llx,%016llx,%016llx,-\n", n, 0x49D370u, mode, nodes,
-                (unsigned long long)guest_fnv(SystemWork, 0x15A), (unsigned long long)guest_fnv(player_work, 0x5D0),
-                (unsigned long long)guest_fnv(&player_work[1], 0x5D0));
+                (unsigned long long)guest_fnv(SystemWork, 0x15A, NULL), (unsigned long long)guest_fnv(player_work, 0x5D0, plw_ptrs),
+                (unsigned long long)guest_fnv(&player_work[1], 0x5D0, plw_ptrs));
     }
 }
 

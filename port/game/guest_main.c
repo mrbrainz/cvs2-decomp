@@ -16,6 +16,11 @@ int port_flInitialize(int width, int height) {
     (void)width;
     (void)height;
     if (!flInitialize()) return 0;
+    /* The retail ps2CriadxInit (asm ps2criadxinit, called by flInitialize 0x135718) takes the ADX file cache from the
+       frame heap: flAllocMemory((0x20 + 1) * 40 + 0x140) = 0x668 bytes (0x680 aligned) into dv_fcprm+0x8. The host
+       ADX (host_snd.c) needs no cache, but without the block every later frame-heap address sat 0x680 below the
+       PS2's (RAM_KEEP_WORK_START 0x800680 on the PS2, the recomp dump at flip 1556): P176. */
+    flAllocMemory((0x20 + 1) * 40 + 0x140);
     mlPADInitialize();
     plmalloc = (int (*)(int))flAllocMemory;
     plfree = free;

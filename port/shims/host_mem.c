@@ -47,6 +47,13 @@ static void *fms_alloc(int size, int from_top) {
     flFMS.bottom += n;
     return (void *)(flFMS.bottom - n);
 }
+/* P176: the PS2 address a frame-heap pointer stands for. The PS2 heap is the same 0x1700000-byte bump allocator
+   from 0x800000 (flFMS 0x45F1F0 in a recomp dump: mem 0x800000, top 0x1F00000), so the same allocations sit at the
+   same offsets; 0 when the address is not in the heap. Parity hashes and dumps use it (boot_slice.c guest_fnv). */
+uintptr_t port_mem_guest_addr(uintptr_t p) {
+    if (!fms_block || p < flFMS.bottom0 || p >= flFMS.top0) return 0;
+    return 0x800000u + (p - flFMS.bottom0);
+}
 void *flAllocMemory(int size) { return fms_alloc(size, 0); }
 void *flAllocMemoryS(int size) { return fms_alloc(size, 1); }
 int flGetFrame(FMSFrame *f) { fms_check(); f->ptr = flFMS.bottom; f->index = 0; return 1; }
