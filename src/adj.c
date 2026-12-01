@@ -417,7 +417,61 @@ void adj_model_003(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/adj", adj_model_004);
+extern f32 adj_model_014_pos[2][2][2];
+void adj_model_004(void *arg0);
+void adj_model_004(void *arg0) {
+    u8 *w = (u8 *)arg0;
+    s8 st = *(s8 *)(w + 4);
+    s8 v;
+    s8 t;
+    s32 n;
+    switch (st) {
+    case 0:
+        *(s8 *)(w + 4) = st + 1;
+        *(s8 *)(w + 2) = 1;
+        *(s32 *)(w + 0x28) |= 0x400;
+        *(f32 *)(w + 0x30) = adj_model_014_pos[*(s8 *)(w + 0x20)][*(u8 *)(w + 0x21)][0];
+        *(f32 *)(w + 0x34) = adj_model_014_pos[*(s8 *)(w + 0x20)][*(u8 *)(w + 0x21)][1];
+    case 1:
+        if (op_dead_check(w) == 0) {
+            if (*(s16 *)((u8 *)Sys + 0xC) == 1) {
+                *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
+            } else {
+                *(struct v4 *)(w + 0x60) = *(struct v4 *)(op_argb_tbl + 20);
+            }
+            v = display_adjust_buff[*(s8 *)(w + 0x20)];
+            v = (v < 0) ? (s8)-v : v;
+            switch (*(u8 *)(w + 0x21)) {
+            case 0:
+                if (*(s32 *)(w + 0x90) != (n = (s8)((s8)(v % 10) + 12))) {
+                    cs_snd_cur2(0);
+                    *(s32 *)(w + 0x90) = n;
+                    *(s16 *)(w + 0x88) = *(s16 *)(w + 0x90);
+                    *(u8 **)(w + 0x2C) = model_work + 0x40;
+                }
+                break;
+            case 1:
+                t = v / 10;
+                if (t != 0) {
+                    *(s8 *)(w + 2) = 1;
+                    if (*(s32 *)(w + 0x90) != (n = (s8)(t + 12))) {
+                        cs_snd_cur2(0);
+                        *(s32 *)(w + 0x90) = n;
+                        *(s16 *)(w + 0x88) = *(s16 *)(w + 0x90);
+                        *(u8 **)(w + 0x2C) = model_work + 0x40;
+                    }
+                } else {
+                    *(s8 *)(w + 2) = 0;
+                }
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 void adj_model_005(void *arg0);
 void adj_model_005(void *arg0) {
