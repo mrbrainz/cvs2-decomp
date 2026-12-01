@@ -2482,9 +2482,37 @@ static void ending_mes_sub2(s8 arg0) {
     dm_mes_put00(p->a, 1, p->c);
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put);
+extern void nfDisp(char *, f32, f32, f32);
+static void dm_mes_choi_ck(s16 arg0, s16 arg1);
+void dm_mes_name_set(char *str, s32 x, s32 y);
+void dm_mes_put(s32 a0, s32 a1, f32 *a2);
+void dm_mes_put(s32 a0, s32 a1, f32 *a2) {
+    extern u8 * RAM_FREE_WORK_START;
+    char buf[0x50];
+    s32 *p;
+    s32 t;
+    s16 cnt;
+    s16 x;
+    s16 y;
+    s16 i;
+    t = *(s32 *)(RAM_FREE_WORK_START + 0x4A9004);
+    cnt = *(s8 *)((u8 *)((s32)(RAM_FREE_WORK_START + t) + 0x4A9000) + a0);
+    p = (s32 *)*(s32 *)(RAM_FREE_WORK_START + 0x4A9000);
+    p = (s32 *)(RAM_FREE_WORK_START + ((s32 *)(RAM_FREE_WORK_START + (s32)p + 0x4A9000))[a0] + 0x4A9000);
+    nfSetColor(a1);
+    x = a2[0];
+    y = a2[1];
+    for (i = 0; i < cnt; i++) {
+        strcpy(buf, (char *)(RAM_FREE_WORK_START + *p + 0x4A9000));
+        dm_mes_name_set(buf, x, y);
+        dm_mes_choi_ck(a0, i);
+        nfDisp(buf, x, y, a2[2]);
+        y += 0x18;
+        p++;
+    }
+}
 
-void dm_mes_put(s32, s32, f32 *);
+void dm_mes_put(s32 a0, s32 a1, f32 *a2);
 M2C_UNK dm_mes_put00(s32 a0, s64 a1, M2C_UNK a2) {
     f32 sp10[3];
 
@@ -2525,7 +2553,6 @@ void draw_dm_mes(void) {
 }
 
 extern s32 no2code2(void *, char *);
-extern void nfDisp(char *, f32, f32, f32);
 extern u8 PlayerName[];
 extern char anon_1088[];
 extern char anon_1089[];
@@ -2585,7 +2612,6 @@ void dm_mes_name_set(char *str, s32 x, s32 y) {
     }
 }
 
-static void dm_mes_choi_ck(s16 arg0, s16 arg1);
 static void dm_mes_choi_ck(s16 arg0, s16 arg1) {
     if ((arg0 == 0xE7) && (arg1 == 1)) {
         nfSetColor(0xA);
