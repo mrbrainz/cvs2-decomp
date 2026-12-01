@@ -28,7 +28,7 @@ Build 2bf9a29, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | Accuracy | ✅ Done | 3 of 3 | `██████████` |
 | Native slice | 🚧 In progress | 20 of 21 | `█████████░` |
 | Port 3D | ✅ Done | 4 of 4 | `██████████` |
-| Native source port (target: no PS2Recomp) | 🚧 In progress | 16 of 26 | `██████░░░░` |
+| Native source port (target: no PS2Recomp) | 🚧 In progress | 17 of 26 | `██████░░░░` |
 | PSP target (post-decomp) | ⬜ Planned | 0 of 10 | `░░░░░░░░░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 13 | `███████░░░` |
 | Playable desktop game | 🚧 In progress | 23 of 32 | `███████░░░` |
