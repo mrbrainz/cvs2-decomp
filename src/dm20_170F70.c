@@ -4,6 +4,7 @@ void dm20_01_work_move_01_01(PLW *wk); /* D16: a0 accesses fit PLW */
 void dm20_01_work_move_05(PLW *wk); /* D16: a0 accesses fit PLW */
 PLW *Pull_work(s32 parent, s32 kind, s32 mode); /* D16: object work (handler at PLW.move 0x10); pull.c returns it as void * */
 #include "m2c.h"
+static void dm20_01_mes_move(void);
 static void dm20_01_cam_move(void);
 s32 Push_work();
 static void dm20_01_work_die();
@@ -258,7 +259,40 @@ static void dm20_01_mes_init(PLW *wk) {
     nfInit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_mes_move);
+extern s8 reload_flag;
+void dm_mes_put00(s32, s32, s32);
+static void dm20_01_mes_move(void) {
+    s16 idx;
+    SYS *s;
+    s32 t1;
+    s8 *e;
+    u8 **rp;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) == 1) {
+        idx = 3;
+    } else {
+        idx = *(&player_work->unk_518[0x15] + (Sys->unk_03B[0xD6] * 0x5D0)) - 1;
+    }
+    if (M2C_FIELD(Sys, s16 *, 0xA) >= 0) {
+        if (--M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+            rp = (u8 **)(dm20_01_mes_tbl + idx * 4);
+            M2C_FIELD(Sys, s16 *, 0xC) += 1;
+            M2C_FIELD(Sys, s16 *, 0xA) = *(s16 *)(*rp + M2C_FIELD(Sys, s16 *, 0xC) * 4);
+            if (M2C_FIELD(s = Sys, s16 *, 0xA) < 0) {
+                return;
+            }
+            t1 = (M2C_FIELD(s, s16 *, 0xC) * 4 + *(s8 **)(dm20_01_mes_tbl + idx * 4))[3] - 1;
+            if (t1 > 0) {
+                M2C_FIELD(s, s8 *, 0x162) = t1 + *(&player_work->unk_548 + (s->unk_03B[0xD6] * 0x5D0)) * 3;
+                reload_flag = 9;
+            }
+        }
+        e = *(s8 **)(dm20_01_mes_tbl + idx * 4); e = (s8 *)((M2C_FIELD(Sys, s16 *, 0xC) << 2) + (s32)e);
+        if (e[3] >= 0) {
+            dm_mes_put00((s16) ((u8 *)e)[2], 1, 0);
+        }
+    }
+}
 
 static void dm20_01_work_move(PLW *wk);
 extern s8 *dm20_01_set_tbl[1];

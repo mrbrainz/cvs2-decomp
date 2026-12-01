@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+static s32 recover_hp_calc_s(PLW *wk);
 void training_check(void);
 s32 VersusResult();
 void replay_save();
@@ -1634,7 +1635,45 @@ static void pl_hp_recover(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc);
 
-INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc_s);
+extern s16 bonus_pts_tbl__1051[4];
+static s32 recover_hp_calc_s(PLW *wk) {
+    SYS *s = Sys;
+    s32 t;
+    s32 m;
+    s32 pts;
+    s32 c;
+    s32 n;
+    s32 a;
+
+    if (s->unk_033[6] == 3) {
+        return 0;
+    }
+    if (*(s16 *)((u8 *)s + 0x10C) >= 0) {
+        t = (s32)(10.0f * ((2.0f * (f32)*(s16 *)((u8 *)s + 0x10C)) / (f32)*(s16 *)((u8 *)&round_timer_type_tbl + s->unk_033[6] * 2)));
+    } else {
+        t = 0;
+    }
+    t = (s16)t;
+    c = wk->unk_518[0x17];
+    m = c * 5;
+    m = (s16)(100 - m);
+    if (m < 10) {
+        m = 10;
+    }
+    pts = t * 100;
+    a = m * 100;
+    a = pts + a;
+    pts = (s16)((s16)a + bonus_pts_tbl__1051[*((s8 *)s + 0x1E0) & 3]);
+    if (s->unk_03B[0x13] == 1) {
+        n = c + 1;
+        if (n % 50 == 0) {
+            pts = (s16)(pts + (s16)((s16)pts / 2));
+        } else if (n % 10 == 0) {
+            pts = (s16)(pts + (s16)((s16)pts / 5));
+        }
+    }
+    return pts;
+}
 
 static void complete_check();
 static void stage_clr_check(PLW *arg0, void *arg1) {

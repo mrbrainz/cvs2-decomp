@@ -11,9 +11,49 @@ void dm09_02_move(PLW *wk) {
     dm09_02_move_jp__38[wk->unk_023]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0000);
-
 static void scale_z_move00(void *arg0);
+extern u8 dm09_02_0000_scl[];
+extern s16 dm09_02_0000_tm[];
+void dm09_02_0000(PLW *wk);
+void dm09_02_0000(PLW *wk) {
+    s8 temp_a1;
+    s32 i;
+    u8 *q;
+
+    wk->timer2 += 1;
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->unk_002 = 1;
+        wk->step = 0;
+        wk->unk_006 = 0;
+        wk->unk_005 = 0;
+        wk->unk_022 = 0;
+    case 1:
+        scale_z_move00(wk);
+        if (wk->timer2 >= dm09_02_0000_tm[wk->unk_022]) {
+            wk->unk_022 += 1;
+            if (wk->unk_022 >= 5) {
+                wk->unk_004 += 1;
+                wk->unk_002 = 0;
+                return;
+            }
+            i = wk->unk_022;
+            wk->unk_070 = (*(f32 *)(dm09_02_0000_scl + i * 8) - wk->unk_048) / (f32) (dm09_02_0000_tm[i] - wk->timer2);
+            q = dm09_02_0000_scl + 4;
+            i = wk->unk_022;
+            wk->unk_074 = (*(f32 *)(q + i * 8) - wk->unk_04C) / (f32) (dm09_02_0000_tm[i] - wk->timer2);
+        }
+        wk->unk_048 = wk->unk_048 + wk->unk_070;
+        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}
+
 static void scale_z_move00(void *arg0) {
     struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
     struct { s8 p[0x78]; f32 v; } *fa_arg0_78;
