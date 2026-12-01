@@ -99,21 +99,139 @@ void camera_set_on_stage_grid(s32 arg0) {
     flSetRenderState(0x16, (s32)mtx);
 }
 
-INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_player_grid);
+extern f32 pl_angle_tbl__62[11][2];
+extern f32 pl_cam_tbl__63[11];
+void camera_set_on_player_grid(s32 arg0);
+void camera_set_on_player_grid(s32 arg0) {
+    f32 mtx[16];
+    f32 eye[4];
+    f32 tgt[4];
+    f32 up[4];
+    CgCam *c;
+    f32 d;
+    f32 dx;
+    f32 dz;
+    f32 a;
+    f32 b;
 
-INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_demo_grid);
+    c = &cam_w[arg0];
+    eye[0] = c->eye.x;
+    eye[1] = c->eye.y;
+    eye[2] = c->eye.z;
+    tgt[0] = c->tgt.x;
+    tgt[1] = c->tgt.y;
+    tgt[2] = c->tgt.z;
+    dx = tgt[0] - eye[0];
+    dz = tgt[2] - eye[2];
+    d = flSqrt(dx * dx + dz * dz);
+    tgt[1] += d * flTan(3.1415927f * pl_angle_tbl__62[stage_type][0] / 180.0f);
+    eye[1] += (dx = d * flTan(3.1415927f * (b = pl_angle_tbl__62[stage_type][1]) / 180.0f));
+    up[0] = flSin(6.2831855f * (f32)(c->u38 & 0xFFFF) / 65536.0f);
+    up[1] = flCos(6.2831855f * (f32)(c->u38 & 0xFFFF) / 65536.0f);
+    up[2] = 0.0f;
+    flmatrMakeProjection(1000.0f, 0.1f, 3.1415927f * (a = pl_cam_tbl__63[stage_type]) / 180.0f, 1.0f, 0x20);
+    flSetRenderState(0x18, (s32)&acr_viewport);
+    flmatMakeLookAt(mtx, eye, tgt, up);
+    flSetRenderState(0x16, (s32)(void *)mtx);
+}
 
-INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_ad_demo_grid);
+void camera_set_on_demo_grid(s32 arg0);
+void camera_set_on_demo_grid(s32 arg0) {
+    f32 view[16];
+    struct Vp6 vp;
+    f32 eye[4];
+    f32 at[4];
+    f32 up[4];
+    CgCam *cw = &cam_w[arg0];
 
-INCLUDE_ASM("asm/nonmatchings/camera_142AB0", camera_set_on_net_grid);
+    eye[0] = cw->eye.x;
+    eye[1] = cw->eye.y;
+    eye[2] = cw->eye.z;
+    at[0] = cw->tgt.x;
+    at[1] = cw->tgt.y;
+    at[2] = cw->tgt.z;
+    up[0] = flSin(6.2831855f * (s32)(cw->u38 & 0xFFFF) / 65536.0f);
+    up[1] = flCos(6.2831855f * (s32)(cw->u38 & 0xFFFF) / 65536.0f);
+    up[2] = 0.0f;
+    vp = acr_viewport;
+    vp.d = 0x1E0;
+    vp.b -= 16.0f;
+    { f32 f, nr, zfar; zfar = 12000.0f; nr = 0.1f; f = cw->fov; flmatrMakeProjection(zfar, nr, 3.1415927f * f / 180.0f, 1.0f, 0x20); }
+    flSetRenderState(0x18, (s32)&vp);
+    flmatMakeLookAt(view, eye, at, up);
+    flSetRenderState(0x16, (s32)view);
+}
+
+void camera_set_on_ad_demo_grid(s32 arg0);
+void camera_set_on_ad_demo_grid(s32 arg0) {
+    f32 view[16];
+    struct Vp6 vp;
+    f32 eye[4];
+    f32 at[4];
+    f32 up[4];
+    CgCam *cw = &cam_w[arg0];
+
+    eye[0] = cw->eye.x;
+    eye[1] = cw->eye.y;
+    eye[2] = cw->eye.z;
+    at[0] = cw->tgt.x;
+    at[1] = cw->tgt.y;
+    at[2] = cw->tgt.z;
+    up[0] = flSin(6.2831855f * (s32)(cw->u38 & 0xFFFF) / 65536.0f);
+    up[1] = flCos(6.2831855f * (s32)(cw->u38 & 0xFFFF) / 65536.0f);
+    up[2] = 0.0f;
+    vp = acr_viewport;
+    vp.d = 0x1E0;
+    vp.b -= 16.0f;
+    { f32 f, nr, zfar; zfar = 120000.0f; nr = 0.1f; f = cw->fov; flmatrMakeProjection(zfar, nr, 3.1415927f * f / 180.0f, 1.0f, 0x20); }
+    flSetRenderState(0x18, (s32)&vp);
+    flmatMakeLookAt(view, eye, at, up);
+    flSetRenderState(0x16, (s32)view);
+}
+
+void camera_set_on_net_grid(s32 arg0);
+void camera_set_on_net_grid(s32 arg0) {
+    f32 view[16];
+    struct Vp6 vp;
+    f32 eye[4];
+    f32 at[4];
+    f32 up[4];
+
+    if (arg0 == 0) {
+        eye[0] = 0.0f;
+        eye[1] = 0.0f;
+        eye[2] = 950.0f;
+        up[0] = 0.0f;
+        up[1] = 1.0f;
+        at[0] = 0.0f;
+        at[1] = 0.0f;
+        at[2] = 0.0f;
+        up[2] = 0.0f;
+        flmatrMakeProjection(3000.0f, 1.0f, 0.49894321f, 1.0f, 0x20);
+    } else {
+        at[0] = 0.0f;
+        at[1] = 0.0f;
+        at[2] = -1.0f;
+        up[0] = 0.0f;
+        up[1] = 1.0f;
+        eye[0] = 0.0f;
+        eye[1] = 0.0f;
+        eye[2] = 0.0f;
+        up[2] = 0.0f;
+        { void flmatrMakeProjection(f32, f32, f32, f32, s32); f32 zfar = 3000.0f; flmatrMakeProjection(zfar, 1.0f, 1.2870018f, 1.0f, 0x20); }
+    }
+    vp = acr_viewport;
+    vp.d = 0x1E0;
+    vp.b -= 16.0f;
+    flSetRenderState(0x18, (s32)&vp);
+    flmatMakeLookAt(view, eye, at, up);
+    flSetRenderState(0x16, (s32)view);
+}
 
 void camera_set_on_gauge_grid(void);
 void camera_set_on_gauge_grid(void) {
     f32 view[16];
-    f32 l0;
-    f32 l1;
     f32 l2;
-    f32 l3;
     struct Vp6 vp;
     f32 eye[4];
     f32 at[4];
@@ -132,10 +250,7 @@ void camera_set_on_gauge_grid(void) {
     vp.d = 0x1E0;
     vp.b -= 16.0f;
     l2 = 1.2870018f;
-    l3 = 1.0f;
-    l0 = 3000.0f;
-    l1 = 1.0f;
-    flmatrMakeProjection(l0, l1, l2, l3, 0x20);
+    flmatrMakeProjection(3000.0f, 1.0f, l2, 1.0f, 0x20);
     flSetRenderState(0x18, (s32)&vp);
     flmatMakeLookAt(view, eye, at, up);
     flSetRenderState(0x16, (s32)view);
@@ -146,9 +261,6 @@ void camera_set_on_cockpit_grid(void);
 void camera_set_on_cockpit_grid(void) {
     f32 view[16];
     f32 l2;
-    f32 l3;
-    f32 l0;
-    f32 l1;
     struct Vp6 vp;
     f32 eye[4];
     f32 at[4];
@@ -167,10 +279,7 @@ void camera_set_on_cockpit_grid(void) {
     vp.d = 0x1E0;
     vp.b -= 16.0f;
     l2 = 1.2870018f;
-    l3 = 1.0f;
-    l0 = 12000.0f;
-    l1 = 0.1f;
-    flmatrMakeProjection(l0, l1, l2, l3, 0x20);
+    flmatrMakeProjection(12000.0f, 0.1f, l2, 1.0f, 0x20);
     flSetRenderState(0x18, (s32)&vp);
     flmatMakeLookAt(view, eye, at, up);
     flSetRenderState(0x16, (s32)view);
@@ -181,9 +290,6 @@ void camera_set_on_cockpit2_grid(void);
 void camera_set_on_cockpit2_grid(void) {
     f32 view[16];
     f32 l2;
-    f32 l3;
-    f32 l0;
-    f32 l1;
     struct Vp6 vpv;
     f32 eye[4];
     f32 at[4];
@@ -202,10 +308,7 @@ void camera_set_on_cockpit2_grid(void) {
     vpv.d = 0x1E0;
     vpv.b -= 16.0f;
     l2 = 1.2870018f;
-    l3 = 1.0f;
-    l0 = 12000.0f;
-    l1 = 1.0f;
-    flmatrMakeProjection(l0, l1, l2, l3, 0x20);
+    flmatrMakeProjection(12000.0f, 1.0f, l2, 1.0f, 0x20);
     flSetRenderState(0x18, (s32)&vpv);
     flmatMakeLookAt(view, eye, at, up);
     flSetRenderState(0x16, (s32)view);
