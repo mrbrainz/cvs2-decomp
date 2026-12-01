@@ -1014,23 +1014,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P172",
-    "order": 78.955,
-    "phase": "Q11",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md Parity with the recomp (P158)",
-     "src/check_310540.c nwInit_UserProfile"
-    ],
-    "title": "Native network-init state: CS_Network_init and nwInit_WorkReset holes leave Sys+0x54, tmp_age and CS_net_* unset",
-    "description": "P158 parity: the only title-path game data the native build gets wrong apart from the camera and model holes. nwInit_WorkReset (library TU lobby, asm) is a hole, so nwInit_UserProfile (check_310540.c:813, matched) never runs: Sys+0x54 stays 0 (recomp 2, from net_rule_set) and tmp_age stays 0 (recomp \"0\"). CS_Network_init (hole) never sets the CS_net_vsconf and CS_net_rule pointers. Libraries stay asm (user decision), so this needs host bodies for the offline part of the two functions (what they set when no network is present), with P159's refusals for the rest. The P68 run re-initialises Sys by flip 790, so the effect after the title is UNVERIFIED.",
-    "done_when": "make -C port paritytest shows no Sys+0x54, tmp_age, CS_net_vsconf or CS_net_rule difference at any dumped flip, and the per-flip sys_hash equals the recomp's on the title path.",
-    "origin": "P158 parity harness (2026-11-28)"
-   },
-   {
     "id": "P173",
     "order": 78.956,
     "phase": "Q11",
@@ -1171,6 +1154,7 @@
    "P169",
    "P170",
    "P171",
+   "P172",
    "P23",
    "P24",
    "P25",
