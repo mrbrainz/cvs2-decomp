@@ -1287,7 +1287,81 @@ static void st05_05_pull_sub(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_05_pull_sub2);
+void st05_05_pull_sub2(void) {
+    extern void stage_wk_move(void);
+    typedef struct { s16 id; s16 pad; V3f a; V3f b; } T2;
+    typedef struct { s16 id; s16 pad; V3f a; } TF;
+    typedef struct { f32 a, r, g, b; } V4f;
+    extern T2 st05_05_tbl2[];
+    extern TF st05_05_flag[];
+    extern V3f st05_05_start_pos[];
+    extern V3f st05_05_col_chg[];
+    extern u8 st05_05_lp_cnt[4];
+    PLW *a;
+    PLW *b;
+    PLW *c;
+    PLW *d;
+    u8 i;
+    u8 j;
+    s8 t;
+
+    for (i = 0; i < 3; i++) {
+        if ((a = (PLW *)Pull_work(0, 7, 1)) == 0) return;
+        a->move = (void (*)(PLW *))stage_wk_move;
+        *(u8 *)&a->unk_021 = i;
+        a->timer = 0;
+        a->disp_flags = 1;
+        a->unk_020 = 0xB;
+        a->vel_x = st05_05_tbl2[i].id;
+        a->unk_088 = a->vel_x;
+        a->unk_02C = model_work;
+        *(V3f *)&a->unk_030 = st05_05_tbl2[i].a;
+        *(V3f *)&a->unk_054_bits = st05_05_tbl2[i].b;
+        a->unk_022 = 0;
+        if (i != 2) {
+            if ((b = (PLW *)Pull_work((s32)a, 7, 2)) == 0) return;
+            b->move = (void (*)(PLW *))stage_wk_move;
+            b->timer = 0;
+            b->disp_flags = 1;
+            *(V4f *)&b->alpha = *(V4f *)st05_argb_tbl;
+            b->unk_020 = 0xB;
+            *(u8 *)&b->unk_021 = i;
+            b->vel_x = st05_05_tbl2[i + 3].id;
+            b->unk_088 = b->vel_x;
+            b->unk_02C = model_work;
+            *(V3f *)&b->unk_030 = st05_05_tbl2[i + 3].a;
+            *(V3f *)&b->unk_054_bits = st05_05_tbl2[i + 3].b;
+            b->unk_022 = 1;
+            b->owner = a;
+        }
+        if ((c = (PLW *)Pull_work((s32)a, 7, 2)) == 0) return;
+        c->move = (void (*)(PLW *))stage_wk_move;
+        c->unk_020 = 0xE;
+        c->unk_023 = i;
+        *(V3f *)&c->unk_07C_bits = ((V3f *)st05_def_tbl)[i + 1];
+        c->owner = a;
+        if (i != 2) {
+            c->link = b;
+        }
+        for (j = 0; j < st05_05_lp_cnt[i]; j++) {
+            if ((d = (PLW *)Pull_work(c, 7, 2)) == 0) return;
+            d->move = (void (*)(PLW *))stage_wk_move;
+            d->vel_x = st05_05_flag[i * 4 + j].id;
+            d->unk_088 = d->vel_x;
+            d->unk_02C = model_work;
+            *(V3f *)&d->unk_054_bits = st05_05_flag[i * 4 + j].a;
+            d->unk_020 = 0xC;
+            d->unk_021 = j;
+            d->unk_023 = i;
+            d->disp_flags = 0x40F;
+            *(V3f *)&d->unk_030 = st05_05_start_pos[i];
+            *(V3f *)&d->unk_070_bits = st05_05_col_chg[i];
+            *(V3f *)&d->unk_07C_bits = ((V3f *)st05_def_tbl)[i + 1];
+            *(V4f *)&d->alpha = ((V4f *)st05_argb_tbl)[i + 1];
+            d->owner = c;
+        }
+    }
+}
 
 struct stage_copy3 { f32 x,y,z; };
 extern u8 st05_03_pull_pos[];
