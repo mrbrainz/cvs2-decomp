@@ -402,7 +402,10 @@ static void hr_put_plname02(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 static void hr_work_move();
-extern void (*hr_work_move_jp__318[])();
+void hr_work_mov00();
+static void hr_work_mov01(void *arg0);
+void hr_work_mov02(PLW *arg0);
+void hr_work_mov03(PLW *wk);
 extern u8 model_work[];
 extern s8 coin_boss_mdl;
 extern s16 coin_boss_x;
@@ -448,11 +451,12 @@ static void hr_work_set(void) {
 }
 
 static void hr_work_move(void *arg0) {
+    static void (*jp[])() = { hr_work_mov00, hr_work_mov01, hr_work_mov02, hr_work_mov03 };
     if (Sys->unk_000[6] < 6) {
         Push_work();
         return;
     }
-    hr_work_move_jp__318[M2C_FIELD(arg0, s8 *, 0x23)]();
+    jp[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
 static void hr_boss_check(void *arg0);
@@ -464,8 +468,8 @@ void hr_work_mov00(void *arg0) {
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
 }
 
-void hr_work_mov01(void *arg0);
-void hr_work_mov01(void *arg0) {
+static void hr_work_mov01(void *arg0);
+static void hr_work_mov01(void *arg0) {
     s8 *p;
     s32 row = M2C_FIELD(Sys, s16 *, 0x16);
     s32 col = M2C_FIELD(Sys, s16 *, 0x14);
@@ -521,7 +525,35 @@ void hr_work_mov02(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov03);
+void hr_work_mov03(PLW *wk) {
+    s16 t;
+
+    switch (wk->unk_004) {
+    case 0:
+        t = wk->timer - 1;
+        wk->timer = t;
+        if (t <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            wk->timer2 = 4;
+        }
+        break;
+    case 1:
+        t = wk->timer2 - 1;
+        wk->timer2 = t;
+        if (t <= 0) {
+            wk->unk_004 = wk->unk_004 - 1;
+            wk->timer = 0x40;
+            wk->unk_002 = 0;
+        }
+        if (wk->timer2 % 2) {
+            wk->unk_002 = 1;
+            hr_work_mov01(wk);
+        } else {
+            wk->unk_002 = 0;
+        }
+        break;
+    }
+}
 
 static void hr_boss_check(void *arg0) {
     s8 *p;
