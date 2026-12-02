@@ -501,13 +501,34 @@ flip except the last row, which the native run does not write):
 | option_then_vs | 5,500 | 0 | equal |
 | vs | 14,400 | 0 | equal |
 | replay (cards from vs_replay_save) | 3,000 | 0 | equal |
-| vs_replay_save | 6,200 | 0 | Sys hash differs on 5639-5646 only |
-| arcade | 37,000 | 0 | PLW0 equal to 18360; Sys hash and PLW1 differ from 3690 (next opponent's load: Sys+0x28 2 vs 3, PLW1+0x3C8 0 vs 0x100) |
-| groove_edit | 39,000 | 0 | as arcade (same fights) |
-| survival | 54,600 | 0 | each new fight diverges for about 24 flips (native enters it earlier) |
+| vs_replay_save | 6,200 | 0 | Sys hash differs on 5639-5646 only (card save latency, below) |
+| arcade | 37,000 | 0 | equal to 17133 (3690 before P177); then load latency, below |
+| groove_edit | 39,000 | 0 | as arcade (same fights), equal to 17133 |
+| survival | 54,600 | 0 | equal to 1102; each new fight starts about 24 flips earlier natively (load latency, below) |
 
 The arcade line in the strict sweep ran on the build before the short-call fix; the same build as the table, without
-strict holes, also reached no hole. The differences after loads are timing, not holes (cause UNVERIFIED; P177).
+strict holes, also reached no hole. Arcade, groove_edit and survival rows are the P177 build (2026-12-02).
+
+**After loads (P177, 2026-12-02).** One game difference, fixed: the pet of character 0x1E (src/pet1e.c) dispatches
+through tables with the owner left in `$a1` (and `owner->opp` in `$a2`): `pet1e_move` loads both before its `jalr`
+(pet1e.c.o +0x8/+0xC/+0x74), and the `pet1e_mvNN` dispatchers tail-jump with `$a0`/`$a1` untouched (`pet1e_mv00`
++0x14). Natively `pet1e_mov` got owner 0 and erased the pet every frame (arcade 3690: one object fewer drawn, Sys+0x28
+2 vs 3 (the per-frame draw count, src/draw_1788B0.c), and owner+0x3C9 never set by `mv00_00`). `wasm_fix.py`
+`SHORT_CALLS` forwards them. A survey of every table call passing fewer arguments than a callee declares found no
+other case where the caller still holds the value (the `plNN_np/nk_tbl` normal-attack callees read their second
+argument only in a `default:` branch).
+
+What remains is host I/O latency, the same requests in the same order: native host reads and card writes finish
+at once; the recomp runs the recompiled CRI ADXF library on our sceCd HLE (neither is the PS2's disc timing).
+- arcade/groove_edit 17134: `load_w` (0x470450) busy byte +5 is 0 natively, 1 on the recomp (one request queued);
+  the native run advances Sys+7 a frame early, later screens and fights start earlier, and the frame-timed pad
+  script then plays different fights (Sys mode from 18360, PLW1 from 18363).
+- survival 1103: `SurvivalDemoMain` state 2 (src/svm.c:194) leaves on the skip button once `LoadBusyCheck()` is 0;
+  native leaves about 24 flips earlier at every fight.
+- vs_replay_save 5639-5646: `replay_save_move` state 9 (`gr_save_func`, src/gr.c:757) completes the card save in 1 flip natively and
+  8 on the recomp (Sys+5 9, Sys+0x42 set); equal again from 5647.
+Keeping traces aligned past loads needs a parity aid that holds the native load queue busy as long as the
+recomp's (P183).
 
 ## 3. Native executable from the module (P151, 2026-11-27)
 
@@ -689,4 +710,5 @@ already; it is compiled only where a group says so.
 2. P151 and P152 (done, sections 3 and 2); P150 (needs the Match row).
 3. P153 host main (done), P156 float parity (done) and P161 every game TU linked (done); then P160, P162, P163; P154 and P155 picture, sound, input, saves;
    P158 parity against the recomp.
-4. P157 (done 2026-12-02): every mode runs natively with strict holes and none reached; parity after loads P177.
+4. P157 (done 2026-12-02): every mode runs natively with strict holes and none reached; P177 (done): the only game
+   difference after loads (pet1e arguments) fixed, the rest is host I/O latency; load-latency parity aid P183.

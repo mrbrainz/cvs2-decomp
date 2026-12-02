@@ -33,6 +33,20 @@ class Fix(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertEqual(out, 's32 bupA();\ns32 bupA(void) {\n    return chk(0);\n}\nvoid other(void) {\n    chk(1);\n}\n')
 
+    def test_short_table_call_forwards_the_second_register(self):
+        # P177: pet1e_mvNN(wk) tail-jumps through its table with a1 (the owner) untouched
+        text = 'void f(PLW *wk) {\n    t_jmp__1[wk->k](wk);\n}\nvoid g(void *a, void *arg1) {\n    u_jmp__2[a->k](a);\n}\n'
+        wasm_fix.SHORT_CALLS['x'] = (('void f(PLW *wk) {', 'void f(PLW *wk, PLW *arg1) {'),
+                                     ('t_jmp__1[', None, 'wk'), ('u_jmp__2[', None, 'a'))
+        try:
+            out = wasm_fix.short_calls('x', text)
+            self.assertIn('void f(PLW *wk, PLW *arg1) {\n    t_jmp__1[wk->k](wk, arg1);', out)
+            self.assertIn('u_jmp__2[a->k](a, arg1);', out)
+            with self.assertRaises(SystemExit):
+                wasm_fix.short_calls('x', out)   # applied twice: the one-argument calls are gone
+        finally:
+            del wasm_fix.SHORT_CALLS['x']
+
     def test_void_handler_returns_its_tail_calls(self):
         # P157: dash_ck_exit's check_ok leaves 1 in $v0 for dash_check's table call
         src = ('void h();\nvoid h(void *a, void *b) {\n    if (x) {\n        ok(b);\n    } else {\n        reset(b);\n'
