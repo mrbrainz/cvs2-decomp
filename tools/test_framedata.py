@@ -293,5 +293,56 @@ class CharSetSites(unittest.TestCase):
         self.assertEqual(c["name"][42][(2, 10)], ("game", "Distance Slash"))  # Hibiki str + 0xA
 
 
+@unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+class Geometry(unittest.TestCase):
+    """D60: per-record box geometry (move["geometry"]) in the JSON export."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = ExportSnapshot.export(None)
+
+    def moves(self):
+        return [(c, m) for c in self.doc["characters"] for m in c["moves"]]
+
+    def test_shape(self):
+        for c, m in self.moves():
+            g, key = m["geometry"], (c["code"], m["kind"], m["no"])
+            self.assertTrue(g["records"], key)
+            self.assertIn(g["end"], ("hold", "loop", "cut"), key)
+            if g["loop_to"] is not None:
+                self.assertEqual(g["end"], "loop", key)
+                self.assertLess(g["loop_to"], len(g["records"]), key)
+            frame = 1
+            for r in g["records"]:
+                self.assertEqual(r["frame"], frame, key)  # pl_char_move: s8 timer counted down to 0
+                frame += r["t"] & 0xFF or 256
+                self.assertLessEqual(set(r["hurt"]), {"head", "body", "foot"}, key)
+                for b in list(r["hurt"].values()) + ([r["atk"]["box"]] if r["atk"] else []):
+                    self.assertEqual(len(b), 4, key)  # half-sizes may be negative: hit_range_ck compares (u16)(w1 + w2)
+            if g["end"] == "hold":
+                self.assertTrue(g["records"][-1]["flags"] & 0x40, key)
+
+    def test_boxes_agree_with_geometry(self):
+        """Straight-played moves: every boxes[] entry starts on a record with that ATKBOX."""
+        n = 0
+        for c, m in self.moves():
+            recs = m["geometry"]["records"]
+            if m.get("code") or any(r["t"] <= 0 for r in recs):
+                continue  # code-driven timelines re-time the records; the summary sums t <= 0 as signed
+            for b in m["boxes"] or []:
+                at = [r for r in recs if r["frame"] <= b["frame"] < r["frame"] + (r["t"] & 0xFF or 256)]
+                self.assertEqual([r["atk"] and r["atk"]["index"] for r in at[:1]], [b["atk"]], (c["code"], m["kind"], m["no"], b))
+                n += 1
+        self.assertGreater(n, 2800)  # 2,822 boxes checked (2026-12-02)
+
+    def test_ryu(self):
+        ryu = {(m["kind"], m["no"]): m for m in self.doc["characters"][0]["moves"]}
+        dp = ryu[(2, 2)]["geometry"]["records"]  # H Shoryuken: no hurtboxes for 8 frames, box on frame 5
+        self.assertEqual([(r["frame"], r["hurt"], r["atk"] and r["atk"]["index"]) for r in dp[:3]],
+                         [(1, {}, None), (3, {}, None), (5, {}, 36)])
+        self.assertEqual(dp[2]["atk"]["box"], [-39, 47, 19, 24])
+        self.assertEqual(dp[0]["spr"], 526)
+
+
 if __name__ == "__main__":
     unittest.main()
