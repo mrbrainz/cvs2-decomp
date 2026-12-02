@@ -84,8 +84,14 @@ def char_labels(ch):
     """(kind, no) -> label from the character's own code (TU pl<NN>*): specials via plNN_spXY."""
     tu = f"pl{ch:02x}"
     sp_ids = {}  # special id (PLW+0x200) -> input checker name
-    for path in asm_glob(f"{tu}*/cmd_*_ck*.s"):
-        lines = open(path).read().splitlines()
+    sp_inputs = {}  # special id -> inputs of every checker that sets it (D56)
+    for path in asm_glob(f"{tu}*/*.s"):  # input checkers: cmd_*_ck, or com_* (pl02 and others)
+        with open(path) as f:
+            text = f.read()
+        if not re.search(r"\bsh\s+\$\w+, 0x200\(", text) or not re.search(r"\bjal\s+\w+_check\b", text):
+            continue
+        inp = checker_input(path)
+        lines = text.splitlines()
         for k, l in enumerate(lines):
             m = re.search(r"\bsh\s+\$(\w+), 0x200\(", l)
             if not m:
@@ -97,7 +103,9 @@ def char_labels(ch):
                     v = int(mm.group(1), 0)
                     break
             if v is not None:
-                sp_ids.setdefault(v, re.sub(r"_[0-9A-F]{8}$", "", path.split("/")[-1][4:-5]))
+                base = re.sub(r"_[0-9A-F]{8}$", "", path.split("/")[-1][:-2])  # cmd_<name>_ck[_ADDR]
+                sp_ids.setdefault(v, re.sub(r"^(cmd|com)_|_ck$", "", base))
+                sp_inputs.setdefault(v, []).append(inp)
     # special id -> handler, from the jump table plNN_special indexes with PLW+0x200
     handler_ids = {}
     syms = {name: address for name, address, _ in iter_symbols()}
@@ -114,17 +122,31 @@ def char_labels(ch):
             sid += 1
     out = {}
 
+    def handler_ids_of(fn):  # plNN_spX + step digit; tables with 2-digit entries (pl0d_sp00 + step)
+        for n in (len("plNN_spX"), len("plNN_spXX")):
+            if re.match(r"pl[0-9a-f]{2}_sp[0-9a-f]", fn) and fn[:n] in handler_ids:
+                return handler_ids[fn[:n]]
+        return []
+
     def describe(fn):
-        m = re.match(r"(pl[0-9a-f]{2}_sp[0-9a-f])", fn)
-        ids = handler_ids.get(m.group(1), []) if m else []
+        ids = handler_ids_of(fn)
         if ids:
             return "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn}]"
         return fn
     DESCRIBE[ch] = describe
+    inputs = INPUTS[ch] = {}
+
+    def ids_input(fn):  # inputs of the checkers that set the ids reaching handler fn
+        vals = [x for i in handler_ids_of(fn) for x in sp_inputs.get(i, [])]
+        if not vals or None in vals:
+            return None
+        return tuple(" / ".join(dict.fromkeys(v[i] for v in vals)) for i in (0, 1))
     for t, fn, kind, no in calls(tu + "*"):
         what = describe(fn)
         for kd, _ in values(kind):
             for n, st in values(no):
+                if (kd, n) not in out:
+                    inputs[(kd, n)] = ids_input(fn)
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
     for path in asm_glob(f"{tu}*/*.s"):
@@ -143,14 +165,20 @@ def char_labels(ch):
                 p, d = "", "/".join("d" + x for x in d.split("/"))
             cmd = f"{p}{d + '+' if d else ''}{st or '?'}{btn}"
             out[(3, v)] = f"{cmd} [{fn}]"
+            pad = {"": "5", "f": "6", "b": "4", "d": "2", "u": "8", "df": "3", "db": "1", "uf": "9", "ub": "7"}
+            digits = [pad.get(x) for x in d.split("/")] if d else ["2" if p == "d+" else "5"]
+            ok = st and btn != "?" and None not in digits
+            cn = " / ".join(f"{'j.' if p == 'j.' else ''}{dg}{s}{btn}" for dg in digits for s in st.split("/"))
+            inputs[(3, v)] = (cn, cn) if ok else None
     for t, fn, kind, vals, tbl in table_calls_ok(tu + "*"):
-        m = re.match(r"(pl[0-9a-f]{2}_sp[0-9a-f])", fn)
-        ids = handler_ids.get(m.group(1), []) if m else []
+        ids = handler_ids_of(fn)
         what = f"{fn} [{tbl}]"
         if ids:
             what = "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn} via {tbl}]"
         for kd, _ in (values(kind) if kind else [(2, "")]):
             for n in vals:
+                if (kd, n) not in out:
+                    inputs[(kd, n)] = ids_input(fn)
                 out.setdefault((kd, n), what)
     return out
 
@@ -162,6 +190,121 @@ def table_calls_ok(pat):
         if vals and all(v & (v - 1) == 0 for v in vals):
             continue
         yield tu, fn, kind, vals, tbl
+
+
+# D56 inputs. Every motion helper in TU cmd is a stub `j <checker>` with its table in $a2
+# (`addiu $a2, $gp, %gp_rel(<tbl>)` or a %hi/%lo pair); the table, not the helper's name, is decoded (docs/chardata.md
+# "Command inputs"; layout docs/mechanics.md "Input words"). Direction nibble: 1 up, 2 down, 4 fwd, 8 back.
+NUMPAD = {0x0: "5", 0x1: "8", 0x2: "2", 0x4: "6", 0x5: "9", 0x6: "3", 0x8: "4", 0x9: "7", 0xA: "1"}
+SEQ_BTN = ((0x100, "LP"), (0x200, "MP"), (0x400, "HP"), (0x010, "LK"), (0x020, "MK"), (0x040, "HK"))
+# button groups in cmd.c: cmd_PP/PPP_check accept any two punches (0x300/0x500/0x600 on PLW+0x4FE),
+# cmd_KK/KKK_check any two kicks; PPP/KKK differ from PP/KK only in their work buffer
+BTN_GROUP = {"cmd_PP_check": "PP", "cmd_PPP_check": "PP", "cmd_KK_check": "KK", "cmd_KKK_check": "KK"}
+FIXED_INPUT = {"cmd_start_check": ("", "Start"),        # PLW+0x504 & 0x8000 (taunt)
+               "cmd_gc_check": ("6", "PK")}             # guard cancel: lever2 fwd + a punch and a kick
+
+
+@functools.lru_cache(None)
+def motion_input(helper):
+    """Input helper -> (motion, checked, button): `motion` in the notation of the helper's original
+    symbol (the ELF keeps Capcom's names, e.g. cmd_236236p_check -> "236236"), `checked` = the steps
+    its table really requires ("23623": tables often stop a step early), e.g. ("[4]6", "[4]6", "K"),
+    ("LP LP 6 LK HP", "LP LP 6 LK HP", ""); None when not decoded (schg_* held-button checks)."""
+    if helper in FIXED_INPUT:
+        return (FIXED_INPUT[helper][0],) + FIXED_INPUT[helper]
+    paths = asm_glob(f"*/{helper}.s")
+    if not paths:
+        return None
+    with open(paths[0]) as f:
+        t = f.read()
+    j, tbl = re.search(r"\bj\s+(\w+)", t), re.search(r"%(?:gp_rel|lo)\((\w+)\)", t)
+    if not j:
+        return None
+    named = re.match(r"(cmd|chg)_(\d+)[pks]_check$", helper)
+    if not tbl:  # alias, e.g. cmd_6321463214k_check -> cmd_632163214k_check: own name, target's table
+        m = motion_input(j.group(1)) if j.group(1).endswith("_check") else None
+        return m and ((named.group(2) if named else m[0]),) + m[1:]
+    target, a = j.group(1), _syms()[tbl.group(1)]
+
+    def w(i):
+        return elf_u16(a + 2 * i)
+    btn = {0x700: "P", 0x070: "K"}
+    if target in ("command_check", "command_st_check", "charge_check"):
+        i = 1 if target == "charge_check" else 0  # charge tables start with the charge time (0x3C)
+        steps = []
+        while i < 16:
+            s = w(i)
+            i += 1
+            steps.append(NUMPAD[s & 0xF])
+            if s & 0x2000:  # last direction step, then the button word
+                break
+        else:
+            return None
+        if target == "charge_check":
+            if w(0) != 0x3C:
+                return None  # every table holds 60 frames; anything else needs a look
+            checked = f"[{steps[0]}]" + "".join(steps[1:])
+            motion = f"[{named.group(2)[0]}]{named.group(2)[1:]}" if named else checked
+        else:  # neutral steps between repeats (22: 0000 1002 0000 3002) are not written
+            checked = "".join(x for x in steps if x != "5")
+            motion = named.group(2) if named else checked
+        if target == "command_st_check":  # cmd_st_ck_shot tests the Start bit, not attack buttons
+            return (motion, checked, "Start") if w(i) == 0 else None
+        return (motion, checked, btn[w(i)]) if w(i) in btn else None
+    if target == "button1_check":  # button sequence (btn_aa6cd: LP LP 6 LK HP)
+        seq = []
+        for i in range(16):
+            s = w(i)
+            seq += [NUMPAD[s & 0xF]] if s & 0xF else []
+            seq += [n for b, n in SEQ_BTN if s & b]
+            if s & 0x2000:
+                return (" ".join(seq), " ".join(seq), "")
+        return None
+    if target == "round_check":  # word 1 = button; rotations from the helper name (table layout UNVERIFIED)
+        m = re.match(r"round([12])_", helper)
+        rot = m and ("360", "720")[int(m.group(1)) - 1]
+        return (rot, rot, btn[w(1)]) if m and w(1) in btn else None
+    if target == "rapid_check":  # word 0 = button, pressed repeatedly
+        return ("", "", btn[w(0)] + " (rapid)") if w(0) in btn else None
+    return None
+
+
+def checker_input(path):
+    """cmd_*_ck asm -> (input, input_checked): each motion helper call is one alternative; a
+    button-group check right after it replaces the motion's button (cmd_ashura_f_ck: 623 + PP)."""
+    with open(path) as f:
+        calls_ = [re.sub(r"_[0-9A-F]{8}$", "", c) for c in re.findall(r"\bjal\s+(\w+)", f.read())]
+    calls_ = [c for c in calls_ if c.endswith("_check")]
+    alts, k = [], 0
+    while k < len(calls_):
+        c = calls_[k]
+        if c in BTN_GROUP:
+            alts.append((BTN_GROUP[c], BTN_GROUP[c]))
+            k += 1
+            continue
+        m = motion_input(c)
+        nxt = calls_[k + 1] if k + 1 < len(calls_) else None
+        if m is None:
+            alts.append(None)
+        elif nxt in BTN_GROUP:
+            alts.append((m[0] + BTN_GROUP[nxt], m[1] + BTN_GROUP[nxt]))
+            k += 1
+        else:
+            alts.append(tuple(f"{x}+Start" if m[2] == "Start" and x else x + m[2] for x in m[:2]))
+        k += 1
+    if not alts or None in alts:
+        return None
+    return tuple(" / ".join(dict.fromkeys(a[i] for a in alts)) for i in (0, 1))
+
+
+@functools.lru_cache(None)
+def _syms():
+    return {name: address for name, address, _ in iter_symbols()}
+
+
+INPUTS = {}  # ch -> (kind, no) -> input (filled by char_labels)
+NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j.") + v.split()[-1]
+             for k, v in NML.items()}  # close/far 5X, crouch 2X, neutral jump nj.X, diagonal jump j.X
 
 
 @functools.lru_cache(None)
@@ -240,19 +383,21 @@ def _cache_key():
 
 @functools.lru_cache(None)
 def all_labels():
-    """{"shared": shared_labels(), "char": {ch: char_labels(ch)}, "list": {ch: list_labels(ch)}},
+    """{"shared": shared_labels(), "char": {ch: char_labels(ch)}, "list": {ch: list_labels(ch)},
+    "input": {ch: (kind, no) -> input}},
     built once for all characters and cached in CACHE."""
     key = _cache_key()
     try:
         with open(CACHE, "rb") as f:
             c = pickle.load(f)
-        if c["key"] == key:
+        if c["key"] == key and "input" in c:
             return c
     except Exception:
         pass
-    c = {"key": key, "char": {}, "list": {}}
+    c = {"key": key, "char": {}, "list": {}, "input": {}}
     for ch in range(len(NAMES)):
         c["char"][ch] = char_labels(ch)
+        c["input"][ch] = INPUTS[ch]  # filled by char_labels (D56)
         c["list"][ch] = list_labels(ch)  # uses DESCRIBE[ch] from char_labels
     c["shared"] = shared_labels()
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
@@ -325,7 +470,8 @@ def export_json(out):
                       "freeze (Yuri 2/0x32..34, Orochi Iori 2/0x3E..40): frames are the attacker's own invocation-frames; the freeze record gives the own 0x1A4 set/release ticks, opponent 0x14D hold and the two conditional resume ticks (player_move_main order); advantages null (docs/chardata.md session 45)",
                       "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
                       "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
-                      "labels UNVERIFIED unless the name comes from the code (handler names)"]}
+                      "labels UNVERIFIED unless the name comes from the code (handler names)",
+                      "input: numpad notation from the original symbol of the motion helper each input checker calls ([4]6P = charge back then forward + P, 360/720, PP = any two punches, Start, P (rapid)); input_checked: the steps the helper's table really requires (often one step shorter, e.g. 236236P is checked as 23623P); normals 5X/2X/nj.X/j.X by slot; null where not decoded (docs/chardata.md \"Command inputs\")"]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         json.dump({"meta": meta, "characters": chars}, f, separators=(",", ":"))
@@ -398,7 +544,9 @@ def dump(ch, only, rec=None):
         for no in range(bound(ks)):
             summ = []
             fo = u32(anim, ks + 4 * no)
-            print(f"kind {k} no {no} @{fo:#x}" + (f"  = {labels[(k, no)]}" if (k, no) in labels else ""))
+            inp = move_input(cache, ch, k, no)
+            print(f"kind {k} no {no} @{fo:#x}" + (f"  = {labels[(k, no)]}" if (k, no) in labels else "")
+                  + (f"  input {inp[0]}" + (f" (checked {inp[1]})" if inp[1] != inp[0] else "") if inp else ""))
             if k == "eff":  # ef_char_set / ef_char_move: 8-byte records (time, flags, b2, b3, sprite, sound)
                 for i in range(256):
                     f = anim[fo + 8 * i: fo + 8 * i + 8]
@@ -458,7 +606,18 @@ def dump(ch, only, rec=None):
                     used = (CODE_DRIVEN.get((ch, k, no)) or {}).get("timeline", summ)
                     lvl = next((a for t, fl, ai, st, kd, a, g in used if ai), None)
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
+                                "input": inp and inp[0], "input_checked": inp and inp[1],
                                 **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None)})
+
+
+def move_input(cache, ch, k, no):
+    """(input, input_checked) or None for an animation, following the label's source (dump: NML and
+    SYS_ANIM first, then the character's own labels)."""
+    if k == 3 and no in NML:
+        return (NML_INPUT[no], NML_INPUT[no])
+    if (k, no) in SYS_ANIM:
+        return None
+    return cache["input"][ch].get((k, no))
 
 
 def list_labels(ch):

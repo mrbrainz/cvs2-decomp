@@ -309,6 +309,18 @@ Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box
 Viewer: the viewer artifact shows this (checked 2026-11-23, D09) (knockdown details with Safe Fall / Tactical Recovery).
 
 
+## Command inputs (D56, 2026-12-02)
+`framedata.py` exports `input` and `input_checked` per move and prints `input …` on the dump's header lines. Source: the asm split of the ELF (not src/), so source refactors do not change it.
+
+- **Checkers.** A character's input checkers are the functions in its TU that store a special id (`sh $r, 0x200(wk)`) and call a `*_check` helper: `cmd_*_ck` for most, `com_*` for others (pl02 Chun-Li, pl04 Zangief, …). 359 of 363 `cmd_*_ck` decode. Not decoded: pl18 `cmd_sdrop_k_ck` (Raiden, `schg_*` held-button checks, `shotchg_check` not read) and three checkers that call no input helper (pl0c `cmd_cns2_ck`, pl0e `cmd_shell_ck`, `cmd_thoron_ck`).
+- **Helpers** (TU cmd) are two-instruction stubs `j <checker>` with the table in `$a2` (`%gp_rel(tbl)` or `%hi/%lo`). Checkers: `command_check` (cmd_*), `charge_check` (chg_*: word 0 = 0x3C = 60 charge frames in every table, then steps), `command_st_check` (cmd_*s: button word 0, `cmd_st_ck_shot` tests the Start bit), `round_check` (round1/2 = 360/720; word 1 = button; rest of the layout UNVERIFIED), `rapid_check` (word 0 = button, pressed repeatedly), `button1_check` (`btn_aa6cd_tbl` 0x394010 = LP, LP, 6, LK, HP: Shun Goku Satsu). Step layout as in docs/mechanics.md "Input words"; neutral steps (22 tables `0000 1002 0000 3002`) are not written.
+- **Two notations.** The ELF keeps Capcom's symbol names, so `input` follows the helper's name (`cmd_236236p_check` → `236236P`, `chg_46p_check` → `[4]6P`) and `input_checked` the steps its table requires. Of 53 named cmd/chg helpers, 38 agree exactly, 9 tables stop one step short (`236236` → `23623`, `214214` → `21421`, `2363214` → `236321`, `2141236` → `214123`, `41236p` → `4123` while `41236k` is full), 2 check a subsequence (`21416` → `2416`), and 4 disagree: `cmd_632163214p/k_tbl` read `632143214` (5th step back, not forward), and `cmd_6321463214p/k_check` jump to those helpers.
+- **Button groups.** `cmd_PP_check` and `cmd_PPP_check` both accept any two punches (`0x300`/`0x500`/`0x600` on PLW+0x4FE); they differ only in their work buffer (+0x280 / +0x290). Same for `cmd_KK_check`/`cmd_KKK_check` with kicks. So inputs say `PP`/`KK`. A motion helper followed by a group check needs both (`cmd_ashura_f_ck`: `623` + `PP` = `623PP`). Several motion helpers in one checker are alternatives (` / `). Guard cancel (`cmd_gc_check`) is exported as `6PK`, Start taunts as `Start`.
+- **Special ids to animations** follow the labels: one handler serving several ids gets every id's input (Balrog `pl20_sp00`: `[4]6P / [4]6K / [4]3P / [4]3K`). Handlers named with two-digit special ids (`pl0d_sp000` = special 0x00 step 0) now resolve to their ids, which also fixed 378 labels (checker names with an address suffix had kept `_ck_001EF` in them).
+- **Normals:** `5X` close/far, `2X` crouch, `nj.X` neutral jump, `j.X` diagonal jump; command normals from their direction and strength (`6MK`, `3HP`, `j.2HP`).
+- **Coverage** (export, 2,804 moves): all 1,427 normals, 50 of 124 command normals, 636 of 904 kind-2 moves. The kind-2 rest: 192 unlabelled, 58 special ids set without a decoded checker (follow-ups, ids set indirectly), 18 throws.
+- **Community check: not done.** SuperCombo refuses automated fetches (Anubis bot check); open in D56.
+
 ## PLW 0x3C0-0x3D7 per-character scratch (R99, 2026-11-03)
 
 Decision: **document only; no change to include/fields/PLW.txt or include/plw.h.** The 0x18-byte
