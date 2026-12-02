@@ -275,6 +275,26 @@
     "description": "The text dump has per-frame hurtboxes (head/body/foot), attack boxes and sprite ids; the JSON has only attack indices. Export the per-frame geometry, then build a viewer that steps a move frame by frame with the boxes over the sprite. Sprites are drawn locally from the user's own disc (tools/ss.py), never shipped. Viewer as a Tauri dashboard tab beside the HD gallery (no separate web server); the dashboard rows need claiming for that part.",
     "done_when": "Export carries per-frame boxes; viewer shows any move of any character with boxes over sprites, using only local disc data.",
     "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
+   },
+   {
+    "id": "D62",
+    "order": 217,
+    "phase": "T5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D61"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/charset_calls.py",
+     "tools/framedata.py",
+     "docs/chardata.md (More move names)"
+    ],
+    "title": "Resolve the kind-2 pl_char_set call sites that compute the animation at runtime",
+    "description": "Split from D61 (2026-12-02). 37 kind-2 pl_char_set call sites in the plNN TUs still resolve to an unknown animation number (counters, strength copied from scratch bytes such as +0x3C2 -> +0x142, per-instance PLW fields; e.g. Sakura pl0b_sp01/spe8, Morrigan pl0e_sp020/062/063, Kim pl15_sp01_em/to_ura, Geese pl16_sp10/sp75, Rugal pl19_sp12, Vice pl1a_sp51, King pl1d_sp20, Shin Akuma pl2d_sp0b5, God Rugal pl2e_sp12, Rolento pl2f_*; some are data tables table_calls already covers). Resolving them may label some of the 177 unlabelled kind-2 animations and the 40 animations of special ids no checker sets (some may be CPU-only, set in emNN_special_ck). Extend the resolver where a pattern repeats; trace the rest by hand into tools/framedata_names.json with evidence.",
+    "done_when": "Each of the 37 call sites resolved or recorded in docs/chardata.md with why it cannot be; the unlabelled and checker-less counts updated there, with before/after in the note; framedata_diff shows timings unchanged; test_charset_calls covers any new resolver pattern.",
+    "origin": "User, 2026-12-02: follow-up from D61."
    }
   ],
   "completed_ids": [
