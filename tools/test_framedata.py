@@ -252,6 +252,7 @@ class Layers(unittest.TestCase):
         self.assertEqual((a.cmd, a.json, a.out), ("export", True, "x.json"))
         self.assertEqual(p(["export", "--json"]).out, "try/framedata.json")
         self.assertEqual(p(["all"]).outdir, "assets/fd")
+        self.assertEqual(p(["viewer"]).out, "assets/fd/viewer.json")  # D60
         a = p(["kyo-paths", "27", "-"])
         self.assertEqual((a.first, a.second), (27, None))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

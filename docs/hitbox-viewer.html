@@ -136,7 +136,7 @@ function selectMove(m) {
       + '</td><td>' + bx(r.hurt.body) + '</td><td>' + bx(r.hurt.foot) + '</td><td>' + (r.atk ? r.atk.index + ' ' + bx(r.atk.box) : '') + '</td></tr>').join('');
   for (const tr of $('recs').querySelectorAll('tr.rec')) tr.onclick = () => seekRec(+tr.dataset.i);
   recs.forEach(r => r.spr >= 0 && CH.sprites[r.spr] && img(CH.sprite_set, r.spr));  // preload
-  location.replace('#' + CH.code + '/' + m.kind + '/' + m.no);
+  try { history.replaceState(null, '', '#' + CH.code + '/' + m.kind + '/' + m.no); } catch (e) { /* no history (static preview) */ }
   seek(1);
 }
 
