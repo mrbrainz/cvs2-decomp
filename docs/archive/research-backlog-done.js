@@ -883,5 +883,25 @@
   "done_when": "Both values exported and documented in docs/chardata.md; snapshot test updated.",
   "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched.",
   "note": "2026-12-02: frame_numbers exports startup_community (= startup - 1, frames before the first active frame) next to startup for all 2,804 moves (and Kyo's input_paths); text summary shows `startup N (community N-1)`; meta note and docs/chardata.md updated. Export diff: no existing field changed. test_framedata.py asserts the invariant for every move; the totals snapshot is unchanged."
+ },
+ {
+  "id": "D59",
+  "order": 215,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "docs/chardata.md",
+   "docs/mechanics.md",
+   "CONTEXT.md Tool notes (pcsx2 MCP)"
+  ],
+  "title": "Decode stun, meter gain, guard-crush damage and groove damage modifiers per move",
+  "description": "Not in the export yet: dizzy (stun) per move (pl_piyo_ctr_tbl not decoded), super meter gained on whiff/hit/block, guard gauge damage, and how each groove changes damage; which atck_level_tbl column applies in normal play (col16) is UNVERIFIED. Decode each from the matched C, confirm live with the pcsx2 MCP, and export what is confirmed. Split per field if any grows.",
+  "done_when": "Each field either exported with an address and a live check in docs/chardata.md, or recorded as not decodable with the reason; col16 verified or corrected.",
+  "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched.",
+  "note": "2026-12-02: done (claude-opus-5-5). framedata.py exports stun / stun_counter (piyo_calc 0x148380, ATKBOX +0x0C), guard_damage (damage_set 0x148620, +0x1A), meter {hit_first [L,M,H], hit_combo, guard} (sp_point_set 0x14BD40 -> super_add, +0x11), meter_start (special handlers super_add(wk, 4)) and per-character stun_threshold (pl_piyo_tbl 0x3D0480); groove damage modifiers in the meta notes (calc_main, per groove and atk_kind). col16 verified: PLW+0x1DD = 16 for every human player (nando.c; live). Live PCSX2 check (Ryu vs Kyo training): far MP hit stun 10, meter 8, damage 1000 x105% (C full), guard bar -5, guard meter 2; Hadoken start meter 4; K rage x135%. Existing fields unchanged (framedata_diff). docs/chardata.md \"Stun, meter and guard damage\"."
  }
 ];

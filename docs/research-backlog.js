@@ -256,25 +256,6 @@
     "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
    },
    {
-    "id": "D59",
-    "order": 215,
-    "phase": "T3",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "docs/chardata.md",
-     "docs/mechanics.md",
-     "CONTEXT.md Tool notes (pcsx2 MCP)"
-    ],
-    "title": "Decode stun, meter gain, guard-crush damage and groove damage modifiers per move",
-    "description": "Not in the export yet: dizzy (stun) per move (pl_piyo_ctr_tbl not decoded), super meter gained on whiff/hit/block, guard gauge damage, and how each groove changes damage; which atck_level_tbl column applies in normal play (col16) is UNVERIFIED. Decode each from the matched C, confirm live with the pcsx2 MCP, and export what is confirmed. Split per field if any grows.",
-    "done_when": "Each field either exported with an address and a live check in docs/chardata.md, or recorded as not decodable with the reason; col16 verified or corrected.",
-    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
-   },
-   {
     "id": "D60",
     "order": 216,
     "phase": "T5",
@@ -363,7 +344,8 @@
    "D47",
    "D56",
    "D57",
-   "D58"
+   "D58",
+   "D59"
   ]
  },
  "archive": "archive/research-backlog-done.js"
