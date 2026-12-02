@@ -266,10 +266,11 @@ static void ram_dump(const char *tag) {
    address (port_mem_guest_addr, P176): the hashes then mean what the probe's mean. Heap words are translated only
    at heap_ptrs offsets: packed bytes such as Sys mode 0x01020102 or PLW+0x520 0x00FFFF03 fall inside the host heap's
    address range too. plw_ptrs = the pointer fields of include/fields/PLW.txt (types with '*', function pointers
-   left out: those are table indices) and the em_read script pointers +0x4B4-0x4C0 (0x185060), 0-terminated. */
+   left out: those are table indices) and the em_read script pointers +0x4B4-0x4C8 (0x185060; 0x4C4 the read pointer,
+   0x4C8 UNVERIFIED, both seen holding heap script addresses in arcade CPU fights, P157), 0-terminated. */
 static const uint16_t plw_ptrs[] = {
     0x014, 0x018, 0x02C, 0x0A0, 0x0B8, 0x160, 0x164, 0x168, 0x16C, 0x170, 0x174, 0x178, 0x384, 0x388, 0x38C, 0x390,
-    0x394, 0x398, 0x39C, 0x3A0, 0x3A4, 0x3A8, 0x3AC, 0x3B0, 0x4B4, 0x4B8, 0x4BC, 0x4C0, 0x4EC, 0x4F0, 0x54C, 0};
+    0x394, 0x398, 0x39C, 0x3A0, 0x3A4, 0x3A8, 0x3AC, 0x3B0, 0x4B4, 0x4B8, 0x4BC, 0x4C0, 0x4C4, 0x4C8, 0x4EC, 0x4F0, 0x54C, 0};
 static int heap_ptr_at(const uint16_t *list, size_t off) {
     for (; *list; list++) if (*list == off) return 1;
     return 0;
@@ -284,6 +285,7 @@ static uint64_t guest_fnv(const void *p, size_t n, const uint16_t *heap_ptrs) {
         const struct port_guest_shadow *sh;
         uint32_t w;
         memcpy(&w, copy + i, 4);
+        if (heap_ptrs && !heap_ptr_at(heap_ptrs, i)) continue;   /* a PLW number can fall in a live range (P157) */
         for (sh = port_guest_shadows; sh->at; sh++)
             if (w >= (uint32_t)(uintptr_t)sh->live && w < (uint32_t)(uintptr_t)sh->live + sh->size) {
                 w = sh->at + (w - (uint32_t)(uintptr_t)sh->live);
