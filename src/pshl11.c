@@ -138,7 +138,7 @@ s32 pshl11_set(PLW *arg0, s32 arg1) {
         temp_v0->side = arg0->side;
         temp_v0->ratio = arg0->ratio;
         temp_v0->oricom_timer = arg0->oricom_timer;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
@@ -249,8 +249,8 @@ void pshl11_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern s32 pshl11_01_spd_tbl[];
@@ -294,8 +294,8 @@ void pshl11_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl11_02_int(PLW *wk);
@@ -332,8 +332,8 @@ void pshl11_02_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     if (temp_s1->poison_flag != 0) {
         wk->no_atk_flag = 1;
         return;

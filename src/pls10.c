@@ -147,7 +147,7 @@ static void exp_fr_set(s32 arg0, s32 arg1, s32 arg2) {
         wk->pl_slot = ((PLW *)arg0)->slot;
         wk->is_square = 0;
         wk->unk_020 = 0;
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
         arg1 = (s16)((f32)arg1 * ((PLW *)arg0)->scale_x);
         arg2 = (s16)((f32)arg2 * ((PLW *)arg0)->scale_y);
@@ -171,7 +171,7 @@ static void exp_bk_set(s32 arg0, s32 arg1, s32 arg2) {
         wk->pl_slot = ((PLW *)arg0)->slot;
         wk->is_square = 0;
         wk->unk_020 = 0;
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
         arg1 = (s16)((f32)arg1 * ((PLW *)arg0)->scale_x);
         arg2 = (s16)((f32)arg2 * ((PLW *)arg0)->scale_y);
@@ -438,8 +438,8 @@ void pls10_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls10_fr_1_int();
@@ -462,8 +462,8 @@ void pls10_fr_1_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 s32 fptosi(f32);
@@ -493,8 +493,8 @@ void pls10_fr_2_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls10_fr_3_int(PLW *wk);
@@ -522,8 +522,8 @@ void pls10_fr_3_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls10_fr_5_int();
@@ -546,8 +546,8 @@ void pls10_fr_5_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls10_fr_6_int(PLW *wk);
@@ -576,8 +576,8 @@ void pls10_fr_6_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls10_bk_1_int(PLW *wk);
@@ -602,8 +602,8 @@ void pls10_bk_1_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void exp10_int();
@@ -625,8 +625,8 @@ void exp10_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls10_mov();
@@ -640,7 +640,7 @@ void pls10_mov(PLW *wk) {
         wk->disp_on = 0;
         return;
     }
-    if ((temp_s0->routine_0 == 1) && (temp_s0->routine_1 == 0) && ((temp_a0 = temp_s0->routine_2, (temp_a0 == 7)) || (temp_a0 == 8))) {
+    if ((temp_s0->routine_0 == ROUTINE_0_MOVE) && (temp_s0->routine_1 == 0) && ((temp_a0 = temp_s0->routine_2, (temp_a0 == 7)) || (temp_a0 == 8))) {
         ef_char_move(wk);
         wk->pos_x = temp_s0->pos_x;
         return;
@@ -655,7 +655,7 @@ void pls10_fr_1_mov(PLW *wk) {
     PLW *temp_a2;
 
     temp_a2 = wk->owner;
-    if ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (temp_a2->routine_2 != 8) || (temp_a2->step >= 4)) {
+    if ((temp_a2->routine_0 != ROUTINE_0_MOVE) || (temp_a2->routine_1 != 0) || (temp_a2->routine_2 != 8) || (temp_a2->step >= 4)) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
         return;
@@ -670,7 +670,7 @@ void pls10_fr_2_mov(PLW *wk) {
     s8 temp_a1;
 
     temp_s0 = wk->owner;
-    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_a1 = temp_s0->step, (temp_a1 != 4))) {
+    if ((temp_s0->routine_0 != ROUTINE_0_MOVE) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_a1 = temp_s0->step, (temp_a1 != 4))) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
         return;
@@ -693,7 +693,7 @@ void pls10_fr_30_mv(PLW *wk) {
     u8 *temp_v1;
 
     temp_a1 = wk->owner;
-    if ((temp_a1->routine_0 != 1) || (temp_a1->routine_1 != 0) || (temp_a1->routine_2 != 8) || (temp_a1->step != 5)) {
+    if ((temp_a1->routine_0 != ROUTINE_0_MOVE) || (temp_a1->routine_1 != 0) || (temp_a1->routine_2 != 8) || (temp_a1->step != 5)) {
         wk->routine_1 += 1;
         wk->cd = temp_a1->cd;
         temp_v1 = temp_a1->cd->anim;
@@ -788,7 +788,7 @@ void pls10_bk_1_mov(PLW *wk) {
     f32 temp_f1;
 
     temp_s0 = wk->owner;
-    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_s0->step >= 4)) {
+    if ((temp_s0->routine_0 != ROUTINE_0_MOVE) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_s0->step >= 4)) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
         return;

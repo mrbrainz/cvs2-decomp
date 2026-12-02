@@ -105,8 +105,8 @@ void free_int_0028A7E0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void efct_int_0028A8A0(PLW *wk);
@@ -132,8 +132,8 @@ void efct_int_0028A8A0(PLW *wk) {
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
     wk->disp_flags |= 0x400;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void free_mov_0028A970(PLW *wk);
@@ -226,7 +226,7 @@ s32 pls28_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->move = (void (*)(PLW *))pls28_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) arg0->char_id;
@@ -288,8 +288,8 @@ void type00_int_0028ACC0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type00_mov_0028ADC0(PLW *wk);
@@ -360,8 +360,8 @@ void type01_int_0028AED0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type01_mov_0028AFE0();

@@ -216,8 +216,8 @@ void pls1b_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer = (s16) M2C_FIELD(temp_s0, s16 *, 0x23C);
 }
 
@@ -237,7 +237,7 @@ void pls1b_mov(PLW *wk) {
         wk->disp_on = 0;
         return;
     }
-    if ((temp_a1->routine_0 == 1) && (temp_a1->routine_1 == 0) && ((temp_a0 = temp_a1->routine_2, (temp_a0 == 7)) || (temp_a0 == 8))) {
+    if ((temp_a1->routine_0 == ROUTINE_0_MOVE) && (temp_a1->routine_1 == 0) && ((temp_a0 = temp_a1->routine_2, (temp_a0 == 7)) || (temp_a0 == 8))) {
         pls1b_pos_set(wk);
         ef_char_move(wk);
         return;
@@ -319,7 +319,7 @@ void pls1b_mov2(PLW *wk) {
         wk->disp_on = 0;
         return;
     }
-    if ((temp_a2->routine_0 == 1) && (temp_a2->routine_1 == 0) && ((temp_a1 = temp_a2->routine_2, (temp_a1 == 7)) || (temp_a1 == 8))) {
+    if ((temp_a2->routine_0 == ROUTINE_0_MOVE) && (temp_a2->routine_1 == 0) && ((temp_a1 = temp_a2->routine_2, (temp_a1 == 7)) || (temp_a1 == 8))) {
         ef_char_move();
         return;
     }
@@ -471,8 +471,8 @@ void pls1b_int4(PLW *wk) {
     wk->acc_x = 0;
     wk->vel_y = ((own->pos_fx_y + 0x860000 - wk->pos_fx_y) / wk->timer2) << 16;
     wk->acc_y = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 #pragma divbyzerocheck off
 
@@ -570,8 +570,8 @@ void pls1b_int6(PLW *wk) {
     temp_s1 = wk->owner;
     pls1b_int(wk);
     wk->dir = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->color_r_bits = 0;
     wk->color_g_bits = 0;
     wk->color_b_bits = 0;
@@ -641,8 +641,8 @@ void pls1b_int7();
 void pls1b_int7(PLW *wk) {
     pls1b_int(wk);
     wk->dir = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->routine_1 = 1;
     wk->unk_021 = 0;
     wk->unk_020 = 0;
@@ -886,8 +886,8 @@ void pls1b_move8(PLW *wk) {
 void pls1b_int8();
 void pls1b_int8(PLW *wk) {
     pls1b_int(wk);
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->sort_prio = -0x14;
 }
 

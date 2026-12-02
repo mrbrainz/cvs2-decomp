@@ -103,8 +103,8 @@ void pshl0b_00_int(PLW *wk) {
     wk->unk_154[0] = 1;
     wk->shl_kaesi_ok = 1;
     wk->shl_golf_ok = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl0b_01_int(PLW *wk);
@@ -152,8 +152,8 @@ void pshl0b_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->unk_154[0] = 0;
     wk->shl_kaesi_ok = 0;
     wk->shl_golf_ok = 0;
@@ -178,8 +178,8 @@ void pshl0b_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *) &wk->unk_08F - 1;
                 *(u8 *) &wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -228,8 +228,8 @@ void pshl0b_01_mov(PLW *wk) {
                 temp_v1_2 = *(u8 *)&wk->unk_08F - 1;
                 wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -333,8 +333,8 @@ void pshl0b_04_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->unk_154[0] = 0;
     wk->shl_kaesi_ok = 0;
     wk->shl_golf_ok = 0;
@@ -357,8 +357,8 @@ void pshl0b_04_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -407,7 +407,7 @@ void pshl0b_00_die0(PLW *wk) {
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
     wk->routine_1 += 1;
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     if (wk->unk_14F[2] != 0) {
         temp_a2->shell_cnt -= 1;
         if (temp_a2->shell == wk) {
@@ -451,7 +451,7 @@ void pshl0b_01_die0(PLW *wk) {
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
     wk->routine_1 += 1;
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     if (wk->unk_14F[2] != 0) {
         temp_a2->shell_cnt -= 1;
         if (temp_a2->shell == wk) {
@@ -507,7 +507,7 @@ void pshl0b_04_die0(PLW *wk) {
         temp_a1->shell_cnt -= 1;
         fa_temp_a1_3AC->v = 0;
     }
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
 }
 
 void pshl0b_04_die1(void *arg0, void *arg1);

@@ -25,7 +25,7 @@ s32 pshl0a_set(PLW *arg0) {
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->char_id = (s8) arg0->char_id;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
@@ -72,8 +72,8 @@ void pshl0a_int(PLW *wk) {
     wk->unk_0A8[0] = 0;
     wk->unk_0A8[3] = 0;
     wk->unk_0A8[2] = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     pshl0a_mov(wk);
 }
 

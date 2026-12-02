@@ -91,8 +91,8 @@ void pls07_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls07_mov(PLW *wk);
@@ -123,7 +123,7 @@ void pls07_mov(PLW *wk) {
     }
     *(V3f *)((u8 *)wk + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);
     temp_s2 = (s32)(16.0f * wk->scale_y); wk->pos_y = wk->pos_y + temp_s2;
-    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->step > 4)) {
+    if ((temp_s0->routine_0 != ROUTINE_0_MOVE) || (temp_s0->routine_1 != 0) || (temp_s0->step > 4)) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
         return;

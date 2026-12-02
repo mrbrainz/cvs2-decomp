@@ -30,7 +30,7 @@ s32 pshl18_00_set(PLW *arg0, s32 arg1) {
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
         arg0->shell_cnt += 1;
     }
@@ -83,12 +83,12 @@ void pshl18_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
+    wk->blend_src = BLEND_SRCALPHA;
     if (wk->unk_020 == 1) {
-        wk->blend_dst = 1;
+        wk->blend_dst = BLEND_ONE;
         return;
     }
-    wk->blend_dst = 5;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void pshl18_00_mov(PLW *wk);
@@ -117,8 +117,8 @@ void pshl18_00_mov(PLW *wk) {
                 temp_v1 = (M2C_FIELD(wk, u8 *, 0x8F) -= 1);
                 if (temp_v1 != 0) {
                 } else {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;

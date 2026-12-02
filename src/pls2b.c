@@ -107,8 +107,8 @@ void pls2b_int(PLW *wk) {
     wk->unk_0A8[0] = 0x20;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls2b_mov(PLW *wk);
@@ -121,7 +121,7 @@ void pls2b_mov(PLW *wk) {
         wk->routine_0 += 1;
         return;
     }
-    if (((temp_s0->routine_0 != 1) && (temp_s0->routine_1 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
+    if (((temp_s0->routine_0 != ROUTINE_0_MOVE) && (temp_s0->routine_1 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
         wk->routine_0 += 1;
         return;
     }
@@ -167,8 +167,8 @@ void pls2b_int1(PLW *wk) {
     wk->unk_0A8[0] = 0x20;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 struct vec3 { f32 x,y,z; };
@@ -183,7 +183,7 @@ void pls2b_mov1(PLW *wk) {
         wk->routine_0 += 1;
         return;
     }
-    if (((temp_s0->routine_0 != 1) && (temp_s0->routine_1 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
+    if (((temp_s0->routine_0 != ROUTINE_0_MOVE) && (temp_s0->routine_1 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
         wk->routine_0 += 1;
         return;
     }
@@ -223,8 +223,8 @@ void pls2b_int2(PLW *wk) {
     wk->unk_0A8[0] = 0x20;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls2b_mov2();

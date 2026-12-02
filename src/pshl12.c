@@ -31,7 +31,7 @@ s32 pshl12_00_set(PLW *arg0, s32 arg1) {
         temp_v0->side = (s8) arg0->side;
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
         arg0->shell_cnt += 1;
     }
@@ -95,8 +95,8 @@ void pshl12_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     ef_sp_gr_hit_set(temp_s0, 0, 0);
 }
 
@@ -111,7 +111,7 @@ void pshl12_00_mov(PLW *wk) {
             wk->routine_0 = wk->routine_0 + 1;
             goto block_7;
         }
-        if (((temp_s1->routine_0 != 1) && (temp_s1->routine_1 != 1)) || ((s8) wk->frm_flags < 0)) {
+        if (((temp_s1->routine_0 != ROUTINE_0_MOVE) && (temp_s1->routine_1 != 1)) || ((s8) wk->frm_flags < 0)) {
             wk->routine_0 = wk->routine_0 + 1;
 block_7:;
         }
@@ -204,8 +204,8 @@ void pshl12_08_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl12_08_mov();

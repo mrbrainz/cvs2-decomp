@@ -22,7 +22,7 @@ s32 pshl01_set(PLW *arg0, s32 arg1) {
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
         temp_v0->ratio = (u8) arg0->ratio;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
@@ -87,8 +87,8 @@ void pshl01_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 M2C_UNK shell_char_move();

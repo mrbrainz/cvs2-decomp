@@ -31,7 +31,7 @@ s32 pshl21_set(PLW *arg0, s32 arg1) {
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
         temp_v0->ratio = (u8) arg0->ratio;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
@@ -122,8 +122,8 @@ void pshl21_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer2 = 0;
 }
 
@@ -147,8 +147,8 @@ void pshl21_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -170,7 +170,7 @@ void pshl21_00_mov(PLW *wk) {
             temp_v1_3 = wk->timer;
             wk->timer = temp_v1_3 - 1;
             if (temp_v1_3 <= 0) {
-                wk->work_status = 2;
+                wk->work_status = WORK_STATUS_HIT;
                 wk->timer2 = 1;
                 wk->routine_0 += 1;
                 wk->routine_1 = 0;

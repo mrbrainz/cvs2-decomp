@@ -113,8 +113,8 @@ void pls17_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls17_mov();
@@ -126,7 +126,7 @@ void pls17_mov(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
-    } else if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_a1 = temp_s0->routine_2, (temp_a1 != 7))) {
+    } else if ((temp_s0->routine_0 != ROUTINE_0_MOVE) || (temp_s0->routine_1 != 0) || (temp_a1 = temp_s0->routine_2, (temp_a1 != 7))) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
     } else {
@@ -205,7 +205,7 @@ void pls17_mov2(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
-    } else if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_a1 = temp_s0->routine_2, (temp_a1 != 7))) {
+    } else if ((temp_s0->routine_0 != ROUTINE_0_MOVE) || (temp_s0->routine_1 != 0) || (temp_a1 = temp_s0->routine_2, (temp_a1 != 7))) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
     } else {
@@ -269,8 +269,8 @@ static void pls17_move3(unsigned char *self)
 void pls17_int3();
 void pls17_int3(PLW *wk) {
     pls17_int(wk);
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->alpha_bits = 0x3F333333;
     wk->disp_flags = (s32) (wk->disp_flags | 0x20);
 }

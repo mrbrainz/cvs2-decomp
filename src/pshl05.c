@@ -30,7 +30,7 @@ s32 pshl05_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->char_id = (s8) arg0->char_id;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
@@ -98,8 +98,8 @@ void type00_int_0029D370(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer2 = 0;
 }
 
@@ -111,7 +111,7 @@ void type00_mov_0029D520(PLW *wk) {
         wk->disp_on = 0;
         wk->routine_0 += 1;
         wk->routine_1 = 0;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
     }
 }
 
@@ -156,8 +156,8 @@ void type01_int_0029D5A0(PLW *wk) {
     wk->unk_0A8[2] = 0x10;
     temp_a1 = wk->strength;
     wk->timer = (s16) *((u8 *)type01_time_t + temp_a1);
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer2 = 0;
     type01_mov_0029D6B0(wk, temp_a1, temp_a2, 1);
 }
@@ -238,8 +238,8 @@ void type02_int_0029D7C0(PLW *wk) {
     temp_a1 = wk->strength;
     wk->timer = (s16) *((u8 *)type02_time_t + temp_a1);
     wk->timer2 = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type02_mov_0029D8D0(wk, temp_a1, temp_a2, 1);
 }
 
@@ -316,8 +316,8 @@ void type03_int_0029D9E0(PLW *wk) {
     wk->unk_0A8[2] = 0x10;
     wk->timer = (s16) *((u8 *)type03_time_t + wk->strength);
     wk->timer2 = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type03_mov_0029DB10(wk);
 }
 
@@ -333,10 +333,10 @@ void type03_mov_0029DB10(PLW *wk)
   if (pshl_hit_stop_ck(wk) == 0)
   {
     shell_char_move(wk);
-    if (((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0)) || (temp_s1->routine_2 != 8))
+    if (((temp_s1->routine_0 != ROUTINE_0_MOVE) || (temp_s1->routine_1 != 0)) || (temp_s1->routine_2 != 8))
     {
       wk->routine_0 += 1;
-      wk->work_status = 2;
+      wk->work_status = WORK_STATUS_HIT;
       wk->disp_on = 0;
       return;
     }
@@ -344,7 +344,7 @@ void type03_mov_0029DB10(PLW *wk)
     {
       wk->routine_0 += 1;
       wk->routine_1 = 0;
-      wk->work_status = 2;
+      wk->work_status = WORK_STATUS_HIT;
       wk->timer2 = 1;
       wk->disp_on = 0;
       return;
@@ -354,7 +354,7 @@ void type03_mov_0029DB10(PLW *wk)
     if (temp_a0 == 0)
     {
       wk->routine_0 += 1;
-      wk->work_status = 2;
+      wk->work_status = WORK_STATUS_HIT;
       wk->timer2 = 1;
       return;
     }
@@ -371,7 +371,7 @@ void type03_mov_0029DB10(PLW *wk)
       *((&wk->unk_08F) + 0) = ((u8) (*((&wk->unk_08F) + 0))) - 1;
       if (!(temp_v1_2 & 0xFF))
       {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->routine_1 = 0;
         wk->routine_2 = 0;
         pshl_tbl_set((s32) wk, (wk->strength + 1) & 0xFF);
@@ -421,8 +421,8 @@ void type04_int_0029DC80(PLW *wk) {
     wk->unk_0A8[2] = 0x10;
     wk->timer = (s16) *((u8 *)type04_time_t + wk->strength);
     wk->timer2 = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type04_mov_0029DDB0(wk);
 }
 
@@ -438,10 +438,10 @@ void type04_mov_0029DDB0(PLW *wk)
   if (pshl_hit_stop_ck(wk) == 0)
   {
     shell_char_move(wk);
-    if (((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0)) || (temp_s1->routine_2 != 8))
+    if (((temp_s1->routine_0 != ROUTINE_0_MOVE) || (temp_s1->routine_1 != 0)) || (temp_s1->routine_2 != 8))
     {
       wk->routine_0 += 1;
-      wk->work_status = 2;
+      wk->work_status = WORK_STATUS_HIT;
       wk->disp_on = 0;
       return;
     }
@@ -449,7 +449,7 @@ void type04_mov_0029DDB0(PLW *wk)
     {
       wk->routine_0 += 1;
       wk->routine_1 = 0;
-      wk->work_status = 2;
+      wk->work_status = WORK_STATUS_HIT;
       wk->timer2 = 1;
       wk->disp_on = 0;
       return;
@@ -459,7 +459,7 @@ void type04_mov_0029DDB0(PLW *wk)
     if (temp_a0 == 0)
     {
       wk->routine_0 += 1;
-      wk->work_status = 2;
+      wk->work_status = WORK_STATUS_HIT;
       wk->timer2 = 1;
       return;
     }
@@ -476,7 +476,7 @@ void type04_mov_0029DDB0(PLW *wk)
       *((&wk->unk_08F) + 0) = ((u8) (*((&wk->unk_08F) + 0))) - 1;
       if (!(temp_v1_2 & 0xFF))
       {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->routine_1 = 0;
         wk->routine_2 = 0;
         pshl_tbl_set((s32) wk, (wk->strength + 1) & 0xFF);
@@ -527,8 +527,8 @@ void type05_int_0029DF20(PLW *wk) {
     wk->unk_0A8[2] = 0x10;
     wk->timer = (s16) *((u8 *)type05_time_t + wk->strength);
     wk->timer2 = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type05_mov_0029E050(wk);
 }
 
@@ -544,7 +544,7 @@ void type05_mov_0029E050(PLW *wk) {
         shell_char_move(wk);
         if ((u8) temp_s1->unk_190[2] != 0) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             wk->disp_on = 0;
             return;
         }
@@ -557,7 +557,7 @@ void type05_mov_0029E050(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     pshl_tbl_set((s32) wk, (wk->strength + 1) & 0xFF);
@@ -566,9 +566,9 @@ void type05_mov_0029E050(PLW *wk) {
             return;
         }
         {
-            if ((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 8)) {
+            if ((temp_s1->routine_0 != ROUTINE_0_MOVE) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 8)) {
                 wk->routine_0 += 1;
-                wk->work_status = 2;
+                wk->work_status = WORK_STATUS_HIT;
                 wk->disp_on = 0;
                 return;
             }
@@ -576,7 +576,7 @@ void type05_mov_0029E050(PLW *wk) {
             wk->timer = temp_a0 - 1;
             if (temp_a0 == 0) {
                 wk->routine_0 += 1;
-                wk->work_status = 2;
+                wk->work_status = WORK_STATUS_HIT;
                 wk->timer2 = 1;
             }
         }

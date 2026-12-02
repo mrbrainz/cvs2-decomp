@@ -20,7 +20,7 @@ s32 pshl0e_01_set(PLW *arg0) {
         temp_v0->pl_slot = arg0->slot;
         temp_v0->is_square = 1;
         temp_v0->char_id = arg0->char_id;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
         efct0e_set(temp_v0, 1);
     }
@@ -43,7 +43,7 @@ s32 pshl0e_esj_set(PLW *arg0) {
         temp_v0->pl_slot = arg0->slot;
         temp_v0->is_square = 1;
         temp_v0->char_id = arg0->char_id;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
         efct0e_set(temp_v0, 1);
     }
@@ -120,8 +120,8 @@ void pshl0e_001_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->unk_154[0] = 1;
     wk->shl_kaesi_ok = 1;
     wk->shl_golf_ok = 1;
@@ -175,8 +175,8 @@ void pshl0e_esj_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->unk_154[0] = 0;
     wk->shl_kaesi_ok = 0;
     wk->shl_golf_ok = 0;
@@ -203,8 +203,8 @@ void pshl0e_001_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -263,8 +263,8 @@ void pshl0e_esj_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;

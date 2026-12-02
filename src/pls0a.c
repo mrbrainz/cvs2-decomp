@@ -20,7 +20,7 @@ s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->is_square = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -78,8 +78,8 @@ void type00_int_002774D0(PLW *wk) {
     wk->disp_prio = (s16) temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type00_mov_00277560(wk, 1);
 }
 
@@ -101,7 +101,7 @@ void ty00_m00_00277580(PLW *wk) {
         wk->disp_on = 0;
         goto block_6;
     }
-    if ((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 7)) {
+    if ((temp_s1->routine_0 != ROUTINE_0_MOVE) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 7)) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
 block_6:;
@@ -160,8 +160,8 @@ void type01_int_00277680(PLW *wk) {
         wk->acc_x = -wk->acc_x;
     }
     wk->disp_on = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->timer = 0x1E;
     type01_mov_002777F0(wk);
 }
@@ -223,8 +223,8 @@ void type02_int(PLW *wk) {
         wk->acc_x = -wk->acc_x;
     }
     wk->disp_on = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->timer = 0x10;
     type02_mov(wk);
 }

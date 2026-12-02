@@ -88,8 +88,8 @@ void pls01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls01_mov();
@@ -103,7 +103,7 @@ void pls01_mov(PLW *wk) {
         wk->disp_on = 0;
         return;
     }
-    if ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (temp_a1 = temp_a2->routine_2, (temp_a1 != 7))) {
+    if ((temp_a2->routine_0 != ROUTINE_0_MOVE) || (temp_a2->routine_1 != 0) || (temp_a1 = temp_a2->routine_2, (temp_a1 != 7))) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
         return;

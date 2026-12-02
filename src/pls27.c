@@ -22,7 +22,7 @@ s32 pls27_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->is_square = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -78,8 +78,8 @@ void type01_int_00289AD0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type01_mov_00289BE0(PLW *wk);
@@ -151,8 +151,8 @@ void type02_int_00289CE0(PLW *wk) {
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
     wk->timer2 = 0xA;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type02_mov_00289E10(PLW *wk);
@@ -233,8 +233,8 @@ void type03_int_00289F60(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type03_mov_0028A0E0();
@@ -285,8 +285,8 @@ void type04_int_0028A150(PLW *wk) {
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
     wk->timer = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type04_mov_0028A280(PLW *wk);
@@ -294,7 +294,7 @@ void type04_mov_0028A280(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
-    if ((temp_a1->routine_0 == 1) && (temp_a1->routine_1 == 0) && (temp_a1->routine_2 == 8) && (temp_a1->frm_02 < 0) && ((u8) temp_a1->unk_190[2] == 0)) {
+    if ((temp_a1->routine_0 == ROUTINE_0_MOVE) && (temp_a1->routine_1 == 0) && (temp_a1->routine_2 == 8) && (temp_a1->frm_02 < 0) && ((u8) temp_a1->unk_190[2] == 0)) {
         if (temp_a1->hitstop == 0) {
             wk->timer += 0x1000;
         }
@@ -346,8 +346,8 @@ void type05_int_0028A440(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type05_mov_0028A550();

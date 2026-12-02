@@ -80,8 +80,8 @@ void type00_int_0028E5F0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type00_mov_0028E700();
@@ -145,8 +145,8 @@ void type01_int_0028E790(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type01_mov_0028E930(PLW *wk);
@@ -200,8 +200,8 @@ void type02_int_0028E9F0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type02_mov_0028EAF0();
@@ -212,7 +212,7 @@ void type02_mov_0028EAF0(PLW *wk) {
     temp_a1 = wk->step;
     temp_a2 = wk->owner;
     if (temp_a1 == 0) {
-        if (temp_a2->hit_flag != 0) {
+        if (temp_a2->hit_flag != HIT_NONE) {
             wk->step = temp_a1 + 1;
             wk->disp_on = 1;
             return;
@@ -270,8 +270,8 @@ void type03_int_0028EBB0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type03_mov_0028ED00(PLW *wk);
@@ -326,8 +326,8 @@ void type04_int_0028EDD0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern u8 type04_chr_tbl__151[];
@@ -396,8 +396,8 @@ void type05_int_0028F020(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern s16 type05_pos_tbl__178[][2];

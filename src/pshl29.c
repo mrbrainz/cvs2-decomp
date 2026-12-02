@@ -108,8 +108,8 @@ void type00_int_002B77F0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type00_mov_002B79A0(PLW *wk) {
@@ -118,7 +118,7 @@ void type00_mov_002B79A0(PLW *wk) {
         shell_char_move(wk);
         if (screen_lr_ck(wk) == 0) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             return;
         }
     }
@@ -188,7 +188,7 @@ void type01_mov_002B7B70(PLW *wk) {
     temp_s2 = temp_s1->unk_3C0;
     if ((pshl_hit_stop_ck() == 0) && ((shell_char_move(wk), (M2C_FIELD(temp_s2, u8 *, 6) == 1)) || (temp_v1 = wk->timer - 1, wk->timer = temp_v1, ((s16) temp_v1 == 0)) || ((u8) temp_s1->unk_190[2] != 0))) {
         wk->routine_0 += 1;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
     }
 }
 
@@ -245,8 +245,8 @@ void type02_int_002B7C30(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer = 4;
 }
 
@@ -262,19 +262,19 @@ void type02_mov_002B7DB0(PLW *wk) {
         if (M2C_FIELD(temp_s2, u8 *, 5) != 0) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             goto block_9;
         }
         temp_a0 = wk->timer;
         wk->timer = temp_a0 - 1;
         if (temp_a0 == 0) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             goto block_9;
         }
-        if ((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 8)) {
+        if ((temp_s1->routine_0 != ROUTINE_0_MOVE) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 8)) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
 block_9:;
         }
     }
@@ -327,8 +327,8 @@ void type03_int_002B7EB0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer = 4;
 }
 
@@ -345,12 +345,12 @@ void type03_mov_002B8010(PLW *wk) {
         if (M2C_FIELD(temp_s2, u8 *, 5) != 0) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
-            wk->work_status = 2;
-        } else if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8)) {
+            wk->work_status = WORK_STATUS_HIT;
+        } else if ((temp_s0->routine_0 != ROUTINE_0_MOVE) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8)) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
         } else if (wk->routine_1 != 0) {
-            wk->work_status = 1;
+            wk->work_status = WORK_STATUS_ACTIVE;
             wk->vital = 0xFF;
             wk->routine_1 = 0;
         }
@@ -376,7 +376,7 @@ void pshl29_die(PLW *wk) {
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
     wk->routine_0 += 1;
-    if ((wk->hit_flag != 0) || (wk->disp_on == 0)) {
+    if ((wk->hit_flag != HIT_NONE) || (wk->disp_on == 0)) {
         temp_a1 = wk->unk_020;
         if (die_type_tbl__168[temp_a1] != -1) {
             ef_delshl29_set(wk);

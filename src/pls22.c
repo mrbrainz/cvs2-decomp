@@ -15,7 +15,7 @@ s32 pls22_set(PLW *arg0, s32 arg1, s32 arg2) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->move = (void (*)(PLW *))pls22_move;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
@@ -57,7 +57,7 @@ s32 pls22_cyc_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->move = (void (*)(PLW *))pls22_move2;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->owner = arg0;
@@ -180,7 +180,7 @@ void type01_mov_00286140(s32 a0, s32 a1) {
             wk->timer = temp_v1 - 1;
         }
         if (temp_s1->routine_0 >= 2) {
-            if ((temp_s1->hit_flag != 1) && (wk->timer > 0x14)) {
+            if ((temp_s1->hit_flag != HIT_LANDED) && (wk->timer > 0x14)) {
                 wk->timer = 0x14;
             }
             wk->routine_0 += 1;
@@ -383,7 +383,7 @@ void type04_mov_00286830(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    if (((s8) wk->frm_flags < 0) || (temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || ((temp_a1 = temp_a2->routine_2, (temp_a1 != 7)) && (temp_a1 != 8))) {
+    if (((s8) wk->frm_flags < 0) || (temp_a2->routine_0 != ROUTINE_0_MOVE) || (temp_a2->routine_1 != 0) || ((temp_a1 = temp_a2->routine_2, (temp_a1 != 7)) && (temp_a1 != 8))) {
         Push_work(wk);
         return;
     }

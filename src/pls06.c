@@ -22,7 +22,7 @@ s32 pls06_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->is_square = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -71,8 +71,8 @@ void type00_int_00276790(PLW *wk) {
     wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->unk_046 = (s16) (wk->unk_046 - 4);
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern void (*type00_mov_tbl__63_003F0F54[2])();

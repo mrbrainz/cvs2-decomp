@@ -27,7 +27,7 @@ s32 pls25_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->is_square = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         *(struct Vec *)&temp_v0->pos_fx_x = *(struct Vec *)&arg0->pos_fx_x;
     }
     return (s32) temp_v0;
@@ -80,8 +80,8 @@ void type00_int_00287A40(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type00_mov_00287B40(PLW *wk);
@@ -152,8 +152,8 @@ void type02_int_00287C20(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type02_mov_00287D40(PLW *wk);
@@ -166,8 +166,8 @@ void type02_mov_00287D40(PLW *wk) {
     temp_a2 = wk->step;
     temp_t0 = temp_a3->opp;
     if (temp_a2 == 0) {
-        if (temp_a3->air_flag == 1) {
-            if (temp_a3->hit_flag != 0) {
+        if (temp_a3->air_flag == AIR_AIRBORNE) {
+            if (temp_a3->hit_flag != HIT_NONE) {
                 wk->step = temp_a2 + 1;
                 wk->disp_on = 1;
                 *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_t0->pos_fx_x;

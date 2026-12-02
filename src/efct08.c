@@ -23,7 +23,7 @@ void efct08_set(PLW *arg0) {
         temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
 }
 
@@ -61,8 +61,8 @@ void efct08_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void efct08_mov(PLW *wk);
@@ -130,7 +130,7 @@ s32 efct08_mask_set(void *arg0) {
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->is_square = 0;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -147,7 +147,7 @@ void mask_set(PLW *arg0) {
         temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
 }
 
@@ -187,8 +187,8 @@ void efct08_mask_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->unk_022 = 0x10;
     efct08_mask_mov(wk);
 }
@@ -314,8 +314,8 @@ void mask_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     mask_mov(wk, 0x20, 0x10, 0xB4);
 }
 
@@ -356,7 +356,7 @@ void mask_mv1(PLW *wk) {
     s8 temp_v1;
 
     temp_a0 = wk->owner;
-    if ((temp_a0->crouch == 0) && (temp_a0->air_flag == 0) && (temp_a0->routine_0 == 1) && (temp_a0->routine_1 == 0) && ((temp_v1 = temp_a0->routine_2, (temp_v1 == 0)) || (temp_v1 == 2))) {
+    if ((temp_a0->crouch == 0) && (temp_a0->air_flag == AIR_GROUND) && (temp_a0->routine_0 == ROUTINE_0_MOVE) && (temp_a0->routine_1 == 0) && ((temp_v1 = temp_a0->routine_2, (temp_v1 == 0)) || (temp_v1 == 2))) {
         var_v0 = temp_a0->pos_x - wk->pos_x;
         var_v0 = var_v0 < 0 ? -var_v0 : var_v0;
         if (((s16) var_v0 + 0x18) < 0x30) {
@@ -392,7 +392,7 @@ s32 efct08_nail_set(PLW *arg0) {
         temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->is_square = 0;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -409,7 +409,7 @@ void nail_set(void *arg0) {
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->is_square = 0;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
 }
 
@@ -453,8 +453,8 @@ void efct08_nail_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->unk_022 = 8;
     efct08_nail_mov(wk);
 }
@@ -581,8 +581,8 @@ void nail_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     nail_mov(wk, 0x20, 0x10, 0xB4);
 }
 
@@ -627,8 +627,8 @@ void nail_mv1(PLW *wk) {
 
     temp_s0 = wk->owner;
     if (temp_s0->crouch == 0) {
-        if (temp_s0->air_flag == 0) {
-            if ((temp_s0->routine_0 == 1) && (temp_s0->routine_1 == 0) && ((temp_v1 = temp_s0->routine_2, (temp_v1 == 0)) || (temp_v1 == 2))) {
+        if (temp_s0->air_flag == AIR_GROUND) {
+            if ((temp_s0->routine_0 == ROUTINE_0_MOVE) && (temp_s0->routine_1 == 0) && ((temp_v1 = temp_s0->routine_2, (temp_v1 == 0)) || (temp_v1 == 2))) {
                 var_v0 = temp_s0->pos_x - wk->pos_x;
                 d = (var_v0 < 0) ? -var_v0 : var_v0;
                 if (d + 0x18 < 0x30) {

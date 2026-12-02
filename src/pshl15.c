@@ -416,7 +416,7 @@ void pshl15_set(PLW *wk) {
         temp_v0->oricom_timer = (s16) wk->oricom_timer;
         temp_v0->pl_slot = (s8) wk->slot;
         temp_v0->char_id = (s8) wk->char_id;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     wk->shell = temp_v0;
@@ -471,8 +471,8 @@ void type00_int_002DAAD0(PLW *wk) {
     wk->unk_0A8[0] = 0;
     wk->unk_0A8[3] = 0;
     wk->unk_0A8[2] = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer = 4;
     type00_mov_002DABD0(wk, temp_a1, 1);
 }
@@ -503,7 +503,7 @@ void move_free_002DABF0(void *arg0) {
 }
 
 void move_damg_002DAC90(PLW *wk) {
-    wk->work_status = 1;
+    wk->work_status = WORK_STATUS_ACTIVE;
     wk->vital = 0xFF;
     wk->routine_1 = 0;
 }

@@ -120,8 +120,8 @@ void pshl2b_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -183,7 +183,7 @@ void pshl2b_00_die0(PLW *wk) {
     temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 8)];
     (*(&wk->pal_id + (1))) = 4;
     (*(&wk->pal_id + (2))) = 1;
-    if (wk->hit_flag == 1) {
+    if (wk->hit_flag == HIT_LANDED) {
         wk->scale_y = 1.2f;
         if (wk->unk_14F[2] != 0) {
             wk->pos_x = temp_a3->pos_x;

@@ -3135,7 +3135,7 @@ s32 hit_range_ck2(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2) {
 }
 
 static s32 at_shl_ck(PLW *wk) {
-    return wk->chain_id != 0xFF;
+    return wk->chain_id != CHAIN_ID_PLAYER;
 }
 
 s32 dm_die_ck(PLW *wk, s32 no);

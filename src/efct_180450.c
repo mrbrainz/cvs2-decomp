@@ -21,7 +21,7 @@ void efct0e_set(PLW *wk) {
         temp_v0->pl_slot = (s8) temp_s0->slot;
         temp_v0->is_square = 0;
         temp_v0->link = wk;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
 }
 
@@ -59,8 +59,8 @@ void efct_int_00180580(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void efct_mov_00180620(void *arg0);
