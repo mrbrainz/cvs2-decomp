@@ -939,8 +939,8 @@ extern s8 gr_kill_w;
 static s32 gr_dead_check(s32 a0);
 static s32 gr_dead_check(s32 a0) {
     if (gr_kill_w != 0) {
-        ((PLW *)a0)->unk_004 = 0x63;
-        ((PLW *)a0)->unk_002 = 0;
+        ((PLW *)a0)->routine_0 = 0x63;
+        ((PLW *)a0)->disp_on = 0;
         return 1;
     }
     return 0;
@@ -974,26 +974,26 @@ void gr_move0001(PLW *arg0);
 void gr_move0001(PLW *arg0) {
     s8 temp_a2;
 
-    temp_a2 = arg0->unk_004;
+    temp_a2 = arg0->routine_0;
     switch (temp_a2) {
     case 0:
-        arg0->unk_004 = temp_a2 + 1;
+        arg0->routine_0 = temp_a2 + 1;
         arg0->disp_flags |= 0x400;
-        arg0->unk_002 = 1;
-        *(s32 *)&arg0->unk_030 = 0x3EC28F5C;
+        arg0->disp_on = 1;
+        *(s32 *)&arg0->pos3d_x = 0x3EC28F5C;
         /* fallthrough */
     case 1:
         if (gr_dead_check((s32) arg0) == 0) {
-            arg0->unk_034 = (f32) (gr_data_ix * -0x15);
+            arg0->pos3d_y = (f32) (gr_data_ix * -0x15);
             if (gr_dec_timer != 0) {
-                arg0->scale_x_bits = 0x3F800000;
-                arg0->scale_y_bits = 0x3F800000;
-                arg0->scale_z_bits = 0x3F800000;
+                arg0->color_r_bits = 0x3F800000;
+                arg0->color_g_bits = 0x3F800000;
+                arg0->color_b_bits = 0x3F800000;
                 break;
             }
-            arg0->scale_x_bits = 0x3F800000;
-            arg0->scale_y_bits = 0x3F48B439;
-            arg0->scale_z_bits = 0;
+            arg0->color_r_bits = 0x3F800000;
+            arg0->color_g_bits = 0x3F48B439;
+            arg0->color_b_bits = 0;
         }
         break;
     case 0x63:
@@ -1013,11 +1013,11 @@ void gr_move0002(PLW *wk) {
     s8 st;
 
     p = (s8 *)wk + 0xA0;
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         break;
     case 1:
         if (gr_dead_check((s32)wk) == 0) {
@@ -1050,18 +1050,18 @@ void gr_move0003(PLW *wk) {
     u8 n;
 
     p = (s8 *)wk->owner + 0xA0;
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         switch (wk->unk_023) {
         case 0:
         case 1:
             wk->disp_flags |= 0x10;
-            wk->unk_048 = 1.5f;
-            wk->unk_04C = 1.5f;
-            wk->unk_050 = 1.0f;
+            wk->scale_x = 1.5f;
+            wk->scale_y = 1.5f;
+            wk->scale_z = 1.0f;
             break;
         case 0x13:
             wk->disp_flags |= 0x420;
@@ -1082,156 +1082,156 @@ void gr_move0003(PLW *wk) {
         }
         switch (p[0]) {
         case 0:
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             break;
         case 1:
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             switch (wk->unk_023) {
             case 0:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) / 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) / 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 1:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 2:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 break;
             case 3:
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
                 break;
             case 4:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 1000);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 1000);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 5:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)((u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 100) % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)((u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 100) % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 6:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)((u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 10) % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)((u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) / 10) % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 7:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (s16)(u16)(*(u16 *)(ReplayInfo + p[1] * 0x14) % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 8:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[2 + p[1] * 0x14] / 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[2 + p[1] * 0x14] / 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 9:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[2 + p[1] * 0x14] % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[2 + p[1] * 0x14] % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 10:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[3 + p[1] * 0x14] / 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[3 + p[1] * 0x14] / 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 11:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[3 + p[1] * 0x14] % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[3 + p[1] * 0x14] % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 12:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[4 + p[1] * 0x14] / 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[4 + p[1] * 0x14] / 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 13:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[4 + p[1] * 0x14] % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[4 + p[1] * 0x14] % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 14:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[5 + p[1] * 0x14] / 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[5 + p[1] * 0x14] / 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 15:
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[5 + p[1] * 0x14] % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)(ReplayInfo[5 + p[1] * 0x14] % 10);
+                wk->model = model_work + 0x40;
                 num_char_col_chk(wk);
                 break;
             case 16:
             case 20:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 num_char_col_chk(wk);
                 break;
             case 17:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 break;
             case 18:
-                wk->unk_088 = (u8)(2 - (ReplayInfo[8 + p[1] * 0x14] & 0xF)) + 4;
-                wk->unk_02C = model_work + 0x40;
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->model_id = (u8)(2 - (ReplayInfo[8 + p[1] * 0x14] & 0xF)) + 4;
+                wk->model = model_work + 0x40;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 num_char_col_chk(wk);
                 break;
             case 19:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
-                wk->unk_088 = (u8)(2 - (ReplayInfo[8 + p[1] * 0x14] & 0xF)) + 0x3B;
-                wk->unk_02C = model_work + 0x40;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
+                wk->model_id = (u8)(2 - (ReplayInfo[8 + p[1] * 0x14] & 0xF)) + 0x3B;
+                wk->model = model_work + 0x40;
                 break;
             case 21:
             case 22:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
-                    wk->unk_030 = 38.01f * (f32)(wk->unk_023 - 0x15);
-                    wk->unk_088 = 0xC;
-                    wk->unk_02C = model_work + 0x40;
+                    wk->pos3d_x = 38.01f * (f32)(wk->unk_023 - 0x15);
+                    wk->model_id = 0xC;
+                    wk->model = model_work + 0x40;
                 } else {
-                    wk->unk_030 = (wk->unk_023 - 0x15) * 38;
-                    wk->unk_088 = 0xB;
-                    wk->unk_02C = model_work + 0x40;
+                    wk->pos3d_x = (wk->unk_023 - 0x15) * 38;
+                    wk->model_id = 0xB;
+                    wk->model = model_work + 0x40;
                 }
                 break;
             case 23:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 switch (ReplayInfo[8 + p[1] * 0x14] & 0xF0) {
                 case 0:
-                    wk->unk_088 = 0x45;
-                    wk->unk_02C = model_work + 0x40;
+                    wk->model_id = 0x45;
+                    wk->model = model_work + 0x40;
                     break;
                 case 0x10:
-                    wk->unk_088 = 0x44;
-                    wk->unk_02C = model_work + 0x40;
+                    wk->model_id = 0x44;
+                    wk->model = model_work + 0x40;
                     break;
                 case 0x20:
-                    wk->unk_088 = 0x43;
-                    wk->unk_02C = model_work + 0x40;
+                    wk->model_id = 0x43;
+                    wk->model = model_work + 0x40;
                     break;
                 }
                 break;
             case 24:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
-                    wk->unk_002 = 0;
+                    wk->disp_on = 0;
                     break;
                 }
                 wk->disp_flags |= 0x20;
                 if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
-                        wk->unk_038 = -89.995f;
+                        wk->pos3d_z = -89.995f;
                         if ((u8)wk->unk_021 != gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                             break;
                         }
-                        wk->unk_088 = 0xE;
-                        wk->unk_02C = model_work + 0x40;
+                        wk->model_id = 0xE;
+                        wk->model = model_work + 0x40;
                     } else {
-                        wk->unk_038 = -89.99f;
-                        wk->unk_088 = 0x47;
-                        wk->unk_02C = model_work + 0x40;
+                        wk->pos3d_z = -89.99f;
+                        wk->model_id = 0x47;
+                        wk->model = model_work + 0x40;
                         if ((u8)wk->unk_021 == gr_data_ix) {
                             if (gr_dec_timer != 0) {
                                 wk->alpha = 0.0f;
@@ -1242,17 +1242,17 @@ void gr_move0003(PLW *wk) {
                     }
                 } else {
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
-                        wk->unk_038 = -89.995f;
+                        wk->pos3d_z = -89.995f;
                         if ((u8)wk->unk_021 != gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                             break;
                         }
-                        wk->unk_088 = 0xD;
-                        wk->unk_02C = model_work + 0x40;
+                        wk->model_id = 0xD;
+                        wk->model = model_work + 0x40;
                     } else {
-                        wk->unk_038 = -89.99f;
-                        wk->unk_088 = 0x46;
-                        wk->unk_02C = model_work + 0x40;
+                        wk->pos3d_z = -89.99f;
+                        wk->model_id = 0x46;
+                        wk->model = model_work + 0x40;
                         if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
                             wk->alpha = 0.0f;
                         } else {
@@ -1262,26 +1262,26 @@ void gr_move0003(PLW *wk) {
                 }
                 break;
             case 25:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
-                    wk->unk_002 = 0;
+                    wk->disp_on = 0;
                     break;
                 }
                 wk->disp_flags |= 0x20;
                 if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
-                    wk->unk_030 = 38.01f;
+                    wk->pos3d_x = 38.01f;
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
-                        wk->unk_038 = -89.995f;
+                        wk->pos3d_z = -89.995f;
                         if ((u8)wk->unk_021 != gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                             break;
                         }
-                        wk->unk_088 = 0xE;
-                        wk->unk_02C = model_work + 0x40;
+                        wk->model_id = 0xE;
+                        wk->model = model_work + 0x40;
                     } else {
-                        wk->unk_038 = -89.99f;
-                        wk->unk_088 = 0x47;
-                        wk->unk_02C = model_work + 0x40;
+                        wk->pos3d_z = -89.99f;
+                        wk->model_id = 0x47;
+                        wk->model = model_work + 0x40;
                         if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
                             wk->alpha = 0.0f;
                         } else {
@@ -1289,20 +1289,20 @@ void gr_move0003(PLW *wk) {
                         }
                     }
                 } else {
-                    wk->unk_030 = 38.0f;
+                    wk->pos3d_x = 38.0f;
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
-                        wk->unk_038 = -89.995f;
+                        wk->pos3d_z = -89.995f;
                         if ((u8)wk->unk_021 != gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                             break;
                         }
-                        wk->unk_088 = 0xD;
-                        wk->unk_02C = model_work + 0x40;
+                        wk->model_id = 0xD;
+                        wk->model = model_work + 0x40;
                     } else {
-                        wk->unk_038 = -89.99f;
+                        wk->pos3d_z = -89.99f;
                         if (wk->unk_023 == 0x19) {
-                            wk->unk_088 = 0x46;
-                            wk->unk_02C = model_work + 0x40;
+                            wk->model_id = 0x46;
+                            wk->model = model_work + 0x40;
                         }
                         if (gr_dec_timer != 0 && (u8)wk->unk_021 == gr_data_ix) {
                             wk->alpha = 0.0f;
@@ -1313,15 +1313,15 @@ void gr_move0003(PLW *wk) {
                 }
                 break;
             case 26:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
-                    wk->unk_002 = 0;
+                    wk->disp_on = 0;
                     break;
                 }
                 if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
                         if ((u8)wk->unk_021 == gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                         } else {
                             wk->disp_flags &= ~0x20;
                         }
@@ -1338,7 +1338,7 @@ void gr_move0003(PLW *wk) {
                 } else {
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] == 0) {
                         if ((u8)wk->unk_021 == gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                         } else {
                             wk->disp_flags &= ~0x20;
                         }
@@ -1353,16 +1353,16 @@ void gr_move0003(PLW *wk) {
                 }
                 break;
             case 27:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 if ((s8)ReplayInfo[0x12 + p[1] * 0x14] < 0) {
-                    wk->unk_002 = 0;
+                    wk->disp_on = 0;
                     break;
                 }
                 if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
-                    wk->unk_030 = 38.01f;
+                    wk->pos3d_x = 38.01f;
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
                         if ((u8)wk->unk_021 == gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                         } else {
                             wk->disp_flags &= ~0x20;
                         }
@@ -1375,10 +1375,10 @@ void gr_move0003(PLW *wk) {
                         }
                     }
                 } else {
-                    wk->unk_030 = 38.0f;
+                    wk->pos3d_x = 38.0f;
                     if ((s8)ReplayInfo[0x12 + p[1] * 0x14] != 0) {
                         if ((u8)wk->unk_021 == gr_data_ix) {
-                            wk->unk_002 = 0;
+                            wk->disp_on = 0;
                         } else {
                             wk->disp_flags &= ~0x20;
                         }
@@ -1393,49 +1393,49 @@ void gr_move0003(PLW *wk) {
                 }
                 break;
             case 28:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 n = ReplayInfo[0x13 + p[1] * 0x14] & 0xF;
                 if (n > 6) {
                     n = 6;
                 }
-                wk->unk_088 = n + 0x49;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = n + 0x49;
+                wk->model = model_work + 0x40;
                 break;
             case 29:
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 n = (ReplayInfo[0x13 + p[1] * 0x14] & 0xF0) / 16;
                 if (n > 6) {
                     n = 6;
                 }
                 if ((ReplayInfo[8 + p[1] * 0x14] & 0xF) == 1) {
-                    wk->unk_030 = 38.01f;
+                    wk->pos3d_x = 38.01f;
                 } else {
-                    wk->unk_030 = 38.0f;
+                    wk->pos3d_x = 38.0f;
                 }
-                wk->unk_088 = n + 0x49;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = n + 0x49;
+                wk->model = model_work + 0x40;
                 break;
             }
             break;
         case 2:
             switch (wk->unk_023) {
             case 0:
-                wk->unk_002 = 1;
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) / 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->disp_on = 1;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) / 10);
+                wk->model = model_work + 0x40;
                 break;
             case 1:
-                wk->unk_002 = 1;
-                wk->unk_088 = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) % 10);
-                wk->unk_02C = model_work + 0x40;
+                wk->disp_on = 1;
+                wk->model_id = *(s16 *)((u8 *)wk + 0x90) + (u8)((p[1] + 1) % 10);
+                wk->model = model_work + 0x40;
                 break;
             case 3:
             case 0x14:
-                wk->unk_002 = 1;
-                wk->unk_034 = -21.0f * (u8)wk->unk_021;
+                wk->disp_on = 1;
+                wk->pos3d_y = -21.0f * (u8)wk->unk_021;
                 break;
             default:
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
                 break;
             }
             break;
@@ -1462,18 +1462,18 @@ static void gr_col_set3(PLW *wk) {
     idx = (temp_a3 + gr_data_ptr) % gr_panel_num;
     if (ReplayInfo[9 + idx * 0x14] != 0) {
         if (temp_a3 == gr_data_ix) {
-            wk->scale_x_bits = 0x3F800000;
-            wk->scale_y_bits = 0x3F800000;
-            wk->scale_z_bits = 0x3F800000;
+            wk->color_r_bits = 0x3F800000;
+            wk->color_g_bits = 0x3F800000;
+            wk->color_b_bits = 0x3F800000;
         } else {
-            wk->scale_x_bits = 0x3F19999A;
-            wk->scale_y_bits = 0x3F19999A;
-            wk->scale_z_bits = 0x3F19999A;
+            wk->color_r_bits = 0x3F19999A;
+            wk->color_g_bits = 0x3F19999A;
+            wk->color_b_bits = 0x3F19999A;
         }
     } else {
-        wk->scale_x_bits = 0x3F19999A;
-        wk->scale_y_bits = 0x3F19999A;
-        wk->scale_z_bits = 0x3F19999A;
+        wk->color_r_bits = 0x3F19999A;
+        wk->color_g_bits = 0x3F19999A;
+        wk->color_b_bits = 0x3F19999A;
     }
 }
 #pragma divbyzerocheck off
@@ -1551,10 +1551,10 @@ void gr_move0005(PLW *wk) {
     s8 temp_a2;
     u8 temp_a0;
 
-    temp_a2 = wk->unk_004;
+    temp_a2 = wk->routine_0;
     switch (temp_a2) {
     case 0:
-        wk->unk_004 = temp_a2 + 1;
+        wk->routine_0 = temp_a2 + 1;
         *(struct vec3 *)((u8 *)wk + 0x54) = *(struct vec3 *)((u8 *)wk + 0x30);
         /* fallthrough */
     case 1:
@@ -1592,10 +1592,10 @@ block_21:
                 break;
             }
             if (gr_panel_num > 3) {
-                wk->unk_002 = 1;
+                wk->disp_on = 1;
                 return;
             }
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             return;
         }
         break;
@@ -1616,12 +1616,12 @@ void gr_move0006(PLW *wk) {
     u8 face;
 
     p = (s8 *)wk->owner + 0xA0;
-    r = wk->unk_004;
+    r = wk->routine_0;
     switch (r) {
     case 0:
-        wk->unk_004 = r + 1;
-        wk->unk_002 = 1;
-        *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[*((u8 *)wk + 0xA8)];
+        wk->routine_0 = r + 1;
+        wk->disp_on = 1;
+        *(struct vec3 *)&wk->pos3d_x = *(struct vec3 *)replay_face_pos[*((u8 *)wk + 0xA8)];
         break;
     case 1:
         if (gr_dead_check((s32)wk) != 0) {
@@ -1631,21 +1631,21 @@ void gr_move0006(PLW *wk) {
         switch (p[0]) {
         case 0:
         case 2:
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             break;
         case 1:
-            face = *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3 + (u8)wk->unk_08F);
-            *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[*((u8 *)wk + 0xA8)];
+            face = *(ReplayInfo + 0xC + p[1] * 0x14 + wk->pl_slot * 3 + (u8)wk->unk_08F);
+            *(struct vec3 *)&wk->pos3d_x = *(struct vec3 *)replay_face_pos[*((u8 *)wk + 0xA8)];
             switch (*(ReplayInfo + 8 + p[1] * 0x14) & 0xF) {
             case 0:
-                switch (*(ReplayInfo + 0xA + p[1] * 0x14 + wk->unk_08C)) {
+                switch (*(ReplayInfo + 0xA + p[1] * 0x14 + wk->pl_slot)) {
                 case 1:
                     switch ((u8)wk->unk_08F) {
                     case 0:
                         gr_face_hide(wk, 0);
                         break;
                     case 1:
-                        gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3));
+                        gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->pl_slot * 3));
                         break;
                     case 2:
                         gr_face_hide(wk, 1);
@@ -1658,10 +1658,10 @@ void gr_move0006(PLW *wk) {
                         gr_face_hide(wk, 0);
                         break;
                     case 1:
-                        gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3));
+                        gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->pl_slot * 3));
                         break;
                     case 2:
-                        gr_face_rewrite(wk, *(ReplayInfo + 0xD + p[1] * 0x14 + wk->unk_08C * 3));
+                        gr_face_rewrite(wk, *(ReplayInfo + 0xD + p[1] * 0x14 + wk->pl_slot * 3));
                         break;
                     }
                     break;
@@ -1672,11 +1672,11 @@ void gr_move0006(PLW *wk) {
                 break;
             case 1:
                 if ((u8)wk->unk_08F != 1) {
-                    wk->unk_002 = 0;
+                    wk->disp_on = 0;
                     break;
                 }
-                *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[3];
-                gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->unk_08C * 3));
+                *(struct vec3 *)&wk->pos3d_x = *(struct vec3 *)replay_face_pos[3];
+                gr_face_rewrite(wk, *(ReplayInfo + 0xC + p[1] * 0x14 + wk->pl_slot * 3));
                 break;
             case 2:
                 gr_face_rewrite(wk, face);
@@ -1700,17 +1700,17 @@ void gr_move0008(PLW *arg0) {
     s32 temp_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         /* fallthrough */
     case 0x1:
         temp_v0 = gr_dead_check((s32) arg0);
         if ((temp_v0 == 0) && (gr_dec_timer == 0)) {
-            arg0->unk_004 = 0x63;
-            arg0->unk_002 = 0;
+            arg0->routine_0 = 0x63;
+            arg0->disp_on = 0;
             break;
         }
         break;
@@ -1724,14 +1724,14 @@ extern u8 model_work[];
 static void gr_face_rewrite(PLW *wk, u8 arg1) {
     s8 lo;
 
-    wk->unk_002 = 1;
-    wk->vel_x = (u8)wk->unk_021 * 6 + 0x28 + wk->unk_08C * 3;
+    wk->disp_on = 1;
+    wk->vel_x = (u8)wk->unk_021 * 6 + 0x28 + wk->pl_slot * 3;
     lo = arg1 % 16;
     wk->disp_flags |= 0x4000;
     M2C_FIELD(wk, f32 *, 0x100) = 64.0f * (lo % 4) / 256.0f;
     M2C_FIELD(wk, f32 *, 0x104) = 64.0f * (lo / 4) / 256.0f;
-    wk->unk_088 = wk->vel_x + (s8)(arg1 / 16);
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = wk->vel_x + (s8)(arg1 / 16);
+    wk->model = model_work + 0x40;
     wk->char_id = arg1;
 }
 
@@ -1768,25 +1768,25 @@ static void replay_set00(int arg0) {
         if (wk == 0) {
             return;
         }
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         wk->move = (void (*)(PLW *))replay_work_move;
         wk->unk_023 = i;
         wk->unk_022 = arg0;
         wk->unk_020 = t0[1];
         wk->vel_x = (u8)t0[0];
-        wk->unk_088 = wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
-        *(struct vec3 *)&wk->unk_030 = ((struct vec3 *)replay_model_pos)[t0[2]];
-        wk->unk_048_bits = 0x3F800000;
-        wk->unk_04C_bits = 0x3F800000;
-        wk->unk_050_bits = 0x3F800000;
+        wk->model_id = wk->vel_x;
+        wk->model = model_work + 0x40;
+        *(struct vec3 *)&wk->pos3d_x = ((struct vec3 *)replay_model_pos)[t0[2]];
+        wk->scale_x_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F800000;
+        wk->scale_z_bits = 0x3F800000;
         wk->unk_021 = t0[3];
         wk->disp_flags = 1;
         wk->alpha_bits = 0x3F800000;
-        wk->scale_x_bits = 0x3F800000;
-        wk->scale_y_bits = 0x3F800000;
+        wk->color_r_bits = 0x3F800000;
+        wk->color_g_bits = 0x3F800000;
         t0 += 4;
-        wk->scale_z_bits = 0x3F800000;
+        wk->color_b_bits = 0x3F800000;
     }
     t1 = dc11_model_tbl1;
     t2 = dc11_model_tbl2;
@@ -1795,7 +1795,7 @@ static void replay_set00(int arg0) {
         if ((parent = (PLW *)Pull_work(0, 5, 0)) == 0) {
             return;
         }
-        parent->unk_002 = 0;
+        parent->disp_on = 0;
         parent->move = (void (*)(PLW *))replay_work_move;
         parent->unk_023 = j;
         parent->unk_022 = arg0;
@@ -1808,23 +1808,23 @@ static void replay_set00(int arg0) {
             if (wk == 0) {
                 return;
             }
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             wk->move = (void (*)(PLW *))replay_work_move;
             wk->owner = parent;
             wk->unk_023 = k;
             wk->unk_022 = arg0;
             wk->unk_020 = t[1];
             wk->vel_x = (u8)t[0];
-            wk->unk_088 = wk->vel_x;
-            wk->unk_02C = model_work + 0x40;
-            *(struct vec3 *)&wk->unk_030 = ((struct vec3 *)replay_model_pos)[t[2]];
+            wk->model_id = wk->vel_x;
+            wk->model = model_work + 0x40;
+            *(struct vec3 *)&wk->pos3d_x = ((struct vec3 *)replay_model_pos)[t[2]];
             wk->unk_021 = t[3];
             wk->disp_flags = 0x401;
             wk->alpha_bits = 0x3F800000;
-            wk->scale_x_bits = 0x3F800000;
-            wk->scale_y_bits = 0x3F800000;
+            wk->color_r_bits = 0x3F800000;
+            wk->color_g_bits = 0x3F800000;
             t += 4;
-            wk->scale_z_bits = 0x3F800000;
+            wk->color_b_bits = 0x3F800000;
         }
         t = t2;
         for (k = 0; k < 6; k++) {
@@ -1832,24 +1832,24 @@ static void replay_set00(int arg0) {
             if (wk == 0) {
                 return;
             }
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             wk->move = (void (*)(PLW *))replay_work_move;
             wk->owner = parent;
             wk->unk_023 = k;
             wk->unk_022 = arg0;
             wk->unk_020 = t[1];
             wk->vel_x = (u8)t[0];
-            wk->unk_088 = wk->vel_x;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = wk->vel_x;
+            wk->model = model_work + 0x40;
             *((s8 *)wk + 0xA8) = t[2];
-            *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)replay_face_pos[t[2]];
+            *(struct vec3 *)&wk->pos3d_x = *(struct vec3 *)replay_face_pos[t[2]];
             wk->unk_021 = t[3];
             wk->disp_flags = 0x401;
             wk->alpha_bits = 0x3F800000;
-            wk->scale_x_bits = 0x3F800000;
-            wk->scale_y_bits = 0x3F800000;
-            wk->scale_z_bits = 0x3F800000;
-            wk->unk_08C = k / 3;
+            wk->color_r_bits = 0x3F800000;
+            wk->color_g_bits = 0x3F800000;
+            wk->color_b_bits = 0x3F800000;
+            wk->pl_slot = k / 3;
             wk->unk_08F = k % 3;
             t += 4;
         }
@@ -1902,22 +1902,22 @@ static void replay_set02(void) {
 
     temp_v0 = (PLW *)Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
-        temp_v0->unk_002 = 1;
+        temp_v0->disp_on = 1;
         M2C_FIELD(temp_v0, void (**)(), 0x10) = replay_work_move;
         temp_v0->unk_023 = 0;
         temp_v0->unk_022 = 0;
         temp_v0->unk_020 = 1;
         temp_v0->vel_x = 0xF;
-        temp_v0->unk_088 = temp_v0->vel_x;
-        temp_v0->unk_02C = model_work + 0x40;
-        *(struct pos3 *)&temp_v0->unk_030 = *(struct pos3 *)replay_model_pos;
-        temp_v0->unk_038 = -93.0f;
+        temp_v0->model_id = temp_v0->vel_x;
+        temp_v0->model = model_work + 0x40;
+        *(struct pos3 *)&temp_v0->pos3d_x = *(struct pos3 *)replay_model_pos;
+        temp_v0->pos3d_z = -93.0f;
         temp_v0->unk_021 = 0;
         temp_v0->disp_flags = 1;
         temp_v0->alpha = 1.0f;
-        temp_v0->scale_x_bits = 0x3F800000;
-        temp_v0->scale_y_bits = 0x3F800000;
-        temp_v0->scale_z_bits = 0x3F800000;
+        temp_v0->color_r_bits = 0x3F800000;
+        temp_v0->color_g_bits = 0x3F800000;
+        temp_v0->color_b_bits = 0x3F800000;
     }
 }
 

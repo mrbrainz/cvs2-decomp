@@ -68,18 +68,18 @@ static void ef_jmp_set2(PLW *arg0) {
         temp_v0->p.owner = arg0;
         temp_v0->p.link = arg0->owner;
         temp_v0->p.char_id = arg0->char_id;
-        temp_v0->p.unk_08C = arg0->unk_08C;
+        temp_v0->p.pl_slot = arg0->pl_slot;
         temp_v0->p.disp_flags = 0x10;
         temp_v0->p.unk_020 = 0;
         temp_v0->p.unk_023 = 0;
         temp_v0->p.timer = 0;
         temp_v0->p.timer2 = 0x10;
-        temp_v0->p.unk_0AC = 0;
-        temp_v0->p.unk_024 = 3;
-        temp_v0->p.unk_08B = -1;
+        temp_v0->p.ang_z = 0;
+        temp_v0->p.obj_prio = 3;
+        temp_v0->p.sort_prio = -1;
         temp_v0->p.unk_021 = 0x20U;
-        temp_v0->p.unk_088 = (u8)temp_v0->p.unk_021;
-        temp_v0->p.unk_02C = model_work + 0x20;
+        temp_v0->p.model_id = (u8)temp_v0->p.unk_021;
+        temp_v0->p.model = model_work + 0x20;
         temp_t0 = arg0->owner;
         temp_v0->p.pos_x = temp_t0->pos_x;
         temp_v0->p.pos_y = temp_t0->pos_y;
@@ -88,30 +88,30 @@ static void ef_jmp_set2(PLW *arg0) {
             temp_v0->f.unk_54 = -temp_v0->f.unk_54;
         }
         temp_v0->p.unk_058_bits = 0x3F800000;
-        temp_v0->p.unk_030 = (f32)temp_v0->p.pos_x;
-        temp_v0->p.unk_034 = (f32)temp_v0->p.pos_y;
+        temp_v0->p.pos3d_x = (f32)temp_v0->p.pos_x;
+        temp_v0->p.pos3d_y = (f32)temp_v0->p.pos_y;
         M2C_FIELD(temp_v0, s32 *, 0x48) = 0x40000000;
         M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x40000000;
         M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
         temp_v0->p.dir = temp_t0->dir;
-        temp_v0->p.unk_0AC = 0;
+        temp_v0->p.ang_z = 0;
         M2C_FIELD(temp_v0, s32 *, 0x60) = 0x3F800000;
         temp_v0->p.disp_flags |= 0x40;
-        temp_v0->p.unk_026 = 4;
-        temp_v0->p.unk_027 = 1;
+        temp_v0->p.blend_src = 4;
+        temp_v0->p.blend_dst = 1;
     }
 }
 
 static void ef_jmp_move(PLW *wk) {
     s16 temp_a1_2;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
         wk->timer -= 1;
         wk->timer2 -= 1;
         temp_a1_2 = wk->timer;
         if (temp_a1_2 <= 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             return;
         }
         if ((temp_a1_2 % 3) == 0) {
@@ -122,7 +122,7 @@ static void ef_jmp_move(PLW *wk) {
     case 1:
         wk->timer2 -= 1;
         if (wk->timer2 <= 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             return;
         }
         break;
@@ -133,24 +133,24 @@ static void ef_jmp_move(PLW *wk) {
 }
 
 static void ef_jmp_move2(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 += 1;
-        wk->unk_002 = 1;
+        wk->routine_0 += 1;
+        wk->disp_on = 1;
         /* fallthrough */
     case 1:
         wk->timer += 1;
         if (wk->timer >= wk->timer2) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
             break;
         }
-        wk->unk_030 = wk->unk_030 + wk->unk_054;
-        wk->unk_034 = wk->unk_034 + wk->unk_058;
-        wk->pos_x = (s32)wk->unk_030;
-        wk->pos_y = (s32)wk->unk_034;
-        wk->unk_088 = (u8)wk->unk_021 + wk->timer;
-        wk->unk_02C = model_work + 0x20;
+        wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+        wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+        wk->pos_x = (s32)wk->pos3d_x;
+        wk->pos_y = (s32)wk->pos3d_y;
+        wk->model_id = (u8)wk->unk_021 + wk->timer;
+        wk->model = model_work + 0x20;
         break;
     case 2:
         Push_work();
@@ -215,13 +215,13 @@ s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_dash_move;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
         fa_temp_v0_1->v = (s8) arg0->char_id;
-        fa_temp_v0_8C->v = (s8) arg0->unk_08C;
+        fa_temp_v0_8C->v = (s8) arg0->pl_slot;
         fa_temp_v0_28->v = 0x11;
         if (arg1 == 0) {
             fa_temp_v0_28->v = (s32) (fa_temp_v0_28->v | 4);
             fa_temp_v0_80->v = 0x43340000;
         }
-        fa_temp_v0_24->v = (s8) arg0->unk_024;
+        fa_temp_v0_24->v = (s8) arg0->obj_prio;
         fa_temp_v0_8B->v = -1;
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_1E->v = 8;
@@ -290,10 +290,10 @@ s32 ef_smoke_attack_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_at_move;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
         M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_08C;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->pl_slot;
         M2C_FIELD(temp_v0, s32 *, 0x28) = 0x11;
         M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) arg0->dir;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_024;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->obj_prio;
         M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
         M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
         M2C_FIELD(temp_v0, s16 *, 0x1E) = (s16) arg1;
@@ -313,15 +313,15 @@ s32 ef_smoke_attack_set(PLW *arg0, s32 arg1) {
 static void ef_smoke_at_move(PLW *wk) {
     PLW *o = wk->owner;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 += 1;
-        wk->unk_002 = 1;
+        wk->routine_0 += 1;
+        wk->disp_on = 1;
         /* fallthrough */
     case 1:
         if (wk->char_id != o->char_id) {
-            wk->unk_004 = 3;
-            wk->unk_002 = 0;
+            wk->routine_0 = 3;
+            wk->disp_on = 0;
             break;
         }
         wk->dir = o->dir;
@@ -330,18 +330,18 @@ static void ef_smoke_at_move(PLW *wk) {
         wk->timer += 1;
         wk->timer2 -= 1;
         if (wk->timer2 <= 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
         }
         if (wk->timer >= 8) {
             wk->timer = 0;
         }
-        wk->unk_088 = (u8)wk->unk_021 + wk->timer;
-        wk->unk_02C = model_work + 0x20;
+        wk->model_id = (u8)wk->unk_021 + wk->timer;
+        wk->model = model_work + 0x20;
         break;
     case 2:
         if (wk->char_id != o->char_id) {
-            wk->unk_004 = 3;
-            wk->unk_002 = 0;
+            wk->routine_0 = 3;
+            wk->disp_on = 0;
             break;
         }
         wk->dir = o->dir;
@@ -349,11 +349,11 @@ static void ef_smoke_at_move(PLW *wk) {
         wk->pos_y = o->ground_y;
         wk->timer += 1;
         if (wk->timer >= 8) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
         }
-        wk->unk_088 = (u8)wk->unk_021 + wk->timer;
-        wk->unk_02C = model_work + 0x20;
+        wk->model_id = (u8)wk->unk_021 + wk->timer;
+        wk->model = model_work + 0x20;
         break;
     case 3:
         Push_work();
@@ -373,14 +373,14 @@ void ef_back_dust_set(PLW *arg0) {
     wk->move = (void (*)(PLW *))ef_smoke_dash_move;
     wk->owner = arg0;
     wk->char_id = arg0->char_id;
-    wk->unk_08C = arg0->unk_08C;
+    wk->pl_slot = arg0->pl_slot;
     wk->disp_flags = 0x11;
     wk->dir = arg0->dir;
-    wk->unk_024 = arg0->unk_024;
-    wk->unk_08B = -1;
+    wk->obj_prio = arg0->obj_prio;
+    wk->sort_prio = -1;
     wk->timer = 0;
     wk->timer2 = 0x10;
-    wk->unk_048_bits = 0x40400000;
+    wk->scale_x_bits = 0x40400000;
     M2C_FIELD(wk, s32 *, 0x4C) = 0x40400000;
     M2C_FIELD(wk, s32 *, 0x50) = 0x40400000;
     wk->pos_x = arg0->pos_x;
@@ -389,7 +389,7 @@ void ef_back_dust_set(PLW *arg0) {
     wk->pos_x = wk->pos_x + pos_dt01_tbl[i].x;
     wk->pos_y += (s32)pos_dt01_tbl[i].y;
     wk->unk_021 = 0x20U;
-    wk->unk_088 = (u8)wk->unk_021;
-    wk->unk_02C = model_work + 0x20;
-    wk->unk_0AC = 0;
+    wk->model_id = (u8)wk->unk_021;
+    wk->model = model_work + 0x20;
+    wk->ang_z = 0;
 }

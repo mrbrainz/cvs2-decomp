@@ -532,7 +532,7 @@ static void draw_playe_name(void) {
             cpSetTrnslMode(4, 5);
             camera_set_on_gauge_grid();
             p = &player_work[0];
-            if (p->unk_025 > 7) {
+            if (p->pal_id > 7) {
                 name = (u8 *)Sys + p->slot * 8 + 0x1C4;
             } else {
                 name = player_name_init_tbl + p->char_id * 8;
@@ -546,7 +546,7 @@ static void draw_playe_name(void) {
             fp.str[len] = 0;
             FontPut(100.0f, &fp);
             p = &player_work[1];
-            if (p->unk_025 > 7) {
+            if (p->pal_id > 7) {
                 name = (u8 *)Sys + p->slot * 8 + 0x1C4;
             } else {
                 name = player_name_init_tbl + p->char_id * 8;

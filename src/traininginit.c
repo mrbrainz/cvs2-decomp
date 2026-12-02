@@ -51,8 +51,8 @@ void TrainingControll(void) {
 
     tw = &CS_Train_Work;
     if (CS_Train_Work.unk_1B != 0) {
-        player_work[0].unk_4EC = &Psw[10];
-        player_work[1].unk_4EC = Psw;
+        player_work[0].psw_src = &Psw[10];
+        player_work[1].psw_src = Psw;
     }
     if (Sys->unk_03B[0xB] != 3 || Sys->unk_000[0] != 2 || Sys->unk_000[1] != 1 || Sys->unk_000[2] != 2 || Sys->unk_000[3] != 2) {
         return;

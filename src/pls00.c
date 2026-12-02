@@ -11,13 +11,13 @@ void oricom_atck_ck(PLW *wk) {
     s8 temp_a0;
 
     temp_s0 = wk->opp;
-    if ((wk->is_cpu == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0))) {
-        temp_a0 = wk->unk_006;
-        if ((temp_a0 != 9) && (wk->unk_157 == 0) && (special_req_ck(temp_a0) == 0) && (wk->alpha == 1.0f) && (wk->unk_15E == 0) && (temp_s0->unk_15E == 0) && (pl_atck_ck(wk) == 1)) {
-            if (wk->unk_194 != 0) {
+    if ((wk->is_cpu == 0) && (wk->oricom_timer > 1) && (wk->unk_240[5] == 0) && ((wk->hit_flag != 0) || (wk->shl_hit != 0))) {
+        temp_a0 = wk->routine_2;
+        if ((temp_a0 != 9) && (wk->air_flag == 0) && (special_req_ck(temp_a0) == 0) && (wk->alpha == 1.0f) && (wk->catch_state == 0) && (temp_s0->catch_state == 0) && (pl_atck_ck(wk) == 1)) {
+            if (wk->shl_hit != 0) {
                 wk->atck_btn = wk->lever_trg;
             }
-            if (wk->unk_157 == 0) {
+            if (wk->air_flag == 0) {
                 pl_atck_set(wk);
             }
         }
@@ -29,8 +29,8 @@ void oricom_jatck_ck(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->opp;
-    if ((wk->is_cpu == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0)) && (special_req_ck() == 0) && (wk->alpha == 1.0f) && (wk->unk_15E == 0) && (temp_s0->unk_15E == 0) && (pl_atck_ck(wk) == 1)) {
-        if (wk->unk_194 != 0) {
+    if ((wk->is_cpu == 0) && (wk->oricom_timer > 1) && (wk->unk_240[5] == 0) && ((wk->hit_flag != 0) || (wk->shl_hit != 0)) && (special_req_ck() == 0) && (wk->alpha == 1.0f) && (wk->catch_state == 0) && (temp_s0->catch_state == 0) && (pl_atck_ck(wk) == 1)) {
+        if (wk->shl_hit != 0) {
             wk->atck_btn = wk->lever_trg;
         }
         pl_jatck_set(wk);
@@ -99,7 +99,7 @@ void pls00_int(PLW *wk) {
     u8 *temp_v1;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
@@ -110,13 +110,13 @@ void pls00_int(PLW *wk) {
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void pls00_mov();
@@ -128,12 +128,12 @@ void pls00_mov(PLW *wk) {
     ef_char_move();
     wk->pos_x = temp_s0->pos_x;
     if ((u8) temp_s0->unk_190[2] != 0) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
         return;
     }
-    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->sp_id != 5)) {
-        wk->unk_004 += 1;
+    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->sp_id != 5)) {
+        wk->routine_0 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);
     }
@@ -142,7 +142,7 @@ void pls00_mov(PLW *wk) {
 void pls00_die();
 void pls00_die(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_004 += 1;
+        wk->routine_0 += 1;
         pls00_ers();
         return;
     }

@@ -1974,10 +1974,10 @@ void mc_card_move_0001(s32 a0) {
 
 void mc_card_move_0002(PLW *arg0);
 void mc_card_move_0002(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         arg0->disp_flags |= 0x400;
         /* fallthrough */
     case 1:
@@ -1997,10 +1997,10 @@ void mc_card_move_0002(PLW *arg0) {
 
 void mc_card_move_0003(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 void mc_card_move_0003(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
         if ((u8)arg0->unk_021 == M2C_FIELD(Sys, s16 *, 0xC)) {
             *(MCColor *)&arg0->alpha = op_argb_tbl[7];
@@ -2011,7 +2011,7 @@ void mc_card_move_0003(PLW *arg0) {
     case 1:
         if (op_dead_check((s32)arg0) == 0) {
             if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
-                arg0->unk_004 += 1;
+                arg0->routine_0 += 1;
                 arg0->timer = 6;
                 arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
             }
@@ -2021,7 +2021,7 @@ void mc_card_move_0003(PLW *arg0) {
         if (op_dead_check((s32)arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 if ((u8)arg0->unk_021 == M2C_FIELD(Sys, s16 *, 0xC)) {
                     *(MCColor *)&arg0->alpha = op_argb_tbl[7];
                 } else {
@@ -2055,17 +2055,17 @@ static void mc_card_move_0004_sub(void *arg0) {
 
 void mc_card_move_0004(PLW *arg0);
 void mc_card_move_0004(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
-        arg0->unk_005 = 0;
+        arg0->routine_1 = 0;
         /* fallthrough */
     case 1:
         if (op_dead_check((s32)arg0) == 0) {
             if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
-                arg0->unk_004 += 1;
+                arg0->routine_0 += 1;
                 arg0->timer = 6;
                 arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
             } else {
@@ -2077,7 +2077,7 @@ void mc_card_move_0004(PLW *arg0) {
         if (op_dead_check((s32)arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 mc_card_move_0004_sub(arg0);
             }
         }
@@ -2090,18 +2090,18 @@ void mc_card_move_0004(PLW *arg0) {
 
 void mc_card_move_0005(PLW *arg0);
 void mc_card_move_0005(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         arg0->disp_flags |= 0x400;
         *(MCColor *)&arg0->alpha = op_argb_tbl[1];
         arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
-        arg0->unk_034 = M2C_FIELD(Sys, s16 *, 0xC) * -0xFA;
+        arg0->pos3d_y = M2C_FIELD(Sys, s16 *, 0xC) * -0xFA;
         /* fallthrough */
     case 1:
         if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             arg0->timer = 6;
             arg0->unk_020 = M2C_FIELD(Sys, s16 *, 0xC);
         }
@@ -2110,8 +2110,8 @@ void mc_card_move_0005(PLW *arg0) {
         if (op_dead_check((s32)arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_034 = M2C_FIELD(Sys, s16 *, 0xC) * -0xFA;
+                arg0->routine_0 = 1;
+                arg0->pos3d_y = M2C_FIELD(Sys, s16 *, 0xC) * -0xFA;
             }
         }
         break;
@@ -2124,45 +2124,45 @@ void mc_card_move_0005(PLW *arg0) {
 void mc_card_move_0006(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 extern f32 card_move_0006_pos[][2];
 void mc_card_move_0006(PLW *wk) {
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     f32 f;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 0x406;
         *(MCColor *)((u8 *)wk + 0x60) = op_argb_tbl[2];
-        wk->unk_07C = 360.0f;
-        wk->unk_080 = 360.0f;
+        wk->rot_x = 360.0f;
+        wk->rot_y = 360.0f;
         wk->timer = 10;
-        f = wk->unk_07C;
+        f = wk->rot_x;
         wk->unk_070 = f / (f32)wk->timer;
-        f = wk->unk_080;
+        f = wk->rot_y;
         wk->unk_074 = f / (f32)wk->timer;
-        wk->unk_030 = 50.0f;
-        wk->unk_034 = 30.0f;
-        wk->unk_038 = 150.0f;
+        wk->pos3d_x = 50.0f;
+        wk->pos3d_y = 30.0f;
+        wk->pos3d_z = 150.0f;
         wk->unk_054 = card_move_0006_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
         wk->unk_058 = card_move_0006_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
         wk->unk_05C = -880.0f;
-        wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
-        wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
-        wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+        wk->unk_054 = (wk->unk_054 - wk->pos3d_x) / (f32)wk->timer;
+        wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
+        wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
     case 1:
         if (op_dead_check(wk) == 0) {
             wk->timer--;
             if (wk->timer <= 0) {
-                wk->unk_004++;
-                wk->unk_080 = 0.0f;
-                wk->unk_07C = 0.0f;
+                wk->routine_0++;
+                wk->rot_y = 0.0f;
+                wk->rot_x = 0.0f;
                 wk->timer2 = 0;
-                wk->unk_038 = -880.0f;
+                wk->pos3d_z = -880.0f;
             } else {
-                wk->unk_07C = wk->unk_07C - wk->unk_070;
-                wk->unk_080 = wk->unk_080 - wk->unk_074;
-                wk->unk_030 = wk->unk_030 + wk->unk_054;
-                wk->unk_034 = wk->unk_034 + wk->unk_058;
-                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+                wk->rot_x = wk->rot_x - wk->unk_070;
+                wk->rot_y = wk->rot_y - wk->unk_074;
+                wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+                wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+                wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
             }
         }
         break;
@@ -2172,10 +2172,10 @@ void mc_card_move_0006(PLW *wk) {
             if (wk->timer2 > 0x168) {
                 wk->timer2 = 0;
             }
-            wk->unk_07C = wk->timer2 * 2;
-            wk->unk_080 = wk->timer2;
-            wk->unk_030 = card_move_0006_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
-            wk->unk_034 = card_move_0006_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
+            wk->rot_x = wk->timer2 * 2;
+            wk->rot_y = wk->timer2;
+            wk->pos3d_x = card_move_0006_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
+            wk->pos3d_y = card_move_0006_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
         }
         break;
     case 0x63:
@@ -2211,16 +2211,16 @@ void mc_card_move_0007(void *arg0) {
 
 void mc_card_move_0008(PLW *arg0);
 void mc_card_move_0008(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         arg0->unk_020 = mc_w[1];
         /* fallthrough */
     case 1:
         if (op_dead_check((s32)arg0) == 0) {
             if (arg0->unk_020 != mc_w[1]) {
-                arg0->unk_004 += 1;
+                arg0->routine_0 += 1;
                 arg0->timer = 6;
                 arg0->unk_020 = mc_w[1];
             } else if ((u8)arg0->unk_021 == mc_w[1]) {
@@ -2236,7 +2236,7 @@ void mc_card_move_0008(PLW *arg0) {
         if (op_dead_check((s32)arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
             }
         }
         break;
@@ -2248,18 +2248,18 @@ void mc_card_move_0008(PLW *arg0) {
 
 void mc_card_move_0009(PLW *arg0);
 void mc_card_move_0009(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         arg0->disp_flags |= 0x400;
         *(MCColor *)&arg0->alpha = op_argb_tbl[1];
         arg0->unk_020 = mc_w[1];
-        arg0->unk_034 = mc_w[1] * -0xC8;
+        arg0->pos3d_y = mc_w[1] * -0xC8;
         /* fallthrough */
     case 1:
         if ((op_dead_check((s32)arg0) == 0) && (arg0->unk_020 != mc_w[1])) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             arg0->timer = 6;
             arg0->unk_020 = mc_w[1];
         }
@@ -2268,8 +2268,8 @@ void mc_card_move_0009(PLW *arg0) {
         if (op_dead_check((s32)arg0) == 0) {
             arg0->timer -= 1;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_034 = mc_w[1] * -0xC8;
+                arg0->routine_0 = 1;
+                arg0->pos3d_y = mc_w[1] * -0xC8;
             }
         }
         break;
@@ -2282,45 +2282,45 @@ void mc_card_move_0009(PLW *arg0) {
 void mc_card_move_0010(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 extern f32 card_move_0010_pos[][2];
 void mc_card_move_0010(PLW *wk) {
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     f32 f;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 0x406;
         *(MCColor *)((u8 *)wk + 0x60) = op_argb_tbl[2];
-        wk->unk_07C = 360.0f;
-        wk->unk_080 = 360.0f;
+        wk->rot_x = 360.0f;
+        wk->rot_y = 360.0f;
         wk->timer = 10;
-        f = wk->unk_07C;
+        f = wk->rot_x;
         wk->unk_070 = f / (f32)wk->timer;
-        f = wk->unk_080;
+        f = wk->rot_y;
         wk->unk_074 = f / (f32)wk->timer;
-        wk->unk_030 = 50.0f;
-        wk->unk_034 = 30.0f;
-        wk->unk_038 = 150.0f;
+        wk->pos3d_x = 50.0f;
+        wk->pos3d_y = 30.0f;
+        wk->pos3d_z = 150.0f;
         wk->unk_054 = card_move_0010_pos[mc_w[1]][0];
         wk->unk_058 = card_move_0010_pos[mc_w[1]][1];
         wk->unk_05C = -880.0f;
-        wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
-        wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
-        wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+        wk->unk_054 = (wk->unk_054 - wk->pos3d_x) / (f32)wk->timer;
+        wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
+        wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
     case 1:
         if (op_dead_check(wk) == 0) {
             wk->timer--;
             if (wk->timer <= 0) {
-                wk->unk_004++;
-                wk->unk_080 = 0.0f;
-                wk->unk_07C = 0.0f;
+                wk->routine_0++;
+                wk->rot_y = 0.0f;
+                wk->rot_x = 0.0f;
                 wk->timer2 = 0;
-                wk->unk_038 = -880.0f;
+                wk->pos3d_z = -880.0f;
             } else {
-                wk->unk_07C = wk->unk_07C - wk->unk_070;
-                wk->unk_080 = wk->unk_080 - wk->unk_074;
-                wk->unk_030 = wk->unk_030 + wk->unk_054;
-                wk->unk_034 = wk->unk_034 + wk->unk_058;
-                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+                wk->rot_x = wk->rot_x - wk->unk_070;
+                wk->rot_y = wk->rot_y - wk->unk_074;
+                wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+                wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+                wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
             }
         }
         break;
@@ -2330,10 +2330,10 @@ void mc_card_move_0010(PLW *wk) {
             if (wk->timer2 > 0x168) {
                 wk->timer2 = 0;
             }
-            wk->unk_07C = wk->timer2 * 2;
-            wk->unk_080 = wk->timer2;
-            wk->unk_030 = card_move_0010_pos[mc_w[1]][0];
-            wk->unk_034 = card_move_0010_pos[mc_w[1]][1];
+            wk->rot_x = wk->timer2 * 2;
+            wk->rot_y = wk->timer2;
+            wk->pos3d_x = card_move_0010_pos[mc_w[1]][0];
+            wk->pos3d_y = card_move_0010_pos[mc_w[1]][1];
         }
         break;
     case 0x63:
@@ -2344,27 +2344,27 @@ void mc_card_move_0010(PLW *wk) {
 
 void mc_card_move_0011(PLW *wk); /* D16: PLW like the matched siblings; a2/a3 are written before use */
 void mc_card_move_0011(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
         if (op_dead_check((s32)wk) == 0 && Sys->unk_000[6] == 6) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 1;
+            wk->routine_0 += 1;
+            wk->disp_on = 1;
             wk->disp_flags |= 0x406;
             *(MCColor *)&wk->alpha = op_argb_tbl[2];
-            wk->unk_07C = 360.0f;
-            wk->unk_080 = 360.0f;
+            wk->rot_x = 360.0f;
+            wk->rot_y = 360.0f;
             wk->timer = 10;
-            { f32 f = wk->unk_07C; wk->unk_070 = f / (f32)wk->timer; }
-            { f32 g = wk->unk_080; wk->unk_074 = g / (f32)wk->timer; }
-            wk->unk_030 = 50.0f;
-            wk->unk_034 = 30.0f;
-            wk->unk_038 = 150.0f;
+            { f32 f = wk->rot_x; wk->unk_070 = f / (f32)wk->timer; }
+            { f32 g = wk->rot_y; wk->unk_074 = g / (f32)wk->timer; }
+            wk->pos3d_x = 50.0f;
+            wk->pos3d_y = 30.0f;
+            wk->pos3d_z = 150.0f;
             wk->unk_054 = -300.0f;
             wk->unk_058 = 90.0f;
             wk->unk_05C = -880.0f;
-            wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
-            wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
-            wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+            wk->unk_054 = (wk->unk_054 - wk->pos3d_x) / (f32)wk->timer;
+            wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
+            wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
         } else {
             break;
         }
@@ -2373,34 +2373,34 @@ void mc_card_move_0011(PLW *wk) {
         if (op_dead_check((s32)wk) == 0) {
             wk->timer -= 1;
             if (wk->timer <= 0) {
-                wk->unk_004 += 1;
-                wk->unk_080 = 0.0f;
-                wk->unk_07C = 0.0f;
+                wk->routine_0 += 1;
+                wk->rot_y = 0.0f;
+                wk->rot_x = 0.0f;
                 wk->timer2 = 0;
-                wk->unk_030 = -300.0f;
-                wk->unk_034 = 90.0f;
-                wk->unk_038 = -880.0f;
+                wk->pos3d_x = -300.0f;
+                wk->pos3d_y = 90.0f;
+                wk->pos3d_z = -880.0f;
             } else {
-                wk->unk_07C = wk->unk_07C - wk->unk_070;
-                wk->unk_080 = wk->unk_080 - wk->unk_074;
-                wk->unk_030 = wk->unk_030 + wk->unk_054;
-                wk->unk_034 = wk->unk_034 + wk->unk_058;
-                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+                wk->rot_x = wk->rot_x - wk->unk_070;
+                wk->rot_y = wk->rot_y - wk->unk_074;
+                wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+                wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+                wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
             }
         }
         break;
     case 2:
         if (op_dead_check((s32)wk) == 0) {
             if (M2C_FIELD(Sys, s16 *, 0xA) >= 100) {
-                wk->unk_002 = 0;
-                wk->unk_004 = 0x63;
+                wk->disp_on = 0;
+                wk->routine_0 = 0x63;
             } else {
                 wk->timer2 += 4;
                 if (wk->timer2 > 360) {
                     wk->timer2 = 0;
                 }
-                wk->unk_07C = (f32)(wk->timer2 * 2);
-                wk->unk_080 = (f32)wk->timer2;
+                wk->rot_x = (f32)(wk->timer2 * 2);
+                wk->rot_y = (f32)wk->timer2;
             }
         }
         break;
@@ -2414,18 +2414,18 @@ typedef struct { f32 x, y, z; } MCPos3;
 extern MCPos3 op_p3_tbl[];
 void mc_card_move_0012(PLW *arg0);
 void mc_card_move_0012(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         arg0->disp_flags |= 0x410;
         *(MCColor *)&arg0->alpha = op_argb_tbl[1];
-        *(MCPos3 *)&arg0->unk_048 = op_p3_tbl[1];
-        arg0->unk_048 = M2C_FIELD(Sys, s16 *, 0xA) / 100.0f;
+        *(MCPos3 *)&arg0->scale_x = op_p3_tbl[1];
+        arg0->scale_x = M2C_FIELD(Sys, s16 *, 0xA) / 100.0f;
         break;
     case 1:
         if (op_dead_check((s32)arg0) == 0) {
-            arg0->unk_048 = M2C_FIELD(Sys, s16 *, 0xA) / 100.0f;
+            arg0->scale_x = M2C_FIELD(Sys, s16 *, 0xA) / 100.0f;
         }
         break;
     case 0x63:
@@ -2437,37 +2437,37 @@ void mc_card_move_0012(PLW *arg0) {
 extern u8 model_work[];
 void mc_card_move_0013(PLW *arg0);
 void mc_card_move_0013(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 0;
-        arg0->unk_030 = (u8)arg0->unk_021 * -0x64;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 0;
+        arg0->pos3d_x = (u8)arg0->unk_021 * -0x64;
         /* fallthrough */
     case 1:
         if (op_dead_check((s32)arg0) == 0) {
             s32 base = 8;
             switch ((u8)arg0->unk_021) {
             case 0:
-                arg0->unk_002 = 1;
+                arg0->disp_on = 1;
                 base += (s16)(M2C_FIELD(Sys, s16 *, 0xA) % 10);
-                arg0->unk_088 = base;
-                arg0->unk_02C = model_work + 0x40;
+                arg0->model_id = base;
+                arg0->model = model_work + 0x40;
                 break;
             case 1:
                 if (M2C_FIELD(Sys, s16 *, 0xA) < 0xA) {
-                    arg0->unk_002 = 0;
+                    arg0->disp_on = 0;
                 } else {
-                    arg0->unk_002 = 1;
+                    arg0->disp_on = 1;
                     base += (s16)((M2C_FIELD(Sys, s16 *, 0xA) / 10) % 10);
-                    arg0->unk_088 = base;
-                    arg0->unk_02C = model_work + 0x40;
+                    arg0->model_id = base;
+                    arg0->model = model_work + 0x40;
                 }
                 break;
             case 2:
                 if (M2C_FIELD(Sys, s16 *, 0xA) / 100 != 0) {
-                    arg0->unk_002 = 1;
-                    arg0->unk_088 = 9;
-                    arg0->unk_02C = model_work + 0x40;
+                    arg0->disp_on = 1;
+                    arg0->model_id = 9;
+                    arg0->model = model_work + 0x40;
                 }
                 break;
             }
@@ -2495,11 +2495,11 @@ static void mc_card_set00(void) {
         }
         p->move = (void *)mc_card_move;
         p->disp_flags = 0x401;
-        p->unk_002 = 0;
+        p->disp_on = 0;
         p->vel_x = t->a;
         p->unk_023 = t->b;
-        p->unk_088 = *(s16 *)&p->vel_x;
-        p->unk_02C = model_work + 0x40;
+        p->model_id = *(s16 *)&p->vel_x;
+        p->model = model_work + 0x40;
         p->unk_021 = t->c;
         p->unk_022 = t->d;
         if (p->vel_x == 3) {
@@ -2507,8 +2507,8 @@ static void mc_card_set00(void) {
         } else {
             *(MCColor *)&p->alpha = op_argb_tbl[0];
         }
-        *(MCPos3 *)&p->unk_030 = op_p3_tbl[0];
-        *(MCPos3 *)&p->unk_07C = op_p3_tbl[1];
+        *(MCPos3 *)&p->pos3d_x = op_p3_tbl[0];
+        *(MCPos3 *)&p->rot_x = op_p3_tbl[1];
         p->timer = 0;
         p->timer2 = 0;
         t++;
@@ -2533,16 +2533,16 @@ static void mc_card_set01(s8 arg0) {
         }
         p->move = (void *)mc_card_move;
         p->disp_flags = 0x401;
-        p->unk_002 = 0;
+        p->disp_on = 0;
         p->vel_x = t->a;
         p->unk_023 = t->b;
-        p->unk_088 = *(s16 *)&p->vel_x;
-        p->unk_02C = model_work + 0x40;
+        p->model_id = *(s16 *)&p->vel_x;
+        p->model = model_work + 0x40;
         p->unk_021 = t->c;
         p->unk_022 = t->d;
         *(MCColor *)&p->alpha = op_argb_tbl[0];
-        *(MCPos3 *)&p->unk_030 = op_p3_tbl[0];
-        *(MCPos3 *)&p->unk_07C = op_p3_tbl[1];
+        *(MCPos3 *)&p->pos3d_x = op_p3_tbl[0];
+        *(MCPos3 *)&p->rot_x = op_p3_tbl[1];
         p->timer = 0;
         p->timer2 = 0;
         t++;
@@ -2553,11 +2553,11 @@ static void mc_card_set01(s8 arg0) {
     }
     p->move = (void *)mc_card_move;
     p->disp_flags = 0x401;
-    p->unk_002 = 0;
+    p->disp_on = 0;
     p->vel_x = 0;
     p->unk_023 = 1;
-    p->unk_088 = *(s16 *)&p->vel_x;
-    p->unk_02C = model_work + 0x40;
+    p->model_id = *(s16 *)&p->vel_x;
+    p->model = model_work + 0x40;
     p->unk_021 = 0;
     if (i != 0) {
         *(MCColor *)&p->alpha = op_argb_tbl[7];
@@ -2565,8 +2565,8 @@ static void mc_card_set01(s8 arg0) {
         *(MCColor *)&p->alpha = op_argb_tbl[9];
         p->disp_flags |= 0x20;
     }
-    *(MCPos3 *)&p->unk_030 = op_p3_tbl[0];
-    *(MCPos3 *)&p->unk_07C = op_p3_tbl[1];
+    *(MCPos3 *)&p->pos3d_x = op_p3_tbl[0];
+    *(MCPos3 *)&p->rot_x = op_p3_tbl[1];
     p->timer = 0;
     p->timer2 = 0;
     p = (PLW *)Pull_work(0, 3, 0);
@@ -2575,28 +2575,28 @@ static void mc_card_set01(s8 arg0) {
     }
     p->move = (void *)mc_card_move;
     p->disp_flags = 0x401;
-    p->unk_002 = 0;
+    p->disp_on = 0;
     p->unk_023 = 1;
     p->vel_x = 3;
-    p->unk_088 = *(s16 *)&p->vel_x;
-    p->unk_02C = model_work + 0x40;
+    p->model_id = *(s16 *)&p->vel_x;
+    p->model = model_work + 0x40;
     *(MCColor *)&p->alpha = op_argb_tbl[4];
-    *(MCPos3 *)&p->unk_030 = op_p3_tbl[0];
+    *(MCPos3 *)&p->pos3d_x = op_p3_tbl[0];
     p = (PLW *)Pull_work(0, 3, 0);
     if (p == 0) {
         return;
     }
     p->move = (void *)mc_card_move;
     p->disp_flags = 0x401;
-    p->unk_002 = 0;
+    p->disp_on = 0;
     p->vel_x = mc_card_set01_tbl1[arg0].a;
     p->unk_023 = mc_card_set01_tbl1[arg0].b;
-    p->unk_088 = *(s16 *)&p->vel_x;
-    p->unk_02C = model_work + 0x40;
+    p->model_id = *(s16 *)&p->vel_x;
+    p->model = model_work + 0x40;
     p->unk_021 = mc_card_set01_tbl1[arg0].c;
     *(MCColor *)&p->alpha = op_argb_tbl[0];
-    *(MCPos3 *)&p->unk_030 = op_p3_tbl[0];
-    *(MCPos3 *)&p->unk_07C = op_p3_tbl[1];
+    *(MCPos3 *)&p->pos3d_x = op_p3_tbl[0];
+    *(MCPos3 *)&p->rot_x = op_p3_tbl[1];
     p->timer = 0;
     p->timer2 = 0;
     sel_item00_set();

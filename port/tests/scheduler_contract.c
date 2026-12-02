@@ -74,7 +74,7 @@ void contract_Hitck_move(s32 chain) { log_event(HIT); hit_arg = chain; if (hit_g
 void contract_suv_disp_timer(void) { log_event(TIMER); }
 void contract_SerifuMove(void) { log_event(SERIFU); }
 static void work_callback(PLW *w) {
-    log_event((u8)w->unk_003);
+    log_event((u8)w->chain_id);
     if (work_gate >= 0) set_gates(work_gate);
 }
 
@@ -158,7 +158,7 @@ s32 ScreenWork[8];
 void contract_serifu_move_sub(s32 side) { log_event(side == 0 ? SUB0 : side == 1 ? SUB1 : -1); }
 /* Session 66q: plt_move (0x29A0D0) real in the scheduler copy; set_29A050.o + plt_test.c tables.
    0x29A0D0: palette_timer += 1; per player ctr[548*4+1] = ctr[548*4]; colour only when
-   wk->unk_002 != 0 and (u8)opp+0x1A4 == 0. Player 0 is never gated (opp = P1, +0x1A4 = 0);
+   wk->disp_on != 0 and (u8)opp+0x1A4 == 0. Player 0 is never gated (opp = P1, +0x1A4 = 0);
    player 1 is gated when P0's +0x1A4 (the scheduler's player gate b) is set. */
 typedef struct { u16 col; s8 set_type; s8 calc_type; } PT_STATUS_COL;
 extern PT_STATUS_COL status_col_tbl[14];
@@ -224,7 +224,7 @@ void port_test_serifu_real(int *checks, int *fails) {
             int j;
             for (j = 0; j < (int)sizeof(sched_pal[chain]); j += 2) *(u16 *)&sched_pal[chain][j] = (u16)(0x0100 * (chain + 1) + j);
             sched_cd[chain].unk_00[2] = sched_pal[chain];
-            w->cd = &sched_cd[chain]; w->slot = chain; w->disp_prio = 2 + chain * 4; w->char_id = 1; w->unk_002 = 1;
+            w->cd = &sched_cd[chain]; w->slot = chain; w->disp_prio = 2 + chain * 4; w->char_id = 1; w->disp_on = 1;
             M2C_FIELD(w, u8 *, 0x18A) = chain + 1;
         }
         player_sys = middle_sys = fog_p0 = fog_p1 = stage_gate = hit_gate = work_gate = -1;
@@ -272,14 +272,14 @@ void port_test_serifu_real(int *checks, int *fails) {
             memset(&fixture, 0, sizeof(fixture));
             memset(player_work, 0x11, sizeof(saved_players));
             player_work[0].unk_1A3[1] = g8[p]; player_work[1].unk_1A3[1] = g8[q];
-            player_work[0].unk_1F7 = player_work[1].unk_1F7 = 0;
+            player_work[0].ko_state = player_work[1].ko_state = 0;
             fixture.unk_12E[0] = ag[t]; fixture.unk_12E[1] = 2 - ag[t];
             auto_grd_timer[0] = 5; auto_grd_timer[1] = 5;
             fixture.unk_150 = cd ? 3 : 0;
             M2C_FIELD(&fixture, s32 *, 0x120) = k == 2 ? 299 : 300;
             M2C_FIELD(&fixture, s8 *, 0x115) = k == 3;
             fixture.unk_030 = k == 4 ? 0x40 : 0x60;
-            if (k == 5) player_work[1].unk_1F7 = 1;
+            if (k == 5) player_work[1].ko_state = 1;
             na_ret = k == 6 ? 0 : 1;
             cn = 0; vo_no = vo_kind = -1;
             serifu_check();
@@ -300,7 +300,7 @@ void port_test_serifu_real(int *checks, int *fails) {
             verify(want0, "real check: auto_grd_timer clear/set/decrement", scenario, checks, fails);
             verify(player_work[0].hit_atk == 0 && player_work[1].hit_atk == 0 && player_work[0].hit_from == 0 && player_work[1].hit_from == 0
                    && player_work[0].counter_hit == 0 && player_work[1].counter_hit == 0 && player_work[0].unk_17C[6] == 0 && player_work[1].unk_17C[6] == 0
-                   && player_work[0].unk_250 == 0 && player_work[1].unk_250 == 0, "real check: per-tick PLW clears", scenario, checks, fails);
+                   && player_work[0].atemi_flag == 0 && player_work[1].atemi_flag == 0, "real check: per-tick PLW clears", scenario, checks, fails);
             ++scenario;
         }
     }

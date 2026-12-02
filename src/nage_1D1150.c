@@ -36,7 +36,7 @@ void nage_pdrive00(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         ((u8 *)wk->unk_3C5)[0] += 1;
-        wk->unk_157 = 1;
+        wk->air_flag = 1;
         wk->vel_x = 0x40000;
         wk->acc_x = -0x1000;
         wk->vel_y = 0x48000;
@@ -70,7 +70,7 @@ void nage_pdrive02(PLW *wk) {
         (*(u8 *)&wk->unk_3C5[0]) += 1;
         catch_out(wk, 0x46);
         pl_jump_sd(wk);
-        wk->unk_157 = 1;
+        wk->air_flag = 1;
         wk->vel_x = -0x30000;
         wk->acc_x = 0x1000;
         wk->vel_y = 0x38000;
@@ -85,7 +85,7 @@ void nage_pdrive03(PLW *wk) {
     pl_jump_sub(wk);
     if (land_pos_ck((s32) wk) == 1) {
         (*(u8 *)&wk->unk_3C5[0]) += 1;
-        wk->unk_157 = 0;
+        wk->air_flag = 0;
         land_pos_set(wk);
         pl_char_set(wk, 2, 7);
         pl_land_sd(wk);
@@ -140,6 +140,6 @@ void nage_kami01(PLW *wk) {
     }
     if ((s8) wk->frm_flags < 0) {
         pl_to_normal(wk);
-        temp_s0->unk_140 = 1;
+        temp_s0->invuln_flag = 1;
     }
 }

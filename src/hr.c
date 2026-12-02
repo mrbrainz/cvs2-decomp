@@ -494,13 +494,13 @@ void hr_work_mov02(PLW *arg0) {
 
     tbl = anon_337_0038AFA0;
     hr_boss_check(arg0);
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x410;
         arg0->timer = 0;
-        arg0->unk_050 = 1.0f;
+        arg0->scale_z = 1.0f;
         break;
     default:
         arg0->timer = (arg0->timer + 1) % 64;
@@ -509,17 +509,17 @@ void hr_work_mov02(PLW *arg0) {
             n = 0x40 - n;
         }
         r = (f32)n / 32.0f;
-        arg0->scale_x = r * tbl.v[arg0->acc_y][0];
-        arg0->scale_y = r * tbl.v[arg0->acc_y][1];
-        arg0->scale_z = r * tbl.v[arg0->acc_y][2];
+        arg0->color_r = r * tbl.v[arg0->acc_y][0];
+        arg0->color_g = r * tbl.v[arg0->acc_y][1];
+        arg0->color_b = r * tbl.v[arg0->acc_y][2];
         if (arg0->acc_y != 0) {
             r = 0.2f * r;
             s = 1.0f + r;
-            arg0->unk_04C = s;
-            arg0->unk_048 = s;
+            arg0->scale_y = s;
+            arg0->scale_x = s;
         } else {
-            arg0->unk_04C = 1.0f;
-            arg0->unk_048 = 1.0f;
+            arg0->scale_y = 1.0f;
+            arg0->scale_x = 1.0f;
         }
         break;
     }
@@ -528,12 +528,12 @@ void hr_work_mov02(PLW *arg0) {
 void hr_work_mov03(PLW *wk) {
     s16 t;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
         t = wk->timer - 1;
         wk->timer = t;
         if (t <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             wk->timer2 = 4;
         }
         break;
@@ -541,15 +541,15 @@ void hr_work_mov03(PLW *wk) {
         t = wk->timer2 - 1;
         wk->timer2 = t;
         if (t <= 0) {
-            wk->unk_004 = wk->unk_004 - 1;
+            wk->routine_0 = wk->routine_0 - 1;
             wk->timer = 0x40;
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         if (wk->timer2 % 2) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             hr_work_mov01(wk);
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         break;
     }

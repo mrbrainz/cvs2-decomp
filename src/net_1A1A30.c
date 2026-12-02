@@ -728,7 +728,7 @@ s32 ef_char_move(PLW *w) {
 
 s32 hs_char_move();
 s32 hs_char_move(PLW *arg0) {
-    if (M2C_FIELD(arg0->unk_3A4, s8 *, 1) & 1) {
+    if (M2C_FIELD(arg0->frame_attr, s8 *, 1) & 1) {
         pl_char_move(arg0);
     }
     return (s8) arg0->frm_flags & 0x80;
@@ -736,7 +736,7 @@ s32 hs_char_move(PLW *arg0) {
 
 s32 hs_char_move2();
 s32 hs_char_move2(PLW *arg0) {
-    if (M2C_FIELD(arg0->unk_3A4, s8 *, 1) & 2) {
+    if (M2C_FIELD(arg0->frame_attr, s8 *, 1) & 2) {
         pl_char_move(arg0);
     }
     return (s8) arg0->frm_flags & 0x80;
@@ -917,8 +917,8 @@ typedef s64 M2C_UNK64;
 #define M2C_TAS_B(a) (0)
 void gouki_mp_on(void) {
     M2C_FIELD(Sys, s16 *, 0x11C) = -1;
-    player_work->unk_002 = 0;
-    player_work[1].unk_002 = 0;
+    player_work->disp_on = 0;
+    player_work[1].disp_on = 0;
 }
 
 void gouki_mp_off();
@@ -931,8 +931,8 @@ void *arg0;
             *p = 0;
         }
     }
-    player_work->unk_002 = 1;
-    player_work[1].unk_002 = 1;
+    player_work->disp_on = 1;
+    player_work[1].disp_on = 1;
 }
 
 void hibiki_mp_on0(void) {
@@ -942,8 +942,8 @@ void hibiki_mp_on0(void) {
 void hibiki_mp_on1();
 void hibiki_mp_on1(void) {
     flSetRenderState(0x14, -1);
-    player_work->unk_002 = 1;
-    player_work[1].unk_002 = 1;
+    player_work->disp_on = 1;
+    player_work[1].disp_on = 1;
 }
 
 M2C_UNK bg_set(s32);

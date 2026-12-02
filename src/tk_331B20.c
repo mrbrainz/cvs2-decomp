@@ -192,19 +192,19 @@ static void tk_eff_mv3_00331FA0(PLW *arg0) {
     u8 *temp_s1;
 
     temp_s1 = (u8 *)arg0->link;
-    arg0->unk_030 = eff09_cursor_pos[16];
-    arg0->unk_034 = eff09_cursor_pos[17];
-    arg0->unk_048 = eff09_cursor_pos[18];
-    arg0->unk_04C = eff09_cursor_pos[19];
-    switch (arg0->unk_004) {
+    arg0->pos3d_x = eff09_cursor_pos[16];
+    arg0->pos3d_y = eff09_cursor_pos[17];
+    arg0->scale_x = eff09_cursor_pos[18];
+    arg0->scale_y = eff09_cursor_pos[19];
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
+        arg0->routine_0 += 1;
         arg0->disp_flags |= 0x10;
         netInit_Cursor(arg0);
         /* fallthrough */
     case 1:
         if (temp_s1[0xC] != 0) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             netInit_Cursor(arg0);
             return;
         }
@@ -212,7 +212,7 @@ static void tk_eff_mv3_00331FA0(PLW *arg0) {
         break;
     case 2:
         if (temp_s1[0xC] == 0) {
-            arg0->unk_004 = 1;
+            arg0->routine_0 = 1;
             netInit_Cursor(arg0);
             return;
         }

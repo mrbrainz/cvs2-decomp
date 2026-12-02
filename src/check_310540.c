@@ -17,10 +17,10 @@ PLW *arg0;
     void *var_v0;
     void *var_v0_2;
 
-    (*(u8 *)&arg0->unk_002) += 1;
+    (*(u8 *)&arg0->disp_on) += 1;
     Dcon_Work_Init();
     tk_bg_set();
-    if (*(u8 *)&arg0->unk_006 == 0) {
+    if (*(u8 *)&arg0->routine_2 == 0) {
         temp_v0 = (void *) (tk_eff_set(0, 0xE, tk_eff0_mv));
         M2C_FIELD(temp_v0, void **, 0x14) = arg0;
         M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
@@ -41,7 +41,7 @@ PLW *arg0;
         M2C_FIELD(var_v0, s32 *, 0x34) = 0xBF000000;
         M2C_FIELD(var_v0, s32 *, 0x38) = 0x3DCCCCCD;
     }
-    if (*(u8 *)&arg0->unk_006 == 0) {
+    if (*(u8 *)&arg0->routine_2 == 0) {
         temp_v0_3 = (void *) (tk_eff_set(0, 0xF, tk_eff0_mv));
         M2C_FIELD(temp_v0_3, void **, 0x14) = arg0;
         M2C_FIELD(temp_v0_3, s8 *, 0x8C) = 1;
@@ -273,15 +273,15 @@ static void entry_move(PLW *wk) {
             ew->bD = 0;
             e = tk_eff_set(0, 0x16, tk_effd_mv);
             e->link = (PLW *)ew;
-            e->unk_038_bits = 0x3F000000;
+            e->pos3d_z_bits = 0x3F000000;
             e = tk_eff_set(0, 0x23, tk_effd_mv);
             e->link = (PLW *)ew;
-            e->unk_030_bits = 0x43160000;
-            e->unk_034_bits = 0xC2BD8000;
-            e->unk_038_bits = 0x3F4CCCCD;
+            e->pos3d_x_bits = 0x43160000;
+            e->pos3d_y_bits = 0xC2BD8000;
+            e->pos3d_z_bits = 0x3F4CCCCD;
             e = tk_eff_set(0, 0x1B, tk_eff_cursor5_mv);
             e->link = (PLW *)ew;
-            e->unk_038_bits = 0x3F400000;
+            e->pos3d_z_bits = 0x3F400000;
             break;
         case 1:
             tk_lever_ck3(&ew->b9, 1, 2);
@@ -387,10 +387,10 @@ static void entry_exit(PLW *wk) {
     s16 temp_v1_2;
     u8 temp_v1;
 
-    temp_v1 = wk->unk_003;
+    temp_v1 = wk->chain_id;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        wk->unk_003 = temp_v1 + 1;
+        wk->chain_id = temp_v1 + 1;
         M2C_FIELD(wk, s16 *, 0) = 0x28;
         screen_fade_set(-1, 0x28, 1);
         /* fallthrough */
@@ -398,7 +398,7 @@ static void entry_exit(PLW *wk) {
         temp_v1_2 = M2C_FIELD(wk, s16 *, 0) - 1;
         M2C_FIELD(wk, s16 *, 0) = temp_v1_2;
         if ((s16) temp_v1_2 == 0) {
-            (*(u8 *)&wk->unk_002) += 1;
+            (*(u8 *)&wk->disp_on) += 1;
         }
         break;
     }
@@ -601,21 +601,21 @@ static void tk_eff0_mv(PLW *wk) {
     PLW *temp_a2;
     s8 temp_v1;
 
-    temp_v1 = wk->unk_004;
+    temp_v1 = wk->routine_0;
     temp_a2 = wk->link;
     switch (temp_v1) {
     case 0:
-        wk->unk_004 = temp_v1 + 1;
+        wk->routine_0 = temp_v1 + 1;
         break;
     default:
         break;
     }
-    if (wk->unk_08C == (u8) temp_a2->step) {
-        wk->unk_002 = 1;
+    if (wk->pl_slot == (u8) temp_a2->step) {
+        wk->disp_on = 1;
         entry_disp_dataN((PLW *) (u8) temp_a2->step);
         return;
     }
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
 }
 
 extern f32 cursor_sx_tbl[];
@@ -625,26 +625,26 @@ static void tk_eff_cursor1_mv(PLW *wk) {
     PLW *temp_s0;
     s8 temp_a1;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     temp_s0 = wk->link;
     switch (temp_a1) {
     case 0:
-        wk->unk_004 = temp_a1 + 1;
+        wk->routine_0 = temp_a1 + 1;
         wk->disp_flags |= 0x10;
-        wk->unk_038_bits = 0x3D4CCCCD;
+        wk->pos3d_z_bits = 0x3D4CCCCD;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
-        wk->unk_030 = cursor_x_tbl[(u8) temp_s0->unk_008[0]];
-        wk->unk_034 = cursor_y_tbl[(u8) temp_s0->unk_008[0]];
-        wk->unk_048 = cursor_sx_tbl[(u8) temp_s0->unk_008[0]];
+        wk->pos3d_x = cursor_x_tbl[(u8) temp_s0->unk_008[0]];
+        wk->pos3d_y = cursor_y_tbl[(u8) temp_s0->unk_008[0]];
+        wk->scale_x = cursor_sx_tbl[(u8) temp_s0->unk_008[0]];
         if ((u8) temp_s0->unk_008[0] == 5 || (u32) ((u8) temp_s0->unk_008[0] - 0xA) < 2U) {
-            wk->unk_04C = 1.3f;
+            wk->scale_y = 1.3f;
         } else {
-            wk->unk_04C = 1.0f;
+            wk->scale_y = 1.0f;
         }
         if ((u8) temp_s0->unk_008[4] == 1) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             netInit_Cursor(wk);
         } else {
             tk_bright_sub(wk);
@@ -652,7 +652,7 @@ static void tk_eff_cursor1_mv(PLW *wk) {
         break;
     case 2:
         if ((u8) temp_s0->unk_008[4] == 2) {
-            wk->unk_004 = 0;
+            wk->routine_0 = 0;
             temp_s0->unk_008[4] = 0;
         }
         tk_kettei_sub(wk);
@@ -665,11 +665,11 @@ static void tk_effd_mv(PLW *wk) {
     u8 temp_a1_2;
     void *temp_a2;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     temp_a2 = M2C_FIELD(wk, void **, 0x14);
     switch (temp_a1) {                              /* irregular */
     case 0:
-        wk->unk_004 = temp_a1 + 1;
+        wk->routine_0 = temp_a1 + 1;
         /* fallthrough */
     case 1:
         temp_a1_2 = M2C_FIELD(temp_a2, u8 *, 0xD);
@@ -684,30 +684,30 @@ static void tk_eff_cursor5_mv(PLW *wk) {
     PLW *temp_s0;
     s8 temp_a1;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     temp_s0 = wk->link;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        wk->unk_004 = temp_a1 + 1;
-        wk->unk_002 = 1;
-        wk->unk_030_bits = 0x43160000;
-        wk->unk_038_bits = 0x3F400000;
-        wk->unk_048 = 0.7f;
-        wk->unk_04C = 0.7f;
-        wk->unk_04C = 1.0f;
+        wk->routine_0 = temp_a1 + 1;
+        wk->disp_on = 1;
+        wk->pos3d_x_bits = 0x43160000;
+        wk->pos3d_z_bits = 0x3F400000;
+        wk->scale_x = 0.7f;
+        wk->scale_y = 0.7f;
+        wk->scale_y = 1.0f;
         netInit_Cursor();
         /* fallthrough */
     case 1:
         if ((u8) temp_s0->unk_008[1] == 0) {
-            wk->unk_034_bits = 0xC2700000;
+            wk->pos3d_y_bits = 0xC2700000;
         } else {
-            wk->unk_034_bits = 0xC3020000;
+            wk->pos3d_y_bits = 0xC3020000;
         }
         if ((u8) temp_s0->unk_008[5] == 0) {
             tk_bright_sub(wk);
             return;
         }
-        wk->unk_004 += 1;
+        wk->routine_0 += 1;
         netInit_Cursor(wk);
         return;
     case 2:

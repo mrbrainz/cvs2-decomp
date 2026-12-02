@@ -162,7 +162,7 @@ void pl_move02(PLW *wk) {
     wk->unk_558[0x16] = M2C_FIELD(wk, s8 *, 0x4DB);
     wk->unk_558[0x15] = wk->unk_518[0x14];
     M2C_FIELD(wk, s32 *, 0x578) = (s32) M2C_FIELD(Sys, s32 *, 0x15C);
-    M2C_FIELD(wk, s16 *, 0x580) = wk->unk_546;
+    M2C_FIELD(wk, s16 *, 0x580) = wk->surv_wins;
     if ((M2C_FIELD(Sys, s8 *, 0x17F) == 0) && ((Sys->unk_03B[3] != 0) || (Sys->unk_03B[0xCD] != 0))) {
         if (Sys->unk_03B[0xD5] != 0) {
             to_over_sub(wk);
@@ -198,14 +198,14 @@ void pl_continue(PLW *wk) {
     *(s16 *)wk->unk_4D2 -= 1;
     if (*(s16 *)wk->unk_4D2 == 0) {
         *(s16 *)wk->unk_4D2 = 0x78;
-        wk->unk_4D0 -= 1;
+        wk->cont_timer -= 1;
     }
-    if (wk->unk_4D0 == 0) {
+    if (wk->cont_timer == 0) {
         Sys->unk_03B[0xD0] -= wk->unk_4B3[0x25];
         to_over_sub(wk);
         return;
     }
-    GTrPrint((s16)x, Sys->unk_03B[0xD8], 9, anon_229_003CC728, wk->unk_4D0 - 1);
+    GTrPrint((s16)x, Sys->unk_03B[0xD8], 9, anon_229_003CC728, wk->cont_timer - 1);
     if (*(u16 *)((u8 *)Psw + ((wk->slot & 1) * 0x14)) & 0x8000) {
         to_continue_init(wk);
         to_attend_sub(wk);
@@ -215,10 +215,10 @@ void pl_continue(PLW *wk) {
         CpSnd_sl_vo_Req(7, 8, 0);
         sdStreamStopN();
     }
-    if (wk->unk_4D0 < 9 && wk->unk_4D0 != 0 && wk->unk_4C8[4] == 2 && (*(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14)) & 0x770)) {
-        wk->unk_4D0 -= 1;
+    if (wk->cont_timer < 9 && wk->cont_timer != 0 && wk->unk_4C8[4] == 2 && (*(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14)) & 0x770)) {
+        wk->cont_timer -= 1;
     }
-    if (wk->unk_4D0 == 0) {
+    if (wk->cont_timer == 0) {
         Sys->unk_03B[0xD0] -= wk->unk_4B3[0x25];
         to_over_sub(wk);
     }
@@ -270,7 +270,7 @@ void pl_entry_init(PLW *wk) {
             *(wk->unk_558 + 0x18 + i) = 0x2B;
         }
         wk->unk_558[0x1B] = 0x2A;
-        wk->unk_4D0 = 0xE10;
+        wk->cont_timer = 0xE10;
         M2C_FIELD(wk, s16 *, 0x4D2) = 0x960;
         M2C_FIELD(wk, s16 *, 0x4D4) = 0;
         M2C_FIELD(wk, s16 *, 0x4D6) = 0x28;
@@ -303,7 +303,7 @@ void pl_entry_init(PLW *wk) {
     wk->unk_4C8[5] = 0;
     wk->unk_4C8[6] = 0;
     wk->unk_4C8[7] = 0;
-    wk->unk_4D0 = 0xC8;
+    wk->cont_timer = 0xC8;
     M2C_FIELD(wk, s16 *, 0x4D2) = 0;
     M2C_FIELD(wk, s16 *, 0x4D4) = 0;
 }
@@ -416,7 +416,7 @@ static void ne_to_end(PLW *wk) {
     s8 i;
 
     M2C_FIELD(wk, s8 *, 0x4CE) = 5;
-    wk->unk_4D0 = 0x78;
+    wk->cont_timer = 0x78;
     M2C_FIELD(wk, s16 *, 0x4D2) = 0x28;
     M2C_FIELD(wk, s16 *, 0x4D6) = 1;
     Sys->unk_03B[0x13D] &= ~M2C_FIELD(wk, s8 *, 0x4D8);
@@ -615,13 +615,13 @@ void pl_entry_mv03(PLW *wk) {
     s8 i;
     s8 c;
 
-    wk->unk_4D0 = wk->unk_4D0 - 1;
-    if (wk->unk_4D0 == 0) {
+    wk->cont_timer = wk->cont_timer - 1;
+    if (wk->cont_timer == 0) {
         wk->unk_4C8[4] = 4;
         wk->unk_4C8[5] = 0;
         wk->unk_4C8[6] = 0;
         wk->unk_4C8[7] = 0;
-        wk->unk_4D0 = 0x3C;
+        wk->cont_timer = 0x3C;
         M2C_FIELD(wk, s16 *, 0x4D2) = 0;
         M2C_FIELD(wk, s16 *, 0x4D4) = 0;
         for (i = 0; i < 4; i++) {
@@ -707,7 +707,7 @@ void to_game_init(PLW *wk) {
     wk->unk_518[0x2B] = 0;
     wk->unk_518[0x2C] = 0;
     wk->unk_518[0x2D] = 0;
-    wk->unk_546 = 0;
+    wk->surv_wins = 0;
     Sys->unk_13F[0xB + wk->slot] = 0;
     Sys->unk_13F[0xD + wk->slot] = 0;
     Sys->unk_13F[0x3D + wk->slot] = 0;
@@ -726,7 +726,7 @@ static void to_continue_init(PLW *wk) {
     wk->unk_558[0x16] = 0;
     M2C_FIELD(wk, s32 *, 0x530) = (s32) M2C_FIELD(wk, s32 *, 0x4E8);
     wk->unk_4B3[0x28] = 0;
-    wk->unk_546 = 0;
+    wk->surv_wins = 0;
     cont_nando();
 }
 
@@ -743,7 +743,7 @@ static void to_attend_sub(PLW *wk) {
 static void to_continue_sub(PLW *wk) {
     wk->unk_4B3[0x19] = 2;
     wk->unk_4B3[0x1A] = 0;
-    wk->unk_4D0 = 0xA;
+    wk->cont_timer = 0xA;
     M2C_FIELD(wk, s16 *, 0x4D2) = 0x50;
 }
 

@@ -804,6 +804,29 @@
   "note": "2026-12-02: Cleaned src/efct_286EF0.c (15 funcs, 40 M2C_FIELD -> PLW members + ((s32 *)anim)[3], m2c.h removed, void*/M2C_UNK -> PLW*/s32, pls24_set -> PLW *, full ANSI prototypes, Push_work(wk)/ef_char_move(wk) explicit args, #defines + enum, V3f/V4f struct-copy cleanup). All classes 0 objdump diff lines, ninja byte-identical, coverage --check OK, make -C port paritytest (3505/3505) and mode_sweep.sh (all 10 modes, 0 holes) pass. Scratch probes: field-by-field copy broke (221 diff lines), s8->u8 broke (20 diff lines). Findings and rules in docs/matching/readability.md and P150 note."
  },
  {
+  "id": "D47",
+  "order": 203,
+  "phase": "T5",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "D46"
+  ],
+  "row": "Match / Shared headers (coordinator)",
+  "read": [
+   "include/fields/PLW.txt",
+   "docs/mechanics.md",
+   "docs/chardata.md",
+   "CONTEXT.md (Hard rules: verify, don't guess)",
+   "port/tools/wasm_fix.py"
+  ],
+  "title": "Name the unk_ PLW fields from evidence, most-used first",
+  "description": "179 of 257 PLW fields are still unk_ (2026-12-02). Rank them by use count across src/, then name each from evidence: an address plus xref, or a runtime observation with the pcsx2 MCP. Unconfirmed meanings get maybe_ names or stay unk_. Rename with tools/plw_fields.py so src/ and drafts follow. The 0x3C0-0x3FF per-character scratch area stays raw (R99) unless the user decides otherwise. Split into S/M batches before starting. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
+  "note": "2026-12-02 Batch 1: renamed 18 high-use verified fields (unk_001 char_id, unk_548 slot, unk_142 strength, unk_144 vital, unk_148 vital_max, unk_1A4 super_freeze, unk_1E2 sp_gauge, unk_1E9 groove, unk_208 max_timer, unk_556 gauge_delay, unk_200 sp_id, unk_202 target_dist, unk_549 is_cpu, unk_15F counter_hit, unk_184 combo_cnt, unk_1A9 guard_bar, unk_1A7 guard_delay, unk_1DD em_level; 5,974 replacements across 220 files in src/ and port/). PLW.txt non-_bits unk_ count: 156 -> 138 (150 -> 132 outside 0x3C0-0x3FF). ninja byte-identical, coverage --check OK, make -C port paritytest and port/tools/mode_sweep.sh pass (0 holes).\n2026-12-02 Batch 2 (complete): 8-worker RE swarm across all 132 remaining non-_bits unk_ fields outside 0x3C0-0x3FF. Renamed 114 verified fields (+ _bits overlays) and fixed 3 misnamed fields (0x064/0x068/0x06C scale_x/y/z -> color_r/g/b + _bits, freeing scale_x/y/z for 0x048/0x04C/0x050); kept 18 overloaded/write-only/partial/filler unk_ fields with evidence comments (20,096 replacements across 278 files in src/ and port/). PLW.txt non-_bits unk_ count: 138 -> 24 total (132 -> 18 outside 0x3C0-0x3FF). ninja byte-identical (0 game INCLUDE_ASM), coverage.py --check OK, make -C port paritytest and port/tools/mode_sweep.sh pass (all 10 modes, 0 holes).",
+  "done_when": "unk_ count reduced, each new name backed by an address or runtime note (PLW.txt comment or docs/mechanics.md), build byte-identical, counts before/after in the note. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
+  "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+ },
+ {
   "id": "D56",
   "order": 212,
   "phase": "T3",

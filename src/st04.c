@@ -74,8 +74,8 @@ void st04_01_move(PLW *wk) {
 
     if (Sys->unk_03B[0xC6] != 0) {
         wk->unk_023 = 0xC;
-        wk->unk_088 = wk->unk_023;
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023;
+        wk->model = model_work;
     }
     bus_wp = (s32)wk;
     if (wk->vel_x != Sys->unk_03B[0xC6]) {
@@ -83,25 +83,25 @@ void st04_01_move(PLW *wk) {
         CpSnd_sw_vo_Req(wk, 8);
         CpSnd_st_vol_Req(wk, 8, 0);
     }
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->disp_flags = 0x2005;
-        wk->unk_034 = 2.5f;
-        wk->unk_030 = 144.0f;
-        wk->unk_038 = -19.0f;
-        wk->unk_080 = 180.0f;
+        wk->pos3d_y = 2.5f;
+        wk->pos3d_x = 144.0f;
+        wk->pos3d_z = -19.0f;
+        wk->rot_y = 180.0f;
         wk->vel_x = -1;
         st04_01_pull_sub((s32)wk, 0);
         st04_01_pull_sub((s32)wk, 1);
         break;
     case 1:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->timer = 0xF0;
         wk->unk_022 = 0;
-        wk->unk_030 = 144.0f;
-        wk->unk_038 = -19.0f;
-        wk->unk_080 = 180.0f;
+        wk->pos3d_x = 144.0f;
+        wk->pos3d_z = -19.0f;
+        wk->rot_y = 180.0f;
         wk->unk_08F = 0;
         if (wk->vel_x != Sys->unk_03B[0xC6]) {
             wk->vel_x = Sys->unk_03B[0xC6];
@@ -112,7 +112,7 @@ void st04_01_move(PLW *wk) {
         wk->timer--;
         t = wk->timer;
         if (t == 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             wk->unk_08F = 8;
             break;
         }
@@ -135,15 +135,15 @@ void st04_01_move(PLW *wk) {
         if ((s16)t >= 0x5DC) {
             wk->timer2 = 0;
             wk->unk_022 = 0;
-            wk->unk_004 = 1;
+            wk->routine_0 = 1;
         } else {
             wk->unk_022 = 1;
-            wk->unk_030 = stg_tblmove_calc(st04_s001_pos_x, 0x640, wk->timer2, 0x10);
-            wk->unk_038 = stg_tblmove_calc(st04_s001_pos_z, 0x640, wk->timer2, 0x10);
-            wk->unk_080 = stg_tblmove_calc(st04_s001_ang_y, 0x640, wk->timer2, 0x10);
+            wk->pos3d_x = stg_tblmove_calc(st04_s001_pos_x, 0x640, wk->timer2, 0x10);
+            wk->pos3d_z = stg_tblmove_calc(st04_s001_pos_z, 0x640, wk->timer2, 0x10);
+            wk->rot_y = stg_tblmove_calc(st04_s001_ang_y, 0x640, wk->timer2, 0x10);
         }
         if (!(wk->timer2 & 7)) {
-            z = wk->unk_038;
+            z = wk->pos3d_z;
             ok = (z >= -512.0f);
             if (ok != 0) {
                 z = -z;
@@ -171,29 +171,29 @@ void st04_02_move(PLW *wk);
 void st04_02_move(PLW *wk) {
     PLW *o;
     if (Sys->unk_03B[0xC6] != 0) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         Push_work(wk);
         return;
     }
     o = wk->owner;
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        if (o->unk_022 != 0 && o->unk_030 <= 0.77) {
-            wk->unk_004++;
+        if (o->unk_022 != 0 && o->pos3d_x <= 0.77) {
+            wk->routine_0++;
         }
         break;
     case 1:
         if (o->unk_022 == 0) {
-            wk->unk_004++;
+            wk->routine_0++;
         }
         break;
     case 2:
         if (M2C_FIELD(wk, u8 *, 0x21) == 3) {
-            if (o->unk_022 != 0 && o->unk_030 <= 25.0f) {
-                wk->unk_004 = 6;
+            if (o->unk_022 != 0 && o->pos3d_x <= 25.0f) {
+                wk->routine_0 = 6;
             }
-        } else if (o->unk_022 != 0 && o->unk_030 <= -5.0f) {
-            wk->unk_004++;
+        } else if (o->unk_022 != 0 && o->pos3d_x <= -5.0f) {
+            wk->routine_0++;
             wk->disp_flags |= 0x20;
             wk->timer = 10;
             wk->unk_070 = 1.0f / wk->timer;
@@ -203,11 +203,11 @@ void st04_02_move(PLW *wk) {
         wk->timer--;
         if (wk->timer <= 0) {
             wk->alpha = 0;
-            wk->unk_004++;
+            wk->routine_0++;
             wk->timer = 10;
             wk->unk_023 = wk->unk_021 + 13;
-            wk->unk_088 = wk->unk_023;
-            wk->unk_02C = model_work;
+            wk->model_id = wk->unk_023;
+            wk->model = model_work;
         } else {
             wk->alpha = wk->alpha - wk->unk_070;
         }
@@ -215,7 +215,7 @@ void st04_02_move(PLW *wk) {
     case 4:
         wk->timer--;
         if (wk->timer <= 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             wk->alpha = 1.0f;
             wk->disp_flags &= ~0x20;
         } else {
@@ -223,7 +223,7 @@ void st04_02_move(PLW *wk) {
         }
         break;
     case 6:
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         break;
     }
 }
@@ -241,7 +241,7 @@ void st04_04_move(PLW *wk);
 void st04_04_move(PLW *wk) {
     s16 time;
     if (wk->unk_022 == 0 && Sys->unk_03B[0xC6] != 0) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         Push_work(wk);
         return;
     }
@@ -250,8 +250,8 @@ void st04_04_move(PLW *wk) {
     if (time >= 0x20) {
         wk->timer = 0;
     }
-    wk->unk_088 = wk->unk_023 + wk->timer / 16;
-    wk->unk_02C = model_work;
+    wk->model_id = wk->unk_023 + wk->timer / 16;
+    wk->model = model_work;
 }
 
 void st04_05_move();
@@ -309,11 +309,11 @@ static void st04_08_pull_sub2(s32 arg0) {
 void st04_08_move(PLW *wk);
 void st04_08_move(PLW *wk) {
     s8 step;
-    wk->unk_002 = 0;
-    step = wk->unk_004;
+    wk->disp_on = 0;
+    step = wk->routine_0;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
+        wk->routine_0 = step + 1;
         bus_wp = 0;
         break;
     case 1:
@@ -329,18 +329,18 @@ void st04_09_move(PLW *wk);
 void st04_09_move(PLW *wk) {
     PLW *bw;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         if (Sys->unk_03B[0xC6] != 0) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 1;
+            wk->routine_0 += 1;
+            wk->disp_on = 1;
             break;
         }
         bw = (PLW *)bus_wp;
-        if (bw != 0 && bw->unk_022 != 0 && (double)bw->unk_030 <= 0.77) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 1;
+        if (bw != 0 && bw->unk_022 != 0 && (double)bw->pos3d_x <= 0.77) {
+            wk->routine_0 += 1;
+            wk->disp_on = 1;
         }
         break;
     case 1:

@@ -18,15 +18,15 @@ void type00_int_002875F0(PLW *arg0) {
     temp_s0 = arg0->owner;
     temp_a3 = temp_s0->cd->anim;
     temp_a1 = temp_a3 + M2C_FIELD(temp_a3, s32 *, 0xC);
-    arg0->unk_004++;
-    arg0->unk_002 = 1;
+    arg0->routine_0++;
+    arg0->disp_on = 1;
     arg0->cd = temp_s0->cd;
     arg0->unk_022 = 0;
     ef_char_set(arg0, temp_a1, 0x1C);
     *(V3f *)((u8 *)arg0 + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);
     arg0->pos_y = (s16) (temp_s0->ground_y + 0x58);
-    arg0->unk_024 = temp_s0->unk_024;
-    arg0->unk_08B = -1;
+    arg0->obj_prio = temp_s0->obj_prio;
+    arg0->sort_prio = -1;
     M2C_FIELD(arg0, s8 *, 0xA5) = 1;
     arg0->disp_prio = (s16) temp_s0->disp_prio;
     arg0->dir = (s8) temp_s0->dir;
@@ -34,8 +34,8 @@ void type00_int_002875F0(PLW *arg0) {
     M2C_FIELD(arg0, s8 *, 0xA8) = 0x10;
     M2C_FIELD(arg0, s8 *, 0xAB) = 0x20;
     M2C_FIELD(arg0, s8 *, 0xAA) = 0x20;
-    arg0->unk_026 = 4;
-    arg0->unk_027 = 1;
+    arg0->blend_src = 4;
+    arg0->blend_dst = 1;
 }
 
 void type00_mov_002876D0();
@@ -60,15 +60,15 @@ void type01_int_00287730(PLW *arg0) {
     temp_s0 = arg0->owner;
     temp_a3 = temp_s0->cd->anim;
     temp_a1 = temp_a3 + M2C_FIELD(temp_a3, s32 *, 0xC);
-    arg0->unk_004++;
-    arg0->unk_005 = 0;
-    arg0->unk_002 = 1;
+    arg0->routine_0++;
+    arg0->routine_1 = 0;
+    arg0->disp_on = 1;
     arg0->cd = temp_s0->cd;
     arg0->unk_022 = 0;
     ef_char_set(arg0, temp_a1, 0x1D);
     *(V3f *)((u8 *)arg0 + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);
-    arg0->unk_024 = temp_s0->unk_024;
-    arg0->unk_08B = -1;
+    arg0->obj_prio = temp_s0->obj_prio;
+    arg0->sort_prio = -1;
     M2C_FIELD(arg0, s8 *, 0xA5) = 1;
     arg0->disp_prio = (s16) temp_s0->disp_prio;
     arg0->dir = (s8) temp_s0->dir;
@@ -76,8 +76,8 @@ void type01_int_00287730(PLW *arg0) {
     M2C_FIELD(arg0, s8 *, 0xA8) = 0x10;
     M2C_FIELD(arg0, s8 *, 0xAB) = 0x20;
     M2C_FIELD(arg0, s8 *, 0xAA) = 0x20;
-    arg0->unk_026 = 4;
-    arg0->unk_027 = 1;
+    arg0->blend_src = 4;
+    arg0->blend_dst = 1;
 }
 
 void type01_mov_00287800(PLW *arg0);
@@ -89,28 +89,28 @@ void type01_mov_00287800(PLW *arg0) {
     s32 eff_no;
 
     owner = arg0->owner;
-    cond = (owner->unk_004 != 1);
+    cond = (owner->routine_0 != 1);
     anim = owner->cd->anim;
     temp_a1 = anim + M2C_FIELD(anim, s32 *, 0xC);
-    if (cond || owner->unk_005 != 0 || owner->unk_006 != 7) {
-        arg0->unk_004++;
-        arg0->unk_005 = 0;
+    if (cond || owner->routine_1 != 0 || owner->routine_2 != 7) {
+        arg0->routine_0++;
+        arg0->routine_1 = 0;
         return;
     }
     *(V3f *)((u8 *)arg0 + 0x3C) = *(V3f *)((u8 *)owner + 0x3C);
-    if (arg0->unk_005 == 0) {
+    if (arg0->routine_1 == 0) {
         eff_no = owner->frame->eff_no;
         if (eff_no >= 0x15 && eff_no < 0x1B) {
             ef_char_move(arg0);
             return;
         }
-        arg0->unk_005++;
+        arg0->routine_1++;
         ef_char_set(arg0, temp_a1, 0x1E);
         return;
     }
     ef_char_move(arg0);
     if ((s8)arg0->frm_flags < 0) {
-        arg0->unk_004++;
-        arg0->unk_005 = 0;
+        arg0->routine_0++;
+        arg0->routine_1 = 0;
     }
 }

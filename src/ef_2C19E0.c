@@ -222,13 +222,13 @@ void ef_hit_move00(PLW *arg0) {
     s16 temp_v1_2;
     s8 temp_v1;
 
-    temp_v1 = arg0->unk_004;
+    temp_v1 = arg0->routine_0;
     if (temp_v1 == 0) {
-        arg0->unk_004 = (s8) (temp_v1 + 1);
+        arg0->routine_0 = (s8) (temp_v1 + 1);
         arg0->timer = 0xF;
         arg0->timer2 = 0;
-        arg0->unk_002 = 1;
-        arg0->unk_0AC = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
+        arg0->disp_on = 1;
+        arg0->ang_z = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
     }
     temp_v1_2 = arg0->timer - 1;
     arg0->timer = temp_v1_2;
@@ -236,8 +236,8 @@ void ef_hit_move00(PLW *arg0) {
         Push_work(arg0);
         return;
     }
-    arg0->unk_088 = (s16) arg0->timer2;
-    arg0->unk_02C = (u8 *) (model_work + 0x20);
+    arg0->model_id = (s16) arg0->timer2;
+    arg0->model = (u8 *) (model_work + 0x20);
     arg0->timer2 = (s16) (arg0->timer2 + 1);
 }
 
@@ -248,25 +248,25 @@ void ef_hit_move01(PLW *wk) {
     s16 t;
     s8 st;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = (s8) (st + 1);
-        wk->unk_002 = 1;
+        wk->routine_0 = (s8) (st + 1);
+        wk->disp_on = 1;
         wk->timer = 6;
         f->a = 2.0f / (f32) wk->timer;
         f->b = -0.19999999f / (f32) wk->timer;
-        wk->unk_0AC = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
+        wk->ang_z = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
         /* fallthrough */
     case 1:
         fa = f->a;
-        wk->unk_048 = wk->unk_048 + fa;
+        wk->scale_x = wk->scale_x + fa;
         fb = f->b;
-        wk->unk_04C = wk->unk_04C + fb;
+        wk->scale_y = wk->scale_y + fb;
         t = wk->timer - 1;
         wk->timer = t;
         if (t < 0) {
-            wk->unk_004 = (s8) (wk->unk_004 + 1);
+            wk->routine_0 = (s8) (wk->routine_0 + 1);
             wk->timer = 3;
             f->a = 2.0f / (f32) wk->timer;
             f->b = -0.75f / (f32) wk->timer;
@@ -274,9 +274,9 @@ void ef_hit_move01(PLW *wk) {
         break;
     case 2:
         fa = f->a;
-        wk->unk_048 = wk->unk_048 + fa;
+        wk->scale_x = wk->scale_x + fa;
         fb = f->b;
-        wk->unk_04C = wk->unk_04C + fb;
+        wk->scale_y = wk->scale_y + fb;
         t = wk->timer - 1;
         wk->timer = t;
         if (t < 0) {
@@ -299,22 +299,22 @@ void ef_hit_move02(PLW *wk) {
     f32 t;
     s8 st;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         wk->timer = 0;
-        wk->unk_004 = wk->unk_004 + 1;
+        wk->routine_0 = wk->routine_0 + 1;
     case 1:
-        wk->unk_048 = motion_float_liner(set02_e149_scl[wk->unk_020], wk->timer, set02_alp_mot[2 + wk->unk_020]) / 16.0f;
-        wk->unk_04C = motion_float_liner(set02_e149_scl[wk->unk_020], wk->timer, set02_alp_mot[2 + wk->unk_020]) / 16.0f;
+        wk->scale_x = motion_float_liner(set02_e149_scl[wk->unk_020], wk->timer, set02_alp_mot[2 + wk->unk_020]) / 16.0f;
+        wk->scale_y = motion_float_liner(set02_e149_scl[wk->unk_020], wk->timer, set02_alp_mot[2 + wk->unk_020]) / 16.0f;
         t = motion_float_liner(set02_e149_alp[wk->unk_020], wk->timer, set02_alp_mot[6 + wk->unk_020]) / 16.0f;
-        wk->scale_x = t;
-        wk->scale_z = t;
-        wk->scale_y = t;
+        wk->color_r = t;
+        wk->color_b = t;
+        wk->color_g = t;
         a1c->v = a1c->v + 1;
         if (wk->timer > D_003F142A[wk->unk_020]) {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
         }
         break;
     case 2:
@@ -332,32 +332,32 @@ void ef_hit_move03(PLW *wk) {
     s8 *c;
     s8 st;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_0AC = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
+        wk->ang_z = (s16) (((Rnd() & 0xF) << 0xC) + 0x800);
         switch (wk->unk_020) {
         case 8:
         case 11:
         case 14:
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 1;
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 1;
             wk->timer2 = 8;
             wk->unk_022 = 0;
             break;
         case 9:
         case 12:
         case 15:
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 1;
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 1;
             wk->timer2 = 0x13;
             wk->unk_022 = 2;
             break;
         case 10:
         case 13:
         case 16:
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 1;
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 1;
             wk->timer2 = 0xB;
             wk->unk_022 = 4;
             wk->disp_flags |= 0x20;
@@ -365,15 +365,15 @@ void ef_hit_move03(PLW *wk) {
         }
     case 1:
         if (wk->timer >= wk->timer2) {
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 0;
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 0;
             return;
         }
         idx = wk->unk_022;
         m = &set02_mot_tbl4[idx];
         c = &set02_cnt_tbl4[idx];
-        wk->unk_048 = motion_float_liner(m[0], wk->timer, c[0]) / 16.0f;
-        wk->unk_04C = motion_float_liner(m[1], wk->timer, c[1]) / 16.0f;
+        wk->scale_x = motion_float_liner(m[0], wk->timer, c[0]) / 16.0f;
+        wk->scale_y = motion_float_liner(m[1], wk->timer, c[1]) / 16.0f;
         if (wk->unk_022 == 4) {
             wk->alpha = motion_float_liner(m[2], wk->timer, c[2]) / 16.0f;
         }
@@ -470,17 +470,17 @@ static void set02_ef_move(PLW *wk) {
     f32 t;
     s8 st;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     ow = wk->owner;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->unk_054 = particle_data[wk->unk_020][0] + (f32)(Rnd() % 3U);
         s = (b = particle_data[wk->unk_020][1]) / 10.0f;
         t = s * (f32)(Rnd() % 6U);
         wk->unk_070 = t + b;
-        wk->unk_0AC = ((Rnd() % 0x1800U) & 0xFFFF) - ((0x1000 - (s16)(u16)(((u8)ow->unk_18B << 8) & 0xFF00)) & 0xFFFF);
+        wk->ang_z = ((Rnd() % 0x1800U) & 0xFFFF) - ((0x1000 - (s16)(u16)(((u8)ow->bound_kind << 8) & 0xFF00)) & 0xFFFF);
         wk->dir = ow->opp_dir;
         break;
     case 1:
@@ -489,14 +489,14 @@ static void set02_ef_move(PLW *wk) {
             wk->unk_054 -= wk->unk_070;
             if (wk->unk_054 < 1.0f) {
                 wk->timer = 0;
-                wk->unk_002 = 0;
-                wk->unk_004 += 1;
+                wk->disp_on = 0;
+                wk->routine_0 += 1;
                 break;
             }
             sc = 1.0f - 1.0f / wk->unk_054;
-            wk->scale_x = sc;
-            wk->scale_z = sc;
-            wk->scale_y = sc;
+            wk->color_r = sc;
+            wk->color_b = sc;
+            wk->color_g = sc;
         }
         if (wk->dir == 0) {
             r = (s32)wk->unk_054;
@@ -509,11 +509,11 @@ static void set02_ef_move(PLW *wk) {
         if (d < 0) {
             d = -d;
         }
-        t = flTan(3.1415927f * (f32)(u16)wk->unk_0AC / 180.0f);
+        t = flTan(3.1415927f * (f32)(u16)wk->ang_z / 180.0f);
         wk->pos_y = wk->vel_y + (s32)(t * (f32)d);
         if (screen_in_ck(wk) == 0) {
-            wk->unk_002 = 0;
-            wk->unk_004 += 1;
+            wk->disp_on = 0;
+            wk->routine_0 += 1;
         }
         break;
     case 2:

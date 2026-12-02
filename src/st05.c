@@ -43,21 +43,21 @@ void st05_01_move(PLW *arg0) {
     s8 st;
     s16 t;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
-        arg0->unk_050 = 0.1f;
-        arg0->unk_04C = 0.1f;
-        arg0->unk_048 = 0.1f;
+        arg0->routine_0 = st + 1;
+        arg0->scale_z = 0.1f;
+        arg0->scale_y = 0.1f;
+        arg0->scale_x = 0.1f;
         st05_01_pull_sub((s32)arg0);
         st05_01_pull_sub2((s32)arg0);
         st05_01_pull_sub4((s32)arg0);
         st05_01_pull_sub5((s32)arg0);
         st05_01_pull_sub6((s32)arg0);
         st05_01_pull_sub7((s32)arg0);
-        arg0->unk_05C = -arg0->unk_038 / 1020.0f;
-        arg0->unk_058 = (1.0f - arg0->unk_048) / 1020.0f;
+        arg0->unk_05C = -arg0->pos3d_z / 1020.0f;
+        arg0->unk_058 = (1.0f - arg0->scale_x) / 1020.0f;
         arg0->timer2 = 0x3FC;
         arg0->timer = 0x7F;
         arg0->unk_08F = 0;
@@ -65,19 +65,19 @@ void st05_01_move(PLW *arg0) {
         break;
     case 1:
         if (scroll_work[0x20] < 0) {
-            arg0->unk_004 = st + 1;
+            arg0->routine_0 = st + 1;
             ship_se_req(arg0);
         }
         break;
     case 2:
         ship_se_req(arg0);
         arg0->timer2--;
-        arg0->unk_048 = arg0->unk_048 + arg0->unk_058;
-        arg0->unk_04C = arg0->unk_04C + arg0->unk_058;
-        arg0->unk_050 = arg0->unk_050 + arg0->unk_058;
-        arg0->unk_038 = arg0->unk_038 + arg0->unk_05C;
+        arg0->scale_x = arg0->scale_x + arg0->unk_058;
+        arg0->scale_y = arg0->scale_y + arg0->unk_058;
+        arg0->scale_z = arg0->scale_z + arg0->unk_058;
+        arg0->pos3d_z = arg0->pos3d_z + arg0->unk_05C;
         if (arg0->timer2 < 0x28F) {
-            arg0->unk_004++;
+            arg0->routine_0++;
             cam_shake_set(5);
             CpSnd_sw_vo_Req(arg0, 0xC);
         }
@@ -93,16 +93,16 @@ void st05_01_move(PLW *arg0) {
         ship_se_req(arg0);
         arg0->timer2--;
         if (arg0->timer2 <= 0) {
-            arg0->unk_004++;
-            arg0->unk_038 = 0.0f;
-            arg0->unk_048 = 1.0f;
-            arg0->unk_04C = 1.0f;
-            arg0->unk_050 = 1.0f;
+            arg0->routine_0++;
+            arg0->pos3d_z = 0.0f;
+            arg0->scale_x = 1.0f;
+            arg0->scale_y = 1.0f;
+            arg0->scale_z = 1.0f;
         } else {
-            arg0->unk_038 = arg0->unk_038 + arg0->unk_05C;
-            arg0->unk_048 = arg0->unk_048 + arg0->unk_058;
-            arg0->unk_04C = arg0->unk_04C + arg0->unk_058;
-            arg0->unk_050 = arg0->unk_050 + arg0->unk_058;
+            arg0->pos3d_z = arg0->pos3d_z + arg0->unk_05C;
+            arg0->scale_x = arg0->scale_x + arg0->unk_058;
+            arg0->scale_y = arg0->scale_y + arg0->unk_058;
+            arg0->scale_z = arg0->scale_z + arg0->unk_058;
         }
         t = arg0->timer - 1;
         arg0->timer = t;
@@ -116,7 +116,7 @@ void st05_01_move(PLW *arg0) {
         return;
     }
     if (!(arg0->timer2 & 7)) {
-        f32 f = arg0->unk_038;
+        f32 f = arg0->pos3d_z;
         CpSnd_st_vol_Req(arg0, 8, (u32)((f <= -1024.0f ? 0 : 1) ? (1023.0f - (f32)-f) / 8.0f : 0.0f));
     }
 }
@@ -129,17 +129,17 @@ void st05_02_move(PLW *wk) {
     temp_a3 = wk->owner;
     *(V3f *)((u8 *)wk + 0x30) = *(V3f *)((u8 *)temp_a3 + 0x30);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a3 + 0x48);
-    temp_a2 = wk->unk_004;
+    temp_a2 = wk->routine_0;
     switch (temp_a2) {
     case 0:
-        wk->unk_004 = temp_a2 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a2 + 1;
+        wk->disp_on = 1;
     case 1:
-        if (temp_a3->unk_004 >= 4) {
-            wk->unk_004 += 1;
+        if (temp_a3->routine_0 >= 4) {
+            wk->routine_0 += 1;
             if ((u8) wk->unk_021 != 0) {
-                wk->unk_002 = 0;
-                wk->unk_004 += 1;
+                wk->disp_on = 0;
+                wk->routine_0 += 1;
             }
         }
         break;
@@ -154,28 +154,28 @@ void st05_02_move(PLW *wk) {
 static void st05_03_pull_sub(s32 arg0);
 void st05_03_move(PLW *wk);
 void st05_03_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     PLW *owner = wk->owner;
     switch (step) {
     case 0:
-        if (owner->unk_004 >= 4) {
-            wk->unk_004 = step + 1;
-            wk->unk_002 = 1;
+        if (owner->routine_0 >= 4) {
+            wk->routine_0 = step + 1;
+            wk->disp_on = 1;
             wk->timer = 0xF0;
-            wk->unk_048 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
-            wk->unk_050 = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+            wk->scale_x = (wk->unk_054 - wk->pos3d_x) / (f32)wk->timer;
+            wk->scale_z = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
         }
         break;
     case 1:
         wk->timer--;
         if (wk->timer < 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             st05_03_pull_sub((s32)wk);
         } else {
-            f32 v = wk->unk_030;
-            wk->unk_030 = v + wk->unk_048;
-            v = wk->unk_038;
-            wk->unk_038 = v + wk->unk_050;
+            f32 v = wk->pos3d_x;
+            wk->pos3d_x = v + wk->scale_x;
+            v = wk->pos3d_z;
+            wk->pos3d_z = v + wk->scale_z;
         }
     case 2:
         break;
@@ -185,24 +185,24 @@ void st05_03_move(PLW *wk) {
 static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
 void st05_04_move(PLW *wk);
 void st05_04_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     PLW *owner = wk->owner;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = step + 1;
+        wk->disp_on = 1;
         break;
     case 1:
-        if (owner->unk_004 > 0) {
-            wk->unk_004 = step + 1;
+        if (owner->routine_0 > 0) {
+            wk->routine_0 = step + 1;
             wk->unk_070_bits = 0x3F19999A;
             wk->unk_074_bits = 0x3F333333;
             wk->unk_078_bits = 0x3F666666;
         }
         break;
     case 2:
-        if (color_sub(wk->unk_054, owner->unk_030, wk, 10)) {
-            wk->unk_004++;
+        if (color_sub(wk->unk_054, owner->pos3d_x, wk, 10)) {
+            wk->routine_0++;
         }
     case 3:
         break;
@@ -217,22 +217,22 @@ void st05_05_move(PLW *arg0) {
     PLW *temp_a2;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     temp_a2 = arg0->owner;
     switch (temp_a1) {
     case 0:
-        arg0->unk_004 = temp_a1 + 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 = temp_a1 + 1;
+        arg0->disp_on = 1;
         /* fallthrough */
     case 1:
-        if (temp_a2->unk_004 >= 4) {
-            arg0->unk_004 += 1;
-            arg0->unk_030 = 61.884f;
-            arg0->unk_034 = 11.804f;
-            arg0->unk_038 = -107.959f;
+        if (temp_a2->routine_0 >= 4) {
+            arg0->routine_0 += 1;
+            arg0->pos3d_x = 61.884f;
+            arg0->pos3d_y = 11.804f;
+            arg0->pos3d_z = -107.959f;
             arg0->vel_x = 5;
-            arg0->unk_088 = (s16) M2C_FIELD(arg0, s32 *, 0x90);
-            arg0->unk_02C = model_work;
+            arg0->model_id = (s16) M2C_FIELD(arg0, s32 *, 0x90);
+            arg0->model = model_work;
             arg0->timer = 0x168;
             arg0->unk_070 = 0.026013888f;
             arg0->unk_074 = -0.013888889f;
@@ -247,7 +247,7 @@ void st05_05_move(PLW *arg0) {
     case 2:
         arg0->timer -= 1;
         if (arg0->timer < 0) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             st05_05_pull_sub2();
             CpSnd_sw_vo_Req(arg0, 0xA);
             break;
@@ -264,28 +264,28 @@ void st05_05_move(PLW *arg0) {
 static s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
 void st05_06_move(PLW *wk);
 void st05_06_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     PLW *owner = wk->owner;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = step + 1;
+        wk->disp_on = 1;
         wk->unk_070_bits = 0x3ECCCCCD;
         wk->unk_074_bits = 0x3F0CCCCD;
         wk->unk_078_bits = 0x3F400000;
     case 1:
-        if (color_sub(owner->unk_038, wk->unk_05C, wk, 0x50)) {
+        if (color_sub(owner->pos3d_z, wk->unk_05C, wk, 0x50)) {
             if ((u8)wk->unk_021 == 0) {
-                wk->unk_004 = 3;
+                wk->routine_0 = 3;
             } else {
-                wk->unk_004++;
-                wk->unk_005 = 0;
+                wk->routine_0++;
+                wk->routine_1 = 0;
             }
         }
         break;
     case 2:
-        if (color_add(owner->unk_038, wk->unk_058, wk, 0x50)) {
-            wk->unk_004++;
+        if (color_add(owner->pos3d_z, wk->unk_058, wk, 0x50)) {
+            wk->routine_0++;
         }
     case 3:
         break;
@@ -294,38 +294,38 @@ void st05_06_move(PLW *wk) {
 
 void st05_07_move(PLW *wk);
 void st05_07_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     PLW *owner = wk->owner;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = step + 1;
+        wk->disp_on = 1;
         wk->unk_070_bits = 0x3ECCCCCD;
         wk->unk_074_bits = 0x3F0CCCCD;
         wk->unk_078_bits = 0x3F400000;
     case 1:
-        if (owner->unk_004 >= 3) {
-            wk->unk_004 += 1;
+        if (owner->routine_0 >= 3) {
+            wk->routine_0 += 1;
             wk->timer = 0x32;
-            wk->unk_054 = (wk->unk_054 - wk->unk_030) / wk->timer;
-            wk->unk_058 = (wk->unk_058 - wk->unk_034) / wk->timer;
-            wk->unk_05C = (wk->unk_05C - wk->unk_038) / wk->timer;
+            wk->unk_054 = (wk->unk_054 - wk->pos3d_x) / wk->timer;
+            wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / wk->timer;
+            wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / wk->timer;
         }
         break;
     case 2:
-        if (color_sub(owner->unk_038, wk->unk_050, wk, 0x50)) {
-            wk->unk_004 += 1;
+        if (color_sub(owner->pos3d_z, wk->scale_z, wk, 0x50)) {
+            wk->routine_0 += 1;
         } else if (wk->timer != 0) {
             wk->timer -= 1;
-            wk->unk_030 = wk->unk_030 + wk->unk_054;
-            wk->unk_034 = wk->unk_034 + wk->unk_058;
-            wk->unk_038 = wk->unk_038 + wk->unk_05C;
+            wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+            wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+            wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
         }
         break;
     case 3:
         if ((u8)wk->unk_021 != 0) {
-            wk->unk_004 = step + 1;
-            wk->unk_002 = 0;
+            wk->routine_0 = step + 1;
+            wk->disp_on = 0;
         }
         break;
     case 4:
@@ -338,38 +338,38 @@ f32 stg_tblmove_calc(void *, s32, s32, s32);
 extern s32 st05_s008_pos[];
 void st05_08_move(PLW *wk);
 void st05_08_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     PLW *own = wk->owner;
     switch (step) {
     case 0:
-        wk->unk_004++;
-        wk->unk_002 = 1;
+        wk->routine_0++;
+        wk->disp_on = 1;
     case 1:
-        if (own->unk_004 >= 2) {
-            wk->unk_004++;
+        if (own->routine_0 >= 2) {
+            wk->routine_0++;
             wk->timer = 0x154;
-            wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
-            wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
-            wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+            wk->unk_054 = (wk->unk_054 - wk->pos3d_x) / (f32)wk->timer;
+            wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
+            wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
         }
         break;
     case 2:
         wk->timer--;
         if (wk->timer < 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             *(V3f *)((u8 *)wk + 0x54) = *(V3f *)((u8 *)wk + 0x30);
             wk->timer = 0;
             wk->timer2 = 0x50;
         } else {
-            wk->unk_030 = wk->unk_030 + wk->unk_054;
-            wk->unk_034 = wk->unk_034 + wk->unk_058;
-            wk->unk_038 = wk->unk_038 + wk->unk_05C;
+            wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+            wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+            wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
         }
         break;
     case 3:
         wk->timer2--;
         if (wk->timer2 < 0) {
-            wk->unk_004++;
+            wk->routine_0++;
         } else {
             s32 tv = wk->timer + 1;
             wk->timer = tv;
@@ -377,15 +377,15 @@ void st05_08_move(PLW *wk) {
                 wk->timer = 0;
             }
             { f32 wave = stg_tblmove_calc(st05_s008_pos, 0xC0, wk->timer, 8);
-            wk->unk_034 = wave + wk->unk_058; }
+            wk->pos3d_y = wave + wk->unk_058; }
         }
         break;
     case 5:
         break;
     case 4:
-        if (!(own->unk_038 < wk->unk_050)) {
-            wk->unk_004 = step + 1;
-            wk->unk_002 = 0;
+        if (!(own->pos3d_z < wk->scale_z)) {
+            wk->routine_0 = step + 1;
+            wk->disp_on = 0;
         }
         break;
     }
@@ -394,35 +394,35 @@ void st05_08_move(PLW *wk) {
 extern u8 model_work[];
 void st05_09_move(PLW *wk);
 void st05_09_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = step + 1;
+        wk->disp_on = 1;
         wk->timer = 0x168;
     case 1:
         wk->timer--;
         if (wk->timer < 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             switch (wk->vel_x) {
             case 0x38:
                 wk->vel_x = 0x36;
-                wk->unk_088 = M2C_FIELD(wk, s16 *, 0x90);
-                wk->unk_02C = model_work;
+                wk->model_id = M2C_FIELD(wk, s16 *, 0x90);
+                wk->model = model_work;
                 break;
             case 0x39:
                 wk->vel_x = 0x37;
-                wk->unk_088 = M2C_FIELD(wk, s16 *, 0x90);
-                wk->unk_02C = model_work;
+                wk->model_id = M2C_FIELD(wk, s16 *, 0x90);
+                wk->model = model_work;
                 break;
             }
         } else {
-            f32 v = wk->unk_030;
-            wk->unk_030 = v + wk->unk_054;
-            v = wk->unk_034;
-            wk->unk_034 = v + wk->unk_058;
-            v = wk->unk_038;
-            wk->unk_038 = v + wk->unk_05C;
+            f32 v = wk->pos3d_x;
+            wk->pos3d_x = v + wk->unk_054;
+            v = wk->pos3d_y;
+            wk->pos3d_y = v + wk->unk_058;
+            v = wk->pos3d_z;
+            wk->pos3d_z = v + wk->unk_05C;
         }
     case 2:
         break;
@@ -481,39 +481,39 @@ s64 stg_mdlmove_calc(void *, s32, s16, s32);
 extern u8 st05_s00B_chr[8];
 void st05_0B_move(PLW *wk);
 void st05_0B_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     f32 v;
     s16 value;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = step + 1;
+        wk->disp_on = 1;
         wk->timer = 0x14;
         v = M2C_FIELD(wk, f32 *, 0x54);
-        M2C_FIELD(wk, f32 *, 0x54) = (v - wk->unk_030) / (f32)wk->timer;
+        M2C_FIELD(wk, f32 *, 0x54) = (v - wk->pos3d_x) / (f32)wk->timer;
         v = M2C_FIELD(wk, f32 *, 0x58);
-        M2C_FIELD(wk, f32 *, 0x58) = (v - wk->unk_034) / (f32)wk->timer;
+        M2C_FIELD(wk, f32 *, 0x58) = (v - wk->pos3d_y) / (f32)wk->timer;
         v = M2C_FIELD(wk, f32 *, 0x5C);
-        M2C_FIELD(wk, f32 *, 0x5C) = (v - wk->unk_038) / (f32)wk->timer;
+        M2C_FIELD(wk, f32 *, 0x5C) = (v - wk->pos3d_z) / (f32)wk->timer;
         CpSnd_sw_vo_Req(wk, 0xB);
         break;
     case 1:
         wk->timer--;
         if (wk->timer < 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             wk->timer2 = 0;
             break;
         }
-        v = wk->unk_030;
-        wk->unk_030 = v + M2C_FIELD(wk, f32 *, 0x54);
-        v = wk->unk_034;
-        wk->unk_034 = v + M2C_FIELD(wk, f32 *, 0x58);
-        v = wk->unk_038;
-        wk->unk_038 = v + M2C_FIELD(wk, f32 *, 0x5C);
+        v = wk->pos3d_x;
+        wk->pos3d_x = v + M2C_FIELD(wk, f32 *, 0x54);
+        v = wk->pos3d_y;
+        wk->pos3d_y = v + M2C_FIELD(wk, f32 *, 0x58);
+        v = wk->pos3d_z;
+        wk->pos3d_z = v + M2C_FIELD(wk, f32 *, 0x5C);
         break;
     case 2:
         if (wk->timer2 != 0) {
-            wk->unk_004 = step + 1;
+            wk->routine_0 = step + 1;
             wk->timer = 0;
             if ((u8)wk->unk_021 == 1) {
                 CpSnd_sw_vo_Req(wk, 0xD);
@@ -523,22 +523,22 @@ void st05_0B_move(PLW *wk) {
     case 3:
         if (wk->unk_022 != 0) {
             PLW *o = wk->owner;
-            if (o->unk_004 >= 4) {
-                wk->unk_004 = step + 1;
+            if (o->routine_0 >= 4) {
+                wk->routine_0 = step + 1;
                 break;
             }
             value = (u8)o->unk_08F;
-            wk->unk_088 = value + (s16)wk->vel_x;
-            wk->unk_02C = model_work;
+            wk->model_id = value + (s16)wk->vel_x;
+            wk->model = model_work;
         } else {
             if ((s16)++wk->timer >= 0x18) {
-                wk->unk_004 += 1;
+                wk->routine_0 += 1;
                 break;
             }
             value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x18, wk->timer, 3);
             wk->unk_08F = value;
-            wk->unk_088 = value + (s16)wk->vel_x;
-            wk->unk_02C = model_work;
+            wk->model_id = value + (s16)wk->vel_x;
+            wk->model = model_work;
         }
         break;
     case 4:
@@ -551,43 +551,43 @@ void st05_0C_move(PLW *wk);
 void st05_0C_move(PLW *wk) {
     PLW *owner = wk->owner;
     PLW *o2 = owner->owner;
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     switch (step) {
     case 0:
-        if (o2->unk_004 >= 2) {
-            wk->unk_004 = step + 1;
-            wk->unk_002 = 1;
+        if (o2->routine_0 >= 2) {
+            wk->routine_0 = step + 1;
+            wk->disp_on = 1;
             wk->timer = 0x32;
-            wk->unk_054 = (wk->unk_054 - wk->unk_030) / wk->timer;
-            wk->unk_058 = (wk->unk_058 - wk->unk_034) / wk->timer;
-            wk->unk_05C = (wk->unk_05C - wk->unk_038) / wk->timer;
+            wk->unk_054 = (wk->unk_054 - wk->pos3d_x) / wk->timer;
+            wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / wk->timer;
+            wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / wk->timer;
         }
         break;
     case 1:
-        color_add(wk->unk_070, wk->unk_030, wk, 10);
+        color_add(wk->unk_070, wk->pos3d_x, wk, 10);
         wk->timer -= 1;
         if (wk->timer < 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
         } else {
-            wk->unk_030 = wk->unk_030 + wk->unk_054;
-            wk->unk_034 = wk->unk_034 + wk->unk_058;
-            wk->unk_038 = wk->unk_038 + wk->unk_05C;
+            wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+            wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+            wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
         }
         break;
     case 2: {
         s16 t = wk->timer + 1;
         wk->timer = t;
         if (t >= 0x18) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
         } else {
             s16 value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x18, wk->timer, 3);
-            wk->unk_088 = value + (s16)wk->vel_x;
-            wk->unk_02C = model_work;
+            wk->model_id = value + (s16)wk->vel_x;
+            wk->model = model_work;
         }
         break;
     }
     case 3:
-        wk->unk_07C = owner->unk_07C;
+        wk->rot_x = owner->rot_x;
         break;
     }
 }
@@ -626,21 +626,21 @@ extern s32 st05_0c01_mx[];
 extern void *st05_0c01_ang_adrs[];
 void st05_0E_move(PLW *wk);
 void st05_0E_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     PLW *p = M2C_FIELD(wk, PLW **, 0x18);
 
     switch (step) {
     case 0:
-        if (p->unk_004 >= 2) {
-            wk->unk_004 = step + 1;
-            wk->unk_002 = 0;
+        if (p->routine_0 >= 2) {
+            wk->routine_0 = step + 1;
+            wk->disp_on = 0;
             wk->timer = 0x32;
         }
         break;
     case 1:
         wk->timer--;
         if (wk->timer < 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             p->timer2 = 1;
             if (wk->unk_023 != 2) {
                 M2C_FIELD(M2C_FIELD(wk, PLW **, 0x14), s16 *, 0x1E) = 1;
@@ -651,17 +651,17 @@ void st05_0E_move(PLW *wk) {
     case 2:
         wk->timer--;
         if (wk->timer <= 0) {
-            wk->unk_004++;
+            wk->routine_0++;
         } else {
             break;
         }
     case 3:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->timer = 0;
     case 4: {
         s32 a1;
         if (++wk->timer >= st05_0c01_mx[wk->unk_023]) {
-            wk->unk_004--;
+            wk->routine_0--;
         } else {
             M2C_FIELD(wk, f32 *, 0x7C) = stg_tblmove_calc(st05_0c01_ang_adrs[wk->unk_023], st05_0c01_mx[wk->unk_023], wk->timer, 0x10);
         }
@@ -702,12 +702,12 @@ void st05_0F_move(PLW *arg0);
 void st05_0F_move(PLW *arg0) {
     s8 temp_v1;
 
-    temp_v1 = arg0->unk_004;
+    temp_v1 = arg0->routine_0;
     switch (temp_v1) {
     case 0:
-        arg0->unk_004 = (s8) (temp_v1 + 1);
-        arg0->unk_002 = 1;
-        arg0->unk_006 = 0;
+        arg0->routine_0 = (s8) (temp_v1 + 1);
+        arg0->disp_on = 1;
+        arg0->routine_2 = 0;
         arg0->timer2 = 0;
         arg0->timer = 0;
         arg0->step = st05_0f_num[arg0->unk_022];
@@ -725,33 +725,33 @@ void st05_10_move(PLW *arg0) {
     s8 temp_a1;
     f32 wave;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        arg0->unk_006 = (s8) (arg0->unk_006 - 1);
-        if (arg0->unk_006 <= 0) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-            arg0->unk_002 = 1;
+        arg0->routine_2 = (s8) (arg0->routine_2 - 1);
+        if (arg0->routine_2 <= 0) {
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->disp_on = 1;
             arg0->timer2 = 0;
-            arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
-            arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->unk_038) / (f32) arg0->timer);
+            arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->pos3d_x) / (f32) arg0->timer);
+            arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->pos3d_z) / (f32) arg0->timer);
         case 1:
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 if (M2C_FIELD(arg0, u8 *, 0x21) == 0) {
                     st05_10_pull_sub();
                     return;
                 }
             } else {
-                arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
-                arg0->unk_038 = (f32) (arg0->unk_038 + arg0->unk_05C);
+                arg0->pos3d_x = (f32) (arg0->pos3d_x + arg0->unk_054);
+                arg0->pos3d_z = (f32) (arg0->pos3d_z + arg0->unk_05C);
                 arg0->timer2 = (s16) (arg0->timer2 + 1);
                 if (arg0->timer2 >= 0x10) {
                     arg0->timer2 = 0;
                 }
                 wave = stg_tblmove_calc((void *)st05_s215_pos, 0x10, arg0->timer2, 4);
-                arg0->unk_034 = wave + arg0->unk_058;
+                arg0->pos3d_y = wave + arg0->unk_058;
             }
         } else {
         case 2:
@@ -764,22 +764,22 @@ void st05_10_move(PLW *arg0) {
 extern u8 st05_s216_ang[];
 void st05_11_move(PLW *wk);
 void st05_11_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = step + 1;
+        wk->disp_on = 1;
         wk->timer = 0x78;
         wk->timer2 = 0;
-        wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
+        wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
         break;
     case 1:
         wk->timer--;
         if (wk->timer <= 0) {
-            wk->unk_004++;
+            wk->routine_0++;
         } else {
-            f32 v = wk->unk_034;
-            wk->unk_034 = v + wk->unk_058;
+            f32 v = wk->pos3d_y;
+            wk->pos3d_y = v + wk->unk_058;
         }
         break;
     case 2:
@@ -789,7 +789,7 @@ void st05_11_move(PLW *wk) {
         }
         {
             f32 v = stg_tblmove_calc(st05_s216_ang, 0xA8, wk->timer2, 7);
-            wk->unk_07C = v + wk->unk_058;
+            wk->rot_x = v + wk->unk_058;
         }
         break;
     }
@@ -800,14 +800,14 @@ extern u8 st05_s00B_chr[8];
 void st05_12_move(PLW *wk);
 void st05_12_move(PLW *wk) {
     PLW *owner = wk->owner;
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     switch (step) {
     case 0:
-        wk->unk_004 = step + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = step + 1;
+        wk->disp_on = 1;
     case 1: {
         s16 value;
-        wk->unk_07C = owner->unk_07C;
+        wk->rot_x = owner->rot_x;
         if (wk->unk_022 != 0) {
             if ((s16)++wk->timer >= 0x1E) wk->timer = 0;
             value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x1E, wk->timer, 3);
@@ -815,8 +815,8 @@ void st05_12_move(PLW *wk) {
             if ((s16)++wk->timer >= 0x28) wk->timer = 0;
             value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x28, wk->timer, 4);
         }
-        wk->unk_088 = value + (s16)wk->vel_x;
-        wk->unk_02C = model_work;
+        wk->model_id = value + (s16)wk->vel_x;
+        wk->model = model_work;
         break;
     }
     }
@@ -828,12 +828,12 @@ static s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     s32 var_v0;
     s8 temp_a2;
 
-    temp_a2 = wk->unk_005;
+    temp_a2 = wk->routine_1;
     var_v0 = 0;
     switch (temp_a2) {                              /* irregular */
     case 0:
         if (!(a < b)) {
-            wk->unk_005 = (s8) (temp_a2 + 1);
+            wk->routine_1 = (s8) (temp_a2 + 1);
             wk->timer2 = frames;
             M2C_FIELD(arg0, f32 *, 0x70) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x68)) / (f32) wk->timer2);
             M2C_FIELD(arg0, f32 *, 0x74) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x68)) / (f32) wk->timer2);
@@ -844,7 +844,7 @@ static s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     case 1:
         wk->timer2 = (s16) (wk->timer2 - 1);
         if (wk->timer2 < 0) {
-            wk->unk_005 = (s8) (wk->unk_005 + 1);
+            wk->routine_1 = (s8) (wk->routine_1 + 1);
             break;
         }
         v = M2C_FIELD(arg0, f32 *, 0x64);
@@ -870,12 +870,12 @@ static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
     s32 var_v0;
     s8 temp_a2;
 
-    temp_a2 = wk->unk_005;
+    temp_a2 = wk->routine_1;
     var_v0 = 0;
     switch (temp_a2) {                              /* irregular */
     case 0:
         if (!(a < b)) {
-            wk->unk_005 = (s8) (temp_a2 + 1);
+            wk->routine_1 = (s8) (temp_a2 + 1);
             wk->timer2 = frames;
             M2C_FIELD(arg0, f32 *, 0x70) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x70)) / (f32) wk->timer2);
             M2C_FIELD(arg0, f32 *, 0x74) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x74)) / (f32) wk->timer2);
@@ -886,7 +886,7 @@ static s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
     case 1:
         wk->timer2 = (s16) (wk->timer2 - 1);
         if (wk->timer2 < 0) {
-            wk->unk_005 = (s8) (wk->unk_005 + 1);
+            wk->routine_1 = (s8) (wk->routine_1 + 1);
             break;
         }
         v = M2C_FIELD(arg0, f32 *, 0x64);
@@ -986,12 +986,12 @@ static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1) {
         s0 = arg0;
         temp_v0->move = (void (*)(PLW *))stage_wk_move;
         temp_v0->vel_x = s0 + 0xD;
-        temp_v0->unk_088 = (s16)temp_v0->vel_x;
-        temp_v0->unk_02C = model_work;
+        temp_v0->model_id = (s16)temp_v0->vel_x;
+        temp_v0->model = model_work;
         temp_v0->timer = 0;
         temp_v0->disp_flags = 0x401;
         temp_v0->unk_020 = 4;
-        *(struct stage_v3 *)&temp_v0->unk_030 = st05_01_pull_tbl3[s0].a;
+        *(struct stage_v3 *)&temp_v0->pos3d_x = st05_01_pull_tbl3[s0].a;
         *(struct stage_v3 *)&temp_v0->unk_054_bits = st05_01_pull_tbl3[s0].b;
         temp_v0->owner = arg1;
         *(struct sub3_v4 *)&temp_v0->alpha = *(struct sub3_v4 *)st05_argb_tbl;
@@ -999,12 +999,12 @@ static M2C_UNK st05_01_pull_sub3(M2C_UNK arg0, void *arg1) {
         if (temp_v0_2 != 0) {
             temp_v0_2->move = (void (*)(PLW *))stage_wk_move;
             temp_v0_2->vel_x = s0 + 0xE;
-            temp_v0_2->unk_088 = (s16)temp_v0_2->vel_x;
-            temp_v0_2->unk_02C = model_work;
+            temp_v0_2->model_id = (s16)temp_v0_2->vel_x;
+            temp_v0_2->model = model_work;
             temp_v0_2->timer = 0;
             temp_v0_2->disp_flags = 0x401;
             temp_v0_2->unk_020 = 4;
-            *(struct stage_v3 *)&temp_v0_2->unk_030 = st05_01_pull_tbl3[s0].c;
+            *(struct stage_v3 *)&temp_v0_2->pos3d_x = st05_01_pull_tbl3[s0].c;
             *(struct stage_v3 *)&temp_v0_2->unk_054_bits = st05_01_pull_tbl3[s0].d;
             temp_v0_2->owner = arg1;
             *(struct sub3_v4 *)&temp_v0_2->alpha = *(struct sub3_v4 *)st05_argb_tbl;
@@ -1237,17 +1237,17 @@ static void st05_05_pull_sub(PLW *wk) {
         }
         w->move = (void (*)(PLW *))stage_wk_move;
         w->vel_x = j + 0x34;
-        w->unk_088 = (s16)w->vel_x;
-        w->unk_02C = model_work;
+        w->model_id = (s16)w->vel_x;
+        w->model = model_work;
         w->timer = 0;
         w->disp_flags = 1;
         w->unk_020 = 9;
-        *(struct stage_v3 *)&w->unk_030 = st05_05_tbl6[j].a;
+        *(struct stage_v3 *)&w->pos3d_x = st05_05_tbl6[j].a;
         *(struct stage_v3 *)&w->unk_054_bits = st05_05_tbl6[j].b;
         w->owner = wk;
-        w->unk_054 = (w->unk_054 - w->unk_030) / (k = 360.0f);
-        w->unk_058 = (w->unk_058 - w->unk_034) / k;
-        w->unk_05C = (w->unk_05C - w->unk_038) / k;
+        w->unk_054 = (w->unk_054 - w->pos3d_x) / (k = 360.0f);
+        w->unk_058 = (w->unk_058 - w->pos3d_y) / k;
+        w->unk_05C = (w->unk_05C - w->pos3d_z) / k;
     }
     for (i = 0; i < 2; i++) {
         if ((w = (PLW *)Pull_work((s32)wk, 7, 2)) == 0) {
@@ -1255,18 +1255,18 @@ static void st05_05_pull_sub(PLW *wk) {
         }
         w->move = (void (*)(PLW *))stage_wk_move;
         w->vel_x = i + 0x38;
-        w->unk_088 = (s16)w->vel_x;
-        w->unk_02C = model_work;
+        w->model_id = (s16)w->vel_x;
+        w->model = model_work;
         w->timer = 0;
         w->disp_flags = 1;
         w->unk_020 = 9;
-        *(struct stage_v3 *)&w->unk_030 = st05_05_tbl6_1[i].a;
+        *(struct stage_v3 *)&w->pos3d_x = st05_05_tbl6_1[i].a;
         *(struct stage_v3 *)&w->unk_054_bits = st05_05_tbl6_1[i].b;
         w->owner = wk;
         w->timer = 0x167;
-        w->unk_054 = (w->unk_054 - w->unk_030) / (k2 = 359.0f);
-        w->unk_058 = (w->unk_058 - w->unk_034) / k2;
-        w->unk_05C = (w->unk_05C - w->unk_038) / k2;
+        w->unk_054 = (w->unk_054 - w->pos3d_x) / (k2 = 359.0f);
+        w->unk_058 = (w->unk_058 - w->pos3d_y) / k2;
+        w->unk_05C = (w->unk_05C - w->pos3d_z) / k2;
         for (j = 0; j < 2; j++) {
             c = (PLW *)Pull_work((s32)w, 7, 2);
             if (c == 0) {
@@ -1274,13 +1274,13 @@ static void st05_05_pull_sub(PLW *wk) {
             }
             c->move = (void (*)(PLW *))stage_wk_move;
             c->vel_x = i + 0x3A + j * 2;
-            c->unk_088 = (s16)c->vel_x;
-            c->unk_02C = model_work;
+            c->model_id = (s16)c->vel_x;
+            c->model = model_work;
             c->timer = 0;
             c->disp_flags = 1;
             c->unk_020 = 0xA;
             *(struct stage_v3 *)&c->unk_070 = st05_05_tbl6_2[i * 2 + j].a;
-            *(struct stage_v3 *)&c->unk_030 = st05_05_tbl6_2[i * 2 + j].b;
+            *(struct stage_v3 *)&c->pos3d_x = st05_05_tbl6_2[i * 2 + j].b;
             *(struct stage_v3 *)&c->unk_054_bits = st05_05_tbl6_2[i * 2 + j].c;
             c->owner = w;
         }
@@ -1313,9 +1313,9 @@ void st05_05_pull_sub2(void) {
         a->disp_flags = 1;
         a->unk_020 = 0xB;
         a->vel_x = st05_05_tbl2[i].id;
-        a->unk_088 = a->vel_x;
-        a->unk_02C = model_work;
-        *(V3f *)&a->unk_030 = st05_05_tbl2[i].a;
+        a->model_id = a->vel_x;
+        a->model = model_work;
+        *(V3f *)&a->pos3d_x = st05_05_tbl2[i].a;
         *(V3f *)&a->unk_054_bits = st05_05_tbl2[i].b;
         a->unk_022 = 0;
         if (i != 2) {
@@ -1327,9 +1327,9 @@ void st05_05_pull_sub2(void) {
             b->unk_020 = 0xB;
             *(u8 *)&b->unk_021 = i;
             b->vel_x = st05_05_tbl2[i + 3].id;
-            b->unk_088 = b->vel_x;
-            b->unk_02C = model_work;
-            *(V3f *)&b->unk_030 = st05_05_tbl2[i + 3].a;
+            b->model_id = b->vel_x;
+            b->model = model_work;
+            *(V3f *)&b->pos3d_x = st05_05_tbl2[i + 3].a;
             *(V3f *)&b->unk_054_bits = st05_05_tbl2[i + 3].b;
             b->unk_022 = 1;
             b->owner = a;
@@ -1338,7 +1338,7 @@ void st05_05_pull_sub2(void) {
         c->move = (void (*)(PLW *))stage_wk_move;
         c->unk_020 = 0xE;
         c->unk_023 = i;
-        *(V3f *)&c->unk_07C_bits = ((V3f *)st05_def_tbl)[i + 1];
+        *(V3f *)&c->rot_x_bits = ((V3f *)st05_def_tbl)[i + 1];
         c->owner = a;
         if (i != 2) {
             c->link = b;
@@ -1347,16 +1347,16 @@ void st05_05_pull_sub2(void) {
             if ((d = (PLW *)Pull_work(c, 7, 2)) == 0) return;
             d->move = (void (*)(PLW *))stage_wk_move;
             d->vel_x = st05_05_flag[i * 4 + j].id;
-            d->unk_088 = d->vel_x;
-            d->unk_02C = model_work;
+            d->model_id = d->vel_x;
+            d->model = model_work;
             *(V3f *)&d->unk_054_bits = st05_05_flag[i * 4 + j].a;
             d->unk_020 = 0xC;
             d->unk_021 = j;
             d->unk_023 = i;
             d->disp_flags = 0x40F;
-            *(V3f *)&d->unk_030 = st05_05_start_pos[i];
+            *(V3f *)&d->pos3d_x = st05_05_start_pos[i];
             *(V3f *)&d->unk_070_bits = st05_05_col_chg[i];
-            *(V3f *)&d->unk_07C_bits = ((V3f *)st05_def_tbl)[i + 1];
+            *(V3f *)&d->rot_x_bits = ((V3f *)st05_def_tbl)[i + 1];
             *(V4f *)&d->alpha = ((V4f *)st05_argb_tbl)[i + 1];
             d->owner = c;
         }

@@ -1210,45 +1210,45 @@ static void dc15_mv(PLW *wk) {
 
     switch (wk->unk_023) {
     case 0:
-        if (wk->unk_004 == 0) {
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 1;
-            wk->unk_088 = wk->unk_020;
-            wk->unk_02C = model_work + 0x40;
+        if (wk->routine_0 == 0) {
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 1;
+            wk->model_id = wk->unk_020;
+            wk->model = model_work + 0x40;
             if (wk->unk_020 == 1) {
                 wk->disp_flags |= 0x421;
-                wk->unk_038 = -100.0f;
+                wk->pos3d_z = -100.0f;
                 wk->alpha = 0.7f;
-                wk->scale_x = 0.149f;
-                wk->scale_y = 0.066f;
-                wk->scale_z = 0.0f;
+                wk->color_r = 0.149f;
+                wk->color_g = 0.066f;
+                wk->color_b = 0.0f;
             }
         }
         break;
     case 1:
-        if (wk->unk_004 == 0) {
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 1;
+        if (wk->routine_0 == 0) {
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 1;
             wk->disp_flags |= 0x421;
             wk->unk_022 = sel_mode;
-            wk->unk_038 = -50.0f;
-            wk->unk_088 = 3;
-            wk->unk_02C = model_work + 0x40;
+            wk->pos3d_z = -50.0f;
+            wk->model_id = 3;
+            wk->model = model_work + 0x40;
         }
-        if (wk->unk_004 == 1) {
-            wk->unk_004 = 2;
+        if (wk->routine_0 == 1) {
+            wk->routine_0 = 2;
             wk->timer = 30;
             wk->alpha = 1.0f;
-            wk->scale_x = 0.95f;
-            wk->scale_y = 0.1f;
-            wk->scale_z = 0.0f;
-            f = wk->scale_x;
+            wk->color_r = 0.95f;
+            wk->color_g = 0.1f;
+            wk->color_b = 0.0f;
+            f = wk->color_r;
             wk->unk_054 = f / (f32)wk->timer;
-            f = wk->scale_y;
+            f = wk->color_g;
             wk->unk_058 = f / (f32)wk->timer;
             f = wk->alpha;
             wk->unk_05C = f / (f32)wk->timer;
-        } else if (wk->unk_004 == 2) {
+        } else if (wk->routine_0 == 2) {
             wk->alpha -= wk->unk_05C;
             if (--wk->timer <= 0) {
                 wk->timer = 30;
@@ -1259,25 +1259,25 @@ static void dc15_mv(PLW *wk) {
         }
         if (sel_mode != wk->unk_022) {
             wk->unk_022 = sel_mode;
-            wk->unk_004 = 1;
+            wk->routine_0 = 1;
         }
-        wk->unk_034 = cursor_h * (f32)sel_mode;
+        wk->pos3d_y = cursor_h * (f32)sel_mode;
         break;
     case 2:
-        if (wk->unk_004 == 0) {
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 1;
+        if (wk->routine_0 == 0) {
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 1;
             wk->disp_flags |= 0x401;
             if (wk->unk_022 == -1) {
-                wk->unk_088 = 7;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = 7;
+                wk->model = model_work + 0x40;
                 *(DcColor *)&wk->alpha = color_tbl__842[2];
             } else {
-                wk->unk_088 = wk->unk_022 + 4;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = wk->unk_022 + 4;
+                wk->model = model_work + 0x40;
                 *(DcColor *)&wk->alpha = color_tbl__842[wk->unk_022];
             }
-            wk->unk_030 = wk->unk_020 * 40;
+            wk->pos3d_x = wk->unk_020 * 40;
         }
         break;
     }

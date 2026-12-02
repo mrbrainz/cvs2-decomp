@@ -13,10 +13,10 @@ __attribute__((weak)) void hit_flag_set(PLW *atk, PLW *def) {
     ATKBOX *ab = def->hit_atk;
     PLW *own = atk->owner;
 
-    if (def->unk_187 != -1) return;
-    atk->unk_153 = -1;
+    if (def->dm_kind != -1) return;
+    atk->hit_flag = -1;
     if (at_shl_ck(atk) != 1) return;
-    own->unk_194 = ab->kind == 2 ? -2 : -1;
+    own->shl_hit = ab->kind == 2 ? -2 : -1;
 }
 
 /* 0x14AD20: defender side flag +0x185 (0 => pushback/launch x negated) from the attacker's dir and
@@ -25,17 +25,17 @@ __attribute__((weak)) void hit_flag_set(PLW *atk, PLW *def) {
 __attribute__((weak)) void shock_set(PLW *atk, PLW *def) {
     s8 k;
 
-    def->unk_185 = atk->dir;
+    def->hit_dir = atk->dir;
     k = (s8)def->hit_atk->unk_0B[0];
     if (k == 4) {
-        if (atk->target_dist >= 25) def->unk_18B = 5;
-        def->unk_185 = def->pos_x < atk->pos_x ? 0 : 1;
+        if (atk->target_dist >= 25) def->bound_kind = 5;
+        def->hit_dir = def->pos_x < atk->pos_x ? 0 : 1;
     } else if (k == 3) {
-        def->unk_185 = atk->pos_x < def->pos_x ? 0 : 1;
+        def->hit_dir = atk->pos_x < def->pos_x ? 0 : 1;
     } else if (k >= 0) {
-        def->unk_185 ^= (u8)k;
+        def->hit_dir ^= (u8)k;
     } else {
-        def->unk_185 = def->pos_x < atk->pos_x ? 0 : 1;
+        def->hit_dir = def->pos_x < atk->pos_x ? 0 : 1;
     }
 }
 
@@ -117,24 +117,24 @@ __attribute__((weak)) void no_guard_set(PLW *atk, PLW *def) {
     PLW *own = at_shl_ck(atk) == 1 ? atk->owner : atk;
     s8 mode, reaction;
     if (!M2C_FIELD(Sys, s8 *, 0x115)) {
-        M2C_FIELD(Sys, s8 *, 0x115) = def->unk_0AF + 1;
+        M2C_FIELD(Sys, s8 *, 0x115) = def->side + 1;
         if (own->is_cpu) M2C_FIELD(own->opp, s8 *, 0x543)++;
     }
     dm_cnt_calc(own, def);
     M2C_FIELD(def, s8 *, 0x192) = 1;
-    def->unk_1A6 = 0;
-    if (def->unk_1AF && (s8)def->unk_3A4[3] >= 0) {
+    def->reversal_timer = 0;
+    if (def->atck_flag && (s8)def->frame_attr[3] >= 0) {
         def->counter_hit = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
         pl_counter_sd(def);
     }
-    if (!def->unk_1CF && def->unk_1D0 == 16) {
+    if (!def->prev_routine_1 && def->prev_routine_2 == 16) {
         def->counter_hit = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
         pl_counter_sd(def);
     }
     if (!def->counter_hit) {
         mode = M2C_FIELD(Sys, s8 *, 0x14E + def->slot);
         if ((mode == 1 || (mode == 2 && !(Rnd() & 1))) &&
-            def->unk_1CF != 1 && def->unk_1CF != 3) {
+            def->prev_routine_1 != 1 && def->prev_routine_1 != 3) {
             def->counter_hit = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
             pl_counter_sd(def);
         }
@@ -142,10 +142,10 @@ __attribute__((weak)) void no_guard_set(PLW *atk, PLW *def) {
     piyo_calc(def);
     if (def->vital < 0) { dm_calc_die(def); return; }
     if (M2C_FIELD(Sys, u32 *, 0x120) < 300 && !M2C_FIELD(Sys, s16 *, 0x150) &&
-        (M2C_FIELD(ab, s8 *, 0x13) || atk->unk_15A)) {
+        (M2C_FIELD(ab, s8 *, 0x13) || atk->oricom_timer)) {
         M2C_FIELD(Sys, s16 *, 0x150) = 300;
-        if (M2C_FIELD(Sys, s8 *, 0x30) != 64 && !player_work[0].unk_1F7 &&
-            !player_work[1].unk_1F7 && na_check() == 1) CpSnd_na_vo_Req(141, 8);
+        if (M2C_FIELD(Sys, s8 *, 0x30) != 64 && !player_work[0].ko_state &&
+            !player_work[1].ko_state && na_check() == 1) CpSnd_na_vo_Req(141, 8);
     }
     M2C_FIELD(def, s8 *, 0x213) = M2C_FIELD(ab, s8 *, 0x17);
     if (M2C_FIELD(ab, s8 *, 0x1D)) slow_time_set(def, M2C_FIELD(ab, s8 *, 0x1D));
@@ -155,10 +155,10 @@ __attribute__((weak)) void no_guard_set(PLW *atk, PLW *def) {
     if (mode == 0) Vib_req(def->slot, 3);
     reaction = M2C_FIELD(ab, s8 *, 0x0D);
     /* Original table has 50 entries; invalid indices are a corrupt attack box. */
-    if (def->unk_19A || def->unk_157) air_reaction[(u8)reaction](def);
+    if (def->dizzy_flag || def->air_flag) air_reaction[(u8)reaction](def);
     else normal_reaction[(u8)reaction](def);
-    if (def->unk_187 == 12 || def->unk_1D2) {
-        if (!def->unk_1F7) {
+    if (def->dm_kind == 12 || def->down_flag) {
+        if (!def->ko_state) {
             pl_all_stop(def);
             CpSnd_pl_vo_Req(def, (Rnd() & 1) + 2);
         }
@@ -179,11 +179,11 @@ __attribute__((weak)) void piyo_calc(PLW *def) {
         else if (mode == 2 || mode == 3) amount = 0;
     }
     if (def->counter_hit) amount = amount * 120 / 100;
-    if (opp->unk_15A || M2C_FIELD(opp, s8 *, 0x1F6) || M2C_FIELD(opp, u8 *, 0x1AE) ||
+    if (opp->oricom_timer || M2C_FIELD(opp, s8 *, 0x1F6) || M2C_FIELD(opp, u8 *, 0x1AE) ||
         M2C_FIELD(def, s8 *, 0x18C)) return;
     M2C_FIELD(def, u8 *, 0x19E) += (s8)amount;
     if (M2C_FIELD(def, u8 *, 0x19E) < M2C_FIELD(def, u8 *, 0x19F)) return;
-    def->unk_19A = 1;
+    def->dizzy_flag = 1;
     M2C_FIELD(def, u8 *, 0x19F) += 3;
     if (M2C_FIELD(def, u8 *, 0x19F) > 150) M2C_FIELD(def, u8 *, 0x19F) = 150;
     M2C_FIELD(def, s16 *, 0x20A) = 0;
@@ -199,7 +199,7 @@ extern s16 vital_total[2];
    announcement requires a new maximum >= 5 and elapsed time strictly > 300. */
 __attribute__((weak)) void dm_cnt_calc(PLW *atk, PLW *def) {
     if (def->combo_cnt == 100) return;
-    if (!def->combo_cnt || def->unk_187 == -1) vital_total[def->slot] = 0;
+    if (!def->combo_cnt || def->dm_kind == -1) vital_total[def->slot] = 0;
     def->combo_cnt++;
     combo_nando(def);
     if (M2C_FIELD(atk, u8 *, 0x191) >= def->combo_cnt) return;
@@ -207,8 +207,8 @@ __attribute__((weak)) void dm_cnt_calc(PLW *atk, PLW *def) {
     if (def->combo_cnt < 5 || M2C_FIELD(Sys, s16 *, 0x150) ||
         M2C_FIELD(Sys, u32 *, 0x120) <= 300) return;
     M2C_FIELD(Sys, s16 *, 0x150) = 300;
-    if (M2C_FIELD(Sys, s8 *, 0x30) == 64 || player_work[0].unk_1F7 ||
-        player_work[1].unk_1F7) return;
+    if (M2C_FIELD(Sys, s8 *, 0x30) == 64 || player_work[0].ko_state ||
+        player_work[1].ko_state) return;
     if (na_check() == 1) CpSnd_na_vo_Req(143, 8);
 }
 

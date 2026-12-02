@@ -365,17 +365,17 @@ void op_sound_001(PLW *arg0) {
     s32 uninit_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_020 = (s8) Sys->unk_000[0xC];
-        arg0->unk_034 = *(f32 *)((u8 *)op_sound_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+        arg0->pos3d_y = *(f32 *)((u8 *)op_sound_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
         /* fallthrough */
     case 0x1:
         if ((op_dead_check((s32) arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->timer = 6;
             arg0->unk_020 = (s8) Sys->unk_000[0xC];
             break;
@@ -385,8 +385,8 @@ void op_sound_001(PLW *arg0) {
         if (op_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_034 = *(f32 *)((u8 *)op_sound_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+                arg0->routine_0 = 1;
+                arg0->pos3d_y = *(f32 *)((u8 *)op_sound_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
                 break;
             }
         }
@@ -404,46 +404,46 @@ void op_sound_002(PLW *arg0) {
     s8 temp_a1;
     f32 num;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->disp_flags = (s32) (arg0->disp_flags | 6);
-        arg0->unk_07C = 360.0f;
-        arg0->unk_080 = 360.0f;
+        arg0->rot_x = 360.0f;
+        arg0->rot_y = 360.0f;
         arg0->timer = 0xA;
-        num = arg0->unk_07C;
+        num = arg0->rot_x;
         arg0->unk_070 = num / (f32)arg0->timer;
-        num = arg0->unk_080;
+        num = arg0->rot_y;
         arg0->unk_074 = num / (f32)arg0->timer;
-        arg0->unk_030 = -10.0f;
-        arg0->unk_034 = 30.0f;
-        arg0->unk_038 = 550.0f;
+        arg0->pos3d_x = -10.0f;
+        arg0->pos3d_y = 30.0f;
+        arg0->pos3d_z = 550.0f;
         arg0->unk_054 = -730.0f;
         arg0->unk_058 = 365.0f;
         arg0->unk_05C = -880.0f;
-        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
-        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
-        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->unk_038) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->pos3d_x) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->pos3d_y) / (f32) arg0->timer);
+        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->pos3d_z) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
         if (op_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-                arg0->unk_080 = 0.0f;
-                arg0->unk_07C = 0.0f;
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+                arg0->rot_y = 0.0f;
+                arg0->rot_x = 0.0f;
                 arg0->timer2 = 0;
-                arg0->unk_030 = -730.0f;
-                arg0->unk_038 = -880.0f;
+                arg0->pos3d_x = -730.0f;
+                arg0->pos3d_z = -880.0f;
                 break;
             }
-            arg0->unk_07C = (f32) (arg0->unk_07C - arg0->unk_070);
-            arg0->unk_080 = (f32) (arg0->unk_080 - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
-            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
-            arg0->unk_038 = (f32) (arg0->unk_038 + arg0->unk_05C);
+            arg0->rot_x = (f32) (arg0->rot_x - arg0->unk_070);
+            arg0->rot_y = (f32) (arg0->rot_y - arg0->unk_074);
+            arg0->pos3d_x = (f32) (arg0->pos3d_x + arg0->unk_054);
+            arg0->pos3d_y = (f32) (arg0->pos3d_y + arg0->unk_058);
+            arg0->pos3d_z = (f32) (arg0->pos3d_z + arg0->unk_05C);
             break;
         }
         break;
@@ -453,9 +453,9 @@ void op_sound_002(PLW *arg0) {
             if ((s16)(arg0->timer2 + 0) > 0x168) {
                 arg0->timer2 = 0;
             }
-            arg0->unk_07C = (f32) (arg0->timer2 * 2);
-            arg0->unk_080 = (f32) arg0->timer2;
-            arg0->unk_034 = *(f32 *)((u8 *)op_sound_002_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+            arg0->rot_x = (f32) (arg0->timer2 * 2);
+            arg0->rot_y = (f32) arg0->timer2;
+            arg0->pos3d_y = *(f32 *)((u8 *)op_sound_002_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
             break;
         }
         break;
@@ -473,11 +473,11 @@ void op_sound_003(PLW *arg0);
 void op_sound_003(PLW *arg0) {
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_020 = (s8) Sys->unk_000[0xC];
         if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
             *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
@@ -488,7 +488,7 @@ void op_sound_003(PLW *arg0) {
     case 0x1:
         if (op_dead_check((s32) arg0) == 0) {
             if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
                 arg0->unk_020 = (s8) Sys->unk_000[0xC];
                 break;
@@ -499,7 +499,7 @@ void op_sound_003(PLW *arg0) {
         if (op_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
                     *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
                 } else {
@@ -550,21 +550,21 @@ void op_sound_004(PLW *arg0);
 void op_sound_004(PLW *arg0) {
     s8 temp_a2;
 
-    temp_a2 = arg0->unk_004;
+    temp_a2 = arg0->routine_0;
     switch (temp_a2) {
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a2 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a2 + 1);
+        arg0->disp_on = 1;
         if (arg0->unk_022 == 2) {
-            arg0->unk_034 = -160.0f;
+            arg0->pos3d_y = -160.0f;
         }
         arg0->unk_021 = (s8) Sys->unk_000[0xC];
-        arg0->unk_005 = 0;
+        arg0->routine_1 = 0;
         /* fallthrough */
     case 0x1:
         if (op_dead_check((s32) arg0) == 0) {
             if ((u8)arg0->unk_021 != (u8)Sys->unk_000[0xC]) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
                 arg0->unk_021 = (s8) Sys->unk_000[0xC];
                 break;
@@ -576,8 +576,8 @@ void op_sound_004(PLW *arg0) {
         if (op_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_005 = 0;
+                arg0->routine_0 = 1;
+                arg0->routine_1 = 0;
                 op_sound_004_sub(arg0);
                 break;
             }
@@ -661,15 +661,15 @@ static void op_sound_set00(void) {
         }
         wk->move = (void (*)(PLW *))op_sound_move;
         wk->disp_flags = 1;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->vel_x = t->id;
-        wk->unk_088 = *(s16 *)&wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = *(s16 *)&wk->vel_x;
+        wk->model = model_work + 0x40;
         wk->unk_023 = t->b4;
         *(SndV3 *)((u8 *)wk + 0x30) = *(SndV3 *)op_p3_tbl;
         *(SndV3 *)((u8 *)wk + 0x7C) = *(SndV3 *)(op_p3_tbl + 0xC);
         *(Color4f *)((u8 *)wk + 0x60) = op_argb_tbl[t->b5];
-        if ((one = 1.0f) != wk->scale_x || one != wk->scale_y || one != wk->scale_z) {
+        if ((one = 1.0f) != wk->color_r || one != wk->color_g || one != wk->color_b) {
             wk->disp_flags |= 0x400;
         }
         if (wk->alpha != 1.0f) {
@@ -687,11 +687,11 @@ static void op_sound_set00(void) {
         }
         wk->move = (void (*)(PLW *))op_sound_move;
         wk->disp_flags = 0x401;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->vel_x = k + 5;
         wk->unk_022 = k;
-        wk->unk_088 = *(s16 *)&wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = *(s16 *)&wk->vel_x;
+        wk->model = model_work + 0x40;
         wk->unk_023 = 3;
         *(SndV3 *)((u8 *)wk + 0x30) = *(SndV3 *)op_p3_tbl;
         *(SndV3 *)((u8 *)wk + 0x7C) = *(SndV3 *)(op_p3_tbl + 0xC);
@@ -711,10 +711,10 @@ static void op_sound_set00(void) {
         }
         wk->move = (void (*)(PLW *))op_sound_move;
         wk->disp_flags = 0x401;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->vel_x = t->id;
-        wk->unk_088 = *(s16 *)&wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = *(s16 *)&wk->vel_x;
+        wk->model = model_work + 0x40;
         wk->unk_020 = t->b4;
         wk->unk_022 = t->b5;
         wk->unk_023 = 4;

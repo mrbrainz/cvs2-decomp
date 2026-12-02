@@ -102,7 +102,7 @@ void free_int_00180D60(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     free_char_set_00180FA0(wk);
@@ -114,8 +114,8 @@ void free_int_00180D60(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 static void efct_char_set_00181030(PLW *wk);
@@ -125,7 +125,7 @@ void efct_int_00180E00(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     efct_char_set_00181030(wk);
@@ -137,8 +137,8 @@ void efct_int_00180E00(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void free_mov_00180EA0(PLW *wk);
@@ -172,7 +172,7 @@ void efct_mov_00180F10(PLW *wk) {
 }
 
 void efct_die_00180F80(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     efct_ers_00180F90(wk);
 }
 
@@ -190,9 +190,9 @@ static void free_char_set_00180FA0(PLW *wk) {
     temp_a2 = temp_a3->cd->anim;
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
     if (temp_a3->frame->eff_no != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         if (wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move();
             }
         } else {
@@ -200,7 +200,7 @@ static void free_char_set_00180FA0(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
 }
@@ -215,9 +215,9 @@ static void efct_char_set_00181030(PLW *wk) {
     temp_a2 = temp_a3->cd->anim;
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
     if (temp_a3->frame->unk_13 != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         if (wk->unk_022 == (temp_v1 = temp_a3->frame->unk_13)) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move();
             }
         } else {
@@ -225,7 +225,7 @@ static void efct_char_set_00181030(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32) temp_a3->frame->unk_13);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
 }

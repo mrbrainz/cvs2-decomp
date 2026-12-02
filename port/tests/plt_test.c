@@ -63,16 +63,16 @@ void port_test_plt(int *checks, int *fails) {
     CHECK(ok && set_calls == 0, "plt_move gate: no palette write");
 
     /* Opponent +0x1A4 non-zero blocks too. */
-    fixture(); a->unk_002 = 1; b->unk_1A3[1] = 1; M2C_FIELD(a, u8 *, 0x18A) = 5; plt_move();
+    fixture(); a->disp_on = 1; b->unk_1A3[1] = 1; M2C_FIELD(a, u8 *, 0x18A) = 5; plt_move();
     CHECK(plt_ctr_work[3] == 0 && ColorRam[2 * 0x30 + 8] == 0, "plt_move: opp +0x1A4 gate");
 
     /* st 0 after a colour: plt_reset -> nml_col_set from cd pal 0. */
-    fixture(); a->unk_002 = 1; plt_ctr_work[0] = 5; plt_move();
+    fixture(); a->disp_on = 1; plt_ctr_work[0] = 5; plt_move();
     CHECK(plt_ctr_work[1] == 5 && plt_ctr_work[0] == 0 && ColorRam[2 * 0x30 + 8] == 1 && cr(2, 0) == 0, "reset: header");
     for (ok = 1, i = 1; i < 16; i++) ok &= cr(2, i) == (u16)(*(u16 *)&pal[0][i * 2] | 0x8000);
     CHECK(ok, "reset: 15 entries = cd pal | 0x8000");
     /* st 0 with no change: nothing written. */
-    fixture(); a->unk_002 = 1; plt_move();
+    fixture(); a->disp_on = 1; plt_move();
     CHECK(ColorRam[2 * 0x30 + 8] == 0, "reset: unchanged ctr skips nml_col_set");
 
     /* Each status from 0x18A 1..5 / 6 -> col, through plt_chg on the ELF table. */
@@ -82,7 +82,7 @@ void port_test_plt(int *checks, int *fails) {
         for (k = 0; k < 6; k++) {
             PT_STATUS_COL e;
             u16 arg;
-            fixture(); b->unk_002 = 1; b->unk_025 = 3; M2C_FIELD(b, u8 *, 0x18A) = t[k].st18a;
+            fixture(); b->disp_on = 1; b->pal_id = 3; M2C_FIELD(b, u8 *, 0x18A) = t[k].st18a;
             calc_calls = set_calls = 0; last_set_type = -1;
             plt_move();
             e = status_col_tbl[t[k].col];
@@ -97,18 +97,18 @@ void port_test_plt(int *checks, int *fails) {
     }
 
     /* counter_hit == 1 -> col 5, timer 4; next frames return the held col while counting down. */
-    fixture(); a->unk_002 = 1; a->counter_hit = 1; plt_move();
+    fixture(); a->disp_on = 1; a->counter_hit = 1; plt_move();
     CHECK(plt_ctr_work[0] == 5 && plt_ctr_work[2] == 4 && plt_ctr_work[3] == 5, "15F: col 5 tm 4");
     a->counter_hit = 0; plt_move();
     CHECK(plt_ctr_work[2] == 3 && plt_ctr_work[0] == 5 && plt_ctr_work[3] == 0 && palette_timer == 102, "15F: countdown holds col");
 
     /* 0x1D8 == 1 -> col 6 tm 6; Sys+0x30 == 0x40 clears it. */
-    fixture(); a->unk_002 = 1; M2C_FIELD(a, s8 *, 0x1D8) = 1; M2C_FIELD(Sys, s8 *, 0x30) = 0x40; plt_move();
+    fixture(); a->disp_on = 1; M2C_FIELD(a, s8 *, 0x1D8) = 1; M2C_FIELD(Sys, s8 *, 0x30) = 0x40; plt_move();
     CHECK(plt_ctr_work[0] == 6 && plt_ctr_work[2] == 6 && M2C_FIELD(a, s8 *, 0x1D8) == 0, "1D8: col 6, cleared at Sys+0x30 0x40");
     M2C_FIELD(Sys, s8 *, 0x30) = 0;
 
     /* Dual-palette ids (0x2A ...) and pal > 7 sources. */
-    fixture(); a->unk_002 = 1; a->char_id = 0x2A; a->unk_025 = 8; M2C_FIELD(a, u8 *, 0x18A) = 2;
+    fixture(); a->disp_on = 1; a->char_id = 0x2A; a->pal_id = 8; M2C_FIELD(a, u8 *, 0x18A) = 2;
     for (i = 0; i < 32; i++) ((u8 *)Sys)[0x184 + i] = (u8)(0x40 + i);
     set_calls = 0; plt_move();
     {

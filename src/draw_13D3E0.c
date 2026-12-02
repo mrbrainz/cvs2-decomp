@@ -94,7 +94,7 @@ void draw_work_model_sub(PLW *arg0, s32 arg1) {
 
     flmatInit(&sp30);
     if (arg0->disp_flags & 0x10) {
-        flmatMakeScale(&sp70, arg0->unk_048, arg0->unk_04C, arg0->unk_050);
+        flmatMakeScale(&sp70, arg0->scale_x, arg0->scale_y, arg0->scale_z);
         flmatMul(&sp30, &sp30, &sp70);
     }
     fl = arg0->disp_flags;
@@ -113,14 +113,14 @@ void draw_work_model_sub(PLW *arg0, s32 arg1) {
     }
     if (arg0->disp_flags & 0x100) {
         ci = arg0->unk_08A[0];
-        v[0] = cam_w[ci].x - arg0->unk_030;
-        v[2] = cam_w[ci].z - arg0->unk_038;
+        v[0] = cam_w[ci].x - arg0->pos3d_x;
+        v[2] = cam_w[ci].z - arg0->pos3d_z;
         flmatRotY33(&sp30, flArcTan(v[0] / v[2]));
     }
     if (arg0->disp_flags & 0x80) {
         ci = arg0->unk_08A[0];
-        v[1] = cam_w[ci].y - arg0->unk_034;
-        v[2] = cam_w[ci].z - arg0->unk_038;
+        v[1] = cam_w[ci].y - arg0->pos3d_y;
+        v[2] = cam_w[ci].z - arg0->pos3d_z;
         flmatRotX33(&sp30, flArcTan(-v[1] / v[2]));
     }
     if (arg0->disp_flags & 0x800) {
@@ -131,12 +131,12 @@ void draw_work_model_sub(PLW *arg0, s32 arg1) {
             v[1] = 0.0f;
             v[0] = 0.0f;
         }
-        t14 = arg0->unk_038;
+        t14 = arg0->pos3d_z;
         zz = 0.0f;
         v[0] += (t14 + zz) * cam_w[arg0->unk_08A[0]].x;
-        flmatSetTrans(&sp30, arg0->unk_030, arg0->unk_034, t14);
+        flmatSetTrans(&sp30, arg0->pos3d_x, arg0->pos3d_y, t14);
     } else if (arg0->disp_flags & 1) {
-        flmatSetTrans(&sp30, arg0->unk_030, arg0->unk_034, arg0->unk_038);
+        flmatSetTrans(&sp30, arg0->pos3d_x, arg0->pos3d_y, arg0->pos3d_z);
     }
     if (arg0->disp_flags & 0x1000) {
         flmatMul(&sp30, &sp30, M2C_FIELD(arg0, M16 **, 0xBC));
@@ -150,7 +150,7 @@ void draw_work_model_sub(PLW *arg0, s32 arg1) {
     if (arg0->disp_flags & 0x80000) {
         flSetRenderState(0x67, 7);
     }
-    draw_work_model_exec(arg0, *(void **)(*(u8 **)(*(u8 **)((u8 *)arg0 + 0x2C) + 0x1C) + arg0->unk_088 * 4), &sp30);
+    draw_work_model_exec(arg0, *(void **)(*(u8 **)(*(u8 **)((u8 *)arg0 + 0x2C) + 0x1C) + arg0->model_id * 4), &sp30);
     if (arg0->disp_flags & 0x80000) {
         flSetRenderState(0x67, 1);
     }
@@ -291,21 +291,21 @@ void cptrans_player(PLW *wk) {
     V4 sp30;
     f32 *temp_v1;
 
-    if ((wk->unk_002 != 0) && (wk->frm_sprite != -1)) {
-        cptrans_pos_calc(wk, (s16)(wk->pos_x + wk->unk_20C), wk->pos_y, &sp20);
+    if ((wk->disp_on != 0) && (wk->frm_sprite != -1)) {
+        cptrans_pos_calc(wk, (s16)(wk->pos_x + wk->shake_x), wk->pos_y, &sp20);
         if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
-            sp30.x = 2.0f * wk->unk_048;
-            sp30.y = 2.0f * wk->unk_04C;
+            sp30.x = 2.0f * wk->scale_x;
+            sp30.y = 2.0f * wk->scale_y;
         } else {
-            sp30.x = wk->unk_048;
-            sp30.y = 2.0f * wk->unk_04C;
+            sp30.x = wk->scale_x;
+            sp30.y = 2.0f * wk->scale_y;
         }
         sp30.z = 1.0f;
         cpSetTrnslMode(4, 5);
         cptrans_sub(wk, wk->slot, &sp20, &sp30);
         cptrans_shd(wk, wk->slot, &sp20, &sp30, wk->ground_y);
         M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
-        temp_v1 = &sys_obj_prio[wk->unk_024];
+        temp_v1 = &sys_obj_prio[wk->obj_prio];
         *temp_v1 += -0.00390625f;
     }
 }
@@ -317,21 +317,21 @@ void cptrans_bdogef(PLW *wk) {
     V4 sp30;
     f32 *temp_v1;
 
-    if ((wk->unk_002 != 0) && (wk->frm_sprite != -1)) {
+    if ((wk->disp_on != 0) && (wk->frm_sprite != -1)) {
         cptrans_pos_calc(wk, wk->pos_x, wk->pos_y, &sp20);
         if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
-            sp30.x = 2.0f * wk->unk_048;
-            sp30.y = 2.0f * wk->unk_04C;
+            sp30.x = 2.0f * wk->scale_x;
+            sp30.y = 2.0f * wk->scale_y;
         } else {
-            sp30.x = wk->unk_048;
-            sp30.y = 2.0f * wk->unk_04C;
+            sp30.x = wk->scale_x;
+            sp30.y = 2.0f * wk->scale_y;
         }
         sp30.z = 1.0f;
-        cpSetTrnslMode(wk->unk_026, wk->unk_027);
-        cptrans_sub(wk, wk->unk_08C, &sp20, &sp30);
+        cpSetTrnslMode(wk->blend_src, wk->blend_dst);
+        cptrans_sub(wk, wk->pl_slot, &sp20, &sp30);
         cpSetTrnslMode(4, 5);
         M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
-        temp_v1 = &sys_obj_prio[wk->unk_024];
+        temp_v1 = &sys_obj_prio[wk->obj_prio];
         *temp_v1 += -0.00390625f;
     }
 }
@@ -354,7 +354,7 @@ static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
     if (((PLW *)arg0)->dir != 0) {
         flmatRotY33(&m, 3.1415927f);
     }
-    ang = ((PLW *)arg0)->unk_0AC;
+    ang = ((PLW *)arg0)->ang_z;
     if (ang != 0) {
         flmatRotZ33(&m, 6.2831855f * (f32)(s32)(u16)(-(s32)(u16)ang) / 65536.0f);
     }
@@ -370,9 +370,9 @@ static void cptrans_sub(void *arg0, s32 arg1, void *arg2, void *arg3) {
         a = 0xFF;
     }
     if (fl & 0x400) {
-        r = fptoui(255.0f * ((PLW *)arg0)->scale_x);
-        g = fptoui(255.0f * ((PLW *)arg0)->scale_y);
-        b = fptoui(255.0f * ((PLW *)arg0)->scale_z);
+        r = fptoui(255.0f * ((PLW *)arg0)->color_r);
+        g = fptoui(255.0f * ((PLW *)arg0)->color_g);
+        b = fptoui(255.0f * ((PLW *)arg0)->color_b);
         if (r > 0xFF) {
             r = 0xFF;
         }
@@ -407,7 +407,7 @@ static void cptrans_pos_calc(PLW *arg0, s16 arg1, s16 arg2, V4 *arg3) {
     flvecrRotTransPers(&out, &in);
     arg3->x = out.x;
     arg3->y = out.y;
-    arg3->z = sys_obj_prio[arg0->unk_024];
+    arg3->z = sys_obj_prio[arg0->obj_prio];
     arg3->x = (f32)fptosi(arg3->x);
     arg3->y = (f32)fptosi(arg3->y);
 }
@@ -421,10 +421,10 @@ void cptrans_effect(PLW *wk) {
     u16 ang;
     f32 sx, sy, rv;
 
-    if (wk->unk_002 != 0) {
+    if (wk->disp_on != 0) {
         cptrans_pos_calc(wk, wk->pos_x, wk->pos_y, &sp60);
-        sx = wk->unk_048;
-        sy = wk->unk_04C;
+        sx = wk->scale_x;
+        sy = wk->scale_y;
         sx *= 3.8f;
         sy *= 3.8f;
         flmatMakeScale(&sp20, sx, sy, 1.0f);
@@ -439,18 +439,18 @@ void cptrans_effect(PLW *wk) {
             flmatRotZ33(&sp20, 3.1415927f);
         }
         if (wk->disp_flags & 4) {
-            rv = wk->unk_080;
+            rv = wk->rot_y;
             flmatRotY33(&sp20, 3.1415927f * rv / 180.0f);
         }
         if (wk->disp_flags & 2) {
-            rv = wk->unk_07C;
+            rv = wk->rot_x;
             flmatRotX33(&sp20, 3.1415927f * rv / 180.0f);
         }
         flmatSetTrans(&sp20, sp60.x, sp60.y, sp60.z);
         draw_work_model_fade(wk);
-        draw_work_efct_model_exec(wk, *(void **)(*(u8 **)(*(u8 **)((u8 *)wk + 0x2C) + 0x1C) + wk->unk_088 * 4), &sp20);
+        draw_work_efct_model_exec(wk, *(void **)(*(u8 **)(*(u8 **)((u8 *)wk + 0x2C) + 0x1C) + wk->model_id * 4), &sp20);
         M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
-        temp_v1 = &sys_obj_prio[wk->unk_024];
+        temp_v1 = &sys_obj_prio[wk->obj_prio];
         *temp_v1 += -0.00390625f;
     }
 }
@@ -724,12 +724,12 @@ void draw_work_sprite_sub(PLW *wk) {
     f32 x2;
     f32 y2;
 
-    t = &Sprite_trans_tbl[wk->unk_088];
+    t = &Sprite_trans_tbl[wk->model_id];
     div = 256.0f;
     c = t->cell;
     n = t->num;
-    bx = (f32)t->ox + wk->unk_030;
-    by = (f32)t->oy + wk->unk_034;
+    bx = (f32)t->ox + wk->pos3d_x;
+    by = (f32)t->oy + wk->pos3d_y;
     if ((c->attr & 0xC000) == 0x8000) {
         div = 128.0f;
     }
@@ -741,13 +741,13 @@ void draw_work_sprite_sub(PLW *wk) {
         r[1].u = ((f32)(u32)c->u + (f32)(u32)c->w) / div;
         r[1].v = ((f32)(u32)c->v + (f32)(u32)c->h) / div;
         if (wk->disp_flags & 0x10) {
-            y = (f32)c->oy * wk->unk_04C;
-            x = bx + (f32)c->ox * wk->unk_048;
+            y = (f32)c->oy * wk->scale_y;
+            x = bx + (f32)c->ox * wk->scale_x;
             r[0].x = x;
-            r[1].x = x + wk->unk_048 * ((f32)(u32)c->w * ((f32)(u32)c->dw / (f32)(u32)c->w));
+            r[1].x = x + wk->scale_x * ((f32)(u32)c->w * ((f32)(u32)c->dw / (f32)(u32)c->w));
             y = by + y;
             r[0].y = y;
-            r[1].y = y + wk->unk_04C * ((f32)(u32)c->h * ((f32)(u32)c->dh / (f32)(u32)c->h));
+            r[1].y = y + wk->scale_y * ((f32)(u32)c->h * ((f32)(u32)c->dh / (f32)(u32)c->h));
         } else {
             y2 = (f32)c->oy;
             x2 = bx + (f32)c->ox;
@@ -757,7 +757,7 @@ void draw_work_sprite_sub(PLW *wk) {
             r[0].y = y2;
             r[1].y = y2 + (f32)(u32)c->h * ((f32)(u32)c->dh / (f32)(u32)c->h);
         }
-        z = wk->unk_038 + (f32)(c->attr & 0x7FFF);
+        z = wk->pos3d_z + (f32)(c->attr & 0x7FFF);
         r[1].z = z;
         r[0].z = z;
         r[1].col = -1;
@@ -781,7 +781,7 @@ void draw_work_board_sub(PLW *wk) {
     s32 flags;
     u32 col;
 
-    z = calc_2d_zpos(-wk->unk_038);
+    z = calc_2d_zpos(-wk->pos3d_z);
     flags = wk->disp_flags;
     col = 0x80000000;
     if (flags & 0x20) {
@@ -791,9 +791,9 @@ void draw_work_board_sub(PLW *wk) {
         }
     }
     if (flags & 0x400) {
-        col |= (fptoui(255.0f * wk->scale_x) & 0xFF) << 16;
-        col |= (fptoui(255.0f * wk->scale_y) & 0xFF) << 8;
-        col |= (fptoui(255.0f * wk->scale_z) & 0xFF);
+        col |= (fptoui(255.0f * wk->color_r) & 0xFF) << 16;
+        col |= (fptoui(255.0f * wk->color_g) & 0xFF) << 8;
+        col |= (fptoui(255.0f * wk->color_b) & 0xFF);
     }
     r.x0 = 0;
     r.x1 = 640.0f;
@@ -819,7 +819,7 @@ void draw_work_board_sub2(PLW *wk) {
     s32 flags;
     u32 col;
 
-    z = calc_2d_zpos(wk->unk_038);
+    z = calc_2d_zpos(wk->pos3d_z);
     flags = wk->disp_flags;
     col = 0x80000000;
     if (flags & 0x20) {
@@ -829,9 +829,9 @@ void draw_work_board_sub2(PLW *wk) {
         }
     }
     if (flags & 0x400) {
-        col |= (fptoui(255.0f * wk->scale_x) & 0xFF) << 16;
-        col |= (fptoui(255.0f * wk->scale_y) & 0xFF) << 8;
-        col |= (fptoui(255.0f * wk->scale_z) & 0xFF);
+        col |= (fptoui(255.0f * wk->color_r) & 0xFF) << 16;
+        col |= (fptoui(255.0f * wk->color_g) & 0xFF) << 8;
+        col |= (fptoui(255.0f * wk->color_b) & 0xFF);
     }
     r.x0 = 0;
     r.x1 = 640.0f;

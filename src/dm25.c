@@ -214,11 +214,11 @@ static void dm25_work_ini(PLW *wk) {
     *(struct batch_vec3 *)((u8 *)wk + 0x30) = *(struct batch_vec3 *)temp_a3;
     temp_a2 = (u8 *)dm25_fad_tbl + (M2C_FIELD(temp_t2, s8 *, 5) * 0x10);
     *(struct batch_vec4 *)((u8 *)wk + 0x60) = *(struct batch_vec4 *)temp_a2;
-    wk->unk_088 = (s16) M2C_FIELD(temp_v1, s8 *, 0);
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = (s16) M2C_FIELD(temp_v1, s8 *, 0);
+    wk->model = model_work + 0x40;
     wk->unk_020 = M2C_FIELD(temp_v1, s8 *, 2);
     wk->timer = M2C_FIELD(temp_t2, s16 *, 0);
-    wk->unk_002 = M2C_FIELD(temp_t2, s8 *, 7);
+    wk->disp_on = M2C_FIELD(temp_t2, s8 *, 7);
 }
 
 static void dm25_work_move(PLW *wk) {
@@ -234,12 +234,12 @@ void dm25_work_mov01(PLW *wk) {
     f32 f;
 
     dm25_work_mov(wk);
-    if (wk->unk_005 == 0) {
-        wk->unk_005 = wk->unk_005 + 1;
+    if (wk->routine_1 == 0) {
+        wk->routine_1 = wk->routine_1 + 1;
         wk->disp_flags = wk->disp_flags | 0x10;
-        wk->unk_048 = 0.0f;
-        wk->unk_04C = 0.0f;
-        wk->unk_050 = 1.0f;
+        wk->scale_x = 0.0f;
+        wk->scale_y = 0.0f;
+        wk->scale_z = 1.0f;
         wk->unk_070 = wk->unk_074 = 0.125f;
     }
     switch (wk->vel_x) {
@@ -248,22 +248,22 @@ void dm25_work_mov01(PLW *wk) {
     case 2:
         break;
     case 3:
-        wk->unk_048 = wk->unk_048 + wk->unk_070;
-        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
         if (wk->timer < 2) {
-            wk->scale_z = 0.0f;
+            wk->color_b = 0.0f;
         }
         break;
     default:
-        wk->scale_z = 0.0f;
+        wk->color_b = 0.0f;
         if (wk->timer % 2 != 0) {
-            wk->scale_x = wk->scale_y = 1.0f;
-            f = wk->scale_y;
-            wk->scale_y = 0.18f * f;
+            wk->color_r = wk->color_g = 1.0f;
+            f = wk->color_g;
+            wk->color_g = 0.18f * f;
         } else {
-            wk->scale_x = wk->scale_y = 0.9f;
-            f = wk->scale_y;
-            wk->scale_y = 0.18f * f;
+            wk->color_r = wk->color_g = 0.9f;
+            f = wk->color_g;
+            wk->color_g = 0.18f * f;
         }
         break;
     }
@@ -283,8 +283,8 @@ void dm25_work_mov02(PLW *wk) {
     }
     if ((var_a0 % 2) == 0) {
         wk->acc_x = (s32) (wk->acc_x + 1) % 8;
-        wk->unk_088 = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) wk->acc_x);
-        wk->unk_02C = (void *) (model_work + 0x40);
+        wk->model_id = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) wk->acc_x);
+        wk->model = (void *) (model_work + 0x40);
     }
 }
 
@@ -296,10 +296,10 @@ void dm25_work_mov03(PLW *wk) {
     s8 temp_a0;
 
     dm25_work_mov(wk);
-    temp_a0 = wk->unk_004;
+    temp_a0 = wk->routine_0;
     switch (temp_a0) {                              /* irregular */
     case 0:
-        wk->unk_004 = temp_a0 + 1;
+        wk->routine_0 = temp_a0 + 1;
         wk->disp_flags |= 0xA;
         wk->timer2 = 0;
         wk->unk_070 = 1.0f;
@@ -314,8 +314,8 @@ void dm25_work_mov03(PLW *wk) {
             wk->unk_078 *= -1.0f;
         }
         temp_f0 = flSin((3.1415927f * (f32) wk->timer2) / 180.0f, temp_a0);
-        wk->unk_084 = (f32) (temp_f0 * wk->unk_078);
-        wk->unk_07C = (f32) (temp_f0 * wk->unk_070);
+        wk->rot_z = (f32) (temp_f0 * wk->unk_078);
+        wk->rot_x = (f32) (temp_f0 * wk->unk_070);
     }
 }
 
@@ -334,7 +334,7 @@ static void dm25_work_mov(PLW *wk) {
         return;
     }
     if (temp_a1 == 0 || temp_a1 == 3) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         dm25_work_die();
         return;
     }
@@ -346,9 +346,9 @@ static void dm25_work_mov(PLW *wk) {
         temp_a1_2 = (void *) ((u8 *)dm25_tbl + (M2C_FIELD(temp_a2, s8 *, 1) * 4));
         temp_v1 = (void *) (*temp_a1_2 + (wk->vel_x * 8));
         wk->timer = M2C_FIELD(temp_v1, s16 *, 0);
-        wk->unk_002 = M2C_FIELD(temp_v1, s8 *, 7);
+        wk->disp_on = M2C_FIELD(temp_v1, s8 *, 7);
         if (wk->timer < 0) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             dm25_work_die();
             return;
         }
@@ -377,7 +377,7 @@ static void dm25_work_calc(PLW *wk) {
     base = (struct dm25_ent *)dm25_tbl[M2C_FIELD((u8 *)dm25_set_tbl + wk->unk_023 * 4, s8 *, 1)];
     cur = &base[wk->vel_x];
     if (cur->flag != 0) {
-        *(struct dm25_v3 *)&wk->unk_030 = *(struct dm25_v3 *)dm25_pos_tbl[cur->pos];
+        *(struct dm25_v3 *)&wk->pos3d_x = *(struct dm25_v3 *)dm25_pos_tbl[cur->pos];
         *(struct dm25_v4 *)&wk->alpha = *(struct dm25_v4 *)dm25_fad_tbl[cur->fad];
         return;
     }
@@ -385,13 +385,13 @@ static void dm25_work_calc(PLW *wk) {
     prev = &base[wk->vel_x - 1];
     n = t - wk->timer;
     if (prev->pos != cur->pos) {
-        *(DM25Vec *)&wk->unk_030 = dm25_calc_point3((DM25Vec *)dm25_pos_tbl[prev->pos], (DM25Vec *)dm25_pos_tbl[cur->pos], t, n);
+        *(DM25Vec *)&wk->pos3d_x = dm25_calc_point3((DM25Vec *)dm25_pos_tbl[prev->pos], (DM25Vec *)dm25_pos_tbl[cur->pos], t, n);
     }
     if (prev->fad != cur->fad) {
         wk->alpha = dm25_calc_point(dm25_fad_tbl[prev->fad][0], dm25_fad_tbl[cur->fad][0], t, n);
-        wk->scale_x = dm25_calc_point(dm25_fad_tbl[prev->fad][1], dm25_fad_tbl[cur->fad][1], t, n);
-        wk->scale_y = dm25_calc_point(dm25_fad_tbl[prev->fad][2], dm25_fad_tbl[cur->fad][2], t, n);
-        wk->scale_z = dm25_calc_point(dm25_fad_tbl[prev->fad][3], dm25_fad_tbl[cur->fad][3], t, n);
+        wk->color_r = dm25_calc_point(dm25_fad_tbl[prev->fad][1], dm25_fad_tbl[cur->fad][1], t, n);
+        wk->color_g = dm25_calc_point(dm25_fad_tbl[prev->fad][2], dm25_fad_tbl[cur->fad][2], t, n);
+        wk->color_b = dm25_calc_point(dm25_fad_tbl[prev->fad][3], dm25_fad_tbl[cur->fad][3], t, n);
     }
 }
 

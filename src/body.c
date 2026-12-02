@@ -79,8 +79,8 @@ void stage_init(void) {
     i = 1;
     player_work[0].is_cpu = i;
     player_work[1].is_cpu = i;
-    player_work[0].unk_53E = 0;
-    player_work[1].unk_53E = 0;
+    player_work[0].recover_hp = 0;
+    player_work[1].recover_hp = 0;
     v = Sys->unk_03B[0xC8];
     if (v == 3 || Sys->unk_033[3] != 0) {
         Sys->unk_03B[0xD5] = 1;
@@ -133,18 +133,18 @@ void stage_init(void) {
             Sys->unk_126[4] = CS_Option_Work.unk_40[1] + 1;
         }
     }
-    t = player_work[0].unk_530 - 50000;
-    player_work[0].unk_4E8 = t;
+    t = player_work[0].gp_score - 50000;
+    player_work[0].cont_gp_score = t;
     if (t < -999999) {
-        player_work[0].unk_4E8 = -999999;
+        player_work[0].cont_gp_score = -999999;
     }
-    t = player_work[1].unk_530 - 50000;
-    player_work[1].unk_4E8 = t;
+    t = player_work[1].gp_score - 50000;
+    player_work[1].cont_gp_score = t;
     if (t < -999999) {
-        player_work[1].unk_4E8 = -999999;
+        player_work[1].cont_gp_score = -999999;
     }
-    player_work[0].unk_4E4 = 0;
-    player_work[1].unk_4E4 = 0;
+    player_work[0].clear_bonus_gp = 0;
+    player_work[1].clear_bonus_gp = 0;
     stage_nando();
     bg_set(0);
     em_init_yu();
@@ -552,8 +552,8 @@ void body_round(void) {
             switch (temp_a0) {                      /* switch 2; irregular */
             case 0:                                 /* switch 2 */
                 Sys->unk_000[5] += 1;
-                player_work->unk_002 = 1;
-                player_work[1].unk_002 = 1;
+                player_work->disp_on = 1;
+                player_work[1].disp_on = 1;
                 sdRequestEnableN();
                 if ((stage_type == 8) && (Sys->unk_03B[0xC6] == 0)) {
                     CpSnd_stream_play(8);
@@ -1291,9 +1291,9 @@ void round_work_init(void) {
         M2C_FIELD(Sys, s16 *, 0x10E) = 0;
     }
     turbo_init();
-    player_work->unk_002 = 0;
+    player_work->disp_on = 0;
     player_work->unk_17C[4] = 0;
-    player_work[1].unk_002 = 0;
+    player_work[1].disp_on = 0;
     player_work[1].unk_17C[4] = 0;
 }
 
@@ -1517,14 +1517,14 @@ M2C_UNK game_round_next(void) {
         break;
     case 1:
         if (Sys->unk_03B[0xC8] == 1) {
-            player_work[0].unk_546++;
-            if (player_work[0].unk_546 > 999) {
-                player_work[0].unk_546 = 999;
+            player_work[0].surv_wins++;
+            if (player_work[0].surv_wins > 999) {
+                player_work[0].surv_wins = 999;
             }
         } else if (Sys->unk_03B[0xC8] == 2) {
-            player_work[1].unk_546++;
-            if (player_work[1].unk_546 > 999) {
-                player_work[1].unk_546 = 999;
+            player_work[1].surv_wins++;
+            if (player_work[1].surv_wins > 999) {
+                player_work[1].surv_wins = 999;
             }
         }
         break;
@@ -2031,7 +2031,7 @@ void oder_sel_sub(PLW *wk) {
     s32 bit;
     s8 st;
 
-    st = ((OderWork *)&wk->unk_490)->step;
+    st = ((OderWork *)&wk->em_mode_step)->step;
     switch (st) {
     case 0:
         if (Sys->unk_03B[0xB] == 7) {
@@ -2039,19 +2039,19 @@ void oder_sel_sub(PLW *wk) {
                 load_req_player(wk, wk->unk_518[4 + wk->unk_518[0xC]], 0);
             }
             Sys->unk_000[6] |= 1 << wk->slot;
-            ((OderWork *)&wk->unk_490)->step = 3;
+            ((OderWork *)&wk->em_mode_step)->step = 3;
             goto finish;
         }
-        ((OderWork *)&wk->unk_490)->step = st + 1;
-        ((OderWork *)&wk->unk_490)->time = 0xB4;
+        ((OderWork *)&wk->em_mode_step)->step = st + 1;
+        ((OderWork *)&wk->em_mode_step)->time = 0xB4;
         wk->unk_518[0xC] = 0;
-        ((OderWork *)&wk->unk_490)->sel[0] = 0;
+        ((OderWork *)&wk->em_mode_step)->sel[0] = 0;
         wk->unk_518[0xD] = 1;
-        ((OderWork *)&wk->unk_490)->sel[1] = 1;
+        ((OderWork *)&wk->em_mode_step)->sel[1] = 1;
         wk->unk_518[0xE] = 2;
-        ((OderWork *)&wk->unk_490)->sel[2] = 2;
-        ((OderWork *)&wk->unk_490)->n = 0;
-        ((OderWork *)&wk->unk_490)->max = wk->unk_518[0x15];
+        ((OderWork *)&wk->em_mode_step)->sel[2] = 2;
+        ((OderWork *)&wk->em_mode_step)->n = 0;
+        ((OderWork *)&wk->em_mode_step)->max = wk->unk_518[0x15];
         if ((Sys->unk_03B[0xB] == 0 && Sys->unk_03B[0x13] == 1) || (Sys->unk_03B[0xB] == 2 && Sys->unk_03B[0x13] == 1) || Sys->unk_03B[0xB] == 3) {
             if (Sys->unk_03B[0x1E] != 0) {
                 load_req_player(wk, wk->unk_518[4], 0);
@@ -2075,73 +2075,73 @@ void oder_sel_sub(PLW *wk) {
         }
         goto finish;
     case 1:
-        if (wk->unk_4EC[2] & 0x8000) {
+        if (wk->psw_src[2] & 0x8000) {
             M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->slot;
             Dm03_set10(wk);
             CpSnd_cm_sd_Req((u8)(wk->slot + 0x78), 8);
-            if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->n == 0) {
+            if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->em_mode_step)->n == 0) {
                 load_req_player(wk, wk->unk_518[4], 0);
             }
             goto finish;
         }
-        if (--((OderWork *)&wk->unk_490)->time >= 0 && ((OderWork *)&wk->unk_490)->n != ((OderWork *)&wk->unk_490)->max) {
+        if (--((OderWork *)&wk->em_mode_step)->time >= 0 && ((OderWork *)&wk->em_mode_step)->n != ((OderWork *)&wk->em_mode_step)->max) {
             r = oder_shot_ck(wk);
             if (r < 0) {
                 break;
             }
-            if (((OderWork *)&wk->unk_490)->sel[(s8)r] < 0) {
+            if (((OderWork *)&wk->em_mode_step)->sel[(s8)r] < 0) {
                 break;
             }
             CpSnd_cm_sd_Req((u8)(wk->slot + 0x78), 8);
             Dm03_set10(wk);
-            ((OderWork *)&wk->unk_490)->step++;
-            ((OderWork *)&wk->unk_490)->wait = 0x10;
+            ((OderWork *)&wk->em_mode_step)->step++;
+            ((OderWork *)&wk->em_mode_step)->wait = 0x10;
             M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->slot;
-            if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->n == 0) {
+            if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->em_mode_step)->n == 0) {
                 load_req_player(wk, wk->unk_518[4 + (s8)r], 0);
             }
-            ((OderWork *)&wk->unk_490)->ord[((OderWork *)&wk->unk_490)->n] = r;
-            ((OderWork *)&wk->unk_490)->sel[(s8)r] = -1;
-            ((OderWork *)&wk->unk_490)->n++;
-            if (((OderWork *)&wk->unk_490)->n + 1 != ((OderWork *)&wk->unk_490)->max) {
+            ((OderWork *)&wk->em_mode_step)->ord[((OderWork *)&wk->em_mode_step)->n] = r;
+            ((OderWork *)&wk->em_mode_step)->sel[(s8)r] = -1;
+            ((OderWork *)&wk->em_mode_step)->n++;
+            if (((OderWork *)&wk->em_mode_step)->n + 1 != ((OderWork *)&wk->em_mode_step)->max) {
                 break;
             }
-            for (j = 0, i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
-                if (((OderWork *)&wk->unk_490)->sel[i] >= 0) {
-                    ((OderWork *)&wk->unk_490)->ord[((OderWork *)&wk->unk_490)->n + j] = ((OderWork *)&wk->unk_490)->sel[i];
+            for (j = 0, i = 0; i < ((OderWork *)&wk->em_mode_step)->max; i++) {
+                if (((OderWork *)&wk->em_mode_step)->sel[i] >= 0) {
+                    ((OderWork *)&wk->em_mode_step)->ord[((OderWork *)&wk->em_mode_step)->n + j] = ((OderWork *)&wk->em_mode_step)->sel[i];
                     j++;
                 }
             }
-            for (i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
-                wk->unk_518[0xC + i] = ((OderWork *)&wk->unk_490)->ord[i];
+            for (i = 0; i < ((OderWork *)&wk->em_mode_step)->max; i++) {
+                wk->unk_518[0xC + i] = ((OderWork *)&wk->em_mode_step)->ord[i];
             }
             Sys->unk_000[6] |= 1 << wk->slot;
-            ((OderWork *)&wk->unk_490)->step = 3;
+            ((OderWork *)&wk->em_mode_step)->step = 3;
             break;
         }
-        if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->time < 0 && ((OderWork *)&wk->unk_490)->n == 0) {
+        if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->em_mode_step)->time < 0 && ((OderWork *)&wk->em_mode_step)->n == 0) {
             load_req_player(wk, wk->unk_518[4], 0);
         }
     finish:
-        for (j = 0, i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
-            if (((OderWork *)&wk->unk_490)->sel[i] >= 0) {
-                ((OderWork *)&wk->unk_490)->ord[((OderWork *)&wk->unk_490)->n + j] = ((OderWork *)&wk->unk_490)->sel[i];
+        for (j = 0, i = 0; i < ((OderWork *)&wk->em_mode_step)->max; i++) {
+            if (((OderWork *)&wk->em_mode_step)->sel[i] >= 0) {
+                ((OderWork *)&wk->em_mode_step)->ord[((OderWork *)&wk->em_mode_step)->n + j] = ((OderWork *)&wk->em_mode_step)->sel[i];
                 j++;
             }
         }
-        for (i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
-            wk->unk_518[0xC + i] = ((OderWork *)&wk->unk_490)->ord[i];
+        for (i = 0; i < ((OderWork *)&wk->em_mode_step)->max; i++) {
+            wk->unk_518[0xC + i] = ((OderWork *)&wk->em_mode_step)->ord[i];
         }
         Sys->unk_000[6] |= 1 << wk->slot;
-        ((OderWork *)&wk->unk_490)->step = 3;
+        ((OderWork *)&wk->em_mode_step)->step = 3;
         if (Sys->unk_03B[0xB] == 5) {
             com_load_set(1);
         }
         break;
     case 2:
-        if (--((OderWork *)&wk->unk_490)->wait < 0) {
-            ((OderWork *)&wk->unk_490)->step = 1;
-            ((OderWork *)&wk->unk_490)->wait = 0;
+        if (--((OderWork *)&wk->em_mode_step)->wait < 0) {
+            ((OderWork *)&wk->em_mode_step)->step = 1;
+            ((OderWork *)&wk->em_mode_step)->wait = 0;
         }
         break;
     case 3:
@@ -2341,7 +2341,7 @@ M2C_UNK edit_player_set(PLW *wk) {
 
     n = wk->unk_518[0xC + wk->unk_518[0x16]];
     c = wk->unk_518[4 + n];
-    if (wk->unk_025 > 7) {
+    if (wk->pal_id > 7) {
         switch (Sys->unk_03B[0xB]) {
         case 4:
         case 6:
@@ -2413,16 +2413,16 @@ block_6:
                     super_calc(var_s1, 0xA8);
                     break;
                 case 1:
-                    if (var_s1->unk_005 == 0) {
-                        if (var_s1->unk_006 != 8) {
+                    if (var_s1->routine_1 == 0) {
+                        if (var_s1->routine_2 != 8) {
                             goto block_13;
                         }
                     } else {
 block_13:
                         super_calc(var_s1, 0x90);
-                        if (var_s1->unk_15A > 1) {
-                            var_s1->unk_15A = var_s1->sp_gauge;
-                            var_s1->unk_23A = 3;
+                        if (var_s1->oricom_timer > 1) {
+                            var_s1->oricom_timer = var_s1->sp_gauge;
+                            var_s1->cc_drain_timer = 3;
                         }
                     }
                     break;

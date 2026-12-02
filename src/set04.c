@@ -18,8 +18,8 @@ void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2)
   s32 i;
   s32 n;
   s32 j;
-  arg0->unk_153 = 0;
-  arg0->unk_194 = 0;
+  arg0->hit_flag = 0;
+  arg0->shl_hit = 0;
   if (arg0->groove != (-1))
   {
     if (arg0->groove < 3)
@@ -73,14 +73,14 @@ static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     wk = (PLW *)Pull_work(0, 3, 0);
     if (wk != 0) {
         wk->move = (void *)set04_mv;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->owner = (PLW *)arg0;
         wk->char_id = ((PLW *)arg0)->char_id;
-        wk->unk_08C = ((PLW *)arg0)->slot;
+        wk->pl_slot = ((PLW *)arg0)->slot;
         wk->disp_flags = 0;
         wk->unk_020 = arg3;
         wk->unk_021 = arg4;
-        wk->unk_024 = 0;
+        wk->obj_prio = 0;
         *(V3f *)&wk->pos_fx_x = *(V3f *)&((PLW *)arg0)->pos_fx_x;
         if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
             wk->pos_x = wk->pos_x + arg1;
@@ -88,17 +88,17 @@ static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             wk->pos_x = wk->pos_x - arg1;
         }
         wk->pos_y = wk->pos_y + arg2;
-        wk->unk_048 = 1.0f;
-        wk->unk_04C = 1.0f;
-        wk->unk_050 = 1.0f;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_z = 1.0f;
         wk->dir = ((PLW *)arg0)->dir;
-        wk->unk_0AC = 0;
+        wk->ang_z = 0;
         wk->disp_flags |= 0x400;
-        wk->scale_z_bits = 0x3F800000;
-        wk->scale_y_bits = 0x3F800000;
-        wk->scale_x_bits = 0x3F800000;
-        wk->unk_026 = 4;
-        wk->unk_027 = 1;
+        wk->color_b_bits = 0x3F800000;
+        wk->color_g_bits = 0x3F800000;
+        wk->color_r_bits = 0x3F800000;
+        wk->blend_src = 4;
+        wk->blend_dst = 1;
         wk->disp_flags |= 0x40;
     }
 }
@@ -158,11 +158,11 @@ extern s8 timer_tbl__124[8];
 void set04_type00(PLW *wk);
 void set04_type00(PLW *wk) {
     s16 t;
-    switch (wk->unk_005) {
+    switch (wk->routine_1) {
     case 0:
         wk->timer2 = timer_tbl__124[*(u8 *)&wk->unk_021];
-        wk->unk_002 = 0;
-        wk->unk_005++;
+        wk->disp_on = 0;
+        wk->routine_1++;
     case 1:
         wk->timer = 0;
         t = wk->timer2 - 1;
@@ -170,11 +170,11 @@ void set04_type00(PLW *wk) {
         if (t >= 0) {
             break;
         }
-        wk->unk_005++;
-        wk->unk_002 = 1;
+        wk->routine_1++;
+        wk->disp_on = 1;
     case 2:
         if (wk->timer > set04_time_tbl[wk->unk_020]) {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
         }
         break;
     }
@@ -195,7 +195,7 @@ void set04_type01(void *arg0) {
 
 void set04_type02(PLW *wk) {
     if (wk->timer > set04_time_tbl[wk->unk_020]) {
-        wk->unk_004 = 2;
+        wk->routine_0 = 2;
     }
 }
 
@@ -205,12 +205,12 @@ extern u16 type03_ang_tbl__149[];
 void set04_type03(PLW *wk);
 void set04_type03(PLW *wk) {
     s16 t;
-    switch (wk->unk_005) {
+    switch (wk->routine_1) {
     case 0:
         wk->timer2 = 5;
-        wk->unk_002 = 0;
-        wk->unk_005++;
-        wk->unk_0AC = type03_ang_tbl__149[*(u8 *)&wk->unk_021];
+        wk->disp_on = 0;
+        wk->routine_1++;
+        wk->ang_z = type03_ang_tbl__149[*(u8 *)&wk->unk_021];
     case 1:
         wk->timer = 0;
         t = wk->timer2 - 1;
@@ -218,15 +218,15 @@ void set04_type03(PLW *wk) {
         if (t >= 0) {
             break;
         }
-        wk->unk_005++;
-        wk->unk_002 = 1;
+        wk->routine_1++;
+        wk->disp_on = 1;
         break;
     case 2:
-        wk->unk_0AC = (s16)type03_ang_tbl__149[*(u8 *)&wk->unk_021] + ((s16)(u16)fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)(set04_e139_ang__150 + *(u8 *)&wk->unk_021 / 3 * 4), wk->timer - 1, 2) / 16.0 * 100.0) / 360.0f) & 0xFFFF);
-        wk->unk_088 = *(u8 *)&wk->step + (wk->timer & 3);
-        wk->unk_02C = model_work + 0x20;
+        wk->ang_z = (s16)type03_ang_tbl__149[*(u8 *)&wk->unk_021] + ((s16)(u16)fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)(set04_e139_ang__150 + *(u8 *)&wk->unk_021 / 3 * 4), wk->timer - 1, 2) / 16.0 * 100.0) / 360.0f) & 0xFFFF);
+        wk->model_id = *(u8 *)&wk->step + (wk->timer & 3);
+        wk->model = model_work + 0x20;
         if (wk->timer > set04_time_tbl[wk->unk_020]) {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
         }
         break;
     }
@@ -238,13 +238,13 @@ void set04_type04(PLW *wk);
 void set04_type04(PLW *wk) {
     s16 t;
     u8 *tgt = M2C_FIELD(wk, u8 **, 0x18);
-    switch (wk->unk_005) {
+    switch (wk->routine_1) {
     case 0:
         wk->timer2 = timer_tbl__163[*(u8 *)&wk->unk_021];
-        wk->unk_002 = 0;
-        wk->unk_005++;
-        wk->unk_0AC = 0;
-        wk->unk_024 = 5;
+        wk->disp_on = 0;
+        wk->routine_1++;
+        wk->ang_z = 0;
+        wk->obj_prio = 5;
     case 1:
         wk->timer = 0;
         t = wk->timer2 - 1;
@@ -252,20 +252,20 @@ void set04_type04(PLW *wk) {
         if (t >= 0) {
             break;
         }
-        wk->unk_005++;
-        wk->unk_002 = 1;
+        wk->routine_1++;
+        wk->disp_on = 1;
         break;
     case 2:
         if (M2C_FIELD(tgt, s8 *, 0xA4) != 0) {
             M2C_FIELD(wk, s32 *, 0x28) |= 4;
             M2C_FIELD(wk, s32 *, 0x80) = 0x43340000;
-            wk->unk_0AC = fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)(set04_e138_ang__164 + 8), wk->timer - 1, 2) / 16.0 * 100.0) / 360.0f);
+            wk->ang_z = fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)(set04_e138_ang__164 + 8), wk->timer - 1, 2) / 16.0 * 100.0) / 360.0f);
         } else {
             t = wk->timer;
-            wk->unk_0AC = fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)set04_e138_ang__164, t - 1, 2) / 16.0 * 100.0) / 360.0f);
+            wk->ang_z = fptosi(0.5f + 65536.0f * (f32)(motion_float_liner((s32)set04_e138_ang__164, t - 1, 2) / 16.0 * 100.0) / 360.0f);
         }
         if (wk->timer > set04_time_tbl[wk->unk_020]) {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
         }
         break;
     }
@@ -304,12 +304,12 @@ extern s8 timer_tbl__192[8];
 void set04_type08(PLW *wk);
 void set04_type08(PLW *wk) {
     s16 t;
-    switch (wk->unk_005) {
+    switch (wk->routine_1) {
     case 0:
         wk->timer2 = timer_tbl__192[*(u8 *)&wk->unk_021];
-        wk->unk_002 = 0;
-        wk->unk_005++;
-        wk->unk_0AC = 0;
+        wk->disp_on = 0;
+        wk->routine_1++;
+        wk->ang_z = 0;
     case 1:
         wk->timer = 0;
         t = wk->timer2 - 1;
@@ -317,12 +317,12 @@ void set04_type08(PLW *wk) {
         if (t >= 0) {
             break;
         }
-        wk->unk_005++;
-        wk->unk_002 = 1;
+        wk->routine_1++;
+        wk->disp_on = 1;
         break;
     case 2:
         if (wk->timer > set04_time_tbl[wk->unk_020]) {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
         }
         break;
     }

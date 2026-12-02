@@ -27,7 +27,7 @@ void ef_zanzo_set(s32 arg0, s32 arg1) {
     s32 var_s0;
     void *temp_v0;
 
-    if ((wk->unk_15A == 0) && (M2C_FIELD(wk, s8 *, 0x1F4) != 1)) {
+    if ((wk->oricom_timer == 0) && (M2C_FIELD(wk, s8 *, 0x1F4) != 1)) {
         var_s0 = 0;
         do {
             temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -270,8 +270,8 @@ s32 ef_zanzo_int(arg0)
     PLW *own;
 
     own = arg0->owner;
-    arg0->unk_004++;
-    arg0->unk_005 = 0;
+    arg0->routine_0++;
+    arg0->routine_1 = 0;
     arg0->cd = own->cd;
     arg0->frame = own->frame;
     arg0->frm_sprite = own->frm_sprite;
@@ -283,7 +283,7 @@ s32 ef_zanzo_int(arg0)
     arg0->disp_prio = own->disp_prio;
     arg0->dir = own->dir;
     arg0->frm_time = (2 - arg0->unk_023) * dt_tbl[arg0->unk_020].n;
-    arg0->unk_002 = 0;
+    arg0->disp_on = 0;
     init_pl_bak_data(own->slot, arg0->unk_020);
 }
 
@@ -453,12 +453,12 @@ PLW *arg0;
     temp_v0 = arg0->frm_time - 1;
     arg0->frm_time = temp_v0;
     if (temp_v0 < 0) {
-        arg0->unk_002 = temp_a1->unk_002;
+        arg0->disp_on = temp_a1->disp_on;
         arg0->frm_time = -1;
     }
-    arg0->unk_024 = temp_a1->unk_024;
-    arg0->unk_08B = temp_a1->unk_08B + 1;
-    *(ZV3f *)&arg0->unk_048 = *(ZV3f *)&temp_a1->unk_048;
+    arg0->obj_prio = temp_a1->obj_prio;
+    arg0->sort_prio = temp_a1->sort_prio + 1;
+    *(ZV3f *)&arg0->scale_x = *(ZV3f *)&temp_a1->scale_x;
     ef_get_pl_data(arg0);
 }
 

@@ -1249,11 +1249,11 @@ void ge_model_001(PLW *arg0) {
     struct ge_vec4 { f32 x,y,z,w; };
     extern struct ge_vec4 op_argb_tbl[];
     s8 temp_a0, temp_a1;
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {
     case 0:
-        arg0->unk_004 = temp_a1 + 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 = temp_a1 + 1;
+        arg0->disp_on = 1;
         arg0->unk_020 = Sys->unk_000[5];
         temp_a0 = arg0->unk_022;
         if (temp_a0 == Sys->unk_000[5]) {
@@ -1263,7 +1263,7 @@ void ge_model_001(PLW *arg0) {
         }
     case 1:
         if (op_dead_check((s32)arg0) == 0 && arg0->unk_020 != Sys->unk_000[5]) {
-            arg0->unk_004++;
+            arg0->routine_0++;
             arg0->timer = 6;
             arg0->unk_020 = Sys->unk_000[5];
         }
@@ -1272,7 +1272,7 @@ void ge_model_001(PLW *arg0) {
         if (op_dead_check((s32)arg0) == 0) {
             arg0->timer--;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 temp_a0 = arg0->unk_022;
                 if (temp_a0 == Sys->unk_000[5]) {
                     *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
@@ -1294,19 +1294,19 @@ void ge_model_002(PLW *arg0) {
     s32 uninit_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_020 = (s8) Sys->unk_000[5];
-        arg0->unk_030_bits = 0;
-        arg0->unk_034 = *(f32 *)((u8 *)ge_model_002_y + (Sys->unk_000[5] * 4));
-        arg0->unk_038_bits = 0;
+        arg0->pos3d_x_bits = 0;
+        arg0->pos3d_y = *(f32 *)((u8 *)ge_model_002_y + (Sys->unk_000[5] * 4));
+        arg0->pos3d_z_bits = 0;
         /* fallthrough */
     case 0x1:
         if ((op_dead_check((s32) arg0) == 0) && (arg0->unk_020 != Sys->unk_000[5])) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->timer = 6;
             arg0->unk_020 = (s8) Sys->unk_000[5];
             break;
@@ -1316,8 +1316,8 @@ void ge_model_002(PLW *arg0) {
         if (op_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_034 = *(f32 *)((u8 *)ge_model_002_y + (Sys->unk_000[5] * 4));
+                arg0->routine_0 = 1;
+                arg0->pos3d_y = *(f32 *)((u8 *)ge_model_002_y + (Sys->unk_000[5] * 4));
                 break;
             }
         }
@@ -1335,45 +1335,45 @@ void ge_model_003(PLW *arg0) {
     s8 temp_a1;
     f32 num;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->disp_flags = (s32) (arg0->disp_flags | 6);
-        arg0->unk_07C = 360.0f;
-        arg0->unk_080 = 360.0f;
+        arg0->rot_x = 360.0f;
+        arg0->rot_y = 360.0f;
         arg0->timer = 0xA;
-        num = arg0->unk_07C;
+        num = arg0->rot_x;
         arg0->unk_070 = num / (f32)arg0->timer;
-        num = arg0->unk_080;
+        num = arg0->rot_y;
         arg0->unk_074 = num / (f32)arg0->timer;
-        arg0->unk_030 = 50.0f;
-        arg0->unk_034 = 30.0f;
-        arg0->unk_038 = 150.0f;
+        arg0->pos3d_x = 50.0f;
+        arg0->pos3d_y = 30.0f;
+        arg0->pos3d_z = 150.0f;
         arg0->unk_054 = -70.0f;
         arg0->unk_058 = *(f32 *)((u8 *)ge_model_003_y + (Sys->unk_000[5] * 4));
         arg0->unk_05C = -100.0f;
-        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
-        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
-        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->unk_038) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->pos3d_x) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->pos3d_y) / (f32) arg0->timer);
+        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->pos3d_z) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
         if (op_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer < 0) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-                arg0->unk_080 = 0.0f;
-                arg0->unk_07C = 0.0f;
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+                arg0->rot_y = 0.0f;
+                arg0->rot_x = 0.0f;
                 arg0->timer2 = 0;
-                arg0->unk_038 = -100.0f;
+                arg0->pos3d_z = -100.0f;
                 break;
             }
-            arg0->unk_07C = (f32) (arg0->unk_07C - arg0->unk_070);
-            arg0->unk_080 = (f32) (arg0->unk_080 - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
-            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
-            arg0->unk_038 = (f32) (arg0->unk_038 + arg0->unk_05C);
+            arg0->rot_x = (f32) (arg0->rot_x - arg0->unk_070);
+            arg0->rot_y = (f32) (arg0->rot_y - arg0->unk_074);
+            arg0->pos3d_x = (f32) (arg0->pos3d_x + arg0->unk_054);
+            arg0->pos3d_y = (f32) (arg0->pos3d_y + arg0->unk_058);
+            arg0->pos3d_z = (f32) (arg0->pos3d_z + arg0->unk_05C);
             break;
         }
         break;
@@ -1383,9 +1383,9 @@ void ge_model_003(PLW *arg0) {
             if ((s16)(arg0->timer2 + 0) > 0x168) {
                 arg0->timer2 = 0;
             }
-            arg0->unk_07C = (f32) (arg0->timer2 * 2);
-            arg0->unk_080 = (f32) arg0->timer2;
-            arg0->unk_034 = *(f32 *)((u8 *)ge_model_003_y + (Sys->unk_000[5] * 4));
+            arg0->rot_x = (f32) (arg0->timer2 * 2);
+            arg0->rot_y = (f32) arg0->timer2;
+            arg0->pos3d_y = *(f32 *)((u8 *)ge_model_003_y + (Sys->unk_000[5] * 4));
             break;
         }
         break;
@@ -1411,11 +1411,11 @@ void ge_model_004(PLW *arg0) {
     struct ge_vec4 { f32 x,y,z,w; };
     extern struct ge_vec4 op_argb_tbl[];
     s8 temp_a0, temp_a1;
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {
     case 0:
-        arg0->unk_004 = temp_a1 + 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 = temp_a1 + 1;
+        arg0->disp_on = 1;
         arg0->unk_020 = mc_id;
         temp_a0 = arg0->unk_022;
         if (temp_a0 == mc_id) {
@@ -1425,7 +1425,7 @@ void ge_model_004(PLW *arg0) {
         }
     case 1:
         if (ex_sel_dead_check((s32)arg0) == 0 && arg0->unk_020 != mc_id) {
-            arg0->unk_004++;
+            arg0->routine_0++;
             arg0->timer = 6;
             arg0->unk_020 = mc_id;
         }
@@ -1434,7 +1434,7 @@ void ge_model_004(PLW *arg0) {
         if (ex_sel_dead_check((s32)arg0) == 0) {
             arg0->timer--;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 temp_a0 = arg0->unk_022;
                 if (temp_a0 == mc_id) {
                     *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
@@ -1456,17 +1456,17 @@ void ge_model_005(PLW *arg0) {
     s32 uninit_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_020 = (s8) mc_id;
-        arg0->unk_034 = ge_model_005_y[mc_id];
+        arg0->pos3d_y = ge_model_005_y[mc_id];
         /* fallthrough */
     case 0x1:
         if ((ex_sel_dead_check((s32) arg0) == 0) && (arg0->unk_020 != mc_id)) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->timer = 6;
             arg0->unk_020 = (s8) mc_id;
             break;
@@ -1476,8 +1476,8 @@ void ge_model_005(PLW *arg0) {
         if (ex_sel_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_034 = ge_model_005_y[mc_id];
+                arg0->routine_0 = 1;
+                arg0->pos3d_y = ge_model_005_y[mc_id];
                 break;
             }
         }
@@ -1495,45 +1495,45 @@ void ge_model_006(PLW *arg0) {
     s8 temp_a1;
     f32 num;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->disp_flags = (s32) (arg0->disp_flags | 6);
-        arg0->unk_07C = 360.0f;
-        arg0->unk_080 = 360.0f;
+        arg0->rot_x = 360.0f;
+        arg0->rot_y = 360.0f;
         arg0->timer = 0xA;
-        num = arg0->unk_07C;
+        num = arg0->rot_x;
         arg0->unk_070 = num / (f32)arg0->timer;
-        num = arg0->unk_080;
+        num = arg0->rot_y;
         arg0->unk_074 = num / (f32)arg0->timer;
-        arg0->unk_030 = 50.0f;
-        arg0->unk_034 = 30.0f;
-        arg0->unk_038 = 150.0f;
+        arg0->pos3d_x = 50.0f;
+        arg0->pos3d_y = 30.0f;
+        arg0->pos3d_z = 150.0f;
         arg0->unk_054 = -6.5f;
         arg0->unk_058 = ge_model_006_y[mc_id];
         arg0->unk_05C = -13.0f;
-        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
-        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
-        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->unk_038) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->pos3d_x) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->pos3d_y) / (f32) arg0->timer);
+        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->pos3d_z) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:
         if (ex_sel_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer < 0) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-                arg0->unk_080 = 0.0f;
-                arg0->unk_07C = 0.0f;
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+                arg0->rot_y = 0.0f;
+                arg0->rot_x = 0.0f;
                 arg0->timer2 = 0;
-                arg0->unk_038 = -13.0f;
+                arg0->pos3d_z = -13.0f;
                 break;
             }
-            arg0->unk_07C = (f32) (arg0->unk_07C - arg0->unk_070);
-            arg0->unk_080 = (f32) (arg0->unk_080 - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
-            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
-            arg0->unk_038 = (f32) (arg0->unk_038 + arg0->unk_05C);
+            arg0->rot_x = (f32) (arg0->rot_x - arg0->unk_070);
+            arg0->rot_y = (f32) (arg0->rot_y - arg0->unk_074);
+            arg0->pos3d_x = (f32) (arg0->pos3d_x + arg0->unk_054);
+            arg0->pos3d_y = (f32) (arg0->pos3d_y + arg0->unk_058);
+            arg0->pos3d_z = (f32) (arg0->pos3d_z + arg0->unk_05C);
             break;
         }
         break;
@@ -1543,9 +1543,9 @@ void ge_model_006(PLW *arg0) {
             if ((s16)(arg0->timer2 + 0) > 0x168) {
                 arg0->timer2 = 0;
             }
-            arg0->unk_07C = (f32) (arg0->timer2 * 2);
-            arg0->unk_080 = (f32) arg0->timer2;
-            arg0->unk_034 = ge_model_006_y[mc_id];
+            arg0->rot_x = (f32) (arg0->timer2 * 2);
+            arg0->rot_y = (f32) arg0->timer2;
+            arg0->pos3d_y = ge_model_006_y[mc_id];
             break;
         }
         break;
@@ -1625,28 +1625,28 @@ void ge_model_009(PLW *arg0) {
     s32 uninit_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_020 = (s8) ge_no;
         arg0->disp_flags = (s32) (arg0->disp_flags | 0x30);
-        arg0->unk_048 = 1.0f;
+        arg0->scale_x = 1.0f;
         arg0->alpha = 1.0f;
         arg0->vel_y = 0;
         if ((u8)arg0->unk_08F == 0) {
-            arg0->unk_04C = 0.95f;
+            arg0->scale_y = 0.95f;
         } else {
-            arg0->unk_04C = 1.0f;
+            arg0->scale_y = 1.0f;
         }
-        arg0->unk_050 = 1.0f;
+        arg0->scale_z = 1.0f;
         ge_model_009_sub(arg0);
         /* fallthrough */
     case 0x1:
         if (edit_dead_check((s32) arg0) == 0) {
             if (arg0->unk_020 != ge_no) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
                 arg0->unk_020 = (s8) ge_no;
                 break;
@@ -1659,7 +1659,7 @@ void ge_model_009(PLW *arg0) {
         if (edit_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 ge_model_009_sub(arg0);
                 break;
             }
@@ -1682,47 +1682,47 @@ static M2C_UNK ge_model_009_sub(PLW *wk) {
     if (n != 0) {
         if (wk->vel_x != 0x11) {
             wk->vel_x = 0x11;
-            wk->unk_088 = wk->vel_x;
+            wk->model_id = wk->vel_x;
             M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x40;
         }
         if ((s8)n == 1) {
-            wk->unk_048_bits = 0x3F266666;
-            wk->unk_04C_bits = 0x3FC00000;
+            wk->scale_x_bits = 0x3F266666;
+            wk->scale_y_bits = 0x3FC00000;
         } else {
-            wk->unk_048_bits = 0x3F800000;
-            wk->unk_04C_bits = 0x3F800000;
+            wk->scale_x_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3F800000;
         }
-        wk->unk_038_bits = 0;
+        wk->pos3d_z_bits = 0;
     } else {
         switch (k) {
         case 0:
         case 1:
             if (wk->vel_x != 0x17) {
                 wk->vel_x = 0x17;
-                wk->unk_088 = wk->vel_x;
+                wk->model_id = wk->vel_x;
                 M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x40;
             }
-            wk->unk_038_bits = 0xC2E2CCCD;
+            wk->pos3d_z_bits = 0xC2E2CCCD;
             break;
         case 2:
             if (wk->vel_x != 0x25) {
                 wk->vel_x = 0x25;
-                wk->unk_088 = wk->vel_x;
+                wk->model_id = wk->vel_x;
                 M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x40;
             }
-            wk->unk_038_bits = 0xC2E20000;
+            wk->pos3d_z_bits = 0xC2E20000;
             break;
         }
-        wk->unk_048_bits = 0x3F800000;
+        wk->scale_x_bits = 0x3F800000;
         if ((u8)wk->unk_08F == 0) {
-            wk->unk_04C_bits = 0x3F733333;
+            wk->scale_y_bits = 0x3F733333;
         } else {
-            wk->unk_04C_bits = 0x3F800000;
+            wk->scale_y_bits = 0x3F800000;
         }
         wk->alpha_bits = 0x3F800000;
     }
-    wk->unk_030 = ge_model_009_pos[(u8)wk->unk_08F][ge_no][0];
-    wk->unk_034 = ge_model_009_pos[(u8)wk->unk_08F][ge_no][1];
+    wk->pos3d_x = ge_model_009_pos[(u8)wk->unk_08F][ge_no][0];
+    wk->pos3d_y = ge_model_009_pos[(u8)wk->unk_08F][ge_no][1];
 }
 
 f32 flSin(f32);
@@ -1759,60 +1759,60 @@ void ge_model_010(PLW *arg0) {
     s8 temp_a2;
     u8 temp_v0;
 
-    temp_a2 = arg0->unk_004;
+    temp_a2 = arg0->routine_0;
     switch (temp_a2) {                              /* switch 1; irregular */
     case 0x0:                                       /* switch 1 */
-        arg0->unk_004 = (s8) (temp_a2 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a2 + 1);
+        arg0->disp_on = 1;
         arg0->disp_flags = (s32) (arg0->disp_flags | 6);
         switch ((u8)arg0->unk_08F) {
         case 0:
             arg0->disp_flags |= 0x10;
-            arg0->unk_048 = 0.95f;
-            arg0->unk_04C = 0.95f;
+            arg0->scale_x = 0.95f;
+            arg0->scale_y = 0.95f;
             break;
         case 1:
             arg0->disp_flags |= 0x10;
-            arg0->unk_048 = 0.8f;
-            arg0->unk_04C = 0.8f;
+            arg0->scale_x = 0.8f;
+            arg0->scale_y = 0.8f;
             break;
         case 2:
-            arg0->unk_048 = 1.0f;
-            arg0->unk_04C = 1.0f;
+            arg0->scale_x = 1.0f;
+            arg0->scale_y = 1.0f;
             break;
         }
-        arg0->unk_07C = 360.0f;
-        arg0->unk_080 = 360.0f;
+        arg0->rot_x = 360.0f;
+        arg0->rot_y = 360.0f;
         arg0->timer = 0xA;
-        num = arg0->unk_07C;
+        num = arg0->rot_x;
         arg0->unk_070 = num / (f32)arg0->timer;
-        num = arg0->unk_080;
+        num = arg0->rot_y;
         arg0->unk_074 = num / (f32)arg0->timer;
-        arg0->unk_030 = 50.0f;
-        arg0->unk_034 = 30.0f;
-        arg0->unk_038 = 150.0f;
+        arg0->pos3d_x = 50.0f;
+        arg0->pos3d_y = 30.0f;
+        arg0->pos3d_z = 150.0f;
         arg0->unk_054 = ge_model_010_xz[(u8)arg0->unk_08F][0];
         arg0->unk_058 = ge_model_010_y[(u8)arg0->unk_08F][ge_no];
         arg0->unk_05C = ge_model_010_xz[(u8)arg0->unk_08F][1];
-        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->unk_030) / (f32) arg0->timer);
-        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->unk_034) / (f32) arg0->timer);
-        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->unk_038) / (f32) arg0->timer);
+        arg0->unk_054 = (f32) ((arg0->unk_054 - arg0->pos3d_x) / (f32) arg0->timer);
+        arg0->unk_058 = (f32) ((arg0->unk_058 - arg0->pos3d_y) / (f32) arg0->timer);
+        arg0->unk_05C = (f32) ((arg0->unk_05C - arg0->pos3d_z) / (f32) arg0->timer);
         /* fallthrough */
     case 0x1:                                       /* switch 1 */
         if (edit_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer < 0) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-                arg0->unk_080 = 0.0f;
-                arg0->unk_07C = 0.0f;
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+                arg0->rot_y = 0.0f;
+                arg0->rot_x = 0.0f;
                 arg0->timer2 = 0;
                 break;
             }
-            arg0->unk_07C = (f32) (arg0->unk_07C - arg0->unk_070);
-            arg0->unk_080 = (f32) (arg0->unk_080 - arg0->unk_074);
-            arg0->unk_030 = (f32) (arg0->unk_030 + arg0->unk_054);
-            arg0->unk_034 = (f32) (arg0->unk_034 + arg0->unk_058);
-            arg0->unk_038 = (f32) (arg0->unk_038 + arg0->unk_05C);
+            arg0->rot_x = (f32) (arg0->rot_x - arg0->unk_070);
+            arg0->rot_y = (f32) (arg0->rot_y - arg0->unk_074);
+            arg0->pos3d_x = (f32) (arg0->pos3d_x + arg0->unk_054);
+            arg0->pos3d_y = (f32) (arg0->pos3d_y + arg0->unk_058);
+            arg0->pos3d_z = (f32) (arg0->pos3d_z + arg0->unk_05C);
             break;
         }
         break;
@@ -1822,9 +1822,9 @@ void ge_model_010(PLW *arg0) {
             if ((s16)(arg0->timer2 + 0) > 0x168) {
                 arg0->timer2 = 0;
             }
-            arg0->unk_07C = (f32) (arg0->timer2 * 2);
-            arg0->unk_080 = (f32) arg0->timer2;
-            arg0->unk_034 = ge_model_010_y[(u8)arg0->unk_08F][ge_no];
+            arg0->rot_x = (f32) (arg0->timer2 * 2);
+            arg0->rot_y = (f32) arg0->timer2;
+            arg0->pos3d_y = ge_model_010_y[(u8)arg0->unk_08F][ge_no];
             break;
         }
         break;
@@ -1841,13 +1841,13 @@ void ge_model_011(PLW *arg0) {
     extern struct ge_vec4 op_argb_tbl[];
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {
     case 0:
-        arg0->unk_004 = temp_a1 + 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 = temp_a1 + 1;
+        arg0->disp_on = 1;
         arg0->unk_020 = ge_no;
-        arg0->unk_005 = 0;
+        arg0->routine_1 = 0;
         if (arg0->unk_022 == ge_no) {
             *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
         } else {
@@ -1856,24 +1856,24 @@ void ge_model_011(PLW *arg0) {
         switch ((u8)arg0->unk_08F) {
         case 0:
             if (arg0->unk_022 == 9) {
-                arg0->unk_030_bits = 0x4108A3D7;
+                arg0->pos3d_x_bits = 0x4108A3D7;
             }
             break;
         case 1:
             if (arg0->unk_022 == 8) {
-                arg0->unk_030_bits = 0x4108A3D7;
+                arg0->pos3d_x_bits = 0x4108A3D7;
             }
             break;
         case 2:
             if (arg0->unk_022 == 0xC) {
-                arg0->unk_030_bits = 0x4108A3D7;
+                arg0->pos3d_x_bits = 0x4108A3D7;
             }
             break;
         }
     case 1:
         if (edit_dead_check((s32)arg0) == 0) {
             if (arg0->unk_020 != ge_no) {
-                arg0->unk_004++;
+                arg0->routine_0++;
                 arg0->timer = 6;
                 arg0->unk_020 = ge_no;
             } else if ((u8)arg0->unk_08F == 0) {
@@ -1895,7 +1895,7 @@ void ge_model_011(PLW *arg0) {
         if (edit_dead_check((s32)arg0) == 0) {
             arg0->timer--;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 if ((u8)arg0->unk_08F == 0) {
                     if (arg0->unk_022 == ge_no) {
                         if (ge_gauge[mc_id] == arg0->unk_022) {
@@ -1945,19 +1945,19 @@ void ge_model_012(PLW *arg0) {
     s32 uninit_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_021 = (s8) ge_no;
-        arg0->unk_005 = 0;
+        arg0->routine_1 = 0;
         arg0->timer2 = 0;
         /* fallthrough */
     case 0x1:
         if (edit_dead_check((s32) arg0) == 0) {
             if ((u8) arg0->unk_021 != (u8) ge_no) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
                 arg0->unk_021 = (s8) ge_no;
                 break;
@@ -1970,8 +1970,8 @@ void ge_model_012(PLW *arg0) {
         if (edit_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_005 = 0;
+                arg0->routine_0 = 1;
+                arg0->routine_1 = 0;
                 ge_model_012_sub(arg0);
                 break;
             }
@@ -2004,19 +2004,19 @@ void ge_model_013(PLW *arg0) {
     s32 uninit_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_021 = (s8) ge_no;
-        arg0->unk_005 = 0;
+        arg0->routine_1 = 0;
         arg0->timer2 = 0;
         /* fallthrough */
     case 0x1:
         if (edit_dead_check((s32) arg0) == 0) {
             if ((u8) arg0->unk_021 != (u8) ge_no) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
                 arg0->unk_021 = (s8) ge_no;
                 break;
@@ -2029,8 +2029,8 @@ void ge_model_013(PLW *arg0) {
         if (edit_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
-                arg0->unk_005 = 0;
+                arg0->routine_0 = 1;
+                arg0->routine_1 = 0;
                 ge_model_013_sub(arg0);
                 break;
             }
@@ -2047,20 +2047,20 @@ void ge_model_014(PLW *arg0) {
     s32 uninit_v0;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         arg0->unk_021 = (s8) ge_no;
         arg0->disp_flags = (s32) (arg0->disp_flags | 0x10);
-        arg0->unk_048_bits = 0x3F800000;
-        arg0->unk_04C = 0.0f;
-        arg0->unk_050_bits = 0x3F800000;
+        arg0->scale_x_bits = 0x3F800000;
+        arg0->scale_y = 0.0f;
+        arg0->scale_z_bits = 0x3F800000;
         /* fallthrough */
     case 0x1:
         if ((edit_dead_check((s32) arg0) == 0) && (ge_sys1_buff[mc_id][arg0->unk_022] == 0)) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->timer = 0xA;
             arg0->unk_058 = (f32) (1.0f / (f32) arg0->timer);
             break;
@@ -2070,16 +2070,16 @@ void ge_model_014(PLW *arg0) {
         if (edit_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer < 0) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 break;
             }
-            arg0->unk_04C = (f32) (arg0->unk_04C + arg0->unk_058);
+            arg0->scale_y = (f32) (arg0->scale_y + arg0->unk_058);
             break;
         }
         break;
     case 0x3:
         if ((edit_dead_check((s32) arg0) == 0) && (ge_sys1_buff[mc_id][arg0->unk_022] != 0)) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->timer = 0xA;
             arg0->unk_058 = (f32) (-1.0f / (f32) arg0->timer);
             break;
@@ -2089,10 +2089,10 @@ void ge_model_014(PLW *arg0) {
         if (edit_dead_check((s32) arg0) == 0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer < 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 break;
             }
-            arg0->unk_04C = (f32) (arg0->unk_04C + arg0->unk_058);
+            arg0->scale_y = (f32) (arg0->scale_y + arg0->unk_058);
             break;
         }
         break;
@@ -2105,11 +2105,11 @@ void ge_model_014(PLW *arg0) {
 void ge_model_015(PLW *arg0);
 void ge_model_015(PLW *arg0) {
     s8 temp_a0, temp_a1;
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {
     case 0:
-        arg0->unk_004 = temp_a1 + 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 = temp_a1 + 1;
+        arg0->disp_on = 1;
         arg0->unk_020 = ge_no;
         temp_a0 = arg0->unk_022;
         if (temp_a0 == ge_no) {
@@ -2121,7 +2121,7 @@ void ge_model_015(PLW *arg0) {
         }
     case 1:
         if (edit_dead_check((s32)arg0) == 0 && arg0->unk_020 != ge_no) {
-            arg0->unk_004++;
+            arg0->routine_0++;
             arg0->timer = 6;
             arg0->unk_020 = ge_no;
         }
@@ -2130,7 +2130,7 @@ void ge_model_015(PLW *arg0) {
         if (edit_dead_check((s32)arg0) == 0) {
             arg0->timer--;
             if (arg0->timer <= 0) {
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 temp_a0 = arg0->unk_022;
                 if (temp_a0 == ge_no) {
                     *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
@@ -2154,23 +2154,23 @@ void ge_model_016(PLW *arg0) {
     s32 uninit_v0;
     s8 var_a1;
 
-    var_a1 = arg0->unk_004;
+    var_a1 = arg0->routine_0;
     switch (var_a1) {                               /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (var_a1 + 1);
-        arg0->unk_002 = 0;
+        arg0->routine_0 = (s8) (var_a1 + 1);
+        arg0->disp_on = 0;
         arg0->unk_020 = (s8) ge_no;
         if (arg0->unk_022 == ge_no) {
-            arg0->unk_002 = 1;
+            arg0->disp_on = 1;
         } else {
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
         }
         arg0->timer2 = 0;
         /* fallthrough */
     case 0x1:
         if (edit_dead_check((s32) arg0) == 0) {
             if (arg0->unk_020 != ge_no) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->timer = 6;
                 arg0->unk_020 = (s8) ge_no;
             }
@@ -2187,11 +2187,11 @@ void ge_model_016(PLW *arg0) {
             arg0->timer = (s16) (arg0->timer - 1);
             if (arg0->timer <= 0) {
                 var_a1 = 1;
-                arg0->unk_004 = 1;
+                arg0->routine_0 = 1;
                 if (arg0->unk_022 == ge_no) {
-                    arg0->unk_002 = 1;
+                    arg0->disp_on = 1;
                 } else {
-                    arg0->unk_002 = 0;
+                    arg0->disp_on = 0;
                 }
             }
             if (arg0->unk_023 == 0x11) {
@@ -2234,11 +2234,11 @@ void ge_model_018(PLW *arg0);
 void ge_model_018(PLW *arg0) {
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         /* fallthrough */
     case 0x1:
         if (edit_dead_check((s32) arg0) == 0) {
@@ -2262,14 +2262,14 @@ void ge_model_019(PLW *arg0) {
     s32 temp_a0;
     s8 temp_a1;
     f32 alpha;
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {
     case 0:
-        arg0->unk_004 = temp_a1 + 1;
+        arg0->routine_0 = temp_a1 + 1;
         arg0->step = 1;
-        arg0->unk_002 = 1;
+        arg0->disp_on = 1;
         arg0->disp_flags |= 0x20;
-        arg0->unk_054 = arg0->unk_030;
+        arg0->unk_054 = arg0->pos3d_x;
     case 1:
         if (edit_dead_check((s32)arg0) == 0) {
             if (ge_no >= (temp_a0 = ((s8 *)&ge_018_ge)[(u8)arg0->unk_08F])) {
@@ -2304,14 +2304,14 @@ void ge_model_020(PLW *wk) {
     char sp20[0x50];
     f32 sp70[4];
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 += 1;
-        wk->unk_002 = 1;
-        *(GV3 *)&wk->unk_070 = *(GV3 *)&wk->unk_030;
-        wk->unk_030 = 12.0f;
+        wk->routine_0 += 1;
+        wk->disp_on = 1;
+        *(GV3 *)&wk->unk_070 = *(GV3 *)&wk->pos3d_x;
+        wk->pos3d_x = 12.0f;
         wk->timer = 0x1E;
-        dm09_dist_calc(sp70, &wk->unk_030, &wk->unk_070);
+        dm09_dist_calc(sp70, &wk->pos3d_x, &wk->unk_070);
         dm09_sp_calc_us(sp70, &wk->unk_054_bits, &wk->unk_070, wk->timer);
         ge_model_020_sub(wk);
         /* fallthrough */
@@ -2319,10 +2319,10 @@ void ge_model_020(PLW *wk) {
         if (edit_dead_check((s32)wk) == 0) {
             wk->timer -= 1;
             if (wk->timer < 0) {
-                wk->unk_004 += 1;
+                wk->routine_0 += 1;
                 return;
             }
-            dm09_pos_add(&wk->unk_030, &wk->unk_054_bits, &wk->unk_070);
+            dm09_pos_add(&wk->pos3d_x, &wk->unk_054_bits, &wk->unk_070);
         }
         break;
     case 2:
@@ -2410,17 +2410,17 @@ l1_b:
         return;
     }
     w->move = (void (*)(PLW *))gr_edit_move;
-    w->unk_002 = 0;
+    w->disp_on = 0;
     w->vel_x = t->id;
-    w->unk_088 = w->vel_x;
-    w->unk_02C = model_work + 0x40;
+    w->model_id = w->vel_x;
+    w->model = model_work + 0x40;
     w->unk_023 = t->b4;
     if (w->vel_x == 2) {
-        *(struct ge_vec3 *)&w->unk_030 = ge_pos_tbl[5];
+        *(struct ge_vec3 *)&w->pos3d_x = ge_pos_tbl[5];
     } else {
-        *(struct ge_vec3 *)&w->unk_030 = ge_pos_tbl[0];
+        *(struct ge_vec3 *)&w->pos3d_x = ge_pos_tbl[0];
     }
-    *(struct ge_vec3 *)&w->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&w->rot_x = ge_pos_tbl[1];
     *(struct ge_vec4 *)&w->alpha = op_argb_tbl[t->b5];
     w->disp_flags |= 0x401;
     if (w->alpha != 1.0f) {
@@ -2442,14 +2442,14 @@ l2_b:
     }
     w->move = (void (*)(PLW *))gr_edit_move;
     w->disp_flags = 0x401;
-    w->unk_002 = 0;
+    w->disp_on = 0;
     w->vel_x = t->id;
     w->unk_022 = t->b4;
-    w->unk_088 = w->vel_x;
-    w->unk_02C = model_work + 0x40;
+    w->model_id = w->vel_x;
+    w->model = model_work + 0x40;
     w->unk_023 = 1;
-    *(struct ge_vec3 *)&w->unk_030 = ge_pos_tbl[0];
-    *(struct ge_vec3 *)&w->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&w->pos3d_x = ge_pos_tbl[0];
+    *(struct ge_vec3 *)&w->rot_x = ge_pos_tbl[1];
     if (w->unk_022 == Sys->unk_000[5]) {
         *(struct ge_vec4 *)&w->alpha = op_argb_tbl[7];
     } else {
@@ -2486,13 +2486,13 @@ l1_b:
         return;
     }
     w->move = (void (*)(PLW *))gr_edit_move;
-    w->unk_002 = 0;
+    w->disp_on = 0;
     w->vel_x = t->id;
-    w->unk_088 = w->vel_x;
-    w->unk_02C = model_work + 0x40;
+    w->model_id = w->vel_x;
+    w->model = model_work + 0x40;
     w->unk_023 = t->b4;
-    *(struct ge_vec3 *)&w->unk_030 = ge_pos_tbl[t->b6];
-    *(struct ge_vec3 *)&w->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&w->pos3d_x = ge_pos_tbl[t->b6];
+    *(struct ge_vec3 *)&w->rot_x = ge_pos_tbl[1];
     *(struct ge_vec4 *)&w->alpha = op_argb_tbl[t->b5];
     w->disp_flags |= 0x401;
     w->timer = 0;
@@ -2511,14 +2511,14 @@ l2_b:
     }
     w->move = (void (*)(PLW *))gr_edit_move;
     w->disp_flags = 0x401;
-    w->unk_002 = 0;
+    w->disp_on = 0;
     w->vel_x = t->id;
     w->unk_022 = t->b4;
-    w->unk_088 = w->vel_x;
-    w->unk_02C = model_work + 0x40;
+    w->model_id = w->vel_x;
+    w->model = model_work + 0x40;
     w->unk_023 = 4;
-    *(struct ge_vec3 *)&w->unk_030 = ge_pos_tbl[0];
-    *(struct ge_vec3 *)&w->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&w->pos3d_x = ge_pos_tbl[0];
+    *(struct ge_vec3 *)&w->rot_x = ge_pos_tbl[1];
     if (w->unk_022 == Sys->unk_000[5]) {
         *(struct ge_vec4 *)&w->alpha = op_argb_tbl[7];
     } else {
@@ -2554,29 +2554,29 @@ l1_b:
     wk = Pull_work(0, 5, 0);
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = menu_set02_tbl1[i].id;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_023 = menu_set02_tbl1[i].b4;
     switch (wk->vel_x) {
     case 1:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[12];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[12];
         break;
     case 15:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[13];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[13];
         break;
     case 23:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[10];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[10];
         break;
     case 26:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[11];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[11];
         break;
     default:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[0];
         break;
     }
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[menu_set02_tbl1[i].b5];
     wk->disp_flags |= 0x401;
     if (wk->alpha != 1.0f) {
@@ -2598,14 +2598,14 @@ l2_b:
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
     wk->disp_flags = 0x401;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = t2->id;
     wk->unk_022 = t2->b4;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_023 = 11;
-    *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[0];
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     if (wk->unk_022 == ge_gauge[mc_id]) {
         *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
     } else {
@@ -2628,33 +2628,33 @@ l3_b:
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
     wk->disp_flags = 0x401;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = t3->id;
     wk->unk_022 = t3->b5;
     wk->unk_023 = t3->b4;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     switch (wk->vel_x) {
     case 74:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[6];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[6];
         break;
     case 75:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[15];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[15];
         break;
     case 76:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[3];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[3];
         break;
     case 77:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[7];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[7];
         break;
     case 78:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[4];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[4];
         break;
     default:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[0];
         break;
     }
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     if (wk->unk_022 == ge_gauge[mc_id]) {
         *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
     } else {
@@ -2693,29 +2693,29 @@ l1_b:
     wk = Pull_work(0, 5, 0);
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = menu_set03_tbl1[i].id;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_023 = menu_set03_tbl1[i].b4;
     switch (wk->vel_x) {
     case 1:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[12];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[12];
         break;
     case 15:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[13];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[13];
         break;
     case 23:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[10];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[10];
         break;
     case 26:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[11];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[11];
         break;
     default:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[0];
         break;
     }
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[menu_set03_tbl1[i].b5];
     wk->disp_flags |= 0x401;
     if (wk->alpha != 1.0f) {
@@ -2737,14 +2737,14 @@ l2_b:
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
     wk->disp_flags = 0x401;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = t2->id;
     wk->unk_022 = t2->b4;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_023 = 11;
-    *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[0];
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     if (wk->unk_022 == 0) {
         *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
     } else {
@@ -2768,17 +2768,17 @@ l3_b:
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
     wk->disp_flags = 0x401;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = t3->id;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_020 = t3->b4;
     wk->unk_022 = t3->b5;
     wk->unk_023 = 12;
-    wk->unk_030_bits = 0;
-    wk->unk_034 = *y;
-    wk->unk_038_bits = 0;
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    wk->pos3d_x_bits = 0;
+    wk->pos3d_y = *y;
+    wk->pos3d_z_bits = 0;
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     if (wk->unk_022 == 0) {
         *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
     } else {
@@ -2824,32 +2824,32 @@ l1_b:
     wk = Pull_work(0, 5, 0);
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = menu_set04_tbl1[i].id;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_023 = menu_set04_tbl1[i].b4;
     switch (wk->vel_x) {
     case 1:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[12];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[12];
         break;
     case 15:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[13];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[13];
         break;
     case 26:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[11];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[11];
         break;
     case 37:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[14];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[14];
         break;
     case 39:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[2];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[2];
         break;
     default:
-        *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
+        *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[0];
         break;
     }
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[menu_set04_tbl1[i].b5];
     wk->disp_flags |= 0x401;
     if (wk->alpha != 1.0f) {
@@ -2871,14 +2871,14 @@ l2_b:
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
     wk->disp_flags = 0x401;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = t2->id;
     wk->unk_022 = t2->b4;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_023 = 11;
-    *(struct ge_vec3 *)&wk->unk_030 = ge_pos_tbl[0];
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    *(struct ge_vec3 *)&wk->pos3d_x = ge_pos_tbl[0];
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     if (wk->unk_022 == 0) {
         *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
     } else {
@@ -2902,17 +2902,17 @@ l3_b:
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
     wk->disp_flags = 0x401;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = t3->id;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_020 = t3->b4;
     wk->unk_022 = t3->b5;
     wk->unk_023 = 13;
-    wk->unk_030_bits = 0;
-    wk->unk_034 = *y;
-    wk->unk_038_bits = 0;
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    wk->pos3d_x_bits = 0;
+    wk->pos3d_y = *y;
+    wk->pos3d_z_bits = 0;
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     if (wk->unk_022 == 0) {
         *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[7];
     } else {
@@ -2937,16 +2937,16 @@ l4_b:
     if (wk == 0) return;
     wk->move = (void (*)(PLW *))gr_edit_move;
     wk->disp_flags = 0x401;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->vel_x = t4->id;
     wk->unk_022 = t4->b4;
-    wk->unk_088 = *(s16 *)&wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = *(s16 *)&wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->unk_023 = 14;
-    wk->unk_030 = xy->x;
-    wk->unk_034 = xy->y;
-    wk->unk_038_bits = 0xC21CF5C3;
-    *(struct ge_vec3 *)&wk->unk_07C = ge_pos_tbl[1];
+    wk->pos3d_x = xy->x;
+    wk->pos3d_y = xy->y;
+    wk->pos3d_z_bits = 0xC21CF5C3;
+    *(struct ge_vec3 *)&wk->rot_x = ge_pos_tbl[1];
     *(struct ge_vec4 *)&wk->alpha = op_argb_tbl[0];
     wk->timer = 0;
     wk->timer2 = 0;

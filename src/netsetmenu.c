@@ -22,9 +22,9 @@ s32 netSetMenu_NetworkMode(u8 *w) {
             tk_bg_set();
             tk_eff_set(0, 0x13, tk_eff_dummy);
             e = tk_eff_set(0, 0x25, tk_eff_dummy);
-            e->unk_030_bits = 0;
-            e->unk_034_bits = 0xBFC00000;
-            e->unk_038_bits = 0x3DCCCCCD;
+            e->pos3d_x_bits = 0;
+            e->pos3d_y_bits = 0xBFC00000;
+            e->pos3d_z_bits = 0x3DCCCCCD;
             e = tk_eff_set(0, 0x1A, tk_eff_mv_00310430);
             e->link = (PLW *)w;
             w[4] = 0x3C;
@@ -158,25 +158,25 @@ static void tk_eff_mv_00310430(PLW *wk) {
     s8 temp_a1;
     PLW *temp_s0;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     temp_s0 = wk->link;
     switch (temp_a1) {
     case 0:
-        wk->unk_004 = temp_a1 + 1;
-        wk->unk_002 = 1;
-        wk->unk_030_bits = 0;
-        wk->unk_038_bits = 0x3D4CCCCD;
-        wk->unk_048_bits = 0x3F99999A;
-        wk->unk_050_bits = 0x3F800000;
-        wk->unk_04C_bits = 0x3F800000;
+        wk->routine_0 = temp_a1 + 1;
+        wk->disp_on = 1;
+        wk->pos3d_x_bits = 0;
+        wk->pos3d_z_bits = 0x3D4CCCCD;
+        wk->scale_x_bits = 0x3F99999A;
+        wk->scale_z_bits = 0x3F800000;
+        wk->scale_y_bits = 0x3F800000;
         wk->disp_flags |= 0x10;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
-        wk->unk_034 = netmenu_pos_tbl[(u8) temp_s0->unk_008[2]];
+        wk->pos3d_y = netmenu_pos_tbl[(u8) temp_s0->unk_008[2]];
         tk_bright_sub(wk);
         if ((u8) temp_s0->unk_008[3] != 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             netInit_Cursor(wk);
         }
         break;
@@ -184,7 +184,7 @@ static void tk_eff_mv_00310430(PLW *wk) {
         if ((u8) temp_s0->unk_008[3] != 0) {
             tk_kettei_sub(wk);
         } else {
-            wk->unk_004 = 0;
+            wk->routine_0 = 0;
         }
         break;
     }

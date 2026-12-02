@@ -149,13 +149,13 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
     s32 var_a0;
     PLW *temp_v0;
 
-    if ((Sys->unk_03B[0xD5] == 0) && (arg1->opp->is_cpu == 0) && ((temp_a0 = arg0->unk_024, ((temp_a0 < 4) != 0)) || (temp_a0 > 0x11)) && (arg0->vel_y == 0)) {
+    if ((Sys->unk_03B[0xD5] == 0) && (arg1->opp->is_cpu == 0) && ((temp_a0 = arg0->obj_prio, ((temp_a0 < 4) != 0)) || (temp_a0 > 0x11)) && (arg0->vel_y == 0)) {
         arg0->vel_y = 1;
         temp_v0 = (PLW *) (Pull_work(0, 6, 0));
         if (temp_v0 != 0) {
             M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sign_pit_mv;
             var_a0 = 1;
-            temp_v0->unk_002 = 1;
+            temp_v0->disp_on = 1;
             temp_v0->unk_023 = 5;
             temp_v0->unk_020 = (s8) arg0->unk_023;
             if (arg0->vel_x < 0) {
@@ -166,9 +166,9 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
             temp_v0->unk_021 = var_a0;
             temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 5);
             temp_v1 = arg1->opp->slot;
-            temp_v0->unk_08C = temp_v1;
+            temp_v0->pl_slot = temp_v1;
             if (temp_v1 != 0) {
-                temp_v0->unk_080_bits = 0x43340000;
+                temp_v0->rot_y_bits = 0x43340000;
             }
             pl_gp_calc(arg1->opp, arg0->vel_x, -1);
         }
@@ -186,82 +186,82 @@ static void sign_mess_set(PLW *wk, s16 mes) {
     PLW *opp;
 
     wk->disp_flags &= ~0x10;
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     wk->timer = 0;
     v = wk->vel_x;
     n = ((v < 0) ? -v : v) / 100;
     switch (wk->unk_020) {
     case 0:
-        *(V3M *)&wk->unk_030 = ((V3M *)sign_pos_tbl)[wk->unk_08C + wk->unk_023 * 4];
+        *(V3M *)&wk->pos3d_x = ((V3M *)sign_pos_tbl)[wk->pl_slot + wk->unk_023 * 4];
         if (Sys->unk_031[0] != 0) {
-            wk->unk_034 = wk->unk_034 - 1.0f;
+            wk->pos3d_y = wk->pos3d_y - 1.0f;
         }
     case 1:
-        wk->unk_088 = sign_mes_mdl[(mes << 1) + wk->unk_020];
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = sign_mes_mdl[(mes << 1) + wk->unk_020];
+        wk->model = model_work + 0x40;
         break;
     case 2:
     case 3:
     case 4:
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         break;
     case 5:
         if (v < 0) {
-            wk->unk_088 = 0xFD;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = 0xFD;
+            wk->model = model_work + 0x40;
         } else {
-            wk->unk_088 = 0xB3;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = 0xB3;
+            wk->model = model_work + 0x40;
         }
         break;
     case 6:
         if (n < 100) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             break;
         }
         if (n < 1000) {
             goto sign;
         }
-        wk->unk_088 = n / 1000 + 0xDD;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = n / 1000 + 0xDD;
+        wk->model = model_work + 0x40;
         break;
     case 7:
         if (n < 100) {
             goto sign;
         }
-        wk->unk_088 = (n % 1000) / 100 + 0xDD;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = (n % 1000) / 100 + 0xDD;
+        wk->model = model_work + 0x40;
         break;
     case 8:
-        wk->unk_088 = (n % 100) / 10 + 0xDD;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = (n % 100) / 10 + 0xDD;
+        wk->model = model_work + 0x40;
         break;
     case 9:
-        wk->unk_088 = n % 10 + 0xDD;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = n % 10 + 0xDD;
+        wk->model = model_work + 0x40;
         break;
     case 10:
-        wk->unk_088 = 0xE9;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = 0xE9;
+        wk->model = model_work + 0x40;
         break;
     case 11:
         if (n < 1000) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             break;
         }
     sign:
         if (v < 0) {
-            wk->unk_088 = 0xE8;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = 0xE8;
+            wk->model = model_work + 0x40;
         } else {
-            wk->unk_088 = 0xE7;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = 0xE7;
+            wk->model = model_work + 0x40;
         }
         break;
     }
     opp = wk->owner->opp;
     if (wk->unk_020 >= 5 && wk->unk_020 < 12 && opp->is_cpu != 0) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
     }
 }
 
@@ -283,15 +283,15 @@ static void sign_pos_calc_cw(PLW *a, PLW *b);
 static void sign_pos_calc_cw(PLW *a, PLW *b) {
     a->disp_flags = a->disp_flags & ~0x10;
     a->disp_flags = a->disp_flags | (b->disp_flags & 0x10);
-    *(V3W *)&a->unk_048 = *(V3W *)&b->unk_048;
-    if (a->unk_08C == 0) {
-        a->unk_030 = b->unk_030 + sign_ofst_pos[a->unk_020][0];
-        a->unk_034 = b->unk_034 + sign_ofst_pos[a->unk_020][1];
-        a->unk_038 = b->unk_038 + sign_ofst_pos[a->unk_020][2];
+    *(V3W *)&a->scale_x = *(V3W *)&b->scale_x;
+    if (a->pl_slot == 0) {
+        a->pos3d_x = b->pos3d_x + sign_ofst_pos[a->unk_020][0];
+        a->pos3d_y = b->pos3d_y + sign_ofst_pos[a->unk_020][1];
+        a->pos3d_z = b->pos3d_z + sign_ofst_pos[a->unk_020][2];
     } else {
-        a->unk_030 = b->unk_030 + sign_ofst_pos1[a->unk_020][0];
-        a->unk_034 = b->unk_034 + sign_ofst_pos1[a->unk_020][1];
-        a->unk_038 = b->unk_038 + sign_ofst_pos1[a->unk_020][2];
+        a->pos3d_x = b->pos3d_x + sign_ofst_pos1[a->unk_020][0];
+        a->pos3d_y = b->pos3d_y + sign_ofst_pos1[a->unk_020][1];
+        a->pos3d_z = b->pos3d_z + sign_ofst_pos1[a->unk_020][2];
     }
 }
 
@@ -344,11 +344,11 @@ s32 next_score_ck(void) {
     PLW *p2 = &player_work[1];
 
     if ((pl_win_ck(p1) != 0) || (pl_win_ck(p2) != 0)) {
-        if (((p1->unk_004 == 1) && (p1->unk_005 == 4)) ||
-            ((p1->unk_004 == 1) && (p1->unk_005 == 5)) ||
-            ((p2->unk_004 == 1) && (p2->unk_005 == 4)) ||
-            ((p2->unk_004 == 1) && (p2->unk_005 == 5)) ||
-            ((p1->unk_005 == 6) && (p2->unk_005 == 6))) {
+        if (((p1->routine_0 == 1) && (p1->routine_1 == 4)) ||
+            ((p1->routine_0 == 1) && (p1->routine_1 == 5)) ||
+            ((p2->routine_0 == 1) && (p2->routine_1 == 4)) ||
+            ((p2->routine_0 == 1) && (p2->routine_1 == 5)) ||
+            ((p1->routine_1 == 6) && (p2->routine_1 == 6))) {
             return 1;
         }
     }
@@ -419,9 +419,9 @@ void ClearBonusCalc(s8 arg0) {
                     temp_a2_2 = Sys->unk_13F[6];
                     var_a0 = temp_a2_2 * 0x2710;
                     if (temp_a2_2 == 7) {
-                        var_a0 += ratio_bonus[temp_v1->unk_15C][1];
+                        var_a0 += ratio_bonus[temp_v1->ratio][1];
                     } else {
-                        var_a0 += ratio_bonus[temp_v1->unk_15C][0];
+                        var_a0 += ratio_bonus[temp_v1->ratio][0];
                     }
                     clr_bonus_wk[3] = var_a0;
                 }
@@ -497,9 +497,9 @@ static void push_q(void *arg0, s32 arg1, s32 arg2) {
 
     for (i = 2, pp = (PLW **)((s32)arg0 + 0xA0); i != 0; i--, pp++) {
         p = *pp;
-        if (p->unk_000 != 0 && p->unk_024 == (u8)arg1) {
-            if ((u32)(p->unk_024 - 0x14) <= 2U || p->unk_024 == 3) {
-                p->unk_004 = 3;
+        if (p->work_status != 0 && p->obj_prio == (u8)arg1) {
+            if ((u32)(p->obj_prio - 0x14) <= 2U || p->obj_prio == 3) {
+                p->routine_0 = 3;
                 p->acc_x = arg2;
                 return;
             }
@@ -537,8 +537,8 @@ void sign_control(PLW *wk) {
 
     pl = wk->owner;
     em = pl->opp;
-    if (wk->unk_004 == 0) {
-        wk->unk_004 = wk->unk_004 + 1;
+    if (wk->routine_0 == 0) {
+        wk->routine_0 = wk->routine_0 + 1;
         q = (u8 *)wk + 0xA0;
         for (i = 0, b = q; i < 16; i++) {
             *(s8 *)(b + i + 0xC) = 0;
@@ -558,7 +558,7 @@ void sign_control(PLW *wk) {
     }
     if (*(u8 *)&em->unk_1D4[1] != 0) {
         *(u8 *)&em->unk_1D4[1] = 0;
-        if (em->unk_006 == 0x13) {
+        if (em->routine_2 == 0x13) {
             if (em->unk_022 >= 0) {
                 push_q(wk, 0x13, 500);
             } else {
@@ -567,7 +567,7 @@ void sign_control(PLW *wk) {
         } else {
             push_q(wk, 0x13, bonus_gp_pts[19]);
         }
-    } else if (em->is_cpu == 0 && *(u8 *)&em->unk_1A5 != 0) {
+    } else if (em->is_cpu == 0 && *(u8 *)&em->reversal_flag != 0) {
         push_q(wk, 2, bonus_gp_pts[2]);
     }
     if (em->unk_1D7[1] > 0) {
@@ -592,35 +592,35 @@ void sign_control(PLW *wk) {
         *(u8 *)&em->unk_17C[5] = 0;
         push_q(wk, 0x12, bonus_gp_pts[18]);
     }
-    if (em->unk_251 > 0) {
-        em->unk_251 = 0;
+    if (em->atemi_sign > 0) {
+        em->atemi_sign = 0;
         push_q(wk, 0x12, 5000);
     }
-    if (em->unk_251 < 0) {
-        em->unk_251 = 0;
+    if (em->atemi_sign < 0) {
+        em->atemi_sign = 0;
         push_q(wk, 0x12, 3000);
     }
-    if (pl->unk_1A1 != 0) {
+    if (pl->guard_crush != 0) {
         push_q(wk, 0x17, bonus_gp_pts[23]);
     }
-    if (em->unk_1A1 != 0) {
+    if (em->guard_crush != 0) {
         push_q(wk, 0x18, bonus_gp_pts[24]);
     }
     if (pl->combo_cnt > *(u8 *)&wk->unk_08F) {
         wk->unk_08F = pl->combo_cnt;
-        if (pl->combo_cnt >= 2 && wk->unk_025 == 0) {
+        if (pl->combo_cnt >= 2 && wk->pal_id == 0) {
             push_q(wk, 3, 0);
-            wk->unk_025 = 1;
-            wk->unk_08E = wk->unk_08F = pl->combo_cnt;
+            wk->pal_id = 1;
+            wk->is_square = wk->unk_08F = pl->combo_cnt;
         }
     } else if (pl->combo_cnt < *(u8 *)&wk->unk_08F) {
-        wk->unk_025 = 0;
+        wk->pal_id = 0;
         wk->unk_08F = 0;
     }
-    if (wk->unk_025 != 0) {
+    if (wk->pal_id != 0) {
         u8 c = wk->unk_08F;
-        if (c > *(u8 *)&wk->unk_08E) {
-            wk->unk_08E = c;
+        if (c > *(u8 *)&wk->is_square) {
+            wk->is_square = c;
         }
     }
     v = em->unk_518[0x23];
@@ -687,9 +687,9 @@ static void add_gp_calc(PLW *arg0) {
     u8 t;
     s32 v;
 
-    t = *(u8 *)&arg0->unk_024;
+    t = *(u8 *)&arg0->obj_prio;
     if (t == 3) {
-        v = *(u8 *)&arg0->unk_08E;
+        v = *(u8 *)&arg0->is_square;
         if (v > 0xF) {
             v = 0xF;
         }
@@ -718,38 +718,38 @@ static void sign_type00_set(PLW *wk) {
     PLW *opp;
     s32 i;
 
-    wk->unk_000 = 1;
-    wk->unk_002 = 1;
+    wk->work_status = 1;
+    wk->disp_on = 1;
     wk->timer2 = 0;
     wk->timer = 0;
     *(s32 *)((u8 *)wk + 0x104) = 0;
     *(s32 *)((u8 *)wk + 0x100) = 0;
     wk->disp_flags &= ~0x10;
     wk->timer = 0;
-    wk->unk_025 = 0;
-    wk->unk_048 = 1.0f;
-    wk->unk_04C = 1.0f;
-    wk->unk_050 = 1.0f;
+    wk->pal_id = 0;
+    wk->scale_x = 1.0f;
+    wk->scale_y = 1.0f;
+    wk->scale_z = 1.0f;
     wk->unk_08F = 0;
     add_gp_calc(wk);
-    sign_mess_set(wk, wk->unk_024);
+    sign_mess_set(wk, wk->obj_prio);
     p = wk;
     opp = wk->owner->opp;
     for (i = 1; i <= 0xB; i++) {
         p = *(PLW **)((u8 *)p + 0xC);
-        p->unk_000 = wk->unk_000;
-        p->unk_004 = 0;
-        p->unk_005 = 0;
-        p->unk_024 = wk->unk_024;
-        p->unk_025 = wk->unk_025;
+        p->work_status = wk->work_status;
+        p->routine_0 = 0;
+        p->routine_1 = 0;
+        p->obj_prio = wk->obj_prio;
+        p->pal_id = wk->pal_id;
         p->vel_x = wk->vel_x;
         p->unk_08F = 0;
-        sign_mess_set(p, p->unk_024);
+        sign_mess_set(p, p->obj_prio);
         if (p->unk_020 >= 2) {
-            if ((p->unk_024 >= 4 && p->unk_024 <= 0x11) || Sys->unk_03B[0xD5] != 0 || opp->is_cpu != 0) {
-                p->unk_002 = 0;
+            if ((p->obj_prio >= 4 && p->obj_prio <= 0x11) || Sys->unk_03B[0xD5] != 0 || opp->is_cpu != 0) {
+                p->disp_on = 0;
             } else {
-                p->unk_002 = 1;
+                p->disp_on = 1;
             }
         }
     }
@@ -813,86 +813,86 @@ void sign_type00(PLW *wk, PLW *pl) {
     s32 st;
 
 loop:
-    st = wk->unk_004;
+    st = wk->routine_0;
     if (st == 0) {
         p = wk->link;
         if (((u8 *)p)[0xFC] == ((u8 *)p)[0xFD]) {
             return;
         }
-        wk->unk_004 = st + 1;
-        wk->unk_005 = 0;
+        wk->routine_0 = st + 1;
+        wk->routine_1 = 0;
         wk->vel_y = 0;
         pull_q(p, wk);
-        wk->unk_08E = 0;
+        wk->is_square = 0;
         sign_type00_set(wk);
     } else {
         if ((s8)st == 2) {
-            if (wk->unk_000 != 0) {
+            if (wk->work_status != 0) {
                 sign_type00_end(wk, pl);
                 gp_point_set(wk, pl);
                 goto loop;
             }
         } else if ((s8)st == 3) {
             gp_point_set(wk, pl);
-            wk->unk_004 = 1;
-            wk->unk_005 = 0;
+            wk->routine_0 = 1;
+            wk->routine_1 = 0;
             wk->vel_y = 0;
-            wk->unk_08E = 0;
+            wk->is_square = 0;
             wk->vel_x = wk->acc_x;
             sign_type00_set(wk);
         }
     }
     p = wk->link;
-    if (wk->unk_024 == 3) {
+    if (wk->obj_prio == 3) {
         if (((u8 *)wk)[0x8E] < 10) {
-            wk->unk_088 = 0xB1;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = 0xB1;
+            wk->model = model_work + 0x40;
         } else {
-            wk->unk_088 = 0xB0;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = 0xB0;
+            wk->model = model_work + 0x40;
         }
     }
-    switch (wk->unk_005) {
+    switch (wk->routine_1) {
     case 0:
         wk->timer++;
         sign_pos_calc(wk);
-        if (p->unk_025 != 0 || wk->unk_025 != 0) {
+        if (p->pal_id != 0 || wk->pal_id != 0) {
             if (Sys->unk_13F[1] == 3 && Sys->unk_03B[0xCC] != 0) {
                 goto set0;
             }
         } else {
 set0:
-            wk->unk_025 = 1;
+            wk->pal_id = 1;
         }
-        if (wk->unk_025 == 0) {
-            wk->unk_08E = ((u8 *)p)[0x8E];
+        if (wk->pal_id == 0) {
+            wk->is_square = ((u8 *)p)[0x8E];
         }
         if (wk->timer > 6) {
             wk->timer = 0;
-            wk->unk_005++;
+            wk->routine_1++;
         }
         return;
     case 1:
-        if (p->unk_025 != 0 || wk->unk_025 != 0) {
+        if (p->pal_id != 0 || wk->pal_id != 0) {
             if (Sys->unk_13F[1] == 3 && Sys->unk_03B[0xCC] != 0) {
                 goto set1;
             }
         } else {
 set1:
-            wk->unk_025 = 1;
+            wk->pal_id = 1;
         }
-        if (wk->unk_025 == 0) {
-            wk->unk_08E = ((u8 *)p)[0x8E];
+        if (wk->pal_id == 0) {
+            wk->is_square = ((u8 *)p)[0x8E];
         }
         wk->timer++;
-        if (wk->timer > sign_mes_time[wk->unk_024]) {
-            if (wk->unk_024 != 3 || p->unk_025 == 0 || wk->unk_025 != 0) {
-                wk->unk_005++;
+        if (wk->timer > sign_mes_time[wk->obj_prio]) {
+            if (wk->obj_prio != 3 || p->pal_id == 0 || wk->pal_id != 0) {
+                wk->routine_1++;
                 wk->timer = 0;
                 wk->disp_flags |= 0x10;
-                wk->unk_048 = 1.0f;
-                wk->unk_04C = 1.0f;
-                wk->unk_050 = 1.0f;
+                wk->scale_x = 1.0f;
+                wk->scale_y = 1.0f;
+                wk->scale_z = 1.0f;
                 wk->unk_054 = -0.16666667f;
                 gp_point_set(wk, pl);
             }
@@ -900,9 +900,9 @@ set1:
         return;
     case 2:
         wk->timer++;
-        wk->unk_04C += wk->unk_054;
-        if (wk->unk_04C < 0.0f) {
-            wk->unk_04C = 0.0f;
+        wk->scale_y += wk->unk_054;
+        if (wk->scale_y < 0.0f) {
+            wk->scale_y = 0.0f;
         }
         if (wk->timer == 5) {
             e = (PLW *)Pull_work(0, 6, 0);
@@ -910,28 +910,28 @@ set1:
                 return;
             }
             e->move = (void (*)(PLW *))sign_pit_mv;
-            e->unk_002 = 1;
+            e->disp_on = 1;
             e->unk_023 = 4;
             e->disp_flags |= 0x19;
-            *(V3W *)&e->unk_030 = *(V3W *)&wk->unk_030;
-            e->unk_04C = 0.0f;
-            e->unk_048 = 0.0f;
-            e->unk_050 = 1.0f;
+            *(V3W *)&e->pos3d_x = *(V3W *)&wk->pos3d_x;
+            e->scale_y = 0.0f;
+            e->scale_x = 0.0f;
+            e->scale_z = 1.0f;
         }
         if (wk->timer > 6) {
-            wk->unk_005++;
-            wk->unk_04C = 0.0f;
+            wk->routine_1++;
+            wk->scale_y = 0.0f;
             wk->timer = 0;
         }
         return;
     case 3:
-        if (wk->unk_024 == 3) {
+        if (wk->obj_prio == 3) {
             n = ((u8 *)wk)[0x8E] + 2;
             if (n >= 0xD) {
                 n = 0xD;
             }
-            wk->unk_024 = n;
-            wk->unk_005 = 0;
+            wk->obj_prio = n;
+            wk->routine_1 = 0;
             sign_type00_set(wk);
         } else {
             sign_type00_end(wk, pl);
@@ -944,19 +944,19 @@ void sign_type01(PLW *wk);
 void sign_type01(PLW *wk) {
     PLW *p;
 
-    if (wk->unk_000 != 0) {
-        wk->unk_000 = *M2C_FIELD(wk, s8 **, 8);
+    if (wk->work_status != 0) {
+        wk->work_status = *M2C_FIELD(wk, s8 **, 8);
         p = wk->link;
         if (wk->unk_020 == 0xB) {
             *(s32 *)((u8 *)wk + 0x90) = *(s32 *)((u8 *)p + 0x90);
-            sign_mess_set(wk, wk->unk_024);
+            sign_mess_set(wk, wk->obj_prio);
         }
         sign_pos_calc_cw(wk, p);
-        if (wk->unk_020 == 1 && wk->unk_024 == 3) {
+        if (wk->unk_020 == 1 && wk->obj_prio == 3) {
             if (((u8 *)p)[0x8E] < 10) {
-                wk->unk_030 += -0.7f;
+                wk->pos3d_x += -0.7f;
             } else if (((u8 *)p)[0x8E] < 100) {
-                wk->unk_030 += -0.35f;
+                wk->pos3d_x += -0.35f;
             }
         }
     }
@@ -970,30 +970,30 @@ void sign_type02(PLW *wk) {
     u8 v;
     u8 w;
 
-    if (wk->unk_000 != 0) {
-        wk->unk_000 = *M2C_FIELD(wk, s8 **, 8);
+    if (wk->work_status != 0) {
+        wk->work_status = *M2C_FIELD(wk, s8 **, 8);
         p = wk->link;
         wk->disp_flags = wk->disp_flags & ~0x10;
         wk->disp_flags = wk->disp_flags | (p->disp_flags & 0x10);
         wk->disp_flags = wk->disp_flags | 0x400;
-        *(V3W *)&wk->unk_048 = *(V3W *)&p->unk_048;
-        wk->scale_x = 1.0f;
-        wk->scale_y = 0.1875f;
-        wk->scale_z = 0.0f;
-        v = p->unk_08E;
+        *(V3W *)&wk->scale_x = *(V3W *)&p->scale_x;
+        wk->color_r = 1.0f;
+        wk->color_g = 0.1875f;
+        wk->color_b = 0.0f;
+        v = p->is_square;
         if (v < 10) {
             n = 6;
         } else {
             n = (v < 100) ? 3 : 0;
         }
-        wk->unk_030 = p->unk_030 + num_pos_tbl__653[wk->unk_020 - 2 + n];
-        wk->unk_034 = p->unk_034 + sign_ofst_pos[wk->unk_020][1];
-        wk->unk_038 = p->unk_038 + sign_ofst_pos[wk->unk_020][2];
-        sign_num_set(wk, (u8)p->unk_08E);
-        wk->unk_048 = wk->unk_048 * p->unk_048;
-        wk->unk_04C = wk->unk_04C * p->unk_04C;
-        wk->unk_050 = wk->unk_050 * p->unk_050;
-        if (wk->unk_020 == 4 && wk->unk_002 != 0) {
+        wk->pos3d_x = p->pos3d_x + num_pos_tbl__653[wk->unk_020 - 2 + n];
+        wk->pos3d_y = p->pos3d_y + sign_ofst_pos[wk->unk_020][1];
+        wk->pos3d_z = p->pos3d_z + sign_ofst_pos[wk->unk_020][2];
+        sign_num_set(wk, (u8)p->is_square);
+        wk->scale_x = wk->scale_x * p->scale_x;
+        wk->scale_y = wk->scale_y * p->scale_y;
+        wk->scale_z = wk->scale_z * p->scale_z;
+        if (wk->unk_020 == 4 && wk->disp_on != 0) {
             if (((u8 *)p)[0x8F] < ((u8 *)p)[0x8E]) {
                 p->unk_08F = ((u8 *)p)[0x8E];
                 add_gp_calc(p);
@@ -1006,12 +1006,12 @@ void sign_type06(PLW *wk, PLW *pl);
 void sign_type06(PLW *wk, PLW *pl) {
     PLW *p;
 
-    if (wk->unk_000 != 0) {
-        wk->unk_000 = *M2C_FIELD(wk, s8 **, 8);
+    if (wk->work_status != 0) {
+        wk->work_status = *M2C_FIELD(wk, s8 **, 8);
         p = wk->link;
-        if ((wk->unk_024 < 4 || wk->unk_024 > 0x11) && Sys->unk_03B[0xD5] == 0 && pl->opp->is_cpu == 0) {
+        if ((wk->obj_prio < 4 || wk->obj_prio > 0x11) && Sys->unk_03B[0xD5] == 0 && pl->opp->is_cpu == 0) {
             *(s32 *)((u8 *)wk + 0x90) = *(s32 *)((u8 *)p + 0x90);
-            sign_mess_set(wk, wk->unk_024);
+            sign_mess_set(wk, wk->obj_prio);
         }
         sign_pos_calc_cw(wk, p);
     }

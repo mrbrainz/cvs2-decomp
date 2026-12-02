@@ -118,22 +118,22 @@ static void ef_nagenuke_move(PLW *wk) {
     s8 *c;
 
     if (wk->timer >= wk->timer2) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         Push_work();
         return;
     }
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     idx = wk->unk_022;
     m = &set07_mot_tbl[idx];
     c = &set07_cnt_tbl[idx];
-    wk->unk_048 = (f32) (motion_float_liner(m[0], wk->timer, c[0]) / 16.0f);
-    wk->unk_04C = (f32) (motion_float_liner(m[1], wk->timer, c[1]) / 16.0f);
+    wk->scale_x = (f32) (motion_float_liner(m[0], wk->timer, c[0]) / 16.0f);
+    wk->scale_y = (f32) (motion_float_liner(m[1], wk->timer, c[1]) / 16.0f);
     if (wk->unk_020 != 0) {
         temp_f0 = motion_float_liner(m[2], wk->timer, c[2]) / 16.0f;
         wk->alpha = temp_f0;
         M2C_FIELD(wk, f32 *, 0x68) = temp_f0;
         M2C_FIELD(wk, f32 *, 0x64) = temp_f0;
-        wk->unk_0AC = (s32)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[3], wk->timer, c[3]) / 16.0f))) / 360.0f));
+        wk->ang_z = (s32)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[3], wk->timer, c[3]) / 16.0f))) / 360.0f));
     }
     wk->timer = (s16) (wk->timer + 1);
 }
@@ -158,45 +158,45 @@ void ef_blocking_set(PLW *wk) {
         M2C_FIELD(p, void **, 0x10) = (void *)ef_blocking_move;
         M2C_FIELD(p, void **, 0x18) = wk;
         p->char_id = wk->char_id;
-        p->unk_08C = wk->slot;
+        p->pl_slot = wk->slot;
         p->disp_flags = 0x10;
         p->unk_020 = (s8)i;
         p->timer = 0;
         p->timer2 = 0;
         p->timer2 = 0x16;
-        p->unk_0AC = 0;
+        p->ang_z = 0;
         if (i != 0) {
-            p->unk_024 = 0;
+            p->obj_prio = 0;
         } else {
-            p->unk_024 = 1;
+            p->obj_prio = 1;
         }
         p->disp_flags |= 0x400;
-        p->scale_z_bits = 0x3F800000;
-        p->scale_y_bits = 0x3F800000;
-        p->scale_x_bits = 0x3F800000;
+        p->color_b_bits = 0x3F800000;
+        p->color_g_bits = 0x3F800000;
+        p->color_r_bits = 0x3F800000;
         switch ((i << 0x18) >> 0x18) {
         case 0:
-            p->unk_024 = 0;
+            p->obj_prio = 0;
             M2C_FIELD(p, u8 *, 0x21) = 0x7D;
             p->unk_022 = j;
             break;
         case 1:
-            p->unk_024 = 1;
+            p->obj_prio = 1;
             M2C_FIELD(p, u8 *, 0x21) = 0x7E;
             p->unk_022 = j;
             break;
         case 2:
-            p->unk_024 = 1;
+            p->obj_prio = 1;
             M2C_FIELD(p, u8 *, 0x21) = 0x8A;
             p->unk_022 = 5;
             break;
         }
-        p->unk_088 = M2C_FIELD(p, u8 *, 0x21);
+        p->model_id = M2C_FIELD(p, u8 *, 0x21);
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
-        if (wk->unk_157 != 0) {
+        if (wk->air_flag != 0) {
             x = pl_blocking_pos_air[wk->char_id].x;
             y = pl_blocking_pos_air[wk->char_id].y;
-        } else if (wk->unk_1B7 != 0) {
+        } else if (wk->crouch != 0) {
             x = pl_blocking_pos_sit[wk->char_id].x;
             y = pl_blocking_pos_sit[wk->char_id].y;
         } else {
@@ -209,13 +209,13 @@ void ef_blocking_set(PLW *wk) {
             p->pos_x = wk->pos_x + x;
         }
         p->pos_y = wk->pos_y + y;
-        p->unk_048_bits = 0x3F800000;
-        p->unk_04C_bits = 0x3F800000;
-        p->unk_050_bits = 0x3F800000;
+        p->scale_x_bits = 0x3F800000;
+        p->scale_y_bits = 0x3F800000;
+        p->scale_z_bits = 0x3F800000;
         p->dir = wk->dir;
         p->disp_flags |= 0x40;
-        p->unk_026 = 4;
-        p->unk_027 = 1;
+        p->blend_src = 4;
+        p->blend_dst = 1;
     }
 }
 
@@ -273,7 +273,7 @@ void ef_power_max_set(PLW *wk, s32 arg1, s32 arg2) {
         M2C_FIELD(p, void **, 0x10) = (void *)ef_power_max_move;
         M2C_FIELD(p, void **, 0x18) = wk;
         p->char_id = wk->char_id;
-        p->unk_08C = wk->slot;
+        p->pl_slot = wk->slot;
         p->disp_flags = 0;
         p->unk_020 = (s8)i;
         p->timer = 0;
@@ -281,12 +281,12 @@ void ef_power_max_set(PLW *wk, s32 arg1, s32 arg2) {
         M2C_FIELD(p, u8 *, 0x22) = t[1];
         M2C_FIELD(p, u8 *, 0x24) = t[2];
         p->timer2 = 0xB;
-        p->unk_0AC = 0;
-        p->unk_088 = M2C_FIELD(p, u8 *, 0x21);
+        p->ang_z = 0;
+        p->model_id = M2C_FIELD(p, u8 *, 0x21);
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
         switch ((i << 0x18) >> 0x18) {
         case 1:
-            p->unk_0AC = 0x4000;
+            p->ang_z = 0x4000;
             break;
         case 2:
             p->alpha_bits = 0x3F800000;
@@ -295,13 +295,13 @@ void ef_power_max_set(PLW *wk, s32 arg1, s32 arg2) {
         }
         p->pos_x = wk->pos_x + ((wk->dir != 0) ? -(s16)arg1 : (s16)arg1);
         p->pos_y = wk->pos_y + (s16)arg2;
-        p->unk_048_bits = 0x3F800000;
-        p->unk_04C_bits = 0x3F800000;
-        p->unk_050_bits = 0x3F800000;
+        p->scale_x_bits = 0x3F800000;
+        p->scale_y_bits = 0x3F800000;
+        p->scale_z_bits = 0x3F800000;
         p->dir = wk->dir;
         p->disp_flags |= 0x40;
-        p->unk_026 = 4;
-        p->unk_027 = 1;
+        p->blend_src = 4;
+        p->blend_dst = 1;
         t += 3;
     }
 }
@@ -314,20 +314,20 @@ static void ef_power_max_move(PLW *wk) {
     s8 *c;
 
     if (wk->timer >= wk->timer2) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         Push_work();
         return;
     }
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     idx = wk->unk_022;
     m = &set07_mot_tbl3[idx];
     c = &set07_cnt_tbl3[idx];
-    wk->unk_048 = (f32) (motion_float_liner(m[0], wk->timer, c[0]) / 16.0f);
-    wk->unk_04C = (f32) (motion_float_liner(m[1], wk->timer, c[1]) / 16.0f);
+    wk->scale_x = (f32) (motion_float_liner(m[0], wk->timer, c[0]) / 16.0f);
+    wk->scale_y = (f32) (motion_float_liner(m[1], wk->timer, c[1]) / 16.0f);
     if (wk->unk_020 == 2) {
         wk->alpha = (f32) (motion_float_liner(m[2], wk->timer, c[2]) / 16.0f);
     } else {
-        wk->unk_0AC = (s32)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[2], wk->timer, c[2]) / 16.0f))) / 360.0f));
+        wk->ang_z = (s32)(0.5f + ((65536.0f * (4096.0f * (motion_float_liner(m[2], wk->timer, c[2]) / 16.0f))) / 360.0f));
     }
     wk->timer = (s16) (wk->timer + 1);
 }
@@ -346,34 +346,34 @@ void ef_tame_set(PLW *wk) {
         M2C_FIELD(p, void **, 0x10) = (void *)ef_tame_move;
         M2C_FIELD(p, void **, 0x18) = wk;
         p->char_id = wk->char_id;
-        p->unk_08C = wk->slot;
+        p->pl_slot = wk->slot;
         p->disp_flags = 0x10;
         p->unk_020 = (s8)i;
         p->unk_023 = (s8)i;
         p->timer = 0;
         p->timer2 = 8;
-        p->unk_048 = 6.0f;
-        p->unk_04C = 6.0f;
-        p->unk_050 = 6.0f;
-        p->unk_048 *= 1.5f;
+        p->scale_x = 6.0f;
+        p->scale_y = 6.0f;
+        p->scale_z = 6.0f;
+        p->scale_x *= 1.5f;
         if (i != 0) {
-            p->unk_024 = wk->unk_024;
-            p->unk_08B = 1;
+            p->obj_prio = wk->obj_prio;
+            p->sort_prio = 1;
             M2C_FIELD(p, u8 *, 0x21) = 0xBA;
         } else {
-            p->unk_024 = wk->unk_024;
-            p->unk_08B = -1;
+            p->obj_prio = wk->obj_prio;
+            p->sort_prio = -1;
             M2C_FIELD(p, u8 *, 0x21) = 0xB2;
         }
-        p->unk_088 = M2C_FIELD(p, u8 *, 0x21);
+        p->model_id = M2C_FIELD(p, u8 *, 0x21);
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
         ef_tame_pos_set(p);
         p->dir = 0;
-        p->unk_0AC = 0;
+        p->ang_z = 0;
         p->alpha_bits = 0x3F800000;
         p->disp_flags |= 0x40;
-        p->unk_026 = 4;
-        p->unk_027 = 1;
+        p->blend_src = 4;
+        p->blend_dst = 1;
     }
 }
 
@@ -382,53 +382,53 @@ static void ef_tame_move(PLW *wk) {
     s16 temp_a0;
     s8 st;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     own = wk->owner;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         /* fallthrough */
     case 1:
         if (own->char_id != wk->char_id) {
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 0;
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 0;
             break;
         }
         if (wk->unk_023 != 0) {
-            wk->unk_024 = own->unk_024;
-            wk->unk_08B = 1;
+            wk->obj_prio = own->obj_prio;
+            wk->sort_prio = 1;
         } else {
-            wk->unk_024 = own->unk_024;
-            wk->unk_08B = -1;
+            wk->obj_prio = own->obj_prio;
+            wk->sort_prio = -1;
         }
         wk->timer = wk->timer + 1;
         if (wk->timer >= wk->timer2) {
             wk->timer = 0;
         }
         ef_tame_pos_set(wk);
-        if ((own->unk_004 == 1) && (own->unk_005 == 0) && (own->unk_006 == 0xB)) {
+        if ((own->routine_0 == 1) && (own->routine_1 == 0) && (own->routine_2 == 0xB)) {
             if (wk->unk_023 == 0) {
                 temp_a0 = own->sp_gauge;
                 if (temp_a0 >= 0x50) {
-                    wk->unk_04C = 4.0f;
+                    wk->scale_y = 4.0f;
                 } else if (temp_a0 >= 0x28) {
-                    wk->unk_04C = 2.0f;
+                    wk->scale_y = 2.0f;
                 } else if (temp_a0 >= 0x14) {
-                    wk->unk_04C = 1.0f;
+                    wk->scale_y = 1.0f;
                 } else if (temp_a0 >= 0xA) {
-                    wk->unk_04C = 0.5f;
+                    wk->scale_y = 0.5f;
                 } else {
-                    wk->unk_04C = 0.0f;
+                    wk->scale_y = 0.0f;
                 }
-                wk->unk_04C *= 1.4f;
+                wk->scale_y *= 1.4f;
             }
-            wk->unk_088 = (u8) wk->unk_021 + wk->timer;
+            wk->model_id = (u8) wk->unk_021 + wk->timer;
             M2C_FIELD(wk, u8 **, 0x2C) = model_work + 0x20;
             break;
         }
-        wk->unk_004 = wk->unk_004 + 1;
-        wk->unk_002 = 0;
+        wk->routine_0 = wk->routine_0 + 1;
+        wk->disp_on = 0;
         break;
     case 2:
         CpSnd_cm_vo_Req(own, 0x43);
@@ -528,13 +528,13 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
         M2C_FIELD(n, void **, 0x10) = (void *) ef_gcancel_move;
         n->owner = wk;
         n->char_id = wk->char_id;
-        n->unk_08C = wk->slot;
+        n->pl_slot = wk->slot;
         n->disp_flags = 0x10;
         n->unk_020 = i;
         n->unk_023 = i;
         n->timer = 0;
         n->unk_022 = j;
-        n->unk_024 = 0;
+        n->obj_prio = 0;
         if (i != 0) {
             n->timer2 = 0xB;
             M2C_FIELD(n, u8 *, 0x21) = 0xD5;
@@ -542,25 +542,25 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
             n->timer2 = 0xB;
             M2C_FIELD(n, u8 *, 0x21) = 0x8A;
         }
-        n->unk_088 = M2C_FIELD(n, u8 *, 0x21);
+        n->model_id = M2C_FIELD(n, u8 *, 0x21);
         M2C_FIELD(n, u8 **, 0x2C) = model_work + 0x20;
         n->pos_x = wk->pos_x + ((wk->dir != 0) ? -x : x);
         n->pos_y = wk->pos_y + y;
-        n->unk_048_bits = 0x3F800000;
-        n->unk_04C_bits = 0x3F800000;
-        n->unk_050_bits = 0x3F800000;
+        n->scale_x_bits = 0x3F800000;
+        n->scale_y_bits = 0x3F800000;
+        n->scale_z_bits = 0x3F800000;
         n->dir = wk->dir;
         n->disp_flags = n->disp_flags | 0x400;
-        n->scale_z_bits = 0x3F800000;
-        n->scale_y_bits = 0x3F800000;
-        n->scale_x_bits = 0x3F800000;
+        n->color_b_bits = 0x3F800000;
+        n->color_g_bits = 0x3F800000;
+        n->color_r_bits = 0x3F800000;
         n->disp_flags = n->disp_flags | 0x40;
-        n->unk_026 = 4;
-        n->unk_027 = 1;
+        n->blend_src = 4;
+        n->blend_dst = 1;
         if ((s8) i == 2) {
-            n->unk_0AC = 0x2000;
+            n->ang_z = 0x2000;
         } else {
-            n->unk_0AC = 0;
+            n->ang_z = 0;
         }
         i = (s8) (i + 1);
         j += 2;

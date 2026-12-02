@@ -54,7 +54,7 @@ void pl1f_win2(PLW *wk) {
     } else {
         CpSnd_pl_vo_Req(wk, 0x12);
     }
-    pl_char_set(wk, 0, win_chr_tbl__57_003F0C28[wk->unk_1D9] + 0x2C);
+    pl_char_set(wk, 0, win_chr_tbl__57_003F0C28[wk->win_pose] + 0x2C);
 }
 
 void pl1f_win3(PLW *wk) {
@@ -97,9 +97,9 @@ void pl1f_appear1(PLW *wk) {
 void pl1f_appear2();
 void pl1f_appear2(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 0;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 0;
         wk->step = 0;
         wk->unk_1B4[0] = 0;
         pl_char_set(wk, 0, 0);
@@ -115,16 +115,16 @@ extern void (*pl1f_sp_tbl__101[2])();
 void pl1f_atck();
 void pl1f_atck(PLW *wk) {
     if ((u8) wk->unk_1F8[0] == 0) {
-        wk->unk_1B7 = 0;
-        if ((u8) wk->unk_1F9 == 0) {
+        wk->crouch = 0;
+        if ((u8) wk->is_kick == 0) {
             pl1f_np_tbl__99[wk->step]();
             return;
         }
         pl1f_nk_tbl__100[wk->step]();
         return;
     }
-    wk->unk_1B7 = 1;
-    if ((u8) wk->unk_1F9 == 0) {
+    wk->crouch = 1;
+    if ((u8) wk->is_kick == 0) {
         pl1f_sp_tbl__101[wk->step]();
         return;
     }
@@ -285,12 +285,12 @@ void pl1f_jatck_set(PLW *wk) {
 
     wk->step = 3;
     temp_a2 = wk->strength;
-    if ((temp_a2 == 0) && ((u8) wk->unk_1F9 != 0) && ((wk->lever_act & 0xF) == 8)) {
+    if ((temp_a2 == 0) && ((u8) wk->is_kick != 0) && ((wk->lever_act & 0xF) == 8)) {
         pl_atck_nml(wk, 0x1e);
         return;
     }
     if (wk->unk_022 == 0) {
-        if ((u8) wk->unk_1F9 == 0) {
+        if ((u8) wk->is_kick == 0) {
             switch (temp_a2) {                      /* switch 1; irregular */
             case 0:                                 /* switch 1 */
                 pl_atck_nml(wk, 0x12);
@@ -315,7 +315,7 @@ void pl1f_jatck_set(PLW *wk) {
                 break;
             }
         }
-    } else if ((u8) wk->unk_1F9 == 0) {
+    } else if ((u8) wk->is_kick == 0) {
         switch (temp_a2) {                          /* switch 3; irregular */
         case 0:                                     /* switch 3 */
             pl_atck_nml(wk, 0x18);
@@ -388,7 +388,7 @@ static s32 cmd_yaotome_ck_0022E7F0(PLW *arg0) {
             pl_super_set(arg0);
             arg0->sp_id = 6;
             arg0->dir = (s8) arg0->opp_dir;
-            arg0->unk_1AF = 1;
+            arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);
             return 1;
         }
@@ -593,7 +593,7 @@ void pl1f_sp01(PLW *wk) {
 
     if (wk->frm_03 == 0) {
         wk->step++;
-        wk->unk_157 = 1;
+        wk->air_flag = 1;
         pl_jump_sd(wk);
         ef_jmp_set(wk);
     } else if (wk->frm_03 == 2) {
@@ -618,9 +618,9 @@ void pl1f_sp03(PLW *wk) {
     pl_char_move(wk);
     if (land_pos_ck((s32) wk) == 1) {
         wk->step += 1;
-        wk->unk_157 = 0;
+        wk->air_flag = 0;
         land_pos_set(wk);
-        wk->unk_1AF = 0;
+        wk->atck_flag = 0;
         pl_land_sd(wk);
         ef_gr_set(wk, 0, 0);
         pl_char_set(wk, 2, wk->strength + 3);
@@ -645,7 +645,7 @@ void pl1f_sp11(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         pshl11_set(wk, 0);
-        wk->unk_1D6 += 1;
+        wk->shell_cnt += 1;
         wk->step += 1;
     }
 }
@@ -660,8 +660,8 @@ M2C_UNK provoke_gauge_up();
 void pl1f_sp20();
 void pl1f_sp20(PLW *wk) {
     wk->step += 1;
-    wk->unk_1AF = 0;
-    wk->unk_1B7 = 0;
+    wk->atck_flag = 0;
+    wk->crouch = 0;
     provoke_gauge_up();
     pl_char_set(wk, 2, 9);
 }
@@ -675,8 +675,8 @@ void pl1f_sp3(PLW *wk) {
 
 void pl1f_sp30(PLW *wk) {
     wk->step += 1;
-    wk->unk_1AF = 0;
-    wk->unk_1B7 = 0;
+    wk->atck_flag = 0;
+    wk->crouch = 0;
     pl_char_set(wk, 2, 0xA);
 }
 
@@ -739,7 +739,7 @@ void pl1f_sp40(PLW *wk) {
     wk->acc_y = 0;
     super_add(wk, 4);
     if (wk->is_cpu != 0) {
-        wk->wait_timer = (s16) (wk->unk_49A & 0xF);
+        wk->wait_timer = (s16) (wk->em_arg0 & 0xF);
     }
     pl_char_set(wk, 2, wk->strength + 0xC);
 }
@@ -819,7 +819,7 @@ void pl1f_sp420(PLW *arg0) {
     if (arg0->frm_03 != 0) {
         M2C_FIELD(temp_v1, u8 *, 2) += 1;
         rekka1f_rate_set();
-        arg0->unk_153 = 0;
+        arg0->hit_flag = 0;
     }
     pl_char_move(arg0);
 }
@@ -834,8 +834,8 @@ void pl1f_sp421(PLW *wk) {
         pl_rate_add_x(wk, p, temp_a2);
     } else {
         p[2] += 1;
-        if (wk->unk_153 == 1) {
-            temp_a2->unk_183 = 0;
+        if (wk->hit_flag == 1) {
+            temp_a2->juggle_cnt = 0;
         }
     }
     pl_char_move(wk);
@@ -907,7 +907,7 @@ void pl1f_sp432(PLW *wk) {
     u8 *w = (u8 *) wk + 0x3C0;
     pl_jump_sub();
     if (land_pos_ck((s32) wk) == 1) {
-        wk->unk_157 = 0;
+        wk->air_flag = 0;
         land_pos_set(wk);
         w[2] += 1;
         pl_char_set(wk, 2, wk->strength + 0x15);
@@ -930,7 +930,7 @@ void rekka1f_rate_set(s32 a0) {
 void rekka1f_rate_set2(PLW *wk) {
     u8 temp_v1;
 
-    wk->unk_157 = 1;
+    wk->air_flag = 1;
     temp_v1 = wk->strength;
     switch (temp_v1) {                              /* irregular */
     case 0:
@@ -1013,7 +1013,7 @@ void pl1f_sp54();
 void pl1f_sp54(PLW *wk) {
     s8 temp_v0;
 
-    temp_v0 = wk->unk_153;
+    temp_v0 = wk->hit_flag;
     if (temp_v0 != 0) {
         if (temp_v0 < 0) {
             wk->step = 5;
@@ -1118,15 +1118,15 @@ void pl1f_sp63(PLW *wk) {
         pl_char_move(wk);
     }
     pl_rate_add_x(wk);
-    temp_v1 = wk->unk_153;
+    temp_v1 = wk->hit_flag;
     if (temp_v1 != 0) {
         if (temp_v1 == 1) {
             wk->step += 1;
             ok_catch(wk);
-            temp_s1->unk_157 = 0;
-            temp_s1->unk_1D2 = 0;
-            temp_s1->unk_1B7 = 0;
-            wk->unk_140 = 1;
+            temp_s1->air_flag = 0;
+            temp_s1->down_flag = 0;
+            temp_s1->crouch = 0;
+            wk->invuln_flag = 1;
             pl_char_set(wk, 2, wk->strength + 0x2C);
             return;
         }
@@ -1176,7 +1176,7 @@ void pl1f_sp65(PLW *wk) {
     u8 temp_a0_2;
 
     pl_char_move(wk);
-    if ((wk->unk_15E == 0) && (wk->frm_03 == 2)) {
+    if ((wk->catch_state == 0) && (wk->frm_03 == 2)) {
         wk->frm_03 = 0;
         ok_catch(wk);
     }
@@ -1209,7 +1209,7 @@ void pl1f_sp65(PLW *wk) {
         wk->step = 7;
         wk->frm_03 = 0;
         cam_shake_set(1U);
-        wk->unk_140 = 0;
+        wk->invuln_flag = 0;
         temp_a0_2 = wk->strength;
         switch (temp_a0_2) {
         case 0:
@@ -1370,8 +1370,8 @@ void pl1f_sp73(PLW *wk) {
         wk->step += 1;
     } else {
         if (wk->frm_03 == 0) {
-            if (wk->unk_157 == 0) {
-                wk->unk_157 = 1;
+            if (wk->air_flag == 0) {
+                wk->air_flag = 1;
                 ef_jmp_set(wk);
             }
             pl_rate_add_y(wk);
@@ -1404,10 +1404,10 @@ void pl1f_sp75(PLW *wk) {
     pl_rate_add_y();
     if (land_pos_ck((s32) wk) == 1) {
         wk->step += 1;
-        wk->unk_157 = 0;
+        wk->air_flag = 0;
         ef_gr_set(wk, 0, 0);
         land_pos_set(wk);
-        wk->unk_1AF = 0;
+        wk->atck_flag = 0;
         pl_char_set(wk, 2, wk->strength + 0x41);
         return;
     }

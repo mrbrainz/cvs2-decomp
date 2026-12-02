@@ -47,17 +47,17 @@ void scr_main(void *arg0) {
     if ((u8)player_work[0].unk_1B1[1] != 0 || (u8)player_work[1].unk_1B1[1] != 0) {
         return;
     }
-    if (player_work[0].unk_15E == 0 || player_work[1].unk_15E == 0) {
+    if (player_work[0].catch_state == 0 || player_work[1].catch_state == 0) {
         x1 = player_work[0].pos_x;
         x2 = player_work[1].pos_x;
-    } else if (player_work[0].unk_15E == 1) {
+    } else if (player_work[0].catch_state == 1) {
         x1 = player_work[0].pos_x;
         x2 = x1;
     } else {
         x1 = player_work[1].pos_x;
         x2 = x1;
     }
-    if (player_work[0].unk_157 != 0 || player_work[1].unk_157 != 0) {
+    if (player_work[0].air_flag != 0 || player_work[1].air_flag != 0) {
         y1 = player_work[0].pos_y;
         y2 = player_work[1].pos_y;
     } else {

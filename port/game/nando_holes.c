@@ -36,9 +36,9 @@ void nando_calc(s32);
 __attribute__((weak)) void combo_nando(PLW *wk) {
     PLW *opp = wk->opp;
     s8 state;
-    if (nando_check_ck(wk) || wk->combo_cnt < 2 || opp->unk_004 != 1 ||
-        opp->unk_005) return;
-    state = opp->unk_006;
+    if (nando_check_ck(wk) || wk->combo_cnt < 2 || opp->routine_0 != 1 ||
+        opp->routine_1) return;
+    state = opp->routine_2;
     if (state != 7) return;
     if (state != 5) return;
     nando_calc(2);

@@ -79,7 +79,7 @@ s32 arg1;
 
     if (CS_Option_Work.unk_00[0xC] != 0) {
         temp_v0 = get_2d_pan(arg0);
-        sdRequestN(0x11, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, (s32) arg0->unk_08C);
+        sdRequestN(0x11, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, (s32) arg0->pl_slot);
     }
 }
 
@@ -119,7 +119,7 @@ void CpSnd_wk_vo_Req(PLW *wk, s32 arg1) {
 
     if (CS_Option_Work.unk_00[0xC] != 0) {
         pan = get_2d_pan(wk);
-        no = wk->unk_08C;
+        no = wk->pl_slot;
         pan = (pan & 0xFFFF) / 24;
         ch = no + 3;
         sdRequestN(ch + (ch * 0x10), arg1 & 0xFF, pan & 0xF, no);
@@ -211,17 +211,17 @@ void CreditSd(PLW *wk) {
 
 void pl_die1_sd();
 void pl_die1_sd(PLW *wk) {
-    if (wk->unk_1F7 == 0) {
+    if (wk->ko_state == 0) {
         pl_all_stop();
-        wk->unk_1F7 = 1;
+        wk->ko_state = 1;
     }
 }
 
 void pl_die2_sd();
 void pl_die2_sd(PLW *wk) {
-    if (wk->unk_1F7 == 0) {
+    if (wk->ko_state == 0) {
         pl_all_stop();
-        wk->unk_1F7 = 1;
+        wk->ko_state = 1;
     }
 }
 
@@ -457,9 +457,9 @@ s32 pl_jump_sd(PLW *arg0) {
     s32 var_v0;
 
     if (*((u8 *)Cos_Player_tbl + arg0->char_id) != 0) {
-        CpSnd_cm_vo_Req(arg0, (u8)((arg0->unk_159 == 1) ? 0x3C : 0x3A));
+        CpSnd_cm_vo_Req(arg0, (u8)((arg0->jump_type == 1) ? 0x3C : 0x3A));
     } else {
-        CpSnd_cm_vo_Req(arg0, (u8)((arg0->unk_159 == 1) ? 0x3D : 0x3B));
+        CpSnd_cm_vo_Req(arg0, (u8)((arg0->jump_type == 1) ? 0x3D : 0x3B));
     }
     var_v0 = water_sd_ck(arg0);
     if (var_v0 != 0) {
@@ -473,7 +473,7 @@ s32 pl_land_sd(PLW *arg0) {
     s32 var_v0;
     s32 var_v0_2;
 
-    if (arg0->unk_159 == 1) {
+    if (arg0->jump_type == 1) {
         var_v0_2 = 0x41;
     } else {
         var_v0_2 = 0x40;

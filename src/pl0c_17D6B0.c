@@ -49,7 +49,7 @@ void pl0c_eff_init(PLW *wk) {
     u8 *temp_a2;
     u8 *temp_t0;
 
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     temp_a3 = wk->owner;
     wk->cd = temp_a3->cd;
     temp_t0 = temp_a3->cd->anim;
@@ -58,9 +58,9 @@ void pl0c_eff_init(PLW *wk) {
     wk->unk_0A5[0] = 1;
     temp_a1 = temp_a3->disp_prio;
     wk->disp_prio = temp_a1;
-    wk->unk_002 = 0;
-    wk->unk_026 = 4;
-    wk->unk_027 = 5;
+    wk->disp_on = 0;
+    wk->blend_src = 4;
+    wk->blend_dst = 5;
     pl0c_eff_move();
 }
 

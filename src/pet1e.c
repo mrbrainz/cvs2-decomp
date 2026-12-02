@@ -49,11 +49,11 @@ static void efct_set_001AEBA0(PLW *wk) {
         temp_v0->owner = wk;
         wk->link = temp_v0;
         temp_v0->char_id = wk->char_id;
-        temp_v0->unk_000 = -1;
-        temp_v0->unk_08C = wk->slot;
-        temp_v0->unk_08E = 0;
-        temp_v0->unk_024 = wk->unk_024;
-        temp_v0->unk_08B = wk->unk_08B + 1;
+        temp_v0->work_status = -1;
+        temp_v0->pl_slot = wk->slot;
+        temp_v0->is_square = 0;
+        temp_v0->obj_prio = wk->obj_prio;
+        temp_v0->sort_prio = wk->sort_prio + 1;
         temp_v0->disp_flags = wk->disp_flags;
         *(struct effect_vec4 *)((u8 *)temp_v0 + 0x60) = *(struct effect_vec4 *)((u8 *)wk + 0x60);
         *(struct effect_vec3 *)((u8 *)temp_v0 + 0x48) = *(struct effect_vec3 *)((u8 *)wk + 0x48);
@@ -71,7 +71,7 @@ static void pet1e_move(PLW *wk) {
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
     if ((u8) temp_a2->unk_1A3[1] == 0) {
-        pet1e_jmp_tbl__48[wk->unk_004](wk);
+        pet1e_jmp_tbl__48[wk->routine_0](wk);
     }
 }
 
@@ -83,27 +83,27 @@ void pet1e_int(PLW *wk, PLW *arg1) {
     s32 tmp;
     s16 py;
 
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = arg1->cd;
     wk->unk_022 = 0;
     pet1e_char_set2(wk, 3);
-    wk->scale_z_bits = 0x3F800000;
-    wk->scale_y_bits = 0x3F800000;
-    wk->scale_x_bits = 0x3F800000;
+    wk->color_b_bits = 0x3F800000;
+    wk->color_g_bits = 0x3F800000;
+    wk->color_r_bits = 0x3F800000;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = arg1->disp_prio;
     wk->dir = arg1->dir;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&arg1->pos_fx_x;
-    tmp = fptosi(128.0f * wk->unk_04C);
+    tmp = fptosi(128.0f * wk->scale_y);
     py = wk->pos_y;
     wk->pos_y = py + tmp;
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 5;
+    wk->blend_src = 4;
+    wk->blend_dst = 5;
     M2C_FIELD(arg1, s16 *, 0x3CE) = 0;
     pet1e_mov((s32) wk, (s32) arg1, (s32) py);
 }
@@ -117,29 +117,29 @@ void pet1e_mov(s32 arg0, s32 arg1, s32 arg2) {
     wk = (PLW *)arg0;
     other = (PLW *)arg1;
     if (wk->char_id != other->char_id) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         pet1e_ers();
         return;
     }
-    if (wk->unk_005 != 6) {
+    if (wk->routine_1 != 6) {
         if (special_req_ck() == 1) {
             return;
         }
     }
-    wk->unk_002 = other->unk_002;
+    wk->disp_on = other->disp_on;
     if (M2C_FIELD(other, u8 *, 0x18A) == 5) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
     }
     wk->disp_flags = other->disp_flags;
     *(V4f *)&wk->alpha = *(V4f *)&other->alpha;
-    wk->unk_024 = other->unk_024;
-    pet1e_mv_jmp__59[wk->unk_005](wk, other);
+    wk->obj_prio = other->obj_prio;
+    pet1e_mv_jmp__59[wk->routine_1](wk, other);
 }
 
 extern void (*pet1e_mv00_jmp__72[2])();
 void pet1e_mv00();
 void pet1e_mv00(PLW *wk) {
-    pet1e_mv00_jmp__72[wk->unk_006]();
+    pet1e_mv00_jmp__72[wk->routine_2]();
 }
 
 static void prio_sub(PLW *wk, s32 unused, s32 arg2);
@@ -177,8 +177,8 @@ void mv00_01(PLW *arg0, PLW *arg1) {
     s32 temp_s2;
 
     arg0->dir = (s8) arg1->dir;
-    if (arg1->unk_005 == 4) {
-        if (arg1->unk_1D9 == 3) {
+    if (arg1->routine_1 == 4) {
+        if (arg1->win_pose == 3) {
             arg0->dir = (s8) (arg1->dir ^ 1);
         }
     }
@@ -200,7 +200,7 @@ void mv00_01(PLW *arg0, PLW *arg1) {
         pl1e_rate_sub(arg0, 0x78);
     }
     temp_s2 = arg0->pos_x - arg1->pos_x;
-    temp_f20 = arg0->unk_048;
+    temp_f20 = arg0->scale_x;
     if ((temp_s2 <= (s16) (s32)(96.0f * temp_f20)) && (temp_s2 >= (s16) (s32)(-96.0f * temp_f20))) {
     } else {
         action_set(arg0, 2);
@@ -211,7 +211,7 @@ void mv00_01(PLW *arg0, PLW *arg1) {
 extern void (*pet1e_mv01_jmp__117[2])();
 void pet1e_mv01();
 void pet1e_mv01(PLW *wk) {
-    pet1e_mv01_jmp__117[wk->unk_006]();
+    pet1e_mv01_jmp__117[wk->routine_2]();
 }
 
 void mv01_01(PLW *wk, void *arg1);
@@ -221,16 +221,16 @@ void mv01_00(PLW *arg0, PLW *arg1);
 void mv01_00(PLW *arg0, PLW *arg1) {
     s32 rate_idx;
 
-    arg0->unk_006 += 1;
+    arg0->routine_2 += 1;
     arg0->dir = arg1->dir;
     pet1e_char_set(arg0, 0xB);
     arg0->link = pshl1e_set(arg0, 0, 0);
     CpSnd_pl_vo_Req(arg1, 0x29);
     pl_rate_clr(arg0);
 
-    rate_idx = arg0->unk_025;
+    rate_idx = arg0->pal_id;
     arg0->vel_x = mv01_00_rate_t[rate_idx].f0;
-    arg0->vel_y = mv01_00_rate_t[arg0->unk_025].f1;
+    arg0->vel_y = mv01_00_rate_t[arg0->pal_id].f1;
 
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
@@ -284,7 +284,7 @@ void mv02_01(PLW *arg0, PLW *arg1) {
         pl1e_rate_sub(arg0, 0x12C);
     }
     if (*flag == 0) {
-        temp_f20 = arg0->unk_048;
+        temp_f20 = arg0->scale_x;
         temp_s3 = arg0->pos_x - arg1->pos_x;
         if ((temp_s3 > (s16) (s32)(80.0f * temp_f20)) || (temp_s3 < (s16) (s32)(-80.0f * temp_f20))) {
             *flag = 1;
@@ -302,25 +302,25 @@ void mv02_01(PLW *arg0, PLW *arg1) {
 }
 
 void pet1e_mv03(PLW *wk) {
-    pet1e_mv03_jmp__168[wk->unk_006]();
+    pet1e_mv03_jmp__168[wk->routine_2]();
 }
 
 void mv03_01(void *arg0, void *arg1);
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } mv03_00_rate_t[];
 void mv03_00(PLW *arg0, void *arg1);
 void mv03_00(PLW *arg0, void *arg1) {
-    arg0->unk_006 += 1;
+    arg0->routine_2 += 1;
     arg0->dir = M2C_FIELD(arg1, s8 *, 0xA4);
     pet1e_char_set(arg0, 9);
-    arg0->vel_x = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f0;
-    arg0->acc_x = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f1;
-    arg0->vel_y = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f2;
-    arg0->acc_y = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f3;
+    arg0->vel_x = mv03_00_rate_t[(*(&arg0->pal_id + (0)))].f0;
+    arg0->acc_x = mv03_00_rate_t[(*(&arg0->pal_id + (0)))].f1;
+    arg0->vel_y = mv03_00_rate_t[(*(&arg0->pal_id + (0)))].f2;
+    arg0->acc_y = mv03_00_rate_t[(*(&arg0->pal_id + (0)))].f3;
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
         arg0->acc_x = -arg0->acc_x;
     }
-    arg0->unk_021 = (*(&arg0->unk_025 + (0)));
+    arg0->unk_021 = (*(&arg0->pal_id + (0)));
     arg0->link = pshl1e_set(arg0, 1, 0);
     CpSnd_wk_vo_Req(arg0, 0x2A);
     CpSnd_wk_vo_Req(arg0, 0x2B);
@@ -368,7 +368,7 @@ void mv03_02(PLW *wk, PLW *other) {
     if (wk->timer2-- == 0) {
         wk->timer2 = 1;
         pos.f = *(V3f *)&opp->pos_fx_x;
-        pos.h[3] += (s16)(64.0f * wk->unk_04C);
+        pos.h[3] += (s16)(64.0f * wk->scale_y);
         wk->unk_022 = pl1e_get_dir((u8 *)wk + 0x3C, (M2C_UNK *)&pos);
         d = wk->unk_022;
         if ((s8)(-d & 0x1F) - 0x10 < 0) {
@@ -421,7 +421,7 @@ void pet1e_mv04(void *arg0, void *arg1) {
 
 void mv04_00(PLW *wk, PLW *other);
 void mv04_00(PLW *wk, PLW *other) {
-    wk->unk_006 += 1;
+    wk->routine_2 += 1;
     prio_sub(wk, (s32) other, 0);
     wk->dir = other->dir;
     mv04_01(wk, other);
@@ -439,16 +439,16 @@ void mv04_01(PLW *wk, PLW *other) {
 
     ef_char_move();
     pos.f = *(V3f *)&other->pos_fx_x;
-    sc = wk->unk_048;
+    sc = wk->scale_x;
     x = fptosi((f32)pos.h[1] + (f32)tomari_pos_t[4] * sc);
     if (basho_ck2(wk, x, fptosi((f32)other->ground_y + (f32)tomari_pos_t[5] * sc)) == 0) {
         pet1e_pos_set(wk, other, &pos, 4);
-        pos.h[3] = other->ground_y + fptosi((f32)tomari_pos_t[5] * wk->unk_04C);
+        pos.h[3] = other->ground_y + fptosi((f32)tomari_pos_t[5] * wk->scale_y);
         wk->unk_022 = pl1e_get_dir((u8 *)wk + 0x3C, (M2C_UNK *)&pos);
         pl1e_rate_sub(wk, 0x17C);
     }
     if (other->unk_3C8[0] != 0) {
-        wk->unk_006 += 1;
+        wk->routine_2 += 1;
         pet1e_char_set(wk, 7);
     }
 }
@@ -489,15 +489,15 @@ void mv05_00(PLW *arg0, PLW *arg1);
 void mv05_00(PLW *arg0, PLW *arg1) {
     s32 d;
 
-    arg0->unk_006 += 1;
+    arg0->routine_2 += 1;
     prio_sub(arg0, (s32) arg1, 0);
     arg0->dir = arg1->dir;
-    arg0->unk_025 = arg1->strength;
+    arg0->pal_id = arg1->strength;
     arg0->vel_x = 0xC0000;
     arg0->acc_x = -0x20000;
     arg0->vel_y = -0x48000;
     arg0->acc_y = 0;
-    d = arg0->pos_y - (s16) (s32)((f32) M2C_FIELD(arg1, s16 *, 0x20E) + 64.0f * arg0->unk_04C);
+    d = arg0->pos_y - (s16) (s32)((f32) M2C_FIELD(arg1, s16 *, 0x20E) + 64.0f * arg0->scale_y);
     arg0->vel_y = -((d / 10) << 0x10);
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
@@ -516,19 +516,19 @@ void mv05_01(PLW *arg0, PLW *arg1) {
     ef_char_move(arg0);
     pl_rate_add(arg0);
     temp_s2 = arg1->ground_y;
-    temp_f2 = arg0->unk_04C;
+    temp_f2 = arg0->scale_y;
     lim = temp_s2;
     lim += 64.0f * temp_f2;
     if ((f32) arg0->pos_y <= lim) {
         arg0->pos_y = temp_s2 + fptosi(48.0f * temp_f2);
-        arg0->unk_006 += 1;
+        arg0->routine_2 += 1;
         pet1e_char_set(arg0, 0xF);
         pl_rate_clr(arg1);
-        arg0->vel_x = mv05_01_rate_t[arg0->unk_025];
+        arg0->vel_x = mv05_01_rate_t[arg0->pal_id];
         if (arg0->dir != 0) {
             arg0->vel_x = -arg0->vel_x;
         }
-        arg0->timer = mv05_01_time_t[arg0->unk_025];
+        arg0->timer = mv05_01_time_t[arg0->pal_id];
         arg0->link = pshl1e_set(arg0, 2, 0);
         CpSnd_wk_vo_Req(arg0, 0x29);
         arg0->unk_08F = 0;
@@ -588,11 +588,11 @@ void mv06_01(PLW *wk, void *arg1) {
     ef_char_move(wk);
     pl_rate_add_y(wk);
     temp_s1 = M2C_FIELD(arg1, s16 *, 0x20E);
-    temp_f2 = wk->unk_04C;
+    temp_f2 = wk->scale_y;
     if (((f32) temp_s1 + (192.0f * temp_f2)) <= (f32) wk->pos_y) {
         wk->pos_y = temp_s1 + fptosi(208.0f * temp_f2);
-        wk->unk_006 += 1;
-        wk->unk_002 = 0;
+        wk->routine_2 += 1;
+        wk->disp_on = 0;
     }
 }
 
@@ -608,7 +608,7 @@ void mv06_02(void *arg0, void *arg1) {
 extern void (*pet1e_mv07_jmp__306[])();
 void pet1e_mv07();
 void pet1e_mv07(PLW *wk) {
-    pet1e_mv07_jmp__306[wk->unk_006]();
+    pet1e_mv07_jmp__306[wk->routine_2]();
 }
 
 void mv07_01(void *arg0, M2C_UNK arg1);
@@ -649,7 +649,7 @@ void mv07_03(PLW *wk) {
 extern void (*pet1e_mv08_jmp__331[])();
 void pet1e_mv08();
 void pet1e_mv08(PLW *wk) {
-    pet1e_mv08_jmp__331[wk->unk_006]();
+    pet1e_mv08_jmp__331[wk->routine_2]();
 }
 
 void mv08_01(void *arg0, M2C_UNK arg1);
@@ -690,7 +690,7 @@ void mv08_03(PLW *wk) {
 extern void (*pet1e_mv09_jmp__356[])();
 void pet1e_mv09();
 void pet1e_mv09(PLW *wk) {
-    pet1e_mv09_jmp__356[wk->unk_006]();
+    pet1e_mv09_jmp__356[wk->routine_2]();
 }
 
 typedef struct {
@@ -703,7 +703,7 @@ void mv09_00(PLW *wk, void *src);
 void mv09_00(PLW *wk, void *src) {
     Mv09Pos pos;
 
-    wk->unk_006 += 1;
+    wk->routine_2 += 1;
     wk->dir = M2C_FIELD(src, s8 *, 0xA4);
     pet1e_char_set(wk, 0xE);
     prio_sub(wk, (s32)src, 1);
@@ -718,7 +718,7 @@ void mv09_01(PLW *wk, s8 *arg1) {
         ef_char_move(wk);
         t = (arg1[0xB0] != 0) ^ 1;
         if (t == 1) {
-            wk->unk_006 += 1;
+            wk->routine_2 += 1;
             pet1e_char_set(wk, 0x10);
         }
     }
@@ -792,13 +792,13 @@ void mv0a_03(PLW *wk, void *arg1)
   *(V3f *)((u8 *)wk + 0x3C) = *(V3f *)((u8 *)arg1 + 0x3C);
   if (wk->dir == 0)
   {
-    wk->pos_x = wk->pos_x + fptosi(wk->unk_048 * ((f32) foot_yure_t.v_s8[(*((s8 *) (((s8 *) arg1) + 0xB1))) * 2]));
+    wk->pos_x = wk->pos_x + fptosi(wk->scale_x * ((f32) foot_yure_t.v_s8[(*((s8 *) (((s8 *) arg1) + 0xB1))) * 2]));
   }
   else
   {
-    wk->pos_x = wk->pos_x - fptosi(wk->unk_048 * ((f32) foot_yure_t.v_s8[(*((s8 *) (((s8 *) arg1) + 0xB1))) * 2]));
+    wk->pos_x = wk->pos_x - fptosi(wk->scale_x * ((f32) foot_yure_t.v_s8[(*((s8 *) (((s8 *) arg1) + 0xB1))) * 2]));
   }
-  wk->pos_y = wk->pos_y + fptosi(wk->unk_04C * ((f32) foot_yure_t.v_s8[((*((s8 *) (((s8 *) arg1) + 0xB1))) * 2) + 1]));
+  wk->pos_y = wk->pos_y + fptosi(wk->scale_y * ((f32) foot_yure_t.v_s8[((*((s8 *) (((s8 *) arg1) + 0xB1))) * 2) + 1]));
   if ((*((s8 *) (((s8 *) wk) + 0xB3))) < 0)
   {
     switch (foot_char_t[Rnd() & 0x1F])
@@ -827,22 +827,22 @@ void mv0a_03(PLW *wk, void *arg1)
 extern void (*pet1e_mv0b_jmp__423[2])();
 void pet1e_mv0b();
 void pet1e_mv0b(PLW *wk) {
-    pet1e_mv0b_jmp__423[wk->unk_006]();
+    pet1e_mv0b_jmp__423[wk->routine_2]();
 }
 
 void mv0b_01(PLW *wk, void *arg1);
 extern struct { s32 f0; s32 f1; } mv0b_00_rate_t[];
 void mv0b_00(PLW *arg0, PLW *arg1);
 void mv0b_00(PLW *arg0, PLW *arg1) {
-    arg0->unk_006 += 1;
+    arg0->routine_2 += 1;
     arg0->unk_08F = 0;
     arg0->dir = arg1->dir;
     pet1e_char_set(arg0, 0xB);
     arg0->link = pshl1e_set(arg0, 4, 0);
     CpSnd_pl_vo_Req(arg1, 0x29);
     pl_rate_clr(arg0);
-    arg0->vel_x = mv0b_00_rate_t[arg0->unk_025].f0;
-    arg0->vel_y = mv0b_00_rate_t[arg0->unk_025].f1;
+    arg0->vel_x = mv0b_00_rate_t[arg0->pal_id].f0;
+    arg0->vel_y = mv0b_00_rate_t[arg0->pal_id].f1;
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
     }
@@ -876,7 +876,7 @@ void mv0b_01(PLW *wk, void *arg1) {
 extern void (*pet1e_mv0c_jmp__445[])();
 void pet1e_mv0c();
 void pet1e_mv0c(PLW *wk) {
-    pet1e_mv0c_jmp__445[wk->unk_006]();
+    pet1e_mv0c_jmp__445[wk->routine_2]();
 }
 
 void mv0c_00(void *arg0, M2C_UNK arg1);
@@ -896,11 +896,11 @@ void mv0c_01(PLW *wk, PLW *arg1) {
     ef_char_move(wk);
     *(V3f *) sp40 = *(V3f *) &temp_s0->pos_fx_x;
     if (temp_s0->dir == 0) {
-        sp40[1] += (s16)(6.0f * temp_s0->unk_048);
+        sp40[1] += (s16)(6.0f * temp_s0->scale_x);
     } else {
-        sp40[1] -= (s16)(6.0f * temp_s0->unk_048);
+        sp40[1] -= (s16)(6.0f * temp_s0->scale_x);
     }
-    sp40[3] += (s16)(52.0f * temp_s0->unk_04C);
+    sp40[3] += (s16)(52.0f * temp_s0->scale_y);
     wk->unk_022 = pl1e_get_dir(&wk->pos_fx_x, (M2C_UNK *) sp40);
     pl1e_rate_sub(wk, 0xC8);
     temp_v0 = basho_ck3(wk, arg1);
@@ -910,7 +910,7 @@ void mv0c_01(PLW *wk, PLW *arg1) {
     }
     wk->dir = arg1->dir;
     if (temp_v0 == 1) {
-        wk->unk_006 += 1;
+        wk->routine_2 += 1;
         pet1e_char_set(wk, 0xC);
     }
 }
@@ -929,8 +929,8 @@ void mv0c_03(PLW *wk) {
 }
 
 void pet1e_die(PLW *wk) {
-    wk->unk_004 += 1;
-    wk->unk_002 = 0;
+    wk->routine_0 += 1;
+    wk->disp_on = 0;
     pet1e_ers();
 }
 
@@ -1095,7 +1095,7 @@ static s32 pet1e_foot_ck(PLW *wk, PLW *opp) {
         o->unk_3C9 = 0;
         o->unk_3CE = 0;
         action_set(wk, 0xA);
-        wk->unk_025 = opp->strength;
+        wk->pal_id = opp->strength;
         return 1;
     }
     return 0;
@@ -1153,11 +1153,11 @@ static s32 basho_ck(void *a0, s32 a1, s32 a2) {
     s32 dy;
 
     if (((PLW *) a1)->dir != 0) {
-        px = ((PLW *) a1)->pos_x - (s16) (s32)(((PLW *) a0)->unk_048 * (f32) tomari_pos_t[(u8) a2]);
+        px = ((PLW *) a1)->pos_x - (s16) (s32)(((PLW *) a0)->scale_x * (f32) tomari_pos_t[(u8) a2]);
     } else {
-        px = ((PLW *) a1)->pos_x + (s16) (s32)(((PLW *) a0)->unk_048 * (f32) tomari_pos_t[(u8) a2]);
+        px = ((PLW *) a1)->pos_x + (s16) (s32)(((PLW *) a0)->scale_x * (f32) tomari_pos_t[(u8) a2]);
     }
-    py = ((PLW *) a1)->pos_y + (s32)(((PLW *) a0)->unk_04C * (f32) (&tomari_pos_t[1])[(u8) a2]);
+    py = ((PLW *) a1)->pos_y + (s32)(((PLW *) a0)->scale_y * (f32) (&tomari_pos_t[1])[(u8) a2]);
     dx = ((PLW *) a0)->pos_x - px;
     if (dx < 3 && dx > -3) {
         dy = ((PLW *) a0)->pos_y - py;
@@ -1191,11 +1191,11 @@ static s32 basho_ck3(PLW *arg0, void *arg1) {
 
     t = M2C_FIELD(arg1, PLW **, 0x3D8);
     if (t->dir == 0) {
-        px = t->pos_x + (s16) (6.0f * t->unk_048);
+        px = t->pos_x + (s16) (6.0f * t->scale_x);
     } else {
-        px = t->pos_x - (s16) (6.0f * t->unk_048);
+        px = t->pos_x - (s16) (6.0f * t->scale_x);
     }
-    py = t->pos_y + (s32)(52.0f * t->unk_04C);
+    py = t->pos_y + (s32)(52.0f * t->scale_y);
     dx = arg0->pos_x - px;
     if (dx < 3 && dx > -3) {
         dy = arg0->pos_y - py;
@@ -1214,21 +1214,21 @@ static s32 basho_ck3(PLW *arg0, void *arg1) {
 
 static void prio_sub(PLW *wk, s32 unused, s32 arg2) {
     if (arg2 == 0) {
-        wk->unk_08B = -1;
+        wk->sort_prio = -1;
     } else {
-        wk->unk_08B = 1;
+        wk->sort_prio = 1;
     }
 }
 
 void pet1e_pos_set(PLW *wk, PLW *other, s16 *pos, s32 ix) {
     *(V3f *)pos = *(V3f *)&other->pos_fx_x;
     if (other->dir == 0) {
-        pos[1] = pos[1] + (s32)(wk->unk_048 * (f32)tomari_pos_t[ix]);
+        pos[1] = pos[1] + (s32)(wk->scale_x * (f32)tomari_pos_t[ix]);
     } else {
-        pos[1] = pos[1] - (s32)(wk->unk_048 * (f32)tomari_pos_t[ix]);
+        pos[1] = pos[1] - (s32)(wk->scale_x * (f32)tomari_pos_t[ix]);
     }
     ix++;
-    pos[3] = pos[3] + (s32)(wk->unk_04C * (f32)tomari_pos_t[ix]);
+    pos[3] = pos[3] + (s32)(wk->scale_y * (f32)tomari_pos_t[ix]);
 }
 
 static s32 pet1e_hit_stop_ck(void *arg0) {

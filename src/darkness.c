@@ -83,31 +83,31 @@ static void darkness_eff_main(PLW *wk) {
         Push_work(wk);
         return;
     }
-    wk->unk_024 = own->unk_024;
-    wk->unk_08B = own->unk_08B - 1;
+    wk->obj_prio = own->obj_prio;
+    wk->sort_prio = own->sort_prio - 1;
     wk->disp_flags = own->disp_flags;
     *(struct darkness_v4 *)&wk->alpha = *(struct darkness_v4 *)&own->alpha;
-    *(struct batch_v3 *)&wk->unk_048 = *(struct batch_v3 *)&own->unk_048;
+    *(struct batch_v3 *)&wk->scale_x = *(struct batch_v3 *)&own->scale_x;
     if (special_req_ck(wk) != 0) {
         return;
     }
     *(struct batch_v3 *)&wk->pos_fx_x = *(struct batch_v3 *)&lnk->pos_fx_x;
     if (wk->unk_020 != 0) {
-        wk->pos_y = wk->pos_y + fptosi(128.0f * wk->unk_04C);
+        wk->pos_y = wk->pos_y + fptosi(128.0f * wk->scale_y);
     }
-    r = wk->unk_004;
+    r = wk->routine_0;
     switch (r) {
     case 0:
-        wk->unk_004 = r + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = r + 1;
+        wk->disp_on = 1;
         anim = wk->cd->anim;
         ef_char_set(wk, anim + *(s32 *)(anim + 0xC), 6);
         break;
     case 1:
         ef_char_move(wk);
         if ((s8)wk->frm_flags < 0) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
         }
         break;
     case 2:

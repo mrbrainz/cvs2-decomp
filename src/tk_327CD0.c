@@ -66,7 +66,7 @@ static void tk_bar_mv(PLW *wk) {
         return;
     }
     if (wk->unk_020 != 0) {
-        wk->unk_048 = temp_f1 / 100.0f;
+        wk->scale_x = temp_f1 / 100.0f;
         nfSetColor(0);
         nfSetScale(1.0f, 1.0f);
         sprintf(sp40, anon_89_003DFCF8, fptoui(*temp_s0) & 0xFF);
@@ -226,19 +226,19 @@ static void tk_eff_mv3(PLW *wk) {
     s8 temp_a2;
     PLW *temp_s0;
 
-    temp_a2 = wk->unk_005;
+    temp_a2 = wk->routine_1;
     temp_s0 = wk->link;
     switch (temp_a2) {
     case 0:
-        wk->unk_005 = temp_a2 + 1;
-        wk->unk_030_bits = 0;
+        wk->routine_1 = temp_a2 + 1;
+        wk->pos3d_x_bits = 0;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
     case 2:
-        wk->unk_034 = cursor_pos__152[(u8) temp_s0->unk_008[0]];
+        wk->pos3d_y = cursor_pos__152[(u8) temp_s0->unk_008[0]];
         if ((u8) temp_s0->unk_008[4] == 1) {
-            wk->unk_005 = 3;
+            wk->routine_1 = 3;
             netInit_Cursor(wk);
         } else {
             tk_bright_sub(wk);
@@ -248,14 +248,14 @@ static void tk_eff_mv3(PLW *wk) {
         if ((u8) temp_s0->unk_008[4] == 1) {
             tk_kettei_sub(wk);
         } else {
-            wk->unk_005 = temp_a2 + 1;
+            wk->routine_1 = temp_a2 + 1;
         }
         break;
     case 4:
         if ((u8) temp_s0->unk_008[4] != 0) {
             tk_bright_sub(wk);
         } else {
-            wk->unk_005 = 0;
+            wk->routine_1 = 0;
         }
         break;
     }
@@ -266,32 +266,32 @@ static void tk_eff_mv5(PLW *wk) {
     s8 temp_a1;
     PLW *temp_s0;
 
-    temp_a1 = wk->unk_005;
+    temp_a1 = wk->routine_1;
     temp_s0 = wk->link;
     switch (temp_a1) {
     case 0:
-        wk->unk_005 = temp_a1 + 1;
-        wk->unk_030_bits = 0;
-        wk->unk_002 = 0;
+        wk->routine_1 = temp_a1 + 1;
+        wk->pos3d_x_bits = 0;
+        wk->disp_on = 0;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
         if ((u8) temp_s0->unk_008[4] == 3) {
-            wk->unk_005 = 2;
+            wk->routine_1 = 2;
             netInit_Cursor(wk);
-            wk->unk_002 = 1;
-            wk->unk_030 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
-            wk->unk_034 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
+            wk->disp_on = 1;
+            wk->pos3d_x = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
+            wk->pos3d_y = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
         }
         break;
     case 2:
-        wk->unk_030 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
-        wk->unk_034 = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
+        wk->pos3d_x = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2];
+        wk->pos3d_y = ffcursor_pos__173[(u8) temp_s0->unk_008[1] * 2 + 1];
         if ((u8) temp_s0->unk_008[4] == 4) {
-            wk->unk_005 = 3;
+            wk->routine_1 = 3;
             netInit_Cursor(wk);
         } else if ((u8) temp_s0->unk_008[4] == 0) {
-            wk->unk_005 = 0;
+            wk->routine_1 = 0;
         } else {
             tk_bright_sub(wk);
         }
@@ -372,11 +372,11 @@ s32 nwSetMenu_InputHandleName(u8 *p) {
         if (Net_mode_state == 1 || user_handle_suu == 0) {
             wk = (PLW *) tk_eff_set(1, 0x1C, (s32 *) tk_eff_dummy);
             wk->disp_flags |= 0x10;
-            wk->unk_030 = -141.0f;
-            wk->unk_034 = -189.0f;
-            wk->unk_038 = 1.0f;
-            wk->unk_048 = 1.64f;
-            wk->unk_04C = 1.0f;
+            wk->pos3d_x = -141.0f;
+            wk->pos3d_y = -189.0f;
+            wk->pos3d_z = 1.0f;
+            wk->scale_x = 1.64f;
+            wk->scale_y = 1.0f;
         }
         net_time_disp();
         break;
@@ -548,28 +548,28 @@ static void tk_eff_mv6(PLW *wk) {
     s8 temp_a1;
     PLW *temp_s0;
 
-    temp_a1 = wk->unk_005;
+    temp_a1 = wk->routine_1;
     temp_s0 = wk->link;
     switch (temp_a1) {
     case 0:
-        wk->unk_005 = temp_a1 + 1;
+        wk->routine_1 = temp_a1 + 1;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         if (wk->unk_020 == 0) {
             if ((u8) temp_s0->unk_008[1] == 0) {
-                wk->unk_002 = 1;
+                wk->disp_on = 1;
             }
         } else {
             if ((u8) temp_s0->unk_008[1] != 0) {
-                wk->unk_002 = 1;
+                wk->disp_on = 1;
             }
-            wk->unk_030 = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2];
-            wk->unk_034 = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2 + 1];
+            wk->pos3d_x = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2];
+            wk->pos3d_y = ffcursor_pos[(u8) temp_s0->unk_008[0] * 2 + 1];
         }
         if ((u8) temp_s0->unk_008[4] == 1) {
-            wk->unk_005 = 2;
+            wk->routine_1 = 2;
             netInit_Cursor(wk);
         } else {
             tk_bright_sub(wk);
@@ -579,14 +579,14 @@ static void tk_eff_mv6(PLW *wk) {
         if ((u8) temp_s0->unk_008[4] == 1) {
             tk_kettei_sub(wk);
         } else {
-            wk->unk_005 = 0;
+            wk->routine_1 = 0;
         }
         break;
     case 3:
         if ((u8) temp_s0->unk_008[4] != 0) {
             tk_bright_sub(wk);
         } else {
-            wk->unk_005 = 0;
+            wk->routine_1 = 0;
         }
         break;
     }
@@ -595,34 +595,34 @@ static void tk_eff_mv6(PLW *wk) {
 f32 flSin(f32);
 static void tk_rank_mark(PLW *arg0);
 static void tk_rank_mark(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_002 = 1;
-        arg0->unk_004 = arg0->unk_004 + 1;
+        arg0->disp_on = 1;
+        arg0->routine_0 = arg0->routine_0 + 1;
         arg0->disp_flags = arg0->disp_flags | 0x20;
         arg0->timer = 0;
         M2C_FIELD(arg0, s32 *, 0x60) = 0;
-        arg0->unk_038 = 5.0f;
+        arg0->pos3d_z = 5.0f;
         break;
     case 1:
         arg0->timer = arg0->timer + 1;
         arg0->alpha = flSin(3.1415927f * (360.0f * (f32)((arg0->timer << 14) / 10) / 65536.0f) / 180.0f);
         if (arg0->timer >= 10) {
-            arg0->unk_004 = arg0->unk_004 + 1;
+            arg0->routine_0 = arg0->routine_0 + 1;
             arg0->timer = 0;
         }
         break;
     case 2:
         if (arg0->timer++ >= 30) {
-            arg0->unk_004 = arg0->unk_004 + 1;
+            arg0->routine_0 = arg0->routine_0 + 1;
             arg0->timer = 20;
         }
         break;
     case 3:
         arg0->timer = arg0->timer - 1;
         if (arg0->timer < 0) {
-            arg0->unk_002 = 0;
-            arg0->unk_004 = arg0->unk_004 + 1;
+            arg0->disp_on = 0;
+            arg0->routine_0 = arg0->routine_0 + 1;
         }
         break;
     case 4:
@@ -637,29 +637,29 @@ static void tk_rank_mark2(PLW *wk);
 static void tk_rank_mark2(PLW *wk) {
     s16 temp_v1;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
         temp_v1 = wk->disp_prio - 1;
         wk->disp_prio = temp_v1;
         if (temp_v1 == 0) {
-            wk->unk_002 = 1;
-            wk->unk_004 += 1;
+            wk->disp_on = 1;
+            wk->routine_0 += 1;
             wk->disp_flags |= 0x30;
             wk->timer = 0;
-            wk->unk_038 = rrank_pos[1];
+            wk->pos3d_z = rrank_pos[1];
             wk->alpha = 1.0f;
-            wk->unk_048 = 50.0f;
-            wk->unk_04C = 50.0f;
+            wk->scale_x = 50.0f;
+            wk->scale_y = 50.0f;
             return;
         }
         break;
     case 1:
-        wk->unk_048 -= test_rank[2];
-        wk->unk_04C -= test_rank[2];
-        if (wk->unk_048 <= 1.0f) {
-            wk->unk_004 += 1;
-            wk->unk_048 = 1.0f;
-            wk->unk_04C = 1.0f;
+        wk->scale_x -= test_rank[2];
+        wk->scale_y -= test_rank[2];
+        if (wk->scale_x <= 1.0f) {
+            wk->routine_0 += 1;
+            wk->scale_x = 1.0f;
+            wk->scale_y = 1.0f;
         }
         break;
     case 2:
@@ -705,23 +705,23 @@ static void tk_rankup_eff(PLW *wk) {
     f32 n;
 
     wk->timer2 = wk->timer2 + 1;
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
         t = wk->disp_prio - 1;
         wk->disp_prio = t;
         if ((s16)t != 0) {
             break;
         }
-        wk->unk_004 = wk->unk_004 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = wk->routine_0 + 1;
+        wk->disp_on = 1;
         wk->step = 0;
-        wk->unk_006 = 0;
-        wk->unk_005 = 0;
+        wk->routine_2 = 0;
+        wk->routine_1 = 0;
         wk->unk_022 = 0;
         wk->disp_flags = 0x11;
-        wk->unk_048 = 2.5f;
-        wk->unk_04C = 2.5f;
-        wk->unk_038 = -9.0f;
+        wk->scale_x = 2.5f;
+        wk->scale_y = 2.5f;
+        wk->pos3d_z = -9.0f;
         wk->timer = 0;
         wk->timer2 = 0;
         CpSnd_cm_sd_Req(0x69, 8);
@@ -730,34 +730,34 @@ static void tk_rankup_eff(PLW *wk) {
         if (wk->timer2 >= dm09_02_0000_tm_003B9B48[wk->unk_022]) {
             wk->unk_022 = wk->unk_022 + 1;
             if (wk->unk_022 >= 5) {
-                wk->unk_004 = wk->unk_004 + 1;
+                wk->routine_0 = wk->routine_0 + 1;
                 wk->timer = 0x78;
                 break;
             }
-            n = dm09_02_0000_scl_003B9B20[wk->unk_022].x - wk->unk_048;
+            n = dm09_02_0000_scl_003B9B20[wk->unk_022].x - wk->scale_x;
             wk->unk_070 = n / (f32)(dm09_02_0000_tm_003B9B48[wk->unk_022] - wk->timer2);
-            n = dm09_02_0000_scl_003B9B20[wk->unk_022].y - wk->unk_04C;
+            n = dm09_02_0000_scl_003B9B20[wk->unk_022].y - wk->scale_y;
             wk->unk_074 = n / (f32)(dm09_02_0000_tm_003B9B48[wk->unk_022] - wk->timer2);
         }
-        wk->unk_048 = wk->unk_048 + wk->unk_070;
-        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
         break;
     case 2:
         wk->timer = wk->timer - 1;
         if (wk->timer < 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             wk->timer = 0x14;
             wk->disp_flags = wk->disp_flags | 0x20;
             wk->alpha = 1.0f;
         }
-        wk->unk_084 = wk->unk_084 + wk->unk_078;
-        wk->unk_048 = wk->unk_048 + wk->unk_070;
-        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        wk->rot_z = wk->rot_z + wk->unk_078;
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
         break;
     case 3:
-        wk->unk_084 = wk->unk_084 + wk->unk_078;
-        wk->unk_048 = wk->unk_048 + wk->unk_070;
-        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        wk->rot_z = wk->rot_z + wk->unk_078;
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
         wk->timer = wk->timer - 1;
         wk->alpha = flSin(3.1415927f * (360.0f * (f32)((wk->timer << 14) / 20) / 65536.0f) / 180.0f);
         if (wk->timer < 0) {
@@ -780,14 +780,14 @@ static void dm09_00_move(PLW *wk);
 static void dm09_00_move(PLW *wk) {
     PLW *o = wk->owner;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
         wk->disp_prio = wk->disp_prio - 1;
         if (wk->disp_prio < 0) {
             wk->timer = wk->timer - 1;
             if (wk->timer < 0) {
-                wk->unk_004 = wk->unk_004 + 1;
-                wk->unk_002 = 1;
+                wk->routine_0 = wk->routine_0 + 1;
+                wk->disp_on = 1;
                 wk->alpha = 1.0f;
             }
         }
@@ -795,20 +795,20 @@ static void dm09_00_move(PLW *wk) {
     case 1:
         wk->timer2 = wk->timer2 - 1;
         if (wk->timer2 < 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             break;
         }
-        wk->unk_030 = wk->unk_030 - cube_tbl[wk->unk_020].x;
-        wk->unk_034 = wk->unk_034 - cube_tbl[wk->unk_020].y;
-        wk->unk_038 = wk->unk_038 - cube_tbl[wk->unk_020].z;
-        wk->unk_048 = wk->unk_048 - cube_tbl[wk->unk_020].sx;
-        wk->unk_04C = wk->unk_04C - cube_tbl[wk->unk_020].sy;
-        wk->unk_050 = wk->unk_050 - cube_tbl[wk->unk_020].sz;
+        wk->pos3d_x = wk->pos3d_x - cube_tbl[wk->unk_020].x;
+        wk->pos3d_y = wk->pos3d_y - cube_tbl[wk->unk_020].y;
+        wk->pos3d_z = wk->pos3d_z - cube_tbl[wk->unk_020].z;
+        wk->scale_x = wk->scale_x - cube_tbl[wk->unk_020].sx;
+        wk->scale_y = wk->scale_y - cube_tbl[wk->unk_020].sy;
+        wk->scale_z = wk->scale_z - cube_tbl[wk->unk_020].sz;
         break;
     case 2:
-        if (o->unk_004 >= 3) {
+        if (o->routine_0 >= 3) {
             wk->timer = 0x14;
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         }
         break;
     case 3:
@@ -846,19 +846,19 @@ void nwSetEff_RankUpDown(s32 arg0) {
 
     wk = (PLW *)tk_eff_set(1, rank_set_tbl[Rank_Old], (s32 *)tk_rank_mark);
     wk->disp_prio = rank_start_tbl[0];
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->unk_021 = 0;
     wk = (PLW *)tk_eff_set(1, rank_set_tbl[USER_RANK], (s32 *)tk_rank_mark2);
     wk->disp_prio = rank_start_tbl[1];
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->unk_021 = 0;
     up = (PLW *)tk_eff_set(1, (s16)((u8)arg0 + 0x6A), (s32 *)tk_rankup_eff);
     up->disp_prio = rank_start_tbl[2];
-    up->unk_002 = 0;
+    up->disp_on = 0;
     c = rank_cube_tbl;
     for (i = 0; i < 7; i++) {
         wk = (PLW *)tk_eff_set(1, 9, (s32 *)dm09_00_move);
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_023 = 0;
         wk->unk_022 = 0;
         wk->unk_020 = i;
@@ -867,8 +867,8 @@ void nwSetEff_RankUpDown(s32 arg0) {
         wk->timer = c->x;
         wk->timer2 = c->y;
         wk->disp_prio = rank_start_tbl[3];
-        *(F3 *)&wk->unk_030 = c->a;
-        *(F3 *)&wk->unk_048 = c->b;
+        *(F3 *)&wk->pos3d_x = c->a;
+        *(F3 *)&wk->scale_x = c->b;
         c++;
     }
     if (arg0 == 0) {
@@ -876,7 +876,7 @@ void nwSetEff_RankUpDown(s32 arg0) {
     } else {
         wk = (PLW *)tk_eff_set(1, 0x2A, (s32 *)dm09_00_move);
     }
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->unk_023 = 0;
     wk->unk_022 = 0;
     wk->unk_020 = i;
@@ -885,7 +885,7 @@ void nwSetEff_RankUpDown(s32 arg0) {
     wk->timer = rank_cube_tbl[7].x;
     wk->timer2 = rank_cube_tbl[7].y;
     wk->disp_prio = rank_start_tbl[3];
-    *(F3 *)&wk->unk_030 = rank_cube_tbl[7].a;
-    *(F3 *)&wk->unk_048 = rank_cube_tbl[7].b;
+    *(F3 *)&wk->pos3d_x = rank_cube_tbl[7].a;
+    *(F3 *)&wk->scale_x = rank_cube_tbl[7].b;
     net_time_disp();
 }

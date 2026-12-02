@@ -769,10 +769,10 @@ extern u8 model_work[];
 void exbs_set_move01(PLW *wk);
 void exbs_set_move01(PLW *wk) {
     f32 t;
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
+        wk->routine_0 = st + 1;
         wk->disp_flags = 0x17;
         wk->timer = 0x258;
         wk->unk_054 = 180.0f / (f32)wk->timer;
@@ -780,41 +780,41 @@ void exbs_set_move01(PLW *wk) {
         wk->unk_05C = -0.3f / (f32)wk->timer;
     case 1:
         if (ending_free == 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             break;
         }
-        wk->unk_07C = wk->unk_07C + wk->unk_054;
-        wk->unk_034 = wk->unk_034 + wk->unk_058;
-        t = wk->unk_048 + wk->unk_05C;
-        wk->unk_048 = t;
-        wk->unk_050 = t;
-        wk->unk_04C = t;
+        wk->rot_x = wk->rot_x + wk->unk_054;
+        wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+        t = wk->scale_x + wk->unk_05C;
+        wk->scale_x = t;
+        wk->scale_z = t;
+        wk->scale_y = t;
         break;
     case 2:
         if (ending_free == 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             if (Sys->unk_000[4] >= 5) {
-                wk->unk_004 = wk->unk_004 + 1;
+                wk->routine_0 = wk->routine_0 + 1;
                 wk->vel_x = 4;
-                wk->unk_088 = wk->vel_x;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = wk->vel_x;
+                wk->model = model_work + 0x40;
             }
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         break;
     case 3:
         if (Sys->unk_000[4] >= 8) {
-            wk->unk_004 = st + 1;
+            wk->routine_0 = st + 1;
             wk->vel_x = 3;
-            wk->unk_088 = wk->vel_x;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = wk->vel_x;
+            wk->model = model_work + 0x40;
         }
         break;
     case 4:
@@ -828,70 +828,70 @@ void exbs_set_move01(PLW *wk) {
 
 static void exbs_set06(void);
 void exbs_set_move02(PLW *wk) {
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 0x30;
         wk->alpha = 1.0f;
-        wk->unk_04C = 0.0f;
+        wk->scale_y = 0.0f;
         wk->timer = 6;
         wk->unk_058 = 1.0f / (f32)wk->timer;
         CpSnd_sl_vo_Req(4, 8, 0);
     case 1:
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             ending_camera_shake_set(0);
             M2C_FIELD(Sys, s16 *, 0x10) = 0x1E;
             M2C_FIELD(Sys, s16 *, 0xA) = 1;
             exbs_set06();
             wk->timer = 3;
-            wk->unk_04C = 1.0f;
+            wk->scale_y = 1.0f;
             break;
         }
-        wk->unk_04C = wk->unk_04C + wk->unk_058;
+        wk->scale_y = wk->scale_y + wk->unk_058;
         break;
     case 2:
     case 4:
     case 6:
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             wk->timer = 3;
-            wk->unk_04C = 0.0f;
-            if (wk->unk_004 & 1) {
+            wk->scale_y = 0.0f;
+            if (wk->routine_0 & 1) {
                 wk->vel_x = 10;
             } else {
                 wk->vel_x = 8;
             }
-            wk->unk_088 = wk->vel_x;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = wk->vel_x;
+            wk->model = model_work + 0x40;
             break;
         }
-        wk->unk_04C = wk->unk_04C - wk->unk_058;
+        wk->scale_y = wk->scale_y - wk->unk_058;
         break;
     case 3:
     case 5:
     case 7:
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             wk->timer = 3;
-            wk->unk_04C = 1.0f;
+            wk->scale_y = 1.0f;
             break;
         }
-        wk->unk_04C = wk->unk_04C + wk->unk_058;
+        wk->scale_y = wk->scale_y + wk->unk_058;
         break;
     case 8:
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = 0x63;
-            wk->unk_002 = 0;
+            wk->routine_0 = 0x63;
+            wk->disp_on = 0;
             break;
         }
-        wk->unk_04C = wk->unk_04C - wk->unk_058;
+        wk->scale_y = wk->scale_y - wk->unk_058;
         break;
     case 0x63:
         Push_work(wk);
@@ -904,15 +904,15 @@ void exbs_set_move03(PLW *wk) {
     f32 temp_f0_2;
     s8 temp_a2;
 
-    temp_a2 = wk->unk_004;
+    temp_a2 = wk->routine_0;
     switch (temp_a2) {                              /* irregular */
     case 0x0:
-        wk->unk_004 = temp_a2 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a2 + 1;
+        wk->disp_on = 1;
         wk->disp_flags = 0x417;
-        wk->scale_x = 1.0f;
-        wk->scale_y = 1.0f;
-        wk->scale_z = 1.0f;
+        wk->color_r = 1.0f;
+        wk->color_g = 1.0f;
+        wk->color_b = 1.0f;
         wk->timer = 0x258;
         wk->timer2 = 0x12C;
         wk->unk_054 = 180.0f / (f32) wk->timer;
@@ -922,71 +922,71 @@ void exbs_set_move03(PLW *wk) {
         /* fallthrough */
     case 0x1:
         if (ending_free == 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         wk->timer -= 1;
         if (wk->timer <= 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             break;
         }
-        wk->unk_07C = wk->unk_07C + wk->unk_054;
-        wk->unk_034 = wk->unk_034 + wk->unk_058;
-        temp_f0 = wk->unk_048 + wk->unk_05C;
-        wk->unk_048 = temp_f0;
-        wk->unk_050 = temp_f0;
-        wk->unk_04C = temp_f0;
+        wk->rot_x = wk->rot_x + wk->unk_054;
+        wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+        temp_f0 = wk->scale_x + wk->unk_05C;
+        wk->scale_x = temp_f0;
+        wk->scale_z = temp_f0;
+        wk->scale_y = temp_f0;
         wk->timer2 -= 1;
         if (wk->timer2 > 0) {
-            temp_f0_2 = wk->scale_x + wk->unk_070;
-            wk->scale_x = temp_f0_2;
-            wk->scale_z = temp_f0_2;
-            wk->scale_y = temp_f0_2;
+            temp_f0_2 = wk->color_r + wk->unk_070;
+            wk->color_r = temp_f0_2;
+            wk->color_b = temp_f0_2;
+            wk->color_g = temp_f0_2;
             break;
         }
         break;
     case 0x2:
         if (ending_free == 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             wk->vel_x = 2;
-            wk->unk_088 = (s16) M2C_FIELD(wk, s32 *, 0x90);
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = (s16) M2C_FIELD(wk, s32 *, 0x90);
+            wk->model = model_work + 0x40;
             break;
         }
         break;
     case 0x3:
         if (ending_free == 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         if (Sys->unk_000[4] >= 9) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             wk->vel_x = 1;
-            wk->unk_088 = (s16) M2C_FIELD(wk, s32 *, 0x90);
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = (s16) M2C_FIELD(wk, s32 *, 0x90);
+            wk->model = model_work + 0x40;
             wk->timer = 0x5A;
-            wk->unk_070 = (1.0f - wk->scale_x) / (f32) wk->timer;
-            wk->unk_074 = (1.0f - wk->scale_y) / (f32) wk->timer;
-            wk->unk_078 = (1.0f - wk->scale_z) / (f32) wk->timer;
+            wk->unk_070 = (1.0f - wk->color_r) / (f32) wk->timer;
+            wk->unk_074 = (1.0f - wk->color_g) / (f32) wk->timer;
+            wk->unk_078 = (1.0f - wk->color_b) / (f32) wk->timer;
             break;
         }
         break;
     case 0x4:
         wk->timer -= 1;
         if (wk->timer <= 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             break;
         }
-        wk->scale_x = wk->scale_x + wk->unk_070;
-        wk->scale_y = wk->scale_y + wk->unk_074;
-        wk->scale_z = wk->scale_z + wk->unk_078;
+        wk->color_r = wk->color_r + wk->unk_070;
+        wk->color_g = wk->color_g + wk->unk_074;
+        wk->color_b = wk->color_b + wk->unk_078;
         break;
     case 0x5:
         comn_dead_ck(wk);
@@ -1022,11 +1022,11 @@ static void uvset04(void *arg0) {
 
 void exbs_set_move04(PLW *wk);
 void exbs_set_move04(PLW *wk) {
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->disp_flags = 0x4037;
         wk->alpha_bits = 0;
         wk->timer = 0x258;
@@ -1036,19 +1036,19 @@ void exbs_set_move04(PLW *wk) {
         wk->unk_078 = 1.0f / (f32)wk->timer2;
         M2C_FIELD(wk, s32 *, 0x104) = 0;
         M2C_FIELD(wk, s32 *, 0x100) = 0;
-        wk->unk_005 = 0;
+        wk->routine_1 = 0;
         wk->unk_020 = 0;
         wk->unk_021 = 0;
     case 1:
         if (ending_free == 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
             } else {
-                wk->unk_002 = 1;
+                wk->disp_on = 1;
             }
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         uvset04(wk);
         if (wk->timer2 != 0) {
@@ -1057,46 +1057,46 @@ void exbs_set_move04(PLW *wk) {
         }
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         } else {
             f32 t;
-            wk->unk_07C = wk->unk_07C - wk->unk_054;
-            t = wk->unk_048 + wk->unk_05C;
-            wk->unk_048 = t;
-            wk->unk_050 = t;
-            wk->unk_04C = t;
+            wk->rot_x = wk->rot_x - wk->unk_054;
+            t = wk->scale_x + wk->unk_05C;
+            wk->scale_x = t;
+            wk->scale_z = t;
+            wk->scale_y = t;
         }
         break;
     case 2:
         if (ending_free == 0) {
             uvset04(wk);
             if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
             } else {
-                wk->unk_002 = 1;
+                wk->disp_on = 1;
             }
             if (Sys->unk_000[4] >= 9) {
-                wk->unk_004 = wk->unk_004 + 1;
+                wk->routine_0 = wk->routine_0 + 1;
                 wk->timer = 0x3C;
-                { f32 a = wk->unk_048; wk->unk_05C = a / (f32)wk->timer; }
-                wk->unk_054 = (540.0f - wk->unk_07C) / (f32)wk->timer;
+                { f32 a = wk->scale_x; wk->unk_05C = a / (f32)wk->timer; }
+                wk->unk_054 = (540.0f - wk->rot_x) / (f32)wk->timer;
             }
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         break;
     case 3:
         uvset04(wk);
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         } else {
             f32 t;
-            wk->unk_07C = wk->unk_07C - wk->unk_054;
-            t = wk->unk_048 - wk->unk_05C;
-            wk->unk_048 = t;
-            wk->unk_050 = t;
-            wk->unk_04C = t;
+            wk->rot_x = wk->rot_x - wk->unk_054;
+            t = wk->scale_x - wk->unk_05C;
+            wk->scale_x = t;
+            wk->scale_z = t;
+            wk->scale_y = t;
         }
         break;
     case 4:
@@ -1142,35 +1142,35 @@ void exbs_set_move05(void *arg0) {
 
 void exbs_set_move06(PLW *wk);
 void exbs_set_move06(PLW *wk) {
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->timer = 0x258;
-        wk->unk_034 = 75.0f;
-        wk->unk_058 = -wk->unk_034 / (f32)wk->timer;
+        wk->pos3d_y = 75.0f;
+        wk->unk_058 = -wk->pos3d_y / (f32)wk->timer;
     case 1:
         wk->timer = wk->timer - 1;
         if (Sys->unk_000[4] >= 0xE) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         } else {
-            wk->unk_034 = wk->unk_034 + wk->unk_058;
+            wk->pos3d_y = wk->pos3d_y + wk->unk_058;
         }
         break;
     case 2:
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         if (Sys->unk_000[4] > (0xF - 1)) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         }
         break;
     case 3:
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         } else {
-            wk->unk_034 = wk->unk_034 + wk->unk_058;
+            wk->pos3d_y = wk->pos3d_y + wk->unk_058;
         }
         break;
     case 4:
@@ -1248,11 +1248,11 @@ void exbs_set_move08(PLW *wk) {
     s16 temp_v0;
     s8 temp_a1;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {
     case 0x0:
-        wk->unk_004 = temp_a1 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a1 + 1;
+        wk->disp_on = 1;
         wk->timer2 = *(u8 *)&wk->unk_021 * wk->unk_020;
         wk->timer = 0;
     case 0x1:
@@ -1263,8 +1263,8 @@ void exbs_set_move08(PLW *wk) {
                 wk->timer = 0;
             }
             ret = stg_mdlmove_calc((s32)exbs_mv08_chr, wk->timer2, wk->timer, wk->unk_020);
-            wk->unk_088 = ret + M2C_FIELD(wk, s16 *, 0x90);
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = ret + M2C_FIELD(wk, s16 *, 0x90);
+            wk->model = model_work + 0x40;
         }
         break;
     case 0x63:
@@ -1289,15 +1289,15 @@ void exbs_set_move09(PLW *wk) {
     } else {
         ending_mes_sub(0x21, 5, 1);
     }
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->timer = 0;
         *(u8 *)&wk->unk_08F = 0x1E;
-        wk->unk_005 = 0;
-        wk->unk_006 = 0;
+        wk->routine_1 = 0;
+        wk->routine_2 = 0;
         wk->acc_x = 8;
         wk->acc_y = 0;
         break;
@@ -1307,34 +1307,34 @@ void exbs_set_move09(PLW *wk) {
             if (wk->timer >= (s16)*(u8 *)&wk->unk_08F) {
                 wk->timer = 0;
                 wk->acc_y = 0;
-                wk->unk_006 = 0;
-                wk->unk_005 = wk->unk_005 ^ 1;
+                wk->routine_2 = 0;
+                wk->routine_1 = wk->routine_1 ^ 1;
                 v = *(u8 *)&wk->unk_08F;
                 if (v > 3) {
                     *(u8 *)&wk->unk_08F = v - 1;
-                    if (wk->unk_005 != 0) {
+                    if (wk->routine_1 != 0) {
                         s32 a = wk->acc_x;
                         if (a > 3) {
                             wk->acc_x = a - 1;
                         }
                     }
                 } else {
-                    wk->unk_004 = wk->unk_004 + 1;
+                    wk->routine_0 = wk->routine_0 + 1;
                 }
             }
-            if (wk->unk_005 != 0) {
+            if (wk->routine_1 != 0) {
                 wk->acc_y = wk->acc_y + 1;
                 if (wk->acc_y >= wk->acc_x) {
                     wk->acc_y = 0;
-                    wk->unk_006 = wk->unk_006 ^ 1;
+                    wk->routine_2 = wk->routine_2 ^ 1;
                 }
             } else {
-                wk->unk_006 = wk->unk_005;
+                wk->routine_2 = wk->routine_1;
             }
-            p1 = wk->unk_006;
+            p1 = wk->routine_2;
             p1 = M2C_FIELD(wk, s16 *, 0x90) + p1;
-            wk->unk_088 = p1;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = p1;
+            wk->model = model_work + 0x40;
         }
         break;
     case 2:
@@ -1342,12 +1342,12 @@ void exbs_set_move09(PLW *wk) {
             wk->timer = wk->timer + 1;
             if (wk->timer >= (s16)*(u8 *)&wk->unk_08F) {
                 wk->timer = 0;
-                wk->unk_005 = wk->unk_005 ^ 1;
+                wk->routine_1 = wk->routine_1 ^ 1;
             }
-            p1 = wk->unk_005;
+            p1 = wk->routine_1;
             p1 = M2C_FIELD(wk, s16 *, 0x90) + p1;
-            wk->unk_088 = p1;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = p1;
+            wk->model = model_work + 0x40;
         }
         break;
     case 0x63:
@@ -1421,40 +1421,40 @@ void exbs_set_move0c(PLW *wk) {
     f32 temp_f0;
     s8 temp_a2;
 
-    temp_a2 = wk->unk_004;
+    temp_a2 = wk->routine_0;
     switch (temp_a2) {
     case 0:
-        wk->unk_004 = temp_a2 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a2 + 1;
+        wk->disp_on = 1;
         wk->timer = 0x1E;
         wk->disp_flags = wk->disp_flags | 0x14;
-        wk->unk_050 = 1.0f;
-        wk->unk_04C = 1.0f;
-        wk->unk_048 = 1.0f;
-        wk->unk_080_bits = 0x42B40000;
-        wk->unk_038_bits = 0xC21C0000;
+        wk->scale_z = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_x = 1.0f;
+        wk->rot_y_bits = 0x42B40000;
+        wk->pos3d_z_bits = 0xC21C0000;
         wk->unk_058 = 15.0f / (f32) wk->timer;
     case 1:
         wk->timer = wk->timer - 1;
         if (wk->timer < 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
             wk->timer = 0x1E;
             wk->disp_flags = wk->disp_flags | 0x20;
             wk->alpha = 1.0f;
             wk->unk_058 = 1.0f / (f32) wk->timer;
             M2C_FIELD(Sys, s16 *, 0xA) = 0;
         } else {
-            temp_f0 = wk->unk_048 + wk->unk_058;
-            wk->unk_048 = temp_f0;
-            wk->unk_050 = temp_f0;
-            wk->unk_04C = temp_f0;
+            temp_f0 = wk->scale_x + wk->unk_058;
+            wk->scale_x = temp_f0;
+            wk->scale_z = temp_f0;
+            wk->scale_y = temp_f0;
         }
         break;
     case 2:
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
-            wk->unk_002 = 0;
+            wk->routine_0 = wk->routine_0 + 1;
+            wk->disp_on = 0;
         } else {
             temp_f0 = wk->alpha;
             wk->alpha = temp_f0 - wk->unk_058;
@@ -1558,21 +1558,21 @@ void exbs_set_move0f(PLW *wk) {
     f32 temp_f0;
     s8 temp_a1;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {
     case 0x0:
-        wk->unk_004 = temp_a1 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a1 + 1;
+        wk->disp_on = 1;
         wk->disp_flags = wk->disp_flags | 0x400;
-        wk->scale_z = 0.0f;
-        wk->scale_y = 0.0f;
-        wk->scale_x = 0.0f;
+        wk->color_b = 0.0f;
+        wk->color_g = 0.0f;
+        wk->color_r = 0.0f;
         wk->timer = 0x3C;
     case 0x1:
         if (comn_dead_ck(wk) == 0) {
             wk->timer = wk->timer - 1;
             if (wk->timer < 0) {
-                wk->unk_004 = wk->unk_004 + 1;
+                wk->routine_0 = wk->routine_0 + 1;
                 wk->timer = 0x3C;
                 wk->unk_054 = 1.0f / (f32) wk->timer;
                 CpSnd_sl_vo_Req(7, 8, 0);
@@ -1583,15 +1583,15 @@ void exbs_set_move0f(PLW *wk) {
         if (comn_dead_ck(wk) == 0) {
             wk->timer = wk->timer - 1;
             if (wk->timer <= 0) {
-                wk->unk_004 = wk->unk_004 + 1;
-                wk->scale_z = 1.0f;
-                wk->scale_y = 1.0f;
-                wk->scale_x = 1.0f;
+                wk->routine_0 = wk->routine_0 + 1;
+                wk->color_b = 1.0f;
+                wk->color_g = 1.0f;
+                wk->color_r = 1.0f;
             } else {
-                temp_f0 = wk->scale_x + wk->unk_054;
-                wk->scale_x = temp_f0;
-                wk->scale_z = temp_f0;
-                wk->scale_y = temp_f0;
+                temp_f0 = wk->color_r + wk->unk_054;
+                wk->color_r = temp_f0;
+                wk->color_b = temp_f0;
+                wk->color_g = temp_f0;
             }
         }
         break;
@@ -1658,30 +1658,30 @@ void exbs_set_move11(PLW *arg0);
 void exbs_set_move11(PLW *arg0) {
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0x0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (temp_a1 + 1);
+        arg0->disp_on = 1;
         /* fallthrough */
     case 0x1:
         comn_dead_ck(arg0, temp_a1);
         if (ending_window != 0) {
             if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
-                arg0->unk_088 = 0x12;
+                arg0->model_id = 0x12;
                 M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
                 goto block_10;
             }
         } else if (M2C_FIELD(Sys, s16 *, 0x16) == 4) {
-            arg0->unk_088 = 0x11;
+            arg0->model_id = 0x11;
             M2C_FIELD(arg0, u8 **, 0x2C) = model_work + 0x40;
 block_10:;
         }
         if (ending_mes_no < 0) {
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
             break;
         }
-        arg0->unk_002 = 1;
+        arg0->disp_on = 1;
         break;
     case 0x63:
         Push_work();
@@ -1761,25 +1761,25 @@ static void exbs_set_move13_sub(PLW *arg0);
 void exbs_set_move13(void *arg0);
 void exbs_set_move13(void *arg0);
 void exbs_set_move13(void *arg0) {
-    s8 st = ((PLW *)arg0)->unk_004;
+    s8 st = ((PLW *)arg0)->routine_0;
     PLW *wk = (PLW *)arg0;
 
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->timer2 = 0;
         wk->disp_flags = 0x407;
-        wk->scale_x = wk->scale_y = wk->scale_z = 0.0f;
-        wk->unk_058 = (wk->unk_074 - wk->unk_034) / (f32)wk->timer;
-        wk->unk_070 = (1.0f - wk->unk_048) / (f32)wk->timer;
-        wk->unk_074 = (1.0f - wk->unk_04C) / (f32)wk->timer;
+        wk->color_r = wk->color_g = wk->color_b = 0.0f;
+        wk->unk_058 = (wk->unk_074 - wk->pos3d_y) / (f32)wk->timer;
+        wk->unk_070 = (1.0f - wk->scale_x) / (f32)wk->timer;
+        wk->unk_074 = (1.0f - wk->scale_y) / (f32)wk->timer;
     case 1:
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         } else {
-            wk->unk_034 = wk->unk_034 + wk->unk_058;
+            wk->pos3d_y = wk->pos3d_y + wk->unk_058;
         }
         exbs_set_move13_sub(wk);
         break;
@@ -1811,35 +1811,35 @@ void exbs_set_move14(PLW *wk);
 void exbs_set_move14(PLW *wk) {
     s8 temp_a1;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {
     case 0:
-        wk->unk_004 = temp_a1 + 1;
+        wk->routine_0 = temp_a1 + 1;
     case 1:
         if (comn_dead_ck(wk) == 0) {
             switch (Sys->unk_000[4]) {
             case 3:
-                wk->unk_002 = 1;
-                wk->unk_088 = 0x10;
-                wk->unk_02C = model_work + 0x40;
+                wk->disp_on = 1;
+                wk->model_id = 0x10;
+                wk->model = model_work + 0x40;
                 return;
             case 4:
             case 5:
-                wk->unk_002 = 1;
+                wk->disp_on = 1;
                 switch (ending_mes_no) {
                 case 33:
                 case 35:
-                    wk->unk_002 = 0;
+                    wk->disp_on = 0;
                     return;
                 case 34:
-                    wk->unk_002 = 1;
-                    wk->unk_088 = 0x10;
-                    wk->unk_02C = model_work + 0x40;
+                    wk->disp_on = 1;
+                    wk->model_id = 0x10;
+                    wk->model = model_work + 0x40;
                     return;
                 }
                 break;
             default:
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
                 return;
             }
         }
@@ -2104,21 +2104,21 @@ static void exbs_set06(void) {
     wk = (PLW *)Pull_work(0, 5, 0);
     if (wk != 0) {
         wk->move = (void (*)(PLW *))exbs_set_move;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_023 = 0x10;
         wk->step = 9;
-        wk->unk_030_bits = 0;
-        wk->unk_034_bits = 0;
-        wk->unk_038_bits = 0x41A00000;
-        *(V3f *)&wk->unk_07C = *(V3f *)end_ang_tbl;
-        *(V3f *)&wk->unk_048 = *(V3f *)end_scl_tbl;
+        wk->pos3d_x_bits = 0;
+        wk->pos3d_y_bits = 0;
+        wk->pos3d_z_bits = 0x41A00000;
+        *(V3f *)&wk->rot_x = *(V3f *)end_ang_tbl;
+        *(V3f *)&wk->scale_x = *(V3f *)end_scl_tbl;
         wk->timer = 0;
         wk->timer2 = 0;
         wk->disp_flags = 0x10420;
         wk->alpha_bits = 0;
-        wk->scale_x_bits = 0x3F800000;
-        wk->scale_y_bits = 0x3F800000;
-        wk->scale_z_bits = 0x3F800000;
+        wk->color_r_bits = 0x3F800000;
+        wk->color_g_bits = 0x3F800000;
+        wk->color_b_bits = 0x3F800000;
     }
 }
 
@@ -2144,18 +2144,18 @@ static M2C_UNK bs2_set00(void) {
             return;
         }
         wk->move = (void (*)(PLW *))exbs_set_move;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = i;
         wk->unk_023 = 0x12;
         wk->step = *p++;
-        *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[0];
-        *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[0];
-        *(EV3 *)&wk->unk_048 = *(EV3 *)end_scl_tbl[0];
-        *(EV3 *)&wk->unk_070 = *(EV3 *)&wk->unk_030;
+        *(EV3 *)&wk->pos3d_x = *(EV3 *)end_pos_tbl[0];
+        *(EV3 *)&wk->rot_x = *(EV3 *)end_ang_tbl[0];
+        *(EV3 *)&wk->scale_x = *(EV3 *)end_scl_tbl[0];
+        *(EV3 *)&wk->unk_070 = *(EV3 *)&wk->pos3d_x;
         wk->unk_074_bits = 0x41C00000;
         wk->vel_x = i + 1;
-        wk->unk_088 = wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = wk->vel_x;
+        wk->model = model_work + 0x40;
         wk->timer = 0x5A;
         wk->timer2 = t2;
         t2 += 0x1E0;
@@ -2166,24 +2166,24 @@ static M2C_UNK bs2_set00(void) {
         return;
     }
     wk->move = (void (*)(PLW *))exbs_set_move;
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->unk_022 = 0;
     wk->unk_023 = 0;
     wk->step = 7;
-    *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[0];
-    *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[0];
-    *(EV3 *)&wk->unk_048 = *(EV3 *)end_scl_tbl[0];
+    *(EV3 *)&wk->pos3d_x = *(EV3 *)end_pos_tbl[0];
+    *(EV3 *)&wk->rot_x = *(EV3 *)end_ang_tbl[0];
+    *(EV3 *)&wk->scale_x = *(EV3 *)end_scl_tbl[0];
     if (Sys->unk_03B[0xCE] == 3) {
         wk->vel_x = 5;
     } else {
         wk->vel_x = 6;
     }
-    wk->unk_088 = wk->vel_x;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = wk->vel_x;
+    wk->model = model_work + 0x40;
     wk->timer = 0;
     wk->timer2 = 0;
     wk->unk_08F = 0;
-    wk->scale_x_bits = wk->scale_y_bits = wk->scale_z_bits = 0x3F19999A;
+    wk->color_r_bits = wk->color_g_bits = wk->color_b_bits = 0x3F19999A;
     wk->disp_flags = 0x401;
 }
 
@@ -2201,46 +2201,46 @@ static M2C_UNK exbs_set10(void) {
             return;
         }
         wk->move = (void (*)(PLW *))exbs_set_move;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = i;
         wk->step = 4;
-        *(EV3 *)&wk->unk_048 = *(EV3 *)end_scl_tbl[0];
+        *(EV3 *)&wk->scale_x = *(EV3 *)end_scl_tbl[0];
         wk->timer2 = 0;
         switch (i) {
         case 0:
         case 1:
             wk->vel_x = i + 9;
             wk->unk_023 = 7;
-            *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[0];
-            *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[0];
+            *(EV3 *)&wk->rot_x = *(EV3 *)end_ang_tbl[0];
+            *(EV3 *)&wk->pos3d_x = *(EV3 *)end_pos_tbl[0];
             if (i == 0) {
-                wk->unk_038_bits = 0xC0B00000;
+                wk->pos3d_z_bits = 0xC0B00000;
             } else {
-                wk->unk_038_bits = 0xC0AE6666;
+                wk->pos3d_z_bits = 0xC0AE6666;
             }
-            wk->unk_078 = wk->unk_038;
+            wk->unk_078 = wk->pos3d_z;
             break;
         case 2:
             wk->vel_x = 0x1F;
             wk->unk_023 = 0x13;
-            *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[1];
-            *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[5];
+            *(EV3 *)&wk->rot_x = *(EV3 *)end_ang_tbl[1];
+            *(EV3 *)&wk->pos3d_x = *(EV3 *)end_pos_tbl[5];
             wk->unk_078_bits = 0x3F800000;
             wk->unk_08F = 0x1E;
             break;
         case 3:
             wk->vel_x = 0x1F;
             wk->unk_023 = 0x13;
-            *(EV3 *)&wk->unk_07C = *(EV3 *)end_ang_tbl[1];
-            *(EV3 *)&wk->unk_030 = *(EV3 *)end_pos_tbl[6];
+            *(EV3 *)&wk->rot_x = *(EV3 *)end_ang_tbl[1];
+            *(EV3 *)&wk->pos3d_x = *(EV3 *)end_pos_tbl[6];
             wk->unk_078_bits = 0x3F000000;
             wk->unk_08F = 0x3C;
             break;
         }
-        wk->unk_070 = wk->unk_030;
+        wk->unk_070 = wk->pos3d_x;
         wk->unk_074 = exbs_set10_posy[i];
-        wk->unk_088 = wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = wk->vel_x;
+        wk->model = model_work + 0x40;
         wk->timer = 0xF0;
         wk->disp_flags = 1;
     }

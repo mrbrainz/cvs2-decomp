@@ -16,9 +16,9 @@ s32 efct0a_set(void *arg0) {
         temp_v0->move = (void (*)(PLW *))efct0a_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        temp_v0->unk_08E = 0;
-        temp_v0->unk_000 = 1;
+        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->is_square = 0;
+        temp_v0->work_status = 1;
     }
     return (s32) temp_v0;
 }
@@ -48,7 +48,7 @@ void efct0a_int(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     efct0a_char_set(wk);
@@ -60,8 +60,8 @@ void efct0a_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void efct0a_mov(PLW *wk);
@@ -80,7 +80,7 @@ void efct0a_mov(PLW *wk) {
 }
 
 void efct0a_die(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     efct0a_ers(wk);
 }
 
@@ -99,11 +99,11 @@ static void efct0a_char_set(PLW *wk) {
     temp_a2 = temp_a3->cd->anim;
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
     if (temp_a3->frame->eff_no != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         temp_a2_2 = wk->unk_022;
         temp_v1 = temp_a3->frame->eff_no;
         if (temp_a2_2 == temp_v1) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move(wk);
             }
         } else {
@@ -111,18 +111,18 @@ static void efct0a_char_set(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
     if (wk->frm_03 == 0) {
         wk->disp_flags = 0x400;
-        wk->scale_x_bits = 0x3F19999A;
-        wk->scale_y_bits = 0x3E99999A;
-        wk->scale_z_bits = 0x3F19999A;
+        wk->color_r_bits = 0x3F19999A;
+        wk->color_g_bits = 0x3E99999A;
+        wk->color_b_bits = 0x3F19999A;
         return;
     }
     wk->disp_flags = 0;
-    wk->scale_x_bits = 0x3F800000;
-    wk->scale_y_bits = 0x3F800000;
-    wk->scale_z_bits = 0x3F800000;
+    wk->color_r_bits = 0x3F800000;
+    wk->color_g_bits = 0x3F800000;
+    wk->color_b_bits = 0x3F800000;
 }

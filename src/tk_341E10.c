@@ -239,20 +239,20 @@ static void tk_eff_mv3_00342560(PLW *wk) {
     } else {
         M2C_FIELD(wk, u8 *, 2) = 0;
     }
-    st = wk->unk_005;
+    st = wk->routine_1;
     switch (st) {
     case 0:
-        wk->unk_005 = st + 1;
+        wk->routine_1 = st + 1;
         wk->disp_flags |= 0x10;
         netInit_Cursor(wk);
     case 1:
-        wk->unk_030 = 224.0f;
-        wk->unk_034 = gcursor_pos[invitation_button_suu - 1 - p[8]];
-        wk->unk_038 = 1.0f;
-        wk->unk_048 = gcursor_pos[5];
-        wk->unk_04C = gcursor_pos[6];
+        wk->pos3d_x = 224.0f;
+        wk->pos3d_y = gcursor_pos[invitation_button_suu - 1 - p[8]];
+        wk->pos3d_z = 1.0f;
+        wk->scale_x = gcursor_pos[5];
+        wk->scale_y = gcursor_pos[6];
         if (p[0xC] != 0) {
-            wk->unk_005 = 2;
+            wk->routine_1 = 2;
             netInit_Cursor(wk);
         } else {
             tk_bright_sub(wk);
@@ -260,7 +260,7 @@ static void tk_eff_mv3_00342560(PLW *wk) {
         break;
     case 2:
         if (p[0xC] == 0) {
-            wk->unk_005 = 0;
+            wk->routine_1 = 0;
         } else {
             tk_kettei_sub(wk);
         }
