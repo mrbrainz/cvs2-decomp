@@ -182,5 +182,46 @@ class StunMeterGuard(unittest.TestCase):
         self.assertEqual(x(self.box(kind=1))["meter"]["hit_first"], [8, 8, 8])
 
 
+@unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+class MoreNames(unittest.TestCase):
+    """D61: strength and air splits, traced follow-ups (tools/framedata_names.json "cmdlist"), code names."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(ROOT / "tools"))
+        os.chdir(ROOT)
+        import framedata
+        cls.fd = framedata
+        cls.n = framedata.all_labels()["name"]
+
+    def name(self, ch, kind, no):
+        return (self.n[ch].get((kind, no)) or (None, None))[1]
+
+    def test_strength_split(self):
+        self.assertEqual([self.name(1, 2, x) for x in (47, 50, 53)],  # Ken: strength chain in pl01_spb0
+                         ["Nataotoshi Kick", "Kamabarai Kick", "Oosotomawashi Kick"])
+        self.assertEqual((self.name(16, 2, 14), self.name(16, 2, 15)), ("Wicked Chew", "Poison Gnawfest"))
+        self.assertEqual(self.fd.strength_chain(self.fd.asm_glob("pl01*/pl01_spb0.s")[0]), {47: "L", 50: "M", 53: "H"})
+
+    def test_air_split(self):  # Rugal 236P: ground Wind Slice, air (cmd_jdsmash_ck tests +0x157) Dark Smash
+        self.assertEqual(self.name(25, 2, 30), "Dark Smash")
+
+    def test_traced(self):
+        self.assertEqual(self.name(1, 2, 56), "Inazuma Kakato Kick")
+        self.assertEqual(self.name(13, 2, 63), "Hyakki Goushou")
+        self.assertEqual(self.name(16, 2, 19), "Rusting Eight Combos")
+        self.assertEqual(self.name(30, 2, 28), "Mamahaha Slash")
+        self.assertEqual(self.name(32, 2, 14), "Dash Uppercut")
+
+    def test_code_names(self):
+        self.assertEqual(self.n[11][(2, 0)], ("code", "Counter Attack"))  # Sakura gc0b (cmd_gc_check)
+        with open(ROOT / "tools/framedata_names.json") as f:
+            text = f.read()
+        for ch in range(48):  # names are never stored: only indices, ids, animations, evidence
+            for name, _, _ in self.fd.cmdlist(ch):
+                if len(name) > 6:
+                    self.assertNotIn(name, text)
+
+
 if __name__ == "__main__":
     unittest.main()

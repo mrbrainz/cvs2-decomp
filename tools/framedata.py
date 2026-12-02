@@ -77,6 +77,7 @@ def shared_labels():
     return {k: "shared: " + ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else "") for k, v in out.items()}
 
 
+SPECIALS = {}  # ch -> {"ids", "inputs", "super", "handlers", "names"} per special id (char_labels; debugging)
 DESCRIBE = {}  # ch -> fn name -> "special N name [fn]" (filled by char_labels)
 
 
@@ -86,6 +87,7 @@ def char_labels(ch):
     sp_ids = {}  # special id (PLW+0x200) -> input checker name
     sp_inputs = {}  # special id -> inputs of every checker that sets it (D56)
     sp_super = {}  # special id -> its checker starts a super (pl_super_set)
+    sp_air = {}  # special id -> every checker that sets it requires the air flag +0x157 (D61)
     for path in asm_glob(f"{tu}*/*.s"):  # input checkers: cmd_*_ck, or com_* (pl02 and others)
         with open(path) as f:
             text = f.read()
@@ -108,6 +110,10 @@ def char_labels(ch):
                 sp_ids.setdefault(v, re.sub(r"^(cmd|com)_|_ck$", "", base))
                 sp_inputs.setdefault(v, []).append(inp)
                 sp_super[v] = sp_super.get(v, False) or "pl_super_set" in text
+                # air-only checker: lb +0x157 then beqz to the fail path (com_jsenpu_ck, cmd_jdsmash_ck)
+                gate = re.search(r"\blbu?\s+\$(\w+), 0x157\(\$\w+\)\n(?:.*\n){0,2}?.*\b(beqz|bnez)\s+\$\1,", text)
+                air = bool(gate and gate.group(2) == "beqz")
+                sp_air[v] = air if v not in sp_air else (sp_air[v] and air)
     # special id -> handler, from the jump table plNN_special indexes with PLW+0x200
     handler_ids = {}
     syms = {name: address for name, address, _ in iter_symbols()}
@@ -122,7 +128,9 @@ def char_labels(ch):
                 break
             handler_ids.setdefault(fn, []).append(sid)
             sid += 1
-    sp_names = cmdlist_names(ch, sp_inputs, sp_super)  # D57: special id -> official names
+    sp_names = cmdlist_names(ch, sp_inputs, sp_super, sp_air)  # D57: special id -> official names
+    SPECIALS[ch] = {"ids": sp_ids, "inputs": sp_inputs, "super": sp_super, "air": sp_air, "handlers": handler_ids,
+                    "names": sp_names}
     out = {}
     # D59: special handlers that call super_add(wk, N) (dm 0x14C590): meter on starting the move
     start_meter = {}  # handler fn -> N
@@ -163,21 +171,33 @@ def char_labels(ch):
 
     community = _community_names()
 
-    def ids_name(fn):
-        vals = [x for i in handler_ids_of(fn) for x in sp_names.get(i, [])]
-        return ("game", " / ".join(dict.fromkeys(vals))) if vals else None
+    def ids_name(fn, st=""):
+        ids = handler_ids_of(fn)
+        vals = [x for i in ids for x in sp_names.get(i, [])]
+        if not vals and ids:  # D61: guard cancel and Start taunt checkers (no command-list entry)
+            kinds = {CODE_NAMES.get(x[0]) for i in ids for x in sp_inputs.get(i, []) if x}
+            if len(kinds) == 1 and None not in kinds:
+                return ("code", kinds.pop())
+        if st and any(x.strengths for x in vals):  # D61: names whose entry allows this strength
+            vals = [x for x in vals if not x.strengths or st in x.strengths] or vals
+        return ("game", " / ".join(dict.fromkeys(str(x) for x in vals))) if vals else None
 
     def ids_input(fn):  # inputs of the checkers that set the ids reaching handler fn
         vals = [x for i in handler_ids_of(fn) for x in sp_inputs.get(i, [])]
         if not vals or None in vals:
             return None
         return tuple(" / ".join(dict.fromkeys(v[i] for v in vals)) for i in (0, 1))
+    chains = {}
     for t, fn, kind, no in calls(tu + "*"):
         what = describe(fn)
+        if fn not in chains:
+            chains[fn] = {}
+            for path in asm_glob(f"{t}/{fn}.s"):
+                chains[fn] = strength_chain(path)
         for kd, _ in values(kind):
             for n, st in values(no):
                 if (kd, n) not in out:
-                    inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn)
+                    inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn, st or chains[fn].get(n, ""))
                     meter[(kd, n)] = ids_meter(fn)
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
@@ -216,6 +236,12 @@ def char_labels(ch):
                     inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn)
                     meter[(kd, n)] = ids_meter(fn)
                 out.setdefault((kd, n), what)
+    lst = cmdlist(ch)
+    for e in _traced(ch):  # D61: traced follow-ups name their own animations, over the parent's name
+        if "moves" in e and e["entry"] < len(lst):
+            for kn in e["moves"]:
+                kd, n = (int(x) for x in kn.split("/"))
+                names[(kd, n)] = ("game", re.sub(r"^\((Air|In air)\) ", "", lst[e["entry"]][0]))
     return out
 
 
@@ -417,7 +443,7 @@ def _cmdlist_keys(text):
     return {_norm_input(m.group(1) + m.group(2)[:2])} if m else set()
 
 
-def cmdlist_names(ch, sp_inputs, sp_super):
+def cmdlist_names(ch, sp_inputs, sp_super, sp_air=None):
     """special id -> [official names]: a cmdlist entry names the ids whose input (either notation)
     equals the entry's; failing that, the one unnamed id of the same kind (special/super) and button
     whose motion is a subsequence of the entry's or the other way round, closest in length."""
@@ -433,8 +459,11 @@ def cmdlist_names(ch, sp_inputs, sp_super):
         # the name notation first: 236236P is checked as 23623P, which is also a real 23623P super
         hit = [i for i, f in named.items() if f & keys and sp_super.get(i, False) == sup] or \
               [i for i, f in forms.items() if f & keys and sp_super.get(i, False) == sup]
+        air = bool(re.search(r"\bIn air\b|^\(Air\)", name + " " + text))
+        if sp_air and len({sp_air.get(i) for i in hit}) > 1:  # ground and air ids share the input (D61)
+            hit = [i for i in hit if sp_air.get(i) == air] or hit
         for i in hit:
-            names.setdefault(i, []).append(re.sub(r"^\((Air|In air)\) ", "", name))
+            names.setdefault(i, []).append(_Name(re.sub(r"^\((Air|In air)\) ", "", name), _cmdlist_strength(text)))
         if not hit and keys:
             left.append((name, keys, sup))
 
@@ -454,8 +483,73 @@ def cmdlist_names(ch, sp_inputs, sp_super):
                         best.append((abs(len(da) - len(dk)), i))
         best.sort()
         if best and (len(best) == 1 or best[0][0] < best[1][0] or best[0][1] == best[1][1]):
-            names.setdefault(best[0][1], []).append(re.sub(r"^\((Air|In air)\) ", "", name))
+            names.setdefault(best[0][1], []).append(_Name(re.sub(r"^\((Air|In air)\) ", "", name), None))
+    lst = cmdlist(ch)
+    for e in _traced(ch):  # D61: entries traced by hand to special ids (tools/framedata_names.json "cmdlist")
+        if "ids" in e and e["entry"] < len(lst):
+            name, text, sup = lst[e["entry"]]
+            for i in e["ids"]:
+                n = _Name(re.sub(r"^\((Air|In air)\) ", "", name), _cmdlist_strength(text))
+                if e.get("replace"):  # the automatic match gave this id another entry's name
+                    names[i] = []
+                if n not in names.get(i, []):
+                    names.setdefault(i, []).append(n)
     return names
+
+
+def _traced(ch):
+    """Hand-traced command-list entries of a character: [{"entry", "ids" | "moves", "evidence"}]."""
+    with open(NAMES_JSON) as f:
+        return json.load(f).get("cmdlist", {}).get(NAMES[ch][0], [])
+
+
+def strength_chain(path):
+    """{animation: "L"/"M"/"H"} for a handler that picks the animation by strength with a compare
+    chain: lbu $r, 0x142(wk); [addiu $k, $zero, K;] beq $r, $k, L / beqz $r, L with
+    `addiu $a2, $zero, N` in the delay slot (Ken pl01_spb0: L 0x2F, M 0x32, H 0x35). D61."""
+    lines = [l.split("*/", 1)[-1].strip() for l in open(path) if "*/" in l]
+    out, reg, consts = {}, None, {}
+    for k, l in enumerate(lines):
+        m = re.match(r"lbu\s+\$(\w+), 0x142\(\$\w+\)", l)
+        if m:
+            reg, consts = m.group(1), {}
+            continue
+        if reg is None:
+            continue
+        m = re.match(r"addiu\s+\$(\w+), \$zero, (0x[0-9A-F]+|\d+)$", l)
+        if m:
+            consts[m.group(1)] = int(m.group(2), 0)
+        m = re.match(r"beq\s+\$(\w+), \$(\w+), \.L\w+$", l) or re.match(r"beqz\s+\$(\w+)(), \.L\w+$", l)
+        if m and m.group(1) == reg and k + 1 < len(lines):
+            st = 0 if not m.group(2) else consts.get(m.group(2))
+            d = re.match(r"addiu\s+\$a2, \$zero, (0x[0-9A-F]+|\d+)$", lines[k + 1])
+            if d and st in (0, 1, 2):
+                out.setdefault(int(d.group(1), 0), "LMH"[st])
+        if re.match(r"(jal|jr|b)\s", l):
+            reg = None if l.startswith(("jal", "jr")) else reg
+    return out
+
+
+CODE_NAMES = {"6PK": "Counter Attack", "Start": "Taunt"}  # cmd_gc_check / Start-button checkers (D61)
+
+
+class _Name(str):
+    """A command-list name with the button strengths its entry names (None = any): D61 gives an
+    animation started at strength L only the names whose entry allows L (Kyo 236+LP(MP) vs 236+HP)."""
+    def __new__(cls, name, strengths):
+        o = str.__new__(cls, name)
+        o.strengths = strengths
+        return o
+
+    def __reduce__(self):
+        return (_Name, (str(self), self.strengths))
+
+
+def _cmdlist_strength(text):
+    """Strengths written in an entry's button part: '236+LP(MP)' -> 'LM', '214+HK' -> 'H', '236+P' -> None."""
+    s = re.sub(r"\(Chargeable\)|\(Chain up to 3 times\)", "", text)
+    m = re.search(r"\+((?:[LMH][PK])(?:\([LMH][PK]\))?)\s*$", s.split(",")[0].strip())
+    return "".join(sorted(set(re.findall(r"([LMH])[PK]", m.group(1))), key="LMH".index)) if m else None
 
 
 NAMES_JSON = "tools/framedata_names.json"  # community names for command normals (tracked)
@@ -684,7 +778,8 @@ def export_json(out):
                       "guard_damage: guard bar (+0x1A9, max 48; P 38, K 43) lost on a standing guard with no groove modifier (damage_set 0x148620); null = the box never damages the bar; airborne guard x150% before halving",
                       "meter: attacker gauge units (+0x1E2) from sp_point_set 0x14BD40 -> super_add: hit_first = [L, M, H] by attacker strength (+0x142), hit_combo = later hits of a combo, guard = guarded; C, A (not during a custom combo), P and N only (super_add ignores S and K); meter_start = super_add on starting the special (its handler, hit or whiff; 0 for normals); the defender gains 2 per hit taken outside MAX (damage_point_set 0x14BE80 -> super_calc; K instead by level + 2, scaled by its life); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)",
-                      "name: the game's own command list (training menu COMMAND LIST, cmdlistNN) for specials and supers (name_source game), matched to special ids by input; SuperCombo community names for command normals (name_source community, tools/framedata_names.json); ' / ' joins names when one animation serves several entries (ground and air versions with one input)",
+                      "name: the game's own command list (training menu COMMAND LIST, cmdlistNN) for specials and supers (name_source game), matched to special ids by input; SuperCombo community names for command normals (name_source community, tools/framedata_names.json); entries split by the strength written in them and by air-only checkers (+0x157), follow-ups and other hand-traced entries from tools/framedata_names.json \"cmdlist\" (indices and code evidence only); name_source code: Counter Attack (guard-cancel checkers), Taunt (Start checkers), Throw (throw handlers); ' / ' still joins names one animation serves (Hibiki's Going My Way routes)",
+                      "alias_of: an unlabelled animation number whose list entry points at a labelled animation's frame data (same move, number set by no code)",
                       "input: numpad notation from the original symbol of the motion helper each input checker calls ([4]6P = charge back then forward + P, 360/720, PP = any two punches, Start, P (rapid)); input_checked: the steps the helper's table really requires (often one step shorter, e.g. 236236P is checked as 23623P); normals 5X/2X/nj.X/j.X by slot; null where not decoded (docs/chardata.md \"Command inputs\")"]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
@@ -749,6 +844,14 @@ def dump(ch, only, rec=None):
                     break
     for e, src in attach.items():
         labels.setdefault(("eff", e), "attached by frame+0x12 of kind/no " + " ".join(sorted(src, key=lambda x: tuple(map(int, x.split("/"))))[:6]) + (" ..." if len(src) > 6 else ""))
+    # D61: unlabelled animation numbers whose list entry points at a labelled animation's frame data
+    # (e.g. Ken 2/48, 2/49 = 2/47): the same move under a number no code sets
+    first_at = {}
+    for k, ks in lists:
+        if isinstance(k, int) and ks not in kinds[:k]:
+            for no in range(bound(ks)):
+                if (k, no) in labels:
+                    first_at.setdefault((k, u32(anim, ks + 4 * no)), (k, no))
     for k, ks in lists:
         if only is not None and k != only:
             continue
@@ -759,7 +862,11 @@ def dump(ch, only, rec=None):
             summ = []
             fo = u32(anim, ks + 4 * no)
             inp, nm = move_input(cache, ch, k, no), move_name(cache, ch, k, no)
+            if nm is None and k == 2 and re.search(r"\b\w*(nage|catch)\w*", labels.get((k, no)) or ""):
+                nm = ("code", "Throw")  # D61: started by a throw handler (plNN_nage*, nage_* shared, *catch*)
+            alias = None if (k, no) in labels else first_at.get((k, fo))
             print(f"kind {k} no {no} @{fo:#x}" + (f"  = {labels[(k, no)]}" if (k, no) in labels else "")
+                  + (f"  alias of {alias[0]}/{alias[1]}" if alias else "")
                   + (f"  input {inp[0]}" + (f" (checked {inp[1]})" if inp[1] != inp[0] else "") if inp else "")
                   + (f"  name {nm[1]}" + (" (community)" if nm[0] == "community" else "") if nm else ""))
             if k == "eff":  # ef_char_set / ef_char_move: 8-byte records (time, flags, b2, b3, sprite, sound)
@@ -825,6 +932,7 @@ def dump(ch, only, rec=None):
                         "stun": None, "guard_damage": None, "meter": None}
                     extra["meter_start"] = cache["meter"][ch].get((k, no)) if k == 2 else 0 if k == 3 else None
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
+                                "alias_of": alias and f"{alias[0]}/{alias[1]}",
                                 "name": nm and nm[1], "name_source": nm and nm[0],
                                 "input": inp and inp[0], "input_checked": inp and inp[1],
                                 **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None),
