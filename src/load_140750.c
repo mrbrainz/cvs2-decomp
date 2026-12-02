@@ -53,7 +53,7 @@ void load_tex_player(PLW *wk) {
     cd->unk_00[2] = data + *(s32 *)(data + 0x14);
     cd->unk_10 = 0;
     cd->unk_00[3] = data + *(s32 *)(data + 0x1C);
-    pal = wk->unk_025;
+    pal = wk->pal_id;
     if (pal > 7) {
         cpsprpltset((s32)cd->unk_00[2], wk->disp_prio, 6);
         cpsprpltset((s32)((u8 *)Sys + 0x184), wk->disp_prio, 1);

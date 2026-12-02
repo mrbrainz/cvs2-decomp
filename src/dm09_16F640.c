@@ -21,32 +21,32 @@ void dm09_02_0000(PLW *wk) {
     u8 *q;
 
     wk->timer2 += 1;
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {
     case 0:
-        wk->unk_004 = temp_a1 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a1 + 1;
+        wk->disp_on = 1;
         wk->step = 0;
-        wk->unk_006 = 0;
-        wk->unk_005 = 0;
+        wk->routine_2 = 0;
+        wk->routine_1 = 0;
         wk->unk_022 = 0;
     case 1:
         scale_z_move00(wk);
         if (wk->timer2 >= dm09_02_0000_tm[wk->unk_022]) {
             wk->unk_022 += 1;
             if (wk->unk_022 >= 5) {
-                wk->unk_004 += 1;
-                wk->unk_002 = 0;
+                wk->routine_0 += 1;
+                wk->disp_on = 0;
                 return;
             }
             i = wk->unk_022;
-            wk->unk_070 = (*(f32 *)(dm09_02_0000_scl + i * 8) - wk->unk_048) / (f32) (dm09_02_0000_tm[i] - wk->timer2);
+            wk->unk_070 = (*(f32 *)(dm09_02_0000_scl + i * 8) - wk->scale_x) / (f32) (dm09_02_0000_tm[i] - wk->timer2);
             q = dm09_02_0000_scl + 4;
             i = wk->unk_022;
-            wk->unk_074 = (*(f32 *)(q + i * 8) - wk->unk_04C) / (f32) (dm09_02_0000_tm[i] - wk->timer2);
+            wk->unk_074 = (*(f32 *)(q + i * 8) - wk->scale_y) / (f32) (dm09_02_0000_tm[i] - wk->timer2);
         }
-        wk->unk_048 = wk->unk_048 + wk->unk_070;
-        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
         break;
     case 2:
         Push_work(wk);
@@ -88,16 +88,16 @@ void dm09_02_0001(PLW *wk) {
     s8 temp_a1;
 
     wk->timer2 += 1;
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {
     case 0:
-        wk->unk_004 = temp_a1 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a1 + 1;
+        wk->disp_on = 1;
         /* fallthrough */
     case 1:
         scale_xy_move01(wk);
         if (wk->timer2 >= 0x14) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             wk->disp_flags |= 0x20;
             wk->alpha = 1.0f;
             wk->unk_078 = (f32)(1.0f / (f32)(0x30 - wk->timer2));
@@ -107,8 +107,8 @@ void dm09_02_0001(PLW *wk) {
     case 2:
         scale_xy_move01(wk);
         if (wk->timer2 >= 0x30) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
             return;
         }
         wk->alpha = wk->alpha - wk->unk_078;
@@ -120,7 +120,7 @@ void dm09_02_0001(PLW *wk) {
 }
 
 static void scale_xy_move01(PLW *wk) {
-    s8 t = wk->unk_005;
+    s8 t = wk->routine_1;
     f32 f;
 
     switch (t) {
@@ -128,18 +128,18 @@ static void scale_xy_move01(PLW *wk) {
         if (wk->timer2 < 0xA) {
             break;
         }
-        wk->unk_005 = t + 1;
-        f = 150.0f - wk->unk_048;
+        wk->routine_1 = t + 1;
+        f = 150.0f - wk->scale_x;
         wk->unk_070 = f / (f32) (0x1E - wk->timer2);
-        f = 10.0f - wk->unk_04C;
+        f = 10.0f - wk->scale_y;
         wk->unk_074 = f / (f32) (0x1E - wk->timer2);
     case 1:
         if (wk->timer2 > 0x1E) {
-            wk->unk_005 += 1;
+            wk->routine_1 += 1;
             break;
         }
-        wk->unk_048 = wk->unk_048 + wk->unk_070;
-        wk->unk_04C = wk->unk_04C + wk->unk_074;
+        wk->scale_x = wk->scale_x + wk->unk_070;
+        wk->scale_y = wk->scale_y + wk->unk_074;
         break;
     case 2:
         break;
@@ -151,17 +151,17 @@ void dm09_02_0002(PLW *wk) {
     s8 temp_a1;
 
     wk->timer2 += 1;
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {
     case 0:
-        wk->unk_004 += 1;
-        wk->unk_002 = 1;
+        wk->routine_0 += 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 6;
         /* fallthrough */
     case 1:
         scale_xy_move02(wk);
         if (wk->timer2 >= 0x32) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             wk->disp_flags |= 0x20;
             wk->alpha = 1.0f;
             wk->unk_078 = (f32) (1.0f / (f32) (0x46 - wk->timer2));
@@ -171,8 +171,8 @@ void dm09_02_0002(PLW *wk) {
     case 2:
         scale_xy_move02(wk);
         if (wk->timer2 >= 0x46) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
             return;
         }
         wk->alpha = wk->alpha - wk->unk_078;
@@ -184,7 +184,7 @@ void dm09_02_0002(PLW *wk) {
 }
 
 static void scale_xy_move02(PLW *wk) {
-    s8 t = wk->unk_005;
+    s8 t = wk->routine_1;
     f32 f;
 
     switch (t) {
@@ -192,24 +192,24 @@ static void scale_xy_move02(PLW *wk) {
         if (wk->timer2 < 0x28) {
             break;
         }
-        wk->unk_005 = t + 1;
-        f = 100.0f - wk->unk_04C;
+        wk->routine_1 = t + 1;
+        f = 100.0f - wk->scale_y;
         wk->unk_058 = f / (f32) (0x3C - wk->timer2);
-        f = 100.0f - wk->unk_050;
+        f = 100.0f - wk->scale_z;
         wk->unk_05C = f / (f32) (0x3C - wk->timer2);
-        f = 225.0f - wk->unk_07C;
+        f = 225.0f - wk->rot_x;
         wk->unk_070 = f / (f32) (0x3C - wk->timer2);
-        f = 90.0f - wk->unk_080;
+        f = 90.0f - wk->rot_y;
         wk->unk_074 = f / (f32) (0x3C - wk->timer2);
     case 1:
         if (wk->timer2 > 0x3C) {
-            wk->unk_005 += 1;
+            wk->routine_1 += 1;
             break;
         }
-        wk->unk_04C = wk->unk_04C + wk->unk_058;
-        wk->unk_050 = wk->unk_050 + wk->unk_05C;
-        wk->unk_07C = wk->unk_048 + wk->unk_070;
-        wk->unk_080 = wk->unk_04C + wk->unk_074;
+        wk->scale_y = wk->scale_y + wk->unk_058;
+        wk->scale_z = wk->scale_z + wk->unk_05C;
+        wk->rot_x = wk->scale_x + wk->unk_070;
+        wk->rot_y = wk->scale_y + wk->unk_074;
         break;
     case 2:
         break;
@@ -237,13 +237,13 @@ void dm09_02_0003(PLW *wk) {
     f32 n;
 
     wk->timer2 += 1;
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {
     case 0:
-        wk->unk_004 = temp_a1 + 1;
+        wk->routine_0 = temp_a1 + 1;
         wk->step = 0;
-        wk->unk_006 = 0;
-        wk->unk_005 = 0;
+        wk->routine_2 = 0;
+        wk->routine_1 = 0;
         wk->unk_022 = 0;
         /* fallthrough */
     case 1:
@@ -252,23 +252,23 @@ void dm09_02_0003(PLW *wk) {
             wk->unk_022 = wk->unk_022 + 1;
             a = wk->unk_022;
             if (a >= 7) {
-                wk->unk_004 += 1;
-                wk->unk_002 = 0;
+                wk->routine_0 += 1;
+                wk->disp_on = 0;
                 break;
             }
-            n = dm09_02_0003_rgb[a].r - wk->scale_x;
+            n = dm09_02_0003_rgb[a].r - wk->color_r;
             wk->unk_070 = n / (f32)(dm09_02_0003_tm[a] - wk->timer2);
             a = wk->unk_022;
-            n = dm09_02_0003_rgb[a].g - wk->scale_y;
+            n = dm09_02_0003_rgb[a].g - wk->color_g;
             wk->unk_074 = n / (f32)(dm09_02_0003_tm[a] - wk->timer2);
             a = wk->unk_022;
-            n = dm09_02_0003_rgb[a].b - wk->scale_z;
+            n = dm09_02_0003_rgb[a].b - wk->color_b;
             wk->unk_078 = n / (f32)(dm09_02_0003_tm[a] - wk->timer2);
             break;
         }
-        wk->scale_x = wk->scale_x + wk->unk_070;
-        wk->scale_y = wk->scale_y + wk->unk_074;
-        wk->scale_z = wk->scale_z + wk->unk_078;
+        wk->color_r = wk->color_r + wk->unk_070;
+        wk->color_g = wk->color_g + wk->unk_074;
+        wk->color_b = wk->color_b + wk->unk_078;
         break;
     case 2:
         Push_work(wk);
@@ -338,17 +338,17 @@ void dm09_akebono_set2(PLW *wk) {
     temp_v0 = (void *) (Pull_work(0, 5, 0));
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))dm09_02_move;
-        temp_v0->unk_002 = 1;
+        temp_v0->disp_on = 1;
         temp_v0->disp_flags = 0x10420;
-        temp_v0->unk_030_bits = 0;
-        temp_v0->unk_034_bits = 0;
-        temp_v0->unk_038_bits = 0x42DC0000;
+        temp_v0->pos3d_x_bits = 0;
+        temp_v0->pos3d_y_bits = 0;
+        temp_v0->pos3d_z_bits = 0x42DC0000;
         temp_v0->unk_023 = 3;
         temp_v0->timer = 0;
         temp_v0->timer2 = 0;
         temp_v0->alpha_bits = 0x3F666666;
-        temp_v0->scale_x_bits = 0;
-        temp_v0->scale_y_bits = 0;
-        temp_v0->scale_z_bits = 0;
+        temp_v0->color_r_bits = 0;
+        temp_v0->color_g_bits = 0;
+        temp_v0->color_b_bits = 0;
     }
 }

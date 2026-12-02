@@ -44,7 +44,7 @@ static void pshl20_000_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl20_000_jmp_tbl__44[wk->unk_004]();
+    pshl20_000_jmp_tbl__44[wk->routine_0]();
 }
 
 void pshl_tbl_set2(s32, s32);
@@ -54,11 +54,11 @@ void pshl20_000_int(PLW *wk) {
     u8 *temp_v1;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_154[0] = 0;
-    wk->unk_155 = 0;
-    wk->unk_156 = 0;
+    wk->shl_kaesi_ok = 0;
+    wk->shl_golf_ok = 0;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->vital = 0xFF;
     wk->unk_146 = (s16) wk->vital;
@@ -66,25 +66,25 @@ void pshl20_000_int(PLW *wk) {
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);
     wk->disp_flags = 0;
-    wk->scale_z_bits = 0x3F800000;
-    wk->scale_y_bits = 0x3F800000;
-    wk->scale_x_bits = 0x3F800000;
+    wk->color_b_bits = 0x3F800000;
+    wk->color_g_bits = 0x3F800000;
+    wk->color_r_bits = 0x3F800000;
     wk->alpha = 1.0f;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void pshl20_000_mov(PLW *wk) {
-    pshl20_00_mov_jp__57[wk->unk_005]();
+    pshl20_00_mov_jp__57[wk->routine_1]();
 }
 
 void move_free_002AD670(PLW *wk);
@@ -93,16 +93,16 @@ void move_free_002AD670(PLW *wk) {
     u8 *temp_v1;
 
     temp_a2 = wk->owner;
-    if (temp_a2->unk_006 != 8) {
-        wk->unk_004 += 1;
+    if (temp_a2->routine_2 != 8) {
+        wk->routine_0 += 1;
         return;
     }
     wk->pos_x = temp_a2->pos_x;
     wk->pos_y = temp_a2->pos_y;
     if (temp_a2->frame->eff_no == 0) {
-        wk->unk_000 = 2;
+        wk->work_status = 2;
     } else {
-        wk->unk_000 = 1;
+        wk->work_status = 1;
     }
     temp_v1 = temp_a2->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);
@@ -128,8 +128,8 @@ void pshl20_000_die(PLW *wk) {
     fa_temp_a1_3AC = (void *)temp_a1;
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
-    wk->unk_004 += 1;
-    wk->unk_002 = 0;
+    wk->routine_0 += 1;
+    wk->disp_on = 0;
     if (wk->unk_14F[2] != 0) {
         if (temp_a2->shell == wk) {
             fa_temp_a2_3AC->v = 0;

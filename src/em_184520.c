@@ -69,7 +69,7 @@ void em_taiki(PLW *wk) {
         switch (temp_a0) {                          /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0 + 1;
-            wk->unk_4C4 = (s32) wk->unk_4B4;
+            wk->em_pc = (s32) wk->em_taiki_ptr;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -116,7 +116,7 @@ void em_atack(PLW *wk) {
         switch (temp_a0) {                          /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0 + 1;
-            wk->unk_4C4 = (s32) wk->unk_4B8;
+            wk->em_pc = (s32) wk->em_atack_ptr;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -170,7 +170,7 @@ void em_yoke(PLW *wk) {
     u8 temp_a0;
     u8 temp_a0_2;
 
-    if ((wk->unk_004 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 7)) {
+    if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7)) {
         if ((u16) wk->sp_id == 0) {
             em_dmm = 1;
         }
@@ -188,7 +188,7 @@ void em_yoke(PLW *wk) {
         switch (temp_a0_2) {                        /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0_2 + 1;
-            wk->unk_4C4 = (s32) wk->unk_4BC;
+            wk->em_pc = (s32) wk->em_yoke_ptr;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -239,7 +239,7 @@ void em_eye(PLW *wk) {
     u8 temp_a0;
     u8 temp_a0_2;
 
-    if ((wk->unk_004 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 7)) {
+    if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7)) {
         if ((u16) wk->sp_id == 0) {
             em_dmm = 1;
         }
@@ -257,7 +257,7 @@ void em_eye(PLW *wk) {
         switch (temp_a0_2) {                        /* switch 2; irregular */
         case 0:                                     /* switch 2 */
             wk->unk_3D7[0xBA] = temp_a0_2 + 1;
-            wk->unk_4C4 = (s32) wk->unk_4C0;
+            wk->em_pc = (s32) wk->em_eye_ptr;
             em_read(wk);
             /* fallthrough */
         case 1:                                     /* switch 2 */
@@ -273,17 +273,17 @@ static void eye_reset(PLW *wk) {
     s32 *temp_a0;
     u8 *temp_a1;
 
-    wk->unk_4B1 = 0;
+    wk->em_yoke_disable = 0;
     temp_a1 = wk->cd->unk_20[3];
-    wk->unk_4AD = wk->unk_4AC;
-    temp_a0 = (s32 *) (temp_a1 + ((u8) wk->unk_4AD * 4));
+    wk->em_script_id = wk->em_eye_kind;
+    temp_a0 = (s32 *) (temp_a1 + ((u8) wk->em_script_id * 4));
     a0 = (s32)&wk->cd->unk_20[3][*temp_a0];
     a0_work_clear();
     M2C_FIELD(wk, s16 *, 0x496) = a0_read(2);
     a0_work_calc(2);
-    wk->unk_4C0 = a0_adrs_ret();
-    wk->unk_4A5 = 0;
-    wk->unk_4B2 = 0;
+    wk->em_eye_ptr = a0_adrs_ret();
+    wk->em_if_depth = 0;
+    wk->em_sw_depth = 0;
 }
 
 
@@ -332,32 +332,32 @@ s32 em_eye_ck(PLW *arg0) {
     if (temp_a1 == 0) {
         return 0;
     }
-    if ((u8) arg0->unk_494 == 3) {
+    if ((u8) arg0->em_mode == 3) {
         return 0;
     }
     if (((u8)temp_a1 & 1) && (eye_dist_ck(arg0) != 0)) {
-        arg0->unk_4AC = 0;
+        arg0->em_eye_kind = 0;
         return 1;
     }
-    if (((u8) arg0->unk_49C[0xB] & 2) && ((u8) arg0->unk_1A6 == 1)) {
-        (*(&arg0->unk_1A5 + (0))) = 1;
+    if (((u8) arg0->unk_49C[0xB] & 2) && ((u8) arg0->reversal_timer == 1)) {
+        (*(&arg0->reversal_flag + (0))) = 1;
         if ((arg0->target_dist < 0x40) && (M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xB8), u8 *, 8) != 0)) {
             M2C_FIELD(arg0, s8 *, 0x183) = 0;
             M2C_FIELD(arg0, s8 *, 0x184) = 0;
             M2C_FIELD(arg0, s8 *, 0x140) = 0;
             M2C_FIELD(arg0, s8 *, 0x190) = 6;
             M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
-            arg0->unk_4AC = 1;
+            arg0->em_eye_kind = 1;
             return 1;
         }
     }
     if (((u8) arg0->unk_49C[0xB] & 4) && (arg0->target_dist < 0x60) && (eye_mekuri_ck(arg0) != 0)) {
-        arg0->unk_4AC = 2;
+        arg0->em_eye_kind = 2;
         return 1;
     }
     if ((u8) arg0->unk_49C[0xB] & 8) {
         if ((eye_routine_ck(arg0) != 0) && (M2C_FIELD(temp_s0, s8 *, 4) == 1) && (M2C_FIELD(temp_s0, s8 *, 5) == 1) && (M2C_FIELD(temp_s0, u8 *, 0x186) == 6)) {
-            arg0->unk_4AC = 3;
+            arg0->em_eye_kind = 3;
             return 1;
         }
     }
@@ -433,11 +433,11 @@ static s32 eye_mekuri_ck(void *arg0) {
 }
 
 void em_eye_set(PLW *wk) {
-    wk->unk_494 = 3;
-    wk->unk_490 = 0;
-    wk->unk_491 = 0;
-    wk->unk_492 = 0;
-    wk->unk_493 = 0;
+    wk->em_mode = 3;
+    wk->em_mode_step = 0;
+    wk->em_read_step = 0;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0;
     enemy_read(wk);
 }
 
@@ -511,7 +511,7 @@ static void em_read(PLW *wk) {
     a0 = a0_adrs_ret();
     a0_work_clear();
     fa_wk_4C4->v = (s32) a0;
-    temp_a0 = (u8) wk->unk_494;
+    temp_a0 = (u8) wk->em_mode;
     switch (temp_a0) {                              /* irregular */
     case 0:
         fa_wk_4B4->v = (s32) a0;
@@ -557,13 +557,13 @@ extern s32 a0;
 void next_read0(PLW *wk) {
     s32 temp_v0;
 
-    if ((u8) wk->unk_494 == 0) {
+    if ((u8) wk->em_mode == 0) {
         taiki_reset(wk);
     }
-    wk->unk_494 = 1;
+    wk->em_mode = 1;
     atck_reset(wk);
-    temp_v0 = wk->unk_4B8;
-    wk->unk_4C4 = temp_v0;
+    temp_v0 = wk->em_atack_ptr;
+    wk->em_pc = temp_v0;
     a0 = temp_v0;
     a0_work_clear();
     M2C_FIELD(wk, s16 *, 0x498) = a0_read(2);
@@ -647,65 +647,65 @@ void em_read0(void *arg0) {
 
 static void em_read0_sub();
 static void em_read0_sub(PLW *wk) {
-    if (wk->unk_004 == 1) {
-        if ((wk->unk_005 != 0) || (wk->unk_006 != 0)) {
+    if (wk->routine_0 == 1) {
+        if ((wk->routine_1 != 0) || (wk->routine_2 != 0)) {
             goto block_4;
         }
     } else {
 block_4:
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 0;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 0;
         wk->step = 0;
     }
 }
 
 void read00(PLW *wk) {
-    wk->unk_492 = 0;
-    wk->unk_493 = 0;
-    wk->unk_4AA = a0_read(2);
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0;
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
     em_read0_sub(wk);
 }
 
 void read01();
 void read01(PLW *wk) {
-    if (wk->unk_1B7 != 0) {
+    if (wk->crouch != 0) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 1;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 1;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 1;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 1;
     wk->step = 0;
 }
 
 void read02();
 void read02(PLW *wk) {
-    if (wk->unk_1B7 == 0) {
+    if (wk->crouch == 0) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 2;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 1;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 2;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 1;
     wk->step = 2;
 }
 
 void read03(PLW *wk) {
     s8 temp_a1;
 
-    temp_a1 = wk->opp->unk_157;
+    temp_a1 = wk->opp->air_flag;
     if (temp_a1 != 1) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 3;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 3;
     em_read0_sub(wk);
 }
 
@@ -714,26 +714,26 @@ void read04(PLW *wk) {
     PLW *opp = wk->opp;
     f32 h;
 
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    if (opp->unk_157 != 1) {
+    if (opp->air_flag != 1) {
         next_read(wk);
         return;
     }
-    h = (f32)(u32)(u16)wk->unk_49A;
+    h = (f32)(u32)(u16)wk->em_arg0;
     h += (f32)opp->ground_y;
     if ((f32)opp->pos_y <= h) {
         if (opp->vel_y < 0) {
             next_read(wk);
             return;
         }
-        wk->unk_492 = 0;
-        wk->unk_493 = 4;
+        wk->em_act_group = 0;
+        wk->em_act_sub = 4;
         em_read0_sub(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 4;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 4;
     em_read0_sub(wk);
 }
 
@@ -744,34 +744,34 @@ void read05(PLW *wk) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 3;
-    wk->unk_493 = 0;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 5;
+    wk->em_act_group = 3;
+    wk->em_act_sub = 0;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 5;
     wk->step = 0;
     cancel_time_set(wk);
-    wk->unk_1AF = 1;
+    wk->atck_flag = 1;
     wk->unk_4AE = 0;
     wk->dir = (s8) wk->opp_dir;
 }
 
 
 void read06(PLW *wk) {
-    wk->unk_492 = 0;
-    wk->unk_493 = 6;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 6;
     em_read0_sub(wk);
-    wk->unk_4AA = a0_read(2);
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
     if (auto_atck_set(wk) != 0) {
-        wk->unk_492 = 3;
-        wk->unk_493 = 0;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 5;
+        wk->em_act_group = 3;
+        wk->em_act_sub = 0;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 5;
         wk->step = 0;
         cancel_time_set(wk);
-        wk->unk_1AF = 1;
+        wk->atck_flag = 1;
         wk->unk_4AE = 0;
         wk->dir = (s8) wk->opp_dir;
     }
@@ -786,16 +786,16 @@ void read07(PLW *wk) {
 
     o = wk->opp;
     sh = o->shell;
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    if ((o->unk_1D6 == 0) || (sh == 0) || (sh->unk_004 != 1)) {
+    if ((o->shell_cnt == 0) || (sh == 0) || (sh->routine_0 != 1)) {
         next_read(wk);
         return;
     }
     d = atck_dist_calc(wk, sh);
-    if ((u16)wk->unk_49A < d) {
-        wk->unk_492 = 0;
-        wk->unk_493 = 7;
+    if ((u16)wk->em_arg0 < d) {
+        wk->em_act_group = 0;
+        wk->em_act_sub = 7;
         em_read0_sub(wk);
         return;
     }
@@ -807,7 +807,7 @@ void read0b();
 void read08(PLW *wk) {
     if ((u8) wk->unk_3D7[0xBD] != 0) {
         hansya_set(wk);
-        if (wk->unk_4AA <= 0) {
+        if (wk->em_timer <= 0) {
             next_read(wk);
             return;
         }
@@ -820,12 +820,12 @@ void read08(PLW *wk) {
 }
 
 void read09(PLW *wk) {
-    if ((wk->unk_1D6 == 0) || (wk->shell == 0)) {
+    if ((wk->shell_cnt == 0) || (wk->shell == 0)) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 9;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 9;
     em_read0_sub(wk);
 }
 
@@ -834,62 +834,62 @@ void read0a(PLW *wk) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 0xA;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0xA;
     em_read0_sub(wk);
 }
 
 void read0b(PLW *wk) {
     hansya_set(wk);
-    if (wk->unk_4AA <= 0) {
+    if (wk->em_timer <= 0) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 0;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0;
     em_read0_sub(wk);
 }
 
 void read0c(PLW *wk) {
-    wk->unk_4AA = 1;
-    wk->unk_492 = 0;
-    wk->unk_493 = 8;
+    wk->em_timer = 1;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 8;
     em_read0_sub(wk);
 }
 
 void read0d(PLW *wk) {
-    wk->unk_4AA = a0_read(2);
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
-    wk->unk_492 = 0;
-    wk->unk_493 = 8;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 8;
     em_read0_sub(wk);
 }
 
 void read0e(PLW *wk) {
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    wk->unk_4AA = a0_read(2);
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
-    if ((s32) (u16) wk->unk_49A >= wk->target_dist) {
+    if ((s32) (u16) wk->em_arg0 >= wk->target_dist) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 0xB;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0xB;
     em_read0_sub(wk);
 }
 
 void read0f(PLW *wk) {
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    wk->unk_4AA = a0_read(2);
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
-    if ((s32) (u16) wk->unk_49A < wk->target_dist) {
+    if ((s32) (u16) wk->em_arg0 < wk->target_dist) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 0xC;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0xC;
     em_read0_sub(wk);
 }
 
@@ -898,8 +898,8 @@ void read010(PLW *wk) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 0;
-    wk->unk_493 = 0xD;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0xD;
     em_read0_sub(wk);
 }
 
@@ -910,20 +910,20 @@ void read011(PLW *wk) {
         next_read(wk);
         return;
     }
-    wk->unk_492 = 3;
-    wk->unk_493 = 0;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 5;
+    wk->em_act_group = 3;
+    wk->em_act_sub = 0;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 5;
     wk->step = 0;
     cancel_time_set(wk);
-    wk->unk_1AF = 1;
+    wk->atck_flag = 1;
     wk->unk_4AE = 0;
     wk->dir = (s8) wk->opp_dir;
 }
 
 void read012(PLW *wk) {
-    wk->unk_153 = 0;
+    wk->hit_flag = 0;
     wk->unk_3D7[0xBB] = 0;
     wk->unk_3D7[0xBC] = 5;
     em_read0_sub(wk);
@@ -944,17 +944,17 @@ void em_read1(void *arg0) {
 
 void read10(PLW *wk);
 void read10(PLW *wk) {
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    if ((s32) (u16) wk->unk_49A >= wk->target_dist) {
+    if ((s32) (u16) wk->em_arg0 >= wk->target_dist) {
         next_read(wk);
         return;
     }
     wk->unk_3D7[0xBB] = 1;
     wk->unk_3D7[0xBC] = 0;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
     wk->unk_022 = 0;
     wk->unk_49C[5] = 0;
@@ -962,17 +962,17 @@ void read10(PLW *wk) {
 
 void read11(PLW *wk);
 void read11(PLW *wk) {
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    if ((s32) (u16) wk->unk_49A < wk->target_dist) {
+    if ((s32) (u16) wk->em_arg0 < wk->target_dist) {
         next_read(wk);
         return;
     }
     wk->unk_3D7[0xBB] = 1;
     wk->unk_3D7[0xBC] = 1;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
     wk->unk_022 = 1;
     wk->unk_49C[5] = 1;
@@ -982,9 +982,9 @@ void read12(PLW *wk);
 void read12(PLW *wk) {
     s16 d;
 
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    d = wk->unk_49A - wk->target_dist;
+    d = wk->em_arg0 - wk->target_dist;
     if (d < 0) {
         d = -d;
     }
@@ -995,11 +995,11 @@ void read12(PLW *wk) {
     }
     wk->unk_3D7[0xBB] = 1;
     wk->unk_3D7[0xBC] = 2;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
-    if (wk->target_dist > (u16)wk->unk_49A) {
+    if (wk->target_dist > (u16)wk->em_arg0) {
         wk->unk_022 = 0;
         wk->unk_49C[5] = 0;
         return;
@@ -1013,11 +1013,11 @@ void read13(PLW *wk) {
     struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA = (void *)wk;
     fa_wk_4AA->v = a0_read(2);
     a0_work_calc(2);
-    wk->unk_492 = 1;
-    wk->unk_493 = 3;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->em_act_group = 1;
+    wk->em_act_sub = 3;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
     wk->unk_022 = 0;
     M2C_FIELD(wk, s8 *, 0x4A1) = 0;
@@ -1028,11 +1028,11 @@ void read14(PLW *wk) {
     struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA = (void *)wk;
     fa_wk_4AA->v = a0_read(2);
     a0_work_calc(2);
-    wk->unk_492 = 1;
-    wk->unk_493 = 4;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->em_act_group = 1;
+    wk->em_act_sub = 4;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
     wk->unk_022 = 1;
     M2C_FIELD(wk, s8 *, 0x4A1) = 1;
@@ -1040,19 +1040,19 @@ void read14(PLW *wk) {
 
 void read15(PLW *wk);
 void read15(PLW *wk) {
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    wk->unk_4AA = a0_read(2);
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
-    if ((s32) (u16) wk->unk_49A >= wk->target_dist) {
+    if ((s32) (u16) wk->em_arg0 >= wk->target_dist) {
         next_read(wk);
         return;
     }
     wk->unk_3D7[0xBB] = 1;
     wk->unk_3D7[0xBC] = 5;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
     wk->unk_022 = 0;
     wk->unk_49C[5] = 0;
@@ -1060,19 +1060,19 @@ void read15(PLW *wk) {
 
 void read16(PLW *wk);
 void read16(PLW *wk) {
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    wk->unk_4AA = a0_read(2);
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
-    if ((s32) (u16) wk->unk_49A < wk->target_dist) {
+    if ((s32) (u16) wk->em_arg0 < wk->target_dist) {
         next_read(wk);
         return;
     }
     wk->unk_3D7[0xBB] = 1;
     wk->unk_3D7[0xBC] = 6;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
     wk->unk_022 = 1;
     wk->unk_49C[5] = 1;
@@ -1082,11 +1082,11 @@ void read17(PLW *wk);
 void read17(PLW *wk) {
     s16 d;
 
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    wk->unk_4AA = a0_read(2);
+    wk->em_timer = a0_read(2);
     a0_work_calc(2);
-    d = wk->unk_49A - wk->target_dist;
+    d = wk->em_arg0 - wk->target_dist;
     if (d < 0) {
         d = -d;
     }
@@ -1097,11 +1097,11 @@ void read17(PLW *wk) {
     }
     wk->unk_3D7[0xBB] = 1;
     wk->unk_3D7[0xBC] = 7;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 2;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 2;
     wk->step = 0;
-    if (wk->target_dist > (u16)wk->unk_49A) {
+    if (wk->target_dist > (u16)wk->em_arg0) {
         wk->unk_022 = 0;
         wk->unk_49C[5] = 0;
         return;
@@ -1114,8 +1114,8 @@ M2C_UNK pl_escape_set();
 void read18();
 void read18(PLW *wk) {
     if (wk->unk_1E4[4] != 0) {
-        wk->unk_492 = 1;
-        wk->unk_493 = 8;
+        wk->em_act_group = 1;
+        wk->em_act_sub = 8;
         pl_escape_set();
         return;
     }
@@ -1125,13 +1125,13 @@ void read18(PLW *wk) {
 void read19();
 void read19(PLW *wk) {
     if (wk->unk_1E4[1] == 1) {
-        wk->unk_492 = 1;
-        wk->unk_493 = 8;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 9;
+        wk->em_act_group = 1;
+        wk->em_act_sub = 8;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 9;
         wk->step = 0;
-        wk->unk_1B7 = 0;
+        wk->crouch = 0;
         ef_smoke_dash_set(wk, (u8) wk->dir);
         wk->unk_022 = 1;
         pl_char_set(wk, 0, 0x20);
@@ -1146,11 +1146,11 @@ void read1a(PLW *wk) {
     if (wk->unk_1E4[1] != 0) {
         wk->unk_3D7[0xBB] = 1;
         wk->unk_3D7[0xBC] = 8;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 9;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 9;
         wk->step = 0;
-        wk->unk_1B7 = 0;
+        wk->crouch = 0;
         ef_smoke_dash_set(wk, (u8) wk->dir);
         wk->unk_022 = -1;
         pl_char_set(wk, 0, 0x21);
@@ -1163,15 +1163,15 @@ void read1a(PLW *wk) {
 
 void read1b(PLW *wk) {
     if (wk->unk_1E4[1] == -1) {
-        wk->unk_4AA = a0_read(2);
+        wk->em_timer = a0_read(2);
         a0_work_calc(2);
-        wk->unk_492 = 1;
-        wk->unk_493 = 9;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 0x10;
+        wk->em_act_group = 1;
+        wk->em_act_sub = 9;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 0x10;
         wk->step = 0;
-        wk->unk_1B7 = 0;
+        wk->crouch = 0;
         ef_smoke_dash_set(wk, (u8) wk->dir);
         wk->unk_022 = 1;
         wk->unk_49C[5] = 1;
@@ -1186,17 +1186,17 @@ void read1b(PLW *wk) {
 void read1c();
 void read1c(PLW *wk) {
     if (wk->unk_1E4[1] == -1) {
-        wk->unk_49A = a0_read(2);
+        wk->em_arg0 = a0_read(2);
         a0_work_calc(2);
-        if ((s32) (u16) wk->unk_49A >= wk->target_dist) {
+        if ((s32) (u16) wk->em_arg0 >= wk->target_dist) {
             next_read(wk);
             return;
         }
-        wk->unk_492 = 1;
-        wk->unk_493 = 0xA;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 0x10;
+        wk->em_act_group = 1;
+        wk->em_act_sub = 0xA;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 0x10;
         wk->step = 0;
         ef_smoke_dash_set(wk, (u8) wk->dir);
         wk->unk_022 = 1;
@@ -1231,23 +1231,23 @@ void read20(PLW *wk) {
 
     fa_49C = (void *)wk;
     fa_49E = (void *)wk;
-    wk->unk_492 = 2;
-    wk->unk_493 = 0;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 3;
+    wk->em_act_group = 2;
+    wk->em_act_sub = 0;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 3;
     if (Rnd() & 3) {
         wk->step = 7;
     } else {
         wk->step = 0xA;
     }
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
     fa_49C->v = a0_read(2);
     a0_work_calc(2);
     fa_49E->v = a0_read(2);
     a0_work_calc(2);
-    em_atck_read(wk, (u16) wk->unk_49A);
+    em_atck_read(wk, (u16) wk->em_arg0);
     wk->unk_49C[5] = (s32) fa_49C->v >> 8;
     wk->unk_49C[4] = wk->unk_49C[0] & 0x7F;
     temp_a0 = fa_49C->v & 0x7F;
@@ -1257,7 +1257,7 @@ void read20(PLW *wk) {
     case 3:
         break;
     case 2:
-        wk->unk_4AA = fa_49E->v;
+        wk->em_timer = fa_49E->v;
         break;
     default:
         error_to_taiki(wk, 5);
@@ -1279,21 +1279,21 @@ void read23(PLW *wk) {
     struct { s8 p[0x49c]; u16 v; } *fa_49C = (void *)wk;
     struct { s8 p[0x49e]; u16 v; } *fa_49E = (void *)wk;
 
-    wk->unk_492 = 2;
-    wk->unk_493 = 0;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 3;
+    wk->em_act_group = 2;
+    wk->em_act_sub = 0;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 3;
     wk->step = 7;
     wk->unk_4AF[1] = 1;
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
     fa_49C->v = a0_read(2);
     a0_work_calc(2);
     fa_49E->v = a0_read(2);
     a0_work_calc(2);
-    wk->unk_1DA[2] = (u16)wk->unk_49A >> 8;
-    wk->unk_1F8[0] = *(u8 *)&wk->unk_49A;
+    wk->unk_1DA[2] = (u16)wk->em_arg0 >> 8;
+    wk->unk_1F8[0] = *(u8 *)&wk->em_arg0;
     wk->unk_49C[5] = fa_49C->v >> 8;
     wk->unk_49C[4] = *(s8 *)&fa_49C->v & 0x7F;
     switch (fa_49C->v & 0xF) {
@@ -1302,7 +1302,7 @@ void read23(PLW *wk) {
     case 3:
         break;
     case 2:
-        wk->unk_4AA = fa_49E->v;
+        wk->em_timer = fa_49E->v;
         break;
     default:
         error_to_taiki(wk, 6);
@@ -1422,10 +1422,10 @@ void read33(PLW *wk) {
     a0_work_calc(2);
     if (wk->groove == 4) {
         if ((wk->max_timer == 0) && (wk->sp_gauge >= 0x48) && (max_start_ok_ck(wk) == 1)) {
-            wk->unk_492 = 3;
-            wk->unk_493 = 3;
+            wk->em_act_group = 3;
+            wk->em_act_sub = 3;
             max_start_set(wk);
-            wk->unk_153 = 0;
+            wk->hit_flag = 0;
             return;
         }
         goto block_6;
@@ -1438,26 +1438,26 @@ static s32 em_special_ck();
 void em_read4(PLW *arg0);
 void em_read4(PLW *arg0) {
     s32 uninit_v0;
-    arg0->unk_49A = a0_read(2);
+    arg0->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    em_atck_read(arg0, (u16) arg0->unk_49A);
+    em_atck_read(arg0, (u16) arg0->em_arg0);
     if (em_special_ck(arg0) == 0) {
         next_read(arg0);
         return;
     }
     if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
-        arg0->unk_1A5 = 1;
+        arg0->reversal_flag = 1;
     }
-    arg0->unk_492 = 4;
-    arg0->unk_493 = 0;
-    arg0->unk_004 = 1;
-    arg0->unk_005 = 0;
-    arg0->unk_006 = 7;
+    arg0->em_act_group = 4;
+    arg0->em_act_sub = 0;
+    arg0->routine_0 = 1;
+    arg0->routine_1 = 0;
+    arg0->routine_2 = 7;
     arg0->step = 0;
-    arg0->unk_1AF = 1;
+    arg0->atck_flag = 1;
     M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
-    arg0->unk_153 = 0;
-    arg0->unk_1B7 = 0;
+    arg0->hit_flag = 0;
+    arg0->crouch = 0;
 }
 
 void em_read5(void *arg0);
@@ -1476,26 +1476,26 @@ void em_read5(void *arg0) {
 void em_read50(PLW *arg0);
 void em_read50(PLW *arg0) {
     s32 uninit_v0;
-    arg0->unk_49A = a0_read(2);
+    arg0->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    em_atck_read(arg0, (u16) arg0->unk_49A);
+    em_atck_read(arg0, (u16) arg0->em_arg0);
     if (em_special_ck(arg0) == 0) {
         next_read(arg0);
         return;
     }
     if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
-        arg0->unk_1A5 = 1;
+        arg0->reversal_flag = 1;
     }
-    arg0->unk_492 = 5;
-    arg0->unk_493 = 0;
-    arg0->unk_004 = 1;
-    arg0->unk_005 = 0;
-    arg0->unk_006 = 8;
+    arg0->em_act_group = 5;
+    arg0->em_act_sub = 0;
+    arg0->routine_0 = 1;
+    arg0->routine_1 = 0;
+    arg0->routine_2 = 8;
     arg0->step = 0;
-    arg0->unk_1AF = 1;
+    arg0->atck_flag = 1;
     M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
-    arg0->unk_153 = 0;
-    arg0->unk_1B7 = 0;
+    arg0->hit_flag = 0;
+    arg0->crouch = 0;
 }
 
 s32 oricom_ok_ck(void *);
@@ -1541,10 +1541,10 @@ void em_read60(PLW *wk);
 void em_read60(PLW *wk) {
     u16 temp_a2;
 
-    wk->unk_4A5 += 1;
-    wk->unk_49A = a0_read(2);
+    wk->em_if_depth += 1;
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    temp_a2 = (u8)wk->unk_49A;
+    temp_a2 = (u8)wk->em_arg0;
     if ((s32)temp_a2 >= 0x2C) {
         ((u16 *)em_err_w2)[wk->slot] = temp_a2;
         error_to_taiki(wk, 0xA);
@@ -1617,7 +1617,7 @@ void em_read603(PLW *arg0) {
 
 void em_read604();
 void em_read604(PLW *wk) {
-    if (wk->opp->unk_157 != 0) {
+    if (wk->opp->air_flag != 0) {
         next_read(wk);
         return;
     }
@@ -1626,7 +1626,7 @@ void em_read604(PLW *wk) {
 
 void em_read605();
 void em_read605(PLW *wk) {
-    if (wk->opp->unk_1B7 != 0) {
+    if (wk->opp->crouch != 0) {
         next_read(wk);
         return;
     }
@@ -1638,7 +1638,7 @@ void em_read606(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if ((temp_a1->unk_1D2 != 0) || (temp_a1->unk_157 == -1) || ((temp_a1->unk_004 == 1) && (temp_a1->unk_005 == 1) && (temp_a1->unk_006 == 1) && ((u8) temp_a1->unk_186[0] == 4) && (temp_a1->step < 3))) {
+    if ((temp_a1->down_flag != 0) || (temp_a1->air_flag == -1) || ((temp_a1->routine_0 == 1) && (temp_a1->routine_1 == 1) && (temp_a1->routine_2 == 1) && ((u8) temp_a1->unk_186[0] == 4) && (temp_a1->step < 3))) {
         next_read(wk);
         return;
     }
@@ -1652,7 +1652,7 @@ void em_read607(PLW *wk) {
 
     temp_v0 = wk->opp;
     temp_v1 = temp_v0->shell;
-    if (temp_v0->unk_1D6 == 0) {
+    if (temp_v0->shell_cnt == 0) {
         em_read61(wk);
         return;
     }
@@ -1677,7 +1677,7 @@ void em_read608(PLW *wk) {
     sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
-    if (o->unk_1D6 == 0) {
+    if (o->shell_cnt == 0) {
         em_read61(wk);
         return;
     }
@@ -1685,7 +1685,7 @@ void em_read608(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (sh->unk_004 == 0) {
+    if (sh->routine_0 == 0) {
         em_read61(wk);
         return;
     }
@@ -1707,7 +1707,7 @@ void em_read609(PLW *wk) {
     sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
-    if (o->unk_1D6 == 0) {
+    if (o->shell_cnt == 0) {
         next_read(wk);
         return;
     }
@@ -1715,7 +1715,7 @@ void em_read609(PLW *wk) {
         next_read(wk);
         return;
     }
-    if (sh->unk_004 == 0) {
+    if (sh->routine_0 == 0) {
         next_read(wk);
         return;
     }
@@ -1742,7 +1742,7 @@ void em_read60b(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if (temp_a1->unk_157 != 1) {
+    if (temp_a1->air_flag != 1) {
         em_read61(wk);
         return;
     }
@@ -1758,7 +1758,7 @@ void em_read60c(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if (temp_a1->unk_157 != 1) {
+    if (temp_a1->air_flag != 1) {
         em_read61(wk);
         return;
     }
@@ -1774,7 +1774,7 @@ void em_read60d(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if (temp_a1->unk_157 != 1) {
+    if (temp_a1->air_flag != 1) {
         em_read61(wk);
         return;
     }
@@ -1821,7 +1821,7 @@ void em_read610(PLW *wk) {
 
 void em_read611();
 void em_read611(PLW *wk) {
-    if (wk->unk_1D6 != 0) {
+    if (wk->shell_cnt != 0) {
         em_read61(wk);
         return;
     }
@@ -1858,7 +1858,7 @@ void em_read614(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if (temp_a1->unk_157 != 1) {
+    if (temp_a1->air_flag != 1) {
         em_read61(wk);
         return;
     }
@@ -1874,7 +1874,7 @@ void em_read615(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if (temp_a1->unk_157 != 1) {
+    if (temp_a1->air_flag != 1) {
         em_read61(wk);
         return;
     }
@@ -1970,7 +1970,7 @@ void em_read61d(PLW *wk) {
 
 void em_read61e();
 void em_read61e(PLW *wk) {
-    if (wk->unk_153 != 0) {
+    if (wk->hit_flag != 0) {
         next_read(wk);
         return;
     }
@@ -1979,7 +1979,7 @@ void em_read61e(PLW *wk) {
 
 void em_read626();
 void em_read626(PLW *wk) {
-    if (wk->unk_15A != 0) {
+    if (wk->oricom_timer != 0) {
         next_read(wk);
         return;
     }
@@ -2049,7 +2049,7 @@ void em_read61(void *arg0) {
 
 void em_read62();
 void em_read62(PLW *wk) {
-    wk->unk_4A5 -= 1;
+    wk->em_if_depth -= 1;
     next_read(wk);
 }
 
@@ -2136,7 +2136,7 @@ void if_read60(PLW *wk) {
     u16 r;
     s32 temp_v1;
 
-    wk->unk_4A5 += 1;
+    wk->em_if_depth += 1;
     r = a0_read(2);
     a0_work_calc(2);
     temp_v1 = r & 0xFFFF;
@@ -2152,7 +2152,7 @@ void if_read60(PLW *wk) {
 extern u8 d6_w;
 void if_read61();
 void if_read61(PLW *wk) {
-    if ((u8) wk->unk_4A5 != d6_w) {
+    if ((u8) wk->em_if_depth != d6_w) {
         if_read_sub(wk);
     }
 }
@@ -2160,9 +2160,9 @@ void if_read61(PLW *wk) {
 extern u8 d5_w;
 void if_read62();
 void if_read62(PLW *wk) {
-    wk->unk_4A5 -= 1;
+    wk->em_if_depth -= 1;
     d5_w = d6_w;
-    d5_w = (s8) d5_w - (s8) wk->unk_4A5;
+    d5_w = (s8) d5_w - (s8) wk->em_if_depth;
     if ((s8) d5_w != 1) {
         if_read_sub(wk);
     }
@@ -2271,11 +2271,11 @@ void em_read71(PLW *arg0) {
 void em_read8();
 void em_read8(PLW *wk) {
     if (em_guard_ck() != 0) {
-        wk->unk_492 = 6;
-        wk->unk_493 = 0;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 6;
+        wk->em_act_group = 6;
+        wk->em_act_sub = 0;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 6;
         wk->step = 4;
         return;
     }
@@ -2323,12 +2323,12 @@ void em_read91(PLW *wk) {
 }
 
 void em_read92(PLW *wk) {
-    wk->unk_4B1 = 0;
+    wk->em_yoke_disable = 0;
     next_read(wk);
 }
 
 void em_read93(PLW *wk) {
-    wk->unk_4B1 = 1;
+    wk->em_yoke_disable = 1;
     next_read(wk);
 }
 
@@ -2347,7 +2347,7 @@ void em_reada(PLW *wk) {
 
 void em_reada0();
 void em_reada0(PLW *wk) {
-    wk->unk_4B2 += 1;
+    wk->em_sw_depth += 1;
     em_reada1(wk);
 }
 
@@ -2429,7 +2429,7 @@ void em_reada03(PLW *arg0) {
 
 void em_reada04();
 void em_reada04(PLW *wk) {
-    if (wk->opp->unk_157 != 0) {
+    if (wk->opp->air_flag != 0) {
         next_read(wk);
         return;
     }
@@ -2438,7 +2438,7 @@ void em_reada04(PLW *wk) {
 
 void em_reada05();
 void em_reada05(PLW *wk) {
-    if (wk->opp->unk_1B7 != 0) {
+    if (wk->opp->crouch != 0) {
         next_read(wk);
         return;
     }
@@ -2447,7 +2447,7 @@ void em_reada05(PLW *wk) {
 
 void em_reada06();
 void em_reada06(PLW *wk) {
-    if (wk->opp->unk_1D2 != 0) {
+    if (wk->opp->down_flag != 0) {
         next_read(wk);
         return;
     }
@@ -2461,7 +2461,7 @@ void em_reada07(PLW *wk) {
 
     temp_v0 = wk->opp;
     temp_v1 = temp_v0->shell;
-    if ((temp_v0->unk_1D6 == 0) || (temp_v1 == 0) || (M2C_FIELD(temp_v1, s8 *, 4) != 1)) {
+    if ((temp_v0->shell_cnt == 0) || (temp_v1 == 0) || (M2C_FIELD(temp_v1, s8 *, 4) != 1)) {
         sw_case_seek(wk);
         return;
     }
@@ -2478,7 +2478,7 @@ void em_reada08(PLW *wk) {
     sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
-    if (o->unk_1D6 != 0 && sh != 0 && sh->unk_004 != 0) {
+    if (o->shell_cnt != 0 && sh != 0 && sh->routine_0 != 0) {
         d = atck_dist_calc(wk, sh);
         if (d <= a->v) {
             next_read(wk);
@@ -2498,7 +2498,7 @@ void em_reada09(PLW *wk) {
     sh = o->shell;
     a->v = a0_read(2);
     a0_work_calc(2);
-    if (o->unk_1D6 != 0 && sh != 0 && sh->unk_004 != 0) {
+    if (o->shell_cnt != 0 && sh != 0 && sh->routine_0 != 0) {
         d = atck_dist_calc(wk, sh);
         if (d >= a->v) {
             sw_case_seek(wk);
@@ -2519,7 +2519,7 @@ void em_reada0a(PLW *wk) {
 
 void em_reada0b();
 void em_reada0b(PLW *wk) {
-    if ((wk->opp->unk_157 == 1) && (wk->unk_022 == 1)) {
+    if ((wk->opp->air_flag == 1) && (wk->unk_022 == 1)) {
         next_read(wk);
         return;
     }
@@ -2528,7 +2528,7 @@ void em_reada0b(PLW *wk) {
 
 void em_reada0c();
 void em_reada0c(PLW *wk) {
-    if ((wk->opp->unk_157 == 1) && (wk->unk_022 == 0)) {
+    if ((wk->opp->air_flag == 1) && (wk->unk_022 == 0)) {
         next_read(wk);
         return;
     }
@@ -2537,7 +2537,7 @@ void em_reada0c(PLW *wk) {
 
 void em_reada0d();
 void em_reada0d(PLW *wk) {
-    if ((wk->opp->unk_157 == 1) && (wk->unk_022 == -1)) {
+    if ((wk->opp->air_flag == 1) && (wk->unk_022 == -1)) {
         next_read(wk);
         return;
     }
@@ -2583,7 +2583,7 @@ void em_reada10(PLW *wk) {
 
 void em_reada11();
 void em_reada11(PLW *wk) {
-    if ((wk->unk_1D6 == 0) && (wk->shell == 0)) {
+    if ((wk->shell_cnt == 0) && (wk->shell == 0)) {
         next_read(wk);
         return;
     }
@@ -2613,7 +2613,7 @@ void em_reada13(PLW *wk) {
 
 void em_reada14();
 void em_reada14(PLW *wk) {
-    if ((wk->opp->unk_157 != 0) && (wk->vel_y >= 0)) {
+    if ((wk->opp->air_flag != 0) && (wk->vel_y >= 0)) {
         next_read(wk);
         return;
     }
@@ -2622,7 +2622,7 @@ void em_reada14(PLW *wk) {
 
 void em_reada15();
 void em_reada15(PLW *wk) {
-    if ((wk->opp->unk_157 != 0) && (wk->vel_y < 0)) {
+    if ((wk->opp->air_flag != 0) && (wk->vel_y < 0)) {
         next_read(wk);
         return;
     }
@@ -2714,7 +2714,7 @@ void em_reada1d(PLW *wk) {
 
 void em_reada1e();
 void em_reada1e(PLW *wk) {
-    if (wk->unk_153 != 0) {
+    if (wk->hit_flag != 0) {
         next_read(wk);
         return;
     }
@@ -2731,7 +2731,7 @@ void em_reada3(PLW *wk) {
 
 void em_reada4();
 void em_reada4(PLW *wk) {
-    wk->unk_4B2 -= 1;
+    wk->em_sw_depth -= 1;
     next_read(wk);
 }
 
@@ -2747,10 +2747,10 @@ void em_readb(PLW *wk) {
         error_to_taiki(wk, 0x17);
         return;
     }
-    wk->unk_49A = a0_read(2);
+    wk->em_arg0 = a0_read(2);
     a0_work_calc(2);
-    wk->unk_1DA[2] = (s8) ((s32) (u16) wk->unk_49A >> 8);
-    wk->unk_1F8[0] = *(u8 *)&wk->unk_49A;
+    wk->unk_1DA[2] = (s8) ((s32) (u16) wk->em_arg0 >> 8);
+    wk->unk_1F8[0] = *(u8 *)&wk->em_arg0;
     if (pl_nage_on(wk) != 0) {
         wk->unk_3D7[0xBB] = 7;
         wk->unk_3D7[0xBC] = 0;
@@ -2759,19 +2759,19 @@ void em_readb(PLW *wk) {
     }
     wk->unk_3D7[0xBB] = 3;
     wk->unk_3D7[0xBC] = 0;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 5;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 5;
     wk->step = 0;
     cancel_time_set(wk);
-    wk->unk_1AF = 1;
+    wk->atck_flag = 1;
     wk->dir = (s8) wk->opp_dir;
-    wk->unk_153 = 0;
+    wk->hit_flag = 0;
     wk->lever_act = 8;
     wk->unk_49C[5] = 1;
     wk->strength = 1;
-    wk->unk_1F8[1] = (s8) ((s32) (u16) wk->unk_49A >> 8);
-    wk->unk_1F8[0] = *(u8 *)&wk->unk_49A;
+    wk->unk_1F8[1] = (s8) ((s32) (u16) wk->em_arg0 >> 8);
+    wk->unk_1F8[0] = *(u8 *)&wk->em_arg0;
 }
 
 extern u8 emlib_limit_tbl[];
@@ -2786,22 +2786,22 @@ void em_readc(PLW *wk) {
     temp_a2 = M2C_FIELD(wk, u16 *, 0x498) & 0xF;
     switch (temp_a2) {
     case 0:
-        wk->unk_49A = a0_read(2);
+        wk->em_arg0 = a0_read(2);
         a0_work_calc(2);
-        temp_a0 = (u16)wk->unk_49A;
+        temp_a0 = (u16)wk->em_arg0;
         if ((s32)temp_a0 >= (s32)emlib_limit_tbl[wk->char_id]) {
             next_read(wk);
             break;
         }
         lib_ptr[wk->slot] = a0_adrs_ret();
         temp_v1 = M2C_FIELD(wk->cd, s32 *, 0x34);
-        a0 = temp_v1 + *(s32 *)(temp_v1 + ((u16)wk->unk_49A * 4));
+        a0 = temp_v1 + *(s32 *)(temp_v1 + ((u16)wk->em_arg0 * 4));
         a0_work_clear();
         next_read(wk);
         break;
     case 1:
         temp_v0 = lib_ptr[wk->slot];
-        wk->unk_4C4 = temp_v0;
+        wk->em_pc = temp_v0;
         a0 = temp_v0;
         a0_work_clear();
         next_read(wk);
@@ -2951,7 +2951,7 @@ void sw_reada(PLW *wk) {
     a0_work_calc(1);
     switch (first & 0xFFFF) {
     case 0:
-        wk->unk_4B2 += 1;
+        wk->em_sw_depth += 1;
         second = (s16)a0_read(2);
         a0_work_calc(2);
         if (second >= 0x2C) {
@@ -2963,7 +2963,7 @@ void sw_reada(PLW *wk) {
         sw_read_sub(wk);
         break;
     case 1:
-        if (wk->unk_4B2 == d6_w) {
+        if (wk->em_sw_depth == d6_w) {
             a0_work_calc(-2);
             break;
         }
@@ -2978,7 +2978,7 @@ void sw_reada(PLW *wk) {
         sw_read_sub(wk);
         break;
     case 2:
-        if (wk->unk_4B2 != d6_w) {
+        if (wk->em_sw_depth != d6_w) {
             sw_read_sub(wk);
             break;
         }
@@ -2988,9 +2988,9 @@ void sw_reada(PLW *wk) {
         sw_read_sub(wk);
         break;
     case 4:
-        wk->unk_4B2 -= 1;
+        wk->em_sw_depth -= 1;
         d5_w = d6_w;
-        d5_w = (s8)d5_w - (s8)wk->unk_4B2;
+        d5_w = (s8)d5_w - (s8)wk->em_sw_depth;
         if ((s8)d5_w != 1) {
             sw_read_sub(wk);
         }
@@ -3126,7 +3126,7 @@ void es_reada(PLW *wk) {
     a0_work_calc(1);
     switch (first & 0xFFFF) {
     case 0:
-        wk->unk_4B2 += 1;
+        wk->em_sw_depth += 1;
         /* fallthrough */
     case 1:
         second = (s16)a0_read(2);
@@ -3144,9 +3144,9 @@ void es_reada(PLW *wk) {
         es_read_sub(wk);
         break;
     case 4:
-        wk->unk_4B2 -= 1;
+        wk->em_sw_depth -= 1;
         d5_w = d6_w;
-        d5_w = (s8)d5_w - (s8)wk->unk_4B2;
+        d5_w = (s8)d5_w - (s8)wk->em_sw_depth;
         if ((s8)d5_w != 1) {
             es_read_sub(wk);
         }
@@ -3159,12 +3159,12 @@ void es_reada(PLW *wk) {
 }
 
 static void em_move(PLW *wk) {
-    em_read_tbl__1649[(u8) wk->unk_492]();
+    em_read_tbl__1649[(u8) wk->em_act_group]();
 }
 
 void em_move0();
 void em_move0(PLW *wk) {
-    em_read_tbl__1654[(u8) wk->unk_493]();
+    em_read_tbl__1654[(u8) wk->em_act_sub]();
 }
 
 void em_move00();
@@ -3189,8 +3189,8 @@ void em_move01(PLW *arg0) {
         em_yoke_set(arg0);
         return;
     }
-    if (arg0->unk_006 != 0) {
-        if (arg0->unk_1B7 != 0) {
+    if (arg0->routine_2 != 0) {
+        if (arg0->crouch != 0) {
             goto block_5;
         }
     } else {
@@ -3205,8 +3205,8 @@ void em_move02(PLW *arg0) {
         em_yoke_set(arg0);
         return;
     }
-    if (arg0->unk_006 != 0) {
-        if (arg0->unk_1B7 == 0) {
+    if (arg0->routine_2 != 0) {
+        if (arg0->crouch == 0) {
             goto block_5;
         }
     } else {
@@ -3239,11 +3239,11 @@ void em_move04(PLW *wk) {
         em_yoke_set(self);
         return;
     }
-    if (temp_s1->unk_157 != 1) {
+    if (temp_s1->air_flag != 1) {
         em_move_exit(self);
         return;
     }
-    sum = (u16)self->unk_49A + temp_s1->ground_y;
+    sum = (u16)self->em_arg0 + temp_s1->ground_y;
     temp_a1 = temp_s1->pos_y;
     if (temp_a1 > sum) return;
     if (temp_s1->vel_y < 0) em_move_exit(self);
@@ -3268,14 +3268,14 @@ void em_move06(PLW *wk) {
         return;
     }
     if (auto_atck_set(wk) != 0) {
-        wk->unk_492 = 3;
-        wk->unk_493 = 0;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 5;
+        wk->em_act_group = 3;
+        wk->em_act_sub = 0;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 5;
         wk->step = 0;
         cancel_time_set(wk);
-        wk->unk_1AF = 1;
+        wk->atck_flag = 1;
         wk->unk_4AE = 0;
         wk->dir = (s8) wk->opp_dir;
     }
@@ -3293,12 +3293,12 @@ void em_move07(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if ((o->unk_1D6 == 0) || (sh == 0) || (sh->unk_004 == 0)) {
+    if ((o->shell_cnt == 0) || (sh == 0) || (sh->routine_0 == 0)) {
         em_move_exit(wk);
         return;
     }
     d = atck_dist_calc(wk, sh);
-    if (d <= (u16)wk->unk_49A) {
+    if (d <= (u16)wk->em_arg0) {
         em_move_exit(wk);
     }
 }
@@ -3320,7 +3320,7 @@ void em_move09(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if (wk->unk_1D6 == 0) {
+    if (wk->shell_cnt == 0) {
         em_move_exit(wk);
         return;
     }
@@ -3350,7 +3350,7 @@ void em_move0b(PLW *wk) {
     }
     fa_wk_4AA->v = (s16)(fa_wk_4AA->v - 1);
     if (fa_wk_4AA->v > 0) {
-        if (wk->target_dist > (s32)(u16)wk->unk_49A) {
+        if (wk->target_dist > (s32)(u16)wk->em_arg0) {
             return;
         }
     }
@@ -3368,7 +3368,7 @@ void em_move0c(PLW *wk) {
     }
     fa_wk_4AA->v = (s16) (fa_wk_4AA->v - 1);
     if (fa_wk_4AA->v > 0) {
-        if (wk->target_dist > (s32) (u16) wk->unk_49A) {
+        if (wk->target_dist > (s32) (u16) wk->em_arg0) {
             goto block_5;
         }
     } else {
@@ -3391,15 +3391,15 @@ void em_move0d(s32 arg0) {
 
 void em_move1();
 void em_move1(PLW *wk) {
-    em_move1_tbl__1790[(u8) wk->unk_493]();
+    em_move1_tbl__1790[(u8) wk->em_act_sub]();
 }
 
 static s32 walk_stop_check(PLW *wk) {
     s8 d = wk->dir;
-    if ((d == 0 && wk->unk_022 == 0 && (u8) wk->unk_1E0 == 1) ||
-        (d != 0 && wk->unk_022 == 0 && (u8) wk->unk_1E0 == 2) ||
-        (d == 0 && wk->unk_022 != 0 && (u8) wk->unk_1E0 == 2) ||
-        (d != 0 && wk->unk_022 != 0 && (u8) wk->unk_1E0 == 1)) {
+    if ((d == 0 && wk->unk_022 == 0 && (u8) wk->wall_edge == 1) ||
+        (d != 0 && wk->unk_022 == 0 && (u8) wk->wall_edge == 2) ||
+        (d == 0 && wk->unk_022 != 0 && (u8) wk->wall_edge == 2) ||
+        (d != 0 && wk->unk_022 != 0 && (u8) wk->wall_edge == 1)) {
         return 1;
     }
     return 0;
@@ -3411,11 +3411,11 @@ void em_move10(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         return;
     }
-    if (wk->target_dist <= (s32)(u16)wk->unk_49A) {
+    if (wk->target_dist <= (s32)(u16)wk->em_arg0) {
         em_move_exit(wk);
         return;
     }
@@ -3430,11 +3430,11 @@ void em_move11(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         return;
     }
-    if (wk->target_dist > (s32) (u16) wk->unk_49A) {
+    if (wk->target_dist > (s32) (u16) wk->em_arg0) {
         em_move_exit(wk);
         return;
     }
@@ -3452,7 +3452,7 @@ void em_move12(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         return;
     }
@@ -3460,7 +3460,7 @@ void em_move12(PLW *wk) {
         em_move_exit(wk);
         return;
     }
-    temp_v1 = (u16) wk->unk_49A;
+    temp_v1 = (u16) wk->em_arg0;
     temp_a0 = wk->target_dist;
     var_v0 = (s16) (temp_v1 - temp_a0);
     if (var_v0 < 0) {
@@ -3513,7 +3513,7 @@ void em_move15(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         return;
     }
@@ -3523,7 +3523,7 @@ void em_move15(PLW *wk) {
         em_move_exit(wk);
         return;
     }
-    if (wk->target_dist <= (s32) (u16) wk->unk_49A) {
+    if (wk->target_dist <= (s32) (u16) wk->em_arg0) {
         em_move_exit(wk);
         return;
     }
@@ -3540,7 +3540,7 @@ void em_move16(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         return;
     }
@@ -3550,7 +3550,7 @@ void em_move16(PLW *wk) {
         em_move_exit(wk);
         return;
     }
-    if (wk->target_dist > (s32) (u16) wk->unk_49A) {
+    if (wk->target_dist > (s32) (u16) wk->em_arg0) {
         em_move_exit(wk);
         return;
     }
@@ -3569,21 +3569,21 @@ void em_move17(PLW *wk) {
         em_yoke_set(wk);
         return;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         return;
     }
-    wk->unk_4AA = wk->unk_4AA - 1;
-    if (wk->unk_4AA <= 0) {
-        wk->unk_4AA = 0;
+    wk->em_timer = wk->em_timer - 1;
+    if (wk->em_timer <= 0) {
+        wk->em_timer = 0;
         em_move_exit(wk);
         return;
     }
-    if (((u8)wk->unk_1E0 - wk->dir) == 1) {
+    if (((u8)wk->wall_edge - wk->dir) == 1) {
         em_move_exit(wk);
         return;
     }
-    x = (u16)wk->unk_49A;
+    x = (u16)wk->em_arg0;
     y = wk->target_dist;
     d = x - y;
     if (d < 0) {
@@ -3606,7 +3606,7 @@ void em_move17(PLW *wk) {
 
 void em_move18();
 void em_move18(PLW *wk) {
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit();
     }
 }
@@ -3620,18 +3620,18 @@ void em_move19(PLW *wk) {
         wk->lever_act = 0;
         goto block_13;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         wk->lever_act = 0;
         goto block_13;
     }
-    temp_v1 = wk->unk_4AA;
+    temp_v1 = wk->em_timer;
     if (temp_v1 <= 0) {
         em_move_exit(wk);
         wk->lever_act = 0;
         goto block_13;
     }
-    wk->unk_4AA = (s16) (temp_v1 - 1);
+    wk->em_timer = (s16) (temp_v1 - 1);
     temp_a1 = wk->unk_022;
     if (temp_a1 == 0) {
         if ((u8) wk->unk_1DE[2] != 2) {
@@ -3657,12 +3657,12 @@ void em_move1a(PLW *wk) {
         wk->lever_act = 0;
         goto block_13;
     }
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit(wk);
         wk->lever_act = 0;
         goto block_13;
     }
-    if (wk->target_dist <= (s32)(u16)wk->unk_49A) {
+    if (wk->target_dist <= (s32)(u16)wk->em_arg0) {
         em_move_exit(wk);
         wk->lever_act = 0;
         goto block_13;
@@ -3685,19 +3685,19 @@ block_13:;
 
 void em_move2();
 void em_move2(PLW *wk) {
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit();
     }
 }
 
 void em_move3();
 void em_move3(PLW *wk) {
-    em_move3_tbl__1975[(u8) wk->unk_493]();
+    em_move3_tbl__1975[(u8) wk->em_act_sub]();
 }
 
 void em_move30();
 void em_move30(PLW *wk) {
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit();
     }
 }
@@ -3727,7 +3727,7 @@ void em_move32(PLW *wk) {
     struct { s8 p[0x4f4]; u16 v; } *fa_wk_4F4;
     fa_wk_4F4 = (void *)wk;
     fa_wk_4AA = (void *)wk;
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         fa_wk_4AA->v = 0;
         em_move_exit();
         pl_vc_stop(wk);
@@ -3749,21 +3749,21 @@ void em_move32(PLW *wk) {
 
 void em_move33();
 void em_move33(PLW *wk) {
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit();
     }
 }
 
 void em_move4();
 void em_move4(PLW *wk) {
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit();
     }
 }
 
 void em_move5();
 void em_move5(PLW *wk) {
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit();
     }
 }
@@ -3772,15 +3772,15 @@ void em_move6();
 void em_move6(PLW *wk) {
     s8 temp_a1;
 
-    temp_a1 = wk->unk_004;
-    if ((temp_a1 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 0)) {
+    temp_a1 = wk->routine_0;
+    if ((temp_a1 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 0)) {
         em_move_exit();
     }
 }
 
 void em_move7();
 void em_move7(PLW *wk) {
-    if (wk->unk_006 == 0) {
+    if (wk->routine_2 == 0) {
         em_move_exit();
     }
 }
@@ -3792,14 +3792,14 @@ static s32 em_supercom_ck(void *arg0) {
     if (wk->opp->vital < 0) {
         return 0;
     }
-    a0 = wk->unk_4C4;
+    a0 = wk->em_pc;
     a0_work_clear();
     v = *(u16 *)a0;
     switch ((u16)((u32)v >> 8)) {
     case 3:
         return 1;
     case 4:
-        if (wk->unk_1D6 != 0) {
+        if (wk->shell_cnt != 0) {
             return 0;
         }
         if (wk->shell != 0) {
@@ -3813,9 +3813,9 @@ static s32 em_supercom_ck(void *arg0) {
 }
 
 static void em_move_exit(PLW *wk) {
-    wk->unk_491 = 0;
-    wk->unk_492 = 0;
-    wk->unk_493 = 0;
+    wk->em_read_step = 0;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0;
 }
 
 static s32 em_yoke_ck(PLW *arg0) {
@@ -3838,11 +3838,11 @@ static s32 em_yoke_ck(PLW *arg0) {
 }
 
 static void em_yoke_set(PLW *wk) {
-    wk->unk_494 = 2;
-    wk->unk_490 = 0;
-    wk->unk_491 = 0;
-    wk->unk_492 = 0;
-    wk->unk_493 = 0;
+    wk->em_mode = 2;
+    wk->em_mode_step = 0;
+    wk->em_read_step = 0;
+    wk->em_act_group = 0;
+    wk->em_act_sub = 0;
     enemy_read(wk);
 }
 
@@ -3933,13 +3933,13 @@ static void em_atck_read(PLW *arg0, u32 arg1) {
     M2C_FIELD(arg0, s8 *, 0x4A1) = (s8) (temp_a2 ? 1 : 0);
     if (temp_a3 & 0x1800) {
         arg0->sp_id = (s16) ((s16) (arg1 >> 4) & 0x3F);
-        arg0->unk_1F9 = (s8) ((s8) (arg1 >> 10) & 1);
+        arg0->is_kick = (s8) ((s8) (arg1 >> 10) & 1);
         arg0->strength = (s8) ((s8) (arg1 >> 13) & 7);
     } else {
         temp_v1 = temp_a3 & 0xF0;
         M2C_FIELD(arg0, s8 *, 0x4B0) = (s8) temp_v1;
         arg0->unk_1F8[0] = (s8) ((s8) (arg1 >> 8) & 3);
-        arg0->unk_1F9 = (s8) ((s8) (arg1 >> 10) & 1);
+        arg0->is_kick = (s8) ((s8) (arg1 >> 10) & 1);
         arg0->strength = (s8) ((s8) (arg1 >> 13) & 7);
     }
 }
@@ -3985,12 +3985,12 @@ void em_reset1(PLW *wk) {
     fa_wk_4C4 = (void *)wk;
     fa_wk_498 = (void *)wk;
     fa_wk_496 = (void *)wk;
-    wk->unk_494 = 0;
-    wk->unk_4A5 = 0;
-    wk->unk_4B2 = 0;
-    fa_wk_496->v = (u16) wk->unk_4A8;
-    wk->unk_494 = 0;
-    temp_v0 = wk->unk_4B4;
+    wk->em_mode = 0;
+    wk->em_if_depth = 0;
+    wk->em_sw_depth = 0;
+    fa_wk_496->v = (u16) wk->em_saved_reset;
+    wk->em_mode = 0;
+    temp_v0 = wk->em_taiki_ptr;
     fa_wk_4C4->v = temp_v0;
     a0 = temp_v0;
     a0_work_clear(wk);
@@ -4015,7 +4015,7 @@ void em_reset2(PLW *wk) {
 s32 em_special_set(PLW *arg0);
 s32 em_special_set(PLW *arg0) {
 
-    if ((u16) arg0->unk_49A & 0x1000) {
+    if ((u16) arg0->em_arg0 & 0x1000) {
         if (super_ck(arg0) == 0) {
             return 0;
         }
@@ -4023,25 +4023,25 @@ s32 em_special_set(PLW *arg0) {
             return 0;
         }
         arg0->unk_3D7[0xBB] = 5;
-        arg0->unk_006 = 8;
+        arg0->routine_2 = 8;
         goto block_12;
     }
     if (em_special_ck(arg0) == 0) {
         return 0;
     }
     arg0->unk_3D7[0xBB] = 4;
-    arg0->unk_006 = 7;
+    arg0->routine_2 = 7;
 block_12:
     arg0->unk_3D7[0xBC] = 0;
-    arg0->unk_004 = 1;
-    arg0->unk_005 = 0;
+    arg0->routine_0 = 1;
+    arg0->routine_1 = 0;
     arg0->step = 0;
-    arg0->unk_1AF = 1;
-    if (arg0->unk_157 == 0) {
+    arg0->atck_flag = 1;
+    if (arg0->air_flag == 0) {
         arg0->dir = (s8) arg0->opp_dir;
     }
-    arg0->unk_153 = 0;
-    arg0->unk_1B7 = 0;
+    arg0->hit_flag = 0;
+    arg0->crouch = 0;
     return 1;
 }
 

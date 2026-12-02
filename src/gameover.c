@@ -372,14 +372,14 @@ static M2C_UNK gemeover_set00(void) {
             return;
         }
         p->move = (void (*)(PLW *))gover_set_move;
-        p->unk_002 = 0;
+        p->disp_on = 0;
         p->unk_023 = 0;
         p->unk_020 = (s8)i;
-        *(struct gov_v3 *)&p->unk_030 = *pos;
-        *(struct gov_v3 *)&p->unk_07C = *ang;
-        *(struct gov_v3 *)&p->unk_048 = *scl;
+        *(struct gov_v3 *)&p->pos3d_x = *pos;
+        *(struct gov_v3 *)&p->rot_x = *ang;
+        *(struct gov_v3 *)&p->scale_x = *scl;
         p->vel_x = ((i << 0x18) >> 0x18) + 0xF8;
-        p->unk_088 = p->vel_x;
+        p->model_id = p->vel_x;
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
         p->timer = 0;
         p->timer2 = 0;
@@ -415,21 +415,21 @@ static M2C_UNK gemeover_set01(void) {
             return;
         }
         p->move = (void (*)(PLW *))gover_set_move;
-        p->unk_002 = 0;
+        p->disp_on = 0;
         p->unk_023 = 1;
-        p->unk_030 = *pos;
-        p->unk_034 = -3.66f;
-        p->unk_038 = -9.9f;
-        *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
-        p->unk_048 = 0.63f;
-        p->unk_04C = 0.63f;
-        p->unk_050 = 0.63f;
+        p->pos3d_x = *pos;
+        p->pos3d_y = -3.66f;
+        p->pos3d_z = -9.9f;
+        *(struct gov_v3 *)&p->rot_x = *(struct gov_v3 *)(gover_ang + 0x3C);
+        p->scale_x = 0.63f;
+        p->scale_y = 0.63f;
+        p->scale_z = 0.63f;
         p->vel_x = *mdl;
-        p->unk_088 = p->vel_x;
+        p->model_id = p->vel_x;
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
-        p->scale_x = 1.0f;
-        p->scale_y = 1.0f;
-        p->scale_z = 0.0f;
+        p->color_r = 1.0f;
+        p->color_g = 1.0f;
+        p->color_b = 0.0f;
         p->disp_flags = 0x411;
         pos++;
         mdl++;
@@ -440,20 +440,20 @@ static M2C_UNK gemeover_set01(void) {
             return;
         }
         p->move = (void (*)(PLW *))gover_set_move;
-        p->unk_002 = 0;
+        p->disp_on = 0;
         p->unk_023 = 1;
-        p->unk_030 = -3.024f;
-        p->unk_034 = -5.0f;
-        p->unk_038 = -9.9f;
-        *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
-        *(struct gov_v3 *)&p->unk_048 = *(struct gov_v3 *)gpnum_scl;
+        p->pos3d_x = -3.024f;
+        p->pos3d_y = -5.0f;
+        p->pos3d_z = -9.9f;
+        *(struct gov_v3 *)&p->rot_x = *(struct gov_v3 *)(gover_ang + 0x3C);
+        *(struct gov_v3 *)&p->scale_x = *(struct gov_v3 *)gpnum_scl;
         gp = -gp;
         p->disp_flags = 0x411;
-        p->scale_x = 1.0f;
-        p->scale_y = 1.0f;
-        p->scale_z = 1.0f;
+        p->color_r = 1.0f;
+        p->color_g = 1.0f;
+        p->color_b = 1.0f;
         p->vel_x = 0x9D;
-        p->unk_088 = p->vel_x;
+        p->model_id = p->vel_x;
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
     }
     div = 1000000;
@@ -464,23 +464,23 @@ static M2C_UNK gemeover_set01(void) {
             return;
         }
         p->move = (void (*)(PLW *))gover_set_move;
-        p->unk_002 = 0;
+        p->disp_on = 0;
         p->unk_023 = 1;
-        p->unk_030 = *pos2;
-        p->unk_034 = -5.0f;
-        p->unk_038 = -9.9f;
-        *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
-        *(struct gov_v3 *)&p->unk_048 = *scl;
+        p->pos3d_x = *pos2;
+        p->pos3d_y = -5.0f;
+        p->pos3d_z = -9.9f;
+        *(struct gov_v3 *)&p->rot_x = *(struct gov_v3 *)(gover_ang + 0x3C);
+        *(struct gov_v3 *)&p->scale_x = *scl;
         p->disp_flags = 0x411;
-        p->scale_x = 1.0f;
-        p->scale_y = 1.0f;
-        p->scale_z = 1.0f;
+        p->color_r = 1.0f;
+        p->color_g = 1.0f;
+        p->color_b = 1.0f;
         d = gp / div;
         d = d % 10;
         gp -= d * div;
         div /= 10;
         p->vel_x = d + 0x6E;
-        p->unk_088 = p->vel_x;
+        p->model_id = p->vel_x;
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
         pos2++;
         scl++;
@@ -489,19 +489,19 @@ static M2C_UNK gemeover_set01(void) {
         return;
     }
     p->move = (void (*)(PLW *))gover_set_move;
-    p->unk_002 = 0;
+    p->disp_on = 0;
     p->unk_023 = 1;
-    p->unk_030 = 3.496f;
-    p->unk_034 = -5.0f;
-    p->unk_038 = -9.9f;
-    *(struct gov_v3 *)&p->unk_07C = *(struct gov_v3 *)(gover_ang + 0x3C);
-    *(struct gov_v3 *)&p->unk_048 = *(struct gov_v3 *)gpnum_scl;
+    p->pos3d_x = 3.496f;
+    p->pos3d_y = -5.0f;
+    p->pos3d_z = -9.9f;
+    *(struct gov_v3 *)&p->rot_x = *(struct gov_v3 *)(gover_ang + 0x3C);
+    *(struct gov_v3 *)&p->scale_x = *(struct gov_v3 *)gpnum_scl;
     p->disp_flags = 0x411;
-    p->scale_x = 1.0f;
-    p->scale_y = 1.0f;
-    p->scale_z = 1.0f;
+    p->color_r = 1.0f;
+    p->color_g = 1.0f;
+    p->color_b = 1.0f;
     p->vel_x = 0x9E;
-    p->unk_088 = p->vel_x;
+    p->model_id = p->vel_x;
     M2C_FIELD(p, u8 **, 0x2C) = model_work + 0xA0;
     }
 }
@@ -523,18 +523,18 @@ f32 flCos(f32);
 extern u8 model_work[];
 static void sand_storm(PLW *wk);
 static void sand_storm(PLW *wk) {
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
+        wk->routine_0 = st + 1;
         wk->timer2 = 0;
         wk->disp_flags |= 0x4001;
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         wk->unk_054_bits = 0x3B800000;
         wk->unk_058_bits = 0x3B800000;
-        wk->unk_038 = -10.0f;
-        wk->unk_088 = 0x41;
-        wk->unk_02C = &model_work[0x40];
+        wk->pos3d_z = -10.0f;
+        wk->model_id = 0x41;
+        wk->model = &model_work[0x40];
         break;
     case 1:
         M2C_FIELD(wk, f32 *, 0x100) = wk->unk_054 * (16.0f * flSin(3.1415927f * wk->timer2 / 180.0f));

@@ -293,16 +293,16 @@ static void dm22_work_ini(PLW *wk) {
     *(struct batch_vec3 *)((u8 *)wk + 0x48) = *(struct batch_vec3 *)temp_a3;
     wk->acc_y = (s32) M2C_FIELD(temp_v1, s8 *, 0);
     wk->disp_flags = 0x31;
-    wk->unk_088 = (s16) M2C_FIELD(temp_v1, s8 *, 0);
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = (s16) M2C_FIELD(temp_v1, s8 *, 0);
+    wk->model = model_work + 0x40;
     wk->timer = M2C_FIELD(temp_t3, s16 *, 0);
-    wk->unk_002 = M2C_FIELD(temp_t3, s8 *, 7);
+    wk->disp_on = M2C_FIELD(temp_t3, s8 *, 7);
 }
 
 extern void (*dm22_work_move_jp__179[2])();
 static void dm22_work_move();
 static void dm22_work_move(PLW *wk) {
-    dm22_work_move_jp__179[wk->unk_004]();
+    dm22_work_move_jp__179[wk->routine_0]();
 }
 
 extern u8 dm22_set_tbl[];
@@ -314,8 +314,8 @@ void dm22_work_mov00(PLW *wk) {
     u8 *temp_s0;
 
     if (Sys->unk_000[7] == 0) {
-        wk->unk_002 = 0;
-        wk->unk_004 += 1;
+        wk->disp_on = 0;
+        wk->routine_0 += 1;
         return;
     }
     temp_s0 = dm22_set_tbl + (wk->unk_023 * 4);
@@ -325,10 +325,10 @@ void dm22_work_mov00(PLW *wk) {
         wk->vel_x += 1;
         temp_a0 = (void *) ((((s32 *)dm22_tbl)[M2C_FIELD(temp_s0, s8 *, 1)]) + (wk->vel_x * 8));
         wk->timer = M2C_FIELD(temp_a0, s16 *, 0);
-        wk->unk_002 = M2C_FIELD(temp_a0, s8 *, 7);
+        wk->disp_on = M2C_FIELD(temp_a0, s8 *, 7);
         if (wk->timer < 0) {
-            wk->unk_002 = 0;
-            wk->unk_004 += 1;
+            wk->disp_on = 0;
+            wk->routine_0 += 1;
             return;
         }
     }
@@ -357,8 +357,8 @@ static void dm22_work_mov(PLW *wk) {
     base = (struct dm22_ent *)dm22_tbl[M2C_FIELD((u8 *)dm22_set_tbl + wk->unk_023 * 4, s8 *, 1)];
     cur = &base[wk->vel_x];
     if (cur->flag != 0) {
-        *(struct dm22_v3 *)&wk->unk_030 = *(struct dm22_v3 *)dm22_pos_tbl[cur->pos];
-        *(struct dm22_v3 *)&wk->unk_048 = *(struct dm22_v3 *)dm22_scl_tbl[cur->scl];
+        *(struct dm22_v3 *)&wk->pos3d_x = *(struct dm22_v3 *)dm22_pos_tbl[cur->pos];
+        *(struct dm22_v3 *)&wk->scale_x = *(struct dm22_v3 *)dm22_scl_tbl[cur->scl];
         *(struct dm22_v4 *)&wk->alpha = *(struct dm22_v4 *)dm22_fad_tbl[cur->fad];
         return;
     }
@@ -366,10 +366,10 @@ static void dm22_work_mov(PLW *wk) {
     prev = &base[wk->vel_x - 1];
     n = t - wk->timer;
     if (prev->pos != cur->pos) {
-        *(DM22Vec *)&wk->unk_030 = dm22_calc_point3((DM22Vec *)dm22_pos_tbl[prev->pos], (DM22Vec *)dm22_pos_tbl[cur->pos], t, n);
+        *(DM22Vec *)&wk->pos3d_x = dm22_calc_point3((DM22Vec *)dm22_pos_tbl[prev->pos], (DM22Vec *)dm22_pos_tbl[cur->pos], t, n);
     }
     if (prev->scl != cur->scl) {
-        *(DM22Vec *)&wk->unk_048 = dm22_calc_point3((DM22Vec *)dm22_scl_tbl[prev->scl], (DM22Vec *)dm22_scl_tbl[cur->scl], t, n);
+        *(DM22Vec *)&wk->scale_x = dm22_calc_point3((DM22Vec *)dm22_scl_tbl[prev->scl], (DM22Vec *)dm22_scl_tbl[cur->scl], t, n);
     }
     if (prev->fad != cur->fad) {
         wk->alpha = dm22_calc_point(dm22_fad_tbl[prev->fad][0], dm22_fad_tbl[cur->fad][0], t, n);

@@ -69,7 +69,7 @@ static void cs_c_edit_00_sub(void) {
     cs_c_edit_init_name();
     color_edit_work.bytes[0x18] = 0;
     color_edit_work.fields.unk1c = 0;
-    temp_v1 = *(&player_work->unk_025 + color_edit_work.bytes[0xC] * 0x5D0);
+    temp_v1 = *(&player_work->pal_id + color_edit_work.bytes[0xC] * 0x5D0);
     if (temp_v1 < 8) {
         color_edit_work.bytes[0x5] = temp_v1;
     }
@@ -605,7 +605,7 @@ void ce_dcol(void) {
                 } else {
                     Sys->unk_000[6] = 0;
                     Sys->unk_000[5] = 0;
-                    player_work[color_edit_work.bytes[0xC]].unk_025 = color_edit_work.bytes[5];
+                    player_work[color_edit_work.bytes[0xC]].pal_id = color_edit_work.bytes[5];
                     cs_c_edit_plt_init();
                 }
                 return;
@@ -637,7 +637,7 @@ void ce_dcol(void) {
                     color_edit_work.bytes[9] |= 1;
                     Sys->unk_000[6] = 0;
                     Sys->unk_000[5] = 0;
-                    player_work[color_edit_work.bytes[0xC]].unk_025 = color_edit_work.bytes[5];
+                    player_work[color_edit_work.bytes[0xC]].pal_id = color_edit_work.bytes[5];
                     cs_c_edit_plt_init();
                 }
             }
@@ -861,7 +861,7 @@ static void cs_c_edit_plt_init(void) {
     ColorRam[8] = 1;
     temp_a0 = color_edit_work.bytes[0xc] * 0x5D0;
     character = *(&player_work->char_id + temp_a0);
-    temp_s2 = *(&player_work->unk_025 + temp_a0);
+    temp_s2 = *(&player_work->pal_id + temp_a0);
     if (temp_s2 < 8) {
         temp_s1 = (s32)((u8 *)RAM_FREE_WORK_START + 0x700000);
         cpsprpltset(temp_s1 + *(s32 *)temp_s1, 0, 2);
@@ -902,7 +902,7 @@ static void cs_c_edit_plt_editinit(void) {
     temp_v1 = ColorRam + 0x10;
     temp_s0 = (s32)((u8 *)RAM_FREE_WORK_START + 0x700000);
     ColorRam[8] = 1;
-    temp_s3 = player_work[color_edit_work.bytes[0xc]].unk_025;
+    temp_s3 = player_work[color_edit_work.bytes[0xc]].pal_id;
     cpsprpltset(temp_s0 + *(s32 *)temp_s0, 0, 2);
     cpsprpltset((s32)((u8 *)temp_s0 + *(s32 *)temp_s0 + ((s8) temp_s3 << 6)), 0, 1);
     memcpy((s32 *) temp_v1, (u8 *)EditColor + ((s8) temp_s1 << 5), 0x20);
@@ -1123,24 +1123,24 @@ void ce_work_mov03_00(PLW *arg0) {
     s32 v;
 
     idx = arg0->unk_023 % 16;
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x401;
-        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_xx[1];
+        *(struct pos3 *)&arg0->pos3d_x = *(struct pos3 *)&dc09_pos_xx[1];
         /* fallthrough */
     case 1:
         if (color_edit_work.bytes[2] == idx) {
             v = 0x3F800000;
-            arg0->scale_z_bits = v;
-            arg0->scale_y_bits = v;
-            arg0->scale_x_bits = v;
+            arg0->color_b_bits = v;
+            arg0->color_g_bits = v;
+            arg0->color_r_bits = v;
         } else {
             v = 0x3F000000;
-            arg0->scale_z_bits = v;
-            arg0->scale_y_bits = v;
-            arg0->scale_x_bits = v;
+            arg0->color_b_bits = v;
+            arg0->color_g_bits = v;
+            arg0->color_r_bits = v;
         }
         break;
     }
@@ -1155,19 +1155,19 @@ void ce_work_mov03_01(PLW *arg0) {
     s8 st;
 
     idx = arg0->unk_023 % 16;
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x421;
         *(struct col4 *)&arg0->alpha = col;
-        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_xx[2];
+        *(struct pos3 *)&arg0->pos3d_x = *(struct pos3 *)&dc09_pos_xx[2];
         arg0->timer = 16;
         arg0->unk_070 = 1.0f / -arg0->timer;
         /* fallthrough */
     case 1:
         if (Sys->unk_000[5] == idx) {
-            arg0->unk_004++;
+            arg0->routine_0++;
             arg0->alpha = 1.0f;
             arg0->timer = 16;
             arg0->timer2 = 16;
@@ -1179,26 +1179,26 @@ void ce_work_mov03_01(PLW *arg0) {
             }
             arg0->alpha = arg0->alpha + arg0->unk_070;
             if (color_edit_work.bytes[2] == idx) {
-                arg0->unk_002 = 1;
+                arg0->disp_on = 1;
             } else {
-                arg0->unk_002 = 0;
+                arg0->disp_on = 0;
             }
         }
         break;
     case 2:
         if (--arg0->timer2 <= 0) {
-            arg0->unk_004++;
-            arg0->unk_002 = 1;
+            arg0->routine_0++;
+            arg0->disp_on = 1;
         } else if (Sys->unk_000[5] != idx) {
-            arg0->unk_004--;
-            arg0->unk_002 = 1;
+            arg0->routine_0--;
+            arg0->disp_on = 1;
         } else {
-            arg0->unk_002 = (arg0->timer2 / 2) % 2;
+            arg0->disp_on = (arg0->timer2 / 2) % 2;
         }
         break;
     case 3:
         if (Sys->unk_000[5] != idx) {
-            arg0->unk_004 = 1;
+            arg0->routine_0 = 1;
         }
         break;
     }
@@ -1215,10 +1215,10 @@ extern struct { f32 x, y, z; } dc09_scl_02[];
 void ce_work_mov04_00(PLW *arg0);
 void ce_work_mov04_00(PLW *arg0) {
     struct pos3 { f32 x, y, z; };
-    arg0->unk_004 += 1;
+    arg0->routine_0 += 1;
     arg0->disp_flags = 0x411;
-    *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_02[arg0->unk_023];
-    *(struct pos3 *)&arg0->unk_048 = *(struct pos3 *)&dc09_scl_02[0];
+    *(struct pos3 *)&arg0->pos3d_x = *(struct pos3 *)&dc09_pos_02[arg0->unk_023];
+    *(struct pos3 *)&arg0->scale_x = *(struct pos3 *)&dc09_scl_02[0];
     ce_work_mov04_01(arg0);
 }
 
@@ -1227,16 +1227,16 @@ void ce_work_mov04_01(PLW *arg0) {
     u32 c;
 
     if ((v == 1 && arg0->unk_023 == color_edit_work.bytes[6]) || v == 2) {
-        arg0->scale_z = 1.0f;
-        arg0->scale_y = 1.0f;
-        arg0->scale_x = 1.0f;
+        arg0->color_b = 1.0f;
+        arg0->color_g = 1.0f;
+        arg0->color_r = 1.0f;
     } else {
-        arg0->scale_z = 0.5f;
-        arg0->scale_y = 0.5f;
-        arg0->scale_x = 0.5f;
+        arg0->color_b = 0.5f;
+        arg0->color_g = 0.5f;
+        arg0->color_r = 0.5f;
     }
     c = (((u16 *)(ColorRam + 0x10))[color_edit_work.bytes[4]] >> shift_tbl[arg0->unk_023]) & 0x1F;
-    arg0->unk_04C = dc09_scl_02[1].y * (f32)c;
+    arg0->scale_y = dc09_scl_02[1].y * (f32)c;
 }
 
 void ce_work_mov05();
@@ -1490,26 +1490,26 @@ void ce_work_mov0a(PLW *arg0) {
 
     row = (s8)(arg0->unk_023 / 2);
     col = arg0->unk_023 % 2;
-    if (arg0->unk_004 == 0) {
-        arg0->unk_004 += 1;
+    if (arg0->routine_0 == 0) {
+        arg0->routine_0 += 1;
         arg0->disp_flags |= 0x21;
-        arg0->unk_005 = 0;
-        arg0->unk_030 = arg0->unk_034 = arg0->unk_038 = 0.0f;
-        *(struct pos3 *)&arg0->unk_054 = *(struct pos3 *)&arg0->unk_030;
+        arg0->routine_1 = 0;
+        arg0->pos3d_x = arg0->pos3d_y = arg0->pos3d_z = 0.0f;
+        *(struct pos3 *)&arg0->unk_054 = *(struct pos3 *)&arg0->pos3d_x;
         arg0->alpha = 1.0f;
-        arg0->scale_x = arg0->scale_y = arg0->scale_z = 1.0f;
-        arg0->unk_002 = 0;
+        arg0->color_r = arg0->color_g = arg0->color_b = 1.0f;
+        arg0->disp_on = 0;
     }
     if (Sys->unk_000[5] != 3) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         arg0->step = 1;
         arrow_flash_move2(arg0, col);
         return;
     }
-    arg0->unk_002 = 1;
+    arg0->disp_on = 1;
     if (row != 0) {
-        arg0->unk_038 = -0.01f;
-        sw = *player_work[color_edit_work.bytes[0xC]].unk_4EC;
+        arg0->pos3d_z = -0.01f;
+        sw = *player_work[color_edit_work.bytes[0xC]].psw_src;
         if (((sw & 4) && col == 0) || ((sw & 8) && col == 1)) {
             arg0->step = 0;
         } else {
@@ -1524,12 +1524,12 @@ void ce_work_mov0b(PLW *arg0) {
     u16 temp;
 
     temp = **(&player_work->lever_src - 1 + (color_edit_work.bytes[0xC] * 0x174)) & 0xC;
-    arg0->unk_002 = 0;
+    arg0->disp_on = 0;
     if (Sys->unk_000[5] == 2) {
         if (temp == 4 && arg0->unk_023 == 0) {
-            arg0->unk_002 = 1;
+            arg0->disp_on = 1;
         } else if (temp == 8 && arg0->unk_023 == 1) {
-            arg0->unk_002 = 1;
+            arg0->disp_on = 1;
         }
     }
 }
@@ -1538,20 +1538,20 @@ extern s8 item_etc_posno[8];
 void ce_work_mov0c(PLW *arg0);
 void ce_work_mov0c(PLW *arg0) {
     struct pos3 { f32 x, y, z; };
-    if (arg0->unk_004 == 0) {
+    if (arg0->routine_0 == 0) {
         arg0->disp_flags |= 1;
-        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)&dc09_pos_xx[item_etc_posno[arg0->unk_023]];
-        arg0->unk_002 = 1;
+        *(struct pos3 *)&arg0->pos3d_x = *(struct pos3 *)&dc09_pos_xx[item_etc_posno[arg0->unk_023]];
+        arg0->disp_on = 1;
     }
     if (arg0->unk_023 == 1) {
         arg0->disp_flags |= 0x400;
-        arg0->scale_z_bits = 0x3F000000;
-        arg0->scale_y_bits = 0x3F000000;
-        arg0->scale_x_bits = 0x3F000000;
+        arg0->color_b_bits = 0x3F000000;
+        arg0->color_g_bits = 0x3F000000;
+        arg0->color_r_bits = 0x3F000000;
         if (color_edit_work.bytes[7] != 0) {
-            arg0->scale_z_bits = 0x3F800000;
-            arg0->scale_y_bits = 0x3F800000;
-            arg0->scale_x_bits = 0x3F800000;
+            arg0->color_b_bits = 0x3F800000;
+            arg0->color_g_bits = 0x3F800000;
+            arg0->color_r_bits = 0x3F800000;
         }
     }
 }
@@ -1563,34 +1563,34 @@ void ce_work_mov0d(PLW *arg0) {
     s32 v;
     s32 w;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     if (st == 0) {
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x411;
-        *(struct pos3 *)&arg0->unk_030 = *(struct pos3 *)(dc09_pos_00 + arg0->unk_023 * 0xC);
-        arg0->unk_038 = arg0->unk_038 - (0.2f + 0.01f * (f32)arg0->unk_023);
-        arg0->scale_x_bits = 0x41000000;
-        arg0->scale_y_bits = 0x3F800000;
-        arg0->scale_z_bits = 0x41000000;
-        arg0->unk_048_bits = 0x3F333333;
-        arg0->unk_04C_bits = 0x3F266666;
-        arg0->unk_050_bits = 0x3F800000;
+        *(struct pos3 *)&arg0->pos3d_x = *(struct pos3 *)(dc09_pos_00 + arg0->unk_023 * 0xC);
+        arg0->pos3d_z = arg0->pos3d_z - (0.2f + 0.01f * (f32)arg0->unk_023);
+        arg0->color_r_bits = 0x41000000;
+        arg0->color_g_bits = 0x3F800000;
+        arg0->color_b_bits = 0x41000000;
+        arg0->scale_x_bits = 0x3F333333;
+        arg0->scale_y_bits = 0x3F266666;
+        arg0->scale_z_bits = 0x3F800000;
         arg0->timer = 0;
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
     }
     arg0->timer += 1;
-    arg0->unk_002 = 0;
+    arg0->disp_on = 0;
     if ((w = color_edit_work.fields.unk1c) != 0 && ((s16)w & (1 << arg0->unk_023))) {
         if ((arg0->timer / 30) % 2 != 0) {
             v = 0x3F4CCCCD;
-            arg0->scale_x_bits = v;
-            arg0->scale_z_bits = v;
+            arg0->color_r_bits = v;
+            arg0->color_b_bits = v;
         } else {
             v = 0x3F000000;
-            arg0->scale_x_bits = v;
-            arg0->scale_z_bits = v;
+            arg0->color_r_bits = v;
+            arg0->color_b_bits = v;
         }
-        arg0->unk_002 = 1;
+        arg0->disp_on = 1;
     }
 }
 
@@ -1658,7 +1658,7 @@ static void cs_c_edit_init_name(void) {
 
     temp_a0 = color_edit_work.bytes[0xC] * 0x5D0;
     temp_v1 = *(&player_work->char_id + temp_a0);
-    if (*(&player_work->unk_025 + temp_a0) < 8) {
+    if (*(&player_work->pal_id + temp_a0) < 8) {
         memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + ((s8) temp_v1 * 8), 8);
         return;
     }

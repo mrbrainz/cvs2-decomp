@@ -2082,9 +2082,9 @@ static void tk_eff_mv_window(void *arg0) {
 
 f32 flSin(f32);
 static void tk_eff_mv_cursor(PLW *arg0) {
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
+        arg0->routine_0 += 1;
         arg0->timer = 0;
         break;
     case 1:

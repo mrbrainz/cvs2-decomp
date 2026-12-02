@@ -1502,7 +1502,7 @@ static s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
             goto block_47;
         case 8:                                     /* switch 3 */
         case 9:                                     /* switch 3 */
-            if (temp_t1->unk_1F1 != 1) {
+            if (temp_t1->can_gc_atck != 1) {
                 return 1;
             }
             if (M2C_FIELD(arg0, s8 *, 2) == 3) {

@@ -4,10 +4,10 @@
 
 s32 SerifuInit(void);
 s32 SerifuInit(void) {
-    player_work[0].unk_542 = 0;
-    player_work[1].unk_542 = 0;
-    player_work[0].unk_540 = 0xB4;
-    player_work[1].unk_540 = 0xB4;
+    player_work[0].serifu_id = 0;
+    player_work[1].serifu_id = 0;
+    player_work[0].serifu_timer = 0xB4;
+    player_work[1].serifu_timer = 0xB4;
     return nfInit(1);
 }
 
@@ -48,7 +48,7 @@ void SerifuDraw(void) {
     if (Sys->unk_152[0] == 0) return;
     {
         for (i = 0; i < 2; i++) {
-            k = player_work[i].unk_542;
+            k = player_work[i].serifu_id;
             if (k != 0 && player_work[i].is_cpu == 0) {
                 if (USER_PL_ID == i) {
                     p = SerifuWork[(s8)k - 1].s;
@@ -72,8 +72,8 @@ static void serifu_move_sub(s8 pl) {
     s32 sw;
     s8 n = 0;
 
-    sw = (u16)((s16)wk->unk_4EC[2] & 0x770);
-    if (sw != 0 && (wk->unk_4EC[0] & 0x8000)) {
+    sw = (u16)((s16)wk->psw_src[2] & 0x770);
+    if (sw != 0 && (wk->psw_src[0] & 0x8000)) {
         u16 t = sw;
         if (t & 0x100) {
             n = 1;
@@ -93,12 +93,12 @@ static void serifu_move_sub(s8 pl) {
         if (t & 0x40) {
             n = 6;
         }
-        wk->unk_542 = n;
-        wk->unk_540 = 0xB4;
-    } else if (wk->unk_540 != 0) {
-        wk->unk_540--;
+        wk->serifu_id = n;
+        wk->serifu_timer = 0xB4;
+    } else if (wk->serifu_timer != 0) {
+        wk->serifu_timer--;
     } else {
-        wk->unk_542 = 0;
+        wk->serifu_id = 0;
     }
 }
 

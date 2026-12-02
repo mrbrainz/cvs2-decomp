@@ -32,7 +32,7 @@ void ef_sp_wall_hit_set(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
 M2C_UNK ef_explosion_set(void *, M2C_UNK, M2C_UNK);
 void ef_bomb_set();
 void ef_bomb_set(PLW *arg0, M2C_UNK arg1, M2C_UNK arg2) {
-    Vib_req((s32) arg0->unk_08C, 4);
+    Vib_req((s32) arg0->pl_slot, 4);
     ef_explosion_set(arg0, arg1, arg2);
 }
 
@@ -152,13 +152,13 @@ extern s16 scroll_work[];
 static void ef_gr_hit_move(PLW *wk) {
 #pragma divbyzerocheck on
     if (wk->timer >= wk->unk_022 * wk->timer2) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         Push_work();
         return;
     }
-    wk->unk_002 = 1;
-    wk->unk_088 = wk->unk_023 + wk->timer / wk->timer2;
-    wk->unk_02C = model_work + 0x20;
+    wk->disp_on = 1;
+    wk->model_id = wk->unk_023 + wk->timer / wk->timer2;
+    wk->model = model_work + 0x20;
     if (wk->unk_020 == 3) {
         wk->pos_x = scroll_work[3] + (wk->dir != 0 ? 0xC0 : -0xC0);
     }

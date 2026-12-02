@@ -65,7 +65,7 @@ void tk_eff_mv8(PLW *arg0) {
     f32 yb = 185.0f;
     f32 dd = 26.0f;
 
-    if (arg0->unk_08C == 0) {
+    if (arg0->pl_slot == 0) {
         nfSetColor(1);
         han2zen(&SEARCH_ID, buf);
         nfDisp(net04_pos[0], 161.0f, 1245.0f, buf);
@@ -97,22 +97,22 @@ void tk_eff_mv8(PLW *arg0) {
             }
         }
     }
-    arg0->unk_002 = ((f32)arg0->unk_08C != eff01_cursol_xy[arg0->unk_020][routine_1][2]) ? 0 : 1;
-    arg0->unk_048 = eff01_cursol_xy[arg0->unk_020][routine_1][3];
-    arg0->unk_04C_bits = 0x3F800000;
-    arg0->unk_030 = eff01_cursol_xy[arg0->unk_020][routine_1][0];
-    arg0->unk_034 = eff01_cursol_xy[arg0->unk_020][routine_1][1];
-    temp_a0 = arg0->unk_005;
+    arg0->disp_on = ((f32)arg0->pl_slot != eff01_cursol_xy[arg0->unk_020][routine_1][2]) ? 0 : 1;
+    arg0->scale_x = eff01_cursol_xy[arg0->unk_020][routine_1][3];
+    arg0->scale_y_bits = 0x3F800000;
+    arg0->pos3d_x = eff01_cursol_xy[arg0->unk_020][routine_1][0];
+    arg0->pos3d_y = eff01_cursol_xy[arg0->unk_020][routine_1][1];
+    temp_a0 = arg0->routine_1;
     switch (temp_a0) {
     case 0:
-        arg0->unk_005 = (s8)(temp_a0 + 1);
-        arg0->unk_030_bits = 0xC31A0000;
+        arg0->routine_1 = (s8)(temp_a0 + 1);
+        arg0->pos3d_x_bits = 0xC31A0000;
         arg0->disp_flags = (s32)(arg0->disp_flags | 0x410);
         netInit_Cursor(arg0);
         /* fallthrough */
     case 1:
         if ((u8)signal != 0) {
-            arg0->unk_005 = 2;
+            arg0->routine_1 = 2;
             netInit_Cursor(arg0);
         } else {
             tk_bright_sub(arg0);
@@ -120,15 +120,15 @@ void tk_eff_mv8(PLW *arg0) {
         break;
     case 2:
         if ((u8)signal == 0) {
-            arg0->unk_005 = 1;
+            arg0->routine_1 = 1;
             netInit_Cursor(arg0);
         } else if (tk_kettei_sub(arg0) != 0) {
-            arg0->unk_005 += 1;
+            arg0->routine_1 += 1;
         }
         break;
     case 3:
         if ((u8)signal == 0) {
-            arg0->unk_005 = 1;
+            arg0->routine_1 = 1;
             netInit_Cursor(arg0);
         } else {
             tk_bright_sub(arg0);
@@ -205,21 +205,21 @@ static void tk_eff_mv7_0032BDA0(PLW *arg0) {
     han2zen(&SEARCH_ID, buf);
     nfDisp(eff7_pos[0], eff7_pos[1], 1245.0f, buf);
     nwDispStr_Html(Site_info.v_u8 + 7, eff7_pos[2], eff7_pos[3], 1245.0f);
-    arg0->unk_030 = eff07_cursol_xy[routine_1 * 4];
-    arg0->unk_034 = eff07_cursol_xy[routine_1 * 4 + 1];
-    arg0->unk_048 = eff07_cursol_xy[routine_1 * 4 + 3];
-    arg0->unk_04C_bits = 0x3F800000;
-    temp_a0 = arg0->unk_005;
+    arg0->pos3d_x = eff07_cursol_xy[routine_1 * 4];
+    arg0->pos3d_y = eff07_cursol_xy[routine_1 * 4 + 1];
+    arg0->scale_x = eff07_cursol_xy[routine_1 * 4 + 3];
+    arg0->scale_y_bits = 0x3F800000;
+    temp_a0 = arg0->routine_1;
     switch (temp_a0) {
     case 0:
-        arg0->unk_005 = (s8) (temp_a0 + 1);
-        arg0->unk_030_bits = 0xC31A0000;
+        arg0->routine_1 = (s8) (temp_a0 + 1);
+        arg0->pos3d_x_bits = 0xC31A0000;
         arg0->disp_flags = (s32) (arg0->disp_flags | 0x410);
         netInit_Cursor(arg0);
         /* fallthrough */
     case 1:
         if ((u8) signal != 0) {
-            arg0->unk_005 = 2;
+            arg0->routine_1 = 2;
             netInit_Cursor(arg0);
         } else {
             tk_bright_sub(arg0);
@@ -227,7 +227,7 @@ static void tk_eff_mv7_0032BDA0(PLW *arg0) {
         break;
     case 2:
         if ((u8) signal == 0) {
-            arg0->unk_005 = 0;
+            arg0->routine_1 = 0;
         } else {
             tk_kettei_sub(arg0);
         }

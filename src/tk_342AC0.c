@@ -278,10 +278,10 @@ static void tk_eff_mv1_00343340(PLW *arg0) {
     u8 *temp_a3;
 
     temp_a3 = (u8 *)arg0->link;
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 += 1;
-        arg0->unk_002 = 1;
+        arg0->routine_0 += 1;
+        arg0->disp_on = 1;
         /* fallthrough */
     case 1:
         if (arg0->unk_020 == 0) {
@@ -307,44 +307,44 @@ static void tk_eff_cursor(PLW *wk) {
     u8 *c;
     s8 st;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     c = (u8 *)wk->link;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
+        wk->routine_0 = st + 1;
         if (wk->unk_020 == 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             wk->timer = c[0xD];
         }
         /* fallthrough */
     case 1:
         if (wk->unk_020 == 0) {
-            wk->unk_030 = main_cursor_pos_tbl__175[c[7]][0];
-            wk->unk_034 = main_cursor_pos_tbl__175[c[7]][1];
+            wk->pos3d_x = main_cursor_pos_tbl__175[c[7]][0];
+            wk->pos3d_y = main_cursor_pos_tbl__175[c[7]][1];
         } else {
             if (c[0xD] != 0) {
-                wk->unk_002 = 1;
+                wk->disp_on = 1;
             } else {
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
             }
             if (wk->timer != c[0xD]) {
                 wk->timer = c[0xD];
                 tk_eff_change(wk, c[7] + 0x1C);
             }
-            wk->unk_030 = sub_cursor_pos_tbl__176[c[8] + c[7] * 2];
-            wk->unk_034 = (&sub_cursor_pos_tbl__176[4])[c[7]];
+            wk->pos3d_x = sub_cursor_pos_tbl__176[c[8] + c[7] * 2];
+            wk->pos3d_y = (&sub_cursor_pos_tbl__176[4])[c[7]];
         }
         if ((c[0xC] != 0 && wk->unk_020 == 0) || (c[0xE] != 0 && wk->unk_020 != 0)) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
         } else {
             tk_bright_sub(wk);
         }
         break;
     case 2:
         if ((c[0xC] == 0 && wk->unk_020 == 0) || (c[0xE] == 0 && wk->unk_020 != 0)) {
-            wk->unk_004 = 1;
+            wk->routine_0 = 1;
         } else {
             tk_kettei_sub(wk);
         }

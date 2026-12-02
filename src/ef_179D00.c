@@ -27,15 +27,15 @@ void ef_piyo_set(PLW *wk) {
         ef->move = ef_piyo_move;
         ef->owner = wk;
         ef->char_id = wk->char_id;
-        ef->unk_08C = wk->unk_08C;
+        ef->pl_slot = wk->pl_slot;
         ef->disp_flags = 0x11;
         ef->unk_023 = i;
         ef->dir = wk->dir;
-        ef->unk_0AC = 0;
-        ef->unk_024 = wk->unk_024;
-        ef->unk_048 = 2.0f;
-        ef->unk_04C = 2.0f;
-        ef->unk_050 = 2.0f;
+        ef->ang_z = 0;
+        ef->obj_prio = wk->obj_prio;
+        ef->scale_x = 2.0f;
+        ef->scale_y = 2.0f;
+        ef->scale_z = 2.0f;
     }
 }
 
@@ -106,9 +106,9 @@ static void pos_set(s32 arg0) {
 
     wk = (PLW *)arg0;
     owner = wk->owner;
-    *(u16 *)&wk->unk_0AC += 0x200;
-    c = flCos(3.1415927f * (360.0f * *(u16 *)&wk->unk_0AC / 65536.0f) / 180.0f);
-    s = flSin(3.1415927f * (360.0f * *(u16 *)&wk->unk_0AC / 65536.0f) / 180.0f);
+    *(u16 *)&wk->ang_z += 0x200;
+    c = flCos(3.1415927f * (360.0f * *(u16 *)&wk->ang_z / 65536.0f) / 180.0f);
+    s = flSin(3.1415927f * (360.0f * *(u16 *)&wk->ang_z / 65536.0f) / 180.0f);
     if (owner->dir == 0) {
         wk->vel_y = owner->pos_x + piyo_pos_tbl[owner->char_id].x;
     } else {
@@ -117,19 +117,19 @@ static void pos_set(s32 arg0) {
     wk->acc_x = owner->pos_y + piyo_pos_tbl[owner->char_id].y;
     wk->pos_x = (s32)(32.0f * c + (f32)wk->vel_y);
     wk->pos_y = (s32)(6.4f * s + (f32)wk->acc_x);
-    wk->unk_024 = owner->unk_024;
+    wk->obj_prio = owner->obj_prio;
     if (!(s <= 0.0f)) {
-        wk->unk_08B = 1;
+        wk->sort_prio = 1;
     } else {
-        wk->unk_08B = -1;
+        wk->sort_prio = -1;
     }
-    t = wk->unk_0AC - 0x4000;
+    t = wk->ang_z - 0x4000;
     if (t >= 0x8000) {
         f = 0x10000 - t;
     } else {
         f = t;
     }
-    wk->unk_048 = wk->unk_04C = 2.0f * (0.5f + 0.5f * (f / 32768.0f));
+    wk->scale_x = wk->scale_y = 2.0f * (0.5f + 0.5f * (f / 32768.0f));
 }
 
 void ef_piyo_die(void *arg0) {

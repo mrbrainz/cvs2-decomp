@@ -98,7 +98,7 @@ void continue_move(void) {
     } else {
         temp_a0 = (s8) temp_v1;
         if (temp_a0 == 3) {
-            if (player_work[0].unk_4D0 > player_work[1].unk_4D0) {
+            if (player_work[0].cont_timer > player_work[1].cont_timer) {
                 var_s0 = 0;
             } else {
                 var_s0 = 1;
@@ -115,7 +115,7 @@ void continue_move(void) {
         sdStreamStopN();
     }
     if (Sys->unk_03B[0xD0] != 0) {
-        temp_v1_2 = *(&player_work->unk_4D0 + 0 + var_s0 * 0x2E8) - 1;
+        temp_v1_2 = *(&player_work->cont_timer + 0 + var_s0 * 0x2E8) - 1;
         Sys->unk_03B[0xA] = temp_v1_2;
         if ((s8) temp_v1_2 <= 0) {
             Sys->unk_03B[0xA] = 0;
@@ -234,7 +234,7 @@ static s8 cont_player_id_return(void *arg0) {
         return M2C_FIELD(arg0, s8 *, 1);
     }
     if ((s8)id == 3) {
-        if (player_work[0].unk_4D0 > player_work[1].unk_4D0) {
+        if (player_work[0].cont_timer > player_work[1].cont_timer) {
             res = 0;
         } else {
             res = 1;
@@ -252,15 +252,15 @@ void cont_set_0000(PLW *arg0) {
     s8 temp_a1;
     s16 v;
 
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 1;
         /* fallthrough */
     case 1:
         arg0->char_id = cont_player_id_return(arg0);
-        if ((&player_work[arg0->char_id].unk_4D0)[1] == 0x78) {
-            switch (player_work[arg0->char_id].unk_4D0) {
+        if ((&player_work[arg0->char_id].cont_timer)[1] == 0x78) {
+            switch (player_work[arg0->char_id].cont_timer) {
             case 0:
                 CpSnd_sl_vo_Req(4, 8, 0);
                 break;
@@ -278,28 +278,28 @@ void cont_set_0000(PLW *arg0) {
         temp_a1 = Sys->unk_000[3];
         if (temp_a1 >= 2) {
             if (temp_a1 == 2) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             } else if (M2C_FIELD(Sys, s8 *, 0x104) - 1 == arg0->char_id) {
-                arg0->unk_004 = 4;
+                arg0->routine_0 = 4;
                 arg0->timer = 0xA;
                 continue_set01(arg0);
             } else {
-                arg0->unk_004 = 2;
+                arg0->routine_0 = 2;
             }
         }
-        v = player_work[arg0->char_id].unk_4D0;
+        v = player_work[arg0->char_id].cont_timer;
         if (v <= 0) {
             arg0->vel_y = arg0->vel_x;
         } else {
             arg0->vel_y = arg0->vel_x + (v - 1);
         }
-        arg0->unk_088 = *(s16 *)&arg0->vel_y;
-        arg0->unk_02C = model_work + 0xA0;
+        arg0->model_id = *(s16 *)&arg0->vel_y;
+        arg0->model = model_work + 0xA0;
         break;
     case 2:
         if (cont_fade_move(arg0) != 0) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-            arg0->unk_002 = 0;
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->disp_on = 0;
             break;
         }
         break;
@@ -319,35 +319,35 @@ void cont_set_0001(PLW *arg0) {
     s8 temp_a1;
     s32 temp_a1_3;
 
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 1;
         /* fallthrough */
     case 1:
         arg0->char_id = cont_player_id_return(arg0);
         temp_a1 = Sys->unk_000[3];
         if (temp_a1 >= 2) {
             if (temp_a1 == 2) {
-                arg0->unk_004 = 2;
+                arg0->routine_0 = 2;
                 break;
             }
             temp_a1_3 = M2C_FIELD(Sys, s8 *, 0x104) - 1;
             if (temp_a1_3 == arg0->char_id) {
-                arg0->unk_004 = 4;
+                arg0->routine_0 = 4;
                 arg0->timer = 0x50;
                 continue_set02((s32) arg0);
                 break;
             }
-            arg0->unk_004 = 2;
+            arg0->routine_0 = 2;
             break;
         }
         cont_num_move(arg0);
         break;
     case 2:
         if (cont_fade_move(arg0) != 0) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-            arg0->unk_002 = 0;
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->disp_on = 0;
             break;
         }
         break;
@@ -367,10 +367,10 @@ void cont_set_0002(PLW *arg0) {
     s8 temp_a1;
     s32 temp_a1_3;
 
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-        arg0->unk_002 = 1;
+        arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+        arg0->disp_on = 1;
         arg0->timer = 0;
         arg0->timer2 = 0;
         /* fallthrough */
@@ -379,29 +379,29 @@ void cont_set_0002(PLW *arg0) {
         temp_a1 = Sys->unk_000[3];
         if (temp_a1 >= 2) {
             if (temp_a1 == 2) {
-                arg0->unk_004 = 2;
-                arg0->unk_088 = *(s16 *)&arg0->vel_x;
-                arg0->unk_02C = model_work + 0xA0;
+                arg0->routine_0 = 2;
+                arg0->model_id = *(s16 *)&arg0->vel_x;
+                arg0->model = model_work + 0xA0;
                 break;
             }
             temp_a1_3 = M2C_FIELD(Sys, s8 *, 0x104) - 1;
             if (temp_a1_3 == arg0->char_id) {
-                arg0->unk_004 = 4;
+                arg0->routine_0 = 4;
                 arg0->timer = 0x50;
                 continue_set01(arg0);
                 break;
             }
-            arg0->unk_004 = 2;
-            arg0->unk_088 = *(s16 *)&arg0->vel_x;
-            arg0->unk_02C = model_work + 0xA0;
+            arg0->routine_0 = 2;
+            arg0->model_id = *(s16 *)&arg0->vel_x;
+            arg0->model = model_work + 0xA0;
             break;
         }
         cont_set_0002_sub(arg0);
         break;
     case 2:
         if (cont_fade_move(arg0) != 0) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-            arg0->unk_002 = 0;
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+            arg0->disp_on = 0;
             break;
         }
         break;
@@ -516,25 +516,25 @@ static s32 cont_fade_move(PLW *wk) {
     s8 r;
 
     ret = 0;
-    r = wk->unk_006;
+    r = wk->routine_2;
     switch (r) {
     case 0:
-        wk->unk_006 = r + 1;
+        wk->routine_2 = r + 1;
         wk->timer = 0x50;
         wk->disp_flags |= 0x20;
         wk->alpha = 1.0f;
-        wk->unk_058 = (continue_ang[7] - wk->unk_080) / (f32)wk->timer;
+        wk->unk_058 = (continue_ang[7] - wk->rot_y) / (f32)wk->timer;
         wk->unk_070 = 1.0f / (f32)wk->timer;
         /* fallthrough */
     case 1:
         wk->timer = wk->timer - 1;
         if (wk->timer <= 0) {
-            wk->unk_006++;
+            wk->routine_2++;
             ret = 1;
             wk->alpha = 0.0f;
             break;
         }
-        wk->unk_080 = wk->unk_080 + wk->unk_058;
+        wk->rot_y = wk->rot_y + wk->unk_058;
         wk->alpha = wk->alpha - wk->unk_070;
         break;
     case 2:
@@ -549,10 +549,10 @@ static void cont_set_0002_sub(void *arg0) {
     s16 n;
 
     wk->char_id = cont_player_id_return(arg0);
-    n = (s16)((&player_work[wk->char_id].unk_4D0)[1] / wk->unk_070);
+    n = (s16)((&player_work[wk->char_id].cont_timer)[1] / wk->unk_070);
     wk->vel_y = (s16)(n % 10) + wk->vel_x;
-    wk->unk_088 = wk->vel_y;
-    wk->unk_02C = model_work + 0xA0;
+    wk->model_id = wk->vel_y;
+    wk->model = model_work + 0xA0;
 }
 
 static void fade_screen(void) {
@@ -696,12 +696,12 @@ void continue_fade(void) {
     temp_v0 = (void *) (Pull_work(0, 5, 1));
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))fade_screen;
-        temp_v0->unk_002 = 1;
+        temp_v0->disp_on = 1;
         temp_v0->disp_flags = 0x40421;
-        temp_v0->unk_038_bits = 0xC1400000;
+        temp_v0->pos3d_z_bits = 0xC1400000;
         temp_v0->alpha_bits = 0x3F000000;
-        temp_v0->scale_x_bits = 0;
-        temp_v0->scale_y_bits = 0;
-        temp_v0->scale_z_bits = 0;
+        temp_v0->color_r_bits = 0;
+        temp_v0->color_g_bits = 0;
+        temp_v0->color_b_bits = 0;
     }
 }

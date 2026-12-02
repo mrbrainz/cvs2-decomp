@@ -24,11 +24,11 @@ s32 go_kiyaku(u8 *w) {
             tk_bg_set();
             tk_eff_set(0, 0xC, tk_eff_dummy);
             e = tk_eff_set(0, 0x1C, tk_eff_dummy);
-            e->unk_030_bits = 0xC1740000;
-            e->unk_034_bits = 0x41D80000;
-            e->unk_038_bits = 0x3DCCCCCD;
+            e->pos3d_x_bits = 0xC1740000;
+            e->pos3d_y_bits = 0x41D80000;
+            e->pos3d_z_bits = 0x3DCCCCCD;
             e = tk_eff_set(0, 0x1D, tk_eff_dummy);
-            e->unk_038_bits = 0x3DCCCCCD;
+            e->pos3d_z_bits = 0x3DCCCCCD;
             w[4] = 0x3C;
             screen_fade_set(-1, 0x3C, 0);
         }
@@ -39,7 +39,7 @@ s32 go_kiyaku(u8 *w) {
         w[1] = 0;
         w[0xD] = 1;
         e = tk_eff_set(0, 0x1A, tk_eff_mv_0030FEA0);
-        e->unk_08C = 2;
+        e->pl_slot = 2;
         e->link = (PLW *)w;
         break;
     case 1:
@@ -156,34 +156,34 @@ static void tk_eff_mv_0030FEA0(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->link;
-    switch (wk->unk_08C) {
+    switch (wk->pl_slot) {
     case 2:
         if ((u8) temp_s0->unk_008[5] == 0) {
-            wk->unk_030_bits = 0xC3000000;
+            wk->pos3d_x_bits = 0xC3000000;
         } else {
-            wk->unk_030_bits = 0x43000000;
+            wk->pos3d_x_bits = 0x43000000;
         }
-        temp_v1 = wk->unk_004;
+        temp_v1 = wk->routine_0;
         switch (temp_v1) {
         case 0:
-            wk->unk_004 = temp_v1 + 1;
-            wk->unk_002 = 1;
-            wk->unk_034_bits = 0xC3300000;
-            wk->unk_038_bits = 0x3D4CCCCD;
+            wk->routine_0 = temp_v1 + 1;
+            wk->disp_on = 1;
+            wk->pos3d_y_bits = 0xC3300000;
+            wk->pos3d_z_bits = 0x3D4CCCCD;
             break;
         case 1:
-            switch (wk->unk_005) {
+            switch (wk->routine_1) {
             case 0:
                 tk_bright_sub(wk);
                 if ((u8) temp_s0->unk_008[3] != 0) {
-                    wk->unk_005 += 1;
+                    wk->routine_1 += 1;
                     netInit_Cursor(wk);
                 }
                 break;
             case 1:
                 tk_kettei_sub(wk);
                 if ((u8) temp_s0->unk_008[3] == 0) {
-                    wk->unk_005 = 0;
+                    wk->routine_1 = 0;
                     netInit_Cursor(wk);
                 }
                 break;

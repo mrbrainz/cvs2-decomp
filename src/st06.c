@@ -61,16 +61,16 @@ void st06_02_move(PLW *wk);
 void st06_02_move(PLW *wk) {
     if (wk->timer2 != 0) {
         wk->timer2--;
-        wk->unk_088 = wk->unk_023 + ((wk->timer2 / 8) & 1);
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023 + ((wk->timer2 / 8) & 1);
+        wk->model = model_work;
     } else {
         s16 time = ++wk->timer;
         if (time >= 0x12C) {
             wk->timer = 0;
             wk->timer2 = 0x20;
         }
-        wk->unk_088 = wk->unk_023;
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023;
+        wk->model = model_work;
     }
 }
 
@@ -130,8 +130,8 @@ void st06_03_move(PLW *wk) {
     void **mot;
     s8 *cnt;
 
-    if (wk->unk_004 == 0) {
-        wk->unk_004 += 1;
+    if (wk->routine_0 == 0) {
+        wk->routine_0 += 1;
         wk->disp_flags = 0x1F;
         st06_03_pull_sub((s32)wk, 0);
         st06_03_pull_sub((s32)wk, 1);
@@ -149,15 +149,15 @@ void st06_03_move(PLW *wk) {
     if (t >= 0x640) {
         wk->timer = 0;
     }
-    wk->unk_07C = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[0], wk->timer, cnt[0]))) / 65536.0f;
-    wk->unk_080 = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[1], wk->timer, cnt[1]))) / 65536.0f;
-    wk->unk_084 = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[2], wk->timer, cnt[2]))) / 65536.0f;
-    wk->unk_030 = stg_mtnmove_calc_l(mot[3], wk->timer, cnt[3]) / 16.0f;
-    wk->unk_034 = stg_mtnmove_calc_l(mot[4], wk->timer, cnt[4]) / 16.0f;
-    wk->unk_038 = stg_mtnmove_calc_l(mot[5], wk->timer, cnt[5]) / 16.0f;
-    wk->unk_048 = wk->unk_04C = wk->unk_050 = stg_mtnmove_calc_l(mot[6], wk->timer, cnt[6]) / 16.0f;
+    wk->rot_x = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[0], wk->timer, cnt[0]))) / 65536.0f;
+    wk->rot_y = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[1], wk->timer, cnt[1]))) / 65536.0f;
+    wk->rot_z = (360.0f * (4.0f * stg_mtnmove_calc_l(mot[2], wk->timer, cnt[2]))) / 65536.0f;
+    wk->pos3d_x = stg_mtnmove_calc_l(mot[3], wk->timer, cnt[3]) / 16.0f;
+    wk->pos3d_y = stg_mtnmove_calc_l(mot[4], wk->timer, cnt[4]) / 16.0f;
+    wk->pos3d_z = stg_mtnmove_calc_l(mot[5], wk->timer, cnt[5]) / 16.0f;
+    wk->scale_x = wk->scale_y = wk->scale_z = stg_mtnmove_calc_l(mot[6], wk->timer, cnt[6]) / 16.0f;
     if (!(wk->timer & 7)) {
-        f = -(130.0f + wk->unk_038);
+        f = -(130.0f + wk->pos3d_z);
         f = 128.0f - f;
         if (f < 0.0f) {
             f = 0.0f;
@@ -179,7 +179,7 @@ void st06_04_move(PLW *arg0) {
     if ((s16) temp_v1_2 >= 0x168) {
         arg0->timer = (s16) (arg0->timer - 0x168);
     }
-    arg0->unk_080 = (f32) (50.0f * (f32) arg0->timer);
+    arg0->rot_y = (f32) (50.0f * (f32) arg0->timer);
 }
 
 void st06_05_move(PLW *arg0);
@@ -194,7 +194,7 @@ void st06_05_move(PLW *arg0) {
     if ((s16) temp_v1_2 >= 0x168) {
         arg0->timer = (s16) (arg0->timer - 0x168);
     }
-    arg0->unk_07C = (f32) (50.0f * (f32) arg0->timer);
+    arg0->rot_x = (f32) (50.0f * (f32) arg0->timer);
 }
 
 extern u8 st06_s002_ang[];
@@ -214,18 +214,18 @@ void st06_06_move(u8 *work) {
 extern u8 st06_s009_ang[];
 void st06_07_move(PLW *wk);
 void st06_07_move(PLW *wk) {
-    if (wk->unk_004 == 0) {
-        wk->unk_004++;
+    if (wk->routine_0 == 0) {
+        wk->routine_0++;
         wk->disp_flags |= 7;
-        wk->unk_030 = 21.0f;
-        wk->unk_034 = 2.0f;
-        wk->unk_038 = 0.0f;
-        wk->unk_07C = 90.0f;
+        wk->pos3d_x = 21.0f;
+        wk->pos3d_y = 2.0f;
+        wk->pos3d_z = 0.0f;
+        wk->rot_x = 90.0f;
     }
     if ((s16)++wk->timer >= 0x100) {
         wk->timer = 0;
     }
-    wk->unk_080 = stg_tblmove_calc(st06_s009_ang, 0x100, wk->timer, 0x10);
+    wk->rot_y = stg_tblmove_calc(st06_s009_ang, 0x100, wk->timer, 0x10);
 }
 
 typedef struct {

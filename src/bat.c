@@ -54,9 +54,9 @@ static void rate_add_sub(PLW *wk, void *arg1) {
     f32 x;
     wk->acc_x -= M2C_FIELD(arg1, s32 *, 0x14);
     x = (f32)(wk->vel_x + wk->acc_x);
-    wk->pos_fx_x += fptosi(x * wk->unk_048);
+    wk->pos_fx_x += fptosi(x * wk->scale_x);
     wk->acc_y -= M2C_FIELD(arg1, s32 *, 0x18);
-    wk->pos_fx_y += fptosi(wk->unk_04C * (f32)(wk->acc_y + wk->vel_y));
+    wk->pos_fx_y += fptosi(wk->scale_y * (f32)(wk->acc_y + wk->vel_y));
 }
 
 typedef struct { f32 x, y, z; } BatV3f;
@@ -81,11 +81,11 @@ void pl0e_bat_main(PLW *wk) {
         if (p[1] > 13) {
             p[1] = 0;
         }
-        wk->unk_004 = 0;
+        wk->routine_0 = 0;
     }
     wk->disp_flags = owner->disp_flags;
     *(BatV4f *)&wk->alpha = *(BatV4f *)&owner->alpha;
-    *(BatV3f *)&wk->unk_048 = *(BatV3f *)&owner->unk_048;
+    *(BatV3f *)&wk->scale_x = *(BatV3f *)&owner->scale_x;
     if (*((u8 *)opp + 0x1A4) == 0 && Sys->unk_13F[3] == 0) {
         bat_kind_tbl[p[1]](wk);
     }
@@ -96,11 +96,11 @@ static void bat_prio_set(PLW *wk) {
     PLW *temp_a2;
 
     temp_a2 = wk->owner;
-    wk->unk_024 = temp_a2->unk_024;
+    wk->obj_prio = temp_a2->obj_prio;
     if (wk->unk_0BC[0x34] == 4) {
-        wk->unk_08B = temp_a2->unk_08B - 1;
+        wk->sort_prio = temp_a2->sort_prio - 1;
     } else {
-        wk->unk_08B = temp_a2->unk_08B + 1;
+        wk->sort_prio = temp_a2->sort_prio + 1;
     }
 }
 
@@ -108,11 +108,11 @@ void bat_000();
 void bat_000(PLW *wk) {
     s8 temp_a1;
 
-    temp_a1 = wk->unk_004;
+    temp_a1 = wk->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        wk->unk_004 = temp_a1 + 1;
-        wk->unk_002 = 0;
+        wk->routine_0 = temp_a1 + 1;
+        wk->disp_on = 0;
         break;
     case 1:
         bat_prio_set(wk);
@@ -129,10 +129,10 @@ void bat_000(PLW *wk) {
 extern void (*bat_100_jp__84[])();
 void bat_100();
 void bat_100(PLW *wk) {
-    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
-        wk->unk_004 = 2;
+    if ((wk->unk_020 > 3) && (wk->routine_0 < 2)) {
+        wk->routine_0 = 2;
     }
-    bat_100_jp__84[wk->unk_004]();
+    bat_100_jp__84[wk->routine_0]();
 }
 
 void bat_100_move(PLW *wk);
@@ -145,8 +145,8 @@ void bat_100_init(PLW *wk) {
 
     owner = wk->owner;
     p = (s16 *)((u8 *)wk + 0xC0);
-    wk->unk_004 += 1;
-    wk->unk_002 = 1;
+    wk->routine_0 += 1;
+    wk->disp_on = 1;
     wk->dir = owner->dir;
     wk->acc_x = 0;
     wk->vel_x = 0;
@@ -169,8 +169,8 @@ void bat_100_init(PLW *wk) {
     if (wk->dir != 0) {
         p[1] = -p[1];
     }
-    wk->pos_x = wk->pos_x + (s32)((f32)p[1] * wk->unk_048);
-    wk->pos_y = wk->pos_y + (s32)((f32)p[2] * wk->unk_04C);
+    wk->pos_x = wk->pos_x + (s32)((f32)p[1] * wk->scale_x);
+    wk->pos_y = wk->pos_y + (s32)((f32)p[2] * wk->scale_y);
     bat_100_move(wk);
 }
 
@@ -184,9 +184,9 @@ void bat_100_move(PLW *wk) {
     temp_s1 = wk->owner;
     wk->timer = t;
     if (wk->timer <= 0) {
-        wk->unk_004 = 0;
+        wk->routine_0 = 0;
     }
-    wk->pos_x = temp_s1->pos_x + fptosi((f32) p[1] * wk->unk_048);
+    wk->pos_x = temp_s1->pos_x + fptosi((f32) p[1] * wk->scale_x);
     rate_add_nm(wk);
     ef_char_move(wk);
     bat_prio_set(wk);
@@ -195,10 +195,10 @@ void bat_100_move(PLW *wk) {
 extern void (*bat_200_jp__112[])();
 void bat_200();
 void bat_200(PLW *wk) {
-    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
-        wk->unk_004 = 2;
+    if ((wk->unk_020 > 3) && (wk->routine_0 < 2)) {
+        wk->routine_0 = 2;
     }
-    bat_200_jp__112[wk->unk_004]();
+    bat_200_jp__112[wk->routine_0]();
 }
 
 typedef struct { s32 a, b; u16 c, pad0; s32 d; s8 e, pad1; s16 f; } BAT20E;
@@ -210,17 +210,17 @@ void bat_200_init(PLW *arg0) {
     u8 *temp_s1;
 
     temp_s0 = arg0->owner;
-    arg0->unk_004 += 1;
+    arg0->routine_0 += 1;
     temp_s1 = (u8 *)arg0 + 0xC0;
     if (arg0->unk_020 >= 4) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         return;
     }
-    arg0->unk_002 = 1;
+    arg0->disp_on = 1;
     *(s8 *)(temp_s1 + 0x30) = 8;
     arg0->dir = temp_s0->dir;
-    arg0->pos_fx_x = temp_s0->pos_fx_x + (s32)(arg0->unk_048 * (f32) bat_20_data[arg0->unk_020].a);
-    arg0->pos_fx_y = temp_s0->pos_fx_y + (s32)(arg0->unk_04C * (f32) bat_20_data[arg0->unk_020].b);
+    arg0->pos_fx_x = temp_s0->pos_fx_x + (s32)(arg0->scale_x * (f32) bat_20_data[arg0->unk_020].a);
+    arg0->pos_fx_y = temp_s0->pos_fx_y + (s32)(arg0->scale_y * (f32) bat_20_data[arg0->unk_020].b);
     *(s16 *)(temp_s1 + 6) = bat_20_data[arg0->unk_020].a / 0x10000;
     *(s16 *)(temp_s1 + 8) = bat_20_data[arg0->unk_020].b / 0x10000;
     *(u16 *)(temp_s1 + 0xA) = bat_20_data[arg0->unk_020].c;
@@ -245,10 +245,10 @@ void bat_200_move(PLW *wk) {
         *(s32 *)(p + 0x28) = d[0] << 16;
         *(s32 *)(p + 0x2C) = d[1] << 16;
         if (*(s32 *)(p + 0x2C) == 0) {
-            if (100.0f * wk->unk_04C <= (f32)wk->pos_y) {
+            if (100.0f * wk->scale_y <= (f32)wk->pos_y) {
                 *(s8 *)(p + 0x11) = 1;
             }
-            if (!(56.0f * wk->unk_04C < (f32)wk->pos_y)) {
+            if (!(56.0f * wk->scale_y < (f32)wk->pos_y)) {
                 *(s8 *)(p + 0x11) = 0;
             }
         }
@@ -267,8 +267,8 @@ void bat_200_move(PLW *wk) {
             *(s32 *)(p + 0x24) = wk->pos_fx_y;
             *(s32 *)(p + 0x24) += *(s32 *)(p + 0x2C);
         }
-        wk->pos_fx_x = (s32)((f32)*(s32 *)(p + 0x20) * wk->unk_048);
-        wk->pos_fx_y = (s32)((f32)*(s32 *)(p + 0x24) * wk->unk_04C);
+        wk->pos_fx_x = (s32)((f32)*(s32 *)(p + 0x20) * wk->scale_x);
+        wk->pos_fx_y = (s32)((f32)*(s32 *)(p + 0x24) * wk->scale_y);
         *(s8 *)(p + 0x30) = *(s8 *)((u8 *)d + 4);
         if (*(s8 *)(p + 0x10) != 0) {
             *(u16 *)(p + 0xA) -= 4;
@@ -284,10 +284,10 @@ void bat_200_move(PLW *wk) {
 extern void (*bat_300_jp__148[])();
 void bat_300();
 void bat_300(PLW *wk) {
-    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
-        wk->unk_004 = 2;
+    if ((wk->unk_020 > 3) && (wk->routine_0 < 2)) {
+        wk->routine_0 = 2;
     }
-    bat_300_jp__148[wk->unk_004]();
+    bat_300_jp__148[wk->routine_0]();
 }
 
 void bat_300_init(PLW *arg0);
@@ -297,18 +297,18 @@ void bat_300_init(PLW *arg0) {
     u8 *temp_s1;
 
     temp_s0 = arg0->owner;
-    arg0->unk_004 += 1;
+    arg0->routine_0 += 1;
     temp_s1 = (u8 *)arg0 + 0xC0;
     if (arg0->unk_020 >= 4) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         return;
     }
-    arg0->unk_002 = 1;
+    arg0->disp_on = 1;
     *(s8 *)(temp_s1 + 0x30) = 8;
     arg0->dir = temp_s0->dir;
     *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_s0 + 0x3C);
-    arg0->pos_fx_x = temp_s0->pos_fx_x + (s32)(arg0->unk_048 * (f32) bat_20_data[arg0->unk_020].a);
-    arg0->pos_fx_y = temp_s0->pos_fx_y + (s32)(arg0->unk_04C * (f32) bat_20_data[arg0->unk_020].b);
+    arg0->pos_fx_x = temp_s0->pos_fx_x + (s32)(arg0->scale_x * (f32) bat_20_data[arg0->unk_020].a);
+    arg0->pos_fx_y = temp_s0->pos_fx_y + (s32)(arg0->scale_y * (f32) bat_20_data[arg0->unk_020].b);
     *(s16 *)(temp_s1 + 6) = bat_20_data[arg0->unk_020].a / 0x10000;
     *(s16 *)(temp_s1 + 8) = bat_20_data[arg0->unk_020].b / 0x10000;
     *(u16 *)(temp_s1 + 0xA) = bat_20_data[arg0->unk_020].c;
@@ -321,7 +321,7 @@ void bat_300_init(PLW *arg0) {
 }
 
 void bat_400(PLW *wk) {
-    bat_400_jp__163[wk->unk_004]();
+    bat_400_jp__163[wk->routine_0]();
 }
 
 M2C_UNK bat_400_move(PLW *wk);
@@ -331,13 +331,13 @@ void bat_400_init(PLW *arg0) {
     u8 *temp_a3;
 
     owner = arg0->owner;
-    arg0->unk_004 += 1;
+    arg0->routine_0 += 1;
     temp_a3 = (u8 *)arg0 + 0xC0;
     if (arg0->unk_020 >= 4) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         return;
     }
-    arg0->unk_002 = 1;
+    arg0->disp_on = 1;
     *(s8 *)(temp_a3 + 0x30) = 8;
     arg0->dir = owner->dir;
     ef_char_set(arg0, *(u8 **)(temp_a3 + 0x1C), 1);
@@ -362,11 +362,11 @@ M2C_UNK bat_400_move(PLW *wk) {
         s16 x = d->x;
 
         if (wk->dir != 0) {
-            wk->pos_x = owner->pos_x + (s32)((f32)x * wk->unk_048);
+            wk->pos_x = owner->pos_x + (s32)((f32)x * wk->scale_x);
         } else {
-            wk->pos_x = owner->pos_x - (s32)((f32)x * wk->unk_048);
+            wk->pos_x = owner->pos_x - (s32)((f32)x * wk->scale_x);
         }
-        wk->pos_y = owner->pos_y + (s32)((f32)d->y * wk->unk_04C);
+        wk->pos_y = owner->pos_y + (s32)((f32)d->y * wk->scale_y);
         wk->dir = owner->dir;
         { s32 e = d->dir; wk->dir ^= e; }
         *(s8 *)(p + 0x30) = d->unk6;
@@ -378,10 +378,10 @@ M2C_UNK bat_400_move(PLW *wk) {
 extern void (*bat_500_jp__185[])();
 void bat_500();
 void bat_500(PLW *wk) {
-    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
-        wk->unk_004 = 2;
+    if ((wk->unk_020 > 3) && (wk->routine_0 < 2)) {
+        wk->routine_0 = 2;
     }
-    bat_500_jp__185[wk->unk_004]();
+    bat_500_jp__185[wk->routine_0]();
 }
 
 void bat_500_move(PLW *wk);
@@ -393,13 +393,13 @@ void bat_500_init(PLW *arg0) {
     u8 *temp_s0;
 
     temp_a2 = arg0->owner;
-    arg0->unk_004 += 1;
+    arg0->routine_0 += 1;
     temp_s0 = (u8 *)((u8 *)arg0 + 0xC0);
     if (arg0->unk_020 >= 3) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         return;
     }
-    arg0->unk_002 = 1;
+    arg0->disp_on = 1;
     *(s8 *)(temp_s0 + 0x30) = 8;
     arg0->dir = temp_a2->dir;
     *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_a2 + 0x3C);
@@ -407,8 +407,8 @@ void bat_500_init(PLW *arg0) {
     if (arg0->dir == 0) {
         *(s16 *)(temp_s0 + 2) = -*(s16 *)(temp_s0 + 2);
     }
-    arg0->pos_x = arg0->pos_x + (s32)((f32) *(s16 *)(temp_s0 + 2) * arg0->unk_048);
-    { f32 t = (f32) *((s16 *)&bat_50_data[2] + (arg0->unk_020 * 3)); arg0->pos_y = arg0->pos_y + (s32)(t * arg0->unk_04C); }
+    arg0->pos_x = arg0->pos_x + (s32)((f32) *(s16 *)(temp_s0 + 2) * arg0->scale_x);
+    { f32 t = (f32) *((s16 *)&bat_50_data[2] + (arg0->unk_020 * 3)); arg0->pos_y = arg0->pos_y + (s32)(t * arg0->scale_y); }
     *(s8 *)(temp_s0 + 0x30) = *((s8 *)&bat_50_data[4] + (arg0->unk_020 * 6));
     ef_char_set(arg0, *(u8 **)(temp_s0 + 0x1C), 1);
     bat_500_move(arg0);
@@ -421,7 +421,7 @@ void bat_500_move(PLW *wk) {
     p = (s16 *)((u8 *)wk + 0xC0);
     temp_s0 = wk->owner;
     if (wk->unk_020 < 3) {
-        wk->pos_x = temp_s0->pos_x + (s32)((f32) p[1] * wk->unk_048);
+        wk->pos_x = temp_s0->pos_x + (s32)((f32) p[1] * wk->scale_x);
         ef_char_move(wk);
     }
     bat_prio_set(wk);
@@ -430,7 +430,7 @@ void bat_500_move(PLW *wk) {
 extern void (*bat_700_jp__208[])();
 void bat_700();
 void bat_700(PLW *wk) {
-    bat_700_jp__208[wk->unk_004]();
+    bat_700_jp__208[wk->routine_0]();
 }
 
 void bat_700_move(PLW *wk);
@@ -443,8 +443,8 @@ void bat_700_init(PLW *arg0) {
 
     temp_a3 = arg0->owner;
     temp_v0 = (s16 *)((u8 *)arg0 + 0xC0);
-    arg0->unk_004 += 1;
-    arg0->unk_002 = 1;
+    arg0->routine_0 += 1;
+    arg0->disp_on = 1;
     arg0->dir = temp_a3->dir;
     *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_a3 + 0x3C);
     M2C_FIELD(arg0, s16 *, 0xC2) = *(s16 *)(bat_70_data + (arg0->unk_020 * 6));
@@ -464,8 +464,8 @@ void bat_700_move(PLW *wk) {
     temp_s1 = wk->owner;
     p = (s16 *)((u8 *)wk + 0xC0);
     wk->dir = temp_s1->dir;
-    wk->pos_x = temp_s1->pos_x + fptosi((f32) p[1] * wk->unk_048);
-    wk->pos_y = temp_s1->pos_y + fptosi((f32) p[2] * wk->unk_04C);
+    wk->pos_x = temp_s1->pos_x + fptosi((f32) p[1] * wk->scale_x);
+    wk->pos_y = temp_s1->pos_y + fptosi((f32) p[2] * wk->scale_y);
     ef_char_move(wk);
     bat_prio_set(wk);
 }
@@ -473,7 +473,7 @@ void bat_700_move(PLW *wk) {
 extern void (*bat_800_jp__223[])();
 void bat_800();
 void bat_800(PLW *wk) {
-    bat_800_jp__223[wk->unk_004]();
+    bat_800_jp__223[wk->routine_0]();
 }
 
 void bat_800_move(PLW *wk);
@@ -485,13 +485,13 @@ void bat_800_init(PLW *arg0) {
 
     temp_t0 = arg0->owner;
     p = (u8 *)arg0 + 0xC0;
-    arg0->unk_004 += 1;
-    arg0->unk_002 = 1;
+    arg0->routine_0 += 1;
+    arg0->disp_on = 1;
     arg0->unk_0BC[0x34] = 8;
     arg0->dir = temp_t0->dir;
     *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_t0 + 0x3C);
     temp_s2 = temp_t0->pos_y;
-    arg0->pos_y = temp_s2 + (s32)(56.0f * arg0->unk_04C);
+    arg0->pos_y = temp_s2 + (s32)(56.0f * arg0->scale_y);
     arg0->vel_y = bat_80_data[arg0->unk_020 * 6 + 1];
     arg0->acc_y = bat_80_data[arg0->unk_020 * 6 + 4];
     *(s32 *)(p + 0x18) = bat_80_data[arg0->unk_020 * 6 + 5];
@@ -515,7 +515,7 @@ void bat_800_move(PLW *wk) {
 
     wk->timer -= 1;
     if (wk->timer <= 0) {
-        wk->unk_004 += 1;
+        wk->routine_0 += 1;
         *(s32 *)(p + 0x28) = (s32) wk->pos_fx_x;
         temp_a3 = wk->pos_fx_y;
         *(s32 *)(p + 0x2C) = temp_a3;
@@ -579,10 +579,10 @@ block_x_end:
 extern void (*bat_900_jp__284[])();
 void bat_900();
 void bat_900(PLW *wk) {
-    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
-        wk->unk_004 = 2;
+    if ((wk->unk_020 > 3) && (wk->routine_0 < 2)) {
+        wk->routine_0 = 2;
     }
-    bat_900_jp__284[wk->unk_004]();
+    bat_900_jp__284[wk->routine_0]();
 }
 
 void bat_900_init(PLW *wk);
@@ -594,8 +594,8 @@ void bat_900_init(PLW *wk) {
 
     owner = wk->owner;
     p = (s16 *)((u8 *)wk + 0xC0);
-    wk->unk_004 += 1;
-    wk->unk_002 = 1;
+    wk->routine_0 += 1;
+    wk->disp_on = 1;
     wk->dir = owner->dir;
     wk->acc_x = 0;
     wk->vel_x = 0;
@@ -617,15 +617,15 @@ void bat_900_init(PLW *wk) {
     if (wk->dir != 0) {
         p[1] = -p[1];
     }
-    wk->pos_x = wk->pos_x + (s32)((f32)p[1] * wk->unk_048);
-    wk->pos_y = wk->pos_y + (s32)((f32)p[2] * wk->unk_04C);
+    wk->pos_x = wk->pos_x + (s32)((f32)p[1] * wk->scale_x);
+    wk->pos_y = wk->pos_y + (s32)((f32)p[2] * wk->scale_y);
     bat_100_move(wk);
 }
 
 extern void (*bat_a00_jp__306[])();
 void bat_a00();
 void bat_a00(PLW *wk) {
-    bat_a00_jp__306[wk->unk_004]();
+    bat_a00_jp__306[wk->routine_0]();
 }
 
 void bat_a00_move();
@@ -639,8 +639,8 @@ void bat_a00_init(PLW *arg0) {
     u8 *temp_s0;
 
     temp_a3 = arg0->owner;
-    arg0->unk_004 += 1;
-    arg0->unk_002 = 1;
+    arg0->routine_0 += 1;
+    arg0->disp_on = 1;
     arg0->dir = temp_a3->dir;
     arg0->unk_0BC[0x34] = 4;
     *(struct bv3 *)((u8 *)arg0 + 0x3C) = *(struct bv3 *)((u8 *)temp_a3 + 0x3C);
@@ -652,9 +652,9 @@ void bat_a00_init(PLW *arg0) {
     if (arg0->dir == 0) {
         var_v1 = (s16) -var_v1;
     }
-    arg0->pos_x = arg0->pos_x + (s32)((f32) var_v1 * arg0->unk_048);
+    arg0->pos_x = arg0->pos_x + (s32)((f32) var_v1 * arg0->scale_x);
     var_v1 = bat_a0_data[arg0->unk_020].y;
-    arg0->pos_y = arg0->pos_y + (s32)((f32) var_v1 * arg0->unk_04C);
+    arg0->pos_y = arg0->pos_y + (s32)((f32) var_v1 * arg0->scale_y);
     ef_char_set(arg0, *(u8 **)(temp_s0 + 0x1C), 1);
     bat_a00_move(arg0);
 }
@@ -667,7 +667,7 @@ void bat_a00_move(PLW *wk) {
 extern void (*PRIO_BAT_FR00_jp__323[])();
 void bat_b00();
 void bat_b00(PLW *wk) {
-    PRIO_BAT_FR00_jp__323[wk->unk_004]();
+    PRIO_BAT_FR00_jp__323[wk->routine_0]();
 }
 
 void bat_b00_move(void *arg0);
@@ -679,7 +679,7 @@ void bat_b00_init(PLW *arg0) {
     u8 *temp_v0;
 
     temp_a2 = arg0->owner;
-    arg0->unk_004 += 1;
+    arg0->routine_0 += 1;
     arg0->unk_0BC[0x34] = 8;
     arg0->dir = temp_a2->dir;
     *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_a2 + 0x3C);
@@ -740,7 +740,7 @@ void bat_b00_die(PLW *wk) {
 extern void (*bat_c00_jp__346[])();
 void bat_c00();
 void bat_c00(PLW *wk) {
-    bat_c00_jp__346[wk->unk_004]();
+    bat_c00_jp__346[wk->routine_0]();
 }
 
 void bat_c00_move(PLW *wk);
@@ -753,13 +753,13 @@ void bat_c00_init(PLW *arg0) {
     u8 *temp_s0;
 
     temp_t0 = arg0->owner;
-    arg0->unk_004 += 1;
+    arg0->routine_0 += 1;
     temp_s0 = (u8 *)arg0 + 0xC0;
     if (arg0->unk_020 >= 2) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         return;
     }
-    arg0->unk_002 = 1;
+    arg0->disp_on = 1;
     arg0->dir = temp_t0->dir;
     *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_t0 + 0x3C);
     *(s16 *)(temp_s0 + 2) = bat_c0_data[arg0->unk_020].a;
@@ -770,8 +770,8 @@ void bat_c00_init(PLW *arg0) {
         *(s16 *)(temp_s0 + 2) = -*(s16 *)(temp_s0 + 2);
         arg0->vel_x = -arg0->vel_x;
     }
-    arg0->pos_x = arg0->pos_x + (s32)((f32) *(s16 *)(temp_s0 + 2) * arg0->unk_048);
-    arg0->pos_y = arg0->pos_y + (s32)((f32) *(s16 *)(temp_s0 + 4) * arg0->unk_04C);
+    arg0->pos_x = arg0->pos_x + (s32)((f32) *(s16 *)(temp_s0 + 2) * arg0->scale_x);
+    arg0->pos_y = arg0->pos_y + (s32)((f32) *(s16 *)(temp_s0 + 4) * arg0->scale_y);
     arg0->acc_y = 0;
     arg0->acc_x = 0;
     *(s8 *)(temp_s0 + 0x30) = bat_c0_data[arg0->unk_020].e;
@@ -792,7 +792,7 @@ void bat_c00_move(PLW *wk) {
 extern void (*bat_d00_jp__366[])();
 void bat_d00();
 void bat_d00(PLW *wk) {
-    bat_d00_jp__366[wk->unk_004]();
+    bat_d00_jp__366[wk->routine_0]();
 }
 
 typedef struct { s32 a[6]; } BATD0E;
@@ -807,14 +807,14 @@ void bat_d00_init(PLW *arg0) {
 
     temp_s0 = (u8 *)arg0 + 0xC0;
     temp_t0 = arg0->owner;
-    arg0->unk_004 += 1;
-    arg0->unk_002 = 1;
+    arg0->routine_0 += 1;
+    arg0->disp_on = 1;
     arg0->unk_0BC[0x34] = 4;
     arg0->dir = temp_t0->dir;
     *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_t0 + 0x3C);
     M2C_FIELD(arg0, s16 *, 0xC2) = bat_d0_pos[arg0->unk_020].a;
     M2C_FIELD(arg0, s16 *, 0xC4) = bat_d0_pos[arg0->unk_020].b;
-    arg0->pos_y = arg0->pos_y + (s32)((f32) M2C_FIELD(arg0, s16 *, 0xC4) * arg0->unk_048);
+    arg0->pos_y = arg0->pos_y + (s32)((f32) M2C_FIELD(arg0, s16 *, 0xC4) * arg0->scale_x);
     arg0->vel_x = bat_d0_data[arg0->unk_020].a[0];
     arg0->acc_x = bat_d0_data[arg0->unk_020].a[2];
     *(s32 *)(temp_s0 + 0x28) = bat_d0_data[arg0->unk_020].a[3];
@@ -837,7 +837,7 @@ void bat_d00_move(PLW *wk) {
     p = (u8 *)wk + 0xC0;
     wk->timer -= 1;
     if (wk->timer <= 0) {
-        wk->unk_004 += 1;
+        wk->routine_0 += 1;
         *(s32 *)(p + 0x28) = wk->pos_fx_x;
         *(s32 *)(p + 0x2C) = wk->pos_fx_y;
         wk->vel_x = 0x10000;
@@ -860,9 +860,9 @@ void bat_d00_move(PLW *wk) {
         if (t >= 0) {
             wk->dir = 0;
         }
-        wk->pos_fx_x += (s32)((f32)t * wk->unk_048);
+        wk->pos_fx_x += (s32)((f32)t * wk->scale_x);
         wk->acc_y -= *(s32 *)(p + 0x2C);
-        wk->pos_fx_y += (s32)(wk->unk_04C * (f32)(wk->acc_y + wk->vel_y));
+        wk->pos_fx_y += (s32)(wk->scale_y * (f32)(wk->acc_y + wk->vel_y));
         ef_char_move(wk);
     }
     bat_prio_set(wk);
@@ -907,8 +907,8 @@ block_x_end:
 }
 
 void pl0e_bat_die(PLW *wk) {
-    wk->unk_004 += 1;
-    wk->unk_002 = 0;
+    wk->routine_0 += 1;
+    wk->disp_on = 0;
 }
 
 void pl0e_bat_erase(PLW *wk) {

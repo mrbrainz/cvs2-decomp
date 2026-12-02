@@ -67,7 +67,7 @@ void pls04_int(PLW *wk) {
     u8 *temp_v1;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
@@ -78,13 +78,13 @@ void pls04_int(PLW *wk) {
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void pls04_mov();
@@ -98,20 +98,20 @@ void pls04_mov(PLW *wk) {
     temp_s0 = wk->owner;
     ef_char_move();
     wk->pos_x = temp_s0->pos_x;
-    temp_a1 = temp_s0->unk_004;
-    if ((temp_a1 == 1) && (temp_s0->unk_005 == 7) && (temp_s0->unk_020 == 2)) {
+    temp_a1 = temp_s0->routine_0;
+    if ((temp_a1 == 1) && (temp_s0->routine_1 == 7) && (temp_s0->unk_020 == 2)) {
         if (temp_s0->frm_03 != 2) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
         }
     } else {
         if ((u8) temp_s0->unk_190[2] != 0) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
             return;
         }
-        if ((temp_a1 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 7) || ((temp_a0 = (u16) temp_s0->sp_id, (temp_a0 != 3)) && (temp_a0 != 4)) || ((temp_a0_2 = temp_s0->step, (temp_a0_2 != 2)) && (temp_a0_2 != 3))) {
-            wk->unk_004 += 1;
+        if ((temp_a1 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 7) || ((temp_a0 = (u16) temp_s0->sp_id, (temp_a0 != 3)) && (temp_a0 != 4)) || ((temp_a0_2 = temp_s0->step, (temp_a0_2 != 2)) && (temp_a0_2 != 3))) {
+            wk->routine_0 += 1;
             temp_v1 = temp_s0->cd->anim;
             ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 8);
         }
@@ -121,7 +121,7 @@ void pls04_mov(PLW *wk) {
 void pls04_die();
 void pls04_die(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_004 += 1;
+        wk->routine_0 += 1;
         pls04_ers();
         return;
     }

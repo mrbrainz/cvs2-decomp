@@ -217,7 +217,7 @@ void tk_eff_mv_03(PLW *wk) {
     s32 i;
     TK_ENTRY_INFO *e;
 
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     if (Tour_start_flag != 0) {
         tk_eff_release();
         return;
@@ -321,33 +321,33 @@ extern s8 Shot_ptr;
 extern f32 cur00_pos__246[];
 void tk_cursor_mv_00(PLW *wk);
 void tk_cursor_mv_00(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 = 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 0x410;
-        wk->unk_048 = 1.0f;
-        wk->unk_04C = 1.0f;
-        wk->unk_050 = 1.0f;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_z = 1.0f;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
         if (COM_R_No_1 == 0x11) {
             if (COM_R_No_2 < 4) {
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
             } else {
                 goto block_10;
             }
         } else {
 block_10:
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
         }
         tk_bright_sub(wk);
         M2C_FIELD(wk, f32 *, 0x30) = cur00_pos__246[Cursor_ptr * 3];
         M2C_FIELD(wk, f32 *, 0x34) = cur00_pos__246[Cursor_ptr * 3 + 1];
-        wk->unk_048 = cur00_pos__246[Cursor_ptr * 3 + 2];
+        wk->scale_x = cur00_pos__246[Cursor_ptr * 3 + 2];
         if (Shot_ptr != 0) {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
             netInit_Cursor(wk);
         }
         break;
@@ -355,7 +355,7 @@ block_10:
     case 3:
         tk_kettei_sub(wk);
         if (Shot_ptr == 0) {
-            wk->unk_004 = 1;
+            wk->routine_0 = 1;
             netInit_Cursor(wk);
         }
         break;
@@ -365,33 +365,33 @@ block_10:
 extern f32 cursor_pos__266[];
 void tk_cursor_mv_01(PLW *wk);
 void tk_cursor_mv_01(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 = 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 0x410;
-        wk->unk_048 = 1.0f;
-        wk->unk_04C = 1.0f;
-        wk->unk_050 = 1.0f;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_z = 1.0f;
         netInit_Cursor(wk);
         /* fallthrough */
     case 1:
         if (COM_R_No_1 == 0x12) {
             if (COM_R_No_2 < 4) {
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
             } else {
                 goto block_10;
             }
         } else {
 block_10:
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
         }
         tk_bright_sub(wk);
         M2C_FIELD(wk, f32 *, 0x30) = cursor_pos__266[Cursor_ptr * 3];
         M2C_FIELD(wk, f32 *, 0x34) = cursor_pos__266[Cursor_ptr * 3 + 1];
-        wk->unk_048 = cursor_pos__266[Cursor_ptr * 3 + 2];
+        wk->scale_x = cursor_pos__266[Cursor_ptr * 3 + 2];
         if (Shot_ptr != 0) {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
             netInit_Cursor(wk);
         }
         break;
@@ -399,7 +399,7 @@ block_10:
     case 3:
         tk_kettei_sub(wk);
         if (Shot_ptr == 0) {
-            wk->unk_004 = 1;
+            wk->routine_0 = 1;
             netInit_Cursor(wk);
         }
         break;
@@ -761,15 +761,15 @@ static void tk_tor_number_mv(PLW *arg0) {
     s32 var_s0;
 
     if ((u8) Tr_matching_chat != 0) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         return;
     }
-    arg0->unk_002 = 1;
+    arg0->disp_on = 1;
     if ((GetMaxLevel() & 0xFF) == 3) {
         switch (DispBlockLevel) {
         case 1:
             if (DispBlockNumber > 0x10) {
-                arg0->unk_002 = 0;
+                arg0->disp_on = 0;
             } else {
                 var_s0 = DispBlockNumber + 0x74;
             }
@@ -782,19 +782,19 @@ static void tk_tor_number_mv(PLW *arg0) {
             }
             break;
         default:
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
             break;
         }
     } else if (DispBlockLevel == 1) {
         if (DispBlockNumber > 0x10) {
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
         } else {
             var_s0 = DispBlockNumber + 0x74;
         }
     } else {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
     }
-    if (arg0->unk_002 != 0) {
+    if (arg0->disp_on != 0) {
         tk_eff_change(arg0, (s16) var_s0);
     }
 }
@@ -978,11 +978,11 @@ static void rest_time_move(PLW *wk) {
     s32 len;
 
     if (TASK_ACT_FLAG != 0 || rest_entry_time == 0 || kbd_act_flag != 0) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         return;
     }
     {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         t = rest_entry_time;
         mins = t / 60;
         tens = (t - mins * 60) / 10;

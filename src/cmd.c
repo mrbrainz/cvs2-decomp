@@ -337,8 +337,8 @@ s32 cmd_gc_check(PLW *wk) {
     temp_v0 = Sys->unk_12E[wk->slot];
     switch (temp_v0) {
     case 9:
-        wk->unk_257 = (s8)(wk->unk_257 + 1);
-        if ((wk->unk_257 == 2) && (Rnd() & 1)) {
+        wk->gc_rnd_cnt = (s8)(wk->gc_rnd_cnt + 1);
+        if ((wk->gc_rnd_cnt == 2) && (Rnd() & 1)) {
             return 1;
         }
         break;
@@ -376,8 +376,8 @@ s32 cmd_gc_r_check(PLW *wk) {
     temp_v0 = Sys->unk_12E[wk->slot];
     switch (temp_v0) {
     case 12:
-        wk->unk_257 = (s8) (wk->unk_257 + 1);
-        if ((wk->unk_257 == 2) && (Rnd() & 1)) {
+        wk->gc_rnd_cnt = (s8) (wk->gc_rnd_cnt + 1);
+        if ((wk->gc_rnd_cnt == 2) && (Rnd() & 1)) {
             return 1;
         }
         break;
@@ -1485,7 +1485,7 @@ static s32 button0_check(PLW *arg0, u8 *arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_a3 = arg1[5];
-    if ((temp_a3 != 0) && (arg0->unk_006 != 0xD)) {
+    if ((temp_a3 != 0) && (arg0->routine_2 != 0xD)) {
         temp_v0 = temp_a3 - 1;
         arg1[5] = temp_v0;
         if (temp_v0 != 0) {

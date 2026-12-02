@@ -73,17 +73,17 @@ static void tk_eff_mv3_003322A0(PLW *arg0) {
     u8 *temp_s0;
 
     temp_s0 = (u8 *)arg0->link;
-    switch (arg0->unk_005) {
+    switch (arg0->routine_1) {
     case 0:
-        arg0->unk_005 += 1;
-        *(s32 *)&arg0->unk_030 = 0xC0A00000;
+        arg0->routine_1 += 1;
+        *(s32 *)&arg0->pos3d_x = 0xC0A00000;
         netInit_Cursor(arg0);
         /* fallthrough */
     case 1:
     case 2:
-        arg0->unk_034 = cursor_pos__115[temp_s0[8]];
+        arg0->pos3d_y = cursor_pos__115[temp_s0[8]];
         if (temp_s0[0xC] != 0) {
-            arg0->unk_005 = 3;
+            arg0->routine_1 = 3;
             netInit_Cursor(arg0);
             return;
         }

@@ -36,7 +36,7 @@ void st03_02_move(PLW *wk) {
 
     wk->disp_flags = 0x40F;
     *(f32 *)&wk->unk_0BC[0x44] = 0.1f * scroll_work.v_f32[0x12];
-    wk->unk_07C = wk->unk_070 + *(f32 *)&wk->unk_0BC[0x44];
+    wk->rot_x = wk->unk_070 + *(f32 *)&wk->unk_0BC[0x44];
     no = wk->unk_022;
     chk = st03_s051_chk[no % 4];
     t = ((s16)*(f32 *)&wk->unk_0BC[0x44] - chk[0] + 360) % 360;
@@ -44,23 +44,23 @@ void st03_02_move(PLW *wk) {
     r = c[0];
     g = c[1];
     b = c[2];
-    wk->scale_z = 1.0f;
-    wk->scale_y = 1.0f;
-    wk->scale_x = 1.0f;
+    wk->color_b = 1.0f;
+    wk->color_g = 1.0f;
+    wk->color_r = 1.0f;
     if (t > 0 && t <= chk[1] - chk[0]) {
-        wk->scale_x = 1.0f - (1.0f - r) * flSin((3.1415927f * (90.0f * ((f32)t / (f32)(chk[1] - chk[0])))) / 180.0f);
-        wk->scale_y = 1.0f - (1.0f - g) * flSin((3.1415927f * (90.0f * ((f32)t / (f32)(chk[1] - chk[0])))) / 180.0f);
-        wk->scale_z = 1.0f - (1.0f - b) * flSin((3.1415927f * (90.0f * ((f32)t / (f32)(chk[1] - chk[0])))) / 180.0f);
+        wk->color_r = 1.0f - (1.0f - r) * flSin((3.1415927f * (90.0f * ((f32)t / (f32)(chk[1] - chk[0])))) / 180.0f);
+        wk->color_g = 1.0f - (1.0f - g) * flSin((3.1415927f * (90.0f * ((f32)t / (f32)(chk[1] - chk[0])))) / 180.0f);
+        wk->color_b = 1.0f - (1.0f - b) * flSin((3.1415927f * (90.0f * ((f32)t / (f32)(chk[1] - chk[0])))) / 180.0f);
     }
     if (chk[1] - chk[0] < t && t <= chk[2] - chk[0]) {
-        wk->scale_x = r;
-        wk->scale_y = g;
-        wk->scale_z = b;
+        wk->color_r = r;
+        wk->color_g = g;
+        wk->color_b = b;
     }
     if (chk[2] - chk[0] < t && t <= chk[3] - chk[0]) {
-        wk->scale_x = r + (1.0f - r) * flSin((3.1415927f * (90.0f * ((f32)(t - (chk[2] - chk[0])) / (f32)(chk[3] - chk[2])))) / 180.0f);
-        wk->scale_y = g + (1.0f - g) * flSin((3.1415927f * (90.0f * ((f32)(t - (chk[2] - chk[0])) / (f32)(chk[3] - chk[2])))) / 180.0f);
-        wk->scale_z = b + (1.0f - b) * flSin((3.1415927f * (90.0f * ((f32)(t - (chk[2] - chk[0])) / (f32)(chk[3] - chk[2])))) / 180.0f);
+        wk->color_r = r + (1.0f - r) * flSin((3.1415927f * (90.0f * ((f32)(t - (chk[2] - chk[0])) / (f32)(chk[3] - chk[2])))) / 180.0f);
+        wk->color_g = g + (1.0f - g) * flSin((3.1415927f * (90.0f * ((f32)(t - (chk[2] - chk[0])) / (f32)(chk[3] - chk[2])))) / 180.0f);
+        wk->color_b = b + (1.0f - b) * flSin((3.1415927f * (90.0f * ((f32)(t - (chk[2] - chk[0])) / (f32)(chk[3] - chk[2])))) / 180.0f);
     }
 }
 
@@ -82,8 +82,8 @@ void st03_04_move(PLW *wk) {
         if (frame >= wk->unk_022) {
             wk->timer2 = 0;
         }
-        wk->unk_088 = wk->unk_023 + wk->timer2;
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023 + wk->timer2;
+        wk->model = model_work;
     }
 }
 
@@ -99,8 +99,8 @@ void st03_05_move(PLW *wk) {
         if (frame >= 6) {
             wk->timer2 = 0;
         }
-        wk->unk_088 = wk->unk_023 + st03_s010_chr[wk->timer2];
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023 + st03_s010_chr[wk->timer2];
+        wk->model = model_work;
     }
 }
 
@@ -111,7 +111,7 @@ void st03_06_move(PLW *wk) {
     s16 t;
 
     wk->pos_x = (s32)(wk->unk_054 + ((f32)scroll_work.h[3] - (f32)scroll_work.h[0x1A]) / 20.0f);
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     if (M2C_FIELD(Sys, s16 *, 0x11C) != 0) {
         return;
     }
@@ -130,13 +130,13 @@ void st03_06_move(PLW *wk) {
             var_a0 = 1;
         }
     }
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     wk->disp_flags = 1;
     if (var_a0 != 0) {
         wk->disp_flags |= 0x400;
-        wk->scale_x_bits = 0x3F800000;
-        wk->scale_y_bits = 0;
-        wk->scale_z_bits = 0x3F800000;
+        wk->color_r_bits = 0x3F800000;
+        wk->color_g_bits = 0;
+        wk->color_b_bits = 0x3F800000;
         return;
     }
     limit = 14 - scroll_work.h[0x21];
@@ -148,7 +148,7 @@ void st03_06_move(PLW *wk) {
         if (frame >= wk->unk_022) {
             wk->timer2 = 0;
         }
-        wk->unk_088 = wk->unk_023 + wk->timer2;
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023 + wk->timer2;
+        wk->model = model_work;
     }
 }

@@ -39,9 +39,9 @@ void free_set_00286F20(PLW *owner) {
         wk->move = free_move_00287000;
         wk->owner = owner;
         wk->char_id = owner->char_id;
-        wk->unk_08C = owner->slot;
-        wk->unk_08E = 0;
-        wk->unk_000 = EFCT24_ACTIVE;
+        wk->pl_slot = owner->slot;
+        wk->is_square = 0;
+        wk->work_status = EFCT24_ACTIVE;
     }
 }
 
@@ -54,9 +54,9 @@ void efct_set_00286F90(PLW *owner) {
         wk->move = efct_move_00287090;
         wk->owner = owner;
         wk->char_id = owner->char_id;
-        wk->unk_08C = owner->slot;
-        wk->unk_08E = 0;
-        wk->unk_000 = EFCT24_ACTIVE;
+        wk->pl_slot = owner->slot;
+        wk->is_square = 0;
+        wk->work_status = EFCT24_ACTIVE;
     }
 }
 
@@ -67,11 +67,11 @@ static void free_move_00287000(PLW *wk) {
     owner = wk->owner;
     *(V4f *)&wk->alpha = *(V4f *)&owner->alpha;
     wk->disp_flags = owner->disp_flags;
-    wk->unk_048 = owner->unk_048;
-    wk->unk_04C = owner->unk_04C;
-    wk->unk_050 = owner->unk_050;
+    wk->scale_x = owner->scale_x;
+    wk->scale_y = owner->scale_y;
+    wk->scale_z = owner->scale_z;
     if (special_req_ck() == 0) {
-        free_jmp_tbl__54_00393610[wk->unk_004](wk);
+        free_jmp_tbl__54_00393610[wk->routine_0](wk);
     }
 }
 
@@ -82,11 +82,11 @@ static void efct_move_00287090(PLW *wk) {
     owner = wk->owner;
     *(V4f *)&wk->alpha = *(V4f *)&owner->alpha;
     wk->disp_flags = owner->disp_flags;
-    wk->unk_048 = owner->unk_048;
-    wk->unk_04C = owner->unk_04C;
-    wk->unk_050 = owner->unk_050;
+    wk->scale_x = owner->scale_x;
+    wk->scale_y = owner->scale_y;
+    wk->scale_z = owner->scale_z;
     if (special_req_ck() == 0) {
-        efct_jmp_tbl__61[wk->unk_004](wk);
+        efct_jmp_tbl__61[wk->routine_0](wk);
     }
 }
 
@@ -96,13 +96,13 @@ void free_int_00287120(PLW *wk) {
     PLW *owner;
 
     owner = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = owner->cd;
     wk->unk_022 = 0;
     free_char_set_002873C0(wk);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
-    wk->unk_024 = owner->unk_024;
-    wk->unk_08B = -1;
+    wk->obj_prio = owner->obj_prio;
+    wk->sort_prio = -1;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = owner->disp_prio;
     wk->dir = 0;
@@ -110,8 +110,8 @@ void free_int_00287120(PLW *wk) {
     wk->unk_0A8[0] = EFCT24_BOX_HALF_W;
     wk->unk_0A8[3] = EFCT24_BOX_HALF_H;
     wk->unk_0A8[2] = EFCT24_BOX_HALF_H;
-    wk->unk_026 = EFCT24_UNK_026_INIT;
-    wk->unk_027 = EFCT24_UNK_027_INIT;
+    wk->blend_src = EFCT24_UNK_026_INIT;
+    wk->blend_dst = EFCT24_UNK_027_INIT;
 }
 
 static void efct_char_set_00287440(PLW *wk);
@@ -120,13 +120,13 @@ void efct_int_002871D0(PLW *wk) {
     PLW *owner;
 
     owner = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = owner->cd;
     wk->unk_022 = 0;
     efct_char_set_00287440(wk);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
-    wk->unk_024 = owner->unk_024;
-    wk->unk_08B = 1;
+    wk->obj_prio = owner->obj_prio;
+    wk->sort_prio = 1;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = owner->disp_prio;
     wk->dir = 0;
@@ -134,8 +134,8 @@ void efct_int_002871D0(PLW *wk) {
     wk->unk_0A8[0] = EFCT24_BOX_HALF_W;
     wk->unk_0A8[3] = EFCT24_BOX_HALF_H;
     wk->unk_0A8[2] = EFCT24_BOX_HALF_H;
-    wk->unk_026 = EFCT24_UNK_026_INIT;
-    wk->unk_027 = EFCT24_UNK_027_INIT;
+    wk->blend_src = EFCT24_UNK_026_INIT;
+    wk->blend_dst = EFCT24_UNK_027_INIT;
 }
 
 void free_mov_00287280(PLW *wk);
@@ -150,8 +150,8 @@ void free_mov_00287280(PLW *wk) {
     free_char_set_002873C0(wk);
     wk->dir = owner->dir;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
-    wk->unk_024 = owner->unk_024;
-    wk->unk_08B = owner->unk_08B - 1;
+    wk->obj_prio = owner->obj_prio;
+    wk->sort_prio = owner->sort_prio - 1;
 }
 
 void efct_mov_00287310(PLW *wk);
@@ -166,12 +166,12 @@ void efct_mov_00287310(PLW *wk) {
     efct_char_set_00287440(wk);
     wk->dir = owner->dir;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
-    wk->unk_024 = owner->unk_024;
-    wk->unk_08B = owner->unk_08B + 1;
+    wk->obj_prio = owner->obj_prio;
+    wk->sort_prio = owner->sort_prio + 1;
 }
 
 void efct_die_002873A0(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     efct_ers_002873B0(wk);
 }
 
@@ -188,7 +188,7 @@ static void free_char_set_002873C0(PLW *wk) {
     anim = owner->cd->anim;
     eff_anim = &anim[((s32 *)anim)[EFCT_ANIM_HDR_EFF_IDX]];
     if (owner->frame->eff_no != 0) {
-        wk->unk_002 = EFCT24_ACTIVE;
+        wk->disp_on = EFCT24_ACTIVE;
         if (wk->unk_022 == owner->frame->eff_no) {
             ef_char_move(wk);
             return;
@@ -197,7 +197,7 @@ static void free_char_set_002873C0(PLW *wk) {
         ef_char_set(wk, eff_anim, owner->frame->eff_no);
         return;
     }
-    wk->unk_002 = EFCT24_INACTIVE;
+    wk->disp_on = EFCT24_INACTIVE;
     wk->unk_022 = 0;
 }
 
@@ -210,7 +210,7 @@ static void efct_char_set_00287440(PLW *wk) {
     anim = owner->cd->anim;
     eff_anim = &anim[((s32 *)anim)[EFCT_ANIM_HDR_EFF_IDX]];
     if (owner->frame->unk_13 != 0) {
-        wk->unk_002 = EFCT24_ACTIVE;
+        wk->disp_on = EFCT24_ACTIVE;
         if (wk->unk_022 == owner->frame->unk_13) {
             ef_char_move(wk);
             return;
@@ -219,7 +219,7 @@ static void efct_char_set_00287440(PLW *wk) {
         ef_char_set(wk, eff_anim, owner->frame->unk_13);
         return;
     }
-    wk->unk_002 = EFCT24_INACTIVE;
+    wk->disp_on = EFCT24_INACTIVE;
     wk->unk_022 = 0;
 }
 
@@ -234,9 +234,9 @@ PLW *pls24_set(PLW *owner, s32 kind) {
         wk->unk_020 = kind;
         wk->owner = owner;
         wk->char_id = owner->char_id;
-        wk->unk_08C = owner->slot;
-        wk->unk_08E = 0;
-        wk->unk_000 = EFCT24_ACTIVE;
+        wk->pl_slot = owner->slot;
+        wk->is_square = 0;
+        wk->work_status = EFCT24_ACTIVE;
     }
     return wk;
 }
@@ -248,7 +248,7 @@ static void pls24_move(PLW *wk) {
     owner = wk->owner;
     *(V4f *)&wk->alpha = *(V4f *)&owner->alpha;
     wk->disp_flags = owner->disp_flags;
-    *(V3f *)&wk->unk_048 = *(V3f *)&owner->unk_048;
+    *(V3f *)&wk->scale_x = *(V3f *)&owner->scale_x;
     if (special_req_ck() == 0) {
         pls24_jmp_tbl__126[wk->unk_020](wk);
     }

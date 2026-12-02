@@ -14,15 +14,15 @@ void darkness_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))dark_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_0AF = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
-        temp_v0->unk_15A = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
-        temp_v0->unk_15C = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
-        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        temp_v0->unk_08E = 1;
+        temp_v0->side = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
+        temp_v0->oricom_timer = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
+        temp_v0->ratio = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
+        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->is_square = 1;
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->unk_000 = 1;
+        temp_v0->work_status = 1;
         M2C_FIELD(temp_v0, s8 *, 0x14A) = 1;
-        temp_v0->unk_024 = 2;
+        temp_v0->obj_prio = 2;
     }
 }
 
@@ -47,7 +47,7 @@ void dark_int(PLW *wk) {
     PLW *ow;
 
     ow = wk->owner;
-    wk->unk_004++;
+    wk->routine_0++;
     wk->dir = ow->dir;
     wk->cd = ow->cd;
     wk->frame = ow->frame;
@@ -56,22 +56,22 @@ void dark_int(PLW *wk) {
     wk->unk_022 = wk->frame->atk_idx;
     dark_set_pos(wk);
     wk->disp_flags = 0;
-    wk->scale_z = 1.0f;
-    wk->scale_y = 1.0f;
-    wk->scale_x = 1.0f;
+    wk->color_b = 1.0f;
+    wk->color_g = 1.0f;
+    wk->color_r = 1.0f;
     wk->alpha = 0.0f;
-    *(struct vec3 { f32 x, y, z; } *)&wk->unk_048 = *(struct vec3 *)&ow->unk_048;
+    *(struct vec3 { f32 x, y, z; } *)&wk->scale_x = *(struct vec3 *)&ow->scale_x;
     M2C_FIELD(wk, s8 *, 0xA5) = 1;
     wk->disp_prio = ow->disp_prio;
     M2C_FIELD(wk, s8 *, 0xA9) = 0x10;
     M2C_FIELD(wk, s8 *, 0xA8) = 0x10;
     M2C_FIELD(wk, s8 *, 0xAB) = 0x10;
     M2C_FIELD(wk, s8 *, 0xAA) = 0x10;
-    wk->unk_026 = 4;
-    wk->unk_027 = 5;
+    wk->blend_src = 4;
+    wk->blend_dst = 5;
     M2C_FIELD(wk, s8 *, 0x154) = 0;
-    wk->unk_155 = 0;
-    wk->unk_156 = 0;
+    wk->shl_kaesi_ok = 0;
+    wk->shl_golf_ok = 0;
 }
 
 void *darkness_eff_set(void *arg0, void *arg1, s8 arg2);
@@ -81,25 +81,25 @@ void dark_mov(PLW *wk) {
     u8 *p;
 
     ow = wk->owner;
-    wk->unk_14C = 0;
+    wk->no_atk_flag = 0;
     p = ow->unk_3C0;
-    switch (wk->unk_006) {
+    switch (wk->routine_2) {
     case 0:
-        wk->unk_006++;
+        wk->routine_2++;
         wk->timer2 = 0;
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         /* fallthrough */
     case 1:
         wk->disp_flags = 0x20;
         wk->alpha = (f32)wk->timer2 / 40.0f;
         wk->timer2++;
         if (wk->timer2 >= 0x28) {
-            wk->unk_006++;
+            wk->routine_2++;
         }
         break;
     case 2:
         if (ow->frm_02 != 0) {
-            wk->unk_006++;
+            wk->routine_2++;
             if (((s8 *)p)[0xC] == 0x1D) {
                 darkness_eff_set(wk, ow, 0);
             } else {
@@ -109,7 +109,7 @@ void dark_mov(PLW *wk) {
         break;
     case 3:
         if (((s8 *)p)[0xD] == 0) {
-            wk->unk_006++;
+            wk->routine_2++;
             wk->timer2 = 0x14;
         }
         break;
@@ -118,8 +118,8 @@ void dark_mov(PLW *wk) {
         wk->alpha = (f32)wk->timer2 / 20.0f;
         wk->timer2--;
         if (wk->timer2 <= 0) {
-            wk->unk_002 = 0;
-            wk->unk_004++;
+            wk->disp_on = 0;
+            wk->routine_0++;
         }
         break;
     }
@@ -127,7 +127,7 @@ void dark_mov(PLW *wk) {
     wk->frm_sprite = ow->frm_sprite;
     dark_set_pos(wk);
     if (wk->unk_022 != wk->frame->atk_idx) {
-        wk->unk_000 = 1;
+        wk->work_status = 1;
         wk->unk_022 = wk->frame->atk_idx;
     }
 }

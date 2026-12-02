@@ -342,11 +342,11 @@ static void dm20_01_work_move(PLW *wk) {
     s8 *temp_a1;
 
     if (Sys->unk_000[7] > 2) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         dm20_01_work_die();
         return;
     }
-    if (wk->unk_004 != 0) {
+    if (wk->routine_0 != 0) {
         temp_a3 = M2C_FIELD(Sys, s16 *, 0xE);
         temp_a2 = wk->acc_y * 4;
         temp_a1 = dm20_01_set_tbl[temp_a3] + temp_a2;
@@ -358,11 +358,11 @@ static void dm20_01_work_move(PLW *wk) {
             temp_v1_2 = (void *) (temp_a3_2[temp_a1[1]] + (wk->acc_x * 8));
             wk->timer = M2C_FIELD(temp_v1_2, s16 *, 0);
             if (wk->timer < 0) {
-                wk->unk_002 = 0;
+                wk->disp_on = 0;
                 dm20_01_work_die();
                 return;
             }
-            wk->unk_002 = M2C_FIELD(temp_v1_2, s8 *, 7);
+            wk->disp_on = M2C_FIELD(temp_v1_2, s8 *, 7);
         }
     }
     dm20_01_work_move_jp__213[wk->unk_020]();
@@ -370,7 +370,7 @@ static void dm20_01_work_move(PLW *wk) {
 
 void dm20_01_work_move_00();
 void dm20_01_work_move_00(PLW *wk) {
-    dm20_01_work_move00_jp__228[wk->unk_004]();
+    dm20_01_work_move00_jp__228[wk->routine_0]();
 }
 
 extern u8 model_work[];
@@ -386,7 +386,7 @@ void dm20_01_work_move_00_00(PLW *wk) {
     u8 *b;
 
     wk->acc_x = 0;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     a = (u8 *)(*(s32 *)((u8 *)&dm20_01_set_tbl + M2C_FIELD(Sys, s16 *, 0xE) * 4) + wk->acc_y * 4);
     {
         s32 off = wk->acc_x * 8;
@@ -397,10 +397,10 @@ void dm20_01_work_move_00_00(PLW *wk) {
     *(struct v3 *)((u8 *)wk + 0x48) = *(struct v3 *)(dm20_01_scl_tbl + M2C_FIELD(e, s8 *, 3) * 0xC);
     *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(dm20_01_fad_tbl + M2C_FIELD(e, s8 *, 2) * 0x10);
     wk->disp_flags = 0x411;
-    wk->unk_088 = (s16) M2C_FIELD(a, s8 *, 0);
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = (s16) M2C_FIELD(a, s8 *, 0);
+    wk->model = model_work + 0x40;
     wk->timer = M2C_FIELD(e, s16 *, 0);
-    wk->unk_002 = M2C_FIELD(e, s8 *, 7);
+    wk->disp_on = M2C_FIELD(e, s8 *, 7);
 }
 
 static f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y);
@@ -419,29 +419,29 @@ void dm20_01_work_move_00_01(PLW *wk) {
     bs = *(s32 *)(*(s32 *)((u8 *)&dm20_01_tbl + M2C_FIELD(Sys, s16 *, 0xE) * 4) + a[1] * 4);
     e = (s8 *)(bs + wk->acc_x * 8);
     if (e[6] != 0) {
-        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
+        *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
         *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
-        *(struct v3 *)&wk->unk_048 = *(struct v3 *)(dm20_01_scl_tbl + e[3] * 0xC);
+        *(struct v3 *)&wk->scale_x = *(struct v3 *)(dm20_01_scl_tbl + e[3] * 0xC);
         return;
     }
     n = *(s16 *)e;
     p = (s8 *)(bs + (wk->acc_x - 1) * 8);
     idx = n - wk->timer;
     if (p[3] != e[3]) {
-        *(DM20Vec *)&wk->unk_048 = dm20_01_calc_point3((DM20Vec *)(dm20_01_scl_tbl + p[3] * 0xC), (DM20Vec *)(dm20_01_scl_tbl + e[3] * 0xC), n, idx);
+        *(DM20Vec *)&wk->scale_x = dm20_01_calc_point3((DM20Vec *)(dm20_01_scl_tbl + p[3] * 0xC), (DM20Vec *)(dm20_01_scl_tbl + e[3] * 0xC), n, idx);
     }
     if (p[5] != e[5]) {
         wk->disp_flags |= 0x420;
         wk->alpha = dm20_01_calc_point(n, idx, *(f32 *)(dm20_01_fad_tbl + p[5] * 0x10), *(f32 *)(dm20_01_fad_tbl + e[5] * 0x10));
-        wk->scale_x = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 4))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 4))[e[5] * 4]);
-        wk->scale_y = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 8))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 8))[e[5] * 4]);
-        wk->scale_z = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 0xC))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 0xC))[e[5] * 4]);
+        wk->color_r = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 4))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 4))[e[5] * 4]);
+        wk->color_g = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 8))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 8))[e[5] * 4]);
+        wk->color_b = dm20_01_calc_point(n, idx, ((f32 *)(dm20_01_fad_tbl + 0xC))[p[5] * 4], ((f32 *)(dm20_01_fad_tbl + 0xC))[e[5] * 4]);
     }
 }
 
 void dm20_01_work_move_01();
 void dm20_01_work_move_01(PLW *wk) {
-    dm20_01_work_move01_jp__256[wk->unk_004]();
+    dm20_01_work_move01_jp__256[wk->routine_0]();
 }
 
 extern u8 dm20_01_pos_tbl_FubukiL[];
@@ -457,7 +457,7 @@ void dm20_01_work_move_01_00(PLW *wk) {
     u8 *e;
     s32 n;
 
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->acc_x = 0;
     n = M2C_FIELD(Sys, s16 *, 0xE);
     a = dm20_01_set_tbl[n] + wk->acc_y * 4;
@@ -467,18 +467,18 @@ void dm20_01_work_move_01_00(PLW *wk) {
         e = (u8 *)(bs + off);
     }
     wk->disp_flags = 0x403;
-    *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiL + wk->unk_023 * 0xC);
+    *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl_FubukiL + wk->unk_023 * 0xC);
     *(struct v3 *)&wk->unk_054 = spd;
     wk->vel_y = fad[wk->unk_023];
     *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + wk->vel_y * 0x10);
-    wk->unk_07C = rot[wk->unk_023] * 18;
-    wk->unk_080 = 18.0f;
-    wk->unk_088 = a[0];
-    wk->unk_02C = model_work + 0x40;
+    wk->rot_x = rot[wk->unk_023] * 18;
+    wk->rot_y = 18.0f;
+    wk->model_id = a[0];
+    wk->model = model_work + 0x40;
     wk->timer2 = tm[wk->unk_023];
     wk->vel_x = 0xB4;
     wk->timer = *(s16 *)e;
-    wk->unk_002 = ((s8 *)e)[7];
+    wk->disp_on = ((s8 *)e)[7];
 }
 
 void dm20_01_work_move_01_01(PLW *wk) {
@@ -498,27 +498,27 @@ void dm20_01_work_move_01_01(PLW *wk) {
     }
     if (--wk->timer2 <= 0) {
         wk->timer2 = *(s16 *)&wk->vel_x;
-        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiL + wk->unk_023 * 0xC);
+        *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl_FubukiL + wk->unk_023 * 0xC);
     }
     *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + ((s8 *)e)[5] * 0x10);
     m = ((f32 *)(dm20_01_fad_tbl + 4))[wk->vel_y * 4];
-    wk->scale_x *= m;
+    wk->color_r *= m;
     m = ((f32 *)(dm20_01_fad_tbl + 8))[wk->vel_y * 4];
-    wk->scale_y *= m;
+    wk->color_g *= m;
     m = ((f32 *)(dm20_01_fad_tbl + 0xC))[wk->vel_y * 4];
-    wk->scale_z *= m;
-    wk->unk_030 = wk->unk_030 + wk->unk_054;
-    wk->unk_034 = wk->unk_034 + wk->unk_058;
-    wk->unk_038 = wk->unk_038 + wk->unk_05C;
-    wk->unk_07C += wk->unk_080;
-    if (wk->unk_07C > 360.0f) {
-        wk->unk_07C -= 360.0f;
+    wk->color_b *= m;
+    wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+    wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+    wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
+    wk->rot_x += wk->rot_y;
+    if (wk->rot_x > 360.0f) {
+        wk->rot_x -= 360.0f;
     }
 }
 
 void dm20_01_work_move_02();
 void dm20_01_work_move_02(PLW *wk) {
-    dm20_01_work_move02_jp__285[wk->unk_004]();
+    dm20_01_work_move02_jp__285[wk->routine_0]();
 }
 
 extern u8 dm20_01_pos_tbl_FubukiS[];
@@ -533,7 +533,7 @@ void dm20_01_work_move_02_00(PLW *wk) {
     s16 k;
     f32 m;
 
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->acc_x = 0;
     n = M2C_FIELD(Sys, s16 *, 0xE);
     a = dm20_01_set_tbl[n] + wk->acc_y * 4;
@@ -544,26 +544,26 @@ void dm20_01_work_move_02_00(PLW *wk) {
     }
     k = wk->unk_023 % 4;
     wk->disp_flags = 0x401;
-    *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiS + k * 0xC);
+    *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl_FubukiS + k * 0xC);
     *(struct v3 *)&wk->unk_054 = spd;
     wk->unk_021 = a[0];
     *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
-    wk->unk_088 = a[0];
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = a[0];
+    wk->model = model_work + 0x40;
     wk->vel_x = 0x258;
     wk->timer = *(s16 *)e;
-    wk->unk_002 = e[7];
+    wk->disp_on = e[7];
     if (wk->unk_023 < 4) {
         wk->timer2 = *(s16 *)&wk->vel_x;
     } else {
         wk->timer2 = wk->vel_x / 2;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
     }
     wk->timer2 -= 0x118;
     m = 280.0f;
-    wk->unk_030 += wk->unk_054 * m;
-    wk->unk_034 = wk->unk_034 + wk->unk_058 * m;
-    wk->unk_038 = wk->unk_038 + wk->unk_05C * m;
+    wk->pos3d_x += wk->unk_054 * m;
+    wk->pos3d_y = wk->pos3d_y + wk->unk_058 * m;
+    wk->pos3d_z = wk->pos3d_z + wk->unk_05C * m;
     wk->unk_08F = wk->unk_023 * 6;
 }
 
@@ -586,16 +586,16 @@ void dm20_01_work_move_02_01(PLW *wk) {
     }
     if (--wk->timer2 <= 0) {
         wk->timer2 = *(s16 *)&wk->vel_x;
-        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl_FubukiS + (s8)(wk->unk_023 % 4) * 0xC);
-        wk->unk_002 = 1;
+        *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl_FubukiS + (s8)(wk->unk_023 % 4) * 0xC);
+        wk->disp_on = 1;
     }
-    wk->unk_030 = wk->unk_030 + wk->unk_054;
-    wk->unk_034 = wk->unk_034 + wk->unk_058;
-    wk->unk_038 = wk->unk_038 + wk->unk_05C;
+    wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+    wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+    wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
     *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + (s8)e[5] * 0x10);
     (*(u8 *)&wk->unk_08F)++;
-    wk->unk_088 = tbl[(*(u8 *)&wk->unk_08F / 8) % 4];
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = tbl[(*(u8 *)&wk->unk_08F / 8) % 4];
+    wk->model = model_work + 0x40;
 }
 
 extern s8 dm20_01_plobj_posno[][4];
@@ -614,26 +614,26 @@ void dm20_01_work_move_03(PLW *wk) {
     a = dm20_01_set_tbl[M2C_FIELD(Sys, s16 *, 0xE)] + wk->acc_y * 4;
     bs = dm20_01_tbl[M2C_FIELD(Sys, s16 *, 0xE)][a[1]];
     e = (s8 *)(bs + off);
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->acc_x = 0;
         k = wk->unk_023;
         n = (s16)(player_work[Sys->unk_03B[0xD6]].unk_518[0x15] - 1);
         if (n < k) {
-            wk->unk_002 = 0;
-            wk->unk_004++;
+            wk->disp_on = 0;
+            wk->routine_0++;
             break;
         }
         wk->disp_flags = 0x401;
         k = dm20_01_plobj_posno[n][wk->unk_023];
-        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + k * 0xC);
+        *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl + k * 0xC);
         wk->timer = *(s16 *)e;
-        wk->unk_088 = wk->unk_022;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = wk->unk_022;
+        wk->model = model_work + 0x40;
     case 1:
         *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
-        wk->unk_002 = e[7];
+        wk->disp_on = e[7];
         break;
     }
 }
@@ -655,26 +655,26 @@ void dm20_01_work_move_04(PLW *wk) {
     bs = dm20_01_tbl[M2C_FIELD(Sys, s16 *, 0xE)][a[1]];
     e = (s8 *)(bs + off);
     n = (s16)(D_003866FC[player_work[Sys->unk_03B[0xD6]].unk_518[0x15]][M2C_FIELD(Sys, s16 *, 0xC) * 4 + 3] - 1);
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->acc_x = 0;
         wk->owner = &player_work[Sys->unk_03B[0xD6]];
         wk->disp_flags = 0x4401;
-        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + (e[2] + wk->unk_023) * 0xC);
+        *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl + (e[2] + wk->unk_023) * 0xC);
         wk->timer = *(s16 *)e;
-        wk->unk_088 = wk->unk_022;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = wk->unk_022;
+        wk->model = model_work + 0x40;
     case 1:
         *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
-        wk->unk_002 = e[7];
-        if (wk->unk_002 == 0) {
+        wk->disp_on = e[7];
+        if (wk->disp_on == 0) {
             break;
         }
-        wk->unk_004++;
+        wk->routine_0++;
     case 2:
         if ((s16)n < 0) {
-            wk->unk_004++;
+            wk->routine_0++;
         } else {
             EndingNameSet(wk, n);
         }
@@ -693,21 +693,21 @@ void dm20_01_work_move_05(PLW *wk) {
     a = dm20_01_set_tbl[M2C_FIELD(Sys, s16 *, 0xE)] + wk->acc_y * 4;
     bs = dm20_01_tbl[M2C_FIELD(Sys, s16 *, 0xE)][a[1]];
     e = (s8 *)(bs + off);
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->acc_x = 0;
         wk->disp_flags = 1;
-        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
+        *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
         wk->timer = *(s16 *)e;
         wk->timer2 = 0;
-        wk->unk_088 = wk->unk_022;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = wk->unk_022;
+        wk->model = model_work + 0x40;
     case 1:
-        wk->unk_002 = e[7];
-        if (wk->unk_002 != 0) {
+        wk->disp_on = e[7];
+        if (wk->disp_on != 0) {
             wk->timer2++;
-            wk->unk_034 = ((wk->timer2 / 2) % 2) * 2;
+            wk->pos3d_y = ((wk->timer2 / 2) % 2) * 2;
         }
         break;
     }
@@ -726,20 +726,20 @@ void dm20_01_work_move_06(PLW *wk) {
     a = dm20_01_set_tbl[M2C_FIELD(Sys, s16 *, 0xE)] + wk->acc_y * 4;
     bs = dm20_01_tbl[M2C_FIELD(Sys, s16 *, 0xE)][a[1]];
     e = (s8 *)(bs + off);
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->acc_x = 0;
         wk->disp_flags = 0x401;
-        *(struct v3 *)&wk->unk_030 = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
+        *(struct v3 *)&wk->pos3d_x = *(struct v3 *)(dm20_01_pos_tbl + e[2] * 0xC);
         *(struct v4 *)&wk->alpha = *(struct v4 *)(dm20_01_fad_tbl + e[5] * 0x10);
         wk->timer = *(s16 *)e;
         wk->timer2 = 0;
-        wk->unk_088 = wk->unk_022;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = wk->unk_022;
+        wk->model = model_work + 0x40;
     case 1:
-        wk->unk_002 = e[7];
-        if (wk->unk_002 != 0) {
+        wk->disp_on = e[7];
+        if (wk->disp_on != 0) {
             return;
         }
         break;

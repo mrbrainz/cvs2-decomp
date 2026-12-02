@@ -18,10 +18,10 @@ void efct0e_set(PLW *wk) {
         temp_v0->move = (void (*)(PLW *))efct_move_001804D0;
         temp_v0->owner = temp_s0;
         temp_v0->char_id = (s8) temp_s0->char_id;
-        temp_v0->unk_08C = (s8) temp_s0->slot;
-        temp_v0->unk_08E = 0;
+        temp_v0->pl_slot = (s8) temp_s0->slot;
+        temp_v0->is_square = 0;
         temp_v0->link = wk;
-        temp_v0->unk_000 = 1;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -47,7 +47,7 @@ void efct_int_00180580(PLW *wk) {
     PLW *hp_owner = wk->owner;
 
     temp_s0 = wk->link;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = hp_owner->cd;
     wk->unk_022 = 0;
     efct_char_set_001806F0(wk);
@@ -59,8 +59,8 @@ void efct_int_00180580(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void efct_mov_00180620(void *arg0);
@@ -86,7 +86,7 @@ void efct_mov_00180620(void *arg0) {
 }
 
 void efct_die_001806D0(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     efct_ers_001806E0(wk);
 }
 
@@ -105,7 +105,7 @@ static void efct_char_set_001806F0(PLW *wk) {
     temp_a1 = &temp_a3[M2C_FIELD(temp_a3, s32 *, 0xC)];
     temp_v1 = temp_a2->frame->eff_no;
     if (temp_v1 != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         if (wk->unk_022 == (temp_v1 = temp_a2->frame->eff_no)) {
             ef_char_move();
             return;
@@ -114,6 +114,6 @@ static void efct_char_set_001806F0(PLW *wk) {
         ef_char_set(wk, temp_a1, (s32) temp_a2->frame->eff_no);
         return;
     }
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->unk_022 = 0;
 }

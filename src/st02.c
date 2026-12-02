@@ -46,7 +46,7 @@ void st02_02_move(PLW *wk) {
         trig = 0x456;
         dur = 0x64;
     }
-    wk->unk_002 = 0;
+    wk->disp_on = 0;
     wk->disp_flags = 0;
     t = wk->timer + 1;
     wk->timer = t;
@@ -57,7 +57,7 @@ void st02_02_move(PLW *wk) {
         wk->timer2 = dur;
     }
     if (wk->timer2 != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         wk->disp_flags = 0x4000;
         M2C_FIELD(wk, s32 *, 0x100) = 0;
         M2C_FIELD(wk, f32 *, 0x104) = (-0.75f / (f32) dur) * (f32) (dur - wk->timer2);
@@ -72,13 +72,13 @@ void st02_03_move(PLW *wk) {
 #pragma divbyzerocheck on
     s16 t;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 += 1;
+        wk->routine_0 += 1;
         wk->disp_flags |= 0xA;
     case 1:
         if (st02_car != 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             wk->unk_021 = 0;
         }
         break;
@@ -89,11 +89,11 @@ void st02_03_move(PLW *wk) {
             wk->timer = 0;
             M2C_FIELD(wk, u8 *, 0x21) += 1;
             if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
-                wk->unk_004 = 1;
+                wk->routine_0 = 1;
             }
         }
-        wk->unk_088 = wk->unk_023 + wk->timer / wk->unk_022;
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023 + wk->timer / wk->unk_022;
+        wk->model = model_work;
         break;
     }
 }
@@ -268,9 +268,9 @@ void st02_04_move(PLW *wk) {
     s16 t;
     f32 f;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     if (st == 0) {
-        wk->unk_004 = st + 1;
+        wk->routine_0 = st + 1;
         st02_car = 0;
         wk->disp_flags = 0x1F;
         st02_04_pull_sub2((s32)wk);
@@ -296,7 +296,7 @@ void st02_04_move(PLW *wk) {
         wk->timer = 0;
     }
     if (wk->timer >= end) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         return;
     }
     hit = 0;
@@ -314,12 +314,12 @@ void st02_04_move(PLW *wk) {
         st02_car &= ~(1 << wk->unk_022);
     }
     f = 0.28f + (f32)wk->timer / (f32)len;
-    wk->unk_048 = wk->unk_04C = wk->unk_050 = f;
-    wk->unk_07C = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[0], wk->timer, cnt[0])) / 65536.0f;
-    wk->unk_080 = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[1], wk->timer, cnt[1])) / 65536.0f;
-    wk->unk_084 = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[2], wk->timer, cnt[2])) / 65536.0f;
-    wk->unk_034 = stg_mtnmove_calc_l(mot[3], wk->timer, cnt[3]) / 16.0f;
-    wk->unk_038 = stg_mtnmove_calc_l(mot[4], wk->timer, cnt[4]) / 16.0f;
+    wk->scale_x = wk->scale_y = wk->scale_z = f;
+    wk->rot_x = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[0], wk->timer, cnt[0])) / 65536.0f;
+    wk->rot_y = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[1], wk->timer, cnt[1])) / 65536.0f;
+    wk->rot_z = 360.0f * (4.0f * stg_mtnmove_calc_l(mot[2], wk->timer, cnt[2])) / 65536.0f;
+    wk->pos3d_y = stg_mtnmove_calc_l(mot[3], wk->timer, cnt[3]) / 16.0f;
+    wk->pos3d_z = stg_mtnmove_calc_l(mot[4], wk->timer, cnt[4]) / 16.0f;
     ch = (u8)((wk->unk_022 != 0) ? 9 : 8);
     if (wk->timer == (half = end / 2)) {
         CpSnd_sw_vo_Req(wk, ch);
@@ -375,15 +375,15 @@ void st02_05_move(PLW *wk) {
 
     temp_v1 = wk->owner;
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
-    wk->unk_030 = (f32) (wk->unk_054 * temp_v1->unk_048);
-    wk->unk_034 = (f32) (wk->unk_058 * temp_v1->unk_04C);
-    wk->unk_038 = (f32) (wk->unk_05C * temp_v1->unk_050);
+    wk->pos3d_x = (f32) (wk->unk_054 * temp_v1->scale_x);
+    wk->pos3d_y = (f32) (wk->unk_058 * temp_v1->scale_y);
+    wk->pos3d_z = (f32) (wk->unk_05C * temp_v1->scale_z);
     temp_v1_2 = wk->timer + 1;
     wk->timer = temp_v1_2;
     if ((s16) temp_v1_2 >= 0x168) {
         wk->timer = 0;
     }
-    wk->unk_07C = (f32) (20.0f * (f32) wk->timer);
+    wk->rot_x = (f32) (20.0f * (f32) wk->timer);
 }
 
 f32 stg_tblmove_calc(void *, s32, s32, s32);
@@ -392,13 +392,13 @@ extern s32 st02_car_ang[];
 extern s32 st02_car_ang2[];
 void st02_06_move(PLW *wk);
 void st02_06_move(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->disp_flags |= 0xA;
     case 1:
         if (st02_car != 0) {
-            wk->unk_004++;
+            wk->routine_0++;
             wk->unk_021 = 0;
         }
         break;
@@ -407,11 +407,11 @@ void st02_06_move(PLW *wk) {
             wk->timer = 0;
             M2C_FIELD(wk, u8 *, 0x21)++;
             if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
-                wk->unk_004++;
+                wk->routine_0++;
             }
         } else {
-            wk->unk_07C = stg_tblmove_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
-            wk->unk_084 = stg_tblrevs_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
+            wk->rot_x = stg_tblmove_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
+            wk->rot_z = stg_tblrevs_calc(st02_car_ang, wk->unk_022 * 3, wk->timer, 3);
         }
         break;
     case 3:
@@ -420,14 +420,14 @@ void st02_06_move(PLW *wk) {
                 wk->timer = 0;
                 M2C_FIELD(wk, u8 *, 0x21)++;
                 if (M2C_FIELD(wk, u8 *, 0x21) >= 4) {
-                    wk->unk_004 = 1;
+                    wk->routine_0 = 1;
                 }
             } else {
-                wk->unk_07C = stg_tblmove_calc(st02_car_ang2, 0x30, wk->timer, 5);
-                wk->unk_084 = stg_tblrevs_calc(st02_car_ang2, 0x30, wk->timer, 5);
+                wk->rot_x = stg_tblmove_calc(st02_car_ang2, 0x30, wk->timer, 5);
+                wk->rot_z = stg_tblrevs_calc(st02_car_ang2, 0x30, wk->timer, 5);
             }
         } else {
-            wk->unk_004 = 2;
+            wk->routine_0 = 2;
             wk->unk_021 = 0;
             wk->timer = 0;
         }
@@ -469,11 +469,11 @@ void st02_08_move(PLW *wk) {
     }
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
     *(V3f *)((u8 *)wk + 0x7C) = *(V3f *)((u8 *)temp_a2 + 0x7C);
-    temp_a2_2 = wk->unk_004;
+    temp_a2_2 = wk->routine_0;
     switch (temp_a2_2) {                            /* irregular */
     case 0:
-        wk->unk_004 = temp_a2_2 + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = temp_a2_2 + 1;
+        wk->disp_on = 1;
         wk->timer2 = (s16) ((s16 *)st02_08_timer)[wk->unk_023];
         wk->unk_070 = 0.024f;
         wk->unk_074 = (f32) (1.0f / (f32) wk->timer2);
@@ -483,13 +483,13 @@ void st02_08_move(PLW *wk) {
     case 1:
         wk->timer2 -= 1;
         if (wk->timer2 <= 0) {
-            wk->unk_004 += 1;
-            wk->unk_002 = 0;
+            wk->routine_0 += 1;
+            wk->disp_on = 0;
             break;
         }
         wk->unk_078 = (f32) (wk->unk_078 + wk->unk_070);
-        wk->unk_048 = (f32) (wk->unk_048 + wk->unk_078);
-        wk->unk_04C = wk->unk_04C + wk->unk_078;
+        wk->scale_x = (f32) (wk->scale_x + wk->unk_078);
+        wk->scale_y = wk->scale_y + wk->unk_078;
         wk->alpha = (f32) (wk->alpha - wk->unk_074);
         break;
     case 2:
@@ -503,14 +503,14 @@ void st02_09_move(PLW *wk) {
 #pragma divbyzerocheck on
     s16 t;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 += 1;
+        wk->routine_0 += 1;
         wk->disp_flags |= 0xA;
         wk->timer = 0;
     case 1:
         if (st02_car != 0) {
-            wk->unk_004 += 1;
+            wk->routine_0 += 1;
             wk->unk_021 = 0;
         } else {
             t = wk->timer + 1;
@@ -518,8 +518,8 @@ void st02_09_move(PLW *wk) {
             if (t >= wk->unk_022 * 3) {
                 wk->timer = 0;
             }
-            wk->unk_088 = 0x18 + wk->timer / wk->unk_022;
-            wk->unk_02C = model_work;
+            wk->model_id = 0x18 + wk->timer / wk->unk_022;
+            wk->model = model_work;
         }
         break;
     case 2:
@@ -529,11 +529,11 @@ void st02_09_move(PLW *wk) {
             wk->timer = 0;
             M2C_FIELD(wk, u8 *, 0x21) += 1;
             if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
-                wk->unk_004 = 1;
+                wk->routine_0 = 1;
             }
         } else {
-            wk->unk_088 = 0xA + wk->timer / wk->unk_022;
-            wk->unk_02C = model_work;
+            wk->model_id = 0xA + wk->timer / wk->unk_022;
+            wk->model = model_work;
         }
         break;
     }
@@ -543,21 +543,21 @@ void st02_09_move(PLW *wk) {
 extern u8 st02_10_scl[];
 void st02_10_move(PLW *wk);
 void st02_10_move(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->disp_flags |= 0x10;
-        wk->unk_048 = 1.0f;
-        wk->unk_04C = 1.0f;
-        wk->unk_050 = 1.0f;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 1.0f;
+        wk->scale_z = 1.0f;
     case 1:
         if ((s16)++wk->timer >= 0x100) {
             wk->timer = 0;
         }
         if (wk->unk_022 != 0) {
-            wk->unk_050 = stg_tblmove_calc(st02_10_scl, 0x100, wk->timer, 0x10);
+            wk->scale_z = stg_tblmove_calc(st02_10_scl, 0x100, wk->timer, 0x10);
         } else {
-            wk->unk_050 = stg_tblrevs_calc(st02_10_scl, 0x100, wk->timer, 0x10);
+            wk->scale_z = stg_tblrevs_calc(st02_10_scl, 0x100, wk->timer, 0x10);
         }
         break;
     }
@@ -567,21 +567,21 @@ extern u8 st02_s016_chr[];
 s64 stg_mdlmove_calc(void *, s32, s16, s32);
 void st02_11_move(PLW *wk);
 void st02_11_move(PLW *wk) {
-    s8 step = wk->unk_004;
+    s8 step = wk->routine_0;
     switch (step) {
     case 0:
         if (st02_car != 0) {
-            wk->unk_004 = step + 1;
+            wk->routine_0 = step + 1;
         }
         break;
     case 1:
         if ((s16)++wk->timer >= 0x50) {
             wk->timer = 0;
-            wk->unk_004 = 0;
+            wk->routine_0 = 0;
         } else {
             s16 value = (s16)stg_mdlmove_calc(st02_s016_chr, 0x50, wk->timer, 8);
-            wk->unk_088 = value + wk->unk_023;
-            wk->unk_02C = model_work;
+            wk->model_id = value + wk->unk_023;
+            wk->model = model_work;
         }
         break;
     }

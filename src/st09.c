@@ -78,8 +78,8 @@ void st09_01_move(PLW *wk) {
     s16 t;
     s32 c;
 
-    if (wk->unk_004 == 0) {
-        wk->unk_004 += 1;
+    if (wk->routine_0 == 0) {
+        wk->routine_0 += 1;
         wk->vel_x = -1;
     }
     if (wk->vel_x != Sys->unk_03B[0xC6]) {
@@ -93,9 +93,9 @@ void st09_01_move(PLW *wk) {
     }
     s = 0.75f + 0.25f * flSin((3.1415927f * (f32) (wk->timer * 4)) / 180.0f);
     wk->disp_flags = 0x4400;
-    wk->scale_z = s;
-    wk->scale_y = s;
-    wk->scale_x = s;
+    wk->color_b = s;
+    wk->color_g = s;
+    wk->color_r = s;
     M2C_FIELD(wk, f32 *, 0x100) = 0.0005f * (f32) wk->timer2;
     M2C_FIELD(wk, s32 *, 0x104) = 0;
     t = wk->timer2 + 1;
@@ -124,17 +124,17 @@ void st09_02_move(PLW *wk) {
     }
     s = 0.9f + 0.1f * flSin((3.1415927f * (f32) (wk->timer * 4)) / 180.0f);
     wk->disp_flags = 0x400;
-    wk->scale_z = s;
-    wk->scale_y = s;
-    wk->scale_x = s;
+    wk->color_b = s;
+    wk->color_g = s;
+    wk->color_r = s;
     wk->disp_flags |= 1;
     if ((s8)++wk->step >= 0x10) {
         wk->step = 0;
     }
-    wk->unk_034 = stg_tblmove_calc(st09_s030_pos, 0x10, wk->step, 4);
+    wk->pos3d_y = stg_tblmove_calc(st09_s030_pos, 0x10, wk->step, 4);
     if (scroll_work[0x3D] != 0) {
-        f32 value = wk->unk_034;
-        wk->unk_034 = 4.0f * value;
+        f32 value = wk->pos3d_y;
+        wk->pos3d_y = 4.0f * value;
     }
 }
 
@@ -151,8 +151,8 @@ void st09_03_move(PLW *wk) {
     s32 c;
     u8 vol;
 
-    if (wk->unk_004 == 0) {
-        wk->unk_004 += 1;
+    if (wk->routine_0 == 0) {
+        wk->routine_0 += 1;
         wk->vel_x = -1;
     }
     if (wk->vel_x != Sys->unk_03B[0xC6]) {
@@ -174,8 +174,8 @@ void st09_03_move(PLW *wk) {
     if (t >= wk->unk_022 * 16) {
         wk->timer = 0;
     }
-    wk->unk_088 = wk->unk_023 + wk->timer / wk->unk_022;
-    wk->unk_02C = model_work;
+    wk->model_id = wk->unk_023 + wk->timer / wk->unk_022;
+    wk->model = model_work;
     if (wk->unk_022 == 4) {
         c = ((u8 *)wk)[0x8F] + 1;
         ((u8 *)wk)[0x8F] = c;
@@ -207,8 +207,8 @@ void st09_04_move(PLW *wk) {
     if (t >= wk->unk_022 * 12) {
         wk->timer = 0;
     }
-    wk->unk_088 = wk->unk_023 + wk->timer / wk->unk_022;
-    wk->unk_02C = model_work;
+    wk->model_id = wk->unk_023 + wk->timer / wk->unk_022;
+    wk->model = model_work;
 }
 #pragma divbyzerocheck off
 
@@ -220,9 +220,9 @@ void st09_05_move(PLW *wk) {
     if ((s8)++wk->step >= 0x10) {
         wk->step = 0;
     }
-    wk->unk_034 = stg_tblmove_calc(st09_s030_pos, 0x10, wk->step, 4);
+    wk->pos3d_y = stg_tblmove_calc(st09_s030_pos, 0x10, wk->step, 4);
     if (scroll_work[0x3D] != 0) {
-        f32 value = wk->unk_034;
-        wk->unk_034 = 4.0f * value;
+        f32 value = wk->pos3d_y;
+        wk->pos3d_y = 4.0f * value;
     }
 }

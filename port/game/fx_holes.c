@@ -29,11 +29,11 @@ __attribute__((weak)) void shl_slow_ck(PLW *atk, PLW *def) {
     if (at_shl_ck(atk) != 1) return;
     def->unk_17C[0x182 - 0x17C] = 1;
     if (ab->kind == 2) {
-        own->unk_194 = 2;
-        def->unk_194 = -2;
+        own->shl_hit = 2;
+        def->shl_hit = -2;
     } else {
-        own->unk_194 = 1;
-        def->unk_194 = -1;
+        own->shl_hit = 1;
+        def->shl_hit = -1;
     }
 }
 
@@ -53,14 +53,14 @@ __attribute__((weak)) void sp_point_set(PLW *def) {
     } else if (n == 0) {
         switch (ab->kind) {
         case 0:
-            if (def->unk_187 == -1) n = 1;
+            if (def->dm_kind == -1) n = 1;
             else if (def->combo_cnt != 1) n = 2;
             else if (opp->strength == 2) n = 6;
             else if (opp->strength == 1) n = 4;
             else if (opp->strength == 0) n = 2;
             break;
         case 1:
-            if (def->unk_187 == -1) n = 1;
+            if (def->dm_kind == -1) n = 1;
             else n = def->combo_cnt == 1 ? 4 : 2;
             break;
         }
@@ -86,7 +86,7 @@ static void gauge_add(PLW *wk, s32 pts, int calc) {
     s16 cap, lv1, lv2;
     void (*lv_sd)(PLW *) = pl_gauge_max_sd;
 
-    if (Sys->unk_13B || wk->unk_17C[0x180 - 0x17C] || wk->unk_1F7 || opp->unk_1F7 || wk->unk_15A || Sys->unk_032) return;
+    if (Sys->unk_13B || wk->unk_17C[0x180 - 0x17C] || wk->ko_state || opp->ko_state || wk->oricom_timer || Sys->unk_032) return;
     if (n <= 0) {
         wk->sp_gauge += n;
         if (wk->sp_gauge < 0) wk->sp_gauge = 0;
@@ -148,8 +148,8 @@ __attribute__((weak)) void sp_gauge_up_sub(PLW *wk) {
 __attribute__((weak)) void damage_point_set(PLW *def) {
     s32 n, mx;
 
-    if (def->unk_187 == -1 && def->groove == 5) return;
-    if (def->unk_006 == 0x12 || def->unk_006 == 0xD) return;
+    if (def->dm_kind == -1 && def->groove == 5) return;
+    if (def->routine_2 == 0x12 || def->routine_2 == 0xD) return;
     n = def->hit_atk->level & 0x7F;
     if (n != 0 && def->max_timer == 0) {
         if (def->groove != 5) {
@@ -350,7 +350,7 @@ __attribute__((weak)) void *Pull_work(s32 a0, s32 chain, s32 kind) {
     port_work_chain_ctr[(u8)chain & 0xF]++;
     memset(ef, 0, sizeof(*ef));
     wk_prev[WI(ef)] = wk_next[WI(ef)] = NULL;   /* the PS2 memset clears +0x08/+0x0C */
-    ef->unk_003 = chain;
+    ef->chain_id = chain;
     /* a0 is an anchor PLW * for kinds 2/3; s32 on the PS2 ABI, so the host anchors only kinds 0/1 by value. */
     if ((u8)chain < PORT_CHAINS && (u8)kind < 2) Pull_work_jmp__111[(u8)kind]((PLW *)(intptr_t)a0, ef, chain);
     return ef;
@@ -366,7 +366,7 @@ PLW *port_pull_work_at(PLW *at, s32 chain, s32 kind) {
 /* 0x2D83D0: unlink from chain +0x03 (fixing top/end), Work_chain_ctr--, append to the free end. +0x0C (next) is
    left intact, so Work_move's walk continues past a work that frees itself in its move routine. */
 __attribute__((weak)) void Push_work(PLW *w) {
-    s32 c = w->unk_003, i = WI(w);
+    s32 c = w->chain_id, i = WI(w);
     PLW *p = wk_prev[i], *n = wk_next[i];
 
     if (p == NULL) {
@@ -616,7 +616,7 @@ static void ef_head(PLW *ef, PLW *wk, void (*mv)(PLW *)) {
     ef->move = mv;
     ef->owner = wk;
     ef->char_id = wk->char_id;
-    ef->unk_08C = (s8)wk->slot;
+    ef->pl_slot = (s8)wk->slot;
     ef->disp_flags = 0;
 }
 
@@ -634,13 +634,13 @@ void port_ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no) {
     ef->unk_020 = no;
     if (ef->unk_020 == 3) ef->unk_020 = 1;
     ef->step = (s8)t[0];
-    ef->unk_088 = *(s16 *)t;
-    ef->unk_02C = &model_work[0x20];
+    ef->model_id = *(s16 *)t;
+    ef->model = &model_work[0x20];
     M2C_FIELD(ef, s8 *, 0x24) = (s8)t[2];
     M2C_FIELD(ef, s8 *, 0x8B) = (s8)t[3];
     M2C_FIELD(ef, s16 *, 0x3E) = x;
     M2C_FIELD(ef, s16 *, 0x42) = y;
-    ef->unk_048 = *(f32 *)(t + 4);
+    ef->scale_x = *(f32 *)(t + 4);
     M2C_FIELD(ef, f32 *, 0x4C) = *(f32 *)(t + 8);
     ef_common_tail(ef);
 }
@@ -671,14 +671,14 @@ void port_hit_efct_set(PLW *wk, s16 x, s16 y) {
             ef_head(ef, wk, set02_ef_move);
             ef->unk_020 = i;
             ef->unk_021 = j;
-            ef->unk_088 = model_tbl__242[kind];
-            ef->unk_02C = &model_work[0x20];
+            ef->model_id = model_tbl__242[kind];
+            ef->model = &model_work[0x20];
             M2C_FIELD(ef, s8 *, 0x24) = 5;
             M2C_FIELD(ef, s16 *, 0x3E) = x;
             ef->vel_x = x;
             M2C_FIELD(ef, s16 *, 0x42) = y;
             ef->vel_y = y;
-            ef->unk_048 = scale_tbl__243[i];
+            ef->scale_x = scale_tbl__243[i];
             M2C_FIELD(ef, f32 *, 0x4C) = scale_tbl__243[i];
             ef_common_tail(ef);
             memset(ef->unk_0A8, 0x10, 4);
@@ -697,15 +697,15 @@ __attribute__((weak)) void ef_mark_comn_002C5330(PLW *wk, s32 a, s32 b, s32 p, s
     ef_head(ef, wk, ef_ikari_move);
     ef->unk_020 = p;
     ef->unk_021 = q;
-    ef->unk_088 = set06_mdl_tbl[ef->unk_020];
-    ef->unk_02C = &model_work[0x20];
+    ef->model_id = set06_mdl_tbl[ef->unk_020];
+    ef->model = &model_work[0x20];
     M2C_FIELD(ef, s8 *, 0x24) = 0;
     ef->vel_x = sa;
     ef->vel_y = sb;
     M2C_FIELD(ef, s16 *, 0x3E) = M2C_FIELD(wk, s16 *, 0x3E) + sa;
     if (M2C_FIELD(wk, u16 *, 0xAC) & 0x8000) M2C_FIELD(ef, s16 *, 0x42) = M2C_FIELD(wk, s16 *, 0x42) - sb;
     else M2C_FIELD(ef, s16 *, 0x42) = M2C_FIELD(wk, s16 *, 0x42) + sb;
-    ef->unk_048 = 1.0f;
+    ef->scale_x = 1.0f;
     M2C_FIELD(ef, f32 *, 0x4C) = 1.0f;
     ef->dir = wk->dir;
     ef_common_tail(ef);

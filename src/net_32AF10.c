@@ -34,21 +34,21 @@ void nwSetEff_ChatExplain(s8 arg0) {
     s32 type;
 
     wk = (PLW *) tk_eff_set(1, (s16)(0x44 - ((CHAT_LOG_VIEW != 0) ? 1 : 0)), (s32 *) net_vs_room04_mv);
-    wk->unk_08C = (s8) CHAT_LOG_VIEW;
+    wk->pl_slot = (s8) CHAT_LOG_VIEW;
     type = arg0;
     wk->unk_020 = arg0;
     wk->unk_022 = 0;
     if (arg0) {
-        wk->unk_002 = 0;
-        wk->unk_034_bits = 0xC2200000;
+        wk->disp_on = 0;
+        wk->pos3d_y_bits = 0xC2200000;
     }
     wk = (PLW *) tk_eff_set(1, (s16)(0xB0 - ((CHAT_LOG_VIEW != 0) ? 1 : 0)), (s32 *) net_vs_room04_mv);
-    wk->unk_08C = (s8) CHAT_LOG_VIEW;
+    wk->pl_slot = (s8) CHAT_LOG_VIEW;
     wk->unk_020 = type;
     wk->unk_022 = 1;
     if (arg0) {
-        wk->unk_002 = 0;
-        wk->unk_034_bits = 0xC2200000;
+        wk->disp_on = 0;
+        wk->pos3d_y_bits = 0xC2200000;
     }
 }
 
@@ -228,20 +228,20 @@ void net_vs_room04_mv(PLW *arg0) {
     temp_a3 = (arg0->unk_022 != 0) ? 0xB0 : 0x44;
     switch (arg0->unk_020) {
     case 0:
-        if (CHAT_LOG_VIEW != arg0->unk_08C) {
-            arg0->unk_08C = CHAT_LOG_VIEW;
+        if (CHAT_LOG_VIEW != arg0->pl_slot) {
+            arg0->pl_slot = CHAT_LOG_VIEW;
             temp_a2 = (CHAT_LOG_VIEW != 0) ? 1 : 0;
             tk_eff_change(arg0, (s16)(temp_a3 - temp_a2));
         }
         break;
     case 1:
         if ((u8)Tr_matching_chat == 0) {
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
             break;
         }
-        arg0->unk_002 = 1;
-        if (CHAT_LOG_VIEW != arg0->unk_08C) {
-            arg0->unk_08C = CHAT_LOG_VIEW;
+        arg0->disp_on = 1;
+        if (CHAT_LOG_VIEW != arg0->pl_slot) {
+            arg0->pl_slot = CHAT_LOG_VIEW;
             temp_a2 = (CHAT_LOG_VIEW != 0) ? 1 : 0;
             tk_eff_change(arg0, (s16)(temp_a3 - temp_a2));
         }

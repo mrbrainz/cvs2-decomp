@@ -28,44 +28,44 @@ void tk_dialog_mv04_0032E5A0(PLW *arg0) {
     u8 *link;
 
     {
-        r = arg0->unk_004;
+        r = arg0->routine_0;
         link = (u8 *) arg0->link;
     }
     switch (r) {
     case 0:
-        arg0->unk_004 = r + 1;
+        arg0->routine_0 = r + 1;
         arg0->disp_flags |= 0x400;
-        arg0->unk_030 = dialog_pos_tbl3[*link];
-        arg0->unk_034 = -6.0f;
+        arg0->pos3d_x = dialog_pos_tbl3[*link];
+        arg0->pos3d_y = -6.0f;
         netInit_Cursor(arg0);
     case 1:
-        arg0->unk_004 += 1;
+        arg0->routine_0 += 1;
     case 2:
-        arg0->unk_030 = dialog_pos_tbl3[*link];
+        arg0->pos3d_x = dialog_pos_tbl3[*link];
         tk_bright_sub(arg0);
         if (PS_shot_flag != 0) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             netInit_Cursor(arg0);
         }
         break;
     case 3:
         if (tk_kettei_sub(arg0) != 0) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
         }
-        if (dialog_flag == arg0->unk_08C) {
+        if (dialog_flag == arg0->pl_slot) {
             tk_eff_release(arg0);
             return;
         }
         break;
     default:
         tk_kettei_sub(arg0);
-        if (dialog_flag == arg0->unk_08C) {
+        if (dialog_flag == arg0->pl_slot) {
             tk_eff_release(arg0);
             return;
         }
         break;
     }
-    if (arg0->unk_08C == 0 && arg0->unk_004 < 3) {
+    if (arg0->pl_slot == 0 && arg0->routine_0 < 3) {
         u8 buf2[8];
         u8 buf[8];
         s16 n;
@@ -209,12 +209,12 @@ void vs_char_set(void) {
 extern f32 re_WinLose_pos_tbl[][2];
 static void tk_WinLose_re(PLW *wk);
 static void tk_WinLose_re(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 += 1;
-        wk->unk_005 = 0;
-        wk->unk_030 = re_WinLose_pos_tbl[wk->unk_08C][0];
-        wk->unk_034 = re_WinLose_pos_tbl[wk->unk_08C][1];
+        wk->routine_0 += 1;
+        wk->routine_1 = 0;
+        wk->pos3d_x = re_WinLose_pos_tbl[wk->pl_slot][0];
+        wk->pos3d_y = re_WinLose_pos_tbl[wk->pl_slot][1];
         break;
     case 1:
         break;
@@ -232,15 +232,15 @@ static void tk_cursor_re(PLW *wk) {
     s16 n;
     s8 r;
 
-    r = wk->unk_004;
+    r = wk->routine_0;
     switch (r) {
     case 0:
-        wk->unk_004 = r + 1;
-        wk->unk_005 = 0;
-        wk->unk_034 = -121.0f;
-        wk->unk_038 = 0.0f;
+        wk->routine_0 = r + 1;
+        wk->routine_1 = 0;
+        wk->pos3d_y = -121.0f;
+        wk->pos3d_z = 0.0f;
     case 1:
-        if (wk->unk_005 == 0) {
+        if (wk->routine_1 == 0) {
             if (wk->unk_020 == USER_PL_ID) {
                 n = rebattle_timer;
                 if (n < 0) {
@@ -252,22 +252,22 @@ static void tk_cursor_re(PLW *wk) {
                 nfDisp(554.0f, 402.0f, 1245.0f, buf2);
             }
             if (net_push_on[wk->unk_020] == 0) {
-                wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+                wk->pos3d_x = (&re_cursor_pos_x_tbl[wk->pl_slot * 2])[net_cursor[wk->unk_020]];
                 tk_bright_sub(wk);
                 break;
             }
-            wk->unk_005++;
-            wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+            wk->routine_1++;
+            wk->pos3d_x = (&re_cursor_pos_x_tbl[wk->pl_slot * 2])[net_cursor[wk->unk_020]];
             netInit_Cursor(wk);
             break;
         }
-        wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+        wk->pos3d_x = (&re_cursor_pos_x_tbl[wk->pl_slot * 2])[net_cursor[wk->unk_020]];
         if (tk_kettei_sub(wk) != 0) {
-            wk->unk_004++;
+            wk->routine_0++;
         }
         break;
     case 2:
-        wk->unk_030 = (&re_cursor_pos_x_tbl[wk->unk_08C * 2])[net_cursor[wk->unk_020]];
+        wk->pos3d_x = (&re_cursor_pos_x_tbl[wk->pl_slot * 2])[net_cursor[wk->unk_020]];
         tk_kettei_sub(wk);
         break;
     }
@@ -360,40 +360,40 @@ void tk_plate_re(PLW *wk) {
             lose[i] = 9999;
         }
     }
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004 += 1;
-        wk->unk_030 = vs_plate_pos_tbl[wk->unk_08C][0];
-        wk->unk_034 = vs_plate_pos_tbl[wk->unk_08C][1];
+        wk->routine_0 += 1;
+        wk->pos3d_x = vs_plate_pos_tbl[wk->pl_slot][0];
+        wk->pos3d_y = vs_plate_pos_tbl[wk->pl_slot][1];
         if (wk->unk_020 != 0) {
-            { s32 w = win_player_ck(); n = (wk->unk_08C == w) ? 0xD : 0xE; }
+            { s32 w = win_player_ck(); n = (wk->pl_slot == w) ? 0xD : 0xE; }
             e = (PLW *)tk_eff_set(2, n, (s32 *)tk_WinLose_re);
-            e->unk_08C = wk->unk_08C;
+            e->pl_slot = wk->pl_slot;
             e->unk_020 = n;
         }
     case 1:
-        switch (wk->unk_08C) {
+        switch (wk->pl_slot) {
         case 0:
         case 1:
             nfSetScale(1.0f, 1.0f);
             nfSetColor(3);
-            nfDisp(re_xy_tbl[wk->unk_08C][8], re_xy_tbl[wk->unk_08C][9], 1245.0f, id[wk->unk_08C]);
+            nfDisp(re_xy_tbl[wk->pl_slot][8], re_xy_tbl[wk->pl_slot][9], 1245.0f, id[wk->pl_slot]);
             nfSetColor(4);
-            len = (u32)strlen(name[wk->unk_08C]) >> 1;
-            nfDisp(re_xy_tbl[wk->unk_08C][0] + (f32)(((8 - len) * 24) / 2), re_xy_tbl[wk->unk_08C][1], 1245.0f, name[wk->unk_08C]);
+            len = (u32)strlen(name[wk->pl_slot]) >> 1;
+            nfDisp(re_xy_tbl[wk->pl_slot][0] + (f32)(((8 - len) * 24) / 2), re_xy_tbl[wk->pl_slot][1], 1245.0f, name[wk->pl_slot]);
             if (Play_Junle == 0 && wk->unk_020 != 0) {
                 nfSetColor(0);
-                sprintf(buf, anon_240_003E0130, total[wk->unk_08C + 2], win[wk->unk_08C + 2], lose[wk->unk_08C + 2]);
-                nfDisp(re_xy_tbl[wk->unk_08C][2], re_xy_tbl[wk->unk_08C][3], 1245.0f, buf);
+                sprintf(buf, anon_240_003E0130, total[wk->pl_slot + 2], win[wk->pl_slot + 2], lose[wk->pl_slot + 2]);
+                nfDisp(re_xy_tbl[wk->pl_slot][2], re_xy_tbl[wk->pl_slot][3], 1245.0f, buf);
             }
             nfSetColor(0);
-            nfDisp(re_xy_tbl[wk->unk_08C][4], re_xy_tbl[wk->unk_08C][5], 1245.0f, anon_241_003E0140);
+            nfDisp(re_xy_tbl[wk->pl_slot][4], re_xy_tbl[wk->pl_slot][5], 1245.0f, anon_241_003E0140);
             if (Play_Junle != 0) {
-                sprintf(buf, anon_240_003E0130, total[wk->unk_08C] - total[wk->unk_08C + 2], win[wk->unk_08C] - win[wk->unk_08C + 2], lose[wk->unk_08C] - lose[wk->unk_08C + 2]);
-                nfDisp(re_xy_tbl[wk->unk_08C][6], re_xy_tbl[wk->unk_08C][7], 1245.0f, buf);
+                sprintf(buf, anon_240_003E0130, total[wk->pl_slot] - total[wk->pl_slot + 2], win[wk->pl_slot] - win[wk->pl_slot + 2], lose[wk->pl_slot] - lose[wk->pl_slot + 2]);
+                nfDisp(re_xy_tbl[wk->pl_slot][6], re_xy_tbl[wk->pl_slot][7], 1245.0f, buf);
             } else {
-                sprintf(buf, anon_240_003E0130, total[wk->unk_08C], win[wk->unk_08C], lose[wk->unk_08C]);
-                nfDisp(re_xy_tbl[wk->unk_08C][6], re_xy_tbl[wk->unk_08C][7], 1245.0f, buf);
+                sprintf(buf, anon_240_003E0130, total[wk->pl_slot], win[wk->pl_slot], lose[wk->pl_slot]);
+                nfDisp(re_xy_tbl[wk->pl_slot][6], re_xy_tbl[wk->pl_slot][7], 1245.0f, buf);
             }
             break;
         }

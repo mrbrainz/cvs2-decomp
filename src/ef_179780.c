@@ -42,10 +42,10 @@ void ef_fire_set(PLW *wk) {
         ef->unk_020 = 0;
         ef->timer = 0;
         ef->timer2 = 0;
-        ef->unk_026 = 4;
-        ef->unk_027 = 1;
-        ef->unk_024 = wk->unk_024;
-        ef->unk_08B = -1;
+        ef->blend_src = 4;
+        ef->blend_dst = 1;
+        ef->obj_prio = wk->obj_prio;
+        ef->sort_prio = -1;
     }
 }
 
@@ -79,25 +79,25 @@ void ef_fire_int(PLW *wk) {
     PLW *ow;
 
     ow = wk->owner;
-    wk->unk_004++;
-    wk->unk_005 = 0;
+    wk->routine_0++;
+    wk->routine_1 = 0;
     wk->vel_y = *dt_tbl_00387DC0[wk->vel_x].tbl[wk->unk_023].a;
     wk->acc_x = *dt_tbl_00387DC0[wk->vel_x].tbl[wk->unk_023].b;
     wk->dir = 0;
     ef_fire_sub_ini(wk);
     wk->disp_flags |= 0x400;
-    wk->scale_x = ((dt_tbl_00387DC0[wk->vel_x].col >> 16) & 0xFF) / 255.0f;
-    wk->scale_y = ((dt_tbl_00387DC0[wk->vel_x].col >> 8) & 0xFF) / 255.0f;
-    wk->scale_z = (u8)dt_tbl_00387DC0[wk->vel_x].col / 255.0f;
+    wk->color_r = ((dt_tbl_00387DC0[wk->vel_x].col >> 16) & 0xFF) / 255.0f;
+    wk->color_g = ((dt_tbl_00387DC0[wk->vel_x].col >> 8) & 0xFF) / 255.0f;
+    wk->color_b = (u8)dt_tbl_00387DC0[wk->vel_x].col / 255.0f;
     wk->disp_flags |= 0x10;
-    wk->unk_048 = 4.0f;
-    wk->unk_04C = 4.0f;
-    wk->unk_050 = 4.0f;
+    wk->scale_x = 4.0f;
+    wk->scale_y = 4.0f;
+    wk->scale_z = 4.0f;
     wk->unk_021 = wk->vel_y;
-    wk->unk_088 = (u8)wk->unk_021;
-    wk->unk_02C = model_work + 0x20;
-    wk->unk_024 = ow->unk_024;
-    wk->unk_002 = 1;
+    wk->model_id = (u8)wk->unk_021;
+    wk->model = model_work + 0x20;
+    wk->obj_prio = ow->obj_prio;
+    wk->disp_on = 1;
 }
 
 void ef_fire_mov(PLW *wk);
@@ -107,15 +107,15 @@ void ef_fire_mov(PLW *wk) {
     u8 v;
 
     pl = wk->owner;
-    st = pl->unk_005;
+    st = pl->routine_1;
     if (st == 4 || (u32)(st - 5) < 2U) {
         ((u8 *)pl)[0x18A] = 0;
         ef_fire_pl_die(pl);
-        wk->unk_002 = 0;
-        wk->unk_004 += 1;
+        wk->disp_on = 0;
+        wk->routine_0 += 1;
         return;
     }
-    v = pl->unk_195;
+    v = pl->elem_kind;
     if (v == 0) {
         if (wk->vel_x != v) {
             ((u8 *)pl)[0x18A] = v;
@@ -123,28 +123,28 @@ void ef_fire_mov(PLW *wk) {
             ef_fire_pl_die(pl);
         }
         ef_fire_sub_ini(wk);
-        wk->unk_088 = ((u8 *)wk)[0x98] + wk->timer2;
-        wk->unk_02C = model_work + 0x20;
+        wk->model_id = ((u8 *)wk)[0x98] + wk->timer2;
+        wk->model = model_work + 0x20;
         wk->timer2 += 1;
         if (wk->timer2 >= 8) {
-            wk->unk_002 = 0;
-            wk->unk_004 += 1;
+            wk->disp_on = 0;
+            wk->routine_0 += 1;
         }
         return;
     }
     if (((u8 *)pl)[0x18A] != wk->vel_x) {
-        wk->unk_002 = 0;
-        wk->unk_004 += 1;
+        wk->disp_on = 0;
+        wk->routine_0 += 1;
         return;
     }
     wk->timer += 1;
     if (wk->timer >= 8) {
         wk->timer = 0;
     }
-    wk->unk_024 = pl->unk_024;
+    wk->obj_prio = pl->obj_prio;
     ef_fire_sub_ini(wk);
-    wk->unk_088 = ((u8 *)wk)[0x94] + wk->timer;
-    wk->unk_02C = model_work + 0x20;
+    wk->model_id = ((u8 *)wk)[0x94] + wk->timer;
+    wk->model = model_work + 0x20;
 }
 
 static void ef_fire_pl_die(void *arg0) {

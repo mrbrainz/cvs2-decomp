@@ -36,15 +36,15 @@ void st07_01_move(PLW *wk) {
 
     f = 1.0f;
     wk->disp_flags = 0x400;
-    v = wk->unk_005;
+    v = wk->routine_1;
     if (v == 0) {
-        wk->unk_005 = v + 1;
+        wk->routine_1 = v + 1;
         M2C_FIELD(wk, f32 *, 0x100) = st07_s000_fad[wk->unk_022];
     }
     switch (Sys->unk_03B[0xC6]) {
     case 0:
     case 1:
-        switch (wk->unk_004) {
+        switch (wk->routine_0) {
         case 0:
             if (wk->unk_022 == 2) {
                 if (scroll_work.a[0x3d] <= 0) {
@@ -53,7 +53,7 @@ void st07_01_move(PLW *wk) {
             } else if (scroll_work.a[0x3d] < 2) {
                 break;
             }
-            wk->unk_004++;
+            wk->routine_0++;
             wk->timer = 0x3E8;
         case 1:
             t = wk->timer - 1;
@@ -67,7 +67,7 @@ void st07_01_move(PLW *wk) {
             if (scroll_work.a[0x3d] < 3) {
                 break;
             }
-            wk->unk_004 = wk->unk_004 + 1;
+            wk->routine_0 = wk->routine_0 + 1;
         case 2:
             f = M2C_FIELD(wk, f32 *, 0x100);
             break;
@@ -75,51 +75,51 @@ void st07_01_move(PLW *wk) {
         break;
     case 2:
         if (wk->unk_022 >= 3) {
-            switch (wk->unk_006) {
+            switch (wk->routine_2) {
             case 0:
-                wk->unk_006 = wk->unk_006 + 1;
+                wk->routine_2 = wk->routine_2 + 1;
                 if (wk->unk_022 == 3) {
-                    wk->unk_088 = 0x16;
-                    wk->unk_02C = model_work;
+                    wk->model_id = 0x16;
+                    wk->model = model_work;
                 }
                 if (wk->unk_022 >= 4) {
                     wk->unk_023 = wk->unk_023 + 6;
-                    wk->unk_088 = wk->unk_023;
-                    wk->unk_02C = model_work;
+                    wk->model_id = wk->unk_023;
+                    wk->model = model_work;
                 }
             case 1:
                 f = 0.5f;
                 if (scroll_work.f3E_s8 < 3) {
                     break;
                 }
-                wk->unk_006 = wk->unk_006 + 1;
+                wk->routine_2 = wk->routine_2 + 1;
             case 2:
                 b = M2C_FIELD(wk, f32 *, 0x100);
                 f = b + ((1.0f - b) * (f32)scroll_work.f42_s16) / 12.0f;
                 if (scroll_work.f3E_s8 < 4) {
                     break;
                 }
-                wk->unk_006 = wk->unk_006 + 1;
+                wk->routine_2 = wk->routine_2 + 1;
                 break;
             case 3:
                 break;
             }
         } else {
-            switch (wk->unk_006) {
+            switch (wk->routine_2) {
             case 0:
-                wk->unk_006 = wk->unk_006 + 1;
+                wk->routine_2 = wk->routine_2 + 1;
             case 1:
                 f = M2C_FIELD(wk, f32 *, 0x100);
                 if (scroll_work.f3E_s8 < 3) {
                     break;
                 }
-                wk->unk_006 = wk->unk_006 + 1;
+                wk->routine_2 = wk->routine_2 + 1;
             case 2:
                 f = M2C_FIELD(wk, f32 *, 0x100) - 0.1f * ((f32)scroll_work.f42_s16 / 12.0f);
                 if (scroll_work.f3E_s8 < 4) {
                     break;
                 }
-                wk->unk_006 = wk->unk_006 + 1;
+                wk->routine_2 = wk->routine_2 + 1;
             case 3:
                 f = M2C_FIELD(wk, f32 *, 0x100) - 0.1f;
                 break;
@@ -132,26 +132,26 @@ void st07_01_move(PLW *wk) {
         }
         break;
     }
-    wk->scale_z = f;
-    wk->scale_y = f;
-    wk->scale_x = f;
+    wk->color_b = f;
+    wk->color_g = f;
+    wk->color_r = f;
     if (wk->unk_022 == 4) {
         if (scroll_work.f06_s16 < 0) {
-            wk->unk_030 = -wk->unk_054;
-            wk->unk_084 = -wk->unk_074;
-            wk->unk_088 = wk->unk_023;
-            wk->unk_02C = model_work;
+            wk->pos3d_x = -wk->unk_054;
+            wk->rot_z = -wk->unk_074;
+            wk->model_id = wk->unk_023;
+            wk->model = model_work;
         } else {
-            wk->unk_030 = wk->unk_054;
-            wk->unk_084 = wk->unk_074;
-            wk->unk_088 = wk->unk_023 + 3;
-            wk->unk_02C = model_work;
+            wk->pos3d_x = wk->unk_054;
+            wk->rot_z = wk->unk_074;
+            wk->model_id = wk->unk_023 + 3;
+            wk->model = model_work;
         }
         wk->disp_flags |= 1;
         if (wk->timer2 != 0) {
             wk->disp_flags |= 4;
             wk->timer2 = wk->timer2 - 1;
-            wk->unk_080 = wk->unk_084 * flSin((3.1415927f * (9.0f * (f32)wk->timer2)) / 180.0f);
+            wk->rot_y = wk->rot_z * flSin((3.1415927f * (9.0f * (f32)wk->timer2)) / 180.0f);
         } else {
             st07_01_check_sub(wk, &player_work[0]);
             st07_01_check_sub(wk, &player_work[1]);
@@ -165,11 +165,11 @@ void st07_02_move(PLW *arg0) {
     s8 temp_a1;
 
     if (Sys->unk_03B[0xC6] < 2) {
-        temp_a1 = arg0->unk_004;
+        temp_a1 = arg0->routine_0;
         switch (temp_a1) {                          /* irregular */
         case 0:
             if (scroll_work.a[0x3d] >= 2) {
-                arg0->unk_004 = (s8) (temp_a1 + 1);
+                arg0->routine_0 = (s8) (temp_a1 + 1);
                 arg0->disp_flags = 0x20;
                 arg0->timer = 0x3E8;
             case 1:
@@ -180,7 +180,7 @@ void st07_02_move(PLW *arg0) {
                 }
                 arg0->alpha = (f32) (0.3f + ((0.7f * (f32) arg0->timer) / 1000.0f));
                 if (scroll_work.a[0x3d] >= 3) {
-                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 case 2:
                     arg0->alpha = 0.3f;
                     return;
@@ -189,7 +189,7 @@ void st07_02_move(PLW *arg0) {
             break;
         }
     } else {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         Push_work(arg0);
     }
 }
@@ -223,51 +223,51 @@ void st07_04_move(PLW *wk) {
     s8 *e;
     s16 c;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
+        wk->routine_0++;
         wk->unk_08F = Sys->unk_03B[0xC6];
         wk->timer2 = 8;
         if (Sys->unk_03B[0xD9] != 0) {
-            wk->unk_088 = 0x52;
-            wk->unk_02C = model_work;
+            wk->model_id = 0x52;
+            wk->model = model_work;
         } else {
-            wk->unk_088 = Sys->unk_03B[0xC6] + 0x4E;
-            wk->unk_02C = model_work;
+            wk->model_id = Sys->unk_03B[0xC6] + 0x4E;
+            wk->model = model_work;
         }
     case 1:
         if (++wk->timer < 0x78) {
             break;
         }
-        wk->unk_004++;
+        wk->routine_0++;
         wk->timer = 0;
-        wk->unk_088 = 0x53;
-        wk->unk_02C = model_work;
+        wk->model_id = 0x53;
+        wk->model = model_work;
     case 2:
         if (++wk->timer < 6) {
             break;
         }
-        wk->unk_004++;
+        wk->routine_0++;
         wk->timer = 0;
-        wk->unk_088 = 0x54;
-        wk->unk_02C = model_work;
+        wk->model_id = 0x54;
+        wk->model = model_work;
     case 3:
         if (++wk->timer < 6) {
             break;
         }
-        wk->unk_004++;
+        wk->routine_0++;
         wk->timer = 0;
         wk->timer2 = 8;
-        wk->unk_088 = 0x55;
-        wk->unk_02C = model_work;
+        wk->model_id = 0x55;
+        wk->model = model_work;
     case 4:
         if (++wk->timer < 0x78) {
             break;
         }
-        wk->unk_004++;
+        wk->routine_0++;
         wk->timer = 0xC;
-        wk->unk_088 = 0x20;
-        wk->unk_02C = model_work;
+        wk->model_id = 0x20;
+        wk->model = model_work;
     case 5:
         if (--wk->timer != 0) {
             break;
@@ -284,21 +284,21 @@ void st07_04_move(PLW *wk) {
                 c = c + Sys->unk_03B[0xC6];
             }
         }
-        wk->unk_088 = c;
-        wk->unk_02C = model_work;
+        wk->model_id = c;
+        wk->model = model_work;
         wk->timer = e[1] * e[3];
         wk->timer2 = e[2];
         break;
     }
     if (Sys->unk_03B[0xC6] != (u8)wk->unk_08F) {
-        wk->unk_004 = 0;
+        wk->routine_0 = 0;
         wk->timer = 0;
     }
     if (wk->timer2 != 0) {
-        wk->unk_034 = wk->unk_058 + 10.0f * (f32)(((s16)wk->timer2 & 1) * 2 - 1);
+        wk->pos3d_y = wk->unk_058 + 10.0f * (f32)(((s16)wk->timer2 & 1) * 2 - 1);
         wk->timer2--;
     } else {
-        wk->unk_034 = wk->unk_058;
+        wk->pos3d_y = wk->unk_058;
     }
 }
 
@@ -307,29 +307,29 @@ void st07_05_move(PLW *arg0) {
     s16 temp_v1;
     s8 temp_a1;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     switch (temp_a1) {                              /* irregular */
     case 0:
         if (Sys->unk_03B[0xC6] < 2) {
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
             return;
         }
-        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->routine_0 = (s8) (temp_a1 + 1);
     case 1:
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
         if (scroll_work.f3E_s8 >= 3) {
             temp_v1 = arg0->timer - 1;
             arg0->timer = temp_v1;
             if ((s16) temp_v1 == 0) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 arg0->disp_flags = 3;
-                arg0->unk_07C_bits = 0x43200000;
+                arg0->rot_x_bits = 0x43200000;
                 if (arg0->unk_022 != 0) {
                     arg0->disp_flags = 0;
                 }
             case 2:
                 if ((scroll_work.f3E_s8 >= 4) && (arg0->unk_022 != 0)) {
-                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 }
             }
         }
@@ -347,10 +347,10 @@ void st07_06_move(void *arg0) {
     s8 temp_a1;
 
     if (Sys->unk_03B[0xC6] < 2) {
-        temp_a1 = wk->unk_004;
+        temp_a1 = wk->routine_0;
         switch (temp_a1) {                          /* irregular */
         case 0:
-            wk->unk_004 = (s8) (temp_a1 + 1);
+            wk->routine_0 = (s8) (temp_a1 + 1);
             wk->timer = 0x3E8;
             M2C_FIELD(arg0, s16 *, 0x88) = (s16) (M2C_FIELD(arg0, s8 *, 0x23) - 0xA);
             M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
@@ -368,7 +368,7 @@ void st07_06_move(void *arg0) {
                 M2C_FIELD(arg0, f32 *, 0x68) = temp_f0;
                 M2C_FIELD(arg0, f32 *, 0x64) = temp_f0;
                 if (scroll_work.a[0x3d] >= 3) {
-                    wk->unk_004 = (s8) (wk->unk_004 + 1);
+                    wk->routine_0 = (s8) (wk->routine_0 + 1);
                     wk->disp_flags = 0;
                     M2C_FIELD(arg0, s16 *, 0x88) = (s16) M2C_FIELD(arg0, s8 *, 0x23);
                     M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
@@ -427,43 +427,43 @@ void st07_08_move(void *arg0) {
     PLW *wk = arg0;
     f32 s;
 
-    if (wk->unk_004 == 0) {
+    if (wk->routine_0 == 0) {
         if (Sys->unk_03B[0xC6] < 2) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             return;
         }
         wk->disp_flags = 0x401;
         s = 0.5f;
         if (scroll_work.f3E_s8 < 2) {
-            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
+            wk->pos3d_x = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
         } else {
-            wk->unk_004++;
-            wk->unk_030 = wk->unk_054;
+            wk->routine_0++;
+            wk->pos3d_x = wk->unk_054;
             wk->disp_flags = 0x400;
         }
     } else {
-        switch (wk->unk_005) {
+        switch (wk->routine_1) {
         case 0:
             s = 0.5f;
             if (scroll_work.f3E_s8 < 3) {
                 break;
             }
-            wk->unk_005++;
+            wk->routine_1++;
         case 1:
             s = 0.5f + (0.5f * (f32)scroll_work.f42_s16) / 12.0f;
             if (scroll_work.f3E_s8 < 4) {
                 break;
             }
-            wk->unk_005++;
+            wk->routine_1++;
         case 2:
             s = 1.0f;
             wk->disp_flags = 0;
             break;
         }
     }
-    wk->scale_z = s;
-    wk->scale_y = s;
-    wk->scale_x = s;
+    wk->color_b = s;
+    wk->color_g = s;
+    wk->color_r = s;
 }
 
 extern s8 st07_s005_chr[];
@@ -481,14 +481,14 @@ void st07_09_move(void *arg0) {
     s32 max;
     s32 r;
 
-    if (wk->unk_004 == 0) {
+    if (wk->routine_0 == 0) {
         if (Sys->unk_03B[0xC6] < 2) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         } else if (scroll_work.f3E_s8 < 2) {
-            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
+            wk->pos3d_x = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
         } else {
-            wk->unk_004++;
-            wk->unk_030 = wk->unk_054;
+            wk->routine_0++;
+            wk->pos3d_x = wk->unk_054;
         }
     } else {
     n = wk->timer / 6;
@@ -526,13 +526,13 @@ void st07_09_move(void *arg0) {
             }
         }
         if (st == 4) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
     } else {
         chr = *(st07_s005_chr + m + n * 15 + st * 3);
     }
-    wk->unk_088 = chr;
-    wk->unk_02C = model_work;
+    wk->model_id = chr;
+    wk->model = model_work;
     }
 }
 
@@ -547,31 +547,31 @@ void st07_0a_move(void *arg0) {
     s32 t;
 
     if (scroll_work.f06_s16 > ctl[0]) {
-        wk->unk_024 = 1;
+        wk->obj_prio = 1;
         *(st07_vec3 *)&wk->unk_054 = st07_s036_pos[wk->unk_022];
-        *(st07_vec3 *)&wk->unk_030 = *(st07_vec3 *)&wk->unk_054;
+        *(st07_vec3 *)&wk->pos3d_x = *(st07_vec3 *)&wk->unk_054;
         *(st07_vec3 *)&wk->unk_070 = st07_s036_ang[ctl[1]];
-        *(st07_vec3 *)&wk->unk_07C = *(st07_vec3 *)&wk->unk_070;
+        *(st07_vec3 *)&wk->rot_x = *(st07_vec3 *)&wk->unk_070;
     } else {
-        wk->unk_024 = -1;
+        wk->obj_prio = -1;
         *(st07_vec3 *)&wk->unk_054 = st07_s036_pos[wk->unk_022 + 6];
-        *(st07_vec3 *)&wk->unk_030 = *(st07_vec3 *)&wk->unk_054;
+        *(st07_vec3 *)&wk->pos3d_x = *(st07_vec3 *)&wk->unk_054;
         *(st07_vec3 *)&wk->unk_070 = st07_s036_ang[ctl[2]];
-        *(st07_vec3 *)&wk->unk_07C = *(st07_vec3 *)&wk->unk_070;
+        *(st07_vec3 *)&wk->rot_x = *(st07_vec3 *)&wk->unk_070;
     }
-    if (wk->unk_004 == 0) {
+    if (wk->routine_0 == 0) {
         if (Sys->unk_03B[0xC6] < 2) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             return;
         }
         wk->disp_flags = 0xF;
         if (scroll_work.f3E_s8 < 2) {
-            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * (wk->unk_024 * 2));
+            wk->pos3d_x = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * (wk->obj_prio * 2));
             return;
         }
-        wk->unk_004++;
+        wk->routine_0++;
         wk->disp_flags |= 0x10;
-        wk->unk_048 = wk->unk_04C = wk->unk_050 = 1.0f;
+        wk->scale_x = wk->scale_y = wk->scale_z = 1.0f;
         wk->step = (u8)wk->unk_021 % 8;
         return;
     }
@@ -585,13 +585,13 @@ void st07_0a_move(void *arg0) {
     t = wk->timer2;
     if (t != 0) {
         if (!((s16)t & 4)) {
-            wk->unk_04C = 0.85f + 0.15f * (f32)((s16)t & 1);
+            wk->scale_y = 0.85f + 0.15f * (f32)((s16)t & 1);
         }
         wk->timer2--;
     } else {
-        wk->unk_034 = wk->unk_058;
+        wk->pos3d_y = wk->unk_058;
     }
-    wk->unk_088 = wk->unk_023 + wk->step;
+    wk->model_id = wk->unk_023 + wk->step;
     M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
 }
 
@@ -599,22 +599,22 @@ void st07_0b_move(void *arg0);
 void st07_0b_move(void *arg0) {
     PLW *wk = arg0;
 
-    if (wk->unk_004 == 0) {
+    if (wk->routine_0 == 0) {
         if (Sys->unk_03B[0xC6] < 2) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             return;
         }
         if (scroll_work.f3E_s8 < 2) {
-            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * (((wk->unk_022 / 3) * 2 - 1) * 2));
+            wk->pos3d_x = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * (((wk->unk_022 / 3) * 2 - 1) * 2));
         } else {
-            wk->unk_004++;
-            wk->unk_030 = wk->unk_054;
+            wk->routine_0++;
+            wk->pos3d_x = wk->unk_054;
         }
     }
-    if (wk->unk_005 == 0) {
+    if (wk->routine_1 == 0) {
         if (wk->unk_022 % 3 < player_work[1 - wk->unk_022 / 3].unk_518[0x16] || (Sys->unk_03B[0xCB] & (1 << (wk->unk_022 / 3)))) {
-            wk->unk_005++;
-            wk->unk_088 = wk->unk_023 + 1;
+            wk->routine_1++;
+            wk->model_id = wk->unk_023 + 1;
             M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
         }
     }
@@ -658,24 +658,24 @@ void st07_0c_move(void *arg0) {
     PLW *wk = arg0;
     s8 st;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
         if (Sys->unk_03B[0xC6] < 2) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             break;
         }
-        wk->unk_004 = st + 1;
+        wk->routine_0 = st + 1;
         wk->disp_flags = 7;
         st07_0c_pull_sub((s32)wk, wk->unk_022 * 2);
         st07_0c_pull_sub((s32)wk, wk->unk_022 * 2 + 1);
         /* fallthrough */
     case 1:
         if (scroll_work.f3E_s8 < 2) {
-            wk->unk_030 = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
+            wk->pos3d_x = wk->unk_054 + (f32)((0x32 - scroll_work.f40_s16) * ((((wk->unk_022 & 1) * 2) - 1) * 2));
         } else {
-            wk->unk_004++;
-            wk->unk_030 = wk->unk_054;
+            wk->routine_0++;
+            wk->pos3d_x = wk->unk_054;
         }
         break;
     case 2:
@@ -687,10 +687,10 @@ void st07_0c_move(void *arg0) {
             } else if (wk->timer != 0) {
                 wk->timer--;
             }
-            wk->unk_030 = stg_tblmove_calc(st07_s030_pos_x, 360, wk->timer, 3);
-            wk->unk_038 = stg_tblmove_calc(st07_s030_pos_z, 360, wk->timer, 3);
-            wk->unk_07C = stg_tblmove_calc(st07_s030_ang_x, 360, wk->timer, 3);
-            wk->unk_080 = stg_tblmove_calc(st07_s030_ang_y, 360, wk->timer, 3);
+            wk->pos3d_x = stg_tblmove_calc(st07_s030_pos_x, 360, wk->timer, 3);
+            wk->pos3d_z = stg_tblmove_calc(st07_s030_pos_z, 360, wk->timer, 3);
+            wk->rot_x = stg_tblmove_calc(st07_s030_ang_x, 360, wk->timer, 3);
+            wk->rot_y = stg_tblmove_calc(st07_s030_ang_y, 360, wk->timer, 3);
         } else {
             if (player_work[0].pos_x < 160 || player_work[1].pos_x < 160) {
                 if (wk->timer != 319) {
@@ -699,10 +699,10 @@ void st07_0c_move(void *arg0) {
             } else if (wk->timer != 0) {
                 wk->timer--;
             }
-            wk->unk_030 = stg_tblmove_calc(st07_s028_pos_x, 480, wk->timer, 3);
-            wk->unk_038 = stg_tblmove_calc(st07_s028_pos_z, 480, wk->timer, 3);
-            wk->unk_07C = stg_tblmove_calc(st07_s028_ang_x, 480, wk->timer, 3);
-            wk->unk_080 = stg_tblmove_calc(st07_s028_ang_y, 480, wk->timer, 3);
+            wk->pos3d_x = stg_tblmove_calc(st07_s028_pos_x, 480, wk->timer, 3);
+            wk->pos3d_z = stg_tblmove_calc(st07_s028_pos_z, 480, wk->timer, 3);
+            wk->rot_x = stg_tblmove_calc(st07_s028_ang_x, 480, wk->timer, 3);
+            wk->rot_y = stg_tblmove_calc(st07_s028_ang_y, 480, wk->timer, 3);
         }
         break;
     }
@@ -742,11 +742,11 @@ void st07_0f_move(PLW *arg0) {
     if (Sys->unk_03B[0xC6] < 2) {
         var_f0 = 0.5f;
         arg0->disp_flags = 0x400;
-        temp_a1 = arg0->unk_004;
+        temp_a1 = arg0->routine_0;
         switch (temp_a1) {                          /* irregular */
         case 0:
             if (scroll_work.a[0x3D] >= 2) {
-                arg0->unk_004 = (s8) (temp_a1 + 1);
+                arg0->routine_0 = (s8) (temp_a1 + 1);
                 arg0->timer = 0x3E8;
             case 1:
                 temp_v1 = arg0->timer - 1;
@@ -756,7 +756,7 @@ void st07_0f_move(PLW *arg0) {
                 }
                 var_f0 = 1.0f - ((0.5f * (f32) arg0->timer) / 1000.0f);
                 if (scroll_work.a[0x3D] >= 3) {
-                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                 case 2:
                     var_f0 = 1.0f;
                     arg0->disp_flags = 0;
@@ -765,9 +765,9 @@ void st07_0f_move(PLW *arg0) {
             break;
         }
         arg0->disp_flags = (s32) (arg0->disp_flags | 1);
-        arg0->scale_z = var_f0;
-        arg0->scale_y = var_f0;
-        arg0->scale_x = var_f0;
+        arg0->color_b = var_f0;
+        arg0->color_g = var_f0;
+        arg0->color_r = var_f0;
     } else {
         arg0->disp_flags = 1;
     }

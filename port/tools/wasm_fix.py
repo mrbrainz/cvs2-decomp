@@ -236,7 +236,7 @@ PET1E_MV = (('mv00', '72', 'wk'), ('mv01', '117', 'wk'), ('mv03', '168', 'wk'), 
             ('mv09', '356', 'wk'), ('mv0a', '379', 'arg0'), ('mv0b', '423', 'wk'), ('mv0c', '445', 'wk'))
 SHORT_CALLS = {'dm': (('gp_fko_sub(atk, def->hit_atk)', 'gp_fko_sub(atk, def->hit_atk, keep)'),),
                'cmd': (('    chg_ck_move(arg0);', '    chg_ck_move(arg0, arg1, arg2);'),),
-               'pet1e': (('pet1e_jmp_tbl__48[wk->unk_004](wk);', 'pet1e_jmp_tbl__48[wk->unk_004](wk, temp_a1, temp_a2);'),)
+               'pet1e': (('pet1e_jmp_tbl__48[wk->routine_0](wk);', 'pet1e_jmp_tbl__48[wk->routine_0](wk, temp_a1, temp_a2);'),)
                + tuple(('void pet1e_%s(PLW *wk) {' % mv, 'void pet1e_%s(PLW *wk, PLW *arg1) {' % mv)
                        for mv, _, p0 in PET1E_MV if p0 == 'wk')
                + tuple(('pet1e_%s_jmp__%s[' % (mv, n), None, p0) for mv, n, p0 in PET1E_MV)}

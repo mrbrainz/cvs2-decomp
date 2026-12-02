@@ -95,13 +95,13 @@ void st01_04_move(PLW *wk);
 void st01_04_move(PLW *wk) {
     s16 time;
     wk->disp_flags = 5;
-    wk->unk_080 = scroll_work.v_f32[18];
+    wk->rot_y = scroll_work.v_f32[18];
     time = ++wk->timer;
     if (time >= 0x30) {
         wk->timer = 0;
     }
-    wk->unk_088 = wk->unk_023 + wk->timer / 8;
-    wk->unk_02C = model_work;
+    wk->model_id = wk->unk_023 + wk->timer / 8;
+    wk->model = model_work;
 }
 
 extern f32 st01_05_limit_tbl[2];

@@ -123,10 +123,10 @@ void EndingNameSet(PLW *wk, s32 pl) {
     n = no2code((s32)name, (u8 *)buf);
     name = buf;
     if (n <= wk->unk_023) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         return;
     }
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     cnt = wk->unk_023;
     if (cnt != 0) {
         for (i = 0; i < (s8)cnt; i++) {

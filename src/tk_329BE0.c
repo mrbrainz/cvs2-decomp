@@ -186,17 +186,17 @@ static void tk_eff_mv2(PLW *arg0) {
     u8 *temp_s0;
 
     temp_s0 = (u8 *)arg0->link;
-    switch (arg0->unk_005) {
+    switch (arg0->routine_1) {
     case 0:
-        arg0->unk_005 += 1;
-        *(s32 *)&arg0->unk_030 = 0xC31A0000;
+        arg0->routine_1 += 1;
+        *(s32 *)&arg0->pos3d_x = 0xC31A0000;
         netInit_Cursor(arg0);
         /* fallthrough */
     case 1:
     case 2:
-        arg0->unk_034 = cursor_pos__116[temp_s0[8]];
+        arg0->pos3d_y = cursor_pos__116[temp_s0[8]];
         if (temp_s0[0xC] != 0) {
-            arg0->unk_005 = 3;
+            arg0->routine_1 = 3;
             netInit_Cursor(arg0);
             return;
         }
@@ -213,15 +213,15 @@ extern s8 dialog_act;
 extern s8 Shot_ptr;
 extern f32 eff01_cursol_y[][5];
 static void tk_eff_mv3_0032A210(PLW *arg0) {
-    arg0->unk_034 = eff01_cursol_y[arg0->unk_020][*(u8 *)arg0->link];
-    if ((TASK_ACT_FLAG == 0) && (dialog_act == 0) && (arg0->unk_005 < 3) && (Shot_ptr != 0)) {
-        arg0->unk_005 = 3;
+    arg0->pos3d_y = eff01_cursol_y[arg0->unk_020][*(u8 *)arg0->link];
+    if ((TASK_ACT_FLAG == 0) && (dialog_act == 0) && (arg0->routine_1 < 3) && (Shot_ptr != 0)) {
+        arg0->routine_1 = 3;
         netInit_Cursor(arg0);
     }
-    switch (arg0->unk_005) {
+    switch (arg0->routine_1) {
     case 0:
-        arg0->unk_005 += 1;
-        *(s32 *)&arg0->unk_030 = 0xC31A0000;
+        arg0->routine_1 += 1;
+        *(s32 *)&arg0->pos3d_x = 0xC31A0000;
         netInit_Cursor(arg0);
         /* fallthrough */
     case 1:
@@ -241,55 +241,55 @@ extern u16 wait_join;
 static void tk_eff_mv7(PLW *arg0);
 static void tk_eff_mv7(PLW *arg0)
 {
-  switch (arg0->unk_004)
+  switch (arg0->routine_0)
   {
     case 0:
-      arg0->unk_004 = arg0->unk_004 + 1;
+      arg0->routine_0 = arg0->routine_0 + 1;
 
     case 1:
-      switch (arg0->unk_08C)
+      switch (arg0->pl_slot)
     {
       case 0:
         if (COM_R_No_1 == 3)
       {
         if (wait_join > 1)
         {
-          arg0->unk_002 = 1;
+          arg0->disp_on = 1;
         }
         else
         {
-          arg0->unk_002 = 0;
+          arg0->disp_on = 0;
         }
       }
       else
         if (wait_join != 0)
       {
-        arg0->unk_002 = 1;
+        arg0->disp_on = 1;
       }
       else
       {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
       }
         break;
 
       case 1:
 
       case 2:
-        if (LOBBY_JOIN[arg0->unk_08C] != 0)
+        if (LOBBY_JOIN[arg0->pl_slot] != 0)
       {
-        arg0->unk_002 = 1;
+        arg0->disp_on = 1;
       }
       else
       {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
       }
         break;
         return;
 
     }
 
-      *((f32 *) (((s8 *) arg0) + 0x30)) = pppos_tbl[arg0->unk_08C][0];
-      *((f32 *) (((s8 *) arg0) + 0x34)) = pppos_tbl[arg0->unk_08C][1];
+      *((f32 *) (((s8 *) arg0) + 0x30)) = pppos_tbl[arg0->pl_slot][0];
+      *((f32 *) (((s8 *) arg0) + 0x34)) = pppos_tbl[arg0->pl_slot][1];
       *((s32 *) (((s8 *) arg0) + 0x38)) = 0x40000000;
 
   }

@@ -300,12 +300,12 @@ void combo_nando(PLW *wk);
 void combo_nando(PLW *wk) {
     PLW *em = wk->opp;
 
-    if (nando_check_ck(wk) == 0 && wk->combo_cnt >= 2 && em->unk_004 == 1) {
-        switch (em->unk_005) {
+    if (nando_check_ck(wk) == 0 && wk->combo_cnt >= 2 && em->routine_0 == 1) {
+        switch (em->routine_1) {
         default:
             return;
         case 0:
-            if (em->unk_006 == 7 && em->unk_006 == 5) {
+            if (em->routine_2 == 7 && em->routine_2 == 5) {
                 nando_calc(2);
             }
             break;

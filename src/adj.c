@@ -220,45 +220,45 @@ extern f32 adj_model_011_pos[][2];
 void adj_model_001(void *arg0);
 void adj_model_001(void *arg0) {
     PLW *wk = (PLW *)arg0;
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     f32 f;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 0x406;
         *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(op_argb_tbl + 8);
-        wk->unk_07C = 360.0f;
-        wk->unk_080 = 360.0f;
+        wk->rot_x = 360.0f;
+        wk->rot_y = 360.0f;
         wk->timer = 10;
-        f = wk->unk_07C;
+        f = wk->rot_x;
         wk->unk_070 = f / (f32)wk->timer;
-        f = wk->unk_080;
+        f = wk->rot_y;
         wk->unk_074 = f / (f32)wk->timer;
-        wk->unk_030 = 50.0f;
-        wk->unk_034 = 30.0f;
-        wk->unk_038 = 150.0f;
+        wk->pos3d_x = 50.0f;
+        wk->pos3d_y = 30.0f;
+        wk->pos3d_z = 150.0f;
         wk->unk_054 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
         wk->unk_058 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
         wk->unk_05C = -880.0f;
-        wk->unk_054 = (wk->unk_054 - wk->unk_030) / (f32)wk->timer;
-        wk->unk_058 = (wk->unk_058 - wk->unk_034) / (f32)wk->timer;
-        wk->unk_05C = (wk->unk_05C - wk->unk_038) / (f32)wk->timer;
+        wk->unk_054 = (wk->unk_054 - wk->pos3d_x) / (f32)wk->timer;
+        wk->unk_058 = (wk->unk_058 - wk->pos3d_y) / (f32)wk->timer;
+        wk->unk_05C = (wk->unk_05C - wk->pos3d_z) / (f32)wk->timer;
     case 1:
         if (op_dead_check(wk) == 0) {
             wk->timer--;
             if (wk->timer <= 0) {
-                wk->unk_004++;
-                wk->unk_080 = 0.0f;
-                wk->unk_07C = 0.0f;
+                wk->routine_0++;
+                wk->rot_y = 0.0f;
+                wk->rot_x = 0.0f;
                 wk->timer2 = 0;
-                wk->unk_038 = -880.0f;
+                wk->pos3d_z = -880.0f;
             } else {
-                wk->unk_07C = wk->unk_07C - wk->unk_070;
-                wk->unk_080 = wk->unk_080 - wk->unk_074;
-                wk->unk_030 = wk->unk_030 + wk->unk_054;
-                wk->unk_034 = wk->unk_034 + wk->unk_058;
-                wk->unk_038 = wk->unk_038 + wk->unk_05C;
+                wk->rot_x = wk->rot_x - wk->unk_070;
+                wk->rot_y = wk->rot_y - wk->unk_074;
+                wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+                wk->pos3d_y = wk->pos3d_y + wk->unk_058;
+                wk->pos3d_z = wk->pos3d_z + wk->unk_05C;
             }
         }
         break;
@@ -268,10 +268,10 @@ void adj_model_001(void *arg0) {
             if (wk->timer2 > 0x168) {
                 wk->timer2 = 0;
             }
-            wk->unk_07C = wk->timer2 * 2;
-            wk->unk_080 = wk->timer2;
-            wk->unk_030 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
-            wk->unk_034 = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
+            wk->rot_x = wk->timer2 * 2;
+            wk->rot_y = wk->timer2;
+            wk->pos3d_x = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][0];
+            wk->pos3d_y = adj_model_011_pos[*(s16 *)((u8 *)Sys + 0xC)][1];
         }
         break;
     case 0x63:
@@ -288,13 +288,13 @@ void adj_model_002(void *arg0);
 void adj_model_002(void *arg0) {
     typedef struct { f32 x, y, z; } V3L;
     PLW *wk = (PLW *)arg0;
-    s8 st = wk->unk_004;
+    s8 st = wk->routine_0;
     u16 sw;
 
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
         wk->disp_flags |= 0x420;
         *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
         *(V3L *)((u8 *)wk + 0x30) = *(V3L *)(op_p3_tbl + 0x24);
@@ -312,32 +312,32 @@ void adj_model_002(void *arg0) {
                 sw = op_swdata();
                 if (sw & 1) {
                     if (wk->unk_020 == 0) {
-                        wk->unk_004 = 2;
+                        wk->routine_0 = 2;
                     }
                 }
                 if (sw & 2) {
                     if (wk->unk_020 == 1) {
-                        wk->unk_004 = 2;
+                        wk->routine_0 = 2;
                     }
                 }
                 if (sw & 4) {
                     if (wk->unk_020 == 2) {
-                        wk->unk_004 = 2;
+                        wk->routine_0 = 2;
                     }
                 }
                 if (sw & 8) {
                     if (wk->unk_020 == 3) {
-                        wk->unk_004 = 2;
+                        wk->routine_0 = 2;
                     }
                 }
             } else {
-                wk->unk_005 = 0;
+                wk->routine_1 = 0;
                 *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)(op_argb_tbl + 0);
             }
         }
         break;
     case 2:
-        wk->unk_004 = 1;
+        wk->routine_0 = 1;
         switch (wk->unk_020) {
         case 0:
             if (display_adjust_buff[1] > -10) {
@@ -360,17 +360,17 @@ void adj_model_002(void *arg0) {
             }
             return;
         }
-        wk->unk_004 = 3;
+        wk->routine_0 = 3;
         display_set01(wk);
     case 3:
         wk->timer++;
         if (wk->timer > 0x1E) {
-            wk->unk_004 = 1;
+            wk->routine_0 = 1;
             wk->timer = 0;
             *(V3L *)((u8 *)wk + 0x30) = *(V3L *)(op_p3_tbl + 0x24);
         } else {
-            wk->unk_030 = wk->unk_030 + wk->unk_054;
-            wk->unk_034 = wk->unk_034 + wk->unk_058;
+            wk->pos3d_x = wk->pos3d_x + wk->unk_054;
+            wk->pos3d_y = wk->pos3d_y + wk->unk_058;
         }
         break;
     case 0x63:

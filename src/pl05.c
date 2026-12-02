@@ -31,7 +31,7 @@ void pl05_win1(PLW *wk) {
     if (Sys->unk_125 == 0) {
         wk->step += 1;
         wk->unk_3C2[0] = 0;
-        wk->unk_020 = (s8) wk->unk_1D9;
+        wk->unk_020 = (s8) wk->win_pose;
     }
 }
 
@@ -135,14 +135,14 @@ void pl05_atck(PLW *wk) {
 
     temp_a1 = (u8) wk->unk_1F8[0];
     if (temp_a1 == 0) {
-        wk->unk_1B7 = 0;
+        wk->crouch = 0;
         if ((u8) wk->unk_1F8[1] == 0) {
             pl05_np_tbl__106[wk->step](wk);
             return;
         }
         pl05_nk_tbl__107[wk->step](wk);
     } else if (temp_a1 == 1) {
-        wk->unk_1B7 = 1;
+        wk->crouch = 1;
         if ((u8) wk->unk_1F8[1] == 0) {
             pl05_sp_tbl__108[wk->step](wk);
             return;
@@ -314,12 +314,12 @@ void pl05_jatck_set(PLW *wk) {
     s32 var_a1;
 
     wk->step = 3;
-    temp_a3 = (u8) wk->unk_1F9;
+    temp_a3 = (u8) wk->is_kick;
     if ((temp_a3 == 0) && (wk->strength == 2) && (wk->lever_act & 2) && ((wk->ground_y + 0x30) < wk->pos_y)) {
         wk->unk_1F8[0] = 2;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 5;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 5;
         wk->step = 0;
         wk->vel_x = 0x54000;
         wk->acc_x = 0;
@@ -331,9 +331,9 @@ void pl05_jatck_set(PLW *wk) {
     }
     if ((temp_a3 != 0) && (wk->lever_act & 2) && ((wk->ground_y + 0x30) < wk->pos_y)) {
         wk->unk_1F8[0] = 2;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 5;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 5;
         wk->step = 0;
         switch (wk->strength) {
         case 0:
@@ -462,13 +462,13 @@ static s32 com_ground(s32 arg0) {
 s32 super3_ck(PLW *);
 static s32 com_tenpest(PLW *arg0) {
     if (cmd_6321463214p_check(arg0, (s16 *)((u8 *)arg0 + 0x308)) == 1) {
-        if ((super3_ck(arg0) == 1) && (arg0->unk_1D6 == 0) && (super_ok_ck(arg0) == 1)) {
+        if ((super3_ck(arg0) == 1) && (arg0->shell_cnt == 0) && (super_ok_ck(arg0) == 1)) {
             u8 temp_a1;
             pl_super_set(arg0);
             arg0->sp_id = 9;
             temp_a1 = arg0->opp_dir;
             arg0->dir = (s8) temp_a1;
-            arg0->unk_1AF = 1;
+            arg0->atck_flag = 1;
             arg0->strength = 2;
             pl_com_all_clr(arg0, temp_a1);
             return 1;
@@ -725,30 +725,30 @@ s32 em05_special_ck(PLW *wk) {
         } else {
             wk->unk_1F8[1] = 1;
         }
-        wk->unk_1AF = 0;
+        wk->atck_flag = 0;
         return 1;
     case 4:
-        if (wk->unk_157 != 0) goto ret0;
-        wk->unk_1AF = 0;
+        if (wk->air_flag != 0) goto ret0;
+        wk->atck_flag = 0;
         return 1;
     case 0:
     case 1:
     case 2:
-        if (wk->unk_157 != 0) goto ret0;
-        if (wk->unk_1D6 != 0) goto ret0;
+        if (wk->air_flag != 0) goto ret0;
+        if (wk->shell_cnt != 0) goto ret0;
         return 1;
     case 5:
-        if (wk->unk_157 == 0) goto ret0;
-        wk->unk_1AF = 0;
+        if (wk->air_flag == 0) goto ret0;
+        wk->atck_flag = 0;
         return 1;
     case 9:
-        if (wk->unk_157 != 0) goto ret0;
-        if (wk->unk_1D6 != 0) goto ret0;
+        if (wk->air_flag != 0) goto ret0;
+        if (wk->shell_cnt != 0) goto ret0;
         return em_super3_ck(wk);
     case 8:
     case 10:
-        if (wk->unk_157 != 0) goto ret0;
-        if (wk->unk_1D6 != 0) goto ret0;
+        if (wk->air_flag != 0) goto ret0;
+        if (wk->shell_cnt != 0) goto ret0;
         return em_super_ck(wk);
     }
 ret0:
@@ -861,7 +861,7 @@ void pl05_sp30();
 void pl05_sp30(PLW *wk) {
     PLW *hp_opp = wk->opp;
     wk->step += 1;
-    wk->unk_1AF = 0;
+    wk->atck_flag = 0;
     wk->unk_240[5] = 1;
     M2C_FIELD(wk, s16 *, 0x3C4) = (s16) hp_opp->pos_x;
     M2C_FIELD(wk, s32 *, 0x3C8) = 0xA;
@@ -934,7 +934,7 @@ void pl05_sp33(PLW *wk) {
     }
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
-        if (wk->unk_157 == 0) {
+        if (wk->air_flag == 0) {
             wk->step += 1;
             wk->disp_flags = 0;
             wk->alpha = 1.0f;
@@ -964,7 +964,7 @@ void pl05_sp40();
 void pl05_sp40(PLW *wk) {
     provoke_gauge_up();
     wk->step += 1;
-    wk->unk_1AF = 0;
+    wk->atck_flag = 0;
     pl_char_set(wk, 2, 9);
 }
 
@@ -977,7 +977,7 @@ void pl05_sp5(PLW *wk) {
 void pl05_sp50();
 void pl05_sp50(PLW *wk) {
     wk->step += 1;
-    wk->unk_1AF = 0;
+    wk->atck_flag = 0;
     provoke_gauge_up();
     wk->wait_timer = 0xF0;
     wk->vel_x = 0;
@@ -1097,7 +1097,7 @@ void pl05_sp70();
 void pl05_sp70(PLW *wk) {
     PLW *hp_opp = wk->opp;
     wk->step += 1;
-    wk->unk_1AF = 0;
+    wk->atck_flag = 0;
     wk->unk_240[5] = 1;
     M2C_FIELD(wk, s16 *, 0x3C4) = (s16) hp_opp->pos_x;
     M2C_FIELD(wk, s32 *, 0x3C8) = 0xA;

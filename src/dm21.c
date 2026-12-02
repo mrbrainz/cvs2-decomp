@@ -228,7 +228,7 @@ static void dm21_work_set(void) {
             }
             wk->move = dm21_work_move;
             wk->unk_023 = i;
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             dm21_work_ini(wk);
         }
         p += 4;
@@ -252,14 +252,14 @@ static void dm21_work_ini(PLW *wk) {
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_a2 + 0); }
     wk->disp_flags = 1;
     wk->acc_y = (s32) M2C_FIELD(temp_t2, s8 *, 0);
-    wk->unk_088 = (s16) wk->acc_y;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = (s16) wk->acc_y;
+    wk->model = model_work + 0x40;
     wk->timer = M2C_FIELD(temp_t1, s16 *, 0);
-    wk->unk_002 = M2C_FIELD(temp_t1, s8 *, 7);
+    wk->disp_on = M2C_FIELD(temp_t1, s8 *, 7);
 }
 
 static void dm21_work_move(PLW *wk) {
-    dm21_work_move_jp__156[wk->unk_004]();
+    dm21_work_move_jp__156[wk->routine_0]();
 }
 
 extern u8 dm21_set_tbl[];
@@ -270,8 +270,8 @@ void dm21_work_mov00(PLW *wk) {
     s16 t;
 
     if (Sys->unk_000[7] == 0) {
-        wk->unk_002 = 0;
-        wk->unk_004 += 1;
+        wk->disp_on = 0;
+        wk->routine_0 += 1;
         return;
     }
     temp_a3 = dm21_set_tbl + (wk->unk_023 * 4);
@@ -281,12 +281,12 @@ void dm21_work_mov00(PLW *wk) {
         wk->vel_x += 1;
         wk->timer = *(s16 *)(((s32 *)dm21_tbl)[M2C_FIELD(temp_a3, s8 *, 1)] + (wk->vel_x * 8));
         if (wk->timer < 0) {
-            wk->unk_002 = 0;
-            wk->unk_004 += 1;
+            wk->disp_on = 0;
+            wk->routine_0 += 1;
             return;
         }
     }
-    wk->unk_002 = M2C_FIELD(((((s32 *)dm21_tbl)[M2C_FIELD(temp_a3, s8 *, 1)]) + (wk->vel_x * 8)), s8 *, 7);
+    wk->disp_on = M2C_FIELD(((((s32 *)dm21_tbl)[M2C_FIELD(temp_a3, s8 *, 1)]) + (wk->vel_x * 8)), s8 *, 7);
 }
 
 void dm21_work_mov01(PLW *wk) {

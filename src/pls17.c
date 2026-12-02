@@ -94,7 +94,7 @@ void pls17_int(PLW *wk) {
     u8 *temp_v1;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
@@ -108,13 +108,13 @@ void pls17_int(PLW *wk) {
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void pls17_mov();
@@ -124,11 +124,11 @@ void pls17_mov(PLW *wk) {
 
     temp_s0 = wk->owner;
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
-    } else if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_a1 = temp_s0->unk_006, (temp_a1 != 7))) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
+    } else if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_a1 = temp_s0->routine_2, (temp_a1 != 7))) {
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
     } else {
         ef_char_move(wk);
         wk->pos_x = temp_s0->pos_x;
@@ -203,11 +203,11 @@ void pls17_mov2(PLW *wk) {
 
     temp_s0 = wk->owner;
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
-    } else if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_a1 = temp_s0->unk_006, (temp_a1 != 7))) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
+    } else if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_a1 = temp_s0->routine_2, (temp_a1 != 7))) {
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
     } else {
         ef_char_move(wk);
         wk->pos_x = temp_s0->pos_x;
@@ -269,8 +269,8 @@ static void pls17_move3(unsigned char *self)
 void pls17_int3();
 void pls17_int3(PLW *wk) {
     pls17_int(wk);
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
     wk->alpha_bits = 0x3F333333;
     wk->disp_flags = (s32) (wk->disp_flags | 0x20);
 }
@@ -362,12 +362,12 @@ void pls17_int4(PLW *wk) {
 
     temp_s1 = wk->owner;
     pls17_int(wk);
-    wk->unk_005 = 0;
+    wk->routine_1 = 0;
     wk->vel_x = (temp_s1->dir != 0) ? 0x64000 : -0x64000;
     if (temp_s1->dir != 0) {
-        var_a2 = (s32)(59.0f * temp_s1->unk_048);
+        var_a2 = (s32)(59.0f * temp_s1->scale_x);
     } else {
-        var_a2 = (s32)(-59.0f * temp_s1->unk_048);
+        var_a2 = (s32)(-59.0f * temp_s1->scale_x);
     }
     wk->pos_x += var_a2;
     ((u8 *)wk)[0x26] = 4;
@@ -384,7 +384,7 @@ void pls17_mov4(PLW *wk) {
         Push_work();
         return;
     }
-    pls17_jmp_mv4_tbl__181[wk->unk_005]();
+    pls17_jmp_mv4_tbl__181[wk->routine_1]();
     wk->disp_flags = (s32) temp_s0->disp_flags;
 }
 
@@ -397,15 +397,15 @@ void pls17_mv40(PLW *wk) {
     temp_s0 = wk->owner;
     temp_s2 = temp_s0->opp;
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_005 += 1;
+        wk->routine_1 += 1;
     }
     ef_char_move(wk);
     if (wk->frm_02 != 0) {
         wk->frm_02 = 0;
-        wk->unk_08C = temp_s2->slot;
+        wk->pl_slot = temp_s2->slot;
         wk->char_id = temp_s2->char_id;
         CpSnd_wk_vo_Req(wk, 0x2C);
-        wk->unk_08C = temp_s0->slot;
+        wk->pl_slot = temp_s0->slot;
         wk->char_id = temp_s0->char_id;
     }
     if (wk->frm_03 != 0) {
@@ -423,13 +423,13 @@ void pls17_mv41(PLW *wk) {
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
     if (temp_s1->frm_03 != 0) {
-        wk->unk_005 += 1;
+        wk->routine_1 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x31);
-        wk->unk_08C = temp_s1->slot;
+        wk->pl_slot = temp_s1->slot;
         wk->char_id = temp_s1->char_id;
         CpSnd_wk_vo_Req(wk, 0x2C);
-        wk->unk_08C = temp_s0->slot;
+        wk->pl_slot = temp_s0->slot;
         wk->char_id = temp_s0->char_id;
     }
 }
@@ -437,8 +437,8 @@ void pls17_mv41(PLW *wk) {
 void pls17_mv42();
 void pls17_mv42(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
     }
     ef_char_move();
 }
@@ -479,7 +479,7 @@ static void pls17_move5(void *a0)
 }
 
 void pls17_die(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     pls17_ers(wk);
 }
 

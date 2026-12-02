@@ -54,7 +54,7 @@ static void pls05_move(void *arg0)
 }
 
 void type00_move_00276410(PLW *wk) {
-    pls05_jmp_tbl__53[wk->unk_004]();
+    pls05_jmp_tbl__53[wk->routine_0]();
 }
 
 void type00_mov_002764E0();
@@ -64,7 +64,7 @@ void type00_int_00276430(PLW *wk) {
     u8 *temp_v1;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
@@ -72,22 +72,22 @@ void type00_int_00276430(PLW *wk) {
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->unk_002 = 1;
+    wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
     type00_mov_002764E0(wk, 1);
 }
 
 void type00_mov_002764E0(PLW *wk) {
-    type00_mov_tbl__63[wk->unk_005]();
+    type00_mov_tbl__63[wk->routine_1]();
 }
 
 void ty00_m00_00276500();
 void ty00_m00_00276500(PLW *wk) {
     ef_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_005 += 1;
+        wk->routine_1 += 1;
         wk->timer = 0x1E;
         wk->vel_x = 0;
         wk->acc_x = 0;
@@ -111,13 +111,13 @@ void ty00_m01_00276590(PLW *wk) {
     temp_a0 = wk->timer;
     wk->timer = (s16) (temp_a0 - 1);
     if (temp_a0 == 0) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
     }
 }
 
 void pls05_die(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     pls05_ers(wk);
 }
 

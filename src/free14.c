@@ -18,20 +18,20 @@ s32 efct14_set(void *arg0) {
         temp_v0_2->move = (void (*)(PLW *))free14_move;
         temp_v0_2->owner = arg0;
         temp_v0_2->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0_2->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        temp_v0_2->unk_08E = 0;
+        temp_v0_2->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0_2->is_square = 0;
         temp_v0_2->unk_020 = 0;
-        temp_v0_2->unk_000 = 1;
+        temp_v0_2->work_status = 1;
     }
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))free14_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        temp_v0->unk_08E = 0;
+        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->is_square = 0;
         temp_v0->unk_020 = 1;
-        temp_v0->unk_000 = 1;
+        temp_v0->work_status = 1;
     }
     return (s32) temp_v0;
 }
@@ -49,9 +49,9 @@ void free14_ps_set(PLW *wk) {
         temp_v0->owner = temp_s0;
         temp_v0->link = wk;
         temp_v0->char_id = (s8) temp_s0->char_id;
-        temp_v0->unk_08C = (s8) temp_s0->slot;
-        temp_v0->unk_08E = 0;
-        temp_v0->unk_000 = 1;
+        temp_v0->pl_slot = (s8) temp_s0->slot;
+        temp_v0->is_square = 0;
+        temp_v0->work_status = 1;
     }
 }
 
@@ -60,19 +60,19 @@ static void free14_move(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
-    wk->unk_024 = (s8) temp_a1->unk_024;
+    wk->obj_prio = (s8) temp_a1->obj_prio;
     if (wk->unk_020 == 0) {
-        wk->unk_08B = temp_a1->unk_08B - 1;
+        wk->sort_prio = temp_a1->sort_prio - 1;
     } else {
-        wk->unk_08B = temp_a1->unk_08B + 1;
+        wk->sort_prio = temp_a1->sort_prio + 1;
     }
     wk->disp_flags = temp_a1->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
-    wk->unk_048 *= 2.0f;
-    wk->unk_04C *= 2.0f;
+    wk->scale_x *= 2.0f;
+    wk->scale_y *= 2.0f;
     if (special_req_ck() == 0) {
-        free14_jmp_tbl__53[wk->unk_004](wk);
+        free14_jmp_tbl__53[wk->routine_0](wk);
     }
 }
 
@@ -83,15 +83,15 @@ static void free14_ps_move(PLW *wk) {
 
     temp_a1 = M2C_FIELD(wk, void **, 0x14);
     temp_v1 = M2C_FIELD(wk, void **, 0x18);
-    wk->unk_024 = (s8) temp_a1->unk_024;
-    wk->unk_08B = (s8) (temp_a1->unk_08B - 1);
+    wk->obj_prio = (s8) temp_a1->obj_prio;
+    wk->sort_prio = (s8) (temp_a1->sort_prio - 1);
     wk->disp_flags = (s32) temp_v1->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
-    wk->unk_048 *= 2.0f;
-    wk->unk_04C *= 2.0f;
+    wk->scale_x *= 2.0f;
+    wk->scale_y *= 2.0f;
     if (special_req_ck() == 0) {
-        free14_ps_jmp_tbl__65[wk->unk_004](wk);
+        free14_ps_jmp_tbl__65[wk->routine_0](wk);
     }
 }
 
@@ -106,7 +106,7 @@ void free14_int(PLW *wk) {
     f32 z;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     if (wk->unk_020 == 0) {
@@ -134,7 +134,7 @@ void free14_ps_int(PLW *wk) {
 
     temp_s1 = wk->owner;
     temp_s2 = wk->link;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s1->cd;
     wk->unk_022 = 0;
     free14_ps_char_set(wk);
@@ -146,8 +146,8 @@ void free14_ps_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void free14_mov(PLW *wk);
@@ -161,9 +161,9 @@ void free14_mov(PLW *wk) {
         Push_work();
         return;
     }
-    if (temp_s0->unk_004 >= 2) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
+    if (temp_s0->routine_0 >= 2) {
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
     } else if (wk->unk_020 == 0) {
         free14_char_set(wk);
     } else {
@@ -184,9 +184,9 @@ void free14_ps_mov(PLW *wk) {
         Push_work();
         return;
     }
-    if (temp_s0->unk_004 >= 2) {
-        wk->unk_004 += 1;
-        wk->unk_002 = 0;
+    if (temp_s0->routine_0 >= 2) {
+        wk->routine_0 += 1;
+        wk->disp_on = 0;
     } else {
         free14_ps_char_set(wk);
     }
@@ -195,7 +195,7 @@ void free14_ps_mov(PLW *wk) {
 }
 
 void free14_die(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     free14_ers(wk);
 }
 
@@ -213,9 +213,9 @@ static void free14_char_set(PLW *wk) {
     temp_a2 = temp_a3->cd->anim;
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
     if (temp_a3->frame->eff_no != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         if (wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move();
             }
         } else {
@@ -223,7 +223,7 @@ static void free14_char_set(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
 }
@@ -238,9 +238,9 @@ static void efct14_char_set(PLW *wk) {
     temp_a2 = temp_a3->cd->anim;
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
     if (temp_a3->frame->unk_13 != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         if (wk->unk_022 == (temp_v1 = temp_a3->frame->unk_13)) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move();
             }
         } else {
@@ -248,7 +248,7 @@ static void efct14_char_set(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32) temp_a3->frame->unk_13);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
 }
@@ -267,11 +267,11 @@ static void free14_ps_char_set(PLW *wk) {
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
 
     if (temp_t0->frame->eff_no != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         current = wk->unk_022;
         eff = temp_t0->frame->eff_no;
         if (current == eff) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move(wk);
             }
         } else {
@@ -279,7 +279,7 @@ static void free14_ps_char_set(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32)temp_t0->frame->eff_no);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
 }

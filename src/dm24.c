@@ -216,16 +216,16 @@ static void dm24_work_ini(PLW *wk) {
     temp_t2 = (void *) ((((s32 *)dm24_tbl)[M2C_FIELD(temp_v1, s8 *, 1)]) + (wk->vel_x * 8));
     wk->disp_flags = 0x421;
     temp_a3 = (u8 *)dm24_pos_tbl + (M2C_FIELD(temp_t2, s8 *, 2) * 0xC);
-    *(struct ini_vec3 *)&wk->unk_030 = *(struct ini_vec3 *)temp_a3;
-    *(struct ini_vec3 *)&wk->unk_054_bits = *(struct ini_vec3 *)&wk->unk_030;
+    *(struct ini_vec3 *)&wk->pos3d_x = *(struct ini_vec3 *)temp_a3;
+    *(struct ini_vec3 *)&wk->unk_054_bits = *(struct ini_vec3 *)&wk->pos3d_x;
     temp_a2 = (u8 *)dm24_fad_tbl + (M2C_FIELD(temp_t2, s8 *, 5) * 0x10);
     *(struct r170_vec4 *)((u8 *)(wk) + 96) = *(struct r170_vec4 *)((u8 *)(temp_a2) + 0);
     wk->unk_020 = M2C_FIELD(temp_v1, s8 *, 2);
     wk->unk_023 = M2C_FIELD(temp_v1, s8 *, 3);
-    wk->unk_088 = (s16) M2C_FIELD(temp_v1, s8 *, 0);
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = (s16) M2C_FIELD(temp_v1, s8 *, 0);
+    wk->model = model_work + 0x40;
     wk->timer = M2C_FIELD(temp_t2, s16 *, 0);
-    wk->unk_002 = M2C_FIELD(temp_t2, s8 *, 7);
+    wk->disp_on = M2C_FIELD(temp_t2, s8 *, 7);
 }
 
 extern void (*dm24_work_move_jp__140[])();
@@ -250,7 +250,7 @@ void dm24_work_mov01(PLW *wk) {
     switch (wk->vel_x) {
     case 1:
         temp_v1 = wk->timer;
-        wk->unk_034 = *(f32 *)&wk->unk_058_bits + (0.01f * (f32)sp18.a[(s8)((temp_v1 / 2) % 8)]);
+        wk->pos3d_y = *(f32 *)&wk->unk_058_bits + (0.01f * (f32)sp18.a[(s8)((temp_v1 / 2) % 8)]);
         break;
     default:
         dm24_work_calc(wk);
@@ -269,9 +269,9 @@ void dm24_work_mov02(PLW *wk) {
 
     ofs = anon_160_003F01B8;
     tim = anon_161_003F01C0;
-    if (wk->unk_004 == 0) {
-        wk->unk_004++;
-        *(m2_v3 *)&wk->unk_054 = *(m2_v3 *)&wk->unk_030;
+    if (wk->routine_0 == 0) {
+        wk->routine_0++;
+        *(m2_v3 *)&wk->unk_054 = *(m2_v3 *)&wk->pos3d_x;
         *(m2_v3 *)&wk->unk_070 = *(m2_v3 *)dm24_scl_tbl;
         wk->acc_x = 0;
         wk->timer2 = tim.a[wk->acc_x];
@@ -288,7 +288,7 @@ void dm24_work_mov02(PLW *wk) {
     case 2:
         dm24_work_calc(wk);
     default:
-        wk->unk_030 = wk->unk_054 + 0.001f * (f32)ofs.a[wk->acc_x];
+        wk->pos3d_x = wk->unk_054 + 0.001f * (f32)ofs.a[wk->acc_x];
         break;
     }
 }
@@ -303,13 +303,13 @@ void dm24_work_mov03(PLW *wk) {
     m2_v3 p;
     s32 t;
 
-    if (wk->unk_004 == 0) {
-        wk->unk_004++;
+    if (wk->routine_0 == 0) {
+        wk->routine_0++;
         wk->disp_flags = 0x451;
-        wk->unk_026 = 4;
-        wk->unk_027 = 1;
+        wk->blend_src = 4;
+        wk->blend_dst = 1;
         *(m3_v4 *)&wk->alpha = *(m3_v4 *)dm24_fad_tbl[3];
-        *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
+        *(m2_v3 *)&wk->scale_x = *(m2_v3 *)&dm24_scl_tbl[6];
         wk->timer2 = 60;
         wk->acc_x = 20;
         wk->acc_y = wk->unk_023 * 30;
@@ -327,16 +327,16 @@ void dm24_work_mov03(PLW *wk) {
         wk->acc_y = 0;
         if (--wk->timer2 <= 0) {
             wk->timer2 = 60;
-            *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
+            *(m2_v3 *)&wk->scale_x = *(m2_v3 *)&dm24_scl_tbl[6];
         } else {
             t = 60 - wk->timer2;
             p = dm24_calc_point3(&dm24_scl_tbl[6], &dm24_scl_tbl[9], 60, t);
-            *(m2_v3 *)&wk->unk_048 = p;
+            *(m2_v3 *)&wk->scale_x = p;
         }
-        switch (wk->unk_005) {
+        switch (wk->routine_1) {
         case 0:
             if (--wk->acc_x <= 0) {
-                wk->unk_005++;
+                wk->routine_1++;
                 wk->acc_x = 10;
                 *(m3_v4 *)&wk->alpha = *(m3_v4 *)dm24_fad_tbl[0];
             } else {
@@ -347,13 +347,13 @@ void dm24_work_mov03(PLW *wk) {
             break;
         case 1:
             if (--wk->acc_x <= 0) {
-                wk->unk_005++;
+                wk->routine_1++;
                 wk->acc_x = 30;
             }
             break;
         case 2:
             if (--wk->acc_x <= 0) {
-                wk->unk_005 = 0;
+                wk->routine_1 = 0;
                 wk->acc_x = 20;
                 *(m3_v4 *)&wk->alpha = *(m3_v4 *)dm24_fad_tbl[3];
             } else {
@@ -379,18 +379,18 @@ void dm24_work_mov04(PLW *wk) {
     s16 e;
     s32 t;
 
-    k = (wk->unk_005 != 0) ? 1 : 2;
+    k = (wk->routine_1 != 0) ? 1 : 2;
     a = k * 26;
     c = k * 30;
     b = k * 4;
     e = k * 60;
-    if (wk->unk_004 == 0) {
-        wk->unk_004++;
+    if (wk->routine_0 == 0) {
+        wk->routine_0++;
         wk->disp_flags = 0x451;
-        wk->unk_026 = 4;
-        wk->unk_027 = 1;
+        wk->blend_src = 4;
+        wk->blend_dst = 1;
         *(m4_v4 *)&wk->alpha = *(m4_v4 *)dm24_fad_tbl[3];
-        *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
+        *(m2_v3 *)&wk->scale_x = *(m2_v3 *)&dm24_scl_tbl[6];
         wk->timer2 = e;
         wk->acc_x = a;
         wk->acc_y = 30;
@@ -407,18 +407,18 @@ void dm24_work_mov04(PLW *wk) {
         }
         wk->acc_y = 0;
         if (--wk->timer2 <= 0) {
-            wk->unk_005++;
+            wk->routine_1++;
             wk->timer2 = 60;
-            *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[6];
+            *(m2_v3 *)&wk->scale_x = *(m2_v3 *)&dm24_scl_tbl[6];
         } else {
             t = e - wk->timer2;
             p = dm24_calc_point3(&dm24_scl_tbl[6], &dm24_scl_tbl[12], e, t);
-            *(m2_v3 *)&wk->unk_048 = p;
+            *(m2_v3 *)&wk->scale_x = p;
         }
-        switch (wk->unk_006) {
+        switch (wk->routine_2) {
         case 0:
             if (--wk->acc_x <= 0) {
-                wk->unk_006++;
+                wk->routine_2++;
                 wk->acc_x = b;
                 *(m4_v4 *)&wk->alpha = *(m4_v4 *)dm24_fad_tbl[0];
             } else {
@@ -429,13 +429,13 @@ void dm24_work_mov04(PLW *wk) {
             break;
         case 1:
             if (--wk->acc_x <= 0) {
-                wk->unk_006++;
+                wk->routine_2++;
                 wk->acc_x = c;
             }
             break;
         case 2:
             if (--wk->acc_x <= 0) {
-                wk->unk_006 = 0;
+                wk->routine_2 = 0;
                 wk->acc_x = 26;
                 *(m4_v4 *)&wk->alpha = *(m4_v4 *)dm24_fad_tbl[3];
             } else {
@@ -456,14 +456,14 @@ void dm24_work_mov05(PLW *wk) {
     m5_v4 c1;
     s32 t;
 
-    if (wk->unk_004 == 0) {
-        wk->unk_004++;
+    if (wk->routine_0 == 0) {
+        wk->routine_0++;
         wk->disp_flags = 0x411;
-        *(m2_v3 *)&wk->unk_054 = *(m2_v3 *)&wk->unk_030;
+        *(m2_v3 *)&wk->unk_054 = *(m2_v3 *)&wk->pos3d_x;
         wk->acc_x = 0;
         wk->timer2 = 30;
         *(m5_v4 *)&wk->alpha = *(m5_v4 *)dm24_fad_tbl[6];
-        *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[18];
+        *(m2_v3 *)&wk->scale_x = *(m2_v3 *)&dm24_scl_tbl[18];
     }
     switch (wk->vel_x) {
     case 0:
@@ -487,7 +487,7 @@ void dm24_work_mov05(PLW *wk) {
             *(m5_v4 *)&wk->alpha = c1;
         }
         if (wk->vel_x > 1) {
-            wk->unk_030 = wk->unk_054 + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
+            wk->pos3d_x = wk->unk_054 + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
         }
         break;
     }
@@ -499,16 +499,16 @@ void dm24_work_mov06(PLW *wk) {
     s8 temp_v1;
     s16 timer;
 
-    temp_v1 = wk->unk_005;
+    temp_v1 = wk->routine_1;
     if (temp_v1 == 0) {
-        wk->unk_005 = temp_v1 + 1;
-        *(m6_v3 *)&wk->unk_054_bits = *(m6_v3 *)&wk->unk_030;
+        wk->routine_1 = temp_v1 + 1;
+        *(m6_v3 *)&wk->unk_054_bits = *(m6_v3 *)&wk->pos3d_x;
         wk->timer2 = 30;
     }
     timer = wk->timer2 - 1;
     wk->timer2 = timer;
     if (timer > 0) {
-        wk->unk_034 = *(f32 *)&wk->unk_058_bits + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
+        wk->pos3d_y = *(f32 *)&wk->unk_058_bits + 0.2f * (f32)(s8)((wk->timer2 / 2) % 2);
         return;
     }
     wk->timer2 = 0;
@@ -520,7 +520,7 @@ static void dm24_work_mov(PLW *wk) {
     u8 *ent;
 
     if (Sys->unk_000[7] == 0) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         dm24_work_die(wk);
         return;
     }
@@ -531,9 +531,9 @@ static void dm24_work_mov(PLW *wk) {
         wk->vel_x += 1;
         ent = (u8 *)(((s32 *)dm24_tbl)[((s8 *)set)[1]] + wk->vel_x * 8);
         wk->timer = *(s16 *)ent;
-        wk->unk_002 = ((s8 *)ent)[7];
+        wk->disp_on = ((s8 *)ent)[7];
         if (wk->timer < 0) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             dm24_work_die(wk);
             return;
         }
@@ -557,25 +557,25 @@ void dm24_work_calc(PLW *wk) {
     base = (c_rec *)dm24_tbl[M2C_FIELD((u8 *)dm24_set_tbl.v_u8 + (wk->vel_y * 4), s8 *, 1)];
     cur = &base[wk->vel_x];
     if (cur->flag != 0) {
-        *(m2_v3 *)&wk->unk_030 = *(m2_v3 *)dm24_pos_tbl[cur->pos];
+        *(m2_v3 *)&wk->pos3d_x = *(m2_v3 *)dm24_pos_tbl[cur->pos];
         *(c_v4 *)&wk->alpha = *(c_v4 *)dm24_fad_tbl[cur->fad];
-        *(m2_v3 *)&wk->unk_048 = *(m2_v3 *)&dm24_scl_tbl[cur->scl * 3];
+        *(m2_v3 *)&wk->scale_x = *(m2_v3 *)&dm24_scl_tbl[cur->scl * 3];
         return;
     }
     prev = &base[wk->vel_x - 1];
     t = cur->t;
     d = t - wk->timer;
     if (prev->pos != cur->pos) {
-        *(m2_v3 *)&wk->unk_030 = dm24_calc_point3(dm24_pos_tbl[prev->pos], dm24_pos_tbl[cur->pos], t, d);
+        *(m2_v3 *)&wk->pos3d_x = dm24_calc_point3(dm24_pos_tbl[prev->pos], dm24_pos_tbl[cur->pos], t, d);
     }
     if (prev->fad != cur->fad) {
         wk->alpha = dm24_calc_point(dm24_fad_tbl[prev->fad][0], dm24_fad_tbl[cur->fad][0], t, d);
-        wk->scale_x = dm24_calc_point(dm24_fad_tbl[prev->fad][1], dm24_fad_tbl[cur->fad][1], t, d);
-        wk->scale_y = dm24_calc_point(dm24_fad_tbl[prev->fad][2], dm24_fad_tbl[cur->fad][2], t, d);
-        wk->scale_z = dm24_calc_point(dm24_fad_tbl[prev->fad][3], dm24_fad_tbl[cur->fad][3], t, d);
+        wk->color_r = dm24_calc_point(dm24_fad_tbl[prev->fad][1], dm24_fad_tbl[cur->fad][1], t, d);
+        wk->color_g = dm24_calc_point(dm24_fad_tbl[prev->fad][2], dm24_fad_tbl[cur->fad][2], t, d);
+        wk->color_b = dm24_calc_point(dm24_fad_tbl[prev->fad][3], dm24_fad_tbl[cur->fad][3], t, d);
     }
     if (prev->scl != cur->scl) {
-        *(m2_v3 *)&wk->unk_048 = dm24_calc_point3(&dm24_scl_tbl[prev->scl * 3], &dm24_scl_tbl[cur->scl * 3], t, d);
+        *(m2_v3 *)&wk->scale_x = dm24_calc_point3(&dm24_scl_tbl[prev->scl * 3], &dm24_scl_tbl[cur->scl * 3], t, d);
     }
 }
 

@@ -122,30 +122,30 @@ s32 tk_kettei_sub(PLW *);
 void tk_ms_cursor(PLW *arg0);
 void tk_ms_cursor(PLW *arg0) {
     if (((u8 *)dcon_free_w)[9] == 0) {
-        arg0->unk_002 = 0;
+        arg0->disp_on = 0;
     } else {
-        arg0->unk_002 = 1;
+        arg0->disp_on = 1;
     }
-    switch (arg0->unk_004) {
+    switch (arg0->routine_0) {
     case 0:
-        arg0->unk_004 = arg0->unk_004 + 1;
+        arg0->routine_0 = arg0->routine_0 + 1;
         arg0->disp_flags |= 0x10;
-        *(s32 *)&arg0->unk_048 = 0x3F8CCCCD;
-        *(s32 *)&arg0->unk_04C = 0x3F800000;
-        *(s32 *)&arg0->unk_050 = 0x3F800000;
+        *(s32 *)&arg0->scale_x = 0x3F8CCCCD;
+        *(s32 *)&arg0->scale_y = 0x3F800000;
+        *(s32 *)&arg0->scale_z = 0x3F800000;
         /* fallthrough */
     case 1:
-        arg0->unk_030 = hc_pos_tbl[arg0->unk_020][HC_cursor].x;
-        arg0->unk_034 = hc_pos_tbl[arg0->unk_020][HC_cursor].y;
+        arg0->pos3d_x = hc_pos_tbl[arg0->unk_020][HC_cursor].x;
+        arg0->pos3d_y = hc_pos_tbl[arg0->unk_020][HC_cursor].y;
         tk_bright_sub(arg0);
         if (HC_input_signal != 0) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             netInit_Cursor(arg0);
         }
         break;
     case 2:
         if (HC_input_signal == 0) {
-            arg0->unk_004 = 1;
+            arg0->routine_0 = 1;
         } else {
             tk_kettei_sub(arg0);
         }
@@ -198,26 +198,26 @@ void tk_herecome_mv(PLW *arg0) {
     s16 t;
     u8 *dw = dcon_free_w;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x418;
-        arg0->unk_048 = arg0->unk_04C = 0.02f;
-        arg0->scale_x = arg0->scale_y = arg0->scale_z = 0.0f;
+        arg0->scale_x = arg0->scale_y = 0.02f;
+        arg0->color_r = arg0->color_g = arg0->color_b = 0.0f;
         arg0->timer = 0x5C;
         CpSnd_cm_sd_Req(0x69, 8);
     case 1:
         arg0->timer--;
-        arg0->unk_048 = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
-        arg0->unk_04C = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_x = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_y = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
         f = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
-        arg0->scale_x = arg0->scale_y = arg0->scale_z = f;
-        arg0->unk_084 = (f32)(arg0->timer * 0x1800);
+        arg0->color_r = arg0->color_g = arg0->color_b = f;
+        arg0->rot_z = (f32)(arg0->timer * 0x1800);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags &= ~0x418;
         dw[9] = 1;
         ((PLW *)tk_eff_set(1, 0x1B, tk_ms_cursor))->unk_020 = 0;
@@ -226,15 +226,15 @@ void tk_herecome_mv(PLW *arg0) {
     case 2:
         if (tk_sw_on_ck(0x20) != 0 && HC_input_ok != 0) {
             if (HC_cursor == 1) {
-                arg0->unk_004++;
+                arg0->routine_0++;
                 arg0->step = 1;
             } else {
-                arg0->unk_004++;
+                arg0->routine_0++;
                 arg0->step = 0;
                 arg0->timer = 0x10;
             }
         } else if (HC_ng_flag != 0) {
-            arg0->unk_004++;
+            arg0->routine_0++;
             arg0->step = 0;
             arg0->timer = 0x10;
         }
@@ -250,17 +250,17 @@ void tk_herecome_mv(PLW *arg0) {
         if (t != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags |= 0x10;
-        arg0->unk_048 = arg0->unk_04C = arg0->unk_050 = 1.0f;
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = 1.0f;
         arg0->timer = 8;
     case 4:
         arg0->timer--;
-        arg0->unk_048 = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
+        arg0->scale_x = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
     default:
         tk_eff_release(arg0);
         break;
@@ -275,26 +275,26 @@ void tk_message_mv(PLW *arg0) {
     s16 t;
     u8 *dw = dcon_free_w;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x418;
-        arg0->unk_048 = arg0->unk_04C = 0.02f;
-        arg0->scale_x = arg0->scale_y = arg0->scale_z = 0.0f;
+        arg0->scale_x = arg0->scale_y = 0.02f;
+        arg0->color_r = arg0->color_g = arg0->color_b = 0.0f;
         arg0->timer = 0x5C;
         CpSnd_cm_sd_Req(0x69, 8);
     case 1:
         arg0->timer--;
-        arg0->unk_048 = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
-        arg0->unk_04C = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_x = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_y = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
         f = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
-        arg0->scale_x = arg0->scale_y = arg0->scale_z = f;
-        arg0->unk_084 = (f32)(arg0->timer * 0x1800);
+        arg0->color_r = arg0->color_g = arg0->color_b = f;
+        arg0->rot_z = (f32)(arg0->timer * 0x1800);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags &= ~0x418;
         dw[9] = 1;
         w = tk_eff_set(1, 0x1B, tk_ms_cursor);
@@ -304,15 +304,15 @@ void tk_message_mv(PLW *arg0) {
     case 2:
         if (tk_sw_on_ck(0x20) != 0 && HC_input_ok != 0) {
             if (HC_cursor == 1) {
-                arg0->unk_004++;
+                arg0->routine_0++;
                 arg0->step = 1;
             } else {
-                arg0->unk_004++;
+                arg0->routine_0++;
                 arg0->step = 0;
                 arg0->timer = 0x10;
             }
         } else if (HC_ng_flag != 0) {
-            arg0->unk_004++;
+            arg0->routine_0++;
             arg0->step = 0;
             arg0->timer = 0x10;
         }
@@ -328,17 +328,17 @@ void tk_message_mv(PLW *arg0) {
         if (t != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags |= 0x10;
-        arg0->unk_048 = arg0->unk_04C = arg0->unk_050 = 1.0f;
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = 1.0f;
         arg0->timer = 8;
     case 4:
         arg0->timer--;
-        arg0->unk_048 = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
+        arg0->scale_x = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
     default:
         tk_eff_release(arg0);
         break;
@@ -367,26 +367,26 @@ static void tk_manager_mv(PLW *arg0) {
     s32 n2;
     u8 *dw = dcon_free_w;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x418;
-        arg0->unk_048 = arg0->unk_04C = 0.02f;
-        arg0->scale_x = arg0->scale_y = arg0->scale_z = 0.0f;
+        arg0->scale_x = arg0->scale_y = 0.02f;
+        arg0->color_r = arg0->color_g = arg0->color_b = 0.0f;
         arg0->timer = 0x5C;
         CpSnd_cm_sd_Req(0x69, 8);
     case 1:
         arg0->timer--;
-        arg0->unk_048 = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
-        arg0->unk_04C = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_x = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
+        arg0->scale_y = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
         f = 1.0f - flSin(3.1415927f * (360.0f * (f32)(arg0->timer * 0x216) / 65536.0f) / 180.0f);
-        arg0->scale_x = arg0->scale_y = arg0->scale_z = f;
-        arg0->unk_084 = (f32)(arg0->timer * 0x1800);
+        arg0->color_r = arg0->color_g = arg0->color_b = f;
+        arg0->rot_z = (f32)(arg0->timer * 0x1800);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags &= ~0x418;
         dw[9] = 1;
         w = tk_eff_set(1, 0x1B, tk_ms_cursor);
@@ -395,7 +395,7 @@ static void tk_manager_mv(PLW *arg0) {
         return;
     case 2:
         if (HC_input_signal != 0) {
-            arg0->unk_004 = st + 1;
+            arg0->routine_0 = st + 1;
             arg0->step = 1;
             bgm_play_flag = 1;
         }
@@ -450,17 +450,17 @@ static void tk_manager_mv(PLW *arg0) {
         if (t != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags |= 0x10;
-        arg0->unk_048 = arg0->unk_04C = arg0->unk_050 = 1.0f;
+        arg0->scale_x = arg0->scale_y = arg0->scale_z = 1.0f;
         arg0->timer = 8;
     case 4:
         arg0->timer--;
-        arg0->unk_048 = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
+        arg0->scale_x = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 11) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
     default:
         tk_eff_release(arg0);
         break;
@@ -553,7 +553,7 @@ static void disp_font_1line(PLW *wk, s8 *s, u8 type) {
     s32 t;
     s32 k;
 
-    x = wk->unk_030;
+    x = wk->pos3d_x;
     switch (type) {
     case 0:
         while (*s != 0) {
@@ -571,7 +571,7 @@ static void disp_font_1line(PLW *wk, s8 *s, u8 type) {
             }
             wk->timer = t;
             buf[n] = 0;
-            nfDisp(x, wk->unk_034, 1244.0f, buf);
+            nfDisp(x, wk->pos3d_y, 1244.0f, buf);
             x += (f32)(n * 12);
         }
         break;
@@ -587,7 +587,7 @@ static void disp_font_1line(PLW *wk, s8 *s, u8 type) {
                     buf[n++] = *s++;
                 }
                 buf[n] = 0;
-                nfDisp(x, wk->unk_034, 1244.0f, buf);
+                nfDisp(x, wk->pos3d_y, 1244.0f, buf);
                 x += (f32)(n * 12);
             }
         }
@@ -604,20 +604,20 @@ static void font_disp_type0(s32 a0, s32 a1, s32 a2) {
     s32 fptosi(f32);
 
     wk = (PLW *)a0;
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
+        wk->routine_0 = st + 1;
         { u8 *p = (u8 *)NET_PUB_PTR; wk->unk_054 = -(f32)(u32)p[(PUB_CURRENT_NO << 8) + 0x1603]; }
         wk->unk_054 = -1.0f;
         wk->link = (PLW *)(NET_PUB_PTR + PUB_CURRENT_NO * 0x300 + 0x1000);
-        wk->unk_030 = 576.0f;
-        wk->unk_034 = 390.0f;
+        wk->pos3d_x = 576.0f;
+        wk->pos3d_y = 390.0f;
     case 1:
         s = (s8 *)wk->link;
         switch (*s) {
         case 0:
-            wk->unk_004++;
+            wk->routine_0++;
             break;
         default:
         case 1:
@@ -625,20 +625,20 @@ static void font_disp_type0(s32 a0, s32 a1, s32 a2) {
         case 3:
             c = (u8)s[1];
             if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
-                if (wk->unk_030 <= 40.0f) {
+                if (wk->pos3d_x <= 40.0f) {
                     s += 3;
-                    wk->unk_030 = 64.0f;
+                    wk->pos3d_x = 64.0f;
                 }
                 wk->link = (PLW *)s;
             } else {
-                if (wk->unk_030 <= 52.0f) {
+                if (wk->pos3d_x <= 52.0f) {
                     s += 2;
-                    wk->unk_030 = 64.0f;
+                    wk->pos3d_x = 64.0f;
                 }
                 wk->link = (PLW *)s;
             }
-            wk->unk_030 += wk->unk_054;
-            f = wk->unk_030;
+            wk->pos3d_x += wk->unk_054;
+            f = wk->pos3d_x;
             wk->timer = fptosi(2.0f + (576.0f - f) / 12.0f);
             disp_font_1line(wk, s, 0);
             break;
@@ -646,11 +646,11 @@ static void font_disp_type0(s32 a0, s32 a1, s32 a2) {
         break;
     case 2:
         FONT_MOVE_END = 1;
-        wk->unk_004++;
+        wk->routine_0++;
         break;
     case 3:
         if ((u8)FONT_MOVE_END == 0) {
-            wk->unk_004 = 0;
+            wk->routine_0 = 0;
         }
         if ((u8)FONT_MOVE_END == 0xFF) {
             tk_eff_release(wk);
@@ -667,13 +667,13 @@ static void font_disp_type1(s32 arg0, s32 arg1, s32 arg2) {
     s16 tm;
     s32 q;
 
-    switch (w->unk_004) {
+    switch (w->routine_0) {
     case 0:
         M2C_FIELD(arg0, s32 *, 0x54) = 0;
-        w->unk_004 = (s8) (w->unk_004 + 1);
+        w->routine_0 = (s8) (w->routine_0 + 1);
         w->link = (PLW *) (NET_PUB_PTR + (PUB_CURRENT_NO * 0x300) + 0x1000);
-        w->unk_030 = 96.0f;
-        w->unk_034 = 390.0f;
+        w->pos3d_x = 96.0f;
+        w->pos3d_y = 390.0f;
         w->timer = (s16) ((u8 *)((PUB_CURRENT_NO << 8) + (q = NET_PUB_PTR)))[0x1603];
     case 1:
         p = (s8 *)w->link;
@@ -690,7 +690,7 @@ static void font_disp_type1(s32 arg0, s32 arg1, s32 arg2) {
                 p += 1;
             }
             if (*p++ == 0) {
-                w->unk_004 = (s8) (w->unk_004 + 1);
+                w->routine_0 = (s8) (w->routine_0 + 1);
                 break;
             }
             w->timer = (s16) ((u8 *)((PUB_CURRENT_NO << 8) + (q = NET_PUB_PTR)))[0x1603];
@@ -700,11 +700,11 @@ static void font_disp_type1(s32 arg0, s32 arg1, s32 arg2) {
         break;
     case 2:
         FONT_MOVE_END = 1;
-        w->unk_004 = (s8) (w->unk_004 + 1);
+        w->routine_0 = (s8) (w->routine_0 + 1);
         break;
     case 3:
         if ((u8) FONT_MOVE_END == 0) {
-            w->unk_004 = 0;
+            w->routine_0 = 0;
         }
         if ((u8) FONT_MOVE_END == 0xFF) {
             tk_eff_release(arg0);
@@ -729,10 +729,10 @@ static void cm_1line_icon(PLW *w) {
     if (((u8 *)((PUB_CURRENT_NO << 2) + (q = NET_PUB_PTR)))[0x1800] == 0 || PUB_DATA_OK == 0) {
         return;
     }
-    switch (w->unk_004) {
+    switch (w->routine_0) {
     case 0:
-        w->unk_004 = w->unk_004 + 1;
-        w->unk_005 = 0;
+        w->routine_0 = w->routine_0 + 1;
+        w->routine_1 = 0;
         break;
     case 1:
         if ((u8)FONT_MOVE_END == 0xFF) {
@@ -798,9 +798,9 @@ static void cm_1line_kabe(PLW *w) {
     if (((u8 *)((PUB_CURRENT_NO << 2) + (q = NET_PUB_PTR)))[0x1801] == 0 || PUB_DATA_OK == 0) {
         return;
     }
-    switch (w->unk_004) {
+    switch (w->routine_0) {
     case 0:
-        w->unk_004 = w->unk_004 + 1;
+        w->routine_0 = w->routine_0 + 1;
         break;
     case 1:
         if ((u8)FONT_MOVE_END == 0xFF) {
@@ -844,43 +844,43 @@ static void tk_mmenu_mv00(PLW *arg0) {
     s8 temp_v1;
     s8 temp_v1_2;
 
-    temp_v1 = arg0->unk_004;
+    temp_v1 = arg0->routine_0;
     switch (temp_v1) {
     case 0:
-        arg0->unk_004 = (s8) (temp_v1 + 1);
-        arg0->unk_030 = 0;
-        arg0->unk_034 = -60.0f;
-        arg0->unk_038_bits = 0x40400000;
+        arg0->routine_0 = (s8) (temp_v1 + 1);
+        arg0->pos3d_x = 0;
+        arg0->pos3d_y = -60.0f;
+        arg0->pos3d_z_bits = 0x40400000;
         arg0->unk_058 = 6.0f;
-        arg0->unk_08C = task_init_tbl__752[((s8) arg0->unk_020 >> 1)];
+        arg0->pl_slot = task_init_tbl__752[((s8) arg0->unk_020 >> 1)];
         break;
     case 1:
-        temp_v1_2 = arg0->unk_005;
+        temp_v1_2 = arg0->routine_1;
         switch (temp_v1_2) {
         case 0:
-            arg0->unk_034 += arg0->unk_058;
-            temp_f0 = arg0->unk_034;
+            arg0->pos3d_y += arg0->unk_058;
+            temp_f0 = arg0->pos3d_y;
             if (!(temp_f0 < 0.0f)) {
-                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
-                arg0->unk_034 = 0.0f;
+                arg0->routine_1 = (s8) (arg0->routine_1 + 1);
+                arg0->pos3d_y = 0.0f;
                 break;
             }
             if ((tk_sw_on_ck(0x110) != 0) || (VS_SEARCH_FLAG != 0)) {
-                arg0->unk_005 = 3;
+                arg0->routine_1 = 3;
                 Sound_Heart_SYSTEM(0, 0x93);
             }
             break;
         case 1:
-            tk_lever_ck4(&arg0->unk_08C, 2, 3, (u8 *)task_sel_tbl__751 + (((s8) arg0->unk_020 >> 1) * 3));
+            tk_lever_ck4(&arg0->pl_slot, 2, 3, (u8 *)task_sel_tbl__751 + (((s8) arg0->unk_020 >> 1) * 3));
             if (tk_sw_on_ck(0x20) != 0) {
-                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                arg0->routine_1 = (s8) (arg0->routine_1 + 1);
                 arg0->timer = 0x10;
-                ROOM_EXIT_FLAG = arg0->unk_08C + 1;
+                ROOM_EXIT_FLAG = arg0->pl_slot + 1;
                 Sound_Heart_SYSTEM(0, 0x92);
                 break;
             }
             if ((tk_sw_on_ck(0x110) != 0) || (VS_SEARCH_FLAG != 0)) {
-                arg0->unk_005 = 3;
+                arg0->routine_1 = 3;
                 Sound_Heart_SYSTEM(0, 0x93);
             }
             break;
@@ -890,15 +890,15 @@ static void tk_mmenu_mv00(PLW *arg0) {
             if (temp_a0 != 0) {
                 break;
             }
-            arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+            arg0->routine_1 = (s8) (arg0->routine_1 + 1);
             /* fallthrough */
         case 3:
-            arg0->unk_034 -= arg0->unk_058;
-            temp_f0_2 = arg0->unk_034;
+            arg0->pos3d_y -= arg0->unk_058;
+            temp_f0_2 = arg0->pos3d_y;
             if (temp_f0_2 <= -60.0f) {
-                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
-                arg0->unk_034 = -60.0f;
+                arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+                arg0->routine_1 = (s8) (arg0->routine_1 + 1);
+                arg0->pos3d_y = -60.0f;
                 if (ROOM_EXIT_FLAG == 0) {
                     TASK_ACT_FLAG = 0;
                 } else {
@@ -936,69 +936,69 @@ static void tk_mmenu_mv01(PLW *arg0) {
     s8 temp_a1;
     s8 temp_a0;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     temp_s0 = arg0->link;
     switch (temp_a1) {
     case 0:
-        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->routine_0 = (s8) (temp_a1 + 1);
         if (arg0->unk_020 == 0) {
-            arg0->unk_030 = mmenu_cur_pos[temp_s0->unk_08C];
-            arg0->unk_038_bits = 0x40433333;
+            arg0->pos3d_x = mmenu_cur_pos[temp_s0->pl_slot];
+            arg0->pos3d_z_bits = 0x40433333;
         } else {
-            arg0->unk_030 = mmenu_cur_pos[arg0->unk_08C];
-            arg0->unk_038_bits = 0x4049999A;
+            arg0->pos3d_x = mmenu_cur_pos[arg0->pl_slot];
+            arg0->pos3d_z_bits = 0x4049999A;
         }
-        arg0->unk_030 = mmenu_cur_pos[temp_s0->unk_08C];
-        arg0->unk_034 = -258.0f;
+        arg0->pos3d_x = mmenu_cur_pos[temp_s0->pl_slot];
+        arg0->pos3d_y = -258.0f;
         arg0->unk_058 = 6.0f;
         netInit_Cursor(arg0);
         break;
     case 1:
         if (arg0->unk_020 == 0) {
-            arg0->unk_030 = mmenu_cur_pos[temp_s0->unk_08C];
+            arg0->pos3d_x = mmenu_cur_pos[temp_s0->pl_slot];
         } else {
-            arg0->unk_030 = mmenu_cur_pos[arg0->unk_08C];
+            arg0->pos3d_x = mmenu_cur_pos[arg0->pl_slot];
         }
-        temp_a0 = arg0->unk_005;
+        temp_a0 = arg0->routine_1;
         switch (temp_a0) {
         case 0:
             tk_bright_sub(arg0);
-            arg0->unk_034 += arg0->unk_058;
-            temp_f0 = arg0->unk_034;
+            arg0->pos3d_y += arg0->unk_058;
+            temp_f0 = arg0->pos3d_y;
             if (!(temp_f0 < -198.0f)) {
-                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
-                arg0->unk_034 = -198.0f;
+                arg0->routine_1 = (s8) (arg0->routine_1 + 1);
+                arg0->pos3d_y = -198.0f;
                 break;
             }
-            if (temp_s0->unk_005 >= 3) {
-                arg0->unk_005 = 3;
+            if (temp_s0->routine_1 >= 3) {
+                arg0->routine_1 = 3;
             }
             break;
         case 1:
             tk_bright_sub(arg0);
             if (ROOM_EXIT_FLAG != 0) {
-                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                arg0->routine_1 = (s8) (arg0->routine_1 + 1);
                 netInit_Cursor(arg0);
                 break;
             }
-            if (temp_s0->unk_005 >= 3) {
-                arg0->unk_005 = 3;
+            if (temp_s0->routine_1 >= 3) {
+                arg0->routine_1 = 3;
             }
             break;
         case 2:
             if (tk_kettei_sub(arg0) != 0) {
                 if (arg0->unk_020 == 0) {
-                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
                     break;
                 }
-                arg0->unk_005 = (s8) (arg0->unk_005 + 1);
+                arg0->routine_1 = (s8) (arg0->routine_1 + 1);
         case 3:
                 tk_bright_sub(arg0);
-                arg0->unk_034 -= arg0->unk_058;
-                temp_f0_2 = arg0->unk_034;
+                arg0->pos3d_y -= arg0->unk_058;
+                temp_f0_2 = arg0->pos3d_y;
                 if (temp_f0_2 <= -258.0f) {
-                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-                    arg0->unk_034 = -258.0f;
+                    arg0->routine_0 = (s8) (arg0->routine_0 + 1);
+                    arg0->pos3d_y = -258.0f;
                 }
             }
             break;
@@ -1203,45 +1203,45 @@ static void tk_dialog_mv00(PLW *arg0) {
     f32 z;
     f32 fy;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
-        arg0->unk_038 = 2.5f;
+        arg0->routine_0 = st + 1;
+        arg0->pos3d_z = 2.5f;
         arg0->disp_flags |= 0x10;
-        arg0->unk_04C = 0.02f;
-        arg0->unk_048 = 0.02f;
-        arg0->unk_050 = 1.0f;
+        arg0->scale_y = 0.02f;
+        arg0->scale_x = 0.02f;
+        arg0->scale_z = 1.0f;
         arg0->timer = 0x10;
     case 1:
         arg0->timer--;
-        arg0->unk_048 = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        arg0->scale_x = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->timer = 0x10;
     case 2:
         arg0->timer--;
-        arg0->unk_04C = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        arg0->scale_y = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags &= ~0x10;
         nfc_blink = 0x3F;
         dialog_act = 2;
-        if (arg0->unk_08C == 0x18 || arg0->unk_08C == 0x51) {
-            nwSetEff_ConnectChar(arg0->unk_08C);
+        if (arg0->pl_slot == 0x18 || arg0->pl_slot == 0x51) {
+            nwSetEff_ConnectChar(arg0->pl_slot);
         }
     case 3:
-        if (dialog_flag == arg0->unk_08C) {
-            arg0->unk_004 = 4;
-            arg0->unk_005 = 0;
+        if (dialog_flag == arg0->pl_slot) {
+            arg0->routine_0 = 4;
+            arg0->routine_1 = 0;
         }
         nfSetScale(1.0f, 1.0f);
-        p = dialog_table[(u8)arg0->unk_08C];
-        if (arg0->unk_08C != 0x18 && arg0->unk_08C != 0x51) {
+        p = dialog_table[(u8)arg0->pl_slot];
+        if (arg0->pl_slot != 0x18 && arg0->pl_slot != 0x51) {
             while (p->end == 0) {
                 nfSetColor(p->col);
                 nfDisp(p->x, p->y, 2.0f, p->str);
@@ -1252,7 +1252,7 @@ static void tk_dialog_mv00(PLW *arg0) {
         }
         z = 2.0f;
         fy = 156.0f;
-        switch ((u8)arg0->unk_08C) {
+        switch ((u8)arg0->pl_slot) {
         case 0x17:
             han2zen((u8 *)USER_ID, buf);
             nfSetColor(p[1].col);
@@ -1454,21 +1454,21 @@ static void tk_dialog_mv00(PLW *arg0) {
         }
         break;
     case 4:
-        st2 = arg0->unk_005;
+        st2 = arg0->routine_1;
         switch (st2) {
         case 0:
-            arg0->unk_005 = st2 + 1;
+            arg0->routine_1 = st2 + 1;
             arg0->disp_flags |= 0x10;
-            arg0->unk_04C = 1.0f;
-            arg0->unk_048 = 1.0f;
+            arg0->scale_y = 1.0f;
+            arg0->scale_x = 1.0f;
             arg0->timer = 0xC;
         case 1:
             arg0->timer--;
-            arg0->unk_048 = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
-            arg0->unk_04C = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->scale_x = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->scale_y = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
             if (arg0->timer == 0) {
-                arg0->unk_002 = 0;
-                arg0->unk_005++;
+                arg0->disp_on = 0;
+                arg0->routine_1++;
                 if (dialog_flag != -1) {
                     dialog_act = 0;
                 }
@@ -1485,59 +1485,59 @@ static void tk_dialog_mv02(PLW *arg0) {
     s8 st;
     s8 st2;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
-        arg0->unk_038 = 2.5f;
+        arg0->routine_0 = st + 1;
+        arg0->pos3d_z = 2.5f;
         arg0->disp_flags |= 0x10;
-        arg0->unk_04C = 0.02f;
-        arg0->unk_048 = 0.02f;
-        arg0->unk_050 = 1.0f;
+        arg0->scale_y = 0.02f;
+        arg0->scale_x = 0.02f;
+        arg0->scale_z = 1.0f;
         arg0->timer = 0x10;
     case 1:
         arg0->timer--;
-        arg0->unk_048 = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        arg0->scale_x = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->timer = 0x10;
     case 2:
         arg0->timer--;
-        arg0->unk_04C = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        arg0->scale_y = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->disp_flags &= ~0x10;
         nfc_blink = 0x3F;
         dialog_act = 2;
     case 3:
-        if (dialog_flag == arg0->unk_08C) {
-            arg0->unk_004 = 4;
-            arg0->unk_005 = 0;
+        if (dialog_flag == arg0->pl_slot) {
+            arg0->routine_0 = 4;
+            arg0->routine_1 = 0;
         }
         if (arg0->link != 0) {
             nwDispStr_Html(104.0f, 84.0f, 2.0f, arg0->link);
         }
         break;
     case 4:
-        st2 = arg0->unk_005;
+        st2 = arg0->routine_1;
         switch (st2) {
         case 0:
-            arg0->unk_005 = st2 + 1;
+            arg0->routine_1 = st2 + 1;
             arg0->disp_flags |= 0x10;
-            arg0->unk_04C = 1.0f;
-            arg0->unk_048 = 1.0f;
+            arg0->scale_y = 1.0f;
+            arg0->scale_x = 1.0f;
             arg0->timer = 0xC;
         case 1:
             arg0->timer--;
-            arg0->unk_048 = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
-            arg0->unk_04C = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->scale_x = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->scale_y = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
             if (arg0->timer == 0) {
-                arg0->unk_002 = 0;
-                arg0->unk_005++;
+                arg0->disp_on = 0;
+                arg0->routine_1++;
                 if (dialog_flag != -1) {
                     dialog_act = 0;
                 }
@@ -1556,29 +1556,29 @@ static void tk_dialog_mv01(PLW *arg0) {
     s8 temp_a1;
     u8 *temp_a2;
 
-    temp_a1 = arg0->unk_004;
+    temp_a1 = arg0->routine_0;
     temp_a2 = (u8 *) arg0->link;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        arg0->unk_004 = temp_a1 + 1;
-        arg0->unk_002 = 0;
+        arg0->routine_0 = temp_a1 + 1;
+        arg0->disp_on = 0;
         arg0->disp_flags |= 0x410;
-        arg0->scale_z = 0.2f;
-        arg0->scale_y = 0.2f;
-        arg0->scale_x = 0.2f;
-        arg0->unk_030 = 0.0f;
+        arg0->color_b = 0.2f;
+        arg0->color_g = 0.2f;
+        arg0->color_r = 0.2f;
+        arg0->pos3d_x = 0.0f;
         if (arg0->unk_020 == 0) {
-            arg0->unk_034 = dialog_pos_tbl[*temp_a2];
-            arg0->unk_048 = 1.0f;
-            arg0->unk_04C = 0.7f;
-            arg0->unk_050 = 1.0f;
+            arg0->pos3d_y = dialog_pos_tbl[*temp_a2];
+            arg0->scale_x = 1.0f;
+            arg0->scale_y = 0.7f;
+            arg0->scale_z = 1.0f;
         } else {
-            arg0->unk_034 = new_dialog_pos_tbl[*temp_a2];
-            arg0->unk_048 = 1.0f;
-            arg0->unk_04C = 0.55f;
-            arg0->unk_050 = 1.0f;
+            arg0->pos3d_y = new_dialog_pos_tbl[*temp_a2];
+            arg0->scale_x = 1.0f;
+            arg0->scale_y = 0.55f;
+            arg0->scale_z = 1.0f;
         }
-        arg0->unk_038 = 2.6f;
+        arg0->pos3d_z = 2.6f;
         arg0->timer = 0x20;
         netInit_Cursor(arg0);
         return;
@@ -1586,23 +1586,23 @@ static void tk_dialog_mv01(PLW *arg0) {
         temp_v1 = arg0->timer - 1;
         arg0->timer = temp_v1;
         if ((s16) temp_v1 == 0) {
-            arg0->unk_004 += 1;
-            arg0->unk_002 = 1;
+            arg0->routine_0 += 1;
+            arg0->disp_on = 1;
             return;
         }
         return;
     case 2:
         if (arg0->unk_020 == 0) {
-            arg0->unk_034 = dialog_pos_tbl[*temp_a2];
+            arg0->pos3d_y = dialog_pos_tbl[*temp_a2];
         } else {
-            arg0->unk_034 = new_dialog_pos_tbl[*temp_a2];
+            arg0->pos3d_y = new_dialog_pos_tbl[*temp_a2];
         }
         tk_bright_sub(arg0);
         if ((u8) dialog_signal != 0) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             netInit_Cursor(arg0);
         }
-        if (dialog_flag == arg0->unk_08C) {
+        if (dialog_flag == arg0->pl_slot) {
             tk_eff_release(arg0);
             return;
         }
@@ -1610,7 +1610,7 @@ static void tk_dialog_mv01(PLW *arg0) {
     default:
     case 3:
         tk_kettei_sub(arg0);
-        if (dialog_flag == arg0->unk_08C) {
+        if (dialog_flag == arg0->pl_slot) {
             tk_eff_release(arg0);
         }
         break;
@@ -1624,42 +1624,42 @@ static void tk_dialog_mv03(PLW *arg0) {
     s8 st2;
     DlgLine *p;
 
-    st = arg0->unk_004;
+    st = arg0->routine_0;
     switch (st) {
     case 0:
-        arg0->unk_004 = st + 1;
+        arg0->routine_0 = st + 1;
         arg0->disp_flags |= 0x10;
-        arg0->unk_030 = 0.0f;
-        arg0->unk_034 = (360.0f - test_size[0]) / 2.0f;
-        arg0->unk_034 += -test_size[1] - test_size[2];
-        arg0->unk_038 = 2.0f;
-        arg0->unk_048 = 0.02f;
-        arg0->unk_04C = 0.02f;
-        arg0->unk_050 = 1.0f;
+        arg0->pos3d_x = 0.0f;
+        arg0->pos3d_y = (360.0f - test_size[0]) / 2.0f;
+        arg0->pos3d_y += -test_size[1] - test_size[2];
+        arg0->pos3d_z = 2.0f;
+        arg0->scale_x = 0.02f;
+        arg0->scale_y = 0.02f;
+        arg0->scale_z = 1.0f;
         arg0->timer = 0x10;
     case 1:
         arg0->timer--;
-        arg0->unk_048 = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
+        arg0->scale_x = flCos(3.1415927f * (360.0f * (f32)(arg0->timer << 10) / 65536.0f) / 180.0f);
         if (arg0->timer != 0) {
             break;
         }
-        arg0->unk_004++;
+        arg0->routine_0++;
         arg0->timer = 0x10;
     case 2:
-        arg0->unk_04C += 0.04083333f;
-        if (arg0->unk_04C <= 0.40833333f) {
+        arg0->scale_y += 0.04083333f;
+        if (arg0->scale_y <= 0.40833333f) {
             break;
         }
-        arg0->unk_004++;
-        arg0->unk_04C = 0.40833333f;
+        arg0->routine_0++;
+        arg0->scale_y = 0.40833333f;
         nfc_blink = 0x3F;
     case 3:
-        if (dialog_flag == arg0->unk_08C) {
-            arg0->unk_004 = 4;
-            arg0->unk_005 = 0;
+        if (dialog_flag == arg0->pl_slot) {
+            arg0->routine_0 = 4;
+            arg0->routine_1 = 0;
         }
         nfSetScale(1.0f, 1.0f);
-        p = dialog_table[(u8)arg0->unk_08C];
+        p = dialog_table[(u8)arg0->pl_slot];
         if (nfc_blink-- == 0) {
             nfc_blink = 0x3F;
         }
@@ -1674,22 +1674,22 @@ static void tk_dialog_mv03(PLW *arg0) {
         }
         break;
     case 4:
-        st2 = arg0->unk_005;
+        st2 = arg0->routine_1;
         switch (st2) {
         case 0:
-            arg0->unk_005 = st2 + 1;
+            arg0->routine_1 = st2 + 1;
             arg0->disp_flags &= ~0x20;
             arg0->disp_flags |= 0x10;
-            arg0->unk_04C = 1.0f;
-            arg0->unk_048 = 1.0f;
+            arg0->scale_y = 1.0f;
+            arg0->scale_x = 1.0f;
             arg0->timer = 0xC;
         case 1:
             arg0->timer--;
-            arg0->unk_048 = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
-            arg0->unk_04C = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->scale_x = 1.0f + 0.7f * flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
+            arg0->scale_y = 1.0f - flCos(3.1415927f * (360.0f * (f32)(arg0->timer * 0x555) / 65536.0f) / 180.0f);
             if (arg0->timer == 0) {
-                arg0->unk_002 = 0;
-                arg0->unk_005++;
+                arg0->disp_on = 0;
+                arg0->routine_1++;
                 if (dialog_flag != -1) {
                     dialog_act = 0;
                 }

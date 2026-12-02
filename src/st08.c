@@ -92,11 +92,11 @@ void st08_03_move(void *arg0) {
 
 void st08_04_move(PLW *wk);
 void st08_04_move(PLW *wk) {
-    wk->unk_088 = wk->unk_023;
-    wk->unk_02C = model_work;
+    wk->model_id = wk->unk_023;
+    wk->model = model_work;
     if (scroll_work[0x3D] != 0) {
-        wk->unk_088 = wk->unk_023 + 1;
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023 + 1;
+        wk->model = model_work;
     }
 }
 
@@ -111,14 +111,14 @@ void st08_05_move(PLW *arg0) {
     s8 temp_v1;
     s32 temp_v1_2;
 
-    if (arg0->unk_004 == 0) {
-        arg0->unk_002 = 0;
+    if (arg0->routine_0 == 0) {
+        arg0->disp_on = 0;
         if (scroll_work[0x3d] != 0) {
-            arg0->unk_004 += 1;
+            arg0->routine_0 += 1;
             arg0->timer = (arg0->timer + 1) & 0xF;
             arg0->timer2 = 0;
             arg0->disp_flags = 1;
-            arg0->unk_030 = 15.0f * (f32) (*((s8 *)st08_s006_pos + arg0->timer) - 5);
+            arg0->pos3d_x = 15.0f * (f32) (*((s8 *)st08_s006_pos + arg0->timer) - 5);
             temp_v1 = arg0->unk_022;
             if (temp_v1 == 0) {
                 temp_s1 = (!(Rnd() & 1) ? 8 : 9) & 0xFF;
@@ -136,23 +136,23 @@ void st08_05_move(PLW *arg0) {
         if (arg0->unk_022 != 0) {
             if (!(arg0->timer & 1)) {
             } else {
-                arg0->unk_002 = 0;
+                arg0->disp_on = 0;
             }
         } else if (arg0->timer & 1) {
         } else {
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
         }
         temp_v1_2 = *(s8 *)(arg0->unk_022 * 8 + (st08_s006_chr + arg0->timer2));
         if (temp_v1_2 == 0) {
-            arg0->unk_002 = 0;
+            arg0->disp_on = 0;
         } else {
-            arg0->unk_088 = temp_v1_2;
-            arg0->unk_02C = model_work;
+            arg0->model_id = temp_v1_2;
+            arg0->model = model_work;
         }
         temp_v1_3 = arg0->timer2 + 1;
         arg0->timer2 = temp_v1_3;
         if ((s16) temp_v1_3 >= 8) {
-            arg0->unk_004 = 0;
+            arg0->routine_0 = 0;
         }
     }
 }
@@ -163,8 +163,8 @@ void st08_06_move(PLW *wk) {
     if (time >= wk->unk_022 * 2) {
         wk->timer = 0;
     }
-    wk->unk_088 = wk->unk_023 + wk->timer / 2;
-    wk->unk_02C = model_work;
+    wk->model_id = wk->unk_023 + wk->timer / 2;
+    wk->model = model_work;
 }
 
 void st08_07_move(PLW *wk);
@@ -176,10 +176,10 @@ void st08_07_move(PLW *wk) {
     }
     frame = wk->timer / 2;
     if (frame & 1) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
     } else {
-        wk->unk_088 = wk->unk_023 + frame / 2;
-        wk->unk_02C = model_work;
+        wk->model_id = wk->unk_023 + frame / 2;
+        wk->model = model_work;
     }
 }
 

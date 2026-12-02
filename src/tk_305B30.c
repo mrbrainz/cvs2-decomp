@@ -28,22 +28,22 @@ static void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2);
 static void nwSet_ModelDefaultPos(PLW *wk, s8 arg1, s16 arg2) {
     switch (arg1) {
     case 0:
-        *(V3f *)&wk->unk_030 = dc20_model_pos_tbl__56[arg2];
+        *(V3f *)&wk->pos3d_x = dc20_model_pos_tbl__56[arg2];
         break;
     case 1:
-        *(V3f *)&wk->unk_030 = dc21_model_pos_tbl__57[arg2];
+        *(V3f *)&wk->pos3d_x = dc21_model_pos_tbl__57[arg2];
         break;
     case 2:
-        *(V3f *)&wk->unk_030 = dc22_model_pos_tbl__58[arg2];
+        *(V3f *)&wk->pos3d_x = dc22_model_pos_tbl__58[arg2];
         break;
     case 3:
-        *(V3f *)&wk->unk_030 = dc23_model_pos_tbl__59[arg2];
+        *(V3f *)&wk->pos3d_x = dc23_model_pos_tbl__59[arg2];
         break;
     case 5:
-        *(V3f *)&wk->unk_030 = dc25_model_pos_tbl__60[arg2];
+        *(V3f *)&wk->pos3d_x = dc25_model_pos_tbl__60[arg2];
         break;
     case 6:
-        *(V3f *)&wk->unk_030 = dc26_model_pos_tbl__61[arg2];
+        *(V3f *)&wk->pos3d_x = dc26_model_pos_tbl__61[arg2];
         break;
     }
 }
@@ -190,16 +190,16 @@ void tk_bright_sub(PLW *wk) {
         p->unk_02++;
         p->unk_00 = 0;
         wk->disp_flags |= 0x400;
-        wk->scale_z = 0.5f;
-        wk->scale_y = 0.5f;
-        wk->scale_x = 0.5f;
+        wk->color_b = 0.5f;
+        wk->color_g = 0.5f;
+        wk->color_r = 0.5f;
         break;
     }
     p->unk_00++;
     v = 0.5f + 0.5f * flSin((3.1415927f * ((360.0f * (f32)(p->unk_00 << 11)) / 65536.0f)) / 180.0f);
-    wk->scale_z = v;
-    wk->scale_y = v;
-    wk->scale_x = v;
+    wk->color_b = v;
+    wk->color_g = v;
+    wk->color_r = v;
 }
 
 s32 tk_kettei_sub();

@@ -17,9 +17,9 @@ s32 efct13_set(void *arg0) {
         temp_v0->move = (void (*)(PLW *))efct13_main;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        temp_v0->unk_08E = 0;
-        temp_v0->unk_000 = 1;
+        temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->is_square = 0;
+        temp_v0->work_status = 1;
         temp_v0->unk_023 = (s8) M2C_FIELD(arg0, s8 *, 0x548);
     }
     return (s32) temp_v0;
@@ -31,13 +31,13 @@ static void efct13_main(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
-    wk->unk_024 = temp_v1->unk_024;
-    wk->unk_08B = temp_v1->unk_08B - 1;
+    wk->obj_prio = temp_v1->obj_prio;
+    wk->sort_prio = temp_v1->sort_prio - 1;
     wk->disp_flags = temp_v1->disp_flags;
     *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
     if (special_req_ck() == 0) {
-        efct13_jmp_tbl__44[wk->unk_004](wk);
+        efct13_jmp_tbl__44[wk->routine_0](wk);
     }
 }
 
@@ -47,8 +47,8 @@ void efct13_int(PLW *wk) {
     u8 *temp_t2;
 
     temp_t1 = wk->owner;
-    wk->unk_004 += 1;
-    wk->unk_002 = 0;
+    wk->routine_0 += 1;
+    wk->disp_on = 0;
     wk->cd = temp_t1->cd;
     wk->unk_022 = 0;
     temp_t2 = temp_t1->cd->anim;
@@ -60,8 +60,8 @@ void efct13_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 extern void (*efct13_mov_jp__56[2])();
@@ -83,16 +83,16 @@ void type_0000_001815E0(PLW *wk) {
     u8 **slot;
 
     temp_s0 = wk->owner;
-    temp_a0 = wk->unk_005;
+    temp_a0 = wk->routine_1;
     slot = (u8 **)((u8 *)wk + 0xC0);
     switch (temp_a0) {
     case 0:
-        wk->unk_005 = temp_a0 + 1;
+        wk->routine_1 = temp_a0 + 1;
         wk->unk_022 = 0;
         /* fallthrough */
     case 1:
         if (temp_s0->frame->eff_no != 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             if (wk->unk_022 != temp_s0->frame->eff_no) {
                 wk->unk_022 = temp_s0->frame->eff_no;
                 ef_char_set(wk, *slot, (s32)temp_s0->frame->eff_no);
@@ -101,7 +101,7 @@ void type_0000_001815E0(PLW *wk) {
             *(struct copyvec *)((u8 *)wk + 0x3C) = *(struct copyvec *)((u8 *)temp_s0 + 0x3C);
             break;
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             wk->unk_022 = 0;
             break;
         }
@@ -109,8 +109,8 @@ void type_0000_001815E0(PLW *wk) {
 }
 
 void efct13_die(PLW *wk) {
-    wk->unk_004 += 1;
-    wk->unk_002 = 0;
+    wk->routine_0 += 1;
+    wk->disp_on = 0;
 }
 
 void efct13_ers(PLW *wk) {

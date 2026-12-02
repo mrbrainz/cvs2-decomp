@@ -78,12 +78,12 @@ static void motion_move(PLW *wk);
 static void motion_move(PLW *wk) {
     f32 t;
 
-    wk->unk_048 = motion_float_liner(mot_data_tbl[wk->unk_020], wk->timer, set03_mot_cnt[wk->unk_020]) / 16.0f;
-    wk->unk_04C = motion_float_liner(mot_data_tbl[wk->unk_020], wk->timer, set03_mot_cnt[wk->unk_020]) / 16.0f;
+    wk->scale_x = motion_float_liner(mot_data_tbl[wk->unk_020], wk->timer, set03_mot_cnt[wk->unk_020]) / 16.0f;
+    wk->scale_y = motion_float_liner(mot_data_tbl[wk->unk_020], wk->timer, set03_mot_cnt[wk->unk_020]) / 16.0f;
     t = motion_float_liner(mot_data_tbl[6 + wk->unk_020], wk->timer, set03_mot_cnt[6 + wk->unk_020]) / 16.0f;
-    wk->scale_x = t;
-    wk->scale_z = t;
-    wk->scale_y = t;
+    wk->color_r = t;
+    wk->color_b = t;
+    wk->color_g = t;
 }
 
 static M2C_UNK ef_guard_move0(PLW *wk);
@@ -114,10 +114,10 @@ extern u8 set03_time_tbl[6];
 static M2C_UNK ef_guard_move0(PLW *wk) {
     f32 f;
 
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_004++;
-        wk->unk_002 = 0;
+        wk->routine_0++;
+        wk->disp_on = 0;
         wk->timer2 = 0;
         if (wk->unk_020 == 1) {
             wk->timer2 = (u8)wk->unk_021 * 8;
@@ -136,8 +136,8 @@ static M2C_UNK ef_guard_move0(PLW *wk) {
             }
             wk->timer2 = 0;
         }
-        wk->unk_002 = 1;
-        wk->unk_004++;
+        wk->disp_on = 1;
+        wk->routine_0++;
         /* fallthrough */
     case 2:
         motion_move(wk);
@@ -150,7 +150,7 @@ static M2C_UNK ef_guard_move0(PLW *wk) {
             (*(u8 *)&wk->unk_08F)--;
         }
         if (wk->timer > set03_time_tbl[wk->unk_020]) {
-            wk->unk_004 = 3;
+            wk->routine_0 = 3;
         }
         break;
     case 3:
@@ -164,10 +164,10 @@ static s32 set03_char_move(void *arg0);
 extern void *type05_char_tbl[11];
 extern u8 set03_time_tbl[6];
 static void ef_guard_move3(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_002 = 1;
-        wk->unk_004++;
+        wk->disp_on = 1;
+        wk->routine_0++;
         wk->timer = 0;
         set03_char_set(wk, type05_char_tbl[wk->unk_020 + 9]);
         /* fallthrough */

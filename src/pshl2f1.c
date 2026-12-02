@@ -13,20 +13,20 @@ void *pshl2f_set(PLW *arg0, s32 arg1, s32 arg2) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        temp_v0->unk_000 = 1;
+        temp_v0->work_status = 1;
         temp_v0->move = (void (*)(PLW *))pshl2f_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) arg0->char_id;
-        temp_v0->unk_08C = (s8) arg0->slot;
-        temp_v0->unk_08E = 1;
+        temp_v0->pl_slot = (s8) arg0->slot;
+        temp_v0->is_square = 1;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
         temp_v0->strength = (u8) arg0->strength;
-        temp_v0->unk_15C = (u8) arg0->unk_15C;
-        temp_v0->unk_0AF = (s8) arg0->unk_0AF;
-        temp_v0->unk_15A = (s16) arg0->unk_15A;
-        arg0->unk_1D6 += 1;
-        temp_v0->unk_024 = 2;
+        temp_v0->ratio = (u8) arg0->ratio;
+        temp_v0->side = (s8) arg0->side;
+        temp_v0->oricom_timer = (s16) arg0->oricom_timer;
+        arg0->shell_cnt += 1;
+        temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
     return temp_v0;
@@ -43,7 +43,7 @@ static void pshl2f_move(PLW *wk) {
 }
 
 void pshl2f0_move(PLW *wk) {
-    pshl2f0_jmp_tbl__52[wk->unk_004]();
+    pshl2f0_jmp_tbl__52[wk->routine_0]();
 }
 
 void pshl2f0_mov(PLW *wk);
@@ -129,8 +129,8 @@ void pshl2f0_mov(PLW *wk) {
             }
         }
         if (screen_lr_ck(wk) == 0) {
-            wk->unk_004 += 1;
-            wk->unk_000 = 2;
+            wk->routine_0 += 1;
+            wk->work_status = 2;
             pshl2f0_ers(wk);
         }
     }
@@ -139,8 +139,8 @@ void pshl2f0_mov(PLW *wk) {
 extern void (*pshl2f0_die_tbl__97[])();
 void pshl2f0_die();
 void pshl2f0_die(PLW *wk) {
-    pshl2f0_die_tbl__97[wk->unk_005](wk);
-    wk->unk_002 ^= 1;
+    pshl2f0_die_tbl__97[wk->routine_1](wk);
+    wk->disp_on ^= 1;
 }
 
 void pshl2f0_die0(s32 a0);
@@ -172,7 +172,7 @@ void pshl2f0_die1(PLW *wk) {
     wk->pos_fx_y += wk->vel_y;
     wk->vel_y += wk->acc_y;
     if (wk->pos_y < temp_a2->ground_y) {
-        wk->unk_005 += 1;
+        wk->routine_1 += 1;
         wk->pos_y = temp_a2->ground_y;
         wk->pos_y_frac = 0;
         wk->vel_y = 0x20000;
@@ -200,7 +200,7 @@ void pshl2f0_ers(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
-    if (--*(u8 *)&temp_v1->unk_1D6 == 0) {
+    if (--*(u8 *)&temp_v1->shell_cnt == 0) {
         temp_v1->shell = 0;
     }
     Push_hitck();
@@ -214,11 +214,11 @@ void pshl2f1_move(PLW *wk) {
     temp_a1 = wk->owner;
     if (M2C_FIELD(Sys, s16 *, 0x11C) == -1) {
         temp_a1->shell = 0;
-        temp_a1->unk_1D6 -= 1;
+        temp_a1->shell_cnt -= 1;
         Push_hitck(wk);
         return;
     }
-    pshl2f1_jmp_tbl__129[wk->unk_004](wk);
+    pshl2f1_jmp_tbl__129[wk->routine_0](wk);
 }
 
 void pshl2f1_mov();
@@ -233,7 +233,7 @@ void pshl2f1_int(PLW *wk) {
     wk->vital = 0;
     pshl_tbl_set((s32) wk, 1);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
-    wk->unk_157 = 0;
+    wk->air_flag = 0;
     wk->vel_y = 0x100000;
     wk->acc_y = -0x18000;
     wk->acc_x = 0;
@@ -249,12 +249,12 @@ void pshl2f1_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
         if (special_req_ck() == 0) {
             if (Sys->unk_03B[0xE9] == 0) {
-                pshl2f1_mov_jmp__143[wk->unk_006](wk);
+                pshl2f1_mov_jmp__143[wk->routine_2](wk);
             }
         }
         if (screen_lr_ck(wk) == 0) {
-            wk->unk_004 += 1;
-            wk->unk_000 = 2;
+            wk->routine_0 += 1;
+            wk->work_status = 2;
         }
     }
 }
@@ -267,7 +267,7 @@ void pshl2f1_free00(PLW *wk) {
     temp_s0 = wk->owner;
     pshl2f_rate_sub();
     if (wk->pos_y < temp_s0->ground_y) {
-        wk->unk_006 += 1;
+        wk->routine_2 += 1;
         wk->pos_y = temp_s0->ground_y;
         wk->pos_y_frac = 0;
         wk->vel_y = 0;
@@ -338,7 +338,7 @@ void pshl2f1_exp0_pull(PLW *arg0) {
     temp_s0 = arg0->owner->opp;
     ef_bomb_set(arg0, 0, 0x10);
     CpSnd_cw_vo_Req(arg0, 0x51);
-    Vib_req((s32) temp_s0->unk_08C, 4);
+    Vib_req((s32) temp_s0->pl_slot, 4);
 }
 
 extern s16 exp_rnd_tbl__190[];
@@ -357,11 +357,11 @@ void pshl2f2_move(PLW *wk) {
     temp_a1 = wk->owner;
     if (M2C_FIELD(Sys, s16 *, 0x11C) == -1) {
         temp_a1->shell = 0;
-        temp_a1->unk_1D6 -= 1;
+        temp_a1->shell_cnt -= 1;
         Push_hitck(wk);
         return;
     }
-    pshl2f2_jmp_tbl__196[wk->unk_004](wk);
+    pshl2f2_jmp_tbl__196[wk->routine_0](wk);
 }
 
 void pshl2f2_int(PLW *wk);
@@ -374,7 +374,7 @@ void pshl2f2_int(PLW *wk) {
     wk->vital = 0;
     pshl_tbl_set((s32) wk, 2);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->unk_157 = 0;
+    wk->air_flag = 0;
     pshl2f_char_set(wk, 0x10);
     pshl2f2_mov(wk);
 }
@@ -384,14 +384,14 @@ void pshl2f2_mov(PLW *wk) {
 
     temp_s1 = wk->link;
     if (pshl_hit_stop_ck() == 0) {
-        if (temp_s1->unk_005 == 3) {
+        if (temp_s1->routine_1 == 3) {
             *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
             if (special_req_ck() == 0) {
                 if (Sys->unk_03B[0xE9] == 0) {
                     shell_char_move(wk);
                     if ((s8) wk->frm_flags < 0) {
-                        wk->unk_000 = 2;
-                        wk->unk_004 += 1;
+                        wk->work_status = 2;
+                        wk->routine_0 += 1;
                     }
                     return;
                 }
@@ -403,8 +403,8 @@ void pshl2f2_mov(PLW *wk) {
 void pshl2f2_die();
 void pshl2f2_die(PLW *wk) {
     PLW *hp_owner = wk->owner;
-    wk->unk_004 += 1;
-    wk->unk_000 = 2;
+    wk->routine_0 += 1;
+    wk->work_status = 2;
     hp_owner->shell = 0;
 }
 
@@ -413,7 +413,7 @@ void pshl2f2_ers(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
-    if (--*(u8 *)&temp_v1->unk_1D6 == 0) {
+    if (--*(u8 *)&temp_v1->shell_cnt == 0) {
         temp_v1->shell = 0;
     }
     Push_hitck();
@@ -468,7 +468,7 @@ static s32 pshl2f_pl_atck_ck(PLW *arg0) {
     PLW *var_a1;
     u8 temp_v0;
 
-    if (arg0->unk_0AF == 0) {
+    if (arg0->side == 0) {
         var_a1 = &player_work[1];
     } else {
         var_a1 = player_work;

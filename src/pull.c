@@ -518,7 +518,7 @@ void Player_trans(void) {
     s32 var_t0;
     var_a0 = player_work;
     for (var_t0 = 0; var_t0 < 2; var_t0++, var_a0++) {
-        if (var_a0->unk_002 != 0) {
+        if (var_a0->disp_on != 0) {
             push_stack(var_a0);
         }
     }

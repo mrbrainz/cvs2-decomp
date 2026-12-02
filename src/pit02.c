@@ -73,7 +73,7 @@ void Pit02_set(void) {
             wk->move = pit02_mv00;
             wk->disp_flags |= 1;
             wk->unk_023 = i;
-            *(V3 *)&wk->unk_030 = pit02_pos_tbl[i];
+            *(V3 *)&wk->pos3d_x = pit02_pos_tbl[i];
         }
     }
     if (Sys->unk_03B[0xB] != 3 && Sys->unk_03B[0xD5] == 0) {
@@ -92,18 +92,18 @@ void Pit02_set(void) {
             wk->move = pit02_mv02_sub;
             wk->disp_flags |= 1;
             wk->unk_023 = i;
-            *(V3 *)&wk->unk_030 = gp_score_pos[i];
-            wk->unk_002 = 1;
+            *(V3 *)&wk->pos3d_x = gp_score_pos[i];
+            wk->disp_on = 1;
             wk->owner = par;
             wk->link = pl;
         }
         if ((wk = Pull_work(0, 5, 1)) == 0) return;
         wk->move = (void *)pit02_mv06;
-        wk->unk_08C = pl->slot;
+        wk->pl_slot = pl->slot;
         wk->link = pl;
         if ((wk = Pull_work(0, 5, 1)) == 0) return;
         wk->move = pit02_mv05;
-        wk->unk_08C = pl->slot;
+        wk->pl_slot = pl->slot;
         wk->link = pl;
         if (Sys->unk_03B[0xB] == 1) goto win;
         goto after;
@@ -119,9 +119,9 @@ win:
             wk->move = pit02_mv04;
             wk->owner = pl;
             wk->unk_020 = j;
-            *(V3 *)&wk->unk_030 = win_pos_tbl[j * 2 + i];
+            *(V3 *)&wk->pos3d_x = win_pos_tbl[j * 2 + i];
             if (Sys->unk_031[0] != 0 && j * 2 + i >= 2) {
-                wk->unk_034_bits = 0x42733333;
+                wk->pos3d_y_bits = 0x42733333;
             }
         }
         pl++;
@@ -143,11 +143,11 @@ after:
     if ((wk = Pull_work(0, 5, 1)) == 0) return;
     wk->move = (void *)pit02_mv08;
     wk->link = &player_work[0];
-    wk->unk_08C = player_work[0].slot;
+    wk->pl_slot = player_work[0].slot;
     if ((wk = Pull_work(0, 5, 1)) == 0) return;
     wk->move = (void *)pit02_mv08;
     wk->link = &player_work[1];
-    wk->unk_08C = player_work[1].slot;
+    wk->pl_slot = player_work[1].slot;
 }
 
 extern u8 model_work[];
@@ -158,24 +158,24 @@ static void pit02_mv00(PLW *wk) {
     s8 temp_v1;
     s8 temp_v1_2;
 
-    temp_v1 = wk->unk_004;
+    temp_v1 = wk->routine_0;
     if (temp_v1 == 0) {
-        wk->unk_004 = temp_v1 + 1;
+        wk->routine_0 = temp_v1 + 1;
         wk->disp_flags |= 0x400;
-        wk->scale_x_bits = 0x3F800000;
-        wk->scale_y_bits = 0x3F800000;
-        wk->scale_z_bits = 0x3F800000;
-        wk->unk_002 = 1;
+        wk->color_r_bits = 0x3F800000;
+        wk->color_g_bits = 0x3F800000;
+        wk->color_b_bits = 0x3F800000;
+        wk->disp_on = 1;
     }
-    if ((wk->unk_004 == 1) && (M2C_FIELD(Sys, s16 *, 0x10C) < 0xA)) {
-        wk->scale_x_bits = 0x3F800000;
-        wk->scale_y_bits = 0x3E400000;
-        wk->scale_z_bits = 0;
-        wk->unk_004 = wk->unk_004 + 1;
+    if ((wk->routine_0 == 1) && (M2C_FIELD(Sys, s16 *, 0x10C) < 0xA)) {
+        wk->color_r_bits = 0x3F800000;
+        wk->color_g_bits = 0x3E400000;
+        wk->color_b_bits = 0;
+        wk->routine_0 = wk->routine_0 + 1;
     }
     if (Sys->unk_033[6] == 3) {
-        wk->unk_088 = 0xC4;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = 0xC4;
+        wk->model = model_work + 0x40;
     } else {
         temp_v1_2 = wk->unk_023;
         if (temp_v1_2 == 0) {
@@ -188,8 +188,8 @@ static void pit02_mv00(PLW *wk) {
                 var_v1_2 = round_timer_calc(temp_a0, Sys);
             }
         }
-        wk->unk_088 = (s16) (var_v1_2 + 0x28);
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = (s16) (var_v1_2 + 0x28);
+        wk->model = model_work + 0x40;
     }
 }
 
@@ -200,32 +200,32 @@ static void pit02_mv01(PLW *wk) {
 
     if (efct_req_flag != 0) {
         f = 1;
-        wk->unk_005 = 1;
+        wk->routine_1 = 1;
         fa->v = 0.0f;
         if (efct_req_type == 2) {
             f = 0;
         }
         wk->unk_022 = f;
     }
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
-        wk->unk_002 = 1;
-        wk->unk_004++;
+        wk->disp_on = 1;
+        wk->routine_0++;
         wk->disp_flags |= 0x4000;
-        wk->unk_088 = 0x14;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = 0x14;
+        wk->model = model_work + 0x40;
     case 1:
-        switch (wk->unk_005) {
+        switch (wk->routine_1) {
         case 0:
             break;
         case 1:
-            wk->unk_005++;
+            wk->routine_1++;
             if (wk->unk_022 == 0) {
-                wk->unk_088 = 0x14;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = 0x14;
+                wk->model = model_work + 0x40;
             } else {
-                wk->unk_088 = 8;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = 8;
+                wk->model = model_work + 0x40;
             }
             wk->unk_054 = 0.046875f;
             wk->timer = 0x10;
@@ -237,7 +237,7 @@ static void pit02_mv01(PLW *wk) {
             wk->timer = t;
             if (t < 0) {
                 fa->v = 0.0f;
-                wk->unk_005 = 0;
+                wk->routine_1 = 0;
             }
             break;
         }
@@ -256,8 +256,8 @@ static void pit02_mv02(PLW *wk) {
     s8 *p;
     s16 t;
 
-    if (wk->unk_004 == 0) {
-        wk->unk_004++;
+    if (wk->routine_0 == 0) {
+        wk->routine_0++;
         wk->timer = M2C_FIELD(Sys, s16 *, 0x10C);
     }
     n = M2C_FIELD(link, s32 *, 0x530);
@@ -317,9 +317,9 @@ void pit02_mv02_sub(PLW *wk) {
     case 3:
         tbl = (s8 *)owner + 0x90;
         if (tbl[wk->unk_023] < 0) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         } else {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             v = tbl[wk->unk_023] + 0x15;
         }
         break;
@@ -328,9 +328,9 @@ void pit02_mv02_sub(PLW *wk) {
     case 6:
         tbl = (s8 *)owner + 0x90;
         if (tbl[wk->unk_023] < 0) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         } else {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             v = tbl[wk->unk_023] + 0x3E;
         }
         break;
@@ -348,7 +348,7 @@ void pit02_mv02_sub(PLW *wk) {
         break;
     case 11:
         if (M2C_FIELD(parent, s32 *, 0x530) < 0) {
-            wk->unk_002 = 1;
+            wk->disp_on = 1;
             v = 0x1F;
             for (i = 2; i >= 0; i--) {
                 if (((s8 *)&owner->vel_x)[i] < 0) {
@@ -356,17 +356,17 @@ void pit02_mv02_sub(PLW *wk) {
                 }
             }
             if (i < 0) {
-                *(KIGOU_POS *)&wk->unk_030 = kigou_pos__306[3];
+                *(KIGOU_POS *)&wk->pos3d_x = kigou_pos__306[3];
             } else {
-                *(KIGOU_POS *)&wk->unk_030 = kigou_pos__306[i];
+                *(KIGOU_POS *)&wk->pos3d_x = kigou_pos__306[i];
             }
         } else {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
         }
         break;
     }
-    wk->unk_088 = v;
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = v;
+    wk->model = model_work + 0x40;
 }
 
 extern u8 model_work[];
@@ -388,106 +388,106 @@ static void pit02_mv04(PLW *wk) {
         return;
     }
     if (g == 1) {
-        v = pl->unk_546;
+        v = pl->surv_wins;
     } else {
         v = pl->unk_4D2[9];
     }
     if (v == 0) {
-        wk->unk_002 = 0;
-        wk->unk_004 = 0;
+        wk->disp_on = 0;
+        wk->routine_0 = 0;
         return;
     }
-    if (wk->unk_004 == 0) {
-        wk->unk_004++;
-        wk->unk_002 = 1;
+    if (wk->routine_0 == 0) {
+        wk->routine_0++;
+        wk->disp_on = 1;
         wk->disp_flags |= 1;
         wk->timer = v;
         switch (wk->unk_020) {
         case 0:
             if ((s16)v < 2) {
-                wk->unk_088 = pl->slot + 0xED;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = pl->slot + 0xED;
+                wk->model = model_work + 0x40;
             } else {
-                wk->unk_088 = pl->slot + 0x68;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = pl->slot + 0x68;
+                wk->model = model_work + 0x40;
             }
             break;
         case 1:
-            wk->unk_002 = ((s16)v < 100) ? 0 : 1;
-            wk->unk_088 = (s16)v / 100 + 0xF0;
-            wk->unk_02C = model_work + 0x40;
+            wk->disp_on = ((s16)v < 100) ? 0 : 1;
+            wk->model_id = (s16)v / 100 + 0xF0;
+            wk->model = model_work + 0x40;
             break;
         case 2:
-            wk->unk_002 = ((s16)v < 10) ? 0 : 1;
-            wk->unk_088 = ((s16)v % 100) / 10 + 0xF0;
-            wk->unk_02C = model_work + 0x40;
+            wk->disp_on = ((s16)v < 10) ? 0 : 1;
+            wk->model_id = ((s16)v % 100) / 10 + 0xF0;
+            wk->model = model_work + 0x40;
             break;
         case 3:
-            wk->unk_088 = (s16)v % 10 + 0xF0;
-            wk->unk_02C = model_work + 0x40;
+            wk->model_id = (s16)v % 10 + 0xF0;
+            wk->model = model_work + 0x40;
             break;
         }
         if (wk->unk_020 != 0) {
             wk->disp_flags |= 0x400;
-            wk->scale_x = 1.0f;
-            wk->scale_y = 0.78125f;
-            wk->scale_z = 0.0f;
+            wk->color_r = 1.0f;
+            wk->color_g = 0.78125f;
+            wk->color_b = 0.0f;
         }
     }
     if (wk->timer != (s16)v) {
         wk->timer = v;
-        wk->unk_004 = 0;
+        wk->routine_0 = 0;
     }
 }
 
 typedef struct { f32 x, y, z; } MV05_POS;
 extern MV05_POS mv05_pos_tbl__397[3];
 static void pit02_mv05(PLW *wk) {
-    switch (wk->unk_004) {
+    switch (wk->routine_0) {
     case 0:
         if (efct_req_flag != 0) {
             wk->unk_020 = efct_req_type;
-            wk->unk_004++;
-            wk->unk_002 = 1;
+            wk->routine_0++;
+            wk->disp_on = 1;
             if (wk->unk_020 == 2) {
-                wk->unk_088 = 0x95;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = 0x95;
+                wk->model = model_work + 0x40;
             } else {
-                wk->unk_088 = 0xEA;
-                wk->unk_02C = model_work + 0x40;
+                wk->model_id = 0xEA;
+                wk->model = model_work + 0x40;
             }
             if (wk->unk_020 == 0) {
-                wk->unk_048 = 1.4f;
+                wk->scale_x = 1.4f;
             } else {
-                wk->unk_048 = 1.0f;
+                wk->scale_x = 1.0f;
             }
-            wk->unk_050 = 1.0f;
-            wk->unk_04C = 1.0f;
-            *(MV05_POS *)&wk->unk_030 = mv05_pos_tbl__397[wk->unk_020];
+            wk->scale_z = 1.0f;
+            wk->scale_y = 1.0f;
+            *(MV05_POS *)&wk->pos3d_x = mv05_pos_tbl__397[wk->unk_020];
             if (Sys->unk_031[0] != 0) {
-                wk->unk_034 = 64.428001f;
+                wk->pos3d_y = 64.428001f;
             }
             wk->timer = 8;
             wk->unk_054 = 0.05f;
-            wk->scale_x = 0.8f;
-            wk->scale_y = 0.8f;
-            wk->scale_z = 0.8f;
+            wk->color_r = 0.8f;
+            wk->color_g = 0.8f;
+            wk->color_b = 0.8f;
             wk->disp_flags |= 0x411;
         }
         break;
     case 1:
         if (efct_req_type != wk->unk_020) {
-            wk->unk_004 = 0;
-            wk->unk_002 = 0;
+            wk->routine_0 = 0;
+            wk->disp_on = 0;
         }
         wk->timer--;
         if (wk->timer == 4) {
             wk->unk_054 = -wk->unk_054;
         }
-        wk->unk_048 += wk->unk_054;
+        wk->scale_x += wk->unk_054;
         if (wk->timer < 0) {
-            wk->unk_004 = 0;
-            wk->unk_002 = 0;
+            wk->routine_0 = 0;
+            wk->disp_on = 0;
         }
         break;
     }
@@ -534,15 +534,15 @@ static void pit02_mv07(PLW *arg0) {
     s8 side;
 
     temp_t1 = arg0->owner;
-    if (arg0->unk_004 == 0) {
-        arg0->unk_002 = 1;
+    if (arg0->routine_0 == 0) {
+        arg0->disp_on = 1;
         if ((Sys->unk_03B[0xB] != 1) && (Sys->unk_03B[0x13] == 1)) {
-            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->routine_0 = (s8) (arg0->routine_0 + 1);
             arg0->disp_flags = (s32) (arg0->disp_flags | 1);
             index = (u8)arg0->unk_021 * 2;
             side = temp_t1->slot;
-            arg0->unk_030 = mark_pos_tbl__436[index + side];
-            arg0->unk_088 = 0x49;
+            arg0->pos3d_x = mark_pos_tbl__436[index + side];
+            arg0->model_id = 0x49;
             M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
             goto block_5;
         }
@@ -551,7 +551,7 @@ static void pit02_mv07(PLW *arg0) {
     }
 block_5:
     if (M2C_FIELD(temp_t1, s8 *, 0x53C) >= ((u8)arg0->unk_021 + 1)) {
-        arg0->unk_088 = 0x48;
+        arg0->model_id = 0x48;
         M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
     }
 }
@@ -563,9 +563,9 @@ static void pit02_mv08(void *arg0) {
     u32 temp_v1;
 
     if ((Sys->unk_03B[0x13] == 0) && (Sys->unk_03B[0xB] != 1)) {
-        if (wk->unk_004 == 0) {
+        if (wk->routine_0 == 0) {
             M2C_FIELD(arg0, s8 *, 2) = 1;
-            wk->unk_004 = (s8) (wk->unk_004 + 1);
+            wk->routine_0 = (s8) (wk->routine_0 + 1);
             M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x4001);
             M2C_FIELD(arg0, s16 *, 0x88) = 0xEC;
             M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);

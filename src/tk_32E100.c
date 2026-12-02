@@ -13,10 +13,10 @@ static void tk_dialog_mv02_0032E100(void *arg0) {
     s16 temp_v1;
     s8 temp_a0;
 
-    temp_a0 = wk->unk_004;
+    temp_a0 = wk->routine_0;
     switch (temp_a0) {                              /* irregular */
     case 0:
-        wk->unk_004 = (s8) (temp_a0 + 1);
+        wk->routine_0 = (s8) (temp_a0 + 1);
         M2C_FIELD(arg0, s8 *, 2) = 0;
         M2C_FIELD(arg0, s32 *, 0x38) = 0x40E00000;
         M2C_FIELD(arg0, s16 *, 0x1C) = 0x20;
@@ -25,7 +25,7 @@ static void tk_dialog_mv02_0032E100(void *arg0) {
         temp_v1 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
         M2C_FIELD(arg0, s16 *, 0x1C) = temp_v1;
         if ((s16) temp_v1 == 0) {
-            wk->unk_004 = (s8) (wk->unk_004 + 1);
+            wk->routine_0 = (s8) (wk->routine_0 + 1);
             M2C_FIELD(arg0, s8 *, 2) = 1;
         case 2:
             if (M2C_FIELD(arg0, s8 *, 0x8C) == 0) {
@@ -54,11 +54,11 @@ static void tk_dialog_mv03_0032E240(void *arg0) {
     s8 var_a2;
     u8 *temp_v1;
 
-    var_a2 = wk->unk_004;
+    var_a2 = wk->routine_0;
     temp_v1 = M2C_FIELD(arg0, u8 **, 0x14);
     switch (var_a2) {                               /* irregular */
     case 0:
-        wk->unk_004 = (s8) (var_a2 + 1);
+        wk->routine_0 = (s8) (var_a2 + 1);
         M2C_FIELD(arg0, s8 *, 2) = 0;
         M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x10);
         M2C_FIELD(arg0, s32 *, 0x48) = 0x3FA66666;
@@ -73,7 +73,7 @@ static void tk_dialog_mv03_0032E240(void *arg0) {
         temp_a0 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
         M2C_FIELD(arg0, s16 *, 0x1C) = temp_a0;
         if ((s16) temp_a0 == 0) {
-            wk->unk_004 = (s8) (wk->unk_004 + 1);
+            wk->routine_0 = (s8) (wk->routine_0 + 1);
             M2C_FIELD(arg0, s8 *, 2) = 1;
         case 2:
             if (dialog_flag == 0xC) {
@@ -83,7 +83,7 @@ static void tk_dialog_mv03_0032E240(void *arg0) {
             M2C_FIELD(arg0, f32 *, 0x30) = dialog_pos_tbl2[*temp_v1];
             tk_bright_sub(arg0);
             if (Wait_cancel_flag != 0) {
-                wk->unk_004 = (s8) (wk->unk_004 + 1);
+                wk->routine_0 = (s8) (wk->routine_0 + 1);
                 netInit_Cursor(arg0);
                 return;
             }
@@ -94,12 +94,12 @@ static void tk_dialog_mv03_0032E240(void *arg0) {
     case 3:
         tk_kettei_sub(arg0);
         if (Wait_cancel_flag == 0) {
-            wk->unk_004 = (s8) (wk->unk_004 - 1);
+            wk->routine_0 = (s8) (wk->routine_0 - 1);
             netInit_Cursor(arg0);
             return;
         }
         if ((s8) Wait_cancel_flag == 2) {
-            wk->unk_004 = (s8) (wk->unk_004 + 1);
+            wk->routine_0 = (s8) (wk->routine_0 + 1);
         default:
             tk_kettei_sub(arg0);
             if (dialog_flag == M2C_FIELD(arg0, s8 *, 0x8C)) {

@@ -506,13 +506,13 @@ static void button_set00(void) {
         }
         wk->move = (void (*)(PLW *))bt_mode_move;
         wk->disp_flags = 0x401;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->vel_x = i;
         wk->unk_020 = i;
-        wk->unk_088 = *(s16 *)&wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = *(s16 *)&wk->vel_x;
+        wk->model = model_work + 0x40;
         wk->unk_023 = 0;
-        *(BtScl *)&wk->unk_030 = op_p3_tbl[0];
+        *(BtScl *)&wk->pos3d_x = op_p3_tbl[0];
         *(BtScl *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
         *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[1];
         wk->timer = 0;
@@ -526,16 +526,16 @@ static void button_set00(void) {
         }
         wk->move = (void (*)(PLW *))bt_mode_move;
         wk->disp_flags = 0x401;
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->vel_x = t->id;
-        wk->unk_088 = *(s16 *)&wk->vel_x;
-        wk->unk_02C = model_work + 0x40;
+        wk->model_id = *(s16 *)&wk->vel_x;
+        wk->model = model_work + 0x40;
         wk->unk_023 = t->kind;
         wk->unk_020 = t->b20;
         wk->unk_021 = t->b21;
         wk->unk_022 = t->b22;
         t++;
-        *(BtScl *)&wk->unk_030 = op_p3_tbl[0];
+        *(BtScl *)&wk->pos3d_x = op_p3_tbl[0];
         *(BtScl *)((u8 *)wk + 0x7C) = op_p3_tbl[1];
         *(V4f *)((u8 *)wk + 0x60) = op_argb_tbl[5];
         wk->timer = 0;

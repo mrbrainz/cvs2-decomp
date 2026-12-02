@@ -376,31 +376,31 @@ void net_menu_mv01(PLW *wk) {
     s16 t;
     s32 v;
 
-    st = wk->unk_004;
+    st = wk->routine_0;
     switch (st) {
     case 0:
-        wk->unk_004 = st + 1;
-        wk->unk_002 = 1;
-        wk->unk_088 = mdl_no__226[wk->unk_020];
-        wk->unk_02C = model_work + 0x40;
+        wk->routine_0 = st + 1;
+        wk->disp_on = 1;
+        wk->model_id = mdl_no__226[wk->unk_020];
+        wk->model = model_work + 0x40;
         wk->disp_flags |= 0x411;
-        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)&wk->unk_030 = *(struct vec3 *)pos_tbl__227[wk->unk_020]; }
-        wk->unk_050 = 1.0f;
-        wk->unk_048 = 1.0f;
-        wk->unk_04C = 0.0f;
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)&wk->pos3d_x = *(struct vec3 *)pos_tbl__227[wk->unk_020]; }
+        wk->scale_z = 1.0f;
+        wk->scale_x = 1.0f;
+        wk->scale_y = 0.0f;
         wk->timer = 0x14;
         wk->unk_058 = 1.0f / (f32)wk->timer;
-        wk->scale_z = 1.0f;
-        wk->scale_y = 1.0f;
-        wk->scale_x = 1.0f;
+        wk->color_b = 1.0f;
+        wk->color_g = 1.0f;
+        wk->color_r = 1.0f;
         break;
     case 1:
-        wk->unk_04C += wk->unk_058;
+        wk->scale_y += wk->unk_058;
         t = wk->timer - 1;
         wk->timer = t;
         if (t <= 0) {
-            wk->unk_04C = 1.0f;
-            wk->unk_004 += 1;
+            wk->scale_y = 1.0f;
+            wk->routine_0 += 1;
             wk->disp_flags &= ~0x10;
             v = wk->unk_020;
         if (v == 0 || (s8)v == 2) {
@@ -546,19 +546,19 @@ void net_menu_mv04(PLW *arg0) {
     void *temp_v1;
     s32 idx;
 
-    if (arg0->unk_004 == 0) {
-        arg0->unk_002 = 0;
-        arg0->unk_004 += 1;
+    if (arg0->routine_0 == 0) {
+        arg0->disp_on = 0;
+        arg0->routine_0 += 1;
         arg0->disp_flags |= 1;
-        arg0->unk_088 = arg0->unk_020 + 0x1C;
-        arg0->unk_02C = model_work + 0x40;
+        arg0->model_id = arg0->unk_020 + 0x1C;
+        arg0->model = model_work + 0x40;
     }
     if ((tmp_buff[0] == arg0->unk_020) && (tmp_buff[1] != 0)) {
-        arg0->unk_002 = 1;
+        arg0->disp_on = 1;
         idx = arg0->unk_020 * 2;
         idx = idx + *link;
         temp_v1 = pos_tbl00__279 + (idx * 0xC);
-        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)&arg0->unk_030 = *(struct vec3 *)temp_v1; }
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)&arg0->pos3d_x = *(struct vec3 *)temp_v1; }
     }
 }
 

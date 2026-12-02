@@ -13,7 +13,7 @@ s32 em_jatck_ck(PLW *wk) {
     if (*(u8 *)&wk->unk_4AF[1] != 0 && wk->pos_y + wk->ground_y < 0x20) {
         return 0;
     }
-    if ((u16)wk->unk_49A & 0x1800) {
+    if ((u16)wk->em_arg0 & 0x1800) {
         switch (*(u16 *)&wk->unk_49C[0] & 3) {
         case 0:
         case 1:
@@ -22,9 +22,9 @@ s32 em_jatck_ck(PLW *wk) {
             }
             break;
         case 2:
-            wk->unk_4AA -= 1;
-            if (wk->unk_4AA <= 0) {
-                wk->unk_4AA = 0;
+            wk->em_timer -= 1;
+            if (wk->em_timer <= 0) {
+                wk->em_timer = 0;
                 if (em_special_set(wk) != 0) {
                     return 1;
                 }
@@ -53,11 +53,11 @@ s32 em_jatck_ck(PLW *wk) {
             }
             return 0;
         case 2:
-            if (wk->unk_4AA == 0) {
+            if (wk->em_timer == 0) {
                 pl_jatck_set(wk);
                 return 1;
             }
-            wk->unk_4AA = wk->unk_4AA - 1;
+            wk->em_timer = wk->em_timer - 1;
             return 0;
         case 3:
             if (!(wk->target_dist <= (*(u16 *)&wk->unk_49C[2] >> 8))) {
@@ -142,29 +142,29 @@ void em_guard_set(PLW *wk) {
 
     temp_v1 = wk->opp;
     var_a1 = 0;
-    if (temp_v1->unk_157 == 0) {
+    if (temp_v1->air_flag == 0) {
         if ((u8) temp_v1->unk_196[2] != 0) {
             var_a1 = 1;
             goto block_4;
         }
-        if (temp_v1->unk_1B7 != 0) {
+        if (temp_v1->crouch != 0) {
             var_a1 = 1;
 block_4:;
         }
     }
     if (var_a1 != 0) {
-        wk->unk_1B7 = 1;
-        wk->unk_004 = 1;
-        wk->unk_005 = 0;
-        wk->unk_006 = 6;
+        wk->crouch = 1;
+        wk->routine_0 = 1;
+        wk->routine_1 = 0;
+        wk->routine_2 = 6;
         wk->step = 2;
         pl_char_set(wk, 0, 0x18);
         return;
     }
-    wk->unk_1B7 = 0;
-    wk->unk_004 = 1;
-    wk->unk_005 = 0;
-    wk->unk_006 = 6;
+    wk->crouch = 0;
+    wk->routine_0 = 1;
+    wk->routine_1 = 0;
+    wk->routine_2 = 6;
     wk->step = 0;
     pl_char_set(wk, 0, 0x15);
 }

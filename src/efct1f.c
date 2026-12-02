@@ -51,21 +51,21 @@ static void free1f_move(PLW *wk) {
     struct V3 { f32 a,b,c; };
 
     temp_v1 = wk->owner;
-    wk->unk_024 = temp_v1->unk_024;
-    wk->unk_08B = temp_v1->unk_08B - 1;
+    wk->obj_prio = temp_v1->obj_prio;
+    wk->sort_prio = temp_v1->sort_prio - 1;
     wk->disp_flags = temp_v1->disp_flags;
     *(struct V4 *)((u8 *)wk + 0x60) = *(struct V4 *)((u8 *)temp_v1 + 0x60);
     *(struct V3 *)((u8 *)wk + 0x48) = *(struct V3 *)((u8 *)temp_v1 + 0x48);
     if (wk->frm_03 == 0) {
-        wk->unk_048 *= 2.0f;
-        wk->unk_04C *= 2.0f;
+        wk->scale_x *= 2.0f;
+        wk->scale_y *= 2.0f;
     }
     if (wk->unk_022 >= 9) {
         wk->disp_flags = 0x20;
         wk->alpha = 0.7f;
     }
     if (special_req_ck() == 0) {
-        free1f_jmp_tbl__54[wk->unk_004](wk);
+        free1f_jmp_tbl__54[wk->routine_0](wk);
     }
 }
 
@@ -76,19 +76,19 @@ static void efct1f_move(PLW *wk) {
     struct V3 { f32 a,b,c; };
 
     temp_v1 = wk->owner;
-    wk->unk_024 = temp_v1->unk_024;
-    wk->unk_08B = temp_v1->unk_08B + 1;
+    wk->obj_prio = temp_v1->obj_prio;
+    wk->sort_prio = temp_v1->sort_prio + 1;
     wk->disp_flags = temp_v1->disp_flags;
     *(struct V4 *)((u8 *)wk + 0x60) = *(struct V4 *)((u8 *)temp_v1 + 0x60);
     *(struct V3 *)((u8 *)wk + 0x48) = *(struct V3 *)((u8 *)temp_v1 + 0x48);
-    wk->unk_048 *= 2.0f;
-    wk->unk_04C *= 2.0f;
+    wk->scale_x *= 2.0f;
+    wk->scale_y *= 2.0f;
     if (wk->unk_022 >= 9) {
         wk->disp_flags = 0x20;
         wk->alpha = 0.7f;
     }
     if (special_req_ck() == 0) {
-        efct1f_jmp_tbl__67[wk->unk_004](wk);
+        efct1f_jmp_tbl__67[wk->routine_0](wk);
     }
 }
 
@@ -99,7 +99,7 @@ void free1f_int(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     free1f_char_set(wk);
@@ -111,8 +111,8 @@ void free1f_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 static void efct1f_char_set(PLW *wk);
@@ -122,7 +122,7 @@ void efct1f_int(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_022 = 0;
     efct1f_char_set(wk);
@@ -134,8 +134,8 @@ void efct1f_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->blend_src = 4;
+    wk->blend_dst = 1;
 }
 
 void free1f_mov(PLW *wk);
@@ -169,7 +169,7 @@ void efct1f_mov(PLW *wk) {
 }
 
 void efct1f_die(PLW *wk) {
-    wk->unk_004 += 1;
+    wk->routine_0 += 1;
     efct1f_ers(wk);
 }
 
@@ -187,9 +187,9 @@ static void free1f_char_set(PLW *wk) {
     temp_a2 = temp_a3->cd->anim;
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
     if (temp_a3->frame->eff_no != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         if (wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move();
             }
         } else {
@@ -197,7 +197,7 @@ static void free1f_char_set(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
 }
@@ -212,9 +212,9 @@ static void efct1f_char_set(PLW *wk) {
     temp_a2 = temp_a3->cd->anim;
     temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
     if (temp_a3->frame->unk_13 != 0) {
-        wk->unk_002 = 1;
+        wk->disp_on = 1;
         if (wk->unk_022 == (temp_v1 = temp_a3->frame->unk_13)) {
-            if (temp_a3->unk_14E == 0) {
+            if (temp_a3->hitstop2 == 0) {
                 ef_char_move();
             }
         } else {
@@ -222,7 +222,7 @@ static void efct1f_char_set(PLW *wk) {
             ef_char_set(wk, temp_a1, (s32) temp_a3->frame->unk_13);
         }
     } else {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         wk->unk_022 = 0;
     }
 }

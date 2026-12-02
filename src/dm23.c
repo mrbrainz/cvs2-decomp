@@ -331,7 +331,7 @@ static void dm23_work_set(void) {
         wk->unk_023 = p[5];
         wk->vel_x = i;
         wk->unk_020 = p[4];
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         dm23_work_ini(wk);
     }
 }
@@ -357,10 +357,10 @@ static void dm23_work_ini(PLW *wk) {
     *(struct r170_vec3 *)((u8 *)wk + 0x7C) = *(struct r170_vec3 *)(dm23_ang_tbl + temp_a1[4] * 0xC);
     *(struct r170_vec4 *)((u8 *)wk + 0x60) = *(struct r170_vec4 *)(dm23_fad_tbl + temp_a1[5] * 0x10);
     wk->disp_flags = 0x41F;
-    wk->unk_088 = (s16) temp_v1[0];
-    wk->unk_02C = model_work + 0x40;
+    wk->model_id = (s16) temp_v1[0];
+    wk->model = model_work + 0x40;
     wk->timer = *(s16 *)temp_a1;
-    wk->unk_002 = temp_a1[7];
+    wk->disp_on = temp_a1[7];
 }
 
 static void dm23_work_move(PLW *wk) {
@@ -383,10 +383,10 @@ void dm23_work_mov02(PLW *wk) {
     s8 *p;
 
     dm23_work_mov(wk);
-    r = wk->unk_004;
+    r = wk->routine_0;
     switch (r) {
     case 0:
-        wk->unk_004 = r + 1;
+        wk->routine_0 = r + 1;
         *(struct r170_vec3 *)((u8 *)wk + 0x70) = ((struct r170_vec3 *)(dm23_pos_tbl + 0x18))[wk->unk_023 * 2];
         *(struct r170_vec3 *)((u8 *)wk + 0x30) = *(struct r170_vec3 *)((u8 *)wk + 0x70);
         *(struct r170_vec3 *)((u8 *)wk + 0x54) = ((struct r170_vec3 *)(dm23_pos_tbl + 0x24))[wk->unk_023 * 2];
@@ -403,7 +403,7 @@ void dm23_work_mov02(PLW *wk) {
             *(struct r170_vec3 *)((u8 *)wk + 0x30) = sp20;
             break;
         case 3:
-            wk->unk_004 = r + 1;
+            wk->routine_0 = r + 1;
             break;
         }
         break;
@@ -422,21 +422,21 @@ void dm23_work_mov03(PLW *wk) {
 
     sp20 = anon_260_00387540;
     dm23_work_mov(wk);
-    temp_v1 = wk->unk_004;
+    temp_v1 = wk->routine_0;
     switch (temp_v1) {
     case 0:
-        wk->unk_004 = temp_v1 + 1;
+        wk->routine_0 = temp_v1 + 1;
         wk->disp_flags |= 0x10;
-        wk->unk_050_bits = 0x3F800000;
-        wk->unk_04C = 1.0f;
-        wk->unk_048 = 1.0f;
+        wk->scale_z_bits = 0x3F800000;
+        wk->scale_y = 1.0f;
+        wk->scale_x = 1.0f;
         break;
     }
     temp_v1_2 = wk->timer;
     idx = (s8)((temp_v1_2 / 2) % 4);
     temp_f0 = 0.01f * (f32)sp20.a[idx];
-    wk->unk_04C = temp_f0;
-    wk->unk_048 = temp_f0;
+    wk->scale_y = temp_f0;
+    wk->scale_x = temp_f0;
 }
 
 void dm23_work_mov04(PLW *wk) {
@@ -448,26 +448,26 @@ static void dm23_work_mov(PLW *wk) {
     s8 *e;
 
     if (Sys->unk_000[7] != 2) {
-        wk->unk_002 = 0;
+        wk->disp_on = 0;
         dm23_work_die(wk);
         return;
     }
     p = (s8 *)(((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)] + (wk->vel_x * 8));
-    wk->unk_002 = ((s8 *)(((s32 *)dm23_tbl)[p[1]] + (wk->unk_022 * 8)))[7];
+    wk->disp_on = ((s8 *)(((s32 *)dm23_tbl)[p[1]] + (wk->unk_022 * 8)))[7];
     p = (s8 *)(((s32 *)dm23_set_tbl)[M2C_FIELD(Sys, s16 *, 0xA)] + (wk->vel_x * 8));
     if (--wk->timer <= 0) {
         wk->unk_022 += 1;
         e = (s8 *)(((s32 *)dm23_tbl)[p[1]] + (wk->unk_022 * 8));
         wk->timer = *(s16 *)e;
         if (wk->timer < 0) {
-            wk->unk_002 = 0;
+            wk->disp_on = 0;
             dm23_work_die(wk);
             return;
         }
         if (e[5] == 0) {
             wk->disp_flags |= 0x20;
         }
-        wk->unk_002 = e[7];
+        wk->disp_on = e[7];
     }
     dm23_work_calc(wk);
 }

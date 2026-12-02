@@ -37,7 +37,7 @@ void plt_move(void) {
     for (i = 0; i < 2; i++) {
         wk = &player_work[i];
         plt_ctr_work[wk->slot * 4 + 1] = plt_ctr_work[wk->slot * 4];
-        if ((wk->unk_002 != 0) && ((u8)wk->opp->super_freeze == 0)) {
+        if ((wk->disp_on != 0) && ((u8)wk->opp->super_freeze == 0)) {
             st = plt_chg_check(wk);
             if (st == 0) {
                 plt_reset(wk);
@@ -137,7 +137,7 @@ static void plt_chg(PLW *wk, s32 st) {
 
     type = status_col_tbl[st].set_type;
     col = calc_col_tbl[status_col_tbl[st].calc_type](wk, st);
-    pal = wk->unk_025;
+    pal = wk->pal_id;
     if (pal > 7) {
         src = (u8 *)Sys + (wk->slot << 5) + 0x184;
     } else {
@@ -146,7 +146,7 @@ static void plt_chg(PLW *wk, s32 st) {
     fade_col_set((u16 *)src, wk->disp_prio, type, col);
     id = wk->char_id;
     if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
-        pal = wk->unk_025;
+        pal = wk->pal_id;
         if (pal > 7) {
             src = wk->cd->unk_00[2] + 0x20;
         } else {
@@ -168,7 +168,7 @@ static void plt_sub_reset(PLW *wk) {
     s8 id;
     u8 *src;
 
-    pal = wk->unk_025;
+    pal = wk->pal_id;
     if (pal > 7) {
         src = (u8 *)Sys + (wk->slot << 5) + 0x184;
     } else {
@@ -177,7 +177,7 @@ static void plt_sub_reset(PLW *wk) {
     nml_col_set((u16 *)src, wk->disp_prio);
     id = wk->char_id;
     if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
-        pal = wk->unk_025;
+        pal = wk->pal_id;
         if (pal > 7) {
             src = wk->cd->unk_00[2] + 0x20;
         } else {
