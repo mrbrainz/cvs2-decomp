@@ -925,6 +925,28 @@
   "note": "2026-12-02: done (claude-opus-5-5). framedata.py exports stun / stun_counter (piyo_calc 0x148380, ATKBOX +0x0C), guard_damage (damage_set 0x148620, +0x1A), meter {hit_first [L,M,H], hit_combo, guard} (sp_point_set 0x14BD40 -> super_add, +0x11), meter_start (special handlers super_add(wk, 4)) and per-character stun_threshold (pl_piyo_tbl 0x3D0480); groove damage modifiers in the meta notes (calc_main, per groove and atk_kind). col16 verified: PLW+0x1DD = 16 for every human player (nando.c; live). Live PCSX2 check (Ryu vs Kyo training): far MP hit stun 10, meter 8, damage 1000 x105% (C full), guard bar -5, guard meter 2; Hadoken start meter 4; K rage x135%. Existing fields unchanged (framedata_diff). docs/chardata.md \"Stun, meter and guard damage\"."
  },
  {
+  "id": "D60",
+  "order": 216,
+  "phase": "T5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D58"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "docs/chardata.md",
+   "docs/hd-gallery.html",
+   "tools/dashboard-tauri/"
+  ],
+  "title": "Per-frame box geometry in the export and a hitbox viewer",
+  "description": "The text dump has per-frame hurtboxes (head/body/foot), attack boxes and sprite ids; the JSON has only attack indices. Export the per-frame geometry, then build a viewer that steps a move frame by frame with the boxes over the sprite. Sprites are drawn locally from the user's own disc (tools/ss.py), never shipped. Viewer as a Tauri dashboard tab beside the HD gallery (no separate web server); the dashboard rows need claiming for that part.",
+  "done_when": "Export carries per-frame boxes; viewer shows any move of any character with boxes over sprites, using only local disc data.",
+  "note": "2026-12-02: done. Export: every move (2,804) has geometry = {records, end, loop_to}; records in list order: frame (1-based, pl_char_move counting), t, flags, spr, hurt_set, hurt (head/body/foot [x, y, w, h] = centre and half-sizes, hit_range_ck 0x14D510), atk {index, box}; framedata_diff shows only the new field, all other fields and the 48 text dumps identical; test_framedata Geometry (2,822 boxes[] entries agree with the records). Viewer: framedata.py viewer -> assets/fd/viewer.json (export + sprite origins from assets/ss/<set>/frames.txt, 9,450 sprites, missing sets dumped by ss.py); dashboard app /hitbox/ (docs/hitbox-viewer.html, header link) and /hitbox/data.json, sprites via /gallery/orig/; steps/plays any exported move with boxes over the sprite, mirror, zoom, box toggles. Alignment checked on 6 normals and a DP (offline composite and in a browser engine with inlined sprites); not yet opened in the rebuilt app window (the user's running dashboard is the old build; the launcher rebuilds on next open). Only moves with a frame summary are listed (no idle/crouch/walk). Tests: test_framedata, test_charset_calls, test_framedata_diff, coverage --check, cargo test (tests/hitbox.rs) pass.",
+  "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
+ },
+ {
   "id": "D61",
   "order": 217,
   "phase": "T5",

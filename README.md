@@ -42,7 +42,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
 | Mechanics follow-ups | 🚧 In progress | 5 of 9 | `█████░░░░░` |
 | Cleanup | ⬜ Planned | 0 of 1 | `░░░░░░░░░░` |
-| Open-source readiness | 🚧 In progress | 7 of 16 | `████░░░░░░` |
+| Open-source readiness | 🚧 In progress | 8 of 16 | `█████░░░░░` |
 <!-- progress:end -->
 
 ## Setup
