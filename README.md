@@ -52,6 +52,8 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 4. `sh tools/setup_vendor.sh` (clones m2c and decomp-permuter at pinned commits; applies `tools/m2c-call-clobbers.patch`)
 5. `.venv/bin/splat split config/cvs2.yaml`
 
+Hitbox viewer graphics (dashboard app, `/hitbox/`) from your own disc image, also on a fresh checkout after step 3: `python3 tools/viewer_import.py --iso "PATH/your disc.iso"` (it does step 1 itself; docs/chardata.md).
+
 ## Matching dashboard
 
 Double-click **Matching Dashboard.command**: opens the native app (`tools/dashboard-tauri`, build once with `cargo tauri build --bundles app`)
