@@ -334,6 +334,25 @@
     "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
     "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+   },
+   {
+    "id": "D67",
+    "order": 222,
+    "phase": "T5",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (More move names; Computed call sites (D62))",
+     "tools/fd_labels.py (char_labels)",
+     "tools/charset_calls.py",
+     "tools/framedata_names.json (char_set)"
+    ],
+    "title": "Label the remaining kind-2 animations: CPU special checkers and checker-less special ids",
+    "description": "Follow-up from D62 (2026-12-02). After D62, 151 exported kind-2 animations have no label (no label, no alias_of) and 36 are labelled only from a special id no input checker sets (labels `special N [fn]` without a checker name: Dhalsim 3, Balrog 4, Vega 6, Sakura 5, Evil Ryu 3, Kim 5, Yamazaki 3, Raiden 3, Vice 3, Yuri 1). D61 found that the CPU's emNN_special_ck sets some special ids (Evil Ryu 15, Vega 7): read the emNN TUs' stores to +0x200 (sp_id) and treat them as checkers for labelling (marked CPU-only), then resolve or record what is left. Also trace Rolento's CPU path for +0x22: pl2f_sp_atck_sub copies +0x3D6 when +0x549 is set (D62 hand trace UNVERIFIED for the CPU), which feeds pl2f_sp53_e1 2/(+0x22 + 0x22).",
+    "done_when": "emNN-set special ids counted per character and used for labels (CPU-only marked); the unlabelled (151) and checker-less (36) counts updated in docs/chardata.md with before/after and a reason for each animation still unlabelled; Rolento +0x3D6 values traced with addresses or left UNVERIFIED with why; framedata_diff shows timings unchanged; tests cover any new resolver/label rule.",
+    "origin": "User, 2026-12-02: ticket the D62 follow-ups."
    }
   ],
   "completed_ids": [
