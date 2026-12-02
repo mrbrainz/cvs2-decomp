@@ -29,6 +29,7 @@ class LibraryFileTests(unittest.TestCase):
         self.assertEqual(library.tus(None), library.TUS)
         self.assertEqual(library.tus(), library.TUS)
         self.assertEqual(library.tus('/nonexistent'), frozenset())
+        self.assertEqual(library.load('/nonexistent'), (frozenset(), None))  # match_progress on an empty checkout
 
     def test_parse(self):
         with tempfile.TemporaryDirectory() as d:

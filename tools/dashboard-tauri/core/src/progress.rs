@@ -138,6 +138,18 @@ pub fn head(root: &Path) -> Option<String> {
     Some(r.chars().take(7).collect())
 }
 
+/// Splat TU start addresses from config/cvs2.yaml ("[0xOFF, c, tu]"; file offset + 0xFFF80), in ROM order.
+fn tu_ranges(yaml: &str) -> Vec<(i64, String)> {
+    let re = Regex::new(r"\[0x([0-9A-Fa-f]+), c, (\w+)\]").unwrap();
+    re.captures_iter(yaml).map(|m| (i64::from_str_radix(&m[1], 16).unwrap() + 0x100000 - 0x80, m[2].to_string())).collect()
+}
+
+/// The TU whose range holds <address> (the last start at or below it).
+fn tu_at(ranges: &[(i64, String)], address: u32) -> Option<&str> {
+    let idx = ranges.partition_point(|(s, _)| *s <= address as i64);
+    (idx > 0).then(|| ranges[idx - 1].1.as_str())
+}
+
 /// match_progress.inventory
 pub fn inventory(root: &Path) -> Value {
     let lib = crate::library::Library::load(root);
@@ -170,7 +182,42 @@ pub fn inventory(root: &Path) -> Value {
         out["matched"] = json!(t - remaining);
         out["percent"] = rounded_percent(t - remaining, t);
     }
-    if !per_tu.is_empty() {
+    let by_function = lib.has_functions() && source.as_str() == Some(&format!("{ELF} STT_FUNC symbols in .text"));
+    if !per_tu.is_empty() && by_function {
+        // Mixed TUs (D37): the "fn" lines class single functions as library, so count per ELF symbol.
+        let ranges = tu_ranges(&std::fs::read_to_string(root.join(YAML)).unwrap_or_default());
+        let uncounted: BTreeSet<&str> = uncounted.iter().map(|t| t.as_str()).collect();
+        let (mut g_tus, mut l_tus) = (BTreeSet::new(), BTreeSet::new());
+        let (mut g_fn, mut g_asm, mut l_fn, mut l_asm, mut ug, mut ul) = (0i64, 0i64, 0i64, 0i64, 0i64, 0i64);
+        for (address, name) in function_symbols(&root.join(ELF)).unwrap_or_default() {
+            let tu = tu_at(&ranges, address);
+            let name = name.as_deref();
+            let is_lib = tu.map_or(false, |t| lib.tu(t)) || name.map_or(false, |n| lib.function(n));
+            let is_asm = match (tu, name) {
+                (Some(t), Some(n)) => src.asm_names.get(t).map_or(false, |s| s.contains(n)),
+                _ => false,
+            };
+            if tu.map_or(false, |t| uncounted.contains(t)) {
+                if is_asm {
+                    if is_lib { ul += 1 } else { ug += 1 }
+                }
+                continue;
+            }
+            let (tus, f, a) = if is_lib { (&mut l_tus, &mut l_fn, &mut l_asm) } else { (&mut g_tus, &mut g_fn, &mut g_asm) };
+            if let Some(t) = tu {
+                tus.insert(t.to_string());
+            }
+            *f += 1;
+            if is_asm {
+                *a += 1;
+            }
+        }
+        let part = |tus: usize, f: i64, a: i64| json!({"tus": tus, "functions": f, "include_asm": a, "matched": f - a,
+            "percent": if f > 0 { rounded_percent(f - a, f) } else { Value::Null }});
+        out["game"] = part(g_tus.len(), g_fn, g_asm);
+        out["library"] = part(l_tus.len(), l_fn, l_asm);
+        out["uncounted_asm"] = json!({"game": ug, "library": ul});
+    } else if !per_tu.is_empty() {
         let (game, library): (BTreeMap<_, _>, BTreeMap<_, _>) = per_tu.iter().map(|(k, v)| (k.clone(), *v)).partition(|(k, _)| !lib.tu(k));
         out["game"] = scope(&game, &src.asm_counts);
         out["library"] = scope(&library, &src.asm_counts);
@@ -195,15 +242,11 @@ pub fn function_map(tasks: &[Value], root: &Path, now: DateTime<Utc>) -> Value {
     let mut error = Value::Null;
     let scan = || -> anyhow::Result<Vec<(u32, Option<String>)>> { function_symbols(&root.join(ELF)) };
     match scan().and_then(|symbols| {
-        let yaml = std::fs::read_to_string(root.join(YAML))?;
-        let re = Regex::new(r"\[0x([0-9A-Fa-f]+), c, (\w+)\]").unwrap();
-        let ranges: Vec<(i64, String)> = re.captures_iter(&yaml).map(|m| (i64::from_str_radix(&m[1], 16).unwrap() + 0x100000 - 0x80, m[2].to_string())).collect();
-        Ok((symbols, ranges))
+        Ok((symbols, tu_ranges(&std::fs::read_to_string(root.join(YAML))?)))
     }) {
         Ok((symbols, ranges)) => {
             for (address, name) in symbols {
-                let idx = ranges.partition_point(|(s, _)| *s <= address as i64) as i64 - 1;
-                let tu = if idx >= 0 { Some(ranges[idx as usize].1.clone()) } else { None };
+                let tu = tu_at(&ranges, address).map(str::to_string);
                 let state = match (&tu, &name) {
                     (Some(t), Some(n)) if src.asm_names.contains_key(t) => {
                         if src.asm_names[t].contains(n) { "asm" } else { "matched" }
@@ -213,7 +256,7 @@ pub fn function_map(tasks: &[Value], root: &Path, now: DateTime<Utc>) -> Value {
                 functions.push(json!({
                     "address": address, "name": name, "tu": tu,
                     "target": match (&tu, &name) { (Some(t), Some(n)) => json!(format!("{t}/{n}")), _ => Value::Null },
-                    "library": tu.as_ref().map_or(false, |t| lib.tu(t)), "state": state,
+                    "library": tu.as_ref().map_or(false, |t| lib.tu(t)) || name.as_deref().map_or(false, |n| lib.function(n)), "state": state,
                 }));
             }
         }

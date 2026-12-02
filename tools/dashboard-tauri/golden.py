@@ -133,15 +133,16 @@ def build_fixture(root):
     (root / 'src').mkdir()
     (root / 'src/alpha.c').write_text('int alpha_done(void) { return 1; }\nINCLUDE_ASM("asm/nonmatchings/alpha", alpha_near);\n'
                                       'INCLUDE_ASM("asm/nonmatchings/alpha", alpha_live);\n')
-    (root / 'src/beta.c').write_text('int beta_fn(void) { return 2; }\n')
+    # beta is a mixed TU (D37): sceBetaLib is library by the fn line, so game code stays 1/1 in beta
+    (root / 'src/beta.c').write_text('int beta_fn(void) { return 2; }\nINCLUDE_ASM("asm/nonmatchings/beta", sceBetaLib);\n')
     (root / 'src/fl_lib.c').write_text('INCLUDE_ASM("asm/nonmatchings/fl_lib", fl_one);\n')
     (root / 'src/crt0.c').write_text('INCLUDE_ASM("asm/nonmatchings/crt0", _start);\n')
     (root / 'config').mkdir()
     (root / 'config/cvs2.yaml').write_text(
-        'segments:\n  - [0x100, c, alpha]  # 3 funcs\n  - [0x200, c, beta]  # 1 funcs\n  - [0x300, c, fl_lib]  # 1 funcs\n  - [0x400, bin, tail]\n')
+        'segments:\n  - [0x100, c, alpha]  # 3 funcs\n  - [0x200, c, beta]  # 2 funcs\n  - [0x300, c, fl_lib]  # 1 funcs\n  - [0x400, bin, tail]\n')
     (root / 'config/library_tus.txt').write_text('# fixture library TUs\nfl_lib\ncrt0\nfn _?sce[A-Z_]\n')
     (root / 'config/symbol_addrs.txt').write_text('alpha_done = 0x100080;\nbeta_fn = 0x100999;\n')
-    funcs = [(0x100080, 'alpha_done'), (0x100090, 'alpha_near'), (0x1000A0, 'alpha_live'), (0x100180, 'beta_fn'), (0x100280, 'fl_one'),
+    funcs = [(0x100080, 'alpha_done'), (0x100090, 'alpha_near'), (0x1000A0, 'alpha_live'), (0x100180, 'beta_fn'), (0x100190, 'sceBetaLib'), (0x100280, 'fl_one'),
              (0x2FFFFF + 0x100000, 'out_of_range')]
     elf = write_elf(root / 'build/SLUS_202.46.elf', funcs)
     # hand matches
