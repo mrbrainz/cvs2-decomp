@@ -765,6 +765,25 @@
   "origin": "D37 /goal handoff, 2026-12-01"
  },
  {
+  "id": "D45",
+  "order": 201,
+  "phase": "T5",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Docs / Operating manual",
+  "read": [
+   "README.md",
+   "CONTEXT.md (Layout rules, Hard rules)",
+   "tools/check_commit.sh"
+  ],
+  "title": "LICENSE and a README scope statement",
+  "description": "The repo has no LICENSE file. Choosing a licence is the user's decision: put the options to them (for example MIT or another licence for our tooling, docs and original code), and state plainly that Capcom vs. SNK 2, its code and its assets belong to their owners and that nothing disc-derived is distributed. The README already says 'supply your own disc'; extend it into a short scope and legal section. LICENSE is a new root file: add it to the Layout rules root list and to tools/check_commit.sh in the same commit.",
+  "done_when": "LICENSE committed with the user's chosen licence, README scope section written, check_commit.sh accepts LICENSE.",
+  "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others.",
+  "note": "2026-12-02: user chose MIT for the project's own work and to exclude src/. LICENSE (MIT plus a scope section: src/ reconstruction, the game and its data, and third-party files stb_image_write.h, the PCSX2 and m2c patches and submodules are not covered), README 'Scope and licence' section, LICENSE added to the root allowlist in tools/check_commit.sh and CONTEXT.md Layout rules."
+ },
+ {
   "id": "D46",
   "order": 202,
   "phase": "T5",

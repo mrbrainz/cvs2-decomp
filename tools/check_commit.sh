@@ -24,7 +24,7 @@ if [ -n "$big" ]; then
   exit 1
 fi
 # Root allowlist: new top-level files need a deliberate layout decision (CONTEXT.md "Layout rules").
-ROOT_OK='^(README\.md|CONTEXT\.md|AGENTS\.md|CLAUDE\.md|NOTES\.md|STATUS\.md|configure\.py|requirements\.txt|\.gitignore|\.gitmodules|Matching Dashboard\.command)$'
+ROOT_OK='^(README\.md|LICENSE|CONTEXT\.md|AGENTS\.md|CLAUDE\.md|NOTES\.md|STATUS\.md|configure\.py|requirements\.txt|\.gitignore|\.gitmodules|Matching Dashboard\.command)$'
 newroot=$(git diff --cached --name-only --diff-filter=A | grep -v / | grep -Ev "$ROOT_OK")
 if [ -n "$newroot" ]; then
   echo "check_commit: new repo-root files not allowed (put them under docs/, tools/, port/ or try/):" >&2
