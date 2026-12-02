@@ -265,5 +265,33 @@ class Layers(unittest.TestCase):
         self.assertIs(framedata._Anim, fd_timing._Anim)  # private names too (runpy scripts)
 
 
+class CharSetSites(unittest.TestCase):
+    """D62: computed pl_char_set call sites (resolver, table reads, hand-traced "char_set" entries)."""
+
+    def test_traced_entries_have_evidence(self):
+        data = json.loads((ROOT / "tools/framedata_names.json").read_text())
+        for code, entries in data["char_set"].items():
+            for e in entries:
+                self.assertTrue(e["fn"].startswith("pl"), e)
+                self.assertRegex(e["evidence"], r"0x[0-9A-F]{5,}", e)  # an address for every claim
+                for m in e["moves"] + e.get("unreachable", []):
+                    self.assertRegex(m, r"^[0-3]/\d+$", e)
+
+    @unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+    def test_labels(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        os.chdir(ROOT)
+        import framedata
+        c = framedata.all_labels()
+        lab = lambda ch, k, n: c["char"][ch].get((k, n), "")
+        self.assertIn("pl16_sp75 via dead_chr_t", lab(22, 2, 32))      # Geese Deadly Rave, %gp_rel table
+        self.assertIn("pl29_sp85 via rave_char_tbl", lab(41, 2, 76))   # Rock Neo Deadly Rave
+        self.assertIn("pl0e_sp063", lab(14, 2, 36))                    # Morrigan +0x3CC scratch byte
+        self.assertIn("pl2f_sp3_exit", lab(47, 2, 0x18))               # Rolento: incoming argument
+        self.assertIn("sp_trap", lab(29, 2, 15))                       # King: checked id beats special 2
+        self.assertIn("via dancing_tbl", lab(29, 2, 72))               # str site excluded (unreachable)
+        self.assertEqual(c["name"][42][(2, 10)], ("game", "Distance Slash"))  # Hibiki str + 0xA
+
+
 if __name__ == "__main__":
     unittest.main()

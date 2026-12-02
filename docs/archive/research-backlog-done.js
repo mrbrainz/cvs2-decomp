@@ -944,5 +944,26 @@
   "done_when": "Every special, super and command normal of the 48 characters exported with a name, or listed in docs/chardata.md with the reason it cannot be named; counts before/after in the note.",
   "origin": "Split from D57, 2026-12-02",
   "note": "2026-12-02: done (claude-opus-5-5, dbe892c2). Kind-2 named 609 -> 675 of 904 (649 game, 26 code), command normals 38 -> 38 of 124; command-list entries naming nothing 39 -> 7. Strength splits (entry button part + strength_chain), air splits (checkers gated on +0x157), 39 traced entries over 18 characters in tools/framedata_names.json cmdlist (indices, ids/animations, code evidence; no names), code names Counter Attack / Taunt / Throw, alias_of (13), charset_calls dead-block fix (+6 labels). Everything left is listed with its reason in docs/chardata.md \"More move names\": 177 unlabelled kind-2 animations, 40 of special ids no checker sets, Geese 2/8, Rolento 2/57, Hibiki routes joined, 7 untraced entries, 86 command normals by category."
+ },
+ {
+  "id": "D62",
+  "order": 217,
+  "phase": "T5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D61"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/charset_calls.py",
+   "tools/framedata.py",
+   "docs/chardata.md (More move names)"
+  ],
+  "title": "Resolve the kind-2 pl_char_set call sites that compute the animation at runtime",
+  "description": "Split from D61 (2026-12-02). 37 kind-2 pl_char_set call sites in the plNN TUs still resolve to an unknown animation number (counters, strength copied from scratch bytes such as +0x3C2 -> +0x142, per-instance PLW fields; e.g. Sakura pl0b_sp01/spe8, Morrigan pl0e_sp020/062/063, Kim pl15_sp01_em/to_ura, Geese pl16_sp10/sp75, Rugal pl19_sp12, Vice pl1a_sp51, King pl1d_sp20, Shin Akuma pl2d_sp0b5, God Rugal pl2e_sp12, Rolento pl2f_*; some are data tables table_calls already covers). Resolving them may label some of the 177 unlabelled kind-2 animations and the 40 animations of special ids no checker sets (some may be CPU-only, set in emNN_special_ck). Extend the resolver where a pattern repeats; trace the rest by hand into tools/framedata_names.json with evidence.",
+  "done_when": "Each of the 37 call sites resolved or recorded in docs/chardata.md with why it cannot be; the unlabelled and checker-less counts updated there, with before/after in the note; framedata_diff shows timings unchanged; test_charset_calls covers any new resolver pattern.",
+  "note": "2026-12-02 done (opus-5.5): all 37 kind-2 call sites accounted for: 15 by the resolver (tools/charset_calls.py: copy across a jal delay slot, $sN union, reg+K from predecessor blocks, shared-seen fix for paths that meet again, per-character scratch +0x3C0..0x3D7 from the TU's stores, andi 0xFF and dsll32/dsra32 casts, incoming arguments from callers), 15 by table reads (table_calls now reads the table the load's address is built from, %gp_rel included: Geese dead_chr_t, Rock rave_char_tbl), 7 by hand (tools/framedata_names.json \"char_set\", with addresses; \"unreachable\" drops King pl1d_sp85's str+0x48 L). char_labels: a special id an input checker sets now wins a shared animation over a checker-less one (14 animations corrected, e.g. King Trap Shot, Rugal Total Annihilation). Before -> after (exported kind-2): labelled 717 -> 743, named 675 -> 715, unlabelled 177 -> 151, checker-less-id labels 49 -> 36; coverage kind2 2637 -> 2695, eff 794 -> 810; unresolved no over all sites 81 -> 66. framedata_diff: 50 moves differ, label/name/input/meter_start only, no timing field. coverage.py now counts D61 'alias of' lines (its --check failed on a fresh dump); baseline and export snapshot regenerated (intended). Tests: test_charset_calls +8 (ResolveD62), test_framedata +2 (CharSetSites); 38 OK; coverage --check OK. docs/chardata.md 'Computed call sites (D62)'.",
+  "origin": "User, 2026-12-02: follow-up from D61."
  }
 ];
