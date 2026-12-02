@@ -125,25 +125,6 @@
     "note": "2026-11-26: moved from Ready to Backlog by the user (P89 first)."
    },
    {
-    "id": "P129",
-    "order": 55.5,
-    "phase": "Q9",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P87",
-     "P89"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md Stage and groove sweep (P87)",
-     "tools/recomp_sweep_pads.py"
-    ],
-    "title": "Sweep stages 8 and 9 (locked in VS)",
-    "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to the sweep.",
-    "done_when": "Stages 8 and 9 each have a sweep pad that passes tools/recomp_sweep_pads.py --report (A/B hashes identical, round 1 over, super, groove markers), with the unlock route documented."
-   },
-   {
     "id": "P88",
     "order": 24,
     "phase": "Q9",
@@ -202,6 +183,25 @@
     "title": "Build and run the recomp game on Windows and Linux x86-64",
     "description": "CI (P24) builds the shims and headless tests on three OSes, but the recomp game itself has only run on macOS arm64. Build PS2Recomp's runtime and the generated code with MSVC or clang-cl on Windows and GCC/Clang on Linux (sse2neon is arm64-only, P25), using the P98 command with the user's disc locally. Native x86-64 determinism is P63; this ticket is the playable build.",
     "done_when": "The game target reaches a fight with sound and pad input on Windows x86-64 and Linux x86-64, and the P68 loop's state hashes match macOS on both."
+   },
+   {
+    "id": "P129",
+    "order": 55.5,
+    "phase": "Q9",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P87",
+     "P89"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md Stage and groove sweep (P87)",
+     "tools/recomp_sweep_pads.py"
+    ],
+    "title": "Sweep stages 8 and 9 (locked in VS)",
+    "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to the sweep.",
+    "done_when": "Stages 8 and 9 each have a sweep pad that passes tools/recomp_sweep_pads.py --report (A/B hashes identical, round 1 over, super, groove markers), with the unlock route documented."
    },
    {
     "id": "P63",
@@ -596,6 +596,53 @@
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
+    "id": "P138",
+    "order": 76.67,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P137",
+     "P133"
+    ],
+    "row": "Match / Live dashboard",
+    "read": [
+     "docs/hd-art-gallery.md",
+     "docs/hd-gallery.html",
+     "tools/dashboard-tauri/core/src/gallery.rs",
+     "docs/assets.md Sprite sets"
+    ],
+    "title": "HD gallery: outlier and audit queues, and frame-level review of sprite sets",
+    "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. Sprite chars are reviewed as composited animation frames (original frame vs the frame rebuilt from candidate chars, from the ss frames data), and a decision applies to every char of the frame, cutting the about 156,000 unique chars to frames. Rejecting a frame names the chars or the whole frame. The gallery still never writes coord.db: a coordinator route accepts frame-level decisions.",
+    "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, approve or reject a whole sprite frame (all its chars updated by the coordinator), and the dashboard Rust tests cover the new queues and the frame call.",
+    "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
+   },
+   {
+    "id": "P135",
+    "order": 76.7,
+    "phase": "Q10",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P132",
+     "P115",
+     "P136",
+     "P137",
+     "P139"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "docs/hd-pipeline.md",
+     "assets/hd/SPEC.md (P115)",
+     "tools/hd_coord.py",
+     "tools/hd_worker.py"
+    ],
+    "title": "HD pipeline: unattended full-catalogue run on both Macs",
+    "description": "Run every catalogue key through the pipeline once (enqueue --dedup: 156,278 unique sprite chars, about 1,050 unique textures). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); batching sprite chars per set to cut per-job overhead; a progress view (hd_coord.py report / status or the P134 gallery).",
+    "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
+    "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
+   },
+   {
     "id": "P125",
     "order": 77,
     "phase": "Q10",
@@ -646,273 +693,6 @@
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
-    "id": "P13",
-    "order": 79,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/README.md",
-     "port/READINESS.md 0-2, 6"
-    ],
-    "title": "PSP: PSPSDK toolchain, ILP32 TU build and EBOOT.PBP bootstrap",
-    "description": "Once game decomp is complete, compile all 570 game TUs with psp-gcc (MIPS32r2 Allegrex, 32-bit ILP32 so PLW_CHECK 0x5D0 and M2C_FIELD offsets need no 64-bit shim; apply live_args.py for any remaining 0-arg $a0 calls). Add PSP module macros (PSP_MODULE_INFO, PSP_MAIN_THREAD_ATTR with THREAD_ATTR_USER|THREAD_ATTR_VFPU, PSP_LARGE_MEMORY=1), link against port/shims stubs, and pack EBOOT.PBP.",
-    "done_when": "make -C port psp builds EBOOT.PBP cleanly with 0 undefined symbols and boots into main (0x1450E0) under PPSSPP headless.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P14",
-    "order": 80,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/READINESS.md 0-1",
-     "port/FLIB.md Memory"
-    ],
-    "title": "PSP: RAM budget, flFMS frame heap sizing and dead net/lobby strip",
-    "description": "Profile peak allocations across flFMS (default 23 MB on PS2), mfl*/plmem* system handles, and TmpBuff (2x 512 KB at flPs2State+0x3D4..0x3E8) from boot through a 3v3 fight. Strip dead online/modem TUs (Com*, lobby, sock/tcp/ppp/adns/dialing) and right-size flFMS + TmpBuff to fit within PSP-2000+ large memory (~52 MB user RAM) and document PSP-1000 (24 MB user RAM) asset/heap constraints.",
-    "done_when": "Peak heap report recorded; EBOOT.PBP initializes flFMS, TmpBuff and system handles on PSP without OOM through a full match loop.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P15",
-    "order": 81,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P13",
-     "P07"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/FLIB.md Math conventions",
-     "port/READINESS.md 2, 7.5"
-    ],
-    "title": "PSP: Allegrex FPU rounding mode and VFPU flmat/flvec math backend",
-    "description": "Configure Allegrex FCSR rounding mode to round-toward-zero (RM=1) to match PS2 R5900 COP1 behavior, and implement the ~40 flib math entry points (flmatMul, flmatMul33, flvecApplyMat[33], flvecNormalize, flvecOuterProduct, flSqrt, flvecrRotTransPers, projection/viewport builders) using PSP VFPU instructions.",
-    "done_when": "test_host_math and P07 float rounding cases pass on PPSSPP matching PS2 reference outputs.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P16",
-    "order": 82,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/README.md host_file/host_mcglue",
-     "port/FLIB.md File, Memcard glue"
-    ],
-    "title": "PSP: sceIo AFS partition reader and sceUtilitySavedata memcard backend",
-    "description": "Back ADXF_Open/OpenAfs/ReadNw/Close/GetStat/GetFsizeSct/LoadPartitionNw and sceOpen/Lseek/Write/Close with PSP sceIo* over disc0:/PSP_GAME/USRDIR/ or ms0:/ AFS00..AFS03 archives (2048-byte sector reads). Map sceMc* and Ps2_card_work (ps2McInit/ps2McSync) to sceUtilitySavedata so save/load screens work natively on Memory Stick.",
-    "done_when": "AFS00..AFS03 loads and save/load round-trips pass test_host_io equivalents under PPSSPP and auto_load advances past memcard checks.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P17",
-    "order": 83,
-    "phase": "Q7",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/FLIB.md Pad decode",
-     "port/README.md host_pad/host_time"
-    ],
-    "title": "PSP: sceCtrl 6-button fighting layout and 60 Hz sceDisplay VBlank timing",
-    "description": "Feed tarpad_root / flpad_root from sceCtrlReadBufferPositive (D-pad, analog nub -> left stick, face buttons + L/R triggers, with configurable L/R or nub shortcuts for 6-button LP/MP/HP/LK/MK/HK since PSP lacks L2/R2). Implement sceGsSyncV, sceGsSyncVCallback (interrupt 0x1357C0), ADXM_WaitVsync and flMISCGet* using sceDisplayWaitVblankStart and sceRtc/sceKernelGetSystemTime.",
-    "done_when": "test_host_pad passes on PSP pad backend, 60 Hz frame pacing holds steady, and menus/char select are navigable in PPSSPP.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P19",
-    "order": 84,
-    "phase": "Q7",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P14",
-     "P23"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/FLIB.md Render state, Draw path",
-     "port/README.md host_tex"
-    ],
-    "title": "PSP: Texture/CLUT handles, GE 8-bit/4-bit swizzle and 2 MB EDRAM cache",
-    "description": "Implement flCreateTextureFromMemory/TIM2_2/PIC_2/BMP_2, flReloadTexture, flLock/UnlockTexture, flLock/UnlockPalette and flUpdateSSPalette for PSP GU (GU_PSM_T4, GU_PSM_T8, GU_PSM_8888, sceGuClutLoad with CSM1 unswizzle and PS2 0x80->0xFF alpha scaling). Manage the 2 MB GE EDRAM budget (frame/depth buffers + LRU texture cache in EDRAM with GE-swizzled system RAM fallback and dcache writeback).",
-    "done_when": "Character sprite sheets, palette swaps (cpChangePaletteFromMemory / flUpdateSSPalette) and UI textures load and display without corruption or EDRAM thrashing.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P18",
-    "order": 85,
-    "phase": "Q7",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P14",
-     "P15",
-     "P19",
-     "P23"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/FLIB.md Render state, Draw path",
-     "port/READINESS.md 3"
-    ],
-    "title": "PSP: sceGu render state, 480x272 viewport scaling and 2D sprite/quad draw path",
-    "description": "Implement flInitialize, flBegin/EndRender, flClear, flFlip, flSet/GetRenderState and the 2D primitives (flps0F00 sprites, flps0D00 flat quads, flps0600 triangles, flTransSS) on PSP sceGu. Map PS2 640x448 / 640x224 coordinates to PSP 480x272 (4:3 pillarboxed 362x272 and optional 16:9 full-screen), translate GS ALPHA blend modes (0x32 standard, 0x12 additive, GU_FIX fixed-alpha) and TEST depth/alpha functions (flPs2ZOpe 0/1/3/7).",
-    "done_when": "test_host_gfx 2D cases, title screen, menus and 2D character/HUD sprites render accurately in PPSSPP.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P21",
-    "order": 86,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P05",
-     "P16"
-    ],
-    "row": "Port / Audio",
-    "read": [
-     "port/READINESS.md 1 (CRI ADX, sd*N)",
-     "port/README.md host_snd"
-    ],
-    "title": "PSP: sceAudio mixer for Tamsoft sd*N voice/SE packs and ADXT BGM streams",
-    "description": "Implement the 24 sd*N entry points (sdRequestN, sd*VoiceLoadN, sdStream*N, sdVolumeSet2N, sdPanSetN) and ADXT_* stream player on PSP using a dedicated audio thread feeding sceAudioOutputPannedBlocking. Decode PS2 SPU2 ADPCM (VAG) voice/SE banks and CRI ADX BGM streams from AFS archives.",
-    "done_when": "sndtest and setest pass on PSP audio backend; BGM streams, announcer calls and hit/voice SE play in sync during a match.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P20",
-    "order": 87,
-    "phase": "Q7",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P12",
-     "P15",
-     "P18",
-     "P19"
-    ],
-    "row": "Port / 3D",
-    "read": [
-     "port/FLIB.md Clay pipeline, Hierarchy and motion sets"
-    ],
-    "title": "PSP: flExecuteClay 3D stage pipeline and material shaders on sceGu/VFPU",
-    "description": "Port flCreateClayHandle, flExecuteClay, flReleaseClayHandle (host_clay.c) and flGetHierarchy*/motion-set builders (host_motion.c) to PSP GU. Lower MLCLAY triangle strips, directional/ambient lighting, environment/specular UV generation and context-2 ramp passes to sceGu hardware T&L / VFPU transforms.",
-    "done_when": "claytest and motiontest pass on PSP backend and 3D stage backgrounds render with correct depth ordering behind 2D fighters.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P22",
-    "order": 88,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P16",
-     "P17",
-     "P18",
-     "P20",
-     "P21"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/READINESS.md 6-7"
-    ],
-    "title": "PSP: Full 60 fps fight validation, slicetest parity and PPSSPP regression suite",
-    "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
-    "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P138",
-    "order": 76.67,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P137",
-     "P133"
-    ],
-    "row": "Match / Live dashboard",
-    "read": [
-     "docs/hd-art-gallery.md",
-     "docs/hd-gallery.html",
-     "tools/dashboard-tauri/core/src/gallery.rs",
-     "docs/assets.md Sprite sets"
-    ],
-    "title": "HD gallery: outlier and audit queues, and frame-level review of sprite sets",
-    "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. Sprite chars are reviewed as composited animation frames (original frame vs the frame rebuilt from candidate chars, from the ss frames data), and a decision applies to every char of the frame, cutting the about 156,000 unique chars to frames. Rejecting a frame names the chars or the whole frame. The gallery still never writes coord.db: a coordinator route accepts frame-level decisions.",
-    "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, approve or reject a whole sprite frame (all its chars updated by the coordinator), and the dashboard Rust tests cover the new queues and the frame call.",
-    "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
-   },
-   {
-    "id": "P135",
-    "order": 76.7,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P132",
-     "P115",
-     "P136",
-     "P137",
-     "P139"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/hd-pipeline.md",
-     "assets/hd/SPEC.md (P115)",
-     "tools/hd_coord.py",
-     "tools/hd_worker.py"
-    ],
-    "title": "HD pipeline: unattended full-catalogue run on both Macs",
-    "description": "Run every catalogue key through the pipeline once (enqueue --dedup: 156,278 unique sprite chars, about 1,050 unique textures). Needs: recipes and ladders per class per the approved SPEC.md; workers that run unattended as login services, with macOS Local Network permission granted to their python (a detached nohup worker gets No route to host, P132 pilot); cancelling the ComfyUI prompt of a lost lease; a retention rule for raw candidates (31 MB per 66 candidates in the pilot); batching sprite chars per set to cut per-job overhead; a progress view (hd_coord.py report / status or the P134 gallery).",
-    "done_when": "Every catalogue key has a candidate or is quarantined with a reason, the run survived at least one worker and one coordinator restart without duplicate keys, throughput and failure rate per class are recorded in docs/hd-pipeline.md, and storage use is within the retention rule.",
-    "origin": "P132 close 2026-11-25: pilot projection 5-8 h textures, 35-40 h SeedVR2 sprite chars on two Macs."
-   },
-   {
-    "id": "P145",
-    "order": 999,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P143"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/recomp/README.md Video options (P99)",
-     "port/recomp/README.md GS GPU backend at 1x (P104, P142)",
-     "docs/mechanics.md (camera and stage RE)"
-    ],
-    "title": "16:9 widescreen mode (wider frame, not stretch)",
-    "description": "The game draws a 4:3 frame; P99 offers 4:3 with pillarboxing or stretch, and stretch distorts. A true 16:9 option draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, our hooks or overrides (PS2Recomp unedited), and the GS GPU backend drawing a wider target (P143). Off by default; a game.ini option next to the P99 aspect setting.",
-    "done_when": "With the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, P68 hashes are unchanged.",
-    "note": "2026-11-27 filed and deprioritised by the user (order 999): do after the GS GPU render scale work, not now.",
-    "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
-   },
-   {
     "id": "P150",
     "order": 78.2,
     "phase": "Q11",
@@ -929,6 +709,62 @@
     "description": "Replace the spike fixups (port/tools/wasm_fix.py, wasm_link.py adapters) with source fixes that keep the build byte-identical: clashing redeclarations (check_310540, key), MWCC asm functions (cs_2DACE0 and others), functions declared as data, static functions named by asm jump tables, dispatchers calling table[i]() with no argument, wrappers matched void whose callers read the result (bup* in vms; other TUs not audited), and the call signature mismatches (about 194 in the 37 boot TUs; unmeasured over all 570). Add a host compile gate over every TU. Split before starting.",
     "done_when": "All 570 TUs compile for wasm32 without wasm_fix.py edits, the link reports no signature mismatch between game TUs, indirect calls run without EMULATE_FUNCTION_POINTER_CASTS, and ninja stays byte-identical.",
     "origin": "P130 native source port plan (2026-11-27)"
+   },
+   {
+    "id": "P160",
+    "order": 78.51,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P153"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 3",
+     "port/recomp/README.md Player executable (P96)"
+    ],
+    "title": "Native player config and crash reports",
+    "description": "Give the native host the player settings the recomp has where they apply without a picture (disc and save directories, game.ini, command line) and crash and freeze reports naming the build and frame (a wasm trap currently prints one line). Video options belong with P154, input and audio with P155.",
+    "done_when": "The native executable takes disc and save directories from game.ini or the command line, and a forced trap and a forced freeze each write a report naming build and frame; both tested.",
+    "origin": "Split from P153 (2026-11-27)"
+   },
+   {
+    "id": "P162",
+    "order": 78.53,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P161"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 5"
+    ],
+    "title": "Native build: the game code inside library-classed TUs",
+    "description": "Link the matched C of the game functions in library-classed TUs (svm, here, sceusbkbsetreadmode sd*N, the ad_* demo TUs; flcreatetexturefrommemory is done in P153) beside the host shims for their library functions. List every game function still asm there against D37.",
+    "done_when": "Every matched game function in those TUs runs from its C in the native build, and each one still asm is listed against D37.",
+    "origin": "Split from P153 (2026-11-27)"
+   },
+   {
+    "id": "P163",
+    "order": 78.54,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P162",
+     "D37"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 5"
+    ],
+    "title": "Survival, here-come and attract demo paths run natively",
+    "description": "Drive the native build into the survival, here-come and attract demo paths with pad scripts, once D37 has matched their game code (or noted interim host bodies against it).",
+    "done_when": "Scripted runs enter and leave the survival, here-come and attract demo paths without reaching a hole in their game code.",
+    "origin": "Split from P153 (2026-11-27)"
    },
    {
     "id": "P154",
@@ -1012,60 +848,358 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P160",
-    "order": 78.51,
-    "phase": "Q11",
+    "id": "P13",
+    "order": 79,
+    "phase": "Q7",
     "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P153"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md section 3",
-     "port/recomp/README.md Player executable (P96)"
-    ],
-    "title": "Native player config and crash reports",
-    "description": "Give the native host the player settings the recomp has where they apply without a picture (disc and save directories, game.ini, command line) and crash and freeze reports naming the build and frame (a wasm trap currently prints one line). Video options belong with P154, input and audio with P155.",
-    "done_when": "The native executable takes disc and save directories from game.ini or the command line, and a forced trap and a forced freeze each write a report naming build and frame; both tested.",
-    "origin": "Split from P153 (2026-11-27)"
-   },
-   {
-    "id": "P162",
-    "order": 78.53,
-    "phase": "Q11",
-    "size": "S",
     "status": "Backlog",
     "depends": [
      "P161"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md section 5"
+     "docs/native-port.md sections 1-2",
+     "port/README.md",
+     "port/tools/guest_image.py"
     ],
-    "title": "Native build: the game code inside library-classed TUs",
-    "description": "Link the matched C of the game functions in library-classed TUs (svm, here, sceusbkbsetreadmode sd*N, the ad_* demo TUs; flcreatetexturefrommemory is done in P153) beside the host shims for their library functions. List every game function still asm there against D37.",
-    "done_when": "Every matched game function in those TUs runs from its C in the native build, and each one still asm is listed against D37.",
-    "origin": "Split from P153 (2026-11-27)"
+    "title": "PSP: clang o32 + PSPSDK PRX toolchain, o32/EABI32 bridge and headless boot",
+    "description": "Compile the native game TUs (tools/game_tus.py, plus P162 mixed-TU game functions) and port/shims/ with LLVM clang (--target=mipsel-unknown-elf, o32 ABI: -O2 -mips2 -mfp32 -msingle-float -mhard-float -G0 -mno-gpopt -mno-abicalls -fno-pic -mno-check-zero-division, reusing Q11's live_args.py + wasm_fix.py + wasm_sig.py adapters; -mno-check-zero-division avoids clang teq traps that freeze real PSP hardware). Link as a relocatable PRX via psp-gcc (-Wl,--no-warn-mismatch -fno-use-linker-plugin -G0 -specs=prxspecs, psp-fixup-imports, psp-prxgen, mksfoex -d MEMSIZE=1, PSP_HEAP_SIZE_KB(-1024); static ELF at 0x08804000 fails with 800200D9 on PSP-2000+ CFW). Reuse MIT ~/Sites/mvc2-psp (port/cmake/psp-clang.cmake, port/psp/abi_test/, port/psp/host/psp_entry.c, libc_o32.c) for the o32/EABI32 call boundary. Link the EE data block (0x37C780-0x56B300, 1.93 MB) zero-initialised with symbol aliases (0 disc bytes in base EBOOT.PBP), fill it at boot from /SLUS_202.46, and relocate both function pointers and R_MIPS_32 data words (excluding guest_image.NOT_POINTERS) to the PRX load address.",
+    "done_when": "abi_test passes; PSP CMake/Ninja build produces a relocatable PRX EBOOT.PBP (0 disc bytes in base binary) that fills EE data from /SLUS_202.46, relocates 0x37C780-0x56B300, and reaches demo_wait00 (frame 701) in headless PPSSPP (FRAMES=705 in env.txt).",
+    "note": "2026-12-02: updated against Q11 (100% game decomp, P152/P161) and mvc2-psp hardware lessons (P01/P02/P05/P82: clang o32 + psp-gcc EABI32 PRX, -mno-check-zero-division, EE data relocation).",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P163",
-    "order": 78.54,
-    "phase": "Q11",
+    "id": "P14",
+    "order": 80,
+    "phase": "Q7",
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P162",
-     "D37"
+     "P13"
     ],
     "row": "Port / Game slice / build",
     "read": [
+     "port/FLIB.md Memory",
+     "port/shims/host_mem.c",
+     "docs/native-port.md Native fight (P167)"
+    ],
+    "title": "PSP: PSP-2000+ RAM budget, PRX image trim and flFMS/handle high-water marks",
+    "description": "Profile memory across .text/.data/.bss PRX sections (llvm-readelf -S; avoid --gc-sections dropping symbol-aliased EE data, size FLTexture/FLPalette/FLClay tables tightly), kernel free (sceKernelTotalFreeMemSize / sceKernelMaxFreeMemSize), newlib mallinfo(), flFMS bottom+top frame heap (0x1700000 = 23 MB on PS2 + 0x680 ADX cache from P176), host_mem.c system-memory handles (0x3000 slots, 686 live in P68 incl. P175 MLCLAY copies), and TmpBuff (2x 512 KB) over an arcade/survival/3v3 run (reusing ~/Sites/mvc2-psp psp_memprofile.c, psp_ee_hwm.c, psp_heapmap.c). Right-size flFMS and TmpBuff so PSP-2000+ (MEMSIZE=1, ~52 MB user RAM) keeps >= 6 MB largest free block for renderer/audio allocations, and record the measured live arena floor showing why PSP-1000 (~15.7 MB free user heap after image) is unsupported.",
+    "done_when": "[mem] and [hwm] logs record PRX image, flFMS bottom/top peaks, handle-byte peak and largest free block across arcade + 3v3 fights in PPSSPP (MEMSIZE=1), with 0 OOMs and >= 6 MB contiguous free headroom.",
+    "note": "2026-12-02: updated with mvc2-psp P04/P53-P55/P73-P80 lessons; dead net/lobby TUs are already excluded by tools/game_tus.py (P161/P159).",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P15",
+    "order": 81,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P13",
+     "P07",
+     "P156"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md EE float behaviour (P156)",
+     "port/FLIB.md Math conventions",
+     "port/shims/host_math.c"
+    ],
+    "title": "PSP: Native Allegrex FPU rounding, strict-FP IR pass, o32 libm and VFPU math",
+    "description": "Run guest float arithmetic directly on the Allegrex hardware FPU instead of ee_float_ir.py double soft-float helpers (which cost 6-38 ms/frame on PSP): configure FCSR RM=1 (round toward zero) + FS=1 (flush denormals) and clear FPU exception trap enables (0x1F80 | 0x3F000) on every thread via psp_fpu_init() (PSP threads start with traps enabled and freeze real hardware). Reuse ~/Sites/mvc2-psp/port/psp/cmake/psp-fp-cc.pl (C_COMPILER_LAUNCHER converting float ops to constrained round.dynamic strictfp LLVM IR so clang -O2 never constant-folds toward-zero expressions to nearest) and psp_fpu.c's __wrap___truncdfsf2. Compile port/third_party/newlib float libm (tanf, atanf, sinf, cosf, powf, sqrtf, _XOPEN_MODE) as o32 + host_impl.c fptosi/fptoui (avoiding EABI $f13/$f14 ABI mismatches and PSPSDK newlib's broken powf(10, -x) -> NaN). Reuse ~/Sites/mvc2-psp/port/psp/host/psp_vfpu.S (assembled via psp-gcc) for flmat*/flvec* row-major matrix and bounding/clip math.",
+    "done_when": "fputest (all 13 port/recomp/fpu_cases.txt checks) and test_host_math pass on PPSSPP matching PS2/wasm32 bit-for-bit, powf(10.0f, -0.355f) is finite, and VFPU vs C flmat* checks report 0 disagreements.",
+    "note": "2026-12-02: updated with mvc2-psp P09/P10/P42/P82/P93/P122/P124 findings (FCSR trap clear, psp-fp-cc.pl IR launcher, __truncdfsf2 wrap, broken PSPSDK powf, reusable psp_vfpu.S).",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P16",
+    "order": 82,
+    "phase": "Q7",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P13",
+     "P97"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md host_file/host_iso",
+     "port/shims/host_iso.c",
+     "port/shims/host_file.c"
+    ],
+    "title": "PSP: sceIo disc intake from EBOOT DATA.PSAR, Memory Stick ISO and host0:",
+    "description": "Savedata split to P178. Reuse ~/Sites/mvc2-psp/port/psp/host/psp_disc.c and psp_disc_io.c (EABI sceIoOpen/sceIoLseek/sceIoRead shim for 64-bit SceOff offsets) beneath host_iso.c / host_file.c (ADXF_* 2048-byte sector reads over /PS2/AFS00..AFS03.AFS and /SLUS_202.46). Probe sources in order: DISC= in env.txt (host0: over PSPLink), minimal ISO9660 packed inside the running EBOOT.PBP's DATA.PSAR section (pbp_psar), <game_dir>/cvs2.iso, and ms0:/ISO/cvs2.iso, validating SLUS-20246 before mounting and logging [disc] KB/s throughput.",
+    "done_when": "AFS00..AFS03 and /SLUS_202.46 open and read identically from both a standalone .iso and a DATA.PSAR-packed EBOOT.PBP in PPSSPP (test_host_iso / test_host_io AFS checks pass).",
+    "note": "2026-12-02: split sceUtilitySavedata backend into P178; replaced UMD disc0: assumption with mvc2-psp P13/P33 DATA.PSAR + ms0:/host0: ISO intake.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P178",
+    "order": 82.5,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P16",
+     "P18"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md host_file/host_mcglue",
+     "port/FLIB.md Memcard glue",
+     "src/vms.c"
+    ],
+    "title": "PSP: sceUtilitySavedata backend for SYS and RD0-RD9 replay slots",
+    "description": "Map CvS2's vms.c / ps2Mc* memory-card operations (mc_data_name 0x3BB4F0: BASLUS-20246SYS 5,024-byte system save plus the 10 replay slots BASLUS-20246RD0..RD9; NET unused offline) to PSP sceUtilitySavedata (ms0:/PSP/SAVEDATA/CVS2PSP00*/), adapting ~/Sites/mvc2-psp/port/psp/host/psp_save.c, psp_saveui.c and port/psp/tools/make_icon0.py. Enforce p->base.size = 1480 (FW 2.x struct size: SDK sizeof 1536 fails every save on real PSP-2003 hardware with 0x80110388), read the save icon at runtime from the running EBOOT.PBP's ICON0.PNG with a non-copyrighted fallback icon, run boot AUTOLOAD / AUTOSAVE without blocking prompts where appropriate, and drive LISTSAVE/LISTLOAD from the sceGu present path with EDRAM caches paused while the utility dialog owns VRAM.",
+    "done_when": "Boot autoload, option/groove/colour-edit save+load (SYS), and replay save+load (RD0-RD9, vs_replay_save -> replay) round-trip cleanly in PPSSPP with base.size == 1480 and runtime ICON0.",
+    "origin": "Split from P16 after mvc2-psp comparison (2026-12-02)"
+   },
+   {
+    "id": "P17",
+    "order": 83,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P13"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/FLIB.md Pad decode",
+     "src/cs_13B5A0.c",
+     "port/README.md host_pad/host_time"
+    ],
+    "title": "PSP: Platform lifecycle (333 MHz, HOME/sleep, vblank frame-skip) and 6-button sceCtrl",
+    "description": "Reuse ~/Sites/mvc2-psp/port/platform/platform_psp.c and psp_entry.c for the PSP shell: scePowerSetClockFrequency(333, 333, 166), HOME -> Exit callback, power_cb suspend/resume (PSP_POWER_CB_SUSPENDING / RESUME_COMPLETE), env.txt test runner (FRAMES=N, QUIT_AFTER=N, PAD=, PROFILE=1), sceRtc/sceKernelGetSystemTime RTC, and 59.94 Hz sceDisplayWaitVblankStart pacing that advances missed logic steps (VBlankInIrq) while discarding overrun render frames so fights never run in slow motion (mvc2-psp P100). Feed tarpad_root / flpad_root (CS_IORead 0x13B5A0) from sceCtrlReadBufferPositive: D-pad + analog nub -> movement; map PSP Square/Triangle/R/Cross/Circle/L to PS2 Square/Triangle/R1/Cross/Circle/R2 (0x100/0x200/0x400/0x10/0x20/0x40) so stock option_init_tbl (0x39A5B0) puts all 6 attacks (LP/MP/HP/LK/MK/HK) on physical buttons out of the box, with CvS2 Key Config + optional settings.txt 3P/3K macro presets and L+R+Select reserved for live stretch/fit toggle (without triggering Select+Start CS_SoftResetCheck).",
+    "done_when": "test_host_pad passes, all 6 attacks (LP/MP/HP/LK/MK/HK) trigger from default buttons in Training mode, QUIT_AFTER exits cleanly, and vblank frame-skip holds 59.94 logic steps/s under forced render load.",
+    "note": "2026-12-02: updated with mvc2-psp P11/P12/P100 lifecycle + frame-skip design and verified CvS2 option_init_tbl (0x39A5B0) R2=HK 6-button physical mapping.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P19",
+    "order": 84,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P14",
+     "P23",
+     "P164",
+     "P170"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/native-port.md Native textures (P164)",
+     "port/shims/host_tex.c",
+     "port/shims/host_ss.c"
+    ],
+    "title": "PSP: GE swizzled textures, CSM1 CLUT upload and epoch-based 2 MB EDRAM cache",
+    "description": "Keep Q11's matched TIM2/PIC/BMP loaders (src/esel.c, host_image.c, P164) and host_ss.c (SeqSpHandle 48x 128x128 T4 sprite-set cache) and implement PSP GE texture/CLUT backing (reusing ~/Sites/mvc2-psp/port/render/r_gu.c P85/P87/P88/P108/P109). Store GU_PSM_T4, GU_PSM_T8, GU_PSM_5551 and GU_PSM_8888 textures in GE 16x8-byte swizzled layout (sceKernelDcacheWritebackRange), upload 16-byte-aligned CLUTs via sceGuClutLoad with T8 CSM1 bit-3/4 index swap (P170) and PS2 0x00..0x80 -> 0x00..0xFF alpha expansion, and key dirty checks off host_tex.c's port_tex_epoch (P167, never per-draw byte hashing). Partition the 2 MB GE EDRAM into 512x272 draw/display buffers (8888 or 5650 color=16) + 16-bit Z buffer + top-of-VRAM static mesh vertex/index pool (~256 KB) + epoch-retained texture cache (~430-980 KB, kept across frames while >=50% used so fights never recopy 690 KB/frame).",
+    "done_when": "UI TIM2s, stage textures, fighter T4 sprite-set tiles and live palette edits (Color Edit / cpChangePaletteFromMemory) render without corruption or per-frame EDRAM cache thrashing (DRAWLOG counters verified).",
+    "note": "2026-12-02: updated against P164/P167/P170 and mvc2-psp P87/P88/P108/P109 VRAM retention + 16x8 GE swizzle.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P18",
+    "order": 85,
+    "phase": "Q7",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P14",
+     "P15",
+     "P19",
+     "P23",
+     "P165"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/include/port_hal.h",
+     "docs/native-port.md Native frames on the host renderer (P165)",
+     "port/FLIB.md Render state, Draw path"
+    ],
+    "title": "PSP: sceGu 2D backend, 480x272 fit/stretch scaling, blend/Z rules and region-clamp tiles",
+    "description": "Implement the PSP sceGu renderer (PortHalGpu / r_gu.c from ~/Sites/mvc2-psp, calling >4-arg sceGu* entry points through psp_gu_shim.c EABI wrappers and writing an uncached GU_DIRECT display list). Scale virtual 640x448 coordinates directly into 480x272 (screen=stretch 480x272 default, screen=fit 4:3 362x272 pillarboxed, color=32|16 dithered GU_PSM_5650). Reproduce CvS2's exact flClear semantics (P165: mode 0 clears Z only, mode 1 clears colour+Z), 16-bit GS Z direction (0 far .. 65535 near, GU_GEQUAL), GS ALPHA modes (0x44 standard alpha, 0x48/0x29 additive, GU_FIX fixed alpha, ATST NOTEQUAL 0), and flTransSS sub-tile REGION_CLAMP (P167: half-texel UV inset or point sampling on 128x128 16-tile T4 pages so neighbouring fighter tiles never bleed under GU_LINEAR).",
+    "done_when": "test_host_gfx / test_host_hal 2D cases pass; CRI logo, memory-card box, FontPut/nfDisp_Sprite text, menus, HUD and 2D fighters render cleanly at 480x272 (stretch and fit) in PPSSPP with no tile-edge bleed or flClear overwrites.",
+    "note": "2026-12-02: updated with P165 flClear Z-only rule, P167 REGION_CLAMP tile seams, and mvc2-psp r_gu.c / psp_gu_shim.c direct 480x272 + color=16 architecture.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P21",
+    "order": 86,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P05",
+     "P16",
+     "P155"
+    ],
+    "row": "Port / Audio",
+    "read": [
+     "port/shims/host_snd.c",
+     "docs/native-port.md sections 4 and 5"
+    ],
+    "title": "PSP: Streaming ADX BGM, lazy-ADPCM VAG voice/SE mixer and sceAudio output",
+    "description": "Adapt host_snd.c + P155's C sd*N/ADXT_* bindings for PSP using ~/Sites/mvc2-psp's psp_audio_hw.c, audio_psp.c, mix_psp.c and vag_psp.c. Replace host_snd.c's whole-file port_adx_decode calloc (up to 14.8 MB PCM for a single AFS00 track) with streaming 18-byte ADX block decode from a small sector ring buffer, and replace upfront port_pack_vag PCM expansion (~3.5x RAM) with lazy in-place SPU2 VAG 16-byte block decoding inside a fixed-point linear-interpolating mixer on a dedicated sceAudioOutputPannedBlocking thread (calling psp_fpu_init() on thread start). Compute dB gains via expf / o32 libm (avoiding PSPSDK newlib's powf -> NaN hardware bug, mvc2-psp P124) and apply a -2.5 dBFS soft-knee limiter (mvc2-psp P125, verified via PCM_CAPTURE).",
+    "done_when": "sndtest and setest pass; BGM loops seamlessly without whole-track PCM allocation (<256 KB stream RAM), announcer/fighter VAG voices and SE play with 0 underruns and 0 clipped samples in PCM_CAPTURE during a 3v3 fight.",
+    "note": "2026-12-02: updated to fix host_snd.c's 14.8 MB whole-track ADX decode + 3.5x VAG PCM RAM blowups and incorporate mvc2-psp P53/P92/P124/P125 fixes.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P20",
+    "order": 87,
+    "phase": "Q7",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P12",
+     "P15",
+     "P18",
+     "P19",
+     "P174",
+     "P175"
+    ],
+    "row": "Port / 3D",
+    "read": [
+     "port/FLIB.md Clay pipeline",
+     "port/shims/host_clay.c",
+     "docs/native-port.md Native 3D on the title (P175)"
+    ],
+    "title": "PSP: Hardware-T&L flExecuteClay 3D stage/model pipeline on sceGu and VFPU",
+    "description": "Bypass host_clay.c's CPU triangle rasteriser (P68 fights call flExecuteClay ~110 times/frame; software vertex projection + PortHalGpu triangles is too heavy on 333 MHz Allegrex) by porting ~/Sites/mvc2-psp/port/render/r_gu_mesh.c, r_gu_me.c (gume_build main-CPU direct GE command writer; skip Media Engine offload, which gave 0 ms gain and broke PSP sleep in mvc2-psp P116/P117) and psp_vfpu.S onto CvS2's FLClay / host_amo.c / host_motion.c. Build indexed GE vertex buffers at flCreateClayHandle (caching static unlit stage vertices + indices in the top-of-EDRAM 256 KB pool to avoid GE main-RAM bus stalls), run vfpu_mesh_mats + vfpu_bbox_inside/vfpu_clip_any for VU1 ADC trivial reject and near-plane clipping (keeping GE hardware clip planes off for clip-space z < 0), merge contiguous same-material strip ranges, and support the active NormalModel/NormalModel2 shader families (0x102/0x100/0x002/0x000 + fade 0x20000, fog 0x8000, tex-matrix 0x4000, clipper 0x40, specular 0x4, sphere-map 0x0100; weighted/toon ids 1/6/49 are confirmed unreachable on disc).",
+    "done_when": "claytest and motiontest pass; title/ranking 3D scenes, cpExecuteClay 3D fight effects, and all stages (st00-st09, incl. locked stages 8/9) render with accurate lighting, fog/specular/fade and 2D/3D depth ordering in PPSSPP.",
+    "note": "2026-12-02: updated with mvc2-psp r_gu_mesh.c / gume_build / EDRAM mesh pool / VFPU culling architecture and P174/P175 host AMO findings.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P179",
+    "order": 87.5,
+    "phase": "Q7",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P17",
+     "P18",
+     "P178"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "src/cs_13B5A0.c",
+     "src/cs_151DB0.c",
      "docs/native-port.md section 5"
     ],
-    "title": "Survival, here-come and attract demo paths run natively",
-    "description": "Drive the native build into the survival, here-come and attract demo paths with pad scripts, once D37 has matched their game code (or noted interim host bodies against it).",
-    "done_when": "Scripted runs enter and leave the survival, here-come and attract demo paths without reaching a hole in their game code.",
-    "origin": "Split from P153 (2026-11-27)"
+    "title": "PSP: Single-player handheld UX, settings.txt options and P140 staff credit",
+    "description": "Polish player-facing handheld surfaces following ~/Sites/mvc2-psp (psp_1p.c, settings.c, P60-P65, P119, P129): keep port 2 disconnected (CS_PadInfo), hide or disable unreachable 2P-only menu/option surfaces (2P VS, P2 Key Config column, P2 join-in prompts; verify Network/Lobby stays hidden per P159), and carry over the P140 staff-roll port credit. Add ms0:/PSP/GAME/CVS2/settings.txt created with sensible defaults on first boot (screen=stretch|fit, color=32|16, unlock=stock|all for Shin Akuma / Ultimate Rugal / EX grooves / stages 8-9, buttons=... macro preset, log=off|on writing line-closed cvs2_psp.log + cvs2_psp.prev.log so hardware freezes never lose the last line).",
+    "done_when": "settings.txt is generated on first run and honoured on boot (stretch/fit, color=16, unlock=all, log=on), no dead 2P/network prompt or menu item can trap the player, and the ending staff roll shows the port credit.",
+    "origin": "Added from mvc2-psp P60-P65/P119/P129 comparison (2026-12-02)"
+   },
+   {
+    "id": "P22",
+    "order": 88,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P17",
+     "P18",
+     "P20",
+     "P21",
+     "P178",
+     "P157"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md Parity with the recomp (P158)",
+     "docs/native-port.md Every mode (P157)",
+     "port/tools/mode_sweep.sh"
+    ],
+    "title": "PSP: PPSSPP mode_sweep + P68 fight parity suite against wasm32/recomp",
+    "description": "Real-hardware bring-up and profiling split to P180. Wire Q11's state-hash and RAM-dump parity hooks (PORT_BOOT_STATE_HASH, parity.py, P158/P176) into env.txt on the PSP runner and execute P68 (2,600 flips) plus all 10 port/tools/mode_sweep.sh mode scripts (training, color_edit, option, option_then_vs, vs, vs_replay_save, replay, arcade, groove_edit, survival) in headless PPSSPP (NO_FRAME_SKIP=1), comparing Sys mode, fight nodes, Sys hash and PLW hashes against the wasm32/recomp reference traces (accounting for FCSR div.s RZ vs EE nearest div.s if any float ULP appears, as in mvc2-psp P42).",
+    "done_when": "Automated PPSSPP regression script runs P68 and all 10 mode_sweep scripts end-to-end with 0 crashes/holes, holds 59.94 fps in PPSSPP, and matches reference traces (or documents any single-ULP Allegrex div.s difference).",
+    "note": "2026-12-02: replaced old 3-TU slicetest reference with Q11's full-game P68 + 10-mode mode_sweep.sh parity harness; split real PSP-2000+ hardware bring-up/profiling into P180.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P180",
+    "order": 89,
+    "phase": "Q7",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P22",
+     "P179"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md Native fight (P167)"
+    ],
+    "title": "PSP: Real PSP-2000/3000 hardware bring-up, crash watchdog and 60 fps profiling",
+    "description": "Bring up and profile the port on real PSP-2000+ hardware (CFW / ARK-4) over USB PSPLink (host0:), reusing ~/Sites/mvc2-psp's port/psp/tools/psplink.sh, port/psp/exc/ (cvs2exc.prx hardware exception / 1s main-thread watchdog + on-screen crash reporter), port/psp/debug/psp_crumbs.S, psp_prof.c (per-stage frame timers excluding audio-thread preemption), and port/psp/tools/hot_order.py (-ffunction-sections + --section-ordering-file=hot_order.ld with 8 KB I-cache way phase alignment from mvc2-psp P101/P112). Profile character select and heavy 3D-stage 3v3 fights (NO_FRAME_SKIP=1), trim per-draw draw_work_model/flExecuteClay overhead (skipping unused PS2 packet/upload bookkeeping and memoising unchanged node/blend state as in mvc2-psp P84/P96/P98/P99), and verify hardware sleep/wake (PSP_POWER_CB_SUSPENDING -> RESUME_COMPLETE) and HOME -> Exit.",
+    "done_when": "Boots and plays through menus, character select and multi-stage 3v3 fights on real PSP-2000+ hardware; sleep/wake and HOME -> Exit work cleanly; hardware [prof] timings are recorded and hot paths tuned toward 60 fps at 333 MHz.",
+    "origin": "Added from mvc2-psp P82/P86-P116 hardware bring-up and speed work (2026-12-02)"
+   },
+   {
+    "id": "P181",
+    "order": 90,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P16",
+     "P178",
+     "P22"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "tools/tex.py",
+     "tools/snd.py",
+     "tools/build_game.py"
+    ],
+    "title": "PSP: Copyright-clean base EBOOT, DATA.PSAR disc packer, XMB art and SND0.AT3",
+    "description": "Add -DCVS2_RELEASE=ON to build a redistributable base EBOOT.PBP that never reads the user's ISO and embeds 0 disc bytes (verified by a check_release_eboot.py gate). Adapt ~/Sites/mvc2-psp's port/psp/pack/psp_pack.py, port/psp/tools/xmb_art.py (using CvS2's TIM2/PTX format decoders in tools/tex.py), and port/psp/snd0/ (atracdenc ADX -> 44.1 kHz looped ATRAC3 SND0.AT3) to validate the user's USA SLUS-20246 disc (.iso, .bin/.cue, .cso/.zso, .zip), extract ICON0.PNG (144x80), PIC1.PNG (480x272) and looped XMB BGM from the user's disc, and pack /SLUS_202.46 + /PS2/AFS00..03.AFS into DATA.PSAR as a single self-contained PSP/GAME/CVS2/EBOOT.PBP.",
+    "done_when": "check_release_eboot.py passes on the -DCVS2_RELEASE=ON base EBOOT; psp_pack.py packs .iso, .bin/.cue, .cso/.zso and .zip inputs into byte-identical EBOOT.PBP files with working XMB ICON0, PIC1 and looped SND0.AT3 in PPSSPP/PSP XMB.",
+    "origin": "Added from mvc2-psp P33/P66-P69/P126/P130 packaging pipeline (2026-12-02)"
+   },
+   {
+    "id": "P182",
+    "order": 91,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P181"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md Build the game from your disc (P98)"
+    ],
+    "title": "PSP: Cross-platform Go EBOOT Builder app (Windows/macOS/Linux) and release CI",
+    "description": "Adapt ~/Sites/mvc2-psp's MIT-licensed port/psp/builder/ (zero-runtime Go GUI/drag-and-drop/CLI CvS2 EBOOT Builder supporting .iso, .bin/.cue, .cso/.zso and .zip, with SLUS-20246 SHA-1/SHA-256 verification, ICON0/PIC1 extraction and cvs2-snd0 invocation), port/psp/release/package.sh + draft.sh (macOS universal .app with rounded tile icon, Windows .exe with embedded icon, Linux x64/arm64 + pypack zip), and .github/workflows/psp-release.yml (tag-triggered draft GitHub release + user README installation and unsigned-binary instructions).",
+    "done_when": "draft.sh produces working builder packages containing no copyrighted game data; running the builder against the local SLUS-20246 ISO outputs CVS2/EBOOT.PBP byte-identical to psp_pack.py, and CI workflow lints/builds cleanly.",
+    "origin": "Added from mvc2-psp P51/P70-P72/P81/P127-P128 release pipeline (2026-12-02)"
+   },
+   {
+    "id": "P145",
+    "order": 999,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P143"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/recomp/README.md Video options (P99)",
+     "port/recomp/README.md GS GPU backend at 1x (P104, P142)",
+     "docs/mechanics.md (camera and stage RE)"
+    ],
+    "title": "16:9 widescreen mode (wider frame, not stretch)",
+    "description": "The game draws a 4:3 frame; P99 offers 4:3 with pillarboxing or stretch, and stretch distorts. A true 16:9 option draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, our hooks or overrides (PS2Recomp unedited), and the GS GPU backend drawing a wider target (P143). Off by default; a game.ini option next to the P99 aspect setting.",
+    "done_when": "With the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, P68 hashes are unchanged.",
+    "note": "2026-11-27 filed and deprioritised by the user (order 999): do after the GS GPU render scale work, not now.",
+    "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    }
   ],
   "completed_ids": [
