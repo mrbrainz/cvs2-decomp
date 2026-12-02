@@ -317,7 +317,7 @@ def export_json(out):
                                         "two_extensions": kyo_path(27, 41)}
         chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1], "moves": rec})
     meta = {"source": "tools/framedata.py export --json",
-            "notes": ["startup = first active frame (1-based; community charts list startup - 1); advantage assumes the first active frame connects, standing",
+            "notes": ["startup = first active frame (1-based); startup_community = frames before it (= startup - 1, the SuperCombo convention); boxes[].frame uses the startup convention; advantage assumes the first active frame connects, standing",
                       "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); recovery includes the 2 exit frames (docs/chardata.md spot-check)",
                       "boxes: one entry per attack box change with the advantage if that box connects on its first frame; a new hit starts after a frame without a box or when ATKBOX+0x0E changes (pl_ck_sub vs def+0x19D); hits / adv_*_last = last hit of a combo where every hit connects",
                       "code: timing from the move's handler, not the frame list alone (Guile far HK hop + Bazooka Knee; DP air arc + landing: Ryu, Ken, Akuma, Evil Ryu, Shin Akuma, Sakura, Dan, Sagat, Joe)",
@@ -532,7 +532,8 @@ def frame_numbers(summ, stun, code=None):
     rem = t - s0 - ADV_EXTRA
     if jump:  # deepest jump-in: the box connects on the last airborne frame L - 1
         rem = -1  # pl_land_set (wait_timer 0): pl_mv032 acts on L + 1 = suki exit at L
-    n = {"startup": s0 + 1, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
+    # startup_community: frames before the first active frame (SuperCombo convention; D58)
+    n = {"startup": s0 + 1, "startup_community": s0, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
          "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
     air = code.get("air_btn") if code else None
 
@@ -1278,7 +1279,7 @@ def frame_summary(summ, stun, code=None):
     n = frame_numbers(summ, stun, code)
     if not n:
         return None
-    r = (f"startup {n['startup']} active {n['active']} recovery {n['recovery']} total {n['total']}"
+    r = (f"startup {n['startup']} (community {n['startup_community']}) active {n['active']} recovery {n['recovery']} total {n['total']}"
          f" | str {n['str']}: hitstun {n['hitstun']} blockstun {n['blockstun']} adv hit {n['adv_hit']:+d} block {n['adv_block']:+d}")
     if n["adv_counter"] is not None:
         r += f" counter {n['adv_counter']:+d}"

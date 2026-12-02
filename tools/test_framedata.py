@@ -38,6 +38,9 @@ class ExportSnapshot(unittest.TestCase):
         self.assertEqual(first, second)
         s = summary(first)
         self.assertEqual((s["characters"], s["moves"]), (48, 2804))
+        # D58: the community (SuperCombo) convention counts the frames before the first active frame
+        for m in (m for c in first["characters"] for m in c["moves"]):
+            self.assertEqual(m["startup_community"], m["startup"] - 1, (m["kind"], m["no"]))
         if not SNAPSHOT.exists():
             SNAPSHOT.write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
             self.skipTest(f"wrote first snapshot {SNAPSHOT.relative_to(ROOT)}")

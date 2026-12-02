@@ -802,5 +802,23 @@
   "done_when": "One TU fully cleaned with the build byte-identical; per-class break rates and the rules that follow written into docs/matching/readability.md (listed in docs/README.md). The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
   "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others.",
   "note": "2026-12-02: Cleaned src/efct_286EF0.c (15 funcs, 40 M2C_FIELD -> PLW members + ((s32 *)anim)[3], m2c.h removed, void*/M2C_UNK -> PLW*/s32, pls24_set -> PLW *, full ANSI prototypes, Push_work(wk)/ef_char_move(wk) explicit args, #defines + enum, V3f/V4f struct-copy cleanup). All classes 0 objdump diff lines, ninja byte-identical, coverage --check OK, make -C port paritytest (3505/3505) and mode_sweep.sh (all 10 modes, 0 holes) pass. Scratch probes: field-by-field copy broke (221 diff lines), s8->u8 broke (20 diff lines). Findings and rules in docs/matching/readability.md and P150 note."
+ },
+ {
+  "id": "D58",
+  "order": 214,
+  "phase": "T5",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "docs/chardata.md"
+  ],
+  "title": "Export startup in the community convention as well",
+  "description": "Our startup counts the first active frame; SuperCombo counts the frames before it, so ours = theirs + 1 (docs/chardata.md spot-checks). The difference lives only in the export's meta notes. Export both (`startup` and `startup_community`, or a documented convention field) so numbers compare directly.",
+  "done_when": "Both values exported and documented in docs/chardata.md; snapshot test updated.",
+  "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched.",
+  "note": "2026-12-02: frame_numbers exports startup_community (= startup - 1, frames before the first active frame) next to startup for all 2,804 moves (and Kyo's input_paths); text summary shows `startup N (community N-1)`; meta note and docs/chardata.md updated. Export diff: no existing field changed. test_framedata.py asserts the invariant for every move; the totals snapshot is unchanged."
  }
 ];
