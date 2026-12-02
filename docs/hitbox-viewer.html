@@ -228,7 +228,7 @@ for (const id of ['q', 'named', 'atkonly']) $(id).oninput = listMoves;
 for (const id of ['zoom', 'flip', 'showspr', 'bhead', 'bbody', 'bfoot', 'batk']) $(id).onchange = draw;
 
 fetch('/hitbox/data.json').then(r => {
-  if (!r.ok) throw new Error('no viewer data (' + r.status + '): run  python3 tools/framedata.py viewer  in the checkout, then reload');
+  if (!r.ok) throw new Error('no viewer data (' + r.status + '): run  python3 tools/viewer_import.py --iso "PATH/your disc.iso"  in the checkout (or  python3 tools/framedata.py viewer  when disc/ and assets/ss are there), then reload');
   return r.json();
 }).then(d => {
   DATA = d;
