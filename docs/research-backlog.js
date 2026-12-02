@@ -56,11 +56,12 @@
     "row": "Match / Shared headers (coordinator)",
     "read": [
      "docs/matching/plw-cleanup.md",
-     "CONTEXT.md Conventions (PLW.txt)"
+     "CONTEXT.md Conventions (PLW.txt)",
+     "port/tools/wasm_fix.py"
     ],
     "title": "PLW cleanup",
-    "description": "M2C_FIELD -> named PLW members, 0x3C0-0x3FF per-character scratch unions. Only when matching pauses (touches src/).",
-    "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit.",
+    "description": "M2C_FIELD -> named PLW members, 0x3C0-0x3FF per-character scratch unions. Only when matching pauses (touches src/). Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
+    "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
     "note": "2026-11-23: pass 1 done (b3be6640): same-type M2C_FIELD -> wk->name on PLW * bases in 127 TUs, occurrences 11,754 -> 10,992, byte-identical, game INCLUDE_ASM 972 -> 972; dm06/ge/pls1e/pls22 kept (codegen changes), cs_151DB0 skipped (D14). Left (docs/matching/plw-cleanup.md): class B signedness 164, C float/int typing 256 (PLW.txt 0x54/0x58/0x64-0x6C), D widths 60, F unnamed offsets 388, 3,688 void*/s32 bases in plNN (697 functions, arg0 retype). 0x3C0-0x3FF unions conflict with the R99 keep-raw decision: ask before doing them. 2026-11-23 pass 2 (13d8b1bc, 673efe64): unk_054/unk_058/scale_x/y/z retyped f32 with s32 *_bits overlays (440 integer uses renamed), then f32 swaps in 18 TUs: M2C_FIELD 10,992 -> 10,826, byte-identical; ge now passes, dm06/pls1e/pls22 still raw. 2026-11-23 pass 3 (760e0ea1): s32 *_bits overlays on 10 f32 fields, overlay-aware swaps in 39 TUs: M2C_FIELD 10,826 -> 10,719 (total 11,754 -> 10,719), byte-identical. 2026-11-23 pass 4 (6dcde023): 17 new PLW fields at unnamed offsets, swaps in 27 TUs: M2C_FIELD 10,719 -> 10,541 (total -1,213), byte-identical. 41 more candidate fields blocked by src/ indexing generated filler arrays (1,826 constant-index refs in 174 files to remap; 25 variable-index refs pin 0x518/0x558). 2026-11-23: parked by the user (back to Backlog) after passes 1-4; total M2C_FIELD 11,754 -> 10,541. Value is readability and header types, not INCLUDE_ASM; resume only when matching pauses. Pass 2 renames were also applied to drafts: 110 try/am files and 55 open targets' best drafts in matching.db now use *_bits (draft_renamed events), so drafts written before 13d8b1bc keep their meaning. Drafts written against the old header must use *_bits for raw float-bit stores. 2026-12-02: game code is 100% matched, so the resume-when-matching-pauses condition is met; D10 is now part of open-source readiness and follows the D46 pilot (the raw-grep M2C_FIELD count in src/ was 12,883 that day, including non-PLW bases)."
    },
    {
@@ -126,11 +127,12 @@
     "read": [
      "docs/matching/plw-cleanup.md",
      "include/fields/PLW.txt",
-     "docs/mechanics.md"
+     "docs/mechanics.md",
+     "port/tools/wasm_fix.py"
     ],
     "title": "Readability pilot: one TU end to end, measure what breaks the match",
-    "description": "Before D10, D47 and D48 run at scale, take one mid-sized game TU and make every readability change on it: M2C_FIELD to named members, local and parameter names, enums or #defines for magic numbers, retyped pointers. Run tools/tucmp.py, then ninja after each class of change, and record which classes keep byte identity and which change codegen (register allocation, load widths, delay slots). The result sets the rules and tooling for the sweeps.",
-    "done_when": "One TU fully cleaned with the build byte-identical; per-class break rates and the rules that follow written into docs/matching/readability.md (listed in docs/README.md).",
+    "description": "Before D10, D47 and D48 run at scale, take one mid-sized game TU and make every readability change on it: M2C_FIELD to named members, local and parameter names, enums or #defines for magic numbers, retyped pointers. Run tools/tucmp.py, then ninja after each class of change, and record which classes keep byte identity and which change codegen (register allocation, load widths, delay slots). The result sets the rules and tooling for the sweeps. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Pick a TU that wasm_fix.py does not patch, so the pilot can run while P177 is in flight. Pointer retyping overlaps port P150 (ILP32-clean source, replacing wasm_fix.py edits with byte-identical src/ fixes): record what the pilot learns about pointer types in P150's note too, so the work is not done twice.",
+    "done_when": "One TU fully cleaned with the build byte-identical; per-class break rates and the rules that follow written into docs/matching/readability.md (listed in docs/README.md). The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
@@ -147,11 +149,12 @@
      "include/fields/PLW.txt",
      "docs/mechanics.md",
      "docs/chardata.md",
-     "CONTEXT.md (Hard rules: verify, don't guess)"
+     "CONTEXT.md (Hard rules: verify, don't guess)",
+     "port/tools/wasm_fix.py"
     ],
     "title": "Name the unk_ PLW fields from evidence, most-used first",
-    "description": "179 of 257 PLW fields are still unk_ (2026-12-02). Rank them by use count across src/, then name each from evidence: an address plus xref, or a runtime observation with the pcsx2 MCP. Unconfirmed meanings get maybe_ names or stay unk_. Rename with tools/plw_fields.py so src/ and drafts follow. The 0x3C0-0x3FF per-character scratch area stays raw (R99) unless the user decides otherwise. Split into S/M batches before starting.",
-    "done_when": "unk_ count reduced, each new name backed by an address or runtime note (PLW.txt comment or docs/mechanics.md), build byte-identical, counts before/after in the note.",
+    "description": "179 of 257 PLW fields are still unk_ (2026-12-02). Rank them by use count across src/, then name each from evidence: an address plus xref, or a runtime observation with the pcsx2 MCP. Unconfirmed meanings get maybe_ names or stay unk_. Rename with tools/plw_fields.py so src/ and drafts follow. The 0x3C0-0x3FF per-character scratch area stays raw (R99) unless the user decides otherwise. Split into S/M batches before starting. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
+    "done_when": "unk_ count reduced, each new name backed by an address or runtime note (PLW.txt comment or docs/mechanics.md), build byte-identical, counts before/after in the note. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
@@ -167,11 +170,12 @@
     "read": [
      "docs/mechanics.md",
      "docs/chardata.md",
-     "tools/framedata.py"
+     "tools/framedata.py",
+     "port/tools/wasm_fix.py"
     ],
     "title": "Enums and named constants for move IDs, grooves and states",
-    "description": "Replace magic numbers in src/ with named constants where the meaning is verified: grooves C/A/P/S/N/K, lever bits (0x700 P, 0x070 K), action and state values, move IDs per character (frame-data export as the source). Use enums or #defines in include/ so codegen stays identical; unverified values stay as literals.",
-    "done_when": "Shared constant headers in include/, the main magic-number families replaced, build byte-identical, families and counts listed in the note.",
+    "description": "Replace magic numbers in src/ with named constants where the meaning is verified: grooves C/A/P/S/N/K, lever bits (0x700 P, 0x070 K), action and state values, move IDs per character (frame-data export as the source). Use enums or #defines in include/ so codegen stays identical; unverified values stay as literals. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
+    "done_when": "Shared constant headers in include/, the main magic-number families replaced, build byte-identical, families and counts listed in the note. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
@@ -259,11 +263,12 @@
     "row": "Matching / automatch",
     "read": [
      "docs/matching/readability.md (from D46)",
-     "docs/research-backlog.js D42"
+     "docs/research-backlog.js D42",
+     "port/tools/wasm_fix.py"
     ],
     "title": "Selective NON_MATCHING readable variants for the hardest-to-read functions",
-    "description": "Where the matching shape is unreadable (goto chains, hand-spelled compiler steps; 1,102 gotos in src/ on 2026-12-02) and D42-style respelling cannot fix it, consider an #ifdef NON_MATCHING readable version beside the matching one. Ask the user first whether the project adopts this convention, since two copies can drift. Keep it to a short list chosen from D46's findings.",
-    "done_when": "The user's decision on the convention recorded; if adopted, the chosen functions have variants that compile and pass the native port's parity checks.",
+    "description": "Where the matching shape is unreadable (goto chains, hand-spelled compiler steps; 1,102 gotos in src/ on 2026-12-02) and D42-style respelling cannot fix it, consider an #ifdef NON_MATCHING readable version beside the matching one. Ask the user first whether the project adopts this convention, since two copies can drift. Keep it to a short list chosen from D46's findings. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
+    "done_when": "The user's decision on the convention recorded; if adopted, the chosen functions have variants that compile and pass the native port's parity checks. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
