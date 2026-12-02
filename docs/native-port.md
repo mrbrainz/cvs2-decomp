@@ -469,6 +469,46 @@ in the dumps at 790-795, besides the title-path ones:
 | `LoadQArea` entry sizes, `nfreload` `rsct` | host file reads finish before the recomp's asynchronous ADXF reads; requests are the same and Sys/PLW stay equal, so the latency is not game-visible here |
 | PLW +0x4EC | `&Psw[...]`: a host address natively; equal once normalised |
 
+### Every mode (P157, 2026-12-02)
+
+`port/tools/mode_sweep.sh` plays each mode pad (`port/recomp/modes/<mode>.pad`) on the native slice with strict holes
+(`PORT_BOOT_STRICT=1`: the first hole aborts the run) and on the recomp probe with the same pad, cards and HP test aid
+(`PORT_BOOT_ONE_HP`/`FULL_HP`, `CVS2_TEST_ONE_HP`/`FULL_HP`), then compares the state-hash traces. `hole_report`
+lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the shims or newlib supply). What it took:
+
+- **Inline-asm game code**: `CS_PauseMove072`/`082` are MWCC `static asm` bodies that the wasm build drops; host bodies
+  in `port/game/cs_holes.c` (weak). Parameterless forwarders that pass the caller's live `$a0` on (`ef_piyo_ers` to
+  `Push_work`) get the argument through `live_args.py`.
+- **Packed words equal to a function address** (`guest_image.py` `NOT_POINTERS`): `load_adrs_tbl` offsets
+  (0x38A590, 0x38A5DC) and dm20/dm23/dc11 table words carry a relocation but are numbers. Writing them as table indices
+  sent the arcade `dm01` texture load out of bounds (`load_tex_dm01`, `AR_set_material`) and trapped `vs_replay_save`.
+- **`$v0` of void handlers** (`wasm_fix.py` `TAIL_RESULTS`): the `cmd` dispatcher reads the result of 29 void check
+  handlers, which on the EE is whatever their tail call left in `$v0`; natively they return it. Without it the back
+  dash never registered (PLW+0x1AD in vs).
+- **Short K&R calls** (`wasm_fix.py` `SHORT_CALLS`): `gp_fko_sub` reads `$a2` that its caller `gp_at_checker` leaves
+  holding `keep` (arcade finish bonus 2000 instead of 5000), and `chg_ck_move` gets its caller's `a1`/`a2`.
+- **Parity hash**: `guest_fnv` translates heap addresses only at PLW pointer offsets, now including +0x4C4 and +0x4C8
+  (script pointers in arcade CPU fights; +0x4C8 meaning UNVERIFIED).
+
+Final build, 2026-12-02 (frames are the stop flip; equal = Sys mode, fight nodes, Sys and both PLW hashes on every
+flip except the last row, which the native run does not write):
+
+| Mode | Frames | Holes | Parity with the recomp |
+|---|---|---|---|
+| training | 4,300 | 0 | equal |
+| color_edit | 2,200 | 0 | equal |
+| option | 3,700 | 0 | equal |
+| option_then_vs | 5,500 | 0 | equal |
+| vs | 14,400 | 0 | equal |
+| replay (cards from vs_replay_save) | 3,000 | 0 | equal |
+| vs_replay_save | 6,200 | 0 | Sys hash differs on 5639-5646 only |
+| arcade | 37,000 | 0 | PLW0 equal to 18360; Sys hash and PLW1 differ from 3690 (next opponent's load: Sys+0x28 2 vs 3, PLW1+0x3C8 0 vs 0x100) |
+| groove_edit | 39,000 | 0 | as arcade (same fights) |
+| survival | 54,600 | 0 | each new fight diverges for about 24 flips (native enters it earlier) |
+
+The arcade line in the strict sweep ran on the build before the short-call fix; the same build as the table, without
+strict holes, also reached no hole. The differences after loads are timing, not holes (cause UNVERIFIED; P177).
+
 ## 3. Native executable from the module (P151, 2026-11-27)
 
 `make -C port boottest-native [PORT_TITLE_ENTRY=<P70 capture>] [WASM_TRANSLATOR=w2c2]` builds the slice, runs it
@@ -600,7 +640,7 @@ replaces the libraries at the API the game calls needs no EE scheduler.
 
 | Service in the recomp | Native replacement | Ticket |
 |---|---|---|
-| Recompiled EE bodies, dispatch table (P86), runtime loader, crt0 | compiled `src/`; holes for the 190 asm game functions until matched | P157 |
+| Recompiled EE bodies, dispatch table (P86), runtime loader, crt0 | compiled `src/` (0 game holes, every mode; section 2 "Every mode") | P157 |
 | Host `main`, init and frame loop (guest `main`, `CS_System_Init`, `flFlip` pacing P93/P94) | matched `main` under a host program, `host_time.c` pacing (section 2, done) | P153 |
 | EE threads, semaphores, interrupts, INTC/DMAC handlers, alarms (`InitAlarm`, `mcHearAlarm`, `wait_alarm`) | none: no direct game caller. Their users (ADX, pad, card, net) are replaced above | none |
 | VSync (`VSync`, `VSync2`, `vsync_spin`, `vblank_interrupt`, `vblank_e_handler`, `interrupt`) | the guest loop calls the game's VBlank work (`VBlankInIrq`); `sceGsSyncV[Callback]` in `host_time.c` (done) | P153 |
@@ -649,4 +689,4 @@ already; it is compiled only where a group says so.
 2. P151 and P152 (done, sections 3 and 2); P150 (needs the Match row).
 3. P153 host main (done), P156 float parity (done) and P161 every game TU linked (done); then P160, P162, P163; P154 and P155 picture, sound, input, saves;
    P158 parity against the recomp.
-4. P157 and full-game acceptance wait for the decompilation (190 game functions still asm on 2026-11-27).
+4. P157 (done 2026-12-02): every mode runs natively with strict holes and none reached; parity after loads P177.
