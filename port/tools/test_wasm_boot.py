@@ -33,6 +33,15 @@ class Fix(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertEqual(out, 's32 bupA();\ns32 bupA(void) {\n    return chk(0);\n}\nvoid other(void) {\n    chk(1);\n}\n')
 
+    def test_void_handler_returns_its_tail_calls(self):
+        # P157: dash_ck_exit's check_ok leaves 1 in $v0 for dash_check's table call
+        src = ('void h();\nvoid h(void *a, void *b) {\n    if (x) {\n        ok(b);\n    } else {\n        reset(b);\n'
+               '    }\n    if (y) {\n        reset(b);\n        return;\n    }\n    ok(b);\n    until(b);\n}\n')
+        out = wasm_fix.tail_results(src, ('ok', 'until', 'reset'), ('h',))
+        self.assertEqual(out, 's32 h();\ns32 h(void *a, void *b) {\n    if (x) {\n        ok(b);\n    } else {\n'
+                         '        reset(b);\n    }\n    if (y) {\n        return reset(b);\n        return 0;\n    }\n'
+                         '    ok(b);\n    return until(b);\n}\n')
+
     def test_static_guest_functions_are_exported(self):
         src = 'static void demo(void);\nstatic s32 *demo(s32 a) {\nstatic s32 table[4];\nstatic void helper(void) {\n'
         out = wasm_fix.export_statics(src, {'demo'})

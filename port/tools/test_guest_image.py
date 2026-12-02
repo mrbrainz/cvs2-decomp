@@ -40,6 +40,12 @@ class PointerWords(unittest.TestCase):
         calls, _, _ = self.run_words(values, relocated=[LO + 16])
         self.assertEqual(calls, {LO + 16: 'g'})
 
+    def test_reviewed_number_equal_to_a_function_stays_a_number(self):
+        # P157: load_adrs_tbl+0x20 is the offset 0x2A4000, also pshl11_00_die0's address, with a relocation
+        values = self.blob(w2=FN, w4=FN2)
+        calls, _, _ = self.run_words(values, relocated=[LO + 8, LO + 16], reviewed=[LO + 16])
+        self.assertEqual(calls, {LO + 8: 'f'})
+
     def test_data_pointers_stay_as_they_are(self):
         values = self.blob(w10=LO + 8, w11=LO + 9)
         self.assertEqual(self.run_words(values, relocated=[LO + 40, LO + 44]), ({}, {}, []))

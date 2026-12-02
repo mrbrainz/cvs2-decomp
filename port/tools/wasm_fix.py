@@ -162,6 +162,66 @@ def export_statics(text, functions):
 
 
 # tu -> matched definitions replaced by a boot_slice.c stand-in
+# P157: tu -> (helpers that return a value, void functions whose callers read $v0). The command checks dispatch
+# through tables whose result is the handler's $v0: a handler matched as void leaves its tail call's result there
+# (check_ok 1, check_until 0), e.g. dash_ck_exit -> check_ok made bdash_check 1. Each listed function returns
+# its tail calls (calls followed only by `}`, skipped else blocks or `return;`); other exits return 0.
+TAIL_RESULTS = {'cmd': (('check_ok', 'check_until'),
+                        ('check_reset', 'cmd_check_next', 'rnd_check_next', 'dash_check_next', 'btn_check_next',
+                         'btn_ck_ok_ck', 'cmd_ck_init', 'cmd_ck_move', 'cmd_ck_shot', 'chg_ck_wait', 'chg_ck_levr',
+                         'rnd_ck_init', 'rnd_ck_lev0', 'rnd_ck_lev1', 'rnd_ck_lev2', 'rnd_ck_shot', 'cmd_st_ck_move',
+                         'cmd_st_ck_shot', 'dash_ck_init', 'dash_ck_move', 'dash_ck_move2', 'dash_ck_exit',
+                         'button0_ck_init', 'button0_ck_move', 'button1_ck_init', 'button1_ck_move'))}
+
+
+def skip_block(text, at):
+    """text[at] == '{': the index after its matching '}'."""
+    depth = 0
+    for i in range(at, len(text)):
+        depth += {'{': 1, '}': -1}.get(text[i], 0)
+        if not depth:
+            return i + 1
+    raise SystemExit('wasm_fix: unbalanced block')
+
+
+def is_tail(body, at):
+    """Nothing runs after body[at:] but closing braces, skipped else blocks and `return;`."""
+    while True:
+        m = re.compile(r'\s*(?:\}|else\s*\{|return;|$)').match(body, at)
+        if not m or m.end() == at and at < len(body):
+            return False
+        token = m.group(0).strip()
+        if token == '' or token == 'return;':
+            return True
+        at = skip_block(body, m.end() - 1) if token.startswith('else') else m.end()
+
+
+def tail_results(text, values, voids):
+    calls = re.compile(r'(?<![\w.>])(%s)\(' % '|'.join(values + voids))
+    for name in voids:
+        m = re.compile(r'^void %s\([^)]*\) \{' % name, re.M).search(text)
+        if not m:
+            raise SystemExit('wasm_fix: %s: no void definition (stale fix)' % name)
+        start, end = m.end(), skip_block(text, m.end() - 1) - 1
+        body, out, last = text[start:end], [], 0
+        for c in calls.finditer(body):
+            line = body.rfind('\n', 0, c.start()) + 1
+            if body[line:c.start()].strip():
+                continue    # inside an expression: its value is used already
+            if not is_tail(body, body.index(';', c.start()) + 1):
+                continue    # a later call's $v0 is the result
+            out += [body[last:c.start()], 'return ']
+            last = c.start()
+        body = ''.join(out) + body[last:]
+        body = re.sub(r'\breturn;', 'return 0;', body)
+        if not re.search(r'return [^;]+;\s*$', body):
+            body += '    return 0;\n'
+        text = text[:m.start()] + 's32' + text[m.start() + 4:start] + body + text[end:]
+    for name in voids:
+        text = re.sub(r'^void %s(\([^)]*\);)' % name, r's32 %s\1' % name, text, flags=re.M)
+    return text
+
+
 STAND_INS = {}   # P175: draw_work_model_sub runs its matched C (host_amo.c parses the models)
 # P153: the TU with the guest's main; include/port_guest_renames.h lets the host program own main()
 GUEST_MAIN_TU = 'flcreatetexturefrommemory'
@@ -210,6 +270,9 @@ def main(argv):
             if not count:
                 raise SystemExit('wasm_fix: %s: no wrapper to give a return value (stale fix)' % path.stem)
             print('wasm_fix: %s: %d wrappers return their result' % (path.stem, count))
+        if path.stem in TAIL_RESULTS:
+            new = tail_results(new, *TAIL_RESULTS[path.stem])
+            print('wasm_fix: %s: %d void handlers return their tail call' % (path.stem, len(TAIL_RESULTS[path.stem][1])))
         if bodies:
             print('wasm_fix: %s: %d asm function bodies -> holes' % (path.stem, bodies))
         if new != old:
