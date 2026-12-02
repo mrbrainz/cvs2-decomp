@@ -237,27 +237,6 @@
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
-    "id": "D60",
-    "order": 216,
-    "phase": "T5",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "D58"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "docs/chardata.md",
-     "docs/hd-gallery.html",
-     "tools/dashboard-tauri/"
-    ],
-    "title": "Per-frame box geometry in the export and a hitbox viewer",
-    "description": "The text dump has per-frame hurtboxes (head/body/foot), attack boxes and sprite ids; the JSON has only attack indices. Export the per-frame geometry, then build a viewer that steps a move frame by frame with the boxes over the sprite. Sprites are drawn locally from the user's own disc (tools/ss.py), never shipped. Viewer as a Tauri dashboard tab beside the HD gallery (no separate web server); the dashboard rows need claiming for that part.",
-    "done_when": "Export carries per-frame boxes; viewer shows any move of any character with boxes over sprites, using only local disc data.",
-    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
-   },
-   {
     "id": "D63",
     "order": 218,
     "phase": "T3",
@@ -405,6 +384,7 @@
    "D57",
    "D58",
    "D59",
+   "D60",
    "D61",
    "D62"
   ]

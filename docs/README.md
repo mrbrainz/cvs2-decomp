@@ -15,6 +15,7 @@
 | plugins.md | Plugins: plugin.json format, install dir, launcher-managed enabled list, render plugin settings (P141) |
 | native-port.md | Native source port plan (P130): ILP32/wasm32 pointer decision and spike, PS2Recomp service map, asm library TU map |
 | hd-art-gallery.md | HD art gallery in the dashboard app (`/gallery/`, page hd-gallery.html): export originals, where upscaled files go (P126/P127) |
+| hitbox-viewer.html | Hitbox viewer page in the dashboard app (`/hitbox/`, D60): steps any exported move with its boxes over the sprite; data from `tools/framedata.py viewer`, how-to in chardata.md |
 | title-model-p78.md | Guest title mesh and material routing, flip-760 evidence, native comparison |
 | title-fade-p79.md | Title fade timing, prior-frame fixture, legal text, and aligned comparison |
 | title-projection-p81.md | Guest title projection and draw-state evidence, native visual placement result, remaining pixel gap |
