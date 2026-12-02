@@ -117,25 +117,6 @@
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
-    "id": "D46",
-    "order": 202,
-    "phase": "T5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Match / Shared headers (coordinator)",
-    "read": [
-     "docs/matching/plw-cleanup.md",
-     "include/fields/PLW.txt",
-     "docs/mechanics.md",
-     "port/tools/wasm_fix.py"
-    ],
-    "title": "Readability pilot: one TU end to end, measure what breaks the match",
-    "description": "Before D10, D47 and D48 run at scale, take one mid-sized game TU and make every readability change on it: M2C_FIELD to named members, local and parameter names, enums or #defines for magic numbers, retyped pointers. Run tools/tucmp.py, then ninja after each class of change, and record which classes keep byte identity and which change codegen (register allocation, load widths, delay slots). The result sets the rules and tooling for the sweeps. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Pick a TU that wasm_fix.py does not patch, so the pilot can run while P177 is in flight. Pointer retyping overlaps port P150 (ILP32-clean source, replacing wasm_fix.py edits with byte-identical src/ fixes): record what the pilot learns about pointer types in P150's note too, so the work is not done twice.",
-    "done_when": "One TU fully cleaned with the build byte-identical; per-class break rates and the rules that follow written into docs/matching/readability.md (listed in docs/README.md). The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
-    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
-   },
-   {
     "id": "D47",
     "order": 203,
     "phase": "T5",
@@ -333,7 +314,8 @@
    "D39",
    "D40",
    "D41",
-   "D44"
+   "D44",
+   "D46"
   ]
  },
  "archive": "archive/research-backlog-done.js"

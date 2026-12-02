@@ -7,7 +7,7 @@
 | TECH_DEBT.md | Tech-debt notes |
 | parallel-matching.md, matching-worker.md, scratch-lifecycle.md | Matching workflow, worker brief, scratch policy |
 | matching-swarm.md | Orchestrator + matcher-subagent swarm: rules, lean worker profile, token ledger and evaluation |
-| matching/ | Matching write-ups: attempts schema, lessons, near-miss, twins, backends, benchmarks, struct-view results, PLW cleanup survey (plw-cleanup.md) |
+| matching/ | Matching write-ups: attempts schema, lessons, near-miss, twins, backends, benchmarks, struct-view results, PLW cleanup survey (plw-cleanup.md), readability pilot (readability.md) |
 | matching-dashboard.*, hand-matches.json | Dashboard guide, contract, fixtures; hand-match data |
 | cvs2-pro-survey.md | Survey of Capcom vs SNK 2 Pro patch: data vs code diff and plugin design |
 | mechanics.md, chardata.md, assets.md | RE findings: game mechanics, character data, asset formats |
