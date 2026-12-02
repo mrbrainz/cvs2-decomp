@@ -804,6 +804,26 @@
   "note": "2026-12-02: Cleaned src/efct_286EF0.c (15 funcs, 40 M2C_FIELD -> PLW members + ((s32 *)anim)[3], m2c.h removed, void*/M2C_UNK -> PLW*/s32, pls24_set -> PLW *, full ANSI prototypes, Push_work(wk)/ef_char_move(wk) explicit args, #defines + enum, V3f/V4f struct-copy cleanup). All classes 0 objdump diff lines, ninja byte-identical, coverage --check OK, make -C port paritytest (3505/3505) and mode_sweep.sh (all 10 modes, 0 holes) pass. Scratch probes: field-by-field copy broke (221 diff lines), s8->u8 broke (20 diff lines). Findings and rules in docs/matching/readability.md and P150 note."
  },
  {
+  "id": "D56",
+  "order": 212,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "docs/chardata.md",
+   "tools/charset_calls.py (command_conditions)",
+   "docs/mechanics.md"
+  ],
+  "title": "Export each move's command input",
+  "description": "No exported move says how it is performed. tools/charset_calls.py already parses command conditions (command_conditions) to label moves but the export does not carry them. Decode the command tables into a notation players use (numpad, e.g. 236P, 623K, 41236 hold, charge times, button strength), with the table address as evidence. Inputs not decoded stay null and are listed.",
+  "done_when": "Export has an `input` field for specials and supers with table addresses in docs/chardata.md; spot-check against SuperCombo command lists for at least 5 characters recorded; undecoded inputs counted in the note.",
+  "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched.",
+  "note": "2026-12-02: decoding done (docs/chardata.md \"Command inputs\"): export has input (Capcom's helper-name notation) and input_checked (steps the table requires); 359 of 363 cmd_*_ck decode, com_* checkers found by behaviour; export coverage: normals 1,427/1,427, command normals 50/124, kind 2 636/904; 53 named helpers vs tables: 38 equal, 9 one step short, 2 subsequence, 4 disagree (632163214 tables read 632143214). Tests in tools/test_framedata.py. Left: the SuperCombo spot-check for 5 characters. wiki.supercombo.gg refuses automated fetches (Anubis bot check) and opening it in Chrome was refused by the session's permissions; needs the user to allow browsing it or to paste the move lists (our lists for CHU/GUI/ZAN/GOU/IOR/GEE are reproduced by framedata.py <code> 2). 2026-12-02: unblocked (user allowed Chrome). SuperCombo spot-check of Chun-Li, Guile, Zangief, Akuma, Iori and Geese: every decoded special/super input agrees apart from notation (details docs/chardata.md \"Command inputs\"); fix from the check: input falls back to the table when the table is not a subsequence of the helper's name (Akuma's Messatsu Gohadouken 632163214P -> 632143214P). Undecoded inputs: 192 unlabelled kind-2 animations (D57), 58 indirect ids, 18 throws, Raiden schg_*, 3 checkers without helpers."
+ },
+ {
   "id": "D58",
   "order": 214,
   "phase": "T5",

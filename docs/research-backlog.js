@@ -278,26 +278,6 @@
     "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
    },
    {
-    "id": "D56",
-    "order": 212,
-    "phase": "T3",
-    "size": "M",
-    "status": "Blocked",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "docs/chardata.md",
-     "tools/charset_calls.py (command_conditions)",
-     "docs/mechanics.md"
-    ],
-    "title": "Export each move's command input",
-    "description": "No exported move says how it is performed. tools/charset_calls.py already parses command conditions (command_conditions) to label moves but the export does not carry them. Decode the command tables into a notation players use (numpad, e.g. 236P, 623K, 41236 hold, charge times, button strength), with the table address as evidence. Inputs not decoded stay null and are listed.",
-    "done_when": "Export has an `input` field for specials and supers with table addresses in docs/chardata.md; spot-check against SuperCombo command lists for at least 5 characters recorded; undecoded inputs counted in the note.",
-    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched.",
-    "note": "2026-12-02: decoding done (docs/chardata.md \"Command inputs\"): export has input (Capcom's helper-name notation) and input_checked (steps the table requires); 359 of 363 cmd_*_ck decode, com_* checkers found by behaviour; export coverage: normals 1,427/1,427, command normals 50/124, kind 2 636/904; 53 named helpers vs tables: 38 equal, 9 one step short, 2 subsequence, 4 disagree (632163214 tables read 632143214). Tests in tools/test_framedata.py. Left: the SuperCombo spot-check for 5 characters. wiki.supercombo.gg refuses automated fetches (Anubis bot check) and opening it in Chrome was refused by the session's permissions; needs the user to allow browsing it or to paste the move lists (our lists for CHU/GUI/ZAN/GOU/IOR/GEE are reproduced by framedata.py <code> 2)."
-   },
-   {
     "id": "D57",
     "order": 213,
     "phase": "T5",
@@ -401,6 +381,7 @@
    "D44",
    "D45",
    "D46",
+   "D56",
    "D58"
   ]
  },

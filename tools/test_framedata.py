@@ -67,14 +67,15 @@ class Inputs(unittest.TestCase):
         self.assertEqual(m("cmd_236s_check"), ("236", "236", "Start"))
         self.assertEqual(m("btn_aa6cd_check")[0], "LP LP 6 LK HP")
         self.assertEqual(m("cmd_6321463214p_check")[:2], ("6321463214", "632143214"))  # alias
+        self.assertEqual(m("cmd_632163214p_check")[:2], ("632143214", "632143214"))  # name misfits table
 
     def test_every_named_helper_decodes_to_a_subsequence_of_its_name(self):
         from charset_calls import asm_glob
         import re
         for p in asm_glob("cmd/*_check.s"):
             h = p.split("/")[-1][:-2]
-            if not re.match(r"(cmd|chg)_\d+[pks]_check$", h) or "632163214" in h or "6321463214" in h:
-                continue  # 632163214 family: the table reads 632143214 (docs/chardata.md)
+            if not re.match(r"(cmd|chg)_\d+[pks]_check$", h):
+                continue
             got = self.fd.motion_input(h)
             self.assertIsNotNone(got, h)
             name, chk = (x.strip("[").replace("]", "") for x in got[:2])

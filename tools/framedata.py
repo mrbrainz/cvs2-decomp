@@ -248,6 +248,8 @@ def motion_input(helper):
         else:  # neutral steps between repeats (22: 0000 1002 0000 3002) are not written
             checked = "".join(x for x in steps if x != "5")
             motion = named.group(2) if named else checked
+        if not _subsequence(checked, motion):  # the name does not fit its table (632163214 reads
+            motion = checked                    # 632143214): trust the table
         if target == "command_st_check":  # cmd_st_ck_shot tests the Start bit, not attack buttons
             return (motion, checked, "Start") if w(i) == 0 else None
         return (motion, checked, btn[w(i)]) if w(i) in btn else None
@@ -267,6 +269,11 @@ def motion_input(helper):
     if target == "rapid_check":  # word 0 = button, pressed repeatedly
         return ("", "", btn[w(0)] + " (rapid)") if w(0) in btn else None
     return None
+
+
+def _subsequence(short, long):
+    it = iter(long.replace("[", "").replace("]", ""))
+    return all(c in it for c in short.replace("[", "").replace("]", ""))
 
 
 def checker_input(path):
