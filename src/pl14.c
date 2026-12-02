@@ -552,7 +552,7 @@ static s32 cmd_benisuzaku_ck(PLW *arg0) {
     if (temp_v0 == 1) {
         if ((arg0->air_flag != 0) && (land_pos_ck2(arg0, -0x10) == 0) && (super_ck(arg0) == 1) && (super_ok_ck2(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 9;
+            arg0->sp_id = SP_MAI_CRIMSON_FIREBIRD_DIVER;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);
             return 1;

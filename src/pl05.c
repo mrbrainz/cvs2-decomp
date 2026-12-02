@@ -465,7 +465,7 @@ static s32 com_tenpest(PLW *arg0) {
         if ((super3_ck(arg0) == 1) && (arg0->shell_cnt == 0) && (super_ok_ck(arg0) == 1)) {
             u8 temp_a1;
             pl_super_set(arg0);
-            arg0->sp_id = 9;
+            arg0->sp_id = SP_DHA_YOGA_TEMPEST;
             temp_a1 = arg0->opp_dir;
             arg0->dir = (s8) temp_a1;
             arg0->atck_flag = 1;
@@ -715,8 +715,8 @@ static s32 com_provoke_001D2B40(s32 arg0) {
 s32 em05_special_ck(PLW *wk);
 s32 em05_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 3:
-    case 7:
+    case SP_DHA_YOGA_TELEPORT:
+    case SP_DHA_YOGA_TELEPORT_GROUND:
     case 11:
     case 12:
         wk->unk_022 = wk->dir ^ wk->unk_49C[5];
@@ -727,26 +727,26 @@ s32 em05_special_ck(PLW *wk) {
         }
         wk->atck_flag = 0;
         return 1;
-    case 4:
+    case SP_DHA_PROVOKE:
         if (wk->air_flag != 0) goto ret0;
         wk->atck_flag = 0;
         return 1;
-    case 0:
-    case 1:
-    case 2:
+    case SP_DHA_YOGA_FIRE:
+    case SP_DHA_YOGA_FLAME:
+    case SP_DHA_YOGA_BLAST:
         if (wk->air_flag != 0) goto ret0;
         if (wk->shell_cnt != 0) goto ret0;
         return 1;
-    case 5:
+    case SP_DHA_PROVOKE_2:
         if (wk->air_flag == 0) goto ret0;
         wk->atck_flag = 0;
         return 1;
-    case 9:
+    case SP_DHA_YOGA_TEMPEST:
         if (wk->air_flag != 0) goto ret0;
         if (wk->shell_cnt != 0) goto ret0;
         return em_super3_ck(wk);
-    case 8:
-    case 10:
+    case SP_DHA_YOGA_STREAM:
+    case SP_DHA_YOGA_VOLCANO:
         if (wk->air_flag != 0) goto ret0;
         if (wk->shell_cnt != 0) goto ret0;
         return em_super_ck(wk);

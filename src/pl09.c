@@ -370,7 +370,7 @@ static s32 cmd_canon_ck(PLW *arg0) {
     if (cmd_236236p_check(arg0, temp_s1) == 1) {
         if ((super_ck(arg0) == 1) && (arg0->shell_cnt == 0) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 7;
+            arg0->sp_id = SP_SAG_TIGER_CANNON;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s1);
@@ -676,7 +676,7 @@ void pl09_sp05(PLW *wk) {
 extern void (*pl09_sp1_tbl__430[])();
 void pl09_sp1();
 void pl09_sp1(PLW *wk) {
-    if ((u16) wk->sp_id == 1) {
+    if ((u16) wk->sp_id == SP_SAG_TIGER_SHOT) {
         wk->crouch = 0;
     } else {
         wk->crouch = 1;
@@ -687,7 +687,7 @@ void pl09_sp1(PLW *wk) {
 void pl09_sp10();
 void pl09_sp10(PLW *wk) {
     wk->step += 1;
-    if ((u16) wk->sp_id == 2) {
+    if ((u16) wk->sp_id == SP_SAG_GROUND_TIGER_SHOT) {
         super_add(wk, 4);
         pl_char_set(wk, ANIM_KIND_SP, wk->strength + 9);
         return;
@@ -703,7 +703,7 @@ void pl09_sp11(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 2) {
         wk->step += 1;
-        if ((u16) wk->sp_id == 1) {
+        if ((u16) wk->sp_id == SP_SAG_TIGER_SHOT) {
             pshl09_set(wk, 0);
         } else {
             pshl09_set(wk, 1);
@@ -715,7 +715,7 @@ void pl09_sp11(PLW *wk) {
 void pl09_sp12();
 void pl09_sp12(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
-        if ((u16) wk->sp_id == 1) {
+        if ((u16) wk->sp_id == SP_SAG_TIGER_SHOT) {
             pl_to_normal();
             return;
         }
@@ -1096,7 +1096,7 @@ void pl09_sp70(PLW *wk) {
     wk->step += 1;
     wk->unk_196[2] = 1;
     combo_calc();
-    if ((u16) wk->sp_id == 8) {
+    if ((u16) wk->sp_id == SP_SAG_GROUND_TIGER_CANNON) {
         pl_char_set(wk, ANIM_KIND_SP, 0x27);
         return;
     }
@@ -1108,7 +1108,7 @@ void pl09_sp71(PLW *wk) {
     if (wk->frm_02 != 0) {
         wk->step += 1;
         wk->super_freeze = 1;
-        if ((u16) wk->sp_id == 8) {
+        if ((u16) wk->sp_id == SP_SAG_GROUND_TIGER_CANNON) {
             pl_spcom_ef(wk, 0x28, 0x34);
         } else {
             pl_spcom_ef(wk, 0x18, 0x48);
@@ -1137,7 +1137,7 @@ void pl09_sp73(PLW *wk) {
     }
     if (wk->frm_03 == 2) {
         wk->frm_03 = 0;
-        if ((u16) wk->sp_id == 8) {
+        if ((u16) wk->sp_id == SP_SAG_GROUND_TIGER_CANNON) {
             pshl09_set(wk, (wk->strength + 5) & 0xFF);
         } else {
             pshl09_set(wk, (wk->strength + 2) & 0xFF);

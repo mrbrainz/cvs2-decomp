@@ -359,7 +359,7 @@ extern void (*pl2f_appear_tbl__218[])();
 extern void (*vs2a_appear_tbl__219[])();
 void pl2f_appear();
 void pl2f_appear(PLW *wk) {
-    if (wk->opp->char_id == 0x2A) {
+    if (wk->opp->char_id == CHAR_HIB) {
         vs2a_appear_tbl__219[wk->step]();
         return;
     }
@@ -790,7 +790,7 @@ static s32 cmd_prisoner_ck(PLW *arg0) {
     if (cmd_236236p_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 0;
+            arg0->sp_id = SP_ROL_TAKE_NO_PRISONER;
             arg0->atck_flag = 1;
             arg0->dir = (s8) arg0->opp_dir;
             combo_punch(arg0, temp_s0);
@@ -830,7 +830,7 @@ static s32 cmd_steel_ck(PLW *arg0) {
         }
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 2;
+            arg0->sp_id = SP_ROL_STEEL_RAIN;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
             M2C_FIELD(arg0, u8 *, 0xA4) = arg0->opp_dir;
             combo_kick((s32)arg0, temp_s1);
@@ -2101,7 +2101,7 @@ void pl2f_sp64(PLW *wk) {
     if ((cmd_KKK_check(wk) == 1) && (wk->air_flag != 0) && (wk->vel_y < 0) && (((wk->ground_y + 0x20) & 0xFFFF) >= (s32) (u16) wk->pos_y)) {
         wk->unk_022 = (wk->lever & 4) == 0 ? -1 : 1;
         pl_special_set(wk);
-        wk->sp_id = 0xC;
+        wk->sp_id = SP_ROL_SCOUTER_JUMP_FEINT;
         wk->dir = (s8) wk->opp_dir;
         wk->atck_flag = 0;
         return;

@@ -100,7 +100,7 @@ void pshl18_00_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
         if (screen_lr_ck(wk) == 0) {
             wk->routine_0 += 1;
-        } else if (wk->unk_020 == 1 && (temp_s0->routine_2 != 8 || (u16)temp_s0->sp_id != 1)) {
+        } else if (wk->unk_020 == 1 && (temp_s0->routine_2 != 8 || (u16)temp_s0->sp_id != SP_RAI_FLAME_BREATH)) {
             wk->routine_0 += 1;
             wk->routine_1 = 0;
             wk->disp_on = 0;

@@ -106,7 +106,7 @@ void ty00_app01_001E1C60(PLW *wk) {
 
     temp_s1 = wk->opp;
     pl_char_move(wk);
-    if ((Sys->unk_13F[3] == 0) && ((temp_s1->char_id != 0x19) || (temp_s1->timer2 != 0))) {
+    if ((Sys->unk_13F[3] == 0) && ((temp_s1->char_id != CHAR_RUG) || (temp_s1->timer2 != 0))) {
         wk->unk_3C9 += 1;
         if (Rnd() & 1) {
             pl_speech(wk, 0);

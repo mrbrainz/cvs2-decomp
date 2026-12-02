@@ -51,7 +51,7 @@ extern void (*pl18_appear_tbl__66[2])();
 extern void (*vs04_appear_tbl__67[])();
 void pl18_appear();
 void pl18_appear(PLW *wk) {
-    if (wk->opp->char_id == 4) {
+    if (wk->opp->char_id == CHAR_ZAN) {
         vs04_appear_tbl__67[wk->step]();
         catch_hosei0(wk);
         return;
@@ -481,7 +481,7 @@ static s32 cmd_death_dp_ck(PLW *arg0) {
     if (round2_k_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 0xA;
+            arg0->sp_id = SP_RAI_DESTRUCTION_DROP;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_kick(arg0, temp_s0);
@@ -1329,9 +1329,9 @@ void pl18_sp73(PLW *wk) {
     if ((wk->frm_03 == 2) && (wk->unk_3C0[0] != 0)) {
         pl_special_set(wk);
         if (wk->unk_3C0[0] == 1) {
-            wk->sp_id = 8;
+            wk->sp_id = SP_RAI_HEAD_BUTT;
         } else {
-            wk->sp_id = 9;
+            wk->sp_id = SP_RAI_FRONT_SUPLEX;
         }
         wk->unk_3C0[0] = 0;
     }

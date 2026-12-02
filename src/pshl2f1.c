@@ -103,7 +103,7 @@ void pshl2f0_mov(PLW *wk) {
             if (Sys->unk_03B[0xE9] == 0) {
                 if (pshl2f_pl_atck_ck(wk) != 0) {
                     pshl2f_routine(wk, 2, 0, 0, 0);
-                    if (M2C_FIELD(wk, u8 *, 0x21) == 6 && opp->char_id == 0x2A) {
+                    if (M2C_FIELD(wk, u8 *, 0x21) == 6 && opp->char_id == CHAR_HIB) {
                         CpSnd_wk_vo_Req(wk, 0x24);
                     }
                 }

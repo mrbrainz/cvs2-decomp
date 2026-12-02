@@ -49,7 +49,7 @@ void pl1f_win2(PLW *wk) {
     wk->step += 1;
     if (!(Rnd() & 1)) {
         CpSnd_pl_vo_Req(wk, 0x12);
-    } else if (temp_s1->char_id != 0x10) {
+    } else if (temp_s1->char_id != CHAR_KYO) {
         CpSnd_pl_vo_Req(wk, 0x13);
     } else {
         CpSnd_pl_vo_Req(wk, 0x12);
@@ -386,7 +386,7 @@ static s32 cmd_yaotome_ck_0022E7F0(PLW *arg0) {
     if (input_result == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 6;
+            arg0->sp_id = SP_IO2_MAIDEN_MASHER;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);

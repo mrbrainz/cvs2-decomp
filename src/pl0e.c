@@ -415,7 +415,7 @@ void pl0e_jatck_set(PLW *wk) {
         if (temp_a1 & 0x800) {
             switch (temp_a1 & 0xFF) {
             case 0x20:
-                wk->sp_id = 2;
+                wk->sp_id = SP_MOR_SOUL_FIST_AIR;
                 wk->routine_0 = 1;
                 wk->routine_1 = 0;
                 wk->routine_2 = 7;
@@ -685,7 +685,7 @@ static s32 cmd_dark_ck(PLW *arg0) {
             if (arg0->air_flag == 0) {
                 if (pl_btn_ck(arg0) == 1) {
                     pl_super_set(arg0);
-                    arg0->sp_id = 6;
+                    arg0->sp_id = SP_MOR_DARKNESS_ILLUSION;
                     arg0->atck_flag = 1;
                     arg0->strength = 2;
                     arg0->dir = (s8) arg0->opp_dir;
@@ -697,7 +697,7 @@ static s32 cmd_dark_ck(PLW *arg0) {
                     arg0->dir = (s8) arg0->opp_dir;
                 }
                 pl_super_set(arg0);
-                arg0->sp_id = 6;
+                arg0->sp_id = SP_MOR_DARKNESS_ILLUSION;
                 arg0->atck_flag = 1;
                 arg0->strength = 2;
                 pl_com_all_clr(arg0);

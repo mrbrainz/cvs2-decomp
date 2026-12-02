@@ -61,7 +61,7 @@ extern void (*pl03_appear_tbl19__66[2])();
 extern void (*pl03_appear_tbl__65[])();
 void pl03_appear();
 void pl03_appear(PLW *wk) {
-    if ((wk->opp->char_id == 0x19) && (stage_type != 8)) {
+    if ((wk->opp->char_id == CHAR_RUG) && (stage_type != 8)) {
         pl03_appear_tbl19__66[wk->step]();
         return;
     }
@@ -502,7 +502,7 @@ static s32 com_sss_ck(PLW *arg0) {
     if (chg_1318k_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 2;
+            arg0->sp_id = SP_GUI_SOMERSAULT_STRIKE;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_kick((s32) arg0, temp_s0);
@@ -562,7 +562,7 @@ static s32 com_ssk_ck(PLW *arg0) {
     if (chg_28k_check(arg0, temp_s0) == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set(arg0);
-            arg0->sp_id = 0;
+            arg0->sp_id = SP_GUI_SOMERSAULT_KICK;
             arg0->dir = arg0->opp_dir;
             arg0->atck_flag = 1;
             pl_sp_kick(arg0, temp_s0);

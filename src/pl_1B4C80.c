@@ -58,7 +58,7 @@ void sel_init(PLW *wk) {
         }
         pl->unk_518[4 + i] = -1;
         pl->unk_518[0xC + i] = -1;
-        pl->char_id = 0;
+        pl->char_id = CHAR_RYU;
         SelectWork.unk_16[0] = 0;
         break;
     case 2:
@@ -97,10 +97,10 @@ void sel_init(PLW *wk) {
             pl->unk_518[0xC + i] = -1;
             pl++;
         }
-        player_work[0].char_id = 0;
+        player_work[0].char_id = CHAR_RYU;
         SelectWork.unk_16[0] = 0;
         SelectWork.unk_16[1] = 0;
-        player_work[1].char_id = 0x10;
+        player_work[1].char_id = CHAR_KYO;
         player_work[0].unk_518[4] = 0;
         player_work[1].unk_518[4] = 0x10;
         break;
@@ -892,7 +892,7 @@ void pl_sel_sub_pl(PLW *wk) {
         ((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2] = y;
     }
     wk->char_id = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2]];
-    if (wk->char_id == 0x30 || wk->char_id == 0x32) {
+    if (wk->char_id == CHAR_COUNT || wk->char_id == 0x32) {
         if (!((wk->psw_src[2] | ((u16 *)(old_sw_data + 4))[wk->slot * 10]) & 0x8770)) {
             if (--SelectWork.unk_19[wk->slot] <= 0) {
                 SelectWork.unk_19[wk->slot] = 3;
@@ -919,7 +919,7 @@ void pl_sel_sub_pl(PLW *wk) {
         wk->char_id = pl_rand_tbl[((s8 *)SelectWork.unk_1D)[wk->slot]];
     }
     if (wk->char_id != wk->unk_518[SelectWork.unk_06[wk->slot] + 4]) {
-        if (wk->char_id < 0x30) {
+        if (wk->char_id < CHAR_COUNT) {
             reload_flag |= wk->unk_4B3[0x25];
         }
         CpSnd_sl_vo_Req(((wk->slot * 4) + 2) & 0xFF, 8, 0);
@@ -1049,7 +1049,7 @@ static void sel_next_player_set(PLW *wk) {
 
     cursor_ck2(wk);
     wk->char_id = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2]];
-    if (wk->char_id == 0x30 || wk->char_id == 0x32) {
+    if (wk->char_id == CHAR_COUNT || wk->char_id == 0x32) {
         SelectWork.unk_19[wk->slot] = 3;
         ((s8 *)SelectWork.unk_1D)[wk->slot] += 3;
         ((s8 *)SelectWork.unk_1D)[wk->slot] *= 7;

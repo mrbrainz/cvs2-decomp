@@ -532,16 +532,16 @@ static void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2) {
             arg0->unk_518[0x23] = 5;
             Sys->unk_03B[0xE0] = 1;
         }
-        if ((arg0->char_id == 0xD) && ((u16) arg0->sp_id == 0xB) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
+        if ((arg0->char_id == CHAR_GOU) && ((u16) arg0->sp_id == SP_GOU_SHUNGOKUSATSU) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
             Sys->unk_03B[0xE0] = 4;
         }
-        if ((arg0->char_id == 0x2D) && ((u16) arg0->sp_id == 0xB) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
+        if ((arg0->char_id == CHAR_SGK) && ((u16) arg0->sp_id == SP_SGK_SHUNGOKUSATSU) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
             Sys->unk_03B[0xE0] = 4;
         }
-        if ((arg0->char_id == 0xF) && ((u16) arg0->sp_id == 7) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
+        if ((arg0->char_id == CHAR_RY2) && ((u16) arg0->sp_id == SP_RY2_SHUNGOKUSATSU) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
             Sys->unk_03B[0xE0] = 4;
         }
-        if ((arg0->char_id == 0x2E) && ((u16) arg0->sp_id == 0xC) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
+        if ((arg0->char_id == CHAR_GOD) && ((u16) arg0->sp_id == SP_GOD_LAST_JUDGEMENT) && (arg0->routine_2 == PL_R2_SUPER) && (arg0->step == 6)) {
             Sys->unk_03B[0xE0] = 4;
         }
     }
@@ -2270,9 +2270,9 @@ void atck_calc(PLW *wk) {
         if (em->ratio == 3) dm_buff = dm_buff * 80 / 100;
         break;
     }
-    if (em->char_id == 8 && !ef[1]) dm_buff = dm_buff * 125 / 100;
-    if (wk->char_id == 8 && !ef[1]) dm_buff = dm_buff * 105 / 100;
-    if ((wk->char_id == 0x2D || wk->char_id == 0x2E) && wk->is_cpu) dm_buff = dm_buff * 150 / 100;
+    if (em->char_id == CHAR_BAL && !ef[1]) dm_buff = dm_buff * 125 / 100;
+    if (wk->char_id == CHAR_BAL && !ef[1]) dm_buff = dm_buff * 105 / 100;
+    if ((wk->char_id == CHAR_SGK || wk->char_id == CHAR_GOD) && wk->is_cpu) dm_buff = dm_buff * 150 / 100;
     if (wk->vital <= (s16)(wk->vital_max * 15 / 100)) {
         dm_buff = dm_buff * 110 / 100;
     } else if (wk->vital <= (s16)(wk->vital_max * 30 / 100)) {
@@ -2293,7 +2293,7 @@ void atck_calc(PLW *wk) {
         break;
     }
     if (wk->oricom_timer) dm_buff = dm_buff * 80 / 100;
-    if (wk->char_id == 8) dm_buff = dm_buff * 95 / 100;
+    if (wk->char_id == CHAR_BAL) dm_buff = dm_buff * 95 / 100;
     if (dm_buff && dm_buff <= 100) dm_buff = 100;
     if (dm_buff > 0x7FFF) dm_buff = 0x7FFF;
 }
@@ -2841,7 +2841,7 @@ void pshl_vs_sub(PLW *wk, PLW *sh) {
             sh->dir = wk->dir;
             sh->unk_14F[2] = 1;
             sh->oricom_timer = wk->oricom_timer;
-            if (own->char_id == 0x19) {
+            if (own->char_id == CHAR_RUG) {
                 CpSnd_pl_vo_Req(own, 0x2B);
             } else {
                 pl_setoff_sd(wk);
@@ -2877,7 +2877,7 @@ void pshl_vs_sub(PLW *wk, PLW *sh) {
             wk->dir = sh->dir;
             wk->unk_14F[2] = 1;
             wk->oricom_timer = sh->oricom_timer;
-            if (own->char_id == 0x19) {
+            if (own->char_id == CHAR_RUG) {
                 CpSnd_pl_vo_Req(own, 0x2B);
             } else {
                 pl_setoff_sd(sh);

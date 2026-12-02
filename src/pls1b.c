@@ -592,7 +592,7 @@ void pls1b_mov6(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_a2 = temp_s0->opp;
-    if ((wk->char_id != temp_s0->char_id) || (temp_a2->char_id != 0x10)) {
+    if ((wk->char_id != temp_s0->char_id) || (temp_a2->char_id != CHAR_KYO)) {
         Push_work(wk);
         return;
     }
@@ -618,7 +618,7 @@ void pls1b_move7(PLW *wk) {
 
     temp_a1 = wk->owner;
     opp = temp_a1->opp;
-    if ((wk->char_id != temp_a1->char_id) || (opp->char_id != 0x10)) {
+    if ((wk->char_id != temp_a1->char_id) || (opp->char_id != CHAR_KYO)) {
         Push_work(wk);
         return;
     }

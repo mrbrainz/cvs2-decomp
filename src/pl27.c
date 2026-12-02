@@ -580,7 +580,7 @@ static s32 cmd_sp_sinku_ck(PLW *arg0) {
     if (cmd_6321463214k_check(arg0, temp_s1) == 1) {
         if ((super_ck(arg0) == 1) && (temp_s2->unk_022 < 2) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 7;
+            arg0->sp_id = SP_CHA_TORNADO_RIPPER;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_kick(arg0, temp_s1);

@@ -501,7 +501,7 @@ void pshl26_02_mov(PLW *wk) {
             pshl26_02_die(wk);
             return;
         }
-        if ((u16) temp_s0->sp_id != 6 || temp_s0->step < 2) {
+        if ((u16) temp_s0->sp_id != SP_ATH_SHINING_CRYSTAL_BIT || temp_s0->step < 2) {
             wk->work_status = 2;
             wk->disp_on = 0;
             wk->routine_0 += 1;

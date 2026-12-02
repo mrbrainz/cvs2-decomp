@@ -558,7 +558,7 @@ static s32 com_sp_hadou_ck(PLW *arg0) {
     if (cmd_236236p_check(arg0, temp_s1) == 1) {
         if ((super_ck(arg0) == 1) && (arg0->shell_cnt == 0) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 5;
+            arg0->sp_id = SP_SAK_SHINKU_HADOUKEN;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s1);
@@ -715,7 +715,7 @@ static s32 com_jsenpu_ck(PLW *pl) {
     temp_s0 = (s32)pl + 0x2E0;
     if (cmd_214k_check(pl, temp_s0) == 1 && pl->air_flag != 0 && pl_sp_ok_ck2(pl) == 1) {
         pl_special_set(pl);
-        pl->sp_id = 4;
+        pl->sp_id = SP_SAK_SHUNPUKYAKU;
         M2C_FIELD(pl, s8 *, 0x1AF) = 1;
         pl_sp_kick(pl, temp_s0);
         return 1;

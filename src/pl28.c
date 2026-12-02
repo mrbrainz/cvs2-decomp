@@ -105,7 +105,7 @@ void pl28_appear0(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != 0x24)) {
+    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != CHAR_MAK)) {
         pl_to_normal(wk);
         return;
     }
@@ -123,7 +123,7 @@ void pl28_appear1(PLW *wk) {
         if (wk->frm_03 != 0) {
             wk->step += 1;
             wk->frm_03 = 0;
-            if (hp_opp->char_id == 0x24) {
+            if (hp_opp->char_id == CHAR_MAK) {
                 wk->timer = pl_speech(wk, 3);
                 goto block_11;
             }
@@ -479,7 +479,7 @@ static s32 cmd_sp_singan_ck(PLW *arg0) {
     if (cmd_2363214p_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 5;
+            arg0->sp_id = SP_TOD_MIND_S_EYE_SLINGSHOT;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 0;
             combo_punch(arg0, temp_s0);

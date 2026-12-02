@@ -17,7 +17,7 @@ void pl1b_init(PLW *wk) {
 
     temp_s0 = wk->opp;
     efct1b_set();
-    if (temp_s0->char_id == 0x10) {
+    if (temp_s0->char_id == CHAR_KYO) {
         if (stage_type != 1) {
             if (stage_type == 2) {
                 goto block_4;
@@ -63,7 +63,7 @@ void pl1b_win2(PLW *wk) {
     } else if (wk->win_pose == 3) {
         wk->win_pose = 0;
     }
-    if (temp_a1->char_id == 0x25) {
+    if (temp_a1->char_id == CHAR_KSK) {
         wk->win_pose = 1;
         pl_speech(wk, 6);
     } else {
@@ -139,7 +139,7 @@ void pl1b_appear1(PLW *wk) {
             pl_char_set(wk, ANIM_KIND_SYS, 0);
             return;
         }
-        if (hp_opp->char_id == 0x25) {
+        if (hp_opp->char_id == CHAR_KSK) {
             temp_v1 = wk->timer;
             if (temp_v1 == 0) {
                 pl_char_move(wk);
@@ -661,7 +661,7 @@ static s32 com_3dan_ck(PLW *wk) {
 
     base = (u8 *)wk + 0x3C0;
     temp_s1 = (u8 *)wk + 0x320;
-    if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7) && ((u16) wk->sp_id == 2)) {
+    if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7) && ((u16) wk->sp_id == SP_BEN_IAIDO_KICK)) {
         if ((cmd_28k_check(wk, temp_s1) == 1) && (wk->hit_flag != 0)) {
             base[0] = 1;
             temp_s1_2 = wk->strength;
@@ -712,7 +712,7 @@ static s32 com_sp_elect_ck(PLW *arg0) {
     if (cmd_632163214p_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 0xA;
+            arg0->sp_id = SP_BEN_ELEC_TRIGGER;
             arg0->dir = (s8)arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);

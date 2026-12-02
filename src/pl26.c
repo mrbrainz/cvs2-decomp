@@ -115,12 +115,12 @@ void pl26_appear0(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != 0xB)) {
+    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != CHAR_SAK)) {
         pl_to_normal();
         return;
     }
     wk->step += 1;
-    if (temp_a1->char_id == 0xB) {
+    if (temp_a1->char_id == CHAR_SAK) {
         pl_char_set(wk, ANIM_KIND_SYS, 0x50);
         return;
     }
@@ -470,7 +470,7 @@ static s32 cmd_sp_bit_ck(PLW *arg0) {
             if (arg0->air_flag == 0) {
                 if (super_ok_ck(arg0) == 1) {
                     pl_super_set(arg0);
-                    arg0->sp_id = 6;
+                    arg0->sp_id = SP_ATH_SHINING_CRYSTAL_BIT;
                     arg0->dir = (s8) arg0->opp_dir;
                     arg0->atck_flag = 1;
                     combo_punch(arg0, temp_s1);
@@ -480,7 +480,7 @@ static s32 cmd_sp_bit_ck(PLW *arg0) {
             } else {
                 if (super_ok_ck2(arg0) == 1) {
                     pl_super_set(arg0);
-                    arg0->sp_id = 6;
+                    arg0->sp_id = SP_ATH_SHINING_CRYSTAL_BIT;
                     arg0->atck_flag = 1;
                     combo_punch(arg0, temp_s1);
                     pl_com_clr(&arg0->unk_2DC[0x1C]);

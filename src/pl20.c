@@ -627,21 +627,21 @@ static s32 cmd_provoke_hk(s32 arg0) {
 s32 em20_special_ck(PLW *wk);
 s32 em20_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 7:
+    case SP_BIS_GIGATON_BLOW:
         return em_super3_ck();
-    case 8:
+    case SP_BIS_CRAZY_BUFFALO:
         return em_super_ck();
-    case 6:
+    case SP_BIS_PROVOKE:
         wk->atck_flag = 0;
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 9:
-    case 10:
-    case 11:
+    case SP_BIS_DASH_STRAIGHT:
+    case SP_BIS_DASH_UPPERCUT:
+    case SP_BIS_DASH_GROUND_STRAIGHT:
+    case SP_BIS_DASH_GROUND_UPPERCUT:
+    case SP_BIS_BUFFALO_HEAD_BUTT:
+    case SP_BIS_TURN_PUNCH_LMP:
+    case SP_BIS_TURN_PUNCH_LHP:
+    case SP_BIS_TURN_PUNCH_MHP:
+    case SP_BIS_TURN_PUNCH_LMK:
         return 1;
     default:
         return 0;

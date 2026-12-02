@@ -510,7 +510,7 @@ static s32 cmd_orochi_ck(PLW *arg0) {
     if (cmd_2141236p_check(arg0, temp_s1) == 1) {
         if ((arg0->shell_cnt == 0) && (super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 5;
+            arg0->sp_id = SP_KYO_SERPENT_WAVE;
             arg0->dir = (s8)arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s1);
@@ -560,7 +560,7 @@ static s32 cmd_oni_ck(PLW *pl) {
     if (cmd_623p_check(pl, wk) == 1) {
         if (pl_sp_ok_ck(pl) == 1) {
             pl_special_set(pl);
-            pl->sp_id = 1;
+            pl->sp_id = SP_KYO_FIRE_BALL;
             M2C_FIELD(pl, u8 *, 0xA4) = pl->opp_dir;
             M2C_FIELD(pl, s8 *, 0x1AF) = 1;
             pl_sp_punch(pl, wk);
@@ -663,12 +663,12 @@ static s32 cmd_aragemi_ck(PLW *wk) {
     if (cmd_236p_check(wk, temp_s1) == 1) {
         if (pl_sp_ok_ck(wk) == 1) {
             pl_special_set(wk);
-            wk->sp_id = 3;
+            wk->sp_id = SP_KYO_WICKED_CHEW;
             wk->dir = wk->opp_dir;
             wk->atck_flag = 1;
             pl_sp_punch(wk, temp_s1);
             if (wk->strength == 2) {
-                wk->sp_id = 0xB;
+                wk->sp_id = SP_KYO_POISON_GNAWFEST;
             }
             return 1;
         }

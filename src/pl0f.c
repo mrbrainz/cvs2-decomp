@@ -530,7 +530,7 @@ static s32 com_ex_hadou(s32 arg0) {
     if (cmd_632163214k_check(arg0, arg0 + 0x330) == 1) {
         if ((super3_ck(arg0) == 1) && (wk->shell_cnt == 0) && (super_ok_ck(wk) == 1)) {
             pl_super_set(wk);
-            wk->sp_id = 0xE;
+            wk->sp_id = SP_RY2_METSU_HADOUKEN;
             wk->dir = wk->opp_dir;
             wk->atck_flag = 1;
             pl_com_all_clr(arg0);
@@ -747,7 +747,7 @@ s32 com_provoke_001F82A0(s32 arg0) {
 s32 em0f_special_ck(PLW *wk);
 s32 em0f_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 12:
+    case SP_RY2_ASHURA_SENKU:
     case 16:
     case 17:
     case 18:
@@ -759,30 +759,30 @@ s32 em0f_special_ck(PLW *wk) {
         }
         wk->atck_flag = 0;
         return 1;
-    case 6:
+    case SP_RY2_PROVOKE:
         wk->atck_flag = 0;
-    case 0:
-    case 2:
+    case SP_RY2_SHOURYUKEN:
+    case SP_RY2_TATSUMAKI:
         return 1;
-    case 3:
+    case SP_RY2_TATSUMAKI_AIR:
         if (Rnd() & 1) {
-            wk->sp_id = 15;
+            wk->sp_id = SP_RY2_AIR_TATSUMAKI;
         }
         return 1;
-    case 1:
-    case 9:
+    case SP_RY2_HADOUKEN:
+    case SP_RY2_SHAKUNETSU_HADOUKEN:
         if (wk->shell_cnt != 0) goto ret0;
         return 1;
-    case 4:
+    case SP_RY2_SHINKU_HADOUKEN:
         if (wk->shell_cnt != 0) goto ret0;
         return em_super_ck(wk);
-    case 14:
+    case SP_RY2_METSU_HADOUKEN:
         if (wk->shell_cnt != 0) goto ret0;
         return em_super3_ck(wk);
-    case 7:
+    case SP_RY2_SHUNGOKUSATSU:
         wk->atck_flag = 0;
         return em_super3_ck(wk);
-    case 11:
+    case SP_RY2_MESSATSU_GOUSHOURYU:
         return em_super_ck(wk);
     case 5:
         return 0;
@@ -882,7 +882,7 @@ void pl0f_sp010(PLW *wk) {
     s32 var_s0;
 
     wk->step += 1;
-    if ((u16) wk->sp_id == 1) {
+    if ((u16) wk->sp_id == SP_RY2_HADOUKEN) {
         var_s0 = 6;
     } else {
         var_s0 = 9;
@@ -896,7 +896,7 @@ void pl0f_sp011(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        if ((u16) wk->sp_id == 1) {
+        if ((u16) wk->sp_id == SP_RY2_HADOUKEN) {
             pshl0f_set(wk, 0);
         } else {
             pshl0f_set(wk, 1);

@@ -480,7 +480,7 @@ static s32 cmd_wizaring_ck(PLW *arg0) {
     if (cmd_236236p_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 0xA;
+            arg0->sp_id = SP_VIC_WITHERING_FORCE;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);
@@ -530,7 +530,7 @@ static s32 cmd_black_ck(PLW *arg0) {
     temp_s0 = (s32)arg0 + 0x2F0;
     if (cmd_41236p_check(arg0, temp_s0) == 1 && (arg0->air_flag == 0) && (pl_sp_ok_ck(arg0) == 1)) {
         pl_special_set(arg0);
-        arg0->sp_id = 6;
+        arg0->sp_id = SP_VIC_NAIL_BOMB;
         M2C_FIELD(arg0, u8 *, 0xA4) = arg0->opp_dir;
         M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
         pl_sp_punch(arg0, temp_s0);
@@ -1127,7 +1127,7 @@ void pl1a_sp41(PLW *wk) {
     }
     if (s0[5] != 0 && wk->hit_flag == 1) {
         pl_special_set(wk);
-        wk->sp_id = 0xB;
+        wk->sp_id = SP_VIC_DA_CIDE_SLAYER_FOLLOWUP;
         wk->dir = (s8) wk->opp_dir;
         wk->atck_flag = 1;
         wk->strength = 1;
@@ -1147,7 +1147,7 @@ void pl1a_sp42(PLW *arg0) {
     pl_char_move(arg0);
     if ((M2C_FIELD(temp_s1, u8 *, 5) != 0) && (arg0->hit_flag == 1)) {
         pl_special_set(arg0);
-        arg0->sp_id = 0xB;
+        arg0->sp_id = SP_VIC_DA_CIDE_SLAYER_FOLLOWUP;
         arg0->dir = (s8) arg0->opp_dir;
         arg0->atck_flag = 1;
         arg0->strength = 1;
@@ -1293,7 +1293,7 @@ void pl1a_sp54(PLW *arg0) {
     }
     if ((fa_temp_s0_5->v != 0) && (arg0->hit_flag == 1)) {
         pl_special_set(arg0);
-        arg0->sp_id = 0xC;
+        arg0->sp_id = SP_VIC_TRANQUILITY;
         arg0->dir = (s8) arg0->opp_dir;
         arg0->atck_flag = 1;
         arg0->strength = 1;

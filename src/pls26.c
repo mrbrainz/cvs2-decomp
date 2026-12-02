@@ -69,7 +69,7 @@ static void pls26_move(PLW *wk) {
 
 void type00_move_00287F40();
 void type00_move_00287F40(PLW *wk) {
-    if ((u16) wk->owner->sp_id != 2) {
+    if ((u16) wk->owner->sp_id != SP_ATH_NEW_PSYCHO_REFLECTOR) {
         Push_work();
         return;
     }
@@ -155,7 +155,7 @@ void ty00_m02_00288180(PLW *wk) {
 
 void type01_move_002881D0();
 void type01_move_002881D0(PLW *wk) {
-    if ((u16) wk->owner->sp_id != 2) {
+    if ((u16) wk->owner->sp_id != SP_ATH_NEW_PSYCHO_REFLECTOR) {
         Push_work();
         return;
     }
@@ -226,7 +226,7 @@ static void ty01_ofst_sub(PLW *wk) {
 
 void type02_move_00288460();
 void type02_move_00288460(PLW *wk) {
-    if ((u16) wk->owner->sp_id != 2) {
+    if ((u16) wk->owner->sp_id != SP_ATH_NEW_PSYCHO_REFLECTOR) {
         Push_work();
         return;
     }
@@ -393,7 +393,7 @@ void type04_mov_00288940(PLW *wk) {
     ef_char_move();
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
     wk->pos_y = wk->pos_y + fptosi(64.0f * wk->scale_y);
-    if ((temp_s1->timer == 0) || ((u16)temp_s1->sp_id == 7)) {
+    if ((temp_s1->timer == 0) || ((u16)temp_s1->sp_id == SP_ATH_CRYSTAL_SHOOT)) {
         wk->routine_0++;
         wk->disp_on = 0;
     }

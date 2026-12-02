@@ -646,7 +646,7 @@ static s32 cmd_jdsmash_ck_0025E0C0(PLW *arg0) {
         if (cmd_236p_check(arg0, temp_s1) == 1) {
             if ((land_pos_ck2(arg0, -0x18) == 0) && (arg0->shell_cnt == 0) && (pl_sp_ok_ck2(arg0) == 1)) {
                 pl_special_set(arg0);
-                arg0->sp_id = 6;
+                arg0->sp_id = SP_GOD_DARK_SMASH;
                 M2C_FIELD(arg0, u8 *, 0xA4) = arg0->opp_dir;
                 M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
                 pl_sp_punch(arg0, temp_s1);
@@ -708,7 +708,7 @@ s32 cmd_provoke_ck_0025E2B0(s32 arg0) {
 s32 em2e_special_ck(PLW *wk);
 s32 em2e_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 14:
+    case SP_GOD_ULTIMATE_LANE:
     case 15:
     case 16:
     case 17:
@@ -720,27 +720,27 @@ s32 em2e_special_ck(PLW *wk) {
         }
         wk->atck_flag = 0;
         return 1;
-    case 8:
-    case 10:
+    case SP_GOD_RUGAL_EXECUTION:
+    case SP_GOD_PROVOKE:
         wk->atck_flag = 0;
-    case 3:
-    case 4:
+    case SP_GOD_DESTROYER_CUTTER:
+    case SP_GOD_GOD_PRESS:
         return 1;
-    case 0:
-    case 1:
-    case 2:
+    case SP_GOD_WIND_SLICE:
+    case SP_GOD_KAISER_WAVE:
+    case SP_GOD_DARK_BARRIER:
         if (wk->shell_cnt != 0) goto ret0;
         return 1;
     case 5:
         return 0;
-    case 6:
+    case SP_GOD_DARK_SMASH:
         if (wk->air_flag == 0) goto ret0;
         return 1;
-    case 7:
-    case 9:
+    case SP_GOD_GIGANTIC_PRESSURE:
+    case SP_GOD_TOTAL_ANNIHILATION:
         return em_super_ck(wk);
-    case 12:
-    case 13:
+    case SP_GOD_LAST_JUDGEMENT:
+    case SP_GOD_G_END:
         return em_super3_ck(wk);
     }
 ret0:

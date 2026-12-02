@@ -5,6 +5,8 @@
 #include "input.h"
 #include "states.h"
 #include "anim.h"
+#include "chars.h"
+#include "sp_ids.h"
 
 /* Collision box, 8 bytes: centre offset from PLW.pos and half-extents.
  * Evidence: hit_range_ck (0x14D510) overlap test |dx| <= w1+w2, |dy| <= h1+h2. Names UNVERIFIED. */

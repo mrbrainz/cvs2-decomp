@@ -132,7 +132,7 @@ void pls00_mov(PLW *wk) {
         wk->disp_on = 0;
         return;
     }
-    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->sp_id != 5)) {
+    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->sp_id != SP_RYU_SHINKU_TATSUMAKI_SENPUKYAKU)) {
         wk->routine_0 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);

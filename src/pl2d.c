@@ -779,7 +779,7 @@ s32 cmd_provoke_ck_0025A5A0(s32 arg0) {
 s32 em2d_special_ck(PLW *wk);
 s32 em2d_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 8:
+    case SP_SGK_ASHURA_SENKU:
     case 15:
     case 16:
     case 17:
@@ -791,36 +791,36 @@ s32 em2d_special_ck(PLW *wk) {
         }
         wk->atck_flag = 0;
         return 1;
-    case 13:
-    case 14:
-    case 18:
+    case SP_SGK_TENMA_SHURETTOU_U:
+    case SP_SGK_TENMA_SHURETTOU_D:
+    case SP_SGK_PROVOKE:
         wk->atck_flag = 0;
-    case 0:
-    case 2:
+    case SP_SGK_GOUSHOURYUKEN:
+    case SP_SGK_TATSUMAKI:
         return 1;
-    case 1:
-    case 10:
+    case SP_SGK_GOUHADOUKEN:
+    case SP_SGK_SHAKUNETSU_HADOUKEN:
         if (wk->shell_cnt != 0) goto ret0;
         return 1;
-    case 4:
-        if (wk->shell_cnt != 0) goto ret0;
-        if (wk->air_flag == 0) goto ret0;
-        return 1;
-    case 3:
-        if (wk->air_flag == 0) goto ret0;
-        return 1;
-    case 5:
-        if (wk->shell_cnt != 0) goto ret0;
-        return em_super_ck(wk);
-    case 7:
-        return em_super_ck(wk);
-    case 9:
+    case SP_SGK_ZANKU_HADOUKEN:
         if (wk->shell_cnt != 0) goto ret0;
         if (wk->air_flag == 0) goto ret0;
+        return 1;
+    case SP_SGK_TATSUMAKI_AIR:
+        if (wk->air_flag == 0) goto ret0;
+        return 1;
+    case SP_SGK_MESSATSU_GOUHADOU:
+        if (wk->shell_cnt != 0) goto ret0;
         return em_super_ck(wk);
-    case 11:
+    case SP_SGK_MESSATSU_GOUSHOURYU:
+        return em_super_ck(wk);
+    case SP_SGK_TENMA_GOUZANKU:
+        if (wk->shell_cnt != 0) goto ret0;
+        if (wk->air_flag == 0) goto ret0;
+        return em_super_ck(wk);
+    case SP_SGK_SHUNGOKUSATSU:
         wk->atck_flag = 0;
-    case 12:
+    case SP_SGK_MISOGI:
         return em_super3_ck(wk);
     }
 ret0:
@@ -1864,7 +1864,7 @@ void pl2d_sp0e0(PLW *wk) {
     wk->step += 1;
     wk->atck_flag = 0;
     wk->crouch = 0;
-    if ((u16) wk->sp_id == 0xD) {
+    if ((u16) wk->sp_id == SP_SGK_TENMA_SHURETTOU_U) {
         pl_char_set(wk, ANIM_KIND_SP, 0x34);
         return;
     }
@@ -1877,7 +1877,7 @@ void pl2d_sp0e2(PLW *wk) {
 
     temp_s1 = wk->opp;
     wk->step += 1;
-    if ((u16) wk->sp_id == 0xD) {
+    if ((u16) wk->sp_id == SP_SGK_TENMA_SHURETTOU_U) {
         pls2d_set(wk, 1);
     } else {
         pls2d_set(wk, 2);

@@ -574,7 +574,7 @@ static s32 cmd_sp_senpu_ck(PLW *arg0) {
         if (super_ck(arg0) == 1) {
             if (super_ok_ck(arg0) == 1) {
                 pl_super_set(arg0);
-                arg0->sp_id = 5;
+                arg0->sp_id = SP_RYU_SHINKU_TATSUMAKI_SENPUKYAKU;
                 arg0->dir = (s8)arg0->opp_dir;
                 arg0->atck_flag = 1;
                 combo_kick(arg0, offset);
@@ -633,7 +633,7 @@ static s32 cmd_syoryu_ck(PLW *pl) {
     if (cmd_623p_check(pl, temp_s0) == 1) {
         if (pl_sp_ok_ck(pl) == 1) {
             pl_special_set(pl);
-            pl->sp_id = 0;
+            pl->sp_id = SP_RYU_SHOURYUKEN;
             M2C_FIELD(pl, u8 *, 0xA4) = (u8) pl->opp_dir;
             M2C_FIELD(pl, s8 *, 0x1AF) = 1;
             pl_sp_punch(pl, temp_s0);
@@ -724,39 +724,39 @@ s32 em_super3_ck();
 s32 em00_special_ck(PLW *wk);
 s32 em00_special_ck(PLW *wk) {
     switch (*(u16 *)&wk->sp_id) {
-    case 6:
+    case SP_RYU_PROVOKE:
         wk->atck_flag = 0;
         /* fallthrough */
-    case 0:
-    case 2:
+    case SP_RYU_SHOURYUKEN:
+    case SP_RYU_TATSUMAKI:
         if (wk->air_flag == 0) {
             return 1;
         }
         break;
-    case 1:
-    case 9:
+    case SP_RYU_HADOUKEN:
+    case SP_RYU_SHAKUNETSU_HADOUKEN:
         if ((wk->air_flag == 0) && (wk->shell_cnt == 0)) {
             return 1;
         }
         break;
     case 8:
         return 0;
-    case 3:
+    case SP_RYU_TATSUMAKI_AIR:
         if (wk->air_flag != 0) {
             return 1;
         }
         break;
-    case 4:
+    case SP_RYU_SHINKU_HADOUKEN:
         if ((wk->air_flag == 0) && (wk->shell_cnt == 0)) {
             return em_super_ck();
         }
         break;
-    case 5:
+    case SP_RYU_SHINKU_TATSUMAKI_SENPUKYAKU:
         if (wk->air_flag == 0) {
             return em_super_ck();
         }
         break;
-    case 10:
+    case SP_RYU_SHIN_SHOURYUKEN:
         if (wk->air_flag == 0) {
             return em_super3_ck();
         }
@@ -853,7 +853,7 @@ void pl00_sp10(PLW *wk) {
     s32 var_s0;
 
     wk->step += 1;
-    if ((u16) wk->sp_id == 1) {
+    if ((u16) wk->sp_id == SP_RYU_HADOUKEN) {
         var_s0 = 6;
     } else {
         var_s0 = 9;
@@ -868,7 +868,7 @@ void pl00_sp11(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        if ((u16) wk->sp_id == 1) {
+        if ((u16) wk->sp_id == SP_RYU_HADOUKEN) {
             pshl00_set(wk, 0);
         } else {
             pshl00_set(wk, 1);

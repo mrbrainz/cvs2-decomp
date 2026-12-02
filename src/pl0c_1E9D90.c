@@ -51,7 +51,7 @@ extern void (*pl0c_appear_tbl__66[2])();
 extern void (*pl0c_appear_vic_tbl__67[])();
 void pl0c_appear();
 void pl0c_appear(PLW *wk) {
-    if (wk->opp->char_id == 0x1A) {
+    if (wk->opp->char_id == CHAR_VIC) {
         pl0c_appear_vic_tbl__67[wk->step]();
         return;
     }
@@ -366,7 +366,7 @@ static s32 cmd_rsb_ck(PLW *arg0) {
     if (cmd_214214k_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 7;
+            arg0->sp_id = SP_CAM_REVERSE_SHAFT_BREAKER;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_kick((s32) arg0, temp_s0);
@@ -407,7 +407,7 @@ static s32 cmd_cns2_ck(PLW *arg0) {
     void *temp_a2;
 
     temp_a2 = (void *) ((u8 *)arg0 + 0x308);
-    if ((arg0->routine_0 == 1) && (arg0->routine_1 == 0) && (arg0->routine_2 == 7) && (*(u16 *)&arg0->sp_id == 3) && (arg0->air_flag != 0)) {
+    if ((arg0->routine_0 == 1) && (arg0->routine_1 == 0) && (arg0->routine_2 == 7) && (*(u16 *)&arg0->sp_id == SP_CAM_HOOLIGAN_COMBINATION) && (arg0->air_flag != 0)) {
         M2C_FIELD(temp_a2, s8 *, 4) = 1;
         if (arg0->lever_chg & 0x70) {
             var_v1 = 0x40;
@@ -627,7 +627,7 @@ block_11:;
 static void spike_bound_set(PLW *wk);
 static void spike_bound_set(PLW *wk) {
     wk->unk_19E[2] = 1;
-    if ((u16)wk->sp_id == 0) {
+    if ((u16)wk->sp_id == SP_CAM_CANNON_SPIKE) {
         wk->step = 4;
     } else {
         wk->step = 8;

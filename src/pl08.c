@@ -632,7 +632,7 @@ static s32 com_lv3red(PLW *arg0) {
     if (chg_4646p_check(arg0, cmd) == 1) {
         if (super3_ck(arg0) == 1 && super_ok_ck(arg0) == 1) {
             pl_super_set(arg0);
-            arg0->sp_id = 9;
+            arg0->sp_id = SP_BAL_RED_IMPACT;
             temp_a1 = arg0->opp_dir;
             arg0->dir = (s8) temp_a1;
             arg0->atck_flag = 1;
@@ -691,7 +691,7 @@ static s32 com_barcelona(PLW *arg0) {
 
     if (chg_28k_check(arg0, temp_s0) == 1 && pl_sp_ok_ck(arg0) == 1) {
         pl_special_set(arg0);
-        arg0->sp_id = 2;
+        arg0->sp_id = SP_BAL_FLYING_BARCELONA;
         arg0->dir = arg0->opp_dir;
         arg0->atck_flag = 1;
         pl_sp_kick(arg0, temp_s0);
@@ -924,7 +924,7 @@ void kabe_jmp0(PLW *wk) {
     wk->step += 1;
     wk->atck_flag = 0;
     wk->unk_1B4[1] = 1;
-    if ((u16) wk->sp_id == 2) {
+    if ((u16) wk->sp_id == SP_BAL_FLYING_BARCELONA) {
         pl_char_set(wk, ANIM_KIND_SP, 4);
         return;
     }

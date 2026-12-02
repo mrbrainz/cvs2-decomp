@@ -426,7 +426,7 @@ void pshl1c_04_mov(PLW *wk) {
                 wk->disp_on = 0;
                 goto block_7;
             }
-        } else if ((temp_s1->routine_2 != 7) || ((u16) temp_s1->sp_id != 2)) {
+        } else if ((temp_s1->routine_2 != 7) || ((u16) temp_s1->sp_id != SP_YUR_SAIHA)) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
 block_7:;

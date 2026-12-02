@@ -1503,7 +1503,7 @@ void pl_atck_nml(PLW *arg0, s32 arg1) {
     temp_s0 = arg0->opp;
     pl_char_set(arg0, ANIM_KIND_NML, arg1);
     arg0->atck_btn = 0;
-    if (arg0->char_id == 7) {
+    if (arg0->char_id == CHAR_BLA) {
         pl_sd_stop(arg0);
     }
     arg0->hit_flag = HIT_NONE;
@@ -1519,7 +1519,7 @@ void pl_atck_nml(PLW *arg0, s32 arg1) {
         arg0->unk_1AA[1] = *((s8 *)cancel_cnt_tbl + (((s8)arg0->frm_flags & 0xF) * 2));
         arg0->unk_1DA[0] = *((s8 *)(cancel_cnt_tbl + 1) + (((s8)arg0->frm_flags & 0xF) * 2));
     }
-    if (arg0->char_id == 0x25) {
+    if (arg0->char_id == CHAR_KSK) {
         if (arg0->unk_17C[1] == 0) {
             temp_s0->juggle_timer = 0;
         }

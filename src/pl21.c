@@ -48,7 +48,7 @@ void pl21_win2(PLW *wk) {
     PLW *hp_opp = wk->opp;
 
     wk->step += 1;
-    if (hp_opp->char_id == 9) {
+    if (hp_opp->char_id == CHAR_SAG) {
         wk->win_pose = 3;
     } else if (wk->win_pose == 3) {
         wk->win_pose = 0;
@@ -643,7 +643,7 @@ static s32 cmd_densetu_ck(PLW *arg0) {
     if (cmd_236236s_check(arg0, (u8 *)arg0 + 0x318) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 0xB;
+            arg0->sp_id = SP_DAN_CHOHATSU_DENSETSU;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             arg0->strength = 0;
@@ -1219,7 +1219,7 @@ void pl21_sp80(PLW *wk) {
     wk->atck_flag = 0;
     wk->crouch = 0;
     pl_fstep_sd();
-    if ((u16) wk->sp_id == 8) {
+    if ((u16) wk->sp_id == SP_DAN_FORWARD_TAUNT) {
         wk->vel_x = 0x40000;
         wk->acc_x = 0;
         pl_char_set(wk, ANIM_KIND_SP, 0x12);
@@ -1239,7 +1239,7 @@ void pl21_sp81(PLW *wk) {
         wk->timer = 0x48;
         wk->dir = (s8) wk->opp_dir;
         provoke_gauge_up();
-        if ((u16) wk->sp_id == 8) {
+        if ((u16) wk->sp_id == SP_DAN_FORWARD_TAUNT) {
             pl_char_set(wk, ANIM_KIND_SP, 0x14);
             return;
         }

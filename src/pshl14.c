@@ -232,7 +232,7 @@ void pshl14_04_mov(PLW *wk) {
     if ((temp_s0->hitstop2 == 0) && (pshl_hit_stop_ck() == 0)) {
         if (screen_lr_ck(wk) == 0) {
             wk->routine_0 += 1;
-        } else if ((temp_s0->routine_2 != 7) || ((u16) temp_s0->sp_id != 2) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
+        } else if ((temp_s0->routine_2 != 7) || ((u16) temp_s0->sp_id != SP_MAI_RYU_EN_BU) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
         }
@@ -688,7 +688,7 @@ void pshl14_02_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
         if (screen_lr_ck(wk) == 0) {
             wk->routine_0 += 1;
-        } else if ((temp_s0->routine_2 != 7) || ((u16) temp_s0->sp_id != 0xA) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
+        } else if ((temp_s0->routine_2 != 7) || ((u16) temp_s0->sp_id != SP_MAI_GC) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
         }
