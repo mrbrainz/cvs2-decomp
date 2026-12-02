@@ -17,13 +17,14 @@ Usage: framedata.py [dump] <char 0..47 | code e.g. RYU> [kind|proj|eff]
              animation with a frame summary; same numbers as the "  = " lines of `all`)
        framedata.py viewer [out]   (default assets/fd/viewer.json: export + sprite origins for the
              dashboard hitbox viewer, docs/hitbox-viewer.html; dumps missing assets/ss sets)
+       framedata.py unlabelled [export.json]   (D67: why each kind-2 animation has no label)
 Layers (D55): fd_disc (ELF/AFS reads, tables), fd_labels (names, inputs, meter; label cache),
 fd_timing (frame_numbers, handler sims, CODE_DRIVEN), fd_export (dump, export_json). This file is
 the CLI and re-exports every layer's names, so `import framedata` and runpy scripts keep working.
 Move labels (charset_calls over asm/) are cached in build/framedata_labels.pkl, rebuilt when
 tools/framedata.py, tools/fd_disc.py, tools/fd_labels.py,
 tools/charset_calls.py, config/symbol_addrs.txt, the ELF or asm/ change."""
-import argparse, contextlib, json, os, sys
+import argparse, collections, contextlib, json, os, sys
 sys.path.insert(0, "tools")
 import fd_disc, fd_labels, fd_timing, fd_export
 
@@ -33,7 +34,7 @@ for _m in (fd_disc, fd_labels, fd_timing, fd_export):
     globals().update({k: v for k, v in vars(_m).items() if not k.startswith("__")})
 del _m
 
-COMMANDS = ("dump", "all", "export", "kyo-paths", "viewer")
+COMMANDS = ("dump", "all", "export", "kyo-paths", "viewer", "unlabelled")
 
 
 def char_id(s):
@@ -64,6 +65,8 @@ def parser():
     e.add_argument("out", nargs="?", default="try/framedata.json")
     v = sub.add_parser("viewer", help="hitbox viewer data: export + sprite origins (dumps missing sprite sets)")
     v.add_argument("out", nargs="?", default="assets/fd/viewer.json")
+    u = sub.add_parser("unlabelled", help="why each unlabelled kind-2 animation has no label (D67)")
+    u.add_argument("export", nargs="?", help="an export JSON (default: build one)")
     k = sub.add_parser("kyo-paths", help="Kyo 2/0xF with explicit accepted-input frames (JSON stdout)")
     k.add_argument("first", type=frame_arg, help="frame number or -")
     k.add_argument("second", type=frame_arg, help="frame number or -")
@@ -87,6 +90,13 @@ def main(argv=None):
     fd_timing.CODE_DRIVEN.update(fd_timing._code_driven())  # not needed for kyo-paths
     if args.cmd == "export":
         fd_export.export_json(args.out)
+    elif args.cmd == "unlabelled":
+        doc = json.load(open(args.export)) if args.export else fd_export.export_doc()
+        rows = fd_export.unlabelled_report(doc)
+        for name, n, why in rows:
+            print(f"{name}\t2/{n}\t{why}")
+        kinds = collections.Counter(why.split(" ")[0] for _, _, why in rows)
+        print(f"{len(rows)} unlabelled kind-2 animations: " + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
     elif args.cmd == "viewer":
         fd_export.viewer_json(args.out)
     elif args.cmd == "all":
