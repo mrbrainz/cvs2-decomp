@@ -1,76 +1,90 @@
 #include "common.h"
 #include "plw.h"
-#include "m2c.h"
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
-void free_set_00286F20();
-void efct_set_00286F90();
-void efct_ers_002873B0();
-void efct_die_002873A0();
 
-void efct24_set();
-void efct24_set(PLW *arg0) {
-    free_set_00286F20(arg0);
-    efct_set_00286F90(arg0);
+#define EFCT_ANIM_HDR_EFF_IDX 3
+#define EFCT24_BOX_HALF_W 0x10
+#define EFCT24_BOX_HALF_H 0x20
+#define EFCT24_UNK_026_INIT 4
+#define EFCT24_UNK_027_INIT 1
+
+enum {
+    EFCT24_INACTIVE = 0,
+    EFCT24_ACTIVE = 1
+};
+PLW *Pull_work(s32, s32, s32);
+void Push_work(PLW *wk);
+s32 special_req_ck(void);
+s32 ef_char_move(PLW *wk);
+void ef_char_set(PLW *wk, u8 *anim, s32 eff_no);
+
+void free_set_00286F20(PLW *owner);
+void efct_set_00286F90(PLW *owner);
+void efct_ers_002873B0(PLW *wk);
+void efct_die_002873A0(PLW *wk);
+
+void efct24_set(PLW *owner);
+void efct24_set(PLW *owner) {
+    free_set_00286F20(owner);
+    efct_set_00286F90(owner);
 }
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
 static void free_move_00287000(PLW *wk);
-void free_set_00286F20(void *arg0) {
-    void *temp_v0;
+void free_set_00286F20(PLW *owner) {
+    PLW *wk;
 
-    temp_v0 = Pull_work(0, 0, 0);
-    if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)free_move_00287000;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+    wk = Pull_work(0, 0, 0);
+    if (wk != 0) {
+        wk->move = free_move_00287000;
+        wk->owner = owner;
+        wk->unk_001 = owner->unk_001;
+        wk->unk_08C = owner->unk_548;
+        wk->unk_08E = 0;
+        wk->unk_000 = EFCT24_ACTIVE;
     }
 }
 
-void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
 static void efct_move_00287090(PLW *wk);
-void efct_set_00286F90(void *arg0) {
-    void *temp_v0;
+void efct_set_00286F90(PLW *owner) {
+    PLW *wk;
 
-    temp_v0 = Pull_work(0, 0, 0);
-    if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct_move_00287090;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+    wk = Pull_work(0, 0, 0);
+    if (wk != 0) {
+        wk->move = efct_move_00287090;
+        wk->owner = owner;
+        wk->unk_001 = owner->unk_001;
+        wk->unk_08C = owner->unk_548;
+        wk->unk_08E = 0;
+        wk->unk_000 = EFCT24_ACTIVE;
     }
 }
 
-extern void (*free_jmp_tbl__54_00393610[])();
+extern void (*free_jmp_tbl__54_00393610[])(PLW *);
 static void free_move_00287000(PLW *wk) {
-    PLW *temp_v1;
+    PLW *owner;
 
-    temp_v1 = wk->owner;
-    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
-    wk->disp_flags = temp_v1->disp_flags;
-    wk->unk_048 = temp_v1->unk_048;
-    wk->unk_04C = temp_v1->unk_04C;
-    wk->unk_050 = (f32) temp_v1->unk_050;
+    owner = wk->owner;
+    *(V4f *)&wk->alpha = *(V4f *)&owner->alpha;
+    wk->disp_flags = owner->disp_flags;
+    wk->unk_048 = owner->unk_048;
+    wk->unk_04C = owner->unk_04C;
+    wk->unk_050 = owner->unk_050;
     if (special_req_ck() == 0) {
         free_jmp_tbl__54_00393610[wk->unk_004](wk);
     }
 }
 
-extern void (*efct_jmp_tbl__61[])();
+extern void (*efct_jmp_tbl__61[])(PLW *);
 static void efct_move_00287090(PLW *wk) {
-    PLW *temp_v1;
+    PLW *owner;
 
-    temp_v1 = wk->owner;
-    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
-    wk->disp_flags = temp_v1->disp_flags;
-    wk->unk_048 = temp_v1->unk_048;
-    wk->unk_04C = temp_v1->unk_04C;
-    wk->unk_050 = (f32) temp_v1->unk_050;
+    owner = wk->owner;
+    *(V4f *)&wk->alpha = *(V4f *)&owner->alpha;
+    wk->disp_flags = owner->disp_flags;
+    wk->unk_048 = owner->unk_048;
+    wk->unk_04C = owner->unk_04C;
+    wk->unk_050 = owner->unk_050;
     if (special_req_ck() == 0) {
         efct_jmp_tbl__61[wk->unk_004](wk);
     }
@@ -79,82 +93,81 @@ static void efct_move_00287090(PLW *wk) {
 static void free_char_set_002873C0(PLW *wk);
 void free_int_00287120(PLW *wk);
 void free_int_00287120(PLW *wk) {
-    PLW *temp_s0;
+    PLW *owner;
 
-    temp_s0 = wk->owner;
+    owner = wk->owner;
     wk->unk_004 += 1;
-    wk->cd = temp_s0->cd;
+    wk->cd = owner->cd;
     wk->unk_022 = 0;
     free_char_set_002873C0(wk);
-    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->unk_024 = temp_s0->unk_024;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
+    wk->unk_024 = owner->unk_024;
     wk->unk_08B = -1;
     wk->unk_0A5[0] = 1;
-    wk->disp_prio = temp_s0->disp_prio;
+    wk->disp_prio = owner->disp_prio;
     wk->dir = 0;
-    wk->unk_0A8[1] = 0x10;
-    wk->unk_0A8[0] = 0x10;
-    wk->unk_0A8[3] = 0x20;
-    wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->unk_0A8[1] = EFCT24_BOX_HALF_W;
+    wk->unk_0A8[0] = EFCT24_BOX_HALF_W;
+    wk->unk_0A8[3] = EFCT24_BOX_HALF_H;
+    wk->unk_0A8[2] = EFCT24_BOX_HALF_H;
+    wk->unk_026 = EFCT24_UNK_026_INIT;
+    wk->unk_027 = EFCT24_UNK_027_INIT;
 }
 
 static void efct_char_set_00287440(PLW *wk);
 void efct_int_002871D0(PLW *wk);
 void efct_int_002871D0(PLW *wk) {
-    PLW *temp_s0;
+    PLW *owner;
 
-    temp_s0 = wk->owner;
+    owner = wk->owner;
     wk->unk_004 += 1;
-    wk->cd = temp_s0->cd;
+    wk->cd = owner->cd;
     wk->unk_022 = 0;
     efct_char_set_00287440(wk);
-    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->unk_024 = temp_s0->unk_024;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
+    wk->unk_024 = owner->unk_024;
     wk->unk_08B = 1;
     wk->unk_0A5[0] = 1;
-    wk->disp_prio = temp_s0->disp_prio;
+    wk->disp_prio = owner->disp_prio;
     wk->dir = 0;
-    wk->unk_0A8[1] = 0x10;
-    wk->unk_0A8[0] = 0x10;
-    wk->unk_0A8[3] = 0x20;
-    wk->unk_0A8[2] = 0x20;
-    wk->unk_026 = 4;
-    wk->unk_027 = 1;
+    wk->unk_0A8[1] = EFCT24_BOX_HALF_W;
+    wk->unk_0A8[0] = EFCT24_BOX_HALF_W;
+    wk->unk_0A8[3] = EFCT24_BOX_HALF_H;
+    wk->unk_0A8[2] = EFCT24_BOX_HALF_H;
+    wk->unk_026 = EFCT24_UNK_026_INIT;
+    wk->unk_027 = EFCT24_UNK_027_INIT;
 }
 
-void free_mov_00287280(void *arg0);
-void free_mov_00287280(void *arg0) {
-    struct pos3 { f32 x, y, z; };
-    void *temp_s0;
+void free_mov_00287280(PLW *wk);
+void free_mov_00287280(PLW *wk) {
+    PLW *owner;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
-    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
-        Push_work();
+    owner = wk->owner;
+    if (wk->unk_001 != owner->unk_001) {
+        Push_work(wk);
         return;
     }
-    free_char_set_002873C0((PLW *)arg0);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
-    *(struct pos3 *)((u8 *)arg0 + 0x3C) = *(struct pos3 *)((u8 *)temp_s0 + 0x3C);
-    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_s0, s8 *, 0x24);
-    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_s0, s8 *, 0x8B) - 1);
+    free_char_set_002873C0(wk);
+    wk->dir = owner->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
+    wk->unk_024 = owner->unk_024;
+    wk->unk_08B = owner->unk_08B - 1;
 }
 
-void efct_mov_00287310(void *arg0);
-void efct_mov_00287310(void *arg0) {
-    void *temp_s0;
+void efct_mov_00287310(PLW *wk);
+void efct_mov_00287310(PLW *wk) {
+    PLW *owner;
 
-    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
-    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
-        Push_work();
+    owner = wk->owner;
+    if (wk->unk_001 != owner->unk_001) {
+        Push_work(wk);
         return;
     }
-    efct_char_set_00287440((PLW *)arg0);
-    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
-    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
-    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_s0, s8 *, 0x24);
-    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_s0, s8 *, 0x8B) + 1);
+    efct_char_set_00287440(wk);
+    wk->dir = owner->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&owner->pos_fx_x;
+    wk->unk_024 = owner->unk_024;
+    wk->unk_08B = owner->unk_08B + 1;
 }
 
 void efct_die_002873A0(PLW *wk) {
@@ -163,80 +176,80 @@ void efct_die_002873A0(PLW *wk) {
 }
 
 void efct_ers_002873B0(PLW *wk) {
-    Push_work();
+    Push_work(wk);
 }
 
 static void free_char_set_002873C0(PLW *wk) {
-    PLW *temp_a2;
-    u8 *temp_a1;
-    u8 *temp_a3;
+    PLW *owner;
+    u8 *eff_anim;
+    u8 *anim;
 
-    temp_a2 = wk->owner;
-    temp_a3 = temp_a2->cd->anim;
-    temp_a1 = &temp_a3[M2C_FIELD(temp_a3, s32 *, 0xC)];
-    if (temp_a2->frame->eff_no != 0) {
-        wk->unk_002 = 1;
-        if (wk->unk_022 == temp_a2->frame->eff_no) {
-            ef_char_move();
+    owner = wk->owner;
+    anim = owner->cd->anim;
+    eff_anim = &anim[((s32 *)anim)[EFCT_ANIM_HDR_EFF_IDX]];
+    if (owner->frame->eff_no != 0) {
+        wk->unk_002 = EFCT24_ACTIVE;
+        if (wk->unk_022 == owner->frame->eff_no) {
+            ef_char_move(wk);
             return;
         }
-        wk->unk_022 = (s8) temp_a2->frame->eff_no;
-        ef_char_set(wk, temp_a1, (s32) temp_a2->frame->eff_no);
+        wk->unk_022 = owner->frame->eff_no;
+        ef_char_set(wk, eff_anim, owner->frame->eff_no);
         return;
     }
-    wk->unk_002 = 0;
+    wk->unk_002 = EFCT24_INACTIVE;
     wk->unk_022 = 0;
 }
 
 static void efct_char_set_00287440(PLW *wk) {
-    PLW *temp_a2;
-    u8 *temp_a1;
-    u8 *temp_a3;
+    PLW *owner;
+    u8 *eff_anim;
+    u8 *anim;
 
-    temp_a2 = wk->owner;
-    temp_a3 = temp_a2->cd->anim;
-    temp_a1 = &temp_a3[M2C_FIELD(temp_a3, s32 *, 0xC)];
-    if (temp_a2->frame->unk_13 != 0) {
-        wk->unk_002 = 1;
-        if (wk->unk_022 == temp_a2->frame->unk_13) {
-            ef_char_move();
+    owner = wk->owner;
+    anim = owner->cd->anim;
+    eff_anim = &anim[((s32 *)anim)[EFCT_ANIM_HDR_EFF_IDX]];
+    if (owner->frame->unk_13 != 0) {
+        wk->unk_002 = EFCT24_ACTIVE;
+        if (wk->unk_022 == owner->frame->unk_13) {
+            ef_char_move(wk);
             return;
         }
-        wk->unk_022 = (s8) temp_a2->frame->unk_13;
-        ef_char_set(wk, temp_a1, (s32) temp_a2->frame->unk_13);
+        wk->unk_022 = owner->frame->unk_13;
+        ef_char_set(wk, eff_anim, owner->frame->unk_13);
         return;
     }
-    wk->unk_002 = 0;
+    wk->unk_002 = EFCT24_INACTIVE;
     wk->unk_022 = 0;
 }
 
-static void pls24_move(void *arg0);
-s32 pls24_set();
-s32 pls24_set(PLW *arg0, s32 arg1) {
-    PLW *temp_v0;
+static void pls24_move(PLW *wk);
+PLW *pls24_set(PLW *owner, s32 kind);
+PLW *pls24_set(PLW *owner, s32 kind) {
+    PLW *wk;
 
-    temp_v0 = (void *) (Pull_work(0, 0, 0));
-    if (temp_v0 != 0) {
-        temp_v0->move = (void (*)(PLW *))pls24_move;
-        temp_v0->unk_020 = (s8) arg1;
-        temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
-        temp_v0->unk_08E = 0;
-        temp_v0->unk_000 = 1;
+    wk = Pull_work(0, 0, 0);
+    if (wk != 0) {
+        wk->move = pls24_move;
+        wk->unk_020 = kind;
+        wk->owner = owner;
+        wk->unk_001 = owner->unk_001;
+        wk->unk_08C = owner->unk_548;
+        wk->unk_08E = 0;
+        wk->unk_000 = EFCT24_ACTIVE;
     }
-    return (s32) temp_v0;
+    return wk;
 }
 
-extern void (*pls24_jmp_tbl__126[2])();
-static void pls24_move(void *arg0) {
-    void *temp_v1;
+extern void (*pls24_jmp_tbl__126[2])(PLW *);
+static void pls24_move(PLW *wk) {
+    PLW *owner;
 
-    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
-    *(V4f *)((u8 *)arg0 + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
-    M2C_FIELD(arg0, s32 *, 0x28) = (s32) M2C_FIELD(temp_v1, s32 *, 0x28);
-    *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    owner = wk->owner;
+    *(V4f *)&wk->alpha = *(V4f *)&owner->alpha;
+    wk->disp_flags = owner->disp_flags;
+    *(V3f *)&wk->unk_048 = *(V3f *)&owner->unk_048;
     if (special_req_ck() == 0) {
-        pls24_jmp_tbl__126[M2C_FIELD(arg0, s8 *, 0x20)](arg0);
+        pls24_jmp_tbl__126[wk->unk_020](wk);
     }
 }

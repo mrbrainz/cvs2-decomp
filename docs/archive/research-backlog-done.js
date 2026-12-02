@@ -763,5 +763,25 @@
   "done_when": "All 8 functions matched and integrated with `ninja` byte-identical (`0` game `INCLUDE_ASM`) and `tools/coverage.py --check` passing.",
   "note": "2026-12-01 done (12b2c8ba, f2cc860c, cb48d42e, e6bc542a, f4c1cbd5): all 8 matched, game INCLUDE_ASM 8 -> 0 (11,424/11,424), ninja byte-identical, coverage --check OK. Fixes: Dc13_result_set and ad_cam_set write float->int as explicit fptosi() calls (the cast form picks up the seeded a0/a1 helper mask); ad_cam_set also needs u32 *arg3 on cam_move_pos_tar_set, &cam_w[n].eye.x in the do-while calls and case 5 `tmp = (u16)fptosi(..) & 0xFFFF; u38 = (u16)tmp & 0xFFFF` (keeps andi + li/and); suv_stage_set assigns `var_s2 = unk_52F % 10` before the test (permuter); ad_item50_01 indexes the table as ((T **)ad_item50_data_tbl)[i]; dc13_mv02 takes `% 16` through an inline s8 helper (permuter); dc13_mv08_mdl/dc13_mv04 write `u = (mod = v % 16) % 4` so mod colours before the 0.25f constant; dc13_mv08 matched as drafted once mdl was C. Jump tables anon_438_003ED8E0 and anon_482_003DA460 moved to C. Scratch try/scratch/d44/.",
   "origin": "D37 /goal handoff, 2026-12-01"
+ },
+ {
+  "id": "D46",
+  "order": 202,
+  "phase": "T5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match / Shared headers (coordinator)",
+  "read": [
+   "docs/matching/plw-cleanup.md",
+   "include/fields/PLW.txt",
+   "docs/mechanics.md",
+   "port/tools/wasm_fix.py"
+  ],
+  "title": "Readability pilot: one TU end to end, measure what breaks the match",
+  "description": "Before D10, D47 and D48 run at scale, take one mid-sized game TU and make every readability change on it: M2C_FIELD to named members, local and parameter names, enums or #defines for magic numbers, retyped pointers. Run tools/tucmp.py, then ninja after each class of change, and record which classes keep byte identity and which change codegen (register allocation, load widths, delay slots). The result sets the rules and tooling for the sweeps. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Pick a TU that wasm_fix.py does not patch, so the pilot can run while P177 is in flight. Pointer retyping overlaps port P150 (ILP32-clean source, replacing wasm_fix.py edits with byte-identical src/ fixes): record what the pilot learns about pointer types in P150's note too, so the work is not done twice.",
+  "done_when": "One TU fully cleaned with the build byte-identical; per-class break rates and the rules that follow written into docs/matching/readability.md (listed in docs/README.md). The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
+  "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others.",
+  "note": "2026-12-02: Cleaned src/efct_286EF0.c (15 funcs, 40 M2C_FIELD -> PLW members + ((s32 *)anim)[3], m2c.h removed, void*/M2C_UNK -> PLW*/s32, pls24_set -> PLW *, full ANSI prototypes, Push_work(wk)/ef_char_move(wk) explicit args, #defines + enum, V3f/V4f struct-copy cleanup). All classes 0 objdump diff lines, ninja byte-identical, coverage --check OK, make -C port paritytest (3505/3505) and mode_sweep.sh (all 10 modes, 0 holes) pass. Scratch probes: field-by-field copy broke (221 diff lines), s8->u8 broke (20 diff lines). Findings and rules in docs/matching/readability.md and P150 note."
  }
 ];
