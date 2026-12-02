@@ -69,6 +69,38 @@ def viewer_json(out, ss_root=SS_DIR):
     print(f"{out}: {sum(len(c['moves']) for c in doc['characters'])} moves, {used} sprites ({missing} ids not in their set)")
 
 
+def unlabelled_report(doc):
+    """D67: why each exported kind-2 animation without a label or alias_of has none. No code starts any of
+    them: every kind-2 pl_char_set site resolves (charset_calls, table reads, framedata_names.json
+    "char_set"), catch_char_set starts kind 1 only, and no other routine writes PLW+0xB8 (docs/chardata.md).
+    Per animation the data then shows one of: "same records as 2/N" (a labelled animation's records under
+    another list entry), "last entry, R records" (the list's final kind-2 entry, at most 2 records),
+    "after 2/N" (past the last labelled number) or "between 2/A and 2/B" (a gap among labelled numbers).
+    -> [(character name, no, reason)]"""
+    out = []
+    for c in doc["characters"]:
+        mv = {m["no"]: m for m in c["moves"] if m["kind"] == 2}
+        known = sorted(n for n, m in mv.items() if m["label"] or m["alias_of"])
+        recs = {n: json.dumps(m["geometry"]["records"]) for n, m in mv.items() if m.get("geometry")}
+        for n, m in sorted(mv.items()):
+            if m["label"] or m["alias_of"]:
+                continue
+            same = [x for x in known if n in recs and recs.get(x) == recs[n]]
+            lo = max((x for x in known if x < n), default=None)
+            hi = min((x for x in known if x > n), default=None)
+            nrec = len(m["geometry"]["records"]) if m.get("geometry") else 0
+            if same:
+                why = f"same records as 2/{same[0]}"
+            elif n == max(mv) and nrec <= 2:
+                why = f"last entry, {nrec} records"
+            elif hi is None:
+                why = f"after 2/{lo}" if lo is not None else "no labelled kind-2 animation"
+            else:
+                why = f"between 2/{lo} and 2/{hi}" if lo is not None else f"before 2/{hi}"
+            out.append((c["name"], n, why))
+    return out
+
+
 def export_doc():
     """The export document (meta + characters); kept in export_doc.last for the caller's summary line."""
     lv = {}

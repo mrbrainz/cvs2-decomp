@@ -253,6 +253,7 @@ class Layers(unittest.TestCase):
         self.assertEqual(p(["export", "--json"]).out, "try/framedata.json")
         self.assertEqual(p(["all"]).outdir, "assets/fd")
         self.assertEqual(p(["viewer"]).out, "assets/fd/viewer.json")  # D60
+        self.assertIsNone(p(["unlabelled"]).export)  # D67
         a = p(["kyo-paths", "27", "-"])
         self.assertEqual((a.first, a.second), (27, None))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
@@ -292,6 +293,63 @@ class CharSetSites(unittest.TestCase):
         self.assertIn("sp_trap", lab(29, 2, 15))                       # King: checked id beats special 2
         self.assertIn("via dancing_tbl", lab(29, 2, 72))               # str site excluded (unreachable)
         self.assertEqual(c["name"][42][(2, 10)], ("game", "Distance Slash"))  # Hibiki str + 0xA
+
+
+class CpuSpecials(unittest.TestCase):
+    """D67: special ids the CPU scripts set, emNN_special_ck rewrites, unlabelled reasons."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+
+    def test_rewrite_compare_chain(self):  # em0e_special_ck shape: case 7 -> em_super_ck -> id 12
+        import fd_labels
+        asm = """glabel em99_special_ck
+    lhu        $v1, 0x200($a0)
+    addiu      $v0, $zero, 0x5
+    beq        $v1, $v0, .L001F372C
+     paddub    $s0, $a0, $zero
+    addiu      $v0, $zero, 0x7
+    beq        $v1, $v0, .L001F36CC
+     nop
+  .L001F36CC:
+    jal        em_super_ck
+     nop
+    addiu      $v0, $zero, 0xC
+    sh         $v0, 0x200($s0)
+  .L001F372C:
+    jr         $ra
+"""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "em99_special_ck.s")
+            Path(path).write_text(asm)
+            self.assertEqual(fd_labels._sp_rewrites(path), {7: 12})
+
+    def test_unlabelled_report(self):
+        import fd_export
+        rec = lambda spr: {"frame": 1, "t": 4, "flags": 0, "spr": spr, "hurt_set": 0, "hurt": [], "atk": None}
+        mv = lambda no, label, recs: {"kind": 2, "no": no, "label": label, "alias_of": None,
+                                      "geometry": {"records": recs, "end": "hold", "loop_to": None}}
+        doc = {"characters": [{"name": "X", "moves": [
+            mv(0, "special 0 [f]", [rec(1)]), mv(1, None, [rec(2), rec(3)]), mv(2, "special 1 [g]", [rec(4)]),
+            mv(3, None, [rec(1)]), mv(4, None, [rec(5), rec(6), rec(7)]), mv(5, None, [rec(8), rec(9)])]}]}
+        self.assertEqual(fd_export.unlabelled_report(doc), [
+            ("X", 1, "between 2/0 and 2/2"), ("X", 3, "same records as 2/0"),
+            ("X", 4, "after 2/2"), ("X", 5, "last entry, 2 records")])
+
+    @unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+    def test_cpu_ids(self):
+        os.chdir(ROOT)
+        import framedata, fd_labels
+        self.assertEqual(fd_labels.cpu_specials(15)["rewrites"], {3: 15})   # Evil Ryu em0f_special_ck 0x1F83A4
+        self.assertEqual(fd_labels.cpu_specials(8)["rewrites"], {13: 7})    # Vega em08_special_ck 0x1DBA64
+        rai = fd_labels.cpu_specials(24)                                     # Raiden: pl18_emsp_tbl
+        self.assertIn("pl18_sp80", rai["steps"][8])                          # pl18_sp8_em -> sp70..73_em -> sp80
+        self.assertNotIn("pl18_sp55", rai["steps"][4])                       # table stops at the next symbol
+        self.assertNotIn("pl15_sp01", fd_labels.cpu_specials(21)["steps"][0])  # Kim pl15_sp0_em
+        c = framedata.all_labels()
+        self.assertIn("special 8 CPU [pl18_sp80]", c["char"][24][(2, 34)])
+        self.assertIn("special 0 CPU [pl15_sp03_em]", c["char"][21][(2, 2)])  # CPU beats no checker
+        self.assertNotIn("CPU", c["char"][0][(2, 0)])                        # an input checker still wins
 
 
 @unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")

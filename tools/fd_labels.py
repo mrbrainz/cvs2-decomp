@@ -106,8 +106,9 @@ def char_labels(ch):
             handler_ids.setdefault(fn, []).append(sid)
             sid += 1
     sp_names = cmdlist_names(ch, sp_inputs, sp_super, sp_air)  # D57: special id -> official names
+    cpu = cpu_specials(ch)  # D67: ids the CPU scripts set (no input checker; labels say "CPU")
     SPECIALS[ch] = {"ids": sp_ids, "inputs": sp_inputs, "super": sp_super, "air": sp_air, "handlers": handler_ids,
-                    "names": sp_names}
+                    "names": sp_names, "cpu": cpu}
     out = {}
     # D59: special handlers that call super_add(wk, N) (dm 0x14C590): meter on starting the move
     start_meter = {}  # handler fn -> N
@@ -128,11 +129,15 @@ def char_labels(ch):
                 return handler_ids[fn[:n]]
         return []
 
+    def cpu_sets(fn, i):  # the CPU sets special id i and its handler for that id reaches fn
+        return i in cpu["ids"] and (i not in cpu["steps"] or fn in cpu["steps"][i])
+
+    def ids_text(fn):
+        return "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else " CPU" if cpu_sets(fn, i) else "")
+                                     for i in handler_ids_of(fn))
+
     def describe(fn):
-        ids = handler_ids_of(fn)
-        if ids:
-            return "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn}]"
-        return fn
+        return f"{ids_text(fn)} [{fn}]" if handler_ids_of(fn) else fn
     DESCRIBE[ch] = describe
     inputs = INPUTS[ch] = {}
     names = MOVE_NAMES[ch] = {}
@@ -167,8 +172,9 @@ def char_labels(ch):
     chains = {}
     src = {}  # (kind, no) -> handler that labelled it
 
-    def checked(fn):  # a special id of this handler is set by an input checker
-        return any(i in sp_ids for i in handler_ids_of(fn))
+    def rank(fn):  # 2: an input checker sets a special id of this handler, 1: only the CPU does (D67), 0: neither
+        ids = handler_ids_of(fn)
+        return 2 if any(i in sp_ids for i in ids) else 1 if any(cpu_sets(fn, i) for i in ids) else 0
     # D62: call sites traced by hand (tools/framedata_names.json "char_set") join the resolved ones
     traced = [(tu, e["fn"], frozenset({(int(m.split("/")[0]), 0)}), frozenset({(int(m.split("/")[1]), 0)}))
               for e in _traced_char_set(ch) for m in e["moves"]]
@@ -185,8 +191,9 @@ def char_labels(ch):
                 if (fn, (kd, n)) in unreachable:
                     continue
                 # first handler wins, except that a special id an input checker sets wins over one
-                # no checker sets (D62: King's special 2 pl1d_sp20 shares Trap Shot's 2/15, 2/16)
-                if (kd, n) not in out or (kd, n) in src and not checked(src[(kd, n)]) and checked(fn):
+                # no checker sets (D62: King's special 2 pl1d_sp20 shares Trap Shot's 2/15, 2/16),
+                # and one only the CPU sets wins over one nothing sets (D67)
+                if (kd, n) not in out or (kd, n) in src and rank(src[(kd, n)]) < rank(fn):
                     inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn, st or chains[fn].get(n, ""))
                     meter[(kd, n)] = ids_meter(fn)
                     out[(kd, n)], src[(kd, n)] = f"{what} {st}".rstrip(), fn
@@ -219,7 +226,7 @@ def char_labels(ch):
         ids = handler_ids_of(fn)
         what = f"{fn} [{tbl}]"
         if ids:
-            what = "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn} via {tbl}]"
+            what = f"{ids_text(fn)} [{fn} via {tbl}]"
         for kd, _ in (values(kind) if kind else [(2, "")]):
             for n in vals:
                 if (kd, n) not in out:
@@ -495,6 +502,100 @@ def cmdlist_names(ch, sp_inputs, sp_super, sp_air=None):
     return names
 
 
+def _fn_table(tbl, prefix, limit=64):
+    """function names of a jump table at symbol tbl, read until an entry is not a `prefix*` function
+    or another symbol (the next table) starts."""
+    syms = {name: address for name, address, _ in iter_symbols()}
+    by_addr = {v: k for k, v in syms.items()}
+    out, base = [], syms.get(tbl)
+    while base and len(out) < limit and not (out and base + 4 * len(out) in by_addr):
+        fn = by_addr.get(elf_u32(base + 4 * len(out)))
+        if not fn or not fn.startswith(prefix):
+            break
+        out.append(fn)
+    return out
+
+
+def _sp_rewrites(path):
+    """{case id: id stored} for `sh K, 0x200` in an emNN_special_ck (D67). The case is the one whose
+    target is the nearest label before the store: jump table `%lo(T)` bounded by `sltiu N`, or a
+    `addiu $r, $zero, K; beq $x, $r, L` compare chain."""
+    with open(path) as f:
+        lines = [re.sub(r"/\*.*?\*/", "", l).strip() for l in f.read().splitlines()]
+    cases = {}  # label address -> case ids
+    t = re.search(r"%lo\((\w+_([0-9A-F]{8}))\)", "\n".join(lines))
+    n = re.search(r"sltiu\s+\$at, \$\w+, (0x[0-9A-F]+|\d+)", "\n".join(lines))
+    if t and n:
+        for i in range(int(n.group(1), 0)):
+            cases.setdefault(elf_u32(int(t.group(2), 16) + 4 * i), set()).add(i)
+    for k, l in enumerate(lines):
+        m = re.match(r"beq\s+\$\w+, \$(\w+), \.L([0-9A-F]{8})$", l)
+        if m:
+            for prev in reversed(lines[max(0, k - 2):k]):
+                mm = re.match(r"addiu\s+\$" + m.group(1) + r", \$zero, (0x[0-9A-F]+|\d+)$", prev)
+                if mm:
+                    cases.setdefault(int(m.group(2), 16), set()).add(int(mm.group(1), 0))
+                    break
+    out = {}
+    for k, l in enumerate(lines):
+        m = re.match(r"sh\s+\$(\w+), 0x200\(", l)
+        if not m:
+            continue
+        v = next((int(mm.group(1), 0) for prev in reversed(lines[max(0, k - 3):k])
+                  for mm in [re.match(r"addiu\s+\$" + m.group(1) + r", \$zero, (0x[0-9A-F]+|\d+)$", prev)] if mm), None)
+        lab = next((int(mm.group(1), 16) for prev in reversed(lines[:k])
+                    for mm in [re.match(r"(?:jlabel )?\.L([0-9A-F]{8}):?$", prev)] if mm), None)
+        for c in cases.get(lab, ()) if v is not None else ():
+            out[c] = v
+    return out
+
+
+def cpu_words(ch):
+    """Attack words (em_atck_read 0x18B5E0) of the special, super and jump-attack ops in every CPU script
+    of character ch (tools/em_dump.py: em file sections and the character's lib scripts)."""
+    import em_dump
+    out, (L, d) = em_dump.dump(ch)
+    n = elf_u32(em_dump.EMLIB_LIMIT + (ch & ~3)) >> (8 * (ch & 3)) & 0xFF
+    for i in range(n):
+        em_dump.decode(d, L + em_dump.u32(d, L + 4 * i), out, hdr=False)
+    return [int(m.group(1), 16) for l in out
+            for m in [re.match(r"\s*(?:special|super|jump_atk atk=)\s*(0x[0-9a-f]{4})", l)] if m]
+
+
+def cpu_specials(ch):
+    """D67: special ids (PLW+0x200) the CPU sets. em_read4/em_read50 (and em_jatck_ck for jump attacks) pass
+    the script's attack word to em_atck_read: bits 0x1800 = special, id (w >> 4) & 0x3F, strength w >> 13
+    (docs/mechanics.md). emNN_special_ck may then store another id (Evil Ryu 3 -> 15 at 0x1F83A4). The CPU runs
+    em_mv8_jmp -> emNN_special, which is plNN_special except for three characters with their own table
+    (Kim pl15_sp_tbl__381, Yamazaki em17_sp_tbl, Raiden pl18_emsp_tbl).
+    {"ids": {id: {strength}}, "rewrites": {from: to}, "steps": {id: {fn}} where the CPU's handler differs}."""
+    tu = f"pl{ch:02x}"
+    ids = {}
+    for w in cpu_words(ch):
+        if w & 0x1800:
+            ids.setdefault((w >> 4) & 0x3F, set()).add(w >> 13)
+    rewrites = {}
+    for path in asm_glob(f"{tu}*/em{ch:02x}_special_ck.s"):
+        rewrites = _sp_rewrites(path)
+    for a, b in rewrites.items():
+        if a in ids:
+            ids.setdefault(b, set()).update(ids[a])
+    def table(name):  # the handler table a dispatcher indexes with +0x200 (None: `j plNN_special`)
+        for path in asm_glob(f"{tu}*/{name}.s"):
+            m = re.search(r"%lo\((\w+)\)", open(path).read())
+            return m and _fn_table(m.group(1), tu)
+    em_tbl, pl_tbl = table(f"em{ch:02x}_special"), table(f"{tu}_special") or []
+    steps = {}
+    for i in ids:
+        if em_tbl and i < len(em_tbl) and (i >= len(pl_tbl) or em_tbl[i] != pl_tbl[i]):
+            fn = em_tbl[i]
+            steps[i] = {fn}
+            for path in asm_glob(f"{tu}*/{fn}.s"):
+                for t in re.findall(r"%lo\((\w+)\)", open(path).read()):
+                    steps[i].update(_fn_table(t, tu))
+    return {"ids": ids, "rewrites": rewrites, "steps": steps}
+
+
 def _traced_char_set(ch):
     """Hand-traced pl_char_set call sites of a character: [{"fn", "moves", "evidence"}] (D62)."""
     with open(NAMES_JSON) as f:
@@ -586,7 +687,7 @@ def _cache_key():
     # dir mtimes alone would miss in-place .s edits.
     key = [os.stat(p).st_mtime_ns for p in
            ("tools/framedata.py", "tools/fd_disc.py", "tools/fd_labels.py", "tools/charset_calls.py",
-            "tools/symbol_addrs.py", "config/symbol_addrs.txt", ELF,
+            "tools/symbol_addrs.py", "config/symbol_addrs.txt", "tools/em_dump.py", "tools/afs.py", ELF,
             NAMES_JSON)]
     newest, n, todo = 0, 0, [full_asm()]
     while todo:  # newest mtime and file count over the asm tree (edits, additions, removals)
