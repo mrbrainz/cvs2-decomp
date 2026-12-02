@@ -83,13 +83,13 @@ s32 ratio_sel_team_check(void *arg0);
 s32 ratio_sel_pl_check(void *arg0);
 void ratio_sub_init(PLW *arg0);
 void ratio_sub_init(PLW *arg0) {
-    SelectWork.state[arg0->unk_548] += 1;
+    SelectWork.state[arg0->slot] += 1;
     if (ratio_sel_pl_check(arg0) == 0 || ratio_sel_team_check(arg0) == 0) {
-        SelectWork.state[arg0->unk_548] = 3;
+        SelectWork.state[arg0->slot] = 3;
         dm02_00_set4(arg0);
         return;
     }
-    SelectWork.sel[arg0->unk_548] = 0;
+    SelectWork.sel[arg0->slot] = 0;
 }
 
 void ratio_sub_wait(void *arg0);
@@ -110,11 +110,11 @@ void ratio_sub_sel(PLW *arg0) {
     u8 temp_v1_2;
 
     if (SelectWork.cnt <= 0) {
-        SelectWork.state[arg0->unk_548] += 1;
+        SelectWork.state[arg0->slot] += 1;
         dm02_00_set4(arg0);
         return;
     }
-    temp_a2 = arg0->unk_548;
+    temp_a2 = arg0->slot;
     var_a1 = (s8 *)SelectWork.hold + temp_a2;
     temp_v1_2 = *var_a1;
     if (temp_v1_2 == 0) {
@@ -127,15 +127,15 @@ void ratio_sub_sel(PLW *arg0) {
             temp_a0 = temp_a1 | *(u16 *)(temp_a3 + 0x10);
             if (temp_a0 & 4) {
                 SelectWork.sel[temp_a2] -= 1;
-                SelectWork.hold[arg0->unk_548] = 1;
-                CpSnd_sl_vo_Req((arg0->unk_548 * 4) & 0xFF, 8, 0);
+                SelectWork.hold[arg0->slot] = 1;
+                CpSnd_sl_vo_Req((arg0->slot * 4) & 0xFF, 8, 0);
             } else if (temp_a0 & 8) {
                 SelectWork.sel[temp_a2] += 1;
-                SelectWork.hold[arg0->unk_548] = 1;
-                CpSnd_sl_vo_Req((arg0->unk_548 * 4) & 0xFF, 8, 0);
+                SelectWork.hold[arg0->slot] = 1;
+                CpSnd_sl_vo_Req((arg0->slot * 4) & 0xFF, 8, 0);
             }
         }
-        SelectWork.sel[arg0->unk_548] = (SelectWork.sel[arg0->unk_548] + 3) % 3;
+        SelectWork.sel[arg0->slot] = (SelectWork.sel[arg0->slot] + 3) % 3;
     } else {
         *var_a1 = temp_v1_2 - 1;
     }
@@ -146,13 +146,13 @@ void ratio_sub_dec(PLW *arg0);
 void ratio_sub_dec(PLW *arg0) {
     s32 i;
 
-    SelectWork.state[arg0->unk_548] += 1;
-    SelectWork.sel[2] |= 1 << arg0->unk_548;
+    SelectWork.state[arg0->slot] += 1;
+    SelectWork.sel[2] |= 1 << arg0->slot;
     if (Sys->unk_03B[0xC8] & arg0->unk_4D2[6]) {
         return;
     }
     for (i = 0; i < 3; i++) {
-        arg0->unk_518[0x10 + i] = sel_ratio_level_tbl[arg0->unk_518[0x15] - 1][SelectWork.sel[arg0->unk_548]][i];
+        arg0->unk_518[0x10 + i] = sel_ratio_level_tbl[arg0->unk_518[0x15] - 1][SelectWork.sel[arg0->slot]][i];
     }
 }
 
@@ -164,24 +164,24 @@ static void ratio_ratio_adjust(PLW *arg0) {
     s8 temp_v1;
 
     if ((s8) ratio_sel_team_check(arg0) == 0) {
-        SelectWork.sel[arg0->unk_548] = 0;
+        SelectWork.sel[arg0->slot] = 0;
     }
-    if (!(Sys->unk_03B[0xC8] & M2C_FIELD(arg0, s8 *, 0x4D8)) && ((Sys->unk_03B[0xC9] & (1 << arg0->unk_548)) == 0)) {
+    if (!(Sys->unk_03B[0xC8] & M2C_FIELD(arg0, s8 *, 0x4D8)) && ((Sys->unk_03B[0xC9] & (1 << arg0->slot)) == 0)) {
         switch (M2C_FIELD(arg0, s8 *, 0x52D)) {
         case 1:
-            SelectWork.sel[arg0->unk_548] = 0;
+            SelectWork.sel[arg0->slot] = 0;
             break;
         case 2:
             switch (M2C_FIELD(arg0, s8 *, 0x528)) {
             case 2:
-                SelectWork.sel[arg0->unk_548] = 1;
+                SelectWork.sel[arg0->slot] = 1;
                 return;
             case 0:
-                SelectWork.sel[arg0->unk_548] = 2;
+                SelectWork.sel[arg0->slot] = 2;
                 return;
             case 1:
             default:
-                SelectWork.sel[arg0->unk_548] = 0;
+                SelectWork.sel[arg0->slot] = 0;
                 break;
             }
             break;
@@ -189,21 +189,21 @@ static void ratio_ratio_adjust(PLW *arg0) {
             switch (M2C_FIELD(arg0, s8 *, 0x528)) {
             case 0:
                 if (M2C_FIELD(arg0, s8 *, 0x529) == 1) {
-                    SelectWork.sel[arg0->unk_548] = 1;
+                    SelectWork.sel[arg0->slot] = 1;
                     return;
                 }
-                SelectWork.sel[arg0->unk_548] = 2;
+                SelectWork.sel[arg0->slot] = 2;
                 return;
             case 1:
             default:
-                SelectWork.sel[arg0->unk_548] = 0;
+                SelectWork.sel[arg0->slot] = 0;
                 break;
             }
             break;
         default:
             ((struct { s8 p[0x52d]; s8 v; } *)arg0)->v = 1;
             ((struct { s8 p[0x51c]; s8 v; } *)arg0)->v = 0;
-            SelectWork.sel[arg0->unk_548] = 0;
+            SelectWork.sel[arg0->slot] = 0;
             break;
         }
     }

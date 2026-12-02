@@ -302,8 +302,8 @@ void cptrans_player(PLW *wk) {
         }
         sp30.z = 1.0f;
         cpSetTrnslMode(4, 5);
-        cptrans_sub(wk, wk->unk_548, &sp20, &sp30);
-        cptrans_shd(wk, wk->unk_548, &sp20, &sp30, wk->ground_y);
+        cptrans_sub(wk, wk->slot, &sp20, &sp30);
+        cptrans_shd(wk, wk->slot, &sp20, &sp30, wk->ground_y);
         M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
         temp_v1 = &sys_obj_prio[wk->unk_024];
         *temp_v1 += -0.00390625f;

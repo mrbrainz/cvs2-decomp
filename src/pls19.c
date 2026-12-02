@@ -49,7 +49,7 @@ void free_set_0027EB90(s32 arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pls19_move;
         temp_v0->owner = (void *) (arg0);
-        temp_v0->unk_001 = M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
@@ -67,7 +67,7 @@ static void pls19_move(PLW *wk) {
     void *temp_a3;
 
     temp_a2 = M2C_FIELD(wk, void **, 0x18);
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
         Push_work();

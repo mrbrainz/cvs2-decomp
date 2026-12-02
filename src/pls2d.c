@@ -114,9 +114,9 @@ void pls2d_fr1_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -136,9 +136,9 @@ void pls2d_fr2_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work();
         return;
     }
@@ -157,9 +157,9 @@ void pls2d_fr3_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work();
         return;
     }
@@ -178,9 +178,9 @@ void pls2d_fr4_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -199,9 +199,9 @@ static void pls2d_move(PLW *wk) {
     PLW *temp_a3;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -487,7 +487,7 @@ static void pls2d_fr5_move(PLW *wk) {
     s16 sv;
 
     temp_a1 = wk->owner;
-    if (wk->unk_001 != temp_a1->unk_001) {
+    if (wk->char_id != temp_a1->char_id) {
         Push_work();
         return;
     }
@@ -554,9 +554,9 @@ void pls2d_fr6_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }

@@ -117,13 +117,13 @@ void st03_06_move(PLW *wk) {
     }
     var_a0 = 0;
     if (M2C_FIELD(Sys, s8 *, 0x11B) != 0) {
-        if ((u8)player_work[0].unk_1A4 != 0) {
+        if ((u8)player_work[0].super_freeze != 0) {
             if (player_work[0].unk_518[0x25] != 0) {
                 return;
             }
             var_a0 = 1;
         }
-        if ((u8)player_work[1].unk_1A4 != 0) {
+        if ((u8)player_work[1].super_freeze != 0) {
             if (player_work[1].unk_518[0x25] != 0) {
                 return;
             }

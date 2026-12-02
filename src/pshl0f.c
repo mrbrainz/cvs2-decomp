@@ -15,14 +15,14 @@ s32 pshl0f_set(PLW *arg0, s32 arg1) {
         temp_v0->unk_000 = 1;
         temp_v0->move = (void (*)(PLW *))pshl0f_00_move;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_08E = 0;
         temp_v0->owner = arg0;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_08C = (s8) arg0->unk_08C;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
+        temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->unk_000 = 1;
         temp_v0->unk_024 = 2;
     }
@@ -33,7 +33,7 @@ s32 pshl0f_set(PLW *arg0, s32 arg1) {
 extern void (*pshl0f_00_jmp_tbl__44[])();
 static void pshl0f_00_move();
 static void pshl0f_00_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -60,8 +60,8 @@ void pshl0f_00_int(PLW *wk) {
     wk->cd = temp_s0->cd;
     temp_v1 = wk->unk_020;
     if (temp_v1 == 5) {
-        wk->unk_144 = 4;
-        wk->unk_146 = wk->unk_144;
+        wk->vital = 4;
+        wk->unk_146 = wk->vital;
         wk->unk_154[0] = 0;
         wk->unk_155 = 0;
         wk->unk_156 = 0;
@@ -70,8 +70,8 @@ void pshl0f_00_int(PLW *wk) {
         wk->unk_155 = 1;
         wk->unk_156 = 1;
     } else {
-        wk->unk_144 = wk->unk_142 + 2;
-        wk->unk_146 = wk->unk_144;
+        wk->vital = wk->strength + 2;
+        wk->unk_146 = wk->vital;
         wk->unk_154[0] = 0;
         wk->unk_155 = 0;
         wk->unk_156 = 0;
@@ -83,9 +83,9 @@ void pshl0f_00_int(PLW *wk) {
     if (temp_v1_2 == 5) {
         shell_char_set(wk, temp_a1_2, 0xA);
     } else if (temp_v1_2 == 0) {
-        shell_char_set(wk, temp_a1_2, (s32) wk->unk_142);
+        shell_char_set(wk, temp_a1_2, (s32) wk->strength);
     } else if (temp_v1_2 == 1) {
-        shell_char_set(wk, temp_a1_2, wk->unk_142 + 3);
+        shell_char_set(wk, temp_a1_2, wk->strength + 3);
     } else {
         shell_char_set(wk, temp_a1_2, 6);
     }
@@ -93,9 +93,9 @@ void pshl0f_00_int(PLW *wk) {
     if (temp_v1_3 == 5) {
         wk->vel_x = 0x80000;
     } else if (temp_v1_3 < 2) {
-        wk->vel_x = pshl0f_00_spd_tbl[wk->unk_142];
+        wk->vel_x = pshl0f_00_spd_tbl[wk->strength];
     } else {
-        wk->vel_x = pshl0f_01_spd_tbl[wk->unk_142];
+        wk->vel_x = pshl0f_01_spd_tbl[wk->strength];
     }
     wk->vel_y = 0;
     if (temp_s0->dir == 0) {

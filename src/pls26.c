@@ -39,8 +39,8 @@ s32 pls26_set(PLW *arg0, s32 arg1, s32 arg2) {
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls26_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
@@ -56,9 +56,9 @@ static void pls26_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if ((temp_a1 != temp_a2->unk_001) || ((u8) temp_a2->unk_190[2] != 0)) {
+    if ((temp_a1 != temp_a2->char_id) || ((u8) temp_a2->unk_190[2] != 0)) {
         Push_work(wk);
         return;
     }
@@ -69,7 +69,7 @@ static void pls26_move(PLW *wk) {
 
 void type00_move_00287F40();
 void type00_move_00287F40(PLW *wk) {
-    if ((u16) wk->owner->unk_200 != 2) {
+    if ((u16) wk->owner->sp_id != 2) {
         Push_work();
         return;
     }
@@ -155,7 +155,7 @@ void ty00_m02_00288180(PLW *wk) {
 
 void type01_move_002881D0();
 void type01_move_002881D0(PLW *wk) {
-    if ((u16) wk->owner->unk_200 != 2) {
+    if ((u16) wk->owner->sp_id != 2) {
         Push_work();
         return;
     }
@@ -226,7 +226,7 @@ static void ty01_ofst_sub(PLW *wk) {
 
 void type02_move_00288460();
 void type02_move_00288460(PLW *wk) {
-    if ((u16) wk->owner->unk_200 != 2) {
+    if ((u16) wk->owner->sp_id != 2) {
         Push_work();
         return;
     }
@@ -393,7 +393,7 @@ void type04_mov_00288940(PLW *wk) {
     ef_char_move();
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
     wk->pos_y = wk->pos_y + fptosi(64.0f * wk->unk_04C);
-    if ((temp_s1->timer == 0) || ((u16)temp_s1->unk_200 == 7)) {
+    if ((temp_s1->timer == 0) || ((u16)temp_s1->sp_id == 7)) {
         wk->unk_004++;
         wk->unk_002 = 0;
     }
@@ -519,7 +519,7 @@ void type06_mov(PLW *wk) {
     }
         wk->pos_y = wk->pos_y + fptosi(38.0f * wk->unk_04C);
     wk->unk_002 = temp_s0->frm_02;
-    if ((temp_s0->unk_157 == 0) || ((temp_a0 = (u16) temp_s0->unk_200, (temp_a0 != 3)) && (temp_a0 != 8))) {
+    if ((temp_s0->unk_157 == 0) || ((temp_a0 = (u16) temp_s0->sp_id, (temp_a0 != 3)) && (temp_a0 != 8))) {
         wk->unk_004 += 1;
         wk->unk_002 = 0;
     }

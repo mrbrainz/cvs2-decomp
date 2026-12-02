@@ -17,7 +17,7 @@ s32 efct14_set(void *arg0) {
     if (temp_v0_2 != 0) {
         temp_v0_2->move = (void (*)(PLW *))free14_move;
         temp_v0_2->owner = arg0;
-        temp_v0_2->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0_2->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0_2->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0_2->unk_08E = 0;
         temp_v0_2->unk_020 = 0;
@@ -27,7 +27,7 @@ s32 efct14_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))free14_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = 1;
@@ -48,8 +48,8 @@ void free14_ps_set(PLW *wk) {
         temp_v0->move = (void (*)(PLW *))free14_ps_move;
         temp_v0->owner = temp_s0;
         temp_v0->link = wk;
-        temp_v0->unk_001 = (s8) temp_s0->unk_001;
-        temp_v0->unk_08C = (s8) temp_s0->unk_548;
+        temp_v0->char_id = (s8) temp_s0->char_id;
+        temp_v0->unk_08C = (s8) temp_s0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
     }
@@ -156,8 +156,8 @@ void free14_mov(PLW *wk) {
     s8 temp_a1;
 
     temp_s0 = wk->owner;
-    temp_a1 = wk->unk_001;
-    if (temp_a1 != temp_s0->unk_001) {
+    temp_a1 = wk->char_id;
+    if (temp_a1 != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -178,9 +178,9 @@ void free14_ps_mov(PLW *wk) {
     PLW *temp_s0;
     s8 temp_a1;
 
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_s0 = wk->link;
-    if (temp_a1 != wk->owner->unk_001) {
+    if (temp_a1 != wk->owner->char_id) {
         Push_work();
         return;
     }

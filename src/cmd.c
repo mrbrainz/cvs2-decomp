@@ -334,7 +334,7 @@ s32 cmd_gc_check(PLW *wk);
 s32 cmd_gc_check(PLW *wk) {
     s8 temp_v0;
 
-    temp_v0 = Sys->unk_12E[wk->unk_548];
+    temp_v0 = Sys->unk_12E[wk->slot];
     switch (temp_v0) {
     case 9:
         wk->unk_257 = (s8)(wk->unk_257 + 1);
@@ -360,7 +360,7 @@ s32 cmd_gc_check(PLW *wk) {
         break;
     }
 
-    if (wk->unk_549 == 0) {
+    if (wk->is_cpu == 0) {
         if (((wk->lever2 & 0xF) == 4) &&
             (((wk->lever_trg | wk->lever_trg_old) & 0x220) == 0x220)) {
             return 1;
@@ -373,7 +373,7 @@ s32 cmd_gc_r_check(PLW *wk);
 s32 cmd_gc_r_check(PLW *wk) {
     s8 temp_v0;
 
-    temp_v0 = Sys->unk_12E[wk->unk_548];
+    temp_v0 = Sys->unk_12E[wk->slot];
     switch (temp_v0) {
     case 12:
         wk->unk_257 = (s8) (wk->unk_257 + 1);
@@ -398,7 +398,7 @@ s32 cmd_gc_r_check(PLW *wk) {
     case 13:
         break;
     }
-    if (wk->unk_549 == 0) {
+    if (wk->is_cpu == 0) {
         if (((wk->lever_trg | wk->lever_trg_old) & 0x110) == 0x110) {
             return ((wk->lever & 3) != 0) ^ 1;
         }
@@ -1426,25 +1426,25 @@ extern RapidW rapid_w[];
 s32 rapid_ck_move(PLW *wk, s8 *arg1, u16 *arg2) {
     s32 chg = wk->lever_chg;
 
-    rapid_w[wk->unk_548].p.sw = wk->lever_trg;
-    rapid_w[wk->unk_548].p.mask = arg2[0];
-    rapid_w[wk->unk_548].p.reset = arg2[3];
-    rapid_w[wk->unk_548].p.max = arg2[4];
-    rapid_w[wk->unk_548].p.timer = arg1 + 3;
-    rapid_w[wk->unk_548].p.count = arg1 + 4;
+    rapid_w[wk->slot].p.sw = wk->lever_trg;
+    rapid_w[wk->slot].p.mask = arg2[0];
+    rapid_w[wk->slot].p.reset = arg2[3];
+    rapid_w[wk->slot].p.max = arg2[4];
+    rapid_w[wk->slot].p.timer = arg1 + 3;
+    rapid_w[wk->slot].p.count = arg1 + 4;
     if (arg2[0] & 0x440) {
-        if (rapid_ck_sub(&rapid_w[wk->unk_548].p) == 1) {
+        if (rapid_ck_sub(&rapid_w[wk->slot].p) == 1) {
             return check_ok(arg1, chg);
         }
     }
-    rapid_w[wk->unk_548].k.sw = wk->lever_trg;
-    rapid_w[wk->unk_548].k.mask = arg2[0];
-    rapid_w[wk->unk_548].k.reset = arg2[1];
-    rapid_w[wk->unk_548].k.max = arg2[2];
-    rapid_w[wk->unk_548].k.timer = arg1 + 1;
-    rapid_w[wk->unk_548].k.count = arg1 + 2;
+    rapid_w[wk->slot].k.sw = wk->lever_trg;
+    rapid_w[wk->slot].k.mask = arg2[0];
+    rapid_w[wk->slot].k.reset = arg2[1];
+    rapid_w[wk->slot].k.max = arg2[2];
+    rapid_w[wk->slot].k.timer = arg1 + 1;
+    rapid_w[wk->slot].k.count = arg1 + 2;
     if (arg2[0] & 0x110) {
-        if (rapid_ck_sub(&rapid_w[wk->unk_548].k) == 1) {
+        if (rapid_ck_sub(&rapid_w[wk->slot].k) == 1) {
             return check_ok(arg1, chg);
         }
     }

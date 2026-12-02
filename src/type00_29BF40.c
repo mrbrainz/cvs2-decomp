@@ -23,15 +23,15 @@ s32 pshl02_set(PLW *arg0, s32 arg1, s32 arg2) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl02_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
         temp_v0->unk_08E = 0;
         arg0->unk_1D6 += 1;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_000 = 1;
         temp_v0->unk_024 = 2;
@@ -71,7 +71,7 @@ void type00_int_0029C080(PLW *arg0) {
     arg0->cd = temp_s0->cd;
     pshl_tbl_set((s32) arg0, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), (s32) temp_s0->unk_142);
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), (s32) temp_s0->strength);
     arg0->unk_154[0] = 1;
     arg0->unk_155 = 1;
     arg0->unk_156 = 1;
@@ -84,7 +84,7 @@ void type00_int_0029C080(PLW *arg0) {
     arg0->unk_0A5[0] = 1;
     arg0->disp_prio = temp_s0->disp_prio;
     arg0->dir = temp_s0->dir;
-    arg0->vel_x = pshl02_00_spd_tbl[arg0->unk_142];
+    arg0->vel_x = pshl02_00_spd_tbl[arg0->strength];
     arg0->acc_x = 0;
     if (temp_s0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
@@ -98,7 +98,7 @@ void type00_int_0029C080(PLW *arg0) {
     }
     temp_s2_3 = temp_s0->pos_y;
     arg0->pos_y = temp_s2_3 + fptosi(56.0f * temp_s0->unk_04C);
-    arg0->timer = (s16) *((u8 *)pshl02_00_time_tbl + arg0->unk_142);
+    arg0->timer = (s16) *((u8 *)pshl02_00_time_tbl + arg0->strength);
     arg0->unk_002 = 1;
     arg0->unk_0A8[1] = 0x10;
     arg0->unk_0A8[0] = 0x10;
@@ -194,7 +194,7 @@ void type01_int_0029C3D0(PLW *arg0) {
     arg0->unk_004 += 1;
     arg0->cd = temp_s0->cd;
     arg0->unk_146 = 0;
-    arg0->unk_144 = 0;
+    arg0->vital = 0;
     pshl_tbl_set((s32) arg0, 0);
     arg0->unk_154[0] = 0;
     arg0->unk_155 = 0;

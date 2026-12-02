@@ -8,7 +8,7 @@ void pl_gp_calc(PLW *arg0, s32 arg1, s32 arg2);
 void pl_gp_calc(PLW *arg0, s32 arg1, s32 arg2) {
     struct { s8 p[0x530]; s32 v; } *fa_arg0_530;
     fa_arg0_530 = (void *)arg0;
-    if ((arg0->unk_549 == 0) && (Sys->unk_03B[0xD5] == 0) && (Sys->unk_03B[0xB] != 3)) {
+    if ((arg0->is_cpu == 0) && (Sys->unk_03B[0xD5] == 0) && (Sys->unk_03B[0xB] != 3)) {
         fa_arg0_530->v = (s32) (fa_arg0_530->v + arg1);
         if (fa_arg0_530->v < -0xF423F) {
             fa_arg0_530->v = -0xF423F;
@@ -99,11 +99,11 @@ void Pit02_set(void) {
         }
         if ((wk = Pull_work(0, 5, 1)) == 0) return;
         wk->move = (void *)pit02_mv06;
-        wk->unk_08C = pl->unk_548;
+        wk->unk_08C = pl->slot;
         wk->link = pl;
         if ((wk = Pull_work(0, 5, 1)) == 0) return;
         wk->move = pit02_mv05;
-        wk->unk_08C = pl->unk_548;
+        wk->unk_08C = pl->slot;
         wk->link = pl;
         if (Sys->unk_03B[0xB] == 1) goto win;
         goto after;
@@ -143,11 +143,11 @@ after:
     if ((wk = Pull_work(0, 5, 1)) == 0) return;
     wk->move = (void *)pit02_mv08;
     wk->link = &player_work[0];
-    wk->unk_08C = player_work[0].unk_548;
+    wk->unk_08C = player_work[0].slot;
     if ((wk = Pull_work(0, 5, 1)) == 0) return;
     wk->move = (void *)pit02_mv08;
     wk->link = &player_work[1];
-    wk->unk_08C = player_work[1].unk_548;
+    wk->unk_08C = player_work[1].slot;
 }
 
 extern u8 model_work[];
@@ -290,7 +290,7 @@ static void pit02_mv02(PLW *wk) {
         }
     }
     if (Sys->unk_033[6] != 3 && M2C_FIELD(Sys, s16 *, 0x11C) == 0 &&
-        ((u8)player_work[0].unk_1A4 | (u8)player_work[1].unk_1A4) == 0 &&
+        ((u8)player_work[0].super_freeze | (u8)player_work[1].super_freeze) == 0 &&
         Sys->unk_03B[0xD5] == 0) {
         t = M2C_FIELD(Sys, s16 *, 0x10C);
         if (t < 0x5A && wk->timer - t > 0) {
@@ -405,10 +405,10 @@ static void pit02_mv04(PLW *wk) {
         switch (wk->unk_020) {
         case 0:
             if ((s16)v < 2) {
-                wk->unk_088 = pl->unk_548 + 0xED;
+                wk->unk_088 = pl->slot + 0xED;
                 wk->unk_02C = model_work + 0x40;
             } else {
-                wk->unk_088 = pl->unk_548 + 0x68;
+                wk->unk_088 = pl->slot + 0x68;
                 wk->unk_02C = model_work + 0x40;
             }
             break;
@@ -540,7 +540,7 @@ static void pit02_mv07(PLW *arg0) {
             arg0->unk_004 = (s8) (arg0->unk_004 + 1);
             arg0->disp_flags = (s32) (arg0->disp_flags | 1);
             index = (u8)arg0->unk_021 * 2;
-            side = temp_t1->unk_548;
+            side = temp_t1->slot;
             arg0->unk_030 = mark_pos_tbl__436[index + side];
             arg0->unk_088 = 0x49;
             M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);

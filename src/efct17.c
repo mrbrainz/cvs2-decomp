@@ -128,7 +128,7 @@ void free17_mov(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -143,7 +143,7 @@ void efct17_mov(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }

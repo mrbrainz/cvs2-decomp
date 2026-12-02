@@ -22,11 +22,11 @@ s32 pshl22_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, s8 *, 0) = 1;
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)pshl22_set_tbl__38)[(arg1 & 0xFF)]);
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->slot;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) arg0->unk_142;
+        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) arg0->strength;
         M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->unk_0AF;
         M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) arg0->unk_15C;
         M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) arg0->unk_15A;
@@ -40,7 +40,7 @@ s32 pshl22_set(PLW *arg0, s32 arg1) {
 extern void (*pshl22_00_jmp_tbl__45[])();
 void pshl22_00_move();
 void pshl22_00_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -65,30 +65,30 @@ void pshl22_00_int(PLW *wk) {
     wk->unk_155 = 1;
     wk->unk_156 = 1;
     M2C_FIELD(wk, s16 *, 0x146) = 0;
-    wk->unk_144 = 0;
+    wk->vital = 0;
     pshl_tbl_set((s32) wk, 0);
     switch (wk->unk_020) {
     case 0:
     case 7:
-        if (temp_s0->unk_142 != 2) {
-            var_a1 = wk->unk_142;
+        if (temp_s0->strength != 2) {
+            var_a1 = wk->strength;
             break;
         }
         var_a1 = 9;
         break;
     case 8:
-        var_a1 = wk->unk_142 + 0xB;
+        var_a1 = wk->strength + 0xB;
         break;
     case 9:
-        var_a1 = wk->unk_142 + 0xB;
+        var_a1 = wk->strength + 0xB;
         break;
     default:
         var_a1 = 0;
         break;
     }
     pshl22_char_set(wk, var_a1);
-    wk->vel_x = pshl22_00_spd_tbl[wk->unk_142];
-    wk->timer = pshl2200_time_tbl__53[wk->unk_142];
+    wk->vel_x = pshl22_00_spd_tbl[wk->strength];
+    wk->timer = pshl2200_time_tbl__53[wk->strength];
     wk->dir = temp_s0->dir;
     if (wk->dir == 0) {
         temp_s2 = temp_s0->pos_x;
@@ -135,7 +135,7 @@ block_5:;
 extern void (*pshl22_01_jmp_tbl__81[])();
 void pshl22_01_move();
 void pshl22_01_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -157,9 +157,9 @@ void pshl22_01_int(PLW *wk) {
     wk->unk_155 = 0;
     wk->unk_156 = 0;
     wk->unk_146 = 0;
-    wk->unk_144 = 0;
-    pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
-    pshl22_char_set(wk, wk->unk_142 + 3);
+    wk->vital = 0;
+    pshl_tbl_set((s32) wk, (wk->strength + 1) & 0xFF);
+    pshl22_char_set(wk, wk->strength + 3);
     wk->vel_x = 0;
     wk->dir = temp_s0->dir;
     if (wk->dir == 0) {
@@ -205,7 +205,7 @@ block_5:;
 extern void (*pshl22_02_jmp_tbl__107[])();
 void pshl22_02_move();
 void pshl22_02_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -227,12 +227,12 @@ void pshl22_02_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    temp_v0 = temp_s0->unk_142 + 2;
+    temp_v0 = temp_s0->strength + 2;
     wk->unk_146 = temp_v0;
-    wk->unk_144 = temp_v0;
-    pshl_tbl_set((s32) wk, (wk->unk_142 + 4) & 0xFF);
-    pshl22_char_set(wk, wk->unk_142 + 6);
-    wk->vel_x = pshl22_01_spd_tbl[wk->unk_142];
+    wk->vital = temp_v0;
+    pshl_tbl_set((s32) wk, (wk->strength + 4) & 0xFF);
+    pshl22_char_set(wk, wk->strength + 6);
+    wk->vel_x = pshl22_01_spd_tbl[wk->strength];
     wk->dir = temp_s0->dir;
     if (temp_s0->dir == 0) {
         temp_s2 = temp_s0->pos_x;
@@ -302,7 +302,7 @@ void pshl22_02_mov(PLW *wk) {
 extern void (*pshl22_03_jmp_tbl__140[])();
 void pshl22_03_move();
 void pshl22_03_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -322,7 +322,7 @@ void pshl22_03_int(PLW *wk) {
     wk->unk_155 = 0;
     wk->unk_156 = 0;
     wk->unk_146 = 0xB;
-    wk->unk_144 = 0xB;
+    wk->vital = 0xB;
     pshl_tbl_set((s32) wk, 7);
     wk->dir = temp_s0->dir;
     *(V3f *)((u8 *)wk + 0x3C) = *(V3f *)((u8 *)temp_s0 + 0x3C);

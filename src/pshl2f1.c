@@ -16,12 +16,12 @@ void *pshl2f_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->unk_000 = 1;
         temp_v0->move = (void (*)(PLW *))pshl2f_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 1;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
@@ -35,7 +35,7 @@ void *pshl2f_set(PLW *arg0, s32 arg1, s32 arg2) {
 extern void (*pshl2f_move_jmp_tbl__44[])();
 static void pshl2f_move();
 static void pshl2f_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -63,7 +63,7 @@ void pshl2f0_int(PLW *wk) {
     wk->timer = wk->vel_x >> 16;
     wk->timer2 = wk->vel_y >> 16;
     wk->unk_146 = 0;
-    wk->unk_144 = 0;
+    wk->vital = 0;
     pshl_tbl_set((s32) wk, 0);
     i = wk->unk_021 * 4;
     pshl2f_char_set(wk, pshl2f0_chr_tbl__58[i + 1]);
@@ -103,7 +103,7 @@ void pshl2f0_mov(PLW *wk) {
             if (Sys->unk_03B[0xE9] == 0) {
                 if (pshl2f_pl_atck_ck(wk) != 0) {
                     pshl2f_routine(wk, 2, 0, 0, 0);
-                    if (M2C_FIELD(wk, u8 *, 0x21) == 6 && opp->unk_001 == 0x2A) {
+                    if (M2C_FIELD(wk, u8 *, 0x21) == 6 && opp->char_id == 0x2A) {
                         CpSnd_wk_vo_Req(wk, 0x24);
                     }
                 }
@@ -230,7 +230,7 @@ void pshl2f1_int(PLW *wk) {
     temp_s1 = wk->owner;
     pshl2f_init_comn(wk, temp_s1, 0);
     wk->unk_146 = 0;
-    wk->unk_144 = 0;
+    wk->vital = 0;
     pshl_tbl_set((s32) wk, 1);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
     wk->unk_157 = 0;
@@ -371,7 +371,7 @@ void pshl2f2_int(PLW *wk) {
     temp_s0 = wk->owner;
     pshl2f_init_comn(wk, temp_s0, 0);
     wk->unk_146 = 0;
-    wk->unk_144 = 0;
+    wk->vital = 0;
     pshl_tbl_set((s32) wk, 2);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->unk_157 = 0;

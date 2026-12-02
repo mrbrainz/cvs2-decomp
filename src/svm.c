@@ -432,10 +432,10 @@ void suv_stage_set(PLW *arg0) {
 
     temp_s0->unk_518[0x15] = 1;
     temp_s0->unk_518[0x14] = Rnd() % 6U;
-    temp_s0->unk_518[0x25] = player_face_type_check(temp_s0->unk_548, temp_s0->unk_518[0x14]);
+    temp_s0->unk_518[0x25] = player_face_type_check(temp_s0->slot, temp_s0->unk_518[0x14]);
     temp_s0->unk_518[4] = var_s2;
     temp_s0->unk_518[12] = 0;
-    temp_s0->unk_518[8] = Pl_color_set(temp_s0->unk_548, 0);
+    temp_s0->unk_518[8] = Pl_color_set(temp_s0->slot, 0);
     temp_s0->unk_518[16] = 1;
     for (i = 1; i < 3; i++) {
         temp_s0->unk_518[4 + i] = -1;

@@ -23,12 +23,12 @@ s32 pshl16_set(PLW *arg0, s32 arg1, s32 arg2) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl16_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
@@ -70,11 +70,11 @@ void type00_int_002A6A80(PLW *arg0) {
     arg0->unk_156 = 1;
     pshl_tbl_set((s32) arg0, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), (s32) temp_s0->unk_142);
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), (s32) temp_s0->strength);
     arg0->dir = temp_s0->dir;
-    arg0->vel_x = ty00_rate_t[arg0->unk_142].x;
+    arg0->vel_x = ty00_rate_t[arg0->strength].x;
     arg0->acc_x = 0;
-    arg0->vel_y = ty00_rate_t[arg0->unk_142].y;
+    arg0->vel_y = ty00_rate_t[arg0->strength].y;
     arg0->acc_y = 0;
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
@@ -150,9 +150,9 @@ void type01_int_002A6D30(PLW *arg0) {
     arg0->unk_156 = 1;
     pshl_tbl_set((s32) arg0, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), temp_s0->unk_142 + 3);
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), temp_s0->strength + 3);
     arg0->dir = temp_s0->dir;
-    arg0->vel_x = ty01_rate_t[arg0->unk_142];
+    arg0->vel_x = ty01_rate_t[arg0->strength];
     arg0->acc_x = 0;
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
@@ -203,12 +203,12 @@ void type01_mov_002A6ED0(PLW *arg0) {
         }
         if ((u8) arg0->unk_021 == 1) {
             var_a3 = 0;
-            if (temp_s0->unk_548 == 0) {
-                if (*(s32 *)(pl_init_pos_tbl + (temp_s2->unk_548 * 0xC)) < arg0->pos_fx_x) {
+            if (temp_s0->slot == 0) {
+                if (*(s32 *)(pl_init_pos_tbl + (temp_s2->slot * 0xC)) < arg0->pos_fx_x) {
                     var_a3 = 1;
                 }
             } else {
-                if (*(s32 *)(pl_init_pos_tbl + (temp_s2->unk_548 * 0xC)) > arg0->pos_fx_x) {
+                if (*(s32 *)(pl_init_pos_tbl + (temp_s2->slot * 0xC)) > arg0->pos_fx_x) {
                     var_a3 = 1;
                 }
             }
@@ -367,9 +367,9 @@ void type03_int_002A73B0(PLW *arg0) {
     arg0->unk_155 = 0;
     arg0->unk_156 = 0;
     arg0->unk_146 = 0;
-    arg0->unk_144 = 0;
+    arg0->vital = 0;
     pshl_tbl_set((s32) arg0, 0);
-    arg0->unk_144 = 0xFF;
+    arg0->vital = 0xFF;
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), 0xF);
     arg0->vel_x = 0;
@@ -453,9 +453,9 @@ void type04_int_002A7670(PLW *arg0) {
     temp_a0 = temp_s0->cd->anim;
     temp_a1 = temp_a0 + M2C_FIELD(temp_a0, s32 *, 8);
     if ((u8) arg0->unk_021 == 0) {
-        shell_char_set(arg0, temp_a1, arg0->unk_142 + 7);
+        shell_char_set(arg0, temp_a1, arg0->strength + 7);
     } else {
-        shell_char_set(arg0, temp_a1, arg0->unk_142 + 0xA);
+        shell_char_set(arg0, temp_a1, arg0->strength + 0xA);
     }
     arg0->vel_x = 0;
     arg0->acc_x = 0;

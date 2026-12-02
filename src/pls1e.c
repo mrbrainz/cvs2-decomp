@@ -18,8 +18,8 @@ s32 pls1e_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pls1e_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
@@ -32,7 +32,7 @@ s32 pls1e_set(PLW *arg0, s32 arg1) {
 extern void (*pls1e_jmp_tbl__44[])();
 static void pls1e_move();
 static void pls1e_move(PLW *wk) {
-    if (wk->unk_001 != wk->owner->unk_001) {
+    if (wk->char_id != wk->owner->char_id) {
         Push_work();
         return;
     }
@@ -48,9 +48,9 @@ void type00_move_002831F0(PLW *wk) {
     int temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk, temp_a1, temp_a2, temp_a3);
         return;
     }
@@ -161,7 +161,7 @@ void ty00_m02_00283500(PLW *wk) {
 extern void (*type01_jmp_tbl__98[])();
 void type01_move_00283560();
 void type01_move_00283560(PLW *wk) {
-    if ((u8) wk->owner->opp->unk_1A4 == 0) {
+    if ((u8) wk->owner->opp->super_freeze == 0) {
         type01_jmp_tbl__98[wk->unk_004]();
     }
 }
@@ -242,9 +242,9 @@ void type02_move_00283810(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work();
         return;
     }
@@ -304,9 +304,9 @@ void type03_move_00283A10(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work();
         return;
     }
@@ -363,7 +363,7 @@ void type04_move_00283C10(PLW *wk);
 void type04_move_00283C10(PLW *wk) {
     PLW *owner = wk->owner;
 
-    if (wk->unk_001 != owner->unk_001) {
+    if (wk->char_id != owner->char_id) {
         Push_work();
     } else {
         wk->unk_024 = owner->unk_024;
@@ -426,7 +426,7 @@ void type05_move(PLW *wk);
 void type05_move(PLW *wk) {
     PLW *owner = wk->owner;
 
-    if (wk->unk_001 != owner->unk_001) {
+    if (wk->char_id != owner->char_id) {
         Push_work();
     } else {
         wk->unk_024 = owner->unk_024;

@@ -17,14 +17,14 @@ s32 pshl0a_set(PLW *arg0) {
         temp_v0->move = (void (*)(PLW *))pshl0a_move;
         temp_v0->unk_020 = 0;
         temp_v0->unk_021 = 0;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_08E = 0;
         temp_v0->owner = arg0;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
+        temp_v0->unk_08C = (s8) arg0->slot;
+        temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->unk_000 = 1;
         temp_v0->unk_024 = 2;
     }
@@ -35,7 +35,7 @@ s32 pshl0a_set(PLW *arg0) {
 extern void (*pshl0a_move_jmp_tbl__44[])();
 static void pshl0a_move();
 static void pshl0a_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -51,7 +51,7 @@ void pshl0a_int(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_146 = 0;
-    wk->unk_144 = 0;
+    wk->vital = 0;
     pshl_tbl_set((s32) wk, 0);
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;

@@ -48,9 +48,9 @@ static void efct_set_001AEBA0(PLW *wk) {
         temp_v0->move = pet1e_move;
         temp_v0->owner = wk;
         wk->link = temp_v0;
-        temp_v0->unk_001 = wk->unk_001;
+        temp_v0->char_id = wk->char_id;
         temp_v0->unk_000 = -1;
-        temp_v0->unk_08C = wk->unk_548;
+        temp_v0->unk_08C = wk->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_024 = wk->unk_024;
         temp_v0->unk_08B = wk->unk_08B + 1;
@@ -116,7 +116,7 @@ void pet1e_mov(s32 arg0, s32 arg1, s32 arg2) {
 
     wk = (PLW *)arg0;
     other = (PLW *)arg1;
-    if (wk->unk_001 != other->unk_001) {
+    if (wk->char_id != other->char_id) {
         wk->unk_002 = 0;
         pet1e_ers();
         return;
@@ -392,7 +392,7 @@ void mv03_02(PLW *wk, PLW *other) {
         break;
     case 1:
         if ((u8) wk->unk_021 != 0) {
-            if (opp->unk_144 < 0) {
+            if (opp->vital < 0) {
                 action_set(wk, 2);
                 return;
             }
@@ -492,7 +492,7 @@ void mv05_00(PLW *arg0, PLW *arg1) {
     arg0->unk_006 += 1;
     prio_sub(arg0, (s32) arg1, 0);
     arg0->dir = arg1->dir;
-    arg0->unk_025 = arg1->unk_142;
+    arg0->unk_025 = arg1->strength;
     arg0->vel_x = 0xC0000;
     arg0->acc_x = -0x20000;
     arg0->vel_y = -0x48000;
@@ -1095,7 +1095,7 @@ static s32 pet1e_foot_ck(PLW *wk, PLW *opp) {
         o->unk_3C9 = 0;
         o->unk_3CE = 0;
         action_set(wk, 0xA);
-        wk->unk_025 = opp->unk_142;
+        wk->unk_025 = opp->strength;
         return 1;
     }
     return 0;

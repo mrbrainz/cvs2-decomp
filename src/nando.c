@@ -27,16 +27,16 @@ static s32 training_nando_check() {
     PLW *p;
     if (mode == 3) {
         if (Sys->unk_03B[0xd5] != 0) {
-            player_work[0].unk_1DD = 0x10;
-            player_work[1].unk_1DD = 0x10;
+            player_work[0].em_level = 0x10;
+            player_work[1].em_level = 0x10;
             if (Sys->unk_000[0x2d] == 1) p = &player_work[1];
             else p = player_work;
-            return p->unk_549;
+            return p->is_cpu;
         }
     } else if (mode == 2 || mode == 7) {
-        player_work[0].unk_1DD = 0x10;
-        player_work[1].unk_1DD = 0x10;
-        if (player_work[0].unk_549 != 0 || player_work[1].unk_549 != 0) return 1;
+        player_work[0].em_level = 0x10;
+        player_work[1].em_level = 0x10;
+        if (player_work[0].is_cpu != 0 || player_work[1].is_cpu != 0) return 1;
     } else if (Sys->unk_03B[0xd5] == 0) return 1;
     return 0;
 }
@@ -74,16 +74,16 @@ void round_nando(void) {
         stage_vs_nando();
         return;
     }
-    if (player_work->unk_549 == 0) {
-        player_work->unk_1DD = 0x10;
+    if (player_work->is_cpu == 0) {
+        player_work->em_level = 0x10;
         return;
     }
-    player_work[1].unk_1DD = 0x10;
+    player_work[1].em_level = 0x10;
 }
 
 static void stage_vs_nando(void) {
-    player_work->unk_1DD = 0x10;
-    player_work[1].unk_1DD = 0x10;
+    player_work->em_level = 0x10;
+    player_work[1].em_level = 0x10;
 }
 
 static void timer_nando();
@@ -225,9 +225,9 @@ void round_end_nando(void) {
         }
         nando_calc(var_a0);
         temp_a1 = Sys->unk_03B[0xD6];
-        if (player_work[temp_a1].unk_549 == 0) {
+        if (player_work[temp_a1].is_cpu == 0) {
             em = &player_work[(temp_a1 ^ 1) & 1];
-            temp_v0 = em->unk_144;
+            temp_v0 = em->vital;
             var_a0_2 = 0x10;
             if (temp_v0 < 0x2BC0) {
                 var_a0_2 = 0xA;
@@ -245,7 +245,7 @@ void round_end_nando(void) {
         }
         if (Sys->unk_13B != 0) {
             var_a0_3 = 2;
-            if (player_work[Sys->unk_03B[0xD6]].unk_549 != 0) {
+            if (player_work[Sys->unk_03B[0xD6]].is_cpu != 0) {
                 var_a0_3 = -8;
             }
             nando_calc(var_a0_3);
@@ -262,7 +262,7 @@ PLW *arg0;
 {
     if (training_nando_check() == 0) return 1;
     if (Sys->unk_03B[0xD5] != 0) return 1;
-    return arg0->unk_549 != 0;
+    return arg0->is_cpu != 0;
 }
 
 static s32 nando_check_ck();
@@ -300,7 +300,7 @@ void combo_nando(PLW *wk);
 void combo_nando(PLW *wk) {
     PLW *em = wk->opp;
 
-    if (nando_check_ck(wk) == 0 && wk->unk_184 >= 2 && em->unk_004 == 1) {
+    if (nando_check_ck(wk) == 0 && wk->combo_cnt >= 2 && em->unk_004 == 1) {
         switch (em->unk_005) {
         default:
             return;
@@ -315,7 +315,7 @@ void combo_nando(PLW *wk) {
 
 void touroku_nando(PLW *arg0);
 void touroku_nando(PLW *arg0) {
-    if (nando_check_ck(arg0) == 0 && arg0->unk_549 != 0) {
+    if (nando_check_ck(arg0) == 0 && arg0->is_cpu != 0) {
         nando_calc(1);
     }
 }
@@ -348,7 +348,7 @@ static void em_level_sub(PLW *arg0) {
             }
         }
     }
-    temp_v1_2 = arg0->unk_144;
+    temp_v1_2 = arg0->vital;
     var_a3 = 0;
     if (temp_v1_2 < 0x2BC0) {
         var_a3 = 1;
@@ -404,7 +404,7 @@ void oni_tbl_set(void) {
             buf[j] = 0x20;
         }
     }
-    if (player_work[0].unk_549 != 0) {
+    if (player_work[0].is_cpu != 0) {
         player_work[0].unk_49C[7] = buf[Rnd() & 0x1F];
         return;
     }
@@ -412,7 +412,7 @@ void oni_tbl_set(void) {
 }
 
 static void oni_country(void) {
-    if (player_work->unk_549 != 0) {
+    if (player_work->is_cpu != 0) {
         player_work->unk_49C[7] = 0x40;
         return;
     }

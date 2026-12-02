@@ -168,7 +168,7 @@ void Vib_execute(void) {
     i = 0;
     do {
         if (w[0] < 0) {
-            if ((Sys->unk_000[0] == 2 && wk->unk_549 == 0) || Sys->unk_000[0] == 3 || CS_Pause_Work.unk_00 != 0) {
+            if ((Sys->unk_000[0] == 2 && wk->is_cpu == 0) || Sys->unk_000[0] == 3 || CS_Pause_Work.unk_00 != 0) {
                 r = vib_req_tbl__138 + w[1] * 0xC;
                 w[0] = *(s32 *)r;
                 if (vib_connect_ck(i, 0) != 0) {

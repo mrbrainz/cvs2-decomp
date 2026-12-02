@@ -28,7 +28,7 @@ __attribute__((weak)) void shock_set(PLW *atk, PLW *def) {
     def->unk_185 = atk->dir;
     k = (s8)def->hit_atk->unk_0B[0];
     if (k == 4) {
-        if (atk->unk_202 >= 25) def->unk_18B = 5;
+        if (atk->target_dist >= 25) def->unk_18B = 5;
         def->unk_185 = def->pos_x < atk->pos_x ? 0 : 1;
     } else if (k == 3) {
         def->unk_185 = atk->pos_x < def->pos_x ? 0 : 1;
@@ -118,29 +118,29 @@ __attribute__((weak)) void no_guard_set(PLW *atk, PLW *def) {
     s8 mode, reaction;
     if (!M2C_FIELD(Sys, s8 *, 0x115)) {
         M2C_FIELD(Sys, s8 *, 0x115) = def->unk_0AF + 1;
-        if (own->unk_549) M2C_FIELD(own->opp, s8 *, 0x543)++;
+        if (own->is_cpu) M2C_FIELD(own->opp, s8 *, 0x543)++;
     }
     dm_cnt_calc(own, def);
     M2C_FIELD(def, s8 *, 0x192) = 1;
     def->unk_1A6 = 0;
     if (def->unk_1AF && (s8)def->unk_3A4[3] >= 0) {
-        def->unk_15F = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
+        def->counter_hit = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
         pl_counter_sd(def);
     }
     if (!def->unk_1CF && def->unk_1D0 == 16) {
-        def->unk_15F = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
+        def->counter_hit = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
         pl_counter_sd(def);
     }
-    if (!def->unk_15F) {
-        mode = M2C_FIELD(Sys, s8 *, 0x14E + def->unk_548);
+    if (!def->counter_hit) {
+        mode = M2C_FIELD(Sys, s8 *, 0x14E + def->slot);
         if ((mode == 1 || (mode == 2 && !(Rnd() & 1))) &&
             def->unk_1CF != 1 && def->unk_1CF != 3) {
-            def->unk_15F = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
+            def->counter_hit = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
             pl_counter_sd(def);
         }
     }
     piyo_calc(def);
-    if (def->unk_144 < 0) { dm_calc_die(def); return; }
+    if (def->vital < 0) { dm_calc_die(def); return; }
     if (M2C_FIELD(Sys, u32 *, 0x120) < 300 && !M2C_FIELD(Sys, s16 *, 0x150) &&
         (M2C_FIELD(ab, s8 *, 0x13) || atk->unk_15A)) {
         M2C_FIELD(Sys, s16 *, 0x150) = 300;
@@ -150,9 +150,9 @@ __attribute__((weak)) void no_guard_set(PLW *atk, PLW *def) {
     M2C_FIELD(def, s8 *, 0x213) = M2C_FIELD(ab, s8 *, 0x17);
     if (M2C_FIELD(ab, s8 *, 0x1D)) slow_time_set(def, M2C_FIELD(ab, s8 *, 0x1D));
     mode = M2C_FIELD(ab, s8 *, 0x13);
-    if (mode == 2) { M2C_FIELD(def, s8 *, 0x213) = 1; Vib_req(def->unk_548, 5); }
-    if (mode == 1 || mode == 3) Vib_req(def->unk_548, 4);
-    if (mode == 0) Vib_req(def->unk_548, 3);
+    if (mode == 2) { M2C_FIELD(def, s8 *, 0x213) = 1; Vib_req(def->slot, 5); }
+    if (mode == 1 || mode == 3) Vib_req(def->slot, 4);
+    if (mode == 0) Vib_req(def->slot, 3);
     reaction = M2C_FIELD(ab, s8 *, 0x0D);
     /* Original table has 50 entries; invalid indices are a corrupt attack box. */
     if (def->unk_19A || def->unk_157) air_reaction[(u8)reaction](def);
@@ -172,13 +172,13 @@ __attribute__((weak)) void piyo_calc(PLW *def) {
     PLW *opp = def->opp;
     u8 amount = M2C_FIELD(ab, u8 *, 0x0C);
     s8 mode;
-    if ((s8)amount == -1 || def->unk_144 < 0) return;
+    if ((s8)amount == -1 || def->vital < 0) return;
     if (!amount && !(ab->level & 0x80)) {
         mode = M2C_FIELD(ab, s8 *, 0x13);
         if (mode == 0 || mode == 1) amount = ab->level & 0x7F;
         else if (mode == 2 || mode == 3) amount = 0;
     }
-    if (def->unk_15F) amount = amount * 120 / 100;
+    if (def->counter_hit) amount = amount * 120 / 100;
     if (opp->unk_15A || M2C_FIELD(opp, s8 *, 0x1F6) || M2C_FIELD(opp, u8 *, 0x1AE) ||
         M2C_FIELD(def, s8 *, 0x18C)) return;
     M2C_FIELD(def, u8 *, 0x19E) += (s8)amount;
@@ -198,13 +198,13 @@ extern s16 vital_total[2];
 /* 0x1484F0..0x148610: combo count saturates only at exactly 100; record
    announcement requires a new maximum >= 5 and elapsed time strictly > 300. */
 __attribute__((weak)) void dm_cnt_calc(PLW *atk, PLW *def) {
-    if (def->unk_184 == 100) return;
-    if (!def->unk_184 || def->unk_187 == -1) vital_total[def->unk_548] = 0;
-    def->unk_184++;
+    if (def->combo_cnt == 100) return;
+    if (!def->combo_cnt || def->unk_187 == -1) vital_total[def->slot] = 0;
+    def->combo_cnt++;
     combo_nando(def);
-    if (M2C_FIELD(atk, u8 *, 0x191) >= def->unk_184) return;
-    M2C_FIELD(atk, u8 *, 0x191) = def->unk_184;
-    if (def->unk_184 < 5 || M2C_FIELD(Sys, s16 *, 0x150) ||
+    if (M2C_FIELD(atk, u8 *, 0x191) >= def->combo_cnt) return;
+    M2C_FIELD(atk, u8 *, 0x191) = def->combo_cnt;
+    if (def->combo_cnt < 5 || M2C_FIELD(Sys, s16 *, 0x150) ||
         M2C_FIELD(Sys, u32 *, 0x120) <= 300) return;
     M2C_FIELD(Sys, s16 *, 0x150) = 300;
     if (M2C_FIELD(Sys, s8 *, 0x30) == 64 || player_work[0].unk_1F7 ||

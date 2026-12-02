@@ -1732,7 +1732,7 @@ static void gr_face_rewrite(PLW *wk, u8 arg1) {
     M2C_FIELD(wk, f32 *, 0x104) = 64.0f * (lo / 4) / 256.0f;
     wk->unk_088 = wk->vel_x + (s8)(arg1 / 16);
     wk->unk_02C = model_work + 0x40;
-    wk->unk_001 = arg1;
+    wk->char_id = arg1;
 }
 
 extern u8 face_hide_x[];

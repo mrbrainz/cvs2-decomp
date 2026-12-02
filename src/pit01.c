@@ -24,7 +24,7 @@ void Pit01_set(PLW *arg0) {
         M2C_FIELD(w, PLW **, 0x14) = arg0;
         M2C_FIELD(w, s32 *, 0x28) |= 0x401;
         M2C_FIELD(w, s8 *, 0x23) = i;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
         M2C_FIELD(w, PLW **, 0x18) = arg0;
         *(V3 *)(w + 0x48) = *(V3 *)vec0;
     }
@@ -35,7 +35,7 @@ void Pit01_set(PLW *arg0) {
         M2C_FIELD(w, PLW **, 0x14) = arg0;
         M2C_FIELD(w, s32 *, 0x28) |= 0x401;
         M2C_FIELD(w, s8 *, 0x23) = 4;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
         M2C_FIELD(w, s8 *, 0x21) = i;
         M2C_FIELD(w, PLW **, 0x18) = arg0;
         *(V3 *)(w + 0x48) = *(V3 *)vec0;
@@ -50,19 +50,19 @@ void Pit01_set(PLW *arg0) {
         if (w == 0) return;
         M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv01;
         M2C_FIELD(w, s32 *, 0x28) |= 1;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
         M2C_FIELD(w, s8 *, 0x23) = 0;
         M2C_FIELD(w, s8 *, 2) = 1;
-        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->unk_548 * 6 + 0x32);
+        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->slot * 6 + 0x32);
         M2C_FIELD(w, u8 **, 0x2C) = model_work + 0x40;
         w = (u8 *)Pull_work(0, 5, 1);
         if (w == 0) return;
         M2C_FIELD(w, void **, 0x10) = (void *)pit01_mv01;
         M2C_FIELD(w, s32 *, 0x28) |= 1;
-        M2C_FIELD(w, s8 *, 0x20) = arg0->unk_548;
+        M2C_FIELD(w, s8 *, 0x20) = arg0->slot;
         M2C_FIELD(w, s8 *, 0x23) = 1;
         M2C_FIELD(w, s8 *, 2) = 1;
-        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->unk_548 * 6 + 0x33);
+        M2C_FIELD(w, s16 *, 0x88) = i * 2 + (arg0->slot * 6 + 0x33);
         M2C_FIELD(w, u8 **, 0x2C) = model_work + 0x40;
     }
     w = (u8 *)Pull_work(0, 6, 1);
@@ -71,11 +71,11 @@ void Pit01_set(PLW *arg0) {
     M2C_FIELD(w, PLW **, 0x14) = arg0;
     M2C_FIELD(w, s32 *, 0x28) |= 1;
     M2C_FIELD(w, s8 *, 0x23) = 0;
-    t = arg0->unk_548;
+    t = arg0->slot;
     M2C_FIELD(w, s8 *, 0x20) = t;
     M2C_FIELD(w, s8 *, 0x21) = t;
-    M2C_FIELD(w, s8 *, 1) = arg0->unk_001;
-    M2C_FIELD(w, s8 *, 7) = arg0->unk_1E9;
+    M2C_FIELD(w, s8 *, 1) = arg0->char_id;
+    M2C_FIELD(w, s8 *, 7) = arg0->groove;
 }
 
 static void pit01_02();
@@ -115,7 +115,7 @@ static void pit01_00(s32 arg0, s32 arg1) {
     wk = (PLW *)arg0;
     pl = (PLW *)arg1;
 
-    r = (f32)pl->unk_144 / (f32)pl->unk_148;
+    r = (f32)pl->vital / (f32)pl->vital_max;
     ((PIT_W *)arg0)->f104 = 0.0f;
     t = 1.0f - r;
     ((PIT_W *)arg0)->f100 = 0.5f * t;
@@ -141,15 +141,15 @@ static void pit01_00(s32 arg0, s32 arg1) {
         if (r <= 0.25) {
             ((PIT_W *)wk)->f104 = -0.015f;
         }
-        if (pl->unk_1E9 != 3) {
+        if (pl->groove != 3) {
             return;
         }
-        if (pl->unk_144 > pl->unk_246) {
+        if (pl->vital > pl->unk_246) {
             return;
         }
         wk->unk_004 = wk->unk_004 + 1;
     case 2:
-        if (pl->unk_144 > pl->unk_246) {
+        if (pl->vital > pl->unk_246) {
             if (r <= 0.75) {
                 ((PIT_W *)wk)->f104 = -0.005f;
             }
@@ -431,7 +431,7 @@ void pit01_mv02_c0(void *arg0) {
     s32 t;
 
     if (wk->f20 == 0) {
-        if (p14->unk_1E2 >= 0x38) {
+        if (p14->sp_gauge >= 0x38) {
             wk->f2 = 1;
             wk->f88 = ((wk->f21 != 0) ? 0xA : 0) + 0x50;
             wk->f2C = model_work + 0x40;
@@ -440,7 +440,7 @@ void pit01_mv02_c0(void *arg0) {
         wk->f2 = 0;
         return;
     }
-    n = p14->unk_1E2 / 56;
+    n = p14->sp_gauge / 56;
     if (n == 0) {
         wk->f2 = 0;
         return;
@@ -627,7 +627,7 @@ void pit01_mv02_p1(PLW *wk) {
         wk->unk_02C = model_work + 0x40;
         break;
     case 1:
-        temp_a1 = temp_a3->unk_1E2;
+        temp_a1 = temp_a3->sp_gauge;
         if (temp_a1 >= 0xC0) {
             wk->unk_004 = temp_a2 + 1;
             M2C_FIELD(wk, f32 *, 0x100) = 0.0f;
@@ -640,7 +640,7 @@ void pit01_mv02_p1(PLW *wk) {
         M2C_FIELD(wk, f32 *, 0x100) = 0.5f * (1.0f - ((f32) temp_a1 / 192.0f));
         break;
     case 2:
-        if (temp_a3->unk_1E2 < 0xC0) {
+        if (temp_a3->sp_gauge < 0xC0) {
             wk->unk_004 = 0;
             M2C_FIELD(wk, f32 *, 0x100) = 0.5f;
             M2C_FIELD(wk, s32 *, 0x104) = 0;
@@ -669,7 +669,7 @@ void pit01_mv02_s0(PLW *wk) {
     case 0:
         wk->unk_002 = 1;
     case 1:
-        if (temp_a3->unk_208 != 0) {
+        if (temp_a3->max_timer != 0) {
             wk->unk_088 = temp_t0 + 0x7D;
             wk->unk_02C = model_work + 0x40;
             wk->unk_004 = wk->unk_004 + 1;
@@ -679,7 +679,7 @@ void pit01_mv02_s0(PLW *wk) {
         wk->unk_02C = model_work + 0x40;
         return;
     case 2:
-        if (temp_a3->unk_208 == 0) {
+        if (temp_a3->max_timer == 0) {
             wk->unk_004 = 1;
         }
         break;
@@ -709,7 +709,7 @@ void pit01_mv02_s1(void *arg0) {
     s32 temp_t0;
     wk->f2 = 1;
     temp_t0 = (wk->f21 != 0) ? 0x80 : 0x7A;
-    temp_f0 = (f32) p14->unk_1E2 / 100.0f;
+    temp_f0 = (f32) p14->sp_gauge / 100.0f;
     wk->f48 = temp_f0;
     if (!(temp_f0 < 1.0f)) {
         wk->f48 = 1.0f;
@@ -867,10 +867,10 @@ void pit01_mv02_n1(void *arg0) {
     if (v == 0) {
         wk->f2 = 1;
         temp_t0 = (wk->f21 != 0) ? 0x90 : 0x86;
-        if (p14->unk_1E2 == 0xD8) {
+        if (p14->sp_gauge == 0xD8) {
             wk->f48 = 1.0f;
         } else {
-            temp_f0 = (f32)(p14->unk_1E2 % 72) / 72.0f;
+            temp_f0 = (f32)(p14->sp_gauge % 72) / 72.0f;
             wk->f48 = temp_f0;
             if (!(temp_f0 < 1.0f)) {
                 wk->f48 = 1.0f;
@@ -886,16 +886,16 @@ void pit01_mv02_n1(void *arg0) {
         }
     } else if ((s8)v == 1) {
         wk->f2 = 0;
-        if (p14->unk_208 != 0) {
+        if (p14->max_timer != 0) {
             wk->f2 = 1;
             wk->f88 = (wk->f21 != 0) ? 0x96 : 0x8C;
             wk->f2C = model_work + 0x40;
         }
     } else if (w4->v == 0) {
         wk->f2 = 0;
-        if (p14->unk_208 != 0) {
+        if (p14->max_timer != 0) {
             w4->v = w4->v + 1;
-            *(s16 *)((u8 *)wk + 0x1C) = p14->unk_208;
+            *(s16 *)((u8 *)wk + 0x1C) = p14->max_timer;
             wk->f88 = ((wk->f21 != 0) ? 0x96 : 0x8C) + 1;
             wk->f2C = model_work + 0x40;
             wk->f2 = 1;
@@ -904,9 +904,9 @@ void pit01_mv02_n1(void *arg0) {
                 wk->f30 = -wk->f30;
             }
         }
-    } else if (p14->unk_208 != 0) {
+    } else if (p14->max_timer != 0) {
         wk->f2 = 1;
-        wk->f48 = (f32)p14->unk_208 / (f32)*(s16 *)((u8 *)wk + 0x1C);
+        wk->f48 = (f32)p14->max_timer / (f32)*(s16 *)((u8 *)wk + 0x1C);
     } else {
         w4->v = 0;
     }
@@ -928,7 +928,7 @@ void pit01_mv02_k0(PLW *wk) {
             wk->unk_088 = off + 0x9C;
             wk->unk_02C = model_work + 0x40;
         case 1:
-            if (p->unk_208 == 0) {
+            if (p->max_timer == 0) {
                 break;
             }
             wk->unk_004++;
@@ -948,7 +948,7 @@ void pit01_mv02_k0(PLW *wk) {
             wk->unk_048 = 0.85f;
             wk->unk_04C = 0.85f;
         case 2:
-            if (p->unk_208 != 0) {
+            if (p->max_timer != 0) {
                 if (wk->timer != 0) {
                     wk->timer--;
                     wk->unk_048 += wk->unk_054;
@@ -972,7 +972,7 @@ void pit01_mv02_k0(PLW *wk) {
                 break;
             }
         case 3:
-            if (p->unk_208 != 0) {
+            if (p->max_timer != 0) {
                 wk->unk_048 += wk->unk_054;
                 wk->unk_04C += wk->unk_054;
                 if (--wk->timer <= 0) {
@@ -993,7 +993,7 @@ void pit01_mv02_k0(PLW *wk) {
         }
     } else if (wk->unk_004 == 0) {
         wk->unk_002 = 0;
-        if (p->unk_208 != 0) {
+        if (p->max_timer != 0) {
             wk->unk_002 = 0;
             wk->unk_004++;
             wk->timer = 0;
@@ -1004,7 +1004,7 @@ void pit01_mv02_k0(PLW *wk) {
             pl_k_stock_sd(p);
         }
     } else {
-        if (p->unk_208 == 0) {
+        if (p->max_timer == 0) {
             wk->unk_004 = 0;
             return;
         }
@@ -1033,10 +1033,10 @@ void pit01_mv02_k1(void *arg0) {
     s32 temp_t0;
     wk->f2 = 1;
     temp_t0 = (wk->f21 != 0) ? 0xA6 : 0x9A;
-    if (p14->unk_208 == 0) {
-        wk->f48 = (f32) p14->unk_1E2 / 72.0f;
+    if (p14->max_timer == 0) {
+        wk->f48 = (f32) p14->sp_gauge / 72.0f;
     } else {
-        wk->f48 = (f32) p14->unk_208 / 1080.0f;
+        wk->f48 = (f32) p14->max_timer / 1080.0f;
     }
     temp_f0 = wk->f48;
     if (!(temp_f0 < 1.0f)) {
@@ -1067,7 +1067,7 @@ void pit01_mv03(PLW *wk) {
         wk->unk_004++;
         wk->unk_002 = 1;
         wk->disp_flags |= 1;
-        m = p->unk_1E9;
+        m = p->groove;
         if (m == -1) {
             Push_work(wk);
             return;
@@ -1075,11 +1075,11 @@ void pit01_mv03(PLW *wk) {
         k = (u8)p->unk_1D7[0];
         if (k == 6 || k == 7) {
             v = (k - 6) * 2;
-            wk->unk_030 = pos_x_tbl__609[v + p->unk_548];
+            wk->unk_030 = pos_x_tbl__609[v + p->slot];
             wk->unk_088 = (u8)p->unk_1D7[0] + 0x5B;
             wk->unk_02C = model_work + 0x40;
         } else {
-            wk->unk_088 = mdl_tbl__608[(m << 1) + p->unk_548];
+            wk->unk_088 = mdl_tbl__608[(m << 1) + p->slot];
             wk->unk_02C = model_work + 0x40;
         }
     }

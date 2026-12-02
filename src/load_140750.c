@@ -60,7 +60,7 @@ void load_tex_player(PLW *wk) {
     } else {
         cpsprpltset((s32)(cd->unk_00[2] + pal * 0xC0), wk->disp_prio, 6);
     }
-    base = (u8 *)RAM_FREE_WORK_START + wk->unk_548 * 0x180000 + 0x200000;
+    base = (u8 *)RAM_FREE_WORK_START + wk->slot * 0x180000 + 0x200000;
     cd->anim = base + 0x150000;
     cd->hit = base + 0x15A000;
     em = base + 0x167000;
@@ -73,11 +73,11 @@ void load_tex_player(PLW *wk) {
     *(u8 **)&cd->unk_30[4] = em + ((s32 *)em)[5];
     *(u8 **)&cd->unk_30[8] = em + ((s32 *)em)[6];
     *(u8 **)&cd->unk_30[0xC] = em + ((s32 *)em)[7];
-    pl_mt[wk->unk_548].data = wk->data_base;
-    pl_mt[wk->unk_548].tex = wk->cd->unk_00[0];
-    pl_mt[wk->unk_548].pal = wk->cd->unk_00[1];
-    pl_mt[wk->unk_548].cache = MeltCache + wk->unk_548 * 0xC00;
-    flMeltTransChangeData(&pl_mt[wk->unk_548], wk->cd->unk_00[0], wk->cd->unk_00[1]);
+    pl_mt[wk->slot].data = wk->data_base;
+    pl_mt[wk->slot].tex = wk->cd->unk_00[0];
+    pl_mt[wk->slot].pal = wk->cd->unk_00[1];
+    pl_mt[wk->slot].cache = MeltCache + wk->slot * 0xC00;
+    flMeltTransChangeData(&pl_mt[wk->slot], wk->cd->unk_00[0], wk->cd->unk_00[1]);
 }
 
 M2C_UNK load_player_edit();
@@ -1134,10 +1134,10 @@ static void sel_face_reload(s32 arg0) {
 
     temp_a0 = &player_work[arg0];
     temp_a3 = temp_a0->unk_518[0x25];
-    temp_a2 = temp_a0->unk_001;
+    temp_a2 = temp_a0->char_id;
     var_a1 = temp_a2 + (temp_a3 * 0x30);
     if (var_a1 < 0x60) {
-        if (temp_a0->unk_548 == 1) {
+        if (temp_a0->slot == 1) {
             if (temp_a2 == 8) {
                 var_a1 = temp_a3 + 0x60;
             }

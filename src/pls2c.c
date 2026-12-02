@@ -20,8 +20,8 @@ s32 pls2c_set(PLW *arg0, s32 arg1, s32 arg2) {
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
         M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->slot;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s16 *, 0xA6) = (s16) arg0->disp_prio;
         M2C_FIELD(temp_v0, s8 *, 0xA5) = 1;
@@ -40,13 +40,13 @@ static void pls2c_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a2 = temp_v1->opp;
-    if (temp_a1 != temp_v1->unk_001) {
+    if (temp_a1 != temp_v1->char_id) {
         Push_work(wk, temp_a1, temp_a2);
         return;
     }
-    if ((u8)temp_a2->unk_1A4 == 0) {
+    if ((u8)temp_a2->super_freeze == 0) {
         pls2c_jmp_tbl__44[wk->unk_020](wk, temp_a1, temp_a2);
     }
 }

@@ -279,8 +279,8 @@ static void dm02_move_004(PLW *wk) {
         } else {
             wk->unk_004++;
             wk->disp_flags |= 0x4000;
-            wk->unk_001 = reader_pl_type(wk);
-            dm0204_uv_set(wk, wk->unk_001);
+            wk->char_id = reader_pl_type(wk);
+            dm0204_uv_set(wk, wk->char_id);
         }
     case 1:
         if ((s32)SelectWork.unk_0A < wk->timer) {
@@ -289,9 +289,9 @@ static void dm02_move_004(PLW *wk) {
         wk->unk_004++;
     case 2:
         t = reader_pl_type(wk);
-        if (wk->unk_001 != t) {
-            wk->unk_001 = t;
-            dm0204_uv_set(wk, wk->unk_001);
+        if (wk->char_id != t) {
+            wk->char_id = t;
+            dm0204_uv_set(wk, wk->char_id);
         }
         n = wk->unk_021;
         if (player_work[n].unk_518[0x15] == 2 && SelectWork.unk_16[n] == 0) {
@@ -312,9 +312,9 @@ static s32 reader_pl_type(PLW *wk) {
     p = &player_work[(u8) wk->unk_021];
     switch (p->unk_518[0x15]) {
     case 2:
-        switch (SelectWork.unk_16[p->unk_548]) {
+        switch (SelectWork.unk_16[p->slot]) {
         case 0:
-            return wk->unk_001;
+            return wk->char_id;
         case 1:
             return p->unk_518[4];
         case 2:
@@ -322,7 +322,7 @@ static s32 reader_pl_type(PLW *wk) {
         }
         break;
     case 3:
-        return p->unk_518[4 + SelectWork.unk_16[p->unk_548]];
+        return p->unk_518[4 + SelectWork.unk_16[p->slot]];
     }
     return p->unk_518[4];
 }
@@ -357,7 +357,7 @@ void dm02_move_005(PLW *wk) {
         wk->disp_flags |= 0x4000;
         dm0204_uv_set(wk, p->unk_518[4 + wk->unk_020]);
     case 1:
-        v = 3 - *(wk->unk_020 + (SelectWork.unk_16[p->unk_548] * 3 + (rank_demo_jmp__38 + 7 + p->unk_518[0x15] * 9)));
+        v = 3 - *(wk->unk_020 + (SelectWork.unk_16[p->slot] * 3 + (rank_demo_jmp__38 + 7 + p->unk_518[0x15] * 9)));
         if (wk->vel_x != v + 0x11) {
             wk->vel_x = v + 0x11;
             wk->unk_088 = wk->vel_x;
@@ -891,7 +891,7 @@ void dm02_move_012(PLW *wk) {
         break;
     case 3:
         wk->unk_004 += 1;
-        wk->unk_001 = SelectWork.unk_16[team];
+        wk->char_id = SelectWork.unk_16[team];
         wk->unk_054 = wk->unk_030;
         wk->step = 0;
         wk->timer = 0;
@@ -1008,7 +1008,7 @@ block_9:
         case 1:
             if ((s32) SelectWork.unk_0A >= wk->timer) {
                 wk->unk_004 += 1;
-                wk->unk_001 = SelectWork.unk_16[wk->unk_022];
+                wk->char_id = SelectWork.unk_16[wk->unk_022];
             case 2:
                 temp_a2 = wk->unk_022;
                 if (SelectWork.unk_18 & (1 << temp_a2)) {
@@ -1016,8 +1016,8 @@ block_9:
                     wk->unk_002 = 0;
                     break;
                 }
-                if (wk->unk_001 != SelectWork.unk_16[temp_a2]) {
-                    wk->unk_001 = SelectWork.unk_16[temp_a2];
+                if (wk->char_id != SelectWork.unk_16[temp_a2]) {
+                    wk->char_id = SelectWork.unk_16[temp_a2];
                     if (dm02_015_tbl[(u8) wk->unk_021] & (player_work[wk->unk_022].unk_4EC[2] | player_work[wk->unk_022].unk_4EC[8])) {
                         wk->unk_004 += 1;
                         wk->unk_002 = 1;
@@ -1104,7 +1104,7 @@ void dm02_move_017(PLW *wk) {
         wk->unk_004 = t + 1;
         wk->unk_002 = 1;
     case 1:
-        v = *(wk->unk_020 + (SelectWork.unk_16[p->unk_548] * 3 + (rank_demo_jmp__38 + 7 + p->unk_518[0x15] * 9)));
+        v = *(wk->unk_020 + (SelectWork.unk_16[p->slot] * 3 + (rank_demo_jmp__38 + 7 + p->unk_518[0x15] * 9)));
         if (wk->vel_x != v + 0x65) {
             wk->vel_x = v + 0x65;
             wk->unk_088 = wk->vel_x;
@@ -1430,14 +1430,14 @@ void dm02_00_set4(PLW *wk) {
         fa_temp_v0_30->v = -16.914f;
         fa_temp_v0_34->v = 0x408E9FBE;
         fa_temp_v0_38->v = 0xC20BFCEE;
-        if (wk->unk_548 != 0) {
+        if (wk->slot != 0) {
             fa_temp_v0_30->v += 33.828f;
         }
         *(struct set4_vec3 *)((u8 *)temp_v0 + 0x7C) = *(struct set4_vec3 *)dm02_ang_tbl;
         fa_temp_v0_1C->v = 0;
         fa_temp_v0_1E->v = 0;
         fa_temp_v0_23->v = 0xE;
-        fa_temp_v0_21->v = (s8) wk->unk_548;
+        fa_temp_v0_21->v = (s8) wk->slot;
         fa_temp_v0_22->v = 0;
         fa_temp_v0_28->v = 1;
     }

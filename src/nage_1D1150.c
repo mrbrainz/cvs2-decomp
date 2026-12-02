@@ -115,7 +115,7 @@ void nage_kami00(PLW *wk) {
         } else {
             catch_dm_calc3(wk, 0x6E);
         }
-        if ((temp_s0->unk_144 <= 0) || (wk->timer2 != 0)) {
+        if ((temp_s0->vital <= 0) || (wk->timer2 != 0)) {
             (*(u8 *)&wk->unk_3C5[0]) += 1;
             pl_char_set(wk, 2, 0x2F);
         }

@@ -17,14 +17,14 @@ void yasakazuki_set(PLW *wk) {
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = yasakazuki_move;
         M2C_FIELD(temp_v0, PLW **, 0x18) = temp_s1;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s1->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s1->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s1->char_id;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s1->slot;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) wk->unk_0AF;
         M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) wk->unk_15C;
         *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)wk + 0x3C);
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->unk_08C;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) wk->unk_142;
+        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) wk->strength;
         M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) wk->unk_15A;
         M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) wk->unk_023;
         M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
@@ -47,7 +47,7 @@ static void yasakazuki_move(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
-    if (wk->unk_001 != temp_a1->unk_001) {
+    if (wk->char_id != temp_a1->char_id) {
         Push_hitck(wk);
         return;
     }
@@ -67,7 +67,7 @@ void yasakazuki_int(PLW *wk) {
     s32 var_v1_2;
 
     wk->unk_004 += 1;
-    if (wk->unk_142 == 1) {
+    if (wk->strength == 1) {
         wk->timer = 4;
     } else {
         wk->timer = 8;
@@ -130,11 +130,11 @@ s32 pshl11_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = pshl11_set_tbl__78[arg1 & 0xFF];
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = arg0->unk_001;
-        temp_v0->unk_08C = arg0->unk_548;
+        temp_v0->char_id = arg0->char_id;
+        temp_v0->unk_08C = arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = arg0->unk_142;
+        temp_v0->strength = arg0->strength;
         temp_v0->unk_0AF = arg0->unk_0AF;
         temp_v0->unk_15C = arg0->unk_15C;
         temp_v0->unk_15A = arg0->unk_15A;
@@ -181,7 +181,7 @@ void pshl11_02_set(void *arg0, s32 arg1) {
 
 void pshl11_00_move();
 void pshl11_00_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -190,7 +190,7 @@ void pshl11_00_move(PLW *wk) {
 
 void pshl11_01_move();
 void pshl11_01_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -198,7 +198,7 @@ void pshl11_01_move(PLW *wk) {
 }
 
 static void pshl11_02_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -222,8 +222,8 @@ void pshl11_00_int(PLW *wk) {
     wk->unk_156 = 1;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);
-    wk->vel_x = pshl11_00_spd_tbl[wk->unk_142];
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->strength);
+    wk->vel_x = pshl11_00_spd_tbl[wk->strength];
     wk->vel_y = 0;
     if (temp_s0->dir == 0) {
         wk->vel_x = -wk->vel_x;
@@ -268,7 +268,7 @@ void pshl11_01_int(PLW *wk) {
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
-    wk->vel_x = pshl11_01_spd_tbl[wk->unk_142];
+    wk->vel_x = pshl11_01_spd_tbl[wk->strength];
     wk->vel_y = 0;
     if (temp_s0->dir == 0) {
         wk->vel_x = -wk->vel_x;
@@ -288,7 +288,7 @@ void pshl11_01_int(PLW *wk) {
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->timer = ((s16 *)pshl11_01_time_tbl)[wk->unk_142];
+    wk->timer = ((s16 *)pshl11_01_time_tbl)[wk->strength];
     wk->unk_002 = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
@@ -472,7 +472,7 @@ void pshl11_01_die0(PLW *wk);
 void pshl11_01_die0(PLW *wk) {
     wk->unk_002 = 0;
     wk->unk_004 += 1;
-    if (wk->unk_142 == 0) {
+    if (wk->strength == 0) {
         pshl11_02_set(wk, 0);
         return;
     }
@@ -523,7 +523,7 @@ void pshl11_02_die0(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         if (((u8) temp_a3->unk_186[0] == 9) && (temp_a3->unk_187 == 0x25) && (temp_v0 = p[4], (temp_v0 == 0))) {
             p[4] = temp_v0 + 1;
-            switch (wk->unk_142) {
+            switch (wk->strength) {
             case 0:
                 temp_a3->timer2 = 3;
                 break;

@@ -224,7 +224,7 @@ void port_test_serifu_real(int *checks, int *fails) {
             int j;
             for (j = 0; j < (int)sizeof(sched_pal[chain]); j += 2) *(u16 *)&sched_pal[chain][j] = (u16)(0x0100 * (chain + 1) + j);
             sched_cd[chain].unk_00[2] = sched_pal[chain];
-            w->cd = &sched_cd[chain]; w->unk_548 = chain; w->disp_prio = 2 + chain * 4; w->unk_001 = 1; w->unk_002 = 1;
+            w->cd = &sched_cd[chain]; w->slot = chain; w->disp_prio = 2 + chain * 4; w->char_id = 1; w->unk_002 = 1;
             M2C_FIELD(w, u8 *, 0x18A) = chain + 1;
         }
         player_sys = middle_sys = fog_p0 = fog_p1 = stage_gate = hit_gate = work_gate = -1;
@@ -299,7 +299,7 @@ void port_test_serifu_real(int *checks, int *fails) {
             }
             verify(want0, "real check: auto_grd_timer clear/set/decrement", scenario, checks, fails);
             verify(player_work[0].hit_atk == 0 && player_work[1].hit_atk == 0 && player_work[0].hit_from == 0 && player_work[1].hit_from == 0
-                   && player_work[0].unk_15F == 0 && player_work[1].unk_15F == 0 && player_work[0].unk_17C[6] == 0 && player_work[1].unk_17C[6] == 0
+                   && player_work[0].counter_hit == 0 && player_work[1].counter_hit == 0 && player_work[0].unk_17C[6] == 0 && player_work[1].unk_17C[6] == 0
                    && player_work[0].unk_250 == 0 && player_work[1].unk_250 == 0, "real check: per-tick PLW clears", scenario, checks, fails);
             ++scenario;
         }

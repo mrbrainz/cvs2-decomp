@@ -28,7 +28,7 @@ void CpuHereCheck(PLW *wk) {
             return;
         }
         stage_type = M2C_FIELD(Sys, s8 *, 0x180);
-    } else if (Sys->unk_000[2] == 2 && Sys->unk_03B[0xB] == 0 && Sys->unk_03B[0xD6] != -1 && Sys->unk_03B[0xC8] != 3 && Sys->unk_13F[9] == 0 && wk->unk_518[0x17] == 4 && wk->unk_549 == 0 && !(flags & 0x40) && wk->unk_518[0x2D] == 0 && wk->unk_518[0x2B] < 6 && Sys->unk_13F[wk->unk_548 + 0x3B] < 3) {
+    } else if (Sys->unk_000[2] == 2 && Sys->unk_03B[0xB] == 0 && Sys->unk_03B[0xD6] != -1 && Sys->unk_03B[0xC8] != 3 && Sys->unk_13F[9] == 0 && wk->unk_518[0x17] == 4 && wk->is_cpu == 0 && !(flags & 0x40) && wk->unk_518[0x2D] == 0 && wk->unk_518[0x2B] < 6 && Sys->unk_13F[wk->slot + 0x3B] < 3) {
         temp_v0 = wk->unk_518[0x2C];
         if (temp_v0 == 0) {
             M2C_FIELD(Sys, s8 *, 0x17E) = Rnd() & 3;
@@ -89,7 +89,7 @@ void BossBattleCheck(PLW *wk) {
     p = &player_work[who];
     if (p->unk_518[2] != 0) return;
     if (Sys->unk_03B[0xC5] != 4) return;
-    if (p->unk_549 != 0) return;
+    if (p->is_cpu != 0) return;
     flags = p->unk_54B[0];
     if ((flags & 2) != 0) return;
     t1 = flags & 1;
@@ -101,7 +101,7 @@ void BossBattleCheck(PLW *wk) {
     if (sum >= 0x16E360U) {
         n += 1;
     }
-    sel = p->unk_548;
+    sel = p->slot;
     t2 = Sys->unk_13F[sel + 0xD];
     if (t2 > 0) {
         n += 1;

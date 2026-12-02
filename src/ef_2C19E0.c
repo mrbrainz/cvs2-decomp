@@ -20,11 +20,11 @@ void ef_hit_set(PLW *wk) {
     x = wk->hit_mark_x;
     y = wk->hit_mark_y;
     ok = 1;
-    if ((u8)opp->unk_196[0] == 0 && opp->unk_001 == 8) {
+    if ((u8)opp->unk_196[0] == 0 && opp->char_id == 8) {
         ok = 0;
     }
     if (ok != 0 && ((k = atk->unk_0F) == 6 || k == 0x15 || (u32)(k - 7) < 2U)) {
-        if (wk->unk_15F != 0) {
+        if (wk->counter_hit != 0) {
             ef_hit_comn(wk, x, y, 2, 6);
             for (i = 0; i < 3; i++) {
                 ef_hit_comn(wk, x, y, 3, i + 0xE);
@@ -53,7 +53,7 @@ void ef_hit_set(PLW *wk) {
     if (atk->kind > 0) {
         ef_hit_comn(wk, x, y, 2, 7);
     }
-    if (wk->unk_15F != 0) {
+    if (wk->counter_hit != 0) {
         ef_hit_comn(wk, x, y, 2, 6);
     }
     hit_efct_set(wk, x, y);
@@ -69,7 +69,7 @@ void ef_phit_set(PLW *arg0, s16 arg1, s16 arg2) {
     arg2 = arg2 + arg0->pos_y;
     ef_hit_comn(arg0, arg1, arg2, 0, 0);
     ef_hit_comn(arg0, arg1, arg2, 1, 3);
-    if (arg0->unk_15F != 0) {
+    if (arg0->counter_hit != 0) {
         ef_hit_comn(arg0, arg1, arg2, 2, 6);
     }
 }
@@ -413,8 +413,8 @@ static void hit_efct_set(PLW *wk, s16 arg1, s16 arg2) {
             }
             M2C_FIELD(p, void **, 0x10) = (void *)set02_ef_move;
             M2C_FIELD(p, void **, 0x18) = wk;
-            M2C_FIELD(p, s8 *, 1) = wk->unk_001;
-            M2C_FIELD(p, s8 *, 0x8C) = wk->unk_548;
+            M2C_FIELD(p, s8 *, 1) = wk->char_id;
+            M2C_FIELD(p, s8 *, 0x8C) = wk->slot;
             M2C_FIELD(p, s32 *, 0x28) = 0;
             M2C_FIELD(p, s8 *, 0x20) = i;
             M2C_FIELD(p, s8 *, 0x21) = j;

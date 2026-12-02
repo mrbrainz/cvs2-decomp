@@ -36,15 +36,15 @@ void ef_zanzo_set(s32 arg0, s32 arg1) {
             }
             M2C_FIELD(temp_v0, s32 *, 0x10) = add_tbl__38[arg1];
             M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-            M2C_FIELD(temp_v0, s8 *, 1) = (s8) wk->unk_001;
-            M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->unk_548;
+            M2C_FIELD(temp_v0, s8 *, 1) = (s8) wk->char_id;
+            M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->slot;
             M2C_FIELD(temp_v0, u8 *, 0x8E) = (u8) f8e->v;
             M2C_FIELD(temp_v0, s8 *, 2) = 0;
             M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
             M2C_FIELD(temp_v0, s8 *, 0x23) = var_s0;
             M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-            M2C_FIELD(temp_v0, u8 *, 0x8F) = (u8) wk->unk_142;
-            temp_v1 = wk->unk_1E9;
+            M2C_FIELD(temp_v0, u8 *, 0x8F) = (u8) wk->strength;
+            temp_v1 = wk->groove;
             switch (temp_v1) {
             case -1:
             case 0:
@@ -284,7 +284,7 @@ s32 ef_zanzo_int(arg0)
     arg0->dir = own->dir;
     arg0->frm_time = (2 - arg0->unk_023) * dt_tbl[arg0->unk_020].n;
     arg0->unk_002 = 0;
-    init_pl_bak_data(own->unk_548, arg0->unk_020);
+    init_pl_bak_data(own->slot, arg0->unk_020);
 }
 
 static void ef_zanzo_mov();
@@ -476,7 +476,7 @@ typedef struct PB { s16 x, y, z, d; struct PB *next; } PB;
 extern PB *pl_bak_ptr[][2];
 static void ef_get_pl_data(PLW *wk) {
     PLW *own = wk->owner;
-    u16 p = own->unk_548;
+    u16 p = own->slot;
     if (wk->unk_023 == 0) {
         pl_bak_ptr[p & 0xFFFF][wk->unk_023]->x = own->pos_x;
         pl_bak_ptr[p & 0xFFFF][wk->unk_023]->y = own->pos_y;

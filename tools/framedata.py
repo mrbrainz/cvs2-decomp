@@ -85,6 +85,7 @@ def char_labels(ch):
     tu = f"pl{ch:02x}"
     sp_ids = {}  # special id (PLW+0x200) -> input checker name
     sp_inputs = {}  # special id -> inputs of every checker that sets it (D56)
+    sp_super = {}  # special id -> its checker starts a super (pl_super_set)
     for path in asm_glob(f"{tu}*/*.s"):  # input checkers: cmd_*_ck, or com_* (pl02 and others)
         with open(path) as f:
             text = f.read()
@@ -106,6 +107,7 @@ def char_labels(ch):
                 base = re.sub(r"_[0-9A-F]{8}$", "", path.split("/")[-1][:-2])  # cmd_<name>_ck[_ADDR]
                 sp_ids.setdefault(v, re.sub(r"^(cmd|com)_|_ck$", "", base))
                 sp_inputs.setdefault(v, []).append(inp)
+                sp_super[v] = sp_super.get(v, False) or "pl_super_set" in text
     # special id -> handler, from the jump table plNN_special indexes with PLW+0x200
     handler_ids = {}
     syms = {name: address for name, address, _ in iter_symbols()}
@@ -120,6 +122,7 @@ def char_labels(ch):
                 break
             handler_ids.setdefault(fn, []).append(sid)
             sid += 1
+    sp_names = cmdlist_names(ch, sp_inputs, sp_super)  # D57: special id -> official names
     out = {}
 
     def handler_ids_of(fn):  # plNN_spX + step digit; tables with 2-digit entries (pl0d_sp00 + step)
@@ -135,6 +138,11 @@ def char_labels(ch):
         return fn
     DESCRIBE[ch] = describe
     inputs = INPUTS[ch] = {}
+    names = MOVE_NAMES[ch] = {}
+
+    def ids_name(fn):
+        vals = [x for i in handler_ids_of(fn) for x in sp_names.get(i, [])]
+        return " / ".join(dict.fromkeys(vals)) or None
 
     def ids_input(fn):  # inputs of the checkers that set the ids reaching handler fn
         vals = [x for i in handler_ids_of(fn) for x in sp_inputs.get(i, [])]
@@ -146,7 +154,7 @@ def char_labels(ch):
         for kd, _ in values(kind):
             for n, st in values(no):
                 if (kd, n) not in out:
-                    inputs[(kd, n)] = ids_input(fn)
+                    inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn)
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
     for path in asm_glob(f"{tu}*/*.s"):
@@ -178,7 +186,7 @@ def char_labels(ch):
         for kd, _ in (values(kind) if kind else [(2, "")]):
             for n in vals:
                 if (kd, n) not in out:
-                    inputs[(kd, n)] = ids_input(fn)
+                    inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn)
                 out.setdefault((kd, n), what)
     return out
 
@@ -309,6 +317,120 @@ def _syms():
     return {name: address for name, address, _ in iter_symbols()}
 
 
+# D57 move names: the game's own command list (training menu COMMAND LIST), cmdlistNN in the ELF:
+# 20-byte entries {name *, input *, 0, 0, kind} (kind 0xFF = special, else a super), NULL-name ended.
+# Strings mix ASCII runs (between 0xFF bytes), arrow/button glyphs and Shift-JIS letters (82 6B = L).
+# Names are read at export time and never stored in the repo (disc-derived).
+CMD_GLYPH = {0x93: "236", 0x96: "41236", 0x98: "623", 0x97: "360", 0xB3: "214", 0xB6: "63214",
+             0xB8: "421", 0xB4: "64", 0x90: "2", 0x91: "6", 0x92: "3", 0xB1: "4", 0xB2: "1", 0xD0: "8",
+             0xD2: "9", 0x99: "P", 0x9A: "K"}
+CMD_SJIS = {0x8267: "H", 0x826B: "L", 0x826C: "M", 0x81A8: " -> "}
+
+
+def _cmdlist_text(v):
+    d = _elf()
+    o = elf_offset(d, v)
+    b, out, txt = d[o:d.index(b"\0", o)], [], False
+    i = 0
+    while i < len(b):
+        c = b[i]
+        if c == 0xFF:
+            txt = not txt
+        elif c in (0x81, 0x82) and i + 1 < len(b):
+            out.append(CMD_SJIS.get(c << 8 | b[i + 1], "?"))
+            i += 1
+        elif txt or c < 0x80:
+            out.append(chr(c))
+        else:
+            out.append(CMD_GLYPH.get(c, "?"))
+        i += 1
+    return "".join(out).strip()
+
+
+@functools.lru_cache(None)
+def cmdlist(ch):
+    """[(name, input text, is_super)] from cmdlistNN, in the game's order."""
+    a, res = _syms().get(f"cmdlist{ch:02x}"), []
+    for i in range(64 if a else 0):
+        w = struct.unpack_from("<5I", _elf(), elf_offset(_elf(), a + 20 * i))
+        if not w[0]:
+            break
+        res.append((_cmdlist_text(w[0]), _cmdlist_text(w[1]) if w[1] else "", w[4] != 0xFF))
+    return res
+
+
+def _norm_input(s):
+    """Comparable form: digits + P/K/PP/KK (+r for rapid); 720 = 360360; a final 7/9 = 8."""
+    s = s.replace("[", "").replace("]", "").replace("720", "360360").replace(" (rapid)", "r")
+    s = s.replace("+", "").replace(" ", "")
+    s = re.sub(r"[79]([PK])", r"8\1", s)
+    return s
+
+
+def _cmdlist_keys(text):
+    s = re.sub(r"\(?(In air|Near an opponent|With a claw)\)?", "", text)
+    s = re.sub(r"Charge (\d),", r"\1", s)
+    s = re.sub(r"\(Chargeable\)|\(Chain up to 3 times\)|, then press .*|simultaneous(ly)?|\s{2,}.*", "", s)
+    s = s.replace("Taunt", "Start")
+    if re.fullmatch(r"\s*[LMH][PK](,\s*([LMH][PK]|\d))+\s*", s):  # button sequence (Shungokusatsu)
+        return {s.replace(",", "").replace(" ", "")}
+    m = re.match(r"\s*Press ([PK])\1* rapidly", s) or re.match(r"\s*Press ([PK])\1\1? ", s + " ")
+    if m:
+        return {m.group(1) + ("r" if "rapidly" in s else m.group(1))}
+    s = s.replace(" ", "").replace("+", "")
+    alt = re.match(r"(\d+)\((\d+)\)([LMH]?[PK]+)(?:\(([LMH]?[PK]+)\))?$", s)
+    if alt:
+        a, b, x, y = alt.groups()
+        return {_norm_input(dg + re.sub("[LMH]", "", z)[:2]) for dg in (a, b) for z in (x, y or x)}
+    m = re.match(r"(\d*)Start$", s)
+    if m:
+        return {m.group(1) + "Start"}
+    m = re.match(r"(\d*)[LMH]?([PK]+)", s)
+    return {_norm_input(m.group(1) + m.group(2)[:2])} if m else set()
+
+
+def cmdlist_names(ch, sp_inputs, sp_super):
+    """special id -> [official names]: a cmdlist entry names the ids whose input (either notation)
+    equals the entry's; failing that, the one unnamed id of the same kind (special/super) and button
+    whose motion is a subsequence of the entry's or the other way round, closest in length."""
+    forms, named = {}, {}  # all notations / the helper-name notation only
+    for i, ins in sp_inputs.items():
+        if None in ins:
+            continue
+        forms[i] = {_norm_input(a) for x in ins for form in x for a in form.split(" / ")}
+        named[i] = {_norm_input(a) for x in ins for a in x[0].split(" / ")}
+    names, left = {}, []
+    for name, text, sup in cmdlist(ch):
+        keys = _cmdlist_keys(text)
+        # the name notation first: 236236P is checked as 23623P, which is also a real 23623P super
+        hit = [i for i, f in named.items() if f & keys and sp_super.get(i, False) == sup] or \
+              [i for i, f in forms.items() if f & keys and sp_super.get(i, False) == sup]
+        for i in hit:
+            names.setdefault(i, []).append(re.sub(r"^\((Air|In air)\) ", "", name))
+        if not hit and keys:
+            left.append((name, keys, sup))
+
+    def subseq(a, b):
+        it = iter(b)
+        return all(c in it for c in a)
+    for name, keys, sup in left:
+        best = []
+        for i, f in forms.items():
+            if i in names or sp_super.get(i, False) != sup:
+                continue
+            for a in f:
+                for k in keys:
+                    da, dk = re.match(r"\d*", a).group(), re.match(r"\d*", k).group()
+                    if a[len(da):] == k[len(dk):] and da and dk and da[0] == dk[0] and da[-1] == dk[-1] \
+                            and (subseq(da, dk) or subseq(dk, da)):
+                        best.append((abs(len(da) - len(dk)), i))
+        best.sort()
+        if best and (len(best) == 1 or best[0][0] < best[1][0] or best[0][1] == best[1][1]):
+            names.setdefault(best[0][1], []).append(re.sub(r"^\((Air|In air)\) ", "", name))
+    return names
+
+
+MOVE_NAMES = {}  # ch -> (kind, no) -> official name (filled by char_labels)
 INPUTS = {}  # ch -> (kind, no) -> input (filled by char_labels)
 NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j.") + v.split()[-1]
              for k, v in NML.items()}  # close/far 5X, crouch 2X, neutral jump nj.X, diagonal jump j.X
@@ -397,14 +519,15 @@ def all_labels():
     try:
         with open(CACHE, "rb") as f:
             c = pickle.load(f)
-        if c["key"] == key and "input" in c:
+        if c["key"] == key and "name" in c:
             return c
     except Exception:
         pass
-    c = {"key": key, "char": {}, "list": {}, "input": {}}
+    c = {"key": key, "char": {}, "list": {}, "input": {}, "name": {}}
     for ch in range(len(NAMES)):
         c["char"][ch] = char_labels(ch)
         c["input"][ch] = INPUTS[ch]  # filled by char_labels (D56)
+        c["name"][ch] = MOVE_NAMES[ch]  # filled by char_labels (D57)
         c["list"][ch] = list_labels(ch)  # uses DESCRIBE[ch] from char_labels
     c["shared"] = shared_labels()
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)

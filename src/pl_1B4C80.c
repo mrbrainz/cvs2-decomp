@@ -58,7 +58,7 @@ void sel_init(PLW *wk) {
         }
         pl->unk_518[4 + i] = -1;
         pl->unk_518[0xC + i] = -1;
-        pl->unk_001 = 0;
+        pl->char_id = 0;
         SelectWork.unk_16[0] = 0;
         break;
     case 2:
@@ -75,7 +75,7 @@ void sel_init(PLW *wk) {
         }
         pl->unk_518[4 + i] = -1;
         pl->unk_518[0xC + i] = -1;
-        pl->unk_001 = pl->unk_518[4] = 0x10;
+        pl->char_id = pl->unk_518[4] = 0x10;
         SelectWork.unk_16[1] = 0;
         break;
     case 3:
@@ -83,7 +83,7 @@ void sel_init(PLW *wk) {
         for (j = 0; j < 2; j++) {
             SelectWork.unk_06[j] = 0;
             pl->unk_518[0x15] = 1;
-            if (SelectWork.unk_1B != 1 || !(SelectWork.unk_1C & (1 << pl->unk_548))) {
+            if (SelectWork.unk_1B != 1 || !(SelectWork.unk_1C & (1 << pl->slot))) {
                 pl->unk_518[0x14] = 0;
             }
             pl->unk_518[0x25] = 0;
@@ -97,10 +97,10 @@ void sel_init(PLW *wk) {
             pl->unk_518[0xC + i] = -1;
             pl++;
         }
-        player_work[0].unk_001 = 0;
+        player_work[0].char_id = 0;
         SelectWork.unk_16[0] = 0;
         SelectWork.unk_16[1] = 0;
-        player_work[1].unk_001 = 0x10;
+        player_work[1].char_id = 0x10;
         player_work[0].unk_518[4] = 0;
         player_work[1].unk_518[4] = 0x10;
         break;
@@ -389,8 +389,8 @@ void pl_sel_init2(PLW *wk) {
         SelectWork.unk_1D[1] = 0;
         SelectWork.unk_14[1] = 0xFF;
     }
-    player_work[0].unk_001 = player_work[0].unk_518[4];
-    player_work[1].unk_001 = player_work[1].unk_518[4];
+    player_work[0].char_id = player_work[0].unk_518[4];
+    player_work[1].char_id = player_work[1].unk_518[4];
     cursor_point[0][0] = 0x60;
     cursor_point[0][1] = 0xE0;
     cursor_point[1][0] = 0x200;
@@ -759,21 +759,21 @@ void sel_exit(PLW *wk) {
 extern SELECT_WORK SelectWork;
 extern void (*pl_sel_grv_sub_jmp__471[])(PLW *);
 static void pl_select_grv_sub(PLW *wk) {
-    pl_sel_grv_sub_jmp__471[SelectWork.unk_04[wk->unk_548]](wk);
+    pl_sel_grv_sub_jmp__471[SelectWork.unk_04[wk->slot]](wk);
 }
 
 s8 player_face_type_check();
 void pl_sel_sub_grv_ck(PLW *wk);
 void pl_sel_sub_grv_ck(PLW *wk) {
-    s8 temp_a2 = wk->unk_548;
+    s8 temp_a2 = wk->slot;
     SYS *sys = Sys;
     if (sys->unk_03B[0xC9] & (1 << temp_a2)) {
         *((u8 *)&SelectWork.unk_04[0] + temp_a2) += 1;
         return;
     }
     ((u8 *)&SelectWork.unk_04[0])[temp_a2] = 2;
-    if (sys->unk_03B[0xC8] & (1 << wk->unk_548)) {
-        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14], temp_a2, sys);
+    if (sys->unk_03B[0xC8] & (1 << wk->slot)) {
+        wk->unk_518[0x25] = player_face_type_check(wk->slot, wk->unk_518[0x14], temp_a2, sys);
     }
 }
 
@@ -809,37 +809,37 @@ void pl_sel_sub_grb(PLW *wk) {
     }
     if (wk->unk_518[0x14] != temp_a1) {
         reload_flag |= wk->unk_4B3[0x25] + 4;
-        CpSnd_sl_vo_Req((wk->unk_548 * 4) & 0xFF, 8, 0);
+        CpSnd_sl_vo_Req((wk->slot * 4) & 0xFF, 8, 0);
     }
     if ((*(u16 **)(wk->unk_4B3 + 0x39))[2] & 0x8770) {
-        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
-        p = (u8 *)&SelectWork.unk_04[0] + wk->unk_548;
+        wk->unk_518[0x25] = player_face_type_check(wk->slot, wk->unk_518[0x14]);
+        p = (u8 *)&SelectWork.unk_04[0] + wk->slot;
         *p += 1;
-        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 1) & 0xFF, 8, 0);
+        CpSnd_sl_vo_Req(((wk->slot * 4) + 1) & 0xFF, 8, 0);
         return;
     }
     if ((M2C_FIELD(Sys, s16 *, 0xE) <= 0) && (_isdip(1, 0xD) == 0)) {
-        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
-        p = (u8 *)&SelectWork.unk_04[0] + wk->unk_548;
+        wk->unk_518[0x25] = player_face_type_check(wk->slot, wk->unk_518[0x14]);
+        p = (u8 *)&SelectWork.unk_04[0] + wk->slot;
         *p += 1;
-        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 1) & 0xFF, 8, 0);
+        CpSnd_sl_vo_Req(((wk->slot * 4) + 1) & 0xFF, 8, 0);
     }
 }
 
 void pl_sel_sub_grv_end(PLW *wk);
 void pl_sel_sub_grv_end(PLW *wk) {
-    SelectWork.unk_08 |= (u8)(1 << wk->unk_548);
-    SelectWork.unk_04[wk->unk_548] = 3;
+    SelectWork.unk_08 |= (u8)(1 << wk->slot);
+    SelectWork.unk_04[wk->slot] = 3;
 }
 
 extern void (*pl_sel_grv_sub_jmp__523[])(PLW *);
 static void pl_select_pl_sub(PLW *wk) {
-    pl_sel_grv_sub_jmp__523[SelectWork.unk_04[wk->unk_548]](wk);
+    pl_sel_grv_sub_jmp__523[SelectWork.unk_04[wk->slot]](wk);
 }
 
 void pl_sel_sub_ck(PLW *wk);
 void pl_sel_sub_ck(PLW *wk) {
-    s8 i = wk->unk_548;
+    s8 i = wk->slot;
     if (Sys->unk_03B[0xC9] & (1 << i)) {
         if (Sys->unk_03B[0x13] != 1) {
             switch (Sys->unk_126[5]) {
@@ -880,28 +880,28 @@ void pl_sel_sub_pl(PLW *wk) {
     s32 n;
     s32 w2;
 
-    if (SelectWork.unk_14[wk->unk_548] != 0) {
+    if (SelectWork.unk_14[wk->slot] != 0) {
         return;
     }
-    x = ((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2];
-    y = ((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2];
+    x = ((s8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2];
+    y = ((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2];
     cursor_sub2(wk);
-    c = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2]];
-    if ((c == 0x31 || c == 0x33) && SelectWork.unk_06[wk->unk_548] == 0) {
-        ((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2] = x;
-        ((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2] = y;
+    c = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2]];
+    if ((c == 0x31 || c == 0x33) && SelectWork.unk_06[wk->slot] == 0) {
+        ((s8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2] = x;
+        ((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2] = y;
     }
-    wk->unk_001 = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2]];
-    if (wk->unk_001 == 0x30 || wk->unk_001 == 0x32) {
-        if (!((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->unk_548 * 10]) & 0x8770)) {
-            if (--SelectWork.unk_19[wk->unk_548] <= 0) {
-                SelectWork.unk_19[wk->unk_548] = 3;
+    wk->char_id = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2]];
+    if (wk->char_id == 0x30 || wk->char_id == 0x32) {
+        if (!((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->slot * 10]) & 0x8770)) {
+            if (--SelectWork.unk_19[wk->slot] <= 0) {
+                SelectWork.unk_19[wk->slot] = 3;
                 sys = Sys;
             loop:
-                if ((u32)++*(s8 *)&SelectWork.unk_1D[wk->unk_548] >= 0x30U) {
-                    *(s8 *)&SelectWork.unk_1D[wk->unk_548] = 0;
+                if ((u32)++*(s8 *)&SelectWork.unk_1D[wk->slot] >= 0x30U) {
+                    *(s8 *)&SelectWork.unk_1D[wk->slot] = 0;
                 }
-                slot = wk->unk_548;
+                slot = wk->slot;
                 v = pl_rand_tbl[*(s8 *)&SelectWork.unk_1D[slot]];
                 w = ((s32 *)sys)[v / 32 + 0x59];
                 if (!(w & (1 << (v % 32)))) {
@@ -916,83 +916,83 @@ void pl_sel_sub_pl(PLW *wk) {
                 }
             }
         }
-        wk->unk_001 = pl_rand_tbl[((s8 *)SelectWork.unk_1D)[wk->unk_548]];
+        wk->char_id = pl_rand_tbl[((s8 *)SelectWork.unk_1D)[wk->slot]];
     }
-    if (wk->unk_001 != wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4]) {
-        if (wk->unk_001 < 0x30) {
+    if (wk->char_id != wk->unk_518[SelectWork.unk_06[wk->slot] + 4]) {
+        if (wk->char_id < 0x30) {
             reload_flag |= wk->unk_4B3[0x25];
         }
-        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 2) & 0xFF, 8, 0);
+        CpSnd_sl_vo_Req(((wk->slot * 4) + 2) & 0xFF, 8, 0);
     }
-    wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] = wk->unk_001;
-    if ((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->unk_548 * 10]) & 0x8770) {
-        if (wk->unk_001 == 0x31 || wk->unk_001 == 0x33) {
-            SelectWork.unk_04[wk->unk_548] = 0xA;
-            SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
-            CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 3) & 0xFF, 8, 0);
+    wk->unk_518[SelectWork.unk_06[wk->slot] + 4] = wk->char_id;
+    if ((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->slot * 10]) & 0x8770) {
+        if (wk->char_id == 0x31 || wk->char_id == 0x33) {
+            SelectWork.unk_04[wk->slot] = 0xA;
+            SelectWork.unk_09 |= (u8)(1 << wk->slot);
+            CpSnd_sl_vo_Req(((wk->slot * 4) + 3) & 0xFF, 8, 0);
             return;
         }
         reload_flag |= wk->unk_4B3[0x25];
-        switch ((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->unk_548 * 10]) & 0x8770) {
+        switch ((wk->unk_4EC[2] | ((u16 *)(old_sw_data + 4))[wk->slot * 10]) & 0x8770) {
         case 0x100:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 0);
             break;
         case 0x200:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 1);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 1);
             break;
         case 0x400:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 2);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 2);
             break;
         case 0x10:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 3);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 3);
             break;
         case 0x20:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 4);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 4);
             break;
         case 0x40:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 5);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 5);
             break;
         case 0x700:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 6);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 6);
             break;
         case 0x70:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 7);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 7);
             break;
         case 0x8000:
-            if ((sys = Sys)->unk_137[1] != 0 && (w2 = ((s32 *)(((wk->unk_001 / 32) << 2) + (s32)sys))[0x5B], w2 & (1 << (wk->unk_001 % 32)))) {
-                wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 8);
+            if ((sys = Sys)->unk_137[1] != 0 && (w2 = ((s32 *)(((wk->char_id / 32) << 2) + (s32)sys))[0x5B], w2 & (1 << (wk->char_id % 32)))) {
+                wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 8);
             } else {
-                wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+                wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 0);
             }
             break;
         default:
-            wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+            wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 0);
             break;
         }
-        n = SelectWork.unk_06[wk->unk_548];
+        n = SelectWork.unk_06[wk->slot];
         if (n <= 3) {
             if (Sys->unk_03B[0x13] == 1) {
-                SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+                SelectWork.unk_09 |= (u8)(1 << wk->slot);
             } else if (Sys->unk_126[5] == 1) {
-                SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+                SelectWork.unk_09 |= (u8)(1 << wk->slot);
             } else if (Sys->unk_126[5] == 2 && n >= 2) {
-                SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+                SelectWork.unk_09 |= (u8)(1 << wk->slot);
             } else {
-                wk->unk_518[(u8)n + 4] = wk->unk_001;
+                wk->unk_518[(u8)n + 4] = wk->char_id;
             }
         } else {
-            SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+            SelectWork.unk_09 |= (u8)(1 << wk->slot);
         }
         wk->timer = 0x20;
-        SelectWork.unk_04[wk->unk_548]++;
-        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 3) & 0xFF, 8, 0);
-        SelectWork.unk_14[wk->unk_548] = 1;
+        SelectWork.unk_04[wk->slot]++;
+        CpSnd_sl_vo_Req(((wk->slot * 4) + 3) & 0xFF, 8, 0);
+        SelectWork.unk_14[wk->slot] = 1;
         return;
     }
     if (M2C_FIELD(Sys, s16 *, 0xE) <= 0) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
-        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 3) & 0xFF, 8, 0);
-        SelectWork.unk_04[wk->unk_548] = 0xA;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 0);
+        CpSnd_sl_vo_Req(((wk->slot * 4) + 3) & 0xFF, 8, 0);
+        SelectWork.unk_04[wk->slot] = 0xA;
     }
 }
 
@@ -1004,24 +1004,24 @@ void pl_sel_sub_end(PLW *wk) {
 
     if (wk->timer == 0x1C) {
         if (Sys->unk_03B[0x1E] != 0) {
-            load_req_player_face_once(wk, SelectWork.unk_06[wk->unk_548]);
+            load_req_player_face_once(wk, SelectWork.unk_06[wk->slot]);
         }
-        SelectWork.unk_06[wk->unk_548] += 1;
-        SelectWork.unk_14[wk->unk_548] = 3;
+        SelectWork.unk_06[wk->slot] += 1;
+        SelectWork.unk_14[wk->slot] = 3;
     }
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 < 0) {
-        temp_a1 = wk->unk_548;
+        temp_a1 = wk->slot;
         if (SelectWork.unk_06[temp_a1] >= 3) {
             SelectWork.unk_04[temp_a1] = 0xA;
         } else {
             SelectWork.unk_04[temp_a1] += 1;
-            if (!(SelectWork.unk_09 & (1 << wk->unk_548))) {
+            if (!(SelectWork.unk_09 & (1 << wk->slot))) {
                 sel_next_player_set(wk);
             }
         }
-        SelectWork.unk_14[wk->unk_548] = 2;
+        SelectWork.unk_14[wk->slot] = 2;
         wk->timer = 4;
     }
 }
@@ -1033,8 +1033,8 @@ void pl_sel_sub_wait1(PLW *wk) {
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16)temp_v1 < 0) {
-        SelectWork.unk_04[wk->unk_548]++;
-        SelectWork.unk_14[wk->unk_548] = 0;
+        SelectWork.unk_04[wk->slot]++;
+        SelectWork.unk_14[wk->slot] = 0;
     }
 }
 
@@ -1048,18 +1048,18 @@ static void sel_next_player_set(PLW *wk) {
     s32 w;
 
     cursor_ck2(wk);
-    wk->unk_001 = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2]];
-    if (wk->unk_001 == 0x30 || wk->unk_001 == 0x32) {
-        SelectWork.unk_19[wk->unk_548] = 3;
-        ((s8 *)SelectWork.unk_1D)[wk->unk_548] += 3;
-        ((s8 *)SelectWork.unk_1D)[wk->unk_548] *= 7;
-        ((s8 *)SelectWork.unk_1D)[wk->unk_548] = (u32)((s8 *)SelectWork.unk_1D)[wk->unk_548] % 48U;
+    wk->char_id = cursor_id[((s8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2]][((s8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2]];
+    if (wk->char_id == 0x30 || wk->char_id == 0x32) {
+        SelectWork.unk_19[wk->slot] = 3;
+        ((s8 *)SelectWork.unk_1D)[wk->slot] += 3;
+        ((s8 *)SelectWork.unk_1D)[wk->slot] *= 7;
+        ((s8 *)SelectWork.unk_1D)[wk->slot] = (u32)((s8 *)SelectWork.unk_1D)[wk->slot] % 48U;
         sys = Sys;
     loop:
-        if ((u32)++*(s8 *)&SelectWork.unk_1D[wk->unk_548] >= 0x30U) {
-            *(s8 *)&SelectWork.unk_1D[wk->unk_548] = 0;
+        if ((u32)++*(s8 *)&SelectWork.unk_1D[wk->slot] >= 0x30U) {
+            *(s8 *)&SelectWork.unk_1D[wk->slot] = 0;
         }
-        slot = wk->unk_548;
+        slot = wk->slot;
         v = pl_rand_tbl[*(s8 *)&SelectWork.unk_1D[slot]];
         w = ((s32 *)sys)[v / 32 + 0x59];
         if (!(w & (1 << (v % 32)))) {
@@ -1072,9 +1072,9 @@ static void sel_next_player_set(PLW *wk) {
                 }
             }
         }
-        wk->unk_001 = pl_rand_tbl[((s8 *)SelectWork.unk_1D)[slot]];
+        wk->char_id = pl_rand_tbl[((s8 *)SelectWork.unk_1D)[slot]];
     }
-    wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] = wk->unk_001;
+    wk->unk_518[SelectWork.unk_06[wk->slot] + 4] = wk->char_id;
     reload_flag |= wk->unk_4B3[0x25];
 }
 
@@ -1084,24 +1084,24 @@ void pl_sel_sub_end_ck(PLW *wk) {
 
     if (Sys->unk_126[5] != 0) {
         if (M2C_FIELD(Sys, s16 *, 0xE) <= 0) {
-            SelectWork.unk_04[wk->unk_548] = 0xC;
+            SelectWork.unk_04[wk->slot] = 0xC;
             wk->timer2 = 0;
             return;
         }
-    } else if (M2C_FIELD(Sys, s16 *, 0xE) <= 0 && SelectWork.unk_06[wk->unk_548] == 0) {
-        SelectWork.unk_04[wk->unk_548] = 0xC;
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] = wk->unk_001;
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
-        SelectWork.unk_14[wk->unk_548] = 1;
+    } else if (M2C_FIELD(Sys, s16 *, 0xE) <= 0 && SelectWork.unk_06[wk->slot] == 0) {
+        SelectWork.unk_04[wk->slot] = 0xC;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 4] = wk->char_id;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 0);
+        SelectWork.unk_14[wk->slot] = 1;
         reload_flag |= M2C_FIELD(wk, s8 *, 0x4D8);
-        SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+        SelectWork.unk_09 |= (u8)(1 << wk->slot);
         wk->timer2 = 0x20;
         return;
     }
-    SelectWork.unk_08 |= (u8)(1 << wk->unk_548);
-    SelectWork.unk_04[wk->unk_548]++;
+    SelectWork.unk_08 |= (u8)(1 << wk->slot);
+    SelectWork.unk_04[wk->slot]++;
     if (Sys->unk_03B[0xC9] & M2C_FIELD(wk, s8 *, 0x4D8)) {
-        n = SelectWork.unk_06[wk->unk_548];
+        n = SelectWork.unk_06[wk->slot];
         if (n == 0) {
             M2C_FIELD(wk, u8 *, 0x52D) = 1;
             return;
@@ -1122,22 +1122,22 @@ void pl_sel_sub_time_over(PLW *wk) {
 
     if (wk->timer2 == 0) {
         if (Sys->unk_03B[0xC9] & wk->unk_4B3[0x25]) {
-            sel = SelectWork.unk_06[wk->unk_548];
+            sel = SelectWork.unk_06[wk->slot];
             if (sel < Sys->unk_126[5]) {
-                wk->unk_518[(u8)sel + 4] = wk->unk_001;
-                wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = sel_color_set(wk->unk_548, SelectWork.unk_06[wk->unk_548], 0);
+                wk->unk_518[(u8)sel + 4] = wk->char_id;
+                wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = sel_color_set(wk->slot, SelectWork.unk_06[wk->slot], 0);
                 reload_flag |= wk->unk_4B3[0x25];
-                SelectWork.unk_14[wk->unk_548] = 1;
-                if (SelectWork.unk_06[wk->unk_548] >= Sys->unk_126[5] - 1) {
-                    SelectWork.unk_09 |= (u8)(1 << wk->unk_548);
+                SelectWork.unk_14[wk->slot] = 1;
+                if (SelectWork.unk_06[wk->slot] >= Sys->unk_126[5] - 1) {
+                    SelectWork.unk_09 |= (u8)(1 << wk->slot);
                 }
                 wk->timer2 = 0x20;
                 return;
             }
-            SelectWork.unk_08 |= (u8)(1 << wk->unk_548);
-            SelectWork.unk_04[wk->unk_548] = 0xB;
+            SelectWork.unk_08 |= (u8)(1 << wk->slot);
+            SelectWork.unk_04[wk->slot] = 0xB;
             if (Sys->unk_03B[0xC9] & wk->unk_4B3[0x25]) {
-                v = SelectWork.unk_06[wk->unk_548];
+                v = SelectWork.unk_06[wk->slot];
                 if (v == 0) {
                     wk->unk_518[0x15] = 1;
                     return;
@@ -1149,23 +1149,23 @@ void pl_sel_sub_time_over(PLW *wk) {
         t = wk->timer2 - 1;
         wk->timer2 = t;
         if (t == 0x1C) {
-            if (SelectWork.unk_06[wk->unk_548] <= Sys->unk_126[5] - 1 || (Sys->unk_126[5] == 0 && SelectWork.unk_06[wk->unk_548] == 0)) {
+            if (SelectWork.unk_06[wk->slot] <= Sys->unk_126[5] - 1 || (Sys->unk_126[5] == 0 && SelectWork.unk_06[wk->slot] == 0)) {
                 if (Sys->unk_03B[0x1E] != 0) {
-                    load_req_player_face_once(wk, SelectWork.unk_06[wk->unk_548]);
+                    load_req_player_face_once(wk, SelectWork.unk_06[wk->slot]);
                 }
-                SelectWork.unk_14[wk->unk_548] = 3;
-                SelectWork.unk_06[wk->unk_548] += 1;
+                SelectWork.unk_14[wk->slot] = 3;
+                SelectWork.unk_06[wk->slot] += 1;
             }
         } else if (wk->timer2 == 8) {
-            if (SelectWork.unk_06[wk->unk_548] <= Sys->unk_126[5] - 1) {
-                SelectWork.unk_14[wk->unk_548] = 2;
-                if (SelectWork.unk_06[wk->unk_548] < Sys->unk_126[5]) {
+            if (SelectWork.unk_06[wk->slot] <= Sys->unk_126[5] - 1) {
+                SelectWork.unk_14[wk->slot] = 2;
+                if (SelectWork.unk_06[wk->slot] < Sys->unk_126[5]) {
                     sel_next_player_set(wk);
                     return;
                 }
             }
         } else if (wk->timer2 == 1) {
-            SelectWork.unk_14[wk->unk_548] = 0;
+            SelectWork.unk_14[wk->slot] = 0;
         }
     }
 }
@@ -1182,30 +1182,30 @@ static void cursor_ck2(PLW *wk) {
     if (sys->unk_137[0] != 0) {
         return;
     }
-    c = cursor_id[(s8)SelectWork.unk_0E[wk->unk_548][1]][(s8)SelectWork.unk_0E[wk->unk_548][0]];
+    c = cursor_id[(s8)SelectWork.unk_0E[wk->slot][1]][(s8)SelectWork.unk_0E[wk->slot][0]];
     if (c == 0x30 || c == 0x32) {
         return;
     }
-    col = SelectWork.unk_0E[wk->unk_548][0];
+    col = SelectWork.unk_0E[wk->slot][0];
 loop:
-    if (col < cursor_ck_tbl[(s8)SelectWork.unk_0E[wk->unk_548][1]]) {
-        SelectWork.unk_0E[wk->unk_548][0] = (s8)SelectWork.unk_0E[wk->unk_548][0] + 1;
-        if ((s8)SelectWork.unk_0E[wk->unk_548][0] >= 16) {
-            SelectWork.unk_0E[wk->unk_548][0] -= 16;
+    if (col < cursor_ck_tbl[(s8)SelectWork.unk_0E[wk->slot][1]]) {
+        SelectWork.unk_0E[wk->slot][0] = (s8)SelectWork.unk_0E[wk->slot][0] + 1;
+        if ((s8)SelectWork.unk_0E[wk->slot][0] >= 16) {
+            SelectWork.unk_0E[wk->slot][0] -= 16;
         }
     } else {
-        SelectWork.unk_0E[wk->unk_548][0] = (s8)SelectWork.unk_0E[wk->unk_548][0] - 1;
-        if ((s8)SelectWork.unk_0E[wk->unk_548][0] < 0) {
-            SelectWork.unk_0E[wk->unk_548][0] += 16;
+        SelectWork.unk_0E[wk->slot][0] = (s8)SelectWork.unk_0E[wk->slot][0] - 1;
+        if ((s8)SelectWork.unk_0E[wk->slot][0] < 0) {
+            SelectWork.unk_0E[wk->slot][0] += 16;
         }
     }
-    if (cursor_id[(s8)SelectWork.unk_0E[wk->unk_548][1]][(s8)SelectWork.unk_0E[wk->unk_548][0]] < 0) {
+    if (cursor_id[(s8)SelectWork.unk_0E[wk->slot][1]][(s8)SelectWork.unk_0E[wk->slot][0]] < 0) {
         goto loop;
     }
     if (sys->unk_137[0] == 0) {
-    n = SelectWork.unk_06[wk->unk_548];
+    n = SelectWork.unk_06[wk->slot];
     for (i = 0; i < n; i++) {
-        if (wk->unk_518[4 + i] == cursor_id[(s8)SelectWork.unk_0E[wk->unk_548][1]][(s8)SelectWork.unk_0E[wk->unk_548][0]]) {
+        if (wk->unk_518[4 + i] == cursor_id[(s8)SelectWork.unk_0E[wk->slot][1]][(s8)SelectWork.unk_0E[wk->slot][0]]) {
             goto loop;
         }
     }
@@ -1322,14 +1322,14 @@ extern void (*tex_sel_sub_jmp__960[])();
 static void tex_select_sub(PLW *wk) {
     s8 temp_a1;
 
-    temp_a1 = wk->unk_548;
+    temp_a1 = wk->slot;
     tex_sel_sub_jmp__960[SelectWork.unk_04[temp_a1]](wk);
 }
 
 extern SELECT_WORK SelectWork;
 void tex_sel_sub_ck(PLW *wk);
 void tex_sel_sub_ck(PLW *wk) {
-    SelectWork.unk_04[wk->unk_548] += 1;
+    SelectWork.unk_04[wk->slot] += 1;
 }
 
 void tex_sel_sub_grb(PLW *wk);
@@ -1355,13 +1355,13 @@ void tex_sel_sub_grb(PLW *wk) {
     }
     if (wk->unk_518[0x14] != temp_a1) {
         reload_flag |= wk->unk_4B3[0x25] + 4;
-        CpSnd_sl_vo_Req((wk->unk_548 * 4) & 0xFF, 8, 0);
+        CpSnd_sl_vo_Req((wk->slot * 4) & 0xFF, 8, 0);
     }
     if ((*(u16 **)(wk->unk_4B3 + 0x39))[2] & 0x8770) {
-        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
-        p = (u8 *)&SelectWork.unk_04[0] + wk->unk_548;
+        wk->unk_518[0x25] = player_face_type_check(wk->slot, wk->unk_518[0x14]);
+        p = (u8 *)&SelectWork.unk_04[0] + wk->slot;
         *p += 1;
-        CpSnd_sl_vo_Req(((wk->unk_548 * 4) + 1) & 0xFF, 8, 0);
+        CpSnd_sl_vo_Req(((wk->slot * 4) + 1) & 0xFF, 8, 0);
     }
 }
 
@@ -1371,22 +1371,22 @@ void tex_sel_sub_pl(PLW *wk) {
 
     sw = wk->unk_4EC[2] | wk->unk_4EC[8];
     if (sw & 4) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] -= 1;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 4] -= 1;
     } else if (sw & 8) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] += 1;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 4] += 1;
     } else if (sw & 1) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] -= 0x10;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 4] -= 0x10;
     } else if (sw & 2) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] += 0x10;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 4] += 0x10;
     }
-    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] >= 0x30) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] -= 0x30;
+    if (wk->unk_518[SelectWork.unk_06[wk->slot] + 4] >= 0x30) {
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 4] -= 0x30;
     }
-    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] < 0) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 4] += 0x30;
+    if (wk->unk_518[SelectWork.unk_06[wk->slot] + 4] < 0) {
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 4] += 0x30;
     }
     if (wk->unk_4EC[2] & 0x8770) {
-        SelectWork.unk_04[wk->unk_548] += 1;
+        SelectWork.unk_04[wk->slot] += 1;
     }
 }
 
@@ -1396,41 +1396,41 @@ void tex_sel_sub_col(PLW *wk) {
 
     sw = wk->unk_4EC[2] | wk->unk_4EC[8];
     if (sw & 4) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] -= 1;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 8] -= 1;
     } else if (sw & 8) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] += 1;
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 8] += 1;
     }
-    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] >= 8) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = 0;
+    if (wk->unk_518[SelectWork.unk_06[wk->slot] + 8] >= 8) {
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = 0;
     }
-    if (wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] >= 0x40) {
-        wk->unk_518[SelectWork.unk_06[wk->unk_548] + 8] = 7;
+    if (wk->unk_518[SelectWork.unk_06[wk->slot] + 8] >= 0x40) {
+        wk->unk_518[SelectWork.unk_06[wk->slot] + 8] = 7;
     }
     if (wk->unk_4EC[2] & 0x8770) {
-        SelectWork.unk_04[wk->unk_548] += 1;
-        SelectWork.unk_06[wk->unk_548] += 1;
+        SelectWork.unk_04[wk->slot] += 1;
+        SelectWork.unk_06[wk->slot] += 1;
     }
 }
 
 extern SELECT_WORK SelectWork;
 void tex_sel_sub_end();
 void tex_sel_sub_end(PLW *wk) {
-    SelectWork.unk_04[wk->unk_548] = 0xE;
-    SelectWork.unk_12[wk->unk_548] = 0;
+    SelectWork.unk_04[wk->slot] = 0xE;
+    SelectWork.unk_12[wk->slot] = 0;
 }
 
 void tex_sel_sub_check(PLW *wk);
 void tex_sel_sub_check(PLW *wk) {
-    SelectWork.unk_04[wk->unk_548] += 1;
+    SelectWork.unk_04[wk->slot] += 1;
 }
 
 void tex_sel_sub_end_ck(PLW *wk);
 void tex_sel_sub_end_ck(PLW *wk) {
     u8 v;
-    SelectWork.unk_08 |= (u8)(1 << wk->unk_548);
-    SelectWork.unk_04[wk->unk_548] += 1;
+    SelectWork.unk_08 |= (u8)(1 << wk->slot);
+    SelectWork.unk_04[wk->slot] += 1;
     if (Sys->unk_03B[0xC9] & wk->unk_4B3[0x25]) {
-        v = SelectWork.unk_06[wk->unk_548];
+        v = SelectWork.unk_06[wk->slot];
         if (v == 0) {
             wk->unk_518[0x15] = 1;
             return;
@@ -1458,31 +1458,31 @@ extern char anon_1099[];
 extern char anon_1100_003CD138[];
 extern s8 stage_type;
 static void pl_sel_disp(PLW *wk) {
-    GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x28, 9, anon_1089_003CD010, wk->unk_548 + 1);
+    GTrPrint((wk->slot * 100 + 6) * 4, 0x28, 9, anon_1089_003CD010, wk->slot + 1);
     if (wk->unk_518[0x14] == 0) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1090_003CD020);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1090_003CD020);
     } else if (wk->unk_518[0x14] == 1) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1091_003CD040);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1091_003CD040);
     } else if (wk->unk_518[0x14] == 2) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1092);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1092);
     } else if (wk->unk_518[0x14] == 3) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1093);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1093);
     } else if (wk->unk_518[0x14] == 4) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1094);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1094);
     } else if (wk->unk_518[0x14] == 5) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1095);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1095);
     } else if (wk->unk_518[0x14] == 6) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1096);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1096);
     } else if (wk->unk_518[0x14] == 7) {
-        GTrPrint((wk->unk_548 * 100 + 6) * 4, 0x48, 9, anon_1097);
+        GTrPrint((wk->slot * 100 + 6) * 4, 0x48, 9, anon_1097);
     }
-    if (SelectWork.unk_04[wk->unk_548] >= 2) {
-        GTrPrint(((s8)wk->unk_548 * 100 + 6) * 4, 0x68, 9, anon_1098, wk->unk_518[4]);
+    if (SelectWork.unk_04[wk->slot] >= 2) {
+        GTrPrint(((s8)wk->slot * 100 + 6) * 4, 0x68, 9, anon_1098, wk->unk_518[4]);
     }
-    if (SelectWork.unk_04[wk->unk_548] >= 3) {
-        GTrPrint(((s8)wk->unk_548 * 100 + 6) * 4, 0x88, 9, anon_1099, wk->unk_518[8]);
+    if (SelectWork.unk_04[wk->slot] >= 3) {
+        GTrPrint(((s8)wk->slot * 100 + 6) * 4, 0x88, 9, anon_1099, wk->unk_518[8]);
     }
-    if (wk->unk_548 == 0 && SelectWork.unk_08 >= 3) {
+    if (wk->slot == 0 && SelectWork.unk_08 >= 3) {
         GTrPrint(0xC8, 0x108, 9, anon_1100_003CD138, stage_type);
     }
 }
@@ -1524,8 +1524,8 @@ u8 point2id(PLW *wk) {
     s32 x, y;
     s32 fx, fy;
 
-    x = cursor_point[wk->unk_548][0];
-    y = cursor_point[wk->unk_548][1];
+    x = cursor_point[wk->slot][0];
+    y = cursor_point[wk->slot][1];
     fx = x & 0x1F;
     fy = y & 0x1F;
     switch (cursor_map[y / 32][x / 32]) {
@@ -1559,8 +1559,8 @@ static void point_hosei(PLW *wk, u8 dir) {
     s32 x, y;
     s32 bx, by, fx, fy;
 
-    x = cursor_point[wk->unk_548][0];
-    y = cursor_point[wk->unk_548][1];
+    x = cursor_point[wk->slot][0];
+    y = cursor_point[wk->slot][1];
     for (;;) {
         bx = x & ~0x1F;
         by = y & ~0x1F;
@@ -1805,8 +1805,8 @@ static void point_hosei(PLW *wk, u8 dir) {
         }
         break;
     }
-    cursor_point[wk->unk_548][0] = x;
-    cursor_point[wk->unk_548][1] = y;
+    cursor_point[wk->slot][0] = x;
+    cursor_point[wk->slot][1] = y;
 }
 
 extern s32 cursor_point[][2];
@@ -1821,32 +1821,32 @@ static u8 point_lever_ck(PLW *wk) {
         return 0xFF;
     }
     if ((lv & 5) == 5) {
-        cursor_point[wk->unk_548][0] -= 4;
-        cursor_point[wk->unk_548][1] += 4;
+        cursor_point[wk->slot][0] -= 4;
+        cursor_point[wk->slot][1] += 4;
         ret = 3;
     } else if ((lv & 6) == 6) {
-        cursor_point[wk->unk_548][0] -= 4;
-        cursor_point[wk->unk_548][1] -= 4;
+        cursor_point[wk->slot][0] -= 4;
+        cursor_point[wk->slot][1] -= 4;
         ret = 5;
     } else if ((lv & 9) == 9) {
-        cursor_point[wk->unk_548][0] += 4;
-        cursor_point[wk->unk_548][1] += 4;
+        cursor_point[wk->slot][0] += 4;
+        cursor_point[wk->slot][1] += 4;
         ret = 1;
     } else if ((lv & 0xA) == 0xA) {
-        cursor_point[wk->unk_548][0] += 4;
-        cursor_point[wk->unk_548][1] -= 4;
+        cursor_point[wk->slot][0] += 4;
+        cursor_point[wk->slot][1] -= 4;
         ret = 7;
     } else if (lv & 4) {
-        cursor_point[wk->unk_548][0] -= 4;
+        cursor_point[wk->slot][0] -= 4;
         ret = 0;
     } else if (lv & 8) {
-        cursor_point[wk->unk_548][0] += 4;
+        cursor_point[wk->slot][0] += 4;
         ret = 4;
     } else if (lv & 1) {
-        cursor_point[wk->unk_548][1] += 4;
+        cursor_point[wk->slot][1] += 4;
         ret = 2;
     } else if (lv & 2) {
-        cursor_point[wk->unk_548][1] -= 4;
+        cursor_point[wk->slot][1] -= 4;
         ret = 6;
     }
     return ret;
@@ -1870,7 +1870,7 @@ static s32 same_char_ck(PLW *arg0, s32 arg1) {
     if (Sys->unk_137[0] != 0) {
         return 1;
     }
-    for (var_a1 = 0; var_a1 < SelectWork.unk_06[arg0->unk_548]; var_a1++) {
+    for (var_a1 = 0; var_a1 < SelectWork.unk_06[arg0->slot]; var_a1++) {
         if (arg0->unk_518[var_a1 + 4] == (arg1 & 0xFF)) return 0;
     }
     return 1;
@@ -1891,7 +1891,7 @@ void cursor_sub2(PLW *wk) {
     r = cursor_sub(wk);
     c = r;
     if (c == 0x31 || c == 0x33) {
-        if (SelectWork.unk_06[wk->unk_548] == 0) {
+        if (SelectWork.unk_06[wk->slot] == 0) {
             return;
         }
     }
@@ -1906,9 +1906,9 @@ void cursor_sub2(PLW *wk) {
     if (w & (1 << (c % 32))) {
         if ((s8)same_char_ck(wk, r) != 0) {
             col = id_cursor[(u8)r][0];
-            ((u8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2] = col;
+            ((u8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2] = col;
             row = id_cursor[(u8)r][1];
-            ((u8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2] = row;
+            ((u8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2] = row;
             if (c == cursor_id[row][col]) {
                 return;
             }
@@ -1917,7 +1917,7 @@ void cursor_sub2(PLW *wk) {
         }
     }
     if ((u32)(c - 0x30) < 4) {
-        ((u8 *)&SelectWork.unk_0E[0][0])[wk->unk_548 * 2] = id_cursor[(u8)r][0];
-        ((u8 *)&SelectWork.unk_0E[0][1])[wk->unk_548 * 2] = id_cursor[(u8)r][1];
+        ((u8 *)&SelectWork.unk_0E[0][0])[wk->slot * 2] = id_cursor[(u8)r][0];
+        ((u8 *)&SelectWork.unk_0E[0][1])[wk->slot * 2] = id_cursor[(u8)r][1];
     }
 }

@@ -15,7 +15,7 @@ s32 efct02_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct_move_0017AAB0;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
@@ -31,8 +31,8 @@ s32 efct06_set(PLW *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct_move_0017AAB0;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
     }
@@ -89,7 +89,7 @@ void efct_mov_0017AC00(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }

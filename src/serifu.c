@@ -49,7 +49,7 @@ void SerifuDraw(void) {
     {
         for (i = 0; i < 2; i++) {
             k = player_work[i].unk_542;
-            if (k != 0 && player_work[i].unk_549 == 0) {
+            if (k != 0 && player_work[i].is_cpu == 0) {
                 if (USER_PL_ID == i) {
                     p = SerifuWork[(s8)k - 1].s;
                 } else {

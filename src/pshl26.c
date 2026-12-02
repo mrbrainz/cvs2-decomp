@@ -21,11 +21,11 @@ s32 pshl26_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl26_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
@@ -44,7 +44,7 @@ static void pshl26_move(PLW *wk) {
 extern void (*pshl26_00_jmp_tbl__49[])();
 void pshl26_00_move();
 void pshl26_00_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -69,12 +69,12 @@ void pshl26_00_int(PLW *wk) {
     wk->unk_154[0] = 1;
     wk->unk_155 = 1;
     wk->unk_156 = 1;
-    wk->unk_144 = 0;
-    wk->unk_146 = wk->unk_144;
+    wk->vital = 0;
+    wk->unk_146 = wk->vital;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);
-    wk->vel_x = pshl26_00_spd_tbl[wk->unk_142];
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->strength);
+    wk->vel_x = pshl26_00_spd_tbl[wk->strength];
     wk->vel_y = 0;
     if (temp_s0->dir == 0) {
         wk->vel_x = -wk->vel_x;
@@ -205,7 +205,7 @@ void pshl26_00_die1(PLW *wk) {
 extern void (*pshl26_01_jmp_tbl__110[])();
 void pshl26_01_move();
 void pshl26_01_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -226,11 +226,11 @@ void pshl26_01_int(PLW *wk) {
     wk->unk_154[0] = -1;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    wk->unk_144 = wk->unk_142 + 1;
-    wk->unk_146 = (s16) wk->unk_144;
+    wk->vital = wk->strength + 1;
+    wk->unk_146 = (s16) wk->vital;
     pshl_tbl_set((s32) wk, 1);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], temp_s0->unk_142 + 3);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], temp_s0->strength + 3);
     if (temp_s0->dir == 0) {
         temp_s2 = temp_s0->pos_x;
         wk->pos_x = temp_s2 - fptosi(54.0f * temp_s0->unk_048);
@@ -254,7 +254,7 @@ void pshl26_01_int(PLW *wk) {
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
     wk->timer = 0x1E;
-    wk->timer2 = temp_s0->unk_142 + 1;
+    wk->timer2 = temp_s0->strength + 1;
     wk->unk_002 = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
@@ -293,8 +293,8 @@ void pshl26_01_mov(PLW *wk) {
                     wk->unk_005 = 0;
                     wk->unk_006 = 0;
                     wk->step = 0;
-                    if (wk->unk_144 == 0) {
-                        wk->unk_144 = 1;
+                    if (wk->vital == 0) {
+                        wk->vital = 1;
                     }
                     pshl_tbl_set((s32) wk, 1);
                 }
@@ -383,7 +383,7 @@ void pshl26_01_die1(PLW *wk) {
 extern void (*pshl26_02_jmp_tbl__176[])();
 void pshl26_02_move();
 void pshl26_02_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -412,8 +412,8 @@ void pshl26_02_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    wk->unk_144 = 3;
-    wk->unk_146 = wk->unk_144;
+    wk->vital = 3;
+    wk->unk_146 = wk->vital;
     if (wk->unk_15A == 0) {
         pshl_tbl_set((s32) wk, 2);
     } else {
@@ -422,9 +422,9 @@ void pshl26_02_int(PLW *wk) {
     temp_a1 = temp_s0->cd->anim;
     temp_a1_2 = &temp_a1[M2C_FIELD(temp_a1, s32 *, 8)];
     if (wk->unk_020 == 2) {
-        shell_char_set(wk, temp_a1_2, temp_s0->unk_142 + 6);
+        shell_char_set(wk, temp_a1_2, temp_s0->strength + 6);
     } else {
-        shell_char_set(wk, temp_a1_2, temp_s0->unk_142 + 0xD);
+        shell_char_set(wk, temp_a1_2, temp_s0->strength + 0xD);
     }
     if (temp_s0->dir == 0) {
         wk->pos_x = temp_s0->pos_x;
@@ -456,7 +456,7 @@ void pshl26_02_int(PLW *wk) {
     wk->unk_0A8[2] = 0x40;
     wk->unk_026 = 4;
     wk->unk_027 = 1;
-    wk->timer = (temp_s0->unk_142 + 3) << 5;
+    wk->timer = (temp_s0->strength + 3) << 5;
     wk->timer2 = 0;
 }
 
@@ -473,7 +473,7 @@ void pshl26_02_mov(PLW *wk) {
             wk->unk_005 = 0;
             wk->unk_006 = 0;
             wk->step = 0;
-            wk->unk_144 = 3;
+            wk->vital = 3;
             wk->unk_146 = 3;
             if (wk->unk_15A == 0) {
                 pshl_tbl_set((s32) wk, 2);
@@ -501,7 +501,7 @@ void pshl26_02_mov(PLW *wk) {
             pshl26_02_die(wk);
             return;
         }
-        if ((u16) temp_s0->unk_200 != 6 || temp_s0->step < 2) {
+        if ((u16) temp_s0->sp_id != 6 || temp_s0->step < 2) {
             wk->unk_000 = 2;
             wk->unk_002 = 0;
             wk->unk_004 += 1;
@@ -659,7 +659,7 @@ void pshl26_02_die1(PLW *wk) {
 extern void (*pshl26_04_jmp_tbl__286[])();
 void pshl26_04_move();
 void pshl26_04_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -680,8 +680,8 @@ void pshl26_04_int(PLW *arg0) {
     arg0->unk_154[0] = 0;
     arg0->unk_155 = 0;
     arg0->unk_156 = 0;
-    arg0->unk_144 = arg0->unk_142 + 1;
-    arg0->unk_146 = (s16) arg0->unk_144;
+    arg0->vital = arg0->strength + 1;
+    arg0->unk_146 = (s16) arg0->vital;
     arg0->unk_14A[0] = 1;
     if (arg0->unk_15A == 0) {
         pshl_tbl_set((s32) arg0, 3);
@@ -689,7 +689,7 @@ void pshl26_04_int(PLW *arg0) {
         pshl_tbl_set((s32) arg0, 5);
     }
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), temp_s0->unk_142 + 9);
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), temp_s0->strength + 9);
     arg0->disp_flags = 0;
     arg0->scale_z_bits = 0x3F800000;
     arg0->scale_y_bits = 0x3F800000;

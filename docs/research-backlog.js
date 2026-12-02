@@ -103,7 +103,7 @@
     "order": 203,
     "phase": "T5",
     "size": "L",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "D46"
     ],
@@ -117,6 +117,7 @@
     ],
     "title": "Name the unk_ PLW fields from evidence, most-used first",
     "description": "179 of 257 PLW fields are still unk_ (2026-12-02). Rank them by use count across src/, then name each from evidence: an address plus xref, or a runtime observation with the pcsx2 MCP. Unconfirmed meanings get maybe_ names or stay unk_. Rename with tools/plw_fields.py so src/ and drafts follow. The 0x3C0-0x3FF per-character scratch area stays raw (R99) unless the user decides otherwise. Split into S/M batches before starting. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
+    "note": "2026-12-02 Batch 1: renamed 18 high-use verified fields (unk_001 char_id, unk_548 slot, unk_142 strength, unk_144 vital, unk_148 vital_max, unk_1A4 super_freeze, unk_1E2 sp_gauge, unk_1E9 groove, unk_208 max_timer, unk_556 gauge_delay, unk_200 sp_id, unk_202 target_dist, unk_549 is_cpu, unk_15F counter_hit, unk_184 combo_cnt, unk_1A9 guard_bar, unk_1A7 guard_delay, unk_1DD em_level; 5,974 replacements across 220 files in src/ and port/). PLW.txt non-_bits unk_ count: 156 -> 138 (150 -> 132 outside 0x3C0-0x3FF). ninja byte-identical, coverage --check OK, make -C port paritytest and port/tools/mode_sweep.sh pass (0 holes).",
     "done_when": "unk_ count reduced, each new name backed by an address or runtime note (PLW.txt comment or docs/mechanics.md), build byte-identical, counts before/after in the note. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },

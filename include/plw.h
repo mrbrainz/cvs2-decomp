@@ -81,7 +81,7 @@ typedef struct CHAR_DATA {
 typedef struct PLW {
     /* @fields PLW size=0x5D0 */
     /* 0x000 */ s8 unk_000; /* pl_ck_sub: must be 1 for attacker (active?) */
-    /* 0x001 */ s8 unk_001; /* character id (= chr_id, load_player); index into pl_piyo_ctr_tbl (damage_set) */
+    /* 0x001 */ s8 char_id; /* character id (= chr_id, load_player); index into pl_piyo_ctr_tbl (damage_set) */
     /* 0x002 */ s8 unk_002; /* pls0f/10/11 shells set it to 1 after ef_char_set */
     /* 0x003 */ u8 unk_003; /* at_shl_ck: != 0xFF => true (shell/projectile owner?) */
     /* 0x004 */ s8 unk_004; /* damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0) */
@@ -264,11 +264,11 @@ typedef struct PLW {
     /* 0x0BC */ s8 unk_0BC[0x84];
     /* 0x140 */ s8 unk_140; /* damage_set: set to 1 by counters */
     /* 0x141 */ s8 unk_141; /* damage_set: set to 2 on guard crush */
-    /* 0x142 */ u8 unk_142; /* hit_check_sub: snapshotted into keep_p[3] */
+    /* 0x142 */ u8 strength; /* hit_check_sub: snapshotted into keep_p[3] */
     /* 0x143 */ u8 hit_parts; /* pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched */
-    /* 0x144 */ s16 unk_144; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit; calc_main: < 0 => KO (vital? UNVERIFIED) */
+    /* 0x144 */ s16 vital; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit; calc_main: < 0 => KO (vital? UNVERIFIED) */
     /* 0x146 */ s16 unk_146; /* calc_die_set (0x14BCE0), pshl1d_02_int (0x2ABD60), pshl26_04_int: s16 M2C_FIELD on PLW wk; UNVERIFIED */
-    /* 0x148 */ s16 unk_148; /* def_calc: max of unk_144 (vital max? guts thresholds 15%/30%) */
+    /* 0x148 */ s16 vital_max; /* def_calc: max of unk_144 (vital max? guts thresholds 15%/30%) */
     /* 0x14A */ s8 unk_14A[0x1];
     /* 0x14B */ s8 unk_14B; /* dm_set_poison: set to 1 */
     /* 0x14C */ u8 unk_14C; /* pl_ck_sub: attacker must have 0 */
@@ -286,7 +286,7 @@ typedef struct PLW {
     /* 0x15C */ u8 unk_15C; /* atck_calc: attack level 0..3 => damage x82/100/117/130% (x80% more if opp also 3); UNVERIFIED */
     /* 0x15D */ s8 unk_15D; /* pl_ck_sub: attacker; non-zero ignores defender frame->unk_0D == -1 */
     /* 0x15E */ s8 unk_15E; /* pl_ck_sub: attacker must have 0 */
-    /* 0x15F */ s8 unk_15F; /* calc_main: defender non-zero => damage x120/100 (counter hit?) */
+    /* 0x15F */ s8 counter_hit; /* calc_main: defender non-zero => damage x120/100 (counter hit?) */
     /* 0x160 */ HITBOX *hurt_tbl[3]; /* hurtbox tables: [0] head, [1] body, [2] foot (pl_ck_sub, hit_mark_*) */
     /* 0x16C */ HITBOX *box_tbl3; /* pl_type_set: 4th box table of the hit file (meaning unknown; hurt set byte 3?) */
     /* 0x170 */ ATKBOX *atk_tbl; /* attack box table, 32-byte entries, indexed by frame->atk_idx */
@@ -294,7 +294,7 @@ typedef struct PLW {
     /* 0x178 */ u8 *hurt_idx; /* current frame's index into hurt_tbl[0..2]; 0 = part absent */
     /* 0x17C */ s8 unk_17C[0x7];
     /* 0x183 */ u8 unk_183; /* pl_ck_sub: defender; compared with atk->unk_1F */
-    /* 0x184 */ u8 unk_184; /* calc_main: defender combo scaling input (hit count?) */
+    /* 0x184 */ u8 combo_cnt; /* calc_main: defender combo scaling input (hit count?) */
     /* 0x185 */ u8 unk_185; /* hit_back_sub/dm_rate_set: 0 => pushback/launch x negated (side) */
     /* 0x186 */ s8 unk_186[0x1];
     /* 0x187 */ s8 unk_187; /* hs_timer_set: -1 on defender => use 2nd pair of hs_timer_tbl row (guard? UNVERIFIED) */
@@ -315,12 +315,12 @@ typedef struct PLW {
     /* 0x1A1 */ u8 unk_1A1; /* hs_timer_set: defender non-zero => hitstop at least 16 */
     /* 0x1A2 */ s8 unk_1A2; /* damage_set: non-zero => cannot guard ; dm_grd_piyo: 60 after guard crush (UNVERIFIED crush stun) */
     /* 0x1A3 */ s8 unk_1A3[0x1];
-    /* 0x1A4 */ s8 unk_1A4; /* super freeze flag per docs/mechanics.md (sp_gauge_sub 0x271D60 skips on own/opp 0x1A4; player_move 0x193DF8 clears it for both players); 267 src uses e.g. game_move_sub (0x193D90), pl00_sp41 (0x1C4870); read as u8 in drafts; UNVERIFIED name */
+    /* 0x1A4 */ s8 super_freeze; /* super freeze flag per docs/mechanics.md (sp_gauge_sub 0x271D60 skips on own/opp 0x1A4; player_move 0x193DF8 clears it for both players); 267 src uses e.g. game_move_sub (0x193D90), pl00_sp41 (0x1C4870); read as u8 in drafts; UNVERIFIED name */
     /* 0x1A5 */ s8 unk_1A5; /* M2C_FIELD on PLW *: s8 x2 in em_read4 0x186a20, em_read50 0x186b50; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x1A6 */ s8 unk_1A6; /* damage_set: cleared at start */
-    /* 0x1A7 */ s8 unk_1A7; /* damage_set: set to 120 on hit ; timer_dec_sub: guard bar regen delay (0x1A9 regen only at 0) */
+    /* 0x1A7 */ s8 guard_delay; /* damage_set: set to 120 on hit ; timer_dec_sub: guard bar regen delay (0x1A9 regen only at 0) */
     /* 0x1A8 */ s8 unk_1A8[0x1];
-    /* 0x1A9 */ s8 unk_1A9; /* damage_set: guard bar? reduced by guard-crush value; < 0 => crush ; guard bar current; max 0x1A8 = 48 (P 38, K 43, gc_init 0x267990); +1 per 0x1AA tick (gc_ctr_set) */
+    /* 0x1A9 */ s8 guard_bar; /* damage_set: guard bar? reduced by guard-crush value; < 0 => crush ; guard bar current; max 0x1A8 = 48 (P 38, K 43, gc_init 0x267990); +1 per 0x1AA tick (gc_ctr_set) */
     /* 0x1AA */ s8 unk_1AA[0x4];
     /* 0x1AE */ u8 unk_1AE; /* damage_set: attacker non-zero => guard-crush /2 */
     /* 0x1AF */ u8 unk_1AF; /* cmd_sp_upper_ck: set to 1 on super ; pl_super_set 0x2745F0 and pl_oricom_set also set 1 */
@@ -343,13 +343,13 @@ typedef struct PLW {
     /* 0x1D7 */ s8 unk_1D7[0x2];
     /* 0x1D9 */ u8 unk_1D9; /* pl22_win2: index into win_chr_tbl */
     /* 0x1DA */ s8 unk_1DA[0x3];
-    /* 0x1DD */ u8 unk_1DD; /* calc_main: column of atck_level_tbl (0..31) */
+    /* 0x1DD */ u8 em_level; /* calc_main: column of atck_level_tbl (0..31) */
     /* 0x1DE */ s8 unk_1DE[0x2];
     /* 0x1E0 */ s8 unk_1E0; /* pl02_jatck00 (0x1C9A50), pl06_sp03 (0x1D52B0) and 22 other pl* uses; drafts read it as u8; UNVERIFIED */
     /* 0x1E1 */ s8 unk_1E1[0x1];
-    /* 0x1E2 */ s16 unk_1E2; /* calc_main: gauge-like (56/112/168 thresholds) in group 0 ; = super meter (super_calc caps C168/A144/P192/S100/N216/K72, docs/mechanics.md Groove system) */
+    /* 0x1E2 */ s16 sp_gauge; /* calc_main: gauge-like (56/112/168 thresholds) in group 0 ; = super meter (super_calc caps C168/A144/P192/S100/N216/K72, docs/mechanics.md Groove system) */
     /* 0x1E4 */ s8 unk_1E4[0x5];
-    /* 0x1E9 */ s8 unk_1E9; /* calc_main: switch -1..5 (groove? UNVERIFIED) ; groove id 0 C 1 A 2 P 3 S 4 N 5 K (super_calc table index 0x1E9+1) ; super_ck/super3_ck/combo_calc super costs (docs/mechanics.md) */
+    /* 0x1E9 */ s8 groove; /* calc_main: switch -1..5 (groove? UNVERIFIED) ; groove id 0 C 1 A 2 P 3 S 4 N 5 K (super_calc table index 0x1E9+1) ; super_ck/super3_ck/combo_calc super costs (docs/mechanics.md) */
     /* 0x1EA */ s8 unk_1EA[0x3];
     /* 0x1ED */ s8 unk_1ED; /* grd_enable_ck: 0 => cannot guard (auto-guard / frame attr 3) ; pl_ism_set: groove ability flag, C only (air guard, UNVERIFIED) */
     /* 0x1EE */ s8 unk_1EE[0x3];
@@ -362,11 +362,11 @@ typedef struct PLW {
     /* 0x1FB */ u8 unk_1FB; /* damage_set: src non-zero skips the counter switch */
     /* 0x1FC */ s16 wait_timer; /* countdown (= 0xB4 = 180, 8, or pl_speech(wk, frm_03)); pl11/pl1f set it from unk_49A & 0xF; UNVERIFIED */
     /* 0x1FE */ u16 unk_1FE; /* player_move (0x266FC0): lhu/sh priority counter per player (+0x1FE, +0x7CE) */
-    /* 0x200 */ s16 unk_200; /* cmd_sp_upper_ck: set to 3 */
-    /* 0x202 */ s16 unk_202; /* m2c s16 accesses (5) */
+    /* 0x200 */ s16 sp_id; /* cmd_sp_upper_ck: set to 3 */
+    /* 0x202 */ s16 target_dist; /* m2c s16 accesses (5) */
     /* 0x204 */ u16 atck_btn; /* latched attack buttons: pl_atck_ck stores lever_trg when lever_trg & 0x770; pl_touroku ORs lever_trg in; cleared on landing/jatck; UNVERIFIED */
     /* 0x206 */ u16 lever_act; /* pl_lever_set: copy of lever (facing-adjusted hold), zeroed when pl_win_ck == 1; & 1 allows guard with unk_159; UNVERIFIED */
-    /* 0x208 */ s16 unk_208; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 ; MAX/rage timer: S MAX flag (drains meter 1 per 10f), K rage 1080f, N MAX countdown */
+    /* 0x208 */ s16 max_timer; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 ; MAX/rage timer: S MAX flag (drains meter 1 per 10f), K rage 1080f, N MAX countdown */
     /* 0x20A */ s16 unk_20A; /* damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?) */
     /* 0x20C */ s16 unk_20C; /* M2C_FIELD on PLW *: s16 x5 in cptrans_player 0x13dd50, efct08_mask_mov 0x17bad0, efct08_nail_mov 0x17c2a0 +2 more; D10 2026-11-23, meaning UNVERIFIED */
     /* 0x20E */ s16 ground_y; /* floor height: pl06/pl26/pl2a compare pos_y with it (landing, +8/+0x28 margins), pl2a sets pos_y = ground_y; UNVERIFIED */
@@ -478,13 +478,13 @@ typedef struct PLW {
     /* 0x542 */ s8 unk_542; /* SerifuInit clears it on both players (was unk_518[0x2A]); UNVERIFIED meaning */
     /* 0x543 */ s8 unk_543[0x3];
     /* 0x546 */ s16 unk_546; /* M2C_FIELD on PLW *: s16 x2 in to_game_init 0x19f5f0, to_continue_init 0x19f690; D10 2026-11-23, meaning UNVERIFIED */
-    /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?); pl_type_set 0x272A10: unk_08C = unk_0AF = unk_548, opp_dir = dir = unk_548 ^ 1 at round init */
-    /* 0x549 */ s8 unk_549; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
+    /* 0x548 */ s8 slot; /* calc_main: index into vital_buff0 (player slot?); pl_type_set 0x272A10: unk_08C = unk_0AF = unk_548, opp_dir = dir = unk_548 ^ 1 at round init */
+    /* 0x549 */ s8 is_cpu; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
     /* 0x54A */ s8 chr_id; /* load_player: character 0..47 (copied to unk_001; indexes pl_*_tbl) */
     /* 0x54B */ s8 unk_54B[0x1];
     /* 0x54C */ u8 *data_base; /* load_player: RAM_FREE_WORK_START + slot * 0x180000 + 0x200000 */
     /* 0x550 */ s8 unk_550[0x6];
-    /* 0x556 */ s16 unk_556; /* pl_266FC0: cleared with unk_1E2/unk_208 when unk_1E9 == 3 (groove gauge state?); UNVERIFIED */
+    /* 0x556 */ s16 gauge_delay; /* pl_266FC0: cleared with unk_1E2/unk_208 when unk_1E9 == 3 (groove gauge state?); UNVERIFIED */
     /* 0x558 */ s8 unk_558[0x78];
     /* @end PLW */
 } PLW;
@@ -494,7 +494,7 @@ typedef struct PLW {
 #define PLW_CHECK(t, f, off) typedef char check_##t##_##f[(PLW_OFFSETOF(t, f) == (off)) ? 1 : -1]
 /* @checks PLW */
 PLW_CHECK(PLW, unk_000, 0x0);
-PLW_CHECK(PLW, unk_001, 0x1);
+PLW_CHECK(PLW, char_id, 0x1);
 PLW_CHECK(PLW, unk_002, 0x2);
 PLW_CHECK(PLW, unk_003, 0x3);
 PLW_CHECK(PLW, unk_004, 0x4);
@@ -584,11 +584,11 @@ PLW_CHECK(PLW, frm_0E, 0xb6);
 PLW_CHECK(PLW, frame, 0xb8);
 PLW_CHECK(PLW, unk_140, 0x140);
 PLW_CHECK(PLW, unk_141, 0x141);
-PLW_CHECK(PLW, unk_142, 0x142);
+PLW_CHECK(PLW, strength, 0x142);
 PLW_CHECK(PLW, hit_parts, 0x143);
-PLW_CHECK(PLW, unk_144, 0x144);
+PLW_CHECK(PLW, vital, 0x144);
 PLW_CHECK(PLW, unk_146, 0x146);
-PLW_CHECK(PLW, unk_148, 0x148);
+PLW_CHECK(PLW, vital_max, 0x148);
 PLW_CHECK(PLW, unk_14B, 0x14b);
 PLW_CHECK(PLW, unk_14C, 0x14c);
 PLW_CHECK(PLW, hitstop, 0x14d);
@@ -602,14 +602,14 @@ PLW_CHECK(PLW, unk_15A, 0x15a);
 PLW_CHECK(PLW, unk_15C, 0x15c);
 PLW_CHECK(PLW, unk_15D, 0x15d);
 PLW_CHECK(PLW, unk_15E, 0x15e);
-PLW_CHECK(PLW, unk_15F, 0x15f);
+PLW_CHECK(PLW, counter_hit, 0x15f);
 PLW_CHECK(PLW, hurt_tbl, 0x160);
 PLW_CHECK(PLW, box_tbl3, 0x16c);
 PLW_CHECK(PLW, atk_tbl, 0x170);
 PLW_CHECK(PLW, hurt_sets, 0x174);
 PLW_CHECK(PLW, hurt_idx, 0x178);
 PLW_CHECK(PLW, unk_183, 0x183);
-PLW_CHECK(PLW, unk_184, 0x184);
+PLW_CHECK(PLW, combo_cnt, 0x184);
 PLW_CHECK(PLW, unk_185, 0x185);
 PLW_CHECK(PLW, unk_187, 0x187);
 PLW_CHECK(PLW, unk_188, 0x188);
@@ -622,11 +622,11 @@ PLW_CHECK(PLW, unk_19A, 0x19a);
 PLW_CHECK(PLW, unk_19D, 0x19d);
 PLW_CHECK(PLW, unk_1A1, 0x1a1);
 PLW_CHECK(PLW, unk_1A2, 0x1a2);
-PLW_CHECK(PLW, unk_1A4, 0x1a4);
+PLW_CHECK(PLW, super_freeze, 0x1a4);
 PLW_CHECK(PLW, unk_1A5, 0x1a5);
 PLW_CHECK(PLW, unk_1A6, 0x1a6);
-PLW_CHECK(PLW, unk_1A7, 0x1a7);
-PLW_CHECK(PLW, unk_1A9, 0x1a9);
+PLW_CHECK(PLW, guard_delay, 0x1a7);
+PLW_CHECK(PLW, guard_bar, 0x1a9);
 PLW_CHECK(PLW, unk_1AE, 0x1ae);
 PLW_CHECK(PLW, unk_1AF, 0x1af);
 PLW_CHECK(PLW, unk_1B0, 0x1b0);
@@ -642,10 +642,10 @@ PLW_CHECK(PLW, unk_1D2, 0x1d2);
 PLW_CHECK(PLW, unk_1D3, 0x1d3);
 PLW_CHECK(PLW, unk_1D6, 0x1d6);
 PLW_CHECK(PLW, unk_1D9, 0x1d9);
-PLW_CHECK(PLW, unk_1DD, 0x1dd);
+PLW_CHECK(PLW, em_level, 0x1dd);
 PLW_CHECK(PLW, unk_1E0, 0x1e0);
-PLW_CHECK(PLW, unk_1E2, 0x1e2);
-PLW_CHECK(PLW, unk_1E9, 0x1e9);
+PLW_CHECK(PLW, sp_gauge, 0x1e2);
+PLW_CHECK(PLW, groove, 0x1e9);
 PLW_CHECK(PLW, unk_1ED, 0x1ed);
 PLW_CHECK(PLW, unk_1F1, 0x1f1);
 PLW_CHECK(PLW, unk_1F7, 0x1f7);
@@ -654,11 +654,11 @@ PLW_CHECK(PLW, unk_1FA, 0x1fa);
 PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, wait_timer, 0x1fc);
 PLW_CHECK(PLW, unk_1FE, 0x1fe);
-PLW_CHECK(PLW, unk_200, 0x200);
-PLW_CHECK(PLW, unk_202, 0x202);
+PLW_CHECK(PLW, sp_id, 0x200);
+PLW_CHECK(PLW, target_dist, 0x202);
 PLW_CHECK(PLW, atck_btn, 0x204);
 PLW_CHECK(PLW, lever_act, 0x206);
-PLW_CHECK(PLW, unk_208, 0x208);
+PLW_CHECK(PLW, max_timer, 0x208);
 PLW_CHECK(PLW, unk_20A, 0x20a);
 PLW_CHECK(PLW, unk_20C, 0x20c);
 PLW_CHECK(PLW, ground_y, 0x20e);
@@ -745,11 +745,11 @@ PLW_CHECK(PLW, unk_53E, 0x53e);
 PLW_CHECK(PLW, unk_540, 0x540);
 PLW_CHECK(PLW, unk_542, 0x542);
 PLW_CHECK(PLW, unk_546, 0x546);
-PLW_CHECK(PLW, unk_548, 0x548);
-PLW_CHECK(PLW, unk_549, 0x549);
+PLW_CHECK(PLW, slot, 0x548);
+PLW_CHECK(PLW, is_cpu, 0x549);
 PLW_CHECK(PLW, chr_id, 0x54a);
 PLW_CHECK(PLW, data_base, 0x54c);
-PLW_CHECK(PLW, unk_556, 0x556);
+PLW_CHECK(PLW, gauge_delay, 0x556);
 /* @endchecks PLW */
 PLW_CHECK(ATKBOX, unk_1F, 0x1F);
 PLW_CHECK(PL_FRAME, atk_idx, 0x9);

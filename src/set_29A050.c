@@ -36,8 +36,8 @@ void plt_move(void) {
     palette_timer += 1;
     for (i = 0; i < 2; i++) {
         wk = &player_work[i];
-        plt_ctr_work[wk->unk_548 * 4 + 1] = plt_ctr_work[wk->unk_548 * 4];
-        if ((wk->unk_002 != 0) && ((u8)wk->opp->unk_1A4 == 0)) {
+        plt_ctr_work[wk->slot * 4 + 1] = plt_ctr_work[wk->slot * 4];
+        if ((wk->unk_002 != 0) && ((u8)wk->opp->super_freeze == 0)) {
             st = plt_chg_check(wk);
             if (st == 0) {
                 plt_reset(wk);
@@ -79,9 +79,9 @@ static s32 plt_chg_check(PLW *wk) {
     st = M2C_FIELD(wk, u8 *, 0x18A);
     if (st == 5) {
         col = 0xB;
-        plt_ctr_work[wk->unk_548 * 4] = col;
-        plt_ctr_work[wk->unk_548 * 4 + 3] = col;
-    } else if (wk->unk_15F == 1) {
+        plt_ctr_work[wk->slot * 4] = col;
+        plt_ctr_work[wk->slot * 4 + 3] = col;
+    } else if (wk->counter_hit == 1) {
         tm = 4;
         col = 5;
     } else if (st > 0 && st < 5) {
@@ -103,18 +103,18 @@ static s32 plt_chg_check(PLW *wk) {
         tm = 8;
     } else if (st == 6) {
         col = 0xC;
-    } else if (wk->unk_208 != 0 && wk->unk_1E9 == 5) {
+    } else if (wk->max_timer != 0 && wk->groove == 5) {
         col = 9;
-    } else if (wk->unk_208 != 0 && wk->unk_1E9 == 4) {
+    } else if (wk->max_timer != 0 && wk->groove == 4) {
         col = 0xA;
     }
-    plt_ctr_work[wk->unk_548 * 4 + 3] = col;
-    if (plt_ctr_work[wk->unk_548 * 4 + 2] != 0) {
-        plt_ctr_work[wk->unk_548 * 4 + 2]--;
-        return plt_ctr_work[wk->unk_548 * 4];
+    plt_ctr_work[wk->slot * 4 + 3] = col;
+    if (plt_ctr_work[wk->slot * 4 + 2] != 0) {
+        plt_ctr_work[wk->slot * 4 + 2]--;
+        return plt_ctr_work[wk->slot * 4];
     }
-    plt_ctr_work[wk->unk_548 * 4] = col;
-    plt_ctr_work[wk->unk_548 * 4 + 2] = tm;
+    plt_ctr_work[wk->slot * 4] = col;
+    plt_ctr_work[wk->slot * 4 + 2] = tm;
     return col;
 }
 
@@ -139,12 +139,12 @@ static void plt_chg(PLW *wk, s32 st) {
     col = calc_col_tbl[status_col_tbl[st].calc_type](wk, st);
     pal = wk->unk_025;
     if (pal > 7) {
-        src = (u8 *)Sys + (wk->unk_548 << 5) + 0x184;
+        src = (u8 *)Sys + (wk->slot << 5) + 0x184;
     } else {
         src = wk->cd->unk_00[2] + (pal * 0xC0);
     }
     fade_col_set((u16 *)src, wk->disp_prio, type, col);
-    id = wk->unk_001;
+    id = wk->char_id;
     if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
         pal = wk->unk_025;
         if (pal > 7) {
@@ -157,7 +157,7 @@ static void plt_chg(PLW *wk, s32 st) {
 }
 
 static void plt_reset(PLW *wk) {
-    if (plt_ctr_work[wk->unk_548 * 4 + 1] == plt_ctr_work[wk->unk_548 * 4]) {
+    if (plt_ctr_work[wk->slot * 4 + 1] == plt_ctr_work[wk->slot * 4]) {
         return;
     }
     plt_sub_reset(wk);
@@ -170,12 +170,12 @@ static void plt_sub_reset(PLW *wk) {
 
     pal = wk->unk_025;
     if (pal > 7) {
-        src = (u8 *)Sys + (wk->unk_548 << 5) + 0x184;
+        src = (u8 *)Sys + (wk->slot << 5) + 0x184;
     } else {
         src = wk->cd->unk_00[2] + (pal * 0xC0);
     }
     nml_col_set((u16 *)src, wk->disp_prio);
-    id = wk->unk_001;
+    id = wk->char_id;
     if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
         pal = wk->unk_025;
         if (pal > 7) {
@@ -236,10 +236,10 @@ u16 calc_col_03(PLW *wk, s32 st);
 u16 calc_col_03(PLW *wk, s32 st) {
     u16 color;
     s16 level;
-    if (plt_ctr_work[wk->unk_548 * 4 + 3] != 0) {
+    if (plt_ctr_work[wk->slot * 4 + 3] != 0) {
         return 0x8000;
     }
-    level = plt_ctr_work[wk->unk_548 * 4 + 2];
+    level = plt_ctr_work[wk->slot * 4 + 2];
     color = (u32)(1.9375f * (f32)(s16)(16 - level)) & 31;
     return (color | ((color << 10) | 0x8000 | (color << 5))) & 0xFFFF;
 }

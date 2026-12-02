@@ -46,7 +46,7 @@ void free_set_0027C770(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pls12_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
+        temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->unk_08C = (s8) arg0->unk_08C;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
@@ -61,7 +61,7 @@ static void pls12_move(PLW *wk) {
     void *temp_a3;
 
     temp_a2 = M2C_FIELD(wk, void **, 0x18);
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
         Push_work(wk);

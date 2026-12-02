@@ -80,14 +80,14 @@ loop_1:
     {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = dm03_mv;
         M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        M2C_FIELD(temp_v0, s8 *, 7) = (s8) (wk->unk_548 + 0x63 + var_s1);
+        M2C_FIELD(temp_v0, s8 *, 7) = (s8) (wk->slot + 0x63 + var_s1);
         var_s1 += 2;
         M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 7);
         M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
         M2C_FIELD(temp_v0, s8 *, 0x23) = 0x10;
         M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
         var_s0 += 1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) wk->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) wk->slot;
         M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x401);
         M2C_FIELD(temp_v0, s32 *, 0x6C) = 0x3F800000;
         M2C_FIELD(temp_v0, s32 *, 0x68) = 0x3F800000;

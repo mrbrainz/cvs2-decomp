@@ -40,7 +40,7 @@ void dm09_00_0000(PLW *wk) {
             round_etc_set(wk, 1);
             break;
         }
-        CpSnd_na_vo_Req((u8) ((s8) ((s32) (Sys->unk_03B[0xC6] + (stage_type + (player_work->unk_001 + player_work[1].unk_001))) % 3) + 0x80), 8);
+        CpSnd_na_vo_Req((u8) ((s8) ((s32) (Sys->unk_03B[0xC6] + (stage_type + (player_work->char_id + player_work[1].char_id))) % 3) + 0x80), 8);
         if (Sys->unk_03B[0xC6] >= 0xA) {
             round_etc_set(wk, 2);
             break;

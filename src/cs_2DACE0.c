@@ -301,7 +301,7 @@ void CS_PauseInit(void) {
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 0x30; j++) {
-                if (cmd_order_tbl[j] == player_work[i].unk_001) {
+                if (cmd_order_tbl[j] == player_work[i].char_id) {
                     break;
                 }
             }
@@ -1463,12 +1463,12 @@ static s32 tr_item_ck(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_t1 = &player_work[arg3];
     switch (arg1) {                                 /* switch 1; irregular */
     case 0:                                         /* switch 1 */
-        if ((arg2 == 1) && (temp_t1->unk_1E9 != 3)) {
+        if ((arg2 == 1) && (temp_t1->groove != 3)) {
             return 1;
         }
         break;
     case 1:                                         /* switch 1 */
-        if (temp_t1->unk_1E9 < 0) {
+        if (temp_t1->groove < 0) {
             return 1;
         }
         goto block_47;
@@ -1550,7 +1550,7 @@ block_47:
 static s32 tr_item_ck2(s32 arg0, s32 arg1);
 static s32 tr_item_ck2(s32 arg0, s32 arg1) {
     PLW *wk = &player_work[arg1];
-    if (arg0 == 1 && wk->unk_1E9 < 0) return 1;
+    if (arg0 == 1 && wk->groove < 0) return 1;
     return 0;
 }
 

@@ -359,7 +359,7 @@ void sel_item10_02(PLW *wk) {
             wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 25.0f;
             wk->disp_flags |= 1;
             wk->timer = 0x19;
-            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->char_id))) {
                 wk->unk_002 = 0;
                 Push_work(wk);
             } else {
@@ -400,8 +400,8 @@ void sel_item10_03(PLW *wk) {
     switch (wk->unk_004) {
     case 0:
         if ((s32)SelectWork.unk_0A >= 0x4B) {
-            if ((SystemWork.unk_03B[0xC8] & (1 << wk->unk_001)) && player_work[wk->unk_001].unk_518[0x15] > (u8)wk->unk_021) {
-                if (wk->unk_001 == 0) {
+            if ((SystemWork.unk_03B[0xC8] & (1 << wk->char_id)) && player_work[wk->char_id].unk_518[0x15] > (u8)wk->unk_021) {
+                if (wk->char_id == 0) {
                     *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos0[9];
                     wk->unk_054 = (sel_item10_pos1[9][0] - wk->unk_030) / 25.0f;
                     wk->unk_058 = (sel_item10_pos1[9][1] - wk->unk_034) / 25.0f;
@@ -422,29 +422,29 @@ void sel_item10_03(PLW *wk) {
             wk->timer = 0x19;
             c = (u8)wk->unk_021;
             if (c == 0) {
-                m = 1 << wk->unk_001;
+                m = 1 << wk->char_id;
                 if (SystemWork.unk_03B[0xC8] & m) {
-                    wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                    wk->unk_088 = (sel_item10_obj3 + c)[wk->char_id * 4];
                     wk->unk_02C = model_work + 0x40;
                 } else if (!(SystemWork.unk_03B[0xC9] & m)) {
-                    wk->unk_088 = (sel_item10_obj3 + 3)[wk->unk_001 * 4];
+                    wk->unk_088 = (sel_item10_obj3 + 3)[wk->char_id * 4];
                     wk->unk_02C = model_work + 0x40;
                 } else {
-                    wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                    wk->unk_088 = (sel_item10_obj3 + c)[wk->char_id * 4];
                     wk->unk_02C = model_work + 0x40;
                 }
             } else {
-                m = 1 << wk->unk_001;
+                m = 1 << wk->char_id;
                 if (SystemWork.unk_03B[0xC8] & m) {
-                    if (c < player_work[wk->unk_001].unk_518[0x15]) {
-                        wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                    if (c < player_work[wk->char_id].unk_518[0x15]) {
+                        wk->unk_088 = (sel_item10_obj3 + c)[wk->char_id * 4];
                         wk->unk_02C = model_work + 0x40;
                     } else {
-                        wk->unk_088 = (sel_item10_obj3 + 3)[wk->unk_001 * 4];
+                        wk->unk_088 = (sel_item10_obj3 + 3)[wk->char_id * 4];
                         wk->unk_02C = model_work + 0x40;
                     }
                 } else if (!(SystemWork.unk_03B[0xC9] & m)) {
-                    wk->unk_088 = (sel_item10_obj3 + 3)[wk->unk_001 * 4];
+                    wk->unk_088 = (sel_item10_obj3 + 3)[wk->char_id * 4];
                     wk->unk_02C = model_work + 0x40;
                 }
             }
@@ -458,8 +458,8 @@ void sel_item10_03(PLW *wk) {
             t = wk->timer - 1;
             wk->timer = t;
             if (t <= 0) {
-                if ((SystemWork.unk_03B[0xC8] & (1 << wk->unk_001)) && player_work[wk->unk_001].unk_518[0x15] > (u8)wk->unk_021) {
-                    if (wk->unk_001 == 0) {
+                if ((SystemWork.unk_03B[0xC8] & (1 << wk->char_id)) && player_work[wk->char_id].unk_518[0x15] > (u8)wk->unk_021) {
+                    if (wk->char_id == 0) {
                         *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos1[9];
                     } else {
                         *(SelV3 *)&wk->unk_030 = *(SelV3 *)sel_item10_pos1[12];
@@ -469,7 +469,7 @@ void sel_item10_03(PLW *wk) {
                 }
                 wk->unk_005 += 1;
                 if ((u8)wk->unk_021 != 0) {
-                    m = 1 << wk->unk_001;
+                    m = 1 << wk->char_id;
                     if (!(SystemWork.unk_03B[0xC8] & m) && (m & (SystemWork.unk_03B[0xC8] | SystemWork.unk_03B[0xC9]))) {
                         break;
                     }
@@ -483,14 +483,14 @@ void sel_item10_03(PLW *wk) {
             break;
         case 1:
             c = (u8)wk->unk_021;
-            if (c == SelectWork.unk_06[wk->unk_001] && SelectWork.unk_14[wk->unk_001] == 2 && !(SelectWork.unk_09 & (1 << wk->unk_001))) {
-                if (player_work[wk->unk_001].unk_001 == 0x31 || player_work[wk->unk_001].unk_001 == 0x33) {
-                    wk->unk_088 = wk->unk_001 + 0x1B;
+            if (c == SelectWork.unk_06[wk->char_id] && SelectWork.unk_14[wk->char_id] == 2 && !(SelectWork.unk_09 & (1 << wk->char_id))) {
+                if (player_work[wk->char_id].char_id == 0x31 || player_work[wk->char_id].char_id == 0x33) {
+                    wk->unk_088 = wk->char_id + 0x1B;
                     wk->unk_02C = model_work + 0x40;
                     wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
                     wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
                 } else {
-                    wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                    wk->unk_088 = (sel_item10_obj3 + c)[wk->char_id * 4];
                     wk->unk_02C = model_work + 0x40;
                     wk->unk_030 = 0.0f;
                     wk->unk_034 = 0.0f;
@@ -499,24 +499,24 @@ void sel_item10_03(PLW *wk) {
             }
             break;
         case 2:
-            if (wk->unk_022 != (v = player_work[wk->unk_001].unk_518[(u8)wk->unk_021 + 4])) {
+            if (wk->unk_022 != (v = player_work[wk->char_id].unk_518[(u8)wk->unk_021 + 4])) {
                 wk->unk_022 = v;
                 c = (u8)wk->unk_021;
-                if (c == SelectWork.unk_06[wk->unk_001]) {
-                    if (player_work[wk->unk_001].unk_001 == 0x31 || player_work[wk->unk_001].unk_001 == 0x33) {
-                        wk->unk_088 = wk->unk_001 + 0x1B;
+                if (c == SelectWork.unk_06[wk->char_id]) {
+                    if (player_work[wk->char_id].char_id == 0x31 || player_work[wk->char_id].char_id == 0x33) {
+                        wk->unk_088 = wk->char_id + 0x1B;
                         wk->unk_02C = model_work + 0x40;
                         wk->unk_030 = sel_item10_pos1[wk->unk_023][0];
                         wk->unk_034 = sel_item10_pos1[wk->unk_023][1];
                     } else {
-                        wk->unk_088 = (sel_item10_obj3 + c)[wk->unk_001 * 4];
+                        wk->unk_088 = (sel_item10_obj3 + c)[wk->char_id * 4];
                         wk->unk_02C = model_work + 0x40;
                         wk->unk_030 = 0.0f;
                         wk->unk_034 = 0.0f;
                     }
                 }
             }
-            if ((u8)wk->unk_021 != SelectWork.unk_06[wk->unk_001]) {
+            if ((u8)wk->unk_021 != SelectWork.unk_06[wk->char_id]) {
                 wk->unk_005 += 1;
             }
             break;
@@ -544,8 +544,8 @@ void sel_item10_04(PLW *wk) {
             wk->unk_08F = 0;
             wk->unk_002 = 1;
             wk->unk_004 += 1;
-            wk->pos_fx_x = SelectWork.unk_06[wk->unk_001];
-            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+            wk->pos_fx_x = SelectWork.unk_06[wk->char_id];
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->char_id))) {
                 wk->unk_002 = 0;
                 Push_work(wk);
             }
@@ -568,21 +568,21 @@ void sel_item10_04(PLW *wk) {
             }
             break;
         default:
-        if (wk->pos_fx_x != SelectWork.unk_06[wk->unk_001] && SelectWork.unk_14[wk->unk_001] == 2 && !(SelectWork.unk_09 & (1 << wk->unk_001))) {
-            wk->pos_fx_x = SelectWork.unk_06[wk->unk_001];
-            if (SelectWork.unk_06[wk->unk_001] < 3) {
-                wk->unk_088 = sel_item10_face_no[wk->unk_001 * 3 + wk->pos_fx_x];
+        if (wk->pos_fx_x != SelectWork.unk_06[wk->char_id] && SelectWork.unk_14[wk->char_id] == 2 && !(SelectWork.unk_09 & (1 << wk->char_id))) {
+            wk->pos_fx_x = SelectWork.unk_06[wk->char_id];
+            if (SelectWork.unk_06[wk->char_id] < 3) {
+                wk->unk_088 = sel_item10_face_no[wk->char_id * 3 + wk->pos_fx_x];
                 wk->unk_02C = model_work + 0x40;
             }
         }
-        if (player_work[wk->unk_001].unk_001 == 0x31 || player_work[wk->unk_001].unk_001 == 0x33) {
+        if (player_work[wk->char_id].char_id == 0x31 || player_work[wk->char_id].char_id == 0x33) {
             wk->unk_002 = 0;
         } else {
             wk->unk_002 = 1;
         }
         n = wk->unk_08F;
         if (n == 0) {
-            if (SelectWork.unk_14[wk->unk_001] == 1) {
+            if (SelectWork.unk_14[wk->char_id] == 1) {
                 wk->unk_08F = 0x20;
             }
         } else {
@@ -612,26 +612,26 @@ void sel_item10_05(PLW *wk) {
     switch (wk->unk_004) {
     case 0:
         if ((s32)SelectWork.unk_0A >= 0x6E) {
-            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->char_id))) {
                 wk->unk_002 = 0;
                 Push_work(wk);
                 break;
             }
-            wk->acc_x = (s8)SelectWork.unk_0E[wk->unk_001][0];
-            wk->acc_y = (s8)SelectWork.unk_0E[wk->unk_001][1];
+            wk->acc_x = (s8)SelectWork.unk_0E[wk->char_id][0];
+            wk->acc_y = (s8)SelectWork.unk_0E[wk->char_id][1];
             wk->unk_023 = cursor_id_003CED50[wk->acc_y][wk->acc_x];
             wk->unk_030 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
             wk->unk_034 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
             wk->unk_038 = ((f32 *)(cursor_pos + 8))[wk->unk_023 * 3];
             wk->unk_070 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
             wk->unk_074 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
-            if (wk->unk_001 == 1) {
+            if (wk->char_id == 1) {
                 wk->unk_038 = -13.185f;
             }
             if ((u8)wk->unk_021 == 0) {
                 wk->disp_flags |= 0x21;
                 wk->unk_078 = 0.0f;
-                if (wk->unk_001 == 0) {
+                if (wk->char_id == 0) {
                     a = wk->unk_078;
                     wk->alpha = flSin(3.1415927f * a / 180.0f);
                 } else {
@@ -640,7 +640,7 @@ void sel_item10_05(PLW *wk) {
                 }
             } else {
                 wk->disp_flags |= 0x401;
-                if (wk->unk_001 == 0) {
+                if (wk->char_id == 0) {
                     wk->unk_078 = 0.0f;
                     a = wk->unk_078;
                     wk->scale_x = flSin(3.1415927f * a / 180.0f);
@@ -668,9 +668,9 @@ void sel_item10_05(PLW *wk) {
     case 1:
         switch (wk->unk_005) {
         case 0:
-            if (wk->acc_x != (s8)SelectWork.unk_0E[wk->unk_001][0] || wk->acc_y != (s8)SelectWork.unk_0E[wk->unk_001][1]) {
-                wk->acc_x = (s8)SelectWork.unk_0E[wk->unk_001][0];
-                wk->acc_y = (s8)SelectWork.unk_0E[wk->unk_001][1];
+            if (wk->acc_x != (s8)SelectWork.unk_0E[wk->char_id][0] || wk->acc_y != (s8)SelectWork.unk_0E[wk->char_id][1]) {
+                wk->acc_x = (s8)SelectWork.unk_0E[wk->char_id][0];
+                wk->acc_y = (s8)SelectWork.unk_0E[wk->char_id][1];
                 wk->unk_023 = cursor_id_003CED50[wk->acc_y][wk->acc_x];
                 wk->unk_070 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
                 wk->unk_074 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
@@ -679,7 +679,7 @@ void sel_item10_05(PLW *wk) {
                 wk->timer2 = 1;
                 wk->unk_005 += 1;
             }
-            if (SelectWork.unk_14[wk->unk_001] == 1) {
+            if (SelectWork.unk_14[wk->char_id] == 1) {
                 wk->unk_08F = 0;
                 wk->unk_005 = 2;
                 wk->unk_030 = wk->unk_070;
@@ -688,11 +688,11 @@ void sel_item10_05(PLW *wk) {
             }
             break;
         case 1:
-            if (wk->acc_x != (s8)SelectWork.unk_0E[wk->unk_001][0] || wk->acc_y != (s8)SelectWork.unk_0E[wk->unk_001][1]) {
+            if (wk->acc_x != (s8)SelectWork.unk_0E[wk->char_id][0] || wk->acc_y != (s8)SelectWork.unk_0E[wk->char_id][1]) {
                 wk->unk_030 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
                 wk->unk_034 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
-                wk->acc_x = (s8)SelectWork.unk_0E[wk->unk_001][0];
-                wk->acc_y = (s8)SelectWork.unk_0E[wk->unk_001][1];
+                wk->acc_x = (s8)SelectWork.unk_0E[wk->char_id][0];
+                wk->acc_y = (s8)SelectWork.unk_0E[wk->char_id][1];
                 wk->unk_023 = cursor_id_003CED50[wk->acc_y][wk->acc_x];
                 wk->unk_070 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
                 wk->unk_074 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
@@ -712,7 +712,7 @@ void sel_item10_05(PLW *wk) {
                     wk->unk_034 += (f32)(2 << (1 - wk->timer2)) / 4.0f * (wk->unk_074 - wk->unk_058);
                 }
             }
-            if (SelectWork.unk_14[wk->unk_001] == 1) {
+            if (SelectWork.unk_14[wk->char_id] == 1) {
                 wk->unk_08F = 0;
                 wk->unk_005 = 2;
                 wk->unk_030 = wk->unk_070;
@@ -758,7 +758,7 @@ void sel_item10_05(PLW *wk) {
             break;
         }
         wk->alpha = flSin(3.1415927f * wk->unk_078 / 180.0f);
-        if (wk->unk_001 == 0) {
+        if (wk->char_id == 0) {
             a = wk->unk_078;
             wk->scale_x = flSin(3.1415927f * a / 180.0f);
             a = wk->unk_078;
@@ -773,7 +773,7 @@ void sel_item10_05(PLW *wk) {
             a = wk->unk_078;
             wk->scale_z = 0.862f * flSin(3.1415927f * a / 180.0f);
         }
-        c = SelectWork.unk_14[wk->unk_001];
+        c = SelectWork.unk_14[wk->char_id];
         if (c == 0xFF) {
             wk->unk_002 = 0;
         } else if (c == 0) {
@@ -802,14 +802,14 @@ void sel_item10_06(PLW *wk) {
             wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 15.0f;
             wk->disp_flags |= 1;
             wk->timer = 0xF;
-            temp_a3 = wk->unk_001;
+            temp_a3 = wk->char_id;
             temp_a2 = 1 << temp_a3;
             if (!(SystemWork.unk_03B[0xC9] & temp_a2)) {
                 wk->unk_002 = 0;
                 Push_work(wk);
                 break;
             }
-            wk->pos_fx_x = (s32) player_work[temp_a3].unk_001;
+            wk->pos_fx_x = (s32) player_work[temp_a3].char_id;
             wk->unk_002 = 1;
             wk->unk_004 += 1;
             break;
@@ -832,10 +832,10 @@ void sel_item10_06(PLW *wk) {
             }
             break;
         }
-        temp_a3_2 = wk->unk_001;
+        temp_a3_2 = wk->char_id;
         if ((SelectWork.unk_14[temp_a3_2] == 0) && !(SelectWork.unk_08 & (1 << temp_a3_2))) {
-            if (wk->pos_fx_x != player_work[temp_a3_2].unk_001) {
-                wk->pos_fx_x = player_work[temp_a3_2].unk_001;
+            if (wk->pos_fx_x != player_work[temp_a3_2].char_id) {
+                wk->pos_fx_x = player_work[temp_a3_2].char_id;
                 wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
                 wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
                 wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
@@ -872,13 +872,13 @@ void sel_item10_07(PLW *wk) {
             wk->unk_05C = (sel_item10_pos1[wk->unk_023][2] - wk->unk_038) / 15.0f;
             wk->disp_flags |= 0x4001;
             wk->timer = 0xF;
-            temp_a3 = wk->unk_001;
+            temp_a3 = wk->char_id;
             if (!(SystemWork.unk_03B[0xC9] & (1 << temp_a3))) {
                 wk->unk_002 = 0;
                 Push_work(wk);
                 break;
             }
-            wk->pos_fx_x = (s32) player_work[temp_a3].unk_001;
+            wk->pos_fx_x = (s32) player_work[temp_a3].char_id;
             *(f32 *)((u8 *)wk + 0x100) = name_uv_tbl_003CEDD0[wk->pos_fx_x][0];
             *(f32 *)((u8 *)wk + 0x104) = name_uv_tbl_003CEDD0[wk->pos_fx_x][1];
             wk->unk_002 = 1;
@@ -903,10 +903,10 @@ void sel_item10_07(PLW *wk) {
             }
             break;
         }
-        temp_a3_2 = wk->unk_001;
+        temp_a3_2 = wk->char_id;
         if ((SelectWork.unk_14[temp_a3_2] == 0) && !(SelectWork.unk_08 & (1 << temp_a3_2))) {
-            if (wk->pos_fx_x != player_work[temp_a3_2].unk_001) {
-                wk->pos_fx_x = player_work[temp_a3_2].unk_001;
+            if (wk->pos_fx_x != player_work[temp_a3_2].char_id) {
+                wk->pos_fx_x = player_work[temp_a3_2].char_id;
                 *(f32 *)((u8 *)wk + 0x100) = name_uv_tbl_003CEDD0[wk->pos_fx_x][0];
                 *(f32 *)((u8 *)wk + 0x104) = name_uv_tbl_003CEDD0[wk->pos_fx_x][1];
                 wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
@@ -937,7 +937,7 @@ void sel_item10_08(PLW *wk) {
     switch (wk->unk_004) {
     case 0:
         if ((s32)SelectWork.unk_0A >= 0x6E) {
-            s = wk->unk_001;
+            s = wk->char_id;
             c = (u8)wk->unk_021;
             if (c < SelectWork.unk_06[s]) {
                 m = 1 << s;
@@ -950,14 +950,14 @@ void sel_item10_08(PLW *wk) {
                     wk->unk_023 = player_work[s].unk_518[(u8)c + 4];
                     wk->unk_030 = ((f32 *)cursor_pos)[wk->unk_023 * 3];
                     wk->unk_034 = ((f32 *)(cursor_pos + 4))[wk->unk_023 * 3];
-                    if (wk->unk_001 == 0) {
+                    if (wk->char_id == 0) {
                         wk->unk_038_bits = 0xC1532F1B;
                     } else {
                         wk->unk_038_bits = 0xC1533333;
                     }
                     wk->disp_flags |= 0x21;
                     wk->unk_070 = 0.0f;
-                    if (wk->unk_001 == 0) {
+                    if (wk->char_id == 0) {
                         a = wk->unk_070;
                         wk->alpha = flSin(3.1415927f * a / 180.0f);
                     } else {
@@ -977,7 +977,7 @@ void sel_item10_08(PLW *wk) {
             if (!(wk->unk_070 < 360.0f)) {
                 wk->unk_070 -= 360.0f;
             }
-            if (wk->unk_001 == 0) {
+            if (wk->char_id == 0) {
                 a = wk->unk_070;
                 wk->alpha = flSin(3.1415927f * a / 180.0f);
             } else {
@@ -1001,7 +1001,7 @@ void sel_item10_09(PLW *wk) {
     switch (wk->unk_004) {
     case 0:
         if ((s32) SelectWork.unk_0A >= 0x6E) {
-            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+            if (!(SystemWork.unk_03B[0xC9] & (1 << wk->char_id))) {
                 wk->unk_002 = 0;
                 Push_work(wk);
                 break;
@@ -1010,7 +1010,7 @@ void sel_item10_09(PLW *wk) {
             wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
             wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
             wk->disp_flags |= 1;
-            s = wk->unk_001;
+            s = wk->char_id;
             wk->unk_088 = sel_item_grv[s][player_work[s].unk_518[0x14]];
             wk->unk_02C = model_work + 0x40;
             wk->unk_002 = 1;
@@ -1018,14 +1018,14 @@ void sel_item10_09(PLW *wk) {
         }
         break;
     case 1:
-        s = wk->unk_001;
+        s = wk->char_id;
         id = wk->unk_021;
         cur = SelectWork.unk_06[s];
         if (id == cur) {
             st = SelectWork.unk_14[s];
             if (st == 0 && !(SelectWork.unk_09 & (1 << s))) {
                 if (id == cur) {
-                    c = player_work[s].unk_001;
+                    c = player_work[s].char_id;
                     if (c == 0x31 || c == 0x33) {
                         wk->unk_002 = 1;
                         break;
@@ -1045,7 +1045,7 @@ void sel_item10_09(PLW *wk) {
             st = SelectWork.unk_14[s];
             if (st == 0 && !(SelectWork.unk_09 & (1 << s))) {
                 if (id == cur) {
-                    c = player_work[s].unk_001;
+                    c = player_work[s].char_id;
                     if (c == 0x31 || c == 0x33) {
                         wk->unk_002 = 1;
                         break;
@@ -1083,16 +1083,16 @@ void sel_item10_10(PLW *wk) {
 
     switch (wk->unk_004) {
     case 0:
-        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->char_id))) {
             wk->unk_002 = 0;
             Push_work(wk);
             break;
         }
-        sel_window_status[wk->unk_001] = 0;
+        sel_window_status[wk->char_id] = 0;
         wk->unk_004 += 1;
         break;
     case 1:
-        s = wk->unk_001;
+        s = wk->char_id;
         id = cursor_id_003CED50[(s8)SelectWork.unk_0E[s][1]][(s8)SelectWork.unk_0E[s][0]];
         if (id == 0x31 || id == 0x33) {
             wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
@@ -1115,13 +1115,13 @@ void sel_item10_10(PLW *wk) {
             if (t <= 0) {
                 wk->unk_005 += 1;
                 wk->unk_04C = 1.0f;
-                sel_window_status[wk->unk_001] = 1;
+                sel_window_status[wk->char_id] = 1;
             } else {
                 wk->unk_04C += 0.1f;
             }
             break;
         case 1:
-            if (sel_window_status[wk->unk_001] == 2) {
+            if (sel_window_status[wk->char_id] == 2) {
                 wk->unk_005 += 1;
                 wk->timer = 0xA;
             }
@@ -1132,13 +1132,13 @@ void sel_item10_10(PLW *wk) {
             if (t <= 0) {
                 wk->unk_005 += 1;
                 wk->unk_04C = 0.0f;
-                sel_window_status[wk->unk_001] = 0;
+                sel_window_status[wk->char_id] = 0;
             } else {
                 wk->unk_04C -= 0.1f;
             }
             break;
         case 3:
-            s = wk->unk_001;
+            s = wk->char_id;
             id = cursor_id_003CED50[(s8)SelectWork.unk_0E[s][1]][(s8)SelectWork.unk_0E[s][0]];
             if ((id == 0x31 || id == 0x33) && !(SelectWork.unk_08 & (1 << s))) {
                 wk->timer = 0xA;
@@ -1158,7 +1158,7 @@ void sel_item10_11(PLW *wk) {
 
     switch (wk->unk_004) {
     case 0:
-        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->char_id))) {
             wk->unk_002 = 0;
             Push_work(wk);
             break;
@@ -1166,12 +1166,12 @@ void sel_item10_11(PLW *wk) {
         wk->unk_004 += 1;
         break;
     case 1:
-        if (sel_window_status[wk->unk_001] == 1) {
+        if (sel_window_status[wk->char_id] == 1) {
             wk->unk_030 = sel_item10_pos0[wk->unk_023][0];
             wk->unk_034 = sel_item10_pos0[wk->unk_023][1];
             wk->unk_038 = sel_item10_pos0[wk->unk_023][2];
             wk->disp_flags |= 1;
-            wk->unk_088 = (cursor_pos + 0x26E + (u8)wk->unk_021)[SelectWork.unk_06[wk->unk_001] * 2];
+            wk->unk_088 = (cursor_pos + 0x26E + (u8)wk->unk_021)[SelectWork.unk_06[wk->char_id] * 2];
             wk->unk_02C = model_work + 0x40;
             wk->unk_002 = 1;
             wk->unk_004 += 1;
@@ -1180,7 +1180,7 @@ void sel_item10_11(PLW *wk) {
     case 2:
         switch (wk->unk_005) {
         case 0:
-            if (SelectWork.unk_08 & (1 << wk->unk_001)) {
+            if (SelectWork.unk_08 & (1 << wk->char_id)) {
                 wk->unk_005 += 1;
                 wk->timer = 8;
                 wk->timer2 = 4;
@@ -1196,20 +1196,20 @@ void sel_item10_11(PLW *wk) {
                 if (t <= 0) {
                     wk->unk_005 += 1;
                     wk->unk_002 = 0;
-                    sel_window_status[wk->unk_001] = 2;
+                    sel_window_status[wk->char_id] = 2;
                 }
                 wk->timer2 = 4;
             }
             break;
         }
-        s = wk->unk_001;
+        s = wk->char_id;
         id = cursor_id_003CED50[(s8)SelectWork.unk_0E[s][1]][(s8)SelectWork.unk_0E[s][0]];
         if (id != 0x31 && id != 0x33) {
             wk->unk_002 = 0;
             wk->unk_004 = 1;
             wk->unk_005 = 0;
             wk->unk_006 = 0;
-            sel_window_status[wk->unk_001] = 2;
+            sel_window_status[wk->char_id] = 2;
         }
         break;
     }
@@ -1224,56 +1224,56 @@ void sel_item10_12(PLW *wk) {
         if ((s32)SelectWork.unk_0A < 0x6E) {
             break;
         }
-        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->unk_001))) {
+        if (!(SystemWork.unk_03B[0xC9] & (1 << wk->char_id))) {
             wk->unk_002 = 0;
             Push_work(wk);
             break;
         }
-        if (wk->unk_001 == 0) {
+        if (wk->char_id == 0) {
             wk->unk_038 = -13.15f;
         } else {
             wk->unk_038 = -13.18f;
         }
         wk->disp_flags |= 0x401;
         wk->unk_004 += 1;
-        wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 0][0];
-        wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 0][1];
-        wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 0][2];
+        wk->scale_x = p_col_tbl[wk->char_id * 4 + 0][0];
+        wk->scale_y = p_col_tbl[wk->char_id * 4 + 0][1];
+        wk->scale_z = p_col_tbl[wk->char_id * 4 + 0][2];
         wk->timer = 0;
         wk->unk_005 = 0;
         wk->unk_002 = 1;
     case 1:
-        wk->unk_030 = (f32)(cursor_point[wk->unk_001][0] * 3696875 - 1119700000) / 100000000.0f;
-        wk->unk_034 = (f32)(cursor_point[wk->unk_001][1] * 3696875 - 1168700000) / 100000000.0f;
+        wk->unk_030 = (f32)(cursor_point[wk->char_id][0] * 3696875 - 1119700000) / 100000000.0f;
+        wk->unk_034 = (f32)(cursor_point[wk->char_id][1] * 3696875 - 1168700000) / 100000000.0f;
         switch (wk->unk_005) {
         case 0:
             t = wk->timer + 1;
             wk->timer = t;
             if (t >= 8) {
-                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 1][0];
-                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 1][1];
-                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 1][2];
+                wk->scale_x = p_col_tbl[wk->char_id * 4 + 1][0];
+                wk->scale_y = p_col_tbl[wk->char_id * 4 + 1][1];
+                wk->scale_z = p_col_tbl[wk->char_id * 4 + 1][2];
                 wk->unk_005 += 1;
                 wk->timer = 0;
             } else {
-                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 0][0] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 1][0] - p_col_tbl[wk->unk_001 * 4 + 0][0]) / 8.0f);
-                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 0][1] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 1][1] - p_col_tbl[wk->unk_001 * 4 + 0][1]) / 8.0f);
-                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 0][2] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 1][2] - p_col_tbl[wk->unk_001 * 4 + 0][2]) / 8.0f);
+                wk->scale_x = p_col_tbl[wk->char_id * 4 + 0][0] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 1][0] - p_col_tbl[wk->char_id * 4 + 0][0]) / 8.0f);
+                wk->scale_y = p_col_tbl[wk->char_id * 4 + 0][1] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 1][1] - p_col_tbl[wk->char_id * 4 + 0][1]) / 8.0f);
+                wk->scale_z = p_col_tbl[wk->char_id * 4 + 0][2] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 1][2] - p_col_tbl[wk->char_id * 4 + 0][2]) / 8.0f);
             }
             break;
         case 1:
             t = wk->timer + 1;
             wk->timer = t;
             if (t >= 12) {
-                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 2][0];
-                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 2][1];
-                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 2][2];
+                wk->scale_x = p_col_tbl[wk->char_id * 4 + 2][0];
+                wk->scale_y = p_col_tbl[wk->char_id * 4 + 2][1];
+                wk->scale_z = p_col_tbl[wk->char_id * 4 + 2][2];
                 wk->unk_005 += 1;
                 wk->timer = 0;
             } else {
-                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 1][0] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 2][0] - p_col_tbl[wk->unk_001 * 4 + 1][0]) / 12.0f);
-                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 1][1] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 2][1] - p_col_tbl[wk->unk_001 * 4 + 1][1]) / 12.0f);
-                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 1][2] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 2][2] - p_col_tbl[wk->unk_001 * 4 + 1][2]) / 12.0f);
+                wk->scale_x = p_col_tbl[wk->char_id * 4 + 1][0] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 2][0] - p_col_tbl[wk->char_id * 4 + 1][0]) / 12.0f);
+                wk->scale_y = p_col_tbl[wk->char_id * 4 + 1][1] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 2][1] - p_col_tbl[wk->char_id * 4 + 1][1]) / 12.0f);
+                wk->scale_z = p_col_tbl[wk->char_id * 4 + 1][2] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 2][2] - p_col_tbl[wk->char_id * 4 + 1][2]) / 12.0f);
             }
             break;
         case 2:
@@ -1288,15 +1288,15 @@ void sel_item10_12(PLW *wk) {
             t = wk->timer + 1;
             wk->timer = t;
             if (t >= 10) {
-                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 3][0];
-                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 3][1];
-                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 3][2];
+                wk->scale_x = p_col_tbl[wk->char_id * 4 + 3][0];
+                wk->scale_y = p_col_tbl[wk->char_id * 4 + 3][1];
+                wk->scale_z = p_col_tbl[wk->char_id * 4 + 3][2];
                 wk->unk_005 = 0;
                 wk->timer = 0;
             } else {
-                wk->scale_x = p_col_tbl[wk->unk_001 * 4 + 2][0] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 3][0] - p_col_tbl[wk->unk_001 * 4 + 2][0]) / 10.0f);
-                wk->scale_y = p_col_tbl[wk->unk_001 * 4 + 2][1] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 3][1] - p_col_tbl[wk->unk_001 * 4 + 2][1]) / 10.0f);
-                wk->scale_z = p_col_tbl[wk->unk_001 * 4 + 2][2] + wk->timer * ((p_col_tbl[wk->unk_001 * 4 + 3][2] - p_col_tbl[wk->unk_001 * 4 + 2][2]) / 10.0f);
+                wk->scale_x = p_col_tbl[wk->char_id * 4 + 2][0] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 3][0] - p_col_tbl[wk->char_id * 4 + 2][0]) / 10.0f);
+                wk->scale_y = p_col_tbl[wk->char_id * 4 + 2][1] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 3][1] - p_col_tbl[wk->char_id * 4 + 2][1]) / 10.0f);
+                wk->scale_z = p_col_tbl[wk->char_id * 4 + 2][2] + wk->timer * ((p_col_tbl[wk->char_id * 4 + 3][2] - p_col_tbl[wk->char_id * 4 + 2][2]) / 10.0f);
             }
             break;
         }

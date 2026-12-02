@@ -33,7 +33,7 @@ static void pls02_move(PLW *wk) {
 
     own = wk->owner;
     opp = own->opp;
-    if (wk->unk_001 != own->unk_001) {
+    if (wk->char_id != own->char_id) {
         Push_work();
         return;
     }

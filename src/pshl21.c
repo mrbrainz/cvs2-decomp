@@ -23,11 +23,11 @@ s32 pshl21_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl21_00_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
@@ -41,7 +41,7 @@ s32 pshl21_set(PLW *arg0, s32 arg1) {
 extern void (*pshl21_00_jmp_tbl__44[])();
 static void pshl21_00_move();
 static void pshl21_00_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -65,14 +65,14 @@ void pshl21_00_int(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     if (wk->unk_020 <= 0) {
-        wk->unk_144 = 0;
+        wk->vital = 0;
         wk->unk_146 = 0;
         wk->unk_154[0] = 1;
         wk->unk_155 = 1;
         wk->unk_156 = 1;
     } else {
-        wk->unk_144 = wk->unk_142 + 2;
-        wk->unk_146 = wk->unk_144;
+        wk->vital = wk->strength + 2;
+        wk->unk_146 = wk->vital;
         wk->unk_154[0] = 1;
         wk->unk_155 = 1;
         wk->unk_156 = 1;
@@ -81,14 +81,14 @@ void pshl21_00_int(PLW *wk) {
     temp_a0 = temp_s0->cd->anim;
     temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 8)];
     if (wk->unk_020 <= 0) {
-        shell_char_set(wk, (s32 *) temp_a1, (s32) wk->unk_142);
+        shell_char_set(wk, (s32 *) temp_a1, (s32) wk->strength);
     } else {
-        shell_char_set(wk, (s32 *) temp_a1, wk->unk_142 + 3);
+        shell_char_set(wk, (s32 *) temp_a1, wk->strength + 3);
     }
     if (wk->unk_020 <= 0) {
-        wk->vel_x = *(s32 *)(pshl21_00_spd_tbl + (wk->unk_142 * 4));
+        wk->vel_x = *(s32 *)(pshl21_00_spd_tbl + (wk->strength * 4));
     } else {
-        wk->vel_x = *(s32 *)(pshl21_01_spd_tbl + (wk->unk_142 * 4));
+        wk->vel_x = *(s32 *)(pshl21_01_spd_tbl + (wk->strength * 4));
     }
     wk->acc_x = 0;
     wk->vel_y = 0;
@@ -113,9 +113,9 @@ void pshl21_00_int(PLW *wk) {
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
     if (wk->unk_020 <= 0) {
-        wk->timer = (wk->unk_142 * 3) + 6;
+        wk->timer = (wk->strength * 3) + 6;
     } else {
-        wk->timer = (wk->unk_142 * 2) + 0xE;
+        wk->timer = (wk->strength * 2) + 0xE;
     }
     wk->unk_002 = 1;
     wk->unk_0A8[1] = 0x10;

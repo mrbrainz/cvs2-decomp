@@ -23,11 +23,11 @@ s32 pshl12_00_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl12_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
@@ -42,7 +42,7 @@ s32 pshl12_00_set(PLW *arg0, s32 arg1) {
 extern void (*pshl12_jmp_tbl__44[])();
 static void pshl12_move();
 static void pshl12_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -69,7 +69,7 @@ void pshl12_00_int(PLW *wk) {
     wk->cd = temp_s0->cd;
     pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 1);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->strength + 1);
     wk->dir = temp_s0->dir;
     if (wk->dir == 1) {
         temp_s3 = temp_s0->pos_x;
@@ -162,9 +162,9 @@ void pshl12_08_int(PLW *wk) {
     wk->unk_156 = 1;
     pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 7);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->strength + 7);
     wk->dir = temp_s0->dir;
-    temp_v1_2 = wk->unk_142;
+    temp_v1_2 = wk->strength;
     switch (temp_v1_2) {                            /* irregular */
     case 0:
         wk->vel_x = 0x30000;

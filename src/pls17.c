@@ -31,7 +31,7 @@ void pls17_set(PLW *arg0, s32 arg1) {
         efct_set2(arg0, 0x1C);
         return;
     case 4:
-        free_set3(arg0, (arg0->unk_142 + 0x32) & 0xFF);
+        free_set3(arg0, (arg0->strength + 0x32) & 0xFF);
         return;
     case 5:
         free_set4(arg0, 0x30);
@@ -380,7 +380,7 @@ void pls17_mov4(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -402,11 +402,11 @@ void pls17_mv40(PLW *wk) {
     ef_char_move(wk);
     if (wk->frm_02 != 0) {
         wk->frm_02 = 0;
-        wk->unk_08C = temp_s2->unk_548;
-        wk->unk_001 = temp_s2->unk_001;
+        wk->unk_08C = temp_s2->slot;
+        wk->char_id = temp_s2->char_id;
         CpSnd_wk_vo_Req(wk, 0x2C);
-        wk->unk_08C = temp_s0->unk_548;
-        wk->unk_001 = temp_s0->unk_001;
+        wk->unk_08C = temp_s0->slot;
+        wk->char_id = temp_s0->char_id;
     }
     if (wk->frm_03 != 0) {
         wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
@@ -426,11 +426,11 @@ void pls17_mv41(PLW *wk) {
         wk->unk_005 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x31);
-        wk->unk_08C = temp_s1->unk_548;
-        wk->unk_001 = temp_s1->unk_001;
+        wk->unk_08C = temp_s1->slot;
+        wk->char_id = temp_s1->char_id;
         CpSnd_wk_vo_Req(wk, 0x2C);
-        wk->unk_08C = temp_s0->unk_548;
-        wk->unk_001 = temp_s0->unk_001;
+        wk->unk_08C = temp_s0->slot;
+        wk->char_id = temp_s0->char_id;
     }
 }
 
