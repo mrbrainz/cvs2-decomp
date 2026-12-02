@@ -1,6 +1,8 @@
 """TD-055: frame-data export snapshot. Needs the local disc ELF (skipped without it). The snapshot
 (try/framedata_snapshot.json, gitignored: derived from disc data) is written on the first run;
 later runs must reproduce its totals. Delete it to accept an intended change."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -221,6 +223,46 @@ class MoreNames(unittest.TestCase):
             for name, _, _ in self.fd.cmdlist(ch):
                 if len(name) > 6:
                     self.assertNotIn(name, text)
+
+
+class Layers(unittest.TestCase):
+    """D55: framedata.py is an argparse CLI over fd_disc -> fd_labels / fd_timing -> fd_export (no disc needed)."""
+
+    ORDER = ("fd_disc", "fd_labels", "fd_timing", "fd_export")
+    ALLOWED = {"fd_disc": set(), "fd_labels": {"fd_disc"}, "fd_timing": {"fd_disc"},
+               "fd_export": {"fd_disc", "fd_labels", "fd_timing"}}
+
+    def test_layers_import_only_lower_layers(self):
+        import ast
+        for mod in self.ORDER:
+            tree = ast.parse((ROOT / f"tools/{mod}.py").read_text())
+            used = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+            used |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+            self.assertEqual({u for u in used if u and u.startswith("fd_")}, self.ALLOWED[mod], mod)
+            self.assertNotIn("framedata", used, mod)
+
+    def test_cli(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import framedata
+        p = framedata.parse
+        a = p(["ryu", "2"])
+        self.assertEqual((a.cmd, a.char, a.only), ("dump", 0, "2"))
+        self.assertEqual((p(["dump", "47"]).char, p(["Kyo"]).char), (47, 16))
+        a = p(["EXPORT", "--json", "x.json"])
+        self.assertEqual((a.cmd, a.json, a.out), ("export", True, "x.json"))
+        self.assertEqual(p(["export", "--json"]).out, "try/framedata.json")
+        self.assertEqual(p(["all"]).outdir, "assets/fd")
+        a = p(["kyo-paths", "27", "-"])
+        self.assertEqual((a.first, a.second), (27, None))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            p(["nobody"])
+
+    def test_one_namespace(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import framedata, fd_timing, fd_labels
+        self.assertIs(framedata.CODE_DRIVEN, fd_timing.CODE_DRIVEN)  # shared dicts, not copies
+        self.assertIs(framedata.INPUTS, fd_labels.INPUTS)
+        self.assertIs(framedata._Anim, fd_timing._Anim)  # private names too (runpy scripts)
 
 
 if __name__ == "__main__":
