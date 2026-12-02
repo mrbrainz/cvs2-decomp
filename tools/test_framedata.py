@@ -133,5 +133,54 @@ class GameNames(unittest.TestCase):
         self.assertNotIn(("game", "Messatsu Goushouryu / Tenma Gouzanku"), akuma)
 
 
+@unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+class StunMeterGuard(unittest.TestCase):
+    """D59: stun, guard-bar damage and meter per hit (docs/chardata.md "Stun, meter and guard damage")."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(ROOT / "tools"))
+        os.chdir(ROOT)
+        import framedata
+        cls.fd = framedata
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d, "fd.json")
+            subprocess.run([sys.executable, "tools/framedata.py", "export", "--json", str(out)], cwd=ROOT,
+                           check=True, capture_output=True, stdin=subprocess.DEVNULL)
+            cls.doc = json.loads(out.read_text())
+
+    def move(self, ch, kind, no):
+        return next(m for m in self.doc["characters"][ch]["moves"] if (m["kind"], m["no"]) == (kind, no))
+
+    def test_live_ryu_far_mp(self):  # traced in PCSX2 2026-12-02 (try/scratch/d59 hit_mp.log, guard_mp.log)
+        m = self.move(0, 3, 3)
+        self.assertEqual((m["stun"], m["guard_damage"], m["damage"]["col16"]), (10, 5, 1000))
+        self.assertEqual(m["meter"], {"hit_first": [4, 8, 12], "hit_combo": 4, "guard": 2})
+        self.assertEqual(m["meter_start"], 0)
+        self.assertEqual(self.doc["characters"][0]["stun_threshold"], 70)
+
+    def test_special_start_meter(self):  # pl00_sp00: super_add(wk, 4); hadoken traced live
+        self.assertEqual(self.move(0, 2, 0)["meter_start"], 4)
+        self.assertEqual(self.move(0, 2, 25)["meter_start"], 0)  # Shinku Tatsumaki: super, no super_add
+
+    def box(self, level=10, kind=0, stun=0, pt=0, grd=0):
+        a = bytearray(32)
+        a[8], a[0x13], a[0x0C], a[0x11], a[0x1A] = level, kind, stun & 0xFF, pt & 0xFF, grd & 0xFF
+        return bytes(a)
+
+    def test_atk_extras_rules(self):
+        x = self.fd.atk_extras
+        self.assertEqual(x(self.box(kind=2))["stun"], 0)  # default stun only for kind 0/1
+        self.assertEqual(x(self.box(level=0x8A))["stun"], 0)  # level bit 0x80: no default stun
+        self.assertEqual(x(self.box(stun=-1))["stun"], 0)
+        self.assertEqual(x(self.box(stun=25))["stun_counter"], 30)
+        self.assertIsNone(x(self.box(grd=-1))["guard_damage"])
+        self.assertEqual(x(self.box(level=20, kind=2))["guard_damage"], 2)  # 20 - 10, / 4
+        self.assertEqual(x(self.box(level=1))["guard_damage"], 1)  # min 1
+        self.assertEqual(x(self.box(pt=-1))["meter"]["guard"], 0)
+        self.assertEqual(x(self.box(pt=3))["meter"], {"hit_first": [6, 6, 6], "hit_combo": 6, "guard": 6})
+        self.assertEqual(x(self.box(kind=1))["meter"]["hit_first"], [8, 8, 8])
+
+
 if __name__ == "__main__":
     unittest.main()

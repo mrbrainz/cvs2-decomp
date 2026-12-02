@@ -124,6 +124,18 @@ def char_labels(ch):
             sid += 1
     sp_names = cmdlist_names(ch, sp_inputs, sp_super)  # D57: special id -> official names
     out = {}
+    # D59: special handlers that call super_add(wk, N) (dm 0x14C590): meter on starting the move
+    start_meter = {}  # handler fn -> N
+    for path in asm_glob(f"{tu}*/{tu}_sp*.s"):
+        lines = [l for l in open(path).read().splitlines() if l.strip()]
+        for k, l in enumerate(lines):
+            if re.search(r"\bjal\s+super_add$", l):
+                for prev in reversed(lines[max(0, k - 4):k + 2]):
+                    mm = re.search(r"addiu\s+\$a1, \$zero, (0x[0-9A-F]+|\d+)$", prev)
+                    if mm:
+                        fn = path.split("/")[-1][:-2]
+                        start_meter[fn] = max(start_meter.get(fn, 0), int(mm.group(1), 0))
+                        break
 
     def handler_ids_of(fn):  # plNN_spX + step digit; tables with 2-digit entries (pl0d_sp00 + step)
         for n in (len("plNN_spX"), len("plNN_spXX")):
@@ -139,6 +151,15 @@ def char_labels(ch):
     DESCRIBE[ch] = describe
     inputs = INPUTS[ch] = {}
     names = MOVE_NAMES[ch] = {}
+    meter = START_METER[ch] = {}
+    meter_ids = {}  # special id -> N, from any step handler of that id
+    for fn, n in start_meter.items():
+        for i in handler_ids_of(fn):
+            meter_ids[i] = max(meter_ids.get(i, 0), n)
+
+    def ids_meter(fn):
+        vals = [meter_ids.get(i, 0) for i in handler_ids_of(fn)]
+        return max(vals) if vals else None
 
     community = _community_names()
 
@@ -157,6 +178,7 @@ def char_labels(ch):
             for n, st in values(no):
                 if (kd, n) not in out:
                     inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn)
+                    meter[(kd, n)] = ids_meter(fn)
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
     for path in asm_glob(f"{tu}*/*.s"):
@@ -192,6 +214,7 @@ def char_labels(ch):
             for n in vals:
                 if (kd, n) not in out:
                     inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn)
+                    meter[(kd, n)] = ids_meter(fn)
                 out.setdefault((kd, n), what)
     return out
 
@@ -446,6 +469,7 @@ def _community_names():
 
 MOVE_NAMES = {}  # ch -> (kind, no) -> (source "game" | "community", name) (filled by char_labels)
 INPUTS = {}  # ch -> (kind, no) -> input (filled by char_labels)
+START_METER = {}  # ch -> (kind, no) -> super_add argument of the special's handlers (filled by char_labels, D59)
 NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j.") + v.split()[-1]
              for k, v in NML.items()}  # close/far 5X, crouch 2X, neutral jump nj.X, diagonal jump j.X
 
@@ -534,15 +558,16 @@ def all_labels():
     try:
         with open(CACHE, "rb") as f:
             c = pickle.load(f)
-        if c["key"] == key and "name" in c:
+        if c["key"] == key and "meter" in c:
             return c
     except Exception:
         pass
-    c = {"key": key, "char": {}, "list": {}, "input": {}, "name": {}}
+    c = {"key": key, "char": {}, "list": {}, "input": {}, "name": {}, "meter": {}}
     for ch in range(len(NAMES)):
         c["char"][ch] = char_labels(ch)
         c["input"][ch] = INPUTS[ch]  # filled by char_labels (D56)
         c["name"][ch] = MOVE_NAMES[ch]  # filled by char_labels (D57)
+        c["meter"][ch] = START_METER[ch]  # filled by char_labels (D59)
         c["list"][ch] = list_labels(ch)  # uses DESCRIBE[ch] from char_labels
     c["shared"] = shared_labels()
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
@@ -582,6 +607,45 @@ def main():
     dump(ch, int(only) if only and only.isdigit() else only)
 
 
+def atk_extras(a):
+    """Per-hit values from one 32-byte ATKBOX (D59; src/dm.c, matched):
+    stun: piyo_calc 0x148380: s8 +0x0C, -1 = none, 0 = level & 0x7F for kind 0/1 (0 for kind 2/3 or
+      level bit 0x80); added to defender +0x19E on hit, x120% on a counter hit.
+    guard_damage: damage_set 0x148620 guard path: s8 +0x1A, 0 = level & 0x7F, < 0 = none (None);
+      standing guard with no groove modifier: halved (g - g/2), /4 for kind 2, min 1; subtracted
+      from defender +0x1A9.
+    meter: sp_point_set 0x14BD40: s8 +0x11, -1 = 0, 0 = default by kind (kind 0: first hit
+      2/4/6 by attacker strength +0x142, later combo hits 2, guarded 1; kind 1: 4 / 2 / 1; kind 2/3
+      0); super_add(atk, pt * 2), so gauge units (+0x1E2) are pt * 2; hit_first is [L, M, H]."""
+    lv, kind = a[8], a[0x13]
+    raw = struct.unpack_from("b", a, 0x0C)[0]
+    if raw == -1:
+        stun = 0
+    elif raw == 0:
+        stun = lv & 0x7F if not lv & 0x80 and kind in (0, 1) else 0
+    else:
+        stun = raw & 0xFF
+    g = struct.unpack_from("b", a, 0x1A)[0]
+    if g < 0:
+        guard = None
+    else:
+        g = (g or lv) & 0x7F
+        g -= g * 100 // 2 // 100
+        if kind == 2:
+            g //= 4
+        guard = g or 1
+    pt = struct.unpack_from("b", a, 0x11)[0]
+    if pt == -1:
+        meter = {"hit_first": [0, 0, 0], "hit_combo": 0, "guard": 0}
+    elif pt == 0:
+        first = {0: [4, 8, 12], 1: [8, 8, 8]}.get(kind)
+        meter = {"hit_first": first or [0, 0, 0], "hit_combo": 4 if first else 0, "guard": 2 if first else 0}
+    else:
+        meter = {"hit_first": [pt * 2] * 3, "hit_combo": pt * 2, "guard": pt * 2}
+    return {"stun": stun, "stun_counter": stun * 120 // 100, "guard_damage": guard, "meter": meter}
+
+
+PL_PIYO_TBL = 0x3D0480  # u8[48]: starting stun threshold per character (pl_type_set -> PLW+0x19F)
 ATCK_LEVEL_TBL = 0x3C88C0  # u8[128][32]: base damage / 100 by (ATKBOX+0x08 & 0x7F, PLW+0x1DD)
 
 
@@ -605,7 +669,8 @@ def export_json(out):
                     r["input_paths"] = {"no_extension": kyo_path(),
                                         "one_extension": kyo_path(27),
                                         "two_extensions": kyo_path(27, 41)}
-        chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1], "moves": rec})
+        chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1],
+                      "stun_threshold": elf_u16(PL_PIYO_TBL + ch) & 0xFF, "moves": rec})
     meta = {"source": "tools/framedata.py export --json",
             "notes": ["startup = first active frame (1-based); startup_community = frames before it (= startup - 1, the SuperCombo convention); boxes[].frame uses the startup convention; advantage assumes the first active frame connects, standing",
                       "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); recovery includes the 2 exit frames (docs/chardata.md spot-check)",
@@ -613,8 +678,11 @@ def export_json(out):
                       "code: timing from the move's handler, not the frame list alone (Guile far HK hop + Bazooka Knee; DP air arc + landing: Ryu, Ken, Akuma, Evil Ryu, Shin Akuma, Sakura, Dan, Sagat, Joe)",
                  "jump normals: advantage for the deepest hit (last airborne frame), landing recovery 0 (pl_land_set); airborne hits use dm_set_h_back (LP/LK 10-frame hitstun, M/H 12); total depends on the jump arc (UNVERIFIED model)",
                       "freeze (Yuri 2/0x32..34, Orochi Iori 2/0x3E..40): frames are the attacker's own invocation-frames; the freeze record gives the own 0x1A4 set/release ticks, opponent 0x14D hold and the two conditional resume ticks (player_move_main order); advantages null (docs/chardata.md session 45)",
-                      "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
-                      "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
+                      "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; col16 is the damage for human players in every mode (round_nando/stage_vs_nando set +0x1DD = 16; live 2026-12-02), min/max the range a CPU's difficulty column (nando_em_set_sub) can give",
+                      "groove_damage: calc_main 0x14AE00 multipliers on the attacker's groove (+0x1E9), applied to damage and to guard_damage alike (damage_set): C by meter 56/112/168 -> 101/102/105%; S MAX 115%; N MAX 120%; K rage 135% (atk_kind 0) / 130% (atk_kind 1); K atk_kind 2 always 110%; A and P none; defender in K rage takes 1/8 less (damage only)",
+                      "stun: points added to the defender's stun counter (+0x19E) on hit (piyo_calc 0x148380), x120% on a counter hit (stun_counter); none on guard; a dizzy happens when the counter reaches the character's stun_threshold (pl_piyo_tbl 0x3D0480, +0x19F; +3 after each dizzy, cap 150); the counter resets to 0 after 180 frames without being hit or guarding (+0x20A, damage_set / timer_dec_sub)",
+                      "guard_damage: guard bar (+0x1A9, max 48; P 38, K 43) lost on a standing guard with no groove modifier (damage_set 0x148620); null = the box never damages the bar; airborne guard x150% before halving",
+                      "meter: attacker gauge units (+0x1E2) from sp_point_set 0x14BD40 -> super_add: hit_first = [L, M, H] by attacker strength (+0x142), hit_combo = later hits of a combo, guard = guarded; C, A (not during a custom combo), P and N only (super_add ignores S and K); meter_start = super_add on starting the special (its handler, hit or whiff; 0 for normals); the defender gains 2 per hit taken outside MAX (damage_point_set 0x14BE80 -> super_calc; K instead by level + 2, scaled by its life); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)",
                       "name: the game's own command list (training menu COMMAND LIST, cmdlistNN) for specials and supers (name_source game), matched to special ids by input; SuperCombo community names for command normals (name_source community, tools/framedata_names.json); ' / ' joins names when one animation serves several entries (ground and air versions with one input)",
                       "input: numpad notation from the original symbol of the motion helper each input checker calls ([4]6P = charge back then forward + P, 360/720, PP = any two punches, Start, P (rapid)); input_checked: the steps the helper's table really requires (often one step shorter, e.g. 236236P is checked as 23623P); normals 5X/2X/nj.X/j.X by slot; null where not decoded (docs/chardata.md \"Command inputs\")"]}
@@ -752,10 +820,15 @@ def dump(ch, only, rec=None):
                     # the frame list frame_numbers used: a code-driven timeline replaces summ
                     used = (CODE_DRIVEN.get((ch, k, no)) or {}).get("timeline", summ)
                     lvl = next((a for t, fl, ai, st, kd, a, g in used if ai), None)
+                    ai0 = next((x[2] for x in used if x[2]), None)
+                    extra = atk_extras(hit[tbls[4] + 32 * ai0: tbls[4] + 32 * ai0 + 32]) if ai0 else {
+                        "stun": None, "guard_damage": None, "meter": None}
+                    extra["meter_start"] = cache["meter"][ch].get((k, no)) if k == 2 else 0 if k == 3 else None
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
                                 "name": nm and nm[1], "name_source": nm and nm[0],
                                 "input": inp and inp[0], "input_checked": inp and inp[1],
-                                **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None)})
+                                **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None),
+                                **extra})
 
 
 def move_input(cache, ch, k, no):
