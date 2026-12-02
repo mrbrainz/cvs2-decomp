@@ -165,7 +165,16 @@ def char_labels(ch):
             return None
         return tuple(" / ".join(dict.fromkeys(v[i] for v in vals)) for i in (0, 1))
     chains = {}
-    for t, fn, kind, no in calls(tu + "*"):
+    src = {}  # (kind, no) -> handler that labelled it
+
+    def checked(fn):  # a special id of this handler is set by an input checker
+        return any(i in sp_ids for i in handler_ids_of(fn))
+    # D62: call sites traced by hand (tools/framedata_names.json "char_set") join the resolved ones
+    traced = [(tu, e["fn"], frozenset({(int(m.split("/")[0]), 0)}), frozenset({(int(m.split("/")[1]), 0)}))
+              for e in _traced_char_set(ch) for m in e["moves"]]
+    unreachable = {(e["fn"], tuple(int(x) for x in m.split("/"))) for e in _traced_char_set(ch)
+                   for m in e.get("unreachable", [])}  # resolver over-approximations, with evidence
+    for t, fn, kind, no in list(calls(tu + "*")) + traced:
         what = describe(fn)
         if fn not in chains:
             chains[fn] = {}
@@ -173,10 +182,14 @@ def char_labels(ch):
                 chains[fn] = strength_chain(path)
         for kd, _ in values(kind):
             for n, st in values(no):
-                if (kd, n) not in out:
+                if (fn, (kd, n)) in unreachable:
+                    continue
+                # first handler wins, except that a special id an input checker sets wins over one
+                # no checker sets (D62: King's special 2 pl1d_sp20 shares Trap Shot's 2/15, 2/16)
+                if (kd, n) not in out or (kd, n) in src and not checked(src[(kd, n)]) and checked(fn):
                     inputs[(kd, n)], names[(kd, n)] = ids_input(fn), ids_name(fn, st or chains[fn].get(n, ""))
                     meter[(kd, n)] = ids_meter(fn)
-                out.setdefault((kd, n), f"{what} {st}".rstrip())
+                    out[(kd, n)], src[(kd, n)] = f"{what} {st}".rstrip(), fn
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
     for path in asm_glob(f"{tu}*/*.s"):
         fn = path.split("/")[-1][:-2]
@@ -480,6 +493,12 @@ def cmdlist_names(ch, sp_inputs, sp_super, sp_air=None):
                 if n not in names.get(i, []):
                     names.setdefault(i, []).append(n)
     return names
+
+
+def _traced_char_set(ch):
+    """Hand-traced pl_char_set call sites of a character: [{"fn", "moves", "evidence"}] (D62)."""
+    with open(NAMES_JSON) as f:
+        return json.load(f).get("char_set", {}).get(NAMES[ch][0], [])
 
 
 def _traced(ch):

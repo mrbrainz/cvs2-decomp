@@ -4,11 +4,11 @@
   "total": 3983
  },
  "kind1": {
-  "labelled": 1824,
+  "labelled": 1872,
   "total": 2431
  },
  "kind2": {
-  "labelled": 2623,
+  "labelled": 2695,
   "total": 3207
  },
  "kind3": {
@@ -20,11 +20,11 @@
   "total": 157
  },
  "proj": {
-  "labelled": 423,
+  "labelled": 424,
   "total": 852
  },
  "eff": {
-  "labelled": 794,
+  "labelled": 810,
   "total": 1394
  }
 }

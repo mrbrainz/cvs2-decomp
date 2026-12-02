@@ -1,5 +1,5 @@
 {
- "about": "Community names for command normals (kind 3 >= 30), which the game's own command list (cmdlistNN, read from the ELF at export time) does not include. Source: SuperCombo wiki character pages, 'Command Normals' sections, read 2026-12-02. Keyed by character code (tools/framedata.py NAMES) and input in framedata notation (6MP, 3HK, j.2MK). Target combos and chains are left out. Specials and supers are named from the game itself, never from this file: \"cmdlist\" (D61) only says which special ids or animations a command-list entry (its index in cmdlistNN) belongs to where the automatic input match cannot, with the code evidence; the names are still read from the ELF.",
+ "about": "Community names for command normals (kind 3 >= 30), which the game's own command list (cmdlistNN, read from the ELF at export time) does not include. Source: SuperCombo wiki character pages, 'Command Normals' sections, read 2026-12-02. Keyed by character code (tools/framedata.py NAMES) and input in framedata notation (6MP, 3HK, j.2MK). Target combos and chains are left out. Specials and supers are named from the game itself, never from this file: \"cmdlist\" (D61) only says which special ids or animations a command-list entry (its index in cmdlistNN) belongs to where the automatic input match cannot, with the code evidence; the names are still read from the ELF. \"char_set\" (D62) lists pl_char_set call sites whose animation number the resolver (tools/charset_calls.py) cannot compute, with the animations traced by hand and the evidence; char_labels treats each like a resolved call site of that function.",
  "source": "https://wiki.supercombo.gg/w/Capcom_vs_SNK_2",
  "cmdlist": {
   "KEN": [{"entry": 7, "moves": ["2/56"], "evidence": "pl01_spb1 0x1C8160: a kick held (+0x206 & 0x70) on the flagged frame (+0xB0) of the 41236K kick -> pl_char_set(2, 0x38)"}],
@@ -41,6 +41,16 @@
   "ATH": [{"entry": 7, "ids": [7], "evidence": "cmd_sp_shoot_ck 0x2443B0: 214P during the special 6 super, pl_super_set -> special id 7"}],
   "ROK": [{"entry": 4, "moves": ["2/41", "2/42", "2/43"], "evidence": "pl29_crack_set 0x24E1A0: the special 5 (236K) counter hit, started from damage_set's counter switch (defender frame+0x0D) -> pl_char_set(2, 0x29 + strength)"}],
   "YUN": [{"entry": 3, "ids": [3], "evidence": "cmd_tora_ck 0x2572D0: 214 + two punches (cmd_PP_check) vs the list's 214+P -> special id 3"}]
+ },
+ "char_set": {
+  "KIN": [{"fn": "pl1d_sp85", "moves": [], "unreachable": ["2/72"], "evidence": "pl1d_sp85 0x229860: pl_char_set(2, (+0x142 & 0xFF) + 0x48) only after beqz +0x142 (strength != 0), so 2/0x48 (L) is not set there; it is a dancing_tbl_003CF870 entry, set by the same handler's table sites"}],
+  "SAK": [{"fn": "pl0b_sp01", "moves": ["2/16", "2/17"], "evidence": "pl0b_sp00 0x1E7540 clears +0x3C2; pl0b_sp01 0x1E7590 adds 1 to it only while it is not 2 (through a pointer, s0+0x3C2), then pl_char_set(2, +0x3C2 + 0xF): +0x3C2 is 1 or 2"},
+   {"fn": "pl0b_spe8", "moves": ["2/44", "2/45"], "evidence": "pl0b_spe0 0x1E9030 sets timer2 (+0x1E) = 3; pl0b_spe2 0x1E9170 subtracts 1 on a punch before step 4, the only way to step 8; pl0b_spe8 0x1E94C0 sets 2/(0x2E - timer2) only when timer2 != 0: timer2 is 2 or 1"}],
+  "RUG": [{"fn": "pl19_sp12", "moves": ["2/5", "2/6"], "evidence": "pl19_sp10 0x219B90 clears +0x3C1; pl19_sp12 0x219C40 adds 1 every 0x32 frames held and clamps it to 2, then pl_char_set(2, +0x3C1 + 4): 1 or 2"}],
+  "GOD": [{"fn": "pl2e_sp12", "moves": ["2/5", "2/6"], "evidence": "pl2e_sp10 0x25E520 clears +0x3C1; pl2e_sp12 0x25E5C0 adds 1 every 0x19 frames held and clamps it to 2, then pl_char_set(2, +0x3C1 + 4): 1 or 2"}],
+  "SGK": [{"fn": "pl2d_sp0b5", "moves": ["2/50", "2/51"], "evidence": "pl2d_sp0b5 0x25C360: pl_char_set(2, +0x1B6 + 0x32) when the opponent's vital is < 0; +0x1B6 (opp_dir) is 0 or 1 (pl_type_set: dir ^ 1)"}],
+  "ROL": [{"fn": "pl2f_sp7_atck_set", "moves": ["2/28", "2/29", "2/30"], "evidence": "pl2f_sp71 0x265480 stores pl2f_atck_sub_ck 0x266830's first byte (0, 1 or 2 by the pressed button, 0 by default) in +0x22; pl2f_sp7_atck_set 0x265670 sets 2/(+0x22 + 0x1C)"},
+   {"fn": "pl2f_sp53_e1", "moves": ["2/34", "2/35", "2/36"], "evidence": "sp5_shot_ck 0x264CF0 stores pl2f_sp_atck_sub 0x2664D0's first byte in +0x22 and sets +0x3DD = 1, which pl2f_sp53 0x2648E0 needs to run pl2f_sp53_e1 0x264980 (2/(+0x22 + 0x22)); a human's byte is pl2f_atck_sub_ck's 0..2; a CPU's is +0x3D6 (values UNVERIFIED)"}]
  },
  "command_normals": {
   "RYU": {"6MP": "Sakatsu Wari", "6HP": "Kyuubu Kudaki", "6MK": "Senpu Kyaku"},

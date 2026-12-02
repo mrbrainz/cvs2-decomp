@@ -11,7 +11,7 @@ Usage: coverage.py [dir]            print the table
 import glob, json, re, sys
 
 BASELINE = "tools/coverage_baseline.json"
-LINE = re.compile(r"kind (\w+) no (\d+) @(0x[0-9a-f]+)(  = .*)?$")
+LINE = re.compile(r"kind (\w+) no (\d+) @(0x[0-9a-f]+)(  = .*|  alias of .*)?$")  # alias (D61): counted, unlabelled
 ROWS = ("kind0", "kind1", "kind2", "kind3", "kind3>=30", "proj", "eff")
 
 
@@ -25,7 +25,7 @@ def count(d):
             m = LINE.match(l)
             if not m or int(m.group(3), 16) == 0:
                 continue
-            k, no, lab = m.group(1), int(m.group(2)), m.group(4) is not None
+            k, no, lab = m.group(1), int(m.group(2)), bool(m.group(4) and m.group(4).startswith("  ="))
             rows = [k if k in ("proj", "eff") else f"kind{k}"]
             if k == "3" and no >= 30:
                 rows.append("kind3>=30")

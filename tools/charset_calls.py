@@ -95,6 +95,17 @@ def _value(op, args, rest, fn_defs, depth):
         return resolve(rest, args[1][1:], fn_defs, depth + 1)
     if op == "addiu":
         return _combine(resolve(rest, args[1][1:], fn_defs, depth + 1), frozenset({(int(args[2], 0), 0)}))
+    if op == "dsra32" and int(args[2], 0) == 24:  # `dsll32 r, x, 24; dsra32 r, r, 24`: (s8) x (D62)
+        for k, (op2, a2) in enumerate(rest):
+            a2s = [x.strip() for x in a2.split(",")]
+            if a2s and a2s[0] == args[1] and op2 not in STORES:
+                if op2 == "dsll32" and int(a2s[2], 0) == 24:
+                    return resolve(rest[k + 1:], a2s[1][1:], fn_defs, depth + 1)
+                break
+        return UNK
+    if op == "andi" and int(args[2], 0) == 0xFF:  # byte mask: animation numbers and str are bytes (D62)
+        v = resolve(rest, args[1][1:], fn_defs, depth + 1)
+        return UNK if v is UNK or any(not 0 <= c + 2 * m < 0x100 for c, m in v) else v
     if op == "sll":
         v = resolve(rest, args[1][1:], fn_defs, depth + 1)
         sh = int(args[2], 0)
@@ -104,6 +115,8 @@ def _value(op, args, rest, fn_defs, depth):
     if op in ("movn", "movz"):  # rd = rs if cond else rd: either value
         a, b = resolve(rest, args[1][1:], fn_defs, depth + 1), resolve(rest, args[0][1:], fn_defs, depth + 1)
         return UNK if a is UNK or b is UNK else a | b
+    if op in ("lb", "lbu", "lh", "lhu") and _FIELD_TU and (m := SCRATCH.match(args[1])):
+        return _scratch_values(int(m.group(1), 16))  # every store in the TU, not only this function's
     if op in ("lb", "lbu", "lh", "lhu") and fn_defs and re.match(r"0x[0-9A-F]+\(\$s", args[1]):
         # PLW field written earlier in the same function: union of the stored values
         # (straight-line backwards from each store; ignores which store reaches the load)
@@ -119,6 +132,36 @@ def _value(op, args, rest, fn_defs, depth):
                 vals |= v
         return frozenset(vals) or UNK
     return UNK
+
+
+# PLW 0x3C0-0x3D7 is per-character scratch (docs/chardata.md R99): only the character's own plNN
+# TU writes it, so a load from it is the union of every value the TU stores there (field_values).
+# Set while calls() resolves a TU's sites (D62); other PLW fields are written by shared code too.
+SCRATCH = re.compile(r"(0x3[CD][0-9A-F])\(\$(?:s\d|a0)\)$")
+_FIELD_TU = None
+_FIELD_FN = None  # function calls() is resolving: its incoming arguments come from arg_values
+_FIELD_BUSY = set()
+
+
+def _incoming(reg):
+    """Incoming argument reg of the function calls() is resolving, from its callers (which resolve in
+    their own context, not the callee's)."""
+    global _FIELD_FN
+    fn, _FIELD_FN = _FIELD_FN, None
+    try:
+        return arg_values(fn, reg)
+    finally:
+        _FIELD_FN = fn
+
+
+def _scratch_values(off):
+    if not 0x3C0 <= off <= 0x3D7 or (_FIELD_TU, off) in _FIELD_BUSY:
+        return UNK
+    _FIELD_BUSY.add((_FIELD_TU, off))
+    try:
+        return field_values(_FIELD_TU, f"{off:#X}".replace("0X", "0x"))
+    finally:
+        _FIELD_BUSY.discard((_FIELD_TU, off))
 
 
 def resolve(insns, reg, fn_defs=(), depth=0):
@@ -159,6 +202,33 @@ def values(v):
 
 
 def resolve_at(seq, i, reg, defs, depth=0, seen=None):
+    v = _resolve_paths(seq, i, reg, defs, depth, seen)
+    if v is UNK and depth <= 1 and re.fullmatch(r"s\d", reg):  # 1: a copy `a2 = sN` followed
+        v = _sreg_union(seq, i, reg, defs)
+    return v
+
+
+def _sreg_union(seq, i, reg, defs):
+    """Callee-saved $sN: the union of its definitions in the function, each resolved where it
+    stands, when all of them come before the use (none later that a loop could bring back; the
+    epilogue's lq restore aside). The function's value is one of them (D62: pl0e_sp020
+    `addiu $s0, $v1, 6` in the entry block, used after several labels)."""
+    hits = [k for k, (op, a) in enumerate(seq) if op != "LABEL" and op not in STORES + ("sq", "lq")
+            and a.split(",")[0].strip() == "$" + reg]
+    if not hits or any(k > i + 1 for k in hits):
+        return UNK
+    vals = set()
+    for k in hits:
+        if k >= i:
+            return UNK  # defined in the call's own delay slot: the path walk had the only answer
+        w = _resolve_paths(seq, k + 1, reg, defs, 1, None)
+        if w is UNK:
+            return UNK
+        vals |= w
+    return frozenset(vals)
+
+
+def _resolve_paths(seq, i, reg, defs, depth=0, seen=None):
     """Value of reg just before seq[i] executes (i = a jal: its delay slot counts), following
     every path into the block: fall-through and branches to its label (with their delay slot;
     for branch-likely the delay slot runs only on the taken path)."""
@@ -194,8 +264,30 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
         if args and args[0] == "$" + reg and op not in STORES:
             if op in ("paddub", "addu", "or", "daddu") and len(args) == 3 and args[2] == "$zero" \
                     and args[1] not in ("$zero", "$" + reg) \
-                    and not any(x[1].split(",")[0].strip() == args[1] and x[0] not in STORES for x in pre[k + 1:]):
+                    and not any(x[1].split(",")[0].strip() == args[1] and x[0] not in STORES for x in pre[:k]):
+                # src redefined only before the copy (earlier in the block) is the value resolve_at finds
+                # from i too, e.g. `movn $s0, $v0, $v1` in a jal delay slot, then `a2 = s0` (D62)
                 return resolve_at(seq, i, args[1][1:], defs, depth + 1, set(seen) - {i})
+            if op == "andi" and len(args) == 3 and int(args[2], 0) == 0xFF and args[1] != "$zero":
+                at = _pre_pos(seq, i, k)  # byte mask, often in place (`andi $v0, $v0, 0xFF`; D62)
+                if at is not None and seq[at] == pre[k]:
+                    v = resolve_at(seq, at, args[1][1:], defs, depth + 1, set(seen))
+                    return UNK if v is UNK or any(not 0 <= c + 2 * m < 0x100 for c, m in v) else v
+            if op == "dsra32" and args[1] == "$" + reg and int(args[2], 0) == 24 and k + 1 < len(pre):
+                op2, a2 = pre[k + 1]  # (s8) src: `dsll32 reg, src, 24; dsra32 reg, reg, 24` (D62)
+                a2s = [x.strip() for x in a2.split(",")]
+                if op2 == "dsll32" and a2s[0] == "$" + reg and int(a2s[2], 0) == 24 and a2s[1] != "$zero":
+                    # src's value where the dsll32 stands (pre[m] is seq[i - m] after a jal's delay slot
+                    # pre[0], else seq[i - 1 - m]): later code may reuse src, e.g. a1 = kind for pl_char_set
+                    at = _pre_pos(seq, i, k + 1)
+                    if at is not None and seq[at] == pre[k + 1]:
+                        return resolve_at(seq, at, a2s[1][1:], defs, depth + 1, set(seen))
+            if op == "addiu" and len(args) == 3 and args[1] not in ("$zero", "$" + reg) \
+                    and not any(x[1].split(",")[0].strip() == args[1] and x[0] not in STORES for x in pre[:k]):
+                # reg = src + K with src from the predecessor blocks (D62: pl16_sp10 `addiu $a2, $v0, 3`
+                # after a label every path reaches with v0 = lbu 0x142)
+                v = resolve_at(seq, i, args[1][1:], defs, depth + 1, set(seen) - {i})
+                return UNK if v is UNK else _combine(v, frozenset({(int(args[2], 0), 0)}))
             break
     if any(x[1].split(",")[0].strip() == "$" + reg and x[0] not in STORES for x in pre):
         return UNK  # defined in-block but not resolvable
@@ -203,6 +295,10 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
         # block entered by falling through a conditional branch (its delay slot is in pre, or
         # dropped above for branch-likely)
         return resolve_at(seq, j, reg, defs, depth + 1, seen)
+    if j == -1 and reg in ("a1", "a2", "a3") and _FIELD_FN:
+        # walked back to the function's entry with an argument register still undefined: the value its
+        # callers pass (D62: pl2f_sp3_exit(wk, n) sets 2/(n + 0x16))
+        return _incoming(reg)
     if j < 0 or seq[j][0] != "LABEL":
         return resolve(pre, reg, defs) if reg.startswith("s") else UNK
     label = seq[j][1]
@@ -210,7 +306,8 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
     # fall-through into the label (unless the previous instruction pair is an unconditional jump)
     k = j - 1
     if k >= 1 and not _dead_before(seq, j):
-        v = resolve_at(seq, j, reg, defs, depth + 1, seen)
+        # a copy, as for the branches below: paths that meet again are not a loop (D62: pl2f_sp82)
+        v = resolve_at(seq, j, reg, defs, depth + 1, set(seen))
         if v is UNK:
             return UNK
         vals |= v
@@ -240,6 +337,14 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
     return frozenset(vals) if vals else UNK
 
 
+def _pre_pos(seq, i, m):
+    """seq index of resolve_at's pre[m] for a use at seq[i] (pre[0] is a jal's delay slot, then the
+    block backwards), or None for the delay slot itself (resolve there as at the jal)."""
+    if seq[i][0] == "jal":
+        return i if m == 0 else i - m
+    return i - 1 - m
+
+
 def _uncond(ins):
     op, a = ins
     return op in ("b", "j", "jr") or op == "beq" and a.startswith("$zero, $zero")
@@ -262,17 +367,25 @@ def _dead_before(seq, j):
 
 
 def calls(pat):
+    global _FIELD_TU, _FIELD_FN
     for path in asm_glob(f"{pat}/*.s"):
         seq = _seq(path)
-        for i, (op, a) in enumerate(seq[:-1]):
-            if op != "jal":
-                continue
-            fn = a.strip()
-            defs = [x for x in seq[:i + 2] if x[0] != "LABEL"]  # for $s regs set in other blocks
-            if fn == "pl_char_set":
-                yield path.split("/")[-2], path.split("/")[-1][:-2], resolve_at(seq, i, "a1", defs), resolve_at(seq, i, "a2", defs)
-            elif fn == "pl_atck_nml":  # pl_char_set(wk, 3, no)
-                yield path.split("/")[-2], path.split("/")[-1][:-2], frozenset({(3, 0)}), resolve_at(seq, i, "a1", defs)
+        tu, fn = path.split("/")[-2], path.split("/")[-1][:-2]
+        out = []
+        _FIELD_TU, _FIELD_FN = tu, fn  # scratch-field loads and incoming arguments (D62)
+        try:
+            for i, (op, a) in enumerate(seq[:-1]):
+                if op != "jal":
+                    continue
+                callee = a.strip()
+                defs = [x for x in seq[:i + 2] if x[0] != "LABEL"]  # for $s regs set in other blocks
+                if callee == "pl_char_set":
+                    out.append((tu, fn, resolve_at(seq, i, "a1", defs), resolve_at(seq, i, "a2", defs)))
+                elif callee == "pl_atck_nml":  # pl_char_set(wk, 3, no)
+                    out.append((tu, fn, frozenset({(3, 0)}), resolve_at(seq, i, "a1", defs)))
+        finally:
+            _FIELD_TU = _FIELD_FN = None
+        yield from out
 
 
 LOADS = {"lb": "b", "lbu": "B", "lh": "h", "lhu": "H", "lw": "i"}
@@ -302,6 +415,28 @@ def elf_offset(d, addr):
     return addr - va + off
 
 
+def _load_table(seq, at, reach=10):
+    """Table symbol a load's base register is computed from (`addiu r, $gp, %gp_rel(T)` or a
+    %hi/%lo pair, then addu with an index) within `reach` instructions before seq[at], else None."""
+    m = re.search(r"\((\$\w+)\)$", seq[at][1].strip())
+    if not m:
+        return None
+    regs = {m.group(1)}
+    for k in range(at - 1, max(-1, at - 1 - reach), -1):
+        op, a = seq[k]
+        args = [x.strip() for x in a.split(",")]
+        if not args or args[0] not in regs or op in STORES or op.startswith("b") or op in STOP:
+            continue
+        t = re.search(r"%(?:gp_rel|lo)\((\w+)\)", a)
+        if t:
+            return t.group(1)
+        regs.discard(args[0])
+        regs |= {x for x in args[1:] if x.startswith("$") and x not in ("$zero", "$gp")}
+        if not regs:
+            return None
+    return None
+
+
 def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", kind_reg="a1"):
     """Fallback for pl_char_set calls whose `no` is unresolved: follow a2 back through register
     moves to its load (lb/lbu/lh/lhu/lw), and read every %lo() table the function references
@@ -317,8 +452,8 @@ def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", k
         for i, (op, a) in enumerate(seq[:-1]):
             if op not in ("jal", "j") or a.strip() not in ((target,) if isinstance(target, str) else target):
                 continue
-            reg, width, tried_field = reg0, None, False
-            for op2, a2 in [seq[i + 1]] + seq[i - 1::-1]:
+            reg, width, tried_field, load_at = reg0, None, False, None
+            for at, (op2, a2) in [(i + 1, seq[i + 1])] + [(k, seq[k]) for k in range(i - 1, -1, -1)]:
                 args = [x.strip() for x in a2.split(",")]
                 if not args or args[0] != reg or op2 in STORES or op2.startswith("b") or op2 in STOP:
                     continue
@@ -338,13 +473,17 @@ def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", k
                                 width = LOADS.get(op3)
                                 break
                         break
-                width = LOADS.get(op2)
+                width, load_at = LOADS.get(op2), at
                 break
             if not width:
                 continue
+            site_tbls = tbls
+            own = load_at is not None and _load_table(seq, load_at)
+            if own and own in syms:
+                site_tbls = [own]  # the table the load's address is built from (D62: %gp_rel(dead_chr_t))
             kind = resolve_at(seq, i, kind_reg, [x for x in seq[:i + 2]]) if kind_reg else None
             n = struct.calcsize(width)
-            for t in tbls:
+            for t in site_tbls:
                 addr, size = syms[t]
                 vals = {struct.unpack_from("<" + width, d, elf_offset(d, addr) + k)[0] for k in range(0, size - n + 1, n)}
                 yield path.split("/")[-2], path.split("/")[-1][:-2], kind, vals, t
@@ -430,6 +569,10 @@ def arg_values(fn, arg, depth=0):
     return frozenset(vals)
 
 
+def _is_branch(op):
+    return op in ("j", "jr", "jal", "jalr") or op.startswith("b") and op != "break"
+
+
 def field_values(tu, off):
     """Values stored to object field +off (sb/sh) anywhere in TU tu: constants, or arguments of
     the storing function resolved at its callers."""
@@ -443,7 +586,9 @@ def field_values(tu, off):
                 if r == "zero":
                     vals.add((0, 0))
                     continue
-                v = resolve_at(seq, i, r, [x for x in seq[:i] if x[0] != "LABEL"])
+                # a store in a branch's delay slot: the value is the one just before the branch (D62)
+                at = i - 1 if i and _is_branch(seq[i - 1][0]) else i
+                v = resolve_at(seq, at, r, [x for x in seq[:at] if x[0] != "LABEL"])
                 if v is UNK:
                     p = _param(seq, r, i)
                     v = arg_values(path.split("/")[-1][:-2], p) if p else UNK
