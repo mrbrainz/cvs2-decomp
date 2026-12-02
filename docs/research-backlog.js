@@ -240,19 +240,19 @@
     "id": "D55",
     "order": 211,
     "phase": "T3",
-    "size": "L",
-    "status": "Backlog",
+    "size": "M",
+    "status": "Ready",
     "depends": [],
     "row": "Data / Frame data",
     "read": [
      "tools/framedata.py",
-     "docs/chardata.md",
-     "port/README.md (parity harness, P68 script)",
-     "docs/native-port.md"
+     "tools/test_framedata.py",
+     "tools/framedata_diff.py",
+     "docs/chardata.md (export sections)"
     ],
-    "title": "Measure move timings by running the matched C, not Python re-models",
-    "description": "608 of 2,804 exported moves (22%, 2026-12-02) take their timing from hand-written Python sims of individual handlers (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path); a move without a sim silently falls back to the frame list. Build a harness on the native build (the P68 scripted-fight parity harness) that puts a character in training against a dummy, performs each move and records per-frame state (animation record, attack box, freeze flags, actionable frame, defender hitstun/blockstun) to measure startup, active, recovery and hit/block advantage for every move the same way. Keep the Python sims as cross-checks until both agree, then retire them. Split framedata.py into layers (disc read, labels, timing, export) and move it to argparse as part of this. Harness code under port/ needs the Port / Game slice / build row. Split into S/M tickets before starting.",
-    "done_when": "Harness measures every exported move; disagreements with the current export listed and each explained (evidence in docs/chardata.md); export snapshot test updated; framedata.py split with tests passing.",
+    "title": "Split tools/framedata.py into layers (disc read, labels, timing, export) and move it to argparse",
+    "description": "First milestone of the timing work (split 2026-12-02 into D55, D63-D66). tools/framedata.py is one 1,789-line file: disc/ELF reads, move labels (charset_calls, command list, names, inputs), timing (frame_numbers, the *_total sims, kyo_path, super_freeze_path, CODE_DRIVEN) and export/dump. Split it into modules with one job each, keep `framedata` importable for em_dump.py and the tests, and replace the sys.argv parsing with argparse (same subcommands: <char> [kind|proj|eff], all, export --json, kyo-paths). The label cache key must cover the new modules.",
+    "done_when": "framedata.py is a thin argparse CLI over the layer modules; tools/framedata_diff.py shows the export unchanged against try/framedata_snapshot.json; test_framedata, test_charset_calls, test_framedata_diff and coverage --check pass.",
     "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
    },
    {
@@ -295,6 +295,83 @@
     "description": "Split from D61 (2026-12-02). 37 kind-2 pl_char_set call sites in the plNN TUs still resolve to an unknown animation number (counters, strength copied from scratch bytes such as +0x3C2 -> +0x142, per-instance PLW fields; e.g. Sakura pl0b_sp01/spe8, Morrigan pl0e_sp020/062/063, Kim pl15_sp01_em/to_ura, Geese pl16_sp10/sp75, Rugal pl19_sp12, Vice pl1a_sp51, King pl1d_sp20, Shin Akuma pl2d_sp0b5, God Rugal pl2e_sp12, Rolento pl2f_*; some are data tables table_calls already covers). Resolving them may label some of the 177 unlabelled kind-2 animations and the 40 animations of special ids no checker sets (some may be CPU-only, set in emNN_special_ck). Extend the resolver where a pattern repeats; trace the rest by hand into tools/framedata_names.json with evidence.",
     "done_when": "Each of the 37 call sites resolved or recorded in docs/chardata.md with why it cannot be; the unlabelled and checker-less counts updated there, with before/after in the note; framedata_diff shows timings unchanged; test_charset_calls covers any new resolver pattern.",
     "origin": "User, 2026-12-02: follow-up from D61."
+   },
+   {
+    "id": "D63",
+    "order": 218,
+    "phase": "T3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md (parity harness P158/P176, P68 script)",
+     "docs/native-port.md",
+     "docs/chardata.md (D12 live check)"
+    ],
+    "title": "Frame-data harness on the native build: one move vs a standing dummy, per-frame record",
+    "description": "On the native wasm build (the P68 scripted-fight parity harness), put a chosen character in training against a standing dummy (guard off, or guard all for block), inject one move (kind, no, strength, airborne) and record per frame: animation record (kind/no/frame index), attack box index, freeze bytes (+0x1A4, opp +0x14D), the actionable frame (pl_to_normal / pl_to_sit entry) and the defender's hitstun/blockstun. Definitions as the D12 live check: startup = first frame with atk_idx != 0, total = the frame after pl_to_normal/pl_to_sit. Output one JSON line per frame.",
+    "done_when": "`make -C port <target>` builds the harness; it measures Ryu 5HP and Ryu Shoryuken (2/0..2) on hit and on block, and those numbers equal the D12 live check in docs/chardata.md.",
+    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+   },
+   {
+    "id": "D64",
+    "order": 219,
+    "phase": "T3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D63"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "port/README.md (D63 harness)"
+    ],
+    "title": "Per-move runner: drive the D63 harness over every exported move",
+    "description": "A tools/ runner (with a test) that reads the framedata export, runs the D63 harness once per move on hit and once on block, and writes measured startup, active, recovery, total and hit/block advantage per move to a gitignored JSON under try/. Moves the harness cannot start (follow-ups, CPU-only, projectiles) are listed with the reason.",
+    "done_when": "Every one of the exported moves is measured or listed with a reason; the run is reproducible from one command.",
+    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+   },
+   {
+    "id": "D65",
+    "order": 220,
+    "phase": "T3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D64",
+     "D55"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "tools/framedata_diff.py",
+     "docs/chardata.md"
+    ],
+    "title": "Compare harness timings with the framedata.py export and explain every disagreement",
+    "description": "Report harness vs export per field. Each disagreement gets an address or traced cause in docs/chardata.md (anything unconfirmed UNVERIFIED); spot-check a sample live with the pcsx2 MCP (at most 3 probe runs at once). Fix the export only where a disagreement proves a field wrong, check with tools/framedata_diff.py, regenerate try/framedata_snapshot.json only for intended changes and update the snapshot test.",
+    "done_when": "Disagreement list in docs/chardata.md with each explained; export changes proven and the snapshot test updated; tests pass.",
+    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+   },
+   {
+    "id": "D66",
+    "order": 221,
+    "phase": "T3",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "D65"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md"
+    ],
+    "title": "Retire the Python handler sims once the harness agrees",
+    "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
+    "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
+    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
    }
   ],
   "completed_ids": [
