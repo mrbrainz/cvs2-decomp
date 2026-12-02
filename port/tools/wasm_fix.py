@@ -166,8 +166,8 @@ def export_statics(text, functions):
 # through tables whose result is the handler's $v0: a handler matched as void leaves its tail call's result there
 # (check_ok 1, check_until 0), e.g. dash_ck_exit -> check_ok made bdash_check 1. Each listed function returns
 # its tail calls (calls followed only by `}`, skipped else blocks or `return;`); other exits return 0.
-TAIL_RESULTS = {'cmd': (('check_ok', 'check_until'),
-                        ('check_reset', 'cmd_check_next', 'rnd_check_next', 'dash_check_next', 'btn_check_next',
+TAIL_RESULTS = {'cmd': (('check_ok', 'check_until', 'chg_ck_shot', 'rapid_ck_move'),
+                        ('chg_ck_init', 'chg_ck_move', 'rapid_ck_init', 'check_reset', 'cmd_check_next', 'rnd_check_next', 'dash_check_next', 'btn_check_next',
                          'btn_ck_ok_ck', 'cmd_ck_init', 'cmd_ck_move', 'cmd_ck_shot', 'chg_ck_wait', 'chg_ck_levr',
                          'rnd_ck_init', 'rnd_ck_lev0', 'rnd_ck_lev1', 'rnd_ck_lev2', 'rnd_ck_shot', 'cmd_st_ck_move',
                          'cmd_st_ck_shot', 'dash_ck_init', 'dash_ck_move', 'dash_ck_move2', 'dash_ck_exit',
@@ -199,7 +199,7 @@ def is_tail(body, at):
 def tail_results(text, values, voids):
     calls = re.compile(r'(?<![\w.>])(%s)\(' % '|'.join(values + voids))
     for name in voids:
-        m = re.compile(r'^void %s\([^)]*\) \{' % name, re.M).search(text)
+        m = re.compile(r'^void %s\([^)]*\)(?:\s*[^;{}()]+;)*\s*\{' % name, re.M).search(text)   # K&R too
         if not m:
             raise SystemExit('wasm_fix: %s: no void definition (stale fix)' % name)
         start, end = m.end(), skip_block(text, m.end() - 1) - 1
@@ -219,6 +219,23 @@ def tail_results(text, values, voids):
         text = text[:m.start()] + 's32' + text[m.start() + 4:start] + body + text[end:]
     for name in voids:
         text = re.sub(r'^void %s(\([^)]*\);)' % name, r's32 %s\1' % name, text, flags=re.M)
+    return text
+
+
+# P157: calls matched with fewer arguments than the K&R definition takes; the PS2 callee reads the missing ones
+# from registers the caller has not touched (object code of the matched build):
+#   dm  gp_at_checker -> gp_fko_sub: a2 still holds gp_at_checker's keep (dm.c.o +0x60), the buffer gp_at_sub
+#       fills and gp_fko_calc reads (its "def"); without it the KO bonus took the wrong fko_level_tbl column
+#   cmd chg_ck_init -> chg_ck_move: a tail jump with a1/a2 untouched (cmd.c.o chg_ck_init +0x30)
+SHORT_CALLS = {'dm': (('gp_fko_sub(atk, def->hit_atk)', 'gp_fko_sub(atk, def->hit_atk, keep)'),),
+               'cmd': (('    chg_ck_move(arg0);', '    chg_ck_move(arg0, arg1, arg2);'),)}
+
+
+def short_calls(tu, text):
+    for old, new in SHORT_CALLS.get(tu, ()):
+        if text.count(old) != 1:
+            raise SystemExit('wasm_fix: %s: %r not found once (stale fix)' % (tu, old))
+        text = text.replace(old, new)
     return text
 
 
@@ -270,6 +287,7 @@ def main(argv):
             if not count:
                 raise SystemExit('wasm_fix: %s: no wrapper to give a return value (stale fix)' % path.stem)
             print('wasm_fix: %s: %d wrappers return their result' % (path.stem, count))
+        new = short_calls(path.stem, new)
         if path.stem in TAIL_RESULTS:
             new = tail_results(new, *TAIL_RESULTS[path.stem])
             print('wasm_fix: %s: %d void handlers return their tail call' % (path.stem, len(TAIL_RESULTS[path.stem][1])))
