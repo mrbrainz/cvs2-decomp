@@ -137,7 +137,7 @@ void move_0001(PLW *wk) {
             wk->step += 1;
             return;
         }
-        if ((temp_a3->routine_2 != 8) || ((u16) temp_a3->sp_id != 7)) {
+        if ((temp_a3->routine_2 != 8) || ((u16) temp_a3->sp_id != SP_MOR_VALKYRIE_TURN)) {
             wk->step += 1;
             return;
         }

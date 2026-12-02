@@ -566,7 +566,7 @@ void body_round(void) {
                 if (((u8) player_work->unk_1B4[0] == 0) && ((u8) player_work[1].unk_1B4[0] == 0)) {
                     Sys->unk_000[5] += 1;
                     M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
-                    if (((player_work->is_cpu == 0) || ((player_work->char_id != 0x2D) && (player_work->char_id != 0x2E))) && ((player_work[1].is_cpu == 0) || ((player_work[1].char_id != 0x2D) && (player_work[1].char_id != 0x2E)))) {
+                    if (((player_work->is_cpu == 0) || ((player_work->char_id != CHAR_SGK) && (player_work->char_id != CHAR_GOD))) && ((player_work[1].is_cpu == 0) || ((player_work[1].char_id != CHAR_SGK) && (player_work[1].char_id != CHAR_GOD)))) {
                         dm09_round_set();
                         M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
                     } else if (Sys->unk_03B[0xC6] == 0) {
@@ -595,9 +595,9 @@ block_37:
                     M2C_FIELD(Sys, s16 *, 0xE) = temp_v0_3;
                     if (((s16) temp_v0_3 == 0) && ((Sys->unk_000[4] += 1, Sys->unk_000[5] = 0, Sys->unk_13E = 0, (Sys->unk_03B[0xC6] == 0)) || (sdStreamErrorCk() != 0)) && (stage_type != 8)) {
                         if (stage_type == 9) {
-                            if ((player_work->char_id == 0x2D) || (player_work[1].char_id == 0x2D)) {
+                            if ((player_work->char_id == CHAR_SGK) || (player_work[1].char_id == CHAR_SGK)) {
                                 CpSnd_stream_play(9);
-                            } else if ((player_work->char_id == 0x2E) || (player_work[1].char_id == 0x2E)) {
+                            } else if ((player_work->char_id == CHAR_GOD) || (player_work[1].char_id == CHAR_GOD)) {
                                 CpSnd_stream_play(0xA);
                             } else {
                                 CpSnd_stream_play((u8)((Rnd() & 1) + 9));

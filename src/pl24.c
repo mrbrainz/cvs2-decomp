@@ -601,7 +601,7 @@ static s32 cmd_sp_izuna_ck(PLW *arg0) {
         if (arg0->air_flag == 1) {
             if ((super_ck(arg0) == 1) && (super_ok_ck2(arg0) == 1)) {
                 pl_super_set(arg0);
-                arg0->sp_id = 6;
+                arg0->sp_id = SP_MAK_AJARATENGU;
                 arg0->atck_flag = 1;
                 combo_punch(arg0, temp_s1);
                 return 1;
@@ -610,7 +610,7 @@ static s32 cmd_sp_izuna_ck(PLW *arg0) {
         }
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 6;
+            arg0->sp_id = SP_MAK_AJARATENGU;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s1);
@@ -685,9 +685,9 @@ static s32 cmd_delta_ck(PLW *wk) {
 
     temp_s0 = (u8 *)wk + 0x2D8;
     if (cmd_214k_check(wk, temp_s0) == 1) {
-        if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7) && (wk->step == 1) && ((u16)wk->sp_id == 1)) {
+        if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7) && (wk->step == 1) && ((u16)wk->sp_id == SP_MAK_HAYAGAKE)) {
             pl_special_set(wk);
-            wk->sp_id = 0xA;
+            wk->sp_id = SP_MAK_SAKA_HAYAGAKE;
             wk->atck_flag = 0;
             wk->unk_022 = 1;
             pl_sp_kick(wk, temp_s0);
@@ -696,7 +696,7 @@ static s32 cmd_delta_ck(PLW *wk) {
         if ((u8)wk->wall_edge != 0) {
             if (pl_sp_ok_ck2(wk) == 1) {
                 pl_special_set(wk);
-                wk->sp_id = 3;
+                wk->sp_id = SP_MAK_SAKA_HAYAGAKE_2;
                 wk->atck_flag = 1;
                 wk->is_kick = 1;
                 pl_sp_kick(wk, temp_s0);
@@ -705,7 +705,7 @@ static s32 cmd_delta_ck(PLW *wk) {
         }
         if (pl_sp_ok_ck(wk) == 1) {
             pl_special_set(wk);
-            wk->sp_id = 0xA;
+            wk->sp_id = SP_MAK_SAKA_HAYAGAKE;
             wk->dir = wk->opp_dir;
             wk->atck_flag = 0;
             wk->unk_022 = 0;
@@ -975,7 +975,7 @@ void pl24_sp11(PLW *wk) {
         case 5:
         case 6:
             if (wk->target_dist < 0x40) {
-                wk->sp_id = 0xA;
+                wk->sp_id = SP_MAK_SAKA_HAYAGAKE;
                 wk->atck_flag = 0;
                 wk->unk_022 = 1;
                 wk->step = 0;
@@ -1655,7 +1655,7 @@ void pl24_sp37(PLW *wk) {
         return;
     }
     if ((wk->frm_02 != 0) && (jp_catch_check3(wk, 0x2F) == 1)) {
-        wk->sp_id = 1;
+        wk->sp_id = SP_MAK_HAYAGAKE;
         wk->step = 9;
         pl_char_set(wk, ANIM_KIND_SP, 0x10);
         ok_catch(wk);

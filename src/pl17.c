@@ -51,7 +51,7 @@ void pl17_win2(PLW *wk) {
     temp_s0 = wk->opp;
     wk->step += 1;
     pl_at_mv_x(wk);
-    if ((temp_s0->char_id == 0x1C) && (Sys->unk_13B == 0) && (temp_s0->dm_kind != 0x22)) {
+    if ((temp_s0->char_id == CHAR_YUR) && (Sys->unk_13B == 0) && (temp_s0->dm_kind != 0x22)) {
         pl_char_set(wk, ANIM_KIND_SYS, 0x30);
         return;
     }
@@ -702,7 +702,7 @@ static s32 com_sp_snake_ck(PLW *wk) {
             pl_sp_punch(wk, temp_s1);
             return 1;
         }
-        if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7) && (*(u16 *)&wk->sp_id == 4)) {
+        if ((wk->routine_0 == 1) && (wk->routine_1 == 0) && (wk->routine_2 == 7) && (*(u16 *)&wk->sp_id == SP_YAM_SAND_SCATTERING)) {
             u8 temp_s1_2 = wk->strength;
             pl_sp_punch(wk, temp_s1);
             temp_s0[2] = 1;
@@ -767,7 +767,7 @@ static s32 com_sp_u_drill_ck(PLW *arg0) {
     if (cmd_632163214p_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 0xA;
+            arg0->sp_id = SP_YAM_DRILL;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);
@@ -995,7 +995,7 @@ void pl17_sado_set(PLW *wk) {
     temp_s0 = wk->opp;
     pl_special_set(wk);
     wk->step = 3;
-    wk->sp_id = 2;
+    wk->sp_id = SP_YAM_TAUNT_COUNTER;
     wk->atck_flag = 1;
     wk->hitstop2 = 0x10;
     temp_s0->hitstop2 = 0x20;
@@ -1063,7 +1063,7 @@ void pl17_sp41(PLW *arg0) {
     }
     if ((arg0->frm_02 != 0) && (arg0->hit_flag != 0) && (M2C_FIELD(temp_s0, u8 *, 2) != 0)) {
         pl_special_set(arg0);
-        arg0->sp_id = 0;
+        arg0->sp_id = SP_YAM_SERPENT_SLASH_UPPER;
         arg0->dir = (s8) arg0->opp_dir;
         arg0->atck_flag = 1;
         arg0->strength = M2C_FIELD(temp_s0, u8 *, 3);

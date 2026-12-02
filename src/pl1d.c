@@ -484,7 +484,7 @@ static s32 com_sp_flash_ck(PLW *arg0) {
     if (cmd_214214k_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 7;
+            arg0->sp_id = SP_KIN_SILENT_FLASH;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_kick((s32) arg0, temp_s0);
@@ -515,7 +515,7 @@ static s32 com_sp_strike_ck(PLW *arg0) {
         (arg0->shell_cnt == 0) &&
         (pl_sp_ok_ck(arg0) == 1)) {
         pl_special_set(arg0);
-        arg0->sp_id = 0;
+        arg0->sp_id = SP_KIN_VENOM_STRIKE;
         M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
         M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
         pl_sp_kick(arg0, (void *) ((u8 *) arg0 + 0x2C0));

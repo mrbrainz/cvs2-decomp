@@ -111,14 +111,14 @@ void pl15_appear1(PLW *wk) {
         pl_char_move(wk);
         temp_a1 = wk->frm_03;
         if (temp_a1 == 1) {
-            if (temp_s0->char_id == 0x15) {
+            if (temp_s0->char_id == CHAR_KIM) {
                 pl_speech(wk, (wk->slot == 0) ? 0 : 6);
                 goto block_10;
             }
             goto block_7;
         }
 block_7:
-        if ((temp_a1 == 2) && (temp_s0->char_id == 0x27)) {
+        if ((temp_a1 == 2) && (temp_s0->char_id == CHAR_CHA)) {
             CpSnd_pl_vo_Req(wk, 0x10);
 block_10:
             wk->frm_03 = 0;
@@ -426,7 +426,7 @@ static s32 cmd_tenbu_ck(PLW *arg0) {
                 if (super_ck(arg0) == 1) {
                     if (super_ok_ck2(arg0) == 1) {
                         pl_super_set(arg0);
-                        arg0->sp_id = 8;
+                        arg0->sp_id = SP_KIM_HEAVENLY_PHOENIX_KICK;
                         arg0->atck_flag = 1;
                         combo_kick((s32) arg0, temp_s0);
                         return 1;
@@ -468,13 +468,13 @@ static s32 cmd_houou_ck(s32 arg0) {
         if (super_ck(wk) == 1) {
             if (super_ok_ck(wk) == 1) {
                 pl_super_set(wk);
-                wk->sp_id = 7;
+                wk->sp_id = SP_KIM_PHOENIX_FLATTENER;
                 M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
                 wk->atck_flag = 1;
                 combo_kick(arg0, cmd);
                 return 1;
             }
-            if (wk->routine_0 == 1 && wk->routine_1 == 0 && wk->routine_2 == 7 && (u16)wk->sp_id == 3) {
+            if (wk->routine_0 == 1 && wk->routine_1 == 0 && wk->routine_2 == 7 && (u16)wk->sp_id == SP_KIM_SPIRIT_OF_CONQUEST_KICK) {
                 base = (s8 *)wk->unk_3C0;
                 p = (u8 *)(base + 3);
                 if (*(u8 *)&wk->unk_3C2[1] == 0) {
@@ -1094,7 +1094,7 @@ void pl15_sp31(PLW *wk) {
     }
     if ((wk->frm_03 == 3) && ((u8) wk->unk_3C2[1] != 0) && (wk->hit_flag != 0) && (super_ck(wk) == 1)) {
         pl_super_set(wk);
-        wk->sp_id = 7;
+        wk->sp_id = SP_KIM_PHOENIX_FLATTENER;
         wk->atck_flag = 1;
         wk->strength = wk->unk_3C4;
         return;

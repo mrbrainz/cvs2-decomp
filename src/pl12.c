@@ -44,7 +44,7 @@ void pl12_win2();
 void pl12_win2(PLW *wk) {
     PLW *hp_opp = wk->opp;
     wk->step += 1;
-    if (hp_opp->char_id == 0x29) {
+    if (hp_opp->char_id == CHAR_ROK) {
         pl_char_set(wk, ANIM_KIND_SYS, 0x56);
         return;
     }

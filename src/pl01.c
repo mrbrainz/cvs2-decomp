@@ -450,19 +450,19 @@ void pl01_special_ck(s32 arg0) {
 s32 em01_special_ck(PLW *wk);
 s32 em01_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 4:
-    case 5:
+    case SP_KEN_SHINRYUKEN:
+    case SP_KEN_SHOURYU_REPPA:
         if (wk->air_flag != 0) goto ret0;
         return em_super_ck(wk);
-    case 9:
+    case SP_KEN_SHIPPU_JINRAIKYAKU:
         if (wk->air_flag != 0) goto ret0;
         return em_super3_ck(wk);
-    case 6:
-    case 7:
+    case SP_KEN_ZENPOU_TENSHIN:
+    case SP_KEN_PROVOKE:
         wk->atck_flag = 0;
-    case 0:
-    case 2:
-    case 10:
+    case SP_KEN_SHOURYUKEN:
+    case SP_KEN_TATSUMAKI:
+    case SP_KEN_RYUSENKYAKU:
         if (wk->air_flag != 0) goto ret0;
         return 1;
     case 13:
@@ -473,17 +473,17 @@ s32 em01_special_ck(PLW *wk) {
         if (wk->air_flag != 0) goto ret0;
         wk->strength = 1;
         return 1;
-    case 11:
+    case SP_KEN_NATAOTOSHI_KICK:
         if (wk->air_flag != 0) goto ret0;
         wk->strength = 2;
         return 1;
     case 8:
         return 0;
-    case 1:
+    case SP_KEN_HADOUKEN:
         if (wk->air_flag != 0) goto ret0;
         if (wk->shell_cnt != 0) goto ret0;
         return 1;
-    case 3:
+    case SP_KEN_TATSUMAKI_AIR:
         if (wk->air_flag == 0) goto ret0;
         return 1;
     }
@@ -615,7 +615,7 @@ static s32 cmd_zenten_ck(PLW *pl) {
     if (cmd_214p_check(pl, temp_s0) == 1) {
         if (pl_sp_ok_ck(pl) == 1) {
             pl_special_set(pl);
-            pl->sp_id = 6;
+            pl->sp_id = SP_KEN_ZENPOU_TENSHIN;
             M2C_FIELD(pl, u8 *, 0xA4) = (u8) pl->opp_dir;
             M2C_FIELD(pl, s8 *, 0x1AF) = 1;
             pl_sp_punch(pl, (s32 *) temp_s0);
@@ -634,7 +634,7 @@ static s32 cmd_hadou_ck_001C6490(PLW *arg0) {
         if ((arg0->shell_cnt == 0) &&
             (pl_sp_ok_ck(arg0) == 1)) {
             pl_special_set(arg0);
-            arg0->sp_id = 1;
+            arg0->sp_id = SP_KEN_HADOUKEN;
             M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
             pl_sp_punch(arg0, (s32 *) s0);

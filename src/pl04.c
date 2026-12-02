@@ -534,7 +534,7 @@ static s32 com_f_atmic(PLW *arg0) {
     if (v0 == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 5;
+            arg0->sp_id = SP_ZAN_FINAL_ATOMIC_BUSTER;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);

@@ -50,7 +50,7 @@ extern void (*pl22_appear_tbl__66[])();
 extern void (*vs14_appear_tbl__67[])();
 void pl22_appear();
 void pl22_appear(PLW *wk) {
-    if (wk->opp->char_id == 0x14) {
+    if (wk->opp->char_id == CHAR_MAI) {
         vs14_appear_tbl__67[wk->step]();
         return;
     }
@@ -419,7 +419,7 @@ static s32 cmd_sp_upper_ck(PLW *wk) {
     s8 *cmd = wk->unk_2D8;
     if (cmd_236236p_check(wk, cmd) == 1 && super_ck(wk) == 1 && wk->shell_cnt == 0 && super_ok_ck(wk) == 1) {
         pl_super_set(wk);
-        wk->sp_id = 3;
+        wk->sp_id = SP_JOE_SCREW_UPPER;
         wk->dir = wk->opp_dir;
         wk->atck_flag = 1;
         combo_punch(wk, cmd);

@@ -486,7 +486,7 @@ static s32 cmd_ashura_b_ck(PLW *arg0) {
         }
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set(arg0);
-            arg0->sp_id = 8;
+            arg0->sp_id = SP_GOU_ASHURA_SENKU;
             M2C_FIELD(arg0, u8 *, 0xA4) = arg0->opp_dir;
             arg0->unk_022 = (s8) (arg0->dir ^ 1);
             M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
@@ -662,7 +662,7 @@ s32 cmd_provoke_ck_001EF520(s32 arg0) {
 s32 em0d_special_ck(PLW *wk);
 s32 em0d_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 8:
+    case SP_GOU_ASHURA_SENKU:
     case 15:
         wk->unk_022 = wk->dir ^ wk->unk_49C[5];
         if (wk->strength == 0) {
@@ -672,36 +672,36 @@ s32 em0d_special_ck(PLW *wk) {
         }
         wk->atck_flag = 0;
         return 1;
-    case 12:
+    case SP_GOU_PROVOKE:
         wk->atck_flag = 0;
-    case 0:
-    case 2:
+    case SP_GOU_GOUSHOURYUKEN:
+    case SP_GOU_TATSUMAKI:
         return 1;
-    case 1:
-    case 10:
+    case SP_GOU_GOUHADOUKEN:
+    case SP_GOU_SHAKUNETSU_HADOUKEN:
         if (wk->shell_cnt != 0) goto ret0;
         return 1;
-    case 4:
-        if (wk->shell_cnt != 0) goto ret0;
-        if (wk->air_flag == 0) goto ret0;
-        return 1;
-    case 3:
-        if (wk->air_flag == 0) goto ret0;
-        return 1;
-    case 5:
-        if (wk->shell_cnt != 0) goto ret0;
-        return em_super_ck(wk);
-    case 7:
-        return em_super_ck(wk);
-    case 9:
+    case SP_GOU_ZANKU_HADOUKEN:
         if (wk->shell_cnt != 0) goto ret0;
         if (wk->air_flag == 0) goto ret0;
+        return 1;
+    case SP_GOU_TATSUMAKI_AIR:
+        if (wk->air_flag == 0) goto ret0;
+        return 1;
+    case SP_GOU_MESSATSU_GOUHADOU:
+        if (wk->shell_cnt != 0) goto ret0;
         return em_super_ck(wk);
-    case 11:
+    case SP_GOU_MESSATSU_GOUSHOURYU:
+        return em_super_ck(wk);
+    case SP_GOU_TENMA_GOUZANKU:
+        if (wk->shell_cnt != 0) goto ret0;
+        if (wk->air_flag == 0) goto ret0;
+        return em_super_ck(wk);
+    case SP_GOU_SHUNGOKUSATSU:
         wk->atck_flag = 0;
         return em_super3_ck(wk);
-    case 13:
-    case 14:
+    case SP_GOU_ZENPOU_TENSHIN:
+    case SP_GOU_HYAKKISHU:
         return 0;
     }
 ret0:

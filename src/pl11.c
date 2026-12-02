@@ -662,7 +662,7 @@ static s32 cmd_yaotome_ck(PLW *arg0) {
     if (cmd_2363214p_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 6;
+            arg0->sp_id = SP_IOR_MAIDEN_MASHER;
             arg0->dir = (s8)arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);

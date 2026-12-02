@@ -53,7 +53,7 @@ extern void (*pl13_appear_tbl__66[2])();
 extern void (*vs00_appear_tbl__67[])();
 void pl13_appear();
 void pl13_appear(PLW *wk) {
-    if (wk->opp->char_id == 0) {
+    if (wk->opp->char_id == CHAR_RYU) {
         vs00_appear_tbl__67[wk->step]();
         return;
     }
@@ -62,7 +62,7 @@ void pl13_appear(PLW *wk) {
 
 void pl13_appear0();
 void pl13_appear0(PLW *wk) {
-    if (wk->opp->char_id == 0x1C) {
+    if (wk->opp->char_id == CHAR_YUR) {
         wk->step += 1;
         pl_char_set(wk, ANIM_KIND_SYS, 0x50);
         return;
@@ -457,7 +457,7 @@ static s32 com_sp_ryuko_ck(PLW *arg0) {
         (super_ck(arg0) == 1) &&
         (super_ok_ck(arg0) == 1)) {
         pl_super_set(arg0);
-        arg0->sp_id = 7;
+        arg0->sp_id = SP_RYO_RYUKO_RANBU;
         arg0->dir = (s8) arg0->opp_dir;
         arg0->atck_flag = 1;
         combo_punch(arg0, temp_s0);

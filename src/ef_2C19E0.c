@@ -20,7 +20,7 @@ void ef_hit_set(PLW *wk) {
     x = wk->hit_mark_x;
     y = wk->hit_mark_y;
     ok = 1;
-    if ((u8)opp->unk_196[0] == 0 && opp->char_id == 8) {
+    if ((u8)opp->unk_196[0] == 0 && opp->char_id == CHAR_BAL) {
         ok = 0;
     }
     if (ok != 0 && ((k = atk->unk_0F) == 6 || k == 0x15 || (u32)(k - 7) < 2U)) {

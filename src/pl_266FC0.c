@@ -486,7 +486,7 @@ void pl_move_2(PLW *wk) {
         if ((s8) temp_v0 == 0) {
             wk->ko_state = KO_VOICE_DONE;
             if (wk->dm_kind != DM_KIND_KUZURE_KO) {
-                if (temp_s0->char_id == 0x2D) {
+                if (temp_s0->char_id == CHAR_SGK) {
                     if (s1p[1] == 0) {
                         goto block_22;
                     }
@@ -2851,7 +2851,7 @@ void pl_mv0F2(PLW *wk) {
 void pl_mv10();
 void pl_mv10(PLW *wk) {
     wk->unk_1DE[0] = 1;
-    if (wk->char_id == 0xE) {
+    if (wk->char_id == CHAR_MOR) {
         rate0e_run();
         return;
     }
@@ -3056,7 +3056,7 @@ void pl_dm_init0(PLW *wk) {
     s8 temp_v1;
 
     wk->step += 1;
-    if (wk->char_id == 8) {
+    if (wk->char_id == CHAR_BAL) {
         wk->unk_3C2[0] = 1;
         wk->unk_3C2[1] = 1;
     }
@@ -4522,7 +4522,7 @@ void pl_dm_to_clr(PLW *wk) {
     wk->unk_240[5] = 0;
     wk->unk_240[4] = 0;
     wk->unk_17C[1] = 0;
-    if (wk->char_id == 5) {
+    if (wk->char_id == CHAR_DHA) {
         wk->unk_3C2[1] = 0;
     }
 }
@@ -5372,7 +5372,7 @@ void pl_atck_set(PLW *arg0) {
     arg0->routine_1 = PL_R1_FREE;
     arg0->routine_2 = PL_R2_ATCK;
     arg0->step = 0;
-    if (arg0->char_id == 7) {
+    if (arg0->char_id == CHAR_BLA) {
         pl_sd_stop(arg0);
     }
     arg0->hit_flag = HIT_NONE;
@@ -5407,7 +5407,7 @@ void sake_atck_set(PLW *wk) {
     wk->routine_1 = PL_R1_FREE;
     wk->routine_2 = PL_R2_DODGE;
     wk->step = 4;
-    if (wk->char_id == 7) {
+    if (wk->char_id == CHAR_BLA) {
         pl_sd_stop();
     }
     wk->unk_1AA[1] = 0;
@@ -5455,7 +5455,7 @@ s32 pl_jatck_set(PLW *arg0) {
     arg0->routine_0 = 1;
     arg0->routine_1 = PL_R1_FREE;
     arg0->routine_2 = PL_R2_AIR;
-    if (arg0->char_id == 7) {
+    if (arg0->char_id == CHAR_BLA) {
         pl_sd_stop(arg0);
     }
     cancel_time_set(arg0);
@@ -6290,11 +6290,11 @@ void pl_to_clr(PLW *arg0) {
         pl_to_normal(temp_s0);
         land_pos_set(temp_s0);
     }
-    if (arg0->char_id == 8) {
+    if (arg0->char_id == CHAR_BAL) {
         arg0->unk_3C2[0] = 0;
         arg0->unk_3C2[1] = 0;
     }
-    if (arg0->char_id == 5) {
+    if (arg0->char_id == CHAR_DHA) {
         arg0->unk_3C2[1] = 0;
     }
 }
@@ -6535,11 +6535,11 @@ void pl_type_set(PLW *wk) {
     wk->unk_1E1[0] = (s8) *((u8 *)pl_sex_tbl + wk->char_id);
     wk->vital_max = pl_vital_tbl[wk->char_id];
     if (wk->is_cpu == 0) {
-        if (wk->char_id == 0x2D) {
+        if (wk->char_id == CHAR_SGK) {
             temp_a0 = wk->vital_max;
             wk->vital_max = ((temp_a0 * 0x32) / 100);
         }
-        if (wk->char_id == 0x2E) {
+        if (wk->char_id == CHAR_GOD) {
             temp_a0_2 = wk->vital_max;
             wk->vital_max = ((temp_a0_2 * 0x3C) / 100);
         }
@@ -6832,7 +6832,7 @@ void pl_ism_set(PLW *wk) {
         }
         break;
     }
-    if (wk->char_id == 0xE) {
+    if (wk->char_id == CHAR_MOR) {
         switch ((u8)wk->unk_1D7[0]) {
         case GROOVE_C:
         case GROOVE_A:
@@ -7331,7 +7331,7 @@ void pl_special_set(PLW *arg0) {
         pl_all_stop(arg0);
         pl_sd_stop(arg0);
     }
-    if (arg0->char_id == 7) {
+    if (arg0->char_id == CHAR_BLA) {
         pl_sd_stop(arg0);
     }
     special_nando(arg0);
@@ -7370,7 +7370,7 @@ void pl_super_set(PLW *wk) {
         pl_all_stop();
         pl_sd_stop(wk);
     }
-    if (wk->char_id == 7) {
+    if (wk->char_id == CHAR_BLA) {
         pl_sd_stop(wk);
     }
     super_nando(wk);
@@ -7708,148 +7708,148 @@ void pl_yusen_set(PLW *wk) {
         break;
     }
     switch (wk->char_id) {
-    case 28:
+    case CHAR_YUR:
         wk->draw_prio += 0x10;
         break;
-    case 38:
+    case CHAR_ATH:
         wk->draw_prio += 0x20;
         break;
-    case 20:
+    case CHAR_MAI:
         wk->draw_prio += 0x30;
         break;
-    case 12:
+    case CHAR_CAM:
         wk->draw_prio += 0x40;
         break;
-    case 11:
+    case CHAR_SAK:
         wk->draw_prio += 0x50;
         break;
-    case 42:
+    case CHAR_HIB:
         wk->draw_prio += 0x60;
         break;
-    case 2:
+    case CHAR_CHU:
         wk->draw_prio += 0x70;
         break;
-    case 14:
+    case CHAR_MOR:
         wk->draw_prio += 0x80;
         break;
-    case 36:
+    case CHAR_MAK:
         wk->draw_prio += 0x90;
         break;
-    case 44:
+    case CHAR_YUN:
         wk->draw_prio += 0xA0;
         break;
-    case 33:
+    case CHAR_DAN:
         wk->draw_prio += 0xB0;
         break;
-    case 47:
+    case CHAR_ROL:
         wk->draw_prio += 0xC0;
         break;
-    case 29:
+    case CHAR_KIN:
         wk->draw_prio += 0xD0;
         break;
-    case 26:
+    case CHAR_VIC:
         wk->draw_prio += 0xE0;
         break;
-    case 31:
+    case CHAR_IO2:
         wk->draw_prio += 0xF0;
         break;
-    case 15:
+    case CHAR_RY2:
         wk->draw_prio += 0x100;
         break;
-    case 34:
+    case CHAR_JOE:
         wk->draw_prio += 0x110;
         break;
-    case 45:
+    case CHAR_SGK:
         wk->draw_prio += 0x120;
         break;
-    case 13:
+    case CHAR_GOU:
         wk->draw_prio += 0x130;
         break;
-    case 16:
+    case CHAR_KYO:
         wk->draw_prio += 0x140;
         break;
-    case 1:
+    case CHAR_KEN:
         wk->draw_prio += 0x150;
         break;
-    case 0:
+    case CHAR_RYU:
         wk->draw_prio += 0x160;
         break;
-    case 17:
+    case CHAR_IOR:
         wk->draw_prio += 0x170;
         break;
-    case 3:
+    case CHAR_GUI:
         wk->draw_prio += 0x180;
         break;
-    case 41:
+    case CHAR_ROK:
         wk->draw_prio += 0x190;
         break;
-    case 43:
+    case CHAR_HAO:
         wk->draw_prio += 0x1A0;
         break;
-    case 27:
+    case CHAR_BEN:
         wk->draw_prio += 0x1B0;
         break;
-    case 19:
+    case CHAR_RYO:
         wk->draw_prio += 0x1C0;
         break;
-    case 21:
+    case CHAR_KIM:
         wk->draw_prio += 0x1D0;
         break;
-    case 18:
+    case CHAR_TER:
         wk->draw_prio += 0x1E0;
         break;
-    case 32:
+    case CHAR_BIS:
         wk->draw_prio += 0x1F0;
         break;
-    case 37:
+    case CHAR_KSK:
         wk->draw_prio += 0x200;
         break;
-    case 5:
+    case CHAR_DHA:
         wk->draw_prio += 0x210;
         break;
-    case 10:
+    case CHAR_VEG:
         wk->draw_prio += 0x220;
         break;
-    case 8:
+    case CHAR_BAL:
         wk->draw_prio += 0x230;
         break;
-    case 40:
+    case CHAR_TOD:
         wk->draw_prio += 0x240;
         break;
-    case 35:
+    case CHAR_EAG:
         wk->draw_prio += 0x250;
         break;
-    case 7:
+    case CHAR_BLA:
         wk->draw_prio += 0x260;
         break;
-    case 22:
+    case CHAR_GEE:
         wk->draw_prio += 0x270;
         break;
-    case 6:
+    case CHAR_HON:
         wk->draw_prio += 0x280;
         break;
-    case 23:
+    case CHAR_YAM:
         wk->draw_prio += 0x290;
         break;
-    case 46:
+    case CHAR_GOD:
         wk->draw_prio += 0x2A0;
         break;
-    case 25:
+    case CHAR_RUG:
         wk->draw_prio += 0x2B0;
         break;
-    case 9:
+    case CHAR_SAG:
         wk->draw_prio += 0x2C0;
         break;
-    case 4:
+    case CHAR_ZAN:
         wk->draw_prio += 0x2D0;
         break;
-    case 24:
+    case CHAR_RAI:
         wk->draw_prio += 0x2E0;
         break;
-    case 39:
+    case CHAR_CHA:
         wk->draw_prio += 0x2F0;
         break;
-    case 30:
+    case CHAR_NAK:
         break;
     default:
         wk->draw_prio += 0x100;

@@ -78,7 +78,7 @@ void pl25_appear0(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != 0x1B)) {
+    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != CHAR_BEN)) {
         pl_to_normal();
         return;
     }
@@ -451,7 +451,7 @@ static s32 cmd_upper_ck_00240FE0(PLW *arg0) {
     if (cmd_623p_check(arg0, temp_s0) == 1) {
         if ((arg0->shell_cnt == 0) && (pl_sp_ok_ck(arg0) == 1)) {
             pl_special_set(arg0);
-            arg0->sp_id = 1;
+            arg0->sp_id = SP_KSK_LIGHTNING_UPPER;
             M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
             arg0->shl_hit = 0;
@@ -517,9 +517,9 @@ static s32 cmd_kick_ck(s32 arg0) {
     if (cmd_236k_check(arg0, c) == 1) {
         a = w->routine_0;
         if (a == 1) {
-            if (w->routine_1 == 0 && w->routine_2 == 7 && w->shl_hit != 0 && w->frm_02 != 0 && (u16)w->sp_id == 1) {
+            if (w->routine_1 == 0 && w->routine_2 == 7 && w->shl_hit != 0 && w->frm_02 != 0 && (u16)w->sp_id == SP_KSK_LIGHTNING_UPPER) {
                 pl_special_set(w);
-                w->sp_id = 4;
+                w->sp_id = SP_KSK_SHADOW_CUT_KICK;
                 w->atck_flag = 1;
                 o->juggle_cnt = 0;
                 w->timer = 1;
@@ -528,9 +528,9 @@ static s32 cmd_kick_ck(s32 arg0) {
             }
         }
         if (a == 1) {
-            if (w->routine_1 == 0 && w->routine_2 == 8 && w->shl_hit != 0 && w->air_flag != 0 && w->frm_02 != 0 && (u16)w->sp_id == 6) {
+            if (w->routine_1 == 0 && w->routine_2 == 8 && w->shl_hit != 0 && w->air_flag != 0 && w->frm_02 != 0 && (u16)w->sp_id == SP_KSK_SUPER_SHADOW_CUT_KICK) {
                 pl_special_set(w);
-                w->sp_id = 4;
+                w->sp_id = SP_KSK_SHADOW_CUT_KICK;
                 w->atck_flag = 1;
                 o->juggle_cnt = 0;
                 w->timer = 2;
@@ -538,9 +538,9 @@ static s32 cmd_kick_ck(s32 arg0) {
                 return 1;
             }
         }
-        if (a == 1 && w->routine_1 == 0 && w->routine_2 == 8 && w->shl_hit != 0 && w->air_flag != 0 && w->frm_02 != 0 && (u16)w->sp_id == 0xB) {
+        if (a == 1 && w->routine_1 == 0 && w->routine_2 == 8 && w->shl_hit != 0 && w->air_flag != 0 && w->frm_02 != 0 && (u16)w->sp_id == SP_KSK_SUPER_SHADOW_CUT_KICK_AIR) {
             pl_special_set(w);
-            w->sp_id = 4;
+            w->sp_id = SP_KSK_SHADOW_CUT_KICK;
             w->atck_flag = 1;
             o->juggle_cnt = 0;
             w->timer = 2;
@@ -550,7 +550,7 @@ static s32 cmd_kick_ck(s32 arg0) {
         if (w->air_flag != 0) {
             if (w->pos_y > w->ground_y + 0x30 && pl_sp_ok_ck2(arg0) == 1) {
                 pl_special_set(w);
-                w->sp_id = 4;
+                w->sp_id = SP_KSK_SHADOW_CUT_KICK;
                 w->atck_flag = 1;
                 w->timer = 3;
                 pl_sp_kick(w, c);
@@ -558,7 +558,7 @@ static s32 cmd_kick_ck(s32 arg0) {
             }
         } else if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set(w);
-            w->sp_id = 4;
+            w->sp_id = SP_KSK_SHADOW_CUT_KICK;
             w->atck_flag = 1;
             w->dir = w->opp_dir;
             w->timer = 0;

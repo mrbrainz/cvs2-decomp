@@ -601,7 +601,7 @@ static s32 com_sp_hien_k_ck(PLW *arg0) {
     if (cmd_2363214k_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 9;
+            arg0->sp_id = SP_YUR_FLYING_PHOENIX_KICK;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_kick(arg0, temp_s0);
@@ -1058,7 +1058,7 @@ void pl1c_sp43(PLW *wk) {
     pl_char_move(wk);
     if ((wk->is_cpu == 0) && (p[1] != 0)) {
         pl_special_set(wk);
-        wk->sp_id = 5;
+        wk->sp_id = SP_YUR_YURI_DOUBLE_UPPERS;
         wk->atck_flag = 1;
         wk->strength = 2;
     }

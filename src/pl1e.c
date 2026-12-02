@@ -446,7 +446,7 @@ static s32 com_iru(PLW *arg0) {
         if (super_ck(arg0) == 1) {
             if (super_ok_ck(arg0) == 1) {
                 pl_super_set(arg0);
-                arg0->sp_id = 9;
+                arg0->sp_id = SP_NAK_SHICHIKAPU_KAMUI_IRUSHIKA;
                 arg0->dir = (s8) arg0->opp_dir;
                 arg0->atck_flag = 1;
                 combo_punch(arg0, temp_s1);
@@ -660,31 +660,31 @@ s32 com_provoke_0022B620(s32 arg0) {
 s32 em1e_special_ck(PLW *wk);
 s32 em1e_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 0:
+    case SP_NAK_PROVOKE:
         wk->atck_flag = 0;
-    case 1:
-    case 4:
-    case 10:
+    case SP_NAK_ANNU_MUTSUBE:
+    case SP_NAK_LELA_MUTSUBE:
+    case SP_NAK_KAMUI_RISSE:
         return 1;
-    case 7:
-    case 8:
+    case SP_NAK_KAMUI_MUTSUBE:
+    case SP_NAK_SHICHIKAPU_AI:
         if (wk->unk_3C8[0] == 0) goto ret0;
         return 1;
-    case 3:
+    case SP_NAK_AMUBE_YATORO:
     case 5:
         if (*(s8 *)&wk->unk_3C9 == 0) goto ret0;
         if (wk->shell_cnt != 0) goto ret0;
         return 1;
-    case 6:
+    case SP_NAK_MAMAHAHA_GRAB_MG:
         if (*(s8 *)&wk->unk_3C9 != 0) return 1;
         wk->atck_flag = 0;
         goto ret0;
-    case 9:
-    case 11:
+    case SP_NAK_SHICHIKAPU_KAMUI_IRUSHIKA:
+    case SP_NAK_ELELYU_KMAUI_RISSE:
         if (*(s8 *)&wk->unk_3C9 == 0) goto ret0;
         if (wk->shell_cnt != 0) goto ret0;
         return em_super_ck(wk);
-    case 2:
+    case SP_NAK_SHIRIKORO_KAMUINOMI:
         return em_super3_ck(wk);
     }
 ret0:
@@ -1099,13 +1099,13 @@ void pl1e_sp63(PLW *wk) {
         if (wk->timer2-- == 0) {
             switch ((u16) wk->em_arg0 & 0xF) {
             case 1:
-                wk->sp_id = 7;
+                wk->sp_id = SP_NAK_KAMUI_MUTSUBE;
                 wk->step = 0;
                 wk->atck_flag = 1;
                 wk->strength = (u16) wk->em_arg0 >> 13;
                 break;
             case 2:
-                wk->sp_id = 8;
+                wk->sp_id = SP_NAK_SHICHIKAPU_AI;
                 wk->step = 0;
                 wk->atck_flag = 1;
                 wk->strength = (u16) wk->em_arg0 >> 13;

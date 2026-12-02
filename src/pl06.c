@@ -356,7 +356,7 @@ static s32 com_o_musou(PLW *arg0) {
         super_ck(arg0) == 1 && 
         super_ok_ck(arg0) == 1) {
         pl_super_set(arg0);
-        arg0->sp_id = 4;
+        arg0->sp_id = SP_HON_ONIMUSOU;
         arg0->dir = (s8) arg0->opp_dir;
         arg0->atck_flag = 1;
         combo_punch(arg0, (s8 *)arg0 + 0x2E0);
@@ -405,7 +405,7 @@ static s32 com_s_hyaku(PLW *arg0) {
     if (chg_28k_check(arg0, (PLW *) temp_s0) == 1) {
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set(arg0);
-            arg0->sp_id = 1;
+            arg0->sp_id = SP_HON_SUPER_HYAKKAN_OTOSHI;
             M2C_FIELD(arg0, u8 *, 0xA4) = (u8) arg0->opp_dir;
             M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
             pl_sp_kick(arg0, (PLW *) temp_s0);
@@ -448,18 +448,18 @@ static s32 com_cyouhatu(s32 arg0) {
 s32 em06_special_ck(PLW *wk);
 s32 em06_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 2:
-    case 5:
+    case SP_HON_PROVOKE:
+    case SP_HON_OOICHOU_NAGE:
         wk->atck_flag = 0;
-    case 0:
-    case 1:
-    case 3:
+    case SP_HON_SUPER_ZUTSUKI:
+    case SP_HON_SUPER_HYAKKAN_OTOSHI:
+    case SP_HON_HYAKURETSU_HARITE:
         if (wk->air_flag != 0) goto ret0;
         return 1;
-    case 4:
+    case SP_HON_ONIMUSOU:
         if (wk->air_flag != 0) goto ret0;
         return em_super_ck(wk);
-    case 6:
+    case SP_HON_OROCHI_KUDAKI:
         if (wk->air_flag != 0) goto ret0;
         wk->atck_flag = 0;
         return em_super3_ck(wk);

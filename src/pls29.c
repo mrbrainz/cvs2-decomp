@@ -185,7 +185,7 @@ void type01_mov_0028B610(PLW *wk) {
     s8 var_a1;
 
     temp_a2 = wk->owner;
-    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (var_a1 = temp_a2->routine_2, (var_a1 == 7)) || ((var_a1 == 8) && (((u16) temp_a2->sp_id != 6) || (temp_a2->step < 2)))) {
+    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (var_a1 = temp_a2->routine_2, (var_a1 == 7)) || ((var_a1 == 8) && (((u16) temp_a2->sp_id != SP_ROK_RAISING_A_STORM) || (temp_a2->step < 2)))) {
         wk->routine_0 += 1;
         return;
     }
@@ -223,7 +223,7 @@ void ty01_m01_0028B7B0(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
-    if ((temp_a1->routine_0 == 1) && (temp_a1->routine_1 == 0) && (temp_a1->routine_2 == 8) && ((u16) temp_a1->sp_id == 6)) {
+    if ((temp_a1->routine_0 == 1) && (temp_a1->routine_1 == 0) && (temp_a1->routine_2 == 8) && ((u16) temp_a1->sp_id == SP_ROK_RAISING_A_STORM)) {
         *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
     }
     if ((s8) wk->frm_flags < 0) {
@@ -240,7 +240,7 @@ void ty01_m02(PLW *wk) {
     PLW *temp_a0;
 
     temp_a0 = wk->owner;
-    if ((temp_a0->routine_0 == 1) && (temp_a0->routine_1 == 0) && (temp_a0->routine_2 == 8) && ((u16) temp_a0->sp_id == 6)) {
+    if ((temp_a0->routine_0 == 1) && (temp_a0->routine_1 == 0) && (temp_a0->routine_2 == 8) && ((u16) temp_a0->sp_id == SP_ROK_RAISING_A_STORM)) {
         *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a0->pos_fx_x;
     }
     ef_char_move(wk);

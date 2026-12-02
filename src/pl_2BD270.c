@@ -98,13 +98,13 @@ u8 arg1;
         ch = (st != 0 && player_work->char_id == wk->char_id) ? 3 : (s8)st + 3;
         pan = get_2d_pan(wk);
         pan = (pan & 0xFFFF) / 24;
-        if (wk->char_id == 9 && (arg1 & 0x3F) == 0x1E) {
+        if (wk->char_id == CHAR_SAG && (arg1 & 0x3F) == 0x1E) {
             arg1 = 10;
         }
-        if (wk->char_id == 0x19 && (arg1 & 0x3F) == 0x1A) {
+        if (wk->char_id == CHAR_RUG && (arg1 & 0x3F) == 0x1A) {
             arg1 = 10;
         }
-        if (wk->char_id == 0x2E && (arg1 & 0x3F) == 0x1A) {
+        if (wk->char_id == CHAR_GOD && (arg1 & 0x3F) == 0x1A) {
             arg1 = 10;
         }
         sdRequestN(wk->slot + 3 + ch * 0x10, arg1 & 0xFF, pan & 0xF, wk->slot);
@@ -865,7 +865,7 @@ void pl_chr_tbl_sd(PLW *wk, u16 code) {
     s32 v;
 
     if (t == 0x1000) {
-        if ((wk->char_id == 8) && (((u8)c == 0x26) || ((u32)((u8)c - 0x27) < 2U))) {
+        if ((wk->char_id == CHAR_BAL) && (((u8)c == 0x26) || ((u32)((u8)c - 0x27) < 2U))) {
             if ((u8)wk->unk_196[0] == 0) {
                 CpSnd_cm_vo_Req(wk, ((u8)c - 6) & 0xFF);
             } else {

@@ -153,7 +153,7 @@ extern void (*pl2a_appear_tbl__116[])();
 extern void (*vs2f_appear_tbl__117[])();
 void pl2a_appear();
 void pl2a_appear(PLW *wk) {
-    if (wk->opp->char_id == 0x2F) {
+    if (wk->opp->char_id == CHAR_ROL) {
         vs2f_appear_tbl__117[wk->step]();
         return;
     }
@@ -578,7 +578,7 @@ static s32 cmd_sp_kiri(PLW *arg0) {
             temp_a1 = arg0->routine_0;
             if ((temp_a1 == 1) && (arg0->routine_1 == 0) && (arg0->routine_2 == 7) && (arg0->step >= 5) && (arg0->hit_flag == 1) && (arg0->dir != arg0->opp_dir) && (M2C_FIELD(arg0, u16 *, 0x200) == 1)) {
                 pl_super_set(arg0);
-                arg0->sp_id = 5;
+                arg0->sp_id = SP_HIB_HEAVENLY_SPIRIT_OF_VICTORY;
                 arg0->dir = arg0->opp_dir;
                 arg0->atck_flag = 1;
                 combo_punch(arg0, (s8 *) temp_s0);
@@ -586,7 +586,7 @@ static s32 cmd_sp_kiri(PLW *arg0) {
             }
             if ((temp_a1 == 1) && (arg0->routine_1 == 0) && (arg0->routine_2 == 7) && (arg0->hit_flag == 1) && (M2C_FIELD(arg0, u16 *, 0x200) == 2)) {
                 pl_super_set(arg0);
-                arg0->sp_id = 5;
+                arg0->sp_id = SP_HIB_HEAVENLY_SPIRIT_OF_VICTORY;
                 arg0->dir = arg0->opp_dir;
                 arg0->atck_flag = 1;
                 combo_punch(arg0, (s8 *) temp_s0);
@@ -594,7 +594,7 @@ static s32 cmd_sp_kiri(PLW *arg0) {
             }
             if (super_ok_ck(arg0) == 1) {
                 pl_super_set(arg0);
-                arg0->sp_id = 5;
+                arg0->sp_id = SP_HIB_HEAVENLY_SPIRIT_OF_VICTORY;
                 arg0->dir = arg0->opp_dir;
                 arg0->atck_flag = 1;
                 combo_punch(arg0, (s8 *) temp_s0);
@@ -645,7 +645,7 @@ s32 cmd_sp_button(PLW *wk) {
     u16 tbl2[10] = { 0, 0x100, 0x200, 0x400, 0x100, 0x200, 0x400, 0x10, 0x20, 0 };
 
     if (wk->routine_0 == 1 && wk->routine_1 == 0 && wk->routine_2 == 8 && wk->step == 5 &&
-        wk->hit_flag != 0 && *(u16 *)&wk->sp_id == 7) {
+        wk->hit_flag != 0 && *(u16 *)&wk->sp_id == SP_HIB_GOING_MY_WAY_ROOT_1) {
         switch (wk->timer) {
         case 0:
             if (wk->timer2 == 4 && (wk->lever_trg & 0x770) == 0x10) {
@@ -717,30 +717,30 @@ static s32 cmd_touma_ck(PLW *w) {
 
     if (cmd_236p_check(w, temp_s0) == 1) {
         a1 = w->routine_0;
-        if ((a1 == 1) && (w->routine_1 == 0) && (w->routine_2 == 7) && (w->hit_flag == 1) && ((u16)w->sp_id == 2)) {
+        if ((a1 == 1) && (w->routine_1 == 0) && (w->routine_2 == 7) && (w->hit_flag == 1) && ((u16)w->sp_id == SP_HIB_PIERCING_MOON_POUNCE)) {
             pl_special_set(w);
-            w->sp_id = 0;
+            w->sp_id = SP_HIB_DISTANCE_SLASH;
             w->atck_flag = 1;
             w->timer = 0;
             pl_sp_punch(w, temp_s0);
             return 1;
         }
-        if ((a1 == 1) && (w->routine_1 == 0) && (w->routine_2 == 7) && (w->step >= 5) && (w->hit_flag == 1) && (w->dir != w->opp_dir) && ((u16)w->sp_id == 1)) {
+        if ((a1 == 1) && (w->routine_1 == 0) && (w->routine_2 == 7) && (w->step >= 5) && (w->hit_flag == 1) && (w->dir != w->opp_dir) && ((u16)w->sp_id == SP_HIB_BECKONING_SLASH)) {
             pl_special_set(w);
-            w->sp_id = 0;
+            w->sp_id = SP_HIB_DISTANCE_SLASH;
             w->atck_flag = 1;
             w->dir = w->opp_dir;
             w->timer = 1;
             pl_sp_punch(w, temp_s0);
             return 1;
         }
-        if ((a1 == 1) && (w->routine_1 == 0) && (w->routine_2 == 8) && (w->step == 5) && (w->hit_flag == 1) && (w->timer == 0) && (w->timer2 == 9) && ((w->lever_chg & 0x770) == 0x400) && ((u16)w->sp_id == 7)) {
+        if ((a1 == 1) && (w->routine_1 == 0) && (w->routine_2 == 8) && (w->step == 5) && (w->hit_flag == 1) && (w->timer == 0) && (w->timer2 == 9) && ((w->lever_chg & 0x770) == 0x400) && ((u16)w->sp_id == SP_HIB_GOING_MY_WAY_ROOT_1)) {
             w->step = 6;
             return 1;
         }
         if (pl_sp_ok_ck(w) == 1) {
             pl_special_set(w);
-            w->sp_id = 0;
+            w->sp_id = SP_HIB_DISTANCE_SLASH;
             w->dir = w->opp_dir;
             w->atck_flag = 1;
             w->timer = 0;
@@ -789,7 +789,7 @@ static s32 cmd_atemi_ck(PLW *arg0) {
     if (cmd_41236k_check(arg0, temp_s0) == 1) {
         if ((arg0->routine_0 == 1) && (arg0->routine_1 == 0) && (arg0->routine_2 == 7) && (arg0->step >= 5) && (arg0->hit_flag == 1) && (arg0->dir != arg0->opp_dir) && (M2C_FIELD(arg0, u16 *, 0x200) == 1)) {
             pl_special_set(arg0);
-            arg0->sp_id = 3;
+            arg0->sp_id = SP_HIB_MELDING_BEING_BLADE;
             arg0->dir = arg0->opp_dir;
             arg0->atck_flag = 0;
             pl_sp_kick(arg0, temp_s0);
@@ -797,7 +797,7 @@ static s32 cmd_atemi_ck(PLW *arg0) {
         }
         if (pl_sp_ok_ck(arg0) == 1) {
             pl_special_set(arg0);
-            arg0->sp_id = 3;
+            arg0->sp_id = SP_HIB_MELDING_BEING_BLADE;
             arg0->dir = arg0->opp_dir;
             arg0->atck_flag = 0;
             pl_sp_kick(arg0, temp_s0);
@@ -843,19 +843,19 @@ s32 cmd_gc2a_ck(s32 arg0) {
 int em2a_special_ck(PLW *wk);
 int em2a_special_ck(PLW *wk) {
     switch ((u16) wk->sp_id) {
-    case 4:
-    case 8:
+    case SP_HIB_NARROW_ESCAPE:
+    case SP_HIB_PROVOKE:
         wk->atck_flag = 0;
         /* fallthrough */
-    case 0:
-    case 1:
-    case 2:
-    case 3:
+    case SP_HIB_DISTANCE_SLASH:
+    case SP_HIB_BECKONING_SLASH:
+    case SP_HIB_PIERCING_MOON_POUNCE:
+    case SP_HIB_MELDING_BEING_BLADE:
         return 1;
-    case 5:
+    case SP_HIB_HEAVENLY_SPIRIT_OF_VICTORY:
         return em_super_ck();
-    case 6:
-    case 7:
+    case SP_HIB_NO_FEAR_FEINT:
+    case SP_HIB_GOING_MY_WAY_ROOT_1:
         return em_super3_ck();
     default:
         return 0;

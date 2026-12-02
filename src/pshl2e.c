@@ -457,7 +457,7 @@ void pshl2e_02_mov1(PLW *wk) {
         wk->routine_1 = 0;
         return;
     }
-    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->routine_2 != 7) || ((u16) temp_a2->sp_id != 2)) {
+    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->routine_2 != 7) || ((u16) temp_a2->sp_id != SP_GOD_DARK_BARRIER)) {
         wk->routine_0 += 1;
         wk->routine_1 = 0;
         return;
@@ -749,7 +749,7 @@ void pshl2e_04_mov(PLW *wk) {
             wk->routine_0 += 1;
             goto block_16;
         }
-        if (((u8) temp_s0->unk_190[2] != 0) || ((u16) temp_s0->sp_id != 6) || (temp_s0->routine_2 != 7)) {
+        if (((u8) temp_s0->unk_190[2] != 0) || ((u16) temp_s0->sp_id != SP_GOD_DARK_SMASH) || (temp_s0->routine_2 != 7)) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
             pshl2e_04_die(wk);

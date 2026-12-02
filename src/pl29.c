@@ -230,7 +230,7 @@ extern void (*pl29_appear_tbl__137[])();
 extern void (*vs16_appear_tbl__138[])();
 void pl29_appear();
 void pl29_appear(PLW *wk) {
-    if (wk->opp->char_id == 0x16) {
+    if (wk->opp->char_id == CHAR_GEE) {
         vs16_appear_tbl__138[wk->step]();
         return;
     }
@@ -242,7 +242,7 @@ void pl29_appear0(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->opp;
-    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != 0x12)) {
+    if ((wk->slot == Sys->unk_03B[0xD6]) && (temp_a1->char_id != CHAR_TER)) {
         pl_to_normal();
         return;
     }
@@ -257,7 +257,7 @@ void pl29_appear1(PLW *wk) {
 
     if (Sys->unk_13F[3] == 0) {
         wk->step += 1;
-        if (opp->char_id == 0x12) {
+        if (opp->char_id == CHAR_TER) {
             var_a1 = 1;
         } else {
             var_a1 = 0;
@@ -284,7 +284,7 @@ void pl29_appear2(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 1) {
         wk->frm_03 = 0;
-        if (temp_s0->char_id == 0x12) {
+        if (temp_s0->char_id == CHAR_TER) {
             pl_speech(wk, 2);
             return;
         }
@@ -624,7 +624,7 @@ static s32 cmd_sp_rage_ck(PLW *arg0) {
         }
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 6;
+            arg0->sp_id = SP_ROK_RAISING_A_STORM;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s1);
@@ -684,7 +684,7 @@ static s32 cmd_sp_rave_ck2(PLW *wk) {
 
     temp_a1 = (u8 *)wk + 0x308;
     temp_a3 = wk->unk_3C0;
-    if ((wk->routine_0 != 1) || (wk->routine_1 != 0) || (wk->routine_2 != 8) || (*(u16 *)&wk->sp_id != 8)) {
+    if ((wk->routine_0 != 1) || (wk->routine_1 != 0) || (wk->routine_2 != 8) || (*(u16 *)&wk->sp_id != SP_ROK_NEO_DEADLY_RAVE)) {
         return 0;
     }
     if (wk->frm_02 != 0) {
@@ -1359,7 +1359,7 @@ void pl29_sp34(PLW *wk) {
             if (temp_a0_2 != 0) {
                 if (((s32) wk->em_level >= temp_a0_2) && !(Rnd() & 3)) {
                     wk->step = 0;
-                    wk->sp_id = 4;
+                    wk->sp_id = SP_ROK_EVAC_TOSS;
                     wk->dir = (s8) wk->opp_dir;
                 }
                 wk->frm_02 = 0;
@@ -1659,7 +1659,7 @@ void pl29_crack_set(PLW *wk) {
     temp_s1 = wk->opp;
     pl_special_set(wk);
     wk->step = 3;
-    wk->sp_id = 5;
+    wk->sp_id = SP_ROK_CRACK_COUNTER;
     wk->hitstop2 = 8;
     temp_s1->hitstop2 = 0x20;
     wk->atck_flag = 1;
@@ -2067,7 +2067,7 @@ void pl29_sp85(PLW *arg0) {
             goto block_8;
         }
         arg0->step = 0;
-        arg0->sp_id = 9;
+        arg0->sp_id = SP_ROK_NEO_DEADLY_RAVE_FOLLOWUP;
         return;
     }
 block_8:

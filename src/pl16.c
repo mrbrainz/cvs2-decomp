@@ -574,7 +574,7 @@ static s32 com_raising(PLW *arg0) {
         }
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 3;
+            arg0->sp_id = SP_GEE_RAISING_STORM;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s1);
@@ -617,7 +617,7 @@ static s32 com_dead_sw(PLW *wk) {
     u16 temp_v1;
 
     temp_s0 = (s8 *)wk + 0x300;
-    if ((wk->routine_0 != 1) || (wk->routine_1 != 0) || (wk->routine_2 != 8) || (*(u16 *)&wk->sp_id != 7)) {
+    if ((wk->routine_0 != 1) || (wk->routine_1 != 0) || (wk->routine_2 != 8) || (*(u16 *)&wk->sp_id != SP_GEE_DEADLY_RAVE)) {
         return 0;
     }
     if (wk->frm_02 != 0) {
@@ -839,26 +839,26 @@ extern s32 em_super3_ck();
 s32 em16_special_ck(PLW *wk);
 s32 em16_special_ck(PLW *wk) {
     switch ((u16) wk->sp_id) {
-    case 1:
-    case 6:
+    case SP_GEE_UPPER_BODY_BLOW:
+    case SP_GEE_PROVOKE:
         wk->atck_flag = 0;
         /* fallthrough */
-    case 4:
+    case SP_GEE_EVIL_SHADOW_SMASHER:
         return 1;
-    case 0:
+    case SP_GEE_WIND_SLICE:
         if (wk->shell_cnt == 0) {
             return 1;
         }
         break;
-    case 2:
+    case SP_GEE_GALE_SLASH:
         if (wk->air_flag != 0 && wk->shell_cnt == 0) {
             return 1;
         }
         break;
-    case 3:
+    case SP_GEE_RAISING_STORM:
         return em_super_ck();
-    case 7:
-    case 8:
+    case SP_GEE_DEADLY_RAVE:
+    case SP_GEE_DEADLY_RAVE_SW:
         return em_super3_ck();
     }
     return 0;
@@ -1038,7 +1038,7 @@ void pl16_atemi_set(PLW *wk) {
     temp_s1 = wk->opp;
     pl_special_set(wk);
     wk->step = 6;
-    wk->sp_id = 1;
+    wk->sp_id = SP_GEE_UPPER_BODY_BLOW;
     wk->atck_flag = 1;
     wk->hitstop2 = 8;
     temp_s1->hitstop2 = 0x10;
@@ -1433,7 +1433,7 @@ void pl16_sp75(PLW *wk) {
             wk->unk_3C2[1] = 1;
         } else {
             wk->step = 0;
-            wk->sp_id = 8;
+            wk->sp_id = SP_GEE_DEADLY_RAVE_SW;
             return;
         }
     }

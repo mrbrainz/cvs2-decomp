@@ -121,7 +121,7 @@ extern void (*pl2c_appear_tbl__98[])();
 extern void (*vs02_appear_tbl__99[])();
 void pl2c_appear();
 void pl2c_appear(PLW *wk) {
-    if (wk->opp->char_id == 2) {
+    if (wk->opp->char_id == CHAR_CHU) {
         vs02_appear_tbl__99[wk->step]();
         return;
     }
@@ -885,7 +885,7 @@ static s32 cmd_sp_ren_ck(PLW *arg0) {
     if (cmd_236236p_check(arg0, temp_s0) == 1) {
         if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
             pl_super_set(arg0);
-            arg0->sp_id = 5;
+            arg0->sp_id = SP_YUN_SOURAI_RENGEKI;
             arg0->dir = (s8) arg0->opp_dir;
             arg0->atck_flag = 1;
             combo_punch(arg0, temp_s0);
@@ -1034,7 +1034,7 @@ static s32 cmd_tora_ck(PLW *wk) {
     if (temp_v0 == 1) {
         if (pl_sp_ok_ck(wk) == 1) {
             pl_special_set(wk);
-            wk->sp_id = 3;
+            wk->sp_id = SP_YUN_KOBOKUSHI;
             wk->dir = wk->opp_dir;
             wk->atck_flag = 1;
             wk->timer = 1;
@@ -1084,23 +1084,23 @@ s32 cmd_gc2c_ck(s32 arg0) {
 s32 em2c_special_ck(PLW *wk);
 s32 em2c_special_ck(PLW *wk) {
     switch ((u16)wk->sp_id) {
-    case 4:
-    case 7:
+    case SP_YUN_ZENPOU_TENSHIN:
+    case SP_YUN_PROVOKE:
         wk->atck_flag = 0;
         return 1;
-    case 3:
+    case SP_YUN_KOBOKUSHI:
         wk->timer = 0;
-    case 0:
-    case 1:
-    case 2:
+    case SP_YUN_TETSUZANKOU:
+    case SP_YUN_ZESSHOU_HOHOU:
+    case SP_YUN_SENKYUTAI:
         return 1;
-    case 5:
+    case SP_YUN_SOURAI_RENGEKI:
         return em_super_ck();
-    case 6:
+    case SP_YUN_YOU_HOU:
         return em_super3_ck();
-    case 9:
+    case SP_YUN_HITEN_SOURYUJIN:
         wk->unk_022 = 0;
-    case 8:
+    case SP_YUN_RAISHIN_MAHHAKEN:
         return 0;
     default:
         return 0;

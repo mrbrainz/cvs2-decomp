@@ -433,7 +433,7 @@ void pshl19_02_mov1(PLW *wk) {
         wk->routine_1 = 0;
         return;
     }
-    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->routine_2 != 7) || ((u16) temp_a2->sp_id != 2)) {
+    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->routine_2 != 7) || ((u16) temp_a2->sp_id != SP_RUG_DARK_BARRIER)) {
         wk->routine_0 += 1;
         wk->routine_1 = 0;
         return;
