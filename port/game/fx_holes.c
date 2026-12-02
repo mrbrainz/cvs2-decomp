@@ -46,7 +46,7 @@ __attribute__((weak)) void sp_point_set(PLW *def) {
     ATKBOX *ab = def->hit_atk;
     s32 n;
 
-    if (opp->unk_144 < 0 || def->unk_144 < 0) return;
+    if (opp->vital < 0 || def->vital < 0) return;
     n = (s8)ab->unk_11;
     if (n == -1) {
         n = 0;
@@ -54,14 +54,14 @@ __attribute__((weak)) void sp_point_set(PLW *def) {
         switch (ab->kind) {
         case 0:
             if (def->unk_187 == -1) n = 1;
-            else if (def->unk_184 != 1) n = 2;
-            else if (opp->unk_142 == 2) n = 6;
-            else if (opp->unk_142 == 1) n = 4;
-            else if (opp->unk_142 == 0) n = 2;
+            else if (def->combo_cnt != 1) n = 2;
+            else if (opp->strength == 2) n = 6;
+            else if (opp->strength == 1) n = 4;
+            else if (opp->strength == 0) n = 2;
             break;
         case 1:
             if (def->unk_187 == -1) n = 1;
-            else n = def->unk_184 == 1 ? 4 : 2;
+            else n = def->combo_cnt == 1 ? 4 : 2;
             break;
         }
     }
@@ -88,31 +88,31 @@ static void gauge_add(PLW *wk, s32 pts, int calc) {
 
     if (Sys->unk_13B || wk->unk_17C[0x180 - 0x17C] || wk->unk_1F7 || opp->unk_1F7 || wk->unk_15A || Sys->unk_032) return;
     if (n <= 0) {
-        wk->unk_1E2 += n;
-        if (wk->unk_1E2 < 0) wk->unk_1E2 = 0;
-        if (pts != 0 && Sys->unk_130[wk->unk_548]) wk->unk_556 = 0x78;
+        wk->sp_gauge += n;
+        if (wk->sp_gauge < 0) wk->sp_gauge = 0;
+        if (pts != 0 && Sys->unk_130[wk->slot]) wk->gauge_delay = 0x78;
         return;
     }
-    switch (wk->unk_1E9) {
+    switch (wk->groove) {
     case 0: cap = 0xA8; lv1 = 0x38; lv2 = 0x70; break;
     case 1: cap = 0x90; lv1 = 0x48; lv2 = 0; break;
     case 2: cap = 0xC0; lv1 = lv2 = 0; break;
     case 3: if (!calc) return; cap = 0x64; lv1 = lv2 = 0; break;
     case 4:
-        if (wk->unk_208) return;
+        if (wk->max_timer) return;
         cap = 0xD8; lv1 = 0x48; lv2 = 0x90; lv_sd = pl_n_stock_sd; break;
     case 5: if (!calc) return; cap = 0x48; lv1 = lv2 = 0; break;
     default: return;
     }
-    if (wk->unk_1E2 >= cap) return;
-    if (lv1 && crosses(wk->unk_1E2, pts, lv1)) lv_sd(wk);
-    if (lv2 && crosses(wk->unk_1E2, pts, lv2)) lv_sd(wk);
-    wk->unk_1E2 += pts;
-    if (wk->unk_1E2 < cap) return;
-    wk->unk_1E2 = cap;
-    if (wk->unk_1E9 == 3 || wk->unk_1E9 == 5) sp_gauge_up_sub(wk);
+    if (wk->sp_gauge >= cap) return;
+    if (lv1 && crosses(wk->sp_gauge, pts, lv1)) lv_sd(wk);
+    if (lv2 && crosses(wk->sp_gauge, pts, lv2)) lv_sd(wk);
+    wk->sp_gauge += pts;
+    if (wk->sp_gauge < cap) return;
+    wk->sp_gauge = cap;
+    if (wk->groove == 3 || wk->groove == 5) sp_gauge_up_sub(wk);
     pl_gauge_max_sd(wk);
-    if (wk->unk_1E9 == 4) pl_n_stock_sd(wk);
+    if (wk->groove == 4) pl_n_stock_sd(wk);
 }
 __attribute__((weak)) void super_add(PLW *wk, s32 pts) { gauge_add(wk, pts, 0); }
 __attribute__((weak)) void super_calc(PLW *wk, s32 pts) { gauge_add(wk, pts, 1); }
@@ -122,21 +122,21 @@ __attribute__((weak)) void super_calc(PLW *wk, s32 pts) { gauge_add(wk, pts, 1);
    (+0x144 >= 0): ef_ikari_set(wk, 0, 0x40), pl_dm_stop(wk), pl_gauge_max_sd unless Sys +0x030 == 0x40,
    +0x208 = 0x438 (1080). */
 __attribute__((weak)) void sp_gauge_up_sub(PLW *wk) {
-    if (wk->unk_208) return;
-    if (wk->unk_1E9 == 3) {
-        if (wk->unk_1E2 < 0x64) return;
-        wk->unk_1E2 = 0x64;
+    if (wk->max_timer) return;
+    if (wk->groove == 3) {
+        if (wk->sp_gauge < 0x64) return;
+        wk->sp_gauge = 0x64;
         wk->unk_240[0x248 - 0x240] = 0xA;
-        wk->unk_208 = 1;
+        wk->max_timer = 1;
         if (Sys->unk_030 != 0x40) pl_gauge_max_sd(wk);
-    } else if (wk->unk_1E9 == 5) {
-        if (wk->unk_1E2 < 0x48) return;
-        wk->unk_1E2 = 0;
-        if (wk->unk_144 < 0) return;
+    } else if (wk->groove == 5) {
+        if (wk->sp_gauge < 0x48) return;
+        wk->sp_gauge = 0;
+        if (wk->vital < 0) return;
         ef_ikari_set(wk, 0, 0x40);
         pl_dm_stop(wk);
         if (Sys->unk_030 != 0x40) pl_gauge_max_sd(wk);
-        wk->unk_208 = 0x438;
+        wk->max_timer = 0x438;
     }
 }
 
@@ -148,17 +148,17 @@ __attribute__((weak)) void sp_gauge_up_sub(PLW *wk) {
 __attribute__((weak)) void damage_point_set(PLW *def) {
     s32 n, mx;
 
-    if (def->unk_187 == -1 && def->unk_1E9 == 5) return;
+    if (def->unk_187 == -1 && def->groove == 5) return;
     if (def->unk_006 == 0x12 || def->unk_006 == 0xD) return;
     n = def->hit_atk->level & 0x7F;
-    if (n != 0 && def->unk_208 == 0) {
-        if (def->unk_1E9 != 5) {
+    if (n != 0 && def->max_timer == 0) {
+        if (def->groove != 5) {
             super_calc(def, 2);
         } else {
             if (n < 0x7E) n = (n + 2) & 0x7F;
-            mx = def->unk_148;
-            if (mx / 2 < def->unk_144) super_calc(def, n);
-            else if (mx / 4 < def->unk_144) super_calc(def, (s16)(n * 110 / 100) & 0x7F);
+            mx = def->vital_max;
+            if (mx / 2 < def->vital) super_calc(def, n);
+            else if (mx / 4 < def->vital) super_calc(def, (s16)(n * 110 / 100) & 0x7F);
             else super_calc(def, (s16)(n * 125 / 100) & 0x7F);
         }
     }
@@ -221,8 +221,8 @@ __attribute__((weak)) void ef_hit_set(PLW *wk) {
     s32 i, base, k;
 
     k = ab->unk_0F;
-    if ((opp->unk_196[0] != 0 || opp->unk_001 != 8) && (k == 6 || k == 0x15 || (u32)(k - 7) < 2)) {
-        if (wk->unk_15F != 0) {
+    if ((opp->unk_196[0] != 0 || opp->char_id != 8) && (k == 6 || k == 0x15 || (u32)(k - 7) < 2)) {
+        if (wk->counter_hit != 0) {
             ef_hit_comn(wk, x, y, 2, 6);
             base = 0xE;
         } else if (ab->kind > 0) {
@@ -236,7 +236,7 @@ __attribute__((weak)) void ef_hit_set(PLW *wk) {
         ef_hit_comn(wk, x, y, 0, ab->kind);
         ef_hit_comn(wk, x, y, 1, ab->kind + 3);
         if (ab->kind > 0) ef_hit_comn(wk, x, y, 2, 7);
-        if (wk->unk_15F != 0) ef_hit_comn(wk, x, y, 2, 6);
+        if (wk->counter_hit != 0) ef_hit_comn(wk, x, y, 2, 6);
     }
     hit_efct_set(wk, x, y);
 }
@@ -615,8 +615,8 @@ static void ef_common_tail(PLW *ef) {
 static void ef_head(PLW *ef, PLW *wk, void (*mv)(PLW *)) {
     ef->move = mv;
     ef->owner = wk;
-    ef->unk_001 = wk->unk_001;
-    ef->unk_08C = (s8)wk->unk_548;
+    ef->char_id = wk->char_id;
+    ef->unk_08C = (s8)wk->slot;
     ef->disp_flags = 0;
 }
 
@@ -647,7 +647,7 @@ void port_ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no) {
 
 /* 0x2C2970: particle_num[kind][i]; at combo (+0x184, u8) >= 3 it is table - combo, at least 1. */
 __attribute__((weak)) s32 hit_combo_check(PLW *wk, s32 kind, s32 i) {
-    s32 combo = (u8)wk->unk_184;
+    s32 combo = (u8)wk->combo_cnt;
     s32 n = particle_num[(u8)kind * 3 + (u8)i];
 
     if (combo < 3) return n;

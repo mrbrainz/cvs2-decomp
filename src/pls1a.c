@@ -238,7 +238,7 @@ void pls1a_int(PLW *wk) {
     switch (wk->unk_020) {
     case 0:
         ofs = 0x10;
-        ef_char_set(wk, ch, ow->unk_142 + 0x28);
+        ef_char_set(wk, ch, ow->strength + 0x28);
         wk->vel_x = 0x1E;
         break;
     case 1:
@@ -250,7 +250,7 @@ void pls1a_int(PLW *wk) {
         break;
     case 2:
         ofs = 0x10;
-        if (ow->unk_142 == 1) {
+        if (ow->strength == 1) {
             ef_char_set(wk, ch, 0x20);
         } else {
             ef_char_set(wk, ch, 0x24);
@@ -268,7 +268,7 @@ void pls1a_int(PLW *wk) {
     case 4:
         ofs = -0x24;
         wk->pos_y = wk->pos_y - fptosi(16.0f * ow->unk_04C);
-        ef_char_set(wk, ch, ow->unk_142 + 0x28);
+        ef_char_set(wk, ch, ow->strength + 0x28);
         wk->vel_x = 0x1E;
         break;
     case 5:
@@ -301,7 +301,7 @@ void pls1a_int(PLW *wk) {
         break;
     case 8:
         ofs = 0x10;
-        if (ow->unk_142 == 1) {
+        if (ow->strength == 1) {
             ef_char_set(wk, ch, 0x20);
         } else {
             ef_char_set(wk, ch, 0x24);

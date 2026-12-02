@@ -17,7 +17,7 @@ s32 em_jatck_ck(PLW *wk) {
         switch (*(u16 *)&wk->unk_49C[0] & 3) {
         case 0:
         case 1:
-            if (wk->unk_202 <= *(u16 *)&wk->unk_49C[2] && em_special_set(wk) != 0) {
+            if (wk->target_dist <= *(u16 *)&wk->unk_49C[2] && em_special_set(wk) != 0) {
                 return 1;
             }
             break;
@@ -31,7 +31,7 @@ s32 em_jatck_ck(PLW *wk) {
             }
             break;
         case 3:
-            if (wk->unk_202 <= (*(u16 *)&wk->unk_49C[2] >> 8)) {
+            if (wk->target_dist <= (*(u16 *)&wk->unk_49C[2] >> 8)) {
                 a = *(u16 *)&wk->unk_49C[2] & 0xFF;
                 d = wk->pos_y - wk->opp->pos_y;
                 d += a;
@@ -47,7 +47,7 @@ s32 em_jatck_ck(PLW *wk) {
         switch (*(u16 *)&wk->unk_49C[0] & 3) {
         case 0:
         case 1:
-            if (wk->unk_202 <= *(u16 *)&wk->unk_49C[2]) {
+            if (wk->target_dist <= *(u16 *)&wk->unk_49C[2]) {
                 pl_jatck_set(wk);
                 return 1;
             }
@@ -60,7 +60,7 @@ s32 em_jatck_ck(PLW *wk) {
             wk->unk_4AA = wk->unk_4AA - 1;
             return 0;
         case 3:
-            if (!(wk->unk_202 <= (*(u16 *)&wk->unk_49C[2] >> 8))) {
+            if (!(wk->target_dist <= (*(u16 *)&wk->unk_49C[2] >> 8))) {
                 return 0;
             }
             a = *(u16 *)&wk->unk_49C[2] & 0xFF;
@@ -90,7 +90,7 @@ s32 em_guard_ck(PLW *arg0) {
     if (*(s16 *)((u8 *)arg0 + 0x15A) != 0) {
         return 0;
     }
-    if (Sys->unk_03B[arg0->unk_548 + 0x12E - 0x3B] == 0xD) {
+    if (Sys->unk_03B[arg0->slot + 0x12E - 0x3B] == 0xD) {
         return 0;
     }
     temp_a2 = *(u8 **)((u8 *)arg0 + 0x3B0);

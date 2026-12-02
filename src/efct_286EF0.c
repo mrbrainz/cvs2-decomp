@@ -38,8 +38,8 @@ void free_set_00286F20(PLW *owner) {
     if (wk != 0) {
         wk->move = free_move_00287000;
         wk->owner = owner;
-        wk->unk_001 = owner->unk_001;
-        wk->unk_08C = owner->unk_548;
+        wk->char_id = owner->char_id;
+        wk->unk_08C = owner->slot;
         wk->unk_08E = 0;
         wk->unk_000 = EFCT24_ACTIVE;
     }
@@ -53,8 +53,8 @@ void efct_set_00286F90(PLW *owner) {
     if (wk != 0) {
         wk->move = efct_move_00287090;
         wk->owner = owner;
-        wk->unk_001 = owner->unk_001;
-        wk->unk_08C = owner->unk_548;
+        wk->char_id = owner->char_id;
+        wk->unk_08C = owner->slot;
         wk->unk_08E = 0;
         wk->unk_000 = EFCT24_ACTIVE;
     }
@@ -143,7 +143,7 @@ void free_mov_00287280(PLW *wk) {
     PLW *owner;
 
     owner = wk->owner;
-    if (wk->unk_001 != owner->unk_001) {
+    if (wk->char_id != owner->char_id) {
         Push_work(wk);
         return;
     }
@@ -159,7 +159,7 @@ void efct_mov_00287310(PLW *wk) {
     PLW *owner;
 
     owner = wk->owner;
-    if (wk->unk_001 != owner->unk_001) {
+    if (wk->char_id != owner->char_id) {
         Push_work(wk);
         return;
     }
@@ -233,8 +233,8 @@ PLW *pls24_set(PLW *owner, s32 kind) {
         wk->move = pls24_move;
         wk->unk_020 = kind;
         wk->owner = owner;
-        wk->unk_001 = owner->unk_001;
-        wk->unk_08C = owner->unk_548;
+        wk->char_id = owner->char_id;
+        wk->unk_08C = owner->slot;
         wk->unk_08E = 0;
         wk->unk_000 = EFCT24_ACTIVE;
     }

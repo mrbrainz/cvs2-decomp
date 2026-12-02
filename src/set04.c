@@ -20,23 +20,23 @@ void pl_spcom_ef2(PLW *arg0, s32 arg1, s32 arg2)
   s32 j;
   arg0->unk_153 = 0;
   arg0->unk_194 = 0;
-  if (arg0->unk_1E9 != (-1))
+  if (arg0->groove != (-1))
   {
-    if (arg0->unk_1E9 < 3)
+    if (arg0->groove < 3)
     {
       for (i = 0; i < 4; i++) ef_comn_set((s32) arg0, arg1, arg2, 0, i);
       ef_comn_set((s32) arg0, arg1, arg2, 1, 0);
       ef_comn_set((s32) arg0, arg1, arg2, 2, 0);
       n = 0;
-      if (arg0->unk_142 == 1) n = 3;
-      else if (arg0->unk_142 == 2) n = 6;
+      if (arg0->strength == 1) n = 3;
+      else if (arg0->strength == 2) n = 6;
       for (j = 0; j < n; j++) ef_comn_set((s32) arg0, arg1, arg2, 3, j);
     }
     else
     {
       for (i = 0; i < 4; i++) ef_comn_set((s32) arg0, arg1, arg2, 0, i);
       ef_comn_set((s32) arg0, arg1, arg2, 1, 0);
-      if (arg0->unk_142 != 0)
+      if (arg0->strength != 0)
       {
         for (i = 0; i < 4; i++)
         {
@@ -75,8 +75,8 @@ static void ef_comn_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         wk->move = (void *)set04_mv;
         wk->unk_002 = 0;
         wk->owner = (PLW *)arg0;
-        wk->unk_001 = ((PLW *)arg0)->unk_001;
-        wk->unk_08C = ((PLW *)arg0)->unk_548;
+        wk->char_id = ((PLW *)arg0)->char_id;
+        wk->unk_08C = ((PLW *)arg0)->slot;
         wk->disp_flags = 0;
         wk->unk_020 = arg3;
         wk->unk_021 = arg4;
@@ -120,7 +120,7 @@ static void set04_mv(void *a) {
     s8 temp_a0_3;
     s8 temp_a0_4;
 
-    if (((u8) player_work->unk_1A4 == 0) && ((u8) player_work[1].unk_1A4 == 0)) {
+    if (((u8) player_work->super_freeze == 0) && ((u8) player_work[1].super_freeze == 0)) {
         Push_work();
         return;
     }

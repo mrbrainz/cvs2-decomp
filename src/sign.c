@@ -149,7 +149,7 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
     s32 var_a0;
     PLW *temp_v0;
 
-    if ((Sys->unk_03B[0xD5] == 0) && (arg1->opp->unk_549 == 0) && ((temp_a0 = arg0->unk_024, ((temp_a0 < 4) != 0)) || (temp_a0 > 0x11)) && (arg0->vel_y == 0)) {
+    if ((Sys->unk_03B[0xD5] == 0) && (arg1->opp->is_cpu == 0) && ((temp_a0 = arg0->unk_024, ((temp_a0 < 4) != 0)) || (temp_a0 > 0x11)) && (arg0->vel_y == 0)) {
         arg0->vel_y = 1;
         temp_v0 = (PLW *) (Pull_work(0, 6, 0));
         if (temp_v0 != 0) {
@@ -165,7 +165,7 @@ static void gp_point_set(PLW *arg0, PLW *arg1) {
             }
             temp_v0->unk_021 = var_a0;
             temp_v0->disp_flags = (s32) (temp_v0->disp_flags | 5);
-            temp_v1 = arg1->opp->unk_548;
+            temp_v1 = arg1->opp->slot;
             temp_v0->unk_08C = temp_v1;
             if (temp_v1 != 0) {
                 temp_v0->unk_080_bits = 0x43340000;
@@ -260,7 +260,7 @@ static void sign_mess_set(PLW *wk, s16 mes) {
         break;
     }
     opp = wk->owner->opp;
-    if (wk->unk_020 >= 5 && wk->unk_020 < 12 && opp->unk_549 != 0) {
+    if (wk->unk_020 >= 5 && wk->unk_020 < 12 && opp->is_cpu != 0) {
         wk->unk_002 = 0;
     }
 }
@@ -376,9 +376,9 @@ void ClearBonusCalc(s8 arg0) {
             temp_v1 = &player_work[arg0];
             fa_temp_v1_4E4 = (void *)temp_v1;
             fa_temp_v1_4E4->v = 0;
-            if (temp_v1->unk_549 == 0) {
+            if (temp_v1->is_cpu == 0) {
                 clr_bonus_wk[1] = 0;
-                temp_a0_2 = temp_v1->unk_144;
+                temp_a0_2 = temp_v1->vital;
                 if (temp_a0_2 == 0) {
                     clr_bonus_wk[0] = 0x7530;
                 } else {
@@ -386,7 +386,7 @@ void ClearBonusCalc(s8 arg0) {
                     if (temp_a2 <= M2C_FIELD(temp_v1, s16 *, 0x246)) {
                         clr_bonus_wk[0] = 0x1388;
                     } else {
-                        temp_a3 = temp_v1->unk_148;
+                        temp_a3 = temp_v1->vital_max;
                         var_a1 = temp_a3 >> 2;
                         if (temp_a3 < 0) {
                             var_a1 = (s32) (temp_a3 + 3) >> 2;
@@ -548,7 +548,7 @@ void sign_control(PLW *wk) {
         ((u8 *)wk)[0xFD] = 0;
         ((u8 *)wk)[0xFC] = 0;
     }
-    if (wk->unk_022 == 0 && ((s8 *)Sys)[0x115] == pl->unk_548 + 1) {
+    if (wk->unk_022 == 0 && ((s8 *)Sys)[0x115] == pl->slot + 1) {
         wk->unk_022 = 1;
         push_q(wk, 0, bonus_gp_pts[0]);
     }
@@ -567,7 +567,7 @@ void sign_control(PLW *wk) {
         } else {
             push_q(wk, 0x13, bonus_gp_pts[19]);
         }
-    } else if (em->unk_549 == 0 && *(u8 *)&em->unk_1A5 != 0) {
+    } else if (em->is_cpu == 0 && *(u8 *)&em->unk_1A5 != 0) {
         push_q(wk, 2, bonus_gp_pts[2]);
     }
     if (em->unk_1D7[1] > 0) {
@@ -577,14 +577,14 @@ void sign_control(PLW *wk) {
         } else {
             push_q(wk, 0x15, bonus_gp_pts[20]);
         }
-        if (em->unk_549 != 0) {
+        if (em->is_cpu != 0) {
             pl_gp_calc(em->opp, -50, 2);
         }
     }
     if (em->unk_1D7[1] < 0) {
         em->unk_1D7[1] = 0;
         push_q(wk, 0x16, bonus_gp_pts[22]);
-        if (em->unk_549 != 0) {
+        if (em->is_cpu != 0) {
             pl_gp_calc(em->opp, -50, 2);
         }
     }
@@ -606,14 +606,14 @@ void sign_control(PLW *wk) {
     if (em->unk_1A1 != 0) {
         push_q(wk, 0x18, bonus_gp_pts[24]);
     }
-    if (pl->unk_184 > *(u8 *)&wk->unk_08F) {
-        wk->unk_08F = pl->unk_184;
-        if (pl->unk_184 >= 2 && wk->unk_025 == 0) {
+    if (pl->combo_cnt > *(u8 *)&wk->unk_08F) {
+        wk->unk_08F = pl->combo_cnt;
+        if (pl->combo_cnt >= 2 && wk->unk_025 == 0) {
             push_q(wk, 3, 0);
             wk->unk_025 = 1;
-            wk->unk_08E = wk->unk_08F = pl->unk_184;
+            wk->unk_08E = wk->unk_08F = pl->combo_cnt;
         }
-    } else if (pl->unk_184 < *(u8 *)&wk->unk_08F) {
+    } else if (pl->combo_cnt < *(u8 *)&wk->unk_08F) {
         wk->unk_025 = 0;
         wk->unk_08F = 0;
     }
@@ -626,7 +626,7 @@ void sign_control(PLW *wk) {
     v = em->unk_518[0x23];
     if (v != -1) {
         if (v == 2) {
-            switch (em->unk_1E9) {
+            switch (em->groove) {
             case -1:
             case 0:
             case 1:
@@ -641,16 +641,16 @@ void sign_control(PLW *wk) {
         }
         if (v == 5) {
             if (((s8 *)Sys)[0x110] == 0) {
-                if (em->unk_549 == 0) {
-                    ((s8 *)(em->unk_548 + (s32)Sys))[0x14C]++;
-                    { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x14C] > 99) { p[em->unk_548 + 0x14C] = 99; } }
-                    if (em->unk_1E9 == 5) {
-                        { s8 *p = (s8 *)Sys; p[em->unk_548 + 0x17C]++; }
-                        { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x17C] > 99) { p[em->unk_548 + 0x17C] = 99; } }
+                if (em->is_cpu == 0) {
+                    ((s8 *)(em->slot + (s32)Sys))[0x14C]++;
+                    { s8 *p = (s8 *)Sys; if (p[em->slot + 0x14C] > 99) { p[em->slot + 0x14C] = 99; } }
+                    if (em->groove == 5) {
+                        { s8 *p = (s8 *)Sys; p[em->slot + 0x17C]++; }
+                        { s8 *p = (s8 *)Sys; if (p[em->slot + 0x17C] > 99) { p[em->slot + 0x17C] = 99; } }
                     }
                 } else {
-                    ((s8 *)(pl->unk_548 + (s32)Sys))[0x17A]++;
-                    { s8 *p = (s8 *)Sys; if (p[pl->unk_548 + 0x17A] > 99) { p[pl->unk_548 + 0x17A] = 99; } }
+                    ((s8 *)(pl->slot + (s32)Sys))[0x17A]++;
+                    { s8 *p = (s8 *)Sys; if (p[pl->slot + 0x17A] > 99) { p[pl->slot + 0x17A] = 99; } }
                 }
             }
             if (((s8 *)Sys)[0x46] == 1) {
@@ -658,16 +658,16 @@ void sign_control(PLW *wk) {
             }
         } else if (v >= 2) {
             if (((s8 *)Sys)[0x110] == 0) {
-                if (em->unk_549 == 0) {
-                    ((s8 *)(em->unk_548 + (s32)Sys))[0x14A]++;
-                    { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x14A] > 99) { p[em->unk_548 + 0x14A] = 99; } }
-                    if (em->unk_1E9 == 5) {
-                        { s8 *p = (s8 *)Sys; p[em->unk_548 + 0x17C]++; }
-                        { s8 *p = (s8 *)Sys; if (p[em->unk_548 + 0x17C] > 99) { p[em->unk_548 + 0x17C] = 99; } }
+                if (em->is_cpu == 0) {
+                    ((s8 *)(em->slot + (s32)Sys))[0x14A]++;
+                    { s8 *p = (s8 *)Sys; if (p[em->slot + 0x14A] > 99) { p[em->slot + 0x14A] = 99; } }
+                    if (em->groove == 5) {
+                        { s8 *p = (s8 *)Sys; p[em->slot + 0x17C]++; }
+                        { s8 *p = (s8 *)Sys; if (p[em->slot + 0x17C] > 99) { p[em->slot + 0x17C] = 99; } }
                     }
                 } else {
-                    ((s8 *)(pl->unk_548 + (s32)Sys))[0x17A]++;
-                    { s8 *p = (s8 *)Sys; if (p[pl->unk_548 + 0x17A] > 99) { p[pl->unk_548 + 0x17A] = 99; } }
+                    ((s8 *)(pl->slot + (s32)Sys))[0x17A]++;
+                    { s8 *p = (s8 *)Sys; if (p[pl->slot + 0x17A] > 99) { p[pl->slot + 0x17A] = 99; } }
                 }
             }
             if (((s8 *)Sys)[0x46] == 1) {
@@ -746,7 +746,7 @@ static void sign_type00_set(PLW *wk) {
         p->unk_08F = 0;
         sign_mess_set(p, p->unk_024);
         if (p->unk_020 >= 2) {
-            if ((p->unk_024 >= 4 && p->unk_024 <= 0x11) || Sys->unk_03B[0xD5] != 0 || opp->unk_549 != 0) {
+            if ((p->unk_024 >= 4 && p->unk_024 <= 0x11) || Sys->unk_03B[0xD5] != 0 || opp->is_cpu != 0) {
                 p->unk_002 = 0;
             } else {
                 p->unk_002 = 1;
@@ -1009,7 +1009,7 @@ void sign_type06(PLW *wk, PLW *pl) {
     if (wk->unk_000 != 0) {
         wk->unk_000 = *M2C_FIELD(wk, s8 **, 8);
         p = wk->link;
-        if ((wk->unk_024 < 4 || wk->unk_024 > 0x11) && Sys->unk_03B[0xD5] == 0 && pl->opp->unk_549 == 0) {
+        if ((wk->unk_024 < 4 || wk->unk_024 > 0x11) && Sys->unk_03B[0xD5] == 0 && pl->opp->is_cpu == 0) {
             *(s32 *)((u8 *)wk + 0x90) = *(s32 *)((u8 *)p + 0x90);
             sign_mess_set(wk, wk->unk_024);
         }

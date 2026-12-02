@@ -17,8 +17,8 @@ void efct0e_set(PLW *wk) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct_move_001804D0;
         temp_v0->owner = temp_s0;
-        temp_v0->unk_001 = (s8) temp_s0->unk_001;
-        temp_v0->unk_08C = (s8) temp_s0->unk_548;
+        temp_v0->char_id = (s8) temp_s0->char_id;
+        temp_v0->unk_08C = (s8) temp_s0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->link = wk;
         temp_v0->unk_000 = 1;

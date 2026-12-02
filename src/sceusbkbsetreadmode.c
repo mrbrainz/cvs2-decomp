@@ -289,11 +289,11 @@ void sdPlVoiceLoadN(void) {
     tmsndPackFree(4);
     tmsndPackFree(3);
     temp_s1 = (RAM_FREE_WORK_START + 0x3F) & ~0x3F;
-    temp_s0 = player_work[0].unk_001 + 0x10002;
+    temp_s0 = player_work[0].char_id + 0x10002;
     spw[3].unk_04 = temp_s0;
     LoadBin(temp_s0, temp_s1, 1);
     spw[3].unk_12 = tmsndPackLoad(temp_s1, 3);
-    temp_a0 = player_work[1].unk_001 + 0x10002;
+    temp_a0 = player_work[1].char_id + 0x10002;
     spw[4].unk_04 = temp_a0;
     if (temp_s0 != temp_a0) {
         LoadBin(temp_a0, temp_s1, 1);

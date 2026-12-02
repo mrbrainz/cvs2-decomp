@@ -67,8 +67,8 @@ static void ef_nagenuke_public(PLW *wk, s32 arg1, s32 arg2, s32 arg3) {
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_nagenuke_move;
         fa_temp_v0_18->v = (s32) wk;
-        fa_temp_v0_1->v = wk->unk_001;
-        fa_temp_v0_8C->v = wk->unk_548;
+        fa_temp_v0_1->v = wk->char_id;
+        fa_temp_v0_8C->v = wk->slot;
         fa_temp_v0_28->v = 0x10;
         fa_temp_v0_20->v = (s8) arg3;
         fa_temp_v0_1C->v = 0;
@@ -157,8 +157,8 @@ void ef_blocking_set(PLW *wk) {
         }
         M2C_FIELD(p, void **, 0x10) = (void *)ef_blocking_move;
         M2C_FIELD(p, void **, 0x18) = wk;
-        p->unk_001 = wk->unk_001;
-        p->unk_08C = wk->unk_548;
+        p->char_id = wk->char_id;
+        p->unk_08C = wk->slot;
         p->disp_flags = 0x10;
         p->unk_020 = (s8)i;
         p->timer = 0;
@@ -194,14 +194,14 @@ void ef_blocking_set(PLW *wk) {
         p->unk_088 = M2C_FIELD(p, u8 *, 0x21);
         M2C_FIELD(p, u8 **, 0x2C) = model_work + 0x20;
         if (wk->unk_157 != 0) {
-            x = pl_blocking_pos_air[wk->unk_001].x;
-            y = pl_blocking_pos_air[wk->unk_001].y;
+            x = pl_blocking_pos_air[wk->char_id].x;
+            y = pl_blocking_pos_air[wk->char_id].y;
         } else if (wk->unk_1B7 != 0) {
-            x = pl_blocking_pos_sit[wk->unk_001].x;
-            y = pl_blocking_pos_sit[wk->unk_001].y;
+            x = pl_blocking_pos_sit[wk->char_id].x;
+            y = pl_blocking_pos_sit[wk->char_id].y;
         } else {
-            x = pl_blocking_pos_stand[wk->unk_001].x;
-            y = pl_blocking_pos_stand[wk->unk_001].y;
+            x = pl_blocking_pos_stand[wk->char_id].x;
+            y = pl_blocking_pos_stand[wk->char_id].y;
         }
         if (wk->dir != 0) {
             p->pos_x = wk->pos_x - x;
@@ -272,8 +272,8 @@ void ef_power_max_set(PLW *wk, s32 arg1, s32 arg2) {
         }
         M2C_FIELD(p, void **, 0x10) = (void *)ef_power_max_move;
         M2C_FIELD(p, void **, 0x18) = wk;
-        p->unk_001 = wk->unk_001;
-        p->unk_08C = wk->unk_548;
+        p->char_id = wk->char_id;
+        p->unk_08C = wk->slot;
         p->disp_flags = 0;
         p->unk_020 = (s8)i;
         p->timer = 0;
@@ -345,8 +345,8 @@ void ef_tame_set(PLW *wk) {
         }
         M2C_FIELD(p, void **, 0x10) = (void *)ef_tame_move;
         M2C_FIELD(p, void **, 0x18) = wk;
-        p->unk_001 = wk->unk_001;
-        p->unk_08C = wk->unk_548;
+        p->char_id = wk->char_id;
+        p->unk_08C = wk->slot;
         p->disp_flags = 0x10;
         p->unk_020 = (s8)i;
         p->unk_023 = (s8)i;
@@ -390,7 +390,7 @@ static void ef_tame_move(PLW *wk) {
         wk->unk_002 = 1;
         /* fallthrough */
     case 1:
-        if (own->unk_001 != wk->unk_001) {
+        if (own->char_id != wk->char_id) {
             wk->unk_004 = wk->unk_004 + 1;
             wk->unk_002 = 0;
             break;
@@ -409,7 +409,7 @@ static void ef_tame_move(PLW *wk) {
         ef_tame_pos_set(wk);
         if ((own->unk_004 == 1) && (own->unk_005 == 0) && (own->unk_006 == 0xB)) {
             if (wk->unk_023 == 0) {
-                temp_a0 = own->unk_1E2;
+                temp_a0 = own->sp_gauge;
                 if (temp_a0 >= 0x50) {
                     wk->unk_04C = 4.0f;
                 } else if (temp_a0 >= 0x28) {
@@ -527,8 +527,8 @@ void ef_pgcancel_set(PLW *wk, s32 arg1, s32 arg2) {
         }
         M2C_FIELD(n, void **, 0x10) = (void *) ef_gcancel_move;
         n->owner = wk;
-        n->unk_001 = wk->unk_001;
-        n->unk_08C = wk->unk_548;
+        n->char_id = wk->char_id;
+        n->unk_08C = wk->slot;
         n->disp_flags = 0x10;
         n->unk_020 = i;
         n->unk_023 = i;

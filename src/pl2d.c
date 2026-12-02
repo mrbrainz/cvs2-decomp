@@ -17,8 +17,8 @@ void pl2d_init(PLW *wk);
 void pl2d_init(PLW *wk) {
     u8 *p = wk->unk_3C0;
 
-    if (wk->unk_549 != 0) {
-        wk->unk_1DD = 0x1F;
+    if (wk->is_cpu != 0) {
+        wk->em_level = 0x1F;
     }
     p[1] = 0;
     efct2d_set(wk);
@@ -93,18 +93,18 @@ void pl2d_appear(PLW *wk) {
 
 void pl2d_appear0();
 void pl2d_appear0(PLW *wk) {
-    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+    if (wk->slot == Sys->unk_03B[0xD6]) {
         pl_to_normal();
         return;
     }
     wk->step += 1;
-    if (wk->unk_549 != 0) {
-        pl_char_set(wk, 0, wk->unk_548 + 0x52);
+    if (wk->is_cpu != 0) {
+        pl_char_set(wk, 0, wk->slot + 0x52);
         pls2d_set(wk, 3);
     } else {
-        pl_char_set(wk, 0, wk->unk_548 + 0x50);
+        pl_char_set(wk, 0, wk->slot + 0x50);
     }
-    if (wk->unk_548 == 0) {
+    if (wk->slot == 0) {
         wk->dir ^= 1;
     }
 }
@@ -223,7 +223,7 @@ void pl2d_nml_p03(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         pl_to_normal(wk);
     } else {
-        if ((wk->unk_549 == 0) && (wk->unk_153 != 0)) {
+        if ((wk->is_cpu == 0) && (wk->unk_153 != 0)) {
             temp_v1 = wk->atck_btn;
             if (temp_v1 != 0) {
                 var_v1 = temp_v1 & 0xFFFF;
@@ -281,7 +281,7 @@ void pl2d_sit_p00(PLW *wk) {
     u8 temp_a1;
 
     wk->step += 1;
-    temp_a1 = wk->unk_142;
+    temp_a1 = wk->strength;
     switch (temp_a1) {                              /* irregular */
     case 0:
         pl_atck_nml((s32) wk, 0xC);
@@ -300,7 +300,7 @@ void pl2d_sit_k00(PLW *wk) {
     u8 temp_a1;
 
     wk->step += 1;
-    temp_a1 = wk->unk_142;
+    temp_a1 = wk->strength;
     switch (temp_a1) {                              /* irregular */
     case 0:
         pl_atck_nml((s32) wk, 0xF);
@@ -346,7 +346,7 @@ void pl2d_jatck_set(PLW *wk) {
     u8 temp_t0;
 
     wk->step = 3;
-    temp_t0 = wk->unk_142;
+    temp_t0 = wk->strength;
     if ((temp_t0 == 1) && ((u8) wk->unk_1F9 != 0) && (wk->unk_022 == 1) && (wk->lever_act & 2) && ((wk->ground_y + 0x40) < wk->pos_y)) {
         wk->unk_1F8[0] = 2;
         wk->unk_004 = 1;
@@ -778,13 +778,13 @@ s32 cmd_provoke_ck_0025A5A0(s32 arg0) {
 
 s32 em2d_special_ck(PLW *wk);
 s32 em2d_special_ck(PLW *wk) {
-    switch ((u16)wk->unk_200) {
+    switch ((u16)wk->sp_id) {
     case 8:
     case 15:
     case 16:
     case 17:
         wk->unk_022 = wk->dir ^ wk->unk_49C[5];
-        if (wk->unk_142 == 0) {
+        if (wk->strength == 0) {
             wk->unk_1F8[1] = 1;
         } else {
             wk->unk_1F8[1] = 0;
@@ -833,7 +833,7 @@ void em2d_special(PLW *wk) {
 
 extern void (*pl2d_sp_tbl__529[])();
 void pl2d_special(PLW *wk) {
-    pl2d_sp_tbl__529[(u16) wk->unk_200]();
+    pl2d_sp_tbl__529[(u16) wk->sp_id]();
 }
 
 void pl2d_sp00(PLW *wk) {
@@ -845,7 +845,7 @@ void pl2d_sp000(PLW *wk) {
     u8 temp_v1;
 
     wk->step += 1;
-    temp_v1 = wk->unk_142;
+    temp_v1 = wk->strength;
     switch (temp_v1) {                              /* irregular */
     case 0:
         wk->vel_x = 0x40000;
@@ -865,7 +865,7 @@ block_9:
     wk->acc_y = -0x6000;
     rate_x_dir(wk);
     super_add(wk, 4);
-    pl_char_set(wk, 2, (s32) wk->unk_142);
+    pl_char_set(wk, 2, (s32) wk->strength);
 }
 
 M2C_UNK ef_jmp_set(PLW *);
@@ -900,7 +900,7 @@ void pl2d_sp003(PLW *wk) {
         land_pos_set(wk);
         ef_gr_set(wk, 0, 0);
         wk->unk_1AF = 0;
-        pl_char_set(wk, 2, wk->unk_142 + 3);
+        pl_char_set(wk, 2, wk->strength + 3);
     }
     pl_char_move(wk);
 }
@@ -915,7 +915,7 @@ void pl2d_sp010();
 void pl2d_sp010(PLW *wk) {
     wk->step += 1;
     super_add(wk, 4);
-    pl_char_set(wk, 2, wk->unk_142 + 6);
+    pl_char_set(wk, 2, wk->strength + 6);
 }
 
 M2C_UNK pshl2d_set(PLW *, M2C_UNK);
@@ -947,7 +947,7 @@ void pl2d_sp020(PLW *wk) {
     wk->vel_y = 0x2EC00;
     wk->acc_y = -0x6000;
     wk->acc_x = 0;
-    temp_a0 = wk->unk_142;
+    temp_a0 = wk->strength;
     switch (temp_a0) {                              /* irregular */
     case 0:
         wk->vel_x = 0x28000;
@@ -977,7 +977,7 @@ void pl2d_sp021(PLW *wk) {
     wk->timer2 = temp_v0;
     if ((s16) temp_v0 <= 0) {
         wk->step += 1;
-        pl_char_set(wk, 2, wk->unk_142 + 0xA);
+        pl_char_set(wk, 2, wk->strength + 0xA);
         return;
     }
     pl_char_move(wk);
@@ -1037,7 +1037,7 @@ void pl2d_sp030(PLW *wk) {
         wk->acc_y = -0x2000;
     }
     if (wk->vel_y >= 0) {
-        temp_v1 = wk->unk_142;
+        temp_v1 = wk->strength;
         switch (temp_v1) {
         case 0:
             var_a2 = 0x10000;
@@ -1064,7 +1064,7 @@ block_16:;
     wk->acc_x = 0;
     super_add(wk, 4);
     wk->timer = 2;
-    pl_char_set(wk, 2, wk->unk_142 + 0xE);
+    pl_char_set(wk, 2, wk->strength + 0xE);
 }
 
 void pl2d_sp03_e();
@@ -1143,7 +1143,7 @@ void pl2d_sp040(PLW *wk) {
     wk->step += 1;
     wk->acc_x = 0;
     super_add(wk, 4);
-    pl_char_set(wk, 2, wk->unk_142 + 0x12);
+    pl_char_set(wk, 2, wk->strength + 0x12);
 }
 
 void pl2d_sp4_land_set();
@@ -1226,7 +1226,7 @@ void pl2d_sp051(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
         wk->wait_timer = 0x32;
-        wk->unk_1A4 = 1;
+        wk->super_freeze = 1;
         pl_spcom_ef(wk, 0x1E, 0x30);
     }
     pl_char_move(wk);
@@ -1240,9 +1240,9 @@ void pl2d_sp052(PLW *wk) {
     wk->wait_timer = temp_v0;
     if ((s16) temp_v0 <= 0) {
         wk->step += 1;
-        wk->unk_1A4 = 0;
+        wk->super_freeze = 0;
         shl_super_time_set(wk);
-        pl_char_set(wk, 2, wk->unk_142 + 0x19);
+        pl_char_set(wk, 2, wk->strength + 0x19);
         return;
     }
     pl_char_move(wk);
@@ -1257,7 +1257,7 @@ void pl2d_sp053(PLW *wk) {
     }
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        pshl2d_set(wk, (wk->unk_142 + 5) & 0xFF);
+        pshl2d_set(wk, (wk->strength + 5) & 0xFF);
         wk->unk_1D6 += 1;
     }
 }
@@ -1333,14 +1333,14 @@ void pl2d_sp070(PLW *wk) {
     wk->acc_x = -0x8000;
     rate_x_dir(wk);
     combo_calc(wk);
-    pl_char_set(wk, 2, wk->unk_142 + 0x1C);
+    pl_char_set(wk, 2, wk->strength + 0x1C);
 }
 
 void pl2d_sp071();
 void pl2d_sp071(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A4 = 1;
+        wk->super_freeze = 1;
         pl_spcom_ef(wk, -0xF, 0x36);
     }
     pl_char_move(wk);
@@ -1354,8 +1354,8 @@ void pl2d_sp072(PLW *wk) {
         wk->step += 1;
         wk->acc_x = -0x8000;
         wk->acc_y = -0x6000;
-        wk->vel_x = pl2d_sp072_tbl__785[wk->unk_142 * 2];
-        wk->vel_y = pl2d_sp072_tbl__785[wk->unk_142 * 2 + 1];
+        wk->vel_x = pl2d_sp072_tbl__785[wk->strength * 2];
+        wk->vel_y = pl2d_sp072_tbl__785[wk->strength * 2 + 1];
         rate_x_dir(wk);
         wk->unk_159 = 1;
         pl_jump_sd(wk);
@@ -1420,7 +1420,7 @@ void pl2d_sp075(PLW *wk) {
         land_pos_set(wk);
         ef_gr_set(wk, 0, 0);
         wk->unk_1AF = 0;
-        pl_char_set(wk, 2, wk->unk_142 + 0x1F);
+        pl_char_set(wk, 2, wk->strength + 0x1F);
         return;
     }
     if (wk->frm_03 == 0) {
@@ -1537,7 +1537,7 @@ void pl2d_sp092(PLW *wk) {
     if (wk->frm_03 == 1) {
         wk->step += 1;
         wk->wait_timer = 8;
-        pshl2d_set(wk, (wk->unk_142 + 8) & 0xFF);
+        pshl2d_set(wk, (wk->strength + 8) & 0xFF);
         wk->unk_1D6 += 1;
     }
 }
@@ -1613,7 +1613,7 @@ void pl2d_sp0a1();
 void pl2d_sp0a1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
-        pl_char_set(wk, 2, wk->unk_142 + 0x26);
+        pl_char_set(wk, 2, wk->strength + 0x26);
     }
     pl_char_move(wk);
 }
@@ -1623,7 +1623,7 @@ void pl2d_sp0a2(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        pshl2d_set(wk, (wk->unk_142 + 2) & 0xFF);
+        pshl2d_set(wk, (wk->strength + 2) & 0xFF);
         wk->unk_1D6 += 1;
     }
 }
@@ -1640,7 +1640,7 @@ void pl2d_sp0b0(PLW *wk) {
     wk->step += 1;
     wk->unk_022 = wk->dir;
     wk->unk_1AF = 0;
-    wk->unk_142 = 2;
+    wk->strength = 2;
     combo_calc();
     pl_char_set(wk, 2, 0x29);
 }
@@ -1649,7 +1649,7 @@ void pl2d_sp0b1();
 void pl2d_sp0b1(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A4 = 1;
+        wk->super_freeze = 1;
         pl_spcom_ef(wk, -0xD, 0x65);
         wk->vel_x = 0x80000;
         wk->acc_x = 0;
@@ -1662,7 +1662,7 @@ void pl2d_sp0b2();
 void pl2d_sp0b2(PLW *wk) {
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A4 = 0;
+        wk->super_freeze = 0;
         super_time_set(wk);
         wk->timer2 = 0x30;
         wk->wait_timer = 4;
@@ -1779,7 +1779,7 @@ void pl2d_sp0b5(PLW *wk) {
             ef_phit_set(wk, (s32) temp_s3, (s16) ((Rnd() & 0x1F) + 0x20));
             catch_out2(wk, 0x53);
             gouki_mp_off(temp_s0);
-            if (temp_s0->unk_144 < 0) {
+            if (temp_s0->vital < 0) {
                 wk->dir = 0;
                 wk->unk_004 = 1;
                 wk->unk_005 = 4;
@@ -1864,7 +1864,7 @@ void pl2d_sp0e0(PLW *wk) {
     wk->step += 1;
     wk->unk_1AF = 0;
     wk->unk_1B7 = 0;
-    if ((u16) wk->unk_200 == 0xD) {
+    if ((u16) wk->sp_id == 0xD) {
         pl_char_set(wk, 2, 0x34);
         return;
     }
@@ -1877,7 +1877,7 @@ void pl2d_sp0e2(PLW *wk) {
 
     temp_s1 = wk->opp;
     wk->step += 1;
-    if ((u16) wk->unk_200 == 0xD) {
+    if ((u16) wk->sp_id == 0xD) {
         pls2d_set(wk, 1);
     } else {
         pls2d_set(wk, 2);
@@ -1928,7 +1928,7 @@ void pl2d_sp120();
 void pl2d_sp120(PLW *wk) {
     wk->step += 1;
     wk->unk_140 = 0;
-    wk->unk_142 = 2;
+    wk->strength = 2;
     combo_calc();
     pl_char_set(wk, 2, 0x3A);
 }
@@ -1938,7 +1938,7 @@ void pl2d_sp121(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A4 = 1;
+        wk->super_freeze = 1;
         pl_spcom_ef(wk, 5, 0x3B);
         wk->timer = 0x32;
     }

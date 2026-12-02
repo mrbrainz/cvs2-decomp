@@ -24,8 +24,8 @@ s32 pls29_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         M2C_FIELD(temp_v0, s8 *, 0xA5) = 1;
         temp_v0->disp_prio = (s16) arg0->disp_prio;
@@ -46,8 +46,8 @@ s32 ef_delshl29_set(PLW *arg0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = (void (*)())pls29_move;
         M2C_FIELD(temp_v0, s8 *, 0x20) = 7;
         M2C_FIELD(temp_v0, PLW **, 0x18) = temp_s0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s0->char_id;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s0->slot;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)arg0 + 0x3C);
         M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) arg0->dir;
@@ -185,7 +185,7 @@ void type01_mov_0028B610(PLW *wk) {
     s8 var_a1;
 
     temp_a2 = wk->owner;
-    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (var_a1 = temp_a2->unk_006, (var_a1 == 7)) || ((var_a1 == 8) && (((u16) temp_a2->unk_200 != 6) || (temp_a2->step < 2)))) {
+    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (var_a1 = temp_a2->unk_006, (var_a1 == 7)) || ((var_a1 == 8) && (((u16) temp_a2->sp_id != 6) || (temp_a2->step < 2)))) {
         wk->unk_004 += 1;
         return;
     }
@@ -223,7 +223,7 @@ void ty01_m01_0028B7B0(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
-    if ((temp_a1->unk_004 == 1) && (temp_a1->unk_005 == 0) && (temp_a1->unk_006 == 8) && ((u16) temp_a1->unk_200 == 6)) {
+    if ((temp_a1->unk_004 == 1) && (temp_a1->unk_005 == 0) && (temp_a1->unk_006 == 8) && ((u16) temp_a1->sp_id == 6)) {
         *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
     }
     if ((s8) wk->frm_flags < 0) {
@@ -240,7 +240,7 @@ void ty01_m02(PLW *wk) {
     PLW *temp_a0;
 
     temp_a0 = wk->owner;
-    if ((temp_a0->unk_004 == 1) && (temp_a0->unk_005 == 0) && (temp_a0->unk_006 == 8) && ((u16) temp_a0->unk_200 == 6)) {
+    if ((temp_a0->unk_004 == 1) && (temp_a0->unk_005 == 0) && (temp_a0->unk_006 == 8) && ((u16) temp_a0->sp_id == 6)) {
         *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a0->pos_fx_x;
     }
     ef_char_move(wk);
@@ -311,7 +311,7 @@ void type02_int_0028B980(PLW *arg0) {
     arg0->pos_y = temp_s3_3 + fptosi(92.0f * temp_s0->unk_04C);
     temp_a0 = temp_s0->dir;
     if (((temp_a0 == 0) && (arg0->timer >= arg0->pos_x)) || ((temp_a0 != 0) && (arg0->timer <= arg0->pos_x))) {
-        temp_v1 = temp_s1->unk_001;
+        temp_v1 = temp_s1->char_id;
         if ((temp_v1 == 0x17) || (temp_v1 == 0x2A)) {
             type02_target_set(arg0, temp_s1, 0x30);
         } else {
@@ -336,12 +336,12 @@ extern s8 pls2902_offset[][2];
 static M2C_UNK type02_target_set(PLW *wk, PLW *pl, M2C_UNK n) {
     s32 k = n;
 
-    n = (s16)fptosi(pl->unk_048 * pls2902_offset[pl->unk_001 + k][0]);
+    n = (s16)fptosi(pl->unk_048 * pls2902_offset[pl->char_id + k][0]);
     if (pl->dir != 0) {
         n = (s16)-n;
     }
     wk->timer = pl->pos_x + n;
-    wk->timer2 = pl->pos_y + fptosi(pl->unk_04C * pls2902_offset[pl->unk_001 + k][1]);
+    wk->timer2 = pl->pos_y + fptosi(pl->unk_04C * pls2902_offset[pl->char_id + k][1]);
 }
 
 void type02_mov_0028BCC0(PLW *wk) {
@@ -852,7 +852,7 @@ void type09_move_0028CC00(PLW *wk) {
         }
         wk->unk_002 = 0;
         var_a1 = temp_a2->unk_004;
-        if ((var_a1 != 1) || (temp_a2->unk_005 != 0) || (var_a1 = temp_a2->unk_006, (var_a1 != 8)) || (var_a1 = (u16) temp_a2->unk_200, (var_a1 != 9)) || (var_a1 = temp_a2->frm_03, (var_a1 == 2)) || ((u8) temp_a2->unk_190[2] != 0) || (temp_v1_2 = wk->timer - 1, wk->timer = temp_v1_2, ((s16) temp_v1_2 <= 0))) {
+        if ((var_a1 != 1) || (temp_a2->unk_005 != 0) || (var_a1 = temp_a2->unk_006, (var_a1 != 8)) || (var_a1 = (u16) temp_a2->sp_id, (var_a1 != 9)) || (var_a1 = temp_a2->frm_03, (var_a1 == 2)) || ((u8) temp_a2->unk_190[2] != 0) || (temp_v1_2 = wk->timer - 1, wk->timer = temp_v1_2, ((s16) temp_v1_2 <= 0))) {
             if (M2C_FIELD(Sys, s16 *, 0x11C) <= -1) {
                 M2C_FIELD(Sys, s16 *, 0x11C) = 0;
             }

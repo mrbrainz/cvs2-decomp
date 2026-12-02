@@ -39,7 +39,7 @@ void pshl2b_set(void *arg0, s8 arg1) {
 extern void (*pshl2b_jmp_tbl__44[2])();
 static void pshl2b_move();
 static void pshl2b_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -64,13 +64,13 @@ void pshl2b_00_int(PLW *wk) {
     wk->unk_154[0] = 1;
     wk->unk_155 = 1;
     wk->unk_156 = 1;
-    wk->unk_144 = 0;
-    wk->unk_146 = (s16) wk->unk_144;
+    wk->vital = 0;
+    wk->unk_146 = (s16) wk->vital;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->strength);
     wk->dir = temp_s0->dir;
-    wk->vel_x = ((s32 *) pshl2b_00_spd_tbl)[wk->unk_142];
+    wk->vel_x = ((s32 *) pshl2b_00_spd_tbl)[wk->strength];
     if (temp_s0->dir == 0) {
         wk->vel_x = -wk->vel_x;
         temp_s2 = temp_s0->pos_x;

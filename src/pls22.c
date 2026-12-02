@@ -20,8 +20,8 @@ s32 pls22_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_024 = (s8) arg0->unk_024;
         temp_v0->unk_08B = (s8) (arg0->unk_08B - 1);
@@ -61,8 +61,8 @@ s32 pls22_cyc_set(PLW *arg0, s32 arg1) {
         temp_v0->move = (void (*)(PLW *))pls22_move2;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_024 = (s8) arg0->unk_024;
         temp_v0->unk_08B = (s8) (arg0->unk_08B - 1);
@@ -74,7 +74,7 @@ s32 special_req_ck();
 extern void (*pls22_jmp_tbl__56[])();
 static void pls22_move();
 static void pls22_move(PLW *wk) {
-    if (wk->unk_001 != wk->owner->unk_001) {
+    if (wk->char_id != wk->owner->char_id) {
         Push_work();
         return;
     }
@@ -534,7 +534,7 @@ static void pls22_move2(PLW *wk) {
     *(V3f *)&wk->unk_048 = *(V3f *)&o->unk_048;
     wk->unk_024 = o->unk_024;
     wk->unk_08B = o->unk_08B - 1;
-    if (wk->unk_001 != o->unk_001) {
+    if (wk->char_id != o->char_id) {
         Push_work(wk);
         return;
     }

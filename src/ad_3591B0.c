@@ -29,7 +29,7 @@ void ad_demo_set00(void) {
         temp_v0->unk_020 = var_s1->u1;
         temp_v0->unk_021 = var_s1->u2;
         temp_v0->unk_023 = var_s1->u3;
-        temp_v0->unk_001 = var_s1->u4;
+        temp_v0->char_id = var_s1->u4;
         temp_v0->vel_x = var_s1->u5;
         temp_v0->vel_y = var_s1->u6;
         temp_v0->acc_x = var_s1->u7;
@@ -65,7 +65,7 @@ void ad_demo_set01(void) {
         temp_v0->unk_020 = var_s1->u1;
         temp_v0->unk_021 = var_s1->u2;
         temp_v0->unk_023 = var_s1->u3;
-        temp_v0->unk_001 = var_s1->u4;
+        temp_v0->char_id = var_s1->u4;
         temp_v0->vel_x = var_s1->u5;
         temp_v0->vel_y = var_s1->u6;
         temp_v0->acc_x = var_s1->u7;
@@ -101,7 +101,7 @@ void ad_demo_set02(void) {
         temp_v0->unk_020 = var_s1->u1;
         temp_v0->unk_021 = var_s1->u2;
         temp_v0->unk_023 = var_s1->u3;
-        temp_v0->unk_001 = var_s1->u4;
+        temp_v0->char_id = var_s1->u4;
         temp_v0->vel_x = var_s1->u5;
         temp_v0->vel_y = var_s1->u6;
         temp_v0->acc_x = var_s1->u7;
@@ -137,7 +137,7 @@ void ad_demo_set03(void) {
         temp_v0->unk_020 = var_s1->u1;
         temp_v0->unk_021 = var_s1->u2;
         temp_v0->unk_023 = var_s1->u3;
-        temp_v0->unk_001 = var_s1->u4;
+        temp_v0->char_id = var_s1->u4;
         temp_v0->vel_x = var_s1->u5;
         temp_v0->vel_y = var_s1->u6;
         temp_v0->acc_x = var_s1->u7;

@@ -84,9 +84,9 @@ void pls1d_move(PLW *wk) {
     s32 temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -165,9 +165,9 @@ void pls1d_move1(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -214,9 +214,9 @@ void pls1d_move2(PLW *wk) {
     s32 temp_a1_2;
 
     temp_s0 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a2 = temp_s0->opp;
-    if (temp_a1 != temp_s0->unk_001) {
+    if (temp_a1 != temp_s0->char_id) {
         Push_work(wk);
         return;
     }

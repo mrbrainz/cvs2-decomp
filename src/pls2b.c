@@ -52,7 +52,7 @@ static void pls2b_move(PLW *wk) {
     PLW *temp_a1;
 
     temp_a1 = wk->owner;
-    if (wk->unk_001 != temp_a1->unk_001) {
+    if (wk->char_id != temp_a1->char_id) {
         Push_work(wk);
         return;
     }

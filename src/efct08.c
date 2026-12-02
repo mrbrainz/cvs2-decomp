@@ -20,8 +20,8 @@ void efct08_set(PLW *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct08_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
     }
@@ -71,7 +71,7 @@ void efct08_mov(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -127,7 +127,7 @@ s32 efct08_mask_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct08_mask_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
@@ -144,8 +144,8 @@ void mask_set(PLW *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))mask_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
     }
@@ -202,7 +202,7 @@ void efct08_mask_mov(PLW *wk) {
 
     temp_s0 = wk->owner;
     wk->unk_002 = 0;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -323,7 +323,7 @@ void mask_mov(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -389,8 +389,8 @@ s32 efct08_nail_set(PLW *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct08_nail_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
     }
@@ -406,7 +406,7 @@ void nail_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))nail_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
@@ -466,7 +466,7 @@ void efct08_nail_mov(PLW *wk) {
 
     temp_s0 = wk->owner;
     wk->unk_002 = 0;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -590,7 +590,7 @@ void nail_mov(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }

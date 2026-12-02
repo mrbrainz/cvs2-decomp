@@ -29,7 +29,7 @@ void ad_demo_set30(void) {
         temp_v0->unk_020 = var_s1->u1;
         temp_v0->unk_021 = var_s1->u2;
         temp_v0->unk_023 = var_s1->u3;
-        temp_v0->unk_001 = var_s1->u4;
+        temp_v0->char_id = var_s1->u4;
         temp_v0->vel_x = var_s1->u5;
         temp_v0->vel_y = var_s1->u6;
         temp_v0->acc_x = var_s1->u7;
@@ -65,7 +65,7 @@ void ad_demo_set31(void) {
         temp_v0->unk_020 = var_s1->u1;
         temp_v0->unk_021 = var_s1->u2;
         temp_v0->unk_023 = var_s1->u3;
-        temp_v0->unk_001 = var_s1->u4;
+        temp_v0->char_id = var_s1->u4;
         temp_v0->vel_x = var_s1->u5;
         temp_v0->vel_y = var_s1->u6;
         temp_v0->acc_x = var_s1->u7;
@@ -101,7 +101,7 @@ void ad_demo_set32(void) {
         temp_v0->unk_020 = var_s1->u1;
         temp_v0->unk_021 = var_s1->u2;
         temp_v0->unk_023 = var_s1->u3;
-        temp_v0->unk_001 = var_s1->u4;
+        temp_v0->char_id = var_s1->u4;
         temp_v0->vel_x = var_s1->u5;
         temp_v0->vel_y = var_s1->u6;
         temp_v0->acc_x = var_s1->u7;
@@ -541,7 +541,7 @@ void ad_item30_06(PLW *arg0) {
         temp_v0->unk_020 = 7;
         temp_v0->unk_021 = 0xB;
         temp_v0->unk_023 = 0;
-        temp_v0->unk_001 = 0;
+        temp_v0->char_id = 0;
         temp_v0->vel_x = 0;
         temp_v0->vel_y = 0;
         temp_v0->acc_x = 0;
@@ -559,7 +559,7 @@ void ad_item30_06(PLW *arg0) {
         temp_v0->unk_020 = 7;
         temp_v0->unk_021 = 0xC;
         temp_v0->unk_023 = 0;
-        temp_v0->unk_001 = 0;
+        temp_v0->char_id = 0;
         temp_v0->vel_x = 0;
         temp_v0->vel_y = 0;
         temp_v0->acc_x = 0;
@@ -577,7 +577,7 @@ void ad_item30_06(PLW *arg0) {
         temp_v0->unk_020 = 7;
         temp_v0->unk_021 = 0xD;
         temp_v0->unk_023 = 0;
-        temp_v0->unk_001 = 0;
+        temp_v0->char_id = 0;
         temp_v0->vel_x = 0;
         temp_v0->vel_y = 0;
         temp_v0->acc_x = 0;
@@ -595,7 +595,7 @@ void ad_item30_06(PLW *arg0) {
         temp_v0->unk_020 = 8;
         temp_v0->unk_021 = 2;
         temp_v0->unk_023 = 0;
-        temp_v0->unk_001 = 0;
+        temp_v0->char_id = 0;
         temp_v0->vel_x = 0;
         temp_v0->vel_y = 0;
         temp_v0->acc_x = 0;

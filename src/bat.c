@@ -69,10 +69,10 @@ void pl0e_bat_main(PLW *wk) {
     PLW *opp;
 
     owner = wk->owner;
-    id = wk->unk_001;
+    id = wk->char_id;
     opp = owner->opp;
     p = (u8 *)wk + 0xC0;
-    if (id != owner->unk_001) {
+    if (id != owner->char_id) {
         Push_work();
         return;
     }

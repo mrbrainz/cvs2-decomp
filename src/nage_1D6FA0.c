@@ -50,7 +50,7 @@ void nage_saba00(PLW *wk) {
             catch_dm_calc3(wk, 0x5E);
             ef_phit_set(wk, -0x28, 0x58);
         }
-        if ((temp_s1->unk_144 <= 0) || (fa_wk_1E->v != 0)) {
+        if ((temp_s1->vital <= 0) || (fa_wk_1E->v != 0)) {
             wk->unk_3C0[1] += 1;
             pl_char_set(wk, 2, 2);
             return;

@@ -63,23 +63,23 @@ void TrainingControll(void) {
     wk = player_work;
     for (i = 0; i < 2; i++, wk++) {
         opp = wk->opp;
-        wk->unk_549 = 0;
-        v = vital_buff0[wk->unk_548];
+        wk->is_cpu = 0;
+        v = vital_buff0[wk->slot];
         if (v != 0) {
-            tw->unk_20[wk->unk_548] = v;
+            tw->unk_20[wk->slot] = v;
         }
-        v = vital_total[wk->unk_548];
+        v = vital_total[wk->slot];
         if (v != 0) {
-            tw->unk_20[wk->unk_548 + 2] = v;
+            tw->unk_20[wk->slot + 2] = v;
         }
-        if (tw->unk_20[wk->unk_548 + 4] < vital_total[wk->unk_548]) {
-            tw->unk_20[wk->unk_548 + 4] = vital_total[wk->unk_548];
+        if (tw->unk_20[wk->slot + 4] < vital_total[wk->slot]) {
+            tw->unk_20[wk->slot + 4] = vital_total[wk->slot];
         }
-        if (tw->unk_20[wk->unk_548 + 6] < wk->unk_184) {
-            tw->unk_20[wk->unk_548 + 6] = wk->unk_184;
+        if (tw->unk_20[wk->slot + 6] < wk->combo_cnt) {
+            tw->unk_20[wk->slot + 6] = wk->combo_cnt;
         }
-        (&tw->unk_31)[wk->unk_548] = ((u8 *)wk->unk_19E)[0];
-        (&tw->unk_33)[wk->unk_548] = ((u8 *)wk->unk_19E)[1];
+        (&tw->unk_31)[wk->slot] = ((u8 *)wk->unk_19E)[0];
+        (&tw->unk_33)[wk->slot] = ((u8 *)wk->unk_19E)[1];
         if (Sys->unk_000[0x2D] & (1 << i)) {
             continue;
         }
@@ -94,7 +94,7 @@ void TrainingControll(void) {
             *wk->lever_src = 1;
             break;
         case 3:
-            wk->unk_549 = 1;
+            wk->is_cpu = 1;
             break;
         case 4:
             break;
@@ -141,7 +141,7 @@ void TrainingControll(void) {
                 if (sw & 0x80) out |= 0x800;
                 if (sw & 0x8000) out |= 0x1000;
                 if (sw & 0x4000) out |= 0x2000;
-                if ((wk->dir != 0 && wk->unk_548 != 0) || (wk->dir == 0 && wk->unk_548 == 0)) {
+                if ((wk->dir != 0 && wk->slot != 0) || (wk->dir == 0 && wk->slot == 0)) {
                     t = out;
                     out = out & ~0xC;
                     if (t & 4) out |= 8;
@@ -195,7 +195,7 @@ void TrainingControll(void) {
                     tw->unk_18 = 2;
                     break;
                 }
-                if ((wk->dir != 0 && wk->unk_548 != 0) || (wk->dir == 0 && wk->unk_548 == 0)) {
+                if ((wk->dir != 0 && wk->slot != 0) || (wk->dir == 0 && wk->slot == 0)) {
                     t = sw;
                     sw = sw & ~0xC;
                     if (t & 4) sw |= 8;
@@ -240,7 +240,7 @@ void TrainingWorkSet(void) {
         p = (Sys->unk_000[0x2D] & 1) ? 1 : 0;
         if (CS_Train_Work.unk_00[0] == 0) {
             Sys->unk_000[p + 0x132] = 2;
-        } else if (player_work[p].unk_1E9 == 3) {
+        } else if (player_work[p].groove == 3) {
             Sys->unk_000[p + 0x132] = 1;
         } else {
             CS_Train_Work.unk_00[0] = 0;
@@ -254,7 +254,7 @@ void TrainingWorkSet(void) {
         Sys->unk_000[p + 0x14E] = CS_Train_Work.unk_00[5];
         if (CS_Train_Work.unk_08[0] == 0) {
             Sys->unk_000[(p ^ 1) + 0x132] = 2;
-        } else if (player_work[p ^ 1].unk_1E9 == 3) {
+        } else if (player_work[p ^ 1].groove == 3) {
             Sys->unk_000[(p ^ 1) + 0x132] = 1;
         } else {
             CS_Train_Work.unk_08[0] = 0;
@@ -458,7 +458,7 @@ void cmdbuffsubput(PLW *wk) {
                 n++;
             }
             str[n] = -1;
-            cmddraw(str, xs[wk->unk_548], (s16)y, wk->unk_548);
+            cmddraw(str, xs[wk->slot], (s16)y, wk->slot);
             y += 0x20;
         }
         p += 2;

@@ -166,7 +166,7 @@ void send_col_setbuffer(s32 arg0, s32 arg1, s32 arg2) {
             return;
         }
         i = 0;
-        src = (u16 *)(EditColor + (pl->unk_001 << 5));
+        src = (u16 *)(EditColor + (pl->char_id << 5));
         do {
             i += 2;
             dst[0] = src[0];

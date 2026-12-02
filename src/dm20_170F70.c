@@ -255,7 +255,7 @@ static void dm20_01_mes_init(PLW *wk) {
     }
     M2C_FIELD(Sys, s16 *, 0xC) = 0;
     M2C_FIELD(Sys, s16 *, 0xA) = (s16) *(s32 *)(*(s32 *)(dm20_01_mes_tbl + (var_v0 * 4)) + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
-    M2C_FIELD(Sys, s8 *, 0x162) = (s8) (*(&player_work->unk_548 + (Sys->unk_03B[0xD6] * 0x5D0)) * 3);
+    M2C_FIELD(Sys, s8 *, 0x162) = (s8) (*(&player_work->slot + (Sys->unk_03B[0xD6] * 0x5D0)) * 3);
     nfInit(0);
 }
 
@@ -283,7 +283,7 @@ static void dm20_01_mes_move(void) {
             }
             t1 = (M2C_FIELD(s, s16 *, 0xC) * 4 + *(s8 **)(dm20_01_mes_tbl + idx * 4))[3] - 1;
             if (t1 > 0) {
-                M2C_FIELD(s, s8 *, 0x162) = t1 + *(&player_work->unk_548 + (s->unk_03B[0xD6] * 0x5D0)) * 3;
+                M2C_FIELD(s, s8 *, 0x162) = t1 + *(&player_work->slot + (s->unk_03B[0xD6] * 0x5D0)) * 3;
                 reload_flag = 9;
             }
         }

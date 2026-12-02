@@ -166,7 +166,7 @@ void pls11_move(PLW *wk) {
 
     temp_s1 = wk->owner;
     temp_s2 = temp_s1->opp;
-    if (wk->unk_001 != temp_s1->unk_001) {
+    if (wk->char_id != temp_s1->char_id) {
         Push_work();
         return;
     }
@@ -188,7 +188,7 @@ void pls11_fr_1_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -210,7 +210,7 @@ void pls11_fr_2_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -232,7 +232,7 @@ void pls11_fr_3_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -253,7 +253,7 @@ static void yami_kasu11_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -275,7 +275,7 @@ static void exp11_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }

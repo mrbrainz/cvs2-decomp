@@ -258,9 +258,9 @@ void cont_set_0000(PLW *arg0) {
         arg0->unk_002 = 1;
         /* fallthrough */
     case 1:
-        arg0->unk_001 = cont_player_id_return(arg0);
-        if ((&player_work[arg0->unk_001].unk_4D0)[1] == 0x78) {
-            switch (player_work[arg0->unk_001].unk_4D0) {
+        arg0->char_id = cont_player_id_return(arg0);
+        if ((&player_work[arg0->char_id].unk_4D0)[1] == 0x78) {
+            switch (player_work[arg0->char_id].unk_4D0) {
             case 0:
                 CpSnd_sl_vo_Req(4, 8, 0);
                 break;
@@ -279,7 +279,7 @@ void cont_set_0000(PLW *arg0) {
         if (temp_a1 >= 2) {
             if (temp_a1 == 2) {
                 arg0->unk_004 = (s8) (arg0->unk_004 + 1);
-            } else if (M2C_FIELD(Sys, s8 *, 0x104) - 1 == arg0->unk_001) {
+            } else if (M2C_FIELD(Sys, s8 *, 0x104) - 1 == arg0->char_id) {
                 arg0->unk_004 = 4;
                 arg0->timer = 0xA;
                 continue_set01(arg0);
@@ -287,7 +287,7 @@ void cont_set_0000(PLW *arg0) {
                 arg0->unk_004 = 2;
             }
         }
-        v = player_work[arg0->unk_001].unk_4D0;
+        v = player_work[arg0->char_id].unk_4D0;
         if (v <= 0) {
             arg0->vel_y = arg0->vel_x;
         } else {
@@ -325,7 +325,7 @@ void cont_set_0001(PLW *arg0) {
         arg0->unk_002 = 1;
         /* fallthrough */
     case 1:
-        arg0->unk_001 = cont_player_id_return(arg0);
+        arg0->char_id = cont_player_id_return(arg0);
         temp_a1 = Sys->unk_000[3];
         if (temp_a1 >= 2) {
             if (temp_a1 == 2) {
@@ -333,7 +333,7 @@ void cont_set_0001(PLW *arg0) {
                 break;
             }
             temp_a1_3 = M2C_FIELD(Sys, s8 *, 0x104) - 1;
-            if (temp_a1_3 == arg0->unk_001) {
+            if (temp_a1_3 == arg0->char_id) {
                 arg0->unk_004 = 4;
                 arg0->timer = 0x50;
                 continue_set02((s32) arg0);
@@ -375,7 +375,7 @@ void cont_set_0002(PLW *arg0) {
         arg0->timer2 = 0;
         /* fallthrough */
     case 1:
-        arg0->unk_001 = cont_player_id_return(arg0);
+        arg0->char_id = cont_player_id_return(arg0);
         temp_a1 = Sys->unk_000[3];
         if (temp_a1 >= 2) {
             if (temp_a1 == 2) {
@@ -385,7 +385,7 @@ void cont_set_0002(PLW *arg0) {
                 break;
             }
             temp_a1_3 = M2C_FIELD(Sys, s8 *, 0x104) - 1;
-            if (temp_a1_3 == arg0->unk_001) {
+            if (temp_a1_3 == arg0->char_id) {
                 arg0->unk_004 = 4;
                 arg0->timer = 0x50;
                 continue_set01(arg0);
@@ -548,8 +548,8 @@ static void cont_set_0002_sub(void *arg0) {
     PLW *wk = arg0;
     s16 n;
 
-    wk->unk_001 = cont_player_id_return(arg0);
-    n = (s16)((&player_work[wk->unk_001].unk_4D0)[1] / wk->unk_070);
+    wk->char_id = cont_player_id_return(arg0);
+    n = (s16)((&player_work[wk->char_id].unk_4D0)[1] / wk->unk_070);
     wk->vel_y = (s16)(n % 10) + wk->vel_x;
     wk->unk_088 = wk->vel_y;
     wk->unk_02C = model_work + 0xA0;

@@ -535,7 +535,7 @@ static void Replay_record_sub(s32 id, s32 net) {
     s32 n2;
     s32 off;
 
-    if (player_work[id].unk_549 != 0) {
+    if (player_work[id].is_cpu != 0) {
         return;
     }
     if (net != 0) {
@@ -805,7 +805,7 @@ void Replay_play_set(void) {
         memset(wk, 0, 0x5D0);
         wk->unk_518[0x15] = rw[0xA];
         wk->unk_518[0x14] = rw[0x18];
-        wk->unk_518[0x25] = player_face_type_check(wk->unk_548, wk->unk_518[0x14]);
+        wk->unk_518[0x25] = player_face_type_check(wk->slot, wk->unk_518[0x14]);
         wk->unk_518[0x17] = stage_type;
         for (j = 0, src = rw3, dst = (u8 *)wk; j < 3; j++, src++, dst++) {
             dst[0x51C] = src[0xC];
@@ -826,7 +826,7 @@ static void Replay_play_sub(s32 id) {
     u16 v;
     u32 key;
 
-    if (player_work[id].unk_549 != 0) {
+    if (player_work[id].is_cpu != 0) {
         return;
     }
     ((u16 *)&replay_Psw[1])[id * 6] = ((u16 *)replay_Psw)[id * 6];

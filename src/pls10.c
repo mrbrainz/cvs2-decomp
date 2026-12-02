@@ -143,8 +143,8 @@ static void exp_fr_set(s32 arg0, s32 arg1, s32 arg2) {
     if ((wk = (PLW *)Pull_work(0, 0, 0)) != 0) {
         wk->move = exp10_move;
         wk->owner = (PLW *)arg0;
-        wk->unk_001 = ((PLW *)arg0)->unk_001;
-        wk->unk_08C = ((PLW *)arg0)->unk_548;
+        wk->char_id = ((PLW *)arg0)->char_id;
+        wk->unk_08C = ((PLW *)arg0)->slot;
         wk->unk_08E = 0;
         wk->unk_020 = 0;
         wk->unk_000 = 1;
@@ -167,8 +167,8 @@ static void exp_bk_set(s32 arg0, s32 arg1, s32 arg2) {
     if ((wk = (PLW *)Pull_work(0, 0, 0)) != 0) {
         wk->move = exp10_move;
         wk->owner = (PLW *)arg0;
-        wk->unk_001 = ((PLW *)arg0)->unk_001;
-        wk->unk_08C = ((PLW *)arg0)->unk_548;
+        wk->char_id = ((PLW *)arg0)->char_id;
+        wk->unk_08C = ((PLW *)arg0)->slot;
         wk->unk_08E = 0;
         wk->unk_020 = 0;
         wk->unk_000 = 1;
@@ -193,7 +193,7 @@ void pls10_move(PLW *wk) {
 
     temp_s1 = wk->owner;
     temp_s2 = temp_s1->opp;
-    if (wk->unk_001 != temp_s1->unk_001) {
+    if (wk->char_id != temp_s1->char_id) {
         Push_work();
         return;
     }
@@ -216,7 +216,7 @@ void pls10_fr_1_move(PLW *wk) {
 
     temp_s1 = wk->owner;
     temp_s2 = temp_s1->opp;
-    if (wk->unk_001 != temp_s1->unk_001) {
+    if (wk->char_id != temp_s1->char_id) {
         Push_work();
         return;
     }
@@ -239,7 +239,7 @@ void pls10_fr_2_move(PLW *wk) {
 
     temp_s1 = wk->owner;
     temp_s2 = temp_s1->opp;
-    if (wk->unk_001 != temp_s1->unk_001) {
+    if (wk->char_id != temp_s1->char_id) {
         Push_work();
         return;
     }
@@ -262,7 +262,7 @@ void pls10_fr_3_move(PLW *wk) {
 
     temp_s1 = wk->owner;
     temp_s2 = temp_s1->opp;
-    if (wk->unk_001 != temp_s1->unk_001) {
+    if (wk->char_id != temp_s1->char_id) {
         Push_work();
         return;
     }
@@ -291,7 +291,7 @@ void pls10_fr_5_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -314,7 +314,7 @@ void pls10_fr_6_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -337,7 +337,7 @@ void pls10_fr_7_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -360,7 +360,7 @@ void pls10_fr_8_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -383,7 +383,7 @@ void pls10_bk_1_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -403,7 +403,7 @@ static void exp10_move(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }

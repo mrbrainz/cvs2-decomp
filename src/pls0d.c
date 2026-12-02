@@ -63,8 +63,8 @@ static void free_set2(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pls0d_fr4_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
@@ -79,8 +79,8 @@ void efct_set_00277C00(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pls0d_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
@@ -95,9 +95,9 @@ void pls0d_fr1_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -117,9 +117,9 @@ void pls0d_fr2_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -139,9 +139,9 @@ void pls0d_fr5_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -162,9 +162,9 @@ void pls0d_fr3_move(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -184,7 +184,7 @@ void pls0d_fr4_move(PLW *wk) {
     extern s16 scroll_work[0x40];
 
     temp_a1 = wk->owner;
-    if (wk->unk_001 != temp_a1->unk_001) {
+    if (wk->char_id != temp_a1->char_id) {
         Push_work(wk);
         return;
     }
@@ -250,9 +250,9 @@ static void pls0d_move(PLW *wk) {
     PLW *temp_a3;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }

@@ -169,9 +169,9 @@ void pls1b_move(PLW *wk) {
     s32 temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk, temp_a1, temp_a2, temp_a3);
         return;
     }
@@ -256,9 +256,9 @@ void pls1b_move1(PLW *wk) {
     s32 temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -290,9 +290,9 @@ void pls1b_move2(PLW *wk) {
     s32 temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         pls1b_ers();
         return;
     }
@@ -337,9 +337,9 @@ void pls1b_movea(PLW *wk) {
     PLW *hp_opp;
 
     temp_a3 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     hp_opp = temp_a3->opp;
-    if (temp_a1 != temp_a3->unk_001) {
+    if (temp_a1 != temp_a3->char_id) {
         pls1b_ers();
         return;
     }
@@ -380,9 +380,9 @@ void pls1b_move3(PLW *wk) {
     s32 temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -435,9 +435,9 @@ void pls1b_move4(PLW *wk) {
     s32 temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -498,9 +498,9 @@ void pls1b_move5(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -545,7 +545,7 @@ void pls1b_move6(PLW *wk) {
     s32 temp_a2;
 
     temp_a3 = wk->owner;
-    if (wk->unk_001 != temp_a3->unk_001) {
+    if (wk->char_id != temp_a3->char_id) {
         Push_work();
         return;
     }
@@ -592,7 +592,7 @@ void pls1b_mov6(PLW *wk) {
 
     temp_s0 = wk->owner;
     temp_a2 = temp_s0->opp;
-    if ((wk->unk_001 != temp_s0->unk_001) || (temp_a2->unk_001 != 0x10)) {
+    if ((wk->char_id != temp_s0->char_id) || (temp_a2->char_id != 0x10)) {
         Push_work(wk);
         return;
     }
@@ -618,7 +618,7 @@ void pls1b_move7(PLW *wk) {
 
     temp_a1 = wk->owner;
     opp = temp_a1->opp;
-    if ((wk->unk_001 != temp_a1->unk_001) || (opp->unk_001 != 0x10)) {
+    if ((wk->char_id != temp_a1->char_id) || (opp->char_id != 0x10)) {
         Push_work(wk);
         return;
     }
@@ -865,9 +865,9 @@ void pls1b_move8(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk, temp_a1, temp_a2, temp_a3);
         return;
     }
@@ -909,9 +909,9 @@ void pls1b_move9(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_work(wk);
         return;
     }
@@ -1019,7 +1019,7 @@ static void daimon_pos_init(PLW *wk) {
     temp_a2 = wk->owner;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
     temp_a1 = daimon_pos_tbl__496[stage_type & 0xF].x;
-    if ((temp_a2->unk_548 == 0) || (stage_type == 2)) {
+    if ((temp_a2->slot == 0) || (stage_type == 2)) {
         wk->pos_x = pl_init_pos_tbl[1] - temp_a1;
     } else {
         wk->pos_x = pl_init_pos_tbl[7] + temp_a1;
@@ -1034,7 +1034,7 @@ static void daimon_pos_set(PLW *wk) {
     PLW *own = wk->owner;
 
     if (stage_type == 1) {
-        if (own->unk_548 == 0) {
+        if (own->slot == 0) {
             wk->pos_x = (s32)(M2C_FIELD(wk, f32 *, 0x54) + (((f32) sw[3] - (f32) sw[0x34 / 2]) / 3.65f));
         } else {
             wk->pos_x = (s32)(M2C_FIELD(wk, f32 *, 0x54) + (((f32) sw[3] - (f32) sw[0x36 / 2]) / 3.65f));

@@ -27,11 +27,11 @@ s32 pshl27_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl27_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
@@ -57,9 +57,9 @@ void pshl27_00_move(PLW *wk) {
     u8 temp_a1_2;
 
     temp_a2 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = temp_a2->opp;
-    if (temp_a1 != temp_a2->unk_001) {
+    if (temp_a1 != temp_a2->char_id) {
         Push_hitck();
         return;
     }
@@ -89,12 +89,12 @@ void pshl27_00_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    wk->unk_144 = 0;
-    wk->unk_146 = wk->unk_144;
+    wk->vital = 0;
+    wk->unk_146 = wk->vital;
     wk->unk_14A[0] = 1;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->strength);
     if (temp_s0->dir == 0) {
         temp_s2 = temp_s0->pos_x;
         wk->pos_x = temp_s2 + fptosi(64.0f * temp_s0->unk_048);
@@ -206,7 +206,7 @@ void pshl27_00_030(PLW *wk) {
     wk->unk_000 = 1;
     wk->unk_14C = 0;
     wk->unk_153 = 0;
-    switch (wk->unk_142) {
+    switch (wk->strength) {
     case 0:
         wk->timer = 0x10;
         break;
@@ -249,7 +249,7 @@ void pshl27_00_031(PLW *wk) {
         wk->timer = tv;
         if ((s16)tv == 0 || (d < 0x20 && d > -0x20)) {
             wk->step += 1;
-            pshl27_char_set(wk, wk->unk_142 + 0xB);
+            pshl27_char_set(wk, wk->strength + 0xB);
             pls27_set(temp_s0, 3, 0);
             pls27_set(temp_s0, 3, 1);
             pls27_set(temp_s0, 3, 2);
@@ -265,7 +265,7 @@ void pshl27_00_032(PLW *wk) {
         wk->step += 1;
         wk->acc_x = -0x2000;
         wk->acc_y = -0x6000;
-        temp_a0 = wk->unk_142;
+        temp_a0 = wk->strength;
         switch (temp_a0) {                          /* irregular */
         case 0:
             wk->vel_x = 0x40000;
@@ -386,11 +386,11 @@ void pshl27_00_042(PLW *wk) {
             if (wk->dir != 0) {
                 if (wk->pos_fx_x < (scroll_work[0x1] + (s32)-0xC00000)) {
                     wk->step += 1;
-                    pshl27_char_set(wk, wk->unk_142 + 0x10);
+                    pshl27_char_set(wk, wk->strength + 0x10);
                 }
             } else if (wk->pos_fx_x > (scroll_work[0x1] + 0xC00000)) {
                 wk->step += 1;
-                pshl27_char_set(wk, wk->unk_142 + 0x10);
+                pshl27_char_set(wk, wk->strength + 0x10);
             }
         } else {
             wk->timer = temp_v1 - 1;
@@ -405,7 +405,7 @@ void pshl27_00_043(PLW *wk) {
         shell_char_move(wk);
         if (wk->frm_03 == 0) {
             wk->step += 1;
-            switch (wk->unk_142) {
+            switch (wk->strength) {
             case 0:
                 wk->timer = 0xA;
                 break;
@@ -500,7 +500,7 @@ void pshl27_00_050(PLW *wk) {
     wk->unk_000 = 1;
     wk->unk_14C = 0;
     wk->unk_153 = 0;
-    temp_v0 = wk->unk_142;
+    temp_v0 = wk->strength;
     switch (temp_v0) {
     case 0:
         wk->timer = 0x1E;
@@ -519,7 +519,7 @@ void pshl27_00_050(PLW *wk) {
     if (wk->dir == 0) {
         wk->vel_x = -wk->vel_x;
     }
-    pshl27_char_set(wk, wk->unk_142 + 0x15);
+    pshl27_char_set(wk, wk->strength + 0x15);
 }
 
 M2C_UNK CpSnd_cw_vo_Req(PLW *, M2C_UNK);
@@ -622,7 +622,7 @@ void pshl27_00_060(PLW *wk) {
     wk->unk_000 = 2;
     wk->unk_14C = 0;
     wk->unk_153 = 0;
-    temp_v1 = wk->unk_142;
+    temp_v1 = wk->strength;
     switch (temp_v1) {
     case 0:
         wk->timer = 0x20;
@@ -641,7 +641,7 @@ void pshl27_00_060(PLW *wk) {
     if (owner->dir == 0) {
         wk->vel_x = -wk->vel_x;
     }
-    pshl27_char_set(wk, wk->unk_142 + 0x1A);
+    pshl27_char_set(wk, wk->strength + 0x1A);
 }
 
 void pshl27_00_061();
@@ -663,7 +663,7 @@ void pshl27_00_061(PLW *wk) {
                 wk->step += 1;
                 wk->unk_000 = 1;
                 wk->timer = 0x78;
-                temp_v1_2 = wk->unk_142;
+                temp_v1_2 = wk->strength;
                 switch (temp_v1_2) {                /* irregular */
                 case 0:
                     wk->vel_x = 0;
@@ -1297,7 +1297,7 @@ static s32 pet_hisyo_ck(PLW *arg0) {
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 3) {
         arg0->unk_022 = 3;
         arg0->step = 0;
-        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->strength = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
         return 1;
     }
     return 0;
@@ -1311,7 +1311,7 @@ static s32 pet_kuretu_ck(PLW *arg0) {
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 4) {
         arg0->unk_022 = 4;
         arg0->step = 0;
-        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->strength = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
         return 1;
     }
     return 0;
@@ -1325,7 +1325,7 @@ static s32 pet_sippu_ck(PLW *arg0) {
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 5) {
         arg0->unk_022 = 5;
         arg0->step = 0;
-        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->strength = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
         arg0->unk_153 = 0;
         arg0->hitstop = 0;
         return 1;
@@ -1355,7 +1355,7 @@ static s32 pet_sp_hisyo_ck(PLW *arg0) {
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 9) {
         arg0->unk_022 = 9;
         arg0->step = 0;
-        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->strength = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
         return 1;
     }
     return 0;
@@ -1367,11 +1367,11 @@ static void pshl27_hosei(PLW *wk) {
 
     temp_v1 = wk->owner->opp;
     if (wk->dir == 0) {
-        temp_v1->pos_x = wk->pos_x + hosei_tbl__734[temp_v1->unk_001].x;
+        temp_v1->pos_x = wk->pos_x + hosei_tbl__734[temp_v1->char_id].x;
     } else {
-        temp_v1->pos_x = wk->pos_x - hosei_tbl__734[temp_v1->unk_001].x;
+        temp_v1->pos_x = wk->pos_x - hosei_tbl__734[temp_v1->char_id].x;
     }
-    temp_v1->pos_y = wk->pos_y - hosei_tbl__734[temp_v1->unk_001].y;
+    temp_v1->pos_y = wk->pos_y - hosei_tbl__734[temp_v1->char_id].y;
 }
 
 extern void (*pshl27_00_die_tbl__742[2])();
@@ -1417,13 +1417,13 @@ void pshl27_01_move(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a2 = temp_v1->opp;
-    if (temp_a1 != temp_v1->unk_001) {
+    if (temp_a1 != temp_v1->char_id) {
         Push_hitck(wk, temp_a1, temp_a2);
         return;
     }
-    if ((u8) temp_a2->unk_1A4 == 0) {
+    if ((u8) temp_a2->super_freeze == 0) {
         pshl27_01_jmp_tbl__762[wk->unk_004](wk, temp_a1, temp_a2);
     }
 }
@@ -1441,12 +1441,12 @@ void pshl27_01_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    wk->unk_144 = 0;
-    wk->unk_146 = wk->unk_144;
+    wk->vital = 0;
+    wk->unk_146 = wk->vital;
     wk->unk_14A[0] = 1;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0x22);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->strength + 0x22);
     wk->disp_flags = 0;
     wk->scale_z_bits = 0x3F800000;
     wk->scale_y_bits = 0x3F800000;

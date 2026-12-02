@@ -12,12 +12,12 @@ __attribute__((weak)) s32 training_nando_check(void) {
     s8 state = M2C_FIELD(Sys, s8 *, 0x110);
     if (mode == 3) {
         if (!state) return 0;
-        player_work[0].unk_1DD = player_work[1].unk_1DD = 16;
-        return player_work[M2C_FIELD(Sys, s8 *, 0x2D) == 1].unk_549;
+        player_work[0].em_level = player_work[1].em_level = 16;
+        return player_work[M2C_FIELD(Sys, s8 *, 0x2D) == 1].is_cpu;
     }
     if (mode == 2 || mode == 7) {
-        player_work[0].unk_1DD = player_work[1].unk_1DD = 16;
-        return player_work[0].unk_549 || player_work[1].unk_549 ? 1 : 0;
+        player_work[0].em_level = player_work[1].em_level = 16;
+        return player_work[0].is_cpu || player_work[1].is_cpu ? 1 : 0;
     }
     return state ? 0 : 1;
 }
@@ -26,7 +26,7 @@ __attribute__((weak)) s32 training_nando_check(void) {
 __attribute__((weak)) s32 nando_check_ck(PLW *wk) {
     if (!training_nando_check()) return 1;
     if (M2C_FIELD(Sys, s8 *, 0x110)) return 1;
-    return wk->unk_549 != 0;
+    return wk->is_cpu != 0;
 }
 
 void nando_calc(s32);
@@ -36,7 +36,7 @@ void nando_calc(s32);
 __attribute__((weak)) void combo_nando(PLW *wk) {
     PLW *opp = wk->opp;
     s8 state;
-    if (nando_check_ck(wk) || wk->unk_184 < 2 || opp->unk_004 != 1 ||
+    if (nando_check_ck(wk) || wk->combo_cnt < 2 || opp->unk_004 != 1 ||
         opp->unk_005) return;
     state = opp->unk_006;
     if (state != 7) return;

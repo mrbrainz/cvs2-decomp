@@ -131,7 +131,7 @@ void demo_play00(void) {
             var_s1->unk_518[0x16] = 0;
             var_s1->unk_518[0x24] = 0;
             M2C_FIELD(var_s1, s16 *, 0x534) = 0;
-            var_s1->unk_548 = (s8) var_s0;
+            var_s1->slot = (s8) var_s0;
             temp_hi = Rnd() % 6U;
             var_s1->unk_518[0x14] = (s8) temp_hi;
             var_s1->unk_1D7[0] = (s8) temp_hi;
@@ -139,9 +139,9 @@ void demo_play00(void) {
                 var_s1->unk_518[0x14] = 3;
                 var_s1->unk_1D7[0] = 3;
             }
-            var_s1->unk_518[0x25] = player_face_type_check((s32) var_s1->unk_548, (s32) var_s1->unk_518[0x14]);
+            var_s1->unk_518[0x25] = player_face_type_check((s32) var_s1->slot, (s32) var_s1->unk_518[0x14]);
             load_tex_player((s32) var_s1);
-            flMeltTransInitialize((s32) (pl_mt + (var_s1->unk_548 * 5)));
+            flMeltTransInitialize((s32) (pl_mt + (var_s1->slot * 5)));
             var_s0 += 1;
             var_s1 += 1;
         } while (var_s0 < 2);
@@ -149,8 +149,8 @@ void demo_play00(void) {
         player_work[1].unk_4C8[0x10] = 2;
         player_work->opp = &player_work[1];
         player_work[1].opp = player_work;
-        player_work->unk_549 = 1;
-        player_work[1].unk_549 = 1;
+        player_work->is_cpu = 1;
+        player_work[1].is_cpu = 1;
         memset((s32) &SystemWork.unk_03B[0xC5], 0, 0x100);
         round_work_init();
         Sys->unk_137[3] = 1;

@@ -34,7 +34,7 @@ void ef_fire_set(PLW *wk) {
         }
         ef->move = (void (*)(struct PLW *))ef_fire_move;
         ef->owner = wk;
-        ef->unk_001 = wk->unk_001;
+        ef->char_id = wk->char_id;
         ef->disp_flags = 1;
         ef->unk_023 = i;
         ef->unk_08D[0] = 0;

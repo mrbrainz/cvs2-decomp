@@ -171,14 +171,14 @@ static void draw_stage(void) {
     if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
         var_s0 = 0;
         if (Sys->unk_03B[0xE0] == 0) {
-            if ((u8) player_work->unk_1A4 != 0) {
+            if ((u8) player_work->super_freeze != 0) {
                 if (player_work->unk_518[0x25] == 0) {
                     var_s0 = 1;
                     goto block_5;
                 }
             } else {
 block_5:
-                if ((u8) player_work[1].unk_1A4 != 0) {
+                if ((u8) player_work[1].super_freeze != 0) {
                     if (player_work[1].unk_518[0x25] == 0) {
                         var_s0 = 1;
                         goto block_8;
@@ -533,9 +533,9 @@ static void draw_playe_name(void) {
             camera_set_on_gauge_grid();
             p = &player_work[0];
             if (p->unk_025 > 7) {
-                name = (u8 *)Sys + p->unk_548 * 8 + 0x1C4;
+                name = (u8 *)Sys + p->slot * 8 + 0x1C4;
             } else {
-                name = player_name_init_tbl + p->unk_001 * 8;
+                name = player_name_init_tbl + p->char_id * 8;
             }
             no2code(name, buf);
             len = strlen(buf);
@@ -547,9 +547,9 @@ static void draw_playe_name(void) {
             FontPut(100.0f, &fp);
             p = &player_work[1];
             if (p->unk_025 > 7) {
-                name = (u8 *)Sys + p->unk_548 * 8 + 0x1C4;
+                name = (u8 *)Sys + p->slot * 8 + 0x1C4;
             } else {
-                name = player_name_init_tbl + p->unk_001 * 8;
+                name = player_name_init_tbl + p->char_id * 8;
             }
             fp.x = (8 - no2code(name, buf)) * 14 + 0x1F0;
             len = strlen(buf);

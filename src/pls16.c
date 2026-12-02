@@ -18,8 +18,8 @@ s32 pls16_set(PLW *arg0, s32 arg1, s32 arg2) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pls16_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
         temp_v0->unk_000 = 1;
@@ -35,7 +35,7 @@ static void pls16_move(PLW *wk) {
     void *temp_a3;
 
     temp_a2 = M2C_FIELD(wk, void **, 0x18);
-    temp_a1 = wk->unk_001;
+    temp_a1 = wk->char_id;
     temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
         Push_work(wk);
@@ -265,7 +265,7 @@ void type03_mov(PLW *wk) {
     u16 temp_a1;
 
     temp_a2 = wk->owner;
-    if ((temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (temp_a2->unk_006 != 8) || (temp_a1 = (u16) temp_a2->unk_200, (temp_a1 != 3))) {
+    if ((temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (temp_a2->unk_006 != 8) || (temp_a1 = (u16) temp_a2->sp_id, (temp_a1 != 3))) {
         wk->unk_004 += 1;
         return;
     }

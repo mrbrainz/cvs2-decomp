@@ -141,9 +141,9 @@ void initialize(void) {
         Sys->unk_000[2] = 2;
         Replay_play_set();
         Sys->unk_000[0x2E] = 1;
-        player_work->unk_548 = 0;
+        player_work->slot = 0;
         player_work->unk_4C8[0x10] = 1;
-        player_work[1].unk_548 = 1;
+        player_work[1].slot = 1;
         player_work[1].unk_4C8[0x10] = 2;
         Sys->unk_03B[0xC9] = 0;
         load_sub(0);
@@ -230,17 +230,17 @@ static M2C_UNK make_enemy_tbl_sub(PLW *wk) {
     s32 m;
 
     for (i = 0; i < 15; i++) {
-        Enemy_seq_work[wk->unk_548][i] = enemy_seq_tbl[i + (u8)wk->unk_518[0x22] * 15];
-        Enemy_seq_work2[wk->unk_548][i] = enemy_seq_tbl[i + (u8)wk->unk_518[0x22] * 15];
+        Enemy_seq_work[wk->slot][i] = enemy_seq_tbl[i + (u8)wk->unk_518[0x22] * 15];
+        Enemy_seq_work2[wk->slot][i] = enemy_seq_tbl[i + (u8)wk->unk_518[0x22] * 15];
     }
     if (Sys->unk_03B[0x13] == 2) {
         for (i = 0; i < 15; i++) {
-            Enemy_seq_work2[wk->unk_548][i] = 0x40;
+            Enemy_seq_work2[wk->slot][i] = 0x40;
         }
         p = (s8 *)Enemy_seq_work2;
         for (j = 0; j < 5; j++) {
             for (k = 0; k < 3; k++) {
-                if ((p + wk->unk_548 * 15)[k] != -1) {
+                if ((p + wk->slot * 15)[k] != -1) {
                     if (k == 2) {
                         if (j == 4) {
                             v = ((u8)wk->unk_518[0x22] & 1) ? 0x2D : 0x2E;
@@ -250,7 +250,7 @@ static M2C_UNK make_enemy_tbl_sub(PLW *wk) {
                     } else {
                         v = em_id_tbl__128[Rnd() % 40U];
                     }
-                    (p + wk->unk_548 * 15)[k] = v;
+                    (p + wk->slot * 15)[k] = v;
                 }
             }
             p += 3;
@@ -258,54 +258,54 @@ static M2C_UNK make_enemy_tbl_sub(PLW *wk) {
     } else {
         for (i = 0; i < 15; i++) {
             if (i % 3 != 0) {
-                Enemy_seq_work2[wk->unk_548][i] = -1;
+                Enemy_seq_work2[wk->slot][i] = -1;
             } else {
-                Enemy_seq_work2[wk->unk_548][i] = 0x40;
+                Enemy_seq_work2[wk->slot][i] = 0x40;
             }
         }
-        Enemy_seq_work2[wk->unk_548][12] = ((u8)wk->unk_518[0x22] & 1) ? 0x2E : 0x2D;
+        Enemy_seq_work2[wk->slot][12] = ((u8)wk->unk_518[0x22] & 1) ? 0x2E : 0x2D;
         for (i = 0; i < 12; i++) {
-            if (Enemy_seq_work2[wk->unk_548][i] != -1) {
+            if (Enemy_seq_work2[wk->slot][i] != -1) {
                 do {
-                    id = same_em_check(em_id_tbl__128[0x28 + Rnd() % 6U], wk->unk_548, 1);
+                    id = same_em_check(em_id_tbl__128[0x28 + Rnd() % 6U], wk->slot, 1);
                 } while (id < 0);
-                Enemy_seq_work2[wk->unk_548][i] = id;
+                Enemy_seq_work2[wk->slot][i] = id;
             }
         }
     }
     m = Sys->unk_03B[0x13];
     if (m == 0) {
         for (i = 0; i < 15; i++) {
-            if (Enemy_seq_work[wk->unk_548][i] != -1) {
-                Enemy_seq_work[wk->unk_548][i] = 0x40;
+            if (Enemy_seq_work[wk->slot][i] != -1) {
+                Enemy_seq_work[wk->slot][i] = 0x40;
             }
         }
     } else if ((s8)m == 1) {
         for (i = 0; i < 15; i++) {
             if (i % 3 != 0) {
-                Enemy_seq_work[wk->unk_548][i] = -1;
+                Enemy_seq_work[wk->slot][i] = -1;
             } else {
-                Enemy_seq_work[wk->unk_548][i] = 0x40;
+                Enemy_seq_work[wk->slot][i] = 0x40;
             }
         }
     } else {
         for (i = 0; i < 15; i++) {
-            Enemy_seq_work[wk->unk_548][i] = 0x40;
+            Enemy_seq_work[wk->slot][i] = 0x40;
         }
     }
     for (i = 0; i < 15; i++) {
-        if (Enemy_seq_work[wk->unk_548][i] != -1) {
+        if (Enemy_seq_work[wk->slot][i] != -1) {
             do {
-                id = same_em_check(em_id_tbl__128[Rnd() % 40U], wk->unk_548, 0);
+                id = same_em_check(em_id_tbl__128[Rnd() % 40U], wk->slot, 0);
             } while (id < 0);
-            Enemy_seq_work[wk->unk_548][i] = id;
+            Enemy_seq_work[wk->slot][i] = id;
         }
     }
     for (i = 0; i < 5; i++) {
-        Groove_seq_work[wk->unk_548][i] = Rnd() % 6U;
+        Groove_seq_work[wk->slot][i] = Rnd() % 6U;
     }
     for (i = 0; i < 5; i++) {
-        Groove_seq_work2[wk->unk_548][i] = Rnd() % 6U;
+        Groove_seq_work2[wk->slot][i] = Rnd() % 6U;
     }
 }
 

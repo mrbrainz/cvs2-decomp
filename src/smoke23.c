@@ -14,7 +14,7 @@ void efct23_smoke_set(void *arg0) {
         temp_v0->unk_000 = 1;
         temp_v0->move = (void (*)(PLW *))smoke23_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 0;
     }
@@ -77,7 +77,7 @@ void smoke23_mov(PLW *wk) {
     u8 *temp_v1;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work(wk);
         return;
     }

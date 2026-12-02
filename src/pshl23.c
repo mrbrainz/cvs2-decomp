@@ -30,11 +30,11 @@ s32 pshl23_set(PLW *arg0, PLW *arg1)
     temp_v0->unk_000 = 1;
     temp_v0->move = pshl23_move;
     temp_v0->owner = arg0;
-    temp_v0->unk_001 = arg0->unk_001;
-    temp_v0->unk_08C = arg0->unk_548;
+    temp_v0->char_id = arg0->char_id;
+    temp_v0->unk_08C = arg0->slot;
     temp_v0->unk_08E = 0;
-    temp_v0->unk_020 = arg0->unk_142;
-    temp_v0->unk_142 = arg0->unk_142;
+    temp_v0->unk_020 = arg0->strength;
+    temp_v0->strength = arg0->strength;
     temp_v0->unk_0AF = arg0->unk_0AF;
     temp_v0->unk_15A = arg0->unk_15A;
     temp_v0->unk_15C = arg0->unk_15C;
@@ -60,7 +60,7 @@ s32 pshl23_set(PLW *arg0, PLW *arg1)
 }
 
 static void pshl23_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -79,8 +79,8 @@ void pshl23_int(PLW *wk) {
     wk->unk_004 += 1;
     wk->unk_002 = 1;
     wk->cd = temp_s0->cd;
-    wk->unk_144 = 0;
-    wk->unk_146 = wk->unk_144;
+    wk->vital = 0;
+    wk->unk_146 = wk->vital;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);

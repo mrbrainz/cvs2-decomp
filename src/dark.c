@@ -19,7 +19,7 @@ void darkness_set(void *arg0) {
         temp_v0->unk_15C = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 1;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, s8 *, 0x14A) = 1;
         temp_v0->unk_024 = 2;

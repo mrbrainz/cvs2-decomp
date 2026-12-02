@@ -26,11 +26,11 @@ s32 pshl14_00_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl14_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
@@ -45,7 +45,7 @@ s32 pshl14_00_set(PLW *arg0, s32 arg1) {
 extern void (*pshl14_jmp_tbl__44[])();
 static void pshl14_move();
 static void pshl14_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -74,8 +74,8 @@ void pshl14_00_int(PLW *wk) {
     wk->unk_156 = 1;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);
-    temp_v1_2 = wk->unk_142;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->strength);
+    temp_v1_2 = wk->strength;
     switch (temp_v1_2) {
     case 0:
         wk->vel_x = 0x30000;
@@ -202,7 +202,7 @@ void pshl14_04_int(PLW *wk) {
     wk->cd = temp_s0->cd;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 4);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->strength + 4);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
     wk->scale_z_bits = 0x3F800000;
@@ -232,7 +232,7 @@ void pshl14_04_mov(PLW *wk) {
     if ((temp_s0->unk_14E == 0) && (pshl_hit_stop_ck() == 0)) {
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
-        } else if ((temp_s0->unk_006 != 7) || ((u16) temp_s0->unk_200 != 2) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
+        } else if ((temp_s0->unk_006 != 7) || ((u16) temp_s0->sp_id != 2) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;
         }
@@ -268,9 +268,9 @@ void pshl14_06_int(PLW *wk) {
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
     sw = temp_s0->unk_3C0;
-    if (wk->unk_142 == 2) {
-        wk->unk_144 = 1;
-        wk->unk_146 = wk->unk_144;
+    if (wk->strength == 2) {
+        wk->vital = 1;
+        wk->unk_146 = wk->vital;
     }
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
@@ -279,9 +279,9 @@ void pshl14_06_int(PLW *wk) {
     temp_v1 = temp_s0->cd->anim;
     temp_v1 = &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)];
     if (wk->unk_020 == 2) {
-        shell_char_set(wk, temp_v1, wk->unk_142 + 7);
+        shell_char_set(wk, temp_v1, wk->strength + 7);
     } else {
-        shell_char_set(wk, temp_v1, wk->unk_142 + 0xA);
+        shell_char_set(wk, temp_v1, wk->strength + 0xA);
     }
     n = sw[0];
     if (n == 1) {
@@ -451,8 +451,8 @@ void pshl14_08_int(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_144 = 1;
-    wk->unk_146 = wk->unk_144;
+    wk->vital = 1;
+    wk->unk_146 = wk->vital;
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
@@ -599,7 +599,7 @@ void pshl14_0a_int(PLW *wk) {
     wk->cd = temp_s0->cd;
     pshl_tbl_set((s32) wk, 0);
     temp_v1 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 0xD);
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->strength + 0xD);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
     wk->scale_z_bits = 0x3F800000;
@@ -688,7 +688,7 @@ void pshl14_02_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
-        } else if ((temp_s0->unk_006 != 7) || ((u16) temp_s0->unk_200 != 0xA) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
+        } else if ((temp_s0->unk_006 != 7) || ((u16) temp_s0->sp_id != 0xA) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;
         }

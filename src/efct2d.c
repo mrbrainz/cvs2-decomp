@@ -15,7 +15,7 @@ void efct2d_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct2d_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;

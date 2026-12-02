@@ -11,7 +11,7 @@ void oricom_atck_ck(PLW *wk) {
     s8 temp_a0;
 
     temp_s0 = wk->opp;
-    if ((wk->unk_549 == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0))) {
+    if ((wk->is_cpu == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0))) {
         temp_a0 = wk->unk_006;
         if ((temp_a0 != 9) && (wk->unk_157 == 0) && (special_req_ck(temp_a0) == 0) && (wk->alpha == 1.0f) && (wk->unk_15E == 0) && (temp_s0->unk_15E == 0) && (pl_atck_ck(wk) == 1)) {
             if (wk->unk_194 != 0) {
@@ -29,7 +29,7 @@ void oricom_jatck_ck(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->opp;
-    if ((wk->unk_549 == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0)) && (special_req_ck() == 0) && (wk->alpha == 1.0f) && (wk->unk_15E == 0) && (temp_s0->unk_15E == 0) && (pl_atck_ck(wk) == 1)) {
+    if ((wk->is_cpu == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0)) && (special_req_ck() == 0) && (wk->alpha == 1.0f) && (wk->unk_15E == 0) && (temp_s0->unk_15E == 0) && (pl_atck_ck(wk) == 1)) {
         if (wk->unk_194 != 0) {
             wk->atck_btn = wk->lever_trg;
         }
@@ -132,7 +132,7 @@ void pls00_mov(PLW *wk) {
         wk->unk_002 = 0;
         return;
     }
-    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->unk_200 != 5)) {
+    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->sp_id != 5)) {
         wk->unk_004 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);

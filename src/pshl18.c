@@ -21,12 +21,12 @@ s32 pshl18_00_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))pshl18_00_move;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) arg0->unk_001;
-        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->char_id = (s8) arg0->char_id;
+        temp_v0->unk_08C = (s8) arg0->slot;
         temp_v0->unk_08E = 0;
         arg0->link = temp_v0;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->strength = (u8) arg0->strength;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
@@ -41,7 +41,7 @@ s32 pshl18_00_set(PLW *arg0, s32 arg1) {
 extern void (*pshl18_00_jmp_tbl__44[])();
 static void pshl18_00_move();
 static void pshl18_00_move(PLW *wk) {
-    if (wk->owner->unk_001 != wk->unk_001) {
+    if (wk->owner->char_id != wk->char_id) {
         Push_hitck();
         return;
     }
@@ -60,14 +60,14 @@ void pshl18_00_int(PLW *wk) {
     wk->unk_155 = 0;
     wk->unk_156 = 0;
     if (wk->unk_020 == 1) {
-        wk->unk_144 = wk->unk_142 + 2;
-        wk->unk_146 = (s16) wk->unk_144;
-        pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
+        wk->vital = wk->strength + 2;
+        wk->unk_146 = (s16) wk->vital;
+        pshl_tbl_set((s32) wk, (wk->strength + 1) & 0xFF);
     } else {
         pshl_tbl_set((s32) wk, 0);
     }
     temp_a3 = temp_s0->cd->anim;
-    shell_char_set(wk, &temp_a3[M2C_FIELD(temp_a3, s32 *, 8)], wk->unk_142 + (wk->unk_020 * 3));
+    shell_char_set(wk, &temp_a3[M2C_FIELD(temp_a3, s32 *, 8)], wk->strength + (wk->unk_020 * 3));
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
     wk->disp_flags = 0;
     wk->scale_z_bits = 0x3F800000;
@@ -100,7 +100,7 @@ void pshl18_00_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
-        } else if (wk->unk_020 == 1 && (temp_s0->unk_006 != 8 || (u16)temp_s0->unk_200 != 1)) {
+        } else if (wk->unk_020 == 1 && (temp_s0->unk_006 != 8 || (u16)temp_s0->sp_id != 1)) {
             wk->unk_004 += 1;
             wk->unk_005 = 0;
             wk->unk_002 = 0;
@@ -122,7 +122,7 @@ void pshl18_00_mov(PLW *wk) {
                     wk->unk_005 = 0;
                     wk->unk_006 = 0;
                     wk->step = 0;
-                    pshl_tbl_set(wk, (wk->unk_142 + 1) & 0xFF);
+                    pshl_tbl_set(wk, (wk->strength + 1) & 0xFF);
                 }
             }
             return;

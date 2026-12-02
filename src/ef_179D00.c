@@ -26,7 +26,7 @@ void ef_piyo_set(PLW *wk) {
         }
         ef->move = ef_piyo_move;
         ef->owner = wk;
-        ef->unk_001 = wk->unk_001;
+        ef->char_id = wk->char_id;
         ef->unk_08C = wk->unk_08C;
         ef->disp_flags = 0x11;
         ef->unk_023 = i;
@@ -110,11 +110,11 @@ static void pos_set(s32 arg0) {
     c = flCos(3.1415927f * (360.0f * *(u16 *)&wk->unk_0AC / 65536.0f) / 180.0f);
     s = flSin(3.1415927f * (360.0f * *(u16 *)&wk->unk_0AC / 65536.0f) / 180.0f);
     if (owner->dir == 0) {
-        wk->vel_y = owner->pos_x + piyo_pos_tbl[owner->unk_001].x;
+        wk->vel_y = owner->pos_x + piyo_pos_tbl[owner->char_id].x;
     } else {
-        wk->vel_y = owner->pos_x - piyo_pos_tbl[owner->unk_001].x;
+        wk->vel_y = owner->pos_x - piyo_pos_tbl[owner->char_id].x;
     }
-    wk->acc_x = owner->pos_y + piyo_pos_tbl[owner->unk_001].y;
+    wk->acc_x = owner->pos_y + piyo_pos_tbl[owner->char_id].y;
     wk->pos_x = (s32)(32.0f * c + (f32)wk->vel_y);
     wk->pos_y = (s32)(6.4f * s + (f32)wk->acc_x);
     wk->unk_024 = owner->unk_024;

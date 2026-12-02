@@ -80,8 +80,8 @@ s32 pls2f_set(PLW *arg0, s32 arg1, s32 arg2) {
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
         M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->slot;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
         M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
         M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (arg0->unk_08B - 1);
@@ -95,7 +95,7 @@ static void pls2f_move(PLW *arg0) {
     void *temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, void **, 0x18);
-    temp_a1 = arg0->unk_001;
+    temp_a1 = arg0->char_id;
     temp_a2 = M2C_FIELD(temp_v1, void **, 0x3B0);
     if (temp_a1 != M2C_FIELD(temp_v1, s8 *, 1)) {
         Push_work(arg0, temp_a1, temp_a2);
@@ -512,7 +512,7 @@ static void type05_pos_set(PLW *wk) {
     own = wk->owner;
     opp = own->opp;
     hit = own->cd->hit;
-    box = (s16 *)(hit + *(s32 *)(hit + *(s32 *)(hit + 0x10) + opp->unk_001 * 4));
+    box = (s16 *)(hit + *(s32 *)(hit + *(s32 *)(hit + 0x10) + opp->char_id * 4));
     box += own->frame->unk_0F[1] * 4;
     wk->dir = opp->dir;
     x = box[0] + (s16)(wk->vel_x >> 16);
@@ -805,7 +805,7 @@ s32 efct2f_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))free_move_002931F0;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 1;
         temp_v0->unk_000 = 1;
@@ -854,7 +854,7 @@ void free_mov_002932F0(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->owner;
-    if (wk->unk_001 != temp_s0->unk_001) {
+    if (wk->char_id != temp_s0->char_id) {
         Push_work();
         return;
     }
@@ -901,7 +901,7 @@ loop_1:
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = ef2f_fire_move;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
         M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
         M2C_FIELD(temp_v0, s8 *, 0x23) = var_s0;
         M2C_FIELD(temp_v0, s8 *, 0x8D) = 0;

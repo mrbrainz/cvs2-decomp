@@ -79,7 +79,7 @@ static void darkness_eff_main(PLW *wk) {
 
     own = wk->owner;
     lnk = wk->link;
-    if (wk->unk_001 != own->unk_001) {
+    if (wk->char_id != own->char_id) {
         Push_work(wk);
         return;
     }

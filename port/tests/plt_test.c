@@ -42,10 +42,10 @@ static void fixture(void) {
         for (j = 0; j < (int)sizeof(pal[i]); j += 2) *(u16 *)&pal[i][j] = (u16)(0x0100 * (i + 1) + j);
         cd[i].unk_00[2] = pal[i];
         wk->cd = &cd[i];
-        wk->unk_548 = i;
+        wk->slot = i;
         wk->opp = &player_work[i ^ 1];
         wk->disp_prio = 2 + i * 4;
-        wk->unk_001 = 1;
+        wk->char_id = 1;
     }
 }
 
@@ -96,10 +96,10 @@ void port_test_plt(int *checks, int *fails) {
         }
     }
 
-    /* unk_15F == 1 -> col 5, timer 4; next frames return the held col while counting down. */
-    fixture(); a->unk_002 = 1; a->unk_15F = 1; plt_move();
+    /* counter_hit == 1 -> col 5, timer 4; next frames return the held col while counting down. */
+    fixture(); a->unk_002 = 1; a->counter_hit = 1; plt_move();
     CHECK(plt_ctr_work[0] == 5 && plt_ctr_work[2] == 4 && plt_ctr_work[3] == 5, "15F: col 5 tm 4");
-    a->unk_15F = 0; plt_move();
+    a->counter_hit = 0; plt_move();
     CHECK(plt_ctr_work[2] == 3 && plt_ctr_work[0] == 5 && plt_ctr_work[3] == 0 && palette_timer == 102, "15F: countdown holds col");
 
     /* 0x1D8 == 1 -> col 6 tm 6; Sys+0x30 == 0x40 clears it. */
@@ -108,7 +108,7 @@ void port_test_plt(int *checks, int *fails) {
     M2C_FIELD(Sys, s8 *, 0x30) = 0;
 
     /* Dual-palette ids (0x2A ...) and pal > 7 sources. */
-    fixture(); a->unk_002 = 1; a->unk_001 = 0x2A; a->unk_025 = 8; M2C_FIELD(a, u8 *, 0x18A) = 2;
+    fixture(); a->unk_002 = 1; a->char_id = 0x2A; a->unk_025 = 8; M2C_FIELD(a, u8 *, 0x18A) = 2;
     for (i = 0; i < 32; i++) ((u8 *)Sys)[0x184 + i] = (u8)(0x40 + i);
     set_calls = 0; plt_move();
     {

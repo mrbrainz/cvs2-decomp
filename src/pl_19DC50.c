@@ -96,7 +96,7 @@ void pl_wait(PLW *wk) {
     temp_v1 = Sys->unk_03B[4];
     if (temp_v1 != 0) {
         if ((s8)temp_v1 > 0) {
-            if (wk->unk_548 == 1) {
+            if (wk->slot == 1) {
                 var_v0 = 0x198;
             } else {
                 var_v0 = 0x32;
@@ -115,13 +115,13 @@ void pl_wait(PLW *wk) {
             fa_wk_4D2->v = (s16) (fa_wk_4D2->v & 3);
         }
         fa_wk_4D0->v = (s16) (fa_wk_4D0->v - 1);
-        if (wk->unk_548 == 1) {
+        if (wk->slot == 1) {
             var_v0 = 0x175;
         } else {
             var_v0 = 0xF;
         }
         GTrPrint((s16)var_v0, Sys->unk_03B[0xD8], 9, anon_141_003CC710);
-        if (*(u16 *)((u8 *)Psw + ((wk->unk_548 & 1) * 0x14)) & 0x8000) {
+        if (*(u16 *)((u8 *)Psw + ((wk->slot & 1) * 0x14)) & 0x8000) {
             to_game_init(wk);
             to_attend_sub(wk);
         }
@@ -190,7 +190,7 @@ void pl_continue(PLW *wk) {
     if (Sys->unk_000[0x2E] != 0 || Sys->unk_032 != 0 || CS_Pause_Work.unk_00 != 0) {
         return;
     }
-    if (wk->unk_548 == 1) {
+    if (wk->slot == 1) {
         x = 0x1AD;
     } else {
         x = 0x47;
@@ -206,7 +206,7 @@ void pl_continue(PLW *wk) {
         return;
     }
     GTrPrint((s16)x, Sys->unk_03B[0xD8], 9, anon_229_003CC728, wk->unk_4D0 - 1);
-    if (*(u16 *)((u8 *)Psw + ((wk->unk_548 & 1) * 0x14)) & 0x8000) {
+    if (*(u16 *)((u8 *)Psw + ((wk->slot & 1) * 0x14)) & 0x8000) {
         to_continue_init(wk);
         to_attend_sub(wk);
         CpSnd_na_vo_Req(0x7C, 8);
@@ -215,7 +215,7 @@ void pl_continue(PLW *wk) {
         CpSnd_sl_vo_Req(7, 8, 0);
         sdStreamStopN();
     }
-    if (wk->unk_4D0 < 9 && wk->unk_4D0 != 0 && wk->unk_4C8[4] == 2 && (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) & 0x770)) {
+    if (wk->unk_4D0 < 9 && wk->unk_4D0 != 0 && wk->unk_4C8[4] == 2 && (*(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14)) & 0x770)) {
         wk->unk_4D0 -= 1;
     }
     if (wk->unk_4D0 == 0) {
@@ -325,7 +325,7 @@ void pl_entry_mv(PLW *wk) {
         return;
     }
     pl_entry_jp__292[wk->unk_4C8[6]](wk);
-    if (wk->unk_548 == 1) {
+    if (wk->slot == 1) {
         x = 0x1AD;
     } else {
         x = 0x47;
@@ -505,7 +505,7 @@ void pl_entry_mv00(PLW *wk) {
     if (name_time_limit(wk) != 0) {
         return;
     }
-    temp_a0 = *(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14));
+    temp_a0 = *(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14));
     if (temp_a0 & 0x770) {
         *(s16 *)wk->unk_4D2 += 0x12C;
         ne_flash_reset(wk);
@@ -532,17 +532,17 @@ void pl_entry_mv00(PLW *wk) {
             }
         }
     } else {
-        if ((temp_a0 & 3) || (*(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) & 3)) {
+        if ((temp_a0 & 3) || (*(u16 *)((u8 *)&Psw[8] + ((wk->slot & 1) * 0x14)) & 3)) {
             ne_flash_reset(wk);
         } else {
             ne_flash_sub(wk);
         }
-        if (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) == 2 || *(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) == 2) {
+        if (*(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14)) == 2 || *(u16 *)((u8 *)&Psw[8] + ((wk->slot & 1) * 0x14)) == 2) {
             CpSnd_cm_sd_Req(0x9A, 8);
             *(s16 *)&wk->unk_4D2[2] += 1;
             *(s16 *)&wk->unk_4D2[2] = (*(s16 *)&wk->unk_4D2[2] + 50) % 50;
         }
-        if (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) == 1 || *(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) == 1) {
+        if (*(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14)) == 1 || *(u16 *)((u8 *)&Psw[8] + ((wk->slot & 1) * 0x14)) == 1) {
             CpSnd_cm_sd_Req(0x9A, 8);
             *(s16 *)&wk->unk_4D2[2] -= 1;
             *(s16 *)&wk->unk_4D2[2] = (*(s16 *)&wk->unk_4D2[2] + 50) % 50;
@@ -558,7 +558,7 @@ void pl_entry_mv01(PLW *wk) {
     if (name_time_limit(wk) != 0) {
         return;
     }
-    temp_a0 = *(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14));
+    temp_a0 = *(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14));
     if (temp_a0 & 0x770) {
         ne_flash_reset(wk);
         if (M2C_FIELD(wk, s16 *, 0x4D4) != 0) {
@@ -575,16 +575,16 @@ void pl_entry_mv01(PLW *wk) {
         CpSnd_cm_sd_Req(0x92, 8);
         return;
     }
-    if ((temp_a0 & 3) || (*(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) & 3)) {
+    if ((temp_a0 & 3) || (*(u16 *)((u8 *)&Psw[8] + ((wk->slot & 1) * 0x14)) & 3)) {
         ne_flash_reset(wk);
     } else {
         ne_flash_sub(wk);
     }
-    if (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) == 2 || *(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) == 2) {
+    if (*(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14)) == 2 || *(u16 *)((u8 *)&Psw[8] + ((wk->slot & 1) * 0x14)) == 2) {
         CpSnd_cm_sd_Req(0x9A, 8);
         M2C_FIELD(wk, s16 *, 0x4D4) += 1;
     }
-    if (*(u16 *)((u8 *)&Psw[2] + ((wk->unk_548 & 1) * 0x14)) == 1 || *(u16 *)((u8 *)&Psw[8] + ((wk->unk_548 & 1) * 0x14)) == 1) {
+    if (*(u16 *)((u8 *)&Psw[2] + ((wk->slot & 1) * 0x14)) == 1 || *(u16 *)((u8 *)&Psw[8] + ((wk->slot & 1) * 0x14)) == 1) {
         CpSnd_cm_sd_Req(0x9A, 8);
         M2C_FIELD(wk, s16 *, 0x4D4) -= 1;
     }
@@ -672,14 +672,14 @@ void pl_over(PLW *wk) {
 
     fa_wk_4D2 = (void *)wk;
     fa_wk_4D0 = (void *)wk;
-    if (wk->unk_548 == 1) {
+    if (wk->slot == 1) {
         var_v0 = 0x1B4;
     } else {
         var_v0 = 0x4E;
     }
     GTrPrint((s16)var_v0, Sys->unk_03B[0xD8], 9, anon_552_003CC740);
     fa_wk_4D0->v = (s16) (fa_wk_4D0->v - 1);
-    if ((fa_wk_4D0->v == 0) || (*(u16 *)((u8 *)Psw + ((wk->unk_548 & 1) * 0x14)) & 0x8000)) {
+    if ((fa_wk_4D0->v == 0) || (*(u16 *)((u8 *)Psw + ((wk->slot & 1) * 0x14)) & 0x8000)) {
         wk->unk_4B3[0x19] = 0;
         wk->unk_4B3[0x1A] = 0;
         fa_wk_4D0->v = 0;
@@ -708,10 +708,10 @@ void to_game_init(PLW *wk) {
     wk->unk_518[0x2C] = 0;
     wk->unk_518[0x2D] = 0;
     wk->unk_546 = 0;
-    Sys->unk_13F[0xB + wk->unk_548] = 0;
-    Sys->unk_13F[0xD + wk->unk_548] = 0;
-    Sys->unk_13F[0x3D + wk->unk_548] = 0;
-    Sys->unk_13F[0x3B + wk->unk_548] = 0;
+    Sys->unk_13F[0xB + wk->slot] = 0;
+    Sys->unk_13F[0xD + wk->slot] = 0;
+    Sys->unk_13F[0x3D + wk->slot] = 0;
+    Sys->unk_13F[0x3B + wk->slot] = 0;
     BossModeCk(wk);
 }
 

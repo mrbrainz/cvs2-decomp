@@ -77,8 +77,8 @@ void stage_init(void) {
     Sys->unk_03B[0xD6] = -1;
     round_work_init();
     i = 1;
-    player_work[0].unk_549 = i;
-    player_work[1].unk_549 = i;
+    player_work[0].is_cpu = i;
+    player_work[1].is_cpu = i;
     player_work[0].unk_53E = 0;
     player_work[1].unk_53E = 0;
     v = Sys->unk_03B[0xC8];
@@ -105,24 +105,24 @@ void stage_init(void) {
     if (Sys->unk_03B[0xB] == 3) {
         Sys->unk_03B[0xD5] = 1;
         if (CS_Train_Work.unk_00[2] != 3) {
-            player_work[0].unk_549 = 0;
-            player_work[1].unk_549 = 0;
+            player_work[0].is_cpu = 0;
+            player_work[1].is_cpu = 0;
         } else {
             Sys->unk_03B[0xC8] = Sys->unk_000[0x2C];
         }
     }
     if (Sys->unk_03B[0xC8] & 1) {
-        player_work[0].unk_549 = 0;
+        player_work[0].is_cpu = 0;
     }
     if (Sys->unk_03B[0xC8] & 2) {
-        player_work[1].unk_549 = 0;
+        player_work[1].is_cpu = 0;
     }
     if (Sys->unk_03B[0xB] == 2) {
         if (CS_Option_Work.unk_40[2] != 0) {
-            player_work[0].unk_549 = 1;
+            player_work[0].is_cpu = 1;
         }
         if (CS_Option_Work.unk_40[3] != 0) {
-            player_work[1].unk_549 = 1;
+            player_work[1].is_cpu = 1;
         }
     }
     v = Sys->unk_03B[0xB];
@@ -412,7 +412,7 @@ void body_load(void) {
             } else {
                 load_player(var_s1);
             }
-            flMeltTransInitialize(pl_mt + (var_s1->unk_548 * 5));
+            flMeltTransInitialize(pl_mt + (var_s1->slot * 5));
             var_s0 += 1;
             var_s1 += 1;
         } while (var_s0 < 2);
@@ -566,7 +566,7 @@ void body_round(void) {
                 if (((u8) player_work->unk_1B4[0] == 0) && ((u8) player_work[1].unk_1B4[0] == 0)) {
                     Sys->unk_000[5] += 1;
                     M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
-                    if (((player_work->unk_549 == 0) || ((player_work->unk_001 != 0x2D) && (player_work->unk_001 != 0x2E))) && ((player_work[1].unk_549 == 0) || ((player_work[1].unk_001 != 0x2D) && (player_work[1].unk_001 != 0x2E)))) {
+                    if (((player_work->is_cpu == 0) || ((player_work->char_id != 0x2D) && (player_work->char_id != 0x2E))) && ((player_work[1].is_cpu == 0) || ((player_work[1].char_id != 0x2D) && (player_work[1].char_id != 0x2E)))) {
                         dm09_round_set();
                         M2C_FIELD(Sys, s16 *, 0xE) = 0x78;
                     } else if (Sys->unk_03B[0xC6] == 0) {
@@ -595,9 +595,9 @@ block_37:
                     M2C_FIELD(Sys, s16 *, 0xE) = temp_v0_3;
                     if (((s16) temp_v0_3 == 0) && ((Sys->unk_000[4] += 1, Sys->unk_000[5] = 0, Sys->unk_13E = 0, (Sys->unk_03B[0xC6] == 0)) || (sdStreamErrorCk() != 0)) && (stage_type != 8)) {
                         if (stage_type == 9) {
-                            if ((player_work->unk_001 == 0x2D) || (player_work[1].unk_001 == 0x2D)) {
+                            if ((player_work->char_id == 0x2D) || (player_work[1].char_id == 0x2D)) {
                                 CpSnd_stream_play(9);
-                            } else if ((player_work->unk_001 == 0x2E) || (player_work[1].unk_001 == 0x2E)) {
+                            } else if ((player_work->char_id == 0x2E) || (player_work[1].char_id == 0x2E)) {
                                 CpSnd_stream_play(0xA);
                             } else {
                                 CpSnd_stream_play((u8)((Rnd() & 1) + 9));
@@ -825,18 +825,18 @@ void body_score(void) {
         SignBoardSet(Sys->unk_03B[0xD6], 0);
         if (Sys->unk_03B[0xB] == 1) {
             for (i = 0; i < 2; i++) {
-                *(s16 *)&player_work[i].unk_518[0x1C] = player_work[i].unk_1E2;
+                *(s16 *)&player_work[i].unk_518[0x1C] = player_work[i].sp_gauge;
                 if (Sys->unk_03B[0xD6] == i) {
                     player_work[i].unk_54B[0] |= 0x10;
                     *(s16 *)&player_work[i].unk_518[0x26] = recover_hp_calc_s(&player_work[i]);
-                    *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].unk_144 + *(s16 *)&player_work[i].unk_518[0x26];
-                    if (*(s16 *)&player_work[i].unk_518[0x1E] > player_work[i].unk_148) {
-                        *(s16 *)&player_work[i].unk_518[0x26] = player_work[i].unk_148 - player_work[i].unk_144;
-                        *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].unk_148;
+                    *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].vital + *(s16 *)&player_work[i].unk_518[0x26];
+                    if (*(s16 *)&player_work[i].unk_518[0x1E] > player_work[i].vital_max) {
+                        *(s16 *)&player_work[i].unk_518[0x26] = player_work[i].vital_max - player_work[i].vital;
+                        *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].vital_max;
                     }
                 } else {
                     player_work[i].unk_54B[0] &= ~0x10;
-                    *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].unk_148;
+                    *(s16 *)&player_work[i].unk_518[0x1E] = player_work[i].vital_max;
                     *(s16 *)&player_work[i].unk_518[0x26] = 0;
                     *(s16 *)&player_work[i].unk_518[0x1C] = 0;
                 }
@@ -1082,7 +1082,7 @@ void body_exit(void) {
                 p2->unk_518[0x17] += 1;
             }
         }
-        if (Sys->unk_03B[0xD5] != 0 || player_work[Sys->unk_03B[0xD6]].unk_549 != 0 || Sys->unk_13F[7] == 0) {
+        if (Sys->unk_03B[0xD5] != 0 || player_work[Sys->unk_03B[0xD6]].is_cpu != 0 || Sys->unk_13F[7] == 0) {
             Sys->unk_13F[6] = 0;
         }
         Sys->unk_03B[0xE3] = 0;
@@ -1110,12 +1110,12 @@ block_31:;
     w = player_work;
     for (i = 0; i < 2; i++) {
         if (Sys->unk_03B[0xB] != 1) {
-            *(s16 *)&w->unk_518[0x1C] = w->unk_1E2;
+            *(s16 *)&w->unk_518[0x1C] = w->sp_gauge;
             if (Sys->unk_03B[0xD6] == i) {
-                *(s16 *)&w->unk_518[0x1E] = w->unk_144;
+                *(s16 *)&w->unk_518[0x1E] = w->vital;
                 *(s16 *)&w->unk_518[0x26] = recover_hp_calc();
             } else {
-                *(s16 *)&w->unk_518[0x1E] = w->unk_148;
+                *(s16 *)&w->unk_518[0x1E] = w->vital_max;
                 *(s16 *)&w->unk_518[0x26] = 0;
             }
         }
@@ -1364,7 +1364,7 @@ static void game_move_sub(void) {
         ScrollMainMove();
         camera_move(1);
         fog_move();
-        if (((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0) {
+        if (((u8) player_work->super_freeze | (u8) player_work[1].super_freeze) == 0) {
             stage_set_move();
             Hitck_move(0x80);
             Work_move(1);
@@ -1401,7 +1401,7 @@ static void game_round_end_ck(void) {
     s16 temp_v1;
     s16 temp_v1_2;
 
-    if ((Sys->unk_033[6] != 3) && (M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0)) {
+    if ((Sys->unk_033[6] != 3) && (M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->super_freeze | (u8) player_work[1].super_freeze) == 0)) {
         temp_v1 = M2C_FIELD(Sys, s16 *, 0x10E) - 1;
         M2C_FIELD(Sys, s16 *, 0x10E) = temp_v1;
         if ((s16) temp_v1 < 0) {
@@ -1420,7 +1420,7 @@ static void game_round_end_ck(void) {
     if (M2C_FIELD(Sys, s32 *, 0x15C) < 0) {
         M2C_FIELD(Sys, s32 *, 0x15C) = 0x7FFFFFFF;
     }
-    if ((player_work->unk_144 < 0) || (player_work[1].unk_144 < 0)) {
+    if ((player_work->vital < 0) || (player_work[1].vital < 0)) {
         Sys->unk_03B[0xCC] = 1;
         Sys->unk_13E = 1;
     }
@@ -1438,16 +1438,16 @@ M2C_UNK game_round_next(void) {
 
     p1 = &player_work[0];
     p2 = &player_work[1];
-    r1 = player_work[0].unk_144 * 100 / player_work[0].unk_148;
-    v2 = p2->unk_144;
-    r2 = v2 * 100 / p2->unk_148;
-    if (player_work[0].unk_144 < 0) {
+    r1 = player_work[0].vital * 100 / player_work[0].vital_max;
+    v2 = p2->vital;
+    r2 = v2 * 100 / p2->vital_max;
+    if (player_work[0].vital < 0) {
         r1 = -1;
     }
     if (v2 < 0) {
         r2 = -1;
     }
-    if (p1->unk_144 < 0 && v2 < 0) {
+    if (p1->vital < 0 && v2 < 0) {
         p1->unk_17C[4] = -1;
         p2->unk_17C[4] = -1;
         Sys->unk_03B[0xD6] = -1;
@@ -1608,23 +1608,23 @@ static void pl_hp_recover(void) {
     wk = player_work;
     for (i = 0; i < 2; i++, wk++) {
         mode = Sys->unk_03B[0xB];
-        if (mode == 1 && wk->unk_549 != 0) {
+        if (mode == 1 && wk->is_cpu != 0) {
             continue;
         }
         if (mode == 2 || mode == 7) {
             max = *(s16 *)&wk->unk_518[0];
         } else {
-            max = wk->unk_148;
+            max = wk->vital_max;
         }
         if (*(s16 *)&wk->unk_518[0x26] != 0) {
-            if (wk->unk_144 != max) {
-                wk->unk_144 += 100;
+            if (wk->vital != max) {
+                wk->vital += 100;
                 *(s16 *)&wk->unk_518[0x26] -= 100;
                 if (Sys->unk_03B[0xB] != 5 && *(s16 *)&wk->unk_518[0x26] < 0) {
                     *(s16 *)&wk->unk_518[0x26] = 0;
                 }
-                if (max < wk->unk_144) {
-                    wk->unk_144 = max;
+                if (max < wk->vital) {
+                    wk->vital = max;
                     *(s16 *)&wk->unk_518[0x26] = 0;
                 }
             } else {
@@ -1865,7 +1865,7 @@ void next_stage_set(PLW *wk) {
         stage_type = 0xA;
         return;
     }
-    if ((Sys->unk_000[1] != 1 || Sys->unk_000[2] != 1) && wk->unk_549 != 0) {
+    if ((Sys->unk_000[1] != 1 || Sys->unk_000[2] != 1) && wk->is_cpu != 0) {
         return;
     }
     em = wk->opp;
@@ -1879,16 +1879,16 @@ void next_stage_set(PLW *wk) {
     if (lv < 5) {
     stage_type = stage_seq_tbl[lv + (u8)wk->unk_518[0x20] * 5];
     if (wk->unk_518[2] == 0) {
-        em->unk_518[0x14] = Groove_seq_work[wk->unk_548][lv];
+        em->unk_518[0x14] = Groove_seq_work[wk->slot][lv];
     } else {
-        em->unk_518[0x14] = Groove_seq_work2[wk->unk_548][lv];
+        em->unk_518[0x14] = Groove_seq_work2[wk->slot][lv];
     }
-    em->unk_518[0x25] = player_face_type_check(em->unk_548, em->unk_518[0x14]);
+    em->unk_518[0x25] = player_face_type_check(em->slot, em->unk_518[0x14]);
     for (i = 0; i < 3; i++) {
         if (wk->unk_518[2] == 0) {
-            em->unk_518[4 + i] = Enemy_seq_work[wk->unk_548][lv][i];
+            em->unk_518[4 + i] = Enemy_seq_work[wk->slot][lv][i];
         } else {
-            em->unk_518[4 + i] = Enemy_seq_work2[wk->unk_548][lv][i];
+            em->unk_518[4 + i] = Enemy_seq_work2[wk->slot][lv][i];
         }
         em->unk_518[0xC + i] = i;
         em->unk_518[8 + i] = 0;
@@ -1918,7 +1918,7 @@ void next_stage_set(PLW *wk) {
         if (Sys->unk_03B[0x13] != 0) {
             em->unk_518[0x10 + j] = 1;
         }
-        em->unk_518[8 + j] = Pl_color_set(em->unk_548, j);
+        em->unk_518[8 + j] = Pl_color_set(em->slot, j);
         p++;
     }
     if (wk->unk_518[2] == 0) {
@@ -2038,7 +2038,7 @@ void oder_sel_sub(PLW *wk) {
             if (Sys->unk_03B[0x1E] != 0) {
                 load_req_player(wk, wk->unk_518[4 + wk->unk_518[0xC]], 0);
             }
-            Sys->unk_000[6] |= 1 << wk->unk_548;
+            Sys->unk_000[6] |= 1 << wk->slot;
             ((OderWork *)&wk->unk_490)->step = 3;
             goto finish;
         }
@@ -2058,27 +2058,27 @@ void oder_sel_sub(PLW *wk) {
             }
             goto finish;
         }
-        bit = 1 << wk->unk_548;
+        bit = 1 << wk->slot;
         if ((Sys->unk_03B[0xC8] & bit) && wk->unk_518[0x15] != 1) {
             if (Sys->unk_03B[0xB] != 2) {
                 break;
             }
-            if (wk->unk_549 == 0) {
+            if (wk->is_cpu == 0) {
                 break;
             }
         }
         M2C_FIELD(Sys, s16 *, 0x16) |= bit;
         Dm03_set10(wk);
-        CpSnd_cm_sd_Req((u8)(wk->unk_548 + 0x78), 8);
+        CpSnd_cm_sd_Req((u8)(wk->slot + 0x78), 8);
         if (Sys->unk_03B[0x1E] != 0) {
             load_req_player(wk, wk->unk_518[4], 0);
         }
         goto finish;
     case 1:
         if (wk->unk_4EC[2] & 0x8000) {
-            M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->unk_548;
+            M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->slot;
             Dm03_set10(wk);
-            CpSnd_cm_sd_Req((u8)(wk->unk_548 + 0x78), 8);
+            CpSnd_cm_sd_Req((u8)(wk->slot + 0x78), 8);
             if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->n == 0) {
                 load_req_player(wk, wk->unk_518[4], 0);
             }
@@ -2092,11 +2092,11 @@ void oder_sel_sub(PLW *wk) {
             if (((OderWork *)&wk->unk_490)->sel[(s8)r] < 0) {
                 break;
             }
-            CpSnd_cm_sd_Req((u8)(wk->unk_548 + 0x78), 8);
+            CpSnd_cm_sd_Req((u8)(wk->slot + 0x78), 8);
             Dm03_set10(wk);
             ((OderWork *)&wk->unk_490)->step++;
             ((OderWork *)&wk->unk_490)->wait = 0x10;
-            M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->unk_548;
+            M2C_FIELD(Sys, s16 *, 0x16) |= 1 << wk->slot;
             if (Sys->unk_03B[0x1E] != 0 && ((OderWork *)&wk->unk_490)->n == 0) {
                 load_req_player(wk, wk->unk_518[4 + (s8)r], 0);
             }
@@ -2115,7 +2115,7 @@ void oder_sel_sub(PLW *wk) {
             for (i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
                 wk->unk_518[0xC + i] = ((OderWork *)&wk->unk_490)->ord[i];
             }
-            Sys->unk_000[6] |= 1 << wk->unk_548;
+            Sys->unk_000[6] |= 1 << wk->slot;
             ((OderWork *)&wk->unk_490)->step = 3;
             break;
         }
@@ -2132,7 +2132,7 @@ void oder_sel_sub(PLW *wk) {
         for (i = 0; i < ((OderWork *)&wk->unk_490)->max; i++) {
             wk->unk_518[0xC + i] = ((OderWork *)&wk->unk_490)->ord[i];
         }
-        Sys->unk_000[6] |= 1 << wk->unk_548;
+        Sys->unk_000[6] |= 1 << wk->slot;
         ((OderWork *)&wk->unk_490)->step = 3;
         if (Sys->unk_03B[0xB] == 5) {
             com_load_set(1);
@@ -2355,13 +2355,13 @@ M2C_UNK edit_player_set(PLW *wk) {
             name = PlayerName + (c * 8);
             break;
         case 7:
-            idx = n + wk->unk_548 * 3;
+            idx = n + wk->slot * 3;
             col = ReplayWork.v_u8 + (idx << 5) + 0x32;
             name = ReplayWork.v_u8 + (idx * 8) + 0xF2;
             break;
         }
-        memcpy((u8 *)Sys + (wk->unk_548 << 5) + 0x184, col, 0x20);
-        memcpy((u8 *)Sys + (wk->unk_548 * 8) + 0x1C4, name, 8);
+        memcpy((u8 *)Sys + (wk->slot << 5) + 0x184, col, 0x20);
+        memcpy((u8 *)Sys + (wk->slot * 8) + 0x1C4, name, 8);
     }
 }
 
@@ -2382,7 +2382,7 @@ static void pl_gauge_recover(s32 arg0) {
         return;
     }
     super_calc(temp_s0, 1);
-    if (temp_s0->unk_208 == 0) {
+    if (temp_s0->max_timer == 0) {
         sp_gauge_up(temp_s0);
     }
 }
@@ -2397,7 +2397,7 @@ void training_check(void) {
     for (i = 0; i < 2; i++, var_s1++) {
         temp_a2 = M2C_FIELD(&Sys->unk_000[i], s8 *, 0x130);
         if (temp_a2 == 2) {
-            if ((M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0)) {
+            if ((M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->super_freeze | (u8) player_work[1].super_freeze) == 0)) {
                 pl_gauge_recover(i);
             } else {
                 goto block_6;
@@ -2405,7 +2405,7 @@ void training_check(void) {
         } else {
 block_6:
             if (temp_a2 == 3) {
-                temp_v1 = var_s1->unk_1E9;
+                temp_v1 = var_s1->groove;
                 switch (temp_v1) {
                 case -1:
                     break;
@@ -2421,7 +2421,7 @@ block_6:
 block_13:
                         super_calc(var_s1, 0x90);
                         if (var_s1->unk_15A > 1) {
-                            var_s1->unk_15A = var_s1->unk_1E2;
+                            var_s1->unk_15A = var_s1->sp_gauge;
                             var_s1->unk_23A = 3;
                         }
                     }
@@ -2430,30 +2430,30 @@ block_13:
                     super_calc(var_s1, 0xC0);
                     break;
                 case 3:
-                    if ((var_s1->unk_144 >= 0) && (var_s1->unk_1E2 != 0x64)) {
+                    if ((var_s1->vital >= 0) && (var_s1->sp_gauge != 0x64)) {
                         super_calc(var_s1, 0x64);
                         sp_gauge_up(var_s1);
                     }
                     break;
                 case 4:
-                    if (var_s1->unk_208 == 0) {
+                    if (var_s1->max_timer == 0) {
                         super_calc(var_s1, 0xD8);
-                    } else if (var_s1->unk_1E2 < 0xD8) {
-                        var_s1->unk_1E2 = 0xD8;
+                    } else if (var_s1->sp_gauge < 0xD8) {
+                        var_s1->sp_gauge = 0xD8;
                         pl_gauge_max_sd((s32) var_s1);
                         pl_n_stock_sd(var_s1);
                     }
                     break;
                 case 5:
-                    if ((var_s1->unk_144 >= 0) && (var_s1->unk_1E2 != 0x48)) {
+                    if ((var_s1->vital >= 0) && (var_s1->sp_gauge != 0x48)) {
                         super_calc(var_s1, 0x48);
                         sp_gauge_up(var_s1);
                     }
                     break;
                 }
-                var_s1->unk_556 = 0;
+                var_s1->gauge_delay = 0;
             } else {
-                var_s1->unk_556 = 0;
+                var_s1->gauge_delay = 0;
             }
         }
     }

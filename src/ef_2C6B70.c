@@ -13,8 +13,8 @@ s32 ef_jmp_set(PLW *arg0) {
     if (var_v0 != 0) {
         M2C_FIELD(var_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_dash_move;
         M2C_FIELD(var_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(var_v0, s8 *, 1) = (s8) arg0->unk_001;
-        M2C_FIELD(var_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(var_v0, s8 *, 1) = (s8) arg0->char_id;
+        M2C_FIELD(var_v0, s8 *, 0x8C) = (s8) arg0->slot;
         M2C_FIELD(var_v0, s32 *, 0x28) = 0x10;
         M2C_FIELD(var_v0, s8 *, 0x20) = 0;
         M2C_FIELD(var_v0, u8 *, 0x21) = 0xCDU;
@@ -36,8 +36,8 @@ s32 ef_jmp_set(PLW *arg0) {
         if (var_v0 != 0) {
             M2C_FIELD(var_v0, M2C_UNK **, 0x10) = (void *)ef_jmp_move;
             M2C_FIELD(var_v0, PLW **, 0x18) = arg0;
-            M2C_FIELD(var_v0, s8 *, 1) = (s8) arg0->unk_001;
-            M2C_FIELD(var_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+            M2C_FIELD(var_v0, s8 *, 1) = (s8) arg0->char_id;
+            M2C_FIELD(var_v0, s8 *, 0x8C) = (s8) arg0->slot;
             M2C_FIELD(var_v0, s32 *, 0x28) = 0x10;
             M2C_FIELD(var_v0, s8 *, 0x20) = 0;
             M2C_FIELD(var_v0, s8 *, 0x23) = 0;
@@ -67,7 +67,7 @@ static void ef_jmp_set2(PLW *arg0) {
         temp_v0->p.move = (void (*)(PLW *))ef_jmp_move2;
         temp_v0->p.owner = arg0;
         temp_v0->p.link = arg0->owner;
-        temp_v0->p.unk_001 = arg0->unk_001;
+        temp_v0->p.char_id = arg0->char_id;
         temp_v0->p.unk_08C = arg0->unk_08C;
         temp_v0->p.disp_flags = 0x10;
         temp_v0->p.unk_020 = 0;
@@ -214,7 +214,7 @@ s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_dash_move;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        fa_temp_v0_1->v = (s8) arg0->unk_001;
+        fa_temp_v0_1->v = (s8) arg0->char_id;
         fa_temp_v0_8C->v = (s8) arg0->unk_08C;
         fa_temp_v0_28->v = 0x11;
         if (arg1 == 0) {
@@ -289,7 +289,7 @@ s32 ef_smoke_attack_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_at_move;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->char_id;
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_08C;
         M2C_FIELD(temp_v0, s32 *, 0x28) = 0x11;
         M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) arg0->dir;
@@ -319,7 +319,7 @@ static void ef_smoke_at_move(PLW *wk) {
         wk->unk_002 = 1;
         /* fallthrough */
     case 1:
-        if (wk->unk_001 != o->unk_001) {
+        if (wk->char_id != o->char_id) {
             wk->unk_004 = 3;
             wk->unk_002 = 0;
             break;
@@ -339,7 +339,7 @@ static void ef_smoke_at_move(PLW *wk) {
         wk->unk_02C = model_work + 0x20;
         break;
     case 2:
-        if (wk->unk_001 != o->unk_001) {
+        if (wk->char_id != o->char_id) {
             wk->unk_004 = 3;
             wk->unk_002 = 0;
             break;
@@ -372,7 +372,7 @@ void ef_back_dust_set(PLW *arg0) {
     }
     wk->move = (void (*)(PLW *))ef_smoke_dash_move;
     wk->owner = arg0;
-    wk->unk_001 = arg0->unk_001;
+    wk->char_id = arg0->char_id;
     wk->unk_08C = arg0->unk_08C;
     wk->disp_flags = 0x11;
     wk->dir = arg0->dir;

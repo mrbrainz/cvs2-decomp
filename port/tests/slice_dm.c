@@ -186,14 +186,14 @@ static void setup(int lv) {
     memset(&ab, 0, sizeof(ab));
     vital_total[0] = vital_total[1] = 0;
     dm_calc_flag = 0; dm_buff = 0;
-    a->unk_548 = 0; d->unk_548 = 1;
+    a->slot = 0; d->slot = 1;
     a->opp = d; d->opp = a;
     a->unk_003 = d->unk_003 = 0xFF;       /* not a shell (at_shl_ck) */
-    a->unk_1DD = d->unk_1DD = 16;
+    a->em_level = d->em_level = 16;
     a->unk_15C = d->unk_15C = 1;          /* x1 */
-    a->unk_1E9 = d->unk_1E9 = -1;         /* no groove modifier */
-    a->unk_001 = d->unk_001 = 0;          /* Ryu */
-    a->unk_144 = a->unk_148 = d->unk_144 = d->unk_148 = 14400;
+    a->groove = d->groove = -1;         /* no groove modifier */
+    a->char_id = d->char_id = 0;          /* Ryu */
+    a->vital = a->vital_max = d->vital = d->vital_max = 14400;
     sys_work.unk_03A = 1;                 /* damage setting x1 */
     sys_work.unk_150 = 1;                 /* announcer voice already done */
     ab.level = lv;
@@ -222,7 +222,7 @@ int main(int argc, char **argv) {
         int counter;
         for (counter = 0; counter < 2; counter++) {
             setup(20); M2C_FIELD(&ab, u8 *, 0x0C) = lv;
-            d->unk_15F = counter;
+            d->counter_hit = counter;
             M2C_FIELD(d, u8 *, 0x19F) = 255;
             piyo_calc(d);
             CHECK(M2C_FIELD(d, u8 *, 0x19E) == (lv == 255 || (lv == 213 && counter) ? 0 :
@@ -235,7 +235,7 @@ int main(int argc, char **argv) {
         M2C_FIELD(d, u8 *, 0x19E) = 140;
         M2C_FIELD(d, u8 *, 0x19F) = 149;
         M2C_FIELD(d, s16 *, 0x20A) = 123;
-        if (lv == 1) d->unk_144 = -1;
+        if (lv == 1) d->vital = -1;
         if (lv == 2) a->unk_15A = 1;
         if (lv == 3) M2C_FIELD(a, s8 *, 0x1F6) = 1;
         if (lv == 4) M2C_FIELD(a, u8 *, 0x1AE) = 1;
@@ -250,10 +250,10 @@ int main(int argc, char **argv) {
             M2C_FIELD(d, s8 *, 0x18C), "dizzy transition");
     }
     for (lv = 0; lv <= 100; lv++) {
-        setup(20); d->unk_184 = lv; vital_total[1] = 99;
+        setup(20); d->combo_cnt = lv; vital_total[1] = 99;
         hole_allowed = NULL; hole_log[0] = 0; hole_calls = 0;
         dm_cnt_calc(a, d);
-        CHECK(d->unk_184 == (lv == 100 ? 100 : lv + 1) &&
+        CHECK(d->combo_cnt == (lv == 100 ? 100 : lv + 1) &&
               hole_calls == 0 && vital_total[1] == (lv ? 99 : 0),
               "combo count %d", lv);
     }
@@ -264,7 +264,7 @@ int main(int argc, char **argv) {
               "dizzy default mode %d", lv);
     }
     for (lv = 0; lv < 5; lv++) {
-        setup(20); d->unk_184 = 4; sys_work.unk_150 = 0;
+        setup(20); d->combo_cnt = 4; sys_work.unk_150 = 0;
         M2C_FIELD(Sys, u32 *, 0x120) = lv ? 301 : 300;
         if (lv == 2) M2C_FIELD(a, u8 *, 0x191) = 5;
         if (lv == 3) sys_work.unk_150 = 1;
@@ -280,7 +280,7 @@ int main(int argc, char **argv) {
 
     /* Record announcement: verify the successful boundary plus suppression gates. */
     for (lv = 0; lv < 6; lv++) {
-        setup(20); d->unk_184 = 4; sys_work.unk_150 = 0;
+        setup(20); d->combo_cnt = 4; sys_work.unk_150 = 0;
         M2C_FIELD(Sys, u32 *, 0x120) = 301;
         announcer_ready = lv == 4 ? -1 : lv == 5 ? 0 : 1;
         announcer_voice = announcer_priority = -1;
@@ -310,13 +310,13 @@ int main(int argc, char **argv) {
             M2C_FIELD(Sys, s8 *, 0x46) = m;
             M2C_FIELD(Sys, s8 *, 0x110) = state;
             M2C_FIELD(Sys, s8 *, 0x2D) = side;
-            a->unk_549 = flags[cpu0]; d->unk_549 = flags[cpu1];
-            a->unk_1DD = 4; d->unk_1DD = 9;
+            a->is_cpu = flags[cpu0]; d->is_cpu = flags[cpu1];
+            a->em_level = 4; d->em_level = 9;
             reset = m == 2 || m == 7 || (m == 3 && state);
             want = m == 3 ? (state ? flags[side == 1 ? cpu1 : cpu0] : 0) :
                    m == 2 || m == 7 ? !!(cpu0 || cpu1) : !state;
-            CHECK(training_nando_check() == want && a->unk_1DD == (reset ? 16 : 4) &&
-                  d->unk_1DD == (reset ? 16 : 9), "training gate %d/%d/%d/%d/%d",
+            CHECK(training_nando_check() == want && a->em_level == (reset ? 16 : 4) &&
+                  d->em_level == (reset ? 16 : 9), "training gate %d/%d/%d/%d/%d",
                   m, state, side, cpu0, cpu1);
             CHECK(nando_check_ck(d) == (!want || state || cpu1 != 0),
                   "nando gate %d/%d/%d/%d/%d", m, state, side, cpu0, cpu1);
@@ -325,15 +325,15 @@ int main(int argc, char **argv) {
            nando_calc call traps because no holes are allowed. */
         hole_allowed = NULL;
         for (lv = 0; lv < 256; lv++) {
-            setup(20); d->unk_184 = 2; a->unk_004 = 1; a->unk_006 = lv;
+            setup(20); d->combo_cnt = 2; a->unk_004 = 1; a->unk_006 = lv;
             combo_nando(d);
-            CHECK(d->unk_184 == 2 && !M2C_FIELD(a, u8 *, 0x191),
+            CHECK(d->combo_cnt == 2 && !M2C_FIELD(a, u8 *, 0x191),
                   "combo award state %d", lv);
         }
         setup(20); M2C_FIELD(Sys, s8 *, 0x46) = 2;
-        a->unk_1DD = 4; d->unk_1DD = 9;
+        a->em_level = 4; d->em_level = 9;
         combo_nando(d);
-        CHECK(a->unk_1DD == 16 && d->unk_1DD == 16,
+        CHECK(a->em_level == 16 && d->em_level == 16,
               "combo gate side effects precede count check");
     }
 
@@ -360,9 +360,9 @@ int main(int argc, char **argv) {
     }
 
     /* 1. Shadow layout: PS2 offsets used by M2C_FIELD land on the right host fields. */
-    CHECK(port_plw_ps2_off(offsetof(PLW, unk_144)) == 0x144, "unk_144 maps to 0x%X", port_plw_ps2_off(offsetof(PLW, unk_144)));
+    CHECK(port_plw_ps2_off(offsetof(PLW, vital)) == 0x144, "vital maps to 0x%X", port_plw_ps2_off(offsetof(PLW, vital)));
     CHECK(port_plw_ps2_off(offsetof(PLW, hit_atk)) == 0x398, "hit_atk maps to 0x%X", port_plw_ps2_off(offsetof(PLW, hit_atk)));
-    CHECK(port_plw_ps2_off(offsetof(PLW, unk_548)) == 0x548, "unk_548 maps to 0x%X", port_plw_ps2_off(offsetof(PLW, unk_548)));
+    CHECK(port_plw_ps2_off(offsetof(PLW, slot)) == 0x548, "slot maps to 0x%X", port_plw_ps2_off(offsetof(PLW, slot)));
 
     /* 2. Neutral damage for every ATKBOX level = table column 16 x 100, deducted from vital. */
     for (lv = 0; lv < 128; lv++) {
@@ -370,8 +370,8 @@ int main(int argc, char **argv) {
         s16 want = base && base <= 100 ? 100 : base;
         setup(lv);
         calc_main(a, d);
-        CHECK(dm_buff == want && vital_buff0[1] == want && d->unk_144 == 14400 - want && vital_total[1] == want,
-              "level %d: dm_buff %d vital %d total %d, want %d", lv, dm_buff, d->unk_144, vital_total[1], want);
+        CHECK(dm_buff == want && vital_buff0[1] == want && d->vital == 14400 - want && vital_total[1] == want,
+              "level %d: dm_buff %d vital %d total %d, want %d", lv, dm_buff, d->vital, vital_total[1], want);
         if (base) nz++;
     }
     CHECK(nz > 10, "only %d nonzero levels in column 16: wrong table?", nz);
@@ -382,7 +382,7 @@ int main(int argc, char **argv) {
         s16 b = (s16)(atck_level_tbl[lv * 32 + 16] * 100), want;
         printf("modifier level %d base %d\n", lv, b);
 
-        setup(lv); d->unk_15F = 1; calc_main(a, d);                     /* counter hit */
+        setup(lv); d->counter_hit = 1; calc_main(a, d);                     /* counter hit */
         CHECK(dm_buff == sc(b, 120, 100), "counter: %d", dm_buff);
 
         setup(lv); a->unk_15C = 0; calc_main(a, d);                     /* attacker level 0 */
@@ -394,20 +394,20 @@ int main(int argc, char **argv) {
         setup(lv); sys_work.unk_03A = 3; calc_main(a, d);               /* damage setting 3 */
         CHECK(dm_buff == sc(b, 140, 100), "sys3: %d", dm_buff);
 
-        setup(lv); d->unk_144 = 2000; calc_main(a, d);                  /* defender guts <= 15% */
+        setup(lv); d->vital = 2000; calc_main(a, d);                  /* defender guts <= 15% */
         want = sc(b, 75, 100);
-        CHECK(dm_buff == want && d->unk_144 == 2000 - want, "guts: %d vital %d", dm_buff, d->unk_144);
+        CHECK(dm_buff == want && d->vital == 2000 - want, "guts: %d vital %d", dm_buff, d->vital);
 
-        setup(lv); a->unk_144 = 4000; calc_main(a, d);                  /* attacker <= 30% */
+        setup(lv); a->vital = 4000; calc_main(a, d);                  /* attacker <= 30% */
         CHECK(dm_buff == sc(b, 105, 100), "atk guts: %d", dm_buff);
 
-        setup(lv); d->unk_184 = 8; calc_main(a, d);                     /* combo scaling (hit 8) */
+        setup(lv); d->combo_cnt = 8; calc_main(a, d);                     /* combo scaling (hit 8) */
         CHECK(dm_buff == sc(b, 21, 24), "scaling: %d", dm_buff);
 
-        setup(lv); a->unk_15A = 1; d->unk_184 = 2; calc_main(a, d);     /* custom combo active */
+        setup(lv); a->unk_15A = 1; d->combo_cnt = 2; calc_main(a, d);     /* custom combo active */
         CHECK(dm_buff == sc(sc(b, 8, 10), 80, 100), "cc: %d", dm_buff);
 
-        setup(lv); a->unk_1E9 = 0; a->unk_1E2 = 168; calc_main(a, d);   /* group 0 full gauge */
+        setup(lv); a->groove = 0; a->sp_gauge = 168; calc_main(a, d);   /* group 0 full gauge */
         CHECK(dm_buff == sc(b, 105, 100), "gauge168: %d", dm_buff);
 
         setup(lv); d->unk_187 = -1; ab.unk_12 = 1; calc_main(a, d);     /* chip on guard */
@@ -415,28 +415,28 @@ int main(int argc, char **argv) {
         CHECK(dm_buff == want, "chip: %d want %d", dm_buff, want);
 
         setup(lv); d->unk_187 = -1; ab.unk_12 = 0; calc_main(a, d);     /* no chip flag */
-        CHECK(dm_buff == 0 && d->unk_144 == 14400, "no chip: %d", dm_buff);
+        CHECK(dm_buff == 0 && d->vital == 14400, "no chip: %d", dm_buff);
 
         setup(lv); sys_work.unk_13B = 1; calc_main(a, d);               /* damage disabled */
-        CHECK(d->unk_144 == 14400 && dm_calc_flag == 0, "disabled: vital %d", d->unk_144);
+        CHECK(d->vital == 14400 && dm_calc_flag == 0, "disabled: vital %d", d->vital);
 
         setup(lv); sys_work.unk_132[1] = 3; calc_main(a, d);            /* training: no vital loss */
-        CHECK(d->unk_144 == 14400 && vital_total[1] == b, "training: vital %d total %d", d->unk_144, vital_total[1]);
+        CHECK(d->vital == 14400 && vital_total[1] == b, "training: vital %d total %d", d->vital, vital_total[1]);
 
         /* 4. Announcer path reaches the na_check asm hole (allowed, returns 0). */
-        setup(lv); sys_work.unk_150 = 0; d->unk_148 = 1000; d->unk_144 = 14400;
+        setup(lv); sys_work.unk_150 = 0; d->vital_max = 1000; d->vital = 14400;
         hole_allowed = "na_check"; hole_calls = 0;
         calc_main(a, d);
         CHECK(hole_calls == 1 && sys_work.unk_150 == 300, "na_check calls %d, unk_150 %d", hole_calls, sys_work.unk_150);
 
         /* 5. KO: calc_die_set writes through M2C_FIELD(def, s16 *, 0x146), then dm_calc_die (asm hole). */
-        setup(lv); d->unk_144 = 1; d->unk_18E = 0;
+        setup(lv); d->vital = 1; d->unk_18E = 0;
         hole_allowed = "dm_calc_die"; hole_calls = 0;
         calc_main(a, d);
         CHECK(hole_calls == 1, "dm_calc_die calls %d", hole_calls);
-        CHECK(d->unk_144 == -1 && d->unk_146 == -1 && d->unk_004 == 1 && d->unk_005 == 1,
-              "KO: vital %d unk_146 %d state %d/%d", d->unk_144, d->unk_146, d->unk_004, d->unk_005);
-        CHECK(d->unk_148 == 14400, "KO write leaked into unk_148 (%d)", d->unk_148);
+        CHECK(d->vital == -1 && d->unk_146 == -1 && d->unk_004 == 1 && d->unk_005 == 1,
+              "KO: vital %d unk_146 %d state %d/%d", d->vital, d->unk_146, d->unk_004, d->unk_005);
+        CHECK(d->vital_max == 14400, "KO write leaked into vital_max (%d)", d->vital_max);
         hole_allowed = NULL;
     }
 
@@ -456,11 +456,11 @@ int main(int argc, char **argv) {
             CHECK(d->unk_187 == rt[i].want, "reaction case %d: %d want %d", i, d->unk_187, rt[i].want);
         }
         /* dm_set_h_back: counter hit turns strength 0/1/2 into 0x22/0x23/0x24; opponent unk_157 forces 0x20/0. */
-        setup(1); d->unk_188 = 1; d->unk_15F = 1; dm_set_h_back(d);
+        setup(1); d->unk_188 = 1; d->counter_hit = 1; dm_set_h_back(d);
         CHECK((u8)d->unk_188 == 0x23, "h_back counter: 0x%X", (u8)d->unk_188);
         setup(1); d->unk_188 = 2; a->unk_157 = 1; dm_set_h_back(d);
         CHECK((u8)d->unk_188 == 0x20, "h_back opp 157: 0x%X", (u8)d->unk_188);
-        setup(1); d->unk_188 = 5; d->unk_15F = 1; dm_set_h_back(d);
+        setup(1); d->unk_188 = 5; d->counter_hit = 1; dm_set_h_back(d);
         CHECK((u8)d->unk_188 == 5, "h_back >= 3 kept: 0x%X", (u8)d->unk_188);
     }
 
@@ -547,7 +547,7 @@ int main(int argc, char **argv) {
         memset(&fr, 0, sizeof(fr));
 #define DSETUP(lv_, attr) do { setup(lv_); fr.unk_0D = (attr); d->frame = &fr; a->dir = 1; a->pos_x = 100; d->pos_x = 160; \
         ab.unk_09 = 2; ab.unk_0A = 7; ab.unk_19 = 3; ab.unk_1C = 9; ab.hitstop_lv = 2; ab.unk_0F = -1; ab.unk_14 = -1; \
-        ab.shake = -1; ab.unk_0B[0] = 0; d->unk_1A9 = 60; d->hit_dist[0] = 30; d->hit_dist[1] = 10; d->hit_dist[2] = 40; \
+        ab.shake = -1; ab.unk_0B[0] = 0; d->guard_bar = 60; d->hit_dist[0] = 30; d->hit_dist[1] = 10; d->hit_dist[2] = 40; \
         d->hit_pos[1].x_self = 10; d->hit_pos[1].x_other = 30; d->hit_pos[1].y_self = 50; d->hit_pos[1].y_other = 90; \
         hole_log[0] = 0; hole_calls = 0; } while (0)
 
@@ -559,7 +559,7 @@ int main(int argc, char **argv) {
             DSETUP(lv, 0); ab.hitstop_lv = lv % (0x8C / 4);
             hole_allowed = hit_holes;
             dm_data_set(a, d);
-            CHECK(dm_buff == want && d->unk_144 == 14400 - want, "hit lv %d: dm %d want %d", lv, dm_buff, want);
+            CHECK(dm_buff == want && d->vital == 14400 - want, "hit lv %d: dm %d want %d", lv, dm_buff, want);
             CHECK(a->hitstop == hs_timer_tbl[ab.hitstop_lv * 4] && d->hitstop == hs_timer_tbl[ab.hitstop_lv * 4 + 1],
                   "hit lv %d hitstop %d/%d", lv, a->hitstop, d->hitstop);
             if (d->hitstop) hitstops++;
@@ -567,9 +567,9 @@ int main(int argc, char **argv) {
         CHECK(hitstops > 10, "only %d nonzero hitstops: wrong hs_timer_tbl?", hitstops);
         CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,CpSnd_pl_vo_Req"), "hit holes: %s", hole_log);
         CHECK(a->unk_153 == 1 && d->unk_004 == 1 && d->unk_005 == 1 && d->unk_006 == 0 && d->step == 0 &&
-              d->unk_188 == 2 && d->unk_18B == 7 && d->unk_1CE == 3 && d->unk_1B0 == 9 && d->unk_1A7 == 120 &&
-              d->unk_20A == 180 && d->unk_1A9 == 60 && d->unk_18E == 0 && keep_p2[5] == 0,
-              "hit state: 153 %d 188 %d 18B %d 1A9 %d", a->unk_153, d->unk_188, d->unk_18B, d->unk_1A9);
+              d->unk_188 == 2 && d->unk_18B == 7 && d->unk_1CE == 3 && d->unk_1B0 == 9 && d->guard_delay == 120 &&
+              d->unk_20A == 180 && d->guard_bar == 60 && d->unk_18E == 0 && keep_p2[5] == 0,
+              "hit state: 153 %d 188 %d 18B %d 1A9 %d", a->unk_153, d->unk_188, d->unk_18B, d->guard_bar);
         CHECK(d->unk_185 == 1 && d->unk_1B8 == 1 && d->hit_mark_x == 20 && d->hit_mark_y == 70 && hit_keeper_ok(d, &ab),
               "hit mark: 185 %d 1B8 %d mark %d,%d", d->unk_185, d->unk_1B8, d->hit_mark_x, d->hit_mark_y);
 
@@ -583,13 +583,13 @@ int main(int argc, char **argv) {
         /* Guard: standing-guard frame (attr 1) vs a mid (unk_15 0). Guard-crush meter loses g - g/2, g = level & 0x7F. */
         for (lv = 1; lv < 128; lv += 9) {
             int g = lv & 0x7F;
-            DSETUP(lv, 1); d->unk_1A9 = 127;
+            DSETUP(lv, 1); d->guard_bar = 127;
             hole_allowed = grd_holes;
             dm_data_set(a, d);
             g -= g / 2; g &= 0x7F; if (g == 0) g = 1;
             CHECK(d->unk_187 == -1 && d->unk_18E == 1 && keep_p2[5] == 1 && grd_at_org == (lv & 0x7F) && grd_at_buff == g &&
-                  d->unk_1A9 == 127 - g && d->unk_1A1 == 0 && dm_buff == 0 && d->unk_144 == 14400,
-                  "guard lv %d: 187 %d 1A9 %d (g %d buff %d) dm %d", lv, d->unk_187, d->unk_1A9, g, grd_at_buff, dm_buff);
+                  d->guard_bar == 127 - g && d->unk_1A1 == 0 && dm_buff == 0 && d->vital == 14400,
+                  "guard lv %d: 187 %d 1A9 %d (g %d buff %d) dm %d", lv, d->unk_187, d->guard_bar, g, grd_at_buff, dm_buff);
             CHECK(a->hitstop == hs_timer_tbl[2 * 4 + 2] && d->hitstop == hs_timer_tbl[2 * 4 + 3], "guard hitstop %d/%d", a->hitstop, d->hitstop);
             CHECK(a->unk_153 == -1, "guard: hit_flag_set 153 %d", a->unk_153);
         }
@@ -600,10 +600,10 @@ int main(int argc, char **argv) {
         DSETUP(20, 1); ab.unk_15 = 1; hole_allowed = hit_holes; dm_data_set(a, d);
         CHECK(d->unk_18E == 0 && dm_buff > 0, "low vs stand guard: 18E %d dm %d", d->unk_18E, dm_buff);
         /* Guard crush: meter below the guard value -> +0x1A1, +0x141 = 2, hitstop at least 16, crush effect. */
-        DSETUP(40, 1); d->unk_1A9 = 3; ab.unk_14 = 0;
+        DSETUP(40, 1); d->guard_bar = 3; ab.unk_14 = 0;
         hole_allowed = grd_holes; dm_data_set(a, d);
-        CHECK(d->unk_1A1 == 1 && d->unk_141 == 2 && d->unk_18E == 0 && d->unk_1A9 == 3 - 20 && a->hitstop >= 16 && d->hitstop >= 16,
-              "crush: 1A1 %d 141 %d 1A9 %d hs %d/%d", d->unk_1A1, d->unk_141, d->unk_1A9, a->hitstop, d->hitstop);
+        CHECK(d->unk_1A1 == 1 && d->unk_141 == 2 && d->unk_18E == 0 && d->guard_bar == 3 - 20 && a->hitstop >= 16 && d->hitstop >= 16,
+              "crush: 1A1 %d 141 %d 1A9 %d hs %d/%d", d->unk_1A1, d->unk_141, d->guard_bar, a->hitstop, d->hitstop);
         CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,ef_gcrush_set"),
               "crush holes: %s", hole_log);
         /* Guarded shell: hit_flag_set marks the owner +0x194 (-1, or -2 for ATKBOX kind 2). */
@@ -612,8 +612,8 @@ int main(int argc, char **argv) {
             static PLW owner;
             int k;
             for (k = 0; k < 3; k += 2) {
-                DSETUP(10, 1); memset(&owner, 0, sizeof(owner)); owner.unk_003 = 0xFF; owner.unk_15C = 1; owner.unk_1E9 = -1;
-                    owner.opp = d; owner.unk_1DD = 16; owner.unk_144 = owner.unk_148 = 14400;
+                DSETUP(10, 1); memset(&owner, 0, sizeof(owner)); owner.unk_003 = 0xFF; owner.unk_15C = 1; owner.groove = -1;
+                    owner.opp = d; owner.em_level = 16; owner.vital = owner.vital_max = 14400;
                 shl->unk_003 = 1; shl->owner = &owner; ab.kind = k;
                 hole_allowed = grd_holes; dm_data_set(shl, d);
                 CHECK(owner.unk_194 == (k == 2 ? -2 : -1) && shl->unk_153 == -1, "shell kind %d: owner 194 %d", k, owner.unk_194);
@@ -627,9 +627,9 @@ int main(int argc, char **argv) {
        +0x202 >= 25 forces +0x18B = 5. */
     {
         setup(1); a->dir = 1; a->pos_x = 100; d->pos_x = 50;
-        ab.unk_0B[0] = 4; d->unk_18B = 1; a->unk_202 = 25; shock_set(a, d);
+        ab.unk_0B[0] = 4; d->unk_18B = 1; a->target_dist = 25; shock_set(a, d);
         CHECK(d->unk_185 == 0 && d->unk_18B == 5, "shock 4: %d 18B %d", d->unk_185, d->unk_18B);
-        a->unk_202 = 24; d->unk_18B = 1; d->pos_x = 150; shock_set(a, d);
+        a->target_dist = 24; d->unk_18B = 1; d->pos_x = 150; shock_set(a, d);
         CHECK(d->unk_185 == 1 && d->unk_18B == 1, "shock 4 right: %d 18B %d", d->unk_185, d->unk_18B);
         ab.unk_0B[0] = 3; shock_set(a, d);
         CHECK(d->unk_185 == 0, "shock 3: %d", d->unk_185);
@@ -664,20 +664,20 @@ int main(int argc, char **argv) {
             if (kind >= 2) M2C_FIELD(Sys, s8 *, 0x14F) = kind == 3 ? 2 : 1;
             if (kind >= 4) d->unk_1CF = kind == 4 ? 1 : 3;
             no_guard_set(a, d);
-            CHECK(d->unk_15F == (kind < 4) && M2C_FIELD(d, s8 *, 0x252) == (kind < 4),
-                  "counter source %d flags %d/%d", kind, d->unk_15F, M2C_FIELD(d, s8 *, 0x252));
+            CHECK(d->counter_hit == (kind < 4) && M2C_FIELD(d, s8 *, 0x252) == (kind < 4),
+                  "counter source %d flags %d/%d", kind, d->counter_hit, M2C_FIELD(d, s8 *, 0x252));
             /* pl_counter_sd (0x2BEA50, size 8) is an empty body: the counter path makes no sound request. */
             CHECK(!strcmp(hole_log, kind == 3 ? "Rnd,Vib_req," DM1_CLASS0 : "Vib_req," DM1_CLASS0),
                   "counter source %d order %s", kind, hole_log);
         }
         NGSET(); d->unk_1AF = 1; frame_attr[3] = 0x80;
         no_guard_set(a, d);
-        CHECK(!d->unk_15F, "negative frame attr must suppress counter"); frame_attr[3] = 0;
+        CHECK(!d->counter_hit, "negative frame attr must suppress counter"); frame_attr[3] = 0;
         NGSET(); d->unk_1AF = 1; d->unk_1D0 = 16;
         no_guard_set(a, d);
         CHECK(!strcmp(hole_log, "Vib_req," DM1_CLASS0), "two counter sources: %s", hole_log);
         for (flag = 0; flag < 2; flag++) {
-            NGSET(); memset(&owner, 0, sizeof(owner)); owner.opp = d; owner.unk_549 = 1;
+            NGSET(); memset(&owner, 0, sizeof(owner)); owner.opp = d; owner.is_cpu = 1;
             a->unk_003 = 0; a->owner = &owner; d->unk_0AF = 1;
             M2C_FIELD(Sys, s8 *, 0x115) = flag ? 7 : 0;
             no_guard_set(a, d);
@@ -698,7 +698,7 @@ int main(int argc, char **argv) {
             CHECK(!!strstr(hole_log, "Rnd,CpSnd_pl_vo_Req") == !flag,
                   "air voice suppressed %d order %s", flag, hole_log);
         }
-        NGSET(); d->unk_144 = -1; no_guard_set(a, d);
+        NGSET(); d->vital = -1; no_guard_set(a, d);
         CHECK(!strcmp(hole_log, "dm_calc_die"), "KO exits before reaction: %s", hole_log);
         NGSET(); sys_work.unk_150 = 0; M2C_FIELD(&ab, s8 *, 0x13) = 1;
         no_guard_set(a, d);
@@ -722,7 +722,7 @@ int main(int argc, char **argv) {
             if ((cls <= 1 && cls >= 0 && !(r1 & 3)) || (cls == 2 && !(r1 & 1))) {
                 nrnd = 2; voice = (r2 & 1) + (cls == 0 ? 1 : 2);
             }
-            setup(10); ab.unk_0F = idx; d->unk_144 = vital ? 100 : -1;
+            setup(10); ab.unk_0F = idx; d->vital = vital ? 100 : -1;
             rnd_seq[0] = r1; rnd_seq[1] = r2; rnd_n = 2;
             hole_allowed = "Rnd,CpSnd_pl_vo_Req"; hole_log[0] = 0;
             pl_dm1_sd(d);
@@ -808,15 +808,15 @@ int main(int argc, char **argv) {
             };
             for (i = 0; i < (int)(sizeof(sp) / sizeof(sp[0])); i++) {
                 setup(10); ab.unk_11 = (u8)sp[i].u11; ab.kind = sp[i].kind; d->unk_187 = sp[i].g187;
-                d->unk_184 = sp[i].c184; a->unk_142 = sp[i].o142; a->unk_1E9 = 2;
+                d->combo_cnt = sp[i].c184; a->strength = sp[i].o142; a->groove = 2;
                 hole_allowed = ""; hole_log[0] = 0;
                 sp_point_set(d);
                 /* Groove 2 attacker: super_add adds the points to +0x1E2 with no sound below the cap. */
-                CHECK(a->unk_1E2 == sp[i].pts && !hole_log[0],
-                      "sp_point_set case %d: gauge %d want %d (%s)", i, a->unk_1E2, sp[i].pts, hole_log);
+                CHECK(a->sp_gauge == sp[i].pts && !hole_log[0],
+                      "sp_point_set case %d: gauge %d want %d (%s)", i, a->sp_gauge, sp[i].pts, hole_log);
             }
             for (i = 0; i < 2; i++) {
-                setup(10); (i ? a : d)->unk_144 = -1; hole_allowed = ""; hole_log[0] = 0;
+                setup(10); (i ? a : d)->vital = -1; hole_allowed = ""; hole_log[0] = 0;
                 sp_point_set(d);
                 CHECK(!hole_log[0], "sp_point_set KO side %d: %s", i, hole_log);
             }
@@ -832,7 +832,7 @@ int main(int argc, char **argv) {
             };
             for (i = 0; i < (int)(sizeof(ef) / sizeof(ef[0])); i++) {
                 char got[64] = "";
-                setup(10); ab.unk_0F = ef[i].o0F; ab.kind = ef[i].kind; d->unk_15F = ef[i].s15F; a->unk_001 = ef[i].chr;
+                setup(10); ab.unk_0F = ef[i].o0F; ab.kind = ef[i].kind; d->counter_hit = ef[i].s15F; a->char_id = ef[i].chr;
                 d->hit_mark_x = 123; d->hit_mark_y = -45; efcs = 0; efct_wk = NULL;
                 hole_allowed = "ef_hit_comn,hit_efct_set"; hole_log[0] = 0;
                 ef_hit_set(d);
@@ -841,7 +841,7 @@ int main(int argc, char **argv) {
                       "ef_hit_set case %d: %s want %s", i, got, ef[i].seq);
             }
             /* Opponent char 8 with +0x196 set still takes the special path. */
-            setup(10); ab.unk_0F = 6; a->unk_001 = 8; a->unk_196[0] = 1; efcs = 0;
+            setup(10); ab.unk_0F = 6; a->char_id = 8; a->unk_196[0] = 1; efcs = 0;
             hole_allowed = "ef_hit_comn,hit_efct_set"; ef_hit_set(d);
             CHECK(efcs == 3 && efc[0][0] == 3 && efc[0][1] == 8, "ef_hit_set char 8 +0x196: %d", efcs);
         }
@@ -857,30 +857,30 @@ int main(int argc, char **argv) {
                 { 0, 50, -60, 0, "" }, { 4, 100, -30, 70, "" },
             };
             for (i = 0; i < (int)(sizeof(su) / sizeof(su[0])); i++) {
-                setup(10); a->unk_1E9 = su[i].groove; a->unk_1E2 = su[i].g0;
+                setup(10); a->groove = su[i].groove; a->sp_gauge = su[i].g0;
                 hole_allowed = "pl_gauge_max_sd,sdRequestN"; hole_log[0] = 0;
                 super_add(a, su[i].pts);
-                CHECK(a->unk_1E2 == su[i].g1 && !strcmp(hole_log, su[i].sd) && a->unk_556 == 0,
-                      "super_add case %d: %d want %d (%s)", i, a->unk_1E2, su[i].g1, hole_log);
+                CHECK(a->sp_gauge == su[i].g1 && !strcmp(hole_log, su[i].sd) && a->gauge_delay == 0,
+                      "super_add case %d: %d want %d (%s)", i, a->sp_gauge, su[i].g1, hole_log);
             }
-            setup(10); a->unk_1E9 = 4; a->unk_208 = 1; a->unk_1E2 = 10; super_add(a, 50);
-            CHECK(a->unk_1E2 == 10, "super_add groove 4 with +0x208");
+            setup(10); a->groove = 4; a->max_timer = 1; a->sp_gauge = 10; super_add(a, 50);
+            CHECK(a->sp_gauge == 10, "super_add groove 4 with +0x208");
             /* Negative points: +0x556 = 120 only when Sys +0x130[+0x548] is set and pts != 0. */
-            setup(10); a->unk_1E2 = 50; sys_work.unk_130[0] = 1; super_add(a, -5);
-            CHECK(a->unk_1E2 == 45 && a->unk_556 == 0x78, "super_add negative: %d 556 %d", a->unk_1E2, a->unk_556);
-            setup(10); a->unk_1E2 = 50; sys_work.unk_130[0] = 1; super_add(a, 0);
-            CHECK(a->unk_1E2 == 50 && a->unk_556 == 0, "super_add 0: 556 %d", a->unk_556);
-            setup(10); a->unk_1E2 = 50; sys_work.unk_130[1] = 1; super_add(a, -5);
-            CHECK(a->unk_556 == 0, "super_add uses Sys +0x130[+0x548]");
+            setup(10); a->sp_gauge = 50; sys_work.unk_130[0] = 1; super_add(a, -5);
+            CHECK(a->sp_gauge == 45 && a->gauge_delay == 0x78, "super_add negative: %d 556 %d", a->sp_gauge, a->gauge_delay);
+            setup(10); a->sp_gauge = 50; sys_work.unk_130[0] = 1; super_add(a, 0);
+            CHECK(a->sp_gauge == 50 && a->gauge_delay == 0, "super_add 0: 556 %d", a->gauge_delay);
+            setup(10); a->sp_gauge = 50; sys_work.unk_130[1] = 1; super_add(a, -5);
+            CHECK(a->gauge_delay == 0, "super_add uses Sys +0x130[+0x548]");
             for (i = 0; i < 6; i++) {
-                setup(10); a->unk_1E2 = 10;
+                setup(10); a->sp_gauge = 10;
                 switch (i) {
                 case 0: sys_work.unk_13B = 1; break;   case 1: sys_work.unk_032 = 1; break;
                 case 2: a->unk_17C[4] = 1; break;      case 3: a->unk_1F7 = 1; break;
                 case 4: d->unk_1F7 = 1; break;         case 5: a->unk_15A = 1; break;
                 }
                 super_add(a, 20);
-                CHECK(a->unk_1E2 == 10, "super_add gate %d", i);
+                CHECK(a->sp_gauge == 10, "super_add gate %d", i);
             }
         }
 
@@ -897,45 +897,45 @@ int main(int argc, char **argv) {
                 { 5, 0, 0, 0, 0x7E, 14400, 0, "ef_ikari_set,CpSnd_pl_vo_Req,pl_gauge_max_sd,pl_gauge_max_sd" },
             };
             for (i = 0; i < (int)(sizeof(dp) / sizeof(dp[0])); i++) {
-                setup(dp[i].lv); d->unk_1E9 = dp[i].groove; d->unk_187 = dp[i].g187; d->unk_006 = dp[i].act;
-                d->unk_208 = dp[i].s208; d->unk_144 = dp[i].vit; d->unk_148 = 14400;
+                setup(dp[i].lv); d->groove = dp[i].groove; d->unk_187 = dp[i].g187; d->unk_006 = dp[i].act;
+                d->max_timer = dp[i].s208; d->vital = dp[i].vit; d->vital_max = 14400;
                 hole_allowed = "ef_ikari_set,CpSnd_pl_vo_Req,pl_gauge_max_sd"; hole_log[0] = 0;
                 damage_point_set(d);
-                CHECK(d->unk_1E2 == dp[i].g1 && !strcmp(hole_log, dp[i].log),
-                      "damage_point_set case %d: gauge %d want %d (%s)", i, d->unk_1E2, dp[i].g1, hole_log);
+                CHECK(d->sp_gauge == dp[i].g1 && !strcmp(hole_log, dp[i].log),
+                      "damage_point_set case %d: gauge %d want %d (%s)", i, d->sp_gauge, dp[i].g1, hole_log);
             }
-            CHECK(d->unk_208 == 0x438 && ikari_wk == d && ikari_a == 0 && ikari_b == 0x40 && pl_voice[0] == 0x47,
-                  "groove-5 trigger: 208 %d ikari %d/%d voice %X", d->unk_208, ikari_a, ikari_b, pl_voice[0]);
+            CHECK(d->max_timer == 0x438 && ikari_wk == d && ikari_a == 0 && ikari_b == 0x40 && pl_voice[0] == 0x47,
+                  "groove-5 trigger: 208 %d ikari %d/%d voice %X", d->max_timer, ikari_a, ikari_b, pl_voice[0]);
         }
 
         /* super_calc (0x14C1B0): super_add plus grooves 3 (cap 100) and 5 (cap 72). */
-        setup(10); a->unk_1E9 = 3; a->unk_1E2 = 10; hole_allowed = "pl_gauge_max_sd"; hole_log[0] = 0;
+        setup(10); a->groove = 3; a->sp_gauge = 10; hole_allowed = "pl_gauge_max_sd"; hole_log[0] = 0;
         super_add(a, 50);
-        CHECK(a->unk_1E2 == 10 && !hole_log[0], "super_add groove 3 is a no-op");
+        CHECK(a->sp_gauge == 10 && !hole_log[0], "super_add groove 3 is a no-op");
         super_calc(a, 50);
-        CHECK(a->unk_1E2 == 60 && !hole_log[0], "super_calc groove 3: %d", a->unk_1E2);
+        CHECK(a->sp_gauge == 60 && !hole_log[0], "super_calc groove 3: %d", a->sp_gauge);
         sys_work.unk_030 = 0x40; super_calc(a, 50);
-        CHECK(a->unk_1E2 == 100 && a->unk_240[8] == 10 && a->unk_208 == 1 && !strcmp(hole_log, "pl_gauge_max_sd"),
-              "super_calc groove 3 cap: %d 248 %d 208 %d (%s)", a->unk_1E2, a->unk_240[8], a->unk_208, hole_log);
-        setup(10); a->unk_1E9 = 0; a->unk_1E2 = 50; hole_log[0] = 0; super_calc(a, 10);
-        CHECK(a->unk_1E2 == 60 && !strcmp(hole_log, "pl_gauge_max_sd"), "super_calc groove 0: %s", hole_log);
+        CHECK(a->sp_gauge == 100 && a->unk_240[8] == 10 && a->max_timer == 1 && !strcmp(hole_log, "pl_gauge_max_sd"),
+              "super_calc groove 3 cap: %d 248 %d 208 %d (%s)", a->sp_gauge, a->unk_240[8], a->max_timer, hole_log);
+        setup(10); a->groove = 0; a->sp_gauge = 50; hole_log[0] = 0; super_calc(a, 10);
+        CHECK(a->sp_gauge == 60 && !strcmp(hole_log, "pl_gauge_max_sd"), "super_calc groove 0: %s", hole_log);
 
         /* sp_gauge_up_sub (0x271C60): groove 3 >= 100 and groove 5 >= 72 triggers, gated by +0x208. */
-        setup(10); a->unk_1E9 = 3; a->unk_1E2 = 99; hole_allowed = "pl_gauge_max_sd,ef_ikari_set,CpSnd_pl_vo_Req"; hole_log[0] = 0;
+        setup(10); a->groove = 3; a->sp_gauge = 99; hole_allowed = "pl_gauge_max_sd,ef_ikari_set,CpSnd_pl_vo_Req"; hole_log[0] = 0;
         sp_gauge_up_sub(a);
-        CHECK(a->unk_1E2 == 99 && a->unk_208 == 0 && !hole_log[0], "sp_gauge_up_sub groove 3 below 100");
-        a->unk_1E2 = 120; sp_gauge_up_sub(a);
-        CHECK(a->unk_1E2 == 100 && a->unk_240[8] == 10 && a->unk_208 == 1 && !strcmp(hole_log, "pl_gauge_max_sd"),
+        CHECK(a->sp_gauge == 99 && a->max_timer == 0 && !hole_log[0], "sp_gauge_up_sub groove 3 below 100");
+        a->sp_gauge = 120; sp_gauge_up_sub(a);
+        CHECK(a->sp_gauge == 100 && a->unk_240[8] == 10 && a->max_timer == 1 && !strcmp(hole_log, "pl_gauge_max_sd"),
               "sp_gauge_up_sub groove 3: %s", hole_log);
-        setup(10); a->unk_1E9 = 5; a->unk_1E2 = 80; a->unk_144 = -1; hole_log[0] = 0; sp_gauge_up_sub(a);
-        CHECK(a->unk_1E2 == 0 && a->unk_208 == 0 && !hole_log[0], "sp_gauge_up_sub groove 5 KO: %s", hole_log);
-        setup(10); a->unk_1E9 = 5; a->unk_1E2 = 72; sys_work.unk_030 = 0x40; hole_log[0] = 0; sp_gauge_up_sub(a);
-        CHECK(a->unk_1E2 == 0 && a->unk_208 == 0x438 && !strcmp(hole_log, "ef_ikari_set,CpSnd_pl_vo_Req"),
+        setup(10); a->groove = 5; a->sp_gauge = 80; a->vital = -1; hole_log[0] = 0; sp_gauge_up_sub(a);
+        CHECK(a->sp_gauge == 0 && a->max_timer == 0 && !hole_log[0], "sp_gauge_up_sub groove 5 KO: %s", hole_log);
+        setup(10); a->groove = 5; a->sp_gauge = 72; sys_work.unk_030 = 0x40; hole_log[0] = 0; sp_gauge_up_sub(a);
+        CHECK(a->sp_gauge == 0 && a->max_timer == 0x438 && !strcmp(hole_log, "ef_ikari_set,CpSnd_pl_vo_Req"),
               "sp_gauge_up_sub groove 5 (Sys +0x030 0x40): %s", hole_log);
-        setup(10); a->unk_1E9 = 5; a->unk_1E2 = 72; a->unk_208 = 5; hole_log[0] = 0; sp_gauge_up_sub(a);
-        CHECK(a->unk_1E2 == 72 && a->unk_208 == 5 && !hole_log[0], "sp_gauge_up_sub gated by +0x208");
-        setup(10); a->unk_1E9 = 0; a->unk_1E2 = 200; hole_log[0] = 0; sp_gauge_up_sub(a);
-        CHECK(a->unk_1E2 == 200 && !hole_log[0], "sp_gauge_up_sub other grooves");
+        setup(10); a->groove = 5; a->sp_gauge = 72; a->max_timer = 5; hole_log[0] = 0; sp_gauge_up_sub(a);
+        CHECK(a->sp_gauge == 72 && a->max_timer == 5 && !hole_log[0], "sp_gauge_up_sub gated by +0x208");
+        setup(10); a->groove = 0; a->sp_gauge = 200; hole_log[0] = 0; sp_gauge_up_sub(a);
+        CHECK(a->sp_gauge == 200 && !hole_log[0], "sp_gauge_up_sub other grooves");
         hole_allowed = NULL;
     }
 
@@ -945,7 +945,7 @@ int main(int argc, char **argv) {
         s32 kind, combo, i, j, n, want, k;
 
         setup(10); fx_real = 1; port_work_limit = 64;
-        d->unk_001 = 5; d->unk_548 = 1;
+        d->char_id = 5; d->slot = 1;
         CHECK(particle_num[0] > 0 && scale_tbl__243[0] > 0.0f && scale_tbl__243[0] < 16.0f,
               "particle_num[0] %d scale %f: wrong tables?", particle_num[0], scale_tbl__243[0]);
         /* ef_hit_comn: every set02_set_tbl row, no == 3 -> +0x20 = 1. */
@@ -954,7 +954,7 @@ int main(int argc, char **argv) {
             port_work_reset(); port_ef_hit_comn(d, 100, -20, 2, k); ef = &port_work_pool[0];
             CHECK(port_work_used == 1 && port_work_log[0][0] == 0 && port_work_log[0][1] == 3 && port_work_log[0][2] == 0 &&
                   port_work_chain_ctr[3] == 1 && ef->unk_003 == 3 && ef->move == set02_mv && ef->owner == d &&
-                  ef->unk_001 == 5 && ef->unk_08C == 1 && ef->unk_023 == 2 && ef->unk_020 == (k == 3 ? 1 : k) &&
+                  ef->char_id == 5 && ef->unk_08C == 1 && ef->unk_023 == 2 && ef->unk_020 == (k == 3 ? 1 : k) &&
                   ef->step == (s8)t[0] && ef->unk_088 == *(s16 *)t && M2C_FIELD(ef, s8 *, 0x24) == (s8)t[2] &&
                   M2C_FIELD(ef, s8 *, 0x8B) == (s8)t[3] && ef->unk_048 == *(f32 *)(t + 4) &&
                   M2C_FIELD(ef, f32 *, 0x4C) == *(f32 *)(t + 8) && ef->unk_02C == &model_work[0x20] &&
@@ -969,7 +969,7 @@ int main(int argc, char **argv) {
         /* hit_efct_set: kinds 0..3 (3 -> 1) x combo 0..5; counts from particle_num, min 1 once combo >= 3. */
         for (kind = 0; kind < 4; kind++) for (combo = 0; combo < 6; combo++) {
             s32 kk = kind == 3 ? 1 : kind, ok = 1;
-            ab.kind = kind; d->unk_184 = combo; port_work_reset();
+            ab.kind = kind; d->combo_cnt = combo; port_work_reset();
             port_hit_efct_set(d, 30, 40);
             for (want = 0, i = 0; i < 3; i++) {
                 n = particle_num[kk * 3 + i];
@@ -988,7 +988,7 @@ int main(int argc, char **argv) {
                   kind, combo, port_work_used, want, ok);
         }
         /* Exhaustion mid-loop: the whole spawn stops at the first NULL. */
-        ab.kind = 0; d->unk_184 = 0; port_work_reset(); port_work_limit = 2; port_hit_efct_set(d, 0, 0);
+        ab.kind = 0; d->combo_cnt = 0; port_work_reset(); port_work_limit = 2; port_hit_efct_set(d, 0, 0);
         CHECK(port_work_used == 2, "hit_efct_set exhaustion: %d", port_work_used);
 
         /* ef_ikari_set: (0,0..5) then (1,0); +0x42 = wk +0x42 -/+ b by wk +0xAC & 0x8000. */

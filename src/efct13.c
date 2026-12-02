@@ -16,7 +16,7 @@ s32 efct13_set(void *arg0) {
     if (temp_v0 != 0) {
         temp_v0->move = (void (*)(PLW *))efct13_main;
         temp_v0->owner = arg0;
-        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
@@ -67,7 +67,7 @@ void efct13_int(PLW *wk) {
 extern void (*efct13_mov_jp__56[2])();
 void efct13_mov();
 void efct13_mov(PLW *wk) {
-    if (wk->unk_001 != wk->owner->unk_001) {
+    if (wk->char_id != wk->owner->char_id) {
         Push_work();
         return;
     }

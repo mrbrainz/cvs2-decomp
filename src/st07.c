@@ -501,15 +501,15 @@ void st07_09_move(void *arg0) {
     if (wk->timer2 > 180) {
         st = 1;
     }
-    max = pl->unk_148;
-    vit = pl->unk_144;
+    max = pl->vital_max;
+    vit = pl->vital;
     if (vit < max / 4) {
         st = 2;
     }
-    if (pl->opp->unk_184 >= 2) {
+    if (pl->opp->combo_cnt >= 2) {
         st = 3;
     }
-    if (Sys->unk_03B[0xCC] != 0 && Sys->unk_03B[0xD6] == pl->unk_548) {
+    if (Sys->unk_03B[0xCC] != 0 && Sys->unk_03B[0xD6] == pl->slot) {
         st = 4;
     }
     if (wk->timer & 1) {

@@ -110,7 +110,7 @@ void pls04_mov(PLW *wk) {
             wk->unk_002 = 0;
             return;
         }
-        if ((temp_a1 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 7) || ((temp_a0 = (u16) temp_s0->unk_200, (temp_a0 != 3)) && (temp_a0 != 4)) || ((temp_a0_2 = temp_s0->step, (temp_a0_2 != 2)) && (temp_a0_2 != 3))) {
+        if ((temp_a1 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 7) || ((temp_a0 = (u16) temp_s0->sp_id, (temp_a0 != 3)) && (temp_a0 != 4)) || ((temp_a0_2 = temp_s0->step, (temp_a0_2 != 2)) && (temp_a0_2 != 3))) {
             wk->unk_004 += 1;
             temp_v1 = temp_s0->cd->anim;
             ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 8);

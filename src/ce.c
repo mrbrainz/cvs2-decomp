@@ -220,8 +220,8 @@ void cs_c_edit_xx(void) {
         } else if (temp_a0 & 2) {
             color_edit_work.bytes[0xc] = 1;
         }
-        M2C_FIELD(Sys, s8 *, 0x162) = (s8) *(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0));
-        temp_v1 = *(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0));
+        M2C_FIELD(Sys, s8 *, 0x162) = (s8) *(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0));
+        temp_v1 = *(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0));
         color_edit_work.bytes[0xd] = temp_v1;
         mc_id = temp_v1;
     }
@@ -860,7 +860,7 @@ static void cs_c_edit_plt_init(void) {
     temp_v0 = ColorRam + 0x10;
     ColorRam[8] = 1;
     temp_a0 = color_edit_work.bytes[0xc] * 0x5D0;
-    character = *(&player_work->unk_001 + temp_a0);
+    character = *(&player_work->char_id + temp_a0);
     temp_s2 = *(&player_work->unk_025 + temp_a0);
     if (temp_s2 < 8) {
         temp_s1 = (s32)((u8 *)RAM_FREE_WORK_START + 0x700000);
@@ -885,7 +885,7 @@ extern u8 EditColor[];
 static void cs_c_edit_plt_save(void) {
     s32 *temp_s0;
 
-    memcpy((s32 *) (ColorRam + 0x100), temp_s0 = (void *) ((*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) << 5) + (u8 *)EditColor), 0x20);
+    memcpy((s32 *) (ColorRam + 0x100), temp_s0 = (void *) ((*(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0)) << 5) + (u8 *)EditColor), 0x20);
     memcpy(temp_s0, (s32 *) (ColorRam + 0x10), 0x20);
     cs_c_edit_plt_backup();
 }
@@ -898,7 +898,7 @@ static void cs_c_edit_plt_editinit(void) {
     u8 *temp_v1;
     u16 *var_a1;
 
-    temp_s1 = player_work[color_edit_work.bytes[0xc]].unk_001;
+    temp_s1 = player_work[color_edit_work.bytes[0xc]].char_id;
     temp_v1 = ColorRam + 0x10;
     temp_s0 = (s32)((u8 *)RAM_FREE_WORK_START + 0x700000);
     ColorRam[8] = 1;
@@ -1021,7 +1021,7 @@ loop_1:
         var_v0 = (void *) (Pull_work(0, 5, 1));
         if (var_v0 != 0) {
             M2C_FIELD(var_v0, M2C_UNK **, 0x10) = (void *)edit_player;
-            M2C_FIELD(var_v0, s8 *, 0x20) = (s8) *(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0));
+            M2C_FIELD(var_v0, s8 *, 0x20) = (s8) *(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0));
         }
     }
     return (s32) var_v0;
@@ -1657,7 +1657,7 @@ static void cs_c_edit_init_name(void) {
     s8 temp_v1;
 
     temp_a0 = color_edit_work.bytes[0xC] * 0x5D0;
-    temp_v1 = *(&player_work->unk_001 + temp_a0);
+    temp_v1 = *(&player_work->char_id + temp_a0);
     if (*(&player_work->unk_025 + temp_a0) < 8) {
         memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + ((s8) temp_v1 * 8), 8);
         return;
@@ -1666,15 +1666,15 @@ static void cs_c_edit_init_name(void) {
 }
 
 static void cs_c_edit_loadinit_name(void) {
-    memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)PlayerName + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
+    memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)PlayerName + (*(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
 }
 
 static void cs_c_edit_save_name(void) {
-    memcpy(PlayerName + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), color_edit_work.bytes + 0x10, 8);
+    memcpy(PlayerName + (*(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), color_edit_work.bytes + 0x10, 8);
 }
 
 static void cs_c_edit_def_name(void) {
-    memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
+    memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + (*(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
 }
 
 extern s32 GTrPrint(s32, s32, s32, const char *, ...);
@@ -1704,7 +1704,7 @@ static void set_col_flag(void) {
     s32 off;
     void *s;
 
-    c = player_work[color_edit_work.bytes[0xc]].unk_001;
+    c = player_work[color_edit_work.bytes[0xc]].char_id;
     row = c / 32;
     bit = c % 32;
     if (!(((s32 *)&ColPlayer)[row] & (1 << bit))) {
@@ -1726,7 +1726,7 @@ static void ck_col_flag(void) {
     s8 bit;
     void *temp_v1_3;
 
-    temp_v1 = *(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0));
+    temp_v1 = *(&player_work->char_id + (color_edit_work.bytes[0xc] * 0x5D0));
     row = temp_v1 / 32;
     bit = temp_v1 % 32;
     if (color_edit_work.bytes[0xb] != 0) {
