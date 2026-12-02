@@ -316,23 +316,6 @@
     "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
    },
    {
-    "id": "D58",
-    "order": 214,
-    "phase": "T5",
-    "size": "XS",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "docs/chardata.md"
-    ],
-    "title": "Export startup in the community convention as well",
-    "description": "Our startup counts the first active frame; SuperCombo counts the frames before it, so ours = theirs + 1 (docs/chardata.md spot-checks). The difference lives only in the export's meta notes. Export both (`startup` and `startup_community`, or a documented convention field) so numbers compare directly.",
-    "done_when": "Both values exported and documented in docs/chardata.md; snapshot test updated.",
-    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
-   },
-   {
     "id": "D59",
     "order": 215,
     "phase": "T3",
@@ -416,7 +399,8 @@
    "D41",
    "D44",
    "D45",
-   "D46"
+   "D46",
+   "D58"
   ]
  },
  "archive": "archive/research-backlog-done.js"
