@@ -184,14 +184,18 @@
     "phase": "T5",
     "size": "S",
     "status": "Backlog",
-    "depends": [],
+    "depends": [
+     "D56",
+     "D57",
+     "D58"
+    ],
     "row": "Data / Frame data",
     "read": [
      "tools/framedata.py",
      "docs/chardata.md"
     ],
     "title": "Versioned frame-data release for the fighting-game community",
-    "description": "tools/framedata.py export --json covers 2,804 moves. Define a stable, documented schema (field meanings, units, which values are verified against PCSX2 and which are UNVERIFIED), version it, and describe how it was derived. The data is derived from the disc: ask the user whether it may be published and in what form before any release.",
+    "description": "tools/framedata.py export --json covers 2,804 moves. Define a stable, documented schema (field meanings, units, which values are verified against PCSX2 and which are UNVERIFIED), version it, and describe how it was derived. The data is derived from the disc: ask the user whether it may be published and in what form before any release. 2026-12-02: waits for the command, name and startup-convention fields (D56-D58) so the first published schema includes them; D55, D59 and D60 can add fields in later versions.",
     "done_when": "Schema documented in docs/chardata.md, export carries a version, the user's publishing decision recorded; a release made only if they approved.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
@@ -253,6 +257,120 @@
     "description": "P05 (done) runs the port tests in CI; nothing checks the matching build on a pull request, so outside readability changes rely on the contributor running ninja. Hosted CI cannot hold the disc. Put the options to the user: a self-hosted runner on the user's Mac that builds with the local disc, asm and compilers and reports only pass/fail (never uploads disc-derived files or logs that contain them), or a documented maintainer-verifies step. Implement the chosen one.",
     "done_when": "The user's choice recorded; a pull request touching src/ gets a byte-identical pass/fail result (or the documented manual step) and no disc-derived bytes leave the machine.",
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D55",
+    "order": 211,
+    "phase": "T3",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md",
+     "port/README.md (parity harness, P68 script)",
+     "docs/native-port.md"
+    ],
+    "title": "Measure move timings by running the matched C, not Python re-models",
+    "description": "608 of 2,804 exported moves (22%, 2026-12-02) take their timing from hand-written Python sims of individual handlers (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path); a move without a sim silently falls back to the frame list. Build a harness on the native build (the P68 scripted-fight parity harness) that puts a character in training against a dummy, performs each move and records per-frame state (animation record, attack box, freeze flags, actionable frame, defender hitstun/blockstun) to measure startup, active, recovery and hit/block advantage for every move the same way. Keep the Python sims as cross-checks until both agree, then retire them. Split framedata.py into layers (disc read, labels, timing, export) and move it to argparse as part of this. Harness code under port/ needs the Port / Game slice / build row. Split into S/M tickets before starting.",
+    "done_when": "Harness measures every exported move; disagreements with the current export listed and each explained (evidence in docs/chardata.md); export snapshot test updated; framedata.py split with tests passing.",
+    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
+   },
+   {
+    "id": "D56",
+    "order": 212,
+    "phase": "T3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md",
+     "tools/charset_calls.py (command_conditions)",
+     "docs/mechanics.md"
+    ],
+    "title": "Export each move's command input",
+    "description": "No exported move says how it is performed. tools/charset_calls.py already parses command conditions (command_conditions) to label moves but the export does not carry them. Decode the command tables into a notation players use (numpad, e.g. 236P, 623K, 41236 hold, charge times, button strength), with the table address as evidence. Inputs not decoded stay null and are listed.",
+    "done_when": "Export has an `input` field for specials and supers with table addresses in docs/chardata.md; spot-check against SuperCombo command lists for at least 5 characters recorded; undecoded inputs counted in the note.",
+    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
+   },
+   {
+    "id": "D57",
+    "order": 213,
+    "phase": "T5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D56"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md"
+    ],
+    "title": "Readable move names beside the code-derived labels",
+    "description": "Labels are developer strings (`special 0 syoryu [pl00_sp00] L`) and 437 of 2,804 moves (16%) have none. Add a hand-maintained name table (English move name, strength) keyed by (character, kind, no), kept in tools/ as tracked data, and export it as `name` next to the existing `label`, which stays as the evidence. Names come from the game's own strings where it shows them, otherwise from common community naming marked as such. Shrink the unlabelled count with charset_calls where the code allows.",
+    "done_when": "`name` exported for every special, super and command normal of all 48 characters; unlabelled count before/after in the note; snapshot test updated.",
+    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
+   },
+   {
+    "id": "D58",
+    "order": 214,
+    "phase": "T5",
+    "size": "XS",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md"
+    ],
+    "title": "Export startup in the community convention as well",
+    "description": "Our startup counts the first active frame; SuperCombo counts the frames before it, so ours = theirs + 1 (docs/chardata.md spot-checks). The difference lives only in the export's meta notes. Export both (`startup` and `startup_community`, or a documented convention field) so numbers compare directly.",
+    "done_when": "Both values exported and documented in docs/chardata.md; snapshot test updated.",
+    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
+   },
+   {
+    "id": "D59",
+    "order": 215,
+    "phase": "T3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md",
+     "docs/mechanics.md",
+     "CONTEXT.md Tool notes (pcsx2 MCP)"
+    ],
+    "title": "Decode stun, meter gain, guard-crush damage and groove damage modifiers per move",
+    "description": "Not in the export yet: dizzy (stun) per move (pl_piyo_ctr_tbl not decoded), super meter gained on whiff/hit/block, guard gauge damage, and how each groove changes damage; which atck_level_tbl column applies in normal play (col16) is UNVERIFIED. Decode each from the matched C, confirm live with the pcsx2 MCP, and export what is confirmed. Split per field if any grows.",
+    "done_when": "Each field either exported with an address and a live check in docs/chardata.md, or recorded as not decodable with the reason; col16 verified or corrected.",
+    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
+   },
+   {
+    "id": "D60",
+    "order": 216,
+    "phase": "T5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D58"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md",
+     "docs/hd-gallery.html",
+     "tools/dashboard-tauri/"
+    ],
+    "title": "Per-frame box geometry in the export and a hitbox viewer",
+    "description": "The text dump has per-frame hurtboxes (head/body/foot), attack boxes and sprite ids; the JSON has only attack indices. Export the per-frame geometry, then build a viewer that steps a move frame by frame with the boxes over the sprite. Sprites are drawn locally from the user's own disc (tools/ss.py), never shipped. Viewer as a Tauri dashboard tab beside the HD gallery (no separate web server); the dashboard rows need claiming for that part.",
+    "done_when": "Export carries per-frame boxes; viewer shows any move of any character with boxes over sprites, using only local disc data.",
+    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
    }
   ],
   "completed_ids": [
