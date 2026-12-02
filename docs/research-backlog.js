@@ -237,25 +237,6 @@
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
-    "id": "D55",
-    "order": 211,
-    "phase": "T3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "tools/test_framedata.py",
-     "tools/framedata_diff.py",
-     "docs/chardata.md (export sections)"
-    ],
-    "title": "Split tools/framedata.py into layers (disc read, labels, timing, export) and move it to argparse",
-    "description": "First milestone of the timing work (split 2026-12-02 into D55, D63-D66). tools/framedata.py is one 1,789-line file: disc/ELF reads, move labels (charset_calls, command list, names, inputs), timing (frame_numbers, the *_total sims, kyo_path, super_freeze_path, CODE_DRIVEN) and export/dump. Split it into modules with one job each, keep `framedata` importable for em_dump.py and the tests, and replace the sys.argv parsing with argparse (same subcommands: <char> [kind|proj|eff], all, export --json, kyo-paths). The label cache key must cover the new modules.",
-    "done_when": "framedata.py is a thin argparse CLI over the layer modules; tools/framedata_diff.py shows the export unchanged against try/framedata_snapshot.json; test_framedata, test_charset_calls, test_framedata_diff and coverage --check pass.",
-    "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
-   },
-   {
     "id": "D60",
     "order": 216,
     "phase": "T5",
@@ -419,6 +400,7 @@
    "D45",
    "D46",
    "D47",
+   "D55",
    "D56",
    "D57",
    "D58",

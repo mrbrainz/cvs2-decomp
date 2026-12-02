@@ -13,7 +13,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 | Scratch / cleanup | `scratch_*.py`, `matching_survey.py`, `atomic_write.py`, `xplat.py` (shared locks and process control) |
 | Dashboard | `match_dashboard*.py`, `dashboard-tauri/` |
 | Backlog | `backlog.mjs`, `test_backlog.mjs`, `readme_progress.mjs` (README progress block, pre/post-commit hooks), `test_readme_progress.mjs` |
-| Frame data | `framedata.py`, `framedata_diff.py`, `charset_calls.py` |
+| Frame data | `framedata.py` (CLI; layers `fd_disc.py`, `fd_labels.py`, `fd_timing.py`, `fd_export.py`, D55), `framedata_diff.py`, `charset_calls.py` |
 | Asset tools | `afs.py`, `melt.py`, `tex.py`, `snd.py`, `clay.py`, `ss.py`, `em_dump.py`, `vudis.py`, `ee_interp.py`, `hd_catalogue.py` (P113 HD art catalogue, keys and usage classes), `hd_coord.py`, `hd_worker.py`, `hd_post.py`, `hd_recipes.py` + `hd_recipes/`, `hd_pipeline.sh` (start/stop/status of the coordinator and both Macs' workers) (P132 HD pipeline, docs/hd-pipeline.md; worker runs under the ComfyUI venv python; HD art gallery: dashboard app `/gallery/`, docs/hd-art-gallery.md) |
 | Runtime RE | `pcsx2dbg.py`, `pine.py`, `pcsx2_frames.py`, `pcsx2_timeline.py` (inject inputs, per-frame move timeline), `pcsx2-debugserver/` |
 | Static recomp | `recomp_*.py`, `find_files.py` |
@@ -26,4 +26,4 @@ Rules for new tools:
 - Use `xplat.py` for locks and process control, `atomic_write.py` for state files.
 - Files go under `tools/<domain-dir>/` only with `sys.path` set up for the shared modules; do not move existing flat files without fixing every importer and `git grep` hit.
 
-Pilot (2026-11-06, frame data, not moved): `framedata.py` is loaded by 25 scratch scripts via `runpy.run_path('tools/framedata.py')` or `import framedata`, cites its own path in its cache key, and does `sys.path.insert(0, "tools")` for `charset_calls`/`symbol_addrs`. A move needs wrapper stubs at the old paths plus edits in docs/mechanics.md and docs/chardata.md; the gain is three files in a folder.
+Pilot (2026-11-06, frame data, not moved; D55 2026-12-02 split it into flat `fd_*.py` layers instead, with `framedata.py` re-exporting them): `framedata.py` is loaded by 25 scratch scripts via `runpy.run_path('tools/framedata.py')` or `import framedata`, cites its own path in its cache key, and does `sys.path.insert(0, "tools")` for `charset_calls`/`symbol_addrs`. A move needs wrapper stubs at the old paths plus edits in docs/mechanics.md and docs/chardata.md; the gain is three files in a folder.
