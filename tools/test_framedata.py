@@ -90,5 +90,48 @@ class Inputs(unittest.TestCase):
         self.assertEqual(self.fd.move_input(c, 0, 3, 12), ("2LP", "2LP"))
 
 
+class CommunityNames(unittest.TestCase):
+    """D57: the tracked community table (no disc needed)."""
+
+    def test_table(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import framedata
+        import re
+        data = json.loads((ROOT / "tools/framedata_names.json").read_text())
+        codes = {c for c, _ in framedata.NAMES}
+        for code, moves in data["command_normals"].items():
+            self.assertIn(code, codes)
+            for inp, name in moves.items():
+                self.assertRegex(inp, r"^(j\.)?[1-9][LMH][PK]$", (code, inp))
+                self.assertTrue(name and not re.search(r"[<>]", name), (code, inp))
+
+
+@unittest.skipUnless((ROOT / "disc/SLUS_202.46").exists(), "local disc ELF not present")
+class GameNames(unittest.TestCase):
+    """D57: names from the game's command list (cmdlistNN), matched to special ids by input."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(ROOT / "tools"))
+        os.chdir(ROOT)
+        import framedata
+        cls.fd, cls.c = framedata, framedata.all_labels()
+
+    def test_cmdlist(self):
+        ryu = self.fd.cmdlist(0)
+        self.assertEqual(ryu[0], ("Hadouken", "236+P", False))
+        self.assertTrue(ryu[-1][2])  # supers last, kind != 0xFF
+        self.assertEqual(sum(len(self.fd.cmdlist(ch)) for ch in range(48)), 438)
+
+    def test_names(self):
+        n = self.c["name"]
+        self.assertEqual(n[0][(2, 0)], ("game", "Shouryuken"))
+        self.assertEqual(n[0][(3, 30)], ("community", "Sakatsu Wari"))
+        akuma = {v for v in n[13].values() if v}
+        # 236236P (checked 23623P) must not take the 23623P super's name
+        self.assertIn(("game", "Tenma Gouzanku"), akuma)
+        self.assertNotIn(("game", "Messatsu Goushouryu / Tenma Gouzanku"), akuma)
+
+
 if __name__ == "__main__":
     unittest.main()

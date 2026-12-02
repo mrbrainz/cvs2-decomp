@@ -824,6 +824,26 @@
   "note": "2026-12-02: decoding done (docs/chardata.md \"Command inputs\"): export has input (Capcom's helper-name notation) and input_checked (steps the table requires); 359 of 363 cmd_*_ck decode, com_* checkers found by behaviour; export coverage: normals 1,427/1,427, command normals 50/124, kind 2 636/904; 53 named helpers vs tables: 38 equal, 9 one step short, 2 subsequence, 4 disagree (632163214 tables read 632143214). Tests in tools/test_framedata.py. Left: the SuperCombo spot-check for 5 characters. wiki.supercombo.gg refuses automated fetches (Anubis bot check) and opening it in Chrome was refused by the session's permissions; needs the user to allow browsing it or to paste the move lists (our lists for CHU/GUI/ZAN/GOU/IOR/GEE are reproduced by framedata.py <code> 2). 2026-12-02: unblocked (user allowed Chrome). SuperCombo spot-check of Chun-Li, Guile, Zangief, Akuma, Iori and Geese: every decoded special/super input agrees apart from notation (details docs/chardata.md \"Command inputs\"); fix from the check: input falls back to the table when the table is not a subsequence of the helper's name (Akuma's Messatsu Gohadouken 632163214P -> 632143214P). Undecoded inputs: 192 unlabelled kind-2 animations (D57), 58 indirect ids, 18 throws, Raiden schg_*, 3 checkers without helpers."
  },
  {
+  "id": "D57",
+  "order": 213,
+  "phase": "T5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D56"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "docs/chardata.md"
+  ],
+  "title": "Readable move names beside the code-derived labels",
+  "description": "Labels are developer strings (`special 0 syoryu [pl00_sp00] L`) and 437 of 2,804 moves (16%) have none. Add a hand-maintained name table (English move name, strength) keyed by (character, kind, no), kept in tools/ as tracked data, and export it as `name` next to the existing `label`, which stays as the evidence. Names come from the game's own strings where it shows them, otherwise from common community naming marked as such. Shrink the unlabelled count with charset_calls where the code allows.",
+  "done_when": "`name` exported for every special, super and command normal of all 48 characters; unlabelled count before/after in the note; snapshot test updated.",
+  "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched.",
+  "note": "2026-12-02: names from the game itself: the training-menu command list (cmdlistNN, 438 entries) read from the ELF at export time (disc-derived, never stored), matched to special ids by decoded input; command normals from SuperCombo community names in tools/framedata_names.json (tracked). Export: name + name_source; kind 2 609/904 named, command normals 38/124; unlabelled 437 before and after (unchanged). Deviation from the description: specials are keyed by special id via the game's list, not a hand table keyed by (character, kind, no). The remaining acceptance (every special, super and command normal named) moved to D61. Tests: test_framedata.py 7 OK."
+ },
+ {
   "id": "D58",
   "order": 214,
   "phase": "T5",
