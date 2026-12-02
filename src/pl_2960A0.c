@@ -25,7 +25,7 @@ s32 jp_catch_check(PLW *arg0, s32 arg1) {
     PLW *temp_a1;
 
     temp_a1 = arg0->opp;
-    if (temp_a1->air_flag == 0) {
+    if (temp_a1->air_flag == AIR_GROUND) {
         return 0;
     }
     return jp_catch_ck0((PLW *)((s32) arg0), (PLW *)((s32) temp_a1), (void *) arg1);
@@ -47,7 +47,7 @@ s32 jp_catch_check3(PLW *arg0, s32 arg1) {
     PLW *temp_a1;
 
     temp_a1 = arg0->opp;
-    if (temp_a1->air_flag != 0) {
+    if (temp_a1->air_flag != AIR_GROUND) {
         return 0;
     }
     return jp_catch_ck0((PLW *)((s32) arg0), (PLW *)((s32) temp_a1), (void *) arg1);
@@ -62,7 +62,7 @@ s32 catch_ck_1(PLW *wk, void *arg1, void *arg2);
 s32 jp_catch_ck0(PLW *arg0, PLW *arg1, void *arg2) {
     s8 temp_v1;
 
-    if (((u8) arg1->unk_190[0] != 0) || (arg1->invuln_timer != 0) || ((u8) arg1->invuln_flag != 0) || (arg1->unk_252[3] != 0) || (arg1->catch_state != 0) || (Sys->unk_13E != 0)) {
+    if (((u8) arg1->unk_190[0] != 0) || (arg1->invuln_timer != 0) || ((u8) arg1->invuln_flag != 0) || (arg1->unk_252[3] != 0) || (arg1->catch_state != CATCH_NONE) || (Sys->unk_13E != 0)) {
         return 0;
     }
     if ((arg1->routine_0 == 1) && ((temp_v1 = arg1->routine_1, (temp_v1 == 0)) || (temp_v1 == 2))) {
@@ -78,7 +78,7 @@ s32 jp_catch_ck0(PLW *arg0, PLW *arg1, void *arg2) {
         if (arg0->oricom_timer == 0) {
             return 0;
         }
-        if (arg1->dm_kind == -1) {
+        if (arg1->dm_kind == DM_KIND_GUARD) {
             return 0;
         }
     }
@@ -95,7 +95,7 @@ s32 catch_check(PLW *arg0, s32 arg1) {
 
     temp_a1 = arg0->opp;
     {
-        if (((u8) temp_a1->unk_190[0] != 0) || (temp_a1->invuln_timer != 0) || ((u8) temp_a1->invuln_flag != 0) || (temp_a1->unk_252[3] != 0) || (temp_a1->catch_state != 0) || (temp_a1->air_flag != 0) || (Sys->unk_13E != 0)) {
+        if (((u8) temp_a1->unk_190[0] != 0) || (temp_a1->invuln_timer != 0) || ((u8) temp_a1->invuln_flag != 0) || (temp_a1->unk_252[3] != 0) || (temp_a1->catch_state != CATCH_NONE) || (temp_a1->air_flag != AIR_GROUND) || (Sys->unk_13E != 0)) {
             return 0;
         }
         if ((temp_a1->routine_0 == 1) && ((temp_v1 = temp_a1->routine_1, (temp_v1 == 0)) || (temp_v1 == 2))) {
@@ -111,7 +111,7 @@ s32 catch_check(PLW *arg0, s32 arg1) {
             if (arg0->oricom_timer == 0) {
                 return 0;
             }
-            if (temp_a1->dm_kind == -1) {
+            if (temp_a1->dm_kind == DM_KIND_GUARD) {
                 return 0;
             }
         }
@@ -124,7 +124,7 @@ s32 dm_catch_check(PLW *arg0, s32 arg1) {
     PLW *temp_a1;
 
     temp_a1 = arg0->opp;
-    if (temp_a1->frame->unk_0D != 0) {
+    if (temp_a1->frame->unk_0D != DEF_ATTR_GUARD_STD) {
         return 0;
     }
     if (M2C_FIELD(temp_a1->hurt_idx, u8 *, 4) == 0) {
@@ -133,7 +133,7 @@ s32 dm_catch_check(PLW *arg0, s32 arg1) {
     if (temp_a1->dizzy_flag != 0) {
         return 0;
     }
-    if ((u8)temp_a1->unk_190[0] != 0 || (temp_a1->invuln_timer != 0) || ((u8) temp_a1->invuln_flag != 0) || (temp_a1->unk_252[3] != 0) || (temp_a1->catch_state != 0) || (temp_a1->air_flag != 0) || (Sys->unk_13E != 0)) return 0;
+    if ((u8)temp_a1->unk_190[0] != 0 || (temp_a1->invuln_timer != 0) || ((u8) temp_a1->invuln_flag != 0) || (temp_a1->unk_252[3] != 0) || (temp_a1->catch_state != CATCH_NONE) || (temp_a1->air_flag != AIR_GROUND) || (Sys->unk_13E != 0)) return 0;
     return catch_ck_0(arg0,temp_a1, (void *)((void *)arg1));
 }
 
@@ -142,7 +142,7 @@ s32 dm_catch_check1(PLW *arg0, s32 arg1) {
     PLW *temp_a1;
 
     temp_a1 = arg0->opp;
-    if (temp_a1->frame->unk_0D != 0) {
+    if (temp_a1->frame->unk_0D != DEF_ATTR_GUARD_STD) {
         return 0;
     }
     if (M2C_FIELD(temp_a1->hurt_idx, u8 *, 4) == 0) {
@@ -151,7 +151,7 @@ s32 dm_catch_check1(PLW *arg0, s32 arg1) {
     if (temp_a1->dizzy_flag != 0) {
         return 0;
     }
-    if ((u8) temp_a1->unk_190[0] != 0 || (temp_a1->invuln_timer != 0) || ((u8) temp_a1->invuln_flag != 0) || (temp_a1->unk_252[3] != 0) || (temp_a1->catch_state != 0) || (Sys->unk_13E != 0)) {
+    if ((u8) temp_a1->unk_190[0] != 0 || (temp_a1->invuln_timer != 0) || ((u8) temp_a1->invuln_flag != 0) || (temp_a1->unk_252[3] != 0) || (temp_a1->catch_state != CATCH_NONE) || (Sys->unk_13E != 0)) {
         return 0;
     }
     return catch_ck_1(arg0, temp_a1, (void *)arg1);
@@ -232,7 +232,7 @@ s32 ok_catch(PLW *wk);
 s32 ok_catch(PLW *wk) {
     PLW *p = wk->opp;
     s8 t;
-    p->guard_flag = 0;
+    p->guard_flag = GUARD_NONE;
     t = p->routine_1;
     if (t != 1 && t != 3) {
         keep_pw.c[0] = t;
@@ -263,8 +263,8 @@ s32 ok_catch(PLW *wk) {
     wk->hitstop = 0;
     p->hitstop2 = 0;
     wk->hitstop2 = 0;
-    p->catch_state = -1;
-    wk->catch_state = 1;
+    p->catch_state = CATCH_THROWN;
+    wk->catch_state = CATCH_THROWER;
     p->down_flag = 1;
     ((u8 *)p)[0x192] = 1;
     p->crouch = 0;
@@ -285,7 +285,7 @@ void catch_out(PLW *arg0, s32 arg1) {
     temp_s0 = arg0->opp;
     temp_s1 = &arg0->atk_tbl[arg1];
     arg0->unk_1B9[0x13] = 1;
-    temp_s0->guard_flag = 0;
+    temp_s0->guard_flag = GUARD_NONE;
     temp_s0->routine_0 = 1;
     temp_s0->routine_1 = 1;
     temp_s0->routine_2 = 0;
@@ -330,10 +330,10 @@ void catch_out(PLW *arg0, s32 arg1) {
         }
         temp_s0->vital = -1;
         temp_s0->down_flag = 1;
-        if (temp_s0->ko_state == 0) {
+        if (temp_s0->ko_state == KO_ALIVE) {
             pl_die1_sd(temp_s0);
         }
-    } else if (temp_s0->ko_state == 0) {
+    } else if (temp_s0->ko_state == KO_ALIVE) {
         pl_all_stop(temp_s0);
         CpSnd_pl_vo_Req(temp_s0, ((Rnd() & 1) + 2) & 0xFF);
     }
@@ -361,8 +361,8 @@ void catch_out(PLW *arg0, s32 arg1) {
             Vib_req((s32) temp_s0->slot, 3);
         }
     }
-    arg0->catch_state = 0;
-    temp_s0->catch_state = 0;
+    arg0->catch_state = CATCH_NONE;
+    temp_s0->catch_state = CATCH_NONE;
     temp_s0->ang_z = 0;
 }
 
@@ -376,7 +376,7 @@ void catch_out2(PLW *wk, s32 arg1) {
     temp_s0 = wk->opp;
     temp_s1 = &wk->atk_tbl[arg1];
     wk->unk_1B9[0x13] = 1;
-    temp_s0->guard_flag = 0;
+    temp_s0->guard_flag = GUARD_NONE;
     temp_s0->dm_kind = 0;
     temp_s0->routine_0 = 1;
     temp_s0->routine_1 = 1;
@@ -399,7 +399,7 @@ void catch_out2(PLW *wk, s32 arg1) {
     temp_s0->unk_18F = 1;
     temp_s0->timer = 0x28;
     temp_s0->down_timer = temp_s1->unk_1C;
-    temp_s0->air_flag = 0;
+    temp_s0->air_flag = AIR_GROUND;
     temp_s0->down_flag = 1;
     if (Sys->unk_03B[0xDA] == 0) {
         Sys->unk_03B[0xDA] = temp_s0->side + 1;
@@ -438,8 +438,8 @@ void catch_out2(PLW *wk, s32 arg1) {
             Vib_req((s32) temp_s0->slot, 3);
         }
     }
-    wk->catch_state = 0;
-    temp_s0->catch_state = 0;
+    wk->catch_state = CATCH_NONE;
+    temp_s0->catch_state = CATCH_NONE;
     temp_s0->hit_dir = (u8) wk->dir;
     temp_s0->ang_z = 0;
     pl_char_set(temp_s0, 1, 0x1B);
@@ -454,7 +454,7 @@ s32 catch_dm_calc(PLW *arg0, s32 arg1) {
 
     temp_s0 = arg0->opp;
     temp_s1 = &arg0->atk_tbl[arg1];
-    temp_s0->guard_flag = 0;
+    temp_s0->guard_flag = GUARD_NONE;
     temp_v0 = temp_s1->shake;
     if (temp_v0 >= 0) {
         cam_shake_set(temp_v0 & 0xFF);
@@ -512,7 +512,7 @@ s32 catch_dm_calc2(PLW *arg0, s32 arg1) {
 
     temp_s0 = arg0->opp;
     temp_s1 = &arg0->atk_tbl[arg1];
-    temp_s0->guard_flag = 0;
+    temp_s0->guard_flag = GUARD_NONE;
     temp_v0 = temp_s1->shake;
     if (temp_v0 >= 0) {
         cam_shake_set(temp_v0 & 0xFF);
@@ -564,7 +564,7 @@ s32 catch_dm_calc3(PLW *arg0, s32 arg1) {
 
     temp_s0 = arg0->opp;
     temp_s1 = &arg0->atk_tbl[arg1];
-    temp_s0->guard_flag = 0;
+    temp_s0->guard_flag = GUARD_NONE;
     temp_v0 = temp_s1->shake;
     if (temp_v0 >= 0) {
         cam_shake_set(temp_v0 & 0xFF);
@@ -620,7 +620,7 @@ void pl_furi_check(PLW *arg0) {
         if (temp_v1 & 0xF) {
             pl_char_move(arg0);
         }
-        if (arg0->lever_chg & 0x770) {
+        if (arg0->lever_chg & BTN_ALL) {
             pl_char_move(arg0);
         }
     }
@@ -636,10 +636,10 @@ s32 pl_nige_check(PLW *arg0, PLW *arg1) {
         if (arg1->is_cpu == 0) {
             if (arg1->lever_chg != 0) {
                 arg1->unk_1DA[1] = 2;
-                if (arg1->lever_chg & 0xF) {
+                if (arg1->lever_chg & LEVER_DIR_MASK) {
                     arg0->wait_timer -= 3;
                 }
-                if (arg1->lever_chg & 0x770) {
+                if (arg1->lever_chg & BTN_ALL) {
                     arg0->wait_timer = arg0->wait_timer - 1;
                     goto block_14;
                 }
@@ -679,7 +679,7 @@ void catch_hosei0(PLW *wk) {
     temp_a3 = temp_t1 + *(s32 *)(temp_t1 + M2C_FIELD(temp_t1, s32 *, 0x10) + (temp_v1->char_id * 4)) + (M2C_FIELD(wk->frame, u8 *, 0x10) * 8);
     var_a2 = M2C_FIELD(temp_a3, s16 *, 0);
     dy = M2C_FIELD(temp_a3, s16 *, 2);
-    if (wk->catch_state != 0) {
+    if (wk->catch_state != CATCH_NONE) {
         if (wk->dir != 0) {
             var_a2 = (s16) -var_a2;
         }
@@ -711,7 +711,7 @@ void catch_hosei1(PLW *wk) {
     temp_a3 += M2C_FIELD(wk->frame, u8 *, 0x10) * 8;
     var_a2 = -M2C_FIELD(temp_a3, s16 *, 0);
     dy = -M2C_FIELD(temp_a3, s16 *, 2);
-    if (wk->catch_state != 0) {
+    if (wk->catch_state != CATCH_NONE) {
         if (wk->dir != 0) {
             var_a2 = (s16) -var_a2;
         }
@@ -734,31 +734,31 @@ s32 super3_ck(PLW *arg0) {
     s8 temp_v0;
     temp_v0 = arg0->groove;
     switch (temp_v0) {
-    case -1:
+    case GROOVE_NONE:
         break;
-    case 0:
-        if (arg0->sp_gauge == 0xA8) {
+    case GROOVE_C:
+        if (arg0->sp_gauge == GROOVE_C_MAX) {
             return 1;
         }
         break;
-    case 1:
+    case GROOVE_A:
         return 0;
-    case 2:
-        if (arg0->sp_gauge == 0xC0) {
+    case GROOVE_P:
+        if (arg0->sp_gauge == GROOVE_P_MAX) {
             return 1;
         }
         break;
-    case 3:
+    case GROOVE_S:
         if ((arg0->vital <= M2C_FIELD(arg0, s16 *, 0x246)) && (arg0->max_timer != 0)) {
             return 1;
         }
         break;
-    case 4:
-        if ((arg0->sp_gauge >= 0x48) && (arg0->max_timer != 0)) {
+    case GROOVE_N:
+        if ((arg0->sp_gauge >= GROOVE_K_MAX) && (arg0->max_timer != 0)) {
             return 1;
         }
         break;
-    case 5:
+    case GROOVE_K:
         if (arg0->max_timer != 0) {
             return 1;
         }
@@ -777,27 +777,27 @@ s32 super_ck(PLW *arg0) {
 
     temp_v0 = arg0->groove;
     switch (temp_v0) {
-    case -1:
+    case GROOVE_NONE:
         break;
-    case 0:
-        if (arg0->sp_gauge >= 0x38) {
+    case GROOVE_C:
+        if (arg0->sp_gauge >= GROOVE_C_LV1) {
             return 1;
         }
         break;
-    case 1:
-        if (arg0->sp_gauge >= 0x48) {
+    case GROOVE_A:
+        if (arg0->sp_gauge >= GROOVE_K_MAX) {
             return 1;
         }
         if (arg0->oricom_timer > 1) {
             return 1;
         }
         break;
-    case 2:
-        if (arg0->sp_gauge == 0xC0) {
+    case GROOVE_P:
+        if (arg0->sp_gauge == GROOVE_P_MAX) {
             return 1;
         }
         break;
-    case 3:
+    case GROOVE_S:
         if (arg0->vital > M2C_FIELD(arg0, s16 *, 0x246)) {
             if (arg0->max_timer != 0) {
                 goto block_13;
@@ -806,12 +806,12 @@ s32 super_ck(PLW *arg0) {
         }
 block_13:
         return 1;
-    case 4:
-        if (arg0->sp_gauge >= 0x48) {
+    case GROOVE_N:
+        if (arg0->sp_gauge >= GROOVE_K_MAX) {
             return 1;
         }
         break;
-    case 5:
+    case GROOVE_K:
         if (arg0->max_timer != 0) {
             return 1;
         }
@@ -826,36 +826,36 @@ s32 gc_ck(void *arg0) {
 
     temp_v0 = M2C_FIELD(arg0, s8 *, 0x1E9);
     switch (temp_v0) {
-    case -1:
+    case GROOVE_NONE:
         break;
-    case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x38) {
+    case GROOVE_C:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= GROOVE_C_LV1) {
             return 1;
         }
         break;
-    case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+    case GROOVE_A:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= GROOVE_A_LV1) {
             return 1;
         }
         break;
-    case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) == 0xC0) {
+    case GROOVE_P:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) == GROOVE_P_MAX) {
             return 1;
         }
         break;
-    case 3:
+    case GROOVE_S:
         if (M2C_FIELD(arg0, s16 *, 0x208) != 0) {
             return 1;
         }
         break;
-    case 4:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+    case GROOVE_N:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= GROOVE_A_LV1) {
             return 1;
         }
         break;
-    case 5:
+    case GROOVE_K:
         if (M2C_FIELD(arg0, s16 *, 0x208) == 0) {
-            if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x24) {
+            if (M2C_FIELD(arg0, s16 *, 0x1E2) >= GROOVE_K_GC_COST) {
                 return 1;
             }
             break;
@@ -872,39 +872,39 @@ s32 em_super_ck(void *arg0) {
 
     temp_v0 = M2C_FIELD(arg0, s8 *, 0x1E9);
     switch (temp_v0) {
-    case -1:
+    case GROOVE_NONE:
         break;
-    case 0:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x38) {
+    case GROOVE_C:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= GROOVE_C_LV1) {
             combo_last_ck((void *)((s32) arg0), (s32) M2C_FIELD(arg0, u8 *, 0x142));
             return 1;
         }
         break;
-    case 1:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+    case GROOVE_A:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= GROOVE_A_LV1) {
             combo_last_ck((void *)((s32) arg0), (s32) M2C_FIELD(arg0, u8 *, 0x142));
             return 1;
         }
         break;
-    case 2:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) == 0xC0) {
+    case GROOVE_P:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) == GROOVE_P_MAX) {
             combo_last_ck((void *)((s32) arg0), (s32) M2C_FIELD(arg0, u8 *, 0x142));
             return 1;
         }
         break;
-    case 3:
+    case GROOVE_S:
         if ((M2C_FIELD(arg0, s16 *, 0x144) <= M2C_FIELD(arg0, s16 *, 0x246)) || (M2C_FIELD(arg0, s16 *, 0x208) != 0)) {
             combo_last_ck((void *)((s32) arg0), (s32) M2C_FIELD(arg0, u8 *, 0x142));
             return 1;
         }
         break;
-    case 4:
-        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+    case GROOVE_N:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= GROOVE_A_LV1) {
             combo_last_ck((void *)((s32) arg0), (s32) M2C_FIELD(arg0, u8 *, 0x142));
             return 1;
         }
         break;
-    case 5:
+    case GROOVE_K:
         if (M2C_FIELD(arg0, s16 *, 0x208) != 0) {
             combo_last_ck((void *)((s32) arg0), (s32) M2C_FIELD(arg0, u8 *, 0x142));
             return 1;
@@ -960,7 +960,7 @@ s32 max_start_ok_ck(PLW *arg0) {
 
     if (arg0->max_timer != 0) return 0;
     {
-        if (arg0->air_flag == 0) {
+        if (arg0->air_flag == AIR_GROUND) {
             var_s0 = 0;
             if ((u8) arg0->reversal_timer == 0) {
                 var_s0 = 1;
@@ -981,7 +981,7 @@ s32 super_ok_ck(PLW *wk) {
     var_s0 = 0;
     if ((u8) wk->reversal_timer == 0) {
         var_s0 = 1;
-        if (wk->air_flag != 0) {
+        if (wk->air_flag != AIR_GROUND) {
             return 0;
         }
         if (pl_sp_ok_ck_2(wk, 1, 1) == 0) {
@@ -1086,7 +1086,7 @@ body:
         if ((M2C_FIELD(arg0, s8 *, 0x1F0) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) != 0) || (M2C_FIELD(arg0, s8 *, 0x194) != 0)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7)) {
             return 1;
         }
-        if ((M2C_FIELD(arg0, s8 *, 0x1E9) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 8) && (M2C_FIELD(arg0, u8 *, 0x142) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) == 1) || (M2C_FIELD(arg0, s8 *, 0x194) == 2)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0)) {
+        if ((M2C_FIELD(arg0, s8 *, 0x1E9) == GROOVE_C) && (M2C_FIELD(arg0, s8 *, 6) == 8) && (M2C_FIELD(arg0, u8 *, 0x142) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) == 1) || (M2C_FIELD(arg0, s8 *, 0x194) == 2)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0)) {
             M2C_FIELD(arg0, s8 *, 0x1F4) = 1;
             return 1;
         }
@@ -1142,7 +1142,7 @@ body:
         if ((M2C_FIELD(arg0, s8 *, 0x1F0) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) != 0) || (M2C_FIELD(arg0, s8 *, 0x194) != 0)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7)) {
             return 1;
         }
-        if ((M2C_FIELD(arg0, s8 *, 0x1E9) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 8) && (M2C_FIELD(arg0, u8 *, 0x142) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) == 1) || (M2C_FIELD(arg0, s8 *, 0x194) == 2)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0)) {
+        if ((M2C_FIELD(arg0, s8 *, 0x1E9) == GROOVE_C) && (M2C_FIELD(arg0, s8 *, 6) == 8) && (M2C_FIELD(arg0, u8 *, 0x142) == 1) && ((M2C_FIELD(arg0, s8 *, 0x153) == 1) || (M2C_FIELD(arg0, s8 *, 0x194) == 2)) && (M2C_FIELD(arg0, s8 *, 0x15E) == 0) && (M2C_FIELD(temp_a3, s8 *, 0x15E) == 0)) {
             M2C_FIELD(arg0, s8 *, 0x1F4) = 1;
             return 1;
         }
@@ -1189,13 +1189,13 @@ s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK arg1, M2C_UNK arg2) {
     if (wk->routine_0 != 1 || wk->routine_1 != 0) {
         return 0;
     }
-    if (wk->jump_type == -1) {
+    if (wk->jump_type == JUMP_SMALL) {
         return 0;
     }
     if (wk->oricom_timer > 1 && wk->unk_240[5] == 0 && special_req_ck() == 0 && wk->alpha == 1.0f) {
         act = wk->routine_2;
-        if (act != 9 && wk->catch_state == 0 && em->catch_state == 0 && act != 15) {
-            if (wk->hit_flag != 0 || wk->shl_hit != 0) {
+        if (act != 9 && wk->catch_state == CATCH_NONE && em->catch_state == CATCH_NONE && act != 15) {
+            if (wk->hit_flag != HIT_NONE || wk->shl_hit != 0) {
                 return 1;
             }
             if (act == 5) {
@@ -1203,20 +1203,20 @@ s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK arg1, M2C_UNK arg2) {
             }
         }
     }
-    if (arg2 != 0 && wk->unk_1EE[2] == 1 && (wk->hit_flag != 0 || wk->shl_hit != 0) && wk->catch_state == 0 &&
-        em->catch_state == 0) {
+    if (arg2 != 0 && wk->unk_1EE[2] == 1 && (wk->hit_flag != HIT_NONE || wk->shl_hit != 0) && wk->catch_state == CATCH_NONE &&
+        em->catch_state == CATCH_NONE) {
         act = wk->routine_2;
         if (act != 15 && act != 8 && act == 7) {
             wk->unk_1F2[2] = 2;
             return 1;
         }
     }
-    if (wk->groove == 0 && wk->routine_2 == 8 && wk->strength == 1 && (wk->hit_flag == 1 || wk->shl_hit == 2) &&
-        wk->catch_state == 0 && em->catch_state == 0) {
+    if (wk->groove == GROOVE_C && wk->routine_2 == 8 && wk->strength == STR_MEDIUM && (wk->hit_flag == HIT_LANDED || wk->shl_hit == 2) &&
+        wk->catch_state == CATCH_NONE && em->catch_state == CATCH_NONE) {
         wk->unk_1F2[2] = 1;
         return 1;
     }
-    if (wk->unk_1EE[1] == 1 && wk->hit_flag != 0 && wk->catch_state == 0 && em->catch_state == 0) {
+    if (wk->unk_1EE[1] == 1 && wk->hit_flag != HIT_NONE && wk->catch_state == CATCH_NONE && em->catch_state == CATCH_NONE) {
         act = wk->routine_2;
         if (act == 5 || (act == 3 && wk->step == 3)) {
             return 1;
@@ -1233,7 +1233,7 @@ s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK arg1, M2C_UNK arg2) {
         return 0;
     }
     if (act == 5 || act == 10 || (act == 3 && wk->step == 3)) {
-        if (wk->jump_type == -1) {
+        if (wk->jump_type == JUMP_SMALL) {
             return 0;
         }
         if (arg2 != 0) {
@@ -1354,37 +1354,37 @@ void combo_kick(PLW *wk, s8 *cmd) {
 void combo_last_ck(void *arg0, u8 arg1) {
 
     switch (M2C_FIELD(arg0, s8 *, 0x1E9)) {
-    case -1:
+    case GROOVE_NONE:
         break;
-    case 0:
+    case GROOVE_C:
         if ((arg1 & 0xFF) == 2) {
-            if (M2C_FIELD(arg0, s16 *, 0x1E2) < 0xA8) {
+            if (M2C_FIELD(arg0, s16 *, 0x1E2) < GROOVE_C_MAX) {
                 arg1 = 1;
             }
         }
-        if (((arg1 & 0xFF) == 1) && (M2C_FIELD(arg0, s16 *, 0x1E2) < 0x70)) {
+        if (((arg1 & 0xFF) == 1) && (M2C_FIELD(arg0, s16 *, 0x1E2) < GROOVE_C_LV2)) {
             arg1 = 0;
         }
         break;
-    case 1:
+    case GROOVE_A:
         arg1 = 0;
         break;
-    case 2:
+    case GROOVE_P:
         arg1 = 2;
         break;
-    case 3:
+    case GROOVE_S:
         arg1 = 0;
         if ((M2C_FIELD(arg0, s16 *, 0x144) <= M2C_FIELD(arg0, s16 *, 0x246)) && (M2C_FIELD(arg0, s16 *, 0x208) != 0)) {
             arg1 = 2;
         }
         break;
-    case 4:
+    case GROOVE_N:
         arg1 = 0;
         if (M2C_FIELD(arg0, s16 *, 0x208) != 0) {
             arg1 = 2;
         }
         break;
-    case 5:
+    case GROOVE_K:
         arg1 = 2;
         break;
     }
@@ -1399,35 +1399,35 @@ void combo_calc(PLW *arg0) {
     if (Sys->unk_130[arg0->slot] != 3) {
         temp_v1 = arg0->groove;
         switch (temp_v1) {
-        case -1:
+        case GROOVE_NONE:
             break;
-        case 0:
-            super_calc(arg0, (s16) -((arg0->strength + 1) * 56));
+        case GROOVE_C:
+            super_calc(arg0, (s16) -((arg0->strength + 1) * GROOVE_C_LV1));
             return;
-        case 1:
+        case GROOVE_A:
             if (arg0->oricom_timer != 0) {
                 arg0->oricom_timer = 1;
                 arg0->sp_gauge = 0;
                 return;
             }
-            super_calc(arg0, -0x48);
+            super_calc(arg0, -GROOVE_A_LV1);
             return;
-        case 2:
-            super_calc(arg0, -0xC0);
+        case GROOVE_P:
+            super_calc(arg0, -GROOVE_P_MAX);
             return;
-        case 3:
+        case GROOVE_S:
             if (arg0->max_timer != 0) {
                 arg0->max_timer = 0;
                 arg0->sp_gauge = 0;
             }
             break;
-        case 4:
+        case GROOVE_N:
             if (arg0->max_timer != 0) {
                 arg0->max_timer = 0;
             }
-            super_calc(arg0, -0x48);
+            super_calc(arg0, -GROOVE_A_LV1);
             return;
-        case 5:
+        case GROOVE_K:
             if (arg0->max_timer != 0) {
                 arg0->max_timer = 0;
                 arg0->sp_gauge = 0;
@@ -1443,27 +1443,27 @@ void gc_calc(PLW *wk) {
 
     temp_v1 = wk->groove;
     switch (temp_v1) {
-    case -1:
+    case GROOVE_NONE:
         break;
-    case 0:
-        super_calc(wk, -0x38);
+    case GROOVE_C:
+        super_calc(wk, -GROOVE_C_LV1);
         return;
-    case 1:
-        super_calc(wk, -0x48);
+    case GROOVE_A:
+        super_calc(wk, -GROOVE_A_LV1);
         return;
-    case 2:
-        super_calc(wk, -0xC0);
+    case GROOVE_P:
+        super_calc(wk, -GROOVE_P_MAX);
         return;
-    case 3:
+    case GROOVE_S:
         wk->max_timer = 0;
         wk->sp_gauge = 0;
         break;
-    case 4:
-        super_calc(wk, -0x48);
+    case GROOVE_N:
+        super_calc(wk, -GROOVE_A_LV1);
         return;
-    case 5:
+    case GROOVE_K:
         if (wk->max_timer == 0) {
-            super_calc(wk, -0x24);
+            super_calc(wk, -GROOVE_K_GC_COST);
             return;
         }
         wk->max_timer = 0;
@@ -1506,7 +1506,7 @@ void pl_atck_nml(PLW *arg0, s32 arg1) {
     if (arg0->char_id == 7) {
         pl_sd_stop(arg0);
     }
-    arg0->hit_flag = 0;
+    arg0->hit_flag = HIT_NONE;
     arg0->shl_hit = 0;
     arg0->atck_flag = 1;
     arg0->unk_1DE[0] = 0;
@@ -1561,7 +1561,7 @@ s32 pl_touroku(PLW *wk) {
     s32 m;
     u32 sel;
 
-    if (wk->air_flag == 0) {
+    if (wk->air_flag == AIR_GROUND) {
         if (wk->unk_1EA[0] == 0) {
             return 0;
         }
@@ -1578,35 +1578,35 @@ s32 pl_touroku(PLW *wk) {
     if (wk->is_cpu != 0) {
         return 0;
     }
-    if (wk->hit_flag != 0) {
+    if (wk->hit_flag != HIT_NONE) {
         sel = (u8)wk->is_kick + wk->strength * 2;
         switch (sel) {
         case 0:
-            m = (s16)b & 0x770;
+            m = (s16)b & BTN_ALL;
             if (m == 0x10 || m == 0x200 || m == 0x20 || m == 0x400 || m == 0x40) {
                 return 1;
             }
             break;
         case 1:
-            m = (s16)b & 0x770;
+            m = (s16)b & BTN_ALL;
             if (m == 0x200 || m == 0x20 || m == 0x400 || m == 0x40) {
                 return 1;
             }
             break;
         case 2:
-            m = (s16)b & 0x770;
+            m = (s16)b & BTN_ALL;
             if (m == 0x20 || m == 0x400 || m == 0x40) {
                 return 1;
             }
             break;
         case 3:
-            m = (s16)b & 0x770;
+            m = (s16)b & BTN_ALL;
             if (m == 0x400 || m == 0x40) {
                 return 1;
             }
             break;
         case 4:
-            m = (s16)b & 0x770;
+            m = (s16)b & BTN_ALL;
             if (m == 0x40) {
                 return 1;
             }
@@ -1628,14 +1628,14 @@ s32 pl_rensya(arg0)
 void *arg0;
 {
     void *wk = M2C_FIELD(arg0, void **, 0x3B0);
-    if ((Sys->unk_13B == 0) && (Sys->unk_032 == 0) && (M2C_FIELD(wk, u8 *, 0x1F7) == 0) && (((PLW *)arg0)->lever_trg & 0x110)) {
+    if ((Sys->unk_13B == 0) && (Sys->unk_032 == 0) && (M2C_FIELD(wk, u8 *, 0x1F7) == 0) && (((PLW *)arg0)->lever_trg & BTN_LL)) {
         M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
         if (M2C_FIELD(arg0, u16 *, 0x4F8) & 0x100) {
             M2C_FIELD(arg0, s8 *, 0x1F9) = 0;
         } else {
             M2C_FIELD(arg0, s8 *, 0x1F9) = 1;
         }
-        if (!(M2C_FIELD(arg0, u16 *, 0x4F4) & 2)) {
+        if (!(M2C_FIELD(arg0, u16 *, 0x4F4) & LEVER_DOWN)) {
             M2C_FIELD(arg0, s8 *, 0x1F8) = 0;
         } else {
             M2C_FIELD(arg0, s8 *, 0x1F8) = 1;
@@ -1699,7 +1699,7 @@ void rate_dash0(PLW *wk) {
 
     wk->step += 1;
     wk->crouch = 0;
-    wk->air_flag = 0;
+    wk->air_flag = AIR_GROUND;
     if (wk->unk_022 == 1) {
         var_v1 = 2;
         wk->timer = var_v1;
@@ -1717,7 +1717,7 @@ void rate_dash1(PLW *wk) {
     wk->timer = temp_v0;
     if ((s16) temp_v0 <= 0) {
         wk->step += 1;
-        wk->air_flag = 1;
+        wk->air_flag = AIR_AIRBORNE;
         if (wk->unk_022 == 1) {
             wk->vel_x = M2C_FIELD(wk->dash_rate, s32 *, 0);
             wk->vel_y = M2C_FIELD(wk->dash_rate, s32 *, 4);
@@ -1759,7 +1759,7 @@ void rate_dash2(PLW *wk) {
         if ((s8) wk->frm_flags < 0) {
             land_pos_set(wk);
             ef_gr_set(wk, 0, 0);
-            wk->air_flag = 0;
+            wk->air_flag = AIR_GROUND;
             wk->invuln_flag = 0;
             if (wk->unk_022 == 1) {
                 pl_to_normal(wk);
@@ -1844,7 +1844,7 @@ void rate_run1(PLW *wk) {
     }
     temp_v0_2 = wk->timer;
     if (temp_v0_2 == 0) {
-        if ((wk->lever2 & 4) != 4) {
+        if ((wk->lever2 & LEVER_FWD) != 4) {
             wk->step += 1;
             wk->acc_x = -(wk->vel_x / 12);
             pl_rune_sd(wk);
@@ -1866,7 +1866,7 @@ void rate_run1(PLW *wk) {
         return;
     }
     if (pl_jump_ck(wk) == 1) {
-        wk->jump_type = 1;
+        wk->jump_type = JUMP_SUPER;
         pl_jump_set(wk);
         return;
     }

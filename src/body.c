@@ -2159,13 +2159,13 @@ static s32 oder_shot_ck(void *arg0) {
         return -1;
     }
     temp_a2 = *M2C_FIELD(arg0, u16 **, 0x4EC);
-    if ((temp_a2 & 0x110) == 0x110) {
+    if ((temp_a2 & BTN_LL) == BTN_LL) {
         return 0;
     }
-    if ((temp_a2 & 0x220) == 0x220) {
+    if ((temp_a2 & BTN_MM) == BTN_MM) {
         return 1;
     }
-    if (((temp_a2 & 0x440) == 0x440) && (M2C_FIELD(arg0, s8 *, 0x52D) == 3)) {
+    if (((temp_a2 & BTN_HH) == BTN_HH) && (M2C_FIELD(arg0, s8 *, 0x52D) == 3)) {
         var_v0 = 2;
     }
     return var_v0;
@@ -2407,46 +2407,46 @@ block_6:
             if (temp_a2 == 3) {
                 temp_v1 = var_s1->groove;
                 switch (temp_v1) {
-                case -1:
+                case GROOVE_NONE:
                     break;
-                case 0:
-                    super_calc(var_s1, 0xA8);
+                case GROOVE_C:
+                    super_calc(var_s1, GROOVE_C_MAX);
                     break;
-                case 1:
+                case GROOVE_A:
                     if (var_s1->routine_1 == 0) {
                         if (var_s1->routine_2 != 8) {
                             goto block_13;
                         }
                     } else {
 block_13:
-                        super_calc(var_s1, 0x90);
+                        super_calc(var_s1, GROOVE_A_MAX);
                         if (var_s1->oricom_timer > 1) {
                             var_s1->oricom_timer = var_s1->sp_gauge;
                             var_s1->cc_drain_timer = 3;
                         }
                     }
                     break;
-                case 2:
-                    super_calc(var_s1, 0xC0);
+                case GROOVE_P:
+                    super_calc(var_s1, GROOVE_P_MAX);
                     break;
-                case 3:
-                    if ((var_s1->vital >= 0) && (var_s1->sp_gauge != 0x64)) {
-                        super_calc(var_s1, 0x64);
+                case GROOVE_S:
+                    if ((var_s1->vital >= 0) && (var_s1->sp_gauge != GROOVE_S_MAX)) {
+                        super_calc(var_s1, GROOVE_S_MAX);
                         sp_gauge_up(var_s1);
                     }
                     break;
-                case 4:
+                case GROOVE_N:
                     if (var_s1->max_timer == 0) {
-                        super_calc(var_s1, 0xD8);
-                    } else if (var_s1->sp_gauge < 0xD8) {
-                        var_s1->sp_gauge = 0xD8;
+                        super_calc(var_s1, GROOVE_N_MAX);
+                    } else if (var_s1->sp_gauge < GROOVE_N_MAX) {
+                        var_s1->sp_gauge = GROOVE_N_MAX;
                         pl_gauge_max_sd((s32) var_s1);
                         pl_n_stock_sd(var_s1);
                     }
                     break;
-                case 5:
-                    if ((var_s1->vital >= 0) && (var_s1->sp_gauge != 0x48)) {
-                        super_calc(var_s1, 0x48);
+                case GROOVE_K:
+                    if ((var_s1->vital >= 0) && (var_s1->sp_gauge != GROOVE_K_MAX)) {
+                        super_calc(var_s1, GROOVE_K_MAX);
                         sp_gauge_up(var_s1);
                     }
                     break;
