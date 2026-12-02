@@ -37,6 +37,10 @@
    {
     "id": "T4",
     "name": "Cleanup"
+   },
+   {
+    "id": "T5",
+    "name": "Open-source readiness"
    }
   ],
   "activities": [
@@ -46,7 +50,9 @@
     "phase": "T4",
     "size": "L",
     "status": "Backlog",
-    "depends": [],
+    "depends": [
+     "D46"
+    ],
     "row": "Match / Shared headers (coordinator)",
     "read": [
      "docs/matching/plw-cleanup.md",
@@ -55,7 +61,7 @@
     "title": "PLW cleanup",
     "description": "M2C_FIELD -> named PLW members, 0x3C0-0x3FF per-character scratch unions. Only when matching pauses (touches src/).",
     "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit.",
-    "note": "2026-11-23: pass 1 done (b3be6640): same-type M2C_FIELD -> wk->name on PLW * bases in 127 TUs, occurrences 11,754 -> 10,992, byte-identical, game INCLUDE_ASM 972 -> 972; dm06/ge/pls1e/pls22 kept (codegen changes), cs_151DB0 skipped (D14). Left (docs/matching/plw-cleanup.md): class B signedness 164, C float/int typing 256 (PLW.txt 0x54/0x58/0x64-0x6C), D widths 60, F unnamed offsets 388, 3,688 void*/s32 bases in plNN (697 functions, arg0 retype). 0x3C0-0x3FF unions conflict with the R99 keep-raw decision: ask before doing them. 2026-11-23 pass 2 (13d8b1bc, 673efe64): unk_054/unk_058/scale_x/y/z retyped f32 with s32 *_bits overlays (440 integer uses renamed), then f32 swaps in 18 TUs: M2C_FIELD 10,992 -> 10,826, byte-identical; ge now passes, dm06/pls1e/pls22 still raw. 2026-11-23 pass 3 (760e0ea1): s32 *_bits overlays on 10 f32 fields, overlay-aware swaps in 39 TUs: M2C_FIELD 10,826 -> 10,719 (total 11,754 -> 10,719), byte-identical. 2026-11-23 pass 4 (6dcde023): 17 new PLW fields at unnamed offsets, swaps in 27 TUs: M2C_FIELD 10,719 -> 10,541 (total -1,213), byte-identical. 41 more candidate fields blocked by src/ indexing generated filler arrays (1,826 constant-index refs in 174 files to remap; 25 variable-index refs pin 0x518/0x558). 2026-11-23: parked by the user (back to Backlog) after passes 1-4; total M2C_FIELD 11,754 -> 10,541. Value is readability and header types, not INCLUDE_ASM; resume only when matching pauses. Pass 2 renames were also applied to drafts: 110 try/am files and 55 open targets' best drafts in matching.db now use *_bits (draft_renamed events), so drafts written before 13d8b1bc keep their meaning. Drafts written against the old header must use *_bits for raw float-bit stores."
+    "note": "2026-11-23: pass 1 done (b3be6640): same-type M2C_FIELD -> wk->name on PLW * bases in 127 TUs, occurrences 11,754 -> 10,992, byte-identical, game INCLUDE_ASM 972 -> 972; dm06/ge/pls1e/pls22 kept (codegen changes), cs_151DB0 skipped (D14). Left (docs/matching/plw-cleanup.md): class B signedness 164, C float/int typing 256 (PLW.txt 0x54/0x58/0x64-0x6C), D widths 60, F unnamed offsets 388, 3,688 void*/s32 bases in plNN (697 functions, arg0 retype). 0x3C0-0x3FF unions conflict with the R99 keep-raw decision: ask before doing them. 2026-11-23 pass 2 (13d8b1bc, 673efe64): unk_054/unk_058/scale_x/y/z retyped f32 with s32 *_bits overlays (440 integer uses renamed), then f32 swaps in 18 TUs: M2C_FIELD 10,992 -> 10,826, byte-identical; ge now passes, dm06/pls1e/pls22 still raw. 2026-11-23 pass 3 (760e0ea1): s32 *_bits overlays on 10 f32 fields, overlay-aware swaps in 39 TUs: M2C_FIELD 10,826 -> 10,719 (total 11,754 -> 10,719), byte-identical. 2026-11-23 pass 4 (6dcde023): 17 new PLW fields at unnamed offsets, swaps in 27 TUs: M2C_FIELD 10,719 -> 10,541 (total -1,213), byte-identical. 41 more candidate fields blocked by src/ indexing generated filler arrays (1,826 constant-index refs in 174 files to remap; 25 variable-index refs pin 0x518/0x558). 2026-11-23: parked by the user (back to Backlog) after passes 1-4; total M2C_FIELD 11,754 -> 10,541. Value is readability and header types, not INCLUDE_ASM; resume only when matching pauses. Pass 2 renames were also applied to drafts: 110 try/am files and 55 open targets' best drafts in matching.db now use *_bits (draft_renamed events), so drafts written before 13d8b1bc keep their meaning. Drafts written against the old header must use *_bits for raw float-bit stores. 2026-12-02: game code is 100% matched, so the resume-when-matching-pauses condition is met; D10 is now part of open-source readiness and follows the D46 pilot (the raw-grep M2C_FIELD count in src/ was 12,883 that day, including non-PLW bases)."
    },
    {
     "id": "D42",
@@ -90,6 +96,195 @@
     "description": "2026-12-01, split from D40. TU sprint (`__sprint_0011C640`, `__sbprintf_0011C688`) is GCC-compiled newlib (sd/ld saves, daddu) and was classed library by the user on 2026-12-01; the from-asm drafts are kept in tools/libmatch/libgcc/sprint/ and were never compiled with ee-gcc. Compile both with the ee-gcc 2.9 -O2 -G0 setup used for the other library trials and compare with the target asm. This is a trial only: libraries stay asm in the build and no GCC rule is planned (Open decisions).",
     "done_when": "Both drafts compiled with ee-gcc and compared with the target; the result (match or the remaining diff) recorded in tools/libmatch and in the note.",
     "origin": "Loose end from the sprint reclassification, 2026-12-01"
+   },
+   {
+    "id": "D45",
+    "order": 201,
+    "phase": "T5",
+    "size": "XS",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Docs / Operating manual",
+    "read": [
+     "README.md",
+     "CONTEXT.md (Layout rules, Hard rules)",
+     "tools/check_commit.sh"
+    ],
+    "title": "LICENSE and a README scope statement",
+    "description": "The repo has no LICENSE file. Choosing a licence is the user's decision: put the options to them (for example MIT or another licence for our tooling, docs and original code), and state plainly that Capcom vs. SNK 2, its code and its assets belong to their owners and that nothing disc-derived is distributed. The README already says 'supply your own disc'; extend it into a short scope and legal section. LICENSE is a new root file: add it to the Layout rules root list and to tools/check_commit.sh in the same commit.",
+    "done_when": "LICENSE committed with the user's chosen licence, README scope section written, check_commit.sh accepts LICENSE.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D46",
+    "order": 202,
+    "phase": "T5",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match / Shared headers (coordinator)",
+    "read": [
+     "docs/matching/plw-cleanup.md",
+     "include/fields/PLW.txt",
+     "docs/mechanics.md"
+    ],
+    "title": "Readability pilot: one TU end to end, measure what breaks the match",
+    "description": "Before D10, D47 and D48 run at scale, take one mid-sized game TU and make every readability change on it: M2C_FIELD to named members, local and parameter names, enums or #defines for magic numbers, retyped pointers. Run tools/tucmp.py, then ninja after each class of change, and record which classes keep byte identity and which change codegen (register allocation, load widths, delay slots). The result sets the rules and tooling for the sweeps.",
+    "done_when": "One TU fully cleaned with the build byte-identical; per-class break rates and the rules that follow written into docs/matching/readability.md (listed in docs/README.md).",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D47",
+    "order": 203,
+    "phase": "T5",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "D46"
+    ],
+    "row": "Match / Shared headers (coordinator)",
+    "read": [
+     "include/fields/PLW.txt",
+     "docs/mechanics.md",
+     "docs/chardata.md",
+     "CONTEXT.md (Hard rules: verify, don't guess)"
+    ],
+    "title": "Name the unk_ PLW fields from evidence, most-used first",
+    "description": "179 of 257 PLW fields are still unk_ (2026-12-02). Rank them by use count across src/, then name each from evidence: an address plus xref, or a runtime observation with the pcsx2 MCP. Unconfirmed meanings get maybe_ names or stay unk_. Rename with tools/plw_fields.py so src/ and drafts follow. The 0x3C0-0x3FF per-character scratch area stays raw (R99) unless the user decides otherwise. Split into S/M batches before starting.",
+    "done_when": "unk_ count reduced, each new name backed by an address or runtime note (PLW.txt comment or docs/mechanics.md), build byte-identical, counts before/after in the note.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D48",
+    "order": 204,
+    "phase": "T5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D46"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/mechanics.md",
+     "docs/chardata.md",
+     "tools/framedata.py"
+    ],
+    "title": "Enums and named constants for move IDs, grooves and states",
+    "description": "Replace magic numbers in src/ with named constants where the meaning is verified: grooves C/A/P/S/N/K, lever bits (0x700 P, 0x070 K), action and state values, move IDs per character (frame-data export as the source). Use enums or #defines in include/ so codegen stays identical; unverified values stay as literals.",
+    "done_when": "Shared constant headers in include/, the main magic-number families replaced, build byte-identical, families and counts listed in the note.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D49",
+    "order": 205,
+    "phase": "T5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Docs / Operating manual",
+    "read": [
+     "CONTEXT.md",
+     "docs/parallel-matching.md",
+     "docs/backlog-workflow.md",
+     "README.md"
+    ],
+    "title": "CONTRIBUTING guide for human contributors",
+    "description": "CONTEXT.md is written for agents. Write a short CONTRIBUTING guide for people: supply your own disc, configure.py then ninja to check.py OK, how to pick and claim a ticket, the never-commit-disc-derived-bytes rule and the pre-commit hook, the readability rules from D46, and how to send a change. Put it where GitHub shows it (.github/CONTRIBUTING.md avoids a new root file) and link it from README.md and docs/README.md.",
+    "done_when": "Guide committed and linked; following it alone in a fresh worktree with the user's disc reaches a byte-identical build.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D50",
+    "order": 206,
+    "phase": "T5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Docs / Operating manual",
+    "read": [
+     "docs/matching/",
+     "NOTES.md",
+     "docs/matching-swarm.md"
+    ],
+    "title": "Write up MWCC matching findings for the wider decomp community",
+    "description": "Collect what this project learned about MWCC 2.4.1 for the PS2 (declaration order colours registers, divbyzerocheck pragma placement inside the body, an explicit return changing delay-slot filling, seeded compiles, K&R definitions for argless callers, mutation probes) into one public doc, and offer the tool-specific parts to m2c, decomp-permuter and objdiff as issues. PS2Recomp problems found along the way can be reported upstream as issues; its source is still never edited here. Filing issues is posting publicly: the user approves each one.",
+    "done_when": "docs/matching/mwcc-findings.md written and listed in docs/README.md; issues the user approved are filed and linked in the note.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D51",
+    "order": 207,
+    "phase": "T5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "tools/framedata.py",
+     "docs/chardata.md"
+    ],
+    "title": "Versioned frame-data release for the fighting-game community",
+    "description": "tools/framedata.py export --json covers 2,804 moves. Define a stable, documented schema (field meanings, units, which values are verified against PCSX2 and which are UNVERIFIED), version it, and describe how it was derived. The data is derived from the disc: ask the user whether it may be published and in what form before any release.",
+    "done_when": "Schema documented in docs/chardata.md, export carries a version, the user's publishing decision recorded; a release made only if they approved.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D52",
+    "order": 208,
+    "phase": "T5",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "D45"
+    ],
+    "row": "Matching tools",
+    "read": [
+     "tools/match_progress.py",
+     "README.md (generated progress block)"
+    ],
+    "title": "List the project on decomp.dev with an objdiff progress report",
+    "description": "Produce an objdiff-compatible progress report (game code and library split per config/library_tus.txt) so the project can appear on decomp.dev, and link it from README. Registering the project is outward-facing: the user does it or approves it.",
+    "done_when": "Report generated by a tool with a test; the user's decision on listing recorded.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D53",
+    "order": 209,
+    "phase": "T5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D46"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching/readability.md (from D46)",
+     "docs/research-backlog.js D42"
+    ],
+    "title": "Selective NON_MATCHING readable variants for the hardest-to-read functions",
+    "description": "Where the matching shape is unreadable (goto chains, hand-spelled compiler steps; 1,102 gotos in src/ on 2026-12-02) and D42-style respelling cannot fix it, consider an #ifdef NON_MATCHING readable version beside the matching one. Ask the user first whether the project adopts this convention, since two copies can drift. Keep it to a short list chosen from D46's findings.",
+    "done_when": "The user's decision on the convention recorded; if adopted, the chosen functions have variants that compile and pass the native port's parity checks.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+   },
+   {
+    "id": "D54",
+    "order": 210,
+    "phase": "T5",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "D49"
+    ],
+    "row": "Matching tools",
+    "read": [
+     ".github/workflows/port-ci.yml",
+     "tools/check.py",
+     "CONTEXT.md (Hard rules: never commit disc-derived bytes)"
+    ],
+    "title": "Matching gate on pull requests: byte-identical build checked for every change",
+    "description": "P05 (done) runs the port tests in CI; nothing checks the matching build on a pull request, so outside readability changes rely on the contributor running ninja. Hosted CI cannot hold the disc. Put the options to the user: a self-hosted runner on the user's Mac that builds with the local disc, asm and compilers and reports only pass/fail (never uploads disc-derived files or logs that contain them), or a documented maintainer-verifies step. Implement the chosen one.",
+    "done_when": "The user's choice recorded; a pull request touching src/ gets a byte-identical pass/fail result (or the documented manual step) and no disc-derived bytes leave the machine.",
+    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    }
   ],
   "completed_ids": [
