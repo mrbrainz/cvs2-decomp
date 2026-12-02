@@ -812,23 +812,23 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P177",
-    "order": 78.95,
+    "id": "P183",
+    "order": 78.96,
     "phase": "Q11",
-    "size": "L",
-    "status": "Ready",
+    "size": "M",
+    "status": "Backlog",
     "depends": [
-     "P157"
+     "P177"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md Every mode (P157)",
+     "docs/native-port.md Every mode (P157), After loads (P177)",
      "port/tools/mode_sweep.sh"
     ],
-    "title": "Native parity after loads in arcade, survival, groove edit and replay save",
-    "description": "port/tools/mode_sweep.sh (2026-12-02, no holes) leaves four modes off the recomp. Arcade and groove_edit: Sys hash and PLW1 differ from flip 3690, the next opponent's load (Sys+0x28 2 natively, 3 on the recomp; PLW1+0x3C8 0 vs 0x100), PLW0 equal to 18360, then Sys mode from 18360. Survival: about 24 flips around each new fight differ (native enters the fight earlier; first windows 1103/1146-1170). vs_replay_save: Sys hash on 5639-5646 only. Cause UNVERIFIED; host file reads finishing before the recomp's asynchronous ADXF reads is the first suspect (docs/native-port.md parity table). Dump RAM at the first differing flip on both sides and trace the writer.",
-    "done_when": "mode_sweep.sh reports arcade, groove_edit, survival and vs_replay_save equal on every flip, or each remaining difference is explained by a documented host-latency cause that is not game-visible.",
-    "origin": "P157 mode sweep (2026-12-02)"
+    "title": "Parity aid: native load and card latency follow the recomp so mode traces stay aligned past loads",
+    "description": "After P177 the native run differs from the recomp only by I/O latency: host reads and card writes finish at once, the recomp's CRI ADXF/sceCd HLE takes frames (arcade/groove_edit from 17134, survival every fight from 1103, vs_replay_save 5639-5646). The frame-timed pad scripts then play different fights, so parity checks nothing after the first load. Add an off-by-default test aid (like PORT_BOOT_ONE_HP) that keeps the native load queue (load_w busy, 0x470450+5) and card save busy for the recomp's frame count, e.g. from a per-flip busy column the probe writes to its trace. It must not change the default native timing.",
+    "done_when": "With the aid, mode_sweep.sh reports arcade, groove_edit, survival and vs_replay_save equal on every flip, or each new difference is a game difference filed as its own ticket.",
+    "origin": "P177 (2026-12-02, user: close and file)"
    },
    {
     "id": "P159",
@@ -1259,6 +1259,7 @@
    "P174",
    "P175",
    "P176",
+   "P177",
    "P23",
    "P24",
    "P25",

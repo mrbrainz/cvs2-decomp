@@ -2433,6 +2433,26 @@
   "note": "2026-11-28 (opus-5.5): port/tools/parity.py + boot_slice PORT_BOOT_STATE_HASH / PORT_BOOT_RAMDUMP / PORT_BOOT_ADAPTERS, make -C port paritytest (docs/native-port.md Parity with the recomp). Title path: Sys mode, fight nodes and both PLW hashes equal on all 701 flips, title entry at 701; every game-TU data difference in 8 dumps has a cause (network-init holes P172, camera_init D25, pad kind P173, mfl handles by design, ranking models P167). Fixed: the P149 one-frame offset and Sys+0x18 were the slice's pad script counted from frame 0 (probe counts flips from 1); port_flFlip read the pads a second time so the game never saw trg; live_args now passes $a0 to shims with arguments (CpSnd_stream_play -> sdStreamStartN). Adapters: 92 of 845 called on the title path, all reviewed (74 result-0: 69 dropped, 5 forwarded to droppers or off-path callers; 2 arg-0; 3 widened; 1 reordered). P68 script: equal through flip 793; first difference at 794 = esel holes (D38), native stays in character select, never fights. Limits: shim-win bodies compared only through the game data they write; host_math.c op order against VU0 not reviewed beyond state equality (no fight reached; P154). Also fixed wasm_sig.py on COMMON data symbols. Commits c39166c2 and the P158 close commit."
  },
  {
+  "id": "P177",
+  "order": 78.95,
+  "phase": "Q11",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P157"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md Every mode (P157)",
+   "port/tools/mode_sweep.sh"
+  ],
+  "title": "Native parity after loads in arcade, survival, groove edit and replay save",
+  "description": "port/tools/mode_sweep.sh (2026-12-02, no holes) leaves four modes off the recomp. Arcade and groove_edit: Sys hash and PLW1 differ from flip 3690, the next opponent's load (Sys+0x28 2 natively, 3 on the recomp; PLW1+0x3C8 0 vs 0x100), PLW0 equal to 18360, then Sys mode from 18360. Survival: about 24 flips around each new fight differ (native enters the fight earlier; first windows 1103/1146-1170). vs_replay_save: Sys hash on 5639-5646 only. Cause UNVERIFIED; host file reads finishing before the recomp's asynchronous ADXF reads is the first suspect (docs/native-port.md parity table). Dump RAM at the first differing flip on both sides and trace the writer.",
+  "note": "2026-12-02: Done. Game difference fixed: pet1e table dispatch passes owner/opp in $a1/$a2 (pet1e_move, pet1e_mvNN), natively 0, so the pet erased itself (arcade 3690: Sys+0x28 draw count, owner+0x3C9); wasm_fix.py SHORT_CALLS forwards them (+test); survey of short table calls found no other live case. Remaining differences are host I/O latency, same requests in the same order: arcade/groove_edit from 17134 (load_w busy, was 3690), survival 1103 (SurvivalDemoMain state 2 skip once LoadBusyCheck is 0), vs_replay_save 5639-5646 (card save 1 vs 8 flips). All modes still 0 holes; title paritytest 701/701, P68 to 2589 equal. Aid to keep traces aligned past loads: P183. docs/native-port.md Every mode (P157).",
+  "done_when": "mode_sweep.sh reports arcade, groove_edit, survival and vs_replay_save equal on every flip, or each remaining difference is explained by a documented host-latency cause that is not game-visible.",
+  "origin": "P157 mode sweep (2026-12-02)"
+ },
+ {
   "id": "P172",
   "order": 78.955,
   "phase": "Q11",

@@ -227,12 +227,28 @@ def tail_results(text, values, voids):
 #   dm  gp_at_checker -> gp_fko_sub: a2 still holds gp_at_checker's keep (dm.c.o +0x60), the buffer gp_at_sub
 #       fills and gp_fko_calc reads (its "def"); without it the KO bonus took the wrong fko_level_tbl column
 #   cmd chg_ck_init -> chg_ck_move: a tail jump with a1/a2 untouched (cmd.c.o chg_ck_init +0x30)
+#   pet1e (P177) pet1e_move -> pet1e_jmp_tbl: a1 = owner, a2 = owner->opp at the jalr (pet1e.c.o pet1e_move +0x8/+0xC,
+#       +0x74); pet1e_mov reads a1 as the owner and erased the pet when it got 0 (arcade: one object fewer drawn,
+#       owner+0x3C9 never set). pet1e_mvNN -> pet1e_mvNN_jmp: a tail jump (or a call after an early-return branch)
+#       with a0/a1 = (pet, owner) untouched (pet1e_mv00 +0x14), the mvNN_00.. callees read a1 (mv00_00 +0x28)
+PET1E_MV = (('mv00', '72', 'wk'), ('mv01', '117', 'wk'), ('mv03', '168', 'wk'), ('mv04', '217', 'arg0'),
+            ('mv05', '246', 'arg0'), ('mv06', '280', 'arg0'), ('mv07', '306', 'wk'), ('mv08', '331', 'wk'),
+            ('mv09', '356', 'wk'), ('mv0a', '379', 'arg0'), ('mv0b', '423', 'wk'), ('mv0c', '445', 'wk'))
 SHORT_CALLS = {'dm': (('gp_fko_sub(atk, def->hit_atk)', 'gp_fko_sub(atk, def->hit_atk, keep)'),),
-               'cmd': (('    chg_ck_move(arg0);', '    chg_ck_move(arg0, arg1, arg2);'),)}
+               'cmd': (('    chg_ck_move(arg0);', '    chg_ck_move(arg0, arg1, arg2);'),),
+               'pet1e': (('pet1e_jmp_tbl__48[wk->unk_004](wk);', 'pet1e_jmp_tbl__48[wk->unk_004](wk, temp_a1, temp_a2);'),)
+               + tuple(('void pet1e_%s(PLW *wk) {' % mv, 'void pet1e_%s(PLW *wk, PLW *arg1) {' % mv)
+                       for mv, _, p0 in PET1E_MV if p0 == 'wk')
+               + tuple(('pet1e_%s_jmp__%s[' % (mv, n), None, p0) for mv, n, p0 in PET1E_MV)}
 
 
 def short_calls(tu, text):
-    for old, new in SHORT_CALLS.get(tu, ()):
+    for old, new, *p0 in SHORT_CALLS.get(tu, ()):
+        if new is None:   # `tbl[index](p0);`: forward the second register too
+            m = re.findall(r'%s[^;]*\]\(%s\);' % (re.escape(old), p0[0]), text)
+            if len(m) != 1:
+                raise SystemExit('wasm_fix: %s: %r call not found once (stale fix)' % (tu, old))
+            old, new = m[0], m[0][:-2] + ', arg1);'
         if text.count(old) != 1:
             raise SystemExit('wasm_fix: %s: %r not found once (stale fix)' % (tu, old))
         text = text.replace(old, new)
