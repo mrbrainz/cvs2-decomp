@@ -305,8 +305,43 @@ static int listed(const char *list, unsigned n) {
     return 0;
 }
 
+/* P157: the probe's P89 test aid (probe.cpp test_hp_on_flip), so the mode pads that rely on it (arcade, survival,
+   VS, groove edit) play the same fights natively. PORT_BOOT_ONE_HP=p1|p2|both keeps that side's vital (PLW+0x144,
+   s16) at 1, PORT_BOOT_FULL_HP=p1|p2|both refills it to max (+0x148); only while Sys[0] == 2 (fight scene) and only on
+   a live vital (>= 0). Same place in the flip as the probe: before the dump and the hashes. */
+static int hp_mask(const char *name) {
+    const char *e = getenv(name);
+    if (!e || !*e || !strcmp(e, "off") || !strcmp(e, "0")) return 0;
+    if (!strcmp(e, "p1")) return 1;
+    if (!strcmp(e, "p2") || !strcmp(e, "1")) return 2;
+    if (!strcmp(e, "both")) return 3;
+    fprintf(stderr, "%s must be p1, p2, both or off\n", name);
+    exit(2);
+}
+static void test_hp_on_flip(void) {
+    static int init, one, full;
+    int slot;
+    if (!init) {
+        init = 1; one = hp_mask("PORT_BOOT_ONE_HP"); full = hp_mask("PORT_BOOT_FULL_HP");
+        if (one | full) printf("[boot] test aid: one-hp mask %d, full-hp mask %d (P89)\n", one, full);
+    }
+    if (!(one | full) || ((const unsigned char *)SystemWork)[0] != 2) return;
+    for (slot = 0; slot < 2; slot++) {
+        unsigned char *w = (unsigned char *)player_work + 0x5D0 * slot;
+        int16_t vit, max, want;
+        memcpy(&vit, w + 0x144, 2);
+        memcpy(&max, w + 0x148, 2);
+        if (vit < 0 || max <= 0) continue;
+        want = vit;
+        if (one & (1 << slot)) want = vit > 1 ? 1 : vit;
+        else if ((full & (1 << slot)) && vit < max) want = max;
+        if (want != vit) memcpy(w + 0x144, &want, 2);
+    }
+}
+
 static void parity_on_flip(void) {
     unsigned n = frame + 1;
+    test_hp_on_flip();
     if (getenv("PORT_BOOT_RAMDUMP") && listed(getenv("PORT_BOOT_RAMDUMP_FRAMES"), n)) {
         char tag[16];
         snprintf(tag, sizeof tag, "%u", n);

@@ -58,9 +58,19 @@ def shim_texts():
     return [open(os.path.join(SHIMS, fn)).read() for fn in sorted(os.listdir(SHIMS)) if fn.endswith(".c")]
 
 
+# P157: game host bodies linked into the wasm slice (tools/wasm_boot.sh). A body that takes the work stands for an
+# asm function that read the caller's $a0 (CS_PauseMove072 inside CS_PauseMove07(arg0)), as for the shims.
+GAME_HOLES = ("ar_holes.c", "net_holes.c", "draw2d_holes.c", "cs_holes.c")
+
+
+def game_hole_texts():
+    game = os.path.join(SHIMS, "..", "game")
+    return [open(os.path.join(game, fn)).read() for fn in GAME_HOLES]
+
+
 def callees(src_dir):
-    return names_in([open(os.path.join(src_dir, fn)).read() for fn in source_files(src_dir) if fn.endswith(".c")]
-                    + shim_texts())
+    texts = [open(os.path.join(src_dir, fn)).read() for fn in source_files(src_dir) if fn.endswith(".c")]
+    return forwarder_names(texts, names_in(texts + shim_texts() + game_hole_texts()), header_functions())
 
 
 def names_in(texts):
@@ -370,6 +380,57 @@ def host_varargs(text):
 HOST_PLW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "hostinc", "plw.h")
 
 
+def forwarders(text, names, header=frozenset()):
+    """P157: functions without parameters whose first call is a 0-argument call to a function that takes one: the
+    EE callee reads the wrapper's own live $a0 (ef_179D00.c `ef_piyo_ers(void) { Push_work(); }`, reached through
+    ef_piyo_jmp_tbl__54 with the effect work in $a0; natively Push_work got 0 and pushed a null node, P157).
+    Yields (match, callee) for each; names the host plw.h declares are left alone (a K&R definition would
+    conflict with the prototype), as in rewrite_indirect."""
+    for m in ALLDEF.finditer(text):
+        if first_param(m.group(2)) or m.group(1) in header or text[m.start(2) - 1] != "(":
+            continue
+        start = m.end()
+        i, depth = start, 1
+        while depth and i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        for c in FIRST_CALL.finditer(text, start, i):
+            if DECL_PREFIX.match(text[text.rfind("\n", 0, c.start()) + 1:c.start()]):
+                continue   # a block-scope declaration, not a call
+            call = re.compile(r'(\w+)\(\s*\)').match(text, c.start())
+            if call and call.group(1) in names and call.group(1) != m.group(1):
+                yield m, call
+            break
+
+
+def forwarder_names(texts, names, header=frozenset()):
+    """names plus every forwarder in texts, to a fixed point (a wrapper of a wrapper)."""
+    names = set(names)
+    while True:
+        new = {m.group(1) for t in texts for m, _ in forwarders(t, names, header)} - names
+        if not new:
+            return names
+        names |= new
+
+
+def pass_forwarded(text, names, header=frozenset()):
+    """Give each forwarder a K&R parameter `port_a0` (old-style, so argless callers still compile) and pass it to
+    the forwarded call (rewrite() does not see K&R definitions). Same-TU prototypes `f(void);` become `f();`."""
+    out, last, done = [], 0, []
+    for m, call in forwarders(text, tu_names(text, names), header):
+        out.append(text[last:m.start(2) - 1])
+        out.append("(port_a0) s32 port_a0;")
+        out.append(text[m.end(2) + 1:call.end() - 1])
+        out.append("port_a0")
+        last = call.end() - 1
+        done.append(m.group(1))
+    out.append(text[last:])
+    text = "".join(out)
+    for name in done:
+        text = re.sub(r'\b(%s)\s*\(\s*void\s*\)(\s*;)' % re.escape(name), r'\1()\2', text)
+    return text
+
+
 def header_functions():
     """Function names the generated host plw.h declares (force-visible in every TU)."""
     try:
@@ -418,6 +479,7 @@ def native_copy(text, names, tu, path):
     header = header_functions()
     text = drop_block_protos(rename_conflicting_statics(drop_asm_decls(text), header), header)
     text = host_varargs(drop_late_protos(hoist_static(text)))
+    text = pass_forwarded(text, names, header)
     text, _ = rewrite(trim_kr(text), names)
     text, _ = rewrite_indirect(text, header)
     text = pad_args(text, tu)
@@ -430,7 +492,8 @@ def main():
         # One snapshot also prevents a matching job's temporary drafts from changing
         # the callee set halfway through a nativeall build.
         sources = {fn: open(os.path.join(src, fn)).read() for fn in source_files(src)}
-        names = names_in(list(sources.values()) + shim_texts())
+        names = forwarder_names(list(sources.values()),
+                                names_in(list(sources.values()) + shim_texts() + game_hole_texts()), header_functions())
         dst = sys.argv[3]
         os.makedirs(dst, exist_ok=True)
         for fn, body in sources.items():

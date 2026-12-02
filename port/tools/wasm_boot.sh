@@ -38,7 +38,8 @@ emcc "${GF[@]}" -c game/guest_main.c -o "$OUT/guest_main.o" </dev/null
 emcc "${GF[@]}" -c game/ar_holes.c -o "$OUT/ar_holes.o" </dev/null   # P164: weak host body of an asm hole
 emcc "${GF[@]}" -c game/net_holes.c -o "$OUT/net_holes.o" </dev/null # P172: offline network/profile init
 python3 tools/ee_float_ir.py -o "$OUT/draw2d_holes.o" game/draw2d_holes.c -- "${GF[@]}" </dev/null   # P166: 2D draw holes
+emcc "${GF[@]}" -c game/cs_holes.c -o "$OUT/cs_holes.o" </dev/null   # P157: pause-menu inline-asm bodies
 tools/wasm_libm.sh "$OUT/libm"
 python3 tools/wasm_link.py --elf "$ELF" --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
-    --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/live_arg.o" "$OUT/guest_main.o" "$OUT/ar_holes.o" "$OUT/net_holes.o" "$OUT/draw2d_holes.o" "$OUT"/game/*.o "$OUT"/libm/*.o
+    --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/live_arg.o" "$OUT/guest_main.o" "$OUT/ar_holes.o" "$OUT/net_holes.o" "$OUT/draw2d_holes.o" "$OUT/cs_holes.o" "$OUT"/game/*.o "$OUT"/libm/*.o
 python3 tools/hole_report.py "${WASM_SRC:-../src}" ../config/symbol_addrs.txt ../build/SLUS_202.46.map "$OUT" "$LLVM"

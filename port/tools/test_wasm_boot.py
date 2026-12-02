@@ -99,6 +99,27 @@ class Fix(unittest.TestCase):
         out, _ = live_args.rewrite('void CpSnd_stream_play(s32 arg0) {\n    sdStreamStartN();\n}\n', {'sdStreamStartN'})
         self.assertIn('sdStreamStartN(arg0);', out)
 
+    def test_game_hole_bodies_take_the_live_argument(self):
+        # P157: CS_PauseMove07(arg0) calls the asm-bodied CS_PauseMove072() with arg0 still in $a0
+        self.assertIn('CS_PauseMove072', live_args.names_in(live_args.game_hole_texts()))
+        src = 'void CS_PauseMove072(void);\nvoid CS_PauseMove07(void *arg0) {\n    CS_PauseMove072();\n}\n'
+        out, _ = live_args.rewrite(src, {'CS_PauseMove072'})
+        self.assertIn('CS_PauseMove072(arg0);', out)
+        self.assertIn('void CS_PauseMove072();', out)
+
+    def test_forwarder_passes_its_live_argument(self):
+        # P157: ef_piyo_ers(void) { Push_work(); } frees the work in $a0; natively Push_work got 0
+        src = 'void ef_piyo_ers(void);\nvoid ef_piyo_ers(void) {\n    Push_work();\n}\n'
+        self.assertEqual(live_args.forwarder_names([src], {'Push_work'}), {'Push_work', 'ef_piyo_ers'})
+        out = live_args.pass_forwarded(src, {'Push_work'})
+        self.assertIn('void ef_piyo_ers(port_a0) s32 port_a0;', out)
+        self.assertIn('Push_work(port_a0);', out)
+        self.assertIn('void ef_piyo_ers();', out)
+        # not when another call comes first ($a0 is gone) or the callee takes nothing
+        self.assertEqual(live_args.forwarder_names(['void f(void) {\n    g(1);\n    Push_work();\n}\n'], {'Push_work', 'g'}),
+                         {'Push_work', 'g'})
+        self.assertEqual(live_args.forwarder_names(['void f(void) {\n    h();\n}\n'], {'g'}), {'g'})
+
     def test_return_of_a_call_is_not_a_block_prototype(self):
         src = 's32 g(s32 a, s32 b);\ns32 f(s32 x) {\n    extern s32 g(s32, s32);\n    if (x)\n        return g(x, 4);\n    return 0;\n}\n'
         self.assertEqual(live_args.drop_block_protos(src, set()), src.replace('    extern s32 g(s32, s32);\n', '\n'))

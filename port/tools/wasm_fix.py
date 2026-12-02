@@ -63,14 +63,7 @@ REDECL = {
     'pit01': [('    pit01_04(a0, M2C_FIELD(a0, s32 *, 0x18));', '    pit01_04(a0);')],
     # P166: st09 CpSnd_st_vol_Req implicitly declared before its block prototype
     'st09': [('    void CpSnd_st_vol_Req(PLW *, s32, u8);', '')],
-    # P166: esel_work_die forwards $a0 to Push_work; both callers pass arg0 in $a0
-    'esel': [
-        ('static void esel_work_die();', 'static void esel_work_die(void *arg0);'),
-        ('static void esel_work_die(void) {', 'static void esel_work_die(void *arg0) {'),
-        ('    Push_work();', '    Push_work(arg0);'),
-        ('            esel_work_die();', '            esel_work_die(arg0);'),
-        ('        esel_work_die();', '        esel_work_die(arg0);'),
-    ],
+    # P166's esel_work_die fix (forwards $a0 to Push_work) is now live_args.py forwarders (P157)
 }
 
 # P161: tu -> names whose extern declarations differ in type
