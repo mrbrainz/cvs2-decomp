@@ -31,8 +31,23 @@ HI = 0x56B300       # end of the loaded segment's bss
 
 AUTO_DATA = re.compile(r'D_([0-9A-F]{8})$')
 
-# Marked words reviewed as data (SLUS-20246): address -> why it is not a pointer.
+# Marked words reviewed as data (SLUS-20246): address -> why it is not a pointer. A word here that equals a function's
+# address stays a number too (P157: packed halfwords splat labelled with a function name; as a table index on the
+# host, load_adrs_tbl+0x20 sent the arcade select's dm01 model load to a wild address).
 NOT_POINTERS = {
+    0x382B1C: 'dm02_00_tbl+0x6C: 0x220050 (pl1a_spd2), packed halfwords',
+    0x3861C0: 'dm20_01_tbl_01_0f+0x10: 0x1E0190 (cmd_provoke_ck_001E0190), packed halfwords',
+    0x386220: 'dm20_01_tbl_01_12+0x10: 0x130190 (flPS2AddMatrix_0015), packed halfwords',
+    0x386FF0: 'dm23_tbl_00_08+0x0: 0x1E00F0 (cmd_gshot_ck), packed halfwords',
+    0x387010: 'dm23_tbl_00_09+0x10: 0x1E00F0 (cmd_gshot_ck), packed halfwords',
+    0x387030: 'dm23_tbl_00_0a+0x10: 0x1B00F0 (mv07_00), packed halfwords',
+    0x387200: 'dm23_tbl_01_09+0x0: 0x2000F0 (em11_special), packed halfwords',
+    0x387210: 'dm23_tbl_01_09+0x10: 0x1F00F0 (pl0d_sp042), packed halfwords',
+    0x38A590: 'load_adrs_tbl+0x20: 0x2A4000 (pshl11_00_die0), an offset into RAM_FREE_WORK_START',
+    0x38A5DC: 'load_adrs_tbl+0x6C: 0x254000 (cmd_syoryu_ck_00254000), an offset into RAM_FREE_WORK_START',
+    0x395FAC: 'type00_alp_00395FA0+0xC: 0x190000 (exbs_set12), packed halfwords',
+    0x3BBE04: 'dc11_model_tbl0+0x14: 0x350040 (goku_connect), packed halfwords',
+    0x3BC140: 'null_chmem+0x0: 0x190000 (exbs_set12), packed halfwords',
     0x38A5F0: 'load_adrs_tbl: one of a run of 0x2000 multiples, some past the end of memory (sizes)',
     0x3965DC: 'two halfwords (19, 56)',
     0x3CC860: 'the string "JOE"',
@@ -93,7 +108,7 @@ def pointer_words(blob, symbols, relocated, moved, static=(), lo=LO, reviewed=NO
         address = lo + offset
         word, = struct.unpack_from('<I', blob, offset)
         marked = address in relocated
-        if word in functions:
+        if word in functions and address not in reviewed:
             if marked or address in tables:
                 calls[address] = functions[word]
         elif marked and address not in reviewed:
