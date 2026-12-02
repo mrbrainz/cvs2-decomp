@@ -275,26 +275,6 @@
     "description": "The text dump has per-frame hurtboxes (head/body/foot), attack boxes and sprite ids; the JSON has only attack indices. Export the per-frame geometry, then build a viewer that steps a move frame by frame with the boxes over the sprite. Sprites are drawn locally from the user's own disc (tools/ss.py), never shipped. Viewer as a Tauri dashboard tab beside the HD gallery (no separate web server); the dashboard rows need claiming for that part.",
     "done_when": "Export carries per-frame boxes; viewer shows any move of any character with boxes over sprites, using only local disc data.",
     "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched."
-   },
-   {
-    "id": "D61",
-    "order": 217,
-    "phase": "T5",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "D57"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "tools/framedata_names.json",
-     "docs/chardata.md (Move names, Command inputs)"
-    ],
-    "title": "Name the moves D57 left unnamed",
-    "description": "Split from D57 (2026-12-02). After D57 the export names 609 of 904 kind-2 moves and 38 of 124 command normals. Left: (1) follow-ups in the game's command list (27 entries: Akuma's Hyakki branches, Kyo's chains, Raiden's Body Blow follow-ups, Vice, Benimaru, Yuri) need their special ids or animations traced; (2) list entries whose special id is not decoded (Geese's body-blow counters via atemi_set, Ken and Akuma rolls, Raiden and Balrog held-button moves, Joe Slash Kick, Haohmaru Fake Cyclone Slash, Yun Kobokushi, Eagle and Morrigan supers, Blanka Surprise Back, Maki Hassoukyaku, Shin Akuma Tenma Shurettou); (3) ground/air pairs that share an input get both names: tell them apart by the checker branch (PLW+0x157 airborne); (4) command normals: 74 have no decoded input yet, and 14 characters' SuperCombo pages list no command normals (another source or the move's own label); (5) throws (18 kind-2 animations).",
-    "done_when": "Every special, super and command normal of the 48 characters exported with a name, or listed in docs/chardata.md with the reason it cannot be named; counts before/after in the note.",
-    "origin": "Split from D57, 2026-12-02"
    }
   ],
   "completed_ids": [
@@ -345,7 +325,8 @@
    "D56",
    "D57",
    "D58",
-   "D59"
+   "D59",
+   "D61"
   ]
  },
  "archive": "archive/research-backlog-done.js"

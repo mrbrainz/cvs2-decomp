@@ -903,5 +903,26 @@
   "done_when": "Each field either exported with an address and a live check in docs/chardata.md, or recorded as not decodable with the reason; col16 verified or corrected.",
   "origin": "User, 2026-12-02: frame-data tooling review (tools/framedata.py) after the game code reached 100% matched.",
   "note": "2026-12-02: done (claude-opus-5-5). framedata.py exports stun / stun_counter (piyo_calc 0x148380, ATKBOX +0x0C), guard_damage (damage_set 0x148620, +0x1A), meter {hit_first [L,M,H], hit_combo, guard} (sp_point_set 0x14BD40 -> super_add, +0x11), meter_start (special handlers super_add(wk, 4)) and per-character stun_threshold (pl_piyo_tbl 0x3D0480); groove damage modifiers in the meta notes (calc_main, per groove and atk_kind). col16 verified: PLW+0x1DD = 16 for every human player (nando.c; live). Live PCSX2 check (Ryu vs Kyo training): far MP hit stun 10, meter 8, damage 1000 x105% (C full), guard bar -5, guard meter 2; Hadoken start meter 4; K rage x135%. Existing fields unchanged (framedata_diff). docs/chardata.md \"Stun, meter and guard damage\"."
+ },
+ {
+  "id": "D61",
+  "order": 217,
+  "phase": "T5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D57"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "tools/framedata_names.json",
+   "docs/chardata.md (Move names, Command inputs)"
+  ],
+  "title": "Name the moves D57 left unnamed",
+  "description": "Split from D57 (2026-12-02). After D57 the export names 609 of 904 kind-2 moves and 38 of 124 command normals. Left: (1) follow-ups in the game's command list (27 entries: Akuma's Hyakki branches, Kyo's chains, Raiden's Body Blow follow-ups, Vice, Benimaru, Yuri) need their special ids or animations traced; (2) list entries whose special id is not decoded (Geese's body-blow counters via atemi_set, Ken and Akuma rolls, Raiden and Balrog held-button moves, Joe Slash Kick, Haohmaru Fake Cyclone Slash, Yun Kobokushi, Eagle and Morrigan supers, Blanka Surprise Back, Maki Hassoukyaku, Shin Akuma Tenma Shurettou); (3) ground/air pairs that share an input get both names: tell them apart by the checker branch (PLW+0x157 airborne); (4) command normals: 74 have no decoded input yet, and 14 characters' SuperCombo pages list no command normals (another source or the move's own label); (5) throws (18 kind-2 animations).",
+  "done_when": "Every special, super and command normal of the 48 characters exported with a name, or listed in docs/chardata.md with the reason it cannot be named; counts before/after in the note.",
+  "origin": "Split from D57, 2026-12-02",
+  "note": "2026-12-02: done (claude-opus-5-5, dbe892c2). Kind-2 named 609 -> 675 of 904 (649 game, 26 code), command normals 38 -> 38 of 124; command-list entries naming nothing 39 -> 7. Strength splits (entry button part + strength_chain), air splits (checkers gated on +0x157), 39 traced entries over 18 characters in tools/framedata_names.json cmdlist (indices, ids/animations, code evidence; no names), code names Counter Attack / Taunt / Throw, alias_of (13), charset_calls dead-block fix (+6 labels). Everything left is listed with its reason in docs/chardata.md \"More move names\": 177 unlabelled kind-2 animations, 40 of special ids no checker sets, Geese 2/8, Rolento 2/57, Hibiki routes joined, 7 untraced entries, 86 command normals by category."
  }
 ];
