@@ -71,7 +71,7 @@ s32 jp_catch_ck0(PLW *arg0, PLW *arg1, void *arg2) {
     if (arg1->gcrush_timer != 0) {
         return catch_ck_1(arg0, arg1, arg2);
     }
-    if (arg1->routine_1 != 1) {
+    if (arg1->routine_1 != PL_R1_DAMAGE) {
         return 0;
     }
     if (M2C_FIELD(arg1, u8 *, 0x186) != 6) {
@@ -104,7 +104,7 @@ s32 catch_check(PLW *arg0, s32 arg1) {
         if (temp_a1->gcrush_timer != 0) {
             return catch_ck_0(arg0, temp_a1, (void *)arg1);
         }
-        if (temp_a1->routine_1 != 1) {
+        if (temp_a1->routine_1 != PL_R1_DAMAGE) {
             return 0;
         }
         if ((u8) temp_a1->unk_186[0] != 6) {
@@ -256,8 +256,8 @@ s32 ok_catch(PLW *wk) {
     p->counter_hit = 0;
     pl_dm_to_clr(p);
     p->routine_0 = 1;
-    p->routine_1 = 3;
-    p->routine_2 = 0;
+    p->routine_1 = PL_R1_THROWN;
+    p->routine_2 = PL_R2_STAND;
     p->step = 0;
     p->hitstop = 0;
     wk->hitstop = 0;
@@ -287,8 +287,8 @@ void catch_out(PLW *arg0, s32 arg1) {
     arg0->unk_1B9[0x13] = 1;
     temp_s0->guard_flag = GUARD_NONE;
     temp_s0->routine_0 = 1;
-    temp_s0->routine_1 = 1;
-    temp_s0->routine_2 = 0;
+    temp_s0->routine_1 = PL_R1_DAMAGE;
+    temp_s0->routine_2 = PL_R2_STAND;
     temp_s0->step = 0;
     temp_s0->unk_1DE[0] = 0;
     temp_s0->unk_212[1] = *(s8 *)&temp_s1->unk_16[1];
@@ -325,8 +325,8 @@ void catch_out(PLW *arg0, s32 arg1) {
     calc_main(arg0, temp_s0);
     score_set(temp_s0);
     if (temp_s0->vital < 0) {
-        if (temp_s0->dm_kind == 0x21) {
-            temp_s0->dm_kind = 0x22;
+        if (temp_s0->dm_kind == DM_KIND_KUZURE) {
+            temp_s0->dm_kind = DM_KIND_KUZURE_KO;
         }
         temp_s0->vital = -1;
         temp_s0->down_flag = 1;
@@ -379,8 +379,8 @@ void catch_out2(PLW *wk, s32 arg1) {
     temp_s0->guard_flag = GUARD_NONE;
     temp_s0->dm_kind = 0;
     temp_s0->routine_0 = 1;
-    temp_s0->routine_1 = 1;
-    temp_s0->routine_2 = 1;
+    temp_s0->routine_1 = PL_R1_DAMAGE;
+    temp_s0->routine_2 = PL_R2_CROUCH;
     temp_s0->step = 1;
     temp_s0->unk_1DE[0] = 0;
     temp_s0->unk_212[1] = *(s8 *)&temp_s1->unk_16[1];
@@ -395,7 +395,7 @@ void catch_out2(PLW *wk, s32 arg1) {
     temp_s0->hit_from = wk;
     temp_s0->hit_atk = temp_s1;
     temp_s0->unk_186[0] = 7;
-    temp_s0->dm_kind = 0x20;
+    temp_s0->dm_kind = DM_KIND_NE;
     temp_s0->unk_18F = 1;
     temp_s0->timer = 0x28;
     temp_s0->down_timer = temp_s1->unk_1C;
@@ -442,7 +442,7 @@ void catch_out2(PLW *wk, s32 arg1) {
     temp_s0->catch_state = CATCH_NONE;
     temp_s0->hit_dir = (u8) wk->dir;
     temp_s0->ang_z = 0;
-    pl_char_set(temp_s0, 1, 0x1B);
+    pl_char_set(temp_s0, ANIM_KIND_DM, DM_ANIM_KO_LIE);
 }
 
 s32 catch_dm_calc(PLW *arg0, s32 arg1);
@@ -1186,7 +1186,7 @@ s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK arg1, M2C_UNK arg2) {
     ATKBOX *atk = &wk->atk_tbl[wk->frame->atk_idx];
     s8 act;
 
-    if (wk->routine_0 != 1 || wk->routine_1 != 0) {
+    if (wk->routine_0 != 1 || wk->routine_1 != PL_R1_FREE) {
         return 0;
     }
     if (wk->jump_type == JUMP_SMALL) {
@@ -1211,7 +1211,7 @@ s32 pl_sp_ok_ck_2(PLW *wk, M2C_UNK arg1, M2C_UNK arg2) {
             return 1;
         }
     }
-    if (wk->groove == GROOVE_C && wk->routine_2 == 8 && wk->strength == STR_MEDIUM && (wk->hit_flag == HIT_LANDED || wk->shl_hit == 2) &&
+    if (wk->groove == GROOVE_C && wk->routine_2 == PL_R2_SUPER && wk->strength == STR_MEDIUM && (wk->hit_flag == HIT_LANDED || wk->shl_hit == 2) &&
         wk->catch_state == CATCH_NONE && em->catch_state == CATCH_NONE) {
         wk->unk_1F2[2] = 1;
         return 1;
@@ -1269,7 +1269,7 @@ s32 pl_oricom_ok_ck(void *arg0) {
 s32 pl_max_start_ok_ck(PLW *wk, M2C_UNK arg1, M2C_UNK arg2) {
     s8 act;
 
-    if (wk->routine_0 != 1 || wk->routine_1 != 0) {
+    if (wk->routine_0 != 1 || wk->routine_1 != PL_R1_FREE) {
         return 0;
     }
     if (wk->dizzy_flag != 0) {
@@ -1501,7 +1501,7 @@ void pl_atck_nml(PLW *arg0, s32 arg1) {
     PLW *temp_s0;
 
     temp_s0 = arg0->opp;
-    pl_char_set(arg0, 3, arg1);
+    pl_char_set(arg0, ANIM_KIND_NML, arg1);
     arg0->atck_btn = 0;
     if (arg0->char_id == 7) {
         pl_sd_stop(arg0);
@@ -1765,13 +1765,13 @@ void rate_dash2(PLW *wk) {
                 pl_to_normal(wk);
                 wk->step += 1;
                 pl_fstepe_sd(wk);
-                pl_char_set(wk, 0, 0x22);
+                pl_char_set(wk, ANIM_KIND_SYS, SYS_ANIM_FDASH_END);
                 return;
             }
             wk->step += 1;
             wk->timer = 3;
             pl_bstepe_sd(wk);
-            pl_char_set(wk, 0, 0x23);
+            pl_char_set(wk, ANIM_KIND_SYS, SYS_ANIM_BDASH_END);
             return;
         }
         wk->pos_y = temp_a0;
@@ -1787,8 +1787,8 @@ void rate_dash3(PLW *wk) {
     wk->timer = temp_v1;
     if ((s16) temp_v1 <= 0) {
         wk->routine_0 = 1;
-        wk->routine_1 = 0;
-        wk->routine_2 = 0;
+        wk->routine_1 = PL_R1_FREE;
+        wk->routine_2 = PL_R2_STAND;
         wk->step = 0;
         pl_to_clr(wk);
         wk->crouch = 0;
@@ -1814,7 +1814,7 @@ void rate_run0(PLW *wk) {
         wk->timer = 0;
         rate_x_dir(wk);
         pl_fstep_sd(wk);
-        pl_char_set(wk, 0, 0x25);
+        pl_char_set(wk, ANIM_KIND_SYS, SYS_ANIM_RUN);
     }
 }
 
@@ -1835,7 +1835,7 @@ void rate_run1(PLW *wk) {
             wk->step += 1;
             wk->acc_x = -(wk->vel_x / 12);
             pl_rune_sd(wk);
-            pl_char_set(wk, 0, 0x26);
+            pl_char_set(wk, ANIM_KIND_SYS, SYS_ANIM_RUN_END);
             return;
         }
         wk->timer = temp_v0 - 1;
@@ -1848,7 +1848,7 @@ void rate_run1(PLW *wk) {
             wk->step += 1;
             wk->acc_x = -(wk->vel_x / 12);
             pl_rune_sd(wk);
-            pl_char_set(wk, 0, 0x26);
+            pl_char_set(wk, ANIM_KIND_SYS, SYS_ANIM_RUN_END);
         }
     } else {
         wk->timer = temp_v0_2 - 1;
@@ -2042,7 +2042,7 @@ s32 land_pos_ck(PLW *arg0);
 s32 land_pos_ck(PLW *arg0) {
     s16 off;
 
-    if ((arg0->routine_0 == 1) && (arg0->routine_1 == 0) && (arg0->routine_2 == 5)) {
+    if ((arg0->routine_0 == 1) && (arg0->routine_1 == PL_R1_FREE) && (arg0->routine_2 == PL_R2_ATCK)) {
         off = 0;
     } else {
         off = (s8) arg0->frame->unk_0B[0];
@@ -2054,7 +2054,7 @@ s32 land_pos_ck2(PLW *arg0, s32 arg1);
 s32 land_pos_ck2(PLW *arg0, s32 arg1) {
     s16 off;
 
-    if ((arg0->routine_0 == 1) && (arg0->routine_1 == 0) && (arg0->routine_2 == 5)) {
+    if ((arg0->routine_0 == 1) && (arg0->routine_1 == PL_R1_FREE) && (arg0->routine_2 == PL_R2_ATCK)) {
         off = arg1;
     } else {
         off = (s8) arg0->frame->unk_0B[0] + arg1;
