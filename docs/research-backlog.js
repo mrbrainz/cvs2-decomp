@@ -99,27 +99,6 @@
     "origin": "Loose end from the sprint reclassification, 2026-12-01"
    },
    {
-    "id": "D48",
-    "order": 204,
-    "phase": "T5",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "D46"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/mechanics.md",
-     "docs/chardata.md",
-     "tools/framedata.py",
-     "port/tools/wasm_fix.py"
-    ],
-    "title": "Enums and named constants for move IDs, grooves and states",
-    "description": "Replace magic numbers in src/ with named constants where the meaning is verified: grooves C/A/P/S/N/K, lever bits (0x700 P, 0x070 K), action and state values, move IDs per character (frame-data export as the source). Use enums or #defines in include/ so codegen stays identical; unverified values stay as literals. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
-    "done_when": "Shared constant headers in include/, the main magic-number families replaced, build byte-identical, families and counts listed in the note. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
-    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
-   },
-   {
     "id": "D49",
     "order": 205,
     "phase": "T5",
@@ -379,6 +358,7 @@
    "D45",
    "D46",
    "D47",
+   "D48",
    "D55",
    "D56",
    "D57",

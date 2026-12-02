@@ -827,6 +827,28 @@
   "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
  },
  {
+  "id": "D48",
+  "order": 204,
+  "phase": "T5",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D46"
+  ],
+  "note": "Done 2026-12-02 (4cce51b7, 9a77fdb9, 1596f2ac, c79e5f57). Added 6 shared constant headers in include/ (wired via include/plw.h and configure.py): include/groove.h (grooves C/A/P/S/N/K, caps, thresholds, MAX/rage durations, custom bits), include/input.h (lever dirs/masks, buttons 0x700 P/0x070 K/pairs, CMD_STEP_*), include/states.h (work_status, chain_id, routine_0, PL_R1_*/PL_R2_*, FRAME_FLAG_*, BLEND_*, hit/air/jump/catch/strength/dm_kind/guard/shl_hit/elem/wall/ko/DEF_ATTR_*), include/anim.h (ANIM_KIND_*, SYS_ANIM_*, NML_ANIM_*, DM_ANIM_*), include/chars.h (CHAR_COUNT=48, CHAR_RYU..CHAR_ROL), and include/sp_ids.h (523 verified SP_<CHAR>_<MOVE> constants). Total 5,900 replacements across src/ in 4 batches: Batch 1 (919 across cmd/dm/body/pl_266FC0/pl_2960A0), Batch 2 (3,622 across 51 pl_*/dm*/pl00..pl2f TUs: 2,359 ANIM_KIND, 856 NML_ANIM, 123 PL_R2, 110 PL_R1, 95 SYS_ANIM, 42 DM_ANIM, 37 DM_KIND), Batch 3 (417 across 66 TUs: 129 CHAR_*, 288 SP_*), Batch 4 (942 across 100 efct*/pls*/pshl*/dm/work TUs: 534 blend, 200 work_status, 124 routine_0, 67 hit_flag, 11 air_flag, 4 shl_hit, 2 chain_id). Verified: ninja OK: byte-identical (0 game INCLUDE_ASM), python3 tools/coverage.py --check OK, make -C port paritytest OK, make -C port bootslice-native OK (0 asm/ERROR holes), REUSE=1 port/tools/mode_sweep.sh OK (all 10 modes, 0 holes).",
+  "row": "Matching / automatch",
+  "read": [
+   "docs/mechanics.md",
+   "docs/chardata.md",
+   "tools/framedata.py",
+   "port/tools/wasm_fix.py"
+  ],
+  "title": "Enums and named constants for move IDs, grooves and states",
+  "description": "Replace magic numbers in src/ with named constants where the meaning is verified: grooves C/A/P/S/N/K, lever bits (0x700 P, 0x070 K), action and state values, move IDs per character (frame-data export as the source). Use enums or #defines in include/ so codegen stays identical; unverified values stay as literals. Port check (2026-12-02): src/ is also compiled by the native source port, whose port/tools/wasm_fix.py patches TU copies by exact text and stops with 'stale fix' when a patched string changes, and port/game/*_holes.c, frame_state.c, shims/host_motion.c, tools/title_slice.c and boot_slice.c use unk_ field names. Update those in the same commit (needs the Port / Game slice / build row as well), and run the native build, `make -C port paritytest` and port/tools/mode_sweep.sh. Start only when P177 (port backlog) is Done and the Port / Game slice / build row is free: the sweep and the in-flight port work edit the same patch tables.",
+  "done_when": "Shared constant headers in include/, the main magic-number families replaced, build byte-identical, families and counts listed in the note. The native build compiles, `make -C port paritytest` and port/tools/mode_sweep.sh pass, and any wasm_fix.py or holes-file updates are in the same commit.",
+  "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
+ },
+ {
   "id": "D55",
   "order": 211,
   "phase": "T3",
