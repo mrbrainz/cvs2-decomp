@@ -140,9 +140,11 @@ def char_labels(ch):
     inputs = INPUTS[ch] = {}
     names = MOVE_NAMES[ch] = {}
 
+    community = _community_names()
+
     def ids_name(fn):
         vals = [x for i in handler_ids_of(fn) for x in sp_names.get(i, [])]
-        return " / ".join(dict.fromkeys(vals)) or None
+        return ("game", " / ".join(dict.fromkeys(vals))) if vals else None
 
     def ids_input(fn):  # inputs of the checkers that set the ids reaching handler fn
         vals = [x for i in handler_ids_of(fn) for x in sp_inputs.get(i, [])]
@@ -178,6 +180,9 @@ def char_labels(ch):
             ok = st and btn != "?" and None not in digits
             cn = " / ".join(f"{'j.' if p == 'j.' else ''}{dg}{s}{btn}" for dg in digits for s in st.split("/"))
             inputs[(3, v)] = (cn, cn) if ok else None
+            cnames = community.get(NAMES[ch][0], {})
+            hit = [cnames[a] for a in cn.split(" / ") if ok and a in cnames]
+            names[(3, v)] = ("community", " / ".join(dict.fromkeys(hit))) if hit else None
     for t, fn, kind, vals, tbl in table_calls_ok(tu + "*"):
         ids = handler_ids_of(fn)
         what = f"{fn} [{tbl}]"
@@ -430,7 +435,16 @@ def cmdlist_names(ch, sp_inputs, sp_super):
     return names
 
 
-MOVE_NAMES = {}  # ch -> (kind, no) -> official name (filled by char_labels)
+NAMES_JSON = "tools/framedata_names.json"  # community names for command normals (tracked)
+
+
+@functools.lru_cache(None)
+def _community_names():
+    with open(NAMES_JSON) as f:
+        return json.load(f)["command_normals"]
+
+
+MOVE_NAMES = {}  # ch -> (kind, no) -> (source "game" | "community", name) (filled by char_labels)
 INPUTS = {}  # ch -> (kind, no) -> input (filled by char_labels)
 NML_INPUT = {k: ("5" if k < 12 else "2" if k < 18 else "nj." if k < 24 else "j.") + v.split()[-1]
              for k, v in NML.items()}  # close/far 5X, crouch 2X, neutral jump nj.X, diagonal jump j.X
@@ -497,7 +511,8 @@ def _cache_key():
     # Stats every asm file (~50 ms warm, measured 2026-10-27): cheap next to a cache miss, and
     # dir mtimes alone would miss in-place .s edits.
     key = [os.stat(p).st_mtime_ns for p in
-           ("tools/framedata.py", "tools/charset_calls.py", "tools/symbol_addrs.py", "config/symbol_addrs.txt", ELF)]
+           ("tools/framedata.py", "tools/charset_calls.py", "tools/symbol_addrs.py", "config/symbol_addrs.txt", ELF,
+            NAMES_JSON)]
     newest, n, todo = 0, 0, [full_asm()]
     while todo:  # newest mtime and file count over the asm tree (edits, additions, removals)
         d = todo.pop()
@@ -601,6 +616,7 @@ def export_json(out):
                       "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
                       "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)",
+                      "name: the game's own command list (training menu COMMAND LIST, cmdlistNN) for specials and supers (name_source game), matched to special ids by input; SuperCombo community names for command normals (name_source community, tools/framedata_names.json); ' / ' joins names when one animation serves several entries (ground and air versions with one input)",
                       "input: numpad notation from the original symbol of the motion helper each input checker calls ([4]6P = charge back then forward + P, 360/720, PP = any two punches, Start, P (rapid)); input_checked: the steps the helper's table really requires (often one step shorter, e.g. 236236P is checked as 23623P); normals 5X/2X/nj.X/j.X by slot; null where not decoded (docs/chardata.md \"Command inputs\")"]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
@@ -674,9 +690,10 @@ def dump(ch, only, rec=None):
         for no in range(bound(ks)):
             summ = []
             fo = u32(anim, ks + 4 * no)
-            inp = move_input(cache, ch, k, no)
+            inp, nm = move_input(cache, ch, k, no), move_name(cache, ch, k, no)
             print(f"kind {k} no {no} @{fo:#x}" + (f"  = {labels[(k, no)]}" if (k, no) in labels else "")
-                  + (f"  input {inp[0]}" + (f" (checked {inp[1]})" if inp[1] != inp[0] else "") if inp else ""))
+                  + (f"  input {inp[0]}" + (f" (checked {inp[1]})" if inp[1] != inp[0] else "") if inp else "")
+                  + (f"  name {nm[1]}" + (" (community)" if nm[0] == "community" else "") if nm else ""))
             if k == "eff":  # ef_char_set / ef_char_move: 8-byte records (time, flags, b2, b3, sprite, sound)
                 for i in range(256):
                     f = anim[fo + 8 * i: fo + 8 * i + 8]
@@ -736,6 +753,7 @@ def dump(ch, only, rec=None):
                     used = (CODE_DRIVEN.get((ch, k, no)) or {}).get("timeline", summ)
                     lvl = next((a for t, fl, ai, st, kd, a, g in used if ai), None)
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
+                                "name": nm and nm[1], "name_source": nm and nm[0],
                                 "input": inp and inp[0], "input_checked": inp and inp[1],
                                 **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None)})
 
@@ -748,6 +766,13 @@ def move_input(cache, ch, k, no):
     if (k, no) in SYS_ANIM:
         return None
     return cache["input"][ch].get((k, no))
+
+
+def move_name(cache, ch, k, no):
+    """(source, name) or None, following the label's source like move_input."""
+    if (k == 3 and no in NML) or (k, no) in SYS_ANIM:
+        return None
+    return cache["name"][ch].get((k, no))
 
 
 def list_labels(ch):
