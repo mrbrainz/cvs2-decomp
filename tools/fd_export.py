@@ -12,6 +12,65 @@ from fd_timing import CODE_DRIVEN, _freeze_numbers, frame_numbers, frame_summary
 
 def export_json(out):
     """All characters -> one JSON file (disc-derived: keep it under try/ or assets/)."""
+    _write(out, export_doc())
+    print(f"{out}: {sum(len(c['moves']) for c in export_doc.last['characters'])} moves, {len(export_doc.last['characters'])} characters")
+
+
+def _write(out, doc):
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    with open(out, "w") as f:
+        json.dump(doc, f, separators=(",", ":"))
+
+
+SS_DIR = "assets/ss"  # ss.py dump output per sprite set: frames/NNNN.png + frames.txt (origins)
+
+
+def sprite_set(ch):
+    """AFS02 sprite set of a character: pl_pak_tbl 0x3CC150 = 349 + 3 x chr_id (docs/assets.md)."""
+    return 349 + 3 * ch
+
+
+def sprite_origins(ss_dir):
+    """frames.txt of one ss.py dump -> {frame: [w, h, origin_x, origin_y]}; the frame position (0, 0)
+    sits at (-origin_x, -origin_y) from the PNG's top-left."""
+    out = {}
+    with open(os.path.join(ss_dir, "frames.txt")) as f:
+        for line in f:
+            m = re.fullmatch(r"(\d+) (\d+)x(\d+) origin (-?\d+),(-?\d+)\n?", line)
+            if not m:
+                raise ValueError(f"{ss_dir}/frames.txt: unexpected line {line!r}")
+            n, w, h, ox, oy = map(int, m.groups())
+            out[n] = [w, h, ox, oy]
+    return out
+
+
+def viewer_json(out, ss_root=SS_DIR):
+    """D60: data for the dashboard's hitbox viewer (docs/hitbox-viewer.html): the export plus each
+    character's sprite set and the origin of every sprite its moves use. Sprite PNGs stay where
+    `ss.py dump` writes them (assets/ss/<set>/frames/NNNN.png); missing sets are dumped from the disc.
+    Disc-derived: assets/ only, never committed."""
+    import ss
+    doc = export_doc()
+    used = missing = 0
+    for c in doc["characters"]:
+        st = sprite_set(c["id"])
+        d = os.path.join(ss_root, str(st))
+        if not os.path.exists(os.path.join(d, "frames.txt")):
+            ss.dump(str(st), d)
+        org = sprite_origins(d)
+        sprs = {r["spr"] for m in c["moves"] for r in m["geometry"]["records"] if r["spr"] >= 0}
+        c["sprite_set"] = st
+        c["sprites"] = {str(n): org[n] for n in sorted(sprs) if n in org}
+        used += len(c["sprites"])
+        missing += len(sprs) - len(c["sprites"])
+    doc["meta"]["viewer"] = {"ss_root": ss_root, "sprite_png": "<ss_root>/<sprite_set>/frames/<spr:04d>.png",
+                             "sprites": used, "sprites_missing": missing}
+    _write(out, doc)
+    print(f"{out}: {sum(len(c['moves']) for c in doc['characters'])} moves, {used} sprites ({missing} ids not in their set)")
+
+
+def export_doc():
+    """The export document (meta + characters); kept in export_doc.last for the caller's summary line."""
     lv = {}
     chars = []
     for ch in range(len(NAMES)):
@@ -49,10 +108,8 @@ def export_json(out):
                       "alias_of: an unlabelled animation number whose list entry points at a labelled animation's frame data (same move, number set by no code)",
                       "input: numpad notation from the original symbol of the motion helper each input checker calls ([4]6P = charge back then forward + P, 360/720, PP = any two punches, Start, P (rapid)); input_checked: the steps the helper's table really requires (often one step shorter, e.g. 236236P is checked as 23623P); normals 5X/2X/nj.X/j.X by slot; null where not decoded (docs/chardata.md \"Command inputs\")",
                       "geometry: the move's PL_FRAME records in list order as stored (D60), not the code-driven timeline: frame = 1-based first frame of the record when played straight through, t = record byte 0 (s8; pl_char_move counts it down to 0, so t <= 0 lasts 256 + t frames, in practice records a handler leaves early), flags (0x40 hold, 0x80 jump), spr = sprite frame in the character's sprite set (AFS02 349 + 3 x id, tools/ss.py; negative = none drawn from the set), hurt = head/body/foot boxes present, atk = ATKBOX index and box; end = hold, loop (loop_to = record index) or cut. Boxes are [x, y, w, h] = centre and half-sizes (hit_range_ck 0x14D510, src/dm.c: |dx| <= w1 + w2 and |dy| <= h1 + h2), relative to the character position, y up; x < 0 is in front, mirrored when PLW+0x0A4 dir is set"]}
-    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    with open(out, "w") as f:
-        json.dump({"meta": meta, "characters": chars}, f, separators=(",", ":"))
-    print(f"{out}: {sum(len(c['moves']) for c in chars)} moves, {len(chars)} characters")
+    export_doc.last = {"meta": meta, "characters": chars}
+    return export_doc.last
 
 
 def dump(ch, only, rec=None):
