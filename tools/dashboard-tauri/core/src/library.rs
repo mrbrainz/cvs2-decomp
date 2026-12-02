@@ -43,6 +43,11 @@ impl Library {
         self.fns.as_ref().map_or(false, |r| r.is_match(name))
     }
 
+    /// The file has "fn" lines, so mixed TUs split per function.
+    pub fn has_functions(&self) -> bool {
+        self.fns.is_some()
+    }
+
     /// Either the TU or the function is library code.
     pub fn target(&self, tu: &str, name: &str) -> bool {
         self.tu(tu) || self.function(name)

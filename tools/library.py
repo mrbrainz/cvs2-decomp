@@ -14,9 +14,14 @@ FILE = 'config/library_tus.txt'
 
 
 def load(root=ROOT):
-    """(frozenset of library TU names, compiled function-name regex or None) from <root>/config/library_tus.txt."""
+    """(frozenset of library TU names, compiled function-name regex or None) from <root>/config/library_tus.txt.
+    A missing file means no library code, as in the Rust core (an empty or partial checkout)."""
     tus, fns = set(), []
-    for line in (Path(root) / FILE).read_text().splitlines():
+    try:
+        text = (Path(root or ROOT) / FILE).read_text()
+    except FileNotFoundError:
+        return frozenset(), None
+    for line in text.splitlines():
         line = line.split('#', 1)[0].strip()
         if line.startswith('fn '):
             fns.append(line[3:].strip())
