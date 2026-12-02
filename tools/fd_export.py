@@ -47,7 +47,8 @@ def export_json(out):
                       "labels UNVERIFIED unless the name comes from the code (handler names)",
                       "name: the game's own command list (training menu COMMAND LIST, cmdlistNN) for specials and supers (name_source game), matched to special ids by input; SuperCombo community names for command normals (name_source community, tools/framedata_names.json); entries split by the strength written in them and by air-only checkers (+0x157), follow-ups and other hand-traced entries from tools/framedata_names.json \"cmdlist\" (indices and code evidence only); name_source code: Counter Attack (guard-cancel checkers), Taunt (Start checkers), Throw (throw handlers); ' / ' still joins names one animation serves (Hibiki's Going My Way routes)",
                       "alias_of: an unlabelled animation number whose list entry points at a labelled animation's frame data (same move, number set by no code)",
-                      "input: numpad notation from the original symbol of the motion helper each input checker calls ([4]6P = charge back then forward + P, 360/720, PP = any two punches, Start, P (rapid)); input_checked: the steps the helper's table really requires (often one step shorter, e.g. 236236P is checked as 23623P); normals 5X/2X/nj.X/j.X by slot; null where not decoded (docs/chardata.md \"Command inputs\")"]}
+                      "input: numpad notation from the original symbol of the motion helper each input checker calls ([4]6P = charge back then forward + P, 360/720, PP = any two punches, Start, P (rapid)); input_checked: the steps the helper's table really requires (often one step shorter, e.g. 236236P is checked as 23623P); normals 5X/2X/nj.X/j.X by slot; null where not decoded (docs/chardata.md \"Command inputs\")",
+                      "geometry: the move's PL_FRAME records in list order as stored (D60), not the code-driven timeline: frame = 1-based first frame of the record when played straight through, t = record byte 0 (s8; pl_char_move counts it down to 0, so t <= 0 lasts 256 + t frames, in practice records a handler leaves early), flags (0x40 hold, 0x80 jump), spr = sprite frame in the character's sprite set (AFS02 349 + 3 x id, tools/ss.py; negative = none drawn from the set), hurt = head/body/foot boxes present, atk = ATKBOX index and box; end = hold, loop (loop_to = record index) or cut. Boxes are [x, y, w, h] = centre and half-sizes (hit_range_ck 0x14D510, src/dm.c: |dx| <= w1 + w2 and |dy| <= h1 + h2), relative to the character position, y up; x < 0 is in front, mirrored when PLW+0x0A4 dir is set"]}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         json.dump({"meta": meta, "characters": chars}, f, separators=(",", ":"))
@@ -149,6 +150,8 @@ def dump(ch, only, rec=None):
                         print(f"  -> loop to @{u32(anim, fo + 8 * (i + 1)):#x}")
                         break
                 continue
+            geo = {"records": [], "end": "cut", "loop_to": None}  # D60: per-record geometry (export only)
+            start = 1
             for i in range(256):
                 f = anim[fo + 20 * i: fo + 20 * i + 20]
                 if len(f) < 20:
@@ -156,9 +159,14 @@ def dump(ch, only, rec=None):
                 tm, fl, b2, b3, spr, snd, hs, ai, b10, b11, b12, gd, b14 = struct.unpack_from("<bBbbhhBBBBBbB", f)
                 hi = hit[hurtsets + 8 * hs: hurtsets + 8 * hs + 8]
                 parts = []
+                hurt = {}
                 for p, name in enumerate(("head", "body", "foot")):
                     if hi[p]:
                         parts.append(f"{name}{box(hit, tbls[p] + 8 * hi[p])}")
+                        hurt[name] = list(box(hit, tbls[p] + 8 * hi[p]))
+                g = {"frame": start, "t": tm, "flags": fl, "spr": spr, "hurt_set": hs, "hurt": hurt, "atk": None}
+                geo["records"].append(g)
+                start += tm & 0xFF or 256  # pl_char_move: s8 timer decremented to 0 (t <= 0 = 256 + t)
                 line = f"  {i:2d} t={tm:3d} fl={fl:02x} spr={spr:#x} grd={gd:2d} hurt={hs}:{' '.join(parts) or '-'}"
                 if snd != -1:
                     line += f" snd={snd}"
@@ -169,15 +177,20 @@ def dump(ch, only, rec=None):
                     line += f"\n       ATK {ai}: out of range (not a PL_FRAME list?)"
                     ai = 0
                 if ai:
+                    g["atk"] = {"index": ai, "box": list(box(a, 0))}
                     line += (f"\n       ATK {ai}: box={box(a, 0)} lv={a[8]:#x} hitstop={struct.unpack_from('b', a, 0x10)[0]}"
                              f" kind={a[0x13]} grd_at={struct.unpack_from('b', a, 0x1A)[0]} raw={a[8:].hex(' ')}")
                 print(line)
                 summ.append((tm, fl, ai, a[9] if ai else 0, a[0x13] if ai else 0, a[8] & 0x7F if ai else 0, a[0x0E] if ai else 0))
                 if fl & 0x40:  # terminal frame (held)
+                    geo["end"] = "hold"
                     break
                 if fl & 0x80:  # next record is a jump: u32 offset from the anim base
                     tgt = u32(anim, fo + 20 * (i + 1))
                     print(f"  -> loop to @{tgt:#x}")
+                    geo["end"] = "loop"
+                    if fo <= tgt <= fo + 20 * i and (tgt - fo) % 20 == 0:
+                        geo["loop_to"] = (tgt - fo) // 20
                     if tgt == fo + 20 * i:
                         # self-loop = hold (e.g. Guile's normals): move handlers end on
                         # (s8)frm_flags < 0, true on entering a 0x80 record as for 0x40
@@ -203,4 +216,4 @@ def dump(ch, only, rec=None):
                                 "name": nm and nm[1], "name_source": nm and nm[0],
                                 "input": inp and inp[0], "input_checked": inp and inp[1],
                                 **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None),
-                                **extra})
+                                **extra, "geometry": geo})
