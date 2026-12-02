@@ -209,7 +209,7 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
     vals = set()
     # fall-through into the label (unless the previous instruction pair is an unconditional jump)
     k = j - 1
-    if k >= 1 and not (seq[k - 1][0] in ("b", "j", "jr") or seq[k - 1][0] == "beq" and seq[k - 1][1].startswith("$zero, $zero")):
+    if k >= 1 and not _dead_before(seq, j):
         v = resolve_at(seq, j, reg, defs, depth + 1, seen)
         if v is UNK:
             return UNK
@@ -238,6 +238,27 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
                 return UNK
             vals |= dv
     return frozenset(vals) if vals else UNK
+
+
+def _uncond(ins):
+    op, a = ins
+    return op in ("b", "j", "jr") or op == "beq" and a.startswith("$zero, $zero")
+
+
+def _dead_before(seq, j):
+    """True if the code just before the label at seq[j] cannot fall through into it: the block
+    above starts right after an unconditional branch's delay slot (no label of its own), e.g.
+    `b L2; delay; addiu $a2, 0x2F; L1:` (compilers leave such dead copies; Ken pl01_spb0)."""
+    k = j - 1
+    while k >= 1:
+        if seq[k][0] == "LABEL":
+            return False
+        if _uncond(seq[k - 1]):
+            return True  # seq[k] is that branch's delay slot
+        if seq[k][0].startswith("b") or seq[k][0] in ("j", "jr", "jal", "jalr"):
+            return False  # a conditional branch or call: its fall-through reaches the label
+        k -= 1
+    return False
 
 
 def calls(pat):

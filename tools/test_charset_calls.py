@@ -29,6 +29,14 @@ class ResolveAt(unittest.TestCase):
                 ":.L1", "jal pl_char_set", "nop")
         self.assertEqual(cc.resolve_at(s, at_jal(s), "a2", ()), frozenset({(1, 0), (2, 0)}))
 
+    def test_dead_code_after_unconditional_branch(self):
+        # D61, Ken pl01_spb0: `b; delay; addiu $a2 (unreachable); .L1: jal` -- the dead copy is no path
+        # into .L1, so $a1 set before the branch chain stays known
+        s = seq("addiu $a1, $zero, 0x2", "beqz $v1, .L1", "addiu $a2, $zero, 0x2F", "b .L2", "nop",
+                "addiu $a2, $zero, 0x2F", ":.L1", "jal pl_char_set", "nop", ":.L2", "jr $ra", "nop")
+        self.assertEqual(cc.resolve_at(s, at_jal(s), "a1", ()), frozenset({(2, 0)}))
+        self.assertEqual(cc.resolve_at(s, at_jal(s), "a2", ()), frozenset({(0x2F, 0)}))
+
     def test_strength_byte_plus_offset(self):
         s = seq("lbu $v0, 0x142($s0)", "addiu $a2, $v0, 0x3", "jal pl_char_set", "nop")
         v = cc.resolve_at(s, at_jal(s), "a2", ())
