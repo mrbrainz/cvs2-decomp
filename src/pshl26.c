@@ -29,7 +29,7 @@ s32 pshl26_set(PLW *arg0, s32 arg1) {
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
         temp_v0->ratio = (u8) arg0->ratio;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         arg0->link = temp_v0;
         arg0->shell_cnt += 1;
     }
@@ -103,8 +103,8 @@ void pshl26_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 M2C_UNK shell_char_move();
@@ -125,8 +125,8 @@ void pshl26_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -287,9 +287,9 @@ void pshl26_01_mov(PLW *wk) {
                     temp_v0 = wk->timer2 - 1;
                     wk->timer2 = temp_v0;
                     if ((s16) temp_v0 != 0) {
-                        wk->work_status = 1;
+                        wk->work_status = WORK_STATUS_ACTIVE;
                     }
-                    wk->routine_0 = 1;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -316,13 +316,13 @@ void pshl26_01_mov(PLW *wk) {
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
-                    wk->work_status = 2;
+                    wk->work_status = WORK_STATUS_HIT;
                 }
             }
             if ((u8) temp_s0->unk_190[2] != 0) {
                 wk->disp_on = 0;
-                wk->work_status = 2;
-                wk->routine_0 = 2;
+                wk->work_status = WORK_STATUS_HIT;
+                wk->routine_0 = ROUTINE_0_DIE;
                 wk->routine_1 = 0;
                 wk->routine_2 = 0;
                 wk->step = 0;
@@ -403,10 +403,10 @@ void pshl26_02_int(PLW *wk) {
     p = (PLW **)&temp_s0->unk_3C0;
     if (wk->unk_020 == 2) {
         *p = wk;
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
     } else {
         p[1] = wk;
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
     }
     wk->cd = temp_s0->cd;
     wk->unk_154[0] = 0;
@@ -454,8 +454,8 @@ void pshl26_02_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer = (temp_s0->strength + 3) << 5;
     wk->timer2 = 0;
 }
@@ -469,7 +469,7 @@ void pshl26_02_mov(PLW *wk) {
     temp_s0 = wk->owner;
     if (pshl_hit_stop_ck() == 0) {
         if (wk->routine_1 != 0) {
-            wk->routine_0 = 1;
+            wk->routine_0 = ROUTINE_0_MOVE;
             wk->routine_1 = 0;
             wk->routine_2 = 0;
             wk->step = 0;
@@ -492,7 +492,7 @@ void pshl26_02_mov(PLW *wk) {
             return;
         }
         if ((u8) temp_s0->unk_190[2] != 0) {
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             wk->disp_on = 0;
             wk->routine_0 += 1;
             wk->routine_1 = 0;
@@ -502,7 +502,7 @@ void pshl26_02_mov(PLW *wk) {
             return;
         }
         if ((u16) temp_s0->sp_id != SP_ATH_SHINING_CRYSTAL_BIT || temp_s0->step < 2) {
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             wk->disp_on = 0;
             wk->routine_0 += 1;
             wk->routine_1 = 0;
@@ -534,7 +534,7 @@ void pshl26_02_mov0(PLW *wk) {
     }
     wk->pos_fx_y = (aaSin(temp_s0->timer2) << 6) + wk->pos_fx_y;
     if ((u16) temp_s0->timer2 == 0) {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->no_atk_flag = 0;
     }
     if (temp_s0->unk_022 != 0) {
@@ -553,7 +553,7 @@ void pshl26_02_mov0(PLW *wk) {
         wk->timer = 0x24;
         wk->timer2 = 0;
         wk->unk_08F = 0;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
         wk->no_atk_flag = 1;
     }
 }
@@ -710,8 +710,8 @@ void pshl26_04_int(PLW *arg0) {
     arg0->unk_0A8[0] = 0x10;
     arg0->unk_0A8[3] = 0x20;
     arg0->unk_0A8[2] = 0x20;
-    arg0->blend_src = 4;
-    arg0->blend_dst = 1;
+    arg0->blend_src = BLEND_SRCALPHA;
+    arg0->blend_dst = BLEND_ONE;
     pshl26_04_pos((s32) arg0, 0x10, (s32) temp_a2, 1);
 }
 
@@ -750,8 +750,8 @@ void pshl26_04_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     if (wk->oricom_timer == 0) {
@@ -774,7 +774,7 @@ void pshl26_04_mov(PLW *wk) {
                 return;
             }
             if (((u8) temp_s0->unk_190[2] != 0) && (wk->unk_022 == 0)) {
-                wk->work_status = 2;
+                wk->work_status = WORK_STATUS_HIT;
                 wk->disp_on = 0;
                 wk->routine_0 += 1;
                 wk->routine_1 = 0;
@@ -816,8 +816,8 @@ void pshl26_04_mov0(PLW *wk) {
         wk->timer2 = 0x20;
         wk->unk_14A[0] = 0;
         wk->no_atk_flag = 0;
-        wk->work_status = 1;
-        if (temp_s0->air_flag != 0) {
+        wk->work_status = WORK_STATUS_ACTIVE;
+        if (temp_s0->air_flag != AIR_GROUND) {
             if (temp_s0->dir == 0) {
                 temp_s2 = temp_s0->pos_x;
                 wk->pos_x = temp_s2 + (s32)(-40.0f * temp_s0->scale_x);

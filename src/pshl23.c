@@ -27,7 +27,7 @@ s32 pshl23_set(PLW *arg0, PLW *arg1)
   temp_v0 = r;
   if (r != 0)
   {
-    temp_v0->work_status = 1;
+    temp_v0->work_status = WORK_STATUS_ACTIVE;
     temp_v0->move = pshl23_move;
     temp_v0->owner = arg0;
     temp_v0->char_id = arg0->char_id;
@@ -108,8 +108,8 @@ void pshl23_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->unk_154[0] = 1;
     wk->shl_kaesi_ok = 1;
     wk->shl_golf_ok = 1;

@@ -239,8 +239,8 @@ void pls2d_fr1_int(PLW *wk) {
         wk->acc_x = -wk->acc_x;
     }
     wk->disp_on = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->timer = 0x10;
 }
 
@@ -266,8 +266,8 @@ void pls2d_fr2_int(PLW *wk) {
     wk->scale_y = 0.0f;
     wk->pos_y += 0x50;
     wk->disp_on = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer = 0x5A;
 }
 
@@ -292,8 +292,8 @@ void pls2d_fr3_int(PLW *wk) {
     wk->scale_x *= 2.0f;
     wk->scale_y *= 2.0f;
     wk->disp_on = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls2d_fr4_int(PLW *wk);
@@ -320,8 +320,8 @@ void pls2d_fr4_int(PLW *wk) {
         wk->acc_x = -wk->acc_x;
     }
     wk->disp_on = 1;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->timer = 0x20;
 }
 
@@ -348,8 +348,8 @@ void pls2d_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls2d_fr1_mov();
@@ -527,8 +527,8 @@ void pls2d_fr5_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     pls2d_fr5_mov(wk);
 }
 

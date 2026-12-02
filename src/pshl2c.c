@@ -34,7 +34,7 @@ s32 pshl2c_set(PLW *arg0, s32 arg1) {
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = (s8) arg0->obj_prio;
         arg0->shell_cnt += 1;
     }
@@ -76,7 +76,7 @@ void pshl2c_00_int(PLW *wk)
   wk->unk_14A[0] = 1;
   wk->vital = 0;
   wk->unk_146 = wk->vital;
-  wk->hit_flag = 0;
+  wk->hit_flag = HIT_NONE;
   pshl_tbl_set((s32) wk, 0);
   temp_v1 = temp_s0->strength;
   switch (temp_v1)
@@ -130,10 +130,10 @@ void pshl2c_00_int(PLW *wk)
   wk->unk_0A8[0] = 0x10;
   wk->unk_0A8[3] = 0x40;
   wk->unk_0A8[2] = 0x40;
-  wk->hit_flag = 0;
+  wk->hit_flag = HIT_NONE;
   wk->timer2 = 0;
-  wk->blend_src = 4;
-  wk->blend_dst = 5;
+  wk->blend_src = BLEND_SRCALPHA;
+  wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 extern void (*pshl2c_00_jmp_tbl__71[])();
@@ -152,7 +152,7 @@ void pshl2c_000(PLW *wk) {
 
     temp_s0 = wk->owner;
     shell_char_move();
-    if (wk->hit_flag == 0) {
+    if (wk->hit_flag == HIT_NONE) {
         wk->pos_fx_x += wk->vel_x;
     }
     wk->pos_fx_y += wk->vel_y;
@@ -171,11 +171,11 @@ void pshl2c_000(PLW *wk) {
     if (wk->pos_y < temp_a0) {
         wk->pos_y = temp_a0;
         wk->pos_y_frac = 0;
-        if ((wk->hit_flag == 1) && (temp_s0->routine_0 == 1) && (temp_s0->routine_1 == 0) && (temp_s0->routine_2 == 8)) {
+        if ((wk->hit_flag == HIT_LANDED) && (temp_s0->routine_0 == ROUTINE_0_MOVE) && (temp_s0->routine_1 == 0) && (temp_s0->routine_2 == 8)) {
             wk->step = 3;
             wk->no_atk_flag = 0;
-            wk->hit_flag = 0;
-            wk->work_status = 1;
+            wk->hit_flag = HIT_NONE;
+            wk->work_status = WORK_STATUS_ACTIVE;
             pshl2c_char_set(wk, wk->strength + 8);
             return;
         }
@@ -219,7 +219,7 @@ void pshl2c_003(PLW *wk) {
 
     shell_char_move();
     if (wk->frm_02 != 0) {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->no_atk_flag = 0;
         temp_v1 = wk->vel_x;
         var_a0 = temp_v1 >> 1;
@@ -227,8 +227,8 @@ void pshl2c_003(PLW *wk) {
             var_a0 = (s32) (temp_v1 + 1) >> 1;
         }
         wk->pos_fx_x += var_a0;
-        if (wk->hit_flag != 0) {
-            wk->hit_flag = 0;
+        if (wk->hit_flag != HIT_NONE) {
+            wk->hit_flag = HIT_NONE;
             if (wk->timer2 == 0) {
                 CpSnd_wk_vo_Req(wk, 0x29);
             }
@@ -237,7 +237,7 @@ void pshl2c_003(PLW *wk) {
     }
     if (wk->frm_03 == 2) {
         wk->frm_03 = 0;
-        if (wk->hit_flag != 1) {
+        if (wk->hit_flag != HIT_LANDED) {
             wk->step = 1;
             pshl2c_char_set(wk, 2);
         }
@@ -348,7 +348,7 @@ void pshl2c_01_int(PLW *wk) {
     wk->unk_14A[0] = 1;
     wk->vital = 0;
     wk->unk_146 = wk->vital;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     pshl_tbl_set((s32) wk, 0);
     wk->unk_022 = 0;
     wk->timer2 = 0;
@@ -386,8 +386,8 @@ void pshl2c_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 extern void (*pshl2c_01_jmp_tbl__176[])();
@@ -432,7 +432,7 @@ void pshl2c_101(PLW *wk) {
         pshl2c_char_set2(wk);
         if (wk->frame->atk_idx == 0) {
             wk->no_atk_flag = 0;
-            wk->work_status = 1;
+            wk->work_status = WORK_STATUS_ACTIVE;
         }
         pshl2c_se_set(wk);
         return;
@@ -520,11 +520,11 @@ void pshl2c_02_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->shl_kaesi_ok = 0;
     wk->shl_golf_ok = 0;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->vital = 0;
     wk->unk_146 = (s16) wk->vital;
     pshl_tbl_set((s32) wk, 0);
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     wk->unk_022 = 0;
     wk->timer2 = 0;
     temp_v1 = temp_s0->cd->anim;
@@ -549,8 +549,8 @@ void pshl2c_02_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     pshl2c_02_mov(wk, 0x10, temp_a2, 1);
 }
 
@@ -583,8 +583,8 @@ void pshl2c_200(void *arg0) {
 
 void pshl2c_201(PLW *wk) {
     wk->disp_on = 0;
-    wk->routine_0 = 2;
-    wk->work_status = 2;
+    wk->routine_0 = ROUTINE_0_DIE;
+    wk->work_status = WORK_STATUS_HIT;
 }
 
 void pshl2c_02_die();

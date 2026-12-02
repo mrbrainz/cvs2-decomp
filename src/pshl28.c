@@ -30,7 +30,7 @@ s32 pshl28_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = (s8) arg0->obj_prio;
         arg0->shell_cnt += 1;
     }
@@ -117,8 +117,8 @@ void pshl28_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern void (*pshl28_01_jmp_tbl__80[])();
@@ -194,8 +194,8 @@ void pshl28_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->frm_time += (s8) wk->strength + wk->unk_021;
 }
 
@@ -270,8 +270,8 @@ void pshl28_02_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->frm_time += (s8) wk->unk_021;
 }
 
@@ -292,8 +292,8 @@ void pshl28_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -438,8 +438,8 @@ void pshl28_03_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x40;
     wk->unk_0A8[2] = 0x40;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->frm_time += (wk->unk_021 * 6) + 1;
 }
 
@@ -463,8 +463,8 @@ void pshl28_03_mov(PLW *wk) {
                 if (temp_v1_2 != 0) {
                     return;
                 }
-                wk->work_status = 1;
-                wk->routine_0 = 1;
+                wk->work_status = WORK_STATUS_ACTIVE;
+                wk->routine_0 = ROUTINE_0_MOVE;
                 wk->routine_1 = 0;
                 wk->routine_2 = 0;
                 wk->step = 0;
@@ -490,7 +490,7 @@ void pshl28_03_mov(PLW *wk) {
             } else {
                 temp_v1_3 = temp_s0->cd->anim;
                 shell_char_set(wk, &temp_v1_3[M2C_FIELD(temp_v1_3, s32 *, 8)], wk->strength + 0xF);
-                wk->work_status = 1;
+                wk->work_status = WORK_STATUS_ACTIVE;
                 wk->no_atk_flag = 0;
                 if (wk->dir != 0) {
                     wk->pos_x = wk->pos_x + 0xC0;

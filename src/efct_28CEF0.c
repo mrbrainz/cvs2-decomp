@@ -46,7 +46,7 @@ s32 pls2a_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->is_square = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -116,8 +116,8 @@ void free_int_0028D1B0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 static void efct_char_set_0028DC80(PLW *wk);
@@ -144,8 +144,8 @@ void efct_int_0028D260(PLW *wk) {
     wk->color_r_bits = 0x3F000000;
     wk->color_g_bits = 0x3F000000;
     wk->color_b_bits = 0x3F000000;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void free_mov_0028D320(void *arg0);
@@ -228,8 +228,8 @@ void type00_int_0028D4D0(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type00_mov_0028D5D0();
@@ -283,8 +283,8 @@ void type01_int_0028D630(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern void (*pls2a_ty02_tbl__139[])();
@@ -324,8 +324,8 @@ void type02_int_0028D810(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void type02_mov_0028D940();
@@ -379,8 +379,8 @@ void type03_int_0028D990(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type03_mov_0028DB70();

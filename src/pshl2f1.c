@@ -13,7 +13,7 @@ void *pshl2f_set(PLW *arg0, s32 arg1, s32 arg2) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->move = (void (*)(PLW *))pshl2f_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) arg0->char_id;
@@ -130,7 +130,7 @@ void pshl2f0_mov(PLW *wk) {
         }
         if (screen_lr_ck(wk) == 0) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             pshl2f0_ers(wk);
         }
     }
@@ -233,7 +233,7 @@ void pshl2f1_int(PLW *wk) {
     wk->vital = 0;
     pshl_tbl_set((s32) wk, 1);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
-    wk->air_flag = 0;
+    wk->air_flag = AIR_GROUND;
     wk->vel_y = 0x100000;
     wk->acc_y = -0x18000;
     wk->acc_x = 0;
@@ -254,7 +254,7 @@ void pshl2f1_mov(PLW *wk) {
         }
         if (screen_lr_ck(wk) == 0) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
         }
     }
 }
@@ -374,7 +374,7 @@ void pshl2f2_int(PLW *wk) {
     wk->vital = 0;
     pshl_tbl_set((s32) wk, 2);
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->air_flag = 0;
+    wk->air_flag = AIR_GROUND;
     pshl2f_char_set(wk, 0x10);
     pshl2f2_mov(wk);
 }
@@ -390,7 +390,7 @@ void pshl2f2_mov(PLW *wk) {
                 if (Sys->unk_03B[0xE9] == 0) {
                     shell_char_move(wk);
                     if ((s8) wk->frm_flags < 0) {
-                        wk->work_status = 2;
+                        wk->work_status = WORK_STATUS_HIT;
                         wk->routine_0 += 1;
                     }
                     return;
@@ -404,7 +404,7 @@ void pshl2f2_die();
 void pshl2f2_die(PLW *wk) {
     PLW *hp_owner = wk->owner;
     wk->routine_0 += 1;
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     hp_owner->shell = 0;
 }
 

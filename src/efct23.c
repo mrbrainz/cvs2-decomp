@@ -14,7 +14,7 @@ s32 efct23_set(void *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->move = (void (*)(PLW *))efct23_move;
         temp_v0->owner = arg0;
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
@@ -69,7 +69,7 @@ void efct23_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
+    wk->blend_src = BLEND_SRCALPHA;
     if (wk->unk_022 >= 7) {
         var_a3 = 5;
     }

@@ -159,7 +159,7 @@ void type00_mov_00291D40();
 void type00_mov_00291D40(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
         wk->routine_0 += 1;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
         return;
     }
     type00_mv_jmp__85[wk->routine_1](wk);
@@ -201,7 +201,7 @@ void type01_mov_00291EB0();
 void type01_mov_00291EB0(PLW *wk) {
     if (screen_lr_ck() == 0) {
         wk->routine_0 += 1;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
         return;
     }
     pls2f_mv_com00(wk);
@@ -254,7 +254,7 @@ void type02_mov_00292080();
 void type02_mov_00292080(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
         wk->routine_0 += 1;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
         return;
     }
     type02_mv_jmp__128[wk->routine_1](wk);
@@ -581,7 +581,7 @@ void type06_mov_00292B70();
 void type06_mov_00292B70(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
         wk->routine_0 += 1;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
         return;
     }
     if (special_req_ck() == 0) {
@@ -704,7 +704,7 @@ void type07_mov_00292F80(PLW *wk) {
     temp_s1 = wk->owner;
     if (screen_lr_ck(wk) == 0) {
         wk->routine_0 += 1;
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
         return;
     }
     pls2f_rate_sub(wk);
@@ -808,7 +808,7 @@ s32 efct2f_set(void *arg0) {
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->is_square = 1;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -961,7 +961,7 @@ void ef2f_fire_mov(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->owner;
-    if ((temp_v1->air_flag == 0) || ((u8) temp_v1->unk_189[1] == 0)) {
+    if ((temp_v1->air_flag == AIR_GROUND) || ((u8) temp_v1->unk_189[1] == 0)) {
         temp_v1->unk_189[1] = 0;
         ef2f_fire_sub_ini(wk);
         wk->model_id = M2C_FIELD(wk, u8 *, 0x98) + wk->timer2;

@@ -34,7 +34,7 @@ s32 pshl14_00_set(PLW *arg0, s32 arg1) {
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
         arg0->shell_cnt += 1;
     }
@@ -113,13 +113,13 @@ void pshl14_00_int(PLW *wk) {
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void pshl14_00_mov();
@@ -156,9 +156,9 @@ void pshl14_00_die(PLW *wk) {
     fa_temp_a1_3AC = (void *)temp_a1;
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
-    if (wk->hit_flag != 0) {
-        wk->routine_0 = 1;
-        wk->hit_flag = 0;
+    if (wk->hit_flag != HIT_NONE) {
+        wk->routine_0 = ROUTINE_0_MOVE;
+        wk->hit_flag = HIT_NONE;
         temp_v1 = temp_a1->cd->anim;
         shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
         wk->vel_x = -0x20000;
@@ -220,8 +220,8 @@ void pshl14_04_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl14_04_mov(PLW *wk);
@@ -336,14 +336,14 @@ void pshl14_06_int(PLW *wk) {
     temp_a3 = temp_s0->dir;
     wk->dir = temp_a3;
     wk->disp_on = 1;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->timer = 0xB4;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     free14_ps_set(wk, 0x10, 0xB4, temp_a3);
 }
 
@@ -365,8 +365,8 @@ void pshl14_06_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -405,9 +405,9 @@ void pshl14_06_die(PLW *wk) {
     fa_temp_a1_3AC = (void *)temp_a1;
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
-    if (wk->hit_flag != 0) {
-        wk->routine_0 = 1;
-        wk->hit_flag = 0;
+    if (wk->hit_flag != HIT_NONE) {
+        wk->routine_0 = ROUTINE_0_MOVE;
+        wk->hit_flag = HIT_NONE;
         temp_v1 = temp_a1->cd->anim;
         shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
         wk->vel_x = -0x20000;
@@ -487,14 +487,14 @@ void pshl14_08_int(PLW *wk) {
     temp_a3 = temp_s0->dir;
     wk->dir = temp_a3;
     wk->disp_on = 1;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->timer = 0xB4;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     free14_ps_set(wk, 0x10, 0xB4, temp_a3);
 }
 
@@ -516,8 +516,8 @@ void pshl14_08_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -556,9 +556,9 @@ void pshl14_08_die(PLW *wk) {
     fa_temp_a1_3AC = (void *)temp_a1;
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
-    if (wk->hit_flag != 0) {
-        wk->routine_0 = 1;
-        wk->hit_flag = 0;
+    if (wk->hit_flag != HIT_NONE) {
+        wk->routine_0 = ROUTINE_0_MOVE;
+        wk->hit_flag = HIT_NONE;
         temp_v1 = temp_a1->cd->anim;
         shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
         wk->vel_x = -0x20000;
@@ -617,8 +617,8 @@ void pshl14_0a_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl14_0a_mov(PLW *wk);
@@ -676,8 +676,8 @@ void pshl14_02_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl14_02_mov(PLW *wk);

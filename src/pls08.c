@@ -23,7 +23,7 @@ void pls08_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->is_square = 0;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
 }
 
@@ -71,8 +71,8 @@ void type00_int_00276E60(PLW *wk) {
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
     wk->obj_prio = 0;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
 }
 

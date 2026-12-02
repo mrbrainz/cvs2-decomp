@@ -83,7 +83,7 @@ void pshl27_00_int(PLW *wk) {
     u8 *temp_v1;
 
     temp_s0 = wk->owner;
-    wk->work_status = 1;
+    wk->work_status = WORK_STATUS_ACTIVE;
     wk->routine_0 += 1;
     wk->cd = temp_s0->cd;
     wk->unk_154[0] = 0;
@@ -124,7 +124,7 @@ void pshl27_00_int(PLW *wk) {
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     wk->disp_on = 0;
     wk->unk_022 = 0;
     wk->step = 0;
@@ -132,16 +132,16 @@ void pshl27_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x40;
     ((u8 *)wk->unk_0A8)[3] = 0x80;
     ((u8 *)wk->unk_0A8)[2] = 0x80;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 extern void (*pshl27_00_mov_tbl__77[])();
 void pshl27_00_mov();
 void pshl27_00_mov(PLW *wk) {
     wk->obj_prio = wk->owner->obj_prio;
-    if ((wk->unk_022 == 0x11) && (wk->hit_flag != 0)) {
-        wk->hit_flag = 0;
+    if ((wk->unk_022 == 0x11) && (wk->hit_flag != HIT_NONE)) {
+        wk->hit_flag = HIT_NONE;
         pshl27_hosei(wk);
     }
     if (pshl_hit_stop_ck(wk) == 0) {
@@ -163,7 +163,7 @@ void pshl27_00_000(PLW *wk) {
     temp_a2 = wk->step + 1;
     wk->step = temp_a2;
     wk->disp_on = 1;
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     pshl27_char_set(wk, 0);
     pshl27_00_001(wk);
 }
@@ -203,9 +203,9 @@ void pshl27_00_03(PLW *wk) {
 void pshl27_00_030(PLW *wk);
 void pshl27_00_030(PLW *wk) {
     wk->step += 1;
-    wk->work_status = 1;
+    wk->work_status = WORK_STATUS_ACTIVE;
     wk->no_atk_flag = 0;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     switch (wk->strength) {
     case 0:
         wk->timer = 0x10;
@@ -483,10 +483,10 @@ void pshl27_00_05(PLW *wk) {
         return;
     }
     pshl27_00_05_tbl__282[wk->step]();
-    if ((wk->frm_03 != 0) && (wk->hit_flag != 0) && (fa_wk_1E->v != 0)) {
-        wk->work_status = 1;
+    if ((wk->frm_03 != 0) && (wk->hit_flag != HIT_NONE) && (fa_wk_1E->v != 0)) {
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->no_atk_flag = 0;
-        wk->hit_flag = 0;
+        wk->hit_flag = HIT_NONE;
         wk->frm_02 = 0;
         fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
     }
@@ -497,9 +497,9 @@ void pshl27_00_050(PLW *wk) {
     u8 temp_v0;
 
     wk->step += 1;
-    wk->work_status = 1;
+    wk->work_status = WORK_STATUS_ACTIVE;
     wk->no_atk_flag = 0;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     temp_v0 = wk->strength;
     switch (temp_v0) {
     case 0:
@@ -536,7 +536,7 @@ void pshl27_00_051(PLW *wk) {
         }
         temp_v1 = wk->timer - 1;
         wk->timer = temp_v1;
-        if (((s16) temp_v1 == 0) || (wk->hit_flag != 0)) {
+        if (((s16) temp_v1 == 0) || (wk->hit_flag != HIT_NONE)) {
             wk->step += 1;
             wk->vel_x = 0x30000;
             wk->acc_x = -0x1000;
@@ -619,9 +619,9 @@ void pshl27_00_060(PLW *wk) {
     PLW *owner = wk->owner;
 
     wk->step += 1;
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     wk->no_atk_flag = 0;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     temp_v1 = wk->strength;
     switch (temp_v1) {
     case 0:
@@ -661,7 +661,7 @@ void pshl27_00_061(PLW *wk) {
             wk->timer = temp_v1;
             if ((s16) temp_v1 == 0) {
                 wk->step += 1;
-                wk->work_status = 1;
+                wk->work_status = WORK_STATUS_ACTIVE;
                 wk->timer = 0x78;
                 temp_v1_2 = wk->strength;
                 switch (temp_v1_2) {                /* irregular */
@@ -698,14 +698,14 @@ void pshl27_00_062(PLW *wk) {
     s32 temp_a1_2;
 
     if (pet_damage_ck() == 0) {
-        if (wk->hit_flag != 0) {
+        if (wk->hit_flag != HIT_NONE) {
             if (wk->frame->atk_idx == 0) {
                 temp_v0 = wk->timer2 - 1;
                 wk->timer2 = temp_v0;
                 if ((s16) temp_v0 != 0) {
-                    wk->work_status = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
                     wk->no_atk_flag = 0;
-                    wk->hit_flag = 0;
+                    wk->hit_flag = HIT_NONE;
                 }
             }
         }
@@ -778,7 +778,7 @@ void pshl27_00_070(PLW *wk) {
         wk->vel_x = -wk->vel_x;
     }
     wk->step += 1;
-    wk->work_status = 2;
+    wk->work_status = WORK_STATUS_HIT;
     wk->timer = 0;
     pshl27_char_set(wk, 7);
 }
@@ -827,7 +827,7 @@ void pshl27_00_080(PLW *arg0) {
     if (arg0->dir != 0) {
         arg0->vel_x = -arg0->vel_x;
     }
-    arg0->work_status = 2;
+    arg0->work_status = WORK_STATUS_HIT;
     pshl27_char_set(arg0, 8);
 }
 
@@ -1189,15 +1189,15 @@ static s32 pet_damage_ck(PLW *arg0) {
     if (pshl27_hit_ck(arg0) != 0) {
         arg0->unk_022 = 8;
         arg0->step = 0;
-        arg0->hit_flag = 0;
+        arg0->hit_flag = HIT_NONE;
         ef_phit_set(arg0, 0, 0x10);
         return 1;
     }
-    if (arg0->hit_flag == -3) {
+    if (arg0->hit_flag == HIT_CLASH) {
         arg0->unk_022 = 8;
         arg0->routine_1 = 0;
         arg0->step = 0;
-        arg0->hit_flag = 0;
+        arg0->hit_flag = HIT_NONE;
         ef_phit_set(arg0, 0, 0x10);
         CpSnd_cm_vo_Req(arg0, 0x16);
         return 1;
@@ -1326,7 +1326,7 @@ static s32 pet_sippu_ck(PLW *arg0) {
         arg0->unk_022 = 5;
         arg0->step = 0;
         arg0->strength = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
-        arg0->hit_flag = 0;
+        arg0->hit_flag = HIT_NONE;
         arg0->hitstop = 0;
         return 1;
     }
@@ -1468,8 +1468,8 @@ void pshl27_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x40;
     *(u8 *)&wk->unk_0A8[3] = 0x80;
     *(u8 *)&wk->unk_0A8[2] = 0x80;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void pshl27_01_mov(PLW *wk);
@@ -1477,9 +1477,9 @@ void pshl27_01_mov(PLW *wk) {
     PLW *temp_a2;
 
     temp_a2 = wk->owner;
-    if ((temp_a2->routine_0 == 1) && (temp_a2->routine_1 == 0) && (temp_a2->routine_2 == 7) && (temp_a2->frm_02 < 0) && ((u8) temp_a2->unk_190[2] == 0)) {
+    if ((temp_a2->routine_0 == ROUTINE_0_MOVE) && (temp_a2->routine_1 == 0) && (temp_a2->routine_2 == 7) && (temp_a2->frm_02 < 0) && ((u8) temp_a2->unk_190[2] == 0)) {
         if (wk->timer == 0) {
-            wk->work_status = 1;
+            wk->work_status = WORK_STATUS_ACTIVE;
             wk->no_atk_flag = 0;
         }
         wk->timer += 0x800;

@@ -95,8 +95,8 @@ void pshl1c_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl1c_00_mov(PLW *wk) {
@@ -122,8 +122,8 @@ void pshl1c_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -167,8 +167,8 @@ void pshl1c_00_die0(PLW *wk) {
     temp_s1 = temp_s0->opp;
     fa_temp_s1_3AC = (void *)temp_s1;
     wk->routine_1 += 1;
-    if ((wk->hit_flag == 1) && (wk->vital < 0)) {
-        wk->hit_flag = 0;
+    if ((wk->hit_flag == HIT_LANDED) && (wk->vital < 0)) {
+        wk->hit_flag = HIT_NONE;
         CpSnd_cm_vo_Req(temp_s1, 2);
     }
     if (wk->unk_14F[2] != 0) {
@@ -236,8 +236,8 @@ void pshl1c_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern void (*pshl1c_02_jmp_tbl__119[])();
@@ -478,8 +478,8 @@ void pshl1c_05_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl1c_05_mov();

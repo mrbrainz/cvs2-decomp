@@ -25,7 +25,7 @@ s32 pshl03_00_set(PLW *arg0, s32 arg1) {
         temp_v0->ratio = arg0->ratio;
         temp_v0->is_square = 0;
         temp_v0->char_id = arg0->char_id;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
@@ -111,8 +111,8 @@ void pshl03_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern s32 pshl03_01_spd_tbl[];
@@ -163,8 +163,8 @@ void pshl03_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 M2C_UNK shell_char_move();
@@ -185,8 +185,8 @@ void pshl03_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -234,8 +234,8 @@ void pshl03_01_mov(PLW *wk) {
                 temp_v0_2 = ((u8 *)wk)[0x8F] - 1;
                 *(u8 *)&wk->unk_08F = temp_v0_2;
                 if ((u8)temp_v0_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -245,7 +245,7 @@ void pshl03_01_mov(PLW *wk) {
             shell_char_move(wk);
             return;
         }
-        if ((temp_s1->routine_0 != 1) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 8)) {
+        if ((temp_s1->routine_0 != ROUTINE_0_MOVE) || (temp_s1->routine_1 != 0) || (temp_s1->routine_2 != 8)) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
             goto block_14;
@@ -289,8 +289,8 @@ void pshl03_00_die0(PLW *wk) {
     temp_a2 = temp_s1->cd->anim;
     temp_s0 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 8)];
     if (wk->unk_020 == 1) {
-        wk->work_status = 1;
-        wk->routine_0 = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
+        wk->routine_0 = ROUTINE_0_MOVE;
         wk->routine_1 = 0;
         wk->routine_2 = 0;
         wk->step = 0;

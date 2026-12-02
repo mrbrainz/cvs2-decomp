@@ -122,15 +122,15 @@ void type00_int_002AC670(PLW *wk) {
     wk->dir = temp_s0->dir;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
     wk->disp_on = 1;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->vital = 0xFF;
     wk->unk_146 = 0xFF;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type00_mov_002AC7A0(wk);
 }
 
@@ -148,11 +148,11 @@ void type00_mov_002AC7A0(PLW *wk) {
         if ((temp_s0->routine_0 >= 2) || (temp_s0->routine_1 != 1)) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
         }
         if (temp_s1->ground_y >= wk->pos_y) {
             wk->routine_0 += 1;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
         }
     }
 }
@@ -202,13 +202,13 @@ void type01_int_002AC8C0(PLW *wk) {
     wk->dir = temp_s0->dir;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
     wk->disp_on = 1;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type01_mov_002ACA00(wk);
 }
 
@@ -272,14 +272,14 @@ void type02_int_002ACAC0(PLW *wk) {
     wk->dir = temp_s0->dir;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
     wk->disp_on = 1;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->hitstop = 0;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type02_mov_002ACC00(wk);
 }
 
@@ -291,7 +291,7 @@ void type02_mov_002ACC00(PLW *wk) {
     temp_s0 = wk->link;
     if (wk->unk_022 == 0) {
         if (wk->hitstop == 0) {
-            if ((wk->hitstop2 != 0) || (wk->hit_flag == -2)) {
+            if ((wk->hitstop2 != 0) || (wk->hit_flag == HIT_PARRIED)) {
                 goto block_5;
             }
         } else {
@@ -304,7 +304,7 @@ block_5:
         if (temp_s0->routine_1 != 5) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             wk->hitstop = 0;
             return;
         }
@@ -319,14 +319,14 @@ block_5:
                 *(u8 *)&wk->unk_08F = 2;
                 shell_char_move(wk);
                 wk->hitstop = 0;
-                wk->hit_flag = 0;
+                wk->hit_flag = HIT_NONE;
                 wk->unk_022 = 0;
             } else {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -351,7 +351,7 @@ void type02_die_002ACD80(PLW *wk) {
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_v0->pos_fx_x;
     temp_v1 = wk->routine_1;
     if (temp_v1 == 0) {
-        if (wk->hit_flag != 0) {
+        if (wk->hit_flag != HIT_NONE) {
             wk->routine_1 = temp_v1 + 1;
             temp_v1_2 = temp_a1->cd->anim;
             shell_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], wk->strength + 7);
@@ -405,13 +405,13 @@ void type03_int_002ACE50(PLW *wk) {
     wk->dir = temp_s0->dir;
     type03_pos_set_002AD060(wk, temp_s0);
     wk->disp_on = 1;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->timer = 9;
     type03_mov_002ACFA0(wk);
 }
@@ -484,7 +484,7 @@ void type04_int_002AD130(PLW *wk) {
     wk->routine_0 += 1;
     wk->disp_on = 1;
     wk->unk_022 = 0;
-    wk->hit_flag = 0;
+    wk->hit_flag = HIT_NONE;
     wk->hitstop = 0;
     wk->cd = temp_s0->cd;
     wk->unk_154[0] = 0;
@@ -509,8 +509,8 @@ void type04_int_002AD130(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type04_mov_002AD270(wk);
 }
 
@@ -522,7 +522,7 @@ void type04_mov_002AD270(PLW *wk) {
     temp_s0 = wk->link;
     if (wk->unk_022 == 0) {
         if (wk->hitstop == 0) {
-            if ((wk->hitstop2 != 0) || (wk->hit_flag == -2)) {
+            if ((wk->hitstop2 != 0) || (wk->hit_flag == HIT_PARRIED)) {
                 goto block_5;
             }
         } else {
@@ -535,7 +535,7 @@ block_5:
         if ((temp_s0->routine_0 >= 2) || (temp_s0->routine_1 != 0xB)) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
-            wk->work_status = 2;
+            wk->work_status = WORK_STATUS_HIT;
             return;
         }
         *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
@@ -549,13 +549,13 @@ block_5:
                 wk->routine_2 = temp_v0 + 1;
                 wk->unk_08F = 2;
                 wk->hitstop = 0;
-                wk->hit_flag = 0;
+                wk->hit_flag = HIT_NONE;
                 wk->unk_022 = 0;
             } else {
                 temp_v0_2 = M2C_FIELD(wk, u8 *, 0x8F); temp_v0_2 -= 1; wk->unk_08F = temp_v0_2;
                 if (!(temp_v0_2 & 0xFF)) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;

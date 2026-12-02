@@ -97,8 +97,8 @@ void pshl22_00_int(PLW *wk) {
         temp_s2_2 = temp_s0->pos_x;
         wk->pos_x = temp_s2_2 + (s32)(64.0f * temp_s0->scale_x);
     }
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     pshl22_init_comn(wk, temp_s0);
     pls22_set2(wk, 0);
     pls22_set2(wk, 2);
@@ -267,8 +267,8 @@ void pshl22_02_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *) &wk->unk_08F - 1;
                 *(u8 *) &wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -363,8 +363,8 @@ void pshl22_03_mov(PLW *wk) {
                 temp_v1_2 = *(u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;

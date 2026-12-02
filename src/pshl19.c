@@ -32,7 +32,7 @@ s32 pshl19_set(PLW *arg0, s32 arg1) {
         temp_v0->ratio = (u8) arg0->ratio;
         temp_v0->side = (s8) arg0->side;
         temp_v0->oricom_timer = (s16) arg0->oricom_timer;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
         arg0->link = temp_v0;
         arg0->shell_cnt += 1;
@@ -110,8 +110,8 @@ void pshl19_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl19_00_mov();
@@ -124,7 +124,7 @@ void pshl19_00_mov(PLW *wk) {
         if (screen_lr_ck(wk) == 0) {
             wk->routine_0 += 1;
             wk->disp_on = 0;
-        } else if (temp_s1->routine_0 != 1) {
+        } else if (temp_s1->routine_0 != ROUTINE_0_MOVE) {
             if (temp_s1->routine_1 != 1) {
                 wk->routine_0 += 1;
             }
@@ -242,8 +242,8 @@ void pshl19_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->acc_x = 6;
     temp_s1[2] = 0;
     temp_s1[3] = 0;
@@ -265,8 +265,8 @@ void pshl19_01_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -372,8 +372,8 @@ void pshl19_02_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->vel_x = 0xA;
     wk->disp_on = 1;
     switch (wk->strength) {
@@ -411,7 +411,7 @@ void pshl19_02_mov0(PLW *wk) {
         wk->scale_x = temp_a1->scale_x;
         wk->scale_y = temp_a1->scale_y;
     }
-    if (((u8) temp_a1->unk_190[2] != 0) || (temp_a1->hit_flag != 0)) {
+    if (((u8) temp_a1->unk_190[2] != 0) || (temp_a1->hit_flag != HIT_NONE)) {
         wk->routine_0 += 1;
         wk->routine_1 = 0;
         wk->disp_on = 0;
@@ -473,7 +473,7 @@ void pshl19_02_die0(PLW *wk) {
     *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 9);
-    if (wk->hit_flag != 0) {
+    if (wk->hit_flag != HIT_NONE) {
         CpSnd_pl_vo_Req(temp_s0, 0x2B);
     }
     if (wk == temp_s0->link) {
@@ -542,8 +542,8 @@ void pshl19_03_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->acc_x = 6;
 }
 
@@ -675,8 +675,8 @@ void pshl19_04_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl19_04_die(PLW *wk);
@@ -697,8 +697,8 @@ void pshl19_04_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 2;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_HIT;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -788,8 +788,8 @@ void pshl19_05_int(PLW *wk) {
     wk->unk_0A8[0] = 0x20;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->vel_x = 0x58;
     CpSnd_pl_vo_Req(temp_s0, 0x33);
 }

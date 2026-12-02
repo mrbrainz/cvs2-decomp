@@ -79,8 +79,8 @@ void pshl20_000_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl20_000_mov(PLW *wk) {
@@ -100,9 +100,9 @@ void move_free_002AD670(PLW *wk) {
     wk->pos_x = temp_a2->pos_x;
     wk->pos_y = temp_a2->pos_y;
     if (temp_a2->frame->eff_no == 0) {
-        wk->work_status = 2;
+        wk->work_status = WORK_STATUS_HIT;
     } else {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
     }
     temp_v1 = temp_a2->cd->anim;
     shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);

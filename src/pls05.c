@@ -74,8 +74,8 @@ void type00_int_00276430(PLW *wk) {
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type00_mov_002764E0(wk, 1);
 }
 

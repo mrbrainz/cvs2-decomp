@@ -11,13 +11,13 @@ void oricom_atck_ck(PLW *wk) {
     s8 temp_a0;
 
     temp_s0 = wk->opp;
-    if ((wk->is_cpu == 0) && (wk->oricom_timer > 1) && (wk->unk_240[5] == 0) && ((wk->hit_flag != 0) || (wk->shl_hit != 0))) {
+    if ((wk->is_cpu == 0) && (wk->oricom_timer > 1) && (wk->unk_240[5] == 0) && ((wk->hit_flag != HIT_NONE) || (wk->shl_hit != SHL_HIT_NONE))) {
         temp_a0 = wk->routine_2;
-        if ((temp_a0 != 9) && (wk->air_flag == 0) && (special_req_ck(temp_a0) == 0) && (wk->alpha == 1.0f) && (wk->catch_state == 0) && (temp_s0->catch_state == 0) && (pl_atck_ck(wk) == 1)) {
-            if (wk->shl_hit != 0) {
+        if ((temp_a0 != 9) && (wk->air_flag == AIR_GROUND) && (special_req_ck(temp_a0) == 0) && (wk->alpha == 1.0f) && (wk->catch_state == 0) && (temp_s0->catch_state == 0) && (pl_atck_ck(wk) == 1)) {
+            if (wk->shl_hit != SHL_HIT_NONE) {
                 wk->atck_btn = wk->lever_trg;
             }
-            if (wk->air_flag == 0) {
+            if (wk->air_flag == AIR_GROUND) {
                 pl_atck_set(wk);
             }
         }
@@ -29,8 +29,8 @@ void oricom_jatck_ck(PLW *wk) {
     PLW *temp_s0;
 
     temp_s0 = wk->opp;
-    if ((wk->is_cpu == 0) && (wk->oricom_timer > 1) && (wk->unk_240[5] == 0) && ((wk->hit_flag != 0) || (wk->shl_hit != 0)) && (special_req_ck() == 0) && (wk->alpha == 1.0f) && (wk->catch_state == 0) && (temp_s0->catch_state == 0) && (pl_atck_ck(wk) == 1)) {
-        if (wk->shl_hit != 0) {
+    if ((wk->is_cpu == 0) && (wk->oricom_timer > 1) && (wk->unk_240[5] == 0) && ((wk->hit_flag != HIT_NONE) || (wk->shl_hit != SHL_HIT_NONE)) && (special_req_ck() == 0) && (wk->alpha == 1.0f) && (wk->catch_state == 0) && (temp_s0->catch_state == 0) && (pl_atck_ck(wk) == 1)) {
+        if (wk->shl_hit != SHL_HIT_NONE) {
             wk->atck_btn = wk->lever_trg;
         }
         pl_jatck_set(wk);
@@ -115,8 +115,8 @@ void pls00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pls00_mov();
@@ -132,7 +132,7 @@ void pls00_mov(PLW *wk) {
         wk->disp_on = 0;
         return;
     }
-    if ((temp_s0->routine_0 != 1) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->sp_id != SP_RYU_SHINKU_TATSUMAKI_SENPUKYAKU)) {
+    if ((temp_s0->routine_0 != ROUTINE_0_MOVE) || (temp_s0->routine_1 != 0) || (temp_s0->routine_2 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->sp_id != SP_RYU_SHINKU_TATSUMAKI_SENPUKYAKU)) {
         wk->routine_0 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);

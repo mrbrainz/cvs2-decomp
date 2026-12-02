@@ -19,7 +19,7 @@ s32 efct03_set(void *arg0) {
         temp_v0->char_id = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->pl_slot = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         temp_v0->is_square = 1;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
     }
     return (s32) temp_v0;
 }
@@ -70,8 +70,8 @@ void efct03_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 void efct03_mov(PLW *wk);

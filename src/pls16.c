@@ -22,7 +22,7 @@ s32 pls16_set(PLW *arg0, s32 arg1, s32 arg2) {
         temp_v0->pl_slot = (s8) arg0->slot;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->is_square = 0;
     }
     return (s32) temp_v0;
@@ -72,8 +72,8 @@ void type00_int_0027D470(PLW *wk) {
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern void (*type00_mov_tbl__63_003F0FB8[2])();
@@ -83,7 +83,7 @@ void type00_mov_0027D510(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    if ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (temp_a1 = temp_a2->routine_2, (temp_a1 != 7))) {
+    if ((temp_a2->routine_0 != ROUTINE_0_MOVE) || (temp_a2->routine_1 != 0) || (temp_a1 = temp_a2->routine_2, (temp_a1 != 7))) {
         wk->routine_0 += 1;
         return;
     }
@@ -141,8 +141,8 @@ void type01_int_0027D630(PLW *wk) {
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 typedef struct {
@@ -154,7 +154,7 @@ void type01_mov_0027D6F0(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    if ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) ||
+    if ((temp_a2->routine_0 != ROUTINE_0_MOVE) || (temp_a2->routine_1 != 0) ||
         (temp_a1 = temp_a2->routine_2, temp_a1 != 7)) {
         wk->routine_0 += 1;
         return;
@@ -199,8 +199,8 @@ void type02_int_0027D7E0(PLW *wk) {
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void type02_mov_0027D8A0(PLW *wk);
@@ -210,7 +210,7 @@ void type02_mov_0027D8A0(PLW *wk) {
     s8 temp_a1;
 
     temp_a2 = wk->owner;
-    if ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (temp_a1 = temp_a2->routine_2, (temp_a1 != 7))) {
+    if ((temp_a2->routine_0 != ROUTINE_0_MOVE) || (temp_a2->routine_1 != 0) || (temp_a1 = temp_a2->routine_2, (temp_a1 != 7))) {
         wk->routine_0 += 1;
         return;
     }
@@ -254,8 +254,8 @@ void type03_int(PLW *wk) {
     wk->dir = temp_s0->dir;
     wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     type03_mov(wk);
 }
 
@@ -265,7 +265,7 @@ void type03_mov(PLW *wk) {
     u16 temp_a1;
 
     temp_a2 = wk->owner;
-    if ((temp_a2->routine_0 != 1) || (temp_a2->routine_1 != 0) || (temp_a2->routine_2 != 8) || (temp_a1 = (u16) temp_a2->sp_id, (temp_a1 != 3))) {
+    if ((temp_a2->routine_0 != ROUTINE_0_MOVE) || (temp_a2->routine_1 != 0) || (temp_a2->routine_2 != 8) || (temp_a1 = (u16) temp_a2->sp_id, (temp_a1 != 3))) {
         wk->routine_0 += 1;
         return;
     }
@@ -331,8 +331,8 @@ void type04_int(PLW *wk) {
     wk->dir = temp_a2;
     wk->disp_on = 1;
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->timer = 0x1E;
     type04_mov(wk, 4, temp_a2, 1);
 }

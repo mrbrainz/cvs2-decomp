@@ -106,7 +106,7 @@ void pls1a_mov(PLW *wk) {
                 wk->routine_0 += 1;
                 return;
             }
-            if (temp_s0->routine_0 != 1) {
+            if (temp_s0->routine_0 != ROUTINE_0_MOVE) {
                 if (temp_s0->routine_1 != 1) {
                     wk->routine_0 += 1;
                     wk->disp_on = 0;
@@ -126,14 +126,14 @@ void pls1a_mov(PLW *wk) {
             case 3:
             case 6:
                 wk->pos_y = wk->pos_y + fptosi(3.0f * temp_s0->scale_y);
-                if (((temp_s0->routine_0 != 1) && (temp_s0->routine_1 != 1)) || ((s8) wk->frm_flags < 0)) {
+                if (((temp_s0->routine_0 != ROUTINE_0_MOVE) && (temp_s0->routine_1 != 1)) || ((s8) wk->frm_flags < 0)) {
                     wk->routine_0 += 1;
                     wk->disp_on = 0;
                 }
                 break;
             case 4:
                 wk->pos_y = wk->pos_y + fptosi(4.0f * temp_s0->scale_y);
-                if (((temp_s0->routine_0 != 1) && (temp_s0->routine_1 != 1)) || ((s8) wk->frm_flags < 0)) {
+                if (((temp_s0->routine_0 != ROUTINE_0_MOVE) && (temp_s0->routine_1 != 1)) || ((s8) wk->frm_flags < 0)) {
                     wk->routine_0 += 1;
                     wk->disp_on = 0;
                 }
@@ -148,7 +148,7 @@ void pls1a_mov(PLW *wk) {
                 }
                 break;
             }
-            if (((temp_s0->routine_0 != 1) && (temp_s0->routine_1 != 1)) || (wk->vel_x == 0)) {
+            if (((temp_s0->routine_0 != ROUTINE_0_MOVE) && (temp_s0->routine_1 != 1)) || (wk->vel_x == 0)) {
                 wk->routine_0 += 1;
                 wk->disp_on = 0;
             }
@@ -174,8 +174,8 @@ void pls1a_int1(PLW *wk) {
     wk->dir = temp_a2->dir;
     temp_v1 = temp_a2->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->disp_on = 1;
     wk->unk_0A8[1] = 0x20;
     wk->unk_0A8[0] = 0x20;
@@ -196,7 +196,7 @@ void pls1a_mov1(PLW *wk) {
     } else if ((s8)wk->unk_020 != temp_s1[2]) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
-    } else if (temp_s2->routine_0 != 1 && temp_s2->routine_1 != 1) {
+    } else if (temp_s2->routine_0 != ROUTINE_0_MOVE && temp_s2->routine_1 != 1) {
         wk->routine_0 += 1;
         wk->disp_on = 0;
     }
@@ -228,8 +228,8 @@ void pls1a_int(PLW *wk) {
     wk->disp_flags = ow->disp_flags;
     wk->disp_flags |= 0x20;
     *(V3f *)&wk->scale_x = *(V3f *)&ow->scale_x;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = ow->disp_prio;
     wk->dir = ow->dir;
@@ -278,7 +278,7 @@ void pls1a_int(PLW *wk) {
         wk->vel_y = 0x58000;
         wk->acc_y = -0x4000;
         wk->obj_prio = 2;
-        wk->blend_dst = 5;
+        wk->blend_dst = BLEND_INVSRCALPHA;
         if (ow->dir != 0) {
             wk->vel_x = -wk->vel_x;
             dx = -dx;

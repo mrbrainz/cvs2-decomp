@@ -55,7 +55,7 @@ extern u8 pl_table_bin[];
 static void pl_local_work_init(PLW *arg0) {
     arg0->char_id = arg0->chr_id;
     arg0->pal_id = arg0->unk_558[0xC];
-    arg0->chain_id = 0xFF;
+    arg0->chain_id = CHAIN_ID_PLAYER;
     arg0->cd = (void *) ((u8 *)pl_table_bin + (arg0->slot << 6));
     arg0->disp_prio = (arg0->slot != 0) ? 8 : 0;
     arg0->opp = &player_work[1 - arg0->slot];

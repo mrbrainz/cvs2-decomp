@@ -49,7 +49,7 @@ void free_set_0027C770(PLW *arg0, s32 arg1) {
         temp_v0->char_id = (s8) arg0->char_id;
         temp_v0->pl_slot = (s8) arg0->pl_slot;
         temp_v0->unk_020 = (s8) arg1;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 3;
     }
 }
@@ -99,8 +99,8 @@ void pls12_int(PLW *wk) {
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x10);
     wk->vel_x = 0x46;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->disp_on = 1;
     wk->unk_0A8[1] = 0x20;
     wk->unk_0A8[0] = 0x20;
@@ -142,7 +142,7 @@ void pls12_mov00(PLW *wk) {
     wk->pos_fx_y += wk->vel_y;
     if (screen_lr_ck(wk) == 0) {
         wk->routine_1 += 1;
-    } else if (((temp_s0->routine_0 != 1) && (temp_s0->routine_1 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
+    } else if (((temp_s0->routine_0 != ROUTINE_0_MOVE) && (temp_s0->routine_1 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
         wk->routine_1 += 1;
         wk->pos_y = temp_s0->ground_y;
         wk->pos_y_frac = 0;
@@ -188,8 +188,8 @@ void pls12_int1(PLW *wk) {
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x10);
     wk->vel_x = 0x46;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->disp_on = 1;
     wk->unk_0A8[1] = 0x20;
     wk->unk_0A8[0] = 0x20;
@@ -233,7 +233,7 @@ void pls12_mov10(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
         wk->routine_1 += 1;
     } else {
-        if ((temp_s0->routine_0 != 1) && (temp_s0->routine_1 != 1)) {
+        if ((temp_s0->routine_0 != ROUTINE_0_MOVE) && (temp_s0->routine_1 != 1)) {
             wk->routine_0 = wk->routine_0 + 1;
             goto block_13;
         }
@@ -280,8 +280,8 @@ void pls12_int2(PLW *wk) {
     temp_v1 = temp_a1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x12);
     wk->vel_x = 0x46;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
     wk->disp_on = 1;
     wk->unk_0A8[1] = 0x20;
     wk->unk_0A8[0] = 0x20;
@@ -308,7 +308,7 @@ void pls12_mov20(PLW *wk) {
     if (screen_lr_ck(wk) == 0) {
         wk->routine_1 += 1;
     } else {
-        if ((temp_s1->routine_0 != 1) && (temp_s1->routine_1 != 1)) {
+        if ((temp_s1->routine_0 != ROUTINE_0_MOVE) && (temp_s1->routine_1 != 1)) {
             wk->routine_0 = wk->routine_0 + 1;
             goto block_7;
         }
@@ -361,8 +361,8 @@ void pls12_int3(PLW *wk) {
         ef_char_set(wk, temp_a1, 8);
         break;
     }
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->disp_on = 1;
     wk->unk_0A8[1] = 0x20;
     wk->unk_0A8[0] = 0x20;

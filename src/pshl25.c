@@ -35,7 +35,7 @@ s32 pshl25_set(PLW *arg0, s32 arg1, s32 arg2) {
             var_v0->side = arg0->side;
             var_v0->oricom_timer = arg0->oricom_timer;
             var_v0->ratio = arg0->ratio;
-            var_v0->work_status = 1;
+            var_v0->work_status = WORK_STATUS_ACTIVE;
             flg[0] = 1;
             var_v0->obj_prio = 2;
             arg0->shell_cnt += 1;
@@ -53,7 +53,7 @@ s32 pshl25_set(PLW *arg0, s32 arg1, s32 arg2) {
             var_v0->side = arg0->side;
             var_v0->oricom_timer = arg0->oricom_timer;
             var_v0->ratio = arg0->ratio;
-            var_v0->work_status = 1;
+            var_v0->work_status = WORK_STATUS_ACTIVE;
             var_v0->obj_prio = 2;
             arg0->shell_cnt += 1;
         }
@@ -73,7 +73,7 @@ s32 pshl25_set(PLW *arg0, s32 arg1, s32 arg2) {
             var_v0->side = arg0->side;
             var_v0->oricom_timer = arg0->oricom_timer;
             var_v0->ratio = arg0->ratio;
-            var_v0->work_status = 1;
+            var_v0->work_status = WORK_STATUS_ACTIVE;
             var_v0->obj_prio = 2;
             arg0->shell_cnt += 1;
         }
@@ -175,8 +175,8 @@ void pshl25_00_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 extern void (*pshl25_00_mov_tbl__83[])();
@@ -186,7 +186,7 @@ void pshl25_00_mov(PLW *wk) {
         pshl25_00_mov_tbl__83[wk->step](wk);
         if (screen_lr_ck(wk) == 0) {
             wk->disp_on = 0;
-            wk->routine_0 = 2;
+            wk->routine_0 = ROUTINE_0_DIE;
             wk->routine_1 = 0;
             wk->routine_2 = 0;
             wk->step = 0;
@@ -250,7 +250,7 @@ void pshl25_00_mov0(PLW *wk) {
             shell_char_set(wk, &anim[*(s32 *)(anim + 8)], wk->strength);
         } else {
             wk->disp_on = 0;
-            wk->routine_0 = 2;
+            wk->routine_0 = ROUTINE_0_DIE;
             wk->routine_1 = 0;
             wk->routine_2 = 0;
             wk->step = 0;
@@ -286,7 +286,7 @@ void pshl25_00_mov2(PLW *wk) {
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
-        wk->routine_0 = 2;
+        wk->routine_0 = ROUTINE_0_DIE;
         wk->routine_1 = 0;
         wk->routine_2 = 0;
         wk->step = 0;
@@ -320,7 +320,7 @@ void pshl25_00_die0(PLW *wk) {
         temp_a1->shell_cnt -= 1;
         temp_a1->shell = 0;
     }
-    if (wk->hit_flag != 0) {
+    if (wk->hit_flag != HIT_NONE) {
         wk->routine_1 = 2;
         wk->disp_on = 1;
         temp_v1 = temp_a1->cd->anim;
@@ -416,8 +416,8 @@ void pshl25_01_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl25_01_mov();
@@ -520,8 +520,8 @@ void pshl25_02_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl25_02_mov();
@@ -649,8 +649,8 @@ void pshl25_03_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 extern void (*pshl25_03_mov_tbl__289[])();
@@ -671,7 +671,7 @@ void pshl25_03_00(PLW *wk) {
     if ((s16) temp_v1 == 0) {
         wk->step += 1;
         wk->timer = 0;
-        wk->hit_flag = 0;
+        wk->hit_flag = HIT_NONE;
         shell_char_move(wk);
         return;
     }
@@ -691,15 +691,15 @@ void pshl25_03_01(PLW *wk) {
     temp_s0 = wk->owner;
     temp_s1 = temp_s0->opp;
     shell_char_move(wk);
-    if (wk->hit_flag != 0) {
+    if (wk->hit_flag != HIT_NONE) {
         temp_s1->dir = temp_s0->dir;
         temp_s0->unk_18C[1] = 1;
     }
     if (wk->frame->atk_idx == 0) {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->no_atk_flag = 0;
     }
-    if ((wk->timer == 0) && (wk->hit_flag != 0)) {
+    if ((wk->timer == 0) && (wk->hit_flag != HIT_NONE)) {
         temp_s1->pos_fx_x = wk->pos_fx_x;
         wk->timer += 1;
         if (wk->dir != 0) {
@@ -729,7 +729,7 @@ void pshl25_03_02(PLW *wk) {
     shell_char_move();
     wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     if (wk->frame->atk_idx == 0) {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->no_atk_flag = 0;
     }
     if (wk->frm_03 != 0) {
@@ -755,7 +755,7 @@ void pshl25_03_03(PLW *wk) {
         wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     }
     if (wk->frame->atk_idx == 0) {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->no_atk_flag = 0;
     }
     if ((s8) wk->frm_flags < 0) {
@@ -873,8 +873,8 @@ void pshl25_04_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 5;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_INVSRCALPHA;
 }
 
 extern void (*pshl25_04_mov_tbl__389[])();
@@ -893,7 +893,7 @@ void pshl25_04_00(PLW *wk) {
     if (--wk->timer == 0) {
         wk->step += 1;
         wk->timer = 0;
-        wk->hit_flag = 0;
+        wk->hit_flag = HIT_NONE;
         shell_char_move(wk);
         return;
     }
@@ -913,15 +913,15 @@ void pshl25_04_01(PLW *wk) {
     s16 tbl[13] = { 0, 3, 4, 15, -15, -22, -19, -2, -11, -5, 26, 8, 16 };
 
     shell_char_move(wk);
-    if (wk->hit_flag != 0) {
+    if (wk->hit_flag != HIT_NONE) {
         em->dir = mwk->dir ^ 1;
         mwk->unk_18C[1] = 1;
     }
     if (wk->frame->atk_idx == 0) {
-        wk->work_status = 1;
+        wk->work_status = WORK_STATUS_ACTIVE;
         wk->no_atk_flag = 0;
     }
-    if (wk->timer == 0 && wk->hit_flag != 0) {
+    if (wk->timer == 0 && wk->hit_flag != HIT_NONE) {
         em->pos_fx_x = wk->pos_fx_x;
         wk->timer += 1;
         if (wk->dir == 0) {
@@ -1029,8 +1029,8 @@ block_10:
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl25_05_mov(PLW *wk);
@@ -1052,8 +1052,8 @@ void pshl25_05_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -1073,7 +1073,7 @@ void pshl25_05_mov(PLW *wk) {
             shell_char_move(wk);
             temp_v1_3 = wk->timer - 1;
             wk->timer = temp_v1_3;
-            if (((s16) temp_v1_3 == 0) || (temp_s1->air_flag != 0)) {
+            if (((s16) temp_v1_3 == 0) || (temp_s1->air_flag != AIR_GROUND)) {
                 wk->routine_0 += 1;
                 wk->routine_1 = 0;
                 wk->routine_2 = 0;
@@ -1169,8 +1169,8 @@ void pshl25_06_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
 }
 
 void pshl25_06_mov(PLW *wk);
@@ -1191,8 +1191,8 @@ void pshl25_06_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
                 *(u8 *)&wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
@@ -1342,8 +1342,8 @@ void pshl25_07_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x10;
     wk->unk_0A8[2] = 0x10;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     pshl25_07_mov(wk);
 }
 
@@ -1353,7 +1353,7 @@ void pshl25_07_mov(PLW *wk) {
         pshl25_07_mov_tbl__573[wk->step](wk);
         if (screen_lr_ck(wk) == 0) {
             wk->disp_on = 0;
-            wk->routine_0 = 2;
+            wk->routine_0 = ROUTINE_0_DIE;
             wk->routine_1 = 0;
             wk->routine_2 = 0;
             wk->step = 0;
@@ -1546,7 +1546,7 @@ void pshl25_07_mov2(PLW *wk) {
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
-        wk->routine_0 = 2;
+        wk->routine_0 = ROUTINE_0_DIE;
         wk->routine_1 = 0;
         wk->routine_2 = 0;
         wk->step = 0;

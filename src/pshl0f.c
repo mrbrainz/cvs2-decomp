@@ -12,7 +12,7 @@ s32 pshl0f_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->move = (void (*)(PLW *))pshl0f_00_move;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->strength = (u8) arg0->strength;
@@ -23,7 +23,7 @@ s32 pshl0f_set(PLW *arg0, s32 arg1) {
         temp_v0->side = (s8) arg0->side;
         temp_v0->pl_slot = (s8) arg0->pl_slot;
         temp_v0->char_id = (s8) arg0->char_id;
-        temp_v0->work_status = 1;
+        temp_v0->work_status = WORK_STATUS_ACTIVE;
         temp_v0->obj_prio = 2;
     }
     arg0->shell = temp_v0;
@@ -116,8 +116,8 @@ void pshl0f_00_int(PLW *wk) {
     *(struct pcv3 *)&wk->scale_x = *(struct pcv3 *)&temp_s0->scale_x;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = temp_s0->disp_prio;
-    wk->blend_src = 4;
-    wk->blend_dst = 1;
+    wk->blend_src = BLEND_SRCALPHA;
+    wk->blend_dst = BLEND_ONE;
     wk->dir = temp_s0->dir;
     wk->timer = 0xB4;
     wk->disp_on = 1;
@@ -145,8 +145,8 @@ void pshl0f_00_mov(PLW *wk) {
                 temp_v1_2 = *(volatile u8 *) &wk->unk_08F - 1;
                 *(u8 *) &wk->unk_08F = temp_v1_2;
                 if ((u8)temp_v1_2 == 0) {
-                    wk->work_status = 1;
-                    wk->routine_0 = 1;
+                    wk->work_status = WORK_STATUS_ACTIVE;
+                    wk->routine_0 = ROUTINE_0_MOVE;
                     wk->routine_1 = 0;
                     wk->routine_2 = 0;
                     wk->step = 0;
