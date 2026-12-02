@@ -62,7 +62,7 @@ rule check
         stem = os.path.splitext(os.path.basename(c))[0]
         asm = sorted(glob.glob(f"asm/nonmatchings/{stem}/*.s"))
         seed = mwcc_seeded.seeded(stem)  # D27: multi-file helper_use_regs[0] state (NOTES.md)
-        w(f"build {o}: cc {c} | include/common.h include/plw.h include/gap_prelude.inc tools/name_c_data.py include/macro.inc {' '.join(asm)}"
+        w(f"build {o}: cc {c} | include/common.h include/plw.h include/groove.h include/input.h include/states.h include/gap_prelude.inc tools/name_c_data.py include/macro.inc {' '.join(asm)}"
           + (f" {mwcc_seeded.WRAPPER}" if seed else "") + f"\n  mwcc = {mwcc_seeded.mwccgap_args(stem)}")
     for s in sorted(glob.glob("asm/data/*.s")):
         o = f"build/{s}.o"
