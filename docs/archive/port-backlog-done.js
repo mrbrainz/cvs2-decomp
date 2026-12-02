@@ -2392,6 +2392,27 @@
   "note": "2026-11-27: explicit EE operations (tools/ee_float_ir.py, include/ee_float.h) instead of a host rounding mode; newlib 1.9.0 submodule (user approved). make fputest: recomp fpu_cases.txt pass under node and wasm2c; 170,000 random libm inputs equal the recomp. docs/native-port.md section 3."
  },
  {
+  "id": "P157",
+  "order": 78.9,
+  "phase": "Q11",
+  "size": "XL",
+  "status": "Done",
+  "depends": [
+   "P153",
+   "P161"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md section 6",
+   "CONTEXT.md Status"
+  ],
+  "title": "Native full game: no holes once the decompilation is complete",
+  "description": "Game code is 100% matched (D44, 0 game INCLUDE_ASM). Two game functions are still holes in the wasm build: CS_PauseMove072 and CS_PauseMove082 (src/cs_2DACE0.c, pause menu) are matched as MWCC inline asm bodies and need written host bodies checked against the recomp; library asm runs through shims (docs/native-port.md section 5). Then a strict-hole run of every mode.",
+  "note": "2026-12-01: Blocked -> Ready after D44 (P176 check); build hole report: asm 2 (the two above), asm-lib 198, lib-c 192, libc 24. 2026-12-02: Done (ad6ad04b, 728a1fa3, 797a48fd). port/tools/mode_sweep.sh strict-hole run of all 10 mode pads (training, color_edit, option, option_then_vs, vs, vs_replay_save, replay, arcade, survival, groove_edit): 0 holes reached in each; hole_report asm 0. Fixes: CS_PauseMove072/082 host bodies, live $a0 forwarders, guest-image packed words (load_adrs_tbl), cmd handler tail results, gp_fko_sub/chg_ck_move K&R arguments, PLW hash pointer offsets. Parity with the recomp: training, color_edit, option, option_then_vs, vs, replay equal; arcade, groove_edit, survival, vs_replay_save differ after loads (P177). Title paritytest 701/701 and P68 to 2589 still equal. docs/native-port.md Every mode (P157).",
+  "done_when": "A strict-hole native run plays every mode with no hole reached.",
+  "origin": "P130 native source port plan (2026-11-27)"
+ },
+ {
   "id": "P158",
   "order": 78.95,
   "phase": "Q11",

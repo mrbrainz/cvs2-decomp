@@ -975,25 +975,23 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P157",
-    "order": 78.9,
+    "id": "P177",
+    "order": 78.95,
     "phase": "Q11",
-    "size": "XL",
+    "size": "L",
     "status": "Ready",
     "depends": [
-     "P153",
-     "P161"
+     "P157"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md section 6",
-     "CONTEXT.md Status"
+     "docs/native-port.md Every mode (P157)",
+     "port/tools/mode_sweep.sh"
     ],
-    "title": "Native full game: no holes once the decompilation is complete",
-    "description": "Game code is 100% matched (D44, 0 game INCLUDE_ASM). Two game functions are still holes in the wasm build: CS_PauseMove072 and CS_PauseMove082 (src/cs_2DACE0.c, pause menu) are matched as MWCC inline asm bodies and need written host bodies checked against the recomp; library asm runs through shims (docs/native-port.md section 5). Then a strict-hole run of every mode.",
-    "note": "2026-12-01: Blocked -> Ready after D44 (P176 check); build hole report: asm 2 (the two above), asm-lib 198, lib-c 192, libc 24.",
-    "done_when": "A strict-hole native run plays every mode with no hole reached.",
-    "origin": "P130 native source port plan (2026-11-27)"
+    "title": "Native parity after loads in arcade, survival, groove edit and replay save",
+    "description": "port/tools/mode_sweep.sh (2026-12-02, no holes) leaves four modes off the recomp. Arcade and groove_edit: Sys hash and PLW1 differ from flip 3690, the next opponent's load (Sys+0x28 2 natively, 3 on the recomp; PLW1+0x3C8 0 vs 0x100), PLW0 equal to 18360, then Sys mode from 18360. Survival: about 24 flips around each new fight differ (native enters the fight earlier; first windows 1103/1146-1170). vs_replay_save: Sys hash on 5639-5646 only. Cause UNVERIFIED; host file reads finishing before the recomp's asynchronous ADXF reads is the first suspect (docs/native-port.md parity table). Dump RAM at the first differing flip on both sides and trace the writer.",
+    "done_when": "mode_sweep.sh reports arcade, groove_edit, survival and vs_replay_save equal on every flip, or each remaining difference is explained by a documented host-latency cause that is not game-visible.",
+    "origin": "P157 mode sweep (2026-12-02)"
    },
    {
     "id": "P159",
@@ -1110,6 +1108,7 @@
    "P152",
    "P153",
    "P156",
+   "P157",
    "P158",
    "P161",
    "P164",

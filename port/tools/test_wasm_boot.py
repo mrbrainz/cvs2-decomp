@@ -195,5 +195,17 @@ class Signatures(unittest.TestCase):
                          [('f', (('i32',), 'i32'), (('i32', 'i32'), 'void'), 'use')])
 
 
+class ModeSweep(unittest.TestCase):
+    def test_every_mode_has_a_pad_and_unknown_modes_fail(self):
+        tools = pathlib.Path(__file__).resolve().parent
+        script = tools / 'mode_sweep.sh'
+        modes = subprocess.run([script, '--list'], capture_output=True, text=True, check=True).stdout.split()
+        pads = sorted(p.stem for p in (tools.parent / 'recomp' / 'modes').glob('*.pad'))
+        self.assertEqual(sorted(modes), pads)
+        with tempfile.TemporaryDirectory() as out:
+            bad = subprocess.run([script, 'no_such_mode'], capture_output=True, text=True, env={**os.environ, 'OUT': out})
+        self.assertEqual(bad.returncode, 2)
+
+
 if __name__ == '__main__':
     unittest.main()
