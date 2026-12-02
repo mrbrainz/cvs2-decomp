@@ -42,7 +42,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
 | Mechanics follow-ups | ✅ Done | 2 of 2 | `██████████` |
 | Cleanup | ⬜ Planned | 0 of 1 | `░░░░░░░░░░` |
-| Open-source readiness | 🚧 In progress | 1 of 10 | `█░░░░░░░░░` |
+| Open-source readiness | 🚧 In progress | 2 of 10 | `██░░░░░░░░` |
 <!-- progress:end -->
 
 ## Setup
@@ -60,3 +60,16 @@ Guide: docs/matching-dashboard.md. Matching workflow: docs/parallel-matching.md.
 `try/matching/matching.db`.
 
 See CONTEXT.md and NOTES.md.
+
+## Scope and licence
+
+This is a fan research project for study, preservation and interoperability. It is not affiliated with or endorsed by
+Capcom or SNK; Capcom vs. SNK 2 and its characters, names and assets belong to their owners.
+
+- **Not distributed here:** the disc image, the game executable, extracted assets, disassembly, or anything else
+  byte-derived from the disc. The pre-commit hook (`tools/check_commit.sh`) refuses such files. You build only from
+  your own copy of the game.
+- **Licensed MIT:** this project's own work: tools, tests, build scripts, docs, headers and the port host code. See
+  [LICENSE](LICENSE).
+- **Not licensed by us:** the reconstructed game C in `src/`. It is a reconstruction of the original program, which we
+  do not own, so we grant no rights to it. Third-party files and submodules keep their own licences (listed in LICENSE).

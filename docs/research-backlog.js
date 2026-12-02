@@ -99,24 +99,6 @@
     "origin": "Loose end from the sprint reclassification, 2026-12-01"
    },
    {
-    "id": "D45",
-    "order": 201,
-    "phase": "T5",
-    "size": "XS",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Docs / Operating manual",
-    "read": [
-     "README.md",
-     "CONTEXT.md (Layout rules, Hard rules)",
-     "tools/check_commit.sh"
-    ],
-    "title": "LICENSE and a README scope statement",
-    "description": "The repo has no LICENSE file. Choosing a licence is the user's decision: put the options to them (for example MIT or another licence for our tooling, docs and original code), and state plainly that Capcom vs. SNK 2, its code and its assets belong to their owners and that nothing disc-derived is distributed. The README already says 'supply your own disc'; extend it into a short scope and legal section. LICENSE is a new root file: add it to the Layout rules root list and to tools/check_commit.sh in the same commit.",
-    "done_when": "LICENSE committed with the user's chosen licence, README scope section written, check_commit.sh accepts LICENSE.",
-    "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
-   },
-   {
     "id": "D47",
     "order": 203,
     "phase": "T5",
@@ -315,6 +297,7 @@
    "D40",
    "D41",
    "D44",
+   "D45",
    "D46"
   ]
  },
