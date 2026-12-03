@@ -256,27 +256,6 @@
     "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
     "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
-   },
-   {
-    "id": "D71",
-    "order": 225,
-    "phase": "T3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "D70"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "docs/chardata.md (Stored wiki table and fresh comparison (D70))",
-     "port/tools/fd_harness.py",
-     "port/recomp/p68_fight.pad"
-    ],
-    "title": "Timing residue vs the stored wiki normals, measured on a non-Ryu harness attacker",
-    "description": "D70 left 11 normals whose advantage equals the wiki but whose startup/recovery do not: Ryu far LK, Terry far MK and cr.HK, Sagat cl.HP and cr.HK, Guile far HP, cl.MP and cr.LP, Sakura far HP, Cammy cl.LK and cl.HK (python3 tools/framedata_wiki.py OUT.json). Add a menu prefix to fd_harness that selects another attacker (the P68 prefix only reaches Ryu vs Kyo), measure the residue moves on the native harness and decide per move whether the export or the wiki is off; fix the export only where the harness disagrees with it.",
-    "done_when": "Each residue move is measured on the harness (or the reason it cannot be is recorded), the export agrees with every measurement, and docs/chardata.md says which wiki rows are off.",
-    "note": "",
-    "origin": "D70 close-out, 2026-12-03."
    }
   ],
   "completed_ids": [
@@ -338,7 +317,8 @@
    "D67",
    "D68",
    "D69",
-   "D70"
+   "D70",
+   "D71"
   ]
  },
  "archive": "archive/research-backlog-done.js"
