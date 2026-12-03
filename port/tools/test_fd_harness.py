@@ -37,7 +37,17 @@ class Select(unittest.TestCase):
         self.assertIn('%d:4000:2' % (fd.SELECT_CONFIRM + 34), toks)      # the select Cross moves back
         self.assertIn('993:4000:2', toks)                                  # earlier presses stay
         self.assertEqual(toks[-2:], ['1020:20:44:0', '1068:40:6:0'])        # pad 0 only
-        self.assertEqual(set(fd.SELECT), set(fd.SELECT_ID))
+
+    def test_select_paths(self):
+        self.assertEqual(fd.select_pad('ryu'), '')
+        self.assertEqual(fd.select_pad('terry'), '1028:20:12,1040:20:12,1052:20:12,1064:40:6')   # (4,1) -> (7,4) -> (7,5)
+        self.assertEqual(fd.select_pad('1028:20:8'), '1028:20:8')                              # raw presses pass through
+        for cid in range(48):                                                                 # every character reachable
+            c, r = 4, 1
+            for k, n in fd.select_steps(cid):
+                (dc, dr), mid = fd.SELECT_STEPS[k][1:]
+                c, r = (c + mid[0], r + mid[1]) if n == 6 else (c + dc, r + dr)
+            self.assertEqual((c, r), fd.SELECT_CELLS[cid])
 
 
 class Summary(unittest.TestCase):

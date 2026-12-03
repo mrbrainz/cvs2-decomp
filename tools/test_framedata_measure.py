@@ -1,0 +1,67 @@
+import unittest
+from framedata_measure import measured, plan, tokens
+
+
+def move(**kw):
+    m = dict(kind=2, no=0, label='special 0 syoryu [pl00_sp00] L', input='623P', alias_of=None)
+    m.update(kw)
+    return m
+
+
+class Plan(unittest.TestCase):
+    def test_tokens(self):
+        self.assertEqual(tokens('623P', 0), '6*2,2*2,3+LP')
+        self.assertEqual(tokens('623P', 2), '6*2,2*2,3+HP')
+        self.assertEqual(tokens('5LP', 0), '5+LP')
+        self.assertEqual(tokens('2HK', 0), '2+HK')
+        self.assertEqual(tokens('[4]6P', 1), '4*60,6+MP')
+        self.assertEqual(tokens('236236K', 0), '2*2,3*2,6*2,2*2,3*2,6+LK')
+        self.assertEqual(tokens('214PP', 0), '2*2,1*2,4+LP+MP')
+        self.assertEqual(tokens('PK', 0), '5+LP+LK')
+        self.assertEqual(tokens('nj.HP', 0), '8,5*10,5+HP')
+        self.assertEqual(tokens('[4]6P / [4]6K', 0), '4*60,6+LP')
+        self.assertIsNone(tokens('LP LP 6 LK HP', 0))
+
+    def test_plan(self):
+        self.assertEqual(plan(move()), ('6*2,2*2,3+LP', 'close', False))
+        self.assertEqual(plan(move(kind=3, no=5, label='far HP', input='5HP')), ('5+HP', 'far', False))
+        self.assertEqual(plan(move(kind=3, no=33, label='f+HP', input='6HP'))[1], 'near')   # not a throw
+        self.assertEqual(plan(move(kind=3, no=18, label='neutral jump LP', input='nj.LP'))[1:], (None, True))
+        self.assertIn('alias', plan(move(alias_of=3)))
+        self.assertIn('projectile', plan(move(kind='proj')))
+        self.assertIn('no decoded input', plan(move(input=None)))
+        self.assertIn('pause', plan(move(input='Start')))
+
+    def test_measured_net_of_freeze(self):
+        s = {'f0_flip': 10, 'startup': 8, 'active': 18, 'total': 45, 'freeze': 8,
+             'contact': {'guarded': False, 'advantage': 0}}
+        r = measured(s, 3, 5)
+        self.assertEqual((r['startup'], r['active'], r['recovery'], r['total'], r['advantage']), (8, 10, 20, 37, 0))
+        self.assertIsNone(measured({'error': 'x'}, 3, 5))
+
+
+class Check(unittest.TestCase):
+    def test_candidates(self):
+        from framedata_measure import check
+        m = dict(startup=8, active=12, total=37, adv_hit=-4, adv_hit_last=2, adv_block=-4, adv_block_last=2,
+                 boxes=[{'adv_hit': -4, 'adv_block': -4}, {'adv_hit': 0, 'adv_block': 0}],
+                 knockdown={'adv_hit_last': {'by_defender': {'KYO': 64, 'RYU': 60}}})
+        r = dict(startup=8, active=12, total=37, advantage=2)
+        self.assertEqual(check(m, r, 'hit', False)['advantage'], True)          # last hit
+        self.assertEqual(check(m, dict(r, advantage=64), 'hit', False)['advantage'], True)   # knockdown vs Kyo
+        self.assertEqual(check(m, dict(r, advantage=60), 'hit', False)['advantage'], False)
+        self.assertEqual(check(m, dict(r, total=41), 'block', False)['timing'], False)
+        self.assertEqual(check(m, dict(r, total=None), 'hit', True)['timing'], True)       # jump: no total
+
+
+class Boot(unittest.TestCase):
+    def test_boot_problem(self):
+        from framedata_measure import boot_problem
+        self.assertIsNone(boot_problem('[fd] flip 1959: move 0 start, gap 200, chars 18 16', 18))
+        self.assertIn('picks 13', boot_problem('[fd] flip 1959: move 0 start, gap 200, chars 13 16', 45))
+        self.assertIn('write below 0x1000 at 0x5 at frame 1779',
+                      boot_problem('[boot] frame 1779: write below 0x1000 at 0x5', 5))
+
+
+if __name__ == '__main__':
+    unittest.main()
