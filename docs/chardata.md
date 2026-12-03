@@ -190,6 +190,34 @@ Hit/block advantage of the normals the comparisons counted (pre-D68 → now):
 - Not done: a harness run on a non-Ryu attacker (the P68 menu prefix only reaches Ryu vs Kyo) and a fresh wiki read;
   both are D70.
 
+### Stored wiki table and fresh comparison (D70, 2026-12-03)
+The six pages were re-read in Chrome (user's permission) and their ground normals stored in
+`tools/framedata_wiki.tsv` (100 rows, as shown on the pages; specials and jump normals not stored). Compare an export
+with `python3 tools/framedata_wiki.py OUT.json` (`--all` prints matching rows too; test `tools/test_framedata_wiki.py`).
+Rows map by label (5X = far, clX = close, 2X = crouch); a multi-hit move matches on its first or last hit; `-DWN`/`KND`
+rows compare block only; a wiki total that isn't its own startup + active + recovery is not compared (Terry far HK,
+Sagat cr.HP / cr.MK, Guile far LK / far MK / cl.LK / cl.HK / cr.MK / cr.HK and Sakura cr.LK have such totals).
+Advantage, export after D68 vs the stored wiki:
+
+| character | rows | adv equal | left |
+|---|---|---|---|
+| Ryu | 18 | **18** | – |
+| Terry | 18 | **18** | – |
+| Sagat | 13 | **13** | – (LK, MK, HK equal on the last hit) |
+| Guile | 18 | **17** | far MP +2 vs −3 (wiki row inconsistent, above) |
+| Sakura | 15 | **15** | – |
+| Cammy | 18 | **17** | far HP +9 vs +5 (second box +7, above) |
+
+- **D69 UNVERIFIED rows settled against the stored values:** Terry close HK 0, cr.MP +5, cr.HP +6, cr.MK −3, cr.HK
+  block −8: all equal. Sakura far HP +1 = wiki +1 (her page lists one 5HP). Sagat MK −12 / HK −7 = wiki (last hit; D69's
+  "1 off" was the pre-D68 first-hit value + 2 reasoning, the export's last hit now equals the wiki). The Ryu normals
+  that D69 left unmeasured (far MP, close/far LK, close HK, cr.LK, cr.MK, cr.HK) all equal the wiki.
+- **Timing residue** (advantage equal, recovery/startup not): Ryu far LK rec 6 vs 5, Terry far MK 18 vs 16 and cr.HK 28
+  vs 29, Sagat cl.HP 4/11/26 vs 3/8/27 and cr.HK rec 23 vs 27, Guile far HP 14 vs 18 (wiki inconsistent, above),
+  cl.MP 15 vs 16, cr.LP 6 vs 5, Sakura far HP 6/8/17 vs 5/3(2)5/23, Cammy cl.LK rec 6 vs 8, cl.HK 6/10 vs 8/8. Not
+  traced (UNVERIFIED which side is off).
+- Not done: a harness menu prefix for a non-Ryu attacker; no row needed it once the wiki values were stored.
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.
