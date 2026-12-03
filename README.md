@@ -32,7 +32,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | PSP target (post-decomp) | ⬜ Planned | 0 of 15 | `░░░░░░░░░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 13 | `███████░░░` |
 | Playable desktop game | 🚧 In progress | 23 of 32 | `███████░░░` |
-| 4K presentation and HD art | 🚧 In progress | 12 of 30 | `████░░░░░░` |
+| 4K presentation and HD art | 🚧 In progress | 13 of 31 | `████░░░░░░` |
 
 ### Research milestones
 

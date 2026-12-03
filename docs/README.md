@@ -13,7 +13,8 @@
 | cvs2-pro-survey.md | Survey of Capcom vs SNK 2 Pro patch: data vs code diff and plugin design |
 | mechanics.md, chardata.md, assets.md | RE findings: game mechanics, character data, asset formats |
 | hd-pipeline.md | HD art pipeline: coordinator, LAN workers, recipes, validation, review, two-Mac pilot (P132) |
-| plugins.md | Plugins: plugin.json format, install dir, launcher-managed enabled list, render plugin settings (P141) |
+| plugins.md | Plugins: plugin.json format, install dir, launcher-managed enabled list, render plugin settings (P141), gameplay plugins (P147) |
+| pro-rules.md | CvS2 PRO pack: every decoded code/data/AFS change with addresses, and how each runs in the native port (P147) |
 | native-port.md | Native source port plan (P130): ILP32/wasm32 pointer decision and spike, PS2Recomp service map, asm library TU map |
 | hd-art-gallery.md | HD art gallery in the dashboard app (`/gallery/`, page hd-gallery.html): export originals, where upscaled files go (P126/P127) |
 | hitbox-viewer.html | Hitbox viewer page in the dashboard app (`/hitbox/`, D60): steps any exported move with its boxes over the sprite; data from `tools/framedata.py viewer`, how-to in chardata.md |

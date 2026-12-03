@@ -1824,6 +1824,25 @@
   "origin": "User 2026-11-26: aim for two plugins, a 4K upscale of the current assets and a separate 4K texture pack."
  },
  {
+  "id": "P147",
+  "order": 66.8,
+  "phase": "Q10",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P141"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "docs/plugins.md"
+  ],
+  "title": "Gameplay plugins (kind gameplay): loader for the CvS2 PRO pack",
+  "description": "User 2026-11-27 named a CvS2 PRO pack as a third plugin. The loader already validates and lists kind gameplay manifests but applies nothing. Define with the user what the PRO pack changes (rules, balance, frame data, unlocks, UI), then the patch format it needs (guest data patches by address, file overlays ahead of the disc, HLE overrides of named functions) and load it in the player. Plugins need not keep P68 parity (user 2026-11-27); the vanilla port with no plugins keeps it.",
+  "done_when": "The PRO pack's contents are agreed with the user and recorded; the pack is built locally into <save dir>/plugins; a gameplay plugin of that format loads in the native port's shims (AFS entry overlay, data patches, rules flag). Applying it in play is P184.",
+  "note": "2026-12-03: Done (540502a3, b153747b). User: full PRO, native source port only (no PS2Recomp), plugin stays data, PRO code as C variants. Decoded every change (docs/pro-rules.md: 14 functions incl. a code cave, 78 ELF data runs, 41 AFS02 entries; the survey's region labels corrected). tools/plugin_pro_pack.py builds <save dir>/plugins/cvs2-pro from the retail ISO + xdelta (hash-checked; installed here, not enabled). port/shims/host_gameplay.c reads gameplay plugin.json, ADXF_OpenAfs serves the pack entries, data patches apply by PS2 address; checked on the real pack (41 entries, 78 patches in the guest image). Recomp player lists gameplay plugins as native-only. Remaining (needs Game slice): P184.",
+  "origin": "User 2026-11-27: plugins include a CvS2 PRO pack."
+ },
+ {
   "id": "P113",
   "order": 67,
   "phase": "Q10",

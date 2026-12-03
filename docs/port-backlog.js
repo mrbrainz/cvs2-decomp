@@ -364,24 +364,6 @@
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {
-    "id": "P147",
-    "order": 66.8,
-    "phase": "Q10",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P141"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "docs/plugins.md"
-    ],
-    "title": "Gameplay plugins (kind gameplay): loader for the CvS2 PRO pack",
-    "description": "User 2026-11-27 named a CvS2 PRO pack as a third plugin. The loader already validates and lists kind gameplay manifests but applies nothing. Define with the user what the PRO pack changes (rules, balance, frame data, unlocks, UI), then the patch format it needs (guest data patches by address, file overlays ahead of the disc, HLE overrides of named functions) and load it in the player. Plugins need not keep P68 parity (user 2026-11-27); the vanilla port with no plugins keeps it.",
-    "done_when": "The PRO pack's contents are agreed with the user and recorded; a gameplay plugin of that format loads from <save dir>/plugins and its change is visible in play; with it off the P68 hashes are unchanged.",
-    "origin": "User 2026-11-27: plugins include a CvS2 PRO pack."
-   },
-   {
     "id": "P148",
     "order": 66.9,
     "phase": "Q10",
@@ -1202,6 +1184,27 @@
     "done_when": "With the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, P68 hashes are unchanged.",
     "note": "2026-11-27 filed and deprioritised by the user (order 999): do after the GS GPU render scale work, not now.",
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
+   },
+   {
+    "id": "P184",
+    "order": 66.9,
+    "phase": "Q10",
+    "size": "L",
+    "status": "Ready",
+    "depends": [
+     "P147"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/pro-rules.md",
+     "docs/plugins.md",
+     "port/include/port_gameplay.h",
+     "docs/native-port.md"
+    ],
+    "title": "PRO rules in the native port: C variants, data patches at start-up, plugin load, PCSX2 check",
+    "description": "P147 decoded the CvS2 PRO patch (docs/pro-rules.md) and added the gameplay plugin reader, AFS overlay and data-patch applier (port_gameplay.h). Here: call port_gameplay_load at native start-up and port_gameplay_apply_patches over the guest image after port_guest_image_init (check no patched word is a P152 pointer fix-up); write PRO C variants of the 14 changed functions in port/ (not src/, which stays byte-matching), copied from the matched C with the decoded change, selected by port_rules_pro() through a per-TU rename like port_guest_renames.h; the pl_ism_set jump-table change becomes a case change. Verify against the PRO ISO in PCSX2 (pcsx2 MCP): parry window 7, roll-cancel guard cost 18 and refusal under 15, P/K guard crush, P super cancel, the +/-5% damage (decoded: Vice nets x0.9975, not the readme's +5%), corner fixes, FINEST KO voice; and that callers of pl_special_set/pl_super_set hold wk in s2 (the cave assumes it).",
+    "done_when": "With cvs2-pro enabled the native port plays PRO rules and each item in docs/pro-rules.md is confirmed against PCSX2 running the PRO ISO (results recorded there); with it off make -C port paritytest is unchanged; make -C port test passes.",
+    "origin": "P147 2026-12-03: split off; needs the Game slice row (held by D64 at the time)."
    }
   ],
   "completed_ids": [
@@ -1239,6 +1242,7 @@
    "P142",
    "P143",
    "P144",
+   "P147",
    "P149",
    "P151",
    "P152",
