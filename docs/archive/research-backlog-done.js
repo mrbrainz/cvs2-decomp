@@ -1127,5 +1127,26 @@
   "done_when": "Each D69 UNVERIFIED row is either matched against a stored wiki value or measured on the harness, and docs/chardata.md has per-character counts.",
   "note": "2026-12-03: done. Six pages re-read in Chrome (user's OK), ground normals stored in tools/framedata_wiki.tsv (100 rows); tools/framedata_wiki.py compares an export (test_framedata_wiki.py). Advantage equal 98/100 (Ryu 18/18, Terry 18/18, Sagat 13/13, Guile 17/18, Sakura 15/15, Cammy 17/18; left Guile far MP and Cammy far HP, both known). All D69 UNVERIFIED rows equal the stored wiki values, so no harness prefix was needed (moved to D71 with the timing residue). docs/chardata.md D70 section.",
   "origin": "D69 close-out, 2026-12-03."
+ },
+ {
+  "id": "D71",
+  "order": 225,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D70"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Stored wiki table and fresh comparison (D70))",
+   "port/tools/fd_harness.py",
+   "port/recomp/p68_fight.pad"
+  ],
+  "title": "Timing residue vs the stored wiki normals, measured on a non-Ryu harness attacker",
+  "description": "D70 left 11 normals whose advantage equals the wiki but whose startup/recovery do not: Ryu far LK, Terry far MK and cr.HK, Sagat cl.HP and cr.HK, Guile far HP, cl.MP and cr.LP, Sakura far HP, Cammy cl.LK and cl.HK (python3 tools/framedata_wiki.py OUT.json). Add a menu prefix to fd_harness that selects another attacker (the P68 prefix only reaches Ryu vs Kyo), measure the residue moves on the native harness and decide per move whether the export or the wiki is off; fix the export only where the harness disagrees with it.",
+  "done_when": "Each residue move is measured on the harness (or the reason it cannot be is recorded), the export agrees with every measurement, and docs/chardata.md says which wiki rows are off.",
+  "note": "2026-12-03: done. fd_harness.py run --p1 NAME selects Ryu, Sakura, Terry, Guile, Sagat or Cammy (SELECT: held-direction paths on the free select cursor, point_lever_ck 0x1B9320; the prefix after the select Cross moves back by select_shift; each path checked by the char_id the harness prints). All 11 residue normals measured: startup/active/total (net of hitstop freeze on the close-normal hits) and the 4 hit advantages equal the export, so the wiki rows are off on those timings. fd_harness check all equal on the rebuilt binary. docs/chardata.md D71 section; no export change.",
+  "origin": "D70 close-out, 2026-12-03."
  }
 ];
