@@ -1,17 +1,14 @@
-/* Plugin subsystem, VFS overlay, and HLE override dispatcher (P26). */
+/* In-process hook dispatcher, VFS overlay and HLE override table (P26).
+ * Hooks are registered by built-in plugins only. Plugin manifests are
+ * plugin.json (docs/plugins.md, P141); nothing here loads a manifest or a
+ * native library (TD-112 retired plugin.toml and the dylib loader). */
 
 #include "port_plugin.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
-#include <ctype.h>
 #include <sys/stat.h>
-
-#if !defined(_WIN32)
-#include <dlfcn.h>
-#include <dirent.h>
-#endif
 
 /* -------------------------------------------------------------
  * VFS Overlay Implementation
@@ -338,11 +335,6 @@ void port_plugin_system_shutdown(void) {
             if (s_loaded_plugins[i].shutdown_fn) {
                 s_loaded_plugins[i].shutdown_fn();
             }
-#if !defined(_WIN32)
-            if (s_loaded_plugins[i].info.handle) {
-                dlclose(s_loaded_plugins[i].info.handle);
-            }
-#endif
             s_loaded_plugins[i].used = false;
         }
     }
@@ -361,163 +353,4 @@ bool port_plugin_register_builtin(const PortPluginInfo *info, PortPluginInitFn i
         }
     }
     return false;
-}
-
-/* Simple parser helper: trim leading/trailing whitespace and quotes */
-static char *trim_str(char *s) {
-    while (isspace((unsigned char)*s) || *s == '"' || *s == '\'') s++;
-    char *end = s + strlen(s);
-    while (end > s && (isspace((unsigned char)*(end - 1)) || *(end - 1) == '"' || *(end - 1) == '\'')) {
-        end--;
-    }
-    *end = '\0';
-    return s;
-}
-
-/* Manifest parser: parses plugin.toml */
-bool port_plugin_load_manifest(const char *manifest_path) {
-    FILE *fp = fopen(manifest_path, "r");
-    if (!fp) return false;
-
-    PortPluginInfo info;
-    memset(&info, 0, sizeof(info));
-    info.api_version = PORT_PLUGIN_API_VERSION;
-    info.scale_factor = 1.0f;
-
-    char line[512];
-    char section[64] = "";
-    char dylib_path[512] = "";
-    char vfs_virtual[256] = "";
-    char vfs_host[512] = "";
-
-    /* Determine base directory of manifest */
-    char base_dir[512] = "";
-    const char *last_slash = strrchr(manifest_path, '/');
-    if (!last_slash) last_slash = strrchr(manifest_path, '\\');
-    if (last_slash) {
-        size_t dirlen = (size_t)(last_slash - manifest_path);
-        if (dirlen < sizeof(base_dir)) {
-            memcpy(base_dir, manifest_path, dirlen);
-            base_dir[dirlen] = '\0';
-        }
-    } else {
-        snprintf(base_dir, sizeof(base_dir), ".");
-    }
-
-    while (fgets(line, sizeof(line), fp)) {
-        char *p = line;
-        while (isspace((unsigned char)*p)) p++;
-        if (*p == '#' || *p == ';' || *p == '\0') continue;
-
-        if (*p == '[') {
-            char *close_bracket = strchr(p, ']');
-            if (close_bracket) {
-                *close_bracket = '\0';
-                snprintf(section, sizeof(section), "%s", trim_str(p + 1));
-            }
-            continue;
-        }
-
-        char *eq = strchr(p, '=');
-        if (!eq) continue;
-        *eq = '\0';
-        char *key = trim_str(p);
-        char *val = trim_str(eq + 1);
-
-        if (strcmp(section, "plugin") == 0) {
-            if (strcmp(key, "name") == 0) snprintf(info.name, sizeof(info.name), "%s", val);
-            else if (strcmp(key, "version") == 0) snprintf(info.version, sizeof(info.version), "%s", val);
-            else if (strcmp(key, "api_version") == 0) info.api_version = atoi(val);
-            else if (strcmp(key, "order") == 0) info.order = atoi(val);
-            else if (strcmp(key, "type") == 0) {
-                if (strcmp(val, "native") == 0) info.is_native = true;
-            }
-            else if (strcmp(key, "dylib") == 0 || strcmp(key, "library") == 0) {
-                snprintf(dylib_path, sizeof(dylib_path), "%s", val);
-                info.is_native = true;
-            }
-        } else if (strcmp(section, "vfs") == 0) {
-            if (strcmp(key, "virtual") == 0) snprintf(vfs_virtual, sizeof(vfs_virtual), "%s", val);
-            else if (strcmp(key, "host") == 0 || strcmp(key, "dir") == 0) {
-                if (val[0] == '/' || val[0] == '\\' || (isalpha((unsigned char)val[0]) && val[1] == ':')) {
-                    snprintf(vfs_host, sizeof(vfs_host), "%s", val);
-                } else {
-                    snprintf(vfs_host, sizeof(vfs_host), "%s/%s", base_dir, val);
-                }
-            }
-        } else if (strcmp(section, "render") == 0 || strcmp(section, "hooks") == 0) {
-            if (strcmp(key, "render_scale") == 0 || strcmp(key, "scale") == 0) {
-                info.scale_factor = (float)atof(val);
-            }
-        }
-    }
-    fclose(fp);
-
-    /* If manifest specified VFS overlay, mount it */
-    if (vfs_virtual[0] && vfs_host[0]) {
-        port_vfs_add_overlay(vfs_virtual, vfs_host);
-        snprintf(info.vfs_root, sizeof(info.vfs_root), "%s", vfs_host);
-    } else if (vfs_host[0]) {
-        port_vfs_add_overlay("", vfs_host);
-        snprintf(info.vfs_root, sizeof(info.vfs_root), "%s", vfs_host);
-    }
-
-    /* Apply default render scale if specified */
-    if (info.scale_factor != 1.0f) {
-        port_plugin_scale_set(info.scale_factor);
-    }
-
-    /* If native plugin, load dynamic library */
-    if (info.is_native && dylib_path[0]) {
-#if !defined(_WIN32)
-        char full_dylib[1024];
-        if (dylib_path[0] == '/') snprintf(full_dylib, sizeof(full_dylib), "%s", dylib_path);
-        else snprintf(full_dylib, sizeof(full_dylib), "%s/%s", base_dir, dylib_path);
-
-        void *handle = dlopen(full_dylib, RTLD_NOW);
-        if (!handle) {
-            plugin_log("failed to load native plugin %s: %s", full_dylib, dlerror());
-            return false;
-        }
-        info.handle = handle;
-        PortPluginInitFn init_fn = (PortPluginInitFn)dlsym(handle, "port_plugin_init");
-        PortPluginShutdownFn shutdown_fn = (PortPluginShutdownFn)dlsym(handle, "port_plugin_shutdown");
-        if (init_fn) {
-            init_fn(&s_plugin_api);
-        }
-#endif
-    }
-
-    /* Store plugin info */
-    for (int i = 0; i < PORT_MAX_PLUGINS; i++) {
-        if (!s_loaded_plugins[i].used) {
-            s_loaded_plugins[i].info = info;
-            s_loaded_plugins[i].used = true;
-            return true;
-        }
-    }
-    return true;
-}
-
-bool port_plugin_load_dir(const char *dir_path) {
-#if !defined(_WIN32)
-    DIR *dir = opendir(dir_path);
-    if (!dir) return false;
-
-    struct dirent *ent;
-    char path[1024];
-    while ((ent = readdir(dir)) != NULL) {
-        if (ent->d_name[0] == '.') continue;
-        snprintf(path, sizeof(path), "%s/%s/plugin.toml", dir_path, ent->d_name);
-        struct stat st;
-        if (stat(path, &st) == 0) {
-            port_plugin_load_manifest(path);
-        }
-    }
-    closedir(dir);
-    return true;
-#else
-    (void)dir_path;
-    return false;
-#endif
 }
