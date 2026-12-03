@@ -63,24 +63,6 @@
     "origin": "Library single source 2026-12-01."
    },
    {
-    "id": "TD-112",
-    "order": 112,
-    "phase": "B3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/plugins.md",
-     "port/include/port_plugin.h",
-     "port/shims/host_plugin.c"
-    ],
-    "title": "Two plugin manifest formats: P26 plugin.toml (slice runtime) next to P141 plugin.json (player)",
-    "description": "P26 added a plugin.toml loader with a native dylib ABI and hooks (port/shims/host_plugin.c, port_plugin.h) for the native slice runtime; the cvs2 player never calls it. P141 defined plugin.json (docs/plugins.md, data only, launcher-managed) in port/recomp/plugins.cpp. Decide with the user whether to retire plugin.toml and the dylib ABI or move host_plugin onto plugin.json, so there is one format.",
-    "done_when": "One plugin manifest format remains in the port, documented in docs/plugins.md; make -C port test passes.",
-    "origin": "P141 2026-11-27: found while adding plugin.json."
-   },
-   {
     "id": "TD-101",
     "order": 101,
     "phase": "B3",
@@ -333,7 +315,8 @@
    "TD-100",
    "TD-106",
    "TD-108",
-   "TD-111"
+   "TD-111",
+   "TD-112"
   ]
  },
  "archive": "archive/tech-debt-done.js"
