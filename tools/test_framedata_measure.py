@@ -1,5 +1,5 @@
 import unittest
-from framedata_measure import measured, plan, tokens
+from framedata_measure import measured, plan, redo_keys, tokens
 
 
 def move(**kw):
@@ -61,6 +61,18 @@ class Boot(unittest.TestCase):
         self.assertIn('picks 13', boot_problem('[fd] flip 1959: move 0 start, gap 200, chars 13 16', 45))
         self.assertIn('write below 0x1000 at 0x5 at frame 1779',
                       boot_problem('[boot] frame 1779: write below 0x1000 at 0x5', 5))
+
+
+class Redo(unittest.TestCase):
+    def test_redo_keys(self):
+        prev = {'moves': [
+            {'kind': 3, 'no': 0, 'hit': {'startup': 3}, 'block': {'reason': 'move never set'}},
+            {'kind': 3, 'no': 1, 'hit': {'reason': 'no contact at gap 120', 'startup': 5}, 'block': {'startup': 5}},
+            {'kind': 3, 'no': 18, 'hit': {'startup': 4}, 'block': {'reason': 'jump normal: whiff only (jump-in timing)'}},
+            {'kind': 2, 'no': 4, 'hit': {'reason': 'native slice stops before the fight (0x5 at frame 9)'}},
+            {'kind': 0, 'no': 71, 'reason': 'no decoded input (follow-up, CPU-only or shared animation)'}]}
+        self.assertEqual(redo_keys(prev, 'hit'), {'3/1'})
+        self.assertEqual(redo_keys(prev, 'block'), {'3/0'})
 
 
 if __name__ == '__main__':

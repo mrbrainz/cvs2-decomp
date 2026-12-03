@@ -39,7 +39,7 @@ void port_pad_set_keys(int port, unsigned buttons);
 enum { WAIT, WALK, SETTLE, INPUT, RECORD };
 #define MAX_TOK 4096
 #define MAX_MOVES 256
-static int state = WAIT, on = -1, idle, quiet, walk_dir, walk_gap, walk_stall, ntok, nmoves, cur, tok, tok_left, last_input_flip, seltrace;
+static int state = WAIT, on = -1, idle, quiet, walk_dir, walk_gap, walk_stall, mirror, ntok, nmoves, cur, tok, tok_left, last_input_flip, seltrace;
 static unsigned masks[MAX_TOK], counts[MAX_TOK], start_flip = 1950, frames = 150, flip_n, wait_from;
 static int move_tok[MAX_MOVES + 1];
 static long dist = -1, guard = -1, move_dist[MAX_MOVES];
@@ -49,7 +49,11 @@ static uint32_t rd32(uintptr_t a) { uint32_t v; memcpy(&v, (const void *)a, 4); 
 static int16_t rd16(uintptr_t a) { int16_t v; memcpy(&v, (const void *)a, 2); return v; }
 static const unsigned char *plw(int slot) { return (const unsigned char *)player_work + 0x5D0 * slot; }
 static int neutral(const unsigned char *w) { return w[4] == 1 && w[5] == 0 && w[6] == 0; }
-static int gap(void) { return rd16((uintptr_t)plw(1) + 0x3E) - rd16((uintptr_t)plw(0) + 0x3E); }
+static int gap_x(void) { return rd16((uintptr_t)plw(1) + 0x3E) - rd16((uintptr_t)plw(0) + 0x3E); }
+/* D64: distance to the dummy; P1 can end a move on the right (a Shoryuken or a cross-up carries it through), then the
+   walk and every pad mask are mirrored (mirror, set at each move's start) */
+static int gap(void) { return mirror ? -gap_x() : gap_x(); }
+static unsigned mirrored(unsigned m) { return mirror ? (m & ~0xA0u) | (m & 0x20 ? 0x80 : 0) | (m & 0x80 ? 0x20 : 0) : m; }
 
 static void init(void) {
     if (on >= 0) return;
@@ -136,10 +140,11 @@ void fd_on_input(void) {
     case WAIT:
         idle = neutral(plw(0)) && neutral(plw(1)) ? idle + 1 : 0;
         if (idle < 10) break;
+        mirror = gap_x() < 0;
         if (d >= 0 && gap() != d) { state = WALK; walk_dir = gap() > d ? 1 : -1; walk_gap = gap(); walk_stall = 0; }
         else begin_input();
         idle = 0;
-        printf("[fd] flip %u: move %d start, gap %d, chars %d %d\n", flip_n, cur, gap(), (signed char)plw(0)[1],
+        printf("[fd] flip %u: move %d start, gap %d%s, chars %d %d\n", flip_n, cur, gap(), mirror ? " (P1 on the right, mirrored)" : "", (signed char)plw(0)[1],
                (signed char)plw(1)[1]);   /* PLW+0x001 char_id */
         if (state == INPUT) goto input;
         /* fall through */
@@ -167,7 +172,7 @@ void fd_on_input(void) {
     case RECORD:
         break;
     }
-    port_pad_set_keys(0, p0);
+    port_pad_set_keys(0, mirrored(p0));
     port_pad_set_keys(1, p1);
 }
 

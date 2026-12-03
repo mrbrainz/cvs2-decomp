@@ -209,7 +209,15 @@ def check(m, r, side, jump):
     return out
 
 
-def measure_char(binary, work, ch, log):
+def redo_keys(prev, side):
+    """Moves a previous run listed on this side (never set, not started, no contact, not guarded) to play again with
+    --redo; jump normals (whiff only) and characters the slice cannot reach stay as they are."""
+    return {'%s/%s' % (m['kind'], m['no']) for m in prev['moves'] if isinstance(m.get(side), dict) and 'reason' in m[side]
+            and not m[side]['reason'].startswith(('jump normal', 'native slice'))}
+
+
+def measure_char(binary, work, ch, log, prev=None):
+    """prev: this character's earlier result; then only redo_keys() are played and the rest is kept."""
     moves, listed = [], {}
     for m in ch['moves']:
         key = '%s/%s' % (m['kind'], m['no'])
@@ -218,9 +226,17 @@ def measure_char(binary, work, ch, log):
             listed[key] = p
         else:
             moves.append((key, m['kind'], m['no'], p[0], p[1], p[2]))
-    hit = run_side(binary, work, ch['id'], [t[:5] for t in moves], False, log)
-    ground = [t[:5] for t in moves if not t[5]]
-    block = run_side(binary, work, ch['id'], ground, True, log)
+    old = {side: {} for side in ('hit', 'block')}
+    if prev:
+        work = str(pathlib.Path(work) / 'redo')
+        for m in prev['moves']:
+            for side in old:
+                if isinstance(m.get(side), dict):
+                    old[side]['%s/%s' % (m['kind'], m['no'])] = {k: v for k, v in m[side].items() if k != 'check'}
+    want = {side: redo_keys(prev, side) if prev else None for side in old}
+    pick = lambda side, ts: [t[:5] for t in ts if want[side] is None or t[0] in want[side]]  # noqa: E731
+    hit = dict(old['hit'], **run_side(binary, work, ch['id'], pick('hit', moves), False, log))
+    block = dict(old['block'], **run_side(binary, work, ch['id'], pick('block', [t for t in moves if not t[5]]), True, log))
     out = []
     for m in ch['moves']:
         key = '%s/%s' % (m['kind'], m['no'])
@@ -260,6 +276,8 @@ def main(argv=None):
     ap.add_argument('--out', default='try/framedata_measured.json')
     ap.add_argument('--work', default='try/fd_measure')
     ap.add_argument('--chars', default='', help='comma-separated char ids (default all)')
+    ap.add_argument('--redo', action='store_true',
+                    help='replay only the moves --out lists as never set / not started / no contact / not guarded')
     ap.add_argument('--jobs', type=int, default=3, help='boots at once (at most 3)')
     a = ap.parse_args(argv)
     os.chdir(ROOT)
@@ -273,7 +291,10 @@ def main(argv=None):
     prev = {c['id']: c for c in json.load(open(a.out))['characters']} if os.path.exists(a.out) else {}
     with open(pathlib.Path(a.work) / 'runner.log', 'a') as log, \
             concurrent.futures.ThreadPoolExecutor(min(a.jobs, 3)) as pool:
-        futs = {pool.submit(measure_char, a.bin, a.work, c, log): c for c in chars}
+        if a.redo:
+            chars = [c for c in chars if c['id'] in prev]
+        futs = {pool.submit(measure_char, a.bin, a.work, c, log, prev.get(c['id']) if a.redo else None): c
+                for c in chars}
         for f in concurrent.futures.as_completed(futs):
             r = f.result()
             prev[r['id']] = r
