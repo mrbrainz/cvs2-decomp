@@ -1009,5 +1009,25 @@
   "done_when": "Each of the 37 call sites resolved or recorded in docs/chardata.md with why it cannot be; the unlabelled and checker-less counts updated there, with before/after in the note; framedata_diff shows timings unchanged; test_charset_calls covers any new resolver pattern.",
   "note": "2026-12-02 done (opus-5.5): all 37 kind-2 call sites accounted for: 15 by the resolver (tools/charset_calls.py: copy across a jal delay slot, $sN union, reg+K from predecessor blocks, shared-seen fix for paths that meet again, per-character scratch +0x3C0..0x3D7 from the TU's stores, andi 0xFF and dsll32/dsra32 casts, incoming arguments from callers), 15 by table reads (table_calls now reads the table the load's address is built from, %gp_rel included: Geese dead_chr_t, Rock rave_char_tbl), 7 by hand (tools/framedata_names.json \"char_set\", with addresses; \"unreachable\" drops King pl1d_sp85's str+0x48 L). char_labels: a special id an input checker sets now wins a shared animation over a checker-less one (14 animations corrected, e.g. King Trap Shot, Rugal Total Annihilation). Before -> after (exported kind-2): labelled 717 -> 743, named 675 -> 715, unlabelled 177 -> 151, checker-less-id labels 49 -> 36; coverage kind2 2637 -> 2695, eff 794 -> 810; unresolved no over all sites 81 -> 66. framedata_diff: 50 moves differ, label/name/input/meter_start only, no timing field. coverage.py now counts D61 'alias of' lines (its --check failed on a fresh dump); baseline and export snapshot regenerated (intended). Tests: test_charset_calls +8 (ResolveD62), test_framedata +2 (CharSetSites); 38 OK; coverage --check OK. docs/chardata.md 'Computed call sites (D62)'.",
   "origin": "User, 2026-12-02: follow-up from D61."
+ },
+ {
+  "id": "D67",
+  "order": 222,
+  "phase": "T5",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (More move names; Computed call sites (D62))",
+   "tools/fd_labels.py (char_labels)",
+   "tools/charset_calls.py",
+   "tools/framedata_names.json (char_set)"
+  ],
+  "title": "Label the remaining kind-2 animations: CPU special checkers and checker-less special ids",
+  "description": "Follow-up from D62 (2026-12-02). After D62, 151 exported kind-2 animations have no label (no label, no alias_of) and 36 are labelled only from a special id no input checker sets (labels `special N [fn]` without a checker name: Dhalsim 3, Balrog 4, Vega 6, Sakura 5, Evil Ryu 3, Kim 5, Yamazaki 3, Raiden 3, Vice 3, Yuri 1). D61 found that the CPU's emNN_special_ck sets some special ids (Evil Ryu 15, Vega 7): read the emNN TUs' stores to +0x200 (sp_id) and treat them as checkers for labelling (marked CPU-only), then resolve or record what is left. Also trace Rolento's CPU path for +0x22: pl2f_sp_atck_sub copies +0x3D6 when +0x549 is set (D62 hand trace UNVERIFIED for the CPU), which feeds pl2f_sp53_e1 2/(+0x22 + 0x22).",
+  "done_when": "emNN-set special ids counted per character and used for labels (CPU-only marked); the unlabelled (151) and checker-less (36) counts updated in docs/chardata.md with before/after and a reason for each animation still unlabelled; Rolento +0x3D6 values traced with addresses or left UNVERIFIED with why; framedata_diff shows timings unchanged; tests cover any new resolver/label rule.",
+  "note": "2026-12-02: done (7350281e). CPU ids from every em_dump-decoded script (415 over 48 characters, 8 set by no input checker), 6 emNN_special_ck rewrites, own CPU tables for Kim/Yamazaki/Raiden; labels special N CPU [fn]. Checker-less 36 -> 28 (Raiden 2/34..36, Kim 2/2..6); unlabelled 151 -> 151, no code starts any, a reason each from framedata.py unlabelled (docs/chardata.md D67). Rolento CPU +0x22 = +0x3D6 traced to 0..2 with addresses. framedata_diff: 8 moves, label only; tests in test_framedata CpuSpecials.",
+  "origin": "User, 2026-12-02: ticket the D62 follow-ups."
  }
 ];
