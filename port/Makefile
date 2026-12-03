@@ -403,6 +403,10 @@ fdtest: bootslice-native
 	$(PY) tools/test_fd_harness.py
 	$(PY) tools/fd_harness.py check --bin $(NATIVE_BOOT)/boot_slice --out $(FD_OUT)
 
+# D64: every exported move on hit and block (tools/framedata_measure.py), result in try/framedata_measured.json
+fdmeasure: bootslice-native
+	cd .. && $(PY) tools/framedata_measure.py --bin $(abspath $(NATIVE_BOOT))/boot_slice
+
 boottest-native: boottest-wasm bootslice-native fputest
 	$(PY) tools/test_wasm_native.py
 	$(call boot_run,$(NATIVE_BOOT),"$(abspath $(NATIVE_BOOT))/boot_slice")

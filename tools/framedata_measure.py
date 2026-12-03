@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""D64: measure every exported move on the native frame-data harness (port/tools/fd_harness.py, D63).
+
+  make -C port fdmeasure                      # builds the native slice, then runs this over all 48 characters
+  python3 tools/framedata_measure.py --bin BIN [--export try/framedata_export.json] [--out try/framedata_measured.json]
+      [--chars 0,18] [--jobs 3] [--work try/fd_measure]
+
+For each character (P1, selected with fd_harness.select_pad; P2 is the Kyo training dummy) every move with a decoded
+input is played on hit and on block (training guard mode 2, always guard), many moves per boot. Per move the result holds startup,
+active, recovery and total (on hit and block net of the attacker frames hitstop froze, as fd_harness check does) and
+the hit / block advantage, next to the export's numbers. Moves the harness cannot start are listed with the reason:
+no decoded input (follow-ups, CPU-only and shared animations), projectiles, aliases, Start (pause menu), and on each
+side the move that never started, never connected or was not guarded after the retries. Jump normals are measured on
+whiff only (jump-in advantage depends on when the button is pressed in the arc). Writes a gitignored JSON under try/;
+per-boot logs stay in --work. Read docs/chardata.md (D64) for the definitions.
+"""
+import argparse
+import concurrent.futures
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'port/tools'))
+import fd_harness as fd  # noqa: E402
+
+STRENGTH = {'L': 0, 'M': 1, 'H': 2}
+PUNCH, KICK = ('LP', 'MP', 'HP'), ('LK', 'MK', 'HK')
+CHARGE = 60            # frames a [d] charge direction is held
+JUMP_DELAY = 10        # frames from the jump input to the button (airborne after the pre-jump)
+RETRIES = 2            # extra boots for moves skipped, not connected or not guarded
+GAPS = {'far': [90, 70, 60], 'near': [90], 'close': [40, 80, 120]}   # gap per try after 'no contact'
+DUMMY = 'KYO'          # P2 in the P68 prefix (docs/chardata.md D68)
+
+
+def strength(m):
+    lab = (m.get('label') or '').split()
+    return STRENGTH.get(lab[-1], 0) if lab else 0
+
+
+def buttons(spec, st):
+    """'P' / 'K' / 'PP' / 'KK' / 'PK' / 'LP' ... -> fd_harness button names; P/K take the move's strength."""
+    if spec in BUTTON_NAMES:
+        return [spec]
+    out = []
+    for i, ch in enumerate(spec):
+        row = PUNCH if ch == 'P' else KICK if ch == 'K' else None
+        if row is None:
+            return None
+        out.append(row[(st + i) % 3] if spec.count(ch) > 1 else row[st])
+    return out
+
+
+BUTTON_NAMES = set(PUNCH + KICK)
+
+
+def tokens(inp, st):
+    """Export input notation -> fd_harness.encode() input, or None when it is not a single motion + buttons."""
+    inp = inp.split(' / ')[0].strip()
+    m = re.fullmatch(r'(n?j)\.([LMH][PK])', inp)
+    if m:
+        return ('8' if m.group(1) == 'nj' else '9') + ',5*%d,5+%s' % (JUMP_DELAY, m.group(2))
+    m = re.fullmatch(r'(?:\[(\d)\])?(\d*)((?:[LMH][PK])|P{1,2}|K{1,2}|PK)', inp)
+    if not m:
+        return None
+    charge, motion, btn = m.groups()
+    b = buttons(btn, st)
+    if b is None:
+        return None
+    steps = ([charge + '*%d' % CHARGE] if charge else []) + [d + '*2' for d in motion[:-1]]
+    last = motion[-1] if motion else '5'
+    return ','.join(steps + ['+'.join([last] + b)])
+
+
+def plan(m):
+    """(input, dist, jump) for a move the harness can start, or a reason string."""
+    if m.get('alias_of') is not None:
+        return 'alias of %s (same frame data)' % m['alias_of']
+    if m['kind'] == 'proj':
+        return 'projectile (not a P1 animation)'
+    if not m.get('input'):
+        return 'no decoded input (follow-up, CPU-only or shared animation)'
+    if m['input'] == 'Start':
+        return 'Start opens the training pause menu'
+    tok = tokens(m['input'], strength(m))
+    if tok is None:
+        return 'input %r not a single motion + buttons' % m['input']
+    jump = m['input'].split(' / ')[0].startswith(('j.', 'nj.'))
+    lab = m.get('label') or ''
+    # 4/6 + HP/HK at close range is a throw: those command normals start from the far gap
+    gaps = None if jump else 'far' if lab.startswith('far ') else \
+        'near' if re.fullmatch(r'[46]H[PK]', m['input'].split(' / ')[0]) else 'close'
+    return tok, gaps, jump
+
+
+def measured(s, kind, no):
+    """fd_harness.summary -> the D64 numbers (net of hitstop freeze), or None if the move never started."""
+    if 'error' in s or s.get('startup') is None:
+        return None
+    fz = s.get('freeze') or 0
+    act = s['active'] - fz if s.get('active') is not None else None
+    tot = s['total'] - fz if s.get('total') is not None else None
+    rec = tot - s['startup'] - act + 1 if tot is not None and act is not None else None
+    c = s.get('contact')
+    return {'startup': s['startup'], 'active': act, 'recovery': rec, 'total': tot, 'freeze': fz,
+            'contact': bool(c), 'guarded': c['guarded'] if c else None, 'advantage': c['advantage'] if c else None,
+            'f0_flip': s['f0_flip']}
+
+
+def boot_problem(text, cid):
+    """Reason the boot never reached a fight with character cid as P1, or None."""
+    m = re.search(r'move 0 start, gap -?\d+, chars (-?\d+)', text)
+    if m and int(m.group(1)) != cid:
+        return 'character select picks %s, not %d (fd_harness.select_pad)' % (m.group(1), cid)
+    if not m:
+        bad = re.search(r'\[boot\] frame (\d+): (write below 0x1000 at 0x[0-9A-Fa-f]+|signal \d+)', text)
+        return 'native slice stops before the fight (%s at frame %s)' % (bad.group(2), bad.group(1)) if bad else \
+            'the harness never started (no move 0 start line)'
+    return None
+
+
+def run_side(binary, work, cid, moves, guard, log):
+    """Play moves [(key, kind, no, input, dist)] for one character on one side; retries; {key: result or reason}."""
+    res, todo, tries, gi = {}, list(moves), {}, {}
+    gap = lambda t: None if t[4] is None else GAPS[t[4]][min(gi.get(t[0], 0), len(GAPS[t[4]]) - 1)]  # noqa: E731
+    for attempt in range(RETRIES + 1):
+        if not todo:
+            break
+        out = pathlib.Path(work) / ('%02d_%s_%d' % (cid, 'block' if guard else 'hit', attempt))
+        try:
+            by, text = fd.run_moves(binary, out, [(t[3], gap(t)) for t in todo], guard=guard, frames=200, p1=str(cid))
+        except SystemExit as e:                     # the slice stopped (crash or frame limit): keep what it recorded
+            text = (out / 'run.log').read_text(errors='replace') if (out / 'run.log').exists() else str(e)
+            by = {}
+            if (out / 'fd.jsonl').exists():
+                for line in open(out / 'fd.jsonl'):
+                    try:
+                        r = json.loads(line)
+                    except ValueError:
+                        break
+                    by.setdefault(r.get('m', 0), []).append(r)
+            log.write('%s: %s\n' % (out, str(e)[:200]))
+        blocked = boot_problem(text, cid)
+        if blocked:                                 # nothing to retry: the boot cannot reach this character's fight
+            for t in todo:
+                res[t[0]] = {'reason': blocked}
+            return res
+        again = []
+        for i, t in enumerate(todo):
+            key, kind, no = t[:3]
+            rows = by.get(i)
+            r = measured(fd.summary(rows, kind, no), kind, no) if rows else None
+            want = None if t[4] is None else 'guarded' if guard else 'hit'
+            got = r and (r['contact'] and (r['guarded'] == bool(guard)))
+            if r and (want is None or got):
+                res[key] = r
+                continue
+            why = ('not started (no rows: harness skipped it or the run stopped)' if not rows else
+                   'move never set' if r is None else
+                   'no contact at gap %s' % gap(t) if not r['contact'] else
+                   'not guarded' if guard else 'guarded on the hit side')
+            tries[key] = why
+            if r:
+                res[key] = dict(r, reason=why)      # keep the numbers, flagged
+            if r and not r['contact']:
+                if gi.get(key, 0) + 1 >= len(GAPS[t[4]]):
+                    continue                        # no closer gap left
+                gi[key] = gi.get(key, 0) + 1
+            nset = r is None and rows
+            if nset:                                # a motion read can miss right after the walk: one more try
+                gi[key + '/set'] = gi.get(key + '/set', 0) + 1
+            if not rows or (r and not r['contact']) or (nset and gi[key + '/set'] < 2):
+                again.append(t)
+        todo = again
+    for key, why in tries.items():
+        if key not in res or 'reason' in res[key]:
+            res.setdefault(key, {'reason': why})
+    return res
+
+
+def kyo_values(x):
+    """Every knockdown advantage the export gives against the dummy (by_defender[DUMMY]) anywhere in x."""
+    if isinstance(x, dict):
+        v = [x['by_defender'][DUMMY]] if isinstance(x.get('by_defender'), dict) and DUMMY in x['by_defender'] else []
+        return v + [y for k, w in x.items() if k != 'by_defender' for y in kyo_values(w)]
+    if isinstance(x, list):
+        return [y for w in x for y in kyo_values(w)]
+    return []
+
+
+def check(m, r, side, jump):
+    """Measured vs export: timing equal (startup, active, total; jump normals startup/active), advantage equal to any
+    value the export gives for that side (first box, last hit, a later box, the knockdown value against the dummy)."""
+    if not r or 'startup' not in r:
+        return None
+    keys = ('startup', 'active') if jump else ('startup', 'active', 'total')
+    out = {'timing': all(r.get(k) == m.get(k) for k in keys)}
+    if r.get('advantage') is not None:
+        cand = {m.get('adv_' + side), m.get('adv_%s_last' % side)}
+        cand |= {b.get('adv_' + side) for b in m.get('boxes') or []}
+        if side == 'hit':
+            cand |= set(kyo_values(m.get('knockdown')))
+        cand.discard(None)
+        out['advantage'] = r['advantage'] in cand if cand else None
+        out['export_advantage'] = sorted(cand)
+    return out
+
+
+def measure_char(binary, work, ch, log):
+    moves, listed = [], {}
+    for m in ch['moves']:
+        key = '%s/%s' % (m['kind'], m['no'])
+        p = plan(m)
+        if isinstance(p, str):
+            listed[key] = p
+        else:
+            moves.append((key, m['kind'], m['no'], p[0], p[1], p[2]))
+    hit = run_side(binary, work, ch['id'], [t[:5] for t in moves], False, log)
+    ground = [t[:5] for t in moves if not t[5]]
+    block = run_side(binary, work, ch['id'], ground, True, log)
+    out = []
+    for m in ch['moves']:
+        key = '%s/%s' % (m['kind'], m['no'])
+        e = {k: m.get(k) for k in ('startup', 'active', 'recovery', 'total', 'adv_hit', 'adv_block')}
+        row = {'kind': m['kind'], 'no': m['no'], 'label': m.get('label'), 'input': m.get('input'), 'export': e}
+        if key in listed:
+            row['reason'] = listed[key]
+        else:
+            jump = any(t[0] == key and t[5] for t in moves)
+            row['hit'] = hit.get(key)
+            row['block'] = {'reason': 'jump normal: whiff only (jump-in timing)'} if jump else block.get(key)
+            for side in ('hit', 'block'):
+                c = check(m, row[side], side, jump)
+                if c:
+                    row[side] = dict(row[side], check=c)
+        out.append(row)
+    return {'id': ch['id'], 'name': ch['name'], 'moves': out}
+
+
+def char_line(r):
+    """One summary line per character: measured / equal counts per side."""
+    parts = []
+    for side in ('hit', 'block'):
+        got = [m[side] for m in r['moves'] if isinstance(m.get(side), dict) and 'check' in m[side]]
+        ok = [g for g in got if 'reason' not in g]
+        parts.append('%s %d measured, timing = export %d, adv = export %d/%d' % (
+            side, len(ok), sum(g['check']['timing'] for g in ok),
+            sum(1 for g in ok if g['check'].get('advantage')), sum(1 for g in ok if g['check'].get('advantage') is not None)))
+    listed = sum(1 for m in r['moves'] if 'reason' in m)
+    return '%2d %-14s %3d moves, %d listed; %s' % (r['id'], r['name'], len(r['moves']), listed, '; '.join(parts))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--bin', required=True, help='native slice with the harness (make -C port bootslice-native)')
+    ap.add_argument('--export', default='try/framedata_export.json', help='framedata.py export --json (made if missing)')
+    ap.add_argument('--out', default='try/framedata_measured.json')
+    ap.add_argument('--work', default='try/fd_measure')
+    ap.add_argument('--chars', default='', help='comma-separated char ids (default all)')
+    ap.add_argument('--jobs', type=int, default=3, help='boots at once (at most 3)')
+    a = ap.parse_args(argv)
+    os.chdir(ROOT)
+    if not os.path.exists(a.export):
+        subprocess.check_call([sys.executable, 'tools/framedata.py', 'export', '--json', a.export])
+    chars = json.load(open(a.export))['characters']
+    if a.chars:
+        want = {int(x) for x in a.chars.split(',')}
+        chars = [c for c in chars if c['id'] in want]
+    pathlib.Path(a.work).mkdir(parents=True, exist_ok=True)
+    prev = {c['id']: c for c in json.load(open(a.out))['characters']} if os.path.exists(a.out) else {}
+    with open(pathlib.Path(a.work) / 'runner.log', 'a') as log, \
+            concurrent.futures.ThreadPoolExecutor(min(a.jobs, 3)) as pool:
+        futs = {pool.submit(measure_char, a.bin, a.work, c, log): c for c in chars}
+        for f in concurrent.futures.as_completed(futs):
+            r = f.result()
+            prev[r['id']] = r
+            json.dump({'source': 'tools/framedata_measure.py (D64)', 'characters': [prev[k] for k in sorted(prev)]},
+                      open(a.out, 'w'), indent=None, separators=(',', ':'))
+            print(char_line(r), flush=True)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

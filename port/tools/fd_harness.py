@@ -2,7 +2,7 @@
 """D63: frame data from the native slice (port/tools/fd_harness.c), one move by P1 against the training dummy.
 
   python3 port/tools/fd_harness.py run --bin BIN --out DIR --kind 3 --no 5 --input 5+HP [--dist N] [--guard]
-      [--p1 sakura|terry|guile|sagat|cammy]                    # D71: another attacker (SELECT); default Ryu
+      [--p1 ID|ryu|sakura|terry|guile|sagat|cammy]             # D71/D64: attacker char_id (select_pad); default Ryu
   python3 port/tools/fd_harness.py check --bin BIN --out DIR      # the D63 set against the D12 live check
   python3 port/tools/fd_harness.py summary FILE.jsonl --kind K --no N
 
@@ -56,12 +56,64 @@ CASES = [  # name, kind, no, input, dist (None = round-start gap), guard
     ('H shoryuken block', 2, 2, '6,2,3+HP', 'close', True),
     ('close LP hit', 3, 0, '5+LP', 'close', False),
 ]
-# D71: attacker -> pad-0 presses added to the prefix (P1 vs the Kyo dummy). Character select moves a free cursor 4 units
-# per held frame (point_lever_ck 0x1B9320 reads the held Psw word); a press shorter than ~8 frames snaps back on release
-# and input is read from about flip 1018. Checked by the char_id the harness prints at its start (2026-12-03).
-SELECT = {'ryu': '', 'sakura': '1025:20:8', 'terry': '1020:20:44,1068:40:6', 'guile': '1020:40:14,1038:20:28',
-          'sagat': '1020:40:22,1046:20:28', 'cammy': '1020:40:22,1046:20:10'}
+# Character select (D71, D64): P1's cursor is a point inside a cell (SelectWork+0x0E col/row, 0x06 = the hovered id;
+# esel.c moves it 4 units per held frame on both axes and wraps 0..44 into the next cell). From a cell centre a 12-frame
+# hold is one diagonal step ending at the next centre: Right (+1,+1), Left (-1,-1), Down (-1,+1) through (0,+1), Up
+# (+1,-1) through (+1,0); a 6-frame Down / Up stops at the half step. Input is read from about flip 1028. Cells from the
+# PORT_FD_SELTRACE scans (2026-12-03); 49 and 50 are the two random squares.
+SELECT_CELLS = {0: (4, 1), 1: (4, 2), 2: (3, 2), 3: (6, 4), 4: (4, 4), 5: (6, 2), 6: (7, 3), 7: (6, 3), 8: (3, 4),
+                9: (5, 5), 10: (2, 3), 11: (5, 2), 12: (4, 3), 13: (2, 4), 14: (3, 6), 15: (2, 5), 16: (10, 7),
+                17: (9, 7), 18: (7, 5), 19: (6, 6), 20: (9, 8), 21: (9, 5), 22: (8, 9), 23: (8, 8), 24: (7, 7),
+                25: (7, 9), 26: (8, 7), 27: (7, 8), 28: (9, 6), 29: (8, 6), 30: (5, 8), 31: (6, 9), 32: (3, 3),
+                33: (3, 5), 34: (6, 8), 35: (5, 3), 36: (4, 5), 37: (4, 6), 38: (7, 6), 39: (8, 4), 40: (8, 5),
+                41: (5, 7), 42: (6, 7), 43: (6, 5), 44: (5, 4), 45: (1, 4), 46: (7, 10), 47: (7, 4), 48: (5, 6),
+                49: (5, 1), 50: (10, 6)}
+SELECT_STEPS = {'R': (0x20, (1, 1), None), 'L': (0x80, (-1, -1), None), 'D': (0x40, (-1, 1), (0, 1)),
+                'U': (0x10, (1, -1), (1, 0))}
+SELECT_FROM = 1028
 SELECT_ID = {'ryu': 0, 'sakura': 11, 'terry': 18, 'guile': 3, 'sagat': 9, 'cammy': 12}   # PLW+0x001 char_id
+
+
+def select_steps(cid):
+    """Shortest hold sequence from Ryu's cell to character cid's: full steps through valid cells (and the half cell a
+    Down/Up passes), then a 6-frame half step when the target is on the other parity."""
+    valid = set(SELECT_CELLS.values())
+    start, goal = SELECT_CELLS[0], SELECT_CELLS[cid]
+    prev, todo = {start: None}, [start]
+    for c in todo:
+        for k, (_, (dc, dr), mid) in SELECT_STEPS.items():
+            n = (c[0] + dc, c[1] + dr)
+            if n in valid and n not in prev and (mid is None or (c[0] + mid[0], c[1] + mid[1]) in valid):
+                prev[n] = (c, k)
+                todo.append(n)
+    half = None
+    if goal not in prev:
+        for k in ('D', 'U'):
+            mid = SELECT_STEPS[k][2]
+            if (goal[0] - mid[0], goal[1] - mid[1]) in prev:
+                half, goal = k, (goal[0] - mid[0], goal[1] - mid[1])
+                break
+        else:
+            raise ValueError('no select path to %d' % cid)
+    path = []
+    while prev[goal]:
+        goal, k = prev[goal]
+        path.insert(0, k)
+    return [(k, 12) for k in path] + ([(half, 6)] if half else [])
+
+
+def select_pad(p1):
+    """--p1: '' / a SELECT_ID name / a character id -> pad-0 presses 'flip:mask:frames,...'; anything else is raw."""
+    cid = SELECT_ID.get(p1, int(p1) if str(p1).isdigit() else None)
+    if cid is None:
+        return p1
+    toks, f = [], SELECT_FROM
+    for k, n in select_steps(cid):
+        toks.append('%d:%x:%d' % (f, SELECT_STEPS[k][0], n))
+        f += n
+    return ','.join(toks)
+
+
 DISTS = {'near': 90, 'close': 40}         # P2 pos_x - P1 pos_x; 'near' must stay outside close-HP range
 
 
@@ -91,7 +143,7 @@ def select_shift(p1):
 
 
 def prefix_pad(p1=''):
-    """The P68 menu prefix, plus p1 = extra 'flip:mask:frames' presses on pad 0 only (character select, SELECT);
+    """The P68 menu prefix, plus p1 = extra 'flip:mask:frames' presses on pad 0 only (character select, select_pad);
     presses from the select confirm on move back by select_shift(p1)."""
     toks = (ROOT / 'port/recomp/p68_fight.pad').read_text().strip().split(',')
     toks = [t for t in toks if int(t.split(':')[0]) < PAD_PREFIX_END]
@@ -102,28 +154,41 @@ def prefix_pad(p1=''):
 
 
 def run(binary, out, kind, no, inp, dist=None, guard=False, frames=150, log=None, p1=''):
+    """One move: its rows (see run_moves)."""
+    return run_moves(binary, out, [(inp, dist)], guard, frames, p1)[0].get(0, [])
+
+
+def run_moves(binary, out, moves, guard=False, frames=150, p1=''):
+    """Moves [(input, dist), ...] in one boot (D64): ({move index: rows}, run.log text). dist None = no walk; a move
+    the harness skips (never neutral, walk never reaches the gap) has no rows and a '[fd] skip move N' log line."""
     out = pathlib.Path(out)
     if out.exists():
         shutil.rmtree(out)
     (out / 'save').mkdir(parents=True)
     for mc in ('mc0', 'mc1'):
         shutil.copytree(ROOT / 'port/recomp' / mc, out / 'save' / mc)
+    sel = select_pad(p1)
+    spec = ';'.join('%d/%s' % (-1 if d is None else DISTS.get(d, d), encode(i)) for i, d in moves)
     env = dict(os.environ, PORT_HEADLESS='1', PORT_SAVE_DIR='save', PORT_DISC_DIR=str(ROOT / 'disc/PS2'),
-               PORT_BOOT_PAD=prefix_pad(SELECT.get(p1, p1)), PORT_BOOT_PAST_TITLE='1', PORT_BOOT_FRAMES='4000', PORT_BOOT_STRICT='1',
-               PORT_FD='fd.jsonl', PORT_FD_START=str(1950 + select_shift(SELECT.get(p1, p1))), PORT_FD_INPUT=encode(inp), PORT_FD_FRAMES=str(frames))
-    if dist is not None:
-        env['PORT_FD_DIST'] = str(DISTS.get(dist, dist))
+               PORT_BOOT_PAD=prefix_pad(sel), PORT_BOOT_PAST_TITLE='1', PORT_BOOT_STRICT='1',
+               PORT_BOOT_FRAMES=str(4000 + 1100 * len(moves)),   # the harness exits after the last move
+               PORT_FD='fd.jsonl', PORT_FD_START=str(1950 + select_shift(sel)), PORT_FD_INPUT=spec,
+               PORT_FD_FRAMES=str(frames))
     if guard:
-        # training guard mode Sys+0x12E[1]: 3 = auto guard on a 50% roll per check, no guard cancel (grd_enable_ck,
-        # cmd_gc_check); 8..12 always guard but also guard cancel (8 attack, 9 random attack, 10/11 roll, 12 random
-        # roll; D59's 8 counter-hit P1 here). The run is deterministic; a case that was not guarded is reported.
-        env['PORT_FD_GUARD'] = '3'
+        # training guard mode Sys+0x12E[1] (D64): 2 = always guard: player_move_main sets auto_grd_timer[1] = 2 every
+        # frame outside super freeze (src/dm.c:105) and grd_enable_ck then guards high or low as the box needs; the
+        # guard-cancel and roll checks in src/cmd.c fire only for 8..12. (3, used before, rolls Rnd() & 1 per check.)
+        env['PORT_FD_GUARD'] = '2'
     with open(out / 'run.log', 'w') as f:
         rc = subprocess.call([str(pathlib.Path(binary).resolve())], cwd=out, env=env, stdout=f, stderr=subprocess.STDOUT,
                              stdin=subprocess.DEVNULL)
+    log = (out / 'run.log').read_text(errors='replace')
     if rc != 0:
         sys.exit('fd_harness: %s exited %d (see %s)' % (binary, rc, out / 'run.log'))
-    return load(out / 'fd.jsonl')
+    by = {}
+    for r in load(out / 'fd.jsonl'):
+        by.setdefault(r.get('m', 0), []).append(r)
+    return by, log
 
 
 def load(path):
@@ -214,7 +279,7 @@ def main(argv=None):
     r.add_argument('--dist')
     r.add_argument('--guard', action='store_true')
     r.add_argument('--frames', type=int, default=150)
-    r.add_argument('--p1', default='', help='attacker: a SELECT name or raw pad-0 presses flip:mask:frames,...')
+    r.add_argument('--p1', default='', help='attacker: a char_id 0..47, a SELECT_ID name or raw pad-0 presses flip:mask:frames,...')
     c = sub.add_parser('check')
     c.add_argument('--bin', required=True)
     c.add_argument('--out', required=True)
