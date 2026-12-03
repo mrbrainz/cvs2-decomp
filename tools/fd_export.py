@@ -7,7 +7,7 @@ import contextlib, json, os, re, struct
 from afs import entry
 from fd_disc import ATCK_LEVEL_TBL, NAMES, PL_HIT_TBL, PL_PIYO_TBL, PL_TBL_TBL, atk_extras, box, elf_u16, stun_tables, u32
 from fd_labels import NML, SYS_ANIM, all_labels, move_input, move_name
-from fd_timing import CODE_DRIVEN, _freeze_numbers, frame_numbers, frame_summary, kyo_path
+from fd_timing import CODE_DRIVEN, _freeze_numbers, frame_numbers, frame_summary, knockdown_boxes, kyo_path
 
 
 def export_json(out):
@@ -159,6 +159,7 @@ def dump(ch, only, rec=None):
 
     stun = stun_tables()
     hurtsets = u32(hit, 4)
+    attr_tbl = u32(hit, 0)  # frame attribute records (pl_type_set 0x272A10 -> PLW+0x3A8)
     tbls = [u32(hit, u32(hit, 8) + 4 * i) for i in range(5)]  # head, body, foot, ?, atk
 
     kind_tbl = u32(anim, 0)
@@ -216,7 +217,7 @@ def dump(ch, only, rec=None):
             print(f"kind {k}: same table as kind {kinds.index(ks)}")
             continue
         for no in range(bound(ks)):
-            summ = []
+            summ, hs_rec = [], []
             fo = u32(anim, ks + 4 * no)
             inp, nm = move_input(cache, ch, k, no), move_name(cache, ch, k, no)
             if nm is None and k == 2 and re.search(r"\b\w*(nage|catch)\w*", labels.get((k, no)) or ""):
@@ -271,6 +272,9 @@ def dump(ch, only, rec=None):
                              f" kind={a[0x13]} grd_at={struct.unpack_from('b', a, 0x1A)[0]} raw={a[8:].hex(' ')}")
                 print(line)
                 summ.append((tm, fl, ai, a[9] if ai else 0, a[0x13] if ai else 0, a[8] & 0x7F if ai else 0, a[0x0E] if ai else 0))
+                # D68: frame_attr[1] bit 0x01 (char_set3 0x1A33C0: hit + u32[0] + frame[0x0A] * 4) = hs_char_move 0x1A3090
+                # steps the record during hitstop; hitstop by ATKBOX+0x10 (hs_timer_set)
+                hs_rec.append((hit[attr_tbl + 4 * b10 + 1] & 1, struct.unpack_from('b', a, 0x10)[0] if ai else -1))
                 if fl & 0x40:  # terminal frame (held)
                     geo["end"] = "hold"
                     break
@@ -285,14 +289,16 @@ def dump(ch, only, rec=None):
                         # (s8)frm_flags < 0, true on entering a 0x80 record as for 0x40
                         summ[-1] = (tm, fl | 0x40, *summ[-1][2:])
                     break
-            fd = frame_summary(summ, stun, CODE_DRIVEN.get((ch, k, no)))
+            fd = frame_summary(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec)
             if fd:
                 print("  = " + fd)
                 if rec is not None:
-                    n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)))
+                    n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)), hs_rec)
                     freeze = (CODE_DRIVEN.get((ch, k, no)) or {}).get("freeze")
                     if freeze:
                         _freeze_numbers(n, freeze, ch)
+                    elif n:
+                        knockdown_boxes(n, ch)
                     # the frame list frame_numbers used: a code-driven timeline replaces summ
                     used = (CODE_DRIVEN.get((ch, k, no)) or {}).get("timeline", summ)
                     lvl = next((a for t, fl, ai, st, kd, a, g in used if ai), None)

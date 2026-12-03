@@ -6,10 +6,31 @@ exits and super-freeze records. Uses the disc layer only (D63-D66 replace the si
 measurements from the matched C)."""
 import struct
 from afs import entry
-from fd_disc import DAMAGE_TBL, DM_BOUND_TBL, DM_VECTOR_TBL, NAMES, PL_HIT_TBL, PL_TBL_TBL, elf_u16, elf_u32, stun_tables, u32
+from fd_disc import DAMAGE_TBL, DM_BOUND_TBL, DM_VECTOR_TBL, NAMES, PL_HIT_TBL, PL_TBL_TBL, elf_u16, elf_u32, hitstop, stun_tables, u32
 
 
-def frame_numbers(summ, stun, code=None):
+def hs_steps(summ, hs, i, guard):
+    """Attacker frames that still play during the hitstop of a box connecting on record i's first frame (D68).
+    pl_move0 0x268620 spends each hitstop frame in hs_char_move 0x1A3090, which runs pl_char_move only while the
+    current record's frame_attr[1] has bit 0x01 (hs[j][0]); char_set3 reloads frame_attr on every record change, so
+    stepping stops on the first record without it. A 0x40 hold record is never stepped (pl_char_move). Measured on the
+    native harness: Ryu far HP (records 3, 4 have the bit) steps 6 of its 14 hitstop frames (try/scratch/d63)."""
+    h = hitstop(hs[i][1], guard)
+    steps, j, left = 0, i, summ[i][0] & 0xFF or 256
+    for _ in range(h):
+        if not hs[j][0] or summ[j][1] & 0x40:
+            break
+        steps += 1
+        left -= 1
+        if not left:
+            if summ[j][1] & 0x80 or j + 1 >= len(summ):
+                break
+            j += 1
+            left = summ[j][0] & 0xFF or 256
+    return steps
+
+
+def frame_numbers(summ, stun, code=None, hs_rec=None):
     """startup/active/recovery from the frame list, and advantage if the first active
     frame connects (docs/mechanics.md "Hitstun / blockstun / pushback", timing).
     recovery/total add END_FRAMES: the 0x40 hold record is entered at t, the player acts
@@ -21,9 +42,12 @@ def frame_numbers(summ, stun, code=None):
     connects on its first frame; new_hit marks where the move can hit again (pl_ck_sub:
     def+0x19D != ATKBOX+0x0E; damage_set stores 0x0E & 0x7F, hit_type_clr clears it on a
     frame without a box). adv_*_last = the last hit, for a combo where every hit connects.
-    code: CODE_DRIVEN override for timing the frame list alone does not give."""
+    code: CODE_DRIVEN override for timing the frame list alone does not give.
+    hs_rec: per summ record (frame_attr[1] & 1, ATKBOX+0x10 hitstop level), from fd_export; the attacker frames hs_char_move
+    plays during hitstop (hs_steps) come off the remaining frames, separately for hit and block. Not applied to a
+    code-driven timeline (its records are not the stored list)."""
     if code and "timeline" in code:
-        summ = code["timeline"]
+        summ, hs_rec = code["timeline"], None
     if code and "rec0" in code:
         summ = [(code["rec0"], *summ[0][1:])] + summ[1:]
     total = code.get("total") if code else None
@@ -32,11 +56,11 @@ def frame_numbers(summ, stun, code=None):
         return None
     t = 0
     act = []
-    for tm, fl, ai, st, kd, _, grp in summ:
+    for i, (tm, fl, ai, st, kd, _, grp) in enumerate(summ):
         if fl & 0xC0 and total is None:
             break
         if ai:
-            act.append((t, t + tm, st, kd, ai, grp))
+            act.append((t, t + tm, st, kd, ai, grp, i))
         if fl & 0xC0:
             break
         t += tm
@@ -47,33 +71,43 @@ def frame_numbers(summ, stun, code=None):
     s0, e0, st, kd = act[0][0], min(act[-1][1], t), act[0][2], act[0][3]
     if code and code.get("act_end"):  # sim: a box record held past its frame count
         e0 = max(e0, code["act_end"])
+    def played(i):  # (hit, block) attacker frames played during hitstop, box on record i (hs_steps)
+        if not hs_rec or jump:
+            return 0, 0
+        return hs_steps(summ, hs_rec, i, False), hs_steps(summ, hs_rec, i, True)
+    hs_hit, hs_blk = played(act[0][6])
     hs, gs = stun[st]
     rem = t - s0 - ADV_EXTRA
     if jump:  # deepest jump-in: the box connects on the last airborne frame L - 1
         rem = -1  # pl_land_set (wait_timer 0): pl_mv032 acts on L + 1 = suki exit at L
     # startup_community: frames before the first active frame (SuperCombo convention; D58)
     n = {"startup": s0 + 1, "startup_community": s0, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
-         "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
+         "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem + hs_hit, "adv_block": gs - rem + hs_blk, "adv_counter": None}
     air = code.get("air_btn") if code else None
 
     def hit_str(bst, bkd):  # dm_set_h_back (hit only): airborne attacker (+0x157) -> 0x20 / 0
         return (0x20 if air == 0 else 0) if air is not None and bst < 3 and bkd == 0 else bst
     hs = stun[hit_str(st, kd)][0]
-    n["hitstun"], n["adv_hit"] = hs, hs - rem
+    n["hitstun"], n["adv_hit"] = hs, hs - rem + hs_hit
     if st < 3 and kd == 0 and air is None:  # dm_set_h_back: counter hit (def+0x15F) -> str 0x22 + st
-        n["adv_counter"] = stun[0x22 + st][0] - rem
+        n["adv_counter"] = stun[0x22 + st][0] - rem + hs_hit
     elif air is not None and st < 3 and kd == 0:  # 0x20 / 0 then go through the counter switch
-        n["adv_counter"] = (hs if air == 0 else stun[0x22][0]) - rem
+        n["adv_counter"] = (hs if air == 0 else stun[0x22][0]) - rem + hs_hit
+    if hs_hit or hs_blk:
+        n["hitstop_played"] = {"hit": hs_hit, "block": hs_blk}
     boxes, prev = [], None
-    for b0, b1, bst, bkd, ai, grp in act:
+    for b0, b1, bst, bkd, ai, grp, i in act:
         if prev and prev[4] == ai and prev[1] == b0:
             prev = (b0, b1, bst, bkd, ai, grp)
             continue  # same box continues
         new = prev is None or prev[1] != b0 or grp & 0x80 or (prev[5] & 0x7F) != grp
         if bst < 63:
             r = -1 if jump else t - b0 - ADV_EXTRA
+            ph, pb = played(i)
             boxes.append({"frame": b0 + 1, "atk": ai, "str": bst, "new_hit": bool(new),
-                          "adv_hit": stun[hit_str(bst, bkd)][0] - r, "adv_block": stun[bst][1] - r})
+                          "adv_hit": stun[hit_str(bst, bkd)][0] - r + ph, "adv_block": stun[bst][1] - r + pb})
+            if ph or pb:
+                boxes[-1]["hitstop_played"] = {"hit": ph, "block": pb}
         prev = (b0, b1, bst, bkd, ai, grp)
     n["hits"] = sum(x["new_hit"] for x in boxes)
     n["boxes"] = boxes
@@ -628,7 +662,7 @@ def _freeze_numbers(n, fz, ch):
     The last box is dm_kind 0x12 (dm_set_dkihon -> 18 dm_down) or 0x18 (dm_set_pdown ->
     24 dm_dpsy): a knockdown (pl_dm40..45), so only adv_hit_last is given, from
     knockdown_exit per defender (exit dispatch D plays the role of hit_back length + 1, as
-    pl_dm11 exits on the dispatch that reads the -1): adv = D - 1 - remaining frames;
+    pl_dm11 exits on the dispatch that reads the -1): adv = D - 2 - remaining frames (D68, knockdown_numbers);
     adv_hit_last = the minimum over the 48 defenders, all of them in n["knockdown"].
     Earlier boxes stay null (0x10/0x11 on an airborne defender go to dm_set_down, and
     whether every hit connects as hitstun is not simulated)."""
@@ -649,31 +683,68 @@ def _freeze_numbers(n, fz, ch):
     n["adv_block_last"] = last[0]["adv_block"] if last else None
     if not last:
         return
+    k = knockdown_numbers(n, last[0], ch)
+    if k:
+        n["adv_hit_last"] = last[0]["adv_hit"] = k["adv_hit_last"]["min"]
+        n["adv_hit_last_safe_fall"] = k["safe_fall"]["min"]
+        n["adv_hit_last_tactical_recovery"] = k["tactical_recovery"]["min"]
+        n["knockdown"] = k
+
+
+def knockdown_numbers(n, box, ch):
+    """Knockdown advantage for one box (n["boxes"] entry) whose ATKBOX+0x0D knocks a grounded defender down
+    (KNOCKDOWN_187; dm_set_nml_jmp__536 0x3814E0), or None. knockdown_exit gives D = the defender's dispatch that calls
+    move1_exit_set, counted from the first one after hitstop. As on the hit path (pl_dm01 reads the -1 on dispatch
+    L + 1, pl_dm02 exits on L + 2), the defender acts on the frame after D and the attacker on the frame after its
+    first neutral flip, so adv = D - 2 - remaining, remaining = total - box frame - END_FRAMES - attacker frames played
+    in hitstop (hs_steps). Native harness (D68, 2026-12-03, P2 = Kyo): Ryu shoryuken L/M/H hit +64/+53/+42 = KYO below,
+    dispatch count 106 = knockdown_exit(Kyo). Per defender; the reported value is the minimum over all 48."""
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
     atk = u32(hit, u32(hit, 8) + 16)
-    a = hit[atk + 32 * last[0]["atk"]:atk + 32 * (last[0]["atk"] + 1)]
+    a = hit[atk + 32 * box["atk"]:atk + 32 * (box["atk"] + 1)]
     kind = KNOCKDOWN_187.get(a[0x0D])
-    if kind is None:
-        return
-    rem = n["total"] - last[0]["frame"] - END_FRAMES
-    by = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind) - 1 - rem for d in range(len(NAMES))}
-    qr = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, quick_rise=True) - 1 - rem
+    if kind is None or n.get("total") is None:
+        return None
+    rem = n["total"] - box["frame"] - END_FRAMES - (box.get("hitstop_played") or {}).get("hit", 0)
+    by = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind) - 2 - rem for d in range(len(NAMES))}
+    qr = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, quick_rise=True) - 2 - rem
           for d in range(len(NAMES))}
-    ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind) - 1 - rem for d in range(len(NAMES))}
-    n["adv_hit_last"] = last[0]["adv_hit"] = min(by.values())
-    n["adv_hit_last_safe_fall"] = min(qr.values())
-    n["adv_hit_last_tactical_recovery"] = min(ext.values())
-    n["knockdown"] = {"reaction": {18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
-                      "launch": a[0x0A], "ground_time": a[0x1C] + 8,
-                      "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
-                      "safe_fall": {"min": min(qr.values()), "max": max(qr.values()),
-                                    "grooves": "A N K (def +0x1E6)",
-                                    "input": "two punches on the first pl_dm42 tick (earliest; CPU only on the last)"},
-                      "tactical_recovery": {"min": min(ext.values()), "max": max(ext.values()),
-                                            "grooves": "C P S (def +0x1E7)", "input": "two punches held on landing (pl_dm43 +15)"},
-                      "assumes": "grounded defender, flat ground, every hit connects; adv_hit_last = no option; "
-                                 "versus Sys+0x182 == 0 (training sets other cases); original-MIPS checks "
-                                 "try/session51_wakeup.py, try/session52_quickrise.py"}
+    ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind) - 2 - rem for d in range(len(NAMES))}
+    return {"reaction": {18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
+            "launch": a[0x0A], "ground_time": a[0x1C] + 8,
+            "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
+            "safe_fall": {"min": min(qr.values()), "max": max(qr.values()),
+                          "grooves": "A N K (def +0x1E6)",
+                          "input": "two punches on the first pl_dm42 tick (earliest; CPU only on the last)"},
+            "tactical_recovery": {"min": min(ext.values()), "max": max(ext.values()),
+                                  "grooves": "C P S (def +0x1E7)", "input": "two punches held on landing (pl_dm43 +15)"},
+            "assumes": "grounded defender, flat ground, every hit connects; adv_hit_last = no option; "
+                       "versus Sys+0x182 == 0 (training sets other cases); original-MIPS checks "
+                       "try/session51_wakeup.py, try/session52_quickrise.py"}
+
+
+def knockdown_boxes(n, ch):
+    """D68: moves (not freeze supers) whose boxes knock a grounded defender down: adv_hit of each such box, the move's
+    adv_hit (first box) and adv_hit_last (last new hit) come from knockdown_numbers instead of a hit_back list;
+    adv_counter is null there (a counter hit only changes the list strength, def+0x188, which the chain does not read).
+    n["knockdown"] describes the first knockdown box; its by_defender minimum is the value used."""
+    boxes = n.get("boxes") or []
+    first = None
+    for i, b in enumerate(boxes):
+        k = knockdown_numbers(n, b, ch)
+        if not k:
+            continue
+        b["adv_hit"] = k["adv_hit_last"]["min"]
+        if i == 0:
+            n["adv_hit"], n["adv_counter"] = b["adv_hit"], None
+        if first is None:
+            first = k
+            n["knockdown"] = {**k, "box_frame": b["frame"]}
+    if first is None:
+        return
+    last = [b for b in boxes if b["new_hit"]][-1:]
+    if last:
+        n["adv_hit_last"] = last[0]["adv_hit"]
 
 
 def _box_timeline(ch, trace):
@@ -791,8 +862,8 @@ def _code_driven():
 CODE_DRIVEN = {}
 
 
-def frame_summary(summ, stun, code=None):
-    n = frame_numbers(summ, stun, code)
+def frame_summary(summ, stun, code=None, hs_rec=None):
+    n = frame_numbers(summ, stun, code, hs_rec)
     if not n:
         return None
     r = (f"startup {n['startup']} (community {n['startup_community']}) active {n['active']} recovery {n['recovery']} total {n['total']}"

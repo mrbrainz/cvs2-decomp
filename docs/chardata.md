@@ -54,7 +54,7 @@ Source: SuperCombo Wiki pages for Ryu, Terry and Sagat (wiki.supercombo.gg, read
 - **Damage matches** in Ryu's four moves, so col16 (= level × 100) looks like the normal-play column of atck_level_tbl. Still UNVERIFIED: PLW+0x1DD's writer has not been traced.
 - **Active frames match.** Startup is always ours − 1: the wiki counts the frames *before* the first active frame, and we report the first active frame. This is a convention difference, not a bug. Since D58 (2026-12-02) the export also carries `startup_community` in the wiki's convention, and the text summary shows it as `startup N (community N-1)`.
 - **Recovery** now counts the 2 frames from entering the 0x40 hold record to the first actionable frame. It matches the wiki in 34 of 37 normals (misses: Ryu far LK, Terry far MK, Sagat cl.HP, each off by 1 or 2).
-- **Advantage** = hit_back list length + 1 − remaining attacker frames, from the asm trace. It matches the Terry and Sagat pages exactly for 14 of 20 single-hit normals. The other 6 read 2 higher on the wiki (Terry far MP/cl.MP/far MK, Sagat LK/MK/HK). **The Ryu page reads 2 higher on almost every move.** That is a wiki convention difference, not game data: Ryu cl.LP and Terry cl.LP have identical data (3/4/6, str 0, hitstop row 10, the same 12-frame list), yet the wiki lists +7 vs +5. Ryu far HP (−6 vs 0) remains unexplained.
+- **Advantage** = hit_back list length + 1 − remaining attacker frames, from the asm trace. It matches the Terry and Sagat pages exactly for 14 of 20 single-hit normals. The other 6 read 2 higher on the wiki (Terry far MP/cl.MP/far MK, Sagat LK/MK/HK). **The Ryu page reads 2 higher on almost every move.** That is a wiki convention difference, not game data: Ryu cl.LP and Terry cl.LP have identical data (3/4/6, str 0, hitstop row 10, the same 12-frame list), yet the wiki lists +7 vs +5. Ryu far HP (−6 vs 0) remains unexplained. **D68 (2026-12-03): game data after all.** Hitstop does not freeze records whose frame attribute has bit 0x01 (`hs_char_move`, "Advantage: harness vs export reconciled" above): Ryu cl.LP plays 2 hitstop frames (+7, Terry cl.LP none, +5), far HP 6 (0 = wiki), measured on the native harness.
 - Multi-hit moves (Ryu close HP/far HK/cl.HK, Terry cl.HP) use the first hit's strength and the first active frame, so they don't compare directly.
 - H Shoryuken has no summary. Kind 2 no 2 ends in a 0x80 jump into an airborne loop that ends on landing (code-driven, like L/M via kind 2 no 3), so the frame list alone gives no total. Not handled.
 
@@ -87,7 +87,7 @@ Live definitions, F0 = press frame (the move's animation is set in F0, so its fi
 The same measurement on the native source port (wasm32 slice translated by wasm2c), no emulator: `make -C port fdtest`
 builds the slice and runs `port/tools/fd_harness.py check` (logs and per-flip JSON in try/scratch/d63/check, not
 committed). `port/tools/fd_harness.c` is linked into boot_slice: it plays the P68 menu prefix (port/recomp/p68_fight.pad
-flips < 1800: training, Ryu P1 vs Ryo P2), waits for flip 1950 (P1 first walks at flip ~1923) and 10 neutral flips,
+flips < 1800: training, Ryu P1 vs Kyo P2 (D68: not Ryo), waits for flip 1950 (P1 first walks at flip ~1923) and 10 neutral flips,
 walks P1 to a set gap (P2 pos_x − P1 pos_x), presses the move and writes one JSON line per flip for both players
 (routine bytes, anim_kind/no and record, atk_idx, frm_time, pos_x, vital, +0x14D, +0x153, +0x187, +0x18E, +0x1A4).
 Test aids, as in D12/D59: turbo off (Sys+0x117 = 0); for block, P2's training guard mode Sys+0x12E[1] = 3.
@@ -112,11 +112,50 @@ Definitions are D12's (F0 = the frame the move's anim is set; startup, active, t
 
 - **All equal to D12** (far HP and L shoryuken on whiff, hit and block). M and H have no D12 live value; their net
   numbers equal the export's.
-- Defender, same runs (stun = flips from contact to the dummy's first neutral flip; advantage = its first actionable
-  frame − the attacker's): far HP hit and block both stun 38, **+1**; shoryuken block stun 38, **−18 / −29 / −40**
-  (L/M/H); shoryuken hit is a knockdown (dm_kind 18, stun 121). Damage on hit 1470 / 1680 / 1785 / 1995, chip on
-  block 210 / 223 / 249 (C groove, training). The export's `adv_hit`/`adv_block` read −6 for far HP and −19 / −30 /
-  −41 for the shoryukens: not reconciled here (D68).
+- Defender, same runs (stun = flips from contact to the dummy's first neutral flip): far HP hit and block stun 38;
+  shoryuken block stun 38; shoryuken hit is a knockdown (dm_kind 18, stun 121). Damage on hit 1470 / 1680 / 1785 /
+  1995, chip on block 210 / 223 / 249 (C groove, training). D63 first reported advantage as defender's first neutral
+  flip − attacker's (+1 far HP, −18 / −29 / −40 shoryuken block); D68 corrects the attacker side by one frame, below.
+
+### Advantage: harness vs export reconciled (D68, 2026-12-03)
+- **The dummy (P2) in the P68 prefix is Kyo, not Ryo** (port/recomp/README.md said Ryo). Its damage animations are
+  Kyo's: get-up 1/25 at anim + 0x2494, six 4-frame records (Ryo's 1/25 is at 0x1EEC, five 5-frame records), and the
+  knockdown lasts knockdown_exit(Kyo) = 106 dispatches (Ryo 107). Hitstun/blockstun lists are the same for every
+  defender, so D63's numbers stand.
+- **When each side can act.** Attacker: `pl_suki_move` 0x29A010 calls `pl_to_normal` 0x2726C0 on the frame it sees
+  frm_flags < 0, which checks no input, so the attacker acts on the frame *after* its first neutral flip. Measured:
+  after far HP whiff (total 37) a single LP press on frame 36 or 37 is dropped and on frame 38 starts 3/1
+  (try/scratch/d68/press_*). Defender: `pl_move1_exit` 0x26F3F0 (routine 1/1/2, set by move1_exit_set on the frame
+  before) runs escape/throw/attack/guard checks before `pl_to_normal`, so it acts *on* its first neutral flip.
+  advantage = defender's first neutral flip − (attacker's + 1) (`fd_harness.py summary`).
+- **Hitstop does not freeze every record.** `pl_move0` 0x268620 spends each hitstop frame in `hs_char_move`
+  0x1A3090, which runs `pl_char_move` when the current record's `frame_attr[1]` has bit 0x01 (`frame_attr` = hit file
+  + u32[0] + PL_FRAME[0x0A] × 4, set per record by `char_set3` 0x1A33C0; not the record flag byte). Ryu far HP's
+  records 3 and 4 use attribute 4 (`00 01 00 00`): 1 + 4 ticks and the step into record 5 play during the 14 hitstop
+  frames, record 5 (attribute 0) holds for the remaining 8: the 6/8 split D63 measured. The export assumed every
+  normal freezes for the whole hitstop; `fd_timing.hs_steps` now counts these frames per box (hitstop from
+  `hs_timer_tbl` 0x381450 by ATKBOX+0x10, rows 0..31 = lv on both sides), exported as `hitstop_played`.
+- **Knockdowns** use `knockdown_numbers` (D − 2, convention above) for every box whose ATKBOX+0x0D knocks a grounded
+  defender down, not only the freeze supers: move `adv_hit` = minimum over the 48 defenders, `knockdown.by_defender`
+  per defender, `adv_counter` null.
+
+| case | harness | export before | export now |
+|---|---|---|---|
+| far HP hit / block | 0 / 0 | −6 / −6 | **0 / 0** (6 frames played) |
+| cl.LP hit / block (3/0) | +7 / +7 | +5 / +5 | **+7 / +7** (2 played) |
+| cr.LP hit (3/12) | +7 | +5 | **+7** |
+| cr.MP hit (3/13) | +6 | +4 | **+6** |
+| cl.HP hit (3/4) | −8 | −8 | −8 (none played) |
+| shoryuken L/M/H block | −19 / −30 / −41 | −19 / −30 / −41 | −19 / −30 / −41 |
+| shoryuken L/M/H hit (on Kyo) | +64 / +53 / +42 | −19 / −30 / −41 (hitstun) | **KYO +64 / +53 / +42**; min over defenders +60 / +49 / +38 |
+
+All equal; `make -C port fdtest` now also checks far HP hit/block, cl.LP hit and the three shoryuken blocks against
+these advantages. Export (2,804 moves): timing unchanged; advantage changes on 860 moves: 671 with records played in
+hitstop (41 characters; 430 of them +2, up to +14), 208 knockdown moves, and the six Yuri / Orochi Iori freeze supers'
+`adv_hit_last` −1 (convention). Wiki effects: Terry far MP, cl.MP, far MK and Sakura st.LP / cr.LP were the "2-frame
+residue" (+2 on SuperCombo); they now match. Ryu cl.LP is now +7, the wiki's value. Sakura far HP moves −1 → +1
+against a wiki value that matched before (not measured; Sakura is not reachable from the P68 prefix); Sagat LK/MK/HK
+keep their residue (no attribute bit).
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
@@ -143,7 +182,7 @@ The self-loop hold rule gives correct numbers for these characters (no systemati
 - **Guile far HP recovery (14 vs 18): not in the game.** `pl03_nml_p00` → `pl_atck_move` (step 1) is the plain path: no code extends the frame list. The wiki's 18 contradicts its own +4 (21-frame stun, the same model that matches 48/52 normals gives 0 with 18), so the wiki row is internally inconsistent. Model unchanged.
 - **Shoryuken / no-total moves: code-driven air arc.** `pl00_sp00` vel (L 4/5, M 6/7, H 8/9 × 0x10000), acc −0x8000/−0x6000. `sp01` waits for a record with frm_03 == 0. `sp02` runs `pl_rate_add` until vel_x == 0. `sp03` runs `pl_rate_add_y` until `land_pos_ck`, then `pl_char_set(2, 3 + str)` + `pl_char_move` in the same frame. `pl_suki_move` (step 4) exits on frm_flags < 0. Frame-step sim (`syoryu_total`): L 5/14/29, total 47, −19 (wiki 4/14/29, 47, −19); M 5/16/38, 58, −30 (wiki 4/16/39, 59, −30); H 5/18/47, 69, −41 (wiki 4/19/47, 70, −41). Block advantage is exact for all 3. Same handler (sp0 table = 4 steps + `pl_suki_move`, landing anim 2/(3 + str)) in Ken `pl01_sp00` (vel L 4/5, M 7.5/7.5, H 11/10; H also spawns pls01), Akuma `pl0d_sp000`, Evil Ryu `pl0f_sp000`, Shin Akuma `pl2d_sp000` (Ryu's speeds), all with acc −0x8000/−0x6000; now in `CODE_DRIVEN` (session 27). Sim: Ken 3/18/24 44 −18, 3/24/32 58 −32, 3/30/39 71 −45 hit / −54 block (later box); Akuma and Evil Ryu 3/16/28 46 −20, 3/18/37 57 −31, 3/20/46 68 −42; Shin Akuma 42/53/64 −16/−27/−38. Wiki check (built-in browser, 2026-10-24): startup (+1 convention), active, recovery and total match for every version of Ken, Akuma and Shin Akuma. The wiki's block advantage matches one of our per-box values exactly, but not always the same box: Ken L −18 (only hit), M −32 (1st box; our last −28), H −41 (last box; 1st −54, str 10 boxes); Akuma −18/−29/−40 and Shin Akuma −14/−25/−36 = the 2nd box (frame 5), not the 1st (−20/…) or the last (frame 9: −14/…). So the wiki's block numbers seem to come from whichever hit actually connected when it was measured (UNVERIFIED; on block, a later box may whiff once the attacker has risen past the defender). Evil Ryu's page doesn't add up (L 2+16+26 = 44, M total 47 < recovery 37, H 48/70), so it's ignored; the code is the same as Akuma's. Sakura/Dan/others' DP-type moves still unhandled.
 - **Multi-hit and per-box advantage.** Re-hit rule: `pl_ck_sub` (dm.c) skips a box while def+0x19D == ATKBOX+0x0E. `damage_set` stores 0x0E & 0x7F (so bit 0x80 = can always re-hit), and `hit_type_clr` clears it on any attacker frame without a box. framedata now emits `boxes` (each box change: first frame, ATK, new_hit, adv if that box connects first), `hits` and `adv_*_last`. Checks: Ryu cl.HP / far HK = 1 hit with a box change (wiki "1200/1000", single entries), Ryu cl.HK 2 hits, last +2 (wiki "500+900", +2), Guile cr.HK last block +8 (wiki +8), Terry cl.HP last 0 (wiki +2 = the residue below). Guile far MP 2nd box −1 (wiki +2: wiki row inconsistent, see the Guile/Sakura/Cammy section), Cammy far HP 2nd box +7 (wiki +9).
-- **2-frame residue: not in the data.** Residue and clean moves differ only in damage level, with identical ATKBOX bytes (str, hitstop, 0x0E group, kind) and frame timing: Sakura st.LP vs Terry cl.LP (`02 00 05 … 0a` vs `04 00 05 … 0a`, both 2/4/x jabs with a 0x80/0x40 end), and the same holds for Sagat LK vs Sagat LP. The `pl_rensya` rapid-fire window (record byte 3 < 0, read by `pl_atck_move`) doesn't line up: Terry's jabs have it and match, Terry far MP has none and shows the residue. The game data can't produce a 2-frame difference between these pairs, so the residue is on the measurement side (wiki pages/editors). Model unchanged.
+- **2-frame residue: not in the data.** (D68: wrong for Terry far MP / cl.MP / far MK and Sakura st.LP / cr.LP: those records have frame attribute bit 0x01 and play 2 hitstop frames, so they now match the wiki; Terry cl.HK, cr.MP, cr.HP, cr.MK, cr.HK also moved +2 and were not rechecked against the wiki (UNVERIFIED); Sagat LK/MK/HK keep the residue. The attribute is in `frame_attr`, not the ATKBOX bytes compared here.) Residue and clean moves differ only in damage level, with identical ATKBOX bytes (str, hitstop, 0x0E group, kind) and frame timing: Sakura st.LP vs Terry cl.LP (`02 00 05 … 0a` vs `04 00 05 … 0a`, both 2/4/x jabs with a 0x80/0x40 end), and the same holds for Sagat LK vs Sagat LP. The `pl_rensya` rapid-fire window (record byte 3 < 0, read by `pl_atck_move`) doesn't line up: Terry's jabs have it and match, Terry far MP has none and shows the residue. The game data can't produce a 2-frame difference between these pairs, so the residue is on the measurement side (wiki pages/editors). Model unchanged.
 
 ### More DP-type handlers and jump normals (2026-10-25, session 28; asm/C traces, wiki = SuperCombo read in the built-in browser)
 Same conventions: our startup = wiki + 1; block advantage per box (`boxes`). Frame-step sims in tools/framedata.py; each `_Anim` sim now also reports the last frame with an attack box (`act_end`, record byte 9), because a box record held in the air lasts longer than its frame count. No existing code-driven move changed from this.
@@ -300,7 +339,7 @@ Fresh baseline: `try/framedata_session51_baseline.json` (2,804 moves). Result: *
 
 dm_rate_set uses dm_bound_tbl 0x3C7E80[ATKBOX+0x0A][fall/bounce] → dm_vector_tbl 0x3C7FB0. psyco_set (dm_dpsy) only sets +0x195 = 2 (colour), which pl_dm4x never reads.
 
-**Convention.** pl_dm11 exits on the dispatch that reads the list's −1, so a hit_back list of length L exits on dispatch L+1. A knockdown that exits on dispatch D therefore stands in for hitstun D − 1: adv = D − 1 − remaining (remaining = total − box frame − END_FRAMES, as for every move). Hitstop is symmetric on hit (session 50).
+**Convention (corrected D68).** On the hit path pl_dm01 reads the list's −1 on dispatch L+1 and pl_dm02 calls move1_exit_set on L+2, so a knockdown that exits on dispatch D stands in for hitstun D − 2: adv = D − 2 − remaining (remaining = total − box frame − END_FRAMES; `fd_timing.knockdown_numbers`). The earlier D − 1 used the guard path's exit (pl_dm11 exits on L+1) and read 1 high; the native harness measures Ryu shoryuken hit on Kyo at +64/+53/+42 = D 106 − 2 − remaining (D68 below). Hitstop is symmetric on hit (session 50).
 
 **Verified on the original MIPS.** `try/session51_wakeup.py` runs pl_dm40..45, dm_rate_set, pl_jump_sub/pl_rate_add(_x/_y), land_pos_ck/set and move1_exit_set on tools/ee_interp.py. pl_char_set/move are hooked to framedata `_Anim`; down_esc_ck returns 0; sound and effect calls are no-ops. It agrees with `framedata.knockdown_exit` for all 48 defenders × both kinds (96/96). For Ryu, dm_down exits on dispatch 92: 33 falling, 6 bounce timer, 19 bounce, 8 on the ground, 25 get-up. dm_dpsy (launch 0x10) is one dispatch later for every defender. The spread across defenders (88–101) comes from get-up anim lengths.
 
