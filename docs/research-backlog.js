@@ -258,25 +258,25 @@
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
    },
    {
-    "id": "D70",
-    "order": 224,
+    "id": "D71",
+    "order": 225,
     "phase": "T3",
     "size": "M",
     "status": "Ready",
     "depends": [
-     "D69"
+     "D70"
     ],
     "row": "Data / Frame data",
     "read": [
-     "docs/chardata.md (Wiki comparison after D68 (D69))",
+     "docs/chardata.md (Stored wiki table and fresh comparison (D70))",
      "port/tools/fd_harness.py",
      "port/recomp/p68_fight.pad"
     ],
-    "title": "Settle the D69 UNVERIFIED rows: fresh SuperCombo read and a harness on other attackers",
-    "description": "D69 rebuilt the wiki comparison from recorded counts because SuperCombo could not be re-read (bot check; browser access needs the user's OK). Open: Terry close HK, cr.MP, cr.HP, cr.MK, cr.HK (+2 from frame attribute 4), Sakura far HP (-1 -> +1), Sagat MK/HK (1 off the second hit), and the unmeasured Ryu normals that moved +2. Re-read the six pages (with the user's browser permission, or the user pastes the tables), store the values in a tracked file so later checks need no re-read, and add a menu prefix to fd_harness that selects another attacker (Terry or Sakura) to measure at least one of these moves.",
-    "done_when": "Each D69 UNVERIFIED row is either matched against a stored wiki value or measured on the harness, and docs/chardata.md has per-character counts.",
+    "title": "Timing residue vs the stored wiki normals, measured on a non-Ryu harness attacker",
+    "description": "D70 left 11 normals whose advantage equals the wiki but whose startup/recovery do not: Ryu far LK, Terry far MK and cr.HK, Sagat cl.HP and cr.HK, Guile far HP, cl.MP and cr.LP, Sakura far HP, Cammy cl.LK and cl.HK (python3 tools/framedata_wiki.py OUT.json). Add a menu prefix to fd_harness that selects another attacker (the P68 prefix only reaches Ryu vs Kyo), measure the residue moves on the native harness and decide per move whether the export or the wiki is off; fix the export only where the harness disagrees with it.",
+    "done_when": "Each residue move is measured on the harness (or the reason it cannot be is recorded), the export agrees with every measurement, and docs/chardata.md says which wiki rows are off.",
     "note": "",
-    "origin": "D69 close-out, 2026-12-03."
+    "origin": "D70 close-out, 2026-12-03."
    }
   ],
   "completed_ids": [
@@ -337,7 +337,8 @@
    "D63",
    "D67",
    "D68",
-   "D69"
+   "D69",
+   "D70"
   ]
  },
  "archive": "archive/research-backlog-done.js"

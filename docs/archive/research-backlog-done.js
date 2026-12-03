@@ -1106,5 +1106,26 @@
   "done_when": "docs/chardata.md has the updated match counts per character and each new mismatch is either measured or marked UNVERIFIED with the record attributes involved.",
   "note": "2026-12-03 Done (Opus 5.5): wiki pages could not be re-read (SuperCombo bot check refuses fetches; browser access not granted), so the comparison was rebuilt from the recorded checks (session-34 export = pre-D68 export for all 108 normals). Ryu table rows 1/4 -> 4/4; Terry+Sagat 14/20 -> 17/20 (fewer if any of Terry cl.HK, cr.MP, cr.HP, cr.MK, cr.HK, moved +2, was compared: UNVERIFIED); Guile+Sakura+Cammy 48/52 -> 50/52 (49 if Sakura far HP was the compared st.HP). Ryu close MK +1 (5 played), far LP +7, far MK +2 measured on the harness = export. Sagat LK residue = its second hit; MK/HK 1 off. Fresh wiki read + non-Ryu harness -> D70. docs/chardata.md D69.",
   "origin": "D68 close-out, 2026-12-03."
+ },
+ {
+  "id": "D70",
+  "order": 224,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D69"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Wiki comparison after D68 (D69))",
+   "port/tools/fd_harness.py",
+   "port/recomp/p68_fight.pad"
+  ],
+  "title": "Settle the D69 UNVERIFIED rows: fresh SuperCombo read and a harness on other attackers",
+  "description": "D69 rebuilt the wiki comparison from recorded counts because SuperCombo could not be re-read (bot check; browser access needs the user's OK). Open: Terry close HK, cr.MP, cr.HP, cr.MK, cr.HK (+2 from frame attribute 4), Sakura far HP (-1 -> +1), Sagat MK/HK (1 off the second hit), and the unmeasured Ryu normals that moved +2. Re-read the six pages (with the user's browser permission, or the user pastes the tables), store the values in a tracked file so later checks need no re-read, and add a menu prefix to fd_harness that selects another attacker (Terry or Sakura) to measure at least one of these moves.",
+  "done_when": "Each D69 UNVERIFIED row is either matched against a stored wiki value or measured on the harness, and docs/chardata.md has per-character counts.",
+  "note": "2026-12-03: done. Six pages re-read in Chrome (user's OK), ground normals stored in tools/framedata_wiki.tsv (100 rows); tools/framedata_wiki.py compares an export (test_framedata_wiki.py). Advantage equal 98/100 (Ryu 18/18, Terry 18/18, Sagat 13/13, Guile 17/18, Sakura 15/15, Cammy 17/18; left Guile far MP and Cammy far HP, both known). All D69 UNVERIFIED rows equal the stored wiki values, so no harness prefix was needed (moved to D71 with the timing residue). docs/chardata.md D70 section.",
+  "origin": "D69 close-out, 2026-12-03."
  }
 ];
