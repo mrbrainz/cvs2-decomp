@@ -5,14 +5,17 @@
   python3 port/tools/fd_harness.py check --bin BIN --out DIR      # the D63 set against the D12 live check
   python3 port/tools/fd_harness.py summary FILE.jsonl --kind K --no N
 
-Boots with the P68 script's menu prefix (port/recomp/p68_fight.pad, flips < 1800: training, Ryu P1 vs Ryo P2), then
+Boots with the P68 script's menu prefix (port/recomp/p68_fight.pad, flips < 1800: training, Ryu P1 vs Kyo P2), then
 the harness walks P1 to --dist (P2 pos_x - P1 pos_x), presses the input and records one JSON line per flip.
 Definitions are the D12 live check's (docs/chardata.md): F0 = the frame the move's animation is set (first flip whose
 P1 anim_kind/anim_no is the move's); a row f >= 1 is the state after frame F0 + f - 1, so a flip k flips after F0's
 is frame k + 1. startup = first frame with atk_idx != 0; active = first to last such frame (before actionable);
 total = the frame after pl_to_normal / pl_to_sit, i.e. the first flip with W+4..6 = 1/0/0 counted the same way.
 On contact: freeze = attacker frames lost to hitstop (see frozen()); D12 is compared net of them; stun = defender frames from the first flip in
-routine_1 1 (damage/guard) to its first neutral flip; advantage = defender's first actionable frame - attacker's.
+routine_1 1 (damage/guard) to its first neutral flip; advantage = defender's first actionable frame - attacker's (D68):
+the defender's is its first neutral flip (pl_move1_exit 0x26F3F0 checks throw/attack/guard input on that frame before
+pl_to_normal), the attacker's is the frame after its first neutral flip (pl_suki_move 0x29A010 -> pl_to_normal
+0x2726C0 checks none; after far HP whiff a single LP press at frame 37 = total is dropped, at 38 it starts 3/1).
 """
 import argparse
 import concurrent.futures
@@ -35,6 +38,10 @@ NUMPAD = {'1': DOWN | LEFT, '2': DOWN, '3': DOWN | RIGHT, '4': LEFT, '5': 0, '6'
 
 # D12 live check (docs/chardata.md, PCSX2, 2026-11-23): startup/active/total on whiff, Ryu
 D12 = {(3, 5): (8, 10, 37), (2, 0): (5, 14, 47)}
+# D68: advantage measured here (2026-12-03), equal to framedata.py export adv_hit/adv_block once hs_steps (fd_timing.py)
+# counts the attacker records hs_char_move plays during hitstop
+ADV = {'far HP hit': 0, 'far HP block': 0, 'close LP hit': 7, 'L shoryuken block': -19, 'M shoryuken block': -30,
+       'H shoryuken block': -41}
 CASES = [  # name, kind, no, input, dist (None = round-start gap), guard
     ('far HP whiff', 3, 5, '5+HP', None, False),
     ('far HP hit', 3, 5, '5+HP', 'near', False),
@@ -46,6 +53,7 @@ CASES = [  # name, kind, no, input, dist (None = round-start gap), guard
     ('M shoryuken block', 2, 1, '6,2,3+MP', 'close', True),
     ('H shoryuken hit', 2, 2, '6,2,3+HP', 'close', False),
     ('H shoryuken block', 2, 2, '6,2,3+HP', 'close', True),
+    ('close LP hit', 3, 0, '5+LP', 'close', False),
 ]
 DISTS = {'near': 90, 'close': 40}         # P2 pos_x - P1 pos_x; 'near' must stay outside close-HP range
 
@@ -62,7 +70,7 @@ def encode(inp):
         m = NUMPAD[parts[0]] if parts[0] in NUMPAD else 0
         for b in parts[1:] if parts[0] in NUMPAD else parts:
             m |= int(b, 16) if b.startswith('0x') else BUTTONS[b]   # a raw mask: 5+0x8000
-        out.append('%x%s' % (m, rep))
+        out.append('%02x%s' % (m, rep) if rep else '%x' % m)   # '00x3': strtoul(16) would read '0x3' as 3
     return ','.join(out)
 
 
@@ -136,7 +144,7 @@ def summary(rows, kind, no):
                         'dm_kind': contact['p2']['dmk'], 'damage': rows[0]['p2']['vit'] - min(r['p2']['vit'] for r in move),
                         'def_actionable': fr(d_end) if d_end else None,
                         'stun': (d_end - contact['flip']) if d_end else None,
-                        'advantage': (fr(d_end) - s['total']) if d_end and s['total'] else None}
+                        'advantage': (fr(d_end) - (s['total'] + 1)) if d_end and s['total'] else None}
     return s
 
 
@@ -162,10 +170,12 @@ def check(binary, out, jobs=3):
                 verdict, bad = 'NO %s' % ('GUARD' if guard else 'HIT'), bad + 1
             elif not want_contact and s['contact'] is not None:
                 verdict, bad = 'CONNECTED', bad + 1
-            elif ref:
-                verdict = 'equal' if got == ref else 'DIFFERS'
-                bad += got != ref
-        s.update(case=name, kind=kind, no=no, d12=ref, verdict=verdict)
+            elif ref or name in ADV:
+                adv = s['contact'] and s['contact']['advantage']
+                ok = (not ref or got == ref) and (name not in ADV or adv == ADV[name])
+                verdict = 'equal' if ok else 'DIFFERS'
+                bad += not ok
+        s.update(case=name, kind=kind, no=no, d12=ref, adv_ref=ADV.get(name), verdict=verdict)
         print(json.dumps(s), flush=True)
     return bad
 
@@ -197,7 +207,7 @@ def main(argv=None):
         print(json.dumps(summary(load(a.file), a.kind, a.no)))
     else:
         bad = check(a.bin, a.out)
-        print('fd_harness check: %s' % ('all equal to D12' if not bad else '%d case(s) differ' % bad))
+        print('fd_harness check: %s' % ('all equal (D12 timing, D68 advantage)' if not bad else '%d case(s) differ' % bad))
         return 1 if bad else 0
     return 0
 

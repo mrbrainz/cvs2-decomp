@@ -390,7 +390,7 @@ the rendered output. Trace and log files stay under ignored `try/scratch/`.
 
 `port/recomp/p68_fight.pad` is the P27 boot script plus 42 fight presses from flip 1800 to 2517 (walk
 forward/back, crouch, jump, Square/Cross/Triangle/Circle, crouching attacks). It has no port fields, so both pads
-receive the same input and both fighters move. The script selects **Ryu (P1) vs Ryo (P2), both C-Groove, training
+receive the same input and both fighters move. The script selects **Ryu (P1) vs Kyo (P2; D68: P2's damage animations are Kyo's, e.g. get-up 1/25 at anim + 0x2494; earlier notes said Ryo), both C-Groove, training
 mode** (`TrainingControll`/`training_disp` run, timer shows infinity) on stage TU **st05** (glacier ice field with
 a seal; the stage's display name is UNVERIFIED). The fight scene starts at flip 1773.
 

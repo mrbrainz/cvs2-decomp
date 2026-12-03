@@ -62,6 +62,17 @@ HIT_BACK_KIND = 0x3C71B0  # s8[63][2]: (hit, guard) -> hit_back_tbl row, indexed
 HIT_BACK_TBL = 0x3C7DB0   # u32[52] -> s16 per-frame pushback lists, -1 terminated
 
 
+HS_TIMER_TBL = 0x381450   # u8[35][4]: (hit attacker, hit defender, guard attacker, guard defender) per ATKBOX+0x10
+
+
+def hitstop(lv, guard):
+    """Attacker hitstop for ATKBOX+0x10 = lv (hs_timer_set src/dm.c: row lv, +2 when def+0x187 is guard; lv < 0 = none).
+    Rows 0..31 are (lv, lv, lv, lv); 32..34 differ (32 guard 4, 33 guard 31, 34 defender-only 12)."""
+    if lv < 0:
+        return 0
+    return elf_u32(HS_TIMER_TBL + 4 * lv) >> (16 if guard else 0) & 0xFF
+
+
 @functools.lru_cache(None)
 def stun_tables():
     """Stun frames per ATKBOX+0x09 value: (hit, guard). pl_dm01/pl_dm11 run hit_back_sub

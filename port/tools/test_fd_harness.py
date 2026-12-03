@@ -25,6 +25,7 @@ class Encode(unittest.TestCase):
         self.assertEqual(fd.encode('6,2,3+LP'), '20,40,8060')
         self.assertEqual(fd.encode('5+HP'), '800')
         self.assertEqual(fd.encode('6*3,5+0x8000'), '20x3,8000')
+        self.assertEqual(fd.encode('5*35,5+LP'), '00x35,8000')   # not '0x35' (strtoul base 16 reads it as 0x35)
 
 
 class Summary(unittest.TestCase):
@@ -49,7 +50,7 @@ class Summary(unittest.TestCase):
         self.assertEqual((s['startup'], s['active'], s['total'], s['freeze']), (2, 3, 6, 2))
         c = s['contact']
         self.assertEqual((c['frame'], c['guarded'], c['damage'], c['def_actionable'], c['stun'], c['advantage']),
-                         (2, False, 10, 8, 6, 2))
+                         (2, False, 10, 8, 6, 1))   # attacker acts the frame after its neutral flip (D68)
 
     def test_move_never_set(self):
         self.assertIn('error', fd.summary(rows([(p(NEUTRAL), p(NEUTRAL))]), 3, 5))
