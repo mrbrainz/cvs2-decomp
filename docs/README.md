@@ -3,6 +3,7 @@
 | Path | Contents |
 |---|---|
 | HISTORY.md, archive/ | Session handoffs; dated older history and completed tickets |
+| ownership.md | Full file lists for the CONTEXT.md Ownership rows |
 | backlogs.html, *-backlog.js, matching-roadmap.js, tech-debt.js, backlog-workflow.md | Backlog board and ticket data (`tools/backlog.mjs`) |
 | TECH_DEBT.md | Tech-debt notes |
 | parallel-matching.md, matching-worker.md, scratch-lifecycle.md | Matching workflow, worker brief, scratch policy |
