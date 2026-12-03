@@ -9,7 +9,9 @@ a library from a plugin. Plugins are installed, removed, enabled and disabled by
 app, port backlog); the player only reads what the launcher wrote. Nothing in a plugin is committed if it is derived
 from the disc (texture packs live outside the repo, see docs/hd-pipeline.md).
 
-The older P26 `plugin.toml` loader (port/shims/host_plugin.c, native slice runtime) is not used by `cvs2`.
+`plugin.json` is the only plugin manifest format. The P26 `plugin.toml` loader and native plugin libraries were retired
+(TD-112, 2026-12-03); port/shims/host_plugin.c keeps only the in-process hook dispatcher (frame, render scale,
+texture upload, file open / VFS overlay, HLE override, input) for built-in plugins of the native slice runtime.
 
 ## Where they live
 

@@ -162,34 +162,11 @@ int main(void) {
     sceClose(fd);
     assert(strcmp(readbuf, "OVERLAY_REPLACED") == 0);
 
-    /* 7. Manifest-only plugin loading test */
-    mkdir("test_manifest_plugin", 0755);
-    FILE *f_manifest = fopen("test_manifest_plugin/plugin.toml", "w");
-    assert(f_manifest);
-    fputs("[plugin]\n"
-          "name = \"hires_pack\"\n"
-          "version = \"1.2.0\"\n"
-          "order = 10\n"
-          "type = \"manifest\"\n"
-          "\n"
-          "[render]\n"
-          "render_scale = 2.0\n"
-          "\n"
-          "[vfs]\n"
-          "virtual = \"textures/ps2\"\n"
-          "host = \"textures_hd\"\n", f_manifest);
-    fclose(f_manifest);
-
-    assert(port_plugin_load_manifest("test_manifest_plugin/plugin.toml"));
-    assert(port_plugin_scale_get() == 2.0f);
-
     /* Clean up temporary test files */
     unlink("test_vfs_root/sample.txt");
     unlink("test_vfs_overlay/sample.txt");
-    unlink("test_manifest_plugin/plugin.toml");
     rmdir("test_vfs_root");
     rmdir("test_vfs_overlay");
-    rmdir("test_manifest_plugin");
 
     port_plugin_system_shutdown();
     printf("test_host_plugin: OK\n");

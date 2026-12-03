@@ -100,6 +100,8 @@ The 16,062 differing bytes in `SLUS_202.46` are located across 36 contiguous clu
 
 ## 4. Architectural Recommendation: Modular Plugin Design
 
+> **Superseded (TD-112, 2026-12-03):** `plugin.toml` and native plugin libraries were retired. Plugins are data only, with a `plugin.json` manifest (docs/plugins.md); a gameplay pack (P147) carries its tables and patches as data that the player applies through built-in hooks. The sketch below is kept for the RE addresses.
+
 Using the versioned plugin ABI introduced in **P26** (`port/include/port_plugin.h`), Capcom vs SNK 2 Pro can be delivered entirely as a clean, non-destructive **Plugin** without modifying the user's vanilla disc files or requiring an ISO patcher:
 
 1. **Manifest (`plugin.toml`)**:

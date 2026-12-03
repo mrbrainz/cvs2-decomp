@@ -3,14 +3,10 @@
 
 /* CVS2 Port Plugin Architecture (P26)
  *
- * Provides a versioned C ABI and hook system for plugins, texture packs,
- * VFS overlays, and function overrides.
- *
- * Supports:
- * - Manifest-only plugins (plugin.toml): texture packs, data patches, VFS overlays.
- * - Native plugins (.dylib / .so / .dll): optional compiled code hooks.
- * - PSP tier: data overlays only (no native dylibs).
- * - Desktop tiers (macOS / Linux / Windows): full manifest + native support.
+ * In-process hook dispatcher for built-in plugins: frame, render scale,
+ * texture upload, file open (VFS overlays), HLE overrides and input.
+ * Plugins on disk are data only: plugin.json manifests (docs/plugins.md).
+ * No manifest loading or native library loading here (TD-112).
  */
 
 #include <stddef.h>
@@ -44,19 +40,17 @@ typedef const char *(*PortFileOpenHookFn)(void *user_data, const char *path);
 typedef void *(*PortHleOverrideHookFn)(void *user_data, const char *func_name, uint32_t guest_addr);
 typedef uint32_t (*PortInputHookFn)(void *user_data, int port, uint32_t buttons);
 
-/* Plugin descriptor loaded from manifest or native module */
+/* Built-in plugin descriptor */
 typedef struct PortPluginInfo {
     char        name[64];
     char        version[32];
     int         api_version;
     int         order;          /* execution order: lower runs earlier */
-    bool        is_native;      /* true if backed by dylib/so/dll */
     char        vfs_root[256];  /* optional VFS overlay directory path */
     float       scale_factor;   /* optional default render scale factor */
-    void       *handle;         /* dlopen handle if native */
 } PortPluginInfo;
 
-/* C ABI for native plugins */
+/* API handed to built-in plugin init functions */
 typedef struct PortPluginAPI {
     int api_version;
 
@@ -70,10 +64,6 @@ typedef struct PortPluginAPI {
     void (*log)(const char *fmt, ...);
 } PortPluginAPI;
 
-/* Entry point expected from native plugins:
- * bool port_plugin_init(const PortPluginAPI *api);
- * void port_plugin_shutdown(void);
- */
 typedef bool (*PortPluginInitFn)(const PortPluginAPI *api);
 typedef void (*PortPluginShutdownFn)(void);
 
@@ -81,11 +71,7 @@ typedef void (*PortPluginShutdownFn)(void);
 bool port_plugin_system_init(void);
 void port_plugin_system_shutdown(void);
 
-/* Load plugins from directory or manifest file */
-bool port_plugin_load_dir(const char *dir_path);
-bool port_plugin_load_manifest(const char *manifest_path);
-
-/* Register built-in native plugin */
+/* Register a built-in plugin */
 bool port_plugin_register_builtin(const PortPluginInfo *info, PortPluginInitFn init_fn, PortPluginShutdownFn shutdown_fn);
 
 /* Dispatchers invoked by host engine */
