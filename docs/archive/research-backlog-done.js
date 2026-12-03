@@ -1029,6 +1029,25 @@
   "origin": "User, 2026-12-02: follow-up from D61."
  },
  {
+  "id": "D63",
+  "order": 218,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/README.md (parity harness P158/P176, P68 script)",
+   "docs/native-port.md",
+   "docs/chardata.md (D12 live check)"
+  ],
+  "title": "Frame-data harness on the native build: one move vs a standing dummy, per-frame record",
+  "description": "On the native wasm build (the P68 scripted-fight parity harness), put a chosen character in training against a standing dummy (guard off, or guard all for block), inject one move (kind, no, strength, airborne) and record per frame: animation record (kind/no/frame index), attack box index, freeze bytes (+0x1A4, opp +0x14D), the actionable frame (pl_to_normal / pl_to_sit entry) and the defender's hitstun/blockstun. Definitions as the D12 live check: startup = first frame with atk_idx != 0, total = the frame after pl_to_normal/pl_to_sit. Output one JSON line per frame.",
+  "done_when": "`make -C port <target>` builds the harness; it measures Ryu 5HP and Ryu Shoryuken (2/0..2) on hit and on block, and those numbers equal the D12 live check in docs/chardata.md.",
+  "note": "2026-12-03 (opus-5.5): done. `make -C port fdtest` builds the wasm32 slice with port/tools/fd_harness.c (PORT_FD*: walk P1 to a gap, press, one JSON line per flip) and runs port/tools/fd_harness.py check: Ryu far HP (3/5) and Shoryuken L (2/0) on whiff, hit and block equal the D12 live check (8/10/37, 5/14/47) net of the attacker's hitstop-frozen frames (8, 14); M/H (2/1, 2/2) net 5/16/58 and 5/18/69 = the export. Block = training guard mode Sys+0x12E[1] = 3 (8..12 also guard cancel; D59's 8 counter-hit P1); holding back on port 1 did not guard. Hitstop is not a 1:1 freeze (far HP: +0x14D 14, record holds 8). Advantage vs the export's adv_hit/adv_block differs: D68. docs/chardata.md 'Native harness (D63)'. Earlier: 2026-12-02 groundwork (opus-5.5, read only; waits on the Port / Game slice / build row, held by the coordinator for D48, user: wait): the P27/P68 pad prefix (port/tools/p27_boot_to_fight.pad, port/recomp/p68_fight.pad) reaches training Ryu (P1) vs Ryo (P2) natively, fight scene at flip 1773 (port/recomp/README.md 'First fight loop'); port/tools/boot_slice.c already has the hooks a harness needs: port_on_input (scripted_pad, PORT_BOOT_PAD per-port masks) for move injection on port 0, and port_on_flip (parity_on_flip, test_hp_on_flip writes PLW slots at player_work + 0x5D0*slot) for per-frame recording; no src/ change needed. Plan: PORT_FD_* env in a new port/tools module linked into boot_slice: record P1/P2 routine bytes (W+4..7: neutral 1/0/0/x = actionable, D12), anim record + atk_idx (PL_FRAME byte 9), +0x1A4, opp +0x14D, defender damage state per frame as JSON lines; block = P2 holds back on port 1; contact distance set by writing P2's x position before injection (test aid, like PORT_BOOT_ONE_HP).",
+  "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+ },
+ {
   "id": "D67",
   "order": 222,
   "phase": "T5",

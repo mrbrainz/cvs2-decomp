@@ -199,25 +199,6 @@
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
-    "id": "D63",
-    "order": 218,
-    "phase": "T3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/README.md (parity harness P158/P176, P68 script)",
-     "docs/native-port.md",
-     "docs/chardata.md (D12 live check)"
-    ],
-    "title": "Frame-data harness on the native build: one move vs a standing dummy, per-frame record",
-    "description": "On the native wasm build (the P68 scripted-fight parity harness), put a chosen character in training against a standing dummy (guard off, or guard all for block), inject one move (kind, no, strength, airborne) and record per frame: animation record (kind/no/frame index), attack box index, freeze bytes (+0x1A4, opp +0x14D), the actionable frame (pl_to_normal / pl_to_sit entry) and the defender's hitstun/blockstun. Definitions as the D12 live check: startup = first frame with atk_idx != 0, total = the frame after pl_to_normal/pl_to_sit. Output one JSON line per frame.",
-    "done_when": "`make -C port <target>` builds the harness; it measures Ryu 5HP and Ryu Shoryuken (2/0..2) on hit and on block, and those numbers equal the D12 live check in docs/chardata.md.",
-    "note": "2026-12-02 groundwork (opus-5.5, read only; waits on the Port / Game slice / build row, held by the coordinator for D48, user: wait): the P27/P68 pad prefix (port/tools/p27_boot_to_fight.pad, port/recomp/p68_fight.pad) reaches training Ryu (P1) vs Ryo (P2) natively, fight scene at flip 1773 (port/recomp/README.md 'First fight loop'); port/tools/boot_slice.c already has the hooks a harness needs: port_on_input (scripted_pad, PORT_BOOT_PAD per-port masks) for move injection on port 0, and port_on_flip (parity_on_flip, test_hp_on_flip writes PLW slots at player_work + 0x5D0*slot) for per-frame recording; no src/ change needed. Plan: PORT_FD_* env in a new port/tools module linked into boot_slice: record P1/P2 routine bytes (W+4..7: neutral 1/0/0/x = actionable, D12), anim record + atk_idx (PL_FRAME byte 9), +0x1A4, opp +0x14D, defender damage state per frame as JSON lines; block = P2 holds back on port 1; contact distance set by writing P2's x position before injection (test aid, like PORT_BOOT_ONE_HP).",
-    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
-   },
-   {
     "id": "D64",
     "order": 219,
     "phase": "T3",
@@ -275,6 +256,27 @@
     "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
     "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+   },
+   {
+    "id": "D68",
+    "order": 222,
+    "phase": "T3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "D63"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Native harness (D63); live check D12; advantage notes)",
+     "tools/fd_timing.py (adv)",
+     "port/tools/fd_harness.py"
+    ],
+    "title": "Reconcile export advantage with the native harness (Ryu far HP, Shoryuken block)",
+    "description": "The D63 harness measures Ryu far HP +1 on hit and on block (dummy stun 38, first actionable frame 46 vs attacker 45) and Shoryuken L/M/H on block -18/-29/-40; the export (framedata.py export --json) has adv_hit/adv_block -6 for far HP and -19/-30/-41 for the Shoryukens (the wiki reads 0 for far HP, 'unexplained' in docs/chardata.md). Find which side's definition or data is off: the defender's exit (first neutral flip vs pl_to_normal), the hitstop accounting (the attacker's record keeps stepping for part of +0x14D), or the hit_back list length.",
+    "done_when": "The harness and the export agree on far HP and Shoryuken advantage (hit and block), or the difference is explained with addresses in docs/chardata.md.",
+    "note": "",
+    "origin": "D63 close-out, 2026-12-03."
    }
   ],
   "completed_ids": [
@@ -332,6 +334,7 @@
    "D60",
    "D61",
    "D62",
+   "D63",
    "D67"
   ]
  },
