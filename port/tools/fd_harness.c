@@ -39,7 +39,7 @@ void port_pad_set_keys(int port, unsigned buttons);
 enum { WAIT, WALK, SETTLE, INPUT, RECORD };
 #define MAX_TOK 4096
 #define MAX_MOVES 256
-static int state = WAIT, on = -1, idle, quiet, walk_dir, ntok, nmoves, cur, tok, tok_left, last_input_flip, seltrace;
+static int state = WAIT, on = -1, idle, quiet, walk_dir, walk_gap, walk_stall, ntok, nmoves, cur, tok, tok_left, last_input_flip, seltrace;
 static unsigned masks[MAX_TOK], counts[MAX_TOK], start_flip = 1950, frames = 150, flip_n, wait_from;
 static int move_tok[MAX_MOVES + 1];
 static long dist = -1, guard = -1, move_dist[MAX_MOVES];
@@ -136,7 +136,7 @@ void fd_on_input(void) {
     case WAIT:
         idle = neutral(plw(0)) && neutral(plw(1)) ? idle + 1 : 0;
         if (idle < 10) break;
-        if (d >= 0 && gap() != d) { state = WALK; walk_dir = gap() > d ? 1 : -1; }
+        if (d >= 0 && gap() != d) { state = WALK; walk_dir = gap() > d ? 1 : -1; walk_gap = gap(); walk_stall = 0; }
         else begin_input();
         idle = 0;
         printf("[fd] flip %u: move %d start, gap %d, chars %d %d\n", flip_n, cur, gap(), (signed char)plw(0)[1],
@@ -145,6 +145,10 @@ void fd_on_input(void) {
         /* fall through */
     case WALK:
         if (walk_dir > 0 ? gap() <= d : gap() >= d) { state = SETTLE; printf("[fd] flip %u: walked, gap %d\n", flip_n, gap()); break; }
+        /* the gap stopped changing (pushboxes touch, or the stage corner): settle at the gap reached; it is in the JSON */
+        walk_stall = gap() == walk_gap ? walk_stall + 1 : 0;
+        walk_gap = gap();
+        if (walk_stall >= 20) { state = SETTLE; printf("[fd] flip %u: walk stopped, gap %d\n", flip_n, gap()); break; }
         p0 = walk_dir > 0 ? 0x20 : 0x80;
         break;
     case SETTLE:
