@@ -2,6 +2,7 @@
 """D63: frame data from the native slice (port/tools/fd_harness.c), one move by P1 against the training dummy.
 
   python3 port/tools/fd_harness.py run --bin BIN --out DIR --kind 3 --no 5 --input 5+HP [--dist N] [--guard]
+      [--p1 sakura|terry|guile|sagat|cammy]                    # D71: another attacker (SELECT); default Ryu
   python3 port/tools/fd_harness.py check --bin BIN --out DIR      # the D63 set against the D12 live check
   python3 port/tools/fd_harness.py summary FILE.jsonl --kind K --no N
 
@@ -55,6 +56,12 @@ CASES = [  # name, kind, no, input, dist (None = round-start gap), guard
     ('H shoryuken block', 2, 2, '6,2,3+HP', 'close', True),
     ('close LP hit', 3, 0, '5+LP', 'close', False),
 ]
+# D71: attacker -> pad-0 presses added to the prefix (P1 vs the Kyo dummy). Character select moves a free cursor 4 units
+# per held frame (point_lever_ck 0x1B9320 reads the held Psw word); a press shorter than ~8 frames snaps back on release
+# and input is read from about flip 1018. Checked by the char_id the harness prints at its start (2026-12-03).
+SELECT = {'ryu': '', 'sakura': '1025:20:8', 'terry': '1020:20:44,1068:40:6', 'guile': '1020:40:14,1038:20:28',
+          'sagat': '1020:40:22,1046:20:28', 'cammy': '1020:40:22,1046:20:10'}
+SELECT_ID = {'ryu': 0, 'sakura': 11, 'terry': 18, 'guile': 3, 'sagat': 9, 'cammy': 12}   # PLW+0x001 char_id
 DISTS = {'near': 90, 'close': 40}         # P2 pos_x - P1 pos_x; 'near' must stay outside close-HP range
 
 
@@ -74,12 +81,27 @@ def encode(inp):
     return ','.join(out)
 
 
-def prefix_pad():
+SELECT_CONFIRM = 1048                     # the prefix's character-select Cross (cursor starts on Ryu, input from ~1018)
+
+
+def select_shift(p1):
+    """Flips the prefix after character select moves back so p1's presses end 8 flips before its confirm."""
+    ends = [int(f) + int(n) for f, _, n in (t.split(':') for t in p1.split(',') if t)]
+    return max(0, max(ends, default=0) + 8 - SELECT_CONFIRM)
+
+
+def prefix_pad(p1=''):
+    """The P68 menu prefix, plus p1 = extra 'flip:mask:frames' presses on pad 0 only (character select, SELECT);
+    presses from the select confirm on move back by select_shift(p1)."""
     toks = (ROOT / 'port/recomp/p68_fight.pad').read_text().strip().split(',')
-    return ','.join(t for t in toks if int(t.split(':')[0]) < PAD_PREFIX_END)
+    toks = [t for t in toks if int(t.split(':')[0]) < PAD_PREFIX_END]
+    sh = select_shift(p1)
+    toks = [t if int(t.split(':')[0]) < SELECT_CONFIRM else '%d:%s' % (int(t.split(':')[0]) + sh, t.split(':', 1)[1])
+            for t in toks]
+    return ','.join(toks + [t + ':0' for t in p1.split(',') if t])
 
 
-def run(binary, out, kind, no, inp, dist=None, guard=False, frames=150, log=None):
+def run(binary, out, kind, no, inp, dist=None, guard=False, frames=150, log=None, p1=''):
     out = pathlib.Path(out)
     if out.exists():
         shutil.rmtree(out)
@@ -87,8 +109,8 @@ def run(binary, out, kind, no, inp, dist=None, guard=False, frames=150, log=None
     for mc in ('mc0', 'mc1'):
         shutil.copytree(ROOT / 'port/recomp' / mc, out / 'save' / mc)
     env = dict(os.environ, PORT_HEADLESS='1', PORT_SAVE_DIR='save', PORT_DISC_DIR=str(ROOT / 'disc/PS2'),
-               PORT_BOOT_PAD=prefix_pad(), PORT_BOOT_PAST_TITLE='1', PORT_BOOT_FRAMES='4000', PORT_BOOT_STRICT='1',
-               PORT_FD='fd.jsonl', PORT_FD_START='1950', PORT_FD_INPUT=encode(inp), PORT_FD_FRAMES=str(frames))
+               PORT_BOOT_PAD=prefix_pad(SELECT.get(p1, p1)), PORT_BOOT_PAST_TITLE='1', PORT_BOOT_FRAMES='4000', PORT_BOOT_STRICT='1',
+               PORT_FD='fd.jsonl', PORT_FD_START=str(1950 + select_shift(SELECT.get(p1, p1))), PORT_FD_INPUT=encode(inp), PORT_FD_FRAMES=str(frames))
     if dist is not None:
         env['PORT_FD_DIST'] = str(DISTS.get(dist, dist))
     if guard:
@@ -192,6 +214,7 @@ def main(argv=None):
     r.add_argument('--dist')
     r.add_argument('--guard', action='store_true')
     r.add_argument('--frames', type=int, default=150)
+    r.add_argument('--p1', default='', help='attacker: a SELECT name or raw pad-0 presses flip:mask:frames,...')
     c = sub.add_parser('check')
     c.add_argument('--bin', required=True)
     c.add_argument('--out', required=True)
@@ -202,7 +225,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == 'run':
         dist = int(a.dist) if a.dist and a.dist.isdigit() else a.dist
-        print(json.dumps(summary(run(a.bin, a.out, a.kind, a.no, a.input, dist, a.guard, a.frames), a.kind, a.no)))
+        print(json.dumps(summary(run(a.bin, a.out, a.kind, a.no, a.input, dist, a.guard, a.frames, p1=a.p1), a.kind, a.no)))
     elif a.cmd == 'summary':
         print(json.dumps(summary(load(a.file), a.kind, a.no)))
     else:

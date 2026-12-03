@@ -76,7 +76,7 @@ void fd_on_input(void) {
         if (dist >= 0 && gap() != dist) { state = WALK; walk_dir = gap() > dist ? 1 : -1; }
         else { state = INPUT; tok = 0; tok_left = (int)counts[0]; }
         idle = 0;
-        printf("[fd] flip %u: start, gap %d\n", flip_n, gap());
+        printf("[fd] flip %u: start, gap %d, chars %d %d\n", flip_n, gap(), (signed char)plw(0)[1], (signed char)plw(1)[1]);   /* PLW+0x001 char_id */
         if (state == INPUT) goto input;
         /* fall through */
     case WALK:
