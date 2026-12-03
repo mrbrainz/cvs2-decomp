@@ -258,25 +258,23 @@
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
    },
    {
-    "id": "D68",
-    "order": 222,
+    "id": "D69",
+    "order": 223,
     "phase": "T3",
     "size": "S",
     "status": "Ready",
     "depends": [
-     "D63"
+     "D68"
     ],
     "row": "Data / Frame data",
     "read": [
-     "docs/chardata.md (Native harness (D63); live check D12; advantage notes)",
-     "tools/fd_timing.py (adv)",
-     "port/tools/fd_harness.py"
+     "docs/chardata.md (Advantage: harness vs export reconciled (D68); Terry/Sagat and Guile/Sakura/Cammy wiki comparisons)"
     ],
-    "title": "Reconcile export advantage with the native harness (Ryu far HP, Shoryuken block)",
-    "description": "The D63 harness measures Ryu far HP +1 on hit and on block (dummy stun 38, first actionable frame 46 vs attacker 45) and Shoryuken L/M/H on block -18/-29/-40; the export (framedata.py export --json) has adv_hit/adv_block -6 for far HP and -19/-30/-41 for the Shoryukens (the wiki reads 0 for far HP, 'unexplained' in docs/chardata.md). Find which side's definition or data is off: the defender's exit (first neutral flip vs pl_to_normal), the hitstop accounting (the attacker's record keeps stepping for part of +0x14D), or the hit_back list length.",
-    "done_when": "The harness and the export agree on far HP and Shoryuken advantage (hit and block), or the difference is explained with addresses in docs/chardata.md.",
+    "title": "Recheck the wiki comparison for moves whose advantage D68 changed",
+    "description": "D68 added hitstop-played frames (frame_attr bit 0x01) and the knockdown model to the export: 860 moves changed advantage. Terry far MP/cl.MP/far MK and Sakura jabs now match SuperCombo, but Sakura far HP moved -1 -> +1 against a wiki value that matched before, and Terry cl.HK/cr.MP/cr.HP/cr.MK/cr.HK moved +2 without a recheck. Redo the Ryu/Terry/Sagat and Guile/Sakura/Cammy comparisons with the new export (framedata_diff against try/framedata_session*_baseline) and list every move that now differs from the wiki; check one of them on a harness that can pick the character (the P68 prefix only reaches Ryu vs Kyo).",
+    "done_when": "docs/chardata.md has the updated match counts per character and each new mismatch is either measured or marked UNVERIFIED with the record attributes involved.",
     "note": "",
-    "origin": "D63 close-out, 2026-12-03."
+    "origin": "D68 close-out, 2026-12-03."
    }
   ],
   "completed_ids": [
@@ -335,7 +333,8 @@
    "D61",
    "D62",
    "D63",
-   "D67"
+   "D67",
+   "D68"
   ]
  },
  "archive": "archive/research-backlog-done.js"

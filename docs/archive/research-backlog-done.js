@@ -1066,5 +1066,26 @@
   "done_when": "emNN-set special ids counted per character and used for labels (CPU-only marked); the unlabelled (151) and checker-less (36) counts updated in docs/chardata.md with before/after and a reason for each animation still unlabelled; Rolento +0x3D6 values traced with addresses or left UNVERIFIED with why; framedata_diff shows timings unchanged; tests cover any new resolver/label rule.",
   "note": "2026-12-02: done (7350281e). CPU ids from every em_dump-decoded script (415 over 48 characters, 8 set by no input checker), 6 emNN_special_ck rewrites, own CPU tables for Kim/Yamazaki/Raiden; labels special N CPU [fn]. Checker-less 36 -> 28 (Raiden 2/34..36, Kim 2/2..6); unlabelled 151 -> 151, no code starts any, a reason each from framedata.py unlabelled (docs/chardata.md D67). Rolento CPU +0x22 = +0x3D6 traced to 0..2 with addresses. framedata_diff: 8 moves, label only; tests in test_framedata CpuSpecials.",
   "origin": "User, 2026-12-02: ticket the D62 follow-ups."
+ },
+ {
+  "id": "D68",
+  "order": 222,
+  "phase": "T3",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "D63"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Native harness (D63); live check D12; advantage notes)",
+   "tools/fd_timing.py (adv)",
+   "port/tools/fd_harness.py"
+  ],
+  "title": "Reconcile export advantage with the native harness (Ryu far HP, Shoryuken block)",
+  "description": "The D63 harness measures Ryu far HP +1 on hit and on block (dummy stun 38, first actionable frame 46 vs attacker 45) and Shoryuken L/M/H on block -18/-29/-40; the export (framedata.py export --json) has adv_hit/adv_block -6 for far HP and -19/-30/-41 for the Shoryukens (the wiki reads 0 for far HP, 'unexplained' in docs/chardata.md). Find which side's definition or data is off: the defender's exit (first neutral flip vs pl_to_normal), the hitstop accounting (the attacker's record keeps stepping for part of +0x14D), or the hit_back list length.",
+  "done_when": "The harness and the export agree on far HP and Shoryuken advantage (hit and block), or the difference is explained with addresses in docs/chardata.md.",
+  "note": "2026-12-03 Done (Opus 5.5): agree. Three causes: (1) hs_char_move 0x1A3090 plays records whose frame_attr[1] has bit 0x01 during hitstop (Ryu far HP 6 of 14); export now counts them (fd_timing.hs_steps, hitstop_played); (2) the attacker acts the frame after its first neutral flip (pl_suki_move -> pl_to_normal checks no input; LP press probe), the defender on it (pl_move1_exit 0x26F3F0): harness advantage -1; (3) knockdown adv = D - 2 - remaining (was D - 1), now on every knockdown box. Far HP 0/0, shoryuken block -19/-30/-41, hit on Kyo +64/+53/+42, cl.LP +7, cr.LP +7, cr.MP +6, cl.HP -8: harness = export. P68's dummy is Kyo, not Ryo. Export: 860 moves change advantage, timing none. fdtest checks the advantages. docs/chardata.md D68.",
+  "origin": "D63 close-out, 2026-12-03."
  }
 ];
