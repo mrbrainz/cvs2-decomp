@@ -215,8 +215,33 @@ Advantage, export after D68 vs the stored wiki:
 - **Timing residue** (advantage equal, recovery/startup not): Ryu far LK rec 6 vs 5, Terry far MK 18 vs 16 and cr.HK 28
   vs 29, Sagat cl.HP 4/11/26 vs 3/8/27 and cr.HK rec 23 vs 27, Guile far HP 14 vs 18 (wiki inconsistent, above),
   cl.MP 15 vs 16, cr.LP 6 vs 5, Sakura far HP 6/8/17 vs 5/3(2)5/23, Cammy cl.LK rec 6 vs 8, cl.HK 6/10 vs 8/8. Not
-  traced (UNVERIFIED which side is off).
-- Not done: a harness menu prefix for a non-Ryu attacker; no row needed it once the wiki values were stored.
+  traced here; D71 below measures them.
+
+### Timing residue measured on other attackers (D71, 2026-12-03)
+`fd_harness.py run --p1 NAME` now selects the attacker (Ryu, Sakura, Terry, Guile, Sagat, Cammy; P2 stays the Kyo
+dummy). Character select moves a free cursor 4 units per held frame (`point_lever_ck` 0x1B9320 reads the held Psw word,
+`point2id` 0x1B8BE0 maps the point to an id); a press shorter than about 8 frames snaps back on release and input is read
+from about flip 1018, so `SELECT` holds a direction for 8-44 frames and the prefix after the select Cross moves back to
+make room (`select_shift`). Each path was checked by the P1 char_id (PLW+0x001) the harness now prints at its start.
+The 11 residue normals, native harness (try/scratch/d71/residue.jsonl): whiff at the round-start gap, close normals on
+hit at gap 40 (Sagat 56: he cannot walk closer) and compared net of the frames the hitstop froze:
+
+| move | harness startup/active/total | export | wiki startup+1/active/total |
+|---|---|---|---|
+| Ryu far LK | 5/8/18 | 5/8/18 | 5/8/17 |
+| Terry far MK | 10/6/33 | 10/6/33 | 10/6/31 |
+| Terry cr.HK | 7/6/40 | 7/6/40 | 7/6/41 |
+| Sagat cl.HP (hit, adv −13) | 5/11/41 | 5/11/41, −13 | 4/8/38, −13 |
+| Sagat cr.HK | 8/8/38 | 8/8/38 | 8/8/42 (row total 44) |
+| Guile far HP | 7/6/26 | 7/6/26 | 7/6/30 |
+| Guile cl.MP (hit, adv +2) | 4/3/21 | 4/3/21, +2 | 4/3/22, +2 |
+| Guile cr.LP | 4/4/13 | 4/4/13 | 4/4/12 |
+| Sakura far HP | 7/8/31 | 7/8/31 | 6/10/– (3(2)5) |
+| Cammy cl.LK (hit, adv +3) | 4/6/15 | 4/6/15, +3 | 4/6/17, +3 |
+| Cammy cl.HK (hit, adv −1) | 7/10/31 | 7/10/31, −1 | 9/8/31, −1 |
+
+All 11 equal the export, so the wiki rows are off on these timings (their advantage is right). Not changed in
+`tools/framedata_wiki.tsv` (it keeps what the pages show).
 
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).

@@ -28,6 +28,18 @@ class Encode(unittest.TestCase):
         self.assertEqual(fd.encode('5*35,5+LP'), '00x35,8000')   # not '0x35' (strtoul base 16 reads it as 0x35)
 
 
+class Select(unittest.TestCase):
+    def test_shift_and_pad0(self):
+        self.assertEqual(fd.select_shift(''), 0)
+        self.assertEqual(fd.select_shift('1025:20:8'), 0)                  # ends 1033, before 1048 - 8
+        self.assertEqual(fd.select_shift('1020:20:44,1068:40:6'), 34)      # ends 1074 -> confirm at 1082
+        toks = fd.prefix_pad('1020:20:44,1068:40:6').split(',')
+        self.assertIn('%d:4000:2' % (fd.SELECT_CONFIRM + 34), toks)      # the select Cross moves back
+        self.assertIn('993:4000:2', toks)                                  # earlier presses stay
+        self.assertEqual(toks[-2:], ['1020:20:44:0', '1068:40:6:0'])        # pad 0 only
+        self.assertEqual(set(fd.SELECT), set(fd.SELECT_ID))
+
+
 class Summary(unittest.TestCase):
     def test_whiff(self):
         # F0 = flip 101 (anim set); atk on flips 102-103 -> frames 2-3; neutral at flip 105 -> total 5
