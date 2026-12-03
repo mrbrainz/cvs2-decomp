@@ -1,6 +1,7 @@
 /* Unit tests for Plugin system, VFS overlay, and HLE overrides (P26). */
 
 #include "port_plugin.h"
+#include "port_gameplay.h"
 #include "port_hal.h"
 #include "port_host.h"
 #include <stdio.h>
@@ -15,6 +16,105 @@
 int sceOpen(const char *name, int flags);
 int sceClose(int fd);
 int flMISCGetMicroSecond(void);
+void *ADXF_OpenAfs(int ptid, int fid);
+int ADXF_ReadNw(void *f, int nsct, void *buf);
+int ADXF_GetFsizeSct(void *f);
+int ADXF_Close(void *f);
+
+static void put(const char *path, const void *data, size_t n) {
+    FILE *f = fopen(path, "wb");
+    assert(f);
+    assert(fwrite(data, 1, n, f) == n);
+    fclose(f);
+}
+static void put_s(const char *path, const char *text) { put(path, text, strlen(text)); }
+
+static void le32(unsigned char *b, unsigned v) { b[0] = v; b[1] = v >> 8; b[2] = v >> 16; b[3] = v >> 24; }
+
+/* AFS entry fid read through ADXF_OpenAfs into buf (one sector); returns its size in sectors or -1. */
+static int afs_read(int ptid, int fid, char *buf) {
+    void *f = ADXF_OpenAfs(ptid, fid);
+    int n;
+    if (!f) return -1;
+    memset(buf, 0, 2048);
+    n = ADXF_GetFsizeSct(f);
+    ADXF_ReadNw(f, 1, buf);
+    ADXF_Close(f);
+    return n;
+}
+
+/* P147: gameplay plugin loading, AFS entry overlay and data patches (port_gameplay.h). */
+static void test_gameplay(void) {
+    static const char *dirs[] = { "test_gp", "test_gp/save", "test_gp/save/plugins", "test_gp/save/plugins/cvs2-pro",
+                                  "test_gp/save/plugins/cvs2-pro/afs02", "test_gp/save/plugins/zz-other", "test_gp/disc" };
+    unsigned char afs[0x3000] = {0}, pat[40] = {0};
+    unsigned char mem[16];
+    char buf[2048];
+    size_t i;
+    for (i = 0; i < sizeof dirs / sizeof *dirs; i++) mkdir(dirs[i], 0755);
+    /* disc AFS02: 9 entries; 7 and 8 hold "VANILLA7" / "VANILLA8" */
+    memcpy(afs, "AFS", 4); le32(afs + 4, 9);
+    le32(afs + 8 + 8 * 7, 0x1000); le32(afs + 12 + 8 * 7, 8); memcpy(afs + 0x1000, "VANILLA7", 8);
+    le32(afs + 8 + 8 * 8, 0x2000); le32(afs + 12 + 8 * 8, 8); memcpy(afs + 0x2000, "VANILLA8", 8);
+    put("test_gp/disc/AFS02.AFS", afs, sizeof afs);
+    put_s("test_gp/save/plugins/cvs2-pro/afs02/7.bin", "PRO-ENTRY-7");
+    /* data patches: 0x1002 "abc", 0x100F "z" */
+    memcpy(pat, "CVS2DP\1\0", 8); le32(pat + 8, 2);
+    le32(pat + 12, 0x1002); le32(pat + 16, 3); memcpy(pat + 20, "abc", 3);
+    le32(pat + 24, 0x100F); le32(pat + 28, 1); pat[32] = 'z';
+    put("test_gp/save/plugins/cvs2-pro/data_patches.bin", pat, 36);
+    put_s("test_gp/save/plugins/cvs2-pro/plugin.json",
+          "{\"format\": 1, \"game\": \"SLUS-20246\", \"id\": \"cvs2-pro\", \"name\": \"PRO \\\"test\\\"\",\n"
+          " \"version\": \"1.0\", \"kind\": \"gameplay\", \"min_engine\": 1,\n"
+          " \"gameplay\": {\"rules\": \"pro\", \"afs\": [{\"archive\": 2, \"dir\": \"afs02\", \"entries\": [7]}],\n"
+          "              \"data_patches\": \"data_patches.bin\"}}\n");
+    put_s("test_gp/save/plugins/zz-other/plugin.json",
+          "{\"format\": 1, \"game\": \"SLUS-20246\", \"id\": \"zz-other\", \"name\": \"x\", \"version\": \"1\",\n"
+          " \"kind\": \"gameplay\", \"gameplay\": {\"rules\": \"pro\"}}");
+    setenv("PORT_DISC_DIR", "test_gp/disc", 1);
+    port_vfs_clear();
+
+    /* nothing enabled: vanilla */
+    put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": []}");
+    assert(port_gameplay_load("test_gp/save", NULL) == 0);
+    assert(!port_rules_pro() && port_gameplay_patch_count() == 0);
+    assert(afs_read(2, 7, buf) == 1 && !memcmp(buf, "VANILLA7", 8));
+
+    /* enabled (with a render plugin id that is not installed here, and a second gameplay plugin) */
+    put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": [\"zz-other\", \"cvs2-4k-upscale\", \"cvs2-pro\"]}");
+    assert(port_gameplay_load("test_gp/save", NULL) == 1);
+    assert(!strcmp(port_gameplay_id(), "cvs2-pro") && port_rules_pro());
+    assert(afs_read(2, 7, buf) == 1 && !strcmp(buf, "PRO-ENTRY-7"));
+    assert(afs_read(2, 8, buf) == 1 && !memcmp(buf, "VANILLA8", 8));
+    assert(afs_read(1, 7, buf) < 0);  /* other archives untouched (no AFS01 on this disc) */
+    assert(port_gameplay_patch_count() == 2);
+    assert(port_gameplay_patch(0)->addr == 0x1002 && port_gameplay_patch(0)->len == 3);
+    memset(mem, '.', sizeof mem);
+    assert(port_gameplay_apply_patches(mem, 0x1000, sizeof mem) == 2);
+    assert(!memcmp(mem, "..abc..........z", 16));
+    assert(port_gameplay_apply_patches(mem, 0x1004, sizeof mem) == -1);  /* 0x1002 outside: nothing written */
+
+    /* refused: unknown rules, and a broken patch file */
+    put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": [\"zz-other\"]}");
+    put_s("test_gp/save/plugins/zz-other/plugin.json",
+          "{\"format\": 1, \"game\": \"SLUS-20246\", \"id\": \"zz-other\", \"name\": \"x\", \"version\": \"1\",\n"
+          " \"kind\": \"gameplay\", \"gameplay\": {\"rules\": \"turbo\"}}");
+    assert(port_gameplay_load("test_gp/save", NULL) == 0 && !port_rules_pro());
+    put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": [\"cvs2-pro\"]}");
+    put("test_gp/save/plugins/cvs2-pro/data_patches.bin", pat, 35);
+    assert(port_gameplay_load("test_gp/save", NULL) == 0);
+    assert(afs_read(2, 7, buf) == 1 && !memcmp(buf, "VANILLA7", 8));
+
+    port_gameplay_reset();
+    unlink("test_gp/save/plugins/cvs2-pro/afs02/7.bin");
+    unlink("test_gp/save/plugins/cvs2-pro/data_patches.bin");
+    unlink("test_gp/save/plugins/cvs2-pro/plugin.json");
+    unlink("test_gp/save/plugins/zz-other/plugin.json");
+    unlink("test_gp/save/plugins.json");
+    unlink("test_gp/disc/AFS02.AFS");
+    for (i = sizeof dirs / sizeof *dirs; i-- > 0;) rmdir(dirs[i]);
+    rmdir("test_gp/save/plugins/cvs2-pro/afs02");
+}
 
 static bool s_frame_begin_called = false;
 static bool s_frame_end_called = false;
@@ -167,6 +267,8 @@ int main(void) {
     unlink("test_vfs_overlay/sample.txt");
     rmdir("test_vfs_root");
     rmdir("test_vfs_overlay");
+
+    test_gameplay();
 
     port_plugin_system_shutdown();
     printf("test_host_plugin: OK\n");

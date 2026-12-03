@@ -32,14 +32,14 @@ The folder name must equal the manifest `id`. An enabled id that is not installe
 | `game` | string | must be `SLUS-20246` |
 | `id` | string | lower-case letters, digits, `- _ .`; equals the folder name |
 | `name`, `version` | string | shown by the launcher and in game.log |
-| `kind` | string | `render` (P141), `texture-pack` (P114), `gameplay` (PRO pack, own ticket) |
+| `kind` | string | `render` (P141), `texture-pack` (P114), `gameplay` (P147, native port only) |
 | `min_engine` | number | plugin engine API it needs (this build: 1) |
 | `description`, `author`, `conflicts` | optional | for the launcher (`conflicts`: list of ids) |
 | `render` | object | `kind: render` only, see below |
 
 At most one render plugin is active: when several are enabled the first by id applies and the others are logged as
-not used. `texture-pack` and `gameplay` manifests are validated and listed; loading them is P114 and the gameplay
-pack ticket.
+not used. `texture-pack` manifests load as in P114 below. `gameplay` plugins run in the native source port only
+(user, 2026-12-03); the recomp player validates and lists them but does not apply them.
 
 ### render
 
@@ -54,6 +54,22 @@ nearest per sub-texel). Textures are decoded per CLUT (the cache key includes th
 swaps stay live, and Scale2x only copies existing texel values, so palette colours and alpha tests are exact.
 Upscaled textures are capped at 2048 x 2048 texels (16 MiB); larger ones get fewer passes. The shipped 4K plugin uses 2D `nearest` (user choice: `bilinear` smears sprites and leaves gaps at the edges of
 the 16 x 16 sprite cells), 3D `bilinear`.
+
+## Gameplay plugins (P147)
+
+A gameplay plugin changes the game's rules. It is still data: the code of each rule set is built into the native port
+and switched on by the plugin. Read by `port/shims/host_gameplay.c` (`port_gameplay.h`): at most one gameplay plugin
+is active (the first enabled by id; others are logged as not used); a refused one is logged and the game runs vanilla.
+
+| Field (`gameplay` object) | Meaning |
+|---|---|
+| `rules` | built-in rule set: `pro` (docs/pro-rules.md); omitted = data changes only; any other value refuses the plugin |
+| `afs` | list of `{ "archive": 0-3, "dir": "<folder in the pack>", "entries": [fid, ...] }`: entry `fid` of `AFS<archive>.AFS` is read from `<dir>/<fid>.bin` instead of the disc (`ADXF_OpenAfs`) |
+| `data_patches` | file in the pack: ELF data written at PS2 addresses over the guest image at start-up: `"CVS2DP\x01\x00"`, u32 count, then per patch u32 address, u32 length, bytes, zero padding to 4 (little-endian) |
+
+**CvS2 PRO** (`cvs2-pro`, rules `pro`): built locally from the user's retail ISO and the PRO xdelta, because every
+file in it is derived from the disc: `python3 tools/plugin_pro_pack.py --iso <retail.iso>` writes
+`<save dir>/plugins/cvs2-pro` (41 AFS02 entries, 78 data patches; needs `xdelta3`). Enable it in `plugins.json`.
 
 ## Texture packs (P114)
 

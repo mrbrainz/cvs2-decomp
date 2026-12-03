@@ -259,9 +259,9 @@ PluginSet load_plugins(const std::string &save_dir, const std::string &root_in) 
                               std::to_string(static_cast<int>(p.manifest.get("texture_pack")->get("scale")->n)) +
                               "): loaded at start (texpack)");
         } else
-            // gameplay packs load with P147; listed here, not applied yet
-            set.log.push_back("plugin " + p.id + " " + p.version + " (" + p.kind + "): installed, this game does not load " +
-                              p.kind + " plugins yet");
+            // P147: gameplay plugins run in the native source port only (user, 2026-12-03)
+            set.log.push_back("plugin " + p.id + " " + p.version + " (" + p.kind + "): installed, " + p.kind +
+                              " plugins run in the native port only");
     }
     return set;
 }
