@@ -121,7 +121,6 @@ s32 plDrawPixel(s32 arg0, void *arg1) {
     u8 *p;
     s32 flags;
     u32 col;
-    s32 k8;
     u32 val;
     s32 lo;
     s32 c;
@@ -161,9 +160,8 @@ s32 plDrawPixel(s32 arg0, void *arg1) {
         }
     } else {
         col = M2C_FIELD(arg1, u32 *, 4);
-        k8 = 8;
         flags = (s32)((col >> 16) & 0xFF);
-        val = ((f->x44 & ((s32)((col >> 24) & 0xFF) >> (8 - f->x3C))) << f->x40) | (((f->x38 & ((s32)(col & 0xFF) >> (8 - f->x30))) << f->x34) | (((f->x2C & ((s32)((col >> k8) & 0xFF) >> (k8 - f->x24))) << f->x28) | ((f->x20 & (flags >> (8 - f->x18))) << f->x1C)));
+        val = ((f->x20 & (flags >> (8 - f->x18))) << f->x1C) | ((f->x2C & ((s32)((col >> 8) & 0xFF) >> (8 - f->x24))) << f->x28) | ((f->x38 & ((s32)(col & 0xFF) >> (8 - f->x30))) << f->x34) | ((f->x44 & ((s32)((col >> 24) & 0xFF) >> (8 - f->x3C))) << f->x40);
         switch (M2C_FIELD(arg0, s32 *, 0x14)) {
         case 2:
             *(u16 *)p = val;

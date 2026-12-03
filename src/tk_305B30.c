@@ -651,7 +651,7 @@ s32 tk_lever_ck4(u8 *arg0, u8 arg1, s32 arg2, s8 *arg3) {
     s32 temp_s0;
 
     old = arg2;
-    temp_s0 = old & 0xFF;
+    temp_s0 = old;
     if (((temp_s0 == 0) | (temp_s0 == 2)) != 0) {
         var_s4 = 1;
         var_s5 = 2;
