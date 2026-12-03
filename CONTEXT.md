@@ -46,11 +46,11 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Match | Matching tools | tools/ matching, automatch, match_*, scratch_*, permute*, cmpfn, tucmp, mwcc_seeded, library.py, config/library_tus.txt | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h, include/{groove,input,states,anim,chars,sp_ids}.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
-| Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, viewer_import, docs/chardata.md | opus-5.5/D63 2026-12-03 | claimed |
+| Data | Frame data | tools/framedata*.py, fd_*.py, coverage*, charset_calls, symbol_addrs, viewer_import, docs/chardata.md | – | free |
 | Port | Render/draw | port/shims/host_{draw,render,tex,ss,pad,image,hal_batch,gpu_*}, port_hal headers, hal tools/tests | – | free |
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
-| Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | opus-5.5/D63 2026-12-03 | claimed |
+| Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | – | free |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, port/plugins/, docs/plugins.md, host_iso/host_file, find_files | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | – | free |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |

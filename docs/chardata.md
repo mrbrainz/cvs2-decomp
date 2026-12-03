@@ -83,6 +83,41 @@ Live definitions, F0 = press frame (the move's animation is set in F0, so its fi
 - **Crouch normals end crouched.** After the 0x40 hold record (crouch LP: entered F11, W+0xB3 = 0xFF at F12) `pl_to_sit` (ra 0x272768 for char_set3) puts the player in crouching neutral (W+4..7 = 1/0/0/2) and `pl_mv002` runs on the next frame (= export total). With down released it then stands up through `pl_mv01` (1/0/1/x, 8 frames) and reaches `pl_to_normal` from `pl_mv013` (ra 0x269334), so a check that waits for `pl_to_normal` reads 8 frames too many. The first run of this check did exactly that (live_check_run1.log).
 - Not covered: close normals (distance-chosen, dummy was far), advantage/hitstun (nothing connected), jump normals, other characters, turbo > 0 timings beyond the D06 ratio.
 
+### Native harness (D63, 2026-12-03)
+The same measurement on the native source port (wasm32 slice translated by wasm2c), no emulator: `make -C port fdtest`
+builds the slice and runs `port/tools/fd_harness.py check` (logs and per-flip JSON in try/scratch/d63/check, not
+committed). `port/tools/fd_harness.c` is linked into boot_slice: it plays the P68 menu prefix (port/recomp/p68_fight.pad
+flips < 1800: training, Ryu P1 vs Ryo P2), waits for flip 1950 (P1 first walks at flip ~1923) and 10 neutral flips,
+walks P1 to a set gap (P2 pos_x − P1 pos_x), presses the move and writes one JSON line per flip for both players
+(routine bytes, anim_kind/no and record, atk_idx, frm_time, pos_x, vital, +0x14D, +0x153, +0x187, +0x18E, +0x1A4).
+Test aids, as in D12/D59: turbo off (Sys+0x117 = 0); for block, P2's training guard mode Sys+0x12E[1] = 3.
+Definitions are D12's (F0 = the frame the move's anim is set; startup, active, total as above).
+
+- **Guard modes** (`grd_enable_ck` src/dm.c, `cmd_gc_check`/`cmd_gc_r_check` src/cmd.c): 3 = auto guard on a 50% roll
+  per check; 8..12 always guard but also guard cancel (8 GC attack, 9 random GC attack, 10/11 GC roll, 12 random roll).
+  D59's mode 8 blocked far HP and then counter-hit P1 with a GC here, so the harness uses 3 and reports a case
+  that was not guarded. Holding back on pad port 1 did not make the dummy guard.
+- **Buttons** under port/recomp/mc0's config (each alone sets far normal 3/1..3/11): Square LP, Triangle MP, R1 HP,
+  Cross LK, Circle MK, R2 HK (L1 = HP, L2 = HK too).
+- **Hitstop does not freeze the attacker 1:1.** Far HP on hit sets +0x14D = 14 on both, but P1's record keeps stepping
+  for 6 of those frames and holds for 8; the whole move is 8 frames longer than on whiff. The harness counts a frozen
+  frame as one that starts with +0x14D > 0 and leaves P1's record and +0xB2 timer unchanged.
+
+| move (kind/no) | gap | whiff S/A/T | hit S/A/T (frozen) | block S/A/T (frozen) | net of frozen | D12 |
+|---|---|---|---|---|---|---|
+| far HP (3/5) | 200 / 89 | 8/10/37 | 8/18/45 (8) | 8/18/45 (8) | 8/10/37 | 8/10/37 |
+| L shoryuken (2/0) | 200 / 40 | 5/14/47 | 5/28/61 (14) | 5/28/61 (14) | 5/14/47 | 5/14/47 |
+| M shoryuken (2/1) | 40 | – | 5/30/72 (14) | 5/30/72 (14) | 5/16/58 | – (export 5/16/58) |
+| H shoryuken (2/2) | 40 | – | 5/32/83 (14) | 5/32/83 (14) | 5/18/69 | – (export 5/18/69) |
+
+- **All equal to D12** (far HP and L shoryuken on whiff, hit and block). M and H have no D12 live value; their net
+  numbers equal the export's.
+- Defender, same runs (stun = flips from contact to the dummy's first neutral flip; advantage = its first actionable
+  frame − the attacker's): far HP hit and block both stun 38, **+1**; shoryuken block stun 38, **−18 / −29 / −40**
+  (L/M/H); shoryuken hit is a knockdown (dm_kind 18, stun 121). Damage on hit 1470 / 1680 / 1785 / 1995, chip on
+  block 210 / 223 / 249 (C groove, training). The export's `adv_hit`/`adv_block` read −6 for far HP and −19 / −30 /
+  −41 for the shoryukens: not reconciled here (D68).
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.

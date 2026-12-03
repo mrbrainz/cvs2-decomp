@@ -407,8 +407,14 @@ static void parity_init(void) {
     }
 }
 
+/* D63 frame-data harness: tools/fd_harness.c in the wasm32 build (inert unless PORT_FD is set); these no-ops stand
+   in where it is not linked (the 64-bit slice, whose headers do not keep the guest's 4-byte pointers) */
+__attribute__((weak)) void fd_on_input(void) {}
+__attribute__((weak)) void fd_on_flip(void) {}
+
 /* flFlip waits for the next 60 Hz tick: not counted */
 void port_on_flip(void) {
+    fd_on_flip();
     parity_on_flip();
     screenshot();
     if (timing && frame > timing_from && timed < sizeof frame_ms / sizeof *frame_ms) frame_ms[timed] = now_ms() - work_began;
@@ -417,6 +423,7 @@ void port_on_flip(void) {
 void port_on_input(void) {
     if (timing) work_began = now_ms();
     scripted_pad();
+    fd_on_input();
 }
 
 void port_on_frame(void) {

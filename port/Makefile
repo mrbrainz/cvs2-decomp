@@ -396,6 +396,13 @@ FPU_OUT ?= ../try/scratch/p156/fpu
 fputest:
 	tools/wasm_fpu_test.sh $(FPU_OUT) $(FPU_CASES) $(WASM_TRANSLATOR)
 
+# D63: frame data on the native slice (tools/fd_harness.c, fd_harness.py): Ryu far HP and Shoryuken L/M/H from the P68
+# menu prefix, on whiff, hit and block, checked against the D12 live check (docs/chardata.md). Runs in FD_OUT.
+FD_OUT ?= ../try/scratch/d63/check
+fdtest: bootslice-native
+	$(PY) tools/test_fd_harness.py
+	$(PY) tools/fd_harness.py check --bin $(NATIVE_BOOT)/boot_slice --out $(FD_OUT)
+
 boottest-native: boottest-wasm bootslice-native fputest
 	$(PY) tools/test_wasm_native.py
 	$(call boot_run,$(NATIVE_BOOT),"$(abspath $(NATIVE_BOOT))/boot_slice")
