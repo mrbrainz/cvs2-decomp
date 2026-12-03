@@ -157,6 +157,39 @@ residue" (+2 on SuperCombo); they now match. Ryu cl.LP is now +7, the wiki's val
 against a wiki value that matched before (not measured; Sakura is not reachable from the P68 prefix); Sagat LK/MK/HK
 keep their residue (no attribute bit).
 
+### Wiki comparison after D68 (D69, 2026-12-03)
+The SuperCombo pages could not be re-read this session (the site's bot check refuses automated fetches, and
+browser access to it was not granted), so the comparison is rebuilt from the records above: the session-34 export
+(try/framedata_session34_baseline.json) equals the pre-D68 export for all 108 normals of these six characters, so a
+move recorded as matching has wiki value = pre-D68 export value, and the listed mismatches give the rest.
+Hit/block advantage of the normals the comparisons counted (pre-D68 → now):
+
+| character | compared | adv match before | adv match now | moved by D68 |
+|---|---|---|---|---|
+| Ryu (4 rows in the table above) | 4 | 1 | **4** (cr.LP +7, cr.MK −1, far HP 0, cl.HP −8) | 13 of 18 normals |
+| Terry + Sagat (20 single-hit normals) | 20 | 14 | **17**, or fewer if any Terry move below was in the set | Terry 8, Sagat 0 |
+| Guile + Sakura + Cammy (52 single-hit normals; per-character split not recorded) | 52 | 48 | **50**, or 49 if Sakura far HP was compared (below); left: Guile far MP, Cammy far HP (unchanged, per-box) | Guile 0, Cammy 0, Sakura 4 (close/far LP = the wiki's st.LP, cr.LP, far HP) |
+
+- **Fixed:** Terry far MP / cl.MP / far MK and Sakura st.LP / cr.LP (the residue, now +2 = wiki); Ryu cr.LP, cr.MK and
+  far HP. Every one has a 2-frame first-active record with frame attribute 4 (`00 01 00 00`), except Ryu far HP (two
+  attribute-4 records, 6 played).
+- **Measured, no wiki row recorded:** Ryu close MK +1 (records 2 and 3 both attribute 4, 5 played; was −4), far LP +7,
+  far MK +2 on the native harness (try/scratch/d68/adv_*, gap 40 / 90 / 70), with D68's far HP, cl.LP, cr.LP, cr.MP,
+  cl.HP: nine Ryu normals, all equal to the export. The other moved Ryu normals (far MP, close/far LK, close HK, cr.LK,
+  cr.MK, cr.HK, +2 each, one attribute-4 record) were not measured.
+- **UNVERIFIED against the wiki** (moved +2, one 2-frame attribute-4 record at the first box; not known whether they
+  were among the 20 Terry/Sagat rows): Terry close HK (record 3) −2 → 0, cr.MP (record 2) +3 → +5, cr.HP (record 2)
+  +4 → +6, cr.MK (record 2) −5 → −3, cr.HK (record 3) −10 → −8.
+- **Sakura far HP** (record 2 attribute 4, 2 played) −1 → +1. The Guile/Sakura/Cammy check skipped Sakura "st.HP" as
+  multi-hit, but neither close HP (3/4, one new hit over three boxes) nor far HP (3/5, one box) counts as multi-hit in
+  the export, so which one was skipped is not recorded: if far HP was compared it matched at −1 and now differs by 2
+  (UNVERIFIED).
+- **Sagat LK / MK / HK residue (unchanged, no attribute bit):** all are two-hit moves in the data (the second box is a
+  new hit, `adv_*_last`): LK last hit −1 = wiki (first −3 + 2); MK −12 and HK −7 vs the wiki's −13 / −8 (first + 2).
+  So the wiki's LK row reads the second hit; MK/HK stay 1 off (UNVERIFIED which hit the wiki measured).
+- Not done: a harness run on a non-Ryu attacker (the P68 menu prefix only reaches Ryu vs Kyo) and a fresh wiki read;
+  both are D70.
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.
