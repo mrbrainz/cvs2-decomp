@@ -258,23 +258,25 @@
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
    },
    {
-    "id": "D69",
-    "order": 223,
+    "id": "D70",
+    "order": 224,
     "phase": "T3",
-    "size": "S",
+    "size": "M",
     "status": "Ready",
     "depends": [
-     "D68"
+     "D69"
     ],
     "row": "Data / Frame data",
     "read": [
-     "docs/chardata.md (Advantage: harness vs export reconciled (D68); Terry/Sagat and Guile/Sakura/Cammy wiki comparisons)"
+     "docs/chardata.md (Wiki comparison after D68 (D69))",
+     "port/tools/fd_harness.py",
+     "port/recomp/p68_fight.pad"
     ],
-    "title": "Recheck the wiki comparison for moves whose advantage D68 changed",
-    "description": "D68 added hitstop-played frames (frame_attr bit 0x01) and the knockdown model to the export: 860 moves changed advantage. Terry far MP/cl.MP/far MK and Sakura jabs now match SuperCombo, but Sakura far HP moved -1 -> +1 against a wiki value that matched before, and Terry cl.HK/cr.MP/cr.HP/cr.MK/cr.HK moved +2 without a recheck. Redo the Ryu/Terry/Sagat and Guile/Sakura/Cammy comparisons with the new export (framedata_diff against try/framedata_session*_baseline) and list every move that now differs from the wiki; check one of them on a harness that can pick the character (the P68 prefix only reaches Ryu vs Kyo).",
-    "done_when": "docs/chardata.md has the updated match counts per character and each new mismatch is either measured or marked UNVERIFIED with the record attributes involved.",
+    "title": "Settle the D69 UNVERIFIED rows: fresh SuperCombo read and a harness on other attackers",
+    "description": "D69 rebuilt the wiki comparison from recorded counts because SuperCombo could not be re-read (bot check; browser access needs the user's OK). Open: Terry close HK, cr.MP, cr.HP, cr.MK, cr.HK (+2 from frame attribute 4), Sakura far HP (-1 -> +1), Sagat MK/HK (1 off the second hit), and the unmeasured Ryu normals that moved +2. Re-read the six pages (with the user's browser permission, or the user pastes the tables), store the values in a tracked file so later checks need no re-read, and add a menu prefix to fd_harness that selects another attacker (Terry or Sakura) to measure at least one of these moves.",
+    "done_when": "Each D69 UNVERIFIED row is either matched against a stored wiki value or measured on the harness, and docs/chardata.md has per-character counts.",
     "note": "",
-    "origin": "D68 close-out, 2026-12-03."
+    "origin": "D69 close-out, 2026-12-03."
    }
   ],
   "completed_ids": [
@@ -334,7 +336,8 @@
    "D62",
    "D63",
    "D67",
-   "D68"
+   "D68",
+   "D69"
   ]
  },
  "archive": "archive/research-backlog-done.js"

@@ -1087,5 +1087,24 @@
   "done_when": "The harness and the export agree on far HP and Shoryuken advantage (hit and block), or the difference is explained with addresses in docs/chardata.md.",
   "note": "2026-12-03 Done (Opus 5.5): agree. Three causes: (1) hs_char_move 0x1A3090 plays records whose frame_attr[1] has bit 0x01 during hitstop (Ryu far HP 6 of 14); export now counts them (fd_timing.hs_steps, hitstop_played); (2) the attacker acts the frame after its first neutral flip (pl_suki_move -> pl_to_normal checks no input; LP press probe), the defender on it (pl_move1_exit 0x26F3F0): harness advantage -1; (3) knockdown adv = D - 2 - remaining (was D - 1), now on every knockdown box. Far HP 0/0, shoryuken block -19/-30/-41, hit on Kyo +64/+53/+42, cl.LP +7, cr.LP +7, cr.MP +6, cl.HP -8: harness = export. P68's dummy is Kyo, not Ryo. Export: 860 moves change advantage, timing none. fdtest checks the advantages. docs/chardata.md D68.",
   "origin": "D63 close-out, 2026-12-03."
+ },
+ {
+  "id": "D69",
+  "order": 223,
+  "phase": "T3",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "D68"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "docs/chardata.md (Advantage: harness vs export reconciled (D68); Terry/Sagat and Guile/Sakura/Cammy wiki comparisons)"
+  ],
+  "title": "Recheck the wiki comparison for moves whose advantage D68 changed",
+  "description": "D68 added hitstop-played frames (frame_attr bit 0x01) and the knockdown model to the export: 860 moves changed advantage. Terry far MP/cl.MP/far MK and Sakura jabs now match SuperCombo, but Sakura far HP moved -1 -> +1 against a wiki value that matched before, and Terry cl.HK/cr.MP/cr.HP/cr.MK/cr.HK moved +2 without a recheck. Redo the Ryu/Terry/Sagat and Guile/Sakura/Cammy comparisons with the new export (framedata_diff against try/framedata_session*_baseline) and list every move that now differs from the wiki; check one of them on a harness that can pick the character (the P68 prefix only reaches Ryu vs Kyo).",
+  "done_when": "docs/chardata.md has the updated match counts per character and each new mismatch is either measured or marked UNVERIFIED with the record attributes involved.",
+  "note": "2026-12-03 Done (Opus 5.5): wiki pages could not be re-read (SuperCombo bot check refuses fetches; browser access not granted), so the comparison was rebuilt from the recorded checks (session-34 export = pre-D68 export for all 108 normals). Ryu table rows 1/4 -> 4/4; Terry+Sagat 14/20 -> 17/20 (fewer if any of Terry cl.HK, cr.MP, cr.HP, cr.MK, cr.HK, moved +2, was compared: UNVERIFIED); Guile+Sakura+Cammy 48/52 -> 50/52 (49 if Sakura far HP was the compared st.HP). Ryu close MK +1 (5 played), far LP +7, far MK +2 measured on the harness = export. Sagat LK residue = its second hit; MK/HK 1 off. Fresh wiki read + non-Ryu harness -> D70. docs/chardata.md D69.",
+  "origin": "D68 close-out, 2026-12-03."
  }
 ];
