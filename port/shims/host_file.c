@@ -20,6 +20,7 @@
 #define fsync _commit
 #endif
 #include "port_plugin.h"
+#include "port_gameplay.h"
 #include "port_iso.h"
 
 /* P97: with PORT_DISC_IMAGE set the default disc dir is the image's PS2 folder (port_iso.h). */
@@ -113,6 +114,11 @@ static uint32_t le32(const unsigned char *b) { return (uint32_t)b[0] | (uint32_t
 void *ADXF_OpenAfs(int ptid, int fid) {
     char path[512]; unsigned char h[8]; FILE *fp; int64_t base, size;
     const char *resolved;
+    if (port_gameplay_afs_path(ptid, fid, path, sizeof path)) {  /* P147: entry replaced by a gameplay plugin */
+        if (!(fp = fopen(path, "rb"))) { fprintf(stderr, "ADXF_OpenAfs: AFS%02d #%d: %s missing\n", ptid, fid, path); return 0; }
+        if (port_fseek64(fp, 0, SEEK_END) || (size = port_ftell64(fp)) < 0) { fclose(fp); return 0; }
+        return adxf_new(fp, 0, size);
+    }
     pt_path(ptid, path, sizeof path);
     resolved = port_plugin_dispatch_file_open(path);
     if (!(fp = port_disc_fopen(resolved, &base, &size))) return 0;  /* base: the AFS file's offset in an image */
