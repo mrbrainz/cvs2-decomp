@@ -1738,5 +1738,24 @@
   "note": "2026-11-26 Done: tools/readme_progress.mjs + 5 tests (milestone counts, idempotent splice, --check drift, no-build fallback to stats.json, path-limited hook commit in a temp repo leaves a clean index, untouched inputs skip). Badges are static shields.io URLs carrying the number (works whether or not the repo is public), so no endpoint JSON; docs/progress/stats.json keeps the last numbers for checkouts without a build ELF. Hook: .githooks/pre-commit --hook stages README.md + stats.json; .githooks/post-commit resets the real index after `git commit -- paths` (git rewrites it from its own lock after the hook). Numbers follow the local build ELF, so they are as fresh as the last ninja. Out of scope: byte-based %, progress-over-time graph. GitHub rendering not checked until pushed.",
   "category": "Dashboard and backlog",
   "origin": "User request 2026-11-26: README progress indicators (options 1, 2, 4, 5)"
+ },
+ {
+  "id": "TD-112",
+  "order": 112,
+  "phase": "B3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "docs/plugins.md",
+   "port/include/port_plugin.h",
+   "port/shims/host_plugin.c"
+  ],
+  "title": "Two plugin manifest formats: P26 plugin.toml (slice runtime) next to P141 plugin.json (player)",
+  "description": "P26 added a plugin.toml loader with a native dylib ABI and hooks (port/shims/host_plugin.c, port_plugin.h) for the native slice runtime; the cvs2 player never calls it. P141 defined plugin.json (docs/plugins.md, data only, launcher-managed) in port/recomp/plugins.cpp. Decide with the user whether to retire plugin.toml and the dylib ABI or move host_plugin onto plugin.json, so there is one format.",
+  "done_when": "One plugin manifest format remains in the port, documented in docs/plugins.md; make -C port test passes.",
+  "origin": "P141 2026-11-27: found while adding plugin.json.",
+  "note": "2026-12-03: Done (4ebcb91a). User chose to retire plugin.toml: port_plugin_load_manifest/load_dir and the dlopen path removed from host_plugin.c; the in-process hook dispatcher, VFS overlay and HLE override table stay for built-in plugins. plugin.json is the only format (docs/plugins.md); cvs2-pro-survey.md marks its dylib sketch superseded. make -C port test passes."
  }
 ];
