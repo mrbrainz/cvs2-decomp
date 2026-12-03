@@ -65,23 +65,6 @@
     "note": "2026-11-23: pass 1 done (b3be6640): same-type M2C_FIELD -> wk->name on PLW * bases in 127 TUs, occurrences 11,754 -> 10,992, byte-identical, game INCLUDE_ASM 972 -> 972; dm06/ge/pls1e/pls22 kept (codegen changes), cs_151DB0 skipped (D14). Left (docs/matching/plw-cleanup.md): class B signedness 164, C float/int typing 256 (PLW.txt 0x54/0x58/0x64-0x6C), D widths 60, F unnamed offsets 388, 3,688 void*/s32 bases in plNN (697 functions, arg0 retype). 0x3C0-0x3FF unions conflict with the R99 keep-raw decision: ask before doing them. 2026-11-23 pass 2 (13d8b1bc, 673efe64): unk_054/unk_058/scale_x/y/z retyped f32 with s32 *_bits overlays (440 integer uses renamed), then f32 swaps in 18 TUs: M2C_FIELD 10,992 -> 10,826, byte-identical; ge now passes, dm06/pls1e/pls22 still raw. 2026-11-23 pass 3 (760e0ea1): s32 *_bits overlays on 10 f32 fields, overlay-aware swaps in 39 TUs: M2C_FIELD 10,826 -> 10,719 (total 11,754 -> 10,719), byte-identical. 2026-11-23 pass 4 (6dcde023): 17 new PLW fields at unnamed offsets, swaps in 27 TUs: M2C_FIELD 10,719 -> 10,541 (total -1,213), byte-identical. 41 more candidate fields blocked by src/ indexing generated filler arrays (1,826 constant-index refs in 174 files to remap; 25 variable-index refs pin 0x518/0x558). 2026-11-23: parked by the user (back to Backlog) after passes 1-4; total M2C_FIELD 11,754 -> 10,541. Value is readability and header types, not INCLUDE_ASM; resume only when matching pauses. Pass 2 renames were also applied to drafts: 110 try/am files and 55 open targets' best drafts in matching.db now use *_bits (draft_renamed events), so drafts written before 13d8b1bc keep their meaning. Drafts written against the old header must use *_bits for raw float-bit stores. 2026-12-02: game code is 100% matched, so the resume-when-matching-pauses condition is met; D10 is now part of open-source readiness and follows the D46 pilot (the raw-grep M2C_FIELD count in src/ was 12,883 that day, including non-PLW bases)."
    },
    {
-    "id": "D42",
-    "order": 199,
-    "phase": "T1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-swarm.md (D40 notes)",
-     "docs/hand-matches.json"
-    ],
-    "title": "Review the source forms accepted to reach the last matches",
-    "description": "2026-12-01, split from D40. Matches landed with spellings a programmer would be unlikely to write; each is behaviour-correct and passes draft_gate, and the user asked to review them. Forms: redundant `case 0:` beside `default:` in gr/vm_left_check and dm/gp_fko_sub; behaviour-neutral branches approved by the user in dm20_170F70/dm20_01_work_move_06 (`if (wk->unk_002 != 0) { return; } break;`) and auto/auto_load0a and auto_load04 (`case -1: if (r) break; break;`); assignments inside expressions whose variable is not read again in mc/auto_mes_disp (`strlen(tbl[i = N])`) and set_136DB0/plmemCompact (`(base = (s32)p->ent)`); a variable of another role reused as a temporary in is_356080/ask_jis2sjis (`code = hi >> 1; h = code;`), tk_305B30/tk_lever_ck4 (`old = arg2; temp_s0 = old & 0xFF;`) and cs_13B5A0/plDrawPixel (`flags = (col >> 16) & 0xFF`); a local constant shared by two sites in cs_13B5A0/plDrawPixel (`k8 = 8` for `col >> k8` and `k8 - f->x24`). For each: look for a more natural spelling that still gives a byte-identical build (tools/tucmp.py, then ninja), otherwise put the form to the user to keep or revert to INCLUDE_ASM. Added 2026-12-01: fog/fog_enable_set (a local union of f32[2] and two s32 for the render-state words, and an `s32 col` local that exists to put a third variable in the frame). Added 2026-12-01 (D41): body/recover_hp_calc (t * 100 written as `r = t * 4; r += t; return (s16)((r + r * 4) * 4);`, the compiler's own shift-add steps spelled by hand so the first two share a declared variable; the natural `t * 100` is 12 lines off with t in v1 instead of v0); dm/oshi_check (`side` assigned in both arms of an if/else instead of initialised before the if) and pl_266FC0/hit_back_sub (no `step` local, `wk->hb_step` read twice) are ordinary spellings, listed only for completeness.",
-    "done_when": "Every listed form is either respelled with the build still byte-identical, or kept or reverted on the user's recorded decision; game INCLUDE_ASM before/after in the note.",
-    "origin": "User, 2026-12-01 (forms to review listed in D40's note)"
-   },
-   {
     "id": "D43",
     "order": 200,
     "phase": "T1",
@@ -335,6 +318,7 @@
    "D39",
    "D40",
    "D41",
+   "D42",
    "D44",
    "D45",
    "D46",

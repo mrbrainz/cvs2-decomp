@@ -745,6 +745,24 @@
   "origin": "User request 2026-12-01: new tickets for the remaining scope, old ones closed"
  },
  {
+  "id": "D42",
+  "order": 199,
+  "phase": "T1",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-swarm.md (D40 notes)",
+   "docs/hand-matches.json"
+  ],
+  "title": "Review the source forms accepted to reach the last matches",
+  "description": "2026-12-01, split from D40. Matches landed with spellings a programmer would be unlikely to write; each is behaviour-correct and passes draft_gate, and the user asked to review them. Forms: redundant `case 0:` beside `default:` in gr/vm_left_check and dm/gp_fko_sub; behaviour-neutral branches approved by the user in dm20_170F70/dm20_01_work_move_06 (`if (wk->unk_002 != 0) { return; } break;`) and auto/auto_load0a and auto_load04 (`case -1: if (r) break; break;`); assignments inside expressions whose variable is not read again in mc/auto_mes_disp (`strlen(tbl[i = N])`) and set_136DB0/plmemCompact (`(base = (s32)p->ent)`); a variable of another role reused as a temporary in is_356080/ask_jis2sjis (`code = hi >> 1; h = code;`), tk_305B30/tk_lever_ck4 (`old = arg2; temp_s0 = old & 0xFF;`) and cs_13B5A0/plDrawPixel (`flags = (col >> 16) & 0xFF`); a local constant shared by two sites in cs_13B5A0/plDrawPixel (`k8 = 8` for `col >> k8` and `k8 - f->x24`). For each: look for a more natural spelling that still gives a byte-identical build (tools/tucmp.py, then ninja), otherwise put the form to the user to keep or revert to INCLUDE_ASM. Added 2026-12-01: fog/fog_enable_set (a local union of f32[2] and two s32 for the render-state words, and an `s32 col` local that exists to put a third variable in the frame). Added 2026-12-01 (D41): body/recover_hp_calc (t * 100 written as `r = t * 4; r += t; return (s16)((r + r * 4) * 4);`, the compiler's own shift-add steps spelled by hand so the first two share a declared variable; the natural `t * 100` is 12 lines off with t in v1 instead of v0); dm/oshi_check (`side` assigned in both arms of an if/else instead of initialised before the if) and pl_266FC0/hit_back_sub (no `step` local, `wk->hb_step` read twice) are ordinary spellings, listed only for completeness.",
+  "done_when": "Every listed form is either respelled with the build still byte-identical, or kept or reverted on the user's recorded decision; game INCLUDE_ASM before/after in the note.",
+  "note": "2026-12-03 (opus-5.5): 0 -> 0 game INCLUDE_ASM (python3 tools/match_progress.py). Respelled, byte-identical (11cbfd88, ninja check OK, coverage --check): cs_13B5A0/plDrawPixel has no `k8` local (8 literal at both sites; the OR is written in channel order R|G|B|A, which fixes the operand order the constant local had fixed) and tk_305B30/tk_lever_ck4 drops the redundant `& 0xFF` (`old = arg2; temp_s0 = old;`). Kept on the user's decision (2026-12-03), every natural respelling 2-136 diff lines off in a whole-object compare against the HEAD build (try/scratch/d42/cmp.py, variants in try/scratch/d42/<TU>_<FN>/): `case 0:`/`case STR_LIGHT:` beside `default:` in gr/vm_left_check and dm/gp_fko_sub (switch lowering changes without it); `strlen(tbl[i = N])` in mc/auto_mes_disp (statement form or no assignment folds the index, 118 lines) and `(base = (s32)p->ent)` in set_136DB0/plmemCompact (every other form swaps the addu operands, 4 lines); the reused variables in is_356080/ask_jis2sjis, tk_lever_ck4 (`old`) and plDrawPixel (`flags` for the red byte); fog/fog_enable_set union and `col` local; body/recover_hp_calc hand-split t * 100; oshi_check and hit_back_sub unchanged (ordinary spellings). Already kept on the user's earlier approval (D40 note): dm20_01_work_move_06, auto_load0a, auto_load04.",
+  "origin": "User, 2026-12-01 (forms to review listed in D40's note)"
+ },
+ {
   "id": "D44",
   "order": 201,
   "phase": "T1",
