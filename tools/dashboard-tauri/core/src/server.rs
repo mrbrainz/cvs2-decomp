@@ -245,17 +245,6 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
                 None => Response::empty(404),
             }
         }
-        // D60 hitbox viewer: the page, and its data from `python3 tools/framedata.py viewer` (disc-derived, gitignored);
-        // sprites come through /gallery/orig/ss/<set>/frames/NNNN.png.
-        "/hitbox" => Response { status: 308, content_type: "text/plain", body: vec![], script_src: "'unsafe-inline'", location: Some("/hitbox/") },
-        "/hitbox/" | "/hitbox/index.html" => match std::fs::read(root.join("docs/hitbox-viewer.html")) {
-            Ok(body) => Response { status: 200, content_type: "text/html; charset=utf-8", body, script_src: "'unsafe-inline'", location: None },
-            Err(_) => Response::empty(404),
-        },
-        "/hitbox/data.json" => match std::fs::read(root.join(HITBOX_DATA)) {
-            Ok(body) => Response { status: 200, content_type: "application/json; charset=utf-8", body, script_src: "'unsafe-inline'", location: None },
-            Err(_) => Response::empty(404),
-        },
         "/backlog" => Response { status: 308, content_type: "text/plain", body: vec![], script_src: "'unsafe-inline'", location: Some("/backlog/") },
         "/" | "/index.html" => page(root),
         "/favicon.ico" => Response::empty(204),
@@ -277,9 +266,6 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
         _ => Response::empty(404),
     }
 }
-
-/// D60: hitbox viewer data, written by `tools/framedata.py viewer` (relative to the checkout).
-pub const HITBOX_DATA: &str = "assets/fd/viewer.json";
 
 fn backlog_hashes(root: &Path) -> Value {
     use sha2::{Digest, Sha256};

@@ -28,7 +28,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | Accuracy | ✅ Done | 3 of 3 | `██████████` |
 | Native slice | 🚧 In progress | 20 of 21 | `█████████░` |
 | Port 3D | ✅ Done | 4 of 4 | `██████████` |
-| Native source port (target: no PS2Recomp) | 🚧 In progress | 23 of 32 | `███████░░░` |
+| Native source port (target: no PS2Recomp) | 🚧 In progress | 23 of 33 | `██████░░░░` |
 | PSP target (post-decomp) | ⬜ Planned | 0 of 15 | `░░░░░░░░░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 13 | `███████░░░` |
 | Playable desktop game | 🚧 In progress | 23 of 32 | `███████░░░` |
@@ -51,8 +51,6 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 3. `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 4. `sh tools/setup_vendor.sh` (clones m2c and decomp-permuter at pinned commits; applies `tools/m2c-call-clobbers.patch`)
 5. `.venv/bin/splat split config/cvs2.yaml`
-
-Hitbox viewer graphics (dashboard app, `/hitbox/`) from your own disc image, also on a fresh checkout after step 3: `python3 tools/viewer_import.py --iso "PATH/your disc.iso"` (it does step 1 itself; docs/chardata.md).
 
 ## Matching dashboard
 

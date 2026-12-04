@@ -68,12 +68,9 @@ is active (the first enabled by id; others are logged as not used); a refused on
 | `data_patches` | file in the pack: ELF data written at PS2 addresses over the guest image at start-up: `"CVS2DP\x01\x00"`, u32 count, then per patch u32 address, u32 length, bytes, zero padding to 4 (little-endian) |
 
 **CvS2 PRO** (`cvs2-pro`, rules `pro`): Capcom vs. SNK 2 PRO by Justin Gibbins
-(https://romhackplaza.org/romhacks/capcom-vs-snk-2-pro-playstation-2/). It is downloadable from the separate
-distribution repo (cvs2-mods/cvs2-mods releases, https://cvs2-mods.github.io/cvs2-mods/), redistributed with the
-author's permission (user, 2026-12-04; P187); like every disc-derived pack it is never committed here. The release is
-built by `python3 tools/plugin_pro_pack.py --iso <retail.iso> [--out DIR]` (synced to that repo as
-`plugins/cvs2-pro/build_pro_pack.py`), which applies the PRO xdelta and writes `<save dir>/plugins/cvs2-pro` by default
-(41 AFS02 entries, 78 data patches; needs `xdelta3`). Enable it in `plugins.json`.
+(https://romhackplaza.org/romhacks/capcom-vs-snk-2-pro-playstation-2/), as a gameplay plugin: 41 AFS02 entries and 78
+data patches, built outside this repository from the retail image and the PRO xdelta. Nothing disc-derived is
+committed here. Install it in `<save dir>/plugins/cvs2-pro` and enable it in `plugins.json`.
 
 ## Texture packs (P114)
 
@@ -132,5 +129,5 @@ render plugin's, else 1. game.ini writes `auto` for 1. `--plugins off` runs once
 prints installed plugins with their state and refusal reasons, then exits. `CVS2_GS_TEXFILTER` (for example
 `sprite=scale4x,poly=bilinear`) set in the environment wins over the plugin's filters.
 
-The shipped manifest is port/plugins/cvs2-4k-upscale/plugin.json. Tests: `python3 tools/test_recomp_plugins.py`
+Tests: `python3 tools/test_recomp_plugins.py`
 (generated fixtures).

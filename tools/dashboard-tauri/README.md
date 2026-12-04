@@ -20,8 +20,7 @@ Both take `--root DIR` / `CVS2_ROOT` (default: the checkout containing `CONTEXT.
 Routes (GET): `/api/status`, `/api/target`, `/api/v1/snapshot`, `/api/v1/targets`,
 `/api/pipeline/status`, `/api/pipeline/targets`, `/api/backlog`, `/api/backlog/status`, `/backlog/*`,
 `/api/gallery/groups`, `/api/gallery/items`, `/gallery/` (docs/hd-gallery.html), `/gallery/orig/*`, `/gallery/hd/*` and `/gallery/cand/*`
-(PNGs below `assets/`, `assets/hd/pack/` and `assets/hd/candidates/` only; `core/src/gallery.rs`, P127/P134, app only: the Python server has no gallery),
-`/hitbox/` (docs/hitbox-viewer.html) and `/hitbox/data.json` (`assets/fd/viewer.json` from `tools/framedata.py viewer`; D60 hitbox viewer, app only, sprites via `/gallery/orig/`), `/`.
+(PNGs below `assets/`, `assets/hd/pack/` and `assets/hd/candidates/` only; `core/src/gallery.rs`, P127/P134, app only: the Python server has no gallery),, `/`.
 `/api/gallery/items` attaches HD pipeline candidates read from the coordinator's loopback `GET /api/candidates` (`CVS2_HD_COORD`,
 default `127.0.0.1:8765`, loopback only, `off` disables).
 

@@ -15,8 +15,6 @@ Usage: framedata.py [dump] <char 0..47 | code e.g. RYU> [kind|proj|eff]
        framedata.py all [outdir]   (default assets/fd: writes <outdir>/<ch>.txt for 0..47)
        framedata.py export --json [out]   (default try/framedata.json: all characters, every
              animation with a frame summary; same numbers as the "  = " lines of `all`)
-       framedata.py viewer [out]   (default assets/fd/viewer.json: export + sprite origins for the
-             dashboard hitbox viewer, docs/hitbox-viewer.html; dumps missing assets/ss sets)
        framedata.py unlabelled [export.json]   (D67: why each kind-2 animation has no label)
 Layers (D55): fd_disc (ELF/AFS reads, tables), fd_labels (names, inputs, meter; label cache),
 fd_timing (frame_numbers, handler sims, CODE_DRIVEN), fd_export (dump, export_json). This file is
@@ -34,7 +32,7 @@ for _m in (fd_disc, fd_labels, fd_timing, fd_export):
     globals().update({k: v for k, v in vars(_m).items() if not k.startswith("__")})
 del _m
 
-COMMANDS = ("dump", "all", "export", "kyo-paths", "viewer", "unlabelled")
+COMMANDS = ("dump", "all", "export", "kyo-paths", "unlabelled")
 
 
 def char_id(s):
@@ -63,8 +61,6 @@ def parser():
     e = sub.add_parser("export", help="all characters to one JSON file")
     e.add_argument("--json", action="store_true", help="JSON output (the only format)")
     e.add_argument("out", nargs="?", default="try/framedata.json")
-    v = sub.add_parser("viewer", help="hitbox viewer data: export + sprite origins (dumps missing sprite sets)")
-    v.add_argument("out", nargs="?", default="assets/fd/viewer.json")
     u = sub.add_parser("unlabelled", help="why each unlabelled kind-2 animation has no label (D67)")
     u.add_argument("export", nargs="?", help="an export JSON (default: build one)")
     k = sub.add_parser("kyo-paths", help="Kyo 2/0xF with explicit accepted-input frames (JSON stdout)")
@@ -97,8 +93,6 @@ def main(argv=None):
             print(f"{name}\t2/{n}\t{why}")
         kinds = collections.Counter(why.split(" ")[0] for _, _, why in rows)
         print(f"{len(rows)} unlabelled kind-2 animations: " + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())))
-    elif args.cmd == "viewer":
-        fd_export.viewer_json(args.out)
     elif args.cmd == "all":
         os.makedirs(args.outdir, exist_ok=True)
         for ch in range(len(fd_disc.NAMES)):

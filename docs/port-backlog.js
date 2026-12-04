@@ -360,7 +360,7 @@
     ],
     "title": "Launcher app (Tauri, cross-platform): install, remove, enable and disable plugins, then launch",
     "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons (cvs2 --plugins list), installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active render plugin; manifest conflicts list), and launches cvs2 --disc. The player stays the only reader of game.ini settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
-    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs the shipped port/plugins/cvs2-4k-upscale from a zip, enables it, launches the game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
+    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs a render plugin (e.g. cvs2-4k-upscale) from a zip, enables it, launches the game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
    },
    {
@@ -1126,6 +1126,25 @@
     "description": "With fd_harness.py run --p1 5 / 30 / 37 / 38 / 39 (Kyo P2, training) the wasm2c native slice (make -C port bootslice-native) exits with \"[boot] frame N: write below 0x1000 at 0x5\" at frames 1779-1845, before the fight starts; the other 43 characters run. Likely a per-character load or init path that dereferences a null pointer + 5 on the native build (the recomp runtime runs these characters). Find the writing function (trace the store), fix it in the port without touching src/ or PS2Recomp, and confirm each character reaches the fight.",
     "done_when": "All five characters reach the fight in the native slice (fd_harness.py run --p1 ID prints the move start line with their char_id); make -C port paritytest unchanged.",
     "origin": "D64 close-out, 2026-12-04: the runner lists these characters' moves with this reason."
+   },
+   {
+    "id": "P188",
+    "order": 67.3,
+    "phase": "Q11",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/pro-rules.md Native runtime",
+     "port/tools/pro_rules.py",
+     "docs/plugins.md Gameplay plugins",
+     "docs/native-port.md 3"
+    ],
+    "title": "Gameplay plugins carry their own rule code; remove the built-in PRO rules",
+    "description": "User 2026-12-04: rule sets belong with their gameplay plugin, outside this repository; the port should hold only the engine. Today the PRO rules are built in: port/tools/pro_rules.py splits 13 functions of src/ into vanilla/PRO variants switched by port_rules_pro(), because plugins are data only (TD-112 retired native plugin libraries). Design and build a way for a gameplay plugin to supply rule code that the native port loads (for example a sandboxed wasm module per rule set against a stable hook ABI at the 13 dispatch points), keeping vanilla as the default and parity unchanged with no plugin. This reverses the data-only plugin rule: agree the design with the user before building. Then remove the built-in PRO variants (pro_rules.py, its wasm_boot.sh step, the dispatchers) and update docs/pro-rules.md and docs/plugins.md.",
+    "done_when": "A gameplay plugin can supply rule code that the native port loads and runs at the hook points; a port built without any PRO code plays PRO rules with a plugin that carries them (Sagat near stand HP startup 7 -> 9, damage 1,680 -> 1,596, as in P184) and vanilla without it; make -C port paritytest unchanged; the built-in PRO variants are gone.",
+    "origin": "User 2026-12-04: move the PRO rules out of this repository together with the PRO plugin."
    }
   ],
   "completed_ids": [

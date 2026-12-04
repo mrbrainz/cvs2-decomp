@@ -3,14 +3,14 @@
 The PRO patch (`CvS2PRO/Capcom vs SNK 2 Pro.xdelta`, gitignored; readme `CvS2PRO/readme and changlog.txt`) turns
 the retail image (SHA-256 `61d80f07...a7b8`) into an image of the same length (SHA-256 `e2b2118b...cfa`). Only two
 files change, both at their retail extents: `SLUS_202.46` and `PS2/AFS02.AFS`. This page is the decoded diff
-(`tools/plugin_pro_pack.py` checks both hashes, so the addresses below are exact for that patch). It corrects the
+(the addresses below are exact for that patch). It corrects the
 P28 survey (docs/cvs2-pro-survey.md): region 36 is move-name text, not damage tables, and `_sceCd_ncmdsdata`
 0x37D300-0x37D637 is new code (a code cave), not disc tables.
 
 **Decisions (user, 2026-12-03):** full PRO; it runs in the **native source port only** (no PS2Recomp, no recomp
 player support); the plugin stays data (docs/plugins.md); PRO code changes are C variants of the matched functions,
 built into the port and switched on by an enabled gameplay plugin with `"rules": "pro"`; nothing disc-derived is
-committed (the pack is built locally by `tools/plugin_pro_pack.py`).
+committed (the plugin pack is built outside this repository; its format is in docs/plugins.md).
 
 ## How each part runs natively
 
@@ -70,7 +70,7 @@ PLW offsets are `wk` fields (include/fields/PLW.txt). "Cave" addresses are in th
 
 ## PCSX2 check (P184, 2026-12-04)
 
-PCSX2 (patched DebugServer) running `pro.iso` (built by `tools/plugin_pro_pack.py`, in `try/scratch/p147/`), Training
+PCSX2 (patched DebugServer) running `pro.iso` (the PRO-patched image, in `try/scratch/p147/`), Training
 mode, Ryu P groove vs Kyo K groove; menus and fight inputs driven through the debugger (pad words written after
 `mlPADGetALL` in `CS_IORead` 0x13BCE8, or `tools/pcsx2_timeline.py`). Where the situation cannot be reached in
 Training, the PRO code was run on a real hit with registers set at a breakpoint ("forced" below). Traced (PCSX2,
