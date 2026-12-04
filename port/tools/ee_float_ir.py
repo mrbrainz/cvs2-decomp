@@ -111,7 +111,7 @@ def compile_ee(flags, src, obj, mode='game', sqrtf=False):
         sys.exit('ee_float_ir: %s: %s' % (src, e))
     ee.write_text(text)
     # the IR carries what the preprocessor and front end were told; only code generation flags apply now
-    codegen = [f for f in flags if re.match(r'-(O\d?|g|f(?:wrapv|common|no-builtin|p-contract=off|sanitize=.*))$', f)]
+    codegen = [f for f in flags if re.match(r'-(O\d?|g|f(?:wrapv|common|no-builtin|p-contract=off|sanitize=.*|PIC|visibility=.*))$', f)]
     subprocess.run(['emcc', *codegen, '-Wno-unused-command-line-argument', '-c', str(ee), '-o', str(obj)],
                    check=True, stdin=subprocess.DEVNULL)
     return count
