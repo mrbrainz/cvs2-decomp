@@ -65,5 +65,23 @@ int main(void) {
     assert(sdPortSoundOffN(1) == 0);
     assert(sdAllSoundOffN() == 0);
     puts("host_snd: driver wrappers and sound mode OK");
+    /* P196: headless (no device) keeps the flip's exact share; at the target the correction is 0; a device that has
+       drained is refilled in one push and the target rises two flips' worth, up to 4,800. */
+    {
+        int tg = 2400, q, n, dry = 0;
+        assert(port_snd_pump_frames(801, -1, &tg) == 801 && port_snd_pump_frames(800, -1, &tg) == 800 && tg == 2400);
+        assert(port_snd_pump_frames(801, 2400, &tg) == 801 && tg == 2400);
+        assert(port_snd_pump_frames(801, 2400 + 32 * 16, &tg) == 801 - 32 && port_snd_pump_frames(801, 1300, &tg) == 801 + 40);
+        assert(port_snd_pump_frames(801, 800, &tg) == 4000 - 800 && tg == 4000);
+        tg = 4800; assert(port_snd_pump_frames(801, 0, &tg) == 4096 && tg == 4800);
+        /* 30 flips a second, the device pulling 1,024 frames at a time (the stream sees 576 or 2,624 go between pushes) */
+        tg = 2400; q = 2400;
+        for (n = 0; n < 600; n++) { q += port_snd_pump_frames(801, q, &tg); q -= n & 1 ? 576 : 2624; if (q <= 0) { ++dry; q = 0; } }
+        assert(dry <= 1 && tg > 2400 && tg <= 4800);
+        /* back at 60 flips a second the target falls back to 2,400 */
+        for (n = 0; n < 4000; n++) { q += port_snd_pump_frames(801, q, &tg); q -= 801; assert(q > 0); }
+        assert(tg == 2400);
+    }
+    puts("host_snd: pump keeps the device fed at 30 flips a second and falls back at 60 OK");
     return 0;
 }

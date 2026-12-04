@@ -227,26 +227,45 @@ void port_snd_init(void) {
  * the 59.94 Hz flip clock and the device clock cannot drift apart. Headless runs get exactly 48000 * 1001 / 60000
  * frames a flip (800.8 on average, phased as the recomp's CVS2_SND_CAPTURE: after the guest flFlip of flip n, from n = 1,
  * floor((n+1)R) - floor(nR) frames with R = 48000 * 1001 / 60000) and stay deterministic. Under node the import queues nothing (tools/wasm_sleep.js). */
+#define PUMP_TARGET 2400   /* frames queued at the host: 50 ms, three flips */
+#define PUMP_MAX 4800      /* 100 ms: a 33 ms flip plus the device's own pull (about 1,000 frames at once) */
+#define PUMP_CHUNK 4096    /* the most one pump renders, in pushes of up to 2,048 (buf) */
+/* The frames one pump renders: `nominal` is the flip's share, `queued` the host's answer to the last push (-1 = none),
+ * `*target` the queue it aims for (start PUMP_TARGET). P196: below half the target the device has outrun the flips (a
+ * stage whose draw misses vsync runs at 30 flips a second, also loads and window drags), so the pump refills to the
+ * target and raises it by two flips' worth (a flip at 30 a second), up to PUMP_MAX: the output keeps real time, as the PS2's SPU2 does whatever
+ * the EE frame rate, instead of one flip's share per slow flip, which ran the device dry. While the queue stays above
+ * three quarters of a raised target, the target falls back one frame a push (40 s from PUMP_MAX). */
+int port_snd_pump_frames(int nominal, int queued, int *target) {
+    int frames = nominal;
+    if (queued >= 0) {
+        if (queued < *target / 2) {
+            *target = *target + 1600 > PUMP_MAX ? PUMP_MAX : *target + 1600;
+            frames = *target - queued;
+        } else {                /* about 1 frame in 20 at most, inaudible */
+            int adj = (*target - queued) / 16;
+            if (*target > PUMP_TARGET && queued >= *target * 3 / 4) --*target;
+            frames += adj < -40 ? -40 : adj > 40 ? 40 : adj;
+        }
+    }
+    return frames > PUMP_CHUNK ? PUMP_CHUNK : frames < 0 ? 0 : frames;
+}
 #if defined(__EMSCRIPTEN__)
 __attribute__((import_module("env"), import_name("port_snd_host_push"))) int port_snd_host_push(const int16_t *pcm, unsigned frames);
-#define PUMP_TARGET 2400   /* frames queued at the host: 50 ms, three flips */
 void port_snd_pump(void) {
     static unsigned rem = PORT_SND_RATE * 1001u % 60000;   /* the recomp probe numbers its first flip 1 (CVS2_SND_CAPTURE) */
-    static int16_t buf[2 * 2048];
-    static int queued = -1;
+    static int16_t buf[2 * 2048];   /* P196: kept at 2,048 frames; a larger static moves the module layout (P68 trace) */
+    static int queued = -1, target = PUMP_TARGET;
     int frames;
     rem += PORT_SND_RATE * 1001;
-    frames = (int)(rem / 60000);
+    frames = port_snd_pump_frames((int)(rem / 60000), queued, &target);
     rem %= 60000;
-    if (queued >= 0) {          /* about 1 frame in 20 at most, inaudible */
-        int adj = (PUMP_TARGET - queued) / 16;
-        frames += adj < -40 ? -40 : adj > 40 ? 40 : adj;
-        if (queued < PUMP_TARGET / 4) frames += PUMP_TARGET / 2;   /* refill after a stall (loads, window drag) */
-    }
-    if (frames > 2048) frames = 2048;
-    if (frames < 0) frames = 0;
-    port_snd_render(buf, frames);
-    queued = port_snd_host_push(buf, (unsigned)frames);
+    do {
+        int n = frames > 2048 ? 2048 : frames;
+        port_snd_render(buf, n);
+        queued = port_snd_host_push(buf, (unsigned)n);
+        frames -= n;
+    } while (frames > 0);
 }
 #else
 void port_snd_pump(void) {}   /* SDL pulls from its own thread (sdl_cb) */

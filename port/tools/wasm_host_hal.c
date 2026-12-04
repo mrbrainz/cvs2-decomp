@@ -24,6 +24,33 @@ _Static_assert(sizeof(PortHalState) == 56 && offsetof(PortHalState, umin) == 42 
 static const PortHalGpu *gpu;
 static int windowed;
 
+/* P196 PORT_HAL_STATS=1: every 300 frames, on stderr: frame period (median, max), host time in end_frame and in
+   texture create/update (count, ms) per frame, so a slow windowed flip can be placed. */
+#ifdef PORT_HAVE_SDL3_GPU
+static int hs_on = -1;
+static double hs_end, hs_create, hs_update, hs_period[300], hs_end_max;
+static long hs_ncreate, hs_nupdate, hs_frames;
+static Uint64 hs_last;
+static int hs_cmp(const void *a, const void *b) { double x = *(const double *)a, y = *(const double *)b; return (x > y) - (x < y); }
+static int hs(void) { if (hs_on < 0) { const char *e = getenv("PORT_HAL_STATS"); hs_on = e && *e == '1'; } return hs_on; }
+static void hs_frame(double end_ms) {
+    Uint64 now = SDL_GetTicksNS();
+    if (hs_last) hs_period[hs_frames++] = (now - hs_last) / 1e6;
+    hs_last = now; hs_end += end_ms; if (end_ms > hs_end_max) hs_end_max = end_ms;
+    if (hs_frames == 300) {
+        qsort(hs_period, 300, sizeof *hs_period, hs_cmp);
+        fprintf(stderr, "[hal-host] period median %.2f p95 %.2f max %.2f ms; end_frame %.2f ms (max %.2f); "
+                "create %.2f/frame %.2f ms; update %.2f/frame %.2f ms\n", hs_period[150], hs_period[285], hs_period[299],
+                hs_end / 300, hs_end_max, hs_ncreate / 300.0, hs_create / 300, hs_nupdate / 300.0, hs_update / 300);
+        hs_frames = 0; hs_end = hs_end_max = hs_create = hs_update = 0; hs_ncreate = hs_nupdate = 0;
+    }
+}
+#define HS_T0 Uint64 hs_t0 = hs() ? SDL_GetTicksNS() : 0
+#define HS_MS ((SDL_GetTicksNS() - hs_t0) / 1e6)
+#else
+#define HS_T0 (void)0
+#endif
+
 static void *at(uint32_t off, uint64_t bytes) {
     if (!off) return NULL;
     if ((uint64_t)off + bytes > nh_mem_size()) { fprintf(stderr, "[hal-host] offset %#x + %llu outside memory\n", off, (unsigned long long)bytes); abort(); }
@@ -43,7 +70,11 @@ uint32_t nh_hal_create(int32_t w, int32_t h, float scale, float scale_y, int32_t
 void nh_hal_destroy(void) { if (gpu) gpu->destroy(); gpu = NULL; }
 uint32_t nh_hal_texture_create(int32_t w, int32_t h, uint32_t rgba) {
     const uint32_t *px = at(rgba, (uint64_t)w * h * 4);
+    HS_T0;
     uint32_t t = gpu ? gpu->texture_create(w, h, px) : 0;
+#ifdef PORT_HAVE_SDL3_GPU
+    if (hs_t0) { hs_create += HS_MS; ++hs_ncreate; }
+#endif
     if (getenv("PORT_HAL_TRACE") && px) {   /* texel summary: non-zero colour, non-zero alpha */
         long rgb = 0, alpha = 0;
         for (long i = 0; i < (long)w * h; i++) { rgb += (px[i] & 0xFFFFFF) != 0; alpha += (px[i] >> 24) != 0; }
@@ -52,7 +83,13 @@ uint32_t nh_hal_texture_create(int32_t w, int32_t h, uint32_t rgba) {
     return t;
 }
 /* The size of an update is the texture's own; the host backend reads w*h texels it already knows. */
-void nh_hal_texture_update(uint32_t handle, uint32_t rgba) { if (gpu) gpu->texture_update(handle, at(rgba, 4)); }
+void nh_hal_texture_update(uint32_t handle, uint32_t rgba) {
+    HS_T0;
+    if (gpu) gpu->texture_update(handle, at(rgba, 4));
+#ifdef PORT_HAVE_SDL3_GPU
+    if (hs_t0) { hs_update += HS_MS; ++hs_nupdate; }
+#endif
+}
 void nh_hal_texture_destroy(uint32_t handle) { if (gpu) gpu->texture_destroy(handle); }
 void nh_hal_begin_frame(int32_t clear, uint32_t rgba) {
     if (getenv("PORT_HAL_TRACE_ALL")) fprintf(stderr, "[hal-host] begin_frame clear %d\n", clear);
@@ -87,7 +124,13 @@ void nh_hal_end_frame(uint32_t out, uint32_t pw, uint32_t ph) {
     if (!gpu) return;
     if (getenv("PORT_HAL_TRACE_ALL")) fprintf(stderr, "[hal-host] end_frame%s\n", out ? " readback" : "");
     /* readback only at scale 1 (host_gpu_front.c): the module's frame buffer size */
-    gpu->end_frame(out ? at(out, 4) : NULL, &w, &h);
+    {
+        HS_T0;
+        gpu->end_frame(out ? at(out, 4) : NULL, &w, &h);
+#ifdef PORT_HAVE_SDL3_GPU
+        if (hs_t0) hs_frame(HS_MS);
+#endif
+    }
     if (pw) memcpy(at(pw, 4), &w, 4);
     if (ph) memcpy(at(ph, 4), &h, 4);
 #ifdef PORT_HAVE_SDL3_GPU
