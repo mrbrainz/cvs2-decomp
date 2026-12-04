@@ -1144,6 +1144,28 @@
     "description": "P184 confirmed every PRO change on PCSX2 running the PRO ISO except three that Training mode does not reach: the FINEST KO voice swap in dm09_spko_set (0x16F31C), the dm_die_ck K-groove cut (cave 0x37D580; only Hibiki's pl2a_sp63 calls dm_die_ck) and pl_oricom_ok_ck (0x2987BC, A groove custom combo). Play each in a mode that reaches it (versus or arcade KO, Hibiki vs a K-groove defender, A groove custom combo) with breakpoints as in try/scratch/p184/pro_watch.py, and record the results in docs/pro-rules.md.",
     "done_when": "Each of the three rows in docs/pro-rules.md's PCSX2 check reads Confirmed or gives the corrected behaviour (and the C in port/tools/pro_rules.py is fixed to match); make -C port test passes.",
     "origin": "P184 close-out, 2026-12-04: these three were left UNVERIFIED."
+   },
+   {
+    "id": "P187",
+    "order": 67.2,
+    "phase": "Q10",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P186"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "~/Sites/cvs2-mods/scripts/release.py",
+     "~/Sites/cvs2-mods/plugins/cvs2-pro/README.md",
+     "~/Sites/cvs2-mods/README.md, LEGAL.md, scripts/build_site.py",
+     "tools/plugin_pro_pack.py",
+     "docs/plugins.md Gameplay plugins"
+    ],
+    "title": "Ship cvs2-pro as a release plugin in the cvs2-mods repo, credited to the PRO team",
+    "description": "The PRO team gave permission to redistribute the PRO plugin (user, 2026-12-04), so cvs2-pro ships like the other plugins instead of the build-it-yourself recipe the cvs2-mods site shows now. In ~/Sites/cvs2-mods (GitHub cvs2-mods/cvs2-mods, Pages https://cvs2-mods.github.io/cvs2-mods/): scripts/release.py builds the pack with plugins/cvs2-pro/build_pro_pack.py (synced copy of tools/plugin_pro_pack.py) from the user's retail ISO and CvS2PRO/Capcom vs SNK 2 Pro.xdelta into build/cvs2-pro, zips it as cvs2-pro-<version>.zip with distribution \"release\" in index/plugins.json; drop the recipe card and rewrite plugins/cvs2-pro/README.md as an install page. Credit the PRO team with a link back in README.md, LEGAL.md (PRO row: distributed with the PRO team's permission), the plugin README, the site card (a credit field in the catalogue) and the release notes. Ask the user for the credit name and URL: the patch readme names no author or link. Update docs/plugins.md (CvS2 PRO paragraph says the pack is only built locally). Wait for P186 so the released pack carries the finished PRO rules.",
+    "done_when": "A cvs2-mods release has cvs2-pro-<version>.zip whose sha256 matches index/plugins.json; the live site's PRO card downloads it and shows the credit link; the downloaded pack loads in the native port ([boot] gameplay plugin cvs2-pro, rules pro, 78 data patches); README, LEGAL and docs/plugins.md updated.",
+    "origin": "User 2026-12-04: the PRO plugin is the whole objective of the mods repo; the PRO team said redistribution is fine; paused until the PRO rules work (P186) is finished."
    }
   ],
   "completed_ids": [
