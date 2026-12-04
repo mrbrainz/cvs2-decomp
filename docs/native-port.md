@@ -478,7 +478,12 @@ lists 0 game asm holes (asm-lib 198, lib-c 191, libc 24 are library bodies the s
 
 - **Inline-asm game code**: `CS_PauseMove072`/`082` are MWCC `static asm` bodies that the wasm build drops; host bodies
   in `port/game/cs_holes.c` (weak). Parameterless forwarders that pass the caller's live `$a0` on (`ef_piyo_ers` to
-  `Push_work`) get the argument through `live_args.py`.
+  `Push_work`) get the argument through `live_args.py`. P185 (2026-12-04): a forwarder takes as many K&R
+  parameters as its callee reads in `$a0`..`$a3` (`live_args.ARITY`, up to the first float parameter).
+  `cmd_6321463214p_check(void)` / `..k_check` (cmd.c) pass `wk` and the command buffer on to
+  `cmd_632163214p_check(a0, a1)`; with `$a0` alone the buffer was 0 and `command_check` wrote address 5, so Dhalsim,
+  Nakoruru, Kyosuke, Athena and Chang (callers in `pl05`, `pl1e`, `pl25`-`pl27`; also `pl2d`, `pl2e`) stopped at frames 1779-1845 before the fight.
+  Only these two forwarders read more than `$a0`.
 - **Packed words equal to a function address** (`guest_image.py` `NOT_POINTERS`): `load_adrs_tbl` offsets
   (0x38A590, 0x38A5DC) and dm20/dm23/dc11 table words carry a relocation but are numbers. Writing them as table indices
   sent the arcade `dm01` texture load out of bounds (`load_tex_dm01`, `AR_set_material`) and trapped `vs_replay_save`.

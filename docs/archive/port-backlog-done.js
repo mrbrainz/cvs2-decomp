@@ -1907,6 +1907,25 @@
   "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
  },
  {
+  "id": "P185",
+  "order": 67,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/chardata.md (Every exported move on the harness (D64))",
+   "port/tools/fd_harness.py",
+   "docs/native-port.md"
+  ],
+  "title": "Native slice stops before the fight for Dhalsim, Nakoruru, Kyosuke, Athena and Chang (write below 0x1000 at 0x5)",
+  "description": "With fd_harness.py run --p1 5 / 30 / 37 / 38 / 39 (Kyo P2, training) the wasm2c native slice (make -C port bootslice-native) exits with \"[boot] frame N: write below 0x1000 at 0x5\" at frames 1779-1845, before the fight starts; the other 43 characters run. Likely a per-character load or init path that dereferences a null pointer + 5 on the native build (the recomp runtime runs these characters). Find the writing function (trace the store), fix it in the port without touching src/ or PS2Recomp, and confirm each character reaches the fight.",
+  "done_when": "All five characters reach the fight in the native slice (fd_harness.py run --p1 ID prints the move start line with their char_id); make -C port paritytest unchanged.",
+  "note": "2026-12-04: done. Cause: cmd_6321463214p/k_check(void) forward the caller a0 and a1 to cmd_632163214p/k_check; live_args.py passed a0 only, so the command buffer was 0 and command_check wrote address 5. live_args.py now gives a forwarder as many K&R parameters as its callee reads in a0..a3 (ARITY); only these two change. Verified: fd_harness.py run --p1 5/30/37/38/39 each print move 0 start with their char_id; paritytest equal on every flip; fdtest all equal; framedata_measure.py --chars 5,30,37,38,39 boots every move (write-below reasons 324 -> 0): hit/block measured Dhalsim 5/5, Nakoruru 36/22, Kyosuke 32/20, Athena 31/19, Chang 37/22. Dhalsim's 22 never-set normals are an export input-decoding issue (held back), D74. Commit 9f7ae7c5.",
+  "origin": "D64 close-out, 2026-12-04: the runner lists these characters' moves with this reason."
+ },
+ {
   "id": "P186",
   "order": 67.1,
   "phase": "Q10",
