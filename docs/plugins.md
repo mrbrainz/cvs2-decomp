@@ -34,7 +34,7 @@ The folder name must equal the manifest `id`. An enabled id that is not installe
 | `name`, `version` | string | shown by the launcher and in game.log |
 | `kind` | string | `render` (P141), `texture-pack` (P114), `gameplay` (P147, native port only) |
 | `min_engine` | number | plugin engine API it needs (this build: 1) |
-| `description`, `author`, `conflicts` | optional | for the launcher (`conflicts`: list of ids) |
+| `description`, `author`, `url`, `conflicts` | optional | for the launcher (`url`: the author's page; `conflicts`: list of ids) |
 | `render` | object | `kind: render` only, see below |
 
 At most one render plugin is active: when several are enabled the first by id applies and the others are logged as
@@ -67,9 +67,13 @@ is active (the first enabled by id; others are logged as not used); a refused on
 | `afs` | list of `{ "archive": 0-3, "dir": "<folder in the pack>", "entries": [fid, ...] }`: entry `fid` of `AFS<archive>.AFS` is read from `<dir>/<fid>.bin` instead of the disc (`ADXF_OpenAfs`) |
 | `data_patches` | file in the pack: ELF data written at PS2 addresses over the guest image at start-up: `"CVS2DP\x01\x00"`, u32 count, then per patch u32 address, u32 length, bytes, zero padding to 4 (little-endian) |
 
-**CvS2 PRO** (`cvs2-pro`, rules `pro`): built locally from the user's retail ISO and the PRO xdelta, because every
-file in it is derived from the disc: `python3 tools/plugin_pro_pack.py --iso <retail.iso>` writes
-`<save dir>/plugins/cvs2-pro` (41 AFS02 entries, 78 data patches; needs `xdelta3`). Enable it in `plugins.json`.
+**CvS2 PRO** (`cvs2-pro`, rules `pro`): Capcom vs. SNK 2 PRO by Justin Gibbons
+(https://romhackplaza.org/romhacks/capcom-vs-snk-2-pro-playstation-2/). It is downloadable from the separate
+distribution repo (cvs2-mods/cvs2-mods releases, https://cvs2-mods.github.io/cvs2-mods/), redistributed with the
+author's permission (user, 2026-12-04; P187); like every disc-derived pack it is never committed here. The release is
+built by `python3 tools/plugin_pro_pack.py --iso <retail.iso> [--out DIR]` (synced to that repo as
+`plugins/cvs2-pro/build_pro_pack.py`), which applies the PRO xdelta and writes `<save dir>/plugins/cvs2-pro` by default
+(41 AFS02 entries, 78 data patches; needs `xdelta3`). Enable it in `plugins.json`.
 
 ## Texture packs (P114)
 
