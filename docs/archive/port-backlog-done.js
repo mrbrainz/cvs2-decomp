@@ -1887,6 +1887,86 @@
   "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
  },
  {
+  "id": "P116",
+  "order": 69,
+  "phase": "Q10",
+  "size": "L",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (character sprite class)"
+  ],
+  "title": "HD character sprites, batch A (image work)",
+  "description": "Upscale every char of the character sprite sets in catalogue batch A (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every batch A char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+  "note": "2026-12-04: Won't fix: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
+  "id": "P117",
+  "order": 70,
+  "phase": "Q10",
+  "size": "L",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (character sprite class)"
+  ],
+  "title": "HD character sprites, batch B (image work)",
+  "description": "Upscale every char of the character sprite sets in catalogue batch B (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every batch B char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+  "note": "2026-12-04: Won't fix: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
+  "id": "P118",
+  "order": 71,
+  "phase": "Q10",
+  "size": "L",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (character sprite class)"
+  ],
+  "title": "HD character sprites, batch C (image work)",
+  "description": "Upscale every char of the character sprite sets in catalogue batch C (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every batch C char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+  "note": "2026-12-04: Won't fix: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
+  "id": "P119",
+  "order": 72,
+  "phase": "Q10",
+  "size": "L",
+  "status": "Won't fix",
+  "depends": [
+   "P115"
+  ],
+  "row": "Data / HD art",
+  "read": [
+   "assets/hd/SPEC.md",
+   "assets/hd/catalogue.json (character sprite class)"
+  ],
+  "title": "HD character sprites, batch D (image work)",
+  "description": "Upscale every char of the character sprite sets in catalogue batch D (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+  "done_when": "Every batch D char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+  "note": "2026-12-04: Won't fix: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+  "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
+ },
+ {
   "id": "P126",
   "order": 75.5,
   "phase": "Q10",

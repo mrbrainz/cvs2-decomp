@@ -397,9 +397,10 @@
      "tools/hd_catalogue.py",
      "port/FLIB.md Sprite sets (flTransSS)"
     ],
-    "title": "HD catalogue: separate shell/effect chars inside character sets and identify the unclassified entries",
-    "description": "P113 classes every sprite char as char_sprite because shells and effects draw from their owner's set (flMeltTrans 0x1452F0 with pl_mt + slot, cptrans_sub 0x13DF90). Tag the chars that only shell/effect frames use (frame -> char references from the anim and shell tables, docs/chardata.md) as effect so recipes can treat them apart. Find the loaders of the 18 AFS02 entries left as other (0, 1, 10, 200, 203, 227, 231, 234, 237, 243, 246, 275, 292, and 494, 496, 500, 502, 506 inside the stage range but not in stg_bin_eng) with an address or capture, and record whether a texture tiles (GS CLAMP/REPEAT at its draw) for the seam checks of P132.",
-    "done_when": "The catalogue has a per-char effect flag or class with evidence, every AFS02 texture entry has a class with an address or capture (or is shown unused), textures carry a wrap mode where known, tools/test_hd_catalogue.py covers the new fields, and docs/assets.md counts are updated.",
+    "title": "HD catalogue: identify the unclassified entries and texture wrap modes",
+    "description": "Find the loaders of the 18 AFS02 entries left as other (0, 1, 10, 200, 203, 227, 231, 234, 237, 243, 246, 275, 292, and 494, 496, 500, 502, 506 inside the stage range but not in stg_bin_eng) with an address or capture, and record whether a texture tiles (GS CLAMP/REPEAT at its draw) for the seam checks of P132.",
+    "done_when": "Every AFS02 texture entry has a class with an address or capture (or is shown unused), textures carry a wrap mode where known, tools/test_hd_catalogue.py covers the new fields, and docs/assets.md counts are updated.",
+    "note": "2026-12-04: per-char shell/effect tagging inside the character sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
     "origin": "P113 close 2026-11-25: parts of the catalogue left UNVERIFIED."
    },
    {
@@ -417,86 +418,10 @@
      "docs/assets.md Sprite sets",
      "port/FLIB.md Sprite sets (flTransSS)"
     ],
-    "title": "HD art spec and pilot character (image work)",
-    "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it), the file rules, and the distribution rule, and write them to assets/hd/SPEC.md: HD art is disc-derived or derivative of Capcom/SNK art, so it is never committed or bundled with the engine; it ships only as a separate P114 plugin pack, and the user decides whether any pack is shared. Each image records whether it is machine-generated (reproducible by a P125 recipe from the user's own disc) or hand-made (only as a separately installed art pack). Then prove it on one character: idle, walk, one special, one super and the win pose at 4x, including the effect sprites they use. Check every frame against the original composite (ss.py frames/) for part seams (frames are built from several chars with offsets and flips), silhouette and hitbox-relevant outline staying in place. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "SPEC.md exists and the user approved it, including the distribution rule and per-image machine/hand flag; the pilot set is a valid P114 pack (manifest + keys), passes a validator (size = N x original, indexed with original palette indices, index 0 only where the original is 0 at block level), and looks right in game in all 16 palettes once P114 is available.",
-    "note": "2026-11-25 (P132 pilot): with index 0 fixed per 4x4 block, sprite silhouettes keep the original 4-pixel steps even when the interior is upscaled (SeedVR2 + reindex, set 433 frame 0); smoother sprite edges need this rule relaxed in SPEC.md, e.g. index 0 free within one source pixel of the original edge. Decide it here.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P116",
-    "order": 69,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (character sprite class)"
-    ],
-    "title": "HD character sprites, batch A (image work)",
-    "description": "Upscale every char of the character sprite sets in catalogue batch A (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every batch A char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P117",
-    "order": 70,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (character sprite class)"
-    ],
-    "title": "HD character sprites, batch B (image work)",
-    "description": "Upscale every char of the character sprite sets in catalogue batch B (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every batch B char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P118",
-    "order": 71,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (character sprite class)"
-    ],
-    "title": "HD character sprites, batch C (image work)",
-    "description": "Upscale every char of the character sprite sets in catalogue batch C (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every batch C char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
-    "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
-   },
-   {
-    "id": "P119",
-    "order": 72,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P115"
-    ],
-    "row": "Data / HD art",
-    "read": [
-     "assets/hd/SPEC.md",
-     "assets/hd/catalogue.json (character sprite class)"
-    ],
-    "title": "HD character sprites, batch D (image work)",
-    "description": "Upscale every char of the character sprite sets in catalogue batch D (the catalogue splits the named fighters into four equal batches A-D; a large set has about 2,700 chars and 600 frames). Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Re-check composited frames for seams between parts and flipped parts. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every batch D char key has a pack file that passes the P115 validator; composited frame sheets for each fighter show no seams or offsets; one fighter per batch is checked in game in two palettes.",
+    "title": "HD art spec (image work)",
+    "description": "Agree with the user the art direction (faithful clean-up versus redraw), the scale factor (4x is the working assumption; P114 renders 4K from it), the file rules, and the distribution rule, and write them to assets/hd/SPEC.md: HD art is disc-derived or derivative of Capcom/SNK art, so it is never committed or bundled with the engine; it ships only as a separate P114 plugin pack, and the user decides whether any pack is shared. Each image records whether it is machine-generated (reproducible by a P125 recipe from the user's own disc) or hand-made (only as a separately installed art pack). Character sprites are out of scope (2026-12-04, user), so the spec covers textures only. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "SPEC.md exists and the user approved it, including the distribution rule and the per-image machine/hand flag, for texture classes (menu, portrait, stage, hud_font, effect, other).",
+    "note": "2026-11-25 (P132 pilot): with index 0 fixed per 4x4 block, sprite silhouettes keep the original 4-pixel steps even when the interior is upscaled (SeedVR2 + reindex, set 433 frame 0); smoother sprite edges need this rule relaxed in SPEC.md, e.g. index 0 free within one source pixel of the original edge. Decide it here. 2026-12-04: pilot character and the sprite index-0 rule dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -513,9 +438,10 @@
      "assets/hd/SPEC.md",
      "assets/hd/catalogue.json (effect/shell class)"
     ],
-    "title": "HD effect and shell sprites (image work)",
-    "description": "Upscale the effect sprites and textures found by the P113 catalogue (not the 303..343 scan hits, which are not sprite sets): hit sparks, guard sparks, fireballs and other shells, super flashes, groove effects, dust. Many draw with additive or semi-transparent blending, so keep soft edges inside the original alpha/palette rules rather than adding hard outlines. Follow the P115 art spec (assets/hd/SPEC.md): 4bpp sprite chars stay 16-colour indexed PNGs using the original palette indices (index 0 transparent, no new indices, no anti-aliasing into index 0) so all 16 palettes, colour selects and flash effects still work; texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size. Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
-    "done_when": "Every effect key passes the validator; additive effects checked in game over a dark and a bright stage show no halo or box edges.",
+    "title": "HD shared 3D effect textures (image work)",
+    "description": "Upscale the shared 3D fight effect textures (catalogue class effect: load id 2, AFS02 297/298 -> load_set 0x141230 case 2 -> load_tex_effect 0x1414E0). Sprite effects (hit sparks, fireballs and other shells drawn from the fighters' sprite sets) are out of scope with the character sprites (2026-12-04, user). Many draw with additive or semi-transparent blending, so keep soft edges inside the original alpha rules rather than adding hard outlines. Texture replacements keep their format class (indexed stays indexed, direct stays direct) at exactly N x the original size (assets/hd/SPEC.md). Output is disc-derived: it lives only under gitignored assets/hd/ and is never committed (CONTEXT Hard rules).",
+    "done_when": "Every effect-class key passes the validator; additive effects checked in game over a dark and a bright stage show no halo or box edges.",
+    "note": "2026-12-04: rescoped to the 3D effect textures: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -594,9 +520,10 @@
      "tools/dashboard-tauri/core/src/gallery.rs",
      "docs/assets.md Sprite sets"
     ],
-    "title": "HD gallery: outlier and audit queues, and frame-level review of sprite sets",
-    "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. Sprite chars are reviewed as composited animation frames (original frame vs the frame rebuilt from candidate chars, from the ss frames data), and a decision applies to every char of the frame, cutting the about 156,000 unique chars to frames. Rejecting a frame names the chars or the whole frame. The gallery still never writes coord.db: a coordinator route accepts frame-level decisions.",
-    "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, approve or reject a whole sprite frame (all its chars updated by the coordinator), and the dashboard Rust tests cover the new queues and the frame call.",
+    "title": "HD gallery: outlier and audit queues",
+    "description": "Review in the gallery becomes queue-driven. Add filters 'outliers' (in-review candidates ordered by how far they miss the P137 thresholds, worst first, with the failing metric shown) and 'audit sample' (P137's random auto-approvals), and keyboard approve/reject with next-card advance. The gallery still never writes coord.db.",
+    "done_when": "A reviewer can work through the outlier and audit queues from the keyboard, and the dashboard Rust tests cover the new queues.",
+    "note": "2026-12-04: frame-level review of sprite sets dropped: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
     "origin": "User 2026-11-25 after run 2: check the outliers; per-char review of sprite sets is not feasible."
    },
    {
@@ -655,10 +582,6 @@
     "status": "Backlog",
     "depends": [
      "P144",
-     "P116",
-     "P117",
-     "P118",
-     "P119",
      "P120",
      "P121",
      "P122",
@@ -670,8 +593,9 @@
      "port/recomp/README.md (P87-P89 sweeps)"
     ],
     "title": "4K acceptance: full HD pack in every mode",
-    "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 scripts) at 4K with the full pack, log a coverage report (catalogue keys drawn versus replaced) and every visual defect as image-work fixes against P116-P123.",
-    "done_when": "Coverage report shows every drawn key replaced; no open visual defects; 4K holds full rate on the reference Mac; pack off still matches P68.",
+    "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 scripts) at 4K with the full HD pack plus the 4K upscale render plugin (character sprites are not in the pack; they draw through the plugin's nearest filter), log a coverage report (catalogue texture keys drawn versus replaced) and every visual defect as image-work fixes against P120-P123.",
+    "done_when": "Coverage report shows every drawn texture key replaced (char_sprite keys excluded); no open visual defects; 4K holds full rate on the reference Mac; pack off still matches P68.",
+    "note": "2026-12-04: P116-P119 dropped from depends: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
