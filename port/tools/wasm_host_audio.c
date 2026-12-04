@@ -12,6 +12,36 @@
 #ifdef PORT_HAVE_SDL3_GPU
 #include <SDL3/SDL.h>
 static SDL_AudioStream *stream;
+
+/* P196 PORT_SND_STATS=1: every 5 s of host time, on stderr: pushes, frames pushed, the fewest frames still queued when
+   a push arrived, the pushes that found the queue empty (the device ran dry before it: an audible gap) and the
+   longest time between pushes. */
+static void snd_stats(uint32_t frames) {
+    static int on = -1;
+    static Uint64 t0, last;
+    static long pushes, pushed, dry, total_dry;
+    static int qmin = 1 << 30;
+    static double gap_max;
+    Uint64 now;
+    int q;
+    if (on < 0) { const char *v = getenv("PORT_SND_STATS"); on = v && *v == '1'; }
+    if (!on) return;
+    now = SDL_GetTicksNS();
+    q = SDL_GetAudioStreamQueued(stream) / 4;
+    if (!t0) t0 = last = now;
+    else {
+        double gap = (now - last) / 1e6;
+        if (gap > gap_max) gap_max = gap;
+        if (q == 0) { ++dry; ++total_dry; }
+    }
+    if (q < qmin) qmin = q;
+    last = now; ++pushes; pushed += frames;
+    if (now - t0 >= 5000000000ull) {
+        fprintf(stderr, "[snd-host] %ld pushes, %ld frames, queued min %d, dry %ld (total %ld), longest gap %.1f ms\n",
+                pushes, pushed, qmin, dry, total_dry, gap_max);
+        t0 = now; pushes = pushed = dry = 0; qmin = 1 << 30; gap_max = 0;
+    }
+}
 #endif
 
 int32_t nh_snd_push(uint32_t pcm, uint32_t frames) {
@@ -39,6 +69,7 @@ int32_t nh_snd_push(uint32_t pcm, uint32_t frames) {
     if (capture && frames) fwrite(p, 4, frames, capture);
 #ifdef PORT_HAVE_SDL3_GPU
     if (stream) {
+        snd_stats(frames);
         if (frames) SDL_PutAudioStreamData(stream, p, (int)frames * 4);
         return SDL_GetAudioStreamQueued(stream) / 4;
     }

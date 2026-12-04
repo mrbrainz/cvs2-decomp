@@ -23,6 +23,7 @@ int  port_pack_vag(const uint8_t *pack, long len, int i, PortPcm *out);
 
 void port_snd_init(void);              /* opens the device once (no-op headless) */
 void port_snd_pump(void);              /* P155: native slice, once per flip: render and push to the host */
+int  port_snd_pump_frames(int nominal, int queued, int *target);   /* P196: frames one pump renders (queued -1 = no device) */
 int  port_snd_play(PortPcm *p, int db10); /* takes ownership of p->pcm; voice id or -1 */
 /* gain linear, pan 0..0x7F (0x40 centre, -1 none), delay = output frames of silence first,
    max_frames > 0 cuts the voice after that many output frames, se = stopped by port_snd_stop_se. */
