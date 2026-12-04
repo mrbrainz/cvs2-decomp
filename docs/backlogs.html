@@ -20,6 +20,7 @@ h1 { font-size:18px; margin:0; }
 .card .top { display:flex; justify-content:space-between; gap:6px; font-size:12px; color:var(--muted); }
 .ticket-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .ticket-id { display:inline-flex; align-items:center; padding:1px 7px; border:1px solid var(--line); border-radius:999px; background:var(--col); color:var(--fg); font-weight:600; white-space:nowrap; }
+.cat { font-style:italic; }
 .card .title { font-weight:600; margin:2px 0; }
 .size { font-weight:700; border-radius:3px; padding:0 5px; background:var(--line); color:var(--fg); }
 .details { display:none; font-size:12px; color:var(--muted); margin-top:6px; }
@@ -56,6 +57,7 @@ dialog .actions { grid-column:span 4; display:flex; justify-content:flex-end; ga
   <h1 id="title">Matching roadmap</h1>
   <span class="meta" id="meta"></span>
   <div class="legend" id="legend"></div>
+  <label class="meta">Category <select id="cat-filter"></select></label>
   <button id="archive-toggle" type="button" aria-pressed="false">Show completed</button>
   <span class="meta" id="archive-status" role="status"></span>
   <button id="add" type="button" class="edit-only">+ Add ticket</button>
@@ -90,6 +92,8 @@ const COLORS = ["#4c9aff","#57d9a3","#ffab00","#ff7452","#998dd9","#00b8d9","#f9
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let showCompleted = false;
+// Category filter: "" every ticket, "-" tickets without a category, else that category (e.g. Testing).
+let catFilter = "";
 let editable = false, archivedIds = new Set();
 const archiveLoads = new Map();
 function loadArchive(key) {
@@ -115,12 +119,17 @@ function render(d) {
   document.getElementById("legend").innerHTML =
     d.phases.map(p => `<span style="color:${phaseColor[p.id]}">■</span><span>${esc(p.id)} ${esc(p.name)}</span>`).join("") +
     " · " + Object.entries(d.sizes).map(([k,v]) => `${k} ${esc(v)}`).join(" · ");
+  const cats = [...new Set(d.activities.map(a => a.category).filter(Boolean))].sort();
+  if (catFilter && catFilter !== "-" && !cats.includes(catFilter)) catFilter = "";
+  document.getElementById("cat-filter").innerHTML = [["", "All"], ...cats.map(c => [c, c]), ...(cats.length ? [["-", "No category"]] : [])]
+    .map(([v, l]) => `<option value="${esc(v)}"${v === catFilter ? " selected" : ""}>${esc(l)}</option>`).join("");
+  const inCat = a => !catFilter || (catFilter === "-" ? !a.category : a.category === catFilter);
   const board = document.getElementById("board");
   board.innerHTML = d.columns.filter(c => showCompleted || !["Done", "Won't fix"].includes(c)).map(c => {
-    const items = d.activities.filter(a => a.status === c).sort((a,b) => a.order - b.order);
+    const items = d.activities.filter(a => a.status === c && inCat(a)).sort((a,b) => a.order - b.order);
     return `<div class="col" data-status="${esc(c)}"><h2><span>${esc(c)}</span><span>${items.length}</span></h2>` +
       items.map(a => `<div class="card" data-id="${esc(a.id)}" draggable="${editable && !archivedIds.has(a.id)}" style="--phase:${phaseColor[a.phase]}">
-        <div class="top"><span class="ticket-meta"><span class="ticket-id">${esc(a.id)}</span><span>${esc(phaseName[a.phase])}</span></span><span class="size">${esc(a.size)}</span></div>
+        <div class="top"><span class="ticket-meta"><span class="ticket-id">${esc(a.id)}</span><span>${esc(phaseName[a.phase])}</span>${a.category ? `<span class="cat">${esc(a.category)}</span>` : ""}</span><span class="size">${esc(a.size)}</span></div>
         <div class="title">${esc(a.title)}</div>
         <div class="details"><p>${esc(a.description)}</p>
         ${a.done_when ? `<p><b>Done when:</b> ${esc(a.done_when)}</p>` : ""}
@@ -171,6 +180,7 @@ async function refresh() {
     } catch (error) { if (showCompleted) status.textContent = error.message; }
   }
 }
+document.getElementById("cat-filter").onchange = e => { catFilter = e.target.value; refresh(); };
 document.getElementById("archive-toggle").onclick = () => { showCompleted = !showCompleted; refresh(); };
 addEventListener("hashchange", refresh);
 show(location.hash.slice(1));
