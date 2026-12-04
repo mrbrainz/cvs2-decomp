@@ -51,7 +51,7 @@ Full file lists per row: **docs/ownership.md**. Tools parse the last two cells (
 | Port | 3D | port/shims/host_{amo,clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile, tools/build_game.py, ee_float, port_{guest_main,guest_renames,os}.h, newlib | – | free |
-| Port | Static recomp | port/recomp/, tools/recomp_*.py, port/plugins/, docs/plugins.md, host_iso/host_file, find_files | – | free |
+| Port | Static recomp | port/recomp/, tools/recomp_*.py, port/plugins/, docs/plugins.md, host_iso/host_file, find_files | opus-5.5/P186 2026-12-04 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,afs,pine,pcsx2*,hd_*}.py, pcsx2-debugserver/, docs/assets.md, docs/hd-*.md | – | free |
 | Data | HD art (image work, P115-P123) | assets/hd/ (gitignored, never committed) | – | free |
 | Match | Library GCC trials (not built) | tools/libmatch/, tools/test_libmatch.py | – | free |
