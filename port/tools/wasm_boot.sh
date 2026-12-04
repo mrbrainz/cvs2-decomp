@@ -14,6 +14,7 @@ GF=(-std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch
     -fno-builtin -fcommon -fwrapv -O1 -g -I../include -Iinclude -include include/host_compat.h ${WASM_SAN:-})
 python3 tools/live_args.py "${WASM_SRC:-../src}" --all "$OUT/src" >/dev/null   # WASM_SRC: a snapshot of src/ (another session editing it)
 python3 tools/wasm_fix.py "$OUT/src" ../config/symbol_addrs.txt
+python3 tools/pro_rules.py "$OUT/src"   # P184: PRO variants of 13 functions, chosen at run time by port_rules_pro()
 fail=0
 # P161: every game TU (tools/game_tus.py); boot_tus.txt is the 64-bit slice's list
 rm -f "$OUT"/game/*.o

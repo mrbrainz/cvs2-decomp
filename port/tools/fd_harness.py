@@ -153,12 +153,12 @@ def prefix_pad(p1=''):
     return ','.join(toks + [t + ':0' for t in p1.split(',') if t])
 
 
-def run(binary, out, kind, no, inp, dist=None, guard=False, frames=150, log=None, p1=''):
+def run(binary, out, kind, no, inp, dist=None, guard=False, frames=150, log=None, p1='', plugin=''):
     """One move: its rows (see run_moves)."""
-    return run_moves(binary, out, [(inp, dist)], guard, frames, p1)[0].get(0, [])
+    return run_moves(binary, out, [(inp, dist)], guard, frames, p1, plugin)[0].get(0, [])
 
 
-def run_moves(binary, out, moves, guard=False, frames=150, p1=''):
+def run_moves(binary, out, moves, guard=False, frames=150, p1='', plugin=''):
     """Moves [(input, dist), ...] in one boot (D64): ({move index: rows}, run.log text). dist None = no walk; a move
     the harness skips (never neutral, walk never reaches the gap) has no rows and a '[fd] skip move N' log line."""
     out = pathlib.Path(out)
@@ -174,6 +174,11 @@ def run_moves(binary, out, moves, guard=False, frames=150, p1=''):
                PORT_BOOT_FRAMES=str(4000 + 1100 * len(moves)),   # the harness exits after the last move
                PORT_FD='fd.jsonl', PORT_FD_START=str(1950 + select_shift(sel)), PORT_FD_INPUT=spec,
                PORT_FD_FRAMES=str(frames))
+    if plugin:
+        # P184: an installed plugin (docs/plugins.md) enabled for this boot, e.g. cvs2-pro for PRO rules
+        (out / 'save' / 'plugins.json').write_text(json.dumps({'format': 1, 'enabled': [plugin]}))
+        env.setdefault('PORT_PLUGIN_DIR', os.environ.get('CVS2_PLUGIN_DIR') or
+                       str(pathlib.Path.home() / 'Library/Application Support/cvs2/plugins'))
     if guard:
         # training guard mode Sys+0x12E[1] (D64): 2 = always guard: player_move_main sets auto_grd_timer[1] = 2 every
         # frame outside super freeze (src/dm.c:105) and grd_enable_ck then guards high or low as the box needs; the
@@ -279,6 +284,7 @@ def main(argv=None):
     r.add_argument('--dist')
     r.add_argument('--guard', action='store_true')
     r.add_argument('--frames', type=int, default=150)
+    r.add_argument('--plugin', default='', help='enable this installed plugin id for the boot (e.g. cvs2-pro)')
     r.add_argument('--p1', default='', help='attacker: a char_id 0..47, a SELECT_ID name or raw pad-0 presses flip:mask:frames,...')
     c = sub.add_parser('check')
     c.add_argument('--bin', required=True)
@@ -290,7 +296,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == 'run':
         dist = int(a.dist) if a.dist and a.dist.isdigit() else a.dist
-        print(json.dumps(summary(run(a.bin, a.out, a.kind, a.no, a.input, dist, a.guard, a.frames, p1=a.p1), a.kind, a.no)))
+        print(json.dumps(summary(run(a.bin, a.out, a.kind, a.no, a.input, dist, a.guard, a.frames, p1=a.p1, plugin=a.plugin), a.kind, a.no)))
     elif a.cmd == 'summary':
         print(json.dumps(summary(load(a.file), a.kind, a.no)))
     else:
