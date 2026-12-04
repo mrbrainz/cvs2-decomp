@@ -22,6 +22,7 @@ long port_vag_decode(const uint8_t *bd, long off, long end, int16_t *out, long m
 int  port_pack_vag(const uint8_t *pack, long len, int i, PortPcm *out);
 
 void port_snd_init(void);              /* opens the device once (no-op headless) */
+void port_snd_pump(void);              /* P155: native slice, once per flip: render and push to the host */
 int  port_snd_play(PortPcm *p, int db10); /* takes ownership of p->pcm; voice id or -1 */
 /* gain linear, pan 0..0x7F (0x40 centre, -1 none), delay = output frames of silence first,
    max_frames > 0 cuts the voice after that many output frames, se = stopped by port_snd_stop_se. */

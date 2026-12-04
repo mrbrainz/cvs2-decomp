@@ -23,6 +23,7 @@ GUEST = r'''
 #include <unistd.h>
 
 void port_host_sleep(double ms); /* include/port_os.h */
+__attribute__((import_module("env"), import_name("port_snd_host_push"))) int port_snd_host_push(const short *pcm, unsigned frames);
 static void bits(const char *name, float v) { unsigned u; memcpy(&u, &v, 4); printf("fp %s %08x\n", name, u); }
 
 int main(int argc, char **argv) {
@@ -37,6 +38,11 @@ int main(int argc, char **argv) {
     printf("env %s %d\n", getenv("PORT_X"), getenv("HOME") != NULL);
     if (argc > 1 && !strcmp(argv[1], "trap")) { void (*volatile fn)(void) = 0; fn(); }
     if (argc > 1 && !strcmp(argv[1], "wild")) return *(volatile int *)0xf0000000u;
+    if (argc > 1 && !strcmp(argv[1], "snd")) {   /* P155: the audio import (shims/host_snd.c port_snd_pump) */
+        static short pcm[8] = { 1, -1, 2, -2, 3, -3, 0x7fff, -0x8000 };
+        printf("snd %d\n", port_snd_host_push(pcm, 4));
+        return 0;
+    }
     for (i = 0; i < 64; i++) { char *p = malloc(1 << 20); if (!p) return 2; p[0] = (char)i; } /* heap growth */
     printf("grown %p\n", (void *)malloc(16));
     printf("mkdir %d %d\n", mkdir("d", 0777), mkdir("d", 0777));
@@ -148,6 +154,16 @@ class Native(unittest.TestCase):
             self.run_guest([str(self.dir / t / 'boot_slice')], 'one')
             after = resource.getrusage(resource.RUSAGE_CHILDREN)
             self.assertLess(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 0.15)
+
+    def test_audio_push_is_captured_headless(self):
+        # P155: node and a headless native run have no device (-1); PORT_SND_PCM_OUT gets the pushed frames as is
+        self.assertIn('snd -1\n', self.run_guest(self.node(), 'snd').stdout)
+        for t in tools():
+            with self.subTest(t), tempfile.TemporaryDirectory() as out:
+                pcm = pathlib.Path(out) / 'a.pcm'
+                r = self.run_guest([str(self.dir / t / 'boot_slice')], 'snd', PORT_HEADLESS='1', PORT_SND_PCM_OUT=str(pcm))
+                self.assertIn('snd -1\n', r.stdout)
+                self.assertEqual(pcm.read_bytes(), bytes.fromhex('0100ffff0200feff0300fdffff7f0080'))
 
     def test_bad_indirect_call_traps(self):
         for t in tools():

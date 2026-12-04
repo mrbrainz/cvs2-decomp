@@ -419,6 +419,14 @@ static void parity_init(void) {
 __attribute__((weak)) void fd_on_input(void) {}
 __attribute__((weak)) void fd_on_flip(void) {}
 
+void port_snd_pump(void);   /* P155: host_snd.c (port_snd.h not included: <stdint.h>) */
+extern void (*port_sd_request_hook)(int code, unsigned id, int pan, int prio);
+/* P155: PORT_SOUND_LOG=1 prints every sdRequestN as the recomp's CVS2_SOUND_LOG=1 does (sound_hle.cpp; same flip
+   numbering: flips completed so far), so the two request sequences can be diffed */
+static void log_sd_request(int code, unsigned id, int pan, int prio) {
+    printf("[snd] req code %#x id %#x pan %d prio %d flip %u\n", code, id, pan, prio, frame);
+}
+
 /* flFlip waits for the next 60 Hz tick: not counted */
 void port_on_flip(void) {
     fd_on_flip();
@@ -428,6 +436,7 @@ void port_on_flip(void) {
 }
 
 void port_on_input(void) {
+    port_snd_pump();                              /* after the guest flFlip, as the recomp's on_flip_post */
     if (timing) work_began = now_ms();
     scripted_pad();
     fd_on_input();
@@ -468,6 +477,7 @@ void port_on_frame(void) {
 int main(int argc, char **argv) {
     const char *const *u;
     if (argc > 2) { fputs("usage: boot_slice [P70 capture]\n", stderr); return 2; }
+    if (getenv("PORT_SOUND_LOG")) port_sd_request_hook = log_sd_request;
     frame_limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)atoi(getenv("PORT_BOOT_FRAMES")) : 800;
     timing = getenv("PORT_BOOT_TIMING") != NULL;
     timing_from = getenv("PORT_BOOT_TIMING_FROM") ? (unsigned)atoi(getenv("PORT_BOOT_TIMING_FROM")) : 0;
