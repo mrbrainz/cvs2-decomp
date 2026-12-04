@@ -7,7 +7,8 @@
  *
  * Every hole logs its first call with the frame number; PORT_BOOT_STRICT=1 aborts on the first one instead.
  * The run stops when demo_wait00 (the P70 title-entry boundary, 0x2D64B0) is first entered, or after
- * PORT_BOOT_FRAMES frames (default 800). PORT_BOOT_PAD scripts pad 0, PORT_BOOT_TRACE logs mode and pad words,
+ * PORT_BOOT_FRAMES frames (default 800). PORT_BOOT_PAD scripts the pads; without it the native host's keyboard and
+ * gamepads drive them (P190, windowed runs only). PORT_BOOT_TRACE logs mode and pad words,
  * PORT_BOOT_DUMP=file writes the bytes behind the hashes. With a P70 capture as argv[1], the SystemWork and Psw bytes at
  * that boundary are compared with the guest's FNV-1a hashes. */
 #include <stdio.h>
@@ -54,6 +55,7 @@ static int title_entry;
 /* PORT_BOOT_PAD="frame:mask:frames[:port],..." holds raw PS2 pad bits (mask in hex), the recomp probe's
    CVS2_PROBE_PAD syntax, so one script drives both: without a port an entry drives both pads. */
 void port_pad_set_keys(int port, unsigned buttons);
+void port_pad_live(int on);   /* P190 (shims/host_pad.c): live keyboard/gamepad words from the native host */
 
 #ifdef __EMSCRIPTEN__
 /* wasm does not trap a NULL pointer: the first 4 KB is the unused far end of the stack, so any byte that changes
@@ -479,7 +481,7 @@ int main(int argc, char **argv) {
     const char *const *u;
     if (argc > 2) { fputs("usage: boot_slice [P70 capture]\n", stderr); return 2; }
     if (getenv("PORT_SOUND_LOG")) port_sd_request_hook = log_sd_request;
-    frame_limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)atoi(getenv("PORT_BOOT_FRAMES")) : 800;
+    frame_limit = getenv("PORT_BOOT_FRAMES") ? (unsigned)strtoul(getenv("PORT_BOOT_FRAMES"), NULL, 10) : 800;
     timing = getenv("PORT_BOOT_TIMING") != NULL;
     timing_from = getenv("PORT_BOOT_TIMING_FROM") ? (unsigned)atoi(getenv("PORT_BOOT_TIMING_FROM")) : 0;
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -487,6 +489,7 @@ int main(int argc, char **argv) {
     capture_path = argc == 2 ? argv[1] : NULL;
 #ifdef __EMSCRIPTEN__
     port_guest_image_init();                      /* function pointers in the asm-side data (guest_image.py) */
+    if (!getenv("PORT_BOOT_PAD")) port_pad_live(1);   /* P190: a pad script keeps the input to itself */
     /* P184, P188: plugins.json in PORT_SAVE_DIR; PORT_PLUGIN_DIR stands for CVS2_PLUGIN_DIR (the guest sees only PORT_*).
        Data patches go over the block at their PS2 addresses. */
     if (port_gameplay_load(NULL, getenv("PORT_PLUGIN_DIR"))) {

@@ -63,5 +63,7 @@ void nh_hal_end_frame(uint32_t, uint32_t, uint32_t);
 
 /* P155: audio import (wasm_host_audio.c) */
 int32_t nh_snd_push(uint32_t pcm, uint32_t frames);
+/* P190: pad import (wasm_host_pad.c) */
+int32_t nh_pad_read(uint32_t out);
 
 #endif

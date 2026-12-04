@@ -13,6 +13,8 @@ addToLibrary({
     port_hal_host_end_frame: (out, w, h) => {},
     // P155: the audio import (shims/host_snd.c port_snd_pump): node plays nothing; -1 = no device, no pacing.
     port_snd_host_push: (pcm, frames) => -1,
+    // P190: the pad import (shims/host_pad.c port_pad_poll): node has no live input; -1 keeps the scripted pads.
+    port_pad_host_read: (out) => -1,
     port_host_sleep: (ms) => {
         if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
     },

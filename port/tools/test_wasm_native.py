@@ -24,6 +24,7 @@ GUEST = r'''
 
 void port_host_sleep(double ms); /* include/port_os.h */
 __attribute__((import_module("env"), import_name("port_snd_host_push"))) int port_snd_host_push(const short *pcm, unsigned frames);
+__attribute__((import_module("env"), import_name("port_pad_host_read"))) int port_pad_host_read(void *out16);
 static void bits(const char *name, float v) { unsigned u; memcpy(&u, &v, 4); printf("fp %s %08x\n", name, u); }
 
 int main(int argc, char **argv) {
@@ -41,6 +42,15 @@ int main(int argc, char **argv) {
     if (argc > 1 && !strcmp(argv[1], "snd")) {   /* P155: the audio import (shims/host_snd.c port_snd_pump) */
         static short pcm[8] = { 1, -1, 2, -2, 3, -3, 0x7fff, -0x8000 };
         printf("snd %d\n", port_snd_host_push(pcm, 4));
+        return 0;
+    }
+    if (argc > 1 && !strcmp(argv[1], "pad")) {   /* P190: the pad import (shims/host_pad.c port_pad_poll) */
+        unsigned char w[16];
+        memset(w, 0xee, sizeof w);
+        i = port_pad_host_read(w);
+        printf("pad %d", i);
+        for (fd = 0; fd < 16; fd++) printf(" %02x", w[fd]);
+        printf("\n");
         return 0;
     }
     for (i = 0; i < 64; i++) { char *p = malloc(1 << 20); if (!p) return 2; p[0] = (char)i; } /* heap growth */
@@ -164,6 +174,26 @@ class Native(unittest.TestCase):
                 r = self.run_guest([str(self.dir / t / 'boot_slice')], 'snd', PORT_HEADLESS='1', PORT_SND_PCM_OUT=str(pcm))
                 self.assertIn('snd -1\n', r.stdout)
                 self.assertEqual(pcm.read_bytes(), bytes.fromhex('0100ffff0200feff0300fdffff7f0080'))
+
+    def test_pad_read(self):
+        # P190: node and a headless native run have no live input (-1, buffer untouched); with SDL3 a native run fills
+        # both pads (u32 buttons, four stick bytes each). Buttons and sticks depend on what is connected, so only the
+        # answer and that all 16 bytes were written are checked.
+        untouched = 'pad -1' + ' ee' * 16 + '\n'
+        self.assertIn(untouched, self.run_guest(self.node(), 'pad').stdout)
+        sdl = subprocess.run(['pkg-config', '--exists', 'sdl3']).returncode == 0
+        for t in tools():
+            with self.subTest(t):
+                exe = [str(self.dir / t / 'boot_slice')]
+                self.assertIn(untouched, self.run_guest(exe, 'pad', PORT_HEADLESS='1').stdout)
+                r = self.run_guest(exe, 'pad', PORT_HEADLESS='0', PORT_INPUT='keyboard')
+                if not sdl:
+                    self.assertIn(untouched, r.stdout)
+                    continue
+                line = [l for l in r.stdout.splitlines() if l.startswith('pad ')][0].split()
+                self.assertEqual(line[1], '0', r.stderr)
+                self.assertNotIn('ee', line[2:])
+                self.assertEqual(line[6:10] + line[14:18], ['80'] * 8)   # keyboard only: both pads' sticks centred
 
     def test_bad_indirect_call_traps(self):
         for t in tools():
