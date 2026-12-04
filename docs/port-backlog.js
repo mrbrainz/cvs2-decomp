@@ -703,20 +703,22 @@
     "id": "P155",
     "order": 78.7,
     "phase": "Q11",
-    "size": "L",
-    "status": "Backlog",
+    "size": "M",
+    "status": "In progress",
     "depends": [
      "P149"
     ],
     "row": "Port / Game slice / build",
     "read": [
      "docs/native-port.md sections 4 and 5",
-     "port/recomp/sound_hle.cpp"
+     "port/recomp/sound_hle.cpp",
+     "port/shims/host_snd.c",
+     "port/tools/wasm_host.c"
     ],
-    "title": "Native sound, files, pad and memory card through the existing shims",
-    "description": "Bind sd*N (port sound_hle.cpp glue to C), ADXT/ADXF, sceCd and the ISO reader, scePad/flupdate glue and sceMc to host_snd, host_file/host_iso, host_pad and host_mcglue; use the host C library for the newlib group and check text and float formatting. Split before starting.",
-    "done_when": "A native fight has sound from the user disc image, takes live input, and saves and loads a memory card.",
-    "origin": "P130 native source port plan (2026-11-27)"
+    "title": "Native sound: the host_snd mixer heard from the native slice",
+    "description": "host_snd.c is compiled into the wasm module without PORT_HAVE_SDL, so its mixer and ADX/VAG decode run with no output device. Give the module an audio output at the host boundary (an import the native host serves with an SDL3 audio stream when SDL3 is installed, and a headless PCM capture for tests), and bind whatever sd*N / ADXT / ADXF paths sound_hle.cpp serves in the recomp that the native module does not reach yet (compare the CVS2_SOUND_LOG call logs of both runs). Editing host_snd.c itself needs the Port / Audio row as well. Split from the 2026-11-27 P155 (sound, files, pad, card) on 2026-12-04.",
+    "done_when": "The native title and P68 fight play BGM, voices and SE from the user's disc through the host audio device; a headless capture of the same run has non-silent PCM and the same sound call sequence (sd*N/ADXT log) as the recomp's; make -C port paritytest and sndtest unchanged.",
+    "origin": "P130 native source port plan (2026-11-27); split 2026-12-04"
    },
    {
     "id": "P183",
@@ -1145,6 +1147,78 @@
     "description": "User 2026-12-04: rule sets belong with their gameplay plugin, outside this repository; the port should hold only the engine. Today the PRO rules are built in: port/tools/pro_rules.py splits 13 functions of src/ into vanilla/PRO variants switched by port_rules_pro(), because plugins are data only (TD-112 retired native plugin libraries). Design and build a way for a gameplay plugin to supply rule code that the native port loads (for example a sandboxed wasm module per rule set against a stable hook ABI at the 13 dispatch points), keeping vanilla as the default and parity unchanged with no plugin. This reverses the data-only plugin rule: agree the design with the user before building. Then remove the built-in PRO variants (pro_rules.py, its wasm_boot.sh step, the dispatchers) and update docs/pro-rules.md and docs/plugins.md.",
     "done_when": "A gameplay plugin can supply rule code that the native port loads and runs at the hook points; a port built without any PRO code plays PRO rules with a plugin that carries them (Sagat near stand HP startup 7 -> 9, damage 1,680 -> 1,596, as in P184) and vanilla without it; make -C port paritytest unchanged; the built-in PRO variants are gone.",
     "origin": "User 2026-12-04: move the PRO rules out of this repository together with the PRO plugin."
+   },
+   {
+    "id": "P189",
+    "order": 78.71,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md sections 4 and 5",
+     "port/shims/host_iso.c",
+     "port/shims/host_file.c"
+    ],
+    "title": "Native disc image: game files read from the user's ISO",
+    "description": "The native slice reads game files from the extracted disc directory (PORT_DISC_DIR, disc/PS2); the player only has the disc image. Make the module read through host_iso (PORT_DISC_IMAGE, sceCd/host_file paths as in the recomp's --disc), with the extracted directory left as a developer option. Split from P155 on 2026-12-04.",
+    "done_when": "The P68 script and the training/arcade mode sweep run natively with only PORT_DISC_IMAGE set (no disc directory) and give the same state hashes as with the extracted directory; paritytest unchanged.",
+    "origin": "P155 split (2026-12-04)"
+   },
+   {
+    "id": "P190",
+    "order": 78.72,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/shims/host_pad.c",
+     "port/shims/host_padglue.c",
+     "port/tools/wasm_host_hal.c",
+     "port/tools/boot_slice.c"
+    ],
+    "title": "Native live pad: keyboard and gamepads drive the native slice",
+    "description": "The native slice takes only scripted input (PORT_BOOT_PAD -> port_pad_set_keys); host_pad's SDL3 keyboard and gamepad code is compiled out of the module. Read SDL3 keyboard and gamepad state in the native host (wasm_host_hal.c already polls SDL events) and hand the raw PS2 pad words for both ports to the module each frame, with the recomp's default keyboard map and PORT_INPUT. Scripted input keeps priority when set. Layouts, remapping and hot-plug stay with P100. Split from P155 on 2026-12-04.",
+    "done_when": "In a native window, the keyboard and one SDL gamepad drive P1 (and a second device P2) through the menus into a training fight and play it; scripted runs (paritytest, fdtest) unchanged.",
+    "origin": "P155 split (2026-12-04)"
+   },
+   {
+    "id": "P191",
+    "order": 78.73,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/shims/host_mcglue.c",
+     "port/shims/stubs_mc.c",
+     "docs/native-port.md section 4"
+    ],
+    "title": "Native memory card: save and load across boots",
+    "description": "host_mcglue is linked into the module and writes under PORT_SAVE_DIR, but a save written by one native boot and loaded by the next is untested, as is sharing a card with the recomp player. Check both, fix what differs (card latency already differs from the recomp, P183). Split from P155 on 2026-12-04.",
+    "done_when": "Options saved in one native boot are loaded by the next; a card saved by the recomp loads natively and one saved natively loads in the recomp; a headless round-trip test covers the first.",
+    "origin": "P155 split (2026-12-04)"
+   },
+   {
+    "id": "P192",
+    "order": 78.74,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md section 5 (Host C runtime)",
+     "port/tools/wasm_libm.sh"
+    ],
+    "title": "Native C library group: text and float formatting equal to the guest's newlib",
+    "description": "The newlib stdio/string group is replaced by the host C library (Emscripten musl in the module). Log the sprintf/printf output the game produces over the mode sweep in the recomp and natively and compare, Shift-JIS strings and float formatting included; fix differences at the call site's host body. Split from P155 on 2026-12-04.",
+    "done_when": "Over the P68 script and the mode sweep every formatted string the game builds is byte-equal between the recomp and the native slice (logged, compared by a script), or each difference is explained in docs/native-port.md.",
+    "origin": "P155 split (2026-12-04)"
    }
   ],
   "completed_ids": [
