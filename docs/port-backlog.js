@@ -1080,22 +1080,22 @@
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
-    "id": "P189",
-    "order": 78.71,
+    "id": "P194",
+    "order": 78.72,
     "phase": "Q11",
     "size": "S",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "docs/native-port.md sections 4 and 5",
-     "port/shims/host_iso.c",
-     "port/shims/host_file.c"
+     "docs/native-port.md Native disc image (P189)",
+     "port/shims/host_time.c",
+     "port/tools/mode_sweep.sh"
     ],
-    "title": "Native disc image: game files read from the user's ISO",
-    "description": "The native slice reads game files from the extracted disc directory (PORT_DISC_DIR, disc/PS2); the player only has the disc image. Make the module read through host_iso (PORT_DISC_IMAGE, sceCd/host_file paths as in the recomp's --disc), with the extracted directory left as a developer option. Split from P155 on 2026-12-04.",
-    "done_when": "The P68 script and the training/arcade mode sweep run natively with only PORT_DISC_IMAGE set (no disc directory) and give the same state hashes as with the extracted directory; paritytest unchanged.",
-    "origin": "P155 split (2026-12-04)"
+    "title": "Native run-to-run determinism after the arcade ending (state hashes vary from flip 34786)",
+    "description": "Two native arcade sweeps with the same binary, pad, cards and disc source are equal on flips 0-34785 and then differ in sys_hash (from 34786) and plw hashes (from about 36722), so state-hash comparisons past the ending are meaningless. Likely cause UNVERIFIED: sceCdReadClock / flMISCGetDate (host_time.c) read the wall clock. Find the input that varies; if it is the clock, add an off-by-default fixed-clock test aid (PORT_* env) used by mode_sweep.sh, without changing default behaviour.",
+    "done_when": "Two native arcade sweeps (port/tools/mode_sweep.sh arcade, NATIVE_ONLY=1) give byte-identical trace.csv to flip 37000, or the remaining varying input is named with its address and filed.",
+    "origin": "P189 (2026-12-04): found comparing ISO and directory arcade runs."
    },
    {
     "id": "P190",
@@ -1235,6 +1235,7 @@
    "P186",
    "P187",
    "P188",
+   "P189",
    "P23",
    "P24",
    "P25",

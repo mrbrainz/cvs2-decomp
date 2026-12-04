@@ -385,7 +385,8 @@ plugins as they are, but means writing flib's packet builders, which the shims r
   `recomp/mc0`, `recomp/mc1`, then `PORT_HEADLESS=1 PORT_SAVE_DIR=save PORT_DISC_DIR=<disc/PS2>
   PORT_BOOT_PAD="$(cat recomp/p68_fight.pad)" PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=2600 PORT_BOOT_STATE_HASH=trace.csv
   <wasm2c>/boot_slice` (add `PORT_GPU=1`, `PORT_BOOT_SHOTS=...`, `PORT_BOOT_TIMING=1 PORT_BOOT_TIMING_FROM=1772`), and
-  `tools/parity.py trace` against the recomp P68 `trace.csv`. `WASM_SRC=<dir>` builds from a copy of `src/` when another
+  `tools/parity.py trace` against the recomp P68 `trace.csv`. `PORT_DISC_IMAGE=<iso>` in place of `PORT_DISC_DIR`
+  runs from the disc image alone (P189). `WASM_SRC=<dir>` builds from a copy of `src/` when another
   session is editing it.
 
 ### Parity with the recomp (P158, 2026-11-28)
@@ -675,6 +676,23 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
   float operations that the wasm build keeps separate).
 - Not yet done: listening in a native window (the device path is exercised only by `test_wasm_native.py`), and
   `ADXT`/`ADXF` paths outside the P68 script (BGM changes in other modes).
+
+### Native disc image (P189, 2026-12-04)
+
+- **The module runs from the user's ISO alone.** With `PORT_DISC_IMAGE=<iso>` and no `PORT_DISC_DIR`,
+  `port_disc_dir()` (`host_file.c`) is `iso:PS2`, and every disc read in the module goes through `port_disc_fopen`
+  (`host_iso.c`): ADXF files and AFS partitions, and `port_elf_read` for `Load_stage_tbl` 0x3B4230 (stage, select
+  and demo voice tables) through `iso:PS2/../SLUS_202.46`, which `port_iso_find` resolves to the image's root ELF.
+  `PORT_ELF` still overrides it. `sceOpen` takes host paths only; its one caller in the module is
+  `flFileWrite`/`flFileAppend` (debug writes). No shim changed; `PORT_DISC_DIR` stays as a developer option.
+- **Evidence.** P68 script (2,600 flips, recomp cards, headless, `PORT_SOUND_LOG=1`, `PORT_SND_PCM_OUT`): with only
+  the image, `trace.csv`, the 74 `sdRequestN` lines, the PCM capture and the whole log are byte-identical to the
+  `PORT_DISC_DIR` run. `port/tools/mode_sweep.sh` takes `DISC_IMAGE=<iso>` (native from the image) and
+  `NATIVE_ONLY=1` (no recomp run): training is identical. Arcade, two runs each way: all four traces are equal on
+  flips 0-34785; from 34786, after the ending, two directory runs differ from each other as much as from the image
+  runs (sys_hash, then both PLW hashes from about 36722). That variance is the native slice's own (P194; the wall
+  clock in `sceCdReadClock`/`flMISCGetDate` is the likely input, UNVERIFIED). `test_host_iso` checks the real image
+  with `PORT_REAL_ISO=<iso> make -C port test`.
 
 ## 4. PS2Recomp services and their native replacements
 
