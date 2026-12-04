@@ -57,6 +57,8 @@ U32 i3_env17_X5FX5FsyscallX5Flstat64(wasmModuleInstance *i, U32 a0, U32 a1) { (v
 U32 i3_env22_emscriptenX5FresizeX5Fheap(wasmModuleInstance *i, U32 a0) { (void)i; return nh_resize_heap(a0); }
 void i3_env23_X5FX5FhandleX5FstackX5Foverflow(wasmModuleInstance *i, U32 a0) { (void)i; nh_stack_overflow(a0); }
 /* P165: renderer HAL imports */
+/* P155: audio import */
+U32 i3_env18_portX5FsndX5FhostX5Fpush(wasmModuleInstance *i, U32 p, U32 n) { (void)i; return (U32)nh_snd_push(p, n); }
 U32 i3_env20_portX5FhalX5FhostX5Fcreate(wasmModuleInstance *i, U32 w, U32 h, F32 s, F32 sy, U32 hl) { (void)i; return nh_hal_create((int32_t)w, (int32_t)h, s, sy, (int32_t)hl); }
 void i3_env21_portX5FhalX5FhostX5Fdestroy(wasmModuleInstance *i) { (void)i; nh_hal_destroy(); }
 U32 i3_env28_portX5FhalX5FhostX5FtextureX5Fcreate(wasmModuleInstance *i, U32 w, U32 h, U32 p) { (void)i; return nh_hal_texture_create((int32_t)w, (int32_t)h, p); }

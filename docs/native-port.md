@@ -652,6 +652,30 @@ signature is silent undefined behaviour instead of an adapter or a trap, and it 
 built or tested on either system: `wasm_host.c` is POSIX (Linux directory listing goes through `/proc`,
 UNVERIFIED), and Windows needs its file and time calls rewritten.
 
+### Native sound (P155, 2026-12-04)
+
+- **Output.** `host_snd.c` is in the module without SDL, so nothing pulled its mixer. Once per flip, after the guest
+  `flFlip` (`port_on_input`, as the recomp's `on_flip_post`), `port_snd_pump` renders that flip's frames and passes
+  them to the import `port_snd_host_push`. The native host (`port/tools/wasm_host_audio.c`) queues them on an SDL3
+  device stream without a callback, so the module is never entered from the audio thread, and answers with the frames
+  still queued. The pump keeps about 2,400 frames (50 ms) queued with a correction of at most 40 frames a flip and a
+  refill after a stall. `PORT_HEADLESS=1` opens no device (answer -1, no correction); `PORT_SND_PCM_OUT=FILE` writes
+  every pushed frame as raw 48 kHz stereo s16le. Headless blocks are floor((n+1)R) - floor(nR) frames for flip n from
+  1, R = 48000 * 1001 / 60000, the same phase as the recomp probe's `CVS2_SND_CAPTURE`. Under node the import returns
+  -1 (`tools/wasm_sleep.js`).
+- **Voice context and pause.** The recomp passes `player_work`+0x1/+0x5D1 (char ids), `stage_type` (0x3F2564) and
+  `CS_Pause_Work` byte 0 (0x517AD0) to `host_snd` from guest RAM (`sound_hle.cpp`). Natively `host_snd.c` reads the
+  game's own globals before `sdPlVoiceLoadN` / `sdStVoiceLoadN` and in `sdSoundServerN`. Before this every native
+  fight loaded voice packs for char 0 on both sides and stage 0.
+- **Against the recomp** (P68 script, recomp cards, 2,600 flips, headless): `PORT_SOUND_LOG=1` (native) and
+  `CVS2_SOUND_LOG=1` (recomp) print every `sdRequestN`; the 74 requests are equal in code, id, pan, priority and flip.
+  The captures are equal to flip 598 and have the same RMS in every 200-flip window (to 0.1%); 2.7% of samples differ,
+  starting with isolated single samples where a resampled SE voice steps to its next source sample. A last-bit
+  difference in the step or position arithmetic is the likely cause (UNVERIFIED: the arm64 recomp build may contract
+  float operations that the wasm build keeps separate).
+- Not yet done: listening in a native window (the device path is exercised only by `test_wasm_native.py`), and
+  `ADXT`/`ADXF` paths outside the P68 script (BGM changes in other modes).
+
 ## 4. PS2Recomp services and their native replacements
 
 Evidence: the union of 31 coverage logs (P65 boot, P68 fight, P87 stage/groove sweep; 1,349 matched game, 55

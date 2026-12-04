@@ -221,6 +221,37 @@ void port_snd_init(void) {
 #endif
 }
 
+/* P155: the native slice (wasm32 module) has no SDL; once per flip it renders that flip's share of output and pushes it
+ * to the host (port/tools/wasm_host_audio.c: an SDL3 device stream, and PORT_SND_PCM_OUT for headless captures). The
+ * host answers with the frames still queued (-1 = no device): a gentle correction keeps about PUMP_TARGET queued, so
+ * the 59.94 Hz flip clock and the device clock cannot drift apart. Headless runs get exactly 48000 * 1001 / 60000
+ * frames a flip (800.8 on average, phased as the recomp's CVS2_SND_CAPTURE: after the guest flFlip of flip n, from n = 1,
+ * floor((n+1)R) - floor(nR) frames with R = 48000 * 1001 / 60000) and stay deterministic. Under node the import queues nothing (tools/wasm_sleep.js). */
+#if defined(__EMSCRIPTEN__)
+__attribute__((import_module("env"), import_name("port_snd_host_push"))) int port_snd_host_push(const int16_t *pcm, unsigned frames);
+#define PUMP_TARGET 2400   /* frames queued at the host: 50 ms, three flips */
+void port_snd_pump(void) {
+    static unsigned rem = PORT_SND_RATE * 1001u % 60000;   /* the recomp probe numbers its first flip 1 (CVS2_SND_CAPTURE) */
+    static int16_t buf[2 * 2048];
+    static int queued = -1;
+    int frames;
+    rem += PORT_SND_RATE * 1001;
+    frames = (int)(rem / 60000);
+    rem %= 60000;
+    if (queued >= 0) {          /* about 1 frame in 20 at most, inaudible */
+        int adj = (PUMP_TARGET - queued) / 16;
+        frames += adj < -40 ? -40 : adj > 40 ? 40 : adj;
+        if (queued < PUMP_TARGET / 4) frames += PUMP_TARGET / 2;   /* refill after a stall (loads, window drag) */
+    }
+    if (frames > 2048) frames = 2048;
+    if (frames < 0) frames = 0;
+    port_snd_render(buf, frames);
+    queued = port_snd_host_push(buf, (unsigned)frames);
+}
+#else
+void port_snd_pump(void) {}   /* SDL pulls from its own thread (sdl_cb) */
+#endif
+
 int port_snd_play_ex(PortPcm *p, float gain, int pan, long delay, long max_frames, int se) {
     int v;
     port_snd_init();
@@ -562,6 +593,18 @@ void sdRequestEnableN(void);
 static int vc_p1, vc_p2, vc_stage;
 static uint32_t stage_tbl[20]; static int stage_tbl_ok = -1;
 void port_snd_set_voice_ctx(int p1_char, int p2_char, int stage_type) { vc_p1 = p1_char; vc_p2 = p2_char; vc_stage = stage_type; }
+#if defined(__EMSCRIPTEN__)
+/* P155: the native slice has the game's own globals (sound_hle.cpp reads the same bytes from the recomp's RAM):
+   player_work+0x1 / +0x5D1 (0x481781 / 0x481D51) char ids, stage_type 0x3F2564, CS_Pause_Work 0x517AD0 byte 0. */
+extern unsigned char player_work[], CS_Pause_Work[];
+extern signed char stage_type;
+static void guest_voice_ctx(void) { port_snd_set_voice_ctx((int8_t)player_work[0x1], (int8_t)player_work[0x5D1], stage_type); }
+#define GUEST_VOICE_CTX() guest_voice_ctx()
+#define GUEST_CS_PAUSE() port_snd_set_cs_pause((int8_t)CS_Pause_Work[0])
+#else
+#define GUEST_VOICE_CTX() ((void)0)   /* the recomp (sound_hle.cpp) and tests set it */
+#define GUEST_CS_PAUSE() ((void)0)
+#endif
 static int stage_file(int i) {
     if (stage_tbl_ok < 0) stage_tbl_ok = port_elf_read(0x3B4230, stage_tbl, sizeof stage_tbl);
     if (stage_tbl_ok != 0 || i < 0 || i >= 20) { fprintf(stderr, "sd: no Load_stage_tbl[%d]\n", i); return -1; }
@@ -572,12 +615,13 @@ static void voice_load(int slot, int file) {
 }
 static void voice_free(void) { tmsndPackFree(4); tmsndPackFree(3); }
 void sdPlVoiceLoadN(void) {
+    GUEST_VOICE_CTX();
     voice_free();
     voice_load(3, 0x10002 + (int8_t)vc_p1);   /* PS2 reuses the buffer when both ids match; same result */
     voice_load(4, 0x10002 + (int8_t)vc_p2);
     sdRequestEnableN();
 }
-void sdStVoiceLoadN(void) { voice_free(); tmsndPackFree(2); voice_load(2, stage_file((int8_t)vc_stage)); sdRequestEnableN(); }
+void sdStVoiceLoadN(void) { GUEST_VOICE_CTX(); voice_free(); tmsndPackFree(2); voice_load(2, stage_file((int8_t)vc_stage)); sdRequestEnableN(); }
 void sdDemoVoiceLoadN(int n) { voice_free(); voice_load(3, stage_file(15 + (int8_t)n)); sdRequestEnableN(); }
 void sdSelVoiceLoadN(void) { voice_free(); voice_load(3, stage_file(12)); sdRequestEnableN(); }
 void sdContVoiceLoadN(void) { voice_free(); voice_load(3, stage_file(13)); sdRequestEnableN(); }
@@ -679,6 +723,7 @@ static void sd_fade_ctrl(int n) {   /* _sdFadeCtrl */
 /* sdSoundServerN: nothing while CS_Pause_Work != 0 (game global; the port sets it via port_snd_set_cs_pause) */
 void sdSoundServerN(void) {
     int n;
+    GUEST_CS_PAUSE();
     if (cs_pause) return;
     sd_stream_fade_ctrl();
     for (n = 1; n <= 4; n++) sd_fade_ctrl(n);

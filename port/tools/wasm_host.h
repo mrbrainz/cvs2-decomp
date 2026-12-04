@@ -61,4 +61,7 @@ void nh_hal_begin_frame(int32_t, uint32_t);
 void nh_hal_draw(int32_t, uint32_t, uint32_t, uint32_t);
 void nh_hal_end_frame(uint32_t, uint32_t, uint32_t);
 
+/* P155: audio import (wasm_host_audio.c) */
+int32_t nh_snd_push(uint32_t pcm, uint32_t frames);
+
 #endif
