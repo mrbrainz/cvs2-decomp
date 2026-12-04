@@ -689,28 +689,6 @@
     "origin": "P130 native source port plan (2026-11-27)"
    },
    {
-    "id": "P155",
-    "order": 78.7,
-    "phase": "Q11",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "P149"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/native-port.md sections 4 and 5",
-     "port/recomp/sound_hle.cpp",
-     "port/shims/host_snd.c",
-     "port/tools/wasm_host.c"
-    ],
-    "title": "Native sound: the host_snd mixer heard from the native slice",
-    "description": "host_snd.c is compiled into the wasm module without PORT_HAVE_SDL, so its mixer and ADX/VAG decode run with no output device. Give the module an audio output at the host boundary (an import the native host serves with an SDL3 audio stream when SDL3 is installed, and a headless PCM capture for tests), and bind whatever sd*N / ADXT / ADXF paths sound_hle.cpp serves in the recomp that the native module does not reach yet (compare the CVS2_SOUND_LOG call logs of both runs). Editing host_snd.c itself needs the Port / Audio row as well. Split from the 2026-11-27 P155 (sound, files, pad, card) on 2026-12-04.",
-    "done_when": "The native title and P68 fight play BGM, voices and SE from the user's disc through the host audio device; a headless capture of the same run has non-silent PCM and the same sound call sequence (sd*N/ADXT log) as the recomp's; make -C port paritytest and sndtest unchanged.",
-    "note": "2026-12-04: output, voice context and request log done (commit 2007032e; docs/native-port.md Native sound). Headless P68 against the recomp: 74 sdRequestN equal, PCM equal to flip 598 and equal RMS per 200-flip window (single-sample step jitter after, cause UNVERIFIED). paritytest, fdtest, test_wasm_native, sndtest pass. Left: the user listens to a windowed native run (PORT_GPU=1, no PORT_HEADLESS); BGM changes in other modes (mode sweep with PORT_SOUND_LOG against CVS2_SOUND_LOG).",
-    "origin": "P130 native source port plan (2026-11-27); split 2026-12-04"
-   },
-   {
     "id": "P183",
     "order": 78.96,
     "phase": "Q11",
@@ -1191,6 +1169,25 @@
     "description": "The newlib stdio/string group is replaced by the host C library (Emscripten musl in the module). Log the sprintf/printf output the game produces over the mode sweep in the recomp and natively and compare, Shift-JIS strings and float formatting included; fix differences at the call site's host body. Split from P155 on 2026-12-04.",
     "done_when": "Over the P68 script and the mode sweep every formatted string the game builds is byte-equal between the recomp and the native slice (logged, compared by a script), or each difference is explained in docs/native-port.md.",
     "origin": "P155 split (2026-12-04)"
+   },
+   {
+    "id": "P193",
+    "order": 78.75,
+    "phase": "Q11",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "P155"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/native-port.md (Native sound, Every mode)",
+     "port/tools/mode_sweep.sh"
+    ],
+    "title": "Native sound over the mode sweep: request and BGM logs equal to the recomp",
+    "description": "P155 compared sound only on the P68 script (training). Run port/tools/mode_sweep.sh with PORT_SOUND_LOG=1 and PORT_SND_PCM_OUT on the native slice and CVS2_SOUND_LOG=1 with CVS2_SND_CAPTURE on the recomp, and compare the sdRequestN sequences and BGM starts (sdStreamStartN; add a native log line for it) per mode, allowing the known load-latency offsets (P183). Fix any request, voice-load or stream difference in host_snd.c / the native glue.",
+    "done_when": "For every mode in the sweep the native and recomp sound request and BGM start sequences are equal (or offset only where the state trace is, explained), and each mode capture is non-silent where the recomp capture is; a script compares them.",
+    "origin": "P155 close (2026-12-04)"
    }
   ],
   "completed_ids": [
@@ -1233,6 +1230,7 @@
    "P151",
    "P152",
    "P153",
+   "P155",
    "P156",
    "P157",
    "P158",

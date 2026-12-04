@@ -2570,6 +2570,28 @@
   "origin": "P166 frame comparison (2026-11-28)"
  },
  {
+  "id": "P155",
+  "order": 78.7,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P149"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md sections 4 and 5",
+   "port/recomp/sound_hle.cpp",
+   "port/shims/host_snd.c",
+   "port/tools/wasm_host.c"
+  ],
+  "title": "Native sound: the host_snd mixer heard from the native slice",
+  "description": "host_snd.c is compiled into the wasm module without PORT_HAVE_SDL, so its mixer and ADX/VAG decode run with no output device. Give the module an audio output at the host boundary (an import the native host serves with an SDL3 audio stream when SDL3 is installed, and a headless PCM capture for tests), and bind whatever sd*N / ADXT / ADXF paths sound_hle.cpp serves in the recomp that the native module does not reach yet (compare the CVS2_SOUND_LOG call logs of both runs). Editing host_snd.c itself needs the Port / Audio row as well. Split from the 2026-11-27 P155 (sound, files, pad, card) on 2026-12-04.",
+  "done_when": "The native title and P68 fight play BGM, voices and SE from the user's disc through the host audio device; a headless capture of the same run has non-silent PCM and the same sound call sequence (sd*N/ADXT log) as the recomp's; make -C port paritytest and sndtest unchanged.",
+  "note": "2026-12-04: done (commit 2007032e; docs/native-port.md Native sound). The module pushes its mixer output per flip to the native host (SDL3 stream; PORT_SND_PCM_OUT capture); voice ids and pause come from the game globals. Headless P68 against the recomp: 74 sdRequestN equal (code, id, pan, prio, flip), PCM equal to flip 598 and equal RMS per 200-flip window, single-sample step jitter after (cause UNVERIFIED). paritytest, fdtest, test_wasm_native, test_wasm_boot, sndtest pass. The user listened to a windowed native P68 run (PORT_GPU=1): sounds right. Other modes: P193.",
+  "origin": "P130 native source port plan (2026-11-27); split 2026-12-04"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
