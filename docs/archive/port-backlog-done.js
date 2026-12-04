@@ -2631,6 +2631,26 @@
   "origin": "P155 split (2026-12-04)"
  },
  {
+  "id": "P190",
+  "order": 78.72,
+  "phase": "Q11",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/shims/host_pad.c",
+   "port/shims/host_padglue.c",
+   "port/tools/wasm_host_hal.c",
+   "port/tools/boot_slice.c"
+  ],
+  "title": "Native live pad: keyboard and gamepads drive the native slice",
+  "description": "The native slice takes only scripted input (PORT_BOOT_PAD -> port_pad_set_keys); host_pad's SDL3 keyboard and gamepad code is compiled out of the module. Read SDL3 keyboard and gamepad state in the native host (wasm_host_hal.c already polls SDL events) and hand the raw PS2 pad words for both ports to the module each frame, with the recomp's default keyboard map and PORT_INPUT. Scripted input keeps priority when set. Layouts, remapping and hot-plug stay with P100. Split from P155 on 2026-12-04.",
+  "done_when": "In a native window, the keyboard and one SDL gamepad drive P1 (and a second device P2) through the menus into a training fight and play it; scripted runs (paritytest, fdtest) unchanged.",
+  "note": "2026-12-04: done (59f986f6). The keyboard/gamepad map moved to shims/host_pad_sdl.c, shared by the recomp (host_pad.c, relinked) and the native host (tools/wasm_host_pad.c); the module reads both pads through the import port_pad_host_read once per pad poll, only when no PORT_BOOT_PAD is set; PORT_INPUT=split puts the keyboard on P1 and the first gamepad on P2; Escape quits. The P68 trace is byte-identical with and without the change; paritytest, fdtest, test_wasm_native (new pad case), make -C port test pass. User played a windowed native run from the ISO with keyboard and gamepad (default and split): input works. Found while playing: P195 (sprites glitch at the left wall), P196 (sound glitches on the rotating-background stage).",
+  "origin": "P155 split (2026-12-04)"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",

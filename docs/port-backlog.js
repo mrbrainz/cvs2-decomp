@@ -1111,25 +1111,6 @@
     "origin": "P189 (2026-12-04): found comparing ISO and directory arcade runs."
    },
    {
-    "id": "P190",
-    "order": 78.72,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/shims/host_pad.c",
-     "port/shims/host_padglue.c",
-     "port/tools/wasm_host_hal.c",
-     "port/tools/boot_slice.c"
-    ],
-    "title": "Native live pad: keyboard and gamepads drive the native slice",
-    "description": "The native slice takes only scripted input (PORT_BOOT_PAD -> port_pad_set_keys); host_pad's SDL3 keyboard and gamepad code is compiled out of the module. Read SDL3 keyboard and gamepad state in the native host (wasm_host_hal.c already polls SDL events) and hand the raw PS2 pad words for both ports to the module each frame, with the recomp's default keyboard map and PORT_INPUT. Scripted input keeps priority when set. Layouts, remapping and hot-plug stay with P100. Split from P155 on 2026-12-04.",
-    "done_when": "In a native window, the keyboard and one SDL gamepad drive P1 (and a second device P2) through the menus into a training fight and play it; scripted runs (paritytest, fdtest) unchanged.",
-    "origin": "P155 split (2026-12-04)"
-   },
-   {
     "id": "P191",
     "order": 78.73,
     "phase": "Q11",
@@ -1185,6 +1166,41 @@
     "done_when": "For every mode in the sweep the native and recomp sound request and BGM start sequences are equal (or offset only where the state trace is, explained), and each mode capture is non-silent where the recomp capture is; a script compares them.",
     "category": "Testing",
     "origin": "P155 close (2026-12-04)"
+   },
+   {
+    "id": "P195",
+    "order": 78.722,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/native-port.md Native fight (P167), Native frames on the host renderer (P165)",
+     "port/shims/host_draw.c"
+    ],
+    "title": "Native fight: character sprites glitch at the left edge of the stage",
+    "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): walking all the way to the left in a fight makes the character sprites glitch. Not seen on the right side (UNVERIFIED). Reproduce with a pad script that walks P1 to the left wall (training), capture native and recomp frames there, find where the native draw differs (sprite clipping, negative screen x, scroll origin, texture coordinates) and fix it in the port.",
+    "done_when": "A scripted native run that walks to the left wall draws the characters the same as the recomp there (frames compared, 0 pixels differ or each difference explained), and the user confirms in a windowed run; paritytest unchanged.",
+    "origin": "User playtest of P190 (2026-12-04)."
+   },
+   {
+    "id": "P196",
+    "order": 78.723,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Audio",
+    "read": [
+     "docs/native-port.md Native sound (P155)",
+     "port/shims/host_snd.c",
+     "port/tools/wasm_host_audio.c"
+    ],
+    "title": "Native sound glitches badly in a fight on the rotating-background stage",
+    "description": "User, 2026-12-04, windowed native run (PORT_GPU=1, P190 live pad): in a fight on the stage with the rotating background the sound glitched badly. Stage id UNVERIFIED (ask the user or find the stage with a rotating background layer). Candidates, all UNVERIFIED: frames over budget on that stage starving the per-flip push (port_snd_pump, about 50 ms queued), or a stage-specific stream/voice path. Measure frame times and the host queue (PORT_SND_STATS-style log) on that stage, compare the request log and a PCM capture with the recomp, and fix it in the port.",
+    "done_when": "A windowed native fight on that stage plays without audible glitches (user confirms), the host queue never runs dry in a logged run there, and the headless P68 sound requests and PCM stay as in P155.",
+    "origin": "User playtest of P190 (2026-12-04)."
    }
   ],
   "completed_ids": [
@@ -1252,6 +1268,7 @@
    "P187",
    "P188",
    "P189",
+   "P190",
    "P23",
    "P24",
    "P25",

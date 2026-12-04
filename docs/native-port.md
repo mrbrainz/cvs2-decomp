@@ -694,6 +694,23 @@ UNVERIFIED), and Windows needs its file and time calls rewritten.
   clock in `sceCdReadClock`/`flMISCGetDate` is the likely input, UNVERIFIED). `test_host_iso` checks the real image
   with `PORT_REAL_ISO=<iso> make -C port test`.
 
+### Native live pad (P190, 2026-12-04)
+
+- **Input.** `shims/host_pad_sdl.c` holds the SDL3 keyboard and gamepad map (the recomp's: arrows, Z/X/C =
+  cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start, right Shift = Select; first gamepad and the
+  keyboard on pad 0, second gamepad on pad 1). The recomp's `host_pad.c` and the native host (`tools/wasm_host_pad.c`)
+  both call it. In the module `port_pad_poll` asks the host through the import `port_pad_host_read` for both pads
+  (per port a u32 libpad mask and four stick bytes, 16 bytes); -1 under node, with `PORT_HEADLESS=1` or without SDL3.
+  `boot_slice` turns live input on only when `PORT_BOOT_PAD` is unset, so scripted runs never see it.
+  `PORT_INPUT=keyboard|gamepad|split` (split: keyboard P1, first gamepad P2). Escape ends the run, as closing the window does.
+- **Evidence.** The P68 trace is byte-identical with and without the change (both builds from the same HEAD);
+  paritytest, fdtest, `test_wasm_native.py` (pad case: node and headless untouched, SDL3 fills all 16 bytes) and
+  `make -C port test` pass; the recomp relinks. The user played a windowed run from the ISO with keyboard and gamepad
+  (default and split). Found in that play: sprites glitch at the left wall (P195), sound glitches on the
+  rotating-background stage (P196).
+- **Play.** `PORT_GPU=1 PORT_SAVE_DIR=save PORT_DISC_IMAGE=<iso> PORT_BOOT_PAST_TITLE=1 PORT_BOOT_FRAMES=4294967295
+  <wasm2c>/boot_slice` with `save/mc0`, `save/mc1` present (`PORT_BOOT_FRAMES` is read as unsigned).
+
 ## 4. PS2Recomp services and their native replacements
 
 Evidence: the union of 31 coverage logs (P65 boot, P68 fight, P87 stage/groove sweep; 1,349 matched game, 55
