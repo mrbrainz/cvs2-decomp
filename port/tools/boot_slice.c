@@ -40,7 +40,8 @@ void port_guest_image_init(void);
 int port_gameplay_load(const char *save_dir, const char *plugin_root);
 int port_gameplay_apply_patches(void *mem, unsigned base, unsigned size);
 const char *port_gameplay_id(void);
-int port_rules_pro(void);
+const char *port_gameplay_rules(void);
+int port_rules_hooks(void);
 #define GUEST_IMAGE_LO 0x37C780u                  /* guest_image.py LO/HI: the asm-side data block */
 #define GUEST_IMAGE_HI 0x56B300u
 #endif
@@ -486,12 +487,12 @@ int main(int argc, char **argv) {
     capture_path = argc == 2 ? argv[1] : NULL;
 #ifdef __EMSCRIPTEN__
     port_guest_image_init();                      /* function pointers in the asm-side data (guest_image.py) */
-    /* P184: plugins.json in PORT_SAVE_DIR; PORT_PLUGIN_DIR stands for CVS2_PLUGIN_DIR (the guest sees only PORT_*).
+    /* P184, P188: plugins.json in PORT_SAVE_DIR; PORT_PLUGIN_DIR stands for CVS2_PLUGIN_DIR (the guest sees only PORT_*).
        Data patches go over the block at their PS2 addresses. */
     if (port_gameplay_load(NULL, getenv("PORT_PLUGIN_DIR"))) {
         int n = port_gameplay_apply_patches((void *)GUEST_IMAGE_LO, GUEST_IMAGE_LO, GUEST_IMAGE_HI - GUEST_IMAGE_LO);
-        printf("[boot] gameplay plugin %s, rules %s, %d data patches\n", port_gameplay_id(),
-               port_rules_pro() ? "pro" : "vanilla", n);
+        printf("[boot] gameplay plugin %s, rules %s (%d hooks), %d data patches\n", port_gameplay_id(),
+               *port_gameplay_rules() ? port_gameplay_rules() : "vanilla", port_rules_hooks(), n);
         if (n < 0) exit(3);
     }
 #endif

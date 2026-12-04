@@ -2,6 +2,7 @@
 
 #include "port_plugin.h"
 #include "port_gameplay.h"
+#include "port_rules.h"
 #include "port_hal.h"
 #include "port_host.h"
 #include <stdio.h>
@@ -66,24 +67,24 @@ static void test_gameplay(void) {
     put_s("test_gp/save/plugins/cvs2-pro/plugin.json",
           "{\"format\": 1, \"game\": \"SLUS-20246\", \"id\": \"cvs2-pro\", \"name\": \"PRO \\\"test\\\"\",\n"
           " \"version\": \"1.0\", \"kind\": \"gameplay\", \"min_engine\": 1,\n"
-          " \"gameplay\": {\"rules\": \"pro\", \"afs\": [{\"archive\": 2, \"dir\": \"afs02\", \"entries\": [7]}],\n"
+          " \"gameplay\": {\"afs\": [{\"archive\": 2, \"dir\": \"afs02\", \"entries\": [7]}],\n"
           "              \"data_patches\": \"data_patches.bin\"}}\n");
     put_s("test_gp/save/plugins/zz-other/plugin.json",
           "{\"format\": 1, \"game\": \"SLUS-20246\", \"id\": \"zz-other\", \"name\": \"x\", \"version\": \"1\",\n"
-          " \"kind\": \"gameplay\", \"gameplay\": {\"rules\": \"pro\"}}");
+          " \"kind\": \"gameplay\", \"gameplay\": {}}");
     setenv("PORT_DISC_DIR", "test_gp/disc", 1);
     port_vfs_clear();
 
     /* nothing enabled: vanilla */
     put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": []}");
     assert(port_gameplay_load("test_gp/save", NULL) == 0);
-    assert(!port_rules_pro() && port_gameplay_patch_count() == 0);
+    assert(!*port_gameplay_rules() && port_gameplay_patch_count() == 0);
     assert(afs_read(2, 7, buf) == 1 && !memcmp(buf, "VANILLA7", 8));
 
     /* enabled (with a render plugin id that is not installed here, and a second gameplay plugin) */
     put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": [\"zz-other\", \"cvs2-4k-upscale\", \"cvs2-pro\"]}");
     assert(port_gameplay_load("test_gp/save", NULL) == 1);
-    assert(!strcmp(port_gameplay_id(), "cvs2-pro") && port_rules_pro());
+    assert(!strcmp(port_gameplay_id(), "cvs2-pro") && !*port_gameplay_rules());
     assert(afs_read(2, 7, buf) == 1 && !strcmp(buf, "PRO-ENTRY-7"));
     assert(afs_read(2, 8, buf) == 1 && !memcmp(buf, "VANILLA8", 8));
     assert(afs_read(1, 7, buf) < 0);  /* other archives untouched (no AFS01 on this disc) */
@@ -94,12 +95,19 @@ static void test_gameplay(void) {
     assert(!memcmp(mem, "..abc..........z", 16));
     assert(port_gameplay_apply_patches(mem, 0x1004, sizeof mem) == -1);  /* 0x1002 outside: nothing written */
 
-    /* refused: unknown rules, and a broken patch file */
+    /* refused: rules that are not a .wasm module (the P184 built-in "pro"), a rule module on this 64-bit build
+       (wasm32 port only, P188), and a broken patch file */
     put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": [\"zz-other\"]}");
     put_s("test_gp/save/plugins/zz-other/plugin.json",
           "{\"format\": 1, \"game\": \"SLUS-20246\", \"id\": \"zz-other\", \"name\": \"x\", \"version\": \"1\",\n"
-          " \"kind\": \"gameplay\", \"gameplay\": {\"rules\": \"turbo\"}}");
-    assert(port_gameplay_load("test_gp/save", NULL) == 0 && !port_rules_pro());
+          " \"kind\": \"gameplay\", \"gameplay\": {\"rules\": \"pro\"}}");
+    assert(port_gameplay_load("test_gp/save", NULL) == 0 && !*port_gameplay_rules());
+    put_s("test_gp/save/plugins/zz-other/plugin.json",
+          "{\"format\": 1, \"game\": \"SLUS-20246\", \"id\": \"zz-other\", \"name\": \"x\", \"version\": \"1\",\n"
+          " \"kind\": \"gameplay\", \"min_engine\": 2, \"gameplay\": {\"rules\": \"rules.wasm\"}}");
+    put_s("test_gp/save/plugins/zz-other/rules.wasm", "not wasm");
+    assert(port_gameplay_load("test_gp/save", NULL) == 0 && !*port_gameplay_rules() && !port_rules_hooks());
+    unlink("test_gp/save/plugins/zz-other/rules.wasm");
     put_s("test_gp/save/plugins.json", "{\"format\": 1, \"enabled\": [\"cvs2-pro\"]}");
     put("test_gp/save/plugins/cvs2-pro/data_patches.bin", pat, 35);
     assert(port_gameplay_load("test_gp/save", NULL) == 0);

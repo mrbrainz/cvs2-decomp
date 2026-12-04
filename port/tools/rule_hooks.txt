@@ -1,0 +1,16 @@
+# P188: game functions a gameplay rule module may replace (docs/plugins.md "Rule modules"), one per line:
+# TU (src/<TU>.c) and function. tools/rule_hooks.py splits each into <name>_vanilla and a dispatcher; the hook index
+# is the line order, so add new hooks at the end. A rule module exports a function under a hook's name and type.
+pl_266FC0 pl_escape_set
+pl_266FC0 pl_special_set
+pl_266FC0 pl_super_set
+pl_266FC0 blocking_ck
+pl_266FC0 gc_init
+pl_266FC0 pl_ism_set
+pl_2960A0 pl_oricom_ok_ck
+dm atck_calc
+dm shock_set
+dm oshi_move
+dm dm_die_ck
+dm09_16EC20 dm09_spko_set
+pl_2BD270 CpSnd_pl_vo_Req

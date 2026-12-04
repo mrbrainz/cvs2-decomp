@@ -14,7 +14,7 @@ GF=(-std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch
     -fno-builtin -fcommon -fwrapv -O1 -g -I../include -Iinclude -include include/host_compat.h ${WASM_SAN:-})
 python3 tools/live_args.py "${WASM_SRC:-../src}" --all "$OUT/src" >/dev/null   # WASM_SRC: a snapshot of src/ (another session editing it)
 python3 tools/wasm_fix.py "$OUT/src" ../config/symbol_addrs.txt
-python3 tools/pro_rules.py "$OUT/src"   # P184: PRO variants of 13 functions, chosen at run time by port_rules_pro()
+python3 tools/rule_hooks.py "$OUT/src" "$OUT/rule_hooks.c"   # P188: hookable functions for rule modules
 fail=0
 # P161: every game TU (tools/game_tus.py); boot_tus.txt is the 64-bit slice's list
 rm -f "$OUT"/game/*.o
@@ -41,7 +41,8 @@ emcc "${GF[@]}" -c game/ar_holes.c -o "$OUT/ar_holes.o" </dev/null   # P164: wea
 emcc "${GF[@]}" -c game/net_holes.c -o "$OUT/net_holes.o" </dev/null # P172: offline network/profile init
 python3 tools/ee_float_ir.py -o "$OUT/draw2d_holes.o" game/draw2d_holes.c -- "${GF[@]}" </dev/null   # P166: 2D draw holes
 emcc "${GF[@]}" -c game/cs_holes.c -o "$OUT/cs_holes.o" </dev/null   # P157: pause-menu inline-asm bodies
+emcc -w -c "$OUT/rule_hooks.c" -o "$OUT/rule_hooks.o" </dev/null   # P188: hook registry (tools/rule_hooks.py)
 tools/wasm_libm.sh "$OUT/libm"
 python3 tools/wasm_link.py --elf "$ELF" --symbols ../config/symbol_addrs.txt --out "$OUT" --llvm "$LLVM" \
-    --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/fd_harness.o" "$OUT/live_arg.o" "$OUT/guest_main.o" "$OUT/ar_holes.o" "$OUT/net_holes.o" "$OUT/draw2d_holes.o" "$OUT/cs_holes.o" "$OUT"/game/*.o "$OUT"/libm/*.o
+    --lib "$OUT/libport_shims.a" --cflags "${GF[*]}" --shim-cflags "${SF[*]}" "$OUT/boot_slice.o" "$OUT/fd_harness.o" "$OUT/live_arg.o" "$OUT/guest_main.o" "$OUT/ar_holes.o" "$OUT/net_holes.o" "$OUT/draw2d_holes.o" "$OUT/cs_holes.o" "$OUT/rule_hooks.o" "$OUT"/game/*.o "$OUT"/libm/*.o
 python3 tools/hole_report.py "${WASM_SRC:-../src}" ../config/symbol_addrs.txt ../build/SLUS_202.46.map "$OUT" "$LLVM"
