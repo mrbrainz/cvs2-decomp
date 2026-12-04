@@ -199,25 +199,6 @@
     "origin": "Open-source readiness, user 2026-12-02: game code is 100% matched; the work now is making the decomp readable and usable by others."
    },
    {
-    "id": "D64",
-    "order": 219,
-    "phase": "T3",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "D63"
-    ],
-    "row": "Data / Frame data",
-    "read": [
-     "tools/framedata.py",
-     "port/README.md (D63 harness)"
-    ],
-    "title": "Per-move runner: drive the D63 harness over every exported move",
-    "description": "A tools/ runner (with a test) that reads the framedata export, runs the D63 harness once per move on hit and once on block, and writes measured startup, active, recovery, total and hit/block advantage per move to a gitignored JSON under try/. Moves the harness cannot start (follow-ups, CPU-only, projectiles) are listed with the reason.",
-    "done_when": "Every one of the exported moves is measured or listed with a reason; the run is reproducible from one command.",
-    "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
-   },
-   {
     "id": "D65",
     "order": 220,
     "phase": "T3",
@@ -256,6 +237,47 @@
     "description": "Once D65 shows the harness and the sims agree, take timing for code-driven moves from the harness results (syoryu_total, guile_hop_total, sakura_total, dan_total, sagat_total, joe_total, terry_total, rugal_total, terry_crack_total, kyo_path, super_freeze_path) and remove the sims, or keep a sim only where the harness cannot run the move, with the reason recorded.",
     "done_when": "No hand-written sim is the source of an exported timing where the harness measured the move; framedata_diff unchanged except proven fixes; tests pass.",
     "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+   },
+   {
+    "id": "D72",
+    "order": 226,
+    "phase": "T3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "D64"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Every exported move on the harness (D64))",
+     "tools/framedata_measure.py",
+     "port/tools/fd_harness.c"
+    ],
+    "title": "Frame-data runner coverage gaps: Kim, Shin Akuma / God Rugal select, moves never set, long moves",
+    "description": "D64 left these moves unmeasured (try/framedata_measured.json, reasons per side): Kim (21) - his first move never returns both players to neutral, so the harness waits and skips the other 46; Shin Akuma (45) and God Rugal (46) - select_pad reaches Akuma (13) and Orochi Iori (31), the hidden versions need the extra select input; 90 moves never set with no measured sibling of the same input (guard cancels 6PK need P1 in blockstun, Bison [2]8P, Akuma hyakki follow-ups, Geese 632146K and others); 67 specials ran past the 200-frame record so have no total (long supers, throws); the 135 never-set moves that share an input with a measured move need the input variant (or follow-up press) that starts their animation. Fix in the runner/harness and re-run with --redo.",
+    "done_when": "Kim, Shin Akuma and God Rugal are measured; each of the 90 no-sibling never-set moves and the 67 long specials is measured or has a specific recorded reason; the 135 sibling animations are measured or explained per input in docs/chardata.md.",
+    "origin": "D64 close-out, 2026-12-04."
+   },
+   {
+    "id": "D73",
+    "order": 227,
+    "phase": "T3",
+    "size": "L",
+    "status": "Ready",
+    "depends": [
+     "D64"
+    ],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Every exported move on the harness (D64))",
+     "tools/framedata_measure.py",
+     "tools/fd_timing.py",
+     "tools/fd_export.py"
+    ],
+    "title": "Triage the D64 harness vs export differences and fix the export where the harness is right",
+    "description": "D64 measured 1,619 moves on hit and 1,127 on block; 384 hit timings (296 specials, 88 normals: mostly active span, then total) and 278 hit / 231 block advantages differ from the export (try/framedata_measured.json, check fields). Sort each group into an export error (fix fd_timing/fd_export, with the anim address as evidence) or a measurement artefact (fix the runner's definition: multi-hit active spans, jump normal active, knockdown advantage). Known examples: Ryu Shinkuu Tatsumaki total 26 vs 14 and adv +59 vs +10, Ryu / Evil Ryu 6MK total 38 vs 40, Joe close/far MK totals, Bison press 1/12/102 vs 1/1/3, Vega 6MK startup 25 vs 22.",
+    "done_when": "Every hit/block timing and advantage difference is classified in docs/chardata.md; export errors are fixed (framedata.py export re-run, tests pass) and a --redo run shows the remaining differences are all explained artefacts.",
+    "origin": "D64 close-out, 2026-12-04."
    }
   ],
   "completed_ids": [
@@ -314,6 +336,7 @@
    "D61",
    "D62",
    "D63",
+   "D64",
    "D67",
    "D68",
    "D69",

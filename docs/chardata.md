@@ -243,6 +243,103 @@ hit at gap 40 (Sagat 56: he cannot walk closer) and compared net of the frames t
 All 11 equal the export, so the wiki rows are off on these timings (their advantage is right). Not changed in
 `tools/framedata_wiki.tsv` (it keeps what the pages show).
 
+### Every exported move on the harness (D64, 2026-12-04)
+`make -C port fdmeasure` builds the native slice and runs `tools/framedata_measure.py` (test
+`tools/test_framedata_measure.py`) over all 48 characters: P1 is the character (`fd_harness.select_pad`), P2 the Kyo
+training dummy. Every move with a decoded `input` is played on hit and on block (training guard mode 2, always guard:
+dm.c sets `auto_grd_timer[1] = 2` every frame), many moves per boot (`PORT_FD_INPUT` takes `gap/tokens;...`). Output:
+try/framedata_measured.json (gitignored; per move the export's numbers, the measured ones and a `check`); per-boot logs
+in try/fd_measure. A full run takes 6-8 hours at 3 boots at once (about 15 minutes a character); `--redo` replays only the moves a previous run
+listed, `--chars 0,18` limits the characters.
+- **Inputs** come from the export's `input` (label suffix L/M/H gives the button): motions one frame per direction,
+  `[4]6` holds 60 frames, `nj.`/`j.` jump then press 10 frames later. Far normals play at gap 90 (then 70, 60 when they
+  miss), command normals on HP/HK at 90 (6HP at 40 is a throw), the rest at 40 (then 80, 120). A walk that stops
+  changing the gap (pushboxes touch, Blanka/Zangief/Honda stop at 45) starts the move where it is; when a move leaves
+  P1 on the right, the next walk and its pad masks are mirrored.
+- **Test aids per move:** P2 guard bar +0x1A9 = its max +0x1A8 and stun counter +0x19E = 0 (no guard crush or dizzy
+  from earlier moves in the boot); turbo off (Sys+0x117).
+- **Numbers** as `fd_harness check` (D63/D68): on contact active and total are net of the frames hitstop froze;
+  recovery = total − startup − active + 1. Timing equal = startup, active and total equal the export (jump normals:
+  startup and active; they are measured on whiff only). Advantage equal = the measured value is one the export gives for
+  that side: `adv_*`, `adv_*_last`, a later box's, or a knockdown value against Kyo.
+
+Totals over 2,804 exported moves:
+
+| | measured | timing = export | advantage = export |
+|---|---|---|---|
+| hit | 1,619 | 1,235 | 737 / 1,015 |
+| block | 1,127 | 788 | 848 / 1,079 |
+
+Listed instead of measured (whole move): no decoded input 505 (follow-ups, CPU-only, shared animations), projectiles
+127, aliases 13, `LP LP 6 LK HP` (not one motion) 2, Start 1; jump normals are not blocked (564, whiff only). Per side:
+- native slice stops before the fight for Dhalsim, Nakoruru, Kyosuke, Athena and Chang (`write below 0x1000 at 0x5`,
+  frames 1779-1845; 192 hit / 132 block; port bug, P185);
+- character select reaches Akuma (13) for Shin Akuma (45) and Orochi Iori (31) for God Rugal (46): the hidden versions
+  need more than a cell (78 / 54);
+- move never set 225 / 249: on hit 135 of them share their input with a measured move (the input starts a sibling
+  animation: Yamazaki's drill levels, Kyo's 236P chain, Iori's yaotome parts); 90 have no measured sibling (guard
+  cancels `6PK` need blockstun, `[2]8P`, Akuma's hyakki follow-ups, Geese 632146K);
+- Kim: his first move never returns both players to neutral, so the other 46 never start (42 / 30 rows "not started");
+- no contact after every gap 10 / 15, not guarded 3.
+
+Hit timing differences (384): specials 296 (67 ran past the 200-frame record, so no total: long supers and throws;
+120 active, 85 total only, 16 startup), normals 88 (71 active, mostly multi-hit and jump normals whose active span
+counts gaps differently, 16 total only, 1 startup). Examples: Ryu Shinkuu Tatsumaki 1/2/26 vs 1/2/14 (adv +59 hit vs
++10), Ryu and Evil Ryu 6MK total 38 vs 40, Joe close/far MK total 25 vs 29/34, Bison press 1/12/102 vs 1/1/3, Vega
+6MK startup 25 vs 22. Not triaged here: D73 sorts them into export errors and measurement artefacts, D72 closes the
+coverage gaps above.
+
+| id | character | moves | listed | hit measured | timing = export | adv = export | block measured | timing = export | adv = export |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | Ryu | 41 | 2 | 39 | 35 | 22/25 | 27 | 23 | 23/27 |
+| 1 | Ken | 53 | 8 | 42 | 36 | 21/28 | 30 | 24 | 24/28 |
+| 2 | Chun-Li | 67 | 29 | 38 | 31 | 19/23 | 26 | 19 | 20/24 |
+| 3 | Guile | 60 | 16 | 43 | 34 | 18/24 | 31 | 22 | 21/31 |
+| 4 | Zangief | 57 | 20 | 37 | 35 | 21/25 | 25 | 23 | 23/25 |
+| 5 | Dhalsim | 50 | 16 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
+| 6 | E. Honda | 75 | 30 | 42 | 31 | 16/27 | 30 | 19 | 21/30 |
+| 7 | Blanka | 44 | 9 | 34 | 34 | 17/19 | 19 | 19 | 19/19 |
+| 8 | Vega (claw) | 69 | 29 | 35 | 34 | 21/23 | 23 | 22 | 23/23 |
+| 9 | Sagat | 57 | 11 | 45 | 33 | 18/25 | 33 | 21 | 20/31 |
+| 10 | M. Bison (dictator) | 72 | 17 | 44 | 32 | 20/26 | 32 | 20 | 20/30 |
+| 11 | Sakura | 71 | 27 | 43 | 34 | 21/27 | 31 | 22 | 24/31 |
+| 12 | Cammy | 42 | 13 | 29 | 23 | 17/24 | 24 | 18 | 21/24 |
+| 13 | Akuma | 41 | 3 | 33 | 32 | 17/21 | 21 | 20 | 20/21 |
+| 14 | Morrigan | 41 | 4 | 36 | 20 | 17/21 | 24 | 16 | 18/24 |
+| 15 | Evil Ryu | 50 | 15 | 34 | 32 | 16/22 | 22 | 20 | 20/22 |
+| 16 | Kyo | 81 | 9 | 53 | 32 | 22/35 | 44 | 26 | 28/44 |
+| 17 | Iori | 56 | 5 | 44 | 26 | 22/26 | 32 | 17 | 26/32 |
+| 18 | Terry | 50 | 7 | 43 | 37 | 21/28 | 31 | 25 | 25/31 |
+| 19 | Ryo | 81 | 10 | 60 | 37 | 18/32 | 35 | 20 | 20/35 |
+| 20 | Mai | 40 | 3 | 37 | 31 | 16/24 | 25 | 19 | 22/25 |
+| 21 | Kim | 63 | 16 | 3 | 0 | 0/0 | 3 | 0 | 0/0 |
+| 22 | Geese | 52 | 9 | 34 | 29 | 17/23 | 22 | 19 | 19/22 |
+| 23 | Yamazaki | 115 | 23 | 47 | 42 | 27/38 | 34 | 30 | 31/34 |
+| 24 | Raiden | 62 | 25 | 37 | 31 | 16/24 | 25 | 19 | 19/23 |
+| 25 | Rugal | 47 | 7 | 35 | 32 | 17/20 | 23 | 20 | 19/23 |
+| 26 | Vice | 60 | 20 | 34 | 30 | 17/23 | 22 | 18 | 18/22 |
+| 27 | Benimaru | 56 | 9 | 40 | 34 | 21/28 | 28 | 22 | 22/28 |
+| 28 | Yuri | 64 | 23 | 39 | 31 | 18/23 | 25 | 19 | 20/24 |
+| 29 | King | 85 | 12 | 55 | 30 | 17/25 | 32 | 22 | 22/32 |
+| 30 | Nakoruru | 47 | 3 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
+| 31 | Orochi Iori | 65 | 11 | 47 | 29 | 23/29 | 35 | 20 | 28/35 |
+| 32 | Balrog (boxer) | 130 | 75 | 43 | 30 | 20/26 | 30 | 17 | 20/30 |
+| 33 | Dan | 47 | 13 | 34 | 26 | 17/23 | 27 | 19 | 21/25 |
+| 34 | Joe | 59 | 14 | 43 | 30 | 15/27 | 31 | 18 | 18/27 |
+| 35 | Eagle | 55 | 2 | 50 | 42 | 23/35 | 37 | 29 | 31/31 |
+| 36 | Maki | 46 | 8 | 36 | 27 | 16/21 | 24 | 15 | 17/22 |
+| 37 | Kyosuke | 54 | 19 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
+| 38 | Athena | 37 | 2 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
+| 39 | Chang | 47 | 3 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
+| 40 | Todoh | 58 | 21 | 34 | 23 | 17/24 | 19 | 11 | 15/19 |
+| 41 | Rock | 50 | 6 | 35 | 30 | 18/22 | 23 | 18 | 19/23 |
+| 42 | Hibiki | 75 | 12 | 41 | 23 | 18/30 | 29 | 11 | 19/29 |
+| 43 | Haohmaru | 45 | 3 | 39 | 23 | 14/23 | 27 | 11 | 19/24 |
+| 44 | Yun | 56 | 11 | 41 | 21 | 9/26 | 29 | 9 | 11/27 |
+| 45 | Shin Akuma | 40 | 3 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
+| 46 | Ocean/God Rugal | 43 | 2 | 0 | 0 | 0/0 | 0 | 0 | 0/0 |
+| 47 | Rolento | 48 | 13 | 31 | 31 | 17/20 | 19 | 19 | 19/19 |
+
 ### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
 Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
 - Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.

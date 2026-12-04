@@ -1205,6 +1205,24 @@
     "description": "P147 decoded the CvS2 PRO patch (docs/pro-rules.md) and added the gameplay plugin reader, AFS overlay and data-patch applier (port_gameplay.h). Here: call port_gameplay_load at native start-up and port_gameplay_apply_patches over the guest image after port_guest_image_init (check no patched word is a P152 pointer fix-up); write PRO C variants of the 14 changed functions in port/ (not src/, which stays byte-matching), copied from the matched C with the decoded change, selected by port_rules_pro() through a per-TU rename like port_guest_renames.h; the pl_ism_set jump-table change becomes a case change. Verify against the PRO ISO in PCSX2 (pcsx2 MCP): parry window 7, roll-cancel guard cost 18 and refusal under 15, P/K guard crush, P super cancel, the +/-5% damage (decoded: Vice nets x0.9975, not the readme's +5%), corner fixes, FINEST KO voice; and that callers of pl_special_set/pl_super_set hold wk in s2 (the cave assumes it).",
     "done_when": "With cvs2-pro enabled the native port plays PRO rules and each item in docs/pro-rules.md is confirmed against PCSX2 running the PRO ISO (results recorded there); with it off make -C port paritytest is unchanged; make -C port test passes.",
     "origin": "P147 2026-12-03: split off; needs the Game slice row (held by D64 at the time)."
+   },
+   {
+    "id": "P185",
+    "order": 67,
+    "phase": "Q11",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "docs/chardata.md (Every exported move on the harness (D64))",
+     "port/tools/fd_harness.py",
+     "docs/native-port.md"
+    ],
+    "title": "Native slice stops before the fight for Dhalsim, Nakoruru, Kyosuke, Athena and Chang (write below 0x1000 at 0x5)",
+    "description": "With fd_harness.py run --p1 5 / 30 / 37 / 38 / 39 (Kyo P2, training) the wasm2c native slice (make -C port bootslice-native) exits with \"[boot] frame N: write below 0x1000 at 0x5\" at frames 1779-1845, before the fight starts; the other 43 characters run. Likely a per-character load or init path that dereferences a null pointer + 5 on the native build (the recomp runtime runs these characters). Find the writing function (trace the store), fix it in the port without touching src/ or PS2Recomp, and confirm each character reaches the fight.",
+    "done_when": "All five characters reach the fight in the native slice (fd_harness.py run --p1 ID prints the move start line with their char_id); make -C port paritytest unchanged.",
+    "origin": "D64 close-out, 2026-12-04: the runner lists these characters' moves with this reason."
    }
   ],
   "completed_ids": [
