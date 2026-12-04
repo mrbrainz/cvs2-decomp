@@ -58,6 +58,7 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_host_parse
 	./$(BUILD)/test_host_iso
 	./$(BUILD)/test_hal_rtz
+	$(PY) tools/test_pro_rules.py
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
 	./$(BUILD)/test_host_asset $(BUILD)/fixtures
 
@@ -363,6 +364,7 @@ boot_run = rm -rf $(1)/save && mkdir -p $(1)/save/mc0 $(1)/save/mc1 && \
 boottest-wasm: bootslice-wasm
 	$(PY) tools/test_wasm_boot.py
 	$(PY) tools/test_parity.py
+	$(PY) tools/test_pro_rules.py
 	$(PY) tools/test_guest_image.py
 	$(PY) tools/test_ee_float.py
 	$(call boot_run,$(WASM_BOOT),node boot_slice.js)
