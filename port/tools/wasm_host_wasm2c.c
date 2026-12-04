@@ -65,6 +65,8 @@ u32 w2c_env_emscripten_resize_heap(struct w2c_env *i, u32 a0) { (void)i; return 
 void w2c_env_0x5F_handle_stack_overflow(struct w2c_env *i, u32 a0) { (void)i; nh_stack_overflow(a0); }
 /* P155: audio import */
 u32 w2c_env_port_snd_host_push(struct w2c_env *i, u32 p, u32 n) { (void)i; return (u32)nh_snd_push(p, n); }
+/* P190: pad import */
+u32 w2c_env_port_pad_host_read(struct w2c_env *i, u32 p) { (void)i; return (u32)nh_pad_read(p); }
 /* P165: renderer HAL imports */
 u32 w2c_env_port_hal_host_create(struct w2c_env *i, u32 w, u32 h, f32 s, f32 sy, u32 hl) { (void)i; return nh_hal_create((int32_t)w, (int32_t)h, s, sy, (int32_t)hl); }
 void w2c_env_port_hal_host_destroy(struct w2c_env *i) { (void)i; nh_hal_destroy(); }
