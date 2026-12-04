@@ -1887,6 +1887,25 @@
   "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
  },
  {
+  "id": "P186",
+  "order": 67.1,
+  "phase": "Q10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P184"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "docs/pro-rules.md (PCSX2 check (P184, 2026-12-04))"
+  ],
+  "title": "PRO rules: confirm the FINEST KO voice, Hibiki's K defence cut and the A custom-combo check on PCSX2",
+  "description": "P184 confirmed every PRO change on PCSX2 running the PRO ISO except three that Training mode does not reach: the FINEST KO voice swap in dm09_spko_set (0x16F31C), the dm_die_ck K-groove cut (cave 0x37D580; only Hibiki's pl2a_sp63 calls dm_die_ck) and pl_oricom_ok_ck (0x2987BC, A groove custom combo). Play each in a mode that reaches it (versus or arcade KO, Hibiki vs a K-groove defender, A groove custom combo) with breakpoints as in try/scratch/p184/pro_watch.py, and record the results in docs/pro-rules.md.",
+  "done_when": "Each of the three rows in docs/pro-rules.md's PCSX2 check reads Confirmed or gives the corrected behaviour (and the C in port/tools/pro_rules.py is fixed to match); make -C port test passes.",
+  "note": "2026-12-04: all three confirmed on PCSX2 (PRO ISO, Training; docs/pro-rules.md PCSX2 check). A custom combo: forced routine_2 3 refuses with 0x1CD 0 and allows with 0x1CD 1 at any step. Hibiki 641236P on Kyo K groove: dm_buff 5,775 -> 5,054 with rage on, and with rage off for meter 72/15, not 14. FINEST KO: real KO by Hibiki's super, fko_mark_add value forced over 50,000, dm09_spko_set calls 0x86 for Sys+0x2F 1 and 0x85 for 0. pro_rules.py unchanged; make -C port test OK. PCSX2 savestate slot 8 (Hibiki vs Kyo Training) added.",
+  "origin": "P184 close-out, 2026-12-04: these three were left UNVERIFIED."
+ },
+ {
   "id": "P116",
   "order": 69,
   "phase": "Q10",

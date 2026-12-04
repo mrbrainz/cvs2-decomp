@@ -1128,24 +1128,6 @@
     "origin": "D64 close-out, 2026-12-04: the runner lists these characters' moves with this reason."
    },
    {
-    "id": "P186",
-    "order": 67.1,
-    "phase": "Q10",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P184"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "docs/pro-rules.md (PCSX2 check (P184, 2026-12-04))"
-    ],
-    "title": "PRO rules: confirm the FINEST KO voice, Hibiki's K defence cut and the A custom-combo check on PCSX2",
-    "description": "P184 confirmed every PRO change on PCSX2 running the PRO ISO except three that Training mode does not reach: the FINEST KO voice swap in dm09_spko_set (0x16F31C), the dm_die_ck K-groove cut (cave 0x37D580; only Hibiki's pl2a_sp63 calls dm_die_ck) and pl_oricom_ok_ck (0x2987BC, A groove custom combo). Play each in a mode that reaches it (versus or arcade KO, Hibiki vs a K-groove defender, A groove custom combo) with breakpoints as in try/scratch/p184/pro_watch.py, and record the results in docs/pro-rules.md.",
-    "done_when": "Each of the three rows in docs/pro-rules.md's PCSX2 check reads Confirmed or gives the corrected behaviour (and the C in port/tools/pro_rules.py is fixed to match); make -C port test passes.",
-    "origin": "P184 close-out, 2026-12-04: these three were left UNVERIFIED."
-   },
-   {
     "id": "P187",
     "order": 67.2,
     "phase": "Q10",
@@ -1227,6 +1209,7 @@
    "P176",
    "P177",
    "P184",
+   "P186",
    "P23",
    "P24",
    "P25",
