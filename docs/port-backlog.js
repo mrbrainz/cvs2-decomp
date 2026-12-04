@@ -1080,25 +1080,6 @@
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
-    "id": "P188",
-    "order": 67.3,
-    "phase": "Q11",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/pro-rules.md Native runtime",
-     "port/tools/pro_rules.py",
-     "docs/plugins.md Gameplay plugins",
-     "docs/native-port.md 3"
-    ],
-    "title": "Gameplay plugins carry their own rule code; remove the built-in PRO rules",
-    "description": "User 2026-12-04: rule sets belong with their gameplay plugin, outside this repository; the port should hold only the engine. Today the PRO rules are built in: port/tools/pro_rules.py splits 13 functions of src/ into vanilla/PRO variants switched by port_rules_pro(), because plugins are data only (TD-112 retired native plugin libraries). Design and build a way for a gameplay plugin to supply rule code that the native port loads (for example a sandboxed wasm module per rule set against a stable hook ABI at the 13 dispatch points), keeping vanilla as the default and parity unchanged with no plugin. This reverses the data-only plugin rule: agree the design with the user before building. Then remove the built-in PRO variants (pro_rules.py, its wasm_boot.sh step, the dispatchers) and update docs/pro-rules.md and docs/plugins.md.",
-    "done_when": "A gameplay plugin can supply rule code that the native port loads and runs at the hook points; a port built without any PRO code plays PRO rules with a plugin that carries them (Sagat near stand HP startup 7 -> 9, damage 1,680 -> 1,596, as in P184) and vanilla without it; make -C port paritytest unchanged; the built-in PRO variants are gone.",
-    "origin": "User 2026-12-04: move the PRO rules out of this repository together with the PRO plugin."
-   },
-   {
     "id": "P189",
     "order": 78.71,
     "phase": "Q11",
@@ -1253,6 +1234,7 @@
    "P185",
    "P186",
    "P187",
+   "P188",
    "P23",
    "P24",
    "P25",
