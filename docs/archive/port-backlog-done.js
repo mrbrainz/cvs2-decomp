@@ -1964,6 +1964,26 @@
   "origin": "User 2026-12-04: the PRO plugin is the main objective of the distributed plugins; its author said redistribution is fine."
  },
  {
+  "id": "P188",
+  "order": 67.3,
+  "phase": "Q11",
+  "size": "L",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/pro-rules.md Native runtime",
+   "port/tools/pro_rules.py",
+   "docs/plugins.md Gameplay plugins",
+   "docs/native-port.md 3"
+  ],
+  "title": "Gameplay plugins carry their own rule code; remove the built-in PRO rules",
+  "description": "User 2026-12-04: rule sets belong with their gameplay plugin, outside this repository; the port should hold only the engine. Today the PRO rules are built in: port/tools/pro_rules.py splits 13 functions of src/ into vanilla/PRO variants switched by port_rules_pro(), because plugins are data only (TD-112 retired native plugin libraries). Design and build a way for a gameplay plugin to supply rule code that the native port loads (for example a sandboxed wasm module per rule set against a stable hook ABI at the 13 dispatch points), keeping vanilla as the default and parity unchanged with no plugin. This reverses the data-only plugin rule: agree the design with the user before building. Then remove the built-in PRO variants (pro_rules.py, its wasm_boot.sh step, the dispatchers) and update docs/pro-rules.md and docs/plugins.md.",
+  "done_when": "A gameplay plugin can supply rule code that the native port loads and runs at the hook points; a port built without any PRO code plays PRO rules with a plugin that carries them (Sagat near stand HP startup 7 -> 9, damage 1,680 -> 1,596, as in P184) and vanilla without it; make -C port paritytest unchanged; the built-in PRO variants are gone.",
+  "note": "2026-12-04 (opus-5.5): done. Option A (user): rule modules are wasm side modules interpreted inside the port (port/shims/host_wasm.c, host_rules.c; guest memory, guest pointers; calls into the game through the fpcast emulation, so node and wasm2c run the same code and no host import was added). Hooks: port/tools/rule_hooks.txt (the 13 former PRO points) split by rule_hooks.py into <name>_vanilla + dispatcher; wasm_link.py writes guest_symbols.c/.txt (16,683 names) for imports; rules_module.py builds a module (EE floats, --symbols check) and extracts a TU's declarations + one function. Manifest: gameplay.rules = <file>.wasm, min_engine 2 (built-in \"pro\" refused). pro_rules.py and port_rules_pro() removed. Verified (wasm2c): PRO as a rule module from a local plugin folder: Sagat near HP start-up 7->9, damage 1,680->1,596, Vice 1,260->1,433; all four fd_harness traces byte-identical to P184's built-in runs; paritytest unchanged (3,505/3,505, same RAM diff counts); make -C port test OK (wasmtest: 178 interpreted calls equal to native, traps reported). Limits: wasm32 port only; frame cost of interpreted hooks not measured (UNVERIFIED). The PRO rule-module source is not in this repository: the distribution side has to build it (generator kept in try/scratch/p188/pro, not committed).",
+  "origin": "User 2026-12-04: move the PRO rules out of this repository together with the PRO plugin."
+ },
+ {
   "id": "P116",
   "order": 69,
   "phase": "Q10",
