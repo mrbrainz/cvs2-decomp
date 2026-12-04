@@ -111,18 +111,18 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P96"
+     "P190"
     ],
     "row": "Port / Game slice / build",
     "read": [
      "port/shims/host_pad.c",
-     "port/recomp/README.md Live input (P06)",
-     "docs/archive/port-backlog-done.js P38 note"
+     "port/tools/wasm_host_hal.c",
+     "port/recomp/README.md Live input (P06)"
     ],
     "title": "Controller and keyboard input: gamepads, six-button layout, remapping, hot-plug",
-    "description": "P06/P38 verified keyboard arrows and Z and two controllers on separate ports; other keys, gamepad types and remapping are untested. Support SDL gamepads (Xbox, PlayStation, Switch Pro, arcade sticks via the SDL mapping DB) with hot-plug and port reassignment, a default six-button layout (LP/MP/HP/LK/MK/HK on face and shoulder buttons as the PS2 default does, address of the game's button config required), keyboard bindings for both players, per-player remapping stored in the settings file, and analog stick as d-pad.",
-    "done_when": "Two different gamepads and a keyboard drive P1/P2 in menus and a fight with every button verified, a remap survives relaunch, unplug/replug mid-match resumes input, and scripted pad replays are unchanged.",
-    "note": "2026-11-26: moved from Ready to Backlog by the user (P89 first)."
+    "description": "Native program (user 2026-12-04: new features native only). After P190's basic keyboard and gamepad input: SDL gamepads (Xbox, PlayStation, Switch Pro, arcade sticks via the SDL mapping DB) with hot-plug and port reassignment, a default six-button layout (LP/MP/HP/LK/MK/HK on face and shoulder buttons as the PS2 default does, address of the game's button config required), keyboard bindings for both players, per-player remapping stored in the native settings file (P160), and analog stick as d-pad.",
+    "done_when": "In the native program, two different gamepads and a keyboard drive P1/P2 in menus and a fight with every button verified, a remap survives relaunch, unplug/replug mid-match resumes input, and scripted pad replays (paritytest, fdtest) are unchanged.",
+    "note": "2026-12-04: rescoped from the recomp player to the native program (was depends P96)."
    },
    {
     "id": "P88",
@@ -151,19 +151,21 @@
     "size": "S",
     "status": "Backlog",
     "depends": [
-     "P96",
-     "P97",
-     "P99",
-     "P100"
+     "P155",
+     "P160",
+     "P189",
+     "P190",
+     "P191"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "port/README.md",
-     "docs/archive/port-backlog-done.js P30 note"
+     "docs/native-port.md section 3",
+     "port/tools/wasm_native.sh"
     ],
-    "title": "macOS app bundle for the locally built game",
-    "description": "Wrap the locally built game target in a .app (Info.plist, icon of our own, Game Controller usage, saves in Application Support) produced by the P98 command. The bundle contains disc-derived code, so it is for the user's own machine only and is never published or committed; the build says so.",
-    "done_when": "Double-clicking the bundle starts the game from the configured ISO with controllers working, and the bundle is gitignored and outside tracked paths."
+    "title": "macOS app bundle for the locally built native game",
+    "description": "Wrap the locally built native program (wasm32 module translated to C, built from the user's own disc) in a .app (Info.plist, icon of our own, Game Controller usage, saves in Application Support) produced by one build command. The bundle contains disc-derived code, so it is for the user's own machine only and is never published or committed; the build says so.",
+    "done_when": "Double-clicking the bundle starts the native game from the configured ISO with sound, controllers and saves working, and the bundle is gitignored and outside tracked paths.",
+    "note": "2026-12-04: rescoped from the recomp game target to the native program (was depends P96, P97, P99, P100)."
    },
    {
     "id": "P103",
@@ -172,17 +174,19 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P98"
+     "P155",
+     "P190"
     ],
     "row": "Port / Game slice / build",
     "read": [
-     "port/README.md Build Systems",
-     "docs/archive/port-backlog-done.js P24 note",
-     "port/tests/"
+     "docs/native-port.md section 3",
+     "port/tools/wasm_native.sh",
+     "docs/archive/port-backlog-done.js P24 note"
     ],
-    "title": "Build and run the recomp game on Windows and Linux x86-64",
-    "description": "CI (P24) builds the shims and headless tests on three OSes, but the recomp game itself has only run on macOS arm64. Build PS2Recomp's runtime and the generated code with MSVC or clang-cl on Windows and GCC/Clang on Linux (sse2neon is arm64-only, P25), using the P98 command with the user's disc locally. Native x86-64 determinism is P63; this ticket is the playable build.",
-    "done_when": "The game target reaches a fight with sound and pad input on Windows x86-64 and Linux x86-64, and the P68 loop's state hashes match macOS on both."
+    "title": "Build and run the native game on Windows and Linux x86-64",
+    "description": "CI (P24) builds the shims and headless tests on three OSes, but the game has only run on macOS arm64. Build the native program (wasm32 module from the user's disc, translated by wasm2c, plus port/tools/wasm_host*.c and SDL3) with MSVC or clang-cl on Windows and GCC/Clang on Linux; the translated C needs no sse2neon or PS2Recomp. Determinism on x86-64 is P63; this ticket is the playable build.",
+    "done_when": "The native game reaches a fight with sound and pad input on Windows x86-64 and Linux x86-64, and the P68 script's state hashes match macOS on both.",
+    "note": "2026-12-04: rescoped from the recomp game to the native program (was depends P98)."
    },
    {
     "id": "P129",
@@ -212,14 +216,13 @@
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
-     "port/recomp/README.md Determinism replay",
-     "port/tools/determinism.py",
-     "docs/port-backlog.js P27"
+     "docs/native-port.md (Parity with the recomp, Every mode)",
+     "port/tools/parity.py"
     ],
     "title": "Native x86-64 Linux and Windows determinism validation",
-    "description": "Replay P27's recorded boot-to-fight input with native x86-64 probe builds on real Linux and Windows x86-64 hosts or native x86-64 CI runners with the disc data available locally. Compare per-flip Sys, PLW and reference-renderer frame hashes against the macOS arm64 baseline and the translated-VM results.",
-    "done_when": "Native Linux x86-64 and Windows x86-64 replays reach the fight and match the baseline state hashes over the full scripted loop; frame differences are measured and explained; reproducible CI runs where the disc is locally available.",
-    "note": "2026-11-23: dropped the P27 dependency (user): P63 needs only P27's recorded boot-to-fight pad script and comparator, which exist (P27 note); P27 stays paused for the translated-VM part."
+    "description": "Replay the P68 script and the mode sweep (port/tools/mode_sweep.sh) with the native program on real Linux and Windows x86-64 hosts or x86-64 CI runners with the disc data available locally. Compare per-flip Sys, PLW and fight-node hashes (PORT_BOOT_STATE_HASH) against the macOS arm64 native run.",
+    "done_when": "Native Linux x86-64 and Windows x86-64 runs reach the fight and match the macOS state hashes over the full scripted loop and the mode sweep; frame differences are measured and explained; reproducible CI runs where the disc is locally available.",
+    "note": "2026-12-04: rescoped from recomp probe builds to the native program."
    },
    {
     "id": "P61",
@@ -264,22 +267,23 @@
     "size": "S",
     "status": "Backlog",
     "depends": [
-     "P88",
-     "P89",
-     "P90",
-     "P95",
-     "P101",
      "P103",
      "P105",
-     "P106"
+     "P154",
+     "P155",
+     "P160",
+     "P189",
+     "P190",
+     "P191"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Game slice / build",
     "read": [
-     "port/recomp/README.md"
+     "docs/native-port.md"
     ],
     "title": "Playable desktop acceptance",
-    "description": "Milestone check for 'properly ported and playable on desktop': a player builds from their own disc with one command, starts the app, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, saves persist, and the same works on Windows and Linux builds.",
-    "done_when": "The user signs off the checklist on macOS, and the Windows and Linux runs from P103 pass the same checklist; results recorded in port/recomp/README.md."
+    "description": "Milestone check for 'properly ported and playable on desktop', on the native program: a player builds from their own disc with one command, starts the app, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, saves persist, and the same works on Windows and Linux builds.",
+    "done_when": "The user signs off the checklist on macOS with the native program, and the Windows and Linux native builds from P103 pass the same checklist; results recorded in docs/native-port.md.",
+    "note": "2026-12-04: rescoped from the recomp player to the native program (was row Static recomp, depends P88, P89, P90, P95, P101, P103, P105, P106)."
    },
    {
     "id": "P84",
@@ -350,37 +354,20 @@
     "size": "M",
     "status": "Backlog",
     "depends": [
-     "P141"
+     "P141",
+     "P154"
     ],
     "row": "Port / Game slice / build",
     "read": [
      "docs/plugins.md",
-     "port/recomp/README.md Video options (P99)",
+     "docs/native-port.md",
      "docs/matching-dashboard.md (Tauri build)"
     ],
     "title": "Launcher app (Tauri, cross-platform): install, remove, enable and disable plugins, then launch",
-    "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons (cvs2 --plugins list), installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active render plugin; manifest conflicts list), and launches cvs2 --disc. The player stays the only reader of game.ini settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
-    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs a render plugin (e.g. cvs2-4k-upscale) from a zip, enables it, launches the game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
+    "description": "User 2026-11-27: plugins (4K upscale, 4K sprite and texture pack, CvS2 PRO pack) must install and remove without manual steps, from a cross-platform wrapper app; Tauri like the matching dashboard. Launches the native program (user 2026-12-04: new features native only). The launcher finds or remembers the disc image, lists installed plugins from <save dir>/plugins/*/plugin.json (docs/plugins.md) with name, version, kind and the player's own refusal reasons, installs a plugin from a folder or a .cvs2plugin zip (drag-drop or file picker; checks game, format, id and folder before copying), removes one, toggles it in <save dir>/plugins.json, warns on conflicts (one active render plugin; manifest conflicts list), and launches the native game. The game stays the only reader of its settings; the launcher may expose render_scale and the plugin's options later. It finds the save dir the way port_save_dir() does (SDL pref dir per OS, PORT_SAVE_DIR, portable save/).",
+    "done_when": "On macOS (and a Linux or Windows CI build) the launcher installs a render plugin (e.g. cvs2-4k-upscale) from a zip, enables it, launches the native game at 4x, disables it (game at 1x), removes it, and refuses a wrong-game manifest with a message; nothing is edited by hand; tests cover the install/remove/toggle file operations on fixture plugins.",
+    "note": "2026-12-04: launches the native program instead of the recomp player; needs P154 for render plugins at the HAL.",
     "origin": "User 2026-11-27: wrapper app for plugin install/remove/activate before launch, cross-platform, Tauri."
-   },
-   {
-    "id": "P148",
-    "order": 66.9,
-    "phase": "Q10",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P144"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md HD texture packs in the GS GPU backend (P114, P144)",
-     "docs/plugins.md Finding pack images in GS memory (P144)"
-    ],
-    "title": "HD pack hitches: decode pack PNGs off the GS thread",
-    "description": "P144 decodes each pack PNG on the GS worker the first time a matched tile needs it (TexturePack::image, png_read.cpp): about 12-16 ms for a 1024 x 1024 image. In the st00 4x fight that dropped some windows to 59.0-59.2 fps with ticks up to 40-88 ms late, and the user's live run decoded 112 images in 1.36 s, felt as hitches when new screens load. Decode on a background thread instead: on a miss, queue the key and draw the original (or the class filter) for that tile; when the image is ready, drop the texture cache entries that fell back for it so the next draw composes the HD tile. Keep the 768 MiB image cache cap and its LRU; consider prefetching all tiles of a texture together so a screen does not fill in piecemeal.",
-    "done_when": "With the real pack at 4x the st00 fight and the P68 menus show no tick late by more than one frame period from pack decodes (paced headless runs, one probe at a time, compared with the P144 table); HD images still appear (a frame or two later at most) with palettes live; no pack, pack off and a wrong-game pack keep the P68 hashes; tests cover the pending/ready path.",
-    "origin": "User 2026-11-27: create a ticket for the HD pack hitches found in P144."
    },
    {
     "id": "P133",
@@ -633,7 +620,7 @@
      "port/recomp/README.md Player executable (P96)"
     ],
     "title": "Native player config and crash reports",
-    "description": "Give the native host the player settings the recomp has where they apply without a picture (disc and save directories, game.ini, command line) and crash and freeze reports naming the build and frame (a wasm trap currently prints one line). Video options belong with P154, input and audio with P155.",
+    "description": "Give the native host the player settings the recomp has where they apply without a picture (disc and save directories, game.ini, command line) and crash and freeze reports naming the build and frame (a wasm trap currently prints one line). Video options belong with P154, audio with P155, input with P190 and P100.",
     "done_when": "The native executable takes disc and save directories from game.ini or the command line, and a forced trap and a forced freeze each write a report naming build and frame; both tested.",
     "origin": "Split from P153 (2026-11-27)"
    },
@@ -691,13 +678,15 @@
     "read": [
      "docs/native-port.md sections 4 and 5",
      "port/FLIB.md",
-     "port/README.md"
+     "port/README.md",
+     "docs/plugins.md",
+     "docs/archive/port-backlog-done.js P144 note"
     ],
     "title": "Native picture acceptance: title, menus and a fight against recomp frames",
-    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls. Then rerun the P158 parity on the P68 script (docs/native-port.md Parity with the recomp): the first difference should move past character select into the fight, where fight float state (host_math.c op order against the VU0 code, unreviewed) gets compared.",
-    "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole.",
-    "origin": "P130 native source port plan (2026-11-27)",
-    "note": "2026-11-28: split into P164-P167. PORT_BOOT_SHOTS added (commit in docs/HISTORY.md); all 500 frames sampled over 1500 are black. docs/native-port.md Native picture."
+    "description": "Compare native title, menu and fight frames with the recomp's, and close any remaining fl*/pl* stub or hole the game calls. Then rerun the P158 parity on the P68 script (docs/native-port.md Parity with the recomp): the first difference should move past character select into the fight, where fight float state (host_math.c op order against the VU0 code, unreviewed) gets compared. Also bring the plugin formats to the HAL: HD texture packs (P113/P114/P144 format) and render plugins (cvs2-4k-upscale: render_scale) load in the native program from <save dir>/plugins, with pack PNGs decoded off the frame thread (the recomp's P148 hitch: about 12-16 ms per 1024x1024 decode on first use).",
+    "done_when": "Title, menus and a fight draw natively and are compared with recomp frames; no game-called fl*/pl* function is a stub or a hole; the native program draws with the installed HD pack and at 4x with the 4K render plugin, with no frame late by more than one period from pack decodes in the st00 fight.",
+    "note": "2026-12-04: texture packs, render plugins and off-thread pack decode (from P148, Won't fix for the recomp) added; user: new features target the native port only.",
+    "origin": "P130 native source port plan (2026-11-27)"
    },
    {
     "id": "P155",
@@ -1097,18 +1086,18 @@
     "size": "L",
     "status": "Backlog",
     "depends": [
-     "P143"
+     "P154"
     ],
     "row": "Port / Render/draw",
     "read": [
-     "port/recomp/README.md Video options (P99)",
-     "port/recomp/README.md GS GPU backend at 1x (P104, P142)",
+     "docs/native-port.md",
+     "port/include/port_hal.h",
      "docs/mechanics.md (camera and stage RE)"
     ],
     "title": "16:9 widescreen mode (wider frame, not stretch)",
-    "description": "The game draws a 4:3 frame; P99 offers 4:3 with pillarboxing or stretch, and stretch distorts. A true 16:9 option draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, our hooks or overrides (PS2Recomp unedited), and the GS GPU backend drawing a wider target (P143). Off by default; a game.ini option next to the P99 aspect setting.",
-    "done_when": "With the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, P68 hashes are unchanged.",
-    "note": "2026-11-27 filed and deprioritised by the user (order 999): do after the GS GPU render scale work, not now.",
+    "description": "The game draws a 4:3 frame; stretch distorts. A true 16:9 option for the native program draws a wider frame: widen the 3D projection and scissor so more of the stage shows, keep the 2D HUD, menus and text at their aspect and anchor edge elements to the new frame edges, and check what the wider view exposes (stage edges, effects, off-screen spawns, transitions). Needs runtime RE of the camera/projection and 2D layout code, done at the fl*/port_hal layer of the native port (no PS2Recomp or GS-packet solution). Off by default; a settings option next to the aspect setting.",
+    "done_when": "In the native program with the option on, title, menus and the fight on every P87 stage show a 16:9 frame with undistorted 3D and 2D, the HUD at the frame edges, and no missing or exposed-garbage areas on the stage set; with it off, paritytest and the P68 hashes are unchanged.",
+    "note": "2026-12-04: rescoped to the native port's HAL (was depends P143, the recomp GS GPU backend).",
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
