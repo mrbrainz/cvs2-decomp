@@ -278,6 +278,23 @@
     "description": "D64 measured 1,619 moves on hit and 1,127 on block; 384 hit timings (296 specials, 88 normals: mostly active span, then total) and 278 hit / 231 block advantages differ from the export (try/framedata_measured.json, check fields). Sort each group into an export error (fix fd_timing/fd_export, with the anim address as evidence) or a measurement artefact (fix the runner's definition: multi-hit active spans, jump normal active, knockdown advantage). Known examples: Ryu Shinkuu Tatsumaki total 26 vs 14 and adv +59 vs +10, Ryu / Evil Ryu 6MK total 38 vs 40, Joe close/far MK totals, Bison press 1/12/102 vs 1/1/3, Vega 6MK startup 25 vs 22.",
     "done_when": "Every hit/block timing and advantage difference is classified in docs/chardata.md; export errors are fixed (framedata.py export re-run, tests pass) and a --redo run shows the remaining differences are all explained artefacts.",
     "origin": "D64 close-out, 2026-12-04."
+   },
+   {
+    "id": "D74",
+    "order": 219.5,
+    "phase": "T3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Data / Frame data",
+    "read": [
+     "docs/chardata.md (Every exported move on the harness (D64))",
+     "src/pl05.c pl05_sit_p00, pl05_sit_k00 and the standing normal handler"
+    ],
+    "title": "Dhalsim normals: the export decodes held-back inputs the wrong way round",
+    "description": "Found while closing P185 (2026-12-04): with the native slice running Dhalsim, 22 of his moves never start on the harness. pl05_sit_p00 (0x1D1B70) gives the crouching normals 3/12-3/14 only while lever_act & 8 (back) is held and 3/30-3/32 otherwise; pl05_sit_k00 the same for 3/15-3/17 against the 3/33-3/35 slides; the standing kick handler above pl05_sit_p00 picks 3/6 or 3/7 (3/8-9, 3/10-11) by PLW+0x206 & 8, and close normals 3/0, 3/2, 3/4 never start either (UNVERIFIED: same rule). The export labels 3/12 \"crouch LP\" with input 2LP and 3/30 \"db+LP\" with 1LP, so the harness presses the wrong direction. Fix the input decoding in framedata.py (and the labels), then re-measure Dhalsim (framedata_measure.py --chars 5).",
+    "done_when": "framedata.py export gives Dhalsim's back-held normals 1/4-direction inputs and the plain-direction ones their own labels; framedata_measure.py --chars 5 starts every move that has a decoded input (no move-never-set for normals); tests cover the pl05 case.",
+    "origin": "P185 close (2026-12-04)"
    }
   ],
   "completed_ids": [

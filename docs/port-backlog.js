@@ -1101,24 +1101,6 @@
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
-    "id": "P185",
-    "order": 67,
-    "phase": "Q11",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/chardata.md (Every exported move on the harness (D64))",
-     "port/tools/fd_harness.py",
-     "docs/native-port.md"
-    ],
-    "title": "Native slice stops before the fight for Dhalsim, Nakoruru, Kyosuke, Athena and Chang (write below 0x1000 at 0x5)",
-    "description": "With fd_harness.py run --p1 5 / 30 / 37 / 38 / 39 (Kyo P2, training) the wasm2c native slice (make -C port bootslice-native) exits with \"[boot] frame N: write below 0x1000 at 0x5\" at frames 1779-1845, before the fight starts; the other 43 characters run. Likely a per-character load or init path that dereferences a null pointer + 5 on the native build (the recomp runtime runs these characters). Find the writing function (trace the store), fix it in the port without touching src/ or PS2Recomp, and confirm each character reaches the fight.",
-    "done_when": "All five characters reach the fight in the native slice (fd_harness.py run --p1 ID prints the move start line with their char_id); make -C port paritytest unchanged.",
-    "origin": "D64 close-out, 2026-12-04: the runner lists these characters' moves with this reason."
-   },
-   {
     "id": "P188",
     "order": 67.3,
     "phase": "Q11",
@@ -1269,6 +1251,7 @@
    "P176",
    "P177",
    "P184",
+   "P185",
    "P186",
    "P187",
    "P23",
