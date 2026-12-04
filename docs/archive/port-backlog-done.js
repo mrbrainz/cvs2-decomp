@@ -2612,6 +2612,25 @@
   "origin": "P130 native source port plan (2026-11-27); split 2026-12-04"
  },
  {
+  "id": "P189",
+  "order": 78.71,
+  "phase": "Q11",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/native-port.md sections 4 and 5",
+   "port/shims/host_iso.c",
+   "port/shims/host_file.c"
+  ],
+  "title": "Native disc image: game files read from the user's ISO",
+  "description": "The native slice reads game files from the extracted disc directory (PORT_DISC_DIR, disc/PS2); the player only has the disc image. Make the module read through host_iso (PORT_DISC_IMAGE, sceCd/host_file paths as in the recomp's --disc), with the extracted directory left as a developer option. Split from P155 on 2026-12-04.",
+  "done_when": "The P68 script and the training/arcade mode sweep run natively with only PORT_DISC_IMAGE set (no disc directory) and give the same state hashes as with the extracted directory; paritytest unchanged.",
+  "note": "2026-12-04: done with no shim change: port_disc_dir() falls back to the image's PS2 folder and every native reader (ADXF/AFS, Load_stage_tbl's port_elf_read through iso:PS2/../SLUS_202.46) already goes through port_disc_fopen. P68 (2,600 flips, recomp cards) with only PORT_DISC_IMAGE: trace.csv, the 74 sound requests, the PCM capture and the run log byte-identical to the PORT_DISC_DIR run. mode_sweep.sh gained DISC_IMAGE and NATIVE_ONLY (2c4d9e19). Training: trace identical. Arcade (two runs each way): all four traces equal on flips 0-34785; from 34786 (after the ending) two directory runs differ from each other as much as from the ISO runs, filed as P194. paritytest, fdtest, make -C port test (PORT_REAL_ISO) pass.",
+  "origin": "P155 split (2026-12-04)"
+ },
+ {
   "id": "P156",
   "order": 78.8,
   "phase": "Q11",
