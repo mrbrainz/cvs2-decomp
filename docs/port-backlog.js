@@ -83,7 +83,8 @@
     ],
     "title": "Live pad check with no IOP modules loaded",
     "description": "P109 made the default run load no pad or memory-card IRX modules (PADMAN, SIO2MAN, MCMAN, MCSERV skipped). Scripted input and the card create/load path were verified (port/recomp/README.md), but nobody has played with real controllers on this build. Run the cvs2 player with two controllers and the keyboard.",
-    "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison."
+    "done_when": "The user confirms two live controllers drive P1 and P2 in menus and a fight on the default build, or the failure is recorded with CVS2_IOP_MODULES=all as the comparison.",
+    "category": "Testing"
    },
    {
     "id": "P131",
@@ -142,7 +143,8 @@
     ],
     "title": "Character sweep: every selectable fighter performs its specials and supers",
     "description": "Use the P87 harness and tools/framedata.py move lists to drive every selectable character (roster size from the character-select table, address required; hidden/EX characters included once unlocked by the save) through walk, jumps, normals, every special and every super level, as P1 and as P2. This catches missing projectile/effect handlers like P52 and sprite cache faults like P54 before players hit them. Split into Capcom side and SNK side tickets if it exceeds L.",
-    "done_when": "Each character's script runs to completion without Unimplemented or STALL with identical hashes on two runs; any wrong sprite, effect or sound is filed as a ticket with the replay attached."
+    "done_when": "Each character's script runs to completion without Unimplemented or STALL with identical hashes on two runs; any wrong sprite, effect or sound is filed as a ticket with the replay attached.",
+    "category": "Testing"
    },
    {
     "id": "P105",
@@ -205,7 +207,8 @@
     ],
     "title": "Sweep stages 8 and 9 (locked in VS)",
     "description": "The P87 sweep covers the nine stages VS mode offers. esel_sel_stg 0x2E5970 adds stage 8 only with Sys+0x179 bit 0 and stage 9 only with bit 1 (mask at 0x2E59A8..0x2E59C0); this save has neither, so they cannot be picked. Reach them through the unlock or the arcade boss path P89 opens (find which flags set those bits, address required), then add a pad for each to the sweep.",
-    "done_when": "Stages 8 and 9 each have a sweep pad that passes tools/recomp_sweep_pads.py --report (A/B hashes identical, round 1 over, super, groove markers), with the unlock route documented."
+    "done_when": "Stages 8 and 9 each have a sweep pad that passes tools/recomp_sweep_pads.py --report (A/B hashes identical, round 1 over, super, groove markers), with the unlock route documented.",
+    "category": "Testing"
    },
    {
     "id": "P63",
@@ -222,7 +225,8 @@
     "title": "Native x86-64 Linux and Windows determinism validation",
     "description": "Replay the P68 script and the mode sweep (port/tools/mode_sweep.sh) with the native program on real Linux and Windows x86-64 hosts or x86-64 CI runners with the disc data available locally. Compare per-flip Sys, PLW and fight-node hashes (PORT_BOOT_STATE_HASH) against the macOS arm64 native run.",
     "done_when": "Native Linux x86-64 and Windows x86-64 runs reach the fight and match the macOS state hashes over the full scripted loop and the mode sweep; frame differences are measured and explained; reproducible CI runs where the disc is locally available.",
-    "note": "2026-12-04: rescoped from recomp probe builds to the native program."
+    "note": "2026-12-04: rescoped from recomp probe builds to the native program.",
+    "category": "Testing"
    },
    {
     "id": "P61",
@@ -239,7 +243,8 @@
     ],
     "title": "HAL replay of the title capture on Windows (SDL3 GPU, D3D12)",
     "description": "P23 ran SDL3 GPU on macOS Metal and Linux Vulkan only. Build port/build/hal_replay on Windows (SDL3, DXIL shaders via SDL_shadercross or SPIR-V on Vulkan) and replay the title capture.",
-    "done_when": "Title capture replays on Windows with the same diff summary as macOS/Linux (25 px >8 or explained); numbers added to docs/port_hal_spike.md."
+    "done_when": "Title capture replays on Windows with the same diff summary as macOS/Linux (25 px >8 or explained); numbers added to docs/port_hal_spike.md.",
+    "category": "Testing"
    },
    {
     "id": "P106",
@@ -258,7 +263,8 @@
     ],
     "title": "Recorded playtest sessions and bug triage",
     "description": "Scripted sweeps miss timing-dependent bugs (P54 was found live). Hold recorded user playtests on the game target at full speed (arcade runs, versus with two pads, long sessions); every glitch becomes a ticket with its P102 report, fixes are checked by replaying the recording.",
-    "done_when": "At least three hours of recorded play are triaged, every defect found has a ticket, and no open defect blocks finishing an arcade run."
+    "done_when": "At least three hours of recorded play are triaged, every defect found has a ticket, and no open defect blocks finishing an arcade run.",
+    "category": "Testing"
    },
    {
     "id": "P107",
@@ -283,7 +289,8 @@
     "title": "Playable desktop acceptance",
     "description": "Milestone check for 'properly ported and playable on desktop', on the native program: a player builds from their own disc with one command, starts the app, plays arcade to the ending and a two-player versus with gamepads at full speed with sound, saves persist, and the same works on Windows and Linux builds.",
     "done_when": "The user signs off the checklist on macOS with the native program, and the Windows and Linux native builds from P103 pass the same checklist; results recorded in docs/native-port.md.",
-    "note": "2026-12-04: rescoped from the recomp player to the native program (was row Static recomp, depends P88, P89, P90, P95, P101, P103, P105, P106)."
+    "note": "2026-12-04: rescoped from the recomp player to the native program (was row Static recomp, depends P88, P89, P90, P95, P101, P103, P105, P106).",
+    "category": "Testing"
    },
    {
     "id": "P84",
@@ -324,7 +331,8 @@
     "title": "Frame compare against PCSX2",
     "description": "Compare recomp frames (title, menu, char select) with PCSX2 screenshots/GS dumps at the same state.",
     "done_when": "Per-screen diff report; mismatches listed with the responsible shim.",
-    "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report."
+    "note": "2026-11-09 PAUSED (user), 1372d3b4: sync rule = k flips after Sys[1..3] first equals a,b,c (title 1,1,0 at recomp flip 568). Recomp side done and deterministic: CVS2_PROBE_PNG_AFTER=1,1,0:46,150,400 (two runs byte-identical). PCSX2 side: tools/pcsx2_frames.py --sys 1,1,0 --k 46 (conditional flFlip breakpoints; ~8 min to the title under the debugger), then PCSX2 F8 with ScreenshotSize = 2 (internal res, aspect uncorrected; restore to 0 after). Boot differs: the PCSX2 memory card has no CvS2 system file, so the game waits at a create-system-file prompt (answer NO with Cross = K; needs PCSX2 in front, background keys are ignored) while the recomp mc0 autoloads its file (options may differ). PCSX2 applies 1 built-in game patch (EnablePatches; widescreen/no-interlace off). No PCSX2 frame captured yet: both PCSX2 sessions shut down after 10-14 min before the screenshot. Next: capture title k=46/150/400 on PCSX2 (try k-1 too), then menu/char select with pad input on both sides, diff report.",
+    "category": "Testing"
    },
    {
     "id": "P27",
@@ -344,8 +352,9 @@
     "title": "Cross-host determinism on translated x64 VMs",
     "description": "Replay the same recorded input on macOS arm64 and x64 user-mode probe builds in the Windows 11 ARM and Debian 13 ARM VMware Fusion guests. Use Windows built-in x64 emulation and a documented Debian x86-64 user-mode translator. Compare per-flip PLW/Sys state hashes and reference-renderer frame hashes; record executable, translator, guest OS and input identities.",
     "done_when": "The same scripted boot-to-fight loop produces identical Sys and both PLW hashes on macOS arm64, Windows 11 ARM with x64 translation, and Debian 13 ARM with x86-64 translation. Frame hashes are compared and any differences explained. Record the guest/translator versions and reproducible run commands.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing",
-    "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only)."
+    "note": "2026-11-20 PAUSED (user): probe records per-flip Sys, both PLW and reference frame hashes; deterministic boot-to-fight pad script and comparator added. Two macOS arm64 runs matched all 2100 flips and frame hashes; fight at flip 1773. Scope changed to the two ARM VMs with x64 user-mode translation; native x86-64 validation moved to P63. VM work stopped after guest toolchain inventory (Debian had no translator/compiler; Windows had Python and Git only).",
+    "category": "Testing",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
     "id": "P146",
@@ -583,6 +592,7 @@
     "description": "Run the stage, character and game-mode sweeps (P87, P88, P89 scripts) at 4K with the full HD pack plus the 4K upscale render plugin (character sprites are not in the pack; they draw through the plugin's nearest filter), log a coverage report (catalogue texture keys drawn versus replaced) and every visual defect as image-work fixes against P120-P123.",
     "done_when": "Coverage report shows every drawn texture key replaced (char_sprite keys excluded); no open visual defects; 4K holds full rate on the reference Mac; pack off still matches P68.",
     "note": "2026-12-04: P116-P119 dropped from depends: character sprites (catalogue class char_sprite, which also holds the shells and sprite effects drawn from the fighters' sets) are out of HD scope: the 4K upscale plugin (cvs2-4k-upscale, nearest) draws them well enough (user). The HD pack covers menu, portrait, stage, hud_font, effect and other.",
+    "category": "Testing",
     "origin": "User 2026-11-24: plan a 4K version; image tickets meant to be handed to an image-capable model."
    },
    {
@@ -705,6 +715,7 @@
     "title": "Parity aid: native load and card latency follow the recomp so mode traces stay aligned past loads",
     "description": "After P177 the native run differs from the recomp only by I/O latency: host reads and card writes finish at once, the recomp's CRI ADXF/sceCd HLE takes frames (arcade/groove_edit from 17134, survival every fight from 1103, vs_replay_save 5639-5646). The frame-timed pad scripts then play different fights, so parity checks nothing after the first load. Add an off-by-default test aid (like PORT_BOOT_ONE_HP) that keeps the native load queue (load_w busy, 0x470450+5) and card save busy for the recomp's frame count, e.g. from a per-flip busy column the probe writes to its trace. It must not change the default native timing.",
     "done_when": "With the aid, mode_sweep.sh reports arcade, groove_edit, survival and vs_replay_save equal on every flip, or each new difference is a game difference filed as its own ticket.",
+    "category": "Testing",
     "origin": "P177 (2026-12-02, user: close and file)"
    },
    {
@@ -997,6 +1008,7 @@
     "description": "Real-hardware bring-up and profiling split to P180. Wire Q11's state-hash and RAM-dump parity hooks (PORT_BOOT_STATE_HASH, parity.py, P158/P176) into env.txt on the PSP runner and execute P68 (2,600 flips) plus all 10 port/tools/mode_sweep.sh mode scripts (training, color_edit, option, option_then_vs, vs, vs_replay_save, replay, arcade, groove_edit, survival) in headless PPSSPP (NO_FRAME_SKIP=1), comparing Sys mode, fight nodes, Sys hash and PLW hashes against the wasm32/recomp reference traces (accounting for FCSR div.s RZ vs EE nearest div.s if any float ULP appears, as in mvc2-psp P42).",
     "done_when": "Automated PPSSPP regression script runs P68 and all 10 mode_sweep scripts end-to-end with 0 crashes/holes, holds 59.94 fps in PPSSPP, and matches reference traces (or documents any single-ULP Allegrex div.s difference).",
     "note": "2026-12-02: replaced old 3-TU slicetest reference with Q11's full-game P68 + 10-mode mode_sweep.sh parity harness; split real PSP-2000+ hardware bring-up/profiling into P180.",
+    "category": "Testing",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
@@ -1095,6 +1107,7 @@
     "title": "Native run-to-run determinism after the arcade ending (state hashes vary from flip 34786)",
     "description": "Two native arcade sweeps with the same binary, pad, cards and disc source are equal on flips 0-34785 and then differ in sys_hash (from 34786) and plw hashes (from about 36722), so state-hash comparisons past the ending are meaningless. Likely cause UNVERIFIED: sceCdReadClock / flMISCGetDate (host_time.c) read the wall clock. Find the input that varies; if it is the clock, add an off-by-default fixed-clock test aid (PORT_* env) used by mode_sweep.sh, without changing default behaviour.",
     "done_when": "Two native arcade sweeps (port/tools/mode_sweep.sh arcade, NATIVE_ONLY=1) give byte-identical trace.csv to flip 37000, or the remaining varying input is named with its address and filed.",
+    "category": "Testing",
     "origin": "P189 (2026-12-04): found comparing ISO and directory arcade runs."
    },
    {
@@ -1132,6 +1145,7 @@
     "title": "Native memory card: save and load across boots",
     "description": "host_mcglue is linked into the module and writes under PORT_SAVE_DIR, but a save written by one native boot and loaded by the next is untested, as is sharing a card with the recomp player. Check both, fix what differs (card latency already differs from the recomp, P183). Split from P155 on 2026-12-04.",
     "done_when": "Options saved in one native boot are loaded by the next; a card saved by the recomp loads natively and one saved natively loads in the recomp; a headless round-trip test covers the first.",
+    "category": "Testing",
     "origin": "P155 split (2026-12-04)"
    },
    {
@@ -1149,6 +1163,7 @@
     "title": "Native C library group: text and float formatting equal to the guest's newlib",
     "description": "The newlib stdio/string group is replaced by the host C library (Emscripten musl in the module). Log the sprintf/printf output the game produces over the mode sweep in the recomp and natively and compare, Shift-JIS strings and float formatting included; fix differences at the call site's host body. Split from P155 on 2026-12-04.",
     "done_when": "Over the P68 script and the mode sweep every formatted string the game builds is byte-equal between the recomp and the native slice (logged, compared by a script), or each difference is explained in docs/native-port.md.",
+    "category": "Testing",
     "origin": "P155 split (2026-12-04)"
    },
    {
@@ -1168,6 +1183,7 @@
     "title": "Native sound over the mode sweep: request and BGM logs equal to the recomp",
     "description": "P155 compared sound only on the P68 script (training). Run port/tools/mode_sweep.sh with PORT_SOUND_LOG=1 and PORT_SND_PCM_OUT on the native slice and CVS2_SOUND_LOG=1 with CVS2_SND_CAPTURE on the recomp, and compare the sdRequestN sequences and BGM starts (sdStreamStartN; add a native log line for it) per mode, allowing the known load-latency offsets (P183). Fix any request, voice-load or stream difference in host_snd.c / the native glue.",
     "done_when": "For every mode in the sweep the native and recomp sound request and BGM start sequences are equal (or offset only where the state trace is, explained), and each mode capture is non-silent where the recomp capture is; a script compares them.",
+    "category": "Testing",
     "origin": "P155 close (2026-12-04)"
    }
   ],
