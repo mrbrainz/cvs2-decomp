@@ -1186,27 +1186,6 @@
     "origin": "User 2026-11-27: asked whether a 16:9 setting ticket existed (none did); file it, deprioritised."
    },
    {
-    "id": "P184",
-    "order": 66.9,
-    "phase": "Q10",
-    "size": "L",
-    "status": "Ready",
-    "depends": [
-     "P147"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "docs/pro-rules.md",
-     "docs/plugins.md",
-     "port/include/port_gameplay.h",
-     "docs/native-port.md"
-    ],
-    "title": "PRO rules in the native port: C variants, data patches at start-up, plugin load, PCSX2 check",
-    "description": "P147 decoded the CvS2 PRO patch (docs/pro-rules.md) and added the gameplay plugin reader, AFS overlay and data-patch applier (port_gameplay.h). Here: call port_gameplay_load at native start-up and port_gameplay_apply_patches over the guest image after port_guest_image_init (check no patched word is a P152 pointer fix-up); write PRO C variants of the 14 changed functions in port/ (not src/, which stays byte-matching), copied from the matched C with the decoded change, selected by port_rules_pro() through a per-TU rename like port_guest_renames.h; the pl_ism_set jump-table change becomes a case change. Verify against the PRO ISO in PCSX2 (pcsx2 MCP): parry window 7, roll-cancel guard cost 18 and refusal under 15, P/K guard crush, P super cancel, the +/-5% damage (decoded: Vice nets x0.9975, not the readme's +5%), corner fixes, FINEST KO voice; and that callers of pl_special_set/pl_super_set hold wk in s2 (the cave assumes it).",
-    "done_when": "With cvs2-pro enabled the native port plays PRO rules and each item in docs/pro-rules.md is confirmed against PCSX2 running the PRO ISO (results recorded there); with it off make -C port paritytest is unchanged; make -C port test passes.",
-    "origin": "P147 2026-12-03: split off; needs the Game slice row (held by D64 at the time)."
-   },
-   {
     "id": "P185",
     "order": 67,
     "phase": "Q11",
@@ -1223,6 +1202,24 @@
     "description": "With fd_harness.py run --p1 5 / 30 / 37 / 38 / 39 (Kyo P2, training) the wasm2c native slice (make -C port bootslice-native) exits with \"[boot] frame N: write below 0x1000 at 0x5\" at frames 1779-1845, before the fight starts; the other 43 characters run. Likely a per-character load or init path that dereferences a null pointer + 5 on the native build (the recomp runtime runs these characters). Find the writing function (trace the store), fix it in the port without touching src/ or PS2Recomp, and confirm each character reaches the fight.",
     "done_when": "All five characters reach the fight in the native slice (fd_harness.py run --p1 ID prints the move start line with their char_id); make -C port paritytest unchanged.",
     "origin": "D64 close-out, 2026-12-04: the runner lists these characters' moves with this reason."
+   },
+   {
+    "id": "P186",
+    "order": 67.1,
+    "phase": "Q10",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "P184"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/pro-rules.md (PCSX2 check (P184, 2026-12-04))"
+    ],
+    "title": "PRO rules: confirm the FINEST KO voice, Hibiki's K defence cut and the A custom-combo check on PCSX2",
+    "description": "P184 confirmed every PRO change on PCSX2 running the PRO ISO except three that Training mode does not reach: the FINEST KO voice swap in dm09_spko_set (0x16F31C), the dm_die_ck K-groove cut (cave 0x37D580; only Hibiki's pl2a_sp63 calls dm_die_ck) and pl_oricom_ok_ck (0x2987BC, A groove custom combo). Play each in a mode that reaches it (versus or arcade KO, Hibiki vs a K-groove defender, A groove custom combo) with breakpoints as in try/scratch/p184/pro_watch.py, and record the results in docs/pro-rules.md.",
+    "done_when": "Each of the three rows in docs/pro-rules.md's PCSX2 check reads Confirmed or gives the corrected behaviour (and the C in port/tools/pro_rules.py is fixed to match); make -C port test passes.",
+    "origin": "P184 close-out, 2026-12-04: these three were left UNVERIFIED."
    }
   ],
   "completed_ids": [
@@ -1283,6 +1280,7 @@
    "P175",
    "P176",
    "P177",
+   "P184",
    "P23",
    "P24",
    "P25",

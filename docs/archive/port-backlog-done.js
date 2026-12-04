@@ -1843,6 +1843,28 @@
   "origin": "User 2026-11-27: plugins include a CvS2 PRO pack."
  },
  {
+  "id": "P184",
+  "order": 66.9,
+  "phase": "Q10",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "P147"
+  ],
+  "row": "Port / Game slice / build",
+  "read": [
+   "docs/pro-rules.md",
+   "docs/plugins.md",
+   "port/include/port_gameplay.h",
+   "docs/native-port.md"
+  ],
+  "title": "PRO rules in the native port: C variants, data patches at start-up, plugin load, PCSX2 check",
+  "description": "P147 decoded the CvS2 PRO patch (docs/pro-rules.md) and added the gameplay plugin reader, AFS overlay and data-patch applier (port_gameplay.h). Here: call port_gameplay_load at native start-up and port_gameplay_apply_patches over the guest image after port_guest_image_init (check no patched word is a P152 pointer fix-up); write PRO C variants of the 14 changed functions in port/ (not src/, which stays byte-matching), copied from the matched C with the decoded change, selected by port_rules_pro() through a per-TU rename like port_guest_renames.h; the pl_ism_set jump-table change becomes a case change. Verify against the PRO ISO in PCSX2 (pcsx2 MCP): parry window 7, roll-cancel guard cost 18 and refusal under 15, P/K guard crush, P super cancel, the +/-5% damage (decoded: Vice nets x0.9975, not the readme's +5%), corner fixes, FINEST KO voice; and that callers of pl_special_set/pl_super_set hold wk in s2 (the cave assumes it).",
+  "done_when": "With cvs2-pro enabled the native port plays PRO rules and each item in docs/pro-rules.md is confirmed against PCSX2 running the PRO ISO (results recorded there); with it off make -C port paritytest is unchanged; make -C port test passes.",
+  "note": "2026-12-04: port/tools/pro_rules.py (+test, in make -C port test) splits 13 functions in the build copies into _vanilla/_pro/dispatcher chosen by port_rules_pro(); boot_slice.c loads the gameplay plugin (PORT_PLUGIN_DIR) and applies 78 data patches after port_guest_image_init, 0 of 10,195 P152 fix-up words overlap. Plugin off: paritytest unchanged (3,505/3,505, Sys a54133cfa98e6e4d). PCSX2 on the PRO ISO confirmed parry 7, roll window, roll-cancel cost 18/refusal under 15, P/K guard crush, P super cancel, damage +-5% (Vice is x1.05, P147 decode corrected), corner and shock_set fixes, Rugal/Sagat voices, s2 == wk at Ryu's call sites; native fd_harness: Sagat 1,680 -> 1,596 with cvs2-pro. FINEST KO voice, Hibiki's K cut and A custom combo stay UNVERIFIED (P186).",
+  "origin": "P147 2026-12-03: split off; needs the Game slice row (held by D64 at the time)."
+ },
+ {
   "id": "P113",
   "order": 67,
   "phase": "Q10",
