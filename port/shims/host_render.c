@@ -437,6 +437,11 @@ int flInitialize(void) {
        recomp RAM 0x45EDD0+0x30 at flip 600). flPS2ConvScreenFZ and the projection scale by it; left 0, every Z
        was 0 and the Z test could not order the 2D layers. */
     st_set(0x30, 0x4B7FFF28);
+    /* P195: the GS drawing offset, 0x800 - width/2 and 0x800 - height/2 (flInitialize.s 0x1350D8/0x1350E4; the asm's
+       height is 0x1C0 in frame mode). flTransSS culls a tile unless offset + coordinate is in 0..0xFFFF (host_ss.c
+       draw_tile); left 0, every tile crossing the left or top edge vanished (a fighter at the left wall). */
+    st_set(0x384, 0x800 - (flWidth >> 1));
+    st_set(0x388, 0x800 - (flHeight >> 1));
     flPS2SystemTmpBuffInit();
     st_set(0x3D8, 0);
     port_tmpbuff_select(0);
