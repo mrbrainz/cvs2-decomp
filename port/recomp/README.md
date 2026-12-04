@@ -968,8 +968,8 @@ Plugins are data folders installed and toggled by the launcher (P146), never cod
 docs/plugins.md). `cvs2` reads `<save dir>/plugins.json` at start (port/recomp/plugins.cpp, game_config.cpp); the
 active render plugin supplies `render_scale` (used when game.ini says `auto`; game.ini writes `auto` for 1) and the
 texture filter, passed to the GS GPU backend as `CVS2_GS_TEXFILTER`. `--plugins off` skips plugins once, `--plugins
-list` prints them; game.log names each plugin decision and where the render scale came from. The shipped plugin is
-port/plugins/cvs2-4k-upscale (`fit`, 2D `nearest`, 3D `bilinear`; 1.0.0 had 2D `scale4x`). The probe never reads plugins, so the P68 run
+list` prints them; game.log names each plugin decision and where the render scale came from. The 4K plugin
+(`cvs2-4k-upscale`) sets `fit`, 2D `nearest`, 3D `bilinear` (1.0.0 had 2D `scale4x`). The probe never reads plugins, so the P68 run
 is the vanilla reference: 2,600 state flips and frame hashes match run_a after P141.
 
 - **Classes** (gs_gpu.cpp `record`): 2D = GS sprites, FST triangles and STQ triangles with one q on all three

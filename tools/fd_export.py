@@ -22,53 +22,6 @@ def _write(out, doc):
         json.dump(doc, f, separators=(",", ":"))
 
 
-SS_DIR = "assets/ss"  # ss.py dump output per sprite set: frames/NNNN.png + frames.txt (origins)
-
-
-def sprite_set(ch):
-    """AFS02 sprite set of a character: pl_pak_tbl 0x3CC150 = 349 + 3 x chr_id (docs/assets.md)."""
-    return 349 + 3 * ch
-
-
-def sprite_origins(ss_dir):
-    """frames.txt of one ss.py dump -> {frame: [w, h, origin_x, origin_y]}; the frame position (0, 0)
-    sits at (-origin_x, -origin_y) from the PNG's top-left."""
-    out = {}
-    with open(os.path.join(ss_dir, "frames.txt")) as f:
-        for line in f:
-            m = re.fullmatch(r"(\d+) (\d+)x(\d+) origin (-?\d+),(-?\d+)\n?", line)
-            if not m:
-                raise ValueError(f"{ss_dir}/frames.txt: unexpected line {line!r}")
-            n, w, h, ox, oy = map(int, m.groups())
-            out[n] = [w, h, ox, oy]
-    return out
-
-
-def viewer_json(out, ss_root=SS_DIR):
-    """D60: data for the dashboard's hitbox viewer (docs/hitbox-viewer.html): the export plus each
-    character's sprite set and the origin of every sprite its moves use. Sprite PNGs stay where
-    `ss.py dump` writes them (assets/ss/<set>/frames/NNNN.png); missing sets are dumped from the disc.
-    Disc-derived: assets/ only, never committed."""
-    import ss
-    doc = export_doc()
-    used = missing = 0
-    for c in doc["characters"]:
-        st = sprite_set(c["id"])
-        d = os.path.join(ss_root, str(st))
-        if not os.path.exists(os.path.join(d, "frames.txt")):
-            ss.dump(str(st), d)
-        org = sprite_origins(d)
-        sprs = {r["spr"] for m in c["moves"] for r in m["geometry"]["records"] if r["spr"] >= 0}
-        c["sprite_set"] = st
-        c["sprites"] = {str(n): org[n] for n in sorted(sprs) if n in org}
-        used += len(c["sprites"])
-        missing += len(sprs) - len(c["sprites"])
-    doc["meta"]["viewer"] = {"ss_root": ss_root, "sprite_png": "<ss_root>/<sprite_set>/frames/<spr:04d>.png",
-                             "sprites": used, "sprites_missing": missing}
-    _write(out, doc)
-    print(f"{out}: {sum(len(c['moves']) for c in doc['characters'])} moves, {used} sprites ({missing} ids not in their set)")
-
-
 def unlabelled_report(doc):
     """D67: why each exported kind-2 animation without a label or alias_of has none. No code starts any of
     them: every kind-2 pl_char_set site resolves (charset_calls, table reads, framedata_names.json

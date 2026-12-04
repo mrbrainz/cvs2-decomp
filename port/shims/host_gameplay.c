@@ -211,7 +211,7 @@ static int valid_id(const char *s) {
 }
 static int plain_name(const char *s) { return *s && *s != '.' && !strchr(s, '/') && !strchr(s, '\\'); }
 
-/* "CVS2DP\1\0", u32 count, {u32 addr, u32 len, bytes, pad to 4} (tools/plugin_pro_pack.py). */
+/* "CVS2DP\1\0", u32 count, {u32 addr, u32 len, bytes, pad to 4} (docs/plugins.md). */
 static uint32_t rd32(const uint8_t *b) { return (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24; }
 static const char *load_patches(const char *path) {
     size_t len = 0, at = 12;
