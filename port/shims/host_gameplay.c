@@ -2,6 +2,7 @@
  * Format: docs/plugins.md (same checks as port/recomp/plugins.cpp check_plugin_manifest); PRO: docs/pro-rules.md. */
 
 #include "port_gameplay.h"
+#include "port_rules.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,7 +10,7 @@
 const char *port_save_dir(void);
 
 #define GP_FORMAT     1  /* plugin.json format this build reads */
-#define GP_ENGINE     1  /* plugin engine API (min_engine) */
+#define GP_ENGINE     2  /* plugin engine API (min_engine); 2: rule modules (P188) */
 #define GP_MAX_AFS    4
 #define GP_MAX_ENABLE 32
 
@@ -157,7 +158,7 @@ typedef struct { int archive; char dir[512]; int *fids; int nfids; } GpAfs;
 
 static struct {
     char id[64];
-    int pro;
+    char rules[64];
     GpAfs afs[GP_MAX_AFS];
     int nafs;
     uint8_t *patch_blob;
@@ -169,11 +170,12 @@ void port_gameplay_reset(void) {
     int i;
     for (i = 0; i < gp.nafs; i++) free(gp.afs[i].fids);
     free(gp.patch_blob); free(gp.patches);
+    port_rules_reset();
     memset(&gp, 0, sizeof gp);
 }
 
 const char *port_gameplay_id(void) { return gp.id; }
-int port_rules_pro(void) { return gp.pro; }
+const char *port_gameplay_rules(void) { return gp.rules; }
 int port_gameplay_patch_count(void) { return gp.npatches; }
 const PortDataPatch *port_gameplay_patch(int i) { return i >= 0 && i < gp.npatches ? &gp.patches[i] : 0; }
 
@@ -251,8 +253,16 @@ static const char *apply_manifest(const JVal *m, const char *folder, const char 
     if (strcmp(jgets(m, "kind"), "gameplay")) return "not a gameplay plugin";
     if (!(g = jget(m, "gameplay")) || g->kind != J_OBJ) return "gameplay plugin without a gameplay object";
     rules = jgets(g, "rules");
-    if (*rules && strcmp(rules, "pro")) return "unknown gameplay.rules (this game knows: pro)";
-    gp.pro = !strcmp(rules, "pro");
+    if (*rules) {
+        size_t n = strlen(rules);
+        char path[1024];
+        const char *err;
+        if (!plain_name(rules) || n < 6 || strcmp(rules + n - 5, ".wasm") || n >= sizeof gp.rules)
+            return "gameplay.rules must name a .wasm rule module in the pack";
+        snprintf(path, sizeof path, "%s/%s", dir, rules);
+        if ((err = port_rules_load(path, folder)) != 0) return err;
+        snprintf(gp.rules, sizeof gp.rules, "%s", rules);
+    }
     if ((afs = jget(g, "afs")) != 0) {
         if (afs->kind != J_ARR) return "gameplay.afs must be a list";
         for (e = afs->child; e; e = e->next) {
@@ -337,8 +347,8 @@ int port_gameplay_load(const char *save_dir, const char *plugin_root) {
         } else {
             int n = 0, k;
             for (k = 0; k < gp.nafs; k++) n += gp.afs[k].nfids;
-            fprintf(stderr, "plugins: %s %s (gameplay%s): %d AFS entries, %d data patches\n", ids[i], jgets(m, "version"),
-                    gp.pro ? ", rules pro" : "", n, gp.npatches);
+            fprintf(stderr, "plugins: %s %s (gameplay): %d AFS entries, %d data patches, rules %s (%d hooks)\n", ids[i],
+                    jgets(m, "version"), n, gp.npatches, gp.rules[0] ? gp.rules : "none", port_rules_hooks());
         }
         jfree(m);
     }

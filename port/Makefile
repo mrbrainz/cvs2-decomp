@@ -58,9 +58,20 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_host_parse
 	./$(BUILD)/test_host_iso
 	./$(BUILD)/test_hal_rtz
-	$(PY) tools/test_pro_rules.py
+	$(PY) tools/test_rule_hooks.py
+	$(MAKE) wasmtest
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
 	./$(BUILD)/test_host_asset $(BUILD)/fixtures
+
+# P188: the rule-module interpreter (shims/host_wasm.c) against the C compiler on tests/wasm_fixture.c.
+WASM_FIXTURE_EXPORTS := arith i64 float switch recurse stack data host indirect reenter select div peek
+wasmtest: $(BUILD)/test_host_wasm
+	$(PY) tools/rules_module.py build -o $(BUILD)/wasm_fixture.wasm --plain $(addprefix --export fx_,$(WASM_FIXTURE_EXPORTS)) tests/wasm_fixture.c -- -fwrapv
+	./$(BUILD)/test_host_wasm $(BUILD)/wasm_fixture.wasm
+
+$(BUILD)/test_host_wasm: tests/test_host_wasm.c tests/wasm_fixture.c shims/host_wasm.c include/port_wasm.h
+	@mkdir -p $(dir $@)
+	$(CC) -std=c99 -O2 -fwrapv -Wall -Iinclude -Itests tests/test_host_wasm.c shims/host_wasm.c -lm -o $@
 
 $(BUILD)/test_host_plugin: tests/test_host_plugin.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
@@ -364,7 +375,7 @@ boot_run = rm -rf $(1)/save && mkdir -p $(1)/save/mc0 $(1)/save/mc1 && \
 boottest-wasm: bootslice-wasm
 	$(PY) tools/test_wasm_boot.py
 	$(PY) tools/test_parity.py
-	$(PY) tools/test_pro_rules.py
+	$(PY) tools/test_rule_hooks.py
 	$(PY) tools/test_guest_image.py
 	$(PY) tools/test_ee_float.py
 	$(call boot_run,$(WASM_BOOT),node boot_slice.js)

@@ -7,10 +7,11 @@ files change, both at their retail extents: `SLUS_202.46` and `PS2/AFS02.AFS`. T
 P28 survey (docs/cvs2-pro-survey.md): region 36 is move-name text, not damage tables, and `_sceCd_ncmdsdata`
 0x37D300-0x37D637 is new code (a code cave), not disc tables.
 
-**Decisions (user, 2026-12-03):** full PRO; it runs in the **native source port only** (no PS2Recomp, no recomp
-player support); the plugin stays data (docs/plugins.md); PRO code changes are C variants of the matched functions,
-built into the port and switched on by an enabled gameplay plugin with `"rules": "pro"`; nothing disc-derived is
-committed (the plugin pack is built outside this repository; its format is in docs/plugins.md).
+**Decisions (user, 2026-12-03, 2026-12-04):** full PRO; it runs in the **native source port only** (no PS2Recomp,
+no recomp player support); nothing disc-derived is committed (the plugin pack is built outside this repository;
+its format is in docs/plugins.md). Since P188 (user, 2026-12-04) the PRO code lives with the plugin too: its rule
+module overrides the port's rule hooks (docs/plugins.md "Rule modules"); no PRO code is in this repository. The
+table of changes below is the decoded diff such a module has to implement.
 
 ## How each part runs natively
 
@@ -18,7 +19,7 @@ committed (the plugin pack is built outside this repository; its format is in do
 |---|---|---|
 | AFS02: 41 entries change content (300 move, the TOC changes) | `afs02/<fid>.bin`, the PRO bytes of each changed entry | `ADXF_OpenAfs(2, fid)` opens the pack file instead of the disc entry (host_file + host_plugin). The game reads AFS entries only through `ADXF_OpenAfs`, so the PRO TOC is not needed |
 | ELF data (78 runs, 22,910 bytes, 0x3813D3-0x3D6647) | `data_patches.bin` (address + bytes) | written over the guest image at its PS2 addresses after `port_guest_image_init` (P152 layout) |
-| ELF code (14 game functions + cave) | nothing | PRO C variants in the port, selected at run time (table below; P184 section) |
+| ELF code (14 game functions + cave) | `rules.wasm`, a rule module | the module overrides 13 rule hooks (table below; `calc_main` only grows its frame), run by the port's interpreter (P188) |
 | Progressive display (`sceGsSetDefDispEnv`, `flInitialize`, cave 0x37D430 boot prompt, cave 0x37D600 via `load_tex_stage`) | nothing | not ported: the port has its own display (native stays 448 progressive) |
 
 `data_patches.bin`: `"CVS2DP\x01\x00"`, u32 count, then per patch u32 address, u32 length, bytes, zero padding to
@@ -44,29 +45,28 @@ PLW offsets are `wk` fields (include/fields/PLW.txt). "Cave" addresses are in th
 | `dm09_spko_set` 0x16F31C | announcer: `Sys+0x2F == 0` → voice 0x85, else 0x86 (swapped) | FINEST KO |
 | `CpSnd_pl_vo_Req` 0x2BD488, 0x2BD4AC, 0x2BD4D0 (pl_2BD270.c) | the three voice substitutions (Sagat 0x1E, Rugal 0x1A, God Rugal 0x1A → 10) are skipped | Rugal and Sagat call out move names |
 
-## Native runtime (P184)
+## Native runtime (P184, P188)
 
 - **Start-up** (`port/tools/boot_slice.c`, wasm32 and its wasm2c native build): after `port_guest_image_init`,
   `port_gameplay_load(NULL, getenv("PORT_PLUGIN_DIR"))` (plugins.json in `PORT_SAVE_DIR`; the guest sees only
-  `PORT_*` variables, so `PORT_PLUGIN_DIR` stands for `CVS2_PLUGIN_DIR`); with a gameplay plugin active, `port_gameplay_apply_patches` writes the data
-  patches over the asm-side data block (0x37C780-0x56B300, at its PS2 addresses) and the boot log says
-  `[boot] gameplay plugin cvs2-pro, rules pro, 78 data patches`. No patched word is a P152 start-up fix-up
-  (`port/tools/pro_rules.py --patches <build>/guest_fixups.c <pack>/data_patches.bin`: 0 of 10,195 words).
-- **Code** (`port/tools/pro_rules.py`, run by `tools/wasm_boot.sh` on the build copies after `wasm_fix.py`): each of
-  the 13 functions in the table above (`calc_main` only grows its frame) is split in its TU into `<name>_vanilla`
-  (the matched C), `<name>_pro` (the same C with the decoded change; each change must match exactly once or the
-  build stops) and a dispatcher under the real name that calls one of them by `port_rules_pro()`. Callers and the
-  guest's function-pointer tables keep the real name. The roll-cancel cave is `pro_roll_cancel()`, called first by
-  `pl_special_set_pro`/`pl_super_set_pro`; the `pl_ism_set` jump-table word is the `case GROOVE_P` arm. `src/` is
-  unchanged. `port/tools/test_pro_rules.py` checks that every change still applies to `src/`.
-- With no gameplay plugin the dispatchers run the vanilla bodies: `make -C port paritytest` is unchanged (3,505 of
-  3,505 trace fields, title-entry `Sys` hash `a54133cfa98e6e4d`).
+  `PORT_*` variables, so `PORT_PLUGIN_DIR` stands for `CVS2_PLUGIN_DIR`) loads the pack's rule module and switches
+  on its hooks; `port_gameplay_apply_patches` writes the data patches over the asm-side data block (0x37C780-0x56B300,
+  at its PS2 addresses). The boot log says `[boot] gameplay plugin cvs2-pro, rules rules.wasm (13 hooks), 78 data
+  patches`. No patched word is a P152 start-up fix-up (checked in P184: 0 of 10,195 words).
+- **Code** (P188): the 13 functions of the table above are rule hooks (`port/tools/rule_hooks.txt`); the PRO
+  plugin's `rules.wasm` exports a PRO body for each, built with `port/tools/rules_module.py` from the build copies
+  (`extract`) with the changes of the table applied. The roll-cancel cave is a helper inside the module, called
+  first by its `pl_special_set` and `pl_super_set`; the `pl_ism_set` jump-table word is its `case GROOVE_P` arm.
+  P184 built these variants into the port (`port/tools/pro_rules.py`, removed in P188).
+- With no gameplay plugin every hook runs its vanilla body: `make -C port paritytest` is unchanged.
 - Frame-data harness: `port/tools/fd_harness.py run ... --plugin cvs2-pro` enables the plugin for that boot
   (`PORT_PLUGIN_DIR` = `$CVS2_PLUGIN_DIR`, else the installed `~/Library/Application Support/cvs2/plugins`).
-- Native check (wasm2c build, 2026-12-04, `fd_harness` stand HP at near distance, P2 Kyo): Sagat 1,680 → 1,596 damage
-  with cvs2-pro (×0.95, base unchanged); Vice 1,260 → 1,433 (= 1,365 × 1.05: the PRO move data also changes that hit's
-  base, UNVERIFIED which table). Sagat's start-up 7 → 9 frames with cvs2-pro comes from the plugin's move data, not
-  from this C (UNVERIFIED).
+- Native check (wasm2c build, `fd_harness` stand HP at near distance, P2 Kyo): Sagat 1,680 → 1,596 damage and
+  start-up 7 → 9 with cvs2-pro (×0.95, base unchanged); Vice 1,260 → 1,433 (= 1,365 × 1.05: the PRO move data also
+  changes that hit's base, UNVERIFIED which table). Sagat's start-up change comes from the plugin's move data, not
+  from the code (UNVERIFIED). P188 (2026-12-04): with the rule module, on a port built without PRO code, the
+  per-flip harness traces of all four runs (Sagat and Vice, plugin on and off) are byte-identical to P184's
+  built-in runs.
 
 ## PCSX2 check (P184, 2026-12-04)
 

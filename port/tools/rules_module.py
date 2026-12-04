@@ -193,7 +193,7 @@ def build(args):
             sys.exit('rules_module: --export of functions the sources do not define: ' + ' '.join(missing))
         if not exports:
             sys.exit('rules_module: the sources define no rule hook (tools/rule_hooks.txt) and nothing is exported')
-        subprocess.run([root + '/wasm-ld', '--experimental-pic', '-shared', '--no-entry',
+        subprocess.run([root + '/wasm-ld', '--experimental-pic', '-shared', '--no-entry', '--strip-debug',
                         '--unresolved-symbols=import-dynamic', *('--export=' + e for e in exports),
                         *objs, '-o', str(out)], check=True)
     data = out.read_bytes()
@@ -212,7 +212,7 @@ def build(args):
 def top_level_functions(text):
     """[(start, brace, end)] of every function definition at file scope (prototyped or K&R)."""
     out, depth, i, n = [], 0, 0, len(text)
-    stmt_start = 0
+    stmt_start, starts = 0, []
     while i < n:
         c = text[i]
         if c == '"' or c == "'":
@@ -242,17 +242,26 @@ def top_level_functions(text):
             continue
         if c == '{':
             if depth == 0:
-                head = text[stmt_start:i]
-                if is_function_head(head):
-                    close = matching_brace(text, i)
-                    out.append((stmt_start, i, close + 1))
-                    i = close + 1
-                    stmt_start = i
+                # K&R parameter declarations end in ';': try the last few statement starts too
+                for start in [stmt_start, *reversed(starts[-12:])]:
+                    head = text[start:i]
+                    if is_function_head(head) and (start == stmt_start or not head.strip().endswith(')')):
+                        close = matching_brace(text, i)
+                        out.append((start, i, close + 1))
+                        i = close + 1
+                        stmt_start = i
+                        starts.clear()
+                        break
+                else:
+                    depth += 1
+                    i += 1
                     continue
+                continue
             depth += 1
         elif c == '}':
             depth -= 1
         elif c == ';' and depth == 0:
+            starts.append(stmt_start)
             stmt_start = i + 1
         i += 1
     return out

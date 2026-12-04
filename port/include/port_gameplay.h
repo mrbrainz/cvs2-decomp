@@ -1,9 +1,9 @@
 #ifndef PORT_GAMEPLAY_H
 #define PORT_GAMEPLAY_H
 
-/* Gameplay plugins (P147, docs/plugins.md "gameplay", docs/pro-rules.md): a plugin.json of kind "gameplay" names
- * a rule set ("pro"), AFS entries replaced from the pack folder and ELF data patches by PS2 address. Data only:
- * the rule set's code is built into the port and switched on by port_rules_pro(). Native source port only. */
+/* Gameplay plugins (P147, docs/plugins.md "gameplay"): a plugin.json of kind "gameplay" names a rule module in its
+ * pack (P188, port_rules.h: code that replaces rule hooks), AFS entries replaced from the pack folder and ELF data
+ * patches by PS2 address. Native source port only. */
 
 #include <stddef.h>
 #include <stdint.h>
@@ -24,7 +24,7 @@ int port_gameplay_load(const char *save_dir, const char *plugin_root);
 void port_gameplay_reset(void);
 
 const char *port_gameplay_id(void);  /* active plugin id, "" when none */
-int port_rules_pro(void);            /* 1 when the active plugin sets "rules": "pro" */
+const char *port_gameplay_rules(void);   /* the active plugin's rule module file, "" when none */
 
 /* Pack file replacing AFS<archive> entry fid: 1 and the path in out, else 0. */
 int port_gameplay_afs_path(int archive, int fid, char *out, size_t n);
