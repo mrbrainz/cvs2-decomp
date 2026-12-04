@@ -143,6 +143,18 @@ class Fix(unittest.TestCase):
                          {'Push_work', 'g'})
         self.assertEqual(live_args.forwarder_names(['void f(void) {\n    h();\n}\n'], {'g'}), {'g'})
 
+    def test_forwarder_passes_as_many_registers_as_the_callee_reads(self):
+        # P185: cmd_6321463214p_check(void) forwards wk and the command buffer ($a0, $a1); with $a0 only the
+        # buffer was 0 and command_check wrote address 5. A float parameter ($f12) is not forwarded.
+        callee = 's32 cmd_632163214p_check(void *a0, void *a1) {\n    return 0;\n}\n'
+        fwd = 's32 cmd_6321463214p_check(void) {\n    return cmd_632163214p_check();\n}\n'
+        names = live_args.forwarder_names([callee, fwd], live_args.names_in([callee]))
+        out = live_args.pass_forwarded(fwd, names)
+        self.assertIn('cmd_6321463214p_check(port_a0, port_a1) s32 port_a0; s32 port_a1;', out)
+        self.assertIn('return cmd_632163214p_check(port_a0, port_a1);', out)
+        self.assertEqual(live_args.int_arity('PLW *wk, f32 x, s32 y'), 1)
+        self.assertEqual(live_args.int_arity('s32 a, s32 b, s32 c, s32 d, s32 e'), 4)
+
     def test_return_of_a_call_is_not_a_block_prototype(self):
         src = 's32 g(s32 a, s32 b);\ns32 f(s32 x) {\n    extern s32 g(s32, s32);\n    if (x)\n        return g(x, 4);\n    return 0;\n}\n'
         self.assertEqual(live_args.drop_block_protos(src, set()), src.replace('    extern s32 g(s32, s32);\n', '\n'))

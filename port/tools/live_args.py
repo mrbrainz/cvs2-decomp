@@ -73,11 +73,29 @@ def callees(src_dir):
     return forwarder_names(texts, names_in(texts + shim_texts() + game_hole_texts()), header_functions())
 
 
+# P185: how many integer registers ($a0..$a3) each function defined with parameters reads, for forwarders
+# (names_in fills it; forwarder_names adds the forwarders). A name missing here counts as 1.
+ARITY = {}
+
+
+def int_arity(params):
+    """The leading parameters passed in $a0..$a3 (up to the first float one, which is in $f12+), at least 1."""
+    n = 0
+    for p in params.split(",")[:4]:
+        if FLOAT_TYPE.match(first_param_type(p)) or "..." in p:
+            break
+        n += 1
+    return max(n, 1)
+
+
 def names_in(texts):
     """Functions defined with >= 1 parameter: prototype definitions (non-static) and K&R definitions (P65)."""
     out = set()
     for body in texts:
-        out |= {m.group(1) for m in DEF.finditer(body) if first_param(m.group(2))}
+        for m in DEF.finditer(body):
+            if first_param(m.group(2)):
+                out.add(m.group(1))
+                ARITY[m.group(1)] = max(ARITY.get(m.group(1), 1), int_arity(m.group(2)))
         out |= {m.group(1) for m in KR_DEF.finditer(body) if not m.group(0).startswith("static")}
     return out
 
@@ -407,21 +425,28 @@ def forwarder_names(texts, names, header=frozenset()):
     """names plus every forwarder in texts, to a fixed point (a wrapper of a wrapper)."""
     names = set(names)
     while True:
-        new = {m.group(1) for t in texts for m, _ in forwarders(t, names, header)} - names
+        found = [(m.group(1), call.group(1)) for t in texts for m, call in forwarders(t, names, header)]
+        new = {f for f, _ in found} - names
+        for f, callee in found:    # P185: a forwarder reads as many registers as what it forwards to
+            ARITY[f] = max(ARITY.get(f, 1), ARITY.get(callee, 1))
         if not new:
             return names
         names |= new
 
 
 def pass_forwarded(text, names, header=frozenset()):
-    """Give each forwarder a K&R parameter `port_a0` (old-style, so argless callers still compile) and pass it to
-    the forwarded call (rewrite() does not see K&R definitions). Same-TU prototypes `f(void);` become `f();`."""
+    """Give each forwarder K&R parameters `port_a0`.. (old-style, so argless callers still compile) and pass them to
+    the forwarded call (rewrite() does not see K&R definitions). Same-TU prototypes `f(void);` become `f();`.
+    P185: as many as the callee reads ($a0..$a3, ARITY): cmd.c `cmd_6321463214p_check(void)` forwards the caller's
+    `wk` and command buffer to `cmd_632163214p_check(a0, a1)`; with $a0 only the buffer was 0 and command_check wrote
+    address 5 (Dhalsim, Nakoruru, Kyosuke, Athena, Chang stopped before the fight)."""
     out, last, done = [], 0, []
     for m, call in forwarders(text, tu_names(text, names), header):
+        regs = ["port_a%d" % k for k in range(ARITY.get(call.group(1), 1))]
         out.append(text[last:m.start(2) - 1])
-        out.append("(port_a0) s32 port_a0;")
+        out.append("(%s) %s" % (", ".join(regs), " ".join("s32 %s;" % r for r in regs)))
         out.append(text[m.end(2) + 1:call.end() - 1])
-        out.append("port_a0")
+        out.append(", ".join(regs))
         last = call.end() - 1
         done.append(m.group(1))
     out.append(text[last:])
