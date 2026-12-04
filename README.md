@@ -28,7 +28,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 | Accuracy | ✅ Done | 3 of 3 | `██████████` |
 | Native slice | 🚧 In progress | 20 of 21 | `█████████░` |
 | Port 3D | ✅ Done | 4 of 4 | `██████████` |
-| Native source port (target: no PS2Recomp) | 🚧 In progress | 23 of 31 | `███████░░░` |
+| Native source port (target: no PS2Recomp) | 🚧 In progress | 23 of 32 | `███████░░░` |
 | PSP target (post-decomp) | ⬜ Planned | 0 of 15 | `░░░░░░░░░░` |
 | Cross-platform desktop + plugins | 🚧 In progress | 10 of 13 | `███████░░░` |
 | Playable desktop game | 🚧 In progress | 23 of 32 | `███████░░░` |
@@ -40,7 +40,7 @@ Build e6bc542, 2026-12-01. Milestones below follow the backlog phases (tickets D
 |---|---|---:|---|
 | Matching targets | 🚧 In progress | 36 of 37 | `█████████░` |
 | Runtime RE (pcsx2 MCP) | ✅ Done | 4 of 4 | `██████████` |
-| Mechanics follow-ups | 🚧 In progress | 10 of 13 | `███████░░░` |
+| Mechanics follow-ups | 🚧 In progress | 11 of 15 | `███████░░░` |
 | Cleanup | ⬜ Planned | 0 of 1 | `░░░░░░░░░░` |
 | Open-source readiness | 🚧 In progress | 10 of 16 | `██████░░░░` |
 <!-- progress:end -->

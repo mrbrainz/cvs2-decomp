@@ -1048,6 +1048,26 @@
   "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
  },
  {
+  "id": "D64",
+  "order": 219,
+  "phase": "T3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "D63"
+  ],
+  "row": "Data / Frame data",
+  "read": [
+   "tools/framedata.py",
+   "port/README.md (D63 harness)"
+  ],
+  "title": "Per-move runner: drive the D63 harness over every exported move",
+  "description": "A tools/ runner (with a test) that reads the framedata export, runs the D63 harness once per move on hit and once on block, and writes measured startup, active, recovery, total and hit/block advantage per move to a gitignored JSON under try/. Moves the harness cannot start (follow-ups, CPU-only, projectiles) are listed with the reason.",
+  "done_when": "Every one of the exported moves is measured or listed with a reason; the run is reproducible from one command.",
+  "note": "2026-12-04: done. tools/framedata_measure.py (test tools/test_framedata_measure.py; make -C port fdmeasure) plays every exported move with a decoded input on hit and on block (guard mode 2) on the native harness, many moves per boot (fd_harness.c PORT_FD_INPUT gap/tokens;...), and writes try/framedata_measured.json; --redo replays only listed moves. All 2,804 moves of the 48 characters are measured or listed with a reason: hit 1,619 measured (timing = export 1,235, advantage 737/1,015), block 1,127 (788, 848/1,079). Harness fixes on the way: a walk that stalls (pushboxes touch) starts the move where it is; moves after P1 ends up on the right are mirrored; per-move guard bar and stun reset. fd_harness check all equal on the final binary. Listed reasons and the export differences: docs/chardata.md (D64). Follow-ups: P185 (5 characters crash the native slice), D72 (coverage gaps), D73 (triage the timing/advantage differences). Commits 98bc31e4, 4ce8263c, 0133ecaf.",
+  "origin": "User, 2026-12-02: split from D55 (frame-data tooling review after the game code reached 100% matched)."
+ },
+ {
   "id": "D67",
   "order": 222,
   "phase": "T5",
