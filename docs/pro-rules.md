@@ -90,9 +90,9 @@ Training, the PRO code was run on a real hit with registers set at a breakpoint 
 | Corner fix (`oshi_move`) | forced: edge 1 (cave 0x37D5B0) first branch for dir 1 or step 4/5, else second; edge 2 (cave 0x37D5E0, wall_edge forced 2) first for dir 0 or `(u32)step >= 4` (step −1 too). **Confirmed** (cave logic; a real downed-P1 corner case not played) |
 | `shock_set` equal x | forced last case and equal x, attacker dir set to 0 for that hit: `hit_dir` 0 (vanilla 1). **Confirmed** |
 | Rugal / Sagat voices | forced in `CpSnd_pl_vo_Req` on a voice call: Sagat 0x1E, Rugal 0x1A, God Rugal 0x1A reach `sdRequestN` unchanged (vanilla: 10). **Confirmed** (code path; the sound itself not checked) |
-| FINEST KO voice | not reached (no KO in Training); live 0x16F31C is the PRO `beqz`. UNVERIFIED |
-| K defence cut (`dm_die_ck`) | only Hibiki's `pl2a_sp63` calls `dm_die_ck` (0x14D740); not reached. UNVERIFIED |
-| A Custom Combo (`pl_oricom_ok_ck`) | not exercised. UNVERIFIED |
+| FINEST KO voice | P186: Hibiki's level-3 641236P KOs Kyo in Training (Sys+0x132/0x133 and Sys+0x136, the Training no-KO bytes, cleared at `total_calc`; Kyo's vital set to 30). The KO reaches `fko_mark_add` with 20,000, under the 50,000 that sets Sys+0x11B = 1; forced to 50,001 there, `akebono_pull` calls `dm09_spko_set`: Sys+0x2F 1 → voice 0x86, forced 0 → 0x85 (vanilla: 0x85 / 0x86). **Confirmed** (swap; what Sys+0x2F selects UNVERIFIED) |
+| K defence cut (`dm_die_ck`) | P186: Hibiki C groove level-3 641236P on Kyo K groove (Training no-KO byte Sys+0x132 cleared at `dm_die_ck` entry, else it returns before the cut); cave `s0` = defender 0x481D50. Natural (rage on, `max_timer` 1080, meter 72): `dm_buff` 5,775 → 5,054 (−⅛). Forced `max_timer` 0: meter 72 → 5,054, 15 → 5,054, 14 → 5,775 (vanilla cuts only with rage on). **Confirmed** |
+| A Custom Combo (`pl_oricom_ok_ck`) | P186: Ryu with groove byte 0x1E9 forced to A and a full meter (0x90); HP+HK in neutral → 1. Forced `routine_2` 3 (attack) at entry, restored at return: step 1 / 0x1CD 0 → 0 (vanilla 1); step 3 / 0x1CD 0 → 0; step 1 / 0x1CD 1 → 1; step 3 / 0x1CD 1 → 1 (vanilla 0). **Confirmed** (what sets 0x1CD on a real air attack not traced) |
 
 ## ELF data changes (applied as data patches)
 
