@@ -105,6 +105,18 @@ static void test_ss(void) {
     CHECK(px(100, 50) == 0x800000F8u && px(107, 65) == 0x800000F8u);   /* red (0x1F << 3) */
     CHECK(px(108, 50) == 0x8000F800u && px(115, 65) == 0x8000F800u);   /* green */
     CHECK(px(99, 50) == 0xFF000000u && px(116, 50) == 0xFF000000u && px(100, 66) == 0xFF000000u);
+    /* P195: a tile crossing the left edge (x -4..11) is drawn and clipped, not culled: flInitialize sets the GS
+       offset (flPs2State+0x384/0x388), so offset + coordinate stays in 0..0xFFFF as on the PS2 */
+    CHECK(*(int *)(flPs2State + 0x384) == 0x800 - (flWidth >> 1) && *(int *)(flPs2State + 0x388) == 0x800 - (flHeight >> 1));
+    {
+        float l[4][4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {-104, 0, 0, 1}};
+        flClear(1, 0);
+        CHECK(flTransSS(h, 0, l, 0xFFFFFFFF, 0) == 1);
+        CHECK(px(0, 50) == 0x800000F8u && px(3, 65) == 0x800000F8u && px(4, 50) == 0x8000F800u && px(11, 65) == 0x8000F800u);
+        CHECK(px(12, 50) == 0xFF000000u);
+        flClear(1, 0);
+        flTransSS(h, 0, m, 0xFFFFFFFF, 0);
+    }
     /* cache: key 0 in the 16x16 table at the lowest free index 1 -> texture 0, slot (16, 0) */
     cache = flPS2GetSystemBuffAdrs(SeqSpHandle[0][1]);
     memcpy(&k, cache + 1 * 4, 2); CHECK(k == 1 && cache[1 * 4 + 2] == 0x18);
